@@ -87,7 +87,8 @@ namespace
 			TEXT("TwoBranches"), TEXT("Unlimited"), TEXT("HitChance"), TEXT("MinAttackRange"), TEXT("Skill"),
 			TEXT("PickLowest"), TEXT("ActorIsVictim"), TEXT("ByHigherStrInt"), TEXT("RandomEnemy"), TEXT("HitCount"),
 			TEXT("OfTriggerDamage"), TEXT("GrowPerRound"), TEXT("ChanceGrowEvery"), TEXT("ChanceGrow"),
-			TEXT("DomainAura"), TEXT("TriggerChance"), TEXT("MissGrow"), TEXT("FromRound"), TEXT("UntilRound") };
+			TEXT("DomainAura"), TEXT("TriggerChance"), TEXT("MissGrow"), TEXT("FromRound"), TEXT("UntilRound"),
+			TEXT("OncePerRound"), TEXT("Times") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -164,7 +165,8 @@ namespace
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
 			static const TSet<FString> CondKeys = { TEXT("Status"), TEXT("SameSkill"), TEXT("Not"), TEXT("Damage"), TEXT("NotYetTriggered"), TEXT("RepeatIs"), TEXT("TargetSide"),
 				TEXT("FromBattleRound"), TEXT("FirstBattleRounds"), TEXT("TargetDivinityBelow"), TEXT("TargetDivinityAtLeast"), TEXT("EveryNth"), TEXT("SourceWithin"),
-				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed"), TEXT("TargetIntLower") };
+				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed"), TEXT("TargetIntLower"),
+				TEXT("StacksOf"), TEXT("AtLeast"), TEXT("OnSelf"), TEXT("OtherAgiLower") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key in If: \"%s\""), *Where, *F.Key)); }
@@ -184,6 +186,21 @@ namespace
 			else if ((*CondObj)->TryGetBoolField(TEXT("ChosenIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
 			else if ((*CondObj)->TryGetBoolField(TEXT("TargetHasActed"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetHasActed; }   // 目标这回合已经行动过（目下无活物；4e-2a）
 			else if ((*CondObj)->TryGetBoolField(TEXT("TargetIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetIntLower; }   // 目标智力比施法者低（越伤越韧；4e-2b1）
+			else if ((*CondObj)->TryGetBoolField(TEXT("OtherAgiLower"), bNotYet))   // 「被伤害者」敏捷比施法者低（快者为先；4e-2b2）
+			{
+				C->Kind = EOpCondition::OtherAgiLower;
+				C->bNegate = !bNotYet;
+			}
+			else if ((*CondObj)->TryGetStringField(TEXT("StacksOf"), Side))   // 某状态至少 N 层（4e-2b2）：{"StacksOf": 名, "AtLeast": N, "OnSelf": true 看施法者}
+			{
+				bool bOnSelf = false;
+				(*CondObj)->TryGetBoolField(TEXT("OnSelf"), bOnSelf);
+				C->Kind = bOnSelf ? EOpCondition::SelfStacksAtLeast : EOpCondition::StacksAtLeast;
+				C->Tag = FName(*Side);
+				if (!(*CondObj)->TryGetNumberField(TEXT("AtLeast"), Nth)) { OutErrors.Add(Where + TEXT(" StacksOf needs AtLeast")); }
+				C->Value = (float)Nth;
+				(*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate);
+			}
 			else if ((*CondObj)->TryGetStringField(TEXT("ChosenHasStatus"), Side)) { C->Kind = EOpCondition::ChosenHasStatus; C->Tag = FName(*Side); }
 			else if ((*CondObj)->TryGetNumberField(TEXT("SourceWithin"), Nth)) { C->Kind = EOpCondition::SourceWithin; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("FirstBattleRounds"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
@@ -279,6 +296,9 @@ namespace
 			C->Kind = FCString::Strcmp(Key, TEXT("FromRound")) == 0 ? EOpCondition::RoundAtLeast : EOpCondition::RoundAtMost;
 			C->Value = (float)Number;
 		}
+		// 4e-2b2：触发器每回合限一次；次数（普攻连几下、花掉几层）
+		if (O.TryGetBoolField(TEXT("OncePerRound"), bFlag) && bFlag) { Op.CountUnit = ETriggerCountUnit::PerRound; }
+		if (O.TryGetNumberField(TEXT("Times"), Number)) { Op.Count = (int32)Number; }
 		if (O.TryGetNumberField(TEXT("MissGrow"), Number)) { Op.Growth = EValueGrowth::PerMiss; Op.GrowthTarget = EGrowthTarget::Probability; Op.GrowthStep = (float)Number; }
 		for (const TCHAR* Key : { TEXT("OnSuccess"), TEXT("OnTick"), TEXT("OnPicked") })
 		{

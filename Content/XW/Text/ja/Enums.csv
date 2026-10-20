@@ -105,6 +105,9 @@ Enum.EBattleEvent.Default,不明な時点
 Enum.EBattleEvent.PrepareRound,準備ラウンド
 Enum.EBattleEvent.PursuitAttempted,追撃の試み
 Enum.EBattleEvent.PursuitFired,追撃術式の発動後
+Enum.EBattleEvent.BeforeDealDamage,ダメージを与える前
+Enum.EBattleEvent.ControlAboutToApply,制御が付く前
+Enum.EBattleEvent.StatusApplied,状態が付いた後
 Enum.EBattleEvent.RoundBegin,ラウンド開始
 Enum.EBattleEvent.RoundEnd,ラウンド終了
 Enum.EBattleEvent.Setup,布陣
@@ -361,6 +364,11 @@ Enum.EEffectVerb.AllyAttack,味方に攻撃させる
 Enum.EEffectVerb.ApplyStatus,状態を付与
 Enum.EEffectVerb.BasicAttack,通常攻撃
 Enum.EEffectVerb.Borrow,術を借りる
+Enum.EEffectVerb.TickStatus,その場で一度精算
+Enum.EEffectVerb.RecastFired,発動した術式を再発動
+Enum.EEffectVerb.PickAllySkills,味方の術式を選ぶ
+Enum.EEffectVerb.ForEachInRange,範囲内の一人ずつ
+Enum.EEffectVerb.BlockStatus,防ぐ
 Enum.EEffectVerb.CastSkill,術式を発動
 Enum.EEffectVerb.ConsumeStatus,状態を消費
 Enum.EEffectVerb.Counter,反撃
@@ -527,6 +535,7 @@ Enum.EOpTarget.AnyOther,誰か一人
 Enum.EOpTarget.AttackTarget,攻撃対象
 Enum.EOpTarget.BeyondAttackRange,攻撃距離外の敵
 Enum.EOpTarget.HighestTroops,神性が最も高い敵
+Enum.EOpTarget.LowestTroopsRatio,神性の割合が最も低い味方
 Enum.EOpTarget.Default,不明な対象
 Enum.EOpTarget.EnemyBack,敵の後衛
 Enum.EOpTarget.EnemyFront,敵の前衛

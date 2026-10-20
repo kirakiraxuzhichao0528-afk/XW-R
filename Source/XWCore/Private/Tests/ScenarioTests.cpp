@@ -2651,6 +2651,21 @@ namespace XWScenario
 			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
 			if (B <= 0.0f || !FMath::IsNearlyEqual(A / B, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s attacking %s / %s expected x%.3f, got x%.3f"), *Who, *S.GetStringField(TEXT("Source")), *S.GetStringField(TEXT("Over")), Want, B > 0.0f ? A / B : 0.0f)); }
 		}
+		else if (Check == TEXT("TriggerFired"))
+		{
+			// 触发器已经触发过几次（第 4 步 4e-2b2）：Who（挂在谁身上）、Listen（监听哪个事件）、From（可选：谁挂的）、Is
+			EBattleEvent Event = EBattleEvent::Num;
+			XWData::FindEnumByName(S.GetStringField(TEXT("Listen")), &GetBattleEventId, Event);
+			FString From;
+			S.TryGetStringField(TEXT("From"), From);
+			int32 Got = -1;
+			for (const FEffectInstance& E : Run.World.Effects.GetAll())
+			{
+				if (E.Owner == Run.Get(Who) && E.Trigger == Event && (From.IsEmpty() || E.Source == Run.Get(From))) { Got = E.FireCount; break; }
+			}
+			const int32 Want = (int32)S.GetNumberField(TEXT("Is"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s trigger on %s fired %d times, expected %d (-1 = no such trigger)"), *Who, *S.GetStringField(TEXT("Listen")), Got, Want)); }
+		}
 		else if (Check == TEXT("StatusCount"))
 		{
 			// 身上带这个标签的效果有几份（ER-6-11g c3b 叠加规则）：Who、Tag、Is

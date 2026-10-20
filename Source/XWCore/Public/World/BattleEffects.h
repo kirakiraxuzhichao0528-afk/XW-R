@@ -147,6 +147,15 @@ enum class EBattleEvent : uint8
 	/** 追击术式真的发动之后，对施法者派发（ER-6-11g c6：千军夺帅） */
 	PursuitFired,
 
+	/** 造成伤害之前：算伤害、读四维之前对打人的那一个派发（旗在人在；第 4 步 4e-2b2）。挨打的那一个同时收 `BeforeDamage`；预估伤害不派发 */
+	BeforeDealDamage,
+
+	/** 被挂控制之前（定数难逃；4e-2b2）：免控判定之后、挂上之前对要挨控制的人派发，触发器可以挡掉这次施加（`BlockStatus`） */
+	ControlAboutToApply,
+
+	/** 状态挂上之后（野火燎原；4e-2b2）：对挂上的人派发，带上状态名 */
+	StatusApplied,
+
 	Num
 };
 
@@ -601,6 +610,16 @@ public:
 	 * @return 实际花掉几层
 	 */
 	int32 ConsumeStacks(FPersonHandle Person, FName Tag, int32 Stacks);
+
+	/** 某人身上某状态一共几层（没有 = 0；第 4 步 4e-2b2「至少 N 层」） */
+	int32 GetStacks(FPersonHandle Person, FName Tag) const;
+
+	/**
+	 * 指定术式的加成（门门洞开；4e-2b2）：挂的时候记了是哪条术式（标签里有那条术式的 Id、`ForSkill`），只对那条有效，持有人下一次行动完就用掉。
+	 * `MarkSkillFired`：那条术式这次真的发动了，记下来（下次挑多挑一条）；`SpendSkillBoosts`：持有人这次行动完，他身上的都用掉
+	 */
+	void MarkSkillFired(FPersonHandle Person, FName SkillId);
+	void SpendSkillBoosts(FPersonHandle Person);
 
 	/** ⭐ 拿到某个效果实例（执行器要读它的 `SubOps`） */
 	const FEffectInstance* FindById(int32 Id) const;

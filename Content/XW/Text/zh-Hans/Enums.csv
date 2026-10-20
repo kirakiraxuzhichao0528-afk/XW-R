@@ -115,6 +115,9 @@ Enum.EBattleEvent.Default,未知节点
 Enum.EBattleEvent.PrepareRound,准备回合
 Enum.EBattleEvent.PursuitAttempted,试图发动追击
 Enum.EBattleEvent.PursuitFired,追击术式发动后
+Enum.EBattleEvent.BeforeDealDamage,造成伤害之前
+Enum.EBattleEvent.ControlAboutToApply,被挂控制之前
+Enum.EBattleEvent.StatusApplied,状态挂上之后
 Enum.EBattleEvent.RoundBegin,回合开始
 Enum.EBattleEvent.RoundEnd,回合结束
 Enum.EBattleEvent.Setup,布阵
@@ -392,6 +395,11 @@ Enum.EEffectVerb.AllyAttack,让友方出手
 Enum.EEffectVerb.ApplyStatus,施加状态
 Enum.EEffectVerb.BasicAttack,普攻
 Enum.EEffectVerb.Borrow,借术
+Enum.EEffectVerb.TickStatus,当场跳一次
+Enum.EEffectVerb.RecastFired,重放刚发动的术式
+Enum.EEffectVerb.PickAllySkills,挑友方术式
+Enum.EEffectVerb.ForEachInRange,对范围内每个人
+Enum.EEffectVerb.BlockStatus,挡掉
 Enum.EEffectVerb.CastSkill,发动术式
 Enum.EEffectVerb.ConsumeStatus,消耗状态
 Enum.EEffectVerb.Counter,反击
@@ -578,6 +586,7 @@ Enum.EOpTarget.AnyOther,任意一人
 Enum.EOpTarget.AttackTarget,攻击目标
 Enum.EOpTarget.BeyondAttackRange,攻击距离外的敌人
 Enum.EOpTarget.HighestTroops,神性最高的敌人
+Enum.EOpTarget.LowestTroopsRatio,神性比例最低的友方
 Enum.EOpTarget.Default,未知目标
 Enum.EOpTarget.EnemyBack,敌方后军
 Enum.EOpTarget.EnemyFront,敌方前军

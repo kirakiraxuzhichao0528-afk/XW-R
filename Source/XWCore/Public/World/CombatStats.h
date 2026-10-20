@@ -294,6 +294,9 @@ struct FCombatParams
 	/** 护卫：被保护者挨打时，护卫者离他多远以内才替他挨（断崖距离，第 4 步 4b 从写死的 2 折成 1） */
 	int32 GuardDistance;
 
+	/** 神赐领域展开后最多维持几个交战回合（第 4 步 4e-2b2 用户定）；自带术式表的 Duration 更短的照表 */
+	int32 DomainMaxRounds;
+
 	/** 星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（ER-6-11d d3-a，占位） */
 	float SiegeIgnorePercent;
 

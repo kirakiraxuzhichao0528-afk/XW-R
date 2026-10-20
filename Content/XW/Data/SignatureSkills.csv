@@ -36,13 +36,13 @@ Skill.200016,皇裔流离,S,Domain,2,,Path.Scale,
 Skill.200023,魏武之世,S,Domain,3,,Path.Yog,两版描述取后一版
 Skill.200027,其疾如风,S,Domain,2,3,Path.Wind,
 Skill.200246,缓师徐持,S,Domain,3,,Path.Gaze,武将名 → 自己
-Skill.200254,衔命建功,S,Domain,3,,,武将名 → 自己
-Skill.200255,伏波扬砂,S,Domain,3,,,武将名 → 自己
-Skill.200257,审时定计,S,Domain,3,,,武将名 → 自己
+Skill.200254,衔命建功,S,Domain,3,,Path.Ember,武将名 → 自己
+Skill.200255,伏波扬砂,S,Domain,3,,Path.Deep,武将名 → 自己
+Skill.200257,审时定计,S,Domain,3,,Path.Yellow,武将名 → 自己
 Skill.200262,僭号天子,S,Domain,2,,,玉玺 → 伪玺；武将名 → 自己
 Skill.200264,疲兵沮意,S,Domain,3,,Path.Ember,避锐 → 卸力
 Skill.200269,举贤决机,S,Domain,3,,,
-Skill.200270,天子诏令,S,Domain,3,,,两版描述取后一版
+Skill.200270,天子诏令,S,Domain,3,,Path.Ember,两版描述取后一版
 Skill.200272,当敌制决,S,Domain,3,,Path.Torpor,
 Skill.200282,其徐如林,S,Domain,3,,Path.Yellow,
 Skill.200294,徽言龙凤,S,Domain,3,,,删士气
@@ -59,8 +59,8 @@ Skill.200915,统军畏慎,S,Domain,1,,,两版描述取后一版
 Skill.200930,奇兵拒北,S,Domain,3,,Path.Wind,删「大营 / 中军」；弓兵 / 步兵 → 全
 Skill.200942,暴戾恣睢,S,Domain,3,,,
 Skill.200952,抚民励德,S,Domain,2,,,
-Skill.200961,奋疾先登,S,Domain,3,,,「所有武将」→ 范围内所有人（敌我）
-Skill.200966,尽言直谏,S,Domain,2,,,
+Skill.200961,奋疾先登,S,Domain,3,,Path.Wind,「所有武将」→ 范围内所有人（敌我）
+Skill.200966,尽言直谏,S,Domain,2,,Path.Yog,
 Skill.200983,运筹决胜,S,Domain,3,,Path.Slumber,
 Skill.200985,谋议宏图,S,Domain,3,,,删士气
 Skill.200991,潜谋远计,S,Domain,3,,Path.Scale,删「位于前锋或中军」
@@ -153,9 +153,9 @@ Skill.200864,国士无双,A,Domain,3,3,,
 Skill.200950,七步释嫌,A,Domain,3,,,武将名 → 自己
 Skill.200958,鏖兵卫主,A,Domain,2,,Path.Torpor,「大营兵力」→ 范围内任一友方的神性（用户定乙）；删「位于中军及前锋」；「大幅度」占位 −50%
 Skill.200960,鸾凤和鸣,A,Domain,2,,,
-Skill.200962,赐剑长驱,A,Domain,2,,,
+Skill.200962,赐剑长驱,A,Domain,2,,Path.Yog,
 Skill.200963,绮阁飘香,A,Domain,2,,,「大幅度」占位 −50%
 Skill.200972,三让徐州,A,Domain,2,,,
-Skill.200989,持节镇西,A,Domain,3,,,
+Skill.200989,持节镇西,A,Domain,3,,Path.Yellow,
 Skill.200998,幕天席地,A,Domain,3,,Path.Gaze,
 Skill.201007,辞后定朝,A,Domain,2,,,弓兵 / 步兵 → 全

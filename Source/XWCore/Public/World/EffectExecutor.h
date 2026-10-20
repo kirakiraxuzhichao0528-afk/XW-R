@@ -178,6 +178,23 @@ struct FEffectContext
 	/** 触发器二选一掷到的支（1 / 2；0 = 没掷；ER-6-11g c6） */
 	int32 Branch = 0;
 
+	// --- 第 4 步 4e-2b2（神赐领域）---
+
+	/** 「状态挂上之后」「被挂控制之前」：挂的是哪个状态（当场跳一次读它） */
+	FName TriggerStatus;
+
+	/** 「主动术式发动后」：发动的是哪条（重放读它） */
+	FName TriggerSkill;
+
+	/** 挑友方术式挑中的那条：这时挂的发动率 / 伤害加成只对它有效 */
+	FName PickedSkill;
+
+	/** 这次发动的效果倍率（门后回响重放 0.5）：伤害率、恢复率、数值都乘它，回合数、次数、几率不变 */
+	float EffectScale = 1.0f;
+
+	/** 「被挂控制之前」：触发器写 true 就挡掉这次施加。空 = 不在这个事件里 */
+	TSharedPtr<bool> CancelApply;
+
 	bool IsValid() const
 	{
 		return World != nullptr && Effects != nullptr && Params != nullptr;

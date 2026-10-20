@@ -25,6 +25,14 @@ namespace
 
 	FName OpTag(int32 Index) { return FName(*FString::Printf(TEXT("Domain.Op.%d"), Index)); }
 
+	/** 能维持几个交战回合：表里的 Duration 与 `Combat.DomainMaxRounds`（8）取小的；都没有 = 一直到收起（4e-2b2 用户定） */
+	int32 MaxRounds(const FXWWorld& World, const FSignatureSkillDef& Domain)
+	{
+		const int32 Cap = World.CombatParams.DomainMaxRounds;
+		if (Domain.Duration == INDEX_NONE) { return Cap > 0 ? Cap : INDEX_NONE; }
+		return Cap > 0 ? FMath::Min(Domain.Duration, Cap) : Domain.Duration;
+	}
+
 	bool IsEngaged(const FXWWorld& World, const FPerson& P)
 	{
 		return P.LastEngagedTurn != INDEX_NONE
@@ -140,12 +148,13 @@ namespace
 		if (Event.Kind == EWorldEventKind::EnteredBattle) { Deploy(World, Event.Person); }
 		else if (Event.Kind == EWorldEventKind::LeftBattle)
 		{
-			// 到 Duration 已经收起过的不再收一次（交战回合按最后交手那一回合算）
+			// 到回合数已经收起过的不再收一次（交战回合按最后交手那一回合算）
 			const FPerson* P = World.GetEntities().FindPerson(Event.Person);
 			const FSignatureSkillDef* Domain = GetDomainOf(World, Event.Person);
 			if (!P || !Domain) { return; }
 			const int32 LastRound = P->LastEngagedTurn - P->EngagedSinceTurn + 1;
-			if (Domain->Duration == INDEX_NONE || LastRound <= Domain->Duration) { Retract(World, Event.Person, Domain->Id); }
+			const int32 Rounds = MaxRounds(World, *Domain);
+			if (Rounds == INDEX_NONE || LastRound <= Rounds) { Retract(World, Event.Person, Domain->Id); }
 		}
 	}
 
@@ -169,17 +178,19 @@ bool IsDeployed(const FXWWorld& World, FPersonHandle Person)
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	const FSignatureSkillDef* Domain = GetDomainOf(World, Person);
 	if (!P || !Domain || !P->IsOnMap() || !P->IsStanding() || !IsEngaged(World, *P)) { return false; }
-	return Domain->Duration == INDEX_NONE || XWBattleState::GetEngagedRound(World, Person) <= Domain->Duration;
+	const int32 Rounds = MaxRounds(World, *Domain);
+	return Rounds == INDEX_NONE || XWBattleState::GetEngagedRound(World, Person) <= Rounds;
 }
 
 void BeginRound(FXWWorld& World)
 {
-	// 到 Duration 的收起（交战回合刚过了它的那一回合）
+	// 到回合数的收起（交战回合刚过了它的那一回合；表里的 Duration 与最多 8 回合取小的）
 	TArray<TPair<FPersonHandle, FName>> Expired;
 	World.GetEntities().ForEachPerson([&World, &Expired](FPersonHandle H, const FPerson& P)
 	{
 		const FSignatureSkillDef* Domain = GetDomainOf(World, H);
-		if (Domain && Domain->Duration != INDEX_NONE && IsEngaged(World, P) && XWBattleState::GetEngagedRound(World, H) == Domain->Duration + 1)
+		const int32 Rounds = Domain ? MaxRounds(World, *Domain) : INDEX_NONE;
+		if (Rounds != INDEX_NONE && IsEngaged(World, P) && XWBattleState::GetEngagedRound(World, H) == Rounds + 1)
 		{
 			Expired.Emplace(H, Domain->Id);
 		}

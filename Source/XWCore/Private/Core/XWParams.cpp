@@ -195,6 +195,7 @@ namespace
 		V.Field(TEXT("RogueChaseRadius"), P.RogueChaseRadius);
 		V.Field(TEXT("ZoneRadius"), P.ZoneRadius);
 		V.Field(TEXT("GuardDistance"), P.GuardDistance);
+		V.Field(TEXT("DomainMaxRounds"), P.DomainMaxRounds);
 		V.Field(TEXT("SiegeIgnorePercent"), P.SiegeIgnorePercent);
 		V.Field(TEXT("CityEngagedRecovery"), P.CityEngagedRecovery);
 		V.Field(TEXT("MonsterRecoverPercent"), P.MonsterRecoverPercent);

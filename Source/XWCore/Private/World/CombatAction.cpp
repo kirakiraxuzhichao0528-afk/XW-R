@@ -43,6 +43,10 @@ namespace
 	const FName TagCombo(TEXT("Combo"));
 	const FName TagFirstBattle(TEXT("Mark.FirstBattle"));
 	const FName TagBlock(TEXT("Block"));   // 卸力（4e-2a）
+	const FName TagIgnite(TEXT("Mark.Ignite"));   // 引火上身（4e-2b2）
+
+	/** 预估伤害（比持续伤害强弱、界面预览）时不派发「伤害之前」（4e-2b2） */
+	bool GPreviewing = false;
 
 	bool Standing(const FXWWorld& World, FPersonHandle H)
 	{
@@ -105,6 +109,33 @@ namespace
 			if (E.Owner == H && E.Tags.Contains(Tag)) { return &E; }
 		}
 		return nullptr;
+	}
+
+	/** 引火上身（4e-2b2）：记「谁已经打过被点着的人第一下」的键 */
+	FName IgniteKey(FPersonHandle Attacker) { return FName(TEXT("Used"), Attacker.Index + 1); }
+
+	/** B 身上有 A 这一边（施加者和 A 不敌对、A 和 B 敌对）点着的标记，A 这一回合还没打过他第一下 → 那条标记 */
+	const FEffectInstance* FindIgnite(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
+	{
+		const FPerson* PA = World.GetEntities().FindPerson(A);
+		const FPerson* PB = World.GetEntities().FindPerson(B);
+		if (!PA || !PB || A == B || !AreHostile(World, *PA, *PB)) { return nullptr; }
+		for (const FEffectInstance& E : World.Effects.GetAll())
+		{
+			if (E.Owner != B || !E.Tags.Contains(TagIgnite) || E.Snapshot.Contains(IgniteKey(A))) { continue; }
+			const FPerson* S = World.GetEntities().FindPerson(E.Source);
+			if (S && !AreHostile(World, *PA, *S)) { return &E; }
+		}
+		return nullptr;
+	}
+
+	/** A 打 B 的第一下：用掉 A 的这一下，返回 true = 这一下不吃规避 */
+	bool UseIgniteFirstHit(FXWWorld& World, FPersonHandle A, FPersonHandle B)
+	{
+		const FEffectInstance* E = FindIgnite(World, A, B);
+		if (!E) { return false; }
+		if (FEffectInstance* W = World.Effects.FindMutable(E->Id)) { W->Snapshot.Add(IgniteKey(A), 1.0f); }
+		return true;
 	}
 
 	FEffectContext MakeContext(FXWWorld& World, FPersonHandle Caster)
@@ -178,7 +209,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsOnMap() || !P->IsStanding()) { return false; }
-			if (Reach(World, Origin, P->TileIndex) > Range) { return false; }
+			if (Reach(World, Origin, P->TileIndex) > Range && !(bEnemies && IgniteReachable(World, Actor, H))) { return false; }   // 引火上身：领域范围内无视距离（4e-2b2）
 			const bool bHostile = H != Actor && AreHostile(World, *Me, *P);
 			return bHostile == bEnemies;
 		};
@@ -210,6 +241,13 @@ namespace
 		World.GetGrid().GetSpiral(Origin, Range, Disk);
 		TArray<FPersonHandle> Pool;
 		for (int32 T : Disk) { for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T)) { if (Valid(H)) { Pool.AddUnique(H); } } }
+		if (bEnemies)   // 引火上身：被点着的敌人超出距离也算候选（4e-2b2）
+		{
+			for (const FEffectInstance& E : World.Effects.GetAll())
+			{
+				if (E.Tags.Contains(TagIgnite) && Valid(E.Owner)) { Pool.AddUnique(E.Owner); }
+			}
+		}
 		const FHexGrid& Grid = World.GetGrid();
 		const bool bGuard = !bEnemies && FX.Ops.ContainsByPredicate([](const FEffectOp& Op) { return Op.Verb == EEffectVerb::ApplyStatus && Op.Tag == TagGuard; });
 		TMap<FPersonHandle, float> Care;   // 护卫：施术者对每个候选的在乎度（排序前算好）
@@ -269,6 +307,15 @@ namespace
 	}
 }
 
+bool IgniteReachable(const FXWWorld& World, FPersonHandle Actor, FPersonHandle Target)
+{
+	const FEffectInstance* E = FindIgnite(World, Actor, Target);
+	if (!E) { return false; }
+	const FSignatureSkillDef* Domain = XWDomains::GetDomainOf(World, E->Source);
+	if (!Domain || !XWDomains::IsDeployed(World, E->Source)) { return false; }
+	return Distance(World, E->Source, Actor) <= Domain->Range && Distance(World, E->Source, Target) <= Domain->Range;
+}
+
 int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person)
 {
 	return FMath::Max(1, XWEquip::GetWeaponRange(World, Person) + World.Effects.GetRangeBonus(Person, TEXT("AttackRange")));
@@ -277,12 +324,24 @@ int32 GetAttackRange(const FXWWorld& World, FPersonHandle Person)
 float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, EDamageFilter Source)
 {
 	const FCombatParams& P = World.CombatParams;
+	TGuardValue<bool> Quiet(GPreviewing, true);
 	return ComputeHit(World, A, B, Rate, bStrategy, (P.BaseDamageRollMin + P.BaseDamageRollMax) * 0.5f, Source);
 }
 
 float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll,
 	EDamageFilter Source, bool bIgnoreDefense, FName FromSkill)
 {
+	if (!GPreviewing && World.GetEntities().FindPerson(A) && World.GetEntities().FindPerson(B))
+	{
+		// 造成 / 受到伤害之前（旗在人在；第 4 步 4e-2b2）：读四维之前派发，这一下就吃到；打人的收「造成之前」，挨打的收「受到之前」
+		FEffectContext Before = MakeContext(World, A);
+		Before.TriggerSource = A;
+		Before.TriggerTarget = B;
+		Before.bTriggerStrategy = bStrategy;
+		Before.TriggerHitSource = Source;
+		World.Effects.Dispatch(World, EBattleEvent::BeforeDealDamage, A, &Before);
+		if (World.GetEntities().FindPerson(B)) { World.Effects.Dispatch(World, EBattleEvent::BeforeDamage, B, &Before); }
+	}
 	const FPerson* PA = World.GetEntities().FindPerson(A);
 	const FPerson* PB = World.GetEntities().FindPerson(B);
 	if (!PA || !PB) { return 0.0f; }
@@ -412,6 +471,8 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 	FPerson* Victim = World.GetEntities().FindPerson(B);
 	if (!Victim) { return false; }
 
+	// 引火上身（4e-2b2）：被点着的人，点他那一边的人这一回合主动术式或普攻打他的第一下不吃规避
+	if (Damage > 0.0f && (Source == EDamageFilter::ActiveSkill || Source == EDamageFilter::BasicAttack) && UseIgniteFirstHit(World, A, B)) { bIgnoreEvade = true; }
 	// 规避（ER-6-11g c3b）：扣一次，这一下作废——不掉神性、不派发「伤害之后」，双方照样算交战
 	if (Damage > 0.0f && !bIgnoreEvade && World.Effects.ConsumeEvade(World, B))   // 无视免伤的不吃规避（关西连锋第一下；c5a）
 	{
@@ -606,7 +667,8 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 	}
 }
 
-int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced)
+/** 以某人为施法者当场发动一条术式，数值 × Scale（CastSkillAs 是 1，门后回响重放 0.5；4e-2b2） */
+static int32 CastSkillScaled(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced, float Scale)
 {
 	const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(SkillId);
 	const FSkillEffectDef* FX = Skill ? XWSkillEffects::Find(Skill->Id) : nullptr;
@@ -627,10 +689,35 @@ int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonH
 	Ctx.SkillRange = FMath::Max(0, (Skill->Range == INDEX_NONE ? GetAttackRange(World, Caster) : Skill->Range) + World.Effects.GetRangeBonus(Caster, TEXT("SkillRange")));
 	Ctx.HitSource = Skill->Kind == ESkillKind::Pursuit ? EDamageFilter::PursuitSkill : EDamageFilter::ActiveSkill;
 	Ctx.CastHits = MakeShared<TMap<FPersonHandle, int32>>();
+	Ctx.EffectScale = Scale;
 	TArray<FEffectOp> Ops = FX->Ops;
 	const FRunReport R = XWEffectExec::Run(Ops, Ctx);
 	LogFired(World, Caster, *Skill, R);
 	return R.Executed;
+}
+
+int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced)
+{
+	return CastSkillScaled(World, Caster, SkillId, Forced, 1.0f);
+}
+
+int32 RecastScaled(FXWWorld& World, FPersonHandle Caster, FName SkillId, float Scale)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Caster);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s recasts %s at %.0f%%"), P ? *P->Name : TEXT("?"), *SkillId.ToString(), Scale * 100.0f);
+	return CastSkillScaled(World, Caster, SkillId, FPersonHandle(), Scale);
+}
+
+static void TickDot(FXWWorld& World, const FEffectInstance& E, bool bStrategy);
+
+bool TickNow(FXWWorld& World, int32 EffectId)
+{
+	const FEffectInstance* Found = World.Effects.FindById(EffectId);
+	bool bStrategy = false;
+	if (!Found || Found->Tags.Num() == 0 || !XWStatusTable::IsDamageOverTime(Found->Tags[0], &bStrategy) || !Standing(World, Found->Owner)) { return false; }
+	const FEffectInstance Copy = *Found;
+	TickDot(World, Copy, bStrategy);
+	return true;
 }
 
 /** 想发动主动术式（掷之前，第 4 步 4e-2b1：乱梦缠身）：对施法者派发；人还站着返回 true */
@@ -744,7 +831,7 @@ static EAttackResult CheckBasicTarget(const FXWWorld& World, FPersonHandle Actor
 	const FPerson* T = World.GetEntities().FindPerson(OutTarget);
 	if (!T) { return EAttackResult::NoTarget; }
 	if (!City.IsSet() && !AreHostile(World, *Actor, *T) && !bAllowFriendly) { return EAttackResult::NotHostile; }
-	if (Reach(World, Origin, Tile) > Range)   // 格距够、隔着断崖够不着的单独报，给玩家看原因
+	if (Reach(World, Origin, Tile) > Range && !IgniteReachable(World, ActorHandle, OutTarget))   // 格距够、隔着断崖够不着的单独报，给玩家看原因；引火上身领域范围内无视距离（4e-2b2）
 	{
 		return World.GetGrid().GetDistance(Origin, Tile) <= Range ? EAttackResult::CliffBlocked : EAttackResult::OutOfRange;
 	}
@@ -888,9 +975,11 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 		LogFired(World, ActorHandle, *S.Skill, R);
 
 		// 主动术式发动后（c5c）：对施法者派发
+		World.Effects.MarkSkillFired(ActorHandle, S.Skill->Id);   // 挑中的那条真的发动了（门门洞开；4e-2b2）
 		FEffectContext FiredCtx = MakeContext(World, ActorHandle);
 		FiredCtx.TriggerSource = ActorHandle;
 		FiredCtx.TriggerTarget = ActorHandle;
+		FiredCtx.TriggerSkill = S.Skill->Id;   // 发动的是哪条（门后回响重放；4e-2b2）
 		World.Effects.Dispatch(World, EBattleEvent::ActiveSkillFired, ActorHandle, &FiredCtx);
 		if (!Standing(World, ActorHandle)) { break; }
 	}
@@ -908,6 +997,8 @@ EAttackResult Act(FXWWorld& World, FPersonHandle ActorHandle, const FActOrder& O
 			DoBasicAttack(World, ActorHandle, Target, Origin, Report);
 		}
 	}
+
+	World.Effects.SpendSkillBoosts(ActorHandle);   // 指定术式的加成这次行动用完（门门洞开；4e-2b2）
 
 	// --- ⑤ 用掉这次出手 ---
 	if (FPerson* Me = World.GetEntities().FindPerson(ActorHandle))
@@ -959,6 +1050,30 @@ void ExpireDisengaged(FXWWorld& World)
 	});
 }
 
+/** 持续伤害跳一次（回合末照常跳、野火燎原「当场跳一次」共用；第 4 步 4e-2b2 从 TickPeriodic 抽出来） */
+static void TickDot(FXWWorld& World, const FEffectInstance& E, bool bStrategy)
+{
+	// 持续伤害（动摇按攻击，恐慌 / 燃烧 / 妖术按策略；ER-6-11g c2）：施加者按伤害率打一下（施加者不在了就不跳）；算受到伤害
+	if (!World.GetEntities().FindPerson(E.Source)) { return; }
+	if (E.Probability < 1.0f)   // 每跳几率（奇计迭火）
+	{
+		const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Combat).GetFraction();
+		if (Roll >= E.Probability) { return; }
+	}
+	const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy, -1.0f, EDamageFilter::DamageOverTime, false, E.SourceSkill);   // 带上挂它的术式（同源修正；4e-2b1）
+	ApplyHit(World, E.Source, E.Owner, Damage, bStrategy, EDamageFilter::DamageOverTime, E.Snapshot.Contains(TEXT("IgnoreEvasion")));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s %s, loses %.1f divinity"), *World.GetEntities().FindPerson(E.Owner)->Name, *E.Tags[0].ToString(), Damage);
+	if (E.SubOps.Num() > 0)   // 每跳之后（天罚咒蚀：施加者捞回）
+	{
+		FEffectContext Ctx = MakeContext(World, E.Source);
+		Ctx.SkillId = E.SourceSkill;
+		Ctx.TriggerSource = E.Source;
+		Ctx.TriggerTarget = E.Owner;
+		Ctx.TriggerDamage = Damage;
+		XWEffectExec::Run(E.SubOps, Ctx);
+	}
+}
+
 void TickPeriodic(FXWWorld& World)
 {
 	// 先抄一份：跳的过程中可能有人倒下 / 死
@@ -974,25 +1089,7 @@ void TickPeriodic(FXWWorld& World)
 		bool bStrategy = false;
 		if (E.Tags.Num() > 0 && XWStatusTable::IsDamageOverTime(E.Tags[0], &bStrategy))
 		{
-			// 持续伤害（动摇按攻击，恐慌 / 燃烧 / 妖术按策略；ER-6-11g c2）：施加者按伤害率打一下（施加者不在了就不跳）；算受到伤害
-			if (!World.GetEntities().FindPerson(E.Source)) { continue; }
-			if (E.Probability < 1.0f)   // 每跳几率（奇计迭火）
-			{
-				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Combat).GetFraction();
-				if (Roll >= E.Probability) { continue; }
-			}
-			const float Damage = ComputeHit(World, E.Source, E.Owner, E.Magnitude, bStrategy, -1.0f, EDamageFilter::DamageOverTime, false, E.SourceSkill);   // 带上挂它的术式（同源修正；4e-2b1）
-			ApplyHit(World, E.Source, E.Owner, Damage, bStrategy, EDamageFilter::DamageOverTime, E.Snapshot.Contains(TEXT("IgnoreEvasion")));
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s %s, loses %.1f divinity"), *World.GetEntities().FindPerson(E.Owner)->Name, *E.Tags[0].ToString(), Damage);
-			if (E.SubOps.Num() > 0)   // 每跳之后（天罚咒蚀：施加者捞回）
-			{
-				FEffectContext Ctx = MakeContext(World, E.Source);
-				Ctx.SkillId = E.SourceSkill;
-				Ctx.TriggerSource = E.Source;
-				Ctx.TriggerTarget = E.Owner;
-				Ctx.TriggerDamage = Damage;
-				XWEffectExec::Run(E.SubOps, Ctx);
-			}
+			TickDot(World, E, bStrategy);
 		}
 		else
 		{
@@ -1025,6 +1122,8 @@ namespace
 		Host.ApplyHit = &XWCombat::ApplyHit;
 		Host.PerformBasicAttack = &XWCombat::PerformBasicAttack;
 		Host.CastSkillAs = &XWCombat::CastSkillAs;
+		Host.RecastScaled = &XWCombat::RecastScaled;
+		Host.TickNow = &XWCombat::TickNow;
 		return Host;
 	}
 

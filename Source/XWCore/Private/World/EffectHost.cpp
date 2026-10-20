@@ -53,6 +53,16 @@ int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonH
 	return EffectCombatHost().CastSkillAs ? EffectCombatHost().CastSkillAs(World, Caster, SkillId, Forced) : 0;
 }
 
+int32 RecastScaled(FXWWorld& World, FPersonHandle Caster, FName SkillId, float Scale)
+{
+	return EffectCombatHost().RecastScaled ? EffectCombatHost().RecastScaled(World, Caster, SkillId, Scale) : 0;
+}
+
+bool TickNow(FXWWorld& World, int32 EffectId)
+{
+	return EffectCombatHost().TickNow ? EffectCombatHost().TickNow(World, EffectId) : false;
+}
+
 const FNeutralSkillDef* FindSkill(FName Id)
 {
 	return EffectSkillLookup() ? EffectSkillLookup()(Id) : nullptr;

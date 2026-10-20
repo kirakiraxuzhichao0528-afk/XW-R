@@ -176,20 +176,20 @@ SignatureSkills.Skill.200246.Target,範囲内の敵全員
 SignatureSkills.Skill.200246.Chance,—
 SignatureSkills.Skill.200246.Effect,展開中、範囲内のすでに行動した敵がダメージを受けたあと、50% で筋力 / 耐久 / 知力 / 敏捷 それぞれ −2.0。判定は 2 回、それぞれ独立、解除まで重なる
 SignatureSkills.Skill.200246.Scaling,知力（原典、対抗）
-SignatureSkills.Skill.200254.Name,百毒連鎖・煉獄回廊
+SignatureSkills.Skill.200254.Name,野火燎原
 SignatureSkills.Skill.200254.Target,範囲内の敵全員
 SignatureSkills.Skill.200254.Chance,—
-SignatureSkills.Skill.200254.Effect,敵が毎ラウンド初めて継続ダメージを受けたとき、自身が 50% でその敵に策略攻撃 140%。展開の第 3 ラウンドから、敵が継続ダメージを受けるとすぐにもう一度追加で精算する
+SignatureSkills.Skill.200254.Effect,敵が毎ラウンド初めて継続ダメージを受けたとき、自身が 50% でその敵に策略攻撃 140%（外れてもそのラウンドは使用済み）。展開の第 3 ラウンドから、敵に継続ダメージが付くとその場でもう一度精算する
 SignatureSkills.Skill.200254.Scaling,知力（原典）
-SignatureSkills.Skill.200255.Name,万里黄沙鳴沙界
+SignatureSkills.Skill.200255.Name,寄せては返す波
 SignatureSkills.Skill.200255.Target,範囲内の味方全員
 SignatureSkills.Skill.200255.Chance,—
-SignatureSkills.Skill.200255.Effect,味方の通常攻撃ダメージ +25%。味方の通常攻撃の累計与ダメージ上昇が 40% に達するごとに、自身が「揚沙」を 1 層得る、最大 20 層。自身の通常攻撃のあと 4 層を消費して連撃を 1 回、層が足りる限り続ける
+SignatureSkills.Skill.200255.Effect,味方の通常攻撃ダメージ +25%。味方が通常攻撃を 2 回行うごとに自身が「砂塵」を 1 層得る（最大 20 層）。自身の通常攻撃の後、4 層あるごとに 4 層を消費してもう一度通常攻撃し、層が足りる限り続ける（最大 5 回）
 SignatureSkills.Skill.200255.Scaling,筋力（原典）
-SignatureSkills.Skill.200257.Name,天機洞徹・定数殿
-SignatureSkills.Skill.200257.Target,範囲内の敵全員
+SignatureSkills.Skill.200257.Name,逃れられぬ定め
+SignatureSkills.Skill.200257.Target,範囲内の敵と味方全員
 SignatureSkills.Skill.200257.Chance,—
-SignatureSkills.Skill.200257.Effect,敵が制御系の弱体効果を受ける前に、自身が 50% でその敵がこのラウンド受けるすべてのダメージ +30%、さらに味方一人が取り戻す（回復率 65%）。味方が挑発、回復封じ、制御を受けるとき、50% で防ぐ
+SignatureSkills.Skill.200257.Effect,敵に制御が付く前に、自身が 50% でそのラウンドの被ダメージ +30%、さらに範囲内で神性の割合が最も低い味方が取り戻す（回復率 65%）。味方に挑発・回復封じ・制御が付く前に、50% で防ぐ
 SignatureSkills.Skill.200257.Scaling,知力（原典）
 SignatureSkills.Skill.200262.Name,偽神座・僭主の庭
 SignatureSkills.Skill.200262.Target,範囲内の味方全員
@@ -206,10 +206,10 @@ SignatureSkills.Skill.200269.Target,範囲内の敵味方全員
 SignatureSkills.Skill.200269.Chance,—
 SignatureSkills.Skill.200269.Effect,味方が能力を上げられる前に、40% でまず取り戻す（回復率 60%）。敵が能力を下げられる前に、40% でまず策略ダメージ 100% を受ける。能力の種類ごとに別に数える
 SignatureSkills.Skill.200269.Scaling,知力（原典）
-SignatureSkills.Skill.200270.Name,天詔裁罪台
-SignatureSkills.Skill.200270.Target,敵単体
+SignatureSkills.Skill.200270.Name,火を呼ぶ身
+SignatureSkills.Skill.200270.Target,範囲内の敵からランダムに 1 人
 SignatureSkills.Skill.200270.Chance,—
-SignatureSkills.Skill.200270.Effect,毎ラウンド開始時、無作為に敵一人を指名：その敵が受けるすべてのダメージ +16%、解除まで重なる。このラウンド、味方の能動術式の最初の一撃か最初の通常攻撃は必ずその敵に当たり、距離は無視する。ラウンド終了までにその敵が 2 回以上ダメージを受ければ、被ダメージ上昇がもう 1 層重なり、四能力もそれぞれ −1.2、解除まで重なる
+SignatureSkills.Skill.200270.Effect,毎ラウンド開始時に範囲内の敵を 1 人ランダムに選ぶ：受けるダメージ +16%、解除まで重なる。そのラウンド味方の能動術式か通常攻撃による最初の一撃は回避されず、領域の範囲内なら距離を無視する。ラウンド終了時、そのラウンドに 2 回以上傷を受けていれば、被ダメージ上昇がもう 1 層重なり、四能力それぞれ −1.2、解除まで重なる
 SignatureSkills.Skill.200270.Scaling,知力（原典、対抗）
 SignatureSkills.Skill.200272.Name,溶けぬ氷
 SignatureSkills.Skill.200272.Target,自身
@@ -291,15 +291,15 @@ SignatureSkills.Skill.200952.Target,範囲内の味方全員
 SignatureSkills.Skill.200952.Chance,—
 SignatureSkills.Skill.200952.Effect,展開の第 2 / 4 / 6 ラウンドの自身の行動時：味方の知力、耐久 +8.0、受けるすべてのダメージ −20%、2 ラウンド。各人がダメージを 1 回与えるたびに、その者にかかったこの効果が 1/4 減る。再付与で更新
 SignatureSkills.Skill.200952.Scaling,被ダメージ軽減：知力（原典）；能力の加算は固定
-SignatureSkills.Skill.200961.Name,破暁先鋒域
+SignatureSkills.Skill.200961.Name,速き者が先
 SignatureSkills.Skill.200961.Target,自身
 SignatureSkills.Skill.200961.Chance,—
-SignatureSkills.Skill.200961.Effect,毎ラウンドの行動時、自身の攻撃ダメージ +8%。範囲内で敏捷が自身より低い者一人ごとに 70% でさらに +8%、自身以上の者は 30% でさらに +8%。累計 40% に達すると距離 2 以内の敵複数に攻撃 190%、上昇は 0 に戻り、対象の敏捷 −2.0、解除まで重なる
+SignatureSkills.Skill.200961.Effect,毎ラウンドの行動時、自身の攻撃ダメージ +8%。範囲内で自身以外の者（敵味方問わず）一人ごとに、敏捷が自身より低ければ 70%、自身以上なら 30% でさらに +8%。累計 40% に達すると距離 2 以内の敵全員に攻撃 190%、上昇は 0 に戻り、命中した敵の敏捷 −2.0、解除まで重なる
 SignatureSkills.Skill.200961.Scaling,ダメージは筋力に依存
-SignatureSkills.Skill.200966.Name,直諫鳴鐘殿
-SignatureSkills.Skill.200966.Target,味方複数
+SignatureSkills.Skill.200966.Name,開け放たれた扉
+SignatureSkills.Skill.200966.Target,範囲内の味方全員（自身を含む）
 SignatureSkills.Skill.200966.Chance,—
-SignatureSkills.Skill.200966.Effect,自身の毎ラウンドの行動時、味方が持つ能動術式を無作為に 2 つ選ぶ：次の行動で発動率 +10%、ダメージ +30%。その間に一つでも発動すれば、次のラウンドは 3 つ選ぶ
+SignatureSkills.Skill.200966.Effect,毎ラウンドの自身の行動時、味方が装備している能動術式からランダムに 2 つ選ぶ：持ち主の次の行動でその術式の発動率 +10%、ダメージ +30%。選んだうち 1 つでも発動すれば、次は 3 つ選ぶ
 SignatureSkills.Skill.200966.Scaling,知力（補足）
 SignatureSkills.Skill.200983.Name,まとわりつく乱夢
 SignatureSkills.Skill.200983.Target,範囲内の敵全員
@@ -761,10 +761,10 @@ SignatureSkills.Skill.200960.Target,範囲内の味方全員
 SignatureSkills.Skill.200960.Chance,—
 SignatureSkills.Skill.200960.Effect,自身が毎ラウンド初めて能動術式を発動したあと、味方 2 人が取り戻す（回復率 85%）。毎ラウンドの行動時、味方 3 人の次の無作為対象の制御（気絶 / 沈黙 / 混乱 / 武装解除）がもう一人に効く
 SignatureSkills.Skill.200960.Scaling,知力（原典）
-SignatureSkills.Skill.200962.Name,賜剣回響堂
-SignatureSkills.Skill.200962.Target,味方全員
+SignatureSkills.Skill.200962.Name,扉の奥の残響
+SignatureSkills.Skill.200962.Target,範囲内の味方全員
 SignatureSkills.Skill.200962.Chance,—
-SignatureSkills.Skill.200962.Effect,展開中、自身は能動術式も通常攻撃もできない。味方が毎ラウンド初めて能動術式の発動に成功したあと、40% でもう一度発動し（準備を飛ばす）、効果は元の 50%
+SignatureSkills.Skill.200962.Effect,展開中、自身は能動術式も通常攻撃も行えない。味方が毎ラウンド初めて能動術式の発動に成功した後、40% でその場でもう一度発動する（準備なし）。ダメージ率・回復率・数値は元の 50%
 SignatureSkills.Skill.200962.Scaling,知力（原典）
 SignatureSkills.Skill.200963.Name,綺閣迷香楼
 SignatureSkills.Skill.200963.Target,敵単体
@@ -776,10 +776,10 @@ SignatureSkills.Skill.200972.Target,味方単体
 SignatureSkills.Skill.200972.Chance,—
 SignatureSkills.Skill.200972.Effect,展開の第 2 / 3 / 4 ラウンドの自身の行動時、神性が最も低い味方が大きく取り戻し（回復率 168%）、筋力、知力、耐久 それぞれ +2.5、重なる、解除まで重なる
 SignatureSkills.Skill.200972.Scaling,知力（原典）
-SignatureSkills.Skill.200989.Name,持節鎮守関
-SignatureSkills.Skill.200989.Target,味方全員
+SignatureSkills.Skill.200989.Name,旗ある限り
+SignatureSkills.Skill.200989.Target,範囲内の味方全員
 SignatureSkills.Skill.200989.Chance,—
-SignatureSkills.Skill.200989.Effect,味方は攻撃ダメージを与える前に筋力 +2.2、策略ダメージを与える前に知力 +2.2、ダメージを受ける前に耐久 +2.2、それぞれ最大 4 層、1 ラウンド
+SignatureSkills.Skill.200989.Effect,味方が攻撃ダメージを与える前に筋力 +2.2、策略ダメージを与える前に知力 +2.2、ダメージを受ける前に耐久 +2.2。それぞれ 4 層まで重なる、1 ラウンド
 SignatureSkills.Skill.200989.Scaling,それぞれ対応する能力（原典）
 SignatureSkills.Skill.200998.Name,重くなる手足
 SignatureSkills.Skill.200998.Target,範囲内で神性が最も高い敵 · 最も低い味方

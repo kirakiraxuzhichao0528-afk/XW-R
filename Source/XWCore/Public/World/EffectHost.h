@@ -27,6 +27,8 @@ namespace XWEffectHost
 			bool bStrategy, EDamageFilter Source, bool bIgnoreEvade, float* OutDealt) = nullptr;
 		float (*PerformBasicAttack)(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target) = nullptr;
 		int32 (*CastSkillAs)(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced) = nullptr;
+		int32 (*RecastScaled)(FXWWorld& World, FPersonHandle Caster, FName SkillId, float Scale) = nullptr;
+		bool (*TickNow)(FXWWorld& World, int32 EffectId) = nullptr;
 	};
 
 	XWCORE_API void SetCombatHost(const FCombatHost& Host);
@@ -51,6 +53,10 @@ namespace XWEffectHost
 	XWCORE_API float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target);
 	/** 以施法者身份发动一条术式（借术、指定发动） */
 	XWCORE_API int32 CastSkillAs(FXWWorld& World, FPersonHandle Caster, FName SkillId, FPersonHandle Forced);
+	/** 以施法者身份把一条术式再发动一次，数值 × Scale（门后回响；第 4 步 4e-2b2） */
+	XWCORE_API int32 RecastScaled(FXWWorld& World, FPersonHandle Caster, FName SkillId, float Scale);
+	/** 某条持续伤害当场多跳一次（野火燎原；4e-2b2）；不是持续伤害返回 false */
+	XWCORE_API bool TickNow(FXWWorld& World, int32 EffectId);
 
 	/** 查术式（类型、名字）；找不到返回 nullptr */
 	XWCORE_API const FNeutralSkillDef* FindSkill(FName Id);

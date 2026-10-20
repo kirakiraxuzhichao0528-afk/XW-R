@@ -185,7 +185,8 @@ namespace
 		for (const FOpCondition& C : Op.Cond)
 		{
 			if (C.Kind == EOpCondition::TargetHasStatus
-			 || C.Kind == EOpCondition::SelfHasStatus)
+			 || C.Kind == EOpCondition::SelfHasStatus
+			 || C.Kind == EOpCondition::StacksAtLeast || C.Kind == EOpCondition::SelfStacksAtLeast)   // 至少 N 层（4e-2b2）
 			{
 				if (!Verify(C.Tag, TEXT("condition"))) { return false; }
 			}

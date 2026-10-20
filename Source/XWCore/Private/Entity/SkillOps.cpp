@@ -64,6 +64,11 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::AllyAttack:        return XWText::Ptr(TEXT("Enum.EEffectVerb.AllyAttack"));
 	case EEffectVerb::CastSkill:         return XWText::Ptr(TEXT("Enum.EEffectVerb.CastSkill"));
 	case EEffectVerb::Borrow:            return XWText::Ptr(TEXT("Enum.EEffectVerb.Borrow"));
+	case EEffectVerb::TickStatus:        return XWText::Ptr(TEXT("Enum.EEffectVerb.TickStatus"));
+	case EEffectVerb::RecastFired:       return XWText::Ptr(TEXT("Enum.EEffectVerb.RecastFired"));
+	case EEffectVerb::PickAllySkills:    return XWText::Ptr(TEXT("Enum.EEffectVerb.PickAllySkills"));
+	case EEffectVerb::ForEachInRange:    return XWText::Ptr(TEXT("Enum.EEffectVerb.ForEachInRange"));
+	case EEffectVerb::BlockStatus:       return XWText::Ptr(TEXT("Enum.EEffectVerb.BlockStatus"));
 	default:                             return XWText::Ptr(TEXT("Enum.EEffectVerb.Default"));
 	}
 }
@@ -98,6 +103,11 @@ const TCHAR* GetEffectVerbId(EEffectVerb Value)
 	case EEffectVerb::AllyAttack: return TEXT("AllyAttack");
 	case EEffectVerb::CastSkill: return TEXT("CastSkill");
 	case EEffectVerb::Borrow: return TEXT("Borrow");
+	case EEffectVerb::TickStatus: return TEXT("TickStatus");
+	case EEffectVerb::RecastFired: return TEXT("RecastFired");
+	case EEffectVerb::PickAllySkills: return TEXT("PickAllySkills");
+	case EEffectVerb::ForEachInRange: return TEXT("ForEachInRange");
+	case EEffectVerb::BlockStatus: return TEXT("BlockStatus");
 	default: return TEXT("?");
 	}
 }
@@ -124,6 +134,7 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 	case EOpTarget::FarthestEnemy:    return XWText::Ptr(TEXT("Enum.EOpTarget.FarthestEnemy"));
 	case EOpTarget::BeyondAttackRange:return XWText::Ptr(TEXT("Enum.EOpTarget.BeyondAttackRange"));
 	case EOpTarget::HighestTroops:    return XWText::Ptr(TEXT("Enum.EOpTarget.HighestTroops"));
+	case EOpTarget::LowestTroopsRatio:return XWText::Ptr(TEXT("Enum.EOpTarget.LowestTroopsRatio"));
 	default:                          return XWText::Ptr(TEXT("Enum.EOpTarget.Default"));
 	}
 }
@@ -151,6 +162,7 @@ const TCHAR* GetOpTargetId(EOpTarget Value)
 	case EOpTarget::FarthestEnemy: return TEXT("FarthestEnemy");
 	case EOpTarget::BeyondAttackRange: return TEXT("BeyondAttackRange");
 	case EOpTarget::HighestTroops: return TEXT("HighestTroops");
+	case EOpTarget::LowestTroopsRatio: return TEXT("LowestTroopsRatio");
 	default: return TEXT("?");
 	}
 }
@@ -183,7 +195,8 @@ bool ValidateEffectOps(const TArray<FEffectOp>& Ops, FString& OutWhy)
 		{
 			const bool bAllowed = Op.Verb == EEffectVerb::ApplyStatus || Op.Verb == EEffectVerb::Damage
 				|| Op.Verb == EEffectVerb::DetonateStatus || Op.Verb == EEffectVerb::Heal
-				|| Op.Verb == EEffectVerb::PickRandom;   // 随机挑人：对挑中的人（c5a）
+				|| Op.Verb == EEffectVerb::PickRandom   // 随机挑人：对挑中的人（c5a）
+				|| Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::PickAllySkills || Op.Verb == EEffectVerb::ForEachInRange;   // 普攻之后、挑中的术式、范围内每个人（4e-2b2）
 			if (!bAllowed)
 			{
 				OutWhy = FString::Printf(
