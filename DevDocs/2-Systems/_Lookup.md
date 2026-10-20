@@ -259,6 +259,7 @@
 | `XWCore:World/SkillSlots` | [OUTER.Skills](OUTER/术式.md) |
 | `XWCore:World/Spatial` | [BASE.Spatial](BASE/空间查询.md) |
 | `XWCore:World/Stances` | [BASE.Stances](BASE/立场.md) |
+| `XWCore:World/Territory` | [BASE.Network](BASE/关系网络.md) |
 | `XWCore:World/ThresholdAccumulator` | [BASE.Util](BASE/通用组件.md) |
 | `XWCore:World/TileAppeal` | [LAND.Appeal](LAND/魅力.md) |
 | `XWCore:World/TilePalette` | [LAND.Tile](LAND/地块.md) |

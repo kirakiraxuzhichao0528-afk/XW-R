@@ -52,6 +52,8 @@ enum class ERelationModule : uint8
 	Divine,
 	/** 兴趣：神或人 → 兴趣（神所爱的原始欲望；以后人的好恶；3c-2a） */
 	Interest,
+	/** 组织的资产：组织 → 城，标签（控制；骨架-领地，第 5 步 5-0） */
+	Asset,
 
 	Num
 };
@@ -70,6 +72,8 @@ enum class ENetNodeKind : uint8
 
 	/** 兴趣（兴趣清单 `Interests.csv` 的一行）：Index = 行号，表只能往后加（`C0-10`；3c-2a） */
 	Interest,
+	/** 城（组织的资产「控制」的对象；骨架-领地，第 5 步 5-0） */
+	City,
 
 	Num
 };
@@ -87,6 +91,7 @@ struct FNetNode
 	static FNetNode MakeSelf() { return FNetNode{ ENetNodeKind::Self, INDEX_NONE, 0 }; }
 	static FNetNode OfOrganization(int32 Id) { return Id != INDEX_NONE ? FNetNode{ ENetNodeKind::Organization, Id, 0 } : FNetNode(); }
 	static FNetNode OfInterest(int32 Index) { return Index != INDEX_NONE ? FNetNode{ ENetNodeKind::Interest, Index, 0 } : FNetNode(); }
+	static FNetNode Of(FCityHandle H) { return H.IsSet() ? FNetNode{ ENetNodeKind::City, H.Index, H.Generation } : FNetNode(); }
 
 	bool IsSet() const { return Kind != ENetNodeKind::None; }
 	FPersonHandle AsPerson() const { return Kind == ENetNodeKind::Person ? FPersonHandle(Index, Generation) : FPersonHandle(); }
@@ -94,6 +99,7 @@ struct FNetNode
 	int32 AsOrganization() const { return Kind == ENetNodeKind::Organization ? Index : INDEX_NONE; }
 	int32 AsInterest() const { return Kind == ENetNodeKind::Interest ? Index : INDEX_NONE; }
 	FGodHandle AsGod() const { return Kind == ENetNodeKind::God ? FGodHandle(Index, Generation) : FGodHandle(); }
+	FCityHandle AsCity() const { return Kind == ENetNodeKind::City ? FCityHandle(Index, Generation) : FCityHandle(); }
 
 	friend bool operator==(const FNetNode& A, const FNetNode& B) { return A.Kind == B.Kind && A.Index == B.Index && A.Generation == B.Generation; }
 	friend bool operator!=(const FNetNode& A, const FNetNode& B) { return !(A == B); }

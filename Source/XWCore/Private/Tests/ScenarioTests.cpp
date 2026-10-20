@@ -72,6 +72,8 @@
 #include "World/YogStart.h"
 #include "World/PlayerEvents.h"
 #include "World/Diplomacy.h"
+#include "World/Modifiers.h"
+#include "World/Territory.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -165,9 +167,31 @@ namespace XWScenario
 		return Run.World.GetGrid().ToIndex(FHexOffset((int32)(*T)[0]->AsNumber(), (int32)(*T)[1]->AsNumber()));
 	}
 
+	/** 场景直接给城挂的加成条目（骨架-领地 5-0 起，`CityModifier` 步骤）：一个场景一份，开场清空 */
+	TArray<TPair<FCityHandle, TArray<FModifierEntry>>>& ScenarioModifiers() { static TArray<TPair<FCityHandle, TArray<FModifierEntry>>> M; return M; }
+
+	void ProvideScenarioModifiers(const FXWWorld&, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	{
+		if (Target.Scope != EModifierScope::City) { return; }
+		for (const TPair<FCityHandle, TArray<FModifierEntry>>& M : ScenarioModifiers())
+		{
+			if (M.Key != Target.City) { continue; }
+			for (const FModifierEntry& E : M.Value)
+			{
+				FModifierHit H;
+				H.SourceKind = TEXT("Scenario");
+				H.SourceId = TEXT("Scenario");
+				H.Entry = E;
+				Out.Add(MoveTemp(H));
+			}
+		}
+	}
+	FXWModifierProviderRegistrar GScenarioModifierProvider(&ProvideScenarioModifiers);
+
 	/** 造世界：生成一张小图、按场景的文明数与人数生成人，然后整张图铺成同一层的草原平地，再把人摆好 */
 	bool Build(FRun& Run, const FJsonObject& Json)
 	{
+		ScenarioModifiers().Reset();
 		const TArray<TSharedPtr<FJsonValue>>* PeopleJson = nullptr;
 		if (!Json.TryGetArrayField(TEXT("People"), PeopleJson)) { Run.Errors.Add(Run.Name + TEXT(": no People")); return false; }
 
@@ -881,6 +905,35 @@ namespace XWScenario
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilization* FC = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			if (!FC || !XWNetwork::SetLabel(Run.World, FNetNode::Of(FC->PrimaryGod), TEXT("Gazed"), FNetNode::Of(Run.Get(Who)), true, TEXT("Scenario"))) { Run.Fail(Index, TEXT("Gazed: cannot set on ") + Who); }
+		}
+		else if (Do == TEXT("Territory"))
+		{
+			// 组织控制一座城（骨架-领地 5-0）：{"Do":"Territory","Org":"名","City":"城","On":true}；没有这个名字的组织就建一个（种类 Scenario）
+			const FString OrgName = S.GetStringField(TEXT("Org"));
+			int32 Org = Run.World.Network.Organizations.IndexOfByPredicate([&OrgName](const FNetOrganization& O) { return O.Name == OrgName; });
+			if (Org == INDEX_NONE) { Org = XWNetwork::CreateOrganization(Run.World, TEXT("Scenario"), OrgName, FPersonHandle()).AsOrganization(); }
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			bool bOn = true;
+			S.TryGetBoolField(TEXT("On"), bOn);
+			if (!City || !XWTerritory::SetControl(Run.World, Org, *City, bOn, TEXT("Scenario"))) { Run.Fail(Index, TEXT("Territory: cannot set control")); }
+		}
+		else if (Do == TEXT("CityModifier"))
+		{
+			// 直接给城挂几条加成（骨架-领地 5-0）：{"Do":"CityModifier","City":"城","Effects":"Yield.Food +2 | >Territory"}（写法同各表的 Effects 列）
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			TArray<FModifierEntry> Entries;
+			FString Why;
+			if (!City || !XWModifiers::ParseEntries(S.GetStringField(TEXT("Effects")), Entries, Why)) { Run.Fail(Index, TEXT("CityModifier: ") + Why); return true; }
+			ScenarioModifiers().Emplace(*City, MoveTemp(Entries));
+		}
+		else if (Check == TEXT("Modifier"))
+		{
+			// 一座城某项加成合起来的点数（骨架-领地 5-0）：{"Check":"Modifier","City":"城","Effect":"Yield.Food","Flat":2}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City) { Run.Fail(Index, TEXT("Modifier: no such city")); return true; }
+			const float Got = XWModifiers::Get(Run.World, FModifierTarget::OfCity(*City), FName(*S.GetStringField(TEXT("Effect")))).Flat;
+			const float Want = (float)S.GetNumberField(TEXT("Flat"));
+			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s %s flat expected %.2f, got %.2f"), *S.GetStringField(TEXT("City")), *S.GetStringField(TEXT("Effect")), Want, Got)); }
 		}
 		else if (Do == TEXT("Friction"))
 		{

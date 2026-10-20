@@ -91,6 +91,8 @@ struct FModifierEntry
 	FName Effect;
 	float Value = 0.0f;
 	TArray<FModifierCondition> Conditions;
+	/** 作用到领地（`>Territory`；骨架-领地 5-0，用户定甲）：城的加成，来源所在城属于哪个组织的领地，那片领地的每座城都吃到；条件在吃到的那座城上判断 */
+	bool bToTerritory = false;
 };
 
 /** 提供方交出来的一笔：条目 + 是谁给的 */
@@ -123,7 +125,8 @@ namespace XWModifiers
 
 	/**
 	 * 解析各系统表里 `Effects` 列的写法（读表时调，写错就报；借 Unciv 的校验）：
-	 *   多条用 `;` 隔开；一条 = `效果 数值 [| 条件 …]`；条件 = `[!]种类[:名字][@范围]`，范围省略 = 效果的作用对象
+	 *   多条用 `;` 隔开；一条 = `效果 数值 [| 条件 …]`；条件 = `[!]种类[:名字][@范围]`，范围省略 = 效果的作用对象；
+ *   `| >Territory` = 作用到领地（只给城的效果；5-0）
 	 *   例：`Yield.Food +2 | HasDistrict:HolySite`、`Serenity 1 | Capital ; YieldPct.Gold 10 | !AtWar@Civ`
 	 */
 	XWCORE_API bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError);
@@ -138,6 +141,10 @@ namespace XWModifiers
 	XWCORE_API void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines);
 	/** 一条条件此刻成不成立 */
 	XWCORE_API bool CheckCondition(const FXWWorld& World, const FModifierTarget& Target, const FModifierCondition& Condition);
+
+	/** 同属一片领地的其他城（不含它自己）；领地模块登记，骨架不回头调它（5-0） */
+	using FTerritoryLookup = void (*)(const FXWWorld& World, FCityHandle City, TArray<FCityHandle>& Out);
+	XWCORE_API void SetTerritoryLookup(FTerritoryLookup Lookup);
 
 	/** 提供方：交出这个对象身上的所有条目（骨架再按效果名与条件筛） */
 	using FProvider = void (*)(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out);
@@ -164,6 +171,12 @@ namespace XWModifiers
 struct XWCORE_API FXWModifierProviderRegistrar
 {
 	explicit FXWModifierProviderRegistrar(XWModifiers::FProvider Provider) { XWModifiers::AddProvider(Provider); }
+};
+
+/** 在 .cpp 里用：领地模块登记「同属一片领地的城」的查法（5-0） */
+struct XWCORE_API FXWModifierTerritoryRegistrar
+{
+	explicit FXWModifierTerritoryRegistrar(XWModifiers::FTerritoryLookup Lookup) { XWModifiers::SetTerritoryLookup(Lookup); }
 };
 
 /** 在 .cpp 里用：各系统登记自己能判断的条件（驻军、交战……），骨架不回头调它们 */

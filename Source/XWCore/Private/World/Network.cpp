@@ -8,13 +8,14 @@
 #include "Core/XWText.h"
 #include "Entity/Personality.h"
 #include "Entity/GodRegistry.h"
+#include "Entity/CityRegistry.h"
 #include "World/Interests.h"
 #include "World/XWWorld.h"
 
 namespace
 {
-	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization"), TEXT("Divine"), TEXT("Interest") };
-	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self"), TEXT("Organization"), TEXT("Interest") };
+	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization"), TEXT("Divine"), TEXT("Interest"), TEXT("Asset") };
+	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self"), TEXT("Organization"), TEXT("Interest"), TEXT("City") };
 
 	TArray<FRelationKindDef>& NetKinds() { static TArray<FRelationKindDef> T; return T; }
 	bool& NetKindsLoaded() { static bool b = false; return b; }
@@ -61,16 +62,19 @@ namespace
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
 			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
 			// 身份只给人对人（Bond）；例外是立场里对文明的身份「国民」（重做落地 1e-2c-2）
-			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && !(Def.Module == ERelationModule::Stance && (Def.Target == ENetNodeKind::Civilization || Def.Target == ENetNodeKind::God))) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && Def.Module != ERelationModule::Asset && !(Def.Module == ERelationModule::Stance && (Def.Target == ENetNodeKind::Civilization || Def.Target == ENetNodeKind::God))) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
 			// 组织关系（2d）：人对组织的标签
 			if (Def.Module == ERelationModule::Organization && (!Def.bLabel || Def.Target != ENetNodeKind::Organization)) { OutErrors.Add(T.Where(Row) + TEXT(" Organization kinds are labels toward an Organization")); continue; }
 			// 血缘、婚姻（2a）：人对人的标签
 			if ((Def.Module == ERelationModule::Kin || Def.Module == ERelationModule::Marriage) && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Kin and Marriage kinds are labels toward a Person")); continue; }
+			// 组织的资产（骨架-领地，5-0）：组织对城的标签
+			if (Def.Module == ERelationModule::Asset && (!Def.bLabel || Def.Target != ENetNodeKind::City)) { OutErrors.Add(T.Where(Row) + TEXT(" Asset kinds are labels toward a City")); continue; }
 			// 国际关系（1g）：文明对文明
 			if (Def.Module == ERelationModule::Nation && Def.Target != ENetNodeKind::Civilization) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Nation kinds target a Civilization")); continue; }
 			// 主体（3c-2a 写进数据）：国际关系是文明，神对人是神，兴趣是神或人，其余是人
-			const ENetNodeKind WantSubject = Def.Module == ERelationModule::Nation ? ENetNodeKind::Civilization : Def.Module == ERelationModule::Divine ? ENetNodeKind::God : ENetNodeKind::Person;
-			if (Def.Module == ERelationModule::Interest ? (Def.Subject != ENetNodeKind::God && Def.Subject != ENetNodeKind::Person) : Def.Subject != WantSubject) { OutErrors.Add(T.Where(Row, TEXT("Subject")) + TEXT(" subject does not fit the module (Nation: Civilization; Divine: God; Interest: God or Person; others: Person)")); continue; }
+			const ENetNodeKind WantSubject = Def.Module == ERelationModule::Nation ? ENetNodeKind::Civilization : Def.Module == ERelationModule::Divine ? ENetNodeKind::God
+				: Def.Module == ERelationModule::Asset ? ENetNodeKind::Organization : ENetNodeKind::Person;
+			if (Def.Module == ERelationModule::Interest ? (Def.Subject != ENetNodeKind::God && Def.Subject != ENetNodeKind::Person) : Def.Subject != WantSubject) { OutErrors.Add(T.Where(Row, TEXT("Subject")) + TEXT(" subject does not fit the module (Nation: Civilization; Divine: God; Interest: God or Person; Asset: Organization; others: Person)")); continue; }
 			// 神对人（3c-2a）：对象是人；兴趣：对象是兴趣、是数值
 			if (Def.Module == ERelationModule::Divine && !bPersonTarget) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Divine kinds target a Person")); continue; }
 			if (Def.Module == ERelationModule::Interest && (Def.bLabel || Def.Target != ENetNodeKind::Interest)) { OutErrors.Add(T.Where(Row) + TEXT(" Interest kinds are numbers toward an Interest")); continue; }
@@ -115,6 +119,9 @@ namespace
 			return false;
 		case ENetNodeKind::Interest:
 			if (const FInterestDef* Def = XWInterests::Get(Node.AsInterest())) { Out.Name = Def->Name; return true; }
+			return false;
+		case ENetNodeKind::City:
+			if (const FCity* City = World.GetCities().Find(Node.AsCity())) { Out.Name = City->Name; return true; }
 			return false;
 		default:
 			return false;

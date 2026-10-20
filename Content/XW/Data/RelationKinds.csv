@@ -1,6 +1,6 @@
 ﻿# 关系网络的种类（重做落地 1a，2026-10-17 用户定）。一种一行；名字在文字表 Data.csv，键 RelationKinds.<Id>.Name
 # Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）/ Kin 血缘、Marriage 婚姻（人对人的标签，第 2 步 2a）/ Organization 组织关系（人对组织的标签，2d）/ Divine 神对人、Interest 兴趣（3c-2a）
-# Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self / Organization / Interest；Subject：主体（Person / Civilization / God；3c-2a 起写进数据）
+# Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self / Organization / Interest / City（Asset 组织的资产：组织对城的标签，骨架-领地 5-0）；Subject：主体（Person / Civilization / God；3c-2a 起写进数据）
 # Exclusive：同一时间只能对一个对象有；Symmetric：写一边两边都有（只给人对人的身份）；KeepOnDeath：对象死后保留（第一版全部保留，「记住所有」）
 # DecayPerYear：每年往 0 回落百分之几（1b 淡忘；空 = 不回落）
 # DecaySlowedBy：回落按哪个性格系数放慢（Grudge 记仇 / Sociability 合群 / Warmth 念旧情；空 = 不放慢）
@@ -69,3 +69,4 @@ Gazed,Divine,Gaze,Yes,Person,,,Yes,,,God
 Desire,Interest,Desire,,Interest,,,Yes,,,God
 # 师徒（3d-2）：学徒 → 师父，身份、排他（同时只拜一位师父）；师父那一侧的学徒现推；卷轴库、贤者学院的熟手学者收学徒（3d-4）
 Mentor,Bond,Mentor,Yes,Person,Yes,,Yes,,,Person
+Controls,Asset,Territory,Yes,City,,,Yes,,,Organization

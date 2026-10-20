@@ -1,0 +1,33 @@
+{
+ "Name": "5-0-1 骨架-领地：组织控制几座城就是它的领地；城上标「作用到领地」的加成铺到同一片领地的每座城（不标的只给自己），领地外的城没有；取消控制后就不再吃到；一座城属于两片领地时两边的都吃到",
+ "Systems": [ "BASE.Network", "BASE.Effects" ],
+ "Civs": 3,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 15, 5 ] },
+  { "Name": "丙城", "Civ": 2, "Tile": [ 25, 5 ] }
+ ],
+ "People": [
+  {"Id": "甲民", "Civ": 0, "InCity": "甲城"}
+ ],
+ "Steps": [
+  {"Do": "Territory", "Org": "领地甲", "City": "甲城"},
+  {"Do": "Territory", "Org": "领地甲", "City": "乙城"},
+  {"Do": "CityModifier", "City": "甲城", "Effects": "SpecialistYield.Food +2 | >Territory ; SpecialistYield.Gold +1"},
+  {"Check": "Modifier", "City": "甲城", "Effect": "SpecialistYield.Food", "Flat": 2},
+  {"Check": "Modifier", "City": "乙城", "Effect": "SpecialistYield.Food", "Flat": 2},
+  {"Check": "Modifier", "City": "丙城", "Effect": "SpecialistYield.Food", "Flat": 0},
+  {"Check": "Modifier", "City": "甲城", "Effect": "SpecialistYield.Gold", "Flat": 1},
+  {"Check": "Modifier", "City": "乙城", "Effect": "SpecialistYield.Gold", "Flat": 0},
+  {"Do": "Territory", "Org": "领地甲", "City": "乙城", "On": false},
+  {"Check": "Modifier", "City": "乙城", "Effect": "SpecialistYield.Food", "Flat": 0},
+  {"Do": "Territory", "Org": "领地乙", "City": "甲城"},
+  {"Do": "Territory", "Org": "领地乙", "City": "丙城"},
+  {"Check": "Modifier", "City": "丙城", "Effect": "SpecialistYield.Food", "Flat": 2},
+  {"Check": "Modifier", "City": "甲城", "Effect": "SpecialistYield.Food", "Flat": 2},
+  {"Do": "CityModifier", "City": "丙城", "Effects": "SpecialistYield.Food +3 | >Territory"},
+  {"Check": "Modifier", "City": "甲城", "Effect": "SpecialistYield.Food", "Flat": 5},
+  {"Check": "Modifier", "City": "乙城", "Effect": "SpecialistYield.Food", "Flat": 0},
+  {"Check": "Conservation"}
+ ]
+}

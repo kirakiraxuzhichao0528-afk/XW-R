@@ -932,6 +932,7 @@ RelationKinds.Gaze.Name,注视度
 RelationKinds.Gazed.Name,被注视
 RelationKinds.Desire.Name,所爱
 RelationKinds.Ordained.Name,受封
+RelationKinds.Controls.Name,控制
 Interests.Desire.Slaughter.Name,杀戮
 Interests.Desire.Pain.Name,痛苦
 Interests.Desire.Despair.Name,绝望

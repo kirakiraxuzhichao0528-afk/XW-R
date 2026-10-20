@@ -87,6 +87,7 @@ namespace
 	// ------------------------------------------------------------------
 
 	TArray<FProvider>& Providers() { static TArray<FProvider> P; return P; }
+	FTerritoryLookup& TerritoryLookup() { static FTerritoryLookup L = nullptr; return L; }
 
 	struct FConditionKind
 	{
@@ -282,6 +283,16 @@ namespace
 	void Collect(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
 	{
 		for (FProvider P : Providers()) { P(World, Target, Out); }
+		// 作用到领地（5-0）：同属一片领地的其他城身上标了 `>Territory` 的条目也给这座城
+		if (Target.Scope != EModifierScope::City || !TerritoryLookup()) { return; }
+		TArray<FCityHandle> Shared;
+		TerritoryLookup()(World, Target.City, Shared);
+		for (FCityHandle C : Shared)
+		{
+			TArray<FModifierHit> Theirs;
+			for (FProvider P : Providers()) { P(World, FModifierTarget::OfCity(C), Theirs); }
+			for (FModifierHit& H : Theirs) { if (H.Entry.bToTerritory) { Out.Add(MoveTemp(H)); } }
+		}
 	}
 }
 
@@ -299,6 +310,11 @@ const TArray<FModifierEffectDef>& GetEffects()
 const FModifierEffectDef* FindEffect(FName Id)
 {
 	return GetEffects().FindByPredicate([Id](const FModifierEffectDef& D) { return D.Id == Id; });
+}
+
+void SetTerritoryLookup(FTerritoryLookup Lookup)
+{
+	TerritoryLookup() = Lookup;
 }
 
 void AddProvider(FProvider Provider)
@@ -390,6 +406,13 @@ bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& Out
 		{
 			FString C = Parts[I].TrimStartAndEnd();
 			if (C.IsEmpty()) { continue; }
+			if (C.StartsWith(TEXT(">")))   // 作用到领地（5-0）
+			{
+				if (C != TEXT(">Territory")) { OutError = FString::Printf(TEXT("\"%s\": unknown spread %s (only >Territory)"), *Item, *C); return false; }
+				if (Def->Scope != EModifierScope::City) { OutError = FString::Printf(TEXT("\"%s\": >Territory only for city effects"), *Item); return false; }
+				E.bToTerritory = true;
+				continue;
+			}
 			FModifierCondition Cond;
 			Cond.bNegate = C.RemoveFromStart(TEXT("!"));
 			FString RangeText;
