@@ -43,7 +43,7 @@ Skill.200098,凿穿,C,Active,1,
 Skill.200101,齐射,C,Active,2,
 Skill.200111,冲锋,C,Active,2,
 Skill.200112,死士突击,C,Active,2,「一定兵力」定为现有神性的 10%
-Skill.200113,窃兵,C,Active,2,「少量兵力」定为恢复率 50%
+Skill.200113,窃兵,C,Active,2,「少量兵力」= 恢复率 70%、不受属性影响（玩家实测表）
 Skill.200114,伏兵,C,Active,2,
 Skill.200115,夹攻,C,Active,2,
 Skill.200117,火箭,C,Active,2,

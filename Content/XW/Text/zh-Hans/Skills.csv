@@ -1007,7 +1007,7 @@ NeutralSkills.Skill.200112.Scaling,—（伤害吃力量）
 NeutralSkills.Skill.200113.Name,吸血斩
 NeutralSkills.Skill.200113.Target,敌单体
 NeutralSkills.Skill.200113.Chance,25%
-NeutralSkills.Skill.200113.Effect,攻击 170%；自己从伤兵池捞回（恢复率 50%）
+NeutralSkills.Skill.200113.Effect,攻击 170%；自己从伤兵池捞回（恢复率 70%）
 NeutralSkills.Skill.200113.Scaling,—（伤害吃力量）
 NeutralSkills.Skill.200114.Name,暗影箭
 NeutralSkills.Skill.200114.Target,敌单体

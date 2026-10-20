@@ -2635,7 +2635,7 @@
 	"Skill.200101": {"Note": "箭雨（构筑 C 级，4f-1）：攻击 90%；力量 −1.6，2 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.9}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Strength", "Value": -1.6, "Turns": 2, "Scaling": "Strength", "Contested": true}]},
 	"Skill.200111": {"Note": "猛冲（构筑 C 级，4f-1）：自己这 1 回合攻击伤害 +30%，再攻击 180%", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.3, "DamageType": "Physical", "Turns": 1}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.8}]},
 	"Skill.200112": {"Note": "舍身击（构筑 C 级，4f-1）：付出自己现有神性的 10%（进伤兵池），攻击 255%", "Ops": [{"Verb": "PayTroops", "Target": "Self", "Value": 0.1}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 2.55}]},
-	"Skill.200113": {"Note": "吸血斩（构筑 C 级，4f-1）：攻击 170%；自己从伤兵池捞回（恢复率 50%）", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7}, {"Verb": "Heal", "Target": "Self", "Value": 0.5}]},
+	"Skill.200113": {"Note": "吸血斩（构筑 C 级，4f-1）：攻击 170%；自己从伤兵池捞回（恢复率 70%，不吃属性）", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7}, {"Verb": "Heal", "Target": "Self", "Value": 0.7}]},
 	"Skill.200114": {"Note": "暗影箭（构筑 C 级，4f-1）：策略攻击 105%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.052, "Strategy": true}]},
 	"Skill.200115": {"Note": "魔力弹（构筑 C 级，4f-1）：策略攻击 90%", "TargetCount": [1, 2], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.896, "Strategy": true}]},
 	"Skill.200117": {"Note": "火焰箭（构筑 C 级，4f-1）：准备 1 回合，策略攻击 69%；燃烧（伤害率 69%），1 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.69, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.69, "Turns": 1, "Scaling": "Intelligence"}]},

@@ -1004,7 +1004,7 @@ NeutralSkills.Skill.200112.Scaling,—（ダメージは筋力に依存）
 NeutralSkills.Skill.200113.Name,吸血斬り
 NeutralSkills.Skill.200113.Target,敵単体
 NeutralSkills.Skill.200113.Chance,25%
-NeutralSkills.Skill.200113.Effect,攻撃 170%。自身は負傷兵から取り戻す（回復率 50%）
+NeutralSkills.Skill.200113.Effect,攻撃 170%。自身は負傷兵から取り戻す（回復率 70%）
 NeutralSkills.Skill.200113.Scaling,—（ダメージは筋力に依存）
 NeutralSkills.Skill.200114.Name,影の矢
 NeutralSkills.Skill.200114.Target,敵単体
