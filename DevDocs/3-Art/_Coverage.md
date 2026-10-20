@@ -53,7 +53,7 @@
 | [LAND.MapGen](../2-Systems/LAND/地图生成.md) | LAND | 在跑 | 保留 | [UI.NewGameWizard](UI/开局向导.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.Monsters](../2-Systems/LAND/怪物.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Policy](../2-Systems/LAND/政体与政令.md) | LAND | 在跑 | 删除 | [UI.PolicyPanel](UI/政令面板.md) | — | 系统要删，界面要连带改 |
-| [LAND.Posts](../2-Systems/LAND/建筑岗位.md) | LAND | 部分 | 重做 | — | — |  |
+| [LAND.Posts](../2-Systems/LAND/建筑岗位.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Production](../2-Systems/LAND/生产.md) | LAND | 在跑 | 重做 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [LAND.Progress](../2-Systems/LAND/星位图.md) | LAND | 在跑 | 重做 | [UI.StarChart](UI/星位图.md) | — |  |
 | [LAND.Projects](../2-Systems/LAND/区域项目.md) | LAND | 在跑 | 删除 | — | — | 没有界面展示 |

@@ -59,7 +59,7 @@
 | [LAND.MapGen](LAND/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 保留 | 在跑 |
 | [LAND.Monsters](LAND/怪物.md) | 怪物 | L3 |  | XWCore: World/Monsters | Monsters.csv<br>MonsterDrops.csv<br>Params.csv#Monster | 重做 | 在跑 |
 | [LAND.Policy](LAND/政体与政令.md) | 政体与政令 | L3 | LAND.Progress | XWCore: Progress/PolicySystem<br>XWCore: Progress/PolicyTypes<br>XWCore: Progress/PolicyContent | Policies.json<br>Params.csv#Policy | 删除 | 在跑 |
-| [LAND.Posts](LAND/建筑岗位.md) | 建筑岗位 | L3 |  | XWCore: World/BuildingPosts | Params.csv#Posts | 重做 | 部分 |
+| [LAND.Posts](LAND/建筑岗位.md) | 建筑岗位 | L3 |  | XWCore: World/BuildingPosts | Params.csv#Posts | 保留 | 在跑 |
 | [LAND.Production](LAND/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger |  | 重做 | 在跑 |
 | [LAND.Progress](LAND/星位图.md) | 星位图 | L3 |  | XWCore: Progress/ProgressTree<br>XWCore: Progress/ProgressTypes<br>XWCore: Progress/ProgressContent<br>XWCore: Progress/CivilizationProgress<br>XWCore: Progress/BoostDetector | ProgressTree.json<br>UnlockTexts.csv<br>Params.csv#Progress | 重做 | 在跑 |
 | [LAND.Projects](LAND/区域项目.md) | 区域项目 | L3 | LAND.Districts | XWCore: World/Projects<br>XWCore: World/ProjectTypes | Projects.csv | 删除 | 在跑 |

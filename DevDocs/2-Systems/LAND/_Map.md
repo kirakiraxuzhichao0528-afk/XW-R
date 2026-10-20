@@ -58,7 +58,6 @@ flowchart LR
   class LAND_Improvements redo
   class LAND_Monsters redo
   class LAND_Policy drop
-  class LAND_Posts redo
   class LAND_Production redo
   class LAND_Progress redo
   class LAND_Projects drop

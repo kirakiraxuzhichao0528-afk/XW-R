@@ -84,6 +84,7 @@ namespace XWSpatial
 	XWCORE_API float Falloff(ESpatialFalloff Kind, int32 Distance, int32 Radius, float Param);
 	XWCORE_API float Falloff(const FRangeDef& Range, int32 Distance);
 
+	// 保留：周边加成重做（神的专属区域、相邻加成按距离衰减求和）
 	/** 影响合计：Σ 来源值 × 衰减（只算范围内的来源；按来源顺序累加，结果与遍历顺序无关） */
 	XWCORE_API float SumInfluence(const FXWWorld& World, FName RangeId, int32 Center, const TArray<FSpatialSource>& Sources);
 

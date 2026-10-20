@@ -3,17 +3,17 @@
 Id,District,Prerequisite,Effects,SpecialistSlots,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,CharmingNeighborYields,BreathtakingNeighborYields,Tags,Slot,SlotFor,UniqueTo,Replaces
 Palace,CityCenter,,Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 2 ; Housing 1 ; Serenity 1 ; StorageSlots 80,,,,,,,,Capital | Government | Tier.I,,,,
 Monument,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided,,,60,,,,,Faith | Worship | Tier.I,,,,
-Granary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10,,,65,,,,,Growth | Tier.I,,,,
+Granary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,,
 AncientWalls,CityCenter,,WallReduction 20,2,Craft.Guard,80,,Yes,,,Defense | Wall | Tier.I,,,,
 Shrine,HolySite,,Yield.Faith 2,1,Craft.Rite,70,1,,,,Faith | Worship | Serve | Tier.I,,,,
 Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,2,Craft.Scholarship,90,1,,,,Research | Tier.I,,,,
 Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; StrategicCapacity 10 ; DivinityRecovery 20 ; CraftTier 1,1,Craft.Smithing,120,1,,,,Military | Recovery | Craft | Tier.I,,,,
 Grove,Preserve,,,2,Craft.Contemplation,150,,,Food 1 · Faith 1,Food 2 · Culture 2 · Faith 2,Nature | Tier.I,,,,
 GateWalls,CityCenter,,WallReduction 15,2,Craft.Guard,80,,Yes,,,Defense | Wall | Tier.I,,,Path.Yog,AncientWalls
-TideBaths,CityCenter,,Yield.Food 1 ; Housing 3 ; GrowthFoodPct -10,,,65,,,,,Growth | Tier.I,,,Path.Deep,Granary
+TideBaths,CityCenter,,Yield.Food 1 ; Housing 3 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,Path.Deep,Granary
 EmberForge,Encampment,,Yield.Production 2 ; Housing 1 ; StrategicCapacity 10 ; DivinityRecovery 20 ; CraftTier 1,1,Craft.Smithing,120,1,,,,Military | Recovery | Craft | Tier.I,,,Path.Ember,Barracks
 StoneEye,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided ; VisionRadius 2,,,60,,,,,Faith | Worship | Tier.I,,,Path.Gaze,Monument
-SerpentGranary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; GrowthFoodKeepPct 50,,,65,,,,,Growth | Tier.I,,,Path.Scale,Granary
+SerpentGranary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; GrowthFoodKeepPct 50 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,Path.Scale,Granary
 DreamHall,HolySite,,Yield.Faith 2,1,Craft.Rite,70,1,,,,Faith | Worship | Serve | Tier.I,,,Path.Slumber,Shrine
 SlumberGrove,Preserve,,Yield.Production -1,2,Craft.Contemplation,150,,,Food 2 · Faith 2,Food 3 · Culture 3 · Faith 3,Nature | Tier.I,,,Path.Torpor,Grove
 WindLodge,Encampment,,Yield.Production 1 ; Housing 1 ; StrategicCapacity 10 ; DivinityRecovery 10 ; CraftTier 1 ; Movement 1,1,Craft.Smithing,120,1,,,,Military | Recovery | Craft | Tier.I,,,Path.Wind,Barracks

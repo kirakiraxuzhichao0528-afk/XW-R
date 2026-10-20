@@ -158,7 +158,6 @@ namespace XWModifiers
 	XWCORE_API bool CheckTileLocal(const TArray<FModifierEntry>& Entries, FString& OutError);
 	/** 条目里 `TileYield.*` 各项在这一格上合起来是多少（条件按这一格判断） */
 	XWCORE_API FYields SumTileYields(const TArray<FModifierEntry>& Entries, const FTile& Tile);
-	XWCORE_API bool IsKnownCondition(FName Kind);
 }
 
 /** 在 .cpp 里用：`static FXWModifierProviderRegistrar GProvider(&Provide);` */

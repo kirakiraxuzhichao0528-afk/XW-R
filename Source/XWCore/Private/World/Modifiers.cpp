@@ -365,11 +365,6 @@ FYields SumTileYields(const TArray<FModifierEntry>& Entries, const FTile& Tile)
 	return Out;
 }
 
-bool IsKnownCondition(FName Kind)
-{
-	return Conditions().Contains(Kind);
-}
-
 bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError)
 {
 	TArray<FString> Items;
