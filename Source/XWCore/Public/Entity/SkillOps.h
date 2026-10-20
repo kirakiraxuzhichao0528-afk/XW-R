@@ -205,6 +205,9 @@ enum class EEffectVerb : uint8
 	/** 挡掉（定数难逃）：「被挂控制之前」触发的，取消这次施加 */
 	BlockStatus,
 
+	/** 付出神性（舍身击、血战；第 4 步 4f-1）：目标按现有神性的 `数值` 比例掉神性（照挨打的分法进伤兵池），不吃增减伤，最少留 1 点 */
+	PayTroops,
+
 	Num
 };
 
@@ -274,6 +277,9 @@ enum class EOpTarget : uint8
 
 	/** 神性占上限比例最低的一个友方（定数难逃；第 4 步 4e-2b2） */
 	LowestTroopsRatio,
+
+	/** 术式距离内最近的敌人（贴身斩；第 4 步 4f-1） */
+	NearestEnemy,
 
 	Num
 };

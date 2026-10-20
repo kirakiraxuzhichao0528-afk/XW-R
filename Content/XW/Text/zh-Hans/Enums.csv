@@ -400,6 +400,7 @@ Enum.EEffectVerb.RecastFired,重放刚发动的术式
 Enum.EEffectVerb.PickAllySkills,挑友方术式
 Enum.EEffectVerb.ForEachInRange,对范围内每个人
 Enum.EEffectVerb.BlockStatus,挡掉
+Enum.EEffectVerb.PayTroops,付出神性
 Enum.EEffectVerb.CastSkill,发动术式
 Enum.EEffectVerb.ConsumeStatus,消耗状态
 Enum.EEffectVerb.Counter,反击
@@ -587,6 +588,7 @@ Enum.EOpTarget.AttackTarget,攻击目标
 Enum.EOpTarget.BeyondAttackRange,攻击距离外的敌人
 Enum.EOpTarget.HighestTroops,神性最高的敌人
 Enum.EOpTarget.LowestTroopsRatio,神性比例最低的友方
+Enum.EOpTarget.NearestEnemy,最近的敌人
 Enum.EOpTarget.Default,未知目标
 Enum.EOpTarget.EnemyBack,敌方后军
 Enum.EOpTarget.EnemyFront,敌方前军

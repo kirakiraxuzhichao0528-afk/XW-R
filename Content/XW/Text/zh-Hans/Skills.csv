@@ -969,11 +969,6 @@ NeutralSkills.Skill.200639.Target,敌单体
 NeutralSkills.Skill.200639.Chance,45%
 NeutralSkills.Skill.200639.Effect,策略攻击 87%
 NeutralSkills.Skill.200639.Scaling,智力
-NeutralSkills.Skill.200649.Name,怯阵
-NeutralSkills.Skill.200649.Target,敌单体
-NeutralSkills.Skill.200649.Chance,35%
-NeutralSkills.Skill.200649.Effect,攻击距离 −1、策略伤害 −36%，3 回合
-NeutralSkills.Skill.200649.Scaling,智力（对抗）
 NeutralSkills.Skill.200670.Name,守心
 NeutralSkills.Skill.200670.Target,友 2 个
 NeutralSkills.Skill.200670.Chance,30%
@@ -989,6 +984,226 @@ NeutralSkills.Skill.200735.Target,敌 2 个
 NeutralSkills.Skill.200735.Chance,35%
 NeutralSkills.Skill.200735.Effect,清增益，各攻击 75%
 NeutralSkills.Skill.200735.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200098.Name,穿刺
+NeutralSkills.Skill.200098.Target,敌单体
+NeutralSkills.Skill.200098.Chance,25%
+NeutralSkills.Skill.200098.Effect,攻击 135%
+NeutralSkills.Skill.200098.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200101.Name,箭雨
+NeutralSkills.Skill.200101.Target,敌 2 个
+NeutralSkills.Skill.200101.Chance,25%
+NeutralSkills.Skill.200101.Effect,攻击 90%；力量 −1.6，2 回合
+NeutralSkills.Skill.200101.Scaling,削弱部分：力量（对抗）
+NeutralSkills.Skill.200111.Name,猛冲
+NeutralSkills.Skill.200111.Target,敌单体
+NeutralSkills.Skill.200111.Chance,30%
+NeutralSkills.Skill.200111.Effect,自己这 1 回合攻击伤害 +30%，再攻击 180%
+NeutralSkills.Skill.200111.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200112.Name,舍身击
+NeutralSkills.Skill.200112.Target,敌单体
+NeutralSkills.Skill.200112.Chance,30%
+NeutralSkills.Skill.200112.Effect,付出自己现有神性的 10%（进伤兵池），攻击 255%
+NeutralSkills.Skill.200112.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200113.Name,吸血斩
+NeutralSkills.Skill.200113.Target,敌单体
+NeutralSkills.Skill.200113.Chance,25%
+NeutralSkills.Skill.200113.Effect,攻击 170%；自己从伤兵池捞回（恢复率 50%）
+NeutralSkills.Skill.200113.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200114.Name,暗影箭
+NeutralSkills.Skill.200114.Target,敌单体
+NeutralSkills.Skill.200114.Chance,45%
+NeutralSkills.Skill.200114.Effect,策略攻击 105%
+NeutralSkills.Skill.200114.Scaling,智力
+NeutralSkills.Skill.200115.Name,魔力弹
+NeutralSkills.Skill.200115.Target,敌 1~2 个
+NeutralSkills.Skill.200115.Chance,45%
+NeutralSkills.Skill.200115.Effect,策略攻击 90%
+NeutralSkills.Skill.200115.Scaling,智力
+NeutralSkills.Skill.200117.Name,火焰箭
+NeutralSkills.Skill.200117.Target,敌 2 个
+NeutralSkills.Skill.200117.Chance,45%
+NeutralSkills.Skill.200117.Effect,准备 1 回合，策略攻击 69%；燃烧（伤害率 69%），1 回合
+NeutralSkills.Skill.200117.Scaling,智力
+NeutralSkills.Skill.200118.Name,火油罐
+NeutralSkills.Skill.200118.Target,敌 2 个
+NeutralSkills.Skill.200118.Chance,50%
+NeutralSkills.Skill.200118.Effect,准备 1 回合，策略攻击 75%；燃烧（伤害率 75%），1 回合
+NeutralSkills.Skill.200118.Scaling,智力
+NeutralSkills.Skill.200121.Name,洪流术
+NeutralSkills.Skill.200121.Target,敌 2 个
+NeutralSkills.Skill.200121.Chance,45%
+NeutralSkills.Skill.200121.Effect,策略攻击 80%；力量 −1.0，2 回合
+NeutralSkills.Skill.200121.Scaling,智力（削弱部分对抗）
+NeutralSkills.Skill.200123.Name,落石术
+NeutralSkills.Skill.200123.Target,敌 1~2 个
+NeutralSkills.Skill.200123.Chance,45%
+NeutralSkills.Skill.200123.Effect,策略攻击 92%；耐力 −0.5，1 回合
+NeutralSkills.Skill.200123.Scaling,智力（削弱部分对抗）
+NeutralSkills.Skill.200124.Name,地裂术
+NeutralSkills.Skill.200124.Target,敌 1~2 个
+NeutralSkills.Skill.200124.Chance,45%
+NeutralSkills.Skill.200124.Effect,策略攻击 105%；耐力 −0.6，2 回合
+NeutralSkills.Skill.200124.Scaling,智力（削弱部分对抗）
+NeutralSkills.Skill.200128.Name,恐惧术
+NeutralSkills.Skill.200128.Target,敌 2 个
+NeutralSkills.Skill.200128.Chance,45%
+NeutralSkills.Skill.200128.Effect,诅咒：每回合掉神性（伤害率 48%），2 回合
+NeutralSkills.Skill.200128.Scaling,智力
+NeutralSkills.Skill.200129.Name,毒雾
+NeutralSkills.Skill.200129.Target,敌 2 个
+NeutralSkills.Skill.200129.Chance,50%
+NeutralSkills.Skill.200129.Effect,准备 1 回合，诅咒：每回合掉神性（伤害率 85%），2 回合
+NeutralSkills.Skill.200129.Scaling,智力
+NeutralSkills.Skill.200138.Name,治疗术
+NeutralSkills.Skill.200138.Target,友 1~2 个
+NeutralSkills.Skill.200138.Chance,35%
+NeutralSkills.Skill.200138.Effect,从伤兵池捞回（恢复率 98%）
+NeutralSkills.Skill.200138.Scaling,智力
+NeutralSkills.Skill.200190.Name,远射专精
+NeutralSkills.Skill.200190.Target,自己
+NeutralSkills.Skill.200190.Chance,—
+NeutralSkills.Skill.200190.Effect,交战期间攻击距离 +1；力量 +1.5
+NeutralSkills.Skill.200190.Scaling,不缩放
+NeutralSkills.Skill.200196.Name,战意
+NeutralSkills.Skill.200196.Target,自己
+NeutralSkills.Skill.200196.Chance,—
+NeutralSkills.Skill.200196.Effect,交战中每回合开始 30% 让自己这 1 回合攻击与策略伤害 +60%
+NeutralSkills.Skill.200196.Scaling,不缩放
+NeutralSkills.Skill.200205.Name,坚定意志
+NeutralSkills.Skill.200205.Target,自己
+NeutralSkills.Skill.200205.Chance,35%
+NeutralSkills.Skill.200205.Effect,免控，2 回合
+NeutralSkills.Skill.200205.Scaling,不缩放
+NeutralSkills.Skill.200206.Name,追斩
+NeutralSkills.Skill.200206.Target,攻击目标
+NeutralSkills.Skill.200206.Chance,50%
+NeutralSkills.Skill.200206.Effect,普攻后再攻击 80%
+NeutralSkills.Skill.200206.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200207.Name,致命一击
+NeutralSkills.Skill.200207.Target,攻击目标
+NeutralSkills.Skill.200207.Chance,35%
+NeutralSkills.Skill.200207.Effect,普攻后再攻击 125%
+NeutralSkills.Skill.200207.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200213.Name,禁言术
+NeutralSkills.Skill.200213.Target,敌单体
+NeutralSkills.Skill.200213.Chance,35%
+NeutralSkills.Skill.200213.Effect,沉默（不能放主动术式），2 回合
+NeutralSkills.Skill.200213.Scaling,智力（对抗）
+NeutralSkills.Skill.200214.Name,闪身
+NeutralSkills.Skill.200214.Target,自己
+NeutralSkills.Skill.200214.Chance,42%
+NeutralSkills.Skill.200214.Effect,闪避下一次受到的伤害（到脱离交战为止）
+NeutralSkills.Skill.200214.Scaling,不缩放
+NeutralSkills.Skill.200219.Name,驱散术
+NeutralSkills.Skill.200219.Target,敌 2 个
+NeutralSkills.Skill.200219.Chance,35%
+NeutralSkills.Skill.200219.Effect,清增益；禁疗，1 回合
+NeutralSkills.Skill.200219.Scaling,不缩放
+NeutralSkills.Skill.200227.Name,虚招
+NeutralSkills.Skill.200227.Target,敌单体
+NeutralSkills.Skill.200227.Chance,35%
+NeutralSkills.Skill.200227.Effect,缴械（不能普攻），2 回合
+NeutralSkills.Skill.200227.Scaling,智力（对抗）
+NeutralSkills.Skill.200234.Name,迷魂陷阱
+NeutralSkills.Skill.200234.Target,敌单体
+NeutralSkills.Skill.200234.Chance,35%
+NeutralSkills.Skill.200234.Effect,混乱（敌我不分地出手），1 回合
+NeutralSkills.Skill.200234.Scaling,智力（对抗）
+NeutralSkills.Skill.200236.Name,幻象
+NeutralSkills.Skill.200236.Target,敌单体
+NeutralSkills.Skill.200236.Chance,35%
+NeutralSkills.Skill.200236.Effect,混乱（敌我不分地出手），1 回合
+NeutralSkills.Skill.200236.Scaling,智力（对抗）
+NeutralSkills.Skill.200239.Name,守护誓言
+NeutralSkills.Skill.200239.Target,友 1~3 个
+NeutralSkills.Skill.200239.Chance,40%
+NeutralSkills.Skill.200239.Effect,清自己减益；自己耐力 +5，2 回合；护卫这几个友方（替其挡普攻），2 回合
+NeutralSkills.Skill.200239.Scaling,耐力
+NeutralSkills.Skill.200619.Name,蛮力
+NeutralSkills.Skill.200619.Target,自己
+NeutralSkills.Skill.200619.Chance,—
+NeutralSkills.Skill.200619.Effect,力量 +2.8
+NeutralSkills.Skill.200619.Scaling,不缩放
+NeutralSkills.Skill.200620.Name,坚韧
+NeutralSkills.Skill.200620.Target,自己
+NeutralSkills.Skill.200620.Chance,—
+NeutralSkills.Skill.200620.Effect,耐力 +2.8
+NeutralSkills.Skill.200620.Scaling,不缩放
+NeutralSkills.Skill.200621.Name,轻灵
+NeutralSkills.Skill.200621.Target,自己
+NeutralSkills.Skill.200621.Chance,—
+NeutralSkills.Skill.200621.Effect,敏捷 +2.8
+NeutralSkills.Skill.200621.Scaling,不缩放
+NeutralSkills.Skill.200635.Name,疾驰
+NeutralSkills.Skill.200635.Target,敌单体
+NeutralSkills.Skill.200635.Chance,30%
+NeutralSkills.Skill.200635.Effect,攻击 225%
+NeutralSkills.Skill.200635.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200636.Name,远程施法
+NeutralSkills.Skill.200636.Target,自己
+NeutralSkills.Skill.200636.Chance,—
+NeutralSkills.Skill.200636.Effect,交战期间攻击距离 +1；策略伤害 +15%
+NeutralSkills.Skill.200636.Scaling,不缩放
+NeutralSkills.Skill.200665.Name,抢先
+NeutralSkills.Skill.200665.Target,自己
+NeutralSkills.Skill.200665.Chance,35%
+NeutralSkills.Skill.200665.Effect,攻击伤害 +19%，先手，2 回合
+NeutralSkills.Skill.200665.Scaling,敏捷
+NeutralSkills.Skill.200666.Name,扰袭
+NeutralSkills.Skill.200666.Target,敌单体
+NeutralSkills.Skill.200666.Chance,30%
+NeutralSkills.Skill.200666.Effect,流血：每回合掉神性（伤害率 125%），2 回合
+NeutralSkills.Skill.200666.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200671.Name,伏击
+NeutralSkills.Skill.200671.Target,敌 1~2 个
+NeutralSkills.Skill.200671.Chance,30%
+NeutralSkills.Skill.200671.Effect,攻击 145%
+NeutralSkills.Skill.200671.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200672.Name,闪电术
+NeutralSkills.Skill.200672.Target,敌单体
+NeutralSkills.Skill.200672.Chance,45%
+NeutralSkills.Skill.200672.Effect,策略攻击 165%
+NeutralSkills.Skill.200672.Scaling,智力
+NeutralSkills.Skill.200695.Name,举盾
+NeutralSkills.Skill.200695.Target,自己
+NeutralSkills.Skill.200695.Chance,35%
+NeutralSkills.Skill.200695.Effect,受到的伤害 −15%，2 回合
+NeutralSkills.Skill.200695.Scaling,耐力
+NeutralSkills.Skill.200696.Name,战吼
+NeutralSkills.Skill.200696.Target,敌 2 个
+NeutralSkills.Skill.200696.Chance,35%
+NeutralSkills.Skill.200696.Effect,攻击伤害 −15%，2 回合
+NeutralSkills.Skill.200696.Scaling,耐力（对抗）
+NeutralSkills.Skill.200697.Name,后撤
+NeutralSkills.Skill.200697.Target,自己
+NeutralSkills.Skill.200697.Chance,35%
+NeutralSkills.Skill.200697.Effect,受到的伤害 −18%，2 回合
+NeutralSkills.Skill.200697.Scaling,敏捷
+NeutralSkills.Skill.200698.Name,破甲
+NeutralSkills.Skill.200698.Target,敌 2 个
+NeutralSkills.Skill.200698.Chance,35%
+NeutralSkills.Skill.200698.Effect,受攻击伤害 +13%，2 回合
+NeutralSkills.Skill.200698.Scaling,敏捷（对抗）
+NeutralSkills.Skill.200728.Name,血战
+NeutralSkills.Skill.200728.Target,敌 2 个
+NeutralSkills.Skill.200728.Chance,30%
+NeutralSkills.Skill.200728.Effect,付出自己现有神性的 10%（进伤兵池）；自己这 1 回合受到的伤害 −25%；攻击 135%
+NeutralSkills.Skill.200728.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200747.Name,贴身斩
+NeutralSkills.Skill.200747.Target,距离内最近的敌人
+NeutralSkills.Skill.200747.Chance,30%
+NeutralSkills.Skill.200747.Effect,攻击 200%
+NeutralSkills.Skill.200747.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200748.Name,狙击
+NeutralSkills.Skill.200748.Target,距离内最远的敌人
+NeutralSkills.Skill.200748.Chance,35%
+NeutralSkills.Skill.200748.Effect,准备 1 回合，攻击 255%
+NeutralSkills.Skill.200748.Scaling,—（伤害吃力量）
+NeutralSkills.Skill.200759.Name,连环射
+NeutralSkills.Skill.200759.Target,敌 2 个
+NeutralSkills.Skill.200759.Chance,35%
+NeutralSkills.Skill.200759.Effect,准备 1 回合，攻击 140%；再 50% 攻击一个随机敌人 150%
+NeutralSkills.Skill.200759.Scaling,—（伤害吃力量）
 NeutralSkills.Skill.200194.Name,避其锋芒
 NeutralSkills.Skill.200198.Name,大赏三军
 NeutralSkills.Skill.200201.Name,无心恋战

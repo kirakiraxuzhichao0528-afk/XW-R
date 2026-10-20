@@ -483,7 +483,7 @@ PromotePanel.QuotaFull,定員：この途径のこの段は満員
 PromotePanel.QuotaOk,定員：まだ空きがある
 PromotePanel.SkillTitle,{Skill}（{Kind}）
 PromotePanel.KindRange,{Kind}・距離 {Range}
-PromotePanel.KindRounds,{Kind}・最大 {Rounds} ターン
+PromotePanel.KindRounds,{Kind}・最大 {Rounds} ラウンド
 PromotePanel.Playstyle,戦い方：{Name}
 PromotePanel.Swap,替える…
 PromotePanel.Title,昇格：{Name} · {From} → {To}{Where}

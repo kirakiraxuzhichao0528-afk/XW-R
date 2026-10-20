@@ -69,6 +69,7 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::PickAllySkills:    return XWText::Ptr(TEXT("Enum.EEffectVerb.PickAllySkills"));
 	case EEffectVerb::ForEachInRange:    return XWText::Ptr(TEXT("Enum.EEffectVerb.ForEachInRange"));
 	case EEffectVerb::BlockStatus:       return XWText::Ptr(TEXT("Enum.EEffectVerb.BlockStatus"));
+	case EEffectVerb::PayTroops:         return XWText::Ptr(TEXT("Enum.EEffectVerb.PayTroops"));
 	default:                             return XWText::Ptr(TEXT("Enum.EEffectVerb.Default"));
 	}
 }
@@ -108,6 +109,7 @@ const TCHAR* GetEffectVerbId(EEffectVerb Value)
 	case EEffectVerb::PickAllySkills: return TEXT("PickAllySkills");
 	case EEffectVerb::ForEachInRange: return TEXT("ForEachInRange");
 	case EEffectVerb::BlockStatus: return TEXT("BlockStatus");
+	case EEffectVerb::PayTroops: return TEXT("PayTroops");
 	default: return TEXT("?");
 	}
 }
@@ -135,6 +137,7 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 	case EOpTarget::BeyondAttackRange:return XWText::Ptr(TEXT("Enum.EOpTarget.BeyondAttackRange"));
 	case EOpTarget::HighestTroops:    return XWText::Ptr(TEXT("Enum.EOpTarget.HighestTroops"));
 	case EOpTarget::LowestTroopsRatio:return XWText::Ptr(TEXT("Enum.EOpTarget.LowestTroopsRatio"));
+	case EOpTarget::NearestEnemy:     return XWText::Ptr(TEXT("Enum.EOpTarget.NearestEnemy"));
 	default:                          return XWText::Ptr(TEXT("Enum.EOpTarget.Default"));
 	}
 }
@@ -163,6 +166,7 @@ const TCHAR* GetOpTargetId(EOpTarget Value)
 	case EOpTarget::BeyondAttackRange: return TEXT("BeyondAttackRange");
 	case EOpTarget::HighestTroops: return TEXT("HighestTroops");
 	case EOpTarget::LowestTroopsRatio: return TEXT("LowestTroopsRatio");
+	case EOpTarget::NearestEnemy: return TEXT("NearestEnemy");
 	default: return TEXT("?");
 	}
 }

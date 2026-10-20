@@ -257,9 +257,10 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		break;
 
 	case EOpTarget::FarthestEnemy:
+	case EOpTarget::NearestEnemy:
 	case EOpTarget::BeyondAttackRange:
 	{
-		// 最远的敌人（焚仓火计）/ 攻击距离外最近两个敌人（雪刃近身）（c6）
+		// 最远的敌人（焚仓火计）/ 最近的敌人（贴身斩，4f-1）/ 攻击距离外最近两个敌人（雪刃近身）（c6）
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { break; }
 		const int32 Range = Op.PickRange > 0 ? Op.PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWEffectHost::GetAttackRange(World, Ctx.Caster);
@@ -277,6 +278,7 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 			}
 		}
 		if (Op.Target == EOpTarget::FarthestEnemy) { if (Pool.Num() > 0) { Out.Add(Pool.Last()); } }
+		else if (Op.Target == EOpTarget::NearestEnemy) { if (Pool.Num() > 0) { Out.Add(Pool[0]); } }
 		else { for (int32 I = 0; I < Pool.Num() && I < 2; ++I) { Out.Add(Pool[I]); } }
 		break;
 	}
@@ -1296,6 +1298,20 @@ namespace
 				if (E.Owner == Target && E.Tags.Contains(Want)) { Id = E.Id; break; }
 			}
 			if (Id == INDEX_NONE || !XWEffectHost::TickNow(World, Id)) { ++Report.NoTarget; return; }
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::PayTroops:
+		{
+			// 付出神性（舍身击、血战；第 4 步 4f-1）：照挨打的分法进伤兵池，不吃增减伤，最少留 1 点、不会因此倒下
+			FPerson* P = World.GetEntities().FindPerson(Target);
+			if (!P || !Ctx.Params) { ++Report.NoTarget; return; }
+			const float Held = P->GetHeldDivinity();
+			const float Cost = FMath::Min(Held * Op.Magnitude, Held - 1.0f);
+			if (Cost <= 0.0f) { ++Report.ConditionFailed; return; }
+			P->BoundReason = Held - Cost;
+			P->WoundedTroops += Cost * FMath::Clamp(Ctx.Params->WoundedRatio, 0.0f, 1.0f);
 			++Report.Executed;
 			return;
 		}

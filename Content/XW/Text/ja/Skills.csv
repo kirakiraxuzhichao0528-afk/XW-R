@@ -966,11 +966,6 @@ NeutralSkills.Skill.200639.Target,敵単体
 NeutralSkills.Skill.200639.Chance,45%
 NeutralSkills.Skill.200639.Effect,策略攻撃 87%
 NeutralSkills.Skill.200639.Scaling,知力
-NeutralSkills.Skill.200649.Name,おじけ
-NeutralSkills.Skill.200649.Target,敵単体
-NeutralSkills.Skill.200649.Chance,35%
-NeutralSkills.Skill.200649.Effect,攻撃距離 −1、策略ダメージ −36%、3 ラウンド
-NeutralSkills.Skill.200649.Scaling,知力（対抗）
 NeutralSkills.Skill.200670.Name,心の守り
 NeutralSkills.Skill.200670.Target,味方 2 人
 NeutralSkills.Skill.200670.Chance,30%
@@ -986,6 +981,226 @@ NeutralSkills.Skill.200735.Target,敵 2 人
 NeutralSkills.Skill.200735.Chance,35%
 NeutralSkills.Skill.200735.Effect,強化効果を除去、それぞれに攻撃 75%
 NeutralSkills.Skill.200735.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200098.Name,刺突
+NeutralSkills.Skill.200098.Target,敵単体
+NeutralSkills.Skill.200098.Chance,25%
+NeutralSkills.Skill.200098.Effect,攻撃 135%
+NeutralSkills.Skill.200098.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200101.Name,矢の雨
+NeutralSkills.Skill.200101.Target,敵 2 人
+NeutralSkills.Skill.200101.Chance,25%
+NeutralSkills.Skill.200101.Effect,攻撃 90%。筋力 −1.6、2 ラウンド
+NeutralSkills.Skill.200101.Scaling,弱体部分：筋力（対抗）
+NeutralSkills.Skill.200111.Name,猛突進
+NeutralSkills.Skill.200111.Target,敵単体
+NeutralSkills.Skill.200111.Chance,30%
+NeutralSkills.Skill.200111.Effect,自身の攻撃ダメージ +30%（1 ラウンド）、続けて攻撃 180%
+NeutralSkills.Skill.200111.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200112.Name,捨て身の一撃
+NeutralSkills.Skill.200112.Target,敵単体
+NeutralSkills.Skill.200112.Chance,30%
+NeutralSkills.Skill.200112.Effect,自身の現在の神性の 10% を代償に（負傷兵へ）、攻撃 255%
+NeutralSkills.Skill.200112.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200113.Name,吸血斬り
+NeutralSkills.Skill.200113.Target,敵単体
+NeutralSkills.Skill.200113.Chance,25%
+NeutralSkills.Skill.200113.Effect,攻撃 170%。自身は負傷兵から取り戻す（回復率 50%）
+NeutralSkills.Skill.200113.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200114.Name,影の矢
+NeutralSkills.Skill.200114.Target,敵単体
+NeutralSkills.Skill.200114.Chance,45%
+NeutralSkills.Skill.200114.Effect,策略攻撃 105%
+NeutralSkills.Skill.200114.Scaling,知力
+NeutralSkills.Skill.200115.Name,魔力弾
+NeutralSkills.Skill.200115.Target,敵 1~2 人
+NeutralSkills.Skill.200115.Chance,45%
+NeutralSkills.Skill.200115.Effect,策略攻撃 90%
+NeutralSkills.Skill.200115.Scaling,知力
+NeutralSkills.Skill.200117.Name,炎の矢
+NeutralSkills.Skill.200117.Target,敵 2 人
+NeutralSkills.Skill.200117.Chance,45%
+NeutralSkills.Skill.200117.Effect,準備 1 ラウンド、策略攻撃 69%。燃焼（ダメージ率 69%）、1 ラウンド
+NeutralSkills.Skill.200117.Scaling,知力
+NeutralSkills.Skill.200118.Name,火炎壺
+NeutralSkills.Skill.200118.Target,敵 2 人
+NeutralSkills.Skill.200118.Chance,50%
+NeutralSkills.Skill.200118.Effect,準備 1 ラウンド、策略攻撃 75%。燃焼（ダメージ率 75%）、1 ラウンド
+NeutralSkills.Skill.200118.Scaling,知力
+NeutralSkills.Skill.200121.Name,奔流の術
+NeutralSkills.Skill.200121.Target,敵 2 人
+NeutralSkills.Skill.200121.Chance,45%
+NeutralSkills.Skill.200121.Effect,策略攻撃 80%。筋力 −1.0、2 ラウンド
+NeutralSkills.Skill.200121.Scaling,知力（弱体部分は対抗）
+NeutralSkills.Skill.200123.Name,落石の術
+NeutralSkills.Skill.200123.Target,敵 1~2 人
+NeutralSkills.Skill.200123.Chance,45%
+NeutralSkills.Skill.200123.Effect,策略攻撃 92%。耐久 −0.5、1 ラウンド
+NeutralSkills.Skill.200123.Scaling,知力（弱体部分は対抗）
+NeutralSkills.Skill.200124.Name,地割れの術
+NeutralSkills.Skill.200124.Target,敵 1~2 人
+NeutralSkills.Skill.200124.Chance,45%
+NeutralSkills.Skill.200124.Effect,策略攻撃 105%。耐久 −0.6、2 ラウンド
+NeutralSkills.Skill.200124.Scaling,知力（弱体部分は対抗）
+NeutralSkills.Skill.200128.Name,恐怖の術
+NeutralSkills.Skill.200128.Target,敵 2 人
+NeutralSkills.Skill.200128.Chance,45%
+NeutralSkills.Skill.200128.Effect,呪い：毎ラウンド神性を失う（ダメージ率 48%）、2 ラウンド
+NeutralSkills.Skill.200128.Scaling,知力
+NeutralSkills.Skill.200129.Name,毒霧
+NeutralSkills.Skill.200129.Target,敵 2 人
+NeutralSkills.Skill.200129.Chance,50%
+NeutralSkills.Skill.200129.Effect,準備 1 ラウンド、呪い：毎ラウンド神性を失う（ダメージ率 85%）、2 ラウンド
+NeutralSkills.Skill.200129.Scaling,知力
+NeutralSkills.Skill.200138.Name,治癒術
+NeutralSkills.Skill.200138.Target,味方 1~2 人
+NeutralSkills.Skill.200138.Chance,35%
+NeutralSkills.Skill.200138.Effect,負傷兵から取り戻す（回復率 98%）
+NeutralSkills.Skill.200138.Scaling,知力
+NeutralSkills.Skill.200190.Name,遠射の心得
+NeutralSkills.Skill.200190.Target,自身
+NeutralSkills.Skill.200190.Chance,—
+NeutralSkills.Skill.200190.Effect,交戦中は攻撃距離 +1。筋力 +1.5
+NeutralSkills.Skill.200190.Scaling,能力に依存しない
+NeutralSkills.Skill.200196.Name,闘志
+NeutralSkills.Skill.200196.Target,自身
+NeutralSkills.Skill.200196.Chance,—
+NeutralSkills.Skill.200196.Effect,交戦中、毎ラウンド開始時に 30% で自身の攻撃・策略ダメージ +60%（1 ラウンド）
+NeutralSkills.Skill.200196.Scaling,能力に依存しない
+NeutralSkills.Skill.200205.Name,鋼の意志
+NeutralSkills.Skill.200205.Target,自身
+NeutralSkills.Skill.200205.Chance,35%
+NeutralSkills.Skill.200205.Effect,制御無効、2 ラウンド
+NeutralSkills.Skill.200205.Scaling,能力に依存しない
+NeutralSkills.Skill.200206.Name,追い斬り
+NeutralSkills.Skill.200206.Target,攻撃対象
+NeutralSkills.Skill.200206.Chance,50%
+NeutralSkills.Skill.200206.Effect,通常攻撃のあと、もう一度攻撃 80%
+NeutralSkills.Skill.200206.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200207.Name,会心の一撃
+NeutralSkills.Skill.200207.Target,攻撃対象
+NeutralSkills.Skill.200207.Chance,35%
+NeutralSkills.Skill.200207.Effect,通常攻撃のあと、もう一度攻撃 125%
+NeutralSkills.Skill.200207.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200213.Name,沈黙の術
+NeutralSkills.Skill.200213.Target,敵単体
+NeutralSkills.Skill.200213.Chance,35%
+NeutralSkills.Skill.200213.Effect,沈黙（能動術式を使えない）、2 ラウンド
+NeutralSkills.Skill.200213.Scaling,知力（対抗）
+NeutralSkills.Skill.200214.Name,身かわし
+NeutralSkills.Skill.200214.Target,自身
+NeutralSkills.Skill.200214.Chance,42%
+NeutralSkills.Skill.200214.Effect,次に受けるダメージを 1 回回避（交戦が終わるまで）
+NeutralSkills.Skill.200214.Scaling,能力に依存しない
+NeutralSkills.Skill.200219.Name,解呪の術
+NeutralSkills.Skill.200219.Target,敵 2 人
+NeutralSkills.Skill.200219.Chance,35%
+NeutralSkills.Skill.200219.Effect,強化効果を除去。回復封じ、1 ラウンド
+NeutralSkills.Skill.200219.Scaling,能力に依存しない
+NeutralSkills.Skill.200227.Name,陽動
+NeutralSkills.Skill.200227.Target,敵単体
+NeutralSkills.Skill.200227.Chance,35%
+NeutralSkills.Skill.200227.Effect,武装解除（通常攻撃できない）、2 ラウンド
+NeutralSkills.Skill.200227.Scaling,知力（対抗）
+NeutralSkills.Skill.200234.Name,幻惑の罠
+NeutralSkills.Skill.200234.Target,敵単体
+NeutralSkills.Skill.200234.Chance,35%
+NeutralSkills.Skill.200234.Effect,混乱（敵味方を問わず攻撃）、1 ラウンド
+NeutralSkills.Skill.200234.Scaling,知力（対抗）
+NeutralSkills.Skill.200236.Name,幻影
+NeutralSkills.Skill.200236.Target,敵単体
+NeutralSkills.Skill.200236.Chance,35%
+NeutralSkills.Skill.200236.Effect,混乱（敵味方を問わず攻撃）、1 ラウンド
+NeutralSkills.Skill.200236.Scaling,知力（対抗）
+NeutralSkills.Skill.200239.Name,守護の誓い
+NeutralSkills.Skill.200239.Target,味方 1~3 人
+NeutralSkills.Skill.200239.Chance,40%
+NeutralSkills.Skill.200239.Effect,自身の弱体効果を除去。自身の耐久 +5、2 ラウンド。対象の味方を護衛（代わりに通常攻撃を受ける）、2 ラウンド
+NeutralSkills.Skill.200239.Scaling,耐久
+NeutralSkills.Skill.200619.Name,怪力
+NeutralSkills.Skill.200619.Target,自身
+NeutralSkills.Skill.200619.Chance,—
+NeutralSkills.Skill.200619.Effect,筋力 +2.8
+NeutralSkills.Skill.200619.Scaling,能力に依存しない
+NeutralSkills.Skill.200620.Name,堅忍
+NeutralSkills.Skill.200620.Target,自身
+NeutralSkills.Skill.200620.Chance,—
+NeutralSkills.Skill.200620.Effect,耐久 +2.8
+NeutralSkills.Skill.200620.Scaling,能力に依存しない
+NeutralSkills.Skill.200621.Name,身軽
+NeutralSkills.Skill.200621.Target,自身
+NeutralSkills.Skill.200621.Chance,—
+NeutralSkills.Skill.200621.Effect,敏捷 +2.8
+NeutralSkills.Skill.200621.Scaling,能力に依存しない
+NeutralSkills.Skill.200635.Name,疾駆
+NeutralSkills.Skill.200635.Target,敵単体
+NeutralSkills.Skill.200635.Chance,30%
+NeutralSkills.Skill.200635.Effect,攻撃 225%
+NeutralSkills.Skill.200635.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200636.Name,遠隔詠唱
+NeutralSkills.Skill.200636.Target,自身
+NeutralSkills.Skill.200636.Chance,—
+NeutralSkills.Skill.200636.Effect,交戦中は攻撃距離 +1。策略ダメージ +15%
+NeutralSkills.Skill.200636.Scaling,能力に依存しない
+NeutralSkills.Skill.200665.Name,先手取り
+NeutralSkills.Skill.200665.Target,自身
+NeutralSkills.Skill.200665.Chance,35%
+NeutralSkills.Skill.200665.Effect,攻撃ダメージ +19%、先手、2 ラウンド
+NeutralSkills.Skill.200665.Scaling,敏捷
+NeutralSkills.Skill.200666.Name,撹乱
+NeutralSkills.Skill.200666.Target,敵単体
+NeutralSkills.Skill.200666.Chance,30%
+NeutralSkills.Skill.200666.Effect,出血：毎ラウンド神性を失う（ダメージ率 125%）、2 ラウンド
+NeutralSkills.Skill.200666.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200671.Name,待ち伏せ
+NeutralSkills.Skill.200671.Target,敵 1~2 人
+NeutralSkills.Skill.200671.Chance,30%
+NeutralSkills.Skill.200671.Effect,攻撃 145%
+NeutralSkills.Skill.200671.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200672.Name,稲妻の術
+NeutralSkills.Skill.200672.Target,敵単体
+NeutralSkills.Skill.200672.Chance,45%
+NeutralSkills.Skill.200672.Effect,策略攻撃 165%
+NeutralSkills.Skill.200672.Scaling,知力
+NeutralSkills.Skill.200695.Name,盾構え
+NeutralSkills.Skill.200695.Target,自身
+NeutralSkills.Skill.200695.Chance,35%
+NeutralSkills.Skill.200695.Effect,受けるダメージ −15%、2 ラウンド
+NeutralSkills.Skill.200695.Scaling,耐久
+NeutralSkills.Skill.200696.Name,鬨の声
+NeutralSkills.Skill.200696.Target,敵 2 人
+NeutralSkills.Skill.200696.Chance,35%
+NeutralSkills.Skill.200696.Effect,攻撃ダメージ −15%、2 ラウンド
+NeutralSkills.Skill.200696.Scaling,耐久（対抗）
+NeutralSkills.Skill.200697.Name,後退り
+NeutralSkills.Skill.200697.Target,自身
+NeutralSkills.Skill.200697.Chance,35%
+NeutralSkills.Skill.200697.Effect,受けるダメージ −18%、2 ラウンド
+NeutralSkills.Skill.200697.Scaling,敏捷
+NeutralSkills.Skill.200698.Name,鎧砕き
+NeutralSkills.Skill.200698.Target,敵 2 人
+NeutralSkills.Skill.200698.Chance,35%
+NeutralSkills.Skill.200698.Effect,受ける攻撃ダメージ +13%、2 ラウンド
+NeutralSkills.Skill.200698.Scaling,敏捷（対抗）
+NeutralSkills.Skill.200728.Name,血戦
+NeutralSkills.Skill.200728.Target,敵 2 人
+NeutralSkills.Skill.200728.Chance,30%
+NeutralSkills.Skill.200728.Effect,自身の現在の神性の 10% を代償に（負傷兵へ）。自身が受けるダメージ −25%（1 ラウンド）。攻撃 135%
+NeutralSkills.Skill.200728.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200747.Name,間合い斬り
+NeutralSkills.Skill.200747.Target,射程内で最も近い敵
+NeutralSkills.Skill.200747.Chance,30%
+NeutralSkills.Skill.200747.Effect,攻撃 200%
+NeutralSkills.Skill.200747.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200748.Name,狙撃
+NeutralSkills.Skill.200748.Target,射程内で最も遠い敵
+NeutralSkills.Skill.200748.Chance,35%
+NeutralSkills.Skill.200748.Effect,準備 1 ラウンド、攻撃 255%
+NeutralSkills.Skill.200748.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200759.Name,連射
+NeutralSkills.Skill.200759.Target,敵 2 人
+NeutralSkills.Skill.200759.Chance,35%
+NeutralSkills.Skill.200759.Effect,準備 1 ラウンド、攻撃 140%。さらに 50% でランダムな敵 1 人に攻撃 150%
+NeutralSkills.Skill.200759.Scaling,—（ダメージは筋力に依存）
 NeutralSkills.Skill.200194.Name,鋒先を避く
 NeutralSkills.Skill.200198.Name,三軍大賞
 NeutralSkills.Skill.200201.Name,戦意喪失

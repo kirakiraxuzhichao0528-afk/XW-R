@@ -1,0 +1,35 @@
+{
+ "Name": "4f1-1 构筑 C 级新机制：舍身击付出自己现有神性的 10%（1000 → 900）再打敌人；吸血斩打敌人并从自己的伤兵池捞回；贴身斩只打距离内最近的敌人；狙击只打最远的",
+ "Systems": [ "OUTER.Skills", "BASE.Effects" ],
+ "Civs": 2,
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] }
+ ],
+ "People": [
+  {"Id": "舍", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1000, "Capacity": 2000, "Tile": [10, 10]},
+  {"Id": "敌舍", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1000, "Capacity": 2000, "Tile": [11, 10]},
+  {"Id": "近", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1000, "Capacity": 2000, "Tile": [10, 20]},
+  {"Id": "敌近", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1000, "Capacity": 2000, "Tile": [11, 20]},
+  {"Id": "敌远", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1000, "Capacity": 2000, "Tile": [12, 20]}
+ ],
+ "Steps": [
+  {"Do": "Cast", "Who": "舍", "Skill": "Skill.200112", "Targets": ["敌舍"]},
+  {"Check": "Divinity", "Who": "舍", "Above": 899.9, "Below": 900.1},
+  {"Check": "Divinity", "Who": "敌舍", "Below": 1000},
+  {"Do": "Mark"},
+  {"Do": "Cast", "Who": "舍", "Skill": "Skill.200113", "Targets": ["敌舍"]},
+  {"Check": "Divinity", "Who": "舍", "AboveMark": true},
+  {"Check": "Divinity", "Who": "敌舍", "BelowMark": true},
+  {"Do": "Mark"},
+  {"Do": "Cast", "Who": "近", "Skill": "Skill.200747"},
+  {"Check": "Divinity", "Who": "敌近", "BelowMark": true},
+  {"Check": "Divinity", "Who": "敌远", "AtMark": true},
+  {"Do": "Mark"},
+  {"Do": "Cast", "Who": "近", "Skill": "Skill.200748"},
+  {"Check": "Divinity", "Who": "敌远", "BelowMark": true},
+  {"Check": "Divinity", "Who": "敌近", "AtMark": true},
+  {"Check": "Conservation"}
+ ]
+}
