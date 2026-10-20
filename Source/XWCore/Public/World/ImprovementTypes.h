@@ -74,6 +74,9 @@ struct FImprovementDef
 	/** 给自己这一格的加成（`Effects` 列，效果骨架写法；只能 `TileYield.*`、只能用只看这一格的条件，在格产出里读；3d-3b） */
 	TArray<FModifierEntry> Effects;
 
+	/** 标签：功能标签与级别标签（Tier.I ~ Tier.IV，时代表开放，开了才能建；3d-5） */
+	TArray<FName> Tags;
+
 	/** 建它要几回合。⏳ 占位数值 */
 
 	/** 允许的基础地形。空 = 不限 */

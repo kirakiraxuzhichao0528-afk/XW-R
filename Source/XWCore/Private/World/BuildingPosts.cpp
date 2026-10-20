@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BuildingPosts.h"
+#include "World/Era.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -46,6 +47,13 @@ namespace
 			{
 				for (const FBuildingDef& Def : XWBuilding::GetAll())
 				{
+					for (FName Tag : Def.Tags)   // 级别标签要是时代表开放的（3d-5）
+					{
+						if (Tag.ToString().StartsWith(TEXT("Tier.")) && !XWEra::IsKnownOpenTag(Tag))
+						{
+							OutErrors.Add(FString::Printf(TEXT("Buildings.csv building \"%s\" tag \"%s\" is not opened by any era (Eras.csv OpenTags)"), *Def.Id.ToString(), *Tag.ToString()));
+						}
+					}
 					if (Def.Craft.IsNone()) { continue; }
 					const FInterestDef* I = XWInterests::Get(XWInterests::Find(Def.Craft));
 					if (!I || I->Category != EInterestCategory::Craft)

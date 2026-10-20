@@ -47,7 +47,7 @@ namespace
 	void EraLoad(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Era"), TEXT("EntryRank"), TEXT("DefendersExtraordinaryOnly"), TEXT("RoadCost"), TEXT("RoadRiverCrossingCost"),
-			TEXT("ClearYieldBonus"), TEXT("BarrowFlawless"), TEXT("BarrierFalls") };
+			TEXT("ClearYieldBonus"), TEXT("BarrowFlawless"), TEXT("BarrierFalls"), TEXT("ResearchGrades"), TEXT("OpenTags") };
 		FXWCsvTable T;
 		XWData::LoadCsv(EraFile, Required, T, OutErrors);
 		TArray<FEraRow> Out;
@@ -66,6 +66,8 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("ClearYieldBonus")), R.ClearYieldBonus, OutErrors);
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("BarrowFlawless")), R.bBarrowFlawless, OutErrors);
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("BarrierFalls")), R.bBarrierFalls, OutErrors);
+			XWData::ParseIdList(T, Row, TEXT("ResearchGrades"), R.ResearchGrades);   // 品级名由术式研究校验（时代不调术式）
+			XWData::ParseIdList(T, Row, TEXT("OpenTags"), R.OpenTags);
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen[(int32)R.Era]) { OutErrors.Add(T.Where(Row, TEXT("Era")) + TEXT(" duplicated")); continue; }
 			if ((R.Era == EEra::Ancient) != (R.EntryRank == ESequenceRank::Num)) { OutErrors.Add(T.Where(Row, TEXT("EntryRank")) + TEXT(" must be empty for Ancient only")); continue; }
@@ -101,6 +103,42 @@ namespace
 EEra GetEra(const FXWWorld& World)
 {
 	return World.Era.Current;
+}
+
+bool IsTagOpen(const FXWWorld& World, FName Tag)
+{
+	for (int32 E = 0; E <= (int32)World.Era.Current; ++E)
+	{
+		if (GetRow((EEra)E).OpenTags.Contains(Tag)) { return true; }
+	}
+	return false;
+}
+
+bool AreTiersOpen(const FXWWorld& World, const TArray<FName>& Tags)
+{
+	for (FName Tag : Tags)
+	{
+		if (Tag.ToString().StartsWith(TEXT("Tier.")) && !IsTagOpen(World, Tag)) { return false; }
+	}
+	return true;
+}
+
+bool IsKnownOpenTag(FName Tag)
+{
+	for (int32 E = 0; E < (int32)EEra::Num; ++E)
+	{
+		if (GetRow((EEra)E).OpenTags.Contains(Tag)) { return true; }
+	}
+	return false;
+}
+
+void GetOpenResearchGrades(const FXWWorld& World, TArray<FName>& Out)
+{
+	Out.Reset();
+	for (int32 E = 0; E <= (int32)World.Era.Current; ++E)
+	{
+		for (FName G : GetRow((EEra)E).ResearchGrades) { Out.AddUnique(G); }
+	}
 }
 
 const FEraRow& GetRow(EEra Era)

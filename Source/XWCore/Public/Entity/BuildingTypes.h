@@ -59,8 +59,8 @@ struct FBuildingDef
 	/** 给所在城的加成（`Effects` 列原文；解析与校验在 `World/BuildingModifiers`，Entity 层不调效果骨架） */
 	FString Effects;
 
-	/** 学院项目「术式研究」能从哪几级抽图纸（一个学院 = 上面各栋楼的并集；3d-5 搬进时代表） */
-	TArray<ESkillGrade> SkillGrades;
+	/** 标签：功能标签与级别标签（Tier.I ~ Tier.IV，时代表开放；星位图重做时按标签解锁；3d-5） */
+	TArray<FName> Tags;
 
 	/** 提供的专家槽位数（岗位，按区域算，所以留作列） */
 	int32 SpecialistSlots = 0;

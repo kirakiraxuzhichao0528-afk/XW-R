@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ImprovementTypes.h"
+#include "World/Era.h"
 
 #include "Core/XWData.h"
 #include "World/ResourceTypes.h"
@@ -32,7 +33,7 @@ namespace
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Yields"), TEXT("Housing"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
 			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("TechBonuses"), TEXT("RequiresWater"),
-			TEXT("DefenseBonus"), TEXT("MountainPass"), TEXT("Effects") };
+			TEXT("DefenseBonus"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -86,6 +87,8 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("DefenseBonus")), D.DefenseBonus, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("MountainPass")), D.bMountainPass, OutErrors);
 
+			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
+
 			// 给自己这一格的加成（3d-3b）：效果骨架写法，只看这一格就能算（格产出在假想地图上也要算）
 			FString EffectError;
 			const FString EffectText = T.Get(Row, C(TEXT("Effects"))).TrimStartAndEnd();
@@ -114,6 +117,13 @@ namespace
 			{
 				for (const FImprovementDef& D : ImprovementStorage())
 				{
+					for (FName Tag : D.Tags)   // 级别标签要是时代表开放的（3d-5）
+					{
+						if (Tag.ToString().StartsWith(TEXT("Tier.")) && !XWEra::IsKnownOpenTag(Tag))
+						{
+							OutErrors.Add(FString::Printf(TEXT("%s improvement \"%s\" tag \"%s\" is not opened by any era (Eras.csv OpenTags)"), ImprovementFile, *D.Id.ToString(), *Tag.ToString()));
+						}
+					}
 					for (FName Resource : D.ImprovedResources)
 					{
 						if (!XWResources::Find(Resource))

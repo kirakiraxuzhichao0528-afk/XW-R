@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/Era.h"
+#include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
 #include "World/Family.h"
 #include "World/Obedience.h"
@@ -502,8 +504,17 @@ namespace
 		return Order;
 	}
 
+	/** 按时代开放（3d-5）：建筑带的级别标签都开了才能排、才能买 */
+	bool IsBuildingOpen(const FXWWorld& World, const FProductionItem& Item)
+	{
+		if (Item.Type != EProductionItemType::Building) { return true; }
+		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
+		return !Def || XWEra::AreTiersOpen(World, Def->Tags);
+	}
+
 	FCommandResult CheckCanEnqueue(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
 	{
+		if (!IsBuildingOpen(World, Item)) { return FromProduction(EProductionResult::NotUnlocked); }
 		return FromProduction(XWProduction::CanEnqueue(City, Item, World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(),
 			World.DistrictParams, World.GetEntities(), World.GetTrees()));
 	}
@@ -536,6 +547,7 @@ namespace
 			if (!Civ || Civ->GetTreasury(Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), XWText::Fmt(TEXT("Command.NotEnoughCurrency"), TEXT("Yield"), FText::FromString(GetYieldName(Yield)), TEXT("Price"), XWText::Num(Price), TEXT("Have"), XWText::Num(Civ ? Civ->GetTreasury(Yield) : 0.0f))); }
 			return Ok();
 		}
+		if (!IsBuildingOpen(World, MakeProductionItem(World, C.Id, C.Tile, true))) { return FromProduction(EProductionResult::NotUnlocked); }
 		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), Currency,
 			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees()));
 	}

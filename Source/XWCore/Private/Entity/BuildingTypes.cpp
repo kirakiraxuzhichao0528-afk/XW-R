@@ -43,7 +43,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"), TEXT("Effects"),
 			TEXT("SpecialistSlots"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
-			TEXT("CharmingNeighborYields"), TEXT("BreathtakingNeighborYields"), TEXT("SkillGrades") };
+			TEXT("CharmingNeighborYields"), TEXT("BreathtakingNeighborYields"), TEXT("Tags") };
 
 		TArray<FString> Districts;
 		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index) { Districts.Add(GetDistrictTypeId((EDistrictType)Index)); }
@@ -77,7 +77,7 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("GoldMaintenance")), D.GoldMaintenance, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("NoGoldPurchase")), D.bNoGoldPurchase, OutErrors);
-			XWData::ParseEnumList(T, Row, TEXT("SkillGrades"), &GetSkillGradeId, D.SkillGrades, OutErrors);
+			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
 
 			if (OutErrors.Num() == ErrorsBefore)
 			{
