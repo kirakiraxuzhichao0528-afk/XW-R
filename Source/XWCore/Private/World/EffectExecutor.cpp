@@ -207,7 +207,7 @@ namespace
 // ---------------------------------------------------------------------------
 // ⭐⭐ 目标解析（13 种）
 // ---------------------------------------------------------------------------
-void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
+static void ResolveTargetsImpl(const FEffectOp& Op, const FEffectContext& Ctx,
 	TArray<FPersonHandle>& Out)
 {
 	Out.Reset();
@@ -314,6 +314,25 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		break;
 	}
 
+	case EOpTarget::AllyHighestAttribute:
+	{
+		// 某项属性最高的友方，不含自己（统帅号令；4f-2）
+		const EAttribute A = AttrFromTag(Op.Tag);
+		if (A == EAttribute::Num) { break; }
+		TArray<FPersonHandle> Pool;
+		CollectNearby(World, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ false, Pool);
+		FPersonHandle Best;
+		float BestValue = -FLT_MAX;
+		for (FPersonHandle H : Pool)
+		{
+			if (H == Ctx.Caster) { continue; }
+			const float V = World.GetEntities().FindPerson(H)->GetEffectiveAttribute(A);
+			if (V > BestValue) { BestValue = V; Best = H; }
+		}
+		if (Best.IsSet()) { Out.Add(Best); }
+		break;
+	}
+
 	case EOpTarget::HighestAttribute:
 	{
 		const EAttribute A = AttrFromTag(Op.Tag);
@@ -385,6 +404,17 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 	}
 }
 
+
+void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
+	TArray<FPersonHandle>& Out)
+{
+	ResolveTargetsImpl(Op, Ctx, Out);
+	// 不能被选为目标（隐身术；第 4 步 4f-2）：主动、追击术式挑不到别人身上的
+	if (Ctx.Effects && (Ctx.HitSource == EDamageFilter::ActiveSkill || Ctx.HitSource == EDamageFilter::PursuitSkill))
+	{
+		Out.RemoveAll([&Ctx](FPersonHandle H) { return H != Ctx.Caster && Ctx.Effects->HasStatus(H, TEXT("Untargetable")); });
+	}
+}
 
 // ---------------------------------------------------------------------------
 // ⭐⭐ 条件判定（10 种，⚠️ 两个**与**关系）
@@ -525,6 +555,40 @@ namespace
 		case EOpCondition::SelfStacksAtLeast:
 			// 至少 N 层（引火上身、一浪接一浪、快者为先；4e-2b2）
 			bPass = Ctx.Effects->GetStacks(C.Kind == EOpCondition::SelfStacksAtLeast ? Ctx.Caster : Target, C.Tag) >= (int32)C.Value;
+			break;
+
+		case EOpCondition::SelfTroopsBelowRatio:
+		{
+			// 施法者自己的神性比例（绝境反扑；4f-2）
+			const FPerson* P = World.GetEntities().FindPerson(Ctx.Caster);
+			const float Ceiling = P ? P->GetDivinityCeiling() : 0.0f;
+			bPass = Ceiling > 0.0f && (P->GetHeldDivinity() / Ceiling) < C.Value;
+			break;
+		}
+
+		case EOpCondition::OtherRatioLower:
+		{
+			// 「被伤害者」的神性比例比施法者低（伺机猎杀；4f-2）
+			auto Ratio = [&World](FPersonHandle H)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				const float Ceiling = P ? P->GetDivinityCeiling() : 0.0f;
+				return Ceiling > 0.0f ? P->GetHeldDivinity() / Ceiling : 1.0f;
+			};
+			bPass = Ctx.TriggerTarget.IsSet() && Ratio(Ctx.TriggerTarget) < Ratio(Ctx.Caster);
+			break;
+		}
+
+		case EOpCondition::TriggerSkillPrepared:
+		{
+			// 触发它的主动术式要准备（战术大师；4f-2）
+			const FSkillEffectDef* FX = XWSkillEffects::Find(Ctx.TriggerSkill);
+			bPass = FX && FX->Prepare > 0;
+			break;
+		}
+
+		case EOpCondition::ChosenAtLeast:
+			bPass = Ctx.ChosenTargets.Num() >= (int32)C.Value;   // 战戟风暴（4f-2）
 			break;
 
 		case EOpCondition::OtherAgiLower:
@@ -871,10 +935,12 @@ namespace
 			}
 			if (!Ctx.SkillId.IsNone()) { Rate += Ctx.Effects->GetSkillRateBonus(Ctx.Caster, Ctx.SkillId, bStrategy); }   // 本术式伤害率加成（独断江天）
 			Rate *= Ctx.EffectScale;   // 重放的效果倍率（门后回响；4e-2b2）
-			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, Ctx.HitSource,
+			// 写了「伤害类型：持续伤害」的这一下按持续伤害算（烈焰爆裂当场受一次燃烧；4f-2）
+			const EDamageFilter HitSource = Op.Filter == EDamageFilter::DamageOverTime ? EDamageFilter::DamageOverTime : Ctx.HitSource;
+			const float Damage = XWEffectHost::ComputeHit(World, Ctx.Caster, Target, Rate, bStrategy, -1.0f, HitSource,
 				(Op.Flags & EOpFlags::IgnoreDefense) != 0, Ctx.SkillId);
 			float Dealt = 0.0f;
-			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, Ctx.HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0, &Dealt);
+			XWEffectHost::ApplyHit(World, Ctx.Caster, Target, Damage, bStrategy, HitSource, (Op.Flags & EOpFlags::IgnoreEvasion) != 0, &Dealt);
 			if (Ctx.CastHits.IsValid()) { ++Ctx.CastHits->FindOrAdd(Target); }   // 这次发动里打中几次（c6）
 			Report.TotalDamage += Dealt;   // 被规避记 0（旧 H-151）
 			++Report.Executed;
@@ -1011,6 +1077,13 @@ namespace
 				{
 					++Report.NotWired;   // 其余即时类（急救的条件恢复等）还没接
 				}
+				return;
+			}
+
+			// 只免某一种（`Immune.<状态名>`，狂战之怒免缴械；第 4 步 4f-2）
+			if (Ctx.Effects->HasStatus(Target, FName(*(FString(TEXT("Immune.")) + Tag.ToString()))))
+			{
+				++Report.ConditionFailed;
 				return;
 			}
 
@@ -1379,6 +1452,38 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 		}
 
 		if (IsFormationTarget(Op.Target)) { ++Report.NotWired; continue; }   // 没有编队了（d2-c）
+
+		// 让两个敌人互打（纷争诅咒；第 4 步 4f-2）：距离内神性最多的敌人攻击神性最少的，后者再策略攻击前者
+		if (Op.Verb == EEffectVerb::EnemyDuel)
+		{
+			FXWWorld& W = *Ctx.World;
+			if (!EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }
+			TArray<FPersonHandle> Pool;
+			CollectNearby(W, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ true, Pool);
+			FPersonHandle Most, Least;
+			float MostValue = -FLT_MAX, LeastValue = FLT_MAX;
+			for (FPersonHandle H : Pool)
+			{
+				const float V = W.GetEntities().FindPerson(H)->GetHeldDivinity();
+				if (V > MostValue) { MostValue = V; Most = H; }
+				if (V < LeastValue) { LeastValue = V; Least = H; }
+			}
+			if (!Most.IsSet() || !Least.IsSet() || Most == Least) { ++Report.NoTarget; continue; }
+			auto Hit = [&W, &Ctx, &Op, &Report](FPersonHandle From, FPersonHandle To, bool bStrategy)
+			{
+				const FPerson* F = W.GetEntities().FindPerson(From);
+				const FPerson* T = W.GetEntities().FindPerson(To);
+				if (!F || !T || !F->IsStanding() || !T->IsStanding()) { return; }
+				const float Damage = XWEffectHost::ComputeHit(W, From, To, Op.Magnitude * Ctx.EffectScale, bStrategy, -1.0f, Ctx.HitSource);
+				float Dealt = 0.0f;
+				XWEffectHost::ApplyHit(W, From, To, Damage, bStrategy, Ctx.HitSource, false, &Dealt);
+				Report.TotalDamage += Dealt;
+			};
+			Hit(Most, Least, false);
+			Hit(Least, Most, true);
+			++Report.Executed;
+			continue;
+		}
 
 		// 让友方出手（ER-6-11g c5c）：挑属性最高的另一个友方，由他打他攻击距离内最近的两个敌人
 		if (Op.Verb == EEffectVerb::AllyAttack)

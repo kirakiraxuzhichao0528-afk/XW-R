@@ -166,7 +166,8 @@ namespace
 			static const TSet<FString> CondKeys = { TEXT("Status"), TEXT("SameSkill"), TEXT("Not"), TEXT("Damage"), TEXT("NotYetTriggered"), TEXT("RepeatIs"), TEXT("TargetSide"),
 				TEXT("FromBattleRound"), TEXT("FirstBattleRounds"), TEXT("TargetDivinityBelow"), TEXT("TargetDivinityAtLeast"), TEXT("EveryNth"), TEXT("SourceWithin"),
 				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed"), TEXT("TargetIntLower"),
-				TEXT("StacksOf"), TEXT("AtLeast"), TEXT("OnSelf"), TEXT("OtherAgiLower") };
+				TEXT("StacksOf"), TEXT("AtLeast"), TEXT("OnSelf"), TEXT("OtherAgiLower"), TEXT("SelfDivinityBelow"), TEXT("OtherRatioLower"), TEXT("TriggerSkillPrepared"),
+				TEXT("ChosenAtLeast") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key in If: \"%s\""), *Where, *F.Key)); }
@@ -186,6 +187,24 @@ namespace
 			else if ((*CondObj)->TryGetBoolField(TEXT("ChosenIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
 			else if ((*CondObj)->TryGetBoolField(TEXT("TargetHasActed"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetHasActed; }   // 目标这回合已经行动过（目下无活物；4e-2a）
 			else if ((*CondObj)->TryGetBoolField(TEXT("TargetIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetIntLower; }   // 目标智力比施法者低（越伤越韧；4e-2b1）
+			else if ((*CondObj)->TryGetNumberField(TEXT("SelfDivinityBelow"), Nth))   // 施法者自己的神性低于上限的比例（绝境反扑；4f-2）
+			{
+				C->Kind = EOpCondition::SelfTroopsBelowRatio;
+				C->Value = (float)Nth;
+				(*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate);
+			}
+			else if ((*CondObj)->TryGetBoolField(TEXT("OtherRatioLower"), bNotYet))   // 「被伤害者」神性比例比施法者低（伺机猎杀；4f-2）
+			{
+				C->Kind = EOpCondition::OtherRatioLower;
+				C->bNegate = !bNotYet;
+			}
+			else if ((*CondObj)->TryGetBoolField(TEXT("TriggerSkillPrepared"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TriggerSkillPrepared; }   // 战术大师（4f-2）
+			else if ((*CondObj)->TryGetNumberField(TEXT("ChosenAtLeast"), Nth))   // 选中至少 N 个目标（战戟风暴；4f-2）
+			{
+				C->Kind = EOpCondition::ChosenAtLeast;
+				C->Value = (float)Nth;
+				(*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate);
+			}
 			else if ((*CondObj)->TryGetBoolField(TEXT("OtherAgiLower"), bNotYet))   // 「被伤害者」敏捷比施法者低（快者为先；4e-2b2）
 			{
 				C->Kind = EOpCondition::OtherAgiLower;

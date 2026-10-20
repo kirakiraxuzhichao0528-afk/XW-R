@@ -1,0 +1,53 @@
+{
+ "Name": "4f2-1 构筑 B 级新机制：隐身术这一回合普攻选不中他；纷争诅咒让距离内神性最多的敌人与最少的互打、距离外的和施法者不受伤；统帅号令把触发器挂在力量最高的另一个友方身上；伺机猎杀挑中的敌人神性比例比自己低就攻击、否则自己加四维；狂战之怒连击并免疫缴械",
+ "Systems": [ "OUTER.Skills", "BASE.Effects", "BASE.Combat" ],
+ "Civs": 2,
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] }
+ ],
+ "People": [
+  {"Id": "隐", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [10, 10]},
+  {"Id": "敌隐", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 20}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [11, 10]},
+  {"Id": "纷", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [10, 20]},
+  {"Id": "敌多", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [11, 20]},
+  {"Id": "敌少", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 500, "Capacity": 2000, "Tile": [12, 20]},
+  {"Id": "敌外", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [16, 20]},
+  {"Id": "统", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [30, 10]},
+  {"Id": "强友", "Civ": 0, "Attr": {"Strength": 20, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [29, 10]},
+  {"Id": "弱友", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [31, 10]},
+  {"Id": "敌统", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [30, 11]},
+  {"Id": "伺", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [30, 20]},
+  {"Id": "敌弱", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 300, "Capacity": 2000, "Tile": [31, 20]},
+  {"Id": "伺二", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 300, "Capacity": 2000, "Tile": [40, 20]},
+  {"Id": "敌强", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [41, 20]},
+  {"Id": "狂", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [40, 10]},
+  {"Id": "敌狂", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [41, 10]}
+ ],
+ "Steps": [
+  {"Do": "Cast", "Who": "隐", "Skill": "Skill.200931"},
+  {"Check": "Status", "Who": "隐", "Tag": "Untargetable"},
+  {"Do": "Attack", "Who": "敌隐", "Target": "隐", "Expect": "NoTarget"},
+  {"Do": "Mark"},
+  {"Do": "Cast", "Who": "纷", "Skill": "Skill.200932"},
+  {"Check": "Divinity", "Who": "敌多", "BelowMark": true},
+  {"Check": "Divinity", "Who": "敌少", "BelowMark": true},
+  {"Check": "Divinity", "Who": "敌外", "AtMark": true},
+  {"Check": "Divinity", "Who": "纷", "AtMark": true},
+  {"Do": "Cast", "Who": "统", "Skill": "Skill.200815", "Targets": ["敌统"]},
+  {"Check": "TriggerCount", "Who": "强友", "Is": 1},
+  {"Check": "TriggerCount", "Who": "弱友", "Is": 0},
+  {"Do": "Cast", "Who": "伺", "Skill": "Skill.200995", "Targets": ["敌弱"]},
+  {"Check": "Divinity", "Who": "敌弱", "BelowMark": true},
+  {"Check": "Status", "Who": "伺", "Tag": "Strength", "Is": false},
+  {"Do": "Cast", "Who": "伺二", "Skill": "Skill.200995", "Targets": ["敌强"]},
+  {"Check": "Divinity", "Who": "敌强", "AtMark": true},
+  {"Check": "Status", "Who": "伺二", "Tag": "Strength", "From": "伺二", "Magnitude": 6.0},
+  {"Do": "Cast", "Who": "狂", "Skill": "Skill.200819"},
+  {"Check": "Status", "Who": "狂", "Tag": "Combo"},
+  {"Do": "Cast", "Who": "敌狂", "Skill": "Skill.200227", "Targets": ["狂"]},
+  {"Check": "Status", "Who": "狂", "Tag": "Disarm", "Is": false},
+  {"Check": "Conservation"}
+ ]
+}

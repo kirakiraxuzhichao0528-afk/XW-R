@@ -40,4 +40,8 @@ Mark.SandGrain,Marker,,,,,Yes,,Yes,,half a Sand stack (2 ally basic attacks make
 Mark.Ignite,Marker,,,,,,,Yes,,the applier's side ignores dodge and range on each one's first hit on it this round,damage rule marker (Set Ablaze domain; 4e-2b2)
 Mark.IgniteHit,Marker,,,,,,,Yes,,times hit this round while ignited,internal counter (Set Ablaze domain; 4e-2b2)
 Mark.DoorFocus,Marker,NoBasicAttack | NoActive,,,,Yes,,Yes,,holder cannot make basic attacks or cast active skills while the domain is deployed,action permission (Echo Behind the Door domain; 4e-2b2)
+Untargetable,ActionOutput,,,,Yes,Yes,,Yes,,cannot be picked by others' basic attacks or active / pursuit skills,target selection (Vanish; 4f-2)
+Immune.Disarm,ActionOutput,,,,Yes,Yes,,Yes,,immune to Disarm only,status immunity filter (Battle Fury / Whirlwind Slash; 4f-2)
+Mark.Overlord,Marker,NoActive,,,,Yes,,Yes,,cannot cast active skills while control-immune from Overlord's Will,action permission (4f-2)
+Mark.SplashOn,Marker,,,,,Yes,,Yes,,this round's splash branch was taken,branch marker (Fury Slashes; 4f-2)
 Mark.Swift,Marker,,,,,Yes,,Yes,,tag on the stacked attack damage bonus (cleared at 40%),damage modifier tag (Swift Go First domain; 4e-2b2)

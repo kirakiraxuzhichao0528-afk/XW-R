@@ -370,6 +370,7 @@ Enum.EEffectVerb.PickAllySkills,味方の術式を選ぶ
 Enum.EEffectVerb.ForEachInRange,範囲内の一人ずつ
 Enum.EEffectVerb.BlockStatus,防ぐ
 Enum.EEffectVerb.PayTroops,神性を代償にする
+Enum.EEffectVerb.EnemyDuel,敵同士を戦わせる
 Enum.EEffectVerb.CastSkill,術式を発動
 Enum.EEffectVerb.ConsumeStatus,状態を消費
 Enum.EEffectVerb.Counter,反撃
@@ -538,6 +539,7 @@ Enum.EOpTarget.BeyondAttackRange,攻撃距離外の敵
 Enum.EOpTarget.HighestTroops,神性が最も高い敵
 Enum.EOpTarget.LowestTroopsRatio,神性の割合が最も低い味方
 Enum.EOpTarget.NearestEnemy,最も近い敵
+Enum.EOpTarget.AllyHighestAttribute,能力が最も高い味方
 Enum.EOpTarget.Default,不明な対象
 Enum.EOpTarget.EnemyBack,敵の後衛
 Enum.EOpTarget.EnemyFront,敵の前衛

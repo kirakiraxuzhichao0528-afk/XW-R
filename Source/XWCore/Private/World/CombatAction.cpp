@@ -44,6 +44,7 @@ namespace
 	const FName TagFirstBattle(TEXT("Mark.FirstBattle"));
 	const FName TagBlock(TEXT("Block"));   // 卸力（4e-2a）
 	const FName TagIgnite(TEXT("Mark.Ignite"));   // 引火上身（4e-2b2）
+	const FName TagUntargetable(TEXT("Untargetable"));   // 隐身术：不能被选为普攻、主动、追击的目标（第 4 步 4f-2）
 
 	/** 预估伤害（比持续伤害强弱、界面预览）时不派发「伤害之前」（4e-2b2） */
 	bool GPreviewing = false;
@@ -210,6 +211,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsOnMap() || !P->IsStanding()) { return false; }
 			if (Reach(World, Origin, P->TileIndex) > Range && !(bEnemies && IgniteReachable(World, Actor, H))) { return false; }   // 引火上身：领域范围内无视距离（4e-2b2）
+			if (H != Actor && World.Effects.HasStatus(H, TagUntargetable)) { return false; }   // 隐身术（4f-2）
 			const bool bHostile = H != Actor && AreHostile(World, *Me, *P);
 			return bHostile == bEnemies;
 		};
@@ -374,6 +376,11 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	const FCombatStats Mine = XWCombatStats::GetStatsFor(CA, Params);
 	FCombatStats Theirs = XWCombatStats::GetStatsFor(CB, Params);
 	if (bIgnoreDefense) { Theirs.Defense = 0.0f; }   // 这一下无视防御（断钢无念一闪；ER-6-11g c3a）
+	else if (!bStrategy)   // 攻击无视对方一部分耐力（统帅号令；第 4 步 4f-2）：读打人那一方身上的「无视属性」
+	{
+		const float Pen = World.Effects.GetIgnoreAttributeRatio(A, EAttribute::Endurance, EDamageFilter::Physical);
+		if (Pen > 0.0f) { Theirs.Defense *= 1.0f - Pen; }
+	}
 	float Damage = XWCombatStats::ComputeAttackDamage(Mine, Theirs, Params, FixedRoll >= 0.0f ? FixedRoll : RollBaseDamage(World), Rate);
 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
@@ -830,6 +837,7 @@ static EAttackResult CheckBasicTarget(const FXWWorld& World, FPersonHandle Actor
 	const FPerson* Actor = World.GetEntities().FindPerson(ActorHandle);
 	const FPerson* T = World.GetEntities().FindPerson(OutTarget);
 	if (!T) { return EAttackResult::NoTarget; }
+	if (OutTarget != ActorHandle && World.Effects.HasStatus(OutTarget, TagUntargetable)) { return EAttackResult::NoTarget; }   // 隐身术（4f-2）
 	if (!City.IsSet() && !AreHostile(World, *Actor, *T) && !bAllowFriendly) { return EAttackResult::NotHostile; }
 	if (Reach(World, Origin, Tile) > Range && !IgniteReachable(World, ActorHandle, OutTarget))   // 格距够、隔着断崖够不着的单独报，给玩家看原因；引火上身领域范围内无视距离（4e-2b2）
 	{

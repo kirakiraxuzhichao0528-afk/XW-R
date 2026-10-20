@@ -208,6 +208,9 @@ enum class EEffectVerb : uint8
 	/** 付出神性（舍身击、血战；第 4 步 4f-1）：目标按现有神性的 `数值` 比例掉神性（照挨打的分法进伤兵池），不吃增减伤，最少留 1 点 */
 	PayTroops,
 
+	/** 让两个敌人互打（纷争诅咒；第 4 步 4f-2）：术式距离内神性最多的敌人攻击神性最少的（伤害率 = `数值`），后者再对前者策略攻击 */
+	EnemyDuel,
+
 	Num
 };
 
@@ -280,6 +283,9 @@ enum class EOpTarget : uint8
 
 	/** 术式距离内最近的敌人（贴身斩；第 4 步 4f-1） */
 	NearestEnemy,
+
+	/** 术式距离内某项属性（`Tag`）最高的一个友方，不含自己（统帅号令；第 4 步 4f-2） */
+	AllyHighestAttribute,
 
 	Num
 };
@@ -363,6 +369,18 @@ enum class EOpCondition : uint8
 
 	/** 「被伤害者」的敏捷比施法者低（快者为先：对范围内每个人各跑一次时；4e-2b2） */
 	OtherAgiLower,
+
+	/** 施法者自己的神性低于上限的 `Value`（绝境反扑；第 4 步 4f-2） */
+	SelfTroopsBelowRatio,
+
+	/** 「被伤害者」的神性比例比施法者低（伺机猎杀；4f-2） */
+	OtherRatioLower,
+
+	/** 触发它的那条主动术式是要准备的（战术大师；4f-2） */
+	TriggerSkillPrepared,
+
+	/** 这次术式选中了至少 `Value` 个目标（战戟风暴；4f-2） */
+	ChosenAtLeast,
 
 	Num
 };

@@ -1,4 +1,4 @@
-﻿# 中立构筑池（率土非自带战法 + D 级 4 条自带）。规则见 docs/基地/1-规格/05-途径与术式.md，D 级清单与换算见 附表/构筑术式-D级.md；C 级 44 条第 4 步 4f-1 换算（规则见 DevDocs/2-Systems/OUTER/术式-附表-构筑C级B级.md；D 级怯阵 4f-1 删了）；A、S 还没换算（Q-046），Name 暂用率土原名、其余栏空；Grade / Kind 写英文 Id；兵种列第 4 步 4c 删了（术式不看武器）；效果只是文字，执行等 H-58
+﻿# 中立构筑池（率土非自带战法 + D 级 4 条自带）。规则见 docs/基地/1-规格/05-途径与术式.md，D 级清单与换算见 附表/构筑术式-D级.md；C 级 44 条第 4 步 4f-1、B 级普通术式 42 条 4f-2 换算（规则见 DevDocs/2-Systems/OUTER/术式-附表-构筑C级B级.md；D 级怯阵 4f-1 删了）；A、S 还没换算（Q-046），Name 暂用率土原名、其余栏空；Grade / Kind 写英文 Id；兵种列第 4 步 4c 删了（术式不看武器）；效果只是文字，执行等 H-58
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Skills.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 Id,SourceName,Grade,Kind,Range,Notes
 Skill.200097,突进,D,Active,1,
@@ -83,6 +83,48 @@ Skill.200728,临危,C,Active,2,「一定兵力」= 现有神性的 5%（没查�
 Skill.200747,近攻,C,Active,2,
 Skill.200748,远射,C,Active,2,
 Skill.200759,觑隙,C,Active,2,
+Skill.200099,车悬,B,Active,2,超过 300%（4g 核对）
+Skill.200102,箭岚,B,Active,2,
+Skill.200105,枪阵,B,Active,2,
+Skill.200106,斩铁,B,Active,2,率土混乱（无法行动）= 本作眩晕
+Skill.200107,破魂,B,Active,2,率土暴走（无差别攻击）= 本作混乱
+Skill.200109,破甲,B,Pursuit,,
+Skill.200116,声东击西,B,Active,3,
+Skill.200122,水淹七军,B,Active,2,
+Skill.200125,危崖困军,B,Active,1,
+Skill.200132,攻心,B,Pursuit,,「一定兵力」= 恢复率 70%，受智力影响（玩家实测表）
+Skill.200135,养精蓄锐,B,Active,2,「友军全体」= 最多 3 个
+Skill.200136,青囊秘要,B,Passive,1,恢复率不受属性影响（玩家实测表）
+Skill.200139,增援,B,Active,2,
+Skill.200184,百战精兵,B,Passive,1,
+Skill.200217,安抚军心,B,Active,2,原几率 25%-35% 取上限
+Skill.200223,连战,B,Active,1,原几率 25%-35% 取上限
+Skill.200632,回马,B,Passive,1,
+Skill.200688,合流,B,Active,2,
+Skill.200690,闪击,B,Active,2,「大幅度降低」= 10 级实测 −300%（知乎 十面埋伏）
+Skill.200722,火积,B,Pursuit,,燃烧伤害当场结算一次（官网技能库）
+Skill.200758,连环,B,Active,2,
+Skill.200767,谋定后动,B,Passive,1,「我军群体」= 友方 2 个
+Skill.200786,掠敌之利,B,Pursuit,,
+Skill.200787,分险,B,Passive,1,
+Skill.200788,枭雄,B,Passive,1,不要曹操追加（用户定）
+Skill.200810,训练有素,B,Passive,1,不扣统率（用户定）
+Skill.200815,奇正之势,B,Active,2,
+Skill.200819,疾战,B,Active,1,怯战 = 缴械；原几率 30%-40% 取上限
+Skill.200821,励军,B,Active,2,
+Skill.200822,合众,B,Passive,1,恢复率不受属性影响（玩家实测表）
+Skill.200823,武锋,B,Active,2,
+Skill.200827,并进,B,Active,1,分兵 = 普攻后打攻击目标相邻的敌人；怯战 = 缴械
+Skill.200833,铁戟金戈,B,Active,2,距离内有 3 个以上敌人打 3 个 225%，否则打 2 个 330%（用户定）；超过 300%（4g 核对）
+Skill.200854,投殳驱前,B,Active,1,两种状态 80% 都得、否则二选一；原几率 25%-40% 取上限
+Skill.200913,叫阵,B,Active,2,原几率 20%-40% 取上限
+Skill.200914,文伐,B,Pursuit,,原几率 20%-40% 取上限
+Skill.200931,挟主行令,B,Active,1,原几率 25%-40% 取上限
+Skill.200932,坐山观虎,B,Active,3,
+Skill.200976,扬威,B,Pursuit,,
+Skill.200978,破胆,B,Active,2,
+Skill.200995,蓄盈待竭,B,Active,2,「士气比自己低」改成「神性比例比自己低」（用户定）
+Skill.200996,亡命一搏,B,Active,2,「初始兵力」按神性上限算；超过 300%（4g 核对）
 Skill.200194,避其锋芒,S,,,
 Skill.200198,大赏三军,S,,,
 Skill.200201,无心恋战,S,,,

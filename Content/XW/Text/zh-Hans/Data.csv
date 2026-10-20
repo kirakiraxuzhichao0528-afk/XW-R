@@ -1066,6 +1066,8 @@ Statuses.Counter.Name,反击
 Statuses.Guard.Name,护卫
 Statuses.Dodge.Name,闪避
 Statuses.ControlImmune.Name,免控
+Statuses.Untargetable.Name,隐身
+Statuses.Immune.Disarm.Name,免缴械
 Statuses.Block.Name,格挡
 Statuses.Regen.Name,再生
 Statuses.FirstAid.Name,急救

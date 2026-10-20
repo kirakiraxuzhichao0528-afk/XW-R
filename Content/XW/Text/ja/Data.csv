@@ -1011,6 +1011,8 @@ Statuses.Counter.Name,反撃
 Statuses.Guard.Name,護衛
 Statuses.Dodge.Name,回避
 Statuses.ControlImmune.Name,制御無効
+Statuses.Untargetable.Name,隠身
+Statuses.Immune.Disarm.Name,武装解除無効
 Statuses.Block.Name,ブロック
 Statuses.Regen.Name,再生
 Statuses.FirstAid.Name,救急

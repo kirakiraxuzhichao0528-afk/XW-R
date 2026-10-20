@@ -70,6 +70,7 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::ForEachInRange:    return XWText::Ptr(TEXT("Enum.EEffectVerb.ForEachInRange"));
 	case EEffectVerb::BlockStatus:       return XWText::Ptr(TEXT("Enum.EEffectVerb.BlockStatus"));
 	case EEffectVerb::PayTroops:         return XWText::Ptr(TEXT("Enum.EEffectVerb.PayTroops"));
+	case EEffectVerb::EnemyDuel:         return XWText::Ptr(TEXT("Enum.EEffectVerb.EnemyDuel"));
 	default:                             return XWText::Ptr(TEXT("Enum.EEffectVerb.Default"));
 	}
 }
@@ -110,6 +111,7 @@ const TCHAR* GetEffectVerbId(EEffectVerb Value)
 	case EEffectVerb::ForEachInRange: return TEXT("ForEachInRange");
 	case EEffectVerb::BlockStatus: return TEXT("BlockStatus");
 	case EEffectVerb::PayTroops: return TEXT("PayTroops");
+	case EEffectVerb::EnemyDuel: return TEXT("EnemyDuel");
 	default: return TEXT("?");
 	}
 }
@@ -138,6 +140,7 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 	case EOpTarget::HighestTroops:    return XWText::Ptr(TEXT("Enum.EOpTarget.HighestTroops"));
 	case EOpTarget::LowestTroopsRatio:return XWText::Ptr(TEXT("Enum.EOpTarget.LowestTroopsRatio"));
 	case EOpTarget::NearestEnemy:     return XWText::Ptr(TEXT("Enum.EOpTarget.NearestEnemy"));
+	case EOpTarget::AllyHighestAttribute: return XWText::Ptr(TEXT("Enum.EOpTarget.AllyHighestAttribute"));
 	default:                          return XWText::Ptr(TEXT("Enum.EOpTarget.Default"));
 	}
 }
@@ -167,6 +170,7 @@ const TCHAR* GetOpTargetId(EOpTarget Value)
 	case EOpTarget::HighestTroops: return TEXT("HighestTroops");
 	case EOpTarget::LowestTroopsRatio: return TEXT("LowestTroopsRatio");
 	case EOpTarget::NearestEnemy: return TEXT("NearestEnemy");
+	case EOpTarget::AllyHighestAttribute: return TEXT("AllyHighestAttribute");
 	default: return TEXT("?");
 	}
 }
