@@ -94,6 +94,7 @@ namespace
 		uint8 RangeMask = 0;
 		bool bNeedsName = false;
 		FConditionNameCheck ValidateName = nullptr;
+		FTileConditionFn TileFn = nullptr;   // 只看这一格的判断（3d-3b）；没有 = 这个条件不能在格产出里用
 	};
 	TMap<FName, FConditionKind>& Conditions() { static TMap<FName, FConditionKind> M; return M; }
 
@@ -241,6 +242,16 @@ namespace
 		return S.Tile != INDEX_NONE && FName(GetFeatureId(World.GetMap().GetTile(S.Tile).Feature)) == Name;
 	}
 
+	bool CondRiver(const FXWWorld& World, const FModifierTarget& S, FName)
+	{
+		return S.Tile != INDEX_NONE && World.GetMap().GetTile(S.Tile).IsAdjacentToRiver();
+	}
+
+	// 只看这一格的版本（3d-3b）
+	bool TileTerrain(const FTile& Tile, FName Name) { return FName(GetTerrainId(Tile.Terrain)) == Name; }
+	bool TileFeature(const FTile& Tile, FName Name) { return FName(GetFeatureId(Tile.Feature)) == Name; }
+	bool TileRiver(const FTile& Tile, FName) { return Tile.IsAdjacentToRiver(); }
+
 	bool CheckDistrictName(FName Name) { EDistrictType T; return XWData::FindEnumByName(Name.ToString(), &GetDistrictTypeId, T); }
 	bool CheckEraName(FName Name) { EEra E; return XWData::FindEnumByName(Name.ToString(), &GetEraId, E); }
 	bool CheckRankName(FName Name) { ESequenceRank R; return XWData::FindEnumByName(Name.ToString(), &GetSequenceRankId, R); }
@@ -254,8 +265,9 @@ namespace
 	FXWModifierConditionRegistrar GEra(TEXT("EraAtLeast"), &CondEraAtLeast, RWorld, true, &CheckEraName);
 	FXWModifierConditionRegistrar GFaith(TEXT("Faith"), &CondFaith, RPerson | RCity | RCiv, true);
 	FXWModifierConditionRegistrar GRank(TEXT("RankAtLeast"), &CondRankAtLeast, RPerson, true, &CheckRankName);
-	FXWModifierConditionRegistrar GTerrain(TEXT("Terrain"), &CondTerrain, RTile, true, &CheckTerrainName);
-	FXWModifierConditionRegistrar GFeature(TEXT("Feature"), &CondFeature, RTile, true, &CheckFeatureName);
+	FXWModifierConditionRegistrar GTerrain(TEXT("Terrain"), &CondTerrain, RTile, true, &CheckTerrainName, &TileTerrain);
+	FXWModifierConditionRegistrar GFeature(TEXT("Feature"), &CondFeature, RTile, true, &CheckFeatureName, &TileFeature);
+	FXWModifierConditionRegistrar GRiver(TEXT("River"), &CondRiver, RTile, false, nullptr, &TileRiver);   // 这一格的边上有河（3d-3b）
 
 	/** 条件的显示：种类名（文字表 `ModifierConditions.<种类>.Name`）+ 名字 + 范围 */
 	FString DescribeCondition(const FModifierCondition& C)
@@ -294,14 +306,63 @@ void AddProvider(FProvider Provider)
 	if (Provider) { Providers().AddUnique(Provider); }
 }
 
-void AddCondition(FName Kind, FConditionFn Fn, uint8 RangeMask, bool bNeedsName, FConditionNameCheck ValidateName)
+void AddCondition(FName Kind, FConditionFn Fn, uint8 RangeMask, bool bNeedsName, FConditionNameCheck ValidateName, FTileConditionFn TileFn)
 {
 	FConditionKind K;
 	K.Fn = Fn;
 	K.RangeMask = RangeMask;
 	K.bNeedsName = bNeedsName;
 	K.ValidateName = ValidateName;
+	K.TileFn = TileFn;
 	Conditions().Add(Kind, K);
+}
+
+namespace
+{
+	const FString TileYieldPrefix(TEXT("TileYield."));
+}
+
+bool CheckTileLocal(const TArray<FModifierEntry>& Entries, FString& OutError)
+{
+	for (const FModifierEntry& E : Entries)
+	{
+		if (!E.Effect.ToString().StartsWith(TileYieldPrefix))
+		{
+			OutError = FString::Printf(TEXT("%s: only TileYield.* can be summed on a single tile"), *E.Effect.ToString());
+			return false;
+		}
+		for (const FModifierCondition& C : E.Conditions)
+		{
+			const FConditionKind* K = Conditions().Find(C.Kind);
+			if (!K || !K->TileFn || C.Range != EModifierScope::Tile)
+			{
+				OutError = FString::Printf(TEXT("%s: condition %s cannot be checked from the tile alone"), *E.Effect.ToString(), *C.Kind.ToString());
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+FYields SumTileYields(const TArray<FModifierEntry>& Entries, const FTile& Tile)
+{
+	FYields Out;
+	for (const FModifierEntry& E : Entries)
+	{
+		const FString Id = E.Effect.ToString();
+		if (!Id.StartsWith(TileYieldPrefix)) { continue; }
+		EYieldType Type = EYieldType::Food;
+		if (!XWData::FindEnumByName(Id.RightChop(TileYieldPrefix.Len()), &GetYieldId, Type)) { continue; }
+		bool bAll = true;
+		for (const FModifierCondition& C : E.Conditions)
+		{
+			const FConditionKind* K = Conditions().Find(C.Kind);
+			const bool bHolds = K && K->TileFn && K->TileFn(Tile, C.Name);
+			bAll &= C.bNegate ? !bHolds : bHolds;
+		}
+		if (bAll) { Out.Values[(int32)Type] += E.Value; }   // TileYield.* 都是点数（Flat）
+	}
+	return Out;
 }
 
 bool IsKnownCondition(FName Kind)

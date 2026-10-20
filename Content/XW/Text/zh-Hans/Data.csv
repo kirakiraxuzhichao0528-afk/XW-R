@@ -119,7 +119,6 @@ Resources.Lux.Cloves.Name,丁香
 Buildings.Palace.Name,王座大厅
 Buildings.Monument.Name,旧日方尖碑
 Buildings.Granary.Name,家宅
-Buildings.WaterMill.Name,水磨
 Buildings.AncientWalls.Name,远古城墙
 Buildings.Shrine.Name,祭坛
 Buildings.Library.Name,卷轴库
@@ -1010,6 +1009,7 @@ ModifierConditions.Faith.Name,主信
 ModifierConditions.RankAtLeast.Name,序列至少
 ModifierConditions.Terrain.Name,地形
 ModifierConditions.Feature.Name,地貌
+ModifierConditions.River.Name,临河
 ModifierConditions.Improvement.Name,改良
 ModifierConditions.HasGarrison.Name,有驻军
 ModifierConditions.AtWar.Name,在交战

@@ -3,6 +3,7 @@
 #include "World/YieldTypes.h"
 
 #include "World/ImprovementTypes.h"
+#include "World/Modifiers.h"
 #include "World/LandmarkTypes.h"
 #include "World/ResourceTypes.h"
 #include "World/WorldMap.h"
@@ -110,6 +111,7 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile,
 	if (Improvement)
 	{
 		Result += Improvement->Yields;
+		Result += XWModifiers::SumTileYields(Improvement->Effects, Tile);   // 改良给自己这一格的加成（Effects 列，如麦田临河 +1 生产；3d-3b）
 	}
 
 	// 产出不应为负。地貌可以扣（比如雨林扣生产力），但不能扣成负数。

@@ -32,7 +32,7 @@ namespace
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Yields"), TEXT("Housing"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
 			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("TechBonuses"), TEXT("RequiresWater"),
-			TEXT("DefenseBonus"), TEXT("MountainPass") };
+			TEXT("DefenseBonus"), TEXT("MountainPass"), TEXT("Effects") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -85,6 +85,14 @@ namespace
 			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresWater")), D.bRequiresWater, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("DefenseBonus")), D.DefenseBonus, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("MountainPass")), D.bMountainPass, OutErrors);
+
+			// 给自己这一格的加成（3d-3b）：效果骨架写法，只看这一格就能算（格产出在假想地图上也要算）
+			FString EffectError;
+			const FString EffectText = T.Get(Row, C(TEXT("Effects"))).TrimStartAndEnd();
+			if (!EffectText.IsEmpty() && (!XWModifiers::ParseEntries(EffectText, D.Effects, EffectError) || !XWModifiers::CheckTileLocal(D.Effects, EffectError)))
+			{
+				OutErrors.Add(FString::Printf(TEXT("%s %s"), *T.Where(Row, TEXT("Effects")), *EffectError));
+			}
 
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
 		}

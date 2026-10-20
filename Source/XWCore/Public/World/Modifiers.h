@@ -6,6 +6,8 @@
 #include "Entity/EntityHandles.h"
 #include "World/YieldTypes.h"
 
+struct FTile;
+
 class FXWWorld;
 
 /**
@@ -144,7 +146,18 @@ namespace XWModifiers
 	/** 条件种类：在 Subject（已按范围换好的对象）身上判断；ValidateName 读表时查名字（可空） */
 	using FConditionFn = bool (*)(const FXWWorld& World, const FModifierTarget& Subject, FName Name);
 	using FConditionNameCheck = bool (*)(FName Name);
-	XWCORE_API void AddCondition(FName Kind, FConditionFn Fn, uint8 RangeMask, bool bNeedsName, FConditionNameCheck ValidateName = nullptr);
+	/** 只看这一格就能判断的条件（地形、地貌、临河……；3d-3b）：格产出在假想地图上算时用，不要世界 */
+	using FTileConditionFn = bool (*)(const FTile& Tile, FName Name);
+	XWCORE_API void AddCondition(FName Kind, FConditionFn Fn, uint8 RangeMask, bool bNeedsName, FConditionNameCheck ValidateName = nullptr, FTileConditionFn TileFn = nullptr);
+
+	// ---- 只看这一格（3d-3b）：改良给自己那一格的产出，在 `FYieldTable::ComputeTileYields` 里读 ----
+	// 规则兜底在「它以为的地图」、透镜在「建了改良之后」的假想地图上都要算格产出，那里没有世界，
+	// 所以这一路只认 `TileYield.*` 效果、只认登记了「只看这一格」判断的条件（范围是格）。
+
+	/** 条目能不能只看一格来算（读表时校验；不能就说为什么） */
+	XWCORE_API bool CheckTileLocal(const TArray<FModifierEntry>& Entries, FString& OutError);
+	/** 条目里 `TileYield.*` 各项在这一格上合起来是多少（条件按这一格判断） */
+	XWCORE_API FYields SumTileYields(const TArray<FModifierEntry>& Entries, const FTile& Tile);
 	XWCORE_API bool IsKnownCondition(FName Kind);
 }
 
@@ -157,9 +170,9 @@ struct XWCORE_API FXWModifierProviderRegistrar
 /** 在 .cpp 里用：各系统登记自己能判断的条件（驻军、交战……），骨架不回头调它们 */
 struct XWCORE_API FXWModifierConditionRegistrar
 {
-	FXWModifierConditionRegistrar(const TCHAR* Kind, XWModifiers::FConditionFn Fn, uint8 RangeMask, bool bNeedsName, XWModifiers::FConditionNameCheck ValidateName = nullptr)
+	FXWModifierConditionRegistrar(const TCHAR* Kind, XWModifiers::FConditionFn Fn, uint8 RangeMask, bool bNeedsName, XWModifiers::FConditionNameCheck ValidateName = nullptr, XWModifiers::FTileConditionFn TileFn = nullptr)
 	{
-		XWModifiers::AddCondition(FName(Kind), Fn, RangeMask, bNeedsName, ValidateName);
+		XWModifiers::AddCondition(FName(Kind), Fn, RangeMask, bNeedsName, ValidateName, TileFn);
 	}
 };
 

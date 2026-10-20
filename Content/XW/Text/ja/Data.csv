@@ -116,7 +116,6 @@ Resources.Lux.Cloves.Name,クローブ
 Buildings.Palace.Name,玉座の間
 Buildings.Monument.Name,旧支配者のオベリスク
 Buildings.Granary.Name,家宅
-Buildings.WaterMill.Name,水車小屋
 Buildings.AncientWalls.Name,古代の城壁
 Buildings.Shrine.Name,祭壇
 Buildings.Library.Name,巻物庫
@@ -955,6 +954,7 @@ ModifierConditions.Faith.Name,主に信じる神
 ModifierConditions.RankAtLeast.Name,序列が以下以上
 ModifierConditions.Terrain.Name,地形
 ModifierConditions.Feature.Name,地物
+ModifierConditions.River.Name,川沿い
 ModifierConditions.Improvement.Name,改良
 ModifierConditions.HasGarrison.Name,駐留軍あり
 ModifierConditions.AtWar.Name,交戦中

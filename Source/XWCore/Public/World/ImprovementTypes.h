@@ -6,6 +6,7 @@
 #include "Core/XWId.h"
 #include "World/TileTypes.h"
 #include "World/YieldTypes.h"
+#include "World/Modifiers.h"
 
 /**
  * ============================================================================
@@ -69,6 +70,9 @@ struct FImprovementDef
 
 	/** 提供的住房。⚠️ 文明6 里多数改良给 +0.5 */
 	float Housing = 0.0f;
+
+	/** 给自己这一格的加成（`Effects` 列，效果骨架写法；只能 `TileYield.*`、只能用只看这一格的条件，在格产出里读；3d-3b） */
+	TArray<FModifierEntry> Effects;
 
 	/** 建它要几回合。⏳ 占位数值 */
 

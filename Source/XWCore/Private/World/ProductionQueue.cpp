@@ -246,16 +246,6 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 		{
 			return EProductionResult::ItemNotBuildable;
 		}
-
-		// ⭐ 2026-09-26：要求城市临河的楼（水磨）—— 看市中心那一格挨不挨着河。
-		//    ⚠️ `bRequiresRiver` 字段早就在，注释写着「建造条件判定现成」，实际没人读过。
-		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
-		if (Def && Def->bRequiresRiver
-			&& (!Grid.IsValidIndex(City->CenterTile)
-				|| !Map.GetTile(City->CenterTile).IsAdjacentToRiver()))
-		{
-			return EProductionResult::ItemNotBuildable;
-		}
 		break;
 	}
 

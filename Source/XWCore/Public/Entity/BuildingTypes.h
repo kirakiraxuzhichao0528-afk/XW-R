@@ -70,9 +70,6 @@ struct FBuildingDef
 	/** 每回合的金币维护费（L3-2）；金币耗尽时强制拆建筑 */
 	float GoldMaintenance = 0.0f;
 
-	/** 城市须临河才能建（水磨） */
-	bool bRequiresRiver = false;
-
 	/** 不能用金币买（城墙，文明6 原规则） */
 	bool bNoGoldPurchase = false;
 

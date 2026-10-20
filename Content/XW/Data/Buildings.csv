@@ -1,12 +1,11 @@
-﻿# 建筑（一栋一行）。规则见 DevDocs/2-Systems/LAND/区域与建筑.md；District 填区域英文 Id（HolySite）；Effects 写这栋楼给所在城的加成，写法与效果目录见效果骨架（ModifierEffects.csv、XWModifiers::ParseEntries：效果 数值 [| 条件 …]，多条用 ; 隔开），读表后由 World/BuildingModifiers 解析、交给效果骨架（3d-3）；专家槽按区域算，留作列；SkillGrades 写这栋楼让学院「术式研究」能抽哪几级「D | C」（3d-5 搬进时代表）；开关填 Yes 或留空，数值留空 = 0
+﻿# 建筑（一栋一行）。规则见 DevDocs/2-Systems/LAND/区域与建筑.md；District 填区域英文 Id（HolySite）；Effects 写这栋楼给所在城的加成，写法与效果目录见效果骨架（ModifierEffects.csv、XWModifiers::ParseEntries：效果 数值 [| 条件 …]，多条用 ; 隔开），读表后由 World/BuildingModifiers 解析、交给效果骨架（3d-3）；专家槽按区域算，留作列；水磨 3d-3b 删了（临河产出给了麦田），临河列随之删；SkillGrades 写这栋楼让学院「术式研究」能抽哪几级「D | C」（3d-5 搬进时代表）；开关填 Yes 或留空，数值留空 = 0
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；CharmingNeighborYields / BreathtakingNeighborYields 是古林按魅力给相邻未改良格的产出，随魅力并进「周边加成」时再改（3d-3 用户定）
-Id,District,Prerequisite,Effects,SpecialistSlots,ProductionCost,GoldMaintenance,RequiresRiver,NoGoldPurchase,CharmingNeighborYields,BreathtakingNeighborYields,SkillGrades
-Palace,CityCenter,,Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 2 ; Housing 1 ; Serenity 1 ; StorageSlots 80,,,,,,,,
-Monument,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided,,60,,,,,,
-Granary,CityCenter,,Yield.Food 1 ; Housing 2,,65,,,,,,
-WaterMill,CityCenter,,Yield.Food 1 ; Yield.Production 1,,80,,Yes,,,,
-AncientWalls,CityCenter,,WallReduction 20,,80,,,Yes,,,
-Shrine,HolySite,,Yield.Faith 2,1,70,1,,,,,
-Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,1,90,1,,,,,D | C
-Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; StrategicCapacity 10 ; DivinityRecovery 20 ; CraftTier 1,1,120,1,,,,,
-Grove,Preserve,,,,150,,,,Food 1 · Faith 1,Food 2 · Culture 2 · Faith 2,
+Id,District,Prerequisite,Effects,SpecialistSlots,ProductionCost,GoldMaintenance,NoGoldPurchase,CharmingNeighborYields,BreathtakingNeighborYields,SkillGrades
+Palace,CityCenter,,Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 2 ; Housing 1 ; Serenity 1 ; StorageSlots 80,,,,,,,
+Monument,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided,,60,,,,,
+Granary,CityCenter,,Yield.Food 1 ; Housing 2,,65,,,,,
+AncientWalls,CityCenter,,WallReduction 20,,80,,Yes,,,
+Shrine,HolySite,,Yield.Faith 2,1,70,1,,,,
+Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,1,90,1,,,,D | C
+Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; StrategicCapacity 10 ; DivinityRecovery 20 ; CraftTier 1,1,120,1,,,,
+Grove,Preserve,,,,150,,,Food 1 · Faith 1,Food 2 · Culture 2 · Faith 2,

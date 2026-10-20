@@ -232,10 +232,6 @@
 			],
 			"unlocks": [
 				{
-					"type": "Building",
-					"id": "WaterMill"
-				},
-				{
 					"type": "Other",
 					"id": "FlatlandDash"
 				}
