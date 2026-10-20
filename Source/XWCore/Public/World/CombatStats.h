@@ -288,8 +288,11 @@ struct FCombatParams
 	/** 失控者射程内没人时，往几格内最近的人追过去（ER-6-11d d1-g，占位） */
 	int32 RogueChaseRadius;
 
-	/** 两个交战单位相距几格以内算同一个战斗区域（ER-6-11d d2-a，占位 = D 级术式最远距离） */
+	/** 两个交战单位相距几格以内算同一个战斗区域（ER-6-11d d2-a，占位 = 最远射程；4b 起按断崖距离） */
 	int32 ZoneRadius;
+
+	/** 护卫：被保护者挨打时，护卫者离他多远以内才替他挨（断崖距离，第 4 步 4b 从写死的 2 折成 1） */
+	int32 GuardDistance;
 
 	/** 星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（ER-6-11d d3-a，占位） */
 	float SiegeIgnorePercent;

@@ -2,15 +2,15 @@
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Skills.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 Id,SourceName,Grade,Kind,Weapon,Range,Notes
 Skill.200097,突进,D,Active,Melee | Raid,1,
-Skill.200100,飞虹,D,Active,Ranged,4,
-Skill.200103,强攻,D,Active,Melee | Raid,2,
-Skill.200104,乱击,D,Active,Melee | Raid,3,
+Skill.200100,飞虹,D,Active,Ranged,2,
+Skill.200103,强攻,D,Active,Melee | Raid,1,
+Skill.200104,乱击,D,Active,Melee | Raid,2,
 Skill.200108,重伤,D,Pursuit,Any,,
 Skill.200110,浴血,D,Pursuit,Any,,
 Skill.200131,驱逐,D,Pursuit,Any,,
-Skill.200133,收拢,D,Active,Any,3,
-Skill.200134,休整,D,Active,Any,3,
-Skill.200137,急救,D,Active,Any,3,
+Skill.200133,收拢,D,Active,Any,2,
+Skill.200134,休整,D,Active,Any,2,
+Skill.200137,急救,D,Active,Any,2,
 Skill.200178,坚守突击,D,Passive,Any,1,
 Skill.200179,疾风突击,D,Passive,Any,1,
 Skill.200180,速战坚守,D,Passive,Any,1,
@@ -20,26 +20,26 @@ Skill.200183,成竹在胸,D,Passive,Any,1,
 Skill.200187,冲车 | 毁墙 | 投石轰击 | 云梯,D,Passive,Any,1,攻城 4 条合并
 Skill.200191,坚守,D,Active,Any,1,
 Skill.200192,铁壁,D,Passive,Any,1,
-Skill.200193,固阵,D,Active,Any,2,
+Skill.200193,固阵,D,Active,Any,1,
 Skill.200195,奋起,D,Active,Any,1,
-Skill.200197,犒劳,D,Active,Any,2,
-Skill.200199,威压,D,Active,Any,4,
-Skill.200200,乱阵,D,Active,Any,4,
-Skill.200202,假途,D,Active,Any,4,
-Skill.200203,劫粮,D,Active,Any,4,
-Skill.200212,诱敌,D,Active,Any,2,
-Skill.200218,看破,D,Active,Any,3,
+Skill.200197,犒劳,D,Active,Any,1,
+Skill.200199,威压,D,Active,Any,2,
+Skill.200200,乱阵,D,Active,Any,2,
+Skill.200202,假途,D,Active,Any,2,
+Skill.200203,劫粮,D,Active,Any,2,
+Skill.200212,诱敌,D,Active,Any,1,
+Skill.200218,看破,D,Active,Any,2,
 Skill.200221,反击,D,Active,Any,1,
 Skill.200225,横扫,D,Active,Any,1,
 Skill.200229,奇袭,D,Pursuit,Any,,
 Skill.200231,先驱,D,Passive,Any,1,
-Skill.200238,援护,D,Active,Any,2,
-Skill.200638,突击,D,Active,Any,3,率土自带
-Skill.200639,谋攻,D,Active,Any,4,率土自带
-Skill.200649,怯弱,D,Active,Raid,5,率土自带
-Skill.200670,谨言,D,Active,Any,3,
-Skill.200729,顽抗,D,Active,Any,2,
-Skill.200735,索敌,D,Active,Any,3,
+Skill.200238,援护,D,Active,Any,1,
+Skill.200638,突击,D,Active,Any,2,率土自带
+Skill.200639,谋攻,D,Active,Any,2,率土自带
+Skill.200649,怯弱,D,Active,Raid,3,率土自带
+Skill.200670,谨言,D,Active,Any,2,
+Skill.200729,顽抗,D,Active,Any,1,
+Skill.200735,索敌,D,Active,Any,2,
 Skill.200194,避其锋芒,S,,,,
 Skill.200198,大赏三军,S,,,,
 Skill.200201,无心恋战,S,,,,
@@ -79,8 +79,8 @@ Skill.300208,寒霜铁甲,S,,,,
 Skill.300209,霜甲成锋,S,,,,
 Skill.300210,凛锋共济,S,,,,
 Skill.200119,焰焚箕轸,A,,,,
-Skill.200126,落雷,A,Active,Any,4,ER-6-11g c6 为三环连计先换算（用户定），名字先占位
-Skill.200127,迷阵,A,Active,Any,4,ER-6-11g c6 为三环连计先换算（用户定），名字先占位
+Skill.200126,落雷,A,Active,Any,2,ER-6-11g c6 为三环连计先换算（用户定），名字先占位
+Skill.200127,迷阵,A,Active,Any,2,ER-6-11g c6 为三环连计先换算（用户定），名字先占位
 Skill.200130,楚歌四起,A,,,,
 Skill.200208,温酒斩将,A,,,,
 Skill.200233,先驱突击,A,,,,
@@ -105,7 +105,7 @@ Skill.200659,怯心夺志,A,,,,
 Skill.200673,掎角之势,A,,,,
 Skill.200674,一夫当关,A,,,,
 Skill.200676,雄兵破敌,A,,,,
-Skill.200683,伐谋,A,Active,Any,3,ER-6-11g c6 为三环连计先换算（用户定），名字先占位
+Skill.200683,伐谋,A,Active,Any,2,ER-6-11g c6 为三环连计先换算（用户定），名字先占位
 Skill.200684,道行险阻,A,,,,
 Skill.200691,白刃,A,,,,
 Skill.200714,万箭齐发,A,,,,

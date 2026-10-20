@@ -10,7 +10,7 @@ SignatureSkills.Skill.200003.Scaling,伤害吃力量；眩晕：智力（对抗�
 SignatureSkills.Skill.200010.Name,八荒六合唯我独步
 SignatureSkills.Skill.200010.Target,自己
 SignatureSkills.Skill.200010.Chance,—
-SignatureSkills.Skill.200010.Effect,交战开始后 4 回合：力量 +4.5、普攻距离 +2、免控；受普攻反击 200%；嘲讽距离内所有敌人
+SignatureSkills.Skill.200010.Effect,交战开始后 4 回合：力量 +4.5、普攻距离 +1、免控；受普攻反击 200%；嘲讽距离内所有敌人
 SignatureSkills.Skill.200010.Scaling,力量 +4.5 固定；反击吃力量
 SignatureSkills.Skill.200012.Name,双星贯月
 SignatureSkills.Skill.200012.Target,2~3 个敌人
@@ -65,7 +65,7 @@ SignatureSkills.Skill.200288.Scaling,反击吃力量；两项加成：力量 · 
 SignatureSkills.Skill.200292.Name,万军取首·天诛
 SignatureSkills.Skill.200292.Target,攻击目标
 SignatureSkills.Skill.200292.Chance,40%
-SignatureSkills.Skill.200292.Effect,普攻后再猛攻目标 160%；交战第 4 回合起，额外打距离 5 内一个敌人 100%
+SignatureSkills.Skill.200292.Effect,普攻后再猛攻目标 160%；交战第 4 回合起，额外打距离 3 内一个敌人 100%
 SignatureSkills.Skill.200292.Scaling,伤害吃力量
 SignatureSkills.Skill.200692.Name,鬼算千机
 SignatureSkills.Skill.200692.Target,2 个敌人
@@ -90,7 +90,7 @@ SignatureSkills.Skill.200769.Scaling,伤害吃力量；沉默：智力（对抗�
 SignatureSkills.Skill.200772.Name,夔吼·万象崩踏
 SignatureSkills.Skill.200772.Target,自己
 SignatureSkills.Skill.200772.Chance,—
-SignatureSkills.Skill.200772.Effect,一直处于溅射（攻击时对目标相邻格的敌人造成 60%）；每回合对距离 4 内一个敌人策略攻击 70.2%
+SignatureSkills.Skill.200772.Effect,一直处于溅射（攻击时对目标相邻格的敌人造成 60%）；每回合对距离 2 内一个敌人策略攻击 70.2%
 SignatureSkills.Skill.200772.Scaling,智力（原文）
 SignatureSkills.Skill.200805.Name,未酬之智·天问
 SignatureSkills.Skill.200805.Target,2 个敌人
@@ -135,12 +135,12 @@ SignatureSkills.Skill.200986.Scaling,伤害吃力量；眩晕：智力（对抗�
 SignatureSkills.Skill.200987.Name,千军夺帅·天罚之矢
 SignatureSkills.Skill.200987.Target,自己
 SignatureSkills.Skill.200987.Chance,—
-SignatureSkills.Skill.200987.Effect,每成功普攻或发动主动 / 追击术式后二选一：打距离 5 内一个敌人 180% 并自身力量 +1.0；或策略攻击 2 个敌人 100% 并让他们智力 −0.5。属性变化叠到脱离交战
+SignatureSkills.Skill.200987.Effect,每成功普攻或发动主动 / 追击术式后二选一：打距离 3 内一个敌人 180% 并自身力量 +1.0；或策略攻击 2 个敌人 100% 并让他们智力 −0.5。属性变化叠到脱离交战
 SignatureSkills.Skill.200987.Scaling,攻击吃力量；策略：智力（补）；属性加减固定
 SignatureSkills.Skill.200993.Name,舍身护主·不坏金身
 SignatureSkills.Skill.200993.Target,自己
 SignatureSkills.Skill.200993.Chance,—
-SignatureSkills.Skill.200993.Effect,受到距离 2 内敌人的伤害时 60% 反击 120%；交战开始后 3 回合，敌人对距离 2 内友方的攻击伤害由自己承担
+SignatureSkills.Skill.200993.Effect,受到距离 1 内敌人的伤害时 60% 反击 120%；交战开始后 3 回合，敌人对距离 1 内友方的攻击伤害由自己承担
 SignatureSkills.Skill.200993.Scaling,反击吃力量
 SignatureSkills.Skill.201006.Name,同仇共命·万众一心
 SignatureSkills.Skill.201006.Target,3 个友方
@@ -230,7 +230,7 @@ SignatureSkills.Skill.200294.Scaling,智力（原文）
 SignatureSkills.Skill.200295.Name,锦幡蛊心界
 SignatureSkills.Skill.200295.Target,敌单体
 SignatureSkills.Skill.200295.Chance,—
-SignatureSkills.Skill.200295.Effect,每回合开始前 50% 让一个敌人本回合二选一：造成的所有伤害 −50%；或混乱，且普攻距离和主动术式距离各 −2。触发后回合结束时给神性最低的友方捞回（恢复率 150%）
+SignatureSkills.Skill.200295.Effect,每回合开始前 50% 让一个敌人本回合二选一：造成的所有伤害 −50%；或混乱，且普攻距离和主动术式距离各 −1。触发后回合结束时给神性最低的友方捞回（恢复率 150%）
 SignatureSkills.Skill.200295.Scaling,智力（原文，对抗）
 SignatureSkills.Skill.200296.Name,穷极星图
 SignatureSkills.Skill.200296.Target,范围内所有友方
@@ -260,7 +260,7 @@ SignatureSkills.Skill.200773.Scaling,智力（原文）
 SignatureSkills.Skill.200824.Name,双锋照天台
 SignatureSkills.Skill.200824.Target,自己
 SignatureSkills.Skill.200824.Chance,—
-SignatureSkills.Skill.200824.Effect,展开期间每回合 50%：力量最高的友方对距离 4 内的敌人攻击 150%，智力最高的友方策略攻击 150%，两人各自捞回一些神性
+SignatureSkills.Skill.200824.Effect,展开期间每回合 50%：力量最高的友方对距离 2 内的敌人攻击 150%，智力最高的友方策略攻击 150%，两人各自捞回一些神性
 SignatureSkills.Skill.200824.Scaling,攻击吃力量；策略：智力（原文）
 SignatureSkills.Skill.200828.Name,阴影无相界
 SignatureSkills.Skill.200828.Target,友单体
@@ -295,7 +295,7 @@ SignatureSkills.Skill.200952.Scaling,减伤：智力（原文）；属性加值�
 SignatureSkills.Skill.200961.Name,破晓先锋域
 SignatureSkills.Skill.200961.Target,自己
 SignatureSkills.Skill.200961.Chance,—
-SignatureSkills.Skill.200961.Effect,每回合行动时自身攻击伤害 +8%；范围内每有一个人敏捷比自己低，70% 再 +8%，不低于自己的 30% 再 +8%；累计到 40% 时，对距离 3 内一群敌人攻击 190%，增伤清零，目标敏捷 −2.0，叠到收起
+SignatureSkills.Skill.200961.Effect,每回合行动时自身攻击伤害 +8%；范围内每有一个人敏捷比自己低，70% 再 +8%，不低于自己的 30% 再 +8%；累计到 40% 时，对距离 2 内一群敌人攻击 190%，增伤清零，目标敏捷 −2.0，叠到收起
 SignatureSkills.Skill.200961.Scaling,伤害吃力量
 SignatureSkills.Skill.200966.Name,直谏鸣钟殿
 SignatureSkills.Skill.200966.Target,一群友方
@@ -520,12 +520,12 @@ SignatureSkills.Skill.200764.Scaling,伤害吃力量
 SignatureSkills.Skill.200771.Name,破釜三击
 SignatureSkills.Skill.200771.Target,随机敌人 ×3
 SignatureSkills.Skill.200771.Chance,—
-SignatureSkills.Skill.200771.Effect,每回合 40% 对距离 5 内敌人猛攻 3 次各 150%，目标各自挑；交战期间自己不能发动主动术式；每造成一次伤害，这条的发动率 +5%，最多 5 次
+SignatureSkills.Skill.200771.Effect,每回合 40% 对距离 3 内敌人猛攻 3 次各 150%，目标各自挑；交战期间自己不能发动主动术式；每造成一次伤害，这条的发动率 +5%，最多 5 次
 SignatureSkills.Skill.200771.Scaling,伤害吃力量
 SignatureSkills.Skill.200785.Name,强袭狂澜
 SignatureSkills.Skill.200785.Target,攻击目标
 SignatureSkills.Skill.200785.Chance,必发
-SignatureSkills.Skill.200785.Effect,普攻后再策略攻击 130%，50% 让距离 3 内一个随机敌人混乱 1 回合；首次发动后，每造成一次伤害自身策略伤害 +5%，最多 6 层
+SignatureSkills.Skill.200785.Effect,普攻后再策略攻击 130%，50% 让距离 2 内一个随机敌人混乱 1 回合；首次发动后，每造成一次伤害自身策略伤害 +5%，最多 6 层
 SignatureSkills.Skill.200785.Scaling,智力（原文）
 SignatureSkills.Skill.200836.Name,断壑拒敌
 SignatureSkills.Skill.200836.Target,2 个敌人
@@ -720,17 +720,17 @@ SignatureSkills.Skill.200739.Scaling,力量（原文）
 SignatureSkills.Skill.200770.Name,独目奋勇界
 SignatureSkills.Skill.200770.Target,2 个敌人
 SignatureSkills.Skill.200770.Chance,—
-SignatureSkills.Skill.200770.Effect,自己受伤后 40% 对距离 4 内一群敌人攻击 60%
+SignatureSkills.Skill.200770.Effect,自己受伤后 40% 对距离 2 内一群敌人攻击 60%
 SignatureSkills.Skill.200770.Scaling,伤害吃力量
 SignatureSkills.Skill.200790.Name,青丘魅惑林
 SignatureSkills.Skill.200790.Target,敌单体
 SignatureSkills.Skill.200790.Chance,—
-SignatureSkills.Skill.200790.Effect,自己受伤后 60% 让距离 4 内一个随机敌人下次行动时混乱 1 回合，他下一次攻击与策略伤害 −24%
+SignatureSkills.Skill.200790.Effect,自己受伤后 60% 让距离 2 内一个随机敌人下次行动时混乱 1 回合，他下一次攻击与策略伤害 −24%
 SignatureSkills.Skill.200790.Scaling,智力（原文，对抗）
 SignatureSkills.Skill.200791.Name,先机雷音谷
 SignatureSkills.Skill.200791.Target,2 个友方
 SignatureSkills.Skill.200791.Chance,—
-SignatureSkills.Skill.200791.Effect,展开期间 2 个友方先手；第 2 回合行动前，他们对距离 4 内 2 个敌人策略攻击 191%，自己下一次受到的伤害 −50%
+SignatureSkills.Skill.200791.Effect,展开期间 2 个友方先手；第 2 回合行动前，他们对距离 2 内 2 个敌人策略攻击 191%，自己下一次受到的伤害 −50%
 SignatureSkills.Skill.200791.Scaling,智力（原文）
 SignatureSkills.Skill.200837.Name,负榇死战原
 SignatureSkills.Skill.200837.Target,2 个友方

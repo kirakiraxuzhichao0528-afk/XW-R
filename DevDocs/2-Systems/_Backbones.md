@@ -16,7 +16,7 @@
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 17 | 6 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 3 | — |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 3 | 34 | 7 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 5 | 34 | 7 |
 
 ## 交叉表
 
@@ -35,10 +35,10 @@
 | [BASE.Bonds](BASE/人际.md) |  |  |  | 读 |  | 本身·读写 |  |  | 旧 |
 | [BASE.Chronicle](BASE/编年史与世界事件.md) |  |  |  | 本身·读写·旧 |  |  |  |  |  |
 | [BASE.CityDefense](BASE/城市攻防.md) |  | 读写·旧 | 读 | 写 | 读写 |  |  |  | 旧 |
-| [BASE.Combat](BASE/战斗.md) |  | 读写·旧 |  | 写·旧 | 读写 |  |  | 读 | 旧 |
+| [BASE.Combat](BASE/战斗.md) |  | 读写·旧 |  | 写·旧 | 读写 |  |  | 读 | 读·旧 |
 | [BASE.CombatState](BASE/交战状态与数值.md) |  |  |  |  |  |  |  | 读 |  |
 | [BASE.Data](BASE/数据与参数.md) |  |  |  |  |  | 旧 |  | 旧 |  |
-| [BASE.Effects](BASE/效果.md) |  | 本身·读写 | 读 |  |  |  |  |  | 旧 |
+| [BASE.Effects](BASE/效果.md) |  | 本身·读写 | 读 |  |  |  |  |  | 读·旧 |
 | [BASE.Entity](BASE/实体表.md) |  |  |  |  |  |  |  | 读 |  |
 | [BASE.Era](BASE/时代.md) |  |  | 本身·读写 | 读写 |  |  |  |  |  |
 | [BASE.Hex](BASE/六边形网格.md) |  |  |  |  |  |  |  |  | 本身·例外 |

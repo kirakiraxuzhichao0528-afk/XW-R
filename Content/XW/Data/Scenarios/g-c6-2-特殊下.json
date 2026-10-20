@@ -197,7 +197,7 @@
    "Capacity": 1000,
    "Rank": "Believer",
    "Tile": [
-    39,
+    38,
     15
    ]
   }
@@ -206,7 +206,7 @@
   {
    "Do": "Wear",
    "Who": "久甲",
-   "Equipment": "OneHandedSword"
+   "Equipment": "Spear"
   },
   {
    "Do": "Leave",

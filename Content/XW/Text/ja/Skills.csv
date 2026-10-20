@@ -9,7 +9,7 @@ SignatureSkills.Skill.200003.Scaling,ダメージは筋力に依存；気絶：�
 SignatureSkills.Skill.200010.Name,八荒六合唯我独歩
 SignatureSkills.Skill.200010.Target,自身
 SignatureSkills.Skill.200010.Chance,—
-SignatureSkills.Skill.200010.Effect,交戦開始から 4 ラウンド：筋力 +4.5、通常攻撃の距離 +2、制御無効。通常攻撃を受けると反撃 200%。距離内の敵全員を挑発する
+SignatureSkills.Skill.200010.Effect,交戦開始から 4 ラウンド：筋力 +4.5、通常攻撃の距離 +1、制御無効。通常攻撃を受けると反撃 200%。距離内の敵全員を挑発する
 SignatureSkills.Skill.200010.Scaling,筋力 +4.5 は固定；反撃は筋力に依存
 SignatureSkills.Skill.200012.Name,双星貫月
 SignatureSkills.Skill.200012.Target,敵 2~3 人
@@ -64,7 +64,7 @@ SignatureSkills.Skill.200288.Scaling,反撃は筋力に依存；二つの加算�
 SignatureSkills.Skill.200292.Name,万軍取首・天誅
 SignatureSkills.Skill.200292.Target,攻撃対象
 SignatureSkills.Skill.200292.Chance,40%
-SignatureSkills.Skill.200292.Effect,通常攻撃のあと対象にさらに猛攻 160%。交戦の第 4 ラウンドからは、距離 5 以内の敵一人にも追加で 100%
+SignatureSkills.Skill.200292.Effect,通常攻撃のあと対象にさらに猛攻 160%。交戦の第 4 ラウンドからは、距離 3 以内の敵一人にも追加で 100%
 SignatureSkills.Skill.200292.Scaling,ダメージは筋力に依存
 SignatureSkills.Skill.200692.Name,鬼算千機
 SignatureSkills.Skill.200692.Target,敵 2 人
@@ -89,7 +89,7 @@ SignatureSkills.Skill.200769.Scaling,ダメージは筋力に依存；沈黙：�
 SignatureSkills.Skill.200772.Name,雷吼・万象崩踏
 SignatureSkills.Skill.200772.Target,自身
 SignatureSkills.Skill.200772.Chance,—
-SignatureSkills.Skill.200772.Effect,常に飛散状態（攻撃時、対象の隣のマスの敵に 60%）。毎ラウンド距離 4 以内の敵一人に策略攻撃 70.2%
+SignatureSkills.Skill.200772.Effect,常に飛散状態（攻撃時、対象の隣のマスの敵に 60%）。毎ラウンド距離 2 以内の敵一人に策略攻撃 70.2%
 SignatureSkills.Skill.200772.Scaling,知力（原典）
 SignatureSkills.Skill.200805.Name,未酬の智・天問
 SignatureSkills.Skill.200805.Target,敵 2 人
@@ -134,12 +134,12 @@ SignatureSkills.Skill.200986.Scaling,ダメージは筋力に依存；気絶：�
 SignatureSkills.Skill.200987.Name,千軍奪帥・天罰の矢
 SignatureSkills.Skill.200987.Target,自身
 SignatureSkills.Skill.200987.Chance,—
-SignatureSkills.Skill.200987.Effect,通常攻撃に成功するか能動 / 追撃術式を発動するたびに二択：距離 5 以内の敵一人に 180% を与え自身の筋力 +1.0。または敵 2 人に策略攻撃 100% を与えその知力 −0.5。能力の変化は交戦を離れるまで重なる
+SignatureSkills.Skill.200987.Effect,通常攻撃に成功するか能動 / 追撃術式を発動するたびに二択：距離 3 以内の敵一人に 180% を与え自身の筋力 +1.0。または敵 2 人に策略攻撃 100% を与えその知力 −0.5。能力の変化は交戦を離れるまで重なる
 SignatureSkills.Skill.200987.Scaling,攻撃は筋力に依存；策略：知力（補足）；能力の増減は固定
 SignatureSkills.Skill.200993.Name,捨身護主・不壊金身
 SignatureSkills.Skill.200993.Target,自身
 SignatureSkills.Skill.200993.Chance,—
-SignatureSkills.Skill.200993.Effect,距離 2 以内の敵からダメージを受けたとき 60% で反撃 120%。交戦開始から 3 ラウンド、距離 2 以内の味方への敵の攻撃ダメージを自身が肩代わりする
+SignatureSkills.Skill.200993.Effect,距離 1 以内の敵からダメージを受けたとき 60% で反撃 120%。交戦開始から 3 ラウンド、距離 1 以内の味方への敵の攻撃ダメージを自身が肩代わりする
 SignatureSkills.Skill.200993.Scaling,反撃は筋力に依存
 SignatureSkills.Skill.201006.Name,同仇共命・万衆一心
 SignatureSkills.Skill.201006.Target,味方 3 人
@@ -229,7 +229,7 @@ SignatureSkills.Skill.200294.Scaling,知力（原典）
 SignatureSkills.Skill.200295.Name,錦旛蠱心界
 SignatureSkills.Skill.200295.Target,敵単体
 SignatureSkills.Skill.200295.Chance,—
-SignatureSkills.Skill.200295.Effect,毎ラウンド開始前に 50% で敵一人にこのラウンドの二択を課す：与えるすべてのダメージ −50%。または混乱し、通常攻撃の距離と能動術式の距離がそれぞれ −2。発動したらラウンド終了時に神性が最も低い味方が取り戻す（回復率 150%）
+SignatureSkills.Skill.200295.Effect,毎ラウンド開始前に 50% で敵一人にこのラウンドの二択を課す：与えるすべてのダメージ −50%。または混乱し、通常攻撃の距離と能動術式の距離がそれぞれ −1。発動したらラウンド終了時に神性が最も低い味方が取り戻す（回復率 150%）
 SignatureSkills.Skill.200295.Scaling,知力（原典、対抗）
 SignatureSkills.Skill.200296.Name,窮極星図
 SignatureSkills.Skill.200296.Target,範囲内の味方全員
@@ -259,7 +259,7 @@ SignatureSkills.Skill.200773.Scaling,知力（原典）
 SignatureSkills.Skill.200824.Name,双鋒照天台
 SignatureSkills.Skill.200824.Target,自身
 SignatureSkills.Skill.200824.Chance,—
-SignatureSkills.Skill.200824.Effect,展開中の毎ラウンド 50%：筋力が最も高い味方が距離 4 以内の敵に攻撃 150%、知力が最も高い味方が策略攻撃 150%、二人ともそれぞれ神性をいくらか取り戻す
+SignatureSkills.Skill.200824.Effect,展開中の毎ラウンド 50%：筋力が最も高い味方が距離 2 以内の敵に攻撃 150%、知力が最も高い味方が策略攻撃 150%、二人ともそれぞれ神性をいくらか取り戻す
 SignatureSkills.Skill.200824.Scaling,攻撃は筋力に依存；策略：知力（原典）
 SignatureSkills.Skill.200828.Name,陰影無相界
 SignatureSkills.Skill.200828.Target,味方単体
@@ -294,7 +294,7 @@ SignatureSkills.Skill.200952.Scaling,被ダメージ軽減：知力（原典）�
 SignatureSkills.Skill.200961.Name,破暁先鋒域
 SignatureSkills.Skill.200961.Target,自身
 SignatureSkills.Skill.200961.Chance,—
-SignatureSkills.Skill.200961.Effect,毎ラウンドの行動時、自身の攻撃ダメージ +8%。範囲内で敏捷が自身より低い者一人ごとに 70% でさらに +8%、自身以上の者は 30% でさらに +8%。累計 40% に達すると距離 3 以内の敵複数に攻撃 190%、上昇は 0 に戻り、対象の敏捷 −2.0、解除まで重なる
+SignatureSkills.Skill.200961.Effect,毎ラウンドの行動時、自身の攻撃ダメージ +8%。範囲内で敏捷が自身より低い者一人ごとに 70% でさらに +8%、自身以上の者は 30% でさらに +8%。累計 40% に達すると距離 2 以内の敵複数に攻撃 190%、上昇は 0 に戻り、対象の敏捷 −2.0、解除まで重なる
 SignatureSkills.Skill.200961.Scaling,ダメージは筋力に依存
 SignatureSkills.Skill.200966.Name,直諫鳴鐘殿
 SignatureSkills.Skill.200966.Target,味方複数
@@ -519,12 +519,12 @@ SignatureSkills.Skill.200764.Scaling,ダメージは筋力に依存
 SignatureSkills.Skill.200771.Name,破釜三撃
 SignatureSkills.Skill.200771.Target,無作為の敵 ×3
 SignatureSkills.Skill.200771.Chance,—
-SignatureSkills.Skill.200771.Effect,毎ラウンド 40% で距離 5 以内の敵に猛攻 3 回、各 150%、対象はそれぞれ選ぶ。交戦中、自身は能動術式を発動できない。ダメージを 1 回与えるたびにこの術式の発動率 +5%、最大 5 回
+SignatureSkills.Skill.200771.Effect,毎ラウンド 40% で距離 3 以内の敵に猛攻 3 回、各 150%、対象はそれぞれ選ぶ。交戦中、自身は能動術式を発動できない。ダメージを 1 回与えるたびにこの術式の発動率 +5%、最大 5 回
 SignatureSkills.Skill.200771.Scaling,ダメージは筋力に依存
 SignatureSkills.Skill.200785.Name,強襲狂瀾
 SignatureSkills.Skill.200785.Target,攻撃対象
 SignatureSkills.Skill.200785.Chance,必発
-SignatureSkills.Skill.200785.Effect,通常攻撃のあとさらに策略攻撃 130%、50% で距離 3 以内の無作為の敵一人を 1 ラウンド混乱させる。初めて発動したあと、ダメージを 1 回与えるたびに自身の策略ダメージ +5%、最大 6 層
+SignatureSkills.Skill.200785.Effect,通常攻撃のあとさらに策略攻撃 130%、50% で距離 2 以内の無作為の敵一人を 1 ラウンド混乱させる。初めて発動したあと、ダメージを 1 回与えるたびに自身の策略ダメージ +5%、最大 6 層
 SignatureSkills.Skill.200785.Scaling,知力（原典）
 SignatureSkills.Skill.200836.Name,断壑拒敵
 SignatureSkills.Skill.200836.Target,敵 2 人
@@ -719,17 +719,17 @@ SignatureSkills.Skill.200739.Scaling,筋力（原典）
 SignatureSkills.Skill.200770.Name,独目奮勇界
 SignatureSkills.Skill.200770.Target,敵 2 人
 SignatureSkills.Skill.200770.Chance,—
-SignatureSkills.Skill.200770.Effect,自身がダメージを受けたあと 40% で距離 4 以内の敵複数に攻撃 60%
+SignatureSkills.Skill.200770.Effect,自身がダメージを受けたあと 40% で距離 2 以内の敵複数に攻撃 60%
 SignatureSkills.Skill.200770.Scaling,ダメージは筋力に依存
 SignatureSkills.Skill.200790.Name,青丘魅惑林
 SignatureSkills.Skill.200790.Target,敵単体
 SignatureSkills.Skill.200790.Chance,—
-SignatureSkills.Skill.200790.Effect,自身がダメージを受けたあと 60% で、距離 4 以内の無作為の敵一人を次の行動時に 1 ラウンド混乱させ、その敵の次の攻撃と策略のダメージ −24%
+SignatureSkills.Skill.200790.Effect,自身がダメージを受けたあと 60% で、距離 2 以内の無作為の敵一人を次の行動時に 1 ラウンド混乱させ、その敵の次の攻撃と策略のダメージ −24%
 SignatureSkills.Skill.200790.Scaling,知力（原典、対抗）
 SignatureSkills.Skill.200791.Name,先機雷音谷
 SignatureSkills.Skill.200791.Target,味方 2 人
 SignatureSkills.Skill.200791.Chance,—
-SignatureSkills.Skill.200791.Effect,展開中、味方 2 人が先手。第 2 ラウンドの行動前に、その二人が距離 4 以内の敵 2 人に策略攻撃 191%、自身が次に受けるダメージ −50%
+SignatureSkills.Skill.200791.Effect,展開中、味方 2 人が先手。第 2 ラウンドの行動前に、その二人が距離 2 以内の敵 2 人に策略攻撃 191%、自身が次に受けるダメージ −50%
 SignatureSkills.Skill.200791.Scaling,知力（原典）
 SignatureSkills.Skill.200837.Name,負棺死戦原
 SignatureSkills.Skill.200837.Target,味方 2 人

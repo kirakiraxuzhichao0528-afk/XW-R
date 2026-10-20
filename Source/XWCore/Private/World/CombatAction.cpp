@@ -5,6 +5,7 @@
 
 #include "World/Combat.h"
 #include "World/EffectHost.h"
+#include "World/Spatial.h"
 #include "World/Bonds.h"
 #include "World/BattleState.h"
 #include "World/WorldEvents.h"
@@ -63,16 +64,18 @@ namespace
 	}
 
 	int32 EffectiveTile(const FXWWorld& World, FPersonHandle H);
-	int32 Distance(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
+	/**
+	 * 打得到要多远（第 4 步 4b）：空间骨架的断崖距离——格距 + 两端高度层差 N ≥ 2 时多算 N − 1；站在高处不加射程。
+	 * 原来的「近战打不到断崖上下、远程不看高度」删了。
+	 */
+	int32 Reach(const FXWWorld& World, int32 From, int32 To)
 	{
-		const int32 TA = EffectiveTile(World, A), TB = EffectiveTile(World, B);
-		return (TA != INDEX_NONE && TB != INDEX_NONE) ? World.GetGrid().GetDistance(TA, TB) : MAX_int32;
+		return (From != INDEX_NONE && To != INDEX_NONE) ? XWSpatial::GetDistance(World, From, To, ESpatialDistance::Cliff) : MAX_int32;
 	}
 
-	/** 近战（射程 1）打不到断崖上下（高度差 ≥ 2） */
-	bool CliffBlocks(const FXWWorld& World, int32 Range, int32 FromTile, int32 ToTile)
+	int32 Distance(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 	{
-		return Range <= 1 && FMath::Abs(World.GetMap().GetTerrace(FromTile).Tier - World.GetMap().GetTerrace(ToTile).Tier) >= 2;
+		return Reach(World, EffectiveTile(World, A), EffectiveTile(World, B));
 	}
 
 	/** 身上的控制状态关掉了这项权利吗（状态定义表的 RestrictedRight：NoActive / NoBasicAttack / NoCounter） */
@@ -173,7 +176,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || !P->IsOnMap() || !P->IsStanding()) { return false; }
-			if (World.GetGrid().GetDistance(Origin, P->TileIndex) > Range) { return false; }
+			if (Reach(World, Origin, P->TileIndex) > Range) { return false; }
 			const bool bHostile = H != Actor && AreHostile(World, *Me, *P);
 			return bHostile == bEnemies;
 		};
@@ -187,7 +190,7 @@ namespace
 			{
 				const FPersonHandle Defender = XWCityDefense::GetDefender(World, City);
 				if (bEnemies && Defender.IsSet() && Out.Num() < Want && XWCityDefense::IsHostileTo(World, Actor, City)
-					&& World.GetGrid().GetDistance(Origin, T) <= Range)
+					&& Reach(World, Origin, T) <= Range)
 				{
 					Out.AddUnique(Defender);
 				}
@@ -216,7 +219,7 @@ namespace
 			if (!bEnemies && bHeal && PA->WoundedTroops != PB->WoundedTroops) { return PA->WoundedTroops > PB->WoundedTroops; }
 			if (bGuard && Care[A] != Care[B]) { return Care[A] > Care[B]; }
 			if (!bEnemies && !bHeal && ((A == Actor) != (B == Actor))) { return B == Actor; }   // 增益：别人优先，自己最后
-			const int32 DA = Grid.GetDistance(Origin, PA->TileIndex), DB = Grid.GetDistance(Origin, PB->TileIndex);
+			const int32 DA = Reach(World, Origin, PA->TileIndex), DB = Reach(World, Origin, PB->TileIndex);
 			return DA != DB ? DA < DB : PA->TileIndex < PB->TileIndex;
 		});
 		for (int32 I = 0; I < Pool.Num() && Out.Num() < Want; ++I) { Out.Add(Pool[I]); }
@@ -234,7 +237,7 @@ namespace
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (H != Actor && P && P->IsOnMap() && P->IsStanding()) { Out.AddUnique(H); }
+				if (H != Actor && P && P->IsOnMap() && P->IsStanding() && Reach(World, Origin, T) <= Range) { Out.AddUnique(H); }
 			}
 		}
 	}
@@ -502,9 +505,9 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 {
 	if (!CanBeHit(World, Target) || !CanBeHit(World, ActorHandle)) { return; }
 	FPersonHandle Victim = Target;
-	// 援护：被保护者挨普攻时，援护者站着、在他 2 格内（术式距离）、和攻方敌对，就改打援护者
+	// 护卫：被保护者挨普攻时，护卫者站着、离他 `Combat.GuardDistance` 以内（断崖距离）、和攻方敌对，就改打护卫者
 	if (const FEffectInstance* Cover = FindOn(World, Target, TagGuard);
-		Cover && Standing(World, Target) && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= 2
+		Cover && Standing(World, Target) && Cover->Source != ActorHandle && Standing(World, Cover->Source) && Distance(World, Cover->Source, Target) <= World.CombatParams.GuardDistance
 		&& AreHostile(World, *World.GetEntities().FindPerson(ActorHandle), *World.GetEntities().FindPerson(Cover->Source)))
 	{
 		Victim = Cover->Source;
@@ -538,7 +541,7 @@ static void DoBasicAttack(FXWWorld& World, FPersonHandle ActorHandle, FPersonHan
 		const FPerson* VP = World.GetEntities().FindPerson(Victim);
 		const FPerson* AP = World.GetEntities().FindPerson(ActorHandle);
 		const int32 VTile = EffectiveTile(World, Victim);
-		if (World.GetGrid().GetDistance(VTile, Origin) <= VRange && !CliffBlocks(World, VRange, VTile, Origin))
+		if (Reach(World, VTile, Origin) <= VRange)
 		{
 			const float Rate = Counter->Magnitude > 0.0f ? Counter->Magnitude : 1.0f;
 			const float CounterHit = ComputeHit(World, Victim, ActorHandle, Rate, false, -1.0f, EDamageFilter::Counter);   // 反击单独一类（ER-6-11g c3a）
@@ -689,8 +692,10 @@ static EAttackResult CheckBasicTarget(const FXWWorld& World, FPersonHandle Actor
 	const FPerson* T = World.GetEntities().FindPerson(OutTarget);
 	if (!T) { return EAttackResult::NoTarget; }
 	if (!City.IsSet() && !AreHostile(World, *Actor, *T) && !bAllowFriendly) { return EAttackResult::NotHostile; }
-	if (World.GetGrid().GetDistance(Origin, Tile) > Range) { return EAttackResult::OutOfRange; }
-	if (CliffBlocks(World, Range, Origin, Tile)) { return EAttackResult::CliffBlocked; }
+	if (Reach(World, Origin, Tile) > Range)   // 格距够、隔着断崖够不着的单独报，给玩家看原因
+	{
+		return World.GetGrid().GetDistance(Origin, Tile) <= Range ? EAttackResult::CliffBlocked : EAttackResult::OutOfRange;
+	}
 	return EAttackResult::Ok;
 }
 

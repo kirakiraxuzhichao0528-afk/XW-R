@@ -92,7 +92,8 @@ Combat,DisengageTurns,3,连续几个世界回合没交手（没打人也没被�
 Combat,AttacksPerTurn,1,每人每回合能攻击几次（术式可以再加：连击类主动、让队友连击的领域）
 Combat,DownedDeathTurns,5,倒下（重伤）满几个世界回合直接死；期间伤兵池每回合 ×WoundedDecayPerTurn，可被同一格的队友救回城、或被同一格的敌人处决（用户 2026-09-27 定）
 Combat,RogueChaseRadius,3,失控者射程内没人时，往几格内最近的人追过去（占位）
-Combat,ZoneRadius,5,两个交战单位相距几格以内算同一个战斗区域，区域里按敏捷排队、逐个行动（占位 = D 级术式最远距离）
+Combat,ZoneRadius,3,两个交战单位相距几格以内算同一个战斗区域，区域里按敏捷排队、逐个行动（断崖距离；占位 = 最远射程，第 4 步 4b 从 5 改 3）
+Combat,GuardDistance,1,护卫：被保护者挨打时，护卫者离他几格以内才替他挨（断崖距离；第 4 步 4b 从写死的 2 照旧距离折算成 1）
 Combat,SiegeIgnorePercent,20,星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（占位）
 Combat,CityEngagedRecovery,20,城在交战期间，城里的人每回合合计最多回多少神性（伤兵池 + 征兵；= 远古密修所的速率，先给承受守军）
 Combat,MonsterRecoverPercent,20,怪物脱战后每回合原地休整，回血上限的百分之几

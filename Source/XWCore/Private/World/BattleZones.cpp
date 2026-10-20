@@ -2,6 +2,7 @@
 
 #include "World/BattleZones.h"
 #include "World/BattleState.h"
+#include "World/Spatial.h"
 
 #include "Entity/EntityRegistry.h"
 #include "World/CityDefense.h"
@@ -285,7 +286,7 @@ void BeginRound(FXWWorld& World)
 		for (int32 J = I + 1; J < N; ++J)
 		{
 			const int32 TJ = Tiles[J];
-			if (World.GetGrid().GetDistance(TI, TJ) <= Radius)
+			if (XWSpatial::GetDistance(World, TI, TJ, ESpatialDistance::Cliff) <= Radius)   // 和射程同一套断崖距离（第 4 步 4b）
 			{
 				const int32 A = Find(I), B = Find(J);
 				if (A != B) { Parent[FMath::Max(A, B)] = FMath::Min(A, B); }

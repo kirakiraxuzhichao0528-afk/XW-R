@@ -2,6 +2,8 @@
 
 #include "World/EffectExecutor.h"
 #include "World/EffectHost.h"
+#include "Algo/StableSort.h"
+#include "World/Spatial.h"
 #include "World/BattleState.h"
 #include "World/Relations.h"
 #include "World/NeutralSkillPool.h"
@@ -38,13 +40,32 @@ namespace
 		return P && !P->bIncapacitated;
 	}
 
-	/** 施法者 Radius 格内站着的人（格号序，确定性）；bEnemies 选敌对的，否则选同一边的（含施法者自己） */
+	/**
+	 * 距离内的格，由近到远（第 4 步 4b）：距离按空间骨架的断崖距离（格距 + 两端层差 N ≥ 2 多算 N − 1），
+	 * 和战斗的射程同一套；同样远的按螺旋序（确定性）。
+	 */
+	void ReachDisk(const FXWWorld& World, int32 Center, int32 Range, TArray<int32>& Out)
+	{
+		TArray<int32> Spiral;
+		World.GetGrid().GetSpiral(Center, FMath::Max(0, Range), Spiral);
+		TArray<TPair<int32, int32>> Hits;
+		for (int32 T : Spiral)
+		{
+			const int32 D = XWSpatial::GetDistance(World, Center, T, ESpatialDistance::Cliff);
+			if (D != INDEX_NONE && D <= Range) { Hits.Add({ D, T }); }
+		}
+		Algo::StableSortBy(Hits, [](const TPair<int32, int32>& H) { return H.Key; });
+		Out.Reset();
+		for (const TPair<int32, int32>& H : Hits) { Out.Add(H.Value); }
+	}
+
+	/** 施法者 Radius 以内站着的人（格号序，确定性）；bEnemies 选敌对的，否则选同一边的（含施法者自己） */
 	void CollectNearby(const FXWWorld& World, FPersonHandle Caster, int32 Radius, bool bEnemies, TArray<FPersonHandle>& Out)
 	{
 		const FPerson* Me = World.GetEntities().FindPerson(Caster);
 		if (!Me || !Me->IsOnMap()) { return; }
 		TArray<int32> Disk;
-		World.GetGrid().GetSpiral(Me->TileIndex, FMath::Max(0, Radius), Disk);
+		ReachDisk(World, Me->TileIndex, Radius, Disk);
 		Disk.Sort();
 		for (int32 T : Disk)
 		{
@@ -83,7 +104,7 @@ namespace
 		if (!Me || !Me->IsOnMap()) { if (Me) { Out.Add(Ctx.Caster); } return; }
 		const int32 Range = Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWEffectHost::GetAttackRange(World, Ctx.Caster);
 		TArray<int32> Disk;
-		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);   // 由近到远
+		ReachDisk(World, Me->TileIndex, Range, Disk);   // 由近到远
 		for (int32 T : Disk)
 		{
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
@@ -99,7 +120,7 @@ namespace
 		if (!bSingle) { Out.AddUnique(Ctx.Caster); }
 	}
 
-	/** 援护（c5c）：被保护者挨追击时，援护者站着、在他 2 格内、和打人的敌对，就改打援护者 */
+	/** 护卫（c5c）：被保护者挨追击时，护卫者站着、离他 `Combat.GuardDistance` 以内（断崖距离）、和打人的敌对，就改打护卫者 */
 	FPersonHandle CoverRedirect(const FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)
 	{
 		static const FName Guard(TEXT("Guard"));
@@ -110,7 +131,7 @@ namespace
 		{
 			if (E.Owner != Target || !E.Tags.Contains(Guard) || E.Source == Attacker || E.Source == Target) { continue; }
 			const FPerson* G = World.GetEntities().FindPerson(E.Source);
-			if (G && G->IsOnMap() && G->IsStanding() && World.GetGrid().GetDistance(G->TileIndex, T->TileIndex) <= 2 && XWRelations::AreHostile(World, *A, *G))
+			if (G && G->IsOnMap() && G->IsStanding() && XWSpatial::GetDistance(World, G->TileIndex, T->TileIndex, ESpatialDistance::Cliff) <= World.CombatParams.GuardDistance && XWRelations::AreHostile(World, *A, *G))
 			{
 				return E.Source;
 			}
@@ -126,7 +147,7 @@ namespace
 		if (!Me || !Me->IsOnMap()) { return; }
 		const int32 Range = PickRange > 0 ? PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWEffectHost::GetAttackRange(World, Ctx.Caster);
 		TArray<int32> Disk;
-		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);
+		ReachDisk(World, Me->TileIndex, Range, Disk);
 		for (int32 T : Disk)
 		{
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
@@ -145,7 +166,7 @@ namespace
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!Me || !Me->IsOnMap()) { return; }
 		TArray<int32> Disk;
-		World.GetGrid().GetSpiral(Me->TileIndex, RangeOverride > 0 ? RangeOverride : XWEffectHost::GetAttackRange(World, Ctx.Caster), Disk);   // 由近到远（c6 可指定距离）
+		ReachDisk(World, Me->TileIndex, RangeOverride > 0 ? RangeOverride : XWEffectHost::GetAttackRange(World, Ctx.Caster), Disk);   // 由近到远（c6 可指定距离）
 		for (int32 T : Disk)
 		{
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
@@ -221,11 +242,11 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 		const int32 Range = Op.PickRange > 0 ? Op.PickRange : Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : XWEffectHost::GetAttackRange(World, Ctx.Caster);
 		const int32 Inner = Op.Target == EOpTarget::BeyondAttackRange ? XWEffectHost::GetAttackRange(World, Ctx.Caster) : 0;
 		TArray<int32> Disk;
-		World.GetGrid().GetSpiral(Me->TileIndex, Range, Disk);   // 由近到远
+		ReachDisk(World, Me->TileIndex, Range, Disk);   // 由近到远
 		TArray<FPersonHandle> Pool;
 		for (int32 T : Disk)
 		{
-			if (World.GetGrid().GetDistance(Me->TileIndex, T) <= Inner) { continue; }
+			if (XWSpatial::GetDistance(World, Me->TileIndex, T, ESpatialDistance::Cliff) <= Inner) { continue; }
 			for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
@@ -248,12 +269,14 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 	case EOpTarget::Adjacent:
 	{
 		// 攻击目标（或被伤害者）相邻格上的敌人，不含他本人（用户 2026-09-29 定：横扫打攻击目标周围）
+		// 相邻按空间骨架：隔着断崖（层差 ≥ 2）的不算（第 4 步 4b）
 		const FPersonHandle Center = Ctx.TriggerTarget.IsSet() ? Ctx.TriggerTarget : Ctx.AttackTarget;
 		const FPerson* C = World.GetEntities().FindPerson(Center);
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
 		if (!C || !Me || !C->IsOnMap()) { break; }
 		TArray<int32> Around;
 		World.GetGrid().GetNeighbors(C->TileIndex, Around);
+		Around.RemoveAll([&World, C](int32 T) { return XWSpatial::GetDistance(World, C->TileIndex, T, ESpatialDistance::Adjacent) == INDEX_NONE; });
 		Around.Sort();
 		for (int32 T : Around)
 		{
@@ -426,7 +449,7 @@ namespace
 		{
 			const FPerson* Src = World.GetEntities().FindPerson(Ctx.TriggerSource);
 			const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
-			bPass = Src && Me && Src->IsOnMap() && Me->IsOnMap() && World.GetGrid().GetDistance(Src->TileIndex, Me->TileIndex) <= (int32)C.Value;
+			bPass = Src && Me && Src->IsOnMap() && Me->IsOnMap() && XWSpatial::GetDistance(World, Src->TileIndex, Me->TileIndex, ESpatialDistance::Cliff) <= (int32)C.Value;
 			break;
 		}
 
@@ -1238,7 +1261,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			if (!Me || !Me->IsOnMap() || !EvaluateConditions(Op, Ctx, Ctx.Caster)) { ++Report.ConditionFailed; continue; }
 			const FNeutralSkillDef* Self = XWEffectHost::FindSkill(Ctx.SkillId);
 			TArray<int32> Disk;
-			W.GetGrid().GetSpiral(Me->TileIndex, Op.PickRange > 0 ? Op.PickRange : (Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : 5), Disk);
+			ReachDisk(W, Me->TileIndex, Op.PickRange > 0 ? Op.PickRange : (Ctx.SkillRange != INDEX_NONE ? Ctx.SkillRange : 3), Disk);   // 没写距离按最远射程 3（4b，原 5）
 			TArray<FName> Pool;
 			for (int32 T : Disk)
 			{

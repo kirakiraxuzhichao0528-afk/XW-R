@@ -305,10 +305,10 @@ const TArray<FPathwayDef>& GetPathways()
 			// ⭐⭐ 形态的 `Ops` = 「它开着的时候什么是真的」。
 			//    ⚠️ 每回合的神性消耗是上面两个字段，**不用再造一个动词**。
 			D.MythicForm.Ops = {
-				// ⚠️ 「视为全场」是**赋值**不是增减 —— ⭐ 这就是 `SetInsteadOfAdd`
-				Flag(ModifyRange(EOpTarget::Self, 5, TEXT("AttackRange")),
+				// ⚠️ 「视为全场」是**赋值**不是增减 —— ⭐ 这就是 `SetInsteadOfAdd`；全场 = 最远射程 3（第 4 步 4b，原 5）
+				Flag(ModifyRange(EOpTarget::Self, 3, TEXT("AttackRange")),
 					 EOpFlags::SetInsteadOfAdd),
-				Flag(ModifyRange(EOpTarget::Self, 5, TEXT("SkillRange")),
+				Flag(ModifyRange(EOpTarget::Self, 3, TEXT("SkillRange")),
 					 EOpFlags::SetInsteadOfAdd),
 				ExtraAction(EOpTarget::Self, 1, TEXT("FullTurn")),
 				ModifyRange(EOpTarget::EnemyGroup, -1, TEXT("AttackRange")),

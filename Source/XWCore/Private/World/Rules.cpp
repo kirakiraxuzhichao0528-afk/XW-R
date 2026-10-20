@@ -2541,7 +2541,7 @@ namespace
 				if (bFocusOnly ? O.Handle != Intent->Focus : !TacticAllows(World, Intent, O.Tile)) { continue; }
 				for (const FXWCommand& C : Obs.Actions)
 				{
-					if (C.Verb != ECommandVerb::Move || World.GetGrid().GetDistance(C.Tile, O.Tile) > Range) { continue; }
+					if (C.Verb != ECommandVerb::Move || XWSpatial::GetDistance(World, C.Tile, O.Tile, ESpatialDistance::Cliff) > Range) { continue; }   // 射程按断崖距离（4b）
 					const int32 D = World.GetGrid().GetDistance(P->TileIndex, C.Tile);
 					if (D < StepDist) { Step = &C; StepDist = D; }
 				}
@@ -3997,8 +3997,8 @@ namespace
 
 	/**
 	 * 驻守（重做落地 1e-2c-2 / 1e-2c-3，用户定甲）：本国的城里有心向别国的人、驻军强度不到 `GarrisonStrengthPerLeaning` × 人数时，
-	 * 城周 `GarrisonGatherRadius` 格内站着的本国人按驻军系数从高到低补：城边一格的当场进城，远一点的派「驻守」工作往城走
-	 * （原来的工作作废；救人的不动）；已经在往这座城走的驻守者先算进去。⚠️ 触碰 C0-15：空间影响骨架建好前这里直接数格子
+	 * 走 3 步回得到城的本国人（空间骨架范围 `Walk3`，第 4 步 4b 起，原来按格距 3）按驻军系数从高到低补：城边一格的当场进城，远一点的派「驻守」工作往城走
+	 * （原来的工作作废；救人的不动）；已经在往这座城走的驻守者先算进去
 	 */
 	void StaffGarrisons(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -4018,14 +4018,16 @@ namespace
 				if (P) { Need -= GetSequenceGarrisonWeight(P->Rank); }
 			}
 			if (Need <= 0.0f) { continue; }
-			const int32 Radius = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("GarrisonGatherRadius")));
+			const FRangeDef* Gather = XWSpatial::FindRange(TEXT("Walk3"));
+			if (!Gather) { continue; }
 			TArray<TPair<float, FPersonHandle>> Near;
 			const TArray<FPersonHandle> People = World.GetEntities().FindCivilization(CivHandle) ? World.GetEntities().FindCivilization(CivHandle)->People : TArray<FPersonHandle>();
 			for (FPersonHandle H : People)   // 注册表序
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->bProtagonist) { continue; }
-				if (World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) > Radius) { continue; }
+				const int32 Steps = XWSpatial::GetDistance(World, P->TileIndex, City->CenterTile, Gather->Distance, Gather->Radius);
+				if (Steps == INDEX_NONE || Steps > Gather->Radius) { continue; }
 				if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWRituals::IsHost(World, H)) { continue; }
 				if (const FPersonJob* Job = World.PersonJobs.Find(H); Job && (Job->Kind == EPersonJobKind::Rescue || Job->Kind == EPersonJobKind::Garrison)) { continue; }
 				Near.Add({ GetSequenceGarrisonWeight(P->Rank), H });

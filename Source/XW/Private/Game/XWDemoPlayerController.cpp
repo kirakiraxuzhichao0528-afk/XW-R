@@ -2,6 +2,7 @@
 
 #include "Game/XWDemoPlayerController.h"
 #include "World/BattleState.h"
+#include "World/Spatial.h"
 
 #include "World/Chronicle.h"
 #include "World/LandmarkTrials.h"
@@ -2341,7 +2342,7 @@ bool AXWDemoPlayerController::PlaceAtPointer(const TSharedPtr<SWidget>& Card, co
 
 void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, const FPerson& Me)
 {
-	// 攻击范围（朱砂）：还有攻击次数，而且不在交战里或正轮到他；射程照现规则只按格子距离，近战打不到差两层以上的断崖（旧 H-126 挂着）
+	// 攻击范围（朱砂）：还有攻击次数，而且不在交战里或正轮到他；射程按断崖距离（格距 + 层差 N ≥ 2 多算 N − 1，第 4 步 4b）
 	const bool bInZone = XWBattleState::FindZoneOf(World, SelectedPerson) != INDEX_NONE;
 	const bool bCanAct = Me.AttacksLeft > 0 && (!bInZone || XWBattle::IsTurnOf(World, SelectedPerson));
 	TArray<int32> Range;
@@ -2350,11 +2351,10 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 		const int32 R = XWCombat::GetAttackRange(World, SelectedPerson);
 		TArray<int32> Disk;
 		World.GetGrid().GetSpiral(Me.TileIndex, R, Disk);
-		const int32 MyTier = World.GetMap().GetTerrace(Me.TileIndex).Tier;
 		for (int32 Tile : Disk)
 		{
 			if (Tile == Me.TileIndex || !World.GetGrid().IsValidIndex(Tile)) { continue; }
-			if (R <= 1 && FMath::Abs(World.GetMap().GetTerrace(Tile).Tier - MyTier) >= 2) { continue; }
+			if (XWSpatial::GetDistance(World, Me.TileIndex, Tile, ESpatialDistance::Cliff) > R) { continue; }
 			Range.Add(Tile);
 		}
 	}

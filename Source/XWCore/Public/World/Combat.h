@@ -122,7 +122,7 @@ enum class EAttackResult : uint8
 	NoTarget,          // 目标格上没有站着的人（倒下的人不能再打，要杀走处决）
 	NotHostile,        // 是友方
 	OutOfRange,        // 超出射程（地图格距）
-	CliffBlocked,      // 近战（射程 1）打不到断崖上下（高度差 ≥ 2 层）
+	CliffBlocked,      // 格距够、隔着断崖够不着（断崖距离：层差 N ≥ 2 多算 N − 1，第 4 步 4b）
 	NotYourTurn,       // 交战中，出手队列还没轮到他（d2-a）
 	NothingToDo,       // 没给普攻目标，也没有能放的主动术式（d2-d）
 	CityDefenseEmpty,  // 打市中心格，但这座城的城防已经打空了（占城见 d3-d）
