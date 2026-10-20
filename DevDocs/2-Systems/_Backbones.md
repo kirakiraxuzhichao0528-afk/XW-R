@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 16 | 16 | — |
-| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 16 | 0 | — |
+| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 18 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 35 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 17 | 6 | — |
@@ -22,7 +22,7 @@
 
 | 系统卡 | 指令层 | 效果与加成 | 时代表 | 世界事件 | 理性与道具 | 关系网络 | 观察层 | 序列表 | 空间影响 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AGENT.Appeasement](AGENT/安抚物.md) |  |  |  |  | 读 |  |  |  |  |
+| [AGENT.Appeasement](AGENT/安抚物.md) |  |  | 读 |  | 读 |  |  |  |  |
 | [AGENT.Decrees](AGENT/神令.md) |  | 旧 |  |  |  |  |  |  |  |
 | [AGENT.Equipment](AGENT/装备与打造.md) |  | 读 |  | 写 | 读写 |  |  | 读 | 旧 |
 | [AGENT.Obedience](AGENT/听令.md) |  |  |  |  |  | 读写 |  |  | 旧 |
@@ -73,7 +73,7 @@
 | [LAND.Landmarks](LAND/神迹.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Loyalty](LAND/倒戈.md) |  | 读写·旧 | 读 | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](LAND/地图生成.md) |  |  |  |  |  |  |  |  | 例外 |
-| [LAND.Monsters](LAND/怪物.md) |  |  |  | 写 |  |  |  |  | 旧 |
+| [LAND.Monsters](LAND/怪物.md) |  |  | 读 | 写 |  |  |  |  | 旧 |
 | [LAND.Posts](LAND/建筑岗位.md) |  | 写 |  |  |  | 读写 |  |  |  |
 | [LAND.Production](LAND/生产.md) |  | 旧 |  |  |  |  |  |  |  |
 | [LAND.Projects](LAND/区域项目.md) |  |  |  | 写 |  |  |  |  |  |

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Monsters.h"
+#include "World/Era.h"
 #include "World/BattleState.h"
 #include "World/Rituals.h"
 #include "World/WorldEvents.h"
@@ -609,9 +610,11 @@ FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout, int32 M
 	int32 Tier = 1;
 	if (!bScout)
 	{
-		const float W1 = FMath::Max(0.0f, P.Tier1Weight);
-		const float W2 = MaxTier >= 2 ? FMath::Max(0.0f, P.Tier2Weight) : 0.0f;
-		const float W3 = MaxTier >= 3 ? FMath::Max(0.0f, P.Tier3Weight) : 0.0f;
+		// 掷档的权重按当前时代（时代表 MonsterTierWeights，第 4 步 4d-3：原来全时代一样的三个参数删了）
+		const TArray<float>& W = XWEra::GetCurrentRow(World).MonsterTierWeights;
+		const float W1 = W.IsValidIndex(0) ? FMath::Max(0.0f, W[0]) : 1.0f;
+		const float W2 = MaxTier >= 2 && W.IsValidIndex(1) ? FMath::Max(0.0f, W[1]) : 0.0f;
+		const float W3 = MaxTier >= 3 && W.IsValidIndex(2) ? FMath::Max(0.0f, W[2]) : 0.0f;
 		const float Roll = Stream.FRand() * FMath::Max(W1 + W2 + W3, KINDA_SMALL_NUMBER);
 		Tier = Roll < W1 ? 1 : (Roll < W1 + W2 ? 2 : 3);
 	}

@@ -170,11 +170,13 @@ namespace
 		}
 		else if (E.Name == TEXT("GiveAppeasement"))
 		{
-			EAppeasementTier Tier;
+			EAppeasementTier Tier = EAppeasementTier::Common;
 			const FCityHandle Capital = World.GetCities().GetCapitalOf(P->Civilization);
 			const FAppeasementKindDef* Kind = A.IsValidIndex(1) ? XWAppeasementKinds::Find(FName(*A[1])) : nullptr;
 			if (!Kind && XWAppeasementKinds::GetAll().Num() > 0) { Kind = &XWAppeasementKinds::GetAll()[0]; }
-			if (Capital.IsSet() && Kind && XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier))
+			const bool bEra = A[0] == TEXT("Era");   // 按当前时代的权重投（第 4 步 4d-3）
+			if (bEra) { Tier = XWAppeasement::RollTier(World, World.GetRandom(EXWRandom::Exploration)); }
+			if (Capital.IsSet() && Kind && (bEra || XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier)))
 			{
 				FItemInstance Item = XWAppeasement::MakeAtTier(Kind->Id, Tier);
 				Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);   // 理性从犹格池划（同开发命令发放）

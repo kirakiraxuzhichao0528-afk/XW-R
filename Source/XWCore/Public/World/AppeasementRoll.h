@@ -34,40 +34,11 @@ struct FRandomStream;
  */
 
 /** 掷点的可调参数。⏳ 全是占位数值 */
-struct FAppeasementRollParams
-{
-	// 数值全在 `Content/XW/Data/Params.csv` 的 AppeasementRoll 段（ER-6-10D D-6），这里只有字段与说明
+// 第 4 步 4d-3（2026-10-20 用户定）：掷品级的权重搬进时代表（`Eras.csv` 的 AppeasementTierWeights，`C1-15`），
+// 原来 Params.csv AppeasementRoll 段那组全时代一样的权重（而且没人调用）删了，这里的参数结构一起删。
 
-	/**
-	 * 各品级的相对权重（从普通到神话）。
-	 *
-	 * ⭐ 用户定：一局里神话级大概两三件。
-	 *
-	 * ⚠️⚠️ **2026-09-01 重排过一次**。原来的尾部（神话 0.25）量出来是
-	 *      2000 次掷 3 件 = 0.15%，而一局的采集次数远远到不了 2000 ——
-	 *      按那条曲线，一局能不能出一件神话都难说，比用户要的稀有 20 倍。
-	 *
-	 *   ⭐ 教训：**稀有度不能只看百分比，要看"一局会掷几次"**。
-	 *      0.15% 在一个掷几万次的游戏里很常见，在一个掷一百次的游戏里等于没有。
-	 */
-	float TierWeights[(int32)EAppeasementTier::Num];
 
-	// ⚠️⚠️ 2026-09-22：`BaseEffect` 与 `AffixMultiplier` **删除**。
-	//
-	//   ⭐ 它们量的是「一件安抚物给多少**理性上限**」，⚠️ 而这项效果
-	//      已经不存在了 —— ⭐⭐ 安抚物不能带着了（用户定：只有**做装备**
-	//      与**吃掉**两个用法），⏳ 两条都还没做。
-	//   ⚠️⚠️ 于是 Q-036 那一整本账（「靠天赋够不着准神要的容量，
-	//      缺口只能靠安抚物补」）**彻底作废** —— ⭐ 不是数值过时，
-	//      是那条路本身没了。🔗 新挂起见重构日志。
-
-	// ⚠️⚠️ 2026-09-22：`TierScale` · `BaseStoredReason` · `AffixesPerTier` ·
-	//    `DenseStoredReasonMultiplier` **全部删除**。
-	//
-	//   ⭐ 凝固的理性改成**按品级查表**（表在 `AppeasementRoll.cpp` 的 `Roll`），
-	//      ⚠️ 词条掷点整个没了 —— ⭐⭐ 这四个数一个也没人再读。
-};
-
+class FXWWorld;
 
 namespace XWAppeasement
 {
@@ -80,8 +51,7 @@ namespace XWAppeasement
 	 * ⚠️ 返回的物品里 `StoredReason` **还没有从犹格池里扣**。
 	 *    调用方必须扣，否则守恒立刻就破。
 	 */
-	XWCORE_API FItemInstance Roll(FName SourceId, FRandomStream& Stream,
-		const FAppeasementRollParams& Params = XWParams::Get<FAppeasementRollParams>());
+
 
 	/**
 	 * 按指定品级造一件（挖宝用：品级由探查判定定，不掷）。
@@ -96,6 +66,9 @@ namespace XWAppeasement
 	 *                    ⚠️ 不动普通档 —— 富矿不是"必出好货"，
 	 *                       只是"好货的概率高得多"。
 	 */
-	XWCORE_API EAppeasementTier RollTier(FRandomStream& Stream,
-		const FAppeasementRollParams& Params, float RarityBoost = 1.0f);
+	/** 按当前时代的权重掷一档品级（时代表 AppeasementTierWeights；RarityBoost > 1 递进抬高高档，普通档不变） */
+	XWCORE_API EAppeasementTier RollTier(const FXWWorld& World, FRandomStream& Stream, float RarityBoost = 1.0f);
+
+	/** 同上，但用给定的 0 ~ 1 的数挑档（场景能固定那一掷：挖宝走 `DebugTreasureRoll`） */
+	XWCORE_API EAppeasementTier PickTier(const FXWWorld& World, float Fraction, float RarityBoost = 1.0f);
 }

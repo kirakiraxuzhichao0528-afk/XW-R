@@ -88,10 +88,7 @@ struct FMonsterParams
 	int32 ScoutWanderRadius;
 	/** 「附近有马」= 几格内有马资源（原野巢） */
 	int32 HorseRadius;
-	/** 刷怪掷档：一 / 二 / 三档的权重 */
-	float Tier1Weight;
-	float Tier2Weight;
-	float Tier3Weight;
+	// 刷怪掷档的权重 4d-3 起在时代表（MonsterTierWeights）
 	/** 巢母的物种 Id */
 	FName MotherSpecies;
 	/** 融合体：散落神性在原地放满几回合（d4-e） */

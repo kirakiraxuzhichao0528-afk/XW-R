@@ -1,6 +1,6 @@
-﻿# 时代表（重做落地 3a；骨架 BONE.Era，`C1-15`：按时代不同的数、按时代开放的东西只写在这里）。全世界共用一个时代、只进不退：世界上第一次有人晋升到 EntryRank 那一阶就进入这个时代（远古 = 开局，EntryRank 空）。EntryRank 填序列的英文 Id。开关填 Yes / No。四行的数 2026-10-19 用户定（Q-081，不照文明6 折算）：城防古典起只算非凡者；道路远古 1 · 古典 0.75（石路）· 蒸汽 0.5（铁路）· 众神 0.5；古典起有桥；砍伐加成 0 / 10 / 20 / 30（基数 20）；古冢古典起出无暇；屏障到蒸汽兜底撤去；ResearchGrades 这个时代起能研究的构筑术式品级、OpenTags 这个时代开放的内容级别标签，都累计（3d-5）
-Era,EntryRank,DefendersExtraordinaryOnly,RoadCost,RoadRiverCrossingCost,ClearYieldBonus,BarrowFlawless,BarrierFalls,ResearchGrades,OpenTags
-Ancient,,No,1,3,0,No,No,D | C,Tier.I
-Classical,Bishop,Yes,0.75,1,10,Yes,No,B | A,Tier.II
-Steam,Angel,Yes,0.5,1,20,Yes,Yes,S,Tier.III
-Gods,QuasiGod,Yes,0.5,1,30,Yes,Yes,,Tier.IV
+﻿# 时代表（重做落地 3a；骨架 BONE.Era，`C1-15`：按时代不同的数、按时代开放的东西只写在这里）。全世界共用一个时代、只进不退：世界上第一次有人晋升到 EntryRank 那一阶就进入这个时代（远古 = 开局，EntryRank 空）。EntryRank 填序列的英文 Id。开关填 Yes / No。四行的数 2026-10-19 用户定（Q-081，不照文明6 折算）：城防古典起只算非凡者；道路远古 1 · 古典 0.75（石路）· 蒸汽 0.5（铁路）· 众神 0.5；古典起有桥；砍伐加成 0 / 10 / 20 / 30（基数 20）；屏障到蒸汽兜底撤去；ResearchGrades 这个时代起能研究的构筑术式品级、OpenTags 这个时代开放的内容级别标签，都累计（3d-5）；AppeasementTierWeights 安抚物掷品级的权重（普通 | 优秀 | 无暇 | 完美 | 传说 | 神话），除神迹闯关外的来源都按它投；MonsterTierWeights 刷怪掷档的权重（一档 | 二档 | 三档）（第 4 步 4d-3，2026-10-20 用户定：序列与时代的对应变了，品级与怪物档跟着时代走）
+Era,EntryRank,DefendersExtraordinaryOnly,RoadCost,RoadRiverCrossingCost,ClearYieldBonus,BarrierFalls,ResearchGrades,OpenTags,AppeasementTierWeights,MonsterTierWeights
+Ancient,,No,1,3,0,No,D | C,Tier.I,100 | 40 | 8 | 0 | 0 | 0,70 | 25 | 5
+Classical,Bishop,Yes,0.75,1,10,No,B | A,Tier.II,60 | 60 | 25 | 6 | 0 | 0,50 | 35 | 15
+Steam,Angel,Yes,0.5,1,20,Yes,S,Tier.III,30 | 50 | 40 | 15 | 4 | 1,30 | 40 | 30
+Gods,QuasiGod,Yes,0.5,1,30,Yes,,Tier.IV,10 | 30 | 40 | 30 | 12 | 4,20 | 40 | 40

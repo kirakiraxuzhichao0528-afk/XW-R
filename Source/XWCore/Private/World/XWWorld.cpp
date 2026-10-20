@@ -62,12 +62,10 @@ FXWWorld::FXWWorld()
 	UnitActionParams = XWParams::Get<FUnitActionParams>();
 	ProgressParams = XWParams::Get<FProgressParams>();
 	PolicyParams = XWParams::Get<FPolicyParams>();
-	AppeasementRollParams = XWParams::Get<FAppeasementRollParams>();
 	TradeParams = XWParams::Get<FTradeParams>();
 	TreasureParams = XWParams::Get<FTreasureParams>();
 	WonderParams = XWParams::Get<FWonderParams>();
 	SkillResearchParams = XWParams::Get<FSkillResearchParams>();
-	SkillSlotParams = XWParams::Get<FSkillSlotParams>();
 	EquipmentParams = XWParams::Get<FEquipmentParams>();
 	CraftingParams = XWParams::Get<FCraftingParams>();
 	PromotionParams = XWParams::Get<FPromotionParams>();

@@ -670,7 +670,7 @@ namespace
 		else if (E.Name == TEXT("GiveAppeasement"))
 		{
 			EAppeasementTier Tier;
-			if (A.Num() < 1 || A.Num() > 2 || !XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier)) { Bad(TEXT("write <role>.GiveAppeasement <tier> [kind Id], tier Common / Fine / Flawless / Perfect / Legendary / Mythic")); }
+			if (A.Num() < 1 || A.Num() > 2 || (A[0] != TEXT("Era") && !XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier))) { Bad(TEXT("write <role>.GiveAppeasement <tier> [kind Id], tier Era (rolled by the current era, 4d-3) / Common / Fine / Flawless / Perfect / Legendary / Mythic")); }
 		}
 		else if (E.Name == TEXT("AddClamor"))
 		{

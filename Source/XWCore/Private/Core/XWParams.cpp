@@ -281,20 +281,14 @@ namespace
 		V.Field(TEXT("MarshFoodScale"), P.MarshFoodScale);
 	}
 
-	void Visit(FAppeasementRollParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("TierWeights"), P.TierWeights);
-	}
 
 	void Visit(FTreasureParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("SearchRadius"), P.SearchRadius);
 		V.Field(TEXT("ExploreTurnsNeeded"), P.ExploreTurnsNeeded);
 		V.Field(TEXT("GrottoFailDivinityLoss"), P.GrottoFailDivinityLoss);
-		V.Field(TEXT("FineChance"), P.FineChance);
 		V.Field(TEXT("BarrowWeight"), P.BarrowWeight);
 		V.Field(TEXT("BarrowGuardian"), P.BarrowGuardian);
-		V.Field(TEXT("BarrowFlawlessChance"), P.BarrowFlawlessChance);
 	}
 
 	void Visit(FWonderParams& P, FXWParamVisitor& V)
@@ -310,11 +304,6 @@ namespace
 	{
 		V.Field(TEXT("UnlockCost"), P.UnlockCost);
 		V.Field(TEXT("GlobalUniqueFrom"), P.GlobalUniqueFrom);
-	}
-
-	void Visit(FSkillSlotParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("ConstructMaxGrade"), P.ConstructMaxGrade);
 	}
 
 	void Visit(FEquipmentParams& P, FXWParamVisitor& V)
@@ -663,9 +652,6 @@ namespace
 		V.Field(TEXT("ScoutSight"), P.ScoutSight);
 		V.Field(TEXT("ScoutWanderRadius"), P.ScoutWanderRadius);
 		V.Field(TEXT("HorseRadius"), P.HorseRadius);
-		V.Field(TEXT("Tier1Weight"), P.Tier1Weight);
-		V.Field(TEXT("Tier2Weight"), P.Tier2Weight);
-		V.Field(TEXT("Tier3Weight"), P.Tier3Weight);
 		V.Field(TEXT("MotherSpecies"), P.MotherSpecies);
 		V.Field(TEXT("FusionTurns"), P.FusionTurns);
 		V.Field(TEXT("FusionMinDivinity"), P.FusionMinDivinity);
@@ -713,11 +699,9 @@ namespace
 			MakeEntry<FSerenityParams>(TEXT("Serenity")),
 			MakeEntry<FTradeParams>(TEXT("Trade")),
 			MakeEntry<FUnitActionParams>(TEXT("UnitAction")),
-			MakeEntry<FAppeasementRollParams>(TEXT("AppeasementRoll")),
 			MakeEntry<FTreasureParams>(TEXT("Treasure")),
 			MakeEntry<FWonderParams>(TEXT("Wonder")),
 			MakeEntry<FSkillResearchParams>(TEXT("SkillResearch")),
-			MakeEntry<FSkillSlotParams>(TEXT("SkillSlot")),
 			MakeEntry<FEquipmentParams>(TEXT("Equipment")),
 			MakeEntry<FCraftingParams>(TEXT("Crafting")),
 			MakeEntry<FAppearanceParams>(TEXT("Appearance")),
@@ -900,11 +884,9 @@ XW_DEFINE_PARAMS(FAppealParams)
 XW_DEFINE_PARAMS(FSerenityParams)
 XW_DEFINE_PARAMS(FTradeParams)
 XW_DEFINE_PARAMS(FUnitActionParams)
-XW_DEFINE_PARAMS(FAppeasementRollParams)
 XW_DEFINE_PARAMS(FTreasureParams)
 XW_DEFINE_PARAMS(FWonderParams)
 XW_DEFINE_PARAMS(FSkillResearchParams)
-XW_DEFINE_PARAMS(FSkillSlotParams)
 XW_DEFINE_PARAMS(FEquipmentParams)
 XW_DEFINE_PARAMS(FCraftingParams)
 XW_DEFINE_PARAMS(FAppearanceParams)

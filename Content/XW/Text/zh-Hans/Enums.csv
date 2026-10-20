@@ -811,7 +811,6 @@ Enum.ESkillKind.Pursuit,追击
 Enum.ESkillSlotResult.BadSlot,槽号要在 1 ~ 4
 Enum.ESkillSlotResult.Default,未知原因
 Enum.ESkillSlotResult.EmptySlot,这个槽没装术式
-Enum.ESkillSlotResult.GradeTooHigh,等级太高
 Enum.ESkillSlotResult.NoCivilization,这个人没有文明
 Enum.ESkillSlotResult.NoPerson,没有这个人
 Enum.ESkillSlotResult.NotMortal,这一格是神赐术式，不能换

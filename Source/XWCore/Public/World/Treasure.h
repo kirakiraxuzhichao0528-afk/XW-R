@@ -96,19 +96,12 @@ struct FTreasureParams
 	/** 浅窟判定没过掉多少神性（全部进伤兵池） */
 	float GrottoFailDivinityLoss;
 
-	/** 拿到之后是优秀的几率（百分数；否则普通。土穴只出普通）（ER-6-11g pre-2，用户定 20，占位） */
-	float FineChance;
-
 	/** 陆地开类型时古冢的权重（其他各 1；用户定 0.5） */
 	float BarrowWeight;
 
 	/** 守墓者的物种 Id（Monsters.csv） */
 	FName BarrowGuardian;
 
-	/** 古冢从第几个时代起有几率出无暇（之前只出优秀；0 = 远古） */
-
-	/** 到了那个时代，古冢出无暇的几率（百分数，否则优秀） */
-	float BarrowFlawlessChance;
 };
 
 namespace XWTreasure

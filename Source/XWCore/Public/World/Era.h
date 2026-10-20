@@ -40,14 +40,16 @@ struct FEraRow
 	float RoadRiverCrossingCost = 3.0f;
 	/** 砍伐 / 清除地貌的一次性产出加多少 */
 	float ClearYieldBonus = 0.0f;
-	/** 古冢有几率出无暇安抚物 */
-	bool bBarrowFlawless = false;
 	/** 屏障的兜底：到这个时代还没人养成古神，屏障也撤 */
 	bool bBarrierFalls = false;
 	/** 构筑术式这个时代起能研究的品级（品级 Id：D、C……；累计：之前时代开的照旧能研究；3d-5） */
 	TArray<FName> ResearchGrades;
 	/** 这个时代开放的内容标签（级别标签 Tier.I ~ Tier.IV；内容带的级别标签都开了才能建；累计；3d-5） */
 	TArray<FName> OpenTags;
+	/** 安抚物掷品级的权重：普通 · 优秀 · 无暇 · 完美 · 传说 · 神话（第 4 步 4d-3：除神迹闯关外的来源都按它投） */
+	TArray<float> AppeasementTierWeights;
+	/** 刷怪掷档的权重：一档 · 二档 · 三档（4d-3） */
+	TArray<float> MonsterTierWeights;
 };
 
 /** 世界现在的时代（存档）：当前时代、进入各时代的回合与是谁的晋升带进来的（来源） */

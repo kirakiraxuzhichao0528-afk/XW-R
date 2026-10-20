@@ -642,7 +642,6 @@ public:
 	FPolicyParams PolicyParams;
 
 	/** ⭐ 掷安抚物的可调参数（M5.1） */
-	FAppeasementRollParams AppeasementRollParams;
 
 	/** ⭐ 贸易的可调参数（M5.3） */
 	FTradeParams TradeParams;
@@ -651,7 +650,6 @@ public:
 	FTreasureParams TreasureParams;
 	FWonderParams WonderParams;
 	FSkillResearchParams SkillResearchParams;   // ER-6-11a
-	FSkillSlotParams SkillSlotParams;           // ER-6-11a
 	FEquipmentParams EquipmentParams;           // ER-6-11c
 	FCraftingParams CraftingParams;             // ER-6-11c
 

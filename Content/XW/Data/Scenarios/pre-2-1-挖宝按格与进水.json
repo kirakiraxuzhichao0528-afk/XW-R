@@ -1,5 +1,5 @@
 {
- "Name": "pre-2-1 挖宝按格开出种类、能进水：森林 → 木髓、丘陵 → 静默矿、海岸沉船 → 潮骨（掷 0.1：过、优秀）、冰沉船 → 寒魄（掷 0.5：过、普通）；判定没过什么都拿不到；水格随机只出沉船；没点近海涉水的城藏宝点不进水",
+ "Name": "pre-2-1 挖宝按格开出种类、能进水：森林 → 木髓、丘陵 → 静默矿、海岸沉船 → 潮骨（掷 0.1：过；远古权重 100 | 40 | 8 下落在普通）、冰沉船 → 寒魄（掷 0.5：过、普通）；判定没过什么都拿不到；水格随机只出沉船；没点近海涉水的城藏宝点不进水",
  "Systems": ["AGENT.Treasure"],
  "Civs": 2,
  "TreasureRoll": 0.1,
@@ -308,13 +308,7 @@
    "Tier": "Common",
    "Is": 1
   },
-  {
-   "Check": "VaultAppeasements",
-   "Civ": 0,
-   "Kind": "Balm.Tidebone",
-   "Tier": "Fine",
-   "Is": 1
-  },
+  { "Check": "VaultAppeasements", "Civ": 0, "Kind": "Balm.Tidebone", "Tier": "Common", "Is": 1 },
   {
    "Check": "VaultAppeasements",
    "Civ": 0,

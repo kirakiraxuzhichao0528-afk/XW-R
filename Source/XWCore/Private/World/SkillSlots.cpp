@@ -18,28 +18,7 @@ namespace XWSkillSlots
 
 namespace
 {
-	/** 凡人槽能装的最高等级；没填对 = Num（开局检查会报） */
-	ESkillGrade ConstructMaxGrade(const FSkillSlotParams& Params)
-	{
-		ESkillGrade Grade = ESkillGrade::Num;
-		XWData::FindEnumByName(Params.ConstructMaxGrade.ToString(), &GetSkillGradeId, Grade);
-		return Grade;
-	}
 
-	struct FSkillSlotCheck
-	{
-		FSkillSlotCheck()
-		{
-			XWData::RegisterCheck(TEXT("SkillSlot parameters"), [](TArray<FString>& OutErrors)
-			{
-				if (ConstructMaxGrade(XWParams::Get<FSkillSlotParams>()) == ESkillGrade::Num)
-				{
-					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillSlot.ConstructMaxGrade must be D / C / B / A / S, got \"%s\""),
-						*XWParams::Get<FSkillSlotParams>().ConstructMaxGrade.ToString()));
-				}
-			});
-		}
-	} GSkillSlotCheck;
 }
 
 const TCHAR* GetResultId(ESkillSlotResult Result)
@@ -53,7 +32,6 @@ const TCHAR* GetResultId(ESkillSlotResult Result)
 	case ESkillSlotResult::SlotClosed:     return TEXT("SlotClosed");
 	case ESkillSlotResult::NotMortal:      return TEXT("NotMortal");
 	case ESkillSlotResult::UnknownSkill:   return TEXT("UnknownSkill");
-	case ESkillSlotResult::GradeTooHigh:   return TEXT("GradeTooHigh");
 	case ESkillSlotResult::NotUnlocked:    return TEXT("NotUnlocked");
 	case ESkillSlotResult::EmptySlot:      return TEXT("EmptySlot");
 	default:                               return TEXT("Unknown");
@@ -71,7 +49,6 @@ const TCHAR* GetResultName(ESkillSlotResult Result)
 	case ESkillSlotResult::SlotClosed:     return XWText::Ptr(TEXT("Enum.ESkillSlotResult.SlotClosed"));
 	case ESkillSlotResult::NotMortal:      return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NotMortal"));
 	case ESkillSlotResult::UnknownSkill:   return XWText::Ptr(TEXT("Enum.ESkillSlotResult.UnknownSkill"));
-	case ESkillSlotResult::GradeTooHigh:   return XWText::Ptr(TEXT("Enum.ESkillSlotResult.GradeTooHigh"));
 	case ESkillSlotResult::NotUnlocked:    return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NotUnlocked"));
 	case ESkillSlotResult::EmptySlot:      return XWText::Ptr(TEXT("Enum.ESkillSlotResult.EmptySlot"));
 	default:                               return XWText::Ptr(TEXT("Enum.ESkillSlotResult.Default"));
@@ -91,7 +68,6 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 
 	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
 	if (!Def || !Def->IsConverted()) { return ESkillSlotResult::UnknownSkill; }
-	if ((int32)Def->Grade > (int32)ConstructMaxGrade(World.SkillSlotParams)) { return ESkillSlotResult::GradeTooHigh; }
 	if (!XWSkillResearch::Knows(*Civ, Skill)) { return ESkillSlotResult::NotUnlocked; }
 
 	return ESkillSlotResult::Ok;

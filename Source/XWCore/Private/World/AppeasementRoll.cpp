@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/AppeasementRoll.h"
+#include "World/Era.h"
+#include "World/XWWorld.h"
 
 #include "Math/RandomStream.h"
 #include "World/ResourceTypes.h"
@@ -54,10 +56,10 @@ namespace XWAppeasement
  *
  * ⚠️ 普通档恒为 ×1 —— 富矿不是保底，只是概率高得多。
  */
-static float WeightOf(const FAppeasementRollParams& Params, int32 TierIndex,
+static float WeightOf(const TArray<float>& Weights, int32 TierIndex,
 	float RarityBoost)
 {
-	const float Base = FMath::Max(0.0f, Params.TierWeights[TierIndex]);
+	const float Base = Weights.IsValidIndex(TierIndex) ? FMath::Max(0.0f, Weights[TierIndex]) : 0.0f;
 
 	if (TierIndex <= 0 || RarityBoost <= 1.0f)
 	{
@@ -70,9 +72,9 @@ static float WeightOf(const FAppeasementRollParams& Params, int32 TierIndex,
 	return Base * FMath::Pow(RarityBoost, Progress);
 }
 
-EAppeasementTier RollTier(FRandomStream& Stream, const FAppeasementRollParams& Params,
-	float RarityBoost)
+EAppeasementTier PickTier(const FXWWorld& World, float Fraction, float RarityBoost)
 {
+	const TArray<float>& Params = XWEra::GetCurrentRow(World).AppeasementTierWeights;   // 当前时代（第 4 步 4d-3）
 	float Total = 0.0f;
 	for (int32 Index = 0; Index < (int32)EAppeasementTier::Num; ++Index)
 	{
@@ -84,32 +86,26 @@ EAppeasementTier RollTier(FRandomStream& Stream, const FAppeasementRollParams& P
 		return EAppeasementTier::Common;
 	}
 
-	// ⚠️ 从低到高累加取样 —— 顺序固定，于是同种子必得同结果
-	float Roll = Stream.FRandRange(0.0f, Total);
+	// ⚠️ 从低到高累加取样 —— 顺序固定，于是同一个数必得同结果
+	float Roll = FMath::Clamp(Fraction, 0.0f, 1.0f) * Total;
 	for (int32 Index = 0; Index < (int32)EAppeasementTier::Num; ++Index)
 	{
-		Roll -= WeightOf(Params, Index, RarityBoost);
-		if (Roll <= 0.0f)
+		const float W = WeightOf(Params, Index, RarityBoost);
+		Roll -= W;
+		if (Roll <= 0.0f && W > 0.0f)
 		{
 			return (EAppeasementTier)Index;
 		}
 	}
 
-	// 浮点误差兜底
-	return (EAppeasementTier)((int32)EAppeasementTier::Num - 1);
+	// 浮点误差兜底：最高的一档有权重的
+	for (int32 Index = (int32)EAppeasementTier::Num - 1; Index > 0; --Index) { if (WeightOf(Params, Index, RarityBoost) > 0.0f) { return (EAppeasementTier)Index; } }
+	return EAppeasementTier::Common;
 }
 
-FItemInstance Roll(FName SourceId, FRandomStream& Stream,
-	const FAppeasementRollParams& Params)
+EAppeasementTier RollTier(const FXWWorld& World, FRandomStream& Stream, float RarityBoost)
 {
-	// ⭐ 富矿掷得更好（挖宝玩法）。找不到定义就按基准算。
-	float RarityBoost = 1.0f;
-	if (const FResourceDefinition* Source = XWResources::Find(SourceId))
-	{
-		RarityBoost = Source->AppeasementRarityBoost;
-	}
-
-	return MakeAtTier(SourceId, RollTier(Stream, Params, RarityBoost));
+	return PickTier(World, Stream.FRand(), RarityBoost);
 }
 
 FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier)

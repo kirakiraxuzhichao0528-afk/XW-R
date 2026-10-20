@@ -273,16 +273,9 @@ namespace
 			return;
 		}
 
-		// 拿到了：再掷品级（土穴只出普通；其余优秀 FineChance%）
-		EAppeasementTier Tier = EAppeasementTier::Common;
-		if (Site.Kind == ETreasureKind::Barrow)
-		{
-			// 古冢（R4）：优秀必得；时代表写了能出无暇的时代起有几率无暇（远古只出优秀，用户定；重做落地 3a）
-			const bool bFlawlessEra = XWEra::GetCurrentRow(World).bBarrowFlawless;
-			Tier = (bFlawlessEra && Roll(World) < World.TreasureParams.BarrowFlawlessChance / 100.0f) ? EAppeasementTier::Flawless : EAppeasementTier::Fine;
-			Detail = XWText::Str(TEXT("Treasure.GuardianDead"));
-		}
-		else if (Site.Kind != ETreasureKind::Pit && Roll(World) < World.TreasureParams.FineChance / 100.0f) { Tier = EAppeasementTier::Fine; }
+		// 拿到了：再掷品级——土穴、古冢、别的都按当前时代的权重投（第 4 步 4d-3，用户定：除闯关外全部按时代权重投，古冢不另抬）
+		const EAppeasementTier Tier = XWAppeasement::PickTier(World, Roll(World));
+		if (Site.Kind == ETreasureKind::Barrow) { Detail = XWText::Str(TEXT("Treasure.GuardianDead")); }
 
 		// 开出安抚物：种类看藏宝点的格（ER-6-11g pre-2）；凝固的理性从犹格池里划走（守恒）
 		FName Kind = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Site.Tile));

@@ -30,7 +30,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FReasonTraitParams));
 	Mix(sizeof(FProgressParams));
 	Mix(sizeof(FPolicyParams));
-	Mix(sizeof(FAppeasementRollParams));
 	Mix(sizeof(FTradeParams));
 	Mix(sizeof(FPantheonParams));
 	Mix(sizeof(FDivineStateParams));
@@ -49,7 +48,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FTreasureParams));   // ⭐ 2026-09-27（ER-6-10D D-6）新增三个；FSpecialistParams 加了 MaxPerDistrict —— 指纹变了，旧档读不了
 	Mix(sizeof(FWonderParams));
 	Mix(sizeof(FSkillResearchParams));   // ⭐ 2026-09-27（ER-6-11a）
-	Mix(sizeof(FSkillSlotParams));
 	Mix(sizeof(FEquipmentParams));   // ⭐ 2026-09-27（ER-6-11c）
 	Mix(sizeof(FCraftingParams));
 	return Hash;
