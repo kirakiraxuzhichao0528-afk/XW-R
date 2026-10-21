@@ -133,38 +133,6 @@ function shrine() {
 	return merge(parts);
 }
 
-// 先祖石冢：带墓室的圆形石冢（纽格莱奇一类），正面墓道口，围一圈小立石
-function ancestorCairn() {
-	const r = rng(821);
-	const mound = wobble(place(ico(17, 2), { y: 0, sy: 0.6 }), 1.2, 0.18, 821, 0.3);
-	const parts = [part(mound, (c, f) => (f % 3 === 0 ? 'granite' : f % 3 === 1 ? 'stone' : 'sod'))];
-	parts.push(slab(3, 9, 3, { x: -4.5, y: 4.5, z: 15 }, 'granite_light', 822), slab(3, 9, 3, { x: 4.5, y: 4.5, z: 15 }, 'granite_light', 823));
-	parts.push(slab(13, 3, 4, { y: 10, z: 15 }, 'granite_light', 824));
-	parts.push(box(6, 7.5, 1, { y: 3.8, z: 15.6 }, 'window'));
-	for (let k = 0; k < 9; k++) {
-		const a = (k / 9) * Math.PI * 2 + 0.35;
-		if (Math.abs(Math.sin(a) - 1) < 0.2) { continue; }   // 墓道口前不放
-		const h = r.range(5, 8);
-		parts.push(slab(2.6, h, 2, { x: Math.cos(a) * 23, y: h / 2, z: Math.sin(a) * 23, ry: -a }, 'granite', 825 + k));
-	}
-	return merge(parts);
-}
-
-// 神谕石台：三级石台，顶上一块蛋形圣石（德尔斐的 omphalos），两边两个火盆
-function oracleStone() {
-	const parts = [];
-	[[19, 0], [14, 3], [9.5, 6]].forEach(([rad, y], i) => {
-		parts.push(part(place(new THREE.CylinderGeometry(rad, rad + 0.6, 3, 8), { y: y + 1.5, ry: i * 0.2 }), i % 2 ? 'granite_light' : 'stone'));
-	});
-	const egg = wobble(place(ico(5.5, 2), { y: 14.5, sy: 1.35 }), 0.3, 0.3, 831, 0.2);
-	parts.push(part(egg, (c) => (Math.abs(Math.sin(c.x * 0.9) + Math.cos(c.z * 0.9)) < 0.35 ? 'ochre_dark' : 'chalk')));   // 网纹
-	for (const x of [-15, 15]) {
-		parts.push(post(x, 12, 9, 1, 'granite_dark', 3), part(place(new THREE.CylinderGeometry(2.6, 1.6, 2, 8), { x, y: 13, z: 12 }), 'granite_dark'));
-		parts.push(part(wobble(place(ico(1.8, 0), { x, y: 14.6, z: 12, sy: 0.8 }), 0.3, 0.3, 832, 0.2), 'ember'));
-	}
-	return merge(parts);
-}
-
 // 梦殿（沉梦，换祭坛）：一座半沉进地里、往一边歪的殿，门也是斜的，身上挂海藻，脚下积水
 function dreamHall() {
 	const r = rng(841);
@@ -530,8 +498,6 @@ export const BUILDINGS_ANCIENT = [
 	M('Prim_Bld_Monument', monument),
 	M('Prim_Bld_Granary', granary),
 	M('Prim_Bld_Shrine', shrine),
-	M('Prim_Bld_AncestorCairn', ancestorCairn),
-	M('Prim_Bld_OracleStone', oracleStone),
 	M('Prim_Bld_Library', () => library(false)),
 	M('Prim_Bld_Barracks', barracks),
 	M('Prim_Bld_Smithy', smithy),
