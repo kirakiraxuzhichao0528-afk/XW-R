@@ -10,5 +10,7 @@ import { GROUPS } from './groups.mjs';
 import { FEATURES } from './features.mjs';
 import { DISTRICTS } from './districts.mjs';
 import { BUILDINGS_ANCIENT } from './buildings_ancient.mjs';
+import { BUILDINGS_CLASSICAL } from './buildings_classical.mjs';
+import { HOUSES_CLASSICAL } from './houses_classical.mjs';
 
-export const MODELS = [...DECOR, ...GROUPS, ...FEATURES, ...DISTRICTS, ...BUILDINGS_ANCIENT, ...HOUSES, yurt, ...WONDERS, ...WONDERS2, humpA, humpB];
+export const MODELS = [...DECOR, ...GROUPS, ...FEATURES, ...DISTRICTS, ...BUILDINGS_ANCIENT, ...BUILDINGS_CLASSICAL, ...HOUSES, ...HOUSES_CLASSICAL, yurt, ...WONDERS, ...WONDERS2, humpA, humpB];

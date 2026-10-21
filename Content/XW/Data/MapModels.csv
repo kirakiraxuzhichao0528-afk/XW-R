@@ -11,6 +11,7 @@ District,Commercial,Prim/Meshes/Prim_District_Commercial,1,,,180,,,行会区：�
 District,Harbor,Prim/Meshes/Prim_District_Harbor,1,,,180,,,港湾：伸进水里的木栈桥（M-8 B-1）
 Wall,AncientWalls,Prim/Meshes/Prim_Wall_Ancient_Straight;Prim/Meshes/Prim_Wall_Ancient_Gate,1,,,,,,远古城墙：夯土墙身 + 墙头削尖木桩，城门门楣挂文明色幡（M-8 B-1）
 Wall,GateWalls,Prim/Meshes/Prim_Wall_Gate_Straight;Prim/Meshes/Prim_Wall_Gate_Gate,1,,,,,,万门城墙（门之钥，换远古城墙）：石墙嵌一排封死的拱门、拱顶金钥石，城门拱顶一簇金色圆球（M-8 B-2）
+Wall,ClassicalWalls,Prim/Meshes/Prim_Wall_Classical_Straight;Prim/Meshes/Prim_Wall_Classical_Gate,1,,,,AncientWalls;GateWalls,,古典城墙：方石错缝墙身带城垛，格角圆塔、每段中间一座方塔；城门两座方门楼夹拱门，门楼挂文明色幡（M-8 B-3）
 Building,Palace,Prim/Meshes/Prim_Bld_Palace,1,0,38,180,,,王座大厅：迈锡尼 megaron，石台基上的大厅、四柱门廊、茅草两坡顶，屋脊与门前两面幡是文明色（M-8 B-2）
 Building,Monument,Prim/Meshes/Prim_Bld_Monument,1,-40,-30,180,,,旧日方尖碑：卡纳克式的细高立石，根部一圈小石（M-8 B-2）
 Building,Granary,Prim/Meshes/Prim_Bld_Granary,1,38,-28,180,,,家宅：铁器时代圆屋 + 四柱高脚粮仓（M-8 B-2）
@@ -31,6 +32,13 @@ Building,DreamHall,Prim/Meshes/Prim_Bld_DreamHall,1,0,0,180,,,梦殿（沉梦，
 Building,SlumberGrove,Prim/Meshes/Prim_Bld_SlumberGrove,1,0,0,180,,,静眠林（久蛰，换古树林）：冻在冰柱里的三棵树，树根旁几个茧（M-8 B-2）
 Building,WindLodge,Prim/Meshes/Prim_Bld_WindLodge,1,-6,38,180,,,猎风营（步风，换战士长屋）：木桩高台上几顶帐篷，风幡、鸟羽（M-8 B-2）
 Building,YellowLibrary,Prim/Meshes/Prim_Bld_YellowLibrary,1,0,30,180,,,黄印书阁（黄印，换卷轴库）：卷轴库挂黄色帷幔，门楣面具（M-8 B-2）
+Building,GrandTemple,Prim/Meshes/Prim_Bld_GrandTemple,1,26,-28,180,,,大神殿：希腊围柱式神庙（帕特农），三级台基、6 × 5 石柱、红瓦两坡顶，前山花一块文明色饰板，门前小祭坛（M-8 B-3）
+Building,SageAcademy,Prim/Meshes/Prim_Bld_SageAcademy,1,0,-30,180,,,贤者学院：雅典式长柱廊（stoa），廊后书室；廊前半圆石座（exedra）与胸像（M-8 B-3）
+Building,KnightsHall,Prim/Meshes/Prim_Bld_KnightsHall,1,34,-26,180,,,骑士团驻所：罗马军营指挥部（principia），石院、后正厅、左翼马厩两匹马、右翼营房，门楼插文明色旗（M-8 B-3）
+Building,TourneyGround,Prim/Meshes/Prim_Bld_TourneyGround,1,-34,-26,180,,,比武场：椭圆沙场一圈矮木栅，后半圈三层看台搭文明色篷，场中对冲隔栏、练枪靶，两头立幡（M-8 B-3）
+Building,Forgeworks,Prim/Meshes/Prim_Bld_Forgeworks,1,0,-34,180,,,精工坊：罗马兵器作坊（fabrica），抹灰长作坊、红瓦顶、高砖烟囱，屋前三座圆顶炉，成品架挂文明色盾（M-8 B-3）
+Building,GuildHall,Prim/Meshes/Prim_Bld_GuildHall,1,0,30,180,,,行会会馆：奥斯蒂亚行会广场，方庭三面柱廊、廊后商号挂文明色招牌，马赛克地、正中小神龛（M-8 B-3）
+Building,Dockyard,Prim/Meshes/Prim_Bld_Dockyard,1,30,40,180,,,船坞：比雷埃夫斯齐亚湾船棚（neosoikoi），三条斜滑道、石柱撑红瓦长顶，中间一条上架着造了一半的三列桨战船，后面石码头（M-8 B-3）
 House,Grassland,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,温带：木骨泥墙长屋、茅草两坡顶（远古，M-8 B-1；美术总纲第四节甲）
 House,Floodplains,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,冲积平原：同温带长屋（远古，M-8 B-1；美术总纲第四节甲）
 House,Plains,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_Yurt;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,温带草原：长屋混毡帐（远古，M-8 B-1；美术总纲第四节甲）
@@ -40,6 +48,15 @@ House,Rainforest,Prim/Meshes/Prim_House_Stilt,1,,,,,Ancient,热带：干栏屋�
 House,Marsh,Prim/Meshes/Prim_House_Stilt,1,,,,,Ancient,湿地：干栏屋（远古，M-8 B-1；美术总纲第四节甲）
 House,Tundra,Prim/Meshes/Prim_House_LogSod,1,,,,,Ancient,寒带：原木草皮屋（远古，M-8 B-1；美术总纲第四节甲）
 House,Snow,Prim/Meshes/Prim_House_LogSod,1,,,,,Ancient,寒带：原木草皮屋（远古，M-8 B-1；美术总纲第四节甲）
+House,Grassland,Prim/Meshes/Prim_House_Domus;Prim/Meshes/Prim_House_Insula,1,,,,,Classical,温带：罗马合院（domus，四坡瓦顶留天井口）混两层街屋（insula，一楼铺面）（古典，M-8 B-3；美术总纲第四节甲）
+House,Floodplains,Prim/Meshes/Prim_House_Domus;Prim/Meshes/Prim_House_Insula,1,,,,,Classical,冲积平原：同温带（古典，M-8 B-3；美术总纲第四节甲）
+House,Plains,Prim/Meshes/Prim_House_Villa;Prim/Meshes/Prim_Yurt;Prim/Meshes/Prim_House_Villa,1,,,,,Classical,温带草原：乡村庄园农舍（villa rustica）混毡帐（古典，M-8 B-3；美术总纲第四节甲）
+House,Desert,Prim/Meshes/Prim_House_Courtyard,1,,,,,Classical,荒漠：土坯合院（杜拉欧罗普斯），后屋两层、屋顶晒台（古典，M-8 B-3；美术总纲第四节甲）
+House,Oasis,Prim/Meshes/Prim_House_Courtyard,1,,,,,Classical,绿洲：同荒漠（古典，M-8 B-3；美术总纲第四节甲）
+House,Rainforest,Prim/Meshes/Prim_House_DongSon,1,,,,,Classical,热带：东山铜鼓上的干栏屋，船形翘顶（古典，M-8 B-3；美术总纲第四节甲）
+House,Marsh,Prim/Meshes/Prim_House_DongSon,1,,,,,Classical,湿地：同热带（古典，M-8 B-3；美术总纲第四节甲）
+House,Tundra,Prim/Meshes/Prim_House_Roundhouse;Prim/Meshes/Prim_House_Broch,1,,,,,Classical,寒带：石砌圆屋（Old Scatness）混布罗赫石塔（Mousa）（古典，M-8 B-3；美术总纲第四节甲）
+House,Snow,Prim/Meshes/Prim_House_Roundhouse;Prim/Meshes/Prim_House_Broch,1,,,,,Classical,寒带：同苔原（古典，M-8 B-3；美术总纲第四节甲）
 Improvement,Farm,KayKit/Buildings/Neutral/building_grain,1,,,,,,农场：麦田
 Improvement,Mine,KayKit/Buildings/{Color}/building_mine_{color},1,,,,,,矿山
 Improvement,Quarry,KayKit/Decoration/Props/resource_stone,1,,,,,,采石场：石料（待定）
