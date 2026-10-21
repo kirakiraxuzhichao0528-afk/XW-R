@@ -27,7 +27,7 @@
 - [LAND.Diplomacy](LAND/外交.md) 外交 · 在跑
 - [LAND.Districts](LAND/区域与建筑.md) 区域与建筑 · 在跑
 - [LAND.Family](LAND/家族.md) 家族 · 部分
-- [LAND.Government](LAND/政体.md) 政体 · 未做
+- [LAND.Government](LAND/政体.md) 政体 · 部分
 - [LAND.Governor](LAND/王与城主.md) 王与城主 · 在跑
 - [LAND.Improvements](LAND/改良.md) 改良 · 在跑
 - [LAND.Monsters](LAND/怪物.md) 怪物 · 在跑
@@ -42,18 +42,16 @@
 - [YOG.Gaze](YOG/神注视.md) 神注视 · 部分
 - [YOG.Oracles](YOG/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
-- [YOG.Religion](YOG/宗教体制.md) 宗教体制 · 未做
+- [YOG.Religion](YOG/宗教体制.md) 宗教体制 · 部分
 
-## 删除（12）
+## 删除（10）
 
-- [AGENT.Decrees](AGENT/神令.md) 神令 · 在跑
 - [AGENT.Treasure](AGENT/挖宝.md) 挖宝 · 在跑
 - [AGENT.Trials](AGENT/神迹闯关.md) 神迹闯关 · 在跑
 - [AGENT.Truth](AGENT/真理问答.md) 真理问答 · 在跑
 - [BASE.Newspaper](BASE/报纸.md) 报纸 · 在跑
 - [BASE.Persona](BASE/人格对抗.md) 人格对抗 · 部分
 - [LAND.Appeal](LAND/魅力.md) 魅力 · 在跑
-- [LAND.Policy](LAND/政体与政令.md) 政体与政令 · 在跑
 - [LAND.Projects](LAND/区域项目.md) 区域项目 · 在跑
 - [LAND.TileActions](LAND/地块动作.md) 地块动作 · 在跑
 - [OUTER.Creeds](OUTER/万神殿信条.md) 万神殿信条 · 在跑

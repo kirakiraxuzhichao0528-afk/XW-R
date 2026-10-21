@@ -264,9 +264,7 @@ Enum.ECommandVerb.RescueFallen,救助
 Enum.ECommandVerb.Sacrifice,仪式献祭
 Enum.ECommandVerb.SendDelegation,派代表团
 Enum.ECommandVerb.SetDirection,定方针
-Enum.ECommandVerb.SetGovernment,换政体
 Enum.ECommandVerb.SetResearch,选研究
-Enum.ECommandVerb.SlotPolicy,插政令
 Enum.ECommandVerb.SlotSkill,装术式
 Enum.ECommandVerb.Specialist,当专家
 Enum.ECommandVerb.Standby,待命
@@ -334,10 +332,6 @@ Enum.EDealItemKind.NoPreachPromise,承诺不传教
 Enum.EDealItemKind.OpenBorders,开放边界
 Enum.EDealItemKind.Resource,资源
 
-Enum.EDecreeScale.Average,四维平均
-Enum.EDecreeScale.Endurance,耐力
-Enum.EDecreeScale.Intelligence,智力
-Enum.EDecreeScale.Strength,力量
 
 Enum.EDiploOrder.AcceptPeace,同意议和
 Enum.EDiploOrder.FormalWar,正式宣战
@@ -662,35 +656,8 @@ Enum.ECognitiveFunction.Te,外倾思考
 Enum.ECognitiveFunction.Fi,内倾情感
 Enum.ECognitiveFunction.Fe,外倾情感
 
-Enum.EPolicyChangeResult.AlreadySlotted,这张政令已经插着了
-Enum.EPolicyChangeResult.CardLocked,这张政令还没解锁
-Enum.EPolicyChangeResult.Default,未知原因
-Enum.EPolicyChangeResult.GovernmentLocked,这个政体还没解锁
-Enum.EPolicyChangeResult.NoSuchSlot,没有这个插槽
-Enum.EPolicyChangeResult.NotEnoughCurrency,换卡的金币不够
-Enum.EPolicyChangeResult.Ok,可以
-Enum.EPolicyChangeResult.SlotTypeMismatch,王令 / 城令对不上
-Enum.EPolicyChangeResult.UnknownCard,没有这张政令
-Enum.EPolicyChangeResult.UnknownGovernment,没有这个政体
-Enum.EPolicyChangeResult.WrongGovernmentKind,神权政体与神令只给犹格文明，AI 政体与政令犹格文明用不了
 
-Enum.EPolicyEffectType.CapitalYield,首都产出
-Enum.EPolicyEffectType.CityIdentity,本城认同
-Enum.EPolicyEffectType.CityYield,本城产出
-Enum.EPolicyEffectType.GarrisonIdentity,有守军时认同
-Enum.EPolicyEffectType.ImprovementYield,每处改良产出
-Enum.EPolicyEffectType.NewCityLordBonusDouble,新城城主加成翻倍
-Enum.EPolicyEffectType.None,无
-Enum.EPolicyEffectType.TilePurchaseDiscountPercent,买地折扣百分比
-Enum.EPolicyEffectType.TradeRouteGold,商路金币
-Enum.EPolicyEffectType.UnitUpkeepReduction,维护费减免
 
-Enum.EPolicySlotType.Agrarian,工农
-Enum.EPolicySlotType.City,城令
-Enum.EPolicySlotType.Default,未知插槽
-Enum.EPolicySlotType.Learning,科文
-Enum.EPolicySlotType.Mystic,秘仪
-Enum.EPolicySlotType.Royal,王令
 
 Enum.EPrayerKind.Default,未知
 Enum.EPrayerKind.Growth,增长
@@ -858,8 +825,6 @@ Enum.EStoryRoleSource.Story,剧情
 Enum.EStoryRoleSource.Trigger,触发
 Enum.EStoryRoleSource.TriggerOther,触发.对方
 
-Enum.ESuccessionRule.DivineChoice,神选
-Enum.ESuccessionRule.HighestIntellectPlusStrength,智力加力量最高
 
 Enum.ETerrainType.Coast,海岸
 Enum.ETerrainType.Desert,沙漠
@@ -914,12 +879,9 @@ Enum.EUnitActionResult.WrongTileHere,脚下这一格没有可做的对象
 Enum.EUnlockType.Building,建筑
 Enum.EUnlockType.Default,其他
 Enum.EUnlockType.District,区域
-Enum.EUnlockType.DivineDecree,神令
 Enum.EUnlockType.Equipment,装备图纸
-Enum.EUnlockType.Government,政体
 Enum.EUnlockType.Improvement,改良设施
 Enum.EUnlockType.Other,规则或能力
-Enum.EUnlockType.PolicyCard,政策卡
 Enum.EUnlockType.Project,项目
 Enum.EUnlockType.SequenceRank,序列
 Enum.EUnlockType.Unit,单位
@@ -1021,3 +983,14 @@ Enum.Specialist.Preserve,隐士
 Enum.Specialist.Default,（不收专家）
 Enum.Specialist.Encampment,教官
 Enum.Specialist.HolySite,祭司
+# 第 5 步 5b：体制
+Enum.ERegimeKind.Polity,政体
+Enum.ERegimeKind.Faith,宗教体制
+Enum.ERegimeChangeResult.Ok,可以
+Enum.ERegimeChangeResult.Unknown,没有这个体制
+Enum.ERegimeChangeResult.Locked,还没解锁
+Enum.ERegimeChangeResult.Same,已经是这个体制
+Enum.ERegimeChangeResult.Cooldown,上次换体制还没满冷却
+Enum.ERegimeChangeResult.NeedEntry,换到另一脉要先换成那一脉的入口体制
+Enum.EUnlockType.Regime,体制
+Enum.ECommandVerb.SetRegime,换体制

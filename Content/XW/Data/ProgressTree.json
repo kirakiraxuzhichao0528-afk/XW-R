@@ -1,5 +1,5 @@
 {
-	"_comment": "星位图（知识 · 社会 · 非凡）。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/星位图-远古.md；tree 填 Technology / Civic / Extraordinary，unlocks.type 填 District / Building / Improvement / Unit / Government / PolicyCard / SequenceRank / Other / Project / Wonder / Equipment / DivineDecree，boost.type 填 EBoostConditionType 的枚举名（BuildDistricts …）。节点顺序就是树里的排列顺序",
+	"_comment": "星位图（知识 · 社会 · 非凡）。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/星位图-远古.md；tree 填 Technology / Civic / Extraordinary，unlocks.type 填 District / Building / Improvement / Unit / Regime / SequenceRank / Other / Project / Wonder / Equipment，boost.type 填 EBoostConditionType 的枚举名（BuildDistricts …）。节点顺序就是树里的排列顺序",
 	"nodes": [
 		{
 			"id": "Root.PrimalWorship",
@@ -321,8 +321,12 @@
 			],
 			"unlocks": [
 				{
-					"type": "Government",
-					"id": "Gov.Tribe"
+					"type": "Regime",
+					"id": "Polity.Elders"
+				},
+				{
+					"type": "Regime",
+					"id": "Polity.Abdication"
 				},
 				{
 					"type": "Other",
@@ -331,34 +335,6 @@
 				{
 					"type": "Other",
 					"id": "FoundMoreCities"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.GodKing"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.UrbanPlanning"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.Discipline"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.Survey"
-				},
-				{
-					"type": "DivineDecree",
-					"id": "Decree.Harvest"
-				},
-				{
-					"type": "DivineDecree",
-					"id": "Decree.Craft"
-				},
-				{
-					"type": "DivineDecree",
-					"id": "Decree.DivineFlow"
 				}
 			]
 		},
@@ -370,20 +346,7 @@
 			"prerequisites": [
 				"Civic.CodeOfLaws"
 			],
-			"unlocks": [
-				{
-					"type": "PolicyCard",
-					"id": "Card.Ilkum"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.Agoge"
-				},
-				{
-					"type": "DivineDecree",
-					"id": "Decree.BelieverLabor"
-				}
-			],
+			"unlocks": [],
 			"boost":
 			{
 				"type": "ImproveTiles",
@@ -403,14 +366,6 @@
 				{
 					"type": "Other",
 					"id": "TradeRoute"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.Caravansaries"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.MaritimeIndustries"
 				}
 			],
 			"boost":
@@ -429,10 +384,6 @@
 				"Civic.Craftsmanship"
 			],
 			"unlocks": [
-				{
-					"type": "PolicyCard",
-					"id": "Card.Maneuver"
-				},
 				{
 					"type": "Equipment",
 					"id": "Dagger"
@@ -484,18 +435,6 @@
 				{
 					"type": "District",
 					"id": "GovernmentPlaza"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.ForcedLabor"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.Conscription"
-				},
-				{
-					"type": "DivineDecree",
-					"id": "Decree.Fertility"
 				}
 			],
 			"boost":
@@ -517,18 +456,6 @@
 				{
 					"type": "Other",
 					"id": "BorderControl"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.LandSurveyors"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.Colonization"
-				},
-				{
-					"type": "PolicyCard",
-					"id": "Card.Limitanei"
 				}
 			]
 		},
@@ -546,10 +473,6 @@
 				{
 					"type": "Other",
 					"id": "ConvertFaithless"
-				},
-				{
-					"type": "DivineDecree",
-					"id": "Decree.BelieverOffering"
 				}
 			]
 		},
@@ -568,8 +491,12 @@
 					"id": "PantheonTier1"
 				},
 				{
-					"type": "DivineDecree",
-					"id": "Decree.FrugalRite"
+					"type": "Regime",
+					"id": "Faith.ClanRite"
+				},
+				{
+					"type": "Regime",
+					"id": "Faith.Chosen"
 				}
 			]
 		},
@@ -586,10 +513,6 @@
 				{
 					"type": "Project",
 					"id": "HiddenOracle"
-				},
-				{
-					"type": "DivineDecree",
-					"id": "Decree.OracleGrace"
 				}
 			]
 		},
@@ -609,10 +532,6 @@
 				{
 					"type": "Other",
 					"id": "GiftedSkillChoice"
-				},
-				{
-					"type": "DivineDecree",
-					"id": "Decree.GateShade"
 				}
 			]
 		}

@@ -12,19 +12,7 @@ class SVerticalBox;
 class SHorizontalBox;
 struct FXWCommand;
 
-/** 政令面板上的一个神令槽（玩家介入 E-3b） */
-struct FXWPolicySlotView
-{
-	/** 在 `FCivilizationPolicies::Slots` 里的下标 */
-	int32 Index = INDEX_NONE;
-	/** 「工农」 */
-	FString Category;
-	/** 插着的神令名；空槽写「空」 */
-	FString Card;
-	bool bEmpty = true;
-};
-
-/** 一张能挑的神令，或一个政体（按钮写什么、能不能点、灰着的原因、要不要先确认） */
+/** 一个体制或一张信条（按钮写什么、能不能点、灰着的原因、要不要先确认） */
 struct FXWPolicyChoice
 {
 	FName Id;
@@ -33,9 +21,9 @@ struct FXWPolicyChoice
 	FString Button;
 	bool bEnabled = false;
 	FString Why;
-	/** 这次要花多少金币（> 0 先弹确认框） */
-	float Cost = 0.0f;
-	/** 插着的 / 现行的（金色标出） */
+	/** 点了先弹确认框（换体制：已有体制时，要提醒冷却与加成停掉） */
+	bool bConfirm = false;
+	/** 现行的（金色标出） */
 	bool bCurrent = false;
 };
 
@@ -53,29 +41,22 @@ struct FXWCreedLayerView
 /** 玩家在面板上的选择（存在 PlayerController 上） */
 struct FXWPolicySelection
 {
-	/** 0 神令 · 1 政体 · 2 信条 */
+	/** 0 政体 · 1 宗教体制 · 2 信条 */
 	int32 Page = 0;
-	/** 选中的槽（`Slots` 的下标）；INDEX_NONE = 按默认挑 */
-	int32 Slot = INDEX_NONE;
 };
 
-/** 政令面板的内容（玩家介入 E-3b）：由 `XWPolicyPanel::Build` 按世界现算 */
+/** 体制面板的内容（玩家介入 E-3b；第 5 步 5b 政令换成体制）：由 `XWPolicyPanel::Build` 按世界现算 */
 struct FXWPolicyPanelData
 {
 	bool bValid = false;
 	int32 Page = 0;
 	FString Header;
-	/** 换卡的价钱（免费窗口开着 / 每次多少金币） */
+	/** 换体制的规矩（冷却几回合、冷却里加成停掉）；冷却中写还剩几回合 */
 	FString PriceLine;
-	/** 还没有政体时的一句 */
+	/** 还没有这种体制时的一句 */
 	FString Notice;
-	TArray<FXWPolicySlotView> Slots;
-	/** 选中的槽（`Slots` 的下标，不是 `FCivilizationPolicies::Slots` 的） */
-	int32 SelectedSlot = INDEX_NONE;
-	/** 神令页：选中的槽能挑的神令（已解锁的在前） */
-	TArray<FXWPolicyChoice> Decrees;
-	/** 政体页 */
-	TArray<FXWPolicyChoice> Governments;
+	/** 政体页 / 宗教体制页：这一种的全部体制（表序） */
+	TArray<FXWPolicyChoice> Regimes;
 	/** 信条页（E-3c）：七层 */
 	TArray<FXWCreedLayerView> Creeds;
 
@@ -84,13 +65,11 @@ struct FXWPolicyPanelData
 
 namespace XWPolicyPanel
 {
-	/** 按世界现算犹格文明的政令面板 */
+	/** 按世界现算犹格文明的体制面板 */
 	XW_API void Build(const FXWWorld& World, FCivilizationHandle Civ, const FXWPolicySelection& Sel, FXWPolicyPanelData& Out);
-	/** 插神令的指令（下令人是王） */
-	XW_API FXWCommand MakeSlotCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Decree, int32 SlotIndex);
-	/** 换政体的指令（下令人是王） */
-	XW_API FXWCommand MakeGovernmentCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Government);
-	/** 顶栏按钮上的字：「政令」/「政令：可免费换」/「政令：有空槽」 */
+	/** 换体制的指令（下令人是王） */
+	XW_API FXWCommand MakeRegimeCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Regime);
+	/** 顶栏按钮上的字：「体制」/「体制：可选」（有一种还空着、又有能采用的） */
 	XW_API FString TopBarText(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 选信条的指令（下令人是王，E-3c） */
 	XW_API FXWCommand MakeCreedCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Creed);
@@ -102,9 +81,9 @@ DECLARE_DELEGATE_OneParam(FOnXWPolicyIndex, int32);
 DECLARE_DELEGATE_TwoParams(FOnXWPolicyCreed, int32 /*Layer 下标*/, int32 /*Choice*/);
 
 /**
- * 政令面板（玩家介入 E-3b）：全屏压暗、模态，Esc 或「关闭」退出。页签：神令 / 政体。
- * 神令页：上面一排神令槽（点了选中），下面列选中的槽同类的神令，点了插进去（要花金币的先确认，由 PlayerController 管）。
- * 政体页：神权政体一张一张，现行的标出来，其余能采用的点了换。
+ * 体制面板（玩家介入 E-3b；第 5 步 5b 政令换成体制，完整的政体页、宗教体制页在 5g）：全屏压暗、模态，Esc 或「关闭」退出。
+ * 页签：政体 / 宗教体制 / 信条。
+ * 政体页、宗教体制页：这一种的体制一张一张，现行的标出来，其余能采用的点了换（已有体制时先确认，由 PlayerController 管）。
  * 信条页（E-3c）：本国主神的信条树七层，每层三张，能选的点了选（先确认，选定不能换）。
  */
 class XW_API SXWPolicyPanel : public SCompoundWidget
@@ -114,9 +93,7 @@ public:
 		SLATE_ARGUMENT(TFunction<const FXWPolicyPanelData*()>, DataGetter)
 		SLATE_EVENT(FSimpleDelegate, OnClose)
 		SLATE_EVENT(FOnXWPolicyIndex, OnPage)
-		SLATE_EVENT(FOnXWPolicyIndex, OnSlot)
-		SLATE_EVENT(FOnXWPolicyIndex, OnDecree)
-		SLATE_EVENT(FOnXWPolicyIndex, OnGovernment)
+		SLATE_EVENT(FOnXWPolicyIndex, OnRegime)
 		SLATE_EVENT(FOnXWPolicyCreed, OnCreed)
 	SLATE_END_ARGS()
 
@@ -129,9 +106,7 @@ private:
 	TFunction<const FXWPolicyPanelData*()> DataGetter;
 	FSimpleDelegate OnClose;
 	FOnXWPolicyIndex OnPage;
-	FOnXWPolicyIndex OnSlot;
-	FOnXWPolicyIndex OnDecree;
-	FOnXWPolicyIndex OnGovernment;
+	FOnXWPolicyIndex OnRegime;
 	FOnXWPolicyCreed OnCreed;
 	TSharedPtr<SHorizontalBox> TabRow;
 	TSharedPtr<SVerticalBox> Body;

@@ -1,0 +1,20 @@
+﻿# 体制的职位（5b，2026-10-21；三级结构见政体卡、宗教体制卡「组织与职位」）。一行一个座位：Regime 填体制 Id；Seat 填 Monarch（君主，坐镇首都）/ Governor（城主）/ Head（宗教的首）；Tier 是第几级（5b 只有一级，二、三级在 5d / 5e 加）；Office 是职位 Id，名字在文字表 Offices.<Office>.Name（同名职位在几个体制里共用一个 Id）
+Regime,Seat,Tier,Office
+Polity.Elders,Monarch,1,ChiefElder
+Polity.Elders,Governor,1,Elder
+Polity.Abdication,Monarch,1,King
+Polity.Abdication,Governor,1,CityLord
+Polity.Feudal,Monarch,1,King
+Polity.Feudal,Governor,1,CityLord
+Polity.DivineRight,Monarch,1,King
+Polity.DivineRight,Governor,1,CityLord
+Polity.Assembly,Monarch,1,Consul
+Polity.Assembly,Governor,1,Senator
+Polity.Nobility,Monarch,1,FirstNoble
+Polity.Nobility,Governor,1,NobleHead
+Faith.ClanRite,Head,1,ClanPriest
+Faith.Chosen,Head,1,GrandChosen
+Faith.StateCult,Head,1,HighPriest
+Faith.PriestHouses,Head,1,PriestHouseHead
+Faith.Papacy,Head,1,Pope
+Faith.Orders,Head,1,GrandMaster

@@ -28,7 +28,7 @@
 #include "UI/XWNoticeText.h"
 #include "World/CivilizationBirth.h"
 #include "World/ResourceTypes.h"
-#include "Progress/PolicyContent.h"
+#include "World/Regime.h"
 #include "World/Governor.h"
 #include "World/Diplomacy.h"
 #include "World/Rules.h"
@@ -480,7 +480,7 @@ void RunSimulation(const TArray<FString>& Args)
 					Morale.Value, GetSerenityLevelId(Morale.Level), Morale.FromStances, Morale.FromMoods,
 					Serenity.GetTotal(), Serenity.Required,
 					Governor ? *Governor->Name
-						: (XWGovernor::GetGovernmentOf(City->Civilization, World)
+						: (XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity)
 							? TEXT("VACANT") : TEXT("(no governor before Code of Laws)")));
 
 				// 倒戈读数（重做落地 1e-2b）：票最多的外国与票占比、本国照料（每年认同 +几）
@@ -493,17 +493,18 @@ void RunSimulation(const TArray<FString>& Args)
 					Garrison.Leaning, Garrison.Resisters, Garrison.Strength);
 			}
 
-			// ⭐ 政体读数（2026-09-26：没有政体 = 律令前，还不能建第二座城）
-			const FGovernmentDef* Gov =
-				XWPolicy::FindGovernment(Civ->Policies.Government);
+			// ⭐ 体制读数（5b：没有政体 = 律令前，还不能建第二座城）
+			const FRegimeDef* Polity = XWRegime::GetCurrent(World, CivHandle, ERegimeKind::Polity);
+			const FRegimeDef* Faith = XWRegime::GetCurrent(World, CivHandle, ERegimeKind::Faith);
 
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] Civilization %s | believes %s%s | government %s%s | people %d (in cities %d / on map %d) | cities: %s"),
+				TEXT("[XW.Sim] Civilization %s | believes %s%s | polity %s%s | faith regime %s | people %d (in cities %d / on map %d) | cities: %s"),
 				*Civ->Name,
 				God ? *God->Name : TEXT("NO GOD"),
 				(God && God->bIsPlayerGod) ? TEXT(" (player god)") : TEXT(""),
-				Gov ? *Gov->Id.ToString() : TEXT("none"),
-				Gov ? TEXT("") : TEXT(" (before Code of Laws, no second city)"),
+				Polity ? *Polity->Id.ToString() : TEXT("none"),
+				Polity ? TEXT("") : TEXT(" (before Code of Laws, no second city)"),
+				Faith ? *Faith->Id.ToString() : TEXT("none"),
 				OnMapCount + InCityCount, InCityCount, OnMapCount,
 				CityText.IsEmpty() ? TEXT("none") : *CityText);
 		}

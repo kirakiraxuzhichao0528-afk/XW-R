@@ -75,6 +75,7 @@
 #include "World/Diplomacy.h"
 #include "World/Modifiers.h"
 #include "World/Territory.h"
+#include "World/Regime.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -875,6 +876,35 @@ namespace XWScenario
 	/** 外交的场景动作与检查（外交 w1~w3）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。处理了返回 true */
 	bool RunDiploStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
+		if (Check == TEXT("Regime"))
+		{
+			// 体制（第 5 步 5b）：{"Check":"Regime","Civ":0,"Kind":"Polity","Is":"Polity.Elders"（"" = 没有）,"Cooldown":10,"Active":true（加成生效）,
+			//   "Org":"Senate","OrgCount":1（这国这种组织几个）,"Monarch":"甲王"（关系网络的职守「君主」）}
+			const int32 CivIndex = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
+			const FCivilizationHandle Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
+			ERegimeKind Kind = ERegimeKind::Polity;
+			if (S.HasField(TEXT("Kind")) && !XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetRegimeKindId, Kind)) { Run.Fail(Index, TEXT("unknown regime Kind")); return true; }
+			const FRegimeDef* Now = XWRegime::GetCurrent(Run.World, Civ, Kind);
+			FString Text;
+			if (S.TryGetStringField(TEXT("Is"), Text) && (Now ? Now->Id.ToString() : FString()) != Text) { Run.Fail(Index, FString::Printf(TEXT("regime expected '%s', got '%s'"), *Text, Now ? *Now->Id.ToString() : TEXT(""))); }
+			int32 Number = 0;
+			if (S.TryGetNumberField(TEXT("Cooldown"), Number) && XWRegime::GetCooldownLeft(Run.World, Civ, Kind) != Number) { Run.Fail(Index, FString::Printf(TEXT("cooldown expected %d, got %d"), Number, XWRegime::GetCooldownLeft(Run.World, Civ, Kind))); }
+			bool bActive = false;
+			if (S.TryGetBoolField(TEXT("Active"), bActive) && (XWRegime::GetActive(Run.World, Civ, Kind) != nullptr) != bActive) { Run.Fail(Index, FString::Printf(TEXT("regime expected %s"), bActive ? TEXT("active") : TEXT("paused"))); }
+			if (S.TryGetStringField(TEXT("Org"), Text))
+			{
+				int32 Count = 0;
+				for (const FNetOrganization& Org : Run.World.Network.Organizations)
+				{
+					if (Org.Kind == FName(*Text) && XWNetwork::HasLabel(Run.World, FNetNode::OfOrganization(Org.Id), TEXT("OrganOf"), FNetNode::Of(Civ))) { ++Count; }
+				}
+				int32 Want = 1;
+				S.TryGetNumberField(TEXT("OrgCount"), Want);
+				if (Count != Want) { Run.Fail(Index, FString::Printf(TEXT("organization %s: expected %d, got %d"), *Text, Want, Count)); }
+			}
+			if (S.TryGetStringField(TEXT("Monarch"), Text) && Run.World.GetKingOf(Civ) != Run.Get(Text)) { Run.Fail(Index, TEXT("monarch is not ") + Text); }
+			return true;
+		}
 		if (Do == TEXT("Diplo"))
 		{
 			// 直接设两个文明的关系（外交 w1）：{"Do":"Diplo","A":0,"B":1,"State":"和平" | "戒备" | "交战"}

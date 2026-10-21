@@ -29,24 +29,6 @@ namespace
 	constexpr int32 MergeAlways = 1 << 20;
 
 	/**
-	 * 这座城现在有没有人能当守军（驻军守城用；规格 07 城市攻防的候选规则）。
-	 * 远古时期城里的人都算；进入古典以后只算非凡者。
-	 */
-	bool HasDefender(const FCity& City, const FXWWorld& World)
-	{
-		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
-		const bool bAncient = !Civ || !XWEra::GetCurrentRow(World).bDefendersExtraordinaryOnly;   // 时代表（重做落地 3a）
-
-		for (FPersonHandle Citizen : City.Citizens)
-		{
-			const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-			if (!Person) { continue; }
-			if (bAncient || Person->Rank != ESequenceRank::Mortal) { return true; }
-		}
-		return false;
-	}
-
-	/**
 	 * 公民压力（文明6 的做法：邻近城市的人口 ÷ 距离）：返回本国这一边 —— 本城自己的人口先算一份
 	 * （一座城首先向着它自己的人；漏了它，孤城永远只有外压），再加本国邻城；外国各自的压力写进 OutForeign
 	 */
@@ -271,8 +253,7 @@ FCityCare GetCityCare(FCityHandle CityHandle, const FXWWorld& World)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return Care; }
 	Care.Buildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("IdentityPerYear"), 0.0f);   // 旧日方尖碑（3d-3 起走效果骨架）
-	Care.Governance = XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::CityIdentity, World)   // 头人「本城」、驻军守城「有守军」，都按城主缩放
-		+ (HasDefender(*City, World) ? XWGovernor::SumCityEffect(CityHandle, EPolicyEffectType::GarrisonIdentity, World) : 0.0f);
+	Care.Governance = XWGovernor::SumCityEffect(CityHandle, ELordEffectType::CityIdentity, World);   // 政体给城主的「本城认同」，按城主缩放（5b 体制表）
 	Care.Creeds = XWCreeds::GetEffect(World, City->Civilization, TEXT("CityIdentity"));   // 黄衣之下、蛰伏 2B
 	if (World.IsPlayerControlled(City->Civilization) && City->UnrestGod.IsSet())   // 犹格的城信仰动荡拖着（B-b）
 	{

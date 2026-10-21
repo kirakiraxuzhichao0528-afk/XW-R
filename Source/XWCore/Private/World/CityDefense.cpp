@@ -9,6 +9,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "World/Era.h"
+#include "World/Governor.h"
 #include "Progress/CivilizationProgress.h"
 #include "Movement/MapOccupancy.h"
 #include "Movement/MovementRules.h"
@@ -191,6 +192,8 @@ bool ChangeOwner(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle Ne
 		City->bIsCapital = !bNewHasCapital;
 	}
 	if (bWasCapital) { PickCapital(World, OldOwner); }
+	XWGovernor::SyncMonarch(World, NewOwner);   // 君主坐镇首都（5b）
+	XWGovernor::SyncMonarch(World, OldOwner);
 
 	return true;
 }
@@ -207,6 +210,7 @@ void PickCapital(FXWWorld& World, FCivilizationHandle Civ)
 		if (C && (!Best || C->FoundedTurn < Best->FoundedTurn)) { Best = C; }
 	}
 	if (Best) { Best->bIsCapital = true; }
+	XWGovernor::SyncMonarch(World, Civ);   // 君主坐镇首都（5b）
 }
 
 bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest, bool bLiberation)

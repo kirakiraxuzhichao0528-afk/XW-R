@@ -20,7 +20,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/GodTypes.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicyContent.h"
+#include "World/Regime.h"
 #include "Progress/ProgressTree.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/BattleZones.h"
@@ -1078,7 +1078,6 @@ namespace
 		void Run()
 		{
 			ListResearch();
-			ListPolicies();
 			ListCreeds();
 			ListBlueprints();
 			ListDiplomacy();
@@ -1103,28 +1102,6 @@ namespace
 				Try(C, T);
 			}
 			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), XWText::Str(TEXT("Obs.NothingToResearch")));
-		}
-
-		void ListPolicies()
-		{
-			// 部件：每个槽能插哪些卡（插着的那张不算）
-			if (Civ.Policies.Slots.Num() == 0) { return; }
-			FTry T;
-			for (int32 Slot = 0; Slot < Civ.Policies.Slots.Num(); ++Slot)
-			{
-				FPolicySlotParts Parts;
-				Parts.Slot = Slot;
-				for (const FPolicyCardDef& Card : XWPolicy::GetPolicyCards())
-				{
-					if (Civ.Policies.Slots[Slot].Card == Card.Id) { continue; }
-					FXWCommand C = Make(ECommandVerb::SlotPolicy);
-					C.Id = Card.Id;
-					C.Slot = Slot;
-					if (Try(C, T, false)) { Parts.Cards.Add(Card.Id); }
-				}
-				if (Parts.Cards.Num() > 0) { Out.PolicyParts.Add(MoveTemp(Parts)); }
-			}
-			if (Out.PolicyParts.Num() == 0) { CloseMostCommon(ECommandVerb::SlotPolicy, T, TEXT("NothingToSlot"), XWText::Str(TEXT("Obs.NothingToSlot2"))); }
 		}
 
 		void ListCreeds()
@@ -1449,8 +1426,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		Out.Research.Add(Node);
 		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
 	}
-	Out.Government = Civ->Policies.Government;
-	Out.PolicySlots = Civ->Policies.Slots;
+	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Out.Regimes[K] = Civ->Regimes.Current[K]; }
 	for (int32 Layer = 1; Layer <= 7; ++Layer)
 	{
 		if (const FCreedDef* Creed = XWCreeds::GetChosen(World, CivHandle, Layer)) { Out.Creeds.Add(Creed->Id); }
@@ -1630,7 +1606,7 @@ namespace
 		if (const FBuildingDef* D = XWBuilding::Find(Id)) { return D->DisplayName; }
 		if (const FProjectDef* D = XWProject::Find(Id)) { return D->DisplayName; }
 		if (const FCreedDef* D = XWCreeds::Find(Id)) { return D->Name; }
-		if (const FPolicyCardDef* D = XWPolicy::FindCard(Id)) { return D->DisplayName; }
+		if (const FRegimeDef* D = XWRegime::Find(Id)) { return D->DisplayName; }
 		if (const FEquipmentDef* D = XWEquipment::Find(Id)) { return D->Name; }
 		if (const FResourceDefinition* D = XWResources::Find(Id)) { return D->DisplayName; }
 		if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; }
@@ -2305,19 +2281,11 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		Research.Add(MakeShared<FJsonValueObject>(O));
 	}
 	Me->SetArrayField(TEXT("research"), Research);
-	const FGovernmentDef* Gov = XWPolicy::FindGovernment(Obs.Government);
-	Me->SetStringField(TEXT("government"), Gov ? NameAndId(Gov->DisplayName, Obs.Government) : Obs.Government.ToString());
-	TArray<TSharedPtr<FJsonValue>> Slots;
-	for (int32 I = 0; I < Obs.PolicySlots.Num(); ++I)
+	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 政体、宗教体制（5b）
 	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetNumberField(TEXT("slot"), I);
-		O->SetStringField(TEXT("type"), GetPolicySlotTypeName(Obs.PolicySlots[I].Type));
-		const FPolicyCardDef* Card = XWPolicy::FindCard(Obs.PolicySlots[I].Card);
-		O->SetStringField(TEXT("card"), Card ? NameAndId(Card->DisplayName, Card->Id) : FString());
-		Slots.Add(MakeShared<FJsonValueObject>(O));
+		const FRegimeDef* Def = XWRegime::Find(Obs.Regimes[K]);
+		Me->SetStringField(K == (int32)ERegimeKind::Polity ? TEXT("polity") : TEXT("faithRegime"), Def ? NameAndId(Def->DisplayName, Def->Id) : FString());
 	}
-	Me->SetArrayField(TEXT("policies"), Slots);
 	TArray<TSharedPtr<FJsonValue>> Creeds;
 	for (FName Id : Obs.Creeds)
 	{
@@ -2458,21 +2426,6 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	Root->SetArrayField(TEXT("events"), EventsJson(World, Obs.Events));
 
 	// 组合的部件
-	TArray<TSharedPtr<FJsonValue>> PolicyParts;
-	for (const FPolicySlotParts& Parts : Obs.PolicyParts)
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetNumberField(TEXT("slot"), Parts.Slot);
-		TArray<TSharedPtr<FJsonValue>> A;
-		for (FName Id : Parts.Cards)
-		{
-			const FPolicyCardDef* Card = XWPolicy::FindCard(Id);
-			A.Add(MakeShared<FJsonValueString>(Card ? NameAndId(Card->DisplayName, Id) : Id.ToString()));
-		}
-		O->SetArrayField(TEXT("cards"), A);
-		PolicyParts.Add(MakeShared<FJsonValueObject>(O));
-	}
-	Root->SetArrayField(TEXT("policySlots"), PolicyParts);
 	TArray<TSharedPtr<FJsonValue>> DealParts;
 	for (const FDealParts& Parts : Obs.DealParts)
 	{

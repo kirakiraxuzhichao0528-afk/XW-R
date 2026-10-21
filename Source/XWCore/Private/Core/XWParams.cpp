@@ -9,7 +9,6 @@
 #include "Entity/DistrictTypes.h"
 #include "Entity/SpecialistTypes.h"
 #include "Movement/MovementRules.h"
-#include "Progress/PolicyTypes.h"
 #include "Progress/ProgressTypes.h"
 #include "Vision/VisionTypes.h"
 #include "World/AppeasementRoll.h"
@@ -17,6 +16,7 @@
 #include "World/CityGrowth.h"
 #include "World/CivilizationBirth.h"
 #include "World/CombatStats.h"
+#include "World/RegimeTypes.h"
 #include "World/Crafting.h"
 #include "World/Sequence.h"
 #include "World/EquipmentTypes.h"
@@ -102,9 +102,9 @@ namespace
 		V.Field(TEXT("WadingMaxLandDistance"), P.WadingMaxLandDistance);
 	}
 
-	void Visit(FPolicyParams& P, FXWParamVisitor& V)
+	void Visit(FRegimeParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("SwapCostBase"), P.SwapCostBase);
+		V.Field(TEXT("SwitchCooldownTurns"), P.SwitchCooldownTurns);
 	}
 
 	void Visit(FProgressParams& P, FXWParamVisitor& V)
@@ -688,7 +688,7 @@ namespace
 			MakeEntry<FDistrictParams>(TEXT("District")),
 			MakeEntry<FSpecialistParams>(TEXT("Specialist")),
 			MakeEntry<FMovementCostParams>(TEXT("Movement")),
-			MakeEntry<FPolicyParams>(TEXT("Policy")),
+			MakeEntry<FRegimeParams>(TEXT("Regime")),
 			MakeEntry<FProgressParams>(TEXT("Progress")),
 			MakeEntry<FVisionParams>(TEXT("Vision")),
 			MakeEntry<FBorderParams>(TEXT("Border")),
@@ -873,7 +873,7 @@ XW_DEFINE_PARAMS(FCityFoundingParams)
 XW_DEFINE_PARAMS(FDistrictParams)
 XW_DEFINE_PARAMS(FSpecialistParams)
 XW_DEFINE_PARAMS(FMovementCostParams)
-XW_DEFINE_PARAMS(FPolicyParams)
+XW_DEFINE_PARAMS(FRegimeParams)
 XW_DEFINE_PARAMS(FProgressParams)
 XW_DEFINE_PARAMS(FVisionParams)
 XW_DEFINE_PARAMS(FBorderParams)

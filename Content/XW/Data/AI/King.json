@@ -35,13 +35,6 @@
    },
    {
     "Type": "Decision",
-    "Decision": "Policies",
-    "Children": [
-     {"Type": "Action", "Leaf": "KeepPolicies"}
-    ]
-   },
-   {
-    "Type": "Decision",
     "Decision": "Sacrifice",
     "Children": [
      {"Type": "Action", "Leaf": "Sacrifice"}

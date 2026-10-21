@@ -22,7 +22,6 @@
 #include "World/Items.h"
 #include "World/ItemTypes.h"
 #include "World/AppeasementTypes.h"
-#include "World/Decrees.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -161,10 +160,9 @@ namespace
 		return 1 + FMath::CeilToInt(Divinity / FMath::Max(1.0f, World.RitualParams.TurnsPerDivinity));
 	}
 
-	float PerTurnFor(const FXWWorld& World, const FRitualDef& Def, float Divinity, FCivilizationHandle Civ)
+	float PerTurnFor(const FXWWorld& World, const FRitualDef& Def, float Divinity)
 	{
-		const float Percent = XWDecrees::GetEffect(World, Civ, TEXT("RitualCostPercent"));   // 神令 · 祭礼从简（E-3a，已封顶 −50%）
-		return Divinity * World.RitualParams.CostPerDivinity * Def.Coefficient * (1.0f + Percent / 100.0f);
+		return Divinity * World.RitualParams.CostPerDivinity * Def.Coefficient;
 	}
 
 	FString NameOf(const FXWWorld& World, FPersonHandle H)
@@ -376,8 +374,7 @@ bool EstimateCost(const FXWWorld& World, const FXWCommand& C, int32& OutTurns, f
 	if (!Def) { return false; }
 	const float D = SizeOf(World, C);
 	OutTurns = TurnsFor(World, D);
-	const FPerson* Host = World.GetEntities().FindPerson(C.Actor);
-	OutPerTurn = PerTurnFor(World, *Def, D, Host ? Host->Civilization : FCivilizationHandle());
+	OutPerTurn = PerTurnFor(World, *Def, D);
 	return true;
 }
 
@@ -587,7 +584,7 @@ FCommandResult CheckStart(const FXWWorld& World, FPersonHandle HostHandle, const
 		Seen.Add(Lux);
 		if (Civ->ResourceStockpile.FindRef(Lux) < 1.0f) { return Result(false, TEXT("NoLuxury"), XWText::Fmt(TEXT("Ritual.NoLuxury"), TEXT("Name"), FText::FromString(R->DisplayName))); }
 	}
-	const float PerTurn = PerTurnFor(World, *Def, SizeOf(World, C), Host->Civilization);
+	const float PerTurn = PerTurnFor(World, *Def, SizeOf(World, C));
 	if (Civ->GetTreasury(EYieldType::Divinity) < PerTurn) { return Result(false, TEXT("NoDivinity"), XWText::Fmt(TEXT("Ritual.NoDivinity"), TEXT("PerTurn"), XWText::Num(PerTurn))); }
 	return Result(true, TEXT("Ok"), XWText::Str(TEXT("Ritual.Ok")));
 }
@@ -620,7 +617,7 @@ FCommandResult Start(FXWWorld& World, FPersonHandle HostHandle, const FXWCommand
 	}
 	Run.VictimDivinity = SizeOf(World, C);
 	Run.TurnsTotal = TurnsFor(World, Run.VictimDivinity);
-	Run.PerTurn = PerTurnFor(World, *Def, Run.VictimDivinity, Run.Civ);
+	Run.PerTurn = PerTurnFor(World, *Def, Run.VictimDivinity);
 	Run.TurnsDone = 1;   // 开始这一回合算第 1 回合，先付
 	Run.TargetCity = C.TargetCity;
 	Run.Choice = C.Slot == INDEX_NONE ? 0 : C.Slot;

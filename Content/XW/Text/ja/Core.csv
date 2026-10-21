@@ -31,7 +31,6 @@ AITree.Governor.UnrestOrders,信仰の動揺の際に皆殺し / 移住（c3）
 AITree.King.Creeds,「信条の方向」の重みで信条を選ぶ（e1）
 AITree.King.Diplomacy,和平、使節団、取引への返答（c2）
 AITree.King.KeepDirections,ルールでの代行では方針を定めず、何もしない（g5d：方針はモデルだけが定める）
-AITree.King.KeepPolicies,ルールでの代行では政令を替えず、何もしない（空き枠は従来どおりシステムが自動で埋める、2026-10-07）
 AITree.King.Research,研究を選ぶ：解放 ÷ 費用（c2）
 AITree.King.Sacrifice,自国の出発都市を持たない人のそばで倒れている人か怪物を儀式供犠で捧げる（プレイヤー介入 D-2c）
 AITree.Person.CaptureCity,交戦国の守りが空になった都市に隣接していれば入城して占領する（f5）
@@ -110,7 +109,6 @@ Command.BadVerb,知らない動詞
 Command.Blocked,そのマスには立てない（占有されている、他国の領土に入れない、または地形が合わない）
 Command.CannotPlace,建てられない
 Command.DealFailed,取引の命令を出せない（仕様 13 を参照）
-Command.DecreeLocked,この神勅はまだ解放されていない
 Command.DiploFailed,外交の命令を出せない（仕様 13 を参照）
 Command.Duplicate,方針が重複している：
 Command.Elite,精鋭は自分で動くので、委任は不要
@@ -162,7 +160,6 @@ Command.Ok,可能
 Command.OneAtATime,一度に予約できるのは一つ。完成してから選ぶ（または先に取り下げる）
 Command.OneCityOnly,ヨグの文明は都市を一つしか持てない
 Command.OneCityOnly2,ヨグの文明にはこの都市しかなく、移住はそれを手放すことになる：皆殺しにするか、後回しにするしかない
-Command.SameGovernment,すでにこの政体
 Command.SameTile,すでにそのマスに立っている
 Command.TooClose,「{City}」から {Distance} マス未満
 Command.TooMany,方針は最大 {Max} 個
@@ -222,7 +219,6 @@ Obs.NothingToChoose,選べる信条はない
 Obs.NothingToPlace,予約できる区域はない
 Obs.NothingToResearch,研究できる節点はない
 Obs.NothingToSlot,装着できる術式はない（枠が開いていない、図面を解いていない、または兵種が合わない）
-Obs.NothingToSlot2,差せる政令はない
 Obs.NothingToStart,始められるプロジェクトはない
 Obs.RejectOffer,「{Civ}」の提案を断る：{Reason}
 Obs.Unreachable,このターンに届く周りのマスがない

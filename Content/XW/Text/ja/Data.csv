@@ -478,8 +478,6 @@ PlayerEvents.Promote.Name,昇格できる
 PlayerEvents.Promote.Text,「{Subject}」が昇格できるようになった
 PlayerEvents.Creed.Name,信条を選べる
 PlayerEvents.Creed.Text,新しい段の信条を選べる
-PlayerEvents.PolicySwap.Name,政令を無料で替えられる
-PlayerEvents.PolicySwap.Text,新しい政体か政令が解放された：このターンは政令も政体も無料で替えられる
 PlayerEvents.Omen.Name,予兆
 PlayerEvents.Omen.Text,予兆：{Subject}
 PlayerEvents.AdamOffer.Name,アダムがまた産める
@@ -574,24 +572,6 @@ Oracles.Oracle.Crusade.Name,巣母討伐
 Oracles.Oracle.Crusade.Words,近くの巣を討ち、巣母を我に捧げよ。
 Oracles.Oracle.Purge.Name,粛清
 Oracles.Oracle.Purge.Words,他の神を信じる者がいる。そのような者を一人、我に捧げよ。
-DivineDecrees.Decree.Harvest.Name,神賜の豊穣
-DivineDecrees.Decree.Harvest.Text,都市 +3 食料
-DivineDecrees.Decree.Craft.Name,神工の手
-DivineDecrees.Decree.Craft.Text,都市 +3 生産力
-DivineDecrees.Decree.Fertility.Name,神佑の繁栄
-DivineDecrees.Decree.Fertility.Text,人口増加に必要な食料 −20%
-DivineDecrees.Decree.BelieverLabor.Name,信徒の労役
-DivineDecrees.Decree.BelieverLabor.Text,ヨグを信じる市民一人ごとに +0.5 生産力
-DivineDecrees.Decree.DivineFlow.Name,神性湧流
-DivineDecrees.Decree.DivineFlow.Text,首都 +4 神性
-DivineDecrees.Decree.BelieverOffering.Name,信徒の奉納
-DivineDecrees.Decree.BelieverOffering.Text,ヨグを信じる市民一人ごとに +0.5 神性
-DivineDecrees.Decree.FrugalRite.Name,祭礼簡素化
-DivineDecrees.Decree.FrugalRite.Text,儀式供犠が毎ターン使う国庫の神性 −25%
-DivineDecrees.Decree.OracleGrace.Name,神託猶予
-DivineDecrees.Decree.OracleGrace.Text,神託の期限 +3 ターン、達成時の国庫の神性と研究推進の報酬 +25%
-DivineDecrees.Decree.GateShade.Name,門扉の余蔭
-DivineDecrees.Decree.GateShade.Text,主人公の能力のクールダウン −1 ターン（最低 1 ターン）
 PersonalityQuestions.te_1.Prompt,選択肢を比べるとき、個人的な感情より客観的な基準と測れる成果を優先する。
 PersonalityQuestions.te_2.Prompt,情報を、他の人もそのまま使える仕組みや枠組み、手順にまとめるのが自然とできる。
 PersonalityQuestions.te_3.Prompt,仕組みを最大限効率よく磨き上げることに満足を感じる。
@@ -738,41 +718,6 @@ Palettes.Hair.96683C.Name,薄茶
 Palettes.Hair.BA925A.Name,亜麻色
 Palettes.Hair.D8B46C.Name,金
 Palettes.Hair.A44A26.Name,赤
-Governments.Gov.Tribe.Name,部族
-Governments.Gov.Tribe.CapitalLordTitle,族長
-Governments.Gov.Tribe.OtherLordTitle,頭目
-Governments.Gov.Tribe.Legacy,族長：首都 +1 生産力（筋力による）。頭目：その都市の人々の自国への帰属意識 毎年 +2（筋力による）
-Governments.Gov.Shaman.Name,巫祝部族
-Governments.Gov.Shaman.CapitalLordTitle,大巫
-Governments.Gov.Shaman.Legacy,大巫（主人公が首都にいるとき）：首都 +1 生産力（筋力による）、+1 神性（知力による）。城主が空位のときは、都市で自国の主神を信じる者のうち神性が最も高い者が引き継ぐ（神選）
-Policies.Card.GodKing.Name,王権神授
-Policies.Card.GodKing.Effect,首都 +1 金貨 +1 信仰（知力による）
-Policies.Card.UrbanPlanning.Name,都市計画
-Policies.Card.UrbanPlanning.Effect,各都市 +1 生産力（その都市の城主の知力による）
-Policies.Card.Discipline.Name,狩猟の心得
-Policies.Card.Discipline.Effect,全員の中立ユニットへのダメージ +10%（筋力による）—— 中立ユニット待ち
-Policies.Card.Survey.Name,宝探しの案内人
-Policies.Card.Survey.Effect,全員の秘蔵の神啓の目標の探索が 1 ターン短くなる（知力による）—— 宝掘り待ち
-Policies.Card.Ilkum.Name,徭役
-Policies.Card.Ilkum.Effect,その都市の領土の改良一つごとに +1 生産力（その都市の城主の知力による）
-Policies.Card.Agoge.Name,武芸鍛錬
-Policies.Card.Agoge.Effect,全員の近接・遠隔攻撃 +10%（筋力による）—— 戦闘の再構築待ち
-Policies.Card.Caravansaries.Name,隊商宿
-Policies.Card.Caravansaries.Effect,その都市から出る交易路一本ごとに +2 金貨（その都市の城主の知力による）
-Policies.Card.MaritimeIndustries.Name,操船術
-Policies.Card.MaritimeIndustries.Effect,全員の水上移動力 +1（筋力による）—— 渡渉待ち
-Policies.Card.Maneuver.Name,速歩行軍
-Policies.Card.Maneuver.Effect,強襲系の武器を使う人の移動力 +1（筋力による）—— 装備待ち
-Policies.Card.ForcedLabor.Name,人力集中
-Policies.Card.ForcedLabor.Effect,都市での構築神跡の生産力 +15%（その都市の城主の知力による）—— 構築神跡待ち
-Policies.Card.Conscription.Name,徴兵制
-Policies.Card.Conscription.Effect,一人あたりの維持費 −1 金貨（筋力による）
-Policies.Card.LandSurveyors.Name,検地
-Policies.Card.LandSurveyors.Effect,その都市のマス購入が 20% 安くなる（その都市の城主の知力による）
-Policies.Card.Colonization.Name,新都市支援
-Policies.Card.Colonization.Effect,新しい都市が築かれてから 10 ターンの間、城主のボーナスが倍になる（ターン数は筋力による）
-Policies.Card.Limitanei.Name,駐屯守備
-Policies.Card.Limitanei.Effect,都市に守備兵がいるとき、その都市の人々の自国への帰属意識 毎年 +4（その都市の城主の筋力による）
 ProgressTree.Root.PrimalWorship.Name,原始崇拝
 ProgressTree.Tech.Mining.Name,鉱業
 ProgressTree.Tech.AnimalHusbandry.Name,牧畜
@@ -1023,3 +968,50 @@ Statuses.FirstAid.Name,救急
 Statuses.Lifesteal.Name,吸血
 Statuses.Cleanse.Name,浄化
 Statuses.Dispel.Name,解呪
+# Regimes.csv / RegimeOffices.csv（第 5 步 5b：政体と宗教体制）
+Regimes.Polity.Elders.Name,長老評議制
+Regimes.Polity.Elders.Summary,各都市の城主はみな長老で、選挙で選ばれる。建国者が最初の長老。現在：首席長老は首都 +1 生産力、各都市の長老はその都市の人々の自国への帰属意識 毎年 +2（いずれも筋力による）
+Regimes.Polity.Abdication.Name,禅譲制
+Regimes.Polity.Abdication.Summary,首都の城主が君王で、君王が後継者に位を譲る。現在：君王は首都 +1 生産力、城主はその都市の人々の自国への帰属意識 毎年 +2（いずれも筋力による）
+Regimes.Polity.Feudal.Name,世襲封建君主制
+Regimes.Polity.Feudal.Summary,君王は世襲で、諸侯国を封じる。諸侯王は自分の領地で加算を得る（加算は未定）
+Regimes.Polity.DivineRight.Name,神授君主制
+Regimes.Polity.DivineRight.Summary,中央集権・祭政一致・王権神授。王は王都から全国に加算を及ぼす（加算は未定）
+Regimes.Polity.Assembly.Name,選挙議会制
+Regimes.Polity.Assembly.Summary,元老院が執政官を推挙し、各分都市が元老を一人選んで城主を兼ねさせる（加算は未定）
+Regimes.Polity.Nobility.Name,世襲貴族制
+Regimes.Polity.Nobility.Summary,貴族が自分の都市と配下の都市を世襲し、加算は自分の領地でだけ働く（加算は未定）
+Regimes.Faith.ClanRite.Name,氏族祭祀制
+Regimes.Faith.ClanRite.Summary,各家族が自分の神を祀り、族長が祭主を兼ねる（加算は未定）
+Regimes.Faith.Chosen.Name,神選制
+Regimes.Faith.Chosen.Summary,神に注視された者が神の代弁者となる。注視度が最も高い者が大神選者（加算は未定）
+Regimes.Faith.StateCult.Name,国教制
+Regimes.Faith.StateCult.Summary,王族の祭祀が国家の祭祀に格上げされ、君主が最高祭主を兼ねる（加算は未定）
+Regimes.Faith.PriestHouses.Name,世襲神職制
+Regimes.Faith.PriestHouses.Summary,いくつかの神官家が代々祭祀を司り、各都市を分担する（加算は未定）
+Regimes.Faith.Papacy.Name,教皇庁制
+Regimes.Faith.Papacy.Summary,君主から独立した教会で、聖職者が教皇を推挙する（加算は未定）
+Regimes.Faith.Orders.Name,修道会制
+Regimes.Faith.Orders.Summary,統一した教首はおらず、いくつかの修道会が並び立ち、それぞれ非凡者を育てる（加算は未定）
+Offices.ChiefElder.Name,首席長老
+Offices.Elder.Name,長老
+Offices.King.Name,君王
+Offices.CityLord.Name,城主
+Offices.Consul.Name,執政官
+Offices.Senator.Name,元老
+Offices.FirstNoble.Name,首席貴族
+Offices.NobleHead.Name,貴族家長
+Offices.ClanPriest.Name,族長兼祭主
+Offices.GrandChosen.Name,大神選者
+Offices.HighPriest.Name,最高祭主
+Offices.PriestHouseHead.Name,神官家長
+Offices.Pope.Name,教皇
+Offices.GrandMaster.Name,総長
+RegimeOrganizations.Senate.Name,元老院
+RegimeOrganizations.Court.Name,王廷
+RegimeOrganizations.ChosenCircle.Name,神選者会
+RegimeOrganizations.CourtPriesthood.Name,宮廷祭祀
+RegimeOrganizations.Church.Name,教皇庁
+RegimeOrganizations.Order.Name,修道会
+Regime.OrganizationName,{Civ}の{Organization}
+RelationKinds.OrganOf.Name,所属

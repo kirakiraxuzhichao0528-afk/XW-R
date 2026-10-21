@@ -12,9 +12,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Movement/HexPathfinder.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicySystem.h"
 #include "World/XWWorld.h"
-#include "World/Governor.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "Core/XWText.h"
@@ -281,9 +279,8 @@ float GetRouteGold(const FXWWorld& World, FCityHandle HomeHandle, FCityHandle Ta
 	const FCity* Target = World.GetCities().Find(TargetHandle);
 	if (!Home || !Target) { return 0.0f; }
 	const float Multiplier = Home->Civilization != Target->Civilization ? World.TradeParams.InternationalMultiplier : 1.0f;
-	// ⭐ 商队驿站（政策卡）：每条路线额外 +2 金币。⚠️ 加在**国际倍率之后** —— 文明6 的原文是"额外 +2"，是一笔定额
+	// 额外的定额加在**国际倍率之后**（文明6 的原文是"额外 +2"）
 	return World.TradeParams.GoldPerTurn * Multiplier
-		+ XWGovernor::SumCityEffect(HomeHandle, EPolicyEffectType::TradeRouteGold, World)
 		+ XWCreeds::GetEffect(World, Home->Civilization, TEXT("TradeRouteGold"))   // 信条 · 顺风（ER-6-11f b1）
 		+ XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRouteGold"), 0.0f)   // 效果骨架：熟手商人（3d-6）
 		+ (Home->Civilization != Target->Civilization && XWLandmarks::AnyTileHas(World.GetMap(), Home->OwnedTiles, ELandmarkEffect::TradeRouteGold)

@@ -27,9 +27,8 @@
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicySystem.h"
+#include "World/Regime.h"
 #include "World/Creeds.h"
-#include "World/Decrees.h"
 #include "World/SkillResearch.h"
 #include "Entity/DistrictTypes.h"
 #include "World/BattleZones.h"
@@ -149,7 +148,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Migrate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Migrate"));
 	case ECommandVerb::OpenTradeRoute:      return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenTradeRoute"));
 	case ECommandVerb::SetResearch:         return XWText::Ptr(TEXT("Enum.ECommandVerb.SetResearch"));
-	case ECommandVerb::SlotPolicy:          return XWText::Ptr(TEXT("Enum.ECommandVerb.SlotPolicy"));
 	case ECommandVerb::ChooseCreed:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseCreed"));
 	case ECommandVerb::PrioritizeBlueprint: return XWText::Ptr(TEXT("Enum.ECommandVerb.PrioritizeBlueprint"));
 	case ECommandVerb::Guard:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Guard"));
@@ -171,7 +169,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Dequeue:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Dequeue"));
 	case ECommandVerb::Starve:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Starve"));
 	case ECommandVerb::PutOff:              return XWText::Ptr(TEXT("Enum.ECommandVerb.PutOff"));
-	case ECommandVerb::SetGovernment:       return XWText::Ptr(TEXT("Enum.ECommandVerb.SetGovernment"));
+	case ECommandVerb::SetRegime:           return XWText::Ptr(TEXT("Enum.ECommandVerb.SetRegime"));
 	case ECommandVerb::UseAbility:          return XWText::Ptr(TEXT("Enum.ECommandVerb.UseAbility"));
 	case ECommandVerb::Sacrifice:           return XWText::Ptr(TEXT("Enum.ECommandVerb.Sacrifice"));
 	case ECommandVerb::CityPass:            return XWText::Ptr(TEXT("Enum.ECommandVerb.CityPass"));
@@ -223,7 +221,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Migrate: return TEXT("Migrate");
 	case ECommandVerb::OpenTradeRoute: return TEXT("OpenTradeRoute");
 	case ECommandVerb::SetResearch: return TEXT("SetResearch");
-	case ECommandVerb::SlotPolicy: return TEXT("SlotPolicy");
 	case ECommandVerb::ChooseCreed: return TEXT("ChooseCreed");
 	case ECommandVerb::PrioritizeBlueprint: return TEXT("PrioritizeBlueprint");
 	case ECommandVerb::Guard: return TEXT("Guard");
@@ -248,7 +245,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::PutOff: return TEXT("PutOff");
 	case ECommandVerb::Sacrifice: return TEXT("Sacrifice");
 	case ECommandVerb::UseAbility: return TEXT("UseAbility");
-	case ECommandVerb::SetGovernment: return TEXT("SetGovernment");
+	case ECommandVerb::SetRegime: return TEXT("SetRegime");
 	case ECommandVerb::WorkTile: return TEXT("WorkTile");
 	case ECommandVerb::AnswerBargain: return TEXT("AnswerBargain");
 	case ECommandVerb::ArrangeMarriage: return TEXT("ArrangeMarriage");
@@ -429,7 +426,6 @@ namespace
 	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
 	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite"), TEXT("TreeLocked") };
 	const TCHAR* const ResearchTexts[] = { TEXT("Command.Ok"), TEXT("Command.UnknownNode"), TEXT("Command.AlreadyResearched"), TEXT("Command.MissingPrerequisite"), TEXT("Command.TreeLocked") };
-	const TCHAR* const PolicyCodes[] = { TEXT("Ok"), TEXT("UnknownGovernment"), TEXT("UnknownCard"), TEXT("GovernmentLocked"), TEXT("CardLocked"), TEXT("NoSuchSlot"), TEXT("SlotTypeMismatch"), TEXT("AlreadySlotted"), TEXT("NotEnoughCurrency"), TEXT("WrongGovernmentKind") };
 	const TCHAR* const CreedCodes[] = { TEXT("Ok"), TEXT("NoCivilization"), TEXT("NoGod"), TEXT("UnknownCreed"), TEXT("WrongGod"), TEXT("NoCovenant"), TEXT("NotEnoughFaith"), TEXT("RankNotReached"), TEXT("AlreadyChosen") };
 
 	FCommandResult FromResearch(EResearchResult R)
@@ -437,13 +433,7 @@ namespace
 		static_assert(UE_ARRAY_COUNT(ResearchTexts) == (int32)EResearchResult::Num, "the name table must change together with the enum");
 		return FromEnum(R, ResearchCodes, XWText::Ptr(ResearchTexts[(int32)R]));
 	}
-	FCommandResult FromPolicy(EPolicyChangeResult R) { return FromEnum(R, PolicyCodes, GetPolicyChangeResultName(R)); }
-	/** 插卡的结果：神令没解锁时说「神令」（E-3b） */
-	FCommandResult FromSlot(EPolicyChangeResult R, FName Card)
-	{
-		if (R == EPolicyChangeResult::CardLocked && XWDecrees::Find(Card)) { return FromEnum(R, PolicyCodes, XWText::Ptr(TEXT("Command.DecreeLocked"))); }
-		return FromPolicy(R);
-	}
+	FCommandResult FromRegime(ERegimeChangeResult R) { return Make(R == ERegimeChangeResult::Ok, GetRegimeChangeResultId(R), GetRegimeChangeResultName(R)); }
 	FCommandResult FromCreed(ECreedResult R) { return FromEnum(R, CreedCodes, GetCreedResultName(R)); }
 	FCommandResult FromDiplo(EDiploOrderResult R) { return Make(R == EDiploOrderResult::Ok, GetDiploOrderResultName(R), XWText::Str(R == EDiploOrderResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DiploFailed"))); }
 	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), XWText::Str(R == EDealResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DealFailed"))); }
@@ -865,20 +855,7 @@ namespace
 			if (R == EResearchResult::MissingPrerequisite && World.IsPlayerControlled(CivOf(World, C))) { return Ok(); }
 			return FromResearch(R);
 		}
-		case ECommandVerb::SlotPolicy:
-		{
-			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			return FromSlot(XWPolicy::CanSlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams), C.Id);
-		}
-		case ECommandVerb::SetGovernment:   // 换政体（B-e）
-		{
-			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			const EPolicyChangeResult R = XWPolicy::CanAdoptGovernment(C.Id, Civ->Progress, World.GetTrees(), World.IsPlayerControlled(CivOf(World, C)));
-			if (R != EPolicyChangeResult::Ok) { return FromPolicy(R); }
-			if (Civ->Policies.Government == C.Id) { return Fail(TEXT("SameGovernment"), XWText::Str(TEXT("Command.SameGovernment"))); }
-			const float Cost = Civ->Policies.Government.IsNone() ? 0.0f : XWPolicy::GetSwapCost(Civ->Policies, Civ->Progress, World.PolicyParams, false);
-			return Civ->Treasury.Get(EYieldType::Gold) >= Cost ? Ok() : FromPolicy(EPolicyChangeResult::NotEnoughCurrency);
-		}
+		case ECommandVerb::SetRegime: return FromRegime(XWRegime::CanAdopt(World, CivOf(World, C), C.Id));   // 换体制（5b）
 		case ECommandVerb::ChooseCreed: return FromCreed(XWCreeds::CanChoose(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:
 		{
@@ -1105,19 +1082,7 @@ namespace
 			}
 			return FromResearch(R);
 		}
-		case ECommandVerb::SlotPolicy:
-		{
-			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			return FromSlot(XWPolicy::SlotCard(C.Id, C.Slot, Civ->Policies, Civ->Progress, World.GetTrees(), Civ->Treasury, World.PolicyParams), C.Id);
-		}
-		case ECommandVerb::SetGovernment:
-		{
-			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			const float Cost = Civ->Policies.Government.IsNone() ? 0.0f : XWPolicy::GetSwapCost(Civ->Policies, Civ->Progress, World.PolicyParams, false);
-			const EPolicyChangeResult R = XWPolicy::AdoptGovernment(C.Id, Civ->Policies, Civ->Progress, World.GetTrees(), World.IsPlayerControlled(CivOf(World, C)));
-			if (R == EPolicyChangeResult::Ok) { Civ->Treasury.Values[(int32)EYieldType::Gold] -= Cost; }
-			return FromPolicy(R);
-		}
+		case ECommandVerb::SetRegime: return FromRegime(XWRegime::Adopt(World, CivOf(World, C), C.Id));
 		case ECommandVerb::ChooseCreed: return FromCreed(XWCreeds::Choose(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:
 			return XWSkillResearch::MoveToFront(*World.GetEntities().FindCivilization(CivOf(World, C)), C.Id) ? Ok() : Fail(TEXT("NoBlueprint"), XWText::Str(TEXT("Command.NoBlueprint")));

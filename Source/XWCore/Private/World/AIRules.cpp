@@ -22,7 +22,7 @@ namespace
 	TMap<FString, TMap<FName, float>>& Storage() { static TMap<FString, TMap<FName, float>> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 
-	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("YieldWeight"), TEXT("DistrictPriority"), TEXT("CreedDirection"), TEXT("Threshold") };
+	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("YieldWeight"), TEXT("DistrictPriority"), TEXT("CreedDirection"), TEXT("Threshold"), TEXT("RegimeLean") };
 	const TCHAR* const Thresholds[] = { TEXT("PeaceWarWeariness"), TEXT("DelegationGoldReserve"), TEXT("RepairScore"), TEXT("WonderScore"), TEXT("HousingTightWeight"),
 		TEXT("HousingLooseWeight"), TEXT("WallBonus"), TEXT("ProjectReserveMultiple"), TEXT("BuyTileGoldReserve"), TEXT("BuyTileMinScore"), TEXT("ResourceBonus"), TEXT("PurgeMaxRatio"),
 		TEXT("OutworkPopulationRatio"), TEXT("MinStayInCity"), TEXT("RetreatEnemyDistance"), TEXT("ImproveMinGain"), TEXT("WorkedTileBonus"), TEXT("BuildersPerCity"), TEXT("JobMaxWait"),
@@ -209,6 +209,13 @@ float GetWeight(const TCHAR* Kind, FName Key, float Default, const FCivilization
 	const TMap<FName, float>* Section = Get().Find(Kind);
 	const float* Value = Section ? Section->Find(Key) : nullptr;
 	return Adjust(Kind, Key, Value ? *Value : Default, Civ);
+}
+
+void GetKeys(const TCHAR* Kind, TArray<FName>& Out)
+{
+	Out.Reset();
+	if (const TMap<FName, float>* Section = Get().Find(Kind)) { Section->GetKeys(Out); }
+	Out.Sort(FNameLexicalLess());
 }
 
 float WeightedYield(const FYields& Yields, const FCivilization* Civ)

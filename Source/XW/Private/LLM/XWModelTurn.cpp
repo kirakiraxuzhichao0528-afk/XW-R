@@ -13,7 +13,6 @@
 #include "HttpModule.h"
 #include "LLM/XWLLMClient.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicyContent.h"
 #include "Misc/FileHelper.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
@@ -117,9 +116,6 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			bool bBattle = false;
 			/** 同一文明拆出来的第几个请求（2026-10-07：限量时各文明的第一个先） */
 			int32 Part = 0;
-			/** 带了政令：发出去就记下这个文明政令的现状（2026-10-07） */
-			bool bPolicy = false;
-			uint32 PolicySignature = 0;
 		};
 		TArray<FPending> Pending;
 		TArray<FCivilizationHandle> Civs;
@@ -137,26 +133,13 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			// 方针（g5d）：自己的周期，和外交的定期错开
 			const int32 DirectionPeriod = FMath::Max(1, Config.DirectionPeriod);
 			const bool bDirection = (Turn + I) % DirectionPeriod == ((Config.DirectionOffset % DirectionPeriod) + DirectionPeriod) % DirectionPeriod;
-			// 政令（2026-10-07）：政体、槽、解锁的卡和上次问的时候不一样才问（第一次见到这个文明也问）
-			uint32 PolicySignature = HashCombine(GetTypeHash(CivData->Policies.Government), GetTypeHash(CivData->Policies.Slots.Num()));
-			for (const FPolicyCardDef& Card : XWPolicy::GetPolicyCards())
-			{
-				if (!Card.bAwaitingSystem && XWProgress::IsUnlocked(EUnlockType::PolicyCard, Card.Id, CivData->Progress, World.GetTrees()))
-				{
-					PolicySignature = HashCombine(PolicySignature, GetTypeHash(Card.Id));
-				}
-			}
-			const uint32* OldPolicy = LastPolicySignature.Find(Civ);
-			const bool bPolicy = !OldPolicy || *OldPolicy != PolicySignature;
 			const bool bPlayer = World.IsPlayerControlled(Civ);   // 玩家操控的犹格文明（A-2）：王、城主是玩家，不问；交战、精英照问
 			TSet<FString> King;
 			for (const XWAITree::FDecisionInfo& D : KingDecisions)
 			{
 				if (bPlayer) { break; }
-				if (D.When == TEXT("HasCandidates") || (D.When == TEXT("DiplomacyEventOrPeriodic") && bDiplomacy) || (D.When == TEXT("Periodic") && bDirection)
-					|| (D.When == TEXT("NewPolicies") && bPolicy)) { King.Add(D.Name); }
+				if (D.When == TEXT("HasCandidates") || (D.When == TEXT("DiplomacyEventOrPeriodic") && bDiplomacy) || (D.When == TEXT("Periodic") && bDirection)) { King.Add(D.Name); }
 			}
-			const bool bPolicyAsked = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("NewPolicies") && King.Contains(D.Name); });
 
 			// 城主：排产在队列空了或城出事时问；打造、项目、开商路（隔回合问）同一座城隔几回合问一次（2026-10-07）。
 			// 最久没问过的城先；一个请求最多带几个城主，只算真有题目的（Build 里截）
@@ -251,7 +234,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					FMath::Max(0, GovernorsLeft), FMath::Max(1, Config.QuestionsPerRequest), Stories));
 				if (Request->Questions.Num() == 0) { break; }   // 都没候选：这回合没得选
 				const TArray<FCityHandle> Asked = Request->GovernorsAsked;
-				Pending.Add({ Civ, CivData->Name, Request, Asked, Part == 0 && bDirectionDue, Request->Battles.Num() > 0, Part, Part == 0 && bPolicyAsked, PolicySignature });
+				Pending.Add({ Civ, CivData->Name, Request, Asked, Part == 0 && bDirectionDue, Request->Battles.Num() > 0, Part });
 				// 这个请求带上了的，下一个请求不再带
 				GovernorsLeft -= Asked.Num();
 				Governors.RemoveAll([&Asked](const FModelGovernorAsk& G) { return Asked.Contains(G.City); });
@@ -311,10 +294,8 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			State->Handlers.Add(Handler);
 			const TWeakPtr<TFunction<void(const FXWLLMReply&)>> WeakHandler = Handler;
 			const bool bRetryEmpty = Config.bRetryEmpty;
-			const bool bPolicy = P.bPolicy;
-			const uint32 PolicySignature = P.PolicySignature;
 			TSharedRef<int32> Attempt = MakeShared<int32>(0);
-			*Handler = [Weak, Request, Civ, CivName, Messages, Tools, WeakHandler, bRetryEmpty, Attempt, bPolicy, PolicySignature](const FXWLLMReply& Reply)
+			*Handler = [Weak, Request, Civ, CivName, Messages, Tools, WeakHandler, bRetryEmpty, Attempt](const FXWLLMReply& Reply)
 			{
 				const TSharedPtr<FTurnState> S = Weak.Pin();
 				if (!S.IsValid()) { return; }   // 作废了（读档、重开、等超时）
@@ -352,7 +333,6 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					XWModelPrompt::Remember(W, *Request, Parsed, &S->Skip.MemoryWrites);   // 记忆（g6c）：答了就记，进存档；g7 跟着答案进回放日志
 				}
 				if (!Error.IsEmpty()) { ++Stats.ModelFailed; }
-				else if (bPolicy) { S->Owner->LastPolicySignature.Add(Civ, PolicySignature); }   // 政令：答回来了才算问过，到下次政体、槽、卡变了再问；失败、超时的下回合再问
 				Stats.ModelAnswered += Parsed.Num();
 
 				// 漏答的决策点（走规则）

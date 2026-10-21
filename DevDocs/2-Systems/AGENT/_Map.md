@@ -7,7 +7,6 @@
 ```mermaid
 flowchart LR
   AGENT_Appeasement["安抚物<br/>AGENT.Appeasement"]
-  AGENT_Decrees["神令<br/>AGENT.Decrees"]
   AGENT_Equipment["装备与打造<br/>AGENT.Equipment"]
   AGENT_Exploration["探索<br/>AGENT.Exploration"]
   AGENT_Obedience["听令<br/>AGENT.Obedience"]
@@ -22,7 +21,6 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class AGENT_Decrees drop
   class AGENT_Equipment redo
   class AGENT_Exploration redo
   class AGENT_Rituals redo

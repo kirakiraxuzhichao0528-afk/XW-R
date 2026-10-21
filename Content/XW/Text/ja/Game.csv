@@ -94,8 +94,6 @@ Demo.FloatDomainRetracted,「{Name}」解除
 Demo.FloatExecuted,処刑
 Demo.FloatRescued,救出
 Demo.FreshWater,淡水に面する
-Demo.GovernmentSwapConfirm,政体を「{Name}」に替える？金貨 {Gold} かかる。差している神勅は残せるものは残り、残せないものは外れる。
-Demo.GovernmentSwapTitle,「{Name}」に替える
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,パネルかマス選択モードが開いているため、ショートカットは効かない
 Demo.HotkeyCapital,首都「{City}」を選択
@@ -145,10 +143,6 @@ Demo.PlacePick,「{Name}」の場所を選ぶ（薄緑のマスに置ける。�
 Demo.PlaceRemovesImprovement,このマスには改良がある：配置すると撤去され、取りやめても戻らない
 Demo.PlaceStopsWork,このマスを耕している人がいる：配置するとこのマスの産出は止まる
 Demo.PlaceWork,「{Name}」が耕すマス（赤金のマス）· 右クリックか Esc で取消
-Demo.PolicyPayOk,入れ替える
-Demo.PolicyPayTitle,金貨を払って入れ替える？
-Demo.PolicySlotTitle,「{Card}」を{Category}枠に差す
-Demo.PolicySwapConfirm,{Category}枠の「{Old}」を「{New}」に替える？金貨 {Gold} かかる。
 Demo.PreachDone,{Who}の「{City}」への布教が終わった：{Count} 人が改宗
 Demo.PreachInterrupted,{Who}の「{City}」への布教が中断された（{Reason}）
 Demo.PreachOk,布教を始める
@@ -272,3 +266,8 @@ TopBar.ResearchTurns,{Tree}：{Node} · {Turns} ターン
 TopBar.StarChart,星位図
 TopBar.Treasury,金貨 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科学 {Science} · 文化 {Culture}
 TopBar.TurnEra,第 {Turn} ターン · {Era}
+# 体制変更（第 5 步 5b）
+Demo.RegimeSwapWhat,「{Name}」に替える
+Demo.RegimeSwapTitle,体制を替える
+Demo.RegimeSwapConfirm,「{Name}」に替える？この後 {Turns} ターンは替えられず、その間その種類の体制の加算が止まる。
+Demo.RegimeSwapOk,替える

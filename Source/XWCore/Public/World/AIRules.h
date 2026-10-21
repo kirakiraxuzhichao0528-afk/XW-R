@@ -22,6 +22,9 @@ namespace XWAIRules
 	/** 某一类里某个键的权重；表里没写返回 Default（「没写的卡算 1 分」这类规则用）。`Civ` 非空时按它的方针调 */
 	XWCORE_API float GetWeight(const TCHAR* Kind, FName Key, float Default, const FCivilization* Civ = nullptr);
 
+	/** 某一类里写了的全部键（表序无关，按名排序）；跨表校验用 */
+	XWCORE_API void GetKeys(const TCHAR* Kind, TArray<FName>& Out);
+
 	/** 阈值（表里必须有，加载时查过）。`Civ` 非空时按它的方针调 */
 	XWCORE_API float GetThreshold(const TCHAR* Key, const FCivilization* Civ = nullptr);
 

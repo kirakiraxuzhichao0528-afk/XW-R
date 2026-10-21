@@ -244,9 +244,7 @@ Enum.ECommandVerb.RescueFallen,救助
 Enum.ECommandVerb.Sacrifice,儀式供犠
 Enum.ECommandVerb.SendDelegation,使節団を送る
 Enum.ECommandVerb.SetDirection,方針を定める
-Enum.ECommandVerb.SetGovernment,政体を替える
 Enum.ECommandVerb.SetResearch,研究を選ぶ
-Enum.ECommandVerb.SlotPolicy,政令を差す
 Enum.ECommandVerb.SlotSkill,術式を装着
 Enum.ECommandVerb.Specialist,専門家になる
 Enum.ECommandVerb.Standby,待機
@@ -308,10 +306,6 @@ Enum.EDealItemKind.Item,品物
 Enum.EDealItemKind.NoPreachPromise,布教しない約束
 Enum.EDealItemKind.OpenBorders,国境開放
 Enum.EDealItemKind.Resource,資源
-Enum.EDecreeScale.Average,四能力の平均
-Enum.EDecreeScale.Endurance,耐久
-Enum.EDecreeScale.Intelligence,知力
-Enum.EDecreeScale.Strength,筋力
 Enum.EDiploOrder.AcceptPeace,和平を受け入れる
 Enum.EDiploOrder.FormalWar,正式に宣戦
 Enum.EDiploOrder.Guard,警戒を宣言
@@ -603,33 +597,6 @@ Enum.ECognitiveFunction.Ti,内向的思考
 Enum.ECognitiveFunction.Te,外向的思考
 Enum.ECognitiveFunction.Fi,内向的感情
 Enum.ECognitiveFunction.Fe,外向的感情
-Enum.EPolicyChangeResult.AlreadySlotted,この政令はすでに差してある
-Enum.EPolicyChangeResult.CardLocked,この政令はまだ解放されていない
-Enum.EPolicyChangeResult.Default,不明な理由
-Enum.EPolicyChangeResult.GovernmentLocked,この政体はまだ解放されていない
-Enum.EPolicyChangeResult.NoSuchSlot,その枠はない
-Enum.EPolicyChangeResult.NotEnoughCurrency,入れ替えの金貨が足りない
-Enum.EPolicyChangeResult.Ok,可能
-Enum.EPolicyChangeResult.SlotTypeMismatch,王令 / 城令の種類が合わない
-Enum.EPolicyChangeResult.UnknownCard,その政令はない
-Enum.EPolicyChangeResult.UnknownGovernment,その政体はない
-Enum.EPolicyChangeResult.WrongGovernmentKind,神権政体と神勅はヨグの文明だけのもの。AI の政体と政令はヨグの文明には使えない
-Enum.EPolicyEffectType.CapitalYield,首都の産出
-Enum.EPolicyEffectType.CityIdentity,この都市の帰属意識
-Enum.EPolicyEffectType.CityYield,この都市の産出
-Enum.EPolicyEffectType.GarrisonIdentity,守備隊がいるときの帰属意識
-Enum.EPolicyEffectType.ImprovementYield,改良ごとの産出
-Enum.EPolicyEffectType.NewCityLordBonusDouble,新都市の城主ボーナスが倍
-Enum.EPolicyEffectType.None,なし
-Enum.EPolicyEffectType.TilePurchaseDiscountPercent,マス購入の割引率
-Enum.EPolicyEffectType.TradeRouteGold,交易路の金貨
-Enum.EPolicyEffectType.UnitUpkeepReduction,維持費の軽減
-Enum.EPolicySlotType.Agrarian,工農
-Enum.EPolicySlotType.City,城令
-Enum.EPolicySlotType.Default,不明な枠
-Enum.EPolicySlotType.Learning,学芸
-Enum.EPolicySlotType.Mystic,秘儀
-Enum.EPolicySlotType.Royal,王令
 Enum.EPrayerKind.Default,不明
 Enum.EPrayerKind.Growth,成長
 Enum.EPrayerKind.Serenity,安寧
@@ -771,8 +738,6 @@ Enum.EStoryRoleSource.Pick,選ぶ
 Enum.EStoryRoleSource.Story,物語
 Enum.EStoryRoleSource.Trigger,トリガー
 Enum.EStoryRoleSource.TriggerOther,トリガー.相手
-Enum.ESuccessionRule.DivineChoice,神の選び
-Enum.ESuccessionRule.HighestIntellectPlusStrength,知力と筋力の和が最も高い者
 Enum.ETerrainType.Coast,海岸
 Enum.ETerrainType.Desert,砂漠
 Enum.ETerrainType.Grassland,草原
@@ -820,12 +785,9 @@ Enum.EUnitActionResult.WrongTileHere,足元のマスに対象がない
 Enum.EUnlockType.Building,建物
 Enum.EUnlockType.Default,その他
 Enum.EUnlockType.District,区域
-Enum.EUnlockType.DivineDecree,神勅
 Enum.EUnlockType.Equipment,装備図面
-Enum.EUnlockType.Government,政体
 Enum.EUnlockType.Improvement,改良
 Enum.EUnlockType.Other,ルールか能力
-Enum.EUnlockType.PolicyCard,政令
 Enum.EUnlockType.Project,プロジェクト
 Enum.EUnlockType.SequenceRank,序列
 Enum.EUnlockType.Unit,ユニット
@@ -920,3 +882,14 @@ Enum.Specialist.Preserve,隠者
 Enum.Specialist.Default,（専門家なし）
 Enum.Specialist.Encampment,教官
 Enum.Specialist.HolySite,祭司
+# 第 5 步 5b：体制
+Enum.ERegimeKind.Polity,政体
+Enum.ERegimeKind.Faith,宗教体制
+Enum.ERegimeChangeResult.Ok,可
+Enum.ERegimeChangeResult.Unknown,その体制はない
+Enum.ERegimeChangeResult.Locked,まだ解放されていない
+Enum.ERegimeChangeResult.Same,すでにその体制
+Enum.ERegimeChangeResult.Cooldown,前回の体制変更から冷却が明けていない
+Enum.ERegimeChangeResult.NeedEntry,別の系統に移るには、まずその系統の入口の体制に替える
+Enum.EUnlockType.Regime,体制
+Enum.ECommandVerb.SetRegime,体制を替える

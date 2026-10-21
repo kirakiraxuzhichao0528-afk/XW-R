@@ -1,5 +1,5 @@
 {
- "Name": "a-4 文明指令（a4）：15 个文明的动词都走统一入口——选研究（成功 / 已研究 / 没这个节点）、插政令（没这张卡）、选信条（没这条）、图纸提前（成功 / 已解开 / 没这张）；外交：宣布戒备、解除戒备、突袭宣战、提议议和、对方同意，停战期正式宣战 / 圣战都 InTruce，不在交战拒绝议和 WrongState，戒备时派代表团 WrongState；交易：没商路 NoTradeRoute，有商路提交易、对方同意，再答复 NoOffer",
+ "Name": "a-4 文明指令（a4）：15 个文明的动词都走统一入口——选研究（成功 / 已研究 / 没这个节点）、换体制（没这个体制）、选信条（没这条）、图纸提前（成功 / 已解开 / 没这张）；外交：宣布戒备、解除戒备、突袭宣战、提议议和、对方同意，停战期正式宣战 / 圣战都 InTruce，不在交战拒绝议和 WrongState，戒备时派代表团 WrongState；交易：没商路 NoTradeRoute，有商路提交易、对方同意，再答复 NoOffer",
  "Systems": ["DRIVE.Commands", "LAND.Progress"],
  "Civs": 2,
  "Peace": true,
@@ -22,7 +22,7 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Pottery" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Astrology", "Expect": "AlreadyResearched" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "Expect": "UnknownNode" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SlotPolicy", "Id": "Card.Bogus", "Slot": 0, "Expect": "UnknownCard" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Bogus", "Expect": "Unknown" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "ChooseCreed", "Id": "Creed.Bogus", "ExpectFail": true },
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200097" },
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200100", "Unlocked": false },

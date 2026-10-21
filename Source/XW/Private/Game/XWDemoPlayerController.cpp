@@ -1351,7 +1351,6 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("AdamOffer")) { OpenChildPicker(true); }   // 亚当还能孕育：弹选人卡（C-4）
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
-	else if (Event.Kind == TEXT("PolicySwap")) { OpenPolicyPanel(0); }   // 免费换政令：打开神令页（E-3b）
 	else if (Event.Kind == TEXT("Creed")) { OpenPolicyPanel(2); }   // 信条可选：打开信条页（E-3c）
 	else if (Event.Kind == TEXT("Promote") && Event.Person.IsSet()) { SelectPerson(Event.Person); OpenPromote(Event.Person); }   // 能晋升：选中他、打开晋升弹窗（E-6b）
 	else if ((Event.Kind == TEXT("DealOffer") || Event.Kind == TEXT("PeaceOffer")) && Event.Civ.IsSet()) { OpenDiploPanel(Event.Civ); }   // 别国的提议：打开它的外交面板（E-4c）
@@ -3102,9 +3101,7 @@ void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 			.DataGetter([WeakThis]() -> const FXWPolicyPanelData* { return WeakThis.IsValid() ? &WeakThis->PolicyData : nullptr; })
 			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePolicyPanel(); } })
 			.OnPage_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyPage(I); } })
-			.OnSlot_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicySlot(I); } })
-			.OnDecree_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyDecree(I); } })
-			.OnGovernment_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyGovernment(I); } })
+			.OnRegime_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyRegime(I); } })
 			.OnCreed_Lambda([WeakThis](int32 L, int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyCreed(L, I); } });
 		GEngine->GameViewport->AddViewportWidgetContent(PolicyRoot.ToSharedRef(), ZOrderPauseMenu - 5);
 		bPolicyOpen = true;
@@ -3136,10 +3133,9 @@ void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
 FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 {
 	RefreshPolicyPanel(true);
-	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("decrees") : PolicyData.Page == 1 ? TEXT("government") : TEXT("creeds"));
+	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : PolicyData.Page == 1 ? TEXT("faith") : TEXT("creeds"));
 	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
 	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
-	for (int32 I = 0; I < PolicyData.Slots.Num(); ++I) { S += FString::Printf(TEXT("\nslot[%d]%s %s / %s"), I, I == PolicyData.SelectedSlot ? TEXT("★") : TEXT(""), *PolicyData.Slots[I].Category, *PolicyData.Slots[I].Card); }
 	auto Print = [&S](const TArray<FXWPolicyChoice>& List)
 	{
 		for (const FXWPolicyChoice& C : List)
@@ -3147,8 +3143,7 @@ FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 			S += FString::Printf(TEXT("\n  %s%s | %s | '%s'%s"), C.bCurrent ? TEXT("★") : TEXT(""), *C.Title, *FString::Join(C.Lines, TEXT(" / ")), *C.Button, C.bEnabled ? TEXT(" clickable") : *(TEXT(" disabled: ") + C.Why));
 		}
 	};
-	if (PolicyData.Page == 0) { Print(PolicyData.Decrees); }
-	else if (PolicyData.Page == 1) { Print(PolicyData.Governments); }
+	if (PolicyData.Page < 2) { Print(PolicyData.Regimes); }
 	else { for (const FXWCreedLayerView& L : PolicyData.Creeds) { S += TEXT("\n") + L.Title; Print(L.Choices); } }
 	return S;
 }
@@ -3159,20 +3154,12 @@ void AXWDemoPlayerController::OnPolicyPage(int32 Page)
 	RefreshPolicyPanel(true);
 }
 
-void AXWDemoPlayerController::OnPolicySlot(int32 SlotView)
-{
-	if (PolicyData.Slots.IsValidIndex(SlotView)) { PolicySel.Slot = PolicyData.Slots[SlotView].Index; }
-	RefreshPolicyPanel(true);
-}
-
 bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
 {
 	RefreshPolicyPanel(true);
 	auto Match = [&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName || C.Title.StartsWith(IdOrName + TEXT(" ")); };
-	const int32 D = PolicyData.Decrees.IndexOfByPredicate(Match);
-	if (PolicyData.Page == 0 && D != INDEX_NONE) { OnPolicyDecree(D); return true; }
-	const int32 G = PolicyData.Governments.IndexOfByPredicate(Match);
-	if (PolicyData.Page == 1 && G != INDEX_NONE) { OnPolicyGovernment(G); return true; }
+	const int32 G = PolicyData.Regimes.IndexOfByPredicate(Match);
+	if (PolicyData.Page < 2 && G != INDEX_NONE) { OnPolicyRegime(G); return true; }
 	for (int32 L = 0; PolicyData.Page == 2 && L < PolicyData.Creeds.Num(); ++L)   // 信条（E-3c）：Id 或名字
 	{
 		const int32 I = PolicyData.Creeds[L].Choices.IndexOfByPredicate([&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title.EndsWith(TEXT(" · ") + IdOrName); });
@@ -3181,29 +3168,21 @@ bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
 	return false;
 }
 
-void AXWDemoPlayerController::OnPolicyDecree(int32 Index)
+void AXWDemoPlayerController::OnPolicyRegime(int32 Index)
 {
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet() || !PolicyData.Decrees.IsValidIndex(Index) || !PolicyData.Slots.IsValidIndex(PolicyData.SelectedSlot)) { return; }
-	const FXWPolicyChoice C = PolicyData.Decrees[Index];
-	const FXWPolicySlotView Slot = PolicyData.Slots[PolicyData.SelectedSlot];
-	const FXWCommand Cmd = XWPolicyPanel::MakeSlotCommand(*World, Civ, C.Id, Slot.Index);
-	ConfirmPolicyCommand(Cmd, XWText::Fmt(TEXT("Demo.PolicySlotTitle"), TEXT("Card"), FText::FromString(C.Title), TEXT("Category"), FText::FromString(Slot.Category)), C.Cost,
-		XWText::Fmt(TEXT("Demo.PolicySwapConfirm"), TEXT("Category"), FText::FromString(Slot.Category), TEXT("Old"), FText::FromString(Slot.Card), TEXT("New"), FText::FromString(C.Title), TEXT("Gold"), XWText::Num(C.Cost)));
-}
-
-void AXWDemoPlayerController::OnPolicyGovernment(int32 Index)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet() || !PolicyData.Governments.IsValidIndex(Index)) { return; }
-	const FXWPolicyChoice C = PolicyData.Governments[Index];
-	const FXWCommand Cmd = XWPolicyPanel::MakeGovernmentCommand(*World, Civ, C.Id);
-	ConfirmPolicyCommand(Cmd, XWText::Fmt(TEXT("Demo.GovernmentSwapTitle"), TEXT("Name"), FText::FromString(C.Title)), C.Cost,
-		XWText::Fmt(TEXT("Demo.GovernmentSwapConfirm"), TEXT("Name"), FText::FromString(C.Title), TEXT("Gold"), XWText::Num(C.Cost)));
+	if (!Civ.IsSet() || !PolicyData.Regimes.IsValidIndex(Index)) { return; }
+	const FXWPolicyChoice C = PolicyData.Regimes[Index];
+	const FXWCommand Cmd = XWPolicyPanel::MakeRegimeCommand(*World, Civ, C.Id);
+	const FString What = XWText::Fmt(TEXT("Demo.RegimeSwapWhat"), TEXT("Name"), FText::FromString(C.Title));
+	if (!C.bConfirm) { IssuePolicyCommand(Cmd, What); return; }
+	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);   // 换体制：冷却里加成停掉，先确认（5b）
+	OpenConfirm(XWText::Get(TEXT("Demo.RegimeSwapTitle")),
+		XWText::Fmt(TEXT("Demo.RegimeSwapConfirm"), TEXT("Name"), FText::FromString(C.Title), TEXT("Turns"), XWText::Int(World->RegimeParams.SwitchCooldownTurns)),
+		XWText::Get(TEXT("Demo.RegimeSwapOk")),
+		[WeakThis, Cmd, What]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, What); } });
 }
 
 void AXWDemoPlayerController::OnPolicyCreed(int32 Layer, int32 Index)
@@ -3218,14 +3197,6 @@ void AXWDemoPlayerController::OnPolicyCreed(int32 Layer, int32 Index)
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	OpenConfirm(XWText::Get(TEXT("Demo.CreedTitle")), XWText::Fmt(TEXT("Demo.CreedConfirm"), TEXT("Name"), FText::FromString(Name)), XWText::Get(TEXT("Demo.CreedOk")),
 		[WeakThis, Cmd, Name]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, XWText::Fmt(TEXT("Demo.CreedWhat"), TEXT("Name"), FText::FromString(Name))); } });
-}
-
-void AXWDemoPlayerController::ConfirmPolicyCommand(const FXWCommand& Command, const FString& What, float Cost, const FString& ConfirmText)
-{
-	if (Cost <= 0.0f) { IssuePolicyCommand(Command, What); return; }
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(XWText::Get(TEXT("Demo.PolicyPayTitle")), ConfirmText, XWText::Get(TEXT("Demo.PolicyPayOk")),
-		[WeakThis, Command, What]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Command, What); } });
 }
 
 void AXWDemoPlayerController::IssuePolicyCommand(const FXWCommand& Command, const FString& What)

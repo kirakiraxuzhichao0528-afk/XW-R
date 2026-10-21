@@ -11,7 +11,6 @@
 #include "Entity/EntityRegistry.h"
 #include "HAL/PlatformTime.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicyContent.h"
 #include "Progress/ProgressTree.h"
 #include "Entity/BuildingTypes.h"
 #include "World/BuildingModifiers.h"
@@ -673,7 +672,6 @@ namespace
 			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("AITree.King.Diplomacy"));
 			Add(TEXT("Creeds"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Civ, X.Out); }, TEXT("AITree.King.Creeds"));
 			Add(TEXT("KeepDirections"), [](FKingTreeContext&) {}, TEXT("AITree.King.KeepDirections"));
-			Add(TEXT("KeepPolicies"), [](FKingTreeContext&) {}, TEXT("AITree.King.KeepPolicies"));
 			Add(TEXT("Sacrifice"), [](FKingTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Sacrifice"));
 		}
 	};

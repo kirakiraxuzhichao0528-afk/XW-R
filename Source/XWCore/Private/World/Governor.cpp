@@ -2,13 +2,12 @@
 
 #include "World/Governor.h"
 #include "World/Network.h"
-#include "Entity/LifeStage.h"
 
 #include "World/Chronicle.h"
 #include "World/WorldEvents.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
-#include "Progress/PolicyContent.h"
+#include "World/Regime.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -20,6 +19,8 @@ namespace
 {
 	/** 关系种类：人 → 城「城主」（职守模块，5a） */
 	const TCHAR* GovernsKind = TEXT("Governs");
+	/** 关系种类：人 → 文明「君主」（职守模块，5b 起写） */
+	const TCHAR* RulesKind = TEXT("Rules");
 }
 
 FPersonHandle GetGovernor(const FXWWorld& World, FCityHandle City)
@@ -39,18 +40,26 @@ void SetGovernor(FXWWorld& World, FCityHandle City, FPersonHandle Person, FName 
 {
 	const FPersonHandle Current = GetGovernor(World, City);
 	if (Current == Person) { return; }
-	if (!Person.IsSet())
-	{
-		XWNetwork::SetLabel(World, FNetNode::Of(Current), GovernsKind, FNetNode::Of(City), false, Reason);
-		return;
-	}
-	XWNetwork::SetLabel(World, FNetNode::Of(Person), GovernsKind, FNetNode::Of(City), true, Reason);   // 前任由职守的「一个对象一位」撤掉
+	if (!Person.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Current), GovernsKind, FNetNode::Of(City), false, Reason); }
+	else { XWNetwork::SetLabel(World, FNetNode::Of(Person), GovernsKind, FNetNode::Of(City), true, Reason); }   // 前任由职守的「一个对象一位」撤掉
+	if (const FCity* Data = World.GetCities().Find(City); Data && Data->bIsCapital) { SyncMonarch(World, Data->Civilization); }   // 首都城主就是君主（5b）
 }
 
-const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& World)
+FPersonHandle GetMonarch(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
-	return CivData ? XWPolicy::FindGovernment(CivData->Policies.Government) : nullptr;
+	return XWNetwork::FindHolder(World, RulesKind, FNetNode::Of(Civ)).AsPerson();
+}
+
+void SyncMonarch(FXWWorld& World, FCivilizationHandle Civ)
+{
+	if (!Civ.IsSet()) { return; }
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+	const FCity* City = World.GetCities().Find(Capital);
+	const FPersonHandle Want = City && City->Civilization == Civ ? GetGovernor(World, Capital) : FPersonHandle();
+	const FPersonHandle Now = GetMonarch(World, Civ);
+	if (Want == Now) { return; }
+	if (!Want.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(Now), RulesKind, FNetNode::Of(Civ), false, TEXT("CapitalLost")); return; }
+	XWNetwork::SetLabel(World, FNetNode::Of(Want), RulesKind, FNetNode::Of(Civ), true, TEXT("CapitalGovernor"));   // 前任由职守的「一个对象一位」撤掉
 }
 
 bool IsGovernorPresent(FCityHandle CityHandle, const FXWWorld& World)
@@ -80,11 +89,11 @@ float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWW
 
 namespace
 {
-	float SumMatching(const TArray<FPolicyEffect>& Effects, EPolicyEffectType Type,
+	float SumMatching(const TArray<FLordEffect>& Effects, ELordEffectType Type,
 		EYieldType Yield, FCityHandle ScaleCity, const FXWWorld& World)
 	{
 		float Total = 0.0f;
-		for (const FPolicyEffect& Effect : Effects)
+		for (const FLordEffect& Effect : Effects)
 		{
 			if (Effect.Type != Type) { continue; }
 			if (Yield != EYieldType::Num && Effect.Yield != Yield) { continue; }
@@ -92,88 +101,20 @@ namespace
 		}
 		return Total;
 	}
-
-	/** 插着的、真的生效的政令里，这一种槽的效果之和 */
-	float SumSlotted(const FCivilizationPolicies& Policies, EPolicySlotType SlotType,
-		EPolicyEffectType Type, EYieldType Yield, FCityHandle ScaleCity, const FXWWorld& World)
-	{
-		float Total = 0.0f;
-		for (const FPolicySlot& Slot : Policies.Slots)
-		{
-			if (Slot.Type != SlotType || Slot.Card.IsNone()) { continue; }
-
-			const FPolicyCardDef* Card = XWPolicy::FindCard(Slot.Card);
-			if (!Card || Card->bAwaitingSystem) { continue; }   // 对应系统还没有：插着也不生效
-
-			Total += SumMatching(Card->Effects, Type, Yield, ScaleCity, World);
-		}
-		return Total;
-	}
-
-	/** 扶持新城：新城建成后前 N 回合城主加成翻倍 */
-	bool IsLordBonusDoubled(const FCity& City, const FXWWorld& World)
-	{
-		const float Turns = SumCivEffect(City.Civilization,
-			EPolicyEffectType::NewCityLordBonusDouble, World);
-		return Turns > 0.0f
-			&& (float)(World.GetCurrentTurn() - City.FoundedTurn) < Turns;
-	}
 }
 
-float SumCityEffect(FCityHandle CityHandle, EPolicyEffectType Type,
+float SumCityEffect(FCityHandle CityHandle, ELordEffectType Type,
 	const FXWWorld& World, EYieldType Yield)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return 0.0f; }
 
-	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-	const FGovernmentDef* Gov = Civ ? XWPolicy::FindGovernment(Civ->Policies.Government) : nullptr;
-	if (!Gov)
-	{
-		return 0.0f;   // 律令之前：没有政体，也就没有城主加成与政令
-	}
+	// 没有政体、或在换政体的冷却里（加成停掉，5b 用户定乙）
+	const FRegimeDef* Polity = XWRegime::GetActive(World, City->Civilization, ERegimeKind::Polity);
+	if (!Polity) { return 0.0f; }
 
-	float Total = 0.0f;
-
-	// ① 城主加成：首都城主拿首都那一份，其他城城主拿其他那一份。
-	//    神权政体（E-3a）：只有城主是主角、而且他人在城里时才有（大巫）
-	const FPerson* LordPerson = XWGovernor::GetGovernor(World, *City).IsSet() ? World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City)) : nullptr;
-	if (!Gov->bTheocracy || (LordPerson && LordPerson->bProtagonist && City->Citizens.Contains(XWGovernor::GetGovernor(World, *City))))
-	{
-		const TArray<FPolicyEffect>& LordEffects =
-			City->bIsCapital ? Gov->CapitalLordEffects : Gov->OtherLordEffects;
-		const float Doubling = IsLordBonusDoubled(*City, World) ? 2.0f : 1.0f;
-		Total += Doubling * SumMatching(LordEffects, Type, Yield, CityHandle, World);
-	}
-
-	// ② 王令：全国生效，按首都城主缩放
-	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
-	if (Capital.IsSet())
-	{
-		Total += SumSlotted(Civ->Policies, EPolicySlotType::Royal, Type, Yield, Capital, World);
-	}
-
-	// ③ 城令：每座城各自生效，按本城城主缩放
-	Total += SumSlotted(Civ->Policies, EPolicySlotType::City, Type, Yield, CityHandle, World);
-
-	return Total;
-}
-
-float SumCivEffect(FCivilizationHandle CivHandle, EPolicyEffectType Type, const FXWWorld& World)
-{
-	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-	if (!Civ || !XWPolicy::FindGovernment(Civ->Policies.Government))
-	{
-		return 0.0f;
-	}
-
-	const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
-	if (!Capital.IsSet())
-	{
-		return 0.0f;
-	}
-
-	return SumSlotted(Civ->Policies, EPolicySlotType::Royal, Type, EYieldType::Num, Capital, World);
+	// 首都吃君主那一份，其他城吃城主那一份；都按本城城主缩放（城主空缺、不在任 = 0）
+	return SumMatching(City->bIsCapital ? Polity->MonarchEffects : Polity->GovernorEffects, Type, Yield, CityHandle, World);
 }
 
 FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
@@ -181,30 +122,11 @@ FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return FPersonHandle(); }
 
-	const FGovernmentDef* Gov = GetGovernmentOf(City->Civilization, World);
-	if (!Gov) { return FPersonHandle(); }   // 没有政体就没有继承规则
+	const FRegimeDef* Polity = XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity);
+	if (!Polity) { return FPersonHandle(); }   // 没有政体就没有继承规则
 
-	switch (Gov->Succession)
+	switch (Polity->Succession)
 	{
-	case ESuccessionRule::DivineChoice:
-	{
-		// ⭐ 巫祝部族「神选」（E-3a）：城里信本国主神、持有神性最高的人；没人信就看全城神性最高的。同分取先入城的
-		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-		const FGodHandle God = Civ ? Civ->PrimaryGod : FGodHandle();
-		FPersonHandle Best;
-		float BestScore = -1.0f;
-		for (int32 Pass = 0; Pass < 2 && !Best.IsSet(); ++Pass)
-		{
-			for (FPersonHandle Citizen : City->Citizens)
-			{
-				const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-				if (!Person || !XWLifeStage::IsAdult(*Person) || (Pass == 0 && (!God.IsSet() || Person->MainGod != God))) { continue; }   // 未成年不当城主（2c）
-				const float Score = Person->GetHeldDivinity();
-				if (Score > BestScore) { Best = Citizen; BestScore = Score; }
-			}
-		}
-		return Best;
-	}
 	case ESuccessionRule::HighestIntellectPlusStrength:
 	default:
 	{
@@ -244,7 +166,7 @@ int32 TickSuccession(FXWWorld& World)
 		if (!Reader) { continue; }
 
 		// 律令之前没有城主
-		if (!GetGovernmentOf(Reader->Civilization, World)) { continue; }
+		if (!XWRegime::GetCurrent(World, Reader->Civilization, ERegimeKind::Polity)) { continue; }
 
 		if (XWGovernor::GetGovernor(World, *Reader).IsSet()
 			&& World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *Reader)) != nullptr)

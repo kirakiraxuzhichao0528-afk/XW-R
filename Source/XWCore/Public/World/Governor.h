@@ -4,29 +4,28 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
-#include "Progress/PolicyTypes.h"
+#include "World/RegimeTypes.h"
 
 class FXWWorld;
 struct FCity;
 
 /**
  * ============================================================================
- * 王与城主（Q-064；2026-09-26 随政体新逻辑重写，ER-6-4）
+ * 王与城主（Q-064；2026-09-26 随政体新逻辑重写，ER-6-4；第 5 步 5a 进关系网络、5b 换成体制）
  * ============================================================================
  *
- * 【城主是真人】每座城一个，会死、会被俘，占人口。规格 09、附表「王与城主」。
+ * 【城主是真人】每座城一个，会死、会被俘，占人口。
  *
- * 【什么时候有城主】**律令之前没有**（开局没有政体）。建城的人记在 `FCity::Founder`，
+ * 【什么时候有城主】**没有政体时没有**。建城的人记在 `FCity::Founder`，
  *    研出律令、有了政体之后：开国者还活着就由他当城主，否则按政体的继承规则选。
  *
- * 【政体给什么】首都城主与其他城城主各有称谓、各有加成（`FGovernmentDef`），
- *    加成 = 政体基础值 × `XWCombatStats::GetAttributeScale(城主四维)`。
+ * 【君主】坐镇首都：首都城主就是君主，记在关系网络的职守「君主」（人 → 文明）；
+ *    首都城主换人、首都换城时由这里同步（`SyncMonarch`），读君主走 `GetMonarch`。
  *
- * 【政令】王令全国生效、按首都城主缩放；城令每座城各自生效、按那座城自己的城主缩放。
- *    城主空缺的城拿不到城令与城主加成；首都城主空缺时王令全部无效（用户 2026-09-26 定）。
+ * 【政体给什么】君主在首都、其他城城主在本城各有加成（体制表的 MonarchEffects / GovernorEffects），
+ *    加成 = 表里的数 × `XWCombatStats::GetAttributeScale(城主四维)`；换政体的冷却里加成停掉（5b 用户定乙）。
  *
- * 【⭐ 效果只有一个出口】所有消费点都走 `SumCityEffect` / `SumCivEffect` ——
- *    「某张政令到底生不生效」只有一个答案。
+ * 【⭐ 效果只有一个出口】所有消费点都走 `SumCityEffect`。
  * ============================================================================
  */
 
@@ -39,8 +38,10 @@ namespace XWGovernor
 	/** 设城主（空 = 空缺）；前任的职守自动撤掉，事由记进关系网络。城主只许从这里写 */
 	XWCORE_API void SetGovernor(FXWWorld& World, FCityHandle City, FPersonHandle Person, FName Reason);
 
-	/** 这个文明当前的政体。律令之前为 nullptr */
-	XWCORE_API const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& World);
+	/** 这个文明的君主（关系网络的职守「君主」）；没有返回空 */
+	XWCORE_API FPersonHandle GetMonarch(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 君主跟上首都城主（首都城主换人、首都换城之后调；没有首都就撤掉） */
+	XWCORE_API void SyncMonarch(FXWWorld& World, FCivilizationHandle Civ);
 
 
 	/**
@@ -56,16 +57,12 @@ namespace XWGovernor
 	XWCORE_API bool IsGovernorPresent(FCityHandle City, const FXWWorld& World);
 
 	/**
-	 * 这座城吃到多少这种效果：城主加成（首都 / 其他）+ 王令（按首都城主）+ 城令（按本城城主）。
-	 * ⚠️ `CapitalYield` 只对首都有意义，调用方自己判是不是首都。
-	 * @param Yield 只对 `CapitalYield` / `CityYield` / `ImprovementYield` 有意义；其余传 `Num`
+	 * 这座城吃到多少这种加成：首都吃君主那一份、其他城吃城主那一份，按本城城主缩放。
+	 * 没有政体、政体在换体制的冷却里、城主空缺或不在任 → 0。
+	 * @param Yield 只对 `CityYield` 有意义；其余传 `Num`
 	 */
-	XWCORE_API float SumCityEffect(FCityHandle City, EPolicyEffectType Type,
+	XWCORE_API float SumCityEffect(FCityHandle City, ELordEffectType Type,
 		const FXWWorld& World, EYieldType Yield = EYieldType::Num);
-
-	/** 文明级的效果：只看王令，按首都城主缩放（征兵制、扶持新城） */
-	XWCORE_API float SumCivEffect(FCivilizationHandle Civ, EPolicyEffectType Type,
-		const FXWWorld& World);
 
 	/** 按当前政体的继承规则给这座城挑城主。挑不出来（城里没人）返回无效句柄 */
 	XWCORE_API FPersonHandle PickSuccessor(FCityHandle City, const FXWWorld& World);

@@ -277,11 +277,6 @@ float GetEffect(const FXWWorld& World, FCivilizationHandle CivHandle, FName Effe
 	return GetEffect(World.GetEntities(), CivHandle, Effect) + Extra;
 }
 
-bool IsKnownEffect(FName Effect)
-{
-	return KnownEffects().Contains(Effect);
-}
-
 } // namespace XWCreeds
 
 // 登记给移动（解耦 J7）：规划路线时的整回合移动力，移动不回头调信条

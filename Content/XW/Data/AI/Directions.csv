@@ -6,4 +6,4 @@ Science,多出科技、多建学院,YieldWeight Science ×1.3 | DistrictPriority
 Faith,多出信仰和神性、多建圣地、多派人传教,YieldWeight Faith ×1.3 | YieldWeight Divinity ×1.3 | DistrictPriority HolySite ×1.3 | CreedDirection Faith ×1.3 | Threshold MaxPreachers +1
 Gold,多出金币、买地时多留钱,YieldWeight Gold ×1.3 | YieldWeight Production ×1.15 | Threshold BuyTileGoldReserve ×1.5
 Military,多出生产力、多建英灵场、多打装备、多派出征队、受威胁时更想建城墙,YieldWeight Production ×1.3 | DistrictPriority Encampment ×1.3 | ResearchUnlock Equipment ×1.3 | ResearchUnlock SequenceRank ×1.3 | Threshold MaxExpeditions +1 | Threshold EquipmentStockCap +5 | Threshold WallBonus ×1.3
-Culture,多出文化、多建保护区和政府广场、研究偏向政令和政体,YieldWeight Culture ×1.3 | DistrictPriority Preserve ×1.3 | DistrictPriority GovernmentPlaza ×1.3 | ResearchUnlock PolicyCard ×1.3 | ResearchUnlock Government ×1.3
+Culture,多出文化、多建保护区和政府广场、研究偏向体制,YieldWeight Culture ×1.3 | DistrictPriority Preserve ×1.3 | DistrictPriority GovernmentPlaza ×1.3 | ResearchUnlock Regime ×1.3

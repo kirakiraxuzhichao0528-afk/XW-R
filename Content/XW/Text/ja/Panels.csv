@@ -406,54 +406,25 @@ PersonPanel.StopPreach,布教をやめる
 PersonPanel.TrialAt,試練に挑む：{Landmark}…
 PersonPanel.Unequip,外す
 PersonPanel.Unslot,外す
-PolicyPanel.AdoptCost,採用（金貨 {Gold}）
-PolicyPanel.AdoptFree,採用（無料）
 PolicyPanel.Choose,これを選ぶ
 PolicyPanel.Chosen,選択済み
 PolicyPanel.Close,閉じる（Esc）
-PolicyPanel.Counterpart,対応する AI の政体：{Name}
 PolicyPanel.CreedHeader,信条 · {God}の信条樹 · 国庫の信仰 {Faith}
 PolicyPanel.CreedNoGod,文明に主神がいないので、信条を選べない
 PolicyPanel.CreedRule,各段三つから一つ。選んだら替えられない
 PolicyPanel.Current,現行
-PolicyPanel.DecreeSlots,神勅枠：{Slots}
 PolicyPanel.FaithProgress,国庫の信仰 {Faith} / {Need}
-PolicyPanel.FirstGovernmentNotice,律令の研究を終えると、次の研究完了時に最初の神権政体へ自動で切り替わる
-PolicyPanel.FreeSwap,無料の入れ替え期間中：このターンは神勅も政体も無料で替えられる
-PolicyPanel.GovernmentTitle,{Name} · {Tier} 級
-PolicyPanel.Header,政令 · {Government} · 国庫の金貨 {Gold}
-PolicyPanel.InOtherSlot,すでに別の枠に差してある。同じカードは二枚差せない
-PolicyPanel.InSlot,枠 {Slot} に差してある
-PolicyPanel.InThisSlot,この枠に差してある
-PolicyPanel.InsertCost,この枠に差す（金貨 {Gold}）
-PolicyPanel.InsertFree,この枠に差す（無料）
 PolicyPanel.LayerChosen,この段は「{Creed}」を選択済み
 PolicyPanel.LayerEmpty,この段にはまだ内容がない
 PolicyPanel.LayerNeedFirst,契約の神啓と、国庫の信仰 ≥ {Faith} が必要
 PolicyPanel.LayerNeedRank,自国の誰かが{Rank}に達している必要がある
 PolicyPanel.LayerTitle,段 {Layer} · {Need} · {State}{Empty}
-PolicyPanel.Locked,未解放
-PolicyPanel.LordActive,{Title}のボーナスは今有効（主人公が首都にいる）
-PolicyPanel.LordInactive,{Title}のボーナスは今無効（主人公が首都にいない）
 PolicyPanel.NeedResearch,先に「{Node}」の研究が必要
 PolicyPanel.NoCovenant,契約の神啓をまだ研究していない
-PolicyPanel.NoDecreeSlots,今の政体には神勅枠がない
-PolicyPanel.NoGovernment,まだ政体がない
 PolicyPanel.RankNotReached,自国でまだ誰も達していない
-PolicyPanel.Scaled,主人公の{By} ×{Scale} → 実際 {Values}
-PolicyPanel.SlotOptions,「{Category}」枠に差せる神勅：
-PolicyPanel.Succession,継承：{Rule}
-PolicyPanel.SwapCost,空いた枠に神勅を差すのは無料。差してあるものの入れ替えと政体の変更は毎回金貨 {Gold}
 PolicyPanel.TabCreeds,信条
-PolicyPanel.TabDecrees,神勅
-PolicyPanel.TabGovernment,政体
-PolicyPanel.Theocracy,（神権）
 PolicyPanel.TopCreed,信条
 PolicyPanel.TopCreedAvailable,信条：選べる
-PolicyPanel.TopPolicy,政令
-PolicyPanel.TopPolicyEmptySlot,政令：空き枠あり
-PolicyPanel.TopPolicyFree,政令：無料で替えられる
-PolicyPanel.TurnsDelta,{Turns} ターン
 PolicyPanel.Unlocked,解放済み
 PromotePanel.Appeasements,鎮め物
 PromotePanel.BonusLater,（鎮め物を選ぶと表示）
@@ -498,7 +469,6 @@ StarChart.ButtonResearch,これを研究する
 StarChart.ButtonRoute,経路に加える
 StarChart.Close,閉じる（Esc）
 StarChart.CostLine,費用 {Cost} · 投入済み {Invested} · {Turns}
-StarChart.DecreeName,神勅：{Name}
 StarChart.Header,星位図 · 毎ターン 科学 {Science} · 文化 {Culture} · 神性 {Divinity}
 StarChart.Hint,ホイールで拡大縮小 · ドラッグで移動 · 星をクリックで詳細
 StarChart.Missing,不足：{Nodes}
@@ -513,15 +483,11 @@ StarChart.StateDone,研究済み
 StarChart.StateLocked,未解放
 StarChart.StateQueued,予約中
 StarChart.UnlockBuilding,建物：{Yields}
-StarChart.UnlockDecree,神勅（{Category}、主人公の{By}で増減）：{Text}
 StarChart.UnlockDistrict,区域：都市から 3 マス以内に置き、隣接ボーナスで産出する。上に建物を建てられる
 StarChart.UnlockEquipment,装備図面：「{Name}」を鍛造できる
-StarChart.UnlockGovernment,政体：政令枠 {Slots}
 StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる。産出 {Yields}
-StarChart.UnlockPolicy,政令：{Effect}
 StarChart.UnlockProject,区域プロジェクト：都市で継続して行う
 StarChart.UnlockRitual,儀式供犠：{Victims}を捧げられる。国庫の神性を使い、報いは {Reward}
-StarChart.UnlockTheocracy,神権政体：神勅枠 {Slots}。{Legacy}
 StarChart.UnlockWonder,構築神跡：{Yields}{Placement}
 StarChart.Unlocks,解放：{Items}
 StarChart.UnlocksHover,解放（カーソルを合わせると説明）：
@@ -617,3 +583,23 @@ Bargain.TermFavor,貸し：代行者が彼に一つ借りを作る
 Bargain.TermPromise,約束：終わったら都市に戻って休ませる
 Bargain.Accept,受け入れる
 Bargain.Decline,断る
+# 体制パネル（第 5 步 5b）
+PolicyPanel.TopRegime,体制
+PolicyPanel.TopRegimeAvailable,体制：選べる
+PolicyPanel.TabPolity,政体
+PolicyPanel.TabFaith,宗教体制
+PolicyPanel.RegimeHeader,{Kind}：{Name}
+PolicyPanel.NoRegime,まだない
+PolicyPanel.RegimeRule,体制を替えると {Turns} ターン冷却：その間は替えられず、その種類の体制の加算が止まる（初めての採用は数えない）
+PolicyPanel.RegimeCooling,体制変更の冷却 残り {Turns} ターン。その間は加算が止まる
+PolicyPanel.FirstPolityNotice,「律令」を研究すると最初の政体を採用できる
+PolicyPanel.FirstFaithNotice,「盟約」を研究すると最初の宗教体制を採用できる
+PolicyPanel.RegimeTitle,{Name}（{Era}）
+PolicyPanel.RegimeOrganization,組織：{Name}
+PolicyPanel.RegimeEntry,この系統の入口：別の系統から移るときはまずこれに替える
+PolicyPanel.SeatMonarch,君主：{Office}
+PolicyPanel.SeatGovernor,城主：{Office}
+PolicyPanel.SeatHead,教首：{Office}
+PolicyPanel.Adopt,採用
+PolicyPanel.NeedEra,世界が{Era}に入ると開放
+StarChart.UnlockRegime,{Kind}：{Summary}

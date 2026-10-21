@@ -1,0 +1,80 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "World/RegimeTypes.h"
+
+class FXWWorld;
+
+/**
+ * ============================================================================
+ * 体制的规则（重做落地第 5 步 5b，2026-10-21 用户定；政体卡、宗教体制卡）
+ * ============================================================================
+ *
+ * | 规则 | 内容 |
+ * | --- | --- |
+ * | 解锁 | 星位图有节点解锁它就要研完那个节点；没有节点提到的按时代开放（世界到了它的时代） |
+ * | 同一脉 | 直接换 |
+ * | 换到另一脉 | 先换成那一脉的入口（`bEntry`），满冷却才能换成那一脉的别的 |
+ * | 冷却（用户定甲 + 乙） | 换体制后 `SwitchCooldownTurns` 回合内不能再换、这一种体制的加成停掉；初次采用不算 |
+ * | 组织 | 采用时建体制的组织（元老院、王庭、神选者会……），记成关系网络「组织 → 文明」的「隶属」；同种组织一国一个，换体制时延续 |
+ * | 君主 | 坐镇首都：首都城主就是君主（关系网络职守「君主」，由 `XWGovernor` 随首都城主写） |
+ * | AI | 新体制可选时按君主的四维与性格打分（`AIRules.csv` 的 RegimeLean）；只换到更晚时代的体制，没有就留着 |
+ * | 玩家 | 第一个解锁的体制自动换上，以后玩家用指令「换体制」自己换 |
+ */
+namespace XWRegime
+{
+	// --- 表 ---
+
+	XWCORE_API const TArray<FRegimeDef>& GetAll();
+	XWCORE_API const FRegimeDef* Find(FName Id);
+	/** 这个体制这个座位的职位；没有返回 nullptr */
+	XWCORE_API const FRegimeOfficeDef* FindOffice(FName Regime, ERegimeSeat Seat, int32 Tier = 1);
+	// 保留：5d 方略页列出可选的方略与教义
+	XWCORE_API const TArray<FRegimeMethodDef>& GetMethods();
+	XWCORE_API const FRegimeMethodDef* FindMethod(FName Id);
+
+	// --- 读 ---
+
+	/** 现在的体制（冷却中也算）；没有返回 nullptr */
+	XWCORE_API const FRegimeDef* GetCurrent(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind);
+
+	/** 换体制的冷却还剩几回合（0 = 没在冷却） */
+	XWCORE_API int32 GetCooldownLeft(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind);
+
+	/** 加成生效的体制：冷却中返回 nullptr（加成停掉） */
+	XWCORE_API const FRegimeDef* GetActive(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind);
+
+	/** 这个文明解锁了它没有（节点或时代） */
+	XWCORE_API bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def);
+
+	/** 这个文明的这种组织（关系网络的组织 Id）；没有返回 INDEX_NONE */
+	XWCORE_API int32 GetOrganization(const FXWWorld& World, FCivilizationHandle Civ, FName OrganizationKind);
+
+	// --- 换 ---
+
+	XWCORE_API ERegimeChangeResult CanAdopt(const FXWWorld& World, FCivilizationHandle Civ, FName Id);
+
+	/** 换成这个体制：记冷却、建组织；不收费（用户定甲 + 乙：代价是冷却里加成停掉） */
+	XWCORE_API ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id);
+
+	// --- 方略与教义 ---
+
+	/** 能不能选这条：体制、时代对得上；同组空着，或选过的那条是更早时代的 */
+	XWCORE_API bool CanChooseMethod(const FXWWorld& World, FCivilizationHandle Civ, FName Method);
+	XWCORE_API bool ChooseMethod(FXWWorld& World, FCivilizationHandle Civ, FName Method);
+
+	// --- AI ---
+
+	/** AI 给这个体制打的分：君主（律令前是首都的开国者）的四维、性格 × `AIRules.csv` 的 RegimeLean 权重 */
+	XWCORE_API float ScoreForAI(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def);
+
+	/**
+	 * 研究结算之后调：AI 的文明按分挑体制、填空着的方略与教义；
+	 * 玩家的文明只在这一种还空着时自动换上第一个解锁的（以后由玩家自己换）。
+	 * @return 这一回合换了几种体制
+	 */
+	XWCORE_API int32 TickChoices(FXWWorld& World, FCivilizationHandle Civ);
+}

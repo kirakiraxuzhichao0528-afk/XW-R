@@ -72,14 +72,12 @@ enum class EUnlockType : uint8
 	Building,          // 建筑
 	Improvement,       // 改良设施（⏳ M5.2）
 	Unit,              // 单位（⏳ M7）
-	Government,        // 政体
-	PolicyCard,        // 政策卡
+	Regime,            // 体制（政体或宗教体制，第 5 步 5b）
 	SequenceRank,      // ⭐ 序列层级（⏳ M6）
 	Other,             // 规则或能力（文明6 的单位本事也并进这里）
 	Project,           // 区域项目（2026-09-26）
 	Wonder,            // 构筑神迹 = 人造奇观（2026-09-26）
 	Equipment,         // 装备图纸（2026-09-26）
-	DivineDecree,      // 神令（犹格文明的神权政体用，玩家介入 E-3a）
 
 	Num
 };

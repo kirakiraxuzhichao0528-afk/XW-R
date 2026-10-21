@@ -10,7 +10,6 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicySystem.h"
 #include "World/ImprovementTypes.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"

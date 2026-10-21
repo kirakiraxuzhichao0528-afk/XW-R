@@ -14,10 +14,8 @@
 #include "Progress/BoostDetector.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Era.h"
-#include "Progress/PolicyContent.h"
-#include "Progress/PolicyTypes.h"
 #include "Progress/ProgressTree.h"
-#include "World/Decrees.h"
+#include "World/Regime.h"
 #include "World/EquipmentTypes.h"
 #include "World/ImprovementTypes.h"
 #include "World/ProjectTypes.h"
@@ -118,20 +116,12 @@ namespace
 		case EUnlockType::Project:
 			if (const FProjectDef* D = XWProject::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Str(TEXT("StarChart.UnlockProject")); }
 			break;
-		case EUnlockType::Government:
-			if (const FGovernmentDef* D = XWPolicy::FindGovernment(U.Id))
+		case EUnlockType::Regime:   // 体制（5b）
+			if (const FRegimeDef* D = XWRegime::Find(U.Id))
 			{
 				Out.Name = D->DisplayName;
-				TArray<FString> Slots;
-				for (int32 S = 0; S < (int32)EPolicySlotType::Num; ++S) { if (D->SlotCounts[S] > 0) { Slots.Add(FString::Printf(TEXT("%s %d"), GetPolicySlotTypeName((EPolicySlotType)S), D->SlotCounts[S])); } }
-				Out.Text = XWText::Fmt(TEXT("StarChart.UnlockGovernment"), TEXT("Slots"), FText::FromString(FString::Join(Slots, TEXT(" · "))));
+				Out.Text = XWText::Fmt(TEXT("StarChart.UnlockRegime"), TEXT("Kind"), FText::FromString(GetRegimeKindName(D->Kind)), TEXT("Summary"), FText::FromString(D->Summary));
 			}
-			break;
-		case EUnlockType::PolicyCard:
-			if (const FPolicyCardDef* D = XWPolicy::FindCard(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockPolicy"), TEXT("Effect"), FText::FromString(D->Effect)); }
-			break;
-		case EUnlockType::DivineDecree:   // 神令（E-3a）
-			if (const FDecreeDef* D = XWDecrees::Find(U.Id)) { Out.Name = XWText::Fmt(TEXT("StarChart.DecreeName"), TEXT("Name"), FText::FromString(D->Name)); Out.Text = XWText::Fmt(TEXT("StarChart.UnlockDecree"), TEXT("Category"), FText::FromString(GetPolicySlotTypeName(D->Category)), TEXT("By"), FText::FromString(GetDecreeScaleName(D->ScaleBy)), TEXT("Text"), FText::FromString(D->Text)); }
 			break;
 		case EUnlockType::Equipment:
 			if (const FEquipmentDef* D = XWEquipment::Find(U.Id)) { Out.Name = D->Name; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockEquipment"), TEXT("Name"), FText::FromString(D->Name)); }
@@ -159,26 +149,11 @@ namespace
 void XWStarChart::GetUnlocks(const FXWWorld& World, FName NodeId, TArray<FXWStarUnlock>& Out)
 {
 	Out.Reset();
-	const bool bPlayer = XWYogStart::FindYogCivilization(World).IsSet();
 	if (const FProgressNode* Node = World.GetTrees().FindNode(NodeId))
 	{
 		for (const FProgressUnlock& U : Node->Unlocks)
 		{
-			if (U.Type == EUnlockType::PolicyCard && bPlayer) { continue; }   // 犹格文明用神令，AI 的政令对玩家不列（E-3b）
 			FXWStarUnlock Item = DescribeUnlock(U);
-			if (U.Type == EUnlockType::Government && bPlayer)   // 对玩家写对应的神权政体（E-3b）
-			{
-				for (const FGovernmentDef& G : XWPolicy::GetGovernments())
-				{
-					if (G.bTheocracy && G.Counterpart == U.Id)
-					{
-						Item.Name = G.DisplayName;
-						TArray<FString> Slots;
-						for (int32 T = 0; T < (int32)EPolicySlotType::Num; ++T) { if (G.SlotCounts[T] > 0) { Slots.Add(FString::Printf(TEXT("%s %d"), GetPolicySlotTypeName((EPolicySlotType)T), G.SlotCounts[T])); } }
-						Item.Text = XWText::Fmt(TEXT("StarChart.UnlockTheocracy"), TEXT("Slots"), FText::FromString(FString::Join(Slots, TEXT(" · "))), TEXT("Legacy"), FText::FromString(G.Legacy));
-					}
-				}
-			}
 			Out.Add(Item);
 		}
 	}

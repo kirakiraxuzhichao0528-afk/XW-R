@@ -15,7 +15,6 @@
 #include "World/Monsters.h"
 #include "World/Diplomacy.h"
 #include "World/Commands.h"
-#include "World/Decrees.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -234,15 +233,14 @@ namespace
 		FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const bool bPlayer = World.IsPlayerControlled(CivHandle);
-		const float Mult = 1.0f + XWDecrees::GetEffect(World, CivHandle, TEXT("OracleRewardPercent")) / 100.0f;   // 神令 · 神谕宽限（E-3a）
 		TArray<FString> Parts;
 		for (const FOracleRewardLine& R : Def.Rewards)
 		{
 			switch (R.Kind)
 			{
 			case EOracleReward::TreasuryDivinity:
-				Civ->Treasury.Values[(int32)EYieldType::Divinity] += R.Amount * Mult;
-				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(R.Amount * Mult)));
+				Civ->Treasury.Values[(int32)EYieldType::Divinity] += R.Amount;
+				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(R.Amount)));
 				break;
 			case EOracleReward::ResearchPush:
 			{
@@ -254,9 +252,9 @@ namespace
 					if (!Def2) { continue; }
 					const float Cost = XWProgress::GetEffectiveCost(*Def2, Civ->Progress, World.ProgressParams, (int32)XWEra::GetEra(World));
 					float& Invested = Civ->Progress.Invested.FindOrAdd(Node);
-					Invested = FMath::Min(Cost, Invested + Cost * R.Amount * Mult);   // 推满了等下一次投燃料时研完
+					Invested = FMath::Min(Cost, Invested + Cost * R.Amount);   // 推满了等下一次投燃料时研完
 				}
-				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardResearch"), TEXT("Percent"), XWText::Num(R.Amount * Mult * 100.0f)));
+				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardResearch"), TEXT("Percent"), XWText::Num(R.Amount * 100.0f)));
 				break;
 			}
 			case EOracleReward::AdamChild:
@@ -457,7 +455,7 @@ namespace
 		const int32 Turn = World.GetCurrentTurn();
 		Hand.Card = Def.Id;
 		Hand.DealtTurn = Turn;
-		const int32 Days = Def.Deadline + FMath::RoundToInt(XWDecrees::GetEffect(World, Civ, TEXT("OracleDeadlineBonus")));   // 神令 · 神谕宽限（E-3a）
+		const int32 Days = Def.Deadline;
 		Hand.Deadline = Turn + Days - 1;
 		Hand.Progress = 0;
 		Hand.LastDrawn[(int32)Def.Theme] = Turn;

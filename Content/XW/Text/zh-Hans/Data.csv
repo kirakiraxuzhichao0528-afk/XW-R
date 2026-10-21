@@ -509,8 +509,6 @@ PlayerEvents.Promote.Name,能晋升
 PlayerEvents.Promote.Text,「{Subject}」能晋升了
 PlayerEvents.Creed.Name,信条可选
 PlayerEvents.Creed.Text,有新一层信条可以选
-PlayerEvents.PolicySwap.Name,免费换政令
-PlayerEvents.PolicySwap.Text,刚解锁了新政体或政令：这一回合换政令卡、换政体都免费
 PlayerEvents.Omen.Name,预兆
 PlayerEvents.Omen.Text,预兆：{Subject}
 PlayerEvents.AdamOffer.Name,亚当能再孕育
@@ -614,25 +612,6 @@ Oracles.Oracle.Crusade.Words,去讨伐附近的巢穴，把巢母献给我。
 Oracles.Oracle.Purge.Name,清洗
 Oracles.Oracle.Purge.Words,有人在信着别的神，献一个这样的人给我。
 
-# DivineDecrees.csv
-DivineDecrees.Decree.Harvest.Name,神赐丰收
-DivineDecrees.Decree.Harvest.Text,城 +3 食物
-DivineDecrees.Decree.Craft.Name,神工之手
-DivineDecrees.Decree.Craft.Text,城 +3 生产力
-DivineDecrees.Decree.Fertility.Name,神佑繁衍
-DivineDecrees.Decree.Fertility.Text,人口增长所需食物 −20%
-DivineDecrees.Decree.BelieverLabor.Name,信徒劳作
-DivineDecrees.Decree.BelieverLabor.Text,城里每个信犹格的市民 +0.5 生产力
-DivineDecrees.Decree.DivineFlow.Name,神性涌流
-DivineDecrees.Decree.DivineFlow.Text,首都 +4 神性
-DivineDecrees.Decree.BelieverOffering.Name,信徒供奉
-DivineDecrees.Decree.BelieverOffering.Text,城里每个信犹格的市民 +0.5 神性
-DivineDecrees.Decree.FrugalRite.Name,祭礼从简
-DivineDecrees.Decree.FrugalRite.Text,仪式献祭每回合花的国库神性 −25%
-DivineDecrees.Decree.OracleGrace.Name,神谕宽限
-DivineDecrees.Decree.OracleGrace.Text,神谕期限 +3 回合，完成时国库神性与在研推进奖励 +25%
-DivineDecrees.Decree.GateShade.Name,门扉余荫
-DivineDecrees.Decree.GateShade.Text,主角能力冷却 −1 回合（最少 1 回合）
 
 # PersonalityQuestions.csv
 PersonalityQuestions.te_1.Prompt,权衡选项时，你优先看客观标准和可衡量的结果，而不是个人感受。
@@ -786,44 +765,7 @@ Palettes.Hair.BA925A.Name,亚麻
 Palettes.Hair.D8B46C.Name,金
 Palettes.Hair.A44A26.Name,红
 
-# Policies.json governments
-Governments.Gov.Tribe.Name,部族
-Governments.Gov.Tribe.CapitalLordTitle,族长
-Governments.Gov.Tribe.OtherLordTitle,头人
-Governments.Gov.Tribe.Legacy,族长：首都 +1 生产力（按力量）；头人：本城的人对本国认同每年 +2（按力量）
-Governments.Gov.Shaman.Name,巫祝部族
-Governments.Gov.Shaman.CapitalLordTitle,大巫
-Governments.Gov.Shaman.Legacy,大巫（主角人在首都时）：首都 +1 生产力（按力量）、+1 神性（按智力）；城主空缺时由城里信本国主神、神性最高的人接任（神选）
 
-# Policies.json cards
-Policies.Card.GodKing.Name,天赋王权
-Policies.Card.GodKing.Effect,首都 +1 金币 +1 信仰（按智力）
-Policies.Card.UrbanPlanning.Name,城镇建设
-Policies.Card.UrbanPlanning.Effect,每座城 +1 生产力（按该城城主智力）
-Policies.Card.Discipline.Name,猎兽经验
-Policies.Card.Discipline.Effect,所有人对中立单位的伤害 +10%（按力量）—— 等中立单位
-Policies.Card.Survey.Name,寻宝向导
-Policies.Card.Survey.Effect,所有人探查秘藏神启标的少花 1 回合（按智力）—— 等挖宝
-Policies.Card.Ilkum.Name,徭役
-Policies.Card.Ilkum.Effect,本城领土上每处改良 +1 生产力（按该城城主智力）
-Policies.Card.Agoge.Name,武艺训练
-Policies.Card.Agoge.Effect,所有人近战、远射攻击 +10%（按力量）—— 等战斗重构
-Policies.Card.Caravansaries.Name,商队驿站
-Policies.Card.Caravansaries.Effect,每条从本城出发的商路 +2 金币（按该城城主智力）
-Policies.Card.MaritimeIndustries.Name,划船技术
-Policies.Card.MaritimeIndustries.Effect,所有人水上移动力 +1（按力量）—— 等涉水
-Policies.Card.Maneuver.Name,快步行军
-Policies.Card.Maneuver.Effect,用突袭系武器的人移动力 +1（按力量）—— 等装备
-Policies.Card.ForcedLabor.Name,集中人力
-Policies.Card.ForcedLabor.Effect,城内建构筑神迹生产力 +15%（按该城城主智力）—— 等构筑神迹
-Policies.Card.Conscription.Name,征兵制
-Policies.Card.Conscription.Effect,每人维护费 −1 金币（按力量）
-Policies.Card.LandSurveyors.Name,丈量土地
-Policies.Card.LandSurveyors.Effect,本城买地块便宜 20%（按该城城主智力）
-Policies.Card.Colonization.Name,扶持新城
-Policies.Card.Colonization.Effect,新城建成后前 10 回合，城主加成翻倍（回合数按力量）
-Policies.Card.Limitanei.Name,驻军守城
-Policies.Card.Limitanei.Effect,城里有守军时，本城的人对本国认同每年 +4（按该城城主力量）
 
 # ProgressTree.json nodes
 ProgressTree.Root.PrimalWorship.Name,原始崇拜
@@ -1078,3 +1020,50 @@ Statuses.FirstAid.Name,急救
 Statuses.Lifesteal.Name,吸血
 Statuses.Cleanse.Name,净化
 Statuses.Dispel.Name,驱散
+# Regimes.csv / RegimeOffices.csv（第 5 步 5b：政体与宗教体制）
+Regimes.Polity.Elders.Name,长老议事制
+Regimes.Polity.Elders.Summary,每座城的城主都是长老，由选举产生，开国者是第一位长老。现在：首席长老让首都 +1 生产力，各城长老让本城的人对本国认同每年 +2（都按力量）
+Regimes.Polity.Abdication.Name,禅让制
+Regimes.Polity.Abdication.Summary,首都城主是君王，由君王禅让给继任者。现在：君王让首都 +1 生产力，城主让本城的人对本国认同每年 +2（都按力量）
+Regimes.Polity.Feudal.Name,世袭封建君主制
+Regimes.Polity.Feudal.Summary,君王世袭，分封诸侯国，诸侯王在自己的领地里有加成（加成还没定）
+Regimes.Polity.DivineRight.Name,神授君主制
+Regimes.Polity.DivineRight.Summary,中央集权、政教合一、君权神授，王在王都对全国辐射加成（加成还没定）
+Regimes.Polity.Assembly.Name,选举议会制
+Regimes.Polity.Assembly.Summary,元老院推举执政官，每座分城选出一位元老兼任城主（加成还没定）
+Regimes.Polity.Nobility.Name,世袭贵族制
+Regimes.Polity.Nobility.Summary,贵族世袭自己的城与下属城，加成只在自己的领地生效（加成还没定）
+Regimes.Faith.ClanRite.Name,族祭制
+Regimes.Faith.ClanRite.Summary,每个家族祭自己的神，族长就是主祭（加成还没定）
+Regimes.Faith.Chosen.Name,神选制
+Regimes.Faith.Chosen.Summary,神注视谁，谁就是神的代言人；注视度最高的是大神选者（加成还没定）
+Regimes.Faith.StateCult.Name,国教制
+Regimes.Faith.StateCult.Summary,王族的祭祀升格为国家的祭祀，君主兼任最高主祭（加成还没定）
+Regimes.Faith.PriestHouses.Name,世袭神职制
+Regimes.Faith.PriestHouses.Summary,几个神官家族世代掌管祭祀，分管各城（加成还没定）
+Regimes.Faith.Papacy.Name,教廷制
+Regimes.Faith.Papacy.Summary,独立于君主的教会，神职推举教宗（加成还没定）
+Regimes.Faith.Orders.Name,修会制
+Regimes.Faith.Orders.Summary,没有统一的教首，几个修会并立，各自培养非凡者（加成还没定）
+Offices.ChiefElder.Name,首席长老
+Offices.Elder.Name,长老
+Offices.King.Name,君王
+Offices.CityLord.Name,城主
+Offices.Consul.Name,执政官
+Offices.Senator.Name,元老
+Offices.FirstNoble.Name,首席贵族
+Offices.NobleHead.Name,贵族家主
+Offices.ClanPriest.Name,族长兼主祭
+Offices.GrandChosen.Name,大神选者
+Offices.HighPriest.Name,最高主祭
+Offices.PriestHouseHead.Name,神官家主
+Offices.Pope.Name,教宗
+Offices.GrandMaster.Name,大团长
+RegimeOrganizations.Senate.Name,元老院
+RegimeOrganizations.Court.Name,王庭
+RegimeOrganizations.ChosenCircle.Name,神选者会
+RegimeOrganizations.CourtPriesthood.Name,宫廷祭祀
+RegimeOrganizations.Church.Name,教廷
+RegimeOrganizations.Order.Name,修会
+Regime.OrganizationName,{Civ}{Organization}
+RelationKinds.OrganOf.Name,隶属

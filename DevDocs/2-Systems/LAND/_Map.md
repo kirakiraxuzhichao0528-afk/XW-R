@@ -33,10 +33,7 @@ flowchart LR
   LAND_MapGen["地图生成<br/>LAND.MapGen"]
   LAND_Monsters["怪物<br/>LAND.Monsters"]
   LAND_Posts["建筑岗位<br/>LAND.Posts"]
-  subgraph G_LAND_Progress["星位图"]
-    LAND_Progress["星位图<br/>LAND.Progress"]
-    LAND_Policy["政体与政令<br/>LAND.Policy"]
-  end
+  LAND_Progress["星位图<br/>LAND.Progress"]
   LAND_Resources["资源<br/>LAND.Resources"]
   subgraph G_LAND_Tile["地块"]
     LAND_Tile["地块<br/>LAND.Tile"]
@@ -44,6 +41,10 @@ flowchart LR
   end
   LAND_Wonders["构筑神迹<br/>LAND.Wonders"]
   LAND_Yields["产出<br/>LAND.Yields"]
+  LAND_Progress --> LAND_Government
+  LAND_Government -.-> X_YOG
+  LAND_Government --> LAND_Governor
+  X_YOG(("YOG"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
@@ -57,7 +58,6 @@ flowchart LR
   class LAND_Governor redo
   class LAND_Improvements redo
   class LAND_Monsters redo
-  class LAND_Policy drop
   class LAND_Production redo
   class LAND_Progress redo
   class LAND_Projects drop

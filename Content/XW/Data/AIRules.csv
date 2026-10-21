@@ -1,13 +1,12 @@
-﻿# 规则兜底的权重与阈值（AI 第 c 步起）。规则见 docs/基地/1-规格/14-AI与指令.md「规则兜底」。Kind 与 Key 都写英文 Id（日语版 T-1b）。Kind：ResearchUnlock 研究解锁（Key 填解锁种类 Id：District / Building / Improvement / Unit / Government / PolicyCard / SequenceRank / Other / Project / Wonder / Equipment）、ResearchBonus 研究加分（Key 填解锁的 Id，在种类分之外再加）、YieldWeight 产出权重（Key 填产出 Id）、DistrictPriority 排产区域（Key 填区域 Id：HolySite 等）、CreedDirection 信条方向（Key 填 Output / City / Faith）、Threshold 阈值（Key 见下，Note 写了中文含义）。各文明第一版都用这一份（用户 2026-10-04 定）
+﻿# 规则兜底的权重与阈值（AI 第 c 步起）。规则见 docs/基地/1-规格/14-AI与指令.md「规则兜底」。Kind 与 Key 都写英文 Id（日语版 T-1b）。Kind：ResearchUnlock 研究解锁（Key 填解锁种类 Id：District / Building / Improvement / Unit / Regime / SequenceRank / Other / Project / Wonder / Equipment）、ResearchBonus 研究加分（Key 填解锁的 Id，在种类分之外再加）、YieldWeight 产出权重（Key 填产出 Id）、DistrictPriority 排产区域（Key 填区域 Id：HolySite 等）、CreedDirection 信条方向（Key 填 Output / City / Faith）、Threshold 阈值（Key 见下，Note 写了中文含义）、RegimeLean 挑体制（Key 填「体制 Id.因素」，因素是君主的四维 Strength / Endurance / Intelligence / Agility 或八维 Ni / Ne / Si / Se / Ti / Te / Fi / Fe；分 = 权重 × 四维 ÷ 12 或八维 ÷ 50 之和，第 5 步 5b）。各文明第一版都用这一份（用户 2026-10-04 定）
 Kind,Key,Value,Note
 ResearchUnlock,District,3,研究：解锁一种区域
-ResearchUnlock,Government,3,研究：解锁一种政体
+ResearchUnlock,Regime,3,研究：解锁一种体制（政体或宗教体制）
 ResearchUnlock,SequenceRank,3,研究：解锁一阶序列
 ResearchUnlock,Building,2,研究：解锁一种建筑
 ResearchUnlock,Improvement,2,研究：解锁一种改良
 ResearchUnlock,Project,2,研究：解锁一种区域项目
 ResearchUnlock,Wonder,1,研究：解锁一座构筑神迹
-ResearchUnlock,PolicyCard,1,研究：解锁一张政令卡
 ResearchUnlock,Equipment,1,研究：解锁一种装备
 ResearchUnlock,Other,1,研究：解锁一条规则或能力
 ResearchUnlock,Unit,0,研究：本作没有可生产的单位
@@ -95,3 +94,27 @@ Threshold,DigestEntries,5,大模型（g6c / 编年史 C3）：本国局面后面
 Threshold,MemoryMaxChars,40,大模型（g6c / 编年史 C3）：记忆里做了什么、理由、心理活动各截到几个字（用户 2026-10-06 定 40）
 Threshold,MaxStoryRoutes,6,大模型（玩家介入 A-3i）：问剧情选哪条路线时最多列几条（沿跳页展开的每次抉择的组合，按表里的先后）；只有一条路线的剧情不问，当场选
 Threshold,PrayerReserveMultiple,2,王 / 城主（玩家介入 D-2c）：国库神性 ≥ 祈愿全程花费 × 这个倍数才祈愿，不够就血饲（血饲回国库）
+RegimeLean,Polity.Elders.Intelligence,1,王挑政体：长老议事制偏信仰与众议（智力、外倾情感 Fe）
+RegimeLean,Polity.Elders.Fe,1,同上
+RegimeLean,Polity.Abdication.Strength,1,王挑政体：禅让制偏军事与强王（力量、外倾思考 Te）
+RegimeLean,Polity.Abdication.Te,1,同上
+RegimeLean,Polity.Feudal.Strength,1,王挑政体：世袭封建偏军事与传统（力量、内倾实感 Si）
+RegimeLean,Polity.Feudal.Si,1,同上
+RegimeLean,Polity.DivineRight.Te,1,王挑政体：神授君主制偏集权与神启（外倾思考 Te、内倾直觉 Ni）
+RegimeLean,Polity.DivineRight.Ni,1,同上
+RegimeLean,Polity.Assembly.Intelligence,1,王挑政体：选举议会制偏众议（智力、外倾情感 Fe）
+RegimeLean,Polity.Assembly.Fe,1,同上
+RegimeLean,Polity.Nobility.Si,1,王挑政体：世袭贵族制偏家族与传统（内倾实感 Si、内倾情感 Fi）
+RegimeLean,Polity.Nobility.Fi,1,同上
+RegimeLean,Faith.ClanRite.Si,1,王挑宗教体制：族祭制偏传统与族人（内倾实感 Si、外倾情感 Fe）
+RegimeLean,Faith.ClanRite.Fe,1,同上
+RegimeLean,Faith.Chosen.Ni,1,王挑宗教体制：神选制偏神启（内倾直觉 Ni、智力）
+RegimeLean,Faith.Chosen.Intelligence,1,同上
+RegimeLean,Faith.StateCult.Te,1,王挑宗教体制：国教制偏国家统摄（外倾思考 Te、内倾实感 Si）
+RegimeLean,Faith.StateCult.Si,1,同上
+RegimeLean,Faith.PriestHouses.Si,1,王挑宗教体制：世袭神职制偏家族（内倾实感 Si、内倾情感 Fi）
+RegimeLean,Faith.PriestHouses.Fi,1,同上
+RegimeLean,Faith.Papacy.Ni,1,王挑宗教体制：教廷制偏神启与教众（内倾直觉 Ni、外倾情感 Fe）
+RegimeLean,Faith.Papacy.Fe,1,同上
+RegimeLean,Faith.Orders.Ni,1,王挑宗教体制：修会制偏修行与钻研（内倾直觉 Ni、内倾思考 Ti）
+RegimeLean,Faith.Orders.Ti,1,同上

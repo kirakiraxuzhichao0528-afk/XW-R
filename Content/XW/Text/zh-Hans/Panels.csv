@@ -413,54 +413,25 @@ PersonPanel.TrialAt,闯关：{Landmark}…
 PersonPanel.Unequip,脱
 PersonPanel.Unslot,卸
 
-PolicyPanel.AdoptCost,采用（{Gold} 金币）
-PolicyPanel.AdoptFree,采用（免费）
 PolicyPanel.Choose,选这条
 PolicyPanel.Chosen,已选
 PolicyPanel.Close,关闭（Esc）
-PolicyPanel.Counterpart,对应 AI 政体：{Name}
 PolicyPanel.CreedHeader,信条 · {God}的信条树 · 国库信仰 {Faith}
 PolicyPanel.CreedNoGod,文明没有主神，点不了信条
 PolicyPanel.CreedRule,每层三选一，选定不能换
 PolicyPanel.Current,现行
-PolicyPanel.DecreeSlots,神令槽：{Slots}
 PolicyPanel.FaithProgress,国库信仰 {Faith} / {Need}
-PolicyPanel.FirstGovernmentNotice,研完律令后，下一次研究结算时自动换上第一个神权政体
-PolicyPanel.FreeSwap,免费换卡窗口开着：这回合换神令、换政体都免费
-PolicyPanel.GovernmentTitle,{Name} · {Tier} 级
-PolicyPanel.Header,政令 · {Government} · 国库金币 {Gold}
-PolicyPanel.InOtherSlot,已经插在别的槽，同一张不能插两份
-PolicyPanel.InSlot,插在槽 {Slot}
-PolicyPanel.InThisSlot,插在这个槽
-PolicyPanel.InsertCost,插进这个槽（{Gold} 金币）
-PolicyPanel.InsertFree,插进这个槽（免费）
 PolicyPanel.LayerChosen,这一层已选「{Creed}」
 PolicyPanel.LayerEmpty,这一层还没有内容
 PolicyPanel.LayerNeedFirst,要契约神启、国库信仰 ≥ {Faith}
 PolicyPanel.LayerNeedRank,要本国有人到过{Rank}
 PolicyPanel.LayerTitle,层 {Layer} · {Need} · {State}{Empty}
-PolicyPanel.Locked,还没解锁
-PolicyPanel.LordActive,{Title}加成现在生效（主角在首都）
-PolicyPanel.LordInactive,{Title}加成现在不生效（主角不在首都）
 PolicyPanel.NeedResearch,要先研究「{Node}」
 PolicyPanel.NoCovenant,还没研究契约神启
-PolicyPanel.NoDecreeSlots,现在的政体没有神令槽
-PolicyPanel.NoGovernment,还没有政体
 PolicyPanel.RankNotReached,本国还没人到过
-PolicyPanel.Scaled,按主角{By} ×{Scale} → 实际 {Values}
-PolicyPanel.SlotOptions,能插进「{Category}」槽的神令：
-PolicyPanel.Succession,继承：{Rule}
-PolicyPanel.SwapCost,往空槽插神令免费；换掉插着的、换政体每次 {Gold} 金币
 PolicyPanel.TabCreeds,信条
-PolicyPanel.TabDecrees,神令
-PolicyPanel.TabGovernment,政体
-PolicyPanel.Theocracy,（神权）
 PolicyPanel.TopCreed,信条
 PolicyPanel.TopCreedAvailable,信条：可选
-PolicyPanel.TopPolicy,政令
-PolicyPanel.TopPolicyEmptySlot,政令：有空槽
-PolicyPanel.TopPolicyFree,政令：可免费换
-PolicyPanel.TurnsDelta,{Turns} 回合
 PolicyPanel.Unlocked,已解锁
 
 PromotePanel.Appeasements,安抚物
@@ -507,7 +478,6 @@ StarChart.ButtonResearch,研究这个
 StarChart.ButtonRoute,排进路线
 StarChart.Close,关闭（Esc）
 StarChart.CostLine,造价 {Cost} · 已投 {Invested} · {Turns}
-StarChart.DecreeName,神令：{Name}
 StarChart.Header,星位图 · 每回合 科技 {Science} · 文化 {Culture} · 神性 {Divinity}
 StarChart.Hint,滚轮缩放 · 拖动平移 · 点星点看详情
 StarChart.Missing,缺：{Nodes}
@@ -522,15 +492,11 @@ StarChart.StateDone,研完
 StarChart.StateLocked,锁着
 StarChart.StateQueued,排着
 StarChart.UnlockBuilding,建筑：{Yields}
-StarChart.UnlockDecree,神令（{Category}，按主角{By}缩放）：{Text}
 StarChart.UnlockDistrict,区域：放在城周 3 格以内，按相邻加成给产出，上面可以盖建筑
 StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」
-StarChart.UnlockGovernment,政体：政令槽 {Slots}
 StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yields}
-StarChart.UnlockPolicy,政令：{Effect}
 StarChart.UnlockProject,区域项目：在城里挂着做
 StarChart.UnlockRitual,仪式献祭：能献 {Victims}；花国库神性，回报 {Reward}
-StarChart.UnlockTheocracy,神权政体：神令槽 {Slots}；{Legacy}
 StarChart.UnlockWonder,构筑神迹：{Yields}{Placement}
 StarChart.Unlocks,解锁：{Items}
 StarChart.UnlocksHover,解锁（悬停看说明）：
@@ -627,3 +593,23 @@ Bargain.TermFavor,人情：代行者欠他一次
 Bargain.TermPromise,承诺：事后让他回城休养
 Bargain.Accept,答应
 Bargain.Decline,不答应
+# 体制面板（第 5 步 5b）
+PolicyPanel.TopRegime,体制
+PolicyPanel.TopRegimeAvailable,体制：可选
+PolicyPanel.TabPolity,政体
+PolicyPanel.TabFaith,宗教体制
+PolicyPanel.RegimeHeader,{Kind}：{Name}
+PolicyPanel.NoRegime,还没有
+PolicyPanel.RegimeRule,换体制后冷却 {Turns} 回合：这期间不能再换，这一种体制的加成停掉（第一次采用不算）
+PolicyPanel.RegimeCooling,换体制的冷却还剩 {Turns} 回合，这期间加成停掉
+PolicyPanel.FirstPolityNotice,研究「律令」后就能采用第一个政体
+PolicyPanel.FirstFaithNotice,研究「盟约」后就能采用第一个宗教体制
+PolicyPanel.RegimeTitle,{Name}（{Era}）
+PolicyPanel.RegimeOrganization,组织：{Name}
+PolicyPanel.RegimeEntry,这一脉的入口：从别的脉换过来要先换成它
+PolicyPanel.SeatMonarch,君主：{Office}
+PolicyPanel.SeatGovernor,城主：{Office}
+PolicyPanel.SeatHead,教首：{Office}
+PolicyPanel.Adopt,采用
+PolicyPanel.NeedEra,世界进入{Era}后开放
+StarChart.UnlockRegime,{Kind}：{Summary}

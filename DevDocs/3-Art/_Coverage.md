@@ -45,14 +45,13 @@
 | [LAND.Diplomacy](../2-Systems/LAND/外交.md) | LAND | 在跑 | 重做 | [UI.DealTable](UI/谈判桌.md)、[UI.DiploPanel](UI/外交面板.md) | — |  |
 | [LAND.Districts](../2-Systems/LAND/区域与建筑.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Family](../2-Systems/LAND/家族.md) | LAND | 部分 | 重做 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
-| [LAND.Government](../2-Systems/LAND/政体.md) | LAND | 未做 | 重做 | — | — |  |
+| [LAND.Government](../2-Systems/LAND/政体.md) | LAND | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [LAND.Governor](../2-Systems/LAND/王与城主.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/LAND/改良.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Landmarks](../2-Systems/LAND/神迹.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Loyalty](../2-Systems/LAND/倒戈.md) | LAND | 部分 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [LAND.MapGen](../2-Systems/LAND/地图生成.md) | LAND | 在跑 | 保留 | [UI.NewGameWizard](UI/开局向导.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.Monsters](../2-Systems/LAND/怪物.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
-| [LAND.Policy](../2-Systems/LAND/政体与政令.md) | LAND | 在跑 | 删除 | [UI.PolicyPanel](UI/政令面板.md) | — | 系统要删，界面要连带改 |
 | [LAND.Posts](../2-Systems/LAND/建筑岗位.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Production](../2-Systems/LAND/生产.md) | LAND | 在跑 | 重做 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [LAND.Progress](../2-Systems/LAND/星位图.md) | LAND | 在跑 | 重做 | [UI.StarChart](UI/星位图.md) | — |  |
@@ -74,11 +73,10 @@
 | [YOG.Oracles](../2-Systems/YOG/神谕.md) | YOG | 在跑 | 重做 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — |  |
 | [YOG.OuterGods](../2-Systems/YOG/外神.md) | YOG | 在跑 | 重做 | — | — | 没有界面展示 |
 | [YOG.Reason](../2-Systems/YOG/理性池.md) | YOG | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
-| [YOG.Religion](../2-Systems/YOG/宗教体制.md) | YOG | 未做 | 重做 | — | — |  |
+| [YOG.Religion](../2-Systems/YOG/宗教体制.md) | YOG | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [YOG.Wandering](../2-Systems/YOG/游荡.md) | YOG | 在跑 | 删除 | — | — | 没有界面展示 |
 | [YOG.YogStart](../2-Systems/YOG/犹格开局.md) | YOG | 在跑 | 保留 | [UI.AdamChildPicker](UI/亚当之子选人卡.md)、[UI.CapitalPicker](UI/选首都.md) | — |  |
 | [AGENT.Appeasement](../2-Systems/AGENT/安抚物.md) | AGENT | 在跑 | 保留 | — | — | 没有界面展示 |
-| [AGENT.Decrees](../2-Systems/AGENT/神令.md) | AGENT | 在跑 | 删除 | [UI.PolicyPanel](UI/政令面板.md) | — | 系统要删，界面要连带改 |
 | [AGENT.Equipment](../2-Systems/AGENT/装备与打造.md) | AGENT | 在跑 | 重做 | [UI.CraftPanel](UI/打造弹窗.md) | — |  |
 | [AGENT.Exploration](../2-Systems/AGENT/探索.md) | AGENT | 未做 | 重做 | — | — |  |
 | [AGENT.Obedience](../2-Systems/AGENT/听令.md) | AGENT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md) | — |  |

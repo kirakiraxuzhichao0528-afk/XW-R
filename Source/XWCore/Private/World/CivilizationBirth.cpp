@@ -3,6 +3,7 @@
 #include "World/CivilizationBirth.h"
 #include "World/Stances.h"
 #include "World/Network.h"
+#include "World/Governor.h"
 #include "World/WorldMap.h"
 #include "World/BattleState.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -395,6 +396,7 @@ int32 TickOccupation(FXWWorld& World)
 				}
 			}
 			City->bIsCapital = !bOwnerHasCapital;
+			XWGovernor::SyncMonarch(World, NewOwner);   // 君主坐镇首都（5b）
 
 			const FCivilization* Civ = World.GetEntities().FindCivilization(NewOwner);
 			UE_LOG(LogTemp, Log,

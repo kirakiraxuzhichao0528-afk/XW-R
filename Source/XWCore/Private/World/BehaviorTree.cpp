@@ -410,7 +410,7 @@ void RegisterDecisionHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
 
 const TArray<FString>& GetDecisionWhenValues()
 {
-	static const TArray<FString> Values = { TEXT("Never"), TEXT("HasCandidates"), TEXT("DiplomacyEventOrPeriodic"), TEXT("QueueEmptyOrCityEvent"), TEXT("Periodic"), TEXT("BattleChanged"), TEXT("Idle"), TEXT("EveryFewTurns"), TEXT("NewPolicies"), TEXT("HasStory") };
+	static const TArray<FString> Values = { TEXT("Never"), TEXT("HasCandidates"), TEXT("DiplomacyEventOrPeriodic"), TEXT("QueueEmptyOrCityEvent"), TEXT("Periodic"), TEXT("BattleChanged"), TEXT("Idle"), TEXT("EveryFewTurns"), TEXT("HasStory") };
 	return Values;
 }
 

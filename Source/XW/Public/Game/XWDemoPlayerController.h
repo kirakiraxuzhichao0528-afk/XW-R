@@ -196,11 +196,10 @@ public:
 	void OpenStarChartForDev() { OpenStarChart(3); }
 	/** 献祭与神谕面板（玩家介入 D-6b）：开发命令 `XW.Oracle 开` 用 */
 	void OpenOraclePanel();
-	/** 政令面板（玩家介入 E-3b）：Page 0 神令 · 1 政体 · 2 信条（E-3c）；开发命令 `XW.Policy 开` 也用 */
+	/** 体制面板（玩家介入 E-3b；5b 起）：Page 0 政体 · 1 宗教体制 · 2 信条（E-3c）；开发命令 `XW.Policy open` 也用 */
 	void OpenPolicyPanel(int32 Page = 0);
 	/** 开发命令照面板操作（E-3b）：切页、点第几个槽、点哪张神令 / 哪个政体（Id 或名字） */
 	void SetPolicyPageForDev(int32 Page) { OnPolicyPage(Page); }
-	void ClickPolicySlotForDev(int32 SlotView) { RefreshPolicyPanel(true); OnPolicySlot(SlotView); }
 	bool ClickPolicyChoiceForDev(const FString& IdOrName);
 	/** 面板现在的内容写成几行（开发命令 `XW.Policy` 打印） */
 	FString DescribePolicyPanelForDev();
@@ -594,13 +593,9 @@ private:
 	void RefreshPolicyPanel(bool bForce);
 	void ClosePolicyPanel();
 	void OnPolicyPage(int32 Page);
-	void OnPolicySlot(int32 SlotView);
-	void OnPolicyDecree(int32 Index);
-	void OnPolicyGovernment(int32 Index);
+	void OnPolicyRegime(int32 Index);
 	/** 选信条：选定不能换，每次都先确认（E-3c） */
 	void OnPolicyCreed(int32 Layer, int32 Index);
-	/** 要花金币的先确认（E-3b 用户定），免费的直接下 */
-	void ConfirmPolicyCommand(const struct FXWCommand& Command, const FString& What, float Cost, const FString& ConfirmText);
 	void IssuePolicyCommand(const struct FXWCommand& Command, const FString& What);
 	void OnStarPick(FName NodeId);
 	/** 研究完成弹布告（犹格文明的「研究完成」事件，看过的不再弹） */

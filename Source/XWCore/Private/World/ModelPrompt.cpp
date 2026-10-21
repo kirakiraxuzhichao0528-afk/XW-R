@@ -13,8 +13,6 @@
 #include "Entity/PersonTypes.h"
 #include "Entity/SequenceTable.h"
 #include "Misc/FileHelper.h"
-#include "Progress/PolicyContent.h"
-#include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
 #include "Progress/ProgressTypes.h"
 #include "Serialization/JsonReader.h"
@@ -326,42 +324,6 @@ namespace
 						C.DealItem = Item;
 						Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
 					}
-				}
-			}
-			if (D.Verbs.Contains(ECommandVerb::SlotPolicy))   // 政令（2026-10-07）：每个槽 × 能换上的卡（「对应系统还没有」的卡不列）
-			{
-				const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
-				TArray<FString> PolicyLines;
-				for (const FPolicySlotParts& Parts : Obs.PolicyParts)
-				{
-					if (!CivData || !CivData->Policies.Slots.IsValidIndex(Parts.Slot)) { continue; }
-					const FPolicySlot& Slot = CivData->Policies.Slots[Parts.Slot];
-					const FPolicyCardDef* Now = XWPolicy::FindCard(Slot.Card);
-					TArray<FString> CardLines;
-					for (FName CardId : Parts.Cards)
-					{
-						const FPolicyCardDef* Card = XWPolicy::FindCard(CardId);
-						if (!Card || Card->bAwaitingSystem) { continue; }
-						FXWCommand T;
-						T.Verb = ECommandVerb::SlotPolicy;
-						T.Issuer = Obs.Issuer;
-						T.Id = CardId;
-						T.Slot = Parts.Slot;
-						CardLines.Add(TEXT("  - ") + B.Add(Whole(Who, D.Name, T, FString::Printf(TEXT("%s：%s"), *Card->DisplayName, *Card->Effect))));
-					}
-					if (CardLines.Num() == 0) { continue; }
-					PolicyLines.Add(FString::Printf(TEXT("- %s槽 %d，现在插着「%s」%s，可以换成："), GetPolicySlotTypeName(Slot.Type), Parts.Slot + 1,
-						Now ? *Now->DisplayName : TEXT("空"), Now ? *FString::Printf(TEXT("（%s）"), *Now->Effect) : TEXT("")));
-					PolicyLines.Append(CardLines);
-				}
-				if (PolicyLines.Num() > 0 && CivData)
-				{
-					FCivilizationPolicies NoFree = CivData->Policies;
-					NoFree.bFreeSwapWindow = false;
-					const float Paid = XWPolicy::GetSwapCost(NoFree, CivData->Progress, World.PolicyParams, false);
-					Lines.Add(FString::Printf(TEXT("（%s；不免费时每换一张 %g 金币，现有金币 %g）"),
-						CivData->Policies.bFreeSwapWindow ? TEXT("这一回合刚解锁了新政体或政令，换卡免费") : TEXT("这一回合换卡不免费"), Paid, CivData->Treasury.Values[(int32)EYieldType::Gold]));
-					Lines.Append(PolicyLines);
 				}
 			}
 			const FString Block = DecisionBlock(D, Lines);
@@ -1074,14 +1036,6 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 			switch (C->Part)
 			{
 			case FModelCandidate::EPart::Whole:
-				if (C->Command.Verb == ECommandVerb::SlotPolicy && Answer.Commands.ContainsByPredicate([C](const FXWCommand& X)
-					{
-						return X.Verb == ECommandVerb::SlotPolicy && (X.Slot == C->Command.Slot || X.Id == C->Command.Id);
-					}))
-				{
-					OutIssues.Add(FString::Printf(TEXT("政令同一个槽或同一张卡选了不止一次，取第一个，「%s」丢掉"), *Id));   // 2026-10-07
-					break;
-				}
 				Answer.Commands.Add(C->Command);
 				break;
 			case FModelCandidate::EPart::CraftEquipment:

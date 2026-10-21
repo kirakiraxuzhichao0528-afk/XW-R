@@ -40,7 +40,7 @@
 | [BASE.Weights](BASE/权重与方针表.md) | 权重与方针表 | L1 |  | XWCore: World/AIRules | AIRules.csv<br>AI/Directions.csv | 保留 | 在跑 |
 | [BASE.World](BASE/世界状态.md) | 世界状态 | L5 |  | XWCore: World/XWWorld<br>XWCore: XWCoreModule |  | 保留 | 在跑 |
 
-## LAND · 横1 · 地块循环（26）
+## LAND · 横1 · 地块循环（25）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -51,14 +51,13 @@
 | [LAND.Diplomacy](LAND/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy | LeaderLines.csv<br>Params.csv#Diplomacy | 重做 | 在跑 |
 | [LAND.Districts](LAND/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/GodSpecials | Buildings.csv<br>Districts.csv<br>Params.csv#District | 重做 | 在跑 |
 | [LAND.Family](LAND/家族.md) | 家族 | L3 |  | XWCore: World/Family | Params.csv#Family | 重做 | 部分 |
-| [LAND.Government](LAND/政体.md) | 政体 | L3 |  |  |  | 重做 | 未做 |
+| [LAND.Government](LAND/政体.md) | 政体 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Params.csv#Regime | 重做 | 部分 |
 | [LAND.Governor](LAND/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor |  | 重做 | 在跑 |
 | [LAND.Improvements](LAND/改良.md) | 改良 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving | Improvements.csv | 重做 | 在跑 |
 | [LAND.Landmarks](LAND/神迹.md) | 神迹 | L1 |  | XWCore: World/LandmarkTypes<br>XWCore: World/LandmarkContent | NaturalWonders.csv<br>Params.csv#Landmark | 保留 | 在跑 |
 | [LAND.Loyalty](LAND/倒戈.md) | 倒戈 | L3 | LAND.City | XWCore: World/Loyalty | Params.csv#Loyalty | 保留 | 部分 |
 | [LAND.MapGen](LAND/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 保留 | 在跑 |
 | [LAND.Monsters](LAND/怪物.md) | 怪物 | L3 |  | XWCore: World/Monsters | Monsters.csv<br>MonsterDrops.csv<br>Params.csv#Monster<br>Eras.csv | 重做 | 在跑 |
-| [LAND.Policy](LAND/政体与政令.md) | 政体与政令 | L3 | LAND.Progress | XWCore: Progress/PolicySystem<br>XWCore: Progress/PolicyTypes<br>XWCore: Progress/PolicyContent | Policies.json<br>Params.csv#Policy | 删除 | 在跑 |
 | [LAND.Posts](LAND/建筑岗位.md) | 建筑岗位 | L3 |  | XWCore: World/BuildingPosts | Params.csv#Posts | 保留 | 在跑 |
 | [LAND.Production](LAND/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger |  | 重做 | 在跑 |
 | [LAND.Progress](LAND/星位图.md) | 星位图 | L3 |  | XWCore: Progress/ProgressTree<br>XWCore: Progress/ProgressTypes<br>XWCore: Progress/ProgressContent<br>XWCore: Progress/CivilizationProgress<br>XWCore: Progress/BoostDetector | ProgressTree.json<br>UnlockTexts.csv<br>Params.csv#Progress | 重做 | 在跑 |
@@ -85,16 +84,15 @@
 | [YOG.Oracles](YOG/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
 | [YOG.OuterGods](YOG/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |
 | [YOG.Reason](YOG/理性池.md) | 理性池 | L2 |  | XWCore: World/ReasonPool |  | 保留 | 在跑 |
-| [YOG.Religion](YOG/宗教体制.md) | 宗教体制 | L3 |  |  |  | 重做 | 未做 |
+| [YOG.Religion](YOG/宗教体制.md) | 宗教体制 | L3 |  |  |  | 重做 | 部分 |
 | [YOG.Wandering](YOG/游荡.md) | 游荡 | L3 | YOG.OuterGods | XWCore: World/Wandering |  | 删除 | 在跑 |
 | [YOG.YogStart](YOG/犹格开局.md) | 犹格开局 | L3 |  | XWCore: World/YogStart | Params.csv#YogStart | 保留 | 在跑 |
 
-## AGENT · 横3 · 代行者（11）
+## AGENT · 横3 · 代行者（10）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Appeasement](AGENT/安抚物.md) | 安抚物 | L2 |  | XWCore: World/AppeasementTypes<br>XWCore: World/AppeasementKinds<br>XWCore: World/AppeasementRoll | AppeasementKinds.csv<br>Eras.csv | 保留 | 在跑 |
-| [AGENT.Decrees](AGENT/神令.md) | 神令 | L3 |  | XWCore: World/Decrees | DivineDecrees.csv | 删除 | 在跑 |
 | [AGENT.Equipment](AGENT/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting | Equipment.csv<br>EquipmentSets.csv<br>Params.csv#Equipment<br>Params.csv#Crafting | 重做 | 在跑 |
 | [AGENT.Exploration](AGENT/探索.md) | 探索 | L3 |  |  |  | 重做 | 未做 |
 | [AGENT.Obedience](AGENT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 保留 | 在跑 |

@@ -106,10 +106,8 @@ namespace XWCreeds
 	 *           OwnGodPassiveChancePercent 本国城受压、压力最大的是本国神时几率 ±% · MissionTurnsDelta 本文明的人传教回合 ± ·
 	 *           PreachKeepProgress 本文明的人传教被打断不清零（> 0 即生效） · WaterCityPassiveRadius 临水的本国城被动传播半径 +
 	 */
-	XWCORE_API float GetEffect(const FXWWorld& World, FCivilizationHandle Civ, FName Effect);   // ⭐ 同名的神令效果也并进来（神令登记的额外来源，玩家介入 E-3a；解耦 J8）
-	XWCORE_API float GetEffect(const FEntityRegistry& Entities, FCivilizationHandle Civ, FName Effect);   // 没有 World 的地方（生产队列）：只有信条，不含神令
-	/** 这个效果名信条认不认（神令表复用信条的效果名时用来校验） */
-	XWCORE_API bool IsKnownEffect(FName Effect);
+	XWCORE_API float GetEffect(const FXWWorld& World, FCivilizationHandle Civ, FName Effect);   // 登记的额外来源也并进来（解耦 J8；唯一的来源神令 5b 删了，现在没有）
+	XWCORE_API float GetEffect(const FEntityRegistry& Entities, FCivilizationHandle Civ, FName Effect);   // 没有 World 的地方（生产队列）：只有信条，不含登记的来源
 
 	/**
 	 * 同名效果的额外来源（解耦 J8）：`GetEffect(World, …)` = 信条自己的 + 各登记来源之和。

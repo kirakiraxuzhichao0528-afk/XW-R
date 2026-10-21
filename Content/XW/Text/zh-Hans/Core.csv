@@ -30,7 +30,6 @@ AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
 AITree.King.Creeds,按「信条方向」权重选信条（e1）
 AITree.King.Diplomacy,议和、代表团、答复交易（c2）
 AITree.King.KeepDirections,规则兜底不定方针，什么都不做（g5d：方针只由大模型定）
-AITree.King.KeepPolicies,规则兜底不换政令卡，什么都不做（空槽照旧由系统自动填，2026-10-07）
 AITree.King.Research,选研究：解锁 ÷ 花费（c2）
 AITree.King.Sacrifice,用仪式献祭没有本国出发城的人身边倒下的人或怪物（玩家介入 D-2c）
 AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
@@ -113,7 +112,6 @@ Command.BadVerb,不认识的动词
 Command.Blocked,那一格站不了（被占、别国领土不让进或地形不行）
 Command.CannotPlace,建不起来
 Command.DealFailed,交易下不了（见规格 13）
-Command.DecreeLocked,这张神令还没解锁
 Command.DiploFailed,外交指令下不了（见规格 13）
 Command.Duplicate,方针重复：
 Command.Elite,精英自己行动，不用托管
@@ -165,7 +163,6 @@ Command.Ok,可以
 Command.OneAtATime,一次只排一项，造完再选（或先撤下）
 Command.OneCityOnly,犹格文明只能有一座城
 Command.OneCityOnly2,犹格文明只有这一座城，迁徙等于交出它：只能杀光或先拖着
-Command.SameGovernment,已经是这个政体
 Command.SameTile,已经站在那一格
 Command.TooClose,离「{City}」不到 {Distance} 格
 Command.TooMany,方针最多 {Max} 条
@@ -230,7 +227,6 @@ Obs.NothingToChoose,没有能选的信条
 Obs.NothingToPlace,没有能排的区域
 Obs.NothingToResearch,没有能研究的节点
 Obs.NothingToSlot,没有能装的术式（槽没开、图纸没解开或兵种不对）
-Obs.NothingToSlot2,没有能插的政令卡
 Obs.NothingToStart,没有能挂的项目
 Obs.RejectOffer,拒绝「{Civ}」的提议：{Reason}
 Obs.Unreachable,周围没有这回合走得到的格

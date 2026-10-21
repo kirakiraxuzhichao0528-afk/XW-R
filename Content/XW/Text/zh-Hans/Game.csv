@@ -48,8 +48,6 @@ Demo.FloatDomainRetracted,收起「{Name}」
 Demo.FloatExecuted,处决
 Demo.FloatRescued,救回
 Demo.FreshWater,临淡水
-Demo.GovernmentSwapConfirm,政体换成「{Name}」，花 {Gold} 金币？插着的神令能留的留下，留不下的取下。
-Demo.GovernmentSwapTitle,换成「{Name}」
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,有面板或选格模式开着，快捷键不触发
 Demo.HotkeyCapital,选中首都「{City}」
@@ -103,10 +101,6 @@ Demo.PlacePick,给「{Name}」选一格（淡绿的格能放，数字是相邻�
 Demo.PlaceRemovesImprovement,这一格有改良：排下后会被拆掉，撤下也不回来
 Demo.PlaceStopsWork,有人在耕这一格：排下后这一格的产出就停了
 Demo.PlaceWork,「{Name}」耕哪一格（赤金的格）· 右键或 Esc 取消
-Demo.PolicyPayOk,换
-Demo.PolicyPayTitle,花金币换？
-Demo.PolicySlotTitle,「{Card}」插进{Category}槽
-Demo.PolicySwapConfirm,把{Category}槽的「{Old}」换成「{New}」，花 {Gold} 金币？
 Demo.PreachDone,{Who}对「{City}」传教完成：转过来 {Count} 人
 Demo.PreachInterrupted,{Who}对「{City}」的传教被打断（{Reason}）
 Demo.PreachOk,开始传教
@@ -279,3 +273,8 @@ Viewpoint.UnknownCiv,（已不存在）
 Widgets.Cancel,取消
 Widgets.Confirm,确认
 Widgets.VersionFmt,虚无之前  v{Version}
+# 换体制（第 5 步 5b）
+Demo.RegimeSwapWhat,换成「{Name}」
+Demo.RegimeSwapTitle,换体制
+Demo.RegimeSwapConfirm,换成「{Name}」？之后 {Turns} 回合不能再换，这期间这一种体制的加成停掉。
+Demo.RegimeSwapOk,换

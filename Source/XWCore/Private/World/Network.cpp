@@ -70,7 +70,7 @@ namespace
 			// 职守（5a）：人对城 / 文明的标签
 			if (Def.Module == ERelationModule::Office && (!Def.bLabel || (Def.Target != ENetNodeKind::City && Def.Target != ENetNodeKind::Civilization))) { OutErrors.Add(T.Where(Row) + TEXT(" Office kinds are labels toward a City or a Civilization")); continue; }
 			// 组织的资产（骨架-领地，5-0）：组织对城的标签
-			if (Def.Module == ERelationModule::Asset && (!Def.bLabel || Def.Target != ENetNodeKind::City)) { OutErrors.Add(T.Where(Row) + TEXT(" Asset kinds are labels toward a City")); continue; }
+			if (Def.Module == ERelationModule::Asset && (!Def.bLabel || (Def.Target != ENetNodeKind::City && Def.Target != ENetNodeKind::Civilization))) { OutErrors.Add(T.Where(Row) + TEXT(" Asset kinds are labels toward a City or a Civilization")); continue; }   // 文明：体制的组织隶属哪国（5b）
 			// 国际关系（1g）：文明对文明
 			if (Def.Module == ERelationModule::Nation && Def.Target != ENetNodeKind::Civilization) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Nation kinds target a Civilization")); continue; }
 			// 主体（3c-2a 写进数据）：国际关系是文明，神对人是神，兴趣是神或人，其余是人

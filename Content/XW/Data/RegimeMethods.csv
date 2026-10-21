@@ -1,0 +1,3 @@
+﻿# 治国方略与教义（5b 只有机制，内容 5c / 5d / 5e 填）。Kind 填 Polity（方略）/ Faith（教义）；Era 填时代 Id；Group 是组（同一时代同一组只能选一条）；Regime 填体制 Id 时只有那个体制能选（空 = 公共池）；AIWeight 是 AI 挑的分（同组取分最高的，同分按表序）。名字在文字表 RegimeMethods.<Id>.Name
+# 规则：组空着就能选；选过的那一条到下一个时代才能改（政体卡「方略与换政体」、宗教体制卡「换体制」：不同时代的叠加，上一时代选的那条到下一时代可以改）
+Id,Kind,Era,Group,Regime,AIWeight

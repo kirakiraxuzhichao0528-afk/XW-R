@@ -16,7 +16,6 @@
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "World/Creeds.h"
-#include "World/Decrees.h"
 
 #include "World/CityDefense.h"
 
@@ -46,7 +45,7 @@
 #include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Wandering.h"
-#include "Progress/PolicyContent.h"
+#include "World/Regime.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
 #include "Core/XWText.h"
@@ -62,7 +61,7 @@ FXWWorld::FXWWorld()
 	DistrictParams = XWParams::Get<FDistrictParams>();
 	UnitActionParams = XWParams::Get<FUnitActionParams>();
 	ProgressParams = XWParams::Get<FProgressParams>();
-	PolicyParams = XWParams::Get<FPolicyParams>();
+	RegimeParams = XWParams::Get<FRegimeParams>();
 	TradeParams = XWParams::Get<FTradeParams>();
 	TreasureParams = XWParams::Get<FTreasureParams>();
 	WonderParams = XWParams::Get<FWonderParams>();
@@ -1430,9 +1429,7 @@ const TCHAR* GetCityPassResultName(ECityPassResult Result)
 
 FPersonHandle FXWWorld::GetKingOf(FCivilizationHandle Civ) const
 {
-	const FCityHandle Capital = Cities.GetCapitalOf(Civ);
-	const FCity* City = Cities.Find(Capital);
-	return City && City->Civilization == Civ ? XWGovernor::GetGovernor(*this, Capital) : FPersonHandle();
+	return XWGovernor::GetMonarch(*this, Civ);
 }
 
 FPersonHandle FXWWorld::GetRulerOf(FCivilizationHandle Civ) const
@@ -1877,34 +1874,10 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//      ⚠️ 而这种错**不报错**：只是"派人上岗好像没什么用"。
 	Total += XWSpecialist::GetCityYields(Districts, City, SpecialistParams);
 
-	// --- 政体与政令（2026-09-26，ER-6-4）---
-	//
-	//   城主加成（族长：首都 +1 生产力）+ 王令（天赋王权：首都金币信仰）+ 城令（城镇建设），
-	//   都按城主四维缩放、城主空缺就没有。唯一出口是 `XWGovernor::SumCityEffect`。
-	if (const FCity* CityData = Cities.Find(City))
+	// --- 政体给君主、城主的加成（5b：体制表；按城主四维缩放、城主空缺就没有）。唯一出口是 `XWGovernor::SumCityEffect` ---
+	for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
 	{
-		// 徭役（旧 H-158，2026-10-04）：本城领土上每处没被破坏的改良 +N
-		int32 Improved = 0;
-		for (int32 Tile : CityData->OwnedTiles)
-		{
-			if (GetMap().GetTile(Tile).GetWorkingImprovement().IsValid()) { ++Improved; }
-		}
-		for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
-		{
-			Total.Values[Axis] += XWGovernor::SumCityEffect(City,
-				EPolicyEffectType::CityYield, *this, (EYieldType)Axis);
-			if (Improved > 0)
-			{
-				Total.Values[Axis] += Improved * XWGovernor::SumCityEffect(City,
-					EPolicyEffectType::ImprovementYield, *this, (EYieldType)Axis);
-			}
-
-			if (CityData->bIsCapital)
-			{
-				Total.Values[Axis] += XWGovernor::SumCityEffect(City,
-					EPolicyEffectType::CapitalYield, *this, (EYieldType)Axis);
-			}
-		}
+		Total.Values[Axis] += XWGovernor::SumCityEffect(City, ELordEffectType::CityYield, *this, (EYieldType)Axis);
 	}
 
 	// --- 万神殿信条 · A 产出（ER-6-11f b1）：在安宁度、忠诚度的百分比之前加 ---
@@ -1925,18 +1898,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		Total.Add(EYieldType::Culture, Effect(TEXT("CityCulture")));          // 信条 · 不可名状（ER-6-11g d）
 		Total.Add(EYieldType::Production, Effect(TEXT("CityProduction")));    // 信条 · 不熄
 		if (const float V = Effect(TEXT("WaterCityFood")); V != 0.0f && IsCityByWater(City)) { Total.Add(EYieldType::Food, V); }   // 信条 · 渔获
-		{
-			// 神令（玩家介入 E-3a）：信徒劳作 / 信徒供奉按城里信本国主神的市民数算；神性涌流加在首都
-			const float BelieverProd = XWDecrees::GetEffect(*this, CreedCiv, TEXT("BelieverProduction"));
-			const float BelieverDiv = XWDecrees::GetEffect(*this, CreedCiv, TEXT("BelieverDivinity"));
-			if (BelieverProd != 0.0f || BelieverDiv != 0.0f)
-			{
-				const int32 Believers = XWDecrees::CountBelievers(*this, City);
-				Total.Add(EYieldType::Production, BelieverProd * Believers);
-				Total.Add(EYieldType::Divinity, BelieverDiv * Believers);
-			}
-			if (CreedCity->bIsCapital) { Total.Add(EYieldType::Divinity, XWDecrees::GetEffect(*this, CreedCiv, TEXT("CapitalDivinity"))); }
-		}
 		if (CreedCity->bIsCapital)
 		{
 			Total.Add(EYieldType::Culture, Effect(TEXT("CapitalCulture")));
@@ -2100,7 +2061,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		//      ⭐⭐ 后续开拓者建城走的也是这一条，不该有第二处写法。
 		if (FCity* NewCity = Cities.Find(City))
 		{
-			NewCity->FoundedTurn = GetCurrentTurn();   // 扶持新城：新城前 N 回合城主加成翻倍
+			NewCity->FoundedTurn = GetCurrentTurn();
 		}
 
 		if (Founder.IsSet())
@@ -2109,7 +2070,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 			{
 				// ⭐ 2026-09-26（ER-6-4）：有政体才有城主。律令之前先把建城的人记下来，
 				//    有了政体那一刻由 `XWGovernor::TickSuccession` 让他上任。
-				if (XWGovernor::GetGovernmentOf(Civ, *this) || IsOneCityCivilization(Civ))   // 犹格文明不等律令：主角建首都当场就是城主和王（玩家介入 A-4a，用户 2026-10-09 定甲）
+				if (XWRegime::GetCurrent(*this, Civ, ERegimeKind::Polity) || IsOneCityCivilization(Civ))   // 犹格文明不等律令：主角建首都当场就是城主和王（玩家介入 A-4a，用户 2026-10-09 定甲）
 				{
 					XWGovernor::SetGovernor(*this, City, Founder, TEXT("Founded"));
 				}
@@ -2830,18 +2791,12 @@ void FXWWorld::TickTreasuries()
 		//   ⚠️⚠️ 于是「多养几个天使」第一次有了**经济代价** ——
 		//      ⭐ 一个准神抵六百个凡人。
 		//      ⏳ 与 L3-2 那次事故（金币归零 → 建筑被逐个拆光）在同一条线上。
-		//   ⭐ **征兵制**（政策卡）在这里减免：每个人每回合 −N 金币。
-		//      ⚠️ 减不到负数 —— ⭐ 一张卡不该让养兵变成**赚钱**。
 		{
-			const float Relief = XWGovernor::SumCivEffect(
-				CivHandle, EPolicyEffectType::UnitUpkeepReduction, *this);
-
 			for (FPersonHandle PersonHandle : Civ->People)   // ⚠️ 按名单顺序 —— 确定性
 			{
 				if (const FPerson* Person = Entities.FindPerson(PersonHandle))
 				{
-					Maintenance += FMath::Max(0.0f,
-						XWCombatStats::GetUpkeepFor(*Person, CombatParams) - Relief);
+					Maintenance += XWCombatStats::GetUpkeepFor(*Person, CombatParams);
 				}
 			}
 		}
@@ -2932,9 +2887,6 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 	const FProgressTreeSet& Trees = GetTrees();
 
-	// 上一回合开的免费换卡窗口到这里关上（玩家在它之后的那一回合里用；B-e）
-	Civ->Policies.bFreeSwapWindow = false;
-
 	// ⚠️ 按枚举顺序遍历三棵树，不按哈希 —— 保证可复现
 	for (int32 TreeIndex = 0; TreeIndex < (int32)EProgressTree::Num; ++TreeIndex)
 	{
@@ -2985,8 +2937,6 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 			XWEvents::Note(*this, MoveTemp(Done));
 			Civ = Entities.FindCivilization(CivHandle);
 
-			// 解锁了政体或政令就开免费换卡窗口（文明6 govt_3；B-e）
-			if (const FProgressNode* Node = Trees.FindNode(Completed)) { XWPolicy::GrantFreeSwapForCompletedNode(*Node, Civ->Policies, IsPlayerControlled(CivHandle)); }
 			if (IsPlayerControlled(CivHandle)) { XWProgress::PullQueuedResearch(Tree, Civ->Progress, Trees); }   // 研完接着排的（A-9b）
 		}
 	}
@@ -3002,37 +2952,11 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		LastResearchReport.NewBoosts.Append(NewlyAchieved);
 	}
 
-	// --- ⭐ 政体与政策卡（M4.5）---
+	// --- 体制（第 5 步 5b）---
 	//
-	// ⚠️ 放在研究**之后**：这一回合刚研完的节点，其解锁的政体与卡
-	//    应当立刻可用 —— 与尤里卡放在投燃料之后是同一个理由。
-	if (!IsPlayerControlled(CivHandle))   // 玩家操控的犹格文明（A-2）：政体和政令卡由玩家换
-	{
-		Civ = Entities.FindCivilization(CivHandle);
-
-		// ⏳ AI 现在只会「等级最高、槽最多」的政体。律令一研出来就换上部族（2026-09-26）。
-		const FName Wanted = XWPolicy::PickBestGovernment(Civ->Progress, Trees, false);
-		if (!Wanted.IsNone() && Wanted != Civ->Policies.Government)
-		{
-			XWPolicy::AdoptGovernment(Wanted, Civ->Policies, Civ->Progress, Trees, false);
-			LastResearchReport.GovernmentChanged.Add(CivHandle);
-		}
-
-		// ⚠️ 2026-09-26：「冻结理性」一栏删除 —— 唯一的来源古典共和已删，守恒账本少一栏。
-
-		// ⭐⭐ AI 自己填空位。玩家只能通过 Influence 的权重影响它（原则 7）
-		LastResearchReport.CardsSlotted +=
-			XWPolicy::AutoFillSlots(Civ->Policies, Civ->Progress, Trees);
-	}
-	else if (FCivilization* PlayerCiv = Entities.FindCivilization(CivHandle); PlayerCiv && PlayerCiv->Policies.Government.IsNone())
-	{
-		// 玩家的犹格文明：第一个神权政体一解锁就自动换上（用户定乙，E-3a），以后由玩家自己换；神令不替玩家插
-		const FName Wanted = XWPolicy::PickBestGovernment(PlayerCiv->Progress, Trees, true);
-		if (!Wanted.IsNone() && XWPolicy::AdoptGovernment(Wanted, PlayerCiv->Policies, PlayerCiv->Progress, Trees, true) == EPolicyChangeResult::Ok)
-		{
-			LastResearchReport.GovernmentChanged.Add(CivHandle);
-		}
-	}
+	// ⚠️ 放在研究**之后**：这一回合刚研完的节点解锁的体制应当立刻可用 —— 与尤里卡放在投燃料之后是同一个理由。
+	//    AI 按君主的四维与性格挑；玩家的犹格文明只替他换上第一个，以后自己换
+	XWRegime::TickChoices(*this, CivHandle);
 
 	// 时代不再由星位图推进（重做落地 3a：全世界共用，由晋升推进，`XWEra`）
 }

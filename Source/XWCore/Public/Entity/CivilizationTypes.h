@@ -6,7 +6,7 @@
 #include "Core/XWArchive.h"
 #include "Entity/PersonTypes.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicyTypes.h"
+#include "World/RegimeTypes.h"
 #include "World/YieldTypes.h"
 
 /**
@@ -321,8 +321,8 @@ struct FCivilization
 	/** ⭐ 三棵树的进度（M4） */
 	FCivilizationProgress Progress;
 
-	/** ⭐ 政体与插着的政策卡（M4.5） */
-	FCivilizationPolicies Policies;
+	/** 现在的政体、宗教体制与选了的方略、教义（第 5 步 5b，取代政体与政令） */
+	FCivilizationRegimes Regimes;
 
 	/**
 	 * ⭐ 资源存量（L0-4 定的**存量积累制**，M5.1）：资源 Id → 份数。
@@ -382,7 +382,7 @@ struct FCivilization
 		Ar << Civ.Pathway;
 		Ar << Civ.UnlockedPathways;
 		Ar << Civ.Progress;
-		Ar << Civ.Policies;
+		Ar << Civ.Regimes;   // 5b：取代政体与政令 —— 118 → 119
 		XWArchive::SerializeSorted(Ar, Civ.ResourceStockpile);
 		XWArchive::SerializeSorted(Ar, Civ.Points);   // ⭐ 2026-09-27（ER-6-11a）
 		Ar << Civ.SkillBlueprints;

@@ -24,7 +24,7 @@
 #include "World/CityGrowth.h"
 #include "World/CityYields.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicySystem.h"
+#include "World/RegimeTypes.h"
 #include "Progress/ProgressTree.h"
 #include "World/AppeasementRoll.h"
 #include "World/UnitActions.h"
@@ -106,18 +106,10 @@ struct FResearchTurnReport
 	/** ⭐ 本回合新达成的尤里卡 / 鼓舞 */
 	TArray<FName> NewBoosts;
 
-	/** ⭐ 本回合换了政体的文明（M4.5） */
-	TArray<FCivilizationHandle> GovernmentChanged;
-
-	/** ⭐ 本回合被 AI 填上的政策卡张数 */
-	int32 CardsSlotted = 0;
-
 	void Reset()
 	{
 		Completed.Reset();
 		NewBoosts.Reset();
-		GovernmentChanged.Reset();
-		CardsSlotted = 0;
 	}
 };
 
@@ -638,8 +630,8 @@ public:
 
 	FProgressParams ProgressParams;
 
-	/** ⭐ 政体与政策卡的可调参数（M4.5） */
-	FPolicyParams PolicyParams;
+	/** 体制（政体、宗教体制）的可调参数（第 5 步 5b） */
+	FRegimeParams RegimeParams;
 
 	/** ⭐ 掷安抚物的可调参数（M5.1） */
 
@@ -1196,7 +1188,7 @@ public:
 	 * 这国的头（重做落地 1e-2c-4，用户定甲）：有王就是王；没有王（律令前）就是领头人 —— 首都的开国者还活着、还是本国的人就是他，
 	 * 否则本国序列最高的人，同档取对本国认同最高的，再同取先登记的。立场的忠诚、民心、倒戈、人际事件表的 CivKing 都问它
 	 */
-	/** 王：首都的城主（第 5 步 5a 从城的登记表挪过来，要读关系网络；5b 起按政体定君主） */
+	/** 王：关系网络的职守「君主」（第 5 步 5b；君主坐镇首都，由首都城主同步） */
 	FPersonHandle GetKingOf(FCivilizationHandle Civ) const;
 	FPersonHandle GetRulerOf(FCivilizationHandle Civ) const;
 
@@ -1374,7 +1366,7 @@ public:
 	// ⭐ 2026-10-17（重做落地 0a / 0r）：性格从四根轴换成荣格八维 + 十六型（`FPersonality`）；随机流按用途分开，存世界种子与每条流的状态 —— 101 → 102。
 	// ⭐ 同日（重做落地 1a）：关系网络 `FXWWorld::Network`（关系簿与名字一段、旧账一段）—— 102 → 103。
 	// ⭐ 同日（重做落地 1b）：关系来源记起止回合（合并）、每条关系加计数（一起打过几仗、救过几次）—— 103 → 104。
-	static constexpr int32 SaveStateVersion = 118;   // 118：城主从城上的字段搬进关系网络的职守「城主」（第 5 步 5a）；117：关系网络的城节点、组织的资产「控制」（骨架-领地，第 5 步 5-0）；116：装备两格（武器 · 防具）、人身上的术式兵种掩码删了（第 4 步 4c）；115：状态词条改名、合并（效果实例里存的状态名变了，第 4 步 4a）；114：关系种类「受封」、侍奉计数（新晋升条件，重做落地 3c-2c）；113：关系网络的神对人、兴趣节点（神注视，重做落地 3c-2a）；112：序列重排（凡人 · 信徒 · 司祭 · 主教 · 天使 · 准神 · 神，重做落地 3b）；111：世界时代，删每个文明的时代与屏障的兜底时代（重做落地 3a）；110：删人的罢工标记（重做落地 2e）；109：组织表（家族，重做落地 2d）；108：关系值、信仰摩擦进关系网络的国际关系，删厌战（重做落地 1g）；107：删皈依神启的回合计数（重做落地 1h）；106：听令的待答复条件（重做落地 1e-3b）；105：删城的忠诚度（1e-2b）
+	static constexpr int32 SaveStateVersion = 119;   // 119：政体与政令换成体制（文明的政体、宗教体制、换体制的回合、方略），君主写进关系网络的职守「君主」（第 5 步 5b）；118：城主从城上的字段搬进关系网络的职守「城主」（第 5 步 5a）；117：关系网络的城节点、组织的资产「控制」（骨架-领地，第 5 步 5-0）；116：装备两格（武器 · 防具）、人身上的术式兵种掩码删了（第 4 步 4c）；115：状态词条改名、合并（效果实例里存的状态名变了，第 4 步 4a）；114：关系种类「受封」、侍奉计数（新晋升条件，重做落地 3c-2c）；113：关系网络的神对人、兴趣节点（神注视，重做落地 3c-2a）；112：序列重排（凡人 · 信徒 · 司祭 · 主教 · 天使 · 准神 · 神，重做落地 3b）；111：世界时代，删每个文明的时代与屏障的兜底时代（重做落地 3a）；110：删人的罢工标记（重做落地 2e）；109：组织表（家族，重做落地 2d）；108：关系值、信仰摩擦进关系网络的国际关系，删厌战（重做落地 1g）；107：删皈依神启的回合计数（重做落地 1h）；106：听令的待答复条件（重做落地 1e-3b）；105：删城的忠诚度（1e-2b）
 
 	/**
 	 * ⭐ 把一局的完整状态写进 / 读出 Ar（实现在 XWWorldSave.cpp）。

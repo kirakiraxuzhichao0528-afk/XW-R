@@ -5,7 +5,7 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 #include "Entity/SequenceTable.h"
-#include "Progress/PolicyTypes.h"
+#include "World/RegimeTypes.h"
 #include "Vision/VisionTypes.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
@@ -338,13 +338,6 @@ struct FObservedCiv
 	TArray<FItemHandle> TradableItems;
 };
 
-/** 插政令的部件：这个槽能插哪些卡 */
-struct FPolicySlotParts
-{
-	int32 Slot = INDEX_NONE;
-	TArray<FName> Cards;
-};
-
 /** 提交易的部件：和一个有商路的国家，我能给的、我能要的（Amount < 0 = 数量不知道） */
 struct FDealParts
 {
@@ -369,8 +362,8 @@ struct FCivObservation
 	/** 每棵树在研的节点与已投入 */
 	TArray<FName> Research;
 	TArray<float> ResearchInvested;
-	FName Government;
-	TArray<FPolicySlot> PolicySlots;
+	/** 现在的政体、宗教体制（5b） */
+	FName Regimes[(int32)ERegimeKind::Num];
 	/** 已选的信条（按层） */
 	TArray<FName> Creeds;
 	/** 王定的方针（g5d）与定下的回合 */
@@ -396,7 +389,6 @@ struct FCivObservation
 	// --- 能做的事 ---
 	TArray<FXWCommand> Actions;
 	TArray<FObservedUnavailable> Unavailable;
-	TArray<FPolicySlotParts> PolicyParts;
 	TArray<FDealParts> DealParts;
 
 	/** 最近发生的事：本文明的文明级事件与各城的大事（建成、动荡），认识的国家之间的宣战 / 议和 / 易主（情报 L2 起），全世界都知道的大事 */

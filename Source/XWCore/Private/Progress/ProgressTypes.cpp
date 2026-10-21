@@ -45,14 +45,12 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 	case EUnlockType::Building:     return XWText::Ptr(TEXT("Enum.EUnlockType.Building"));
 	case EUnlockType::Improvement:  return XWText::Ptr(TEXT("Enum.EUnlockType.Improvement"));
 	case EUnlockType::Unit:         return XWText::Ptr(TEXT("Enum.EUnlockType.Unit"));
-	case EUnlockType::Government:   return XWText::Ptr(TEXT("Enum.EUnlockType.Government"));
-	case EUnlockType::PolicyCard:   return XWText::Ptr(TEXT("Enum.EUnlockType.PolicyCard"));
+	case EUnlockType::Regime:       return XWText::Ptr(TEXT("Enum.EUnlockType.Regime"));
 	case EUnlockType::SequenceRank: return XWText::Ptr(TEXT("Enum.EUnlockType.SequenceRank"));
 	case EUnlockType::Other:        return XWText::Ptr(TEXT("Enum.EUnlockType.Other"));
 	case EUnlockType::Project:      return XWText::Ptr(TEXT("Enum.EUnlockType.Project"));
 	case EUnlockType::Wonder:       return XWText::Ptr(TEXT("Enum.EUnlockType.Wonder"));
 	case EUnlockType::Equipment:    return XWText::Ptr(TEXT("Enum.EUnlockType.Equipment"));
-	case EUnlockType::DivineDecree: return XWText::Ptr(TEXT("Enum.EUnlockType.DivineDecree"));
 	default:                        return XWText::Ptr(TEXT("Enum.EUnlockType.Default"));
 	}
 }
@@ -66,14 +64,12 @@ const TCHAR* GetUnlockTypeId(EUnlockType Value)
 	case EUnlockType::Building: return TEXT("Building");
 	case EUnlockType::Improvement: return TEXT("Improvement");
 	case EUnlockType::Unit: return TEXT("Unit");
-	case EUnlockType::Government: return TEXT("Government");
-	case EUnlockType::PolicyCard: return TEXT("PolicyCard");
+	case EUnlockType::Regime: return TEXT("Regime");
 	case EUnlockType::SequenceRank: return TEXT("SequenceRank");
 	case EUnlockType::Other: return TEXT("Other");
 	case EUnlockType::Project: return TEXT("Project");
 	case EUnlockType::Wonder: return TEXT("Wonder");
 	case EUnlockType::Equipment: return TEXT("Equipment");
-	case EUnlockType::DivineDecree: return TEXT("DivineDecree");
 	default: return TEXT("?");
 	}
 }

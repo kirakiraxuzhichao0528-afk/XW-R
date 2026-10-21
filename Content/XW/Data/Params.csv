@@ -27,7 +27,7 @@ Movement,RiverCrossingExtraCost,2,渡河的额外消耗（2026-09-11 定，文�
 Movement,RoadCost,1,有道路的格子的通行消耗（M5.3）
 Movement,RoadRiverCrossingCost,3,沿路渡河的总消耗 —— 桥（2026-09-11，文明6 真数据）
 Movement,WadingMaxLandDistance,3,近海涉水：离陆地最多几格（航海解锁后）
-Policy,SwapCostBase,20,换一次卡的基础花费（金币，占位）
+Regime,SwitchCooldownTurns,10,换体制后的冷却回合：这期间不能再换、这一种体制的加成停掉（5b 用户定甲 + 乙；初次采用不算）
 Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
 Progress,EraCostModifier,0.2,世界时代的价格修正（文明6 真规则，2026-09-11 查证）
 Vision,BaseSightRadius,2,基础视野半径
