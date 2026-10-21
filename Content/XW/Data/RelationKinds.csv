@@ -79,7 +79,12 @@ Steward,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Warlord,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Counselor,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Guard,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
-CityLord,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+Vassal,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+Treasurer,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+Aedile,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+Judge,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+Legate,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+FiefLord,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Senator,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 NobleHead,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Serves,Bond,Rank,Yes,Person,Yes,,,,,Person

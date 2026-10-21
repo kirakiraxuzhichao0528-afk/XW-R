@@ -7,11 +7,19 @@ Polity.Abdication,King,1,,,Capital,Yield.Production +2 | ~Strength ; Yield.Food 
 Polity.Abdication,Warlord,2,,,City,WallReductionBonus +5 | ~Strength ; Yield.Production +1 | ~Strength,Monarch
 Polity.Abdication,Counselor,2,,,City,IdentityPerYear +2 | ~Intelligence ; Serenity +1 | ~Intelligence,Monarch
 Polity.Abdication,Guard,3,King | Warlord | Counselor,3,None,FirstBattleDamagePct +10 | ~Strength,Superior
-Polity.Feudal,King,1,,,Capital,,Legacy
-Polity.Feudal,CityLord,2,,,City,,Legacy
-Polity.DivineRight,King,1,,,Capital,,Legacy
-Polity.DivineRight,CityLord,2,,,City,,Legacy
-Polity.Assembly,Consul,1,,,Capital,,Legacy
-Polity.Assembly,Senator,2,,,City,,Legacy
+Polity.Feudal,King,1,,,Capital,Yield.Production +2 | ~Strength ; Yield.Food +1 | ~Endurance,Hereditary
+Polity.Feudal,Vassal,2,,,City,Yield.Production +1 | ~Strength | >Territory ; IdentityPerYear +2 | ~Intelligence | >Territory,Enfeoff
+Polity.Feudal,Warlord,3,King | Vassal,3,City,WallReductionBonus +5 | ~Strength ; Yield.Production +1 | ~Strength,Monarch
+Polity.Feudal,Counselor,3,King | Vassal,3,City,IdentityPerYear +2 | ~Intelligence ; Serenity +1 | ~Intelligence,Monarch
+Polity.DivineRight,King,1,,,Capital,Yield.Production +2 | ~Strength ; Yield.Food +1 | ~Endurance,Church
+Polity.DivineRight,Warlord,2,,,City,WallReductionBonus +5 | ~Strength ; Yield.Production +1 | ~Strength,Monarch
+Polity.DivineRight,Counselor,2,,,City,IdentityPerYear +2 | ~Intelligence ; Serenity +1 | ~Intelligence,Monarch
+Polity.DivineRight,Guard,3,King | Warlord | Counselor,3,None,FirstBattleDamagePct +10 | ~Strength,Superior
+Polity.Assembly,Consul,1,,,Capital,Yield.Food +1 | ~Endurance ; Yield.Production +1 | ~Strength ; IdentityPerYear +2 | ~Intelligence,ConsulElection
+Polity.Assembly,Senator,2,,,City,Yield.Food +1 | ~Endurance ; Yield.Production +1 | ~Strength ; IdentityPerYear +2 | ~Intelligence,Election
+Polity.Assembly,Treasurer,3,Consul,1,None,Yield.Gold +2 | ~Intelligence,Superior
+Polity.Assembly,Aedile,3,Consul,1,None,Yield.Production +2 | ~Intelligence,Superior
+Polity.Assembly,Judge,3,Consul,1,None,Serenity +1 | ~Intelligence,Superior
+Polity.Assembly,Legate,3,Consul,1,None,FirstBattleDamagePct +10 | ~Strength,Superior
 Polity.Nobility,FirstNoble,1,,,Capital,,Legacy
 Polity.Nobility,NobleHead,2,,,City,,Legacy

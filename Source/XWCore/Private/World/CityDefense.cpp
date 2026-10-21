@@ -268,7 +268,10 @@ bool CaptureIfEmptied(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Vic
 	if (!V || !A || V->IsOnMap() || V->IsStanding() || A->bRogue || !A->Civilization.IsSet()) { return false; }
 	const FCityHandle City = World.GetCities().GetCityOf(Victim);
 	if (!City.IsSet() || !IsHostileTo(World, Attacker, City) || GetDefender(World, City).IsSet()) { return false; }
-	return Capture(World, City, A->Civilization);
+	const FPersonHandle Conqueror = Attacker;
+	if (!Capture(World, City, A->Civilization)) { return false; }
+	XWOffices::OnCityCaptured(World, City, Conqueror);   // 封建：诸侯王攻下的城归他的诸侯国（5i）
+	return true;
 }
 
 const TCHAR* GetRazeResultName(ERazeResult Result)

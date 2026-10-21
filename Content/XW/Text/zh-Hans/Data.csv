@@ -817,7 +817,12 @@ RelationKinds.Steward.Name,执事
 RelationKinds.Warlord.Name,武将
 RelationKinds.Counselor.Name,谋臣
 RelationKinds.Guard.Name,侍卫
-RelationKinds.CityLord.Name,城主
+RelationKinds.Vassal.Name,诸侯王
+RelationKinds.Treasurer.Name,财务官
+RelationKinds.Aedile.Name,营造官
+RelationKinds.Judge.Name,法官
+RelationKinds.Legate.Name,军团长
+RelationKinds.FiefLord.Name,诸侯王（诸侯国）
 RelationKinds.Senator.Name,元老
 RelationKinds.NobleHead.Name,贵族家主
 RelationKinds.Serves.Name,侍奉（上级）
@@ -1003,8 +1008,12 @@ Offices.Steward.Name,执事
 Offices.Warlord.Name,武将
 Offices.Counselor.Name,谋臣
 Offices.Guard.Name,侍卫
+Offices.Vassal.Name,诸侯王
+Offices.Treasurer.Name,财务官
+Offices.Aedile.Name,营造官
+Offices.Judge.Name,法官
+Offices.Legate.Name,军团长
 Offices.King.Name,君王
-Offices.CityLord.Name,城主
 Offices.Consul.Name,执政官
 Offices.Senator.Name,元老
 Offices.FirstNoble.Name,首席贵族
@@ -1012,4 +1021,5 @@ Offices.NobleHead.Name,贵族家主
 RegimeOrganizations.Senate.Name,元老院
 RegimeOrganizations.Court.Name,王庭
 Regime.OrganizationName,{Civ}{Organization}
+Regime.FiefName,{City}诸侯国
 RelationKinds.OrganOf.Name,隶属

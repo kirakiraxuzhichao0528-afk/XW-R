@@ -107,6 +107,7 @@ namespace
 		V.Field(TEXT("SwitchCooldownTurns"), P.SwitchCooldownTurns);
 		V.Field(TEXT("AbdicateAge"), P.AbdicateAge);
 		V.Field(TEXT("AbdicateHeirYears"), P.AbdicateHeirYears);
+		V.Field(TEXT("ConsulTermYears"), P.ConsulTermYears);
 	}
 
 	void Visit(FProgressParams& P, FXWParamVisitor& V)

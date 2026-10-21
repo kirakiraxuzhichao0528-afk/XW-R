@@ -57,6 +57,9 @@ namespace XWOffices
 	/** 每年年头：禅让制定储君、到岁数让位；三级按上级补满 */
 	XWCORE_API void TickYear(FXWWorld& World);
 
-	/** 城要被攻下之前调：管这座城的二级（武将、谋臣）撤职、回本国首都，不跟着城走（5g） */
+	/** 城要被攻下之前调：管这座城的武将、谋臣回本国首都，不跟着城走（二级撤职）；这座城从诸侯国里拿掉（5g、5i） */
 	XWCORE_API void OnCityLost(FXWWorld& World, FCityHandle City);
+
+	/** 城刚被攻下之后调：封建里诸侯王（或他的武将谋臣）攻下的城归他的诸侯国（5i） */
+	XWCORE_API void OnCityCaptured(FXWWorld& World, FCityHandle City, FPersonHandle Attacker);
 }

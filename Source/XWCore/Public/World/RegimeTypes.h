@@ -96,6 +96,10 @@ enum class EOfficePick : uint8
 	Abdication,   // 禅让（君王）
 	Monarch,      // 君主任命（武将、谋臣）
 	Superior,     // 上级自己挑（三级）
+	Hereditary,   // 世袭：上一任最年长的成年子女（封建君王，5i）
+	Enfeoff,      // 分封：攻下的城由君王封给一位诸侯王（封建，5i）
+	Church,       // 教会选（神授君主，5i 用户定；5j 接上教会前照世袭）
+	ConsulElection, // 元老院推举执政官，每几年改选（选举议会，5i）
 
 	Num
 };
@@ -222,4 +226,6 @@ struct FRegimeParams
 	/** 禅让：君王到这个岁数、而且储君当满 AbdicateHeirYears 年，就让位（5g 用户定 60 / 3） */
 	int32 AbdicateAge;
 	int32 AbdicateHeirYears;
+	/** 选举议会制：执政官每几年改选一次（5i 用户定 5） */
+	int32 ConsulTermYears;
 };

@@ -86,6 +86,10 @@ const TCHAR* GetOfficePickId(EOfficePick Pick)
 	case EOfficePick::Abdication: return TEXT("Abdication");
 	case EOfficePick::Monarch:    return TEXT("Monarch");
 	case EOfficePick::Superior:   return TEXT("Superior");
+	case EOfficePick::Hereditary: return TEXT("Hereditary");
+	case EOfficePick::Enfeoff:    return TEXT("Enfeoff");
+	case EOfficePick::Church:     return TEXT("Church");
+	case EOfficePick::ConsulElection: return TEXT("ConsulElection");
 	default:                      return TEXT("?");
 	}
 }
