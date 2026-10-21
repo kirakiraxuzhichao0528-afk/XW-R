@@ -24,8 +24,6 @@
 #include "Engine/GameViewportClient.h"
 #include "HAL/IConsoleManager.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/PolicyContent.h"
-#include "Progress/PolicySystem.h"
 #include "Progress/ProgressTree.h"
 #include "World/Commands.h"
 #include "Story/StoryTable.h"
@@ -52,6 +50,7 @@
 #include "World/Combat.h"
 #include "World/Serenity.h"
 #include "World/Governor.h"
+#include "World/Regime.h"
 #include "World/Improving.h"
 #include "World/Items.h"
 #include "World/AppeasementKinds.h"
@@ -78,7 +77,6 @@
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
 #include "World/Wonders.h"
-#include "World/Decrees.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "World/Rules.h"
@@ -285,9 +283,9 @@ namespace
 			for (int32 Index = 0; Index < Civs.Num(); ++Index)
 			{
 				const FCivilization* Civ = World.GetEntities().FindCivilization(Civs[Index]);
-				const FGovernmentDef* Gov = XWGovernor::GetGovernmentOf(Civs[Index], World);
-				XW_DEV_LOG(TEXT("  #%d %s | %d people | government %s | %s"), Index, *Civ->Name, Civ->People.Num(),
-					Gov ? *Gov->DisplayName : TEXT("none"), *DescribeTreasury(Civ->Treasury));
+				const FRegimeDef* Polity = XWRegime::GetCurrent(World, Civs[Index], ERegimeKind::Polity);
+				XW_DEV_LOG(TEXT("  #%d %s | %d people | polity %s | %s"), Index, *Civ->Name, Civ->People.Num(),
+					Polity ? *Polity->Id.ToString() : TEXT("none"), *DescribeTreasury(Civ->Treasury));
 			}
 			return;
 		}
@@ -296,17 +294,11 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 
-		const FGovernmentDef* Gov = XWGovernor::GetGovernmentOf(CivHandle, World);
 		XW_DEV_LOG(TEXT("%s | %d people | treasury %s"), *Civ->Name, Civ->People.Num(), *DescribeTreasury(Civ->Treasury));
-		XW_DEV_LOG(TEXT("  government %s%s | free swap window %s"), Gov ? *Gov->DisplayName : TEXT("none"), Gov && Gov->bTheocracy ? TEXT(" (theocracy)") : TEXT(""),
-			Civ->Policies.bFreeSwapWindow ? TEXT("open") : TEXT("closed"));
-		for (int32 Slot = 0; Slot < Civ->Policies.Slots.Num(); ++Slot)
+		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 政体、宗教体制（5b）
 		{
-			const FPolicySlot& S = Civ->Policies.Slots[Slot];
-			const FPolicyCardDef* Card = XWPolicy::FindCard(S.Card);
-			const FDecreeDef* Decree = Card ? nullptr : XWDecrees::Find(S.Card);
-			XW_DEV_LOG(TEXT("    slot %d (%s): %s"), Slot, GetPolicySlotTypeName(S.Type),
-				Card ? *Card->DisplayName : Decree ? *FString::Printf(TEXT("%s (%s x%.2f)"), *Decree->Name, *Decree->Text, XWDecrees::GetScale(World, CivHandle, Decree->ScaleBy)) : TEXT("empty"));
+			const FRegimeDef* Def = XWRegime::GetCurrent(World, CivHandle, (ERegimeKind)K);
+			XW_DEV_LOG(TEXT("  %s %s | cooldown %d"), GetRegimeKindId((ERegimeKind)K), Def ? *Def->Id.ToString() : TEXT("none"), XWRegime::GetCooldownLeft(World, CivHandle, (ERegimeKind)K));
 		}
 		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
 		{
@@ -1869,28 +1861,6 @@ namespace
 			World.GetDistricts().GetFreeSpecialistSlots(District));
 	}
 
-	// --- XW.Policy.Slot ----------------------------------------------------------
-
-	void PolicySlot(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Policy.Slot <card Id> <slot index> [civ]")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 2));
-		if (!Civ) { return; }
-
-		// 走指令层（E-3a）：下令人是王；卡可以是政令，也可以是神令（Id 或名字）
-		FXWCommand C;
-		C.Verb = ECommandVerb::SlotPolicy;
-		C.Issuer = World.GetKingOf(ParseCiv(World, Args, 2));
-		C.Source = ECommandSource::Dev;
-		const FDecreeDef* Decree = XWDecrees::Find(FName(*Args[0]));
-		C.Id = Decree ? Decree->Id : FName(*Args[0]);
-		C.Slot = FCString::Atoi(*Args[1]);
-		const FCommandResult R = XWCommand::Issue(World, C);
-		XW_DEV_LOG(TEXT("%s puts card %s into slot %s: %s %s"), *Civ->Name, *Args[0], *Args[1], R.bOk ? TEXT("done") : TEXT("failed"), *R.Text);
-	}
-
 	// --- XW.Person.List / Hurt / Place --------------------------------------------
 
 	void PersonList(const TArray<FString>& Args)
@@ -2886,11 +2856,10 @@ namespace
 		AXWDemoPlayerController* PC = GetPC(GetMode());
 		if (!PC) { return; }
 		if (Args.Num() >= 1 && Args[0] == TEXT("open")) { PC->OpenPolicyPanel(0); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("government") ? 1 : Args[1] == TEXT("creeds") ? 2 : 0); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("slot")) { PC->ClickPolicySlotForDev(FCString::Atoi(*Args[1])); }
-		else if (Args.Num() >= 2 && (Args[0] == TEXT("insert") || Args[0] == TEXT("adopt") || Args[0] == TEXT("pick")))
+		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("faith") ? 1 : Args[1] == TEXT("creeds") ? 2 : 0); }
+		else if (Args.Num() >= 2 && (Args[0] == TEXT("adopt") || Args[0] == TEXT("pick")))
 		{
-			if (Args[0] == TEXT("adopt")) { PC->SetPolicyPageForDev(1); }
+			if (Args[0] == TEXT("adopt")) { const FRegimeDef* Def = XWRegime::Find(FName(*Args[1])); PC->SetPolicyPageForDev(Def ? (int32)Def->Kind : 0); }
 			if (Args[0] == TEXT("pick")) { PC->SetPolicyPageForDev(2); }
 			if (!PC->ClickPolicyChoiceForDev(Args[1])) { XW_DEV_LOG(TEXT("Not on the panel: %s"), *Args[1]); }
 		}
@@ -3353,6 +3322,58 @@ namespace
 		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Look.Find <feature / terrain / elevation Id...> [#n] [distance]")); return; }
 		const FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FWorldMap& Map = World.GetMap();
+		// 城与区域（低模地图美术 M-8）：City 对到第一座首都，D.<区域 Id> 对到第 #n 格这种区域（D 列出各种区域的个数）
+		if (Args[0] == TEXT("City") || Args[0] == TEXT("D") || Args[0].StartsWith(TEXT("D.")))
+		{
+			const int32 W = Map.GetGrid().GetWidth();
+			int32 Nth = 0;
+			FString Distance;
+			for (int32 I = 1; I < Args.Num(); ++I)
+			{
+				if (Args[I].StartsWith(TEXT("#"))) { Nth = FCString::Atoi(*Args[I].RightChop(1)); }
+				else if (Args[I].IsNumeric()) { Distance = Args[I]; }
+			}
+			int32 Target = INDEX_NONE;
+			if (Args[0] == TEXT("City"))
+			{
+				TArray<FCityHandle> Cities;
+				World.GetCities().GetAllCities(Cities);
+				for (FCityHandle H : Cities)
+				{
+					const FCity* C = World.GetCities().Find(H);
+					if (C && C->bIsCapital && Nth-- == 0) { Target = C->CenterTile; break; }
+				}
+			}
+			else
+			{
+				TArray<FDistrictHandle> All;
+				World.GetDistricts().GetAllDistricts(All);
+				TMap<FString, int32> Counts;
+				const FString Want = Args[0].RightChop(2);
+				for (FDistrictHandle H : All)
+				{
+					const FDistrict* Dist = World.GetDistricts().Find(H);
+					if (!Dist) { continue; }
+					const FString Id = GetDistrictTypeId(Dist->Type);
+					Counts.FindOrAdd(Id)++;
+					if (Target == INDEX_NONE && Id == Want && Nth-- == 0) { Target = Dist->TileIndex; }
+				}
+				if (Args[0] == TEXT("D"))
+				{
+					FString List;
+					for (const TPair<FString, int32>& P : Counts) { List += FString::Printf(TEXT(" %s=%d"), *P.Key, P.Value); }
+					XW_DEV_LOG(TEXT("XW.Look.Find: districts on this map:%s"), *List);
+					return;
+				}
+			}
+			if (Target == INDEX_NONE) { XW_DEV_LOG(TEXT("XW.Look.Find: no %s"), *Args[0]); return; }
+			XW_DEV_LOG(TEXT("XW.Look.Find: %s -> (%d, %d)"), *Args[0], Target % W, Target / W);
+			if (GEngine && GEngine->GameViewport)
+			{
+				GEngine->GameViewport->ConsoleCommand(FString::Printf(TEXT("XW.Look.Goto %d %d %s"), Target % W, Target / W, *Distance));
+			}
+			return;
+		}
 		// 神迹：NW 列出这张图上有哪些，NW.<Id> 对到它的锚点格（M-5a）
 		if (Args[0] == TEXT("NW") || Args[0].StartsWith(TEXT("NW.")))
 		{
@@ -3493,7 +3514,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevAppeasementGive, "XW.Appeasement.Give", "Puts an appeasement into the capital vault. Usage: XW.Appeasement.Give <tier> [civ] [kind]", AppeasementGive)
 	XW_DEV_COMMAND(GXWDevStockAdd, "XW.Stock.Add", "Adds resource stock. Usage: XW.Stock.Add <resource> <units> [civ]", StockAdd)
 	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "Assigns a citizen as a specialist. Usage: XW.Specialist <city> <district> [person]", Specialist)
-	XW_DEV_COMMAND(GXWDevPolicySlot, "XW.Policy.Slot", "Slots a policy card or decree (through the command layer, issued by the king; decrees by name too). Usage: XW.Policy.Slot <card Id> <slot index> [civ]", PolicySlot)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "Lists a civ's people (index, position, divinity, attributes). Usage: XW.Person.List [civ]", PersonList)
 	XW_DEV_COMMAND(GXWDevPersonKill, "XW.Person.Kill", "Kills a person through KillPerson (chronicle, death notice, traits to the slayer as usual). Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]", PersonKill)
 	XW_DEV_COMMAND(GXWDevObeyOrder, "XW.Obey.Order", "Orders a person to GoTo a tile as the player (goes through obedience, 1e-3b). Usage: XW.Obey.Order <person> <tile>", ObeyOrder)
@@ -3536,7 +3556,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "Closes all queued notices. Usage: XW.Notice.Close", NoticeClose)
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "Saves to a named slot (not the quick save slot). Usage: XW.Dev.Save <slot name>", DevSave)
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "Loads a named slot. Usage: XW.Dev.Load <slot name>", DevLoad)
-	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance] | NW (list wonders) | NW.<Id> [distance]", LookFind)
+	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance] | NW (list wonders) | NW.<Id> [distance] | City [#n] [distance] | D (list districts) | D.<district Id> [#n] [distance]", LookFind)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "Runs a console command after some seconds (for screenshots). Usage: XW.Dev.Later <seconds> <command...>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "Turns logging on hover tile change on / off, and prints the tiles under the mouse and selected. Usage: XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "Protagonist (Key of the Gate): who, rank, quasi-god slots used, returns, cost and state of each ability (C-1a); die = the protagonist dies once now to see the return (C-1c); use = use an ability (C-1d). Usage: XW.Protagonist [die | rewind | use <ability Id> [question Id] [person | city | col row]]", ProtagonistShow)
@@ -3544,7 +3564,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevFog, "XW.Fog", "Fog of war (E-5): on / off (off shows the whole map); without args prints Yog unexplored / explored-not-visible / visible tile counts. Usage: XW.Fog [on | off]", FogCmd)
 	XW_DEV_COMMAND(GXWDevDealTable, "XW.Diplo.Table", "Deal table (E-4d): without args prints the table; open <civ> [demand] / view <civ> (an incoming offer) / give, want n (add row n of what can be placed) / takegive, takewant n / submit / fair / clear / accept / reject / edit. Usage: XW.Diplo.Table [open civ [demand] | view civ | give n | want n | takegive n | takewant n | submit | fair | clear | accept | reject | edit]", DealTableCmd)
 	XW_DEV_COMMAND(GXWDevDiploPanel, "XW.Diplo.Panel", "Diplomacy panel (E-4c): without args prints the leader bar, portraits and panel; open <civ index> = open that civ's panel; click n = click button n (0.. orders, 100.. peace answers, 200.. deal answers); confirm = click the open confirm dialog. Usage: XW.Diplo.Panel [open civ | click n | confirm]", DiploPanelCmd)
-	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "Policy panel (E-3b): without args prints the panel; open = open it; page decrees / government / creeds; slot n = click decree slot n (from 0); insert <decree Id or name> = click that decree; adopt <government Id or name>; pick <creed Id or name> (E-3c); confirm = click the open confirm dialog. Usage: XW.Policy [open | page decrees/government/creeds | slot n | insert X | adopt X | pick X | confirm]", PolicyPanel)
+	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "Regime panel (E-3b; regimes since step 5b): without args prints the panel; open = open it; page polity / faith / creeds; adopt <regime Id or name>; pick <creed Id or name> (E-3c); confirm = click the open confirm dialog. Usage: XW.Policy [open | page polity/faith/creeds | adopt X | pick X | confirm]", PolicyPanel)
 	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "Oracles (D-3b): without args lists each civ's oracles and all cards; deal <card Id> / fulfill / expire = act on the Yog civ at once. Usage: XW.Oracle [open | click <row> <button> | confirm | host <row> <n> | luxury <Id> | deal <Id> | fulfill | expire] (open = open the sacrifice and oracle panel; click / host / luxury act like the panel; rows and buttons from 0)", Oracle)
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "Sacrifice (D-2a): without args lists running rituals and resource piles; with three args starts one. Usage: XW.Ritual [host offering ritual Id [city] [bonus 0 yields / 1 growth / 2 serenity] [luxury Id...]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)

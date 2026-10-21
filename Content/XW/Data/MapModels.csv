@@ -1,37 +1,64 @@
-﻿# 地图上的模型对照（BV-6 起，城市与边界呈现）。Kind = District / Improvement / State（State 的 Id：Pillaged 被破坏的改良一律用它；Building1、Building2 …：生产队列里还没建成的区域、构筑神迹按进度画工地，有几行就把进度平分几档，排在队里还没轮到的算第一档）；改良的 Id 填改良 Id（Improvements.csv）；区域的 Id 填区域英文 id（HolySite 圣地、Campus 学院、Encampment 英灵场、Preserve 保护区、GovernmentPlaza 政府广场），Building 填楼的 Id：这个区域里有这栋楼时用这一行（空 = 默认行；有楼的行优先，几行都满足取靠后的）。Model 填相对 /Game/XW/KayKit/ 的路径，{Color} / {color} 换成文明色（Blue / blue、Green、Red、Yellow），Decoration/ 下的模型套装饰材质。Scale 空 = 1。模型找不到那一格退回白膜。改完 XW.Data.Reload。2026-10-07 用户说先照推荐做，带「待定」的选型用户没逐项定
-Kind,Id,Building,Model,Scale,Note
-District,HolySite,,Buildings/{Color}/building_shrine_{color},1,圣地：小神龛
-District,HolySite,Shrine,Buildings/{Color}/building_church_{color},1,圣地建了祭坛：教堂
-District,Campus,,Buildings/{Color}/building_tower_base_{color},1,学院：塔基（待定，素材里没有书院）
-District,Campus,Library,Buildings/{Color}/building_tower_A_{color},1,学院建了图书馆：石塔（待定）
-District,Encampment,,Buildings/{Color}/building_tent_{color},1,英灵场：帐篷
-District,Encampment,Barracks,Buildings/{Color}/building_barracks_{color},1,英灵场建了远古密修所：兵营
-District,Preserve,,Decoration/Nature/trees_B_medium,1,保护区：树林（待定）
-District,Preserve,Grove,Decoration/Nature/trees_A_large,1,保护区建了古林：大树林（待定）
-District,GovernmentPlaza,,Buildings/{Color}/building_market_{color},1,政府广场：集市（待定，另一个候选是酒馆 tavern）
-District,Commercial,,Buildings/{Color}/building_market_{color},1,行会区：集市（占位，3d-6）
-District,Harbor,,Buildings/{Color}/building_docks_{color},1,港湾：码头（占位，3d-6）
-District,Workshop,,Buildings/{Color}/building_workshop_{color},1,工匠区：工坊（占位，4d）
-District,Workshop,Smithy,Buildings/{Color}/building_blacksmith_{color},1,工匠区建了铁匠铺：铁匠铺（占位，4d）
-Improvement,Farm,,Buildings/Neutral/building_grain,1,农场：麦田
-Improvement,Mine,,Buildings/{Color}/building_mine_{color},1,矿山
-Improvement,Quarry,,Decoration/Props/resource_stone,1,采石场：石料（待定）
-Improvement,Pasture,,Buildings/{Color}/building_stables_{color},1,牧场：马厩
-Improvement,Camp,,Buildings/{Color}/building_tent_{color},1,营地：帐篷
-Improvement,Plantation,,Buildings/{Color}/building_windmill_{color},1,种植园：风车（待定）
-Improvement,LumberMill,,Buildings/{Color}/building_lumbermill_{color},1,伐木场
-Improvement,FishingBoats,,Decoration/Props/boat,1,渔船：小船（摆在水面上）
-Improvement,OilWell,,Buildings/{Color}/building_well_{color},1,油井：水井占位（待定，远古用不到）
-Improvement,NomadTents,,Buildings/{Color}/building_stables_{color},1,游牧帐：照Pasture（神的特色，3d-7，占位）
-Improvement,TideFishery,,Decoration/Props/boat,1,祭潮渔场：照FishingBoats（神的特色，3d-7，占位）
-Improvement,BurnField,,Buildings/Neutral/building_grain,1,火耕田：照Farm（神的特色，3d-7，占位）
-Improvement,WatchQuarry,,Decoration/Props/resource_stone,1,哨石场：照Quarry（神的特色，3d-7，占位）
-Improvement,SerpentDen,,Buildings/{Color}/building_tent_{color},1,蛇窟：照Camp（神的特色，3d-7，占位）
-Improvement,DreamGarden,,Buildings/{Color}/building_windmill_{color},1,梦花园：照Plantation（神的特色，3d-7，占位）
-Improvement,FrostMine,,Buildings/{Color}/building_mine_{color},1,冻土矿：照Mine（神的特色，3d-7，占位）
-Improvement,HunterCamp,,Buildings/{Color}/building_tent_{color},1,猎营：照Camp（神的特色，3d-7，占位）
-Improvement,YellowFlowerField,,Buildings/{Color}/building_windmill_{color},1,黄花田：照Plantation（神的特色，3d-7，占位）
-State,Pillaged,,Buildings/Neutral/building_destroyed,1,被破坏的改良（不分种类）
-State,Building1,,Buildings/Neutral/building_stage_A,1,在建：进度不到 1/3（还没轮到的也是这一档）
-State,Building2,,Buildings/Neutral/building_stage_B,1,在建：进度 1/3 ~ 2/3
-State,Building3,,Buildings/Neutral/building_stage_C,1,在建：进度 2/3 以上
+﻿# 地图上的模型对照（BV-6 起，城市与边界呈现；低模地图美术 M-8 起区域格 = 底座 + 每栋楼一件，学《文明6》）。⚠️ 镜头朝 +Y 看：+Y 是远处（后排）、屏幕右边是 −X；three.js 里朝 +Z 的门导进来朝 +Y（背对镜头），所以底座和楼的 Yaw 写 180（模型转过来门朝镜头），OffsetX / OffsetY 写 UE 坐标（后排 Y 为正、屏幕左 X 为正）。Kind = District（区域底座，Id = 区域英文 id）/ Building（楼，Id = 楼的 Id；OffsetX / OffsetY = 在格里的位置，厘米，格心 0；Yaw = 固定朝向；Hides = 建了它就不画这几栋） / Wall（城墙，Id = 楼的 Id，Model 写「直墙;城门」，沿内城格 6 条边摆，城门开在挨着本城区域的那条边） / House（内城民居，Id = 地形或地貌英文 id，Era = 时代英文 Id；挑法：这格地貌 → 地形 → 温带 Grassland，当前时代没有就往前一个时代找；Model 写几个按格散列挑；人口分档见渲染器「内城民居分档门槛 / 每档座数」） / Improvement（改良 Id）/ State（Pillaged 被破坏的改良；Building1、Building2 …：生产队列里还没建成的区域、构筑神迹按进度画工地，有几行就把进度平分几档）。Model 相对 /Game/XW/（KayKit 的老模型写 KayKit/…，{Color} / {color} 换成文明色 Blue / blue、Green、Red、Yellow；KayKit/Decoration/ 下的套装饰材质）；Prim/Meshes/ 下是 three.js 搭的，文明色走材质（顶点色 A = 0.5 的面乘文明色）。Scale 空 = 1。模型找不到只打警告
+Kind,Id,Model,Scale,OffsetX,OffsetY,Yaw,Hides,Era,Note
+District,CityCenter,Prim/Meshes/Prim_District_CityCenter,1,,,180,,,内城：一圈夯土地，中间石圈火塘（M-8 B-1）
+District,HolySite,Prim/Meshes/Prim_District_HolySite,1,,,180,,,圣所：一圈立石围着圆形石铺地（M-8 B-1）
+District,Campus,Prim/Meshes/Prim_District_Campus,1,,,180,,,秘学院：方形石铺院子，四角矮石柱（M-8 B-1）
+District,Encampment,Prim/Meshes/Prim_District_Encampment,1,,,180,,,英灵殿：木栅栏围着的练武场，场边练靶桩（M-8 B-1）
+District,Preserve,Prim/Meshes/Prim_District_Preserve,1,,,180,,,圣林：一圈界石，地上落叶（M-8 B-1）
+District,GovernmentPlaza,Prim/Meshes/Prim_District_GovernmentPlaza,1,,,180,,,王城：石铺广场，两根文明色幡（M-8 B-1）
+District,Workshop,Prim/Meshes/Prim_District_Workshop,1,,,180,,,工匠区：泥地工场，木料堆、石砧、工棚地基（M-8 B-1）
+District,Commercial,Prim/Meshes/Prim_District_Commercial,1,,,180,,,行会区：石铺地上几张文明色布篷的摊台（M-8 B-1）
+District,Harbor,Prim/Meshes/Prim_District_Harbor,1,,,180,,,港湾：伸进水里的木栈桥（M-8 B-1）
+Wall,AncientWalls,Prim/Meshes/Prim_Wall_Ancient_Straight;Prim/Meshes/Prim_Wall_Ancient_Gate,1,,,,,,远古城墙：夯土墙身 + 墙头削尖木桩，城门门楣挂文明色幡（M-8 B-1）
+Wall,GateWalls,Prim/Meshes/Prim_Wall_Gate_Straight;Prim/Meshes/Prim_Wall_Gate_Gate,1,,,,,,万门城墙（门之钥，换远古城墙）：石墙嵌一排封死的拱门、拱顶金钥石，城门拱顶一簇金色圆球（M-8 B-2）
+Building,Palace,Prim/Meshes/Prim_Bld_Palace,1,0,38,180,,,王座大厅：迈锡尼 megaron，石台基上的大厅、四柱门廊、茅草两坡顶，屋脊与门前两面幡是文明色（M-8 B-2）
+Building,Monument,Prim/Meshes/Prim_Bld_Monument,1,-40,-30,180,,,旧日方尖碑：卡纳克式的细高立石，根部一圈小石（M-8 B-2）
+Building,Granary,Prim/Meshes/Prim_Bld_Granary,1,38,-28,180,,,家宅：铁器时代圆屋 + 四柱高脚粮仓（M-8 B-2）
+Building,Shrine,Prim/Meshes/Prim_Bld_Shrine,1,0,0,180,,,祭坛：石桌墓（三块立石顶一块石板），前面火盆（M-8 B-2）
+Building,AncestorCairn,Prim/Meshes/Prim_Bld_AncestorCairn,1,0,38,180,,,先祖石冢：带墓室的圆形石冢，正面墓道口，一圈小立石（M-8 B-2）
+Building,OracleStone,Prim/Meshes/Prim_Bld_OracleStone,1,0,38,180,,,神谕石台：三级石台，顶上蛋形圣石（德尔斐 omphalos），两边火盆（M-8 B-2）
+Building,Library,Prim/Meshes/Prim_Bld_Library,1,0,30,180,,,卷轴库：低矮石屋、草皮平顶，前廊下一排卷轴陶罐（M-8 B-2）
+Building,Barracks,Prim/Meshes/Prim_Bld_Barracks,1,-6,38,180,,,战士长屋：日耳曼长屋，墙上一排文明色圆盾，门口兵器架（M-8 B-2）
+Building,Smithy,Prim/Meshes/Prim_Bld_Smithy,1,0,20,180,,,铁匠铺：后半单坡棚（压在工棚地基上），棚前露天泥炉、石砧、水槽（M-8 B-2）
+Building,Grove,Prim/Meshes/Prim_Bld_Grove,1,0,0,180,,,古树林：三棵大古树（最高 70 厘米），枝下祈愿布条（M-8 B-2）
+Building,ElderHall,Prim/Meshes/Prim_Bld_ElderHall,1,0,30,180,,,长老会堂：普韦布洛 kiva 式半地穴圆形会堂，顶上斜出梯子（M-8 B-2）
+Building,KingsTent,Prim/Meshes/Prim_Bld_KingsTent,1,0,30,180,,,王者大帐：斯基泰式毡墙大圆帐，帐顶与门篷文明色（M-8 B-2）
+Building,TideBaths,Prim/Meshes/Prim_Bld_TideBaths,1,38,-28,180,,,潮汐浴场（潮汐，换家宅）：石砌浅水池 + 海蚀拱、贝壳（M-8 B-2）
+Building,SerpentGranary,Prim/Meshes/Prim_Bld_SerpentGranary,1,38,-28,180,,,蛇巢粮仓（褪鳞，换家宅）：圆仓，一圈圈螺旋鳞片顶（M-8 B-2）
+Building,StoneEye,Prim/Meshes/Prim_Bld_StoneEye,1,-40,-30,180,,,石瞳像（石瞳，换方尖碑）：一排三尊独眼石像（M-8 B-2）
+Building,EmberForge,Prim/Meshes/Prim_Bld_EmberForge,1,0,20,180,,,焚炉（余烬，换铁匠铺）：玄武岩炉塔，熔岩裂纹发光，炭黑地（M-8 B-2）
+Building,DreamHall,Prim/Meshes/Prim_Bld_DreamHall,1,0,0,180,,,梦殿（沉梦，换祭坛）：半沉、歪斜的殿，斜门，挂海藻（M-8 B-2）
+Building,SlumberGrove,Prim/Meshes/Prim_Bld_SlumberGrove,1,0,0,180,,,静眠林（久蛰，换古树林）：冻在冰柱里的三棵树，树根旁几个茧（M-8 B-2）
+Building,WindLodge,Prim/Meshes/Prim_Bld_WindLodge,1,-6,38,180,,,猎风营（步风，换战士长屋）：木桩高台上几顶帐篷，风幡、鸟羽（M-8 B-2）
+Building,YellowLibrary,Prim/Meshes/Prim_Bld_YellowLibrary,1,0,30,180,,,黄印书阁（黄印，换卷轴库）：卷轴库挂黄色帷幔，门楣面具（M-8 B-2）
+House,Grassland,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,温带：木骨泥墙长屋、茅草两坡顶（远古，M-8 B-1；美术总纲第四节甲）
+House,Floodplains,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,冲积平原：同温带长屋（远古，M-8 B-1；美术总纲第四节甲）
+House,Plains,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_Yurt;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,温带草原：长屋混毡帐（远古，M-8 B-1；美术总纲第四节甲）
+House,Desert,Prim/Meshes/Prim_House_Adobe,1,,,,,Ancient,荒漠：夯土平顶房（远古，M-8 B-1；美术总纲第四节甲）
+House,Oasis,Prim/Meshes/Prim_House_Adobe,1,,,,,Ancient,绿洲：夯土平顶房（远古，M-8 B-1；美术总纲第四节甲）
+House,Rainforest,Prim/Meshes/Prim_House_Stilt,1,,,,,Ancient,热带：干栏屋（远古，M-8 B-1；美术总纲第四节甲）
+House,Marsh,Prim/Meshes/Prim_House_Stilt,1,,,,,Ancient,湿地：干栏屋（远古，M-8 B-1；美术总纲第四节甲）
+House,Tundra,Prim/Meshes/Prim_House_LogSod,1,,,,,Ancient,寒带：原木草皮屋（远古，M-8 B-1；美术总纲第四节甲）
+House,Snow,Prim/Meshes/Prim_House_LogSod,1,,,,,Ancient,寒带：原木草皮屋（远古，M-8 B-1；美术总纲第四节甲）
+Improvement,Farm,KayKit/Buildings/Neutral/building_grain,1,,,,,,农场：麦田
+Improvement,Mine,KayKit/Buildings/{Color}/building_mine_{color},1,,,,,,矿山
+Improvement,Quarry,KayKit/Decoration/Props/resource_stone,1,,,,,,采石场：石料（待定）
+Improvement,Pasture,KayKit/Buildings/{Color}/building_stables_{color},1,,,,,,牧场：马厩
+Improvement,Camp,KayKit/Buildings/{Color}/building_tent_{color},1,,,,,,营地：帐篷
+Improvement,Plantation,KayKit/Buildings/{Color}/building_windmill_{color},1,,,,,,种植园：风车（待定）
+Improvement,LumberMill,KayKit/Buildings/{Color}/building_lumbermill_{color},1,,,,,,伐木场
+Improvement,FishingBoats,KayKit/Decoration/Props/boat,1,,,,,,渔船：小船（摆在水面上）
+Improvement,OilWell,KayKit/Buildings/{Color}/building_well_{color},1,,,,,,油井：水井占位（待定，远古用不到）
+Improvement,NomadTents,KayKit/Buildings/{Color}/building_stables_{color},1,,,,,,游牧帐：照Pasture（神的特色，3d-7，占位）
+Improvement,TideFishery,KayKit/Decoration/Props/boat,1,,,,,,祭潮渔场：照FishingBoats（神的特色，3d-7，占位）
+Improvement,BurnField,KayKit/Buildings/Neutral/building_grain,1,,,,,,火耕田：照Farm（神的特色，3d-7，占位）
+Improvement,WatchQuarry,KayKit/Decoration/Props/resource_stone,1,,,,,,哨石场：照Quarry（神的特色，3d-7，占位）
+Improvement,SerpentDen,KayKit/Buildings/{Color}/building_tent_{color},1,,,,,,蛇窟：照Camp（神的特色，3d-7，占位）
+Improvement,DreamGarden,KayKit/Buildings/{Color}/building_windmill_{color},1,,,,,,梦花园：照Plantation（神的特色，3d-7，占位）
+Improvement,FrostMine,KayKit/Buildings/{Color}/building_mine_{color},1,,,,,,冻土矿：照Mine（神的特色，3d-7，占位）
+Improvement,HunterCamp,KayKit/Buildings/{Color}/building_tent_{color},1,,,,,,猎营：照Camp（神的特色，3d-7，占位）
+Improvement,YellowFlowerField,KayKit/Buildings/{Color}/building_windmill_{color},1,,,,,,黄花田：照Plantation（神的特色，3d-7，占位）
+State,Pillaged,KayKit/Buildings/Neutral/building_destroyed,1,,,,,,被破坏的改良（不分种类）
+State,Building1,KayKit/Buildings/Neutral/building_stage_A,1,,,,,,在建：进度不到 1/3（还没轮到的也是这一档）
+State,Building2,KayKit/Buildings/Neutral/building_stage_B,1,,,,,,在建：进度 1/3 ~ 2/3
+State,Building3,KayKit/Buildings/Neutral/building_stage_C,1,,,,,,在建：进度 2/3 以上

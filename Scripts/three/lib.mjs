@@ -57,18 +57,21 @@ export const PAL = {
 	deadsea: [156, 216, 208], deadsea_deep: [112, 186, 188], granite_light: [178, 174, 168], tepui: [98, 86, 80],
 	gold: [224, 180, 66], gold_dark: [176, 132, 42], choco: [130, 98, 62], choco_light: [158, 124, 82],
 	sea_dark: [28, 66, 104], sea_mid: [48, 98, 140], foam: [230, 240, 244],
+	// 文明色（M-8，0 A.D. 的乘法染色）：浅灰，顶点色 A 记 0.5，母材质 M_XWPrimVC 乘上每个实例的文明色；旗、幡、屋脊、门楣用它
+	civ: [222, 222, 216], civ_dark: [176, 176, 170],
 	// 自发光（A = 0）
 	lava: [255, 112, 30], lava_hot: [255, 196, 70], ember: [214, 60, 22],
 	spring: [150, 236, 222],
 };
 const EMISSIVE = new Set(['lava', 'lava_hot', 'ember', 'spring']);
+const CIV = new Set(['civ', 'civ_dark']);
 
 const _c = new THREE.Color();
 function rgba(name) {
 	const v = PAL[name];
 	if (!v) { throw new Error('unknown palette colour: ' + name); }
 	_c.setRGB(v[0] / 255, v[1] / 255, v[2] / 255, THREE.SRGBColorSpace);   // 转成线性（glTF 顶点色是线性）
-	return [_c.r, _c.g, _c.b, EMISSIVE.has(name) ? 0 : 1];
+	return [_c.r, _c.g, _c.b, EMISSIVE.has(name) ? 0 : CIV.has(name) ? 0.5 : 1];
 }
 
 /** 种子随机数（mulberry32）：同一个种子每次出同一个模型 */

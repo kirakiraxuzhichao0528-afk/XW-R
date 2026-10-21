@@ -8,5 +8,7 @@ import { WONDERS } from './wonders.mjs';
 import { WONDERS2 } from './wonders2.mjs';
 import { GROUPS } from './groups.mjs';
 import { FEATURES } from './features.mjs';
+import { DISTRICTS } from './districts.mjs';
+import { BUILDINGS_ANCIENT } from './buildings_ancient.mjs';
 
-export const MODELS = [...DECOR, ...GROUPS, ...FEATURES, ...HOUSES, yurt, ...WONDERS, ...WONDERS2, humpA, humpB];
+export const MODELS = [...DECOR, ...GROUPS, ...FEATURES, ...DISTRICTS, ...BUILDINGS_ANCIENT, ...HOUSES, yurt, ...WONDERS, ...WONDERS2, humpA, humpB];

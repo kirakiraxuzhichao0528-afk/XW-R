@@ -32,25 +32,51 @@ if eal.does_asset_exist(vc_path):
     eal.delete_asset(vc_path)
 vc = tools.create_asset('M_XWPrimVC', DEST + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
 vc.set_editor_property('used_with_instanced_static_meshes', True)   # 地图装饰走 HISM（美术总纲 A2-05）
-vcol = mel.create_material_expression(vc, unreal.MaterialExpressionVertexColor, -600, 0)
-mel.connect_material_property(vcol, '', unreal.MaterialProperty.MP_BASE_COLOR)
-vboost = mel.create_material_expression(vc, unreal.MaterialExpressionScalarParameter, -600, 250)
+vcol = mel.create_material_expression(vc, unreal.MaterialExpressionVertexColor, -900, 0)
+# 文明色（低模地图美术 M-8，借 0 A.D. 的做法：texdiffuse *= mix(playerColor, 1, mask)）：
+# 顶点色 A = 0.5 的面是文明色部分（浅灰），乘上每个实例传进来的文明色（实例数据 0 ~ 2，没传 = 白，不变色）；
+# A = 0 的面自发光（熔岩、泉水），A = 1 是普通的面
+civ = []
+for i in range(3):
+    d = mel.create_material_expression(vc, unreal.MaterialExpressionPerInstanceCustomData, -900, 150 + 70 * i)
+    d.set_editor_property('data_index', i)
+    d.set_editor_property('const_default_value', 1.0)
+    civ.append(d)
+rg = mel.create_material_expression(vc, unreal.MaterialExpressionAppendVector, -700, 180)
+mel.connect_material_expressions(civ[0], '', rg, 'A')
+mel.connect_material_expressions(civ[1], '', rg, 'B')
+rgb = mel.create_material_expression(vc, unreal.MaterialExpressionAppendVector, -550, 200)
+mel.connect_material_expressions(rg, '', rgb, 'A')
+mel.connect_material_expressions(civ[2], '', rgb, 'B')
+
+
+def custom(code, names, x, y):
+    e = mel.create_material_expression(vc, unreal.MaterialExpressionCustom, x, y)
+    e.set_editor_property('code', code)
+    e.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+    ins = []
+    for name in names:
+        ci = unreal.CustomInput()
+        ci.set_editor_property('input_name', name)
+        ins.append(ci)
+    e.set_editor_property('inputs', ins)
+    return e
+
+
+vbase = custom('float m = saturate(1.0 - abs(A - 0.5) * 4.0); return Col * lerp(float3(1.0, 1.0, 1.0), Civ, m);', ('Col', 'A', 'Civ'), -300, 0)
+mel.connect_material_expressions(vcol, '', vbase, 'Col')
+mel.connect_material_expressions(vcol, 'A', vbase, 'A')
+mel.connect_material_expressions(rgb, '', vbase, 'Civ')
+mel.connect_material_property(vbase, '', unreal.MaterialProperty.MP_BASE_COLOR)
+vboost = mel.create_material_expression(vc, unreal.MaterialExpressionScalarParameter, -600, 400)
 vboost.set_editor_property('parameter_name', 'EmissiveBoost')
 vboost.set_editor_property('default_value', 4.0)
-vemi = mel.create_material_expression(vc, unreal.MaterialExpressionCustom, -300, 200)
-vemi.set_editor_property('code', 'return Col * (1.0 - A) * Boost;')
-vemi.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-vins = []
-for name in ('Col', 'A', 'Boost'):
-    ci = unreal.CustomInput()
-    ci.set_editor_property('input_name', name)
-    vins.append(ci)
-vemi.set_editor_property('inputs', vins)
+vemi = custom('return Col * saturate(1.0 - A * 4.0) * Boost;', ('Col', 'A', 'Boost'), -300, 300)
 mel.connect_material_expressions(vcol, '', vemi, 'Col')
 mel.connect_material_expressions(vcol, 'A', vemi, 'A')
 mel.connect_material_expressions(vboost, '', vemi, 'Boost')
 mel.connect_material_property(vemi, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-vrough = mel.create_material_expression(vc, unreal.MaterialExpressionConstant, -300, 400)
+vrough = mel.create_material_expression(vc, unreal.MaterialExpressionConstant, -300, 500)
 vrough.set_editor_property('r', 1.0)
 mel.connect_material_property(vrough, '', unreal.MaterialProperty.MP_ROUGHNESS)
 mel.recompile_material(vc)
