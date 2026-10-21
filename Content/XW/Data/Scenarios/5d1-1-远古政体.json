@@ -1,0 +1,236 @@
+{
+ "Name": "5d1-1 远古政体（5d-1）：长老议事制——每城长老：粮食 +1（耐力）· 生产 +1（力量）· 认同每年 +2（智力），按长老这一项浮动（倍率 1 + (值 − 12) × 0.02）；甲王力量 22、耐力 12、智力 37 → +1 / +1.2 / +3；信仰百分比 +10；长老出城就没有；建新城送旧日方尖碑，主神是石瞳的送石瞳像。禅让制——君王：生产 +2（力量）· 粮食 +1（耐力），乙王力量 32、耐力 22 → +2.8 / +1.2；每城住房 +1、安宁 +1；本国人力量、敏捷 +2（有效四维当场加上）；除首都外不能新建城",
+ "Systems": [
+  "LAND.Government",
+  "LAND.Governor",
+  "LAND.City",
+  "BASE.Effects"
+ ],
+ "Civs": 2,
+ "Peace": true,
+ "CivGods": {
+  "0": "Path.Gaze"
+ },
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  },
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    25,
+    5
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Attr": {
+    "Strength": 22,
+    "Endurance": 12,
+    "Intelligence": 37,
+    "Agility": 12
+   }
+  },
+  {
+   "Id": "甲开",
+   "Civ": 0,
+   "Tile": [
+    12,
+    5
+   ]
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城",
+   "Attr": {
+    "Strength": 32,
+    "Endurance": 22,
+    "Intelligence": 12,
+    "Agility": 12
+   }
+  },
+  {
+   "Id": "乙开",
+   "Civ": 1,
+   "Tile": [
+    32,
+    5
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 0,
+   "Id": "Polity.Elders"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 1,
+   "Id": "Polity.Abdication"
+  },
+  {
+   "Check": "CityYieldGain",
+   "City": "甲城",
+   "Yield": "Food",
+   "Gain": 1
+  },
+  {
+   "Check": "CityYieldGain",
+   "City": "甲城",
+   "Yield": "Production",
+   "Gain": 1.2
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "甲城",
+   "Stat": "Identity",
+   "Gain": 3
+  },
+  {
+   "Check": "Effect",
+   "City": "甲城",
+   "Effect": "YieldPct.Faith",
+   "Value": 10
+  },
+  {
+   "Check": "Effect",
+   "Who": "甲王",
+   "Effect": "Attr.Strength",
+   "Value": 0
+  },
+  {
+   "Check": "CityYieldGain",
+   "City": "乙城",
+   "Yield": "Production",
+   "Gain": 2.8
+  },
+  {
+   "Check": "CityYieldGain",
+   "City": "乙城",
+   "Yield": "Food",
+   "Gain": 1.2
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "乙城",
+   "Stat": "Housing",
+   "Gain": 1
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "乙城",
+   "Stat": "Serenity",
+   "Gain": 1
+  },
+  {
+   "Check": "Effect",
+   "Who": "乙王",
+   "Effect": "Attr.Strength",
+   "Value": 2
+  },
+  {
+   "Check": "Attr",
+   "Who": "乙王",
+   "Attr": "Strength",
+   "Value": 34
+  },
+  {
+   "Check": "Attr",
+   "Who": "乙王",
+   "Attr": "Agility",
+   "Value": 14
+  },
+  {
+   "Check": "Attr",
+   "Who": "乙王",
+   "Attr": "Endurance",
+   "Value": 22
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Leave",
+   "Who": "甲王",
+   "Tile": [
+    6,
+    6
+   ]
+  },
+  {
+   "Check": "CityYieldGain",
+   "City": "甲城",
+   "Yield": "Food",
+   "Gain": -1
+  },
+  {
+   "Check": "CityYieldGain",
+   "City": "甲城",
+   "Yield": "Production",
+   "Gain": -1.2
+  },
+  {
+   "Do": "Enter",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲开",
+   "Verb": "FoundCity"
+  },
+  {
+   "Check": "CivBuilding",
+   "Civ": 0,
+   "Building": "StoneEye",
+   "Count": 1
+  },
+  {
+   "Do": "Cmd",
+   "Who": "乙开",
+   "Verb": "FoundCity",
+   "Expect": "PolityNoNewCity"
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

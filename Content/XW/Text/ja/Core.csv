@@ -148,6 +148,7 @@ Command.NotRunning,この都市はこのプロジェクトをしていない
 Command.NotSpecialist,専門家をしていない
 Command.NotStarving,この都市は飢えていない
 Command.NotUnlocked,自文明にはすでに都市があり、新たに築くには先に「律令」を解く必要がある
+Command.PolityNoNewCity,今の政体では建国時の首都のほかに新しい都市を築けない（攻め取るしかない）
 Command.NotWired,「{Verb}」はまだ命令層に接続されていない
 Command.NotYourTurn,この都市の手番ではない
 Command.NotYours,儀式供犠は、執り行う者の出発都市にいる城主が決める。城主が空位か都市の外にいるか、自国の出発都市がなければ王が決める

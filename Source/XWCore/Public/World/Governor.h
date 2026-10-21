@@ -22,10 +22,9 @@ struct FCity;
  * 【君主】坐镇首都：首都城主就是君主，记在关系网络的职守「君主」（人 → 文明）；
  *    首都城主换人、首都换城时由这里同步（`SyncMonarch`），读君主走 `GetMonarch`。
  *
- * 【政体给什么】君主在首都、其他城城主在本城各有加成（体制表的 MonarchEffects / GovernorEffects），
- *    加成 = 表里的数 × `XWCombatStats::GetAttributeScale(城主四维)`；换政体的冷却里加成停掉（5b 用户定乙）。
- *
- * 【⭐ 效果只有一个出口】所有消费点都走 `SumCityEffect`。
+ * 【政体给什么】君主在首都、其他城城主在本城各有加成（体制表的 MonarchEffects / GovernorEffects，效果骨架条目），
+ *    每条按 `~四维` 乘 `XWCombatStats::GetAttributeScale(城主那一项)`；换政体的冷却里加成停掉（5b 用户定乙）。
+ *    这里登记成效果骨架的提供方（5d-1），读的地方一律读骨架。
  * ============================================================================
  */
 
@@ -56,13 +55,8 @@ namespace XWGovernor
 	 */
 	XWCORE_API bool IsGovernorPresent(FCityHandle City, const FXWWorld& World);
 
-	/**
-	 * 这座城吃到多少这种加成：首都吃君主那一份、其他城吃城主那一份，按本城城主缩放。
-	 * 没有政体、政体在换体制的冷却里、城主空缺或不在任 → 0。
-	 * @param Yield 只对 `CityYield` 有意义；其余传 `Num`
-	 */
-	XWCORE_API float SumCityEffect(FCityHandle City, ELordEffectType Type,
-		const FXWWorld& World, EYieldType Yield = EYieldType::Num);
+	/** 这座城的某个效果里，君主 / 城主那一份是多少（点数；只给分项显示用，如照料里的「政体」一项。合计照常读骨架） */
+	XWCORE_API float GetSeatEffect(FCityHandle City, FName Effect, const FXWWorld& World);
 
 	/** 按当前政体的继承规则给这座城挑城主。挑不出来（城里没人）返回无效句柄 */
 	XWCORE_API FPersonHandle PickSuccessor(FCityHandle City, const FXWWorld& World);

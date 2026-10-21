@@ -398,6 +398,9 @@ struct FPerson
 	/** 身上装备的四维加值合计（最终值、不乘成长），穿脱时由 `XWEquip` 重算；按 EAttribute 下标 */
 	float EquipBonus[(int32)EAttribute::Num] = {};
 
+	/** 效果骨架给的四维加值（`Attr.*`，人的效果；5d-1 禅让制，用户定甲）。缓存，不存档：`FXWWorld::RefreshAttributeBonuses` 每回合开头、换体制、读档后重算 */
+	float ModifierAttrBonus[(int32)EAttribute::Num] = {};
+
 	/**
 	 * ⭐ 有效四维 = 底值 + 装备加值（规格 08「加值全吃」）。**所有读四维的地方都走这里**，
 	 *    底值 `Attributes` 只在晋升 / 成长时改。
@@ -405,7 +408,7 @@ struct FPerson
 	float GetEffectiveAttribute(EAttribute A) const
 	{
 		// 底值 + 装备 + 被动术式（ER-6-11d d2-d：被动四维随时生效，像装备一样）
-		return Attributes.Get(A) + EquipBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A)
+		return Attributes.Get(A) + EquipBonus[(int32)A] + ModifierAttrBonus[(int32)A] + XWSkillEffects::GetPassiveAttributeBonus(SkillSlots, SkillSlotCount, A)
 			+ XWSkillEffects::GetPassiveAttributeBonus(Boons.GetData(), Boons.Num(), A);   // 恩赐（神注视 3c-2b）
 	}
 

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Entity/AttributeTypes.h"
 #include "Entity/EntityHandles.h"
 #include "World/YieldTypes.h"
 
@@ -93,6 +94,8 @@ struct FModifierEntry
 	TArray<FModifierCondition> Conditions;
 	/** 作用到领地（`>Territory`；骨架-领地 5-0，用户定甲）：城的加成，来源所在城属于哪个组织的领地，那片领地的每座城都吃到；条件在吃到的那座城上判断 */
 	bool bToTerritory = false;
+	/** 按任职者的哪一项四维浮动（`~Strength`；5d-1，只有体制表的君主、城主两列能写）：骨架本身不管，交出条目的提供方按任职者乘好 */
+	EScalingAttribute ScaleBy = EScalingAttribute::None;
 };
 
 /** 提供方交出来的一笔：条目 + 是谁给的 */
@@ -127,9 +130,10 @@ namespace XWModifiers
 	 * 解析各系统表里 `Effects` 列的写法（读表时调，写错就报；借 Unciv 的校验）：
 	 *   多条用 `;` 隔开；一条 = `效果 数值 [| 条件 …]`；条件 = `[!]种类[:名字][@范围]`，范围省略 = 效果的作用对象；
  *   `| >Territory` = 作用到领地（只给城的效果；5-0）
+	 *   `| ~Strength` = 按任职者的这一项四维浮动（只有 bAllowScale 的表能写：体制表的君主、城主两列，5d-1）
 	 *   例：`Yield.Food +2 | HasDistrict:HolySite`、`Serenity 1 | Capital ; YieldPct.Gold 10 | !AtWar@Civ`
 	 */
-	XWCORE_API bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError);
+	XWCORE_API bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError, bool bAllowScale = false);
 
 	/** 某个对象身上某个效果合起来是多少（只算条件全部满足的条目；效果的作用对象要和 Target 一致） */
 	XWCORE_API FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Effect);

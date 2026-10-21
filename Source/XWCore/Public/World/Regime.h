@@ -48,6 +48,12 @@ namespace XWRegime
 	/** 加成生效的体制：冷却中返回 nullptr（加成停掉） */
 	XWCORE_API const FRegimeDef* GetActive(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind);
 
+	/** 政体不许再建新城（禅让制：开国首都以外不能新建，换政体冷却里照样不许；5d-1） */
+	XWCORE_API bool ForbidsNewCity(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 建新城时政体送的楼（长老议事制：旧日方尖碑，本国主神有替换的给替换的；冷却里不送）；没有返回 NAME_None */
+	XWCORE_API FName GetNewCityBuilding(const FXWWorld& World, FCivilizationHandle Civ);
+
 	/** 这个文明解锁了它没有（节点或时代） */
 	XWCORE_API bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def);
 

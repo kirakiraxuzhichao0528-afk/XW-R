@@ -18,7 +18,7 @@
  * | --- | --- |
  * | 是什么 | 政体与宗教体制共用一套框架：一张体制表（`Regimes.csv`）、职位表（`RegimeOffices.csv`）、方略 / 教义表（`RegimeMethods.csv`） |
  * | 一个文明 | 同时有一个政体、一个宗教体制（各自可以空着）；取代原来的政体与政令、神令 |
- * | 规则在哪 | `World/Regime.h`（能不能换、换、AI 怎么挑）；君主与城主的加成仍由 `XWGovernor::SumCityEffect` 出 |
+ * | 规则在哪 | `World/Regime.h`（能不能换、换、AI 怎么挑、整体效果的提供方）；君主与城主的加成由 `World/Governor` 登记成效果骨架的提供方（5d-1） |
  */
 
 /** 体制的两种 */
@@ -32,38 +32,6 @@ enum class ERegimeKind : uint8
 
 XWCORE_API const TCHAR* GetRegimeKindId(ERegimeKind Kind);     // 英文 Id（表里写这个）
 XWCORE_API const TCHAR* GetRegimeKindName(ERegimeKind Kind);   // 显示名（文字表 `Enum.ERegimeKind.<Id>`）
-
-/**
- * 君主 / 城主加成的种类（5b 暂留原「部族」的两种；5d 按新设计改成效果骨架的 `Effects`）。
- * 每加一种都要有一个真的去读它的地方。
- */
-enum class ELordEffectType : uint8
-{
-	None = 0,
-
-	/** 本城某一轴产出 +N。用 `Yield` 指定哪一轴 */
-	CityYield,
-
-	/** 本城的人对本国的认同每年 +N */
-	CityIdentity,
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetLordEffectTypeId(ELordEffectType Type);
-
-/** 一条加成：种类 + 数值 + 产出轴 + 按城主哪一维缩放 */
-struct FLordEffect
-{
-	ELordEffectType Type = ELordEffectType::None;
-	float Value = 0.0f;
-
-	/** 只有 `CityYield` 用 */
-	EYieldType Yield = EYieldType::Num;
-
-	/** 按城主的哪一维缩放（`XWCombatStats::GetAttributeScale`）；`None` = 不缩放 */
-	EScalingAttribute ScaleBy = EScalingAttribute::None;
-};
 
 /** 城主空缺时谁来接（政体才有） */
 enum class ESuccessionRule : uint8
@@ -94,9 +62,18 @@ struct FRegimeDef
 
 	ESuccessionRule Succession = ESuccessionRule::HighestIntellectPlusStrength;
 
-	/** 君主（首都城主）在首都 / 其他城城主在本城的加成 */
-	TArray<FLordEffect> MonarchEffects;
-	TArray<FLordEffect> GovernorEffects;
+	/** 整体效果（效果骨架条目，给本国的格、城、文明、人；5d-1）；换体制冷却期间不给 */
+	TArray<FModifierEntry> Effects;
+
+	/** 君主在首都 / 其他城城主在本城的加成（效果骨架条目，只能是城的效果；每条可带 `~四维`，按任职者那一项浮动，城主空缺或不在城就没有；5d-1） */
+	TArray<FModifierEntry> MonarchEffects;
+	TArray<FModifierEntry> GovernorEffects;
+
+	/** 建新城时直接建上的楼（长老议事制：旧日方尖碑；本国主神有替换的建替换的那栋；开国建首都不送）；NAME_None = 不送 */
+	FName NewCityBuilding;
+
+	/** 除开国首都外不能新建城（禅让制；换体制冷却里照样不能） */
+	bool bNoNewCity = false;
 
 	/** 显示名（文字表 `Regimes.<Id>.Name`）与一句话说明（`Regimes.<Id>.Summary`） */
 	FString DisplayName;

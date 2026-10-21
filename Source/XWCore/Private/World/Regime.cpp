@@ -13,6 +13,8 @@
 #include "World/AIRules.h"
 #include "World/Network.h"
 #include "World/WorldEvents.h"
+#include "Entity/BuildingTypes.h"
+#include "World/GodSpecials.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetRegimeKindId(ERegimeKind Kind)
@@ -32,17 +34,6 @@ const TCHAR* GetRegimeKindName(ERegimeKind Kind)
 	case ERegimeKind::Polity: return XWText::Ptr(TEXT("Enum.ERegimeKind.Polity"));
 	case ERegimeKind::Faith:  return XWText::Ptr(TEXT("Enum.ERegimeKind.Faith"));
 	default:                  return TEXT("?");
-	}
-}
-
-const TCHAR* GetLordEffectTypeId(ELordEffectType Type)
-{
-	switch (Type)
-	{
-	case ELordEffectType::None:         return TEXT("None");
-	case ELordEffectType::CityYield:    return TEXT("CityYield");
-	case ELordEffectType::CityIdentity: return TEXT("CityIdentity");
-	default:                            return TEXT("?");
 	}
 }
 
@@ -144,40 +135,18 @@ namespace
 	TArray<FRegimeMethodDef>& RegimeMethodRows() { static TArray<FRegimeMethodDef> T; return T; }
 	bool& RegimeLoaded() { static bool b = false; return b; }
 
-	/** 「CityYield Production 1 Strength | CityIdentity 2 Strength」→ 几条加成 */
-	void ParseLordEffects(const FXWCsvTable& T, int32 Row, const TCHAR* Column, TArray<FLordEffect>& Out, TArray<FString>& OutErrors)
+	/** 体制表的一格效果骨架条目（5d-1）：bSeat = 君主 / 城主那两列（只能是城的效果，能写 `~四维`）；整体效果给本文明，不能是世界的效果 */
+	void ParseRegimeEntries(const FXWCsvTable& T, int32 Row, const TCHAR* Column, bool bSeat, TArray<FModifierEntry>& Out, TArray<FString>& OutErrors)
 	{
-		TArray<FString> Items;
-		XWData::SplitList(T.Get(Row, T.FindColumn(Column)), Items);
-		for (const FString& Item : Items)
+		const FString Text = T.Get(Row, T.FindColumn(Column));
+		FString Error;
+		if (!Text.IsEmpty() && !XWModifiers::ParseEntries(Text, Out, Error, bSeat)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" ") + Error); return; }
+		for (const FModifierEntry& E : Out)
 		{
-			TArray<FString> Parts;
-			Item.ParseIntoArrayWS(Parts);
-			FLordEffect E;
-			int32 Next = 0;
-			if (Parts.Num() == 0 || !XWData::FindEnumByName(Parts[Next++], &GetLordEffectTypeId, E.Type) || E.Type == ELordEffectType::None)
-			{
-				OutErrors.Add(T.Where(Row, Column) + TEXT(" unknown effect type in \"") + Item + TEXT("\""));
-				continue;
-			}
-			if (E.Type == ELordEffectType::CityYield && (!Parts.IsValidIndex(Next) || !XWData::FindEnumByName(Parts[Next++], &GetYieldId, E.Yield)))
-			{
-				OutErrors.Add(T.Where(Row, Column) + TEXT(" CityYield needs a yield Id in \"") + Item + TEXT("\""));
-				continue;
-			}
-			if (!Parts.IsValidIndex(Next) || !Parts[Next].IsNumeric())
-			{
-				OutErrors.Add(T.Where(Row, Column) + TEXT(" needs a number in \"") + Item + TEXT("\""));
-				continue;
-			}
-			E.Value = FCString::Atof(*Parts[Next++]);
-			if (Parts.IsValidIndex(Next) && !XWData::FindEnumByName(Parts[Next++], &GetScalingAttributeId, E.ScaleBy))
-			{
-				OutErrors.Add(T.Where(Row, Column) + TEXT(" unknown attribute in \"") + Item + TEXT("\""));
-				continue;
-			}
-			if (Parts.IsValidIndex(Next)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" too many parts in \"") + Item + TEXT("\"")); continue; }
-			Out.Add(E);
+			const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+			if (!Effect) { continue; }
+			if (bSeat && Effect->Scope != EModifierScope::City) { OutErrors.Add(T.Where(Row, Column) + TEXT(" monarch / governor effects must be city effects: ") + E.Effect.ToString()); }
+			if (!bSeat && Effect->Scope == EModifierScope::World) { OutErrors.Add(T.Where(Row, Column) + TEXT(" world effects cannot come from a civilization: ") + E.Effect.ToString()); }
 		}
 	}
 
@@ -201,7 +170,7 @@ namespace
 		TArray<FRegimeDef> Defs;
 		{
 			static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Era"), TEXT("Line"), TEXT("Entry"), TEXT("Organization"),
-				TEXT("Succession"), TEXT("MonarchEffects"), TEXT("GovernorEffects") };
+				TEXT("Succession"), TEXT("Effects"), TEXT("MonarchEffects"), TEXT("GovernorEffects"), TEXT("NewCityBuilding"), TEXT("NoNewCity") };
 			FXWCsvTable T;
 			XWData::LoadCsv(RegimeFile, Required, T, OutErrors);
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -217,8 +186,17 @@ namespace
 				D.Organization = Org.IsEmpty() ? NAME_None : FName(*Org);
 				if (D.Kind == ERegimeKind::Polity) { XWData::ParseEnumCell(T, Row, TEXT("Succession"), &GetSuccessionRuleId, D.Succession, OutErrors); }
 				else if (!T.Get(Row, T.FindColumn(TEXT("Succession"))).IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Succession")) + TEXT(" only a Polity has a succession rule")); }
-				ParseLordEffects(T, Row, TEXT("MonarchEffects"), D.MonarchEffects, OutErrors);
-				ParseLordEffects(T, Row, TEXT("GovernorEffects"), D.GovernorEffects, OutErrors);
+				ParseRegimeEntries(T, Row, TEXT("Effects"), false, D.Effects, OutErrors);
+				ParseRegimeEntries(T, Row, TEXT("MonarchEffects"), true, D.MonarchEffects, OutErrors);
+				ParseRegimeEntries(T, Row, TEXT("GovernorEffects"), true, D.GovernorEffects, OutErrors);
+				const FString NewCity = T.Get(Row, T.FindColumn(TEXT("NewCityBuilding")));
+				D.NewCityBuilding = NewCity.IsEmpty() ? NAME_None : FName(*NewCity);
+				if (!D.NewCityBuilding.IsNone() && !XWBuilding::Find(D.NewCityBuilding)) { OutErrors.Add(T.Where(Row, TEXT("NewCityBuilding")) + TEXT(" is not a building in Buildings.csv")); }
+				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("NoNewCity")), D.bNoNewCity, OutErrors);
+				if (D.Kind != ERegimeKind::Polity && (!D.NewCityBuilding.IsNone() || D.bNoNewCity || D.MonarchEffects.Num() > 0 || D.GovernorEffects.Num() > 0))
+				{
+					OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" only a Polity has monarch / governor effects or city-founding rules"));
+				}
 				if (D.Id.IsNone() || Defs.ContainsByPredicate([&D](const FRegimeDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
 				if (D.Line.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Line")) + TEXT(" is empty")); }
 				if (OutErrors.Num() == Before) { Defs.Add(MoveTemp(D)); }
@@ -361,6 +339,20 @@ namespace
 		}
 		const FCivilization* C = RegimeCivOf(World, Civ);
 		if (!C) { return; }
+		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 体制的整体效果（5d-1）：冷却里不给
+		{
+			const FRegimeDef* Def = GetActive(World, Civ, (ERegimeKind)K);
+			for (const FModifierEntry& E : Def ? Def->Effects : TArray<FModifierEntry>())
+			{
+				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+				if (!Effect || Effect->Scope != Target.Scope) { continue; }
+				FModifierHit& Hit = Out.AddDefaulted_GetRef();
+				Hit.SourceKind = TEXT("Regime");
+				Hit.SourceId = Def->Id;
+				Hit.SourceName = Def->DisplayName;
+				Hit.Entry = E;
+			}
+		}
 		for (FName Id : C->Regimes.Methods)   // 选的先后序：确定性
 		{
 			const FRegimeMethodDef* M = FindMethod(Id);
@@ -530,7 +522,20 @@ ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 		XWNetwork::SetLabel(World, Org, OrganOfKind, FNetNode::Of(Civ), true, TEXT("RegimeAdopted"));
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s adopts %s %s"), *CivName, GetRegimeKindId(Def->Kind), *Id.ToString());
+	World.RefreshAttributeBonuses();   // 整体效果里的四维加值（禅让制）当场生效
 	return ERegimeChangeResult::Ok;
+}
+
+bool ForbidsNewCity(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
+	return Polity && Polity->bNoNewCity;
+}
+
+FName GetNewCityBuilding(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FRegimeDef* Polity = GetActive(World, Civ, ERegimeKind::Polity);
+	return Polity ? XWGodSpecials::ResolveBuilding(World, Civ, Polity->NewCityBuilding) : NAME_None;
 }
 
 FName GetGodPathwayOf(const FXWWorld& World, FCivilizationHandle Civ)

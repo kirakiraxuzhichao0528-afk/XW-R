@@ -58,4 +58,15 @@ bool IsBuildingAvailable(const FXWWorld& World, FCivilizationHandle Civ, FName B
 	return true;
 }
 
+FName ResolveBuilding(const FXWWorld& World, FCivilizationHandle Civ, FName BuildingId)
+{
+	const FName Pathway = PathwayOf(World, Civ);
+	if (BuildingId.IsNone() || Pathway.IsNone()) { return BuildingId; }
+	for (const FBuildingDef& Other : XWBuilding::GetAll())
+	{
+		if (Other.UniqueTo == Pathway && Other.Replaces == BuildingId) { return Other.Id; }
+	}
+	return BuildingId;
+}
+
 } // namespace XWGodSpecials

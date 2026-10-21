@@ -1,49 +1,226 @@
 {
- "Name": "5b-1 体制框架：律令前采用不了政体（Locked），古典的体制世界没进古典就采用不了；第一次采用不冷却、建体制的组织；同一个体制 Same；换到另一脉的入口可以，换完冷却 10 回合、这期间加成停掉、再换报 Cooldown；冷却满了加成恢复；进古典后跳到另一脉的非入口报 NeedEntry，同一脉直接换，组织延续不重建；宗教体制和政体各管各的冷却；君主就是首都城主，换城主君主跟着换",
- "Systems": [ "LAND.Government", "YOG.Religion", "LAND.Governor", "BASE.Network" ],
+ "Name": "5b-1 体制框架：律令前采用不了政体（Locked），古典的体制世界没进古典就采用不了；第一次采用不冷却、建体制的组织；同一个体制 Same；换到另一脉的入口可以，换完冷却 10 回合、这期间加成停掉（5d-1 起整体效果也停：禅让制的力量 +2 冷却里没有，满冷却才有）、再换报 Cooldown；冷却满了加成恢复；进古典后跳到另一脉的非入口报 NeedEntry，同一脉直接换，组织延续不重建；宗教体制和政体各管各的冷却；君主就是首都城主，换城主君主跟着换",
+ "Systems": [
+  "LAND.Government",
+  "YOG.Religion",
+  "LAND.Governor",
+  "BASE.Network"
+ ],
  "Civs": 2,
  "Peace": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws", "Extra.Covenant" ] } ],
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.CodeOfLaws",
+    "Extra.Covenant"
+   ]
+  }
+ ],
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    10
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲臣", "Civ": 0, "InCity": "甲城" },
-  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲臣",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
  ],
  "Steps": [
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Check": "Regime", "Civ": 0, "Kind": "Polity", "Is": "", "Monarch": "甲王" },
-
-  { "Do": "Cmd", "Who": "乙王", "Verb": "SetRegime", "Id": "Polity.Elders", "Expect": "Locked" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Feudal", "Expect": "Locked" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Elders" },
-  { "Check": "Regime", "Civ": 0, "Kind": "Polity", "Is": "Polity.Elders", "Cooldown": 0, "Active": true, "Org": "Senate" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Elders", "Expect": "Same" },
-
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Abdication" },
-  { "Check": "Regime", "Civ": 0, "Kind": "Polity", "Is": "Polity.Abdication", "Cooldown": 10, "Active": false, "Org": "Court" },
-  { "Check": "Regime", "Civ": 0, "Org": "Senate" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Elders", "Expect": "Cooldown" },
-
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Faith.Chosen" },
-  { "Check": "Regime", "Civ": 0, "Kind": "Faith", "Is": "Faith.Chosen", "Cooldown": 0, "Active": true, "Org": "ChosenCircle" },
-
-  { "Do": "EndTurn", "Times": 9 },
-  { "Check": "Regime", "Civ": 0, "Kind": "Polity", "Is": "Polity.Abdication", "Cooldown": 1, "Active": false },
-  { "Do": "EndTurn" },
-  { "Check": "Regime", "Civ": 0, "Kind": "Polity", "Is": "Polity.Abdication", "Cooldown": 0, "Active": true },
-
-  { "Do": "Era", "Era": "Classical" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Nobility", "Expect": "NeedEntry" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Feudal" },
-  { "Check": "Regime", "Civ": 0, "Kind": "Polity", "Is": "Polity.Feudal", "Cooldown": 10, "Org": "Court", "OrgCount": 1 },
-
-  { "Do": "Governor", "City": "甲城", "Who": "甲臣" },
-  { "Check": "Regime", "Civ": 0, "Monarch": "甲臣" },
-  { "Check": "Conservation" }
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Kind": "Polity",
+   "Is": "",
+   "Monarch": "甲王"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "乙王",
+   "Verb": "SetRegime",
+   "Id": "Polity.Elders",
+   "Expect": "Locked"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetRegime",
+   "Id": "Polity.Feudal",
+   "Expect": "Locked"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetRegime",
+   "Id": "Polity.Elders"
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Kind": "Polity",
+   "Is": "Polity.Elders",
+   "Cooldown": 0,
+   "Active": true,
+   "Org": "Senate"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetRegime",
+   "Id": "Polity.Elders",
+   "Expect": "Same"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetRegime",
+   "Id": "Polity.Abdication"
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Kind": "Polity",
+   "Is": "Polity.Abdication",
+   "Cooldown": 10,
+   "Active": false,
+   "Org": "Court"
+  },
+  {
+   "Check": "Effect",
+   "Who": "甲王",
+   "Effect": "Attr.Strength",
+   "Value": 0
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Org": "Senate"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetRegime",
+   "Id": "Polity.Elders",
+   "Expect": "Cooldown"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetRegime",
+   "Id": "Faith.Chosen"
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Kind": "Faith",
+   "Is": "Faith.Chosen",
+   "Cooldown": 0,
+   "Active": true,
+   "Org": "ChosenCircle"
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 9
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Kind": "Polity",
+   "Is": "Polity.Abdication",
+   "Cooldown": 1,
+   "Active": false
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Kind": "Polity",
+   "Is": "Polity.Abdication",
+   "Cooldown": 0,
+   "Active": true
+  },
+  {
+   "Check": "Effect",
+   "Who": "甲王",
+   "Effect": "Attr.Strength",
+   "Value": 2
+  },
+  {
+   "Do": "Era",
+   "Era": "Classical"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetRegime",
+   "Id": "Polity.Nobility",
+   "Expect": "NeedEntry"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "甲王",
+   "Verb": "SetRegime",
+   "Id": "Polity.Feudal"
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Kind": "Polity",
+   "Is": "Polity.Feudal",
+   "Cooldown": 10,
+   "Org": "Court",
+   "OrgCount": 1
+  },
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲臣"
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Monarch": "甲臣"
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

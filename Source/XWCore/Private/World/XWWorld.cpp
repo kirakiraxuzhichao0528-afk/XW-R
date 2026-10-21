@@ -45,6 +45,7 @@
 #include "World/TradeRoutes.h"
 #include "World/Wandering.h"
 #include "World/Regime.h"
+#include "Entity/BuildingTypes.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
 #include "Core/XWText.h"
@@ -1880,11 +1881,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
-	// --- 政体给君主、城主的加成（5b：体制表；按城主四维缩放、城主空缺就没有）。唯一出口是 `XWGovernor::SumCityEffect` ---
-	for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
-	{
-		Total.Values[Axis] += XWGovernor::SumCityEffect(City, ELordEffectType::CityYield, *this, (EYieldType)Axis);
-	}
 
 	// --- 有人干活的格从效果骨架拿的格产出（5c：本神教义「海岸、湖泊格 +食物」这类，提供方是体制的方略与教义）---
 	//   地块自己的产出（地形、改良、改良表的 Effects）在 `FYieldTable::ComputeTileYields` 里已经算了；这里只加提供方给格的条目
@@ -2005,6 +2001,12 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 			return FCityHandle();
 		}
 
+		if (Existing.Num() > 0 && XWRegime::ForbidsNewCity(*this, Civ))   // 禅让制：开国首都以外不能新建城（5d-1）
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW] The polity forbids founding another city"));
+			return FCityHandle();
+		}
+
 		if (Existing.Num() > 0)
 		{
 			const FCivilization* CivData = Entities.FindCivilization(Civ);
@@ -2038,6 +2040,19 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		if (FCity* NewCity = Cities.Find(City))
 		{
 			NewCity->FoundedTurn = GetCurrentTurn();
+		}
+
+		// 政体送的楼（长老议事制：旧日方尖碑，5d-1）；开国建首都时还没有政体，自然不送
+		if (const FName Gift = XWRegime::GetNewCityBuilding(*this, Civ); !Gift.IsNone())
+		{
+			const FBuildingDef* Def = XWBuilding::Find(Gift);
+			TArray<FDistrictHandle> Ds;
+			Districts.GetDistrictsOf(City, Ds);
+			for (FDistrictHandle DH : Ds)
+			{
+				const FDistrict* D = Districts.Find(DH);
+				if (Def && D && D->Type == Def->RequiredDistrict) { Districts.AddBuilding(DH, Def->Id); break; }
+			}
 		}
 
 		if (Founder.IsSet())
@@ -2548,9 +2563,26 @@ float FXWWorld::ComputeMaxMovement(const FPerson& Person) const
 	return Move;
 }
 
+void FXWWorld::RefreshAttributeBonuses()
+{
+	TArray<FPersonHandle> People;
+	Entities.GetAllPeople(People);
+	for (FPersonHandle H : People)
+	{
+		FPerson* P = Entities.FindPerson(H);
+		if (!P) { continue; }
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		{
+			P->ModifierAttrBonus[A] = P->IsMonster() ? 0.0f
+				: XWModifiers::Apply(*this, FModifierTarget::OfPerson(H), FName(*(FString(TEXT("Attr.")) + GetAttributeId((EAttribute)A))), 0.0f);
+		}
+	}
+}
+
 void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {
 	ReseedRandom(Turn);   // 每条随机流按「世界种子 + 用途 + 回合」重新播种：上一回合谁多掷少掷，影响不到这一回合
+	RefreshAttributeBonuses();   // 效果骨架给的四维加值（5d-1）：一回合定一次
 	PendingBargains.Reset();   // 讨价还价只在开条件的那一回合有效（1e-3b）
 
 	XWEvents::Prune(*this, AIParams.EventKeepTurns);   // 最近发生的事只留几回合（AI b5）

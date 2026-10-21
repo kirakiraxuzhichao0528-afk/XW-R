@@ -1234,6 +1234,23 @@ namespace XWScenario
 			S.TryGetNumberField(TEXT("Above"), Above);
 			if (!(*Got < Below && *Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("care %s %.2f not in (%s, %s)"), *Source, *Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
 		}
+		else if (Check == TEXT("CivBuilding"))
+		{
+			// 一个文明所有城里某种楼有几栋（5d-1 建城送楼；按「同一种」算，神的特色替换的也算被替换的那种）：{"Check":"CivBuilding","Civ":0,"Building":"Monument","Count":1}
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FName Building(*S.GetStringField(TEXT("Building")));
+			int32 Count = 0;
+			TArray<FCityHandle> Cs;
+			if (Run.CivList.IsValidIndex(CivIndex)) { Run.World.GetCities().GetCitiesOf(Run.CivList[CivIndex], Cs); }
+			for (FCityHandle C : Cs)
+			{
+				TArray<FDistrictHandle> Ds;
+				Run.World.GetDistricts().GetDistrictsOf(C, Ds);
+				for (FDistrictHandle DH : Ds) { if (const FDistrict* D = Run.World.GetDistricts().Find(DH); D && D->HasBuilding(Building)) { ++Count; } }
+			}
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			if (Count != Want) { Run.Fail(Index, FString::Printf(TEXT("civ %d has %d %s, expected %d"), CivIndex, Count, *Building.ToString(), Want)); }
+		}
 		else if (Check == TEXT("Net"))
 		{
 			// 关系网络里一条值（5c 教义）：{"Check":"Net","From":"甲","Kind":"Hatred","To":"乙","AtLeast":20,"AtMost":20}；

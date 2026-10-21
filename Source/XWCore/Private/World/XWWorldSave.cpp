@@ -253,6 +253,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 		BindTurnHooks();
 		GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAppeal);
 		XWGaze::RefreshBoons(*this);   // 恩赐是缓存，从关系网络重算（神注视 3c-2b）
+		RefreshAttributeBonuses();   // 效果骨架给的四维加值也是缓存（5d-1）
 	}
 
 	return !Ar.IsError();

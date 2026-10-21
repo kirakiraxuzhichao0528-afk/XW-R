@@ -89,32 +89,43 @@ float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWW
 
 namespace
 {
-	float SumMatching(const TArray<FLordEffect>& Effects, ELordEffectType Type,
-		EYieldType Yield, FCityHandle ScaleCity, const FXWWorld& World)
+	/** 君主在首都、城主在本城的加成（体制表 MonarchEffects / GovernorEffects，5d-1）：按本城城主的那一项四维乘好交给效果骨架；没有政体、换政体冷却里、城主空缺或不在任都不给 */
+	void ProvideSeatEffects(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
 	{
-		float Total = 0.0f;
-		for (const FLordEffect& Effect : Effects)
+		if (Target.Scope != EModifierScope::City) { return; }
+		const FCity* City = World.GetCities().Find(Target.City);
+		const FRegimeDef* Polity = City ? XWRegime::GetActive(World, City->Civilization, ERegimeKind::Polity) : nullptr;
+		if (!Polity) { return; }
+		for (const FModifierEntry& E : City->bIsCapital ? Polity->MonarchEffects : Polity->GovernorEffects)
 		{
-			if (Effect.Type != Type) { continue; }
-			if (Yield != EYieldType::Num && Effect.Yield != Yield) { continue; }
-			Total += Effect.Value * GetLordScale(ScaleCity, Effect.ScaleBy, World);
+			const float Scale = GetLordScale(Target.City, E.ScaleBy, World);
+			if (Scale <= 0.0f) { continue; }
+			FModifierHit& Hit = Out.AddDefaulted_GetRef();
+			Hit.SourceKind = TEXT("RegimeSeat");
+			Hit.SourceId = Polity->Id;
+			Hit.SourceName = Polity->DisplayName;
+			Hit.Entry = E;
+			Hit.Entry.Value *= Scale;
 		}
-		return Total;
 	}
+
+	FXWModifierProviderRegistrar GSeatProvider(&ProvideSeatEffects);
 }
 
-float SumCityEffect(FCityHandle CityHandle, ELordEffectType Type,
-	const FXWWorld& World, EYieldType Yield)
+float GetSeatEffect(FCityHandle CityHandle, FName Effect, const FXWWorld& World)
 {
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City) { return 0.0f; }
-
-	// 没有政体、或在换政体的冷却里（加成停掉，5b 用户定乙）
-	const FRegimeDef* Polity = XWRegime::GetActive(World, City->Civilization, ERegimeKind::Polity);
-	if (!Polity) { return 0.0f; }
-
-	// 首都吃君主那一份，其他城吃城主那一份；都按本城城主缩放（城主空缺、不在任 = 0）
-	return SumMatching(City->bIsCapital ? Polity->MonarchEffects : Polity->GovernorEffects, Type, Yield, CityHandle, World);
+	TArray<FModifierHit> Hits;
+	const FModifierTarget Target = FModifierTarget::OfCity(CityHandle);
+	ProvideSeatEffects(World, Target, Hits);
+	float Total = 0.0f;
+	for (const FModifierHit& H : Hits)
+	{
+		if (H.Entry.Effect != Effect) { continue; }
+		bool bAll = true;
+		for (const FModifierCondition& C : H.Entry.Conditions) { bAll &= XWModifiers::CheckCondition(World, Target, C); }
+		if (bAll) { Total += H.Entry.Value; }
+	}
+	return Total;
 }
 
 FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)

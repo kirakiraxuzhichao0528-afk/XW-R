@@ -1243,6 +1243,9 @@ public:
 	/** 刷新所有文明的认知 */
 	void RefreshAllKnowledge();
 
+	/** 重算每个人身上效果骨架给的四维加值缓存（`FPerson::ModifierAttrBonus`，效果 `Attr.*`；5d-1）：每回合开头、换体制、读档后调 */
+	void RefreshAttributeBonuses();
+
 	// --- 存档（MF.7）----------------------------------------------------
 
 	/**

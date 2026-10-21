@@ -151,6 +151,7 @@ Command.NotRunning,这座城没在做这个项目
 Command.NotSpecialist,没在当专家
 Command.NotStarving,这座城没在饿肚子
 Command.NotUnlocked,本文明已经有城，要先解开「律令」才能再建
+Command.PolityNoNewCity,现在的政体除开国首都外不能新建城，只能攻占
 Command.NotWired,「{Verb}」还没接进指令层
 Command.NotYourTurn,没轮到这座城出手
 Command.NotYours,仪式献祭归主持者出发的那座城在城里的城主定；城主空缺、出城或没有本国的出发城时归王

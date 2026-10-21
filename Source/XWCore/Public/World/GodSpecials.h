@@ -18,4 +18,6 @@ namespace XWGodSpecials
 {
 	/** 这个文明能不能用这栋楼（不管解锁、时代） */
 	XWCORE_API bool IsBuildingAvailable(const FXWWorld& World, FCivilizationHandle Civ, FName BuildingId);
+	/** 这个文明建这一种楼时实际建哪栋：本国主神有替换它的特色就是那栋，否则原样（5d-1 政体送楼用）；NAME_None 原样返回 */
+	XWCORE_API FName ResolveBuilding(const FXWWorld& World, FCivilizationHandle Civ, FName BuildingId);
 }

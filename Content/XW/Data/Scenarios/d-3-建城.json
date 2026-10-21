@@ -1,37 +1,137 @@
 {
- "Name": "d-3 建城（d3）：打开规则兜底，甲解开律令、甲城 6 个市民（够开拓最少人口）；甲探在南边让那一带见过。过一回合派一个不是城主的市民出城，按本文明认知的城址分（见过的格才算、越远越打折）挑城址，走过去下令建城；建成后他是新城的城主",
- "Systems": ["DRIVE.RuleAI", "LAND.City"],
+ "Name": "d-3 建城（d3）：打开规则兜底，甲解开律令、甲城 6 个市民（够开拓最少人口）；甲探在南边让那一带见过。过一回合派一个不是城主的市民出城，按本文明认知的城址分（见过的格才算、越远越打折）挑城址，走过去下令建城；建成后他是新城的城主（5d-1 起禅让制除首都外不能建城，这里先换上长老议事制，免得 AI 挑到禅让制）",
+ "Systems": [
+  "DRIVE.RuleAI",
+  "LAND.City"
+ ],
  "Civs": 2,
  "FreshKnowledge": true,
  "RuleAI": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws" ] } ],
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.CodeOfLaws"
+   ]
+  }
+ ],
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民3", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民4", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民5", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲探", "Civ": 0, "Tile": [ 5, 10 ] },
-  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民1",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民2",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民3",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民4",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民5",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲探",
+   "Civ": 0,
+   "Tile": [
+    5,
+    10
+   ]
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
  ],
  "Steps": [
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-
-  { "Do": "EndTurn" },
-  { "Check": "LogHas", "Verb": "LeaveCity", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "LeaveCity", "Has": false },
-  { "Do": "EndTurn" },
-  { "Do": "EndTurn" },
-  { "Do": "EndTurn" },
-  { "Do": "EndTurn" },
-  { "Do": "EndTurn" },
-  { "Check": "LogHas", "Verb": "FoundCity", "Source": "Rule", "Ok": true },
-  { "Check": "Conservation" }
+  {
+   "Do": "Regime",
+   "Civ": 0,
+   "Id": "Polity.Elders"
+  },
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "LogHas",
+   "Verb": "LeaveCity",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲王",
+   "Verb": "LeaveCity",
+   "Has": false
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "LogHas",
+   "Verb": "FoundCity",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

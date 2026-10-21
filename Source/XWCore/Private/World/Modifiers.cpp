@@ -391,7 +391,7 @@ FYields SumTileYields(const TArray<FModifierEntry>& Entries, const FTile& Tile)
 	return Out;
 }
 
-bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError)
+bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& OutError, bool bAllowScale)
 {
 	TArray<FString> Items;
 	Text.ParseIntoArray(Items, TEXT(";"), true);
@@ -421,6 +421,12 @@ bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& Out
 				if (C != TEXT(">Territory")) { OutError = FString::Printf(TEXT("\"%s\": unknown spread %s (only >Territory)"), *Item, *C); return false; }
 				if (Def->Scope != EModifierScope::City) { OutError = FString::Printf(TEXT("\"%s\": >Territory only for city effects"), *Item); return false; }
 				E.bToTerritory = true;
+				continue;
+			}
+			if (C.StartsWith(TEXT("~")))   // 按任职者的四维浮动（5d-1）
+			{
+				if (!bAllowScale) { OutError = FString::Printf(TEXT("\"%s\": ~<attribute> only in a regime's monarch / governor column"), *Item); return false; }
+				if (!XWData::FindEnumByName(C.RightChop(1), &GetScalingAttributeId, E.ScaleBy) || E.ScaleBy == EScalingAttribute::None) { OutError = FString::Printf(TEXT("\"%s\": unknown attribute %s"), *Item, *C); return false; }
 				continue;
 			}
 			FModifierCondition Cond;

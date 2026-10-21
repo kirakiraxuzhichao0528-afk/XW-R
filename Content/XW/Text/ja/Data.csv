@@ -864,6 +864,10 @@ ModifierEffects.PromotionDespair.Name,昇格した人に加わる絶望
 ModifierEffects.SlayerHatred.Name,同じ都市の人を殺した外国の者への憎悪
 ModifierEffects.LoyaltyTarget.Name,君主への忠誠の目標
 ModifierEffects.OwnGodGazePct.Name,自国の主神に注視される進み
+ModifierEffects.Attr.Strength.Name,筋力の加算
+ModifierEffects.Attr.Endurance.Name,耐久の加算
+ModifierEffects.Attr.Intelligence.Name,知力の加算
+ModifierEffects.Attr.Agility.Name,敏捷の加算
 ModifierConditions.Capital.Name,首都
 ModifierConditions.HasDistrict.Name,区域あり
 ModifierConditions.HasBuilding.Name,建物あり

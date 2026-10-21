@@ -636,6 +636,7 @@ namespace
 		{
 			return Fail(TEXT("NotUnlocked"), XWText::Str(TEXT("Command.NotUnlocked")));
 		}
+		if (Mine.Num() > 0 && XWRegime::ForbidsNewCity(World, P.Civilization)) { return Fail(TEXT("PolityNoNewCity"), XWText::Str(TEXT("Command.PolityNoNewCity"))); }   // 禅让制（5d-1）
 		const int32 Tile = P.TileIndex;
 		if (World.GetCities().GetTileOwner(Tile).IsSet()) { return Fail(TEXT("InTerritory"), XWText::Str(TEXT("Command.InTerritory"))); }
 		TArray<FCityHandle> All;

@@ -80,3 +80,7 @@ ExperiencePct,Person,Percent
 PersonVision,Person,Flat
 LoyaltyTarget,Person,Flat
 OwnGodGazePct,Person,Percent
+Attr.Strength,Person,Flat
+Attr.Endurance,Person,Flat
+Attr.Intelligence,Person,Flat
+Attr.Agility,Person,Flat
