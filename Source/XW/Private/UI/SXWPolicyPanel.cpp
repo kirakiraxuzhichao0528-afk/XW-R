@@ -52,19 +52,19 @@ namespace
 		return N ? N->DisplayName : FString();
 	}
 
-	/** 这一个体制的君主 / 城主 / 首的称谓（职位表的一级） */
+	/** 这一个体制的职位，按三级列（5f） */
 	FString OfficeLine(const FRegimeDef& Def)
 	{
+		TArray<const FRegimeOfficeDef*> Offices;
+		XWRegime::GetOffices(Def.Id, Offices);
 		TArray<FString> Parts;
-		for (int32 Seat = 0; Seat < (int32)ERegimeSeat::Num; ++Seat)
+		for (int32 Tier = 1; Tier <= 3; ++Tier)
 		{
-			if (const FRegimeOfficeDef* O = XWRegime::FindOffice(Def.Id, (ERegimeSeat)Seat))
-			{
-				const TCHAR* Key = Seat == (int32)ERegimeSeat::Monarch ? TEXT("PolicyPanel.SeatMonarch") : TEXT("PolicyPanel.SeatGovernor");
-				Parts.Add(XWText::Fmt(Key, TEXT("Office"), FText::FromString(O->DisplayName)));
-			}
+			TArray<FString> Names;
+			for (const FRegimeOfficeDef* O : Offices) { if (O->Tier == Tier) { Names.Add(O->DisplayName); } }
+			if (Names.Num() > 0) { Parts.Add(XWText::Fmt(TEXT("PolicyPanel.OfficeTier"), TEXT("Tier"), XWText::Int(Tier), TEXT("Offices"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep")))))); }
 		}
-		return FString::Join(Parts, *XWText::Str(TEXT("Common.ListSep")));
+		return FString::Join(Parts, TEXT(" · "));
 	}
 }
 

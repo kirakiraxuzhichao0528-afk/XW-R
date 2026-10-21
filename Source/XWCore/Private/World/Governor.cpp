@@ -87,47 +87,6 @@ float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWW
 	return XWCombatStats::GetAttributeScale(Lord->Attributes, ScaleBy, World.CombatParams);
 }
 
-namespace
-{
-	/** 君主在首都、城主在本城的加成（体制表 MonarchEffects / GovernorEffects，5d-1）：按本城城主的那一项四维乘好交给效果骨架；没有政体、换政体冷却里、城主空缺或不在任都不给 */
-	void ProvideSeatEffects(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
-	{
-		if (Target.Scope != EModifierScope::City) { return; }
-		const FCity* City = World.GetCities().Find(Target.City);
-		const FRegimeDef* Polity = City ? XWRegime::GetActive(World, City->Civilization, ERegimeKind::Polity) : nullptr;
-		if (!Polity) { return; }
-		for (const FModifierEntry& E : City->bIsCapital ? Polity->MonarchEffects : Polity->GovernorEffects)
-		{
-			const float Scale = GetLordScale(Target.City, E.ScaleBy, World);
-			if (Scale <= 0.0f) { continue; }
-			FModifierHit& Hit = Out.AddDefaulted_GetRef();
-			Hit.SourceKind = TEXT("RegimeSeat");
-			Hit.SourceId = Polity->Id;
-			Hit.SourceName = Polity->DisplayName;
-			Hit.Entry = E;
-			Hit.Entry.Value *= Scale;
-		}
-	}
-
-	FXWModifierProviderRegistrar GSeatProvider(&ProvideSeatEffects);
-}
-
-float GetSeatEffect(FCityHandle CityHandle, FName Effect, const FXWWorld& World)
-{
-	TArray<FModifierHit> Hits;
-	const FModifierTarget Target = FModifierTarget::OfCity(CityHandle);
-	ProvideSeatEffects(World, Target, Hits);
-	float Total = 0.0f;
-	for (const FModifierHit& H : Hits)
-	{
-		if (H.Entry.Effect != Effect) { continue; }
-		bool bAll = true;
-		for (const FModifierCondition& C : H.Entry.Conditions) { bAll &= XWModifiers::CheckCondition(World, Target, C); }
-		if (bAll) { Total += H.Entry.Value; }
-	}
-	return Total;
-}
-
 FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);

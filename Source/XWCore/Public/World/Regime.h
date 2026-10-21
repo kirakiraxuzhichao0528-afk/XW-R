@@ -32,7 +32,10 @@ namespace XWRegime
 	XWCORE_API const TArray<FRegimeDef>& GetAll();
 	XWCORE_API const FRegimeDef* Find(FName Id);
 	/** 这个体制这个座位的职位；没有返回 nullptr */
-	XWCORE_API const FRegimeOfficeDef* FindOffice(FName Regime, ERegimeSeat Seat, int32 Tier = 1);
+	/** 这个体制的某个职位；没有返回 nullptr */
+	XWCORE_API const FRegimeOfficeDef* FindOffice(FName Regime, FName Office);
+	/** 这个体制的全部职位，表序（一级在前） */
+	XWCORE_API void GetOffices(FName Regime, TArray<const FRegimeOfficeDef*>& Out);
 	// 保留：5d 方略页列出可选的方略与教义
 	XWCORE_API const TArray<FRegimeMethodDef>& GetMethods();
 	XWCORE_API const FRegimeMethodDef* FindMethod(FName Id);

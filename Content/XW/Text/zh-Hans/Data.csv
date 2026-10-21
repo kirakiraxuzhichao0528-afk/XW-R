@@ -799,6 +799,15 @@ RelationKinds.Ordained.Name,受封
 RelationKinds.Controls.Name,控制
 RelationKinds.Governs.Name,城主
 RelationKinds.Rules.Name,君主
+RelationKinds.Elder.Name,长老
+RelationKinds.Steward.Name,执事
+RelationKinds.Warlord.Name,武将
+RelationKinds.Counselor.Name,谋臣
+RelationKinds.Guard.Name,侍卫
+RelationKinds.CityLord.Name,城主
+RelationKinds.Senator.Name,元老
+RelationKinds.NobleHead.Name,贵族家主
+RelationKinds.Serves.Name,侍奉（上级）
 Interests.Desire.Slaughter.Name,杀戮
 Interests.Desire.Pain.Name,痛苦
 Interests.Desire.Despair.Name,绝望
@@ -970,6 +979,10 @@ Regimes.Polity.Nobility.Name,世袭贵族制
 Regimes.Polity.Nobility.Summary,贵族世袭自己的城与下属城，加成只在自己的领地生效（加成还没定）
 Offices.ChiefElder.Name,首席长老
 Offices.Elder.Name,长老
+Offices.Steward.Name,执事
+Offices.Warlord.Name,武将
+Offices.Counselor.Name,谋臣
+Offices.Guard.Name,侍卫
 Offices.King.Name,君王
 Offices.CityLord.Name,城主
 Offices.Consul.Name,执政官

@@ -52,7 +52,7 @@
 | [LAND.Districts](LAND/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/GodSpecials | Buildings.csv<br>Districts.csv<br>Params.csv#District | 重做 | 在跑 |
 | [LAND.Family](LAND/家族.md) | 家族 | L3 |  | XWCore: World/Family | Params.csv#Family | 重做 | 部分 |
 | [LAND.Government](LAND/政体.md) | 政体 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Params.csv#Regime | 重做 | 部分 |
-| [LAND.Governor](LAND/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor |  | 重做 | 在跑 |
+| [LAND.Governor](LAND/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor<br>XWCore: World/Offices |  | 重做 | 在跑 |
 | [LAND.Improvements](LAND/改良.md) | 改良 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving | Improvements.csv | 重做 | 在跑 |
 | [LAND.Landmarks](LAND/神迹.md) | 神迹 | L1 |  | XWCore: World/LandmarkTypes<br>XWCore: World/LandmarkContent | NaturalWonders.csv<br>Params.csv#Landmark | 保留 | 在跑 |
 | [LAND.Loyalty](LAND/倒戈.md) | 倒戈 | L3 | LAND.City | XWCore: World/Loyalty | Params.csv#Loyalty | 保留 | 部分 |

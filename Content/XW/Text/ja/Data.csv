@@ -747,6 +747,15 @@ RelationKinds.Ordained.Name,叙任
 RelationKinds.Controls.Name,支配
 RelationKinds.Governs.Name,城主
 RelationKinds.Rules.Name,君主
+RelationKinds.Elder.Name,長老
+RelationKinds.Steward.Name,執事
+RelationKinds.Warlord.Name,武将
+RelationKinds.Counselor.Name,謀臣
+RelationKinds.Guard.Name,近衛
+RelationKinds.CityLord.Name,城主
+RelationKinds.Senator.Name,元老
+RelationKinds.NobleHead.Name,貴族の家長
+RelationKinds.Serves.Name,仕える（上役）
 Interests.Desire.Slaughter.Name,殺戮
 Interests.Desire.Pain.Name,苦痛
 Interests.Desire.Despair.Name,絶望
@@ -918,6 +927,10 @@ Regimes.Polity.Nobility.Name,世襲貴族制
 Regimes.Polity.Nobility.Summary,貴族が自分の都市と配下の都市を世襲し、加算は自分の領地でだけ働く（加算は未定）
 Offices.ChiefElder.Name,首席長老
 Offices.Elder.Name,長老
+Offices.Steward.Name,執事
+Offices.Warlord.Name,武将
+Offices.Counselor.Name,謀臣
+Offices.Guard.Name,近衛
 Offices.King.Name,君王
 Offices.CityLord.Name,城主
 Offices.Consul.Name,執政官

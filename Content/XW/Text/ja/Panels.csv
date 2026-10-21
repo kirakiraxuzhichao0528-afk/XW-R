@@ -595,8 +595,7 @@ PolicyPanel.FirstPolityNotice,「律令」を研究すると最初の政体を�
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,組織：{Name}
 PolicyPanel.RegimeEntry,この系統の入口：別の系統から移るときはまずこれに替える
-PolicyPanel.SeatMonarch,君主：{Office}
-PolicyPanel.SeatGovernor,城主：{Office}
+PolicyPanel.OfficeTier,{Tier} 級：{Offices}
 PolicyPanel.Adopt,採用
 PolicyPanel.NeedEra,世界が{Era}に入ると開放
 StarChart.UnlockRegime,{Kind}：{Summary}

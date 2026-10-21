@@ -65,13 +65,28 @@ const TCHAR* GetSuccessionRuleId(ESuccessionRule Rule)
 	}
 }
 
-const TCHAR* GetRegimeSeatId(ERegimeSeat Seat)
+const TCHAR* GetOfficeGovernsId(EOfficeGoverns Governs)
 {
-	switch (Seat)
+	switch (Governs)
 	{
-	case ERegimeSeat::Monarch:  return TEXT("Monarch");
-	case ERegimeSeat::Governor: return TEXT("Governor");
-	default:                    return TEXT("?");
+	case EOfficeGoverns::None:    return TEXT("None");
+	case EOfficeGoverns::Capital: return TEXT("Capital");
+	case EOfficeGoverns::City:    return TEXT("City");
+	default:                      return TEXT("?");
+	}
+}
+
+const TCHAR* GetOfficePickId(EOfficePick Pick)
+{
+	switch (Pick)
+	{
+	case EOfficePick::Legacy:     return TEXT("Legacy");
+	case EOfficePick::Capital:    return TEXT("Capital");
+	case EOfficePick::Election:   return TEXT("Election");
+	case EOfficePick::Abdication: return TEXT("Abdication");
+	case EOfficePick::Monarch:    return TEXT("Monarch");
+	case EOfficePick::Superior:   return TEXT("Superior");
+	default:                      return TEXT("?");
 	}
 }
 
@@ -155,18 +170,16 @@ namespace
 	TArray<FRegimeMethodDef>& RegimeMethodRows() { static TArray<FRegimeMethodDef> T; return T; }
 	bool& RegimeLoaded() { static bool b = false; return b; }
 
-	/** 体制表的一格效果骨架条目（5d-1）：bSeat = 君主 / 城主那两列（只能是城的效果，能写 `~四维`）；整体效果给本文明，不能是世界的效果 */
-	void ParseRegimeEntries(const FXWCsvTable& T, int32 Row, const TCHAR* Column, bool bSeat, TArray<FModifierEntry>& Out, TArray<FString>& OutErrors)
+	/** 体制表的整体效果（5d-1）：效果骨架条目，给本文明，不能是世界的效果 */
+	void ParseRegimeEntries(const FXWCsvTable& T, int32 Row, const TCHAR* Column, TArray<FModifierEntry>& Out, TArray<FString>& OutErrors)
 	{
 		const FString Text = T.Get(Row, T.FindColumn(Column));
 		FString Error;
-		if (!Text.IsEmpty() && !XWModifiers::ParseEntries(Text, Out, Error, bSeat)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" ") + Error); return; }
+		if (!Text.IsEmpty() && !XWModifiers::ParseEntries(Text, Out, Error)) { OutErrors.Add(T.Where(Row, Column) + TEXT(" ") + Error); return; }
 		for (const FModifierEntry& E : Out)
 		{
 			const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
-			if (!Effect) { continue; }
-			if (bSeat && Effect->Scope != EModifierScope::City) { OutErrors.Add(T.Where(Row, Column) + TEXT(" monarch / governor effects must be city effects: ") + E.Effect.ToString()); }
-			if (!bSeat && Effect->Scope == EModifierScope::World) { OutErrors.Add(T.Where(Row, Column) + TEXT(" world effects cannot come from a civilization: ") + E.Effect.ToString()); }
+			if (Effect && Effect->Scope == EModifierScope::World) { OutErrors.Add(T.Where(Row, Column) + TEXT(" world effects cannot come from a civilization: ") + E.Effect.ToString()); }
 		}
 	}
 
@@ -190,7 +203,7 @@ namespace
 		TArray<FRegimeDef> Defs;
 		{
 			static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Era"), TEXT("Line"), TEXT("Entry"), TEXT("Organization"),
-				TEXT("Succession"), TEXT("Effects"), TEXT("MonarchEffects"), TEXT("GovernorEffects"), TEXT("NewCityBuilding"), TEXT("NoNewCity") };
+				TEXT("Succession"), TEXT("Effects"), TEXT("NewCityBuilding"), TEXT("NoNewCity") };
 			FXWCsvTable T;
 			XWData::LoadCsv(RegimeFile, Required, T, OutErrors);
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -206,17 +219,11 @@ namespace
 				D.Organization = Org.IsEmpty() ? NAME_None : FName(*Org);
 				if (D.Kind == ERegimeKind::Polity) { XWData::ParseEnumCell(T, Row, TEXT("Succession"), &GetSuccessionRuleId, D.Succession, OutErrors); }
 				else if (!T.Get(Row, T.FindColumn(TEXT("Succession"))).IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Succession")) + TEXT(" only a Polity has a succession rule")); }
-				ParseRegimeEntries(T, Row, TEXT("Effects"), false, D.Effects, OutErrors);
-				ParseRegimeEntries(T, Row, TEXT("MonarchEffects"), true, D.MonarchEffects, OutErrors);
-				ParseRegimeEntries(T, Row, TEXT("GovernorEffects"), true, D.GovernorEffects, OutErrors);
+				ParseRegimeEntries(T, Row, TEXT("Effects"), D.Effects, OutErrors);
 				const FString NewCity = T.Get(Row, T.FindColumn(TEXT("NewCityBuilding")));
 				D.NewCityBuilding = NewCity.IsEmpty() ? NAME_None : FName(*NewCity);
 				if (!D.NewCityBuilding.IsNone() && !XWBuilding::Find(D.NewCityBuilding)) { OutErrors.Add(T.Where(Row, TEXT("NewCityBuilding")) + TEXT(" is not a building in Buildings.csv")); }
 				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("NoNewCity")), D.bNoNewCity, OutErrors);
-				if (D.Kind != ERegimeKind::Polity && (!D.NewCityBuilding.IsNone() || D.bNoNewCity || D.MonarchEffects.Num() > 0 || D.GovernorEffects.Num() > 0))
-				{
-					OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" only a Polity has monarch / governor effects or city-founding rules"));
-				}
 				if (D.Id.IsNone() || Defs.ContainsByPredicate([&D](const FRegimeDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
 				if (D.Line.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Line")) + TEXT(" is empty")); }
 				if (OutErrors.Num() == Before) { Defs.Add(MoveTemp(D)); }
@@ -234,7 +241,7 @@ namespace
 
 		TArray<FRegimeOfficeDef> OfficeRows;
 		{
-			static const TArray<FString> Required = { TEXT("Regime"), TEXT("Seat"), TEXT("Tier"), TEXT("Office") };
+			static const TArray<FString> Required = { TEXT("Regime"), TEXT("Office"), TEXT("Tier"), TEXT("Under"), TEXT("PerSuperior"), TEXT("Governs"), TEXT("Effects"), TEXT("Pick") };
 			FXWCsvTable T;
 			XWData::LoadCsv(RegimeOfficeFile, Required, T, OutErrors);
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -242,12 +249,41 @@ namespace
 				const int32 Before = OutErrors.Num();
 				FRegimeOfficeDef O;
 				O.Regime = FName(*T.Get(Row, T.FindColumn(TEXT("Regime"))));
-				XWData::ParseEnumCell(T, Row, TEXT("Seat"), &GetRegimeSeatId, O.Seat, OutErrors);
-				XWData::ParseInt(T, Row, T.FindColumn(TEXT("Tier")), O.Tier, OutErrors);
 				O.Office = FName(*T.Get(Row, T.FindColumn(TEXT("Office"))));
+				XWData::ParseInt(T, Row, T.FindColumn(TEXT("Tier")), O.Tier, OutErrors);
+				TArray<FString> Under;
+				XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Under"))), Under);
+				for (const FString& U : Under) { O.Under.Add(FName(*U)); }
+				if (!T.Get(Row, T.FindColumn(TEXT("PerSuperior"))).IsEmpty()) { XWData::ParseInt(T, Row, T.FindColumn(TEXT("PerSuperior")), O.PerSuperior, OutErrors); }
+				XWData::ParseEnumCell(T, Row, TEXT("Governs"), &GetOfficeGovernsId, O.Governs, OutErrors);
+				XWData::ParseEnumCell(T, Row, TEXT("Pick"), &GetOfficePickId, O.Pick, OutErrors);
+				FString Error;
+				const FString Effects = T.Get(Row, T.FindColumn(TEXT("Effects")));
+				if (!Effects.IsEmpty() && !XWModifiers::ParseEntries(Effects, O.Effects, Error, /*bAllowScale*/ true)) { OutErrors.Add(T.Where(Row, TEXT("Effects")) + TEXT(" ") + Error); }
+				for (const FModifierEntry& E : O.Effects)   // 城的条目给他办事的城，人的条目给他自己
+				{
+					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+					if (Effect && Effect->Scope != EModifierScope::City && Effect->Scope != EModifierScope::Person) { OutErrors.Add(T.Where(Row, TEXT("Effects")) + TEXT(" office effects must be city or person effects: ") + E.Effect.ToString()); }
+				}
 				if (!HasRegime(O.Regime)) { OutErrors.Add(T.Where(Row, TEXT("Regime")) + TEXT(" not in ") + RegimeFile); }
-				if (O.Office.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Office")) + TEXT(" is empty")); }
+				if (O.Office.IsNone() || OfficeRows.ContainsByPredicate([&O](const FRegimeOfficeDef& X) { return X.Regime == O.Regime && X.Office == O.Office; })) { OutErrors.Add(T.Where(Row, TEXT("Office")) + TEXT(" empty or duplicate in this regime")); }
+				if (O.Tier < 1 || O.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~3")); }
+				if ((O.Tier == 3) != (O.Under.Num() > 0)) { OutErrors.Add(T.Where(Row, TEXT("Under")) + TEXT(" tier-3 offices (and only they) name their superiors")); }
+				if ((O.Tier == 1) != (O.Governs == EOfficeGoverns::Capital)) { OutErrors.Add(T.Where(Row, TEXT("Governs")) + TEXT(" the tier-1 office (and only it) governs the capital")); }
 				if (OutErrors.Num() == Before) { OfficeRows.Add(MoveTemp(O)); }
+			}
+			for (const FRegimeOfficeDef& O : OfficeRows)   // 三级的上级要是同一体制的一级或二级
+			{
+				for (FName U : O.Under)
+				{
+					if (!OfficeRows.ContainsByPredicate([&O, U](const FRegimeOfficeDef& X) { return X.Regime == O.Regime && X.Office == U && X.Tier < 3; })) { OutErrors.Add(FString::Printf(TEXT("%s: %s superior %s is not a tier-1/2 office of %s"), RegimeOfficeFile, *O.Office.ToString(), *U.ToString(), *O.Regime.ToString())); }
+				}
+			}
+			for (const FRegimeDef& D : Defs)   // 每个体制恰好一个一级
+			{
+				int32 Tier1 = 0;
+				for (const FRegimeOfficeDef& O : OfficeRows) { Tier1 += O.Regime == D.Id && O.Tier == 1; }
+				if (Tier1 != 1) { OutErrors.Add(FString::Printf(TEXT("%s: %s needs exactly one tier-1 office (has %d)"), RegimeOfficeFile, *D.Id.ToString(), Tier1)); }
 			}
 		}
 
@@ -451,10 +487,16 @@ const FRegimeDef* Find(FName Id)
 	return GetAll().FindByPredicate([Id](const FRegimeDef& D) { return D.Id == Id; });
 }
 
-const FRegimeOfficeDef* FindOffice(FName Regime, ERegimeSeat Seat, int32 Tier)
+const FRegimeOfficeDef* FindOffice(FName Regime, FName Office)
 {
 	RegimeEnsure();
-	return RegimeOfficeRows().FindByPredicate([Regime, Seat, Tier](const FRegimeOfficeDef& O) { return O.Regime == Regime && O.Seat == Seat && O.Tier == Tier; });
+	return RegimeOfficeRows().FindByPredicate([Regime, Office](const FRegimeOfficeDef& O) { return O.Regime == Regime && O.Office == Office; });
+}
+
+void GetOffices(FName Regime, TArray<const FRegimeOfficeDef*>& Out)
+{
+	RegimeEnsure();
+	for (const FRegimeOfficeDef& O : RegimeOfficeRows()) { if (O.Regime == Regime) { Out.Add(&O); } }   // 表序
 }
 
 const TArray<FRegimeMethodDef>& GetMethods()

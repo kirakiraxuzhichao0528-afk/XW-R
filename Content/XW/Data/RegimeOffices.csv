@@ -1,14 +1,17 @@
-﻿# 体制的职位（5b，2026-10-21；主从三级见政体卡「组织与职位」，5f 改写）。一行一个座位：Regime 填体制 Id；Seat 填 Monarch（君主，坐镇首都）/ Governor（城主）/ Head（宗教的首）；Tier 是第几级（5b 只有一级，二、三级在 5d / 5e 加）；Office 是职位 Id，名字在文字表 Offices.<Office>.Name（同名职位在几个体制里共用一个 Id）
-Regime,Seat,Tier,Office
-Polity.Elders,Monarch,1,ChiefElder
-Polity.Elders,Governor,1,Elder
-Polity.Abdication,Monarch,1,King
-Polity.Abdication,Governor,1,CityLord
-Polity.Feudal,Monarch,1,King
-Polity.Feudal,Governor,1,CityLord
-Polity.DivineRight,Monarch,1,King
-Polity.DivineRight,Governor,1,CityLord
-Polity.Assembly,Monarch,1,Consul
-Polity.Assembly,Governor,1,Senator
-Polity.Nobility,Monarch,1,FirstNoble
-Polity.Nobility,Governor,1,NobleHead
+﻿# 政体的职位（主从三级，第 5 步 5f，2026-10-21 用户定；见政体卡「组织与职位」）。一行一个职位：Regime 政体 Id；Office 职位 Id（二、三级同时是关系网络的种类 Id，名字在文字表 Offices.<Office>.Name）；Tier：1 一级（一国一人，君主）/ 2 二级（一级的直属）/ 3 三级（某位一级或二级各自的下属）；Under：三级的上级可以是哪些职位（| 隔开）；PerSuperior：三级每位上级最多几人（用户定 3）；Governs：Capital 一级管首都 / City 二级里派去管一座城的 / None 不管城；Effects：效果骨架条目，可带 `| ~四维`，城的条目给他办事的城（管城的 = 他管的城，三级 = 上级管的城），人的条目给他自己（按加成方向分四维，用户定）；Pick：怎么产生（Capital 首都城主就是 · Election 选举 · Abdication 禅让 · Monarch 君主任命 · Superior 上级自己挑 · Legacy 旧规则「城里智力 + 力量最高」，古典政体 5i 前用）。数值都是占位，平衡留到 5m
+Regime,Office,Tier,Under,PerSuperior,Governs,Effects,Pick
+Polity.Elders,ChiefElder,1,,,Capital,Yield.Food +1 | ~Endurance ; Yield.Production +1 | ~Strength ; IdentityPerYear +2 | ~Intelligence,Capital
+Polity.Elders,Elder,2,,,City,Yield.Food +1 | ~Endurance ; Yield.Production +1 | ~Strength ; IdentityPerYear +2 | ~Intelligence,Election
+Polity.Elders,Steward,3,ChiefElder | Elder,3,None,Yield.Production +0.5 | ~Intelligence,Superior
+Polity.Abdication,King,1,,,Capital,Yield.Production +2 | ~Strength ; Yield.Food +1 | ~Endurance,Abdication
+Polity.Abdication,Warlord,2,,,City,WallReductionBonus +5 | ~Strength ; Yield.Production +1 | ~Strength,Monarch
+Polity.Abdication,Counselor,2,,,City,IdentityPerYear +2 | ~Intelligence ; Serenity +1 | ~Intelligence,Monarch
+Polity.Abdication,Guard,3,King | Warlord | Counselor,3,None,FirstBattleDamagePct +10 | ~Strength,Superior
+Polity.Feudal,King,1,,,Capital,,Legacy
+Polity.Feudal,CityLord,2,,,City,,Legacy
+Polity.DivineRight,King,1,,,Capital,,Legacy
+Polity.DivineRight,CityLord,2,,,City,,Legacy
+Polity.Assembly,Consul,1,,,Capital,,Legacy
+Polity.Assembly,Senator,2,,,City,,Legacy
+Polity.Nobility,FirstNoble,1,,,Capital,,Legacy
+Polity.Nobility,NobleHead,2,,,City,,Legacy

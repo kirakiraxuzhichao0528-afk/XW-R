@@ -1,0 +1,48 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "World/RegimeTypes.h"
+
+class FXWWorld;
+
+/**
+ * ============================================================================
+ * 政体的职位（主从三级；第 5 步 5f，2026-10-21 用户定；系统卡 LAND.Governor 王与城主、LAND.Government 政体）
+ * ============================================================================
+ *
+ * | 项 | 规则 |
+ * | --- | --- |
+ * | 三级 | 一级一国一人（君主，关系网络的职守「君主」）；二级是一级的直属；三级是某位一级或二级各自的下属，每位上级最多几人看职位表 |
+ * | 怎么存 | 二、三级：关系网络组织关系「职位种类 → 本国政体的组织」（种类 Id 就是职位 Id）；三级另有身份「侍奉」（下属 → 上级） |
+ * | 城主 | 是交给某人的差事（职守「城主」）；一座城的政体加成看当城主那人的职位 |
+ * | 加成 | 职位表的 `Effects`：城的条目给他办事的城（管城的 = 他管的城，三级 = 上级管的城），人的条目给他自己；每条按 `~四维` 乘他那一项；换政体冷却里停掉 |
+ */
+namespace XWOffices
+{
+	/** 这个人现在的职位（只认现在的政体；君主是一级）；没有返回 nullptr */
+	XWCORE_API const FRegimeOfficeDef* GetOffice(const FXWWorld& World, FPersonHandle Person);
+
+	/** 三级的上级；不是三级返回空 */
+	XWCORE_API FPersonHandle GetSuperior(const FXWWorld& World, FPersonHandle Person);
+
+	/** 某人的三级下属（活着、同一文明、本国现在政体的职位），名单序 */
+	XWCORE_API void GetSubordinates(const FXWWorld& World, FPersonHandle Superior, TArray<FPersonHandle>& Out);
+
+	/** 这个文明里现在当某个二、三级职位的人，名单序 */
+	XWCORE_API void GetHolders(const FXWWorld& World, FCivilizationHandle Civ, FName Office, TArray<FPersonHandle>& Out);
+
+	/**
+	 * 任命现在政体的一个二、三级职位：撤掉他原来的职位；三级要给上级（上级要是那几种职位之一，人数没满）。
+	 * 失败（不是现在政体的职位、没有组织、上级不对或满了）返回 false
+	 */
+	XWCORE_API bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FPersonHandle Superior, FName Reason);
+
+	/** 撤掉他的二、三级职位（含侍奉关系） */
+	XWCORE_API void Dismiss(FXWWorld& World, FPersonHandle Person, FName Reason);
+
+	/** 一座城的某个效果里，职位给的那一份（点数；只给照料里「政体」一项分开显示，合计照常读骨架） */
+	XWCORE_API float GetSeatEffect(FCityHandle City, FName Effect, const FXWWorld& World);
+}

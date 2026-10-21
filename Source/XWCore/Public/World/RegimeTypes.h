@@ -64,10 +64,6 @@ struct FRegimeDef
 	/** 整体效果（效果骨架条目，给本国的格、城、文明、人；5d-1）；换体制冷却期间不给 */
 	TArray<FModifierEntry> Effects;
 
-	/** 君主在首都 / 其他城城主在本城的加成（效果骨架条目，只能是城的效果；每条可带 `~四维`，按任职者那一项浮动，城主空缺或不在城就没有；5d-1） */
-	TArray<FModifierEntry> MonarchEffects;
-	TArray<FModifierEntry> GovernorEffects;
-
 	/** 建新城时直接建上的楼（长老议事制：旧日方尖碑；本国主神有替换的建替换的那栋；开国建首都不送）；NAME_None = 不送 */
 	FName NewCityBuilding;
 
@@ -79,24 +75,48 @@ struct FRegimeDef
 	FString Summary;
 };
 
-/** 职位的座位 */
-enum class ERegimeSeat : uint8
+/** 职位管不管城（5f）：一级管首都，二级里管城的那几种管派给他的城 */
+enum class EOfficeGoverns : uint8
 {
-	Monarch = 0,   // 君主（坐镇首都）
-	Governor,      // 城主
+	None = 0,   // 不管城
+	Capital,    // 首都（一级）
+	City,       // 派给他的那座城
 
 	Num
 };
 
-XWCORE_API const TCHAR* GetRegimeSeatId(ERegimeSeat Seat);
+XWCORE_API const TCHAR* GetOfficeGovernsId(EOfficeGoverns Governs);
 
-/** 职位表的一行（`RegimeOffices.csv`） */
+/** 职位怎么产生（5f 立名目，5g 起按体制落实） */
+enum class EOfficePick : uint8
+{
+	Legacy = 0,   // 沿用旧规则：城里智力 + 力量最高的人（古典政体 5i 前）
+	Capital,      // 首都城主就是（一级）
+	Election,     // 选举（长老）
+	Abdication,   // 禅让（君王）
+	Monarch,      // 君主任命（武将、谋臣）
+	Superior,     // 上级自己挑（三级）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetOfficePickId(EOfficePick Pick);
+
+/** 职位表的一行（`RegimeOffices.csv`；5f 改成主从三级） */
 struct FRegimeOfficeDef
 {
 	FName Regime;
-	ERegimeSeat Seat = ERegimeSeat::Monarch;
-	int32 Tier = 1;
 	FName Office;
+	/** 第几级：一级一国一人（君主），二级是一级的直属，三级是某位一级或二级各自的下属 */
+	int32 Tier = 1;
+	/** 上级可以是哪些职位（三级填；一级、二级空着，二级的上级就是君主） */
+	TArray<FName> Under;
+	/** 每位上级最多几人（三级用，用户定 3）；0 = 不限 */
+	int32 PerSuperior = 0;
+	EOfficeGoverns Governs = EOfficeGoverns::None;
+	/** 加成（效果骨架条目，可带 `~四维`）：城的条目作用到他办事的城（管城的 = 他管的城，三级 = 上级管的城），人的条目给他自己 */
+	TArray<FModifierEntry> Effects;
+	EOfficePick Pick = EOfficePick::Legacy;
 
 	/** 文字表 `Offices.<Office>.Name` */
 	FString DisplayName;

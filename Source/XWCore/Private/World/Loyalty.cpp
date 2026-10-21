@@ -7,6 +7,7 @@
 #include "World/CityDefense.h"
 #include "World/Diplomacy.h"
 #include "World/Governor.h"
+#include "World/Offices.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
@@ -251,7 +252,7 @@ FCityCare GetCityCare(FCityHandle CityHandle, const FXWWorld& World)
 	FCityCare Care;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return Care; }
-	Care.Governance = XWGovernor::GetSeatEffect(CityHandle, TEXT("IdentityPerYear"), World);   // 政体给君主、城主的「本城认同」，按城主缩放（5d-1 起也在骨架里，这里只拆出来显示）
+	Care.Governance = XWOffices::GetSeatEffect(CityHandle, TEXT("IdentityPerYear"), World);   // 职位给的「本城认同」，按任职者缩放（5f 起在职位表，也在骨架里，这里只拆出来显示）
 	Care.Buildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("IdentityPerYear"), 0.0f) - Care.Governance;   // 效果骨架的其余来源：旧日方尖碑（3d-3）、教义（5c）、体制整体效果（5d-1）
 	if (World.IsPlayerControlled(City->Civilization) && City->UnrestGod.IsSet())   // 犹格的城信仰动荡拖着（B-b）
 	{

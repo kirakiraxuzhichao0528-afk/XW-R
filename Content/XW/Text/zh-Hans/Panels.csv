@@ -605,8 +605,7 @@ PolicyPanel.FirstPolityNotice,研究「律令」后就能采用第一个政体
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,组织：{Name}
 PolicyPanel.RegimeEntry,这一脉的入口：从别的脉换过来要先换成它
-PolicyPanel.SeatMonarch,君主：{Office}
-PolicyPanel.SeatGovernor,城主：{Office}
+PolicyPanel.OfficeTier,{Tier} 级：{Offices}
 PolicyPanel.Adopt,采用
 PolicyPanel.NeedEra,世界进入{Era}后开放
 StarChart.UnlockRegime,{Kind}：{Summary}

@@ -226,6 +226,7 @@
 | `XWCore:World/Newspaper` | [BASE.Newspaper](BASE/报纸.md) |
 | `XWCore:World/Obedience` | [AGENT.Obedience](AGENT/听令.md) |
 | `XWCore:World/Observation` | [DRIVE.Observation](DRIVE/观察层.md) |
+| `XWCore:World/Offices` | [LAND.Governor](LAND/王与城主.md) |
 | `XWCore:World/Oracles` | [YOG.Oracles](YOG/神谕.md) |
 | `XWCore:World/OuterGods` | [YOG.OuterGods](YOG/外神.md) |
 | `XWCore:World/Pantheon` | [OUTER.Pantheon](OUTER/神谱与神的内容.md) |

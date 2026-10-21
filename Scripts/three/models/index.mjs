@@ -12,5 +12,6 @@ import { DISTRICTS } from './districts.mjs';
 import { BUILDINGS_ANCIENT } from './buildings_ancient.mjs';
 import { BUILDINGS_CLASSICAL } from './buildings_classical.mjs';
 import { HOUSES_CLASSICAL } from './houses_classical.mjs';
+import { IMPROVEMENTS } from './improvements.mjs';
 
-export const MODELS = [...DECOR, ...GROUPS, ...FEATURES, ...DISTRICTS, ...BUILDINGS_ANCIENT, ...BUILDINGS_CLASSICAL, ...HOUSES, ...HOUSES_CLASSICAL, yurt, ...WONDERS, ...WONDERS2, humpA, humpB];
+export const MODELS = [...DECOR, ...GROUPS, ...FEATURES, ...DISTRICTS, ...BUILDINGS_ANCIENT, ...BUILDINGS_CLASSICAL, ...HOUSES, ...HOUSES_CLASSICAL, ...IMPROVEMENTS, yurt, ...WONDERS, ...WONDERS2, humpA, humpB];
