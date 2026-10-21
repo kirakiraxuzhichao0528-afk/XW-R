@@ -7,6 +7,12 @@ Policy.Elders.Rites,Policy,Ancient,Polity,Polity.Elders,,1,RitualRewardPct +25 ;
 Policy.Abdication.Siege,Policy,Ancient,Polity,Polity.Abdication,,1,CityAttackDamagePct +15
 Policy.Abdication.Hunt,Policy,Ancient,Polity,Polity.Abdication,,1,MonsterDamagePct +25 ; TrialRewardPct +25
 Policy.Abdication.Wonders,Policy,Ancient,Polity,Polity.Abdication,,1,WonderProductionPct +15
+Policy.Classical.Civilize,Policy,Classical,Common,,,1,PreachPct +25 ; IdentityPerYear +1
+Policy.Classical.Covenant,Policy,Classical,Common,,,1,OpinionOfUs +10 ; DelegationCostPct -50
+Policy.Classical.Learning,Policy,Classical,Common,,,1,YieldPct.Science +10 ; SkillResearchPoints +1 | HasDistrict:Campus
+Policy.Classical.Trade,Policy,Classical,Common,,,1,TradeRouteGold +2 ; TradeRouteCapacity +1 | Capital
+Policy.Classical.KnightPath,Policy,Classical,Extraordinary,,,1,PromotionBonusPct +15
+Policy.Classical.Summit,Policy,Classical,Extraordinary,,,1,Attr.Strength +3 | RankAtLeast:Priest ; Attr.Endurance +3 | RankAtLeast:Priest ; Attr.Intelligence +3 | RankAtLeast:Priest ; Attr.Agility +3 | RankAtLeast:Priest
 Precept.Slumber.Ancient,Precept,Ancient,God,,Path.Slumber,1,SpecialistYield.Culture +1 ; YieldPct.Production -5
 Precept.Slumber.Classical,Precept,Classical,God,,Path.Slumber,1,PromotionFaith +5 ; PromotionDespair +10
 Precept.Yellow.Ancient,Precept,Ancient,God,,Path.Yellow,1,LoyaltyTarget +10 ; IdentityPerYear -1

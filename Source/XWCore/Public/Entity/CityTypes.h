@@ -227,6 +227,9 @@ struct FCity
 	/** 城是哪一回合被占下的（d3-d：只有占下的那一回合能选摧毁） */
 	int32 CapturedTurn = INDEX_NONE;
 
+	/** 这座城的家主给自己领地选的方略（世袭贵族制，第 5 步 5i，用户定）；别的政体空着 */
+	TArray<FName> Methods;
+
 	/** 建这座城的文明（玩家介入 A-1：解放 = 还给它） */
 	FCivilizationHandle FoundingCivilization;
 
@@ -265,6 +268,7 @@ struct FCity
 		Ar << City.Projects;      // ⚠️ 2026-09-26 ER-6-6 —— SaveStateVersion 25 → 26
 		Ar << City.LastShotTurn;  // ER-6-11d d3-b —— SaveStateVersion 40 → 41
 		Ar << City.CapturedTurn;  // ER-6-11d d3-d —— SaveStateVersion 41 → 42
+		Ar << City.Methods;       // 第 5 步 5i —— 121 → 122
 		Ar << City.UnrestGod;     // ER-6-11e d —— SaveStateVersion 46 → 47
 		Ar << City.UnrestTurn;
 		Ar << City.FoundingCivilization;   // 玩家介入 A-1 —— SaveStateVersion 69 → 70

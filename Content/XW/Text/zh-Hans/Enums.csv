@@ -603,6 +603,7 @@ Enum.EOpinionSource.BrokeDeal,对我违约
 Enum.EOpinionSource.Delegation,代表团
 Enum.EOpinionSource.DemandedFromUs,向我索要
 Enum.EOpinionSource.FaithFriction,信仰摩擦
+Enum.EOpinionSource.Covenant,盟约
 Enum.EOpinionSource.LiberatedOurCity,解放了我的城
 Enum.EOpinionSource.MadePeace,和我议和
 Enum.EOpinionSource.RejectedDemand,拒绝我的索要

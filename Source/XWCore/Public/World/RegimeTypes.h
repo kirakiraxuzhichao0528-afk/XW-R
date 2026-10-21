@@ -70,6 +70,9 @@ struct FRegimeDef
 	/** 除开国首都外不能新建城（禅让制；换体制冷却里照样不能） */
 	bool bNoNewCity = false;
 
+	/** 方略按城记：每位家主给自己的领地选，只作用于他的领地（世袭贵族制，5i 用户定） */
+	bool bCityMethods = false;
+
 	/** 显示名（文字表 `Regimes.<Id>.Name`）与一句话说明（`Regimes.<Id>.Summary`） */
 	FString DisplayName;
 	FString Summary;
@@ -100,6 +103,7 @@ enum class EOfficePick : uint8
 	Enfeoff,      // 分封：攻下的城由君王封给一位诸侯王（封建，5i）
 	Church,       // 教会选（神授君主，5i 用户定；5j 接上教会前照世袭）
 	ConsulElection, // 元老院推举执政官，每几年改选（选举议会，5i）
+	Lineage,      // 家主世袭：最年长的成年子女，没有就家族里最年长的成年人（世袭贵族，5i）
 
 	Num
 };

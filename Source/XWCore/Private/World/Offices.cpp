@@ -2,6 +2,7 @@
 
 #include "World/Offices.h"
 
+#include "Entity/BuildingTypes.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/LifeStage.h"
 #include "Entity/EntityRegistry.h"
@@ -9,6 +10,8 @@
 #include "World/Governor.h"
 #include "World/Modifiers.h"
 #include "World/Territory.h"
+#include "World/Era.h"
+#include "World/Family.h"
 #include "World/Kin.h"
 #include "Core/XWText.h"
 #include "World/Network.h"
@@ -400,6 +403,46 @@ namespace
 		return Best;
 	}
 
+	/** 某人的家族（组织 Id）；没有返回 INDEX_NONE */
+	int32 FamilyOf(const FXWWorld& World, FPersonHandle Person)
+	{
+		const FNetNode N = XWFamily::GetFamily(World, Person);
+		return N.Kind == ENetNodeKind::Organization ? N.Index : INDEX_NONE;
+	}
+
+	/** 家主世袭（世袭贵族，5i 用户定）：最年长的成年子女；没有就家族里最年长的成年人（不在管别的城）；都没有返回空 */
+	FPersonHandle LineageHeir(const FXWWorld& World, FPersonHandle Old, FCivilizationHandle Civ)
+	{
+		if (!Old.IsSet()) { return FPersonHandle(); }
+		if (const FPersonHandle Kid = EldestChild(World, Old, Civ); Kid.IsSet()) { return Kid; }
+		const int32 Family = FamilyOf(World, Old);
+		if (Family == INDEX_NONE) { return FPersonHandle(); }
+		TArray<FPersonHandle> Members;
+		XWFamily::GetFamilyMembers(World, FNetNode::OfOrganization(Family), Members);
+		FPersonHandle Best;
+		int32 BestAge = -1;
+		for (FPersonHandle M : Members)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(M);
+			if (M != Old && IsAdultMortal(P) && P->Civilization == Civ && P->Age > BestAge && !GovernedCity(World, M, Civ).IsSet()) { Best = M; BestAge = P->Age; }
+		}
+		return Best;
+	}
+
+	/** 家主坐上一座城：他的家族控制这座城（领地 = 家族的城），别的家族的控制撤掉 */
+	void SeatNoble(FXWWorld& World, FPersonHandle Person, FCityHandle City)
+	{
+		const int32 Family = FamilyOf(World, Person);
+		TArray<int32> Orgs;
+		XWTerritory::GetControllers(World, City, Orgs);
+		for (int32 Org : Orgs)
+		{
+			const FNetOrganization* O = XWNetwork::FindOrganization(World, FNetNode::OfOrganization(Org));
+			if (O && O->Kind != FiefKind && Org != Family) { XWTerritory::SetControl(World, Org, City, false, TEXT("NewHouse")); }
+		}
+		if (Family != INDEX_NONE) { XWTerritory::SetControl(World, Family, City, true, TEXT("Seated")); }
+	}
+
 	/** 某人搬进一座城接一个城主之位：原来管的城空出来、原职撤掉、迁进去 */
 	void MoveInto(FXWWorld& World, FPersonHandle Person, FCityHandle City, FCivilizationHandle Civ, FName Reason)
 	{
@@ -600,13 +643,17 @@ namespace
 		case EOfficePick::ConsulElection:
 			New = ElectConsul(World, Civ);
 			break;
+		case EOfficePick::Lineage:      // 首席贵族：家主世袭
+			New = LineageHeir(World, Old, Civ);
+			break;
 		default:
 			break;
 		}
-		if (!New.IsSet()) { return XWGovernor::PickSuccessor(CityHandle, World); }
+		if (!New.IsSet()) { New = XWGovernor::PickSuccessor(CityHandle, World); if (One.Pick == EOfficePick::Lineage && New.IsSet()) { SeatNoble(World, New, CityHandle); } return New; }
 		Dismiss(World, New, TEXT("Succession"));
 		MoveInto(World, New, CityHandle, Civ, TEXT("Succession"));
 		InheritSubordinates(World, Old, New);
+		if (One.Pick == EOfficePick::Lineage) { SeatNoble(World, New, CityHandle); }
 		return New;
 	}
 
@@ -629,6 +676,18 @@ namespace
 			const FPersonHandle Who = ElectInCity(World, CityHandle, City->Civilization);
 			if (Who.IsSet()) { Appoint(World, Who, (*Elected)->Office, FPersonHandle(), TEXT("Elected")); }
 			return Who;
+		}
+		if (const FRegimeOfficeDef* const* Noble = Gov.FindByPredicate([](const FRegimeOfficeDef* O) { return O->Pick == EOfficePick::Lineage; }))   // 贵族家主：世袭
+		{
+			const FPersonHandle Old = XWGovernor::GetGovernor(World, *City);   // 职守在人死后还留着：上一任
+			FPersonHandle New = LineageHeir(World, Old, City->Civilization);
+			if (!New.IsSet()) { New = XWGovernor::PickSuccessor(CityHandle, World); }
+			if (!New.IsSet()) { return New; }
+			Appoint(World, New, (*Noble)->Office, FPersonHandle(), TEXT("Inherited"));
+			MoveInto(World, New, CityHandle, City->Civilization, TEXT("Inherited"));
+			InheritSubordinates(World, Old, New);
+			SeatNoble(World, New, CityHandle);
+			return New;
 		}
 		if (Gov.Num() == 0 || Gov[0]->Pick == EOfficePick::Legacy) { return XWGovernor::PickSuccessor(CityHandle, World); }
 		return FillCity(World, CityHandle, *Polity, /*bVacant*/ true);
@@ -719,7 +778,8 @@ namespace
 				while (T->PerSuperior <= 0 || Have < T->PerSuperior)
 				{
 					TArray<FPersonHandle> Cands;
-					AdultsIn(World, Home, [&World, Civ, Boss](FPersonHandle H) { return H == Boss || HasRank(World, H, Civ) || GetOffice(World, H) != nullptr; }, Cands);
+					const int32 House = BossOffice->Pick == EOfficePick::Lineage ? FamilyOf(World, Boss) : INDEX_NONE;   // 家臣：本家族的人（5i）
+					AdultsIn(World, Home, [&World, Civ, Boss, House](FPersonHandle H) { return H == Boss || HasRank(World, H, Civ) || GetOffice(World, H) != nullptr || (House != INDEX_NONE && FamilyOf(World, H) != House); }, Cands);
 					const FPersonHandle Pick = bByStrength
 						? PickBest(World, Cands, [](FPersonHandle, const FPerson& P) { return Eff(P, EAttribute::Strength) + Eff(P, EAttribute::Agility); }, [](const FPerson& P) { return IntStr(P); })
 						: PickBest(World, Cands, [&World, Boss](FPersonHandle C, const FPerson&) { return Opinion(World, Boss, C); }, [](const FPerson& P) { return IntStr(P); });
@@ -746,10 +806,11 @@ void TickTurn(FXWWorld& World)
 		TArray<const FRegimeOfficeDef*> Gov2;
 		GoverningOffices(Polity->Id, Gov2);
 		if (Gov2.Num() == 0) { continue; }
-		const FRegimeOfficeDef* const* Seated = Gov2.FindByPredicate([](const FRegimeOfficeDef* O) { return O->Pick == EOfficePick::Election || O->Pick == EOfficePick::Legacy; });
-		if (Seated)   // 长老、元老、旧规则：在任的城主补上管城的职位（开国者就是第一位长老）
+		const FRegimeOfficeDef* const* Seated = Gov2.FindByPredicate([](const FRegimeOfficeDef* O) { return O->Pick == EOfficePick::Election || O->Pick == EOfficePick::Legacy || O->Pick == EOfficePick::Lineage; });
+		if (Seated)   // 长老、元老、贵族家主、旧规则：在任的城主补上管城的职位（开国者就是第一位长老；开新城的子女就是新贵族）
 		{
 			Appoint(World, Gov, (*Seated)->Office, FPersonHandle(), TEXT("Seated"));
+			if ((*Seated)->Pick == EOfficePick::Lineage) { SeatNoble(World, Gov, CityHandle); }
 			continue;
 		}
 		const FCivilizationHandle Civ = City->Civilization;   // 禅让、封建、神授：上级派人来替（原城主留在城里当普通人）
@@ -794,6 +855,29 @@ void TickYear(FXWWorld& World)
 		const FRegimeOfficeDef* One = TierOne(Polity->Id);
 		if (One && One->Pick == EOfficePick::Abdication) { TickHeir(World, Civ, *Polity); }
 		if (One && One->Pick == EOfficePick::ConsulElection) { TickConsul(World, Civ); }
+		if (One && One->Pick == EOfficePick::Lineage)   // 首席贵族坐首都（开国、换政体过来时）
+		{
+			const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+			if (const FPersonHandle Head = XWGovernor::GetMonarch(World, Civ); Head.IsSet() && Capital.IsSet()) { SeatNoble(World, Head, Capital); }
+		}
+		if (Polity->bCityMethods)   // 世袭贵族制：首都以外各家主给自己的领地补方略（每组取 AIWeight 最高的，同分按表序；首都那份是王的）
+		{
+			TArray<FCityHandle> Mine;
+			World.GetCities().GetCitiesOf(Civ, Mine);
+			for (FCityHandle H : Mine)
+			{
+				const FCity* City = World.GetCities().Find(H);
+				if (!City || City->bIsCapital || !XWGovernor::GetGovernor(World, *City).IsSet()) { continue; }
+				TArray<const FRegimeMethodDef*> Best;
+				for (const FRegimeMethodDef& D : XWRegime::GetMethods())
+				{
+					if (D.Kind != EMethodKind::Policy || (!D.Regime.IsNone() && D.Regime != Polity->Id) || XWEra::GetEra(World) < D.Era || XWRegime::GetCityChosenInGroup(World, H, D)) { continue; }
+					const int32 Slot = Best.IndexOfByPredicate([&D](const FRegimeMethodDef* X) { return X->Group == D.Group && X->Era == D.Era; });
+					if (Slot == INDEX_NONE) { Best.Add(&D); } else if (D.AIWeight > Best[Slot]->AIWeight) { Best[Slot] = &D; }
+				}
+				for (const FRegimeMethodDef* D : Best) { XWRegime::ChooseCityMethod(World, H, D->Id); }
+			}
+		}
 		TickRetinue(World, Civ, *Polity);
 	}
 }
@@ -812,6 +896,42 @@ void OnCityLost(FXWWorld& World, FCityHandle CityHandle)
 	XWGovernor::SetGovernor(World, CityHandle, FPersonHandle(), TEXT("CityLost"));
 	if (O->Tier == 2) { Dismiss(World, Gov, TEXT("CityLost")); }   // 二级跟着城数走；三级（封建的武将谋臣）回去还是随从
 	if (World.GetCities().GetCityOf(Gov) == CityHandle) { World.GetCities().AddCitizen(Capital, Gov, World.GetEntities()); }   // 回首都，不跟着城走
+}
+
+bool AllowsSlotBuilding(const FXWWorld& World, FCityHandle CityHandle, const FBuildingDef& Def)
+{
+	if (Def.Slot.IsNone()) { return true; }
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const FRegimeDef* Polity = City ? XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity) : nullptr;
+	if (!Polity || Polity->Id != Def.SlotFor) { return false; }
+	if (Def.Slot == TEXT("Polity")) { return true; }
+	if (Def.Slot == TEXT("Domain"))   // 领地格：城主是诸侯王或贵族家主（一、二级里会世袭或分封的那几种）
+	{
+		const FRegimeOfficeDef* O = GetOffice(World, XWGovernor::GetGovernor(World, *City));
+		return O && (O->Pick == EOfficePick::Enfeoff || O->Pick == EOfficePick::Lineage);
+	}
+	return false;   // 宗教格（教义的特色，5j）还没落
+}
+
+FPersonHandle PickSettler(const FXWWorld& World, FCityHandle From)
+{
+	const FCity* City = World.GetCities().Find(From);
+	const FRegimeDef* Polity = City ? XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity) : nullptr;
+	if (!Polity) { return FPersonHandle(); }
+	TArray<const FRegimeOfficeDef*> Gov;
+	GoverningOffices(Polity->Id, Gov);
+	if (!Gov.ContainsByPredicate([](const FRegimeOfficeDef* O) { return O->Pick == EOfficePick::Lineage; })) { return FPersonHandle(); }
+	const FPersonHandle Head = XWGovernor::GetGovernor(World, *City);
+	TArray<FPersonHandle> Kids;
+	XWKin::GetChildren(World, Head, Kids);
+	FPersonHandle Best;
+	int32 BestAge = -1;
+	for (FPersonHandle K : Kids)   // 在这座城里、成年、没有职位的子女，最年长的
+	{
+		const FPerson* P = World.GetEntities().FindPerson(K);
+		if (IsAdultMortal(P) && P->Civilization == City->Civilization && City->Citizens.Contains(K) && !GetOffice(World, K) && P->Age > BestAge) { Best = K; BestAge = P->Age; }
+	}
+	return Best;
 }
 
 void OnCityCaptured(FXWWorld& World, FCityHandle CityHandle, FPersonHandle Attacker)

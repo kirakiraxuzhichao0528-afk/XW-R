@@ -551,6 +551,7 @@ Enum.EOpinionSource.BrokeDeal,こちらとの約束を破った
 Enum.EOpinionSource.Delegation,使節団
 Enum.EOpinionSource.DemandedFromUs,こちらに要求した
 Enum.EOpinionSource.FaithFriction,信仰の摩擦
+Enum.EOpinionSource.Covenant,盟約
 Enum.EOpinionSource.LiberatedOurCity,こちらの都市を解放した
 Enum.EOpinionSource.MadePeace,こちらと和平した
 Enum.EOpinionSource.RejectedDemand,こちらの要求を断った

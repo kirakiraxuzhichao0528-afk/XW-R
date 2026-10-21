@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Sequence.h"
+#include "World/Modifiers.h"
 #include "Entity/GodTypes.h"
 #include "Entity/DistrictTypes.h"
 #include "Entity/BuildingTypes.h"
@@ -514,7 +515,8 @@ void GetPromotionBonus(const FXWWorld& World, FPersonHandle Handle, const TArray
 	}
 
 	// 完美晋升：每件高一档的让全部加值多乘一截
-	const float Mult = 1.0f + Params.OvertierBonusPerPiece * CountPromotionOvertier(World, Handle, Appeasements);
+	const float Mult = (1.0f + Params.OvertierBonusPerPiece * CountPromotionOvertier(World, Handle, Appeasements))
+		* FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("PromotionBonusPct")).Percent / 100.0f);   // 方略 · 人人可登的阶梯（5i）
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { OutRaw[A] *= Mult; }
 }
 

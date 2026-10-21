@@ -1,10 +1,10 @@
 ﻿# 体制表（重做落地第 5 步 5b，2026-10-21）：现在只有政体（5e 拆了宗教体制，宗教改成教会与教派，见教会卡），规则见政体卡。Kind 填 Polity；Era 填时代 Id；Line 是脉（政体：Abdication 禅让脉 / Elders 长老脉）；Entry = Yes 是这一脉在这个时代的入口（换到另一脉要先换成入口，满冷却才能换成那一脉的别的）；Organization 是采用时建的组织种类（空 = 不另立，用家族）；Succession 只给政体填（城主空缺时谁接）
 # 解锁：星位图有节点解锁它（unlocks 的 Regime）就要研完那个节点；没有节点提到的按时代开放（世界到了 Era 就能选；星位图重做时改挂节点）
-# Effects：整体效果，效果骨架条目（写法见 XWModifiers::ParseEntries，`C0-14`），给本国的格、城、文明、人，换体制冷却里不给（5d-1）。君主、城主的加成 5f 起挪进职位表 RegimeOffices.csv（看当城主那人的职位）。NewCityBuilding：建新城时直接建上的楼（本国主神有替换的建替换的）；NoNewCity = Yes：除开国首都外不能新建城。数值都是占位，平衡留到 5m
-Id,Kind,Era,Line,Entry,Organization,Succession,Effects,NewCityBuilding,NoNewCity
-Polity.Elders,Polity,Ancient,Elders,Yes,Senate,HighestIntellectPlusStrength,YieldPct.Faith +10 ; YieldPct.Divinity +10 ; OfficeEffectPct +25 | HasBuilding:ElderHall@Civ,Monument,
-Polity.Abdication,Polity,Ancient,Abdication,Yes,Court,HighestIntellectPlusStrength,Housing +1 ; Serenity +1 ; Attr.Strength +2 ; Attr.Agility +2 ; OfficeEffectPct +25 | HasBuilding:KingsTent@Civ,,Yes
-Polity.Feudal,Polity,Classical,Abdication,Yes,Court,HighestIntellectPlusStrength,,,
-Polity.DivineRight,Polity,Classical,Abdication,No,Court,HighestIntellectPlusStrength,,,
-Polity.Assembly,Polity,Classical,Elders,Yes,Senate,HighestIntellectPlusStrength,,,
-Polity.Nobility,Polity,Classical,Elders,No,Senate,HighestIntellectPlusStrength,,,
+# Effects：整体效果，效果骨架条目（写法见 XWModifiers::ParseEntries，`C0-14`），给本国的格、城、文明、人，换体制冷却里不给（5d-1）。君主、城主的加成 5f 起挪进职位表 RegimeOffices.csv（看当城主那人的职位）。NewCityBuilding：建新城时直接建上的楼（本国主神有替换的建替换的）；NoNewCity = Yes：除开国首都外不能新建城。数值都是占位，平衡留到 5m。CityMethods = Yes：方略按城记，每位家主给自己的领地选（世袭贵族，5i）
+Id,Kind,Era,Line,Entry,Organization,Succession,Effects,NewCityBuilding,NoNewCity,CityMethods
+Polity.Elders,Polity,Ancient,Elders,Yes,Senate,HighestIntellectPlusStrength,YieldPct.Faith +10 ; YieldPct.Divinity +10 ; OfficeEffectPct +25 | HasBuilding:ElderHall@Civ,Monument,,
+Polity.Abdication,Polity,Ancient,Abdication,Yes,Court,HighestIntellectPlusStrength,Housing +1 ; Serenity +1 ; Attr.Strength +2 ; Attr.Agility +2 ; OfficeEffectPct +25 | HasBuilding:KingsTent@Civ,,Yes,
+Polity.Feudal,Polity,Classical,Abdication,Yes,Court,HighestIntellectPlusStrength,OfficeEffectPct +25 | HasBuilding:FealtyHall@Civ,,,
+Polity.DivineRight,Polity,Classical,Abdication,No,Court,HighestIntellectPlusStrength,OfficeEffectPct +25 | HasBuilding:DivineThrone@Civ ; YieldPct.Faith +10 | HasBuilding:DivineThrone@Civ,,,
+Polity.Assembly,Polity,Classical,Elders,Yes,Senate,HighestIntellectPlusStrength,OfficeEffectPct +25 | HasBuilding:Senate@Civ,,,
+Polity.Nobility,Polity,Classical,Elders,No,Senate,HighestIntellectPlusStrength,OfficeEffectPct +25 | HasBuilding:HouseOfNobles@Civ,,,Yes

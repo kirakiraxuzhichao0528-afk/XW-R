@@ -29,6 +29,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Regime.h"
+#include "World/Offices.h"
 #include "World/SkillResearch.h"
 #include "Entity/DistrictTypes.h"
 #include "World/BattleZones.h"
@@ -502,7 +503,7 @@ namespace
 		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
 		const FCity* Owner = World.GetCities().Find(City);
 		if (Def && !XWGodSpecials::IsBuildingAvailable(World, Owner ? Owner->Civilization : FCivilizationHandle(), Def->Id)) { return false; }
-		if (Def && !XWRegime::AllowsSlotBuilding(World, Owner ? Owner->Civilization : FCivilizationHandle(), *Def)) { return false; }   // 专属格（5h）
+		if (Def && !XWOffices::AllowsSlotBuilding(World, City, *Def)) { return false; }   // 专属格（5h、5i）
 		return !Def || XWEra::AreTiersOpen(World, Def->Tags);
 	}
 

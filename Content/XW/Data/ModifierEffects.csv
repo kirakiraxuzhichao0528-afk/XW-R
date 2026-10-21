@@ -75,6 +75,8 @@ PreachKeepProgress,Civ,Flag
 PromotionFaith,Civ,Flat
 PromotionDespair,Civ,Flat
 SlayerHatred,Civ,Flat
+DelegationCostPct,Civ,Percent
+OpinionOfUs,Civ,Flat
 OfficeEffectPct,Civ,Percent
 TrialRewardPct,Civ,Percent
 RitualRewardPct,Civ,Percent
@@ -89,5 +91,6 @@ Attr.Strength,Person,Flat
 Attr.Endurance,Person,Flat
 Attr.Intelligence,Person,Flat
 Attr.Agility,Person,Flat
+PromotionBonusPct,Person,Percent
 MonsterDamagePct,Person,Percent
 CityAttackDamagePct,Person,Percent

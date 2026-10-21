@@ -342,6 +342,18 @@ RegimeMethods.Policy.Abdication.Hunt.Name,讨魔护境
 RegimeMethods.Policy.Abdication.Hunt.Description,本国人打怪物伤害 +25%，神迹闯关的奖励 +25%；文明更常派出征队清理魔物、派队去闯神迹
 RegimeMethods.Policy.Abdication.Wonders.Name,举国筑奇观
 RegimeMethods.Policy.Abdication.Wonders.Description,建构筑神迹的生产 +15%；文明更想建构筑神迹、更看重生产力
+RegimeMethods.Policy.Classical.Civilize.Name,教化远人
+RegimeMethods.Policy.Classical.Civilize.Description,布道 +25%，每座城的人对本国认同每年 +1；文明更看重信仰、多派一人传教
+RegimeMethods.Policy.Classical.Covenant.Name,歃血为盟
+RegimeMethods.Policy.Classical.Covenant.Description,别国对本国的关系值 +10，派代表团的金币 −50%；文明更看重金币以便往来
+RegimeMethods.Policy.Classical.Learning.Name,藏书万卷
+RegimeMethods.Policy.Classical.Learning.Description,科技 +10%，有学院的城术式研究点数 +1；文明更看重科技与学院，研究偏向区域
+RegimeMethods.Policy.Classical.Trade.Name,商旅不绝
+RegimeMethods.Policy.Classical.Trade.Description,每条商路金币 +2，首都能多开一条商路；文明更看重金币，买地时多留钱
+RegimeMethods.Policy.Classical.KnightPath.Name,人人可登的阶梯
+RegimeMethods.Policy.Classical.KnightPath.Description,本国人晋升时四维加值 +15%；研究偏向序列与装备（整体培养非凡者）
+RegimeMethods.Policy.Classical.Summit.Name,独登绝顶
+RegimeMethods.Policy.Classical.Summit.Description,序列在司祭及以上的人四维各 +3；研究偏向序列（培养少数个体）
 RegimeMethods.Precept.Slumber.Ancient.Name,梦见石城的匠人
 RegimeMethods.Precept.Slumber.Ancient.Description,每个专家 +1 文化；代价：城市生产 −5%
 RegimeMethods.Precept.Slumber.Classical.Name,群星归位之时
@@ -823,6 +835,7 @@ RelationKinds.Aedile.Name,营造官
 RelationKinds.Judge.Name,法官
 RelationKinds.Legate.Name,军团长
 RelationKinds.FiefLord.Name,诸侯王（诸侯国）
+RelationKinds.Retainer.Name,家臣
 RelationKinds.Senator.Name,元老
 RelationKinds.NobleHead.Name,贵族家主
 RelationKinds.Serves.Name,侍奉（上级）
@@ -948,6 +961,9 @@ ModifierEffects.TrialRewardPct.Name,神迹闯关的奖励
 ModifierEffects.OfficeEffectPct.Name,二、三级职位给的加成
 ModifierEffects.CityAttackDamagePct.Name,打守城的人造成伤害
 ModifierEffects.MonsterDamagePct.Name,打怪物造成伤害
+ModifierEffects.OpinionOfUs.Name,别国对本国的关系值
+ModifierEffects.DelegationCostPct.Name,派代表团的金币
+ModifierEffects.PromotionBonusPct.Name,晋升时的四维加值
 ModifierConditions.Capital.Name,首都
 ModifierConditions.HasDistrict.Name,有区域
 ModifierConditions.HasBuilding.Name,有建筑
@@ -1013,6 +1029,7 @@ Offices.Treasurer.Name,财务官
 Offices.Aedile.Name,营造官
 Offices.Judge.Name,法官
 Offices.Legate.Name,军团长
+Offices.Retainer.Name,家臣
 Offices.King.Name,君王
 Offices.Consul.Name,执政官
 Offices.Senator.Name,元老

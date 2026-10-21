@@ -6,3 +6,9 @@ Policy.Elders.Rites,献祭仪式的回报 +25%，首都 +1 信仰、+1 金币；
 Policy.Abdication.Siege,本国人打守城的人伤害 +15%；文明更看重生产力、英灵场与装备，更常派出征队,YieldWeight Production ×1.2 | DistrictPriority Encampment ×1.3 | Threshold MaxExpeditions +1 | ResearchUnlock Equipment ×1.2
 Policy.Abdication.Hunt,本国人打怪物伤害 +25%，神迹闯关的奖励 +25%；文明更常派出征队清理魔物、派队去闯神迹,Threshold MaxExpeditions +1 | Threshold MaxTrialTeams +1 | Threshold TrialMaxDistance ×1.3
 Policy.Abdication.Wonders,建构筑神迹的生产 +15%；文明更想建构筑神迹、更看重生产力,Threshold WonderScore ×1.5 | YieldWeight Production ×1.15
+Policy.Classical.Civilize,布道 +25%，每座城的人对本国认同每年 +1；文明更看重信仰、多派一人传教,YieldWeight Faith ×1.15 | Threshold MaxPreachers +1
+Policy.Classical.Covenant,别国对本国的关系值 +10，派代表团的金币 −50%；文明更看重金币以便往来,YieldWeight Gold ×1.1
+Policy.Classical.Learning,科技 +10%，有学院的城术式研究点数 +1；文明更看重科技与学院，研究偏向区域,YieldWeight Science ×1.3 | DistrictPriority Campus ×1.3 | ResearchUnlock District ×1.15
+Policy.Classical.Trade,每条商路金币 +2，首都能多开一条商路；文明更看重金币，买地时多留钱,YieldWeight Gold ×1.3 | Threshold BuyTileGoldReserve ×1.5
+Policy.Classical.KnightPath,本国人晋升时四维加值 +15%；研究偏向序列与装备（整体培养非凡者）,ResearchUnlock SequenceRank ×1.3 | ResearchUnlock Equipment ×1.15
+Policy.Classical.Summit,序列在司祭及以上的人四维各 +3；研究偏向序列（培养少数个体）,ResearchUnlock SequenceRank ×1.3

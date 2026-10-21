@@ -21,5 +21,7 @@ Polity.Assembly,Treasurer,3,Consul,1,None,Yield.Gold +2 | ~Intelligence,Superior
 Polity.Assembly,Aedile,3,Consul,1,None,Yield.Production +2 | ~Intelligence,Superior
 Polity.Assembly,Judge,3,Consul,1,None,Serenity +1 | ~Intelligence,Superior
 Polity.Assembly,Legate,3,Consul,1,None,FirstBattleDamagePct +10 | ~Strength,Superior
-Polity.Nobility,FirstNoble,1,,,Capital,,Legacy
-Polity.Nobility,NobleHead,2,,,City,,Legacy
+
+Polity.Nobility,FirstNoble,1,,,Capital,Yield.Food +1 | ~Endurance | >Territory ; Yield.Production +1 | ~Strength | >Territory ; IdentityPerYear +2 | ~Intelligence | >Territory,Lineage
+Polity.Nobility,NobleHead,2,,,City,Yield.Food +1 | ~Endurance | >Territory ; Yield.Production +1 | ~Strength | >Territory ; IdentityPerYear +2 | ~Intelligence | >Territory,Lineage
+Polity.Nobility,Retainer,3,FirstNoble | NobleHead,3,None,Yield.Gold +0.5 | ~Intelligence,Superior

@@ -38,6 +38,7 @@ enum class EOpinionSource : uint8
 	Delegation,      // 在我这里有代表团
 	TradeRoutes,     // 通往我城的商路
 	FaithFriction,   // 我对它的信仰摩擦
+	Covenant,        // 它的方略让别国对它更有好感（效果 OpinionOfUs，方略 · 歃血为盟，第 5 步 5i）
 
 	Num
 };

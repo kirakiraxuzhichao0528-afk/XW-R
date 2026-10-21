@@ -7,6 +7,7 @@
 #include "World/RegimeTypes.h"
 
 class FXWWorld;
+struct FBuildingDef;
 
 /**
  * ============================================================================
@@ -59,6 +60,12 @@ namespace XWOffices
 
 	/** 城要被攻下之前调：管这座城的武将、谋臣回本国首都，不跟着城走（二级撤职）；这座城从诸侯国里拿掉（5g、5i） */
 	XWCORE_API void OnCityLost(FXWWorld& World, FCityHandle City);
+
+	/** 专属格的楼能不能在这座城建（5h、5i）：政体格要本国现在是那个政体；领地格还要这座城是领地的主城（城主是诸侯王或贵族家主）；宗教格 5j 前不能建；不是专属格的一律可以 */
+	XWCORE_API bool AllowsSlotBuilding(const FXWWorld& World, FCityHandle City, const FBuildingDef& Def);
+
+	/** 世袭贵族制：派去建城的人从这座城家主的成年子女里挑（建好后他当新城的家主，5i 用户定）；不是世袭贵族制或没有合适的返回空 */
+	XWCORE_API FPersonHandle PickSettler(const FXWWorld& World, FCityHandle From);
 
 	/** 城刚被攻下之后调：封建里诸侯王（或他的武将谋臣）攻下的城归他的诸侯国（5i） */
 	XWCORE_API void OnCityCaptured(FXWWorld& World, FCityHandle City, FPersonHandle Attacker);

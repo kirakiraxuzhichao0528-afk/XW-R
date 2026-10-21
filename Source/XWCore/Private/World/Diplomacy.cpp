@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Diplomacy.h"
+#include "World/Modifiers.h"
 #include "World/Governor.h"
 #include "World/Relations.h"
 #include "World/Network.h"
@@ -102,6 +103,12 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	}
 }
 
+/** 派一次代表团的金币：参数 × (1 + 效果 DelegationCostPct)（方略 · 歃血为盟，5i） */
+static float DelegationCost(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	return World.DiplomacyParams.DelegationGold * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("DelegationCostPct")).Percent / 100.0f);
+}
+
 const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 {
 	switch (Source)
@@ -120,6 +127,7 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::Delegation:    return XWText::Ptr(TEXT("Enum.EOpinionSource.Delegation"));
 	case EOpinionSource::TradeRoutes:   return XWText::Ptr(TEXT("Enum.EOpinionSource.TradeRoutes"));
 	case EOpinionSource::FaithFriction: return XWText::Ptr(TEXT("Enum.EOpinionSource.FaithFriction"));
+	case EOpinionSource::Covenant: return XWText::Ptr(TEXT("Enum.EOpinionSource.Covenant"));
 	default:                            return TEXT("?");
 	}
 }
@@ -143,6 +151,7 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::Delegation: return TEXT("Delegation");
 	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");
 	case EOpinionSource::FaithFriction: return TEXT("FaithFriction");
+	case EOpinionSource::Covenant: return TEXT("Covenant");
 	default: return TEXT("?");
 	}
 }
@@ -381,7 +390,7 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Target));
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(By);
 		if (!Capital || Capital->Civilization != Target || !Knowledge || !Knowledge->IsExplored(Capital->CenterTile)) { return EDiploOrderResult::NotExplored; }
-		return Civ->GetTreasury(EYieldType::Gold) >= World.DiplomacyParams.DelegationGold ? EDiploOrderResult::Ok : EDiploOrderResult::NoGold;
+		return Civ->GetTreasury(EYieldType::Gold) >= DelegationCost(World, By) ? EDiploOrderResult::Ok : EDiploOrderResult::NoGold;
 	}
 
 	default:
@@ -459,8 +468,9 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		// 金币交给对方国库（照文明6）
 		FCivilization* Civ = Entities.FindCivilization(By);
 		FCivilization* Other = Entities.FindCivilization(Target);
-		Civ->Treasury.Add(EYieldType::Gold, -P.DelegationGold);
-		Other->Treasury.Add(EYieldType::Gold, P.DelegationGold);
+		const float Cost = DelegationCost(World, By);
+		Civ->Treasury.Add(EYieldType::Gold, -Cost);
+		Other->Treasury.Add(EYieldType::Gold, Cost);
 		Civ->DelegationsSent.Add(Target);
 		NoteDeal(World, EWorldEventKind::DelegationArrived, By, Target, 0);
 		break;
@@ -743,6 +753,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 	}
 	Out.Contributions[(int32)EOpinionSource::TradeRoutes] = FMath::Min(Routes * P.OpinionPerTradeRoute, P.OpinionTradeRouteMax);
 	Out.Contributions[(int32)EOpinionSource::FaithFriction] = GetFaithFriction(World, From, Toward) * P.OpinionPerFriction;
+	Out.Contributions[(int32)EOpinionSource::Covenant] = XWModifiers::Apply(World, FModifierTarget::OfCiv(Toward), TEXT("OpinionOfUs"), 0.0f);   // 对方的方略（5i）
 
 	float Sum = 0.0f;
 	for (float V : Out.Contributions) { Sum += V; }

@@ -40,6 +40,7 @@
 #include "World/Treasure.h"
 #include "World/Missionary.h"
 #include "World/Regime.h"
+#include "World/Offices.h"
 #include "World/Monsters.h"
 #include "World/Equipping.h"
 #include "World/ResourceTypes.h"
@@ -1629,7 +1630,8 @@ namespace
 		}
 		if (!From) { return; }
 
-		const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle));
+		FPersonHandle Pick = XWOffices::PickSettler(World, FromHandle);   // 世袭贵族制：家主的子女去开新城（5i）
+		if (!Pick.IsSet()) { Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle)); }
 		if (!Pick.IsSet()) { return; }
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(From->CenterTile, Ring);
