@@ -27,21 +27,20 @@ struct FXWPolicyChoice
 	bool bCurrent = false;
 };
 
-/** 信条页的一层（E-3c） */
-struct FXWCreedLayerView
+/** 方略与教义页的一组（5c：同种类、同组、同时代选一条；本神教义每个时代一组三条） */
+struct FXWMethodGroupView
 {
-	int32 Layer = 1;
-	/** 「层 1 · 要契约神启、国库信仰 ≥ 20 · 已解锁」 */
+	/** 「教义 · 本神 · 远古 · 已选：梦呓」 */
 	FString Title;
+	/** 这一组现在能不能选（体制有了、时代到了） */
 	bool bUnlocked = false;
-	/** 三张卡（产出 / 城市 / 信仰）；这一层没内容就空 */
 	TArray<FXWPolicyChoice> Choices;
 };
 
 /** 玩家在面板上的选择（存在 PlayerController 上） */
 struct FXWPolicySelection
 {
-	/** 0 政体 · 1 宗教体制 · 2 信条 */
+	/** 0 政体 · 1 宗教体制 · 2 方略与教义 */
 	int32 Page = 0;
 };
 
@@ -58,7 +57,7 @@ struct FXWPolicyPanelData
 	/** 政体页 / 宗教体制页：这一种的全部体制（表序） */
 	TArray<FXWPolicyChoice> Regimes;
 	/** 信条页（E-3c）：七层 */
-	TArray<FXWCreedLayerView> Creeds;
+	TArray<FXWMethodGroupView> Methods;
 
 	FString Signature() const;
 };
@@ -71,20 +70,20 @@ namespace XWPolicyPanel
 	XW_API FXWCommand MakeRegimeCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Regime);
 	/** 顶栏按钮上的字：「体制」/「体制：可选」（有一种还空着、又有能采用的） */
 	XW_API FString TopBarText(const FXWWorld& World, FCivilizationHandle Civ);
-	/** 选信条的指令（下令人是王，E-3c） */
-	XW_API FXWCommand MakeCreedCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Creed);
-	/** 顶栏「信条」按钮上的字：有能选的写「信条：可选」 */
-	XW_API FString CreedTopBarText(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 选方略 / 教义的指令（下令人是王，5c） */
+	XW_API FXWCommand MakeMethodCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Method);
+	/** 顶栏「教义」按钮上的字：有一组空着又能选的写「教义：可选」（5c） */
+	XW_API FString MethodTopBarText(const FXWWorld& World, FCivilizationHandle Civ);
 }
 
 DECLARE_DELEGATE_OneParam(FOnXWPolicyIndex, int32);
-DECLARE_DELEGATE_TwoParams(FOnXWPolicyCreed, int32 /*Layer 下标*/, int32 /*Choice*/);
+DECLARE_DELEGATE_TwoParams(FOnXWPolicyMethod, int32 /*Layer 下标*/, int32 /*Choice*/);
 
 /**
  * 体制面板（玩家介入 E-3b；第 5 步 5b 政令换成体制，完整的政体页、宗教体制页在 5g）：全屏压暗、模态，Esc 或「关闭」退出。
- * 页签：政体 / 宗教体制 / 信条。
+ * 页签：政体 / 宗教体制 / 方略与教义。
  * 政体页、宗教体制页：这一种的体制一张一张，现行的标出来，其余能采用的点了换（已有体制时先确认，由 PlayerController 管）。
- * 信条页（E-3c）：本国主神的信条树七层，每层三张，能选的点了选（先确认，选定不能换）。
+ * 方略与教义页（5c）：按组列出本文明能选的方略与教义（本神教义每个时代三条），能选的点了选（先确认；选定后到下一个时代才能改）。
  */
 class XW_API SXWPolicyPanel : public SCompoundWidget
 {
@@ -94,7 +93,7 @@ public:
 		SLATE_EVENT(FSimpleDelegate, OnClose)
 		SLATE_EVENT(FOnXWPolicyIndex, OnPage)
 		SLATE_EVENT(FOnXWPolicyIndex, OnRegime)
-		SLATE_EVENT(FOnXWPolicyCreed, OnCreed)
+		SLATE_EVENT(FOnXWPolicyMethod, OnMethod)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -107,7 +106,7 @@ private:
 	FSimpleDelegate OnClose;
 	FOnXWPolicyIndex OnPage;
 	FOnXWPolicyIndex OnRegime;
-	FOnXWPolicyCreed OnCreed;
+	FOnXWPolicyMethod OnMethod;
 	TSharedPtr<SHorizontalBox> TabRow;
 	TSharedPtr<SVerticalBox> Body;
 	FString BuiltSignature;

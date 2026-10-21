@@ -28,7 +28,7 @@ AITree.Governor.Purchase,金貨 / 信仰で買う（c3）
 AITree.Governor.Sacrifice,この都市から出た人のそばで倒れている人か怪物を儀式供犠で捧げる（プレイヤー介入 D-2c）
 AITree.Governor.TradeRoute,交易路を開く（c3、H-159）
 AITree.Governor.UnrestOrders,信仰の動揺の際に皆殺し / 移住（c3）
-AITree.King.Creeds,「信条の方向」の重みで信条を選ぶ（e1）
+AITree.King.Methods,方略表の AIWeight で方略と教義を選ぶ（5c、信条に代わる）
 AITree.King.Diplomacy,和平、使節団、取引への返答（c2）
 AITree.King.KeepDirections,ルールでの代行では方針を定めず、何もしない（g5d：方針はモデルだけが定める）
 AITree.King.Research,研究を選ぶ：解放 ÷ 費用（c2）
@@ -386,7 +386,7 @@ Rule.Why.CityShoots,射程内に敵がいるので都市が攻撃する
 Rule.Why.CityTurnShoots,交戦中に都市の手番が来て、射程内に敵がいるので都市が攻撃する
 Rule.Why.ClearNest,巣を掃討する
 Rule.Why.Craft,「{Item}」を鍛造：加算値の合計 {Value}、{Set}の組、格上 {Over} 個（成功率 {Chance}%）
-Rule.Why.Creed,第 {Layer} 段で「{Creed}」を選ぶ（{Direction}の方向、評価 {Score}）
+Rule.Why.Method,「{Name}」を選ぶ（評価 {Score}）
 Rule.Why.Delegation,平和で既知の相手。送った後も金貨 {Gold} が残る
 Rule.Why.District,{District}：基本評価 {Base}、このマスの隣接ボーナス {Adjacency}
 Rule.Why.EliteChose,精鋭（モデル）：{Choice}

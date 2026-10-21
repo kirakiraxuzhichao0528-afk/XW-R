@@ -1,8 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Improving.h"
+#include "World/Modifiers.h"
 #include "World/Era.h"
-#include "World/Creeds.h"
 #include "Entity/CityTypes.h"
 #include "World/ProductionItem.h"
 
@@ -263,8 +263,7 @@ FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,
 
 float GetRepairCost(const FXWWorld& World, FCityHandle CityHandle)
 {
-	const FCity* City = World.GetCities().Find(CityHandle);
-	const float Percent = City ? XWCreeds::GetEffect(World, City->Civilization, TEXT("RepairCostPercent")) : 0.0f;
+	const float Percent = World.GetCities().Find(CityHandle) ? XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("RepairCostPct")).Percent : 0.0f;   // 效果骨架：教义（5c）
 	return FMath::Max(0.0f, World.DistrictParams.ImprovementRepairCost * (1.0f + Percent / 100.0f));
 }
 

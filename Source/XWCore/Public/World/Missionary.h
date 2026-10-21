@@ -8,27 +8,20 @@
 class FXWWorld;
 
 /**
- * 传教（ER-6-11e，规格 04「传教」，旧 H-127）。
+ * 传教（ER-6-11e，规格 04「传教」，旧 H-127；第 5 步 5c 改成加信仰度）。
  *
- * 不做文明6 的压力池：城里每个人有 `MainGod`，传教直接判定「把谁转过来」。
- * 两个数：**守信**（被转的人，随序列涨，城主 ×2；没信仰的人也这么算）与**布道**（传教的人，吃有效智力）。
+ * 守信删掉（5c 用户定）：主动传教、被动传播都只给信仰度加点（`XWStances::AddFaith`），
+ * 改不改信交给立场的现成规则——某位神的信仰度到 50 而且最高就改信。难不难转，看他对现主神的信仰度领先多少（借 Unciv 的压力差）。
+ * 加的点数除以这个人的「抵御」：城主 ×2、心防（心气低的人加得多）、外神再按本国的「抵御外神」（教义）。
  */
 
 /** 传教参数（`Params.csv` 的 Faith 段，数值占位） */
 struct FFaithParams
 {
-	/** 守信的序列曲线：凡人 | 初阶 | 中阶 | 高阶 | 圣徒 | 天使 | 准神（神按准神） */
-	float KeepByRank[6];   // 凡人 · 信徒 · 司祭 · 主教 · 天使 · 准神（神按准神）；守信待教体重做时删（用户 2026-10-19）
+	/** 城主的抵御（别的神加给他的信仰度除以这个数；原守信的城主 ×2 照搬，5c） */
+	float GovernorResist;
 
-	/** 城主的守信在序列之上再乘几 */
-	float GovernorKeepMultiplier;
-
-	/** 守信以信仰度为底（重做落地 1h）：序列曲线 × 对主信那位神的信仰度 ÷ 这个数（= 改信时给的信仰度，刚改信的人守信就是序列曲线） */
-	float KeepFaithPivot;
-	/** 没信仰的人守信按这个信仰度算（用户定甲：比刚改信的人好转一倍） */
-	float KeepFaithlessFaith;
-
-	/** 布道 = 有效智力 × 这个倍率（社会树加成以后再接） */
+	/** 布道 = 有效智力 × 这个倍率（社会树加成以后再接）；一次传教给城里每个不信这位神的人加这么多信仰度（再除以各自的抵御，5c） */
 	float PreachMultiplier;
 
 	/** 传教要几回合（e-b） */
@@ -44,10 +37,9 @@ struct FFaithParams
 	float PassiveWeightHolyCity;
 	/** 两城之间每条商路再加多少 */
 	float PassiveWeightPerTradeRoute;
-	/** 几率 = 权重和 × 这个百分数，封顶 `PassiveChanceCap` 百分数 */
-	float PassiveChancePerWeight;
-	float PassiveChanceCap;
-	/** 被动传播转谁（1h）：守信 ×（1 − 这个 × 对那位神所在文明的认同 ÷ 100），挑最低的 */
+	/** 每回合每点压力给城里不信这位神的人加多少信仰度（5c 用户定 1，占位） */
+	float PassiveFaithPerWeight;
+	/** 认同牵引（1h，5c 改成乘在加的点数上）：×（1 + 这个 × 对那位神所在文明的认同 ÷ 100） */
 	float PassiveIdentityPull;
 
 	/** 皈依神启（1h）：没信仰的圣地专家每回合对本国主神的信仰度加多少（有巨石阵见 `FWonderParams::StonehengeConversionFaithPerTurn`） */
@@ -92,18 +84,21 @@ struct FPreachPreview
 	float Preach = 0.0f;
 	/** 城里不信传教者那位神的人（没信仰的也算；门之钥不改信，不算在内） */
 	int32 Unbelievers = 0;
-	/** 照现在判定能转几个 */
+	/** 这一次传完会改信的有几个 */
 	int32 Converted = 0;
-	/** 再多转一个，布道还差多少（要严格大于守信之和）；没有下一个人 = -1 */
+	/** 再多转一个，布道还差多少（5c：按加信仰度算）；没有下一个人 = -1 */
 	float NextGap = -1.0f;
 };
 
 namespace XWMissionary
 {
-	/** 这个人的守信（e-a）：序列曲线，是某座城的城主再 ×`GovernorKeepMultiplier`；怪物返回 0 */
-	XWCORE_API float GetKeep(const FXWWorld& World, FPersonHandle Person);
+	/**
+	 * 这个人对这位神的抵御（5c）：别人传教、被动传播加给他的信仰度除以这个数。
+	 * 城主 × `GovernorResist`；心防（心气低的人更容易被改信）；这位神不是本国主神时再 ×（1 + 效果骨架「抵御外神」% ÷ 100）。怪物返回 0
+	 */
+	XWCORE_API float GetFaithResist(const FXWWorld& World, FPersonHandle Person, FGodHandle God);
 
-	/** 这个人的布道（e-a）：有效智力（含装备与被动术式）× `PreachMultiplier`；怪物返回 0 */
+	/** 这个人的布道（e-a）：有效智力（含装备与被动术式）× `PreachMultiplier` ×（1 + 效果骨架「布道」%）；怪物返回 0 */
 	XWCORE_API float GetPreach(const FXWWorld& World, FPersonHandle Person);
 
 	/** 能不能对这座城开始传教（e-b） */
@@ -119,8 +114,8 @@ namespace XWMissionary
 	XWCORE_API bool Interrupt(FXWWorld& World, FPersonHandle Person, const TCHAR* Why);   // Why = 原因代码（Attacked / SelfStopped / Moved / CityLost / Gone / LeftArea / EnteredBattle），记进编年史的 Id，显示名在文字表
 
 	/**
-	 * 判定一次（e-b）：城里不信传教者那位神的人（没信仰的也算），按守信从低到高逐个累加，
-	 * 累加和小于布道就转过来（改信传教者的神）。@return 转了几个人
+	 * 判定一次（e-b；5c 改）：城里每个不信传教者那位神的人（没信仰的也算），对这位神的信仰度 + 布道 ÷ 抵御；
+	 * 到 50 而且最高的就改信（立场 `AddFaith`）。@return 转了几个人
 	 */
 	XWCORE_API int32 Resolve(FXWWorld& World, FPersonHandle Person, FCityHandle City);
 
@@ -133,14 +128,13 @@ namespace XWMissionary
 	/** 城的主流信仰（e-c；1h 起按信仰度）：每位神的分 = 主信它的人对它的信仰度之和，最高的那位；并列第一或没人信 → 空 */
 	XWCORE_API FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle City);
 
-	/** 一座城向别的城施压的权重（e-c）：主流 1 / 有圣地 2 / 圣城 4 取最高，再加两城之间每条商路 0.5；没有主流 → 0 */
+	/** 一座城向别的城施压的权重（e-c）：主流 1 / 有圣地 2 / 圣城 4 取最高，再加效果骨架「被动传播权重」、两城之间每条商路 0.5；没有主流 → 0 */
 	XWCORE_API float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To);
 
 	/**
-	 * 被动传播（e-c，每回合结算、接在传教之后）：每座城把 `PassiveRadius` 格内其他城（本国的也算）的压力按主流神合计，
-	 * 取压力最大的那位（并列按句柄序），按 权重和 × `PassiveChancePerWeight`%（封顶 `PassiveChanceCap`%）掷一次，
-	 * 中了就转城里不信这位神的一个人：守信 ×（1 − `PassiveIdentityPull` × 对那位神所在文明的认同 ÷ 100）最低的（1h）。
-	 * 主流信仰先对所有城取好快照再转。@return 这回合转了几个人
+	 * 被动传播（e-c，每回合结算、接在传教之后；5c 改成不掷骰、加信仰度）：每座城把 `PassiveRadius` 格内其他城（本国的也算）的压力按主流神合计；
+	 * 每位有压力的神，给城里不信它的每个人加 `GetPassiveGain` ×（1 + `PassiveIdentityPull` × 对那位神所在文明的认同 ÷ 100）÷ 抵御 点信仰度，
+	 * 到 50 而且最高的就改信（借 Unciv：压力累积，谁压力大谁涨得快）。主流信仰先对所有城取好快照。@return 这回合转了几个人
 	 */
 	XWCORE_API int32 TickPassiveSpread(FXWWorld& World);
 
@@ -151,13 +145,13 @@ namespace XWMissionary
 	 */
 	XWCORE_API int32 TickConversion(FXWWorld& World);
 
-	/** 这座城被动传播的半径：`PassiveRadius` + 信条 · 捎信（ER-6-11f b3） */
+	/** 这座城被动传播的半径：`PassiveRadius` + 效果骨架「被动传播半径」（教义 · 捎信、涨潮） */
 	XWCORE_API int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From);
 
-	/** 受压城按某位神、某个权重和掷的几率（0~1）：权重 × `PassiveChancePerWeight`%，本国神且有信条 · 蜕再乘，封顶 `PassiveChanceCap`%（ER-6-11f b3） */
-	XWCORE_API float GetPassiveChance(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight);
+	/** 受压城里一位神每回合给每人加的信仰度（还没乘认同牵引、除抵御）：权重 × `PassiveFaithPerWeight`；本国神再 ×（1 + 效果骨架「本国神的被动传播」%）（5c） */
+	XWCORE_API float GetPassiveGain(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight);
 
-	/** 这个人传教要几回合：`MissionTurns` + 信条 · 火种，至少 1（ER-6-11f b3） */
+	/** 这个人传教要几回合：`MissionTurns` + 效果骨架「传教回合」（教义 · 火种），至少 1 */
 	XWCORE_API int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person);
 
 	/**

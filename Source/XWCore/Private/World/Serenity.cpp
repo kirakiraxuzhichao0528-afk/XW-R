@@ -8,7 +8,6 @@
 #include "Core/XWData.h"
 #include "World/Rituals.h"
 #include "World/WorldEvents.h"
-#include "World/Creeds.h"
 #include "World/Wonders.h"
 #include "World/LandmarkTypes.h"
 
@@ -185,23 +184,12 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	Out.FromLuxuries = GetCivilizationLuxurySerenity(City->Civilization, World);
 
 	// 本城建筑
-	Out.FromBuildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("Serenity"), 0.0f);   // 3d-3 起走效果骨架
+	Out.FromBuildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("Serenity"), 0.0f);   // 效果骨架：建筑（3d-3）、教义（5c）
 
 	// 别的城投射过来的：建筑表的范围列 3d-3 删了（没有楼在用），以后范围加成走空间骨架的 Within 条件；FromRanged 暂时恒 0
 
 	// ⭐ 构筑神迹（2026-09-26，ER-6-9）
 	Out.FromWonders = XWWonder::GetCitySerenity(World, CityHandle);
-	Out.FromCreeds = XWCreeds::GetEffect(World, City->Civilization, TEXT("CitySerenity"))   // 信条 · 安眠 / 暖屋（ER-6-11f b2）
-		+ (City->bIsCapital ? XWCreeds::GetEffect(World, City->Civilization, TEXT("CapitalSerenity")) : 0.0f);
-	if (const float V = XWCreeds::GetEffect(World, City->Civilization, TEXT("HolySiteSerenity")); V != 0.0f
-		&& World.GetDistricts().HasDistrictTypeInCity(CityHandle, EDistrictType::HolySite))
-	{
-		Out.FromCreeds += V;   // 信条 · 戏台（ER-6-11g d）
-	}
-	if (const float V = XWCreeds::GetEffect(World, City->Civilization, TEXT("WaterCitySerenity")); V != 0.0f && World.IsCityByWater(CityHandle))
-	{
-		Out.FromCreeds += V;   // 信条 · 潮声（ER-6-11g d）
-	}
 	if (XWLandmarks::AnyTileHas(World.GetMap(), City->OwnedTiles, ELandmarkEffect::Serenity))
 	{
 		Out.FromLandmarks = World.LandmarkParams.SerenityBonus;   // 神迹 · 白阶泉（ER-4-5c）

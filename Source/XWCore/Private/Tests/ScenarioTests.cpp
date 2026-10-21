@@ -45,7 +45,6 @@
 #include "World/Crafting.h"
 #include "World/AppeasementTypes.h"
 #include "World/Treasure.h"
-#include "World/Creeds.h"
 #include "World/CityBorders.h"
 #include "World/Loyalty.h"
 #include "World/Serenity.h"
@@ -106,21 +105,39 @@ namespace XWScenario
 		}
 	};
 
-	/** 这座城成长所需食物（含信条 · 新生，与世界结算同一条路：GetFoodRequiredForNextPop + GetEffect）（ER-6-11f b1） */
+	/** 这座城成长所需食物（含教义 · 新生，与世界结算同一条路：GetFoodRequiredForNextPop + 效果骨架 GrowthFoodPct） */
 	float FoodToGrow(FRun& Run, FCityHandle CityHandle)
 	{
 		const FCity* City = Run.World.GetCities().Find(CityHandle);
 		if (!City) { return 0.0f; }
 		return XWCityGrowth::GetFoodRequiredForNextPop(City->Citizens.Num(), Run.World.GrowthParams,
-			XWCreeds::GetEffect(Run.World, City->Civilization, TEXT("GrowthFoodPercent")));
+			XWModifiers::Get(Run.World, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent);
 	}
 
 	/** 城的几项数（ER-6-11f b2）：与世界结算走同一个函数 */
 	const TArray<const TCHAR*>& CityStatNames()
 	{
 		static const TArray<const TCHAR*> Names = { TEXT("Serenity"), TEXT("Identity"), TEXT("Housing"), TEXT("BorderCulture"), TEXT("EngagedRecovery"), TEXT("Repair"), TEXT("WallReduction"),
-			TEXT("PassiveWeight"), TEXT("PassiveRadius"), TEXT("OwnGodChance") };
+			TEXT("PassiveWeight"), TEXT("PassiveRadius"), TEXT("OwnGodPassive") };
 		return Names;
+	}
+
+	/** 人的几项数（ER-6-11f b3，Mark 时都记下）：Preach 布道 / Resist 对外神的抵御 / Divinity / MissionTurns 传教回合 / LoyaltyTarget 对本国君主的忠诚目标（5c） */
+	const TArray<const TCHAR*>& PersonStatNames()
+	{
+		static const TArray<const TCHAR*> Names = { TEXT("Preach"), TEXT("Resist"), TEXT("MissionTurns"), TEXT("Divinity"), TEXT("LoyaltyTarget") };
+		return Names;
+	}
+
+	float PersonStat(FRun& Run, FPersonHandle H, const FString& Stat)
+	{
+		const FPerson* P = Run.World.GetEntities().FindPerson(H);
+		if (!P) { return 0.0f; }
+		if (Stat == TEXT("Preach")) { return XWMissionary::GetPreach(Run.World, H); }
+		if (Stat == TEXT("Resist")) { return XWMissionary::GetFaithResist(Run.World, H, FGodHandle()); }
+		if (Stat == TEXT("Divinity")) { return P->GetHeldDivinity(); }
+		if (Stat == TEXT("LoyaltyTarget")) { return P->Civilization.IsSet() ? XWStances::GetLoyaltyTarget(Run.World, H, Run.World.GetRulerOf(P->Civilization)) : 0.0f; }
+		return (float)XWMissionary::GetMissionTurns(Run.World, H);
 	}
 
 	float CityStat(FRun& Run, FCityHandle City, const FString& Stat)
@@ -134,11 +151,11 @@ namespace XWScenario
 		if (Stat == TEXT("WallReduction")) { return XWCityDefense::GetWallReduction(Run.World, City) * 100.0f; }
 		if (Stat == TEXT("PassiveWeight")) { return XWMissionary::GetPassiveWeight(Run.World, City, City); }   // 对任意城（这里取自己，商路 0）
 		if (Stat == TEXT("PassiveRadius")) { return (float)XWMissionary::GetPassiveRadius(Run.World, City); }
-		if (Stat == TEXT("OwnGodChance"))
+		if (Stat == TEXT("OwnGodPassive"))   // 本国神每点压力每回合加的信仰度（5c，教义 · 蜕）
 		{
 			const FCity* C = Run.World.GetCities().Find(City);
 			const FCivilization* Civ = C ? Run.World.GetEntities().FindCivilization(C->Civilization) : nullptr;
-			return Civ ? XWMissionary::GetPassiveChance(Run.World, City, Civ->PrimaryGod, 1.0f) * 100.0f : 0.0f;
+			return Civ ? XWMissionary::GetPassiveGain(Run.World, City, Civ->PrimaryGod, 1.0f) : 0.0f;
 		}
 		return 0.0f;
 	}
@@ -553,7 +570,6 @@ namespace XWScenario
 		for (FPersonHandle H : All) { if (!Taken.Contains(H)) { Run.World.KillPerson(H); } }
 		double Roll = -1.0;
 		if (Json.TryGetNumberField(TEXT("FixedRoll"), Roll)) { Run.World.DebugFixedDamageRoll = (float)Roll; }   // 伤害那一掷固定
-		if (Json.TryGetNumberField(TEXT("PassiveRoll"), Roll)) { Run.World.DebugPassiveRoll = (float)Roll; }   // 被动传播那一掷固定（ER-6-11e c）
 		if (Json.TryGetNumberField(TEXT("TreasureRoll"), Roll)) { Run.World.DebugTreasureRoll = (float)Roll; }   // 挖宝那两掷固定（ER-6-11g pre-2）
 		if (Json.TryGetNumberField(TEXT("OpRoll"), Roll)) { Run.World.DebugOpRoll = (float)Roll; }   // 指令几率与每跳几率那一掷固定（ER-6-11g c2）
 
@@ -876,6 +892,28 @@ namespace XWScenario
 	/** 外交的场景动作与检查（外交 w1~w3）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。处理了返回 true */
 	bool RunDiploStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
+		if (Do == TEXT("Regime"))
+		{
+			// 直接换体制（5c）：{"Do":"Regime","Civ":0,"Id":"Faith.ClanRite","Expect":"Ok"}（走 XWRegime::Adopt，不经指令层、不要王）
+			const int32 CivIndex = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
+			const FCivilizationHandle Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const ERegimeChangeResult Got = XWRegime::Adopt(Run.World, Civ, FName(*S.GetStringField(TEXT("Id"))));
+			if (Want != GetRegimeChangeResultId(Got)) { Run.Fail(Index, FString::Printf(TEXT("adopt %s: expected %s, got %s"), *S.GetStringField(TEXT("Id")), *Want, GetRegimeChangeResultId(Got))); }
+			return true;
+		}
+		if (Check == TEXT("FaithDegree"))
+		{
+			// 对一位神的信仰度（5c）：Who、Civ（那个文明的主神）、AtLeast / AtMost
+			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* FC = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
+			const float Got = FC ? XWStances::GetFaith(Run.World, Run.Get(Who), FC->PrimaryGod) : 0.0f;
+			double Bound = 0.0;
+			if (S.TryGetNumberField(TEXT("AtLeast"), Bound) && Got < (float)Bound - 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s faith %.2f, expected at least %.2f"), *Who, Got, Bound)); }
+			if (S.TryGetNumberField(TEXT("AtMost"), Bound) && Got > (float)Bound + 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s faith %.2f, expected at most %.2f"), *Who, Got, Bound)); }
+			return true;
+		}
 		if (Check == TEXT("Regime"))
 		{
 			// 体制（第 5 步 5b）：{"Check":"Regime","Civ":0,"Kind":"Polity","Is":"Polity.Elders"（"" = 没有）,"Cooldown":10,"Active":true（加成生效）,
@@ -1183,19 +1221,48 @@ namespace XWScenario
 		}
 		else if (Check == TEXT("CityCare"))
 		{
-			// 本国对一座城的照料某一项（每年的认同，1e-2b 起取代忠诚度压力）：City、Source（Buildings / Governance / Creeds / FaithUnrest；厌战 1g-2 起不再扣认同）、Above / Below
+			// 本国对一座城的照料某一项（每年的认同，1e-2b 起取代忠诚度压力）：City、Source（Buildings / Governance / FaithUnrest；厌战 1g-2 起不再扣认同）、Above / Below
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			if (!City) { Run.Fail(Index, TEXT("bad city in CityCare")); return true; }
 			const FCityCare Care = XWLoyalty::GetCityCare(*City, Run.World);
 			const FString Source = S.GetStringField(TEXT("Source"));
 			const float* Got = Source == TEXT("Buildings") ? &Care.Buildings : Source == TEXT("Governance") ? &Care.Governance
-				: Source == TEXT("Creeds") ? &Care.Creeds
 				: Source == TEXT("FaithUnrest") ? &Care.FaithUnrest : nullptr;
 			if (!Got) { Run.Fail(Index, FString::Printf(TEXT("bad source %s in CityCare"), *Source)); return true; }
 			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
 			S.TryGetNumberField(TEXT("Below"), Below);
 			S.TryGetNumberField(TEXT("Above"), Above);
 			if (!(*Got < Below && *Got > Above)) { Run.Fail(Index, FString::Printf(TEXT("care %s %.2f not in (%s, %s)"), *Source, *Got, *FString::SanitizeFloat(Above), *FString::SanitizeFloat(Below))); }
+		}
+		else if (Check == TEXT("Net"))
+		{
+			// 关系网络里一条值（5c 教义）：{"Check":"Net","From":"甲","Kind":"Hatred","To":"乙","AtLeast":20,"AtMost":20}；
+			// 节点写人 Id、"Self"（心境）或 "God:0"（那个文明的主神）；写了 "RatioOf":{"From":..,"To":..} 就比这一条是那一条的几倍（Ratio）
+			auto Node = [&Run](const FString& Text)
+			{
+				if (Text == TEXT("Self")) { return FNetNode::MakeSelf(); }
+				if (Text.StartsWith(TEXT("God:")))
+				{
+					const int32 C = FCString::Atoi(*Text.RightChop(4));
+					const FCivilization* FC = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+					return FC ? FNetNode::Of(FC->PrimaryGod) : FNetNode();
+				}
+				return FNetNode::Of(Run.Get(Text));
+			};
+			const FName Kind(*S.GetStringField(TEXT("Kind")));
+			const float Got = XWNetwork::Get(Run.World, Node(S.GetStringField(TEXT("From"))), Kind, Node(S.GetStringField(TEXT("To"))));
+			const TSharedPtr<FJsonObject>* Other = nullptr;
+			if (S.TryGetObjectField(TEXT("RatioOf"), Other))
+			{
+				const float Base = XWNetwork::Get(Run.World, Node((*Other)->GetStringField(TEXT("From"))), Kind, Node((*Other)->GetStringField(TEXT("To"))));
+				const float Want = (float)S.GetNumberField(TEXT("Ratio"));
+				if (Base <= 0.0f || !FMath::IsNearlyEqual(Got / Base, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("net %s %.3f / %.3f expected x%.3f"), *Kind.ToString(), Got, Base, Want)); }
+				return true;
+			}
+			double AtLeast = -TNumericLimits<double>::Max(), AtMost = TNumericLimits<double>::Max();
+			S.TryGetNumberField(TEXT("AtLeast"), AtLeast);
+			S.TryGetNumberField(TEXT("AtMost"), AtMost);
+			if (Got < AtLeast - 0.001 || Got > AtMost + 0.001) { Run.Fail(Index, FString::Printf(TEXT("net %s %.3f not in [%s, %s]"), *Kind.ToString(), Got, *FString::SanitizeFloat(AtLeast), *FString::SanitizeFloat(AtMost))); }
 		}
 		else if (Check == TEXT("Opinion"))
 		{
@@ -1539,7 +1606,8 @@ namespace XWScenario
 					if (D && D->Type == Def->RequiredDistrict)
 					{
 						Got = XWProduction::Enqueue(*City, XWProduction::MakeBuildingItem(Def->Id, DH), Run.World.GetCities(), Run.World.GetDistricts(),
-							Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
+							Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees(),
+							XWModifiers::Get(Run.World, FModifierTarget::OfCity(*City), TEXT("BuildingCostPct")).Percent);
 						break;
 					}
 				}
@@ -1818,10 +1886,10 @@ namespace XWScenario
 			if (!Civ || Yield == EYieldType::Num) { Run.Fail(Index, TEXT("bad Civ or Yield in Treasury")); return; }
 			Civ->Treasury.Values[(int32)Yield] = (float)S.GetNumberField(TEXT("Value"));
 		}
-		else if (Do == TEXT("Creed"))
+		else if (Do == TEXT("Method"))
 		{
-			// 选信条（ER-6-11f a）：{"Do":"Creed","Civ":0,"Layer":1,"Dir":"产出","Expect":"Ok"}（本神那棵树的那一条）
-			// 或 {"Do":"Creed","Civ":0,"Id":"Creed.Slumber.1A"}；"OtherGod":true = 挑一条别的神的同层同方向信条
+			// 选方略 / 教义（5c 起，取代选信条）：{"Do":"Method","Civ":0,"Id":"Doctrine.Slumber.Ancient.A","Expect":"Ok"}
+			// 或本神的特色教义 {"Do":"Method","Civ":0,"Era":"Ancient"}；"OtherGod":true = 挑一条别的神的同时代特色教义
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
 			FString IdText;
@@ -1829,31 +1897,35 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("Id"), IdText)) { Id = FName(*IdText); }
 			else
 			{
-				const FName Pathway = XWCreeds::GetPathwayOf(Run.World, CivH);
-				const int32 Layer = (int32)S.GetNumberField(TEXT("Layer"));
-				const FString Dir = S.GetStringField(TEXT("Dir"));
+				const FName Pathway = XWRegime::GetGodPathwayOf(Run.World, CivH);
+				const FString Era = S.GetStringField(TEXT("Era"));
 				bool bOther = false;
 				S.TryGetBoolField(TEXT("OtherGod"), bOther);
-				for (const FCreedDef& D : XWCreeds::GetAll())
+				for (const FRegimeMethodDef& D : XWRegime::GetMethods())
 				{
-					if (D.Layer == Layer && Dir == GetCreedDirectionId(D.Direction) && ((D.Pathway == Pathway) != bOther)) { Id = D.Id; break; }
+					if (D.Group == FName(TEXT("God")) && Era == GetEraId(D.Era) && ((D.Pathway == Pathway) != bOther)) { Id = D.Id; break; }
 				}
-				if (Id.IsNone()) { Run.Fail(Index, TEXT("no such tenet")); return; }
+				if (Id.IsNone()) { Run.Fail(Index, TEXT("no such doctrine")); return; }
 			}
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
-			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoCivilization"), TEXT("NoGod"), TEXT("UnknownCreed"), TEXT("WrongGod"), TEXT("NoCovenant"), TEXT("NotEnoughFaith"), TEXT("RankNotReached"), TEXT("AlreadyChosen") };
-			static_assert(UE_ARRAY_COUNT(Names) == (int32)ECreedResult::Num, "ECreedResult name table must change together with the enum");
-			const ECreedResult Got = XWCreeds::Choose(Run.World, CivH, Id);
-			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("choose tenet %s: expected %s, got %s"), *Id.ToString(), *Want, Names[(int32)Got])); }
+			const ERegimeMethodResult Got = XWRegime::ChooseMethod(Run.World, CivH, Id);
+			if (Want != GetRegimeMethodResultId(Got)) { Run.Fail(Index, FString::Printf(TEXT("choose %s: expected %s, got %s"), *Id.ToString(), *Want, GetRegimeMethodResultId(Got))); }
 		}
 		else if (Do == TEXT("SetFaith"))
 		{
-			// 直接改信（ER-6-11e d）：{"Do":"SetFaith","Who":"甲","Civ":1}（-1 = 没信仰）
+			// 直接改信（ER-6-11e d）：{"Do":"SetFaith","Who":"甲","Civ":1}（-1 = 没信仰）；
+			// 写了 "Degree" 就只把对那个文明主神的信仰度加减到这个数（5c，走 AddFaith：到 50 而且最高照样改信）
 			FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilization* FC = CivIndex >= 0 && Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			if (!P) { Run.Fail(Index, Who + TEXT(" is gone")); return; }
+			double Degree = 0.0;
+			if (FC && S.TryGetNumberField(TEXT("Degree"), Degree))
+			{
+				XWStances::AddFaith(Run.World, Run.Get(Who), FC->PrimaryGod, (float)Degree - XWStances::GetFaith(Run.World, Run.Get(Who), FC->PrimaryGod), TEXT("Scenario"));
+				return;
+			}
 			XWStances::SetBelief(Run.World, Run.Get(Who), FC ? FC->PrimaryGod : FGodHandle(), TEXT("Scenario"));   // 走立场入口（重做落地 1h）
 		}
 		else if (Do == TEXT("Purge") || Do == TEXT("Migrate"))
@@ -2005,10 +2077,8 @@ namespace XWScenario
 			}
 			for (const TPair<FString, FPersonHandle>& Pp : Run.People)   // 人的几项数（ER-6-11f b3）
 			{
-				Run.Marks.Add(TEXT("#PersonPreach") + Pp.Key, XWMissionary::GetPreach(Run.World, Pp.Value));
-				Run.Marks.Add(TEXT("#PersonKeep") + Pp.Key, XWMissionary::GetKeep(Run.World, Pp.Value));
-				Run.Marks.Add(TEXT("#PersonMissionTurns") + Pp.Key, (float)XWMissionary::GetMissionTurns(Run.World, Pp.Value));
-				if (const FPerson* PP = Run.World.GetEntities().FindPerson(Pp.Value)) { Run.Marks.Add(TEXT("#PersonDivinity") + Pp.Key, PP->GetHeldDivinity()); }
+				if (!Run.World.GetEntities().FindPerson(Pp.Value)) { continue; }
+				for (const TCHAR* Stat : PersonStatNames()) { Run.Marks.Add(FString(TEXT("#Person")) + Stat + Pp.Key, PersonStat(Run, Pp.Value, Stat)); }
 			}
 			// 顺带记下各文明国库（d4-d：Treasury 检查用）
 			for (int32 C = 0; C < Run.CivList.Num(); ++C)
@@ -2405,13 +2475,12 @@ namespace XWScenario
 		}
 		else if (Check == TEXT("PersonStatGain") || Check == TEXT("PersonStatRatio"))
 		{
-			// 人的一项数比 Mark 时（ER-6-11f b3）：Who、Stat（布道 / 守信 / 传教回合）、Gain 或 Ratio
+			// 人的一项数比 Mark 时（ER-6-11f b3）：Who、Stat（见 PersonStatNames）、Gain 或 Ratio
 			const FString Stat = S.GetStringField(TEXT("Stat"));
 			const float* Marked = Run.Marks.Find(TEXT("#Person") + Stat + Who);
 			const FPersonHandle H = Run.Get(Who);
 			if (!Marked || !H.IsSet()) { Run.Fail(Index, TEXT("bad PersonStat or no Mark: ") + Stat); return; }
-			const float Now = Stat == TEXT("Preach") ? XWMissionary::GetPreach(Run.World, H) : Stat == TEXT("Keep") ? XWMissionary::GetKeep(Run.World, H)
-				: Stat == TEXT("Divinity") ? Run.World.GetEntities().FindPerson(H)->GetHeldDivinity() : (float)XWMissionary::GetMissionTurns(Run.World, H);
+			const float Now = PersonStat(Run, H, Stat);
 			if (Check == TEXT("PersonStatGain"))
 			{
 				const float Want = (float)S.GetNumberField(TEXT("Gain"));
@@ -2447,15 +2516,30 @@ namespace XWScenario
 			const float Want = (float)S.GetNumberField(TEXT("Gain"));
 			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("trade route %s->%s gold expected +%.2f, got +%.2f"), *From, *To, Want, Gain)); }
 		}
-		else if (Check == TEXT("Creed"))
+		else if (Check == TEXT("Method"))
 		{
-			// 已选信条（ER-6-11f a）：Civ、Layer、Dir（选的是本神那一层的哪个方向；"" = 没选）
+			// 已选的方略 / 教义（5c）：Civ、Id（这一条选了没有，Is 默认 true）或 Era + Group（这一组选的是哪条，Is 写完整 Id，"" = 没选）
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
-			const FCreedDef* Chosen = XWCreeds::GetChosen(Run.World, CivH, (int32)S.GetNumberField(TEXT("Layer")));
-			const FString Want = S.GetStringField(TEXT("Dir"));
-			const FString Got = Chosen ? GetCreedDirectionId(Chosen->Direction) : TEXT("");
-			if (Want != Got) { Run.Fail(Index, FString::Printf(TEXT("chosen tenet expected '%s', got '%s'"), *Want, *Got)); }
+			const FCivilization* Civ = Run.World.GetEntities().FindCivilization(CivH);
+			FString IdText;
+			if (S.TryGetStringField(TEXT("Id"), IdText))
+			{
+				bool bWant = true;
+				S.TryGetBoolField(TEXT("Is"), bWant);
+				if (!Civ || Civ->Regimes.Methods.Contains(FName(*IdText)) != bWant) { Run.Fail(Index, FString::Printf(TEXT("method %s expected %s"), *IdText, bWant ? TEXT("chosen") : TEXT("not chosen"))); }
+				return;
+			}
+			const FString Era = S.GetStringField(TEXT("Era"));
+			const FName Group(*S.GetStringField(TEXT("Group")));
+			FString Got;
+			for (FName Id : Civ ? Civ->Regimes.Methods : TArray<FName>())
+			{
+				const FRegimeMethodDef* D = XWRegime::FindMethod(Id);
+				if (D && D->Group == Group && Era == GetEraId(D->Era)) { Got = Id.ToString(); }
+			}
+			const FString Want = S.GetStringField(TEXT("Is"));
+			if (Want != Got) { Run.Fail(Index, FString::Printf(TEXT("chosen in %s %s expected '%s', got '%s'"), *Group.ToString(), *Era, *Want, *Got)); }
 		}
 		else if (Check == TEXT("Unrest"))
 		{
@@ -2551,12 +2635,12 @@ namespace XWScenario
 			bool bPaused = false;   // 暂停（信条 · 注视，ER-6-11f b3）
 			if (S.TryGetBoolField(TEXT("Paused"), bPaused) && (!P || P->bPreachPaused != bPaused)) { Run.Fail(Index, FString::Printf(TEXT("%s preaching expected %sto be paused"), *Who, bPaused ? TEXT("") : TEXT("not "))); }
 		}
-		else if (Check == TEXT("Keep") || Check == TEXT("Preach"))
+		else if (Check == TEXT("Resist") || Check == TEXT("Preach"))
 		{
-			// 守信 / 布道（ER-6-11e a）：Who、Is
-			const float Got = Check == TEXT("Keep") ? XWMissionary::GetKeep(Run.World, Run.Get(Who)) : XWMissionary::GetPreach(Run.World, Run.Get(Who));
+			// 对外神的抵御（5c，取代守信）/ 布道（ER-6-11e a）：Who、Is
+			const float Got = Check == TEXT("Resist") ? XWMissionary::GetFaithResist(Run.World, Run.Get(Who), FGodHandle()) : XWMissionary::GetPreach(Run.World, Run.Get(Who));
 			const float Want = (float)S.GetNumberField(TEXT("Is"));
-			if (!FMath::IsNearlyEqual(Got, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s %s expected %.2f, got %.2f"), *Who, Check == TEXT("Keep") ? TEXT("Keep") : TEXT("Preach"), Want, Got)); }
+			if (!FMath::IsNearlyEqual(Got, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s %s expected %.2f, got %.2f"), *Who, *Check, Want, Got)); }
 		}
 		else if (Check == TEXT("NestsHidden"))
 		{

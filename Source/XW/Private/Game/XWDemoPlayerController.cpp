@@ -462,7 +462,7 @@ void AXWDemoPlayerController::BuildGameHud()
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
 			.OnOpenOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
 			.OnOpenPolicy_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(0); } })
-			.OnOpenCreed_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(2); } })
+			.OnOpenMethod_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(2); } })
 			.OnOpenNewspaper_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenNewspaper(0); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
@@ -1351,7 +1351,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("AdamOffer")) { OpenChildPicker(true); }   // 亚当还能孕育：弹选人卡（C-4）
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
-	else if (Event.Kind == TEXT("Creed")) { OpenPolicyPanel(2); }   // 信条可选：打开信条页（E-3c）
+	else if (Event.Kind == TEXT("Method")) { OpenPolicyPanel(2); }   // 方略与教义可选：打开那一页（5c）
 	else if (Event.Kind == TEXT("Promote") && Event.Person.IsSet()) { SelectPerson(Event.Person); OpenPromote(Event.Person); }   // 能晋升：选中他、打开晋升弹窗（E-6b）
 	else if ((Event.Kind == TEXT("DealOffer") || Event.Kind == TEXT("PeaceOffer")) && Event.Civ.IsSet()) { OpenDiploPanel(Event.Civ); }   // 别国的提议：打开它的外交面板（E-4c）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
@@ -3102,7 +3102,7 @@ void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePolicyPanel(); } })
 			.OnPage_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyPage(I); } })
 			.OnRegime_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyRegime(I); } })
-			.OnCreed_Lambda([WeakThis](int32 L, int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyCreed(L, I); } });
+			.OnMethod_Lambda([WeakThis](int32 L, int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyMethod(L, I); } });
 		GEngine->GameViewport->AddViewportWidgetContent(PolicyRoot.ToSharedRef(), ZOrderPauseMenu - 5);
 		bPolicyOpen = true;
 		SetCameraLocked(true);
@@ -3144,7 +3144,7 @@ FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 		}
 	};
 	if (PolicyData.Page < 2) { Print(PolicyData.Regimes); }
-	else { for (const FXWCreedLayerView& L : PolicyData.Creeds) { S += TEXT("\n") + L.Title; Print(L.Choices); } }
+	else { for (const FXWMethodGroupView& L : PolicyData.Methods) { S += TEXT("\n") + L.Title; Print(L.Choices); } }
 	return S;
 }
 
@@ -3160,10 +3160,10 @@ bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
 	auto Match = [&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName || C.Title.StartsWith(IdOrName + TEXT(" ")); };
 	const int32 G = PolicyData.Regimes.IndexOfByPredicate(Match);
 	if (PolicyData.Page < 2 && G != INDEX_NONE) { OnPolicyRegime(G); return true; }
-	for (int32 L = 0; PolicyData.Page == 2 && L < PolicyData.Creeds.Num(); ++L)   // 信条（E-3c）：Id 或名字
+	for (int32 L = 0; PolicyData.Page == 2 && L < PolicyData.Methods.Num(); ++L)   // 方略与教义（5c）：Id 或名字
 	{
-		const int32 I = PolicyData.Creeds[L].Choices.IndexOfByPredicate([&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title.EndsWith(TEXT(" · ") + IdOrName); });
-		if (I != INDEX_NONE) { OnPolicyCreed(L, I); return true; }
+		const int32 I = PolicyData.Methods[L].Choices.IndexOfByPredicate([&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName; });
+		if (I != INDEX_NONE) { OnPolicyMethod(L, I); return true; }
 	}
 	return false;
 }
@@ -3185,18 +3185,18 @@ void AXWDemoPlayerController::OnPolicyRegime(int32 Index)
 		[WeakThis, Cmd, What]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, What); } });
 }
 
-void AXWDemoPlayerController::OnPolicyCreed(int32 Layer, int32 Index)
+void AXWDemoPlayerController::OnPolicyMethod(int32 Layer, int32 Index)
 {
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet() || !PolicyData.Creeds.IsValidIndex(Layer) || !PolicyData.Creeds[Layer].Choices.IsValidIndex(Index)) { return; }
-	const FXWPolicyChoice C = PolicyData.Creeds[Layer].Choices[Index];
-	const FXWCommand Cmd = XWPolicyPanel::MakeCreedCommand(*World, Civ, C.Id);
-	const FString Name = C.Title.Mid(C.Title.Find(TEXT(" · ")) + 3);
+	if (!Civ.IsSet() || !PolicyData.Methods.IsValidIndex(Layer) || !PolicyData.Methods[Layer].Choices.IsValidIndex(Index)) { return; }
+	const FXWPolicyChoice C = PolicyData.Methods[Layer].Choices[Index];
+	const FXWCommand Cmd = XWPolicyPanel::MakeMethodCommand(*World, Civ, C.Id);
+	const FString Name = C.Title;
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(XWText::Get(TEXT("Demo.CreedTitle")), XWText::Fmt(TEXT("Demo.CreedConfirm"), TEXT("Name"), FText::FromString(Name)), XWText::Get(TEXT("Demo.CreedOk")),
-		[WeakThis, Cmd, Name]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, XWText::Fmt(TEXT("Demo.CreedWhat"), TEXT("Name"), FText::FromString(Name))); } });
+	OpenConfirm(XWText::Get(TEXT("Demo.MethodTitle")), XWText::Fmt(TEXT("Demo.MethodConfirm"), TEXT("Name"), FText::FromString(Name)), XWText::Get(TEXT("Demo.MethodOk")),
+		[WeakThis, Cmd, Name]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, XWText::Fmt(TEXT("Demo.MethodWhat"), TEXT("Name"), FText::FromString(Name))); } });
 }
 
 void AXWDemoPlayerController::IssuePolicyCommand(const FXWCommand& Command, const FString& What)
@@ -4045,10 +4045,10 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 	}
 	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))
 	{
-		const bool bCreed = Key == FName(TEXT("R"));
-		OpenPolicyPanel(bCreed ? 2 : 0);
+		const bool bMethods = Key == FName(TEXT("R"));
+		OpenPolicyPanel(bMethods ? 2 : 0);
 		bOutOk = bPolicyOpen;
-		return bOutOk ? XWText::Str(bCreed ? TEXT("Demo.HotkeyCreeds") : TEXT("Demo.HotkeyPolicy")) : XWText::Str(TEXT("Demo.HotkeyPolicyBlocked"));
+		return bOutOk ? XWText::Str(bMethods ? TEXT("Demo.HotkeyMethods") : TEXT("Demo.HotkeyPolicy")) : XWText::Str(TEXT("Demo.HotkeyPolicyBlocked"));
 	}
 	if (Key == FName(TEXT("K")))
 	{

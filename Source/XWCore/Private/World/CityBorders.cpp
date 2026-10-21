@@ -1,8 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityBorders.h"
+#include "World/Modifiers.h"
 #include "World/AIRules.h"
-#include "World/Creeds.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CivilizationTypes.h"
@@ -183,7 +183,7 @@ float GetCultureCost(const FXWWorld& World, FCityHandle CityHandle)
 	// ⚠️ 用「由文化取得的」而不是「拥有的」—— 建城送的初始领土与买来的都不算，
 	//    否则一座买过地的城再靠文化扩张会莫名其妙地贵。
 	const float N = (float)FMath::Max(0, City->CultureTilesGained);
-	const float Percent = XWCreeds::GetEffect(World, City->Civilization, TEXT("BorderCulturePercent"));   // 信条 · 哨站（ER-6-11f b2）
+	const float Percent = XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("BorderCulturePct")).Percent;   // 效果骨架：教义 · 哨站（5c）
 	return (P.CultureBase + P.CultureCoefficient * FMath::Pow(N, P.CultureExponent)) * FMath::Max(0.0f, 1.0f + Percent / 100.0f);
 }
 

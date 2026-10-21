@@ -1,0 +1,104 @@
+{
+ "Name": "e-1 王选教义（5c）：打开规则兜底，甲（沉梦）点亮盟约，乙什么都没有。过两回合甲先换上宗教体制，王按方略表的 AIWeight 选远古特色教义，乙不选；之后甲没有能选的（古典那条要世界进古典）",
+ "Systems": [
+  "DRIVE.RuleAI",
+  "YOG.Religion"
+ ],
+ "Civs": 2,
+ "RuleAI": true,
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 2
+  },
+  {
+   "Check": "Regime",
+   "Civ": 0,
+   "Kind": "Faith",
+   "Is": "Faith.ClanRite"
+  },
+  {
+   "Check": "LogHas",
+   "Who": "甲王",
+   "Verb": "ChooseMethod",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "LogHas",
+   "Who": "乙王",
+   "Verb": "ChooseMethod",
+   "Has": false
+  },
+  {
+   "Check": "Method",
+   "Civ": 0,
+   "Era": "Ancient",
+   "Group": "God",
+   "Is": "Doctrine.Slumber.Ancient"
+  },
+  {
+   "Check": "ObsCiv",
+   "Civ": 0,
+   "Unavailable": "ChooseMethod"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Conservation"
+  }
+ ],
+ "CivGods": {
+  "0": "Path.Slumber",
+  "1": "Path.Yellow"
+ }
+}

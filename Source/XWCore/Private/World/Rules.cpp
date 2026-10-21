@@ -39,7 +39,7 @@
 #include "World/ProjectTypes.h"
 #include "World/Treasure.h"
 #include "World/Missionary.h"
-#include "World/Creeds.h"
+#include "World/Regime.h"
 #include "World/Monsters.h"
 #include "World/Equipping.h"
 #include "World/ResourceTypes.h"
@@ -594,32 +594,23 @@ namespace
 
 namespace
 {
-	/** 选信条（e1）：每一层能选的三条里，按「信条方向」的分取最高的（同分按 产出 > 城市 > 信仰，再按表顺序）；一回合能选几层就选几层 */
-	void DecideCreeds(const FCivObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
+	/** 选方略与教义（5c 起，取代选信条）：每一组（种类 + 组 + 时代）能选的里取 `AIWeight` 最高的，同分按表序；一回合能选几组就选几组 */
+	void DecideMethods(const FCivObservation& Obs, TArray<FXWCommand>& Out)
 	{
-		TMap<int32, const FXWCommand*> BestByLayer;
-		TMap<int32, float> ScoreByLayer;
-		TMap<int32, int32> DirByLayer;
-		for (const FXWCommand& C : Obs.Actions)   // 候选按信条表顺序：确定
+		TArray<const FXWCommand*> Best;   // 每组一条，按第一次出现的组的顺序
+		TArray<const FRegimeMethodDef*> BestDef;
+		for (const FXWCommand& C : Obs.Actions)   // 候选按方略表顺序：确定
 		{
-			if (C.Verb != ECommandVerb::ChooseCreed) { continue; }
-			const FCreedDef* Def = XWCreeds::Find(C.Id);
+			if (C.Verb != ECommandVerb::ChooseMethod) { continue; }
+			const FRegimeMethodDef* Def = XWRegime::FindMethod(C.Id);
 			if (!Def) { continue; }
-			const float Score = XWAIRules::GetWeight(TEXT("CreedDirection"), FName(GetCreedDirectionId(Def->Direction)), 1.0f, &Civ);
-			const int32 Dir = (int32)Def->Direction;
-			const float* Old = ScoreByLayer.Find(Def->Layer);
-			if (Old && (*Old > Score || (*Old == Score && DirByLayer[Def->Layer] <= Dir))) { continue; }
-			BestByLayer.Add(Def->Layer, &C);
-			ScoreByLayer.Add(Def->Layer, Score);
-			DirByLayer.Add(Def->Layer, Dir);
+			const int32 Slot = BestDef.IndexOfByPredicate([Def](const FRegimeMethodDef* X) { return X->Kind == Def->Kind && X->Group == Def->Group && X->Era == Def->Era; });
+			if (Slot == INDEX_NONE) { Best.Add(&C); BestDef.Add(Def); continue; }
+			if (Def->AIWeight > BestDef[Slot]->AIWeight) { Best[Slot] = &C; BestDef[Slot] = Def; }
 		}
-		TArray<int32> Layers;
-		BestByLayer.GetKeys(Layers);
-		Layers.Sort();
-		for (int32 Layer : Layers)
+		for (int32 I = 0; I < Best.Num(); ++I)
 		{
-			const FCreedDef* Def = XWCreeds::Find(BestByLayer[Layer]->Id);
-			Order(Out, *BestByLayer[Layer], XWText::Fmt(TEXT("Rule.Why.Creed"), TEXT("Layer"), XWText::Int(Layer), TEXT("Creed"), FText::FromString(Def->Name), TEXT("Direction"), FText::FromString(GetCreedDirectionName(Def->Direction)), TEXT("Score"), XWText::Num(ScoreByLayer[Layer], 1)));
+			Order(Out, *Best[I], XWText::Fmt(TEXT("Rule.Why.Method"), TEXT("Name"), FText::FromString(BestDef[I]->DisplayName), TEXT("Score"), XWText::Num(BestDef[I]->AIWeight, 1)));
 		}
 	}
 }
@@ -670,7 +661,7 @@ namespace
 			};
 			Add(TEXT("Research"), [](FKingTreeContext& X) { DecideResearch(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.King.Research"));
 			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("AITree.King.Diplomacy"));
-			Add(TEXT("Creeds"), [](FKingTreeContext& X) { DecideCreeds(X.Obs, X.Civ, X.Out); }, TEXT("AITree.King.Creeds"));
+			Add(TEXT("Methods"), [](FKingTreeContext& X) { DecideMethods(X.Obs, X.Out); }, TEXT("AITree.King.Methods"));
 			Add(TEXT("KeepDirections"), [](FKingTreeContext&) {}, TEXT("AITree.King.KeepDirections"));
 			Add(TEXT("Sacrifice"), [](FKingTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Sacrifice"));
 		}
@@ -709,7 +700,7 @@ namespace
 	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock)
 	{
 		TSet<FItemHandle> Out;
-		const FName Pathway = XWCreeds::GetPathwayOf(World, Civ);
+		const FName Pathway = XWRegime::GetGodPathwayOf(World, Civ);
 		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Mortal);
 		if (Pathway.IsNone() || !Cost) { return Out; }
 		TSet<FName> Used;
@@ -1959,11 +1950,11 @@ namespace
 		int32 Distance = 0;
 	};
 
-	/** 这个人能不能去传（信本文明主神、布道 > 凡人守信才转得动人） */
+	/** 这个人能不能去传（信本文明主神、有布道；5c 起一次传教只给信仰度加点，不再看能不能当场转人） */
 	bool CanPreachFor(const FXWWorld& World, FPersonHandle H, const FPerson& P, const FCivilization& Civ)
 	{
 		return Civ.PrimaryGod.IsSet() && P.MainGod == Civ.PrimaryGod
-			&& XWMissionary::GetPreach(World, H) > World.FaithParams.KeepByRank[0];
+			&& XWMissionary::GetPreach(World, H) > 0.0f;
 	}
 
 	/**

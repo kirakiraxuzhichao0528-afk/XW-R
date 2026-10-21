@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Observation.h"
+#include "World/Modifiers.h"
 #include "World/Era.h"
 #include "World/BattleState.h"
 #include "World/Governor.h"
@@ -29,7 +30,6 @@
 #include "World/CityGrowth.h"
 #include "World/Crafting.h"
 #include "World/AIRules.h"
-#include "World/Creeds.h"
 #include "World/EquipmentTypes.h"
 #include "World/Improving.h"
 #include "World/Loyalty.h"
@@ -1078,7 +1078,7 @@ namespace
 		void Run()
 		{
 			ListResearch();
-			ListCreeds();
+			ListMethods();
 			ListBlueprints();
 			ListDiplomacy();
 			ListDealAnswers();
@@ -1104,16 +1104,18 @@ namespace
 			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), XWText::Str(TEXT("Obs.NothingToResearch")));
 		}
 
-		void ListCreeds()
+		/** 方略与教义（5c）：表里每条一个候选；只列这一组还空着的（选过的到下一个时代才能改，王不去动） */
+		void ListMethods()
 		{
 			FTry T;
-			for (const FCreedDef& Def : XWCreeds::GetAll())
+			for (const FRegimeMethodDef& Def : XWRegime::GetMethods())
 			{
-				FXWCommand C = Make(ECommandVerb::ChooseCreed);
+				if (XWRegime::GetChosenInGroup(World, Out.Civ, Def)) { continue; }
+				FXWCommand C = Make(ECommandVerb::ChooseMethod);
 				C.Id = Def.Id;
 				Try(C, T);
 			}
-			CloseMostCommon(ECommandVerb::ChooseCreed, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
+			CloseMostCommon(ECommandVerb::ChooseMethod, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
 		}
 
 		/** 定方针（g5d）：方针表每条一个候选（`Ids` 只放这一条）；大模型最多选「方针最多几条」条，读答案时拼成一条令 */
@@ -1331,7 +1333,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	Out.Population = City->GetPopulation();
 	Out.Food = City->FoodStockpile;
 	Out.FoodNeeded = XWCityGrowth::GetFoodRequiredForNextPop(Out.Population, World.GrowthParams,
-		XWCreeds::GetEffect(World, City->Civilization, TEXT("GrowthFoodPercent")));
+		XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent);
 	Out.Housing = City->Housing;
 	{
 		const FDefectionPoll Poll = XWLoyalty::Poll(CityHandle, World);   // 倒戈（1e-2b）
@@ -1427,10 +1429,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
 	}
 	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Out.Regimes[K] = Civ->Regimes.Current[K]; }
-	for (int32 Layer = 1; Layer <= 7; ++Layer)
-	{
-		if (const FCreedDef* Creed = XWCreeds::GetChosen(World, CivHandle, Layer)) { Out.Creeds.Add(Creed->Id); }
-	}
+	Out.Methods = Civ->Regimes.Methods;   // 方略与教义（5c）
 	Out.Directions = Civ->Directions;
 	Out.DirectionTurn = Civ->DirectionTurn;
 	Out.Blueprints = Civ->SkillBlueprints;
@@ -1605,7 +1604,7 @@ namespace
 		if (const FWonderDef* D = XWWonder::Find(Id)) { return D->DisplayName; }
 		if (const FBuildingDef* D = XWBuilding::Find(Id)) { return D->DisplayName; }
 		if (const FProjectDef* D = XWProject::Find(Id)) { return D->DisplayName; }
-		if (const FCreedDef* D = XWCreeds::Find(Id)) { return D->Name; }
+		if (const FRegimeMethodDef* D = XWRegime::FindMethod(Id)) { return D->DisplayName; }
 		if (const FRegimeDef* D = XWRegime::Find(Id)) { return D->DisplayName; }
 		if (const FEquipmentDef* D = XWEquipment::Find(Id)) { return D->Name; }
 		if (const FResourceDefinition* D = XWResources::Find(Id)) { return D->DisplayName; }
@@ -2286,13 +2285,13 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		const FRegimeDef* Def = XWRegime::Find(Obs.Regimes[K]);
 		Me->SetStringField(K == (int32)ERegimeKind::Polity ? TEXT("polity") : TEXT("faithRegime"), Def ? NameAndId(Def->DisplayName, Def->Id) : FString());
 	}
-	TArray<TSharedPtr<FJsonValue>> Creeds;
-	for (FName Id : Obs.Creeds)
+	TArray<TSharedPtr<FJsonValue>> Methods;
+	for (FName Id : Obs.Methods)
 	{
-		const FCreedDef* Def = XWCreeds::Find(Id);
-		Creeds.Add(MakeShared<FJsonValueString>(Def ? NameAndId(Def->Name, Id) : Id.ToString()));
+		const FRegimeMethodDef* Def = XWRegime::FindMethod(Id);
+		Methods.Add(MakeShared<FJsonValueString>(Def ? NameAndId(Def->DisplayName, Id) : Id.ToString()));
 	}
-	Me->SetArrayField(TEXT("creeds"), Creeds);
+	Me->SetArrayField(TEXT("methods"), Methods);
 	{
 		TArray<FString> Names;
 		for (FName Id : Obs.Directions)

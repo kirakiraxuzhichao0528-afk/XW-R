@@ -222,7 +222,7 @@ Enum.ECommandVerb.AcceptPeace,同意议和
 Enum.ECommandVerb.AnswerDeal,答复交易
 Enum.ECommandVerb.Attack,攻击
 Enum.ECommandVerb.BuyTile,买地
-Enum.ECommandVerb.ChooseCreed,选信条
+Enum.ECommandVerb.ChooseMethod,选方略或教义
 Enum.ECommandVerb.ChooseStory,剧情选择
 Enum.ECommandVerb.CityAttack,城出手
 Enum.ECommandVerb.CityPass,城空过
@@ -994,3 +994,11 @@ Enum.ERegimeChangeResult.Cooldown,上次换体制还没满冷却
 Enum.ERegimeChangeResult.NeedEntry,换到另一脉要先换成那一脉的入口体制
 Enum.EUnlockType.Regime,体制
 Enum.ECommandVerb.SetRegime,换体制
+# 第 5 步 5c：方略与教义
+Enum.ERegimeMethodResult.Ok,可以
+Enum.ERegimeMethodResult.Unknown,没有这一条
+Enum.ERegimeMethodResult.NoRegime,还没有这一种体制（教义要先有宗教体制，方略要先有政体）
+Enum.ERegimeMethodResult.WrongRegime,只给别的体制
+Enum.ERegimeMethodResult.WrongGod,只给信别的神的文明
+Enum.ERegimeMethodResult.EraNotReached,世界还没到这个时代
+Enum.ERegimeMethodResult.Chosen,这个时代这一组已经选过（到下一个时代才能改）

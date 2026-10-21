@@ -16,7 +16,7 @@
 #include "Entity/SequenceTable.h"
 #include "World/BattleZones.h"
 #include "World/Combat.h"
-#include "World/Creeds.h"
+#include "World/Modifiers.h"
 #include "World/EquipmentTypes.h"
 #include "World/Equipping.h"
 #include "World/ImprovementTypes.h"
@@ -483,7 +483,7 @@ FString XWPersonPanel::DescribePreach(const FXWWorld& World, FPersonHandle Perso
 	if (V.NextGap >= 0.0f) { S += XWText::Fmt(TEXT("PersonPanel.PreachNextGap"), TEXT("Gap"), XWText::Num(V.NextGap, 1)); }
 	else if (V.Unbelievers > 0) { S += XWText::Str(TEXT("PersonPanel.SentenceEnd")); }
 	S += (TEXT("\n") + XWText::Str(TEXT("PersonPanel.PreachInterrupt")));
-	S += XWCreeds::GetEffect(World, P->Civilization, TEXT("PreachKeepProgress")) > 0.0f ? XWText::Str(TEXT("PersonPanel.PreachKeep")) : XWText::Str(TEXT("PersonPanel.PreachReset"));
+	S += XWModifiers::Get(World, FModifierTarget::OfCiv(P->Civilization), TEXT("PreachKeepProgress")).bFlag ? XWText::Str(TEXT("PersonPanel.PreachKeep")) : XWText::Str(TEXT("PersonPanel.PreachReset"));
 	return S;
 }
 

@@ -5,7 +5,6 @@
 #include "World/Era.h"
 #include "World/Chronicle.h"
 #include "World/CityDefense.h"
-#include "World/Creeds.h"
 #include "World/Diplomacy.h"
 #include "World/Governor.h"
 
@@ -252,9 +251,8 @@ FCityCare GetCityCare(FCityHandle CityHandle, const FXWWorld& World)
 	FCityCare Care;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return Care; }
-	Care.Buildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("IdentityPerYear"), 0.0f);   // 旧日方尖碑（3d-3 起走效果骨架）
+	Care.Buildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("IdentityPerYear"), 0.0f);   // 效果骨架：旧日方尖碑（3d-3）、教义 · 黄衣之下 / 蛰伏（5c）
 	Care.Governance = XWGovernor::SumCityEffect(CityHandle, ELordEffectType::CityIdentity, World);   // 政体给城主的「本城认同」，按城主缩放（5b 体制表）
-	Care.Creeds = XWCreeds::GetEffect(World, City->Civilization, TEXT("CityIdentity"));   // 黄衣之下、蛰伏 2B
 	if (World.IsPlayerControlled(City->Civilization) && City->UnrestGod.IsSet())   // 犹格的城信仰动荡拖着（B-b）
 	{
 		Care.FaithUnrest = -World.FaithParams.YogUnrestIdentityPerYear;
@@ -362,7 +360,7 @@ void TickYearJudge(FXWWorld& World)
 		// 本国的照料（每年）
 		const FCityCare Care = GetCityCare(CityHandle, World);
 		const TPair<const TCHAR*, float> Cares[] = {
-			{ TEXT("Buildings"), Care.Buildings }, { TEXT("Governance"), Care.Governance }, { TEXT("Creeds"), Care.Creeds },
+			{ TEXT("Buildings"), Care.Buildings }, { TEXT("Governance"), Care.Governance },
 			{ TEXT("FaithUnrest"), Care.FaithUnrest } };
 
 		const TArray<FPersonHandle> People = City->Citizens;

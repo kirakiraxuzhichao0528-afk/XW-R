@@ -313,114 +313,42 @@ Monsters.Monster.MossBear.Name,苔甲熊
 Monsters.Monster.RootPython.Name,纏根大蛇
 Monsters.Monster.BroodMother.Name,巣母
 Monsters.Monster.BarrowWarden.Name,墓守
-PantheonCreeds.Creed.Slumber.1A.Name,夢語り
-PantheonCreeds.Creed.Slumber.1A.Description,聖所のある都市 +1 信仰
-PantheonCreeds.Creed.Slumber.1B.Name,安眠
-PantheonCreeds.Creed.Slumber.1B.Description,各都市の安寧度 +1
-PantheonCreeds.Creed.Slumber.1C.Name,囁きは夢に
-PantheonCreeds.Creed.Slumber.1C.Description,自文明の人の説法 +10%
-PantheonCreeds.Creed.Slumber.2A.Name,海床の贈り物
-PantheonCreeds.Creed.Slumber.2A.Description,人が働いている海岸・湖のマス +1 食料
-PantheonCreeds.Creed.Slumber.2B.Name,醒めぬ夜
-PantheonCreeds.Creed.Slumber.2B.Description,各都市の安寧度 +2、人口増加に必要な食料 +10%
-PantheonCreeds.Creed.Slumber.2C.Name,夢の浸透
-PantheonCreeds.Creed.Slumber.2C.Description,自文明の人の説法 +15%
-PantheonCreeds.Creed.Yellow.1A.Name,伝誦
-PantheonCreeds.Creed.Yellow.1A.Description,首都 +2 文化
-PantheonCreeds.Creed.Yellow.1B.Name,黄衣の下に
-PantheonCreeds.Creed.Yellow.1B.Description,各都市の人々の自国への帰属意識 毎年 +2
-PantheonCreeds.Creed.Yellow.1C.Name,ひとつの名
-PantheonCreeds.Creed.Yellow.1C.Description,自国の都市の受動的な布教の重み +0.5
-PantheonCreeds.Creed.Yellow.2A.Name,名状しがたきもの
-PantheonCreeds.Creed.Yellow.2A.Description,各都市 +1 文化
-PantheonCreeds.Creed.Yellow.2B.Name,舞台
-PantheonCreeds.Creed.Yellow.2B.Description,聖所のある都市の安寧度 +1
-PantheonCreeds.Creed.Yellow.2C.Name,口にする
-PantheonCreeds.Creed.Yellow.2C.Description,自国の都市の受動的な布教の重み +1
-PantheonCreeds.Creed.Deep.1A.Name,浅瀬
-PantheonCreeds.Creed.Deep.1A.Description,海岸・湖のマス +1 食料
-PantheonCreeds.Creed.Deep.1B.Name,水辺に住む
-PantheonCreeds.Creed.Deep.1B.Description,水辺（内郭が海岸か湖に接する）の都市の住居 +1
-PantheonCreeds.Creed.Deep.1C.Name,波のまにまに
-PantheonCreeds.Creed.Deep.1C.Description,水辺の都市の受動的な布教の重み +1
-PantheonCreeds.Creed.Deep.2A.Name,漁獲
-PantheonCreeds.Creed.Deep.2A.Description,水辺の都市 +1 食料
-PantheonCreeds.Creed.Deep.2B.Name,潮騒
-PantheonCreeds.Creed.Deep.2B.Description,水辺の都市の安寧度 +1
-PantheonCreeds.Creed.Deep.2C.Name,満ち潮
-PantheonCreeds.Creed.Deep.2C.Description,水辺の都市の受動的な布教の半径 +2 マス
-PantheonCreeds.Creed.Wind.1A.Name,追い風
-PantheonCreeds.Creed.Wind.1A.Description,交易路ごとに +1 金貨
-PantheonCreeds.Creed.Wind.1B.Name,哨所
-PantheonCreeds.Creed.Wind.1B.Description,都市の境界の拡大に必要な文化 −15%
-PantheonCreeds.Creed.Wind.1C.Name,便り
-PantheonCreeds.Creed.Wind.1C.Description,自国の都市の受動的な布教の半径 +2 マス
-PantheonCreeds.Creed.Wind.2A.Name,風の道
-PantheonCreeds.Creed.Wind.2A.Description,自文明の人の移動力 +1（水上でも）
-PantheonCreeds.Creed.Wind.2B.Name,開けた地
-PantheonCreeds.Creed.Wind.2B.Description,人が働いている平原・草原のマス +1 生産力
-PantheonCreeds.Creed.Wind.2C.Name,疾走
-PantheonCreeds.Creed.Wind.2C.Description,布教が 1 ターン短くなる
-PantheonCreeds.Creed.Ember.1A.Name,炉の火
-PantheonCreeds.Creed.Ember.1A.Description,鉱坑・採石場 +1 生産力
-PantheonCreeds.Creed.Ember.1B.Name,暖かな家
-PantheonCreeds.Creed.Ember.1B.Description,首都の安寧度 +2
-PantheonCreeds.Creed.Ember.1C.Name,火種
-PantheonCreeds.Creed.Ember.1C.Description,布教は 2 ターンで済む
-PantheonCreeds.Creed.Ember.2A.Name,消えずの火
-PantheonCreeds.Creed.Ember.2A.Description,各都市 +1 生産力
-PantheonCreeds.Creed.Ember.2B.Name,炉の都
-PantheonCreeds.Creed.Ember.2B.Description,建物に必要な生産力 −10%（予約時に価格が決まる）
-PantheonCreeds.Creed.Ember.2C.Name,点火
-PantheonCreeds.Creed.Ember.2C.Description,自文明の人の説法 +15%
-PantheonCreeds.Creed.Torpor.1A.Name,氷室
-PantheonCreeds.Creed.Torpor.1A.Description,各都市 +1 食料
-PantheonCreeds.Creed.Torpor.1B.Name,静寂
-PantheonCreeds.Creed.Torpor.1B.Description,交戦中の都市の毎ターン合計回復上限 +5
-PantheonCreeds.Creed.Torpor.1C.Name,緩歩
-PantheonCreeds.Creed.Torpor.1C.Description,自国の人の信心 +10%
-PantheonCreeds.Creed.Torpor.2A.Name,停滞
-PantheonCreeds.Creed.Torpor.2A.Description,各都市の住居 +1
-PantheonCreeds.Creed.Torpor.2B.Name,無風の地
-PantheonCreeds.Creed.Torpor.2B.Description,各都市の人々の自国への帰属意識 毎年 +4
-PantheonCreeds.Creed.Torpor.2C.Name,久しく待つ
-PantheonCreeds.Creed.Torpor.2C.Description,自文明の人の信心 +15%
-PantheonCreeds.Creed.Scale.1A.Name,新生
-PantheonCreeds.Creed.Scale.1A.Description,人口増加に必要な食料 −10%
-PantheonCreeds.Creed.Scale.1B.Name,皮を替える
-PantheonCreeds.Creed.Scale.1B.Description,改良の修復に必要な生産力 −50%
-PantheonCreeds.Creed.Scale.1C.Name,脱皮
-PantheonCreeds.Creed.Scale.1C.Description,自国の神の圧力が最大のとき、受動的な布教の確率 ×1.5
-PantheonCreeds.Creed.Scale.2A.Name,鱗屑
-PantheonCreeds.Creed.Scale.2A.Description,各都市 +1 食料
-PantheonCreeds.Creed.Scale.2B.Name,再形成
-PantheonCreeds.Creed.Scale.2B.Description,交戦中の都市の毎ターン合計回復上限 +5
-PantheonCreeds.Creed.Scale.2C.Name,改宗
-PantheonCreeds.Creed.Scale.2C.Description,自国の神の圧力が最大のとき、受動的な布教の確率さらに +50%（脱皮と加算）
-PantheonCreeds.Creed.Gaze.1A.Name,観測
-PantheonCreeds.Creed.Gaze.1A.Description,秘学院のある都市 +1 科学
-PantheonCreeds.Creed.Gaze.1B.Name,石の礎
-PantheonCreeds.Creed.Gaze.1B.Description,城壁の軽減 +5 ポイント
-PantheonCreeds.Creed.Gaze.1C.Name,注視
-PantheonCreeds.Creed.Gaze.1C.Description,布教が中断されても進捗は消えない（費やしたターンを残す）
-PantheonCreeds.Creed.Gaze.2A.Name,凝視
-PantheonCreeds.Creed.Gaze.2A.Description,秘学院のある都市 +1 科学
-PantheonCreeds.Creed.Gaze.2B.Name,石垣
-PantheonCreeds.Creed.Gaze.2B.Description,城壁の軽減さらに +5 ポイント（城壁のある都市のみ）
-PantheonCreeds.Creed.Gaze.2C.Name,見つめ合い
-PantheonCreeds.Creed.Gaze.2C.Description,自文明の人の信心 +15%
-PantheonCreeds.Creed.Yog.1A.Name,万門同枢
-PantheonCreeds.Creed.Yog.1A.Description,首都の食料 / 生産力 / 金貨 / 科学 / 文化 / 信仰 それぞれ +0.5
-PantheonCreeds.Creed.Yog.1B.Name,門扉
-PantheonCreeds.Creed.Yog.1B.Description,各都市の住居 +1
-PantheonCreeds.Creed.Yog.1C.Name,万の径
-PantheonCreeds.Creed.Yog.1C.Description,自文明の人の説法 +5%、信心 +5%
-PantheonCreeds.Creed.Yog.2A.Name,道の始まり
-PantheonCreeds.Creed.Yog.2A.Description,交易路ごとに +1 金貨
-PantheonCreeds.Creed.Yog.2B.Name,通い路
-PantheonCreeds.Creed.Yog.2B.Description,都市の境界の拡大に必要な文化 −15%
-PantheonCreeds.Creed.Yog.2C.Name,遍在
-PantheonCreeds.Creed.Yog.2C.Description,自国の都市の受動的な布教の半径 +2 マス
+RegimeMethods.Doctrine.Slumber.Ancient.Name,石の都を夢見た職人
+RegimeMethods.Doctrine.Slumber.Ancient.Description,専門家ごとに文化 +1；代償：都市の生産力 −5%
+RegimeMethods.Doctrine.Slumber.Classical.Name,星辰の正しく揃う時
+RegimeMethods.Doctrine.Slumber.Classical.Description,自国の誰かが昇格すると、全都市で信仰 +5；代償：昇格した人に絶望 +10
+RegimeMethods.Doctrine.Yellow.Ancient.Name,黄の印
+RegimeMethods.Doctrine.Yellow.Ancient.Description,自国の人の君主への忠誠の目標 +10；代償：各都市の人の帰属意識 毎年 −1
+RegimeMethods.Doctrine.Yellow.Classical.Name,上演禁止の第二幕
+RegimeMethods.Doctrine.Yellow.Classical.Description,各都市の文化 +15%；代償：安寧度 −1
+RegimeMethods.Doctrine.Deep.Ancient.Name,深きものの金細工
+RegimeMethods.Doctrine.Deep.Ancient.Description,漁船 +1 ゴールド；代償：交易路の収入 −10%
+RegimeMethods.Doctrine.Deep.Classical.Name,ダゴン秘密教団
+RegimeMethods.Doctrine.Deep.Classical.Description,水辺の都市の人口増加に必要な食料 −15%；代償：水辺の都市の安寧度 −1
+RegimeMethods.Doctrine.Wind.Ancient.Name,氷原の供物
+RegimeMethods.Doctrine.Wind.Ancient.Description,ツンドラ・雪原のマス +1 食料；代償：各都市のゴールド −1
+RegimeMethods.Doctrine.Wind.Classical.Name,風に乗り境を越える狩人
+RegimeMethods.Doctrine.Wind.Classical.Description,自国の人が国境の外にいるとき初戦の与ダメージ +15%；代償：人口増加に必要な食料 +10%
+RegimeMethods.Doctrine.Ember.Ancient.Name,火を喚ぶ三度の呪文
+RegimeMethods.Doctrine.Ember.Ancient.Description,自国の人の初戦の与ダメージ +10%；代償：改良の修復に必要な生産力 +25%
+RegimeMethods.Doctrine.Ember.Classical.Name,フォーマルハウト昇る夜
+RegimeMethods.Doctrine.Ember.Classical.Description,各都市の生産力 +10%、聖地のある都市はさらに信仰 +2；代償：安寧度 −1
+RegimeMethods.Doctrine.Gaze.Ancient.Name,閉じた赤い眼
+RegimeMethods.Doctrine.Gaze.Ancient.Description,異神への抵抗 +25%；代償：布教 −20%
+RegimeMethods.Doctrine.Gaze.Classical.Name,天球の音楽
+RegimeMethods.Doctrine.Gaze.Classical.Description,自国の人が主神に注視される進み +25%；代償：安寧度 −1
+RegimeMethods.Doctrine.Scale.Ancient.Name,秋の収穫の供え
+RegimeMethods.Doctrine.Scale.Ancient.Description,農場 +1 食料（焼畑も含む）；代償：都市の生産力 −5%
+RegimeMethods.Doctrine.Scale.Classical.Name,蛇の父の呪い
+RegimeMethods.Doctrine.Scale.Classical.Description,外国の者が自国の人を殺すと、死者のいた都市の自国の人がその者への憎悪 +20；代償：各都市のゴールド −1
+RegimeMethods.Doctrine.Torpor.Ancient.Name,ンカイの秘法
+RegimeMethods.Doctrine.Torpor.Ancient.Description,聖地のある都市の術式研究ポイント +1；代償：それらの都市の生産力 −1
+RegimeMethods.Doctrine.Torpor.Classical.Name,神殿を守る無形の落とし子
+RegimeMethods.Doctrine.Torpor.Classical.Description,聖地のある都市の城壁の被害軽減 +10；代償：それらの都市の住宅 −1
+RegimeMethods.Doctrine.Yog.Ancient.Name,ウェイトリー家の古書
+RegimeMethods.Doctrine.Yog.Ancient.Description,図書館のある都市 +1 科学、+1 信仰；代償：それらの都市の人の帰属意識 毎年 −1
+RegimeMethods.Doctrine.Yog.Classical.Name,過去も未来も一つ
+RegimeMethods.Doctrine.Yog.Classical.Description,各都市の科学・文化 +10%；代償：都市境界の拡張に必要な文化 +20%
 Experiences.Downed.Name,倒れたことがある
 Experiences.Felled.Name,人を倒したことがある
 Experiences.SlewMonster.Name,怪物を仕留めたことがある
@@ -476,8 +404,8 @@ PlayerEvents.Preached.Name,他国の布教
 PlayerEvents.Preached.Text,{Subject}の布教、すでに {Count} ターン
 PlayerEvents.Promote.Name,昇格できる
 PlayerEvents.Promote.Text,「{Subject}」が昇格できるようになった
-PlayerEvents.Creed.Name,信条を選べる
-PlayerEvents.Creed.Text,新しい段の信条を選べる
+PlayerEvents.Method.Name,方略か教義を選べる
+PlayerEvents.Method.Text,空いている方略・教義の組がある
 PlayerEvents.Omen.Name,予兆
 PlayerEvents.Omen.Text,予兆：{Subject}
 PlayerEvents.AdamOffer.Name,アダムがまた産める
@@ -923,11 +851,19 @@ ModifierEffects.PreachPct.Name,布教
 ModifierEffects.MissionTurns.Name,伝道のターン数
 ModifierEffects.PassiveWeight.Name,受動的な伝播の重み
 ModifierEffects.PassiveRadius.Name,受動的な伝播の半径
+ModifierEffects.FaithResistPct.Name,異神への抵抗
+ModifierEffects.OwnGodPassivePct.Name,自国の神の受動的な伝播
+ModifierEffects.PreachKeepProgress.Name,伝道が中断されても進度を失わない
 ModifierEffects.Movement.Name,移動力
 ModifierEffects.FirstBattleDamagePct.Name,初戦の与ダメージ
 ModifierEffects.DivinityRegen.Name,毎ターンの神性回復
 ModifierEffects.ExperiencePct.Name,経歴の増加
 ModifierEffects.PersonVision.Name,人の視界半径
+ModifierEffects.PromotionFaith.Name,自国の誰かが昇格したときの各都市の信仰
+ModifierEffects.PromotionDespair.Name,昇格した人に加わる絶望
+ModifierEffects.SlayerHatred.Name,同じ都市の人を殺した外国の者への憎悪
+ModifierEffects.LoyaltyTarget.Name,君主への忠誠の目標
+ModifierEffects.OwnGodGazePct.Name,自国の主神に注視される進み
 ModifierConditions.Capital.Name,首都
 ModifierConditions.HasDistrict.Name,区域あり
 ModifierConditions.HasBuilding.Name,建物あり
@@ -943,6 +879,7 @@ ModifierConditions.HasGarrison.Name,駐留軍あり
 ModifierConditions.AtWar.Name,交戦中
 ModifierConditions.Within.Name,付近にある
 ModifierConditions.NeighborCount.Name,周囲に何マスある
+ModifierConditions.OutsideBorders.Name,国境の外
 Statuses.Silence.Name,沈黙
 Statuses.Disarm.Name,武装解除
 Statuses.Stun.Name,気絶

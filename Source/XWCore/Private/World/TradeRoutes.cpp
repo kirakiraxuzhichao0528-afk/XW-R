@@ -5,7 +5,6 @@
 #include "World/Modifiers.h"
 #include "Entity/LifeStage.h"
 #include "World/WorldEvents.h"
-#include "World/Creeds.h"
 #include "World/LandmarkTypes.h"
 
 #include "Entity/CityRegistry.h"
@@ -280,11 +279,11 @@ float GetRouteGold(const FXWWorld& World, FCityHandle HomeHandle, FCityHandle Ta
 	if (!Home || !Target) { return 0.0f; }
 	const float Multiplier = Home->Civilization != Target->Civilization ? World.TradeParams.InternationalMultiplier : 1.0f;
 	// 额外的定额加在**国际倍率之后**（文明6 的原文是"额外 +2"）
-	return World.TradeParams.GoldPerTurn * Multiplier
-		+ XWCreeds::GetEffect(World, Home->Civilization, TEXT("TradeRouteGold"))   // 信条 · 顺风（ER-6-11f b1）
-		+ XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRouteGold"), 0.0f)   // 效果骨架：熟手商人（3d-6）
+	const float Percent = XWModifiers::Get(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRoutePct")).Percent;   // 效果骨架：教义 · 深潜者的金饰的代价（5c）
+	return FMath::Max(0.0f, 1.0f + Percent / 100.0f) * (World.TradeParams.GoldPerTurn * Multiplier
+		+ XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRouteGold"), 0.0f)   // 效果骨架：熟手商人（3d-6）、教义 · 顺风（5c）
 		+ (Home->Civilization != Target->Civilization && XWLandmarks::AnyTileHas(World.GetMap(), Home->OwnedTiles, ELandmarkEffect::TradeRouteGold)
-			? World.LandmarkParams.TradeRouteGold : 0.0f);   // 神迹 · 泪湖 / 金骸城：通往别国的商路（ER-4-5c）
+			? World.LandmarkParams.TradeRouteGold : 0.0f));   // 神迹 · 泪湖 / 金骸城：通往别国的商路（ER-4-5c）
 }
 
 int32 TickTradeRoutes(FXWWorld& World)

@@ -1,0 +1,599 @@
+{
+ "Name": "g-d-1 古典特色教义（5c，每位神一条，带代价）：沉梦 有人晋升全国每城 +5 信仰、晋升的人添 10 绝望 · 黄印 安宁 −1 · 潮汐 临水城长人口所需食物 ×0.85、安宁 −1 · 步风 国境外首战伤害 +15%（城里的不算）、长人口所需食物 ×1.1 · 余烬 圣地城 +2 信仰、安宁 −1 · 久蛰 圣地城城墙减伤加成 +10、住房 −1 · 褪鳞 外国人在城外处决本国人，他最后出的那座城里的本国人对凶手添 20 仇恨 · 石瞳 被主神注视的进度 ×1.25（石瞳的人和黄印的人同样记恨一个人，石瞳的神看两人，本国的多 25%）、安宁 −1 · 门之钥 城界扩张所需文化 ×1.2",
+ "Systems": [
+  "YOG.Religion",
+  "LAND.Yields",
+  "YOG.Gaze",
+  "AGENT.Sequence"
+ ],
+ "Civs": 9,
+ "CivGods": {
+  "0": "Path.Slumber",
+  "1": "Path.Yellow",
+  "2": "Path.Deep",
+  "3": "Path.Wind",
+  "4": "Path.Ember",
+  "5": "Path.Torpor",
+  "6": "Path.Scale",
+  "7": "Path.Gaze",
+  "8": "Path.Yog"
+ },
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  },
+  {
+   "Civ": 1,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  },
+  {
+   "Civ": 2,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  },
+  {
+   "Civ": 3,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  },
+  {
+   "Civ": 4,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  },
+  {
+   "Civ": 5,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  },
+  {
+   "Civ": 6,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  },
+  {
+   "Civ": 7,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  },
+  {
+   "Civ": 8,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "梦城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "黄城",
+   "Civ": 1,
+   "Tile": [
+    15,
+    5
+   ]
+  },
+  {
+   "Name": "潮城",
+   "Civ": 2,
+   "Tile": [
+    25,
+    5
+   ]
+  },
+  {
+   "Name": "风城",
+   "Civ": 3,
+   "Tile": [
+    35,
+    5
+   ]
+  },
+  {
+   "Name": "烬城",
+   "Civ": 4,
+   "Tile": [
+    5,
+    15
+   ]
+  },
+  {
+   "Name": "蛰城",
+   "Civ": 5,
+   "Tile": [
+    15,
+    15
+   ]
+  },
+  {
+   "Name": "鳞城",
+   "Civ": 6,
+   "Tile": [
+    25,
+    15
+   ]
+  },
+  {
+   "Name": "瞳城",
+   "Civ": 7,
+   "Tile": [
+    35,
+    15
+   ]
+  },
+  {
+   "Name": "门城",
+   "Civ": 8,
+   "Tile": [
+    20,
+    22
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "梦王",
+   "Civ": 0,
+   "InCity": "梦城"
+  },
+  {
+   "Id": "黄王",
+   "Civ": 1,
+   "InCity": "黄城"
+  },
+  {
+   "Id": "潮王",
+   "Civ": 2,
+   "InCity": "潮城"
+  },
+  {
+   "Id": "风王",
+   "Civ": 3,
+   "InCity": "风城"
+  },
+  {
+   "Id": "烬王",
+   "Civ": 4,
+   "InCity": "烬城"
+  },
+  {
+   "Id": "蛰王",
+   "Civ": 5,
+   "InCity": "蛰城"
+  },
+  {
+   "Id": "鳞王",
+   "Civ": 6,
+   "InCity": "鳞城"
+  },
+  {
+   "Id": "瞳王",
+   "Civ": 7,
+   "InCity": "瞳城"
+  },
+  {
+   "Id": "门王",
+   "Civ": 8,
+   "InCity": "门城"
+  },
+  {
+   "Id": "梦徒",
+   "Civ": 0,
+   "InCity": "梦城",
+   "Faith": 0,
+   "Divinity": 100,
+   "Capacity": 400,
+   "Attr": {
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 12
+   },
+   "Growth": {
+    "Strength": 1,
+    "Endurance": 1,
+    "Intelligence": 1.2,
+    "Agility": 1
+   }
+  },
+  {
+   "Id": "风民",
+   "Civ": 3,
+   "InCity": "风城"
+  },
+  {
+   "Id": "风外",
+   "Civ": 3,
+   "Tile": [
+    38,
+    9
+   ]
+  },
+  {
+   "Id": "鳞民",
+   "Civ": 6,
+   "InCity": "鳞城"
+  },
+  {
+   "Id": "鳞邻",
+   "Civ": 6,
+   "InCity": "鳞城"
+  },
+  {
+   "Id": "烬兵",
+   "Civ": 4,
+   "Tile": [
+    27,
+    17
+   ]
+  },
+  {
+   "Id": "瞳甲",
+   "Civ": 7,
+   "InCity": "瞳城"
+  },
+  {
+   "Id": "仇人",
+   "Civ": 1,
+   "InCity": "黄城"
+  },
+  {
+   "Id": "黄乙",
+   "Civ": 1,
+   "InCity": "黄城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Regime",
+   "Civ": 0,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 1,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 2,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 3,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 4,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 5,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 6,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 7,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 8,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Era",
+   "Era": "Classical"
+  },
+  {
+   "Do": "District",
+   "City": "梦城",
+   "Type": "HolySite",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Building",
+   "City": "梦城",
+   "Building": "DreamHall"
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "Balm.Dreamresin",
+   "Tier": "Common",
+   "Id": "梦脂"
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "Balm.Coraltear",
+   "Tier": "Common",
+   "Id": "珊泪"
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    26,
+    5
+   ],
+   "Terrain": "Lake"
+  },
+  {
+   "Do": "District",
+   "City": "烬城",
+   "Type": "HolySite",
+   "Tile": [
+    6,
+    15
+   ]
+  },
+  {
+   "Do": "District",
+   "City": "蛰城",
+   "Type": "HolySite",
+   "Tile": [
+    16,
+    15
+   ]
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Method",
+   "Civ": 0,
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 1,
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 2,
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 3,
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 4,
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 5,
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 6,
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 7,
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 8,
+   "Era": "Classical"
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "黄城",
+   "Stat": "Serenity",
+   "Gain": -1
+  },
+  {
+   "Check": "FoodToGrowRatio",
+   "City": "潮城",
+   "Ratio": 0.85
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "潮城",
+   "Stat": "Serenity",
+   "Gain": -1
+  },
+  {
+   "Check": "Effect",
+   "Who": "风外",
+   "Effect": "FirstBattleDamagePct",
+   "Value": 15
+  },
+  {
+   "Check": "Effect",
+   "Who": "风民",
+   "Effect": "FirstBattleDamagePct",
+   "Value": 0
+  },
+  {
+   "Check": "FoodToGrowRatio",
+   "City": "风城",
+   "Ratio": 1.1
+  },
+  {
+   "Check": "CityYieldGain",
+   "City": "烬城",
+   "Yield": "Faith",
+   "Gain": 2
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "烬城",
+   "Stat": "Serenity",
+   "Gain": -1
+  },
+  {
+   "Check": "Effect",
+   "City": "蛰城",
+   "Effect": "WallReductionBonus",
+   "Value": 10
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "蛰城",
+   "Stat": "Housing",
+   "Gain": -1
+  },
+  {
+   "Check": "CityStatGain",
+   "City": "瞳城",
+   "Stat": "Serenity",
+   "Gain": -1
+  },
+  {
+   "Check": "CityStatRatio",
+   "City": "门城",
+   "Stat": "BorderCulture",
+   "Ratio": 1.2
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Promote",
+   "Who": "梦徒",
+   "City": "梦城",
+   "GodSkill": "Skill.200805",
+   "Appeasements": [
+    "梦脂",
+    "珊泪"
+   ],
+   "Expect": "Ok"
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 0,
+   "Yield": "Faith",
+   "Gain": 5
+  },
+  {
+   "Check": "Net",
+   "From": "梦徒",
+   "Kind": "Despair",
+   "To": "Self",
+   "AtLeast": 10
+  },
+  {
+   "Do": "Diplo",
+   "A": 6,
+   "B": 4,
+   "State": "War"
+  },
+  {
+   "Do": "Leave",
+   "Who": "鳞民",
+   "Tile": [
+    26,
+    16
+   ]
+  },
+  {
+   "Do": "Hurt",
+   "Who": "鳞民",
+   "Amount": 1000
+  },
+  {
+   "Check": "Downed",
+   "Who": "鳞民"
+  },
+  {
+   "Do": "Place",
+   "Who": "烬兵",
+   "Tile": [
+    26,
+    16
+   ]
+  },
+  {
+   "Do": "Execute",
+   "Who": "烬兵",
+   "Target": "鳞民"
+  },
+  {
+   "Check": "Dead",
+   "Who": "鳞民"
+  },
+  {
+   "Check": "Net",
+   "From": "鳞邻",
+   "Kind": "Hatred",
+   "To": "烬兵",
+   "AtLeast": 20
+  },
+  {
+   "Check": "Net",
+   "From": "烬王",
+   "Kind": "Hatred",
+   "To": "烬兵",
+   "AtMost": 0
+  },
+  {
+   "Do": "Net",
+   "Who": "瞳甲",
+   "Kind": "Hatred",
+   "Target": "仇人",
+   "Value": 80
+  },
+  {
+   "Do": "Net",
+   "Who": "黄乙",
+   "Kind": "Hatred",
+   "Target": "仇人",
+   "Value": 80
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Net",
+   "From": "God:7",
+   "Kind": "Gaze",
+   "To": "瞳甲",
+   "RatioOf": {
+    "From": "God:7",
+    "To": "黄乙"
+   },
+   "Ratio": 1.25
+  },
+  {
+   "Check": "Conservation"
+  }
+ ]
+}

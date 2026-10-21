@@ -6,6 +6,7 @@
 #include "Core/XWArchive.h"
 #include "Entity/AttributeTypes.h"
 #include "World/Era.h"
+#include "World/Modifiers.h"
 #include "World/YieldTypes.h"
 
 /**
@@ -137,11 +138,35 @@ struct FRegimeMethodDef
 	/** 只有这个体制能选；NAME_None = 公共池 */
 	FName Regime;
 
+	/** 只有主神是这条途径的文明能选（本神教义，5c）；NAME_None = 不限 */
+	FName Pathway;
+
 	float AIWeight = 0.0f;
 
-	/** 文字表 `RegimeMethods.<Id>.Name` */
+	/** 选了以后给本文明的加成（效果骨架条目，`C0-14`） */
+	TArray<FModifierEntry> Effects;
+
+	/** 文字表 `RegimeMethods.<Id>.Name` / `Description` */
 	FString DisplayName;
+	FString Description;
 };
+
+/** 选方略 / 教义失败的原因 */
+enum class ERegimeMethodResult : uint8
+{
+	Ok = 0,
+	Unknown,       // 没有这一条
+	NoRegime,      // 这一种体制还没有（教义要先有宗教体制，方略要先有政体）
+	WrongRegime,   // 只给别的体制
+	WrongGod,      // 只给主神是别的途径的文明
+	EraNotReached, // 世界还没到它的时代
+	Chosen,        // 已经选了它，或这一组这个时代选过了（到下一个时代才能改）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetRegimeMethodResultId(ERegimeMethodResult Result);
+XWCORE_API const TCHAR* GetRegimeMethodResultName(ERegimeMethodResult Result);
 
 /** 一个文明现在的体制 */
 struct FCivilizationRegimes

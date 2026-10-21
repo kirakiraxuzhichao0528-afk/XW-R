@@ -29,10 +29,10 @@ Demo.CivPerson,「{Civ}」的「{Name}」
 Demo.Coastal,临海
 Demo.ConfirmDo,确定
 Demo.CraftQueued,打造：挂上了（{Item}）
-Demo.CreedConfirm,选「{Name}」？这一层另外两条以后不能再选。
-Demo.CreedOk,选定
-Demo.CreedTitle,选这条信条？
-Demo.CreedWhat,信条「{Name}」
+Demo.MethodConfirm,选「{Name}」？这个时代不能再改，到下一个时代才能换。
+Demo.MethodOk,选定
+Demo.MethodTitle,选这一条？
+Demo.MethodWhat,「{Name}」
 Demo.DealDone,和「{Civ}」成交
 Demo.DealRejected,对方拒绝了这份交易；可以点「让这一交易更公平」看看他们要什么
 Demo.DefaultCapitalName,犹格之城
@@ -51,7 +51,7 @@ Demo.FreshWater,临淡水
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,有面板或选格模式开着，快捷键不触发
 Demo.HotkeyCapital,选中首都「{City}」
-Demo.HotkeyCreeds,打开信条页
+Demo.HotkeyMethods,打开方略与教义页
 Demo.HotkeyDiplo,打开外交：{Civ}
 Demo.HotkeyDiploBlocked,外交面板现在打不开
 Demo.HotkeyIdle,选中「{Name}」（没命令的 {Count} 人里第 {Index} 个）

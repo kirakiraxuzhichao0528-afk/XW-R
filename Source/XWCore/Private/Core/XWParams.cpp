@@ -617,10 +617,7 @@ namespace
 
 	void Visit(FFaithParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("KeepByRank"), P.KeepByRank);
-		V.Field(TEXT("GovernorKeepMultiplier"), P.GovernorKeepMultiplier);
-		V.Field(TEXT("KeepFaithPivot"), P.KeepFaithPivot);
-		V.Field(TEXT("KeepFaithlessFaith"), P.KeepFaithlessFaith);
+		V.Field(TEXT("GovernorResist"), P.GovernorResist);
 		V.Field(TEXT("PreachMultiplier"), P.PreachMultiplier);
 		V.Field(TEXT("MissionTurns"), P.MissionTurns);
 		V.Field(TEXT("PassiveRadius"), P.PassiveRadius);
@@ -628,8 +625,7 @@ namespace
 		V.Field(TEXT("PassiveWeightHolySite"), P.PassiveWeightHolySite);
 		V.Field(TEXT("PassiveWeightHolyCity"), P.PassiveWeightHolyCity);
 		V.Field(TEXT("PassiveWeightPerTradeRoute"), P.PassiveWeightPerTradeRoute);
-		V.Field(TEXT("PassiveChancePerWeight"), P.PassiveChancePerWeight);
-		V.Field(TEXT("PassiveChanceCap"), P.PassiveChanceCap);
+		V.Field(TEXT("PassiveFaithPerWeight"), P.PassiveFaithPerWeight);
 		V.Field(TEXT("PassiveIdentityPull"), P.PassiveIdentityPull);
 		V.Field(TEXT("ConversionFaithPerTurn"), P.ConversionFaithPerTurn);
 		V.Field(TEXT("UnrestTurns"), P.UnrestTurns);

@@ -194,20 +194,16 @@ Monster,HorseRadius,3,原野巢：平原 / 草原且几格内有马
 Monster,MotherSpecies,Monster.BroodMother,巢母的物种 Id（Monsters.csv）
 Monster,FusionTurns,5,血肉融合体：散落神性在原地放满几回合
 Monster,FusionMinDivinity,50,血肉融合体：那一格至少要有多少散落神性，少了不生
-Faith,KeepByRank,10 | 25 | 50 | 150 | 250 | 400,守信的序列曲线（占位）：凡人 | 信徒 | 司祭 | 主教 | 天使 | 准神（神按准神）；没信仰的人也这么算。重做落地 3b 按新档换算；守信整个待教体重做时删（用户 2026-10-19）
-Faith,GovernorKeepMultiplier,2,城主的守信在序列之上再乘几
-Faith,KeepFaithPivot,60,守信 = 序列曲线 × 对主信那位神的信仰度 ÷ 这个数（重做落地 1h；= 改信时给的信仰度，刚改信的人守信就是序列曲线）
-Faith,KeepFaithlessFaith,30,没信仰的人守信按这个信仰度算（用户定甲：比刚改信的人好转一倍）
-Faith,PreachMultiplier,1,布道 = 有效智力 × 这个倍率（社会树加成以后再接）
+Faith,GovernorResist,2,城主的抵御：别人传教、被动传播加给他的信仰度除以这个数（原守信的城主 ×2 照搬，5c）
+Faith,PreachMultiplier,1,布道 = 有效智力 × 这个倍率；一次传教给城里每个不信这位神的人加布道 ÷ 抵御 点信仰度（5c；传教方式重做见 Q 挂起，并进 5f）
 Faith,MissionTurns,3,传教要几回合（期间移动、出手、进入战斗都打断，进度清零）
 Faith,PassiveRadius,10,被动传播：几格内（市中心之间）的其他城受压（本国的城也施压；照文明6）
 Faith,PassiveWeightMajority,1,被动传播权重：有主流信仰的城（三档取最高、不叠加）
 Faith,PassiveWeightHolySite,2,被动传播权重：有圣地的城
 Faith,PassiveWeightHolyCity,4,被动传播权重：圣城（= 首都）
 Faith,PassiveWeightPerTradeRoute,0.5,被动传播：两城之间每条商路再加多少
-Faith,PassiveChancePerWeight,1,被动传播几率 = 权重和 × 这个百分数（占位；2026-09-30 用户定从 5 降到 1）
-Faith,PassiveChanceCap,50,被动传播几率封顶（百分数）
-Faith,PassiveIdentityPull,0.5,被动传播转谁：守信 ×（1 − 这个 × 对那位神所在文明的认同 ÷ 100），挑最低的（重做落地 1h）
+Faith,PassiveFaithPerWeight,1,被动传播：每回合每点压力给城里不信这位神的人加多少信仰度（5c 用户定 1，占位；原掷骰「权重 × 1%」删了）
+Faith,PassiveIdentityPull,0.5,被动传播的认同牵引：加的信仰度 ×（1 + 这个 × 对那位神所在文明的认同 ÷ 100）（重做落地 1h，5c 改成乘在加的点数上）
 Faith,ConversionFaithPerTurn,9,皈依神启：没信仰的圣地专家每回合对本国主神的信仰度加多少，到 50 改信（重做落地 1h 由「6 回合」改来，约 6 回合）
 Faith,UnrestTurns,3,信仰动荡几回合没下令就按迁徙（主流信仰变成别的神之后）；犹格文明的城不到期
 Faith,YogUnrestYieldMultiplier,0.5,犹格文明的城信仰动荡期间全部产出乘多少（拖着受罚；玩家介入 B-b，占位）

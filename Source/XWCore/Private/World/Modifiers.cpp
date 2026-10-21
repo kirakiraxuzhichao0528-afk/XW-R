@@ -233,6 +233,15 @@ namespace
 		return P && XWData::FindEnumByName(Name.ToString(), &GetSequenceRankId, Rank) && P->Rank >= Rank;
 	}
 
+	/** 人站的格不归本国（没有主的格也算国境外；5c 教义 · 随风越界的猎手） */
+	bool CondOutsideBorders(const FXWWorld& World, const FModifierTarget& S, FName)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(S.Person);
+		if (!P || P->TileIndex == INDEX_NONE) { return false; }
+		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(P->TileIndex));
+		return !Owner || Owner->Civilization != P->Civilization;
+	}
+
 	bool CondTerrain(const FXWWorld& World, const FModifierTarget& S, FName Name)
 	{
 		return S.Tile != INDEX_NONE && FName(GetTerrainId(World.GetMap().GetTile(S.Tile).Terrain)) == Name;
@@ -266,6 +275,7 @@ namespace
 	FXWModifierConditionRegistrar GEra(TEXT("EraAtLeast"), &CondEraAtLeast, RWorld, true, &CheckEraName);
 	FXWModifierConditionRegistrar GFaith(TEXT("Faith"), &CondFaith, RPerson | RCity | RCiv, true);
 	FXWModifierConditionRegistrar GRank(TEXT("RankAtLeast"), &CondRankAtLeast, RPerson, true, &CheckRankName);
+	FXWModifierConditionRegistrar GOutside(TEXT("OutsideBorders"), &CondOutsideBorders, RPerson, false);
 	FXWModifierConditionRegistrar GTerrain(TEXT("Terrain"), &CondTerrain, RTile, true, &CheckTerrainName, &TileTerrain);
 	FXWModifierConditionRegistrar GFeature(TEXT("Feature"), &CondFeature, RTile, true, &CheckFeatureName, &TileFeature);
 	FXWModifierConditionRegistrar GRiver(TEXT("River"), &CondRiver, RTile, false, nullptr, &TileRiver);   // 这一格的边上有河（3d-3b）

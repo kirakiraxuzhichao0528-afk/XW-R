@@ -178,11 +178,11 @@ namespace XWProduction
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
 		const FEntityRegistry& Entities, const FProgressTreeSet& Trees);
 
-	/** 排队。⚠️ 单队列 —— 加在末尾 */
+	/** 排队。⚠️ 单队列 —— 加在末尾。建筑按 BuildingCostPercent 定价（效果骨架的 `BuildingCostPct`，这里没有世界、由调用方取） */
 	XWCORE_API EProductionResult Enqueue(FCityHandle City, const FProductionItem& Item,
 		FCityRegistry& Cities, const FDistrictRegistry& Districts,
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-		const FEntityRegistry& Entities, const FProgressTreeSet& Trees);
+		const FEntityRegistry& Entities, const FProgressTreeSet& Trees, float BuildingCostPercent = 0.0f);
 
 	/**
 	 * 一回合的队列推进。

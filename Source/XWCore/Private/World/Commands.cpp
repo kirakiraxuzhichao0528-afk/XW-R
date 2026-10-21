@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/Modifiers.h"
 #include "World/Era.h"
 #include "World/GodSpecials.h"
 #include "Entity/BuildingTypes.h"
@@ -28,7 +29,6 @@
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Regime.h"
-#include "World/Creeds.h"
 #include "World/SkillResearch.h"
 #include "Entity/DistrictTypes.h"
 #include "World/BattleZones.h"
@@ -148,7 +148,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Migrate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Migrate"));
 	case ECommandVerb::OpenTradeRoute:      return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenTradeRoute"));
 	case ECommandVerb::SetResearch:         return XWText::Ptr(TEXT("Enum.ECommandVerb.SetResearch"));
-	case ECommandVerb::ChooseCreed:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseCreed"));
+	case ECommandVerb::ChooseMethod:        return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseMethod"));
 	case ECommandVerb::PrioritizeBlueprint: return XWText::Ptr(TEXT("Enum.ECommandVerb.PrioritizeBlueprint"));
 	case ECommandVerb::Guard:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Guard"));
 	case ECommandVerb::LiftGuard:           return XWText::Ptr(TEXT("Enum.ECommandVerb.LiftGuard"));
@@ -221,7 +221,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Migrate: return TEXT("Migrate");
 	case ECommandVerb::OpenTradeRoute: return TEXT("OpenTradeRoute");
 	case ECommandVerb::SetResearch: return TEXT("SetResearch");
-	case ECommandVerb::ChooseCreed: return TEXT("ChooseCreed");
+	case ECommandVerb::ChooseMethod: return TEXT("ChooseMethod");
 	case ECommandVerb::PrioritizeBlueprint: return TEXT("PrioritizeBlueprint");
 	case ECommandVerb::Guard: return TEXT("Guard");
 	case ECommandVerb::LiftGuard: return TEXT("LiftGuard");
@@ -426,7 +426,6 @@ namespace
 	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
 	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite"), TEXT("TreeLocked") };
 	const TCHAR* const ResearchTexts[] = { TEXT("Command.Ok"), TEXT("Command.UnknownNode"), TEXT("Command.AlreadyResearched"), TEXT("Command.MissingPrerequisite"), TEXT("Command.TreeLocked") };
-	const TCHAR* const CreedCodes[] = { TEXT("Ok"), TEXT("NoCivilization"), TEXT("NoGod"), TEXT("UnknownCreed"), TEXT("WrongGod"), TEXT("NoCovenant"), TEXT("NotEnoughFaith"), TEXT("RankNotReached"), TEXT("AlreadyChosen") };
 
 	FCommandResult FromResearch(EResearchResult R)
 	{
@@ -434,7 +433,7 @@ namespace
 		return FromEnum(R, ResearchCodes, XWText::Ptr(ResearchTexts[(int32)R]));
 	}
 	FCommandResult FromRegime(ERegimeChangeResult R) { return Make(R == ERegimeChangeResult::Ok, GetRegimeChangeResultId(R), GetRegimeChangeResultName(R)); }
-	FCommandResult FromCreed(ECreedResult R) { return FromEnum(R, CreedCodes, GetCreedResultName(R)); }
+	FCommandResult FromMethod(ERegimeMethodResult R) { return Make(R == ERegimeMethodResult::Ok, GetRegimeMethodResultId(R), GetRegimeMethodResultName(R)); }
 	FCommandResult FromDiplo(EDiploOrderResult R) { return Make(R == EDiploOrderResult::Ok, GetDiploOrderResultName(R), XWText::Str(R == EDiploOrderResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DiploFailed"))); }
 	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), XWText::Str(R == EDealResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DealFailed"))); }
 
@@ -856,7 +855,7 @@ namespace
 			return FromResearch(R);
 		}
 		case ECommandVerb::SetRegime: return FromRegime(XWRegime::CanAdopt(World, CivOf(World, C), C.Id));   // 换体制（5b）
-		case ECommandVerb::ChooseCreed: return FromCreed(XWCreeds::CanChoose(World, CivOf(World, C), C.Id));
+		case ECommandVerb::ChooseMethod: return FromMethod(XWRegime::CanChooseMethod(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
@@ -1016,7 +1015,8 @@ namespace
 		case ECommandVerb::EnqueueBuilding:
 		{
 			const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.Id, C.Tile, C.Verb == ECommandVerb::EnqueueDistrict),
-				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees());
+				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees(),
+				XWModifiers::Get(World, FModifierTarget::OfCity(C.City), TEXT("BuildingCostPct")).Percent);
 			// 在建占格（2026-10-07 用户定丙）：区域一排进去，目标格上原有的改良当场拆掉（撤掉排队也不回来）
 			if (R == EProductionResult::Ok && C.Verb == ECommandVerb::EnqueueDistrict && World.GetGrid().IsValidIndex(C.Tile)
 				&& World.GetMap().GetTile(C.Tile).Improvement.IsValid())
@@ -1083,7 +1083,7 @@ namespace
 			return FromResearch(R);
 		}
 		case ECommandVerb::SetRegime: return FromRegime(XWRegime::Adopt(World, CivOf(World, C), C.Id));
-		case ECommandVerb::ChooseCreed: return FromCreed(XWCreeds::Choose(World, CivOf(World, C), C.Id));
+		case ECommandVerb::ChooseMethod: return FromMethod(XWRegime::ChooseMethod(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:
 			return XWSkillResearch::MoveToFront(*World.GetEntities().FindCivilization(CivOf(World, C)), C.Id) ? Ok() : Fail(TEXT("NoBlueprint"), XWText::Str(TEXT("Command.NoBlueprint")));
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));

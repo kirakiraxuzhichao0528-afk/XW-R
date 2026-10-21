@@ -1,0 +1,129 @@
+{
+ "Name": "f-a-1 特色教义的选法（5c）：没有宗教体制不能选；别的神的不能选；选本神远古那条（不花信仰）；这个时代选过不能再选；古典那条世界没进古典选不了；存档读回；进古典后古典那条能选，远古那条仍在（不同时代叠加）",
+ "Systems": [
+  "YOG.Religion",
+  "OUTER.Pantheon"
+ ],
+ "Civs": 2,
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Extra.Covenant"
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Id": "乙",
+   "Civ": 1,
+   "Tile": [
+    20,
+    10
+   ]
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Method",
+   "Civ": 1,
+   "Era": "Ancient",
+   "Expect": "NoRegime"
+  },
+  {
+   "Do": "Regime",
+   "Civ": 0,
+   "Id": "Faith.ClanRite"
+  },
+  {
+   "Do": "Method",
+   "Civ": 0,
+   "Era": "Ancient",
+   "OtherGod": true,
+   "Expect": "WrongGod"
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "Method",
+   "Civ": 0,
+   "Era": "Ancient"
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 0,
+   "Yield": "Faith",
+   "Gain": 0
+  },
+  {
+   "Check": "Method",
+   "Civ": 0,
+   "Era": "Ancient",
+   "Group": "God",
+   "Is": "Doctrine.Slumber.Ancient"
+  },
+  {
+   "Do": "Method",
+   "Civ": 0,
+   "Era": "Ancient",
+   "Expect": "Chosen"
+  },
+  {
+   "Do": "Method",
+   "Civ": 0,
+   "Era": "Classical",
+   "Expect": "EraNotReached"
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Check": "Method",
+   "Civ": 0,
+   "Era": "Ancient",
+   "Group": "God",
+   "Is": "Doctrine.Slumber.Ancient"
+  },
+  {
+   "Check": "Method",
+   "Civ": 1,
+   "Era": "Ancient",
+   "Group": "God",
+   "Is": ""
+  },
+  {
+   "Do": "Era",
+   "Era": "Classical"
+  },
+  {
+   "Do": "Method",
+   "Civ": 0,
+   "Era": "Classical"
+  },
+  {
+   "Check": "Method",
+   "Civ": 0,
+   "Era": "Classical",
+   "Group": "God",
+   "Is": "Doctrine.Slumber.Classical"
+  },
+  {
+   "Check": "Method",
+   "Civ": 0,
+   "Id": "Doctrine.Slumber.Ancient"
+  }
+ ],
+ "CivGods": {
+  "0": "Path.Slumber",
+  "1": "Path.Yellow"
+ }
+}

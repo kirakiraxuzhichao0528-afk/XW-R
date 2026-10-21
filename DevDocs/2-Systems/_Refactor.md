@@ -44,7 +44,7 @@
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
 - [YOG.Religion](YOG/宗教体制.md) 宗教体制 · 部分
 
-## 删除（10）
+## 删除（9）
 
 - [AGENT.Treasure](AGENT/挖宝.md) 挖宝 · 在跑
 - [AGENT.Trials](AGENT/神迹闯关.md) 神迹闯关 · 在跑
@@ -54,7 +54,6 @@
 - [LAND.Appeal](LAND/魅力.md) 魅力 · 在跑
 - [LAND.Projects](LAND/区域项目.md) 区域项目 · 在跑
 - [LAND.TileActions](LAND/地块动作.md) 地块动作 · 在跑
-- [OUTER.Creeds](OUTER/万神殿信条.md) 万神殿信条 · 在跑
 - [YOG.Wandering](YOG/游荡.md) 游荡 · 在跑
 
 ## 待定（0）

@@ -54,7 +54,6 @@
 #include "World/Improving.h"
 #include "World/Items.h"
 #include "World/AppeasementKinds.h"
-#include "World/Creeds.h"
 #include "World/Missionary.h"
 #include "World/Sequence.h"
 #include "World/SkillEffects.h"
@@ -1227,9 +1226,9 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.Creed.List / Choose（ER-6-11f a）--------------------------------------------
+	// --- XW.Method.List / Choose（5c：方略与教义，取代信条）--------------------------------------------
 
-	void CreedList(const TArray<FString>& Args)
+	void MethodList(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
@@ -1237,32 +1236,25 @@ namespace
 		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 0);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
-		const FName Pathway = XWCreeds::GetPathwayOf(World, CivHandle);
-		XW_DEV_LOG(TEXT("%s creed tree (%s) | treasury faith %.0f"), *Civ->Name, Pathway.IsNone() ? TEXT("no primary god") : *Pathway.ToString(), Civ->GetTreasury(EYieldType::Faith));
-		for (int32 Layer = 1; Layer <= XWCreeds::LayerCount; ++Layer)
+		const FName Pathway = XWRegime::GetGodPathwayOf(World, CivHandle);
+		XW_DEV_LOG(TEXT("%s methods and doctrines (%s)"), *Civ->Name, Pathway.IsNone() ? TEXT("no primary god") : *Pathway.ToString());
+		for (const FRegimeMethodDef& D : XWRegime::GetMethods())
 		{
-			ECreedResult Why = ECreedResult::Ok;
-			const bool bOpen = XWCreeds::IsLayerUnlocked(World, CivHandle, Layer, &Why);
-			const FCreedDef* Chosen = XWCreeds::GetChosen(World, CivHandle, Layer);
-			FString Options;
-			for (const FCreedDef& D : XWCreeds::GetAll())
-			{
-				if (D.Pathway != Pathway || D.Layer != Layer) { continue; }
-				Options += FString::Printf(TEXT("  [%s] %s (%s): %s"), GetCreedDirectionName(D.Direction), *D.Name, *D.Id.ToString(), *D.Description);
-			}
-			XW_DEV_LOG(TEXT("  layer %d | %s | %s%s"), Layer, bOpen ? TEXT("unlocked") : GetCreedResultName(Why),
-				Chosen ? *FString::Printf(TEXT("chose %s"), *Chosen->Name) : TEXT("not chosen"), Options.IsEmpty() ? TEXT(" | (no content yet)") : *Options);
+			if (!D.Pathway.IsNone() && D.Pathway != Pathway) { continue; }
+			const ERegimeMethodResult Why = XWRegime::CanChooseMethod(World, CivHandle, D.Id);
+			XW_DEV_LOG(TEXT("  %s %s %s | %s (%s): %s | %s"), GetRegimeKindId(D.Kind), *D.Group.ToString(), GetEraId(D.Era), *D.DisplayName, *D.Id.ToString(), *D.Description,
+				Civ->Regimes.Methods.Contains(D.Id) ? TEXT("chosen") : GetRegimeMethodResultId(Why));
 		}
 	}
 
-	void CreedChoose(const TArray<FString>& Args)
+	void MethodChoose(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Creed.Choose <civ> <creed Id or name> (cannot be changed later)")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Method.Choose <civ> <method Id>")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 0);
 		if (!CivHandle.IsSet()) { return; }
-		XW_DEV_LOG(TEXT("Choose creed: %s"), GetCreedResultName(XWCreeds::Choose(World, CivHandle, FName(*Args[1]))));
+		XW_DEV_LOG(TEXT("Choose method: %s"), GetRegimeMethodResultId(XWRegime::ChooseMethod(World, CivHandle, FName(*Args[1]))));
 		Mode->RefreshViewForDev();
 	}
 
@@ -1893,8 +1885,8 @@ namespace
 					P->EquipSlots[S].IsSet() ? *XWItems::Describe(World, P->EquipSlots[S]) : TEXT("empty"));
 			}
 			const int32 Turn = World.GetCurrentTurn();
-			FString Fight = FString::Printf(TEXT("%s%d attacks | keep %.0f preach %.1f"), P->bRogue ? TEXT("rogue | ") : TEXT(""), P->AttacksLeft,
-				XWMissionary::GetKeep(World, People[Index]), XWMissionary::GetPreach(World, People[Index]));   // 传教（ER-6-11e a）
+			FString Fight = FString::Printf(TEXT("%s%d attacks | resist %.2f preach %.1f"), P->bRogue ? TEXT("rogue | ") : TEXT(""), P->AttacksLeft,
+				XWMissionary::GetFaithResist(World, People[Index], FGodHandle()), XWMissionary::GetPreach(World, People[Index]));   // 传教（ER-6-11e a；5c 守信换成对外神的抵御）
 			if (const FCity* Preaching = World.GetCities().Find(P->PreachCity))
 			{
 				Fight += FString::Printf(TEXT(" | preaching to %s %d/%d turns%s"), *Preaching->Name, P->PreachTurns, XWMissionary::GetMissionTurns(World, People[Index]),
@@ -2856,7 +2848,7 @@ namespace
 		AXWDemoPlayerController* PC = GetPC(GetMode());
 		if (!PC) { return; }
 		if (Args.Num() >= 1 && Args[0] == TEXT("open")) { PC->OpenPolicyPanel(0); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("faith") ? 1 : Args[1] == TEXT("creeds") ? 2 : 0); }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("faith") ? 1 : Args[1] == TEXT("methods") ? 2 : 0); }
 		else if (Args.Num() >= 2 && (Args[0] == TEXT("adopt") || Args[0] == TEXT("pick")))
 		{
 			if (Args[0] == TEXT("adopt")) { const FRegimeDef* Def = XWRegime::Find(FName(*Args[1])); PC->SetPolicyPageForDev(Def ? (int32)Def->Kind : 0); }
@@ -3481,8 +3473,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "City strike (defender attacks from the center; needs walls; once per turn). Usage: XW.City.Attack <city> <tile> [skill target tiles...]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "Lists battle areas and action queues: who has acted, whose turn it is. Usage: XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "The person whose battle turn it is passes. Usage: XW.Battle.Pass <person>", BattlePass)
-	XW_DEV_COMMAND(GXWDevCreedList, "XW.Creed.List", "Lists the pantheon creed tree of a civ: unlocked, available and chosen per tier. Usage: XW.Creed.List <civ>", CreedList)
-	XW_DEV_COMMAND(GXWDevCreedChoose, "XW.Creed.Choose", "Chooses a creed (cannot be changed). Usage: XW.Creed.Choose <civ> <creed Id or name>", CreedChoose)
+	XW_DEV_COMMAND(GXWDevMethodList, "XW.Method.List", "Lists the methods and doctrines a civ can see (own god's doctrines): chosen or why not. Usage: XW.Method.List <civ>", MethodList)
+	XW_DEV_COMMAND(GXWDevMethodChoose, "XW.Method.Choose", "Chooses a method or doctrine (one per group per era; changeable from the next era). Usage: XW.Method.Choose <civ> <method Id>", MethodChoose)
 	XW_DEV_COMMAND(GXWDevPreach, "XW.Preach", "Preaches to another civ's city. Usage: XW.Preach <person> <city>", PreachCmd)
 	XW_DEV_COMMAND(GXWDevCityPurge, "XW.City.Purge", "During faith unrest, kills the believers of the new god (the city keeps its owner). Usage: XW.City.Purge <city>", CityPurge)
 	XW_DEV_COMMAND(GXWDevCityMigrate, "XW.City.Migrate", "During faith unrest, the extraordinary leave and the city changes hands. Usage: XW.City.Migrate <city>", CityMigrate)
@@ -3564,7 +3556,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevFog, "XW.Fog", "Fog of war (E-5): on / off (off shows the whole map); without args prints Yog unexplored / explored-not-visible / visible tile counts. Usage: XW.Fog [on | off]", FogCmd)
 	XW_DEV_COMMAND(GXWDevDealTable, "XW.Diplo.Table", "Deal table (E-4d): without args prints the table; open <civ> [demand] / view <civ> (an incoming offer) / give, want n (add row n of what can be placed) / takegive, takewant n / submit / fair / clear / accept / reject / edit. Usage: XW.Diplo.Table [open civ [demand] | view civ | give n | want n | takegive n | takewant n | submit | fair | clear | accept | reject | edit]", DealTableCmd)
 	XW_DEV_COMMAND(GXWDevDiploPanel, "XW.Diplo.Panel", "Diplomacy panel (E-4c): without args prints the leader bar, portraits and panel; open <civ index> = open that civ's panel; click n = click button n (0.. orders, 100.. peace answers, 200.. deal answers); confirm = click the open confirm dialog. Usage: XW.Diplo.Panel [open civ | click n | confirm]", DiploPanelCmd)
-	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "Regime panel (E-3b; regimes since step 5b): without args prints the panel; open = open it; page polity / faith / creeds; adopt <regime Id or name>; pick <creed Id or name> (E-3c); confirm = click the open confirm dialog. Usage: XW.Policy [open | page polity/faith/creeds | adopt X | pick X | confirm]", PolicyPanel)
+	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "Regime panel (E-3b; regimes since step 5b): without args prints the panel; open = open it; page polity / faith / methods; adopt <regime Id or name>; pick <method Id or name> (5c); confirm = click the open confirm dialog. Usage: XW.Policy [open | page polity/faith/methods | adopt X | pick X | confirm]", PolicyPanel)
 	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "Oracles (D-3b): without args lists each civ's oracles and all cards; deal <card Id> / fulfill / expire = act on the Yog civ at once. Usage: XW.Oracle [open | click <row> <button> | confirm | host <row> <n> | luxury <Id> | deal <Id> | fulfill | expire] (open = open the sacrifice and oracle panel; click / host / luxury act like the panel; rows and buttons from 0)", Oracle)
 	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "Sacrifice (D-2a): without args lists running rituals and resource piles; with three args starts one. Usage: XW.Ritual [host offering ritual Id [city] [bonus 0 yields / 1 growth / 2 serenity] [luxury Id...]]", Ritual)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)

@@ -6,13 +6,11 @@
 
 ```mermaid
 flowchart LR
-  OUTER_Creeds["万神殿信条<br/>OUTER.Creeds"]
   OUTER_Pantheon["神谱与神的内容<br/>OUTER.Pantheon"]
   OUTER_Pathways["途径<br/>OUTER.Pathways"]
   OUTER_Skills["术式<br/>OUTER.Skills"]
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class OUTER_Creeds drop
   class OUTER_Skills redo
 ```

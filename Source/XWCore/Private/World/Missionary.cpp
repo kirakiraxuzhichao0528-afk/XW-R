@@ -16,7 +16,8 @@
 #include "Entity/GodRegistry.h"
 #include "Movement/MovementRules.h"
 #include "World/CityDefense.h"
-#include "World/Creeds.h"
+#include "World/Modifiers.h"
+#include "Core/XWParams.h"
 #include "World/Wonders.h"
 #include "Entity/PersonTypes.h"
 #include "Progress/CivilizationProgress.h"
@@ -71,11 +72,22 @@ namespace
 		return false;
 	}
 
+	/** 加完 Gain 点之后会不会改信：对这位神到 50 而且比他对别的神都高（同立场 `AddFaith` 的判定） */
+	bool WouldConvert(const FXWWorld& World, FPersonHandle H, FGodHandle God, float Gain, float* OutNeed = nullptr)
+	{
+		const float Now = XWStances::GetFaith(World, H, God);
+		float BestOther = 0.0f;
+		World.GetGods().ForEachGod([&](FGodHandle G, const FGod&) { if (G != God) { BestOther = FMath::Max(BestOther, XWStances::GetFaith(World, H, G)); } });
+		const float Want = FMath::Max(50.0f, BestOther + KINDA_SMALL_NUMBER);   // 50 同立场 GetMainGodByFaith
+		if (OutNeed) { *OutNeed = FMath::Max(0.0f, Want - Now); }
+		return FMath::Min(Now + Gain, XWParams::Get<FStancesParams>().FaithMax) >= Want;
+	}
+
 	/**
-	 * 判定会转谁（`Resolve` 与 `Preview` 共用）：城里不信这位神的人（没信仰的也算；门之钥不改信，知·归一之心·万呓不侵，C-1b），
-	 * 按守信从低到高、同分按句柄序累加，累加和小于布道的转过来
+	 * 一次传教加给谁、加多少（`Resolve` 与 `Preview` 共用，5c）：城里不信这位神的人（没信仰的也算；门之钥不改信，知·归一之心·万呓不侵，C-1b），
+	 * 每人加 布道 ÷ 抵御（同分按句柄序，确定性）
 	 */
-	FPreachPreview PlanPreach(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle, TArray<FPersonHandle>* OutConverts)
+	FPreachPreview PlanPreach(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle, TArray<TPair<FPersonHandle, float>>* OutGains)
 	{
 		FPreachPreview Out;
 		const FPerson* Preacher = World.GetEntities().FindPerson(Handle);
@@ -83,26 +95,21 @@ namespace
 		if (!Preacher || !City || !Preacher->MainGod.IsSet()) { return Out; }
 		const FGodHandle God = Preacher->MainGod;
 		Out.Preach = GetPreach(World, Handle);
-		TArray<TPair<float, FPersonHandle>> Targets;
-		for (FPersonHandle H : City->Citizens)
+		float BestGap = -1.0f;
+		for (FPersonHandle H : City->Citizens)   // 市民序：确定性
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || P->IsMonster() || P->bProtagonist || P->MainGod == God) { continue; }
-			Targets.Emplace(GetKeep(World, H), H);
+			++Out.Unbelievers;
+			const float Resist = FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, God));
+			const float Gain = Out.Preach / Resist;
+			if (OutGains) { OutGains->Emplace(H, Gain); }
+			float Need = 0.0f;
+			if (WouldConvert(World, H, God, Gain, &Need)) { ++Out.Converted; continue; }
+			const float Gap = Need * Resist - Out.Preach;   // 布道要再多多少，这个人这次就转
+			if (BestGap < 0.0f || Gap < BestGap) { BestGap = Gap; }
 		}
-		Targets.Sort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B)
-		{
-			return A.Key != B.Key ? A.Key < B.Key : A.Value.Index < B.Value.Index;
-		});
-		Out.Unbelievers = Targets.Num();
-		float Sum = 0.0f;
-		for (const TPair<float, FPersonHandle>& T : Targets)
-		{
-			if (Out.Preach <= Sum + T.Key) { Out.NextGap = Sum + T.Key - Out.Preach; break; }   // 布道要大于守信之和
-			Sum += T.Key;
-			++Out.Converted;
-			if (OutConverts) { OutConverts->Add(T.Value); }
-		}
+		Out.NextGap = BestGap;
 		return Out;
 	}
 
@@ -127,28 +134,25 @@ namespace
 	}
 }
 
-float GetKeep(const FXWWorld& World, FPersonHandle Handle)
+float GetFaithResist(const FXWWorld& World, FPersonHandle Handle, FGodHandle God)
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person || Person->IsMonster()) { return 0.0f; }
-	const FFaithParams& Params = World.FaithParams;
-	const int32 Index = FMath::Clamp((int32)Person->Rank, 0, (int32)UE_ARRAY_COUNT(Params.KeepByRank) - 1);   // 神按准神
-	// 以信仰度为底、序列做系数（重做落地 1h，C0-13）；序列曲线第 3 步搬进序列表（C1-13）
-	const FGodHandle Main = XWStances::GetMainGod(World, Handle);
-	const float Faith = Main.IsSet() ? XWStances::GetFaith(World, Handle, Main) : Params.KeepFaithlessFaith;
-	const float Base = Params.KeepByRank[Index] * Faith / FMath::Max(1.0f, Params.KeepFaithPivot);
-	const float Percent = XWCreeds::GetEffect(World, Person->Civilization, TEXT("KeepPercent"))   // 信条 · 缓行 / 万径（ER-6-11f b3）
-		+ XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepPercent"));
-	return (IsGovernor(World, Handle) ? Base * Params.GovernorKeepMultiplier : Base) * FMath::Max(0.0f, 1.0f + Percent / 100.0f)
+	float Resist = (IsGovernor(World, Handle) ? World.FaithParams.GovernorResist : 1.0f)
 		* XWSerenity::GetResist(World, Handle);   // 心防（重做落地 1e-1）：心气低的人更容易被改信
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+	if (!Civ || Civ->PrimaryGod != God)   // 外神：本国的「抵御外神」（教义 · 缓行 / 万径，5c）
+	{
+		Resist *= FMath::Max(KINDA_SMALL_NUMBER, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("FaithResistPct")).Percent / 100.0f);
+	}
+	return Resist;
 }
 
 float GetPreach(const FXWWorld& World, FPersonHandle Handle)
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person || Person->IsMonster()) { return 0.0f; }
-	const float Percent = XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachPercent"))   // 信条 · 低语成梦 / 万径（ER-6-11f b3）
-		+ XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepPercent"));
+	const float Percent = XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("PreachPct")).Percent;   // 教义 · 低语成梦 / 万径（5c）
 	return Person->GetEffectiveAttribute(EAttribute::Intelligence) * World.FaithParams.PreachMultiplier * FMath::Max(0.0f, 1.0f + Percent / 100.0f);
 }
 
@@ -207,12 +211,12 @@ bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 		XWEvents::Note(World, MoveTemp(E));
 		Person = World.GetEntities().FindPerson(Handle);
 	}
-	const bool bKeep = XWCreeds::GetEffect(World, Person->Civilization, TEXT("PreachKeepProgress")) > 0.0f;
+	const bool bKeep = XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("PreachKeepProgress")).bFlag;   // 教义 · 注视（5c）
 	NotePreachChronicle(World, Handle, Person->PreachCity, -1, bKeep ? FString(Why) + TEXT(".Kept") : FString(Why));
 	Person = World.GetEntities().FindPerson(Handle);
 	if (bKeep)
 	{
-		// 信条 · 注视（ER-6-11f b3）：进度暂停，不清零
+		// 教义 · 注视：进度暂停，不清零
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s preaching interrupted (%s), progress of %d turns kept"), *Person->Name, Why, Person->PreachTurns);
 		Person->bPreachPaused = true;
 		return true;
@@ -229,14 +233,15 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!Preacher || !City || !Preacher->MainGod.IsSet()) { return 0; }
 	const FGodHandle God = Preacher->MainGod;
-	TArray<FPersonHandle> Converts;
-	const FPreachPreview Plan = PlanPreach(World, Handle, CityHandle, &Converts);
-	for (FPersonHandle H : Converts)
+	TArray<TPair<FPersonHandle, float>> Gains;
+	const FPreachPreview Plan = PlanPreach(World, Handle, CityHandle, &Gains);
+	int32 Converted = 0;
+	for (const TPair<FPersonHandle, float>& G : Gains)
 	{
-		XWStances::SetBelief(World, H, God, TEXT("Preached"));   // 立场入口（重做落地 1c）
+		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"));   // 立场入口：到 50 而且最高由立场改信（5c）
+		if (const FPerson* P = World.GetEntities().FindPerson(G.Key); P && P->MainGod == God) { ++Converted; }
 	}
-	const int32 Converted = Converts.Num();
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s finished preaching to %s (preach %.1f): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Converted);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s finished preaching to %s (preach %.1f, %d unbelievers): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Plan.Unbelievers, Converted);
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::PreachDone;
@@ -318,8 +323,7 @@ float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
 		if (District && District->Type == EDistrictType::HolySite) { Weight = FMath::Max(Weight, P.PassiveWeightHolySite); break; }
 	}
 	if (City->bIsCapital) { Weight = FMath::Max(Weight, P.PassiveWeightHolyCity); }   // 圣城 = 首都
-	Weight += XWCreeds::GetEffect(World, City->Civilization, TEXT("OwnPassiveWeight"));   // 信条 · 一个名字（ER-6-11f b3）
-	if (const float Water = XWCreeds::GetEffect(World, City->Civilization, TEXT("WaterCityPassiveWeight")); Water != 0.0f && World.IsCityByWater(From)) { Weight += Water; }   // 信条 · 随波
+	Weight += XWModifiers::Apply(World, FModifierTarget::OfCity(From), TEXT("PassiveWeight"), 0.0f);   // 教义 · 一个名字、随波（5c）
 	for (const FTradeRoute& Route : World.TradeRoutes)
 	{
 		if ((Route.HomeCity == From && Route.TargetCity == To) || (Route.HomeCity == To && Route.TargetCity == From)) { Weight += P.PassiveWeightPerTradeRoute; }
@@ -329,29 +333,26 @@ float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
 
 int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From)
 {
-	const FCity* City = World.GetCities().Find(From);
-	float Bonus = City ? XWCreeds::GetEffect(World, City->Civilization, TEXT("PassiveRadiusBonus")) : 0.0f;   // 信条 · 捎信
-	if (City && World.IsCityByWater(From)) { Bonus += XWCreeds::GetEffect(World, City->Civilization, TEXT("WaterCityPassiveRadius")); }   // 信条 · 涨潮（ER-6-11g d）
+	const float Bonus = World.GetCities().Find(From) ? XWModifiers::Apply(World, FModifierTarget::OfCity(From), TEXT("PassiveRadius"), 0.0f) : 0.0f;   // 教义 · 捎信、涨潮（5c）
 	return FMath::Max(0, World.FaithParams.PassiveRadius + FMath::RoundToInt(Bonus));
 }
 
-float GetPassiveChance(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight)
+float GetPassiveGain(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight)
 {
-	const FFaithParams& P = World.FaithParams;
-	float Percent = Weight * P.PassiveChancePerWeight;
+	float Gain = Weight * World.FaithParams.PassiveFaithPerWeight;
 	const FCity* City = World.GetCities().Find(Target);
 	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
-	if (Civ && Civ->PrimaryGod == God)   // 信条 · 蜕：本国神压力最大时拉回来更快
+	if (Civ && Civ->PrimaryGod == God)   // 教义 · 蜕：本国城里本国神涨得快（5c）
 	{
-		Percent *= FMath::Max(0.0f, 1.0f + XWCreeds::GetEffect(World, City->Civilization, TEXT("OwnGodPassiveChancePercent")) / 100.0f);
+		Gain *= FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(City->Civilization), TEXT("OwnGodPassivePct")).Percent / 100.0f);
 	}
-	return FMath::Min(Percent, P.PassiveChanceCap) / 100.0f;
+	return Gain;
 }
 
 int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	const float Delta = P ? XWCreeds::GetEffect(World, P->Civilization, TEXT("MissionTurnsDelta")) : 0.0f;   // 信条 · 火种
+	const float Delta = P ? XWModifiers::Apply(World, FModifierTarget::OfCiv(P->Civilization), TEXT("MissionTurns"), 0.0f) : 0.0f;   // 教义 · 火种（5c）
 	return FMath::Max(1, World.FaithParams.MissionTurns + FMath::RoundToInt(Delta));
 }
 
@@ -395,34 +396,31 @@ int32 TickPassiveSpread(FXWWorld& World)
 		}
 		if (Pressure.Num() == 0) { continue; }
 
-		// 只掷压力最大的那位（并列按句柄序）
-		const TPair<FGodHandle, float>* Top = &Pressure[0];
+		// 每位有压力的神都加（5c：不掷骰，借 Unciv 压力累积；按神的句柄序，确定性）
+		Pressure.Sort([](const TPair<FGodHandle, float>& A, const TPair<FGodHandle, float>& B) { return A.Key.Index < B.Key.Index; });
+		const FCityHandle TargetHandle = Cities[T];
 		for (const TPair<FGodHandle, float>& Pr : Pressure)
 		{
-			if (Pr.Value > Top->Value || (Pr.Value == Top->Value && Pr.Key.Index < Top->Key.Index)) { Top = &Pr; }
-		}
-		const float Chance = GetPassiveChance(World, Cities[T], Top->Key, Top->Value);
-		const float Roll = World.DebugPassiveRoll >= 0.0f ? World.DebugPassiveRoll : World.GetRandom(EXWRandom::Faith).FRand();
-		if (Roll >= Chance) { continue; }
-
-		// 转一个不信这位神的人：守信低、对那位神所在文明认同高的先（重做落地 1h；同分按句柄序）
-		const FGod* TopGod = World.GetGods().Find(Top->Key);
-		const FCivilizationHandle GodCiv = TopGod ? TopGod->PrimaryBeliever : FCivilizationHandle();
-		FPersonHandle Pick;
-		float PickKeep = TNumericLimits<float>::Max();
-		for (FPersonHandle H : Target->Citizens)
-		{
-			const FPerson* Person = World.GetEntities().FindPerson(H);
-			if (!Person || Person->IsMonster() || Person->bProtagonist || Person->MainGod == Top->Key) { continue; }   // 门之钥不改信（C-1b）
-			const float Identity = XWStances::GetIdentity(World, H, GodCiv);
-			const float Keep = GetKeep(World, H) * FMath::Max(0.0f, 1.0f - P.PassiveIdentityPull * Identity / 100.0f);
-			if (Keep < PickKeep || (Keep == PickKeep && H.Index < Pick.Index)) { Pick = H; PickKeep = Keep; }
-		}
-		if (FPerson* Person = World.GetEntities().FindPerson(Pick))
-		{
-			XWStances::SetBelief(World, Pick, Top->Key, TEXT("Unrest"));   // 立场入口（重做落地 1c）
-			++Converted;
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s under faith pressure from nearby cities, %s converted (pressure %.1f, chance %.0f%%)"), *Target->Name, *Person->Name, Top->Value, Chance * 100.0f);
+			const float Base = GetPassiveGain(World, TargetHandle, Pr.Key, Pr.Value);
+			if (Base <= 0.0f) { continue; }
+			const FGod* God = World.GetGods().Find(Pr.Key);
+			const FCivilizationHandle GodCiv = God ? God->PrimaryBeliever : FCivilizationHandle();
+			const FCity* Now = World.GetCities().Find(TargetHandle);
+			if (!Now) { break; }
+			const TArray<FPersonHandle> Citizens = Now->Citizens;   // 市民序：确定性
+			for (FPersonHandle H : Citizens)
+			{
+				const FPerson* Person = World.GetEntities().FindPerson(H);
+				if (!Person || Person->IsMonster() || Person->bProtagonist || Person->MainGod == Pr.Key) { continue; }   // 门之钥不改信（C-1b）
+				const float Pull = 1.0f + P.PassiveIdentityPull * XWStances::GetIdentity(World, H, GodCiv) / 100.0f;
+				const float Gain = Base * Pull / FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, Pr.Key));
+				XWStances::AddFaith(World, H, Pr.Key, Gain, TEXT("PassiveSpread"));   // 立场入口：到 50 而且最高由立场改信
+				if (const FPerson* After = World.GetEntities().FindPerson(H); After && After->MainGod == Pr.Key)
+				{
+					++Converted;
+					UE_LOG(LogTemp, Log, TEXT("[XW] %s under faith pressure from nearby cities, %s converted (pressure %.1f)"), *Now->Name, *After->Name, Pr.Value);
+				}
+			}
 		}
 	}
 	return Converted;

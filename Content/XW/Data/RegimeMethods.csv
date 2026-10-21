@@ -1,3 +1,21 @@
-﻿# 治国方略与教义（5b 只有机制，内容 5c / 5d / 5e 填）。Kind 填 Polity（方略）/ Faith（教义）；Era 填时代 Id；Group 是组（同一时代同一组只能选一条）；Regime 填体制 Id 时只有那个体制能选（空 = 公共池）；AIWeight 是 AI 挑的分（同组取分最高的，同分按表序）。名字在文字表 RegimeMethods.<Id>.Name
+﻿# 治国方略与教义（5b 起）。Kind 填 Polity（方略）/ Faith（教义）；Era 填时代 Id；Group 是组（同一时代同一组只能选一条）：神的特色教义的组是 God（5c，每位神每个时代一条），体制自带的方略与教义的组是 Regime（5d、5e 填），所以每个时代两个槽；Regime 填体制 Id 时只有那个体制能选，换体制时作废、那一组重选（5c 用户定 4甲，方略同）；Pathway 填途径 Id 时只有主神是这条途径的文明能选；AIWeight 是 AI 挑的分（同组取分最高的，同分按表序）；Effects 是效果骨架条目（写法见 XWModifiers::ParseEntries，`C0-14`），代价也写在这里（负数）。名字、说明在文字表 RegimeMethods.<Id>.Name / Description
 # 规则：组空着就能选；选过的那一条到下一个时代才能改（政体卡「方略与换政体」、宗教体制卡「换体制」：不同时代的叠加，上一时代选的那条到下一时代可以改）
-Id,Kind,Era,Group,Regime,AIWeight
+Id,Kind,Era,Group,Regime,Pathway,AIWeight,Effects
+Doctrine.Slumber.Ancient,Faith,Ancient,God,,Path.Slumber,1,SpecialistYield.Culture +1 ; YieldPct.Production -5
+Doctrine.Slumber.Classical,Faith,Classical,God,,Path.Slumber,1,PromotionFaith +5 ; PromotionDespair +10
+Doctrine.Yellow.Ancient,Faith,Ancient,God,,Path.Yellow,1,LoyaltyTarget +10 ; IdentityPerYear -1
+Doctrine.Yellow.Classical,Faith,Classical,God,,Path.Yellow,1,YieldPct.Culture +15 ; Serenity -1
+Doctrine.Deep.Ancient,Faith,Ancient,God,,Path.Deep,1,TileYield.Gold +1 | Improvement:FishingBoats ; TradeRoutePct -10
+Doctrine.Deep.Classical,Faith,Classical,God,,Path.Deep,1,GrowthFoodPct -15 | Water ; Serenity -1 | Water
+Doctrine.Wind.Ancient,Faith,Ancient,God,,Path.Wind,1,TileYield.Food +1 | Terrain:Tundra ; TileYield.Food +1 | Terrain:Snow ; Yield.Gold -1
+Doctrine.Wind.Classical,Faith,Classical,God,,Path.Wind,1,FirstBattleDamagePct +15 | OutsideBorders ; GrowthFoodPct +10
+Doctrine.Ember.Ancient,Faith,Ancient,God,,Path.Ember,1,FirstBattleDamagePct +10 ; RepairCostPct +25
+Doctrine.Ember.Classical,Faith,Classical,God,,Path.Ember,1,YieldPct.Production +10 ; Yield.Faith +2 | HasDistrict:HolySite ; Serenity -1
+Doctrine.Gaze.Ancient,Faith,Ancient,God,,Path.Gaze,1,FaithResistPct +25 ; PreachPct -20
+Doctrine.Gaze.Classical,Faith,Classical,God,,Path.Gaze,1,OwnGodGazePct +25 ; Serenity -1
+Doctrine.Scale.Ancient,Faith,Ancient,God,,Path.Scale,1,TileYield.Food +1 | Improvement:Farm ; YieldPct.Production -5
+Doctrine.Scale.Classical,Faith,Classical,God,,Path.Scale,1,SlayerHatred +20 ; Yield.Gold -1
+Doctrine.Torpor.Ancient,Faith,Ancient,God,,Path.Torpor,1,SkillResearchPoints +1 | HasDistrict:HolySite ; Yield.Production -1 | HasDistrict:HolySite
+Doctrine.Torpor.Classical,Faith,Classical,God,,Path.Torpor,1,WallReductionBonus +10 | HasDistrict:HolySite ; Housing -1 | HasDistrict:HolySite
+Doctrine.Yog.Ancient,Faith,Ancient,God,,Path.Yog,1,Yield.Science +1 | HasBuilding:Library ; Yield.Faith +1 | HasBuilding:Library ; IdentityPerYear -1 | HasBuilding:Library
+Doctrine.Yog.Classical,Faith,Classical,God,,Path.Yog,1,YieldPct.Science +10 ; YieldPct.Culture +10 ; BorderCulturePct +20

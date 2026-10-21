@@ -21,7 +21,6 @@
 #include "World/CityDefense.h"
 #include "World/Items.h"
 #include "World/LandmarkTypes.h"
-#include "World/Creeds.h"
 #include "World/SequencePromotion.h"
 #include "World/CombatStats.h"
 #include "World/XWWorld.h"
@@ -735,9 +734,8 @@ bool RogueAct(FXWWorld& World, FPersonHandle RogueHandle)
 
 float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle CityHandle)
 {
-	const FCity* City = World.GetCities().Find(CityHandle);
-	const float Bonus = City ? XWCreeds::GetEffect(World, City->Civilization, TEXT("EngagedRecoveryBonus")) : 0.0f;
-	return FMath::Max(0.0f, World.CombatParams.CityEngagedRecovery + Bonus);
+	if (!World.GetCities().Find(CityHandle)) { return 0.0f; }
+	return FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("EngagedRecovery"), World.CombatParams.CityEngagedRecovery));   // 效果骨架：教义 · 余烬 / 鳞（5c）
 }
 
 /**

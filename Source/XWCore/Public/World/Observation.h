@@ -365,7 +365,7 @@ struct FCivObservation
 	/** 现在的政体、宗教体制（5b） */
 	FName Regimes[(int32)ERegimeKind::Num];
 	/** 已选的信条（按层） */
-	TArray<FName> Creeds;
+	TArray<FName> Methods;
 	/** 王定的方针（g5d）与定下的回合 */
 	TArray<FName> Directions;
 	int32 DirectionTurn = 0;

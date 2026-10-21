@@ -15,7 +15,6 @@
 #include "Entity/GodTypes.h"
 #include "Entity/SequenceTable.h"
 #include "World/Commands.h"
-#include "World/Creeds.h"
 #include "World/Regime.h"
 #include "World/Diplomacy.h"
 #include "World/XWWorld.h"
@@ -39,7 +38,7 @@ FString FXWPolicyPanelData::Signature() const
 		for (const FXWPolicyChoice& C : List) { S += C.Title + FString::Join(C.Lines, TEXT("/")) + C.Button + C.Why + (C.bEnabled ? TEXT("1") : TEXT("0")); }
 	};
 	Add(Regimes);
-	for (const FXWCreedLayerView& L : Creeds) { S += L.Title; Add(L.Choices); }
+	for (const FXWMethodGroupView& L : Methods) { S += L.Title; Add(L.Choices); }
 	return S;
 }
 
@@ -79,23 +78,23 @@ FXWCommand XWPolicyPanel::MakeRegimeCommand(const FXWWorld& World, FCivilization
 	return C;
 }
 
-FXWCommand XWPolicyPanel::MakeCreedCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Creed)
+FXWCommand XWPolicyPanel::MakeMethodCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Method)
 {
 	FXWCommand C;
-	C.Verb = ECommandVerb::ChooseCreed;
+	C.Verb = ECommandVerb::ChooseMethod;
 	C.Issuer = World.GetKingOf(Civ);
 	C.Source = ECommandSource::Player;
-	C.Id = Creed;
+	C.Id = Method;
 	return C;
 }
 
-FString XWPolicyPanel::CreedTopBarText(const FXWWorld& World, FCivilizationHandle Civ)
+FString XWPolicyPanel::MethodTopBarText(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	for (const FCreedDef& D : XWCreeds::GetAll())
+	for (const FRegimeMethodDef& D : XWRegime::GetMethods())
 	{
-		if (XWCreeds::CanChoose(World, Civ, D.Id) == ECreedResult::Ok) { return XWText::Str(TEXT("PolicyPanel.TopCreedAvailable")); }
+		if (!XWRegime::GetChosenInGroup(World, Civ, D) && XWRegime::CanChooseMethod(World, Civ, D.Id) == ERegimeMethodResult::Ok) { return XWText::Str(TEXT("PolicyPanel.TopMethodAvailable")); }
 	}
-	return XWText::Str(TEXT("PolicyPanel.TopCreed"));
+	return XWText::Str(TEXT("PolicyPanel.TopMethod"));
 }
 
 FString XWPolicyPanel::TopBarText(const FXWWorld& World, FCivilizationHandle CivHandle)
@@ -169,55 +168,43 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		}
 	}
 
-	// --- 信条（E-3c）：本国主神那棵树，七层 ---
+	// --- 方略与教义（5c）：本文明能选的每一组（种类 + 组 + 时代），表序 ---
 	if (Out.Page == 2)
 	{
 		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
-		const float Faith = Civ->GetTreasury(EYieldType::Faith);
-		Out.Header = XWText::Fmt(TEXT("PolicyPanel.CreedHeader"), TEXT("God"), FText::FromString(God ? God->Name : XWText::Str(TEXT("DiploPanel.NoGod"))), TEXT("Faith"), XWText::Num(Faith));
-		Out.PriceLine = XWText::Str(TEXT("PolicyPanel.CreedRule"));
-		Out.Notice = God ? FString() : XWText::Str(TEXT("PolicyPanel.CreedNoGod"));
-		const FName Path = XWCreeds::GetPathwayOf(World, CivHandle);
-		for (int32 Layer = 1; Layer <= XWCreeds::LayerCount; ++Layer)
+		Out.Header = XWText::Fmt(TEXT("PolicyPanel.MethodHeader"), TEXT("God"), FText::FromString(God ? God->Name : XWText::Str(TEXT("DiploPanel.NoGod"))));
+		Out.PriceLine = XWText::Str(TEXT("PolicyPanel.MethodRule"));
+		const FName Path = XWRegime::GetGodPathwayOf(World, CivHandle);
+		for (const FRegimeMethodDef& D : XWRegime::GetMethods())
 		{
-			FXWCreedLayerView L;
-			L.Layer = Layer;
-			ECreedResult Why = ECreedResult::Ok;
-			L.bUnlocked = XWCreeds::IsLayerUnlocked(World, CivHandle, Layer, &Why);
-			const FString Need = Layer == 1 ? XWText::Fmt(TEXT("PolicyPanel.LayerNeedFirst"), TEXT("Faith"), XWText::Num(XWCreeds::FirstLayerFaith))
-				: XWText::Fmt(TEXT("PolicyPanel.LayerNeedRank"), TEXT("Rank"), FText::FromString(GetSequenceRankName((ESequenceRank)FMath::Min(Layer - 1, (int32)ESequenceRank::QuasiGod))));
-			FString State = XWText::Str(TEXT("PolicyPanel.Unlocked"));
-			if (!L.bUnlocked)
+			if ((!D.Pathway.IsNone() && D.Pathway != Path) || (!D.Regime.IsNone() && Civ->Regimes.Get(D.Kind) != D.Regime)) { continue; }   // 别的神、别的体制的不列
+			const FString Era = GetEraName(D.Era);
+			FXWMethodGroupView* Group = nullptr;
+			for (FXWMethodGroupView& G : Out.Methods) { if (G.Choices.Num() > 0 && XWRegime::FindMethod(G.Choices[0].Id) && XWRegime::FindMethod(G.Choices[0].Id)->Group == D.Group && XWRegime::FindMethod(G.Choices[0].Id)->Era == D.Era && XWRegime::FindMethod(G.Choices[0].Id)->Kind == D.Kind) { Group = &G; } }
+			const FRegimeMethodDef* Chosen = XWRegime::GetChosenInGroup(World, CivHandle, D);
+			if (!Group)
 			{
-				State = Why == ECreedResult::NoCovenant ? XWText::Str(TEXT("PolicyPanel.NoCovenant"))
-					: Why == ECreedResult::NotEnoughFaith ? XWText::Fmt(TEXT("PolicyPanel.FaithProgress"), TEXT("Faith"), XWText::Num(Faith), TEXT("Need"), XWText::Num(XWCreeds::FirstLayerFaith))
-					: Why == ECreedResult::RankNotReached ? XWText::Str(TEXT("PolicyPanel.RankNotReached"))
-					: FString(GetCreedResultName(Why));
+				Group = &Out.Methods.AddDefaulted_GetRef();
+				const ERegimeMethodResult Open = XWRegime::CanChooseMethod(World, CivHandle, D.Id);
+				Group->bUnlocked = Open == ERegimeMethodResult::Ok || Open == ERegimeMethodResult::Chosen;
+				Group->Title = XWText::Fmt(TEXT("PolicyPanel.MethodGroupTitle"), TEXT("Kind"), FText::FromString(D.Kind == ERegimeKind::Faith ? XWText::Str(TEXT("PolicyPanel.Doctrine")) : XWText::Str(TEXT("PolicyPanel.Method"))),
+					TEXT("Era"), FText::FromString(Era), TEXT("State"), FText::FromString(Chosen ? XWText::Fmt(TEXT("PolicyPanel.MethodChosen"), TEXT("Name"), FText::FromString(Chosen->DisplayName))
+						: Group->bUnlocked ? XWText::Str(TEXT("PolicyPanel.Unlocked")) : FString(GetRegimeMethodResultName(Open))));
 			}
-			const FCreedDef* Chosen = XWCreeds::GetChosen(World, CivHandle, Layer);
-			TArray<const FCreedDef*> Defs;
-			for (const FCreedDef& D : XWCreeds::GetAll()) { if (D.Pathway == Path && D.Layer == Layer) { Defs.Add(&D); } }
-			Defs.Sort([](const FCreedDef& A, const FCreedDef& B) { return A.Direction < B.Direction; });
-			L.Title = XWText::Fmt(TEXT("PolicyPanel.LayerTitle"), TEXT("Layer"), XWText::Int(Layer), TEXT("Need"), FText::FromString(Need), TEXT("State"), FText::FromString(State), TEXT("Empty"), FText::FromString(Defs.Num() == 0 ? TEXT(" · ") + XWText::Str(TEXT("PolicyPanel.LayerEmpty")) : FString()));
-			for (const FCreedDef* D : Defs)
+			FXWPolicyChoice C;
+			C.Id = D.Id;
+			C.Title = D.DisplayName;
+			C.Lines.Add(D.Description);
+			C.Button = XWText::Str(TEXT("PolicyPanel.Choose"));
+			if (Chosen == &D) { C.bCurrent = true; C.Button = XWText::Str(TEXT("PolicyPanel.Chosen")); }
+			else
 			{
-				FXWPolicyChoice C;
-				C.Id = D->Id;
-				C.Title = FString::Printf(TEXT("%s · %s"), GetCreedDirectionName(D->Direction), *D->Name);
-				C.Lines.Add(D->Description);
-				C.Button = XWText::Str(TEXT("PolicyPanel.Choose"));
-				if (Chosen == D) { C.bCurrent = true; C.Button = XWText::Str(TEXT("PolicyPanel.Chosen")); }
-				else if (Chosen) { C.Why = XWText::Fmt(TEXT("PolicyPanel.LayerChosen"), TEXT("Creed"), FText::FromString(Chosen->Name)); }
-				else if (!L.bUnlocked) { C.Why = State; }
-				else
-				{
-					const FCommandResult R = XWCommand::Check(World, MakeCreedCommand(World, CivHandle, D->Id));
-					if (R.bOk) { C.bEnabled = true; } else { C.Why = R.Text; }
-				}
-				L.Choices.Add(MoveTemp(C));
+				const FCommandResult R = XWCommand::Check(World, MakeMethodCommand(World, CivHandle, D.Id));
+				if (R.bOk) { C.bEnabled = true; } else { C.Why = R.Text; }
 			}
-			Out.Creeds.Add(MoveTemp(L));
+			Group->Choices.Add(MoveTemp(C));
 		}
+		if (Out.Methods.Num() == 0) { Out.Notice = XWText::Str(TEXT("PolicyPanel.MethodNone")); }
 	}
 }
 
@@ -229,7 +216,7 @@ void SXWPolicyPanel::Construct(const FArguments& InArgs)
 	OnClose = InArgs._OnClose;
 	OnPage = InArgs._OnPage;
 	OnRegime = InArgs._OnRegime;
-	OnCreed = InArgs._OnCreed;
+	OnMethod = InArgs._OnMethod;
 	TFunction<const FXWPolicyPanelData*()> Get = DataGetter;
 
 	ChildSlot
@@ -297,7 +284,7 @@ void SXWPolicyPanel::Rebuild()
 	BuiltSignature = D ? D->Signature() : FString();
 	if (!D || !D->bValid) { return; }
 
-	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabPolity"), TEXT("PolicyPanel.TabFaith"), TEXT("PolicyPanel.TabCreeds") };
+	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabPolity"), TEXT("PolicyPanel.TabFaith"), TEXT("PolicyPanel.TabMethods") };
 	for (int32 T = 0; T < UE_ARRAY_COUNT(Tabs); ++T)
 	{
 		TabRow->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 6.0f, 0.0f)
@@ -355,17 +342,17 @@ void SXWPolicyPanel::Rebuild()
 	{
 		for (int32 I = 0; I < D->Regimes.Num(); ++I) { Card(D->Regimes[I], [this, I]() { OnRegime.ExecuteIfBound(I); }); }
 	}
-	else   // 信条页（E-3c）
+	else   // 方略与教义页（5c）
 	{
-		for (int32 L = 0; L < D->Creeds.Num(); ++L)
+		for (int32 L = 0; L < D->Methods.Num(); ++L)
 		{
-			const FXWCreedLayerView& Layer = D->Creeds[L];
+			const FXWMethodGroupView& Layer = D->Methods[L];
 			Body->AddSlot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 4.0f)
 			[
 				SNew(STextBlock).Text(FText::FromString(Layer.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true))
 				.ColorAndOpacity(Layer.bUnlocked ? XWColors::Gold : XWColors::PaperDim).AutoWrapText(true)
 			];
-			for (int32 I = 0; I < Layer.Choices.Num(); ++I) { Card(Layer.Choices[I], [this, L, I]() { OnCreed.ExecuteIfBound(L, I); }); }
+			for (int32 I = 0; I < Layer.Choices.Num(); ++I) { Card(Layer.Choices[I], [this, L, I]() { OnMethod.ExecuteIfBound(L, I); }); }
 		}
 	}
 }

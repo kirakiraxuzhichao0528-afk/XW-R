@@ -27,7 +27,7 @@ struct FXWTopBarData
 	/** 「政令」按钮上的字（玩家介入 E-3b）：可免费换 / 有空槽时写出来 */
 	FString Policy;
 	/** 「信条」按钮上的字（玩家介入 E-3c）：有能选的写「信条：可选」 */
-	FString Creed;
+	FString Method;
 };
 
 namespace XWTopBar
@@ -54,7 +54,7 @@ public:
 		SLATE_EVENT(FOnXWOpenStarChart, OnOpenStarChart)
 		SLATE_EVENT(FSimpleDelegate, OnOpenOracle)
 		SLATE_EVENT(FSimpleDelegate, OnOpenPolicy)
-		SLATE_EVENT(FSimpleDelegate, OnOpenCreed)
+		SLATE_EVENT(FSimpleDelegate, OnOpenMethod)
 		/** 「报纸」按钮（E-10）：打开最新一期 */
 		SLATE_EVENT(FSimpleDelegate, OnOpenNewspaper)
 	SLATE_END_ARGS()
@@ -66,6 +66,6 @@ private:
 	FOnXWOpenStarChart OnOpenStarChart;
 	FSimpleDelegate OnOpenOracle;
 	FSimpleDelegate OnOpenPolicy;
-	FSimpleDelegate OnOpenCreed;
+	FSimpleDelegate OnOpenMethod;
 	FSimpleDelegate OnOpenNewspaper;
 };

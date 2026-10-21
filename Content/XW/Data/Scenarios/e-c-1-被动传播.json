@@ -1,8 +1,9 @@
 {
- "Name": "e-c-1 被动传播：首都（圣城 4）对 10 格内别文明的城几率 4%，掷 0.03 中、转一个；普通城（1）几率 1%，掷 0.03 不中；超过 10 格不施压；两边对施",
- "Systems": ["YOG.Faith"],
+ "Name": "e-c-1 被动传播（5c 不掷骰）：每回合每点压力给城里不信这位神的人加 1 点信仰度——首都（圣城 4）对 10 格内的城加约 4，普通城（1）约 1，超过 10 格不施压，两边对施；信仰度加到 50 而且最高就改信",
+ "Systems": [
+  "YOG.Faith"
+ ],
  "Civs": 2,
- "PassiveRoll": 0.03,
  "Cities": [
   {
    "Name": "乙都",
@@ -109,9 +110,26 @@
    "Civ": 0,
    "InCity": "甲二",
    "Faith": 0
+  },
+  {
+   "Id": "甲无",
+   "Civ": 0,
+   "InCity": "甲城",
+   "Faith": -1
   }
  ],
  "Steps": [
+  {
+   "Do": "SetFaith",
+   "Who": "甲无",
+   "Civ": 1,
+   "Degree": 49
+  },
+  {
+   "Check": "Faith",
+   "Who": "甲无",
+   "Civ": -1
+  },
   {
    "Check": "CityFaith",
    "City": "甲城",
@@ -119,46 +137,48 @@
    "Majority": true
   },
   {
-   "Check": "CityFaith",
-   "City": "甲城",
-   "Civ": 1,
-   "Count": 0
-  },
-  {
    "Do": "EndTurn"
   },
   {
-   "Check": "CityFaith",
-   "City": "甲城",
+   "Check": "FaithDegree",
+   "Who": "甲1",
    "Civ": 1,
-   "Count": 1
+   "AtLeast": 2,
+   "AtMost": 8.1
   },
   {
-   "Check": "CityFaith",
-   "City": "乙都",
+   "Check": "FaithDegree",
+   "Who": "乙1",
    "Civ": 0,
-   "Count": 1
+   "AtLeast": 2,
+   "AtMost": 8.1
   },
   {
-   "Check": "CityFaith",
-   "City": "甲二",
+   "Check": "FaithDegree",
+   "Who": "丁1",
    "Civ": 1,
-   "Count": 0
+   "AtLeast": 0.5,
+   "AtMost": 2.1
   },
   {
-   "Check": "CityFaith",
-   "City": "乙二",
+   "Check": "FaithDegree",
+   "Who": "丙1",
    "Civ": 0,
-   "Count": 0
+   "AtLeast": 0.5,
+   "AtMost": 2.1
   },
   {
-   "Do": "EndTurn"
+   "Check": "Faith",
+   "Who": "甲无",
+   "Civ": 1
   },
   {
-   "Check": "CityFaith",
-   "City": "甲城",
-   "Civ": 1,
-   "Count": 2
+   "Check": "Faith",
+   "Who": "甲1",
+   "Civ": 0
+  },
+  {
+   "Check": "Conservation"
   }
  ],
  "CivSetup": [

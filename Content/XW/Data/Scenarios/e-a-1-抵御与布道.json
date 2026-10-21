@@ -1,6 +1,8 @@
 {
- "Name": "e-a-1 守信 = 序列曲线（凡人 10、初阶 25、中阶 50）× 信仰度 ÷ 60（刚改信 60 就是曲线；没信仰按 30，重做落地 1h），城主 ×2；布道 = 有效智力（含装备加值）",
- "Systems": ["YOG.Faith"],
+ "Name": "e-a-1 抵御外神与布道（5c 守信删掉）：别人加给他的信仰度除以抵御——平常 1（序列不再加成），城主 ×2；布道 = 有效智力（含装备加值）",
+ "Systems": [
+  "YOG.Faith"
+ ],
  "Civs": 2,
  "Cities": [
   {
@@ -93,24 +95,24 @@
  ],
  "Steps": [
   {
-   "Check": "Keep",
+   "Check": "Resist",
    "Who": "凡",
-   "Is": 10
+   "Is": 1
   },
   {
-   "Check": "Keep",
+   "Check": "Resist",
    "Who": "初",
-   "Is": 25
+   "Is": 1
   },
   {
-   "Check": "Keep",
+   "Check": "Resist",
    "Who": "中",
-   "Is": 50
+   "Is": 1
   },
   {
-   "Check": "Keep",
+   "Check": "Resist",
    "Who": "无",
-   "Is": 5
+   "Is": 1
   },
   {
    "Do": "Governor",
@@ -118,9 +120,9 @@
    "Who": "主"
   },
   {
-   "Check": "Keep",
+   "Check": "Resist",
    "Who": "主",
-   "Is": 20
+   "Is": 2
   },
   {
    "Check": "Preach",

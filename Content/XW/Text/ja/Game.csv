@@ -75,10 +75,10 @@ Demo.CivPerson,「{Civ}」の「{Name}」
 Demo.Coastal,海に面する
 Demo.ConfirmDo,決定
 Demo.CraftQueued,鍛造：登録した（{Item}）
-Demo.CreedConfirm,「{Name}」を選ぶ？この段の残り二つは今後選べなくなる。
-Demo.CreedOk,選ぶ
-Demo.CreedTitle,この信条を選ぶ？
-Demo.CreedWhat,信条「{Name}」
+Demo.MethodConfirm,「{Name}」を選ぶ？この時代のうちは変えられず、次の時代になれば替えられる。
+Demo.MethodOk,選ぶ
+Demo.MethodTitle,これを選ぶ？
+Demo.MethodWhat,「{Name}」
 Demo.DealDone,「{Civ}」と取引成立
 Demo.DealRejected,相手はこの取引を断った。「この取引をもっと公平に」を押せば、相手の望みがわかる
 Demo.DefaultCapitalName,ヨグの都
@@ -97,7 +97,7 @@ Demo.FreshWater,淡水に面する
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,パネルかマス選択モードが開いているため、ショートカットは効かない
 Demo.HotkeyCapital,首都「{City}」を選択
-Demo.HotkeyCreeds,信条ページを開く
+Demo.HotkeyMethods,方略と教義のページを開く
 Demo.HotkeyDiplo,外交を開く：{Civ}
 Demo.HotkeyDiploBlocked,外交パネルは今は開けない
 Demo.HotkeyIdle,「{Name}」を選択（命令待ち {Count} 人中 {Index} 人目）

@@ -28,9 +28,9 @@
    },
    {
     "Type": "Decision",
-    "Decision": "Creeds",
+    "Decision": "Methods",
     "Children": [
-     {"Type": "Action", "Leaf": "Creeds"}
+     {"Type": "Action", "Leaf": "Methods"}
     ]
    },
    {

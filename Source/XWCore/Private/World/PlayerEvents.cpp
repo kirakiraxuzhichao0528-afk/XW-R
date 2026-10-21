@@ -10,7 +10,7 @@
 #include "Progress/ProgressTypes.h"
 #include "Story/StoryEngine.h"
 #include "World/BattleZones.h"
-#include "World/Creeds.h"
+#include "World/Regime.h"
 #include "World/Observation.h"
 #include "World/Rules.h"
 #include "World/Diplomacy.h"
@@ -279,9 +279,9 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, H);
 		if (Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Promote; })) { Out.Add(ForPerson(World, TEXT("Promote"), H)); }
 	}
-	for (const FCreedDef& Def : XWCreeds::GetAll())
+	for (const FRegimeMethodDef& Def : XWRegime::GetMethods())   // 有一组空着、又有能选的（5c：方略与教义）
 	{
-		if (XWCreeds::CanChoose(World, Civ, Def.Id) == ECreedResult::Ok) { Out.Add(Make(TEXT("Creed"), FString())); break; }
+		if (!XWRegime::GetChosenInGroup(World, Civ, Def) && XWRegime::CanChooseMethod(World, Civ, Def.Id) == ERegimeMethodResult::Ok) { Out.Add(Make(TEXT("Method"), FString())); break; }
 	}
 
 	// 亚当还能孕育（C-4）：开局那一个生过之后的机会，只提醒、攒着不过期

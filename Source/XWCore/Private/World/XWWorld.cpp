@@ -15,7 +15,6 @@
 #include "World/MoveOrders.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
-#include "World/Creeds.h"
 
 #include "World/CityDefense.h"
 
@@ -1754,12 +1753,6 @@ float FXWWorld::ComputeCityHousing(FCityHandle CityHandle) const
 		+ GetCityImprovementHousing(CityHandle)
 		+ XWWonder::GetCityHousing(*this, CityHandle);   // 构筑神迹（2026-09-26）
 
-	// 万神殿信条（ER-6-11f b2）：门扉每城 +；近水而居 临水的城 +（市中心挨着海岸 / 湖泊 / 河流）
-	Housing += XWCreeds::GetEffect(*this, CityData->Civilization, TEXT("CityHousing"));
-	if (const float Water = XWCreeds::GetEffect(*this, CityData->Civilization, TEXT("WaterCityHousing")); Water != 0.0f && IsCityByWater(CityHandle))
-	{
-		Housing += Water;
-	}
 	return Housing;
 }
 
@@ -1873,6 +1866,19 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	//      ⭐ 但产出结算里一次都没提到它，上岗是**纯亏**。
 	//      ⚠️ 而这种错**不报错**：只是"派人上岗好像没什么用"。
 	Total += XWSpecialist::GetCityYields(Districts, City, SpecialistParams);
+	{
+		int32 Working = 0;   // 在岗专家（与上面同口径：不超过槽位）
+		TArray<FDistrictHandle> Ds;
+		Districts.GetDistrictsOf(City, Ds);
+		for (FDistrictHandle D : Ds)
+		{
+			if (const FDistrict* District = Districts.Find(D)) { Working += FMath::Min(District->Specialists.Num(), Districts.GetSpecialistSlots(D)); }
+		}
+		for (int32 Y = 0; Working > 0 && Y < (int32)EYieldType::Num; ++Y)   // 效果骨架：每个专家的产出（教义 · 梦见石城的匠人，5c）
+		{
+			Total.Values[Y] += Working * XWModifiers::Apply(*this, FModifierTarget::OfCity(City), FName(*(FString(TEXT("SpecialistYield.")) + GetYieldId((EYieldType)Y))), 0.0f);
+		}
+	}
 
 	// --- 政体给君主、城主的加成（5b：体制表；按城主四维缩放、城主空缺就没有）。唯一出口是 `XWGovernor::SumCityEffect` ---
 	for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
@@ -1880,47 +1886,17 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		Total.Values[Axis] += XWGovernor::SumCityEffect(City, ELordEffectType::CityYield, *this, (EYieldType)Axis);
 	}
 
-	// --- 万神殿信条 · A 产出（ER-6-11f b1）：在安宁度、忠诚度的百分比之前加 ---
-	if (const FCity* CreedCity = Cities.Find(City))
+	// --- 有人干活的格从效果骨架拿的格产出（5c：本神教义「海岸、湖泊格 +食物」这类，提供方是体制的方略与教义）---
+	//   地块自己的产出（地形、改良、改良表的 Effects）在 `FYieldTable::ComputeTileYields` 里已经算了；这里只加提供方给格的条目
+	if (const FCity* WorkedCity = Cities.Find(City))
 	{
-		const FCivilizationHandle CreedCiv = CreedCity->Civilization;
-		auto Effect = [this, CreedCiv](const TCHAR* Name) { return XWCreeds::GetEffect(*this, CreedCiv, Name); };
-		auto HasDistrict = [this, City](EDistrictType Type)
+		for (const TPair<FPersonHandle, int32>& Assignment : WorkedCity->WorkAssignments)   // 有人干活的格（名单序，确定性）
 		{
-			TArray<FDistrictHandle> Handles;
-			Districts.GetDistrictsOf(City, Handles);
-			for (FDistrictHandle H : Handles) { const FDistrict* D = Districts.Find(H); if (D && D->Type == Type) { return true; } }
-			return false;
-		};
-		if (const float V = Effect(TEXT("HolySiteFaith")); V != 0.0f && HasDistrict(EDistrictType::HolySite)) { Total.Add(EYieldType::Faith, V); }
-		if (const float V = Effect(TEXT("CampusScience")); V != 0.0f && HasDistrict(EDistrictType::Campus)) { Total.Add(EYieldType::Science, V); }
-		Total.Add(EYieldType::Food, Effect(TEXT("CityFood")));
-		Total.Add(EYieldType::Culture, Effect(TEXT("CityCulture")));          // 信条 · 不可名状（ER-6-11g d）
-		Total.Add(EYieldType::Production, Effect(TEXT("CityProduction")));    // 信条 · 不熄
-		if (const float V = Effect(TEXT("WaterCityFood")); V != 0.0f && IsCityByWater(City)) { Total.Add(EYieldType::Food, V); }   // 信条 · 渔获
-		if (CreedCity->bIsCapital)
-		{
-			Total.Add(EYieldType::Culture, Effect(TEXT("CapitalCulture")));
-			if (const float V = Effect(TEXT("CapitalAllYields")); V != 0.0f)
+			if (!GetGrid().IsValidIndex(Assignment.Value)) { continue; }
+			for (int32 Axis = 0; Axis < (int32)EYieldType::Num; ++Axis)
 			{
-				for (EYieldType Y : { EYieldType::Food, EYieldType::Production, EYieldType::Gold, EYieldType::Science, EYieldType::Culture, EYieldType::Faith }) { Total.Add(Y, V); }
-			}
-		}
-		const float WaterFood = Effect(TEXT("WaterTileFood"));
-		const float MineProd = Effect(TEXT("MineQuarryProduction"));
-		const float OpenProd = Effect(TEXT("PlainsGrasslandProduction"));   // 信条 · 开阔地（ER-6-11g d）
-		if (WaterFood != 0.0f || MineProd != 0.0f || OpenProd != 0.0f)
-		{
-			static const FName Mine(TEXT("Mine")), Quarry(TEXT("Quarry"));
-			for (const TPair<FPersonHandle, int32>& Assignment : CreedCity->WorkAssignments)   // 有人干活的格
-			{
-				if (!GetGrid().IsValidIndex(Assignment.Value)) { continue; }
-				const FTile& Tile = GetMap().GetTile(Assignment.Value);
-				if (Tile.Terrain == ETerrainType::Coast || Tile.Terrain == ETerrainType::Lake) { Total.Add(EYieldType::Food, WaterFood); }
-				if (Tile.Terrain == ETerrainType::Plains || Tile.Terrain == ETerrainType::Grassland) { Total.Add(EYieldType::Production, OpenProd); }
-				const FImprovementId Working = Tile.GetWorkingImprovement();   // 被破坏的不算
-				const FImprovementDef* Imp = Working.IsValid() ? XWImprovements::Find(Working) : nullptr;
-				if (XWImprovements::IsKind(Imp, Mine) || XWImprovements::IsKind(Imp, Quarry)) { Total.Add(EYieldType::Production, MineProd); }
+				Total.Values[Axis] += XWModifiers::Apply(*this, FModifierTarget::OfTile(Assignment.Value),
+					FName(*(FString(TEXT("TileYield.")) + GetYieldId((EYieldType)Axis))), 0.0f);
 			}
 		}
 	}
@@ -2360,8 +2336,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams, ReasonParams,
 			ExternalGrowth,
-			XWCreeds::GetEffect(*this, Cities.Find(CityHandle) ? Cities.Find(CityHandle)->Civilization : FCivilizationHandle(), TEXT("GrowthFoodPercent"))   // 信条 · 新生（ER-6-11f b1）
-				+ XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）
+			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）、教义 · 新生（5c）
 			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodKeepPct")).Percent,   // 效果骨架：蛇巢粮仓留一半（3d-7）
 			BearChild, TakeImmigrant, Newborn, bBorn, bImmigrant);
 		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
@@ -2598,18 +2573,11 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 			// 移动力上限按序列与有效敏捷重算（2026-10-03）；怪物、亚当（不能动）保持原样
 			if (!Person.IsMonster() && Handle != Adam) { Person.MaxMovement = ComputeMaxMovement(Person); }
 
-			// 信条 · 风的路径（ER-6-11g d）：本文明的人 +N，水上也加（先封顶 1 再加）
-			// 效果骨架 `Movement`（3d-7，猎风营：从本城出发的人 +1）一样加
-			const float CreedMove = XWCreeds::GetEffect(*this, Person.Civilization, TEXT("PersonMovement"))
-				+ (Person.IsMonster() ? 0.0f : XWModifiers::Get(*this, FModifierTarget::OfPerson(Handle), TEXT("Movement")).Apply(0.0f));
-			Person.MovementLeft = Person.MaxMovement + CreedMove;
+			// 效果骨架 `Movement`：猎风营（3d-7，从本城出发的人 +1）、教义 · 风的路径（5c，本文明的人 +1，水上也加）
+			const float BonusMove = Person.IsMonster() ? 0.0f : XWModifiers::Get(*this, FModifierTarget::OfPerson(Handle), TEXT("Movement")).Apply(0.0f);
+			Person.MovementLeft = Person.MaxMovement + BonusMove;
 			Person.AttacksLeft = CombatParams.AttacksPerTurn;   // ER-6-11d d1-b
 
-			// 本文明到过的最高序列（兜开局就带序列的人；晋升时 `PromotePerson` 已记；ER-6-11g d）
-			if (FCivilization* Civ = Entities.FindCivilization(Person.Civilization); Civ && Person.Rank > Civ->PeakRank && Person.Rank < ESequenceRank::God)
-			{
-				Civ->PeakRank = Person.Rank;
-			}
 
 			if (!Person.IsOnMap() || Person.Rank >= ESequenceRank::Angel) { return; }   // 城里的人、飞行的不管
 			const FTile& Tile = GetMap().GetTile(Person.TileIndex);
@@ -2617,7 +2585,7 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 			// ⭐ 2026-09-26（6-d）：回合开始人在水上，移动力只有 1
 			if (Tile.IsWater())
 			{
-				Person.MovementLeft = FMath::Min(Person.MaxMovement, 1.0f) + CreedMove;
+				Person.MovementLeft = FMath::Min(Person.MaxMovement, 1.0f) + BonusMove;
 				return;
 			}
 

@@ -14,7 +14,7 @@ flowchart TB
     YOG["YOG · 横2 · 犹格棋局<br/>13 个系统"]
     AGENT["AGENT · 横3 · 代行者<br/>10 个系统"]
   end
-  OUTER["OUTER · 竖 · 外神谱系<br/>4 个系统（注入见 OUTER/注入矩阵）"]
+  OUTER["OUTER · 竖 · 外神谱系<br/>3 个系统（注入见 OUTER/注入矩阵）"]
   BASE["BASE · 底座<br/>32 个系统"]
   DRIVE ~~~ Lines
   Lines ~~~ OUTER

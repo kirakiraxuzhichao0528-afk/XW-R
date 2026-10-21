@@ -409,9 +409,9 @@ PersonPanel.Unslot,外す
 PolicyPanel.Choose,これを選ぶ
 PolicyPanel.Chosen,選択済み
 PolicyPanel.Close,閉じる（Esc）
-PolicyPanel.CreedHeader,信条 · {God}の信条樹 · 国庫の信仰 {Faith}
+PolicyPanel.MethodHeader,方略と教義 · 自国の主神{God}
 PolicyPanel.CreedNoGod,文明に主神がいないので、信条を選べない
-PolicyPanel.CreedRule,各段三つから一つ。選んだら替えられない
+PolicyPanel.MethodRule,時代ごとに各組から一つ。時代の違うものは重なる。選んだものは次の時代になれば替えられる
 PolicyPanel.Current,現行
 PolicyPanel.FaithProgress,国庫の信仰 {Faith} / {Need}
 PolicyPanel.LayerChosen,この段は「{Creed}」を選択済み
@@ -422,9 +422,9 @@ PolicyPanel.LayerTitle,段 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.NeedResearch,先に「{Node}」の研究が必要
 PolicyPanel.NoCovenant,契約の神啓をまだ研究していない
 PolicyPanel.RankNotReached,自国でまだ誰も達していない
-PolicyPanel.TabCreeds,信条
-PolicyPanel.TopCreed,信条
-PolicyPanel.TopCreedAvailable,信条：選べる
+PolicyPanel.TabMethods,方略と教義
+PolicyPanel.TopMethod,教義
+PolicyPanel.TopMethodAvailable,教義：選べる
 PolicyPanel.Unlocked,解放済み
 PromotePanel.Appeasements,鎮め物
 PromotePanel.BonusLater,（鎮め物を選ぶと表示）
@@ -567,9 +567,9 @@ CityPanel.Group.LowestMorale,士気の低い人
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
 CityPanel.MoraleEffect,この段階：全産出 ×{All} · 食料以外 ×{NonFood} · 人口増加 ×{Growth} · 狂える者の出現率 {Rogue}% · 帰属意識 毎年 {Identity}
 CityPanel.MoraleAmenitiesHead,設備（毎年、住民に喜び）
-CityPanel.MoraleAmenities,珍品 {Luxuries} · 建物 {Buildings} · 投射 {Ranged} · 構築神跡 {Wonders} · 信条 {Creeds} · 神跡 {Landmarks} · 祈願 {Rituals}
+CityPanel.MoraleAmenities,珍品 {Luxuries} · 建物と教義 {Buildings} · 投射 {Ranged} · 構築神跡 {Wonders} · 神跡 {Landmarks} · 祈願 {Rituals}
 CityPanel.MoraleJoy,合計 {Total} ÷ 必要 {Required} → 毎年ひとりあたり喜び +{Joy}
-CityPanel.MoraleCare,自国の配慮（毎年の帰属意識）{Total}：建物 {Buildings} · 政令 {Governance} · 信条 {Creeds} · 信仰の動揺 {Unrest}
+CityPanel.MoraleCare,自国の配慮（毎年の帰属意識）{Total}：建物と教義 {Buildings} · 政体 {Governance} · 信仰の動揺 {Unrest}
 CityPanel.MoralePoll,離反：いま投票すれば「{Civ}」へ {Share}%（{Line}% を超えると離反）
 CityPanel.MoraleNoPoll,離反：他国に傾く者はいない
 CityPanel.MoraleGarrison,駐屯と抵抗：自国の人 {People} · 他国に傾く者 {Leaning} · 抵抗者 {Resisters} · 駐屯の強さ {Strength} · 産出 {Yield}%
@@ -603,3 +603,9 @@ PolicyPanel.SeatHead,教首：{Office}
 PolicyPanel.Adopt,採用
 PolicyPanel.NeedEra,世界が{Era}に入ると開放
 StarChart.UnlockRegime,{Kind}：{Summary}
+# 方略と教義のページ（第 5 步 5c）
+PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
+PolicyPanel.Doctrine,教義
+PolicyPanel.Method,方略
+PolicyPanel.MethodChosen,「{Name}」を選択済み
+PolicyPanel.MethodNone,まだ選べる方略・教義がない（教義はまず宗教体制が必要）

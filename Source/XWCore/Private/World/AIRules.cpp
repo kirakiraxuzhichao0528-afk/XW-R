@@ -7,7 +7,6 @@
 #include "Misc/DefaultValueHelper.h"
 #include "Entity/DistrictTypes.h"
 #include "Progress/ProgressTypes.h"
-#include "World/Creeds.h"
 #include "World/YieldTypes.h"
 #include "Core/XWText.h"
 
@@ -22,7 +21,7 @@ namespace
 	TMap<FString, TMap<FName, float>>& Storage() { static TMap<FString, TMap<FName, float>> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 
-	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("YieldWeight"), TEXT("DistrictPriority"), TEXT("CreedDirection"), TEXT("Threshold"), TEXT("RegimeLean") };
+	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("YieldWeight"), TEXT("DistrictPriority"), TEXT("Threshold"), TEXT("RegimeLean") };
 	const TCHAR* const Thresholds[] = { TEXT("PeaceWarWeariness"), TEXT("DelegationGoldReserve"), TEXT("RepairScore"), TEXT("WonderScore"), TEXT("HousingTightWeight"),
 		TEXT("HousingLooseWeight"), TEXT("WallBonus"), TEXT("ProjectReserveMultiple"), TEXT("BuyTileGoldReserve"), TEXT("BuyTileMinScore"), TEXT("ResourceBonus"), TEXT("PurgeMaxRatio"),
 		TEXT("OutworkPopulationRatio"), TEXT("MinStayInCity"), TEXT("RetreatEnemyDistance"), TEXT("ImproveMinGain"), TEXT("WorkedTileBonus"), TEXT("BuildersPerCity"), TEXT("JobMaxWait"),
@@ -70,12 +69,6 @@ namespace
 				bool bDistrict = false;
 				for (int32 D = 0; D < (int32)EDistrictType::Num; ++D) { if (Key == GetDistrictTypeId((EDistrictType)D)) { bDistrict = true; } }
 				if (!bDistrict) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not a district Id: ") + Key); continue; }
-			}
-			if (Kind == TEXT("CreedDirection"))
-			{
-				bool bDirection = false;
-				for (int32 D = 0; D < (int32)ECreedDirection::Num; ++D) { if (Key == GetCreedDirectionId((ECreedDirection)D)) { bDirection = true; } }
-				if (!bDirection) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not a creed direction (Output / City / Faith): ") + Key); continue; }
 			}
 			if (Key.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is empty")); continue; }
 			TMap<FName, float>& Section = Out.FindOrAdd(Kind);

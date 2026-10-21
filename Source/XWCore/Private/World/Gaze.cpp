@@ -10,6 +10,7 @@
 #include "World/Chronicle.h"
 #include "World/Interests.h"
 #include "World/Kin.h"
+#include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/Serenity.h"
 #include "World/SkillEffects.h"
@@ -374,6 +375,12 @@ namespace
 	void AddGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person, int32 Interest, float Delta)
 	{
 		if (Delta <= 0.0f) { return; }
+		const FPerson* P = World.GetEntities().FindPerson(Person);
+		const FCivilization* Civ = P ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
+		if (Civ && Civ->PrimaryGod == God)   // 被本国主神注视（效果骨架：教义 · 天球之乐，5c）
+		{
+			Delta *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OwnGodGazePct")).Percent / 100.0f;
+		}
 		const FInterestDef* Def = XWInterests::Get(Interest);
 		FRelationWriteOptions Options;
 		Options.Reason = Def ? Def->Id : NAME_None;

@@ -90,7 +90,7 @@ enum class ECommandVerb : uint8
 
 	// --- 文明 ---
 	SetResearch,     // 选研究：Id（节点）
-	ChooseCreed,     // 选信条：Id
+	ChooseMethod,    // 选方略 / 教义：Id（`RegimeMethods.csv`；5c 取代选信条）
 	PrioritizeBlueprint, // 先解开哪张术式图纸：Id
 	Guard,           // 宣布戒备：TargetCiv
 	LiftGuard,       // 解除戒备：TargetCiv

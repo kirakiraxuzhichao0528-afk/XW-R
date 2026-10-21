@@ -416,9 +416,9 @@ PersonPanel.Unslot,卸
 PolicyPanel.Choose,选这条
 PolicyPanel.Chosen,已选
 PolicyPanel.Close,关闭（Esc）
-PolicyPanel.CreedHeader,信条 · {God}的信条树 · 国库信仰 {Faith}
+PolicyPanel.MethodHeader,方略与教义 · 本国主神{God}
 PolicyPanel.CreedNoGod,文明没有主神，点不了信条
-PolicyPanel.CreedRule,每层三选一，选定不能换
+PolicyPanel.MethodRule,每个时代每一组选一条，不同时代的叠加；选过的到下一个时代才能改
 PolicyPanel.Current,现行
 PolicyPanel.FaithProgress,国库信仰 {Faith} / {Need}
 PolicyPanel.LayerChosen,这一层已选「{Creed}」
@@ -429,9 +429,9 @@ PolicyPanel.LayerTitle,层 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.NeedResearch,要先研究「{Node}」
 PolicyPanel.NoCovenant,还没研究契约神启
 PolicyPanel.RankNotReached,本国还没人到过
-PolicyPanel.TabCreeds,信条
-PolicyPanel.TopCreed,信条
-PolicyPanel.TopCreedAvailable,信条：可选
+PolicyPanel.TabMethods,方略与教义
+PolicyPanel.TopMethod,教义
+PolicyPanel.TopMethodAvailable,教义：可选
 PolicyPanel.Unlocked,已解锁
 
 PromotePanel.Appeasements,安抚物
@@ -577,9 +577,9 @@ CityPanel.Group.LowestMorale,心气最低的人
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立场 {Stances} · 心境 {Moods}
 CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非食物产出 ×{NonFood} · 人口增长 ×{Growth} · 失控几率 {Rogue}% · 认同每年 {Identity}
 CityPanel.MoraleAmenitiesHead,设施来源（每年给市民喜悦）
-CityPanel.MoraleAmenities,奇珍 {Luxuries} · 建筑 {Buildings} · 投射 {Ranged} · 构筑神迹 {Wonders} · 信条 {Creeds} · 神迹 {Landmarks} · 祈愿 {Rituals}
+CityPanel.MoraleAmenities,奇珍 {Luxuries} · 建筑与教义 {Buildings} · 投射 {Ranged} · 构筑神迹 {Wonders} · 神迹 {Landmarks} · 祈愿 {Rituals}
 CityPanel.MoraleJoy,合计 {Total} ÷ 需要 {Required} → 每年每人喜悦 +{Joy}
-CityPanel.MoraleCare,本国的照料（每年认同）{Total}：建筑 {Buildings} · 政令 {Governance} · 信条 {Creeds} · 信仰动荡 {Unrest}
+CityPanel.MoraleCare,本国的照料（每年认同）{Total}：建筑与教义 {Buildings} · 政体 {Governance} · 信仰动荡 {Unrest}
 CityPanel.MoralePoll,倒戈：现在投票倒向「{Civ}」{Share}%（过 {Line}% 就倒戈）
 CityPanel.MoraleNoPoll,倒戈：没人倒向别国
 CityPanel.MoraleGarrison,驻军与抵抗：本国的人 {People} · 心向别国 {Leaning} · 抵抗者 {Resisters} · 驻军强度 {Strength} · 产出 {Yield}%
@@ -613,3 +613,9 @@ PolicyPanel.SeatHead,教首：{Office}
 PolicyPanel.Adopt,采用
 PolicyPanel.NeedEra,世界进入{Era}后开放
 StarChart.UnlockRegime,{Kind}：{Summary}
+# 方略与教义页（第 5 步 5c）
+PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
+PolicyPanel.Doctrine,教义
+PolicyPanel.Method,方略
+PolicyPanel.MethodChosen,已选「{Name}」
+PolicyPanel.MethodNone,还没有能选的方略或教义（教义要先有宗教体制）

@@ -1,4 +1,4 @@
-﻿# 规则兜底的权重与阈值（AI 第 c 步起）。规则见 docs/基地/1-规格/14-AI与指令.md「规则兜底」。Kind 与 Key 都写英文 Id（日语版 T-1b）。Kind：ResearchUnlock 研究解锁（Key 填解锁种类 Id：District / Building / Improvement / Unit / Regime / SequenceRank / Other / Project / Wonder / Equipment）、ResearchBonus 研究加分（Key 填解锁的 Id，在种类分之外再加）、YieldWeight 产出权重（Key 填产出 Id）、DistrictPriority 排产区域（Key 填区域 Id：HolySite 等）、CreedDirection 信条方向（Key 填 Output / City / Faith）、Threshold 阈值（Key 见下，Note 写了中文含义）、RegimeLean 挑体制（Key 填「体制 Id.因素」，因素是君主的四维 Strength / Endurance / Intelligence / Agility 或八维 Ni / Ne / Si / Se / Ti / Te / Fi / Fe；分 = 权重 × 四维 ÷ 12 或八维 ÷ 50 之和，第 5 步 5b）。各文明第一版都用这一份（用户 2026-10-04 定）
+﻿# 规则兜底的权重与阈值（AI 第 c 步起）。规则见 docs/基地/1-规格/14-AI与指令.md「规则兜底」。Kind 与 Key 都写英文 Id（日语版 T-1b）。Kind：ResearchUnlock 研究解锁（Key 填解锁种类 Id：District / Building / Improvement / Unit / Regime / SequenceRank / Other / Project / Wonder / Equipment）、ResearchBonus 研究加分（Key 填解锁的 Id，在种类分之外再加）、YieldWeight 产出权重（Key 填产出 Id）、DistrictPriority 排产区域（Key 填区域 Id：HolySite 等）、Threshold 阈值（Key 见下，Note 写了中文含义）、RegimeLean 挑体制（Key 填「体制 Id.因素」，因素是君主的四维 Strength / Endurance / Intelligence / Agility 或八维 Ni / Ne / Si / Se / Ti / Te / Fi / Fe；分 = 权重 × 四维 ÷ 12 或八维 ÷ 50 之和，第 5 步 5b）。各文明第一版都用这一份（用户 2026-10-04 定）
 Kind,Key,Value,Note
 ResearchUnlock,District,3,研究：解锁一种区域
 ResearchUnlock,Regime,3,研究：解锁一种体制（政体或宗教体制）
@@ -11,9 +11,6 @@ ResearchUnlock,Equipment,1,研究：解锁一种装备
 ResearchUnlock,Other,1,研究：解锁一条规则或能力
 ResearchUnlock,Unit,0,研究：本作没有可生产的单位
 ResearchBonus,FoundMoreCities,5,研究：「律令」解锁多建城，另加
-CreedDirection,Output,1,王：选信条时每个方向的分（同层三条里取分最高的，同分按 产出 > 城市 > 信仰）
-CreedDirection,City,1,同上
-CreedDirection,Faith,1,同上
 Threshold,PeaceWarWeariness,12,外交：本国厌战（本国的人悲痛 + 绝望的平均，重做落地 1g-2）到这条线就提议和、同意对方的议和。2026-10-18 用户定乙：开战与打仗本身只让绝望稳定在 10 左右，要阵亡多、悲痛上来才过线（打得惨才想停）
 Threshold,DelegationGoldReserve,30,外交：派完代表团国库至少留多少金币
 YieldWeight,Food,2,城主：排产、买地给产出打分的权重（c4 起市民分配、扩边也用这一套）

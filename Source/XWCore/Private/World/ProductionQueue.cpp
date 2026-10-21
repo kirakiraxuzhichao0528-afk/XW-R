@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ProductionQueue.h"
-#include "World/Creeds.h"
 #include "Core/XWParams.h"
 #include "World/LandmarkTypes.h"
 
@@ -274,7 +273,7 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 EProductionResult Enqueue(FCityHandle CityHandle, const FProductionItem& Item,
 	FCityRegistry& Cities, const FDistrictRegistry& Districts,
 	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-	const FEntityRegistry& Entities, const FProgressTreeSet& Trees)
+	const FEntityRegistry& Entities, const FProgressTreeSet& Trees, float BuildingCostPercent)
 {
 	const EProductionResult Result = CanEnqueue(CityHandle, Item, Cities,
 		Districts, Map, Grid, Params, Entities, Trees);
@@ -286,10 +285,9 @@ EProductionResult Enqueue(FCityHandle CityHandle, const FProductionItem& Item,
 	// ⚠️ 单队列 —— 加在末尾，不插队
 	FCity* City = Cities.Find(CityHandle);
 	FProductionItem& Added = City->ProductionQueue.Add_GetRef(Item);
-	if (Added.Type == EProductionItemType::Building)   // 信条 · 炉城：入队时定价，已在队里的不改（ER-6-11g d）
+	if (Added.Type == EProductionItemType::Building)   // 教义 · 炉城（5c，效果骨架 BuildingCostPct，由调用方取）：入队时定价，已在队里的不改
 	{
-		const float Percent = XWCreeds::GetEffect(Entities, City->Civilization, TEXT("BuildingCostPercent"));
-		Added.ProductionCost *= FMath::Max(0.0f, 1.0f + Percent / 100.0f);
+		Added.ProductionCost *= FMath::Max(0.0f, 1.0f + BuildingCostPercent / 100.0f);
 	}
 	return EProductionResult::Ok;
 }

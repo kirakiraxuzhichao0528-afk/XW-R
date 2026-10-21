@@ -335,115 +335,43 @@ Monsters.Monster.RootPython.Name,缠根蟒
 Monsters.Monster.BroodMother.Name,巢母
 Monsters.Monster.BarrowWarden.Name,守墓者
 
-# PantheonCreeds.csv
-PantheonCreeds.Creed.Slumber.1A.Name,梦呓
-PantheonCreeds.Creed.Slumber.1A.Description,有圣所的城 +1 信仰
-PantheonCreeds.Creed.Slumber.1B.Name,安眠
-PantheonCreeds.Creed.Slumber.1B.Description,每座城安宁度 +1
-PantheonCreeds.Creed.Slumber.1C.Name,低语成梦
-PantheonCreeds.Creed.Slumber.1C.Description,本文明的人布道 +10%
-PantheonCreeds.Creed.Slumber.2A.Name,海床的馈赠
-PantheonCreeds.Creed.Slumber.2A.Description,有人干活的海岸、湖泊格 +1 食物
-PantheonCreeds.Creed.Slumber.2B.Name,不醒之夜
-PantheonCreeds.Creed.Slumber.2B.Description,每座城安宁度 +2，人口增长所需食物 +10%
-PantheonCreeds.Creed.Slumber.2C.Name,梦的渗透
-PantheonCreeds.Creed.Slumber.2C.Description,本文明的人布道 +15%
-PantheonCreeds.Creed.Yellow.1A.Name,传诵
-PantheonCreeds.Creed.Yellow.1A.Description,首都 +2 文化
-PantheonCreeds.Creed.Yellow.1B.Name,黄衣之下
-PantheonCreeds.Creed.Yellow.1B.Description,每座城的人对本国认同每年 +2
-PantheonCreeds.Creed.Yellow.1C.Name,一个名字
-PantheonCreeds.Creed.Yellow.1C.Description,本国城被动传播权重 +0.5
-PantheonCreeds.Creed.Yellow.2A.Name,不可名状
-PantheonCreeds.Creed.Yellow.2A.Description,每座城 +1 文化
-PantheonCreeds.Creed.Yellow.2B.Name,戏台
-PantheonCreeds.Creed.Yellow.2B.Description,有圣所的城安宁度 +1
-PantheonCreeds.Creed.Yellow.2C.Name,念出口
-PantheonCreeds.Creed.Yellow.2C.Description,本国城被动传播权重 +1
-PantheonCreeds.Creed.Deep.1A.Name,浅滩
-PantheonCreeds.Creed.Deep.1A.Description,海岸、湖泊格 +1 食物
-PantheonCreeds.Creed.Deep.1B.Name,近水而居
-PantheonCreeds.Creed.Deep.1B.Description,临水（内城挨着海岸或湖泊）的城住房 +1
-PantheonCreeds.Creed.Deep.1C.Name,随波
-PantheonCreeds.Creed.Deep.1C.Description,临水的城被动传播权重 +1
-PantheonCreeds.Creed.Deep.2A.Name,渔获
-PantheonCreeds.Creed.Deep.2A.Description,临水的城 +1 食物
-PantheonCreeds.Creed.Deep.2B.Name,潮声
-PantheonCreeds.Creed.Deep.2B.Description,临水的城安宁度 +1
-PantheonCreeds.Creed.Deep.2C.Name,涨潮
-PantheonCreeds.Creed.Deep.2C.Description,临水的城被动传播半径 +2 格
-PantheonCreeds.Creed.Wind.1A.Name,顺风
-PantheonCreeds.Creed.Wind.1A.Description,每条商路 +1 金币
-PantheonCreeds.Creed.Wind.1B.Name,哨站
-PantheonCreeds.Creed.Wind.1B.Description,城界扩张所需文化 −15%
-PantheonCreeds.Creed.Wind.1C.Name,捎信
-PantheonCreeds.Creed.Wind.1C.Description,本国城被动传播半径 +2 格
-PantheonCreeds.Creed.Wind.2A.Name,风的路径
-PantheonCreeds.Creed.Wind.2A.Description,本文明的人移动力 +1（水上也加）
-PantheonCreeds.Creed.Wind.2B.Name,开阔地
-PantheonCreeds.Creed.Wind.2B.Description,有人干活的平原、草原格 +1 生产力
-PantheonCreeds.Creed.Wind.2C.Name,疾行
-PantheonCreeds.Creed.Wind.2C.Description,传教少 1 回合
-PantheonCreeds.Creed.Ember.1A.Name,炉火
-PantheonCreeds.Creed.Ember.1A.Description,矿坑、采石场 +1 生产力
-PantheonCreeds.Creed.Ember.1B.Name,暖屋
-PantheonCreeds.Creed.Ember.1B.Description,首都安宁度 +2
-PantheonCreeds.Creed.Ember.1C.Name,火种
-PantheonCreeds.Creed.Ember.1C.Description,传教只要 2 回合
-PantheonCreeds.Creed.Ember.2A.Name,不熄
-PantheonCreeds.Creed.Ember.2A.Description,每座城 +1 生产力
-PantheonCreeds.Creed.Ember.2B.Name,炉城
-PantheonCreeds.Creed.Ember.2B.Description,建筑所需生产力 −10%（入队时定价）
-PantheonCreeds.Creed.Ember.2C.Name,引燃
-PantheonCreeds.Creed.Ember.2C.Description,本文明的人布道 +15%
-PantheonCreeds.Creed.Torpor.1A.Name,冰窖
-PantheonCreeds.Creed.Torpor.1A.Description,每座城 +1 食物
-PantheonCreeds.Creed.Torpor.1B.Name,静默
-PantheonCreeds.Creed.Torpor.1B.Description,城在交战期间每回合合计恢复上限 +5
-PantheonCreeds.Creed.Torpor.1C.Name,缓行
-PantheonCreeds.Creed.Torpor.1C.Description,本国人守信 +10%
-PantheonCreeds.Creed.Torpor.2A.Name,凝滞
-PantheonCreeds.Creed.Torpor.2A.Description,每座城住房 +1
-PantheonCreeds.Creed.Torpor.2B.Name,无风之地
-PantheonCreeds.Creed.Torpor.2B.Description,每座城的人对本国认同每年 +4
-PantheonCreeds.Creed.Torpor.2C.Name,久候
-PantheonCreeds.Creed.Torpor.2C.Description,本文明的人守信 +15%
-PantheonCreeds.Creed.Scale.1A.Name,新生
-PantheonCreeds.Creed.Scale.1A.Description,人口增长所需食物 −10%
-PantheonCreeds.Creed.Scale.1B.Name,换皮
-PantheonCreeds.Creed.Scale.1B.Description,修复改良的生产力 −50%
-PantheonCreeds.Creed.Scale.1C.Name,蜕
-PantheonCreeds.Creed.Scale.1C.Description,本国神压力最大时，被动传播几率 ×1.5
-PantheonCreeds.Creed.Scale.2A.Name,鳞屑
-PantheonCreeds.Creed.Scale.2A.Description,每座城 +1 食物
-PantheonCreeds.Creed.Scale.2B.Name,重塑
-PantheonCreeds.Creed.Scale.2B.Description,城在交战期间每回合合计恢复上限 +5
-PantheonCreeds.Creed.Scale.2C.Name,换信
-PantheonCreeds.Creed.Scale.2C.Description,本国神压力最大时，被动传播几率再 +50%（与蜕相加）
-PantheonCreeds.Creed.Gaze.1A.Name,观测
-PantheonCreeds.Creed.Gaze.1A.Description,有秘学院的城 +1 科技
-PantheonCreeds.Creed.Gaze.1B.Name,石基
-PantheonCreeds.Creed.Gaze.1B.Description,城墙减伤 +5 个百分点
-PantheonCreeds.Creed.Gaze.1C.Name,注视
-PantheonCreeds.Creed.Gaze.1C.Description,传教被打断不清零（保留已投入的回合）
-PantheonCreeds.Creed.Gaze.2A.Name,凝视
-PantheonCreeds.Creed.Gaze.2A.Description,有秘学院的城 +1 科技
-PantheonCreeds.Creed.Gaze.2B.Name,石墙
-PantheonCreeds.Creed.Gaze.2B.Description,城墙减伤再 +5 个百分点（只对有城墙的城）
-PantheonCreeds.Creed.Gaze.2C.Name,对视
-PantheonCreeds.Creed.Gaze.2C.Description,本文明的人守信 +15%
-PantheonCreeds.Creed.Yog.1A.Name,万门同枢
-PantheonCreeds.Creed.Yog.1A.Description,首都 食物 / 生产力 / 金币 / 科技 / 文化 / 信仰 各 +0.5
-PantheonCreeds.Creed.Yog.1B.Name,门扉
-PantheonCreeds.Creed.Yog.1B.Description,每座城住房 +1
-PantheonCreeds.Creed.Yog.1C.Name,万径
-PantheonCreeds.Creed.Yog.1C.Description,本文明的人布道 +5%、守信 +5%
-PantheonCreeds.Creed.Yog.2A.Name,路的起点
-PantheonCreeds.Creed.Yog.2A.Description,每条商路 +1 金币
-PantheonCreeds.Creed.Yog.2B.Name,通途
-PantheonCreeds.Creed.Yog.2B.Description,城界扩张所需文化 −15%
-PantheonCreeds.Creed.Yog.2C.Name,无处不在
-PantheonCreeds.Creed.Yog.2C.Description,本国城被动传播半径 +2 格
+# RegimeMethods.csv（本神教义，5c 由万神殿信条改来）
+RegimeMethods.Doctrine.Slumber.Ancient.Name,梦见石城的匠人
+RegimeMethods.Doctrine.Slumber.Ancient.Description,每个专家 +1 文化；代价：城市生产 −5%
+RegimeMethods.Doctrine.Slumber.Classical.Name,群星归位之时
+RegimeMethods.Doctrine.Slumber.Classical.Description,本国有人晋升时，全国每座城 +5 信仰；代价：晋升的人添 10 绝望
+RegimeMethods.Doctrine.Yellow.Ancient.Name,黄色印记
+RegimeMethods.Doctrine.Yellow.Ancient.Description,本国人对君主的忠诚目标 +10；代价：每座城的人对本国认同每年 −1
+RegimeMethods.Doctrine.Yellow.Classical.Name,禁演的第二幕
+RegimeMethods.Doctrine.Yellow.Classical.Description,每座城文化 +15%；代价：安宁度 −1
+RegimeMethods.Doctrine.Deep.Ancient.Name,深潜者的金饰
+RegimeMethods.Doctrine.Deep.Ancient.Description,渔船 +1 金币；代价：商路收入 −10%
+RegimeMethods.Doctrine.Deep.Classical.Name,达贡秘密教团
+RegimeMethods.Doctrine.Deep.Classical.Description,临水的城人口增长所需食物 −15%；代价：临水的城安宁度 −1
+RegimeMethods.Doctrine.Wind.Ancient.Name,冰原上的供品
+RegimeMethods.Doctrine.Wind.Ancient.Description,苔原、雪地格 +1 粮食；代价：每座城金币 −1
+RegimeMethods.Doctrine.Wind.Classical.Name,随风越界的猎手
+RegimeMethods.Doctrine.Wind.Classical.Description,本国人在国境外，第一场战斗造成伤害 +15%；代价：人口增长所需食物 +10%
+RegimeMethods.Doctrine.Ember.Ancient.Name,三遍召火的咒文
+RegimeMethods.Doctrine.Ember.Ancient.Description,本国人第一场战斗造成伤害 +10%；代价：修复改良所需生产力 +25%
+RegimeMethods.Doctrine.Ember.Classical.Name,北落师门升起之夜
+RegimeMethods.Doctrine.Ember.Classical.Description,每座城生产 +10%，有圣地的城再 +2 信仰；代价：安宁度 −1
+RegimeMethods.Doctrine.Gaze.Ancient.Name,合上的红眼
+RegimeMethods.Doctrine.Gaze.Ancient.Description,抵御外神 +25%；代价：布道 −20%
+RegimeMethods.Doctrine.Gaze.Classical.Name,天球之乐
+RegimeMethods.Doctrine.Gaze.Classical.Description,本国人被主神注视的进度 +25%；代价：安宁度 −1
+RegimeMethods.Doctrine.Scale.Ancient.Name,秋收供奉
+RegimeMethods.Doctrine.Scale.Ancient.Description,农场 +1 粮食（火耕田也算）；代价：城市生产 −5%
+RegimeMethods.Doctrine.Scale.Classical.Name,蛇父之咒
+RegimeMethods.Doctrine.Scale.Classical.Description,外国人杀了本国人，死者所在城的本国人对凶手添 20 仇恨；代价：每座城金币 −1
+RegimeMethods.Doctrine.Torpor.Ancient.Name,恩凯的秘法
+RegimeMethods.Doctrine.Torpor.Ancient.Description,有圣地的城术式研究点数 +1；代价：这些城生产 −1
+RegimeMethods.Doctrine.Torpor.Classical.Name,守殿的无形之子
+RegimeMethods.Doctrine.Torpor.Classical.Description,有圣地的城城墙减伤 +10；代价：这些城住房 −1
+RegimeMethods.Doctrine.Yog.Ancient.Name,惠特利家的旧书
+RegimeMethods.Doctrine.Yog.Ancient.Description,有图书馆的城 +1 科技、+1 信仰；代价：这些城的人对本国认同每年 −1
+RegimeMethods.Doctrine.Yog.Classical.Name,过去与未来皆为一
+RegimeMethods.Doctrine.Yog.Classical.Description,每座城科技、文化 +10%；代价：城界扩张所需文化 +20%
 
 # Experiences.csv
 Experiences.Downed.Name,倒下过
@@ -507,8 +435,8 @@ PlayerEvents.Preached.Name,别国来传教
 PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 回合
 PlayerEvents.Promote.Name,能晋升
 PlayerEvents.Promote.Text,「{Subject}」能晋升了
-PlayerEvents.Creed.Name,信条可选
-PlayerEvents.Creed.Text,有新一层信条可以选
+PlayerEvents.Method.Name,方略或教义可选
+PlayerEvents.Method.Text,有一组方略或教义空着，可以选
 PlayerEvents.Omen.Name,预兆
 PlayerEvents.Omen.Text,预兆：{Subject}
 PlayerEvents.AdamOffer.Name,亚当能再孕育
@@ -975,11 +903,19 @@ ModifierEffects.PreachPct.Name,布道
 ModifierEffects.MissionTurns.Name,传教回合
 ModifierEffects.PassiveWeight.Name,被动传播权重
 ModifierEffects.PassiveRadius.Name,被动传播半径
+ModifierEffects.FaithResistPct.Name,抵御外神
+ModifierEffects.OwnGodPassivePct.Name,本国神的被动传播
+ModifierEffects.PreachKeepProgress.Name,传教被打断不清零
 ModifierEffects.Movement.Name,移动力
 ModifierEffects.FirstBattleDamagePct.Name,第一场战斗造成伤害
 ModifierEffects.DivinityRegen.Name,每回合回复神性
 ModifierEffects.ExperiencePct.Name,经历增长
 ModifierEffects.PersonVision.Name,人的视野半径
+ModifierEffects.PromotionFaith.Name,本国有人晋升时每座城的信仰
+ModifierEffects.PromotionDespair.Name,晋升的人添的绝望
+ModifierEffects.SlayerHatred.Name,本国人对杀害同城人的外国人添的仇恨
+ModifierEffects.LoyaltyTarget.Name,对君主的忠诚目标
+ModifierEffects.OwnGodGazePct.Name,被本国主神注视的进度
 ModifierConditions.Capital.Name,首都
 ModifierConditions.HasDistrict.Name,有区域
 ModifierConditions.HasBuilding.Name,有建筑
@@ -995,6 +931,7 @@ ModifierConditions.HasGarrison.Name,有驻军
 ModifierConditions.AtWar.Name,在交战
 ModifierConditions.Within.Name,在某物附近
 ModifierConditions.NeighborCount.Name,周围有几格某物
+ModifierConditions.OutsideBorders.Name,在国境外
 Statuses.Silence.Name,沉默
 Statuses.Disarm.Name,缴械
 Statuses.Stun.Name,眩晕

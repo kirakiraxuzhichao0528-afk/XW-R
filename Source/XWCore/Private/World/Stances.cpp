@@ -6,6 +6,7 @@
 
 #include "Core/XWParams.h"
 #include "World/Bonds.h"
+#include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/XWWorld.h"
 
@@ -293,7 +294,10 @@ float GetLoyaltyTarget(const FXWWorld& World, FPersonHandle Person, FPersonHandl
 		+ P.LoyaltyRespect * Feel(TEXT("Respect")) + P.LoyaltyAffection * Feel(TEXT("Affection"))
 		+ P.LoyaltyTrust * Feel(TEXT("Trust")) + P.LoyaltyFear * Feel(TEXT("Fear"))
 		+ P.LoyaltyResentment * Feel(TEXT("Resentment")) + P.LoyaltyHatred * Feel(TEXT("Hatred"));
-	return FMath::Clamp(Target, 0.0f, 100.0f);
+	const FPerson* Me = World.GetEntities().FindPerson(Person);
+	const float Bonus = Me && Me->Civilization.IsSet() && World.GetRulerOf(Me->Civilization) == Ruler
+		? XWModifiers::Apply(World, FModifierTarget::OfPerson(Person), TEXT("LoyaltyTarget"), 0.0f) : 0.0f;   // 只加对本国君主的（效果骨架：教义 · 黄色印记，5c）
+	return FMath::Clamp(Target + Bonus, 0.0f, 100.0f);
 }
 
 void TickYear(FXWWorld& World)

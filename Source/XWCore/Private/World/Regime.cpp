@@ -4,11 +4,15 @@
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
+#include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/GodTypes.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
 #include "World/AIRules.h"
 #include "World/Network.h"
+#include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetRegimeKindId(ERegimeKind Kind)
@@ -90,6 +94,36 @@ const TCHAR* GetRegimeChangeResultName(ERegimeChangeResult Result)
 	}
 }
 
+const TCHAR* GetRegimeMethodResultId(ERegimeMethodResult Result)
+{
+	switch (Result)
+	{
+	case ERegimeMethodResult::Ok:            return TEXT("Ok");
+	case ERegimeMethodResult::Unknown:       return TEXT("Unknown");
+	case ERegimeMethodResult::NoRegime:      return TEXT("NoRegime");
+	case ERegimeMethodResult::WrongRegime:   return TEXT("WrongRegime");
+	case ERegimeMethodResult::WrongGod:      return TEXT("WrongGod");
+	case ERegimeMethodResult::EraNotReached: return TEXT("EraNotReached");
+	case ERegimeMethodResult::Chosen:        return TEXT("Chosen");
+	default:                                 return TEXT("?");
+	}
+}
+
+const TCHAR* GetRegimeMethodResultName(ERegimeMethodResult Result)
+{
+	switch (Result)
+	{
+	case ERegimeMethodResult::Ok:            return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.Ok"));
+	case ERegimeMethodResult::Unknown:       return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.Unknown"));
+	case ERegimeMethodResult::NoRegime:      return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.NoRegime"));
+	case ERegimeMethodResult::WrongRegime:   return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.WrongRegime"));
+	case ERegimeMethodResult::WrongGod:      return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.WrongGod"));
+	case ERegimeMethodResult::EraNotReached: return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.EraNotReached"));
+	case ERegimeMethodResult::Chosen:        return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.Chosen"));
+	default:                                 return TEXT("?");
+	}
+}
+
 namespace XWRegime
 {
 
@@ -155,7 +189,11 @@ namespace
 			D.Summary = XWData::Text(TEXT("Regimes"), D.Id.ToString(), TEXT("Summary"));
 		}
 		for (FRegimeOfficeDef& O : RegimeOfficeRows()) { O.DisplayName = XWData::Text(TEXT("Offices"), O.Office.ToString(), TEXT("Name")); }
-		for (FRegimeMethodDef& M : RegimeMethodRows()) { M.DisplayName = XWData::Text(TEXT("RegimeMethods"), M.Id.ToString(), TEXT("Name")); }
+		for (FRegimeMethodDef& M : RegimeMethodRows())
+		{
+			M.DisplayName = XWData::Text(TEXT("RegimeMethods"), M.Id.ToString(), TEXT("Name"));
+			M.Description = XWData::Text(TEXT("RegimeMethods"), M.Id.ToString(), TEXT("Description"));
+		}
 	}
 
 	void RegimeLoad(TArray<FString>& OutErrors)
@@ -217,7 +255,7 @@ namespace
 
 		TArray<FRegimeMethodDef> MethodRows;
 		{
-			static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Era"), TEXT("Group"), TEXT("Regime"), TEXT("AIWeight") };
+			static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Era"), TEXT("Group"), TEXT("Regime"), TEXT("Pathway"), TEXT("AIWeight"), TEXT("Effects") };
 			FXWCsvTable T;
 			XWData::LoadCsv(RegimeMethodFile, Required, T, OutErrors);
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -230,7 +268,18 @@ namespace
 				M.Group = FName(*T.Get(Row, T.FindColumn(TEXT("Group"))));
 				const FString Regime = T.Get(Row, T.FindColumn(TEXT("Regime")));
 				M.Regime = Regime.IsEmpty() ? NAME_None : FName(*Regime);
+				const FString Pathway = T.Get(Row, T.FindColumn(TEXT("Pathway")));
+				M.Pathway = Pathway.IsEmpty() ? NAME_None : FName(*Pathway);
 				XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("AIWeight")), M.AIWeight, OutErrors);
+				FString Error;
+				const FString Effects = T.Get(Row, T.FindColumn(TEXT("Effects")));
+				if (!Effects.IsEmpty() && !XWModifiers::ParseEntries(Effects, M.Effects, Error)) { OutErrors.Add(T.Where(Row, TEXT("Effects")) + TEXT(" ") + Error); }
+				for (const FModifierEntry& E : M.Effects)   // 给本文明的：格、城、文明、人都行，世界不行
+				{
+					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+					if (Effect && Effect->Scope == EModifierScope::World) { OutErrors.Add(T.Where(Row, TEXT("Effects")) + TEXT(" world effects cannot come from a civilization: ") + E.Effect.ToString()); }
+				}
+				if (!M.Pathway.IsNone() && !XWPantheonContent::FindPathway(M.Pathway)) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" is not a pathway in the pathway table")); }
 				if (!M.Regime.IsNone() && !HasRegime(M.Regime)) { OutErrors.Add(T.Where(Row, TEXT("Regime")) + TEXT(" not in ") + RegimeFile); }
 				if (M.Id.IsNone() || M.Group.IsNone() || MethodRows.ContainsByPredicate([&M](const FRegimeMethodDef& X) { return X.Id == M.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id / Group empty, or Id duplicate")); }
 				if (OutErrors.Num() == Before) { MethodRows.Add(MoveTemp(M)); }
@@ -291,6 +340,92 @@ namespace
 	FXWLaterTierRegistrar GRegimeLaterTier(EUnlockType::Regime, &RegimeIsLater);
 
 	const FCivilization* RegimeCivOf(const FXWWorld& World, FCivilizationHandle Civ) { return World.GetEntities().FindCivilization(Civ); }
+
+	/** 加成骨架的提供方（5c）：读一格、一座城、一个文明、一个人时，交出它所属文明选了的方略与教义里作用对象对得上的条目 */
+	void ProvideRegimeMethods(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	{
+		FCivilizationHandle Civ;
+		switch (Target.Scope)
+		{
+		case EModifierScope::Tile:
+			if (const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(Target.Tile))) { Civ = City->Civilization; }
+			break;
+		case EModifierScope::City:
+			if (const FCity* City = World.GetCities().Find(Target.City)) { Civ = City->Civilization; }
+			break;
+		case EModifierScope::Civ: Civ = Target.Civ; break;
+		case EModifierScope::Person:
+			if (const FPerson* P = World.GetEntities().FindPerson(Target.Person); P && !P->IsMonster()) { Civ = P->Civilization; }
+			break;
+		default: break;
+		}
+		const FCivilization* C = RegimeCivOf(World, Civ);
+		if (!C) { return; }
+		for (FName Id : C->Regimes.Methods)   // 选的先后序：确定性
+		{
+			const FRegimeMethodDef* M = FindMethod(Id);
+			if (!M) { continue; }
+			for (const FModifierEntry& E : M->Effects)
+			{
+				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+				if (!Effect || Effect->Scope != Target.Scope) { continue; }
+				FModifierHit& Hit = Out.AddDefaulted_GetRef();
+				Hit.SourceKind = TEXT("RegimeMethod");
+				Hit.SourceId = M->Id;
+				Hit.SourceName = M->DisplayName;
+				Hit.Entry = E;
+			}
+		}
+	}
+
+	FXWModifierProviderRegistrar GRegimeMethodProvider(&ProvideRegimeMethods);
+
+	// 教义的事件类作用（5c）：效果骨架只给数，这里在事件发生时照数去做
+
+	/** 本国有人晋升：全国每座城加信仰（群星归位之时），晋升的人加绝望（代价） */
+	void OnMethodEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::Promoted) { return; }
+		const FPerson* P = World.GetEntities().FindPerson(Event.Person);
+		FCivilization* C = P && !P->IsMonster() ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
+		if (!C) { return; }
+		const FModifierTarget Target = FModifierTarget::OfCiv(P->Civilization);
+		if (const float Faith = XWModifiers::Apply(World, Target, TEXT("PromotionFaith"), 0.0f); Faith > 0.0f)
+		{
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(P->Civilization, Cities);
+			C->Treasury.Add(EYieldType::Faith, Faith * Cities.Num());
+		}
+		if (const float Despair = XWModifiers::Apply(World, Target, TEXT("PromotionDespair"), 0.0f); Despair > 0.0f)
+		{
+			FRelationWriteOptions Options;
+			Options.Reason = TEXT("Doctrine");
+			XWNetwork::Add(World, FNetNode::Of(Event.Person), TEXT("Despair"), FNetNode::MakeSelf(), Despair, Options);
+		}
+	}
+
+	/** 外国人杀了本国人：死者所在城（在城外死的算最后出的那座城）的本国人记恨凶手（蛇父之咒，C0-13 走关系网络） */
+	void OnMethodDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName)
+	{
+		const FPerson* D = World.GetEntities().FindPerson(Dead);
+		const FPerson* K = World.GetEntities().FindPerson(Slayer);
+		if (!D || !K || D->IsMonster() || K->IsMonster() || !D->Civilization.IsSet() || K->Civilization == D->Civilization) { return; }
+		const float Hatred = XWModifiers::Apply(World, FModifierTarget::OfCiv(D->Civilization), TEXT("SlayerHatred"), 0.0f);
+		const FCityHandle In = World.GetCities().GetCityOf(Dead);
+		const FCity* City = World.GetCities().Find(In.IsSet() ? In : D->FromCity);   // 在城外死的，算他最后出的那座城
+		if (Hatred <= 0.0f || !City || City->Civilization != D->Civilization) { return; }
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("Doctrine");
+		const TArray<FPersonHandle> People = City->Citizens;
+		for (FPersonHandle H : People)   // 城里名单序：确定
+		{
+			const FPerson* Q = World.GetEntities().FindPerson(H);
+			if (H == Dead || !Q || Q->IsMonster() || Q->Civilization != D->Civilization) { continue; }
+			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(Slayer), Hatred, Options);
+		}
+	}
+
+	FXWEventListenerRegistrar GMethodListener(&OnMethodEvent, nullptr, &OnMethodDeath);
 }
 
 const TArray<FRegimeDef>& GetAll()
@@ -379,6 +514,11 @@ ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	const int32 K = (int32)Def->Kind;
 	if (!C->Regimes.Current[K].IsNone()) { C->Regimes.SwitchedTurn[K] = World.GetCurrentTurn(); }
 	C->Regimes.Current[K] = Id;
+	C->Regimes.Methods.RemoveAll([Def](FName Chosen)   // 换体制：旧体制专属的方略 / 教义作废，那一组空出来重选（5c 用户定 4甲，政体方略同）
+	{
+		const FRegimeMethodDef* Old = FindMethod(Chosen);
+		return Old && Old->Kind == Def->Kind && !Old->Regime.IsNone() && Old->Regime != Def->Id;
+	});
 	const FString CivName = C->Name;
 
 	// 体制的组织：同种的一国一个，换体制时延续（政体卡、宗教体制卡「组织延续」）
@@ -393,23 +533,45 @@ ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	return ERegimeChangeResult::Ok;
 }
 
-bool CanChooseMethod(const FXWWorld& World, FCivilizationHandle Civ, FName Method)
+FName GetGodPathwayOf(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FCivilization* C = RegimeCivOf(World, Civ);
+	const FGod* God = C ? World.GetGods().Find(C->PrimaryGod) : nullptr;
+	return God ? God->Pathway : NAME_None;
+}
+
+const FRegimeMethodDef* GetChosenInGroup(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeMethodDef& Method)
+{
+	const FCivilization* C = RegimeCivOf(World, Civ);
+	if (!C) { return nullptr; }
+	for (FName Chosen : C->Regimes.Methods)
+	{
+		const FRegimeMethodDef* Old = FindMethod(Chosen);
+		if (Old && Old->Kind == Method.Kind && Old->Group == Method.Group && Old->Era == Method.Era) { return Old; }
+	}
+	return nullptr;
+}
+
+ERegimeMethodResult CanChooseMethod(const FXWWorld& World, FCivilizationHandle Civ, FName Method)
 {
 	const FRegimeMethodDef* M = FindMethod(Method);
 	const FCivilization* C = RegimeCivOf(World, Civ);
-	if (!M || !C || C->Regimes.Methods.Contains(Method) || XWEra::GetEra(World) < M->Era) { return false; }
-	if (!M->Regime.IsNone() && C->Regimes.Get(M->Kind) != M->Regime) { return false; }
-	for (FName Chosen : C->Regimes.Methods)   // 同组选过的那条要是更早时代的才能改
+	if (!M || !C) { return ERegimeMethodResult::Unknown; }
+	if (C->Regimes.Get(M->Kind).IsNone()) { return ERegimeMethodResult::NoRegime; }   // 教义要先有宗教体制（5c 用户定甲），方略要先有政体
+	if (!M->Regime.IsNone() && C->Regimes.Get(M->Kind) != M->Regime) { return ERegimeMethodResult::WrongRegime; }
+	if (!M->Pathway.IsNone() && GetGodPathwayOf(World, Civ) != M->Pathway) { return ERegimeMethodResult::WrongGod; }
+	if (XWEra::GetEra(World) < M->Era) { return ERegimeMethodResult::EraNotReached; }
+	if (const FRegimeMethodDef* Old = GetChosenInGroup(World, Civ, *M); Old && (Old == M || Old->Era >= XWEra::GetEra(World)))   // 选过的那条到下一个时代才能改
 	{
-		const FRegimeMethodDef* Old = FindMethod(Chosen);
-		if (Old && Old->Kind == M->Kind && Old->Group == M->Group && Old->Era == M->Era && Old->Era >= XWEra::GetEra(World)) { return false; }
+		return ERegimeMethodResult::Chosen;
 	}
-	return true;
+	return ERegimeMethodResult::Ok;
 }
 
-bool ChooseMethod(FXWWorld& World, FCivilizationHandle Civ, FName Method)
+ERegimeMethodResult ChooseMethod(FXWWorld& World, FCivilizationHandle Civ, FName Method)
 {
-	if (!CanChooseMethod(World, Civ, Method)) { return false; }
+	const ERegimeMethodResult Result = CanChooseMethod(World, Civ, Method);
+	if (Result != ERegimeMethodResult::Ok) { return Result; }
 	const FRegimeMethodDef* M = FindMethod(Method);
 	FCivilization* C = World.GetEntities().FindCivilization(Civ);
 	C->Regimes.Methods.RemoveAll([M](FName Chosen)
@@ -418,7 +580,8 @@ bool ChooseMethod(FXWWorld& World, FCivilizationHandle Civ, FName Method)
 		return Old && Old->Kind == M->Kind && Old->Group == M->Group && Old->Era == M->Era;
 	});
 	C->Regimes.Methods.Add(Method);
-	return true;
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s chose %s %s"), *C->Name, GetRegimeKindId(M->Kind), *Method.ToString());
+	return Result;
 }
 
 float ScoreForAI(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def)
@@ -463,24 +626,6 @@ int32 TickChoices(FXWWorld& World, FCivilizationHandle Civ)
 			if (!Best || Def.Era > Best->Era || (Def.Era == Best->Era && Score > BestScore)) { Best = &Def; BestScore = Score; }
 		}
 		if (Best && Adopt(World, Civ, Best->Id) == ERegimeChangeResult::Ok) { ++Changed; }
-	}
-	if (!bPlayer)   // 方略与教义：空着的组按 AIWeight 填（保留：5c / 5d 填内容后才有可选的）
-	{
-		for (const FRegimeMethodDef& M : GetMethods())
-		{
-			if (!CanChooseMethod(World, Civ, M.Id)) { continue; }
-			const bool bBetter = GetMethods().ContainsByPredicate([&](const FRegimeMethodDef& X)
-			{
-				return X.Id != M.Id && X.Kind == M.Kind && X.Era == M.Era && X.Group == M.Group && X.AIWeight > M.AIWeight && CanChooseMethod(World, Civ, X.Id);
-			});
-			const FCivilization* Now = RegimeCivOf(World, Civ);
-			const bool bGroupTaken = Now->Regimes.Methods.ContainsByPredicate([&M](FName Chosen)
-			{
-				const FRegimeMethodDef* Old = FindMethod(Chosen);
-				return Old && Old->Kind == M.Kind && Old->Group == M.Group && Old->Era == M.Era;
-			});
-			if (!bBetter && !bGroupTaken) { ChooseMethod(World, Civ, M.Id); }
-		}
 	}
 	return Changed;
 }

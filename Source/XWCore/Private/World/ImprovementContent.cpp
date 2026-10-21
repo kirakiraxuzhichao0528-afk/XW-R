@@ -307,8 +307,7 @@ namespace
 	bool ImprovementCondHas(const FXWWorld& World, const FModifierTarget& Subject, FName Name)
 	{
 		if (Subject.Tile == INDEX_NONE) { return false; }
-		const FImprovementId Want = XWImprovements::FindId(Name);
-		return Want.IsValid() && World.GetMap().GetTile(Subject.Tile).GetWorkingImprovement() == Want;
+		return XWImprovements::IsKind(World.GetMap().GetTile(Subject.Tile).GetWorkingImprovement(), Name);   // 神的特色改良也算它替换的那种（5c：教义「矿坑、采石场」）；被破坏的不算
 	}
 
 	FXWModifierConditionRegistrar GImprovementCond(TEXT("Improvement"), &ImprovementCondHas, ModifierRangeBit(EModifierScope::Tile), true);
