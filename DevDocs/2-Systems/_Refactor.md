@@ -42,7 +42,7 @@
 - [YOG.Gaze](YOG/神注视.md) 神注视 · 部分
 - [YOG.Oracles](YOG/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
-- [YOG.Religion](YOG/宗教体制.md) 宗教体制 · 部分
+- [YOG.Religion](YOG/宗教体制.md) 教会 · 部分
 
 ## 删除（9）
 

@@ -1905,7 +1905,7 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("Method"))
 		{
-			// 选方略 / 教义（5c 起，取代选信条）：{"Do":"Method","Civ":0,"Id":"Doctrine.Slumber.Ancient.A","Expect":"Ok"}
+			// 选方略 / 圣训（5c 起，取代选信条）：{"Do":"Method","Civ":0,"Id":"Precept.Slumber.Ancient","Expect":"Ok"}
 			// 或本神的特色教义 {"Do":"Method","Civ":0,"Era":"Ancient"}；"OtherGod":true = 挑一条别的神的同时代特色教义
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();

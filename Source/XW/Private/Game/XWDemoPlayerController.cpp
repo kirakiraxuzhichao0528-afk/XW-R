@@ -462,7 +462,7 @@ void AXWDemoPlayerController::BuildGameHud()
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
 			.OnOpenOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
 			.OnOpenPolicy_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(0); } })
-			.OnOpenMethod_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(2); } })
+			.OnOpenMethod_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(1); } })
 			.OnOpenNewspaper_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenNewspaper(0); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
@@ -1351,7 +1351,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("AdamOffer")) { OpenChildPicker(true); }   // 亚当还能孕育：弹选人卡（C-4）
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
-	else if (Event.Kind == TEXT("Method")) { OpenPolicyPanel(2); }   // 方略与教义可选：打开那一页（5c）
+	else if (Event.Kind == TEXT("Method")) { OpenPolicyPanel(1); }   // 方略与教义可选：打开那一页（5c）
 	else if (Event.Kind == TEXT("Promote") && Event.Person.IsSet()) { SelectPerson(Event.Person); OpenPromote(Event.Person); }   // 能晋升：选中他、打开晋升弹窗（E-6b）
 	else if ((Event.Kind == TEXT("DealOffer") || Event.Kind == TEXT("PeaceOffer")) && Event.Civ.IsSet()) { OpenDiploPanel(Event.Civ); }   // 别国的提议：打开它的外交面板（E-4c）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
@@ -3091,7 +3091,7 @@ void AXWDemoPlayerController::IssueOracleCommand(const FXWCommand& Command, cons
 void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 {
 	if (!GEngine || !GEngine->GameViewport) { return; }
-	PolicySel.Page = FMath::Clamp(Page, 0, 2);
+	PolicySel.Page = FMath::Clamp(Page, 0, 1);
 	RefreshPolicyPanel(true);
 	if (!PolicyData.bValid) { return; }
 	if (!bPolicyOpen)
@@ -3133,7 +3133,7 @@ void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
 FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 {
 	RefreshPolicyPanel(true);
-	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : PolicyData.Page == 1 ? TEXT("faith") : TEXT("creeds"));
+	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : TEXT("methods"));
 	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
 	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
 	auto Print = [&S](const TArray<FXWPolicyChoice>& List)
@@ -3150,7 +3150,7 @@ FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 
 void AXWDemoPlayerController::OnPolicyPage(int32 Page)
 {
-	PolicySel.Page = FMath::Clamp(Page, 0, 2);
+	PolicySel.Page = FMath::Clamp(Page, 0, 1);
 	RefreshPolicyPanel(true);
 }
 
@@ -3160,7 +3160,7 @@ bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
 	auto Match = [&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName || C.Title.StartsWith(IdOrName + TEXT(" ")); };
 	const int32 G = PolicyData.Regimes.IndexOfByPredicate(Match);
 	if (PolicyData.Page < 2 && G != INDEX_NONE) { OnPolicyRegime(G); return true; }
-	for (int32 L = 0; PolicyData.Page == 2 && L < PolicyData.Methods.Num(); ++L)   // 方略与教义（5c）：Id 或名字
+	for (int32 L = 0; PolicyData.Page == 1 && L < PolicyData.Methods.Num(); ++L)   // 方略与圣训（5c；5e 起是第 2 页）：Id 或名字
 	{
 		const int32 I = PolicyData.Methods[L].Choices.IndexOfByPredicate([&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName; });
 		if (I != INDEX_NONE) { OnPolicyMethod(L, I); return true; }
@@ -4046,7 +4046,7 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))
 	{
 		const bool bMethods = Key == FName(TEXT("R"));
-		OpenPolicyPanel(bMethods ? 2 : 0);
+		OpenPolicyPanel(bMethods ? 1 : 0);
 		bOutOk = bPolicyOpen;
 		return bOutOk ? XWText::Str(bMethods ? TEXT("Demo.HotkeyMethods") : TEXT("Demo.HotkeyPolicy")) : XWText::Str(TEXT("Demo.HotkeyPolicyBlocked"));
 	}

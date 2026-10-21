@@ -1429,7 +1429,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
 	}
 	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Out.Regimes[K] = Civ->Regimes.Current[K]; }
-	Out.Methods = Civ->Regimes.Methods;   // 方略与教义（5c）
+	Out.Methods = Civ->Regimes.Methods;   // 方略与圣训（5c）
 	Out.Directions = Civ->Directions;
 	Out.DirectionTurn = Civ->DirectionTurn;
 	Out.Blueprints = Civ->SkillBlueprints;
@@ -2280,10 +2280,9 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		Research.Add(MakeShared<FJsonValueObject>(O));
 	}
 	Me->SetArrayField(TEXT("research"), Research);
-	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 政体、宗教体制（5b）
-	{
-		const FRegimeDef* Def = XWRegime::Find(Obs.Regimes[K]);
-		Me->SetStringField(K == (int32)ERegimeKind::Polity ? TEXT("polity") : TEXT("faithRegime"), Def ? NameAndId(Def->DisplayName, Def->Id) : FString());
+	{   // 政体（5b；宗教体制 5e 拆了）
+		const FRegimeDef* Def = XWRegime::Find(Obs.Regimes[(int32)ERegimeKind::Polity]);
+		Me->SetStringField(TEXT("polity"), Def ? NameAndId(Def->DisplayName, Def->Id) : FString());
 	}
 	TArray<TSharedPtr<FJsonValue>> Methods;
 	for (FName Id : Obs.Methods)

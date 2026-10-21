@@ -17,15 +17,14 @@
  * | 项 | 规则 |
  * | --- | --- |
  * | 是什么 | 政体与宗教体制共用一套框架：一张体制表（`Regimes.csv`）、职位表（`RegimeOffices.csv`）、方略 / 教义表（`RegimeMethods.csv`） |
- * | 一个文明 | 同时有一个政体、一个宗教体制（各自可以空着）；取代原来的政体与政令、神令 |
+ * | 一个文明 | 有一个政体（可以空着）；取代原来的政体与政令、神令。宗教不走体制框架（5e 拆掉宗教体制，改成教会与教派，见 `World/Church`） |
  * | 规则在哪 | `World/Regime.h`（能不能换、换、AI 怎么挑、整体效果的提供方）；君主与城主的加成由 `World/Governor` 登记成效果骨架的提供方（5d-1） |
  */
 
-/** 体制的两种 */
+/** 体制的种类：现在只有政体（5e 拆掉宗教体制；留成枚举，表、存档、界面都按种类写） */
 enum class ERegimeKind : uint8
 {
 	Polity = 0,   // 政体
-	Faith,        // 宗教体制
 
 	Num
 };
@@ -85,7 +84,6 @@ enum class ERegimeSeat : uint8
 {
 	Monarch = 0,   // 君主（坐镇首都）
 	Governor,      // 城主
-	Head,          // 宗教的首
 
 	Num
 };
@@ -104,18 +102,30 @@ struct FRegimeOfficeDef
 	FString DisplayName;
 };
 
-/** 方略 / 教义表的一行（`RegimeMethods.csv`） */
+/** 方略表里一行是哪一种（5e） */
+enum class EMethodKind : uint8
+{
+	Policy = 0,   // 方略：要先有政体
+	Precept,      // 圣训：跟着神走，要先立了国教（5c 的「神的特色教义」改名，用户定）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetMethodKindId(EMethodKind Kind);     // 英文 Id（表里写这个）
+XWCORE_API const TCHAR* GetMethodKindName(EMethodKind Kind);   // 显示名（文字表 `Enum.EMethodKind.<Id>`）
+
+/** 方略 / 圣训表的一行（`RegimeMethods.csv`） */
 struct FRegimeMethodDef
 {
 	FName Id;
-	ERegimeKind Kind = ERegimeKind::Polity;
+	EMethodKind Kind = EMethodKind::Policy;
 	EEra Era = EEra::Ancient;
 	FName Group;
 
 	/** 只有这个体制能选；NAME_None = 公共池 */
 	FName Regime;
 
-	/** 只有主神是这条途径的文明能选（本神教义，5c）；NAME_None = 不限 */
+	/** 只有主神是这条途径的文明能选（圣训）；NAME_None = 不限 */
 	FName Pathway;
 
 	float AIWeight = 0.0f;
@@ -128,12 +138,13 @@ struct FRegimeMethodDef
 	FString Description;
 };
 
-/** 选方略 / 教义失败的原因 */
+/** 选方略 / 圣训失败的原因 */
 enum class ERegimeMethodResult : uint8
 {
 	Ok = 0,
 	Unknown,       // 没有这一条
-	NoRegime,      // 这一种体制还没有（教义要先有宗教体制，方略要先有政体）
+	NoRegime,      // 方略：还没有政体
+	NoChurch,      // 圣训：还没立国教（5e，用户定甲）
 	WrongRegime,   // 只给别的体制
 	WrongGod,      // 只给主神是别的途径的文明
 	EraNotReached, // 世界还没到它的时代
@@ -148,13 +159,13 @@ XWCORE_API const TCHAR* GetRegimeMethodResultName(ERegimeMethodResult Result);
 /** 一个文明现在的体制 */
 struct FCivilizationRegimes
 {
-	/** 现在的政体、宗教体制；NAME_None = 还没有 */
+	/** 现在的政体；NAME_None = 还没有 */
 	FName Current[(int32)ERegimeKind::Num];
 
 	/** 上一次换体制的回合（初次采用不算）；INDEX_NONE = 没换过。冷却与「加成停掉」都从这里算 */
-	int32 SwitchedTurn[(int32)ERegimeKind::Num] = { INDEX_NONE, INDEX_NONE };
+	int32 SwitchedTurn[(int32)ERegimeKind::Num] = { INDEX_NONE };
 
-	/** 选了的方略与教义（表序无关，按选的先后） */
+	/** 选了的方略与圣训（表序无关，按选的先后） */
 	TArray<FName> Methods;
 
 	FName Get(ERegimeKind Kind) const { return Current[(int32)Kind]; }

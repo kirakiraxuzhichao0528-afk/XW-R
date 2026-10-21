@@ -97,7 +97,7 @@ Demo.FreshWater,淡水に面する
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,パネルかマス選択モードが開いているため、ショートカットは効かない
 Demo.HotkeyCapital,首都「{City}」を選択
-Demo.HotkeyMethods,方略と教義のページを開く
+Demo.HotkeyMethods,方略と聖訓のページを開く
 Demo.HotkeyDiplo,外交を開く：{Civ}
 Demo.HotkeyDiploBlocked,外交パネルは今は開けない
 Demo.HotkeyIdle,「{Name}」を選択（命令待ち {Count} 人中 {Index} 人目）

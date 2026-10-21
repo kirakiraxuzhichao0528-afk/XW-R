@@ -15,6 +15,7 @@
 #include "World/WorldEvents.h"
 #include "Entity/BuildingTypes.h"
 #include "World/GodSpecials.h"
+#include "World/Church.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetRegimeKindId(ERegimeKind Kind)
@@ -22,8 +23,27 @@ const TCHAR* GetRegimeKindId(ERegimeKind Kind)
 	switch (Kind)
 	{
 	case ERegimeKind::Polity: return TEXT("Polity");
-	case ERegimeKind::Faith:  return TEXT("Faith");
 	default:                  return TEXT("?");
+	}
+}
+
+const TCHAR* GetMethodKindId(EMethodKind Kind)
+{
+	switch (Kind)
+	{
+	case EMethodKind::Policy:  return TEXT("Policy");
+	case EMethodKind::Precept: return TEXT("Precept");
+	default:                   return TEXT("?");
+	}
+}
+
+const TCHAR* GetMethodKindName(EMethodKind Kind)
+{
+	switch (Kind)
+	{
+	case EMethodKind::Policy:  return XWText::Ptr(TEXT("Enum.EMethodKind.Policy"));
+	case EMethodKind::Precept: return XWText::Ptr(TEXT("Enum.EMethodKind.Precept"));
+	default:                   return TEXT("?");
 	}
 }
 
@@ -32,7 +52,6 @@ const TCHAR* GetRegimeKindName(ERegimeKind Kind)
 	switch (Kind)
 	{
 	case ERegimeKind::Polity: return XWText::Ptr(TEXT("Enum.ERegimeKind.Polity"));
-	case ERegimeKind::Faith:  return XWText::Ptr(TEXT("Enum.ERegimeKind.Faith"));
 	default:                  return TEXT("?");
 	}
 }
@@ -52,7 +71,6 @@ const TCHAR* GetRegimeSeatId(ERegimeSeat Seat)
 	{
 	case ERegimeSeat::Monarch:  return TEXT("Monarch");
 	case ERegimeSeat::Governor: return TEXT("Governor");
-	case ERegimeSeat::Head:     return TEXT("Head");
 	default:                    return TEXT("?");
 	}
 }
@@ -92,6 +110,7 @@ const TCHAR* GetRegimeMethodResultId(ERegimeMethodResult Result)
 	case ERegimeMethodResult::Ok:            return TEXT("Ok");
 	case ERegimeMethodResult::Unknown:       return TEXT("Unknown");
 	case ERegimeMethodResult::NoRegime:      return TEXT("NoRegime");
+	case ERegimeMethodResult::NoChurch:      return TEXT("NoChurch");
 	case ERegimeMethodResult::WrongRegime:   return TEXT("WrongRegime");
 	case ERegimeMethodResult::WrongGod:      return TEXT("WrongGod");
 	case ERegimeMethodResult::EraNotReached: return TEXT("EraNotReached");
@@ -107,6 +126,7 @@ const TCHAR* GetRegimeMethodResultName(ERegimeMethodResult Result)
 	case ERegimeMethodResult::Ok:            return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.Ok"));
 	case ERegimeMethodResult::Unknown:       return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.Unknown"));
 	case ERegimeMethodResult::NoRegime:      return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.NoRegime"));
+	case ERegimeMethodResult::NoChurch:      return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.NoChurch"));
 	case ERegimeMethodResult::WrongRegime:   return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.WrongRegime"));
 	case ERegimeMethodResult::WrongGod:      return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.WrongGod"));
 	case ERegimeMethodResult::EraNotReached: return XWText::Ptr(TEXT("Enum.ERegimeMethodResult.EraNotReached"));
@@ -241,7 +261,7 @@ namespace
 				const int32 Before = OutErrors.Num();
 				FRegimeMethodDef M;
 				M.Id = FName(*T.Get(Row, T.FindColumn(TEXT("Id"))));
-				XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetRegimeKindId, M.Kind, OutErrors);
+				XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetMethodKindId, M.Kind, OutErrors);
 				XWData::ParseEnumCell(T, Row, TEXT("Era"), &GetEraId, M.Era, OutErrors);
 				M.Group = FName(*T.Get(Row, T.FindColumn(TEXT("Group"))));
 				const FString Regime = T.Get(Row, T.FindColumn(TEXT("Regime")));
@@ -509,7 +529,7 @@ ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	C->Regimes.Methods.RemoveAll([Def](FName Chosen)   // 换体制：旧体制专属的方略 / 教义作废，那一组空出来重选（5c 用户定 4甲，政体方略同）
 	{
 		const FRegimeMethodDef* Old = FindMethod(Chosen);
-		return Old && Old->Kind == Def->Kind && !Old->Regime.IsNone() && Old->Regime != Def->Id;
+		return Old && Old->Kind == EMethodKind::Policy && !Old->Regime.IsNone() && Old->Regime != Def->Id;
 	});
 	const FString CivName = C->Name;
 
@@ -562,8 +582,9 @@ ERegimeMethodResult CanChooseMethod(const FXWWorld& World, FCivilizationHandle C
 	const FRegimeMethodDef* M = FindMethod(Method);
 	const FCivilization* C = RegimeCivOf(World, Civ);
 	if (!M || !C) { return ERegimeMethodResult::Unknown; }
-	if (C->Regimes.Get(M->Kind).IsNone()) { return ERegimeMethodResult::NoRegime; }   // 教义要先有宗教体制（5c 用户定甲），方略要先有政体
-	if (!M->Regime.IsNone() && C->Regimes.Get(M->Kind) != M->Regime) { return ERegimeMethodResult::WrongRegime; }
+	if (M->Kind == EMethodKind::Policy && C->Regimes.Get(ERegimeKind::Polity).IsNone()) { return ERegimeMethodResult::NoRegime; }   // 方略要先有政体
+	if (M->Kind == EMethodKind::Precept && XWChurch::GetStateChurch(World, Civ) == INDEX_NONE) { return ERegimeMethodResult::NoChurch; }   // 圣训要先立了国教（5e 用户定甲）
+	if (!M->Regime.IsNone() && C->Regimes.Get(ERegimeKind::Polity) != M->Regime) { return ERegimeMethodResult::WrongRegime; }
 	if (!M->Pathway.IsNone() && GetGodPathwayOf(World, Civ) != M->Pathway) { return ERegimeMethodResult::WrongGod; }
 	if (XWEra::GetEra(World) < M->Era) { return ERegimeMethodResult::EraNotReached; }
 	if (const FRegimeMethodDef* Old = GetChosenInGroup(World, Civ, *M); Old && (Old == M || Old->Era >= XWEra::GetEra(World)))   // 选过的那条到下一个时代才能改
@@ -585,7 +606,7 @@ ERegimeMethodResult ChooseMethod(FXWWorld& World, FCivilizationHandle Civ, FName
 		return Old && Old->Kind == M->Kind && Old->Group == M->Group && Old->Era == M->Era;
 	});
 	C->Regimes.Methods.Add(Method);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s chose %s %s"), *C->Name, GetRegimeKindId(M->Kind), *Method.ToString());
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s chose %s %s"), *C->Name, GetMethodKindId(M->Kind), *Method.ToString());
 	return Result;
 }
 

@@ -416,7 +416,7 @@ PersonPanel.Unslot,卸
 PolicyPanel.Choose,选这条
 PolicyPanel.Chosen,已选
 PolicyPanel.Close,关闭（Esc）
-PolicyPanel.MethodHeader,方略与教义 · 本国主神{God}
+PolicyPanel.MethodHeader,方略与圣训 · 本国主神{God}
 PolicyPanel.CreedNoGod,文明没有主神，点不了信条
 PolicyPanel.MethodRule,每个时代每一组选一条，不同时代的叠加；选过的到下一个时代才能改
 PolicyPanel.Current,现行
@@ -429,9 +429,9 @@ PolicyPanel.LayerTitle,层 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.NeedResearch,要先研究「{Node}」
 PolicyPanel.NoCovenant,还没研究契约神启
 PolicyPanel.RankNotReached,本国还没人到过
-PolicyPanel.TabMethods,方略与教义
-PolicyPanel.TopMethod,教义
-PolicyPanel.TopMethodAvailable,教义：可选
+PolicyPanel.TabMethods,方略与圣训
+PolicyPanel.TopMethod,方略与圣训
+PolicyPanel.TopMethodAvailable,方略与圣训：可选
 PolicyPanel.Unlocked,已解锁
 
 PromotePanel.Appeasements,安抚物
@@ -597,25 +597,20 @@ Bargain.Decline,不答应
 PolicyPanel.TopRegime,体制
 PolicyPanel.TopRegimeAvailable,体制：可选
 PolicyPanel.TabPolity,政体
-PolicyPanel.TabFaith,宗教体制
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,还没有
 PolicyPanel.RegimeRule,换体制后冷却 {Turns} 回合：这期间不能再换，这一种体制的加成停掉（第一次采用不算）
 PolicyPanel.RegimeCooling,换体制的冷却还剩 {Turns} 回合，这期间加成停掉
 PolicyPanel.FirstPolityNotice,研究「律令」后就能采用第一个政体
-PolicyPanel.FirstFaithNotice,研究「盟约」后就能采用第一个宗教体制
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,组织：{Name}
 PolicyPanel.RegimeEntry,这一脉的入口：从别的脉换过来要先换成它
 PolicyPanel.SeatMonarch,君主：{Office}
 PolicyPanel.SeatGovernor,城主：{Office}
-PolicyPanel.SeatHead,教首：{Office}
 PolicyPanel.Adopt,采用
 PolicyPanel.NeedEra,世界进入{Era}后开放
 StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略与教义页（第 5 步 5c）
 PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
-PolicyPanel.Doctrine,教义
-PolicyPanel.Method,方略
 PolicyPanel.MethodChosen,已选「{Name}」
-PolicyPanel.MethodNone,还没有能选的方略或教义（教义要先有宗教体制）
+PolicyPanel.MethodNone,还没有能选的方略或圣训（圣训要先立了国教）

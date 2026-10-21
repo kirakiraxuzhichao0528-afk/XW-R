@@ -11,7 +11,7 @@
 | 互相调用（对） | 0 | 0 |
 | 最大的环（个系统） | 6 | 6 |
 | 向上层调用（条） | 2 | 2 |
-| 规则层之间的调用（条） | 416 | 418 |
+| 规则层之间的调用（条） | 417 | 418 |
 | 驱动与呈现层发出的调用（不计） | 486 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
@@ -94,7 +94,7 @@
 | [LAND.Diplomacy](LAND/外交.md) | BASE.Chronicle、BASE.CityDefense、BASE.Items、BASE.Movement、BASE.Network、BASE.Relations、BASE.Text、LAND.Governor、LAND.Resources、OUTER.Skills | AGENT.Protagonist、AGENT.Truth、BASE.Story、LAND.Trade | 10 |
 | [LAND.Districts](LAND/区域与建筑.md) | BASE.Data、BASE.Text、YOG.Gods | BASE.Effects、LAND.Government、LAND.Posts、LAND.Production、LAND.Progress、LAND.Projects | 3 |
 | [LAND.Family](LAND/家族.md) | BASE.Chronicle、BASE.Data、BASE.Kin、BASE.Network、BASE.Person、BASE.Personality、BASE.Stances、BASE.Text | — | 8 |
-| [LAND.Government](LAND/政体.md) | BASE.Data、BASE.Effects、BASE.Era、BASE.Network、BASE.Text、BASE.Weights、LAND.Districts、LAND.Progress、YOG.Gods | LAND.Governor | 7 |
+| [LAND.Government](LAND/政体.md) | BASE.Data、BASE.Effects、BASE.Era、BASE.Network、BASE.Text、BASE.Weights、LAND.Districts、LAND.Progress、YOG.Gods、YOG.Religion | LAND.Governor | 8 |
 | [LAND.Governor](LAND/王与城主.md) | BASE.Chronicle、BASE.CombatState、BASE.Effects、BASE.Network、LAND.Government | AGENT.Protagonist、AGENT.Rituals、AGENT.Truth、BASE.Bonds、BASE.CityDefense、BASE.Stances、LAND.CityGrowth、LAND.Diplomacy、LAND.Loyalty、LAND.Posts、LAND.Serenity、YOG.CivBirth、YOG.Faith | 4 |
 | [LAND.Improvements](LAND/改良.md) | BASE.Data、BASE.Effects、BASE.Era、BASE.Text、LAND.Progress、LAND.Resources、YOG.Gods | AGENT.Equipment、LAND.Adjacency、LAND.Monsters、LAND.Serenity、LAND.Wonders、LAND.Yields | 7 |
 | [LAND.Landmarks](LAND/神迹.md) | BASE.Data、BASE.Text | AGENT.Trials、AGENT.Truth、BASE.Combat、BASE.Movement、LAND.Adjacency、LAND.Appeal、LAND.City、LAND.MapGen、LAND.Production、LAND.Serenity、LAND.Trade、LAND.Yields | 2 |
@@ -125,6 +125,6 @@
 | [YOG.Oracles](YOG/神谕.md) | AGENT.Rituals、BASE.Chronicle、BASE.Data、BASE.Era、BASE.Stances、BASE.Text、LAND.Monsters、LAND.Progress | — | 8 |
 | [YOG.OuterGods](YOG/外神.md) | BASE.Chronicle、BASE.CombatState、BASE.Era、BASE.Stances、BASE.Text、LAND.Serenity、LAND.Tile、OUTER.Pantheon | YOG.CivBirth、YOG.Clamor、YOG.Wandering | 8 |
 | [YOG.Reason](YOG/理性池.md) | — | LAND.CityGrowth、YOG.CivBirth、YOG.YogStart | — |
-| [YOG.Religion](YOG/宗教体制.md) | — | — | — |
+| [YOG.Religion](YOG/宗教体制.md) | — | LAND.Government | — |
 | [YOG.Wandering](YOG/游荡.md) | BASE.Bonds、BASE.Kin、BASE.Movement、BASE.Network、YOG.OuterGods | — | 5 |
 | [YOG.YogStart](YOG/犹格开局.md) | BASE.Chronicle、BASE.Data、BASE.Era、BASE.Movement、BASE.Person、BASE.Stances、BASE.Text、YOG.CivBirth、YOG.Gods、YOG.Reason | — | 10 |

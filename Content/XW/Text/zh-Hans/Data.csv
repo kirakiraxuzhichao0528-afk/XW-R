@@ -335,43 +335,43 @@ Monsters.Monster.RootPython.Name,缠根蟒
 Monsters.Monster.BroodMother.Name,巢母
 Monsters.Monster.BarrowWarden.Name,守墓者
 
-# RegimeMethods.csv（本神教义，5c 由万神殿信条改来）
-RegimeMethods.Doctrine.Slumber.Ancient.Name,梦见石城的匠人
-RegimeMethods.Doctrine.Slumber.Ancient.Description,每个专家 +1 文化；代价：城市生产 −5%
-RegimeMethods.Doctrine.Slumber.Classical.Name,群星归位之时
-RegimeMethods.Doctrine.Slumber.Classical.Description,本国有人晋升时，全国每座城 +5 信仰；代价：晋升的人添 10 绝望
-RegimeMethods.Doctrine.Yellow.Ancient.Name,黄色印记
-RegimeMethods.Doctrine.Yellow.Ancient.Description,本国人对君主的忠诚目标 +10；代价：每座城的人对本国认同每年 −1
-RegimeMethods.Doctrine.Yellow.Classical.Name,禁演的第二幕
-RegimeMethods.Doctrine.Yellow.Classical.Description,每座城文化 +15%；代价：安宁度 −1
-RegimeMethods.Doctrine.Deep.Ancient.Name,深潜者的金饰
-RegimeMethods.Doctrine.Deep.Ancient.Description,渔船 +1 金币；代价：商路收入 −10%
-RegimeMethods.Doctrine.Deep.Classical.Name,达贡秘密教团
-RegimeMethods.Doctrine.Deep.Classical.Description,临水的城人口增长所需食物 −15%；代价：临水的城安宁度 −1
-RegimeMethods.Doctrine.Wind.Ancient.Name,冰原上的供品
-RegimeMethods.Doctrine.Wind.Ancient.Description,苔原、雪地格 +1 粮食；代价：每座城金币 −1
-RegimeMethods.Doctrine.Wind.Classical.Name,随风越界的猎手
-RegimeMethods.Doctrine.Wind.Classical.Description,本国人在国境外，第一场战斗造成伤害 +15%；代价：人口增长所需食物 +10%
-RegimeMethods.Doctrine.Ember.Ancient.Name,三遍召火的咒文
-RegimeMethods.Doctrine.Ember.Ancient.Description,本国人第一场战斗造成伤害 +10%；代价：修复改良所需生产力 +25%
-RegimeMethods.Doctrine.Ember.Classical.Name,北落师门升起之夜
-RegimeMethods.Doctrine.Ember.Classical.Description,每座城生产 +10%，有圣地的城再 +2 信仰；代价：安宁度 −1
-RegimeMethods.Doctrine.Gaze.Ancient.Name,合上的红眼
-RegimeMethods.Doctrine.Gaze.Ancient.Description,抵御外神 +25%；代价：布道 −20%
-RegimeMethods.Doctrine.Gaze.Classical.Name,天球之乐
-RegimeMethods.Doctrine.Gaze.Classical.Description,本国人被主神注视的进度 +25%；代价：安宁度 −1
-RegimeMethods.Doctrine.Scale.Ancient.Name,秋收供奉
-RegimeMethods.Doctrine.Scale.Ancient.Description,农场 +1 粮食（火耕田也算）；代价：城市生产 −5%
-RegimeMethods.Doctrine.Scale.Classical.Name,蛇父之咒
-RegimeMethods.Doctrine.Scale.Classical.Description,外国人杀了本国人，死者所在城的本国人对凶手添 20 仇恨；代价：每座城金币 −1
-RegimeMethods.Doctrine.Torpor.Ancient.Name,恩凯的秘法
-RegimeMethods.Doctrine.Torpor.Ancient.Description,有圣地的城术式研究点数 +1；代价：这些城生产 −1
-RegimeMethods.Doctrine.Torpor.Classical.Name,守殿的无形之子
-RegimeMethods.Doctrine.Torpor.Classical.Description,有圣地的城城墙减伤 +10；代价：这些城住房 −1
-RegimeMethods.Doctrine.Yog.Ancient.Name,惠特利家的旧书
-RegimeMethods.Doctrine.Yog.Ancient.Description,有图书馆的城 +1 科技、+1 信仰；代价：这些城的人对本国认同每年 −1
-RegimeMethods.Doctrine.Yog.Classical.Name,过去与未来皆为一
-RegimeMethods.Doctrine.Yog.Classical.Description,每座城科技、文化 +10%；代价：城界扩张所需文化 +20%
+# RegimeMethods.csv（圣训，5c 由万神殿信条改来，5e 由「神的特色教义」改名）
+RegimeMethods.Precept.Slumber.Ancient.Name,梦见石城的匠人
+RegimeMethods.Precept.Slumber.Ancient.Description,每个专家 +1 文化；代价：城市生产 −5%
+RegimeMethods.Precept.Slumber.Classical.Name,群星归位之时
+RegimeMethods.Precept.Slumber.Classical.Description,本国有人晋升时，全国每座城 +5 信仰；代价：晋升的人添 10 绝望
+RegimeMethods.Precept.Yellow.Ancient.Name,黄色印记
+RegimeMethods.Precept.Yellow.Ancient.Description,本国人对君主的忠诚目标 +10；代价：每座城的人对本国认同每年 −1
+RegimeMethods.Precept.Yellow.Classical.Name,禁演的第二幕
+RegimeMethods.Precept.Yellow.Classical.Description,每座城文化 +15%；代价：安宁度 −1
+RegimeMethods.Precept.Deep.Ancient.Name,深潜者的金饰
+RegimeMethods.Precept.Deep.Ancient.Description,渔船 +1 金币；代价：商路收入 −10%
+RegimeMethods.Precept.Deep.Classical.Name,达贡秘密教团
+RegimeMethods.Precept.Deep.Classical.Description,临水的城人口增长所需食物 −15%；代价：临水的城安宁度 −1
+RegimeMethods.Precept.Wind.Ancient.Name,冰原上的供品
+RegimeMethods.Precept.Wind.Ancient.Description,苔原、雪地格 +1 粮食；代价：每座城金币 −1
+RegimeMethods.Precept.Wind.Classical.Name,随风越界的猎手
+RegimeMethods.Precept.Wind.Classical.Description,本国人在国境外，第一场战斗造成伤害 +15%；代价：人口增长所需食物 +10%
+RegimeMethods.Precept.Ember.Ancient.Name,三遍召火的咒文
+RegimeMethods.Precept.Ember.Ancient.Description,本国人第一场战斗造成伤害 +10%；代价：修复改良所需生产力 +25%
+RegimeMethods.Precept.Ember.Classical.Name,北落师门升起之夜
+RegimeMethods.Precept.Ember.Classical.Description,每座城生产 +10%，有圣地的城再 +2 信仰；代价：安宁度 −1
+RegimeMethods.Precept.Gaze.Ancient.Name,合上的红眼
+RegimeMethods.Precept.Gaze.Ancient.Description,抵御外神 +25%；代价：布道 −20%
+RegimeMethods.Precept.Gaze.Classical.Name,天球之乐
+RegimeMethods.Precept.Gaze.Classical.Description,本国人被主神注视的进度 +25%；代价：安宁度 −1
+RegimeMethods.Precept.Scale.Ancient.Name,秋收供奉
+RegimeMethods.Precept.Scale.Ancient.Description,农场 +1 粮食（火耕田也算）；代价：城市生产 −5%
+RegimeMethods.Precept.Scale.Classical.Name,蛇父之咒
+RegimeMethods.Precept.Scale.Classical.Description,外国人杀了本国人，死者所在城的本国人对凶手添 20 仇恨；代价：每座城金币 −1
+RegimeMethods.Precept.Torpor.Ancient.Name,恩凯的秘法
+RegimeMethods.Precept.Torpor.Ancient.Description,有圣地的城术式研究点数 +1；代价：这些城生产 −1
+RegimeMethods.Precept.Torpor.Classical.Name,守殿的无形之子
+RegimeMethods.Precept.Torpor.Classical.Description,有圣地的城城墙减伤 +10；代价：这些城住房 −1
+RegimeMethods.Precept.Yog.Ancient.Name,惠特利家的旧书
+RegimeMethods.Precept.Yog.Ancient.Description,有图书馆的城 +1 科技、+1 信仰；代价：这些城的人对本国认同每年 −1
+RegimeMethods.Precept.Yog.Classical.Name,过去与未来皆为一
+RegimeMethods.Precept.Yog.Classical.Description,每座城科技、文化 +10%；代价：城界扩张所需文化 +20%
 
 # Experiences.csv
 Experiences.Downed.Name,倒下过
@@ -435,8 +435,8 @@ PlayerEvents.Preached.Name,别国来传教
 PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 回合
 PlayerEvents.Promote.Name,能晋升
 PlayerEvents.Promote.Text,「{Subject}」能晋升了
-PlayerEvents.Method.Name,方略或教义可选
-PlayerEvents.Method.Text,有一组方略或教义空着，可以选
+PlayerEvents.Method.Name,方略或圣训可选
+PlayerEvents.Method.Text,有一组方略或圣训空着，可以选
 PlayerEvents.Omen.Name,预兆
 PlayerEvents.Omen.Text,预兆：{Subject}
 PlayerEvents.AdamOffer.Name,亚当能再孕育
@@ -974,18 +974,6 @@ Regimes.Polity.Assembly.Name,选举议会制
 Regimes.Polity.Assembly.Summary,元老院推举执政官，每座分城选出一位元老兼任城主（加成还没定）
 Regimes.Polity.Nobility.Name,世袭贵族制
 Regimes.Polity.Nobility.Summary,贵族世袭自己的城与下属城，加成只在自己的领地生效（加成还没定）
-Regimes.Faith.ClanRite.Name,族祭制
-Regimes.Faith.ClanRite.Summary,每个家族祭自己的神，族长就是主祭（加成还没定）
-Regimes.Faith.Chosen.Name,神选制
-Regimes.Faith.Chosen.Summary,神注视谁，谁就是神的代言人；注视度最高的是大神选者（加成还没定）
-Regimes.Faith.StateCult.Name,国教制
-Regimes.Faith.StateCult.Summary,王族的祭祀升格为国家的祭祀，君主兼任最高主祭（加成还没定）
-Regimes.Faith.PriestHouses.Name,世袭神职制
-Regimes.Faith.PriestHouses.Summary,几个神官家族世代掌管祭祀，分管各城（加成还没定）
-Regimes.Faith.Papacy.Name,教廷制
-Regimes.Faith.Papacy.Summary,独立于君主的教会，神职推举教宗（加成还没定）
-Regimes.Faith.Orders.Name,修会制
-Regimes.Faith.Orders.Summary,没有统一的教首，几个修会并立，各自培养非凡者（加成还没定）
 Offices.ChiefElder.Name,首席长老
 Offices.Elder.Name,长老
 Offices.King.Name,君王
@@ -994,17 +982,7 @@ Offices.Consul.Name,执政官
 Offices.Senator.Name,元老
 Offices.FirstNoble.Name,首席贵族
 Offices.NobleHead.Name,贵族家主
-Offices.ClanPriest.Name,族长兼主祭
-Offices.GrandChosen.Name,大神选者
-Offices.HighPriest.Name,最高主祭
-Offices.PriestHouseHead.Name,神官家主
-Offices.Pope.Name,教宗
-Offices.GrandMaster.Name,大团长
 RegimeOrganizations.Senate.Name,元老院
 RegimeOrganizations.Court.Name,王庭
-RegimeOrganizations.ChosenCircle.Name,神选者会
-RegimeOrganizations.CourtPriesthood.Name,宫廷祭祀
-RegimeOrganizations.Church.Name,教廷
-RegimeOrganizations.Order.Name,修会
 Regime.OrganizationName,{Civ}{Organization}
 RelationKinds.OrganOf.Name,隶属

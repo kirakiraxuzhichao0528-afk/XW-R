@@ -202,7 +202,7 @@ Enum.ECommandVerb.AcceptPeace,和平を受け入れる
 Enum.ECommandVerb.AnswerDeal,取引に返答
 Enum.ECommandVerb.Attack,攻撃
 Enum.ECommandVerb.BuyTile,マスを買う
-Enum.ECommandVerb.ChooseMethod,方略か教義を選ぶ
+Enum.ECommandVerb.ChooseMethod,方略か聖訓を選ぶ
 Enum.ECommandVerb.ChooseStory,物語の選択
 Enum.ECommandVerb.CityAttack,都市攻撃
 Enum.ECommandVerb.CityPass,都市のパス
@@ -884,7 +884,6 @@ Enum.Specialist.Encampment,教官
 Enum.Specialist.HolySite,祭司
 # 第 5 步 5b：体制
 Enum.ERegimeKind.Polity,政体
-Enum.ERegimeKind.Faith,宗教体制
 Enum.ERegimeChangeResult.Ok,可
 Enum.ERegimeChangeResult.Unknown,その体制はない
 Enum.ERegimeChangeResult.Locked,まだ解放されていない
@@ -896,8 +895,11 @@ Enum.ECommandVerb.SetRegime,体制を替える
 # 第 5 步 5c：方略と教義
 Enum.ERegimeMethodResult.Ok,可
 Enum.ERegimeMethodResult.Unknown,その項目はない
-Enum.ERegimeMethodResult.NoRegime,その種類の体制がまだない（教義はまず宗教体制、方略はまず政体が必要）
+Enum.ERegimeMethodResult.NoRegime,まだ政体がない（方略はまず政体が必要）
 Enum.ERegimeMethodResult.WrongRegime,ほかの体制専用
 Enum.ERegimeMethodResult.WrongGod,ほかの神を信じる文明専用
 Enum.ERegimeMethodResult.EraNotReached,世界がまだその時代に入っていない
 Enum.ERegimeMethodResult.Chosen,この時代のこの組はもう選んだ（次の時代になれば替えられる）
+Enum.ERegimeMethodResult.NoChurch,まだ国教を立てていない（聖訓はまず国教が必要）
+Enum.EMethodKind.Policy,方略
+Enum.EMethodKind.Precept,聖訓

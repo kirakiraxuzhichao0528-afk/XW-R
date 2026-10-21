@@ -222,7 +222,7 @@ Enum.ECommandVerb.AcceptPeace,同意议和
 Enum.ECommandVerb.AnswerDeal,答复交易
 Enum.ECommandVerb.Attack,攻击
 Enum.ECommandVerb.BuyTile,买地
-Enum.ECommandVerb.ChooseMethod,选方略或教义
+Enum.ECommandVerb.ChooseMethod,选方略或圣训
 Enum.ECommandVerb.ChooseStory,剧情选择
 Enum.ECommandVerb.CityAttack,城出手
 Enum.ECommandVerb.CityPass,城空过
@@ -985,7 +985,6 @@ Enum.Specialist.Encampment,教官
 Enum.Specialist.HolySite,祭司
 # 第 5 步 5b：体制
 Enum.ERegimeKind.Polity,政体
-Enum.ERegimeKind.Faith,宗教体制
 Enum.ERegimeChangeResult.Ok,可以
 Enum.ERegimeChangeResult.Unknown,没有这个体制
 Enum.ERegimeChangeResult.Locked,还没解锁
@@ -997,8 +996,11 @@ Enum.ECommandVerb.SetRegime,换体制
 # 第 5 步 5c：方略与教义
 Enum.ERegimeMethodResult.Ok,可以
 Enum.ERegimeMethodResult.Unknown,没有这一条
-Enum.ERegimeMethodResult.NoRegime,还没有这一种体制（教义要先有宗教体制，方略要先有政体）
+Enum.ERegimeMethodResult.NoRegime,还没有政体（方略要先有政体）
 Enum.ERegimeMethodResult.WrongRegime,只给别的体制
 Enum.ERegimeMethodResult.WrongGod,只给信别的神的文明
 Enum.ERegimeMethodResult.EraNotReached,世界还没到这个时代
 Enum.ERegimeMethodResult.Chosen,这个时代这一组已经选过（到下一个时代才能改）
+Enum.ERegimeMethodResult.NoChurch,还没立国教（圣训要先立了国教）
+Enum.EMethodKind.Policy,方略
+Enum.EMethodKind.Precept,圣训

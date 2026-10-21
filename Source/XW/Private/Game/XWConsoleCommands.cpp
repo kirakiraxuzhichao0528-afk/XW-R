@@ -495,16 +495,14 @@ void RunSimulation(const TArray<FString>& Args)
 
 			// ⭐ 体制读数（5b：没有政体 = 律令前，还不能建第二座城）
 			const FRegimeDef* Polity = XWRegime::GetCurrent(World, CivHandle, ERegimeKind::Polity);
-			const FRegimeDef* Faith = XWRegime::GetCurrent(World, CivHandle, ERegimeKind::Faith);
 
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] Civilization %s | believes %s%s | polity %s%s | faith regime %s | people %d (in cities %d / on map %d) | cities: %s"),
+				TEXT("[XW.Sim] Civilization %s | believes %s%s | polity %s%s | people %d (in cities %d / on map %d) | cities: %s"),
 				*Civ->Name,
 				God ? *God->Name : TEXT("NO GOD"),
 				(God && God->bIsPlayerGod) ? TEXT(" (player god)") : TEXT(""),
 				Polity ? *Polity->Id.ToString() : TEXT("none"),
 				Polity ? TEXT("") : TEXT(" (before Code of Laws, no second city)"),
-				Faith ? *Faith->Id.ToString() : TEXT("none"),
 				OnMapCount + InCityCount, InCityCount, OnMapCount,
 				CityText.IsEmpty() ? TEXT("none") : *CityText);
 		}

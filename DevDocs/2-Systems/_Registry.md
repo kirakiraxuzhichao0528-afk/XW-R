@@ -84,7 +84,7 @@
 | [YOG.Oracles](YOG/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
 | [YOG.OuterGods](YOG/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |
 | [YOG.Reason](YOG/理性池.md) | 理性池 | L2 |  | XWCore: World/ReasonPool |  | 保留 | 在跑 |
-| [YOG.Religion](YOG/宗教体制.md) | 宗教体制 | L3 |  |  |  | 重做 | 部分 |
+| [YOG.Religion](YOG/宗教体制.md) | 教会 | L3 |  | XWCore: World/Church |  | 重做 | 部分 |
 | [YOG.Wandering](YOG/游荡.md) | 游荡 | L3 | YOG.OuterGods | XWCore: World/Wandering |  | 删除 | 在跑 |
 | [YOG.YogStart](YOG/犹格开局.md) | 犹格开局 | L3 |  | XWCore: World/YogStart | Params.csv#YogStart | 保留 | 在跑 |
 

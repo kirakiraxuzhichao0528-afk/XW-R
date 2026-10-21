@@ -27,7 +27,7 @@ AITree.Governor.Purchase,用金币 / 信仰买（c3）
 AITree.Governor.Sacrifice,用仪式献祭从这座城出发的人身边倒下的人或怪物（玩家介入 D-2c）
 AITree.Governor.TradeRoute,开商路（c3、H-159）
 AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
-AITree.King.Methods,按方略表的 AIWeight 选方略与教义（5c，取代信条）
+AITree.King.Methods,按方略表的 AIWeight 选方略与圣训（5c，取代信条）
 AITree.King.Diplomacy,议和、代表团、答复交易（c2）
 AITree.King.KeepDirections,规则兜底不定方针，什么都不做（g5d：方针只由大模型定）
 AITree.King.Research,选研究：解锁 ÷ 花费（c2）

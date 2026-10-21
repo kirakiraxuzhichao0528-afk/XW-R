@@ -51,7 +51,7 @@ Demo.FreshWater,临淡水
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,有面板或选格模式开着，快捷键不触发
 Demo.HotkeyCapital,选中首都「{City}」
-Demo.HotkeyMethods,打开方略与教义页
+Demo.HotkeyMethods,打开方略与圣训页
 Demo.HotkeyDiplo,打开外交：{Civ}
 Demo.HotkeyDiploBlocked,外交面板现在打不开
 Demo.HotkeyIdle,选中「{Name}」（没命令的 {Count} 人里第 {Index} 个）

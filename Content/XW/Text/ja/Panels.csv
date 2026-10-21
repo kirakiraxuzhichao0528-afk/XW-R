@@ -409,7 +409,7 @@ PersonPanel.Unslot,外す
 PolicyPanel.Choose,これを選ぶ
 PolicyPanel.Chosen,選択済み
 PolicyPanel.Close,閉じる（Esc）
-PolicyPanel.MethodHeader,方略と教義 · 自国の主神{God}
+PolicyPanel.MethodHeader,方略と聖訓 · 自国の主神{God}
 PolicyPanel.CreedNoGod,文明に主神がいないので、信条を選べない
 PolicyPanel.MethodRule,時代ごとに各組から一つ。時代の違うものは重なる。選んだものは次の時代になれば替えられる
 PolicyPanel.Current,現行
@@ -422,9 +422,9 @@ PolicyPanel.LayerTitle,段 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.NeedResearch,先に「{Node}」の研究が必要
 PolicyPanel.NoCovenant,契約の神啓をまだ研究していない
 PolicyPanel.RankNotReached,自国でまだ誰も達していない
-PolicyPanel.TabMethods,方略と教義
-PolicyPanel.TopMethod,教義
-PolicyPanel.TopMethodAvailable,教義：選べる
+PolicyPanel.TabMethods,方略と聖訓
+PolicyPanel.TopMethod,方略と聖訓
+PolicyPanel.TopMethodAvailable,方略と聖訓：選べる
 PolicyPanel.Unlocked,解放済み
 PromotePanel.Appeasements,鎮め物
 PromotePanel.BonusLater,（鎮め物を選ぶと表示）
@@ -587,25 +587,20 @@ Bargain.Decline,断る
 PolicyPanel.TopRegime,体制
 PolicyPanel.TopRegimeAvailable,体制：選べる
 PolicyPanel.TabPolity,政体
-PolicyPanel.TabFaith,宗教体制
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,まだない
 PolicyPanel.RegimeRule,体制を替えると {Turns} ターン冷却：その間は替えられず、その種類の体制の加算が止まる（初めての採用は数えない）
 PolicyPanel.RegimeCooling,体制変更の冷却 残り {Turns} ターン。その間は加算が止まる
 PolicyPanel.FirstPolityNotice,「律令」を研究すると最初の政体を採用できる
-PolicyPanel.FirstFaithNotice,「盟約」を研究すると最初の宗教体制を採用できる
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,組織：{Name}
 PolicyPanel.RegimeEntry,この系統の入口：別の系統から移るときはまずこれに替える
 PolicyPanel.SeatMonarch,君主：{Office}
 PolicyPanel.SeatGovernor,城主：{Office}
-PolicyPanel.SeatHead,教首：{Office}
 PolicyPanel.Adopt,採用
 PolicyPanel.NeedEra,世界が{Era}に入ると開放
 StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略と教義のページ（第 5 步 5c）
 PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
-PolicyPanel.Doctrine,教義
-PolicyPanel.Method,方略
 PolicyPanel.MethodChosen,「{Name}」を選択済み
-PolicyPanel.MethodNone,まだ選べる方略・教義がない（教義はまず宗教体制が必要）
+PolicyPanel.MethodNone,まだ選べる方略・聖訓がない（聖訓はまず国教を立てる必要がある）

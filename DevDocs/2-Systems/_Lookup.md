@@ -175,6 +175,7 @@
 | `XWCore:World/BuildingModifiers` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/BuildingPosts` | [LAND.Posts](LAND/建筑岗位.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](BASE/编年史与世界事件.md) |
+| `XWCore:World/Church` | [YOG.Religion](YOG/宗教体制.md) |
 | `XWCore:World/CityBorders` | [LAND.CityGrowth](LAND/城市成长与领土.md) |
 | `XWCore:World/CityDefense` | [BASE.CityDefense](BASE/城市攻防.md) |
 | `XWCore:World/CityGrowth` | [LAND.CityGrowth](LAND/城市成长与领土.md) |

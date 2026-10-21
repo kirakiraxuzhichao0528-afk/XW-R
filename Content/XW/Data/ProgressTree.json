@@ -489,14 +489,6 @@
 				{
 					"type": "Other",
 					"id": "PantheonTier1"
-				},
-				{
-					"type": "Regime",
-					"id": "Faith.ClanRite"
-				},
-				{
-					"type": "Regime",
-					"id": "Faith.Chosen"
 				}
 			]
 		},

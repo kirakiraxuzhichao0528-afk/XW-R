@@ -103,15 +103,3 @@ RegimeLean,Polity.Assembly.Intelligence,1,王挑政体：选举议会制偏众�
 RegimeLean,Polity.Assembly.Fe,1,同上
 RegimeLean,Polity.Nobility.Si,1,王挑政体：世袭贵族制偏家族与传统（内倾实感 Si、内倾情感 Fi）
 RegimeLean,Polity.Nobility.Fi,1,同上
-RegimeLean,Faith.ClanRite.Si,1,王挑宗教体制：族祭制偏传统与族人（内倾实感 Si、外倾情感 Fe）
-RegimeLean,Faith.ClanRite.Fe,1,同上
-RegimeLean,Faith.Chosen.Ni,1,王挑宗教体制：神选制偏神启（内倾直觉 Ni、智力）
-RegimeLean,Faith.Chosen.Intelligence,1,同上
-RegimeLean,Faith.StateCult.Te,1,王挑宗教体制：国教制偏国家统摄（外倾思考 Te、内倾实感 Si）
-RegimeLean,Faith.StateCult.Si,1,同上
-RegimeLean,Faith.PriestHouses.Si,1,王挑宗教体制：世袭神职制偏家族（内倾实感 Si、内倾情感 Fi）
-RegimeLean,Faith.PriestHouses.Fi,1,同上
-RegimeLean,Faith.Papacy.Ni,1,王挑宗教体制：教廷制偏神启与教众（内倾直觉 Ni、外倾情感 Fe）
-RegimeLean,Faith.Papacy.Fe,1,同上
-RegimeLean,Faith.Orders.Ni,1,王挑宗教体制：修会制偏修行与钻研（内倾直觉 Ni、内倾思考 Ti）
-RegimeLean,Faith.Orders.Ti,1,同上

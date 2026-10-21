@@ -1237,12 +1237,12 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const FName Pathway = XWRegime::GetGodPathwayOf(World, CivHandle);
-		XW_DEV_LOG(TEXT("%s methods and doctrines (%s)"), *Civ->Name, Pathway.IsNone() ? TEXT("no primary god") : *Pathway.ToString());
+		XW_DEV_LOG(TEXT("%s policies and precepts (%s)"), *Civ->Name, Pathway.IsNone() ? TEXT("no primary god") : *Pathway.ToString());
 		for (const FRegimeMethodDef& D : XWRegime::GetMethods())
 		{
 			if (!D.Pathway.IsNone() && D.Pathway != Pathway) { continue; }
 			const ERegimeMethodResult Why = XWRegime::CanChooseMethod(World, CivHandle, D.Id);
-			XW_DEV_LOG(TEXT("  %s %s %s | %s (%s): %s | %s"), GetRegimeKindId(D.Kind), *D.Group.ToString(), GetEraId(D.Era), *D.DisplayName, *D.Id.ToString(), *D.Description,
+			XW_DEV_LOG(TEXT("  %s %s %s | %s (%s): %s | %s"), GetMethodKindId(D.Kind), *D.Group.ToString(), GetEraId(D.Era), *D.DisplayName, *D.Id.ToString(), *D.Description,
 				Civ->Regimes.Methods.Contains(D.Id) ? TEXT("chosen") : GetRegimeMethodResultId(Why));
 		}
 	}
@@ -2848,11 +2848,11 @@ namespace
 		AXWDemoPlayerController* PC = GetPC(GetMode());
 		if (!PC) { return; }
 		if (Args.Num() >= 1 && Args[0] == TEXT("open")) { PC->OpenPolicyPanel(0); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("faith") ? 1 : Args[1] == TEXT("methods") ? 2 : 0); }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("methods") ? 1 : 0); }
 		else if (Args.Num() >= 2 && (Args[0] == TEXT("adopt") || Args[0] == TEXT("pick")))
 		{
-			if (Args[0] == TEXT("adopt")) { const FRegimeDef* Def = XWRegime::Find(FName(*Args[1])); PC->SetPolicyPageForDev(Def ? (int32)Def->Kind : 0); }
-			if (Args[0] == TEXT("pick")) { PC->SetPolicyPageForDev(2); }
+			if (Args[0] == TEXT("adopt")) { const FRegimeDef* Def = XWRegime::Find(FName(*Args[1])); PC->SetPolicyPageForDev(0); }
+			if (Args[0] == TEXT("pick")) { PC->SetPolicyPageForDev(1); }
 			if (!PC->ClickPolicyChoiceForDev(Args[1])) { XW_DEV_LOG(TEXT("Not on the panel: %s"), *Args[1]); }
 		}
 		else if (Args.Num() >= 1 && Args[0] == TEXT("confirm")) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("clicked confirm") : TEXT("no confirm dialog")); }

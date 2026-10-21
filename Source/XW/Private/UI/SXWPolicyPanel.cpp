@@ -60,7 +60,7 @@ namespace
 		{
 			if (const FRegimeOfficeDef* O = XWRegime::FindOffice(Def.Id, (ERegimeSeat)Seat))
 			{
-				const TCHAR* Key = Seat == (int32)ERegimeSeat::Monarch ? TEXT("PolicyPanel.SeatMonarch") : Seat == (int32)ERegimeSeat::Governor ? TEXT("PolicyPanel.SeatGovernor") : TEXT("PolicyPanel.SeatHead");
+				const TCHAR* Key = Seat == (int32)ERegimeSeat::Monarch ? TEXT("PolicyPanel.SeatMonarch") : TEXT("PolicyPanel.SeatGovernor");
 				Parts.Add(XWText::Fmt(Key, TEXT("Office"), FText::FromString(O->DisplayName)));
 			}
 		}
@@ -118,8 +118,8 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	Out.bValid = true;
 	Out.Page = Sel.Page;
 
-	// --- 政体页、宗教体制页（5b）---
-	if (Out.Page < 2)
+	// --- 政体页（5b；宗教体制 5e 拆了）---
+	if (Out.Page == 0)
 	{
 		const ERegimeKind Kind = (ERegimeKind)Out.Page;
 		const FRegimeDef* Now = XWRegime::GetCurrent(World, CivHandle, Kind);
@@ -128,7 +128,7 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			TEXT("Name"), FText::FromString(Now ? Now->DisplayName : XWText::Str(TEXT("PolicyPanel.NoRegime"))));
 		Out.PriceLine = Cooldown > 0 ? XWText::Fmt(TEXT("PolicyPanel.RegimeCooling"), TEXT("Turns"), XWText::Int(Cooldown))
 			: XWText::Fmt(TEXT("PolicyPanel.RegimeRule"), TEXT("Turns"), XWText::Int(World.RegimeParams.SwitchCooldownTurns));
-		if (!Now) { Out.Notice = XWText::Str(Kind == ERegimeKind::Polity ? TEXT("PolicyPanel.FirstPolityNotice") : TEXT("PolicyPanel.FirstFaithNotice")); }
+		if (!Now) { Out.Notice = XWText::Str(TEXT("PolicyPanel.FirstPolityNotice")); }
 		for (const FRegimeDef& Def : XWRegime::GetAll())
 		{
 			if (Def.Kind != Kind) { continue; }
@@ -168,8 +168,8 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		}
 	}
 
-	// --- 方略与教义（5c）：本文明能选的每一组（种类 + 组 + 时代），表序 ---
-	if (Out.Page == 2)
+	// --- 方略与圣训（5c；5e 起第 2 页）：本文明能选的每一组（种类 + 组 + 时代），表序 ---
+	if (Out.Page == 1)
 	{
 		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
 		Out.Header = XWText::Fmt(TEXT("PolicyPanel.MethodHeader"), TEXT("God"), FText::FromString(God ? God->Name : XWText::Str(TEXT("DiploPanel.NoGod"))));
@@ -177,7 +177,7 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		const FName Path = XWRegime::GetGodPathwayOf(World, CivHandle);
 		for (const FRegimeMethodDef& D : XWRegime::GetMethods())
 		{
-			if ((!D.Pathway.IsNone() && D.Pathway != Path) || (!D.Regime.IsNone() && Civ->Regimes.Get(D.Kind) != D.Regime)) { continue; }   // 别的神、别的体制的不列
+			if ((!D.Pathway.IsNone() && D.Pathway != Path) || (!D.Regime.IsNone() && Civ->Regimes.Get(ERegimeKind::Polity) != D.Regime)) { continue; }   // 别的神、别的政体的不列
 			const FString Era = GetEraName(D.Era);
 			FXWMethodGroupView* Group = nullptr;
 			for (FXWMethodGroupView& G : Out.Methods) { if (G.Choices.Num() > 0 && XWRegime::FindMethod(G.Choices[0].Id) && XWRegime::FindMethod(G.Choices[0].Id)->Group == D.Group && XWRegime::FindMethod(G.Choices[0].Id)->Era == D.Era && XWRegime::FindMethod(G.Choices[0].Id)->Kind == D.Kind) { Group = &G; } }
@@ -187,7 +187,7 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 				Group = &Out.Methods.AddDefaulted_GetRef();
 				const ERegimeMethodResult Open = XWRegime::CanChooseMethod(World, CivHandle, D.Id);
 				Group->bUnlocked = Open == ERegimeMethodResult::Ok || Open == ERegimeMethodResult::Chosen;
-				Group->Title = XWText::Fmt(TEXT("PolicyPanel.MethodGroupTitle"), TEXT("Kind"), FText::FromString(D.Kind == ERegimeKind::Faith ? XWText::Str(TEXT("PolicyPanel.Doctrine")) : XWText::Str(TEXT("PolicyPanel.Method"))),
+				Group->Title = XWText::Fmt(TEXT("PolicyPanel.MethodGroupTitle"), TEXT("Kind"), FText::FromString(GetMethodKindName(D.Kind)),
 					TEXT("Era"), FText::FromString(Era), TEXT("State"), FText::FromString(Chosen ? XWText::Fmt(TEXT("PolicyPanel.MethodChosen"), TEXT("Name"), FText::FromString(Chosen->DisplayName))
 						: Group->bUnlocked ? XWText::Str(TEXT("PolicyPanel.Unlocked")) : FString(GetRegimeMethodResultName(Open))));
 			}
@@ -284,7 +284,7 @@ void SXWPolicyPanel::Rebuild()
 	BuiltSignature = D ? D->Signature() : FString();
 	if (!D || !D->bValid) { return; }
 
-	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabPolity"), TEXT("PolicyPanel.TabFaith"), TEXT("PolicyPanel.TabMethods") };
+	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabPolity"), TEXT("PolicyPanel.TabMethods") };
 	for (int32 T = 0; T < UE_ARRAY_COUNT(Tabs); ++T)
 	{
 		TabRow->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 6.0f, 0.0f)
@@ -338,7 +338,7 @@ void SXWPolicyPanel::Rebuild()
 	if (!D->Notice.IsEmpty()) { Line(D->Notice, XWColors::PaperDim); }
 	if (!D->PriceLine.IsEmpty()) { Line(D->PriceLine, XWColors::Gold); }
 
-	if (D->Page < 2)   // 政体页、宗教体制页
+	if (D->Page == 0)   // 政体页
 	{
 		for (int32 I = 0; I < D->Regimes.Num(); ++I) { Card(D->Regimes[I], [this, I]() { OnRegime.ExecuteIfBound(I); }); }
 	}

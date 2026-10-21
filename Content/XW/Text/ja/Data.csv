@@ -313,42 +313,42 @@ Monsters.Monster.MossBear.Name,苔甲熊
 Monsters.Monster.RootPython.Name,纏根大蛇
 Monsters.Monster.BroodMother.Name,巣母
 Monsters.Monster.BarrowWarden.Name,墓守
-RegimeMethods.Doctrine.Slumber.Ancient.Name,石の都を夢見た職人
-RegimeMethods.Doctrine.Slumber.Ancient.Description,専門家ごとに文化 +1；代償：都市の生産力 −5%
-RegimeMethods.Doctrine.Slumber.Classical.Name,星辰の正しく揃う時
-RegimeMethods.Doctrine.Slumber.Classical.Description,自国の誰かが昇格すると、全都市で信仰 +5；代償：昇格した人に絶望 +10
-RegimeMethods.Doctrine.Yellow.Ancient.Name,黄の印
-RegimeMethods.Doctrine.Yellow.Ancient.Description,自国の人の君主への忠誠の目標 +10；代償：各都市の人の帰属意識 毎年 −1
-RegimeMethods.Doctrine.Yellow.Classical.Name,上演禁止の第二幕
-RegimeMethods.Doctrine.Yellow.Classical.Description,各都市の文化 +15%；代償：安寧度 −1
-RegimeMethods.Doctrine.Deep.Ancient.Name,深きものの金細工
-RegimeMethods.Doctrine.Deep.Ancient.Description,漁船 +1 ゴールド；代償：交易路の収入 −10%
-RegimeMethods.Doctrine.Deep.Classical.Name,ダゴン秘密教団
-RegimeMethods.Doctrine.Deep.Classical.Description,水辺の都市の人口増加に必要な食料 −15%；代償：水辺の都市の安寧度 −1
-RegimeMethods.Doctrine.Wind.Ancient.Name,氷原の供物
-RegimeMethods.Doctrine.Wind.Ancient.Description,ツンドラ・雪原のマス +1 食料；代償：各都市のゴールド −1
-RegimeMethods.Doctrine.Wind.Classical.Name,風に乗り境を越える狩人
-RegimeMethods.Doctrine.Wind.Classical.Description,自国の人が国境の外にいるとき初戦の与ダメージ +15%；代償：人口増加に必要な食料 +10%
-RegimeMethods.Doctrine.Ember.Ancient.Name,火を喚ぶ三度の呪文
-RegimeMethods.Doctrine.Ember.Ancient.Description,自国の人の初戦の与ダメージ +10%；代償：改良の修復に必要な生産力 +25%
-RegimeMethods.Doctrine.Ember.Classical.Name,フォーマルハウト昇る夜
-RegimeMethods.Doctrine.Ember.Classical.Description,各都市の生産力 +10%、聖地のある都市はさらに信仰 +2；代償：安寧度 −1
-RegimeMethods.Doctrine.Gaze.Ancient.Name,閉じた赤い眼
-RegimeMethods.Doctrine.Gaze.Ancient.Description,異神への抵抗 +25%；代償：布教 −20%
-RegimeMethods.Doctrine.Gaze.Classical.Name,天球の音楽
-RegimeMethods.Doctrine.Gaze.Classical.Description,自国の人が主神に注視される進み +25%；代償：安寧度 −1
-RegimeMethods.Doctrine.Scale.Ancient.Name,秋の収穫の供え
-RegimeMethods.Doctrine.Scale.Ancient.Description,農場 +1 食料（焼畑も含む）；代償：都市の生産力 −5%
-RegimeMethods.Doctrine.Scale.Classical.Name,蛇の父の呪い
-RegimeMethods.Doctrine.Scale.Classical.Description,外国の者が自国の人を殺すと、死者のいた都市の自国の人がその者への憎悪 +20；代償：各都市のゴールド −1
-RegimeMethods.Doctrine.Torpor.Ancient.Name,ンカイの秘法
-RegimeMethods.Doctrine.Torpor.Ancient.Description,聖地のある都市の術式研究ポイント +1；代償：それらの都市の生産力 −1
-RegimeMethods.Doctrine.Torpor.Classical.Name,神殿を守る無形の落とし子
-RegimeMethods.Doctrine.Torpor.Classical.Description,聖地のある都市の城壁の被害軽減 +10；代償：それらの都市の住宅 −1
-RegimeMethods.Doctrine.Yog.Ancient.Name,ウェイトリー家の古書
-RegimeMethods.Doctrine.Yog.Ancient.Description,図書館のある都市 +1 科学、+1 信仰；代償：それらの都市の人の帰属意識 毎年 −1
-RegimeMethods.Doctrine.Yog.Classical.Name,過去も未来も一つ
-RegimeMethods.Doctrine.Yog.Classical.Description,各都市の科学・文化 +10%；代償：都市境界の拡張に必要な文化 +20%
+RegimeMethods.Precept.Slumber.Ancient.Name,石の都を夢見た職人
+RegimeMethods.Precept.Slumber.Ancient.Description,専門家ごとに文化 +1；代償：都市の生産力 −5%
+RegimeMethods.Precept.Slumber.Classical.Name,星辰の正しく揃う時
+RegimeMethods.Precept.Slumber.Classical.Description,自国の誰かが昇格すると、全都市で信仰 +5；代償：昇格した人に絶望 +10
+RegimeMethods.Precept.Yellow.Ancient.Name,黄の印
+RegimeMethods.Precept.Yellow.Ancient.Description,自国の人の君主への忠誠の目標 +10；代償：各都市の人の帰属意識 毎年 −1
+RegimeMethods.Precept.Yellow.Classical.Name,上演禁止の第二幕
+RegimeMethods.Precept.Yellow.Classical.Description,各都市の文化 +15%；代償：安寧度 −1
+RegimeMethods.Precept.Deep.Ancient.Name,深きものの金細工
+RegimeMethods.Precept.Deep.Ancient.Description,漁船 +1 ゴールド；代償：交易路の収入 −10%
+RegimeMethods.Precept.Deep.Classical.Name,ダゴン秘密教団
+RegimeMethods.Precept.Deep.Classical.Description,水辺の都市の人口増加に必要な食料 −15%；代償：水辺の都市の安寧度 −1
+RegimeMethods.Precept.Wind.Ancient.Name,氷原の供物
+RegimeMethods.Precept.Wind.Ancient.Description,ツンドラ・雪原のマス +1 食料；代償：各都市のゴールド −1
+RegimeMethods.Precept.Wind.Classical.Name,風に乗り境を越える狩人
+RegimeMethods.Precept.Wind.Classical.Description,自国の人が国境の外にいるとき初戦の与ダメージ +15%；代償：人口増加に必要な食料 +10%
+RegimeMethods.Precept.Ember.Ancient.Name,火を喚ぶ三度の呪文
+RegimeMethods.Precept.Ember.Ancient.Description,自国の人の初戦の与ダメージ +10%；代償：改良の修復に必要な生産力 +25%
+RegimeMethods.Precept.Ember.Classical.Name,フォーマルハウト昇る夜
+RegimeMethods.Precept.Ember.Classical.Description,各都市の生産力 +10%、聖地のある都市はさらに信仰 +2；代償：安寧度 −1
+RegimeMethods.Precept.Gaze.Ancient.Name,閉じた赤い眼
+RegimeMethods.Precept.Gaze.Ancient.Description,異神への抵抗 +25%；代償：布教 −20%
+RegimeMethods.Precept.Gaze.Classical.Name,天球の音楽
+RegimeMethods.Precept.Gaze.Classical.Description,自国の人が主神に注視される進み +25%；代償：安寧度 −1
+RegimeMethods.Precept.Scale.Ancient.Name,秋の収穫の供え
+RegimeMethods.Precept.Scale.Ancient.Description,農場 +1 食料（焼畑も含む）；代償：都市の生産力 −5%
+RegimeMethods.Precept.Scale.Classical.Name,蛇の父の呪い
+RegimeMethods.Precept.Scale.Classical.Description,外国の者が自国の人を殺すと、死者のいた都市の自国の人がその者への憎悪 +20；代償：各都市のゴールド −1
+RegimeMethods.Precept.Torpor.Ancient.Name,ンカイの秘法
+RegimeMethods.Precept.Torpor.Ancient.Description,聖地のある都市の術式研究ポイント +1；代償：それらの都市の生産力 −1
+RegimeMethods.Precept.Torpor.Classical.Name,神殿を守る無形の落とし子
+RegimeMethods.Precept.Torpor.Classical.Description,聖地のある都市の城壁の被害軽減 +10；代償：それらの都市の住宅 −1
+RegimeMethods.Precept.Yog.Ancient.Name,ウェイトリー家の古書
+RegimeMethods.Precept.Yog.Ancient.Description,図書館のある都市 +1 科学、+1 信仰；代償：それらの都市の人の帰属意識 毎年 −1
+RegimeMethods.Precept.Yog.Classical.Name,過去も未来も一つ
+RegimeMethods.Precept.Yog.Classical.Description,各都市の科学・文化 +10%；代償：都市境界の拡張に必要な文化 +20%
 Experiences.Downed.Name,倒れたことがある
 Experiences.Felled.Name,人を倒したことがある
 Experiences.SlewMonster.Name,怪物を仕留めたことがある
@@ -404,8 +404,8 @@ PlayerEvents.Preached.Name,他国の布教
 PlayerEvents.Preached.Text,{Subject}の布教、すでに {Count} ターン
 PlayerEvents.Promote.Name,昇格できる
 PlayerEvents.Promote.Text,「{Subject}」が昇格できるようになった
-PlayerEvents.Method.Name,方略か教義を選べる
-PlayerEvents.Method.Text,空いている方略・教義の組がある
+PlayerEvents.Method.Name,方略か聖訓を選べる
+PlayerEvents.Method.Text,空いている方略・聖訓の組がある
 PlayerEvents.Omen.Name,予兆
 PlayerEvents.Omen.Text,予兆：{Subject}
 PlayerEvents.AdamOffer.Name,アダムがまた産める
@@ -922,18 +922,6 @@ Regimes.Polity.Assembly.Name,選挙議会制
 Regimes.Polity.Assembly.Summary,元老院が執政官を推挙し、各分都市が元老を一人選んで城主を兼ねさせる（加算は未定）
 Regimes.Polity.Nobility.Name,世襲貴族制
 Regimes.Polity.Nobility.Summary,貴族が自分の都市と配下の都市を世襲し、加算は自分の領地でだけ働く（加算は未定）
-Regimes.Faith.ClanRite.Name,氏族祭祀制
-Regimes.Faith.ClanRite.Summary,各家族が自分の神を祀り、族長が祭主を兼ねる（加算は未定）
-Regimes.Faith.Chosen.Name,神選制
-Regimes.Faith.Chosen.Summary,神に注視された者が神の代弁者となる。注視度が最も高い者が大神選者（加算は未定）
-Regimes.Faith.StateCult.Name,国教制
-Regimes.Faith.StateCult.Summary,王族の祭祀が国家の祭祀に格上げされ、君主が最高祭主を兼ねる（加算は未定）
-Regimes.Faith.PriestHouses.Name,世襲神職制
-Regimes.Faith.PriestHouses.Summary,いくつかの神官家が代々祭祀を司り、各都市を分担する（加算は未定）
-Regimes.Faith.Papacy.Name,教皇庁制
-Regimes.Faith.Papacy.Summary,君主から独立した教会で、聖職者が教皇を推挙する（加算は未定）
-Regimes.Faith.Orders.Name,修道会制
-Regimes.Faith.Orders.Summary,統一した教首はおらず、いくつかの修道会が並び立ち、それぞれ非凡者を育てる（加算は未定）
 Offices.ChiefElder.Name,首席長老
 Offices.Elder.Name,長老
 Offices.King.Name,君王
@@ -942,17 +930,7 @@ Offices.Consul.Name,執政官
 Offices.Senator.Name,元老
 Offices.FirstNoble.Name,首席貴族
 Offices.NobleHead.Name,貴族家長
-Offices.ClanPriest.Name,族長兼祭主
-Offices.GrandChosen.Name,大神選者
-Offices.HighPriest.Name,最高祭主
-Offices.PriestHouseHead.Name,神官家長
-Offices.Pope.Name,教皇
-Offices.GrandMaster.Name,総長
 RegimeOrganizations.Senate.Name,元老院
 RegimeOrganizations.Court.Name,王廷
-RegimeOrganizations.ChosenCircle.Name,神選者会
-RegimeOrganizations.CourtPriesthood.Name,宮廷祭祀
-RegimeOrganizations.Church.Name,教皇庁
-RegimeOrganizations.Order.Name,修道会
 Regime.OrganizationName,{Civ}の{Organization}
 RelationKinds.OrganOf.Name,所属

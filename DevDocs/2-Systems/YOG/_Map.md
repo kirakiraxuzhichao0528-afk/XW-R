@@ -21,7 +21,7 @@ flowchart LR
     YOG_Wandering["游荡<br/>YOG.Wandering"]
   end
   YOG_Reason["理性池<br/>YOG.Reason"]
-  YOG_Religion["宗教体制<br/>YOG.Religion"]
+  YOG_Religion["教会<br/>YOG.Religion"]
   YOG_YogStart["犹格开局<br/>YOG.YogStart"]
   X_LAND -.-> YOG_Religion
   X_LAND(("LAND"))
