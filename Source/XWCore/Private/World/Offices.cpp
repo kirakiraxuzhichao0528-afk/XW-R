@@ -5,7 +5,6 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/LifeStage.h"
 #include "Entity/EntityRegistry.h"
-#include "World/Bonds.h"
 #include "World/CombatStats.h"
 #include "World/Governor.h"
 #include "World/Modifiers.h"
@@ -235,7 +234,8 @@ namespace
 
 	bool IsAdultMortal(const FPerson* P) { return P && !P->IsMonster() && !P->bRogue && P->Age >= XWLifeStage::GetAdultAge(); }
 
-	float Feel(const FXWWorld& World, FPersonHandle From, const TCHAR* Kind, FPersonHandle To) { return XWBonds::GetEffective(World, From, FName(Kind), To); }
+	/** 读关系网络里的情感值（直接读，不经人际的社会规则修正：职位不反过来依赖人际） */
+	float Feel(const FXWWorld& World, FPersonHandle From, const TCHAR* Kind, FPersonHandle To) { return XWNetwork::Get(World, FNetNode::Of(From), FName(Kind), FNetNode::Of(To)); }
 
 	/** 看法：尊敬 + 信任 + 好感 − 轻视 − 厌恶（选举用） */
 	float Opinion(const FXWWorld& World, FPersonHandle From, FPersonHandle To)
