@@ -334,7 +334,7 @@ float SumInfluence(const FXWWorld& World, FName RangeId, int32 Center, const TAr
 
 bool IsKnownTileFilter(const FString& Filter)
 {
-	if (Filter == TEXT("City") || Filter == TEXT("Capital") || Filter == TEXT("Water")) { return true; }
+	if (Filter == TEXT("City") || Filter == TEXT("Capital") || Filter == TEXT("Water") || Filter == TEXT("Landmark")) { return true; }
 	FString Kind, Name;
 	if (!Filter.Split(TEXT("."), &Kind, &Name)) { return false; }
 	if (Kind == TEXT("Terrain")) { ETerrainType T; return XWData::FindEnumByName(Name, &GetTerrainId, T); }
@@ -352,6 +352,7 @@ bool MatchesTileFilter(const FXWWorld& World, int32 Tile, const FString& Filter)
 	if (Filter == TEXT("City")) { return City && City->CenterTile == Tile; }
 	if (Filter == TEXT("Capital")) { return City && City->CenterTile == Tile && World.GetCities().GetCapitalOf(City->Civilization) == Owner; }
 	if (Filter == TEXT("Water")) { return T.IsWater(); }
+	if (Filter == TEXT("Landmark")) { return T.Landmark.IsValid(); }   // 神迹（方略 · 循着神迹朝圣，5h）
 	FString Kind, Name;
 	if (!Filter.Split(TEXT("."), &Kind, &Name)) { return false; }
 	if (Kind == TEXT("Terrain")) { return Name == GetTerrainId(T.Terrain); }

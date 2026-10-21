@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/LandmarkTrials.h"
+#include "World/Modifiers.h"
 #include "World/Chronicle.h"
 #include "World/WorldEvents.h"
 
@@ -106,7 +107,13 @@ namespace
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
 		FName Kind = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Tile));
 		if (Kind.IsNone()) { Kind = FName(TEXT("Appeasement.Generic")); }
-		for (int32 i = 0; i < Reward->Appeasements; ++i)
+		int32 Count = Reward->Appeasements;
+		if (const float Percent = XWModifiers::Get(World, FModifierTarget::OfCiv(CivHandle), TEXT("TrialRewardPct")).Percent; Percent > 0.0f && Count > 0)   // 方略 · 讨魔护境（5h）
+		{
+			const float Want = Count * (1.0f + Percent / 100.0f);
+			Count = FMath::FloorToInt(Want) + (Roll(World) < Want - FMath::FloorToFloat(Want) ? 1 : 0);
+		}
+		for (int32 i = 0; i < Count; ++i)
 		{
 			const EAppeasementTier ItemTier = Roll(World) < Reward->FineChance / 100.0f ? EAppeasementTier::Fine : EAppeasementTier::Common;
 			FItemInstance Item = XWAppeasement::MakeAtTier(Kind, ItemTier);

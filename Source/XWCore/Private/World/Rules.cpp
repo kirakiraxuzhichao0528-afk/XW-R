@@ -446,7 +446,7 @@ namespace
 			Consider(C, Base / FMath::Max(1.0f, DistrictCost), XWText::Fmt(TEXT("Rule.Why.District"), TEXT("District"), FText::FromString(GetDistrictTypeName(Parts.DistrictType)), TEXT("Base"), XWText::Num(Base), TEXT("Adjacency"), XWText::Num(BestAdj, 1)));
 		}
 
-		const float WonderBase = XWAIRules::GetThreshold(TEXT("WonderScore"));
+		const float WonderBase = XWAIRules::GetThreshold(TEXT("WonderScore"), Civ);
 		for (const FPlacementParts& Parts : Obs.WonderSites)
 		{
 			const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
@@ -2259,8 +2259,8 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(J.Key);
 			if (J.Value.Kind == EPersonJobKind::Trial && P && P->Civilization == CivHandle) { Teams.Add(J.Value.Id); }
 		}
-		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("MaxTrialTeams"))) { return; }
-		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"));
+		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("MaxTrialTeams"), Civ)) { return; }
+		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"), Civ);
 		const float MinChance = XWAIRules::GetThreshold(TEXT("TrialMinSuccessRate"));
 		const FPersonHandle King = World.GetKingOf(CivHandle);
 

@@ -502,6 +502,7 @@ namespace
 		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
 		const FCity* Owner = World.GetCities().Find(City);
 		if (Def && !XWGodSpecials::IsBuildingAvailable(World, Owner ? Owner->Civilization : FCivilizationHandle(), Def->Id)) { return false; }
+		if (Def && !XWRegime::AllowsSlotBuilding(World, Owner ? Owner->Civilization : FCivilizationHandle(), *Def)) { return false; }   // 专属格（5h）
 		return !Def || XWEra::AreTiersOpen(World, Def->Tags);
 	}
 

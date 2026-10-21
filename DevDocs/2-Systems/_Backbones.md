@@ -9,7 +9,7 @@
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 24 | 1 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 26 | 1 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 19 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 37 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
@@ -26,10 +26,10 @@
 | [AGENT.Equipment](AGENT/装备与打造.md) |  | 读 |  | 写 | 读写 |  |  | 读 | 旧 |
 | [AGENT.Obedience](AGENT/听令.md) |  |  |  |  |  | 读写 |  |  | 旧 |
 | [AGENT.Protagonist](AGENT/主角能力.md) |  |  |  | 写 |  |  |  |  | 旧 |
-| [AGENT.Rituals](AGENT/仪式献祭.md) |  |  |  | 旧 | 读写 |  |  |  | 旧 |
+| [AGENT.Rituals](AGENT/仪式献祭.md) |  | 读 |  | 旧 | 读写 |  |  |  | 旧 |
 | [AGENT.Sequence](AGENT/序列与晋升.md) |  |  |  | 读写 | 读写 | 读写 |  | 本身·读 |  |
 | [AGENT.Treasure](AGENT/挖宝.md) |  |  | 读 | 写 | 读写 |  |  |  | 旧 |
-| [AGENT.Trials](AGENT/神迹闯关.md) |  |  | 读 | 写 | 读写 |  |  |  | 旧 |
+| [AGENT.Trials](AGENT/神迹闯关.md) |  | 读 | 读 | 写 | 读写 |  |  |  | 旧 |
 | [AGENT.Truth](AGENT/真理问答.md) |  |  | 读 |  |  |  |  |  | 旧 |
 | [BASE.Bonds](BASE/人际.md) |  |  |  | 读 |  | 本身·读写 |  |  | 旧 |
 | [BASE.Chronicle](BASE/编年史与世界事件.md) |  |  |  | 本身·读写·旧 |  | 读 |  |  |  |

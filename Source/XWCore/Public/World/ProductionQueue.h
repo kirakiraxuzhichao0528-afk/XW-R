@@ -192,7 +192,7 @@ namespace XWProduction
 	 */
 	XWCORE_API FProductionTickResult TickProduction(FCityHandle City, float Production,
 		FCityRegistry& Cities, FDistrictRegistry& Districts,
-		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params);
+		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params, float WonderProductionPercent = 0.0f);
 
 	/**
 	 * ⭐ 这种货币能不能买这种东西（L2-6 的购买域）。

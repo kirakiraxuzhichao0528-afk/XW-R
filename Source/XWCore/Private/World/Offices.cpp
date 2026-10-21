@@ -62,6 +62,10 @@ namespace
 			Hit.SourceName = Office.DisplayName;
 			Hit.Entry = E;
 			Hit.Entry.Value *= XWCombatStats::GetAttributeScale(Holder.Attributes, E.ScaleBy, World.CombatParams);
+			if (Office.Tier > 1)   // 长老会堂、王者大帐：本国二、三级职位给的加成 +（5h）
+			{
+				Hit.Entry.Value *= FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Holder.Civilization), TEXT("OfficeEffectPct")).Percent / 100.0f);
+			}
 		}
 	}
 

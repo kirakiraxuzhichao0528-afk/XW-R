@@ -24,6 +24,8 @@ YieldMult.Culture,City,Multiplier
 YieldMult.Faith,City,Multiplier
 YieldMult.Divinity,City,Multiplier
 TileYield.Food,Tile,Flat
+WonderProductionPct,City,Percent
+AdjacencyPct,City,Percent
 TileYield.Production,Tile,Flat
 TileYield.Gold,Tile,Flat
 TileYield.Science,Tile,Flat
@@ -73,6 +75,9 @@ PreachKeepProgress,Civ,Flag
 PromotionFaith,Civ,Flat
 PromotionDespair,Civ,Flat
 SlayerHatred,Civ,Flat
+OfficeEffectPct,Civ,Percent
+TrialRewardPct,Civ,Percent
+RitualRewardPct,Civ,Percent
 Movement,Person,Flat
 FirstBattleDamagePct,Person,Percent
 DivinityRegen,Person,Flat
@@ -84,3 +89,5 @@ Attr.Strength,Person,Flat
 Attr.Endurance,Person,Flat
 Attr.Intelligence,Person,Flat
 Attr.Agility,Person,Flat
+MonsterDamagePct,Person,Percent
+CityAttackDamagePct,Person,Percent

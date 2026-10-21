@@ -401,12 +401,6 @@ EBuildingPlacementResult FDistrictRegistry::CanAddBuilding(FDistrictHandle Handl
 		return EBuildingPlacementResult::AlreadyBuilt;
 	}
 
-	// 专属格的楼：宗教体制、政体落地前不能建（3d-6，用户定）
-	if (!Def->Slot.IsNone())
-	{
-		return EBuildingPlacementResult::NeedsSystem;
-	}
-
 	// ⚠️ 前置必须在**同一个区域**上 —— 别的城的图书馆不算数
 	if (!Def->Prerequisite.IsNone()
 		&& !District->HasBuilding(Def->Prerequisite))

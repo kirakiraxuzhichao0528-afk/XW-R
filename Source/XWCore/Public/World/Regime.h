@@ -7,6 +7,7 @@
 #include "World/RegimeTypes.h"
 
 class FXWWorld;
+struct FBuildingDef;
 
 /**
  * ============================================================================
@@ -56,6 +57,9 @@ namespace XWRegime
 
 	/** 建新城时政体送的楼（长老议事制：旧日方尖碑，本国主神有替换的给替换的；冷却里不送）；没有返回 NAME_None */
 	XWCORE_API FName GetNewCityBuilding(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 专属格的楼能不能建（5h）：政体专属格要本国现在是那个政体；宗教、领地的专属格 5i / 5j 前不能建；不是专属格的一律可以 */
+	XWCORE_API bool AllowsSlotBuilding(const FXWWorld& World, FCivilizationHandle Civ, const FBuildingDef& Def);
 
 	/** 这个文明解锁了它没有（节点或时代） */
 	XWCORE_API bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def);

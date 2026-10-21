@@ -393,6 +393,12 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
 	}
+	if (!PA->IsMonster())   // 方略（5h）：打怪物 · 讨魔护境；打守城的人（他在城里或站在城中心）· 破城为先
+	{
+		const TCHAR* Versus = PB->IsMonster() ? TEXT("MonsterDamagePct")
+			: (World.GetCities().GetCityOf(B).IsSet() || World.IsCityCenter(PB->TileIndex)) ? TEXT("CityAttackDamagePct") : nullptr;
+		if (Versus) { Damage *= FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), Versus).Percent / 100.0f); }
+	}
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source, FromSkill)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source);

@@ -2,8 +2,8 @@
 # 解锁：星位图有节点解锁它（unlocks 的 Regime）就要研完那个节点；没有节点提到的按时代开放（世界到了 Era 就能选；星位图重做时改挂节点）
 # Effects：整体效果，效果骨架条目（写法见 XWModifiers::ParseEntries，`C0-14`），给本国的格、城、文明、人，换体制冷却里不给（5d-1）。君主、城主的加成 5f 起挪进职位表 RegimeOffices.csv（看当城主那人的职位）。NewCityBuilding：建新城时直接建上的楼（本国主神有替换的建替换的）；NoNewCity = Yes：除开国首都外不能新建城。数值都是占位，平衡留到 5m
 Id,Kind,Era,Line,Entry,Organization,Succession,Effects,NewCityBuilding,NoNewCity
-Polity.Elders,Polity,Ancient,Elders,Yes,Senate,HighestIntellectPlusStrength,YieldPct.Faith +10 ; YieldPct.Divinity +10,Monument,
-Polity.Abdication,Polity,Ancient,Abdication,Yes,Court,HighestIntellectPlusStrength,Housing +1 ; Serenity +1 ; Attr.Strength +2 ; Attr.Agility +2,,Yes
+Polity.Elders,Polity,Ancient,Elders,Yes,Senate,HighestIntellectPlusStrength,YieldPct.Faith +10 ; YieldPct.Divinity +10 ; OfficeEffectPct +25 | HasBuilding:ElderHall@Civ,Monument,
+Polity.Abdication,Polity,Ancient,Abdication,Yes,Court,HighestIntellectPlusStrength,Housing +1 ; Serenity +1 ; Attr.Strength +2 ; Attr.Agility +2 ; OfficeEffectPct +25 | HasBuilding:KingsTent@Civ,,Yes
 Polity.Feudal,Polity,Classical,Abdication,Yes,Court,HighestIntellectPlusStrength,,,
 Polity.DivineRight,Polity,Classical,Abdication,No,Court,HighestIntellectPlusStrength,,,
 Polity.Assembly,Polity,Classical,Elders,Yes,Senate,HighestIntellectPlusStrength,,,

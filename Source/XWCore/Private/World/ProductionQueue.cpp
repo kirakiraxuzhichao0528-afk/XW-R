@@ -320,7 +320,7 @@ static bool Realize(FCityHandle CityHandle, const FProductionItem& Item,
 
 FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 	FCityRegistry& Cities, FDistrictRegistry& Districts,
-	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params)
+	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params, float WonderProductionPercent)
 {
 	FProductionTickResult Result;
 
@@ -345,7 +345,8 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		// 神迹 · 相邻建区域加速（ER-4-5c）：区域建在神迹相邻格上，投入的生产力按比例放大
 		const float Multiplier = (Head.Type == EProductionItemType::District
 			&& XWLandmarks::IsNextTo(Map, Grid, Head.TargetTile, ELandmarkEffect::AdjacentDistrictProduction, /*bIncludeSelf*/ false))
-			? 1.0f + XWParams::Get<FLandmarkParams>().AdjacentDistrictProductionPercent / 100.0f : 1.0f;
+			? 1.0f + XWParams::Get<FLandmarkParams>().AdjacentDistrictProductionPercent / 100.0f
+			: Head.Type == EProductionItemType::Wonder ? FMath::Max(0.01f, 1.0f + WonderProductionPercent / 100.0f) : 1.0f;   // 构筑神迹：方略 · 举国筑奇观（5h）
 
 		const float Needed = Head.GetRemaining();
 		const float Invested = FMath::Min(Remaining * Multiplier, Needed);

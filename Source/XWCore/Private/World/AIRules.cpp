@@ -107,6 +107,9 @@ namespace
 	const TCHAR* DirectionFile = TEXT("AI/Directions.csv");
 
 	TArray<FDirectionDef>& DirectionStorage() { static TArray<FDirectionDef> Table; return Table; }
+	/** 方略的倾向（`AI/MethodLeans.csv`，5h）：Id 是方略表的 Id，写法同方针；选了这条方略就一直生效（规则兜底也算） */
+	TArray<FDirectionDef>& LeanStorage() { static TArray<FDirectionDef> Table; return Table; }
+	const TCHAR* LeanFile = TEXT("AI/MethodLeans.csv");
 	bool& DirectionsLoaded() { static bool b = false; return b; }
 
 	/** 「产出权重 食物 ×1.3」→ 一项调整；不对返回 false 并写原因 */
@@ -137,12 +140,11 @@ namespace
 		return true;
 	}
 
-	void LoadDirections(TArray<FString>& OutErrors)
+	void LoadAdjustTable(const TCHAR* TableFile, bool bNamed, TArray<FDirectionDef>& Out, TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Note"), TEXT("Adjust") };
-		TArray<FDirectionDef> Out;
 		FXWCsvTable T;
-		XWData::LoadCsv(DirectionFile, Required, T, OutErrors);
+		XWData::LoadCsv(TableFile, Required, T, OutErrors);
 		const int32 IdCol = T.FindColumn(TEXT("Id"));
 		const int32 NoteCol = T.FindColumn(TEXT("Note"));
 		const int32 AdjustCol = T.FindColumn(TEXT("Adjust"));
@@ -150,7 +152,7 @@ namespace
 		{
 			FDirectionDef Def;
 			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
-			Def.Name = XWData::Text(TEXT("Directions"), Def.Id.ToString(), TEXT("Name"), &OutErrors);
+			Def.Name = bNamed ? XWData::Text(TEXT("Directions"), Def.Id.ToString(), TEXT("Name"), &OutErrors) : Def.Id.ToString();
 			Def.Note = T.Get(Row, NoteCol);
 			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id and Name must not be empty")); continue; }
 			if (Out.ContainsByPredicate([&Def](const FDirectionDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate: ") + Def.Id.ToString()); continue; }
@@ -169,23 +171,39 @@ namespace
 			Def.AdjustText = FString::Join(Items, *XWText::Str(TEXT("Common.ListSep")));
 			Out.Add(MoveTemp(Def));
 		}
+	}
+
+	void LoadDirections(TArray<FString>& OutErrors)
+	{
+		TArray<FDirectionDef> Out, Leans;
+		LoadAdjustTable(DirectionFile, /*bNamed*/ true, Out, OutErrors);
+		LoadAdjustTable(LeanFile, /*bNamed*/ false, Leans, OutErrors);
 		DirectionStorage() = MoveTemp(Out);
+		LeanStorage() = MoveTemp(Leans);
 		DirectionsLoaded() = true;
+	}
+
+	/** 这条方略的倾向；没有返回 nullptr */
+	const FDirectionDef* FindLean(FName MethodId)
+	{
+		if (!DirectionsLoaded()) { GetDirections(); }
+		return LeanStorage().FindByPredicate([MethodId](const FDirectionDef& D) { return D.Id == MethodId; });
 	}
 
 	FXWDataTableRegistrar GDirectionTable(TEXT("AIDirections"), [](TArray<FString>& OutErrors) { LoadDirections(OutErrors); });
 	FXWTextRefreshRegistrar GDirectionText([]() { for (FDirectionDef& D : DirectionStorage()) { D.Name = XWData::Text(TEXT("Directions"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
-	/** 按文明的方针调一个值：没定方针、或方针里没有这一项，原样返回（长跑不开大模型时一个字都不变） */
+	/** 按文明的方针（王定的，大模型）与选了的方略（5h，规则兜底也算）调一个值：都没有这一项就原样返回 */
 	float Adjust(const TCHAR* Kind, FName Key, float Base, const FCivilization* Civ)
 	{
-		if (!Civ || Civ->Directions.Num() == 0) { return Base; }
+		if (!Civ || (Civ->Directions.Num() == 0 && Civ->Regimes.Methods.Num() == 0)) { return Base; }
 		float Mul = 1.0f, Add = 0.0f;
 		bool bAny = false;
-		for (FName Id : Civ->Directions)
+		TArray<const FDirectionDef*> Defs;
+		for (FName Id : Civ->Directions) { if (const FDirectionDef* Def = FindDirection(Id)) { Defs.Add(Def); } }
+		for (FName Id : Civ->Regimes.Methods) { if (const FDirectionDef* Def = FindLean(Id)) { Defs.Add(Def); } }
+		for (const FDirectionDef* Def : Defs)
 		{
-			const FDirectionDef* Def = FindDirection(Id);
-			if (!Def) { continue; }
 			for (const FDirectionAdjust& A : Def->Adjusts)
 			{
 				if (A.Key != Key || A.Kind != Kind) { continue; }
@@ -243,7 +261,7 @@ const TArray<FString>& GetDirectionThresholds()
 {
 	// 调用点传了文明的那几条（Rules.cpp）；要加先去调用点传文明
 	static const TArray<FString> Keys = { TEXT("SettleMinPopulation"), TEXT("MaxSettlers"), TEXT("MaxPreachers"), TEXT("BuyTileGoldReserve"),
-		TEXT("MaxExpeditions"), TEXT("EquipmentStockCap"), TEXT("WallBonus") };
+		TEXT("MaxExpeditions"), TEXT("EquipmentStockCap"), TEXT("WallBonus"), TEXT("WonderScore"), TEXT("MaxTrialTeams"), TEXT("TrialMaxDistance") };
 	return Keys;
 }
 

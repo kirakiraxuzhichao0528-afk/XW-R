@@ -588,6 +588,14 @@ ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	return ERegimeChangeResult::Ok;
 }
 
+bool AllowsSlotBuilding(const FXWWorld& World, FCivilizationHandle Civ, const FBuildingDef& Def)
+{
+	if (Def.Slot.IsNone()) { return true; }
+	if (Def.Slot != TEXT("Polity")) { return false; }   // 宗教（教义的特色，5j）、领地（5i）还没落
+	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
+	return Polity && Polity->Id == Def.SlotFor;
+}
+
 bool ForbidsNewCity(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);

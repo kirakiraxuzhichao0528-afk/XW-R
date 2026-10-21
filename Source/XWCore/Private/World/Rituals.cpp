@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rituals.h"
+#include "World/Modifiers.h"
 #include "World/BattleState.h"
 
 #include "Algo/StableSort.h"
@@ -199,10 +200,11 @@ namespace
 		return GetVictimDivinity(World, C.Target);
 	}
 
-	/** 回报系数 = 仪式表的 RewardCoefficient + 每份奇珍 `Ritual.LuxuryBonus`（D-3a） */
-	float RewardMultiplier(const FXWWorld& World, const FRitualDef& Def, int32 Luxuries)
+	/** 回报系数 = (仪式表的 RewardCoefficient + 每份奇珍 `Ritual.LuxuryBonus`（D-3a）) × (1 + 效果骨架 RitualRewardPct：方略 · 按时献祭，5h) */
+	float RewardMultiplier(const FXWWorld& World, const FRitualDef& Def, int32 Luxuries, FCivilizationHandle Civ)
 	{
-		return Def.RewardCoefficient + Luxuries * World.RitualParams.LuxuryBonus;
+		const float Percent = XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("RitualRewardPct")).Percent;
+		return (Def.RewardCoefficient + Luxuries * World.RitualParams.LuxuryBonus) * FMath::Max(0.0f, 1.0f + Percent / 100.0f);
 	}
 
 	/**
@@ -217,7 +219,7 @@ namespace
 		const FGodHandle GodHandle = World.FindGodOf(Run.Civ);
 		FGod* God = World.GetGods().Find(GodHandle);
 		const bool bYog = GodHandle.IsSet() && GodHandle == World.GetGods().FindPlayerGod();
-		const float Mult = RewardMultiplier(World, Def, Run.Luxuries.Num());
+		const float Mult = RewardMultiplier(World, Def, Run.Luxuries.Num(), Run.Civ);
 
 		if (Run.Item.IsSet())   // 供奉
 		{

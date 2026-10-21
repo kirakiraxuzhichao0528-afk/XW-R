@@ -292,6 +292,7 @@
 | `Data/AI/Gods.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Governor.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/King.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AI/MethodLeans.csv` | [BASE.Weights](BASE/权重与方针表.md) |
 | `Data/AI/Person.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Prompt_System.md` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Prompt_World.md` | [DRIVE.LLM](DRIVE/大模型.md) |

@@ -1798,8 +1798,9 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	FYields Total = XWCityYields::ComputeCityYields(
 		City, Cities, GetMap(), FYieldTable::GetPlaceholder(), GrowthParams, Viewer);
 
-	// --- 区域：基础产出 + 相邻加成 ---
+	// --- 区域：基础产出 + 相邻加成（相邻加成再乘效果骨架的 AdjacencyPct：方略 · 合村为城，5h）---
 	{
+		const float AdjacencyScale = FMath::Max(0.0f, 1.0f + XWModifiers::Get(*this, FModifierTarget::OfCity(City), TEXT("AdjacencyPct")).Percent / 100.0f);
 		TArray<FDistrictHandle> Handles;
 		Districts.GetDistrictsOf(City, Handles);
 		for (FDistrictHandle Handle : Handles)
@@ -1807,7 +1808,8 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			if (const FDistrict* District = Districts.Find(Handle))
 			{
 				Total += XWDistrict::GetBaseYields(District->Type);
-				Total += XWAdjacency::Get(MutableDistricts, Handle, GetMap(), GetGrid());
+				const FYields Adj = XWAdjacency::Get(MutableDistricts, Handle, GetMap(), GetGrid());
+				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Total.Values[Y] += Adj.Values[Y] * AdjacencyScale; }
 			}
 		}
 	}
@@ -2245,7 +2247,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		// ④ 生产队列（生产力只投给队首）
 		const FProductionTickResult BuildResult =
 			XWProduction::TickProduction(CityHandle, CityYields.Get(EYieldType::Production),
-				Cities, Districts, GetMap(), GetGrid(), DistrictParams);
+				Cities, Districts, GetMap(), GetGrid(), DistrictParams,
+				XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("WonderProductionPct")).Percent);
 
 		// ⭐ 构筑神迹投满了：交回世界层落地（全世界唯一、撤别城在建的、扩边）—— 2026-09-26，ER-6-9
 		for (const FProductionItem& Wonder : BuildResult.FinishedWonders)
