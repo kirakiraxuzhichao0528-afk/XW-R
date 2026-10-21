@@ -347,7 +347,7 @@ namespace
 			const FCity* City = World.GetCities().Find(Cities[Index]);
 			if (!City || City->Civilization != CivHandle) { continue; }
 
-			const FPerson* Governor = World.GetEntities().FindPerson(City->Governor);
+			const FPerson* Governor = World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City));
 			XW_DEV_LOG(TEXT("  city #%d %s%s | population %d | center tile %d | governor %s"), Index, *City->Name,
 				City->bIsCapital ? TEXT(" (capital)") : TEXT(""), City->GetPopulation(), City->CenterTile,
 				Governor ? *Governor->Name : TEXT("vacant"));
@@ -1882,7 +1882,7 @@ namespace
 		// 走指令层（E-3a）：下令人是王；卡可以是政令，也可以是神令（Id 或名字）
 		FXWCommand C;
 		C.Verb = ECommandVerb::SlotPolicy;
-		C.Issuer = World.GetCities().GetKingOf(ParseCiv(World, Args, 2));
+		C.Issuer = World.GetKingOf(ParseCiv(World, Args, 2));
 		C.Source = ECommandSource::Dev;
 		const FDecreeDef* Decree = XWDecrees::Find(FName(*Args[0]));
 		C.Id = Decree ? Decree->Id : FName(*Args[0]);

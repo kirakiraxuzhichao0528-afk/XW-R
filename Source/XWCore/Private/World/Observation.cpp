@@ -1343,10 +1343,10 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	if (!City) { return Out; }
 
 	// 下令的人：在任的城主；空缺或出城时是王（同指令层的权限，C-1b）
-	if (XWGovernor::IsGovernorPresent(CityHandle, World)) { Out.Issuer = City->Governor; }
+	if (XWGovernor::IsGovernorPresent(CityHandle, World)) { Out.Issuer = XWGovernor::GetGovernor(World, *City); }
 	else if (City->Civilization.IsSet())
 	{
-		const FPersonHandle King = World.GetCities().GetKingOf(City->Civilization);
+		const FPersonHandle King = World.GetKingOf(City->Civilization);
 		if (World.GetEntities().FindPerson(King)) { Out.Issuer = King; Out.bIssuerIsKing = true; }
 	}
 
@@ -1405,7 +1405,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	}
 	// 最近发生的事；王这回合下了什么（指令日志里这回合王下的文明指令，和替这座城代下的城指令）
 	EventsForCity(World, CityHandle, *City, Out.Events);
-	const FPersonHandle King = City->Civilization.IsSet() ? World.GetCities().GetKingOf(City->Civilization) : FPersonHandle();
+	const FPersonHandle King = City->Civilization.IsSet() ? World.GetKingOf(City->Civilization) : FPersonHandle();
 	if (King.IsSet())
 	{
 		const FString CityText = FString::Printf(TEXT("%d.%d"), CityHandle.Index, CityHandle.Generation);
@@ -1435,7 +1435,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	const FEntityRegistry& Entities = World.GetEntities();
 	const FCivilization* Civ = Entities.FindCivilization(CivHandle);
 	if (!Civ) { return Out; }
-	const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+	const FPersonHandle King = World.GetKingOf(CivHandle);
 	if (Entities.FindPerson(King)) { Out.Issuer = King; }
 
 	// --- 本文明 ---
@@ -1516,7 +1516,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		O.bDelegationReceived = Them->DelegationsSent.Contains(CivHandle);
 		if (O.Intel >= EIntelLayer::Surface)
 		{
-			O.King = World.GetCities().GetKingOf(Other);
+			O.King = World.GetKingOf(Other);
 			O.God = Them->PrimaryGod;
 			O.TheirOpinion = XWDiplomacy::ComputeOpinion(World, Other, CivHandle);
 			O.CityCount = TheirCities.Num();
@@ -1985,7 +1985,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		Me->SetStringField(TEXT("oracle"), XWOracles::DescribeHand(World, City->Civilization));   // 本国手上的神谕（D-3d）
 		if (City->bIsCapital) { Me->SetBoolField(TEXT("capital"), true); }
 		Me->SetField(TEXT("tile"), TileValue(World, City->CenterTile));
-		Me->SetStringField(TEXT("governor"), PersonName(World, City->Governor));
+		Me->SetStringField(TEXT("governor"), PersonName(World, XWGovernor::GetGovernor(World, *City)));
 	}
 	Me->SetStringField(TEXT("issuer"), PersonName(World, Obs.Issuer));
 	if (Obs.bIssuerIsKing) { Me->SetBoolField(TEXT("issuerIsKing"), true); }
@@ -2348,7 +2348,7 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		const FCity* City = World.GetCities().Find(S.Handle);
 		O->SetStringField(TEXT("name"), CityName(World, S.Handle));
-		if (City) { O->SetStringField(TEXT("governor"), PersonName(World, City->Governor)); }
+		if (City) { O->SetStringField(TEXT("governor"), PersonName(World, XWGovernor::GetGovernor(World, *City))); }
 		O->SetNumberField(TEXT("population"), S.Population);
 		if (!S.LeaningTo.IsEmpty())
 		{

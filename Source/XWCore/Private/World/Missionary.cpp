@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Missionary.h"
+#include "World/Governor.h"
 #include "World/Serenity.h"
 #include "World/Stances.h"
 #include "World/WorldEvents.h"
@@ -65,7 +66,7 @@ namespace
 		for (FCityHandle H : Cities)
 		{
 			const FCity* City = World.GetCities().Find(H);
-			if (City && City->Governor == Person) { return true; }
+			if (City && XWGovernor::GetGovernor(World, *City) == Person) { return true; }
 		}
 		return false;
 	}

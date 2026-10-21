@@ -933,6 +933,8 @@ RelationKinds.Gazed.Name,被注视
 RelationKinds.Desire.Name,所爱
 RelationKinds.Ordained.Name,受封
 RelationKinds.Controls.Name,控制
+RelationKinds.Governs.Name,城主
+RelationKinds.Rules.Name,君主
 Interests.Desire.Slaughter.Name,杀戮
 Interests.Desire.Pain.Name,痛苦
 Interests.Desire.Despair.Name,绝望

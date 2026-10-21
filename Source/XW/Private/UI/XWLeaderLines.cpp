@@ -68,7 +68,7 @@ FString XWLeaderLines::Pick(const FXWWorld& World, const FString& Moment, FCivil
 	if (Pool.Num() == 0) { return FString(); }
 	const uint32 Hash = HashCombine(HashCombine(GetTypeHash(Speaker), ::GetTypeHash(World.GetCurrentTurn())), GetTypeHash(Moment));
 	FString Text = Pool[Hash % (uint32)Pool.Num()]->Text;
-	const FPerson* King = World.GetEntities().FindPerson(World.GetCities().GetKingOf(Speaker));
+	const FPerson* King = World.GetEntities().FindPerson(World.GetKingOf(Speaker));
 	Text.ReplaceInline(TEXT("{King}"), King ? *King->Name : *XWText::Str(TEXT("DiploPanel.FallbackKing")));
 	Text.ReplaceInline(TEXT("{Civ}"), *S->Name);
 	Text.ReplaceInline(TEXT("{Us}"), L ? *L->Name : *XWText::Str(TEXT("DiploPanel.FallbackUs")));

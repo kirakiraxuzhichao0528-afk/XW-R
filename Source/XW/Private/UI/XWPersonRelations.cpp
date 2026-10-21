@@ -4,6 +4,7 @@
 // 只给本国的人（用户定甲，「只给本文明认知范围」）；数据全从关系网络读，「为什么」是每条关系最近几笔来源。
 
 #include "UI/SXWPersonPanel.h"
+#include "World/Governor.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
@@ -98,7 +99,7 @@ void XWPersonPanel::BuildRelations(const FXWWorld& World, FPersonHandle Handle, 
 	// 心气：在本国的城里算本城城主，不在城里只算本国与这国的头（同 XWSerenity::GetPersonMorale）
 	const FPersonHandle Ruler = World.GetRulerOf(P->Civilization);
 	const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Handle));
-	const FPersonHandle Governor = City && City->Civilization == P->Civilization ? City->Governor : FPersonHandle();
+	const FPersonHandle Governor = City && City->Civilization == P->Civilization ? XWGovernor::GetGovernor(World, *City) : FPersonHandle();
 	float FromStances = 0.0f, FromMoods = 0.0f;
 	const float Morale = XWSerenity::GetCitizenMorale(World, Handle, P->Civilization, Ruler, Governor, &FromStances, &FromMoods);
 	Out.MoraleLine = XWText::Fmt(TEXT("PersonPanel.RelMorale"), TEXT("Morale"), XWText::Num(Morale), TEXT("Level"), FText::FromString(GetSerenityLevelName(XWSerenity::GetMoraleLevel(Morale))),

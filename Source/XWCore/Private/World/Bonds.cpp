@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Bonds.h"
+#include "World/Governor.h"
 #include "World/Kin.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
@@ -434,7 +435,7 @@ namespace
 		case EBondWho::King:   // 对方所属文明的王
 		{
 			const FPerson* Other = World.GetEntities().FindPerson(Ctx.Other);
-			const FPersonHandle King = Other ? World.GetCities().GetKingOf(Other->Civilization) : FPersonHandle();
+			const FPersonHandle King = Other ? World.GetKingOf(Other->Civilization) : FPersonHandle();
 			if (King.IsSet()) { Out.Add(King); }
 			break;
 		}
@@ -473,7 +474,7 @@ namespace
 		case EBondWho::Governor:   // 事件那座城的城主
 		{
 			const FCity* City = World.GetCities().Find(Ctx.City);
-			if (City && City->Governor.IsSet() && BondPerson(World, City->Governor)) { Out.Add(City->Governor); }
+			if (City && XWGovernor::GetGovernor(World, *City).IsSet() && BondPerson(World, XWGovernor::GetGovernor(World, *City))) { Out.Add(XWGovernor::GetGovernor(World, *City)); }
 			break;
 		}
 		default: break;

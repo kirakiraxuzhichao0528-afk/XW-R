@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "World/Governor.h"
 #include "World/Modifiers.h"
 #include "Entity/LifeStage.h"
 #include "World/Network.h"
@@ -344,7 +345,7 @@ FCityMorale ComputeCityMorale(FCityHandle CityHandle, const FXWWorld& World)
 			const FPerson* Person = World.GetEntities().FindPerson(H);
 			if (!Person || Person->IsMonster()) { continue; }
 			float S = 0.0f, M = 0.0f;
-			Sum += GetCitizenMorale(World, H, City->Civilization, King, City->Governor, &S, &M);
+			Sum += GetCitizenMorale(World, H, City->Civilization, King, XWGovernor::GetGovernor(World, *City), &S, &M);
 			Stances += S;
 			Moods += M;
 			++Out.Citizens;
@@ -366,7 +367,7 @@ float GetPersonMorale(const FXWWorld& World, FPersonHandle Person)
 	if (!P || !P->Civilization.IsSet()) { return World.SerenityParams.MoraleBase; }
 	const FPersonHandle King = World.GetRulerOf(P->Civilization);   // 这国的头（1e-2c-4）
 	const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Person));
-	const FPersonHandle Governor = City && City->Civilization == P->Civilization ? City->Governor : FPersonHandle();
+	const FPersonHandle Governor = City && City->Civilization == P->Civilization ? XWGovernor::GetGovernor(World, *City) : FPersonHandle();
 	return GetCitizenMorale(World, Person, P->Civilization, King, Governor);
 }
 

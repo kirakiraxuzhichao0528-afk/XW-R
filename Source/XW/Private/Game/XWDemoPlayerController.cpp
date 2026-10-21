@@ -1463,7 +1463,7 @@ void AXWDemoPlayerController::PutOffEvent(const FString& PutOffKey)
 	if (!Civ.IsSet()) { return; }
 	FXWCommand C;
 	C.Verb = ECommandVerb::PutOff;
-	C.Issuer = World->GetCities().GetKingOf(Civ);
+	C.Issuer = World->GetKingOf(Civ);
 	C.Id = FName(*PutOffKey);
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
 	ShowToast(Result.bOk ? XWText::Get(TEXT("Demo.PutOffDone")) : FText::FromString(Result.Text), !Result.bOk);
@@ -2899,7 +2899,7 @@ void AXWDemoPlayerController::OnStarPick(FName NodeId)
 	if (!Civ.IsSet()) { return; }
 	FXWCommand C;
 	C.Verb = ECommandVerb::SetResearch;
-	C.Issuer = World->GetCities().GetKingOf(Civ);
+	C.Issuer = World->GetKingOf(Civ);
 	C.Id = NodeId;
 	const FProgressNode* Node = World->GetTrees().FindNode(NodeId);
 	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
@@ -4691,7 +4691,7 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 			Command.Id = FName(*Done.Id);
 			for (const int32 Choice : Done.Path) { Command.Ids.Add(FName(*FString::FromInt(Choice))); }
 			Command.Reason = TEXT("player story choice");
-			if (!Mode->GetSimWorld()->GetCities().GetKingOf(Record->Civ).IsSet() && Record->Roles.Num() > 0) { Command.Issuer = Record->Roles[0].Person; }   // 还没有王（律令之前）：由这段的主角色下
+			if (!Mode->GetSimWorld()->GetKingOf(Record->Civ).IsSet() && Record->Roles.Num() > 0) { Command.Issuer = Record->Roles[0].Person; }   // 还没有王（律令之前）：由这段的主角色下
 			const FCommandResult Result = Mode->IssuePlayerCommand(Command, Record->Civ);
 			if (!Result.bOk) { ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.StoryChoiceFailed")), TEXT("Reason"), FText::FromString(Result.Text)), true); }
 		}

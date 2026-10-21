@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Stances.h"
+#include "World/Governor.h"
 #include "World/WorldEvents.h"
 
 #include "Core/XWParams.h"
@@ -313,7 +314,7 @@ void TickYear(FXWWorld& World)
 		const FPersonHandle King = Cached ? *Cached : (Civ.IsSet() ? Rulers.Add(Civ, World.GetRulerOf(Civ)) : FPersonHandle());   // 这国的头：有王是王，没有是领头人
 		TickLoyaltyToward(World, H, King);
 		const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(H));
-		if (City && City->Civilization == Civ && City->Governor != King) { TickLoyaltyToward(World, H, City->Governor); }   // 头兼城主只算一次
+		if (City && City->Civilization == Civ && XWGovernor::GetGovernor(World, *City) != King) { TickLoyaltyToward(World, H, XWGovernor::GetGovernor(World, *City)); }   // 头兼城主只算一次
 	}
 }
 }

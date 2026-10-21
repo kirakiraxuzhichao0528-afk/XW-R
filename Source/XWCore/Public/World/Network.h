@@ -54,6 +54,8 @@ enum class ERelationModule : uint8
 	Interest,
 	/** 组织的资产：组织 → 城，标签（控制；骨架-领地，第 5 步 5-0） */
 	Asset,
+	/** 职守：人 → 城 / 文明，标签（城主、君主；一个对象只有一位，网络里有反查；第 5 步 5a） */
+	Office,
 
 	Num
 };
@@ -308,6 +310,8 @@ struct FRelationNetwork
 	TMap<FNetNode, FNetNodeName> Names;
 	/** 组织表（2d）：Id 就是下标，不删（断绝了也留着） */
 	TArray<FNetOrganization> Organizations;
+	/** 职守的反查（5a）：种类 → 对象 → 谁担任；不进存档，读档时从关系簿重建（`RebuildHolders`） */
+	TMap<FName, TMap<FNetNode, FNetNode>> Holders;
 
 	void Reset()
 	{
@@ -315,6 +319,7 @@ struct FRelationNetwork
 		Archive.Reset();
 		Names.Reset();
 		Organizations.Reset();
+		Holders.Reset();
 	}
 };
 
@@ -402,6 +407,11 @@ namespace XWNetwork
 
 	/** 建一个组织（2d），返回它在关系网络里的点 */
 	XWCORE_API FNetNode CreateOrganization(FXWWorld& World, FName Kind, const FString& Name, FPersonHandle Founder);
+
+	/** 职守（5a）：谁担任这个对象的这种职守（城主、君主……）；没有返回空 */
+	XWCORE_API FNetNode FindHolder(const FXWWorld& World, FName Kind, FNetNode Target);
+	/** 读档后从关系簿重建职守的反查 */
+	XWCORE_API void RebuildHolders(FRelationNetwork& Network);
 	XWCORE_API const FNetOrganization* FindOrganization(const FXWWorld& World, FNetNode Node);
 	XWCORE_API FNetOrganization* FindOrganizationMutable(FXWWorld& World, FNetNode Node);
 }

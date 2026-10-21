@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Chronicle.h"
+#include "World/Network.h"
 #include "World/WorldEvents.h"
 
 #include "Core/XWData.h"
@@ -274,14 +275,14 @@ void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
 	if (!P || P->IsMonster() || !P->Civilization.IsSet()) { return; }
-	const bool bKing = World.GetCities().GetKingOf(P->Civilization) == Handle;
+	const bool bKing = World.GetKingOf(P->Civilization) == Handle;
 	bool bGovernor = false;
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(P->Civilization, Cities);
 	for (FCityHandle C : Cities)
 	{
 		const FCity* City = World.GetCities().Find(C);
-		if (City && City->Governor == Handle) { bGovernor = true; }
+		if (City && XWNetwork::HasLabel(World, FNetNode::Of(Handle), TEXT("Governs"), FNetNode::Of(C))) { bGovernor = true; }   // 职守「城主」（5a）：直接读关系网络，编年史不调王与城主
 	}
 	if (!bKing && !bGovernor && P->Rank < ESequenceRank::Believer) { return; }   // 重要人物：王、城主、初阶及以上（用户 2026-10-06 定甲）
 	FChronicleEntry Entry;

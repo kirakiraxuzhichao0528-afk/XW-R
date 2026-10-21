@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ProtagonistTruth.h"
+#include "World/Governor.h"
 #include "World/Era.h"
 
 #include "Core/XWData.h"
@@ -237,7 +238,7 @@ namespace
 			const FProgressNode* Node = Current.IsNone() ? nullptr : World.GetTrees().FindNode(Current);
 			S += XWText::Fmt(TEXT("Truth.ResearchTree"), TEXT("Sep"), FText::FromString(T == 0 ? TEXT("") : TEXT(" · ")), TEXT("Tree"), FText::FromString(GetProgressTreeName((EProgressTree)T)), TEXT("Node"), FText::FromString(Node ? Node->DisplayName : XWText::Str(TEXT("Truth.NotResearching"))));
 		}
-		const FPersonHandle King = World.GetCities().GetKingOf(CivH);
+		const FPersonHandle King = World.GetKingOf(CivH);
 		S += XWText::Str(TEXT("Truth.KingMemories")) + (King.IsSet() ? Memories(World, King, 3) : XWText::Str(TEXT("Truth.NoKing")));
 		return S;
 	}
@@ -344,7 +345,7 @@ FString Answer(const FXWWorld& World, FCivilizationHandle Asker, FName QuestionI
 	if (Q->Id == Land) { return AnswerLand(World, Tile, Q->Radius); }
 	if (Q->Id == Who)
 	{
-		if (!Person.IsSet() && City.IsSet()) { if (const FCity* C = World.GetCities().Find(City)) { Person = C->Governor; } }   // 点别国的城 = 那座城的城主
+		if (!Person.IsSet() && City.IsSet()) { if (const FCity* C = World.GetCities().Find(City)) { Person = XWGovernor::GetGovernor(World, *C); } }   // 点别国的城 = 那座城的城主
 		return AnswerWho(World, Person);
 	}
 	if (Q->Id == Plans)

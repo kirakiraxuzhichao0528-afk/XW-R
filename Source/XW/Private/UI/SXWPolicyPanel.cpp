@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWPolicyPanel.h"
+#include "World/Governor.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -75,8 +76,8 @@ namespace
 	bool IsProtagonistInCapital(const FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
-		const FPerson* Lord = Capital && Capital->Governor.IsSet() ? World.GetEntities().FindPerson(Capital->Governor) : nullptr;
-		return Lord && Lord->bProtagonist && Capital->Citizens.Contains(Capital->Governor);
+		const FPerson* Lord = Capital && XWGovernor::GetGovernor(World, *Capital).IsSet() ? World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *Capital)) : nullptr;
+		return Lord && Lord->bProtagonist && Capital->Citizens.Contains(XWGovernor::GetGovernor(World, *Capital));
 	}
 }
 
@@ -84,7 +85,7 @@ FXWCommand XWPolicyPanel::MakeSlotCommand(const FXWWorld& World, FCivilizationHa
 {
 	FXWCommand C;
 	C.Verb = ECommandVerb::SlotPolicy;
-	C.Issuer = World.GetCities().GetKingOf(Civ);
+	C.Issuer = World.GetKingOf(Civ);
 	C.Source = ECommandSource::Player;
 	C.Id = Decree;
 	C.Slot = SlotIndex;
@@ -95,7 +96,7 @@ FXWCommand XWPolicyPanel::MakeGovernmentCommand(const FXWWorld& World, FCiviliza
 {
 	FXWCommand C;
 	C.Verb = ECommandVerb::SetGovernment;
-	C.Issuer = World.GetCities().GetKingOf(Civ);
+	C.Issuer = World.GetKingOf(Civ);
 	C.Source = ECommandSource::Player;
 	C.Id = Government;
 	return C;
@@ -105,7 +106,7 @@ FXWCommand XWPolicyPanel::MakeCreedCommand(const FXWWorld& World, FCivilizationH
 {
 	FXWCommand C;
 	C.Verb = ECommandVerb::ChooseCreed;
-	C.Issuer = World.GetCities().GetKingOf(Civ);
+	C.Issuer = World.GetKingOf(Civ);
 	C.Source = ECommandSource::Player;
 	C.Id = Creed;
 	return C;

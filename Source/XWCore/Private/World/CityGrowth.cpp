@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityGrowth.h"
+#include "World/Governor.h"
 
 #include "World/CityYields.h"
 
@@ -178,7 +179,7 @@ bool CanStarve(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle Pers
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || !Person.IsSet() || !City->Citizens.Contains(Person)) { return false; }
-	return Person != World.GetCities().GetKingOf(City->Civilization);   // 王不挨饿（犹格文明里就是主角）
+	return Person != World.GetKingOf(City->Civilization);   // 王不挨饿（犹格文明里就是主角）
 }
 
 FPersonHandle PickStarveVictim(const FXWWorld& World, FCityHandle CityHandle)
@@ -186,7 +187,7 @@ FPersonHandle PickStarveVictim(const FXWWorld& World, FCityHandle CityHandle)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return FPersonHandle(); }
 	const FEntityRegistry& Entities = World.GetEntities();
-	FPersonHandle Chooser = Entities.FindPerson(City->Governor) ? City->Governor : World.GetCities().GetKingOf(City->Civilization);
+	FPersonHandle Chooser = Entities.FindPerson(XWGovernor::GetGovernor(World, *City)) ? XWGovernor::GetGovernor(World, *City) : World.GetKingOf(City->Civilization);
 	if (!Entities.FindPerson(Chooser)) { Chooser = FPersonHandle(); }
 
 	struct FStarveScore { bool bChooser = false; float Care = 0.0f; float Grudge = 0.0f; int32 Rank = 0; };

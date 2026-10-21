@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BuildingPosts.h"
+#include "World/Governor.h"
 #include "Entity/SequenceTable.h"
 #include "Entity/GodRegistry.h"
 #include "World/TradeRoutes.h"
@@ -331,12 +332,12 @@ void TickYear(FXWWorld& World)
 		if (!City) { continue; }
 
 		// 朝见：首都有王座大厅时，各城城主对王忠诚、好感 +
-		const FPersonHandle King = Cities.GetKingOf(City->Civilization);
+		const FPersonHandle King = World.GetKingOf(City->Civilization);
 		const FCityHandle Capital = Cities.GetCapitalOf(City->Civilization);
-		if (King.IsSet() && City->Governor.IsSet() && City->Governor != King && Capital.IsSet() && CityHasBuilding(World, Capital, AudienceBuilding))
+		if (King.IsSet() && XWGovernor::GetGovernor(World, *City).IsSet() && XWGovernor::GetGovernor(World, *City) != King && Capital.IsSet() && CityHasBuilding(World, Capital, AudienceBuilding))
 		{
-			XWNetwork::Add(World, FNetNode::Of(City->Governor), LoyaltyKind, FNetNode::Of(King), P.AudienceLoyalty, TEXT("Audience"));
-			XWNetwork::Add(World, FNetNode::Of(City->Governor), AffectionKind, FNetNode::Of(King), P.AudienceAffection, TEXT("Audience"));
+			XWNetwork::Add(World, FNetNode::Of(XWGovernor::GetGovernor(World, *City)), LoyaltyKind, FNetNode::Of(King), P.AudienceLoyalty, TEXT("Audience"));
+			XWNetwork::Add(World, FNetNode::Of(XWGovernor::GetGovernor(World, *City)), AffectionKind, FNetNode::Of(King), P.AudienceAffection, TEXT("Audience"));
 		}
 
 		// 比武场（3d-6）：城里的非凡者按力量 + 敏捷比，第一名赢第二名

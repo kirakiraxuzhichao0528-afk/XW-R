@@ -7,6 +7,7 @@
 #include "Progress/PolicyTypes.h"
 
 class FXWWorld;
+struct FCity;
 
 /**
  * ============================================================================
@@ -31,6 +32,13 @@ class FXWWorld;
 
 namespace XWGovernor
 {
+	/** 这座城的城主（第 5 步 5a 起存在关系网络的职守「城主」里，一城一位）；空缺返回空 */
+	XWCORE_API FPersonHandle GetGovernor(const FXWWorld& World, FCityHandle City);
+	/** 同上，手里只有城本身时用（按城找句柄，城很少） */
+	XWCORE_API FPersonHandle GetGovernor(const FXWWorld& World, const FCity& City);
+	/** 设城主（空 = 空缺）；前任的职守自动撤掉，事由记进关系网络。城主只许从这里写 */
+	XWCORE_API void SetGovernor(FXWWorld& World, FCityHandle City, FPersonHandle Person, FName Reason);
+
 	/** 这个文明当前的政体。律令之前为 nullptr */
 	XWCORE_API const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& World);
 

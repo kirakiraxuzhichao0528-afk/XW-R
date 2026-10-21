@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Governor.h"
+#include "World/Network.h"
 #include "Entity/LifeStage.h"
 
 #include "World/Chronicle.h"
@@ -15,6 +16,37 @@
 namespace XWGovernor
 {
 
+namespace
+{
+	/** 关系种类：人 → 城「城主」（职守模块，5a） */
+	const TCHAR* GovernsKind = TEXT("Governs");
+}
+
+FPersonHandle GetGovernor(const FXWWorld& World, FCityHandle City)
+{
+	return XWNetwork::FindHolder(World, GovernsKind, FNetNode::Of(City)).AsPerson();
+}
+
+FPersonHandle GetGovernor(const FXWWorld& World, const FCity& City)
+{
+	TArray<FCityHandle> All;
+	World.GetCities().GetAllCities(All);
+	for (FCityHandle H : All) { if (World.GetCities().Find(H) == &City) { return GetGovernor(World, H); } }
+	return FPersonHandle();
+}
+
+void SetGovernor(FXWWorld& World, FCityHandle City, FPersonHandle Person, FName Reason)
+{
+	const FPersonHandle Current = GetGovernor(World, City);
+	if (Current == Person) { return; }
+	if (!Person.IsSet())
+	{
+		XWNetwork::SetLabel(World, FNetNode::Of(Current), GovernsKind, FNetNode::Of(City), false, Reason);
+		return;
+	}
+	XWNetwork::SetLabel(World, FNetNode::Of(Person), GovernsKind, FNetNode::Of(City), true, Reason);   // 前任由职守的「一个对象一位」撤掉
+}
+
 const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& World)
 {
 	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
@@ -24,9 +56,9 @@ const FGovernmentDef* GetGovernmentOf(FCivilizationHandle Civ, const FXWWorld& W
 bool IsGovernorPresent(FCityHandle CityHandle, const FXWWorld& World)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
-	const FPerson* Lord = City && City->Governor.IsSet() ? World.GetEntities().FindPerson(City->Governor) : nullptr;
+	const FPerson* Lord = City && XWGovernor::GetGovernor(World, *City).IsSet() ? World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City)) : nullptr;
 	if (!Lord) { return false; }
-	return Lord->bProtagonist || City->Citizens.Contains(City->Governor);   // 主角出城照样在任（C-1b）
+	return Lord->bProtagonist || City->Citizens.Contains(XWGovernor::GetGovernor(World, *City));   // 主角出城照样在任（C-1b）
 }
 
 float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWWorld& World)
@@ -37,7 +69,7 @@ float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWW
 		return 0.0f;   // ⭐ 空缺 = 拿不到（用户 2026-09-26 定）；城主出城也拿不到（C-1b）
 	}
 
-	const FPerson* Lord = World.GetEntities().FindPerson(City->Governor);
+	const FPerson* Lord = World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City));
 	if (!Lord)
 	{
 		return 0.0f;
@@ -105,8 +137,8 @@ float SumCityEffect(FCityHandle CityHandle, EPolicyEffectType Type,
 
 	// ① 城主加成：首都城主拿首都那一份，其他城城主拿其他那一份。
 	//    神权政体（E-3a）：只有城主是主角、而且他人在城里时才有（大巫）
-	const FPerson* LordPerson = City->Governor.IsSet() ? World.GetEntities().FindPerson(City->Governor) : nullptr;
-	if (!Gov->bTheocracy || (LordPerson && LordPerson->bProtagonist && City->Citizens.Contains(City->Governor)))
+	const FPerson* LordPerson = XWGovernor::GetGovernor(World, *City).IsSet() ? World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City)) : nullptr;
+	if (!Gov->bTheocracy || (LordPerson && LordPerson->bProtagonist && City->Citizens.Contains(XWGovernor::GetGovernor(World, *City))))
 	{
 		const TArray<FPolicyEffect>& LordEffects =
 			City->bIsCapital ? Gov->CapitalLordEffects : Gov->OtherLordEffects;
@@ -214,8 +246,8 @@ int32 TickSuccession(FXWWorld& World)
 		// 律令之前没有城主
 		if (!GetGovernmentOf(Reader->Civilization, World)) { continue; }
 
-		if (Reader->Governor.IsSet()
-			&& World.GetEntities().FindPerson(Reader->Governor) != nullptr)
+		if (XWGovernor::GetGovernor(World, *Reader).IsSet()
+			&& World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *Reader)) != nullptr)
 		{
 			continue;
 		}
@@ -236,7 +268,7 @@ int32 TickSuccession(FXWWorld& World)
 			City->Founder = FPersonHandle();
 			if (Successor.IsSet())
 			{
-				City->Governor = Successor;
+				SetGovernor(World, CityHandle, Successor, TEXT("Succession"));
 				++Filled;
 				if (World.GetCities().GetCapitalOf(City->Civilization) != CityHandle)   // 首都以外：算王任命的（人际写感恩，2026-10-19）
 				{

@@ -469,7 +469,7 @@ void RunSimulation(const TArray<FString>& Args)
 
 				// ⭐ 城主读数（Q-064）—— ⚠️ 空缺是合法状态，要能一眼看出来
 				const FPerson* Governor =
-					World.GetEntities().FindPerson(City->Governor);
+					World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City));
 
 				CityText += FString::Printf(
 					TEXT("%s%s(pop %d @ %d,%d | morale %.1f %s stances %+.1f moods %+.1f amenities %.0f/%.0f | lord %s)"),

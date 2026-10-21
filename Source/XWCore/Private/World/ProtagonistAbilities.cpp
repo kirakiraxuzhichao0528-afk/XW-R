@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ProtagonistAbilities.h"
+#include "World/Governor.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -274,7 +275,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(Target);
 		if (!Civ) { return FString(); }
 		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
-		const FPersonHandle King = World.GetCities().GetKingOf(Target);
+		const FPersonHandle King = World.GetKingOf(Target);
 		const FPerson* K = World.GetEntities().FindPerson(King);
 		FString S = XWText::Fmt(TEXT("Ability.PlansHeader"), TEXT("Civ"), FText::FromString(Civ->Name), TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?"))), TEXT("King"), FText::FromString(K ? K->Name : XWText::Str(TEXT("DiploPanel.Vacant"))));
 		TArray<FString> Dirs;
@@ -369,7 +370,7 @@ FCommandResult CheckUse(const FXWWorld& World, const FXWCommand& C)
 			if (IsKnownForeignCity(World, P->Civilization, C.TargetCity))
 			{
 				const FCity* City = World.GetCities().Find(C.TargetCity);
-				return World.GetEntities().FindPerson(City->Governor) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("NoGovernor"), XWText::Str(TEXT("Ability.NoGovernor")));
+				return World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City)) ? MakeResult(true, TEXT("Ok"), XWText::Str(TEXT("Ability.Ok"))) : MakeResult(false, TEXT("NoGovernor"), XWText::Str(TEXT("Ability.NoGovernor")));
 			}
 			return MakeResult(false, TEXT("NoTarget"), XWText::Str(TEXT("Ability.NoTarget5")));
 		case ETruthTarget::Civilization:

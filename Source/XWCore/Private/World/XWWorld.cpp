@@ -1428,10 +1428,17 @@ const TCHAR* GetCityPassResultName(ECityPassResult Result)
 	}
 }
 
+FPersonHandle FXWWorld::GetKingOf(FCivilizationHandle Civ) const
+{
+	const FCityHandle Capital = Cities.GetCapitalOf(Civ);
+	const FCity* City = Cities.Find(Capital);
+	return City && City->Civilization == Civ ? XWGovernor::GetGovernor(*this, Capital) : FPersonHandle();
+}
+
 FPersonHandle FXWWorld::GetRulerOf(FCivilizationHandle Civ) const
 {
 	if (!Civ.IsSet()) { return FPersonHandle(); }
-	const FPersonHandle King = Cities.GetKingOf(Civ);
+	const FPersonHandle King = GetKingOf(Civ);
 	if (King.IsSet()) { return King; }
 	if (const FCity* Capital = Cities.Find(Cities.GetCapitalOf(Civ)))   // 律令前：首都的开国者
 	{
@@ -2104,7 +2111,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 				//    有了政体那一刻由 `XWGovernor::TickSuccession` 让他上任。
 				if (XWGovernor::GetGovernmentOf(Civ, *this) || IsOneCityCivilization(Civ))   // 犹格文明不等律令：主角建首都当场就是城主和王（玩家介入 A-4a，用户 2026-10-09 定甲）
 				{
-					NewCity->Governor = Founder;
+					XWGovernor::SetGovernor(*this, City, Founder, TEXT("Founded"));
 				}
 				else
 				{
@@ -2938,7 +2945,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		// ⏳ AI 真正的选择逻辑在 M8（效用评估）。这里只是个确定性的默认，
 		//    否则三棵树会一直空着，整个系统在长跑里等于不存在。
 		// 规则兜底开着、有王：研究由王下令（AI c2），这里不再替他挑
-		const bool bKingDecides = AIParams.bRuleAI && Entities.FindPerson(GetCities().GetKingOf(CivHandle));
+		const bool bKingDecides = AIParams.bRuleAI && Entities.FindPerson(GetKingOf(CivHandle));
 		// 玩家操控的犹格文明（A-2）：研究空着就空着，等玩家挑
 		if (!bKingDecides && !IsPlayerControlled(CivHandle) && Civ->Progress.GetCurrentResearch(Tree).IsNone())
 		{

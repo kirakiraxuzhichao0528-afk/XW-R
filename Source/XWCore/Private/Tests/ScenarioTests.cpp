@@ -5,6 +5,7 @@
 // 格式见规格 12「场景测试」。
 
 #include "Misc/AutomationTest.h"
+#include "World/Governor.h"
 #include "World/CityYields.h"
 #include "World/Interests.h"
 #include "World/Modifiers.h"
@@ -1862,7 +1863,7 @@ namespace XWScenario
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			FCity* C = City ? Run.World.GetCities().Find(*City) : nullptr;
 			if (!C) { Run.Fail(Index, TEXT("no such city")); return; }
-			C->Governor = Run.Get(Who);
+			XWGovernor::SetGovernor(Run.World, *City, Run.Get(Who), TEXT("Scenario"));
 		}
 		else if (Do == TEXT("YogStart"))
 		{
@@ -1886,7 +1887,7 @@ namespace XWScenario
 			Run.CivList.Add(Civ);
 			Run.Cities.Add(Name, Run.World.GetCities().GetCapitalOf(Civ));
 			FString As;
-			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Run.World.GetCities().GetKingOf(Civ)); }
+			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Run.World.GetKingOf(Civ)); }
 		}
 		else if (Do == TEXT("YogChild"))
 		{
@@ -2473,7 +2474,7 @@ namespace XWScenario
 			const FPerson* HeroP = Run.World.GetEntities().FindPerson(Hero);
 			if (!HeroP || HeroP->Name != XWYogStart::GetProtagonist().Name) { Run.Fail(Index, TEXT("protagonist expected to be the one in Protagonist.json")); }
 			if (Run.World.GetCities().GetCityOf(Hero) != Owned[0]) { Run.Fail(Index, TEXT("protagonist expected in the capital")); }
-			if (City->Governor != Hero || Run.World.GetCities().GetKingOf(Civ) != Hero) { Run.Fail(Index, TEXT("protagonist expected to be capital governor and king")); }
+			if (XWGovernor::GetGovernor(Run.World, *City) != Hero || Run.World.GetKingOf(Civ) != Hero) { Run.Fail(Index, TEXT("protagonist expected to be capital governor and king")); }
 			FString ChildId;
 			if (S.TryGetStringField(TEXT("Child"), ChildId))
 			{

@@ -137,9 +137,9 @@ namespace
 				World.LeaveCity(H);   // 出不了城（周围没空地）就留下，算中立、跟城走（用户定甲）
 			}
 		}
-		if (FCity* After = World.GetCities().Find(CityHandle); After && After->Governor.IsSet() && !After->Citizens.Contains(After->Governor))
+		if (FCity* After = World.GetCities().Find(CityHandle); After && XWGovernor::GetGovernor(World, *After).IsSet() && !After->Citizens.Contains(XWGovernor::GetGovernor(World, *After)))
 		{
-			After->Governor = FPersonHandle();   // 城主没跟城走：空缺，等新主人继承
+			XWGovernor::SetGovernor(World, CityHandle, FPersonHandle(), TEXT("Defected"));   // 城主没跟城走：空缺，等新主人继承
 		}
 		if (!XWCityDefense::ChangeOwner(World, CityHandle, To)) { return; }
 
@@ -245,7 +245,7 @@ namespace
 			const FPerson* Person = World.GetEntities().FindPerson(H);
 			if (Person && Person->Civilization == From) { World.GetEntities().ReassignPerson(H, FCivilizationHandle()); }
 		}
-		After->Governor = FPersonHandle();
+		XWGovernor::SetGovernor(World, CityHandle, FPersonHandle(), TEXT("Faithless"));
 		After->Civilization = FCivilizationHandle();
 		After->bFaithless = true;
 		After->bUnclaimed = false;   // 有人，不是空城
@@ -290,14 +290,14 @@ FDefectionPoll Poll(FCityHandle CityHandle, const FXWWorld& World)
 	const FPersonHandle King = World.GetRulerOf(Own);
 
 	// 城主（在任才算，出城的不算；主角例外，见 `IsGovernorPresent`）
-	const FPerson* Governor = XWGovernor::IsGovernorPresent(CityHandle, World) ? World.GetEntities().FindPerson(City->Governor) : nullptr;
+	const FPerson* Governor = XWGovernor::IsGovernorPresent(CityHandle, World) ? World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City)) : nullptr;
 	if (Governor && (Governor->IsMonster() || Governor->Civilization != Own)) { Governor = nullptr; }
 
 	TArray<FPersonHandle> Voters;   // 市民，不含城主
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || P->IsMonster() || P->Civilization != Own || (Governor && H == City->Governor)) { continue; }
+		if (!P || P->IsMonster() || P->Civilization != Own || (Governor && H == XWGovernor::GetGovernor(World, *City))) { continue; }
 		Voters.Add(H);
 	}
 	const float GovernorShare = Governor ? (Voters.IsEmpty() ? 1.0f : World.LoyaltyParams.GovernorShare) : 0.0f;
@@ -309,7 +309,7 @@ FDefectionPoll Poll(FCityHandle CityHandle, const FXWWorld& World)
 		FCivilizationHandle To;
 		if (GetLean(World, H, P, Own, King, To) == ELean::Leaning) { Votes.FindOrAdd(To) += Weight; }
 	};
-	if (Governor) { Cast(City->Governor, *Governor, GovernorShare); }
+	if (Governor) { Cast(XWGovernor::GetGovernor(World, *City), *Governor, GovernorShare); }
 	for (FPersonHandle H : Voters) { Cast(H, *World.GetEntities().FindPerson(H), Each); }
 
 	TArray<FCivilizationHandle> Keys;

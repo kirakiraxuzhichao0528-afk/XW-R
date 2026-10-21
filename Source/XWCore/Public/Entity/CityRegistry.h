@@ -73,7 +73,6 @@ public:
 	FCityHandle GetCapitalOf(FCivilizationHandle Civilization) const;
 
 	/** 文明的王：首都城主（首都确实是这个文明的）；没有 → 无效句柄（解耦 J3 从外交移来） */
-	FPersonHandle GetKingOf(FCivilizationHandle Civilization) const;
 
 	/**
 	 * 在建占格（2026-10-07 用户定；解耦 J6 从生产移来）：这一格是不是哪座城生产队列里区域 / 构筑神迹的目标格。

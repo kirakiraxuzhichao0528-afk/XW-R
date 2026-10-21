@@ -54,7 +54,7 @@ void XWBargainCard::Build(const FXWWorld& World, FPersonHandle Person, FXWBargai
 	FXWCommand Answer;   // 答应得了吗：照指令层的检查（付得起、原指令还做得了）
 	Answer.Verb = ECommandVerb::AnswerBargain;
 	Answer.Source = ECommandSource::Player;
-	Answer.Issuer = World.GetCities().GetKingOf(P->Civilization);
+	Answer.Issuer = World.GetKingOf(P->Civilization);
 	Answer.Target = Person;
 	Answer.bFlag = true;
 	const FCommandResult Check = XWCommand::Check(World, Answer);

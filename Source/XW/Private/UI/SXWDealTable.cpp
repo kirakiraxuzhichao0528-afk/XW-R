@@ -195,8 +195,8 @@ void XWDealTable::Build(const FXWWorld& World, FCivilizationHandle Viewer, const
 		: XWText::Fmt(State.bDemand ? TEXT("DealTable.TitleDemand") : TEXT("DealTable.TitleDeal"), TEXT("Civ"), FText::FromString(Them->Name));
 	Out.MyName = Me->Name;
 	Out.TheirName = Them->Name;
-	Out.MyKing = World.GetCities().GetKingOf(Viewer);
-	Out.TheirKing = World.GetCities().GetKingOf(State.Partner);
+	Out.MyKing = World.GetKingOf(Viewer);
+	Out.TheirKing = World.GetKingOf(State.Partner);
 	const FPerson* MyKing = World.GetEntities().FindPerson(Out.MyKing);
 	const FPerson* TheirKing = World.GetEntities().FindPerson(Out.TheirKing);
 	Out.MyInitial = DealFirstChar(MyKing ? MyKing->Name : Me->Name);

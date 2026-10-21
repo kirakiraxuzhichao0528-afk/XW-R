@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rules.h"
+#include "World/Governor.h"
 #include "World/Era.h"
 #include "Entity/LifeStage.h"
 #include "World/BattleState.h"
@@ -1510,7 +1511,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == City.Governor || H == King || IsReserved(World, H)) { continue; }   // 未成年不出城（2c）
+			if (!P || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == XWGovernor::GetGovernor(World, City) || H == King || IsReserved(World, H)) { continue; }   // 未成年不出城（2c）
 			if (Garrison.Leaning > 0 && Garrison.Strength - GetSequenceGarrisonWeight(P->Rank) < GarrisonNeed) { continue; }   // 驻守要留的人
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }   // 专家不派出城（他名下没有地，不跳过会被当成闲人先派走）
 			const int32* Work = City.WorkAssignments.Find(H);
@@ -1638,7 +1639,7 @@ namespace
 		}
 		if (!From) { return; }
 
-		const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetCities().GetKingOf(CivHandle));
+		const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle));
 		if (!Pick.IsSet()) { return; }
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(From->CenterTile, Ring);
@@ -1693,7 +1694,7 @@ namespace
 		if (!Civ) { return; }
 		const int32 BuilderCap = (int32)XWAIRules::GetThreshold(TEXT("BuildersPerCity"));
 		const float MinGain = XWAIRules::GetThreshold(TEXT("ImproveMinGain"));
-		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+		const FPersonHandle King = World.GetKingOf(CivHandle);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
@@ -1856,7 +1857,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const int32 Cap = (int32)XWAIRules::GetThreshold(TEXT("MaxExplorers"));
-		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+		const FPersonHandle King = World.GetKingOf(CivHandle);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
@@ -1884,7 +1885,7 @@ namespace
 				for (FPersonHandle H : City->Citizens)
 				{
 					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!P || !P->IsStanding() || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
+					if (!P || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King || IsReserved(World, H)) { continue; }
 					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
 					const float S = ExplorerScore(*P, Guess);
 					if (S > Score) { Score = S; Who = H; }
@@ -2046,7 +2047,7 @@ namespace
 		}
 		if (Preachers >= (int32)XWAIRules::GetThreshold(TEXT("MaxPreachers"), Civ)) { return; }
 
-		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+		const FPersonHandle King = World.GetKingOf(CivHandle);
 		FCityHandle BestCity;
 		FPersonHandle BestWho;
 		FPreachChoice Best;
@@ -2062,7 +2063,7 @@ namespace
 			for (FPersonHandle H : City->Citizens)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsStanding() || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
+				if (!P || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King || IsReserved(World, H)) { continue; }
 				if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || !CanPreachFor(World, H, *P, *Civ)) { continue; }
 				const float Preach = XWMissionary::GetPreach(World, H);
 				if (Preach > WhoPreach) { WhoPreach = Preach; Who = H; }
@@ -2233,7 +2234,7 @@ namespace
 				for (FPersonHandle H : City->Citizens)
 				{
 					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!P || Team.Contains(H) || !P->IsStanding() || H == City->Governor || H == King || IsReserved(World, H)) { continue; }
+					if (!P || Team.Contains(H) || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King || IsReserved(World, H)) { continue; }
 					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { continue; }
 					const float V = P->GetEffectiveAttribute(Attr);
 					if (V > Best) { Best = V; Who = H; }
@@ -2271,7 +2272,7 @@ namespace
 		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("MaxTrialTeams"))) { return; }
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"));
 		const float MinChance = XWAIRules::GetThreshold(TEXT("TrialMinSuccessRate"));
-		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+		const FPersonHandle King = World.GetKingOf(CivHandle);
 
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
@@ -2943,7 +2944,7 @@ namespace
 				FromDist = Dist;
 			}
 			if (!From) { continue; }
-			const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetCities().GetKingOf(CivHandle));
+			const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle));
 			if (!Pick.IsSet()) { continue; }
 			Job.Home = FromHandle;
 			if (SendOut(World, Stats, Pick, Job, Why)) { ++Rescuers; }
@@ -3066,7 +3067,7 @@ namespace
 		for (FPersonHandle H : From.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || !P->IsStanding() || H == From.Governor || H == King || World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
+			if (!P || !P->IsStanding() || H == XWGovernor::GetGovernor(World, From) || H == King || World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
 			if (H == Forced || IsReserved(World, H)) { continue; }
 			Pool.Add(H);
 		}
@@ -3121,7 +3122,7 @@ namespace
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		const TArray<FExpeditionTarget> Targets = ExpeditionTargets(World, CivHandle);
 
-		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+		const FPersonHandle King = World.GetKingOf(CivHandle);
 		const int32 GroupRadius = (int32)XWAIRules::GetThreshold(TEXT("EnemyGroupRange"));
 		for (const FExpeditionTarget& T : Targets)
 		{
@@ -3303,7 +3304,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || H == City.Governor || H == King || P->IsIncapacitated() || Skip.Contains(H)) { continue; }
+			if (!P || H == XWGovernor::GetGovernor(World, City) || H == King || P->IsIncapacitated() || Skip.Contains(H)) { continue; }
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || (bFaithlessOnly && P->MainGod.IsSet())) { continue; }
 			const int32* Work = City.WorkAssignments.Find(H);
 			const float V = Work ? TileValue(World, *Work, Civ) : -1.0f;
@@ -3379,7 +3380,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 		const float MinGain = XWAIRules::GetThreshold(TEXT("SpecialistMinNetGain"));
-		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+		const FPersonHandle King = World.GetKingOf(CivHandle);
 		const bool bConvert = Civ->PrimaryGod.IsSet() && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"), Civ->Progress, World.GetTrees());
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
@@ -3727,7 +3728,7 @@ namespace
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(Origin, Ring);
 		const TSet<int32> Taken = TakenTargets(World, Elite);
-		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+		const FPersonHandle King = World.GetKingOf(CivHandle);
 		const bool bCanLeave = City->Citizens.Num() - 1 >= (int32)XWAIRules::GetThreshold(TEXT("MinStayInCity"));
 		auto AddJob = [&Out](EPersonJobKind Kind, int32 Tile, FCityHandle TargetCity, FName Id, const FString& Text)
 		{
@@ -3896,7 +3897,7 @@ namespace
 		const FCity* City = World.GetCities().Find(Home);
 		if (!P || !City) { return false; }
 		const FCivilizationHandle CivHandle = P->Civilization;
-		const FPersonHandle King = World.GetCities().GetKingOf(CivHandle);
+		const FPersonHandle King = World.GetKingOf(CivHandle);
 		const FString Why = XWText::Fmt(Reason.IsEmpty() ? TEXT("Rule.Why.EliteChose") : TEXT("Rule.Why.EliteChoseWhy"), TEXT("Choice"), FText::FromString(Choice.Text), TEXT("Reason"), FText::FromString(Reason));
 		if (Choice.Kind == FEliteOption::EKind::Promote)
 		{
@@ -4221,13 +4222,13 @@ void GetElites(const FXWWorld& World, FCityHandle CityHandle, TArray<FPersonHand
 	Out.Reset();
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return; }
-	const FPersonHandle King = World.GetCities().GetKingOf(City->Civilization);
+	const FPersonHandle King = World.GetKingOf(City->Civilization);
 	TArray<FPersonHandle> Pool = City->Citizens;
 	for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs) { if (J.Value.Home == CityHandle) { Pool.AddUnique(J.Key); } }
 	Pool.RemoveAll([&World, City, King](FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		return !P || H == City->Governor || H == King || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != City->Civilization || !XWLifeStage::IsAdult(*P);   // 未成年不算精英（2c）
+		return !P || H == XWGovernor::GetGovernor(World, *City) || H == King || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != City->Civilization || !XWLifeStage::IsAdult(*P);   // 未成年不算精英（2c）
 	});
 	Pool.Sort();
 	Algo::StableSortBy(Pool, [&World](FPersonHandle H) { return -World.GetEntities().FindPerson(H)->GetDivinityCeiling(); });
@@ -4395,7 +4396,7 @@ FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCiv
 	OutValuation = XWDiplomacy::EvaluateDeal(World, Answerer, Proposer, Offer->Gives, Offer->Wants, Offer->bDemand);
 	FXWCommand C;
 	C.Verb = ECommandVerb::AnswerDeal;
-	C.Issuer = World.GetCities().GetKingOf(Answerer);
+	C.Issuer = World.GetKingOf(Answerer);
 	C.Source = ECommandSource::Rule;
 	C.TargetCiv = Proposer;
 	C.bFlag = OutValuation.bAccept;

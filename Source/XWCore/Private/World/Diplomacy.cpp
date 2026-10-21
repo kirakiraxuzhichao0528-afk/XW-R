@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Diplomacy.h"
+#include "World/Governor.h"
 #include "World/Relations.h"
 #include "World/Network.h"
 #include "World/WorldEvents.h"
@@ -296,7 +297,7 @@ namespace
 	/** 有没有王（首都城主）——有就能下外交指令，人在哪、倒没倒下都行（2026-10-03 用户改：原来要人在首都城里） */
 	EDiploOrderResult CheckKing(const FXWWorld& World, FCivilizationHandle Civ)
 	{
-		return World.GetEntities().FindPerson(World.GetCities().GetKingOf(Civ)) ? EDiploOrderResult::Ok : EDiploOrderResult::NoKing;
+		return World.GetEntities().FindPerson(World.GetKingOf(Civ)) ? EDiploOrderResult::Ok : EDiploOrderResult::NoKing;
 	}
 
 	/** Proposer 提的议和还在不在（没过期） */
@@ -1101,9 +1102,9 @@ namespace
 				World.GetCities().AddCitizen(CityHandle, H, World.GetEntities());   // 迁不走就跟着城走
 			}
 		}
-		if (FCity* After = World.GetCities().Find(CityHandle); After && After->Governor.IsSet() && !After->Citizens.Contains(After->Governor))
+		if (FCity* After = World.GetCities().Find(CityHandle); After && XWGovernor::GetGovernor(World, *After).IsSet() && !After->Citizens.Contains(XWGovernor::GetGovernor(World, *After)))
 		{
-			After->Governor = FPersonHandle();   // 城主迁走了：空缺，等继承
+			XWGovernor::SetGovernor(World, CityHandle, FPersonHandle(), TEXT("LeftCity"));   // 城主迁走了：空缺，等继承
 		}
 		XWCityDefense::Capture(World, CityHandle, Receiver, /*bConquest*/ false);
 	}

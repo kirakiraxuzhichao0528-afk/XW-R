@@ -291,7 +291,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		const bool bResearching = City->Projects.ContainsByPredicate([](const FActiveProject& A) { return A.ProjectId == FName(TEXT("SkillResearch")); });
 		if (Civ && bResearching)
 		{
-			const FPersonHandle King = World.GetCities().GetKingOf(City->Civilization);
+			const FPersonHandle King = World.GetKingOf(City->Civilization);
 			bool bFirst = true;
 			for (const FSkillBlueprint& B : Civ->SkillBlueprints)
 			{
@@ -382,7 +382,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 
 	// 人（A-8d）：城里每人一行；「出城」选一格出去（这一步只做出城，用户定甲）
 	{
-		const FPersonHandle King = World.GetCities().GetKingOf(City->Civilization);
+		const FPersonHandle King = World.GetKingOf(City->Civilization);
 		TArray<int32> Around;
 		World.GetGrid().GetNeighbors(City->CenterTile, Around);
 		Around.Sort();

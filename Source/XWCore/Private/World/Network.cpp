@@ -14,7 +14,7 @@
 
 namespace
 {
-	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization"), TEXT("Divine"), TEXT("Interest"), TEXT("Asset") };
+	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization"), TEXT("Divine"), TEXT("Interest"), TEXT("Asset"), TEXT("Office") };
 	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self"), TEXT("Organization"), TEXT("Interest"), TEXT("City") };
 
 	TArray<FRelationKindDef>& NetKinds() { static TArray<FRelationKindDef> T; return T; }
@@ -62,11 +62,13 @@ namespace
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
 			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
 			// 身份只给人对人（Bond）；例外是立场里对文明的身份「国民」（重做落地 1e-2c-2）
-			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && Def.Module != ERelationModule::Asset && !(Def.Module == ERelationModule::Stance && (Def.Target == ENetNodeKind::Civilization || Def.Target == ENetNodeKind::God))) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && Def.Module != ERelationModule::Asset && Def.Module != ERelationModule::Office && !(Def.Module == ERelationModule::Stance && (Def.Target == ENetNodeKind::Civilization || Def.Target == ENetNodeKind::God))) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
 			// 组织关系（2d）：人对组织的标签
 			if (Def.Module == ERelationModule::Organization && (!Def.bLabel || Def.Target != ENetNodeKind::Organization)) { OutErrors.Add(T.Where(Row) + TEXT(" Organization kinds are labels toward an Organization")); continue; }
 			// 血缘、婚姻（2a）：人对人的标签
 			if ((Def.Module == ERelationModule::Kin || Def.Module == ERelationModule::Marriage) && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Kin and Marriage kinds are labels toward a Person")); continue; }
+			// 职守（5a）：人对城 / 文明的标签
+			if (Def.Module == ERelationModule::Office && (!Def.bLabel || (Def.Target != ENetNodeKind::City && Def.Target != ENetNodeKind::Civilization))) { OutErrors.Add(T.Where(Row) + TEXT(" Office kinds are labels toward a City or a Civilization")); continue; }
 			// 组织的资产（骨架-领地，5-0）：组织对城的标签
 			if (Def.Module == ERelationModule::Asset && (!Def.bLabel || Def.Target != ENetNodeKind::City)) { OutErrors.Add(T.Where(Row) + TEXT(" Asset kinds are labels toward a City")); continue; }
 			// 国际关系（1g）：文明对文明
@@ -224,6 +226,19 @@ namespace
 					}
 				}
 			}
+		}
+		if (Def.Module == ERelationModule::Office)   // 职守（5a）：一个对象只有一位——换人时先撤掉前任
+		{
+			TMap<FNetNode, FNetNode>& ByTarget = World.Network.Holders.FindOrAdd(Def.Id);
+			const FNetNode* Holder = ByTarget.Find(Target);
+			if (bOn && Holder && *Holder != Subject)
+			{
+				const FNetNode Previous = *Holder;
+				ByTarget.Remove(Target);
+				NetWriteLabel(World, Def, Previous, Target, false, Reason, By);
+			}
+			if (bOn) { World.Network.Holders.FindOrAdd(Def.Id).Add(Target, Subject); }
+			else if (const FNetNode* Now = World.Network.Holders.FindOrAdd(Def.Id).Find(Target); Now && *Now == Subject) { World.Network.Holders.FindOrAdd(Def.Id).Remove(Target); }
 		}
 		FRelationTie& Tie = NetTouchTie(World, Subject, Target);
 		const bool bHad = Tie.Labels.Contains(Def.Id);
@@ -439,6 +454,33 @@ void SerializeBooks(FArchive& Ar, FRelationNetwork& Network)
 {
 	XWArchive::SerializeSorted(Ar, Network.Books);
 	XWArchive::SerializeSorted(Ar, Network.Names);
+	if (Ar.IsLoading()) { RebuildHolders(Network); }
+}
+
+FNetNode FindHolder(const FXWWorld& World, FName Kind, FNetNode Target)
+{
+	const TMap<FNetNode, FNetNode>* ByTarget = World.Network.Holders.Find(Kind);
+	const FNetNode* Holder = ByTarget ? ByTarget->Find(Target) : nullptr;
+	return Holder ? *Holder : FNetNode();
+}
+
+void RebuildHolders(FRelationNetwork& Network)
+{
+	Network.Holders.Reset();
+	TArray<FNetNode> Subjects;
+	Network.Books.GetKeys(Subjects);
+	Subjects.Sort();   // 确定性
+	for (const FNetNode& Subject : Subjects)
+	{
+		for (const FRelationTie& Tie : Network.Books[Subject].Ties)
+		{
+			for (const FName& Label : Tie.Labels)
+			{
+				const FRelationKindDef* Def = FindKind(Label);
+				if (Def && Def->Module == ERelationModule::Office) { Network.Holders.FindOrAdd(Label).Add(Tie.Target, Subject); }
+			}
+		}
+	}
 }
 
 void SerializeArchive(FArchive& Ar, FRelationNetwork& Network)

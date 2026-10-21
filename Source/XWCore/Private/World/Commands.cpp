@@ -323,15 +323,15 @@ namespace
 			const FCity* City = World.GetCities().Find(C.City);
 			if (!City) { return Fail(TEXT("NoCity"), XWText::Str(TEXT("Command.NoCity"))); }
 			const bool bPresent = XWGovernor::IsGovernorPresent(C.City, World);   // 城主出城不算在任（主角例外，C-1b）
-			if (bPresent && City->Governor == C.Issuer) { return Ok(); }
-			if (!bPresent && City->Civilization.IsSet() && World.GetCities().GetKingOf(City->Civilization) == C.Issuer) { return Ok(); }   // 城主空缺或出城：王代下
+			if (bPresent && XWGovernor::GetGovernor(World, *City) == C.Issuer) { return Ok(); }
+			if (!bPresent && City->Civilization.IsSet() && World.GetKingOf(City->Civilization) == C.Issuer) { return Ok(); }   // 城主空缺或出城：王代下
 			return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours3")));
 		}
 		case ECommandRole::Civilization:
 		{
 			// 剧情选择（A-3f2）：本文明的人都能下——律令之前没有政体、没有王，剧情照样要选得了；是不是这个文明的剧情由 CheckChoice 查
 			if (C.Verb == ECommandVerb::ChooseStory) { return Issuer->Civilization.IsSet() ? Ok() : Fail(TEXT("NoCivilization"), XWText::Str(TEXT("Command.NoCivilization"))); }
-			const FPersonHandle King = World.GetCities().GetKingOf(Issuer->Civilization);
+			const FPersonHandle King = World.GetKingOf(Issuer->Civilization);
 			if (!King.IsSet() || !World.GetEntities().FindPerson(King)) { return Fail(TEXT("NoKing"), XWText::Str(TEXT("Command.NoKing"))); }
 			if (King != C.Issuer) { return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours4"))); }
 			return Ok();

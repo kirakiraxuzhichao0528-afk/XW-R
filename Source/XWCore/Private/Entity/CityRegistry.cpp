@@ -165,12 +165,6 @@ FCityHandle FCityRegistry::GetCapitalOf(FCivilizationHandle Civilization) const
 	return Mine[0];
 }
 
-FPersonHandle FCityRegistry::GetKingOf(FCivilizationHandle Civilization) const
-{
-	const FCity* Capital = Find(GetCapitalOf(Civilization));
-	return Capital && Capital->Civilization == Civilization ? Capital->Governor : FPersonHandle();
-}
-
 bool FCityRegistry::IsTileReserved(int32 TileIndex) const
 {
 	if (TileIndex == INDEX_NONE) { return false; }
