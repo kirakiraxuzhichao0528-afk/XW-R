@@ -20,4 +20,5 @@ flowchart TB
   Lines ~~~ OUTER
   OUTER ~~~ BASE
   LAND -->|1| YOG
+  YOG -->|1| LAND
 ```

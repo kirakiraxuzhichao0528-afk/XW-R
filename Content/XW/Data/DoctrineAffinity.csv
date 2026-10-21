@@ -1,0 +1,27 @@
+﻿# 每个人对教义的倾向（第 5 步 5j，用户定方向；C0-13 只读关系网络已有的数）：分 = Σ 权重 × max(0, 读数 − 起点)，最高且过 Params Church.AffinityThreshold 的那种就是他倾向的教义
+# Source：Stance:<立场> 对他主信的神（Dread 畏惧 / Awe 敬畏）· Faith 信仰度 · Mood:<心境> · Reading:<欲望读数>（Interests.csv 的 Reading 列；事件类欲望读不到）· Attr:<四维> · Rank 序列（凡人 0、信徒 1……）· Promoted 晋升过（1/0）· Gazed 被主神注视着（1/0）
+# 迎归原定读欲望「毁灭」，那是只在事发时加的事件类欲望、平时读不到，改读绝望与愤怒；权重、起点占位，5m 调
+Doctrine,Source,Weight,Offset
+Watch,Stance:Dread,0.5,0
+Watch,Mood:Terror,0.3,0
+Watch,Reading:Despair,0.2,0
+Offering,Reading:Obsession,0.3,0
+Offering,Reading:Lust,0.3,0
+Offering,Stance:Awe,0.3,0
+Binding,Reading:Transgression,0.4,0
+Binding,Rank,10,0
+Binding,Stance:Awe,-0.3,40
+Stargazing,Reading:Obsession,0.3,0
+Stargazing,Reading:Madness,0.3,0
+Stargazing,Attr:Intelligence,0.6,20
+Oracle,Stance:Awe,0.4,0
+Oracle,Reading:Worship,0.3,0
+Oracle,Gazed,20,0
+Fervor,Faith,0.6,50
+Fervor,Reading:Madness,0.3,0
+Fervor,Reading:Rage,0.3,0
+Return,Reading:Despair,0.4,0
+Return,Reading:Rage,0.4,0
+Metamorphosis,Reading:Transgression,0.3,0
+Metamorphosis,Reading:Pain,0.4,0
+Metamorphosis,Promoted,20,0

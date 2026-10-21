@@ -416,3 +416,10 @@ Oracle,CrusadeRaidersPerLevel,1,反噬「讨伐」：附近每个巢穴每级多
 Oracle,PurgeConvertsPerLevel,2,反噬「清洗」：每级几个本国神的信徒改信那位异神
 Newspaper,PeriodTurns,20,报纸：几回合一期（玩家介入 E-10，占位）
 Newspaper,MaxItems,12,报纸：每期最多几条（重要度高的在前，同重要度先排旧的；占位）
+Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）
+Church,AffinityThreshold,30,教义倾向分过这条线才算倾向（5j 用户定）
+Church,SwitchMargin,15,已在派里的人，别的教义的倾向高出这么多才改投（5j 用户定）
+Church,SectMinMembers,3,同一教会倾向同一教义的满几人才成派，不足就散（5j 用户定）
+Church,Tier2IntelligenceLine,30,窥星派的二级：智力到这条线
+Church,Tier2FaithLine,80,狂信派的二级：信仰度到这条线
+Church,Tier2ReadingLine,50,迎归派的二级：绝望或愤怒的读数到这条线

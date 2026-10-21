@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Gaze.h"
+#include "World/Church.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -533,6 +534,11 @@ float GetReading(const FXWWorld& World, FPersonHandle Person, FName Reading)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	return P ? ReadState(World, Person, *P, Reading, nullptr) : 0.0f;
+}
+
+namespace
+{
+	struct FChurchReadingRegistrar { FChurchReadingRegistrar() { XWChurch::SetReadingSource(&GetReading); } } GChurchReading;   // 教会算教义倾向读这里（5j）
 }
 
 bool IsGazedBy(const FXWWorld& World, FGodHandle God, FPersonHandle Person)

@@ -72,6 +72,7 @@ enum class EPreachResult : uint8
 	OwnCity,         // 只能对别的文明的城
 	NotAdjacent,     // 要站在城周围一格
 	AlreadyActed,    // 这回合已经行动过（攻击次数不满）
+	DoctrineForbids, // 所在教派的教义不许他传（守眠不传、不在派里的不传、只许一级二级传的派里他不是；5j）
 
 	Num
 };

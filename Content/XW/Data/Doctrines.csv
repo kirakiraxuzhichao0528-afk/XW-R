@@ -1,0 +1,15 @@
+﻿# 教义（第 5 步 5j，2026-10-21~22 用户定）：一种一行；名字在文字表 Data.csv，键 Doctrines.<Id>.Name
+# Effects：国教现在的教义（最强那一派的教义）给本国的加成与代价，效果骨架条目（写法见 XWModifiers::ParseEntries）；数值占位，平衡留到 5m
+# HeadCityEffects：最强那一派的一级所在的城另加（神言：代言人在的城）；HeadlessScale：最强那一派没有一级时 Effects 乘几（神言：代言人空缺打折）
+# Preach：谁能传教（Q-099，用户定）None 不传 / Leaders 只有一级二级 / All 全派
+# Tier1By：一级挑派里这一项最高的（Stance:<立场> 对神 · Faith 信仰度 · Gaze 被神注视度（没被注视的不算，可以空着）· Attr:<四维> · Rank 序列 · RankIntelligence 序列再比智力 · Reading:<欲望读数>；用 + 连几项相加）
+# Tier2By：二级怎么来 Pick 一级挑（看一级对他的看法，最多 Tier2Max 人）/ HolySite 在圣地当专家 / Intelligence 智力过线 / Faith 信仰度过线 / Promoted 晋升过 / Reading:<X> 读数过线（线在 Params.csv 的 Church 段）
+Id,Effects,HeadCityEffects,HeadlessScale,Preach,Tier1By,Tier2By,Tier2Max
+Watch,OwnGodGazePct -25 ; Serenity +1 ; YieldPct.Divinity -10 ; PreachPct -50,,1,None,Stance:Dread,Pick,3
+Offering,RitualRewardPct +25 ; Yield.Gold -1,,1,Leaders,Faith,HolySite,0
+Binding,SkillResearchPoints +1 ; FirstBattleDamagePct +10 ; Serenity -1,,1,Leaders,RankIntelligence,Pick,3
+Stargazing,YieldPct.Science +15 ; SkillResearchPoints +1 ; Serenity -1,,1,Leaders,Attr:Intelligence,Intelligence,0
+Oracle,,Yield.Faith +2 ; Yield.Divinity +2,0.5,Leaders,Gaze,Pick,3
+Fervor,OwnGodGazePct +25 ; PreachPct +50 ; FirstBattleDamagePct +10 | FaithDegreeAtLeast:60 ; Serenity -1,,1,All,Faith,Faith,0
+Return,RitualRewardPct +50 ; Serenity -2 ; OpinionOfUs -10,,1,All,Reading:Despair+Reading:Rage,Reading:Despair+Reading:Rage,0
+Metamorphosis,PromotionBonusPct +20 ; YieldPct.Divinity +15 ; IdentityPerYear -1 ; OpinionOfUs -10,,1,Leaders,Rank,Promoted,0

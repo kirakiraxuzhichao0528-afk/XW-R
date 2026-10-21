@@ -1963,7 +1963,7 @@ namespace XWScenario
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
-			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed"), TEXT("DoctrineForbids") };
 			static_assert(UE_ARRAY_COUNT(Names) == (int32)EPreachResult::Num, "EPreachResult name table must change together with the enum");
 			const EPreachResult Got = XWMissionary::Start(Run.World, Run.Get(Who), City ? *City : FCityHandle());
 			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("preach: expected %s, got %s"), *Want, Names[(int32)Got])); }

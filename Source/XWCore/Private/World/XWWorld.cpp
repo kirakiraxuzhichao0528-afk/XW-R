@@ -46,6 +46,7 @@
 #include "World/Wandering.h"
 #include "World/Regime.h"
 #include "World/Offices.h"
+#include "World/Church.h"
 #include "Entity/BuildingTypes.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
@@ -2465,6 +2466,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 		XWFamily::TickYear(*this);          // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
 		XWBuildingPosts::TickYear(*this);   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
+		XWChurch::TickYear(*this);          // 教会：立国教、入会、教派与两级、最强的派（5j；职位之前：神授选王读各派一级）
 		XWOffices::TickYear(*this);         // 政体职位：储君与禅让、三级补满（5g）
 	}
 

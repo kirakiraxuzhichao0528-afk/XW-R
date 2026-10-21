@@ -51,6 +51,7 @@
 #include "World/Rituals.h"
 #include "World/Oracles.h"
 #include "World/Newspaper.h"
+#include "World/Church.h"
 
 namespace
 {
@@ -383,6 +384,17 @@ namespace
 	{
 		V.Field(TEXT("PeriodTurns"), P.PeriodTurns);
 		V.Field(TEXT("MaxItems"), P.MaxItems);
+	}
+
+	void Visit(FChurchParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("FoundFaith"), P.FoundFaith);
+		V.Field(TEXT("AffinityThreshold"), P.AffinityThreshold);
+		V.Field(TEXT("SwitchMargin"), P.SwitchMargin);
+		V.Field(TEXT("SectMinMembers"), P.SectMinMembers);
+		V.Field(TEXT("Tier2IntelligenceLine"), P.Tier2IntelligenceLine);
+		V.Field(TEXT("Tier2FaithLine"), P.Tier2FaithLine);
+		V.Field(TEXT("Tier2ReadingLine"), P.Tier2ReadingLine);
 	}
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
@@ -728,6 +740,7 @@ namespace
 			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
 			MakeEntry<FNewspaperParams>(TEXT("Newspaper")),
+			MakeEntry<FChurchParams>(TEXT("Church")),
 		};
 		return List;
 	}
@@ -913,3 +926,4 @@ XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)
 XW_DEFINE_PARAMS(FNewspaperParams)
+XW_DEFINE_PARAMS(FChurchParams)

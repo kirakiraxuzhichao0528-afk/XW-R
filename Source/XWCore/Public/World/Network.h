@@ -293,10 +293,14 @@ struct FNetOrganization
 	int32 FoundedTurn = 0;
 	/** 断绝了（家族里一个活人都没有）；记录留着 */
 	bool bEnded = false;
+	/** 教会、教派（5j）：哪位神的途径 */
+	FName Pathway;
+	/** 教派：教义；教会：最强那一派的教义（每年年头重算） */
+	FName Doctrine;
 
 	friend FArchive& operator<<(FArchive& Ar, FNetOrganization& O)
 	{
-		Ar << O.Id << O.Kind << O.Name << O.Founder << O.FoundedTurn << O.bEnded;
+		Ar << O.Id << O.Kind << O.Name << O.Founder << O.FoundedTurn << O.bEnded << O.Pathway << O.Doctrine;
 		return Ar;
 	}
 };

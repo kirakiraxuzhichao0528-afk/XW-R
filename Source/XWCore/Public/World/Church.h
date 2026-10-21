@@ -9,16 +9,67 @@ class FXWWorld;
 
 /**
  * ============================================================================
- * 教会与教派（系统卡 YOG.Religion「教会」；第 5 步 5e 立入口，5j 落地）
+ * 教会与教派（系统卡 YOG.Religion「教会」；第 5 步 5e 立入口，5j 落地，2026-10-21 用户定）
  * ============================================================================
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 教会 | 一位神一个教会，跨国；文明立的教会是它的国教 |
- * | 教派 | 教会里倾向同一种教义的人够多就成派；最强那一派的首领是教会首领 |
+ * | 教会 | 一位神一个教会（关系网络的组织，种类 Church，`Pathway` 记神的途径），跨国；文明立的教会是它的国教（`StateChurchOf` 教会 → 文明） |
+ * | 立教会 | 每年年头：研完「盟约」、本国人对主神的信仰度合计 ≥ `FoundFaith`、这位神还没有教会 |
+ * | 成员 | 主信是这位神的人都入这个教会（`ChurchMember`） |
+ * | 教派 | 成员按八种教义的倾向分（`DoctrineAffinity.csv`，只读关系网络已有的数）挑最高的，过门槛才算倾向；同一教会倾向同一教义的满 `SectMinMembers` 人成派（组织种类 Sect，`Doctrine` 记教义），不足就散；别的教义高出 `SwitchMargin` 才改投 |
+ * | 两级 | 每派一级（`SectHead`）、二级（`SectAide`），怎么产生看教义表 `Doctrines.csv` |
+ * | 最强的派 | 成员信仰度合计最高；它的一级是教会首领，它的教义是教会的教义（`FNetOrganization::Doctrine`），国教的加成看它 |
  */
+
+/** 教会的数值（`Params.csv` 的 Church 段） */
+struct FChurchParams
+{
+	/** 立教会：本国人对主神的信仰度合计至少这么多（用户定 50） */
+	float FoundFaith;
+	/** 教义倾向分过这条线才算倾向（用户定 30） */
+	float AffinityThreshold;
+	/** 已在派里的人，别的教义高出这么多才改投（用户定 15） */
+	float SwitchMargin;
+	/** 一派至少几人，不足就散（用户定 3） */
+	int32 SectMinMembers;
+	/** 二级按条件的几条线：窥星的智力、狂信的信仰度、迎归的读数 */
+	float Tier2IntelligenceLine;
+	float Tier2FaithLine;
+	float Tier2ReadingLine;
+};
+
 namespace XWChurch
 {
-	/** 这个文明的国教（关系网络的组织 Id）；还没立返回 INDEX_NONE。保留：5j 立教会后返回真值（现在一律没有） */
+	/** 这个文明的国教（关系网络的组织 Id）；还没立返回 INDEX_NONE */
 	XWCORE_API int32 GetStateChurch(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 某人所在的教派（组织 Id）；不在任何派返回 INDEX_NONE */
+	XWCORE_API int32 GetSect(const FXWWorld& World, FPersonHandle Person);
+
+	/** 教会首领：最强那一派的一级；神授君主制下国教的首领是君王（集权，用户定）。没有返回空 */
+	XWCORE_API FPersonHandle GetChurchHead(const FXWWorld& World, int32 Church);
+
+	/** 这个人能不能传教（5j 用户定）：看他所在教派的教义——守眠不传、狂信与迎归全派都传、其余只有一级二级传；不在派里的不传 */
+	XWCORE_API bool MayPreach(const FXWWorld& World, FPersonHandle Person);
+
+	/**
+	 * 这个人做某类工作的倾向倍数（`AI/DoctrineLeans.csv`，用户定）：他所在教派的教义给这类工作一个倍数，
+	 * 再按他对本国君主的忠诚与对神的信仰度加权（倍数 ^ 信仰 ÷ (信仰 + 忠诚)）；神授君主制下两头是一个人，按满算。没有教派返回 1
+	 */
+	XWCORE_API float GetJobLean(const FXWWorld& World, FPersonHandle Person, FName Job);
+
+	/** 神授君主制的君王死了：国教在本国的各派一级投票（候选人是先王的成年子女和武将、谋臣，按看法投）；没有国教或选不出返回空 */
+	XWCORE_API FPersonHandle ElectKing(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle OldKing, const TArray<FPersonHandle>& Candidates);
+
+	/** 欲望读数由神注视登记（教会不回头调神注视，免得绕成环） */
+	using FReadingSource = float (*)(const FXWWorld& World, FPersonHandle Person, FName Reading);
+	XWCORE_API void SetReadingSource(FReadingSource Source);
+
+	/** 神授君主制的判断由职位模块登记（教会不回头读政体，免得政体与教会互相调用） */
+	using FTheocracyCheck = bool (*)(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API void SetTheocracyCheck(FTheocracyCheck Check);
+
+	/** 每年年头：立教会、入会、算倾向、教派成散与改投、两级、最强的派 */
+	XWCORE_API void TickYear(FXWWorld& World);
 }

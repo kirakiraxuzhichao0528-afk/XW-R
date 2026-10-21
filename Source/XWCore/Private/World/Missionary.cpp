@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Missionary.h"
+#include "World/Church.h"
 #include "World/Governor.h"
 #include "World/Serenity.h"
 #include "World/Stances.h"
@@ -39,6 +40,7 @@ const TCHAR* GetPreachResultName(EPreachResult Result)
 	case EPreachResult::OwnCity:       return XWText::Ptr(TEXT("Enum.EPreachResult.OwnCity"));
 	case EPreachResult::NotAdjacent:   return XWText::Ptr(TEXT("Enum.EPreachResult.NotAdjacent"));
 	case EPreachResult::AlreadyActed:  return XWText::Ptr(TEXT("Enum.EPreachResult.AlreadyActed"));
+	case EPreachResult::DoctrineForbids: return XWText::Ptr(TEXT("Enum.EPreachResult.DoctrineForbids"));
 	default:                           return XWText::Ptr(TEXT("Enum.EPreachResult.Default"));
 	}
 }
@@ -165,6 +167,7 @@ EPreachResult CanStart(const FXWWorld& World, FPersonHandle Handle, FCityHandle 
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	if (Person->IsMonster() || Person->bRogue || !Civ || !Person->MainGod.IsSet()) { return EPreachResult::NotEligible; }
 	if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { return EPreachResult::NotUnlocked; }
+	if (!XWChurch::MayPreach(World, Handle)) { return EPreachResult::DoctrineForbids; }
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return EPreachResult::NoCity; }
 	if (City->Civilization == Person->Civilization) { return EPreachResult::OwnCity; }

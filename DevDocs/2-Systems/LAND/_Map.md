@@ -44,6 +44,7 @@ flowchart LR
   LAND_Progress --> LAND_Government
   LAND_Government -.-> X_YOG
   LAND_Government --> LAND_Governor
+  X_YOG -.-> LAND_Governor
   X_YOG(("YOG"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777

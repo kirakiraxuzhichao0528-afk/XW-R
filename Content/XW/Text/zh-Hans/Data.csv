@@ -1040,3 +1040,28 @@ RegimeOrganizations.Court.Name,王庭
 Regime.OrganizationName,{Civ}{Organization}
 Regime.FiefName,{City}诸侯国
 RelationKinds.OrganOf.Name,隶属
+# 教会与教派（第 5 步 5j）
+Churches.Path.Slumber.Name,深城长眠者教会
+Churches.Path.Yellow.Name,不可言说之王教会
+Churches.Path.Deep.Name,深渊之父教会
+Churches.Path.Wind.Name,踏风者教会
+Churches.Path.Ember.Name,活焰教会
+Churches.Path.Gaze.Name,独眼星辰教会
+Churches.Path.Scale.Name,蛇父教会
+Churches.Path.Torpor.Name,深穴之主教会
+Churches.Path.Yog.Name,全一之门教会
+Doctrines.Watch.Name,守眠
+Doctrines.Offering.Name,供奉
+Doctrines.Binding.Name,役神
+Doctrines.Stargazing.Name,窥星
+Doctrines.Oracle.Name,神言
+Doctrines.Fervor.Name,狂信
+Doctrines.Return.Name,迎归
+Doctrines.Metamorphosis.Name,蜕变
+Church.SectName,{Church} · {Doctrine}派
+RelationKinds.ChurchMember.Name,教会成员
+RelationKinds.SectMember.Name,教派成员
+RelationKinds.SectHead.Name,教派一级
+RelationKinds.SectAide.Name,教派二级
+RelationKinds.StateChurchOf.Name,国教
+ModifierConditions.FaithDegreeAtLeast.Name,信仰度至少

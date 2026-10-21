@@ -603,6 +603,7 @@ Enum.EPrayerKind.Growth,成長
 Enum.EPrayerKind.Serenity,安寧
 Enum.EPrayerKind.Yield,産出
 Enum.EPreachResult.AlreadyActed,このターンはすでに行動した
+Enum.EPreachResult.DoctrineForbids,所属教派の教義が布教を許さない
 Enum.EPreachResult.Default,不明な理由
 Enum.EPreachResult.Incapacitated,倒れている
 Enum.EPreachResult.NoCity,その都市はない

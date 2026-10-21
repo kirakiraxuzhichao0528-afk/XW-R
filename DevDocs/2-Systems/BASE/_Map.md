@@ -44,8 +44,11 @@ flowchart LR
   BASE_Vision["视野与认知<br/>BASE.Vision"]
   BASE_Weights["权重与方针表<br/>BASE.Weights"]
   BASE_World["世界状态<br/>BASE.World"]
+  BASE_Effects -.-> X_YOG
   BASE_Network -.-> X_LAND
+  BASE_Network -.-> X_YOG
   X_LAND(("LAND"))
+  X_YOG(("YOG"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3

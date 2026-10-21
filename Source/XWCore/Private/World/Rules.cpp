@@ -41,6 +41,7 @@
 #include "World/Missionary.h"
 #include "World/Regime.h"
 #include "World/Offices.h"
+#include "World/Church.h"
 #include "World/Monsters.h"
 #include "World/Equipping.h"
 #include "World/ResourceTypes.h"
@@ -1491,8 +1492,11 @@ namespace
 	/** 精英选了「留在城里」（g6b）：派人树的各个叶子不派他出去 */
 	bool IsReserved(const FXWWorld& World, FPersonHandle H) { return World.RuleReserved.Contains(H); }
 
-	/** 派谁出城：「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派（用户 2026-10-04 定甲）；驻军不够时不派驻守要留的人（1e-2c-2） */
-	FPersonHandle PickWorker(const FXWWorld& World, const FCity& City, const FCivilization& Civ, FPersonHandle King)
+	/** 这个人做这类工作的倾向倍数（所在教派的教义，按信仰与忠诚加权；5j） */
+	float JobLean(const FXWWorld& World, FPersonHandle H, EPersonJobKind Kind) { return XWChurch::GetJobLean(World, H, GetPersonJobKindId(Kind)); }
+
+	/** 派谁出城：「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派（用户 2026-10-04 定甲）；驻军不够时不派驻守要留的人（1e-2c-2）；教义倾向这类工作的人更先派（5j） */
+	FPersonHandle PickWorker(const FXWWorld& World, const FCity& City, const FCivilization& Civ, FPersonHandle King, EPersonJobKind Kind)
 	{
 		FPersonHandle Pick;
 		float PickValue = TNumericLimits<float>::Max();
@@ -1505,7 +1509,9 @@ namespace
 			if (Garrison.Leaning > 0 && Garrison.Strength - GetSequenceGarrisonWeight(P->Rank) < GarrisonNeed) { continue; }   // 驻守要留的人
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }   // 专家不派出城（他名下没有地，不跳过会被当成闲人先派走）
 			const int32* Work = City.WorkAssignments.Find(H);
-			const float Value = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ.Progress), &Civ) : -1.0f;
+			const float Raw = Work ? XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), *Work, &Civ.Progress), &Civ) : -1.0f;
+			const float Lean = JobLean(World, H, Kind);
+			const float Value = Raw >= 0.0f ? Raw / Lean : Raw * Lean;   // 越小越先派：倾向的人看起来更闲
 			if (Value < PickValue) { Pick = H; PickValue = Value; }
 		}
 		return Pick;
@@ -1631,7 +1637,7 @@ namespace
 		if (!From) { return; }
 
 		FPersonHandle Pick = XWOffices::PickSettler(World, FromHandle);   // 世袭贵族制：家主的子女去开新城（5i）
-		if (!Pick.IsSet()) { Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle)); }
+		if (!Pick.IsSet()) { Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle), EPersonJobKind::FoundCity); }
 		if (!Pick.IsSet()) { return; }
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(From->CenterTile, Ring);
@@ -1704,7 +1710,7 @@ namespace
 			const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
 			if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }
 
-			const FPersonHandle Pick = PickWorker(World, *City, *Civ, King);
+			const FPersonHandle Pick = PickWorker(World, *City, *Civ, King, EPersonJobKind::Improve);
 			if (!Pick.IsSet()) { continue; }
 
 			FPersonJob Job;
@@ -1879,7 +1885,8 @@ namespace
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (!P || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King || IsReserved(World, H)) { continue; }
 					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
-					const float S = ExplorerScore(*P, Guess);
+					const float Raw = ExplorerScore(*P, Guess);
+					const float S = Raw >= 0.0f ? Raw * JobLean(World, H, EPersonJobKind::Explore) : Raw;
 					if (S > Score) { Score = S; Who = H; }
 				}
 				if (!Who.IsSet() || Score < 0.0f) { continue; }
@@ -1953,11 +1960,11 @@ namespace
 		int32 Distance = 0;
 	};
 
-	/** 这个人能不能去传（信本文明主神、有布道；5c 起一次传教只给信仰度加点，不再看能不能当场转人） */
+	/** 这个人能不能去传（信本文明主神、有布道、所在教派的教义许他传；5c 起一次传教只给信仰度加点，不再看能不能当场转人） */
 	bool CanPreachFor(const FXWWorld& World, FPersonHandle H, const FPerson& P, const FCivilization& Civ)
 	{
 		return Civ.PrimaryGod.IsSet() && P.MainGod == Civ.PrimaryGod
-			&& XWMissionary::GetPreach(World, H) > 0.0f;
+			&& XWMissionary::GetPreach(World, H) > 0.0f && XWChurch::MayPreach(World, H);
 	}
 
 	/**
@@ -2057,7 +2064,7 @@ namespace
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King || IsReserved(World, H)) { continue; }
 				if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || !CanPreachFor(World, H, *P, *Civ)) { continue; }
-				const float Preach = XWMissionary::GetPreach(World, H);
+				const float Preach = XWMissionary::GetPreach(World, H) * JobLean(World, H, EPersonJobKind::Preach);
 				if (Preach > WhoPreach) { WhoPreach = Preach; Who = H; }
 			}
 			if (!Who.IsSet()) { continue; }
@@ -2228,7 +2235,7 @@ namespace
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (!P || Team.Contains(H) || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King || IsReserved(World, H)) { continue; }
 					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { continue; }
-					const float V = P->GetEffectiveAttribute(Attr);
+					const float V = P->GetEffectiveAttribute(Attr) * JobLean(World, H, EPersonJobKind::Trial);
 					if (V > Best) { Best = V; Who = H; }
 				}
 			}
@@ -2936,7 +2943,7 @@ namespace
 				FromDist = Dist;
 			}
 			if (!From) { continue; }
-			const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle));
+			const FPersonHandle Pick = PickWorker(World, *From, *Civ, World.GetKingOf(CivHandle), EPersonJobKind::Rescue);
 			if (!Pick.IsSet()) { continue; }
 			Job.Home = FromHandle;
 			if (SendOut(World, Stats, Pick, Job, Why)) { ++Rescuers; }
@@ -3063,12 +3070,12 @@ namespace
 			if (H == Forced || IsReserved(World, H)) { continue; }
 			Pool.Add(H);
 		}
-		auto Power = [&World](FPersonHandle H)
+		auto Power = [&World](FPersonHandle H)   // 四维总和 × 教义对出征的倾向（5j）
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			float Sum = 0.0f;
 			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Sum += P->GetEffectiveAttribute((EAttribute)A); }
-			return Sum;
+			return Sum * JobLean(World, H, EPersonJobKind::Expedition);
 		};
 		Algo::StableSortBy(Pool, [&Power](FPersonHandle H) { return -Power(H); });
 		Squad.Reset();

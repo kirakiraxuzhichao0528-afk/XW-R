@@ -666,6 +666,7 @@ Enum.EPrayerKind.Serenity,安宁
 Enum.EPrayerKind.Yield,产出
 
 Enum.EPreachResult.AlreadyActed,这回合已经行动过
+Enum.EPreachResult.DoctrineForbids,所在教派的教义不许他传教
 Enum.EPreachResult.Default,未知原因
 Enum.EPreachResult.Incapacitated,倒下了
 Enum.EPreachResult.NoCity,没有这座城

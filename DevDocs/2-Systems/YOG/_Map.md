@@ -23,7 +23,10 @@ flowchart LR
   YOG_Reason["理性池<br/>YOG.Reason"]
   YOG_Religion["教会<br/>YOG.Religion"]
   YOG_YogStart["犹格开局<br/>YOG.YogStart"]
+  YOG_Religion --> YOG_Faith
+  YOG_Religion --> YOG_Gaze
   X_LAND -.-> YOG_Religion
+  YOG_Religion -.-> X_LAND
   X_LAND(("LAND"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777

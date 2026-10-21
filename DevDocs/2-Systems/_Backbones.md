@@ -9,7 +9,7 @@
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 28 | 1 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 29 | 1 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 20 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 37 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
@@ -91,6 +91,6 @@
 | [YOG.Oracles](YOG/神谕.md) |  |  | 读 | 写 |  |  |  |  | 旧 |
 | [YOG.OuterGods](YOG/外神.md) |  |  | 读 | 写 |  | 旧 |  |  | 旧 |
 | [YOG.Reason](YOG/理性池.md) |  |  |  |  | 本身·写 |  |  |  |  |
-| [YOG.Religion](YOG/宗教体制.md) |  |  |  |  |  | 读写 |  |  |  |
+| [YOG.Religion](YOG/宗教体制.md) |  | 读写 |  |  |  | 读写 |  |  |  |
 | [YOG.Wandering](YOG/游荡.md) |  |  |  |  |  | 读 |  |  | 旧 |
 | [YOG.YogStart](YOG/犹格开局.md) |  |  | 读 | 读写 | 写 |  |  |  | 旧 |

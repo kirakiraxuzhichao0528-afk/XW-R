@@ -13,6 +13,8 @@ flowchart LR
   DRIVE_PlayerInput["玩家输入与开发命令<br/>DRIVE.PlayerInput"]
   DRIVE_Replay["重放<br/>DRIVE.Replay"]
   DRIVE_RuleAI["规则兜底<br/>DRIVE.RuleAI"]
+  X_YOG -.-> DRIVE_RuleAI
+  X_YOG(("YOG"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3

@@ -1,0 +1,21 @@
+﻿# 教义对工作的倾向（第 5 步 5j，用户定：教义影响这个派的人怎么做事，供规则兜底挑人时加权）
+# Job：外派工作的英文 Id（Improve 建改良 · FoundCity 建城 · Explore 挖宝 · Preach 传教 · Trial 闯神迹 · Rescue 救人 · Expedition 出征）；Mult：倍数（> 1 更先挑他）
+# 实际倍数 = Mult ^ (信仰度 ÷ (信仰度 + 对君主的忠诚))：信神多于忠君的人更照教义行事；神授君主制下信国教的人按满算（XWChurch::GetJobLean）
+Doctrine,Job,Mult
+Watch,Preach,0.5
+Watch,Trial,0.7
+Watch,Improve,1.2
+Offering,Improve,1.2
+Offering,FoundCity,1.2
+Binding,Trial,1.4
+Binding,Expedition,1.2
+Stargazing,Explore,1.4
+Stargazing,Trial,1.2
+Oracle,Preach,1.3
+Oracle,Rescue,1.2
+Fervor,Preach,1.5
+Fervor,Expedition,1.3
+Return,Expedition,1.4
+Return,Rescue,0.7
+Metamorphosis,Trial,1.5
+Metamorphosis,Expedition,1.2
