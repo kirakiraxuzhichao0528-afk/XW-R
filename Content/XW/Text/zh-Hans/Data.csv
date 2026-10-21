@@ -799,6 +799,7 @@ RelationKinds.Ordained.Name,受封
 RelationKinds.Controls.Name,控制
 RelationKinds.Governs.Name,城主
 RelationKinds.Rules.Name,君主
+RelationKinds.Heir.Name,储君
 RelationKinds.Elder.Name,长老
 RelationKinds.Steward.Name,执事
 RelationKinds.Warlord.Name,武将

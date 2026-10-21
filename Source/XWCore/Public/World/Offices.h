@@ -45,4 +45,18 @@ namespace XWOffices
 
 	/** 一座城的某个效果里，职位给的那一份（点数；只给照料里「政体」一项分开显示，合计照常读骨架） */
 	XWCORE_API float GetSeatEffect(FCityHandle City, FName Effect, const FXWWorld& World);
+
+	// --- 产生方式（5g，远古两个政体；古典的 5i）---
+
+	/**
+	 * 每回合（补城主之后）：城主的职位对上——长老议事制的城主没有长老职位就补上；禅让制首都以外的城由君王派武将或谋臣去当城主
+	 * （攻下的、从别的政体换过来的都算，原来的城主留在城里当普通人）；不再管城的武将、谋臣撤职
+	 */
+	XWCORE_API void TickTurn(FXWWorld& World);
+
+	/** 每年年头：禅让制定储君、到岁数让位；三级按上级补满 */
+	XWCORE_API void TickYear(FXWWorld& World);
+
+	/** 城要被攻下之前调：管这座城的二级（武将、谋臣）撤职、回本国首都，不跟着城走（5g） */
+	XWCORE_API void OnCityLost(FXWWorld& World, FCityHandle City);
 }

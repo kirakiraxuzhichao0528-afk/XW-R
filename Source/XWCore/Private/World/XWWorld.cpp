@@ -45,6 +45,7 @@
 #include "World/TradeRoutes.h"
 #include "World/Wandering.h"
 #include "World/Regime.h"
+#include "World/Offices.h"
 #include "Entity/BuildingTypes.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
@@ -2461,6 +2462,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 		XWFamily::TickYear(*this);          // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
 		XWBuildingPosts::TickYear(*this);   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
+		XWOffices::TickYear(*this);         // 政体职位：储君与禅让、三级补满（5g）
 	}
 
 	XWCivBirth::TickCivilizationBirth(*this);
@@ -2501,6 +2503,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⭐ 补城主（2026-09-26 接上 —— 在此之前 `TickSuccession` 从来没被调用过，
 	//    城主死了就一直空着）。⚠️ 放在忠诚度之前：忠诚度要读城主。
 	XWGovernor::TickSuccession(*this);
+	XWOffices::TickTurn(*this);   // 城主的职位对上（5g：长老补职位、禅让制君王派武将谋臣）
 
 	// ⭐ 区域项目与皈依（2026-09-26，ER-6-6）：祭祀换神性、有结果型项目走一回合；
 	//    祭坛上没有信仰的专家每回合对本文明的神信仰度 +，到 50 改信（重做落地 1h 挪进传教）

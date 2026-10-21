@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityDefense.h"
+#include "World/Offices.h"
 #include "Entity/LifeStage.h"
 #include "World/Relations.h"
 
@@ -217,6 +218,7 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner) { return false; }
 	const FCivilizationHandle OldOwner = City->Civilization;
 	const FString CityName = City->Name;
+	XWOffices::OnCityLost(World, CityHandle);   // 管这座城的武将谋臣撤职回首都，不跟着城走（5g）
 	if (!ChangeOwner(World, CityHandle, NewOwner)) { return false; }
 
 	City = World.GetCities().Find(CityHandle);

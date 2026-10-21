@@ -28,6 +28,8 @@ Movement,RoadCost,1,有道路的格子的通行消耗（M5.3）
 Movement,RoadRiverCrossingCost,3,沿路渡河的总消耗 —— 桥（2026-09-11，文明6 真数据）
 Movement,WadingMaxLandDistance,3,近海涉水：离陆地最多几格（航海解锁后）
 Regime,SwitchCooldownTurns,10,换体制后的冷却回合：这期间不能再换、这一种体制的加成停掉（5b 用户定甲 + 乙；初次采用不算）
+Regime,AbdicateAge,60,禅让：君王到这个岁数、而且储君当满下一项的年数，就在年头让位给储君（5g 用户定）
+Regime,AbdicateHeirYears,3,禅让：储君要当满几年才接位（尧考察舜三年，5g 用户定）
 Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
 Progress,EraCostModifier,0.2,世界时代的价格修正（文明6 真规则，2026-09-11 查证）
 Vision,BaseSightRadius,2,基础视野半径

@@ -21,6 +21,13 @@ namespace
 	const TCHAR* GovernsKind = TEXT("Governs");
 	/** 关系种类：人 → 文明「君主」（职守模块，5b 起写） */
 	const TCHAR* RulesKind = TEXT("Rules");
+
+	FGovernorPicker& Picker() { static FGovernorPicker P = nullptr; return P; }
+}
+
+void SetGovernorPicker(FGovernorPicker InPicker)
+{
+	Picker() = InPicker;
 }
 
 FPersonHandle GetGovernor(const FXWWorld& World, FCityHandle City)
@@ -152,7 +159,7 @@ int32 TickSuccession(FXWWorld& World)
 		}
 		else
 		{
-			Successor = PickSuccessor(CityHandle, World);
+			Successor = Picker() ? Picker()(World, CityHandle) : PickSuccessor(CityHandle, World);   // 按政体的产生方式（5g）
 		}
 
 		if (FCity* City = World.GetCities().Find(CityHandle))

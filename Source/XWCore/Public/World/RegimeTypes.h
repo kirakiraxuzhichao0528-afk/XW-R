@@ -219,4 +219,7 @@ struct FRegimeParams
 {
 	/** 换体制后的冷却回合：这期间不能再换、这一种体制的加成停掉（初次采用不算） */
 	int32 SwitchCooldownTurns;
+	/** 禅让：君王到这个岁数、而且储君当满 AbdicateHeirYears 年，就让位（5g 用户定 60 / 3） */
+	int32 AbdicateAge;
+	int32 AbdicateHeirYears;
 };

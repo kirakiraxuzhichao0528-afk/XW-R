@@ -73,6 +73,7 @@ Controls,Asset,Territory,Yes,City,,,Yes,,,Organization
 OrganOf,Asset,State,Yes,Civilization,Yes,,Yes,,,Organization
 Governs,Office,Office,Yes,City,,,Yes,,,Person
 Rules,Office,Office,Yes,Civilization,,,Yes,,,Person
+Heir,Office,Office,Yes,Civilization,,,Yes,,,Person
 Elder,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Steward,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Warlord,Organization,Office,Yes,Organization,Yes,,Yes,,,Person

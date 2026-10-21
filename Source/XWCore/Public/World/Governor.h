@@ -54,6 +54,10 @@ namespace XWGovernor
 	XWCORE_API bool IsGovernorPresent(FCityHandle City, const FXWWorld& World);
 
 
+	/** 挑城主的办法（5g）：职位模块登记，按政体的产生方式挑（可以顺手任命职位、把人迁进这座城）；没登记就用 `PickSuccessor` */
+	using FGovernorPicker = FPersonHandle (*)(FXWWorld& World, FCityHandle City);
+	XWCORE_API void SetGovernorPicker(FGovernorPicker Picker);
+
 	/** 按当前政体的继承规则给这座城挑城主。挑不出来（城里没人）返回无效句柄 */
 	XWCORE_API FPersonHandle PickSuccessor(FCityHandle City, const FXWWorld& World);
 
