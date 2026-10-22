@@ -203,6 +203,29 @@ Event.OuterGod,外神「{God}」约 {Turns} 回合后降临
 Event.Preached,「{Civ}」的「{Name}」正对「{City}」
 
 Item.Equipment,{Name}（{Tier}）
+Affix.TakenAll.Text,受到的所有伤害 −6%
+Affix.TakenActive.Text,受到的主动术式伤害 −8%
+Affix.TakenBasic.Text,受到的普攻伤害 −8%
+Affix.TakenStrategy.Text,受到的策略伤害 −8%
+Affix.TakenControlled.Text,被控制时受到的伤害 −8%
+Affix.PierceEndurance.Text,攻击伤害无视目标 8% 耐力
+Affix.ActivePursuit.Text,主动及追击术式伤害 +8%
+Affix.Pursuit.Text,追击术式伤害 +8%
+Affix.Strategy.Text,策略伤害 +8%
+Affix.Burn.Text,燃烧伤害 +10%
+Affix.EarlyBasic.Text,交战前 4 回合普攻伤害 +10%
+Affix.AttackRange.Text,攻击距离 +1
+Affix.SkillRange.Text,主动术式距离 +1
+Affix.HuntWeakest.Text,对神性最低的敌人伤害 +15%
+Affix.FirstDodge.Text,第一次受到伤害后规避下一次伤害
+Affix.FirstHitGuard.Text,每回合第一次受到的伤害 −20%
+Affix.EarlyAttack.Text,交战前 2 回合攻击伤害 +20%
+Affix.EarlyStrategy.Text,前 2 次策略伤害 +20%
+Affix.LongControl.Text,追击术式施加的控制多 1 回合
+Affix.Rally.Text,每受一次伤害本回合伤害 +10%（最多 5 层）
+Affix.Recover.Text,我方每发动 2 次主动术式，自己回神性（恢复率 150%）
+Affix.PierceIntelligence.Text,策略伤害无视目标 10% 智力
+Affix.BurnHeal.Text,自己的燃烧每回合第一次造成伤害后回神性（恢复率 120%）
 Item.Missing,（没有这件东西）
 
 Move.Already,已经站在这一格

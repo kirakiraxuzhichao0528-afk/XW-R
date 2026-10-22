@@ -17,7 +17,7 @@
  *   `Params.csv`         Equipment.TierMultiplier（安抚物六档的倍率，打造时两件取平均）
  *
  * 品级三档（装备重核 6g-1，2026-10-22 用户定）：凡品 · 完美 · 神话，对照率土宝物的精品 · 罕俦 · 稀世；
- * 有就能穿，不看序列。
+ * 有就能穿，不看序列。词条：凡品只有一级（四维）；完美再从二级池抽一条，神话再从三级池抽一条（6g-2）。
  *
  * 加值是**最终值、不乘成长**（谁穿都一样），所以绝不走 `FAttributes::AddBonus`。
  * 武器一格、防具一格，任何武器都能穿任何防具（4c 用户定乙），重甲靠减敏捷平衡。
@@ -71,6 +71,10 @@ struct FEquipmentDef
 
 	/** 打一件要的金币（打造项目结算时扣） */
 	float GoldCost = 0.0f;
+
+	/** 词条池（装备重核 6g-2）：完美抽一条二级，神话再抽一条三级；写 `SkillEffects.json` 的 `Affix.*` */
+	TArray<FName> AffixPool2;
+	TArray<FName> AffixPool3;
 };
 
 namespace XWEquipment

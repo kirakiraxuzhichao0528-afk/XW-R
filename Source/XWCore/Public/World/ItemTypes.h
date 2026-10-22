@@ -232,7 +232,7 @@ struct FItemInstance
 	/** 品级：安抚物存安抚物六档（`EAppeasementTier`），装备存装备三档（`EGearTier`，装备重核 6g-1） */
 	uint8 Tier = 0;
 
-	// 保留：6g-2 装备的二级、三级词条（打造时从池子里抽）
+	/** 装备的二级、三级词条（`SkillEffects.json` 的 `Affix.*`；打造时从这件装备的池子里抽，装备重核 6g-2） */
 	TArray<FName> Affixes;
 
 	// --- 装备专用（ER-6-11c，`World/Crafting.h`）---

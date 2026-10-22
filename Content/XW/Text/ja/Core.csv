@@ -197,6 +197,29 @@ Event.NextTarget,「{Enemy}」の次の一手はおそらく「{Target}」を狙
 Event.OuterGod,外なる神「{God}」は約 {Turns} ターン後に降り立つ
 Event.Preached,「{Civ}」の「{Name}」が「{City}」に向かっている
 Item.Equipment,{Name}（{Tier}）
+Affix.TakenAll.Text,受けるすべてのダメージ −6%
+Affix.TakenActive.Text,受ける能動術式ダメージ −8%
+Affix.TakenBasic.Text,受ける通常攻撃ダメージ −8%
+Affix.TakenStrategy.Text,受ける策略ダメージ −8%
+Affix.TakenControlled.Text,制御を受けている間の被ダメージ −8%
+Affix.PierceEndurance.Text,攻撃ダメージが対象の耐久 8% を無視
+Affix.ActivePursuit.Text,能動・追撃術式のダメージ +8%
+Affix.Pursuit.Text,追撃術式のダメージ +8%
+Affix.Strategy.Text,策略ダメージ +8%
+Affix.Burn.Text,燃焼ダメージ +10%
+Affix.EarlyBasic.Text,交戦の最初の 4 ターン、通常攻撃ダメージ +10%
+Affix.AttackRange.Text,攻撃距離 +1
+Affix.SkillRange.Text,能動術式の距離 +1
+Affix.HuntWeakest.Text,神性が最も低い敵へのダメージ +15%
+Affix.FirstDodge.Text,初めて被ダメージを受けた後、次のダメージを回避
+Affix.FirstHitGuard.Text,毎ターン最初に受けるダメージ −20%
+Affix.EarlyAttack.Text,交戦の最初の 2 ターン、攻撃ダメージ +20%
+Affix.EarlyStrategy.Text,最初の 2 回の策略ダメージ +20%
+Affix.LongControl.Text,追撃術式で与える制御が 1 ターン延びる
+Affix.Rally.Text,被ダメージごとにそのターンのダメージ +10%（最大 5 層）
+Affix.Recover.Text,味方が能動術式を 2 回発動するたび、自身の神性を回復（回復率 150%）
+Affix.PierceIntelligence.Text,策略ダメージが対象の知力 10% を無視
+Affix.BurnHeal.Text,自身の燃焼が毎ターン初めてダメージを与えた後、神性を回復（回復率 120%）
 Item.Missing,（その品はない）
 Move.Already,すでにこのマスに立っている
 Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市の内郭）

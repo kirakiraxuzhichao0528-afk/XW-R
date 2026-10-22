@@ -39,7 +39,7 @@ namespace
 		for (const FSkillEffectDef& D : Storage())
 		{
 			const FNeutralSkillDef* Skill = XWNeutralSkills::FindAny(D.Id);   // 神赐术式的被动也收（ER-6-11g c3b）
-			const bool bBoon = XWSkillEffects::IsBoonId(D.Id);   // 恩赐（Boon.*）：不是术式，一律当被动收（神注视 3c-2b）
+			const bool bBoon = XWSkillEffects::IsBoonId(D.Id) || XWSkillEffects::IsAffixId(D.Id);   // 恩赐（Boon.*）、装备词条（Affix.*，6g-2）：不是术式，一律当被动收
 			if ((!bBoon && (!Skill || Skill->Kind != ESkillKind::Passive)) || !D.Pending.IsEmpty()) { continue; }
 			FPassiveCache& C = Cache.Add(D.Id);
 			for (const FEffectOp& Op : D.Ops)
@@ -433,7 +433,7 @@ namespace
 				{
 					Have.Add(D.Id);
 					if (XWSignatureSkills::FindGodSkill(D.Id)) { continue; }   // 神赐术式（ER-6-11g c1）
-					if (IsBoonId(D.Id)) { continue; }   // 恩赐（神注视 3c-2b）：不对术式表
+					if (IsBoonId(D.Id) || IsAffixId(D.Id)) { continue; }   // 恩赐（神注视 3c-2b）、装备词条（6g-2）：不对术式表
 					const FNeutralSkillDef* Skill = XWNeutralSkills::Find(D.Id);
 					if (!Skill) { OutErrors.Add(FString::Printf(TEXT("%s \"%s\" is not in NeutralSkills.csv and is not a god skill"), File, *D.Id.ToString())); }
 					else if (!Skill->IsConverted()) { OutErrors.Add(FString::Printf(TEXT("%s \"%s\" (%s) is not converted in the csv yet"), File, *D.Id.ToString(), *Skill->Name)); }
@@ -492,6 +492,11 @@ bool IsBoonId(FName Id)
 	return Id.ToString().StartsWith(TEXT("Boon."));
 }
 
+bool IsAffixId(FName Id)
+{
+	return Id.ToString().StartsWith(TEXT("Affix."));
+}
+
 float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute)
 {
 	float Sum = 0.0f;
@@ -504,6 +509,11 @@ float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribu
 
 float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source)
 {
+	return GetPassiveDamageMultiplier(Slots, Num, bDealt, Kind, Source, [](FName) { return false; });
+}
+
+float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source, TFunctionRef<bool(FName Status)> OwnerHasStatus)
+{
 	float Additive = 0.0f;
 	const EEffectVerb Want = bDealt ? EEffectVerb::ModifyDamageDealt : EEffectVerb::ModifyDamageTaken;
 	for (int32 I = 0; I < Num; ++I)
@@ -512,7 +522,10 @@ float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDa
 		if (!C) { continue; }
 		for (const FEffectOp& Op : C->DamageOps)
 		{
-			if (Op.Verb == Want && (Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { Additive += Op.Magnitude; }
+			if (Op.Verb != Want || !(Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { continue; }
+			// 「身上有某状态时」（装备词条，6g-2）：这一下持有人身上有才算
+			if (Op.Cond[0].Kind == EOpCondition::TargetHasStatus && OwnerHasStatus(Op.Cond[0].Tag) == Op.Cond[0].bNegate) { continue; }
+			Additive += Op.Magnitude;
 		}
 	}
 	return 1.0f + Additive;

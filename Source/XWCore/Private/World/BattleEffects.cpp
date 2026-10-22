@@ -754,7 +754,7 @@ int32 FBattleEffects::GetRangeBonus(FPersonHandle Person, FName Which) const
 	return bSet ? SetTo : Delta;
 }
 
-int32 FBattleEffects::GetStatusDurationBonus(FPersonHandle Person) const
+int32 FBattleEffects::GetStatusDurationBonus(FPersonHandle Person, bool bPursuit) const
 {
 	int32 Bonus = 0;
 	for (const FEffectInstance& E : Effects)
@@ -762,6 +762,7 @@ int32 FBattleEffects::GetStatusDurationBonus(FPersonHandle Person) const
 		if (E.Owner != Person) { continue; }
 		if (E.Category != EEffectCategory::RuleOverride) { continue; }
 		if (!E.Tags.Contains(FName(TEXT("StatusDuration")))) { continue; }
+		if (E.Filter == EDamageFilter::PursuitSkill && !bPursuit) { continue; }
 		Bonus += (int32)E.Magnitude;
 	}
 	return Bonus;

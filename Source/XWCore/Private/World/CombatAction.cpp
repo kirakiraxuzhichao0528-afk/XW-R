@@ -378,9 +378,10 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	const FCombatStats Mine = XWCombatStats::GetStatsFor(CA, Params);
 	FCombatStats Theirs = XWCombatStats::GetStatsFor(CB, Params);
 	if (bIgnoreDefense) { Theirs.Defense = 0.0f; }   // 这一下无视防御（断钢无念一闪；ER-6-11g c3a）
-	else if (!bStrategy)   // 攻击无视对方一部分耐力（统帅号令；第 4 步 4f-2）：读打人那一方身上的「无视属性」
+	else   // 攻击无视对方一部分耐力（统帅号令；第 4 步 4f-2）、策略无视对方一部分智力（装备词条，6g-2）：读打人那一方身上的「无视属性」
 	{
-		const float Pen = World.Effects.GetIgnoreAttributeRatio(A, EAttribute::Endurance, EDamageFilter::Physical);
+		const float Pen = bStrategy ? World.Effects.GetIgnoreAttributeRatio(A, EAttribute::Intelligence, EDamageFilter::Strategy)
+			: World.Effects.GetIgnoreAttributeRatio(A, EAttribute::Endurance, EDamageFilter::Physical);
 		if (Pen > 0.0f) { Theirs.Defense *= 1.0f - Pen; }
 	}
 	float Damage = XWCombatStats::ComputeAttackDamage(Mine, Theirs, Params, FixedRoll >= 0.0f ? FixedRoll : RollBaseDamage(World), Rate);
@@ -388,7 +389,9 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	const EDamageFilter Kind = bStrategy ? EDamageFilter::Strategy : EDamageFilter::Physical;
 	Damage *= World.Effects.GetModifierMultiplier(A, EEffectCategory::DamageModifier, EEffectDirection::Dealt, Kind, Source, FromSkill)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source);   // 恩赐（神注视 3c-2b）
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source)   // 恩赐（神注视 3c-2b）
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->GearAffixes.GetData(), PA->GearAffixes.Num(), /*bDealt*/ true, Kind, Source,
+			[&World, A](FName Status) { return World.Effects.HasStatus(A, Status); });   // 装备词条（6g-2）
 	if (World.Effects.HasStatus(A, TagFirstBattle))   // 第一场战斗（第 4 步 4d-2）：出发城骑士团驻所 + 熟手教官
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
@@ -401,7 +404,9 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	}
 	Damage *= World.Effects.GetModifierMultiplier(B, EEffectCategory::DamageModifier, EEffectDirection::Taken, Kind, Source, FromSkill)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source)
-		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source);
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source)
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->GearAffixes.GetData(), PB->GearAffixes.Num(), /*bDealt*/ false, Kind, Source,
+			[&World, B](FName Status) { return World.Effects.HasStatus(B, Status); });   // 装备词条（6g-2）
 
 	// 神迹 · 在此防御（ER-4-5c）：挨打的人站在带「防御 ±N」的神迹格上
 	if (PB->IsOnMap())
@@ -444,9 +449,10 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 		P = World.GetEntities().FindPerson(Person);
 	}
 
-	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）；被动的触发器装上（ER-6-11g c3b）；恩赐同样（神注视 3c-2b）
+	// 进入战斗：被动里写了回合的效果施加（先驱：先手 2 回合）；被动的触发器装上（ER-6-11g c3b）；恩赐（神注视 3c-2b）、装备词条（6g-2）同样
 	TArray<FName> Slots(P->SkillSlots, FPerson::SkillSlotCount);
 	Slots.Append(P->Boons);
+	Slots.Append(P->GearAffixes);   // 装备词条（6g-2）
 	for (FName Id : Slots)
 	{
 		TArray<FEffectOp> Ops;

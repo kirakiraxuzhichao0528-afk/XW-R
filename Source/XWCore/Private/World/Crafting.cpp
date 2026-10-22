@@ -250,6 +250,10 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	Made.StoredReason = 0.0f;
 	World.GetReasonPool().MoveIntoField(Made.StoredReason, Reason);
 	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = Bonus[A]; }
+	// 词条（6g-2）：完美从二级池抽一条，神话再从三级池抽一条（打造的随机流）
+	FRandomStream& Stream = World.GetRandom(EXWRandom::Crafting);
+	if (Tier >= EGearTier::Perfect && Def->AffixPool2.Num() > 0) { Made.Affixes.Add(Def->AffixPool2[Stream.RandRange(0, Def->AffixPool2.Num() - 1)]); }
+	if (Tier >= EGearTier::Mythic && Def->AffixPool3.Num() > 0) { Made.Affixes.Add(Def->AffixPool3[Stream.RandRange(0, Def->AffixPool3.Num() - 1)]); }
 	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), FItemLocation::InCity(Capital));
 
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s crafted %s (%s)"), *City->Name, *Def->Name, GetGearTierId(Tier));

@@ -1,12 +1,12 @@
-﻿# 装备（一件一行；第 4 步 4c，2026-10-20 用户定：武器一格、防具一格，武器 6 件、防具 3 种，任何武器都能穿任何防具）。规则见 DevDocs/2-Systems/AGENT/装备与打造.md；Slot 填 Weapon / Armor；Range 只给武器填（距离档 1 / 2 / 3，按断崖距离算）；Tags 写属性标签（Strength / Endurance / Intelligence / Agility，用 | 隔开）：打造要的安抚物按标签要——第一件的首项属性对上第一个标签、第二件对上第二个标签，只有一个标签的都对上它；Bonus 是底值（一级词条，一主一副，最终值、不乘成长；打造时乘两件安抚物品级倍率的平均，主属性 = Tags 第一个，再加铁匠加成；装备重核 6g-1），写成「Agility 3 · Strength 2.4」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）
+﻿# 装备（一件一行；第 4 步 4c，2026-10-20 用户定：武器一格、防具一格，武器 6 件、防具 3 种，任何武器都能穿任何防具）。规则见 DevDocs/2-Systems/AGENT/装备与打造.md；Slot 填 Weapon / Armor；Range 只给武器填（距离档 1 / 2 / 3，按断崖距离算）；Tags 写属性标签（Strength / Endurance / Intelligence / Agility，用 | 隔开）：打造要的安抚物按标签要——第一件的首项属性对上第一个标签、第二件对上第二个标签，只有一个标签的都对上它；Bonus 是底值（一级词条，一主一副，最终值、不乘成长；打造时乘两件安抚物品级倍率的平均，主属性 = Tags 第一个，再加铁匠加成；装备重核 6g-1），写成「Agility 3 · Strength 2.4」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）；Affixes2 / Affixes3 是词条池（装备重核 6g-2，写 SkillEffects.json 的 Affix.*，用 | 隔开）：完美打造时从二级池抽一条，神话再从三级池抽一条
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
-Id,Slot,Range,Tags,Bonus,Appeasements,StrategicUnits,LuxuryUnits,GoldCost
-Dagger,Weapon,1,Agility | Strength,Agility 3 · Strength 2.4,2,6,2,40
-SwordShield,Weapon,1,Strength | Endurance,Strength 2.8 · Endurance 2.6,2,6,2,40
-Spear,Weapon,2,Strength | Agility,Strength 3 · Agility 2,2,6,2,40
-ManaCrystal,Weapon,2,Intelligence | Endurance,Intelligence 2.6 · Endurance 2.4,2,6,2,40
-Bow,Weapon,3,Agility | Strength,Agility 2.6 · Strength 2,2,6,2,40
-Staff,Weapon,3,Intelligence,Intelligence 4.6,2,6,2,40
-ClothArmor,Armor,,Endurance | Intelligence,Endurance 2.8 · Intelligence 1.6,2,6,2,40
-LightArmor,Armor,,Endurance | Agility,Endurance 3 · Agility 1.4,2,6,2,40
-HeavyArmor,Armor,,Endurance,Endurance 4.6 · Agility -1.2,2,6,2,40
+Id,Slot,Range,Tags,Bonus,Appeasements,StrategicUnits,LuxuryUnits,GoldCost,Affixes2,Affixes3
+Dagger,Weapon,1,Agility | Strength,Agility 3 · Strength 2.4,2,6,2,40,Affix.PierceEndurance | Affix.ActivePursuit | Affix.Pursuit | Affix.EarlyBasic,Affix.HuntWeakest | Affix.FirstDodge | Affix.EarlyAttack | Affix.Rally
+SwordShield,Weapon,1,Strength | Endurance,Strength 2.8 · Endurance 2.6,2,6,2,40,Affix.TakenAll | Affix.TakenBasic | Affix.PierceEndurance | Affix.EarlyBasic,Affix.HuntWeakest | Affix.FirstHitGuard | Affix.EarlyAttack | Affix.Rally
+Spear,Weapon,2,Strength | Agility,Strength 3 · Agility 2,2,6,2,40,Affix.TakenBasic | Affix.PierceEndurance | Affix.ActivePursuit | Affix.Pursuit,Affix.AttackRange | Affix.HuntWeakest | Affix.EarlyAttack | Affix.LongControl
+ManaCrystal,Weapon,2,Intelligence | Endurance,Intelligence 2.6 · Endurance 2.4,2,6,2,40,Affix.TakenStrategy | Affix.TakenControlled | Affix.Strategy | Affix.Burn,Affix.EarlyStrategy | Affix.Recover | Affix.PierceIntelligence | Affix.BurnHeal
+Bow,Weapon,3,Agility | Strength,Agility 2.6 · Strength 2,2,6,2,40,Affix.ActivePursuit | Affix.Pursuit | Affix.Burn | Affix.EarlyBasic,Affix.AttackRange | Affix.HuntWeakest | Affix.EarlyAttack | Affix.LongControl
+Staff,Weapon,3,Intelligence,Intelligence 4.6,2,6,2,40,Affix.TakenStrategy | Affix.ActivePursuit | Affix.Strategy | Affix.Burn,Affix.SkillRange | Affix.EarlyStrategy | Affix.PierceIntelligence | Affix.BurnHeal
+ClothArmor,Armor,,Endurance | Intelligence,Endurance 2.8 · Intelligence 1.6,2,6,2,40,Affix.TakenAll | Affix.TakenActive | Affix.TakenStrategy | Affix.TakenControlled,Affix.FirstDodge | Affix.EarlyStrategy | Affix.Recover | Affix.BurnHeal
+LightArmor,Armor,,Endurance | Agility,Endurance 3 · Agility 1.4,2,6,2,40,Affix.TakenAll | Affix.TakenActive | Affix.TakenBasic | Affix.TakenControlled,Affix.FirstDodge | Affix.FirstHitGuard | Affix.EarlyAttack | Affix.Recover
+HeavyArmor,Armor,,Endurance,Endurance 4.6 · Agility -1.2,2,6,2,40,Affix.TakenAll | Affix.TakenActive | Affix.TakenBasic | Affix.TakenStrategy,Affix.FirstDodge | Affix.FirstHitGuard | Affix.Rally | Affix.Recover

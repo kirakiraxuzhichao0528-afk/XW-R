@@ -657,8 +657,8 @@ public:
 	/** ⭐ 距离加值。`Which`：`AttackRange` / `SkillRange` */
 	int32 GetRangeBonus(FPersonHandle Person, FName Which) const;
 
-	/** ⭐ 施加状态时额外延长几回合（「停滞」） */
-	int32 GetStatusDurationBonus(FPersonHandle Person) const;
+	/** ⭐ 施加状态时额外延长几回合（「停滞」）；写了只认追击术式的（装备词条，6g-2）只在 bPursuit 时算 */
+	int32 GetStatusDurationBonus(FPersonHandle Person, bool bPursuit) const;
 
 	/**
 	 * ⭐⭐ **引爆**某条持续伤害：把它**没烧完的部分**一次性算出来并移除它。

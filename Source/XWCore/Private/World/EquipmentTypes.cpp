@@ -10,6 +10,7 @@
 #include "World/Items.h"
 #include "World/AppeasementTypes.h"
 #include "Entity/AttributeTypes.h"
+#include "World/SkillEffects.h"
 
 const TCHAR* GetEquipSlotName(EEquipSlot Slot)
 {
@@ -83,7 +84,7 @@ namespace
 	void LoadEquipment(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Slot"), TEXT("Range"), TEXT("Tags"), TEXT("Bonus"),
-			TEXT("Appeasements"), TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost") };
+			TEXT("Appeasements"), TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost"), TEXT("Affixes2"), TEXT("Affixes3") };
 
 		TArray<FEquipmentDef> Out;
 		FXWCsvTable T;
@@ -124,7 +125,14 @@ namespace
 			XWData::ParseInt(T, Row, C(TEXT("StrategicUnits")), D.StrategicUnits, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("LuxuryUnits")), D.LuxuryUnits, OutErrors);
 			XWData::ParseFloat(T, Row, C(TEXT("GoldCost")), D.GoldCost, OutErrors);
-			if (D.Appeasements <= 0) { OutErrors.Add(T.Where(Row, TEXT("Appeasements")) + TEXT(" at least 1 piece (tier from the lowest piece)")); }
+			if (D.Appeasements <= 0) { OutErrors.Add(T.Where(Row, TEXT("Appeasements")) + TEXT(" at least 1 piece")); }
+			for (const TPair<const TCHAR*, TArray<FName>*>& Pool : { TPair<const TCHAR*, TArray<FName>*>(TEXT("Affixes2"), &D.AffixPool2), TPair<const TCHAR*, TArray<FName>*>(TEXT("Affixes3"), &D.AffixPool3) })
+			{
+				TArray<FString> AffixIds;
+				Cell(Row, Pool.Key).ParseIntoArray(AffixIds, TEXT("|"));
+				for (FString& Affix : AffixIds) { Affix.TrimStartAndEndInline(); if (!Affix.IsEmpty()) { Pool.Value->AddUnique(FName(*Affix)); } }
+				if (Pool.Value->Num() == 0) { OutErrors.Add(T.Where(Row, Pool.Key) + TEXT(" affix pool is empty")); }
+			}
 
 			if (OutErrors.Num() == Before)
 			{
@@ -139,6 +147,22 @@ namespace
 	}
 
 	FXWDataTableRegistrar GEquipmentTable(TEXT("Equipment"), [](TArray<FString>& OutErrors) { LoadEquipment(OutErrors); });
+
+	/** 跨表：词条池里写的都是 `SkillEffects.json` 里的 `Affix.*`（6g-2） */
+	struct FAffixCheck
+	{
+		FAffixCheck()
+		{
+			XWData::RegisterCheck(TEXT("Equipment affix pools"), [](TArray<FString>& OutErrors)
+			{
+				for (const FEquipmentDef& D : Storage())
+				{
+					for (FName Id : D.AffixPool2) { if (!XWSkillEffects::IsAffixId(Id) || !XWSkillEffects::Find(Id)) { OutErrors.Add(FString::Printf(TEXT("%s %s affix \"%s\" is not an Affix.* in SkillEffects.json"), EquipmentFile, *D.Id.ToString(), *Id.ToString())); } }
+					for (FName Id : D.AffixPool3) { if (!XWSkillEffects::IsAffixId(Id) || !XWSkillEffects::Find(Id)) { OutErrors.Add(FString::Printf(TEXT("%s %s affix \"%s\" is not an Affix.* in SkillEffects.json"), EquipmentFile, *D.Id.ToString(), *Id.ToString())); } }
+				}
+			});
+		}
+	} GAffixCheck;
 	FXWTextRefreshRegistrar GEquipmentText([]() { for (FEquipmentDef& D : Storage()) { D.Name = XWData::Text(TEXT("Equipment"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
 }
@@ -223,6 +247,7 @@ namespace
 		{
 			if (Item.EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName((EAttribute)A), Item.EquipmentBonus[A]); }
 		}
+		for (FName Affix : Item.Affixes) { Out += XWText::Str(TEXT("Common.ListSep")) + XWText::Str(*(Affix.ToString() + TEXT(".Text"))); }   // 词条（6g-2）：直接写效果
 		return true;
 	}
 

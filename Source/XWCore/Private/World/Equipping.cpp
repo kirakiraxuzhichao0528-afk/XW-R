@@ -142,11 +142,13 @@ void RecomputeBonus(FXWWorld& World, FPersonHandle Handle)
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return; }
 	for (float& V : Person->EquipBonus) { V = 0.0f; }
+	Person->GearAffixes.Reset();
 	for (FItemHandle H : Person->EquipSlots)
 	{
 		if (const FItemInstance* It = World.Items.Find(H))
 		{
 			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Person->EquipBonus[A] += It->EquipmentBonus[A]; }
+			Person->GearAffixes.Append(It->Affixes);   // 词条（6g-2）
 		}
 	}
 }

@@ -401,6 +401,9 @@ struct FPerson
 	/** 身上装备的四维加值合计（最终值、不乘成长），穿脱时由 `XWEquip` 重算；按 EAttribute 下标 */
 	float EquipBonus[(int32)EAttribute::Num] = {};
 
+	/** 身上装备的词条（`SkillEffects.json` 的 `Affix.*`，装备重核 6g-2），穿脱时由 `XWEquip` 重算；战斗里当被动读 */
+	TArray<FName> GearAffixes;
+
 	/** 效果骨架给的四维加值（`Attr.*`，人的效果；5d-1 禅让制，用户定甲）。缓存，不存档：`FXWWorld::RefreshAttributeBonuses` 每回合开头、换体制、读档后重算 */
 	float ModifierAttrBonus[(int32)EAttribute::Num] = {};
 
@@ -754,6 +757,7 @@ struct FPerson
 		for (FName& Slot : Person.SkillSlots) { Ar << Slot; }   // ⭐ 2026-09-27（ER-6-11a d）：取代 `Skills` 集合
 		for (FItemHandle& Slot : Person.EquipSlots) { Ar << Slot; }   // ⭐ 2026-09-27（ER-6-11c d）—— 33 → 34
 		for (float& V : Person.EquipBonus) { Ar << V; }
+		Ar << Person.GearAffixes;   // 装备词条（装备重核 6g-2）—— 128 → 129
 		Ar << Person.AssignedPathway;
 		Ar << Person.MainGod;   // ⭐ M8.6-2 —— ⚠️ 个人信仰，没有文明时唯一的来源
 

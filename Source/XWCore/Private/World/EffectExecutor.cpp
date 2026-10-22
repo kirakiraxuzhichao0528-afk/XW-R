@@ -1153,7 +1153,7 @@ namespace
 				&& XWStatusTable::Find(Tag)
 				&& XWStatusTable::Find(Tag)->Kind == EStatusKind::Control)
 			{
-				E.RemainingRounds += Ctx.Effects->GetStatusDurationBonus(Ctx.Caster);
+				E.RemainingRounds += Ctx.Effects->GetStatusDurationBonus(Ctx.Caster, Ctx.HitSource == EDamageFilter::PursuitSkill);   // 追击术式发动时出手方记的是追击（6g-2）
 			}
 
 			if (Op.Uses > 0) { E.RemainingEffects = RollUses(Op, World); }   // 次数（规避：免几次；ER-6-11g c3b；c4 可掷骰）
