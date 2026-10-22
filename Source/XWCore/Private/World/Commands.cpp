@@ -29,6 +29,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Regime.h"
+#include "World/DoctrineSites.h"
 #include "World/Offices.h"
 #include "World/SkillResearch.h"
 #include "Entity/DistrictTypes.h"
@@ -177,6 +178,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::WorkTile:            return XWText::Ptr(TEXT("Enum.ECommandVerb.WorkTile"));
 	case ECommandVerb::AnswerBargain:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AnswerBargain"));
 	case ECommandVerb::ArrangeMarriage:     return XWText::Ptr(TEXT("Enum.ECommandVerb.ArrangeMarriage"));
+	case ECommandVerb::ConvertSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ConvertSite"));
 	default:                                return TEXT("?");
 	}
 }
@@ -250,6 +252,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::WorkTile: return TEXT("WorkTile");
 	case ECommandVerb::AnswerBargain: return TEXT("AnswerBargain");
 	case ECommandVerb::ArrangeMarriage: return TEXT("ArrangeMarriage");
+	case ECommandVerb::ConvertSite: return TEXT("ConvertSite");
 	default: return TEXT("?");
 	}
 }
@@ -257,7 +260,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::UseAbility || Verb == ECommandVerb::WorkTile) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）排在最后，也是城的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice || Verb == ECommandVerb::ConvertSite) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -375,7 +378,7 @@ namespace
 	const TCHAR* const CityPassCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("Incapacitated"), TEXT("NotInCity"), TEXT("NotOnMap"), TEXT("NotAtOwnCity"), TEXT("CenterFull"), TEXT("BadTile") };
 	const TCHAR* const AttackCodes[] = { TEXT("Ok"), TEXT("NoAttacker"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NoAttacksLeft"), TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo"), TEXT("CityDefenseEmpty"), TEXT("CityCannotShoot") };
 	const TCHAR* const FallenCodes[] = { TEXT("Ok"), TEXT("NoActor"), TEXT("NotOnMap"), TEXT("ActorDown"), TEXT("NoAttacksLeft"), TEXT("NoFallen"), TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotEnoughAppeasement"), TEXT("NotYourTurn") };
-	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict"), TEXT("TileReserved"), TEXT("NotEnoughGold") };
+	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict"), TEXT("TileReserved"), TEXT("NotEnoughGold"), TEXT("WrongDoctrine"), TEXT("BadPlacement") };
 	const TCHAR* const UnitActionCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("NotUnlocked"), TEXT("WrongTileHere"), TEXT("NotInTerritory"), TEXT("NoMovementLeft") };
 	const TCHAR* const ExploreCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring"), TEXT("GuardianAlive") };
 	const TCHAR* const TrialCodes[] = { TEXT("Ok"), TEXT("NoLandmark"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("NotNear"), TEXT("NoActionLeft"), TEXT("AlreadyCleared"), TEXT("ClaimedByOther") };
@@ -388,6 +391,8 @@ namespace
 	FCommandResult FromAttack(EAttackResult R) { return FromEnum(R, AttackCodes, XWCombat::GetAttackResultName(R)); }
 	FCommandResult FromFallen(EFallenActionResult R) { return FromEnum(R, FallenCodes, XWCombat::GetFallenActionResultName(R)); }
 	FCommandResult FromImprove(EImproveResult R) { return FromEnum(R, ImproveCodes, GetImproveResultName(R)); }
+	const TCHAR* const ConvertSiteCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NoChurch"), TEXT("NothingToConvert"), TEXT("AlreadyConverting") };
+	FCommandResult FromConvertSite(EConvertSiteResult R) { return FromEnum(R, ConvertSiteCodes, GetConvertSiteResultName(R)); }
 	FCommandResult FromUnitAction(EUnitActionResult R) { return FromEnum(R, UnitActionCodes, GetUnitActionResultName(R)); }
 	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, XWTreasure::GetExploreResultName(R)); }
 	FCommandResult FromTrial(ELandmarkTrialResult R) { return FromEnum(R, TrialCodes, GetLandmarkTrialResultName(R)); }
@@ -728,6 +733,7 @@ namespace
 			if (!FromJson(World, B->Command, Original, Error)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
 			return CheckVerb(World, Original);
 		}
+		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::CanConvert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（第 2 步 2b）：两个都是本国的人、能结婚（成年、都未婚、不是近亲）
 		{
 			const FPersonHandle Other = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
@@ -938,6 +944,7 @@ namespace
 		case ECommandVerb::PutOff:
 			XWPlayerEvents::PutOff(World, CivOf(World, C), C.Id.ToString());
 			return Ok();
+		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::Convert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（2b）：算政治联姻
 			XWFamily::Wed(World, C.Target, C.People[0], true, TEXT("Arranged"));
 			return Ok();

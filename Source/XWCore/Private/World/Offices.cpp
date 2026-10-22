@@ -3,6 +3,7 @@
 #include "World/Offices.h"
 
 #include "Entity/BuildingTypes.h"
+#include "Entity/DistrictRegistry.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/LifeStage.h"
 #include "Entity/EntityRegistry.h"
@@ -930,6 +931,22 @@ bool AllowsSlotBuilding(const FXWWorld& World, FCityHandle CityHandle, const FBu
 {
 	if (Def.Slot.IsNone()) { return true; }
 	const FCity* City = World.GetCities().Find(CityHandle);
+	if (City && Def.Slot == TEXT("Religion"))   // 宗教格（5j）：国教现在教义的那一种，一座城只有一栋（换教义靠改建 XWDoctrineSites）
+	{
+		if (XWChurch::GetStateDoctrine(World, City->Civilization) != Def.SlotFor) { return false; }
+		TArray<FDistrictHandle> Ds;
+		World.GetDistricts().GetDistrictsOf(CityHandle, Ds);
+		for (FDistrictHandle H : Ds)
+		{
+			const FDistrict* Di = World.GetDistricts().Find(H);
+			for (const FDistrictBuilding& B : Di ? Di->Buildings : TArray<FDistrictBuilding>())
+			{
+				const FBuildingDef* Other = XWBuilding::Find(B.Id);
+				if (Other && Other->Slot == TEXT("Religion")) { return false; }
+			}
+		}
+		return true;
+	}
 	const FRegimeDef* Polity = City ? XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity) : nullptr;
 	if (!Polity || Polity->Id != Def.SlotFor) { return false; }
 	if (Def.Slot == TEXT("Polity")) { return true; }
@@ -938,7 +955,7 @@ bool AllowsSlotBuilding(const FXWWorld& World, FCityHandle CityHandle, const FBu
 		const FRegimeOfficeDef* O = GetOffice(World, XWGovernor::GetGovernor(World, *City));
 		return O && (O->Pick == EOfficePick::Enfeoff || O->Pick == EOfficePick::Lineage);
 	}
-	return false;   // 宗教格（教义的特色，5j）还没落
+	return false;
 }
 
 FPersonHandle PickSettler(const FXWWorld& World, FCityHandle From)

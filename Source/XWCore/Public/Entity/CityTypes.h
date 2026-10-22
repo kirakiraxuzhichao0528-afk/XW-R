@@ -230,6 +230,10 @@ struct FCity
 	/** 这座城的家主给自己领地选的方略（世袭贵族制，第 5 步 5i，用户定）；别的政体空着 */
 	TArray<FName> Methods;
 
+	/** 教义建筑改建（第 5 步 5j）：改成哪一栋、哪一回合改好；空 = 没在改建（`XWDoctrineSites`） */
+	FName SiteConvertTo;
+	int32 SiteConvertTurn = 0;
+
 	/** 建这座城的文明（玩家介入 A-1：解放 = 还给它） */
 	FCivilizationHandle FoundingCivilization;
 
@@ -269,6 +273,7 @@ struct FCity
 		Ar << City.LastShotTurn;  // ER-6-11d d3-b —— SaveStateVersion 40 → 41
 		Ar << City.CapturedTurn;  // ER-6-11d d3-d —— SaveStateVersion 41 → 42
 		Ar << City.Methods;       // 第 5 步 5i —— 121 → 122
+		Ar << City.SiteConvertTo << City.SiteConvertTurn;   // 第 5 步 5j 教义场所改建 —— 123 → 124
 		Ar << City.UnrestGod;     // ER-6-11e d —— SaveStateVersion 46 → 47
 		Ar << City.UnrestTurn;
 		Ar << City.FoundingCivilization;   // 玩家介入 A-1 —— SaveStateVersion 69 → 70

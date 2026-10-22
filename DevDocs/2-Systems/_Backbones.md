@@ -13,10 +13,10 @@
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 20 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 37 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 21 | 3 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 22 | 3 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 0 | — |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 6 | 35 | 7 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 6 | 37 | 7 |
 
 ## 交叉表
 
@@ -68,7 +68,7 @@
 | [LAND.Family](LAND/家族.md) | 读写 |  |  | 读写 |  | 读写 |  |  |  |
 | [LAND.Government](LAND/政体.md) |  | 读写 | 读 | 读 |  | 读写 |  |  |  |
 | [LAND.Governor](LAND/王与城主.md) |  | 读写 | 读 | 写 |  | 读写 |  |  |  |
-| [LAND.Improvements](LAND/改良.md) |  | 读写 |  |  |  |  |  |  |  |
+| [LAND.Improvements](LAND/改良.md) |  | 读写 |  |  |  |  |  |  | 旧 |
 | [LAND.Landmarks](LAND/神迹.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Loyalty](LAND/倒戈.md) |  | 读写 | 读 | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](LAND/地图生成.md) |  |  |  |  |  |  |  |  | 例外 |
@@ -85,6 +85,7 @@
 | [YOG.CivBirth](YOG/文明诞生.md) |  |  |  | 写 | 写 | 读 |  |  | 旧 |
 | [YOG.DivineState](YOG/神的状态.md) |  |  |  |  | 读写 |  |  |  |  |
 | [YOG.Divinity](YOG/神性流动.md) |  |  |  |  |  |  |  |  | 旧 |
+| [YOG.DoctrineSites](YOG/教义场所.md) |  |  |  |  |  | 读写 |  |  | 旧 |
 | [YOG.Faith](YOG/信仰与传教.md) |  | 读 |  | 写 |  |  |  |  | 旧 |
 | [YOG.Gaze](YOG/神注视.md) |  | 读 |  | 读写 |  | 读写 |  |  |  |
 | [YOG.Gods](YOG/神.md) |  |  |  |  |  | 旧 |  |  |  |

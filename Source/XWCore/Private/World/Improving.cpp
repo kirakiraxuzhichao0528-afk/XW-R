@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Improving.h"
+#include "World/Church.h"
 #include "World/Modifiers.h"
 #include "World/Era.h"
 #include "Entity/CityTypes.h"
@@ -32,6 +33,8 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 	case EImproveResult::OccupiedByDistrict: return XWText::Ptr(TEXT("Enum.EImproveResult.OccupiedByDistrict"));
 	case EImproveResult::TileReserved: return XWText::Ptr(TEXT("Enum.EImproveResult.TileReserved"));
 	case EImproveResult::NotEnoughGold:      return XWText::Ptr(TEXT("Enum.EImproveResult.NotEnoughGold"));
+	case EImproveResult::WrongDoctrine:      return XWText::Ptr(TEXT("Enum.EImproveResult.WrongDoctrine"));
+	case EImproveResult::BadPlacement:       return XWText::Ptr(TEXT("Enum.EImproveResult.BadPlacement"));
 	default:                                 return XWText::Ptr(TEXT("Enum.EImproveResult.Default"));
 	}
 }
@@ -100,10 +103,14 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	{
 		return EImproveResult::NotUnlocked;
 	}
+	if (!Def->Doctrine.IsNone() && XWChurch::GetStateDoctrine(World, CivHandle) != Def->Doctrine)   // 教义场所（5j）：只建国教现在教义的那一种
+	{
+		return EImproveResult::WrongDoctrine;
+	}
 
 	const FTile& Tile = World.GetMap().GetTile(TileIndex);
 
-	if (Tile.Improvement.IsValid())
+	if (Tile.Improvement.IsValid() && !IsDoctrineConversion(World, TileIndex, ImprovementId))   // 别种教义的场所可以直接改建（5j）
 	{
 		return EImproveResult::AlreadyImproved;
 	}
@@ -151,7 +158,98 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		return EImproveResult::WrongTerrain;
 	}
 
+	if (!CheckPlacement(World, *Def, TileIndex))   // 位置条件（5j）
+	{
+		return EImproveResult::BadPlacement;
+	}
+
 	return EImproveResult::Ok;
+}
+
+bool IsDoctrineConversion(const FXWWorld& World, int32 TileIndex, FName ImprovementId)
+{
+	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
+	const FImprovementDef* Old = World.GetGrid().IsValidIndex(TileIndex) ? XWImprovements::Find(World.GetMap().GetTile(TileIndex).Improvement) : nullptr;
+	return Def && Old && !Def->Doctrine.IsNone() && !Old->Doctrine.IsNone() && Old->Doctrine != Def->Doctrine;
+}
+
+bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 TileIndex)
+{
+	if (Def.Placement.Num() == 0) { return true; }
+	const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(TileIndex));
+	const FTile& Here = World.GetMap().GetTile(TileIndex);
+	const int32 HereTier = World.GetMap().GetTerrace(TileIndex).Tier;
+	TArray<int32> Around;
+	World.GetGrid().GetNeighbors(TileIndex, Around);
+	auto AnyAround = [&Around](auto&& Pred) { return Around.ContainsByPredicate(Pred); };
+	auto IsTerrain = [&World](int32 T, ETerrainType A, ETerrainType B) { const ETerrainType X = World.GetMap().GetTile(T).Terrain; return X == A || X == B; };
+
+	auto Test = [&](const FImprovementPlacement& P) -> bool
+	{
+		const FName K = P.Kind;
+		if (K == TEXT("MinCenter") || K == TEXT("MaxCenter"))
+		{
+			if (!City) { return false; }
+			const int32 D = World.GetGrid().GetDistance(TileIndex, City->CenterTile);
+			return K == TEXT("MinCenter") ? D >= P.Number : D <= P.Number;
+		}
+		if (K == TEXT("NearDistrict"))
+		{
+			return AnyAround([&](int32 T)
+			{
+				const FDistrict* Di = World.GetDistricts().Find(World.GetDistricts().GetDistrictAt(T));
+				return Di && P.Names.Contains(FName(GetDistrictTypeId(Di->Type)));
+			});
+		}
+		if (K == TEXT("NearImprovement"))
+		{
+			return AnyAround([&](int32 T)
+			{
+				const FImprovementId Imp = World.GetMap().GetTile(T).Improvement;
+				return Imp.IsValid() && P.Names.ContainsByPredicate([Imp](FName N) { return XWImprovements::IsKind(Imp, N); });
+			});
+		}
+		if (K == TEXT("River")) { return Here.RiverEdges != 0; }
+		if (K == TEXT("Lake")) { return AnyAround([&](int32 T) { return IsTerrain(T, ETerrainType::Lake, ETerrainType::Lake); }); }
+		if (K == TEXT("Sea")) { return AnyAround([&](int32 T) { return IsTerrain(T, ETerrainType::Coast, ETerrainType::Ocean); }); }
+		if (K == TEXT("High") || K == TEXT("Low"))   // 高低差（台地层）：只比陆地邻格
+		{
+			bool bLower = false, bHigher = false;
+			for (int32 T : Around)
+			{
+				const int32 Tier = World.GetMap().GetTerrace(T).Tier;
+				if (Tier < 0) { continue; }
+				bLower |= Tier < HereTier;
+				bHigher |= Tier > HereTier;
+			}
+			return K == TEXT("High") ? (bLower && !bHigher) : (bHigher && !bLower);
+		}
+		if (K == TEXT("Border"))
+		{
+			return City && AnyAround([&](int32 T)
+			{
+				const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T));
+				return !Owner || Owner->Civilization != City->Civilization;
+			});
+		}
+		if (K == TEXT("Wet"))
+		{
+			if (Here.Feature == EFeatureType::Marsh || Here.Feature == EFeatureType::Rainforest || Here.Feature == EFeatureType::Floodplains) { return true; }
+			return Here.Elevation == EElevationType::Flat
+				&& (Here.RiverEdges != 0 || AnyAround([&](int32 T) { return World.GetMap().GetTile(T).IsWater(); }));
+		}
+		if (K == TEXT("Spaced"))
+		{
+			return !AnyAround([&](int32 T) { const FImprovementId Imp = World.GetMap().GetTile(T).Improvement; return Imp.IsValid() && XWImprovements::IsKind(Imp, Def.Id); });
+		}
+		return false;
+	};
+
+	for (const TArray<FImprovementPlacement>& Group : Def.Placement)
+	{
+		if (!Group.ContainsByPredicate(Test)) { return false; }
+	}
+	return true;
 }
 
 EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
@@ -180,7 +278,8 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	}
 	// 玩家介入 A-7b：建一次花金币，全部文明一样
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
-	if (!Civ || Civ->GetTreasury(EYieldType::Gold) < GetGoldCost(World))
+	const bool bFree = IsDoctrineConversion(World, Person->TileIndex, ImprovementId);   // 改建教义场所不花金币（5j 用户定）
+	if (!Civ || (!bFree && Civ->GetTreasury(EYieldType::Gold) < GetGoldCost(World)))
 	{
 		return EImproveResult::NotEnoughGold;
 	}
@@ -203,12 +302,13 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	// 2026-10-04 用户定：改良**瞬间建好**（对照文明6 建造者一次落成），不再有工期、不用站着等；
 	//   建完这个人这回合的移动力用完（同地块动作「做一次耗尽移动力」）
 	FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	const bool bFree = IsDoctrineConversion(World, Person->TileIndex, ImprovementId);
 	World.GetMapMutable().SetImprovement(Person->TileIndex, XWImprovements::FindId(ImprovementId));
 	Person = World.GetEntities().FindPerson(PersonHandle);
 	if (Person)
 	{
 		Person->MovementLeft = 0.0f;
-		if (FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization))   // 扣金币（A-7b）
+		if (FCivilization* Civ = bFree ? nullptr : World.GetEntities().FindCivilization(Person->Civilization))   // 扣金币（A-7b）；改建教义场所不扣（5j）
 		{
 			Civ->Treasury.Add(EYieldType::Gold, -GetGoldCost(World));
 		}

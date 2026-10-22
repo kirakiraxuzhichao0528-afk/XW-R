@@ -118,6 +118,7 @@ enum class ECommandVerb : uint8
 	WorkTile,        // 耕这一格：Tile（城里的人；那一格有人在耕就两人对调，他原来闲着则那人当场重新自动派地）（个人的指令，玩家介入 E-7e；只有玩家下）
 	AnswerBargain,   // 答复条件：Target（开条件的人）· bFlag（true = 答应：付出或记下条件、照原指令执行；false = 不答应，按拒绝算）（文明的指令，重做落地 1e-3b；只有玩家下）
 	ArrangeMarriage, // 赐婚：Target 与 People[0] 两个本国的人结婚（算政治联姻；文明的指令，王下；玩家下时走听令，按 Actor = 被赐婚的第一个人判；第 2 步 2b）
+	ConvertSite,     // 改建教义建筑：City（城里那栋别种教义的建筑改成国教现在教义的那一种，不花金币，`Church.SiteConvertTurns` 回合；城的指令，第 5 步 5j）
 
 	Num
 };

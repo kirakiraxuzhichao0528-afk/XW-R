@@ -47,6 +47,8 @@ flowchart LR
   BASE_Effects -.-> X_YOG
   BASE_Network -.-> X_LAND
   BASE_Network -.-> X_YOG
+  BASE_Network -.-> X_YOG
+  BASE_Stances -.-> X_YOG
   X_LAND(("LAND"))
   X_YOG(("YOG"))
   classDef redo fill:#fde2c8,stroke:#d9822b

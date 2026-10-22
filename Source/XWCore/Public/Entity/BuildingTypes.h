@@ -70,6 +70,9 @@ struct FBuildingDef
 	FName UniqueTo;
 	FName Replaces;
 
+	/** 教义场所（第 5 步 5j）：每年给这座城里信国教主神的人加的关系网络数值（原文，`XWDoctrineSites` 解析） */
+	FString Nudge;
+
 	/** 提供的专家槽位数（岗位，按区域算，所以留作列） */
 	int32 SpecialistSlots = 0;
 

@@ -37,12 +37,20 @@ struct FChurchParams
 	float Tier2IntelligenceLine;
 	float Tier2FaithLine;
 	float Tier2ReadingLine;
+	/** 教义建筑改建要几回合（5j 用户定 2，不花金币） */
+	int32 SiteConvertTurns;
 };
 
 namespace XWChurch
 {
 	/** 这个文明的国教（关系网络的组织 Id）；还没立返回 INDEX_NONE */
 	XWCORE_API int32 GetStateChurch(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 这是不是 `Doctrines.csv` 里的一种教义 */
+	XWCORE_API bool IsDoctrine(FName Id);
+
+	/** 这个文明国教现在的教义（最强那一派的教义）；没有国教或还没有派返回 NAME_None */
+	XWCORE_API FName GetStateDoctrine(const FXWWorld& World, FCivilizationHandle Civ);
 
 	/** 某人所在的教派（组织 Id）；不在任何派返回 INDEX_NONE */
 	XWCORE_API int32 GetSect(const FXWWorld& World, FPersonHandle Person);

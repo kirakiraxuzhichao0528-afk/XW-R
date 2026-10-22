@@ -28,6 +28,49 @@ namespace
 	TArray<FImprovementDef>& ImprovementStorage() { static TArray<FImprovementDef> T; return T; }
 	bool& ImprovementLoaded() { static bool b = false; return b; }
 
+	/**
+	 * 位置条件（5j）：`A ; B | C` = A 而且（B 或者 C）。条件：MinCenter:N / MaxCenter:N 离所在城的市中心至少 / 至多 N 格 ·
+	 * NearDistrict:<区域> · NearImprovement:<改良>+<改良> 挨着 · River 临河 · Lake 临湖 · Sea 临海 · High 高处 · Low 低处 ·
+	 * Border 领土边缘 · Wet 湿地（沼泽、雨林、泛滥平原，或临水的平地）· Spaced 不挨着同一种
+	 */
+	bool ParsePlacement(const FString& Text, TArray<TArray<FImprovementPlacement>>& Out, FString& OutError)
+	{
+		static const TArray<FString> Plain = { TEXT("River"), TEXT("Lake"), TEXT("Sea"), TEXT("High"), TEXT("Low"), TEXT("Border"), TEXT("Wet"), TEXT("Spaced") };
+		TArray<FString> Groups;
+		Text.ParseIntoArray(Groups, TEXT(";"));
+		for (const FString& G : Groups)
+		{
+			TArray<FString> Alts;
+			G.ParseIntoArray(Alts, TEXT("|"));
+			TArray<FImprovementPlacement>& Group = Out.AddDefaulted_GetRef();
+			for (FString A : Alts)
+			{
+				A.TrimStartAndEndInline();
+				if (A.IsEmpty()) { continue; }
+				FString Kind = A, Arg;
+				A.Split(TEXT(":"), &Kind, &Arg);
+				FImprovementPlacement P;
+				P.Kind = FName(*Kind);
+				if (Kind == TEXT("MinCenter") || Kind == TEXT("MaxCenter"))
+				{
+					if (!Arg.IsNumeric()) { OutError = A + TEXT(": write a number of tiles"); return false; }
+					P.Number = FCString::Atoi(*Arg);
+				}
+				else if (Kind == TEXT("NearDistrict") || Kind == TEXT("NearImprovement"))
+				{
+					TArray<FString> Names;
+					Arg.ParseIntoArray(Names, TEXT("+"));
+					for (const FString& N : Names) { P.Names.Add(FName(*N.TrimStartAndEnd())); }
+					if (P.Names.Num() == 0) { OutError = A + TEXT(": name the district / improvement"); return false; }
+				}
+				else if (!Plain.Contains(Kind)) { OutError = A + TEXT(": unknown placement condition"); return false; }
+				Group.Add(P);
+			}
+			if (Group.Num() == 0) { Out.Pop(); }
+		}
+		return true;
+	}
+
 	/** 读 `Improvements.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底） */
 	void LoadImprovements(TArray<FString>& OutErrors)
 	{
@@ -35,7 +78,7 @@ namespace
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
 			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("TechBonuses"), TEXT("RequiresWater"),
 			TEXT("DefenseBonus"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
-			TEXT("UniqueTo"), TEXT("Replaces") };
+			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Doctrine"), TEXT("Placement"), TEXT("Nudge") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -95,6 +138,14 @@ namespace
 			if (D.UniqueTo.IsNone() != D.Replaces.IsNone())
 			{
 				OutErrors.Add(T.Where(Row, TEXT("Replaces")) + TEXT(" UniqueTo and Replaces must be filled together"));
+			}
+
+			// 教义场所（5j）：教义、位置条件、引导
+			D.Doctrine = XWData::ParseIdCell(T, Row, TEXT("Doctrine"));
+			D.Nudge = T.Get(Row, C(TEXT("Nudge"))).TrimStartAndEnd();
+			{
+				FString PlaceError;
+				if (!ParsePlacement(T.Get(Row, C(TEXT("Placement"))), D.Placement, PlaceError)) { OutErrors.Add(T.Where(Row, TEXT("Placement")) + TEXT(" ") + PlaceError); }
 			}
 
 			// 给自己这一格的加成（3d-3b）：效果骨架写法，只看这一格就能算（格产出在假想地图上也要算）

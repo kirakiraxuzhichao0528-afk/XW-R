@@ -395,6 +395,7 @@ namespace
 		V.Field(TEXT("Tier2IntelligenceLine"), P.Tier2IntelligenceLine);
 		V.Field(TEXT("Tier2FaithLine"), P.Tier2FaithLine);
 		V.Field(TEXT("Tier2ReadingLine"), P.Tier2ReadingLine);
+		V.Field(TEXT("SiteConvertTurns"), P.SiteConvertTurns);
 	}
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)

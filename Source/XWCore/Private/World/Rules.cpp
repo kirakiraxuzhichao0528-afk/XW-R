@@ -1469,7 +1469,11 @@ namespace
 				After.bImprovementPillaged = false;
 				const float Gain = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress), Civ) - Before;
 				const bool bWorked = Worked.Contains(Tile);
-				const float Score = Gain * (bWorked ? WorkedBonus : 1.0f);
+				float Score = Gain * (bWorked ? WorkedBonus : 1.0f);
+				if (!Def.Doctrine.IsNone())   // 教义的特色改良（5j）：产出之外还引导全城；改建别种教义的另加
+				{
+					Score += XWAIRules::GetThreshold(XWImprove::IsDoctrineConversion(World, Tile, Def.Id) ? TEXT("DoctrineConvertBonus") : TEXT("DoctrineSiteBonus"));
+				}
 				Candidates.Add({ Tile, Def.Id, Score, Gain, bWorked });
 			}
 		}

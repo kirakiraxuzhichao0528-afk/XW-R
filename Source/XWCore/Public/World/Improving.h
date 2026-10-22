@@ -8,6 +8,7 @@
 struct FCivilizationProgress;
 
 class FXWWorld;
+struct FImprovementDef;
 
 /**
  * ============================================================================
@@ -55,6 +56,8 @@ enum class EImproveResult : uint8
 	TileReserved,       // 这块地排给了在建的区域或构筑神迹（在建占格，2026-10-07）
 
 	NotEnoughGold,      // 国库金币不够（玩家介入 A-7b：建一次花 `District.ImprovementGoldCost`）
+	WrongDoctrine,      // 教义场所：国教现在的教义不是这一种（第 5 步 5j）
+	BadPlacement,       // 位置条件不合（`Placement` 列，5j）
 
 	Num
 };
@@ -83,6 +86,12 @@ namespace XWImprove
 {
 	/** 这个文明能不能在这一格建这种改良（不看人；派人找目标格用，`CanStart` 也调它；AI 第 d2 步抽出来） */
 	XWCORE_API EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex, FName ImprovementId);
+
+	/** 这一格合不合这种改良的位置条件（`Placement` 列；不看地形、领土、解锁） */
+	XWCORE_API bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 TileIndex);
+
+	/** 在这一格建这种改良算不算改建（教义场所换成国教现在那种，不花金币，5j） */
+	XWCORE_API bool IsDoctrineConversion(const FXWWorld& World, int32 TileIndex, FName ImprovementId);
 
 	/** 建一次改良花多少金币（`District.ImprovementGoldCost`，玩家介入 A-7b） */
 	XWCORE_API float GetGoldCost(const FXWWorld& World);

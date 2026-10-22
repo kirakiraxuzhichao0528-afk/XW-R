@@ -47,6 +47,7 @@
 #include "World/Regime.h"
 #include "World/Offices.h"
 #include "World/Church.h"
+#include "World/DoctrineSites.h"
 #include "Entity/BuildingTypes.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
@@ -2468,6 +2469,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWBuildingPosts::TickYear(*this);   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
 		XWChurch::TickYear(*this);          // 教会：立国教、入会、教派与两级、最强的派（5j；职位之前：神授选王读各派一级）
 		XWOffices::TickYear(*this);         // 政体职位：储君与禅让、三级补满（5g）
+		XWDoctrineSites::TickYear(*this);   // 教义场所：建筑、改良引导城里信国教主神的人（5j）
 	}
 
 	XWCivBirth::TickCivilizationBirth(*this);
@@ -2509,6 +2511,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    城主死了就一直空着）。⚠️ 放在忠诚度之前：忠诚度要读城主。
 	XWGovernor::TickSuccession(*this);
 	XWOffices::TickTurn(*this);   // 城主的职位对上（5g：长老补职位、禅让制君王派武将谋臣）
+	XWDoctrineSites::TickTurn(*this);   // 教义建筑改建到点换好，AI 的城自动改建（5j）
 
 	// ⭐ 区域项目与皈依（2026-09-26，ER-6-6）：祭祀换神性、有结果型项目走一回合；
 	//    祭坛上没有信仰的专家每回合对本文明的神信仰度 +，到 50 改信（重做落地 1h 挪进传教）

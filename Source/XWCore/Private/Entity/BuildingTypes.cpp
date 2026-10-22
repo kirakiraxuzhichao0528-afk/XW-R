@@ -45,7 +45,7 @@ namespace
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"), TEXT("Effects"),
 			TEXT("SpecialistSlots"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
 			TEXT("CharmingNeighborYields"), TEXT("BreathtakingNeighborYields"), TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor"),
-			TEXT("UniqueTo"), TEXT("Replaces") };
+			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Nudge") };
 
 		TArray<FString> Districts;
 		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index) { Districts.Add(GetDistrictTypeId((EDistrictType)Index)); }
@@ -88,6 +88,7 @@ namespace
 			}
 			D.UniqueTo = IdCell(Row, C(TEXT("UniqueTo")));
 			D.Replaces = IdCell(Row, C(TEXT("Replaces")));
+			D.Nudge = T.Get(Row, C(TEXT("Nudge"))).TrimStartAndEnd();
 			if (D.UniqueTo.IsNone() != D.Replaces.IsNone())
 			{
 				OutErrors.Add(T.Where(Row, TEXT("Replaces")) + TEXT(" UniqueTo and Replaces must be filled together"));

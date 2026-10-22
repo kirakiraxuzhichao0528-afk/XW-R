@@ -56,6 +56,16 @@ struct FImprovementTechBonus
 };
 
 
+/** 改良的一条位置条件（`Placement` 列，第 5 步 5j 教义场所；写法见 `XWImprove::CheckPlacement`） */
+struct FImprovementPlacement
+{
+	FName Kind;
+	/** 区域、改良的 Id（`NearDistrict` / `NearImprovement`，后者可以写几种，用 + 连） */
+	TArray<FName> Names;
+	/** 格数（`MinCenter` / `MaxCenter`） */
+	int32 Number = 0;
+};
+
 /** 一种改良设施 */
 struct FImprovementDef
 {
@@ -138,6 +148,13 @@ struct FImprovementDef
 
 	/** 山脉通道（穿山隧道）。消费者：移动系统（现成） */
 	bool bMountainPass = false;
+
+	/** 教义场所（第 5 步 5j）：只有国教现在是这种教义才能建；空 = 不是教义的改良 */
+	FName Doctrine;
+	/** 位置条件：外层每一组都要满足（`;`），组里满足一条就行（`|`） */
+	TArray<TArray<FImprovementPlacement>> Placement;
+	/** 每年给所在城里信国教主神的人加的关系网络数值（原文，`XWDoctrineSites` 解析） */
+	FString Nudge;
 
 	bool MatchesTerrain(ETerrainType Terrain, EFeatureType Feature,
 		EElevationType Elevation) const

@@ -8,6 +8,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
+#include "World/Interests.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/XWWorld.h"
@@ -233,6 +234,7 @@ namespace
 		{
 			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { if (Name == GetAttributeId((EAttribute)A)) { return P.GetEffectiveAttribute((EAttribute)A); } }
 		}
+		if (Kind == TEXT("Craft")) { return (float)XWInterests::GetProficiency(World, H, FName(*Name)); }   // 技艺熟练（窥星读学术、役神读仪式，5j 用户定甲）
 		if (Kind == TEXT("RankIntelligence")) { return (float)P.Rank * 100.0f + P.GetEffectiveAttribute(EAttribute::Intelligence); }   // 序列优先，同序列比智力
 		return 0.0f;
 	}
@@ -403,6 +405,17 @@ int32 GetStateChurch(const FXWWorld& World, FCivilizationHandle Civ)
 	XWNetwork::FindSubjectsToward(World, FNetNode::Of(Civ), StateChurchOfKind, Nodes);
 	for (const FNetNode& N : Nodes) { const FNetOrganization* O = Org(World, N.Index); if (O && !O->bEnded && O->Kind == ChurchKind) { return N.Index; } }
 	return INDEX_NONE;
+}
+
+bool IsDoctrine(FName Id)
+{
+	return FindDoctrine(Id) != nullptr;
+}
+
+FName GetStateDoctrine(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FNetOrganization* C = Org(World, GetStateChurch(World, Civ));
+	return C ? C->Doctrine : NAME_None;
 }
 
 int32 GetSect(const FXWWorld& World, FPersonHandle Person)

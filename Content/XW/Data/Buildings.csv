@@ -1,37 +1,47 @@
 ﻿# 建筑（一栋一行）。规则见 DevDocs/2-Systems/LAND/区域与建筑.md；District 填区域英文 Id（HolySite）；Effects 写这栋楼给所在城的加成，写法与效果目录见效果骨架（ModifierEffects.csv、XWModifiers::ParseEntries：效果 数值 [| 条件 …]，多条用 ; 隔开），读表后由 World/BuildingModifiers 解析、交给效果骨架（3d-3）；专家槽按区域算，留作列（专家槽就是岗位）；Craft 写岗位练的技艺（兴趣清单的技艺 Id，建筑岗位卡，3d-4）；水磨 3d-3b 删了（临河产出给了麦田），临河列随之删；SkillGrades 写这栋楼让学院「术式研究」能抽哪几级「D | C」（3d-5 搬进时代表）；开关填 Yes 或留空，数值留空 = 0；Slot / SlotFor 写专属格（Religion 宗教格 / Polity 政体格 / Domain 领地格，对应哪个体制；宗教体制、政体落地前不能建，3d-6）；UniqueTo / Replaces 写神的特色（只给主神是这条途径的文明，替换同区域的通用楼，3d-7）；Tags 写功能标签与级别标签（Tier.I 远古 ~ Tier.IV 众神；级别标签由时代表 OpenTags 开放，开了才能建；星位图重做时按标签解锁，3d-5）；术式研究品级 3d-5 起由时代表给
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；CharmingNeighborYields / BreathtakingNeighborYields 是古林按魅力给相邻未改良格的产出，随魅力并进「周边加成」时再改（3d-3 用户定）
-Id,District,Prerequisite,Effects,SpecialistSlots,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,CharmingNeighborYields,BreathtakingNeighborYields,Tags,Slot,SlotFor,UniqueTo,Replaces
-Palace,CityCenter,,Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 2 ; Housing 1 ; Serenity 1 ; StorageSlots 80,,,,,,,,Capital | Government | Tier.I,,,,
-Monument,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided,,,60,,,,,Faith | Worship | Tier.I,,,,
-Granary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,,
-AncientWalls,CityCenter,,WallReduction 20,2,Craft.Guard,80,,Yes,,,Defense | Wall | Tier.I,,,,
-Shrine,HolySite,,Yield.Faith 2,1,Craft.Rite,70,1,,,,Faith | Worship | Serve | Tier.I,,,,
-Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,2,Craft.Scholarship,90,1,,,,Research | Tier.I,,,,
-Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 20,1,Craft.Drill,120,1,,,,Military | Recovery | Tier.I,,,,
-Smithy,Workshop,,Yield.Production 1 ; CraftTier 1 ; StrategicCapacity 10,1,Craft.Smithing,120,1,,,,Craft | Tier.I,,,,
-Grove,Preserve,,,2,Craft.Contemplation,150,,,Food 1 · Faith 1,Food 2 · Culture 2 · Faith 2,Nature | Tier.I,,,,
-GateWalls,CityCenter,,WallReduction 15,2,Craft.Guard,80,,Yes,,,Defense | Wall | Tier.I,,,Path.Yog,AncientWalls
-TideBaths,CityCenter,,Yield.Food 1 ; Housing 3 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,Path.Deep,Granary
-EmberForge,Workshop,,Yield.Production 2 ; CraftTier 1 ; StrategicCapacity 10,1,Craft.Smithing,120,1,,,,Craft | Tier.I,,,Path.Ember,Smithy
-StoneEye,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided ; VisionRadius 2,,,60,,,,,Faith | Worship | Tier.I,,,Path.Gaze,Monument
-SerpentGranary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; GrowthFoodKeepPct 50 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,Path.Scale,Granary
-DreamHall,HolySite,,Yield.Faith 2,1,Craft.Rite,70,1,,,,Faith | Worship | Serve | Tier.I,,,Path.Slumber,Shrine
-SlumberGrove,Preserve,,Yield.Production -1,2,Craft.Contemplation,150,,,Food 2 · Faith 2,Food 3 · Culture 3 · Faith 3,Nature | Tier.I,,,Path.Torpor,Grove
-WindLodge,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 10 ; Movement 1,1,Craft.Drill,120,1,,,,Military | Recovery | Tier.I,,,Path.Wind,Barracks
-YellowLibrary,Campus,,Yield.Science 2 ; SkillResearchPoints 2,2,Craft.Scholarship,90,2,,,,Research | Tier.I,,,Path.Yellow,Library
-ClassicalWalls,CityCenter,AncientWalls,WallReduction 25,2,Craft.Guard,220,,Yes,,,Defense | Wall | Tier.II,,,,
-GrandTemple,HolySite,Shrine,Yield.Faith 4,2,Craft.Rite,120,2,,,,Faith | Worship | Serve | Tier.II,,,,
-SageAcademy,Campus,Library,Yield.Science 4 ; SkillResearchPoints 1 ; Housing 1,1,Craft.Scholarship,250,2,,,,Research | Tier.II,,,,
-KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 60 ; FirstBattleDamagePct 10,1,Craft.Drill,195,2,,,,Military | Recovery | Tier.II,,,,
-Forgeworks,Workshop,Smithy,Yield.Production 2 ; CraftTier 2,1,Craft.Smithing,195,2,,,,Craft | Tier.II,,,,
-TourneyGround,Encampment,Barracks,Serenity 2 ; Yield.Culture 1,,,150,1,,,,Military | Contest | Tier.II,,,,
-GuildHall,Commercial,,Yield.Gold 3 ; TradeRouteCapacity 1,1,Craft.Trade,120,1,,,,Trade | Tier.II,,,,
-Dockyard,Harbor,,Yield.Food 1,1,Craft.Seafaring,120,1,,,,Water | WaterWork | Tier.II,,,,
-ElderHall,GovernmentPlaza,,,,,120,,,,,Polity | Tier.I,Polity,Polity.Elders,,
-KingsTent,GovernmentPlaza,,,,,120,,,,,Polity | Tier.I,Polity,Polity.Abdication,,
-FealtyHall,GovernmentPlaza,,,,,120,,,,,Polity | Tier.II,Polity,Polity.Feudal,,
-DivineThrone,GovernmentPlaza,,,,,120,,,,,Polity | Tier.II,Polity,Polity.DivineRight,,
-Senate,GovernmentPlaza,,,,,120,,,,,Polity | Tier.II,Polity,Polity.Assembly,,
-HouseOfNobles,GovernmentPlaza,,,,,120,,,,,Polity | Tier.II,Polity,Polity.Nobility,,
-LordsCastle,CityCenter,,WallReductionBonus +5 | >Territory ; Yield.Production +1 | >Territory,,,120,,,,,Domain | Tier.II,Domain,Polity.Feudal,,
-NobleManor,CityCenter,,IdentityPerYear +2 | >Territory ; Yield.Gold +1 | >Territory,,,120,,,,,Domain | Tier.II,Domain,Polity.Nobility,,
+# Nudge（第 5 步 5j 教义场所）：每年年头给这座城里信国教主神的人加的关系网络数值（引导他们往这种教义倾向走），写法见 World/DoctrineSites：Stance:<立场> 对主神 · Mood:<心境> · Faith 信仰度 · Gaze 被主神注视度 · Craft:<技艺> 熟练，数值带正负，多条用 ; 隔开
+Id,District,Prerequisite,Effects,SpecialistSlots,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,CharmingNeighborYields,BreathtakingNeighborYields,Tags,Slot,SlotFor,UniqueTo,Replaces,Nudge
+Palace,CityCenter,,Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 2 ; Housing 1 ; Serenity 1 ; StorageSlots 80,,,,,,,,Capital | Government | Tier.I,,,,,
+Monument,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided,,,60,,,,,Faith | Worship | Tier.I,,,,,
+Granary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,,,
+AncientWalls,CityCenter,,WallReduction 20,2,Craft.Guard,80,,Yes,,,Defense | Wall | Tier.I,,,,,
+Shrine,HolySite,,Yield.Faith 2,1,Craft.Rite,70,1,,,,Faith | Worship | Serve | Tier.I,,,,,
+Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,2,Craft.Scholarship,90,1,,,,Research | Tier.I,,,,,
+Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 20,1,Craft.Drill,120,1,,,,Military | Recovery | Tier.I,,,,,
+Smithy,Workshop,,Yield.Production 1 ; CraftTier 1 ; StrategicCapacity 10,1,Craft.Smithing,120,1,,,,Craft | Tier.I,,,,,
+Grove,Preserve,,,2,Craft.Contemplation,150,,,Food 1 · Faith 1,Food 2 · Culture 2 · Faith 2,Nature | Tier.I,,,,,
+GateWalls,CityCenter,,WallReduction 15,2,Craft.Guard,80,,Yes,,,Defense | Wall | Tier.I,,,Path.Yog,AncientWalls,
+TideBaths,CityCenter,,Yield.Food 1 ; Housing 3 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,Path.Deep,Granary,
+EmberForge,Workshop,,Yield.Production 2 ; CraftTier 1 ; StrategicCapacity 10,1,Craft.Smithing,120,1,,,,Craft | Tier.I,,,Path.Ember,Smithy,
+StoneEye,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 3 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided ; VisionRadius 2,,,60,,,,,Faith | Worship | Tier.I,,,Path.Gaze,Monument,
+SerpentGranary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; GrowthFoodKeepPct 50 ; Housing 2 | EraAtLeast:Classical,,,65,,,,,Growth | Tier.I,,,Path.Scale,Granary,
+DreamHall,HolySite,,Yield.Faith 2,1,Craft.Rite,70,1,,,,Faith | Worship | Serve | Tier.I,,,Path.Slumber,Shrine,
+SlumberGrove,Preserve,,Yield.Production -1,2,Craft.Contemplation,150,,,Food 2 · Faith 2,Food 3 · Culture 3 · Faith 3,Nature | Tier.I,,,Path.Torpor,Grove,
+WindLodge,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 10 ; Movement 1,1,Craft.Drill,120,1,,,,Military | Recovery | Tier.I,,,Path.Wind,Barracks,
+YellowLibrary,Campus,,Yield.Science 2 ; SkillResearchPoints 2,2,Craft.Scholarship,90,2,,,,Research | Tier.I,,,Path.Yellow,Library,
+ClassicalWalls,CityCenter,AncientWalls,WallReduction 25,2,Craft.Guard,220,,Yes,,,Defense | Wall | Tier.II,,,,,
+GrandTemple,HolySite,Shrine,Yield.Faith 4,2,Craft.Rite,120,2,,,,Faith | Worship | Serve | Tier.II,,,,,
+SageAcademy,Campus,Library,Yield.Science 4 ; SkillResearchPoints 1 ; Housing 1,1,Craft.Scholarship,250,2,,,,Research | Tier.II,,,,,
+KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 60 ; FirstBattleDamagePct 10,1,Craft.Drill,195,2,,,,Military | Recovery | Tier.II,,,,,
+Forgeworks,Workshop,Smithy,Yield.Production 2 ; CraftTier 2,1,Craft.Smithing,195,2,,,,Craft | Tier.II,,,,,
+TourneyGround,Encampment,Barracks,Serenity 2 ; Yield.Culture 1,,,150,1,,,,Military | Contest | Tier.II,,,,,
+GuildHall,Commercial,,Yield.Gold 3 ; TradeRouteCapacity 1,1,Craft.Trade,120,1,,,,Trade | Tier.II,,,,,
+Dockyard,Harbor,,Yield.Food 1,1,Craft.Seafaring,120,1,,,,Water | WaterWork | Tier.II,,,,,
+ElderHall,GovernmentPlaza,,,,,120,,,,,Polity | Tier.I,Polity,Polity.Elders,,,
+KingsTent,GovernmentPlaza,,,,,120,,,,,Polity | Tier.I,Polity,Polity.Abdication,,,
+FealtyHall,GovernmentPlaza,,,,,120,,,,,Polity | Tier.II,Polity,Polity.Feudal,,,
+DivineThrone,GovernmentPlaza,,,,,120,,,,,Polity | Tier.II,Polity,Polity.DivineRight,,,
+Senate,GovernmentPlaza,,,,,120,,,,,Polity | Tier.II,Polity,Polity.Assembly,,,
+HouseOfNobles,GovernmentPlaza,,,,,120,,,,,Polity | Tier.II,Polity,Polity.Nobility,,,
+LordsCastle,CityCenter,,WallReductionBonus +5 | >Territory ; Yield.Production +1 | >Territory,,,120,,,,,Domain | Tier.II,Domain,Polity.Feudal,,,
+NobleManor,CityCenter,,IdentityPerYear +2 | >Territory ; Yield.Gold +1 | >Territory,,,120,,,,,Domain | Tier.II,Domain,Polity.Nobility,,,
+# 教义的特色建筑（第 5 步 5j，用户定）：圣地的宗教格，一座城只有一栋，只能建国教现在教义的那一种（SlotFor = 教义）；主教派换了，2 回合改建成新教义的那一种（不花金币）
+QuietChapel,HolySite,,Yield.Faith 2 ; Serenity 1,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Watch,,,Stance:Dread +3 ; Mood:Terror +2
+OfferingHall,HolySite,,Yield.Faith 2 ; Yield.Gold 1,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Offering,,,Stance:Awe +3
+GrimoireLibrary,HolySite,,SkillResearchPoints 1,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Binding,,,Stance:Awe -3 ; Craft:Craft.Rite +3
+StarTower,HolySite,,Yield.Science 2,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Stargazing,,,Craft:Craft.Scholarship +3
+OracleHall,HolySite,,Yield.Faith 3,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Oracle,,,Stance:Awe +2 ; Gaze +2
+PreachingHall,HolySite,,Yield.Faith 3,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Fervor,,,Faith +3 ; Mood:Anger +2
+WelcomingAltar,HolySite,,Yield.Divinity 2 ; Serenity -1,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Return,,,Mood:Despair +2 ; Mood:Anger +2
+MoltingPool,HolySite,,Yield.Divinity 2,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Metamorphosis,,,Mood:Grief +3

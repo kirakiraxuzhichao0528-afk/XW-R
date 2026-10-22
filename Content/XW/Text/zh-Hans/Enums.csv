@@ -1006,3 +1006,12 @@ Enum.ERegimeMethodResult.Chosen,这个时代这一组已经选过（到下一个
 Enum.ERegimeMethodResult.NoChurch,还没立国教（圣训要先立了国教）
 Enum.EMethodKind.Policy,方略
 Enum.EMethodKind.Precept,圣训
+Enum.EImproveResult.WrongDoctrine,国教现在的教义不是这一种
+Enum.EImproveResult.BadPlacement,位置不合这种改良的要求
+Enum.ECommandVerb.ConvertSite,改建教义建筑
+Enum.EConvertSiteResult.Ok,开始改建
+Enum.EConvertSiteResult.NoCity,没有这座城
+Enum.EConvertSiteResult.NoChurch,还没有国教
+Enum.EConvertSiteResult.NothingToConvert,这座城没有别种教义的建筑
+Enum.EConvertSiteResult.AlreadyConverting,已经在改建了
+Enum.EConvertSiteResult.Default,未知原因

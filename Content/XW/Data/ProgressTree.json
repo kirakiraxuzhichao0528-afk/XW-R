@@ -489,6 +489,70 @@
 				{
 					"type": "Other",
 					"id": "PantheonTier1"
+				},
+				{
+					"type": "Building",
+					"id": "QuietChapel"
+				},
+				{
+					"type": "Building",
+					"id": "OfferingHall"
+				},
+				{
+					"type": "Building",
+					"id": "GrimoireLibrary"
+				},
+				{
+					"type": "Building",
+					"id": "StarTower"
+				},
+				{
+					"type": "Building",
+					"id": "OracleHall"
+				},
+				{
+					"type": "Building",
+					"id": "PreachingHall"
+				},
+				{
+					"type": "Building",
+					"id": "WelcomingAltar"
+				},
+				{
+					"type": "Building",
+					"id": "MoltingPool"
+				},
+				{
+					"type": "Improvement",
+					"id": "SlumberStones"
+				},
+				{
+					"type": "Improvement",
+					"id": "OfferingAltar"
+				},
+				{
+					"type": "Improvement",
+					"id": "SummoningCircle"
+				},
+				{
+					"type": "Improvement",
+					"id": "StarPlatform"
+				},
+				{
+					"type": "Improvement",
+					"id": "ListeningSpring"
+				},
+				{
+					"type": "Improvement",
+					"id": "PenitentCamp"
+				},
+				{
+					"type": "Improvement",
+					"id": "SacrificeStone"
+				},
+				{
+					"type": "Improvement",
+					"id": "MoltingNest"
 				}
 			]
 		},

@@ -1065,3 +1065,20 @@ RelationKinds.SectHead.Name,教派一级
 RelationKinds.SectAide.Name,教派二级
 RelationKinds.StateChurchOf.Name,国教
 ModifierConditions.FaithDegreeAtLeast.Name,信仰度至少
+# 教义场所（第 5 步 5j）
+Buildings.QuietChapel.Name,静默礼拜堂
+Buildings.OfferingHall.Name,献礼大厅
+Buildings.GrimoireLibrary.Name,咒文书库
+Buildings.StarTower.Name,观星塔
+Buildings.OracleHall.Name,神谕所
+Buildings.PreachingHall.Name,布道大厅
+Buildings.WelcomingAltar.Name,迎神祭坛
+Buildings.MoltingPool.Name,蜕皮之池
+Improvements.SlumberStones.Name,镇眠石圈
+Improvements.OfferingAltar.Name,供奉祭坛
+Improvements.SummoningCircle.Name,召唤法阵
+Improvements.StarPlatform.Name,观星石台
+Improvements.ListeningSpring.Name,聆听圣泉
+Improvements.PenitentCamp.Name,苦修营地
+Improvements.SacrificeStone.Name,献祭石台
+Improvements.MoltingNest.Name,蜕壳巢

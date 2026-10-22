@@ -60,7 +60,7 @@
 
 （无）
 
-## 保留（44）
+## 保留（45）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
@@ -103,6 +103,7 @@
 - [OUTER.Pantheon](OUTER/神谱与神的内容.md) 神谱与神的内容 · 在跑
 - [OUTER.Pathways](OUTER/途径.md) 途径 · 在跑
 - [YOG.Divinity](YOG/神性流动.md) 神性流动 · 在跑
+- [YOG.DoctrineSites](YOG/教义场所.md) 教义场所 · 在跑
 - [YOG.Gods](YOG/神.md) 神 · 在跑
 - [YOG.Reason](YOG/理性池.md) 理性池 · 在跑
 - [YOG.YogStart](YOG/犹格开局.md) 犹格开局 · 在跑

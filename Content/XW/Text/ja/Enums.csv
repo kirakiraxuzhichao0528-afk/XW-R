@@ -905,3 +905,12 @@ Enum.ERegimeMethodResult.Chosen,この時代のこの組はもう選んだ（次
 Enum.ERegimeMethodResult.NoChurch,まだ国教を立てていない（聖訓はまず国教が必要）
 Enum.EMethodKind.Policy,方略
 Enum.EMethodKind.Precept,聖訓
+Enum.EImproveResult.WrongDoctrine,国教の今の教義がこれではない
+Enum.EImproveResult.BadPlacement,この改良の立地条件に合わない
+Enum.ECommandVerb.ConvertSite,教義建築の改築
+Enum.EConvertSiteResult.Ok,改築を始めた
+Enum.EConvertSiteResult.NoCity,その都市はない
+Enum.EConvertSiteResult.NoChurch,まだ国教がない
+Enum.EConvertSiteResult.NothingToConvert,この都市に別の教義の建築はない
+Enum.EConvertSiteResult.AlreadyConverting,すでに改築中
+Enum.EConvertSiteResult.Default,不明な理由
