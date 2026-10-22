@@ -509,10 +509,10 @@ float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribu
 
 float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source)
 {
-	return GetPassiveDamageMultiplier(Slots, Num, bDealt, Kind, Source, [](FName) { return false; });
+	return GetPassiveDamageMultiplier(Slots, Num, bDealt, Kind, Source, [](const FOpCondition&) { return true; });
 }
 
-float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source, TFunctionRef<bool(FName Status)> OwnerHasStatus)
+float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind, EDamageFilter Source, TFunctionRef<bool(const FOpCondition& Cond)> CondHolds)
 {
 	float Additive = 0.0f;
 	const EEffectVerb Want = bDealt ? EEffectVerb::ModifyDamageDealt : EEffectVerb::ModifyDamageTaken;
@@ -523,8 +523,7 @@ float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDa
 		for (const FEffectOp& Op : C->DamageOps)
 		{
 			if (Op.Verb != Want || !(Op.Filter == EDamageFilter::All || Op.Filter == Kind || (Source != EDamageFilter::Num && Op.Filter == Source))) { continue; }
-			// 「身上有某状态时」（装备词条，6g-2）：这一下持有人身上有才算
-			if (Op.Cond[0].Kind == EOpCondition::TargetHasStatus && OwnerHasStatus(Op.Cond[0].Tag) == Op.Cond[0].bNegate) { continue; }
+			if (Op.Cond[0].IsSet() && !CondHolds(Op.Cond[0])) { continue; }   // 写了条件的（装备词条，6g-2）：这一下成立才算
 			Additive += Op.Magnitude;
 		}
 	}

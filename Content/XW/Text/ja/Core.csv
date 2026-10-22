@@ -206,11 +206,11 @@ Affix.PierceEndurance.Text,攻撃ダメージが対象の耐久 8% を無視
 Affix.ActivePursuit.Text,能動・追撃術式のダメージ +8%
 Affix.Pursuit.Text,追撃術式のダメージ +8%
 Affix.Strategy.Text,策略ダメージ +8%
-Affix.Burn.Text,燃焼ダメージ +10%
+Affix.Dot.Text,継続ダメージ（燃焼・流血・呪い）+10%
 Affix.EarlyBasic.Text,交戦の最初の 4 ターン、通常攻撃ダメージ +10%
 Affix.AttackRange.Text,攻撃距離 +1
 Affix.SkillRange.Text,能動術式の距離 +1
-Affix.HuntWeakest.Text,神性が最も低い敵へのダメージ +15%
+Affix.HuntWeakened.Text,神性が半分を下回る敵へのダメージ +15%
 Affix.FirstDodge.Text,初めて被ダメージを受けた後、次のダメージを回避
 Affix.FirstHitGuard.Text,毎ターン最初に受けるダメージ −20%
 Affix.EarlyAttack.Text,交戦の最初の 2 ターン、攻撃ダメージ +20%
@@ -219,7 +219,7 @@ Affix.LongControl.Text,追撃術式で与える制御が 1 ターン延びる
 Affix.Rally.Text,被ダメージごとにそのターンのダメージ +10%（最大 5 層）
 Affix.Recover.Text,味方が能動術式を 2 回発動するたび、自身の神性を回復（回復率 150%）
 Affix.PierceIntelligence.Text,策略ダメージが対象の知力 10% を無視
-Affix.BurnHeal.Text,自身の燃焼が毎ターン初めてダメージを与えた後、神性を回復（回復率 120%）
+Affix.DotHeal.Text,自身の継続ダメージが毎ターン初めてダメージを与えた後、神性を回復（回復率 120%）
 Item.Missing,（その品はない）
 Move.Already,すでにこのマスに立っている
 Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市の内郭）

@@ -71,9 +71,12 @@ namespace XWSkillEffects
 	XWCORE_API float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind,
 		EDamageFilter Source);
 
-	/** 同上；修正写了「身上有某状态」条件的（装备词条「被控制时受伤 −8%」），用 OwnerHasStatus 问持有人这一下身上有没有 */
+	/**
+	 * 同上；修正写了条件的（装备词条：「被控制时受伤 −8%」看持有人身上的状态、「对神性低于一半的敌人 +15%」看对方的神性），
+	 * 用 CondHolds 问这一下成不成立；不带它的版本照旧不看条件
+	 */
 	XWCORE_API float GetPassiveDamageMultiplier(const FName* Slots, int32 Num, bool bDealt, EDamageFilter Kind,
-		EDamageFilter Source, TFunctionRef<bool(FName Status)> OwnerHasStatus);
+		EDamageFilter Source, TFunctionRef<bool(const FOpCondition& Cond)> CondHolds);
 
 	/** 被动里写了回合的指令（先驱：挂先手 2 回合）——进入战斗时施加（d2-d） */
 	XWCORE_API void GetBattleEntryOps(FName SkillId, TArray<FEffectOp>& Out);

@@ -332,6 +332,24 @@ float PreviewHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 	return ComputeHit(World, A, B, Rate, bStrategy, (P.BaseDamageRollMin + P.BaseDamageRollMax) * 0.5f, Source);
 }
 
+namespace
+{
+	/** 被动常驻伤害修正的条件（装备词条，6g-2）：状态看持有人自己，神性比例看这一下的对方 */
+	bool PassiveCondHolds(const FXWWorld& World, FPersonHandle Owner, const FPerson& Other, const FOpCondition& C)
+	{
+		switch (C.Kind)
+		{
+		case EOpCondition::TargetHasStatus: return World.Effects.HasStatus(Owner, C.Tag) != C.bNegate;
+		case EOpCondition::TroopsBelowRatio:
+		{
+			const float Ceiling = Other.GetDivinityCeiling();
+			return (Ceiling > 0.0f && Other.GetHeldDivinity() / Ceiling < C.Value) != C.bNegate;
+		}
+		default: return true;   // 别的条件被动常驻修正不看
+		}
+	}
+}
+
 float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, bool bStrategy, float FixedRoll,
 	EDamageFilter Source, bool bIgnoreDefense, FName FromSkill)
 {
@@ -391,7 +409,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source)   // 恩赐（神注视 3c-2b）
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->GearAffixes.GetData(), PA->GearAffixes.Num(), /*bDealt*/ true, Kind, Source,
-			[&World, A](FName Status) { return World.Effects.HasStatus(A, Status); });   // 装备词条（6g-2）
+			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); });   // 装备词条（6g-2）
 	if (World.Effects.HasStatus(A, TagFirstBattle))   // 第一场战斗（第 4 步 4d-2）：出发城骑士团驻所 + 熟手教官
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
@@ -406,7 +424,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->GearAffixes.GetData(), PB->GearAffixes.Num(), /*bDealt*/ false, Kind, Source,
-			[&World, B](FName Status) { return World.Effects.HasStatus(B, Status); });   // 装备词条（6g-2）
+			[&World, B, PA](const FOpCondition& C) { return PassiveCondHolds(World, B, *PA, C); });   // 装备词条（6g-2）
 
 	// 神迹 · 在此防御（ER-4-5c）：挨打的人站在带「防御 ±N」的神迹格上
 	if (PB->IsOnMap())
