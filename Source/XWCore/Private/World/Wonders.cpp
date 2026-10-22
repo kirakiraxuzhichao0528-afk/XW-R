@@ -8,12 +8,11 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
-#include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
-#include "World/CityBorders.h"
-#include "World/ImprovementTypes.h"
+#include "World/Church.h"
+#include "World/Modifiers.h"
+#include "World/Spatial.h"
 #include "World/ProductionItem.h"
-#include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
 #include "World/ProductionQueue.h"
 #include "Core/XWText.h"
@@ -28,15 +27,22 @@ namespace
 	TArray<FWonderDef>& WonderStorage() { static TArray<FWonderDef> T; return T; }
 	bool& WonderLoaded() { static bool b = false; return b; }
 
-	/**
-	 * 读 `Wonders.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底）。
-	 * 造价、放置、自带产出照 civilopedia 奇观页（`/wonders/building_*`）；解锁节点在星位图（EUnlockType::Wonder）。
-	 * ⚠️ 表里只有名字、造价、自带产出 / 住房和给人看的放置要求；放置规则（`MatchesSite`）与特殊效果在本文件下面。
-	 */
+	const TCHAR* DoctrineFile = TEXT("WonderDoctrineEffects.csv");
+
+	bool ParseEffects(const FXWCsvTable& T, int32 Row, const TCHAR* Column, TArray<FModifierEntry>& Out, TArray<FString>& OutErrors)
+	{
+		const FString Text = T.Get(Row, T.FindColumn(Column)).TrimStartAndEnd();
+		FString Error;
+		if (Text.IsEmpty() || XWModifiers::ParseEntries(Text, Out, Error)) { return true; }
+		OutErrors.Add(T.Where(Row, Column) + TEXT(" ") + Error);
+		return false;
+	}
+
+	/** 读 `Wonders.csv` 与 `WonderDoctrineEffects.csv`（第 6 步 6a 重做） */
 	void LoadWonders(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Civ6Name"), TEXT("ProductionCost"),
-			TEXT("Yields"), TEXT("Housing") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Pathway"), TEXT("Era"), TEXT("ProductionCost"),
+			TEXT("SiteRange"), TEXT("Terrains"), TEXT("Features"), TEXT("Effects") };
 
 		TArray<FWonderDef> Out;
 		FXWCsvTable T;
@@ -51,12 +57,31 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Name"), &OutErrors);
-			D.Civ6Name = T.Get(Row, C(TEXT("Civ6Name")));
+			D.Pathway = XWData::ParseIdCell(T, Row, TEXT("Pathway"));
+			if (D.Pathway.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" is empty")); }
+			XWData::ParseEnumCell(T, Row, TEXT("Era"), &GetEraId, D.Era, OutErrors);
 			XWData::ParseFloat(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
-			XWData::ParseYieldsCell(T, Row, C(TEXT("Yields")), D.Yields, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("Housing")), D.Housing, OutErrors);
+			D.SiteRange = XWData::ParseIdCell(T, Row, TEXT("SiteRange"));
+			if (!XWSpatial::FindRange(D.SiteRange)) { OutErrors.Add(T.Where(Row, TEXT("SiteRange")) + TEXT(" is not a range in Ranges.csv")); }
+			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainId, D.Terrains, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureId, D.Features, OutErrors);
+			ParseEffects(T, Row, TEXT("Effects"), D.Effects, OutErrors);
 			D.PlacementText = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Placement"));
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
+		}
+
+		// 按国教教义的作用（用户定甲：每座 × 每种教义一条）；教义 Id 的跨表校验在下面的 RegisterCheck（不回头调教会）
+		static const TArray<FString> DocRequired = { TEXT("Wonder"), TEXT("Doctrine"), TEXT("Effects") };
+		FXWCsvTable DT;
+		XWData::LoadCsv(DoctrineFile, DocRequired, DT, OutErrors);
+		for (int32 Row = 0; Row < DT.Rows.Num(); ++Row)
+		{
+			const FName Wonder = XWData::ParseIdCell(DT, Row, TEXT("Wonder"));
+			const FName Doctrine = XWData::ParseIdCell(DT, Row, TEXT("Doctrine"));
+			FWonderDef* Def = Out.FindByPredicate([Wonder](const FWonderDef& D) { return D.Id == Wonder; });
+			if (!Def) { OutErrors.Add(DT.Where(Row, TEXT("Wonder")) + TEXT(" not in ") + WonderFile); continue; }
+			if (Doctrine.IsNone() || Def->DoctrineEffects.Contains(Doctrine)) { OutErrors.Add(DT.Where(Row, TEXT("Doctrine")) + TEXT(" empty or duplicate for this wonder")); continue; }
+			ParseEffects(DT, Row, TEXT("Effects"), Def->DoctrineEffects.Add(Doctrine), OutErrors);
 		}
 
 		WonderStorage() = MoveTemp(Out);
@@ -94,7 +119,8 @@ const TCHAR* GetResultName(EWonderResult Result)
 	case EWonderResult::Ok:                return XWText::Ptr(TEXT("Enum.EWonderResult.Ok"));
 	case EWonderResult::UnknownWonder:     return XWText::Ptr(TEXT("Enum.EWonderResult.UnknownWonder"));
 	case EWonderResult::InvalidCity:       return XWText::Ptr(TEXT("Enum.EWonderResult.InvalidCity"));
-	case EWonderResult::NotUnlocked:       return XWText::Ptr(TEXT("Enum.EWonderResult.NotUnlocked"));
+	case EWonderResult::WrongPathway:      return XWText::Ptr(TEXT("Enum.EWonderResult.WrongPathway"));
+	case EWonderResult::EraNotReached:     return XWText::Ptr(TEXT("Enum.EWonderResult.EraNotReached"));
 	case EWonderResult::AlreadyBuilt:      return XWText::Ptr(TEXT("Enum.EWonderResult.AlreadyBuilt"));
 	case EWonderResult::AlreadyQueued:     return XWText::Ptr(TEXT("Enum.EWonderResult.AlreadyQueued"));
 	case EWonderResult::TooFarFromCenter:  return XWText::Ptr(TEXT("Enum.EWonderResult.TooFarFromCenter"));
@@ -107,61 +133,10 @@ const TCHAR* GetResultName(EWonderResult Result)
 
 namespace
 {
-	bool HasNeighbor(const FXWWorld& World, int32 Tile, TFunctionRef<bool(const FTile&)> Pred)
+	/** 地形、地貌要求（表里写的；空 = 不限） */
+	bool MatchesSite(const FWonderDef& Def, const FTile& T)
 	{
-		TArray<int32> Neighbors;
-		World.GetGrid().GetNeighbors(Tile, Neighbors);
-		for (int32 Nb : Neighbors)
-		{
-			if (Nb != INDEX_NONE && Pred(World.GetMap().GetTile(Nb))) { return true; }
-		}
-		return false;
-	}
-
-	bool IsTerrain(const FTile& T, std::initializer_list<ETerrainType> Allowed)
-	{
-		for (ETerrainType A : Allowed) { if (T.Terrain == A) { return true; } }
-		return false;
-	}
-
-	/** 各自的地形要求（civilopedia 奇观页「放置」栏） */
-	bool CheckTerrainRule(const FXWWorld& World, FName Id, int32 Tile)
-	{
-		const FTile& T = World.GetMap().GetTile(Tile);
-		using ET = ETerrainType;
-
-		if (Id == TEXT("GreatBath"))
-		{
-			return T.Feature == EFeatureType::Floodplains && IsTerrain(T, { ET::Desert, ET::Grassland, ET::Plains });
-		}
-		if (Id == TEXT("Stonehenge"))
-		{
-			const FResourceId Stone = XWResources::FindId(TEXT("Stone"));
-			return IsTerrain(T, { ET::Grassland, ET::Plains })
-				&& HasNeighbor(World, Tile, [Stone](const FTile& N) { return N.Resource == Stone; });
-		}
-		if (Id == TEXT("HangingGardens"))
-		{
-			return T.IsAdjacentToRiver();
-		}
-		if (Id == TEXT("Etemenanki"))
-		{
-			return T.Feature == EFeatureType::Marsh
-				|| (T.Feature == EFeatureType::Floodplains && IsTerrain(T, { ET::Desert, ET::Grassland }));
-		}
-		if (Id == TEXT("TempleOfArtemis"))
-		{
-			return HasNeighbor(World, Tile, [](const FTile& N) { return XWImprovements::IsKind(N.GetWorkingImprovement(), TEXT("Camp")); });   // 被破坏的不算（d4-c）
-		}
-		if (Id == TEXT("Pyramids"))
-		{
-			return T.Terrain == ET::Desert && T.Elevation != EElevationType::Hills;
-		}
-		if (Id == TEXT("Oracle"))
-		{
-			return T.Elevation == EElevationType::Hills && IsTerrain(T, { ET::Grassland, ET::Plains, ET::Tundra });
-		}
-		return false;
+		return (Def.Terrains.Num() == 0 || Def.Terrains.Contains(T.Terrain)) && (Def.Features.Num() == 0 || Def.Features.Contains(T.Feature));
 	}
 
 	/** 已投的生产力：一半留给本城队列里接在这一项后面的那一项，一半折金币进国库（占位）；后面没东西就全折金币 */
@@ -226,14 +201,21 @@ namespace
 			}
 		}
 
-		// 扩边：多占 2 格（与文化扩边同一个挑格规则）
-		int32 Claimed = 0;
-		for (int32 Index = 0; Index < World.WonderParams.BorderTilesOnComplete; ++Index)
+		// 扩边（用户定 10-22）：领土往外整整扩一圈——挨着现有领土、没有主的格都归这座城（按格号，确定）
+		TSet<int32> Ring;
+		if (const FCity* Builder = World.GetCities().Find(CityHandle))
 		{
-			const int32 Next = XWBorders::FindNextCultureTile(World, CityHandle);
-			if (Next == INDEX_NONE || !World.GetCities().ClaimTile(CityHandle, Next)) { break; }
-			++Claimed;
+			for (int32 Owned : Builder->OwnedTiles)
+			{
+				TArray<int32> Around;
+				World.GetGrid().GetNeighbors(Owned, Around);
+				for (int32 N : Around) { if (N != INDEX_NONE && !World.GetCities().GetTileOwner(N).IsSet()) { Ring.Add(N); } }
+			}
 		}
+		TArray<int32> Claim = Ring.Array();
+		Claim.Sort();
+		int32 Claimed = 0;
+		for (int32 T : Claim) { Claimed += World.GetCities().ClaimTile(CityHandle, T) ? 1 : 0; }
 
 		const FCity* City = World.GetCities().Find(CityHandle);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s built wonder %s (tile %d); borders grew by %d tiles."),
@@ -248,17 +230,17 @@ EWonderResult CanPlace(const FXWWorld& World, FCityHandle CityHandle, FName Id, 
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return EWonderResult::InvalidCity; }
 
+	const FWonderDef* Def = Find(Id);
 	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Wonder, Id, Civ->Progress, World.GetTrees()))
-	{
-		return EWonderResult::NotUnlocked;
-	}
+	if (!Civ || Civ->Pathway != Def->Pathway) { return EWonderResult::WrongPathway; }   // 只有主神是这条途径的文明能建
+	if (XWEra::GetEra(World) < Def->Era) { return EWonderResult::EraNotReached; }        // 世界到了那个时代才能建
 
 	const FWorldMap& Map = World.GetMap();
 	if (Map.FindConstructedWonder(Id) != INDEX_NONE) { return EWonderResult::AlreadyBuilt; }
 
 	if (!World.GetGrid().IsValidIndex(Tile)) { return EWonderResult::TileOccupied; }
-	if (World.GetGrid().GetDistance(City->CenterTile, Tile) > World.WonderParams.MaxDistanceFromCenter) { return EWonderResult::TooFarFromCenter; }
+	const FRangeDef* Range = XWSpatial::FindRange(Def->SiteRange);   // 空间骨架（C0-15）
+	if (!Range || XWSpatial::GetDistance(World, City->CenterTile, Tile, Range->Distance, Range->Radius + 1) > Range->Radius) { return EWonderResult::TooFarFromCenter; }
 	if (World.GetCities().GetTileOwner(Tile) != CityHandle) { return EWonderResult::NotOwnedByCity; }
 
 	const FTile& T = Map.GetTile(Tile);
@@ -269,7 +251,7 @@ EWonderResult CanPlace(const FXWWorld& World, FCityHandle CityHandle, FName Id, 
 		return EWonderResult::TileOccupied;
 	}
 
-	return CheckTerrainRule(World, Id, Tile) ? EWonderResult::Ok : EWonderResult::TerrainNotAllowed;
+	return MatchesSite(*Def, T) ? EWonderResult::Ok : EWonderResult::TerrainNotAllowed;
 }
 
 int32 FindPlaceableTile(const FXWWorld& World, FCityHandle CityHandle, FName Id)
@@ -357,121 +339,72 @@ bool CivHas(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
 }
 
 // ---------------------------------------------------------------------------
-// 效果（9-b 照搬三座 · 9-c 重写四座）
+// 作用（第 6 步 6a）：基本作用 + 按国教现在教义的那一份，交给效果骨架
 // ---------------------------------------------------------------------------
 
 namespace
 {
-	/** 这座城有没有这一座（那一格归这座城） */
-	bool CityHas(const FXWWorld& World, FCityHandle City, FName Id)
+	/** 一座神迹给一个对象的条目：城的给所在城，文明的给全国，人的给本国人，格的给所在城的格 */
+	void ProvideWonders(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
 	{
-		const int32 Tile = World.GetMap().FindConstructedWonder(Id);
-		return Tile != INDEX_NONE && World.GetCities().GetTileOwner(Tile) == City;
-	}
-
-	/** 神迹自带的产出与住房（表里的 Yields / Housing） */
-	void GetOwnYields(FName Id, FYields& OutYields, float& OutHousing)
-	{
-		const FWonderDef* Def = Find(Id);
-		OutYields = Def ? Def->Yields : FYields();
-		OutHousing = Def ? Def->Housing : 0.0f;
-	}
-}
-
-FYields GetCityYields(const FXWWorld& World, FCityHandle CityHandle)
-{
-	FYields Total;
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City) { return Total; }
-
-	// 神迹自带的
-	for (const TPair<int32, FName>& Pair : World.GetMap().GetConstructedWonders())
-	{
-		if (World.GetCities().GetTileOwner(Pair.Key) != CityHandle) { continue; }
-		FYields Own; float Housing = 0.0f;
-		GetOwnYields(Pair.Value, Own, Housing);
-		Total += Own;
-	}
-
-	// 工作格上的加成
-	const bool bEtemenankiCiv  = CivHas(World, City->Civilization, TEXT("Etemenanki"));
-	const bool bEtemenankiCity = CityHas(World, CityHandle, TEXT("Etemenanki"));
-	const bool bGreatBathCity  = CityHas(World, CityHandle, TEXT("GreatBath"));
-	if (!bEtemenankiCiv && !bGreatBathCity) { return Total; }
-
-	for (const TPair<FPersonHandle, int32>& Work : City->WorkAssignments)
-	{
-		if (!World.GetGrid().IsValidIndex(Work.Value)) { continue; }
-		const FTile& Tile = World.GetMap().GetTile(Work.Value);
-
-		// 通天塔：全国沼泽 科技 +2 生产力 +1；本城泛滥平原 科技 +1 生产力 +1
-		if (bEtemenankiCiv && Tile.Feature == EFeatureType::Marsh)
+		FCivilizationHandle Civ;
+		FCityHandle City;
+		switch (Target.Scope)
 		{
-			Total.Values[(int32)EYieldType::Science] += 2.0f;
-			Total.Values[(int32)EYieldType::Production] += 1.0f;
+		case EModifierScope::Tile: City = World.GetCities().GetTileOwner(Target.Tile); break;
+		case EModifierScope::City: City = Target.City; break;
+		case EModifierScope::Civ: Civ = Target.Civ; break;
+		case EModifierScope::Person: if (const FPerson* P = World.GetEntities().FindPerson(Target.Person); P && !P->IsMonster()) { Civ = P->Civilization; } break;
+		default: return;
 		}
-		if (bEtemenankiCity && Tile.Feature == EFeatureType::Floodplains)
+		if (City.IsSet()) { if (const FCity* C = World.GetCities().Find(City)) { Civ = C->Civilization; } }
+		if (!Civ.IsSet() || World.GetMap().GetConstructedWonders().Num() == 0) { return; }
+		const FName Doctrine = XWChurch::GetStateDoctrine(World, Civ);
+		for (const TPair<int32, FName>& Pair : World.GetMap().GetConstructedWonders())
 		{
-			Total.Values[(int32)EYieldType::Science] += 1.0f;
-			Total.Values[(int32)EYieldType::Production] += 1.0f;
-		}
-		// 洗礼池：本城泛滥平原 信仰 +1（本作还没有洪水，先无条件给；防洪等灾害系统 Q-015）
-		if (bGreatBathCity && Tile.Feature == EFeatureType::Floodplains)
-		{
-			Total.Values[(int32)EYieldType::Faith] += 1.0f;
-		}
-	}
-	return Total;
-}
-
-float GetCityHousing(const FXWWorld& World, FCityHandle CityHandle)
-{
-	float Total = 0.0f;
-	for (const TPair<int32, FName>& Pair : World.GetMap().GetConstructedWonders())
-	{
-		if (World.GetCities().GetTileOwner(Pair.Key) != CityHandle) { continue; }
-		FYields Own; float Housing = 0.0f;
-		GetOwnYields(Pair.Value, Own, Housing);
-		Total += Housing;
-	}
-	return Total;
-}
-
-float GetGrowthMultiplier(const FXWWorld& World, FCityHandle CityHandle)
-{
-	// 悬圃：所有城市发展加速 15%（civilopedia）
-	const FCity* City = World.GetCities().Find(CityHandle);
-	return (City && CivHas(World, City->Civilization, TEXT("HangingGardens"))) ? 1.15f : 1.0f;
-}
-
-float GetCitySerenity(const FXWWorld& World, FCityHandle CityHandle)
-{
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City) { return 0.0f; }
-
-	float Total = 0.0f;
-
-	// 洗礼池（9-c 重写）：本城安宁度 +1（文明6 是娱乐区域 +1 宜居度，本作没有娱乐区域）
-	if (CityHas(World, CityHandle, TEXT("GreatBath"))) { Total += 1.0f; }
-
-	// 月狩祠：神迹 4 格内（六边形格距）每个营地 / 牧场 / 种植园 +1 —— 给改良所属的城，只算神迹主人文明的城
-	const int32 ArtemisTile = World.GetMap().FindConstructedWonder(TEXT("TempleOfArtemis"));
-	if (ArtemisTile != INDEX_NONE && CivHas(World, City->Civilization, TEXT("TempleOfArtemis")))
-	{
-		static const FName Kinds[] = { TEXT("Camp"), TEXT("Pasture"), TEXT("Plantation") };
-		for (int32 Tile : City->OwnedTiles)
-		{
-			if (World.GetGrid().GetDistance(ArtemisTile, Tile) > 4) { continue; }
-			const FImprovementId Working = World.GetMap().GetTile(Tile).GetWorkingImprovement();   // 被破坏的不算（d4-c）
-			const FImprovementDef* Def = Working.IsValid() ? XWImprovements::Find(Working) : nullptr;
+			const FCityHandle Owner = World.GetCities().GetTileOwner(Pair.Key);
+			const FCity* OwnerCity = World.GetCities().Find(Owner);
+			if (!OwnerCity || OwnerCity->Civilization != Civ) { continue; }
+			if (City.IsSet() && Owner != City) { continue; }   // 城、格：只算这座城自己的神迹
+			const FWonderDef* Def = Find(Pair.Value);
 			if (!Def) { continue; }
-			for (FName Kind : Kinds)
+			auto Emit = [&](const TArray<FModifierEntry>& List)
 			{
-				if (XWImprovements::IsKind(Def, Kind)) { Total += 1.0f; break; }
-			}
+				for (const FModifierEntry& E : List)
+				{
+					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+					if (!Effect || Effect->Scope != Target.Scope) { continue; }
+					FModifierHit& Hit = Out.AddDefaulted_GetRef();
+					Hit.SourceKind = TEXT("Wonder");
+					Hit.SourceId = Def->Id;
+					Hit.SourceName = Def->DisplayName;
+					Hit.Entry = E;
+				}
+			};
+			Emit(Def->Effects);
+			if (const TArray<FModifierEntry>* ByDoctrine = Doctrine.IsNone() ? nullptr : Def->DoctrineEffects.Find(Doctrine)) { Emit(*ByDoctrine); }
 		}
 	}
-	return Total;
+	FXWModifierProviderRegistrar GWonderProvider(&ProvideWonders);
+
+	/** 按教义那张表里的教义要在教义表里（读完全部表后查） */
+	struct FWonderDoctrineCheck
+	{
+		FWonderDoctrineCheck()
+		{
+			XWData::RegisterCheck(TEXT("Wonder doctrine effects"), [](TArray<FString>& OutErrors)
+			{
+				for (const FWonderDef& Def : GetAll())
+				{
+					for (const TPair<FName, TArray<FModifierEntry>>& Pair : Def.DoctrineEffects)
+					{
+						if (!XWChurch::IsDoctrine(Pair.Key)) { OutErrors.Add(FString::Printf(TEXT("WonderDoctrineEffects.csv %s: %s is not in Doctrines.csv"), *Def.Id.ToString(), *Pair.Key.ToString())); }
+					}
+				}
+			});
+		}
+	};
+	FWonderDoctrineCheck GWonderDoctrineCheck;
 }
 
 } // namespace XWWonder

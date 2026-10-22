@@ -364,6 +364,7 @@
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/UnlockTexts.csv` | [LAND.Progress](LAND/星位图.md) |
+| `Data/WonderDoctrineEffects.csv` | [LAND.Wonders](LAND/构筑神迹.md) |
 | `Data/WonderLook.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/Wonders.csv` | [LAND.Wonders](LAND/构筑神迹.md) |
 | `Text/Story/00-布告.json` | [BASE.Story](BASE/剧情引擎.md) |

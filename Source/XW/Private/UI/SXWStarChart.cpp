@@ -111,7 +111,7 @@ namespace
 			if (const FImprovementDef* D = XWImprovements::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockImprovement"), TEXT("Yields"), FText::FromString(XWData::FormatYields(D->Yields))); }
 			break;
 		case EUnlockType::Wonder:
-			if (const FWonderDef* D = XWWonder::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockWonder"), TEXT("Yields"), FText::FromString(XWData::FormatYields(D->Yields)), TEXT("Placement"), FText::FromString(D->PlacementText.IsEmpty() ? FString() : XWText::Str(TEXT("StarChart.Semicolon")) + D->PlacementText)); }
+			if (const FWonderDef* D = XWWonder::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = D->PlacementText; }   // 6a 起神迹不挂星位图，这里只防表里还写着
 			break;
 		case EUnlockType::Project:
 			if (const FProjectDef* D = XWProject::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Str(TEXT("StarChart.UnlockProject")); }

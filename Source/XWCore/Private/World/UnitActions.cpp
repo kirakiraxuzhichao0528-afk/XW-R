@@ -244,9 +244,7 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 	const float EraBonus = XWEra::GetCurrentRow(World).ClearYieldBonus;   // 时代表（重做落地 3a，`C1-15`）
 
 	const FUnitActionParams& Params = World.UnitActionParams;
-	// 巨陵（ER-6-9 9-c 重写，文明6 金字塔送建造者、多一次施工）：产出 +50%，只花 1 点移动力
-	const bool bPyramids = XWWonder::CivHas(World, CivHandle, TEXT("Pyramids"));
-	const float Total = (Params.ClearBaseYield + EraBonus) * (bPyramids ? 1.5f : 1.0f);
+	const float Total = Params.ClearBaseYield + EraBonus;
 
 	switch (Action)
 	{
@@ -327,7 +325,7 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 	// ⭐ 2026-09-26：做一次耗尽本回合移动力
 	if (FPerson* Doer = World.GetEntities().FindPerson(PersonHandle))
 	{
-		Doer->MovementLeft = bPyramids ? FMath::Max(0.0f, Doer->MovementLeft - 1.0f) : 0.0f;
+		Doer->MovementLeft = 0.0f;
 	}
 
 	return Outcome;

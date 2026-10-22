@@ -9,14 +9,14 @@
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 29 | 1 | — |
-| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 20 | 0 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 30 | 0 | — |
+| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 21 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 37 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 19 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 22 | 3 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 0 | — |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 6 | 37 | 7 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 37 | 7 |
 
 ## 交叉表
 
@@ -52,7 +52,7 @@
 | [BASE.Stances](BASE/立场.md) |  | 读 |  | 写 |  | 本身·读写 |  |  |  |
 | [BASE.Story](BASE/剧情引擎.md) |  |  |  | 读 | 写 |  |  |  |  |
 | [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  |  | 例外 |
-| [BASE.World](BASE/世界状态.md) |  | 读·旧 | 读 | 写 | 写 | 读 |  | 读 | 例外 |
+| [BASE.World](BASE/世界状态.md) |  | 读 | 读 | 写 | 写 | 读 |  | 读 | 例外 |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身 | 读 |  | 写 |  |  |  |  | 旧 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 读 |  |  | 读 |  |  | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 | 读 | 读 | 读 | 读 |  | 本身 |  | 旧 |
@@ -78,7 +78,7 @@
 | [LAND.Serenity](LAND/民心.md) |  | 读 |  | 写 |  | 读写 |  |  |  |
 | [LAND.TileActions](LAND/地块动作.md) |  |  | 读 |  |  |  |  |  |  |
 | [LAND.Trade](LAND/商路.md) |  | 读 |  | 写 |  |  |  |  |  |
-| [LAND.Wonders](LAND/构筑神迹.md) |  |  |  | 写 |  |  |  |  | 旧 |
+| [LAND.Wonders](LAND/构筑神迹.md) |  | 写 | 读 | 写 |  |  |  |  | 读·旧 |
 | [LAND.Yields](LAND/产出.md) |  |  |  |  |  |  |  |  | 旧 |
 | [OUTER.Pantheon](OUTER/神谱与神的内容.md) |  | 读 |  |  |  |  |  |  |  |
 | [OUTER.Skills](OUTER/术式.md) |  | 读写 | 读 | 读写 |  |  |  | 读 | 读·旧 |

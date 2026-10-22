@@ -1,5 +1,5 @@
 {
- "Name": "yog-5 玩家的城：一次一项、撤下接着造、买东西（玩家介入 A-8）：甲文明改信犹格（由玩家操控），甲城有圣地、城边一格改成沙漠平地。排神祠后再排巨陵被拒（一次只排一项）；造一回合后撤下神祠，排巨陵；队列里排着巨陵时还能用金币买旧日方尖碑；用金币买下巨陵（构筑神迹可买）；再排神祠，进度接着撤下时的",
+ "Name": "yog-5 玩家的城：一次一项、撤下接着造、买东西（玩家介入 A-8）：甲文明改信犹格（由玩家操控），甲城有圣地、城边一格改成沙漠平地。排神祠后再排万门回廊（门之钥的远古神迹）被拒（一次只排一项）；造一回合后撤下神祠，排万门回廊；队列里排着万门回廊时还能用金币买旧日方尖碑；用金币买下万门回廊（构筑神迹可买）；再排神祠，进度接着撤下时的",
  "Systems": ["DRIVE.PlayerInput", "LAND.City"],
  "Civs": 2,
  "CivGods": {
@@ -106,7 +106,7 @@
    "Who": "甲王",
    "Verb": "EnqueueWonder",
    "City": "甲城",
-   "Id": "Pyramids",
+   "Id": "GateCorridor",
    "Tile": [
     6,
     5
@@ -135,7 +135,7 @@
    "Who": "甲王",
    "Verb": "EnqueueWonder",
    "City": "甲城",
-   "Id": "Pyramids",
+   "Id": "GateCorridor",
    "Tile": [
     6,
     5
@@ -158,7 +158,7 @@
    "Who": "甲王",
    "Verb": "Purchase",
    "City": "甲城",
-   "Id": "Pyramids",
+   "Id": "GateCorridor",
    "Tile": [
     6,
     5
@@ -169,7 +169,7 @@
    "Check": "LogHas",
    "Who": "甲王",
    "Verb": "Purchase",
-   "Id": "Pyramids",
+   "Id": "GateCorridor",
    "Ok": true
   },
   {
@@ -177,7 +177,7 @@
    "Who": "甲王",
    "Verb": "Purchase",
    "City": "甲城",
-   "Id": "Pyramids",
+   "Id": "GateCorridor",
    "Tile": [
     6,
     5

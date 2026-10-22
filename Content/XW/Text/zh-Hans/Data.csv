@@ -194,20 +194,6 @@ TypeRelationKinds.SemiDuality.Name,半对偶
 TypeRelationKinds.SuperEgo.Name,超我
 TypeRelationKinds.Supervisee.Name,监督（被督）
 TypeRelationKinds.Supervisor.Name,监督（我督）
-Wonders.GreatBath.Name,洗礼池
-Wonders.GreatBath.Placement,沙漠 / 草原 / 平原上的泛滥平原
-Wonders.Stonehenge.Name,巨石阵
-Wonders.Stonehenge.Placement,草原或平原，邻接石材
-Wonders.HangingGardens.Name,悬圃
-Wonders.HangingGardens.Placement,临河
-Wonders.Etemenanki.Name,通天塔
-Wonders.Etemenanki.Placement,沼泽，或沙漠 / 草原上的泛滥平原
-Wonders.TempleOfArtemis.Name,月狩祠
-Wonders.TempleOfArtemis.Placement,邻接猎人小屋
-Wonders.Pyramids.Name,巨陵
-Wonders.Pyramids.Placement,沙漠（含泛滥平原），不能是丘陵
-Wonders.Oracle.Name,占星台
-Wonders.Oracle.Placement,草原 / 平原 / 冻土上的丘陵
 
 # NaturalWonders.csv
 NaturalWonders.NW.BoneReef.Name,白骸礁
@@ -1069,3 +1055,58 @@ Improvements.SlumberStones.Name,镇眠石圈
 Improvements.StarPlatform.Name,观星石台
 Improvements.SacrificeStone.Name,献祭石台
 Improvements.MoltingNest.Name,蜕壳巢
+# 构筑神迹（第 6 步 6a 占位名）
+Wonders.GateCorridor.Name,万门回廊
+Wonders.GateCorridor.Placement,本城三格内
+Wonders.KeyTower.Name,钥匙高塔
+Wonders.KeyTower.Placement,本城三格内
+Wonders.FinalGate.Name,终途之门
+Wonders.FinalGate.Placement,本城三格内
+Wonders.FloodTemple.Name,涨潮神殿
+Wonders.FloodTemple.Placement,本城三格内
+Wonders.AbyssLighthouse.Name,深海灯塔
+Wonders.AbyssLighthouse.Placement,本城三格内
+Wonders.TideAltar.Name,潮汐祭坛
+Wonders.TideAltar.Placement,本城三格内
+Wonders.UndyingFireTower.Name,不熄火塔
+Wonders.UndyingFireTower.Placement,本城三格内
+Wonders.EmberForge.Name,余烬熔炉
+Wonders.EmberForge.Placement,本城三格内
+Wonders.TorchGallery.Name,炬火长廊
+Wonders.TorchGallery.Placement,本城三格内
+Wonders.GazingStatue.Name,凝视石像
+Wonders.GazingStatue.Placement,本城三格内
+Wonders.StoneEyeTerrace.Name,石瞳高台
+Wonders.StoneEyeTerrace.Placement,本城三格内
+Wonders.SlowTimeCourt.Name,慢时庭院
+Wonders.SlowTimeCourt.Placement,本城三格内
+Wonders.MoltShrine.Name,蜕皮神龛
+Wonders.MoltShrine.Placement,本城三格内
+Wonders.ScaleGallery.Name,鳞甲回廊
+Wonders.ScaleGallery.Placement,本城三格内
+Wonders.RebirthNest.Name,新生之巢
+Wonders.RebirthNest.Placement,本城三格内
+Wonders.DreamSeaPalace.Name,沉梦海殿
+Wonders.DreamSeaPalace.Placement,本城三格内
+Wonders.DreamLibrary.Name,梦境书库
+Wonders.DreamLibrary.Placement,本城三格内
+Wonders.SleepAltar.Name,长眠祭坛
+Wonders.SleepAltar.Placement,本城三格内
+Wonders.FrozenTemple.Name,冰封神殿
+Wonders.FrozenTemple.Placement,本城三格内
+Wonders.TorporCave.Name,蛰伏洞窟
+Wonders.TorporCave.Placement,本城三格内
+Wonders.StillClockTower.Name,静止钟楼
+Wonders.StillClockTower.Placement,本城三格内
+Wonders.GaleShrine.Name,疾风神坛
+Wonders.GaleShrine.Placement,本城三格内
+Wonders.TracelessHunt.Name,无痕猎场
+Wonders.TracelessHunt.Placement,本城三格内
+Wonders.WindTower.Name,风之高塔
+Wonders.WindTower.Placement,本城三格内
+Wonders.YellowSignTheatre.Name,黄印剧场
+Wonders.YellowSignTheatre.Placement,本城三格内
+Wonders.WhisperLibrary.Name,低语书阁
+Wonders.WhisperLibrary.Placement,本城三格内
+Wonders.NamelessStele.Name,无名石碑
+Wonders.NamelessStele.Placement,本城三格内

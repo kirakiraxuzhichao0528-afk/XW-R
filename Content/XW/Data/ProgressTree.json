@@ -84,10 +84,6 @@
 					"id": "Granary"
 				},
 				{
-					"type": "Wonder",
-					"id": "GreatBath"
-				},
-				{
 					"type": "Other",
 					"id": "HarvestFarmBonus"
 				}
@@ -130,10 +126,6 @@
 					"id": "Shrine"
 				},
 				{
-					"type": "Wonder",
-					"id": "Stonehenge"
-				},
-				{
 					"type": "Equipment",
 					"id": "ManaCrystal"
 				}
@@ -151,10 +143,6 @@
 				{
 					"type": "Improvement",
 					"id": "Plantation"
-				},
-				{
-					"type": "Wonder",
-					"id": "HangingGardens"
 				},
 				{
 					"type": "Other",
@@ -184,10 +172,6 @@
 					"id": "Library"
 				},
 				{
-					"type": "Wonder",
-					"id": "Etemenanki"
-				},
-				{
 					"type": "Equipment",
 					"id": "Staff"
 				},
@@ -212,10 +196,6 @@
 				"Tech.AnimalHusbandry"
 			],
 			"unlocks": [
-				{
-					"type": "Wonder",
-					"id": "TempleOfArtemis"
-				},
 				{
 					"type": "Equipment",
 					"id": "Bow"
@@ -249,10 +229,6 @@
 				{
 					"type": "Building",
 					"id": "AncientWalls"
-				},
-				{
-					"type": "Wonder",
-					"id": "Pyramids"
 				},
 				{
 					"type": "Other",
@@ -406,10 +382,6 @@
 				{
 					"type": "Building",
 					"id": "Grove"
-				},
-				{
-					"type": "Wonder",
-					"id": "Oracle"
 				},
 				{
 					"type": "Other",

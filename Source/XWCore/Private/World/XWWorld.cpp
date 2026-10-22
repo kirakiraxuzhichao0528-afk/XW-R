@@ -1754,8 +1754,7 @@ float FXWWorld::ComputeCityHousing(FCityHandle CityHandle) const
 	float Housing = CityData->BaseHousing
 		+ XWModifiers::Apply(*this, FModifierTarget::OfCity(CityHandle), TEXT("Housing"), 0.0f)   // 建筑（3d-3 起走效果骨架）
 		+ Districts.GetCityDistrictHousing(CityHandle, GetMap())
-		+ GetCityImprovementHousing(CityHandle)
-		+ XWWonder::GetCityHousing(*this, CityHandle);   // 构筑神迹（2026-09-26）
+		+ GetCityImprovementHousing(CityHandle);   // 构筑神迹的住房 6a 起走效果骨架（上面那一项）
 
 	return Housing;
 }
@@ -1818,9 +1817,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 
 	// --- 建筑（3d-3 起走效果骨架：`Buildings.csv` 的 Effects，含旧日方尖碑「全城不分心 +1 文化」）---
 	Total += XWModifiers::GetYields(*this, FModifierTarget::OfCity(City));
-
-	// ⭐ 构筑神迹（2026-09-26，ER-6-9）：自带的 + 工作格上的加成
-	Total += XWWonder::GetCityYields(*this, City);
 
 	// --- 保护区建筑给相邻未改良地块的产出（2026-09-26，古林）---
 	//
@@ -2342,7 +2338,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		// ⭐ 外部的增长修正 = **安宁度 × 忠诚度**
 		//    ⚠️ 安宁度那一半受开关管（关着时是 1.0），⭐ 忠诚度那一半一直生效
 		//       —— ⚠️ 但实测忠诚度都在 100（忠诚档），所以当下也是 1.0。
-		float ExternalGrowth = XWWonder::GetGrowthMultiplier(*this, CityHandle);   // 悬圃（2026-09-26）
+		float ExternalGrowth = 1.0f;
 		if (SerenityParams.bEffectsEnabled)
 		{
 			ExternalGrowth *= GetSerenityEffect(XWSerenity::ComputeCityMorale(CityHandle, *this).Level).GrowthMultiplier;   // 民心分档（1e-1）

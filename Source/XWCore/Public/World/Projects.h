@@ -32,6 +32,6 @@ namespace XWProject
 	/** 每回合：持续型换一次、有结果型走一回合；区域或前置建筑没了的项目自动撤下 */
 	XWCORE_API void TickProjects(FXWWorld& World);
 
-	/** 这个文明挂这个项目实际要付多少：有占星台时秘藏神启乘 `FWonderParams::OracleProjectCostMultiplier`（2026-09-26，ER-6-9 · 用户定） */
+	/** 这个文明挂这个项目实际要付多少（2026-09-26，ER-6-9 · 用户定） */
 	XWCORE_API float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def);
 }

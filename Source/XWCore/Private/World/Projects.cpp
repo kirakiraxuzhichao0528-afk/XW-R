@@ -359,11 +359,6 @@ void TickProjects(FXWWorld& World)
 
 float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)
 {
-	// 占星台（9-c 重写）：文明6 神谕让招募伟人便宜 25%，本作换成秘藏神启便宜 25%
-	if (Def.Id == TEXT("HiddenOracle") && XWWonder::CivHas(World, Civ, TEXT("Oracle")))
-	{
-		return Def.CostAmount * World.WonderParams.OracleProjectCostMultiplier;
-	}
 	return Def.CostAmount;
 }
 

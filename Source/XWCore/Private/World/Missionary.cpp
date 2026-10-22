@@ -452,9 +452,7 @@ int32 TickConversion(FXWWorld& World)
 		}
 		if (!HolySite) { continue; }
 
-		// 巨石阵（9-c 重写）：文明6 送大预言家去传信仰，本作对应的就是皈依
-		const float PerTurn = XWWonder::CivHas(World, City->Civilization, TEXT("Stonehenge"))
-			? World.WonderParams.StonehengeConversionFaithPerTurn : World.FaithParams.ConversionFaithPerTurn;
+		const float PerTurn = World.FaithParams.ConversionFaithPerTurn;
 		const TArray<FPersonHandle> Specialists = HolySite->Specialists;   // 名单序 —— 确定性
 		for (FPersonHandle Specialist : Specialists)
 		{

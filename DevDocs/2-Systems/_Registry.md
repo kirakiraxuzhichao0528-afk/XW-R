@@ -67,7 +67,7 @@
 | [LAND.Tile](LAND/地块.md) | 地块 | L1 |  | XWCore: World/WorldMap<br>XWCore: World/TileTypes<br>XWCore: World/TilePalette |  | 保留 | 在跑 |
 | [LAND.TileActions](LAND/地块动作.md) | 地块动作 | L3 | LAND.Improvements | XWCore: World/UnitActions | Params.csv#UnitAction | 删除 | 在跑 |
 | [LAND.Trade](LAND/商路.md) | 商路 | L3 | LAND.Diplomacy | XWCore: World/TradeRoutes | Params.csv#Trade | 保留 | 在跑 |
-| [LAND.Wonders](LAND/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>Params.csv#Wonder | 重做 | 在跑 |
+| [LAND.Wonders](LAND/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>WonderDoctrineEffects.csv<br>Params.csv#Wonder | 重做 | 在跑 |
 | [LAND.Yields](LAND/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields |  | 保留 | 在跑 |
 
 ## YOG · 横2 · 犹格棋局（14）

@@ -308,11 +308,7 @@ namespace
 
 	void Visit(FWonderParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
-		V.Field(TEXT("BorderTilesOnComplete"), P.BorderTilesOnComplete);
 		V.Field(TEXT("LostRaceGoldShare"), P.LostRaceGoldShare);
-		V.Field(TEXT("StonehengeConversionFaithPerTurn"), P.StonehengeConversionFaithPerTurn);
-		V.Field(TEXT("OracleProjectCostMultiplier"), P.OracleProjectCostMultiplier);
 	}
 
 	void Visit(FSkillResearchParams& P, FXWParamVisitor& V)

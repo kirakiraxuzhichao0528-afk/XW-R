@@ -899,11 +899,10 @@ Enum.EWonderResult.AlreadyQueued,本城队列里已经有了
 Enum.EWonderResult.Default,未知原因
 Enum.EWonderResult.InvalidCity,城市无效
 Enum.EWonderResult.NotOwnedByCity,不在本城领土内
-Enum.EWonderResult.NotUnlocked,星位图还没解锁
 Enum.EWonderResult.Ok,可以
 Enum.EWonderResult.TerrainNotAllowed,不合这一座的地形要求
 Enum.EWonderResult.TileOccupied,这一格占不了（内城 / 区域 / 改良 / 神迹 / 水 / 山 / 孤台）
-Enum.EWonderResult.TooFarFromCenter,离内城超过 3 格
+Enum.EWonderResult.TooFarFromCenter,离内城太远
 Enum.EWonderResult.UnknownWonder,没有这座构筑神迹
 
 Enum.EWorldEventKind.AgreementExpired,协议到期
@@ -1030,3 +1029,5 @@ Enum.EReplaceOfficerResult.NoOffice,被换的人没有二、三级职位
 Enum.EReplaceOfficerResult.BadPerson,只能换成本国的成年凡人，不能是君主或他自己
 Enum.EReplaceOfficerResult.NotInCity,三级只能从上级所在的城里挑
 Enum.EReplaceOfficerResult.Default,未知原因
+Enum.EWonderResult.WrongPathway,不是本国主神途径的构筑神迹
+Enum.EWonderResult.EraNotReached,世界还没到这座构筑神迹的时代

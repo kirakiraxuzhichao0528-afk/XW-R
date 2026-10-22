@@ -170,9 +170,6 @@ struct FCitySerenity
 	/** ⭐ 别的城投射过来的（`EffectRange` + `RangedSerenity`） */
 	float FromRanged = 0.0f;
 
-	/** 构筑神迹给的（洗礼池 · 月狩祠，2026-09-26） */
-	float FromWonders = 0.0f;
-
 	/** 万神殿信条给的（安眠 · 暖屋，ER-6-11f b2） */
 
 	/** ⚠️ 这座城要多少才够：`⌈人口 ÷ 2⌉` */
@@ -184,7 +181,7 @@ struct FCitySerenity
 	/** 祈愿「安宁」（玩家介入 D-2b） */
 	float FromRituals = 0.0f;
 
-	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromWonders + FromLandmarks + FromRituals; }
+	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromLandmarks + FromRituals; }
 
 	/** 份额：来源合计 ÷ 需要的量（1 = 刚好够；1e-1 起只用来算每年给市民的喜悦） */
 	float GetShare() const { return Required > 0.0f ? GetTotal() / Required : 0.0f; }

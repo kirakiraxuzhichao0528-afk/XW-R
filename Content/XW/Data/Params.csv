@@ -177,11 +177,7 @@ Treasure,ExploreTurnsNeeded,2,探查要站满几回合
 Treasure,GrottoFailDivinityLoss,10,浅窟判定没过掉多少神性（全部进伤兵池）
 Treasure,BarrowWeight,0.5,陆地藏宝点开类型时古冢的权重（土穴 / 弃村 / 浅窟各 1；远古收尾盘点 R4 用户定减半）
 Treasure,BarrowGuardian,Monster.BarrowWarden,古冢守墓者的物种 Id（Monsters.csv；只在古冢旁出现，巢穴刷不出）
-Wonder,MaxDistanceFromCenter,3,市中心几格内能放
-Wonder,BorderTilesOnComplete,2,建成后本城城界多占几格
 Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）
-Wonder,StonehengeConversionFaithPerTurn,17,巨石阵：皈依神启每回合加的信仰度（没有巨石阵见 Faith.ConversionFaithPerTurn；重做落地 1h 由「3 回合」改来，约 3 回合到 50）
-Wonder,OracleProjectCostMultiplier,0.75,占星台：秘藏神启的价格乘数（便宜 25%）
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
 SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备加值按品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（规格 08：每档 ×1.3）

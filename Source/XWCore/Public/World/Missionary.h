@@ -42,7 +42,7 @@ struct FFaithParams
 	/** 认同牵引（1h，5c 改成乘在加的点数上）：×（1 + 这个 × 对那位神所在文明的认同 ÷ 100） */
 	float PassiveIdentityPull;
 
-	/** 皈依神启（1h）：没信仰的圣地专家每回合对本国主神的信仰度加多少（有巨石阵见 `FWonderParams::StonehengeConversionFaithPerTurn`） */
+	/** 皈依神启（1h）：没信仰的圣地专家每回合对本国主神的信仰度加多少 */
 	float ConversionFaithPerTurn;
 
 	/** 信仰动荡几回合没下令就按迁徙（e-d）；犹格文明的城不设到期（玩家介入 B-b） */
@@ -141,7 +141,7 @@ namespace XWMissionary
 
 	/**
 	 * 皈依神启（2026-09-26；1h 从区域项目挪来、改成信仰度累积）：研出「ConvertFaithless」的文明，城里**没有信仰**的人在圣地当专家，
-	 * 每回合对本国主神的信仰度 + `ConversionFaithPerTurn`（有巨石阵 + `FWonderParams::StonehengeConversionFaithPerTurn`），
+	 * 每回合对本国主神的信仰度 + `ConversionFaithPerTurn`，
 	 * 到 50 且是最高的那位就改信（立场 `XWStances::AddFaith`）。@return 这一回合皈依了几个人
 	 */
 	XWCORE_API int32 TickConversion(FXWWorld& World);

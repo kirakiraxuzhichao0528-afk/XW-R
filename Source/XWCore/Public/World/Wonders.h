@@ -4,23 +4,25 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
-#include "World/YieldTypes.h"
+#include "World/Era.h"
+#include "World/Modifiers.h"
+#include "World/TileTypes.h"
 
 class FXWWorld;
 struct FProductionItem;
 
 /**
- * 构筑神迹（2026-09-26，ER-6-9）—— 文明6 的人造奇观。
- *
- * 「神迹」专指天然奇观（规格 01）；人造的叫构筑神迹（旧 H-130）。规则核对 civilopedia「奇观」概念页：
+ * 构筑神迹（第 6 步 6a 重做，2026-10-22 用户定；系统卡 LAND.Wonders）。
  *
  * | 规则 | 值 |
  * | --- | --- |
- * | 占格 | 占满一整格：不能工作、不能改良、不能放区域、不能建城；地貌资源原样留 |
- * | 位置 | 市中心 3 格内（六边形格距）、本城领土内，外加各自的地形要求 |
- * | 唯一 | 全世界一座；先建成的得。别城在建的同一座撤下：已投生产力一半留给那城队列的下一项、一半折金币进国库（占位，civilopedia 没给数） |
- * | 扩边 | 建成后本城城界立刻多占 2 格 |
- * | 买 | 不能用金币买（生产队列的购买域本来就不含它） |
+ * | 归属 | 每条途径 3 座（远古、古典、蒸汽各一）；只有主神是这条途径的文明能建；每座全世界一座 |
+ * | 时代 | 世界到了那座的时代才能建（不看星位图） |
+ * | 占格 | 占满一整格：不能工作、改良、放区域、建城 |
+ * | 位置 | 离市中心 `SiteRange`（范围表，默认三环）内、本城领土内，外加各自的地形、地貌要求 |
+ * | 抢建 | 别城在建的同一座撤下：已投生产力一半留给那城队列的下一项、一半折金币 |
+ * | 扩边 | 建成后所在城的领土往外整整扩一圈（挨着领土边缘、没有主的格） |
+ * | 作用 | 基本作用 + 按国教现在教义的那一份，都是效果骨架条目，由本模块登记成提供方 |
  *
  * 神迹占哪一格记在 `FWorldMap` 上（`SetConstructedWonder`）；神迹归谁 = 那一格归哪座城。
  */
@@ -30,13 +32,21 @@ struct FWonderDef
 {
 	FName Id;
 	FString DisplayName;
-	/** 文明6 原名 */
-	FString Civ6Name;
+	/** 哪条途径的（只有主神是这条途径的文明能建） */
+	FName Pathway;
+	/** 哪个时代的（世界到了才能建） */
+	EEra Era = EEra::Ancient;
 	float ProductionCost = 0.0f;
-	/** 自带的产出与住房（civilopedia 奇观页「特点」栏）；特殊效果在代码里 */
-	FYields Yields;
-	float Housing = 0.0f;
-	/** 放置要求（给人看的一句话） */
+	/** 离市中心多远能放（`Ranges.csv` 的 Id） */
+	FName SiteRange;
+	/** 地形、地貌要求（空 = 不限） */
+	TArray<ETerrainType> Terrains;
+	TArray<EFeatureType> Features;
+	/** 基本作用（效果骨架条目） */
+	TArray<FModifierEntry> Effects;
+	/** 按国教教义的作用（`WonderDoctrineEffects.csv`：教义 → 条目） */
+	TMap<FName, TArray<FModifierEntry>> DoctrineEffects;
+	/** 放置要求（给人看的一句话，文字表 `Wonders.<Id>.Placement`） */
 	FString PlacementText;
 };
 
@@ -45,13 +55,14 @@ enum class EWonderResult : uint8
 	Ok = 0,
 	UnknownWonder,
 	InvalidCity,
-	NotUnlocked,
+	WrongPathway,        // 不是本国主神途径的神迹
+	EraNotReached,       // 世界还没到这座神迹的时代
 	AlreadyBuilt,        // 世界上已经有这一座了
 	AlreadyQueued,       // 本城队列里已经有了
-	TooFarFromCenter,    // 离市中心超过 3 格
+	TooFarFromCenter,    // 离市中心超出范围
 	NotOwnedByCity,      // 不在本城领土内
 	TileOccupied,        // 市中心 / 区域 / 改良 / 天然神迹 / 别的构筑神迹 / 水 / 山 / 孤台
-	TerrainNotAllowed,   // 不合这一座的地形要求
+	TerrainNotAllowed,   // 不合这一座的地形、地貌要求
 
 	Num
 };
@@ -59,33 +70,19 @@ enum class EWonderResult : uint8
 /** 构筑神迹的可调参数（数值在 `Params.csv` 的 Wonder 段） */
 struct FWonderParams
 {
-	// 数值全在 `Content/XW/Data/Params.csv` 的 Wonder 段（ER-6-10D D-6），这里只有字段与说明
-
-	/** 市中心几格内能放 */
-	int32 MaxDistanceFromCenter;
-
-	/** 建成后本城城界多占几格 */
-	int32 BorderTilesOnComplete;
-
-	/** 被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；civilopedia 没给数，占位） */
+	/** 被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位） */
 	float LostRaceGoldShare;
-
-	/** 巨石阵：皈依神启每回合加的信仰度（没有巨石阵时见 FFaithParams::ConversionFaithPerTurn；重做落地 1h） */
-	float StonehengeConversionFaithPerTurn;
-
-	/** 占星台：秘藏神启的价格乘数（便宜 25%） */
-	float OracleProjectCostMultiplier;
 };
 
 namespace XWWonder
 {
-	/** 内容表（远古 7 座） */
+	/** 内容表（每条途径 3 座） */
 	XWCORE_API const TArray<FWonderDef>& GetAll();
 	XWCORE_API const FWonderDef* Find(FName Id);
 
 	XWCORE_API const TCHAR* GetResultName(EWonderResult Result);
 
-	/** 能不能在这座城的这一格建这一座（含解锁、唯一、位置、地形；不查队列） */
+	/** 能不能在这座城的这一格建这一座（含途径、时代、唯一、位置、地形；不查队列） */
 	XWCORE_API EWonderResult CanPlace(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile);
 
 	/** 本城领土里第一个能放的格（按格序）；没有返回 INDEX_NONE */
@@ -110,20 +107,7 @@ namespace XWWonder
 	/** 这一座现在归哪座城（那一格的主人）；没建或那一格没主返回空 */
 	XWCORE_API FCityHandle GetOwnerCity(const FXWWorld& World, FName Id);
 
+	// 保留：6c 天使晋升（查本国有没有那座构筑神迹）
 	/** 这个文明有没有这一座 */
 	XWCORE_API bool CivHas(const FXWWorld& World, FCivilizationHandle Civ, FName Id);
-
-	// --- 效果（9-b / 9-c）：各系统来问 ----------------------------------------
-
-	/** 这座城从神迹拿到的产出：神迹自带的 + 工作格上的加成（通天塔沼泽 / 泛滥平原、洗礼池泛滥平原） */
-	XWCORE_API FYields GetCityYields(const FXWWorld& World, FCityHandle City);
-
-	/** 这座城从神迹拿到的住房（洗礼池 3 · 悬圃 2 · 月狩祠 3） */
-	XWCORE_API float GetCityHousing(const FXWWorld& World, FCityHandle City);
-
-	/** 增长倍率：本文明有悬圃 ×1.15 */
-	XWCORE_API float GetGrowthMultiplier(const FXWWorld& World, FCityHandle City);
-
-	/** 这座城从神迹拿到的安宁度：洗礼池本城 +1；月狩祠 4 格内本城的营地 / 牧场 / 种植园各 +1 */
-	XWCORE_API float GetCitySerenity(const FXWWorld& World, FCityHandle City);
 }

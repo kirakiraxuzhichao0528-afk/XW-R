@@ -1,10 +1,31 @@
-﻿# 构筑神迹（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；这里只有名字、造价、自带产出 / 住房和给人看的放置要求——放置规则与特殊效果在代码里（World/Wonders.cpp），加新行要同时补代码
-# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
-Id,Civ6Name,ProductionCost,Yields,Housing
-GreatBath,大浴场,180,,3
-Stonehenge,巨石阵,180,Faith 2,
-HangingGardens,空中花园,180,,2
-Etemenanki,埃特曼安吉神庙,220,Science 2,
-TempleOfArtemis,阿耳忒弥斯神庙,180,Food 4,3
-Pyramids,金字塔,220,Culture 2,
-Oracle,神谕,290,Culture 1 · Faith 1,
+﻿# 构筑神迹（第 6 步 6a 重做，2026-10-22 用户定；规则见 DevDocs/2-Systems/LAND/构筑神迹.md）：每条途径 3 座，远古、古典、蒸汽各一座；只有主神是这条途径的文明能建，世界到了那个时代才能建，每座全世界一座
+# Pathway：途径 Id；Era：Ancient / Classical / Steam；SiteRange：离市中心多远能放（Ranges.csv 的 Id）；Terrains / Features：地形、地貌要求（空 = 不限，写法同改良表）
+# Effects：基本作用，效果骨架写法（XWModifiers::ParseEntries，C0-14）——城的条目给所在城，文明的给全国，人的给本国人；按国教教义的那份在 WonderDoctrineEffects.csv。名字是占位（构筑神迹卡），作用 6b 填；造价占位
+Id,Pathway,Era,ProductionCost,SiteRange,Terrains,Features,Effects
+GateCorridor,Path.Yog,Ancient,180,Hex3,,,
+KeyTower,Path.Yog,Classical,300,Hex3,,,
+FinalGate,Path.Yog,Steam,450,Hex3,,,
+FloodTemple,Path.Deep,Ancient,180,Hex3,,,
+AbyssLighthouse,Path.Deep,Classical,300,Hex3,,,
+TideAltar,Path.Deep,Steam,450,Hex3,,,
+UndyingFireTower,Path.Ember,Ancient,180,Hex3,,,
+EmberForge,Path.Ember,Classical,300,Hex3,,,
+TorchGallery,Path.Ember,Steam,450,Hex3,,,
+GazingStatue,Path.Gaze,Ancient,180,Hex3,,,
+StoneEyeTerrace,Path.Gaze,Classical,300,Hex3,,,
+SlowTimeCourt,Path.Gaze,Steam,450,Hex3,,,
+MoltShrine,Path.Scale,Ancient,180,Hex3,,,
+ScaleGallery,Path.Scale,Classical,300,Hex3,,,
+RebirthNest,Path.Scale,Steam,450,Hex3,,,
+DreamSeaPalace,Path.Slumber,Ancient,180,Hex3,,,
+DreamLibrary,Path.Slumber,Classical,300,Hex3,,,
+SleepAltar,Path.Slumber,Steam,450,Hex3,,,
+FrozenTemple,Path.Torpor,Ancient,180,Hex3,,,
+TorporCave,Path.Torpor,Classical,300,Hex3,,,
+StillClockTower,Path.Torpor,Steam,450,Hex3,,,
+GaleShrine,Path.Wind,Ancient,180,Hex3,,,
+TracelessHunt,Path.Wind,Classical,300,Hex3,,,
+WindTower,Path.Wind,Steam,450,Hex3,,,
+YellowSignTheatre,Path.Yellow,Ancient,180,Hex3,,,
+WhisperLibrary,Path.Yellow,Classical,300,Hex3,,,
+NamelessStele,Path.Yellow,Steam,450,Hex3,,,

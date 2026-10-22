@@ -892,7 +892,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		const FCitySerenity Am = XWSerenity::ComputeCitySerenity(Handle, World);
 		Out.Morale.Add(XWText::Str(TEXT("CityPanel.MoraleAmenitiesHead")));
 		Out.Morale.Add(TEXT("  ") + XWText::Fmt(TEXT("CityPanel.MoraleAmenities"), TEXT("Luxuries"), XWText::Num(Am.FromLuxuries, 1), TEXT("Buildings"), XWText::Num(Am.FromBuildings, 1), TEXT("Ranged"), XWText::Num(Am.FromRanged, 1),
-			TEXT("Wonders"), XWText::Num(Am.FromWonders, 1), TEXT("Landmarks"), XWText::Num(Am.FromLandmarks, 1), TEXT("Rituals"), XWText::Num(Am.FromRituals, 1)));
+			TEXT("Landmarks"), XWText::Num(Am.FromLandmarks, 1), TEXT("Rituals"), XWText::Num(Am.FromRituals, 1)));
 		Out.Morale.Add(TEXT("  ") + XWText::Fmt(TEXT("CityPanel.MoraleJoy"), TEXT("Total"), XWText::Num(Am.GetTotal(), 1), TEXT("Required"), XWText::Num(Am.Required, 1),
 			TEXT("Joy"), XWText::Num(Am.GetShare() * World.SerenityParams.JoyPerAmenityShare, 1)));
 		const FCityCare Care = XWLoyalty::GetCityCare(Handle, World);

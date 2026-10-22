@@ -803,11 +803,10 @@ Enum.EWonderResult.AlreadyQueued,この都市の予約にすでにある
 Enum.EWonderResult.Default,不明な理由
 Enum.EWonderResult.InvalidCity,都市が無効
 Enum.EWonderResult.NotOwnedByCity,この都市の領土内ではない
-Enum.EWonderResult.NotUnlocked,星位図でまだ解放されていない
 Enum.EWonderResult.Ok,可能
 Enum.EWonderResult.TerrainNotAllowed,この神跡の地形条件に合わない
 Enum.EWonderResult.TileOccupied,このマスは使えない（内郭 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
-Enum.EWonderResult.TooFarFromCenter,内郭から 3 マスより遠い
+Enum.EWonderResult.TooFarFromCenter,内郭から遠すぎる
 Enum.EWonderResult.UnknownWonder,その構築神跡はない
 Enum.EWorldEventKind.AgreementExpired,協定の期限切れ
 Enum.EWorldEventKind.Attacked,攻撃された
@@ -929,3 +928,5 @@ Enum.EReplaceOfficerResult.NoOffice,交代される人は二・三級の役職�
 Enum.EReplaceOfficerResult.BadPerson,自国の成年の凡人だけ、君主や本人は不可
 Enum.EReplaceOfficerResult.NotInCity,三級は上役のいる都市からしか選べない
 Enum.EReplaceOfficerResult.Default,不明な理由
+Enum.EWonderResult.WrongPathway,自国の主神の道の構築神跡ではない
+Enum.EWonderResult.EraNotReached,世界がまだこの構築神跡の時代に達していない

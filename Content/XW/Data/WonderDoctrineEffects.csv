@@ -1,0 +1,2 @@
+﻿# 构筑神迹按国教教义的作用（第 6 步，用户定甲：每座神迹 × 每种教义各写一条）：Wonder 是 Wonders.csv 的 Id，Doctrine 是 Doctrines.csv 的 Id；Effects 写法同 Wonders.csv。国教现在的教义（最强那一派）是哪种，就给哪一条；主教派换了跟着换。6b 填
+Wonder,Doctrine,Effects
