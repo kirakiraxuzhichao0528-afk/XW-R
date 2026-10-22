@@ -34,7 +34,7 @@
 | Q-101 | 效果目录里人的「每回合回复神性」`DivinityRegen` 没有任何读的地方（5c 核对教义代价时发现；人的神性回复现在只看城的 `DivinityRecovery`），要么接上、要么删 | 待定 | [BASE.Effects](../2-Systems/BASE/效果.md) | (重做落地 5c，2026-10-21) |
 | Q-107 | 效果目录里没有任何数据提供的效果（2026-10-22 文档补同步核对）：传教的 `PassiveWeight` | `PassiveRadius` | [BASE.Effects](../2-Systems/BASE/效果.md) | `MissionTurns` · `PreachKeepProgress` · `OwnGodPassivePct`（原来的教义 5c 后没了）；`BuyCostPct` · `TilePurchasePct` · `UpkeepPct` · `UpkeepFree` · `OutputWastePct` · `ExperiencePct` · `PersonVision` · `TileYield.Divinity` · `YieldMult.*` 七项 · `SpecialistYield.*` 六项；用户定先留着，第 6 步收尾跑 find_unused 时一起定删留 · 待定 |
 
-## LAND · 横1 · 地块循环（30）
+## LAND · 横1 · 地块循环（29）
 
 | 编号 | 标题 | 状态 | 卡片 | 备注 |
 | --- | --- | --- | --- | --- |
@@ -46,7 +46,6 @@
 | Q-020 | 特色区域的作用整个换掉，新内容待设计（并入原 Q-038 途径的特色区域） | 待设计 | [LAND.Districts](../2-Systems/LAND/区域与建筑.md) | (旧 H-95 · H-60) |
 | Q-022 | 剧院广场的传颂点数原本接忠诚度；忠诚度已改成倒戈（关系网络的立场），要改接 | 待设计 | [LAND.Districts](../2-Systems/LAND/区域与建筑.md) | (旧 H-114) |
 | Q-023 | 王城（原政府广场）的作用随新政体（组织与职位）重定；原「每栋 +1 城主加值」 | 待设计 | [LAND.Districts](../2-Systems/LAND/区域与建筑.md) | (旧 H-116) |
-| Q-027 | 产出修正 `FYieldModifier`（「出身影响干活」的前置） | 待定 | [LAND.Yields](../2-Systems/LAND/产出.md) | (旧 H-14) |
 | Q-052 | 交易里「人」这一项没做（人质、投奔），牵动途径、信仰、忠诚、继承 | 待设计 | [LAND.Diplomacy](../2-Systems/LAND/外交.md) | (旧 H-153) |
 | Q-053 | 真人使者与间谍：要「人在外国城里、不算市民」的新状态 | 待设计 | [LAND.Diplomacy](../2-Systems/LAND/外交.md) | (旧 H-154) |
 | Q-064 | 职位空缺期间要不要额外惩罚、城主被俘 / 城破时怎么办，随政体的组织与职位一起定（原「玩家与 AI 的树有什么不同」作废：犹格文明也走政体） | 待设计 | [LAND.Governor](../2-Systems/LAND/王与城主.md) | (旧 H-99) |
