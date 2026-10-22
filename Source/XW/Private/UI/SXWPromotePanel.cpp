@@ -223,6 +223,11 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		Card.Title = XWText::Fmt(TEXT("PromotePanel.SkillTitle"), TEXT("Skill"), FText::FromString(S->Name), TEXT("Kind"), FText::FromString(Kind));
 		Card.Detail = S->Effect;
 		Card.bSelected = S->Id == State.GodSkill;
+		if (const FPerson* Holder = World.GetEntities().FindPerson(XWSequence::GetGodSkillHolder(World, S->Id)))   // 一人一条（5j）
+		{
+			Card.bTaken = true;
+			Card.Holder = Holder->Name;
+		}
 		Out.Skills.Add(Card);
 	}
 
@@ -253,7 +258,7 @@ FString XWPromotePanel::Describe(const FXWPromoteData& D)
 	S += TEXT("\n") + D.Need;
 	for (int32 I = 0; I < D.Picks.Num(); ++I) { S += FString::Printf(TEXT("\npick %d: %s%s"), I, *D.Picks[I].Label, I == D.OpenSlot ? TEXT(" *open") : TEXT("")); }
 	for (int32 I = 0; I < D.Options.Num(); ++I) { S += FString::Printf(TEXT("\n    (%d) %s"), I, *D.Options[I].Label); }
-	for (int32 I = 0; I < D.Skills.Num(); ++I) { S += FString::Printf(TEXT("\nskill[%d]%s %s: %s"), I, D.Skills[I].bSelected ? TEXT("*") : TEXT(""), *D.Skills[I].Title, *D.Skills[I].Detail); }
+	for (int32 I = 0; I < D.Skills.Num(); ++I) { S += FString::Printf(TEXT("\nskill[%d]%s%s %s: %s"), I, D.Skills[I].bSelected ? TEXT("*") : TEXT(""), D.Skills[I].bTaken ? *(TEXT(" taken by ") + D.Skills[I].Holder) : TEXT(""), *D.Skills[I].Title, *D.Skills[I].Detail); }
 	S += TEXT("\n") + D.Preview;
 	S += D.bCanPromote ? FString(TEXT("\npromote: on")) : TEXT("\npromote: off: ") + D.Why;
 	return S;
@@ -389,10 +394,11 @@ void SXWPromotePanel::Rebuild()
 				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 				[
 					SNew(SVerticalBox)
-					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(C.bSelected ? XWColors::GoldHi : XWColors::Paper) ]
+					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(C.bSelected ? XWColors::GoldHi : C.bTaken ? XWColors::PaperDim : XWColors::Paper) ]
 					+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(C.Detail)).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim).AutoWrapText(true) ]
 				]
-				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ Button(C.bSelected ? XWText::Get(TEXT("PromotePanel.Picked")) : XWText::Get(TEXT("PromotePanel.Pick")), 2, I, true, C.bSelected, EXWButtonKind::ListItem) ]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ Button(C.bSelected ? XWText::Get(TEXT("PromotePanel.Picked")) : XWText::Get(TEXT("PromotePanel.Pick")), 2, I, !C.bTaken, C.bSelected, EXWButtonKind::ListItem,
+					C.bTaken ? XWText::Fmt(TEXT("PromotePanel.TakenBy"), TEXT("Holder"), FText::FromString(C.Holder)) : FString()) ]
 			]
 		];
 	}

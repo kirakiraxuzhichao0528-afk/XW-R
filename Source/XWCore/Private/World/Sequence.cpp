@@ -68,6 +68,7 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::WrongAppeasementKind: return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongAppeasementKind"));
 	case EBreakthroughResult::PromotionFailed:   return XWText::Ptr(TEXT("Enum.EBreakthroughResult.PromotionFailed"));
 	case EBreakthroughResult::WrongGodSkill:     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongGodSkill"));
+	case EBreakthroughResult::GodSkillTaken:     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.GodSkillTaken"));
 	case EBreakthroughResult::NotServed:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotServed"));
 	case EBreakthroughResult::NotGazed:          return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotGazed"));
 	case EBreakthroughResult::GazerNotBelieved:  return XWText::Ptr(TEXT("Enum.EBreakthroughResult.GazerNotBelieved"));
@@ -377,6 +378,20 @@ namespace
 	}
 }
 
+FPersonHandle GetGodSkillHolder(const FXWWorld& World, FName GodSkill)
+{
+	FPersonHandle Found;
+	if (GodSkill.IsNone()) { return Found; }
+	World.GetEntities().ForEachPerson([&Found, GodSkill](FPersonHandle H, const FPerson& P)
+	{
+		if (!Found.IsSet() && P.Rank >= ESequenceRank::Bishop)
+		{
+			for (int32 S = 0; S < FPerson::SkillSlotCount; ++S) { if (P.SkillSlots[S] == GodSkill) { Found = H; break; } }
+		}
+	});
+	return Found;
+}
+
 FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
@@ -387,6 +402,8 @@ FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway
 	float BestScore = -1.0f;
 	for (const FNeutralSkillDef* S : Skills)
 	{
+		const FPersonHandle Holder = GetGodSkillHolder(World, S->Id);
+		if (Holder.IsSet() && Holder != Person) { continue; }   // 有人持有的不挑（5j）
 		float Score = 0.0f;   // 吃的那项属性的有效值；什么都不吃的按四维平均
 		const EScalingAttribute Scale = EatenAttribute(S->Id);
 		if (Scale != EScalingAttribute::None) { Score = P->GetEffectiveAttribute((EAttribute)((int32)Scale - 1)); }
@@ -473,6 +490,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	if (Trial != ETrial::Num && !Person->PassedTrials.Contains((uint8)Trial)) { return EBreakthroughResult::TrialNotPassed; }
 	if (!HasQuotaOnPathway(World, Pathway, Target)) { return EBreakthroughResult::QuotaFull; }
 	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && XWSignatureSkills::GetGodSkillPathway(GodSkill) != Pathway) { return EBreakthroughResult::WrongGodSkill; }   // 主教时选本途径的（3c-2c）；别的阶传了也不看
+	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && GetGodSkillHolder(World, GodSkill).IsSet()) { return EBreakthroughResult::GodSkillTaken; }   // 一人一条（5j）
 	return EBreakthroughResult::Ok;
 }
 

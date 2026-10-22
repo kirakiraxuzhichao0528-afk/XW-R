@@ -914,3 +914,4 @@ Enum.EConvertSiteResult.NoChurch,まだ国教がない
 Enum.EConvertSiteResult.NothingToConvert,この都市に別の教義の建築はない
 Enum.EConvertSiteResult.AlreadyConverting,すでに改築中
 Enum.EConvertSiteResult.Default,不明な理由
+Enum.EBreakthroughResult.GodSkillTaken,この神賜はすでに持ち主がいる

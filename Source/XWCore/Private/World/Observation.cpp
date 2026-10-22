@@ -616,7 +616,7 @@ namespace
 			Parts.bListed = true;
 			TArray<const FNeutralSkillDef*> GodSkills;
 			XWSignatureSkills::GetGodSkills(World.GetPathwayOf(Handle), GodSkills);
-			for (const FNeutralSkillDef* Def : GodSkills) { Parts.GodSkills.Add(Def->Id); }
+			for (const FNeutralSkillDef* Def : GodSkills) { if (!XWSequence::GetGodSkillHolder(World, Def->Id).IsSet()) { Parts.GodSkills.Add(Def->Id); } }   // 有人持有的不列（5j）
 			TArray<FItemHandle> Stored;
 			XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P.Civilization), Stored);
 			for (FItemHandle H : Stored)

@@ -40,6 +40,9 @@ struct FXWPromoteSkillCard
 	FString Title;
 	FString Detail;
 	bool bSelected = false;
+	/** 已被别人持有（5j：神赐一人一条）：卡变灰、不能选，Holder 写持有人 */
+	bool bTaken = false;
+	FString Holder;
 };
 
 /** 晋升弹窗的内容（玩家介入 E-6b）：由 `XWPromotePanel::Build` 按世界与状态现算 */

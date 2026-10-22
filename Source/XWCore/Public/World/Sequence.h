@@ -89,6 +89,7 @@ enum class EBreakthroughResult : uint8
 	NotServed,          // 侍奉不够：在圣地当专家的累计回合不到序列表写的数（司祭，3c-2c）
 	NotGazed,           // 没被主信的神注视过（主教，3c-2c）
 	GazerNotBelieved,   // 被别的神注视过，但主信的不是那位：要先改信（主教，3c-2c）
+	GodSkillTaken,      // 这条神赐已经有人持有（同途径的主教及以上一人一条，第 5 步 5j 用户定）
 
 	Num
 };
@@ -216,6 +217,12 @@ namespace XWSequence
 
 	/** 规则 AI 替他挑一条神赐（用户定乙：按四维）：本途径 9 条（含领域，4e-3）里，按这条吃的属性（内层指令也数，伤害攻击吃力量、策略吃智力；4e-3 用户定乙）取他的有效值最高的；什么都不吃的按四维平均；一样按弹窗顺序 */
 	XWCORE_API FName PickGodSkillFor(const FXWWorld& World, FPersonHandle Person, FName Pathway);
+
+	/**
+	 * 谁持有这条神赐（第 5 步 5j 用户定：神赐一人一条）：活着的、序列主教及以上、槽里有这一条的人；没有返回空。
+	 * 每条途径主教及以上合计 9 人、神赐正好 9 条，所以总有空着的；持有人死了或改信掉回司祭（卸下神赐）就空出来
+	 */
+	XWCORE_API FPersonHandle GetGodSkillHolder(const FXWWorld& World, FName GodSkill);
 
 	/**
 	 * 吃安抚物晋升能不能做（重做落地 3c / 3c-2c）。现在开放到主教；天使、准神挂到第 6 步以后（报 NotOpenYet）。

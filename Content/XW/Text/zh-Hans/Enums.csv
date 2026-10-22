@@ -1015,3 +1015,4 @@ Enum.EConvertSiteResult.NoChurch,还没有国教
 Enum.EConvertSiteResult.NothingToConvert,这座城没有别种教义的建筑
 Enum.EConvertSiteResult.AlreadyConverting,已经在改建了
 Enum.EConvertSiteResult.Default,未知原因
+Enum.EBreakthroughResult.GodSkillTaken,这条神赐已经有人持有
