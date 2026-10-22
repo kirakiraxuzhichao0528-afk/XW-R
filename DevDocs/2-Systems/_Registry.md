@@ -52,7 +52,7 @@
 | [LAND.Districts](LAND/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/GodSpecials | Buildings.csv<br>Districts.csv<br>Params.csv#District | 重做 | 在跑 |
 | [LAND.Family](LAND/家族.md) | 家族 | L3 |  | XWCore: World/Family | Params.csv#Family | 重做 | 部分 |
 | [LAND.Government](LAND/政体.md) | 政体 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Params.csv#Regime | 重做 | 部分 |
-| [LAND.Governor](LAND/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor<br>XWCore: World/Offices |  | 重做 | 在跑 |
+| [LAND.Governor](LAND/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor<br>XWCore: World/Offices |  | 保留 | 在跑 |
 | [LAND.Improvements](LAND/改良.md) | 改良 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving<br>XWCore: World/Placement | Improvements.csv | 重做 | 在跑 |
 | [LAND.Landmarks](LAND/神迹.md) | 神迹 | L1 |  | XWCore: World/LandmarkTypes<br>XWCore: World/LandmarkContent | NaturalWonders.csv<br>Params.csv#Landmark | 保留 | 在跑 |
 | [LAND.Loyalty](LAND/倒戈.md) | 倒戈 | L3 | LAND.City | XWCore: World/Loyalty | Params.csv#Loyalty | 保留 | 部分 |
@@ -79,7 +79,7 @@
 | [YOG.DivineState](YOG/神的状态.md) | 神的状态 | L3 | YOG.Gods | XWCore: World/DivineState |  | 重做 | 在跑 |
 | [YOG.Divinity](YOG/神性流动.md) | 神性流动 | L2 |  | XWCore: World/DivinityFlow |  | 保留 | 在跑 |
 | [YOG.DoctrineSites](YOG/教义场所.md) | 教义场所 | L3 | YOG.Religion | XWCore: World/DoctrineSites | Params.csv#Church | 保留 | 在跑 |
-| [YOG.Faith](YOG/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 重做 | 在跑 |
+| [YOG.Faith](YOG/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 在跑 |
 | [YOG.Gaze](YOG/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
 | [YOG.Gods](YOG/神.md) | 神 | L1 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry |  | 保留 | 在跑 |
 | [YOG.Oracles](YOG/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
@@ -99,7 +99,7 @@
 | [AGENT.Obedience](AGENT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 保留 | 在跑 |
 | [AGENT.Protagonist](AGENT/主角能力.md) | 主角能力 | L3 |  | XWCore: World/ProtagonistAbilities | ProtagonistAbilities.csv<br>Protagonist.json | 保留 | 在跑 |
 | [AGENT.Rituals](AGENT/仪式献祭.md) | 仪式献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 重做 | 在跑 |
-| [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv | 重做 | 在跑 |
+| [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable<br>XWCore: World/Mutations | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv<br>Mutations.csv | 重做 | 在跑 |
 | [AGENT.Treasure](AGENT/挖宝.md) | 挖宝 | L3 |  | XWCore: World/Treasure | Params.csv#Treasure | 删除 | 在跑 |
 | [AGENT.Trials](AGENT/神迹闯关.md) | 神迹闯关 | L3 |  | XWCore: World/LandmarkTrials | LandmarkTrialRewards.csv<br>Params.csv#LandmarkTrial | 删除 | 在跑 |
 | [AGENT.Truth](AGENT/真理问答.md) | 真理问答 | L3 | AGENT.Protagonist | XWCore: World/ProtagonistTruth | TruthQuestions.csv | 删除 | 在跑 |

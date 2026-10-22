@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（35）
+## 重做（33）
 
 - [AGENT.Equipment](AGENT/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Exploration](AGENT/探索.md) 探索 · 未做
@@ -26,7 +26,6 @@
 - [LAND.Districts](LAND/区域与建筑.md) 区域与建筑 · 在跑
 - [LAND.Family](LAND/家族.md) 家族 · 部分
 - [LAND.Government](LAND/政体.md) 政体 · 部分
-- [LAND.Governor](LAND/王与城主.md) 王与城主 · 在跑
 - [LAND.Improvements](LAND/改良.md) 改良 · 在跑
 - [LAND.Monsters](LAND/怪物.md) 怪物 · 在跑
 - [LAND.Production](LAND/生产.md) 生产 · 在跑
@@ -36,7 +35,6 @@
 - [YOG.CivBirth](YOG/文明诞生.md) 文明诞生 · 在跑
 - [YOG.Clamor](YOG/响动.md) 响动 · 在跑
 - [YOG.DivineState](YOG/神的状态.md) 神的状态 · 在跑
-- [YOG.Faith](YOG/信仰与传教.md) 信仰与传教 · 在跑
 - [YOG.Gaze](YOG/神注视.md) 神注视 · 部分
 - [YOG.Oracles](YOG/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
@@ -58,7 +56,7 @@
 
 （无）
 
-## 保留（47）
+## 保留（49）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
@@ -91,6 +89,7 @@
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
 - [LAND.City](LAND/城市.md) 城市 · 在跑
+- [LAND.Governor](LAND/王与城主.md) 王与城主 · 在跑
 - [LAND.Landmarks](LAND/神迹.md) 神迹 · 在跑
 - [LAND.Loyalty](LAND/倒戈.md) 倒戈 · 部分
 - [LAND.MapGen](LAND/地图生成.md) 地图生成 · 在跑
@@ -104,6 +103,7 @@
 - [OUTER.Pathways](OUTER/途径.md) 途径 · 在跑
 - [YOG.Divinity](YOG/神性流动.md) 神性流动 · 在跑
 - [YOG.DoctrineSites](YOG/教义场所.md) 教义场所 · 在跑
+- [YOG.Faith](YOG/信仰与传教.md) 信仰与传教 · 在跑
 - [YOG.Gods](YOG/神.md) 神 · 在跑
 - [YOG.Reason](YOG/理性池.md) 理性池 · 在跑
 - [YOG.YogStart](YOG/犹格开局.md) 犹格开局 · 在跑

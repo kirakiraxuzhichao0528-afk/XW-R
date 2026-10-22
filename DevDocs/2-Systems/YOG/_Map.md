@@ -39,7 +39,6 @@ flowchart LR
   class YOG_CivBirth redo
   class YOG_Clamor redo
   class YOG_DivineState redo
-  class YOG_Faith redo
   class YOG_Gaze redo
   class YOG_Oracles redo
   class YOG_OuterGods redo
