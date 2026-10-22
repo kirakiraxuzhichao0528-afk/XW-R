@@ -108,6 +108,8 @@ struct FDefectionPoll
 {
 	FCivilizationHandle LeaningTo;
 	float Share = 0.0f;
+	/** 合起来投时有几座城（1 = 只有这座；5k 封建、贵族按领地） */
+	int32 Cities = 1;
 };
 
 namespace XWLoyalty

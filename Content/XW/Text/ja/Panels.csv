@@ -604,3 +604,4 @@ PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
 PolicyPanel.MethodChosen,「{Name}」を選択済み
 PolicyPanel.MethodNone,まだ選べる方略・聖訓がない（聖訓はまず国教を立てる必要がある）
 PromotePanel.TakenBy,{Holder}が持っている
+CityPanel.MoralePollTerritory,領地の {Cities} 都市でまとめて投票し、まとめて寝返る

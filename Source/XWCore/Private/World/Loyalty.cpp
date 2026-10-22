@@ -8,6 +8,8 @@
 #include "World/Diplomacy.h"
 #include "World/Governor.h"
 #include "World/Offices.h"
+#include "World/Regime.h"
+#include "World/Territory.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
@@ -261,44 +263,102 @@ FCityCare GetCityCare(FCityHandle CityHandle, const FXWWorld& World)
 	return Care;
 }
 
+namespace
+{
+	/** 一座城自己投（按本国政体：城主占比、主信本国主神的市民的票重，5k）；各国得票（占全城的比例）。Voters = 投票的人数（含城主） */
+	void TallyCity(FCityHandle CityHandle, const FXWWorld& World, TMap<FCivilizationHandle, float>& Votes, int32& OutVoters)
+	{
+		OutVoters = 0;
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || !City->Civilization.IsSet()) { return; }
+		const FCivilizationHandle Own = City->Civilization;
+		const FPersonHandle King = World.GetRulerOf(Own);
+		const FRegimeDef* Polity = XWRegime::GetCurrent(World, Own, ERegimeKind::Polity);
+		const FCivilization* OwnCiv = World.GetEntities().FindCivilization(Own);
+		const float FaithWeight = Polity ? Polity->DefectFaithWeight : 1.0f;
+
+		// 城主（在任才算，出城的不算；主角例外，见 `IsGovernorPresent`）
+		const FPerson* Governor = XWGovernor::IsGovernorPresent(CityHandle, World) ? World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City)) : nullptr;
+		if (Governor && (Governor->IsMonster() || Governor->Civilization != Own)) { Governor = nullptr; }
+
+		TArray<FPersonHandle> Voters;   // 市民，不含城主
+		float WeightSum = 0.0f;
+		auto WeightOf = [&World, OwnCiv, FaithWeight](const FPerson& P) { return OwnCiv && OwnCiv->PrimaryGod.IsSet() && P.MainGod == OwnCiv->PrimaryGod ? FaithWeight : 1.0f; };   // 神授：主信本国主神的一票算 1.25
+		for (FPersonHandle H : City->Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || P->Civilization != Own || (Governor && H == XWGovernor::GetGovernor(World, *City))) { continue; }
+			Voters.Add(H);
+			WeightSum += WeightOf(*P);
+		}
+		const float BaseShare = Polity && Polity->DefectGovernorShare >= 0.0f ? Polity->DefectGovernorShare : World.LoyaltyParams.GovernorShare;
+		const float GovernorShare = Governor ? (Voters.IsEmpty() ? 1.0f : BaseShare) : 0.0f;
+		OutVoters = Voters.Num() + (Governor ? 1 : 0);
+
+		auto Cast = [&World, &Votes, Own, King](FPersonHandle H, const FPerson& P, float Weight)
+		{
+			FCivilizationHandle To;
+			if (GetLean(World, H, P, Own, King, To) == ELean::Leaning) { Votes.FindOrAdd(To) += Weight; }
+		};
+		if (Governor) { Cast(XWGovernor::GetGovernor(World, *City), *Governor, GovernorShare); }
+		for (FPersonHandle H : Voters)
+		{
+			const FPerson& P = *World.GetEntities().FindPerson(H);
+			Cast(H, P, WeightSum > 0.0f ? (1.0f - GovernorShare) * WeightOf(P) / WeightSum : 0.0f);
+		}
+	}
+
+	/** 得票最多的那国（同票取编号小的） */
+	void PickTop(const TMap<FCivilizationHandle, float>& Votes, FDefectionPoll& Out)
+	{
+		TArray<FCivilizationHandle> Keys;
+		Votes.GetKeys(Keys);
+		Keys.Sort([](FCivilizationHandle A, FCivilizationHandle B) { return A.Index < B.Index; });   // 同票取编号小的
+		for (FCivilizationHandle C : Keys)
+		{
+			if (Votes[C] > Out.Share) { Out.Share = Votes[C]; Out.LeaningTo = C; }
+		}
+	}
+
+	/** 只看这一座城（不合领地；「不分心」用） */
+	FDefectionPoll PollCity(FCityHandle CityHandle, const FXWWorld& World)
+	{
+		FDefectionPoll Out;
+		TMap<FCivilizationHandle, float> Votes;
+		int32 Voters = 0;
+		TallyCity(CityHandle, World, Votes, Voters);
+		PickTop(Votes, Out);
+		return Out;
+	}
+}
+
 FDefectionPoll Poll(FCityHandle CityHandle, const FXWWorld& World)
 {
 	FDefectionPoll Out;
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || !City->Civilization.IsSet()) { return Out; }
-	const FCivilizationHandle Own = City->Civilization;
-	const FPersonHandle King = World.GetRulerOf(Own);
-
-	// 城主（在任才算，出城的不算；主角例外，见 `IsGovernorPresent`）
-	const FPerson* Governor = XWGovernor::IsGovernorPresent(CityHandle, World) ? World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City)) : nullptr;
-	if (Governor && (Governor->IsMonster() || Governor->Civilization != Own)) { Governor = nullptr; }
-
-	TArray<FPersonHandle> Voters;   // 市民，不含城主
-	for (FPersonHandle H : City->Citizens)
+	const FRegimeDef* Polity = XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity);
+	TArray<FCityHandle> Group = { CityHandle };
+	if (Polity && Polity->bDefectTerritory)   // 封建、贵族：同一片领地的本国城合起来投一次，按投票人数加权（5k）
 	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || P->IsMonster() || P->Civilization != Own || (Governor && H == XWGovernor::GetGovernor(World, *City))) { continue; }
-		Voters.Add(H);
+		TArray<FCityHandle> Shared;
+		XWTerritory::GetSharedTerritory(World, CityHandle, Shared);
+		for (FCityHandle C : Shared) { const FCity* O = World.GetCities().Find(C); if (O && O->Civilization == City->Civilization) { Group.AddUnique(C); } }
+		Group.Sort([](FCityHandle A, FCityHandle B) { return A.Index < B.Index; });
 	}
-	const float GovernorShare = Governor ? (Voters.IsEmpty() ? 1.0f : World.LoyaltyParams.GovernorShare) : 0.0f;
-	const float Each = Voters.IsEmpty() ? 0.0f : (1.0f - GovernorShare) / (float)Voters.Num();
-
-	TMap<FCivilizationHandle, float> Votes;
-	auto Cast = [&World, &Votes, Own, King](FPersonHandle H, const FPerson& P, float Weight)
+	TMap<FCivilizationHandle, float> Total;
+	int32 TotalVoters = 0;
+	for (FCityHandle C : Group)
 	{
-		FCivilizationHandle To;
-		if (GetLean(World, H, P, Own, King, To) == ELean::Leaning) { Votes.FindOrAdd(To) += Weight; }
-	};
-	if (Governor) { Cast(XWGovernor::GetGovernor(World, *City), *Governor, GovernorShare); }
-	for (FPersonHandle H : Voters) { Cast(H, *World.GetEntities().FindPerson(H), Each); }
-
-	TArray<FCivilizationHandle> Keys;
-	Votes.GetKeys(Keys);
-	Keys.Sort([](FCivilizationHandle A, FCivilizationHandle B) { return A.Index < B.Index; });   // 同票取编号小的
-	for (FCivilizationHandle C : Keys)
-	{
-		if (Votes[C] > Out.Share) { Out.Share = Votes[C]; Out.LeaningTo = C; }
+		TMap<FCivilizationHandle, float> Votes;
+		int32 Voters = 0;
+		TallyCity(C, World, Votes, Voters);
+		for (const TPair<FCivilizationHandle, float>& V : Votes) { Total.FindOrAdd(V.Key) += V.Value * (float)Voters; }
+		TotalVoters += Voters;
 	}
+	if (TotalVoters > 0) { for (TPair<FCivilizationHandle, float>& V : Total) { V.Value /= (float)TotalVoters; } }
+	PickTop(Total, Out);
+	Out.Cities = Group.Num();
 	return Out;
 }
 
@@ -435,7 +495,7 @@ namespace
 	/** 效果骨架的条件「不分心」：全城没有人倒向别国（旧日方尖碑 +1 文化；3d-3 由建筑表的 CultureWhenUndivided 改来） */
 	bool LoyaltyCondUndivided(const FXWWorld& World, const FModifierTarget& Target, FName)
 	{
-		return Target.City.IsSet() && Poll(Target.City, World).Share <= 0.0f;
+		return Target.City.IsSet() && PollCity(Target.City, World).Share <= 0.0f;
 	}
 	FXWModifierConditionRegistrar GLoyaltyUndivided(TEXT("Undivided"), &LoyaltyCondUndivided, ModifierRangeBit(EModifierScope::City), false);
 }

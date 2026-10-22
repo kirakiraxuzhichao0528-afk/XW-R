@@ -902,6 +902,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		Out.Morale.Add(LeanTo
 			? XWText::Fmt(TEXT("CityPanel.MoralePoll"), TEXT("Civ"), FText::FromString(LeanTo->Name), TEXT("Share"), XWText::Num(Poll.Share * 100.0f), TEXT("Line"), XWText::Num(World.LoyaltyParams.DefectThreshold * 100.0f))
 			: XWText::Str(TEXT("CityPanel.MoraleNoPoll")));
+		if (Poll.Cities > 1) { Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoralePollTerritory"), TEXT("Cities"), XWText::Int(Poll.Cities))); }   // 封建、贵族：领地合起来投（5k）
 		const FCityGarrison G = XWLoyalty::GetGarrison(Handle, World);
 		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleGarrison"), TEXT("People"), XWText::Int(G.People), TEXT("Leaning"), XWText::Int(G.Leaning), TEXT("Resisters"), XWText::Int(G.Resisters),
 			TEXT("Strength"), XWText::Num(G.Strength, 1), TEXT("Yield"), XWText::Num(FMath::Max(0.0f, 1.0f - World.LoyaltyParams.ResistYieldPenalty * G.GetResistShare()) * 100.0f)));

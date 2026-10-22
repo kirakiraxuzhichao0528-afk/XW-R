@@ -614,3 +614,4 @@ PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}
 PolicyPanel.MethodChosen,已选「{Name}」
 PolicyPanel.MethodNone,还没有能选的方略或圣训（圣训要先立了国教）
 PromotePanel.TakenBy,已被{Holder}持有
+CityPanel.MoralePollTerritory,领地里 {Cities} 座城合起来投、一起倒戈

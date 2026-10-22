@@ -73,6 +73,11 @@ struct FRegimeDef
 	/** 方略按城记：每位家主给自己的领地选，只作用于他的领地（世袭贵族制，5i 用户定） */
 	bool bCityMethods = false;
 
+	/** 倒戈投票（5k 用户定）：城主占的比例（< 0 = 用 Params 的默认）、主信本国主神的市民一票算几票、同一片领地合起来投 */
+	float DefectGovernorShare = -1.0f;
+	float DefectFaithWeight = 1.0f;
+	bool bDefectTerritory = false;
+
 	/** 显示名（文字表 `Regimes.<Id>.Name`）与一句话说明（`Regimes.<Id>.Summary`） */
 	FString DisplayName;
 	FString Summary;
