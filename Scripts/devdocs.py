@@ -17,6 +17,7 @@ import argparse
 import csv
 import fnmatch
 import json
+import os
 import re
 import subprocess
 import sys
@@ -463,6 +464,61 @@ def backbone_usage(cards):
     return usage
 
 
+# 正文核对（2026-10-22 文档补同步 S8）：卡片正文里点名的代码标识符、数据表、场景要在仓库里找得到。
+# 只认像代码的写法，避免把中文说明误报：带 `::` 的、F / E / XW 打头的大驼峰、.csv / .json 文件名。
+# 同一行写了「原 / 删 / 取代 / 作废 / 改名 / 旧」的是在说历史，不查。都只报警告，不拦提交。
+BODY_ID_RE = re.compile(r'^(?:[A-Za-z_]\w*::[A-Za-z_]\w*(?:::\w+)*|(?:F|E|XW)[A-Z][A-Za-z0-9]+|[\w.-]+\.(?:csv|json))$')
+HISTORY_RE = re.compile(r'原|删|取代|作废|改名|旧')
+SCENARIO_RE = re.compile(r'^[a-z0-9]{1,6}(?:-[a-z0-9]{1,4}){1,3}-[^\s`]*[\u4e00-\u9fff][^\s`]*$')
+
+
+def repo_blob():
+    """代码（含注释）、数据表、文字表、脚本拼成一段，供正文核对用"""
+    parts = []
+    for base, pats in ((SOURCE, ('*.h', '*.cpp', '*.cs')), (CONTENT_XW, ('*.csv', '*.json')), (ROOT / 'Scripts', ('*.py',))):
+        if base.exists():
+            for pat in pats:
+                for f in base.rglob(pat):
+                    try:
+                        parts.append(f.read_text(encoding='utf-8-sig', errors='ignore'))
+                    except OSError:
+                        pass
+    return '\n'.join(parts)
+
+
+def check_body_refs(cards, rep):
+    blob = repo_blob()
+    files = {f.name for base in (CONTENT, SOURCE, ROOT / 'Saved' / 'XW') if base.exists() for f in base.rglob('*') if f.is_file()}
+    scen_dir = CONTENT_XW / 'Data' / 'Scenarios'
+    scenarios = [f.stem for f in scen_dir.glob('*.json')] if scen_dir.exists() else []
+    canon = sorted((DOCS / '1-Canon').glob('*.md')) if (DOCS / '1-Canon').exists() else []
+    targets = [(rel(c.path), c.body) for c in cards] + [(rel(p), read_text(p)) for p in canon]
+    for where, body in targets:
+        missing, bad_scen = set(), set()
+        for line in body.splitlines():
+            if HISTORY_RE.search(line):
+                continue
+            for tok in re.findall(r'`([^`\n]+)`', line):
+                tok = tok.strip()
+                if SCENARIO_RE.match(tok):
+                    if not any(s.startswith(tok) for s in scenarios):
+                        bad_scen.add(tok)
+                    continue
+                for part in re.split(r'[\s/,|()=<>+]+', tok):
+                    part = part.strip('.:;#*')
+                    if not BODY_ID_RE.match(part):
+                        continue
+                    if part.endswith(('.csv', '.json')):
+                        if Path(part).name not in files:
+                            missing.add(part)
+                    elif part not in blob and part.split('::')[-1] not in blob:
+                        missing.add(part)
+        if missing:
+            rep.warn(where, f'正文写的 {", ".join(sorted(missing))} 在代码与数据里找不到：改了名或删了就改卡')
+        if bad_scen:
+            rep.warn(where, f'正文写的场景 {", ".join(sorted(bad_scen))} 不存在')
+
+
 def check_backbones(cards, usage, rep):
     bone_ids = {c.id for c in cards if c.kind == 'BONE'}
     system_ids = {c.id for c in cards if c.kind == 'system'}
@@ -471,6 +527,14 @@ def check_backbones(cards, usage, rep):
             for eid in b.get('exempt'):
                 if eid not in system_ids:
                     rep.error(rel(b.path), f'exempt「{eid}」不是已有的系统卡')
+    # legacy 里的旧数在代码里已经没有了：该从骨架卡删掉（2026-10-22 S8；KeepByRank、GetGrowthMultiplier 删了几天卡上还挂着）
+    units = source_units()
+    code = '\n'.join(strip_comments(read_text(ROOT / f)) for fs in units.values() for f in fs)
+    for b in cards:
+        if b.kind == 'BONE':
+            for tok in b.get('legacy'):
+                if not re.search(r'(?<![A-Za-z0-9_])' + re.escape(tok), code):
+                    rep.warn(rel(b.path), f'legacy「{tok}」在代码里已经没有了，从卡头和「旧数」一行删掉')
     for c in cards:
         if c.kind != 'system':
             continue
@@ -1025,8 +1089,22 @@ def gen_issues(issues, here):
         out.append(f'\n## {line} · {LINE_NAMES[line]}（{len(groups[line])}）\n\n| 编号 | 标题 | 状态 | 卡片 | 备注 |\n| --- | --- | --- | --- | --- |\n')
         for i in sorted(groups[line], key=lambda i: i['num']):
             c = i['card']
-            out.append(f'| Q-{i["num"]:03d} | {i["title"]} | {i["status"]} | [{c.id}]({link(c, here)}) | {i["note"]} |\n')
+            title, note = rebase_links(i['title'], c.path, here), rebase_links(i['note'], c.path, here)
+            out.append(f'| Q-{i["num"]:03d} | {title} | {i["status"]} | [{c.id}]({link(c, here)}) | {note} |\n')
     return ''.join(out)
+
+
+def rebase_links(text, src, here):
+    """卡片里的相对链接是相对卡片所在目录的，搬进生成文件要改成相对 here（2026-10-22 S8：_Issues.md 里两条坏链接）"""
+    def fix(m):
+        target = m.group(2)
+        if re.match(r'^[a-z]+:|^#', target):
+            return m.group(0)
+        path, _, frag = target.partition('#')
+        absolute = (Path(src).parent / path).resolve()
+        new = Path(os.path.relpath(absolute, Path(here).resolve().parent)).as_posix()
+        return f'[{m.group(1)}]({new}{"#" + frag if frag else ""})'
+    return re.sub(r'\[([^\]]*)\]\(([^)\s]+)\)', fix, text)
 
 
 def generated(cards, claims, unclaimed, units, issues, cp, usage):
@@ -1129,6 +1207,7 @@ def main():
         return 0
     check_backbones(cards, usage, rep)
     check_redo_flags(cards, rep)
+    check_body_refs(cards, rep)
 
     outputs = generated(cards, claims, unclaimed, units, issues, cp, usage)
     stale = []
