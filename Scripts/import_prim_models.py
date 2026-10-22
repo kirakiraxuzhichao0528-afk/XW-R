@@ -3,7 +3,7 @@
 Source: ArtGen/three/*.glb
 Dest:   /Game/XW/Prim/Meshes/<名字> · /Game/XW/Prim/Materials/M_XWPrimVC
 材质：顶点色取色、平涂受光；顶点色 A = 0 的面自发光（熔岩），乘 EmissiveBoost。
-⚠️ glb 走 Interchange，不能用 AssetTools.import_asset_tasks（无界面的命令行里会断言崩溃，见 import_kaykit_voxel_tiles.py）。
+⚠️ glb 走 Interchange，不能用 AssetTools.import_asset_tasks（无界面的命令行里会断言崩溃）。
 每个模型打一行 XW_PRIM_BOUNDS，MapDecor.csv、WonderLook.csv 按它挑缩放。
 
 UnrealEditor-Cmd.exe XW.uproject -ExecutePythonScript="E:/epic/XW/Scripts/import_prim_models.py" -unattended -nopause
