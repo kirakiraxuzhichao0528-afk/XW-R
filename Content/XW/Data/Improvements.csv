@@ -22,10 +22,6 @@ HunterCamp,Gold 2 · Food 1,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory 
 YellowFlowerField,Gold 2 · Culture 1,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Tier.I,Path.Yellow,Plantation,,,
 # 教义的特色改良（第 5 步 5j，用户定）：不限个数，靠地形与位置条件限住（目标平均每城 2~4 格能建，开发命令 XW.Church.PlaceStats 核对）
 SlumberStones,Faith 1,,Tundra,Forest | Rainforest | Marsh | None,,Forest | Rainforest | Marsh,,,-1,,,,,,,Faith | Doctrine | Tier.I,,,Watch,MinCenter:2 ; Spaced,Stance:Dread +1
-OfferingAltar,Food 1 · Faith 1,,Grassland | Plains,,,,,,,,,,,,,Faith | Doctrine | Tier.I,,,Offering,NearImprovement:Farm+Pasture+FishingBoats ; Spaced,Stance:Awe +1
-SummoningCircle,Production 1 · Faith 1,,,None,,,,,,,,,,,,Faith | Doctrine | Tier.I,,,Binding,NearDistrict:HolySite ; Spaced,Stance:Awe -1 ; Craft:Craft.Rite +1
 StarPlatform,Science 1,,,None | Floodplains | VolcanicSoil | Marsh,,,,,,,,,,,,Faith | Doctrine | Tier.I,,,Stargazing,High ; Spaced,Craft:Craft.Scholarship +1
-ListeningSpring,Faith 2,,,,,,,,,,,,,,,Faith | Doctrine | Tier.I,,,Oracle,River | Lake | NearDistrict:HolySite ; Spaced,Stance:Awe +1 ; Gaze +1
-PenitentCamp,Faith 1,,Desert | Tundra | Snow | Plains,,,,,,,,,,,,,Faith | Doctrine | Tier.I,,,Fervor,Border ; Spaced,Faith +1 ; Mood:Anger +1
 SacrificeStone,Divinity 1,,,,,,,,-2,,,,,,,Faith | Doctrine | Tier.I,,,Return,Sea | Lake | Low ; Spaced,Mood:Despair +1
 MoltingNest,Food 1 · Divinity 1,,,,,,,,,,,,,,,Faith | Doctrine | Tier.I,,,Metamorphosis,MaxCenter:2 ; Wet ; Spaced,Mood:Grief +1

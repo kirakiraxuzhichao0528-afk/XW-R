@@ -193,23 +193,6 @@ bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 Til
 			const int32 D = World.GetGrid().GetDistance(TileIndex, City->CenterTile);
 			return K == TEXT("MinCenter") ? D >= P.Number : D <= P.Number;
 		}
-		if (K == TEXT("NearDistrict"))
-		{
-			return AnyAround([&](int32 T)
-			{
-				const FDistrict* Di = World.GetDistricts().Find(World.GetDistricts().GetDistrictAt(T));
-				return Di && P.Names.Contains(FName(GetDistrictTypeId(Di->Type)));
-			});
-		}
-		if (K == TEXT("NearImprovement"))
-		{
-			return AnyAround([&](int32 T)
-			{
-				const FImprovementId Imp = World.GetMap().GetTile(T).Improvement;
-				return Imp.IsValid() && P.Names.ContainsByPredicate([Imp](FName N) { return XWImprovements::IsKind(Imp, N); });
-			});
-		}
-		if (K == TEXT("River")) { return Here.RiverEdges != 0; }
 		if (K == TEXT("Lake")) { return AnyAround([&](int32 T) { return IsTerrain(T, ETerrainType::Lake, ETerrainType::Lake); }); }
 		if (K == TEXT("Sea")) { return AnyAround([&](int32 T) { return IsTerrain(T, ETerrainType::Coast, ETerrainType::Ocean); }); }
 		if (K == TEXT("High") || K == TEXT("Low"))   // 高低差（台地层）：只比陆地邻格
@@ -223,14 +206,6 @@ bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 Til
 				bHigher |= Tier > HereTier;
 			}
 			return K == TEXT("High") ? (bLower && !bHigher) : (bHigher && !bLower);
-		}
-		if (K == TEXT("Border"))
-		{
-			return City && AnyAround([&](int32 T)
-			{
-				const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T));
-				return !Owner || Owner->Civilization != City->Civilization;
-			});
 		}
 		if (K == TEXT("Wet"))
 		{

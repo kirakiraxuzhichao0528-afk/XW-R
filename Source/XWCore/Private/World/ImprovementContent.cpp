@@ -30,12 +30,11 @@ namespace
 
 	/**
 	 * 位置条件（5j）：`A ; B | C` = A 而且（B 或者 C）。条件：MinCenter:N / MaxCenter:N 离所在城的市中心至少 / 至多 N 格 ·
-	 * NearDistrict:<区域> · NearImprovement:<改良>+<改良> 挨着 · River 临河 · Lake 临湖 · Sea 临海 · High 高处 · Low 低处 ·
-	 * Border 领土边缘 · Wet 湿地（沼泽、雨林、泛滥平原，或临水的平地）· Spaced 不挨着同一种
+	 * Lake 临湖 · Sea 临海 · High 高处 · Low 低处 · Wet 湿地（沼泽、雨林、泛滥平原，或临水的平地）· Spaced 不挨着同一种
 	 */
 	bool ParsePlacement(const FString& Text, TArray<TArray<FImprovementPlacement>>& Out, FString& OutError)
 	{
-		static const TArray<FString> Plain = { TEXT("River"), TEXT("Lake"), TEXT("Sea"), TEXT("High"), TEXT("Low"), TEXT("Border"), TEXT("Wet"), TEXT("Spaced") };
+		static const TArray<FString> Plain = { TEXT("Lake"), TEXT("Sea"), TEXT("High"), TEXT("Low"), TEXT("Wet"), TEXT("Spaced") };
 		TArray<FString> Groups;
 		Text.ParseIntoArray(Groups, TEXT(";"));
 		for (const FString& G : Groups)
@@ -55,13 +54,6 @@ namespace
 				{
 					if (!Arg.IsNumeric()) { OutError = A + TEXT(": write a number of tiles"); return false; }
 					P.Number = FCString::Atoi(*Arg);
-				}
-				else if (Kind == TEXT("NearDistrict") || Kind == TEXT("NearImprovement"))
-				{
-					TArray<FString> Names;
-					Arg.ParseIntoArray(Names, TEXT("+"));
-					for (const FString& N : Names) { P.Names.Add(FName(*N.TrimStartAndEnd())); }
-					if (P.Names.Num() == 0) { OutError = A + TEXT(": name the district / improvement"); return false; }
 				}
 				else if (!Plain.Contains(Kind)) { OutError = A + TEXT(": unknown placement condition"); return false; }
 				Group.Add(P);

@@ -60,8 +60,6 @@ struct FImprovementTechBonus
 struct FImprovementPlacement
 {
 	FName Kind;
-	/** 区域、改良的 Id（`NearDistrict` / `NearImprovement`，后者可以写几种，用 + 连） */
-	TArray<FName> Names;
 	/** 格数（`MinCenter` / `MaxCenter`） */
 	int32 Number = 0;
 };

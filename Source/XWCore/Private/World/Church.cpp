@@ -36,8 +36,6 @@ namespace
 	{
 		FName Id;
 		TArray<FModifierEntry> Effects;        // 国教的加成
-		TArray<FModifierEntry> HeadCityEffects; // 最强那一派的一级所在的城另加（神言）
-		float HeadlessScale = 1.0f;            // 最强那一派没有一级时国教加成乘几（神言 0.5）
 		EPreachWho Preach = EPreachWho::Leaders;
 		FString Tier1By;                       // 一级看什么
 		FString Tier2By;                       // 二级怎么来
@@ -67,7 +65,7 @@ namespace
 	{
 		TArray<FDoctrineDef> Defs;
 		{
-			static const TArray<FString> Required = { TEXT("Id"), TEXT("Effects"), TEXT("HeadCityEffects"), TEXT("HeadlessScale"), TEXT("Preach"), TEXT("Tier1By"), TEXT("Tier2By"), TEXT("Tier2Max") };
+			static const TArray<FString> Required = { TEXT("Id"), TEXT("Effects"), TEXT("Preach"), TEXT("Tier1By"), TEXT("Tier2By"), TEXT("Tier2Max") };
 			FXWCsvTable T;
 			XWData::LoadCsv(TEXT("Doctrines.csv"), Required, T, OutErrors);
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -75,16 +73,14 @@ namespace
 				FDoctrineDef D;
 				D.Id = FName(*T.Get(Row, T.FindColumn(TEXT("Id"))));
 				ParseEffects(T, Row, TEXT("Effects"), D.Effects, OutErrors);
-				ParseEffects(T, Row, TEXT("HeadCityEffects"), D.HeadCityEffects, OutErrors);
-				XWData::ParseFloat(T, Row, T.FindColumn(TEXT("HeadlessScale")), D.HeadlessScale, OutErrors);
 				const FString Preach = T.Get(Row, T.FindColumn(TEXT("Preach")));
 				D.Preach = Preach == TEXT("None") ? EPreachWho::None : Preach == TEXT("All") ? EPreachWho::All : EPreachWho::Leaders;
 				if (Preach != TEXT("None") && Preach != TEXT("All") && Preach != TEXT("Leaders")) { OutErrors.Add(T.Where(Row, TEXT("Preach")) + TEXT(" must be None / Leaders / All")); }
 				D.Tier1By = T.Get(Row, T.FindColumn(TEXT("Tier1By")));
 				D.Tier2By = T.Get(Row, T.FindColumn(TEXT("Tier2By")));
 				XWData::ParseInt(T, Row, T.FindColumn(TEXT("Tier2Max")), D.Tier2Max, OutErrors);
-				static const TArray<FString> Tier2Kinds = { TEXT("Pick"), TEXT("HolySite"), TEXT("Intelligence"), TEXT("Faith"), TEXT("Promoted") };
-				if (!Tier2Kinds.Contains(D.Tier2By) && !D.Tier2By.StartsWith(TEXT("Reading:"))) { OutErrors.Add(T.Where(Row, TEXT("Tier2By")) + TEXT(" must be Pick / HolySite / Intelligence / Faith / Promoted / Reading:<X>")); }
+				static const TArray<FString> Tier2Kinds = { TEXT("Pick"), TEXT("Intelligence"), TEXT("Promoted") };
+				if (!Tier2Kinds.Contains(D.Tier2By) && !D.Tier2By.StartsWith(TEXT("Reading:"))) { OutErrors.Add(T.Where(Row, TEXT("Tier2By")) + TEXT(" must be Pick / Intelligence / Promoted / Reading:<X>")); }
 				if ((D.Tier2By == TEXT("Pick")) != (D.Tier2Max > 0)) { OutErrors.Add(T.Where(Row, TEXT("Tier2Max")) + TEXT(" set it (and only it) when the head picks tier 2 (Tier2By = Pick)")); }
 				if (D.Id.IsNone() || Defs.ContainsByPredicate([&D](const FDoctrineDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
 				Defs.Add(MoveTemp(D));
@@ -146,9 +142,8 @@ namespace
 		return Doctrines().FindByPredicate([Id](const FDoctrineDef& D) { return D.Id == Id; });
 	}
 
-	/** 信仰度、被注视：直接读关系网络（不经立场、神注视，免得教会被王与城主、政体读时绕成环） */
+	/** 信仰度：直接读关系网络（不经立场，免得教会被王与城主、政体读时绕成环） */
 	float FaithOf(const FXWWorld& World, FPersonHandle H, FGodHandle God) { return God.IsSet() ? XWNetwork::Get(World, FNetNode::Of(H), TEXT("Faith"), FNetNode::Of(God)) : 0.0f; }
-	bool GazedBy(const FXWWorld& World, FGodHandle God, FPersonHandle H) { return XWNetwork::HasLabel(World, FNetNode::Of(God), TEXT("Gazed"), FNetNode::Of(H)); }
 
 	/** 欲望读数由神注视登记 */
 	FReadingSource& ReadingSource() { static FReadingSource Fn = nullptr; return Fn; }
@@ -228,14 +223,11 @@ namespace
 		if (Kind == TEXT("Faith")) { return FaithOf(World, H, God); }
 		if (Kind == TEXT("Rank")) { return (float)P.Rank; }
 		if (Kind == TEXT("Promoted")) { return P.Rank != ESequenceRank::Mortal ? 1.0f : 0.0f; }
-		if (Kind == TEXT("Gazed")) { return GazedBy(World, God, H) ? 1.0f : 0.0f; }
-		if (Kind == TEXT("Gaze")) { return XWNetwork::Get(World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(H)); }
 		if (Kind == TEXT("Attr"))
 		{
 			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { if (Name == GetAttributeId((EAttribute)A)) { return P.GetEffectiveAttribute((EAttribute)A); } }
 		}
-		if (Kind == TEXT("Craft")) { return (float)XWInterests::GetProficiency(World, H, FName(*Name)); }   // 技艺熟练（窥星读学术、役神读仪式，5j 用户定甲）
-		if (Kind == TEXT("RankIntelligence")) { return (float)P.Rank * 100.0f + P.GetEffectiveAttribute(EAttribute::Intelligence); }   // 序列优先，同序列比智力
+		if (Kind == TEXT("Craft")) { return (float)XWInterests::GetProficiency(World, H, FName(*Name)); }   // 技艺熟练（窥星读学术，5j 用户定甲）
 		return 0.0f;
 	}
 
@@ -263,7 +255,7 @@ namespace
 		return C ? FindSect(World, C->Pathway, C->Doctrine) : INDEX_NONE;
 	}
 
-	/** 某一派的两级：一级按教义的 Tier1By 挑分最高的（神言：没被注视的人不算）；二级按 Tier2By */
+	/** 某一派的两级：一级按教义的 Tier1By 挑分最高的；二级按 Tier2By */
 	void TickTiers(FXWWorld& World, int32 Sect, const FDoctrineDef& D, FGodHandle God)
 	{
 		const FChurchParams& P = Params();
@@ -274,7 +266,6 @@ namespace
 		for (FPersonHandle H : Members)
 		{
 			const FPerson* Pe = World.GetEntities().FindPerson(H);
-			if (D.Tier1By == TEXT("Gaze") && !GazedBy(World, God, H)) { continue; }
 			const float S = ReadSum(World, H, *Pe, God, D.Tier1By);
 			if (S > Best) { Best = S; Head = H; }
 		}
@@ -292,7 +283,6 @@ namespace
 				for (FPersonHandle H : Members)
 				{
 					if (H == Head || Aides.Contains(H)) { continue; }
-					if (D.Tier2By == TEXT("HolySite") && !World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
 					const float S = Opinion(World, Head, H);
 					if (S > PickS) { PickS = S; Pick = H; }
 				}
@@ -307,9 +297,7 @@ namespace
 				const FPerson* Pe = World.GetEntities().FindPerson(H);
 				if (H == Head || !Pe) { continue; }
 				bool bOk = false;
-				if (D.Tier2By == TEXT("HolySite")) { const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(H); const FDistrict* Di = World.GetDistricts().Find(Post); bOk = Di && Di->Type == EDistrictType::HolySite; }
-				else if (D.Tier2By == TEXT("Intelligence")) { bOk = Pe->GetEffectiveAttribute(EAttribute::Intelligence) >= P.Tier2IntelligenceLine; }
-				else if (D.Tier2By == TEXT("Faith")) { bOk = FaithOf(World, H, God) >= P.Tier2FaithLine; }
+				if (D.Tier2By == TEXT("Intelligence")) { bOk = Pe->GetEffectiveAttribute(EAttribute::Intelligence) >= P.Tier2IntelligenceLine; }
 				else if (D.Tier2By == TEXT("Promoted")) { bOk = Pe->Rank != ESequenceRank::Mortal; }
 				else if (D.Tier2By.StartsWith(TEXT("Reading:"))) { bOk = ReadSum(World, H, *Pe, God, D.Tier2By) >= P.Tier2ReadingLine; }
 				if (bOk) { Aides.Add(H); }
@@ -323,7 +311,7 @@ namespace
 		}
 	}
 
-	/** 国教的加成（5j）：读一格、一座城、一个文明、一个人时，交出所属文明国教现在的教义（最强那一派）的条目；神言另给最强那一派一级所在的城 */
+	/** 国教的加成（5j）：读一格、一座城、一个文明、一个人时，交出所属文明国教现在的教义（最强那一派）的条目 */
 	void ProvideChurch(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
 	{
 		FCivilizationHandle Civ;
@@ -339,38 +327,19 @@ namespace
 		const FNetOrganization* C = Org(World, Church);
 		const FDoctrineDef* D = C ? FindDoctrine(C->Doctrine) : nullptr;
 		if (!D) { return; }
-		const int32 Sect = StrongestSect(World, Church);
-		TArray<FPersonHandle> Heads;
-		if (Sect != INDEX_NONE) { Holders(World, Sect, SectHeadKind, Heads); }
-		const float Scale = Heads.Num() > 0 ? 1.0f : D->HeadlessScale;
-		auto Emit = [&](const TArray<FModifierEntry>& List, float Mult)
+		for (const FModifierEntry& E : D->Effects)
 		{
-			for (const FModifierEntry& E : List)
-			{
-				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
-				if (!Effect || Effect->Scope != Target.Scope) { continue; }
-				FModifierHit& Hit = Out.AddDefaulted_GetRef();
-				Hit.SourceKind = TEXT("Church");
-				Hit.SourceId = D->Id;
-				Hit.SourceName = D->DisplayName;
-				Hit.Entry = E;
-				Hit.Entry.Value *= Mult;
-			}
-		};
-		Emit(D->Effects, Scale);
-		if (Target.Scope == EModifierScope::City && Heads.Num() > 0 && World.GetCities().GetCityOf(Heads[0]) == Target.City) { Emit(D->HeadCityEffects, 1.0f); }
+			const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+			if (!Effect || Effect->Scope != Target.Scope) { continue; }
+			FModifierHit& Hit = Out.AddDefaulted_GetRef();
+			Hit.SourceKind = TEXT("Church");
+			Hit.SourceId = D->Id;
+			Hit.SourceName = D->DisplayName;
+			Hit.Entry = E;
+		}
 	}
 
 	FXWModifierProviderRegistrar GChurchProvider(&ProvideChurch);
-
-	/** 条件「信仰度至少 N」（人：对他主信的神；狂信的国教加成用） */
-	bool CondFaithDegree(const FXWWorld& World, const FModifierTarget& S, FName Name)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(S.Person);
-		return P && P->MainGod.IsSet() && FaithOf(World, S.Person, P->MainGod) >= FCString::Atof(*Name.ToString());
-	}
-	bool CheckNumberName(FName Name) { return Name.ToString().IsNumeric(); }
-	FXWModifierConditionRegistrar GFaithDegree(TEXT("FaithDegreeAtLeast"), &CondFaithDegree, ModifierRangeBit(EModifierScope::Person), true, &CheckNumberName);
 
 	/** 君主：直接读关系网络的职守「君主」（不经王与城主，免得职位 ↔ 教会互相调用） */
 	FPersonHandle Monarch(const FXWWorld& World, FCivilizationHandle Civ) { return XWNetwork::FindHolder(World, TEXT("Rules"), FNetNode::Of(Civ)).AsPerson(); }

@@ -38,10 +38,6 @@ LordsCastle,CityCenter,,WallReductionBonus +5 | >Territory ; Yield.Production +1
 NobleManor,CityCenter,,IdentityPerYear +2 | >Territory ; Yield.Gold +1 | >Territory,,,120,,,,,Domain | Tier.II,Domain,Polity.Nobility,,,
 # 教义的特色建筑（第 5 步 5j，用户定）：圣地的宗教格，一座城只有一栋，只能建国教现在教义的那一种（SlotFor = 教义）；主教派换了，2 回合改建成新教义的那一种（不花金币）
 QuietChapel,HolySite,,Yield.Faith 2 ; Serenity 1,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Watch,,,Stance:Dread +3 ; Mood:Terror +2
-OfferingHall,HolySite,,Yield.Faith 2 ; Yield.Gold 1,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Offering,,,Stance:Awe +3
-GrimoireLibrary,HolySite,,SkillResearchPoints 1,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Binding,,,Stance:Awe -3 ; Craft:Craft.Rite +3
 StarTower,HolySite,,Yield.Science 2,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Stargazing,,,Craft:Craft.Scholarship +3
-OracleHall,HolySite,,Yield.Faith 3,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Oracle,,,Stance:Awe +2 ; Gaze +2
-PreachingHall,HolySite,,Yield.Faith 3,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Fervor,,,Faith +3 ; Mood:Anger +2
 WelcomingAltar,HolySite,,Yield.Divinity 2 ; Serenity -1,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Return,,,Mood:Despair +2 ; Mood:Anger +2
 MoltingPool,HolySite,,Yield.Divinity 2,,,120,1,,,,Faith | Doctrine | Tier.I,Religion,Metamorphosis,,,Mood:Grief +3

@@ -431,6 +431,5 @@ Church,AffinityThreshold,30,教义倾向分过这条线才算倾向（5j 用户�
 Church,SwitchMargin,15,已在派里的人，别的教义的倾向高出这么多才改投（5j 用户定）
 Church,SectMinMembers,3,同一教会倾向同一教义的满几人才成派，不足就散（5j 用户定）
 Church,Tier2IntelligenceLine,30,窥星派的二级：智力到这条线
-Church,Tier2FaithLine,80,狂信派的二级：信仰度到这条线
 Church,Tier2ReadingLine,50,迎归派的二级：绝望或愤怒的读数到这条线
 Church,SiteConvertTurns,2,教义建筑改建成国教现在教义的那一种要几回合（不花金币，5j 用户定）

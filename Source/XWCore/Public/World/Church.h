@@ -17,7 +17,7 @@ class FXWWorld;
  * | 教会 | 一位神一个教会（关系网络的组织，种类 Church，`Pathway` 记神的途径），跨国；文明立的教会是它的国教（`StateChurchOf` 教会 → 文明） |
  * | 立教会 | 每年年头：研完「盟约」、本国人对主神的信仰度合计 ≥ `FoundFaith`、这位神还没有教会 |
  * | 成员 | 主信是这位神的人都入这个教会（`ChurchMember`） |
- * | 教派 | 成员按八种教义的倾向分（`DoctrineAffinity.csv`，只读关系网络已有的数）挑最高的，过门槛才算倾向；同一教会倾向同一教义的满 `SectMinMembers` 人成派（组织种类 Sect，`Doctrine` 记教义），不足就散；别的教义高出 `SwitchMargin` 才改投 |
+ * | 教派 | 成员按四种教义的倾向分（守眠 · 窥星 · 迎归 · 蜕变，2026-10-22 用户精简）（`DoctrineAffinity.csv`，只读关系网络已有的数）挑最高的，过门槛才算倾向；同一教会倾向同一教义的满 `SectMinMembers` 人成派（组织种类 Sect，`Doctrine` 记教义），不足就散；别的教义高出 `SwitchMargin` 才改投 |
  * | 两级 | 每派一级（`SectHead`）、二级（`SectAide`），怎么产生看教义表 `Doctrines.csv` |
  * | 最强的派 | 成员信仰度合计最高；它的一级是教会首领，它的教义是教会的教义（`FNetOrganization::Doctrine`），国教的加成看它 |
  */
@@ -33,9 +33,8 @@ struct FChurchParams
 	float SwitchMargin;
 	/** 一派至少几人，不足就散（用户定 3） */
 	int32 SectMinMembers;
-	/** 二级按条件的几条线：窥星的智力、狂信的信仰度、迎归的读数 */
+	/** 二级按条件的几条线：窥星的智力、迎归的读数 */
 	float Tier2IntelligenceLine;
-	float Tier2FaithLine;
 	float Tier2ReadingLine;
 	/** 教义建筑改建要几回合（5j 用户定 2，不花金币） */
 	int32 SiteConvertTurns;
@@ -86,7 +85,7 @@ namespace XWChurch
 	/** 教会首领：最强那一派的一级；神授君主制下国教的首领是君王（集权，用户定）。没有返回空 */
 	XWCORE_API FPersonHandle GetChurchHead(const FXWWorld& World, int32 Church);
 
-	/** 这个人能不能传教（5j 用户定）：看他所在教派的教义——守眠不传、狂信与迎归全派都传、其余只有一级二级传；不在派里的不传 */
+	/** 这个人能不能传教（5j 用户定）：看他所在教派的教义——守眠不传、迎归全派都传、窥星与蜕变只有一级二级传；不在派里的不传 */
 	XWCORE_API bool MayPreach(const FXWWorld& World, FPersonHandle Person);
 
 	/**

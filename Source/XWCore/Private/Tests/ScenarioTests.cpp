@@ -904,7 +904,7 @@ namespace XWScenario
 		}
 		if (Do == TEXT("JoinSect"))
 		{
-			// 放进教派（5m）：{"Do":"JoinSect","Who":"甲","Doctrine":"Fervor","Head":true}——传教要在许传的派里（狂信全派都传）
+			// 放进教派（5m）：{"Do":"JoinSect","Who":"甲","Doctrine":"Return","Head":true}——传教要在许传的派里（迎归全派都传）
 			bool bHead = false;
 			S.TryGetBoolField(TEXT("Head"), bHead);
 			if (!XWChurch::JoinSectForDev(Run.World, Run.Get(S.GetStringField(TEXT("Who"))), FName(*S.GetStringField(TEXT("Doctrine"))), bHead))

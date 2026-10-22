@@ -23,7 +23,7 @@
   { "Id": "乙传", "Civ": 1, "Tile": [ 6, 5 ], "Faith": 1, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 25, "Agility": 10 } }
  ],
  "Steps": [
-  {"Do": "JoinSect", "Who": "乙传", "Doctrine": "Fervor"},
+  {"Do": "JoinSect", "Who": "乙传", "Doctrine": "Return"},
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "Governor", "City": "丙城", "Who": "丙王" },

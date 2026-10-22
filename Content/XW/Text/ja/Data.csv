@@ -999,11 +999,7 @@ Churches.Path.Scale.Name,蛇の父の教会
 Churches.Path.Torpor.Name,深き洞の主の教会
 Churches.Path.Yog.Name,全なる門の教会
 Doctrines.Watch.Name,守眠
-Doctrines.Offering.Name,供奉
-Doctrines.Binding.Name,役神
 Doctrines.Stargazing.Name,窺星
-Doctrines.Oracle.Name,神言
-Doctrines.Fervor.Name,狂信
 Doctrines.Return.Name,迎帰
 Doctrines.Metamorphosis.Name,変容
 Church.SectName,{Church}・{Doctrine}派
@@ -1012,21 +1008,12 @@ RelationKinds.SectMember.Name,教派員
 RelationKinds.SectHead.Name,教派の長
 RelationKinds.SectAide.Name,教派の側近
 RelationKinds.StateChurchOf.Name,国教
-ModifierConditions.FaithDegreeAtLeast.Name,信仰度が以上
 # 教义场所（第 5 步 5j）
 Buildings.QuietChapel.Name,静寂の礼拝堂
-Buildings.OfferingHall.Name,献納の大広間
-Buildings.GrimoireLibrary.Name,呪文書庫
 Buildings.StarTower.Name,星見の塔
-Buildings.OracleHall.Name,神託所
-Buildings.PreachingHall.Name,説教の大広間
 Buildings.WelcomingAltar.Name,迎神の祭壇
 Buildings.MoltingPool.Name,脱皮の池
 Improvements.SlumberStones.Name,鎮眠の環状列石
-Improvements.OfferingAltar.Name,供物の祭壇
-Improvements.SummoningCircle.Name,召喚陣
 Improvements.StarPlatform.Name,星見の石壇
-Improvements.ListeningSpring.Name,聴聞の聖泉
-Improvements.PenitentCamp.Name,苦行の野営地
 Improvements.SacrificeStone.Name,生贄の石壇
 Improvements.MoltingNest.Name,脱殻の巣

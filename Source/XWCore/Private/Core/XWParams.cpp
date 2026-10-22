@@ -403,7 +403,6 @@ namespace
 		V.Field(TEXT("SwitchMargin"), P.SwitchMargin);
 		V.Field(TEXT("SectMinMembers"), P.SectMinMembers);
 		V.Field(TEXT("Tier2IntelligenceLine"), P.Tier2IntelligenceLine);
-		V.Field(TEXT("Tier2FaithLine"), P.Tier2FaithLine);
 		V.Field(TEXT("Tier2ReadingLine"), P.Tier2ReadingLine);
 		V.Field(TEXT("SiteConvertTurns"), P.SiteConvertTurns);
 	}
