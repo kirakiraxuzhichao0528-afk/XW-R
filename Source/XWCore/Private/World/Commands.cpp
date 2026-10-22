@@ -36,6 +36,7 @@
 #include "World/BattleZones.h"
 #include "World/CityBorders.h"
 #include "World/CityDefense.h"
+#include "World/Loyalty.h"
 #include "World/Crafting.h"
 #include "World/ProductionItem.h"
 #include "World/ProductionQueue.h"
@@ -178,6 +179,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::WorkTile:            return XWText::Ptr(TEXT("Enum.ECommandVerb.WorkTile"));
 	case ECommandVerb::AnswerBargain:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AnswerBargain"));
 	case ECommandVerb::ArrangeMarriage:     return XWText::Ptr(TEXT("Enum.ECommandVerb.ArrangeMarriage"));
+	case ECommandVerb::PacifyCity:          return XWText::Ptr(TEXT("Enum.ECommandVerb.PacifyCity"));
 	case ECommandVerb::ConvertSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ConvertSite"));
 	default:                                return TEXT("?");
 	}
@@ -252,6 +254,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::WorkTile: return TEXT("WorkTile");
 	case ECommandVerb::AnswerBargain: return TEXT("AnswerBargain");
 	case ECommandVerb::ArrangeMarriage: return TEXT("ArrangeMarriage");
+	case ECommandVerb::PacifyCity: return TEXT("PacifyCity");
 	case ECommandVerb::ConvertSite: return TEXT("ConvertSite");
 	default: return TEXT("?");
 	}
@@ -260,7 +263,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::UseAbility || Verb == ECommandVerb::WorkTile) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice || Verb == ECommandVerb::ConvertSite) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）、改建教义建筑（5j）排在最后，也是城的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -393,6 +396,8 @@ namespace
 	FCommandResult FromImprove(EImproveResult R) { return FromEnum(R, ImproveCodes, GetImproveResultName(R)); }
 	const TCHAR* const ConvertSiteCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NoChurch"), TEXT("NothingToConvert"), TEXT("AlreadyConverting") };
 	FCommandResult FromConvertSite(EConvertSiteResult R) { return FromEnum(R, ConvertSiteCodes, GetConvertSiteResultName(R)); }
+	const TCHAR* const PacifyCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotCaptured"), TEXT("AlreadyChosen"), TEXT("BadKind"), TEXT("EdifyForbidden") };
+	FCommandResult FromPacify(EPacifyResult R) { return FromEnum(R, PacifyCodes, GetPacifyResultName(R)); }
 	FCommandResult FromUnitAction(EUnitActionResult R) { return FromEnum(R, UnitActionCodes, GetUnitActionResultName(R)); }
 	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, XWTreasure::GetExploreResultName(R)); }
 	FCommandResult FromTrial(ELandmarkTrialResult R) { return FromEnum(R, TrialCodes, GetLandmarkTrialResultName(R)); }
@@ -734,6 +739,7 @@ namespace
 			return CheckVerb(World, Original);
 		}
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::CanConvert(World, C.City));   // 改建教义建筑（5j）
+		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（第 2 步 2b）：两个都是本国的人、能结婚（成年、都未婚、不是近亲）
 		{
 			const FPersonHandle Other = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
@@ -945,6 +951,7 @@ namespace
 			XWPlayerEvents::PutOff(World, CivOf(World, C), C.Id.ToString());
 			return Ok();
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::Convert(World, C.City));   // 改建教义建筑（5j）
+		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（2b）：算政治联姻
 			XWFamily::Wed(World, C.Target, C.People[0], true, TEXT("Arranged"));
 			return Ok();

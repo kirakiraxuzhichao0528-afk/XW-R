@@ -2470,6 +2470,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWChurch::TickYear(*this);          // 教会：立国教、入会、教派与两级、最强的派（5j；职位之前：神授选王读各派一级）
 		XWOffices::TickYear(*this);         // 政体职位：储君与禅让、三级补满（5g）
 		XWDoctrineSites::TickYear(*this);   // 教义场所：建筑、改良引导城里信国教主神的人（5j）
+		XWLoyalty::TickYearPacify(*this);   // 攻下的城：怀柔、教化在管的结算（5k）
 	}
 
 	XWCivBirth::TickCivilizationBirth(*this);
@@ -2512,6 +2513,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWGovernor::TickSuccession(*this);
 	XWOffices::TickTurn(*this);   // 城主的职位对上（5g：长老补职位、禅让制君王派武将谋臣）
 	XWDoctrineSites::TickTurn(*this);   // 教义建筑改建到点换好，AI 的城自动改建（5j）
+	XWLoyalty::TickTurnPacify(*this);   // 攻下的城：AI 按城主性格下令怀柔 / 镇压 / 教化（5k）
 
 	// ⭐ 区域项目与皈依（2026-09-26，ER-6-6）：祭祀换神性、有结果型项目走一回合；
 	//    祭坛上没有信仰的专家每回合对本文明的神信仰度 +，到 50 改信（重做落地 1h 挪进传教）

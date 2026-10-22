@@ -229,6 +229,16 @@ namespace
 		V.Field(TEXT("GarrisonTerrorPerYear"), P.GarrisonTerrorPerYear);
 		V.Field(TEXT("CowedFear"), P.CowedFear);
 		V.Field(TEXT("RebelChance"), P.RebelChance);
+		V.Field(TEXT("PacifyWindowYears"), P.PacifyWindowYears);
+		V.Field(TEXT("PacifyYears"), P.PacifyYears);
+		V.Field(TEXT("ConciliateYieldPct"), P.ConciliateYieldPct);
+		V.Field(TEXT("ConciliateAffection"), P.ConciliateAffection);
+		V.Field(TEXT("ConciliateTrust"), P.ConciliateTrust);
+		V.Field(TEXT("SuppressCount"), P.SuppressCount);
+		V.Field(TEXT("SuppressFear"), P.SuppressFear);
+		V.Field(TEXT("SuppressTerror"), P.SuppressTerror);
+		V.Field(TEXT("SuppressHatred"), P.SuppressHatred);
+		V.Field(TEXT("EdifyFaith"), P.EdifyFaith);
 		V.Field(TEXT("ResistYieldPenalty"), P.ResistYieldPenalty);
 	}
 

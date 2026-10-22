@@ -46,6 +46,9 @@ namespace XWChurch
 	/** 这个文明的国教（关系网络的组织 Id）；还没立返回 INDEX_NONE */
 	XWCORE_API int32 GetStateChurch(const FXWWorld& World, FCivilizationHandle Civ);
 
+	/** 这个文明能不能教化（攻下的城，5k）：有主神，国教的教义不是「不传教」的（守眠）；没有国教也能 */
+	XWCORE_API bool AllowsEdify(const FXWWorld& World, FCivilizationHandle Civ);
+
 	/** 这是不是 `Doctrines.csv` 里的一种教义 */
 	XWCORE_API bool IsDoctrine(FName Id);
 

@@ -650,6 +650,7 @@ namespace
 			ListBuyTiles();
 			ListCityAttack();
 			ListRaze();
+			ListPacify();
 			ListUnrest();
 			ListTradeRoutes();
 			ListSacrifice(City.Civilization, Out.City);
@@ -918,6 +919,20 @@ namespace
 			FTry L;
 			Try(MakeCity(ECommandVerb::Liberate), L);
 			Close(ECommandVerb::Liberate, L, TEXT(""), TEXT(""));
+		}
+
+		void ListPacify()
+		{
+			// 攻下后能下令的那几年（5k）：怀柔 / 镇压 / 教化
+			if (XWLoyalty::GetPacifyTurnsLeft(World, Out.City) <= 0) { return; }
+			FTry T;
+			for (const TCHAR* Kind : { TEXT("Conciliate"), TEXT("Suppress"), TEXT("Edify") })
+			{
+				FXWCommand C = MakeCity(ECommandVerb::PacifyCity);
+				C.Id = Kind;
+				Try(C, T);
+			}
+			Close(ECommandVerb::PacifyCity, T, TEXT(""), TEXT(""));
 		}
 
 		void ListUnrest()

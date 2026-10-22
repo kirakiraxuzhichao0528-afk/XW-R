@@ -915,3 +915,11 @@ Enum.EConvertSiteResult.NothingToConvert,この都市に別の教義の建築は
 Enum.EConvertSiteResult.AlreadyConverting,すでに改築中
 Enum.EConvertSiteResult.Default,不明な理由
 Enum.EBreakthroughResult.GodSkillTaken,この神賜はすでに持ち主がいる
+Enum.ECommandVerb.PacifyCity,攻略した都市への命令
+Enum.EPacifyResult.Ok,命令した
+Enum.EPacifyResult.NoCity,その都市はない
+Enum.EPacifyResult.NotCaptured,攻略したばかりの都市ではないか、命令できる年数を過ぎた
+Enum.EPacifyResult.AlreadyChosen,今回の攻略ではもう命令した
+Enum.EPacifyResult.BadKind,懐柔・鎮圧・教化のどれかを選ぶ
+Enum.EPacifyResult.EdifyForbidden,国教の教義が布教しないか、主神がいない
+Enum.EPacifyResult.Default,不明な理由

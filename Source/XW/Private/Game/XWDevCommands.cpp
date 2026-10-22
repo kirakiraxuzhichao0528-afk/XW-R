@@ -47,6 +47,7 @@
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
+#include "World/Loyalty.h"
 #include "World/Combat.h"
 #include "World/Serenity.h"
 #include "World/Governor.h"
@@ -498,6 +499,19 @@ namespace
 		TArray<FString> Lines;
 		XWBuildingPosts::Describe(*World, Lines);
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("[XW.Posts] %s"), *Line); }
+	}
+
+	// --- XW.City.Pacify（第 5 步 5k）------------------------------------------------
+
+	void CityPacify(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.City.Pacify <city> <Conciliate|Suppress|Edify>")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle CityHandle = ParseCity(World, Args, 0);
+		if (!CityHandle.IsSet()) { return; }
+		XW_DEV_LOG(TEXT("Pacify: %s"), GetPacifyResultName(XWLoyalty::Pacify(World, CityHandle, FName(*Args[1]))));
+		Mode->RefreshViewForDev();
 	}
 
 	// --- XW.Church.PlaceStats（第 5 步 5j 教义场所）---------------------------------------
@@ -3575,6 +3589,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
 	XW_DEV_COMMAND(GXWDevEra, "XW.Era", "Shows the world era (redo 3a); with an era Id, enters it (only forward). Usage: XW.Era [Ancient | Classical | Steam | Gods]", EraCmd)
+	XW_DEV_COMMAND(GXWDevCityPacify, "XW.City.Pacify", "Orders a captured city (step 5k): Conciliate / Suppress / Edify, once, within the window after capture. Usage: XW.City.Pacify <city> <kind>", CityPacify)
 	XW_DEV_COMMAND(GXWDevChurchPlaceStats, "XW.Church.PlaceStats", "Doctrine sites (step 5j): per city, how many owned tiles fit each doctrine improvement (terrain and placement) and how many fit when kept apart; last line averages. Usage: XW.Church.PlaceStats", ChurchPlaceStatsCmd)
 	XW_DEV_COMMAND(GXWDevPosts, "XW.Posts", "Lists building posts (3d-4): who holds each post, proficiency, adepts, mentors; last line totals. Usage: XW.Posts", PostsCmd)
 	XW_DEV_COMMAND(GXWDevGaze, "XW.Gaze", "Shows each god's gaze on a person and his primal-desire readings (redo 3c-2a). Usage: XW.Gaze <person>", GazeCmd)

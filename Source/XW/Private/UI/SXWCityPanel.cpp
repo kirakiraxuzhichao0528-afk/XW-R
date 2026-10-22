@@ -902,6 +902,17 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		Out.Morale.Add(LeanTo
 			? XWText::Fmt(TEXT("CityPanel.MoralePoll"), TEXT("Civ"), FText::FromString(LeanTo->Name), TEXT("Share"), XWText::Num(Poll.Share * 100.0f), TEXT("Line"), XWText::Num(World.LoyaltyParams.DefectThreshold * 100.0f))
 			: XWText::Str(TEXT("CityPanel.MoraleNoPoll")));
+		if (const int32 Open = XWLoyalty::GetPacifyTurnsLeft(World, Handle); Open > 0)   // 攻下的城（5k）
+		{
+			Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoralePacifyOpen"), TEXT("Turns"), XWText::Int(Open)));
+		}
+		else if (!MCity->PacifyKind.IsNone())
+		{
+			const FString Kind = XWText::Str(*(TEXT("Pacify.") + MCity->PacifyKind.ToString()));
+			const int32 Left = MCity->PacifyUntil - World.GetCurrentTurn();
+			Out.Morale.Add(Left > 0 ? XWText::Fmt(TEXT("CityPanel.MoralePacifyActive"), TEXT("Kind"), FText::FromString(Kind), TEXT("Turns"), XWText::Int(Left))
+				: XWText::Fmt(TEXT("CityPanel.MoralePacifyDone"), TEXT("Kind"), FText::FromString(Kind)));
+		}
 		if (Poll.Cities > 1) { Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoralePollTerritory"), TEXT("Cities"), XWText::Int(Poll.Cities))); }   // 封建、贵族：领地合起来投（5k）
 		const FCityGarrison G = XWLoyalty::GetGarrison(Handle, World);
 		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleGarrison"), TEXT("People"), XWText::Int(G.People), TEXT("Leaning"), XWText::Int(G.Leaning), TEXT("Resisters"), XWText::Int(G.Resisters),

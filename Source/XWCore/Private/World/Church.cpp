@@ -407,6 +407,14 @@ int32 GetStateChurch(const FXWWorld& World, FCivilizationHandle Civ)
 	return INDEX_NONE;
 }
 
+bool AllowsEdify(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	if (!C || !C->PrimaryGod.IsSet()) { return false; }
+	const FDoctrineDef* D = FindDoctrine(GetStateDoctrine(World, Civ));
+	return !D || D->Preach != EPreachWho::None;
+}
+
 bool IsDoctrine(FName Id)
 {
 	return FindDoctrine(Id) != nullptr;

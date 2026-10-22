@@ -74,6 +74,21 @@ struct FLoyaltyParams
 	/** 抵抗者每年变成反抗者的几率 = 这个 ×（对那国认同 − 对本国认同）÷ 100 */
 	float RebelChance;
 
+	/** 攻下的城（第 5 步 5k，用户定）：攻下后几年内能下令怀柔 / 镇压 / 教化（三选一，一次）；怀柔、教化管几年 */
+	int32 PacifyWindowYears;
+	int32 PacifyYears;
+	/** 怀柔：这几年城的各项产出 + 这么多 %（负数）；城里的人每年对新王好感、信任 + */
+	float ConciliateYieldPct;
+	float ConciliateAffection;
+	float ConciliateTrust;
+	/** 镇压：处死几个最心向别国的人；其余人对新王恐惧 +、恐惧心境 +；死者的亲属与好友对城主、新王仇恨 + */
+	int32 SuppressCount;
+	float SuppressFear;
+	float SuppressTerror;
+	float SuppressHatred;
+	/** 教化：这几年城里的人每年对本国主神信仰度 + */
+	float EdifyFaith;
+
 	/** 城的全部产出 ×（1 − 这个 × 抵抗者占比） */
 	float ResistYieldPenalty;
 };
@@ -104,6 +119,20 @@ struct FCityGarrison
 };
 
 /** 一座城现在的投票：票最多的那个外国、它拿到的票占比（没人倒向别国时为空、0） */
+/** 攻下的城下的令（第 5 步 5k） */
+enum class EPacifyResult : uint8
+{
+	Ok = 0,
+	NoCity,
+	NotCaptured,     // 不是攻下的城，或已过了能下令的年数
+	AlreadyChosen,   // 这次攻下已经下过令了
+	BadKind,         // 不是 Conciliate / Suppress / Edify
+	EdifyForbidden,  // 国教的教义不传教（守眠），或本国没有主神
+	Num
+};
+
+XWCORE_API const TCHAR* GetPacifyResultName(EPacifyResult Result);
+
 struct FDefectionPoll
 {
 	FCivilizationHandle LeaningTo;
@@ -114,6 +143,24 @@ struct FDefectionPoll
 
 namespace XWLoyalty
 {
+	/**
+	 * 攻下的城下令（第 5 步 5k，用户定）：攻下后 `PacifyWindowYears` 年内，三选一、一次。
+	 * Conciliate 怀柔：`PacifyYears` 年内产出打折，城里的人每年对新王好感、信任 + ·
+	 * Suppress 镇压：当场处死对外国认同最高的 `SuppressCount` 人（城主、王除外），其余人恐惧，死者的亲属好友记仇 ·
+	 * Edify 教化：`PacifyYears` 年内城里的人每年对本国主神信仰度 +（改了信，旧主的同信回拉就断了）
+	 */
+	XWCORE_API EPacifyResult CanPacify(const FXWWorld& World, FCityHandle City, FName Kind);
+	XWCORE_API EPacifyResult Pacify(FXWWorld& World, FCityHandle City, FName Kind);
+
+	/** 还能下令的回合数（0 = 不能了） */
+	XWCORE_API int32 GetPacifyTurnsLeft(const FXWWorld& World, FCityHandle City);
+
+	/** 每回合：AI 的城按城主性格选（念旧情 → 怀柔、记仇 → 镇压、信仰度高 → 教化） */
+	XWCORE_API void TickTurnPacify(FXWWorld& World);
+
+	/** 每年：怀柔、教化在管的城结算 */
+	XWCORE_API void TickYearPacify(FXWWorld& World);
+
 	/** 本国对这座城的照料（每年） */
 	XWCORE_API FCityCare GetCityCare(FCityHandle City, const FXWWorld& World);
 

@@ -225,6 +225,8 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 	if (bConquest)
 	{
 		City->CapturedTurn = World.GetCurrentTurn();
+		City->PacifyKind = NAME_None;   // 新攻下一次，重新能下令（5k）
+		City->PacifyUntil = 0;
 		City->CapturedFrom = OldOwner;   // 解放不能还给被打的那一方（玩家介入 A-1）
 	}
 	{

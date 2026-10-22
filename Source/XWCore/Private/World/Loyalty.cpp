@@ -9,6 +9,12 @@
 #include "World/Governor.h"
 #include "World/Offices.h"
 #include "World/Regime.h"
+#include "World/Aging.h"
+#include "World/Church.h"
+#include "World/Kin.h"
+#include "World/Stances.h"
+#include "Entity/Personality.h"
+#include "Core/XWText.h"
 #include "World/Territory.h"
 
 #include "Entity/CityRegistry.h"
@@ -18,6 +24,20 @@
 #include "World/Network.h"
 #include "World/Serenity.h"
 #include "World/XWWorld.h"
+
+const TCHAR* GetPacifyResultName(EPacifyResult Result)
+{
+	switch (Result)
+	{
+	case EPacifyResult::Ok:             return XWText::Ptr(TEXT("Enum.EPacifyResult.Ok"));
+	case EPacifyResult::NoCity:         return XWText::Ptr(TEXT("Enum.EPacifyResult.NoCity"));
+	case EPacifyResult::NotCaptured:    return XWText::Ptr(TEXT("Enum.EPacifyResult.NotCaptured"));
+	case EPacifyResult::AlreadyChosen:  return XWText::Ptr(TEXT("Enum.EPacifyResult.AlreadyChosen"));
+	case EPacifyResult::BadKind:        return XWText::Ptr(TEXT("Enum.EPacifyResult.BadKind"));
+	case EPacifyResult::EdifyForbidden: return XWText::Ptr(TEXT("Enum.EPacifyResult.EdifyForbidden"));
+	default:                            return XWText::Ptr(TEXT("Enum.EPacifyResult.Default"));
+	}
+}
 
 namespace XWLoyalty
 {
@@ -498,6 +518,197 @@ namespace
 		return Target.City.IsSet() && PollCity(Target.City, World).Share <= 0.0f;
 	}
 	FXWModifierConditionRegistrar GLoyaltyUndivided(TEXT("Undivided"), &LoyaltyCondUndivided, ModifierRangeBit(EModifierScope::City), false);
+}
+
+// ---------------- 攻下的城：怀柔 / 镇压 / 教化（第 5 步 5k） ----------------
+
+namespace
+{
+	const FName ConciliateKind(TEXT("Conciliate"));
+	const FName SuppressKind(TEXT("Suppress"));
+	const FName EdifyKind(TEXT("Edify"));
+
+	int32 TurnsPerYear(const FXWWorld& World) { return FMath::Max(1, World.AgingParams.TurnsPerYear); }
+
+	/** 对外国的认同里最高的那份（倒向别国的程度；镇压挑带头人用） */
+	float ForeignPull(const FXWWorld& World, FPersonHandle H, FCivilizationHandle Own)
+	{
+		float Best = 0.0f;
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H)))
+		{
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				if (Tie.Target.Kind == ENetNodeKind::Civilization && Tie.Target.AsCivilization() != Own) { Best = FMath::Max(Best, Tie.Get(IdentityKind)); }
+			}
+		}
+		return Best;
+	}
+
+	/** 城里本国的人（不含怪物） */
+	void OwnPeople(const FXWWorld& World, const FCity& City, TArray<FPersonHandle>& Out)
+	{
+		for (FPersonHandle H : City.Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && !P->IsMonster() && P->Civilization == City.Civilization) { Out.Add(H); }
+		}
+	}
+
+	void Suppress(FXWWorld& World, FCityHandle CityHandle)
+	{
+		const FLoyaltyParams& P = World.LoyaltyParams;
+		const FCity* City = World.GetCities().Find(CityHandle);
+		const FCivilizationHandle Own = City->Civilization;
+		const FPersonHandle King = World.GetRulerOf(Own);
+		const FPersonHandle Governor = XWGovernor::GetGovernor(World, *City);
+		TArray<FPersonHandle> People;
+		OwnPeople(World, *City, People);
+		TArray<TPair<float, FPersonHandle>> Ranked;
+		for (FPersonHandle H : People) { if (H != King && H != Governor) { const float F = ForeignPull(World, H, Own); if (F > 0.0f) { Ranked.Emplace(F, H); } } }
+		Ranked.StableSort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B) { return A.Key > B.Key; });   // 同分按市民名单序
+		TArray<FPersonHandle> Executed;
+		for (int32 I = 0; I < Ranked.Num() && I < P.SuppressCount; ++I) { Executed.Add(Ranked[I].Value); }
+
+		// 记仇的人：死者的父母、子女、兄弟姐妹、配偶，和把他当朋友、挚友、恋人的人（先算好，人死了关系还在）
+		TArray<FPersonHandle> Mourners;
+		for (FPersonHandle D : Executed)
+		{
+			TArray<FPersonHandle> Kin;
+			XWKin::GetChildren(World, D, Kin);
+			XWKin::GetSiblings(World, D, Kin);
+			Kin.Add(XWKin::GetFather(World, D));
+			Kin.Add(XWKin::GetMother(World, D));
+			Kin.Add(XWKin::GetSpouse(World, D));
+			for (const TCHAR* Bond : { TEXT("Friend"), TEXT("BestFriend"), TEXT("Lover") })
+			{
+				TArray<FNetNode> Nodes;
+				XWNetwork::FindSubjectsToward(World, FNetNode::Of(D), Bond, Nodes);
+				for (const FNetNode& N : Nodes) { Kin.Add(N.AsPerson()); }
+			}
+			for (FPersonHandle K : Kin) { if (K.IsSet() && !Executed.Contains(K)) { Mourners.AddUnique(K); } }
+		}
+		for (FPersonHandle D : Executed) { World.KillPerson(D, Governor, TEXT("Suppressed")); }
+		for (FPersonHandle M : Mourners)
+		{
+			if (!World.GetEntities().FindPerson(M)) { continue; }
+			if (Governor.IsSet() && Governor != M) { XWNetwork::Add(World, FNetNode::Of(M), TEXT("Hatred"), FNetNode::Of(Governor), P.SuppressHatred, TEXT("Suppressed")); }
+			if (King.IsSet() && King != M && King != Governor) { XWNetwork::Add(World, FNetNode::Of(M), TEXT("Hatred"), FNetNode::Of(King), P.SuppressHatred, TEXT("Suppressed")); }
+		}
+		TArray<FPersonHandle> Rest;
+		if (const FCity* After = World.GetCities().Find(CityHandle)) { OwnPeople(World, *After, Rest); }
+		for (FPersonHandle H : Rest)
+		{
+			if (H == King || H == Governor) { continue; }
+			if (King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(H), FearKind, FNetNode::Of(King), P.SuppressFear, TEXT("Suppressed")); }
+			XWNetwork::Add(World, FNetNode::Of(H), TerrorKind, FNetNode::MakeSelf(), P.SuppressTerror, TEXT("Suppressed"));
+		}
+		UE_LOG(LogTemp, Log, TEXT("[XW] suppression in city %d: %d executed, %d mourners"), CityHandle.Index, Executed.Num(), Mourners.Num());
+	}
+
+	/** 怀柔的产出折扣（效果骨架提供方，城的各项产出 %） */
+	void ProvidePacify(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	{
+		if (Target.Scope != EModifierScope::City) { return; }
+		const FCity* City = World.GetCities().Find(Target.City);
+		if (!City || City->PacifyKind != ConciliateKind || World.GetCurrentTurn() >= City->PacifyUntil) { return; }
+		static const TCHAR* Yields[] = { TEXT("YieldPct.Food"), TEXT("YieldPct.Production"), TEXT("YieldPct.Gold"), TEXT("YieldPct.Science"), TEXT("YieldPct.Culture"), TEXT("YieldPct.Faith"), TEXT("YieldPct.Divinity") };
+		for (const TCHAR* Y : Yields)
+		{
+			FModifierHit& Hit = Out.AddDefaulted_GetRef();
+			Hit.SourceKind = TEXT("Pacify");
+			Hit.SourceId = ConciliateKind;
+			Hit.SourceName = XWText::Str(TEXT("Pacify.Conciliate"));
+			Hit.Entry.Effect = FName(Y);
+			Hit.Entry.Value = World.LoyaltyParams.ConciliateYieldPct;
+		}
+	}
+	FXWModifierProviderRegistrar GPacifyProvider(&ProvidePacify);
+}
+
+int32 GetPacifyTurnsLeft(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || City->CapturedTurn == INDEX_NONE || !City->PacifyKind.IsNone()) { return 0; }
+	return FMath::Max(0, City->CapturedTurn + World.LoyaltyParams.PacifyWindowYears * TurnsPerYear(World) - World.GetCurrentTurn());
+}
+
+EPacifyResult CanPacify(const FXWWorld& World, FCityHandle CityHandle, FName Kind)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || !City->Civilization.IsSet()) { return EPacifyResult::NoCity; }
+	if (Kind != ConciliateKind && Kind != SuppressKind && Kind != EdifyKind) { return EPacifyResult::BadKind; }
+	if (!City->PacifyKind.IsNone()) { return EPacifyResult::AlreadyChosen; }
+	if (GetPacifyTurnsLeft(World, CityHandle) <= 0) { return EPacifyResult::NotCaptured; }
+	if (Kind == EdifyKind && !XWChurch::AllowsEdify(World, City->Civilization)) { return EPacifyResult::EdifyForbidden; }
+	return EPacifyResult::Ok;
+}
+
+EPacifyResult Pacify(FXWWorld& World, FCityHandle CityHandle, FName Kind)
+{
+	const EPacifyResult R = CanPacify(World, CityHandle, Kind);
+	if (R != EPacifyResult::Ok) { return R; }
+	FCity* City = World.GetCities().Find(CityHandle);
+	City->PacifyKind = Kind;
+	City->PacifyUntil = Kind == SuppressKind ? World.GetCurrentTurn() : World.GetCurrentTurn() + World.LoyaltyParams.PacifyYears * TurnsPerYear(World);
+	if (Kind == SuppressKind) { Suppress(World, CityHandle); }
+	return EPacifyResult::Ok;
+}
+
+void TickTurnPacify(FXWWorld& World)
+{
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+	for (FCityHandle H : Cities)
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (!City || World.IsPlayerControlled(City->Civilization) || GetPacifyTurnsLeft(World, H) <= 0) { continue; }
+		const FPerson* Gov = World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City));
+		if (!Gov) { continue; }   // 等城主到任再定
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		const float Faith = Civ ? XWStances::GetFaith(World, XWGovernor::GetGovernor(World, *City), Civ->PrimaryGod) : 0.0f;
+		// 性格系数 0.8 ~ 1.25；信仰度 0 ~ 100 换到同一个范围比
+		const TPair<FName, float> Options[] = {
+			{ ConciliateKind, XWPersonality::GetTrait(Gov->Personality, EPersonalityTrait::Warmth) },
+			{ SuppressKind, XWPersonality::GetTrait(Gov->Personality, EPersonalityTrait::Grudge) },
+			{ EdifyKind, 0.8f + 0.45f * Faith / 100.0f } };
+		FName Pick;
+		float Best = -1.0f;
+		for (const TPair<FName, float>& O : Options)   // 同分取靠前的
+		{
+			if (O.Value > Best && CanPacify(World, H, O.Key) == EPacifyResult::Ok) { Best = O.Value; Pick = O.Key; }
+		}
+		if (!Pick.IsNone()) { Pacify(World, H, Pick); }
+	}
+}
+
+void TickYearPacify(FXWWorld& World)
+{
+	const FLoyaltyParams& P = World.LoyaltyParams;
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetAllCities(Cities);
+	for (FCityHandle H : Cities)
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (!City || World.GetCurrentTurn() >= City->PacifyUntil || (City->PacifyKind != ConciliateKind && City->PacifyKind != EdifyKind)) { continue; }
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		const FPersonHandle King = World.GetRulerOf(City->Civilization);
+		const bool bConciliate = City->PacifyKind == ConciliateKind;
+		TArray<FPersonHandle> People;
+		OwnPeople(World, *City, People);
+		for (FPersonHandle Who : People)
+		{
+			if (Who == King) { continue; }
+			if (bConciliate && King.IsSet())
+			{
+				XWNetwork::Add(World, FNetNode::Of(Who), TEXT("Affection"), FNetNode::Of(King), P.ConciliateAffection, TEXT("Conciliate"));
+				XWNetwork::Add(World, FNetNode::Of(Who), TEXT("Trust"), FNetNode::Of(King), P.ConciliateTrust, TEXT("Conciliate"));
+			}
+			else if (!bConciliate && Civ && Civ->PrimaryGod.IsSet())
+			{
+				XWStances::AddFaith(World, Who, Civ->PrimaryGod, P.EdifyFaith, TEXT("Edify"));
+			}
+		}
+	}
 }
 
 } // namespace XWLoyalty

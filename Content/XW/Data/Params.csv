@@ -124,6 +124,16 @@ Loyalty,GarrisonTerrorPerYear,5,被压的人恐惧（心境）每年 + 这么多
 Loyalty,CowedFear,30,对本国王的畏惧到这个就算被压服，不再是抵抗者
 Loyalty,RebelChance,0.1,抵抗者每年变成反抗者（失控者）的几率 = 这个 ×（对那国认同 − 对本国认同）÷ 100
 Loyalty,ResistYieldPenalty,0.5,城的全部产出 ×（1 − 这个 × 抵抗者占城里本国的人的比例）
+Loyalty,PacifyWindowYears,1,攻下的城：攻下后几年内能下令怀柔 / 镇压 / 教化（三选一、一次；第 5 步 5k 用户定）
+Loyalty,PacifyYears,3,怀柔、教化管几年
+Loyalty,ConciliateYieldPct,-25,怀柔：这几年城的各项产出 + 这么多 %
+Loyalty,ConciliateAffection,5,怀柔：城里的人每年对新王好感 +
+Loyalty,ConciliateTrust,5,怀柔：城里的人每年对新王信任 +
+Loyalty,SuppressCount,2,镇压：处死对外国认同最高的几个人（城主、王除外）
+Loyalty,SuppressFear,15,镇压：其余人对新王恐惧 +
+Loyalty,SuppressTerror,10,镇压：其余人恐惧心境 +
+Loyalty,SuppressHatred,30,镇压：死者的亲属与好友对城主、新王仇恨 +
+Loyalty,EdifyFaith,10,教化：这几年城里的人每年对本国主神信仰度 +
 Appeal,MountainAppeal,4,格子在山脉上 +4（周围的加减照样算）
 Appeal,WoodsBonus,1,每个相邻的树林
 Appeal,WaterBonus,1,每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus）
