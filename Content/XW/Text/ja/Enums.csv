@@ -923,3 +923,9 @@ Enum.EPacifyResult.AlreadyChosen,今回の攻略ではもう命令した
 Enum.EPacifyResult.BadKind,懐柔・鎮圧・教化のどれかを選ぶ
 Enum.EPacifyResult.EdifyForbidden,国教の教義が布教しないか、主神がいない
 Enum.EPacifyResult.Default,不明な理由
+Enum.ECommandVerb.ReplaceOfficer,役職の交代
+Enum.EReplaceOfficerResult.Ok,任命した
+Enum.EReplaceOfficerResult.NoOffice,交代される人は二・三級の役職にない
+Enum.EReplaceOfficerResult.BadPerson,自国の成年の凡人だけ、君主や本人は不可
+Enum.EReplaceOfficerResult.NotInCity,三級は上役のいる都市からしか選べない
+Enum.EReplaceOfficerResult.Default,不明な理由

@@ -21,6 +21,18 @@ struct FBuildingDef;
  * | 城主 | 是交给某人的差事（职守「城主」）；一座城的政体加成看当城主那人的职位 |
  * | 加成 | 职位表的 `Effects`：城的条目给他办事的城（管城的 = 他管的城，三级 = 上级管的城），人的条目给他自己；每条按 `~四维` 乘他那一项；换政体冷却里停掉 |
  */
+/** 换人当二、三级职位（玩家手动任命，第 5 步 5l） */
+enum class EReplaceOfficerResult : uint8
+{
+	Ok = 0,
+	NoOffice,      // 被换的人没有二、三级职位
+	BadPerson,     // 换上的人不是本国的成年凡人，或是君主，或就是他自己
+	NotInCity,     // 三级只能从上级所在的城里挑
+	Num
+};
+
+XWCORE_API const TCHAR* GetReplaceOfficerResultName(EReplaceOfficerResult Result);
+
 namespace XWOffices
 {
 	/** 这个人现在的职位（只认现在的政体；君主是一级）；没有返回 nullptr */
@@ -40,6 +52,13 @@ namespace XWOffices
 	 * 失败（不是现在政体的职位、没有组织、上级不对或满了）返回 false
 	 */
 	XWCORE_API bool Appoint(FXWWorld& World, FPersonHandle Person, FName Office, FPersonHandle Superior, FName Reason);
+
+	/**
+	 * 玩家手动任命（5l，用户定不设限制）：New 接过 Old 的二、三级职位——同一个上级；二级的下属、诸侯国一起交给他；
+	 * Old 管着城的，New 迁进去当城主。Old 撤职留在城里。三级只能从上级所在的城里挑
+	 */
+	XWCORE_API EReplaceOfficerResult CanReplace(const FXWWorld& World, FPersonHandle Old, FPersonHandle New);
+	XWCORE_API EReplaceOfficerResult Replace(FXWWorld& World, FPersonHandle Old, FPersonHandle New);
 
 	/** 撤掉他的二、三级职位（含侍奉关系） */
 	XWCORE_API void Dismiss(FXWWorld& World, FPersonHandle Person, FName Reason);

@@ -32,6 +32,7 @@
 #include "Entity/GodRegistry.h"
 #include "World/Diplomacy.h"
 #include "World/Loyalty.h"
+#include "World/DoctrineSites.h"
 #include "World/Serenity.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ProjectTypes.h"
@@ -917,6 +918,47 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		const FCityGarrison G = XWLoyalty::GetGarrison(Handle, World);
 		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleGarrison"), TEXT("People"), XWText::Int(G.People), TEXT("Leaning"), XWText::Int(G.Leaning), TEXT("Resisters"), XWText::Int(G.Resisters),
 			TEXT("Strength"), XWText::Num(G.Strength, 1), TEXT("Yield"), XWText::Num(FMath::Max(0.0f, 1.0f - World.LoyaltyParams.ResistYieldPenalty * G.GetResistShare()) * 100.0f)));
+		// 攻下的城下令（5k，5l 加按钮）：能下令的那几年列三条，点了先确认
+		if (XWLoyalty::GetPacifyTurnsLeft(World, Handle) > 0)
+		{
+			const TPair<const TCHAR*, const TCHAR*> Kinds[] = { { TEXT("Conciliate"), TEXT("CityPanel.PacifyConciliate") }, { TEXT("Suppress"), TEXT("CityPanel.PacifySuppress") }, { TEXT("Edify"), TEXT("CityPanel.PacifyEdify") } };
+			for (const TPair<const TCHAR*, const TCHAR*>& K : Kinds)
+			{
+				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+				E.Page = 6;
+				SetGroup(E, TEXT("Pacify"));
+				E.Label = XWText::Str(K.Value);
+				E.bHasCommand = true;
+				E.Command.Verb = ECommandVerb::PacifyCity;
+				E.Command.Issuer = Obs.Issuer;
+				E.Command.City = Handle;
+				E.Command.Id = K.Key;
+				E.Confirm = XWText::Str(TEXT("CityPanel.PacifyConfirm"));
+				const FCommandResult Check = XWCommand::Check(World, E.Command);
+				E.bEnabled = Check.bOk;
+				E.Reason = Check.bOk ? FString() : Check.Text;
+			}
+		}
+		// 教义建筑改建（5j，5l 加按钮）：城里那栋是别种教义的才列；改建中写还要几回合
+		if (!MCity->SiteConvertTo.IsNone())
+		{
+			Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.ConvertingSite"), TEXT("Turns"), XWText::Int(FMath::Max(0, MCity->SiteConvertTurn - World.GetCurrentTurn()))));
+		}
+		else if (XWDoctrineSites::CanConvert(World, Handle) == EConvertSiteResult::Ok)
+		{
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Page = 6;
+			SetGroup(E, TEXT("DoctrineSite"));
+			E.Label = XWText::Str(TEXT("CityPanel.ConvertSite"));
+			E.bHasCommand = true;
+			E.Command.Verb = ECommandVerb::ConvertSite;
+			E.Command.Issuer = Obs.Issuer;
+			E.Command.City = Handle;
+			const FCommandResult Check = XWCommand::Check(World, E.Command);
+			E.bEnabled = Check.bOk;
+			E.Reason = Check.bOk ? FString() : Check.Text;
+		}
+
 		// 心气最低的 5 人（同分按市民名单顺序）：点名字打开人物面板
 		TArray<TPair<float, FPersonHandle>> Low;
 		for (FPersonHandle H : MCity->Citizens)

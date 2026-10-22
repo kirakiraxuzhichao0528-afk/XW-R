@@ -3091,7 +3091,8 @@ void AXWDemoPlayerController::IssueOracleCommand(const FXWCommand& Command, cons
 void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 {
 	if (!GEngine || !GEngine->GameViewport) { return; }
-	PolicySel.Page = FMath::Clamp(Page, 0, 1);
+	PolicySel.Page = FMath::Clamp(Page, 0, 2);
+	PolicySel.ReplaceHolder = FPersonHandle();
 	RefreshPolicyPanel(true);
 	if (!PolicyData.bValid) { return; }
 	if (!bPolicyOpen)
@@ -3102,7 +3103,9 @@ void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePolicyPanel(); } })
 			.OnPage_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyPage(I); } })
 			.OnRegime_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyRegime(I); } })
-			.OnMethod_Lambda([WeakThis](int32 L, int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyMethod(L, I); } });
+			.OnMethod_Lambda([WeakThis](int32 L, int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyMethod(L, I); } })
+			.OnOfficer_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyOfficer(I); } })
+			.OnCandidate_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyCandidate(I); } });
 		GEngine->GameViewport->AddViewportWidgetContent(PolicyRoot.ToSharedRef(), ZOrderPauseMenu - 5);
 		bPolicyOpen = true;
 		SetCameraLocked(true);
@@ -3133,7 +3136,7 @@ void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
 FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 {
 	RefreshPolicyPanel(true);
-	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : TEXT("methods"));
+	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : PolicyData.Page == 1 ? TEXT("methods") : TEXT("church"));
 	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
 	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
 	auto Print = [&S](const TArray<FXWPolicyChoice>& List)
@@ -3143,15 +3146,44 @@ FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 			S += FString::Printf(TEXT("\n  %s%s | %s | '%s'%s"), C.bCurrent ? TEXT("★") : TEXT(""), *C.Title, *FString::Join(C.Lines, TEXT(" / ")), *C.Button, C.bEnabled ? TEXT(" clickable") : *(TEXT(" disabled: ") + C.Why));
 		}
 	};
-	if (PolicyData.Page < 2) { Print(PolicyData.Regimes); }
-	else { for (const FXWMethodGroupView& L : PolicyData.Methods) { S += TEXT("\n") + L.Title; Print(L.Choices); } }
+	if (PolicyData.Page == 0)
+	{
+		if (!PolicyData.ReplaceTitle.IsEmpty()) { S += TEXT("\n") + PolicyData.ReplaceTitle; Print(PolicyData.Candidates); }
+		S += TEXT("\n-- officers"); Print(PolicyData.Officers);
+		S += TEXT("\n-- regimes"); Print(PolicyData.Regimes);
+	}
+	else if (PolicyData.Page == 1) { for (const FXWMethodGroupView& L : PolicyData.Methods) { S += TEXT("\n") + L.Title; Print(L.Choices); } }
+	else
+	{
+		for (const FString& L : PolicyData.ChurchLines) { S += TEXT("\n") + L; }
+		for (const FXWChurchSectView& V : PolicyData.Sects) { S += TEXT("\n") + V.Title + TEXT(" | ") + FString::Join(V.Lines, TEXT(" / ")); }
+	}
 	return S;
 }
 
 void AXWDemoPlayerController::OnPolicyPage(int32 Page)
 {
-	PolicySel.Page = FMath::Clamp(Page, 0, 1);
+	PolicySel.Page = FMath::Clamp(Page, 0, 2);
+	PolicySel.ReplaceHolder = FPersonHandle();
 	RefreshPolicyPanel(true);
+}
+
+void AXWDemoPlayerController::OnPolicyOfficer(int32 Index)
+{
+	PolicySel.ReplaceHolder = PolicyData.Officers.IsValidIndex(Index) ? PolicyData.Officers[Index].Person : FPersonHandle();   // -1 = 取消
+	RefreshPolicyPanel(true);
+}
+
+void AXWDemoPlayerController::OnPolicyCandidate(int32 Index)
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet() || !PolicyData.Candidates.IsValidIndex(Index)) { return; }
+	const FXWPolicyChoice C = PolicyData.Candidates[Index];
+	const FXWCommand Cmd = XWPolicyPanel::MakeReplaceCommand(*World, Civ, PolicySel.ReplaceHolder, C.Person);
+	PolicySel.ReplaceHolder = FPersonHandle();
+	IssuePolicyCommand(Cmd, XWText::Fmt(TEXT("Demo.ReplaceWhat"), TEXT("Name"), FText::FromString(C.Title)));
 }
 
 bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
@@ -3159,7 +3191,7 @@ bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
 	RefreshPolicyPanel(true);
 	auto Match = [&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName || C.Title.StartsWith(IdOrName + TEXT(" ")); };
 	const int32 G = PolicyData.Regimes.IndexOfByPredicate(Match);
-	if (PolicyData.Page < 2 && G != INDEX_NONE) { OnPolicyRegime(G); return true; }
+	if (PolicyData.Page == 0 && G != INDEX_NONE) { OnPolicyRegime(G); return true; }
 	for (int32 L = 0; PolicyData.Page == 1 && L < PolicyData.Methods.Num(); ++L)   // 方略与圣训（5c；5e 起是第 2 页）：Id 或名字
 	{
 		const int32 I = PolicyData.Methods[L].Choices.IndexOfByPredicate([&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName; });

@@ -179,6 +179,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::WorkTile:            return XWText::Ptr(TEXT("Enum.ECommandVerb.WorkTile"));
 	case ECommandVerb::AnswerBargain:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AnswerBargain"));
 	case ECommandVerb::ArrangeMarriage:     return XWText::Ptr(TEXT("Enum.ECommandVerb.ArrangeMarriage"));
+	case ECommandVerb::ReplaceOfficer:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ReplaceOfficer"));
 	case ECommandVerb::PacifyCity:          return XWText::Ptr(TEXT("Enum.ECommandVerb.PacifyCity"));
 	case ECommandVerb::ConvertSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ConvertSite"));
 	default:                                return TEXT("?");
@@ -254,6 +255,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::WorkTile: return TEXT("WorkTile");
 	case ECommandVerb::AnswerBargain: return TEXT("AnswerBargain");
 	case ECommandVerb::ArrangeMarriage: return TEXT("ArrangeMarriage");
+	case ECommandVerb::ReplaceOfficer: return TEXT("ReplaceOfficer");
 	case ECommandVerb::PacifyCity: return TEXT("PacifyCity");
 	case ECommandVerb::ConvertSite: return TEXT("ConvertSite");
 	default: return TEXT("?");
@@ -398,6 +400,8 @@ namespace
 	FCommandResult FromConvertSite(EConvertSiteResult R) { return FromEnum(R, ConvertSiteCodes, GetConvertSiteResultName(R)); }
 	const TCHAR* const PacifyCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotCaptured"), TEXT("AlreadyChosen"), TEXT("BadKind"), TEXT("EdifyForbidden") };
 	FCommandResult FromPacify(EPacifyResult R) { return FromEnum(R, PacifyCodes, GetPacifyResultName(R)); }
+	const TCHAR* const ReplaceOfficerCodes[] = { TEXT("Ok"), TEXT("NoOffice"), TEXT("BadPerson"), TEXT("NotInCity") };
+	FCommandResult FromReplaceOfficer(EReplaceOfficerResult R) { return FromEnum(R, ReplaceOfficerCodes, GetReplaceOfficerResultName(R)); }
 	FCommandResult FromUnitAction(EUnitActionResult R) { return FromEnum(R, UnitActionCodes, GetUnitActionResultName(R)); }
 	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, XWTreasure::GetExploreResultName(R)); }
 	FCommandResult FromTrial(ELandmarkTrialResult R) { return FromEnum(R, TrialCodes, GetLandmarkTrialResultName(R)); }
@@ -740,6 +744,7 @@ namespace
 		}
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::CanConvert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
+		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::CanReplace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（第 2 步 2b）：两个都是本国的人、能结婚（成年、都未婚、不是近亲）
 		{
 			const FPersonHandle Other = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
@@ -952,6 +957,7 @@ namespace
 			return Ok();
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::Convert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
+		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::Replace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（2b）：算政治联姻
 			XWFamily::Wed(World, C.Target, C.People[0], true, TEXT("Arranged"));
 			return Ok();

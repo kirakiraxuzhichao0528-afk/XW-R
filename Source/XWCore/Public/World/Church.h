@@ -41,6 +41,19 @@ struct FChurchParams
 	int32 SiteConvertTurns;
 };
 
+/** 一个教派给界面看的样子（5l 教会页） */
+struct FSectView
+{
+	int32 Sect = INDEX_NONE;
+	FName Doctrine;
+	FString Name;
+	TArray<FPersonHandle> Members;
+	float FaithSum = 0.0f;
+	FPersonHandle Head;
+	TArray<FPersonHandle> Aides;
+	bool bStrongest = false;
+};
+
 namespace XWChurch
 {
 	/** 这个文明的国教（关系网络的组织 Id）；还没立返回 INDEX_NONE */
@@ -48,6 +61,18 @@ namespace XWChurch
 
 	/** 这个文明能不能教化（攻下的城，5k）：有主神，国教的教义不是「不传教」的（守眠）；没有国教也能 */
 	XWCORE_API bool AllowsEdify(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 教会的名字（组织名）；没有返回空 */
+	XWCORE_API FString GetChurchName(const FXWWorld& World, int32 Church);
+
+	/** 教义的显示名 */
+	XWCORE_API FString GetDoctrineName(FName Doctrine);
+
+	/** 教会的各派（教义表序），给界面看（5l） */
+	XWCORE_API void GetSects(const FXWWorld& World, int32 Church, TArray<FSectView>& Out);
+
+	/** 教会的成员人数 */
+	XWCORE_API int32 CountMembers(const FXWWorld& World, int32 Church);
 
 	/** 这是不是 `Doctrines.csv` 里的一种教义 */
 	XWCORE_API bool IsDoctrine(FName Id);

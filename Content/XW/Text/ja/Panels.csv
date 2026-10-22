@@ -611,3 +611,38 @@ Pacify.Edify,教化
 CityPanel.MoralePacifyOpen,攻略直後：あと {Turns} ターン、懐柔・鎮圧・教化を命令できる
 CityPanel.MoralePacifyActive,攻略後の命令：{Kind}、あと {Turns} ターン有効
 CityPanel.MoralePacifyDone,攻略後の命令：{Kind}
+PolicyPanel.TabChurch,教会
+PolicyPanel.OfficersHeading,自国の役職
+PolicyPanel.RegimesHeading,政体
+PolicyPanel.OfficerTitle,{Tier} 級 · {Office}：{Name}
+PolicyPanel.OfficerCity,{City} を治める
+PolicyPanel.OfficerSuperior,上役：{Name}
+PolicyPanel.OfficerSubs,配下：{Names}
+PolicyPanel.Replace,交代
+PolicyPanel.Replacing,交代中
+PolicyPanel.ReplaceTitle,「{Office} {Name}」の交代：後任を選ぶ
+PolicyPanel.CancelReplace,やめる
+PolicyPanel.NoCandidate,後任になれる人がいない
+PolicyPanel.Appoint,任命
+PolicyPanel.NoOffice,役職なし
+PolicyPanel.CandidateLine,力 {Strength} · 知力 {Intelligence} · {Age} 歳 · 今：{Now}
+PolicyPanel.ChurchNone,教会：まだ国教がない
+PolicyPanel.ChurchHow,「盟約」を研究し、自国民の主神への信仰度の合計が {Faith} に届くと、主神の教会が国教になる（毎年の年頭に判定）
+PolicyPanel.ChurchHeader,国教：{Name}（教義：{Doctrine}）
+PolicyPanel.ChurchNoSect,まだ教派がない
+PolicyPanel.ChurchHead,教会の首長：{Name}
+PolicyPanel.ChurchMembers,会員 {Members} 人（国を問わない）；自国民で別の神を信じる者 {Others} 人
+PolicyPanel.ChurchNoSectYet,まだ教派がない：同じ教義に傾く者が 3 人そろうと教派になる
+PolicyPanel.SectTitle,{Name} · {Members} 人 · 信仰度合計 {Faith}
+PolicyPanel.SectTitleStrongest,{Name} · {Members} 人 · 信仰度合計 {Faith} · 最大（教会の教義）
+PolicyPanel.SectHead,一級：{Name}
+PolicyPanel.SectAides,二級：{Names}
+PolicyPanel.Vacant,空席
+CityPanel.Group.Pacify,攻略した都市への命令
+CityPanel.Group.DoctrineSite,教義の建物
+CityPanel.PacifyConciliate,懐柔：3 年間産出 −25%、住民の新王への好感・信頼が毎年 +5
+CityPanel.PacifySuppress,鎮圧：最も他国に傾く 2 人を処刑し、残りは恐れる；死者の身内は恨む
+CityPanel.PacifyEdify,教化：3 年間、住民の自国の主神への信仰度が毎年 +10
+CityPanel.PacifyConfirm,三つから一つ、今回の攻略で一度だけ。よいか？
+CityPanel.ConvertSite,国教の今の教義の建物に改築（金貨不要、2 ターン）
+CityPanel.ConvertingSite,改築中：あと {Turns} ターン

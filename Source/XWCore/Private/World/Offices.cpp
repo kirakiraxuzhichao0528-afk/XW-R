@@ -21,6 +21,18 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
+const TCHAR* GetReplaceOfficerResultName(EReplaceOfficerResult Result)
+{
+	switch (Result)
+	{
+	case EReplaceOfficerResult::Ok:        return XWText::Ptr(TEXT("Enum.EReplaceOfficerResult.Ok"));
+	case EReplaceOfficerResult::NoOffice:  return XWText::Ptr(TEXT("Enum.EReplaceOfficerResult.NoOffice"));
+	case EReplaceOfficerResult::BadPerson: return XWText::Ptr(TEXT("Enum.EReplaceOfficerResult.BadPerson"));
+	case EReplaceOfficerResult::NotInCity: return XWText::Ptr(TEXT("Enum.EReplaceOfficerResult.NotInCity"));
+	default:                               return XWText::Ptr(TEXT("Enum.EReplaceOfficerResult.Default"));
+	}
+}
+
 namespace XWOffices
 {
 
@@ -989,6 +1001,44 @@ void OnCityCaptured(FXWWorld& World, FCityHandle CityHandle, FPersonHandle Attac
 	if (O && O->Tier == 3) { Lord = GetSuperior(World, Attacker); O = GetOffice(World, Lord); }
 	if (!O || O->Pick != EOfficePick::Enfeoff) { return; }
 	if (const int32 Fief = FiefOf(World, Lord); Fief != INDEX_NONE) { XWTerritory::SetControl(World, Fief, CityHandle, true, TEXT("Conquered")); }
+}
+
+EReplaceOfficerResult CanReplace(const FXWWorld& World, FPersonHandle Old, FPersonHandle New)
+{
+	const FPerson* OldP = World.GetEntities().FindPerson(Old);
+	const FRegimeOfficeDef* Office = OldP ? GetOffice(World, Old) : nullptr;
+	if (!Office || Office->Tier < 2) { return EReplaceOfficerResult::NoOffice; }
+	const FPerson* NewP = World.GetEntities().FindPerson(New);
+	if (!IsAdultMortal(NewP) || NewP->Civilization != OldP->Civilization || New == Old || New == World.GetRulerOf(OldP->Civilization)) { return EReplaceOfficerResult::BadPerson; }
+	if (Office->Tier == 3 && World.GetCities().GetCityOf(New) != World.GetCities().GetCityOf(GetSuperior(World, Old))) { return EReplaceOfficerResult::NotInCity; }
+	return EReplaceOfficerResult::Ok;
+}
+
+EReplaceOfficerResult Replace(FXWWorld& World, FPersonHandle Old, FPersonHandle New)
+{
+	const EReplaceOfficerResult R = CanReplace(World, Old, New);
+	if (R != EReplaceOfficerResult::Ok) { return R; }
+	const FName Reason(TEXT("Appointed"));
+	const FCivilizationHandle Civ = World.GetEntities().FindPerson(Old)->Civilization;
+	const FName Office = GetOffice(World, Old)->Office;
+	const FPersonHandle Superior = GetSuperior(World, Old);
+	const FCityHandle City = GovernedCity(World, Old, Civ);
+	const int32 Fief = FiefOf(World, Old);
+	Dismiss(World, New, Reason);
+	Dismiss(World, Old, Reason);
+	Appoint(World, New, Office, Superior, Reason);
+	InheritSubordinates(World, Old, New);
+	if (Fief != INDEX_NONE)   // 诸侯国一起交出去
+	{
+		XWNetwork::SetLabel(World, FNetNode::Of(Old), FiefLordKind, FNetNode::OfOrganization(Fief), false, Reason);
+		XWNetwork::SetLabel(World, FNetNode::Of(New), FiefLordKind, FNetNode::OfOrganization(Fief), true, Reason);
+	}
+	if (City.IsSet())
+	{
+		MoveInto(World, New, City, Civ, Reason);
+		XWGovernor::SetGovernor(World, City, New, Reason);
+	}
+	return EReplaceOfficerResult::Ok;
 }
 
 } // namespace XWOffices

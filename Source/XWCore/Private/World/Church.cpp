@@ -407,6 +407,49 @@ int32 GetStateChurch(const FXWWorld& World, FCivilizationHandle Civ)
 	return INDEX_NONE;
 }
 
+FString GetChurchName(const FXWWorld& World, int32 Church)
+{
+	const FNetOrganization* O = Org(World, Church);
+	return O ? O->Name : FString();
+}
+
+FString GetDoctrineName(FName Doctrine)
+{
+	const FDoctrineDef* D = FindDoctrine(Doctrine);
+	return D ? D->DisplayName : FString();
+}
+
+void GetSects(const FXWWorld& World, int32 Church, TArray<FSectView>& Out)
+{
+	Ensure();
+	const FNetOrganization* C = Org(World, Church);
+	if (!C) { return; }
+	const FGodHandle God = GodOfPathway(World, C->Pathway);
+	for (const FDoctrineDef& D : Doctrines())
+	{
+		const int32 Sect = FindSect(World, C->Pathway, D.Id);
+		if (Sect == INDEX_NONE) { continue; }
+		FSectView& V = Out.AddDefaulted_GetRef();
+		V.Sect = Sect;
+		V.Doctrine = D.Id;
+		V.Name = Org(World, Sect)->Name;
+		V.bStrongest = C->Doctrine == D.Id;
+		Holders(World, Sect, SectMemberKind, V.Members);
+		for (FPersonHandle H : V.Members) { V.FaithSum += FaithOf(World, H, God); }
+		TArray<FPersonHandle> Heads;
+		Holders(World, Sect, SectHeadKind, Heads);
+		if (Heads.Num() > 0) { V.Head = Heads[0]; }
+		Holders(World, Sect, SectAideKind, V.Aides);
+	}
+}
+
+int32 CountMembers(const FXWWorld& World, int32 Church)
+{
+	TArray<FPersonHandle> Members;
+	if (Church != INDEX_NONE) { Holders(World, Church, ChurchMemberKind, Members); }
+	return Members.Num();
+}
+
 bool AllowsEdify(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FCivilization* C = World.GetEntities().FindCivilization(Civ);

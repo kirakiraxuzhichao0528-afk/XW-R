@@ -278,3 +278,4 @@ Demo.RegimeSwapWhat,换成「{Name}」
 Demo.RegimeSwapTitle,换体制
 Demo.RegimeSwapConfirm,换成「{Name}」？之后 {Turns} 回合不能再换，这期间这一种体制的加成停掉。
 Demo.RegimeSwapOk,换
+Demo.ReplaceWhat,任命 {Name}

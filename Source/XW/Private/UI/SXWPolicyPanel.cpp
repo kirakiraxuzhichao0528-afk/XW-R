@@ -2,6 +2,9 @@
 
 #include "UI/SXWPolicyPanel.h"
 #include "World/Governor.h"
+#include "World/Church.h"
+#include "World/Offices.h"
+#include "Entity/LifeStage.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -28,6 +31,7 @@
 #include "Widgets/Text/STextBlock.h"
 #include "Core/XWData.h"
 #include "Core/XWText.h"
+#include "Core/XWParams.h"
 
 
 FString FXWPolicyPanelData::Signature() const
@@ -39,6 +43,11 @@ FString FXWPolicyPanelData::Signature() const
 	};
 	Add(Regimes);
 	for (const FXWMethodGroupView& L : Methods) { S += L.Title; Add(L.Choices); }
+	Add(Officers);
+	S += ReplaceTitle;
+	Add(Candidates);
+	S += FString::Join(ChurchLines, TEXT("/"));
+	for (const FXWChurchSectView& V : Sects) { S += V.Title + FString::Join(V.Lines, TEXT("/")); }
 	return S;
 }
 
@@ -50,6 +59,126 @@ namespace
 		const FName Node = World.GetTrees().FindUnlockingNode(Type, Id);
 		const FProgressNode* N = Node.IsNone() ? nullptr : World.GetTrees().FindNode(Node);
 		return N ? N->DisplayName : FString();
+	}
+
+	/** 这个人管着本国哪座城的名字（没有返回空） */
+	FString GovernedCityName(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle H)
+	{
+		TArray<FCityHandle> Cs;
+		World.GetCities().GetCitiesOf(Civ, Cs);
+		for (FCityHandle C : Cs) { const FCity* City = World.GetCities().Find(C); if (City && XWGovernor::GetGovernor(World, *City) == H) { return City->Name; } }
+		return FString();
+	}
+
+	FString NameOf(const FXWWorld& World, FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return P ? P->Name : FString(); }
+
+	/** 政体页：本国的职位一行一个（一级、二级、三级），二三级能换人；正在换人时列候选（5l） */
+	void BuildOfficers(const FXWWorld& World, FCivilizationHandle CivHandle, const FRegimeDef& Polity, const FXWPolicySelection& Sel, FXWPolicyPanelData& Out)
+	{
+		TArray<const FRegimeOfficeDef*> Offices;
+		XWRegime::GetOffices(Polity.Id, Offices);
+		Offices.StableSort([](const FRegimeOfficeDef& A, const FRegimeOfficeDef& B) { return A.Tier < B.Tier; });
+		for (const FRegimeOfficeDef* O : Offices)
+		{
+			TArray<FPersonHandle> Holders;
+			if (O->Tier == 1) { const FPersonHandle K = World.GetRulerOf(CivHandle); if (K.IsSet()) { Holders.Add(K); } }
+			else { XWOffices::GetHolders(World, CivHandle, O->Office, Holders); }
+			for (FPersonHandle H : Holders)
+			{
+				FXWPolicyChoice C;
+				C.Person = H;
+				C.Title = XWText::Fmt(TEXT("PolicyPanel.OfficerTitle"), TEXT("Tier"), XWText::Int(O->Tier), TEXT("Office"), FText::FromString(O->DisplayName), TEXT("Name"), FText::FromString(NameOf(World, H)));
+				const FString City = GovernedCityName(World, CivHandle, H);
+				if (!City.IsEmpty()) { C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.OfficerCity"), TEXT("City"), FText::FromString(City))); }
+				if (O->Tier == 3) { C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.OfficerSuperior"), TEXT("Name"), FText::FromString(NameOf(World, XWOffices::GetSuperior(World, H))))); }
+				TArray<FPersonHandle> Subs;
+				XWOffices::GetSubordinates(World, H, Subs);
+				if (Subs.Num() > 0)
+				{
+					TArray<FString> Names;
+					for (FPersonHandle S : Subs) { Names.Add(NameOf(World, S)); }
+					C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.OfficerSubs"), TEXT("Names"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep"))))));
+				}
+				C.bCurrent = Sel.ReplaceHolder == H;
+				if (O->Tier >= 2)
+				{
+					C.Button = XWText::Str(C.bCurrent ? TEXT("PolicyPanel.Replacing") : TEXT("PolicyPanel.Replace"));
+					C.bEnabled = !C.bCurrent;
+				}
+				Out.Officers.Add(MoveTemp(C));
+			}
+		}
+		if (Out.Officers.Num() == 0) { return; }
+
+		// 换人：本国的成年凡人（三级只从上级所在的城），按力量 + 智力从高到低，最多 30 个
+		const FPerson* Old = World.GetEntities().FindPerson(Sel.ReplaceHolder);
+		const FRegimeOfficeDef* OldOffice = Old ? XWOffices::GetOffice(World, Sel.ReplaceHolder) : nullptr;
+		if (!OldOffice || OldOffice->Tier < 2) { return; }
+		Out.ReplaceTitle = XWText::Fmt(TEXT("PolicyPanel.ReplaceTitle"), TEXT("Office"), FText::FromString(OldOffice->DisplayName), TEXT("Name"), FText::FromString(Old->Name));
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		TArray<TPair<float, FPersonHandle>> Ranked;
+		for (FPersonHandle H : Civ ? Civ->People : TArray<FPersonHandle>())
+		{
+			if (XWOffices::CanReplace(World, Sel.ReplaceHolder, H) != EReplaceOfficerResult::Ok) { continue; }
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			Ranked.Emplace(P->GetEffectiveAttribute(EAttribute::Strength) + P->GetEffectiveAttribute(EAttribute::Intelligence), H);
+		}
+		Ranked.StableSort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B) { return A.Key > B.Key; });
+		for (int32 I = 0; I < Ranked.Num() && I < 30; ++I)
+		{
+			const FPersonHandle H = Ranked[I].Value;
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			FXWPolicyChoice C;
+			C.Person = H;
+			C.Title = P->Name;
+			const FRegimeOfficeDef* Now = XWOffices::GetOffice(World, H);
+			const FString City = GovernedCityName(World, CivHandle, H);
+			C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.CandidateLine"), TEXT("Strength"), XWText::Num(P->GetEffectiveAttribute(EAttribute::Strength)), TEXT("Intelligence"), XWText::Num(P->GetEffectiveAttribute(EAttribute::Intelligence)),
+				TEXT("Age"), XWText::Int(P->Age), TEXT("Now"), FText::FromString(Now ? Now->DisplayName : !City.IsEmpty() ? XWText::Fmt(TEXT("PolicyPanel.OfficerCity"), TEXT("City"), FText::FromString(City)) : XWText::Str(TEXT("PolicyPanel.NoOffice")))));
+			C.Button = XWText::Str(TEXT("PolicyPanel.Appoint"));
+			const FCommandResult R = XWCommand::Check(World, XWPolicyPanel::MakeReplaceCommand(World, CivHandle, Sel.ReplaceHolder, H));
+			if (R.bOk) { C.bEnabled = true; } else { C.Why = R.Text; }
+			Out.Candidates.Add(MoveTemp(C));
+		}
+	}
+
+	/** 教会页（5l）：国教、教会首领、成员，各派的人数、信仰度、两级 */
+	void BuildChurch(const FXWWorld& World, FCivilizationHandle CivHandle, const FCivilization& Civ, FXWPolicyPanelData& Out)
+	{
+		const int32 Church = XWChurch::GetStateChurch(World, CivHandle);
+		if (Church == INDEX_NONE)
+		{
+			Out.Header = XWText::Str(TEXT("PolicyPanel.ChurchNone"));
+			Out.Notice = XWText::Fmt(TEXT("PolicyPanel.ChurchHow"), TEXT("Faith"), XWText::Num(XWParams::Get<FChurchParams>().FoundFaith));
+			return;
+		}
+		const FName Doctrine = XWChurch::GetStateDoctrine(World, CivHandle);
+		Out.Header = XWText::Fmt(TEXT("PolicyPanel.ChurchHeader"), TEXT("Name"), FText::FromString(XWChurch::GetChurchName(World, Church)),
+			TEXT("Doctrine"), FText::FromString(Doctrine.IsNone() ? XWText::Str(TEXT("PolicyPanel.ChurchNoSect")) : XWChurch::GetDoctrineName(Doctrine)));
+		const FString Head = NameOf(World, XWChurch::GetChurchHead(World, Church));
+		Out.ChurchLines.Add(XWText::Fmt(TEXT("PolicyPanel.ChurchHead"), TEXT("Name"), FText::FromString(Head.IsEmpty() ? XWText::Str(TEXT("PolicyPanel.Vacant")) : Head)));
+		int32 Others = 0;
+		for (FPersonHandle H : Civ.People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && !P->IsMonster() && P->MainGod.IsSet() && P->MainGod != Civ.PrimaryGod) { ++Others; }
+		}
+		Out.ChurchLines.Add(XWText::Fmt(TEXT("PolicyPanel.ChurchMembers"), TEXT("Members"), XWText::Int(XWChurch::CountMembers(World, Church)), TEXT("Others"), XWText::Int(Others)));
+		TArray<FSectView> Sects;
+		XWChurch::GetSects(World, Church, Sects);
+		if (Sects.Num() == 0) { Out.ChurchLines.Add(XWText::Str(TEXT("PolicyPanel.ChurchNoSectYet"))); }
+		for (const FSectView& S : Sects)
+		{
+			FXWChurchSectView& V = Out.Sects.AddDefaulted_GetRef();
+			V.bStrongest = S.bStrongest;
+			V.Title = XWText::Fmt(S.bStrongest ? TEXT("PolicyPanel.SectTitleStrongest") : TEXT("PolicyPanel.SectTitle"), TEXT("Name"), FText::FromString(S.Name),
+				TEXT("Members"), XWText::Int(S.Members.Num()), TEXT("Faith"), XWText::Num(S.FaithSum));
+			const FString SectHead = NameOf(World, S.Head);
+			V.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.SectHead"), TEXT("Name"), FText::FromString(SectHead.IsEmpty() ? XWText::Str(TEXT("PolicyPanel.Vacant")) : SectHead)));
+			TArray<FString> Aides;
+			for (FPersonHandle A : S.Aides) { Aides.Add(NameOf(World, A)); }
+			V.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.SectAides"), TEXT("Names"), FText::FromString(Aides.Num() > 0 ? FString::Join(Aides, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("PolicyPanel.Vacant")))));
+		}
 	}
 
 	/** 这一个体制的职位，按三级列（5f） */
@@ -75,6 +204,17 @@ FXWCommand XWPolicyPanel::MakeRegimeCommand(const FXWWorld& World, FCivilization
 	C.Issuer = World.GetKingOf(Civ);
 	C.Source = ECommandSource::Player;
 	C.Id = Regime;
+	return C;
+}
+
+FXWCommand XWPolicyPanel::MakeReplaceCommand(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Old, FPersonHandle New)
+{
+	FXWCommand C;
+	C.Verb = ECommandVerb::ReplaceOfficer;
+	C.Issuer = World.GetKingOf(Civ);
+	C.Source = ECommandSource::Player;
+	C.Target = New;
+	C.People = { Old };
 	return C;
 }
 
@@ -166,7 +306,11 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			}
 			Out.Regimes.Add(MoveTemp(C));
 		}
+		if (Now) { BuildOfficers(World, CivHandle, *Now, Sel, Out); }   // 本国的职位与手动任命（5l）
 	}
+
+	// --- 教会页（5l）---
+	if (Out.Page == 2) { BuildChurch(World, CivHandle, *Civ, Out); }
 
 	// --- 方略与圣训（5c；5e 起第 2 页）：本文明能选的每一组（种类 + 组 + 时代），表序 ---
 	if (Out.Page == 1)
@@ -217,6 +361,8 @@ void SXWPolicyPanel::Construct(const FArguments& InArgs)
 	OnPage = InArgs._OnPage;
 	OnRegime = InArgs._OnRegime;
 	OnMethod = InArgs._OnMethod;
+	OnOfficer = InArgs._OnOfficer;
+	OnCandidate = InArgs._OnCandidate;
 	TFunction<const FXWPolicyPanelData*()> Get = DataGetter;
 
 	ChildSlot
@@ -284,7 +430,7 @@ void SXWPolicyPanel::Rebuild()
 	BuiltSignature = D ? D->Signature() : FString();
 	if (!D || !D->bValid) { return; }
 
-	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabPolity"), TEXT("PolicyPanel.TabMethods") };
+	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabPolity"), TEXT("PolicyPanel.TabMethods"), TEXT("PolicyPanel.TabChurch") };
 	for (int32 T = 0; T < UE_ARRAY_COUNT(Tabs); ++T)
 	{
 		TabRow->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 6.0f, 0.0f)
@@ -338,9 +484,52 @@ void SXWPolicyPanel::Rebuild()
 	if (!D->Notice.IsEmpty()) { Line(D->Notice, XWColors::PaperDim); }
 	if (!D->PriceLine.IsEmpty()) { Line(D->PriceLine, XWColors::Gold); }
 
+	auto Heading = [this](const FString& Text, const FLinearColor& Color)
+	{
+		Body->AddSlot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 4.0f)
+		[
+			SNew(STextBlock).Text(FText::FromString(Text)).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(Color).AutoWrapText(true)
+		];
+	};
+
 	if (D->Page == 0)   // 政体页
 	{
+		if (!D->ReplaceTitle.IsEmpty())   // 正在换人（5l）：候选在最上面
+		{
+			Heading(D->ReplaceTitle, XWColors::GoldHi);
+			Body->AddSlot().AutoHeight().HAlign(HAlign_Left).Padding(0.0f, 0.0f, 0.0f, 6.0f)
+			[
+				SNew(SXWButton).Kind(EXWButtonKind::Secondary).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("PolicyPanel.CancelReplace"))).OnClicked_Lambda([this]() { OnOfficer.ExecuteIfBound(INDEX_NONE); })
+			];
+			if (D->Candidates.Num() == 0) { Line(XWText::Str(TEXT("PolicyPanel.NoCandidate")), XWColors::PaperDim); }
+			for (int32 I = 0; I < D->Candidates.Num(); ++I) { Card(D->Candidates[I], [this, I]() { OnCandidate.ExecuteIfBound(I); }); }
+		}
+		if (D->Officers.Num() > 0)
+		{
+			Heading(XWText::Str(TEXT("PolicyPanel.OfficersHeading")), XWColors::Gold);
+			for (int32 I = 0; I < D->Officers.Num(); ++I)
+			{
+				const FXWPolicyChoice& O = D->Officers[I];
+				if (O.Button.IsEmpty())   // 一级：只看
+				{
+					Line(O.Title, XWColors::GoldHi, true);
+					for (const FString& L : O.Lines) { Line(L, XWColors::Paper); }
+					continue;
+				}
+				Card(O, [this, I]() { OnOfficer.ExecuteIfBound(I); });
+			}
+			Heading(XWText::Str(TEXT("PolicyPanel.RegimesHeading")), XWColors::Gold);
+		}
 		for (int32 I = 0; I < D->Regimes.Num(); ++I) { Card(D->Regimes[I], [this, I]() { OnRegime.ExecuteIfBound(I); }); }
+	}
+	else if (D->Page == 2)   // 教会页（5l）
+	{
+		for (const FString& L : D->ChurchLines) { Line(L, XWColors::Paper); }
+		for (const FXWChurchSectView& V : D->Sects)
+		{
+			Heading(V.Title, V.bStrongest ? XWColors::GoldHi : XWColors::Gold);
+			for (const FString& L : V.Lines) { Line(L, XWColors::Paper); }
+		}
 	}
 	else   // 方略与教义页（5c）
 	{

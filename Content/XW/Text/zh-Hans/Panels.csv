@@ -621,3 +621,38 @@ Pacify.Edify,教化
 CityPanel.MoralePacifyOpen,刚攻下：还有 {Turns} 回合能下令怀柔、镇压或教化
 CityPanel.MoralePacifyActive,攻下后下的令：{Kind}，还管 {Turns} 回合
 CityPanel.MoralePacifyDone,攻下后下的令：{Kind}
+PolicyPanel.TabChurch,教会
+PolicyPanel.OfficersHeading,本国的职位
+PolicyPanel.RegimesHeading,政体
+PolicyPanel.OfficerTitle,{Tier} 级 · {Office}：{Name}
+PolicyPanel.OfficerCity,管 {City}
+PolicyPanel.OfficerSuperior,上级：{Name}
+PolicyPanel.OfficerSubs,下属：{Names}
+PolicyPanel.Replace,换人
+PolicyPanel.Replacing,正在换人
+PolicyPanel.ReplaceTitle,给「{Office} {Name}」换人：挑一个接任
+PolicyPanel.CancelReplace,不换了
+PolicyPanel.NoCandidate,没有能接任的人
+PolicyPanel.Appoint,任命
+PolicyPanel.NoOffice,没有职位
+PolicyPanel.CandidateLine,力量 {Strength} · 智力 {Intelligence} · {Age} 岁 · 现在：{Now}
+PolicyPanel.ChurchNone,教会：还没有国教
+PolicyPanel.ChurchHow,研完「盟约」、本国人对主神的信仰度合计到 {Faith}，就立主神的教会为国教（每年年头查）
+PolicyPanel.ChurchHeader,国教：{Name}（教义：{Doctrine}）
+PolicyPanel.ChurchNoSect,还没有教派
+PolicyPanel.ChurchHead,教会首领：{Name}
+PolicyPanel.ChurchMembers,成员 {Members} 人（不分国）；本国人里信别的神的 {Others} 人
+PolicyPanel.ChurchNoSectYet,还没有教派：倾向同一种教义的满 3 人才成派
+PolicyPanel.SectTitle,{Name} · {Members} 人 · 信仰度合计 {Faith}
+PolicyPanel.SectTitleStrongest,{Name} · {Members} 人 · 信仰度合计 {Faith} · 最强（教会的教义）
+PolicyPanel.SectHead,一级：{Name}
+PolicyPanel.SectAides,二级：{Names}
+PolicyPanel.Vacant,空着
+CityPanel.Group.Pacify,攻下的城下令
+CityPanel.Group.DoctrineSite,教义建筑
+CityPanel.PacifyConciliate,怀柔：3 年内产出 −25%，城里的人对新王好感、信任每年 +5
+CityPanel.PacifySuppress,镇压：处死最心向别国的 2 人，其余人恐惧；死者的亲友记仇
+CityPanel.PacifyEdify,教化：3 年内城里的人对本国主神信仰度每年 +10
+CityPanel.PacifyConfirm,三选一，这次攻下只能下一次。确定？
+CityPanel.ConvertSite,改建成国教现在教义的那一栋（不花金币，2 回合）
+CityPanel.ConvertingSite,改建中：还要 {Turns} 回合

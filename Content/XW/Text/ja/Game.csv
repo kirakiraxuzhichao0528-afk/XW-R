@@ -271,3 +271,4 @@ Demo.RegimeSwapWhat,「{Name}」に替える
 Demo.RegimeSwapTitle,体制を替える
 Demo.RegimeSwapConfirm,「{Name}」に替える？この後 {Turns} ターンは替えられず、その間その種類の体制の加算が止まる。
 Demo.RegimeSwapOk,替える
+Demo.ReplaceWhat,{Name} を任命

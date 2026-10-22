@@ -1024,3 +1024,9 @@ Enum.EPacifyResult.AlreadyChosen,这次攻下已经下过令了
 Enum.EPacifyResult.BadKind,只能选怀柔、镇压、教化
 Enum.EPacifyResult.EdifyForbidden,国教的教义不传教，或本国没有主神
 Enum.EPacifyResult.Default,未知原因
+Enum.ECommandVerb.ReplaceOfficer,换人当职位
+Enum.EReplaceOfficerResult.Ok,已任命
+Enum.EReplaceOfficerResult.NoOffice,被换的人没有二、三级职位
+Enum.EReplaceOfficerResult.BadPerson,只能换成本国的成年凡人，不能是君主或他自己
+Enum.EReplaceOfficerResult.NotInCity,三级只能从上级所在的城里挑
+Enum.EReplaceOfficerResult.Default,未知原因
