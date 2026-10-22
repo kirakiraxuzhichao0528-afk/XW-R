@@ -43,6 +43,9 @@
 #include "World/Observation.h"
 #include "World/ProductionQueue.h"
 #include "World/Wonders.h"
+#include "World/Church.h"
+#include "World/Sequence.h"
+#include "World/Modifiers.h"
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
 
@@ -191,6 +194,22 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		E.Command.City = Handle;
 		E.Command.Id = Parts.Wonder;
 		E.Hint = XWText::Fmt(TEXT("CityPanel.PlaceableTiles"), TEXT("Count"), XWText::Int(Parts.Tiles.Num()));
+	}
+	// 本途径别的构筑神迹（第 6 步 6e）：建不了的灰着写原因——时代没到、已经建在哪、本城周围没合适的格（附位置要求）、已经在排
+	for (const FWonderDef& W : XWWonder::GetAll())
+	{
+		if (Obs.WonderSites.ContainsByPredicate([&W](const FPlacementParts& P) { return P.Wonder == W.Id; })) { continue; }
+		const int32 Tile = XWWonder::FindPlaceableTile(World, Handle, W.Id);
+		const EWonderResult Why = XWWonder::CanEnqueue(World, Handle, W.Id, Tile != INDEX_NONE ? Tile : City->CenterTile);
+		if (Why == EWonderResult::WrongPathway || Why == EWonderResult::UnknownWonder || Why == EWonderResult::InvalidCity) { continue; }
+		FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+		SetGroup(E, TEXT("Wonder"));
+		E.Label = FString::Printf(TEXT("%s · %.0f"), *W.DisplayName, W.ProductionCost);
+		E.bEnabled = false;
+		const FCity* Owner = World.GetCities().Find(XWWonder::GetOwnerCity(World, W.Id));
+		E.Reason = Why == EWonderResult::AlreadyBuilt && Owner ? XWText::Fmt(TEXT("CityPanel.WonderBuiltAt"), TEXT("City"), FText::FromString(Owner->Name))
+			: Tile == INDEX_NONE && Why != EWonderResult::EraNotReached && Why != EWonderResult::AlreadyBuilt ? XWText::Fmt(TEXT("CityPanel.WonderNoSite"), TEXT("Placement"), FText::FromString(W.PlacementText))
+			: FString(XWWonder::GetResultName(Why));
 	}
 	// 购买页（A-8c）：本城每个区域上的建筑 + 队列里排着的构筑神迹，× 购买域里的货币；买得起的亮，买不起的灰着写差多少（用户定甲），
 	// 别的原因（已建、缺前置）不列。价格同指令层：建筑按整项，排着的构筑神迹按剩余
@@ -760,6 +779,12 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FHexOffset O = World.GetGrid().ToOffset(Tile);
 			GroupId = TEXT("Wonder");
 			Look(XWText::Str(TEXT("CityPanel.Group.Wonder")), FString::Printf(TEXT("%s · [%d, %d]"), *W.DisplayName, O.Col, O.Row), Tile);
+			// 作用（基本 + 按国教现在教义的那一份）与绑着它的天使（第 6 步 6e）
+			TArray<FModifierEntry> Effects = W.Effects;
+			if (const TArray<FModifierEntry>* ByDoctrine = W.DoctrineEffects.Find(XWChurch::GetStateDoctrine(World, City->Civilization))) { Effects.Append(*ByDoctrine); }
+			const FPerson* Angel = World.GetEntities().FindPerson(XWSequence::GetWonderAngel(World, W.Id));
+			Info(XWText::Str(TEXT("CityPanel.Group.Wonder")), XWText::Fmt(TEXT("CityPanel.WonderInfo"), TEXT("Effects"), FText::FromString(XWModifiers::DescribeEntries(Effects, XWText::Str(TEXT("Common.ListSep")))),
+				TEXT("Angel"), FText::FromString(Angel ? XWText::Fmt(TEXT("CityPanel.WonderAngel"), TEXT("Name"), FText::FromString(Angel->Name)) : XWText::Str(TEXT("CityPanel.WonderNoAngel")))));
 		}
 	}
 

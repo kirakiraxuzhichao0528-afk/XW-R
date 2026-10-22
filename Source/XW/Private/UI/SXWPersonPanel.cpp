@@ -19,6 +19,8 @@
 #include "World/Modifiers.h"
 #include "World/EquipmentTypes.h"
 #include "World/Equipping.h"
+#include "World/Mutations.h"
+#include "World/Wonders.h"
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
 #include "World/Items.h"
@@ -296,6 +298,20 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Row.Content = P->EquipSlots[S].IsSet() ? XWItems::Describe(World, P->EquipSlots[S]) : XWText::Str(TEXT("CityPanel.Empty"));
 		if (P->EquipSlots[S].IsSet()) { Row.Remove = Checked(XWText::Str(TEXT("PersonPanel.Unequip")), SlotCommand(ECommandVerb::Unequip, S)); }
 		Row.bCanChoose = true;
+	}
+	// 天使（第 6 步 6e）：绑着的构筑神迹、身上的异化，只是两行字（排在装备两槽后面，没有按钮）
+	if (const FWonderDef* Wonder = XWWonder::Find(P->BoundWonder))
+	{
+		FXWPanelSlotRow& Row = Out.GearRows.AddDefaulted_GetRef();
+		Row.Slot = XWText::Str(TEXT("PersonPanel.SlotWonder"));
+		const FCity* At = World.GetCities().Find(XWWonder::GetOwnerCity(World, Wonder->Id));
+		Row.Content = XWText::Fmt(TEXT("PersonPanel.WonderAt"), TEXT("Wonder"), FText::FromString(Wonder->DisplayName), TEXT("City"), FText::FromString(At ? At->Name : FString()));
+	}
+	if (const FMutationDef* Mutation = P->Mutation.IsNone() ? nullptr : XWMutation::Find(P->Mutation))
+	{
+		FXWPanelSlotRow& Row = Out.GearRows.AddDefaulted_GetRef();
+		Row.Slot = XWText::Str(TEXT("PersonPanel.SlotMutation"));
+		Row.Content = XWMutation::Describe(*Mutation);
 	}
 	for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
 	{

@@ -612,3 +612,6 @@ Command.MarryMarried,すでに配偶者がいる者がいる
 Command.MarryCloseKin,二人は近親（三代以内）
 Command.Minor,まだ成人していないので、これはできない
 Command.NotEnoughDivinity,国庫の神性が足りない
+Modifier.Entry,{Effect} {Value}
+Modifier.EntryIf,{Effect} {Value}（{Conds}）
+Mutation.Line,「{Name}」{Effects} · {Affixes}

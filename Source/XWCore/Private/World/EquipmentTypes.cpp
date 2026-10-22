@@ -247,7 +247,7 @@ namespace
 		{
 			if (Item.EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName((EAttribute)A), Item.EquipmentBonus[A]); }
 		}
-		for (FName Affix : Item.Affixes) { Out += XWText::Str(TEXT("Common.ListSep")) + XWText::Str(*(Affix.ToString() + TEXT(".Text"))); }   // 词条（6g-2）：直接写效果
+		for (FName Affix : Item.Affixes) { Out += XWText::Str(TEXT("Common.ListSep")) + XWSkillEffects::GetAffixText(Affix); }   // 词条（6g-2）：直接写效果
 		return true;
 	}
 

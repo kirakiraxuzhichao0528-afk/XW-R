@@ -36,4 +36,6 @@ namespace XWMutation
 	XWCORE_API const TArray<FMutationDef>& GetAll();
 	/** 按途径找；没有返回 nullptr */
 	XWCORE_API const FMutationDef* Find(FName Pathway);
+	/** 给人看的一行：「名字」四维 · 二级 · 三级（面板用，6e） */
+	XWCORE_API FString Describe(const FMutationDef& Def);
 }

@@ -633,3 +633,6 @@ Command.MarryMarried,有人已经有配偶了
 Command.MarryCloseKin,两人是近亲（三代以内）
 Command.Minor,还没成年，不能做这件事
 Command.NotEnoughDivinity,国库的神性不够
+Modifier.Entry,{Effect} {Value}
+Modifier.EntryIf,{Effect} {Value}（{Conds}）
+Mutation.Line,「{Name}」{Effects} · {Affixes}

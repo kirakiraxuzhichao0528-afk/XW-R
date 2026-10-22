@@ -61,6 +61,8 @@ namespace XWSkillEffects
 
 	/** 装备词条（装备重核 6g-2）：Id 以 `Affix.` 开头的条目也不是术式，是穿着的装备带的常驻效果（`FPerson::GearAffixes`），读法与恩赐相同 */
 	XWCORE_API bool IsAffixId(FName Id);
+	/** 词条给人看的效果（文字表 `Affix.<名>.Text`；面板用） */
+	XWCORE_API FString GetAffixText(FName Id);
 
 	XWCORE_API float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute);
 

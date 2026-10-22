@@ -535,4 +535,27 @@ void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect,
 	OutLines.Add(FString::Printf(TEXT("= %s (%s): flat %+g, best %+g, percent %+g, multiplier x%.3f%s"), *Def->Name, GetModifierStackId(Def->Stack), Sum.Flat, Sum.Best, Sum.Percent, Sum.Multiplier, Sum.bFlag ? TEXT(", on") : TEXT("")));
 }
 
+FString DescribeEntries(const TArray<FModifierEntry>& Entries, const FString& Sep)
+{
+	TArray<FString> Parts;
+	for (const FModifierEntry& E : Entries)
+	{
+		const FModifierEffectDef* Def = FindEffect(E.Effect);
+		const bool bPercent = Def && (Def->Stack == EModifierStack::Percent || Def->Stack == EModifierStack::Multiplier);
+		const FString Value = FString::Printf(TEXT("%+g%s"), E.Value, bPercent ? TEXT("%") : TEXT(""));
+		const FString Name = Def && !Def->Name.IsEmpty() ? Def->Name : E.Effect.ToString();
+		TArray<FString> Conds;
+		for (const FModifierCondition& C : E.Conditions)
+		{
+			const FString Key = FString(TEXT("ModifierConditions.")) + C.Kind.ToString() + TEXT(".Name");
+			FString Text = XWText::Has(*Key) ? XWText::Str(*Key) : C.Kind.ToString();
+			if (!C.Name.IsNone()) { Text += TEXT(" ") + C.Name.ToString(); }
+			Conds.Add(C.bNegate ? TEXT("!") + Text : Text);
+		}
+		Parts.Add(Conds.Num() == 0 ? XWText::Fmt(TEXT("Modifier.Entry"), TEXT("Effect"), FText::FromString(Name), TEXT("Value"), FText::FromString(Value))
+			: XWText::Fmt(TEXT("Modifier.EntryIf"), TEXT("Effect"), FText::FromString(Name), TEXT("Value"), FText::FromString(Value), TEXT("Conds"), FText::FromString(FString::Join(Conds, *XWText::Str(TEXT("Common.ListSep"))))));
+	}
+	return FString::Join(Parts, *Sep);
+}
+
 } // namespace XWModifiers

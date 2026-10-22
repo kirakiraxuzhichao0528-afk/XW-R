@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWPromotePanel.h"
+#include "World/Mutations.h"
+#include "World/Wonders.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -157,6 +159,12 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	const bool bQuota = XWSequence::HasQuotaOnPathway(World, Pathway, Target);
 	Out.Gates.Add(bQuota ? XWText::Str(TEXT("PromotePanel.QuotaOk")) : XWText::Str(TEXT("PromotePanel.QuotaFull")));
 	Out.GateOk.Add(bQuota);
+	if (Target == ESequenceRank::Angel)   // 天使（6c / 6e）：这座城里要有本途径、没人绑着的构筑神迹
+	{
+		const FWonderDef* Wonder = XWWonder::Find(XWSequence::FreeWonderIn(World, Out.City, Pathway));
+		Out.Gates.Add(Wonder ? XWText::Fmt(TEXT("PromotePanel.GateWonder"), TEXT("Wonder"), FText::FromString(Wonder->DisplayName)) : FString(GetBreakthroughResultName(EBreakthroughResult::NoWonder)));
+		Out.GateOk.Add(Wonder != nullptr);
+	}
 
 	// 安抚物
 	const FString Primary = PrimaryText(Pathway);
@@ -210,7 +218,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 
 	// 神赐：主教时 9 选 1（3c-2；第 4 步 4e-3 起含领域，按打法分组）；信徒、司祭不选。神赐不分品级，标题写种类与距离
 	TArray<const FNeutralSkillDef*> GodSkills;
-	if (Target >= ESequenceRank::Bishop) { XWSignatureSkills::GetGodSkills(Pathway, GodSkills); }
+	if (Target == ESequenceRank::Bishop) { XWSignatureSkills::GetGodSkills(Pathway, GodSkills); }   // 只有升主教时选（天使不选，6e）
 	for (const FNeutralSkillDef* S : GodSkills)
 	{
 		FXWPromoteSkillCard Card;
@@ -243,8 +251,12 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	}
 	Out.Preview = XWText::Fmt(TEXT("PromotePanel.PreviewLine"), TEXT("Chance"), FText::FromString(Out.Chance >= 1.0f ? XWText::Str(TEXT("CraftPanel.Certain")) : FString::Printf(TEXT("%.0f%%"), Out.Chance * 100.0f)),
 		TEXT("Bonus"), FText::FromString(Bonus.Num() > 0 ? FString::Join(Bonus, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("PromotePanel.BonusLater"))));
+	if (Target == ESequenceRank::Angel)   // 会长出的异化（6d / 6e）
+	{
+		if (const FMutationDef* Mutation = XWMutation::Find(Pathway)) { Out.Preview += TEXT("\n") + XWText::Fmt(TEXT("PromotePanel.Mutation"), TEXT("Mutation"), FText::FromString(XWMutation::Describe(*Mutation))); }
+	}
 	if (Valid.Num() < State.Picks.Num()) { Out.Why = XWText::Str(TEXT("CraftPanel.PicksIncomplete")); return; }
-	if (Target >= ESequenceRank::Bishop && State.GodSkill.IsNone()) { Out.Why = XWText::Str(TEXT("PromotePanel.PickGodSkill")); return; }
+	if (Target == ESequenceRank::Bishop && State.GodSkill.IsNone()) { Out.Why = XWText::Str(TEXT("PromotePanel.PickGodSkill")); return; }
 	const EBreakthroughResult R = XWSequence::CanPromote(World, State.Person, Out.City, State.GodSkill, State.Picks);
 	Out.bCanPromote = R == EBreakthroughResult::Ok;
 	Out.Why = Out.bCanPromote ? FString() : GetBreakthroughResultName(R);

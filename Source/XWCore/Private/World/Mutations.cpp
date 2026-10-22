@@ -3,6 +3,7 @@
 #include "World/Mutations.h"
 
 #include "Core/XWData.h"
+#include "Core/XWText.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
 #include "World/SkillEffects.h"
@@ -108,6 +109,13 @@ const FMutationDef* Find(FName Pathway)
 {
 	for (const FMutationDef& D : GetAll()) { if (D.Pathway == Pathway) { return &D; } }
 	return nullptr;
+}
+
+FString Describe(const FMutationDef& Def)
+{
+	const FString Sep = XWText::Str(TEXT("Common.ListSep"));
+	return XWText::Fmt(TEXT("Mutation.Line"), TEXT("Name"), FText::FromString(Def.Name), TEXT("Effects"), FText::FromString(XWModifiers::DescribeEntries(Def.Effects, Sep)),
+		TEXT("Affixes"), FText::FromString(XWSkillEffects::GetAffixText(Def.Affix2) + Sep + XWSkillEffects::GetAffixText(Def.Affix3)));
 }
 
 } // namespace XWMutation

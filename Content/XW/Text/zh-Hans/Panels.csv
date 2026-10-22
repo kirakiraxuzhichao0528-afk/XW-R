@@ -652,3 +652,15 @@ CityPanel.PacifyEdify,教化：3 年内城里的人对本国主神信仰度每�
 CityPanel.PacifyConfirm,三选一，这次攻下只能下一次。确定？
 CityPanel.ConvertSite,改建成国教现在教义的那一栋（不花金币，2 回合）
 CityPanel.ConvertingSite,改建中：还要 {Turns} 回合
+CityPanel.WonderBuiltAt,已建在「{City}」
+CityPanel.WonderNoSite,这座城周围没有合适的格（{Placement}）
+CityPanel.WonderInfo,作用：{Effects}{Angel}
+CityPanel.WonderAngel, · 天使 {Name} 绑着
+CityPanel.WonderNoAngel, · 还没有天使绑着
+PromotePanel.GateWonder,本途径、没人绑着的构筑神迹：「{Wonder}」
+PromotePanel.Mutation,长出异化：{Mutation}
+PersonPanel.SlotWonder,绑着的神迹
+PersonPanel.SlotMutation,异化
+PersonPanel.WonderAt,「{Wonder}」（{City}）
+CraftPanel.AffixPool2,完美会从这些里抽一条：{Pool}
+CraftPanel.AffixPool3,神话再从这些里抽一条：{Pool}

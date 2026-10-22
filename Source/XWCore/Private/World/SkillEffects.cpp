@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/SkillEffects.h"
+#include "Core/XWText.h"
 
 #include "Core/XWData.h"
 #include "Dom/JsonObject.h"
@@ -495,6 +496,11 @@ bool IsBoonId(FName Id)
 bool IsAffixId(FName Id)
 {
 	return Id.ToString().StartsWith(TEXT("Affix."));
+}
+
+FString GetAffixText(FName Id)
+{
+	return XWText::Str(*(Id.ToString() + TEXT(".Text")));
 }
 
 float GetPassiveAttributeBonus(const FName* Slots, int32 Num, EAttribute Attribute)

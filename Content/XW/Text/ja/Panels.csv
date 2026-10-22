@@ -642,3 +642,15 @@ CityPanel.PacifyEdify,教化：3 年間、住民の自国の主神への信仰�
 CityPanel.PacifyConfirm,三つから一つ、今回の攻略で一度だけ。よいか？
 CityPanel.ConvertSite,国教の今の教義の建物に改築（金貨不要、2 ターン）
 CityPanel.ConvertingSite,改築中：あと {Turns} ターン
+CityPanel.WonderBuiltAt,「{City}」に建設済み
+CityPanel.WonderNoSite,この都市の周りに適した地点がない（{Placement}）
+CityPanel.WonderInfo,効果：{Effects}{Angel}
+CityPanel.WonderAngel, · 天使 {Name} と結びついている
+CityPanel.WonderNoAngel, · まだ天使と結びついていない
+PromotePanel.GateWonder,自分の道の、まだ誰も結びついていない構築神跡：「{Wonder}」
+PromotePanel.Mutation,異化が生じる：{Mutation}
+PersonPanel.SlotWonder,結びついた神跡
+PersonPanel.SlotMutation,異化
+PersonPanel.WonderAt,「{Wonder}」（{City}）
+CraftPanel.AffixPool2,完璧ならここから一つ引く：{Pool}
+CraftPanel.AffixPool3,神話ならさらにここから一つ引く：{Pool}

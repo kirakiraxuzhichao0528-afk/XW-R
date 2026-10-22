@@ -12,6 +12,7 @@
 #include "World/AppeasementKinds.h"
 #include "World/AppeasementTypes.h"
 #include "World/Crafting.h"
+#include "World/SkillEffects.h"
 #include "World/EquipmentTypes.h"
 #include "World/ItemTypes.h"
 #include "World/Items.h"
@@ -284,8 +285,18 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 		{
 			if (Bonus[A] != 0.0f) { Attrs += FString::Printf(TEXT("%s%s %.1f"), Attrs.IsEmpty() ? TEXT("") : TEXT(" · "), GetAttributeName((EAttribute)A), Bonus[A]); }
 		}
-		Out.Preview = XWText::Fmt(TEXT("CraftPanel.PreviewLine"), TEXT("Tier"), FText::FromString(GetGearTierName(XWCrafting::GetGearTier(World, Order))),
+		const EGearTier Tier = XWCrafting::GetGearTier(World, Order);
+		Out.Preview = XWText::Fmt(TEXT("CraftPanel.PreviewLine"), TEXT("Tier"), FText::FromString(GetGearTierName(Tier)),
 			TEXT("Bonus"), FText::FromString(Attrs), TEXT("Smith"), XWText::Num(XWCrafting::GetSmithBonus(World, District)), TEXT("Gold"), XWText::Num(XWCrafting::GetGoldCost(State.Equipment)));
+		// 词条池（6g-2 / 6e）：完美从二级池抽一条，神话再从三级池抽一条
+		auto PoolText = [](const TArray<FName>& Pool)
+		{
+			TArray<FString> Parts;
+			for (FName Id : Pool) { Parts.Add(XWSkillEffects::GetAffixText(Id)); }
+			return FString::Join(Parts, *XWText::Str(TEXT("Common.ListSep")));
+		};
+		if (Tier >= EGearTier::Perfect && Tier != EGearTier::Num) { Out.Preview += TEXT("\n") + XWText::Fmt(TEXT("CraftPanel.AffixPool2"), TEXT("Pool"), FText::FromString(PoolText(Def->AffixPool2))); }
+		if (Tier == EGearTier::Mythic) { Out.Preview += TEXT("\n") + XWText::Fmt(TEXT("CraftPanel.AffixPool3"), TEXT("Pool"), FText::FromString(PoolText(Def->AffixPool3))); }
 	}
 
 	// 挂上：走「挂区域项目」，带单子

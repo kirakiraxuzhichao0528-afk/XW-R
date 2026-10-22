@@ -145,6 +145,9 @@ namespace XWModifiers
 	XWCORE_API FYields GetYields(const FXWWorld& World, const FModifierTarget& Target);
 	/** 每一笔从哪来：来源、数值、条件、满没满足（界面提示、开发命令用） */
 	XWCORE_API void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect, TArray<FString>& OutLines);
+
+	/** 给人看的一串条目：「效果名 +数值（条件）」，用 Sep 连起来（面板用，第 6 步 6e） */
+	XWCORE_API FString DescribeEntries(const TArray<FModifierEntry>& Entries, const FString& Sep);
 	/** 一条条件此刻成不成立 */
 	XWCORE_API bool CheckCondition(const FXWWorld& World, const FModifierTarget& Target, const FModifierCondition& Condition);
 
