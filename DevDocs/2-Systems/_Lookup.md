@@ -222,6 +222,7 @@
 | `XWCore:World/Modifiers` | [BASE.Effects](BASE/效果.md) |
 | `XWCore:World/Monsters` | [LAND.Monsters](LAND/怪物.md) |
 | `XWCore:World/MoveOrders` | [BASE.Movement](BASE/移动.md) |
+| `XWCore:World/Mutations` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `XWCore:World/Network` | [BASE.Network](BASE/关系网络.md) |
 | `XWCore:World/NeutralSkillPool` | [OUTER.Skills](OUTER/术式.md) |
 | `XWCore:World/Newspaper` | [BASE.Newspaper](BASE/报纸.md) |
@@ -328,6 +329,7 @@
 | `Data/MonsterDrops.csv` | [LAND.Monsters](LAND/怪物.md) |
 | `Data/Monsters.csv` | [LAND.Monsters](LAND/怪物.md) |
 | `Data/MoraleTiers.csv` | [LAND.Serenity](LAND/民心.md) |
+| `Data/Mutations.csv` | [AGENT.Sequence](AGENT/序列与晋升.md) |
 | `Data/Names.csv` | [BASE.Person](BASE/人.md) |
 | `Data/NaturalWonders.csv` | [LAND.Landmarks](LAND/神迹.md) |
 | `Data/NeutralSkills.csv` | [OUTER.Skills](OUTER/术式.md) |
