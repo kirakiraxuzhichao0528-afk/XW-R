@@ -3,16 +3,16 @@
 
 God.Deep.AncientCiv,イハ＝ントレイ
 God.Deep.AngelWord,淵
-God.Deep.Flavor,深海の父、満ち引きの主、血の中に海を抱く潮汐の神
+God.Deep.Flavor,深海の父、満ち引きの主、血の中に海を抱くダゴン
 God.Deep.God,ダゴン
 God.Deep.Mythic.Effect,展開中：自身が受けるすべてのダメージ −40%。ダメージを受けるたびにダメージ源へ反撃する（ダメージ率 150%）。毎ラウンド開始時、神性上限の 10% の兵力を回復する
 God.Deep.Mythic.Name,深きものの相
-God.Deep.Name,潮汐
+God.Deep.Name,ダゴン
 God.Deep.Outside1,水域に沿った移動は移動力を消費しない。毎ターン最大 2 マス
 God.Deep.Outside2,水域に沿った移動は移動力を消費しない。毎ターン最大 3 マス
 God.Deep.Outside3,水域に沿った移動は移動力を消費しない。毎ターン最大 6 マス
 God.Deep.Outside4,隊全体を連れて水路を進める
-God.Deep.Outside5,飛行と双翼を得る（全途径共通。潮汐の翼は鰭翼）
+God.Deep.Outside5,飛行と双翼を得る（全途径共通。ダゴンの翼は鰭翼）
 God.Deep.Outside6,つながった水域のどこへでも瞬間移動できる
 God.Deep.PathwayWord,泳ぎ手
 God.Deep.Saint.Name,鰓と水掻き
@@ -30,16 +30,16 @@ God.Deep.WingDesc,半ば透けた、広げると水が流れ落ちる二枚の�
 God.Deep.WingName,鰭翼
 God.Ember.AncientCiv,フォーマルハウト
 God.Ember.AngelWord,炎
-God.Ember.Flavor,消えたあとも燃え続ける一叢、決して振り返らぬ余燼の主
+God.Ember.Flavor,消えたあとも燃え続ける一叢、決して振り返らぬクトゥグア
 God.Ember.God,クトゥグア
 God.Ember.Mythic.Effect,展開中：敵全体は毎ラウンド開始時に燃焼し（ダメージ率 200%、知力の影響を受ける）、この燃焼は除去できない
 God.Ember.Mythic.Name,熾芒の相
-God.Ember.Name,余燼
+God.Ember.Name,クトゥグア
 God.Ember.Outside1,地図上の 2 マスに火を放てる。数ターン燃え続け、敵は通れない
 God.Ember.Outside2,地図上の 3 マスに火を放てる
 God.Ember.Outside3,地図上の 6 マスに火を放てる
 God.Ember.Outside4,火は自然には消えず、人の手で消す必要がある
-God.Ember.Outside5,飛行と双翼を得る（全途径共通。余燼の翼は灰翼）
+God.Ember.Outside5,飛行と双翼を得る（全途径共通。クトゥグアの翼は灰翼）
 God.Ember.Outside6,都市をまるごと燃やせる
 God.Ember.PathwayWord,松明持ち
 God.Ember.Saint.Name,焦骨
@@ -51,22 +51,22 @@ God.Ember.Saint3.Effect,自身が付与した燃焼が毎ラウンド最初に�
 God.Ember.Saint3.Name,再燃
 God.Ember.SaintTitle,焚書官
 God.Ember.Signature.Effect,通常攻撃のあと、攻撃対象を燃焼させる（ダメージ率 150%、知力の影響を受ける）、2 ラウンド続く。対象がすでにこの術式の燃焼状態なら、残りの燃焼ダメージを即座に起爆し、対象と隣接する敵を燃焼させる（ダメージ率 270%、知力の影響を受ける）、1 ラウンド続く
-God.Ember.Signature.Name,余燼式・此火自汝骨中起
+God.Ember.Signature.Name,クトゥグア式・此火自汝骨中起
 God.Ember.Trait,熄而不滅・燼中重燃
 God.Ember.WingDesc,灰をこぼし続け、こぼしきるとまた生えてくる二枚の翼
 God.Ember.WingName,灰翼
 God.Gaze.AncientCiv,シュトレゴイカバール
 God.Gaze.AngelWord,石
-God.Gaze.Flavor,手を下すまでもないもの。見つめられたものは遅くなる、石瞳の主
+God.Gaze.Flavor,手を下すまでもないもの。見つめられたものは遅くなる、グロース
 God.Gaze.God,グロース
 God.Gaze.Mythic.Effect,展開中：敵全体の四能力は毎ラウンド開始時にそれぞれ −8%、戦闘終了まで重なる
 God.Gaze.Mythic.Name,石化の相
-God.Gaze.Name,石瞳
+God.Gaze.Name,グロース
 God.Gaze.Outside1,地図上の 2 マスに【注視】を置く。入った敵の移動力は半減する
 God.Gaze.Outside2,地図上の 3 マスに【注視】を置く
 God.Gaze.Outside3,地図上の 6 マスに【注視】を置く
 God.Gaze.Outside4,注視の範囲内の敵は隠れられない
-God.Gaze.Outside5,飛行と双翼を得る（全途径共通。石瞳の翼は石翼）
+God.Gaze.Outside5,飛行と双翼を得る（全途径共通。グロースの翼は石翼）
 God.Gaze.Outside6,視界内の敵一体を 1 ターン石化させられる（まったく行動できない）
 God.Gaze.PathwayWord,凝視者
 God.Gaze.Saint.Name,重瞳
@@ -78,22 +78,22 @@ God.Gaze.Saint3.Effect,毎ラウンド開始時に敵を一人定め、そのラ
 God.Gaze.Saint3.Name,凝視
 God.Gaze.SaintTitle,監察官
 God.Gaze.Signature.Effect,敵複数の攻撃と策略攻撃のダメージを 30% 下げ（知力の影響を受ける）、呪いをかける（ダメージ率 143%、知力の影響を受ける）。その敵が追撃術式を発動しようとするたびに、さらに呪いの呪いを受ける（ダメージ率 133%、知力の影響を受ける）、2 ラウンド続く。発動するたびに自身の策略攻撃のダメージが 5% 上がる（知力の影響を受ける）、戦闘終了まで重なる
-God.Gaze.Signature.Name,石瞳式・汝已在吾目中停
+God.Gaze.Signature.Name,グロース式・汝已在吾目中停
 God.Gaze.Trait,目及即止・視之成石
 God.Gaze.WingDesc,重くて飛べそうにないのに、確かに飛んでいる二枚の石板
 God.Gaze.WingName,石翼
 God.Scale.AncientCiv,ヴァルーシア
 God.Scale.AngelWord,蛻
-God.Scale.Flavor,一枚脱ぎ捨てねば前へ進めぬもの、永遠に皮を替え続ける脱鱗の神
+God.Scale.Flavor,一枚脱ぎ捨てねば前へ進めぬもの、永遠に皮を替え続けるイグ
 God.Scale.God,イグ
 God.Scale.Mythic.Effect,展開中：毎ラウンド開始時に自身の有害な効果をすべて除去する。自身が受けるすべてのダメージ −35%
 God.Scale.Mythic.Name,万蛻の相
-God.Scale.Name,脱鱗
+God.Scale.Name,イグ
 God.Scale.Outside1,地図上で囲まれても抜け出せる。一ゲームに 2 回
 God.Scale.Outside2,地図上で囲まれても抜け出せる。一ゲームに 3 回
 God.Scale.Outside3,地図上で囲まれても抜け出せる。一ゲームに 6 回
 God.Scale.Outside4,抜け出すとき隣接する味方を連れて行ける
-God.Scale.Outside5,飛行と双翼を得る（全途径共通。脱鱗の翼は膜翼）
+God.Scale.Outside5,飛行と双翼を得る（全途径共通。イグの翼は膜翼）
 God.Scale.Outside6,今の体を捨て、自国のどの都市でも生まれ直せる（⚠ 序列は残るが、今の位置と所持品は失う）
 God.Scale.PathwayWord,脱皮者
 God.Scale.Saint.Name,新鱗
@@ -105,22 +105,22 @@ God.Scale.Saint3.Effect,各戦闘で兵力が初めて上限の 30% を下回っ
 God.Scale.Saint3.Name,脱皮
 God.Scale.SaintTitle,剥皮師
 God.Scale.Signature.Effect,味方全体の有害な効果を除去し、回避状態にして、次に受ける 2 回のダメージを無効にする
-God.Scale.Signature.Name,脱鱗式・捨此一層即可再起
+God.Scale.Signature.Name,イグ式・捨此一層即可再起
 God.Scale.Trait,捨身不死・蛻尽還生
 God.Scale.WingDesc,半ば透け、しばらくおきに丸ごと生え替わる二枚の翼
 God.Scale.WingName,膜翼
 God.Slumber.AncientCiv,ルルイエ
 God.Slumber.AngelWord,寐
-God.Slumber.Flavor,海の底に眠るもの、夢の筆を執るもの、目覚めればすなわち終末となる沈夢の主
+God.Slumber.Flavor,海の底に眠るもの、夢の筆を執るもの、目覚めればすなわち終末となるクトゥルフ
 God.Slumber.God,クトゥルフ
 God.Slumber.Mythic.Effect,展開中：敵全体は毎ラウンド開始時に 50% の確率で気絶する。敵全体の知力 −25%
 God.Slumber.Mythic.Name,旧支配の相
-God.Slumber.Name,沈夢
+God.Slumber.Name,クトゥルフ
 God.Slumber.Outside1,眠っている間、地図上の 2 マスをのぞき見られる（視界は不要）
 God.Slumber.Outside2,眠っている間、地図上の 3 マスをのぞき見られる
 God.Slumber.Outside3,眠っている間、地図上の 6 マスをのぞき見られる
 God.Slumber.Outside4,のぞき見たものを同じ文明と共有できる
-God.Slumber.Outside5,飛行と双翼を得る（全途径共通。沈夢の翼は夢翼）
+God.Slumber.Outside5,飛行と双翼を得る（全途径共通。クトゥルフの翼は夢翼）
 God.Slumber.Outside6,のぞき見たことのあるどのマスでも「目覚める」ことができる
 God.Slumber.PathwayWord,夢遊者
 God.Slumber.Saint.Name,第三の瞼
@@ -132,7 +132,7 @@ God.Slumber.Saint3.Effect,毎ラウンド開始時、制御状態にある敵一
 God.Slumber.Saint3.Name,譫言
 God.Slumber.SaintTitle,夢築師
 God.Slumber.Signature.Effect,自身と味方単体の知力を 22% 上げる。さらに敵複数を気絶、混乱、武装解除、沈黙のうち無作為の一つに陥れる、2 ラウンド続く
-God.Slumber.Signature.Name,沈夢式・汝等所見皆非真物
+God.Slumber.Signature.Name,クトゥルフ式・汝等所見皆非真物
 God.Slumber.Trait,長眠不醒・万夢帰真
 God.Slumber.WingDesc,水のように揺れ、見つめていると眠くなる二枚の翼
 God.Slumber.WingName,夢翼
@@ -141,16 +141,16 @@ God.Title.Believer,{Word}の信徒
 God.Title.Priest,{Word}の司祭
 God.Torpor.AncientCiv,ンカイ
 God.Torpor.AngelWord,寒
-God.Torpor.Flavor,氷の中に止まったもの、眠る時は時に数えず、蟄伏の主
+God.Torpor.Flavor,氷の中に止まったもの、眠る時は時に数えず、ツァトゥグア
 God.Torpor.God,ツァトゥグア
 God.Torpor.Mythic.Effect,展開中：敵全体の敏捷 −50%。毎ラウンド開始時に 40% の確率で行動を飛ばされる
 God.Torpor.Mythic.Name,亘古の相
-God.Torpor.Name,蟄伏
+God.Torpor.Name,ツァトゥグア
 God.Torpor.Outside1,地図上の 2 マスを凍らせられる。敵が通るには 1 ターン余分にかかる
 God.Torpor.Outside2,地図上の 3 マスを凍らせられる
 God.Torpor.Outside3,地図上の 6 マスを凍らせられる
 God.Torpor.Outside4,凍ったマスの中のものはあらゆる行動を止める（建設を含む）
-God.Torpor.Outside5,飛行と双翼を得る（全途径共通。蟄伏の翼は氷翼）
+God.Torpor.Outside5,飛行と双翼を得る（全途径共通。ツァトゥグアの翼は氷翼）
 God.Torpor.Outside6,自らを数ターン蟄伏させられる。その間は見つからず、維持費もかからない
 God.Torpor.PathwayWord,蟄伏者
 God.Torpor.Saint.Name,霜殻
@@ -162,23 +162,23 @@ God.Torpor.Saint3.Effect,自身が付与する制御効果の持続 +1 ラウン
 God.Torpor.Saint3.Name,停滞
 God.Torpor.SaintTitle,守時官
 God.Torpor.Signature.Effect,1 ラウンドの準備のあと、敵全体に猛攻を一度行い（ダメージ率 190%）、沈黙させる、1 ラウンド続く
-God.Torpor.Signature.Name,蟄伏式・汝之次一歩已凍
+God.Torpor.Signature.Name,ツァトゥグア式・汝之次一歩已凍
 God.Torpor.Trait,蟄而不死・時不我行
 God.Torpor.WingDesc,動かず、動く必要もない二枚の氷
 God.Torpor.WingName,氷翼
 God.TraitNumbered,{Name}・其の{Index}
 God.Wind.AncientCiv,ボレア
 God.Wind.AngelWord,疾
-God.Wind.Flavor,風の中を歩む狩人、足跡を残さぬもの、追いつけばすなわち終わる歩風の主
+God.Wind.Flavor,風の中を歩む狩人、足跡を残さぬもの、追いつけばすなわち終わるイタクァ
 God.Wind.God,イタクァ
 God.Wind.Mythic.Effect,展開中：自身は毎ラウンド追加で二回行動する。自身の通常攻撃は必ず追撃を引き起こす
 God.Wind.Mythic.Name,風行の相
-God.Wind.Name,歩風
+God.Wind.Name,イタクァ
 God.Wind.Outside1,移動力 +2、地形のコストを無視する
 God.Wind.Outside2,移動力 +3、地形のコストを無視する
 God.Wind.Outside3,移動力 +6、地形のコストを無視する
 God.Wind.Outside4,隊一つと移動力を分かち合える
-God.Wind.Outside5,飛行と双翼を得る（全途径共通。歩風の翼は風翼）
+God.Wind.Outside5,飛行と双翼を得る（全途径共通。イタクァの翼は風翼）
 God.Wind.Outside6,1 ターンで視界内のどの位置へも移動できる
 God.Wind.PathwayWord,疾走者
 God.Wind.Saint.Name,踵なき足
@@ -196,16 +196,16 @@ God.Wind.WingDesc,目には見えず、通り過ぎるときの空気の歪み�
 God.Wind.WingName,風翼
 God.Yellow.AncientCiv,カルコサ
 God.Yellow.AngelWord,黄
-God.Yellow.Flavor,名状しがたきものの名、一度読めば二度と手放せぬ黄の印の主
+God.Yellow.Flavor,名状しがたきものの名、一度読めば二度と手放せぬハスター
 God.Yellow.God,ハスター
 God.Yellow.Mythic.Effect,展開中：自身がダメージを与えるたびに、すぐに同じ源の攻撃をもう一度行う（毎ラウンド最大 3 回）。自身が与えるすべてのダメージ +30%
 God.Yellow.Mythic.Name,黄衣の相
-God.Yellow.Name,黄の印
+God.Yellow.Name,ハスター
 God.Yellow.Outside1,地図上に【黄の印】を残す、最大 2 マス。印の上にいるものはさらされ続ける
 God.Yellow.Outside2,地図上に【黄の印】を残す、最大 3 マス
 God.Yellow.Outside3,地図上に【黄の印】を残す、最大 6 マス
 God.Yellow.Outside4,黄の印は通りかかったものに自ら移る
-God.Yellow.Outside5,飛行と双翼を得る（全途径共通。黄の印の翼は襤褸の翼）
+God.Yellow.Outside5,飛行と双翼を得る（全途径共通。ハスターの翼は襤褸の翼）
 God.Yellow.Outside6,黄の印を帯びたものなら誰でも、そばへ強制的に呼び寄せられる
 God.Yellow.PathwayWord,誦読者
 God.Yellow.Saint.Name,復誦の口
@@ -223,16 +223,16 @@ God.Yellow.WingDesc,ぼろ布のような二枚の黄色い翼、縁がずっと
 God.Yellow.WingName,襤褸の翼
 God.Yog.AncientCiv,ヤディス
 God.Yog.AngelWord,智
-God.Yog.Flavor,あらゆる門扉の番人、あらゆる道の終着、遍在する門の鍵
+God.Yog.Flavor,あらゆる門扉の番人、あらゆる道の終着、遍在するヨグ＝ソトース
 God.Yog.God,ヨグ＝ソトース
 God.Yog.Mythic.Effect,展開中：自身の攻撃距離と術式距離は場の全域とみなされ、毎ラウンド追加で一度行動する。敵全体の攻撃距離 −1、四能力 −12%
 God.Yog.Mythic.Name,万門の相
-God.Yog.Name,門の鍵
+God.Yog.Name,ヨグ＝ソトース
 God.Yog.Outside1,地図上に転送門を残す、最大 2 枚
 God.Yog.Outside2,地図上に転送門を残す、最大 3 枚
 God.Yog.Outside3,地図上に転送門を残す、最大 6 枚
 God.Yog.Outside4,門は他の人も通せる（それまでは自分だけ）
-God.Yog.Outside5,飛行と双翼を得る（全途径共通。門の鍵の翼は光翼）
+God.Yog.Outside5,飛行と双翼を得る（全途径共通。ヨグ＝ソトースの翼は光翼）
 God.Yog.Outside6,地図上の、人が立てるどの位置へも瞬間移動する
 God.Yog.PathwayWord,旅人
 God.Yog.Saint.Name,黄金瞳

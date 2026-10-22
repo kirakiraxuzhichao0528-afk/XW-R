@@ -59,7 +59,7 @@ CityPanel.Engaged,交战中
 CityPanel.EquipTarget,→ {Name}（{Slot}现在：{Worn}）
 CityPanel.EquipTo,给…穿上
 CityPanel.Exploring,（{Name}在探）
-CityPanel.Group.Abilities,门之钥的能力
+CityPanel.Group.Abilities,犹格·索托斯的能力
 CityPanel.Group.Adam,亚当
 CityPanel.Group.Blueprints,图纸队列
 CityPanel.Group.Building,建筑
@@ -143,7 +143,7 @@ CityPanel.TabPeople,人
 CityPanel.TabYield,产出
 CityPanel.TagAdamChild,（亚当之子）
 CityPanel.TagNextHit,（下一个挨打）
-CityPanel.TagProtagonist,（门之钥）
+CityPanel.TagProtagonist,（犹格·索托斯）
 CityPanel.TagShooting,（出手）
 CityPanel.Teleport,{Name} ——传送出去
 CityPanel.Treasury,国库：金币 {Gold} · 信仰 {Faith}
@@ -367,7 +367,7 @@ PersonPanel.Health,神性 {Divinity} · 伤兵池 {Wounded}
 PersonPanel.Improve,建{Improvement}
 PersonPanel.InCity,在「{City}」里 · {Doing}
 PersonPanel.IsDowned,倒下了
-PersonPanel.KeyOfGate,门之钥
+PersonPanel.KeyOfGate,犹格·索托斯
 PersonPanel.LeaveCity,出城
 PersonPanel.Move,移动
 PersonPanel.MoveHint,左键点一格：走过去，一回合到不了就记成目的地（右键或 Esc 取消）；不按按钮时右键点格直接走

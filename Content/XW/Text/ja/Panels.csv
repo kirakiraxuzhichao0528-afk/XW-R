@@ -58,7 +58,7 @@ CityPanel.Engaged,交戦中
 CityPanel.EquipTarget,→ {Name}（{Slot}は今：{Worn}）
 CityPanel.EquipTo,装備させる…
 CityPanel.Exploring,（{Name}が探査中）
-CityPanel.Group.Abilities,門の鍵の能力
+CityPanel.Group.Abilities,ヨグ＝ソトースの能力
 CityPanel.Group.Adam,アダム
 CityPanel.Group.Blueprints,図面の予約
 CityPanel.Group.Building,建物
@@ -142,7 +142,7 @@ CityPanel.TabPeople,人
 CityPanel.TabYield,産出
 CityPanel.TagAdamChild,（アダムの子）
 CityPanel.TagNextHit,（次に攻撃を受ける）
-CityPanel.TagProtagonist,（門の鍵）
+CityPanel.TagProtagonist,（ヨグ＝ソトース）
 CityPanel.TagShooting,（攻撃）
 CityPanel.Teleport,{Name} ——外へ転送する
 CityPanel.Treasury,国庫：金貨 {Gold} · 信仰 {Faith}
@@ -361,7 +361,7 @@ PersonPanel.Health,神性 {Divinity} · 負傷兵 {Wounded}
 PersonPanel.Improve,{Improvement}を建てる
 PersonPanel.InCity,「{City}」の中 · {Doing}
 PersonPanel.IsDowned,倒れた
-PersonPanel.KeyOfGate,門の鍵
+PersonPanel.KeyOfGate,ヨグ＝ソトース
 PersonPanel.LeaveCity,都市を出る
 PersonPanel.Move,移動
 PersonPanel.MoveHint,マスを左クリック：そこへ歩く。1 ターンで着かなければ目的地として記録する（右クリックか Esc で取消）。ボタンを押さずにマスを右クリックしても直接歩ける

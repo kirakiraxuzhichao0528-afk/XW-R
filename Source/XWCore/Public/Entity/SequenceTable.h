@@ -78,6 +78,7 @@ enum class ESequencePromoteNeed : uint8
 	Faith,      // 有主信的神（信徒）
 	Serve,      // 在圣地当专家累计够回合（司祭；回合数见 GetSequencePromoteServeTurns）
 	Gazed,      // 被主信的神注视过（主教；从此绑定这位神）
+	Wonder,     // 本国有一座本途径的构筑神迹建好了、没有天使绑着，而且就在晋升的这座城（天使，第 6 步 6c）
 };
 XWCORE_API ESequencePromoteNeed GetSequencePromoteNeed(ESequenceRank Rank);
 /** Serve：要侍奉几回合 */

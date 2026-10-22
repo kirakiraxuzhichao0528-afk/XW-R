@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Sequence.h"
+#include "World/Wonders.h"
 #include "World/Modifiers.h"
 #include "Entity/GodTypes.h"
 #include "Entity/DistrictTypes.h"
@@ -69,6 +70,7 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::PromotionFailed:   return XWText::Ptr(TEXT("Enum.EBreakthroughResult.PromotionFailed"));
 	case EBreakthroughResult::WrongGodSkill:     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.WrongGodSkill"));
 	case EBreakthroughResult::GodSkillTaken:     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.GodSkillTaken"));
+	case EBreakthroughResult::NoWonder:          return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoWonder"));
 	case EBreakthroughResult::NotServed:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotServed"));
 	case EBreakthroughResult::NotGazed:          return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotGazed"));
 	case EBreakthroughResult::GazerNotBelieved:  return XWText::Ptr(TEXT("Enum.EBreakthroughResult.GazerNotBelieved"));
@@ -378,6 +380,27 @@ namespace
 	}
 }
 
+FPersonHandle GetWonderAngel(const FXWWorld& World, FName Wonder)
+{
+	FPersonHandle Found;
+	if (Wonder.IsNone()) { return Found; }
+	World.GetEntities().ForEachPerson([&Found, Wonder](FPersonHandle H, const FPerson& P)
+	{
+		if (!Found.IsSet() && P.Rank >= ESequenceRank::Angel && P.BoundWonder == Wonder) { Found = H; }
+	});
+	return Found;
+}
+
+FName FreeWonderIn(const FXWWorld& World, FCityHandle City, FName Pathway)
+{
+	for (const FWonderDef& Def : XWWonder::GetAll())   // 表序：确定
+	{
+		if (Def.Pathway != Pathway || XWWonder::GetOwnerCity(World, Def.Id) != City) { continue; }
+		if (!GetWonderAngel(World, Def.Id).IsSet()) { return Def.Id; }
+	}
+	return NAME_None;
+}
+
 FPersonHandle GetGodSkillHolder(const FXWWorld& World, FName GodSkill)
 {
 	FPersonHandle Found;
@@ -422,7 +445,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
 	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
 	const ESequenceRank Target = NextRank(Person->Rank);
-	if (Target > ESequenceRank::Bishop) { return EBreakthroughResult::NotOpenYet; }   // 天使、准神挂到第 6 步以后
+	if (Target > ESequenceRank::Angel) { return EBreakthroughResult::NotOpenYet; }   // 准神还没开放（天使第 6 步 6c 开放）
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(Person->Rank);
 	if (!Cost) { return EBreakthroughResult::NotOpenYet; }
 
@@ -452,6 +475,9 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 		}
 		break;
 	}
+	case ESequencePromoteNeed::Wonder:   // 天使（6c）：就在这座城有一座本途径、没人绑的构筑神迹
+		if (FreeWonderIn(World, CityHandle, Pathway).IsNone()) { return EBreakthroughResult::NoWonder; }
+		break;
 	default:
 		break;
 	}
@@ -583,6 +609,11 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 
 	// 主教（3c-2c）：神赐术式放进神赐槽（构筑槽之后那一格），受封于主信的神；信徒、司祭只得序列、理性容量和四维加值
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (Target == ESequenceRank::Angel)   // 天使（6c）：绑这座城里那座本途径、没人绑的构筑神迹
+	{
+		const FName Wonder = FreeWonderIn(World, CityHandle, World.GetPathwayOf(Handle));
+		Person->BoundWonder = Wonder;
+	}
 	if (Target == ESequenceRank::Bishop)
 	{
 		const int32 GodSlot = FMath::Clamp(GetSequenceConstructSlots(Target), 0, FPerson::SkillSlotCount - 1);
@@ -821,6 +852,7 @@ namespace
 		if (Bound.IsSet() && Bound == Event.God) { return; }
 		const ESequenceRank Old = P->Rank;
 		P->Rank = ESequenceRank::Priest;
+		P->BoundWonder = NAME_None;   // 天使掉阶：构筑神迹空出来（6c）
 		for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
 		{
 			if (!XWSignatureSkills::GetGodSkillPathway(P->SkillSlots[S]).IsNone()) { P->SkillSlots[S] = NAME_None; }

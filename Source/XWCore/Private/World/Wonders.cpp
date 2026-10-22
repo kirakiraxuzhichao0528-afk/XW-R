@@ -339,11 +339,6 @@ FCityHandle GetOwnerCity(const FXWWorld& World, FName Id)
 	return Tile == INDEX_NONE ? FCityHandle() : World.GetCities().GetTileOwner(Tile);
 }
 
-bool CivHas(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
-{
-	const FCity* City = World.GetCities().Find(GetOwnerCity(World, Id));
-	return City && City->Civilization == Civ;
-}
 
 // ---------------------------------------------------------------------------
 // 作用（第 6 步 6a）：基本作用 + 按国教现在教义的那一份，交给效果骨架

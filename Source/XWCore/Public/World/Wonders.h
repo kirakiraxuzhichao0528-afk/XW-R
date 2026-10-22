@@ -111,7 +111,4 @@ namespace XWWonder
 	/** 这一座现在归哪座城（那一格的主人）；没建或那一格没主返回空 */
 	XWCORE_API FCityHandle GetOwnerCity(const FXWWorld& World, FName Id);
 
-	// 保留：6c 天使晋升（查本国有没有那座构筑神迹）
-	/** 这个文明有没有这一座 */
-	XWCORE_API bool CivHas(const FXWWorld& World, FCivilizationHandle Civ, FName Id);
 }

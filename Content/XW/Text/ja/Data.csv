@@ -139,14 +139,14 @@ Buildings.HouseOfNobles.Name,貴族院
 Buildings.LordsCastle.Name,領主の城
 Buildings.NobleManor.Name,貴族の館
 Buildings.GateWalls.Name,万門の城壁
-Buildings.TideBaths.Name,潮汐の浴場
+Buildings.TideBaths.Name,ダゴンの浴場
 Buildings.EmberForge.Name,焚炉
-Buildings.StoneEye.Name,石瞳の像
+Buildings.StoneEye.Name,グロースの像
 Buildings.SerpentGranary.Name,蛇巣の穀倉
 Buildings.DreamHall.Name,夢殿
 Buildings.SlumberGrove.Name,静眠の林
 Buildings.WindLodge.Name,狩風の営舎
-Buildings.YellowLibrary.Name,黄印の書閣
+Buildings.YellowLibrary.Name,ハスターの書閣
 Improvements.Farm.Name,麦畑
 Improvements.Mine.Name,鉱坑
 Improvements.Quarry.Name,採石場
@@ -477,7 +477,7 @@ LeaderLines.Reply.Reject.Any.2.Text,好きにするがいい。
 ProtagonistAbilities.Ability.MindSight.Name,心淵洞照・万念無隠
 ProtagonistAbilities.Ability.MindSight.Text,人に（見えている人か自国の人）：最近の心の声と最近の決定いくつか。文明に（出会った他国の都市を選ぶ）：情報の第 4 層（心）を Turns ターン得て、王の方針、各国との関係、王の心の声を見る
 ProtagonistAbilities.Ability.Truth.Name,真理源点・問えば答える
-ProtagonistAbilities.Ability.Truth.Text,門の鍵自身に問う（問いは TruthQuestions.csv）：あの土地の下に何が眠るか · その者は誰か · 彼らは何をもくろむか · この先何が起こるか。答えは霧を無視して本当の世界から得る。答えるたびに喧騒が増す
+ProtagonistAbilities.Ability.Truth.Text,ヨグ＝ソトース自身に問う（問いは TruthQuestions.csv）：あの土地の下に何が眠るか · その者は誰か · 彼らは何をもくろむか · この先何が起こるか。答えは霧を無視して本当の世界から得る。答えるたびに喧騒が増す
 ProtagonistAbilities.Ability.SkyEye.Name,天穹之瞳・迷霧尽褪
 ProtagonistAbilities.Ability.SkyEye.Text,地図上の好きなマスを選ぶ：そこを中心に半径 Radius のマスが Turns ターンの間見える（視線と高低差は無視）
 ProtagonistAbilities.Ability.OneMind.Name,帰一之心・万囈不侵

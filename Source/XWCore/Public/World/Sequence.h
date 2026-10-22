@@ -90,6 +90,7 @@ enum class EBreakthroughResult : uint8
 	NotGazed,           // 没被主信的神注视过（主教，3c-2c）
 	GazerNotBelieved,   // 被别的神注视过，但主信的不是那位：要先改信（主教，3c-2c）
 	GodSkillTaken,      // 这条神赐已经有人持有（同途径的主教及以上一人一条，第 5 步 5j 用户定）
+	NoWonder,           // 这座城没有本途径、没人绑的构筑神迹（天使，第 6 步 6c）
 
 	Num
 };
@@ -223,6 +224,12 @@ namespace XWSequence
 	 * 每条途径主教及以上合计 9 人、神赐正好 9 条，所以总有空着的；持有人死了或改信掉回司祭（卸下神赐）就空出来
 	 */
 	XWCORE_API FPersonHandle GetGodSkillHolder(const FXWWorld& World, FName GodSkill);
+
+	/** 绑着这座构筑神迹的天使（活着、序列天使及以上）；没有返回空（第 6 步 6c：一名天使对应一座） */
+	XWCORE_API FPersonHandle GetWonderAngel(const FXWWorld& World, FName Wonder);
+
+	/** 这座城里一座本途径、没有天使绑着的构筑神迹（表序第一座）；没有返回 NAME_None（天使晋升要它，6c） */
+	XWCORE_API FName FreeWonderIn(const FXWWorld& World, FCityHandle City, FName Pathway);
 
 	/**
 	 * 吃安抚物晋升能不能做（重做落地 3c / 3c-2c）。现在开放到主教；天使、准神挂到第 6 步以后（报 NotOpenYet）。

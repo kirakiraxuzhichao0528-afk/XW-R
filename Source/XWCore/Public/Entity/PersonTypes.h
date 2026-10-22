@@ -382,6 +382,9 @@ struct FPerson
 	static constexpr int32 SkillSlotCount = 4;
 	FName SkillSlots[SkillSlotCount];
 
+	/** 天使绑的构筑神迹（第 6 步 6c：一名天使对应一座；晋升时绑，死了或掉阶就没了；空 = 没绑） */
+	FName BoundWonder;
+
 	/**
 	 * 恩赐（神注视 3c-2b）：身上常驻的效果 Id（`SkillEffects.json` 里的 `Boon.*`），读法与被动术式相同（四维、伤害、进战）。
 	 * 只是缓存：数据在关系网络（被注视、注视度），由 `XWGaze::RefreshBoons` 算出来；不进存档，读档后重算
@@ -786,6 +789,7 @@ struct FPerson
 		Ar << Person.bAdamChild;         // 亚当之子（A-8f）—— 79 → 80
 		Ar << Person.bProtagonist;       // 主角 · 门之钥（C-1a）—— 84 → 85
 		Ar << Person.FromCity;           // 出发城（D-2c）—— 92 → 93
+		Ar << Person.BoundWonder;        // 天使绑的构筑神迹（第 6 步 6c）—— 126 → 127
 		return Ar;
 	}
 };

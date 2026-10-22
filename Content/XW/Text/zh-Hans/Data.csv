@@ -142,14 +142,14 @@ Buildings.HouseOfNobles.Name,贵族院
 Buildings.LordsCastle.Name,领主城堡
 Buildings.NobleManor.Name,贵族宅邸
 Buildings.GateWalls.Name,万门城墙
-Buildings.TideBaths.Name,潮汐浴场
+Buildings.TideBaths.Name,达贡浴场
 Buildings.EmberForge.Name,焚炉
-Buildings.StoneEye.Name,石瞳像
+Buildings.StoneEye.Name,格赫罗斯像
 Buildings.SerpentGranary.Name,蛇巢粮仓
 Buildings.DreamHall.Name,梦殿
 Buildings.SlumberGrove.Name,静眠林
 Buildings.WindLodge.Name,猎风营
-Buildings.YellowLibrary.Name,黄印书阁
+Buildings.YellowLibrary.Name,哈斯塔书阁
 
 # Improvements.csv
 Improvements.Farm.Name,麦田
@@ -514,7 +514,7 @@ LeaderLines.Reply.Reject.Any.2.Text,随你们的便。
 ProtagonistAbilities.Ability.MindSight.Name,心渊洞照·万念无隐
 ProtagonistAbilities.Ability.MindSight.Text,对人（看得见的人或本国的人）：最近的心声和最近几次决定；对文明（点认识的别国的城）：情报第 4 层（心智）Turns 回合，看王的方针、对各国的关系、王的心声
 ProtagonistAbilities.Ability.Truth.Name,真理源点·有问必答
-ProtagonistAbilities.Ability.Truth.Text,问门之钥自己（问题在 TruthQuestions.csv）：那片土地下藏着什么 · 他是谁 · 他们在打算什么 · 接下来会发生什么；答案从真实世界取，不看迷雾；每答一次加响动
+ProtagonistAbilities.Ability.Truth.Text,问犹格·索托斯自己（问题在 TruthQuestions.csv）：那片土地下藏着什么 · 他是谁 · 他们在打算什么 · 接下来会发生什么；答案从真实世界取，不看迷雾；每答一次加响动
 ProtagonistAbilities.Ability.SkyEye.Name,天穹之瞳·迷雾尽褪
 ProtagonistAbilities.Ability.SkyEye.Text,选地图上任意一格：以它为中心半径 Radius 的格子 Turns 回合内算看得见（不看视线和高低差）
 ProtagonistAbilities.Ability.OneMind.Name,归一之心·万呓不侵

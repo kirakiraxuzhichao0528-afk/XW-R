@@ -59,8 +59,9 @@ namespace
 			if (Need.IsEmpty()) { R.PromoteNeed = ESequencePromoteNeed::None; }
 			else if (NeedKind == TEXT("Faith")) { R.PromoteNeed = ESequencePromoteNeed::Faith; }
 			else if (NeedKind == TEXT("Gazed")) { R.PromoteNeed = ESequencePromoteNeed::Gazed; }
+			else if (NeedKind == TEXT("Wonder")) { R.PromoteNeed = ESequencePromoteNeed::Wonder; }
 			else if (NeedKind == TEXT("Serve") && NeedArg.IsNumeric() && FCString::Atoi(*NeedArg) > 0) { R.PromoteNeed = ESequencePromoteNeed::Serve; R.PromoteServeTurns = FCString::Atoi(*NeedArg); }
-			else { OutErrors.Add(T.Where(Row, TEXT("PromoteNeed")) + TEXT(" must be empty, Faith, Serve:<turns> or Gazed")); }
+			else { OutErrors.Add(T.Where(Row, TEXT("PromoteNeed")) + TEXT(" must be empty, Faith, Serve:<turns>, Gazed or Wonder")); }
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("ConstructSlots")), R.ConstructSlots, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen[(int32)Rank]) { OutErrors.Add(T.Where(Row, TEXT("Rank")) + TEXT(" duplicated")); continue; }

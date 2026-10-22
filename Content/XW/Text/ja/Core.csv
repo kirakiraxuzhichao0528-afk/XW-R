@@ -67,7 +67,7 @@ Ability.NoTarget3,見えている人か、自国の都市にいる人を選ぶ
 Ability.NoTarget4,見えていて、地図上に立っている人を選ぶ
 Ability.NoTarget5,人か、他国の都市を一つ選ぶ（その城主に問う）
 Ability.NoTarget6,他国の都市を一つ選ぶ
-Ability.NotProtagonist,門の鍵だけが使える
+Ability.NotProtagonist,ヨグ＝ソトースだけが使える
 Ability.NotVisible,今はその人が見えない
 Ability.NotYet,この能力はまだ接続されていない
 Ability.Ok,可能
