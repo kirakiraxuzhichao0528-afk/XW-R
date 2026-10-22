@@ -42,12 +42,6 @@ namespace XWGovernor
 
 
 	/**
-	 * 这座城城主在某一维上的缩放倍率。
-	 * 城主空缺 → **0**（拿不到）；`ScaleBy == None` 且有城主 → 1。
-	 */
-	XWCORE_API float GetLordScale(FCityHandle City, EScalingAttribute ScaleBy, const FXWWorld& World);
-
-	/**
 	 * 城主在任：有城主、人还在，而且人在城里（出城期间不算在任：没有城主加值、忠诚度没有「城主」那一项、城的指令由王代下；玩家介入 C-1b）。
 	 * 主角例外（门·全在之身·无所不至）：出城照样在任。城主出城不算空缺，不触发继承
 	 */

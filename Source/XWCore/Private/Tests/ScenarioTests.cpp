@@ -74,6 +74,7 @@
 #include "World/Diplomacy.h"
 #include "World/Modifiers.h"
 #include "World/Territory.h"
+#include "World/Church.h"
 #include "World/Regime.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
@@ -892,6 +893,26 @@ namespace XWScenario
 	/** 外交的场景动作与检查（外交 w1~w3）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。处理了返回 true */
 	bool RunDiploStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
+		if (Do == TEXT("FoundChurch"))
+		{
+			// 立国教（5m）：{"Do":"FoundChurch","Civ":0}——主神的教会直接成国教，不看盟约和信仰度；同时冻住年头的教派重算
+			const int32 CivIndex = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
+			const FCivilizationHandle Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
+			Run.World.DebugFreezeChurch = true;
+			if (XWChurch::FoundStateChurch(Run.World, Civ) == INDEX_NONE) { Run.Fail(Index, FString::Printf(TEXT("civ %d has no primary god, cannot found a church"), CivIndex)); }
+			return true;
+		}
+		if (Do == TEXT("JoinSect"))
+		{
+			// 放进教派（5m）：{"Do":"JoinSect","Who":"甲","Doctrine":"Fervor","Head":true}——传教要在许传的派里（狂信全派都传）
+			bool bHead = false;
+			S.TryGetBoolField(TEXT("Head"), bHead);
+			if (!XWChurch::JoinSectForDev(Run.World, Run.Get(S.GetStringField(TEXT("Who"))), FName(*S.GetStringField(TEXT("Doctrine"))), bHead))
+			{
+				Run.Fail(Index, FString::Printf(TEXT("%s cannot join sect %s (no main god or unknown doctrine)"), *S.GetStringField(TEXT("Who")), *S.GetStringField(TEXT("Doctrine"))));
+			}
+			return true;
+		}
 		if (Do == TEXT("Regime"))
 		{
 			// 直接换体制（5c）：{"Do":"Regime","Civ":0,"Id":"Faith.ClanRite","Expect":"Ok"}（走 XWRegime::Adopt，不经指令层、不要王）

@@ -261,6 +261,11 @@
    "Expect": "NoDistrict"
   },
   {
+   "Do": "JoinSect",
+   "Who": "甲信",
+   "Doctrine": "Fervor"
+  },
+  {
    "Do": "Cmd",
    "Who": "甲信",
    "Verb": "Preach",

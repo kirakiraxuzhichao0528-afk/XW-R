@@ -1,5 +1,5 @@
 {
- "Name": "f-a-1 特色教义的选法（5c）：没有宗教体制不能选；别的神的不能选；选本神远古那条（不花信仰）；这个时代选过不能再选；古典那条世界没进古典选不了；存档读回；进古典后古典那条能选，远古那条仍在（不同时代叠加）",
+ "Name": "f-a-1 特色教义的选法（5c）：没立国教不能选（5m 起立国教代替原来的国教）；别的神的不能选；选本神远古那条（不花信仰）；这个时代选过不能再选；古典那条世界没进古典选不了；存档读回；进古典后古典那条能选，远古那条仍在（不同时代叠加）",
  "Systems": [
   "YOG.Religion",
   "OUTER.Pantheon"
@@ -36,12 +36,11 @@
    "Do": "Method",
    "Civ": 1,
    "Era": "Ancient",
-   "Expect": "NoRegime"
+   "Expect": "NoChurch"
   },
   {
-   "Do": "Regime",
-   "Civ": 0,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 0
   },
   {
    "Do": "Method",
@@ -69,7 +68,7 @@
    "Civ": 0,
    "Era": "Ancient",
    "Group": "God",
-   "Is": "Doctrine.Slumber.Ancient"
+   "Is": "Precept.Slumber.Ancient"
   },
   {
    "Do": "Method",
@@ -91,7 +90,7 @@
    "Civ": 0,
    "Era": "Ancient",
    "Group": "God",
-   "Is": "Doctrine.Slumber.Ancient"
+   "Is": "Precept.Slumber.Ancient"
   },
   {
    "Check": "Method",
@@ -114,12 +113,12 @@
    "Civ": 0,
    "Era": "Classical",
    "Group": "God",
-   "Is": "Doctrine.Slumber.Classical"
+   "Is": "Precept.Slumber.Classical"
   },
   {
    "Check": "Method",
    "Civ": 0,
-   "Id": "Doctrine.Slumber.Ancient"
+   "Id": "Precept.Slumber.Ancient"
   }
  ],
  "CivGods": {

@@ -140,21 +140,6 @@
    "Expect": "Cooldown"
   },
   {
-   "Do": "Cmd",
-   "Who": "甲王",
-   "Verb": "SetRegime",
-   "Id": "Faith.Chosen"
-  },
-  {
-   "Check": "Regime",
-   "Civ": 0,
-   "Kind": "Faith",
-   "Is": "Faith.Chosen",
-   "Cooldown": 0,
-   "Active": true,
-   "Org": "ChosenCircle"
-  },
-  {
    "Do": "EndTurn",
    "Times": 9
   },

@@ -130,6 +130,11 @@
  ],
  "Steps": [
   {
+   "Do": "JoinSect",
+   "Who": "甲信",
+   "Doctrine": "Fervor"
+  },
+  {
    "Do": "Governor",
    "City": "甲城",
    "Who": "甲王"

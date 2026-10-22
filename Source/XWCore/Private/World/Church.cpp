@@ -541,6 +541,99 @@ FPersonHandle ElectKing(const FXWWorld& World, FCivilizationHandle Civ, FPersonH
 	return Winner;
 }
 
+namespace
+{
+	/** 这位神的教会：有就用，没有就建（名字按途径取文字表） */
+	int32 EnsureChurch(FXWWorld& World, FName Pathway, FPersonHandle Founder)
+	{
+		int32 Church = FindChurch(World, Pathway);
+		if (Church != INDEX_NONE) { return Church; }
+		const FString Name = XWData::Text(TEXT("Churches"), Pathway.ToString(), TEXT("Name"));
+		const FNetNode N = XWNetwork::CreateOrganization(World, ChurchKind, Name, Founder);
+		if (FNetOrganization* O = XWNetwork::FindOrganizationMutable(World, N)) { O->Pathway = Pathway; }
+		return N.Index;
+	}
+}
+
+int32 FoundStateChurch(FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	const FGod* God = C ? World.GetGods().Find(C->PrimaryGod) : nullptr;
+	if (!God) { return INDEX_NONE; }
+	if (const int32 Existing = GetStateChurch(World, Civ); Existing != INDEX_NONE) { return Existing; }
+	const int32 Church = EnsureChurch(World, God->Pathway, World.GetKingOf(Civ));
+	XWNetwork::SetLabel(World, FNetNode::OfOrganization(Church), StateChurchOfKind, FNetNode::Of(Civ), true, TEXT("Founded"));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s founds %s as its state church"), *C->Name, *GetChurchName(World, Church));
+	return Church;
+}
+
+bool JoinSectForDev(FXWWorld& World, FPersonHandle Person, FName Doctrine, bool bHead)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	const FGod* God = P ? World.GetGods().Find(P->MainGod) : nullptr;
+	if (!God || !FindDoctrine(Doctrine)) { return false; }
+	World.DebugFreezeChurch = true;
+	const int32 Church = EnsureChurch(World, God->Pathway, Person);
+	int32 Sect = FindSect(World, God->Pathway, Doctrine);
+	if (Sect == INDEX_NONE)
+	{
+		const FString Name = XWText::Fmt(TEXT("Church.SectName"), TEXT("Church"), FText::FromString(GetChurchName(World, Church)), TEXT("Doctrine"), FText::FromString(GetDoctrineName(Doctrine)));
+		const FNetNode N = XWNetwork::CreateOrganization(World, SectKind, Name, Person);
+		Sect = N.Index;
+		if (FNetOrganization* O = XWNetwork::FindOrganizationMutable(World, N)) { O->Pathway = God->Pathway; O->Doctrine = Doctrine; }
+	}
+	SetOnly(World, Person, ChurchMemberKind, Church, TEXT("Dev"));
+	SetOnly(World, Person, SectMemberKind, Sect, TEXT("Dev"));
+	if (bHead) { SetOnly(World, Person, SectHeadKind, Sect, TEXT("Dev")); }
+	return true;
+}
+
+void DescribeAffinity(const FXWWorld& World, TArray<FString>& OutLines)
+{
+	Ensure();
+	const float Line = Params().AffinityThreshold;
+	TArray<FPersonHandle> People;
+	World.GetEntities().GetAllPeople(People);
+	TMap<FString, float> SourceSum;   // 各项读数的平均（全部成员）
+	for (const FNetOrganization& C : World.Network.Organizations)
+	{
+		if (C.Kind != ChurchKind || C.bEnded) { continue; }
+		const FGodHandle God = GodOfPathway(World, C.Pathway);
+		TArray<float> Sum, Top;
+		TArray<int32> Over, Best;
+		Sum.Init(0.0f, Doctrines().Num()); Over.Init(0, Doctrines().Num()); Best.Init(0, Doctrines().Num());
+		int32 N = 0;
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || P->MainGod != God) { continue; }
+			++N;
+			int32 BestI = INDEX_NONE;
+			float BestS = -1.0f;
+			for (int32 I = 0; I < Doctrines().Num(); ++I)
+			{
+				const float S = Score(World, H, *P, God, Doctrines()[I].Id);
+				Sum[I] += S;
+				Over[I] += S >= Line;
+				if (S > BestS) { BestS = S; BestI = I; }
+			}
+			if (BestI != INDEX_NONE && BestS >= Line) { ++Best[BestI]; }
+			for (const FAffinityRow& R : Affinity()) { SourceSum.FindOrAdd(R.Source) += Read(World, H, *P, God, R.Source); }
+		}
+		FString Text = FString::Printf(TEXT("%s (%d believers):"), *C.Name, N);
+		for (int32 I = 0; I < Doctrines().Num(); ++I) { Text += FString::Printf(TEXT(" %s avg %.1f over %d top %d;"), *Doctrines()[I].Id.ToString(), N ? Sum[I] / N : 0.0f, Over[I], Best[I]); }
+		OutLines.Add(Text);
+	}
+	int32 All = 0;
+	for (FPersonHandle H : People) { const FPerson* P = World.GetEntities().FindPerson(H); All += P && !P->IsMonster() && P->MainGod.IsSet(); }
+	FString Sources = TEXT("source averages over all believers:");
+	TArray<FString> Keys;
+	SourceSum.GetKeys(Keys);
+	Keys.Sort();
+	for (const FString& K : Keys) { Sources += FString::Printf(TEXT(" %s %.1f;"), *K, All ? SourceSum[K] / All : 0.0f); }
+	OutLines.Add(Sources);
+}
+
 void TickYear(FXWWorld& World)
 {
 	Ensure();
@@ -557,17 +650,9 @@ void TickYear(FXWWorld& World)
 		float Sum = 0.0f;
 		for (FPersonHandle H : C->People) { const FPerson* Pe = World.GetEntities().FindPerson(H); if (Pe && !Pe->IsMonster()) { Sum += FaithOf(World, H, C->PrimaryGod); } }
 		if (Sum < P.FoundFaith) { continue; }
-		int32 Church = FindChurch(World, God->Pathway);
-		if (Church == INDEX_NONE)
-		{
-			const FString Name = XWData::Text(TEXT("Churches"), God->Pathway.ToString(), TEXT("Name"));
-			const FNetNode N = XWNetwork::CreateOrganization(World, ChurchKind, Name, World.GetKingOf(Civ));
-			Church = N.Index;
-			if (FNetOrganization* O = XWNetwork::FindOrganizationMutable(World, N)) { O->Pathway = God->Pathway; }
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s founds %s"), *C->Name, *Name);
-		}
-		XWNetwork::SetLabel(World, FNetNode::OfOrganization(Church), StateChurchOfKind, FNetNode::Of(Civ), true, TEXT("Founded"));
+		FoundStateChurch(World, Civ);
 	}
+	if (World.DebugFreezeChurch) { return; }   // 场景手放了教派：不重算（5m）
 
 	// ② 每个教会：入会、倾向、教派、两级、最强的派
 	TArray<int32> Churches;

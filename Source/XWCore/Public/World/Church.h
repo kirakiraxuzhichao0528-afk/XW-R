@@ -106,6 +106,18 @@ namespace XWChurch
 	using FTheocracyCheck = bool (*)(const FXWWorld& World, FCivilizationHandle Civ);
 	XWCORE_API void SetTheocracyCheck(FTheocracyCheck Check);
 
+	/** 立这个文明的国教（主神的教会，没有就建），不看盟约和信仰度（场景、开发命令用；年头的立教会也走它）；没有主神返回 INDEX_NONE */
+	XWCORE_API int32 FoundStateChurch(FXWWorld& World, FCivilizationHandle Civ);
+
+	/**
+	 * 直接把一个人放进他主神教会的某一派（场景、开发命令用，5m）：教会、派没有就建；可以当一级。
+	 * 同时打开 `DebugFreezeChurch`，年头不再重算派别。成功返回 true
+	 */
+	XWCORE_API bool JoinSectForDev(FXWWorld& World, FPersonHandle Person, FName Doctrine, bool bHead);
+
+	/** 开发命令 `XW.Church.Affinity`（5m 调倾向表用）：每个教会的成员，各教义的平均分、过线人数、当最高的人数，和各项读数的平均 */
+	XWCORE_API void DescribeAffinity(const FXWWorld& World, TArray<FString>& OutLines);
+
 	/** 每年年头：立教会、入会、算倾向、教派成散与改投、两级、最强的派 */
 	XWCORE_API void TickYear(FXWWorld& World);
 }

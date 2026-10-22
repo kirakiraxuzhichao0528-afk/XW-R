@@ -126,6 +126,26 @@
  ],
  "Steps": [
   {
+   "Do": "JoinSect",
+   "Who": "丁",
+   "Doctrine": "Fervor"
+  },
+  {
+   "Do": "JoinSect",
+   "Who": "甲",
+   "Doctrine": "Fervor"
+  },
+  {
+   "Do": "JoinSect",
+   "Who": "丙",
+   "Doctrine": "Fervor"
+  },
+  {
+   "Do": "JoinSect",
+   "Who": "戊",
+   "Doctrine": "Fervor"
+  },
+  {
    "Do": "Governor",
    "City": "乙城",
    "Who": "中"

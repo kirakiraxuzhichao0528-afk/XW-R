@@ -8,7 +8,6 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "World/Regime.h"
-#include "World/CombatStats.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -77,22 +76,6 @@ bool IsGovernorPresent(FCityHandle CityHandle, const FXWWorld& World)
 	return Lord->bProtagonist || City->Citizens.Contains(XWGovernor::GetGovernor(World, *City));   // 主角出城照样在任（C-1b）
 }
 
-float GetLordScale(FCityHandle CityHandle, EScalingAttribute ScaleBy, const FXWWorld& World)
-{
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City || !IsGovernorPresent(CityHandle, World))
-	{
-		return 0.0f;   // ⭐ 空缺 = 拿不到（用户 2026-09-26 定）；城主出城也拿不到（C-1b）
-	}
-
-	const FPerson* Lord = World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City));
-	if (!Lord)
-	{
-		return 0.0f;
-	}
-
-	return XWCombatStats::GetAttributeScale(Lord->Attributes, ScaleBy, World.CombatParams);
-}
 
 FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 {

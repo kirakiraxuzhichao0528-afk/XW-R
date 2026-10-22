@@ -263,49 +263,40 @@
  ],
  "Steps": [
   {
-   "Do": "Regime",
-   "Civ": 0,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 0
   },
   {
-   "Do": "Regime",
-   "Civ": 1,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 1
   },
   {
-   "Do": "Regime",
-   "Civ": 2,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 2
   },
   {
-   "Do": "Regime",
-   "Civ": 3,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 3
   },
   {
-   "Do": "Regime",
-   "Civ": 4,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 4
   },
   {
-   "Do": "Regime",
-   "Civ": 5,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 5
   },
   {
-   "Do": "Regime",
-   "Civ": 6,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 6
   },
   {
-   "Do": "Regime",
-   "Civ": 7,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 7
   },
   {
-   "Do": "Regime",
-   "Civ": 8,
-   "Id": "Faith.ClanRite"
+   "Do": "FoundChurch",
+   "Civ": 8
   },
   {
    "Do": "Era",
