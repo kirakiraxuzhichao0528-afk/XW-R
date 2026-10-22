@@ -4,35 +4,32 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/EquipmentTypes.h"
 
 class FXWWorld;
 struct FActiveProject;
 
 /**
  * ============================================================================
- * 装备打造（ER-6-11c c，规格 08「图纸与打造场所」）
+ * 装备打造（ER-6-11c c；装备重核 6g-1，2026-10-22 用户定）
  * ============================================================================
  *
- * 区域项目「打造」（`Projects.csv` 的 Craft，结果 `Equipment`）挂在有打造楼的区域上（远古：英灵场 · 远古密修所）。
+ * 区域项目「打造」（`Projects.csv` 的 Craft，结果 `Equipment`）挂在能打造的楼上（效果「能打造」`Craft`：工匠区的铁匠铺一类）。
  * 挂的时候指定：打哪件、用哪几件安抚物、用哪种奇珍、战略资源用哪几种（空 = 从存量最多的依次扣）。
  *
- *   挂上时检查   图纸已解锁；件数 / 份数够；安抚物最多高出这栋楼的保底**一档**
- *   结算         满回合后一次性扣材料与金币（金币 = 装备表 GoldCost）；不够就等
- *   品级         = 楼的保底档（`MaxCraftTier`，远古密修所 = 普通）。越级只让属性更高，品级不升
- *   越级         每件高出保底一档的安抚物：成功率 −OvertierFailPerPiece，成功时加值 ×(1 + OvertierBonusPerPiece × 件数)
- *   失败         材料与金币全没，安抚物的理性还给犹格
- *   成功         装备进首都库；用掉的安抚物的理性**转进装备**（守恒）；套 = 奇珍所属改良的套
- *   加值         每一维：基础 × 品级倍率 × (1 + 倾向%，只那一维) × 越级奖励 × (1 ± 区间内均匀)，保留一位小数；负的同样算
+ *   挂上时检查   图纸已解锁；铁匠在岗；件数 / 份数够；安抚物的首项属性对上装备的标签；**两件安抚物同在一档**
+ *   结算         满回合后一次性扣材料与金币（金币 = 装备表 GoldCost）；不够就等；每次都成功
+ *   品级         = 安抚物那一档：普通 / 优秀 → 凡品，无暇 / 完美 → 完美，传说 / 神话 → 神话（`GetGearTierOf`）
+ *   加值         每一维：底值 × 两件安抚物品级倍率的平均；主属性再加铁匠加成（城的效果 CraftBonus + 熟手铁匠在岗），保留一位小数；负的同样算
+ *   理性         用掉的安抚物的理性**转进装备**（守恒）
  * ============================================================================
  */
 
-/** 越级打造的可调参数（数值在 `Params.csv` 的 Crafting 段） */
+/** 打造的可调参数（数值在 `Params.csv` 的 Crafting 段） */
 struct FCraftingParams
 {
-	float OvertierFailPerPiece;
-	float OvertierBonusPerPiece;
-	/** 工匠区岗位上有熟手铁匠时，每件越级的失败率乘这个（第 4 步 4d-2，几位熟手不叠加） */
-	float AdeptSmithFailFactor;
+	/** 工匠区岗位上有熟手铁匠时，主属性加几点（装备重核 6g-1，几位熟手不叠加） */
+	float AdeptSmithBonus;
 };
 
 /** 挂「打造」时给的单子（存在 `FActiveProject` 上） */
@@ -53,9 +50,9 @@ enum class ECraftCheck : uint8
 	NoCraftBuilding,     // 这个区域上没有能打造的楼
 	WrongAppeasementCount,
 	BadAppeasement,      // 不是本文明首都库里的安抚物，或重复
-	TierTooHigh,         // 高出保底不止一档
+	MixedTiers,          // 两件安抚物不在同一档（装备重核 6g-1：普通 / 优秀、无暇 / 完美、传说 / 神话）
 	WrongAppeasementKind, // 安抚物的首项属性对不上装备的属性标签（不看顺序；第 4 步 4c）
-	BadLuxury,           // 不是奇珍，或没有套
+	BadLuxury,           // 不是奇珍
 	NotEnoughLuxury,
 	BadStrategic,        // 指定的不是战略资源
 	NotEnoughStrategic,
@@ -71,20 +68,26 @@ namespace XWCrafting
 	/** 项目结果 Id（`Projects.csv` 的 ResultId） */
 	XWCORE_API extern const FName EquipmentResultId;
 
-	/** 这个区域上的楼能保底打到第几档（0 起：0 = 普通）；不能打造返回 INDEX_NONE */
-	XWCORE_API int32 GetBaseTier(const FXWWorld& World, FDistrictHandle District);
+	/** 这个区域所在的城能不能打造（效果「能打造」`Craft`） */
+	XWCORE_API bool CanCraftAt(const FXWWorld& World, FDistrictHandle District);
+
+	/** 铁匠加成：打出来的装备主属性加几点（城的效果 CraftBonus + 岗位上有熟手铁匠时 AdeptSmithBonus） */
+	XWCORE_API float GetSmithBonus(const FXWWorld& World, FDistrictHandle District);
 
 	XWCORE_API ECraftCheck Check(const FXWWorld& World, FCityHandle City, FDistrictHandle District, const FCraftOrder& Order);
 
-	/** 这张单子有几件越级安抚物 → 成功率（1 = 必成） */
-	XWCORE_API float GetSuccessChance(const FXWWorld& World, FDistrictHandle District, const FCraftOrder& Order);
+	/** 这张单子打出来是哪一档（按第一件安抚物；两件不同档时 `Check` 会拒）；没有安抚物返回 Num */
+	XWCORE_API EGearTier GetGearTier(const FXWWorld& World, const FCraftOrder& Order);
+
+	/** 这张单子打出来的四维（面板预计与结算共用）；按 EAttribute 下标 */
+	XWCORE_API void ComputeBonus(const FXWWorld& World, FDistrictHandle District, const FCraftOrder& Order, float (&Out)[(int32)EAttribute::Num]);
 
 	/** 打这件要多少金币（装备表 GoldCost） */
 	XWCORE_API float GetGoldCost(FName Equipment);
 
 	/**
-	 * 结算：材料不够返回 false（等着，不扣）；够了就扣材料、掷成败，返回 true（金币由项目系统扣）。
-	 * @param OutMade 成功时新装备的句柄；失败时无效
+	 * 结算：材料不够返回 false（等着，不扣）；够了就扣材料、造装备，返回 true（金币由项目系统扣）。
+	 * @param OutMade 新装备的句柄
 	 */
 	XWCORE_API bool Settle(FXWWorld& World, FCityHandle City, const FActiveProject& Project, FItemHandle& OutMade);
 }

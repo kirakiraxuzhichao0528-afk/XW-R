@@ -202,9 +202,8 @@ Event.NextTarget,「{Enemy}」下一手多半打「{Target}」
 Event.OuterGod,外神「{God}」约 {Turns} 回合后降临
 Event.Preached,「{Civ}」的「{Name}」正对「{City}」
 
-Item.Equipment,{Set}{Name}（{Tier}{Over}）
+Item.Equipment,{Name}（{Tier}）
 Item.Missing,（没有这件东西）
-Item.Overtier,·越级 {Count}
 
 Move.Already,已经站在这一格
 Move.Blocked,那一格进不去（别国领土不让进，或是城的内城）
@@ -398,7 +397,7 @@ Rule.Why.Garrison,城里有人心向别国，驻军不够，进城驻守
 Rule.Why.CityShoots,射程内有敌人，城出手
 Rule.Why.CityTurnShoots,交战中轮到城，射程内有敌人，城出手
 Rule.Why.ClearNest,清巢
-Rule.Why.Craft,打造「{Item}」：加值总和 {Value}，{Set}套，越级 {Over} 件（成功率 {Chance}%）
+Rule.Why.Craft,打造「{Item}」：加值总和 {Value}，{Tier}
 Rule.Why.Method,选「{Name}」（分 {Score}）
 Rule.Why.Delegation,和平、认识，派完还剩 {Gold} 金币
 Rule.Why.District,{District}：基础分 {Base}，这格相邻加成值 {Adjacency}

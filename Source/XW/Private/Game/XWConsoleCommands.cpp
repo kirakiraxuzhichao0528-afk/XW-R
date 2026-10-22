@@ -983,17 +983,12 @@ static void ListEquipment(const TArray<FString>& Args)
 		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] %s %s (%s) | %s | %s | cost appeasements %d, strategic %d, luxury %d, gold %.0f"),
 			GetEquipSlotName(D.Slot), *D.Name, *D.Id.ToString(), *Shape, *Bonus, D.Appeasements, D.StrategicUnits, D.LuxuryUnits, D.GoldCost);
 	}
-	for (const FEquipmentSetDef& S : XWEquipment::GetSets())
-	{
-		UE_LOG(LogTemp, Display, TEXT("[XW.Equip] set %s <- %s | bias %s %+.0f%% | spread +-%.0f%%"), *S.Name, *S.Improvement.ToString(),
-			S.BiasAttribute == EAttribute::Num ? TEXT("none") : GetAttributeName(S.BiasAttribute), S.BiasPercent, S.SpreadPercent);
-	}
-	UE_LOG(LogTemp, Display, TEXT("[XW.Equip] Equipment %d, showing %d; sets %d"), XWEquipment::GetAll().Num(), Shown, XWEquipment::GetSets().Num());
+	UE_LOG(LogTemp, Display, TEXT("[XW.Equip] Equipment %d, showing %d"), XWEquipment::GetAll().Num(), Shown);
 }
 
 static FAutoConsoleCommand GXWListEquipment(
 	TEXT("XW.Equip.List"),
-	TEXT("Lists equipment (Equipment.csv) and the seven sets (EquipmentSets.csv). Usage: XW.Equip.List [Weapon | Armor]"),
+	TEXT("Lists equipment (Equipment.csv). Usage: XW.Equip.List [Weapon | Armor]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&ListEquipment));
 
 static FAutoConsoleCommand GXWListSignatureSkills(

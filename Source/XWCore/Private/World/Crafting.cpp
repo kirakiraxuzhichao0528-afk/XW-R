@@ -28,32 +28,6 @@ const FName EquipmentResultId(TEXT("Equipment"));
 
 namespace
 {
-	/** 开局检查：每件装备「越级满额」的倍率必须低于上一档与这一档的品级倍率之比，越级普通才不会比优秀好 */
-	struct FCraftingCheck
-	{
-		FCraftingCheck()
-		{
-			XWData::RegisterCheck(TEXT("Crafting parameters"), [](TArray<FString>& OutErrors)
-			{
-				const FCraftingParams& P = XWParams::Get<FCraftingParams>();
-				const FEquipmentParams& E = XWParams::Get<FEquipmentParams>();
-				for (int32 Tier = 0; Tier + 1 < UE_ARRAY_COUNT(E.TierMultiplier); ++Tier)
-				{
-					const float Step = E.TierMultiplier[Tier + 1] / E.TierMultiplier[Tier];
-					for (const FEquipmentDef& D : XWEquipment::GetAll())
-					{
-						const float Max = 1.0f + P.OvertierBonusPerPiece * D.Appeasements;
-						if (Max >= Step)
-						{
-							OutErrors.Add(FString::Printf(TEXT("Params.csv full over-tier multiplier x%.3f (%s with %d pieces) is not below the tier %d->%d ratio x%.3f; over-tier would beat the next tier"),
-								Max, *D.Name, D.Appeasements, Tier, Tier + 1, Step));
-						}
-					}
-				}
-			});
-		}
-	} GCraftingCheck;
-
 	FCraftOrder OrderOf(const FActiveProject& P)
 	{
 		FCraftOrder O;
@@ -80,14 +54,12 @@ namespace
 		});
 	}
 
-	int32 CountOvertier(const FXWWorld& World, int32 BaseTier, const FCraftOrder& Order)
+	/** 有没有熟手铁匠在这个区域的岗位上（打造熟练满 10 回合，4d-2） */
+	bool HasAdeptSmith(const FXWWorld& World, FDistrictHandle District)
 	{
-		int32 Count = 0;
-		for (FItemHandle H : Order.Appeasements)
-		{
-			if (const FItemInstance* It = World.Items.Find(H)) { if ((int32)It->Tier > BaseTier) { ++Count; } }
-		}
-		return Count;
+		const FDistrict* D = World.GetDistricts().Find(District);
+		const FName Smithing(TEXT("Craft.Smithing"));
+		return D && D->Specialists.ContainsByPredicate([&World, Smithing](FPersonHandle H) { return XWInterests::IsAdept(World, H, Smithing); });
 	}
 }
 
@@ -101,7 +73,7 @@ const TCHAR* GetCheckName(ECraftCheck Result)
 	case ECraftCheck::NoCraftBuilding:       return XWText::Ptr(TEXT("Enum.ECraftCheck.NoCraftBuilding"));
 	case ECraftCheck::WrongAppeasementCount: return XWText::Ptr(TEXT("Enum.ECraftCheck.WrongAppeasementCount"));
 	case ECraftCheck::BadAppeasement:        return XWText::Ptr(TEXT("Enum.ECraftCheck.BadAppeasement"));
-	case ECraftCheck::TierTooHigh:           return XWText::Ptr(TEXT("Enum.ECraftCheck.TierTooHigh"));
+	case ECraftCheck::MixedTiers:            return XWText::Ptr(TEXT("Enum.ECraftCheck.MixedTiers"));
 	case ECraftCheck::WrongAppeasementKind:  return XWText::Ptr(TEXT("Enum.ECraftCheck.WrongAppeasementKind"));
 	case ECraftCheck::BadLuxury:             return XWText::Ptr(TEXT("Enum.ECraftCheck.BadLuxury"));
 	case ECraftCheck::NotEnoughLuxury:       return XWText::Ptr(TEXT("Enum.ECraftCheck.NotEnoughLuxury"));
@@ -112,13 +84,20 @@ const TCHAR* GetCheckName(ECraftCheck Result)
 	}
 }
 
-int32 GetBaseTier(const FXWWorld& World, FDistrictHandle DistrictHandle)
+bool CanCraftAt(const FXWWorld& World, FDistrictHandle DistrictHandle)
 {
 	const FDistrict* District = World.GetDistricts().Find(DistrictHandle);
-	if (!District) { return INDEX_NONE; }
-	// 效果「打造保底品级」CraftTier（城，取最高；3d-3 起走效果骨架）
-	const int32 Max = FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCity(District->City), TEXT("CraftTier"), 0.0f));
-	return Max > 0 ? Max - 1 : INDEX_NONE;   // CraftTier 1 = 普通（0 号档）
+	// 效果「能打造」Craft（城，开关；装备重核 6g-1 起只管能不能打，不管品级）
+	return District && XWModifiers::Get(World, FModifierTarget::OfCity(District->City), TEXT("Craft")).bFlag;
+}
+
+float GetSmithBonus(const FXWWorld& World, FDistrictHandle DistrictHandle)
+{
+	const FDistrict* District = World.GetDistricts().Find(DistrictHandle);
+	if (!District) { return 0.0f; }
+	// 效果「打造主属性加成」CraftBonus（精工坊、鲁尔河谷「蜕变」）+ 熟手铁匠在岗（几位不叠加）
+	const float Building = XWModifiers::Apply(World, FModifierTarget::OfCity(District->City), TEXT("CraftBonus"), 0.0f);
+	return Building + (HasAdeptSmith(World, DistrictHandle) ? World.CraftingParams.AdeptSmithBonus : 0.0f);
 }
 
 ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle District, const FCraftOrder& Order)
@@ -133,13 +112,12 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 		return ECraftCheck::NotUnlocked;
 	}
 
-	const int32 BaseTier = GetBaseTier(World, District);
-	if (BaseTier == INDEX_NONE) { return ECraftCheck::NoCraftBuilding; }
+	if (!CanCraftAt(World, District)) { return ECraftCheck::NoCraftBuilding; }
 
 	// 打造要有铁匠在岗（第 4 步 4d-2，用户定乙）：挂项目、做满结算都查，中途走了就等有人回来再结算
 	if (const FDistrict* D = World.GetDistricts().Find(District); !D || D->Specialists.Num() == 0) { return ECraftCheck::NoSmith; }
 
-	// --- 安抚物：本文明首都库里的、不重复、最多高一档 ---
+	// --- 安抚物：本文明首都库里的、不重复、同在一档（装备重核 6g-1，不能跨档） ---
 	if (Order.Appeasements.Num() != Def->Appeasements) { return ECraftCheck::WrongAppeasementCount; }
 	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
 	TSet<FItemHandle> Seen;
@@ -153,7 +131,7 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 			return ECraftCheck::BadAppeasement;
 		}
 		Seen.Add(H);
-		if ((int32)It->Tier > BaseTier + 1) { return ECraftCheck::TierTooHigh; }
+		if (GetGearTierOf((EAppeasementTier)It->Tier) != GetGearTier(World, Order)) { return ECraftCheck::MixedTiers; }
 	}
 
 	// --- 安抚物按标签（第 4 步 4c，用户定甲）：首项属性对上装备的属性标签——第一件对第一个、第二件对第二个，不看顺序；同种可以用两件 ---
@@ -168,7 +146,7 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 
 	// --- 奇珍 ---
 	const FResourceDefinition* Lux = XWResources::Find(Order.Luxury);
-	if (!Lux || Lux->Class != EResourceClass::Luxury || !XWEquipment::FindSetForResource(Order.Luxury)) { return ECraftCheck::BadLuxury; }
+	if (!Lux || Lux->Class != EResourceClass::Luxury) { return ECraftCheck::BadLuxury; }
 	if (Civ->GetStockpile(Order.Luxury) < Def->LuxuryUnits) { return ECraftCheck::NotEnoughLuxury; }
 
 	// --- 战略资源 ---
@@ -186,21 +164,35 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 	return ECraftCheck::Ok;
 }
 
-float GetSuccessChance(const FXWWorld& World, FDistrictHandle District, const FCraftOrder& Order)
+EGearTier GetGearTier(const FXWWorld& World, const FCraftOrder& Order)
 {
-	const int32 BaseTier = GetBaseTier(World, District);
-	if (BaseTier == INDEX_NONE) { return 0.0f; }
-	// 熟手铁匠（4d-2）：工匠区岗位上有熟手（打造熟练满 10 回合），每件越级的失败率乘系数，几位不叠加
-	float FailPerPiece = World.CraftingParams.OvertierFailPerPiece;
-	if (const FDistrict* D = World.GetDistricts().Find(District))
+	const FItemInstance* First = Order.Appeasements.Num() > 0 ? World.Items.Find(Order.Appeasements[0]) : nullptr;
+	return First ? GetGearTierOf((EAppeasementTier)First->Tier) : EGearTier::Num;
+}
+
+void ComputeBonus(const FXWWorld& World, FDistrictHandle District, const FCraftOrder& Order, float (&Out)[(int32)EAttribute::Num])
+{
+	for (float& V : Out) { V = 0.0f; }
+	const FEquipmentDef* Def = XWEquipment::Find(Order.Equipment);
+	if (!Def) { return; }
+	// 两件安抚物品级倍率的平均（倍率按安抚物六档，装备重核 6g-1）
+	float Mult = 0.0f;
+	int32 Pieces = 0;
+	for (FItemHandle H : Order.Appeasements)
 	{
-		const FName Smithing(TEXT("Craft.Smithing"));
-		if (D->Specialists.ContainsByPredicate([&World, Smithing](FPersonHandle H) { return XWInterests::IsAdept(World, H, Smithing); }))
-		{
-			FailPerPiece *= World.CraftingParams.AdeptSmithFailFactor;
-		}
+		const FItemInstance* It = World.Items.Find(H);
+		if (!It) { continue; }
+		Mult += World.EquipmentParams.TierMultiplier[FMath::Clamp((int32)It->Tier, 0, (int32)UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier) - 1)];
+		++Pieces;
 	}
-	return FMath::Max(0.0f, 1.0f - FailPerPiece * CountOvertier(World, BaseTier, Order));
+	Mult = Pieces > 0 ? Mult / Pieces : World.EquipmentParams.TierMultiplier[0];
+	const EAttribute Main = XWEquipment::GetMainAttribute(*Def);
+	const float Smith = GetSmithBonus(World, District);
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	{
+		const float V = Def->Bonus[A] * Mult + ((int32)Main == A ? Smith : 0.0f);
+		Out[A] = FMath::RoundToFloat(V * 10.0f) / 10.0f;
+	}
 }
 
 float GetGoldCost(FName Equipment)
@@ -219,9 +211,9 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	const FCity* City = World.GetCities().Find(CityHandle);
 	FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
 	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
-	const int32 BaseTier = GetBaseTier(World, Project.District);
-	const int32 Overtier = CountOvertier(World, BaseTier, Order);
-	const float Chance = GetSuccessChance(World, Project.District, Order);
+	const EGearTier Tier = GetGearTier(World, Order);
+	float Bonus[(int32)EAttribute::Num];
+	ComputeBonus(World, Project.District, Order, Bonus);   // 安抚物销毁之前算
 
 	// --- 扣奇珍与战略资源 ---
 	Civ->ResourceStockpile.FindOrAdd(Order.Luxury) -= Def->LuxuryUnits;
@@ -239,52 +231,28 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 		}
 	}
 
-	// --- 掷成败（必成时不掷，不动随机流） ---
-	FRandomStream& Stream = World.GetRandom(EXWRandom::Crafting);
-	const bool bSuccess = Chance >= 1.0f || Stream.FRand() < Chance;
-
-	// --- 安抚物：成功时理性转进装备，失败时还给犹格 ---
+	// --- 安抚物：理性转进装备（每次都成功，装备重核 6g-1 删了越级与失败） ---
 	double Reason = 0.0;   // 精确累加，装备那一格 float 的舍入差额退回池子（守恒）
 	for (FItemHandle H : Order.Appeasements)
 	{
 		if (FItemInstance* It = World.Items.Find(H))
 		{
-			if (bSuccess) { Reason += It->StoredReason; It->StoredReason = 0.0f; }
+			Reason += It->StoredReason;
+			It->StoredReason = 0.0f;
 			XWItems::Destroy(World, H);
 		}
 	}
 
-	if (!bSuccess)
-	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s failed to craft %s (success %.1f%%); materials and gold lost"), *City->Name, *Def->Name, Chance * 100.0f);
-		return true;
-	}
-
 	// --- 造装备 ---
-	const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(Order.Luxury);
-	const float TierMult = World.EquipmentParams.TierMultiplier[BaseTier];
-	const float OverMult = 1.0f + World.CraftingParams.OvertierBonusPerPiece * Overtier;
-
 	FItemInstance Made;
 	Made.DefId = Def->Id;
-	Made.Tier = (uint8)BaseTier;
+	Made.Tier = (uint8)Tier;
 	Made.StoredReason = 0.0f;
 	World.GetReasonPool().MoveIntoField(Made.StoredReason, Reason);
-	Made.EquipmentSet = Set ? Set->Improvement : NAME_None;
-	Made.OvertierPieces = (uint8)Overtier;
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
-	{
-		const float Base = Def->Bonus[A];
-		if (Base == 0.0f) { continue; }
-		const float Bias = (Set && (int32)Set->BiasAttribute == A) ? Set->BiasPercent * 0.01f : 0.0f;
-		const float Spread = Set ? Set->SpreadPercent * 0.01f : 0.0f;
-		const float Roll = 1.0f + Stream.FRandRange(-Spread, Spread);
-		Made.EquipmentBonus[A] = FMath::RoundToFloat(Base * TierMult * (1.0f + Bias) * OverMult * Roll * 10.0f) / 10.0f;
-	}
+	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = Bonus[A]; }
 	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), FItemLocation::InCity(Capital));
 
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s crafted %s%s (%s, %d over-tier pieces)"), *City->Name, Set ? *Set->Name : TEXT(""), *Def->Name,
-		GetAppeasementTierId((EAppeasementTier)BaseTier), Overtier);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s crafted %s (%s)"), *City->Name, *Def->Name, GetGearTierId(Tier));
 	return true;
 }
 

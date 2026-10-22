@@ -1744,15 +1744,15 @@ namespace XWScenario
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
 			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"),
-				TEXT("TierTooHigh"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic"), TEXT("NoSmith") };
+				TEXT("MixedTiers"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic"), TEXT("NoSmith") };
 			static_assert(UE_ARRAY_COUNT(Names) == (int32)ECraftCheck::Num, "ECraftCheck name table must change together with the enum");
 			const ECraftCheck Got = City ? XWCrafting::Check(Run.World, *City, District, Order) : ECraftCheck::Num;
 			if (Got == ECraftCheck::Num || Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("craft check: expected %s, got %s"), *Want, Got == ECraftCheck::Num ? TEXT("(no city)") : Names[(int32)Got])); }
-			double WantChance = 0.0;
-			if (S.TryGetNumberField(TEXT("Chance"), WantChance))
+			double WantSmith = 0.0;   // 铁匠加成（装备重核 6g-1：主属性 +几点）
+			if (S.TryGetNumberField(TEXT("SmithBonus"), WantSmith))
 			{
-				const float GotChance = XWCrafting::GetSuccessChance(Run.World, District, Order);
-				if (!FMath::IsNearlyEqual(GotChance, (float)WantChance, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("craft chance expected %.3f, got %.3f"), WantChance, GotChance)); }
+				const float GotSmith = XWCrafting::GetSmithBonus(Run.World, District);
+				if (!FMath::IsNearlyEqual(GotSmith, (float)WantSmith, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("smith bonus expected %.1f, got %.1f"), WantSmith, GotSmith)); }
 			}
 		}
 		else if (Do == TEXT("Promote"))

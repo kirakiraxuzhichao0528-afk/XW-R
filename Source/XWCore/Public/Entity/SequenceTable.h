@@ -65,8 +65,6 @@ XWCORE_API float GetSequenceGarrisonWeight(ESequenceRank Rank);
 XWCORE_API float GetSequenceUpkeep(ESequenceRank Rank);
 /** 打架产生的响动 */
 XWCORE_API float GetSequenceClamor(ESequenceRank Rank);
-/** 最多穿到第几档装备（0 普通 · 1 优秀 · 2 无暇 · 3 完美 · 4 传说 · 5 神话） */
-XWCORE_API int32 GetSequenceMaxGearTier(ESequenceRank Rank);
 /** 寿命（岁）；不老死返回负数。凡人是中值，浮动另算（`Aging.MortalVariance`） */
 XWCORE_API float GetSequenceLifespan(ESequenceRank Rank);
 /** 会飞（天使双翼起） */

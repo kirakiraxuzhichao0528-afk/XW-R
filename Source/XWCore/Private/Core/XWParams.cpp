@@ -324,9 +324,7 @@ namespace
 
 	void Visit(FCraftingParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("OvertierFailPerPiece"), P.OvertierFailPerPiece);
-		V.Field(TEXT("OvertierBonusPerPiece"), P.OvertierBonusPerPiece);
-		V.Field(TEXT("AdeptSmithFailFactor"), P.AdeptSmithFailFactor);
+		V.Field(TEXT("AdeptSmithBonus"), P.AdeptSmithBonus);
 	}
 
 	void Visit(FObedienceParams& P, FXWParamVisitor& V)

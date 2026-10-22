@@ -68,6 +68,9 @@ Enum.EAppeasementTier.Flawless,無瑕
 Enum.EAppeasementTier.Legendary,伝説
 Enum.EAppeasementTier.Mythic,神話
 Enum.EAppeasementTier.Perfect,完璧
+Enum.EGearTier.Common,凡品
+Enum.EGearTier.Mythic,神話
+Enum.EGearTier.Perfect,完璧
 Enum.EAttackResult.CityCannotShoot,この都市は今は攻撃できない（城壁がない / 攻撃する守備隊がいない / このターンは攻撃済み）
 Enum.EAttackResult.CityDefenseEmpty,この都市の守りはすでに尽きている
 Enum.EAttackResult.CliffBlocked,近接攻撃は断崖の上下には届かない（高低差二段以上）
@@ -262,8 +265,9 @@ Enum.ECommandVerb.WorkTile,このマスを耕す
 Enum.ECommandVerb.AnswerBargain,条件に答える
 Enum.ECommandVerb.ArrangeMarriage,婚姻の下賜
 Enum.ECraftCheck.BadAppeasement,鎮め物は自文明の首都の蔵のもので、重複してはならない
-Enum.ECraftCheck.BadLuxury,珍品ではないか、その珍品には組がない
+Enum.ECraftCheck.BadLuxury,珍品ではない
 Enum.ECraftCheck.BadStrategic,指定したものは戦略資源ではない
+Enum.ECraftCheck.MixedTiers,鎮め物は同じ段でそろえる：並 / 良品で凡品、無瑕 / 完璧で完璧、伝説 / 神話で神話
 Enum.ECraftCheck.Default,不明な理由
 Enum.ECraftCheck.NoCraftBuilding,この区域に鍛造できる建物がない
 Enum.ECraftCheck.NotEnoughLuxury,珍品が足りない
@@ -271,7 +275,6 @@ Enum.ECraftCheck.NotEnoughStrategic,戦略資源が足りない
 Enum.ECraftCheck.NoSmith,工匠区の鍛冶の持ち場に誰もいない。鍛造には鍛冶が要る
 Enum.ECraftCheck.NotUnlocked,星位図でこの図面がまだ解放されていない
 Enum.ECraftCheck.Ok,可能
-Enum.ECraftCheck.TierTooHigh,鎮め物はこの建物の最低段より一段上までしか使えない
 Enum.ECraftCheck.UnknownEquipment,装備表にその品はない
 Enum.ECraftCheck.WrongAppeasementCount,鎮め物の数が違う
 Enum.ECraftCheck.WrongAppeasementKind,鎮め物の第一属性が装備の属性タグに合わない
@@ -396,7 +399,6 @@ Enum.EEquipResult.NotEquipment,装備ではない
 Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の内郭のマスの上）にいる必要がある
 Enum.EEquipResult.NotInVault,装備は自文明の首都の蔵にある必要がある
 Enum.EEquipResult.Ok,可能
-Enum.EEquipResult.TierTooHigh,この序列ではこれほど高い品級は身につけられない
 Enum.EEquipSlot.Armor,防具
 Enum.EEquipSlot.Weapon,武器
 Enum.EEra.Ancient,太古

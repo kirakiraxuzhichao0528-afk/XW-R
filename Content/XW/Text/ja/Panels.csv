@@ -154,41 +154,37 @@ CityPanel.Walls,城壁：あり · 軽減 {Percent}%
 CityPanel.Work,{Name} ——耕す…
 CityPanel.Working,"[{Col}, {Row}] を耕作中"
 CraftPanel.Appeasements,鎮め物
-CraftPanel.Bias,（{Attribute}寄り +{Percent}%）
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,この都市は今は鍛造できない（英霊殿に戦士の長屋が必要、かつ鍛造中でないこと）
-CraftPanel.CardDetail,加算値（品級倍率の前）{Bonus} · 鎮め物 {Appeasements} 個（{Kinds}）· 珍品 {Luxury} 個 · 戦略資源 {Strategic} 個 · 金貨 {Gold}
-CraftPanel.Certain,必ず成功
-CraftPanel.EmptyPick,（空）首都の蔵に「{Kind}」（{Tier}か一段上）がない
+CraftPanel.CannotCraft,この都市は今は鍛造できない（工匠区に鍛冶場などが必要、かつ鍛造中でないこと）
+CraftPanel.CardDetail,基礎値（主・副）{Bonus} · 鎮め物 {Appeasements} 個（{Kinds}）· 珍品 {Luxury} 個 · 戦略資源 {Strategic} 個 · 金貨 {Gold}
+CraftPanel.EmptyPick,（空）首都の蔵にもう一つと同じ段の「{Kind}」がない
 CraftPanel.LeadAttr,第一属性が{Attr}の鎮め物
 CraftPanel.Equipment,装備
-CraftPanel.Luxury,珍品（どの組に属し、どの能力寄りになるかを決める）
-CraftPanel.LuxuryRow,{Resource} · {Set}の組{Bias} · 在庫 {Stock}
-CraftPanel.MissingKinds,首都の蔵に{Kinds}（{Tier}か一段上）がない
-CraftPanel.Need,{Count} 個必要：{Kinds}（最低「{Tier}」。一段上は格上扱い：成功率は下がるが、成功すれば加算値が高い）
-CraftPanel.NoBias,（偏りなし）
+CraftPanel.Luxury,珍品
+CraftPanel.LuxuryRow,{Resource} · 在庫 {Stock}
+CraftPanel.MissingKinds,首都の蔵に同じ段の{Kinds}がそろわない
+CraftPanel.Need,{Count} 個必要：{Kinds}（同じ段でそろえる：並 / 良品で凡品、無瑕 / 完璧で完璧、伝説 / 神話で神話。段の中で高いほど能力値が高い）
 CraftPanel.NoBlueprint,解放済みの装備図面がまだない
 CraftPanel.NoBlueprintHint,解放済みの装備図面がまだない（星位図で解放）
 CraftPanel.NoLuxury,在庫の足りる珍品がない
-CraftPanel.NoLuxurySet,在庫が {Units} 個ある組の珍品がない
+CraftPanel.NoLuxurySet,在庫が {Units} 個ある珍品がない
 CraftPanel.NoOption,首都の蔵にこの枠を埋められるものがない
 CraftPanel.None,なし
 CraftPanel.NotReady,揃わない：{Reason}
-CraftPanel.Overtier,格上
 CraftPanel.Pick,これを選ぶ
 CraftPanel.PickEquipment,装備を一つ選ぶ
 CraftPanel.PickNumbered,{Index} 個目：{Label}
-CraftPanel.PickRow,{Kind}（{Tier}）{Count}{Over}
+CraftPanel.PickRow,{Kind}（{Tier}、{Gear}になる）{Count}
 CraftPanel.Picked,選択済み
 CraftPanel.PicksIncomplete,鎮め物がまだ揃っていない
 CraftPanel.Preview,見込み
-CraftPanel.PreviewLine,品級「{Tier}」· 成功率 {Chance} · 加算値 {Range} · 完了時に金貨 {Gold} を支払う（足りなければ待つ）。失敗すると素材はすべて失われる
+CraftPanel.PreviewLine,品級「{Tier}」· 能力値 {Bonus}（主能力は鍛冶の加算 +{Smith} を含む）· 完了時に金貨 {Gold} を支払う（足りなければ待つ）
 CraftPanel.Quoted,「{Name}」
 CraftPanel.Start,開始
 CraftPanel.Strategic,戦略資源：{Units} 個必要。完了時に在庫の多いものから順に引く（現在：{Stocks}）
 CraftPanel.StrategicNone,戦略資源：不要
 CraftPanel.Swap,替える…
-CraftPanel.Title,鍛造 · 「{City}」の英霊殿 · 最低「{Tier}」段 · {Turns} ターン
+CraftPanel.Title,鍛造 · 「{City}」の工匠区 · {Turns} ターン
 DealTable.Accept,受け入れる
 DealTable.CannotPropose,この内容では提案できない：{Reason}
 DealTable.Clear,空にする

@@ -156,41 +156,37 @@ CityPanel.Work,{Name} ——耕…
 CityPanel.Working,"耕 [{Col}, {Row}]"
 
 CraftPanel.Appeasements,安抚物
-CraftPanel.Bias,（偏{Attribute} +{Percent}%）
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,这座城现在挂不了打造（要英灵殿上有战士长屋、没在打造）
-CraftPanel.CardDetail,加值（品级倍率前）{Bonus} · 要安抚物 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
-CraftPanel.Certain,必成
-CraftPanel.EmptyPick,（空）首都库里没有「{Kind}」（{Tier}或高一档）
+CraftPanel.CannotCraft,这座城现在挂不了打造（要工匠区上有铁匠铺一类、没在打造）
+CraftPanel.CardDetail,底值（一主一副）{Bonus} · 要安抚物 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
+CraftPanel.EmptyPick,（空）首都库里没有和另一件同档的「{Kind}」
 CraftPanel.LeadAttr,首项属性为{Attr}的安抚物
 CraftPanel.Equipment,装备
-CraftPanel.Luxury,奇珍（决定这件属于哪一套、偏哪一维）
-CraftPanel.LuxuryRow,{Resource} · {Set}套{Bias} · 存量 {Stock}
-CraftPanel.MissingKinds,首都库里没有{Kinds}（{Tier}或高一档）
-CraftPanel.Need,要 {Count} 件：{Kinds}（保底「{Tier}」；高一档算越级：成功率降，成了加值更高）
-CraftPanel.NoBias,（无偏向）
+CraftPanel.Luxury,奇珍
+CraftPanel.LuxuryRow,{Resource} · 存量 {Stock}
+CraftPanel.MissingKinds,首都库里凑不齐同一档的{Kinds}
+CraftPanel.Need,要 {Count} 件：{Kinds}（几件要同一档：普通 / 优秀打凡品，无暇 / 完美打完美，传说 / 神话打神话；档里越高四维越高）
 CraftPanel.NoBlueprint,还没有解锁的装备图纸
 CraftPanel.NoBlueprintHint,还没有解锁的装备图纸（星位图里解锁）
 CraftPanel.NoLuxury,没有存量够的奇珍
-CraftPanel.NoLuxurySet,没有存量够 {Units} 份的成套奇珍
+CraftPanel.NoLuxurySet,没有存量够 {Units} 份的奇珍
 CraftPanel.NoOption,首都库里没有能顶这一件的
 CraftPanel.None,没有
 CraftPanel.NotReady,凑不出：{Reason}
-CraftPanel.Overtier,越级
 CraftPanel.Pick,选这件
 CraftPanel.PickEquipment,选一件装备
 CraftPanel.PickNumbered,第 {Index} 件：{Label}
-CraftPanel.PickRow,{Kind}（{Tier}）{Count}{Over}
+CraftPanel.PickRow,{Kind}（{Tier}，打{Gear}）{Count}
 CraftPanel.Picked,已选
 CraftPanel.PicksIncomplete,安抚物还没挑齐
 CraftPanel.Preview,预计
-CraftPanel.PreviewLine,品级「{Tier}」· 成功率 {Chance} · 加值 {Range} · 结算时扣金币 {Gold}（不够就等着）；失败的话材料全没
+CraftPanel.PreviewLine,品级「{Tier}」· 四维 {Bonus}（主属性含铁匠加成 +{Smith}）· 结算时扣金币 {Gold}（不够就等着）
 CraftPanel.Quoted,「{Name}」
 CraftPanel.Start,挂上
 CraftPanel.Strategic,战略资源：要 {Units} 份，结算时从存量最多的依次扣（现有：{Stocks}）
 CraftPanel.StrategicNone,战略资源：不要
 CraftPanel.Swap,换…
-CraftPanel.Title,打造 · 在「{City}」的英灵殿 · 保底「{Tier}」档 · {Turns} 回合
+CraftPanel.Title,打造 · 「{City}」的工匠区 · {Turns} 回合
 
 DealTable.Accept,同意
 DealTable.CannotPropose,这份清单提不了：{Reason}

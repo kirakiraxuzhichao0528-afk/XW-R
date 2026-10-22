@@ -35,7 +35,7 @@ TerracottaArmy,Metamorphosis,PromotionBonusPct 10
 RuhrValley,Watch,Serenity 2
 RuhrValley,Stargazing,YieldPct.Science 15
 RuhrValley,Return,Yield.Divinity 3 ; Serenity -1
-RuhrValley,Metamorphosis,CraftTier 1
+RuhrValley,Metamorphosis,CraftBonus 1
 Stonehenge,Watch,OwnGodGazePct -15 ; Serenity 1
 Stonehenge,Stargazing,Yield.Science 2
 Stonehenge,Return,RitualRewardPct 15

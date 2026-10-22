@@ -36,11 +36,6 @@ namespace
 		return false;
 	}
 
-	int32 MaxTierFor(const FXWWorld& World, ESequenceRank Rank)
-	{
-		return GetSequenceMaxGearTier(Rank);   // 序列表（重做落地 3b）
-	}
-
 	/** 脱下某槽放回首都库（不查在不在城里，内部用） */
 	void TakeOff(FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
 	{
@@ -71,7 +66,6 @@ const TCHAR* GetResultName(EEquipResult Result)
 	case EEquipResult::NoItem:          return XWText::Ptr(TEXT("Enum.EEquipResult.NoItem"));
 	case EEquipResult::NotEquipment:    return XWText::Ptr(TEXT("Enum.EEquipResult.NotEquipment"));
 	case EEquipResult::NotInVault:      return XWText::Ptr(TEXT("Enum.EEquipResult.NotInVault"));
-	case EEquipResult::TierTooHigh:     return XWText::Ptr(TEXT("Enum.EEquipResult.TierTooHigh"));
 	default:                            return XWText::Ptr(TEXT("Enum.EEquipResult.Default"));
 	}
 }
@@ -104,7 +98,6 @@ EEquipResult CanEquip(const FXWWorld& World, FPersonHandle Handle, FItemHandle I
 	if (!Def) { return EEquipResult::NotEquipment; }
 	const FCityHandle Vault = World.GetCities().GetCapitalOf(Person->Civilization);
 	if (It->Where.Place != EItemPlace::City || It->Where.City != Vault) { return EEquipResult::NotInVault; }
-	if ((int32)It->Tier > MaxTierFor(World, Person->Rank)) { return EEquipResult::TierTooHigh; }
 
 	if ((int32)Def->Slot >= (int32)EEquipSlot::Num) { return EEquipResult::NotEquipment; }
 	return EEquipResult::Ok;   // 任何武器都能穿任何防具（第 4 步 4c）

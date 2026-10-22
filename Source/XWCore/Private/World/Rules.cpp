@@ -47,6 +47,7 @@
 #include "World/ResourceTypes.h"
 #include "World/AppeasementKinds.h"
 #include "World/EquipmentTypes.h"
+#include "World/AppeasementTypes.h"
 #include "World/Crafting.h"
 #include "World/SequencePromotion.h"
 #include "World/SignatureSkills.h"
@@ -719,23 +720,15 @@ namespace
 		return Out;
 	}
 
-	/** 这件装备普通品级加值最高的那一项属性 */
-	EAttribute TopAttribute(const FEquipmentDef& Def)
-	{
-		int32 Best = 0;
-		for (int32 A = 1; A < (int32)EAttribute::Num; ++A) { if (Def.Bonus[A] > Def.Bonus[Best]) { Best = A; } }
-		return (EAttribute)Best;
-	}
-
 	/**
 	 * 打造（e4）：观察层给了打造部件（有闲着的打造楼）才考虑；首都库没人穿的装备 ≥「装备存量上限」就不打。
-	 * 解锁的装备里材料凑得齐（安抚物先扣掉给晋升留的；每种先挑高一档的（越级）、再挑保底品级的）、金币 ≥ 装备价 ×「项目留钱倍数」、
-	 * 过打造检查的，挑普通品级四维加值总和最高的（同分按装备表顺序）。奇珍：套的属性倾向等于装备加值最高那一项的先，否则存量最多的
+	 * 解锁的装备里材料凑得齐（安抚物先扣掉给晋升留的；每种先挑优秀、再挑普通，只打凡品，Q-106）、金币 ≥ 装备价 ×「项目留钱倍数」、
+	 * 过打造检查的，挑底值四维加值总和最高的（同分按装备表顺序）。奇珍：存量最多的
 	 */
 	void DecideCraft(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		const FCraftParts& Parts = Obs.Craft;
-		if (!Parts.bListed || Parts.BaseTier == INDEX_NONE) { return; }
+		if (!Parts.bListed) { return; }
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(City.Civilization);
 		TArray<FItemHandle> Stock;
 		if (Capital.IsSet()) { XWItems::GetStoredIn(World, Capital, Stock); }
@@ -755,7 +748,6 @@ namespace
 		const FEquipmentDef* BestDef = nullptr;
 		FCraftOrder BestOrder;
 		float BestValue = -1.0f;
-		int32 BestOver = 0;
 		for (FName Id : Parts.Equipment)   // 装备表顺序
 		{
 			const FEquipmentDef* Def = XWEquipment::Find(Id);
@@ -765,16 +757,15 @@ namespace
 			if (Value <= BestValue) { continue; }
 			if (Civ.Treasury.Get(EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { continue; }
 
-			// 安抚物：按标签，每件要的首项属性先挑高一档的（越级），没有再挑保底品级的；给晋升留的不动（第 4 步 4c）
+			// 安抚物：按标签，每件要的首项属性先挑优秀、再挑普通（原「越级先挑」的写法，装备重核 6g-1 只留凡品这一档，挑法用户定推后，Q-106）；给晋升留的不动（第 4 步 4c）
 			FCraftOrder Craft;
 			Craft.Equipment = Id;
-			int32 Over = 0;
 			bool bOk = true;
 			for (int32 Piece = 0; Piece < Def->Appeasements; ++Piece)
 			{
 				const EAttribute Want = XWEquipment::GetPieceAttribute(*Def, Piece);
 				FItemHandle Pick;
-				for (int32 Tier = Parts.BaseTier + 1; Tier >= Parts.BaseTier && !Pick.IsSet(); --Tier)
+				for (int32 Tier = (int32)EAppeasementTier::Fine; Tier >= (int32)EAppeasementTier::Common && !Pick.IsSet(); --Tier)
 				{
 					for (FItemHandle H : Parts.Appeasements)
 					{
@@ -782,25 +773,20 @@ namespace
 						const FItemInstance* It = World.Items.Find(H);
 						if (It && XWEquipment::GetLeadAttribute(It->DefId) == Want && (int32)It->Tier == Tier) { Pick = H; break; }
 					}
-					if (Pick.IsSet() && Tier > Parts.BaseTier) { ++Over; }
 				}
 				if (!Pick.IsSet()) { bOk = false; break; }
 				Craft.Appeasements.Add(Pick);
 			}
 			if (!bOk) { continue; }
 
-			// 奇珍：套的倾向对得上这件装备加值最高的一项的先，否则存量最多的（同量按部件顺序）
-			const EAttribute Top = TopAttribute(*Def);
+			// 奇珍：存量最多的（同量按部件顺序；套 6g-1 删了）
 			FName Lux;
-			bool bLuxMatch = false;
 			float LuxStock = -1.0f;
 			for (FName L : Parts.Luxuries)
 			{
 				const float Have = Civ.GetStockpile(L);
 				if (Have < Def->LuxuryUnits) { continue; }
-				const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(L);
-				const bool bMatch = Set && Set->BiasAttribute == Top;
-				if (Lux.IsNone() || (bMatch && !bLuxMatch) || (bMatch == bLuxMatch && Have > LuxStock)) { Lux = L; bLuxMatch = bMatch; LuxStock = Have; }
+				if (Lux.IsNone() || Have > LuxStock) { Lux = L; LuxStock = Have; }
 			}
 			if (Lux.IsNone()) { continue; }
 			Craft.Luxury = Lux;
@@ -808,7 +794,6 @@ namespace
 			BestDef = Def;
 			BestOrder = Craft;
 			BestValue = Value;
-			BestOver = Over;
 		}
 		if (!BestDef) { return; }
 		FXWCommand C;
@@ -818,9 +803,8 @@ namespace
 		C.Id = Parts.Project;
 		C.Ids = { BestOrder.Equipment, BestOrder.Luxury };
 		C.Items = BestOrder.Appeasements;
-		const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(BestOrder.Luxury);
 		Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Craft"), TEXT("Item"), FText::FromString(BestDef->Name), TEXT("Value"), XWText::Num(BestValue, 1),
-			TEXT("Set"), FText::FromString(Set ? Set->Name : FString(TEXT("?"))), TEXT("Over"), XWText::Int(BestOver), TEXT("Chance"), XWText::Num(XWCrafting::GetSuccessChance(World, District, BestOrder) * 100.0f)));
+			TEXT("Tier"), FText::FromString(GetGearTierName(XWCrafting::GetGearTier(World, BestOrder)))));
 	}
 }
 

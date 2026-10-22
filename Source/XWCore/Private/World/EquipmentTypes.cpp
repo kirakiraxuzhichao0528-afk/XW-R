@@ -4,7 +4,6 @@
 #include "World/AppeasementKinds.h"
 
 #include "Core/XWData.h"
-#include "World/ImprovementTypes.h"
 #include "Progress/ProgressTree.h"
 #include "World/ResourceTypes.h"
 #include "Core/XWText.h"
@@ -29,18 +28,32 @@ const TCHAR* GetEquipSlotId(EEquipSlot Value)
 	}
 }
 
+const TCHAR* GetGearTierName(EGearTier Tier)
+{
+	static const TCHAR* Names[] = { TEXT("Enum.EGearTier.Common"), TEXT("Enum.EGearTier.Perfect"), TEXT("Enum.EGearTier.Mythic") };
+	return (int32)Tier < UE_ARRAY_COUNT(Names) ? XWText::Ptr(Names[(int32)Tier]) : TEXT("?");
+}
+
+const TCHAR* GetGearTierId(EGearTier Tier)
+{
+	static const TCHAR* Ids[] = { TEXT("Common"), TEXT("Perfect"), TEXT("Mythic") };
+	return (int32)Tier < UE_ARRAY_COUNT(Ids) ? Ids[(int32)Tier] : TEXT("?");
+}
+
+EGearTier GetGearTierOf(EAppeasementTier Tier)
+{
+	return (EGearTier)FMath::Clamp((int32)Tier / 2, 0, (int32)EGearTier::Num - 1);   // 两档一组
+}
+
 namespace XWEquipment
 {
 
 namespace
 {
 	const TCHAR* EquipmentFile = TEXT("Equipment.csv");
-	const TCHAR* SetFile = TEXT("EquipmentSets.csv");
 
 	TArray<FEquipmentDef>& Storage() { static TArray<FEquipmentDef> Table; return Table; }
-	TArray<FEquipmentSetDef>& SetStorage() { static TArray<FEquipmentSetDef> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
-	bool& SetsLoaded() { static bool b = false; return b; }
 
 	/** 「敏捷 1.9 · 力量 0.9」→ Bonus[]；可为负 */
 	void ParseBonus(const FXWCsvTable& T, int32 Row, float (&Out)[(int32)EAttribute::Num], TArray<FString>& OutErrors)
@@ -125,89 +138,9 @@ namespace
 		Loaded() = true;
 	}
 
-	void LoadSets(TArray<FString>& OutErrors)
-	{
-		static const TArray<FString> Required = { TEXT("Improvement"), TEXT("BiasAttribute"),
-			TEXT("BiasPercent"), TEXT("SpreadPercent") };
-
-		TArray<FEquipmentSetDef> Out;
-		FXWCsvTable T;
-		XWData::LoadCsv(SetFile, Required, T, OutErrors);
-		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
-
-		TSet<FName> Improvements;
-		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-		{
-			const int32 Before = OutErrors.Num();
-			FEquipmentSetDef D;
-			D.Improvement = FName(*T.Get(Row, C(TEXT("Improvement"))));
-			D.Name = XWData::Text(TEXT("EquipmentSets"), D.Improvement.ToString(), TEXT("Name"), &OutErrors);
-			if (D.Improvement.IsNone() || Improvements.Contains(D.Improvement)) { OutErrors.Add(T.Where(Row, TEXT("Improvement")) + TEXT(" empty or duplicate")); }
-			if (D.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" is empty")); }
-			XWData::ParseEnumCell(T, Row, TEXT("BiasAttribute"), &GetAttributeId, D.BiasAttribute, OutErrors, /*bAllowEmpty=*/true);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("BiasPercent")), D.BiasPercent, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("SpreadPercent")), D.SpreadPercent, OutErrors);
-			if ((D.BiasAttribute == EAttribute::Num) != (D.BiasPercent == 0.0f))
-			{
-				OutErrors.Add(T.Where(Row, TEXT("BiasPercent")) + TEXT(" bias attribute and percent must both be set or both be empty"));
-			}
-			if (OutErrors.Num() == Before)
-			{
-				Improvements.Add(D.Improvement);
-				Out.Add(MoveTemp(D));
-			}
-		}
-
-		SetStorage() = MoveTemp(Out);
-		SetsLoaded() = true;
-	}
-
 	FXWDataTableRegistrar GEquipmentTable(TEXT("Equipment"), [](TArray<FString>& OutErrors) { LoadEquipment(OutErrors); });
-	FXWDataTableRegistrar GSetTable(TEXT("EquipmentSets"), [](TArray<FString>& OutErrors) { LoadSets(OutErrors); });
-	FXWTextRefreshRegistrar GSetText([]() { for (FEquipmentSetDef& D : SetStorage()) { D.Name = XWData::Text(TEXT("EquipmentSets"), D.Improvement.ToString(), TEXT("Name")); } });
 	FXWTextRefreshRegistrar GEquipmentText([]() { for (FEquipmentDef& D : Storage()) { D.Name = XWData::Text(TEXT("Equipment"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
 
-	/** 配这种资源的改良（`Improvements.csv` 的 ImprovedResources） */
-	void ImprovementsOf(FName Resource, TArray<FName>& Out)
-	{
-		Out.Reset();
-		for (const FImprovementDef& Imp : XWImprovements::GetAll())
-		{
-			if (Imp.Improves(Resource) && Imp.Replaces.IsNone()) { Out.Add(Imp.Id); }   // 神的特色不另成一套（3d-7）
-		}
-	}
-
-	/** 跨表：套的改良要在改良表里；每种奇珍正好配一种改良，且那种改良有套 */
-	struct FEquipmentCheck
-	{
-		FEquipmentCheck()
-		{
-			XWData::RegisterCheck(TEXT("EquipmentSets references"), [](TArray<FString>& OutErrors)
-			{
-				for (const FEquipmentSetDef& D : SetStorage())
-				{
-					if (!XWImprovements::Find(D.Improvement))
-					{
-						OutErrors.Add(FString::Printf(TEXT("%s set %s improvement \"%s\" is not in the improvement table"), SetFile, *D.Name, *D.Improvement.ToString()));
-					}
-				}
-				TArray<FName> Imps;
-				for (const FResourceDefinition& Res : XWResources::GetAll())
-				{
-					if (Res.Class != EResourceClass::Luxury) { continue; }
-					ImprovementsOf(Res.Name, Imps);
-					if (Imps.Num() != 1)
-					{
-						OutErrors.Add(FString::Printf(TEXT("Improvements.csv luxury \"%s\" must map to exactly one improvement, has %d"), *Res.DisplayName, Imps.Num()));
-					}
-					else if (!FindSet(Imps[0]))
-					{
-						OutErrors.Add(FString::Printf(TEXT("%s luxury \"%s\" improvement \"%s\" has no set"), SetFile, *Res.DisplayName, *Imps[0].ToString()));
-					}
-				}
-			});
-		}
-	} GEquipmentCheck;
 }
 
 EAttribute GetPieceAttribute(const FEquipmentDef& Def, int32 Piece)
@@ -250,28 +183,9 @@ const FEquipmentDef* Find(FName Id)
 	return nullptr;
 }
 
-const TArray<FEquipmentSetDef>& GetSets()
+EAttribute GetMainAttribute(const FEquipmentDef& Def)
 {
-	if (!SetsLoaded())
-	{
-		TArray<FString> Errors;
-		LoadSets(Errors);
-		XWData::LogErrors(TEXT("EquipmentSets"), Errors);
-	}
-	return SetStorage();
-}
-
-const FEquipmentSetDef* FindSet(FName Improvement)
-{
-	for (const FEquipmentSetDef& D : GetSets()) { if (D.Improvement == Improvement) { return &D; } }
-	return nullptr;
-}
-
-const FEquipmentSetDef* FindSetForResource(FName Resource)
-{
-	TArray<FName> Imps;
-	ImprovementsOf(Resource, Imps);
-	return Imps.Num() == 1 ? FindSet(Imps[0]) : nullptr;
+	return GetPieceAttribute(Def, 0);
 }
 
 } // namespace XWEquipment
@@ -299,15 +213,12 @@ namespace
 		}
 	}
 
-	// 面板全名（ER-6-11c）：「织造手斧（普通·越级 1）力 1.4 耐 1.1」
+	// 面板全名（ER-6-11c；装备重核 6g-1 去掉套与越级）：「匕首（凡品）敏捷 3.0 力量 2.4」
 	bool DescribeEquipmentItem(const FXWWorld&, const FItemInstance& Item, const FItemDef& Def, FString& Out)
 	{
 		if (Def.Category != XWItems::GetEquipmentCategory()) { return false; }
 
-		const FEquipmentSetDef* Set = XWEquipment::FindSet(Item.EquipmentSet);
-		Out = XWText::Fmt(TEXT("Item.Equipment"), TEXT("Set"), FText::FromString(Set ? Set->Name : FString()), TEXT("Name"), FText::FromString(Def.DisplayName),
-			TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)Item.Tier)),
-			TEXT("Over"), FText::FromString(Item.OvertierPieces > 0 ? XWText::Fmt(TEXT("Item.Overtier"), TEXT("Count"), XWText::Int(Item.OvertierPieces)) : FString()));
+		Out = XWText::Fmt(TEXT("Item.Equipment"), TEXT("Name"), FText::FromString(Def.DisplayName), TEXT("Tier"), FText::FromString(GetGearTierName((EGearTier)Item.Tier)));
 		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
 		{
 			if (Item.EquipmentBonus[A] != 0.0f) { Out += FString::Printf(TEXT(" %s %.1f"), GetAttributeName((EAttribute)A), Item.EquipmentBonus[A]); }

@@ -14,7 +14,7 @@ class FXWWorld;
  * ============================================================================
  *
  *   在哪穿脱     人在本文明的城里（或站在本文明的市中心格上）；从首都库取，脱下放回首都库（库不设上限）
- *   品级上限     按序列：序列表 `Sequences.csv` 的 `MaxGearTier`（凡人普通 · 信徒优秀 · 司祭无暇 · 主教完美 · 天使传说 · 准神 / 神神话）
+ *   品级         有就能穿，不看序列（装备重核 6g-1）
  *   搭配         任何武器都能穿任何防具（4c 用户定乙）
  *   同槽再穿     旧的自动脱回首都库
  *   加值         穿脱后重算 `FPerson::EquipBonus`；四维一律读 `FPerson::GetEffectiveAttribute`
@@ -32,7 +32,6 @@ enum class EEquipResult : uint8
 	NoItem,
 	NotEquipment,
 	NotInVault,        // 装备要在本文明首都库里
-	TierTooHigh,       // 这个序列穿不了这么高的品级
 
 	Num
 };

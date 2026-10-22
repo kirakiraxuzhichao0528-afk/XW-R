@@ -1,4 +1,4 @@
-﻿# 装备（一件一行；第 4 步 4c，2026-10-20 用户定：武器一格、防具一格，武器 6 件、防具 3 种，任何武器都能穿任何防具）。规则见 DevDocs/2-Systems/AGENT/装备与打造.md；Slot 填 Weapon / Armor；Range 只给武器填（距离档 1 / 2 / 3，按断崖距离算）；Tags 写属性标签（Strength / Endurance / Intelligence / Agility，用 | 隔开）：打造要的安抚物按标签要——第一件的首项属性对上第一个标签、第二件对上第二个标签，只有一个标签的都对上它；Bonus 是普通品级的加值（最终值、不乘成长），写成「Agility 3 · Strength 2.4」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）
+﻿# 装备（一件一行；第 4 步 4c，2026-10-20 用户定：武器一格、防具一格，武器 6 件、防具 3 种，任何武器都能穿任何防具）。规则见 DevDocs/2-Systems/AGENT/装备与打造.md；Slot 填 Weapon / Armor；Range 只给武器填（距离档 1 / 2 / 3，按断崖距离算）；Tags 写属性标签（Strength / Endurance / Intelligence / Agility，用 | 隔开）：打造要的安抚物按标签要——第一件的首项属性对上第一个标签、第二件对上第二个标签，只有一个标签的都对上它；Bonus 是底值（一级词条，一主一副，最终值、不乘成长；打造时乘两件安抚物品级倍率的平均，主属性 = Tags 第一个，再加铁匠加成；装备重核 6g-1），写成「Agility 3 · Strength 2.4」，可为负；Appeasements / StrategicUnits / LuxuryUnits 是打一件要几件安抚物、几份战略资源（种类不限）、几份奇珍；GoldCost 是打一件要的金币（占位）
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 Id,Slot,Range,Tags,Bonus,Appeasements,StrategicUnits,LuxuryUnits,GoldCost
 Dagger,Weapon,1,Agility | Strength,Agility 3 · Strength 2.4,2,6,2,40

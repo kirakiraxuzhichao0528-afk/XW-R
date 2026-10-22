@@ -94,7 +94,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Appeasement](AGENT/安抚物.md) | 安抚物 | L2 |  | XWCore: World/AppeasementTypes<br>XWCore: World/AppeasementKinds<br>XWCore: World/AppeasementRoll | AppeasementKinds.csv<br>Eras.csv | 保留 | 在跑 |
-| [AGENT.Equipment](AGENT/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting | Equipment.csv<br>EquipmentSets.csv<br>Params.csv#Equipment<br>Params.csv#Crafting | 重做 | 在跑 |
+| [AGENT.Equipment](AGENT/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting | Equipment.csv<br>Params.csv#Equipment<br>Params.csv#Crafting | 重做 | 在跑 |
 | [AGENT.Exploration](AGENT/探索.md) | 探索 | L3 |  |  |  | 重做 | 未做 |
 | [AGENT.Obedience](AGENT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 保留 | 在跑 |
 | [AGENT.Protagonist](AGENT/主角能力.md) | 主角能力 | L3 |  | XWCore: World/ProtagonistAbilities | ProtagonistAbilities.csv<br>Protagonist.json | 保留 | 在跑 |

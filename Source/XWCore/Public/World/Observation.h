@@ -212,13 +212,11 @@ struct FCraftParts
 {
 	bool bListed = false;
 	FName Project;
-	/** 这栋楼的保底品级（安抚物最多高一档） */
-	int32 BaseTier = INDEX_NONE;
 	/** 已解锁的装备 */
 	TArray<FName> Equipment;
 	/** 首都库里的安抚物 */
 	TArray<FItemHandle> Appeasements;
-	/** 有存量、成套的奇珍 */
+	/** 有存量的奇珍 */
 	TArray<FName> Luxuries;
 	/** 有存量的战略资源 */
 	TArray<FName> Strategics;

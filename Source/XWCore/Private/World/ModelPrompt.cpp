@@ -438,7 +438,7 @@ namespace
 					C.PartId = Id;
 					Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
 				}
-				Lines.Add(TEXT("- 安抚物（按装备要的种类和件数选）："));
+				Lines.Add(TEXT("- 安抚物（按装备要的种类和件数选，几件要同一档：普通/优秀、无暇/完美、传说/神话）："));
 				for (FItemHandle H : Obs.Craft.Appeasements)
 				{
 					FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::CraftAppeasement, T, XWObserve::DescribeItem(World, H));

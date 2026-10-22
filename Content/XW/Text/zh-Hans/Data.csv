@@ -273,13 +273,6 @@ Equipment.LightArmor.Name,轻甲
 Equipment.HeavyArmor.Name,重甲
 
 # EquipmentSets.csv
-EquipmentSets.Farm.Name,耕作
-EquipmentSets.Plantation.Name,织造
-EquipmentSets.LumberMill.Name,林产
-EquipmentSets.Camp.Name,皮革
-EquipmentSets.Mine.Name,珠玉
-EquipmentSets.Quarry.Name,石制
-EquipmentSets.FishingBoats.Name,深海
 
 # AppeasementKinds.csv
 AppeasementKinds.Balm.Woodmarrow.Name,木髓
@@ -913,7 +906,8 @@ ModifierEffects.TradeRoutePct.Name,商路收入
 ModifierEffects.SpecialistSlots.Name,专家岗位
 ModifierEffects.StorageSlots.Name,仓库格
 ModifierEffects.SkillResearchPoints.Name,术式研究点数
-ModifierEffects.CraftTier.Name,打造保底品级（1 = 普通）
+ModifierEffects.Craft.Name,能打造
+ModifierEffects.CraftBonus.Name,打造的装备主属性加成
 ModifierEffects.StrategicCapacity.Name,战略资源上限
 ModifierEffects.VisionRadius.Name,城的视野半径
 ModifierEffects.OutputWastePct.Name,产出损耗

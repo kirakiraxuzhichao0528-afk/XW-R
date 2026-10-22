@@ -229,22 +229,16 @@ struct FItemInstance
 	float StoredReason = 0.0f;
 
 
-	/** ⏳ 品级（⚠️ 目前只有安抚物在用，⭐ 但"品级"本来就是通用概念） */
+	/** 品级：安抚物存安抚物六档（`EAppeasementTier`），装备存装备三档（`EGearTier`，装备重核 6g-1） */
 	uint8 Tier = 0;
 
-	/** ⏳ 词条 —— ⭐ 用 `FName` 而不是枚举，⚠️ 加词条不必动代码 */
+	// 保留：6g-2 装备的二级、三级词条（打造时从池子里抽）
 	TArray<FName> Affixes;
 
 	// --- 装备专用（ER-6-11c，`World/Crafting.h`）---
 
-	/** 套：奇珍所属改良的 Id（`EquipmentSets.csv`） */
-	FName EquipmentSet;
-
-	/** 打造时滚出来的四维加值（最终值、不乘成长），按 EAttribute 下标 */
+	/** 打造时算出来的四维加值（最终值、不乘成长），按 EAttribute 下标 */
 	float EquipmentBonus[4] = {};
-
-	/** 越级打造用了几件高一档的安抚物（0 = 没越级） */
-	uint8 OvertierPieces = 0;
 
 	/**
 	 * ⭐ 出处 —— ⚠️ 目前只有特质需要（它记得自己出自哪位神）。
@@ -276,9 +270,7 @@ struct FItemInstance
 		Ar << It.Affixes;
 		Ar << It.SourceGod;
 		Ar << It.bBearerMaddened;
-		Ar << It.EquipmentSet;   // ⭐ 2026-09-27（ER-6-11c c）装备三项 —— SaveStateVersion 32 → 33
-		for (float& V : It.EquipmentBonus) { Ar << V; }
-		Ar << It.OvertierPieces;
+		for (float& V : It.EquipmentBonus) { Ar << V; }   // 装备的套、越级件数 2026-10-22 删了（装备重核 6g-1）—— 127 → 128
 		return Ar;
 	}
 };

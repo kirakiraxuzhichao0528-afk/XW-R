@@ -940,15 +940,15 @@ namespace
 		const EProjectResult Result = XWProject::Start(World, City, TEXT("Craft"), &Order);
 		if (Result == EProjectResult::Ok)
 		{
-			XW_DEV_LOG(TEXT("Craft %s: ok, success %.1f%%, %.0f gold charged on completion"), *Args[1],
-				XWCrafting::GetSuccessChance(World, CityData->Projects.Last().District, Order) * 100.0f, XWCrafting::GetGoldCost(Order.Equipment));
+			XW_DEV_LOG(TEXT("Craft %s: ok, tier %s, %.0f gold charged on completion"), *Args[1],
+				GetGearTierId(XWCrafting::GetGearTier(World, Order)), XWCrafting::GetGoldCost(Order.Equipment));
 			return;
 		}
 		// 单子不对时说清是哪一条
 		TArray<FDistrictHandle> Districts;
 		World.GetDistricts().GetDistrictsOf(City, Districts);
 		FDistrictHandle Camp;
-		for (FDistrictHandle H : Districts) { if (XWCrafting::GetBaseTier(World, H) != INDEX_NONE) { Camp = H; } }
+		for (FDistrictHandle H : Districts) { if (XWCrafting::CanCraftAt(World, H)) { Camp = H; } }
 		XW_DEV_LOG(TEXT("Craft %s: %s%s"), *Args[1], XWProject::GetResultName(Result),
 			Result == EProjectResult::BadCraftOrder ? *FString::Printf(TEXT("——%s"), XWCrafting::GetCheckName(XWCrafting::Check(World, City, Camp, Order))) : TEXT(""));
 	}
@@ -1002,7 +1002,7 @@ namespace
 		XW_DEV_LOG(TEXT("Capital vault got one %s"), *XWItems::Describe(World, H));
 	}
 
-	/** 往首都库塞一件普通品级的装备（不掷属性、不凝固理性，走查库页用，玩家介入 E-7c） */
+	/** 往首都库塞一件凡品装备（四维按普通安抚物算、不凝固理性，走查库页用，玩家介入 E-7c） */
 	void EquipmentGive(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();

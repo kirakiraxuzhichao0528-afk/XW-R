@@ -60,7 +60,8 @@ SpecialistSlots,City,Flat
 StorageSlots,City,Flat
 StrategicCapacity,City,Flat
 SkillResearchPoints,City,Flat
-CraftTier,City,Max
+Craft,City,Flag
+CraftBonus,City,Flat
 VisionRadius,City,Flat
 OutputWastePct,City,Percent
 UpkeepPct,Civ,Percent

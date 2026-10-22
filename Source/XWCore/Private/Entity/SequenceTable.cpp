@@ -13,7 +13,6 @@ namespace
 		float Upkeep = 0.0f;
 		float Clamor = 0.0f;
 		float GarrisonWeight = 1.0f;
-		int32 MaxGearTier = 0;
 		float Lifespan = -1.0f;
 		int32 Quota = 0;
 		bool bFlying = false;
@@ -29,7 +28,7 @@ namespace
 	void SeqLoad(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Rank"), TEXT("DivinityThreshold"), TEXT("Upkeep"), TEXT("Clamor"), TEXT("GarrisonWeight"),
-			TEXT("MaxGearTier"), TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteNeed"), TEXT("ConstructSlots") };
+			TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteNeed"), TEXT("ConstructSlots") };
 		FXWCsvTable T;
 		XWData::LoadCsv(SeqFile, Required, T, OutErrors);
 		TArray<FSeqRow> Out;
@@ -46,7 +45,6 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Upkeep")), R.Upkeep, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Clamor")), R.Clamor, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("GarrisonWeight")), R.GarrisonWeight, OutErrors);
-			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("MaxGearTier")), R.MaxGearTier, OutErrors);
 			const FString& Life = T.Get(Row, T.FindColumn(TEXT("Lifespan")));
 			if (Life.IsEmpty()) { R.Lifespan = -1.0f; }   // 空 = 不老死
 			else { XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Lifespan")), R.Lifespan, OutErrors); }
@@ -65,7 +63,6 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("ConstructSlots")), R.ConstructSlots, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen[(int32)Rank]) { OutErrors.Add(T.Where(Row, TEXT("Rank")) + TEXT(" duplicated")); continue; }
-			if (R.MaxGearTier < 0 || R.MaxGearTier > 5) { OutErrors.Add(T.Where(Row, TEXT("MaxGearTier")) + TEXT(" must be 0~5")); continue; }
 			Seen[(int32)Rank] = true;
 			Out[(int32)Rank] = R;
 		}
@@ -95,7 +92,6 @@ namespace
 float GetSequenceGarrisonWeight(ESequenceRank Rank) { return SeqRow(Rank).GarrisonWeight; }
 float GetSequenceUpkeep(ESequenceRank Rank) { return SeqRow(Rank).Upkeep; }
 float GetSequenceClamor(ESequenceRank Rank) { return SeqRow(Rank).Clamor; }
-int32 GetSequenceMaxGearTier(ESequenceRank Rank) { return SeqRow(Rank).MaxGearTier; }
 float GetSequenceLifespan(ESequenceRank Rank) { return SeqRow(Rank).Lifespan; }
 bool CanSequenceFly(ESequenceRank Rank) { return SeqRow(Rank).bFlying; }
 ESequencePromoteNeed GetSequencePromoteNeed(ESequenceRank Rank) { return SeqRow(Rank).PromoteNeed; }

@@ -311,7 +311,6 @@
 | `Data/DoctrineAffinity.csv` | [YOG.Religion](YOG/宗教体制.md) |
 | `Data/Doctrines.csv` | [YOG.Religion](YOG/宗教体制.md) |
 | `Data/Equipment.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |
-| `Data/EquipmentSets.csv` | [AGENT.Equipment](AGENT/装备与打造.md) |
 | `Data/Eras.csv` | [AGENT.Appeasement](AGENT/安抚物.md)、[BASE.Era](BASE/时代.md)、[LAND.Monsters](LAND/怪物.md) |
 | `Data/Experiences.csv` | [BASE.Experience](BASE/经历.md) |
 | `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |

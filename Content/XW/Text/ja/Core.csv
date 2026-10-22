@@ -196,9 +196,8 @@ Event.NestSoon,{At} の巣が {Turns} ターン以内に怪物を放つ
 Event.NextTarget,「{Enemy}」の次の一手はおそらく「{Target}」を狙う
 Event.OuterGod,外なる神「{God}」は約 {Turns} ターン後に降り立つ
 Event.Preached,「{Civ}」の「{Name}」が「{City}」に向かっている
-Item.Equipment,{Set}{Name}（{Tier}{Over}）
+Item.Equipment,{Name}（{Tier}）
 Item.Missing,（その品はない）
-Item.Overtier,·格上 {Count}
 Move.Already,すでにこのマスに立っている
 Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市の内郭）
 Move.Downed,倒れている
@@ -386,7 +385,7 @@ Rule.Why.Garrison,都市に他国へ心を寄せる者がいて駐留が足り�
 Rule.Why.CityShoots,射程内に敵がいるので都市が攻撃する
 Rule.Why.CityTurnShoots,交戦中に都市の手番が来て、射程内に敵がいるので都市が攻撃する
 Rule.Why.ClearNest,巣を掃討する
-Rule.Why.Craft,「{Item}」を鍛造：加算値の合計 {Value}、{Set}の組、格上 {Over} 個（成功率 {Chance}%）
+Rule.Why.Craft,「{Item}」を鍛造：加算値の合計 {Value}、{Tier}
 Rule.Why.Method,「{Name}」を選ぶ（評価 {Score}）
 Rule.Why.Delegation,平和で既知の相手。送った後も金貨 {Gold} が残る
 Rule.Why.District,{District}：基本評価 {Base}、このマスの隣接ボーナス {Adjacency}

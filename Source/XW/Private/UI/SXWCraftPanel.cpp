@@ -32,7 +32,7 @@
 
 FString FXWCraftData::Signature() const
 {
-	FString S = Title + Need + Strategic + Preview + Why + FString::Printf(TEXT("%d%d%.3f"), bCanStart ? 1 : 0, OpenSlot, Chance);
+	FString S = Title + Need + Strategic + Preview + Why + FString::Printf(TEXT("%d%d"), bCanStart ? 1 : 0, OpenSlot);
 	for (const FXWCraftCard& C : Cards) { S += C.Title + (C.bSelected ? TEXT("*") : TEXT("")) + (C.bReady ? TEXT("") : TEXT("x")); }
 	for (const TArray<FXWCraftItemRow>* List : { &Picks, &Options }) { for (const FXWCraftItemRow& R : *List) { S += R.Label + TEXT("|"); } }
 	for (const FXWCraftLuxury& L : Luxuries) { S += L.Label + (L.bSelected ? TEXT("*") : TEXT("")); }
@@ -55,8 +55,14 @@ namespace
 		return XWText::Fmt(TEXT("CraftPanel.LeadAttr"), TEXT("Attr"), FText::FromString(GetAttributeName(XWEquipment::GetPieceAttribute(Def, Slot))));
 	}
 
-	/** 首都库里能顶第 Slot 件的：首项属性对得上、品级是保底或高一档、别的件没挑的；保底的在前 */
-	void CraftCandidates(const FXWWorld& World, const FCraftParts& Parts, const FEquipmentDef& Def, const TArray<FItemHandle>& Picks, int32 Slot, TArray<FItemHandle>& Out)
+	EGearTier GearOf(const FXWWorld& World, FItemHandle H)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		return It ? GetGearTierOf((EAppeasementTier)It->Tier) : EGearTier::Num;
+	}
+
+	/** 首都库里能顶第 Slot 件的：首项属性对得上、别的件没挑的（各档都列，低的在前）；Gear 不是 Num 时只要那一档 */
+	void CraftCandidates(const FXWWorld& World, const FCraftParts& Parts, const FEquipmentDef& Def, const TArray<FItemHandle>& Picks, int32 Slot, TArray<FItemHandle>& Out, EGearTier Gear = EGearTier::Num)
 	{
 		Out.Reset();
 		if (Slot < 0 || Slot >= Def.Appeasements) { return; }
@@ -65,19 +71,24 @@ namespace
 		{
 			const FItemInstance* It = World.Items.Find(H);
 			if (!It || XWEquipment::GetLeadAttribute(It->DefId) != Want) { continue; }
-			const int32 Over = (int32)It->Tier - Parts.BaseTier;
-			if (Over < 0 || Over > 1) { continue; }
+			if (Gear != EGearTier::Num && GearOf(World, H) != Gear) { continue; }
 			if (Picks.Contains(H) && Picks.IndexOfByKey(H) != Slot) { continue; }
 			Out.Add(H);
 		}
 		Out.StableSort([&World](const FItemHandle& A, const FItemHandle& B) { return World.Items.Find(A)->Tier < World.Items.Find(B)->Tier; });
 	}
 
-	EAttribute CraftTopAttribute(const FEquipmentDef& Def)
+	/** 别的几件按 Gear 那一档重挑（档里最低的；已经在这一档的不动） */
+	void CraftFillTier(const FXWWorld& World, const FCraftParts& Parts, const FEquipmentDef& Def, TArray<FItemHandle>& Picks, EGearTier Gear, int32 Keep)
 	{
-		int32 Best = 0;
-		for (int32 A = 1; A < (int32)EAttribute::Num; ++A) { if (Def.Bonus[A] > Def.Bonus[Best]) { Best = A; } }
-		return (EAttribute)Best;
+		for (int32 Slot = 0; Slot < Picks.Num(); ++Slot)
+		{
+			if (Slot == Keep || (Picks[Slot].IsSet() && GearOf(World, Picks[Slot]) == Gear)) { continue; }
+			Picks[Slot] = FItemHandle();
+			TArray<FItemHandle> Can;
+			CraftCandidates(World, Parts, Def, Picks, Slot, Can, Gear);
+			if (Can.Num() > 0) { Picks[Slot] = Can[0]; }
+		}
 	}
 
 	FString CraftResourceName(FName Id)
@@ -86,31 +97,25 @@ namespace
 		return R ? R->DisplayName : Id.ToString();
 	}
 
-	/** 默认的单子：安抚物按种类挑保底品级的，奇珍挑偏向对得上的、没有就存量最多的（同 AI，`Rules.cpp` 打造） */
+	/** 默认的单子：安抚物从低档起，第一档凑得齐的、档里先用低的；奇珍挑存量最多的 */
 	void CraftDefaultOrder(const FXWWorld& World, const FCraftParts& Parts, const FCivilization& Civ, const FEquipmentDef& Def, TArray<FItemHandle>& OutPicks, FName& OutLuxury)
 	{
 		OutPicks.Reset();
 		OutPicks.SetNum(Def.Appeasements);
-		for (int32 Slot = 0; Slot < OutPicks.Num(); ++Slot)
+		for (int32 Gear = 0; Gear < (int32)EGearTier::Num; ++Gear)
 		{
-			TArray<FItemHandle> Can;
-			CraftCandidates(World, Parts, Def, OutPicks, Slot, Can);
-			for (FItemHandle H : Can)
-			{
-				if ((int32)World.Items.Find(H)->Tier == Parts.BaseTier && !OutPicks.Contains(H)) { OutPicks[Slot] = H; break; }
-			}
+			TArray<FItemHandle> Try;
+			Try.SetNum(Def.Appeasements);
+			CraftFillTier(World, Parts, Def, Try, (EGearTier)Gear, INDEX_NONE);
+			if (!Try.Contains(FItemHandle())) { OutPicks = Try; break; }
 		}
-		const EAttribute Top = CraftTopAttribute(Def);
 		OutLuxury = NAME_None;
-		bool bMatch = false;
 		float Stock = -1.0f;
 		for (FName L : Parts.Luxuries)
 		{
 			const float Have = Civ.GetStockpile(L);
 			if (Have < Def.LuxuryUnits) { continue; }
-			const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(L);
-			const bool bThis = Set && Set->BiasAttribute == Top;
-			if (OutLuxury.IsNone() || (bThis && !bMatch) || (bThis == bMatch && Have > Stock)) { OutLuxury = L; bMatch = bThis; Stock = Have; }
+			if (OutLuxury.IsNone() || Have > Stock) { OutLuxury = L; Stock = Have; }
 		}
 	}
 
@@ -144,6 +149,18 @@ void XWCraftPanel::SelectEquipment(const FXWWorld& World, FXWCraftState& State, 
 	CraftDefaultOrder(World, Obs.Craft, *Civ, *Def, State.Picks, State.Luxury);
 }
 
+void XWCraftPanel::PickOption(const FXWWorld& World, FXWCraftState& State, FItemHandle Item)
+{
+	if (!State.Picks.IsValidIndex(State.OpenSlot)) { return; }
+	const int32 Slot = State.OpenSlot;
+	State.Picks[Slot] = Item;
+	State.OpenSlot = INDEX_NONE;
+	const FEquipmentDef* Def = XWEquipment::Find(State.Equipment);
+	if (!Def) { return; }
+	const FCityObservation Obs = XWObserve::ObserveCity(World, State.City);
+	CraftFillTier(World, Obs.Craft, *Def, State.Picks, GearOf(World, Item), Slot);
+}
+
 void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWCraftData& Out)
 {
 	Out = FXWCraftData();
@@ -157,8 +174,7 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 	FDistrictHandle District;
 	XWProject::CanStart(World, State.City, Parts.Project, &District);
 	const FProjectDef* Project = XWProject::Find(Parts.Project);
-	const FString TierName = GetAppeasementTierName((EAppeasementTier)FMath::Max(0, Parts.BaseTier));
-	Out.Title = XWText::Fmt(TEXT("CraftPanel.Title"), TEXT("City"), FText::FromString(City->Name), TEXT("Tier"), FText::FromString(TierName), TEXT("Turns"), XWText::Int(Project ? Project->Turns : 0));
+	Out.Title = XWText::Fmt(TEXT("CraftPanel.Title"), TEXT("City"), FText::FromString(City->Name), TEXT("Turns"), XWText::Int(Project ? Project->Turns : 0));
 
 	// 装备卡：解锁了的图纸，按默认挑法凑一张单子检查，凑不出的灰着写原因
 	for (FName Id : Parts.Equipment)
@@ -181,7 +197,7 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 		CraftDefaultOrder(World, Parts, *Civ, *Def, Picks, Luxury);
 		TArray<FString> Missing;   // 凑不出先说缺什么：哪种安抚物、奇珍
 		for (int32 Slot = 0; Slot < Picks.Num(); ++Slot) { if (!Picks[Slot].IsSet()) { Missing.AddUnique(XWText::Fmt(TEXT("CraftPanel.Quoted"), TEXT("Name"), FText::FromString(CraftNeedOf(*Def, Slot)))); } }
-		if (Missing.Num() > 0) { Card.Why = XWText::Fmt(TEXT("CraftPanel.MissingKinds"), TEXT("Kinds"), FText::FromString(FString::Join(Missing, *XWText::Str(TEXT("Common.ListSep")))), TEXT("Tier"), FText::FromString(TierName)); }
+		if (Missing.Num() > 0) { Card.Why = XWText::Fmt(TEXT("CraftPanel.MissingKinds"), TEXT("Kinds"), FText::FromString(FString::Join(Missing, *XWText::Str(TEXT("Common.ListSep"))))); }
 		else if (Luxury.IsNone()) { Card.Why = XWText::Fmt(TEXT("CraftPanel.NoLuxurySet"), TEXT("Units"), XWText::Int(Def->LuxuryUnits)); }
 		else
 		{
@@ -195,19 +211,19 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 	if (!Def) { Out.Why = Out.Cards.Num() > 0 ? XWText::Str(TEXT("CraftPanel.PickEquipment")) : XWText::Str(TEXT("CraftPanel.NoBlueprint")); return; }
 
 	// 安抚物
-	Out.Need = XWText::Fmt(TEXT("CraftPanel.Need"), TEXT("Count"), XWText::Int(Def->Appeasements), TEXT("Kinds"), FText::FromString(XWEquipment::DescribePieces(*Def, XWText::Str(TEXT("Common.ListSep")))), TEXT("Tier"), FText::FromString(TierName));
-	int32 Over = 0;
+	Out.Need = XWText::Fmt(TEXT("CraftPanel.Need"), TEXT("Count"), XWText::Int(Def->Appeasements), TEXT("Kinds"), FText::FromString(XWEquipment::DescribePieces(*Def, XWText::Str(TEXT("Common.ListSep")))));
+	auto RowLabel = [&World](FItemHandle H, int32 Count)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		return XWText::Fmt(TEXT("CraftPanel.PickRow"), TEXT("Kind"), FText::FromString(CraftKindOf(World, H)), TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)It->Tier)),
+			TEXT("Gear"), FText::FromString(GetGearTierName(GearOf(World, H))), TEXT("Count"), FText::FromString(Count > 1 ? FString::Printf(TEXT(" ×%d"), Count) : FString()));
+	};
 	for (int32 Slot = 0; Slot < State.Picks.Num(); ++Slot)
 	{
 		FXWCraftItemRow Row;
 		Row.Item = State.Picks[Slot];
-		if (const FItemInstance* It = World.Items.Find(Row.Item))
-		{
-			Row.bOvertier = (int32)It->Tier > Parts.BaseTier;
-			Over += Row.bOvertier ? 1 : 0;
-			Row.Label = XWText::Fmt(TEXT("CraftPanel.PickRow"), TEXT("Kind"), FText::FromString(CraftKindOf(World, Row.Item)), TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)It->Tier)), TEXT("Count"), FText::GetEmpty(), TEXT("Over"), FText::FromString(Row.bOvertier ? TEXT(" · ") + XWText::Str(TEXT("CraftPanel.Overtier")) : FString()));
-		}
-		else { Row.Label = XWText::Fmt(TEXT("CraftPanel.EmptyPick"), TEXT("Kind"), FText::FromString(CraftNeedOf(*Def, Slot)), TEXT("Tier"), FText::FromString(TierName)); }
+		if (World.Items.Find(Row.Item)) { Row.Label = RowLabel(Row.Item, 1); }
+		else { Row.Label = XWText::Fmt(TEXT("CraftPanel.EmptyPick"), TEXT("Kind"), FText::FromString(CraftNeedOf(*Def, Slot))); }
 		Out.Picks.Add(Row);
 	}
 	Out.OpenSlot = State.Picks.IsValidIndex(State.OpenSlot) ? State.OpenSlot : INDEX_NONE;
@@ -229,16 +245,13 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 			}
 			FXWCraftItemRow Row;
 			Row.Item = H;
-			Row.bOvertier = (int32)It->Tier > Parts.BaseTier;
 			Out.Options.Add(Row);
 			Counts.Add(1);
 		}
 		for (int32 I = 0; I < Out.Options.Num(); ++I)
 		{
 			FXWCraftItemRow& Row = Out.Options[I];
-			const FItemInstance* It = World.Items.Find(Row.Item);
-			Row.Label = XWText::Fmt(TEXT("CraftPanel.PickRow"), TEXT("Kind"), FText::FromString(CraftKindOf(World, Row.Item)), TEXT("Tier"), FText::FromString(GetAppeasementTierName((EAppeasementTier)It->Tier)),
-				TEXT("Count"), FText::FromString(Counts[I] > 1 ? FString::Printf(TEXT(" ×%d"), Counts[I]) : FString()), TEXT("Over"), FText::FromString(Row.bOvertier ? TEXT(" · ") + XWText::Str(TEXT("CraftPanel.Overtier")) : FString()));
+			Row.Label = RowLabel(Row.Item, Counts[I]);
 		}
 	}
 
@@ -247,12 +260,10 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 	{
 		const float Have = Civ->GetStockpile(L);
 		if (Have < Def->LuxuryUnits) { continue; }
-		const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(L);
 		FXWCraftLuxury Lux;
 		Lux.Id = L;
 		Lux.bSelected = L == State.Luxury;
-		Lux.Label = XWText::Fmt(TEXT("CraftPanel.LuxuryRow"), TEXT("Resource"), FText::FromString(CraftResourceName(L)), TEXT("Set"), FText::FromString(Set ? Set->Name : FString(TEXT("?"))),
-			TEXT("Bias"), FText::FromString(Set && Set->BiasAttribute != EAttribute::Num ? XWText::Fmt(TEXT("CraftPanel.Bias"), TEXT("Attribute"), FText::FromString(GetAttributeName(Set->BiasAttribute)), TEXT("Percent"), XWText::Num(Set->BiasPercent)) : XWText::Str(TEXT("CraftPanel.NoBias"))), TEXT("Stock"), XWText::Num(Have));
+		Lux.Label = XWText::Fmt(TEXT("CraftPanel.LuxuryRow"), TEXT("Resource"), FText::FromString(CraftResourceName(L)), TEXT("Stock"), XWText::Num(Have));
 		Out.Luxuries.Add(Lux);
 	}
 
@@ -262,23 +273,20 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 	Out.Strategic = Def->StrategicUnits > 0 ? XWText::Fmt(TEXT("CraftPanel.Strategic"), TEXT("Units"), XWText::Int(Def->StrategicUnits), TEXT("Stocks"), FText::FromString(Stocks.Num() > 0 ? FString::Join(Stocks, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("CraftPanel.None"))))
 		: XWText::Str(TEXT("CraftPanel.StrategicNone"));
 
-	// 预计：成功率、各维加值范围、金币
+	// 预计：品级、四维（含铁匠加成）、金币
 	const FCraftOrder Order = CraftOrderOf(State.Equipment, State.Picks, State.Luxury);
-	Out.Chance = XWCrafting::GetSuccessChance(World, District, Order);
-	const FEquipmentSetDef* Set = XWEquipment::FindSetForResource(State.Luxury);
-	const float TierMult = World.EquipmentParams.TierMultiplier[FMath::Clamp(Parts.BaseTier, 0, (int32)UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier) - 1)];
-	const float OverMult = 1.0f + World.CraftingParams.OvertierBonusPerPiece * Over;
-	const float Spread = Set ? Set->SpreadPercent * 0.01f : 0.0f;
-	FString Range;
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+	if (!State.Picks.Contains(FItemHandle()))
 	{
-		if (Def->Bonus[A] == 0.0f) { continue; }
-		const float Bias = Set && (int32)Set->BiasAttribute == A ? Set->BiasPercent * 0.01f : 0.0f;
-		const float Mid = Def->Bonus[A] * TierMult * (1.0f + Bias) * OverMult;
-		Range += FString::Printf(TEXT("%s%s %.1f~%.1f"), Range.IsEmpty() ? TEXT("") : TEXT(" · "), GetAttributeName((EAttribute)A), Mid * (1.0f - Spread), Mid * (1.0f + Spread));
+		float Bonus[(int32)EAttribute::Num];
+		XWCrafting::ComputeBonus(World, District, Order, Bonus);
+		FString Attrs;
+		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
+		{
+			if (Bonus[A] != 0.0f) { Attrs += FString::Printf(TEXT("%s%s %.1f"), Attrs.IsEmpty() ? TEXT("") : TEXT(" · "), GetAttributeName((EAttribute)A), Bonus[A]); }
+		}
+		Out.Preview = XWText::Fmt(TEXT("CraftPanel.PreviewLine"), TEXT("Tier"), FText::FromString(GetGearTierName(XWCrafting::GetGearTier(World, Order))),
+			TEXT("Bonus"), FText::FromString(Attrs), TEXT("Smith"), XWText::Num(XWCrafting::GetSmithBonus(World, District)), TEXT("Gold"), XWText::Num(XWCrafting::GetGoldCost(State.Equipment)));
 	}
-	Out.Preview = XWText::Fmt(TEXT("CraftPanel.PreviewLine"), TEXT("Tier"), FText::FromString(TierName),
-		TEXT("Chance"), FText::FromString(Out.Chance >= 1.0f ? XWText::Str(TEXT("CraftPanel.Certain")) : FString::Printf(TEXT("%.0f%%"), Out.Chance * 100.0f)), TEXT("Range"), FText::FromString(Range), TEXT("Gold"), XWText::Num(XWCrafting::GetGoldCost(State.Equipment)));
 
 	// 挂上：走「挂区域项目」，带单子
 	Out.Command.Verb = ECommandVerb::StartProject;
@@ -426,7 +434,7 @@ void SXWCraftPanel::Rebuild()
 				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 				[
 					SNew(STextBlock).Text(FText::FromString(XWText::Fmt(TEXT("CraftPanel.PickNumbered"), TEXT("Index"), XWText::Int(I + 1), TEXT("Label"), FText::FromString(R.Label)))).Font(FXWStyle::Font(EXWFontSize::Body))
-					.ColorAndOpacity(R.Item.IsSet() ? (R.bOvertier ? XWColors::GoldHi : XWColors::Paper) : XWColors::PaperDim).AutoWrapText(true)
+					.ColorAndOpacity(R.Item.IsSet() ? XWColors::Paper : XWColors::PaperDim).AutoWrapText(true)
 				]
 				+ SHorizontalBox::Slot().AutoWidth() [ Button(XWText::Get(TEXT("CraftPanel.Swap")), 1, I, true, D->OpenSlot == I, EXWButtonKind::ListItem) ]
 			];
@@ -455,7 +463,7 @@ void SXWCraftPanel::Rebuild()
 		Line(D->Strategic, XWColors::PaperDim);
 
 		Section(XWText::Get(TEXT("CraftPanel.Preview")));
-		Line(D->Preview, D->Chance < 1.0f ? XWColors::GoldHi : XWColors::Paper, EXWFontSize::Body);
+		Line(D->Preview, XWColors::Paper, EXWFontSize::Body);
 	}
 	if (!D->Why.IsEmpty()) { Line(D->Why, XWColors::CinnabarHi); }
 	Body->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 0.0f).HAlign(HAlign_Left)

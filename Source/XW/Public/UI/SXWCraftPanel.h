@@ -40,8 +40,6 @@ struct FXWCraftItemRow
 {
 	FString Label;
 	FItemHandle Item;
-	/** 比保底高一档（越级） */
-	bool bOvertier = false;
 };
 
 /** 一种能用的奇珍 */
@@ -58,7 +56,7 @@ struct FXWCraftData
 	bool bValid = false;
 	FString Title;
 	TArray<FXWCraftCard> Cards;
-	/** 「要 2 件：木髓、风絮（保底「普通」，高一档算越级）」 */
+	/** 「要 2 件：首项属性为敏捷、力量的安抚物（两件要同一档）」 */
 	FString Need;
 	TArray<FXWCraftItemRow> Picks;
 	int32 OpenSlot = INDEX_NONE;
@@ -66,7 +64,6 @@ struct FXWCraftData
 	TArray<FXWCraftLuxury> Luxuries;
 	FString Strategic;
 	FString Preview;
-	float Chance = 1.0f;
 	bool bCanStart = false;
 	FString Why;
 	/** 「挂上」下的指令（挂区域项目，带单子） */
@@ -79,8 +76,10 @@ namespace XWCraftPanel
 {
 	/** 这座城现在能不能挂打造（城主观察层给了打造部件）；不能返回原因 */
 	XW_API FString CanOpen(const FXWWorld& World, FCityHandle City);
-	/** 选了一件装备：安抚物按种类自动挑保底品级的（越级要自己换），奇珍挑套的偏向对得上加值最高一维的，没有就挑存量最多的 */
+	/** 选了一件装备：安抚物按标签挑最低一档凑得齐的、档里先用低的，奇珍挑存量最多的 */
 	XW_API void SelectEquipment(const FXWWorld& World, FXWCraftState& State, FName Equipment);
+	/** 展开着的那一件换成 Item；换到别的档时，另几件换成同档里最低的（凑不上就空着；装备重核 6g-1：两件要同档） */
+	XW_API void PickOption(const FXWWorld& World, FXWCraftState& State, FItemHandle Item);
 	XW_API void Build(const FXWWorld& World, const FXWCraftState& State, FXWCraftData& Out);
 	XW_API FString Describe(const FXWCraftData& Data);
 }
@@ -90,7 +89,7 @@ DECLARE_DELEGATE_TwoParams(FOnXWCraftAction, int32 /*Code*/, int32 /*Index*/);
 
 /**
  * 打造弹窗（玩家介入 E-7f）：全屏压暗、模态，Esc 或「取消」退出。装备卡（解锁了的图纸，凑不出单子的灰着写原因）、
- * 安抚物（按种类自动挑保底品级，可一件件换，高一档标越级）、奇珍（套与偏向）、战略资源（从存量最多的扣）、预计（成功率、加值范围、金币）、「挂上」
+ * 安抚物（按标签自动挑同一档的，可一件件换）、奇珍、战略资源（从存量最多的扣）、预计（品级、四维、金币）、「挂上」
  */
 class XW_API SXWCraftPanel : public SCompoundWidget
 {

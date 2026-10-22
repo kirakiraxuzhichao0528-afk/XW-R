@@ -1785,8 +1785,7 @@ void AXWDemoPlayerController::OnCraftAction(int32 Code, int32 Index)
 	case 2:   // 换上列表第 n 项
 		if (CraftData.Options.IsValidIndex(Index) && CraftState.Picks.IsValidIndex(CraftState.OpenSlot))
 		{
-			CraftState.Picks[CraftState.OpenSlot] = CraftData.Options[Index].Item;
-			CraftState.OpenSlot = INDEX_NONE;
+			XWCraftPanel::PickOption(*World, CraftState, CraftData.Options[Index].Item);   // 换到别的档时另几件跟着换成同档的（装备重核 6g-1）
 		}
 		break;
 	case 3:   // 选第 n 种奇珍

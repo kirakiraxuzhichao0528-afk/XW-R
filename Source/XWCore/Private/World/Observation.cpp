@@ -850,7 +850,6 @@ namespace
 			FCraftParts& Parts = Out.Craft;
 			Parts.bListed = true;
 			Parts.Project = C.Id;
-			Parts.BaseTier = XWCrafting::GetBaseTier(World, District);
 			const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
 			if (!Civ) { return; }
 			for (const FEquipmentDef& Def : XWEquipment::GetAll())
@@ -869,7 +868,7 @@ namespace
 			{
 				const FResourceDefinition* Def = Stock.Value > 0.0f ? XWResources::Find(Stock.Key) : nullptr;
 				if (!Def) { continue; }
-				if (Def->Class == EResourceClass::Luxury && XWEquipment::FindSetForResource(Stock.Key)) { Parts.Luxuries.Add(Stock.Key); }
+				if (Def->Class == EResourceClass::Luxury) { Parts.Luxuries.Add(Stock.Key); }
 				else if (Def->Class == EResourceClass::Strategic) { Parts.Strategics.Add(Stock.Key); }
 			}
 			Parts.Luxuries.Sort(FNameLexicalLess());   // 存量表是哈希表：排个序，确定
@@ -2117,7 +2116,6 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		const FCraftParts& Parts = Obs.Craft;
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetStringField(TEXT("project"), Parts.Project.ToString());
-		O->SetNumberField(TEXT("baseTier"), Parts.BaseTier);
 		TArray<TSharedPtr<FJsonValue>> A;
 		for (FName Id : Parts.Equipment)
 		{

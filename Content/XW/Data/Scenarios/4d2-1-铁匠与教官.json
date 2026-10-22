@@ -1,5 +1,5 @@
 {
- "Name": "4d2-1 铁匠与教官（重做落地第 4 步 4d-2）：工匠区建了铁匠铺、岗位没人时打造报「没有铁匠在岗」；派甲匠上岗后过了这一关（下一关是奇珍），两件越级成功率 75%；甲匠练成熟手（打造熟练 10）后失败率减半，成功率 87.5%。英灵殿建了骑士团驻所：甲兵出城挂上第一场战斗标记，效果值 10；回城标记去掉；甲教在英灵殿当教官、练成熟手后再出城，效果值 20；打一仗后连着结束 4 个回合（交战后满 3 回合算脱离交战），标记去掉",
+ "Name": "4d2-1 铁匠与教官（重做落地第 4 步 4d-2）：工匠区建了铁匠铺、岗位没人时打造报「没有铁匠在岗」；派甲匠上岗后过了这一关（下一关是奇珍），铁匠加成 0；甲匠练成熟手（打造熟练 10）后打出来的主属性 +1（装备重核 6g-1，原「越级失败率减半」）。英灵殿建了骑士团驻所：甲兵出城挂上第一场战斗标记，效果值 10；回城标记去掉；甲教在英灵殿当教官、练成熟手后再出城，效果值 20；打一仗后连着结束 4 个回合（交战后满 3 回合算脱离交战），标记去掉",
  "Systems": ["AGENT.Equipment", "LAND.Posts", "BASE.Combat", "LAND.Districts"],
  "Civs": 2,
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.MilitaryTradition", "Tech.BronzeWorking" ] } ],
@@ -24,9 +24,9 @@
 
   { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "NoSmith" },
   { "Do": "Cmd", "Who": "甲匠", "Verb": "Specialist", "City": "甲城", "Tile": [ 12, 10 ] },
-  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "Chance": 0.75 },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "SmithBonus": 0 },
   { "Do": "Proficiency", "Who": "甲匠", "Craft": "Craft.Smithing", "Add": 10 },
-  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "Chance": 0.875 },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "SmithBonus": 1 },
 
   { "Do": "District", "City": "甲城", "Type": "Encampment", "Tile": [ 8, 10 ] },
   { "Do": "Building", "City": "甲城", "Building": "Barracks" },
