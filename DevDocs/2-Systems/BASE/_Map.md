@@ -59,8 +59,6 @@ flowchart LR
   class BASE_Era redo
   class BASE_Network redo
   class BASE_Newspaper drop
-  class BASE_Person redo
   class BASE_Persona drop
-  class BASE_Save redo
   class BASE_Story redo
 ```

@@ -28,7 +28,7 @@
 | [BASE.Persona](BASE/人格对抗.md) | 人格对抗 | L3 | BASE.Person | XWCore: World/Persona |  | 删除 | 部分 |
 | [BASE.Personality](BASE/性格.md) | 性格 | L1 |  | XWCore: Entity/Personality | PersonalityQuestions.csv<br>PersonalityTypes.csv<br>Licenses/TypeJung-LICENSE.txt<br>Params.csv#Personality | 保留 | 部分 |
 | [BASE.Relations](BASE/文明关系.md) | 文明关系 | L2 |  | XWCore: World/Relations |  | 保留 | 在跑 |
-| [BASE.Save](BASE/存档.md) | 存档 | L4 |  | XWCore: World/XWWorldSave<br>XW: Game/XWSaveFile<br>XW: Game/XWNewGameConfigIO |  | 重做 | 在跑 |
+| [BASE.Save](BASE/存档.md) | 存档 | L4 |  | XWCore: World/XWWorldSave<br>XW: Game/XWSaveFile<br>XW: Game/XWNewGameConfigIO |  | 保留 | 在跑 |
 | [BASE.Shell](BASE/游戏流程.md) | 游戏流程 | L6 |  | XW: Game/XWDemoGameMode<br>XW: Game/XWSessionSubsystem<br>XW: Game/XWGameUserSettings<br>XW: Frontend/XWFrontGameMode | zh-Hans/Menu.csv<br>zh-Hans/Settings.csv | 保留 | 在跑 |
 | [BASE.Spatial](BASE/空间查询.md) | 空间查询 | L2 |  | XWCore: World/Spatial | Ranges.csv | 保留 | 部分 |
 | [BASE.Stances](BASE/立场.md) | 立场 | L3 |  | XWCore: World/Stances | Params.csv#Stances | 保留 | 部分 |
