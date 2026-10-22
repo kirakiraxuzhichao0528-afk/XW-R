@@ -464,7 +464,7 @@ static FCivilizationHandle MakeCivilizationFor(FGodHandle GodHandle,
 
 	// ⭐⭐ 绑神 —— ⚠️ 这一步做完，「无主之神被重新信奉」那条循环才闭合。
 	//    ⚠️⚠️ 绑定要维护**五个字段**（XY-1）：`FCivilization::PrimaryGod` /
-	//       `Gods` / `UnlockedPathways` 与 `FGod::PrimaryBeliever`，
+	//       `Gods` 与 `FGod::PrimaryBeliever`，
 	//       ⭐ 全由 `BindPrimaryFaith` 一处写，别在这里手写其中任何一半。
 	World.GetGods().BindPrimaryFaith(GodHandle, Handle, World.GetEntities());
 

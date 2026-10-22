@@ -28,6 +28,7 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Core/XWText.h"
+#include "World/Family.h"
 
 
 FString FXWOraclePanelData::Signature() const
@@ -46,8 +47,7 @@ namespace
 {
 	FString PersonNameOf(const FXWWorld& World, FPersonHandle H)
 	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		return P ? P->Name : FString(TEXT("?"));
+		return World.GetEntities().FindPerson(H) ? XWFamily::GetDisplayName(World, H) : FString(TEXT("?"));
 	}
 
 	FString ItemNameOf(const FXWWorld& World, FItemHandle H)
@@ -311,7 +311,7 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 			V.bProtagonist = P->bProtagonist;
 			V.bKing = World.GetKingOf(CivHandle) == H;
 			PickHost(V);
-			V.Title = XWText::Fmt(TEXT("OraclePanel.OwnVictim"), TEXT("Name"), FText::FromString(P->Name), TEXT("City"), FText::FromString(City->Name), TEXT("Divinity"), XWText::Num(XWRituals::GetVictimDivinity(World, H)), TEXT("Tag"), FText::FromString(P->bProtagonist ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.TagProtagonist")) : V.bKing ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.TagKing")) : FString()));
+			V.Title = XWText::Fmt(TEXT("OraclePanel.OwnVictim"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, H)), TEXT("City"), FText::FromString(City->Name), TEXT("Divinity"), XWText::Num(XWRituals::GetVictimDivinity(World, H)), TEXT("Tag"), FText::FromString(P->bProtagonist ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.TagProtagonist")) : V.bKing ? TEXT(" · ") + XWText::Str(TEXT("OraclePanel.TagKing")) : FString()));
 			AddOptions(World, CivHandle, V, ERitualVictim::OwnPerson, CityHandle, Chosen);
 			Out.Victims.Add(MoveTemp(V));
 		}

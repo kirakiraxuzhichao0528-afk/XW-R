@@ -24,13 +24,10 @@
  * ```
  * 主信仰  FCivilization::PrimaryGod  ↔  FGod::PrimaryBeliever      ⭐ 排他
  * ⚠️ 2026-09-23：次信仰整个删除 —— 一个文明只能信一位神。
- * 附带    FCivilization::UnlockedPathways                          ⭐ 每信一位 +1 条
  * ```
  *
  *   ⚠️⚠️ **五个字段手写一定会漏**，所以进出口只有三个函数：
  *      `BindPrimaryFaith` / `RemoveFaith`。
- *   ⭐ `UnlockedPathways` 由它们顺带维护 —— ⚠️ 别在别处 `Add` 途径名，
- *      那会造出「解锁了一条途径，却没有任何神对应」的孤儿条目。
  * ============================================================================
  */
 class XWCORE_API FGodRegistry
@@ -90,8 +87,7 @@ public:
 	/**
 	 * ⭐⭐ 把一位神绑给一个文明当**主信仰**（XY-1，原名 `BindToCivilization`）。
 	 *
-	 * ⚠️ 双向 + 附带：神记住主信徒、文明记住主神、`Pathway` 跟着走、
-	 *    ⭐ 并把那条途径加进 `UnlockedPathways`。
+	 * ⚠️ 双向 + 附带：神记住主信徒、文明记住主神、`Pathway` 跟着走。
 	 *
 	 * ⭐ 传入无效的文明句柄 = **解绑主信仰**，那位神的主信仰位进入「无主」。
 	 *    ⚠️ 解绑**不动**它的次信徒 —— 别的文明照样次信着它。

@@ -117,7 +117,6 @@ bool FGodRegistry::BindPrimaryFaith(FGodHandle GodHandle, FCivilizationHandle Ci
 		{
 			Old->PrimaryGod = FGodHandle();
 			Old->Gods.Remove(GodHandle);
-			Old->UnlockedPathways.Remove(God->Pathway);
 		}
 		God->PrimaryBeliever = FCivilizationHandle();
 		return true;
@@ -149,7 +148,6 @@ bool FGodRegistry::BindPrimaryFaith(FGodHandle GodHandle, FCivilizationHandle Ci
 		if (FGod* Previous = Gods.Find(CivData->PrimaryGod))
 		{
 			Previous->PrimaryBeliever = FCivilizationHandle();
-			CivData->UnlockedPathways.Remove(Previous->Pathway);
 		}
 
 		// ⚠️ 这一句在 `if` **外面**是故意的：⭐ 前任主神的句柄可能已经悬空
@@ -172,7 +170,6 @@ bool FGodRegistry::BindPrimaryFaith(FGodHandle GodHandle, FCivilizationHandle Ci
 
 	// ⭐ 途径跟着主神走（神 : 途径 = 1 : 1）
 	CivData->Pathway = God->Pathway;
-	CivData->UnlockedPathways.AddUnique(God->Pathway);
 
 	return true;
 }

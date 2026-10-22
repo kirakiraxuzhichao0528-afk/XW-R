@@ -1,6 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Render/XWRenderParamTable.h"
+#include "Game/XWNewGameConfigIO.h"
+#include "Game/XWSessionSubsystem.h"
+#include "Dom/JsonObject.h"
 #include "Core/XWText.h"
 
 
@@ -154,3 +157,32 @@ int32 XWRenderParams::CountEntries()
 	return Count;
 }
 
+// 开局设置里的美术参数（开局设置与存档不回头调美术参数表，由这里登记读写）
+namespace
+{
+	void WriteRenderSection(const FXWNewGameConfig& Config, FJsonObject& Root)
+	{
+		TSharedRef<FJsonObject> Render = MakeShared<FJsonObject>();
+		for (const FXWRenderParamGroup& Group : XWRenderParams::GetGroups())
+		{
+			for (const FXWRenderParamEntry& Entry : Group.Entries) { Render->SetNumberField(Entry.Key.ToString(), Entry.Get(Config.Render)); }
+		}
+		Root.SetObjectField(TEXT("Render"), Render);
+	}
+
+	void ReadRenderSection(const FJsonObject& Root, FXWNewGameConfig& InOutConfig)
+	{
+		const TSharedPtr<FJsonObject>* Render = nullptr;
+		if (!Root.TryGetObjectField(TEXT("Render"), Render) || !Render) { return; }
+		for (const FXWRenderParamGroup& Group : XWRenderParams::GetGroups())
+		{
+			for (const FXWRenderParamEntry& Entry : Group.Entries)
+			{
+				double Value = 0.0;
+				if ((*Render)->TryGetNumberField(Entry.Key.ToString(), Value)) { Entry.Set(InOutConfig.Render, FMath::Clamp((float)Value, Entry.Min, Entry.Max)); }
+			}
+		}
+	}
+
+	FXWConfigSectionRegistrar GRenderSection(&WriteRenderSection, &ReadRenderSection);
+}

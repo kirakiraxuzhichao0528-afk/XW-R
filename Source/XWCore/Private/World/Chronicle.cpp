@@ -92,6 +92,24 @@ int32 FChronicle::CountOf(EChronicleKind Kind) const
 	return Count;
 }
 
+namespace
+{
+	XWChronicle::FPersonNameFn GPersonName = nullptr;
+
+	/** 记事用的人名：家族登记了显示名就用它，没登记用原名 */
+	FString PersonName(const FXWWorld& World, FPersonHandle Person)
+	{
+		if (GPersonName) { return GPersonName(World, Person); }
+		const FPerson* P = World.GetEntities().FindPerson(Person);
+		return P ? P->Name : FString();
+	}
+}
+
+FXWChronicleNameRegistrar::FXWChronicleNameRegistrar(XWChronicle::FPersonNameFn Fn)
+{
+	GPersonName = Fn;
+}
+
 namespace XWChronicle
 {
 
@@ -289,11 +307,11 @@ void NotePersonDied(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 	Entry.Kind = EChronicleKind::NotableDied;
 	Entry.Person = Handle;
 	Entry.Civ = P->Civilization;
-	Entry.SubjectName = P->Name;
+	Entry.SubjectName = PersonName(World, Handle);   // 重名加括号
 	Entry.Count = (int32)P->Rank;
 	Entry.Id = bKing ? FName(TEXT("King")) : (bGovernor ? FName(TEXT("Governor")) : NAME_None);   // 显示名在文字表 Chronicle.Id.<Id>
 	Entry.Tile = P->IsOnMap() ? P->TileIndex : INDEX_NONE;
-	if (const FPerson* S = Slayer.IsSet() ? World.GetEntities().FindPerson(Slayer) : nullptr) { Entry.OtherName = S->Name; }
+	if (const FPerson* S = Slayer.IsSet() ? World.GetEntities().FindPerson(Slayer) : nullptr) { Entry.OtherName = PersonName(World, Slayer); }
 	Note(World, MoveTemp(Entry));
 }
 
@@ -327,10 +345,7 @@ void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents)
 		}
 		else if (Entry.Person.IsSet())
 		{
-			if (const FPerson* Person = World.GetEntities().FindPerson(Entry.Person))
-			{
-				Entry.SubjectName = Person->Name;
-			}
+			if (World.GetEntities().FindPerson(Entry.Person)) { Entry.SubjectName = PersonName(World, Entry.Person); }
 		}
 		else if (Entry.Civ.IsSet())
 		{
@@ -338,6 +353,15 @@ void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents)
 			{
 				Entry.SubjectName = Civ->Name;
 			}
+		}
+	}
+
+	// 调用方自己填了这个人的原名的，换成显示名（重名加括号；布告、编年史都读这里的快照）
+	if (Entry.Person.IsSet() && !Entry.God.IsSet())
+	{
+		if (const FPerson* Person = World.GetEntities().FindPerson(Entry.Person); Person && Entry.SubjectName == Person->Name)
+		{
+			Entry.SubjectName = PersonName(World, Entry.Person);
 		}
 	}
 

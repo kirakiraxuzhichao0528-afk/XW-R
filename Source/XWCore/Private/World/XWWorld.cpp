@@ -1978,8 +1978,24 @@ EDistrictPlacementResult FXWWorld::CanPlaceDistrict(FCityHandle City, int32 Tile
 FDistrictHandle FXWWorld::PlaceDistrict(FCityHandle City, int32 TileIndex,
 	EDistrictType Type)
 {
-	return Districts.PlaceDistrict(City, TileIndex, Type,
+	const FDistrictHandle Placed = Districts.PlaceDistrict(City, TileIndex, Type,
 		Cities, GetMap(), GetGrid(), DistrictParams);
+	if (Placed.IsSet()) { ClearFeaturesUnderDistricts(); }
+	return Placed;
+}
+
+void FXWWorld::ClearFeaturesUnderDistricts()
+{
+	TArray<FDistrictHandle> All;
+	Districts.GetAllDistricts(All);
+	for (const FDistrictHandle Handle : All)
+	{
+		const FDistrict* District = Districts.Find(Handle);
+		if (District && GetMap().GetTile(District->TileIndex).Feature != EFeatureType::None)
+		{
+			GetMapMutable().SetFeature(District->TileIndex, EFeatureType::None);
+		}
+	}
 }
 
 FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
@@ -2247,6 +2263,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XWProduction::TickProduction(CityHandle, CityYields.Get(EYieldType::Production),
 				Cities, Districts, GetMap(), GetGrid(), DistrictParams,
 				XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("WonderProductionPct")).Percent);
+
+		if (BuildResult.CompletedCount > 0) { ClearFeaturesUnderDistricts(); }   // 造好的区域清掉原来的地貌
 
 		// ⭐ 构筑神迹投满了：交回世界层落地（全世界唯一、撤别城在建的、扩边）—— 2026-09-26，ER-6-9
 		for (const FProductionItem& Wonder : BuildResult.FinishedWonders)
@@ -2873,6 +2891,7 @@ void FXWWorld::GrantCityCenterAndPalace(FCityHandle City)
 	{
 		return;
 	}
+	ClearFeaturesUnderDistricts();   // 内城格清掉原来的地貌
 
 	// ⭐⭐ 首都自动获得宫殿（2026-08-31 用户定：「建城应该也直接有一个首都的宫殿」）。
 	//    宫殿带安抚物格子 —— 放进去的安抚物直接提供神性载量。

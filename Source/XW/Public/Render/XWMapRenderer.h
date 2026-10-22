@@ -555,6 +555,7 @@ public:
 	void RefreshFog(const class FXWWorld& InWorld, FCivilizationHandle Viewer);
 
 	/** ⭐ 切某一层的显隐（快捷键用） */
+	// 保留：之后看别国视角时用（用户 2026-10-23 定）
 	void ToggleLayer(int32 LayerIndex);
 
 	/**
@@ -757,6 +758,15 @@ private:
 
 	UPROPERTY()
 	TMap<FName, TObjectPtr<class UHierarchicalInstancedStaticMeshComponent>> KayKitLayers;
+
+	/** 每格撒下的装饰实例（层 + 下标）：建了区域的格子把它们缩成 0 藏起来。重建地图时清空 */
+	TMultiMap<int32, TPair<TWeakObjectPtr<class UHierarchicalInstancedStaticMeshComponent>, int32>> DecorInstancesByTile;
+
+	/** 已经藏过装饰的格子 */
+	TSet<int32> DecorHiddenTiles;
+
+	/** 藏掉一格的地貌装饰（区域格、内城格） */
+	void HideDecorOnTile(int32 TileIndex);
 
 	UPROPERTY()
 	/**

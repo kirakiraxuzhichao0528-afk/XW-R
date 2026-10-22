@@ -238,4 +238,12 @@ namespace XWChronicle
 	/** 重要人物死去：王、城主、初阶及以上才记；必须在人被移除之前调 */
 	XWCORE_API void NotePersonDied(FXWWorld& World, FPersonHandle Person, FPersonHandle Slayer);
 
+	/** 记事时人名怎么显示（重名加括号）：家族在自己的 cpp 里用 `FXWChronicleNameRegistrar` 登记，编年史不回头调家族；没登记时用原名 */
+	using FPersonNameFn = FString (*)(const FXWWorld& World, FPersonHandle Person);
 }
+
+/** 在 .cpp 里用：`static FXWChronicleNameRegistrar GName(&DisplayName);` */
+struct XWCORE_API FXWChronicleNameRegistrar
+{
+	explicit FXWChronicleNameRegistrar(XWChronicle::FPersonNameFn Fn);
+};

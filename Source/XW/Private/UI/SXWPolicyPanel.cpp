@@ -32,6 +32,7 @@
 #include "Core/XWData.h"
 #include "Core/XWText.h"
 #include "Core/XWParams.h"
+#include "World/Family.h"
 
 
 FString FXWPolicyPanelData::Signature() const
@@ -70,7 +71,7 @@ namespace
 		return FString();
 	}
 
-	FString NameOf(const FXWWorld& World, FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return P ? P->Name : FString(); }
+	FString NameOf(const FXWWorld& World, FPersonHandle H) { return World.GetEntities().FindPerson(H) ? XWFamily::GetDisplayName(World, H) : FString(); }
 
 	/** 政体页：本国的职位一行一个（一级、二级、三级），二三级能换人；正在换人时列候选（5l） */
 	void BuildOfficers(const FXWWorld& World, FCivilizationHandle CivHandle, const FRegimeDef& Polity, const FXWPolicySelection& Sel, FXWPolicyPanelData& Out)
@@ -130,7 +131,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			FXWPolicyChoice C;
 			C.Person = H;
-			C.Title = P->Name;
+			C.Title = XWFamily::GetDisplayName(World, H);
 			const FRegimeOfficeDef* Now = XWOffices::GetOffice(World, H);
 			const FString City = GovernedCityName(World, CivHandle, H);
 			C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.CandidateLine"), TEXT("Strength"), XWText::Num(P->GetEffectiveAttribute(EAttribute::Strength)), TEXT("Intelligence"), XWText::Num(P->GetEffectiveAttribute(EAttribute::Intelligence)),

@@ -346,6 +346,13 @@ private:
 	/** 被动画动过的节点，StopAnimation 时按它恢复静态姿势。 */
 	TSet<FName> AnimatedNodes;
 
+	/** 部件开关轨道（怪物包）动过的节点：动之前显不显示，归位时照它恢复 */
+	TMap<FName, bool> VisibleBeforeAnim;
+
+	/** 逐帧换贴图轨道（怪物包）换过的精灵：换之前是哪张，归位时照它恢复 */
+	UPROPERTY(Transient)
+	TMap<FName, TObjectPtr<UPaperSprite>> SpriteBeforeAnim;
+
 	void DestroyRig();
 	void BuildColorTargets();
 	void InitState();

@@ -17,6 +17,7 @@
 #include "World/Kin.h"
 #include "World/Network.h"
 #include "World/WorldEvents.h"
+#include "World/Chronicle.h"
 #include "World/XWWorld.h"
 
 namespace
@@ -508,3 +509,8 @@ FString GetDisplayName(const FXWWorld& World, FPersonHandle Person)
 }
 
 } // namespace XWFamily
+
+namespace
+{
+	FXWChronicleNameRegistrar GChronicleName(&XWFamily::GetDisplayName);   // 编年史记事用显示名（重名加括号）
+}

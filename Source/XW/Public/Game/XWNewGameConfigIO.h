@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 
 struct FXWNewGameConfig;
+class FJsonObject;
 
 /**
  * ============================================================================
@@ -48,3 +49,14 @@ namespace XWNewGameConfigIO
 	/** 只覆盖 InOutConfig 里 JSON 认得出的项；数值夹进参数表范围 */
 	XW_API void FromJson(const class FJsonObject& Json, FXWNewGameConfig& InOutConfig);
 }
+
+/**
+ * 表现层自己的开局设置（外观 `Look`、美术参数 `Render`）由它们在自己的 cpp 里登记读写：
+ * 读写开局设置与存档都只调登记进来的函数，不回头调表现层
+ */
+struct XW_API FXWConfigSectionRegistrar
+{
+	using FWrite = void (*)(const FXWNewGameConfig& Config, FJsonObject& Root);
+	using FRead = void (*)(const FJsonObject& Root, FXWNewGameConfig& InOutConfig);
+	FXWConfigSectionRegistrar(FWrite Write, FRead Read);
+};

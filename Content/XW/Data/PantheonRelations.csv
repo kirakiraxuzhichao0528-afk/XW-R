@@ -1,0 +1,8 @@
+﻿# 神谱上设计好的关系（Q-037 2026-10-23 从代码搬进来）：固定、不随局变，而绝对坐标每局随机（用户 2026-09-01 定）。A、B 是途径 Id（神名随语言变，Id 不变）；Near 1 = 天然接近，0 = 刻意拉远；Reason 写这条关系从哪来
+A,B,Near,Reason
+Path.Slumber,Path.Deep,1,Dagon serves Cthulhu; both of the deep sea
+Path.Slumber,Path.Gaze,1,Ghroth is a child of Cthulhu
+Path.Yellow,Path.Wind,1,both of wind and sky
+Path.Torpor,Path.Scale,1,both of the underground and crawling things
+Path.Yellow,Path.Slumber,0,sworn enemies in the mythos
+Path.Ember,Path.Torpor,0,living fire against wet mud

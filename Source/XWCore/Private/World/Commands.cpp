@@ -1073,8 +1073,12 @@ namespace
 				if (FCivilization* Civ = World.GetEntities().FindCivilization(World.GetCities().Find(C.City)->Civilization)) { Civ->Treasury.Add(Yield, -Price); }
 				return Ok();
 			}
-			return FromProduction(XWProduction::Purchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), (EPurchaseCurrency)C.Slot,
-				World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees()));
+			{
+				const EProductionResult Bought = XWProduction::Purchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), (EPurchaseCurrency)C.Slot,
+					World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees());
+				if (Bought == EProductionResult::Ok) { World.ClearFeaturesUnderDistricts(); }   // 买下的区域清掉原来的地貌
+				return FromProduction(Bought);
+			}
 		case ECommandVerb::StartProject:
 		{
 			const FCraftOrder Order = MakeCraftOrder(C);

@@ -80,6 +80,7 @@
 #include "UI/SXWViewpointBar.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "World/Family.h"
 
 namespace
 {
@@ -1397,7 +1398,7 @@ void AXWDemoPlayerController::IssueAbilityAt(int32 Tile)
 			XWProtagonist::GetGateDestinations(*World, People[0], Next.PlaceTiles);
 			const FPerson* Who = World->GetEntities().FindPerson(People[0]);
 			BeginPlacement(Next);
-			ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.TeleportPick")), TEXT("Name"), FText::FromString(Who ? Who->Name : FString(TEXT("?")))));
+			ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.TeleportPick")), TEXT("Name"), FText::FromString(Who ? XWFamily::GetDisplayName(*World, People[0]) : FString(TEXT("?")))));
 			return;
 		}
 		C.Tile = Tile;
@@ -1631,7 +1632,7 @@ void AXWDemoPlayerController::IssuePromote(const FXWCommand& Command)
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World ? World->GetEntities().FindPerson(Command.Issuer) : nullptr;
 	if (!P) { return; }
-	const FString Name = P->Name;
+	const FString Name = XWFamily::GetDisplayName(*World, Command.Issuer);
 	const FCommandResult Result = Mode->IssuePlayerCommand(Command, P->Civilization);
 	if (Result.bOk) { ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.Promoted")), TEXT("Name"), FText::FromString(Name)), false); ClosePromote(); }
 	else if (Result.Code == TEXT("PromotionFailed")) { ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.PromoteFailed")), TEXT("Name"), FText::FromString(Name)), true); ClosePromote(); }
@@ -2382,7 +2383,7 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 				continue;
 			}
 			const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
-			E.Name = P ? P->Name : TEXT("?");
+			E.Name = P ? XWFamily::GetDisplayName(World, Zone.Order[I]) : TEXT("?");
 			E.Side = P && P->Civilization == Me.Civilization ? 0 : P && XWRelations::AreHostile(World, Me, *P) ? 1 : 2;
 			if (P && P->IsOnMap()) { ZoneTiles.AddUnique(P->TileIndex); }
 		}
@@ -3639,7 +3640,8 @@ void AXWDemoPlayerController::TickNotifications()
 		const FCity* City = World->GetCities().Find(World->GetCities().GetCityOf(H));
 		FXWHappening Hp;
 		Hp.Key = FString::Printf(TEXT("P|%s"), *H.ToString());
-		Hp.Text = City ? XWText::Fmt(TEXT("Demo.BornIn"), TEXT("Name"), FText::FromString(P ? P->Name : FString(TEXT("?"))), TEXT("City"), FText::FromString(City->Name)) : XWText::Fmt(TEXT("Demo.JoinedYog"), TEXT("Name"), FText::FromString(P ? P->Name : FString(TEXT("?"))));
+		const FString Shown = P ? XWFamily::GetDisplayName(*World, H) : FString(TEXT("?"));   // 重名加括号
+		Hp.Text = City ? XWText::Fmt(TEXT("Demo.BornIn"), TEXT("Name"), FText::FromString(Shown), TEXT("City"), FText::FromString(City->Name)) : XWText::Fmt(TEXT("Demo.JoinedYog"), TEXT("Name"), FText::FromString(Shown));
 		Hp.Turn = Turn;
 		Hp.Person = H;
 		Hp.City = World->GetCities().GetCityOf(H);
@@ -4108,7 +4110,7 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 		SelectPerson(Idle[Pick]);
 		if (P && P->IsOnMap()) { FocusCameraOnTile(P->TileIndex); }
 		bOutOk = true;
-		return XWText::Fmt(TEXT("Demo.HotkeyIdle"), TEXT("Name"), FText::FromString(P ? P->Name : FString(TEXT("?"))), TEXT("Count"), XWText::Int(Idle.Num()), TEXT("Index"), XWText::Int(Pick + 1));
+		return XWText::Fmt(TEXT("Demo.HotkeyIdle"), TEXT("Name"), FText::FromString(P ? XWFamily::GetDisplayName(*World, Idle[Pick]) : FString(TEXT("?"))), TEXT("Count"), XWText::Int(Idle.Num()), TEXT("Index"), XWText::Int(Pick + 1));
 	}
 	return XWText::Str(TEXT("Demo.HotkeyUnknown"));
 }

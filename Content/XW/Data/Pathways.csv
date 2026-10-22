@@ -1,0 +1,12 @@
+﻿# 途径（神谱与神的内容，Q-037 2026-10-23 从代码搬进来）：一位神一条途径。Id = 途径 Id（Path.X）；Strength / Endurance / Intelligence / Agility 是四维原始份额（和为 1，神的四维与序列主属性都按它分）；PrimaryCount 是主属性个数（途径自己声明，不从份额反推：1 专精 ×1.00、2 双修 ×1.15、3 及以上全面 ×1.10）；Divinity 是这位神开局持有的神性，外神三档 弱 6000 / 中 6300（= 3 × 准神门槛 2100）/ 强 6600，极差 1.10（用户定「外神差不多」），空着 = 三柱神档（神的神性上限 9000）。有依据的占位，最后统一做平衡
+# 名字类文字在文字表 Content/XW/Text/<语言>/Content.csv，键 God.<Id 去掉 Path.>.<字段>：Name 途径名、God 神名、Trait 特质名（= 准神称号）、AncientCiv 神话古文明名（首都同名）。犹格这一行不生成神（犹格是玩家，开局单独造）
+Id,Strength,Endurance,Intelligence,Agility,PrimaryCount,Divinity
+Path.Yog,0.35,0.10,0.35,0.20,2,
+Path.Slumber,0.10,0.20,0.55,0.15,1,6600
+Path.Yellow,0.40,0.10,0.20,0.30,2,6600
+Path.Deep,0.30,0.40,0.20,0.10,2,6000
+Path.Wind,0.25,0.10,0.15,0.50,1,6300
+Path.Ember,0.20,0.10,0.40,0.30,2,6300
+Path.Torpor,0.15,0.55,0.20,0.10,1,6300
+Path.Scale,0.20,0.35,0.15,0.30,2,6000
+Path.Gaze,0.10,0.30,0.40,0.20,2,6000

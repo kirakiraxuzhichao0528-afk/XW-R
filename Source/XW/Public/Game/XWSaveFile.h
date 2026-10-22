@@ -46,6 +46,8 @@ enum class EXWSaveCompat : uint8
 	RuleParams,
 };
 
+class FJsonObject;
+
 struct XW_API FXWSaveSummary
 {
 	/** 玩家起的名字（手动存档）；空 = 按槽名显示 */
@@ -82,6 +84,17 @@ struct XW_API FXWSaveSummary
 	EXWSaveCompat Compat = EXWSaveCompat::Corrupt;
 
 	bool IsLoadable() const { return Compat == EXWSaveCompat::Ok; }
+};
+
+/**
+ * 表现层要随存档存的东西（布告日志）由它在自己的 cpp 里登记读写：存档不回头调表现层。
+ * 写的时候给的是这次要存的内容（`FXWSaveSummary` 里填好的那几项），读的时候写进读出来的摘要
+ */
+struct XW_API FXWSaveSectionRegistrar
+{
+	using FWrite = void (*)(const FXWSaveSummary& Content, FJsonObject& Root);
+	using FRead = void (*)(const FJsonObject& Root, FXWSaveSummary& Out);
+	FXWSaveSectionRegistrar(FWrite Write, FRead Read);
 };
 
 namespace XWSaveFile

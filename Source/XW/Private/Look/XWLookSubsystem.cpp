@@ -1,6 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Look/XWLookSubsystem.h"
+#include "Game/XWNewGameConfigIO.h"
+#include "Game/XWSessionSubsystem.h"
+#include "Dom/JsonObject.h"
 
 #include "Engine/LevelStreamingDynamic.h"
 #include "Engine/World.h"
@@ -120,3 +123,20 @@ void UXWLookSubsystem::HandleLevelShown()
 	}
 }
 
+// 开局设置里的外观（开局设置与存档不回头调外观，由这里登记读写）
+namespace
+{
+	void WriteLookSection(const FXWNewGameConfig& Config, FJsonObject& Root)
+	{
+		Root.SetStringField(TEXT("Look"), XWLooks::GetInfo(Config.Look).LevelName);
+	}
+
+	void ReadLookSection(const FJsonObject& Root, FXWNewGameConfig& InOutConfig)
+	{
+		FString LookName;
+		EXWLook Look = XWLooks::Default;
+		if (Root.TryGetStringField(TEXT("Look"), LookName) && XWLooks::FindByLevelName(LookName, Look)) { InOutConfig.Look = Look; }
+	}
+
+	FXWConfigSectionRegistrar GLookSection(&WriteLookSection, &ReadLookSection);
+}

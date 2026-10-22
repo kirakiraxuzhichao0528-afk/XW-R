@@ -207,8 +207,7 @@ struct FCivilization
 	 *   >   单途径**，单途径的话是**没法进行 BD** 的，组队会有那种
 	 *   >   **三个人都是同样的主技能领域**的情况出现」
 	 *
-	 *   ⭐ 每多一位神 → `UnlockedPathways` 多一条 → 城里能建那条途径的
-	 *      特色区域 → ⭐⭐ 能养出**主技能与领域都不同**的人。
+	 *   ⭐ 每多一位神 → 城里能建那条途径的特色区域 → ⭐⭐ 能养出**主技能与领域都不同**的人。
 	 *
 	 * ⚠️⚠️ 但光有这个数组**解决不了任何问题** —— 人走哪条途径由
 	 *    `FXWWorld::GetPathwayOf` 决定，⭐ 而那一处要 XY-2 把优先级反转成
@@ -294,23 +293,6 @@ struct FCivilization
 	/** 本文明那位神的途径。⏳ M4 才会真正填上内容 */
 	FName Pathway;
 
-	/**
-	 * ⭐⭐ 已解锁的途径 —— 决定这个文明能建哪些**特色区域**。
-	 *
-	 * ⭐⭐ **每信一位神就多一条**（XY-1，2026-09-21）——
-	 *    由 `FGodRegistry` 在绑主信仰时维护，⚠️ 别手写。
-	 *
-	 * ⚠️⚠️ 原先这里写着「AI 文明**永远只有自己那一条**（单途径角色）」，
-	 *    ⭐ 那条已随多信仰**作废**：用户 2026-09-21 指出它正是
-	 *    「组队三人同主技能同领域」的成因，多信仰就是来解它的。
-	 *
-	 * ⏳ 玩家还可以用犹格的权柄学会别神的途径 —— ⭐ 造哪几个特色区域 =
-	 *    能培养出什么角色。
-	 *
-	 * ⚠️ 而单城的区域名额极紧，每多要一条途径就要挤掉一个产出区域。
-	 *    这正是 BD 玩法的取舍所在。
-	 */
-	TArray<FName> UnlockedPathways;
 
 	/** ⭐ 三棵树的进度（M4） */
 	FCivilizationProgress Progress;
@@ -357,11 +339,6 @@ struct FCivilization
 	/** 术式图纸，按抽到先后排（ER-6-11a）。解开后图纸还在 */
 	TArray<FSkillBlueprint> SkillBlueprints;
 
-	bool HasPathway(FName InPathway) const
-	{
-		return !InPathway.IsNone() && UnlockedPathways.Contains(InPathway);
-	}
-
 	friend FArchive& operator<<(FArchive& Ar, FCivilization& Civ)
 	{
 		Ar << Civ.Name;
@@ -374,7 +351,7 @@ struct FCivilization
 		Ar << Civ.People;
 		Ar << Civ.Treasury;
 		Ar << Civ.Pathway;
-		Ar << Civ.UnlockedPathways;
+		// 已解锁的途径 `UnlockedPathways` 2026-10-23 删了（没人读）—— 130 → 131
 		Ar << Civ.Progress;
 		Ar << Civ.Regimes;   // 5b：取代政体与政令 —— 118 → 119
 		XWArchive::SerializeSorted(Ar, Civ.ResourceStockpile);

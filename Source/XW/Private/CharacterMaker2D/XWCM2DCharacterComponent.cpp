@@ -799,9 +799,35 @@ void UXWCM2DCharacterComponent::RestoreRestPose()
 		{
 			const FLinearColor C = Sprite->GetSpriteColor();
 			Sprite->SetSpriteColor(FLinearColor(C.R, C.G, C.B, Node.DefaultAlpha));
+			if (const TObjectPtr<UPaperSprite>* Before = SpriteBeforeAnim.Find(Node.Name)) { Sprite->SetSprite(Before->Get()); }
+		}
+		if (const bool* bWasVisible = VisibleBeforeAnim.Find(Node.Path))
+		{
+			if (TObjectPtr<USceneComponent>* Found = NodeComponents.Find(Node.Path))
+			{
+				if (USceneComponent* Comp = Found->Get()) { Comp->SetVisibility(*bWasVisible, /*bPropagateToChildren=*/false); }
+			}
 		}
 	}
 	AnimatedNodes.Reset();
+	VisibleBeforeAnim.Reset();
+	SpriteBeforeAnim.Reset();
+}
+
+namespace
+{
+	/** 阶跃求值：取时间不晚于 Time 的最后一个关键帧（部件开关、逐帧换贴图不插值） */
+	float EvalStep(const FXWCM2DAnimCurve& Curve, float Time)
+	{
+		if (Curve.Keys.Num() == 0) { return 0.0f; }
+		float Value = Curve.Keys[0].Value;
+		for (const FXWCM2DAnimKey& Key : Curve.Keys)
+		{
+			if (Key.Time > Time) { break; }
+			Value = Key.Value;
+		}
+		return Value;
+	}
 }
 
 void UXWCM2DCharacterComponent::EvaluateAnimation(float Time)
@@ -865,10 +891,26 @@ void UXWCM2DCharacterComponent::EvaluateAnimation(float Time)
 			break;
 		}
 
-		// 保留：怪物包的部件开关、逐帧换贴图（M-4a 只导进数据），怪物接进地图时（怪物重做）再播
-		case EXWCM2DTrackKind::Active:
-		case EXWCM2DTrackKind::Sprite:
+		case EXWCM2DTrackKind::Active:   // 部件开关（怪物包：受击闪光、攻击特效、死亡碎块）
+			if (!VisibleBeforeAnim.Contains(Track.Node)) { VisibleBeforeAnim.Add(Track.Node, Comp->IsVisible()); }
+			Comp->SetVisibility(EvalStep(Track.X, Time) > 0.5f, /*bPropagateToChildren=*/false);
 			break;
+
+		case EXWCM2DTrackKind::Sprite:   // 逐帧换贴图（怪物包的火）
+		{
+			const FXWCM2DRigNode* Node = Rig->FindNodeByPath(Track.Node);
+			UPaperSpriteComponent* Sprite = Node ? FindSpriteComp(Node->Name) : nullptr;
+			const int32 Frame = FMath::RoundToInt(EvalStep(Track.X, Time));
+			if (Sprite && Track.Sprites.IsValidIndex(Frame))
+			{
+				if (UPaperSprite* Image = Track.Sprites[Frame].LoadSynchronous())
+				{
+					if (!SpriteBeforeAnim.Contains(Node->Name)) { SpriteBeforeAnim.Add(Node->Name, Sprite->GetSprite()); }
+					Sprite->SetSprite(Image);
+				}
+			}
+			break;
+		}
 		}
 	}
 }

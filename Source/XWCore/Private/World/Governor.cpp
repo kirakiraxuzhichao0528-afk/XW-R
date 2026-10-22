@@ -7,6 +7,7 @@
 #include "World/WorldEvents.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/LifeStage.h"
 #include "World/Regime.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -90,14 +91,14 @@ FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 	case ESuccessionRule::HighestIntellectPlusStrength:
 	default:
 	{
-		// ⭐ 部族：城里智力 + 力量（实际值）最高的人，同分取先入城的，不看序列。
+		// ⭐ 部族：城里成年、没失控的人里智力 + 力量（实际值）最高的，同分取先入城的，不看序列（原来没排除未成年）。
 		//    ⚠️ 按 `Citizens` 数组序遍历 —— 既是确定性，也正好是「同分取先入城的」。
 		FPersonHandle Best;
 		float BestScore = -1.0f;
 		for (FPersonHandle Citizen : City->Citizens)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-			if (!Person) { continue; }
+			if (!Person || Person->IsMonster() || Person->bRogue || Person->Age < XWLifeStage::GetAdultAge()) { continue; }
 
 			const float Score = Person->GetEffectiveAttribute(EAttribute::Intelligence)
 				+ Person->GetEffectiveAttribute(EAttribute::Strength);

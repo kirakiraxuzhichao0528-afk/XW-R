@@ -29,6 +29,7 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Core/XWText.h"
+#include "World/Family.h"
 
 
 FString FXWPromoteData::Signature() const
@@ -141,7 +142,7 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 	const ESequenceRank Target = (ESequenceRank)FMath::Min((int32)P->Rank + 1, (int32)ESequenceRank::QuasiGod);
 	Out.City = PromoteCityOf(World, *P, State.Person);
 	const FCity* City = World.GetCities().Find(Out.City);
-	Out.Title = XWText::Fmt(TEXT("PromotePanel.Title"), TEXT("Name"), FText::FromString(P->Name), TEXT("From"), FText::FromString(GetSequenceRankName(P->Rank)), TEXT("To"), FText::FromString(GetSequenceRankName(Target)),
+	Out.Title = XWText::Fmt(TEXT("PromotePanel.Title"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, State.Person)), TEXT("From"), FText::FromString(GetSequenceRankName(P->Rank)), TEXT("To"), FText::FromString(GetSequenceRankName(Target)),
 		TEXT("Where"), FText::FromString(City ? XWText::Fmt(TEXT("PromotePanel.InCity"), TEXT("City"), FText::FromString(City->Name)) : FString()));
 
 	// 两道闸 + 名额：容量算上挑好的这几件凝固的理性
@@ -231,10 +232,11 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 		Card.Title = XWText::Fmt(TEXT("PromotePanel.SkillTitle"), TEXT("Skill"), FText::FromString(S->Name), TEXT("Kind"), FText::FromString(Kind));
 		Card.Detail = S->Effect;
 		Card.bSelected = S->Id == State.GodSkill;
-		if (const FPerson* Holder = World.GetEntities().FindPerson(XWSequence::GetGodSkillHolder(World, S->Id)))   // 一人一条（5j）
+		const FPersonHandle HolderHandle = XWSequence::GetGodSkillHolder(World, S->Id);
+		if (World.GetEntities().FindPerson(HolderHandle))   // 一人一条（5j）
 		{
 			Card.bTaken = true;
-			Card.Holder = Holder->Name;
+			Card.Holder = XWFamily::GetDisplayName(World, HolderHandle);
 		}
 		Out.Skills.Add(Card);
 	}

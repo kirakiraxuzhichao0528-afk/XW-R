@@ -665,7 +665,6 @@ public:
 	 *
 	 * ⚠️ 返回的是**剩余伤害率总和**（`Magnitude × 剩余回合`），
 	 *    ⭐ 不是伤害值 —— 伤害值要过一遍伤害公式。
-	 * ⏳ 退出原因该记 `EExpireReason::UsesExhausted`（🔗 Q-073 那条路还没通）。
 	 */
 	float DetonateRemaining(FPersonHandle Person, FName Tag, FPersonHandle OnlySource = FPersonHandle(), FName OnlySkill = NAME_None);
 

@@ -1350,7 +1350,7 @@ namespace
 		case EEffectVerb::DetonateStatus:
 		{
 			// ⭐ 「立即引爆剩余燃烧」= 把那条持续伤害**没烧完的部分**一次打完，
-			//    ⚠️ 然后移除它（⭐ 退出原因该记 `UsesExhausted`，🔗 Q-073）。
+			//    ⚠️ 然后移除它。
 			// ER-6-11g c2：术式发动时只引爆本术式的那份；伤害走正常结算（策略类按智力、城墙、增减伤、交战都算）
 			if (!World.GetEntities().FindPerson(Target) || !World.GetEntities().FindPerson(Ctx.Caster)) { ++Report.NoTarget; return; }
 			const float Remaining = Ctx.SkillId.IsNone()

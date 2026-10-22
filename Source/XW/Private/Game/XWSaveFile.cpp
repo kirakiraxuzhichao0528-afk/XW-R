@@ -19,6 +19,9 @@
 
 namespace
 {
+	struct FSaveSectionHooks { FXWSaveSectionRegistrar::FWrite Write; FXWSaveSectionRegistrar::FRead Read; };
+	TArray<FSaveSectionHooks>& SaveSections() { static TArray<FSaveSectionHooks> List; return List; }
+
 	int32 CountCivilizations(const FXWWorld& World)
 	{
 		TArray<FCivilizationHandle> Civs;
@@ -43,8 +46,12 @@ namespace
 
 		Root->SetObjectField(TEXT("Config"), XWNewGameConfigIO::ToJson(Config));
 
-		// ⭐ 布告日志（NB.2）—— ⚠️ 空的话不写字段
-		XWNoticeLog::ToJson(NoticeLog, Root.Get());
+		// 表现层登记的（布告日志 NB.2 等；不回头调表现层）
+		{
+			FXWSaveSummary Content;
+			Content.NoticeLog = NoticeLog;
+			for (const FSaveSectionHooks& Section : SaveSections()) { Section.Write(Content, Root.Get()); }
+		}
 
 		if (!CommandLog.IsEmpty())   // 重放（AI g7）：存档时的指令日志与行数；空的话不写
 		{
@@ -87,7 +94,7 @@ namespace
 			FDateTime::ParseIso8601(*SavedAt, Out.SavedAt);
 		}
 
-		XWNoticeLog::FromJson(*Root, Out.NoticeLog);
+		for (const FSaveSectionHooks& Section : SaveSections()) { Section.Read(*Root, Out); }   // 表现层登记的（布告日志等）
 		Root->TryGetStringField(TEXT("CommandLog"), Out.CommandLog);
 		Root->TryGetNumberField(TEXT("CommandLogLines"), Out.CommandLogLines);
 		Out.Story = FXWStoryProgress();   // 旧存档缺字段：指引开、什么都没播过
@@ -164,6 +171,11 @@ namespace
 		}
 		return true;
 	}
+}
+
+FXWSaveSectionRegistrar::FXWSaveSectionRegistrar(FWrite Write, FRead Read)
+{
+	SaveSections().Add({ Write, Read });
 }
 
 FString XWSaveFile::GetSaveDirectory()

@@ -1107,6 +1107,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const FDistrict* District = InWorld.GetDistricts().Find(Handle);
 			if (!District || District->TileIndex == INDEX_NONE) { continue; }
 			const int32 Tile = District->TileIndex;
+			HideDecorOnTile(Tile);   // 区域格、内城格不留地貌装饰
 			const FCity* OwnerCity = InWorld.GetCities().Find(District->City);
 			const FCivilizationHandle Civ = OwnerCity ? OwnerCity->Civilization : FCivilizationHandle();
 			const bool bCenter = District->Type == EDistrictType::CityCenter;
@@ -1912,6 +1913,8 @@ void AXWMapRenderer::ApplyKayKitMaterialParams(UMaterialInstanceDynamic* MID) co
 
 void AXWMapRenderer::ClearKayKitLayers()
 {
+	DecorInstancesByTile.Reset();
+	DecorHiddenTiles.Reset();
 	for (TPair<FName, TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Pair : KayKitLayers)
 	{
 		if (Pair.Value)
@@ -1927,6 +1930,25 @@ void AXWMapRenderer::ClearKayKitLayers()
 			{
 				ApplyKayKitMaterialParams(MID);
 			}
+		}
+	}
+}
+
+
+void AXWMapRenderer::HideDecorOnTile(int32 TileIndex)
+{
+	if (DecorHiddenTiles.Contains(TileIndex)) { return; }
+	DecorHiddenTiles.Add(TileIndex);
+	TArray<TPair<TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>, int32>> Instances;
+	DecorInstancesByTile.MultiFind(TileIndex, Instances);
+	for (const TPair<TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>, int32>& Instance : Instances)
+	{
+		UHierarchicalInstancedStaticMeshComponent* Layer = Instance.Key.Get();
+		FTransform Transform;
+		if (Layer && Layer->GetInstanceTransform(Instance.Value, Transform, /*bWorldSpace=*/false))
+		{
+			Transform.SetScale3D(FVector::ZeroVector);
+			Layer->UpdateInstanceTransform(Instance.Value, Transform, /*bWorldSpace=*/false, /*bMarkRenderStateDirty=*/true);
 		}
 	}
 }
@@ -2171,6 +2193,9 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	// 每格几个改由 `MapDecor.csv` 定；面板的「装饰数量上限」填 0 仍表示不撒地貌装饰
 	const bool bScatterFeatures = KayKitFoliageMax > 0;
 
+	// 正在给哪一格撒装饰：撒下的实例记到这一格名下，建了区域时藏掉；云不记
+	int32 DecorTile = INDEX_NONE;
+
 	// 地貌装饰与起伏（L-4b / L-4c）：按 `MapDecor.csv` 选模型，依据美术总纲第三节（群系 → 植被）
 	auto AddDecorAsset = [&](const FString& RelPath, const FVector& Pos, float Yaw, float Scale)
 	{
@@ -2188,7 +2213,8 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		const FName Key(*FString::Printf(TEXT("KKD_%s"), *Mesh->GetName()));
 		if (UHierarchicalInstancedStaticMeshComponent* Layer = GetOrCreateKayKitLayer(Key, Mesh, Mat))
 		{
-			Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), Pos, FVector(Scale)));
+			const int32 Added = Layer->AddInstance(FTransform(FRotator(0.0f, Yaw, 0.0f), Pos, FVector(Scale)));
+			if (DecorTile != INDEX_NONE) { DecorInstancesByTile.Add(DecorTile, { Layer, Added }); }
 		}
 	};
 
@@ -2271,8 +2297,9 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 						const float Grade = SlopeRise / (2.0f * Apothem);
 						Z = TopZ - Along * Grade - 16.0f * Grade;   // 组半宽约 30 厘米：低的一侧离坡面约 0.5 × 30 × 坡度，沉一半多一点
 					}
-					Layer->AddInstance(FTransform(FRotator(0.0f, (float)(H3 % 360), 0.0f), FVector(P.X, P.Y, Z + ZLift),
+					const int32 Added = Layer->AddInstance(FTransform(FRotator(0.0f, (float)(H3 % 360), 0.0f), FVector(P.X, P.Y, Z + ZLift),
 						FVector(ScaleOf(Row, H3 >> 4) * Row.ModelScales[Pick])));
+					if (DecorTile != INDEX_NONE) { DecorInstancesByTile.Add(DecorTile, { Layer, Added }); }
 				}
 				break;
 			}
@@ -2290,6 +2317,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
 		// 地块几何的坡站在斜面中点（缓存里已含 ZLift）
 		const float TopZ = (Tier >= 0) ? TileTopZCache[Index] - ZLift : TierTopZ(Tier);
+		DecorTile = Index;
 
 		// 有外观的神迹格（L-4e）整格交给神迹地标，不撒起伏与地貌装饰
 		if (const FLandmarkDef* Wonder = XWLandmarks::FindAt(Result.Map, Index))
@@ -2343,6 +2371,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			AddDecorAsset(FString::Printf(TEXT("KayKit/Decoration/Nature/%s"), *MeshName), Pos, Yaw, Scale);
 		};
 
+		DecorTile = INDEX_NONE;   // 云飘在天上，不随区域藏
 		if (KayKitCloudSparsity > 0 && Tier >= 0
 			&& (Hash(Index, 97) % KayKitCloudSparsity) == 0)
 		{

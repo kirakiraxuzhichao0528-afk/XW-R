@@ -498,41 +498,6 @@ inline constexpr int32 GetSkillSlotCount() { return 4; }
 
 
 // ---------------------------------------------------------------------------
-// ⭐⭐ 神话形态（途径模板 §1.8）
-// ---------------------------------------------------------------------------
-/**
- * ⭐ 准神的形态切换：**对自己的强增幅，或对敌方的大削弱**，
- *    ⚠️⚠️ 并且**持续消耗自己的神性**。
- *
- * ⭐⭐ 神性 = 当前兵力，所以「持续消耗神性」落地就是**展开期间一直在掉血** ——
- *    代价自带刹车，不需要另外加回合数限制。
- * ⚠️ 但必须有自动解除阈值，⭐ 否则准神会把自己开死。
- */
-struct FMythicForm
-{
-	FString Name;
-	FString Effect;
-
-	/** ⭐ 每回合开始时消耗**神性上限**的这个比例 */
-	float DivinityUpkeepRatio = 0.10f;
-
-	/** ⭐ 神性降到上限的这个比例以下就**自动解除** */
-	float AutoReleaseRatio = 0.20f;
-
-	/**
-	 * ⭐⭐ **展开期间**一直成立的那些效果。
-	 *
-	 * ⚠️ 翻 9 个形态时确认了一件事：**神话形态不需要 `ToggleForm` 动词** ——
-	 *    ⭐ 形态本身就是容器，`Ops` 就是「它开着的时候什么是真的」，
-	 *       每回合的神性消耗是上面那两个字段，⭐⭐ 不必再造一个动词。
-	 */
-	TArray<FEffectOp> Ops;
-
-	bool IsValid() const { return !Name.IsEmpty(); }
-};
-
-
-// ---------------------------------------------------------------------------
 // ⭐⭐ 四维加值（途径模板 §1.5）
 // ---------------------------------------------------------------------------
 /**
@@ -604,108 +569,17 @@ inline constexpr FGodAttributeTier GetPillarGodAttributeTier()
 }
 
 
-// ---------------------------------------------------------------------------
-// ⭐⭐ 途径表只收**六个非凡序列**
-// ---------------------------------------------------------------------------
 /**
- * ⚠️⚠️ 下标**不再与 `ESequenceRank` 直接对齐** —— 凡人与神不在途径表里。
- *
- * ⭐⭐ 所以**一律走 `PathwayRankIndex()`**，⚠️ 别在调用点手写 `-1`：
- *    那种减一迟早漏一处，⭐ 而症状是「圣徒拿到了高阶的东西」，**不报错**。
+ * 一条途径（数据表 `Pathways.csv`，2026-10-23 从代码搬过去）。
+ * 主技能、神话形态、六阶战斗外能力、翼、称号三件套这些旧内容同日删掉：重做后没人读（术式在 `SignatureSkills.csv`，天使异化在 `Mutations.csv`）
  */
-inline constexpr int32 GetPathwayRankCount() { return 5; }   // 信徒 · 司祭 · 主教 · 天使 · 准神（重做落地 3b）
-
-inline constexpr int32 PathwayRankIndex(ESequenceRank Rank)
-{
-	return (Rank >= ESequenceRank::Believer
-		 && Rank <= ESequenceRank::QuasiGod)
-		? (int32)Rank - (int32)ESequenceRank::Believer
-		: INDEX_NONE;
-}
-
-
-/**
- * ⭐ 一条途径上某个序列的内容。
- *
- * ⚠️ 原来这里还有 `ReasonCapacityBonus` / `ReasonRecoveryBonus` /
- *    `DivinityCapacityMultiplier` / `Signature` 四个字段 ——
- *    ⭐ 2026-09-20 核实**全项目零读取**，一并删除。
- *    ⚠️ 其中「理性容量随序列涨」那条已被 旧 H-41 判死（**不涨**，改用神性阶梯）。
- */
-struct FSequenceAbility
-{
-	/** ⭐ 这一级的称号。⚠️ 准神那一级**留空** —— 它 = 所容纳特质的名字 */
-	FString Title;
-
-	/**
-	 * ⭐⭐ 这一级的**战斗外**能力（一句话）。
-	 *
-	 * ⚠️ 种类在**初阶就定死**（用户 2026-09-20：「涅槃就是初阶」）——
-	 *    ⭐ 门之钥拿到传送门就一辈子是传送门，后面各阶只改数量与规格。
-	 * ⚠️ 天使阶的**飞行与双翼是全途径通用**的，⭐ 只有翅膀的**样式**按途径走。
-	 */
-	FString OutOfCombat;
-};
-
-
-/** 一条途径 */
 struct FPathwayDef
 {
 	FName Id;
+
+	/** 途径名、神名：文字表 `God.<Id 去掉 Path.>.Name / God`，切语言时重填 */
 	FString DisplayName;
-
-	/** 这条途径属于哪位神（内容表里的名字） */
 	FString GodName;
-
-	/** ⭐ 意象，一句话（尊名式） */
-	FString Flavor;
-
-	// --- ⭐⭐ 称号三件套（途径模板 §1.1）--------------------------------
-	//
-	//   ⭐ 拆成「全局前缀/后缀 + 途径词」之后，每条途径只填三个字段，
-	//      ⭐⭐ 而**跨途径的一致性是结构保证的** ——
-	//      ⚠️ 不是靠取名时记得「所有途径的天使阶都叫 X 天使」。
-
-	/** 初/中/高阶共用的那个词（例：旅行家） */
-	FString PathwayWord;
-
-	/** 主教的专名（原圣徒的，例：记录官；重做落地 3b）。⭐ 规则 = 职司名，选词偏「他失去了什么」 */
-	FString SaintTitle;
-
-	/** 天使阶的那一个字（例：智 → 智天使） */
-	FString AngelWord;
-
-	/** 五个非凡序列（信徒 · 司祭 · 主教 · 天使 · 准神），⭐ 下标走 `PathwayRankIndex()` */
-	FSequenceAbility Ranks[5];
-
-	// --- ⭐⭐ 四个槽位里途径自己出的那两个 -------------------------------
-
-	/** 槽 1（投射比例已取消，重做落地 3b：术式卡新设计） */
-	FSkillDef SignatureSkill;
-
-	// 领域第 4 步 4e-2a 起是数据（`SignatureSkills.csv` 填了 Pathway 的 Domain 行 + `SkillEffects.json`），这里不再写
-
-	// --- ⭐⭐ 三次形态跃迁（M6.5）-----------------------------------------
-	//
-	// | 序列 | 外形 | 能力 |
-	// | --- | --- | --- |
-	// | 圣徒 | ⚠️ **异化** | ⭐ 由外形长出的三词条组 |
-	// | 天使 | ⭐ **重归人类外表** + 翼 | ⭐⭐ 飞行 |
-	// | 准神 | 翼 + ⭐⭐ **神话形态** | 半神 |
-	//
-	// ⭐ 三条要点：
-	//   1. **真正的断层在圣徒** —— 初/中/高阶与凡人差距还没那么大，
-	//      ⭐ 而圣徒的标志是**外形不再是人**。
-	//   2. ⭐⭐ **天使是一次"重归"，不是继续异化** ——
-	//      顺序是「人 → 非人 → 人 + 翼」，那个绕回来本身就是叙事。
-	//   3. ⭐⭐ **神话形态**与你容纳的那份特质绑在一起 ——
-	//      ⚠️ 于是特质不再只是一张晋升门票，**它是你的形状**。
-
-	FMythicForm MythicForm;
-
-	/** ⭐ 天使的翼 —— ⚠️ 飞行与「有双翼」是通用的，**样式**按途径走 */
-	FString AngelWingName;
-	FString AngelWingDesc;
 
 	// --- ⭐⭐ 四维加值（途径模板 §1.5）------------------------------------
 
@@ -725,14 +599,6 @@ struct FPathwayDef
 	FString UniqueDistrictName;
 	EDistrictType ReplacesDistrict = EDistrictType::HolySite;
 
-	/**
-	 * ⏳⏳ 这一条**只配了名字**的占位途径。
-	 *
-	 * ⚠️⚠️ 为什么要一个显式的标记，而不是"技能是空的就当它是占位"——
-	 *    ⭐ 后者会让一条**配漏了的正式途径**被当成占位悄悄放过；
-	 *       ⚠️ 而"配漏了"正是这个项目反复栽的那种不报错的坑。
-	 */
-	bool bContentStub = false;
 
 	/** ⭐ 这一项四维加值的**实得权重** = 原始份额 × 主属性个数乘数 */
 	float GetAttributeWeight(EAttribute Attribute) const
@@ -742,14 +608,6 @@ struct FPathwayDef
 	}
 };
 
-/**
- * ⭐⭐ 某一级的称号。
- *
- * ⚠️ 不做成 `FPathwayDef` 的成员：⭐ 准神那一级要去查**特质名**
- *    （`GetTraitNameFor`），⚠️ 而那是内容表的事，
- *    不该让结构体反过来依赖内容表。
- */
-XWCORE_API FString GetSequenceTitle(const FPathwayDef& Pathway, ESequenceRank Rank);
 
 
 /**
@@ -768,14 +626,14 @@ struct FPantheonRelation
 	/** true = 天然接近，false = ⚠️ 刻意拉远 */
 	bool bNear = true;
 
-	/** ⏳ 为什么 —— 写下来免得以后没人知道这条关系是哪来的 */
-	const TCHAR* Reason = TEXT("");
+	/** 为什么 —— 写下来免得以后没人知道这条关系是哪来的 */
+	FString Reason;
 };
 
 
 namespace XWPantheonContent
 {
-	/** ⏳ 占位内容表：八位起始神的途径 */
+	/** 途径表（`Pathways.csv`），九位神各一条 */
 	XWCORE_API const TArray<FPathwayDef>& GetPathways();
 
 	XWCORE_API const FPathwayDef* FindPathway(FName Id);
@@ -795,7 +653,7 @@ namespace XWPantheonContent
 	 */
 	XWCORE_API FString GetAncientCivilizationName(FName PathwayId);
 
-	/** ⭐ 设计好的相邻/拉远关系（固定，不随局变） */
+	/** 设计好的相邻 / 拉远关系（`PantheonRelations.csv`，固定，不随局变） */
 	XWCORE_API const TArray<FPantheonRelation>& GetRelations();
 
 	// --- ⭐⭐ 神的属性（2026-09-20，🔗 旧 H-54）----------------------------
@@ -814,7 +672,7 @@ namespace XWPantheonContent
 	/**
 	 * ⭐⭐ 这位神的四维 —— **由途径份额算出来，不是查表查出来的**。
 	 *
-	 * ⭐ 与 `GetSequenceTitle` 同一条思路：内容表里只填份额，
+	 * ⭐ 内容表（`Pathways.csv`）里只填份额，
 	 *    ⚠️ 逐个写死 36 个数字的话，改份额时迟早有人忘了同步。
 	 *
 	 * @param Pathway  它走哪条途径 —— ⚠️ 份额从这里取

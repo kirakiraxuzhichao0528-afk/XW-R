@@ -67,8 +67,8 @@ namespace
 			TArray<TSharedPtr<FJsonValue>> Parts;
 			for (int32 Index = 0; Index < (int32)EAppearanceSlot::Num; ++Index)
 			{
-				Parts.Add(MakeShared<FJsonValueString>(
-					C.Appearance.Parts[Index].ToString()));
+				Parts.Add(MakeShared<FJsonValueString>(   // 空槽写空串，不写 "None"；读的时候两种都当空
+					C.Appearance.Parts[Index].IsNone() ? FString() : C.Appearance.Parts[Index].ToString()));
 			}
 			Look->SetArrayField(TEXT("parts"), Parts);
 
@@ -299,7 +299,7 @@ bool WriteAll(const TArray<FAuthoredCharacter>& All, FString& OutError)
 		return false;
 	}
 
-	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
+	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))   // UTF-8（原来有中文就存成 UTF-16），读的时候两种都认
 	{
 		OutError = FText::FormatNamed(XWText::Get(TEXT("Maker.ErrWriteTo")), TEXT("Path"), FText::FromString(GetFilePath())).ToString();
 		return false;
@@ -346,7 +346,7 @@ bool SaveOne(const FAuthoredCharacter& Character, FString& OutError)
 		return false;
 	}
 
-	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
+	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))   // UTF-8（原来有中文就存成 UTF-16），读的时候两种都认
 	{
 		OutError = FText::FormatNamed(XWText::Get(TEXT("Maker.ErrWriteTo")), TEXT("Path"), FText::FromString(GetFilePath())).ToString();
 		return false;
@@ -385,7 +385,7 @@ bool DeleteOne(const FString& Id, FString& OutError)
 	const TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Text);
 	FJsonSerializer::Serialize(Root, Writer);
 
-	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath()))
+	if (!FFileHelper::SaveStringToFile(Text, *GetFilePath(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM))   // UTF-8（原来有中文就存成 UTF-16），读的时候两种都认
 	{
 		OutError = FText::FormatNamed(XWText::Get(TEXT("Maker.ErrWriteTo")), TEXT("Path"), FText::FromString(GetFilePath())).ToString();
 		return false;

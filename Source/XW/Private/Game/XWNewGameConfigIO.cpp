@@ -11,7 +11,17 @@
 
 #include "Game/XWSessionSubsystem.h"
 #include "MapGen/MapGenParamTable.h"
-#include "Render/XWRenderParamTable.h"
+
+namespace
+{
+	struct FConfigSectionHooks { FXWConfigSectionRegistrar::FWrite Write; FXWConfigSectionRegistrar::FRead Read; };
+	TArray<FConfigSectionHooks>& ConfigSections() { static TArray<FConfigSectionHooks> List; return List; }
+}
+
+FXWConfigSectionRegistrar::FXWConfigSectionRegistrar(FWrite Write, FRead Read)
+{
+	ConfigSections().Add({ Write, Read });
+}
 
 FString XWNewGameConfigIO::GetFilePath()
 {
@@ -21,7 +31,6 @@ FString XWNewGameConfigIO::GetFilePath()
 TSharedRef<FJsonObject> XWNewGameConfigIO::ToJson(const FXWNewGameConfig& Config)
 {
 	TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
-	Root->SetStringField(TEXT("Look"), XWLooks::GetInfo(Config.Look).LevelName);
 
 	TSharedRef<FJsonObject> MapGen = MakeShared<FJsonObject>();
 	for (const FMapGenParamGroup& Group : XWMapGenParams::GetGroups())
@@ -33,30 +42,12 @@ TSharedRef<FJsonObject> XWNewGameConfigIO::ToJson(const FXWNewGameConfig& Config
 	}
 	Root->SetObjectField(TEXT("MapGen"), MapGen);
 
-	TSharedRef<FJsonObject> Render = MakeShared<FJsonObject>();
-	for (const FXWRenderParamGroup& Group : XWRenderParams::GetGroups())
-	{
-		for (const FXWRenderParamEntry& Entry : Group.Entries)
-		{
-			Render->SetNumberField(Entry.Key.ToString(), Entry.Get(Config.Render));
-		}
-	}
-	Root->SetObjectField(TEXT("Render"), Render);
+	for (const FConfigSectionHooks& Section : ConfigSections()) { Section.Write(Config, Root.Get()); }   // 外观、美术参数（表现层登记）
 	return Root;
 }
 
 void XWNewGameConfigIO::FromJson(const FJsonObject& Root, FXWNewGameConfig& InOutConfig)
 {
-	FString LookName;
-	if (Root.TryGetStringField(TEXT("Look"), LookName))
-	{
-		EXWLook Look = XWLooks::Default;
-		if (XWLooks::FindByLevelName(LookName, Look))
-		{
-			InOutConfig.Look = Look;
-		}
-	}
-
 	const TSharedPtr<FJsonObject>* MapGen = nullptr;
 	if (Root.TryGetObjectField(TEXT("MapGen"), MapGen) && MapGen)
 	{
@@ -73,21 +64,7 @@ void XWNewGameConfigIO::FromJson(const FJsonObject& Root, FXWNewGameConfig& InOu
 		}
 	}
 
-	const TSharedPtr<FJsonObject>* Render = nullptr;
-	if (Root.TryGetObjectField(TEXT("Render"), Render) && Render)
-	{
-		for (const FXWRenderParamGroup& Group : XWRenderParams::GetGroups())
-		{
-			for (const FXWRenderParamEntry& Entry : Group.Entries)
-			{
-				double Value = 0.0;
-				if ((*Render)->TryGetNumberField(Entry.Key.ToString(), Value))
-				{
-					Entry.Set(InOutConfig.Render, FMath::Clamp((float)Value, Entry.Min, Entry.Max));
-				}
-			}
-		}
-	}
+	for (const FConfigSectionHooks& Section : ConfigSections()) { Section.Read(Root, InOutConfig); }   // 外观、美术参数（表现层登记）
 }
 
 bool XWNewGameConfigIO::Save(const FXWNewGameConfig& Config)

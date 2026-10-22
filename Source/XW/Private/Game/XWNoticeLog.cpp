@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWNoticeLog.h"
+#include "Game/XWSaveFile.h"
 
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -91,3 +92,12 @@ void FromJson(const FJsonObject& Root, TArray<FXWNoticeRecord>& OutLog)
 }
 
 } // namespace XWNoticeLog
+
+// 布告日志随存档存（存档不回头调布告日志，由这里登记读写）
+namespace
+{
+	void WriteNoticeSection(const FXWSaveSummary& Content, FJsonObject& Root) { XWNoticeLog::ToJson(Content.NoticeLog, Root); }
+	void ReadNoticeSection(const FJsonObject& Root, FXWSaveSummary& Out) { XWNoticeLog::FromJson(Root, Out.NoticeLog); }
+
+	FXWSaveSectionRegistrar GNoticeSection(&WriteNoticeSection, &ReadNoticeSection);
+}

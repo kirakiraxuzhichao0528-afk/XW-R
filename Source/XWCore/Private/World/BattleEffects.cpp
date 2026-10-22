@@ -316,6 +316,7 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			if (Times == 0) { continue; }
 		}
 
+		bool bTookEffect = true;   // 只数不跑、没有子指令的：触发了就算生效
 		if (Ctx != nullptr && Effect->SubOps.Num() > 0)
 		{
 			// ⭐ 触发器自己的上下文：⚠️ **施法者是效果的来源**，不是当前行动者
@@ -348,17 +349,15 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			if (!Effect) { ++Fired; continue; }
 			// 条件没过 / 没目标：不算触发一次，不扣次数（ER-6-11g c3a）；写了「没掷中也算次数」的照扣（c4）
 			if (R.Executed == 0 && !Effect->Snapshot.Contains(TEXT("CountMisses"))) { continue; }
+			bTookEffect = R.Executed > 0;   // 执行器回报：真有指令做了事才算生效一次
 		}
 
 		++Fired;
 		++Effect->FireCount;   // ⭐ 「已经几次」—— ⚠️ 与「还剩几次」是两个数
 
-		// ⭐ 三种计数分开扣（参照 §3-六）——
-		//    ⚠️ 这里扣的是**触发次数**；⏳ 生效次数要执行器回报，还没接（🔗 Q-073）
+		// ⭐ 三种计数分开扣（参照 §3-六）：触发一次扣触发次数；执行器回报真的生效了才扣生效次数
 		if (Effect->RemainingTriggers > 0) { --Effect->RemainingTriggers; }
-
-		// ⏳ ⚠️ **生效次数（`RemainingEffects`）这里扣不动** ——
-		//    ⭐ 要扣它得知道「这一次到底生效没有」，而那要执行器回报。🔗 Q-073
+		if (bTookEffect && Effect->RemainingEffects > 0) { --Effect->RemainingEffects; }
 	}
 
 	// ⭐ 次数用尽的当场清掉 —— ⚠️ 与「自然到期」分开记（退出原因不同）

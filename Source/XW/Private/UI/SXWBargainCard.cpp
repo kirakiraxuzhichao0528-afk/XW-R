@@ -18,6 +18,7 @@
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "World/Family.h"
 
 void XWBargainCard::Build(const FXWWorld& World, FPersonHandle Person, FXWBargainCardData& Out)
 {
@@ -30,7 +31,7 @@ void XWBargainCard::Build(const FXWWorld& World, FPersonHandle Person, FXWBargai
 	FXWCommand Original;
 	FString Error;
 	const FString Order = XWCommand::FromJson(World, B->Command, Original, Error) ? FString(GetCommandVerbName(Original.Verb)) : FString(TEXT("?"));
-	Out.Title = XWText::Fmt(TEXT("Bargain.Title"), TEXT("Name"), FText::FromString(P->Name), TEXT("Order"), FText::FromString(Order));
+	Out.Title = XWText::Fmt(TEXT("Bargain.Title"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, Person)), TEXT("Order"), FText::FromString(Order));
 	Out.Text = B->Text;
 	const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
 	for (const FBargainTerm& T : B->Terms)

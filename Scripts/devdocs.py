@@ -219,7 +219,7 @@ def command_verbs():
     m = re.search(r'enum class ECommandVerb[^{]*\{(.*?)\n\s*Num', text, re.S)
     if not m:
         return None
-    return set(re.findall(r'^\s*([A-Z][A-Za-z0-9]*)\s*,', m.group(1), re.M))
+    return set(re.findall(r'^\s*([A-Z][A-Za-z0-9]*)\s*(?:=\s*[^,]+)?,', m.group(1), re.M))
 
 
 def params_systems():
