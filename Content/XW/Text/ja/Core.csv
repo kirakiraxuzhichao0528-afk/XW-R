@@ -217,7 +217,7 @@ Affix.EarlyAttack.Text,交戦の最初の 2 ターン、攻撃ダメージ +20%
 Affix.EarlyStrategy.Text,最初の 2 回の策略ダメージ +20%
 Affix.LongControl.Text,追撃術式で与える制御が 1 ターン延びる
 Affix.Rally.Text,被ダメージごとにそのターンのダメージ +10%（最大 5 層）
-Affix.Recover.Text,味方が能動術式を 2 回発動するたび、自身の神性を回復（回復率 150%）
+Affix.Vigor.Text,受ける回復効果 +25%
 Affix.PierceIntelligence.Text,策略ダメージが対象の知力 10% を無視
 Affix.DotHeal.Text,自身の継続ダメージが毎ターン初めてダメージを与えた後、神性を回復（回復率 120%）
 Item.Missing,（その品はない）

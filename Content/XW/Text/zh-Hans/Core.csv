@@ -223,7 +223,7 @@ Affix.EarlyAttack.Text,交战前 2 回合攻击伤害 +20%
 Affix.EarlyStrategy.Text,前 2 次策略伤害 +20%
 Affix.LongControl.Text,追击术式施加的控制多 1 回合
 Affix.Rally.Text,每受一次伤害本回合伤害 +10%（最多 5 层）
-Affix.Recover.Text,我方每发动 2 次主动术式，自己回神性（恢复率 150%）
+Affix.Vigor.Text,受到的恢复效果 +25%
 Affix.PierceIntelligence.Text,策略伤害无视目标 10% 智力
 Affix.DotHeal.Text,自己的持续伤害每回合第一次造成伤害后回神性（恢复率 120%）
 Item.Missing,（没有这件东西）

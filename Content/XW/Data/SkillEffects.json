@@ -2748,7 +2748,7 @@
 	"Affix.EarlyStrategy": {"Note": "装备三级词条（6g-2）：交战中前 2 次策略伤害 +20%", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.2, "DamageType": "Strategy", "Uses": 2, "UntilDisengaged": true}]},
 	"Affix.LongControl": {"Note": "装备三级词条（6g-2）：追击术式施加的控制多 1 回合", "Ops": [{"Verb": "ModifyStatusDuration", "Target": "Self", "Value": 1, "DamageType": "PursuitSkill", "UntilDisengaged": true}]},
 	"Affix.Rally": {"Note": "装备三级词条（6g-2）：每受一次伤害，本回合造成的伤害 +10%，最多 5 层", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.1, "DamageType": "All", "StackCap": 5, "Turns": 1}]}]},
-	"Affix.Recover": {"Note": "装备三级词条（6g-2）：我方每发动 2 次主动术式，自己回神性（恢复率 150%）", "Pending": "6g-2: waiting for user decision"},
+	"Affix.Vigor": {"Note": "装备三级词条（6g-2）：受到的恢复效果 +25%（交战期间；率土「抖擞」，用户定替换原「我方每发动 2 次主动术式回神性」）", "Ops": [{"Verb": "ModifyHealingTaken", "Target": "Self", "Value": 0.25, "UntilDisengaged": true}]},
 	"Affix.PierceIntelligence": {"Note": "装备三级词条（6g-2）：策略伤害无视目标 10% 的智力（交战期间）", "Ops": [{"Verb": "IgnoreAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 0.1, "DamageType": "Strategy", "UntilDisengaged": true}]},
 	"Affix.DotHeal": {"Note": "装备三级词条（6g-2）：自己的持续伤害每回合第一次造成伤害后回神性（恢复率 120%；用户定甲：原「燃烧」）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "DamageApplied", "DamageType": "DamageOverTime", "OncePerRound": true, "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.2}]}]}
 }
