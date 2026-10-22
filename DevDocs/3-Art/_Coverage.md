@@ -86,7 +86,6 @@
 | [AGENT.Sequence](../2-Systems/AGENT/序列与晋升.md) | AGENT | 在跑 | 重做 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
 | [AGENT.Treasure](../2-Systems/AGENT/挖宝.md) | AGENT | 在跑 | 删除 | — | — | 没有界面展示 |
 | [AGENT.Trials](../2-Systems/AGENT/神迹闯关.md) | AGENT | 在跑 | 删除 | [UI.TrialPanel](UI/闯关弹窗.md) | — | 系统要删，界面要连带改 |
-| [AGENT.Truth](../2-Systems/AGENT/真理问答.md) | AGENT | 在跑 | 删除 | — | — | 没有界面展示 |
 | [OUTER.Pantheon](../2-Systems/OUTER/神谱与神的内容.md) | OUTER | 在跑 | 保留 | — | — | 没有界面展示 |
 | [OUTER.Pathways](../2-Systems/OUTER/途径.md) | OUTER | 在跑 | 保留 | — | — | 没有界面展示 |
 | [OUTER.Skills](../2-Systems/OUTER/术式.md) | OUTER | 在跑 | 重做 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |

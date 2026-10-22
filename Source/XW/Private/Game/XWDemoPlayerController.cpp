@@ -9,7 +9,6 @@
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/ProtagonistAbilities.h"
-#include "World/ProtagonistTruth.h"
 #include "World/XWWorld.h"
 #include "UI/XWPortraitStudio.h"
 #include "UI/XWLeaderLines.h"
@@ -1360,24 +1359,21 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	ShowToast(FText::FromString(Event.Text));
 }
 
-void AXWDemoPlayerController::BeginAbilityTargeting(FName AbilityId, FName Question)
+void AXWDemoPlayerController::BeginAbilityTargeting(FName AbilityId)
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FProtagonistAbilityDef* Def = XWProtagonist::FindAbility(AbilityId);
 	if (!World || !Def) { return; }
 	FXWCityPanelEntry E;
-	const FTruthQuestionDef* Q = Question.IsNone() ? nullptr : XWTruth::FindQuestion(Question);
-	E.Label = Q ? XWText::Fmt(TEXT("CityPanel.TruthQuestion"), TEXT("Question"), FText::FromString(Q->Question)) : Def->GetFullName();
+	E.Label = Def->GetFullName();
 	E.bPlace = true;
 	E.Ability = AbilityId;
 	E.bHasCommand = true;
 	E.Command.Verb = ECommandVerb::UseAbility;
 	E.Command.Issuer = XWProtagonist::FindProtagonist(*World);
 	E.Command.Id = AbilityId;
-	if (!Question.IsNone()) { E.Command.Ids.Add(Question); }
-	XWProtagonist::GetTargetTiles(*World, AbilityId, Question, E.PlaceTiles, E.bAnyTile);
-	if (!E.bAnyTile && E.PlaceTiles.Num() == 0 && Q && Q->Target == ETruthTarget::None) { IssueAbility(E.Command, E.Label); return; }   // 不用选目标：直接问（C-1e）
+	XWProtagonist::GetTargetTiles(*World, AbilityId, E.PlaceTiles, E.bAnyTile);
 	BeginPlacement(E);
 	ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.AbilityPick")), TEXT("Ability"), FText::FromString(E.Label), TEXT("Hint"), XWText::Get(E.bAnyTile ? TEXT("Demo.PickAnyTile") : TEXT("Demo.PickTarget"))));
 }
@@ -1447,8 +1443,7 @@ bool AXWDemoPlayerController::IssueAbility(const FXWCommand& C, const FString& L
 	FXWNoticeArgs Args;
 	Args.Subject = Label;
 	Args.Other = Result.Text;
-	const FTruthQuestionDef* Q = C.Ids.Num() > 0 ? XWTruth::FindQuestion(C.Ids[0]) : nullptr;
-	ShowNotice(Q ? Q->Notice.ToString() : FString(TEXT("Notice.Ability")), Args);
+	ShowNotice(TEXT("Notice.Ability"), Args);
 	Mode->RefreshViewForDev();
 	RefreshPersonPanel(true);
 	return true;
@@ -1985,7 +1980,7 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	if (!PersonPanelData.Actions.IsValidIndex(Index)) { return; }
 	const FXWPanelAction Action = PersonPanelData.Actions[Index];
 	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
-	if (!Action.Ability.IsNone()) { UseAbilityFromUI(Action.Ability, Action.Question, Action.Label); return; }   // 主角能力（C-1d ~ C-1h）
+	if (!Action.Ability.IsNone()) { UseAbilityFromUI(Action.Ability, Action.Label); return; }   // 主角能力（C-1d ~ C-1h）
 	if (Action.bPromote) { OpenPromote(SelectedPerson); return; }   // 晋升弹窗（E-6b）
 	if (Action.bPreach) { OpenPreachConfirm(Action); return; }   // 传教（E-6c1）：先弹确认卡
 	if (Action.bTrial) { OpenTrial(SelectedPerson, Action.Command.Id); return; }   // 闯关弹窗（E-6c2）
@@ -2015,7 +2010,7 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	RefreshPersonPanel(true);
 }
 
-void AXWDemoPlayerController::UseAbilityFromUI(FName AbilityId, FName Question, const FString& Label)
+void AXWDemoPlayerController::UseAbilityFromUI(FName AbilityId, const FString& Label)
 {
 	if (AbilityId == TEXT("Ability.Rewind"))   // 逆流之门·此刻重来：先确认（C-1h）
 	{
@@ -2036,7 +2031,7 @@ void AXWDemoPlayerController::UseAbilityFromUI(FName AbilityId, FName Question, 
 		});
 		return;
 	}
-	BeginAbilityTargeting(AbilityId, Question);   // 主角能力：选目标（C-1d / C-1e）
+	BeginAbilityTargeting(AbilityId);   // 主角能力：选目标（C-1d）
 }
 
 void AXWDemoPlayerController::OpenPreachConfirm(const FXWPanelAction& Action)
@@ -2542,7 +2537,7 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	if (Entry.FocusTile != INDEX_NONE) { FocusCameraOnTile(Entry.FocusTile); return; }   // 区域页「看位置」（E-7a）
 	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
 	if (Entry.ViewPerson.IsSet()) { SelectPerson(Entry.ViewPerson); return; }   // 城里的人：选中、看人物面板（E-6a）
-	if (!Entry.Ability.IsNone() && !Entry.bPlace) { UseAbilityFromUI(Entry.Ability, Entry.Question, Entry.Label); return; }   // 主角在城里时用能力（阶段三验收补）
+	if (!Entry.Ability.IsNone() && !Entry.bPlace) { UseAbilityFromUI(Entry.Ability, Entry.Label); return; }   // 主角在城里时用能力（阶段三验收补）
 	if (Entry.bPlace) { BeginPlacement(Entry); return; }   // 区域、构筑神迹（A-8b）、出城（A-8d）、城出手瞄准（A-8e）：进入选格模式
 	if (!Entry.Confirm.IsEmpty())   // 杀光 / 迁徙：先确认（A-8e，用户定甲）
 	{

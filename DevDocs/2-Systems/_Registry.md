@@ -89,7 +89,7 @@
 | [YOG.Wandering](YOG/游荡.md) | 游荡 | L3 | YOG.OuterGods | XWCore: World/Wandering |  | 删除 | 在跑 |
 | [YOG.YogStart](YOG/犹格开局.md) | 犹格开局 | L3 |  | XWCore: World/YogStart | Params.csv#YogStart | 保留 | 在跑 |
 
-## AGENT · 横3 · 代行者（10）
+## AGENT · 横3 · 代行者（9）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -102,7 +102,6 @@
 | [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable<br>XWCore: World/Mutations | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv<br>Mutations.csv | 重做 | 在跑 |
 | [AGENT.Treasure](AGENT/挖宝.md) | 挖宝 | L3 |  | XWCore: World/Treasure | Params.csv#Treasure | 删除 | 在跑 |
 | [AGENT.Trials](AGENT/神迹闯关.md) | 神迹闯关 | L3 |  | XWCore: World/LandmarkTrials | LandmarkTrialRewards.csv<br>Params.csv#LandmarkTrial | 删除 | 在跑 |
-| [AGENT.Truth](AGENT/真理问答.md) | 真理问答 | L3 | AGENT.Protagonist | XWCore: World/ProtagonistTruth | TruthQuestions.csv | 删除 | 在跑 |
 
 ## OUTER · 竖 · 外神谱系（3）
 

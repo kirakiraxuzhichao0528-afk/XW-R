@@ -3,7 +3,6 @@
 #include "UI/SXWCityPanel.h"
 #include "UI/XWLens.h"
 #include "World/ProtagonistAbilities.h"
-#include "World/ProtagonistTruth.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -369,22 +368,13 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		{
 			if (A.Kind != EAbilityKind::Active || !A.Step.IsEmpty()) { continue; }
 			const FString Why = XWProtagonist::GetNotReadyReason(World, A.Id);
-			auto Add = [&](const FString& Label, FName Question)
-			{
-				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-				E.Page = 2;
-				SetGroup(E, TEXT("Abilities"));
-				E.Label = Label;
-				E.Ability = A.Id;
-				E.Question = Question;
-				E.bEnabled = Why.IsEmpty();
-				E.Reason = Why;
-			};
-			if (A.Id == TEXT("Ability.Truth"))
-			{
-				for (const FTruthQuestionDef& Q : XWTruth::GetQuestions()) { Add(XWText::Fmt(TEXT("CityPanel.TruthQuestion"), TEXT("Question"), FText::FromString(Q.Question)), Q.Id); }
-			}
-			else { Add(A.GetFullName(), NAME_None); }
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
+			E.Page = 2;
+			SetGroup(E, TEXT("Abilities"));
+			E.Label = A.GetFullName();
+			E.Ability = A.Id;
+			E.bEnabled = Why.IsEmpty();
+			E.Reason = Why;
 		}
 	}
 

@@ -2723,9 +2723,7 @@ namespace
 			C.Issuer = Hero;
 			C.Source = ECommandSource::Dev;
 			C.Id = FName(*Args[1]);
-			TArray<FString> Rest(Args);
-			if (Rest.Num() >= 3 && Rest[2].StartsWith(TEXT("Truth."))) { C.Ids.Add(FName(*Rest[2])); Rest.RemoveAt(2); }   // 有问必答：XW.Protagonist 用 Ability.Truth Truth.Land 10 12（C-1e）
-			const TArray<FString>& Args2 = Rest;
+			const TArray<FString>& Args2 = Args;
 			if (Args2.Num() >= 4 && Args2[2].IsNumeric()) { C.Tile = World.GetGrid().ToIndex(FHexOffset(FCString::Atoi(*Args2[2]), FCString::Atoi(*Args2[3]))); }
 			else if (Args2.Num() >= 3)
 			{

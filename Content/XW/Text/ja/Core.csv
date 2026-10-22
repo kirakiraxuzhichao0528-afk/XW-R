@@ -60,7 +60,6 @@ Ability.NoDecisions,最近は命令を出していない
 Ability.NoDirections,方針は定めていない
 Ability.NoGovernor,その都市には城主がいない
 Ability.NoMemories,決まりどおりに動くだけで、心の声はない
-Ability.NoQuestion,何を問う？
 Ability.NoTarget,その人はいない
 Ability.NoTarget2,人か、他国の都市を一つ選ぶ
 Ability.NoTarget3,見えている人か、自国の都市にいる人を選ぶ
@@ -521,49 +520,6 @@ Treasure.Pass,成功
 Treasure.Passed,成功した
 Trial.NoRewardTable,この時代には報酬表がない
 Trial.RewardBlueprint," 図面「{Name}」"
-Truth.AllMemories,\n\nすべての心の声：\n
-Truth.Attribute,{Sep}{Name} {Value}（成長 {Growth}）
-Truth.Away,\n外に出している人：\n
-Truth.Building,\n各都市の建設：\n
-Truth.Empty,空
-Truth.Equipment,\n装備：
-Truth.Experience,\n経歴：
-Truth.FutureDowned,"  「{Name}」（{Civ}）が倒れている。{Turns} ターン以内に誰も救わなければ死ぬ\n"
-Truth.FutureGod,"  外なる神「{God}」は約 {Turns} ターン後に降り立つ\n"
-Truth.FutureHead,この先 2 ターン：\n
-Truth.FutureNest,"  {Tile} の巣は {Turns} ターン以内に怪物を放つ\n"
-Truth.FutureNothing,この先 2 ターン、大きな出来事は見えない
-Truth.FutureResearch,"  「{Civ}」は約 {Turns} ターンで「{Node}」の研究を終える\n"
-Truth.FutureUnrest,"  「{City}」の信仰の動揺は {Turns} ターン後に期限を迎え、誰も命じなければ移住扱いで持ち主が替わる\n"
-Truth.FutureWonder,"  「{City}」の{Item}は約 {Turns} ターンで完成する\n"
-Truth.JobCity," →「{City}」"
-Truth.KingMemories,\n\n王の心の声：\n
-Truth.Land,{Center} を中心に半径 {Radius} マス：\n\n資源：\n{Resources}\n宝の地点：\n{Treasures}\n神跡：\n{Marvels}
-Truth.LandMarvel,"  {Tile} 神跡「{Name}」\n"
-Truth.LandResource,"  {Tile} {Resource}（{Class}）\n"
-Truth.LandTreasure,"  {Tile} {Kind}{Revealed}\n"
-Truth.Line,"  「{Name}」{What}\n"
-Truth.MemoryReason,。理由：{Reason}
-Truth.MemoryThought,。胸の内：「{Thought}」
-Truth.MemoryTurn,"  第 {Turn} ターン：{Did}"
-Truth.NoCiv,文明なし
-Truth.NoDirection,方針は定めていない
-Truth.NoKing,"  王は空位\n"
-Truth.NoMemories,"  決まりどおりに動くだけで、心の声はない\n"
-Truth.None,"  なし\n"
-Truth.NoneYet,まだない
-Truth.NotResearching,研究していない
-Truth.NothingBuilt,何も建設していない
-Truth.PlansHead,「{Civ}」\n\n方針：
-Truth.Producing,{Item}（{Done} / {Cost}）
-Truth.Relation,"  「{Civ}」{State} · 関係値 {Opinion}（{Level}）\n"
-Truth.ResearchTree,{Sep}{Tree}：{Node}
-Truth.Researching,\n研究中：
-Truth.Revealed,（明らかになった）
-Truth.SkillSlot,{Sep}枠 {Slot} {Skill}
-Truth.Skills,\n術式：
-Truth.TowardOthers,\n\n各国への態度：\n
-Truth.WhoHead,「{Name}」· {Civ} · {Gender} · {Age} 歳 · {Rank}\n神性 {Divinity} / {Ceiling} · 理性容量 {Reason}\n\n四能力：
 Wonder.Failed,{Name}は完成しなかった（{Reason}）
 Wonder.Lost,{Name}を先に取られた
 Work.Center,内郭は耕す必要がない

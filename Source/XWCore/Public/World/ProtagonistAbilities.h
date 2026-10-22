@@ -89,7 +89,7 @@ namespace XWProtagonist
 	 * 选目标时能点的格（界面用）：看人 = 看得见的人、本国在地图上的人、认识的别国城的市中心；看文明 = 认识的别国城的市中心；
 	 * bOutAnyTile = 全图任意一格（天穹之瞳、有问必答「那片土地」）。Question = 有问必答问哪一问（C-1e）。两样都空 = 不用选目标
 	 */
-	XWCORE_API void GetTargetTiles(const FXWWorld& World, FName AbilityId, FName Question, TArray<int32>& OutTiles, bool& bOutAnyTile);
+	XWCORE_API void GetTargetTiles(const FXWWorld& World, FName AbilityId, TArray<int32>& OutTiles, bool& bOutAnyTile);
 
 	/** 回合结算：到期的情报授予收回（心渊洞照对文明，C-1d）；记主角现在这一格；关满的人放出来（逐出此界，C-1g） */
 	XWCORE_API void TickTurn(FXWWorld& World);

@@ -27,8 +27,6 @@ struct FXWPanelAction
 	bool bAimAttack = false;
 	/** 主角的主动能力（C-1d）：点了进选目标模式 */
 	FName Ability;
-	/** 有问必答问哪一问（C-1e） */
-	FName Question;
 	/** 城里的人「出城」（E-6a）：点了照城市面板的出城走（选格模式） */
 	bool bLeaveCity = false;
 	/** 「晋升…」（E-6b）：点了打开晋升弹窗 */

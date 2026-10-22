@@ -40,11 +40,10 @@
 - [YOG.OuterGods](YOG/外神.md) 外神 · 在跑
 - [YOG.Religion](YOG/宗教体制.md) 教会 · 部分
 
-## 删除（9）
+## 删除（8）
 
 - [AGENT.Treasure](AGENT/挖宝.md) 挖宝 · 在跑
 - [AGENT.Trials](AGENT/神迹闯关.md) 神迹闯关 · 在跑
-- [AGENT.Truth](AGENT/真理问答.md) 真理问答 · 在跑
 - [BASE.Newspaper](BASE/报纸.md) 报纸 · 在跑
 - [BASE.Persona](BASE/人格对抗.md) 人格对抗 · 部分
 - [LAND.Appeal](LAND/魅力.md) 魅力 · 在跑

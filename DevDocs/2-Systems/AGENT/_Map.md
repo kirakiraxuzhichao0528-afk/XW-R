@@ -10,10 +10,7 @@ flowchart LR
   AGENT_Equipment["装备与打造<br/>AGENT.Equipment"]
   AGENT_Exploration["探索<br/>AGENT.Exploration"]
   AGENT_Obedience["听令<br/>AGENT.Obedience"]
-  subgraph G_AGENT_Protagonist["主角能力"]
-    AGENT_Protagonist["主角能力<br/>AGENT.Protagonist"]
-    AGENT_Truth["真理问答<br/>AGENT.Truth"]
-  end
+  AGENT_Protagonist["主角能力<br/>AGENT.Protagonist"]
   AGENT_Rituals["仪式献祭<br/>AGENT.Rituals"]
   AGENT_Sequence["序列与晋升<br/>AGENT.Sequence"]
   AGENT_Treasure["挖宝<br/>AGENT.Treasure"]
@@ -27,5 +24,4 @@ flowchart LR
   class AGENT_Sequence redo
   class AGENT_Treasure drop
   class AGENT_Trials drop
-  class AGENT_Truth drop
 ```

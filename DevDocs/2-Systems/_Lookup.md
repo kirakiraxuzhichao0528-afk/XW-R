@@ -242,7 +242,6 @@
 | `XWCore:World/ProjectTypes` | [LAND.Projects](LAND/区域项目.md) |
 | `XWCore:World/Projects` | [LAND.Projects](LAND/区域项目.md) |
 | `XWCore:World/ProtagonistAbilities` | [AGENT.Protagonist](AGENT/主角能力.md) |
-| `XWCore:World/ProtagonistTruth` | [AGENT.Truth](AGENT/真理问答.md) |
 | `XWCore:World/ReasonPool` | [YOG.Reason](YOG/理性池.md) |
 | `XWCore:World/Regime` | [LAND.Government](LAND/政体.md) |
 | `XWCore:World/RegimeTypes` | [LAND.Government](LAND/政体.md) |
@@ -362,7 +361,6 @@
 | `Data/SkillEffects.json` | [OUTER.Skills](OUTER/术式.md) |
 | `Data/SocialRules.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/Statuses.csv` | [BASE.Effects](BASE/效果.md) |
-| `Data/TruthQuestions.csv` | [AGENT.Truth](AGENT/真理问答.md) |
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](BASE/人际.md) |
 | `Data/UnlockTexts.csv` | [LAND.Progress](LAND/星位图.md) |

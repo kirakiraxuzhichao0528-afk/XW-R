@@ -52,38 +52,6 @@
         }
       ]
     },
-    "Notice.Truth.Land": {
-      "Title": "問えば答える：あの土地の下に何が眠るか",
-      "Pages": [
-        {
-          "Text": "ヨグ：「（仮）土地は埋められたものをひとつ残らず覚えている。」\n\n{Other}"
-        }
-      ]
-    },
-    "Notice.Truth.Who": {
-      "Title": "問えば答える：その者は誰か",
-      "Pages": [
-        {
-          "Text": "ヨグ：「（仮）その者の一瞬一瞬を、門は見ている。」\n\n{Other}"
-        }
-      ]
-    },
-    "Notice.Truth.Plans": {
-      "Title": "問えば答える：彼らは何をもくろむか",
-      "Pages": [
-        {
-          "Text": "ヨグ：「（仮）彼らがまだ口にしていないことを、門はすでに聞いている。」\n\n{Other}"
-        }
-      ]
-    },
-    "Notice.Truth.Future": {
-      "Title": "問えば答える：この先何が起こるか",
-      "Pages": [
-        {
-          "Text": "ヨグ：「（仮）過去も現在も未来も、門の向こうでは同じひとつのことだ。」\n\n{Other}"
-        }
-      ]
-    },
     "Notice.Ability": {
       "Title": "{Subject}",
       "Pages": [

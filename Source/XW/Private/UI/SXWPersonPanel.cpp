@@ -28,7 +28,6 @@
 #include "World/MoveOrders.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ProtagonistAbilities.h"
-#include "World/ProtagonistTruth.h"
 #include "World/Rules.h"
 #include "UI/SXWPromotePanel.h"
 #include "UI/SXWTrialPanel.h"
@@ -153,19 +152,6 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		{
 			if (A.Kind != EAbilityKind::Active || !A.Step.IsEmpty()) { continue; }
 			const FString Why = XWProtagonist::GetNotReadyReason(World, A.Id);
-			if (A.Id == TEXT("Ability.Truth"))   // 有问必答：一问一个按钮（C-1e）
-			{
-				for (const FTruthQuestionDef& Q : XWTruth::GetQuestions())
-				{
-					FXWPanelAction& Act = Out.Actions.AddDefaulted_GetRef();
-					Act.Label = XWText::Fmt(TEXT("CityPanel.TruthQuestion"), TEXT("Question"), FText::FromString(Q.Question));
-					Act.Ability = A.Id;
-					Act.Question = Q.Id;
-					Act.Reason = Why;
-					Act.bEnabled = Why.IsEmpty();
-				}
-				continue;
-			}
 			FXWPanelAction& Act = Out.Actions.AddDefaulted_GetRef();
 			Act.Label = A.GetFullName();
 			Act.Ability = A.Id;
