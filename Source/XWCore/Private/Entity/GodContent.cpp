@@ -144,17 +144,6 @@ const TArray<FPathwayDef>& GetPathways()
 			return S;
 		};
 
-		// --- ⭐ 造一条词条 ---------------------------------------------------
-		auto Entry = [](const TCHAR* Name, const TCHAR* Effect,
-			EScalingAttribute Scaling = EScalingAttribute::None) -> FMutationEntry
-		{
-			FMutationEntry E;
-			E.Name = Name;
-			E.Effect = Effect;
-			E.ScalingAttribute = Scaling;
-			return E;
-		};
-
 		// --- ⭐⭐ 开一条途径 --------------------------------------------------
 		//
 		//   ⚠️ 称号**不在这里一个一个写** —— ⭐ 只填三个字段，
@@ -252,35 +241,6 @@ const TArray<FPathwayDef>& GetPathways()
 				Recast(EOpTarget::Self, TEXT("RandomActiveOnField"), EOpFlags::IgnoreRange),
 			};
 
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Yog.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Yog.Saint1.Name")), XWText::Ptr(TEXT("God.Yog.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Yog.Saint2.Name")),
-				XWText::Ptr(TEXT("God.Yog.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Yog.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Yog.Saint3.Effect")),
-				EScalingAttribute::Intelligence);
-
-			// ⭐ 翻成指令（R24）。⚠️ 与上面每条 `Effect` 原文并排读。
-			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Intelligence"), +0.25f),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			// ⭐⭐ `IgnoreAttribute` 的**第一个使用者** —— R23 时它还是零调用。
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(IgnoreAttribute(EOpTarget::Self, TEXT("Intelligence"), 0.10f,
-									 EDamageFilter::Strategy),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			// ⚠️ 「我方对其的首次攻击无视规避」用一个**标记状态**表达 ——
-			//    ⭐ 规则写在状态定义里，⏳ 而那张「状态定义表」还没建。
-			D.SaintMutation.Entries[2].Ops = {
-				Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin,
-				{
-					ModifyDamageDealt(EOpTarget::EnemySingle, -0.20f),
-					ApplyStatus(EOpTarget::EnemySingle, TEXT("Mark.Exposed"), 0.0f, 1),
-				}),
-			};
-
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Yog.Mythic.Name"));
 			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Yog.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.10f;
@@ -337,31 +297,6 @@ const TArray<FPathwayDef>& GetPathways()
 				ApplyStatus(EOpTarget::EnemyGroup, TEXT("ControlGroup.StunBerserkDisarmSilence"), 0.0f, 2),
 			};
 
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Slumber.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Slumber.Saint1.Name")), XWText::Ptr(TEXT("God.Slumber.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Slumber.Saint2.Name")), XWText::Ptr(TEXT("God.Slumber.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Slumber.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Slumber.Saint3.Effect")),
-				EScalingAttribute::Intelligence);
-
-			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyDamageTaken(EOpTarget::Self, -0.10f, EDamageFilter::Strategy),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Intelligence"), +0.25f),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			{
-				FEffectOp Bleed = Damage(EOpTarget::EnemySingle, 0.05f);
-				Bleed.Source = EMagnitudeSource::PercentOfMaxTroops;
-				Bleed = If(Bleed, EOpCondition::TargetHasStatus, 0.0f, TEXT("ControlGroup.Any"));
-
-				D.SaintMutation.Entries[2].Ops = {
-					Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin, { Bleed }),
-				};
-			}
-
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Slumber.Mythic.Name"));
 			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Slumber.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.08f;
@@ -405,33 +340,6 @@ const TArray<FPathwayDef>& GetPathways()
 				Damage(EOpTarget::EnemySingle, 1.50f, 2, EOpFlags::IndependentTargets),
 				Flag(Stacks(ModifyDamageTaken(EOpTarget::AttackTarget, +0.20f), 3),
 					 EOpFlags::PersistToEnd),
-			};
-
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Yellow.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Yellow.Saint1.Name")),
-				XWText::Ptr(TEXT("God.Yellow.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Yellow.Saint2.Name")), XWText::Ptr(TEXT("God.Yellow.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Yellow.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Yellow.Saint3.Effect")));
-
-			// ⚠️ 「主动**及**追击」是**两个**过滤器 —— ⭐ 条件不做「或」，
-			//    所以**拆成两条 op**（模板 §1.2b 之外的那条同样规矩）。
-			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyDamageDealt(EOpTarget::Self, +0.10f, EDamageFilter::ActiveSkill),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-				Flag(ModifyDamageDealt(EOpTarget::Self, +0.10f, EDamageFilter::PursuitSkill),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Strength"), +0.20f),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			// ⭐ 「叠印」—— ⚠️ 目标是**被打的那一个**（`TriggerTarget`），不是来源。
-			D.SaintMutation.Entries[2].Ops = {
-				Trigger(EOpTarget::Self, (uint8)EBattleEvent::DamageApplied,
-					{ Flag(Stacks(ModifyDamageTaken(EOpTarget::TriggerTarget, +0.03f), 8),
-						   EOpFlags::PersistToEnd) },
-					ETriggerCountUnit::PerHitTarget),
 			};
 
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Yellow.Mythic.Name"));
@@ -489,32 +397,6 @@ const TArray<FPathwayDef>& GetPathways()
 					 EOpFlags::IsStrategy | EOpFlags::PersistToEnd),
 			};
 
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Deep.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Deep.Saint1.Name")), XWText::Ptr(TEXT("God.Deep.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Deep.Saint2.Name")), XWText::Ptr(TEXT("God.Deep.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Deep.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Deep.Saint3.Effect")));
-
-			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Endurance"), +0.25f),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			// ⭐⭐ `ModifyHealingTaken` 的**唯一使用者** —— R24 为它加的动词。
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyHealingTaken(EOpTarget::Self, +0.25f),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			// ⭐⭐ `PerTroopsLostStep` 的**唯一使用者**：每低 10% → +6%，最多 5 层。
-			D.SaintMutation.Entries[2].Ops = {
-				Flag(GrowByTroops(ModifyDamageDealt(EOpTarget::Self, 0.0f), 0.10f, +0.06f, 5),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-
-			// ⭐ 用户 2026-09-20 定「可以给」回复。
-			// ⚠️⚠️ 但消耗**必须抬到 15%** —— 回 10% 烧 8% 的话净收益为正，
-			//    ⭐⭐ **代价就不成其为代价**，这个形态会变成「开着不下线」。
-			//    ⭐ 15% 之后净 -5%/回合，它仍是九条里**撑得最久**的那一个 ——
-			//       正合达贡：不是打得猛，是**泡得久**。
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Deep.Mythic.Name"));
 			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Deep.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.15f;
@@ -569,27 +451,6 @@ const TArray<FPathwayDef>& GetPathways()
 				If(If(Damage(EOpTarget::EnemyBack, 1.60f),
 					  EOpCondition::RoundAtLeast, 4.0f),
 				   EOpCondition::Chance, 0.50f),
-			};
-
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Wind.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Wind.Saint1.Name")), XWText::Ptr(TEXT("God.Wind.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Wind.Saint2.Name")), XWText::Ptr(TEXT("God.Wind.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Wind.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Wind.Saint3.Effect")));
-
-			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Agility"), +0.25f),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyRange(EOpTarget::Self, +1, TEXT("AttackRange")),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			D.SaintMutation.Entries[2].Ops = {
-				If(Trigger(EOpTarget::Self, (uint8)EBattleEvent::ActorTurnBegin,
-						   { ExtraAction(EOpTarget::Self, 1, TEXT("FullTurn")) },
-						   ETriggerCountUnit::PerAction),
-				   EOpCondition::AttributeHighest, 0.0f, TEXT("Agility")),
 			};
 
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Wind.Mythic.Name"));
@@ -650,37 +511,6 @@ const TArray<FPathwayDef>& GetPathways()
 				   EOpCondition::TargetHasStatus, 0.0f, TEXT("Burn.Ember")),
 			};
 
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Ember.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Ember.Saint1.Name")), XWText::Ptr(TEXT("God.Ember.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Ember.Saint2.Name")),
-				XWText::Ptr(TEXT("God.Ember.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Ember.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Ember.Saint3.Effect")));
-
-			// ⚠️ 「燃烧」比 `DamageOverTime` 窄 —— ⭐ 用 `Filter` 定大类、`Tag` 收窄。
-			{
-				FEffectOp Burn = ModifyDamageDealt(EOpTarget::Self, +0.20f,
-												   EDamageFilter::DamageOverTime);
-				Burn.Tag = TEXT("Burn");
-				D.SaintMutation.Entries[0].Ops = {
-					Flag(Burn, EOpFlags::PersistToEnd | EOpFlags::Beneficial) };
-			}
-			// ⭐ 这一条正好**就是** `DamageOverTime` 那一整类，不用收窄。
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyDamageDealt(EOpTarget::Self, +0.10f, EDamageFilter::DamageOverTime),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			// ⭐ 「每回合首次」→ 计数单位 `PerRound`
-			{
-				FEffectOp Back = Trigger(EOpTarget::Self,
-					(uint8)EBattleEvent::DamageApplied,
-					{ Heal(EOpTarget::Self, 1.20f) },
-					ETriggerCountUnit::PerRound);
-				Back.Filter = EDamageFilter::DamageOverTime;
-				Back.Tag = TEXT("Burn");
-				D.SaintMutation.Entries[2].Ops = { Back };
-			}
-
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Ember.Mythic.Name"));
 			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Ember.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.10f;
@@ -729,27 +559,6 @@ const TArray<FPathwayDef>& GetPathways()
 				ApplyStatus(EOpTarget::EnemyGroup, TEXT("Silence"), 0.0f, 1),
 			};
 
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Torpor.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Torpor.Saint1.Name")), XWText::Ptr(TEXT("God.Torpor.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Torpor.Saint2.Name")), XWText::Ptr(TEXT("God.Torpor.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Torpor.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Torpor.Saint3.Effect")));
-
-			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyDamageTaken(EOpTarget::Self, -0.15f, EDamageFilter::BasicAttack),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(If(ModifyDamageTaken(EOpTarget::Self, -0.15f),
-						EOpCondition::SelfHasStatus, 0.0f, TEXT("ControlGroup.Any")),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			// ⭐⭐ `ModifyStatusDuration` 的**唯一使用者** —— R24 为它加的动词。
-			D.SaintMutation.Entries[2].Ops = {
-				Flag(ModifyStatusDuration(EOpTarget::Self, +1, TEXT("ControlGroup.Any")),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Torpor.Mythic.Name"));
 			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Torpor.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.12f;
@@ -794,32 +603,6 @@ const TArray<FPathwayDef>& GetPathways()
 				RemoveStatus(EOpTarget::AllyGroup, TEXT("Harmful")),
 				ApplyStatus(EOpTarget::AllyGroup, TEXT("Dodge"), 0.0f, 2),
 			};
-
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Scale.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Scale.Saint1.Name")), XWText::Ptr(TEXT("God.Scale.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Scale.Saint2.Name")), XWText::Ptr(TEXT("God.Scale.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Scale.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Scale.Saint3.Effect")));
-
-			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyDamageTaken(EOpTarget::Self, -0.10f, EDamageFilter::All),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyDamageTaken(EOpTarget::Self, -0.15f, EDamageFilter::ActiveSkill),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			{
-				FEffectOp Back = Heal(EOpTarget::Self, 0.25f);
-				Back.Source = EMagnitudeSource::PercentOfMaxTroops;
-
-				FEffectOp Shed = Trigger(EOpTarget::Self,
-					(uint8)EBattleEvent::DamageApplied,
-					{ RemoveStatus(EOpTarget::Self, TEXT("Harmful")), Back });
-				Shed = If(Shed, EOpCondition::TroopsBelowRatio, 0.30f);
-
-				D.SaintMutation.Entries[2].Ops = { Flag(Shed, EOpFlags::OncePerBattle) };
-			}
 
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Scale.Mythic.Name"));
 			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Scale.Mythic.Effect"));
@@ -879,28 +662,6 @@ const TArray<FPathwayDef>& GetPathways()
 				};
 			}
 
-			D.SaintMutation.Name = XWText::Ptr(TEXT("God.Gaze.Saint.Name"));
-			D.SaintMutation.Entries[0] = Entry(XWText::Ptr(TEXT("God.Gaze.Saint1.Name")), XWText::Ptr(TEXT("God.Gaze.Saint1.Effect")));
-			D.SaintMutation.Entries[1] = Entry(XWText::Ptr(TEXT("God.Gaze.Saint2.Name")), XWText::Ptr(TEXT("God.Gaze.Saint2.Effect")));
-			D.SaintMutation.Entries[2] = Entry(XWText::Ptr(TEXT("God.Gaze.Saint3.Name")),
-				XWText::Ptr(TEXT("God.Gaze.Saint3.Effect")));
-
-			D.SaintMutation.Entries[0].Ops = {
-				Flag(ModifyAttribute(EOpTarget::Self, TEXT("Intelligence"), +0.20f),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			D.SaintMutation.Entries[1].Ops = {
-				Flag(ModifyDamageTaken(EOpTarget::Self, -0.10f, EDamageFilter::Strategy),
-					 EOpFlags::PersistToEnd | EOpFlags::Beneficial),
-			};
-			// ⚠️ 「敏捷**视为** 0」是赋值不是增减 —— ⭐ 又一处 `SetInsteadOfAdd`
-			D.SaintMutation.Entries[2].Ops = {
-				Trigger(EOpTarget::Self, (uint8)EBattleEvent::RoundBegin,
-					{ Flag(ModifyAttribute(EOpTarget::EnemySingle, TEXT("Agility"), 0.0f,
-										   EMagnitudeSource::Literal),
-						   EOpFlags::SetInsteadOfAdd) }),
-			};
-
 			D.MythicForm.Name = XWText::Ptr(TEXT("God.Gaze.Mythic.Name"));
 			D.MythicForm.Effect = XWText::Ptr(TEXT("God.Gaze.Mythic.Effect"));
 			D.MythicForm.DivinityUpkeepRatio = 0.10f;
@@ -940,16 +701,7 @@ const TArray<FPathwayDef>& GetPathways()
 				TEXT("pathway %s main skill \"%s\" has bad ops: %s"),
 				*Def.Id.ToString(), *Def.SignatureSkill.Name, *Why);
 
-			// ⭐ R24 起异化与神话形态也翻成了指令，⚠️ 一并校验 ——
-			//    不校验的话，那 36 条就是「写了但没人检查」的数据。
-			for (int32 E = 0; E < 3; ++E)
-			{
-				checkf(ValidateEffectOps(Def.SaintMutation.Entries[E].Ops, Why),
-					TEXT("pathway %s mutation \"%s\" entry %d \"%s\" has bad ops: %s"),
-					*Def.Id.ToString(), *Def.SaintMutation.Name, E,
-					*Def.SaintMutation.Entries[E].Name, *Why);
-			}
-
+			// 神话形态也翻成了指令，一并校验（天使的异化 6d 起是数据表 `Mutations.csv`，词条在 `SkillEffects.json`）
 			checkf(ValidateEffectOps(Def.MythicForm.Ops, Why),
 				TEXT("pathway %s mythic form \"%s\" has bad ops: %s"),
 				*Def.Id.ToString(), *Def.MythicForm.Name, *Why);
@@ -968,10 +720,6 @@ const TArray<FPathwayDef>& GetPathways()
 
 			CheckTags(Def.SignatureSkill.Ops, TEXT("signature"));
 			CheckTags(Def.MythicForm.Ops,     TEXT("mythic form"));
-			for (int32 E = 0; E < 3; ++E)
-			{
-				CheckTags(Def.SaintMutation.Entries[E].Ops, TEXT("mutation entry"));
-			}
 		}
 
 		return Out;

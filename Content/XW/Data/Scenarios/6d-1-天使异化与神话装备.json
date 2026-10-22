@@ -1,0 +1,298 @@
+{
+ "Name": "6d-1 天使异化与神话装备（第 6 步 6d / 6g，用户 2026-10-22 同意加）：沉城建成金字塔后，主教沉甲吃两件完美安抚物晋升天使，绑上金字塔，身上长出克苏鲁的异化「第三睑」——两条词条（被控制时受伤 −8%、策略伤害无视目标 10% 智力）、人的效果智力 +9.9、耐力 +7.9；最后改信掉回司祭，异化与四维加成都没了（城里信仰随之翻转，放在最后）。另一头工匠区铁匠铺有铁匠在岗，用传说风絮 + 神话土心打匕首：品级神话，敏捷 3 × 3.285 = 9.9、力量 2.4 × 3.285 = 7.9（没有熟手、没有精工坊，不加铁匠加成），抽到两条词条（二级、三级各一），毛皮扣光、土心用掉",
+ "Systems": [
+  "AGENT.Sequence",
+  "AGENT.Equipment",
+  "OUTER.Wonders"
+ ],
+ "Civs": 2,
+ "CivGods": {
+  "0": "Path.Slumber",
+  "1": "Path.Yellow"
+ },
+ "CivSetup": [
+  {
+   "Civ": 0,
+   "Unlock": [
+    "Civic.MilitaryTradition",
+    "Tech.BronzeWorking"
+   ]
+  }
+ ],
+ "Cities": [
+  {
+   "Name": "沉城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "沉王",
+   "Civ": 0,
+   "InCity": "沉城"
+  },
+  {
+   "Id": "沉匠",
+   "Civ": 0,
+   "InCity": "沉城"
+  },
+  {
+   "Id": "沉甲",
+   "Civ": 0,
+   "Attr": {
+    "Strength": 12,
+    "Endurance": 12,
+    "Intelligence": 12,
+    "Agility": 10
+   },
+   "Rank": "Bishop",
+   "Divinity": 1500,
+   "Capacity": 2000,
+   "InCity": "沉城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "沉城",
+   "Who": "沉王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "District",
+   "City": "沉城",
+   "Type": "Workshop",
+   "Tile": [
+    3,
+    5
+   ]
+  },
+  {
+   "Do": "Building",
+   "City": "沉城",
+   "Building": "Smithy"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "沉匠",
+   "Verb": "Specialist",
+   "City": "沉城",
+   "Tile": [
+    3,
+    5
+   ]
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 500
+  },
+  {
+   "Do": "SetStock",
+   "Civ": 0,
+   "Resource": "Iron",
+   "Value": 6
+  },
+  {
+   "Do": "SetStock",
+   "Civ": 0,
+   "Resource": "Lux.Furs",
+   "Value": 2
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "Balm.Windfluff",
+   "Tier": "Legendary",
+   "Id": "风"
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "Balm.Earthcore",
+   "Tier": "Mythic",
+   "Id": "土"
+  },
+  {
+   "Do": "Cmd",
+   "Who": "沉王",
+   "Verb": "StartProject",
+   "City": "沉城",
+   "Id": "Craft",
+   "Ids": [
+    "Dagger",
+    "Lux.Furs"
+   ],
+   "Items": [
+    "风",
+    "土"
+   ]
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Stock",
+   "Civ": 0,
+   "Resource": "Lux.Furs",
+   "Is": 0
+  },
+  {
+   "Check": "VaultAppeasements",
+   "Civ": 0,
+   "Kind": "Balm.Earthcore",
+   "Is": 0
+  },
+  {
+   "Check": "VaultEquipment",
+   "Civ": 0,
+   "Def": "Dagger",
+   "Tier": "Mythic",
+   "Affixes": 2,
+   "Bonus": {
+    "Agility": 9.9,
+    "Strength": 7.9
+   }
+  },
+  {
+   "Do": "Terrain",
+   "Tile": [
+    6,
+    5
+   ],
+   "Terrain": "Desert",
+   "Elevation": "Flat"
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "Balm.Dreamresin",
+   "Tier": "Perfect",
+   "Id": "梦"
+  },
+  {
+   "Do": "GiveAppeasement",
+   "Civ": 0,
+   "Kind": "Balm.Coraltear",
+   "Tier": "Perfect",
+   "Id": "珊"
+  },
+  {
+   "Do": "Promote",
+   "Who": "沉甲",
+   "City": "沉城",
+   "Appeasements": [
+    "梦",
+    "珊"
+   ],
+   "Expect": "NoWonder"
+  },
+  {
+   "Do": "Wonder",
+   "City": "沉城",
+   "Id": "Pyramids",
+   "Tile": [
+    6,
+    5
+   ]
+  },
+  {
+   "Do": "Promote",
+   "Who": "沉甲",
+   "City": "沉城",
+   "Appeasements": [
+    "梦",
+    "珊"
+   ],
+   "Expect": "Ok"
+  },
+  {
+   "Check": "Rank",
+   "Who": "沉甲",
+   "Rank": "Angel"
+  },
+  {
+   "Check": "Affixes",
+   "Who": "沉甲",
+   "From": "Mutation",
+   "Is": [
+    "Affix.TakenControlled",
+    "Affix.PierceIntelligence"
+   ]
+  },
+  {
+   "Check": "PersonModifier",
+   "Who": "沉甲",
+   "Effect": "Attr.Intelligence",
+   "Flat": 9.9
+  },
+  {
+   "Check": "PersonModifier",
+   "Who": "沉甲",
+   "Effect": "Attr.Endurance",
+   "Flat": 7.9
+  },
+  {
+   "Check": "Conservation"
+  },
+  {
+   "Do": "SetFaith",
+   "Who": "沉甲",
+   "Civ": 1
+  },
+  {
+   "Check": "Rank",
+   "Who": "沉甲",
+   "Rank": "Priest"
+  },
+  {
+   "Check": "Affixes",
+   "Who": "沉甲",
+   "From": "Mutation",
+   "Is": []
+  },
+  {
+   "Check": "PersonModifier",
+   "Who": "沉甲",
+   "Effect": "Attr.Intelligence",
+   "Flat": 0
+  }
+ ]
+}

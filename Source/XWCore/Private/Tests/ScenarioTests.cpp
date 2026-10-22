@@ -55,6 +55,7 @@
 #include "World/CityGrowth.h"
 #include "World/Items.h"
 #include "World/EquipmentTypes.h"
+#include "World/Wonders.h"
 #include "World/Equipping.h"
 #include "World/SkillSlots.h"
 #include "World/SignatureSkills.h"
@@ -1417,6 +1418,79 @@ namespace XWScenario
 	}
 
 
+	/** 第 6 步 6d / 6g 加的步骤（构筑神迹当场建成、人身上的词条、人的效果、首都库的装备）；认领了返回 true */
+	bool RunGearStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (Do == TEXT("Wonder"))
+		{
+			// 当场建成一座构筑神迹（第 6 步 6d）：{"Do":"Wonder","City":"甲城","Id":"Pyramids","Tile":[列,行],"Expect":"Ok"}；照常查位置、途径、时代
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City) { Run.Fail(Index, TEXT("no such city in Wonder")); return true; }
+			const EWonderResult Got = XWWonder::BuildNow(Run.World, *City, FName(*S.GetStringField(TEXT("Id"))), TileAt(Run, S, TEXT("Tile")));
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			if (Want == TEXT("Ok") ? Got != EWonderResult::Ok : Got == EWonderResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("wonder expected %s, got %d"), *Want, (int32)Got)); }
+		}
+		else if (Check == TEXT("Affixes"))
+		{
+			// 人身上的词条（装备 6g-2、异化 6d）：{"Check":"Affixes","Who":"甲","From":"Mutation"|"Gear","Is":["Affix.X",…]}，顺序要一样，空数组 = 没有
+			const FPerson* P = Run.Person(Who);
+			if (!P) { Run.Fail(Index, TEXT("person is gone")); return true; }
+			const TArray<FName>& Got = S.GetStringField(TEXT("From")) == TEXT("Gear") ? P->GearAffixes : P->MutationAffixes;
+			TArray<FName> Want;
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (S.TryGetArrayField(TEXT("Is"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { Want.Add(FName(*V->AsString())); } }
+			if (Got != Want)
+			{
+				TArray<FString> G;
+				for (FName N : Got) { G.Add(N.ToString()); }
+				Run.Fail(Index, FString::Printf(TEXT("%s affixes are [%s]"), *Who, *FString::Join(G, TEXT(", "))));
+			}
+		}
+		else if (Check == TEXT("PersonModifier"))
+		{
+			// 一个人某项人的效果合起来的点数（异化的四维，6d）：{"Check":"PersonModifier","Who":"甲","Effect":"Attr.Intelligence","Flat":9.9}，±0.001
+			const FPerson* P = Run.Person(Who);
+			if (!P) { Run.Fail(Index, TEXT("person is gone")); return true; }
+			const float Got = XWModifiers::Get(Run.World, FModifierTarget::OfPerson(Run.Get(Who)), FName(*S.GetStringField(TEXT("Effect")))).Flat;
+			const float Want = (float)S.GetNumberField(TEXT("Flat"));
+			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s %s flat expected %.2f, got %.2f"), *Who, *S.GetStringField(TEXT("Effect")), Want, Got)); }
+		}
+		else if (Check == TEXT("VaultEquipment"))
+		{
+			// 首都库里的装备（6g）：{"Check":"VaultEquipment","Civ":0,"Def":"Dagger","Tier":"Mythic","Affixes":2,"Bonus":{"Agility":9.9}}，找一件对得上的
+			int32 CivIndex = 0;
+			S.TryGetNumberField(TEXT("Civ"), CivIndex);
+			const FCityHandle Capital = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetCities().GetCapitalOf(Run.CivList[CivIndex]) : FCityHandle();
+			EGearTier Tier = EGearTier::Common;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Tier")), &GetGearTierId, Tier)) { Run.Fail(Index, TEXT("unknown gear tier")); return true; }
+			const FName Def(*S.GetStringField(TEXT("Def")));
+			int32 WantAffixes = -1;
+			S.TryGetNumberField(TEXT("Affixes"), WantAffixes);
+			const TSharedPtr<FJsonObject>* Bonus = nullptr;
+			S.TryGetObjectField(TEXT("Bonus"), Bonus);
+			TArray<FItemHandle> Stock;
+			if (Capital.IsSet()) { XWItems::GetStoredIn(Run.World, Capital, Stock); }
+			FString Seen;
+			const bool bFound = Stock.ContainsByPredicate([&](FItemHandle H)
+			{
+				const FItemInstance* It = Run.World.Items.Find(H);
+				if (!It || It->DefId != Def) { return false; }
+				Seen += FString::Printf(TEXT(" [tier %d, affixes %d]"), (int32)It->Tier, It->Affixes.Num());
+				if (It->Tier != (uint8)Tier || (WantAffixes >= 0 && It->Affixes.Num() != WantAffixes)) { return false; }
+				for (int32 A = 0; Bonus && A < (int32)EAttribute::Num; ++A)
+				{
+					double V = 0.0;
+					if ((*Bonus)->TryGetNumberField(GetAttributeId((EAttribute)A), V) && !FMath::IsNearlyEqual(It->EquipmentBonus[A], (float)V, 0.01f)) { return false; }
+				}
+				return true;
+			});
+			if (!bFound) { Run.Fail(Index, FString::Printf(TEXT("no matching %s in the capital vault;%s"), *Def.ToString(), *Seen)); }
+		}
+		else { return false; }
+		return true;
+	}
+
 	void RunStep(FRun& Run, int32 Index, const FJsonObject& S)
 	{
 		FString Do, Check;
@@ -1426,6 +1500,7 @@ namespace XWScenario
 		if (!Who.IsEmpty() && !Run.Get(Who).IsSet()) { Run.Fail(Index, FString::Printf(TEXT("no person named '%s'"), *Who)); return; }
 		if (RunDiploStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunCommandStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunGearStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{

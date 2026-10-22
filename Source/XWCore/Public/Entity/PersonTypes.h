@@ -385,6 +385,11 @@ struct FPerson
 	/** 天使绑的构筑神迹（第 6 步 6c：一名天使对应一座；晋升时绑，死了或掉阶就没了；空 = 没绑） */
 	FName BoundWonder;
 
+	/** 天使的异化（第 6 步 6d）：按哪条途径长的（`Mutations.csv` 的一行；四维走效果骨架）；空 = 没有 */
+	FName Mutation;
+	/** 异化的二级、三级词条（`Affix.*`），战斗里和装备词条一样当被动读 */
+	TArray<FName> MutationAffixes;
+
 	/**
 	 * 恩赐（神注视 3c-2b）：身上常驻的效果 Id（`SkillEffects.json` 里的 `Boon.*`），读法与被动术式相同（四维、伤害、进战）。
 	 * 只是缓存：数据在关系网络（被注视、注视度），由 `XWGaze::RefreshBoons` 算出来；不进存档，读档后重算
@@ -794,6 +799,8 @@ struct FPerson
 		Ar << Person.bProtagonist;       // 主角 · 门之钥（C-1a）—— 84 → 85
 		Ar << Person.FromCity;           // 出发城（D-2c）—— 92 → 93
 		Ar << Person.BoundWonder;        // 天使绑的构筑神迹（第 6 步 6c）—— 126 → 127
+		Ar << Person.Mutation;           // 天使的异化（第 6 步 6d）—— 129 → 130
+		Ar << Person.MutationAffixes;
 		return Ar;
 	}
 };

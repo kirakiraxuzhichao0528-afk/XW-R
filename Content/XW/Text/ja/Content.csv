@@ -15,13 +15,6 @@ God.Deep.Outside4,隊全体を連れて水路を進める
 God.Deep.Outside5,飛行と双翼を得る（全途径共通。ダゴンの翼は鰭翼）
 God.Deep.Outside6,つながった水域のどこへでも瞬間移動できる
 God.Deep.PathwayWord,泳ぎ手
-God.Deep.Saint.Name,鰓と水掻き
-God.Deep.Saint1.Effect,耐久が 25% 上がる
-God.Deep.Saint1.Name,堅固
-God.Deep.Saint2.Effect,自身が受ける回復効果が 25% 上がる
-God.Deep.Saint2.Name,奮起
-God.Deep.Saint3.Effect,自身の兵力が上限より 10% 減るごとに、与えるすべてのダメージ +6%、最大 5 層
-God.Deep.Saint3.Name,満ち引き
 God.Deep.SaintTitle,引潮官
 God.Deep.Signature.Effect,味方複数に一度攻撃し（ダメージ率 60%）、自身の兵力を回復する（回復率 120%、知力の影響を受ける）。続いて敵複数に激しい策略攻撃を一度行う（ダメージ率 160%、知力の影響を受ける）。発動するたびにこの策略攻撃のダメージ率 +30%、戦闘終了まで重なる
 God.Deep.Signature.Name,満潮式・万血終帰此海
@@ -42,13 +35,6 @@ God.Ember.Outside4,火は自然には消えず、人の手で消す必要があ�
 God.Ember.Outside5,飛行と双翼を得る（全途径共通。クトゥグアの翼は灰翼）
 God.Ember.Outside6,都市をまるごと燃やせる
 God.Ember.PathwayWord,松明持ち
-God.Ember.Saint.Name,焦骨
-God.Ember.Saint1.Effect,燃焼ダメージが 20% 上がる
-God.Ember.Saint1.Name,炎勢
-God.Ember.Saint2.Effect,出血、呪い、燃焼のダメージが 10% 上がる
-God.Ember.Saint2.Name,睚眦
-God.Ember.Saint3.Effect,自身が付与した燃焼が毎ラウンド最初にダメージを与えたあと、自身の兵力を回復する（回復率 120%）
-God.Ember.Saint3.Name,再燃
 God.Ember.SaintTitle,焚書官
 God.Ember.Signature.Effect,通常攻撃のあと、攻撃対象を燃焼させる（ダメージ率 150%、知力の影響を受ける）、2 ラウンド続く。対象がすでにこの術式の燃焼状態なら、残りの燃焼ダメージを即座に起爆し、対象と隣接する敵を燃焼させる（ダメージ率 270%、知力の影響を受ける）、1 ラウンド続く
 God.Ember.Signature.Name,クトゥグア式・此火自汝骨中起
@@ -69,13 +55,6 @@ God.Gaze.Outside4,注視の範囲内の敵は隠れられない
 God.Gaze.Outside5,飛行と双翼を得る（全途径共通。グロースの翼は石翼）
 God.Gaze.Outside6,視界内の敵一体を 1 ターン石化させられる（まったく行動できない）
 God.Gaze.PathwayWord,凝視者
-God.Gaze.Saint.Name,重瞳
-God.Gaze.Saint1.Effect,知力が 20% 上がる
-God.Gaze.Saint1.Name,明鏡
-God.Gaze.Saint2.Effect,受ける策略ダメージが 10% 下がる
-God.Gaze.Saint2.Name,先知
-God.Gaze.Saint3.Effect,毎ラウンド開始時に敵を一人定め、そのラウンドの敏捷を 0 とみなす（最後に行動する）
-God.Gaze.Saint3.Name,凝視
 God.Gaze.SaintTitle,監察官
 God.Gaze.Signature.Effect,敵複数の攻撃と策略攻撃のダメージを 30% 下げ（知力の影響を受ける）、呪いをかける（ダメージ率 143%、知力の影響を受ける）。その敵が追撃術式を発動しようとするたびに、さらに呪いの呪いを受ける（ダメージ率 133%、知力の影響を受ける）、2 ラウンド続く。発動するたびに自身の策略攻撃のダメージが 5% 上がる（知力の影響を受ける）、戦闘終了まで重なる
 God.Gaze.Signature.Name,グロース式・汝已在吾目中停
@@ -96,13 +75,6 @@ God.Scale.Outside4,抜け出すとき隣接する味方を連れて行ける
 God.Scale.Outside5,飛行と双翼を得る（全途径共通。イグの翼は膜翼）
 God.Scale.Outside6,今の体を捨て、自国のどの都市でも生まれ直せる（⚠ 序列は残るが、今の位置と所持品は失う）
 God.Scale.PathwayWord,脱皮者
-God.Scale.Saint.Name,新鱗
-God.Scale.Saint1.Effect,受けるすべてのダメージが 10% 下がる
-God.Scale.Saint1.Name,不動
-God.Scale.Saint2.Effect,受ける能動術式のダメージが 15% 下がる
-God.Scale.Saint2.Name,堅忍
-God.Scale.Saint3.Effect,各戦闘で兵力が初めて上限の 30% を下回ったとき、即座に有害な効果をすべて除去し、上限の 25% の兵力を回復する（各戦闘一回）
-God.Scale.Saint3.Name,脱皮
 God.Scale.SaintTitle,剥皮師
 God.Scale.Signature.Effect,味方全体の有害な効果を除去し、回避状態にして、次に受ける 2 回のダメージを無効にする
 God.Scale.Signature.Name,イグ式・捨此一層即可再起
@@ -123,13 +95,6 @@ God.Slumber.Outside4,のぞき見たものを同じ文明と共有できる
 God.Slumber.Outside5,飛行と双翼を得る（全途径共通。クトゥルフの翼は夢翼）
 God.Slumber.Outside6,のぞき見たことのあるどのマスでも「目覚める」ことができる
 God.Slumber.PathwayWord,夢遊者
-God.Slumber.Saint.Name,第三の瞼
-God.Slumber.Saint1.Effect,受ける策略ダメージが 10% 下がる
-God.Slumber.Saint1.Name,先知
-God.Slumber.Saint2.Effect,知力が 25% 上がる
-God.Slumber.Saint2.Name,天資
-God.Slumber.Saint3.Effect,毎ラウンド開始時、制御状態にある敵一人に、その神性上限の 5% の兵力を追加で失わせる
-God.Slumber.Saint3.Name,譫言
 God.Slumber.SaintTitle,夢築師
 God.Slumber.Signature.Effect,自身と味方単体の知力を 22% 上げる。さらに敵複数を気絶、混乱、武装解除、沈黙のうち無作為の一つに陥れる、2 ラウンド続く
 God.Slumber.Signature.Name,クトゥルフ式・汝等所見皆非真物
@@ -153,13 +118,6 @@ God.Torpor.Outside4,凍ったマスの中のものはあらゆる行動を止め
 God.Torpor.Outside5,飛行と双翼を得る（全途径共通。ツァトゥグアの翼は氷翼）
 God.Torpor.Outside6,自らを数ターン蟄伏させられる。その間は見つからず、維持費もかからない
 God.Torpor.PathwayWord,蟄伏者
-God.Torpor.Saint.Name,霜殻
-God.Torpor.Saint1.Effect,受ける通常攻撃のダメージが 15% 下がる
-God.Torpor.Saint1.Name,強靭
-God.Torpor.Saint2.Effect,制御状態の間に受けるダメージが 15% 下がる
-God.Torpor.Saint2.Name,安貞
-God.Torpor.Saint3.Effect,自身が付与する制御効果の持続 +1 ラウンド
-God.Torpor.Saint3.Name,停滞
 God.Torpor.SaintTitle,守時官
 God.Torpor.Signature.Effect,1 ラウンドの準備のあと、敵全体に猛攻を一度行い（ダメージ率 190%）、沈黙させる、1 ラウンド続く
 God.Torpor.Signature.Name,ツァトゥグア式・汝之次一歩已凍
@@ -181,13 +139,6 @@ God.Wind.Outside4,隊一つと移動力を分かち合える
 God.Wind.Outside5,飛行と双翼を得る（全途径共通。イタクァの翼は風翼）
 God.Wind.Outside6,1 ターンで視界内のどの位置へも移動できる
 God.Wind.PathwayWord,疾走者
-God.Wind.Saint.Name,踵なき足
-God.Wind.Saint1.Effect,敏捷が 25% 上がる
-God.Wind.Saint1.Name,身軽
-God.Wind.Saint2.Effect,攻撃距離 +1
-God.Wind.Saint2.Name,百歩穿楊
-God.Wind.Saint3.Effect,自身の行動時に敏捷が場の全員より高ければ、このラウンドもう一度行動する
-God.Wind.Saint3.Name,地に着かず
 God.Wind.SaintTitle,追猟官
 God.Wind.Signature.Effect,通常攻撃のあと、攻撃対象にもう一度激しい攻撃を行う（ダメージ率 160%）。第 4 ラウンドからは、さらに距離 5 以内の敵単体に一度攻撃し（ダメージ率 100%）、同時に 50% の確率で敵の後衛にもう一度激しい攻撃を行う（ダメージ率 160%）
 God.Wind.Signature.Name,踏風式・汝不能逃此風
@@ -208,13 +159,6 @@ God.Yellow.Outside4,黄の印は通りかかったものに自ら移る
 God.Yellow.Outside5,飛行と双翼を得る（全途径共通。ハスターの翼は襤褸の翼）
 God.Yellow.Outside6,黄の印を帯びたものなら誰でも、そばへ強制的に呼び寄せられる
 God.Yellow.PathwayWord,誦読者
-God.Yellow.Saint.Name,復誦の口
-God.Yellow.Saint1.Effect,能動と追撃の主術式のダメージが 10% 上がる
-God.Yellow.Saint1.Name,亢厲
-God.Yellow.Saint2.Effect,筋力が 20% 上がる
-God.Yellow.Saint2.Name,驍鋭
-God.Yellow.Saint3.Effect,自身がダメージを与えたあと、対象に【印】を 1 層重ねる。1 層ごとに対象が受けるすべてのダメージ +3%、戦闘終了まで、最大 8 層
-God.Yellow.Saint3.Name,名状しがたきもの
 God.Yellow.SaintTitle,伝諭官
 God.Yellow.Signature.Effect,無作為に敵単体へ 2 回攻撃する（ダメージ率 150%）、対象はそれぞれ独立に決まる。さらに最初に攻撃を受けた敵単体が受ける攻撃と策略攻撃のダメージを 20% 上げる（筋力の影響を受ける）、戦闘終了まで、最大 3 回重なる
 God.Yellow.Signature.Name,黄印式・汝之名已被誦
@@ -235,13 +179,6 @@ God.Yog.Outside4,門は他の人も通せる（それまでは自分だけ）
 God.Yog.Outside5,飛行と双翼を得る（全途径共通。ヨグ＝ソトースの翼は光翼）
 God.Yog.Outside6,地図上の、人が立てるどの位置へも瞬間移動する
 God.Yog.PathwayWord,旅人
-God.Yog.Saint.Name,黄金瞳
-God.Yog.Saint1.Effect,知力が 25% 上がる
-God.Yog.Saint1.Name,天資
-God.Yog.Saint2.Effect,与える策略ダメージは対象の知力の 10% を無視する
-God.Yog.Saint2.Name,穎悟
-God.Yog.Saint3.Effect,毎ラウンド開始時、敵一人の次の行動を見抜く：そのラウンドに与えるダメージを 20% 下げ、こちらからの最初の攻撃は回避を無視する
-God.Yog.Saint3.Name,洞見
 God.Yog.SaintTitle,記録官
 God.Yog.Signature.Effect,「自身を除く敵味方全員のすべての能動術式」の中から無作為に一つを自身が発動し、準備ラウンドをすべて飛ばす。⚠ この術式と同名の術式は選ばれない。【50%】味方のものからのみ；【75%】敵味方どちらからでも；【100%】敵味方どちらからでも、かつ準備を飛ばす
 God.Yog.Signature.Name,無鎖之門・汝之所持即吾所持

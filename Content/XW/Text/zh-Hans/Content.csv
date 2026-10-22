@@ -14,13 +14,6 @@ God.Deep.Outside4,可带整支队伍一起走水路
 God.Deep.Outside5,获得飞行与双翼（全途径通用；达贡的翼是鳍翼）
 God.Deep.Outside6,可在任意相连水域之间瞬移
 God.Deep.PathwayWord,泅水者
-God.Deep.Saint.Name,鳃与蹼
-God.Deep.Saint1.Effect,耐力属性提高 25%
-God.Deep.Saint1.Name,稳固
-God.Deep.Saint2.Effect,自身受到的恢复效果提高 25%
-God.Deep.Saint2.Name,抖擞
-God.Deep.Saint3.Effect,自身兵力每低于上限 10%，造成的所有伤害 +6%，最多 5 层
-God.Deep.Saint3.Name,涨落
 God.Deep.SaintTitle,引潮官
 God.Deep.Signature.Effect,对友军群体发动一次攻击（伤害率 60%）并恢复自身兵力（恢复率 120%，受智力影响）；随后对敌军群体发动一次猛烈策略攻击（伤害率 160%，受智力影响），每次发动后该策略攻击伤害率 +30%，可叠加至战斗结束
 God.Deep.Signature.Name,涨潮式·万血终归此海
@@ -42,13 +35,6 @@ God.Ember.Outside4,火不会自己熄灭，需人为扑灭
 God.Ember.Outside5,获得飞行与双翼（全途径通用；克图格亚的翼是灰翼）
 God.Ember.Outside6,可把一整座城市点燃
 God.Ember.PathwayWord,持炬者
-God.Ember.Saint.Name,焦骨
-God.Ember.Saint1.Effect,燃烧伤害提高 20%
-God.Ember.Saint1.Name,炎势
-God.Ember.Saint2.Effect,流血、诅咒、燃烧伤害提高 10%
-God.Ember.Saint2.Name,睚眦
-God.Ember.Saint3.Effect,自身施加的燃烧每回合首次造成伤害后，自身恢复兵力（恢复率 120%）
-God.Ember.Saint3.Name,回燃
 God.Ember.SaintTitle,焚书官
 God.Ember.Signature.Effect,普通攻击后，使攻击目标陷入燃烧（伤害率 150%，受智力影响），持续 2 回合；若目标已处于本术式的燃烧状态，则立即引爆其剩余燃烧伤害，并使其与相邻的敌军陷入燃烧（伤害率 270%，受智力影响），持续 1 回合
 God.Ember.Signature.Name,克图格亚式·此火自汝骨中起
@@ -70,13 +56,6 @@ God.Gaze.Outside4,注视范围内的敌方单位无法隐藏
 God.Gaze.Outside5,获得飞行与双翼（全途径通用；格赫罗斯的翼是石翼）
 God.Gaze.Outside6,可将视野内一个敌方单位石化 1 回合（完全无法行动）
 God.Gaze.PathwayWord,凝视者
-God.Gaze.Saint.Name,重瞳
-God.Gaze.Saint1.Effect,智力属性提高 20%
-God.Gaze.Saint1.Name,明镜
-God.Gaze.Saint2.Effect,受策略伤害降低 10%
-God.Gaze.Saint2.Name,先知
-God.Gaze.Saint3.Effect,每回合开始时锁定一名敌军，其本回合敏捷视为 0（最后行动）
-God.Gaze.Saint3.Name,凝视
 God.Gaze.SaintTitle,监察官
 God.Gaze.Signature.Effect,使敌军群体进行攻击和策略攻击的伤害降低 30%（受智力影响），并陷入诅咒（伤害率 143%，受智力影响）；每当其试图发动追击术式，将额外受到诅咒诅咒（伤害率 133%，受智力影响），持续 2 回合；每次发动后自身造成的策略攻击伤害提升 5%（受智力影响），可叠加至战斗结束
 God.Gaze.Signature.Name,格赫罗斯式·汝已在吾目中停下
@@ -98,13 +77,6 @@ God.Scale.Outside4,脱身时可带走相邻的己方单位
 God.Scale.Outside5,获得飞行与双翼（全途径通用；伊格的翼是膜翼）
 God.Scale.Outside6,可舍弃当前身体，在任意己方城市重生（⚠ 保留序列，丢失当前位置与随身物）
 God.Scale.PathwayWord,蜕皮者
-God.Scale.Saint.Name,新鳞
-God.Scale.Saint1.Effect,受所有伤害降低 10%
-God.Scale.Saint1.Name,不移
-God.Scale.Saint2.Effect,受到的主动术式伤害降低 15%
-God.Scale.Saint2.Name,坚忍
-God.Scale.Saint3.Effect,每场战斗首次兵力降至上限 30% 以下时，立即移除全部有害效果并恢复上限 25% 的兵力（每场一次）
-God.Scale.Saint3.Name,蜕
 God.Scale.SaintTitle,剥皮师
 God.Scale.Signature.Effect,移除我军全体有害效果，并使其进入闪避状态，免疫接下来受到的 2 次伤害
 God.Scale.Signature.Name,伊格式·舍此一层即可再起
@@ -126,13 +98,6 @@ God.Slumber.Outside4,窥视所见可共享给同文明
 God.Slumber.Outside5,获得飞行与双翼（全途径通用；克苏鲁的翼是梦翼）
 God.Slumber.Outside6,可在任一已窥视过的格子上「醒来」
 God.Slumber.PathwayWord,梦游者
-God.Slumber.Saint.Name,第三睑
-God.Slumber.Saint1.Effect,受策略伤害降低 10%
-God.Slumber.Saint1.Name,先知
-God.Slumber.Saint2.Effect,智力属性提高 25%
-God.Slumber.Saint2.Name,天资
-God.Slumber.Saint3.Effect,每回合开始时，使一名处于控制状态的敌军额外损失其神性上限 5% 的兵力
-God.Slumber.Saint3.Name,呓语
 God.Slumber.SaintTitle,筑梦师
 God.Slumber.Signature.Effect,使自身和友军单体智力属性提高 22%；并使敌军群体随机陷入眩晕、混乱、缴械、沉默状态中的 1 种，持续 2 回合
 God.Slumber.Signature.Name,克苏鲁式·汝等所见皆非真物
@@ -158,13 +123,6 @@ God.Torpor.Outside4,被冻结格内的单位停止一切行动（含建造）
 God.Torpor.Outside5,获得飞行与双翼（全途径通用；撒托古亚的翼是冰翼）
 God.Torpor.Outside6,可让自己蛰伏若干回合，期间不被发现、不消耗维护费
 God.Torpor.PathwayWord,蛰伏者
-God.Torpor.Saint.Name,霜壳
-God.Torpor.Saint1.Effect,受到的普通攻击伤害降低 15%
-God.Torpor.Saint1.Name,强韧
-God.Torpor.Saint2.Effect,控制状态下受到的伤害降低 15%
-God.Torpor.Saint2.Name,安贞
-God.Torpor.Saint3.Effect,自身施加的控制效果持续时间 +1 回合
-God.Torpor.Saint3.Name,停滞
 God.Torpor.SaintTitle,守时官
 God.Torpor.Signature.Effect,1 回合准备，对敌军全体发动一次猛攻（伤害率 190%），并使其陷入沉默状态，持续 1 回合
 God.Torpor.Signature.Name,撒托古亚式·汝之下一步已被冻住
@@ -188,13 +146,6 @@ God.Wind.Outside4,可带一支队伍共享移动力
 God.Wind.Outside5,获得飞行与双翼（全途径通用；伊塔库亚的翼是风翼）
 God.Wind.Outside6,一回合内可移动到视野内任意位置
 God.Wind.PathwayWord,疾行者
-God.Wind.Saint.Name,无踵之足
-God.Wind.Saint1.Effect,敏捷属性提高 25%
-God.Wind.Saint1.Name,灵动
-God.Wind.Saint2.Effect,攻击距离 +1
-God.Wind.Saint2.Name,穿杨
-God.Wind.Saint3.Effect,自身行动时若敏捷高于场上所有人，则本回合额外行动一次
-God.Wind.Saint3.Name,不落地
 God.Wind.SaintTitle,追猎官
 God.Wind.Signature.Effect,普通攻击后，对攻击目标再次发动猛烈攻击（伤害率 160%）；第 4 回合起，额外对 5 距离内敌军单体发动一次攻击（伤害率 100%），同时有 50% 几率额外对敌方后军再发动一次猛烈攻击（伤害率 160%）
 God.Wind.Signature.Name,踏风式·汝逃不出这阵风
@@ -216,13 +167,6 @@ God.Yellow.Outside4,黄印会自己传染给经过的单位
 God.Yellow.Outside5,获得飞行与双翼（全途径通用；哈斯塔的翼是褴褛之翼）
 God.Yellow.Outside6,任一带黄印的单位可被强制召唤到身边
 God.Yellow.PathwayWord,诵读者
-God.Yellow.Saint.Name,复诵之口
-God.Yellow.Saint1.Effect,主动及追击主术式伤害提高 10%
-God.Yellow.Saint1.Name,亢厉
-God.Yellow.Saint2.Effect,力量属性提高 20%
-God.Yellow.Saint2.Name,骁锐
-God.Yellow.Saint3.Effect,自身造成伤害后使目标叠 1 层【印】；每层使其受到的所有伤害 +3%，持续至战斗结束，最多 8 层
-God.Yellow.Saint3.Name,不可名状
 God.Yellow.SaintTitle,传谕官
 God.Yellow.Signature.Effect,随机对敌军单体发动 2 次攻击（伤害率 150%），每次目标独立判断；并使首次受到攻击的敌军单体受到攻击与策略攻击伤害提高 20%（受力量影响），持续至战斗结束，最多叠加 3 次
 God.Yellow.Signature.Name,哈斯塔式·汝之名已被念出
@@ -244,13 +188,6 @@ God.Yog.Outside4,门可以承载他人通过（此前只能自己走）
 God.Yog.Outside5,获得飞行与双翼（全途径通用；犹格·索托斯的翼是光翼）
 God.Yog.Outside6,瞬移到地图上任意可以站单位的位置
 God.Yog.PathwayWord,旅行家
-God.Yog.Saint.Name,黄金瞳
-God.Yog.Saint1.Effect,智力属性提高 25%
-God.Yog.Saint1.Name,天资
-God.Yog.Saint2.Effect,造成的策略伤害无视目标 10% 的智力
-God.Yog.Saint2.Name,颖悟
-God.Yog.Saint3.Effect,每回合开始时看穿一名敌军的下一次行动：使其本回合造成的伤害降低 20%，且我方对其的首次攻击无视闪避
-God.Yog.Saint3.Name,洞见
 God.Yog.SaintTitle,记录官
 God.Yog.Signature.Effect,使自身随机发动「除自身外的敌我全体所有主动术式」中的 1 个，跳过全部准备回合。⚠ 不能选中与本术式同名的术式。【50%】只能取我军的；【75%】敌我皆可；【100%】敌我皆可且跳过准备
 God.Yog.Signature.Name,无锁之门·汝之所持即吾所持

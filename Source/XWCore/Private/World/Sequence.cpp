@@ -2,6 +2,7 @@
 
 #include "World/Sequence.h"
 #include "World/Wonders.h"
+#include "World/Mutations.h"
 #include "World/Modifiers.h"
 #include "Entity/GodTypes.h"
 #include "Entity/DistrictTypes.h"
@@ -40,7 +41,7 @@ ETrial GetRequiredTrial(ESequenceRank Rank)
 	switch (Rank)
 	{
 	case ESequenceRank::Bishop:    return ETrial::Num;   // 主教看神注视，不再要试炼（重做落地 3c-2c）
-	case ESequenceRank::Angel:     return ETrial::Angel;
+	case ESequenceRank::Angel:     return ETrial::Num;   // 天使看构筑神迹，不要试炼（新设计；6c 漏改，6d 场景测出来：试炼从没做过，谁也升不了天使）
 	case ESequenceRank::QuasiGod: return ETrial::QuasiGod;
 	default:                       return ETrial::Num;
 	}
@@ -613,6 +614,11 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	{
 		const FName Wonder = FreeWonderIn(World, CityHandle, World.GetPathwayOf(Handle));
 		Person->BoundWonder = Wonder;
+		if (const FMutationDef* Mutation = XWMutation::Find(World.GetPathwayOf(Handle)))   // 异化（6d）：身上长出本途径那一种
+		{
+			Person->Mutation = Mutation->Pathway;
+			Person->MutationAffixes = { Mutation->Affix2, Mutation->Affix3 };
+		}
 	}
 	if (Target == ESequenceRank::Bishop)
 	{
@@ -641,6 +647,7 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 		E.Count = (int32)Target;
 		XWEvents::Note(World, MoveTemp(E));
 	}
+	if (Target == ESequenceRank::Angel) { World.RefreshAttributeBonuses(); }   // 异化的四维当场生效（6d）
 	return EBreakthroughResult::Ok;
 }
 
@@ -853,6 +860,9 @@ namespace
 		const ESequenceRank Old = P->Rank;
 		P->Rank = ESequenceRank::Priest;
 		P->BoundWonder = NAME_None;   // 天使掉阶：构筑神迹空出来（6c）
+		const bool bHadMutation = !P->Mutation.IsNone();
+		P->Mutation = NAME_None;      // 异化也没了（6d）
+		P->MutationAffixes.Reset();
 		for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
 		{
 			if (!XWSignatureSkills::GetGodSkillPathway(P->SkillSlots[S]).IsNone()) { P->SkillSlots[S] = NAME_None; }
@@ -871,6 +881,7 @@ namespace
 		Entry.OtherName = G ? G->Name : FString();
 		Entry.Count = (int32)Old;
 		XWChronicle::Note(World, MoveTemp(Entry));
+		if (bHadMutation) { World.RefreshAttributeBonuses(); }
 	}
 
 	FXWEventListenerRegistrar GSeqListener(&OnSeqEvent, nullptr);

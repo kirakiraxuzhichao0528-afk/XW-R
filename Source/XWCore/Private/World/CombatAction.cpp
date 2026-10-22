@@ -409,7 +409,9 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ true, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->Boons.GetData(), PA->Boons.Num(), /*bDealt*/ true, Kind, Source)   // 恩赐（神注视 3c-2b）
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->GearAffixes.GetData(), PA->GearAffixes.Num(), /*bDealt*/ true, Kind, Source,
-			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); });   // 装备词条（6g-2）
+			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); })   // 装备词条（6g-2）
+		* XWSkillEffects::GetPassiveDamageMultiplier(PA->MutationAffixes.GetData(), PA->MutationAffixes.Num(), /*bDealt*/ true, Kind, Source,
+			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); });   // 天使的异化（6d）
 	if (World.Effects.HasStatus(A, TagFirstBattle))   // 第一场战斗（第 4 步 4d-2）：出发城骑士团驻所 + 熟手教官
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
@@ -424,7 +426,9 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->SkillSlots, FPerson::SkillSlotCount, /*bDealt*/ false, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->Boons.GetData(), PB->Boons.Num(), /*bDealt*/ false, Kind, Source)
 		* XWSkillEffects::GetPassiveDamageMultiplier(PB->GearAffixes.GetData(), PB->GearAffixes.Num(), /*bDealt*/ false, Kind, Source,
-			[&World, B, PA](const FOpCondition& C) { return PassiveCondHolds(World, B, *PA, C); });   // 装备词条（6g-2）
+			[&World, B, PA](const FOpCondition& C) { return PassiveCondHolds(World, B, *PA, C); })   // 装备词条（6g-2）
+		* XWSkillEffects::GetPassiveDamageMultiplier(PB->MutationAffixes.GetData(), PB->MutationAffixes.Num(), /*bDealt*/ false, Kind, Source,
+			[&World, B, PA](const FOpCondition& C) { return PassiveCondHolds(World, B, *PA, C); });   // 天使的异化（6d）
 
 	// 神迹 · 在此防御（ER-4-5c）：挨打的人站在带「防御 ±N」的神迹格上
 	if (PB->IsOnMap())
@@ -471,6 +475,7 @@ void MarkEngaged(FXWWorld& World, FPersonHandle Person)
 	TArray<FName> Slots(P->SkillSlots, FPerson::SkillSlotCount);
 	Slots.Append(P->Boons);
 	Slots.Append(P->GearAffixes);   // 装备词条（6g-2）
+	Slots.Append(P->MutationAffixes);   // 天使的异化（6d）
 	for (FName Id : Slots)
 	{
 		TArray<FEffectOp> Ops;
