@@ -6,6 +6,7 @@
 #include "Entity/EntityHandles.h"
 #include "World/Era.h"
 #include "World/Modifiers.h"
+#include "World/Placement.h"
 #include "World/TileTypes.h"
 
 class FXWWorld;
@@ -19,10 +20,10 @@ struct FProductionItem;
  * | 归属 | 每条途径 3 座（远古、古典、蒸汽各一）；只有主神是这条途径的文明能建；每座全世界一座 |
  * | 时代 | 世界到了那座的时代才能建（不看星位图） |
  * | 占格 | 占满一整格：不能工作、改良、放区域、建城 |
- * | 位置 | 离市中心 `SiteRange`（范围表，默认三环）内、本城领土内，外加各自的地形、地貌要求 |
+ * | 位置 | 离市中心 `SiteRange`（范围表，默认三环）内、本城领土内，外加各自的地形、地貌、起伏要求与位置条件（`XWPlacement`） |
  * | 抢建 | 别城在建的同一座撤下：已投生产力一半留给那城队列的下一项、一半折金币 |
  * | 扩边 | 建成后所在城的领土往外整整扩一圈（挨着领土边缘、没有主的格） |
- * | 作用 | 基本作用 + 按国教现在教义的那一份，都是效果骨架条目，由本模块登记成提供方 |
+ * | 作用 | 基本作用 + 按国教现在教义的那一份，都是效果骨架条目，由本模块登记成提供方；城的条目带 `>Civ` 的给本国每座城 |
  *
  * 神迹占哪一格记在 `FWorldMap` 上（`SetConstructedWonder`）；神迹归谁 = 那一格归哪座城。
  */
@@ -39,9 +40,12 @@ struct FWonderDef
 	float ProductionCost = 0.0f;
 	/** 离市中心多远能放（`Ranges.csv` 的 Id） */
 	FName SiteRange;
-	/** 地形、地貌要求（空 = 不限） */
+	/** 地形、地貌、起伏要求（空 = 不限） */
 	TArray<ETerrainType> Terrains;
 	TArray<EFeatureType> Features;
+	TArray<EElevationType> Elevations;
+	/** 位置条件（`XWPlacement` 写法：挨着市中心、某区域、某资源、某改良，临河、临海……） */
+	FPlacementGroups Placement;
 	/** 基本作用（效果骨架条目） */
 	TArray<FModifierEntry> Effects;
 	/** 按国教教义的作用（`WonderDoctrineEffects.csv`：教义 → 条目） */

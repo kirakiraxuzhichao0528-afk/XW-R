@@ -94,6 +94,8 @@ struct FModifierEntry
 	TArray<FModifierCondition> Conditions;
 	/** 作用到领地（`>Territory`；骨架-领地 5-0，用户定甲）：城的加成，来源所在城属于哪个组织的领地，那片领地的每座城都吃到；条件在吃到的那座城上判断 */
 	bool bToTerritory = false;
+	/** 作用到全国每城（`>Civ`；第 6 步 6b）：城的加成，交出条目的提供方自己给本国的每座城（骨架只认这个标记） */
+	bool bToCivCities = false;
 	/** 按任职者的哪一项四维浮动（`~Strength`；5d-1，只有体制表的君主、城主两列能写）：骨架本身不管，交出条目的提供方按任职者乘好 */
 	EScalingAttribute ScaleBy = EScalingAttribute::None;
 };

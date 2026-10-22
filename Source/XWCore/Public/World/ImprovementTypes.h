@@ -7,6 +7,7 @@
 #include "World/TileTypes.h"
 #include "World/YieldTypes.h"
 #include "World/Modifiers.h"
+#include "World/Placement.h"
 
 /**
  * ============================================================================
@@ -55,14 +56,6 @@ struct FImprovementTechBonus
 	FYields Bonus;
 };
 
-
-/** 改良的一条位置条件（`Placement` 列，第 5 步 5j 教义场所；写法见 `XWImprove::CheckPlacement`） */
-struct FImprovementPlacement
-{
-	FName Kind;
-	/** 格数（`MinCenter` / `MaxCenter`） */
-	int32 Number = 0;
-};
 
 /** 一种改良设施 */
 struct FImprovementDef
@@ -149,8 +142,8 @@ struct FImprovementDef
 
 	/** 教义场所（第 5 步 5j）：只有国教现在是这种教义才能建；空 = 不是教义的改良 */
 	FName Doctrine;
-	/** 位置条件：外层每一组都要满足（`;`），组里满足一条就行（`|`） */
-	TArray<TArray<FImprovementPlacement>> Placement;
+	/** 位置条件（`XWPlacement` 写法；教义改良另有 `Spaced` 不挨着同一种） */
+	FPlacementGroups Placement;
 	/** 每年给所在城里信国教主神的人加的关系网络数值（原文，`XWDoctrineSites` 解析） */
 	FString Nudge;
 

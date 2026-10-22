@@ -42,7 +42,7 @@ namespace
 	void LoadWonders(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Pathway"), TEXT("Era"), TEXT("ProductionCost"),
-			TEXT("SiteRange"), TEXT("Terrains"), TEXT("Features"), TEXT("Effects") };
+			TEXT("SiteRange"), TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("Placement"), TEXT("Effects") };
 
 		TArray<FWonderDef> Out;
 		FXWCsvTable T;
@@ -65,6 +65,11 @@ namespace
 			if (!XWSpatial::FindRange(D.SiteRange)) { OutErrors.Add(T.Where(Row, TEXT("SiteRange")) + TEXT(" is not a range in Ranges.csv")); }
 			XWData::ParseEnumList(T, Row, TEXT("Terrains"), &GetTerrainId, D.Terrains, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Features"), &GetFeatureId, D.Features, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("Elevations"), &GetElevationId, D.Elevations, OutErrors);
+			{
+				FString PlaceError;
+				if (!XWPlacement::Parse(T.Get(Row, C(TEXT("Placement"))), D.Placement, PlaceError)) { OutErrors.Add(T.Where(Row, TEXT("Placement")) + TEXT(" ") + PlaceError); }
+			}
 			ParseEffects(T, Row, TEXT("Effects"), D.Effects, OutErrors);
 			D.PlacementText = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Placement"));
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
@@ -133,10 +138,12 @@ const TCHAR* GetResultName(EWonderResult Result)
 
 namespace
 {
-	/** 地形、地貌要求（表里写的；空 = 不限） */
-	bool MatchesSite(const FWonderDef& Def, const FTile& T)
+	/** 地形、地貌、起伏要求与位置条件（表里写的；空 = 不限） */
+	bool MatchesSite(const FXWWorld& World, const FWonderDef& Def, int32 Tile)
 	{
-		return (Def.Terrains.Num() == 0 || Def.Terrains.Contains(T.Terrain)) && (Def.Features.Num() == 0 || Def.Features.Contains(T.Feature));
+		const FTile& T = World.GetMap().GetTile(Tile);
+		return (Def.Terrains.Num() == 0 || Def.Terrains.Contains(T.Terrain)) && (Def.Features.Num() == 0 || Def.Features.Contains(T.Feature))
+			&& (Def.Elevations.Num() == 0 || Def.Elevations.Contains(T.Elevation)) && XWPlacement::Check(World, Def.Placement, Tile);
 	}
 
 	/** 已投的生产力：一半留给本城队列里接在这一项后面的那一项，一半折金币进国库（占位）；后面没东西就全折金币 */
@@ -251,7 +258,7 @@ EWonderResult CanPlace(const FXWWorld& World, FCityHandle CityHandle, FName Id, 
 		return EWonderResult::TileOccupied;
 	}
 
-	return MatchesSite(*Def, T) ? EWonderResult::Ok : EWonderResult::TerrainNotAllowed;
+	return MatchesSite(World, *Def, Tile) ? EWonderResult::Ok : EWonderResult::TerrainNotAllowed;
 }
 
 int32 FindPlaceableTile(const FXWWorld& World, FCityHandle CityHandle, FName Id)
@@ -344,7 +351,7 @@ bool CivHas(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
 
 namespace
 {
-	/** 一座神迹给一个对象的条目：城的给所在城，文明的给全国，人的给本国人，格的给所在城的格 */
+	/** 一座神迹给一个对象的条目：城的给所在城（带 `>Civ` 的给本国每座城），文明的给全国，人的给本国人，格的给所在城的格 */
 	void ProvideWonders(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
 	{
 		FCivilizationHandle Civ;
@@ -365,7 +372,7 @@ namespace
 			const FCityHandle Owner = World.GetCities().GetTileOwner(Pair.Key);
 			const FCity* OwnerCity = World.GetCities().Find(Owner);
 			if (!OwnerCity || OwnerCity->Civilization != Civ) { continue; }
-			if (City.IsSet() && Owner != City) { continue; }   // 城、格：只算这座城自己的神迹
+			const bool bOwnCity = !City.IsSet() || Owner == City;   // 城、格：这座城自己的神迹全给；别城的只给带 >Civ 的
 			const FWonderDef* Def = Find(Pair.Value);
 			if (!Def) { continue; }
 			auto Emit = [&](const TArray<FModifierEntry>& List)
@@ -374,6 +381,7 @@ namespace
 				{
 					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 					if (!Effect || Effect->Scope != Target.Scope) { continue; }
+					if (Target.Scope == EModifierScope::City ? (E.bToCivCities ? false : !bOwnCity) : !bOwnCity) { continue; }
 					FModifierHit& Hit = Out.AddDefaulted_GetRef();
 					Hit.SourceKind = TEXT("Wonder");
 					Hit.SourceId = Def->Id;

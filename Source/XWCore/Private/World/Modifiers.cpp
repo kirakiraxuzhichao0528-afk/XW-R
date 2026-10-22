@@ -416,11 +416,11 @@ bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& Out
 		{
 			FString C = Parts[I].TrimStartAndEnd();
 			if (C.IsEmpty()) { continue; }
-			if (C.StartsWith(TEXT(">")))   // 作用到领地（5-0）
+			if (C.StartsWith(TEXT(">")))   // 作用到领地（5-0）/ 全国每城（6b）
 			{
-				if (C != TEXT(">Territory")) { OutError = FString::Printf(TEXT("\"%s\": unknown spread %s (only >Territory)"), *Item, *C); return false; }
-				if (Def->Scope != EModifierScope::City) { OutError = FString::Printf(TEXT("\"%s\": >Territory only for city effects"), *Item); return false; }
-				E.bToTerritory = true;
+				if (C != TEXT(">Territory") && C != TEXT(">Civ")) { OutError = FString::Printf(TEXT("\"%s\": unknown spread %s (>Territory or >Civ)"), *Item, *C); return false; }
+				if (Def->Scope != EModifierScope::City) { OutError = FString::Printf(TEXT("\"%s\": %s only for city effects"), *Item, *C); return false; }
+				(C == TEXT(">Civ") ? E.bToCivCities : E.bToTerritory) = true;
 				continue;
 			}
 			if (C.StartsWith(TEXT("~")))   // 按任职者的四维浮动（5d-1）

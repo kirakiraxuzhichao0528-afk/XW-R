@@ -175,56 +175,14 @@ bool IsDoctrineConversion(const FXWWorld& World, int32 TileIndex, FName Improvem
 
 bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 TileIndex)
 {
-	if (Def.Placement.Num() == 0) { return true; }
-	const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(TileIndex));
-	const FTile& Here = World.GetMap().GetTile(TileIndex);
-	const int32 HereTier = World.GetMap().GetTerrace(TileIndex).Tier;
-	TArray<int32> Around;
-	World.GetGrid().GetNeighbors(TileIndex, Around);
-	auto AnyAround = [&Around](auto&& Pred) { return Around.ContainsByPredicate(Pred); };
-	auto IsTerrain = [&World](int32 T, ETerrainType A, ETerrainType B) { const ETerrainType X = World.GetMap().GetTile(T).Terrain; return X == A || X == B; };
-
-	auto Test = [&](const FImprovementPlacement& P) -> bool
+	return XWPlacement::Check(World, Def.Placement, TileIndex, [&World, &Def, TileIndex](const FPlacementCond& P, bool& bResult)
 	{
-		const FName K = P.Kind;
-		if (K == TEXT("MinCenter") || K == TEXT("MaxCenter"))
-		{
-			if (!City) { return false; }
-			const int32 D = World.GetGrid().GetDistance(TileIndex, City->CenterTile);
-			return K == TEXT("MinCenter") ? D >= P.Number : D <= P.Number;
-		}
-		if (K == TEXT("Lake")) { return AnyAround([&](int32 T) { return IsTerrain(T, ETerrainType::Lake, ETerrainType::Lake); }); }
-		if (K == TEXT("Sea")) { return AnyAround([&](int32 T) { return IsTerrain(T, ETerrainType::Coast, ETerrainType::Ocean); }); }
-		if (K == TEXT("High") || K == TEXT("Low"))   // 高低差（台地层）：只比陆地邻格
-		{
-			bool bLower = false, bHigher = false;
-			for (int32 T : Around)
-			{
-				const int32 Tier = World.GetMap().GetTerrace(T).Tier;
-				if (Tier < 0) { continue; }
-				bLower |= Tier < HereTier;
-				bHigher |= Tier > HereTier;
-			}
-			return K == TEXT("High") ? (bLower && !bHigher) : (bHigher && !bLower);
-		}
-		if (K == TEXT("Wet"))
-		{
-			if (Here.Feature == EFeatureType::Marsh || Here.Feature == EFeatureType::Rainforest || Here.Feature == EFeatureType::Floodplains) { return true; }
-			return Here.Elevation == EElevationType::Flat
-				&& (Here.RiverEdges != 0 || AnyAround([&](int32 T) { return World.GetMap().GetTile(T).IsWater(); }));
-		}
-		if (K == TEXT("Spaced"))
-		{
-			return !AnyAround([&](int32 T) { const FImprovementId Imp = World.GetMap().GetTile(T).Improvement; return Imp.IsValid() && XWImprovements::IsKind(Imp, Def.Id); });
-		}
-		return false;
-	};
-
-	for (const TArray<FImprovementPlacement>& Group : Def.Placement)
-	{
-		if (!Group.ContainsByPredicate(Test)) { return false; }
-	}
-	return true;
+		if (P.Kind != TEXT("Spaced")) { return false; }   // 教义改良自己的：不挨着同一种
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(TileIndex, Around);
+		bResult = !Around.ContainsByPredicate([&World, &Def](int32 T) { if (T == INDEX_NONE) { return false; } const FImprovementId Imp = World.GetMap().GetTile(T).Improvement; return Imp.IsValid() && XWImprovements::IsKind(Imp, Def.Id); });
+		return true;
+	});
 }
 
 EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,

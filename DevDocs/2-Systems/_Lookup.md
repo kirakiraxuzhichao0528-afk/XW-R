@@ -233,6 +233,7 @@
 | `XWCore:World/Pantheon` | [OUTER.Pantheon](OUTER/神谱与神的内容.md) |
 | `XWCore:World/PathwayTraining` | [OUTER.Pathways](OUTER/途径.md) |
 | `XWCore:World/Persona` | [BASE.Persona](BASE/人格对抗.md) |
+| `XWCore:World/Placement` | [LAND.Improvements](LAND/改良.md) |
 | `XWCore:World/PlayerEvents` | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |
 | `XWCore:World/ProductionItem` | [LAND.Production](LAND/生产.md) |
 | `XWCore:World/ProductionLedger` | [LAND.Production](LAND/生产.md) |
