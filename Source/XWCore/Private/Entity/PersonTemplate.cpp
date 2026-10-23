@@ -42,9 +42,9 @@ bool FPersonTemplate::Validate(FString& OutWhy) const
 				*Id.ToString(), GetGenderName((EGender)G), *Why);
 			return false;
 		}
-		if (!Weight[G].Validate(Why))
+		if (!Bmi[G].Validate(Why))
 		{
-			OutWhy = FString::Printf(TEXT("template %s weight distribution (%s): %s"),
+			OutWhy = FString::Printf(TEXT("template %s bmi distribution (%s): %s"),
 				*Id.ToString(), GetGenderName((EGender)G), *Why);
 			return false;
 		}
@@ -232,7 +232,7 @@ namespace
 				T.FemaleRatio = (float)Required(TEXT("femaleRatio"));
 				T.BirthAge = (int32)Required(TEXT("birthAge"));
 				ParseByGender(O, TEXT("height"), Where, T.Height, OutErrors);
-				ParseByGender(O, TEXT("weight"), Where, T.Weight, OutErrors);
+				ParseByGender(O, TEXT("bmi"), Where, T.Bmi, OutErrors);
 				const TSharedPtr<FJsonObject>* DO = nullptr;
 				if (O.TryGetObjectField(TEXT("mortalDivinity"), DO)
 					&& (*DO)->TryGetNumberField(TEXT("min"), T.MortalDivinityMin)
@@ -310,7 +310,8 @@ FPerson Roll(const FPersonTemplate& Template, FRandomStream& Stream)
 
 	const int32 G = (int32)Person.Gender;
 	Person.Height = Template.Height[G].Roll(Stream);
-	Person.Weight = Template.Weight[G].Roll(Stream);
+	const float HeightM = Person.Height / 100.0f;
+	Person.Weight = FMath::RoundToFloat(Template.Bmi[G].Roll(Stream) * HeightM * HeightM);   // 体重从身高推
 
 	// --- 人格 ---
 	//

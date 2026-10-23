@@ -107,13 +107,13 @@ struct XWCORE_API FPersonTemplate
 	int32 BirthAge = 16;
 
 	/**
-	 * ⭐⭐ 身高与体重的分布 —— **按性别各一套**（用户定：
-	 * 「性别比例影响体重分布和身高分布」）。
+	 * ⭐⭐ 身高与体型指数（BMI）的分布 —— **按性别各一套**（用户定：
+	 * 「性别比例影响体重分布和身高分布」）。体重 = BMI × 身高（米）²，从身高推（2026-10-23）。
 	 *
 	 * ⚠️ 下标用 `EGender` 的值。
 	 */
 	FRollDistribution Height[(int32)EGender::Num];
-	FRollDistribution Weight[(int32)EGender::Num];
+	FRollDistribution Bmi[(int32)EGender::Num];
 
 	/** 凡人出生带的神性：Min~Max 整数均匀随机（2026-09-26 用户定 1~99，取代固定 10）。出生池里的人也走这里 */
 	int32 MortalDivinityMin = 1;

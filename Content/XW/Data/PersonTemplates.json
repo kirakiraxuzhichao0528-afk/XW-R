@@ -1,5 +1,5 @@
 {
-	"_说明": "人物模板（ER-6-10D D-7）。规则见 docs/基地/1-规格/03-人与序列.md。每个分布是若干档：min / max / weight（相对权重）/ shape（Uniform / Normal / PowerLow）；正态另填 center / deviation，偏低另填 skew。height / weight 按性别各一套。mortalDivinity 是凡人出生带的神性（整数均匀随机）。模板有 Default（普通人）和「亚当之子」（开局亚当孕育的第一人：理性 2000 ~ 2800、四维成长 2.5 ~ 3.5，玩家介入 A-4a，2026-10-09 用户定）",
+	"_说明": "人物模板（ER-6-10D D-7）。规则见 docs/基地/1-规格/03-人与序列.md。每个分布是若干档：min / max / weight（相对权重）/ shape（Uniform / Normal / PowerLow）；正态另填 center / deviation，偏低另填 skew。height / bmi 按性别各一套，体重 = bmi × 身高（米）²（Q-059，2026-10-23）。mortalDivinity 是凡人出生带的神性（整数均匀随机）。模板有 Default（普通人）和「亚当之子」（开局亚当孕育的第一人：理性 2000 ~ 2800、四维成长 2.5 ~ 3.5，玩家介入 A-4a，2026-10-09 用户定）",
 	"templates": [
 		{
 			"id": "Default",
@@ -78,26 +78,26 @@
 					}
 				]
 			},
-			"weight":
+			"bmi":
 			{
 				"Male": [
 					{
-						"min": 48,
-						"max": 120,
+						"min": 17,
+						"max": 32,
 						"weight": 100,
 						"shape": "Normal",
-						"center": 70,
-						"deviation": 10
+						"center": 22.6,
+						"deviation": 2.5
 					}
 				],
 				"Female": [
 					{
-						"min": 40,
-						"max": 105,
+						"min": 16,
+						"max": 31,
 						"weight": 100,
 						"shape": "Normal",
-						"center": 57,
-						"deviation": 9
+						"center": 20.7,
+						"deviation": 2.5
 					}
 				]
 			},
@@ -152,26 +152,26 @@
 					}
 				]
 			},
-			"weight":
+			"bmi":
 			{
 				"Male": [
 					{
-						"min": 48,
-						"max": 120,
+						"min": 17,
+						"max": 32,
 						"weight": 100,
 						"shape": "Normal",
-						"center": 70,
-						"deviation": 10
+						"center": 22.6,
+						"deviation": 2.5
 					}
 				],
 				"Female": [
 					{
-						"min": 40,
-						"max": 105,
+						"min": 16,
+						"max": 31,
 						"weight": 100,
 						"shape": "Normal",
-						"center": 57,
-						"deviation": 9
+						"center": 20.7,
+						"deviation": 2.5
 					}
 				]
 			},

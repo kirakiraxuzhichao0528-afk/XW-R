@@ -358,7 +358,7 @@ void RunSimulation(const TArray<FString>& Args)
 			ByClass[(int32)EResourceClass::Luxury]);
 	}
 
-	// --- ⭐⭐ 理性守恒审计（Q-031）---
+	// --- ⭐⭐ 理性守恒审计---
 	//
 	//   ⚠️⚠️ 这一行是这条命令第二个存在理由。
 	//      ⭐ `XW.Core.ReasonConservation` 走的是**直开局**，
@@ -381,7 +381,7 @@ void RunSimulation(const TArray<FString>& Args)
 		else
 		{
 			UE_LOG(LogTemp, Error,
-				TEXT("[XW.Sim] REASON CONSERVATION BROKEN: error %.4f. Check whether a civilization is bound to Yog (Q-031)."), Error);
+				TEXT("[XW.Sim] REASON CONSERVATION BROKEN: error %.4f. Check whether a civilization is bound to Yog."), Error);
 		}
 	}
 
