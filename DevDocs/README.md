@@ -6,7 +6,7 @@
 
 | 线 | 目录 | 回答 |
 | --- | --- | --- |
-| 一 · 总纲 | [1-Canon](1-Canon/README.md) | 为什么：世界观、开发约束、六边形地图 |
+| 一 · 总纲 | [1-Canon](1-Canon/README.md) | 为什么：游戏设计总纲、世界观、开发约束、六边形地图 |
 | 二 · 系统 | [2-Systems](2-Systems/README.md) | 是什么、代码在哪、读哪张表 |
 | 三 · 美术（含 UI） | [3-Art](3-Art/README.md) | 长什么样 |
 | 支撑 · 工程 | [4-Engineering](4-Engineering/README.md) | 怎么做：测试、数据表规范、工具 |
