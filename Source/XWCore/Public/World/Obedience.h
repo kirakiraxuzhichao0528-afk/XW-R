@@ -44,6 +44,9 @@ struct FObedienceParams
 	/** 人情、承诺各补几点 */
 	float FavorCovers;
 	float PromiseCovers;
+	/** 要一件东西（补完 C3b-2）：他最爱的、或补上他需求的补几点；喜欢的补几点 */
+	float GiftLoveCovers;
+	float GiftLikeCovers;
 };
 
 /** 讨价还价的条件（`BargainTerms.csv` 一行一种，排序看性格） */
@@ -53,6 +56,7 @@ enum class EBargainTerm : uint8
 	Companion,    // 同伴：他在乎的人一起去，危险度降
 	Favor,        // 人情：代行者欠他一次（关系网络计数 FavorOwed）
 	Promise,      // 承诺：事后让他回城休养（关系网络计数 PromiseRest）
+	Gift,         // 要一件东西：王送他一件他喜欢的奇珍、或补上他需求的安抚物与装备（补完 C3b-2）
 	Num
 };
 
@@ -67,11 +71,14 @@ struct FBargainTerm
 	float Divinity = 0.0f;
 	/** 同伴是谁 */
 	FPersonHandle Companion;
+	/** 要的东西：奇珍 Id 或安抚物、装备，二选一（补完 C3b-2） */
+	FName Luxury;
+	FItemHandle Item;
 
 	friend FArchive& operator<<(FArchive& Ar, FBargainTerm& T)
 	{
 		uint8 Kind = (uint8)T.Kind;
-		Ar << Kind << T.Covers << T.Divinity << T.Companion;
+		Ar << Kind << T.Covers << T.Divinity << T.Companion << T.Luxury << T.Item;
 		T.Kind = (EBargainTerm)Kind;
 		return Ar;
 	}
@@ -135,6 +142,12 @@ namespace XWObedience
 	/** 条件付得起吗（报酬的神性够不够） */
 	XWCORE_API bool CanPay(const FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms);
 
-	/** 答应了：付出（神性）或记下（人情、承诺、同伴同行的计数，都在关系网络） */
+	/** 要的那件东西王还送得出吗（补完 C3b-2；没有这一条返回 true） */
+	XWCORE_API bool CanStillGive(const FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms);
+
+	/** 要的那件东西叫什么（奇珍的名字、物品的描述） */
+	XWCORE_API FString GetGiftName(const FXWWorld& World, const FBargainTerm& Term);
+
+	/** 答应了：付出（神性；要的东西由王送他，走赠礼）或记下（人情、承诺、同伴同行的计数，都在关系网络） */
 	XWCORE_API void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms);
 }

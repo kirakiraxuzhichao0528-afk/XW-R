@@ -10,6 +10,9 @@
 #include "Entity/Personality.h"
 #include "World/Network.h"
 #include "World/Commands.h"
+#include "World/Items.h"
+#include "World/ResourceTypes.h"
+#include "World/Tastes.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetBargainTermId(EBargainTerm Term)
@@ -20,6 +23,7 @@ const TCHAR* GetBargainTermId(EBargainTerm Term)
 	case EBargainTerm::Companion: return TEXT("Companion");
 	case EBargainTerm::Favor:     return TEXT("Favor");
 	case EBargainTerm::Promise:   return TEXT("Promise");
+	case EBargainTerm::Gift:      return TEXT("Gift");
 	default:                      return TEXT("?");
 	}
 }
@@ -115,6 +119,28 @@ namespace
 	}
 
 	const FObedienceParams& Params() { return XWParams::Get<FObedienceParams>(); }
+
+	/** 要一件东西（补完 C3b-2）：王能送他的东西里补得最多的一件 —— 最爱或补上需求的补 GiftLoveCovers，喜欢的补 GiftLikeCovers；
+	 *  无所谓、讨厌的不要；王就是他本人、没有王时不开这一条。同样多取好感高的（GetGiftOptions 已按好感排好） */
+	bool PickGift(const FXWWorld& World, FPersonHandle Actor, const FPerson& P, FBargainTerm& Out)
+	{
+		const FPersonHandle Ruler = World.GetRulerOf(P.Civilization);
+		if (!Ruler.IsSet() || Ruler == Actor) { return false; }
+		TArray<FGiftOption> Options;
+		XWTastes::GetGiftOptions(World, Ruler, Actor, Options);
+		float Best = 0.0f;
+		for (const FGiftOption& O : Options)
+		{
+			const float Covers = (O.bFillsNeed || O.Tier == ETasteTier::Love) ? Params().GiftLoveCovers
+				: O.Tier == ETasteTier::Like ? Params().GiftLikeCovers : 0.0f;
+			if (Covers <= Best) { continue; }
+			Best = Covers;
+			Out.Covers = Covers;
+			Out.Luxury = O.Luxury;
+			Out.Item = O.Item;
+		}
+		return Best > 0.0f;
+	}
 }
 
 float GetDanger(ECommandVerb Verb)
@@ -210,6 +236,10 @@ bool MakeBargain(const FXWWorld& World, FPersonHandle Actor, const FObedienceVer
 			Term.Covers = Pa.PromiseCovers;
 			Parts.Add(XWText::Get(TEXT("Obedience.Term.Promise")));
 			break;
+		case EBargainTerm::Gift:
+			if (!PickGift(World, Actor, *P, Term)) { continue; }
+			Parts.Add(FText::FromString(XWText::Fmt(TEXT("Obedience.Term.Gift"), TEXT("Thing"), FText::FromString(GetGiftName(World, Term)))));
+			break;
 		case EBargainTerm::Reward:
 		{
 			const float Divinity = FMath::CeilToFloat(Gap * Pa.RewardDivinityPerPoint);
@@ -238,6 +268,27 @@ bool CanPay(const FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTer
 	return Civ && Civ->GetTreasury(EYieldType::Divinity) >= Need;
 }
 
+bool CanStillGive(const FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Actor);
+	for (const FBargainTerm& T : Terms)
+	{
+		if (T.Kind != EBargainTerm::Gift) { continue; }
+		if (!P || XWTastes::CanGive(World, World.GetRulerOf(P->Civilization), Actor, T.Luxury, T.Item) != EGiftResult::Ok) { return false; }
+	}
+	return true;
+}
+
+FString GetGiftName(const FXWWorld& World, const FBargainTerm& Term)
+{
+	if (!Term.Luxury.IsNone())
+	{
+		const FResourceDefinition* Res = XWResources::Find(Term.Luxury);
+		return Res ? Res->DisplayName : Term.Luxury.ToString();
+	}
+	return XWItems::Describe(World, Term.Item);
+}
+
 void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms)
 {
 	const FPersonHandle Protagonist = World.GetProtagonist();
@@ -251,6 +302,9 @@ void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>
 		case EBargainTerm::Companion: XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(T.Companion), TEXT("WentTogether")); break;
 		case EBargainTerm::Favor:     XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("FavorOwed")); break;
 		case EBargainTerm::Promise:   XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("PromiseRest")); break;
+		case EBargainTerm::Gift:      // 由王送他（走赠礼：好感、感恩照加）
+			if (const FPerson* P = World.GetEntities().FindPerson(Actor)) { XWTastes::Give(World, World.GetRulerOf(P->Civilization), Actor, T.Luxury, T.Item); }
+			break;
 		default: break;
 		}
 	}

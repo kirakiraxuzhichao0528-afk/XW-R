@@ -689,6 +689,8 @@ RelationReason.YogBornTrust,ヨグに生まれた
 RelationReason.YogBornLoyalty,ヨグに生まれた
 RelationReason.FoundedJoy,新しい都市を築いた
 RelationReason.Amenities,都市の設備
+RelationReason.LovedLuxury,自国に好きな珍品がある
+RelationReason.Gift,贈り物を受け取った
 RelationReason.Attraction,惹かれ合う
 RelationReason.Belong,自国に加わる
 RelationReason.Belonging,国民として

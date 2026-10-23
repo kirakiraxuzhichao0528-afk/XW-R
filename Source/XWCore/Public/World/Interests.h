@@ -81,6 +81,14 @@ struct FTasteParams
 	float AiGiftLoyaltyBelow = 40.0f;
 	/** 规则 AI 只送国库里至少有这么多份的奇珍 */
 	int32 AiGiftLuxuryKeep = 2;
+	/** 民心（C3b-2）：每年本国有一种他喜欢 / 最爱的奇珍加多少喜悦，这一项最多加多少 */
+	float LuxuryJoyLike = 2.0f;
+	float LuxuryJoyLove = 4.0f;
+	float LuxuryJoyMax = 10.0f;
+	/** 外交估价（C3b-2）：奇珍价值 ×（1 + 王的好恶 / 100 × 这个） */
+	float DealTasteSpan = 0.5f;
+	/** 神注视（C3b-2）：注视度每次加 ×（1 + 他对那种欲望的好恶 / 100 × 这个） */
+	float GazeTasteSpan = 0.5f;
 };
 
 /** 兴趣清单（卡片 BASE.Network：兴趣节点的目录） */

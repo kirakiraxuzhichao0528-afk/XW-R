@@ -230,6 +230,8 @@ Obedience,CompanionDangerShare,0.5,同伴：他在乎的人在身边一起去，
 Obedience,CompanionAffection,40,同伴：对那人好感到这个、或是恋人 / 挚友 / 朋友才算在乎
 Obedience,FavorCovers,10,人情（代行者欠他一次，记进关系网络）补几点
 Obedience,PromiseCovers,8,承诺（事后让他回城休养，记进关系网络）补几点
+Obedience,GiftLoveCovers,15,要一件东西（补完 C3b-2）：王能送他的东西里他最爱的、或补上他需求的，补几点（答应了由王送他，走赠礼）
+Obedience,GiftLikeCovers,10,要一件东西：他喜欢的补几点；无所谓、讨厌的不要
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
 Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
@@ -340,6 +342,11 @@ Tastes,GiftTasteGain,5,赠礼：收到一份奇珍，对它的喜爱加多少
 Tastes,GiftOpinionScale,1,赠礼：送外国的头，那国对送礼的文明关系值加 好感 × 这个（关系值来源「送过礼」）
 Tastes,AiGiftLoyaltyBelow,40,规则 AI：每年王给对他忠诚低于这个的城主、有职位的人里最低的那个送一件
 Tastes,AiGiftLuxuryKeep,2,规则 AI：只送国库里至少有这么多份的奇珍
+Tastes,LuxuryJoyLike,2,民心（补完 C3b-2）：每年发喜悦时，本国有一种他喜欢的奇珍加多少
+Tastes,LuxuryJoyLove,4,民心：本国有一种他最爱的奇珍加多少
+Tastes,LuxuryJoyMax,10,民心：喜爱的奇珍这一项每年最多加多少
+Tastes,DealTasteSpan,0.5,外交估价（补完 C3b-2）：奇珍的价值 ×（1 + 估价那国的王对它的好恶 / 100 × 这个），好恶 ±100 时 0.5 ~ 1.5 倍
+Tastes,GazeTasteSpan,0.5,神注视（补完 C3b-2）：注视度每次加 ×（1 + 这个人对那种欲望的好恶 / 100 × 这个）
 Posts,GuardAdeptWallBonus,5,建筑岗位：有熟手守卫在岗时城墙减伤 + 这么多个百分点（3d-4，占位）
 Posts,ScholarIntelligenceDivisor,50,每个在岗学者给研究点「智力 ÷ 这个数」
 Posts,AdeptScale,1.5,熟手的岗位效果乘这个数（学者研究点）

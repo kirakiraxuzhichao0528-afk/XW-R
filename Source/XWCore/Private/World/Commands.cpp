@@ -739,6 +739,7 @@ namespace
 			if (!B || !Who || B->Turn != World.GetCurrentTurn() || Who->Civilization != CivOf(World, C)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
 			if (!C.bFlag) { return Ok(); }
 			if (!XWObedience::CanPay(World, C.Target, B->Terms)) { return Fail(TEXT("NotEnoughDivinity"), XWText::Str(TEXT("Command.NotEnoughDivinity"))); }
+			if (!XWObedience::CanStillGive(World, C.Target, B->Terms)) { return Fail(TEXT("GiftGone"), XWText::Str(TEXT("Command.GiftGone"))); }
 			FXWCommand Original;
 			FString Error;
 			if (!FromJson(World, B->Command, Original, Error)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }

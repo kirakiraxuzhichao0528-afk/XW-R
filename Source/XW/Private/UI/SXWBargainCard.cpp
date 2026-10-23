@@ -49,6 +49,7 @@ void XWBargainCard::Build(const FXWWorld& World, FPersonHandle Person, FXWBargai
 		}
 		case EBargainTerm::Favor:   Out.Terms.Add(XWText::Str(TEXT("Bargain.TermFavor"))); break;
 		case EBargainTerm::Promise: Out.Terms.Add(XWText::Str(TEXT("Bargain.TermPromise"))); break;
+		case EBargainTerm::Gift:    Out.Terms.Add(XWText::Fmt(TEXT("Bargain.TermGift"), TEXT("Name"), FText::FromString(XWObedience::GetGiftName(World, T)))); break;
 		default: break;
 		}
 	}

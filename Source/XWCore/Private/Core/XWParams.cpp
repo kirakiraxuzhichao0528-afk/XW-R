@@ -339,6 +339,8 @@ namespace
 		V.Field(TEXT("CompanionAffection"), P.CompanionAffection);
 		V.Field(TEXT("FavorCovers"), P.FavorCovers);
 		V.Field(TEXT("PromiseCovers"), P.PromiseCovers);
+		V.Field(TEXT("GiftLoveCovers"), P.GiftLoveCovers);
+		V.Field(TEXT("GiftLikeCovers"), P.GiftLikeCovers);
 	}
 
 
@@ -468,6 +470,11 @@ namespace
 		V.Field(TEXT("GiftOpinionScale"), P.GiftOpinionScale);
 		V.Field(TEXT("AiGiftLoyaltyBelow"), P.AiGiftLoyaltyBelow);
 		V.Field(TEXT("AiGiftLuxuryKeep"), P.AiGiftLuxuryKeep);
+		V.Field(TEXT("LuxuryJoyLike"), P.LuxuryJoyLike);
+		V.Field(TEXT("LuxuryJoyLove"), P.LuxuryJoyLove);
+		V.Field(TEXT("LuxuryJoyMax"), P.LuxuryJoyMax);
+		V.Field(TEXT("DealTasteSpan"), P.DealTasteSpan);
+		V.Field(TEXT("GazeTasteSpan"), P.GazeTasteSpan);
 	}
 
 	void Visit(FBondsParams& P, FXWParamVisitor& V)

@@ -532,7 +532,9 @@ Obedience.Term.Reward,给我 {Amount} 神性
 Obedience.Term.Companion,让 {Who} 跟我一起
 Obedience.Term.Favor,你欠我一次人情
 Obedience.Term.Promise,事后让我回城休养
+Obedience.Term.Gift,把{Thing}给我
 Command.NoBargain,他这回合没开过条件
+Command.GiftGone,他要的东西王已经送不出了
 Command.MarryNotOwnPeople,两个人都要是本国的人
 Command.MarryGone,有人已经不在了
 Command.MarrySamePerson,不能和自己结婚

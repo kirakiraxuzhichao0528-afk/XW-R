@@ -573,6 +573,7 @@ Bargain.TermReward,報酬：神性 {Divinity}（国庫に {Have}）
 Bargain.TermCompanion,同行：「{Name}」と一緒に行きたい
 Bargain.TermFavor,貸し：代行者が彼に一つ借りを作る
 Bargain.TermPromise,約束：終わったら都市に戻って休ませる
+Bargain.TermGift,品物：「{Name}」が欲しい（王から贈る）
 Bargain.Accept,受け入れる
 Bargain.Decline,断る
 # 体制パネル（第 5 步 5b）

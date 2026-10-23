@@ -1,7 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Serenity.h"
+#include "Core/XWParams.h"
 #include "World/Governor.h"
+#include "World/Interests.h"
 #include "World/Modifiers.h"
 #include "Entity/LifeStage.h"
 #include "World/Network.h"
@@ -293,6 +295,11 @@ void TickYear(FXWWorld& World)
 	FRelationWriteOptions IdentityOptions;   // 民心档对认同的额外加减（1e-1）
 	IdentityOptions.Reason = TEXT("CityMood");
 	IdentityOptions.MergeTurns = 1 << 20;
+	FRelationWriteOptions TasteOptions;   // 本国有他喜爱的奇珍（补完 C3b-2）
+	TasteOptions.Reason = TEXT("LovedLuxury");
+	TasteOptions.MergeTurns = 1 << 20;
+	const FTasteParams& Tp = XWParams::Get<FTasteParams>();
+	TMap<FCivilizationHandle, TArray<int32>> OwnedByCiv;   // 本国有的奇珍（兴趣行号）：领土里改良好的，或国库里至少一份
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
 	for (FCityHandle CityHandle : Cities)
@@ -302,12 +309,38 @@ void TickYear(FXWWorld& World)
 		const float Joy = World.SerenityParams.JoyPerAmenityShare * ComputeCitySerenity(CityHandle, World).GetShare();
 		const float Identity = GetSerenityEffect(ComputeCityMorale(CityHandle, World).Level).IdentityPerYear;   // 先按年初的民心定档，再发喜悦
 		const FNetNode Civ = FNetNode::Of(City->Civilization);
+		if (!OwnedByCiv.Contains(City->Civilization))
+		{
+			TSet<FName> Have;
+			GetCivilizationLuxuries(City->Civilization, World, Have);
+			if (const FCivilization* C = World.GetEntities().FindCivilization(City->Civilization))
+			{
+				for (const TPair<FName, float>& S : C->ResourceStockpile) { if (S.Value >= 1.0f) { Have.Add(S.Key); } }
+			}
+			TArray<int32>& Owned = OwnedByCiv.Add(City->Civilization);
+			for (const FName& Id : Have)
+			{
+				const int32 Index = XWInterests::Find(Id);
+				const FInterestDef* Def = XWInterests::Get(Index);
+				if (Def && Def->Category == EInterestCategory::Luxury) { Owned.Add(Index); }
+			}
+			Owned.Sort();   // 确定性
+		}
+		const TArray<int32>& Owned = OwnedByCiv.FindChecked(City->Civilization);
 		const TArray<FPersonHandle> People = City->Citizens;
 		for (FPersonHandle H : People)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(H);
 			if (!Person || Person->IsMonster()) { continue; }
 			if (Joy > 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), Joy, Options); }
+			float Loved = 0.0f;
+			for (int32 Index : Owned)
+			{
+				const ETasteTier Tier = XWInterests::GetTasteTier(XWInterests::GetTaste(World, H, Index));
+				Loved += Tier == ETasteTier::Love ? Tp.LuxuryJoyLove : Tier == ETasteTier::Like ? Tp.LuxuryJoyLike : 0.0f;
+			}
+			Loved = FMath::Min(Loved, Tp.LuxuryJoyMax);
+			if (Loved > 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), Loved, TasteOptions); }
 			if (Identity != 0.0f && City->Civilization.IsSet()) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Identification"), Civ, Identity, IdentityOptions); }
 		}
 	}

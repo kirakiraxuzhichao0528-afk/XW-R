@@ -583,6 +583,7 @@ Bargain.TermReward,报酬：神性 {Divinity}（国库现有 {Have}）
 Bargain.TermCompanion,同伴：要「{Name}」一起去
 Bargain.TermFavor,人情：代行者欠他一次
 Bargain.TermPromise,承诺：事后让他回城休养
+Bargain.TermGift,东西：要「{Name}」（由王送他）
 Bargain.Accept,答应
 Bargain.Decline,不答应
 # 体制面板（第 5 步 5b）

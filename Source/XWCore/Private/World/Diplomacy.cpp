@@ -3,6 +3,8 @@
 #include "World/Diplomacy.h"
 #include "World/Modifiers.h"
 #include "World/Governor.h"
+#include "Core/XWParams.h"
+#include "World/Interests.h"
 #include "World/Relations.h"
 #include "World/Network.h"
 #include "World/WorldEvents.h"
@@ -1407,11 +1409,15 @@ float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivil
 		if (Def->Class == EResourceClass::Strategic) { return D.Amount * P.DealStrategicValue; }
 		const float Have = E->ResourceStockpile.FindRef(D.Id);
 		const int32 Pieces = FMath::Max(0, FMath::RoundToInt(D.Amount));
+		// 王的好恶（补完 C3b-2）：王喜爱的换进来肯多给、让出去要得多；讨厌的反过来
+		const FPersonHandle Ruler = World.GetRulerOf(Evaluator);
+		const float Taste = Ruler.IsSet() ? XWInterests::GetTaste(World, Ruler, XWInterests::Find(D.Id)) : 0.0f;
+		const float Scale = 1.0f + FMath::Clamp(Taste, -100.0f, 100.0f) / 100.0f * XWParams::Get<FTasteParams>().DealTasteSpan;
 		if (bReceives)   // 第一份补上「没有」才值 New，其余按 Owned
 		{
-			return Have < 1.0f ? P.DealLuxuryNewValue + (Pieces - 1) * P.DealLuxuryOwnedValue : Pieces * P.DealLuxuryOwnedValue;
+			return Scale * (Have < 1.0f ? P.DealLuxuryNewValue + (Pieces - 1) * P.DealLuxuryOwnedValue : Pieces * P.DealLuxuryOwnedValue);
 		}
-		return Pieces >= FMath::RoundToInt(Have) ? P.DealLuxuryNewValue + (Pieces - 1) * P.DealLuxuryOwnedValue : Pieces * P.DealLuxuryOwnedValue;   // 给到一份不剩
+		return Scale * (Pieces >= FMath::RoundToInt(Have) ? P.DealLuxuryNewValue + (Pieces - 1) * P.DealLuxuryOwnedValue : Pieces * P.DealLuxuryOwnedValue);   // 给到一份不剩
 	}
 	case EDealItemKind::Item:
 	{

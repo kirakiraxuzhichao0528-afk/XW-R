@@ -371,6 +371,8 @@ namespace
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 
+	float GazeTasteSpan() { return XWParams::Get<FTasteParams>().GazeTasteSpan; }
+
 	/** 往注视度上加一笔（事由 = 欲望 Id；同一位神对同一人的来源一直合并，不堆账） */
 	void AddGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person, int32 Interest, float Delta)
 	{
@@ -381,6 +383,8 @@ namespace
 		{
 			Delta *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OwnGodGazePct")).Percent / 100.0f;
 		}
+		// 他对这种欲望的好恶（补完 C3b-2）：爱神所爱的更容易被注视
+		Delta *= 1.0f + FMath::Clamp(XWInterests::GetTaste(World, Person, Interest), -100.0f, 100.0f) / 100.0f * GazeTasteSpan();
 		const FInterestDef* Def = XWInterests::Get(Interest);
 		FRelationWriteOptions Options;
 		Options.Reason = Def ? Def->Id : NAME_None;

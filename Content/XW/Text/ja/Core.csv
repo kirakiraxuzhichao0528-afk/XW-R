@@ -511,7 +511,9 @@ Obedience.Term.Reward,神性を {Amount} くれ
 Obedience.Term.Companion,{Who}も一緒に行かせてくれ
 Obedience.Term.Favor,これは貸しだ
 Obedience.Term.Promise,終わったら都市で休ませてくれ
+Obedience.Term.Gift,{Thing}をくれ
 Command.NoBargain,このターン彼は条件を出していない
+Command.GiftGone,彼が求めた品はもう王から贈れない
 Command.MarryNotOwnPeople,二人とも自国の者でなければならない
 Command.MarryGone,もういない者がいる
 Command.MarrySamePerson,自分自身とは結婚できない
