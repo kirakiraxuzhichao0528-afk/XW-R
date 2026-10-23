@@ -52,8 +52,6 @@ flowchart LR
   classDef tbd stroke-dasharray:4 3
   class LAND_Adjacency redo
   class LAND_Appeal drop
-  class LAND_CityGrowth redo
-  class LAND_Diplomacy redo
   class LAND_Districts redo
   class LAND_Government redo
   class LAND_Improvements redo
@@ -62,5 +60,4 @@ flowchart LR
   class LAND_Progress redo
   class LAND_Projects drop
   class LAND_TileActions drop
-  class LAND_Wonders redo
 ```

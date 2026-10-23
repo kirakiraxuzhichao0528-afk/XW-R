@@ -11,18 +11,18 @@
 | [BASE.Chronicle](BASE/编年史与世界事件.md) | 编年史与世界事件 | L2 |  | XWCore: World/Chronicle<br>XWCore: World/WorldEvents | ChronicleKinds.csv<br>Chronicle.csv | 保留 | 在跑 |
 | [BASE.CityDefense](BASE/城市攻防.md) | 城市攻防 | L3 | BASE.Combat | XWCore: World/CityDefense |  | 保留 | 在跑 |
 | [BASE.Civilization](BASE/文明.md) | 文明 | L1 |  | XWCore: Entity/CivilizationTypes |  | 保留 | 在跑 |
-| [BASE.Combat](BASE/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones | Params.csv#Combat | 重做 | 在跑 |
+| [BASE.Combat](BASE/战斗.md) | 战斗 | L3 |  | XWCore: World/Combat<br>XWCore: World/CombatAction<br>XWCore: World/BattleZones | Params.csv#Combat | 保留 | 在跑 |
 | [BASE.CombatState](BASE/交战状态与数值.md) | 交战状态与数值 | L2 |  | XWCore: World/BattleState<br>XWCore: World/CombatStats |  | 保留 | 在跑 |
 | [BASE.Data](BASE/数据与参数.md) | 数据与参数 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive | Params.csv | 保留 | 在跑 |
-| [BASE.Effects](BASE/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers | ModifierEffects.csv<br>Statuses.csv | 重做 | 在跑 |
+| [BASE.Effects](BASE/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers | ModifierEffects.csv<br>Statuses.csv | 保留 | 在跑 |
 | [BASE.Entity](BASE/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle |  | 保留 | 在跑 |
-| [BASE.Era](BASE/时代.md) | 时代 | L2 |  | XWCore: World/Era | Eras.csv | 重做 | 部分 |
+| [BASE.Era](BASE/时代.md) | 时代 | L2 |  | XWCore: World/Era | Eras.csv | 保留 | 部分 |
 | [BASE.Experience](BASE/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes | Experiences.csv<br>Params.csv#Experience | 保留 | 在跑 |
 | [BASE.Hex](BASE/六边形网格.md) | 六边形网格 | L0 |  | XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 保留 | 在跑 |
 | [BASE.Items](BASE/道具.md) | 道具 | L1 |  | XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent |  | 保留 | 在跑 |
 | [BASE.Kin](BASE/亲属.md) | 亲属 | L3 | BASE.Network | XWCore: World/Kin |  | 保留 | 部分 |
 | [BASE.Movement](BASE/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement | 保留 | 在跑 |
-| [BASE.Network](BASE/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>Interests.csv<br>Params.csv#Network | 重做 | 部分 |
+| [BASE.Network](BASE/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>Interests.csv<br>Params.csv#Network | 保留 | 部分 |
 | [BASE.Newspaper](BASE/报纸.md) | 报纸 | L4 |  | XWCore: World/Newspaper | Newspaper.csv<br>Params.csv#Newspaper | 删除 | 在跑 |
 | [BASE.Person](BASE/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: Entity/LifeStage<br>XWCore: World/Aging | Params.csv#LifeStage<br>PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Params.csv#Aging<br>Params.csv#Appearance<br>zh-Hans/Names.csv | 保留 | 在跑 |
 | [BASE.Persona](BASE/人格对抗.md) | 人格对抗 | L3 | BASE.Person | XWCore: World/Persona |  | 删除 | 部分 |
@@ -48,8 +48,8 @@
 | [LAND.Adjacency](LAND/区域相邻加成.md) | 区域相邻加成 | L3 | LAND.Districts | XWCore: World/DistrictAdjacency | DistrictAdjacency.csv | 重做 | 在跑 |
 | [LAND.Appeal](LAND/魅力.md) | 魅力 | L2 | LAND.Tile | XWCore: World/TileAppeal | Params.csv#Appeal | 删除 | 在跑 |
 | [LAND.City](LAND/城市.md) | 城市 | L1 |  | XWCore: Entity/CityTypes<br>XWCore: Entity/CityRegistry | Params.csv#CityFounding | 保留 | 在跑 |
-| [LAND.CityGrowth](LAND/城市成长与领土.md) | 城市成长与领土 | L3 | LAND.City | XWCore: World/CityGrowth<br>XWCore: World/CityBorders<br>XWCore: Entity/SpecialistTypes | Params.csv#CityGrowth<br>Params.csv#Border<br>Params.csv#Specialist | 重做 | 在跑 |
-| [LAND.Diplomacy](LAND/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy | LeaderLines.csv<br>Params.csv#Diplomacy | 重做 | 在跑 |
+| [LAND.CityGrowth](LAND/城市成长与领土.md) | 城市成长与领土 | L3 | LAND.City | XWCore: World/CityGrowth<br>XWCore: World/CityBorders<br>XWCore: Entity/SpecialistTypes | Params.csv#CityGrowth<br>Params.csv#Border<br>Params.csv#Specialist | 保留 | 在跑 |
+| [LAND.Diplomacy](LAND/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy | LeaderLines.csv<br>Params.csv#Diplomacy | 保留 | 在跑 |
 | [LAND.Districts](LAND/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/GodSpecials | Buildings.csv<br>Districts.csv<br>Params.csv#District | 重做 | 在跑 |
 | [LAND.Family](LAND/家族.md) | 家族 | L3 |  | XWCore: World/Family | Params.csv#Family | 保留 | 部分 |
 | [LAND.Government](LAND/政体.md) | 政体 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Params.csv#Regime | 重做 | 部分 |
@@ -68,25 +68,25 @@
 | [LAND.Tile](LAND/地块.md) | 地块 | L1 |  | XWCore: World/WorldMap<br>XWCore: World/TileTypes<br>XWCore: World/TilePalette |  | 保留 | 在跑 |
 | [LAND.TileActions](LAND/地块动作.md) | 地块动作 | L3 | LAND.Improvements | XWCore: World/UnitActions | Params.csv#UnitAction | 删除 | 在跑 |
 | [LAND.Trade](LAND/商路.md) | 商路 | L3 | LAND.Diplomacy | XWCore: World/TradeRoutes | Params.csv#Trade | 保留 | 在跑 |
-| [LAND.Wonders](LAND/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>WonderDoctrineEffects.csv<br>Params.csv#Wonder | 重做 | 在跑 |
+| [LAND.Wonders](LAND/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>WonderDoctrineEffects.csv<br>Params.csv#Wonder | 保留 | 在跑 |
 | [LAND.Yields](LAND/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields |  | 保留 | 在跑 |
 
 ## YOG · 横2 · 犹格棋局（14）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [YOG.CivBirth](YOG/文明诞生.md) | 文明诞生 | L3 |  | XWCore: World/CivilizationBirth | Params.csv#CivBirth | 重做 | 在跑 |
+| [YOG.CivBirth](YOG/文明诞生.md) | 文明诞生 | L3 |  | XWCore: World/CivilizationBirth | Params.csv#CivBirth | 保留 | 在跑 |
 | [YOG.Clamor](YOG/响动.md) | 响动 | L3 |  | XWCore: World/Clamor |  | 重做 | 在跑 |
 | [YOG.DivineState](YOG/神的状态.md) | 神的状态 | L3 | YOG.Gods | XWCore: World/DivineState |  | 重做 | 在跑 |
 | [YOG.Divinity](YOG/神性流动.md) | 神性流动 | L2 |  | XWCore: World/DivinityFlow |  | 保留 | 在跑 |
 | [YOG.DoctrineSites](YOG/教义场所.md) | 教义场所 | L3 | YOG.Religion | XWCore: World/DoctrineSites | Params.csv#Church | 保留 | 在跑 |
 | [YOG.Faith](YOG/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 在跑 |
-| [YOG.Gaze](YOG/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
+| [YOG.Gaze](YOG/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 保留 | 部分 |
 | [YOG.Gods](YOG/神.md) | 神 | L1 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry |  | 保留 | 在跑 |
 | [YOG.Oracles](YOG/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
 | [YOG.OuterGods](YOG/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |
 | [YOG.Reason](YOG/理性池.md) | 理性池 | L2 |  | XWCore: World/ReasonPool |  | 保留 | 在跑 |
-| [YOG.Religion](YOG/宗教体制.md) | 教会 | L3 |  | XWCore: World/Church | Doctrines.csv<br>DoctrineAffinity.csv<br>AI/DoctrineLeans.csv<br>Params.csv#Church | 重做 | 部分 |
+| [YOG.Religion](YOG/宗教体制.md) | 教会 | L3 |  | XWCore: World/Church | Doctrines.csv<br>DoctrineAffinity.csv<br>AI/DoctrineLeans.csv<br>Params.csv#Church | 保留 | 部分 |
 | [YOG.Wandering](YOG/游荡.md) | 游荡 | L3 | YOG.OuterGods | XWCore: World/Wandering |  | 删除 | 在跑 |
 | [YOG.YogStart](YOG/犹格开局.md) | 犹格开局 | L3 |  | XWCore: World/YogStart | Params.csv#YogStart<br>Protagonist.json | 保留 | 在跑 |
 
@@ -95,11 +95,11 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Appeasement](AGENT/安抚物.md) | 安抚物 | L2 |  | XWCore: World/AppeasementTypes<br>XWCore: World/AppeasementKinds<br>XWCore: World/AppeasementRoll | AppeasementKinds.csv<br>Eras.csv | 保留 | 在跑 |
-| [AGENT.Equipment](AGENT/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting | Equipment.csv<br>Params.csv#Equipment<br>Params.csv#Crafting | 重做 | 在跑 |
+| [AGENT.Equipment](AGENT/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting | Equipment.csv<br>Params.csv#Equipment<br>Params.csv#Crafting | 保留 | 在跑 |
 | [AGENT.Exploration](AGENT/探索.md) | 探索 | L3 |  |  |  | 重做 | 未做 |
 | [AGENT.Obedience](AGENT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 保留 | 在跑 |
-| [AGENT.Rituals](AGENT/仪式献祭.md) | 仪式献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 重做 | 在跑 |
-| [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable<br>XWCore: World/Mutations | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv<br>Mutations.csv | 重做 | 在跑 |
+| [AGENT.Rituals](AGENT/仪式献祭.md) | 仪式献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 删除 | 在跑 |
+| [AGENT.Sequence](AGENT/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable<br>XWCore: World/Mutations | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv<br>Mutations.csv | 保留 | 在跑 |
 | [AGENT.Treasure](AGENT/挖宝.md) | 挖宝 | L3 |  | XWCore: World/Treasure | Params.csv#Treasure | 删除 | 在跑 |
 | [AGENT.Trials](AGENT/神迹闯关.md) | 神迹闯关 | L3 |  | XWCore: World/LandmarkTrials | LandmarkTrialRewards.csv<br>Params.csv#LandmarkTrial | 删除 | 在跑 |
 
@@ -109,7 +109,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [OUTER.Pantheon](OUTER/神谱与神的内容.md) | 神谱与神的内容 | L2 |  | XWCore: Entity/GodContent<br>XWCore: World/Pantheon | OracleGods.csv<br>Pathways.csv<br>PantheonRelations.csv | 保留 | 在跑 |
 | [OUTER.Pathways](OUTER/途径.md) | 途径 | L3 |  | XWCore: World/PathwayTraining |  | 保留 | 在跑 |
-| [OUTER.Skills](OUTER/术式.md) | 术式 | L3 |  | XWCore: World/SignatureSkills<br>XWCore: World/NeutralSkillPool<br>XWCore: World/SkillEffects<br>XWCore: World/SkillResearch<br>XWCore: World/SkillSlots<br>XWCore: World/Domains | SignatureSkills.csv<br>Playstyles.csv<br>NeutralSkills.csv<br>SkillEffects.json<br>Params.csv#SkillResearch<br>zh-Hans/Skills.csv | 重做 | 在跑 |
+| [OUTER.Skills](OUTER/术式.md) | 术式 | L3 |  | XWCore: World/SignatureSkills<br>XWCore: World/NeutralSkillPool<br>XWCore: World/SkillEffects<br>XWCore: World/SkillResearch<br>XWCore: World/SkillSlots<br>XWCore: World/Domains | SignatureSkills.csv<br>Playstyles.csv<br>NeutralSkills.csv<br>SkillEffects.json<br>Params.csv#SkillResearch<br>zh-Hans/Skills.csv | 保留 | 在跑 |
 
 ## DRIVE · 驱动（7）
 

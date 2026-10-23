@@ -55,7 +55,7 @@ BONE_STATUS = ['在跑', '部分', '未建']
 BONE_MODES = ['读', '写', '读写']
 ART_STATUS = ['占位', '替换中', '定稿']
 
-SCALAR_FIELDS = {'id', 'name', 'line', 'layer', 'parent', 'refactor', 'status', 'principle'}
+SCALAR_FIELDS = {'id', 'name', 'line', 'layer', 'parent', 'refactor', 'redo', 'status', 'principle'}
 REQUIRED = {
     'system': ['id', 'name', 'line', 'layer', 'code', 'data', 'refactor', 'status'],
     'ART': ['id', 'name', 'line', 'serves', 'status'],
@@ -566,6 +566,49 @@ def check_redo_flags(cards, rep):
                 break
 
 
+def check_redo_steps(cards, rep):
+    """卡头 refactor 和计划表对上（2026-10-23 用户定：重做做完了卡头还写「重做」的有 30 张）：
+    refactor 是「重做 / 删除」的要写 redo（计划表的哪一步，如「补完 C5」，或「未排期」）；那一步在计划表里标了「完成」就报错——
+    做完了就把 refactor 改成「保留」（或把 redo 改成后面还没做的那一步）；refactor 是「保留」还写着 redo 的报警告"""
+    plans = {}
+    for c in cards:
+        if c.kind != 'system':
+            continue
+        where = rel(c.path)
+        mark, step = c.data.get('refactor'), (c.data.get('redo') or '').strip()
+        if mark not in ('重做', '删除'):
+            if step:
+                rep.warn(where, f'refactor 是「{mark}」，卡头还写着 redo: {step}：没有要做的重做就删掉这一行')
+            continue
+        if not step:
+            rep.error(where, f'refactor 是「{mark}」，卡头要写 redo：等计划表的哪一步（如「补完 C5」），没排进计划表写「未排期」')
+            continue
+        if step == '未排期':
+            continue
+        parts = step.split()
+        if len(parts) != 2:
+            rep.error(where, f'redo: {step} 要写成「计划名 步号」（如「补完 C5」）或「未排期」')
+            continue
+        name, sid = parts
+        if name not in plans:
+            f = DOCS / '5-Flow' / 'Plans' / f'{name}.md'
+            rows = None
+            if f.exists():
+                rows = {}
+                for line in f.read_text(encoding='utf-8').splitlines():
+                    cells = [x.strip() for x in line.strip().strip('|').split('|')]
+                    if line.startswith('| ') and len(cells) >= 2:
+                        rows.setdefault(cells[0], cells[-1])
+            plans[name] = rows
+        rows = plans[name]
+        if rows is None:
+            rep.error(where, f'redo: {step} 指的计划表 Plans/{name}.md 不存在')
+        elif sid not in rows:
+            rep.error(where, f'redo: {step} 在 Plans/{name}.md 里找不到这一步')
+        elif rows[sid].startswith('完成'):
+            rep.error(where, f'redo: {step} 那一步已经完成，卡头 refactor 还是「{mark}」：重做做完了就改成「保留」（并删掉 redo），还有后续就把 redo 改成那一步')
+
+
 def gen_backbones(cards, usage, here):
     bones = sorted((c for c in cards if c.kind == 'BONE'), key=lambda b: b.id)
     systems = sorted((c for c in cards if c.kind == 'system'), key=lambda c: c.id)
@@ -1005,7 +1048,7 @@ def gen_refactor(cards, here):
     for mark in ['重做', '删除', '待定', '保留']:
         cs = sorted((c for c in cards if c.kind == 'system' and c.data.get('refactor') == mark), key=lambda c: c.id)
         out.append(f'\n## {mark}（{len(cs)}）\n\n')
-        out.append('（无）\n' if not cs else ''.join(f'- [{c.id}]({link(c, here)}) {c.name} · {c.data.get("status", "")}\n' for c in cs))
+        out.append('（无）\n' if not cs else ''.join(f'- [{c.id}]({link(c, here)}) {c.name} · {c.data.get("status", "")}' + (f' · 等 {c.data.get("redo")}' if c.data.get('redo') else '') + '\n' for c in cs))
     return ''.join(out)
 
 
@@ -1207,6 +1250,7 @@ def main():
         return 0
     check_backbones(cards, usage, rep)
     check_redo_flags(cards, rep)
+    check_redo_steps(cards, rep)
     check_body_refs(cards, rep)
 
     outputs = generated(cards, claims, unclaimed, units, issues, cp, usage)
