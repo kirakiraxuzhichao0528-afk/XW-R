@@ -732,6 +732,9 @@ RelationReason.SacrificeFear,他主持了献祭
 RelationReason.SacrificeAnger,有人被献祭
 RelationReason.SacrificeDespair,有人被献祭
 RelationReason.CapturedIdentity,城被攻占
+RelationReason.HeldAffection,一起守住了城
+RelationReason.HeldTrust,一起守住了城
+RelationReason.HeldGratitude,他守住了城
 RelationReason.CapturedCitizen,城被攻占
 RelationReason.Conquered,城被攻占
 RelationReason.CapturedDespair,城被攻占

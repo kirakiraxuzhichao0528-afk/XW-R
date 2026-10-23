@@ -155,6 +155,7 @@ Enum.EChronicleKind.CityDefected,都市の寝返り
 Enum.EChronicleKind.CityDisbanded,都市の離散
 Enum.EChronicleKind.GodGazed,神の注視
 Enum.EChronicleKind.Defrocked,神寵の喪失
+Enum.EChronicleKind.CityHeld,都市の防衛
 Enum.EChronicleKind.CityFounded,都市の建設
 Enum.EChronicleKind.CityRazed,都市の破壊
 Enum.EChronicleKind.CivilizationFell,文明の滅亡

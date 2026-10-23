@@ -2422,6 +2422,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWMissionary::TickPassiveSpread(*this);   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
 	XWMissionary::TickUnrest(*this);   // 主流信仰变了 → 信仰动荡 → 杀光 / 迁徙 / 到期易主（ER-6-11e d）
 	XWCityDefense::TickPendingDisposal(*this);   // 犹格文明这回合攻下、还没处置的城：能解放就解放，否则摧毁（玩家介入 A-1）
+	XWCityDefense::TickSieges(*this);   // 城里的人脱战了、城还在手里 → 守住了城（补完 C3c）
 
 	// ⭐⭐ AI 去打外神（M7.5）——
 	//   ⚠️⚠️ 接上的是「`Expel` 没有任何生产调用方」那个洞：

@@ -680,6 +680,9 @@ RelationReason.SacrificeFear,彼が生贄の儀式を執り行った
 RelationReason.SacrificeAnger,誰かが生贄にされた
 RelationReason.SacrificeDespair,誰かが生贄にされた
 RelationReason.CapturedIdentity,都市が占領された
+RelationReason.HeldAffection,共に都市を守り抜いた
+RelationReason.HeldTrust,共に都市を守り抜いた
+RelationReason.HeldGratitude,彼が都市を守り抜いた
 RelationReason.CapturedCitizen,都市が占領された
 RelationReason.Conquered,都市が占領された
 RelationReason.CapturedDespair,都市が占領された

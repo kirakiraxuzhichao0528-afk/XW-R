@@ -23,9 +23,9 @@ namespace
 	// ------------------------------------------------------------------
 
 	/** 关系事件的「谁」 */
-	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Parents, Victors, Party, Num };
+	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Parents, Victors, Party, Defenders, Defended, Num };
 	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
-		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist"), TEXT("Parents"), TEXT("Victors"), TEXT("Party") };
+		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist"), TEXT("Parents"), TEXT("Victors"), TEXT("Party"), TEXT("Defenders"), TEXT("Defended") };
 	/** 这个「谁」是哪一类点：文明、神，其余是人 */
 	ENetNodeKind GetBondWhoNodeKind(EBondWho W)
 	{
@@ -356,6 +356,24 @@ namespace
 		}
 	}
 
+	/** 守住城的人（补完 C3c）：这次攻城开始（城上 `SiegeStartTurn`）以来交过手的，这座城的市民，或城中心附近（`Bonds.ComradeRadius` 格内）地图上的本国人 */
+	void FindDefenders(const FXWWorld& World, const FBondContext& Ctx, TArray<FPersonHandle>& Out)
+	{
+		const FCity* City = World.GetCities().Find(Ctx.City);
+		if (!City || City->SiegeStartTurn == INDEX_NONE) { return; }
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);   // 注册表序：确定
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = BondPerson(World, H);
+			if (!P || P->LastEngagedTurn == INDEX_NONE || P->LastEngagedTurn < City->SiegeStartTurn) { continue; }
+			const bool bCitizen = City->Citizens.Contains(H);
+			const bool bNear = P->IsOnMap() && Ctx.Civ.IsSet() && P->Civilization == Ctx.Civ
+				&& World.GetGrid().GetDistance(City->CenterTile, P->TileIndex) <= BondParams().ComradeRadius;
+			if (bCitizen || bNear) { Out.Add(H); }
+		}
+	}
+
 	void ResolveWhoPeople(const FXWWorld& World, EBondWho Who, const FBondContext& Ctx, TArray<FPersonHandle>& Out);
 
 	/** 「谁」落成几个点：人、文明、神 */
@@ -398,6 +416,16 @@ namespace
 				Center.TileIndex = City->CenterTile;
 				FindEngagedNear(World, Center, Ctx.Civ, FPersonHandle(), FPersonHandle(), Out);
 			}
+			break;
+		}
+		case EBondWho::Defenders: FindDefenders(World, Ctx, Out); break;   // 守住城的人（补完 C3c）
+		case EBondWho::Defended:   // 城里没上阵的人：这座城的市民里不算守城的（补完 C3c）
+		{
+			const FCity* City = World.GetCities().Find(Ctx.City);
+			if (!City) { break; }
+			TArray<FPersonHandle> Fought;
+			FindDefenders(World, Ctx, Fought);
+			for (FPersonHandle H : City->Citizens) { if (BondPerson(World, H) && !Fought.Contains(H)) { Out.Add(H); } }
 			break;
 		}
 		case EBondWho::Party:   // 同队：当事人附近（Bonds.ComradeRadius 格内）、在地图上的本国人，不要求交战（闯神迹，2026-10-19）

@@ -32,6 +32,8 @@ Chronicle.Id.Kept,，进度保留
 # 占位符：{Turn} 回合、{Civ} 文明名、{Subject} 主角名、{Other} 对方名、{Count} 个数、{Id} 哪一个、{Rank} 序列（Count 当序列）、{Era} 新时代、{OldEra} 旧时代、{Killer} 有凶手时「，死于 某某」
 ChronicleText.CityFounded,第 {Turn} 回合，「{Civ}」建起新城「{Subject}」，开国者是{Other}。
 ChronicleText.CityCaptured,第 {Turn} 回合，「{Civ}」占下了「{Other}」的城「{Subject}」。
+ChronicleText.CityHeld,第 {Turn} 回合，「{Civ}」的城「{Subject}」击退了来犯者。
+ChronicleText.CityHeld.1,第 {Turn} 回合，「{Civ}」的城「{Subject}」击退了「{Other}」的进攻。
 ChronicleText.CityDefected,第 {Turn} 回合，「{Other}」的城「{Subject}」倒向了「{Civ}」。
 ChronicleText.CityDisbanded,第 {Turn} 回合，「{Civ}」的城「{Subject}」人心散尽，脱离了国家，成了无信仰之城。
 ChronicleText.GodGazed,第 {Turn} 回合，「{Civ}」的{Subject}因{Id}引来了{Other}的注视。

@@ -94,4 +94,10 @@ namespace XWCityDefense
 	 * 「待处置」= 城属于只能有一座城的文明、这回合被打下、不是它的首都
 	 */
 	XWCORE_API void TickPendingDisposal(FXWWorld& World);
+
+	/**
+	 * 回合结算：守住了城（补完 C3c）。城在被攻（城里的人被敌对的人打过，记下开始的回合）、城里的人已经脱战（`IsEngaged` 为假）、
+	 * 城还是原来那国的 → 记编年史「守住了城」（人际听它：守城的人之间加好感、信任，城里其余的人对守城的人感恩），清掉记号
+	 */
+	XWCORE_API void TickSieges(FXWWorld& World);
 }

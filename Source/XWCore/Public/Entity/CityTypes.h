@@ -250,6 +250,12 @@ struct FCity
 	/** 信仰动荡从哪一回合开始（满 `Faith.UnrestTurns` 没下令就按迁徙） */
 	int32 UnrestTurn = INDEX_NONE;
 
+	/** 这次攻城从哪一回合开始（城里的人第一次被敌对的人打；补完 C3c）；没在被攻 = INDEX_NONE。守住了、易主都清掉 */
+	int32 SiegeStartTurn = INDEX_NONE;
+
+	/** 这次攻城的攻方（最近一个打城里的人的文明；怪物、没文明的人空着） */
+	FCivilizationHandle SiegeAttacker;
+
 	int32 GetPopulation() const { return Citizens.Num(); }
 
 	friend FArchive& operator<<(FArchive& Ar, FCity& City)
@@ -287,6 +293,7 @@ struct FCity
 		Ar << City.bStarving;              // 玩家介入 B-d —— SaveStateVersion 82 → 83
 		Ar << City.PrayerKind;             // 玩家介入 D-2b —— 91 → 92
 		Ar << City.PrayerUntil;
+		Ar << City.SiegeStartTurn << City.SiegeAttacker;   // 补完 C3c —— 134 → 135
 		return Ar;
 	}
 };

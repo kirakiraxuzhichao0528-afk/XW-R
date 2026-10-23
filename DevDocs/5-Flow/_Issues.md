@@ -20,9 +20,9 @@
 | Q-071 | 关系网络落地后要接：精英会不会拒绝或拖延玩家的指令；强行献祭本国的人的后果 | 待设计 | [BASE.Network](../2-Systems/BASE/关系网络.md) | (旧 H-163) |
 | Q-075 | 对话与说服（用户 2026-10-17 提，之后做）：每个人有自己的思想，可能不执行玩家定的发展方略和任务；玩家可以直接和角色对话（大模型扮演这个人）来说服他、改变他的立场；为了效率，也可以在某种建筑里对一群人讲话。牵动关系网络的立场、大模型、界面 | 待设计 | [BASE.Network](../2-Systems/BASE/关系网络.md) |  |
 | Q-076 | 剧情系统大重构（用户 2026-10-17 提，之后做）：把神迹闯关、神谕等很多内容做成剧情；剧情不针对具体对象，参与者、物品都按参数匹配，世界发展到某个样子、满足条件就在某些节点触发对应的剧情；用任务链和奖励改变世界走向（如叛国）；能用这种方式完成的系统都归纳进来，简化游戏逻辑。动手前要盘点哪些系统可以并进来（探索、神谕、关系网络的事件、Q-075 对话说服等） | 待设计 | [BASE.Story](../2-Systems/BASE/剧情引擎.md) |  |
-| Q-082 | 「一起守住城」没有事件：城防只有「城易主」，守军击退来犯者时没有一个可听的时刻；要有好感渠道得先在城市攻防加事件 | 待设计 | [BASE.Bonds](../2-Systems/BASE/人际.md) |  |
 | Q-101 | 效果目录里人的「每回合回复神性」`DivinityRegen` 没有任何读的地方（5c 核对教义代价时发现；人的神性回复现在只看城的 `DivinityRecovery`），要么接上、要么删 | 待定 | [BASE.Effects](../2-Systems/BASE/效果.md) | (重做落地 5c，2026-10-21) |
 | Q-107 | 效果目录里没有任何数据提供的效果（2026-10-22 文档补同步核对）：传教的 `PassiveWeight` | `PassiveRadius` | [BASE.Effects](../2-Systems/BASE/效果.md) | `MissionTurns` · `PreachKeepProgress` · `OwnGodPassivePct`（原来的教义 5c 后没了）；`BuyCostPct` · `TilePurchasePct` · `UpkeepPct` · `UpkeepFree` · `OutputWastePct` · `ExperiencePct` · `PersonVision` · `TileYield.Divinity` · `YieldMult.*` 七项 · `SpecialistYield.*` 六项；用户定先留着，第 6 步收尾跑 find_unused 时一起定删留 · 待定 |
+| Q-108 | 关系事件表里 28 行没有事由文字（结婚、婚外情、孩子出生、闯神迹通关、攻下城、任命城主那几类，`RelationReason.<行 Id>`），人物面板「关系」页显示英文 Id | 待补 | [BASE.Bonds](../2-Systems/BASE/人际.md) |  |
 
 ## LAND · 横1 · 地块循环（26）
 

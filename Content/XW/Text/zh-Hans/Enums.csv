@@ -170,6 +170,7 @@ Enum.EChronicleKind.CityDefected,城倒戈
 Enum.EChronicleKind.CityDisbanded,城散伙
 Enum.EChronicleKind.GodGazed,神注视
 Enum.EChronicleKind.Defrocked,失去神眷
+Enum.EChronicleKind.CityHeld,守住了城
 Enum.EChronicleKind.CityFounded,建城
 Enum.EChronicleKind.CityRazed,摧毁城
 Enum.EChronicleKind.CivilizationFell,文明覆灭

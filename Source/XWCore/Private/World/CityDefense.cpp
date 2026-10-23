@@ -24,6 +24,25 @@
 #include "World/BuildingPosts.h"
 #include "Core/XWText.h"
 
+namespace
+{
+	/** 攻城开始（补完 C3c）：城里的人（不在地图上的市民）被和城敌对的人打了，城上记下开始的回合与攻方 */
+	void OnSiegeEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::Attacked) { return; }
+		const FPerson* Victim = World.GetEntities().FindPerson(Event.Person);
+		if (!Victim || Victim->IsOnMap()) { return; }
+		const FCityHandle CityHandle = World.GetCities().GetCityOf(Event.Person);
+		FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || !City->Civilization.IsSet() || !XWCityDefense::IsHostileTo(World, Event.Other, CityHandle)) { return; }
+		if (City->SiegeStartTurn == INDEX_NONE) { City->SiegeStartTurn = World.GetCurrentTurn(); }
+		const FPerson* Attacker = World.GetEntities().FindPerson(Event.Other);
+		City->SiegeAttacker = Attacker && !Attacker->IsMonster() ? Attacker->Civilization : FCivilizationHandle();
+	}
+
+	FXWEventListenerRegistrar GSiegeListener(&OnSiegeEvent, nullptr);
+}
+
 namespace XWCityDefense
 {
 
@@ -178,6 +197,8 @@ bool ChangeOwner(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle Ne
 	const TArray<FPersonHandle> People = City->Citizens;
 	for (FPersonHandle H : People) { World.GetEntities().ReassignPerson(H, NewOwner); }
 	City->Civilization = NewOwner;
+	City->SiegeStartTurn = INDEX_NONE;   // 城换了主人，这次攻城没守住（补完 C3c）
+	City->SiegeAttacker = FCivilizationHandle();
 	// 领土不用单独改：FCity::OwnedTiles 就是唯一真相
 	World.RefreshKnowledge(OldOwner);
 	World.RefreshKnowledge(NewOwner);
@@ -333,6 +354,29 @@ ELiberateResult Liberate(FXWWorld& World, FCityHandle CityHandle)
 	if (!Capture(World, CityHandle, Original, /*bConquest*/ false, /*bLiberation*/ true)) { return ELiberateResult::NoCity; }
 	if (FCity* After = World.GetCities().Find(CityHandle)) { After->CapturedTurn = INDEX_NONE; }
 	return ELiberateResult::Ok;
+}
+
+void TickSieges(FXWWorld& World)
+{
+	TArray<FCityHandle> All;
+	World.GetCities().GetAllCities(All);
+	for (FCityHandle H : All)   // 注册表序：确定
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (!City || City->SiegeStartTurn == INDEX_NONE || IsEngaged(World, H)) { continue; }
+		FChronicleEntry Entry;   // 人际听这一条：选人时还要读城上的开始回合，记完再清
+		Entry.Kind = EChronicleKind::CityHeld;
+		Entry.City = H;
+		Entry.Civ = City->Civilization;
+		Entry.OtherCiv = City->SiegeAttacker;
+		Entry.Count = City->SiegeAttacker.IsSet() ? 1 : 0;
+		XWChronicle::Note(World, MoveTemp(Entry));
+		if (FCity* Mut = World.GetCities().Find(H))
+		{
+			Mut->SiegeStartTurn = INDEX_NONE;
+			Mut->SiegeAttacker = FCivilizationHandle();
+		}
+	}
 }
 
 void TickPendingDisposal(FXWWorld& World)
