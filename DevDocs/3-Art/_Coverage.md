@@ -64,12 +64,12 @@
 | [AGENT.Rituals](../2-Systems/GODS/仪式献祭.md) | GODS | 在跑 | 删除 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — | 系统要删，界面要连带改 |
 | [LAND.Landmarks](../2-Systems/GODS/神迹.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [OUTER.Pantheon](../2-Systems/GODS/神谱与神的内容.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
-| [YOG.CivBirth](../2-Systems/GODS/文明诞生.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
+| [YOG.CivBirth](../2-Systems/GODS/文明诞生.md) | GODS | 在跑 | 重做 | — | — | 没有界面展示 |
 | [YOG.Clamor](../2-Systems/GODS/响动.md) | GODS | 在跑 | 重做 | — | — | 没有界面展示 |
 | [YOG.DivineState](../2-Systems/GODS/神的状态.md) | GODS | 在跑 | 重做 | — | — | 没有界面展示 |
 | [YOG.Divinity](../2-Systems/GODS/神性流动.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [YOG.DoctrineSites](../2-Systems/GODS/教义场所.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
-| [YOG.Faith](../2-Systems/GODS/信仰与传教.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
+| [YOG.Faith](../2-Systems/GODS/信仰与传教.md) | GODS | 在跑 | 重做 | — | — | 没有界面展示 |
 | [YOG.Gaze](../2-Systems/GODS/神注视.md) | GODS | 部分 | 保留 | — | — |  |
 | [YOG.Gods](../2-Systems/GODS/神.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [YOG.Oracles](../2-Systems/GODS/神谕.md) | GODS | 在跑 | 重做 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — |  |

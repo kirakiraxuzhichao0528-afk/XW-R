@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（20）
+## 重做（22）
 
 - [AGENT.Exploration](GROWTH/探索.md) 探索 · 未做 · 等 第一版落地 L5d
 - [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 在跑 · 等 第一版落地 L8a
@@ -22,28 +22,30 @@
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑 · 等 第一版落地 L5d
 - [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 第一版落地 L4
 - [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L2a
+- [YOG.CivBirth](GODS/文明诞生.md) 文明诞生 · 在跑 · 等 第一版落地 L5c
 - [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
 - [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑 · 等 第一版落地 L5a
+- [YOG.Faith](GODS/信仰与传教.md) 信仰与传教 · 在跑 · 等 第一版落地 L5c
 - [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 第一版落地 L5b
 - [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 第一版落地 L5c
 
 ## 删除（9）
 
-- [AGENT.Rituals](GODS/仪式献祭.md) 仪式献祭 · 在跑 · 等 第一版落地 L0
+- [AGENT.Rituals](GODS/仪式献祭.md) 仪式献祭 · 在跑 · 等 第一版落地 L5b
 - [AGENT.Treasure](GROWTH/挖宝.md) 挖宝 · 在跑 · 等 第一版落地 L5d
 - [AGENT.Trials](GROWTH/神迹闯关.md) 神迹闯关 · 在跑 · 等 第一版落地 L5d
 - [BASE.Newspaper](STORY/报纸.md) 报纸 · 在跑 · 等 第一版落地 L0
 - [BASE.Persona](SOCIETY/人格对抗.md) 人格对抗 · 部分 · 等 第一版落地 L0
-- [LAND.Appeal](ECON/魅力.md) 魅力 · 在跑 · 等 第一版落地 L0
+- [LAND.Appeal](ECON/魅力.md) 魅力 · 在跑 · 等 第一版落地 L2b
 - [LAND.Projects](ECON/区域项目.md) 区域项目 · 在跑 · 等 第一版落地 L2b
 - [LAND.TileActions](ECON/地块动作.md) 地块动作 · 在跑 · 等 第一版落地 L2b
-- [YOG.Wandering](GODS/游荡.md) 游荡 · 在跑 · 等 第一版落地 L0
+- [YOG.Wandering](GODS/游荡.md) 游荡 · 在跑 · 等 第一版落地 L5c
 
 ## 待定（0）
 
 （无）
 
-## 保留（63）
+## 保留（61）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -99,10 +101,8 @@
 - [OUTER.Pantheon](GODS/神谱与神的内容.md) 神谱与神的内容 · 在跑
 - [OUTER.Pathways](GROWTH/途径.md) 途径 · 在跑
 - [OUTER.Skills](GROWTH/术式.md) 术式 · 在跑
-- [YOG.CivBirth](GODS/文明诞生.md) 文明诞生 · 在跑
 - [YOG.Divinity](GODS/神性流动.md) 神性流动 · 在跑
 - [YOG.DoctrineSites](GODS/教义场所.md) 教义场所 · 在跑
-- [YOG.Faith](GODS/信仰与传教.md) 信仰与传教 · 在跑
 - [YOG.Gaze](GODS/神注视.md) 神注视 · 部分
 - [YOG.Gods](GODS/神.md) 神 · 在跑
 - [YOG.Reason](GODS/理性池.md) 理性池 · 在跑

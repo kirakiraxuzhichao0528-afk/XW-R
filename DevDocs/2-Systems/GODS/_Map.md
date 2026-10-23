@@ -45,8 +45,10 @@ flowchart LR
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class AGENT_Rituals drop
+  class YOG_CivBirth redo
   class YOG_Clamor redo
   class YOG_DivineState redo
+  class YOG_Faith redo
   class YOG_Oracles redo
   class YOG_OuterGods redo
   class YOG_Wandering drop

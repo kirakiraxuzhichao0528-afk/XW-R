@@ -95,12 +95,12 @@
 | [AGENT.Rituals](GODS/仪式献祭.md) | 仪式献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 删除 | 在跑 |
 | [LAND.Landmarks](GODS/神迹.md) | 神迹 | L1 |  | XWCore: World/LandmarkTypes<br>XWCore: World/LandmarkContent | NaturalWonders.csv<br>Params.csv#Landmark | 保留 | 在跑 |
 | [OUTER.Pantheon](GODS/神谱与神的内容.md) | 神谱与神的内容 | L2 |  | XWCore: Entity/GodContent<br>XWCore: World/Pantheon | OracleGods.csv<br>Pathways.csv<br>PantheonRelations.csv | 保留 | 在跑 |
-| [YOG.CivBirth](GODS/文明诞生.md) | 文明诞生 | L3 |  | XWCore: World/CivilizationBirth | Params.csv#CivBirth | 保留 | 在跑 |
+| [YOG.CivBirth](GODS/文明诞生.md) | 文明诞生 | L3 |  | XWCore: World/CivilizationBirth | Params.csv#CivBirth | 重做 | 在跑 |
 | [YOG.Clamor](GODS/响动.md) | 响动 | L3 |  | XWCore: World/Clamor |  | 重做 | 在跑 |
 | [YOG.DivineState](GODS/神的状态.md) | 神的状态 | L3 | YOG.Gods | XWCore: World/DivineState |  | 重做 | 在跑 |
 | [YOG.Divinity](GODS/神性流动.md) | 神性流动 | L2 |  | XWCore: World/DivinityFlow |  | 保留 | 在跑 |
 | [YOG.DoctrineSites](GODS/教义场所.md) | 教义场所 | L3 | YOG.Religion | XWCore: World/DoctrineSites | Params.csv#Church | 保留 | 在跑 |
-| [YOG.Faith](GODS/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 在跑 |
+| [YOG.Faith](GODS/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 重做 | 在跑 |
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 保留 | 部分 |
 | [YOG.Gods](GODS/神.md) | 神 | L1 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry |  | 保留 | 在跑 |
 | [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
