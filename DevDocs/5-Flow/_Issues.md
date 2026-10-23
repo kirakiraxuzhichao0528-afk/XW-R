@@ -68,7 +68,7 @@
 
 | 编号 | 标题 | 状态 | 卡片 | 备注 |
 | --- | --- | --- | --- | --- |
-| Q-047 | 俘获：同一格的敌人把倒下的人俘获、送回俘获方最近的城；俘获后的身份、能不能赎回、占不占人口待定 | 待设计 | [BASE.Combat](../2-Systems/NATIONS/战斗.md) | (旧 H-143) |
+| Q-047 | 俘获：同一格的敌人把倒下的人俘获、送回俘获方最近的城；俘获后的身份、能不能赎回、占不占人口待定；2026-10-24 用户定要做（战场俘获，问罪下狱），身份、赎回、占不占人口待设计（待审清单里「把俘获删除」作废） | 待设计 | [BASE.Combat](../2-Systems/NATIONS/战斗.md) | (旧 H-143) |
 | Q-052 | 交易里「人」这一项没做（人质、投奔），牵动途径、信仰、忠诚、继承 | 待设计 | [LAND.Diplomacy](../2-Systems/NATIONS/外交.md) | (旧 H-153) |
 | Q-053 | 真人使者与间谍：要「人在外国城里、不算市民」的新状态 | 待设计 | [LAND.Diplomacy](../2-Systems/NATIONS/外交.md) | (旧 H-154) |
 
@@ -105,7 +105,7 @@
 | --- | --- | --- | --- | --- |
 | Q-002 | 美术按平顶画、游戏是尖顶：地面图要按尖顶重做或换算 | 待办 | [BASE.Hex](../2-Systems/WORLD/六边形网格.md) | (旧 H-177) |
 | Q-006 | 攀岩：2026-10-23 用户定放到远古、由星位图远古节点解锁：跨断崖一次只能移动一格，走坡照常按移动力（规则见「新设计」）；节点在自上而下重新设计 5e-2 | 待实现 | [BASE.Movement](../2-Systems/WORLD/移动.md) | (旧 H-155) |
-| Q-015 | 灾害系统（洪水等）以后做 | 待设计 | [LAND.Tile](../2-Systems/WORLD/地块.md) | (旧 H-141) |
+| Q-015 | 灾害系统（洪水等）以后做；2026-10-24 用户定第一版做洪水、旱灾、瘟疫，当凶兆、降名分（见「细则」） | 待设计 | [LAND.Tile](../2-Systems/WORLD/地块.md) | (旧 H-141) |
 | Q-101 | 效果目录里人的「每回合回复神性」`DivinityRegen` 没有任何读的地方（5c 核对教义代价时发现；人的神性回复现在只看城的 `DivinityRecovery`），要么接上、要么删 | 待定 | [BASE.Effects](../2-Systems/WORLD/效果.md) | (重做落地 5c，2026-10-21) |
 | Q-107 | 效果目录里没有任何数据提供的效果（2026-10-22 文档补同步核对）：传教的 `PassiveWeight` | `PassiveRadius` | [BASE.Effects](../2-Systems/WORLD/效果.md) | `MissionTurns` · `PreachKeepProgress` · `OwnGodPassivePct`（原来的教义 5c 后没了）；`BuyCostPct` · `TilePurchasePct` · `UpkeepPct` · `UpkeepFree` · `OutputWastePct` · `ExperiencePct` · `PersonVision` · `TileYield.Divinity` · `YieldMult.*` 七项 · `SpecialistYield.*` 六项；用户定先留着，第 6 步收尾跑 find_unused 时一起定删留 · 待定 |
 

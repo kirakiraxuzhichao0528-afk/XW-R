@@ -3,7 +3,7 @@
 # 系统总框架图
 
 四档十组和组之间的依赖。箭头从被依赖的组指向依赖它的组，数字是跨组依赖的条数。
-驱动与底座人人都用，不画箭头。分组的来历见 `DevDocs/5-Flow/Plans/自上而下重新设计.md`，玩法见 `DevDocs/1-Canon/游戏设计总纲.md`。
+驱动与底座人人都用，不画箭头。分组的来历见 `DevDocs/5-Flow/Plans/_Done/自上而下重新设计.md`，玩法见 `DevDocs/1-Canon/游戏设计总纲.md`。
 
 ```mermaid
 flowchart TB
