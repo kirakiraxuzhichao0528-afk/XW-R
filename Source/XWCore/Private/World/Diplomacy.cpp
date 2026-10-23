@@ -123,6 +123,7 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::RejectedDemand: return XWText::Ptr(TEXT("Enum.EOpinionSource.RejectedDemand"));
 	case EOpinionSource::LiberatedOurCity: return XWText::Ptr(TEXT("Enum.EOpinionSource.LiberatedOurCity"));
 	case EOpinionSource::Story:         return XWText::Ptr(TEXT("Enum.EOpinionSource.Story"));
+	case EOpinionSource::GiftedUs:      return XWText::Ptr(TEXT("Enum.EOpinionSource.GiftedUs"));
 	case EOpinionSource::AtWar:         return XWText::Ptr(TEXT("Enum.EOpinionSource.AtWar"));
 	case EOpinionSource::Delegation:    return XWText::Ptr(TEXT("Enum.EOpinionSource.Delegation"));
 	case EOpinionSource::TradeRoutes:   return XWText::Ptr(TEXT("Enum.EOpinionSource.TradeRoutes"));
@@ -147,6 +148,7 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::RejectedDemand: return TEXT("RejectedDemand");
 	case EOpinionSource::LiberatedOurCity: return TEXT("LiberatedOurCity");
 	case EOpinionSource::Story: return TEXT("Story");
+	case EOpinionSource::GiftedUs: return TEXT("GiftedUs");
 	case EOpinionSource::AtWar: return TEXT("AtWar");
 	case EOpinionSource::Delegation: return TEXT("Delegation");
 	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");

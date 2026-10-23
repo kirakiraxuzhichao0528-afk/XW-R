@@ -13,7 +13,7 @@
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 20 | 0 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 37 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 21 | 0 | — |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 23 | 3 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 24 | 3 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 0 | — |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 34 | 7 |
@@ -49,7 +49,7 @@
 | [BASE.Spatial](BASE/空间查询.md) |  | 写 |  |  |  |  |  |  | 读写·例外 |
 | [BASE.Stances](BASE/立场.md) |  | 读 |  | 写 |  | 本身·读写 |  |  |  |
 | [BASE.Story](BASE/剧情引擎.md) |  |  |  | 读 | 写 |  |  |  |  |
-| [BASE.Tastes](BASE/爱好与需求.md) |  |  |  | 读 | 读 | 读写 |  |  |  |
+| [BASE.Tastes](BASE/爱好与需求.md) |  |  |  | 读 | 读写 | 读写 |  |  |  |
 | [BASE.Vision](BASE/视野与认知.md) |  |  |  |  |  |  |  |  | 例外 |
 | [BASE.World](BASE/世界状态.md) |  | 读·旧 | 读 | 写 | 写 | 读 |  | 读 | 例外 |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身 | 读 |  | 写 |  |  |  |  | 旧 |
@@ -57,7 +57,7 @@
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 | 读 | 读 | 读 | 读 |  | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](DRIVE/玩家事件.md) |  |  |  |  |  |  | 读 |  |  |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 写 | 读 | 读写 | 读写 | 读 | 读 | 读·例外 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  | 读 |  | 读 |  | 读 | 读 | 读·旧 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  | 读 |  | 读 | 读 | 读 | 读 | 读·旧 |
 | [LAND.Adjacency](LAND/区域相邻加成.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Appeal](LAND/魅力.md) |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.City](LAND/城市.md) |  |  |  |  |  |  |  |  | 旧 |

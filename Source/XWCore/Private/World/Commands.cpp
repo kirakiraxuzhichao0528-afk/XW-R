@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Commands.h"
+#include "World/Tastes.h"
 #include "World/Modifiers.h"
 #include "World/Era.h"
 #include "World/GodSpecials.h"
@@ -180,6 +181,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::ReplaceOfficer:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ReplaceOfficer"));
 	case ECommandVerb::PacifyCity:          return XWText::Ptr(TEXT("Enum.ECommandVerb.PacifyCity"));
 	case ECommandVerb::ConvertSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ConvertSite"));
+	case ECommandVerb::Gift:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Gift"));
 	default:                                return TEXT("?");
 	}
 }
@@ -255,13 +257,14 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::ReplaceOfficer: return TEXT("ReplaceOfficer");
 	case ECommandVerb::PacifyCity: return TEXT("PacifyCity");
 	case ECommandVerb::ConvertSite: return TEXT("ConvertSite");
+	case ECommandVerb::Gift: return TEXT("Gift");
 	default: return TEXT("?");
 	}
 }
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
@@ -391,6 +394,8 @@ namespace
 
 	FCommandResult FromCityPass(ECityPassResult R) { return FromEnum(R, CityPassCodes, GetCityPassResultName(R)); }
 	FCommandResult FromAttack(EAttackResult R) { return FromEnum(R, AttackCodes, XWCombat::GetAttackResultName(R)); }
+	const TCHAR* const GiftCodes[] = { TEXT("Ok"), TEXT("NoGiver"), TEXT("NoRecipient"), TEXT("SamePerson"), TEXT("NotMet"), TEXT("NoLuxury"), TEXT("NotInVault"), TEXT("NotGiftable"), TEXT("NotRuler"), TEXT("Nothing") };
+	FCommandResult FromGift(EGiftResult R) { return FromEnum(R, GiftCodes, GetGiftResultName(R)); }
 	FCommandResult FromFallen(EFallenActionResult R) { return FromEnum(R, FallenCodes, XWCombat::GetFallenActionResultName(R)); }
 	FCommandResult FromImprove(EImproveResult R) { return FromEnum(R, ImproveCodes, GetImproveResultName(R)); }
 	const TCHAR* const ConvertSiteCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NoChurch"), TEXT("NothingToConvert"), TEXT("AlreadyConverting") };
@@ -694,6 +699,7 @@ namespace
 			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::Sacrifice: return XWRituals::CheckStart(World, A, C);   // 献祭（D-2a ~ D-3a）
+		case ECommandVerb::Gift: return FromGift(XWTastes::CanGive(World, A, C.Target, C.Id, C.Item));   // 送礼（补完 C3b-1）
 		case ECommandVerb::Standby:   // 待命（A-7c）
 		{
 			const FCommandResult R = CheckOnMapStanding(P);
@@ -913,6 +919,7 @@ namespace
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
 		case ECommandVerb::Sacrifice: return XWRituals::Start(World, A, C);
+		case ECommandVerb::Gift: return FromGift(XWTastes::Give(World, A, C.Target, C.Id, C.Item));
 		case ECommandVerb::CityPass:
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
 		case ECommandVerb::WorkTile:   // 耕这一格（E-7e）：那一格有人就两人对调；他原来闲着，那人当场重新自动派地
@@ -1326,7 +1333,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
 	{
 		// 给这个人下了别的个人指令：原来的「前往」「待命」作废（新命令盖旧命令，A-6a / A-7c）
-		if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person)
+		if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person && Command.Verb != ECommandVerb::Gift)   // 送礼不打断他手上的事
 		{
 			if (FPerson* Actor = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer))
 			{

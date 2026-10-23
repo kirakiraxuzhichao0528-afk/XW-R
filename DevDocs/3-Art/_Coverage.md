@@ -45,7 +45,7 @@
 | [LAND.CityGrowth](../2-Systems/LAND/城市成长与领土.md) | LAND | 在跑 | 重做 | — | — | 没有界面展示 |
 | [LAND.Diplomacy](../2-Systems/LAND/外交.md) | LAND | 在跑 | 重做 | [UI.DealTable](UI/谈判桌.md)、[UI.DiploPanel](UI/外交面板.md) | — |  |
 | [LAND.Districts](../2-Systems/LAND/区域与建筑.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
-| [LAND.Family](../2-Systems/LAND/家族.md) | LAND | 部分 | 重做 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
+| [LAND.Family](../2-Systems/LAND/家族.md) | LAND | 部分 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
 | [LAND.Government](../2-Systems/LAND/政体.md) | LAND | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [LAND.Governor](../2-Systems/LAND/王与城主.md) | LAND | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/LAND/改良.md) | LAND | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |

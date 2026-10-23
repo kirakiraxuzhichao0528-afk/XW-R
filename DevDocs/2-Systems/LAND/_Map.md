@@ -55,7 +55,6 @@ flowchart LR
   class LAND_CityGrowth redo
   class LAND_Diplomacy redo
   class LAND_Districts redo
-  class LAND_Family redo
   class LAND_Government redo
   class LAND_Improvements redo
   class LAND_Monsters redo

@@ -49,6 +49,9 @@
 #include "Widgets/Text/STextBlock.h"
 #include "Core/XWText.h"
 #include "World/Family.h"
+#include "World/ResourceTypes.h"
+#include "World/YogStart.h"
+#include "World/Tastes.h"
 
 
 FString FXWPersonPanelData::SlotSignature() const
@@ -269,6 +272,20 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Row.Content = XWMutation::Describe(*Mutation);
 	}
 	{
+		// 送礼（补完 C3b-1）：本国的王（没有王是领头人）送给他；展开列出能送的东西与预计的好感
+		const FCivilizationHandle Mine = XWYogStart::FindYogCivilization(World);
+		const FPersonHandle Ruler = Mine.IsSet() ? World.GetRulerOf(Mine) : FPersonHandle();
+		const FPerson* RulerP = World.GetEntities().FindPerson(Ruler);
+		if (RulerP && Ruler != Handle && !P->IsMonster())
+		{
+			FXWPanelSlotRow& Row = Out.GearRows.AddDefaulted_GetRef();
+			Row.Slot = XWText::Str(TEXT("PersonPanel.SlotGift"));
+			Row.Content = XWText::Fmt(TEXT("PersonPanel.GiftFrom"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, Ruler)));
+			Row.bCanChoose = true;
+			Row.bGift = true;
+		}
+	}
+	{
 		TArray<FItemHandle> Held;   // 带在身上的（个人持有，补完 C3b-0）：一行字，没有按钮
 		XWItems::GetHeldBy(World, Handle, Held);
 		if (Held.Num() > 0)
@@ -301,7 +318,29 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	}
 	Out.ChooserKind = ChooserKind;
 	Out.ChooserSlot = ChooserSlot;
-	if (ChooserKind == 1 && Out.GearRows.IsValidIndex(ChooserSlot))   // 换装备：首都库里这个槽能用的，同种同品级合成一行
+	if (ChooserKind == 1 && Out.GearRows.IsValidIndex(ChooserSlot) && Out.GearRows[ChooserSlot].bGift)   // 送礼（补完 C3b-1）：王能送给他的东西，效果高的在前
+	{
+		Out.ChooserTitle = XWText::Str(TEXT("PersonPanel.ChooseGift"));
+		const FPersonHandle Ruler = World.GetRulerOf(XWYogStart::FindYogCivilization(World));
+		TArray<FGiftOption> Options;
+		XWTastes::GetGiftOptions(World, Ruler, Handle, Options);
+		for (const FGiftOption& O : Options)
+		{
+			FString Name;
+			if (!O.Luxury.IsNone()) { const FResourceDefinition* Res = XWResources::Find(O.Luxury); Name = Res ? Res->DisplayName : O.Luxury.ToString(); }
+			else { Name = XWItems::Describe(World, O.Item); }
+			const FString Tag = O.bFillsNeed ? XWText::Str(TEXT("PersonPanel.GiftFillsNeed")) : XWText::Str(*(FString(TEXT("Enum.ETasteTier.")) + GetTasteTierId(O.Tier)));
+			FXWCommand C;
+			C.Verb = ECommandVerb::Gift;
+			C.Issuer = Ruler;
+			C.Target = Handle;
+			C.Id = O.Luxury;
+			C.Item = O.Item;
+			Out.ChooserOptions.Add(Checked(XWText::Fmt(TEXT("PersonPanel.GiftOption"), TEXT("Name"), FText::FromString(Name), TEXT("Tag"), FText::FromString(Tag), TEXT("Affection"), XWText::Signed(O.Affection, 1)), C));
+		}
+		if (Out.ChooserOptions.Num() == 0) { Out.ChooserTitle += XWText::Str(TEXT("PersonPanel.NoGift")); }
+	}
+	else if (ChooserKind == 1 && Out.GearRows.IsValidIndex(ChooserSlot))   // 换装备：首都库里这个槽能用的，同种同品级合成一行
 	{
 		Out.ChooserTitle = XWText::Fmt(TEXT("PersonPanel.ChooseGear"), TEXT("Slot"), FText::FromString(Out.GearRows[ChooserSlot].Slot));
 		TArray<FItemHandle> Stored;

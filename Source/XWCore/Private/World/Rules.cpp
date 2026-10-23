@@ -41,6 +41,8 @@
 #include "World/Missionary.h"
 #include "World/Regime.h"
 #include "World/Offices.h"
+#include "World/Aging.h"
+#include "World/Tastes.h"
 #include "World/Church.h"
 #include "World/Monsters.h"
 #include "World/Equipping.h"
@@ -647,6 +649,50 @@ namespace
 		const FRuleSkip* Skip = nullptr;
 	};
 
+	/**
+	 * 王每年送一次礼（补完 C3b-1，用户定）：本国城主、有职位的人里对王忠诚最低、且低于 `Tastes.AiGiftLoyaltyBelow` 的那个，
+	 * 先送他喜欢的、国库有 `AiGiftLuxuryKeep` 份以上的奇珍，没有就送能补上他需求的东西；都没有不送
+	 */
+	void DecideGift(const FXWWorld& World, FCivilizationHandle CivHandle, TArray<FXWCommand>& Out)
+	{
+		if (!XWAging::IsNewYear(World)) { return; }
+		const FPersonHandle King = World.GetRulerOf(CivHandle);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!King.IsSet() || !Civ) { return; }
+		const FTasteParams& P = XWParams::Get<FTasteParams>();
+		TArray<FPersonHandle> Candidates;
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle C : Cities) { if (const FCity* City = World.GetCities().Find(C)) { Candidates.AddUnique(XWGovernor::GetGovernor(World, *City)); } }
+		for (FPersonHandle H : Civ->People) { if (XWOffices::GetOffice(World, H)) { Candidates.AddUnique(H); } }   // 人员表序：确定性
+		FPersonHandle Target;
+		float Lowest = P.AiGiftLoyaltyBelow;
+		for (FPersonHandle H : Candidates)
+		{
+			const FPerson* Q = World.GetEntities().FindPerson(H);
+			if (!H.IsSet() || H == King || !Q || Q->IsMonster()) { continue; }
+			const float Loyalty = XWNetwork::Get(World, FNetNode::Of(H), TEXT("Loyalty"), FNetNode::Of(King));
+			if (Loyalty < Lowest) { Lowest = Loyalty; Target = H; }
+		}
+		if (!Target.IsSet()) { return; }
+		TArray<FGiftOption> Options;
+		XWTastes::GetGiftOptions(World, King, Target, Options);
+		const FGiftOption* Pick = Options.FindByPredicate([&P, Civ](const FGiftOption& O)
+		{
+			return !O.Luxury.IsNone() && (O.Tier == ETasteTier::Like || O.Tier == ETasteTier::Love) && Civ->ResourceStockpile.FindRef(O.Luxury) >= P.AiGiftLuxuryKeep;
+		});
+		if (!Pick) { Pick = Options.FindByPredicate([](const FGiftOption& O) { return O.Luxury.IsNone() && O.bFillsNeed; }); }
+		if (!Pick) { return; }
+		FXWCommand C;
+		C.Verb = ECommandVerb::Gift;
+		C.Issuer = King;
+		C.Target = Target;
+		C.Id = Pick->Luxury;
+		C.Item = Pick->Item;
+		C.Reason = XWText::Fmt(TEXT("Rule.Why.Gift"), TEXT("Loyalty"), XWText::Num(Lowest));
+		Out.Add(C);
+	}
+
 	/** 王树的叶子：研究、外交、信条是原来那一段原样调用，保持方针什么都不做（g5d）；「做成」= 这一步多出了要下的令 */
 	struct FKingLeaves
 	{
@@ -667,6 +713,7 @@ namespace
 			Add(TEXT("Methods"), [](FKingTreeContext& X) { DecideMethods(X.Obs, X.Out); }, TEXT("AITree.King.Methods"));
 			Add(TEXT("KeepDirections"), [](FKingTreeContext&) {}, TEXT("AITree.King.KeepDirections"));
 			Add(TEXT("Sacrifice"), [](FKingTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Sacrifice"));
+			Add(TEXT("Gift"), [](FKingTreeContext& X) { DecideGift(X.World, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Gift"));
 		}
 	};
 	FKingLeaves GKingLeaves;

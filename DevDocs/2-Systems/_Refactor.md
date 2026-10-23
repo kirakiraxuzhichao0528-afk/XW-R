@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（33）
+## 重做（32）
 
 - [AGENT.Equipment](AGENT/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Exploration](AGENT/探索.md) 探索 · 未做
@@ -24,7 +24,6 @@
 - [LAND.CityGrowth](LAND/城市成长与领土.md) 城市成长与领土 · 在跑
 - [LAND.Diplomacy](LAND/外交.md) 外交 · 在跑
 - [LAND.Districts](LAND/区域与建筑.md) 区域与建筑 · 在跑
-- [LAND.Family](LAND/家族.md) 家族 · 部分
 - [LAND.Government](LAND/政体.md) 政体 · 部分
 - [LAND.Improvements](LAND/改良.md) 改良 · 在跑
 - [LAND.Monsters](LAND/怪物.md) 怪物 · 在跑
@@ -55,7 +54,7 @@
 
 （无）
 
-## 保留（49）
+## 保留（50）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
@@ -88,6 +87,7 @@
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
 - [LAND.City](LAND/城市.md) 城市 · 在跑
+- [LAND.Family](LAND/家族.md) 家族 · 部分
 - [LAND.Governor](LAND/王与城主.md) 王与城主 · 在跑
 - [LAND.Landmarks](LAND/神迹.md) 神迹 · 在跑
 - [LAND.Loyalty](LAND/倒戈.md) 倒戈 · 部分

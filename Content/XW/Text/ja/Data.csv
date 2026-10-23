@@ -30,6 +30,7 @@ RelationKinds.RejectedDemand.Name,こちらの要求を断った
 RelationKinds.LiberatedOurCity.Name,こちらの都市を解放した
 RelationKinds.StoryGood.Name,物語での良い出来事
 RelationKinds.StoryBad.Name,物語での悪い出来事
+RelationKinds.GiftedUs.Name,贈り物をくれた
 RelationKinds.FaithFriction.Name,信仰の摩擦
 RelationKinds.Met.Name,面識
 RelationKinds.Father.Name,父

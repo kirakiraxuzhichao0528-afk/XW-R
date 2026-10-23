@@ -329,6 +329,17 @@ Tastes,Noise,10,爱好初值：活动与事情各加 −这个 ~ +这个 的随�
 Tastes,LoveLine,60,好恶 ≥ 这个算「最爱」，≤ 负这个算「憎恶」
 Tastes,LikeLine,25,好恶 ≥ 这个算「喜欢」，≤ 负这个算「讨厌」；之间是无所谓
 Tastes,NeedLuxuryMax,3,需求里最多列几种「喜爱的奇珍本国没有」
+Tastes,GiftLove,10,赠礼（补完 C3b-1）：收礼的人最爱这样东西（或安抚物、装备补上了他的需求），对送礼的人好感加多少
+Tastes,GiftLike,5,赠礼：喜欢的，好感加多少
+Tastes,GiftNeutral,2,赠礼：无所谓的（安抚物、装备没补上需求的也算这档），好感加多少
+Tastes,GiftDislike,-5,赠礼：讨厌的，好感减多少（记成厌恶）
+Tastes,GiftHate,-10,赠礼：憎恶的，好感减多少（记成厌恶）
+Tastes,GiftNeedGratitude,5,赠礼：补上了需求另加的感恩
+Tastes,GiftDecayTurns,10,赠礼：同一个人送同一个人，这么多回合里每多送一次效果减半
+Tastes,GiftTasteGain,5,赠礼：收到一份奇珍，对它的喜爱加多少
+Tastes,GiftOpinionScale,1,赠礼：送外国的头，那国对送礼的文明关系值加 好感 × 这个（关系值来源「送过礼」）
+Tastes,AiGiftLoyaltyBelow,40,规则 AI：每年王给对他忠诚低于这个的城主、有职位的人里最低的那个送一件
+Tastes,AiGiftLuxuryKeep,2,规则 AI：只送国库里至少有这么多份的奇珍
 Posts,GuardAdeptWallBonus,5,建筑岗位：有熟手守卫在岗时城墙减伤 + 这么多个百分点（3d-4，占位）
 Posts,ScholarIntelligenceDivisor,50,每个在岗学者给研究点「智力 ÷ 这个数」
 Posts,AdeptScale,1.5,熟手的岗位效果乘这个数（学者研究点）

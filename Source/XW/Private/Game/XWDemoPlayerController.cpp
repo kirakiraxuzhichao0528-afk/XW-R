@@ -1891,7 +1891,8 @@ void AXWDemoPlayerController::OnPersonPanelSlot(int32 Code, int32 Index)
 	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	if (!P) { return; }
 	const FXWPanelAction Copy = *Do;
-	const FCommandResult Result = Mode->IssuePlayerCommand(Copy.Command, P->Civilization);
+	const FPerson* Issuer = World->GetEntities().FindPerson(Copy.Command.Issuer);   // 送礼的令是王下的，算王的文明（补完 C3b-1）
+	const FCommandResult Result = Mode->IssuePlayerCommand(Copy.Command, Issuer ? Issuer->Civilization : P->Civilization);
 	ShowToast(FText::FromString(Result.bOk ? XWText::Fmt(TEXT("Demo.Done"), TEXT("Action"), FText::FromString(Copy.Label)) : Result.Text), !Result.bOk);
 	if (Result.bOk && Code == 4) { PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; }
 	Mode->RefreshViewForDev();

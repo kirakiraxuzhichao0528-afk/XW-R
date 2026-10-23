@@ -31,6 +31,7 @@ RelationKinds.RejectedDemand.Name,拒绝我的索要
 RelationKinds.LiberatedOurCity.Name,解放了我的城
 RelationKinds.StoryGood.Name,剧情里的好事
 RelationKinds.StoryBad.Name,剧情里的坏事
+RelationKinds.GiftedUs.Name,送过礼
 RelationKinds.FaithFriction.Name,信仰摩擦
 RelationKinds.Met.Name,认识
 RelationKinds.Father.Name,父亲

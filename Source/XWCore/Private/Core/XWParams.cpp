@@ -457,6 +457,17 @@ namespace
 		V.Field(TEXT("LoveLine"), P.LoveLine);
 		V.Field(TEXT("LikeLine"), P.LikeLine);
 		V.Field(TEXT("NeedLuxuryMax"), P.NeedLuxuryMax);
+		V.Field(TEXT("GiftLove"), P.GiftLove);
+		V.Field(TEXT("GiftLike"), P.GiftLike);
+		V.Field(TEXT("GiftNeutral"), P.GiftNeutral);
+		V.Field(TEXT("GiftDislike"), P.GiftDislike);
+		V.Field(TEXT("GiftHate"), P.GiftHate);
+		V.Field(TEXT("GiftNeedGratitude"), P.GiftNeedGratitude);
+		V.Field(TEXT("GiftDecayTurns"), P.GiftDecayTurns);
+		V.Field(TEXT("GiftTasteGain"), P.GiftTasteGain);
+		V.Field(TEXT("GiftOpinionScale"), P.GiftOpinionScale);
+		V.Field(TEXT("AiGiftLoyaltyBelow"), P.AiGiftLoyaltyBelow);
+		V.Field(TEXT("AiGiftLuxuryKeep"), P.AiGiftLuxuryKeep);
 	}
 
 	void Visit(FBondsParams& P, FXWParamVisitor& V)

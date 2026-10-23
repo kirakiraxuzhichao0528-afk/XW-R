@@ -18,6 +18,10 @@
 #include "World/Sequence.h"
 #include "World/SequencePromotion.h"
 #include "World/Serenity.h"
+#include "Core/XWText.h"
+#include "World/Equipping.h"
+#include "World/Relations.h"
+#include "World/ResourceTypes.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
@@ -308,6 +312,212 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 
 	// 想被主信的神注视（读关系网络「被注视」身份）
 	Out.bWantsGaze = P->MainGod.IsSet() && !XWNetwork::HasLabel(World, FNetNode::Of(P->MainGod), TEXT("Gazed"), FNetNode::Of(Person));
+}
+
+} // namespace XWTastes
+
+// ---------------------------------------------------------------------------
+// 赠礼（补完 C3b-1，2026-10-23 用户定）
+// ---------------------------------------------------------------------------
+
+const TCHAR* GetGiftResultName(EGiftResult Result)
+{
+	switch (Result)
+	{
+	case EGiftResult::Ok:          return XWText::Ptr(TEXT("Enum.EGiftResult.Ok"));
+	case EGiftResult::NoGiver:     return XWText::Ptr(TEXT("Enum.EGiftResult.NoGiver"));
+	case EGiftResult::NoRecipient: return XWText::Ptr(TEXT("Enum.EGiftResult.NoRecipient"));
+	case EGiftResult::SamePerson:  return XWText::Ptr(TEXT("Enum.EGiftResult.SamePerson"));
+	case EGiftResult::NotMet:      return XWText::Ptr(TEXT("Enum.EGiftResult.NotMet"));
+	case EGiftResult::NoLuxury:    return XWText::Ptr(TEXT("Enum.EGiftResult.NoLuxury"));
+	case EGiftResult::NotInVault:  return XWText::Ptr(TEXT("Enum.EGiftResult.NotInVault"));
+	case EGiftResult::NotGiftable: return XWText::Ptr(TEXT("Enum.EGiftResult.NotGiftable"));
+	case EGiftResult::NotRuler:    return XWText::Ptr(TEXT("Enum.EGiftResult.NotRuler"));
+	case EGiftResult::Nothing:     return XWText::Ptr(TEXT("Enum.EGiftResult.Nothing"));
+	default:                       return XWText::Ptr(TEXT("Enum.EGiftResult.Default"));
+	}
+}
+
+namespace
+{
+	const FName GiftReason(TEXT("Gift"));
+
+	/** 这件安抚物、装备能不能补上他现在的需求（晋升、装备；装备看那一格是不是更好） */
+	bool GiftFillsNeed(const FXWWorld& World, FPersonHandle Recipient, const FItemInstance& It, const FPersonNeeds& Needs)
+	{
+		const FItemDef* Def = XWItems::FindDef(It.DefId);
+		if (!Def) { return false; }
+		if (Def->Category == XWItems::GetEquipmentCategory())
+		{
+			const FEquipmentDef* Gear = XWEquipment::Find(It.DefId);
+			const FPerson* P = World.GetEntities().FindPerson(Recipient);
+			if (!Gear || !P || (int32)Gear->Slot >= (int32)EEquipSlot::Num) { return false; }
+			const FItemInstance* Worn = World.Items.Find(P->EquipSlots[(int32)Gear->Slot]);
+			return !Worn || Worn->Tier < It.Tier;
+		}
+		if (Def->Category != XWItems::GetAppeasementCategory()) { return false; }
+		auto Fits = [&It](const FAppeasementNeed& N)
+		{
+			if (N.Missing <= 0 || (int32)It.Tier < (int32)N.MinTier || (int32)It.Tier > (int32)N.MaxTier) { return false; }
+			const EAttribute Lead = XWEquipment::GetLeadAttribute(It.DefId);
+			return N.Attributes.Contains(EAttribute::Num) || N.Attributes.Contains(Lead);
+		};
+		const FName Pathway = World.GetPathwayOf(Recipient);
+		return (Fits(Needs.Promotion) && !Pathway.IsNone() && XWSequence::FitsPathway(Pathway, It.DefId)) || Fits(Needs.Gear);
+	}
+
+	/** 这一对最近 GiftDecayTurns 回合里送过几次（收礼人对送礼人那条关系上事由 Gift 的好感 / 厌恶来源） */
+	int32 RecentGifts(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient)
+	{
+		const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(Recipient), FNetNode::Of(Giver));
+		if (!Tie) { return 0; }
+		const int32 Since = World.GetCurrentTurn() - XWParams::Get<FTasteParams>().GiftDecayTurns;
+		int32 N = 0;
+		for (const FRelationSource& S : Tie->Recent)
+		{
+			if (S.Reason == GiftReason && S.Turn > Since && (S.Kind == FName(TEXT("Affection")) || S.Kind == FName(TEXT("Dislike")))) { ++N; }
+		}
+		return N;
+	}
+
+	FGiftOption PreviewWith(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item, const FPersonNeeds& Needs)
+	{
+		const FTasteParams& P = XWParams::Get<FTasteParams>();
+		FGiftOption Opt;
+		Opt.Luxury = Luxury;
+		Opt.Item = Item;
+		if (!Luxury.IsNone())
+		{
+			Opt.Tier = XWInterests::GetTasteTier(XWInterests::GetTaste(World, Recipient, XWInterests::Find(Luxury)));
+		}
+		else if (const FItemInstance* It = World.Items.Find(Item))
+		{
+			Opt.bFillsNeed = GiftFillsNeed(World, Recipient, *It, Needs);
+			Opt.Tier = Opt.bFillsNeed ? ETasteTier::Love : ETasteTier::Neutral;
+		}
+		float Base = P.GiftNeutral;
+		switch (Opt.Tier)
+		{
+		case ETasteTier::Love:    Base = P.GiftLove; break;
+		case ETasteTier::Like:    Base = P.GiftLike; break;
+		case ETasteTier::Dislike: Base = P.GiftDislike; break;
+		case ETasteTier::Hate:    Base = P.GiftHate; break;
+		default: break;
+		}
+		Opt.Affection = Base * FMath::Pow(0.5f, (float)RecentGifts(World, Giver, Recipient));
+		return Opt;
+	}
+}
+
+namespace XWTastes
+{
+
+EGiftResult CanGive(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item)
+{
+	const FPerson* G = World.GetEntities().FindPerson(Giver);
+	if (!G || G->IsMonster() || G->IsIncapacitated() || !G->Civilization.IsSet()) { return EGiftResult::NoGiver; }
+	const FPerson* R = World.GetEntities().FindPerson(Recipient);
+	if (!R || R->IsMonster()) { return EGiftResult::NoRecipient; }
+	if (Giver == Recipient) { return EGiftResult::SamePerson; }
+	if (R->Civilization.IsSet() && R->Civilization != G->Civilization
+		&& !XWNetwork::HasLabel(World, FNetNode::Of(G->Civilization), TEXT("Met"), FNetNode::Of(R->Civilization)))
+	{
+		return EGiftResult::NotMet;
+	}
+	const bool bRuler = World.GetRulerOf(G->Civilization) == Giver;
+	if (!Luxury.IsNone())
+	{
+		if (!bRuler) { return EGiftResult::NotRuler; }
+		const FResourceDefinition* Res = XWResources::Find(Luxury);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(G->Civilization);
+		if (!Res || Res->Class != EResourceClass::Luxury || !Civ || Civ->ResourceStockpile.FindRef(Luxury) < 1.0f) { return EGiftResult::NoLuxury; }
+		return EGiftResult::Ok;
+	}
+	const FItemInstance* It = World.Items.Find(Item);
+	if (!It) { return EGiftResult::Nothing; }
+	const FItemDef* Def = XWItems::FindDef(It->DefId);
+	if (!Def || (Def->Category != XWItems::GetAppeasementCategory() && Def->Category != XWItems::GetEquipmentCategory())) { return EGiftResult::NotGiftable; }
+	if (It->Where.Place == EItemPlace::Held && It->Where.Person == Giver) { return EGiftResult::Ok; }   // 自己身上带的
+	if (It->Where.Place == EItemPlace::City && It->Where.City == World.GetCities().GetCapitalOf(G->Civilization)) { return bRuler ? EGiftResult::Ok : EGiftResult::NotRuler; }
+	return EGiftResult::NotInVault;
+}
+
+FGiftOption PreviewGift(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item)
+{
+	FPersonNeeds Needs;
+	GetNeeds(World, Recipient, Needs);
+	return PreviewWith(World, Giver, Recipient, Luxury, Item, Needs);
+}
+
+EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item)
+{
+	const EGiftResult Check = CanGive(World, Giver, Recipient, Luxury, Item);
+	if (Check != EGiftResult::Ok) { return Check; }
+	const FGiftOption Opt = PreviewGift(World, Giver, Recipient, Luxury, Item);   // 先按送之前的需求算
+	const FTasteParams& P = XWParams::Get<FTasteParams>();
+	const FCivilizationHandle GiverCiv = World.GetEntities().FindPerson(Giver)->Civilization;
+
+	// 东西：奇珍送出即用掉；安抚物、装备进收礼的人身上，装备那一格空着就穿上
+	if (!Luxury.IsNone())
+	{
+		World.GetEntities().FindCivilization(GiverCiv)->ResourceStockpile.FindOrAdd(Luxury) -= 1.0f;
+		XWInterests::AddTaste(World, Recipient, XWInterests::Find(Luxury), P.GiftTasteGain, GiftReason);   // 收到这种奇珍，更喜欢它
+	}
+	else
+	{
+		XWItems::MoveTo(World, Item, FItemLocation::HeldBy(Recipient));
+		const FEquipmentDef* Gear = XWEquipment::Find(World.Items.Find(Item)->DefId);
+		const FPerson* Holder = World.GetEntities().FindPerson(Recipient);
+		if (Gear && Holder && (int32)Gear->Slot < (int32)EEquipSlot::Num && !Holder->EquipSlots[(int32)Gear->Slot].IsSet()) { XWEquip::Equip(World, Recipient, Item); }
+	}
+
+	// 人：好感按好恶，负的记厌恶；补上需求另加感恩
+	const FNetNode To = FNetNode::Of(Recipient), From = FNetNode::Of(Giver);
+	if (Opt.Affection >= 0.0f) { XWNetwork::Add(World, To, TEXT("Affection"), From, Opt.Affection, GiftReason, From); }
+	else { XWNetwork::Add(World, To, TEXT("Dislike"), From, -Opt.Affection, GiftReason, From); }
+	if (Opt.bFillsNeed) { XWNetwork::Add(World, To, TEXT("Gratitude"), From, P.GiftNeedGratitude, GiftReason, From); }
+
+	// 送外国的头：那国对送礼的文明关系值加
+	const FPerson* R = World.GetEntities().FindPerson(Recipient);
+	if (R && R->Civilization.IsSet() && R->Civilization != GiverCiv && World.GetRulerOf(R->Civilization) == Recipient && Opt.Affection > 0.0f)
+	{
+		XWRelations::AddOpinion(World, R->Civilization, GiverCiv, EOpinionSource::GiftedUs, Opt.Affection * P.GiftOpinionScale);
+	}
+	return EGiftResult::Ok;
+}
+
+void GetGiftOptions(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, TArray<FGiftOption>& Out)
+{
+	Out.Reset();
+	const FPerson* G = World.GetEntities().FindPerson(Giver);
+	if (!G || !G->Civilization.IsSet()) { return; }
+	FPersonNeeds Needs;
+	GetNeeds(World, Recipient, Needs);
+	const bool bRuler = World.GetRulerOf(G->Civilization) == Giver;
+	if (bRuler)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(G->Civilization);
+		TArray<FName> Ids;
+		if (Civ) { Civ->ResourceStockpile.GetKeys(Ids); }
+		Ids.Sort(FNameLexicalLess());   // 确定性
+		for (const FName& Id : Ids)
+		{
+			if (CanGive(World, Giver, Recipient, Id, FItemHandle()) == EGiftResult::Ok) { Out.Add(PreviewWith(World, Giver, Recipient, Id, FItemHandle(), Needs)); }
+		}
+	}
+	TArray<FItemHandle> Items;
+	XWItems::GetHeldBy(World, Giver, Items);
+	if (bRuler)
+	{
+		TArray<FItemHandle> Stored;
+		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(G->Civilization), Stored);
+		Items.Append(Stored);
+	}
+	for (FItemHandle H : Items)
+	{
+		if (CanGive(World, Giver, Recipient, NAME_None, H) == EGiftResult::Ok) { Out.Add(PreviewWith(World, Giver, Recipient, NAME_None, H, Needs)); }
+	}
+	Out.StableSort([](const FGiftOption& A, const FGiftOption& B) { return A.Affection > B.Affection; });
 }
 
 } // namespace XWTastes

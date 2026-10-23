@@ -54,7 +54,7 @@ enum class EGiftResult : uint8
 	NoLuxury,         // 国库里这种奇珍不到 1 份
 	NotInVault,       // 这件东西不在送礼的文明的首都库里
 	NotGiftable,      // 不是安抚物、装备
-	NowhereToPut,     // 收礼的人没有文明，安抚物、穿不上的装备没处放
+	NotRuler,         // 国库的东西（奇珍、首都国库里的）只有王（或领头人）能送
 	Nothing,          // 没说送什么
 
 	Num
@@ -86,9 +86,9 @@ namespace XWTastes
 
 	// ---- 赠礼（补完 C3b-1，2026-10-23 用户定）----
 
-	/** 能不能送：Luxury（奇珍 Id，从国库扣一份）或 Item（首都库里的安抚物、装备），二选一 */
+	/** 能不能送：Luxury（奇珍 Id，从国库扣一份，只有王）或 Item（自己身上带的；首都国库里的只有王），二选一 */
 	XWCORE_API EGiftResult CanGive(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item);
-	/** 送：奇珍送出即用掉；安抚物进收礼的人文明的首都库，装备能穿就穿上、穿不上也进首都库；按好恶加好感，补上需求另加感恩；送外国的头另加关系值 */
+	/** 送：奇珍送出即用掉；安抚物、装备进收礼的人身上（个人持有），装备那一格空着就穿上；按好恶加好感，补上需求另加感恩；送外国的头另加关系值 */
 	XWCORE_API EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item);
 	/** 送这一样的效果（不改世界） */
 	XWCORE_API FGiftOption PreviewGift(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item);

@@ -648,6 +648,12 @@ PromotePanel.Mutation,異化が生じる：{Mutation}
 PersonPanel.SlotWonder,結びついた神跡
 PersonPanel.SlotMutation,異化
 PersonPanel.SlotHeld,所持品
+PersonPanel.SlotGift,贈り物
+PersonPanel.GiftFrom,{Name}から贈る
+PersonPanel.ChooseGift,何を贈るか
+PersonPanel.NoGift,（贈れる物がない）
+PersonPanel.GiftFillsNeed,望みを満たす
+PersonPanel.GiftOption,{Name} · {Tag} · 好意 {Affection}
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完璧ならここから一つ引く：{Pool}
 CraftPanel.AffixPool3,神話ならさらにここから一つ引く：{Pool}

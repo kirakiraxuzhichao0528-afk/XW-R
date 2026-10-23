@@ -97,3 +97,4 @@ SectAide,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 StateChurchOf,Asset,State,Yes,Civilization,,,Yes,,,Organization
 Fondness,Interest,Taste,,Interest,,,Yes,,,Person
 Aversion,Interest,Taste,,Interest,,,Yes,,,Person
+GiftedUs,Nation,Goodwill,,Civilization,,,Yes,,,Civilization

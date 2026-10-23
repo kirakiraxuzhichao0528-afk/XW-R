@@ -32,6 +32,7 @@ AITree.King.Diplomacy,议和、代表团、答复交易（c2）
 AITree.King.KeepDirections,规则兜底不定方针，什么都不做（g5d：方针只由大模型定）
 AITree.King.Research,选研究：解锁 ÷ 花费（c2）
 AITree.King.Sacrifice,用仪式献祭没有本国出发城的人身边倒下的人或怪物（玩家介入 D-2c）
+AITree.King.Gift,每年给对王忠诚最低（低于 40）的城主或有职位的人送一件礼（补完 C3b-1）
 AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
 AITree.Person.DoJob,有工作按工作做，做完或做不了放下工作回城；没工作不算做成（d1 起）
 AITree.Person.Execute,同一格或挨着有倒下的敌人就处决（挨着先走过去，f2）
@@ -434,6 +435,7 @@ Rule.Why.PreachScore,，布道 {Preach}
 Rule.Why.PreachWalk,去「{City}」传教
 Rule.Why.Project,{Project}：{Yield} {Have} ≥ 花费 {Cost} × {Times}
 Rule.Why.Promote,王最想先升他（{Wish}，候选里最高），在「{City}」吃 {Items} 件安抚物
+Rule.Why.Gift,他对王的忠诚只有 {Loyalty}，送礼拉拢
 Rule.Why.Purge,不过半，杀光保城
 Rule.Why.RepairFirst,改良被破坏，先修
 Rule.Why.RescueGo,"去 [{Col}, {Row}] 救倒下的「{Name}」"

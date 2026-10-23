@@ -47,6 +47,8 @@ struct FXWPanelSlotRow
 	/** 能不能展开「换…」列表（槽没开放、神赐术式不给） */
 	bool bCanChoose = false;
 	FString Note;
+	/** 「送礼」这一行（补完 C3b-1）：展开的列表是王能送给他的东西 */
+	bool bGift = false;
 };
 
 /** 关系页的一个人（重做落地 1f-1）：一行字 + 点开看的「为什么」（关系网络的最近几笔来源，新的在前） */

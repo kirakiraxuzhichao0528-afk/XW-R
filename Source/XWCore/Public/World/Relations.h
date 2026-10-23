@@ -33,6 +33,7 @@ enum class EOpinionSource : uint8
 	RejectedDemand,  // 拒绝我的索要（w4）
 	LiberatedOurCity, // 解放了我的城（玩家介入 A-1）
 	Story,           // 剧情的后果「改关系值」（玩家介入 A-3g）
+	GiftedUs,        // 送过礼给我的头（补完 C3b-1）
 
 	AtWar,           // 正在交战
 	Delegation,      // 在我这里有代表团

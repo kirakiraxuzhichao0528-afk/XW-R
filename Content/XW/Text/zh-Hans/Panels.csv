@@ -658,6 +658,12 @@ PromotePanel.Mutation,长出异化：{Mutation}
 PersonPanel.SlotWonder,绑着的神迹
 PersonPanel.SlotMutation,异化
 PersonPanel.SlotHeld,身上带的
+PersonPanel.SlotGift,送礼
+PersonPanel.GiftFrom,由{Name}送
+PersonPanel.ChooseGift,送什么
+PersonPanel.NoGift,（没有能送的）
+PersonPanel.GiftFillsNeed,补上需求
+PersonPanel.GiftOption,{Name} · {Tag} · 好感 {Affection}
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完美会从这些里抽一条：{Pool}
 CraftPanel.AffixPool3,神话再从这些里抽一条：{Pool}

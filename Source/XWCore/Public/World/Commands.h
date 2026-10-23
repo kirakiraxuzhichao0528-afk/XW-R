@@ -120,6 +120,7 @@ enum class ECommandVerb : uint8
 	ReplaceOfficer,  // 换人当职位：Target（换上的人）· People[0]（被换下的二、三级职位的人）（文明的指令，王下；第 5 步 5l）
 	PacifyCity,      // 攻下的城下令：City · Id（Conciliate 怀柔 / Suppress 镇压 / Edify 教化；攻下后 `Loyalty.PacifyWindowYears` 年内、三选一一次；城的指令，第 5 步 5k）
 	ConvertSite,     // 改建教义建筑：City（城里那栋别种教义的建筑改成国教现在教义的那一种，不花金币，`Church.SiteConvertTurns` 回合；城的指令，第 5 步 5j）
+	Gift,            // 送礼：Target（收礼的人）· Id（奇珍 Id，从国库扣一份，只有王）或 Item（自己身上带的；首都国库里的只有王）（个人的指令：送礼的人就是下令的人；补完 C3b-1）
 
 	Num
 };

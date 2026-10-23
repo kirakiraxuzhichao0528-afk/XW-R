@@ -599,6 +599,7 @@ Enum.EOpinionSource.LiberatedOurCity,解放了我的城
 Enum.EOpinionSource.MadePeace,和我议和
 Enum.EOpinionSource.RejectedDemand,拒绝我的索要
 Enum.EOpinionSource.Story,剧情里的事
+Enum.EOpinionSource.GiftedUs,送过礼
 Enum.EOpinionSource.TookOurCities,占了我的城
 Enum.EOpinionSource.TradeRoutes,商路
 Enum.EOpinionSource.TradedWithUs,和我做过交易
@@ -996,6 +997,18 @@ Enum.EMethodKind.Precept,圣训
 Enum.EImproveResult.WrongDoctrine,国教现在的教义不是这一种
 Enum.EImproveResult.BadPlacement,位置不合这种改良的要求
 Enum.ECommandVerb.ConvertSite,改建教义建筑
+Enum.ECommandVerb.Gift,送礼
+Enum.EGiftResult.Ok,送到了
+Enum.EGiftResult.NoGiver,送礼的人不能送（不在、倒下了或没有文明）
+Enum.EGiftResult.NoRecipient,收礼的人不在
+Enum.EGiftResult.SamePerson,不能送给自己
+Enum.EGiftResult.NotMet,还不认识对方的文明
+Enum.EGiftResult.NoLuxury,国库里没有这种奇珍
+Enum.EGiftResult.NotInVault,这件东西不在身上，也不在首都国库里
+Enum.EGiftResult.NotGiftable,只能送奇珍、安抚物、装备
+Enum.EGiftResult.NotRuler,国库的东西只有王能拿去送
+Enum.EGiftResult.Nothing,没选要送什么
+Enum.EGiftResult.Default,?
 Enum.EConvertSiteResult.Ok,开始改建
 Enum.EConvertSiteResult.NoCity,没有这座城
 Enum.EConvertSiteResult.NoChurch,还没有国教

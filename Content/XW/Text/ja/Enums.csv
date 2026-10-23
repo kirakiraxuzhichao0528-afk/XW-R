@@ -547,6 +547,7 @@ Enum.EOpinionSource.LiberatedOurCity,こちらの都市を解放した
 Enum.EOpinionSource.MadePeace,こちらと和平した
 Enum.EOpinionSource.RejectedDemand,こちらの要求を断った
 Enum.EOpinionSource.Story,物語での出来事
+Enum.EOpinionSource.GiftedUs,贈り物をくれた
 Enum.EOpinionSource.TookOurCities,こちらの都市を奪った
 Enum.EOpinionSource.TradeRoutes,交易路
 Enum.EOpinionSource.TradedWithUs,こちらと取引した
@@ -895,6 +896,18 @@ Enum.EMethodKind.Precept,聖訓
 Enum.EImproveResult.WrongDoctrine,国教の今の教義がこれではない
 Enum.EImproveResult.BadPlacement,この改良の立地条件に合わない
 Enum.ECommandVerb.ConvertSite,教義建築の改築
+Enum.ECommandVerb.Gift,贈り物
+Enum.EGiftResult.Ok,贈った
+Enum.EGiftResult.NoGiver,贈り手が贈れない（不在、倒れている、文明がない）
+Enum.EGiftResult.NoRecipient,受け取る人がいない
+Enum.EGiftResult.SamePerson,自分には贈れない
+Enum.EGiftResult.NotMet,相手の文明をまだ知らない
+Enum.EGiftResult.NoLuxury,国庫にその奇珍がない
+Enum.EGiftResult.NotInVault,それは身に着けておらず、首都の国庫にもない
+Enum.EGiftResult.NotGiftable,贈れるのは奇珍・鎮め物・装備だけ
+Enum.EGiftResult.NotRuler,国庫の物を贈れるのは王だけ
+Enum.EGiftResult.Nothing,贈る物を選んでいない
+Enum.EGiftResult.Default,?
 Enum.EConvertSiteResult.Ok,改築を始めた
 Enum.EConvertSiteResult.NoCity,その都市はない
 Enum.EConvertSiteResult.NoChurch,まだ国教がない

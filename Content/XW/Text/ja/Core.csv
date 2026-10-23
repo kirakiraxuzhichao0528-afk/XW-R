@@ -33,6 +33,7 @@ AITree.King.Diplomacy,和平、使節団、取引への返答（c2）
 AITree.King.KeepDirections,ルールでの代行では方針を定めず、何もしない（g5d：方針はモデルだけが定める）
 AITree.King.Research,研究を選ぶ：解放 ÷ 費用（c2）
 AITree.King.Sacrifice,自国の出発都市を持たない人のそばで倒れている人か怪物を儀式供犠で捧げる（プレイヤー介入 D-2c）
+AITree.King.Gift,毎年、王への忠誠が最も低い（40 未満）城主か役職者に贈り物をひとつ贈る（補完 C3b-1）
 AITree.Person.CaptureCity,交戦国の守りが空になった都市に隣接していれば入城して占領する（f5）
 AITree.Person.DoJob,仕事があれば仕事をし、終わるかできなくなれば仕事を置いて都市へ戻る。仕事がなければ成功扱いにしない（d1 から）
 AITree.Person.Execute,同じマスか隣に倒れた敵がいれば処刑する（隣なら先に歩み寄る、f2）
@@ -422,6 +423,7 @@ Rule.Why.PreachScore,、説法 {Preach}
 Rule.Why.PreachWalk,「{City}」へ布教に行く
 Rule.Why.Project,{Project}：{Yield} {Have} ≥ 費用 {Cost} × {Times}
 Rule.Why.Promote,王が最も先に昇格させたい者（{Wish}、候補の中で最高）、「{City}」で鎮め物 {Items} 個を取り込む
+Rule.Why.Gift,王への忠誠が {Loyalty} しかないので、贈り物で引き寄せる
 Rule.Why.Purge,過半数に届かないので、皆殺しにして都市を守る
 Rule.Why.RepairFirst,改良が破壊されたので先に修復する
 Rule.Why.RescueGo,"[{Col}, {Row}] で倒れた「{Name}」を救いに行く"
