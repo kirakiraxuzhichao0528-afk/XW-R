@@ -31,7 +31,7 @@
 | [AGENT.Trials](AGENT/神迹闯关.md) |  | 读 | 读 | 写 | 读写 |  |  |  | 旧 |
 | [BASE.Bonds](BASE/人际.md) |  |  |  | 读 |  | 本身·读写 |  |  | 旧 |
 | [BASE.Chronicle](BASE/编年史与世界事件.md) |  |  |  | 本身·读写·旧 |  | 读 |  |  |  |
-| [BASE.CityDefense](BASE/城市攻防.md) |  | 读写 | 读 | 写 | 读写 |  |  |  | 旧 |
+| [BASE.CityDefense](BASE/城市攻防.md) |  | 读写 | 读 | 读写 | 读写 |  |  |  | 旧 |
 | [BASE.Combat](BASE/战斗.md) |  | 读写 |  | 写·旧 | 读写 |  |  | 读 | 读·旧 |
 | [BASE.CombatState](BASE/交战状态与数值.md) |  |  |  |  |  |  |  | 读 |  |
 | [BASE.Effects](BASE/效果.md) |  | 本身·读写 | 读 |  |  |  |  |  | 读·旧 |
