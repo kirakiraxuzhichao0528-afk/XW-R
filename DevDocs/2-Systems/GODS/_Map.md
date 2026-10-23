@@ -52,4 +52,5 @@ flowchart LR
   class YOG_Oracles redo
   class YOG_OuterGods redo
   class YOG_Wandering drop
+  class YOG_YogStart redo
 ```

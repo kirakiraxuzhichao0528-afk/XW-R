@@ -4,9 +4,11 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（22）
+## 重做（25）
 
 - [AGENT.Exploration](GROWTH/探索.md) 探索 · 未做 · 等 第一版落地 L5d
+- [BASE.Bonds](SOCIETY/人际.md) 人际 · 部分 · 等 第一版落地 L5c
+- [BASE.Kin](SOCIETY/亲属.md) 亲属 · 部分 · 等 第一版落地 L5c
 - [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 在跑 · 等 第一版落地 L8a
 - [COURT.Authority](COURT/王的精力与威望.md) 王的精力与威望 · 未做 · 等 第一版落地 L3a
 - [COURT.Edicts](COURT/敕令.md) 敕令 · 未做 · 等 第一版落地 L3b
@@ -28,6 +30,7 @@
 - [YOG.Faith](GODS/信仰与传教.md) 信仰与传教 · 在跑 · 等 第一版落地 L5c
 - [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 第一版落地 L5b
 - [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 第一版落地 L5c
+- [YOG.YogStart](GODS/犹格开局.md) 犹格开局 · 在跑 · 等 第一版落地 L5c
 
 ## 删除（7）
 
@@ -43,13 +46,12 @@
 
 （无）
 
-## 保留（61）
+## 保留（58）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Obedience](COURT/听令.md) 听令 · 在跑
 - [AGENT.Sequence](GROWTH/序列与晋升.md) 序列与晋升 · 在跑
-- [BASE.Bonds](SOCIETY/人际.md) 人际 · 部分
 - [BASE.Chronicle](STORY/编年史与世界事件.md) 编年史与世界事件 · 在跑
 - [BASE.CityDefense](NATIONS/城市攻防.md) 城市攻防 · 在跑
 - [BASE.Civilization](NATIONS/文明.md) 文明 · 在跑
@@ -62,7 +64,6 @@
 - [BASE.Experience](SOCIETY/经历.md) 经历 · 在跑
 - [BASE.Hex](WORLD/六边形网格.md) 六边形网格 · 在跑
 - [BASE.Items](ECON/道具.md) 道具 · 在跑
-- [BASE.Kin](SOCIETY/亲属.md) 亲属 · 部分
 - [BASE.Movement](WORLD/移动.md) 移动 · 在跑
 - [BASE.Network](SOCIETY/关系网络.md) 关系网络 · 部分
 - [BASE.Person](SOCIETY/人.md) 人 · 在跑
@@ -105,4 +106,3 @@
 - [YOG.Gods](GODS/神.md) 神 · 在跑
 - [YOG.Reason](GODS/理性池.md) 理性池 · 在跑
 - [YOG.Religion](GODS/宗教体制.md) 教会 · 部分
-- [YOG.YogStart](GODS/犹格开局.md) 犹格开局 · 在跑

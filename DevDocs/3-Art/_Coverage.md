@@ -41,9 +41,9 @@
 | [LAND.Progress](../2-Systems/GROWTH/星位图.md) | GROWTH | 在跑 | 重做 | [UI.StarChart](UI/星位图.md) | — |  |
 | [OUTER.Pathways](../2-Systems/GROWTH/途径.md) | GROWTH | 在跑 | 保留 | — | — | 没有界面展示 |
 | [OUTER.Skills](../2-Systems/GROWTH/术式.md) | GROWTH | 在跑 | 保留 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
-| [BASE.Bonds](../2-Systems/SOCIETY/人际.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
+| [BASE.Bonds](../2-Systems/SOCIETY/人际.md) | SOCIETY | 部分 | 重做 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Experience](../2-Systems/SOCIETY/经历.md) | SOCIETY | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Kin](../2-Systems/SOCIETY/亲属.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
+| [BASE.Kin](../2-Systems/SOCIETY/亲属.md) | SOCIETY | 部分 | 重做 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Network](../2-Systems/SOCIETY/关系网络.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Person](../2-Systems/SOCIETY/人.md) | SOCIETY | 在跑 | 保留 | [UI.Workshop](UI/工坊.md) | [ART.PaperDoll](Visual/角色纸娃娃.md) |  |
 | [BASE.Personality](../2-Systems/SOCIETY/性格.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
@@ -75,7 +75,7 @@
 | [YOG.Reason](../2-Systems/GODS/理性池.md) | GODS | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [YOG.Religion](../2-Systems/GODS/宗教体制.md) | GODS | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [YOG.Wandering](../2-Systems/GODS/游荡.md) | GODS | 在跑 | 删除 | — | — | 没有界面展示 |
-| [YOG.YogStart](../2-Systems/GODS/犹格开局.md) | GODS | 在跑 | 保留 | [UI.AdamChildPicker](UI/亚当之子选人卡.md)、[UI.CapitalPicker](UI/选首都.md) | — |  |
+| [YOG.YogStart](../2-Systems/GODS/犹格开局.md) | GODS | 在跑 | 重做 | [UI.AdamChildPicker](UI/亚当之子选人卡.md)、[UI.CapitalPicker](UI/选首都.md) | — |  |
 | [DRIVE.Commands](../2-Systems/DRIVE/指令层.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
 | [DRIVE.LLM](../2-Systems/DRIVE/大模型.md) | DRIVE | 在跑 | 重做 | [UI.Settings](UI/设置.md) | — |  |
 | [DRIVE.Observation](../2-Systems/DRIVE/观察层.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
