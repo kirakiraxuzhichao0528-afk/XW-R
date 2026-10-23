@@ -40,13 +40,19 @@ CONTENT = ROOT / 'Content'
 CONTENT_XW = CONTENT / 'XW'
 COMMANDS_H = SOURCE / 'XWCore' / 'Public' / 'World' / 'Commands.h'
 
-SYSTEM_LINES = ['BASE', 'LAND', 'YOG', 'AGENT', 'OUTER', 'DRIVE']
+# 系统分组（2026-10-23 自上而下重新设计：原来三横一竖的线作废）。编号是永久流水号，不随分组改
+SYSTEM_LINES = ['COURT', 'STORY', 'ECON', 'GROWTH', 'SOCIETY', 'NATIONS', 'GODS', 'DRIVE', 'WORLD', 'META']
 LINE_NAMES = {
-    'BASE': '底座', 'LAND': '横1 · 地块循环', 'YOG': '横2 · 犹格棋局',
-    'AGENT': '横3 · 代行者', 'OUTER': '竖 · 外神谱系', 'DRIVE': '驱动',
+    'COURT': '核心 · 朝廷', 'STORY': '核心 · 剧情与记录',
+    'ECON': '支撑 · 经济', 'GROWTH': '支撑 · 成长', 'SOCIETY': '支撑 · 人与社会',
+    'NATIONS': '支撑 · 国与国', 'GODS': '支撑 · 诸神',
+    'DRIVE': '驱动', 'WORLD': '底座 · 世界', 'META': '底座 · 元系统',
     'ART': '美术', 'UI': '界面',
 }
-UNDRAWN_LINES = {'BASE', 'DRIVE'}          # 人人都用，框架图上不画箭头
+LINE_TIERS = [('核心', ['COURT', 'STORY']), ('支撑', ['ECON', 'GROWTH', 'SOCIETY', 'NATIONS', 'GODS']),
+              ('驱动', ['DRIVE']), ('底座', ['WORLD', 'META'])]
+UNDRAWN_LINES = {'DRIVE', 'WORLD', 'META'}  # 人人都用，框架图上不画箭头
+ID_RE = re.compile(r'^[A-Z]+\.[A-Za-z]+$')
 LAYERS = [f'L{i}' for i in range(7)]
 SYS_REFACTOR = ['保留', '重做', '删除', '待定']
 UI_REFACTOR = ['保留', '合并', '重做', '待定']
@@ -307,7 +313,9 @@ def check(cards, rep):
         for k in REQUIRED[kind]:
             if k not in c.data:
                 rep.error(where, f'缺必填字段 {k}')
-        if not c.id.startswith(c.line + '.'):
+        if not ID_RE.match(c.id):
+            rep.error(where, f'id「{c.id}」格式应为「前缀.英文名」')
+        elif kind != 'system' and not c.id.startswith(c.line + '.'):
             rep.error(where, f'id「{c.id}」要以「{c.line}.」开头')
         if c.id in by_id:
             rep.error(where, f'id「{c.id}」和 {rel(by_id[c.id].path)} 重复')
@@ -943,17 +951,15 @@ def gen_overview(cards):
             if src and src.line != c.line and src.line not in UNDRAWN_LINES and c.line not in UNDRAWN_LINES:
                 edges[(src.line, c.line)] += 1
     out = ['# 系统总框架图\n\n',
-           '六条线和线之间的依赖。箭头从被依赖的线指向依赖它的线，数字是跨线依赖的条数。\n',
-           'BASE 与 DRIVE 人人都用，只占一层，不画箭头。线之间流动的三种量（产出、理性、响动）见 `DevDocs/README.md`。\n\n',
+           '四档十组和组之间的依赖。箭头从被依赖的组指向依赖它的组，数字是跨组依赖的条数。\n',
+           '驱动与底座人人都用，不画箭头。分组的来历见 `DevDocs/5-Flow/Plans/自上而下重新设计.md`，玩法见 `DevDocs/1-Canon/游戏设计总纲.md`。\n\n',
            '```mermaid\nflowchart TB\n']
-    out.append('  DRIVE["DRIVE · 驱动<br/>%d 个系统"]\n' % len(by_line(cards, 'DRIVE')))
-    out.append('  subgraph Lines[" "]\n    direction LR\n')
-    for line in ['LAND', 'YOG', 'AGENT']:
-        out.append(f'    {line}["{line} · {LINE_NAMES[line]}<br/>{len(by_line(cards, line))} 个系统"]\n')
-    out.append('  end\n')
-    out.append('  OUTER["OUTER · 竖 · 外神谱系<br/>%d 个系统（注入见 OUTER/注入矩阵）"]\n' % len(by_line(cards, 'OUTER')))
-    out.append('  BASE["BASE · 底座<br/>%d 个系统"]\n' % len(by_line(cards, 'BASE')))
-    out.append('  DRIVE ~~~ Lines\n  Lines ~~~ OUTER\n  OUTER ~~~ BASE\n')
+    for i, (tier, lines) in enumerate(LINE_TIERS):
+        out.append(f'  subgraph T{i}["{tier}"]\n    direction LR\n')
+        for line in lines:
+            out.append(f'    {line}["{LINE_NAMES[line]}<br/>{len(by_line(cards, line))} 个系统"]\n')
+        out.append('  end\n')
+    out.append(''.join(f'  T{i} ~~~ T{i + 1}\n' for i in range(len(LINE_TIERS) - 1)))
     for (a, b), n in sorted(edges.items()):
         out.append(f'  {a} -->|{n}| {b}\n')
     out.append('```\n')
@@ -970,7 +976,7 @@ def gen_line_map(cards, line):
         children[p if p in ids else ''].append(c)
 
     out = [f'# {line} · {LINE_NAMES[line]} · 框架图\n\n',
-           '框套框是父子系统；箭头从被依赖的系统指向依赖它的系统。虚线圆是别的线。',
+           '框套框是父子系统；箭头从被依赖的系统指向依赖它的系统。虚线圆是别的组。',
            '橙色 = 重做，灰色虚线 = 删除，虚线框 = 待定。\n\n']
     if not mine:
         return ''.join(out) + '（还没有卡片）\n'

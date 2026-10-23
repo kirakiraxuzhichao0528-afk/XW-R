@@ -2,23 +2,40 @@
 
 # 系统总框架图
 
-六条线和线之间的依赖。箭头从被依赖的线指向依赖它的线，数字是跨线依赖的条数。
-BASE 与 DRIVE 人人都用，只占一层，不画箭头。线之间流动的三种量（产出、理性、响动）见 `DevDocs/README.md`。
+四档十组和组之间的依赖。箭头从被依赖的组指向依赖它的组，数字是跨组依赖的条数。
+驱动与底座人人都用，不画箭头。分组的来历见 `DevDocs/5-Flow/Plans/自上而下重新设计.md`，玩法见 `DevDocs/1-Canon/游戏设计总纲.md`。
 
 ```mermaid
 flowchart TB
-  DRIVE["DRIVE · 驱动<br/>7 个系统"]
-  subgraph Lines[" "]
+  subgraph T0["核心"]
     direction LR
-    LAND["LAND · 横1 · 地块循环<br/>25 个系统"]
-    YOG["YOG · 横2 · 犹格棋局<br/>14 个系统"]
-    AGENT["AGENT · 横3 · 代行者<br/>8 个系统"]
+    COURT["核心 · 朝廷<br/>7 个系统"]
+    STORY["核心 · 剧情与记录<br/>3 个系统"]
   end
-  OUTER["OUTER · 竖 · 外神谱系<br/>3 个系统（注入见 OUTER/注入矩阵）"]
-  BASE["BASE · 底座<br/>33 个系统"]
-  DRIVE ~~~ Lines
-  Lines ~~~ OUTER
-  OUTER ~~~ BASE
-  LAND -->|1| YOG
-  YOG -->|2| LAND
+  subgraph T1["支撑"]
+    direction LR
+    ECON["支撑 · 经济<br/>16 个系统"]
+    GROWTH["支撑 · 成长<br/>10 个系统"]
+    SOCIETY["支撑 · 人与社会<br/>11 个系统"]
+    NATIONS["支撑 · 国与国<br/>8 个系统"]
+    GODS["支撑 · 诸神<br/>17 个系统"]
+  end
+  subgraph T2["驱动"]
+    direction LR
+    DRIVE["驱动<br/>6 个系统"]
+  end
+  subgraph T3["底座"]
+    direction LR
+    WORLD["底座 · 世界<br/>12 个系统"]
+    META["底座 · 元系统<br/>2 个系统"]
+  end
+  T0 ~~~ T1
+  T1 ~~~ T2
+  T2 ~~~ T3
+  COURT -->|1| GODS
+  GODS -->|1| COURT
+  GODS -->|1| ECON
+  GROWTH -->|1| COURT
+  SOCIETY -->|1| COURT
+  SOCIETY -->|3| GODS
 ```
