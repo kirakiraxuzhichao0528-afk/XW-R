@@ -10,6 +10,7 @@
 #include "Entity/EntityRegistry.h"
 
 #include <cmath>
+#include <limits>
 
 namespace
 {
@@ -17,7 +18,8 @@ namespace
 	float FloatAtMost(double D)
 	{
 		float F = static_cast<float>(D);
-		if (static_cast<double>(F) > D) { F = std::nextafter(F, -INFINITY); }
+		// ⚠️ 不用 INFINITY 宏：MSVC 里它是 1e+300 * 1e+300，14.51 起报 C4756（常量溢出）并按错误处理
+		if (static_cast<double>(F) > D) { F = std::nextafter(F, -std::numeric_limits<float>::infinity()); }
 		return F;
 	}
 }
