@@ -95,3 +95,5 @@ SectMember,Organization,Church,Yes,Organization,Yes,,Yes,,,Person
 SectHead,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 SectAide,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 StateChurchOf,Asset,State,Yes,Civilization,,,Yes,,,Organization
+Fondness,Interest,Taste,,Interest,,,Yes,,,Person
+Aversion,Interest,Taste,,Interest,,,Yes,,,Person

@@ -536,6 +536,15 @@ PersonPanel.FamRowRoleDead,{Role} {Name}（已故）
 PersonPanel.RelMorale,心气 {Morale}（{Level}）· 立场 {Stances} · 心境 {Moods}
 PersonPanel.RelMoods,心境：{List}
 PersonPanel.RelNoMood,心境平稳
+PersonPanel.RelTastes,爱好：{List}
+PersonPanel.RelNoTastes,爱好：没有特别喜欢或讨厌的
+PersonPanel.RelNeeds,需求：{List}
+PersonPanel.RelNoNeeds,需求：暂时没有
+PersonPanel.NeedLuxury,想要 {Names}
+PersonPanel.NeedPromotion,晋升还差 {Count} 件{Tier}起的安抚物（首项{Attr}）
+PersonPanel.NeedGear,{Slot}升{Gear}还差 {Count} 件{Tier}起的安抚物（首项{Attr}）
+PersonPanel.NeedGaze,想被{God}注视
+PersonPanel.NeedAnyAttr,不限
 PersonPanel.RelStances,立场
 PersonPanel.RelIdentity,认同「{Civ}」{Value}{Citizen}
 PersonPanel.RelCitizen,（国民）

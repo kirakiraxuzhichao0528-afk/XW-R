@@ -4,6 +4,8 @@
 // 只给本国的人（用户定甲，「只给本文明认知范围」）；数据全从关系网络读，「为什么」是每条关系最近几笔来源。
 
 #include "UI/SXWPersonPanel.h"
+#include "World/Tastes.h"
+#include "World/Interests.h"
 #include "World/Governor.h"
 
 #include "Entity/CityRegistry.h"
@@ -89,6 +91,61 @@ namespace
 	}
 }
 
+namespace
+{
+	/** 爱好一行（最爱 · 喜欢 · 讨厌 · 憎恶，各列名字）与需求一行（补完 C3a） */
+	void BuildTastes(const FXWWorld& World, FPersonHandle Handle, FXWPersonPanelData& Out)
+	{
+		TArray<TPair<int32, float>> Tastes;
+		XWInterests::GetTastes(World, Handle, Tastes);
+		TArray<FString> Groups;
+		for (ETasteTier Tier : { ETasteTier::Love, ETasteTier::Like, ETasteTier::Dislike, ETasteTier::Hate })
+		{
+			TArray<FString> Names;
+			for (const TPair<int32, float>& T : Tastes)
+			{
+				const FInterestDef* Def = XWInterests::Get(T.Key);
+				if (Def && XWInterests::GetTasteTier(T.Value) == Tier) { Names.Add(Def->Name); }
+			}
+			if (Names.Num() > 0) { Groups.Add(XWText::Str(*(FString(TEXT("Enum.ETasteTier.")) + GetTasteTierId(Tier))) + TEXT(" ") + FString::Join(Names, *XWText::Str(TEXT("Common.ListSep")))); }
+		}
+		Out.TasteLine = Groups.Num() > 0 ? XWText::Fmt(TEXT("PersonPanel.RelTastes"), TEXT("List"), FText::FromString(FString::Join(Groups, TEXT(" · ")))) : XWText::Str(TEXT("PersonPanel.RelNoTastes"));
+
+		FPersonNeeds Needs;
+		XWTastes::GetNeeds(World, Handle, Needs);
+		auto Attrs = [](const TArray<EAttribute>& List)
+		{
+			TArray<FString> Names;
+			for (EAttribute A : List) { if (A != EAttribute::Num) { Names.AddUnique(GetAttributeName(A)); } }
+			return Names.Num() > 0 ? FString::Join(Names, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("PersonPanel.NeedAnyAttr"));
+		};
+		TArray<FString> Lines;
+		if (Needs.Luxuries.Num() > 0)
+		{
+			TArray<FString> Names;
+			for (FName Id : Needs.Luxuries) { if (const FInterestDef* Def = XWInterests::Get(XWInterests::Find(Id))) { Names.Add(Def->Name); } }
+			Lines.Add(XWText::Fmt(TEXT("PersonPanel.NeedLuxury"), TEXT("Names"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep"))))));
+		}
+		if (Needs.Promotion.Missing > 0)
+		{
+			Lines.Add(XWText::Fmt(TEXT("PersonPanel.NeedPromotion"), TEXT("Count"), XWText::Int(Needs.Promotion.Missing), TEXT("Tier"), FText::FromString(GetAppeasementTierName(Needs.Promotion.MinTier)),
+				TEXT("Attr"), FText::FromString(Attrs(Needs.Promotion.Attributes))));
+		}
+		if (Needs.GearSlot != EEquipSlot::Num && Needs.Gear.Missing > 0)
+		{
+			Lines.Add(XWText::Fmt(TEXT("PersonPanel.NeedGear"), TEXT("Slot"), FText::FromString(GetEquipSlotName(Needs.GearSlot)), TEXT("Gear"), FText::FromString(GetGearTierName(Needs.GearTarget)),
+				TEXT("Count"), XWText::Int(Needs.Gear.Missing), TEXT("Tier"), FText::FromString(GetAppeasementTierName(Needs.Gear.MinTier)), TEXT("Attr"), FText::FromString(Attrs(Needs.Gear.Attributes))));
+		}
+		if (Needs.bWantsGaze)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(Handle);
+			const FGod* God = P ? World.GetGods().Find(P->MainGod) : nullptr;
+			Lines.Add(XWText::Fmt(TEXT("PersonPanel.NeedGaze"), TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?")))));
+		}
+		Out.NeedLine = Lines.Num() > 0 ? XWText::Fmt(TEXT("PersonPanel.RelNeeds"), TEXT("List"), FText::FromString(FString::Join(Lines, TEXT(" · ")))) : XWText::Str(TEXT("PersonPanel.RelNoNeeds"));
+	}
+}
+
 void XWPersonPanel::BuildRelations(const FXWWorld& World, FPersonHandle Handle, FXWPersonPanelData& Out)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -112,6 +169,7 @@ void XWPersonPanel::BuildRelations(const FXWWorld& World, FPersonHandle Handle, 
 		if (V >= RelShownAtLeast) { Moods.Add(RelKindName(K.Id) + TEXT(" ") + XWText::Num(V).ToString()); }
 	}
 	Out.MoodLine = Moods.Num() > 0 ? XWText::Fmt(TEXT("PersonPanel.RelMoods"), TEXT("List"), FText::FromString(FString::Join(Moods, TEXT(" · ")))) : XWText::Str(TEXT("PersonPanel.RelNoMood"));
+	BuildTastes(World, Handle, Out);   // 爱好与需求（补完 C3a）
 
 	// 立场：对国家的认同（本国一定列）、对这国的头与本城城主的忠诚、对神的信仰度
 	const FRelationBook* Book = XWNetwork::FindBook(World, Me);

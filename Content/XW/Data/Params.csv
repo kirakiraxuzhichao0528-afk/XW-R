@@ -315,6 +315,20 @@ Personality,TraitBase,0.8,性格系数（记仇、合群、念旧情）的下限
 Personality,TraitSpan,0.45,性格系数从下限往上最多加多少（0.8 ~ 1.25，同类梯度平缓）
 Network,RecentSources,10,关系网络：每条关系留在近期的来源笔数，更早的移进旧账（跟存档走，要时再调；重做落地 1a，2026-10-17 用户定）
 Network,AdeptTurns,10,技艺熟练到这么多（在岗回合数）算熟手（3d-2，用户定 10，与侍奉一样）
+Tastes,DominantWeight,1,爱好初值（补完 C3a）：性格映射 TasteSeeds.csv 按功能栈排位乘的系数 —— 主导
+Tastes,AuxiliaryWeight,0.6,爱好初值：辅助功能的系数
+Tastes,TertiaryWeight,0.3,爱好初值：第三功能的系数
+Tastes,InferiorWeight,0,爱好初值：劣势功能的系数
+Tastes,ParentShare,0.5,爱好初值：每一项加父母好恶平均值的这么多倍（父母只有一位就按那一位）
+Tastes,GodLove,20,爱好初值：主信的神所爱的原始欲望各加 这个 × 神的权重
+Tastes,LuxuryLike,40,爱好初值：随机挑几种奇珍，各加这么多喜爱
+Tastes,LuxuryLikeCount,2,爱好初值：随机喜爱的奇珍几种
+Tastes,LuxuryDislike,30,爱好初值：随机挑几种奇珍，各加这么多嫌恶
+Tastes,LuxuryDislikeCount,1,爱好初值：随机嫌恶的奇珍几种
+Tastes,Noise,10,爱好初值：活动与事情各加 −这个 ~ +这个 的随机
+Tastes,LoveLine,60,好恶 ≥ 这个算「最爱」，≤ 负这个算「憎恶」
+Tastes,LikeLine,25,好恶 ≥ 这个算「喜欢」，≤ 负这个算「讨厌」；之间是无所谓
+Tastes,NeedLuxuryMax,3,需求里最多列几种「喜爱的奇珍本国没有」
 Posts,GuardAdeptWallBonus,5,建筑岗位：有熟手守卫在岗时城墙减伤 + 这么多个百分点（3d-4，占位）
 Posts,ScholarIntelligenceDivisor,50,每个在岗学者给研究点「智力 ÷ 这个数」
 Posts,AdeptScale,1.5,熟手的岗位效果乘这个数（学者研究点）

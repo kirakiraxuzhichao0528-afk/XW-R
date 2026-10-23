@@ -760,6 +760,19 @@ Interests.Craft.Smithing.Name,鍛冶
 Interests.Craft.Drill.Name,教練
 Interests.Craft.Trade.Name,交易
 Interests.Craft.Seafaring.Name,航海
+Interests.Activity.Feast.Name,宴
+Interests.Activity.Hunt.Name,狩猟
+Interests.Activity.Duel.Name,手合わせ
+Interests.Activity.Learning.Name,学問
+Interests.Activity.Prayer.Name,祈り
+Interests.Activity.Travel.Name,旅
+Interests.Activity.Music.Name,歌舞
+Interests.Activity.Handicraft.Name,手仕事
+Interests.Matter.Safety.Name,安全
+Interests.Matter.Family.Name,家族
+Interests.Matter.Fame.Name,名声
+Interests.Matter.Wealth.Name,富
+Interests.Matter.Freedom.Name,自由
 RelationReason.Nature,本性
 RelationReason.Desire.Slaughter,殺戮
 RelationReason.Desire.Pain,苦痛
@@ -962,6 +975,8 @@ RelationKinds.SectMember.Name,教派員
 RelationKinds.SectHead.Name,教派の長
 RelationKinds.SectAide.Name,教派の側近
 RelationKinds.StateChurchOf.Name,国教
+RelationKinds.Fondness.Name,好み
+RelationKinds.Aversion.Name,嫌悪
 # 教义场所（第 5 步 5j）
 Buildings.QuietChapel.Name,静寂の礼拝堂
 Buildings.StarTower.Name,星見の塔

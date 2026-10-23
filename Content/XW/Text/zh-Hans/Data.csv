@@ -812,6 +812,19 @@ Interests.Craft.Smithing.Name,打造
 Interests.Craft.Drill.Name,操练
 Interests.Craft.Trade.Name,经商
 Interests.Craft.Seafaring.Name,航海
+Interests.Activity.Feast.Name,宴饮
+Interests.Activity.Hunt.Name,狩猎
+Interests.Activity.Duel.Name,比武
+Interests.Activity.Learning.Name,学问
+Interests.Activity.Prayer.Name,祈祷
+Interests.Activity.Travel.Name,远行
+Interests.Activity.Music.Name,歌舞
+Interests.Activity.Handicraft.Name,手艺
+Interests.Matter.Safety.Name,安全
+Interests.Matter.Family.Name,亲人
+Interests.Matter.Fame.Name,名声
+Interests.Matter.Wealth.Name,财富
+Interests.Matter.Freedom.Name,自由
 RelationReason.Nature,天性
 RelationReason.Desire.Slaughter,杀戮
 RelationReason.Desire.Pain,痛苦
@@ -1014,6 +1027,8 @@ RelationKinds.SectMember.Name,教派成员
 RelationKinds.SectHead.Name,教派一级
 RelationKinds.SectAide.Name,教派二级
 RelationKinds.StateChurchOf.Name,国教
+RelationKinds.Fondness.Name,喜爱
+RelationKinds.Aversion.Name,嫌恶
 # 教义场所（第 5 步 5j）
 Buildings.QuietChapel.Name,静默礼拜堂
 Buildings.StarTower.Name,观星塔

@@ -33,6 +33,38 @@ struct FInterestDef
 	FString Name;
 };
 
+/** 好恶的分档（补完 C3a）：好恶 = 喜爱 − 嫌恶，−100 ~ 100；线在 `Params.csv` 的 Tastes 段 */
+enum class ETasteTier : uint8 { Hate = 0, Dislike, Neutral, Like, Love, Num };
+
+XWCORE_API const TCHAR* GetTasteTierId(ETasteTier Tier);
+
+/** 爱好的可调参数（`Params.csv` 的 Tastes 段；补完 C3a，数值占位） */
+struct FTasteParams
+{
+	/** 性格映射按功能栈排位乘的系数：主导 / 辅助 / 第三 / 劣势 */
+	float DominantWeight = 1.0f;
+	float AuxiliaryWeight = 0.6f;
+	float TertiaryWeight = 0.3f;
+	float InferiorWeight = 0.0f;
+	/** 每一项加父母好恶平均值的这么多倍 */
+	float ParentShare = 0.5f;
+	/** 主信的神所爱的原始欲望各加 这个 × 神的权重 */
+	float GodLove = 20.0f;
+	/** 随机喜爱的奇珍：几种、各加多少 */
+	int32 LuxuryLikeCount = 2;
+	float LuxuryLike = 40.0f;
+	/** 随机嫌恶的奇珍：几种、各加多少 */
+	int32 LuxuryDislikeCount = 1;
+	float LuxuryDislike = 30.0f;
+	/** 活动与事情各加 −Noise ~ +Noise 的随机 */
+	float Noise = 10.0f;
+	/** ≥ LoveLine 最爱、≥ LikeLine 喜欢；负的对称是憎恶、讨厌 */
+	float LoveLine = 60.0f;
+	float LikeLine = 25.0f;
+	/** 需求里最多列几种「喜爱的奇珍本国没有」 */
+	int32 NeedLuxuryMax = 3;
+};
+
 /** 兴趣清单（卡片 BASE.Network：兴趣节点的目录） */
 namespace XWInterests
 {
@@ -53,4 +85,17 @@ namespace XWInterests
 	/** 熟练到 `Network.AdeptTurns` 算熟手 */
 	// 保留：3d-4（岗位的特色功能看熟手）
 	XWCORE_API bool IsAdept(const FXWWorld& World, FPersonHandle Person, FName Craft);
+
+	// ---- 人的好恶（补完 C3a）：关系网络「人 → 兴趣」的喜爱 `Fondness` 与嫌恶 `Aversion`，各 0 ~ 100 ----
+
+	/** 好恶 = 喜爱 − 嫌恶（−100 ~ 100）；Index 是兴趣行号 */
+	XWCORE_API float GetTaste(const FXWWorld& World, FPersonHandle Person, int32 Index);
+	/** 改好恶：正数加喜爱、负数加嫌恶（经历用，照常记来源） */
+	XWCORE_API void AddTaste(FXWWorld& World, FPersonHandle Person, int32 Index, float Delta, FName Reason);
+	/** 定好恶（出生初值）：正数记成喜爱、负数记成嫌恶，另一边清零 */
+	XWCORE_API void SetTaste(FXWWorld& World, FPersonHandle Person, int32 Index, float Value, FName Reason);
+	/** 这个好恶落在哪一档 */
+	XWCORE_API ETasteTier GetTasteTier(float Taste);
+	/** 这个人不在「无所谓」那一档的好恶（行号、好恶），按好恶从高到低 */
+	XWCORE_API void GetTastes(const FXWWorld& World, FPersonHandle Person, TArray<TPair<int32, float>>& Out);
 }

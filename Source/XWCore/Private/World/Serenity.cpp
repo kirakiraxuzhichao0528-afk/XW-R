@@ -131,15 +131,12 @@ float GetRequiredSerenity(int32 Population)
 	return FMath::CeilToFloat(FMath::Max(0, Population) * 0.5f);
 }
 
-float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& World)
+void GetCivilizationLuxuries(FCivilizationHandle Civ, const FXWWorld& World, TSet<FName>& Seen)
 {
 	// ⭐ 照文明6（2026-09-27 ER-6-11c b）：本文明各城领土内、**已改良**、看得见的奇珍格，
 	//    同一种只算一次、覆盖全文明。原来读的是城里存着的奇珍道具（那一类已作废）。
 	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
-	if (!CivData) { return 0.0f; }
-
-	TSet<FName> Seen;
-	float Total = 0.0f;
+	if (!CivData) { return; }
 
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(Civ, Cities);
@@ -163,10 +160,20 @@ float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& Wor
 			if (!Imp || !Imp->Improves(Res->Name)) { continue; }
 
 			Seen.Add(Res->Name);
-			Total += Res->Serenity;
 		}
 	}
 
+}
+
+float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& World)
+{
+	TSet<FName> Seen;
+	GetCivilizationLuxuries(Civ, World, Seen);
+	float Total = 0.0f;
+	for (const FName& Id : Seen)
+	{
+		if (const FResourceDefinition* Res = XWResources::Find(Id)) { Total += Res->Serenity; }
+	}
 	return Total;
 }
 

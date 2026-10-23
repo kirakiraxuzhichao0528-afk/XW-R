@@ -32,6 +32,7 @@
 | [BASE.Spatial](../2-Systems/BASE/空间查询.md) | BASE | 部分 | 保留 | — | — |  |
 | [BASE.Stances](../2-Systems/BASE/立场.md) | BASE | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Story](../2-Systems/BASE/剧情引擎.md) | BASE | 在跑 | 重做 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.StoryView](UI/剧情界面.md) | — |  |
+| [BASE.Tastes](../2-Systems/BASE/爱好与需求.md) | BASE | 部分 | 保留 | — | — |  |
 | [BASE.Text](../2-Systems/BASE/文本.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Turn](../2-Systems/BASE/回合.md) | BASE | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [BASE.Util](../2-Systems/BASE/通用组件.md) | BASE | 在跑 | 保留 | — | — | 没有界面展示 |

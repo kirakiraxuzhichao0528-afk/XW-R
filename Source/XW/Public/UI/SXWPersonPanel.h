@@ -116,6 +116,9 @@ struct FXWPersonPanelData
 	bool bHasRelations = false;
 	FString MoraleLine;
 	FString MoodLine;
+	/** 爱好与需求（补完 C3a）：好恶按四档一行，现算的需求一行 */
+	FString TasteLine;
+	FString NeedLine;
 	TArray<FString> StanceLines;
 	TArray<FXWRelationRow> Cared;
 	TArray<FXWRelationRow> Grudges;

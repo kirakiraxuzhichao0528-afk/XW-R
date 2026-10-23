@@ -38,6 +38,7 @@ flowchart LR
   BASE_Spatial["空间查询<br/>BASE.Spatial"]
   BASE_Stances["立场<br/>BASE.Stances"]
   BASE_Story["剧情引擎<br/>BASE.Story"]
+  BASE_Tastes["爱好与需求<br/>BASE.Tastes"]
   BASE_Text["文本<br/>BASE.Text"]
   BASE_Turn["回合<br/>BASE.Turn"]
   BASE_Util["通用组件<br/>BASE.Util"]

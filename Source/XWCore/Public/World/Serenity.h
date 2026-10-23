@@ -193,6 +193,9 @@ namespace XWSerenity
 	XWCORE_API float GetCivilizationLuxurySerenity(FCivilizationHandle Civ,
 		const FXWWorld& World);
 
+	/** 这个文明领土内已改良、看得见的奇珍种类（按种类去重；同上一条的读法，爱好的需求也读它，补完 C3a） */
+	XWCORE_API void GetCivilizationLuxuries(FCivilizationHandle Civ, const FXWWorld& World, TSet<FName>& Out);
+
 	/** ⭐ 算一座城这一回合的安宁度账 */
 	XWCORE_API FCitySerenity ComputeCitySerenity(FCityHandle City, const FXWWorld& World);
 

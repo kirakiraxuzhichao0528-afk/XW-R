@@ -919,3 +919,9 @@ Enum.EReplaceOfficerResult.Default,不明な理由
 Enum.EWonderResult.WrongPathway,自国の主神の道の構築神跡ではない
 Enum.EWonderResult.EraNotReached,世界がまだこの構築神跡の時代に達していない
 Enum.EBreakthroughResult.NoWonder,この都市に自分の道の、まだ誰も結びついていない構築神跡がない（天使への昇格はその構築神跡のある都市で）
+Enum.ETasteTier.Love,大好き
+Enum.ETasteTier.Like,好き
+Enum.ETasteTier.Neutral,どちらでも
+Enum.ETasteTier.Dislike,嫌い
+Enum.ETasteTier.Hate,大嫌い
+Enum.ETasteTier.Default,?

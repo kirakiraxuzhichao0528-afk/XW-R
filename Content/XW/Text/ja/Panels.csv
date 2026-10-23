@@ -526,6 +526,15 @@ PersonPanel.FamRowRoleDead,{Role} {Name}（故人）
 PersonPanel.RelMorale,士気 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
 PersonPanel.RelMoods,心境：{List}
 PersonPanel.RelNoMood,心境は穏やか
+PersonPanel.RelTastes,好み：{List}
+PersonPanel.RelNoTastes,好み：特に好き嫌いはない
+PersonPanel.RelNeeds,望み：{List}
+PersonPanel.RelNoNeeds,望み：今は特にない
+PersonPanel.NeedLuxury,{Names} が欲しい
+PersonPanel.NeedPromotion,昇格にあと {Count} 個（{Tier}以上、筆頭{Attr}）の鎮め物
+PersonPanel.NeedGear,{Slot}を{Gear}にするにはあと {Count} 個（{Tier}以上、筆頭{Attr}）の鎮め物
+PersonPanel.NeedGaze,{God}に見つめられたい
+PersonPanel.NeedAnyAttr,問わない
 PersonPanel.RelStances,立場
 PersonPanel.RelIdentity,「{Civ}」への帰属意識 {Value}{Citizen}
 PersonPanel.RelCitizen,（国民）

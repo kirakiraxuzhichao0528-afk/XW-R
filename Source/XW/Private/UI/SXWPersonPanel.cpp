@@ -77,7 +77,7 @@ FString FXWPersonPanelData::FamilySignature() const
 FString FXWPersonPanelData::RelationSignature() const
 {
 	if (!bHasRelations) { return FString(); }
-	FString S = MoraleLine + TEXT("|") + MoodLine + TEXT("|") + FString::Join(StanceLines, TEXT("|"));
+	FString S = MoraleLine + TEXT("|") + MoodLine + TEXT("|") + TasteLine + TEXT("|") + NeedLine + TEXT("|") + FString::Join(StanceLines, TEXT("|"));
 	for (const TArray<FXWRelationRow>* List : { &Cared, &Grudges, &Others })
 	{
 		S += TEXT("#");
@@ -491,7 +491,7 @@ FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 	}
 	if (D.bHasRelations)   // 关系页（1f-1）
 	{
-		S += TEXT("\n  relations: ") + D.MoraleLine + TEXT(" | ") + D.MoodLine;
+		S += TEXT("\n  relations: ") + D.MoraleLine + TEXT(" | ") + D.MoodLine + TEXT("\n    ") + D.TasteLine + TEXT("\n    ") + D.NeedLine;
 		for (const FString& L : D.StanceLines) { S += TEXT("\n    ") + L; }
 		auto List = [&S](const TCHAR* Title, const TArray<FXWRelationRow>& Rows)
 		{
@@ -789,6 +789,8 @@ void SXWPersonPanel::RebuildRelations()
 	auto Gap = [this]() { RelationBox->AddSlot().AutoHeight().Padding(0.0f, 6.0f) [ XWMakeDivider() ]; };
 	Line(D->MoraleLine, XWColors::GoldHi, true, 0.0f);
 	Line(D->MoodLine, XWColors::Paper, false, 0.0f);
+	Line(D->TasteLine, XWColors::Paper, false, 0.0f);
+	Line(D->NeedLine, XWColors::Paper, false, 0.0f);
 	Gap();
 	Line(XWText::Str(TEXT("PersonPanel.RelStances")), XWColors::Gold, true, 0.0f);
 	for (const FString& S : D->StanceLines) { Line(S, XWColors::Paper, false, 8.0f); }

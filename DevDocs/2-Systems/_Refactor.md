@@ -55,7 +55,7 @@
 
 （无）
 
-## 保留（48）
+## 保留（49）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
@@ -78,6 +78,7 @@
 - [BASE.Shell](BASE/游戏流程.md) 游戏流程 · 在跑
 - [BASE.Spatial](BASE/空间查询.md) 空间查询 · 部分
 - [BASE.Stances](BASE/立场.md) 立场 · 部分
+- [BASE.Tastes](BASE/爱好与需求.md) 爱好与需求 · 部分
 - [BASE.Text](BASE/文本.md) 文本 · 在跑
 - [BASE.Turn](BASE/回合.md) 回合 · 在跑
 - [BASE.Util](BASE/通用组件.md) 通用组件 · 在跑

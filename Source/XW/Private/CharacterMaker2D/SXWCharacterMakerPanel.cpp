@@ -500,7 +500,8 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 				const FPersonTemplate& T = XWPersonTemplates::GetDefault();
 				const int32 NewG = (int32)Working.Gender;
 				Working.Height = T.Height[NewG].Roll(Stream);
-				Working.Weight = T.Weight[NewG].Roll(Stream);
+				const float HeightM = Working.Height / 100.0f;
+				Working.Weight = FMath::RoundToFloat(T.Bmi[NewG].Roll(Stream) * HeightM * HeightM);   // 体重从身高推
 
 				if (FieldHost.IsValid()) { FieldHost->SetContent(BuildFields()); }
 			})
@@ -538,7 +539,7 @@ TSharedRef<SWidget> SXWCharacterMakerPanel::BuildFields()
 		MakeStatRow(XWText::Get(TEXT("CharacterMaker.Weight")),
 			[this]() { return Working.Weight; },
 			[this](float V) { Working.Weight = FMath::Clamp(V, 25.0f, 200.0f); },
-			&Template.Weight[G], 0, 1.0f)
+			nullptr, 0, 1.0f)   // 体重从身高推（体型指数分布），不显示百分位
 	];
 
 	Fields->AddSlot().AutoHeight().Padding(0.0f, 10.0f, 0.0f, 4.0f)[ XWMakeDivider() ];

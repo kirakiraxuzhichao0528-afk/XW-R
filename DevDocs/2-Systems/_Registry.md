@@ -3,7 +3,7 @@
 # 系统注册表
 每个系统一行。改卡片头部，不改这里。
 
-## BASE · 底座（32）
+## BASE · 底座（33）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,6 +33,7 @@
 | [BASE.Spatial](BASE/空间查询.md) | 空间查询 | L2 |  | XWCore: World/Spatial | Ranges.csv | 保留 | 部分 |
 | [BASE.Stances](BASE/立场.md) | 立场 | L3 |  | XWCore: World/Stances | Params.csv#Stances | 保留 | 部分 |
 | [BASE.Story](BASE/剧情引擎.md) | 剧情引擎 | L4 |  | XWCore: Story/* | Story/*.json | 重做 | 在跑 |
+| [BASE.Tastes](BASE/爱好与需求.md) | 爱好与需求 | L3 |  | XWCore: World/Tastes | TasteSeeds.csv<br>Params.csv#Tastes | 保留 | 部分 |
 | [BASE.Text](BASE/文本.md) | 文本 | L0 |  | XWCore: Core/XWText | Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
 | [BASE.Turn](BASE/回合.md) | 回合 | L0 |  | XWCore: Turn/* |  | 保留 | 在跑 |
 | [BASE.Util](BASE/通用组件.md) | 通用组件 | L0 |  | XWCore: World/ThresholdAccumulator<br>XWCore: Core/XWRandom |  | 保留 | 在跑 |

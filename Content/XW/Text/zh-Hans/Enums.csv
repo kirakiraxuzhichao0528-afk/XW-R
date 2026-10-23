@@ -1020,3 +1020,9 @@ Enum.EReplaceOfficerResult.Default,未知原因
 Enum.EWonderResult.WrongPathway,不是本国主神途径的构筑神迹
 Enum.EWonderResult.EraNotReached,世界还没到这座构筑神迹的时代
 Enum.EBreakthroughResult.NoWonder,这座城没有本途径、没人绑着的构筑神迹（晋升天使要在那座构筑神迹所在的城）
+Enum.ETasteTier.Love,最爱
+Enum.ETasteTier.Like,喜欢
+Enum.ETasteTier.Neutral,无所谓
+Enum.ETasteTier.Dislike,讨厌
+Enum.ETasteTier.Hate,憎恶
+Enum.ETasteTier.Default,?
