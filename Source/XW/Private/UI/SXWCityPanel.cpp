@@ -2,7 +2,6 @@
 
 #include "UI/SXWCityPanel.h"
 #include "UI/XWLens.h"
-#include "World/ProtagonistAbilities.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -361,23 +360,6 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 	}
 
-	// 门之钥的能力（阶段三验收补）：主角在这座城里时，人物面板选不到他，能力从这里用
-	if (const FPersonHandle Hero = XWProtagonist::FindProtagonist(World); Hero.IsSet() && City->Citizens.Contains(Hero))
-	{
-		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())
-		{
-			if (A.Kind != EAbilityKind::Active || !A.Step.IsEmpty()) { continue; }
-			const FString Why = XWProtagonist::GetNotReadyReason(World, A.Id);
-			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-			E.Page = 2;
-			SetGroup(E, TEXT("Abilities"));
-			E.Label = A.GetFullName();
-			E.Ability = A.Id;
-			E.bEnabled = Why.IsEmpty();
-			E.Reason = Why;
-		}
-	}
-
 	// 请亚当孕育（C-4）：首都才有，开局那一个生过之后
 	if (City->bIsCapital && World.AdamChildrenBorn > 0)
 	{
@@ -503,26 +485,6 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				}
 			}
 
-			// 门·万界之门·咫尺天涯（C-1g）：把城里的人直接传到主角去过或看得见的格
-			const FPersonHandle Hero = XWProtagonist::FindProtagonist(World);
-			if (Hero.IsSet() && Cz.Handle != Hero)
-			{
-				FXWCityPanelEntry& G = Out.Entries.AddDefaulted_GetRef();
-				G.Page = 2;
-				SetGroup(G, TEXT("Teleport"));
-				G.Label = XWText::Fmt(TEXT("CityPanel.Teleport"), TEXT("Name"), FText::FromString(Cz.Name));
-				G.bHasCommand = true;
-				G.bPlace = true;
-				G.Ability = TEXT("Ability.Gate");
-				G.Command.Verb = ECommandVerb::UseAbility;
-				G.Command.Issuer = Hero;
-				G.Command.Id = TEXT("Ability.Gate");
-				G.Command.Target = Cz.Handle;
-				G.Reason = XWProtagonist::GetNotReadyReason(World, G.Command.Id);
-				G.bEnabled = G.Reason.IsEmpty();
-				if (G.bEnabled) { XWProtagonist::GetGateDestinations(World, Cz.Handle, G.PlaceTiles); }
-				if (G.bEnabled && G.PlaceTiles.Num() == 0) { G.bEnabled = false; G.Reason = XWText::Str(TEXT("CityPanel.NoLandTile")); }
-			}
 		}
 	}
 
@@ -903,7 +865,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleHead"), TEXT("Morale"), XWText::Num(M.Value), TEXT("Level"), FText::FromString(GetSerenityLevelName(M.Level)),
 			TEXT("Stances"), XWText::Signed(M.FromStances), TEXT("Moods"), XWText::Signed(M.FromMoods)));
 		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleEffect"), TEXT("All"), XWText::Num(Fx.AllYieldMultiplier, 2), TEXT("NonFood"), XWText::Num(Fx.NonFoodMultiplier, 2), TEXT("Growth"), XWText::Num(Fx.GrowthMultiplier, 2),
-			TEXT("Rogue"), XWText::Num(Fx.RogueChance * 100.0f), TEXT("Identity"), XWText::Signed(Fx.IdentityPerYear, 1)));
+			TEXT("Identity"), XWText::Signed(Fx.IdentityPerYear, 1)));
 		const FCitySerenity Am = XWSerenity::ComputeCitySerenity(Handle, World);
 		Out.Morale.Add(XWText::Str(TEXT("CityPanel.MoraleAmenitiesHead")));
 		Out.Morale.Add(TEXT("  ") + XWText::Fmt(TEXT("CityPanel.MoraleAmenities"), TEXT("Luxuries"), XWText::Num(Am.FromLuxuries, 1), TEXT("Buildings"), XWText::Num(Am.FromBuildings, 1), TEXT("Ranged"), XWText::Num(Am.FromRanged, 1),

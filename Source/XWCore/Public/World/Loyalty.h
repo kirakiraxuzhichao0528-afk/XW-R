@@ -71,8 +71,6 @@ struct FLoyaltyParams
 	/** 对本国王的畏惧到这个就算被压服，不再是抵抗者 */
 	float CowedFear;
 
-	/** 抵抗者每年变成反抗者的几率 = 这个 ×（对那国认同 − 对本国认同）÷ 100 */
-	float RebelChance;
 
 	/** 攻下的城（第 5 步 5k，用户定）：攻下后几年内能下令怀柔 / 镇压 / 教化（三选一，一次）；怀柔、教化管几年 */
 	int32 PacifyWindowYears;

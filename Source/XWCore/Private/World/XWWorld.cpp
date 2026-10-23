@@ -10,7 +10,6 @@
 #include "World/BattleState.h"
 #include "World/Bonds.h"
 #include "World/DistrictAdjacency.h"
-#include "World/ProtagonistAbilities.h"
 #include "World/YogStart.h"
 #include "World/MoveOrders.h"
 #include "World/Diplomacy.h"
@@ -1021,7 +1020,6 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 				Person->TileIndex = GoalTile;
 				Person->MovementLeft = 0.0f;   // ⚠️ 走这一步把移动力全用光
 				Occupancy.OnPersonMoved(PersonHandle, FromTile, GoalTile);
-				NoteProtagonistTile(PersonHandle, GoalTile);   // 主角去过的格（C-1g）
 				RefreshKnowledge(Person->Civilization);
 				return true;
 			}
@@ -1049,7 +1047,6 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 		Person->MovementLeft = 0.0f;
 	}
 	Occupancy.OnPersonMoved(PersonHandle, FromTile, GoalTile);
-	if (Person->bProtagonist) { for (int32 Step : Path.Tiles) { NoteProtagonistTile(PersonHandle, Step); } }   // 途中经过的格也算（C-1g）
 
 	// 移动后视野会变，立刻刷新这个文明的认知。
 	// ⚠️ 只刷新它自己 —— 别的文明看不看得见他，取决于**它们**下次刷新时的视野，
@@ -1395,16 +1392,9 @@ bool FXWWorld::PlacePersonAt(FPersonHandle PersonHandle, int32 TileIndex)
 	Person->State = EPersonState::OnMap;
 	Person->TileIndex = TileIndex;
 	Occupancy.OnPersonMoved(PersonHandle, FromTile, TileIndex);
-	NoteProtagonistTile(PersonHandle, TileIndex);   // 主角去过的格（C-1g）
 
 	RefreshKnowledge(Person->Civilization);
 	return true;
-}
-
-void FXWWorld::NoteProtagonistTile(FPersonHandle PersonHandle, int32 Tile)
-{
-	const FPerson* Person = Entities.FindPerson(PersonHandle);
-	if (Person && Person->bProtagonist && GetGrid().IsValidIndex(Tile)) { ProtagonistVisited.Add(Tile); }
 }
 
 // ---------------------------------------------------------------------------
@@ -1585,7 +1575,7 @@ ECityPassResult FXWWorld::CanEnterCity(FPersonHandle PersonHandle, FCityHandle* 
 			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= 1) { CityHandle = H; break; }
 		}
 		// 挨着的是别人的城、城防已空：进城就是占城（ER-6-11d d3-d；商人、失控者不能占）
-		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !Person->bRogue && !XWBattleState::IsNonCombatant(*this, PersonHandle))
+		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !XWBattleState::IsNonCombatant(*this, PersonHandle))
 		{
 			TArray<FCityHandle> All;
 			Cities.GetAllCities(All);
@@ -2125,7 +2115,6 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 	{
 		return false;
 	}
-	if (Person->bProtagonist && XWProtagonist::TryReturn(*this, PersonHandle)) { return false; }   // 门·门后归来·不灭之钥（C-1c）：没死，回到首都
 
 	XWChronicle::NotePersonDied(*this, PersonHandle, Slayer);   // 编年史：王、城主、初阶及以上（C1），要在移除之前记
 	XWEvents::NoteDeath(*this, PersonHandle, Slayer, Cause);     // 死亡通知（人际听：怀念、仇恨、血仇；重做落地 1b），也在移除之前
@@ -2424,7 +2413,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWCombat::DispatchRoundEnd(*this);   // 回合结束：交战中的人身上监听它的触发器跑（ER-6-11g c6，雪刃近身）
 	XWCombat::ExpireDisengaged(*this);   // 维持到脱离交战的效果：脱离了就移除（ER-6-11g c3c）
 	Effects.TickRounds();   // 术式状态过一个世界回合（ER-6-11d d2-c）
-	XWSerenity::TickSerenityRogues(*this);   // 骚动 / 疯乱档的城生失控者，当场动手（ER-6-11d d1-g）
 	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
 	XWMonsters::TickFusions(*this);   // 散落神性放满 5 回合生出血肉融合体（d4-e）
 	XWSequence::TickServe(*this);   // 侍奉：圣地的专家对主信的神 +1（司祭的晋升条件，3c-2c）
@@ -2442,7 +2430,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWOuterGods::TickGodHunt(*this);
 
 	XWClamor::TickClamor(*this);
-	XWProtagonist::TickTurn(*this);   // 主角能力到期的收回（C-1d）
 
 	// ⭐⭐ 外神逼近（M6.6）——
 	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。

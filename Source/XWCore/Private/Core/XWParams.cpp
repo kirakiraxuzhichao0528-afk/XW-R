@@ -188,15 +188,13 @@ namespace
 		V.Field(TEXT("BaseDamageRollMin"), P.BaseDamageRollMin);
 		V.Field(TEXT("BaseDamageRollMax"), P.BaseDamageRollMax);
 		V.Field(TEXT("BaseDamageRollSteps"), P.BaseDamageRollSteps);
-		V.Field(TEXT("RogueAttackMultiplier"), P.RogueAttackMultiplier);
-		V.Field(TEXT("RogueDefenseMultiplier"), P.RogueDefenseMultiplier);
 		V.Field(TEXT("TileStackLimit"), P.TileStackLimit);
 		V.Field(TEXT("WoundedRatio"), P.WoundedRatio);
 		V.Field(TEXT("WoundedDecayPerTurn"), P.WoundedDecayPerTurn);
 		V.Field(TEXT("DisengageTurns"), P.DisengageTurns);
 		V.Field(TEXT("AttacksPerTurn"), P.AttacksPerTurn);
 		V.Field(TEXT("DownedDeathTurns"), P.DownedDeathTurns);
-		V.Field(TEXT("RogueChaseRadius"), P.RogueChaseRadius);
+		V.Field(TEXT("MonsterChaseRadius"), P.MonsterChaseRadius);
 		V.Field(TEXT("ZoneRadius"), P.ZoneRadius);
 		V.Field(TEXT("GuardDistance"), P.GuardDistance);
 		V.Field(TEXT("DomainMaxRounds"), P.DomainMaxRounds);
@@ -228,7 +226,6 @@ namespace
 		V.Field(TEXT("GarrisonFearMax"), P.GarrisonFearMax);
 		V.Field(TEXT("GarrisonTerrorPerYear"), P.GarrisonTerrorPerYear);
 		V.Field(TEXT("CowedFear"), P.CowedFear);
-		V.Field(TEXT("RebelChance"), P.RebelChance);
 		V.Field(TEXT("PacifyWindowYears"), P.PacifyWindowYears);
 		V.Field(TEXT("PacifyYears"), P.PacifyYears);
 		V.Field(TEXT("ConciliateYieldPct"), P.ConciliateYieldPct);
@@ -260,7 +257,6 @@ namespace
 	void Visit(FSerenityParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("bEffectsEnabled"), P.bEffectsEnabled);
-		V.Field(TEXT("bRogueEnabled"), P.bRogueEnabled);
 		V.Field(TEXT("MoraleBase"), P.MoraleBase);
 		V.Field(TEXT("MoraleIdentity"), P.MoraleIdentity);
 		V.Field(TEXT("MoraleIdentityPivot"), P.MoraleIdentityPivot);

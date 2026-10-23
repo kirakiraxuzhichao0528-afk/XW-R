@@ -653,7 +653,7 @@ void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBa
 			const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
 			if (!P) { continue; }
 			Parts.Add(Zone.Order[I].ToString() + (P->IsStanding() ? TEXT("") : TEXT("倒")));
-			if (P->Civilization == Civ && !P->bRogue && !P->IsMonster())
+			if (P->Civilization == Civ && !P->IsMonster())
 			{
 				if (!P->IsStanding() || !P->IsOnMap()) { continue; }
 				Ask.Members.Add(Zone.Order[I]);

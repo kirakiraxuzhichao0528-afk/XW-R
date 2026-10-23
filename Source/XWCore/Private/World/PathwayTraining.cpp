@@ -38,9 +38,6 @@ bool WouldMaddenBy(FPersonHandle PersonHandle, FName SourcePathway,
 {
 	const FName Own = World.GetPathwayOf(PersonHandle);
 
-	// 门之钥不受精神污染（知·归一之心·万呓不侵，玩家介入 C-1b）
-	if (const FPerson* Person = World.GetEntities().FindPerson(PersonHandle); Person && Person->bProtagonist) { return false; }
-
 	// ⚠️ 没有途径 / 容纳的就是本途径的东西 —— 都不会半疯
 	if (Own.IsNone() || SourcePathway.IsNone() || Own == SourcePathway)
 	{
@@ -72,9 +69,7 @@ bool ContainFrom(FPersonHandle PersonHandle, FName SourcePathway, FXWWorld& Worl
 
 	// ⏳⏳ 到此为止 —— **半疯没有任何机械后果**（用户 2026-09-04 定：
 	//    效果是"LLM 人格变得疯狂偏执，但还可以有限交流"，M10 接）。
-	//    ⚠️ 所以这里既不扣理性、也不动 `bRogue`：
-	//    ⭐ 半疯与失控**是两回事** —— 失控是不再当容器，半疯是还能说话，
-	//       只是说的话不对劲。
+	//    ⚠️ 所以这里不扣理性：半疯是还能说话，只是说的话不对劲。
 	return true;
 }
 

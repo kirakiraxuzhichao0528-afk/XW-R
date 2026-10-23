@@ -434,8 +434,6 @@ PlayerEvents.Promote.Name,能晋升
 PlayerEvents.Promote.Text,「{Subject}」能晋升了
 PlayerEvents.Method.Name,方略或圣训可选
 PlayerEvents.Method.Text,有一组方略或圣训空着，可以选
-PlayerEvents.Omen.Name,预兆
-PlayerEvents.Omen.Text,预兆：{Subject}
 PlayerEvents.AdamOffer.Name,亚当能再孕育
 PlayerEvents.AdamOffer.Text,亚当能再为你孕育一个人（还有 {Count} 次）
 
@@ -504,24 +502,6 @@ LeaderLines.Reply.Reject.Any.1.Text,真遗憾。我们走着瞧。
 LeaderLines.Reply.Reject.Any.2.Text,随你们的便。
 
 # ProtagonistAbilities.csv
-ProtagonistAbilities.Ability.MindSight.Name,心渊洞照·万念无隐
-ProtagonistAbilities.Ability.MindSight.Text,对人（看得见的人或本国的人）：最近的心声和最近几次决定；对文明（点认识的别国的城）：情报第 4 层（心智）Turns 回合，看王的方针、对各国的关系、王的心声
-ProtagonistAbilities.Ability.SkyEye.Name,天穹之瞳·迷雾尽褪
-ProtagonistAbilities.Ability.SkyEye.Text,选地图上任意一格：以它为中心半径 Radius 的格子 Turns 回合内算看得见（不看视线和高低差）
-ProtagonistAbilities.Ability.OneMind.Name,归一之心·万呓不侵
-ProtagonistAbilities.Ability.OneMind.Text,外神的呓语动摇不了他：传教、被动传播都转不了他的信仰，城里生失控者不挑他，不会半疯
-ProtagonistAbilities.Ability.Omen.Name,时隙低语·未来之影
-ProtagonistAbilities.Ability.Omen.Text,通知栏里的「预兆」提醒：离犹格 10 格内 2 回合内要放怪的巢穴、交战里敌人下一手多半打谁、2 回合内降临的外神、对我们交战 / 戒备 / 敌视的文明
-ProtagonistAbilities.Ability.Rewind.Name,逆流之门·此刻重来
-ProtagonistAbilities.Ability.Rewind.Text,整个世界退回本回合开头（轮到玩家这一回合开始时的快照），重下这一回合；随时能用，神性花 Divinity ×（1 + 最近 Turns 回合里用过几次）；冷却、这回合攒下的「主角」响动、回溯次数、主角这回合花掉的神性不跟着退
-ProtagonistAbilities.Ability.Gate.Name,万界之门·咫尺天涯
-ProtagonistAbilities.Ability.Gate.Text,在两处各开一扇门：看得见的任何人（自己人、别国的人、怪物、倒下的人，或本国城里的人）传到主角去过或看得见的能站人的格（无视高低差）；传到本国的内城 = 进城（倒下的算救回）；Clamor 只在传的不是本国的人时加
-ProtagonistAbilities.Ability.Seal.Name,门隙之狱·逐出此界
-ProtagonistAbilities.Ability.Seal.Text,把看得见的一个人（主角除外，自己人也行）关进门与门之间 Turns 回合：不在地图上、不能行动也不能被打，倒下的倒计时也停；到期放回原来那一格，被占了放最近的空格（5 圈内），都没有就再关一回合
-ProtagonistAbilities.Ability.Everywhere.Name,全在之身·无所不至
-ProtagonistAbilities.Ability.Everywhere.Text,出城时照样是在任的城主：城主加值照给、倒戈投票时城主那份票照算、城的指令照样由他下（别的城主出城就不算在任）
-ProtagonistAbilities.Ability.Return.Name,门后归来·不灭之钥
-ProtagonistAbilities.Ability.Return.Text,死的那一刻回到首都城里（玩家看来是下一回合开头出现在首都），神性回满、装备术式序列都在，不换王；不限次数，第 n 次加 Clamor × n 响动
 
 # Oracles.csv
 Oracles.Oracle.Tutorial.Offering.Name,第一份供品

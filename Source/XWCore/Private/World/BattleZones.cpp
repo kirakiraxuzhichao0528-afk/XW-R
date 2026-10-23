@@ -106,13 +106,6 @@ namespace
 				++World.BattleZones[ZoneIndex].Cursor;
 				return true;
 			}
-			if (P->bRogue)
-			{
-				XWCombat::RogueAct(World, H);   // ⚠️ 可能新开区域（数组变长）——下面按下标重新取
-				MarkActed(World, H);
-				++World.BattleZones[ZoneIndex].Cursor;
-				return true;   // 交给外层循环重扫，别在这里连着走
-			}
 			if (bForcePass)
 			{
 				MarkActed(World, H);
@@ -330,16 +323,16 @@ void BeginRound(FXWWorld& World)
 	AdvanceAll(World);
 
 	// --- 不在区域里、还没行动的失控者与怪物自由行动（注册表序）---
-	TArray<FPersonHandle> FreeRogues;
-	World.GetEntities().ForEachPerson([&World, &FreeRogues](FPersonHandle H, const FPerson& P)
+	TArray<FPersonHandle> FreeMonsters;
+	World.GetEntities().ForEachPerson([&World, &FreeMonsters](FPersonHandle H, const FPerson& P)
 	{
-		if ((P.bRogue || P.IsMonster()) && P.IsOnMap() && P.IsStanding()) { FreeRogues.Add(H); }
+		if (P.IsMonster() && P.IsOnMap() && P.IsStanding()) { FreeMonsters.Add(H); }
 	});
-	for (FPersonHandle H : FreeRogues)
+	for (FPersonHandle H : FreeMonsters)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWBattleState::HasActed(World, H) || !CanStand(World, H)) { continue; }
-		if (P->IsMonster()) { XWCombat::MonsterAct(World, H); } else { XWCombat::RogueAct(World, H); }
+		XWCombat::MonsterAct(World, H);
 		if (World.GetEntities().FindPerson(H)) { MarkActed(World, H); }
 	}
 }

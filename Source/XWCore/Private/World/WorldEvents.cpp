@@ -37,7 +37,6 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::UnrestEnded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.UnrestEnded"));
 	case EWorldEventKind::TradeRouteOpened:    return XWText::Ptr(TEXT("Enum.EWorldEventKind.TradeRouteOpened"));
 	case EWorldEventKind::TradeRouteEnded:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.TradeRouteEnded"));
-	case EWorldEventKind::RogueSpawned:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.RogueSpawned"));
 	case EWorldEventKind::CityFounded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityFounded"));
 	case EWorldEventKind::ResearchDone:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.ResearchDone"));
 	case EWorldEventKind::DealOffered:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.DealOffered"));
@@ -95,7 +94,6 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::UnrestEnded: return TEXT("UnrestEnded");
 	case EWorldEventKind::TradeRouteOpened: return TEXT("TradeRouteOpened");
 	case EWorldEventKind::TradeRouteEnded: return TEXT("TradeRouteEnded");
-	case EWorldEventKind::RogueSpawned: return TEXT("RogueSpawned");
 	case EWorldEventKind::CityFounded: return TEXT("CityFounded");
 	case EWorldEventKind::ResearchDone: return TEXT("ResearchDone");
 	case EWorldEventKind::DealOffered: return TEXT("DealOffered");

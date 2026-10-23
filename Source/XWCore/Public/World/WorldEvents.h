@@ -42,7 +42,6 @@ enum class EWorldEventKind : uint8
 	UnrestEnded,         // City 信仰动荡结束
 	TradeRouteOpened,    // City 开往 OtherCity 的商路建立（Person 商人）
 	TradeRouteEnded,     // City 开往 OtherCity 的商路结束
-	RogueSpawned,        // City 冒出失控者 Person
 	CityFounded,         // Civ 建了 City（Person 建城的人；编年史的「建城」没人写，这里另记）
 
 	// --- 文明 ---

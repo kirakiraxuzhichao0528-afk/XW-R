@@ -1,8 +1,8 @@
-﻿# 神谕（玩家介入 D-3b，2026-10-11 用户定；设计见 docs/基地/3-计划/玩法流程.md 第 14 章「神谕」）。一行一张牌。Theme：Tutorial / Restraint / Crusade / Purge（Tutorial 只发给犹格文明、按 Tutorial 的顺序发；别的按局面 × 神的性格 × 冷落抽）；Requirement：OfferAppeasement / SacrificeMonster / SacrificeOwn / SacrificeNestMother / SacrificeHeretic；Ritual：Any 或仪式 Id；Count 要几次；Deadline 几回合；Rewards：TreasuryDivinity 数 / ResearchPush 比例 / AdamChild 次数 / ProtagonistCooldowns（后两种只给犹格文明），「|」隔开；Weight 基础权重；Gods 哪些神会发（途径 Id，「|」隔开，空 = 全部）；Words = 神的话（一句；清醒度不分档，口气以后交给大模型）。数值全是占位。改完 XW.Data.Reload
+﻿# 神谕（玩家介入 D-3b，2026-10-11 用户定；设计见 docs/基地/3-计划/玩法流程.md 第 14 章「神谕」）。一行一张牌。Theme：Tutorial / Restraint / Crusade / Purge（Tutorial 只发给犹格文明、按 Tutorial 的顺序发；别的按局面 × 神的性格 × 冷落抽）；Requirement：OfferAppeasement / SacrificeMonster / SacrificeOwn / SacrificeNestMother / SacrificeHeretic；Ritual：Any 或仪式 Id；Count 要几次；Deadline 几回合；Rewards：TreasuryDivinity 数 / ResearchPush 比例 / AdamChild 次数（只给犹格文明；可以空着 = 没有奖励），「|」隔开；Weight 基础权重；Gods 哪些神会发（途径 Id，「|」隔开，空 = 全部）；Words = 神的话（一句；清醒度不分档，口气以后交给大模型）。数值全是占位。改完 XW.Data.Reload
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 Id,Theme,Requirement,Ritual,Count,Deadline,Rewards,Weight,Gods,Tutorial
 Oracle.Tutorial.Offering,Tutorial,OfferAppeasement,Any,1,30,TreasuryDivinity 20,1,,1
-Oracle.Tutorial.Monster,Tutorial,SacrificeMonster,Any,1,30,ProtagonistCooldowns,1,,2
+Oracle.Tutorial.Monster,Tutorial,SacrificeMonster,Any,1,30,,1,,2
 Oracle.Restraint,Restraint,SacrificeOwn,Any,1,20,TreasuryDivinity 30|AdamChild 1,1,,0
-Oracle.Crusade,Crusade,SacrificeNestMother,Any,1,25,TreasuryDivinity 50|ProtagonistCooldowns,1,,0
+Oracle.Crusade,Crusade,SacrificeNestMother,Any,1,25,TreasuryDivinity 50,1,,0
 Oracle.Purge,Purge,SacrificeHeretic,Any,1,20,ResearchPush 0.25,1,,0

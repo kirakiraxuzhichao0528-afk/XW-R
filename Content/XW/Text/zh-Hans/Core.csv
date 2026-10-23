@@ -8,7 +8,7 @@ AITree.Battle.Pass,这回合没出过手、还轮到他就空过，免得出手�
 AITree.Battle.Retreat,看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）。战术「进攻」不撤，「撤退」出征的也撤（g6a）
 AITree.Dispatch.Elites,照大模型给精英选的事派出去、晋升（g6b）；没有答案什么都不做
 AITree.Dispatch.Equip,首都库里的装备发给城里的人（e5）
-AITree.Dispatch.Expedition,派一队迎击城边的怪、失控者、进了领土的敌人（f4、f5）
+AITree.Dispatch.Expedition,派一队迎击城边的怪、进了领土的敌人（f4、f5）
 AITree.Dispatch.Explore,派人探查藏宝点（d5）
 AITree.Dispatch.FoundCity,派人出城建新城（d3）
 AITree.Dispatch.Improve,每座城派人建改良（d2）
@@ -38,50 +38,6 @@ AITree.Person.Execute,同一格或挨着有倒下的敌人就处决（挨着先�
 AITree.Person.OnEnemyNear,「遇敌回撤距离」内看得见站着的敌人：附近人够就打；出征的人不够接着走（不算做成），别的人不够就放下工作回城（f1、f4）
 AITree.Person.ReturnToCity,回最近的本国城：挨着就进城，否则朝它走
 
-Ability.BadCiv,要选别的文明
-Ability.BadTile,选地图上的一格
-Ability.BadTile2,落点要是主角去过或看得见、他能站的格
-Ability.DecisionLine,第 {Turn} 回合 {Verb}：{Result}{Why}
-Ability.FailedWhy,没成，{Reason}
-Ability.GateHome,「{Name}」从{From}穿过门，回到了「{City}」城里
-Ability.GateTile,"「{Name}」从{From}穿过门，到了 [{Col}, {Row}]"
-Ability.HeroDowned,主角倒下了
-Ability.Host,回溯要换掉整个世界，由游戏层做（人物面板按钮或 XW.Protagonist 回溯）
-Ability.InCity,「{City}」城里
-Ability.IntelUntil,\n对它的情报第 4 层（心智）到第 {Turn} 回合
-Ability.KingMind,\n王的心声：\n
-Ability.MemoryReason,。理由：{Reason}
-Ability.MemoryThought,。心里想：「{Thought}」
-Ability.MemoryTurn,第 {Turn} 回合：{Did}
-Ability.MindHeader,「{Name}」· {Civ} · {Rank} · 神性 {Divinity} / {Ceiling}\n\n心声：\n
-Ability.NeedDivinity,神性不够（要 {Cost}）
-Ability.NoCiv,无文明
-Ability.NoDecisions,最近没有下过指令
-Ability.NoDirections,没定方针
-Ability.NoGovernor,那座城没有城主
-Ability.NoMemories,他只按规矩行事，没有心声
-Ability.NoTarget,没有这个人
-Ability.NoTarget2,选一个人，或一座别国的城
-Ability.NoTarget3,选一个看得见的人，或本国城里的人
-Ability.NoTarget4,选一个看得见、站在地图上的人
-Ability.NoTarget5,选一个人，或一座别国的城（问它的城主）
-Ability.NoTarget6,选一座别国的城
-Ability.NotProtagonist,只有犹格·索托斯能用
-Ability.NotVisible,现在看不见他
-Ability.NotYet,这个能力还没接上
-Ability.Ok,可以
-Ability.Passive,这是被动，不用下令
-Ability.PlansHeader,「{Civ}」· 信 {God} · 王「{King}」\n\n方针：
-Ability.RecentDecisions,\n最近的决定：\n
-Ability.Revealed,"以 [{Col}, {Row}] 为中心、半径 {Radius} 格的地方，到第 {Turn} 回合都看得见（不看视线和高低差）"
-Ability.Sealed,「{Name}」被关进门与门之间，到第 {Turn} 回合之后放出来
-Ability.Self,不能关自己
-Ability.Succeeded,成了
-Ability.ThatIsUs,← 我们
-Ability.TowardLine,「{Civ}」{State} · 关系值 {Opinion}（{Level}）{Us}
-Ability.TowardOthers,\n\n对各国：\n
-Ability.Unknown,还不认识这个文明
-Ability.UnknownAbility,没有这个能力
 
 Boost.BuildBuildings,建造 {Count} 栋{Target}
 Boost.BuildDistricts,建造 {Count} 座{Target}
@@ -195,10 +151,6 @@ Deal.RemoveItems,去掉 {Items} 就成交
 Deal.Short,收到 {Received}、给出 {Given}，还差 {Short}（门槛 {Required}，关系值 {Opinion}）
 Deal.Strategic,战略资源 {Name} ×{Amount}
 
-Event.Hostile,「{Civ}」对我们{State}（关系值 {Opinion}）
-Event.NestSoon,{At} 的巢穴 {Turns} 回合内放怪
-Event.NextTarget,「{Enemy}」下一手多半打「{Target}」
-Event.OuterGod,外神「{God}」约 {Turns} 回合后降临
 Event.Preached,「{Civ}」的「{Name}」正对「{City}」
 
 Item.Equipment,{Name}（{Tier}）
@@ -279,7 +231,6 @@ Oracle.ReqNestMother,献一只倒下的巢母
 Oracle.ReqOffer,供奉一件安抚物
 Oracle.ReqOwn,献一个本国的人
 Oracle.RewardAdam,亚当多孕育 {Count} 次
-Oracle.RewardCooldowns,主角能力冷却清零
 Oracle.RewardDivinity,国库神性 +{Amount}
 Oracle.RewardResearch,在研节点各推进 {Percent}%
 Oracle.Sent,「{Card}」：{Requirement}，{Days} 回合内（到第 {Turn} 回合）{Words}
@@ -465,7 +416,6 @@ Rule.Why.ImproveGoNoGain,"去 [{Col}, {Row}] 建{Improvement}{Worked}"
 Rule.Why.ImproveHere,建{Improvement}
 Rule.Why.Intruder,迎击进了领土的敌人
 Rule.Why.LetUnbelieverConvert,已经有信仰，让没有信仰的人来皈依
-Rule.Why.MadAtCity,迎击城边的失控者
 Rule.Why.Migrate,过半，迁徙
 Rule.Why.MonsterAtCity,迎击城边的怪
 Rule.Why.MoveToShoot,走到能打到敌人的地方

@@ -86,15 +86,13 @@ Combat,TroopBandCoefficients,0.1 | 0.058 | 0.041 | 0.032 | 0.026 | 0.022,各档�
 Combat,BaseDamageRollMin,0.3,属性基础伤害随机档的下限（率土实测 0.30 ~ 0.39）
 Combat,BaseDamageRollMax,0.39,属性基础伤害随机档的上限
 Combat,BaseDamageRollSteps,10,属性基础伤害随机分几档
-Combat,RogueAttackMultiplier,1.1,失控的人攻击乘多少
-Combat,RogueDefenseMultiplier,0.9,失控的人防御乘多少
 Combat,TileStackLimit,1,一格最多站几个同一边的人（规格 07：每格 1 个单位；天使例外等 H-124）
 Combat,WoundedRatio,0.92,掉的血里有多少还捞得回来（用户 2026-09-19 定：92%）
 Combat,WoundedDecayPerTurn,0.87,交战状态下伤兵池每个世界回合乘这个数（率土实测 ≈ 0.87；用户 2026-09-27 定：脱战后不掉）
 Combat,DisengageTurns,3,连续几个世界回合没交手（没打人也没被打）算脱战
 Combat,AttacksPerTurn,1,每人每回合能攻击几次（术式可以再加：连击类主动、让队友连击的领域）
 Combat,DownedDeathTurns,5,倒下（重伤）满几个世界回合直接死；期间伤兵池每回合 ×WoundedDecayPerTurn，可被同一格的队友救回城、或被同一格的敌人处决（用户 2026-09-27 定）
-Combat,RogueChaseRadius,3,失控者射程内没人时，往几格内最近的人追过去（占位）
+Combat,MonsterChaseRadius,3,怪物射程内没人时，往几格内最近的人追过去（占位）
 Combat,ZoneRadius,3,两个交战单位相距几格以内算同一个战斗区域，区域里按敏捷排队、逐个行动（断崖距离；占位 = 最远射程，第 4 步 4b 从 5 改 3）
 Combat,GuardDistance,1,护卫：被保护者挨打时，护卫者离他几格以内才替他挨（断崖距离；第 4 步 4b 从写死的 2 照旧距离折算成 1）
 Combat,DomainMaxRounds,8,神赐领域展开后最多维持几个交战回合（第 4 步 4e-2b2 用户定）；表里 Duration 更短的照表
@@ -122,7 +120,6 @@ Loyalty,GarrisonFearPerStrength,10,驻军压服（重做落地 1e-2c）：城里
 Loyalty,GarrisonFearMax,15,…每年最多 + 这么多（畏惧照常每年淡忘 10）
 Loyalty,GarrisonTerrorPerYear,5,被压的人恐惧（心境）每年 + 这么多（代价：民心降）
 Loyalty,CowedFear,30,对本国王的畏惧到这个就算被压服，不再是抵抗者
-Loyalty,RebelChance,0.1,抵抗者每年变成反抗者（失控者）的几率 = 这个 ×（对那国认同 − 对本国认同）÷ 100
 Loyalty,ResistYieldPenalty,0.5,城的全部产出 ×（1 − 这个 × 抵抗者占城里本国的人的比例）
 Loyalty,PacifyWindowYears,1,攻下的城：攻下后几年内能下令怀柔 / 镇压 / 教化（三选一、一次；第 5 步 5k 用户定）
 Loyalty,PacifyYears,3,怀柔、教化管几年
@@ -146,7 +143,6 @@ Appeal,ExtractiveImprovementPenalty,-1,每个相邻的矿山 / 采石场
 Appeal,UglyDistrictPenalty,-1,每个相邻的工业区 / 军营 / 机场 / 太空港
 Appeal,PleasantDistrictBonus,1,每个相邻的圣地 / 剧院广场 / 娱乐中心 / 自然保护区
 Serenity,bEffectsEnabled,Yes,安宁度七档的奖惩是否生效（玩家介入 B-a 打开，全部文明）
-Serenity,bRogueEnabled,Yes,有失控几率的档（MoraleTiers.csv 的 RogueChance）会不会生出失控者（与 bEffectsEnabled 分开：那个只管产出与增长）
 Serenity,MoraleBase,50,民心（重做落地 1e-1，2026-10-18 用户定）：每个市民的心气 = 这个 + 下面几项，夹在 0~100；城的民心 = 市民心气的平均
 Serenity,MoraleIdentity,0.3,对本国认同：+ 这个 ×（认同 − MoraleIdentityPivot）
 Serenity,MoraleIdentityPivot,50,认同的支点

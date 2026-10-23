@@ -12,7 +12,7 @@ flowchart TB
     direction LR
     LAND["LAND · 横1 · 地块循环<br/>25 个系统"]
     YOG["YOG · 横2 · 犹格棋局<br/>14 个系统"]
-    AGENT["AGENT · 横3 · 代行者<br/>9 个系统"]
+    AGENT["AGENT · 横3 · 代行者<br/>8 个系统"]
   end
   OUTER["OUTER · 竖 · 外神谱系<br/>3 个系统（注入见 OUTER/注入矩阵）"]
   BASE["BASE · 底座<br/>32 个系统"]

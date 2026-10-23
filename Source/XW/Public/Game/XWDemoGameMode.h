@@ -177,13 +177,6 @@ public:
 	 */
 	bool LoadGameFrom(const FString& Path);
 
-	/**
-	 * 时·逆流之门·此刻重来（C-1h）：把世界换回这一回合开头的快照，冷却、这回合攒下的「主角」响动、回溯次数、主角花掉的神性不退。
-	 * 成了返回空，否则是原因
-	 */
-	FString RewindTurn();
-	/** 有没有这一回合的快照（回溯按钮用） */
-	bool HasTurnSnapshot() const;
 
 	/** 回主菜单 */
 	void ReturnToFrontEnd();
@@ -221,12 +214,8 @@ private:
 	/** 一回合的收尾：规则都跑完以后写指令日志、刷新画面、记耗时、自动存档 */
 	void FinishTurn(double StartSeconds);
 
-	/** 回合开头的快照（只在内存，C-1h）：轮到玩家这一回合开始时拍——回合结算完、读档后、开局定下首都与亚当之子后 */
-	TArray<uint8> TurnSnapshot;
-	int32 TurnSnapshotTurn = INDEX_NONE;
-	void TakeTurnSnapshot();
-	/** 读档的公共部分；bRewind = 回溯（不另起指令日志、不挪镜头、不重拍快照） */
-	bool LoadWorldFromBytes(const TArray<uint8>& Bytes, const FString& What, bool bRewind);
+	/** 读档的公共部分 */
+	bool LoadWorldFromBytes(const TArray<uint8>& Bytes, const FString& What);
 
 	/** 这回合新记的编年史里，犹格文明看得见、该弹的，交给 PlayerController 弹（编年史重构 C2） */
 	void NotifyChronicle();

@@ -58,7 +58,6 @@ CityPanel.Engaged,交戦中
 CityPanel.EquipTarget,→ {Name}（{Slot}は今：{Worn}）
 CityPanel.EquipTo,装備させる…
 CityPanel.Exploring,（{Name}が探査中）
-CityPanel.Group.Abilities,ヨグ＝ソトースの能力
 CityPanel.Group.Adam,アダム
 CityPanel.Group.Blueprints,図面の予約
 CityPanel.Group.Building,建物
@@ -70,7 +69,6 @@ CityPanel.Group.Queue,建設中
 CityPanel.Group.Repair,修復
 CityPanel.Group.Starve,飢え：餓死させる一人を選ぶ
 CityPanel.Group.Strike,攻撃
-CityPanel.Group.Teleport,門・万界の門・咫尺天涯
 CityPanel.Group.Unrest,信仰の動揺
 CityPanel.Group.Vault.Appeasement,鎮め物
 CityPanel.Group.Vault.Empty,蔵
@@ -144,7 +142,6 @@ CityPanel.TagAdamChild,（アダムの子）
 CityPanel.TagNextHit,（次に攻撃を受ける）
 CityPanel.TagProtagonist,（ヨグ＝ソトース）
 CityPanel.TagShooting,（攻撃）
-CityPanel.Teleport,{Name} ——外へ転送する
 CityPanel.Treasury,国庫：金貨 {Gold} · 信仰 {Faith}
 CityPanel.Turns,{Turns} ターン
 CityPanel.Unrest,信仰の動揺：都市が「{God}」に改宗した · 第 {Turn} ターン。引き延ばしても期限は来ないが、全産出 × {Multiplier}、その都市の人々の自国への帰属意識は毎年 −{Identity}
@@ -328,8 +325,6 @@ OraclePanel.TopOracleCard,神託：{Card} · 残り {Turns} ターン
 OraclePanel.Victims,捧げられるもの
 OraclePanel.VoidRule,執り行う者が離れるか交戦する、生贄が救われるかいなくなる、供物が蔵にない、国庫が払えない——いずれかで儀式は無効になり、使った分は戻らない
 OraclePanel.WithLuxury," · 珍品 {Count} 個を添える"
-PersonPanel.Abilities,能力
-PersonPanel.AbilityStep,{Step} で行う
 PersonPanel.AdamChild,アダムの子
 PersonPanel.Attack,攻撃
 PersonPanel.AttackHint,朱色の範囲内の敵か敵の都市を左クリック（右クリックか Esc で取消）。ボタンを押さずに敵を右クリックしても直接攻撃できる
@@ -337,10 +332,6 @@ PersonPanel.CancelDelegate,委任を取り消す
 PersonPanel.Choose,替える…
 PersonPanel.ChooseGear,{Slot}を替える：首都の蔵の装備
 PersonPanel.ChooseSkill,{Slot}に入れる：自国で解いた術式
-PersonPanel.Cooldown,クールダウン {Turns}
-PersonPanel.CooldownLeft,クールダウン残り {Turns} ターン
-PersonPanel.CostClamor,喧騒 {Amount}
-PersonPanel.CostDivinity,神性 {Amount}
 PersonPanel.Delegate,委任：{Job}
 PersonPanel.Delegated,委任中：{Job}
 PersonPanel.Downed,倒れている
@@ -367,7 +358,6 @@ PersonPanel.NoMoveLeft,このターンの移動力は使い切った
 PersonPanel.NoOtherSkill,（ほかに入れられるものがまだない）
 PersonPanel.NotOnMap,地図上にいない
 PersonPanel.Pass,パス
-PersonPanel.Passive,常時
 PersonPanel.Personality,性格 {Type} 型 · 主機能 {Dominant}
 PersonPanel.Crafts,技芸：{List}
 PersonPanel.Adept,熟練
@@ -384,9 +374,7 @@ PersonPanel.PreachResume,（{Turns} ターン分済み。続きから）
 PersonPanel.PreachTo,布教：{City}…
 PersonPanel.Preaching,布教中：「{City}」へ {Done} / {Turns} ターン済み
 PersonPanel.Promote,昇格…
-PersonPanel.Ready,使える
 PersonPanel.ResumePreachTo,布教を続ける：{City}…
-PersonPanel.Returned,帰還 {Count} 回。次回は喧騒 +{Clamor}
 PersonPanel.SentenceEnd,。
 PersonPanel.SkillGrade,{Skill}（{Grade}）
 PersonPanel.SkillSlot,枠 {Slot} {Skill}
@@ -560,7 +548,7 @@ PersonPanel.RelLabelOff,{Kind}ではなくなった
 CityPanel.TabMorale,民心
 CityPanel.Group.LowestMorale,士気の低い人
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
-CityPanel.MoraleEffect,この段階：全産出 ×{All} · 食料以外 ×{NonFood} · 人口増加 ×{Growth} · 狂える者の出現率 {Rogue}% · 帰属意識 毎年 {Identity}
+CityPanel.MoraleEffect,この段階：全産出 ×{All} · 食料以外 ×{NonFood} · 人口増加 ×{Growth} · 帰属意識 毎年 {Identity}
 CityPanel.MoraleAmenitiesHead,設備（毎年、住民に喜び）
 CityPanel.MoraleAmenities,珍品 {Luxuries} · 建物と教義 {Buildings} · 投射 {Ranged} · 神跡 {Landmarks} · 祈願 {Rituals}
 CityPanel.MoraleJoy,合計 {Total} ÷ 必要 {Required} → 毎年ひとりあたり喜び +{Joy}

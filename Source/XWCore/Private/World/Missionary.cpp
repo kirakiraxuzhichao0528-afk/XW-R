@@ -101,7 +101,7 @@ namespace
 		for (FPersonHandle H : City->Citizens)   // 市民序：确定性
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->IsMonster() || P->bProtagonist || P->MainGod == God) { continue; }
+			if (!P || P->IsMonster() || P->MainGod == God) { continue; }
 			++Out.Unbelievers;
 			const float Resist = FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, God));
 			const float Gain = Out.Preach / Resist;
@@ -165,7 +165,7 @@ EPreachResult CanStart(const FXWWorld& World, FPersonHandle Handle, FCityHandle 
 	if (!Person->IsOnMap()) { return EPreachResult::NotOnMap; }
 	if (Person->IsIncapacitated()) { return EPreachResult::Incapacitated; }
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
-	if (Person->IsMonster() || Person->bRogue || !Civ || !Person->MainGod.IsSet()) { return EPreachResult::NotEligible; }
+	if (Person->IsMonster() || !Civ || !Person->MainGod.IsSet()) { return EPreachResult::NotEligible; }
 	if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { return EPreachResult::NotUnlocked; }
 	if (!XWChurch::MayPreach(World, Handle)) { return EPreachResult::DoctrineForbids; }
 	const FCity* City = World.GetCities().Find(CityHandle);
@@ -414,7 +414,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 			for (FPersonHandle H : Citizens)
 			{
 				const FPerson* Person = World.GetEntities().FindPerson(H);
-				if (!Person || Person->IsMonster() || Person->bProtagonist || Person->MainGod == Pr.Key) { continue; }   // 门之钥不改信（C-1b）
+				if (!Person || Person->IsMonster() || Person->MainGod == Pr.Key) { continue; }
 				const float Pull = 1.0f + P.PassiveIdentityPull * XWStances::GetIdentity(World, H, GodCiv) / 100.0f;
 				const float Gain = Base * Pull / FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, Pr.Key));
 				XWStances::AddFaith(World, H, Pr.Key, Gain, TEXT("PassiveSpread"));   // 立场入口：到 50 而且最高由立场改信

@@ -202,17 +202,6 @@ struct FCombatParams
 	float BaseDamageRollMax;
 	int32 BaseDamageRollSteps;
 
-	// --- ⭐⭐ 失控者（系统 B，2026-09-06 用户定）-------------------------
-	//
-	//   > 「失控者 **攻 ×1.5 防 ×0.5**，**无差别攻击附近的人**」
-	//
-	//   ⚠️⚠️ 方向很要紧：**攻是涨的**。
-	//      ⭐ 失控不是"变弱"，是变成一头**更危险、更脆**的东西 ——
-	//         ⏳ 而「无差别攻击附近的人」那一半是**行为**，在 M7.3。
-
-	float RogueAttackMultiplier;
-	float RogueDefenseMultiplier;
-
 	// --- ⭐⭐ 队伍与 1UPT（L5-2，M7.2）---------------------------------
 
 	/**
@@ -285,8 +274,8 @@ struct FCombatParams
 	/** 倒下（重伤）满几个世界回合直接死；期间可以被同一格的队友救回城、或被同一格的敌人处决（ER-6-11d d1-e） */
 	int32 DownedDeathTurns;
 
-	/** 失控者射程内没人时，往几格内最近的人追过去（ER-6-11d d1-g，占位） */
-	int32 RogueChaseRadius;
+	/** 怪物射程内没人时，往几格内最近的人追过去（占位） */
+	int32 MonsterChaseRadius;
 
 	/** 两个交战单位相距几格以内算同一个战斗区域（ER-6-11d d2-a，占位 = 最远射程；4b 起按断崖距离） */
 	int32 ZoneRadius;

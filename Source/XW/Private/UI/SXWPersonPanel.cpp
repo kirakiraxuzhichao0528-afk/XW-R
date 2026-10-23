@@ -27,7 +27,6 @@
 #include "World/Missionary.h"
 #include "World/MoveOrders.h"
 #include "World/NeutralSkillPool.h"
-#include "World/ProtagonistAbilities.h"
 #include "World/Rules.h"
 #include "UI/SXWPromotePanel.h"
 #include "UI/SXWTrialPanel.h"
@@ -130,36 +129,6 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	Out.bProtagonist = P->bProtagonist;
 	BuildRelations(World, Handle, Out);   // 关系页（重做落地 1f-1）
 	BuildFamily(World, Handle, Out);   // 家族页（重做落地 2f）
-	if (P->bProtagonist)   // 能力块（C-1a 骨架：主动的这一步都还没接上）
-	{
-		TArray<FString> Lines;
-		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())
-		{
-			TArray<FString> Cost;
-			if (A.Cooldown > 0) { Cost.Add(XWText::Fmt(TEXT("PersonPanel.Cooldown"), TEXT("Turns"), XWText::Int(A.Cooldown))); }
-			if (A.Divinity > 0.0f) { Cost.Add(XWText::Fmt(TEXT("PersonPanel.CostDivinity"), TEXT("Amount"), XWText::Num(A.Divinity))); }
-			if (A.Clamor > 0.0f) { Cost.Add(XWText::Fmt(TEXT("PersonPanel.CostClamor"), TEXT("Amount"), XWText::Num(A.Clamor))); }
-			FString State;
-			if (!A.Step.IsEmpty()) { State = XWText::Fmt(TEXT("PersonPanel.AbilityStep"), TEXT("Step"), FText::FromString(A.Step)); }
-			else if (A.Kind == EAbilityKind::OnDeath) { State = XWText::Fmt(TEXT("PersonPanel.Returned"), TEXT("Count"), XWText::Int(World.ProtagonistReturns), TEXT("Clamor"), XWText::Num(XWProtagonist::GetNextReturnClamor(World))); }
-			else if (A.Kind != EAbilityKind::Active) { State = XWText::Str(TEXT("PersonPanel.Passive")); }
-			else if (const int32 Left = XWProtagonist::GetCooldownLeft(World, A.Id)) { State = XWText::Fmt(TEXT("PersonPanel.CooldownLeft"), TEXT("Turns"), XWText::Int(Left)); }
-			else { State = XWText::Str(TEXT("PersonPanel.Ready")); }
-			Lines.Add(FString::Printf(TEXT("%s · %s%s · %s"), *A.GetFullName(), GetAbilityKindName(A.Kind), Cost.Num() > 0 ? *(TEXT(" · ") + FString::Join(Cost, *XWText::Str(TEXT("Common.ListSep")))) : TEXT(""), *State));
-		}
-		Out.Abilities = FString::Join(Lines, TEXT("\n"));
-		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())   // 接上了的主动能力做成按钮（C-1d）
-		{
-			if (A.Kind != EAbilityKind::Active || !A.Step.IsEmpty()) { continue; }
-			const FString Why = XWProtagonist::GetNotReadyReason(World, A.Id);
-			FXWPanelAction& Act = Out.Actions.AddDefaulted_GetRef();
-			Act.Label = A.GetFullName();
-			Act.Ability = A.Id;
-			Act.Reason = Why;
-			Act.bEnabled = Why.IsEmpty();
-		}
-	}
-
 	// 状态：倒下 › 交战中 › 前往
 	const int32 Turn = World.GetCurrentTurn();
 	if (P->IsIncapacitated() && P->DownedTurn != INDEX_NONE)
@@ -520,7 +489,6 @@ FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 	{
 		S += FString::Printf(TEXT("\n  [%s] %s%s"), A.bEnabled ? TEXT("on") : TEXT("off"), *A.Label, A.bEnabled ? TEXT("") : *(TEXT(": ") + A.Reason));
 	}
-	if (!D.Abilities.IsEmpty()) { S += TEXT("\n  abilities:\n    ") + D.Abilities.Replace(TEXT("\n"), TEXT("\n    ")); }
 	if (D.bHasRelations)   // 关系页（1f-1）
 	{
 		S += TEXT("\n  relations: ") + D.MoraleLine + TEXT(" | ") + D.MoodLine;
@@ -734,15 +702,6 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f)
 				[
 					SAssignNew(SlotBox, SVerticalBox)
-				]
-				// 能力（主角 · 门之钥，C-1a）
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 6.0f, 0.0f, 0.0f)
-				[
-					SNew(SBox)
-					.Visibility_Lambda([Get]() { const FXWPersonPanelData* D = Get ? Get() : nullptr; return D && !D->Abilities.IsEmpty() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-					[
-						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return XWText::Str(TEXT("PersonPanel.Abilities")) + TEXT("\n") + D.Abilities; }), EXWFontSize::Caption, XWColors::Gold)
-					]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f)
 				[

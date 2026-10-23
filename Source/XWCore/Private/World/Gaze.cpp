@@ -323,7 +323,6 @@ namespace
 		}
 		if (Reading == TEXT("Madness"))
 		{
-			if (P.bRogue) { return 100.0f; }
 			const float Below = Params.MadnessMoraleBelow;
 			const float Morale = XWSerenity::GetPersonMorale(World, Person);
 			return Below > 0.0f && Morale < Below ? FMath::Clamp((Below - Morale) / Below * 100.0f, 0.0f, 100.0f) : 0.0f;

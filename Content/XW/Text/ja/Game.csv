@@ -56,15 +56,12 @@ Common.Colon,：
 Common.ListSep,、
 Common.ParenOpen,（
 Common.QuestionMark,？
-Demo.AbilityNoTarget,このマスに選べる対象はいない
-Demo.AbilityPick,{Ability}：{Hint}（Esc で取消）
 Demo.AimCancelled,対象選択を取り消した
 Demo.AimNeedEnemy,朱色の範囲内の敵か敵の都市を選ぶ（右クリックか Esc で取消）
 Demo.AttackPreview,通常攻撃の予測 {Damage}
 Demo.BornIn,「{Name}」が「{City}」で生まれた
 Demo.CanPlaceHere,ここに置ける
 Demo.CannotAttack,攻撃できない：{Reason}
-Demo.CannotLand,ここには降りられない（主人公が行ったことのある、または見えている、立てるマスのみ）
 Demo.CannotPlace,置けない：{Reason}
 Demo.CannotPlaceTile,このマスには置けない：{Reason}
 Demo.CapitalNext,次のおすすめ（{Index} / {Total}）
@@ -123,8 +120,6 @@ Demo.NextEvent,次のイベント（{Count}）
 Demo.NoAdamOffer,アダムは今はもう産めない（新しい時代に入るたびにもう一度頼める）
 Demo.NoIncomingDeal,この提案はもう取り下げられている
 Demo.NoSelection,誰も選択していない
-Demo.NoTruthTarget,このマスに見られる人も他国の都市もない
-Demo.NoVisiblePerson,このマスに見えている人はいない
 Demo.NoWorld,世界がない
 Demo.NotInObservation,観察層がこのマスを含めていない
 Demo.OfferAccepted,「{Civ}」の提案を受け入れた
@@ -133,8 +128,6 @@ Demo.OfferRejected,「{Civ}」の提案を断った
 Demo.OthersActing,他の文明が行動中
 Demo.OthersActingProgress,他の文明が行動中（{Done} / {Total}）
 Demo.OthersActingWait,他の文明が行動中。しばらく待つ
-Demo.PickAnyTile,地図上の好きなマスを選ぶ
-Demo.PickTarget,人か他国の都市を一つ選ぶ
 Demo.PlaceAim,都市攻撃：朱色のマスの敵を選ぶ（左か右クリック）· Esc で取消
 Demo.PlaceConfirmOk,配置する
 Demo.PlaceConfirmTitle,このマスに配置する？
@@ -152,25 +145,14 @@ Demo.PromoteRisk,一段上の鎮め物を使ったため、成功率は {Percent
 Demo.PromoteRiskOk,昇格する
 Demo.PromoteRiskTitle,完璧な昇格？
 Demo.Promoted,{Name}が昇格した
-Demo.ProtagonistReturned,「{Name}」が門より帰還した（{Count} 度目）
 Demo.PutOffDone,後回しにした：この件は通知に下げ、状況が変わればまた止める
 Demo.PutOffTag,（後回し）
 Demo.Queued,{Name}：予約した
-Demo.ReadMind,この人の心を読む
-Demo.ReadPlans,この文明のもくろみを読む
 Demo.ReplayDiff,リプレイ完了：第 {Index} 命令から食い違い。詳細はログ [XW.Replay]
 Demo.ReplayOk,リプレイ完了：第 {Turn} ターンまで、命令はすべて一致（{Count} 件）
 Demo.ResearchDone,研究完了：「{Node}」
 Demo.Researching,研究中：{Node}
-Demo.RevealHere,このマスを中心に霧を晴らす
-Demo.RewindConfirm,世界全体を第 {Turn} ターンの開始時に戻し、このターンをやり直す？\n主人公の神性を {Cost} 消費する。クールダウン、このターンにたまった喧騒、使った神性は戻らない。
-Demo.RewindLoadFailed,スナップショットを読み込めない
 Demo.RewindNoGame,進行中のゲームがない
-Demo.RewindNoHero,世界にまだ主人公がいない
-Demo.RewindNoSnapshot,このターン開始時のスナップショットがまだない
-Demo.RewindOk,遡る
-Demo.RewindThinking,他の文明がまだ行動中。少し待つ
-Demo.Rewound,逆流の門：このターンの始まりに戻った
 Demo.RitualWhat,{Ritual}：{Victim}
 Demo.SacrificeKing,王が死んでも通常どおり継承される。
 Demo.SacrificeOwn,自国の「{Name}」を儀式供犠で捧げる？その人は死ぬ。今は強行しても罰はない。
@@ -179,7 +161,6 @@ Demo.SacrificeOwnTitle,自国の人を儀式供犠で捧げる？
 Demo.SacrificeProtagonist,主人公は死んでも門より帰還する。
 Demo.SaveBeforeStart,首都を選び、アダムに最初の一人を産ませてからセーブする
 Demo.SaveWhileThinking,モデル思考中。あとでセーブする
-Demo.SealThis,門と門の間に閉じ込める
 Demo.SkillsNotCounted,能動術式は別に確率で発動するため、ここには含まない
 Demo.Started,{Action}：開始した
 Demo.StopHere,ここで止まる
@@ -192,10 +173,6 @@ Demo.StoryGotIt,わかった
 Demo.StoryMissing,物語表にない：{Id}
 Demo.StoryNextPage,次のページ
 Demo.SwapWorker,今は「{Name}」が耕している。二人を入れ替える
-Demo.TeleportHere,このマスへ転送する
-Demo.TeleportIntoCity,「{City}」の都市内へ転送して戻す
-Demo.TeleportPick,「{Name}」をどのマスへ転送する？（Esc で取消）
-Demo.TeleportThis,この人を転送する
 Demo.TrialCleared,「{Name}」を踏破：報酬は首都の蔵に入った
 Demo.TrialFailed,「{Name}」第 {Stage} 関を越えられなかった：各自最大 {Lost} の神性を失った。次のターンに再挑戦
 Demo.TrialFull,最大 3 人（隊長を含む）：先に一人外す
@@ -205,7 +182,7 @@ Demo.WorkStarted,{Name}：耕作を始めた
 Demo.WorkThis,このマスを耕す：{Yields}
 Demo.YogStartCapital,まず首都を選ぶ
 Demo.YogStartChild,まずアダムに最初の一人を産ませる
-GameOver.Counts,昇格 {Promoted} 回 · 神跡踏破 {Landmarks} 箇所 · 構築神跡 {Wonders} 基 · 主人公の帰還 {Returns} 回
+GameOver.Counts,昇格 {Promoted} 回 · 神跡踏破 {Landmarks} 箇所 · 構築神跡 {Wonders} 基
 GameOver.LastEvents,最後の出来事
 GameOver.Load,ロード
 GameOver.Menu,メインメニューへ

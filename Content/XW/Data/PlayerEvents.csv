@@ -17,5 +17,4 @@ Downed,Block,Yes,B-d：派人去救（走过去救，或托管「救助」），
 Preached,Block,Yes,B-d：派人去打断（攻击他），或先不管
 Promote,Remind,Yes,晋升弹窗（E-6b）
 Method,Remind,No,有方略或教义可选（5c 起取代信条）；体制面板的教义页
-Omen,Remind,Yes,C-1f：时·时隙低语·未来之影（主角被动）：巢穴放怪（离犹格 10 格内、2 回合内）· 交战里敌人下一手多半打谁 · 外神 2 回合内降临 · 谁对我们敌视
 AdamOffer,Remind,Yes,C-4：每进一个新时代 +1，攒着不过期；点了弹选人卡（城市面板「人」页也有「请亚当孕育」）

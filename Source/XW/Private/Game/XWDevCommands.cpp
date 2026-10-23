@@ -30,7 +30,6 @@
 #include "Story/StoryEngine.h"
 #include "World/YogStart.h"
 #include "Vision/CivilizationKnowledge.h"
-#include "World/ProtagonistAbilities.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
 #include "World/Chronicle.h"
@@ -1209,8 +1208,8 @@ namespace
 						P->GetEffectiveAttribute(EAttribute::Agility), State);
 					continue;
 				}
-				XW_DEV_LOG(TEXT("  %d. #%d %s%s | tile %d | agility %.1f | %s | attribute sum %.1f | divinity %.1f%s | %s"), I + 1, People.IndexOfByKey(Zone.Order[I]),
-					*P->Name, P->bRogue ? TEXT(" (rogue)") : TEXT(""), P->TileIndex, P->GetEffectiveAttribute(EAttribute::Agility),
+				XW_DEV_LOG(TEXT("  %d. #%d %s | tile %d | agility %.1f | %s | attribute sum %.1f | divinity %.1f%s | %s"), I + 1, People.IndexOfByKey(Zone.Order[I]),
+					*P->Name, P->TileIndex, P->GetEffectiveAttribute(EAttribute::Agility),
 					GetSequenceRankName(P->Rank), Total, P->GetHeldDivinity(), P->IsIncapacitated() ? TEXT(" (downed)") : TEXT(""), State);
 			}
 		}
@@ -1244,25 +1243,6 @@ namespace
 		const int32 Z = XWBattleState::FindZoneOf(World, Who);
 		const FPerson* Now = World.GetEntities().FindPerson(XWBattle::GetCurrentActor(World, Z));
 		XW_DEV_LOG(TEXT("%s passes | %s"), *Args[0], Now ? *FString::Printf(TEXT("now %s"), *Now->Name) : TEXT("this zone finished the round"));
-		Mode->RefreshViewForDev();
-	}
-
-	// --- XW.Rogue.Spawn（ER-6-11d d1-g）---------------------------------------------
-
-	void RogueSpawn(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Rogue.Spawn <city> (spawns a rogue regardless of serenity level and chance)")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FCityHandle CityHandle = ParseCity(World, Args, 0);
-		if (!CityHandle.IsSet()) { return; }
-		const FPersonHandle Who = XWSerenity::SpawnRogue(World, CityHandle);
-		const FPerson* P = World.GetEntities().FindPerson(Who);
-		if (!P) { XW_DEV_LOG(TEXT("nothing spawned (only one person left, nobody can go rogue, or no free tile in the territory)")); return; }
-		EAppeasementTier Tier;
-		const int32 Cost = XWCombat::GetRogueRescueCost(P->Rank, Tier);
-		XW_DEV_LOG(TEXT("%s went rogue, now at tile %d, divinity %.1f | %s | rescuing after downing needs %d appeasements of %s or better"), *P->Name, P->TileIndex,
-			P->GetHeldDivinity(), GetSequenceRankName(P->Rank), Cost, GetAppeasementTierName(Tier));
 		Mode->RefreshViewForDev();
 	}
 
@@ -1925,7 +1905,7 @@ namespace
 					P->EquipSlots[S].IsSet() ? *XWItems::Describe(World, P->EquipSlots[S]) : TEXT("empty"));
 			}
 			const int32 Turn = World.GetCurrentTurn();
-			FString Fight = FString::Printf(TEXT("%s%d attacks | resist %.2f preach %.1f"), P->bRogue ? TEXT("rogue | ") : TEXT(""), P->AttacksLeft,
+			FString Fight = FString::Printf(TEXT("%d attacks | resist %.2f preach %.1f"), P->AttacksLeft,
 				XWMissionary::GetFaithResist(World, People[Index], FGodHandle()), XWMissionary::GetPreach(World, People[Index]));   // 传教（ER-6-11e a；5c 守信换成对外神的抵御）
 			if (const FCity* Preaching = World.GetCities().Find(P->PreachCity))
 			{
@@ -2714,58 +2694,12 @@ namespace
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FPersonHandle Hero = XWProtagonist::FindProtagonist(World);
-		if (!World.GetEntities().FindPerson(Hero)) { XW_DEV_LOG(TEXT("No protagonist in the world yet (appears after choosing the capital)")); return; }
-		if (Args.Num() >= 2 && Args[0] == TEXT("use"))   // 用能力（C-1d）：XW.Protagonist 用 <能力 Id> [人名 | 城名 | 列 行]
-		{
-			FXWCommand C;
-			C.Verb = ECommandVerb::UseAbility;
-			C.Issuer = Hero;
-			C.Source = ECommandSource::Dev;
-			C.Id = FName(*Args[1]);
-			const TArray<FString>& Args2 = Args;
-			if (Args2.Num() >= 4 && Args2[2].IsNumeric()) { C.Tile = World.GetGrid().ToIndex(FHexOffset(FCString::Atoi(*Args2[2]), FCString::Atoi(*Args2[3]))); }
-			else if (Args2.Num() >= 3)
-			{
-				World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& Q) { if (Q.Name == Args2[2] && !C.Target.IsSet()) { C.Target = H; } });
-				if (!C.Target.IsSet())
-				{
-					TArray<FCityHandle> Cities;
-					World.GetCities().GetAllCities(Cities);
-					for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->Name == Args2[2]) { C.TargetCiv = City->Civilization; C.TargetCity = H; } }
-				}
-				if (Args2.Num() >= 4 && Args2[3] == TEXT("city"))   // 咫尺天涯的落点：犹格的首都（C-1g）
-				{
-					if (const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(XWYogStart::FindYogCivilization(World)))) { C.Tile = Capital->CenterTile; }
-				}
-				else if (Args2.Num() >= 5 && Args2[3].IsNumeric()) { C.Tile = World.GetGrid().ToIndex(FHexOffset(FCString::Atoi(*Args2[3]), FCString::Atoi(*Args2[4]))); }
-			}
-			const FCommandResult R = XWCommand::Issue(World, C);
-			XW_DEV_LOG(TEXT("Use ability %s: %s\n%s"), *Args[1], R.bOk ? TEXT("done") : TEXT("failed"), *R.Text);
-		}
-		if (Args.Num() >= 1 && Args[0] == TEXT("rewind"))   // 逆流之门·此刻重来（C-1h）
-		{
-			const float Cost = XWProtagonist::GetRewindCost(World);
-			const FString Why = Mode->RewindTurn();
-			XW_DEV_LOG(TEXT("Rewind: %s"), Why.IsEmpty() ? *FString::Printf(TEXT("back to the start of this turn (divinity -%.0f)"), Cost) : *Why);
-			return;
-		}
-		if (Args.Num() >= 1 && Args[0] == TEXT("die"))   // 当场让主角死一次（C-1c 门后归来）
-		{
-			const bool bGone = World.KillPerson(Hero);
-			XW_DEV_LOG(TEXT("Protagonist died once: %s"), bGone ? TEXT("gone for good (the Yog civilization has no capital)") : TEXT("returned from behind the gate"));
-		}
+		const FPersonHandle Hero = World.GetProtagonist();
 		const FPerson* P = World.GetEntities().FindPerson(Hero);
-		if (!P) { return; }
-		XW_DEV_LOG(TEXT("returned %d times, next clamor +%.0f | protagonist clamor stored this turn %.0f"), World.ProtagonistReturns, XWProtagonist::GetNextReturnClamor(World), World.PendingProtagonistClamor);
+		if (!P) { XW_DEV_LOG(TEXT("No protagonist in the world yet (appears after choosing the capital)")); return; }
 		const FName Pathway = World.GetPathwayOf(Hero);
 		XW_DEV_LOG(TEXT("Protagonist %s, Key of the Gate | %s | divinity %.0f | reason capacity %.0f | pathway %s quasi-god slots: %d / %d used"), *P->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->ReasonCapacity,
 			*Pathway.ToString(), XWSequence::CountRankOnPathway(World, Pathway, ESequenceRank::QuasiGod), GetSequenceQuota(ESequenceRank::QuasiGod));
-		for (const FProtagonistAbilityDef& A : XWProtagonist::GetAbilities())
-		{
-			XW_DEV_LOG(TEXT("  %s (%s), %s, cooldown %d divinity %.0f clamor %.0f, %s"), *A.GetFullName(), *A.Id.ToString(), GetAbilityKindName(A.Kind), A.Cooldown, A.Divinity, A.Clamor,
-				A.Step.IsEmpty() ? *FString::Printf(TEXT("%d turns of cooldown left"), XWProtagonist::GetCooldownLeft(World, A.Id)) : *FString::Printf(TEXT("done in %s"), *A.Step));
-		}
 	}
 
 	void Ritual(const TArray<FString>& Args)
@@ -3519,7 +3453,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityRepair, "XW.City.Repair", "Queues repair of a pillaged improvement in the city's production. Usage: XW.City.Repair <city> <tile>", CityRepair)
 	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "Spawns a monster on a tile. Usage: XW.Monster.Spawn <species (name or Id)> <tile | near:person> [downed]", MonsterSpawn)
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "Lists monsters on the map (blood, battle state)", MonsterList)
-	XW_DEV_COMMAND(GXWDevRogueSpawn, "XW.Rogue.Spawn", "Spawns a rogue in a city (ignores serenity level and chance). Usage: XW.Rogue.Spawn <city>", RogueSpawn)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "Lists the capital vault (with #index). Usage: XW.Vault [civ]", VaultShow)
 	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "Promotes by consuming appeasements (mortal to initiate for now; one tier higher gives a perfect promotion) and chooses a god skill. Usage: XW.Promote <person> <city> <god skill> <#appeasement...>", PromoteCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkTrial, "XW.Landmark.Trial", "Attempts one landmark stage (1~3 people of one civ on or next to it). Usage: XW.Landmark.Trial <landmark> <people...>", LandmarkTrialCmd)
@@ -3589,7 +3522,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance] | NW (list wonders) | NW.<Id> [distance] | City [#n] [distance] | D (list districts) | D.<district Id> [#n] [distance]", LookFind)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "Runs a console command after some seconds (for screenshots). Usage: XW.Dev.Later <seconds> <command...>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "Turns logging on hover tile change on / off, and prints the tiles under the mouse and selected. Usage: XW.Tile.Hover [0 | 1]", TileHover)
-	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "Protagonist (Key of the Gate): who, rank, quasi-god slots used, returns, cost and state of each ability (C-1a); die = the protagonist dies once now to see the return (C-1c); use = use an ability (C-1d). Usage: XW.Protagonist [die | rewind | use <ability Id> [question Id] [person | city | col row]]", ProtagonistShow)
+	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "Protagonist (Key of the Gate): who, rank, divinity, quasi-god slots used. Usage: XW.Protagonist", ProtagonistShow)
 	XW_DEV_COMMAND(GXWDevLens, "XW.Lens", "Lens (E-1): without args prints what the current lens draws; None / Improve / Faith switches to it. Usage: XW.Lens [None | Improve | Faith]", Lens)
 	XW_DEV_COMMAND(GXWDevFog, "XW.Fog", "Fog of war (E-5): on / off (off shows the whole map); without args prints Yog unexplored / explored-not-visible / visible tile counts. Usage: XW.Fog [on | off]", FogCmd)
 	XW_DEV_COMMAND(GXWDevDealTable, "XW.Diplo.Table", "Deal table (E-4d): without args prints the table; open <civ> [demand] / view <civ> (an incoming offer) / give, want n (add row n of what can be placed) / takegive, takewant n / submit / fair / clear / accept / reject / edit. Usage: XW.Diplo.Table [open civ [demand] | view civ | give n | want n | takegive n | takewant n | submit | fair | clear | accept | reject | edit]", DealTableCmd)

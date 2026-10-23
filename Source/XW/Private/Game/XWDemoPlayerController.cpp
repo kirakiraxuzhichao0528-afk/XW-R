@@ -8,7 +8,6 @@
 #include "World/Chronicle.h"
 #include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
-#include "World/ProtagonistAbilities.h"
 #include "World/XWWorld.h"
 #include "UI/XWPortraitStudio.h"
 #include "UI/XWLeaderLines.h"
@@ -1360,65 +1359,6 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	ShowToast(FText::FromString(Event.Text));
 }
 
-void AXWDemoPlayerController::BeginAbilityTargeting(FName AbilityId)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FProtagonistAbilityDef* Def = XWProtagonist::FindAbility(AbilityId);
-	if (!World || !Def) { return; }
-	FXWCityPanelEntry E;
-	E.Label = Def->GetFullName();
-	E.bPlace = true;
-	E.Ability = AbilityId;
-	E.bHasCommand = true;
-	E.Command.Verb = ECommandVerb::UseAbility;
-	E.Command.Issuer = XWProtagonist::FindProtagonist(*World);
-	E.Command.Id = AbilityId;
-	XWProtagonist::GetTargetTiles(*World, AbilityId, E.PlaceTiles, E.bAnyTile);
-	BeginPlacement(E);
-	ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.AbilityPick")), TEXT("Ability"), FText::FromString(E.Label), TEXT("Hint"), XWText::Get(E.bAnyTile ? TEXT("Demo.PickAnyTile") : TEXT("Demo.PickTarget"))));
-}
-
-void AXWDemoPlayerController::IssueAbilityAt(int32 Tile)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return; }
-	if (!PlaceEntry.bAnyTile && !PlaceEntry.PlaceTiles.Contains(Tile)) { ShowToast(XWText::Get(TEXT("Demo.AbilityNoTarget")), true); return; }
-	FXWCommand C = PlaceEntry.Command;
-	static const FName GateAbility(TEXT("Ability.Gate"));
-	if (PlaceEntry.Ability == GateAbility)   // 咫尺天涯（C-1g）：先点人，再点落点
-	{
-		if (!C.Target.IsSet())
-		{
-			const auto People = World->GetOccupancy().GetPeopleAt(Tile);
-			if (People.Num() == 0) { return; }
-			FXWCityPanelEntry Next = PlaceEntry;
-			Next.Command.Target = People[0];
-			XWProtagonist::GetGateDestinations(*World, People[0], Next.PlaceTiles);
-			const FPerson* Who = World->GetEntities().FindPerson(People[0]);
-			BeginPlacement(Next);
-			ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.TeleportPick")), TEXT("Name"), FText::FromString(Who ? XWFamily::GetDisplayName(*World, People[0]) : FString(TEXT("?")))));
-			return;
-		}
-		C.Tile = Tile;
-		if (IssueAbility(C, PlaceEntry.Label)) { EndPlacement(); }
-		return;
-	}
-	if (PlaceEntry.bAnyTile) { C.Tile = Tile; }
-	else
-	{
-		const auto People = World->GetOccupancy().GetPeopleAt(Tile);
-		if (People.Num() > 0) { C.Target = People[0]; }
-		else if (const FCity* City = World->GetCities().Find(World->GetCities().GetTileOwner(Tile)); City && City->CenterTile == Tile)
-		{
-			C.TargetCiv = City->Civilization;
-			C.TargetCity = World->GetCities().GetTileOwner(Tile);   // 有问必答「他是谁」= 那座城的城主（C-1e）
-		}
-	}
-	if (IssueAbility(C, PlaceEntry.Label)) { EndPlacement(); }   // 没成：留在选目标模式
-}
-
 void AXWDemoPlayerController::OpenCityTabForDev(int32 Tab)
 {
 	CityTabRequest = Tab;
@@ -1431,23 +1371,6 @@ void AXWDemoPlayerController::OpenCityTabForDev(int32 Tab)
 		if (Capital.IsSet()) { SelectCity(Capital); }
 	}
 	RefreshCityPanel(true);
-}
-
-bool AXWDemoPlayerController::IssueAbility(const FXWCommand& C, const FString& Label)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FPerson* Hero = World ? World->GetEntities().FindPerson(C.Issuer) : nullptr;
-	if (!Hero) { EndPlacement(); return false; }
-	const FCommandResult Result = Mode->IssuePlayerCommand(C, Hero->Civilization);
-	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); return false; }
-	FXWNoticeArgs Args;
-	Args.Subject = Label;
-	Args.Other = Result.Text;
-	ShowNotice(TEXT("Notice.Ability"), Args);
-	Mode->RefreshViewForDev();
-	RefreshPersonPanel(true);
-	return true;
 }
 
 void AXWDemoPlayerController::PutOffEvent(const FString& PutOffKey)
@@ -1981,7 +1904,6 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	if (!PersonPanelData.Actions.IsValidIndex(Index)) { return; }
 	const FXWPanelAction Action = PersonPanelData.Actions[Index];
 	if (!Action.bEnabled) { ShowToast(FText::FromString(Action.Reason), true); return; }
-	if (!Action.Ability.IsNone()) { UseAbilityFromUI(Action.Ability, Action.Label); return; }   // 主角能力（C-1d ~ C-1h）
 	if (Action.bPromote) { OpenPromote(SelectedPerson); return; }   // 晋升弹窗（E-6b）
 	if (Action.bPreach) { OpenPreachConfirm(Action); return; }   // 传教（E-6c1）：先弹确认卡
 	if (Action.bTrial) { OpenTrial(SelectedPerson, Action.Command.Id); return; }   // 闯关弹窗（E-6c2）
@@ -2009,30 +1931,6 @@ void AXWDemoPlayerController::OnPersonPanelAction(int32 Index)
 	PathPreviewTile = INDEX_NONE;
 	RefreshSelectionHighlights();   // 进城了就顺手取消选中
 	RefreshPersonPanel(true);
-}
-
-void AXWDemoPlayerController::UseAbilityFromUI(FName AbilityId, const FString& Label)
-{
-	if (AbilityId == TEXT("Ability.Rewind"))   // 逆流之门·此刻重来：先确认（C-1h）
-	{
-		AXWDemoGameMode* RewindMode = GetDemoMode();
-		const FXWWorld* RewindWorld = RewindMode ? RewindMode->GetSimWorld() : nullptr;
-		if (!RewindWorld) { return; }
-		if (!RewindMode->HasTurnSnapshot()) { ShowToast(XWText::Get(TEXT("Demo.RewindNoSnapshot")), true); return; }
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		OpenConfirm(FText::FromString(Label), XWText::Fmt(TEXT("Demo.RewindConfirm"),
-			TEXT("Turn"), XWText::Int(RewindWorld->GetCurrentTurn()), TEXT("Cost"), XWText::Num(XWProtagonist::GetRewindCost(*RewindWorld))), XWText::Get(TEXT("Demo.RewindOk")), [WeakThis]()
-		{
-			if (!WeakThis.IsValid()) { return; }
-			AXWDemoGameMode* M = WeakThis->GetDemoMode();
-			const FString Why = M ? M->RewindTurn() : XWText::Str(TEXT("Demo.RewindNoGame"));
-			WeakThis->ShowToast(FText::FromString(Why.IsEmpty() ? XWText::Str(TEXT("Demo.Rewound")) : Why), !Why.IsEmpty());
-			WeakThis->SelectedPerson = FPersonHandle();
-			WeakThis->RefreshPersonPanel(true);
-		});
-		return;
-	}
-	BeginAbilityTargeting(AbilityId);   // 主角能力：选目标（C-1d）
 }
 
 void AXWDemoPlayerController::OpenPreachConfirm(const FXWPanelAction& Action)
@@ -2538,7 +2436,6 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	if (Entry.FocusTile != INDEX_NONE) { FocusCameraOnTile(Entry.FocusTile); return; }   // 区域页「看位置」（E-7a）
 	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
 	if (Entry.ViewPerson.IsSet()) { SelectPerson(Entry.ViewPerson); return; }   // 城里的人：选中、看人物面板（E-6a）
-	if (!Entry.Ability.IsNone() && !Entry.bPlace) { UseAbilityFromUI(Entry.Ability, Entry.Label); return; }   // 主角在城里时用能力（阶段三验收补）
 	if (Entry.bPlace) { BeginPlacement(Entry); return; }   // 区域、构筑神迹（A-8b）、出城（A-8d）、城出手瞄准（A-8e）：进入选格模式
 	if (!Entry.Confirm.IsEmpty())   // 杀光 / 迁徙：先确认（A-8e，用户定甲）
 	{
@@ -2601,8 +2498,8 @@ void AXWDemoPlayerController::BeginPlacement(const FXWCityPanelEntry& Entry)
 	MapHighlights->Markers.Reset();
 	for (int32 Tile : Entry.PlaceTiles)
 	{
-		MapHighlights->TileFills.Add(Tile, Entry.bAim ? XWHighlightColors::Attack : Entry.bLeave ? XWHighlightColors::Move : Entry.bWork ? XWHighlightColors::Selected : !Entry.Ability.IsNone() ? XWHighlightColors::Selected : PlaceFill);   // 出城（A-8d）青蓝、城出手（A-8e）朱砂、主角能力（C-1d）赤金
-		if (Entry.bLeave || Entry.bAim || Entry.bWork || !Entry.PlaceWonder.IsNone() || !Entry.Ability.IsNone()) { continue; }   // 出城、城出手、构筑神迹、主角能力没有相邻加成
+		MapHighlights->TileFills.Add(Tile, Entry.bAim ? XWHighlightColors::Attack : Entry.bLeave ? XWHighlightColors::Move : Entry.bWork ? XWHighlightColors::Selected : PlaceFill);   // 出城（A-8d）青蓝、城出手（A-8e）朱砂
+		if (Entry.bLeave || Entry.bAim || Entry.bWork || !Entry.PlaceWonder.IsNone()) { continue; }   // 出城、城出手、构筑神迹、主角能力没有相邻加成
 		// 只标这种区域的主产出（加得最多的那一种），越大越亮（用户 2026-10-09 定甲）
 		const FYields Y = PreviewAdjacency(*World, Entry.PlaceDistrict, Entry.Command.City, Tile);
 		float Best = 0.0f;
@@ -2655,28 +2552,6 @@ void AXWDemoPlayerController::FillPlacementLines()
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
-	if (!PlaceEntry.Ability.IsNone())   // 主角能力选目标（C-1d）
-	{
-		if (!World || Hover == INDEX_NONE) { return; }
-		BattlePreviewLines.Add(PlaceEntry.Label);
-		if (PlaceEntry.Ability == TEXT("Ability.Gate"))   // 咫尺天涯（C-1g）
-		{
-			if (!PlaceEntry.Command.Target.IsSet()) { BattlePreviewLines.Add(XWText::Str(PlaceEntry.PlaceTiles.Contains(Hover) ? TEXT("Demo.TeleportThis") : TEXT("Demo.NoVisiblePerson"))); }
-			else if (!PlaceEntry.PlaceTiles.Contains(Hover)) { BattlePreviewLines.Add(XWText::Str(TEXT("Demo.CannotLand"))); }
-			else
-			{
-				const FCity* Into = World->GetCities().Find(World->GetCities().GetTileOwner(Hover));
-				BattlePreviewLines.Add(Into && Into->CenterTile == Hover ? XWText::Fmt(TEXT("Demo.TeleportIntoCity"), TEXT("City"), FText::FromString(Into->Name)) : XWText::Str(TEXT("Demo.TeleportHere")));
-			}
-			return;
-		}
-		if (PlaceEntry.Ability == TEXT("Ability.Seal")) { BattlePreviewLines.Add(XWText::Str(PlaceEntry.PlaceTiles.Contains(Hover) ? TEXT("Demo.SealThis") : TEXT("Demo.NoVisiblePerson"))); return; }
-		if (PlaceEntry.bAnyTile) { BattlePreviewLines.Add(XWText::Str(TEXT("Demo.RevealHere"))); }
-		else if (!PlaceEntry.PlaceTiles.Contains(Hover)) { BattlePreviewLines.Add(XWText::Str(TEXT("Demo.NoTruthTarget"))); }
-		else if (World->GetOccupancy().GetPeopleAt(Hover).Num() > 0) { BattlePreviewLines.Add(XWText::Str(TEXT("Demo.ReadMind"))); }
-		else { BattlePreviewLines.Add(XWText::Str(TEXT("Demo.ReadPlans"))); }
-		return;
-	}
 	const FCity* City = World ? World->GetCities().Find(PlaceEntry.Command.City.IsSet() ? PlaceEntry.Command.City : CityPanelData.City) : nullptr;   // 出城的指令不带城（A-8d）
 	if (!City || Hover == INDEX_NONE) { return; }
 	if (PlaceEntry.bAim)   // 城出手（A-8e）：同人的战斗预览
@@ -2744,7 +2619,6 @@ void AXWDemoPlayerController::FillPlacementLines()
 void AXWDemoPlayerController::OnPlacementClick(int32 Tile)
 {
 	if (!bPlacing || Tile == INDEX_NONE) { return; }
-	if (!PlaceEntry.Ability.IsNone()) { IssueAbilityAt(Tile); return; }   // 主角能力（C-1d）
 	if (!PlaceEntry.PlaceTiles.Contains(Tile))
 	{
 		const AXWDemoGameMode* Mode = GetDemoMode();
@@ -3800,26 +3674,6 @@ void AXWDemoPlayerController::TickResearchNotices()
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(*World);
 	for (const FWorldEvent& E : World->RecentEvents)
 	{
-		if (E.Kind == EWorldEventKind::Chronicle && E.ChronicleKind == (uint8)EChronicleKind::ProtagonistReturned && Civ.IsSet() && E.Civ == Civ)   // 门后归来（C-1c）
-		{
-			const FString ReturnKey = FString::Printf(TEXT("PR|%d|%d"), E.Turn, E.Count);
-			if (SeenResearchDone.Contains(ReturnKey)) { continue; }
-			SeenResearchDone.Add(ReturnKey);
-			if (bNewWorld) { continue; }
-			FXWNoticeArgs Args;
-			Args.Subject = E.SubjectName;
-			Args.Count = E.Count;
-			Args.Amount = E.Amount;
-			ShowNotice(TEXT("Notice.ProtagonistReturn"), Args);
-			FXWHappening H;
-			H.Key = ReturnKey;
-			H.Text = XWText::Fmt(TEXT("Demo.ProtagonistReturned"), TEXT("Name"), FText::FromString(E.SubjectName), TEXT("Count"), XWText::Int(E.Count));
-			H.Turn = E.Turn;
-			H.Person = E.Person;
-			H.City = E.City;
-			AddHappening(MoveTemp(H));
-			continue;
-		}
 		if (E.Kind != EWorldEventKind::ResearchDone || !Civ.IsSet() || E.Civ != Civ) { continue; }
 		const FString Key = FString::Printf(TEXT("%d|%s"), E.Turn, *E.Id.ToString());
 		if (SeenResearchDone.Contains(Key)) { continue; }

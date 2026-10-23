@@ -466,13 +466,6 @@ private:
 	TMap<FString, FString> NotifyPutOffKeys;
 	/** 对一件挡回合的事件点「先不管」：下 PutOff 指令（B-d） */
 	void PutOffEvent(const FString& PutOffKey);
-	/** 主角能力：进选目标模式 / 点了一格（C-1d） */
-	void BeginAbilityTargeting(FName AbilityId);
-	/** 点了一个能力按钮（人物面板或城市面板）：回溯先确认，其余进选目标（阶段三验收补） */
-	void UseAbilityFromUI(FName AbilityId, const FString& Label);
-	void IssueAbilityAt(int32 Tile);
-	/** 下「用能力」并弹结果卡（有问必答按问题挑布告，C-1e）；成了返回 true */
-	bool IssueAbility(const FXWCommand& Command, const FString& Label);
 
 	// 星位图（A-9b）
 	TSharedPtr<SWidget> StarChartRoot;

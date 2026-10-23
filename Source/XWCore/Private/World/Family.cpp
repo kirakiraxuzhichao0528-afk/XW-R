@@ -33,7 +33,7 @@ namespace
 	bool FamCanAutoPair(const FXWWorld& World, FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		return P && !P->IsMonster() && !P->bProtagonist && !P->bRogue;
+		return P && !P->IsMonster() && !P->bProtagonist;
 	}
 
 	/** 一个人自己的结婚线：基准 ÷ 他的「顺从」（0.8 ~ 1.25；2026-10-19 用户定） */

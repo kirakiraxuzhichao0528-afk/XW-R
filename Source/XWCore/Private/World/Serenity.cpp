@@ -69,7 +69,7 @@ namespace
 	/** 读 `MoraleTiers.csv`（重做落地 1e-1）：七档都要有，分界线从高档到低档递减 */
 	void LoadMoraleTiers(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Level"), TEXT("MinMorale"), TEXT("AllYield"), TEXT("NonFood"), TEXT("Growth"), TEXT("RogueChance"), TEXT("IdentityPerYear"), TEXT("Resist") };
+		static const TArray<FString> Required = { TEXT("Level"), TEXT("MinMorale"), TEXT("AllYield"), TEXT("NonFood"), TEXT("Growth"), TEXT("IdentityPerYear"), TEXT("Resist") };
 		FXWCsvTable T;
 		TArray<FMoraleTierRow> Out;
 		MoraleTiersLoaded() = true;
@@ -83,7 +83,6 @@ namespace
 				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("AllYield")), R.Effect.AllYieldMultiplier, OutErrors);
 				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("NonFood")), R.Effect.NonFoodMultiplier, OutErrors);
 				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Growth")), R.Effect.GrowthMultiplier, OutErrors);
-				bOk &= XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("RogueChance")), R.Effect.RogueChance, OutErrors);
 				bOk &= XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("IdentityPerYear")), R.Effect.IdentityPerYear, OutErrors);
 				bOk &= XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Resist")), R.Effect.Resist, OutErrors);
 				if (bOk) { Out.Add(R); }
@@ -198,89 +197,6 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 	}
 
 	return Out;
-}
-
-FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle CityHandle, FPersonHandle Chosen, EXWRandom Stream)
-{
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City || City->Citizens.Num() <= 1) { return FPersonHandle(); }   // 城里只剩一个人就不生
-
-	// 挑人：指定了就是他（倒戈的反抗者，1e-2c），否则站得起来、没失控、不是化身的人里心气最低的（重做落地 1h，C0-13；同分按市民数组序）—— 确定性
-	auto CanGoRogue = [&World](FPersonHandle H)
-	{
-		const FPerson* Person = World.GetEntities().FindPerson(H);
-		return Person && !Person->bRogue && !Person->IsIncapacitated() && !Person->IsAvatar() && !Person->bProtagonist && XWLifeStage::IsAdult(*Person);   // 门之钥不失控（C-1b）；未成年不失控（2c）
-	};
-	FPersonHandle Who;
-	if (Chosen.IsSet()) { if (City->Citizens.Contains(Chosen) && CanGoRogue(Chosen)) { Who = Chosen; } }
-	else
-	{
-		float Lowest = TNumericLimits<float>::Max();
-		for (FPersonHandle Citizen : City->Citizens)
-		{
-			if (!CanGoRogue(Citizen)) { continue; }
-			const float Morale = GetPersonMorale(World, Citizen);
-			if (Morale < Lowest) { Lowest = Morale; Who = Citizen; }
-		}
-	}
-	if (!Who.IsSet()) { return FPersonHandle(); }
-
-	// 站哪：本城领地里能站的空地（不含市中心），按格号排后用模拟流挑一格
-	const FMovementCostParams Move = World.GetMovementParamsFor(Who);
-	TArray<int32> Free;
-	for (int32 Tile : City->OwnedTiles)
-	{
-		if (Tile != City->CenterTile && XWMovement::IsStandable(World.GetMap(), Tile, Move) && World.CanStandAt(Who, Tile))
-		{
-			Free.Add(Tile);
-		}
-	}
-	if (Free.Num() == 0) { return FPersonHandle(); }
-	Free.Sort();
-	const int32 Tile = Free[World.GetRandom(Stream).RandRange(0, Free.Num() - 1)];
-	const FString CityName = City->Name;
-
-	// 出城（同 LeaveCity：专家岗先撤，再摘市民名单）
-	const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Who);
-	if (Post.IsSet()) { World.GetDistricts().RemoveSpecialist(Post, Who, World.GetEntities()); }
-	World.GetCities().RemoveCitizen(CityHandle, Who);
-	World.PlacePersonAt(Who, Tile);
-
-	FPerson* Person = World.GetEntities().FindPerson(Who);
-	Person->bRogue = true;
-	UE_LOG(LogTemp, Log, TEXT("[XW] In %s, %s went rogue and appeared at tile %d"), *CityName, *Person->Name, Tile);
-	{
-		FWorldEvent E;   // 最近发生的事（AI b5）
-		E.Kind = EWorldEventKind::RogueSpawned;
-		E.Person = Who;
-		E.City = CityHandle;
-		E.Tile = Tile;
-		XWEvents::Note(World, MoveTemp(E));
-	}
-
-	XWCombat::RogueAct(World, Who);   // 随即攻击（用户定）
-	return Who;
-}
-
-int32 TickSerenityRogues(FXWWorld& World)
-{
-	if (!World.SerenityParams.bRogueEnabled) { return 0; }
-
-	int32 Count = 0;
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetAllCities(Cities);
-
-	// 按注册表槽位顺序 —— 确定性
-	for (FCityHandle CityHandle : Cities)
-	{
-		const float Chance = GetSerenityEffect(ComputeCityMorale(CityHandle, World).Level).RogueChance;
-		if (Chance <= 0.0f) { continue; }
-
-		// 掷一次 —— 走世界的模拟流，同种子必得同结果；一座城一回合最多一个
-		if (World.GetRandom(EXWRandom::Serenity).FRand() >= Chance) { continue; }
-		if (SpawnRogue(World, CityHandle).IsSet()) { ++Count; }
-	}
-	return Count;
 }
 
 ESerenityLevel GetMoraleLevel(float Morale)

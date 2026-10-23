@@ -12,14 +12,6 @@ Enum.EAITreeNodeType.Condition,条件
 Enum.EAITreeNodeType.Decision,決定
 Enum.EAITreeNodeType.Selector,選択
 Enum.EAITreeNodeType.Sequence,順次
-Enum.EAbilityDomain.Default,不明
-Enum.EAbilityDomain.Gate,門
-Enum.EAbilityDomain.Know,知
-Enum.EAbilityDomain.Time,時
-Enum.EAbilityKind.Active,能動
-Enum.EAbilityKind.Default,不明
-Enum.EAbilityKind.OnDeath,死亡時
-Enum.EAbilityKind.Passive,受動
 Enum.EAdjacencySource.AnyDistrict,区域
 Enum.EAdjacencySource.CityCenterDistrict,内郭
 Enum.EAdjacencySource.Default,不明
@@ -178,7 +170,6 @@ Enum.EChronicleKind.OracleFulfilled,神託の成就
 Enum.EChronicleKind.PeaceMade,和平
 Enum.EChronicleKind.Preached,布教
 Enum.EChronicleKind.Promoted,昇格
-Enum.EChronicleKind.ProtagonistReturned,門より帰還
 Enum.EChronicleKind.WarDeclared,宣戦
 Enum.EChronicleKind.WonderBuilt,構築神跡の完成
 Enum.ECityPassResult.BadTile,指定のマスが都市の隣にないか、立てない
@@ -260,7 +251,6 @@ Enum.ECommandVerb.TileAction,マスの行動
 Enum.ECommandVerb.Trial,神跡の試練
 Enum.ECommandVerb.Unequip,装備を外す
 Enum.ECommandVerb.UnslotSkill,術式を外す
-Enum.ECommandVerb.UseAbility,能力を使う
 Enum.ECommandVerb.WorkTile,このマスを耕す
 Enum.ECommandVerb.AnswerBargain,条件に答える
 Enum.ECommandVerb.ArrangeMarriage,婚姻の下賜
@@ -421,7 +411,6 @@ Enum.EFallenActionResult.NoAttacksLeft,このターンの回数を使い切っ�
 Enum.EFallenActionResult.NoCity,送り返せる都市がない（文明がなく、信じる神にも文明がない）
 Enum.EFallenActionResult.NoFallen,その人はいない
 Enum.EFallenActionResult.NotDowned,その人は倒れていない
-Enum.EFallenActionResult.NotEnoughAppeasement,首都の蔵に条件を満たす鎮め物が足りない
 Enum.EFallenActionResult.NotFriendly,救えるのは同じ側の人だけ
 Enum.EFallenActionResult.NotHostile,処刑できるのは敵対者だけ
 Enum.EFallenActionResult.NotOnMap,手を下す人は地図上に立っている必要がある
@@ -571,7 +560,6 @@ Enum.EOracleRequirement.SacrificeNestMother,巣母を捧げる
 Enum.EOracleRequirement.SacrificeOwn,自国の人を捧げる
 Enum.EOracleReward.AdamChild,アダムが産む
 Enum.EOracleReward.Default,不明
-Enum.EOracleReward.ProtagonistCooldowns,主人公のクールダウン解消
 Enum.EOracleReward.ResearchPush,研究の前進
 Enum.EOracleReward.TreasuryDivinity,国庫の神性
 Enum.EOracleTheme.Crusade,討伐
@@ -611,7 +599,7 @@ Enum.EPreachResult.Incapacitated,倒れている
 Enum.EPreachResult.NoCity,その都市はない
 Enum.EPreachResult.NoPerson,その人はいない
 Enum.EPreachResult.NotAdjacent,都市の隣のマスに立つ必要がある
-Enum.EPreachResult.NotEligible,怪物、狂える者、文明や信仰のない人は布教できない
+Enum.EPreachResult.NotEligible,怪物、文明や信仰のない人は布教できない
 Enum.EPreachResult.NotOnMap,地図上に立つ必要がある
 Enum.EPreachResult.NotUnlocked,文明がまだ「秘伝」を解いていない
 Enum.EPreachResult.Ok,布教を始める
@@ -680,7 +668,6 @@ Enum.ERitualVictim.Appeasement,鎮め物
 Enum.ERitualVictim.Default,不明
 Enum.ERitualVictim.DownedEnemy,倒れた敵
 Enum.ERitualVictim.DownedMonster,倒れた怪物
-Enum.ERitualVictim.DownedRogue,倒れた狂える者
 Enum.ERitualVictim.DownedUnaffiliated,倒れた所属なき者
 Enum.ERitualVictim.Equipment,装備
 Enum.ERitualVictim.OwnPerson,自国の人
@@ -837,7 +824,6 @@ Enum.EWorldEventKind.ProjectDelivered,プロジェクトの完成
 Enum.EWorldEventKind.Promoted,昇格
 Enum.EWorldEventKind.Rescued,救われた
 Enum.EWorldEventKind.ResearchDone,研究完了
-Enum.EWorldEventKind.RogueSpawned,狂える者が現れた
 Enum.EWorldEventKind.Sheltered,受け入れて帰属
 Enum.EWorldEventKind.PreachStarted,布教を開始
 Enum.EWorldEventKind.CityChangedHands,都市の主が変わる

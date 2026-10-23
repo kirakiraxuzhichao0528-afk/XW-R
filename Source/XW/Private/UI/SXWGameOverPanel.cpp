@@ -49,7 +49,7 @@ void XWGameOver::Build(const FXWWorld& World, FCivilizationHandle Viewer, bool b
 	};
 	Out.Counts = XWText::Fmt(TEXT("GameOver.Counts"),
 		TEXT("Promoted"), XWText::Int(Count(EChronicleKind::Promoted)), TEXT("Landmarks"), XWText::Int(Count(EChronicleKind::LandmarkCleared)),
-		TEXT("Wonders"), XWText::Int(Count(EChronicleKind::WonderBuilt)), TEXT("Returns"), XWText::Int(Count(EChronicleKind::ProtagonistReturned)));
+		TEXT("Wonders"), XWText::Int(Count(EChronicleKind::WonderBuilt)));
 }
 
 FString XWGameOver::Describe(const FXWGameOverData& D)

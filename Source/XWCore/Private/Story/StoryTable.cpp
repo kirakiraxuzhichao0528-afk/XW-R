@@ -235,7 +235,6 @@ namespace
 		Person(TEXT("InCity"), EStoryValueType::Bool, TEXT("is a citizen"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->State == EPersonState::InCity ? 1.0 : 0.0; return true; });
 		Person(TEXT("OnMap"), EStoryValueType::Bool, TEXT("standing on the map"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsOnMap() ? 1.0 : 0.0; return true; });
 		Person(TEXT("Downed"), EStoryValueType::Bool, TEXT("downed"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsIncapacitated() ? 1.0 : 0.0; return true; });
-		Person(TEXT("Rogue"), EStoryValueType::Bool, TEXT("rogue"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->bRogue ? 1.0 : 0.0; return true; });
 		Person(TEXT("IsMonster"), EStoryValueType::Bool, TEXT("neutral monster"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->IsMonster() ? 1.0 : 0.0; return true; });
 		Person(TEXT("Divinity"), EStoryValueType::Number, TEXT("held divinity"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->GetHeldDivinity(); return true; });
 		Person(TEXT("DivinityCap"), EStoryValueType::Number, TEXT("divinity ceiling"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->GetDivinityCeiling(); return true; });

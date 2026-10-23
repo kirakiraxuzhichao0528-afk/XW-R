@@ -17,7 +17,6 @@
 #include "World/Relations.h"
 #include "World/Monsters.h"
 #include "World/OuterGods.h"
-#include "World/ProtagonistAbilities.h"
 #include "Entity/GodTypes.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -178,7 +177,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		}
 		const FPersonHandle Actor = XWBattle::GetCurrentActor(World, Z);
 		const FPerson* P = World.GetEntities().FindPerson(Actor);
-		if (P && P->Civilization == Civ && !P->bRogue && P->IsOnMap() && P->IsStanding() && !Elites.Contains(Actor))
+		if (P && P->Civilization == Civ && P->IsOnMap() && P->IsStanding() && !Elites.Contains(Actor))
 		{
 			Out.Add(ForPerson(World, TEXT("BattleTurn"), Actor));
 		}
@@ -188,7 +187,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	for (FPersonHandle H : CivData->People)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || Elites.Contains(H)) { continue; }
+		if (!P || !P->IsOnMap() || !P->IsStanding() || Elites.Contains(H)) { continue; }
 		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.PersonJobs.Contains(H)) { continue; }   // 托管中（A-7d）也不算
 		if (XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }
@@ -286,76 +285,6 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 
 	// 亚当还能孕育（C-4）：开局那一个生过之后的机会，只提醒、攒着不过期
 	if (World.AdamChildrenBorn > 0 && World.AdamOffers > 0) { Out.Add(Make(TEXT("AdamOffer"), FString(), World.AdamOffers)); }
-
-	// 预兆（时·时隙低语·未来之影，C-1f）：有主角就一直有，只提醒
-	if (XWProtagonist::FindProtagonist(World).IsSet())
-	{
-		auto Omen = [&Out](const FString& Text, int32 Tile)
-		{
-			FPlayerEvent E = Make(TEXT("Omen"), Text);
-			E.Tile = Tile;
-			Out.Add(MoveTemp(E));
-		};
-		auto At = [&World](int32 Tile)
-		{
-			const FHexOffset O = World.GetGrid().ToOffset(Tile);
-			return FString::Printf(TEXT("[%d, %d]"), O.Col, O.Row);
-		};
-
-		// ① 巢穴：转入袭击、2 回合内要放怪、离犹格的城或人 10 格以内
-		TArray<int32> Mine;
-		for (FCityHandle H : Cities) { if (const FCity* C = World.GetCities().Find(H)) { Mine.Add(C->CenterTile); } }
-		for (FPersonHandle H : CivData->People) { if (const FPerson* P = World.GetEntities().FindPerson(H); P && P->IsOnMap()) { Mine.Add(P->TileIndex); } }
-		for (const FMonsterNest& Nest : World.MonsterNests)
-		{
-			if (!Nest.bRaiding || Nest.LastSpawnTurn == INDEX_NONE) { continue; }
-			const int32 Left = FMath::Max(1, World.MonsterParams.RaidSpawnInterval) - (Turn - Nest.LastSpawnTurn);
-			if (Left > 2) { continue; }
-			if (!Mine.ContainsByPredicate([&World, &Nest](int32 T) { return World.GetGrid().GetDistance(T, Nest.Tile) <= 10; })) { continue; }
-			Omen(XWText::Fmt(TEXT("Event.NestSoon"), TEXT("At"), FText::FromString(At(Nest.Tile)), TEXT("Turns"), XWText::Int(FMath::Max(1, Left))), Nest.Tile);
-		}
-
-		// ② 交战：有犹格的人在的区域，每个敌人下一手多半打谁
-		for (const FBattleZone& Zone : World.BattleZones)
-		{
-			if (!Zone.Order.ContainsByPredicate([&World, Civ](FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return P && P->Civilization == Civ; })) { continue; }
-			for (FPersonHandle Enemy : Zone.Order)
-			{
-				const FPerson* E = World.GetEntities().FindPerson(Enemy);
-				if (!E || E->Civilization == Civ) { continue; }
-				const FPersonHandle Target = XWRules::PredictAttackTarget(World, Enemy);
-				const FPerson* T = World.GetEntities().FindPerson(Target);
-				if (!T || T->Civilization != Civ) { continue; }
-				Omen(XWText::Fmt(TEXT("Event.NextTarget"), TEXT("Enemy"), FText::FromString(E->Name), TEXT("Target"), FText::FromString(T->Name)), T->TileIndex);
-			}
-		}
-
-		// ③ 外神：2 回合内降临
-		{
-			const float Threshold = FMath::Max(World.ClamorParams.Threshold, KINDA_SMALL_NUMBER);
-			const float Speed = World.OuterGodParams.BaseApproachPerTurn * (1.0f + World.OuterGodParams.ClamorApproachScale * FMath::Max(0.0f, World.Clamor.GetLevel() / Threshold));
-			TArray<FGodHandle> Gods;
-			World.GetGods().GetAllGods(Gods);
-			for (FGodHandle G : Gods)
-			{
-				const FGod* God = World.GetGods().Find(G);
-				if (!God || God->Presence != EGodPresence::Beyond || !God->IsAlive() || Speed <= 0.0f) { continue; }
-				const int32 Left = FMath::Max(1, FMath::CeilToInt((God->GetPantheonDistance() - World.OuterGodParams.ArrivalDistance) / Speed));
-				if (Left <= 2) { Omen(XWText::Fmt(TEXT("Event.OuterGod"), TEXT("God"), FText::FromString(God->Name), TEXT("Turns"), XWText::Int(Left)), INDEX_NONE); }
-			}
-		}
-
-		// ④ 谁在打我们的主意：交战、戒备，或关系值 ≤ −30
-		for (FCivilizationHandle Other : Civs)
-		{
-			if (Other == Civ || !World.GetEntities().FindCivilization(Other)) { continue; }
-			const EDiplomaticState State = XWRelations::GetState(World, Other, Civ);
-			const float Opinion = XWDiplomacy::GetOpinion(World, Other, Civ);
-			if (State == EDiplomaticState::Peace && Opinion > -30.0f) { continue; }
-			Omen(XWText::Fmt(TEXT("Event.Hostile"), TEXT("Civ"), FText::FromString(World.GetEntities().FindCivilization(Other)->Name),
-				TEXT("State"), FText::FromString(State == EDiplomaticState::Peace ? FString(XWText::Ptr(TEXT("Enum.OpinionLevel.Hostile"))) : FString(GetDiplomaticStateName(State))), TEXT("Opinion"), XWText::Signed(Opinion)), INDEX_NONE);
-		}
-	}
 
 	// 先不管的、已派人去救的：降成提醒（B-d）
 	for (FPlayerEvent& E : Out)

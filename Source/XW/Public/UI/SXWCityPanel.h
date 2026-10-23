@@ -50,9 +50,6 @@ struct FXWCityPanelEntry
 	bool bAim = false;
 	/** 不空 = 点了先弹确认框，这是框里的话（杀光 / 迁徙，A-8e） */
 	FString Confirm;
-	/** 主角能力选目标（C-1d，借用选格模式）：Command 是「用能力」；bAnyTile = 全图任意一格都能点 */
-	FName Ability;
-	bool bAnyTile = false;
 	/** 请亚当孕育（C-4）：点了弹选人卡 */
 	bool bAdamPicker = false;
 	/** 点了选中这个人、打开人物面板（城里的人，玩家介入 E-6a） */

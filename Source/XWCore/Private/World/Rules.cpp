@@ -1389,7 +1389,7 @@ namespace
 	/** 这个人对这个文明是不是敌对的：怪物、失控者、交战国的人 */
 	bool IsHostileTo(const FXWWorld& World, FCivilizationHandle CivHandle, const FPerson& O)
 	{
-		return O.IsMonster() || O.bRogue || (O.Civilization.IsSet() && XWRelations::IsAtWar(World.GetEntities(), CivHandle, O.Civilization));
+		return O.IsMonster() || (O.Civilization.IsSet() && XWRelations::IsAtWar(World.GetEntities(), CivHandle, O.Civilization));
 	}
 
 	/** 这个文明现在看得见的、站着的敌对的人（怪物、失控者、交战国的人）：人和他站的格 */
@@ -2432,7 +2432,7 @@ namespace
 		bool bExtraordinary = false;
 		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& O)
 		{
-			if (O.Civilization != Civ || O.bRogue || O.IsMonster() || !O.IsOnMap() || !O.IsStanding()) { return; }
+			if (O.Civilization != Civ || O.IsMonster() || !O.IsOnMap() || !O.IsStanding()) { return; }
 			if (World.GetGrid().GetDistance(O.TileIndex, EnemyTile) > 2) { return; }
 			++Have;
 			if (O.Rank != ESequenceRank::Mortal) { bExtraordinary = true; }
@@ -2740,7 +2740,7 @@ namespace
 				}
 				const FPersonHandle A = XWBattle::GetCurrentActor(World, Z);
 				const FPerson* P = World.GetEntities().FindPerson(A);
-				if (P && P->Civilization.IsSet() && !P->bRogue && !P->IsMonster() && P->IsOnMap() && P->IsStanding()
+				if (P && P->Civilization.IsSet() && !P->IsMonster() && P->IsOnMap() && P->IsStanding()
 					&& (!World.IsPlayerControlled(P->Civilization) || PlayerElites.Contains(A))) { Actor = A; }   // 玩家的普通人：等玩家（A-2）
 			}
 			if (bCityPassed) { continue; }
@@ -2896,7 +2896,7 @@ namespace
 			for (FPersonHandle H : Civ->People)   // 去救的人：在乎他的先（在乎度高的先），一样再比远近（1e-4）
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+				if (!P || !P->IsOnMap() || !P->IsStanding() || IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 				const int32 Dist = World.GetGrid().GetDistance(P->TileIndex, Tile);
 				const float Care = FMath::Max(0.0f, XWBonds::GetCare(World, H, D));
 				if (Dist > Range || Care < NearCare || (Care == NearCare && Dist >= NearDist)) { continue; }
@@ -3030,14 +3030,14 @@ namespace
 			if (D <= Range) { Targets.Add({ Site.Guardian, G->TileIndex, D, XWText::Str(TEXT("Rule.Why.Guardian")) }); }
 		}
 		const int32 Edge = (int32)XWAIRules::GetThreshold(TEXT("CityMonsterRange"));
-		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle))   // 城边的怪和失控者；进了本国领土的交战国的人（f5）
+		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle))   // 城边的怪；进了本国领土的交战国的人（f5）
 		{
 			const FPerson* M = World.GetEntities().FindPerson(T.Key);
 			if (!M || Targets.ContainsByPredicate([&T](const FExpeditionTarget& X) { return X.Enemy == T.Key; })) { continue; }
 			const int32 D = NearestCityDist(T.Value);
-			if (M->IsMonster() || M->bRogue)
+			if (M->IsMonster())
 			{
-				if (D <= Edge) { Targets.Add({ T.Key, T.Value, D, M->IsMonster() ? XWText::Str(TEXT("Rule.Why.MonsterAtCity")) : XWText::Str(TEXT("Rule.Why.MadAtCity")) }); }
+				if (D <= Edge) { Targets.Add({ T.Key, T.Value, D, XWText::Str(TEXT("Rule.Why.MonsterAtCity")) }); }
 				continue;
 			}
 			const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T.Value));
@@ -4035,7 +4035,7 @@ namespace
 			for (FPersonHandle H : People)   // 注册表序
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->bProtagonist) { continue; }
+				if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->bProtagonist) { continue; }
 				const int32 Steps = XWSpatial::GetDistance(World, P->TileIndex, City->CenterTile, Gather->Distance, Gather->Radius);
 				if (Steps == INDEX_NONE || Steps > Gather->Radius) { continue; }
 				if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWRituals::IsHost(World, H)) { continue; }
@@ -4112,7 +4112,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			// 只管本文明站在地图上的、没在交战的普通人；商人走商路、失控者 / 怪物 / 倒下的人另有规则（交战归第 f 步）
-			if (!P || !P->IsOnMap() || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != CivHandle) { continue; }
+			if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (Skip.People.Contains(H)) { continue; }   // 大模型管了的人（g2）
 			if (XWRituals::IsHost(World, H)) { continue; }   // 正在主持献祭的人不动（D-2c）
@@ -4215,7 +4215,7 @@ void GetElites(const FXWWorld& World, FCityHandle CityHandle, TArray<FPersonHand
 	Pool.RemoveAll([&World, City, King](FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		return !P || H == XWGovernor::GetGovernor(World, *City) || H == King || !P->IsStanding() || P->bRogue || P->IsMonster() || P->Civilization != City->Civilization || !XWLifeStage::IsAdult(*P);   // 未成年不算精英（2c）
+		return !P || H == XWGovernor::GetGovernor(World, *City) || H == King || !P->IsStanding() || P->IsMonster() || P->Civilization != City->Civilization || !XWLifeStage::IsAdult(*P);   // 未成年不算精英（2c）
 	});
 	Pool.Sort();
 	Algo::StableSortBy(Pool, [&World](FPersonHandle H) { return -World.GetEntities().FindPerson(H)->GetDivinityCeiling(); });
@@ -4358,7 +4358,7 @@ void RunDelegatedNow(FXWWorld& World, FPersonHandle Person)
 bool IsEliteIdle(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || !P->IsStanding() || P->bRogue || World.PersonJobs.Contains(Person)) { return false; }
+	if (!P || !P->IsStanding() || World.PersonJobs.Contains(Person)) { return false; }
 	return World.GetCities().GetCityOf(Person).IsSet();
 }
 
@@ -4389,17 +4389,6 @@ FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCiv
 	C.bFlag = OutValuation.bAccept;
 	if (C.bFlag && !XWCommand::Check(World, C).bOk) { C.bFlag = false; }   // 同意过不了检查（东西不在了等）就拒绝
 	return XWCommand::Issue(World, C);
-}
-
-FPersonHandle PredictAttackTarget(const FXWWorld& World, FPersonHandle Attacker)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Attacker);
-	if (!P || !P->IsOnMap() || !P->IsStanding()) { return FPersonHandle(); }
-	const FPersonObservation Obs = XWObserve::ObservePerson(World, Attacker);
-	const FXWCommand* Attack = PickAttack(Obs, P->TileIndex, World, Attacker);   // 和出手时挑目标同一套规矩（不带战术意图）
-	if (!Attack) { return FPersonHandle(); }
-	const FObservedPerson* Target = Obs.People.FindByPredicate([Attack](const FObservedPerson& O) { return O.Tile == Attack->Tile && O.bHostile && !O.bDowned; });
-	return Target ? Target->Handle : FPersonHandle();
 }
 
 } // namespace XWRules

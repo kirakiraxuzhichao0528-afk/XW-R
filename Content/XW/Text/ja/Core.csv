@@ -9,7 +9,7 @@ AITree.Battle.Pass,このラウンドまだ手を出しておらず手番が来�
 AITree.Battle.Retreat,立っている敵が見えていて、出征中でもない：最寄りの自国の都市へ退く（隣接していれば入城）。戦術「進攻」では退かず、「撤退」では出征中でも退く（g6a）
 AITree.Dispatch.Elites,モデルが精鋭に選んだ仕事のとおりに送り出し、昇格させる（g6b）。答えがなければ何もしない
 AITree.Dispatch.Equip,首都の蔵の装備を都市の人に配る（e5）
-AITree.Dispatch.Expedition,都市のそばの怪物、狂える者、領土に入った敵を迎え撃つ隊を送る（f4、f5）
+AITree.Dispatch.Expedition,都市のそばの怪物、領土に入った敵を迎え撃つ隊を送る（f4、f5）
 AITree.Dispatch.Explore,宝の地点の探査に人を送る（d5）
 AITree.Dispatch.FoundCity,新しい都市を築きに人を送り出す（d3）
 AITree.Dispatch.Improve,各都市から改良を建てに人を送る（d2）
@@ -38,50 +38,6 @@ AITree.Person.DoJob,仕事があれば仕事をし、終わるかできなくな
 AITree.Person.Execute,同じマスか隣に倒れた敵がいれば処刑する（隣なら先に歩み寄る、f2）
 AITree.Person.OnEnemyNear,「敵を見て退く距離」内に立っている敵が見える：近くに人が足りれば戦う。出征中の人は足りなくても進み続け（成功扱いにしない）、他の人は足りなければ仕事を置いて都市へ戻る（f1、f4）
 AITree.Person.ReturnToCity,最寄りの自国の都市へ戻る：隣接していれば入城し、そうでなければそちらへ歩く
-Ability.BadCiv,別の文明を選ぶ必要がある
-Ability.BadTile,地図上のマスを一つ選ぶ
-Ability.BadTile2,降りる先は主人公が行ったことのある、または見えている、立てるマスでなければならない
-Ability.DecisionLine,第 {Turn} ターン {Verb}：{Result}{Why}
-Ability.FailedWhy,失敗、{Reason}
-Ability.GateHome,「{Name}」は{From}から門をくぐり、「{City}」の都市の中へ戻った
-Ability.GateTile,"「{Name}」は{From}から門をくぐり、[{Col}, {Row}] に着いた"
-Ability.HeroDowned,主人公が倒れている
-Ability.Host,遡行は世界全体を差し替えるため、ゲーム層が行う（人物パネルのボタンか XW.Protagonist の遡行）
-Ability.InCity,「{City}」の都市の中
-Ability.IntelUntil,\nこの文明への情報の第 4 層（心）は第 {Turn} ターンまで
-Ability.KingMind,\n王の心の声：\n
-Ability.MemoryReason,。理由：{Reason}
-Ability.MemoryThought,。胸の内：「{Thought}」
-Ability.MemoryTurn,第 {Turn} ターン：{Did}
-Ability.MindHeader,「{Name}」· {Civ} · {Rank} · 神性 {Divinity} / {Ceiling}\n\n心の声：\n
-Ability.NeedDivinity,神性が足りない（{Cost} 必要）
-Ability.NoCiv,文明なし
-Ability.NoDecisions,最近は命令を出していない
-Ability.NoDirections,方針は定めていない
-Ability.NoGovernor,その都市には城主がいない
-Ability.NoMemories,決まりどおりに動くだけで、心の声はない
-Ability.NoTarget,その人はいない
-Ability.NoTarget2,人か、他国の都市を一つ選ぶ
-Ability.NoTarget3,見えている人か、自国の都市にいる人を選ぶ
-Ability.NoTarget4,見えていて、地図上に立っている人を選ぶ
-Ability.NoTarget5,人か、他国の都市を一つ選ぶ（その城主に問う）
-Ability.NoTarget6,他国の都市を一つ選ぶ
-Ability.NotProtagonist,ヨグ＝ソトースだけが使える
-Ability.NotVisible,今はその人が見えない
-Ability.NotYet,この能力はまだ接続されていない
-Ability.Ok,可能
-Ability.Passive,これは受動なので命令は不要
-Ability.PlansHeader,「{Civ}」· {God}を信仰 · 王「{King}」\n\n方針：
-Ability.RecentDecisions,\n最近の決定：\n
-Ability.Revealed,"[{Col}, {Row}] を中心に半径 {Radius} マスの範囲が、第 {Turn} ターンまで見える（視線と高低差は無視）"
-Ability.Sealed,「{Name}」は門と門の間に閉じ込められ、第 {Turn} ターンの後に解き放たれる
-Ability.Self,自分を閉じ込めることはできない
-Ability.Succeeded,成功
-Ability.ThatIsUs,← われら
-Ability.TowardLine,「{Civ}」{State} · 関係値 {Opinion}（{Level}）{Us}
-Ability.TowardOthers,\n\n各国への態度：\n
-Ability.Unknown,この文明とはまだ出会っていない
-Ability.UnknownAbility,その能力はない
 Boost.BuildBuildings,{Target}を {Count} 棟建てる
 Boost.BuildDistricts,{Target}を {Count} 箇所建てる
 Boost.HoldDivinity,誰かの体内に {Count} の神性を宿す
@@ -190,10 +146,6 @@ Deal.ReceiveValue,{Item}を受け取る：価値 {Value}
 Deal.RemoveItems,{Items} を外せば成立
 Deal.Short,受け取り {Received}、渡し {Given}、あと {Short} 足りない（基準 {Required}、関係値 {Opinion}）
 Deal.Strategic,戦略資源 {Name} ×{Amount}
-Event.Hostile,「{Civ}」はこちらに{State}（関係値 {Opinion}）
-Event.NestSoon,{At} の巣が {Turns} ターン以内に怪物を放つ
-Event.NextTarget,「{Enemy}」の次の一手はおそらく「{Target}」を狙う
-Event.OuterGod,外なる神「{God}」は約 {Turns} ターン後に降り立つ
 Event.Preached,「{Civ}」の「{Name}」が「{City}」に向かっている
 Item.Equipment,{Name}（{Tier}）
 Affix.TakenAll.Text,受けるすべてのダメージ −6%
@@ -270,7 +222,6 @@ Oracle.ReqNestMother,倒れた巣母を一体捧げる
 Oracle.ReqOffer,鎮め物を一つ奉納する
 Oracle.ReqOwn,自国の人を一人捧げる
 Oracle.RewardAdam,アダムがもう {Count} 回産む
-Oracle.RewardCooldowns,主人公の能力のクールダウンが消える
 Oracle.RewardDivinity,国庫の神性 +{Amount}
 Oracle.RewardResearch,研究中の節点がそれぞれ {Percent}% 進む
 Oracle.Sent,「{Card}」：{Requirement}、{Days} ターン以内（第 {Turn} ターンまで）{Words}
@@ -453,7 +404,6 @@ Rule.Why.ImproveGoNoGain,"[{Col}, {Row}] に{Improvement}を建てに行く{Work
 Rule.Why.ImproveHere,{Improvement}を建てる
 Rule.Why.Intruder,領土に入った敵を迎え撃つ
 Rule.Why.LetUnbelieverConvert,すでに信仰を持っているので、信仰のない人に帰依してもらう
-Rule.Why.MadAtCity,都市のそばの狂える者を迎え撃つ
 Rule.Why.Migrate,過半数なので移住させる
 Rule.Why.MonsterAtCity,都市のそばの怪物を迎え撃つ
 Rule.Why.MoveToShoot,敵に届く場所まで歩く

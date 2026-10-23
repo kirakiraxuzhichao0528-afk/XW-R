@@ -47,22 +47,6 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 	//      ⚠️ 于是临时替身整个删掉：**现在只有一个数**。
 	Stats.Troops = FMath::Min(Person.GetHeldDivinity(), Stats.MaxHealth);
 
-	// --- ⭐⭐ **失控者：攻 ×1.5，防 ×0.5**（2026-09-06 用户定）---
-	//
-	//   ⚠️⚠️ 注意方向：**攻是涨的**，不是跌的。
-	//      ⭐ 失控不是"变弱"，是**变成一头更危险、更脆的东西** ——
-	//         他打得更狠，也更容易被打死。
-	//      ⚠️ 我最初写成攻防都打对折，⭐ 那读起来像"失控 = 战斗力下降"，
-	//         把这个机制的味道完全弄反了。
-	//
-	//   ⏳ 另一半（**无差别攻击附近的人**）在 M7.3 —— 那是个行为，不是面板。
-	if (Person.bRogue)
-	{
-		Stats.Attack *= Params.RogueAttackMultiplier;
-		Stats.Defense *= Params.RogueDefenseMultiplier;
-	}
-
-
 	// --- ⭐ **神话形态：数据增幅 ×1.5**（M7.3，2026-09-06 用户定）---
 	//
 	//   > 「神话形态的战斗效果，可以先改成**数据增幅 大概 1.5 倍**吧，占位用」

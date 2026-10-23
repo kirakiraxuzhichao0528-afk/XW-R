@@ -13,15 +13,7 @@ Enum.EAITreeNodeType.Decision,决策
 Enum.EAITreeNodeType.Selector,选择
 Enum.EAITreeNodeType.Sequence,依次
 
-Enum.EAbilityDomain.Default,未知
-Enum.EAbilityDomain.Gate,门
-Enum.EAbilityDomain.Know,知
-Enum.EAbilityDomain.Time,时
 
-Enum.EAbilityKind.Active,主动
-Enum.EAbilityKind.Default,未知
-Enum.EAbilityKind.OnDeath,死亡时
-Enum.EAbilityKind.Passive,被动
 
 Enum.EAdjacencySource.AnyDistrict,区域
 Enum.EAdjacencySource.CityCenterDistrict,内城
@@ -193,7 +185,6 @@ Enum.EChronicleKind.OracleFulfilled,神谕完成
 Enum.EChronicleKind.PeaceMade,议和
 Enum.EChronicleKind.Preached,传教
 Enum.EChronicleKind.Promoted,晋升
-Enum.EChronicleKind.ProtagonistReturned,门后归来
 Enum.EChronicleKind.WarDeclared,宣战
 Enum.EChronicleKind.WonderBuilt,构筑神迹建成
 
@@ -280,7 +271,6 @@ Enum.ECommandVerb.TileAction,地块动作
 Enum.ECommandVerb.Trial,神迹闯关
 Enum.ECommandVerb.Unequip,脱装备
 Enum.ECommandVerb.UnslotSkill,卸术式
-Enum.ECommandVerb.UseAbility,用能力
 Enum.ECommandVerb.WorkTile,耕这一格
 Enum.ECommandVerb.AnswerBargain,答复条件
 Enum.ECommandVerb.ArrangeMarriage,赐婚
@@ -458,7 +448,6 @@ Enum.EFallenActionResult.NoAttacksLeft,本回合次数用完了
 Enum.EFallenActionResult.NoCity,没有能送回的城（没文明，信的神也没文明）
 Enum.EFallenActionResult.NoFallen,没有这个人
 Enum.EFallenActionResult.NotDowned,他没倒下
-Enum.EFallenActionResult.NotEnoughAppeasement,首都库里够格的安抚物不够
 Enum.EFallenActionResult.NotFriendly,只能救同一边的人
 Enum.EFallenActionResult.NotHostile,处决只能对敌对者
 Enum.EFallenActionResult.NotOnMap,动手的人要站在地图上
@@ -625,7 +614,6 @@ Enum.EOracleRequirement.SacrificeOwn,献本国的人
 
 Enum.EOracleReward.AdamChild,亚当孕育
 Enum.EOracleReward.Default,未知
-Enum.EOracleReward.ProtagonistCooldowns,主角冷却清零
 Enum.EOracleReward.ResearchPush,在研推进
 Enum.EOracleReward.TreasuryDivinity,国库神性
 
@@ -674,7 +662,7 @@ Enum.EPreachResult.Incapacitated,倒下了
 Enum.EPreachResult.NoCity,没有这座城
 Enum.EPreachResult.NoPerson,没有这个人
 Enum.EPreachResult.NotAdjacent,要站在城周围一格
-Enum.EPreachResult.NotEligible,怪物、失控者、没文明或没信仰的人不能传教
+Enum.EPreachResult.NotEligible,怪物、没文明或没信仰的人不能传教
 Enum.EPreachResult.NotOnMap,要站在地图上
 Enum.EPreachResult.NotUnlocked,文明还没解开「秘传」
 Enum.EPreachResult.Ok,开始传教
@@ -754,7 +742,6 @@ Enum.ERitualVictim.Appeasement,安抚物
 Enum.ERitualVictim.Default,未知
 Enum.ERitualVictim.DownedEnemy,倒下的敌人
 Enum.ERitualVictim.DownedMonster,倒下的怪物
-Enum.ERitualVictim.DownedRogue,倒下的失控者
 Enum.ERitualVictim.DownedUnaffiliated,倒下的无归属的人
 Enum.ERitualVictim.Equipment,装备
 Enum.ERitualVictim.OwnPerson,本国的人
@@ -934,7 +921,6 @@ Enum.EWorldEventKind.ProjectDelivered,项目交付
 Enum.EWorldEventKind.Promoted,晋升
 Enum.EWorldEventKind.Rescued,被救
 Enum.EWorldEventKind.ResearchDone,研究完成
-Enum.EWorldEventKind.RogueSpawned,冒出失控者
 Enum.EWorldEventKind.Sheltered,收留入籍
 Enum.EWorldEventKind.PreachStarted,开始传教
 Enum.EWorldEventKind.CityChangedHands,城易主

@@ -129,9 +129,7 @@ namespace XWSaveFile
 	 */
 	XW_API bool Load(const FString& Path, FXWWorld& OutWorld, FXWSaveSummary& OutSummary);
 
-	/** 同 Save / Load，但只在内存里（回合开头的快照，逆流之门·此刻重来用，C-1h）。What = 日志里怎么称呼它 */
-	XW_API bool SaveToBytes(TArray<uint8>& OutBytes, FXWWorld& World, const FXWNewGameConfig& Config,
-		const TArray<FXWNoticeRecord>& NoticeLog, const FXWStoryProgress& Story);
+	/** 同 Load，但从内存读。What = 日志里怎么称呼它 */
 	XW_API bool LoadFromBytes(const TArray<uint8>& Bytes, const FString& What, FXWWorld& OutWorld, FXWSaveSummary& OutSummary);
 
 	/**

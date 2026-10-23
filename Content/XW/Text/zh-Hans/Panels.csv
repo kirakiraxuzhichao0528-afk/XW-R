@@ -59,7 +59,6 @@ CityPanel.Engaged,交战中
 CityPanel.EquipTarget,→ {Name}（{Slot}现在：{Worn}）
 CityPanel.EquipTo,给…穿上
 CityPanel.Exploring,（{Name}在探）
-CityPanel.Group.Abilities,犹格·索托斯的能力
 CityPanel.Group.Adam,亚当
 CityPanel.Group.Blueprints,图纸队列
 CityPanel.Group.Building,建筑
@@ -71,7 +70,6 @@ CityPanel.Group.Queue,在建
 CityPanel.Group.Repair,修复
 CityPanel.Group.Starve,饿肚子：选一个人饿死
 CityPanel.Group.Strike,出手
-CityPanel.Group.Teleport,门·万界之门·咫尺天涯
 CityPanel.Group.Unrest,信仰动荡
 CityPanel.Group.Vault.Appeasement,安抚物
 CityPanel.Group.Vault.Empty,库
@@ -145,7 +143,6 @@ CityPanel.TagAdamChild,（亚当之子）
 CityPanel.TagNextHit,（下一个挨打）
 CityPanel.TagProtagonist,（犹格·索托斯）
 CityPanel.TagShooting,（出手）
-CityPanel.Teleport,{Name} ——传送出去
 CityPanel.Treasury,国库：金币 {Gold} · 信仰 {Faith}
 CityPanel.Turns,{Turns} 回合
 CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 回合；拖着不到期，但全部产出 × {Multiplier}、本城的人对本国认同每年 −{Identity}
@@ -334,8 +331,6 @@ OraclePanel.Victims,能献的
 OraclePanel.VoidRule,主持者走开或交战、祭品被救走或不在了、供品不在库里、国库付不起，仪式就作废，已花的不退
 OraclePanel.WithLuxury," · 带奇珍 {Count} 份"
 
-PersonPanel.Abilities,能力
-PersonPanel.AbilityStep,在 {Step} 做
 PersonPanel.AdamChild,亚当之子
 PersonPanel.Attack,攻击
 PersonPanel.AttackHint,左键点朱砂范围里的敌人或敌城（右键或 Esc 取消）；不按按钮时右键点敌人直接打
@@ -343,10 +338,6 @@ PersonPanel.CancelDelegate,取消托管
 PersonPanel.Choose,换…
 PersonPanel.ChooseGear,换{Slot}：首都库里的装备
 PersonPanel.ChooseSkill,装进{Slot}：本国解开过的术式
-PersonPanel.Cooldown,冷却 {Turns}
-PersonPanel.CooldownLeft,还要冷却 {Turns} 回合
-PersonPanel.CostClamor,响动 {Amount}
-PersonPanel.CostDivinity,神性 {Amount}
 PersonPanel.Delegate,托管：{Job}
 PersonPanel.Delegated,托管中：{Job}
 PersonPanel.Downed,倒下
@@ -373,7 +364,6 @@ PersonPanel.NoMoveLeft,这回合移动力用完了
 PersonPanel.NoOtherSkill,（还没有别的能装）
 PersonPanel.NotOnMap,不在地图上
 PersonPanel.Pass,空过
-PersonPanel.Passive,常驻
 PersonPanel.Personality,性格 {Type} 型 · 主导 {Dominant}
 PersonPanel.Crafts,技艺：{List}
 PersonPanel.Adept,熟手
@@ -390,9 +380,7 @@ PersonPanel.PreachResume,（已传 {Turns} 回合，接着算）
 PersonPanel.PreachTo,传教：{City}…
 PersonPanel.Preaching,传教中：对「{City}」 已 {Done} / {Turns} 回合
 PersonPanel.Promote,晋升…
-PersonPanel.Ready,能用
 PersonPanel.ResumePreachTo,继续传教：{City}…
-PersonPanel.Returned,已归来 {Count} 次，下次响动 +{Clamor}
 PersonPanel.SentenceEnd,。
 PersonPanel.SkillGrade,{Skill}（{Grade}）
 PersonPanel.SkillSlot,槽 {Slot} {Skill}
@@ -570,7 +558,7 @@ PersonPanel.RelLabelOff,不再是{Kind}
 CityPanel.TabMorale,民心
 CityPanel.Group.LowestMorale,心气最低的人
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立场 {Stances} · 心境 {Moods}
-CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非食物产出 ×{NonFood} · 人口增长 ×{Growth} · 失控几率 {Rogue}% · 认同每年 {Identity}
+CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非食物产出 ×{NonFood} · 人口增长 ×{Growth} · 认同每年 {Identity}
 CityPanel.MoraleAmenitiesHead,设施来源（每年给市民喜悦）
 CityPanel.MoraleAmenities,奇珍 {Luxuries} · 建筑与教义 {Buildings} · 投射 {Ranged} · 神迹 {Landmarks} · 祈愿 {Rituals}
 CityPanel.MoraleJoy,合计 {Total} ÷ 需要 {Required} → 每年每人喜悦 +{Joy}

@@ -31,7 +31,6 @@ const TCHAR* GetRitualVictimName(ERitualVictim Kind)
 	switch (Kind)
 	{
 	case ERitualVictim::DownedEnemy:        return XWText::Ptr(TEXT("Enum.ERitualVictim.DownedEnemy"));
-	case ERitualVictim::DownedRogue:        return XWText::Ptr(TEXT("Enum.ERitualVictim.DownedRogue"));
 	case ERitualVictim::DownedMonster:      return XWText::Ptr(TEXT("Enum.ERitualVictim.DownedMonster"));
 	case ERitualVictim::DownedUnaffiliated: return XWText::Ptr(TEXT("Enum.ERitualVictim.DownedUnaffiliated"));
 	case ERitualVictim::OwnPerson:          return XWText::Ptr(TEXT("Enum.ERitualVictim.OwnPerson"));
@@ -47,7 +46,6 @@ const TCHAR* GetRitualVictimId(ERitualVictim Value)
 	switch (Value)
 	{
 	case ERitualVictim::DownedEnemy: return TEXT("DownedEnemy");
-	case ERitualVictim::DownedRogue: return TEXT("DownedRogue");
 	case ERitualVictim::DownedMonster: return TEXT("DownedMonster");
 	case ERitualVictim::DownedUnaffiliated: return TEXT("DownedUnaffiliated");
 	case ERitualVictim::OwnPerson: return TEXT("OwnPerson");
@@ -319,7 +317,6 @@ ERitualVictim ClassifyVictim(const FXWWorld& World, FCivilizationHandle Civ, FPe
 	if (P->Civilization == Civ && Civ.IsSet()) { return ERitualVictim::OwnPerson; }
 	if (!P->IsOnMap() || !P->IsIncapacitated()) { return ERitualVictim::Num; }   // 别人只能献倒下的
 	if (P->IsMonster()) { return ERitualVictim::DownedMonster; }
-	if (P->bRogue) { return ERitualVictim::DownedRogue; }
 	if (!P->Civilization.IsSet()) { return ERitualVictim::DownedUnaffiliated; }
 	return ERitualVictim::DownedEnemy;
 }
@@ -402,7 +399,7 @@ void GatherCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FCit
 			for (FPersonHandle HostHandle : World.GetOccupancy().GetPeopleAt(T))
 			{
 				const FPerson* H = World.GetEntities().FindPerson(HostHandle);
-				if (HostHandle == VictimHandle || !H || H->Civilization != CivHandle || !H->IsStanding() || H->bRogue || H->IsMonster()) { continue; }
+				if (HostHandle == VictimHandle || !H || H->Civilization != CivHandle || !H->IsStanding() || H->IsMonster()) { continue; }
 				if (GetDeciderCity(World, HostHandle) != Decider || IsHost(World, HostHandle)) { continue; }
 				for (const FRitualDef* D : Open)
 				{
@@ -682,7 +679,7 @@ void TickGroundLoot(FXWWorld& World)
 		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Pile.Tile))   // 谁先站上去归谁（同一格按占格顺序）
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->IsMonster() || P->bRogue || !P->IsStanding()) { continue; }
+			if (!P || P->IsMonster() || !P->IsStanding()) { continue; }
 			Civ = World.GetEntities().FindCivilization(P->Civilization);
 			if (Civ) { Finder = P->Name; break; }
 		}

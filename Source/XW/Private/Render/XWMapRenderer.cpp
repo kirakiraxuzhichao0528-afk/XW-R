@@ -1256,7 +1256,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 				//   ⚠️ 尺寸从 0.25 / 0.5 提到 0.6 / 0.9（2026-09-21）：
 				//      ⭐ 格子半径 115、KayKit 层高 100，25 uu 的锥子俯视下就是个点。
 				Put(PersonMarkers, Person.TileIndex,
-					Ground(Person.TileIndex), Person.bRogue ? 0.9f : 0.6f);
+					Ground(Person.TileIndex), 0.6f);
 			});
 	}
 

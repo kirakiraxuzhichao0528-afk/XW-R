@@ -21,7 +21,7 @@ struct FXWCommand;
  */
 
 /** 祭品是哪一类 */
-enum class ERitualVictim : uint8 { DownedEnemy = 0, DownedRogue, DownedMonster, DownedUnaffiliated, OwnPerson, Appeasement, Equipment, Num };
+enum class ERitualVictim : uint8 { DownedEnemy = 0, DownedMonster, DownedUnaffiliated, OwnPerson, Appeasement, Equipment, Num };
 
 /** 仪式完成时给什么 */
 enum class ERitualReward : uint8 { Treasury = 0, Prayer, Num };

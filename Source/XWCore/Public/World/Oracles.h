@@ -35,7 +35,6 @@ enum class EOracleReward : uint8
 	TreasuryDivinity = 0,   // 国库神性 + 数
 	ResearchPush,           // 每个在研节点推进 数（占实际花费的比例）
 	AdamChild,              // 亚当多孕育 数 次（只给犹格文明）
-	ProtagonistCooldowns,   // 主角能力冷却清零（只给犹格文明）
 	Num
 };
 

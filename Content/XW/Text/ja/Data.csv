@@ -403,8 +403,6 @@ PlayerEvents.Promote.Name,昇格できる
 PlayerEvents.Promote.Text,「{Subject}」が昇格できるようになった
 PlayerEvents.Method.Name,方略か聖訓を選べる
 PlayerEvents.Method.Text,空いている方略・聖訓の組がある
-PlayerEvents.Omen.Name,予兆
-PlayerEvents.Omen.Text,予兆：{Subject}
 PlayerEvents.AdamOffer.Name,アダムがまた産める
 PlayerEvents.AdamOffer.Text,アダムはあなたのためにもう一人産める（残り {Count} 回）
 UnlockTexts.ClearWoods.Name,森の伐採
@@ -467,24 +465,6 @@ LeaderLines.Reply.Accept.Any.1.Text,よろしい。{Civ}は覚えておこう。
 LeaderLines.Reply.Accept.Any.2.Text,賢明な選択だ。
 LeaderLines.Reply.Reject.Any.1.Text,残念だ。いずれわかる。
 LeaderLines.Reply.Reject.Any.2.Text,好きにするがいい。
-ProtagonistAbilities.Ability.MindSight.Name,心淵洞照・万念無隠
-ProtagonistAbilities.Ability.MindSight.Text,人に（見えている人か自国の人）：最近の心の声と最近の決定いくつか。文明に（出会った他国の都市を選ぶ）：情報の第 4 層（心）を Turns ターン得て、王の方針、各国との関係、王の心の声を見る
-ProtagonistAbilities.Ability.SkyEye.Name,天穹之瞳・迷霧尽褪
-ProtagonistAbilities.Ability.SkyEye.Text,地図上の好きなマスを選ぶ：そこを中心に半径 Radius のマスが Turns ターンの間見える（視線と高低差は無視）
-ProtagonistAbilities.Ability.OneMind.Name,帰一之心・万囈不侵
-ProtagonistAbilities.Ability.OneMind.Text,外なる神の譫言も彼を揺るがせない：布教でも受動的な布教でも信仰は変わらず、都市で狂える者が生まれるときも選ばれず、半ば狂うこともない
-ProtagonistAbilities.Ability.Omen.Name,時隙低語・未来之影
-ProtagonistAbilities.Ability.Omen.Text,通知欄の「予兆」：ヨグから 10 マス以内で 2 ターン以内に怪物を放つ巣、交戦中に敵が次に狙いそうな相手、2 ターン以内に降り立つ外なる神、こちらと交戦 / 警戒 / 敵視の関係にある文明
-ProtagonistAbilities.Ability.Rewind.Name,逆流之門・此刻重来
-ProtagonistAbilities.Ability.Rewind.Text,世界全体をこのターンの始め（プレイヤーの手番が始まった時点のスナップショット）へ戻し、このターンをやり直す。いつでも使え、神性を Divinity ×（1 + 直近 Turns ターンに使った回数）消費する。クールダウン、このターンに溜まった「主人公」の喧騒、巻き戻した回数、主人公がこのターンに使った神性は戻らない
-ProtagonistAbilities.Ability.Gate.Name,万界之門・咫尺天涯
-ProtagonistAbilities.Ability.Gate.Text,二か所にそれぞれ門を開く：見えている誰か（味方、他国の人、怪物、倒れた人、または自国の都市にいる人）を、主人公が行ったことのあるか見えている、人が立てるマスへ送る（高低差は無視）。自国の内郭へ送ると入城になる（倒れた人は救出扱い）。Clamor は送るのが自国の人でないときだけ加わる
-ProtagonistAbilities.Ability.Seal.Name,門隙之獄・逐出此界
-ProtagonistAbilities.Ability.Seal.Text,見えている一人（主人公以外、味方でもよい）を Turns ターンの間、門と門の狭間に閉じ込める：地図上にいなくなり、行動もできず攻撃も受けず、倒れた人の残りターンも止まる。期限が来ると元のマスへ戻す。埋まっていれば最も近い空きマス（5 周以内）へ、どこもなければもう 1 ターン閉じ込める
-ProtagonistAbilities.Ability.Everywhere.Name,全在之身・無所不至
-ProtagonistAbilities.Ability.Everywhere.Text,都市を出ていても在任の城主のまま：城主のボーナスはそのまま、寝返りの投票でも城主の票はそのまま数え、都市の命令も引き続き彼が下す（他の城主は都市を出ると在任とみなされない）
-ProtagonistAbilities.Ability.Return.Name,門後帰来・不滅之鍵
-ProtagonistAbilities.Ability.Return.Text,死んだ瞬間に首都へ戻る（プレイヤーからは次のターンの始めに首都に現れたように見える）。神性は満タンになり、装備・術式・序列はそのまま、王も替わらない。回数制限なし、n 回目には Clamor × n の喧騒が加わる
 Oracles.Oracle.Tutorial.Offering.Name,最初の供物
 Oracles.Oracle.Tutorial.Offering.Words,汝らが隠した結晶を我に差し出せ。
 Oracles.Oracle.Tutorial.Monster.Name,荒野の血

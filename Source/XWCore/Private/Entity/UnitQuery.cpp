@@ -41,10 +41,6 @@ bool Matches(const FPerson& Person, const FUnitFilter& Filter)
 		return false;
 	}
 
-	if (Filter.bRogueOnly && !Person.bRogue)
-	{
-		return false;
-	}
 
 	return true;
 }

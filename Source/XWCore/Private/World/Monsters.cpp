@@ -297,7 +297,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 
 	// --- 掉落：击杀者有文明才掉（失控者、没文明的人、没有击杀者都不掉）---
 	const FPerson* By = World.GetEntities().FindPerson(Killer);
-	FCivilization* Civ = By && !By->bRogue ? World.GetEntities().FindCivilization(By->Civilization) : nullptr;
+	FCivilization* Civ = By ? World.GetEntities().FindCivilization(By->Civilization) : nullptr;
 	const FMonsterDropDef* Drop = Def ? FindDrop(Def->Tier) : nullptr;
 
 	// 巢母死了 = 清巢（d4-d）：巢穴消失，已放出的怪变成自由的；击杀者文明拿双倍掉落 + 金币
@@ -541,7 +541,7 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 	if (TryAttack(World, Self)) { return true; }
 
 	// ② 追击半径内有目标：走到旁边再打
-	const int32 Radius = World.CombatParams.RogueChaseRadius;
+	const int32 Radius = World.CombatParams.MonsterChaseRadius;
 	TArray<int32> Targets;
 	GatherTargets(World, Self, Radius, Targets);
 	if (Targets.Num() > 0 && WalkToward(World, Self, Targets, /*bAdjacent*/ true))

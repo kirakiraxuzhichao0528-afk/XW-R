@@ -445,7 +445,7 @@ namespace
 		void ListFoundCity()
 		{
 			// 有文明、站在领土外才相关
-			if (!P.Civilization.IsSet() || P.bRogue || P.IsMonster() || World.GetCities().GetTileOwner(MyTile()).IsSet()) { return; }
+			if (!P.Civilization.IsSet() || P.IsMonster() || World.GetCities().GetTileOwner(MyTile()).IsSet()) { return; }
 			FTry T;
 			Try(Make(ECommandVerb::FoundCity), T);
 			Close(ECommandVerb::FoundCity, T, TEXT(""), TEXT(""));
@@ -985,7 +985,6 @@ namespace
 		case EWorldEventKind::Executed:
 		case EWorldEventKind::CityAttacked:
 		case EWorldEventKind::ImprovementPillaged:
-		case EWorldEventKind::RogueSpawned:
 			return true;
 		default:
 			return false;

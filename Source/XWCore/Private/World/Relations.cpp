@@ -18,7 +18,6 @@ namespace
 	bool ResolveWithoutRelations(const FPerson& A, const FPerson& B, bool& bOutHostile)
 	{
 		if (A.IsMonster() || B.IsMonster()) { bOutHostile = !(A.IsMonster() && B.IsMonster()); return true; }
-		if (A.bRogue || B.bRogue) { bOutHostile = true; return true; }
 		if (A.Civilization.IsSet() && B.Civilization.IsSet())
 		{
 			if (A.Civilization == B.Civilization) { bOutHostile = false; return true; }

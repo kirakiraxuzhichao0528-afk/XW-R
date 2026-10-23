@@ -287,8 +287,6 @@ struct FPerson
 	//    一个人可以「在城里失控」，也可以「在地图上失控」——
 	//    它与他此刻在做什么是正交的，所以必须是独立的标志位。
 
-	/** 是否已失控。失控者会持续向周围外泄神性 */
-	bool bRogue = false;
 
 	// --- 中立怪物（ER-6-11d d4-a，`World/Monsters.h`）---
 
@@ -566,11 +564,7 @@ struct FPerson
 	 * ```
 	 * 正常   能交流
 	 * 半疯   ⭐ 能交流，但疯狂偏执     ← 载体是 LLM 人格（⏳ M10）
-	 * 失控   ⚠️ 不再是容器，只会外泄   ← 数值（bRogue）
 	 * ```
-	 *
-	 * ⚠️⚠️ 它与 `bRogue` **是两回事**，别合并：失控是全有全无的数值状态，
-	 *    ⭐ 半疯是"还能说话，只是说的话不对劲"。
 	 *
 	 * ⏳ 在 M10 接上之前，这个标记**没有任何机械后果** ——
 	 *    ⚠️ 所以它必须**在面板上看得见**，否则就是个埋雷。
@@ -751,7 +745,6 @@ struct FPerson
 		Ar << Person.ReasonRecoveryRate;
 		Ar << Person.CurrentReason;
 		Ar << Person.BoundReason;
-		Ar << Person.bRogue;
 		Ar << Person.PathwayHistory;
 
 		uint8 StateRaw = (uint8)Person.State;

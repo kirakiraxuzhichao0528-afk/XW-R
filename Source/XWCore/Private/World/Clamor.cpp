@@ -67,18 +67,6 @@ static float ComputePantheonClamor(const FXWWorld& World, const FClamorParams& P
 }
 
 /** ⭐ 失控者 —— 系统 B 已经在跑 */
-static float ComputeRogueClamor(const FXWWorld& World, const FClamorParams& Params)
-{
-	int32 Count = 0;
-	World.GetEntities().ForEachPerson(
-		[&Count](FPersonHandle, const FPerson& Person)
-		{
-			if (Person.bRogue) { ++Count; }
-		});
-
-	return Count * Params.PerRogue;
-}
-
 /** ⭐ 准神 —— M6.5 起真的有人能当了 */
 static float ComputeQuasiGodClamor(const FXWWorld& World, const FClamorParams& Params)
 {
@@ -106,7 +94,6 @@ void TickClamor(FXWWorld& World)
 	//         增量维护要在十几处埋加减，⚠️ 漏一处就是永久偏差，而且不报错。
 	float* By = Clamor.BySource;
 	By[(int32)EClamorSource::Pantheon]        = ComputePantheonClamor(World, Params);
-	By[(int32)EClamorSource::Rogue]           = ComputeRogueClamor(World, Params);
 	By[(int32)EClamorSource::QuasiGods]      = ComputeQuasiGodClamor(World, Params);
 
 	// ⭐⭐ 动用神力 = **准神展开神话形态** + **打架**（M6.5 / M7.3）。
@@ -125,8 +112,6 @@ void TickClamor(FXWWorld& World)
 	World.PendingCombatClamor = 0.0f;
 	By[(int32)EClamorSource::Story] = World.PendingStoryClamor;   // 剧情的后果（A-3g），同样是流量
 	World.PendingStoryClamor = 0.0f;
-	By[(int32)EClamorSource::Protagonist] = World.PendingProtagonistClamor;   // 主角的能力与归来（C-1c），同样是流量
-	World.PendingProtagonistClamor = 0.0f;
 
 	// ⏳ 其余两项（神谕任务 / 献祭）的动作还不存在 —— 保持 0。
 	//    ⚠️ 别在这里写个假公式凑数：⭐ 那会让"它已经接上了"变成一句假话。

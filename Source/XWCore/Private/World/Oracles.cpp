@@ -77,7 +77,6 @@ const TCHAR* GetOracleRewardName(EOracleReward Reward)
 	case EOracleReward::TreasuryDivinity:     return XWText::Ptr(TEXT("Enum.EOracleReward.TreasuryDivinity"));
 	case EOracleReward::ResearchPush:         return XWText::Ptr(TEXT("Enum.EOracleReward.ResearchPush"));
 	case EOracleReward::AdamChild:            return XWText::Ptr(TEXT("Enum.EOracleReward.AdamChild"));
-	case EOracleReward::ProtagonistCooldowns: return XWText::Ptr(TEXT("Enum.EOracleReward.ProtagonistCooldowns"));
 	default:                                  return XWText::Ptr(TEXT("Enum.EOracleReward.Default"));
 	}
 }
@@ -90,7 +89,6 @@ const TCHAR* GetOracleRewardId(EOracleReward Value)
 	case EOracleReward::TreasuryDivinity: return TEXT("TreasuryDivinity");
 	case EOracleReward::ResearchPush: return TEXT("ResearchPush");
 	case EOracleReward::AdamChild: return TEXT("AdamChild");
-	case EOracleReward::ProtagonistCooldowns: return TEXT("ProtagonistCooldowns");
 	default: return TEXT("?");
 	}
 }
@@ -260,9 +258,6 @@ namespace
 			case EOracleReward::AdamChild:
 				if (bPlayer) { World.AdamOffers += FMath::RoundToInt(R.Amount); Parts.Add(XWText::Fmt(TEXT("Oracle.RewardAdam"), TEXT("Count"), XWText::Int(FMath::RoundToInt(R.Amount)))); }
 				break;
-			case EOracleReward::ProtagonistCooldowns:
-				if (bPlayer) { World.ProtagonistCooldowns.Empty(); Parts.Add(XWText::Str(TEXT("Oracle.RewardCooldowns"))); }
-				break;
 			default:
 				break;
 			}
@@ -337,7 +332,7 @@ namespace
 				for (FPersonHandle H : City->Citizens)
 				{
 					const FPerson* Q = World.GetEntities().FindPerson(H);
-					if (Q && H != King && !Q->bProtagonist) { Pool.Add(H); }
+					if (Q && H != King) { Pool.Add(H); }
 				}
 				FRandomStream Rand = RandFor(CivHandle, Turn, 7);
 				int32 Dead = 0;
@@ -398,7 +393,7 @@ namespace
 				{
 					if (Converted >= P.PurgeConvertsPerLevel * Level) { break; }
 					FPerson* Person = World.GetEntities().FindPerson(Q);
-					if (!Person || Person->bProtagonist || Person->MainGod != Own) { continue; }   // 门之钥不改信（C-1b）
+					if (!Person || Person->MainGod != Own) { continue; }
 					XWStances::SetBelief(World, Q, Heretic, TEXT("Purge"));   // 立场入口（重做落地 1c）
 					++Converted;
 				}
@@ -701,7 +696,6 @@ FString DescribeRewards(const FOracleDef& Def, bool bPlayer)
 		case EOracleReward::TreasuryDivinity:     Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(R.Amount))); break;
 		case EOracleReward::ResearchPush:         Parts.Add(XWText::Fmt(TEXT("Oracle.RewardResearch"), TEXT("Percent"), XWText::Num(R.Amount * 100.0f))); break;
 		case EOracleReward::AdamChild:            if (bPlayer) { Parts.Add(XWText::Fmt(TEXT("Oracle.RewardAdam"), TEXT("Count"), XWText::Int(FMath::RoundToInt(R.Amount)))); } break;
-		case EOracleReward::ProtagonistCooldowns: if (bPlayer) { Parts.Add(XWText::Str(TEXT("Oracle.RewardCooldowns"))); } break;
 		default: break;
 		}
 	}

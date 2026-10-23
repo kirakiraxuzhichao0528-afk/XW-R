@@ -50,7 +50,6 @@
 #include "World/LandmarkTrials.h"
 #include "World/CityGrowth.h"
 #include "World/Governor.h"
-#include "World/ProtagonistAbilities.h"
 #include "World/Rituals.h"
 #include "World/PlayerEvents.h"
 #include "World/Missionary.h"
@@ -173,7 +172,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Starve:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Starve"));
 	case ECommandVerb::PutOff:              return XWText::Ptr(TEXT("Enum.ECommandVerb.PutOff"));
 	case ECommandVerb::SetRegime:           return XWText::Ptr(TEXT("Enum.ECommandVerb.SetRegime"));
-	case ECommandVerb::UseAbility:          return XWText::Ptr(TEXT("Enum.ECommandVerb.UseAbility"));
 	case ECommandVerb::Sacrifice:           return XWText::Ptr(TEXT("Enum.ECommandVerb.Sacrifice"));
 	case ECommandVerb::CityPass:            return XWText::Ptr(TEXT("Enum.ECommandVerb.CityPass"));
 	case ECommandVerb::WorkTile:            return XWText::Ptr(TEXT("Enum.ECommandVerb.WorkTile"));
@@ -250,7 +248,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Starve: return TEXT("Starve");
 	case ECommandVerb::PutOff: return TEXT("PutOff");
 	case ECommandVerb::Sacrifice: return TEXT("Sacrifice");
-	case ECommandVerb::UseAbility: return TEXT("UseAbility");
 	case ECommandVerb::SetRegime: return TEXT("SetRegime");
 	case ECommandVerb::WorkTile: return TEXT("WorkTile");
 	case ECommandVerb::AnswerBargain: return TEXT("AnswerBargain");
@@ -264,7 +261,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::UseAbility || Verb == ECommandVerb::WorkTile) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
@@ -382,7 +379,7 @@ namespace
 
 	const TCHAR* const CityPassCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("Incapacitated"), TEXT("NotInCity"), TEXT("NotOnMap"), TEXT("NotAtOwnCity"), TEXT("CenterFull"), TEXT("BadTile") };
 	const TCHAR* const AttackCodes[] = { TEXT("Ok"), TEXT("NoAttacker"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NoAttacksLeft"), TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo"), TEXT("CityDefenseEmpty"), TEXT("CityCannotShoot") };
-	const TCHAR* const FallenCodes[] = { TEXT("Ok"), TEXT("NoActor"), TEXT("NotOnMap"), TEXT("ActorDown"), TEXT("NoAttacksLeft"), TEXT("NoFallen"), TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotEnoughAppeasement"), TEXT("NotYourTurn") };
+	const TCHAR* const FallenCodes[] = { TEXT("Ok"), TEXT("NoActor"), TEXT("NotOnMap"), TEXT("ActorDown"), TEXT("NoAttacksLeft"), TEXT("NoFallen"), TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotYourTurn") };
 	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict"), TEXT("TileReserved"), TEXT("NotEnoughGold"), TEXT("WrongDoctrine"), TEXT("BadPlacement") };
 	const TCHAR* const UnitActionCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("NotUnlocked"), TEXT("WrongTileHere"), TEXT("NotInTerritory"), TEXT("NoMovementLeft") };
 	const TCHAR* const ExploreCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring"), TEXT("GuardianAlive") };
@@ -643,7 +640,7 @@ namespace
 	{
 		const FCommandResult Base = CheckOnMapStanding(P);
 		if (!Base.bOk) { return Base; }
-		if (!P.Civilization.IsSet() || P.bRogue || P.IsMonster()) { return Fail(TEXT("NoCivilization"), XWText::Str(TEXT("Command.NoCivilization2"))); }
+		if (!P.Civilization.IsSet() || P.IsMonster()) { return Fail(TEXT("NoCivilization"), XWText::Str(TEXT("Command.NoCivilization2"))); }
 		TArray<FCityHandle> Mine;
 		World.GetCities().GetCitiesOf(P.Civilization, Mine);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
@@ -696,7 +693,6 @@ namespace
 		case ECommandVerb::Pass:
 			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
-		case ECommandVerb::UseAbility: return XWProtagonist::CheckUse(World, C);   // 主角的能力（C-1d）
 		case ECommandVerb::Sacrifice: return XWRituals::CheckStart(World, A, C);   // 献祭（D-2a ~ D-3a）
 		case ECommandVerb::Standby:   // 待命（A-7c）
 		{
@@ -916,7 +912,6 @@ namespace
 		case ECommandVerb::Standby:
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
-		case ECommandVerb::UseAbility: return XWProtagonist::Use(World, C);
 		case ECommandVerb::Sacrifice: return XWRituals::Start(World, A, C);
 		case ECommandVerb::CityPass:
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
@@ -1331,7 +1326,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	if (Result.bOk && Command.Source != ECommandSource::Rule && Command.Source != ECommandSource::Model)
 	{
 		// 给这个人下了别的个人指令：原来的「前往」「待命」作废（新命令盖旧命令，A-6a / A-7c）
-		if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person && Command.Verb != ECommandVerb::UseAbility)   // 用能力不打断他手上的事（C-1d）
+		if (GetCommandVerbRole(Command.Verb) == ECommandRole::Person)
 		{
 			if (FPerson* Actor = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer))
 			{

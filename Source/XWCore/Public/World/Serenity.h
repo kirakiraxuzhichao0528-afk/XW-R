@@ -68,11 +68,6 @@ struct FSerenityParams
 	bool bEffectsEnabled;
 
 
-	/**
-	 * 骚动 / 疯乱档的城会不会生出失控者（ER-6-11d d1-g，默认开）。
-	 * 与 `bEffectsEnabled` 分开：那个只管产出与增长的奖惩。
-	 */
-	bool bRogueEnabled;
 
 	// --- 民心（重做落地 1e-1，2026-10-18 用户定）：每个市民的心气 0~100，城的民心是平均 ---
 	float MoraleBase = 50.0f;
@@ -134,8 +129,6 @@ struct FSerenityEffect
 	/** 人口增长 ×这个数 */
 	float GrowthMultiplier = 1.0f;
 
-	/** 每回合冒出失控者的几率（0 = 不出；用户定：叛军就是失控者；1e-1 起按档分开） */
-	float RogueChance = 0.0f;
 
 	/** 城里的人对本国认同每年额外加减多少（1e-1：人心涣散时认同慢慢下降，接 1e-2 的倒戈） */
 	float IdentityPerYear = 0.0f;
@@ -206,21 +199,6 @@ namespace XWSerenity
 	/** ⚠️ 这座城要多少安宁度才够：`⌈人口 ÷ 2⌉`（⭐ 风云变幻口径，不送首城那 1 点）*/
 	XWCORE_API float GetRequiredSerenity(int32 Population);
 
-	/**
-	 * 这座城生一个失控者（ER-6-11d d1-g）：Who 给了就是他，否则取站得起来、没失控、不是化身的人里心气最低的（重做落地 1h），
-	 * 出城（人口 −1）、站到本城领地里随机一格能站的空地（不含市中心），当场动手一次（`XWCombat::RogueAct`）。
-	 * 城里只剩一个人、或领地里没有空地，就不生。
-	 * @return 失控的人；没生返回空句柄
-	 */
-	XWCORE_API FPersonHandle SpawnRogue(FXWWorld& World, FCityHandle City, FPersonHandle Who = FPersonHandle(), EXWRandom Stream = EXWRandom::Serenity);
-
-	/**
-	 * 每回合：民心档有失控几率（`MoraleTiers.csv` 的 RogueChance）的城各掷一次，中了就 `SpawnRogue`（文明6 的「刷出叛军」；
-	 * 用户 2026-09-21 定叛军就是失控者）。只看 `bRogueEnabled`，与产出奖惩的 `bEffectsEnabled` 无关。
-	 * 随机走世界的模拟流 —— 同种子必得同结果。
-	 * @return 这一回合新失控了几个人
-	 */
-	XWCORE_API int32 TickSerenityRogues(FXWWorld& World);
 
 	/** 民心的一档：分界线（城的民心 ≥ 这个就是这一档）与效果，`MoraleTiers.csv` */
 	XWCORE_API ESerenityLevel GetMoraleLevel(float Morale);

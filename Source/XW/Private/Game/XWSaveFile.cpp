@@ -263,18 +263,6 @@ bool XWSaveFile::LoadFromBytes(const TArray<uint8>& Bytes, const FString& What, 
 	return true;
 }
 
-bool XWSaveFile::SaveToBytes(TArray<uint8>& OutBytes, FXWWorld& World, const FXWNewGameConfig& Config,
-	const TArray<FXWNoticeRecord>& NoticeLog, const FXWStoryProgress& Story)
-{
-	OutBytes.Reset();
-	FMemoryWriter Writer(OutBytes);
-	uint32 FileMagic = Magic;
-	int32 Version = FileVersion;
-	FString SummaryText = BuildSummaryJson(World, Config, XWText::Str(TEXT("SaveFile.TurnStartName")), NoticeLog, FString(), 0, Story);
-	Writer << FileMagic << Version << SummaryText;
-	return World.SerializeState(Writer);
-}
-
 bool XWSaveFile::ReadSummary(const FString& Path, FXWSaveSummary& OutSummary)
 {
 	// ⚠️ 只读文件头：摘要在世界数据之前，打开归档读到摘要就停

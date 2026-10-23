@@ -61,8 +61,6 @@ enum class EClamorSource : uint8
 	/** ⭐ 神的存在本身：神越多、古神越多，水位越高 */
 	Pantheon = 0,
 
-	/** ⭐ 失控者 —— 系统 B 已经在跑 */
-	Rogue,
 
 	/** ⭐ 准神（M6.5 接上） */
 	QuasiGods,
@@ -83,8 +81,6 @@ enum class EClamorSource : uint8
 	/** 剧情的后果「加响动」（玩家介入 A-3g）：流量，同打架那份，攒在 `PendingStoryClamor` 上、结算时取走 */
 	Story,
 
-	/** 主角（门之钥）动用能力、从门后归来（玩家介入 C-1c）：流量，攒在 `PendingProtagonistClamor` 上 */
-	Protagonist,
 
 	Num
 };
@@ -130,8 +126,6 @@ struct FClamorParams
 	 */
 	float PerDefiantGod = 3.0f;
 
-	/** 每个失控者 → 多少响动 */
-	float PerRogue = 1.0f;
 
 	/** ⭐ 每位准神 → 多少响动（M6.5 起真的有人当） */
 	float PerQuasiGod = 3.0f;

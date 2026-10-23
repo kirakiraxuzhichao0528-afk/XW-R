@@ -203,9 +203,6 @@ struct FRuleSkip
 
 namespace XWRules
 {
-	/** 这个人现在出手会打谁（只读预测，和规则兜底出手时挑目标同一套：够得着的、神性最低的、再比远近；不带战术意图）。打不着返回空（时·时隙低语·未来之影，C-1f） */
-	XWCORE_API FPersonHandle PredictAttackTarget(const FXWWorld& World, FPersonHandle Attacker);
-
 	/**
 	 * 玩家提的交易当场由对方的王按估价答（玩家介入 E-4a，规则兜底；开着大模型时由 E-4b 接管）：
 	 * 找 Proposer 挂给 Answerer 的那份，`XWDiplomacy::EvaluateDeal` 够门槛就下「同意」（同意过不了检查就改下「拒绝」），否则「拒绝」。

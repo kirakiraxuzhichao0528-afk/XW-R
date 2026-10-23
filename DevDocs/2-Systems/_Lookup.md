@@ -241,7 +241,6 @@
 | `XWCore:World/ProductionQueue` | [LAND.Production](LAND/生产.md) |
 | `XWCore:World/ProjectTypes` | [LAND.Projects](LAND/区域项目.md) |
 | `XWCore:World/Projects` | [LAND.Projects](LAND/区域项目.md) |
-| `XWCore:World/ProtagonistAbilities` | [AGENT.Protagonist](AGENT/主角能力.md) |
 | `XWCore:World/ReasonPool` | [YOG.Reason](YOG/理性池.md) |
 | `XWCore:World/Regime` | [LAND.Government](LAND/政体.md) |
 | `XWCore:World/RegimeTypes` | [LAND.Government](LAND/政体.md) |
@@ -347,8 +346,7 @@
 | `Data/Portrait.csv` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `Data/ProgressTree.json` | [LAND.Progress](LAND/星位图.md) |
 | `Data/Projects.csv` | [LAND.Projects](LAND/区域项目.md) |
-| `Data/Protagonist.json` | [AGENT.Protagonist](AGENT/主角能力.md) |
-| `Data/ProtagonistAbilities.csv` | [AGENT.Protagonist](AGENT/主角能力.md) |
+| `Data/Protagonist.json` | [YOG.YogStart](YOG/犹格开局.md) |
 | `Data/Ranges.csv` | [BASE.Spatial](BASE/空间查询.md) |
 | `Data/RegimeMethods.csv` | [LAND.Government](LAND/政体.md) |
 | `Data/RegimeOffices.csv` | [LAND.Government](LAND/政体.md) |

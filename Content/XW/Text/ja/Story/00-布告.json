@@ -52,22 +52,6 @@
         }
       ]
     },
-    "Notice.Ability": {
-      "Title": "{Subject}",
-      "Pages": [
-        {
-          "Text": "{Other}"
-        }
-      ]
-    },
-    "Notice.ProtagonistReturn": {
-      "Title": "門より帰還：{Subject}",
-      "Pages": [
-        {
-          "Text": "{Count} 度目の門よりの帰還。首都に戻り、神性は満ちた。\n喧騒 +{Amount}。\n\nヨグ：「（仮）門はまだ開いている。戻ってこい。」"
-        }
-      ]
-    },
     "Notice.ResearchDone": {
       "Title": "研究完了：{Subject}",
       "Pages": [

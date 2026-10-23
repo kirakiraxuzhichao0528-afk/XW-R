@@ -55,7 +55,6 @@ void FCivilizationKnowledge::Initialize(int32 Width, int32 Height)
 	LastKnownOccupants.SetNum(TileCount);
 
 	IntelGrants.Reset();
-	ExtraSights.Reset();
 }
 
 int32 FCivilizationKnowledge::GetExploredCount() const
@@ -121,18 +120,6 @@ EIntelLayer FCivilizationKnowledge::GetIntelGrant(FCivilizationHandle Target) co
 void FCivilizationKnowledge::SetIntelGrant(FCivilizationHandle Target, EIntelLayer Level)
 {
 	IntelGrants.Add(Target, Level);
-}
-
-void FCivilizationKnowledge::ApplyExtraSights(const FHexGrid& Grid, int32 CurrentTurn, TSet<int32>& Visible)
-{
-	ExtraSights.RemoveAll([CurrentTurn](const FExtraSight& X) { return X.UntilTurn < CurrentTurn; });
-	for (const FExtraSight& X : ExtraSights)
-	{
-		if (!Grid.IsValidIndex(X.Center)) { continue; }
-		TArray<int32> Tiles;
-		Grid.GetSpiral(X.Center, X.Radius, Tiles);
-		Visible.Append(Tiles);
-	}
 }
 
 void FCivilizationKnowledge::RefreshFromVisibility(const TSet<int32>& VisibleTiles,
@@ -228,7 +215,6 @@ FArchive& operator<<(FArchive& Ar, FCivilizationKnowledge& Knowledge)
 
 	Ar << Knowledge.LastKnownOccupants;
 	XWArchive::SerializeSorted(Ar, Knowledge.IntelGrants);
-	Ar << Knowledge.ExtraSights;   // 玩家介入 C-1d —— 86 → 87
 
 	return Ar;
 }
@@ -346,7 +332,6 @@ void FKnowledgeSystem::RefreshCivilization(FCivilizationHandle Civilization,
 
 	TSet<int32> VisibleTiles;
 	ComputeVisibleTiles(Civilization, Registry, Truth, Grid, Params, VisibleTiles, Cities, CitySight);
-	Entry->ApplyExtraSights(Grid, CurrentTurn, VisibleTiles);   // 天穹之瞳（C-1d）
 
 	Entry->RefreshFromVisibility(VisibleTiles, Truth, Registry, Occupancy, CurrentTurn);
 }

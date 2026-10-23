@@ -80,7 +80,6 @@ SaveFile.FileVersion,存档文件格式已变
 SaveFile.Quick,快速存档
 SaveFile.RuleParams,规则结构已变
 SaveFile.StateVersion,存档格式已变
-SaveFile.TurnStartName,回合开头
 
 SavePage.Back,返回
 SavePage.ConfirmOk,确定

@@ -8,8 +8,6 @@ Common.ListSep,、
 Common.ParenOpen,（
 Common.QuestionMark,？
 
-Demo.AbilityNoTarget,这一格没有能选的目标
-Demo.AbilityPick,{Ability}：{Hint}（Esc 取消）
 Demo.AimCancelled,已取消选目标
 Demo.AimNeedEnemy,要点朱砂范围里的敌人或敌城（右键或 Esc 取消）
 Demo.AttackPreview,普攻预计 {Damage}
@@ -18,7 +16,6 @@ Demo.Autosaved,已自动存档（第 {Turn} 回合）
 Demo.BornIn,「{Name}」在「{City}」诞生
 Demo.CanPlaceHere,可以放在这里
 Demo.CannotAttack,打不了：{Reason}
-Demo.CannotLand,落不到这里（要主角去过或看得见、能站的格）
 Demo.CannotPlace,不能放：{Reason}
 Demo.CannotPlaceTile,这一格不能放：{Reason}
 Demo.CapitalNext,下一个推荐（{Index} / {Total}）
@@ -80,8 +77,6 @@ Demo.NextEvent,下一个事件（{Count}）
 Demo.NoAdamOffer,亚当现在没法再孕育了（每进一个新时代能再请一次）
 Demo.NoIncomingDeal,这份提议已经不在了
 Demo.NoSelection,没有选中的人
-Demo.NoTruthTarget,这一格没有能看的人或别国的城
-Demo.NoVisiblePerson,这一格没有看得见的人
 Demo.NoWorld,没有世界
 Demo.NotInObservation,观察层没把这一格算进去
 Demo.NoticeMissing,布告表里没有：{Id}
@@ -91,8 +86,6 @@ Demo.OfferRejected,拒绝了「{Civ}」的提议
 Demo.OthersActing,其他文明正在行动
 Demo.OthersActingProgress,其他文明正在行动（{Done} / {Total}）
 Demo.OthersActingWait,其他文明正在行动，稍等
-Demo.PickAnyTile,点地图上任意一格
-Demo.PickTarget,点一个人，或一座别国的城
 Demo.PlaceAim,城出手：点朱砂格上的敌人（左键或右键）· Esc 取消
 Demo.PlaceConfirmOk,排下
 Demo.PlaceConfirmTitle,排在这一格？
@@ -110,7 +103,6 @@ Demo.PromoteRisk,用了高一档的安抚物，成功率 {Percent}%。\n失败�
 Demo.PromoteRiskOk,晋升
 Demo.PromoteRiskTitle,完美晋升？
 Demo.Promoted,{Name}晋升了
-Demo.ProtagonistReturned,「{Name}」从门后归来（第 {Count} 次）
 Demo.PutOffDone,先不管了：这件事降成提醒，情况变了再挡
 Demo.PutOffTag,（先不管）
 Demo.Queued,{Name}：排进去了
@@ -118,21 +110,11 @@ Demo.QuickLoadFailed,快速读档失败：没有快速存档，或存档不兼�
 Demo.QuickLoaded,已快速读档
 Demo.QuickSaveFailed,快速存档失败
 Demo.QuickSaved,已快速存档（F9 读取）
-Demo.ReadMind,看这个人的心
-Demo.ReadPlans,看这个文明的打算
 Demo.ReplayDiff,重放完：第 {Index} 条指令起对不上，详情看日志 [XW.Replay]
 Demo.ReplayOk,重放完：到第 {Turn} 回合，指令逐条一致（{Count} 条）
 Demo.ResearchDone,研究完成：「{Node}」
 Demo.Researching,研究：{Node}
-Demo.RevealHere,以这一格为中心揭开迷雾
-Demo.RewindConfirm,整个世界回到第 {Turn} 回合开头，重下这一回合？\n要花主角 {Cost} 神性。冷却、这回合攒下的响动、已经花掉的神性不会退回。
-Demo.RewindLoadFailed,快照读不回来
 Demo.RewindNoGame,没有正在跑的一局
-Demo.RewindNoHero,世界上还没有主角
-Demo.RewindNoSnapshot,还没有这一回合开头的快照
-Demo.RewindOk,回溯
-Demo.RewindThinking,别的文明还在行动，等一下
-Demo.Rewound,逆流之门：回到了这一回合开头
 Demo.RitualWhat,{Ritual}：{Victim}
 Demo.SacrificeKing,王死后照常继承。
 Demo.SacrificeOwn,用仪式献祭本国的「{Name}」？他会死去。现在强行这样做不受罚。
@@ -142,7 +124,6 @@ Demo.SacrificeProtagonist,主角死后会门后归来。
 Demo.SaveBeforeStart,先选首都、让亚当孕育第一人，再存档
 Demo.SaveWhileThinking,大模型思考中，稍后再存
 Demo.Saved,已保存：{Name}
-Demo.SealThis,关进门与门之间
 Demo.SkillsNotCounted,主动术式另按几率出手，不算在里面
 Demo.Started,{Action}：开始了
 Demo.StopHere,会在这里停下
@@ -155,10 +136,6 @@ Demo.StoryGotIt,知道了
 Demo.StoryMissing,剧情表里没有：{Id}
 Demo.StoryNextPage,下一页
 Demo.SwapWorker,现在是「{Name}」在耕，两人对调
-Demo.TeleportHere,传到这一格
-Demo.TeleportIntoCity,传回「{City}」城里
-Demo.TeleportPick,把「{Name}」传到哪一格？（Esc 取消）
-Demo.TeleportThis,传送这个人
 Demo.TrialCleared,通关「{Name}」：奖励进了首都库
 Demo.TrialFailed,「{Name}」第 {Stage} 关没过：每人掉了至多 {Lost} 神性，下回合再试
 Demo.TrialFull,最多 3 人（含领队）：先取消一个
@@ -169,7 +146,7 @@ Demo.WorkThis,耕这一格：{Yields}
 Demo.YogStartCapital,先选首都
 Demo.YogStartChild,先让亚当孕育第一人
 
-GameOver.Counts,晋升 {Promoted} 次 · 神迹通关 {Landmarks} 个 · 构筑神迹建成 {Wonders} 座 · 主角从门后归来 {Returns} 次
+GameOver.Counts,晋升 {Promoted} 次 · 神迹通关 {Landmarks} 个 · 构筑神迹建成 {Wonders} 座
 GameOver.LastEvents,最后的大事
 GameOver.Load,读档
 GameOver.Menu,回主菜单

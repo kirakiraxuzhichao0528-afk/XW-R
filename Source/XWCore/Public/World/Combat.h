@@ -152,7 +152,6 @@ enum class EFallenActionResult : uint8
 	NotHostile,      // 处决只能对敌对者
 	NotFriendly,     // 救助只能救同一边的
 	NoCity,          // 没有能送回的城（没文明、信的神也没文明）
-	NotEnoughAppeasement,   // 救失控者：救助者首都库里够格的安抚物不够
 	NotYourTurn,     // 交战中，出手队列还没轮到他（d2-a）
 
 	Num
@@ -317,12 +316,6 @@ namespace XWCombat
 	/** 每回合：交战状态下伤兵池衰减；连续 `DisengageTurns` 回合没交手算脱战，不再衰减 */
 	XWCORE_API void TickEngagement(FXWWorld& World);
 
-	/**
-	 * 失控者动一次（ER-6-11d d1-g）：射程内有人就打最近的一个；没有就朝 `RogueChaseRadius` 格内最近的人走，
-	 * 走到射程内再打；再没有就原地不动。失控者和谁都敌对（`XWRelations::AreHostile`）。
-	 * @return 打了或走了
-	 */
-	XWCORE_API bool RogueAct(FXWWorld& World, FPersonHandle Rogue);
 
 	// --- 怪物钩子（解耦 J7）----------------------------------------------------
 	//
@@ -400,8 +393,6 @@ namespace XWCombat
 	XWCORE_API EFallenActionResult CanExecuteFallen(const FXWWorld& World, FPersonHandle Executioner, FPersonHandle Fallen);
 	XWCORE_API EFallenActionResult CanRescueFallen(const FXWWorld& World, FPersonHandle Rescuer, FPersonHandle Fallen);
 
-	/** 救这一阶的失控者要几件、至少什么品级；表里查不到返回 0 */
-	XWCORE_API int32 GetRogueRescueCost(ESequenceRank Rank, EAppeasementTier& OutTier);
 
 	/** 每回合：地图上倒下的人伤兵池衰减、满回合数就死；站起来的清掉倒下回合 */
 	XWCORE_API void TickDowned(FXWWorld& World);

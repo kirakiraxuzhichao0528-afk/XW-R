@@ -466,22 +466,6 @@ void TickYearJudge(FXWWorld& World)
 		}
 	}
 
-	// --- 抵抗：没被压服的心向别国者按几率变成反抗者（失控者，1e-2c）---
-	for (FCityHandle CityHandle : Cities)
-	{
-		const FCity* City = World.GetCities().Find(CityHandle);
-		if (!City || !City->Civilization.IsSet()) { continue; }
-		TArray<TPair<FPersonHandle, float>> Leaning;
-		CollectGarrison(World, *City, &Leaning);
-		const FPersonHandle Ruler = GetRuler(World, *City);
-		for (const TPair<FPersonHandle, float>& L : Leaning)
-		{
-			if (Ruler.IsSet() && XWNetwork::Get(World, FNetNode::Of(L.Key), FearKind, FNetNode::Of(Ruler)) >= Params.CowedFear) { continue; }   // 压服了
-			if (World.GetRandom(EXWRandom::Loyalty).FRand() >= Params.RebelChance * L.Value / 100.0f) { continue; }
-			XWSerenity::SpawnRogue(World, CityHandle, L.Key, EXWRandom::Loyalty);
-		}
-	}
-
 	// --- 投票：先全部判完再倒戈、散伙，边判边改会让后判的城看到已经变了的世界 ---
 	TArray<TPair<FCityHandle, FCivilizationHandle>> Defections;
 	TArray<FCityHandle> Disbands;

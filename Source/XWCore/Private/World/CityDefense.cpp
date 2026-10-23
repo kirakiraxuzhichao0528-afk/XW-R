@@ -45,7 +45,7 @@ void GetCandidates(const FXWWorld& World, FCityHandle CityHandle, TArray<FPerson
 	for (FPersonHandle H : City->Citizens)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || !P->IsStanding() || P->bRogue || P->IsAvatar() || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不守城（2c）
+		if (!P || !P->IsStanding() || P->IsAvatar() || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不守城（2c）
 		if (bOnlyExtraordinary && P->Rank == ESequenceRank::Mortal) { continue; }
 		Out.Add(H);
 	}
@@ -120,9 +120,9 @@ bool IsHostileTo(const FXWWorld& World, FPersonHandle Attacker, FCityHandle City
 	const FPerson* P = World.GetEntities().FindPerson(Attacker);
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!P || !City) { return false; }
-	// 外交 w1：别国的人要和这座城的文明交战才算敌人；怪物、失控者、无文明的人照旧算
-	return P->bRogue || (P->Civilization != City->Civilization
-		&& (!P->Civilization.IsSet() || !City->Civilization.IsSet() || XWRelations::IsAtWar(World.GetEntities(), P->Civilization, City->Civilization)));
+	// 外交 w1：别国的人要和这座城的文明交战才算敌人；怪物、无文明的人照旧算
+	return P->Civilization != City->Civilization
+		&& (!P->Civilization.IsSet() || !City->Civilization.IsSet() || XWRelations::IsAtWar(World.GetEntities(), P->Civilization, City->Civilization));
 }
 
 bool CanShoot(const FXWWorld& World, FCityHandle CityHandle)
@@ -267,7 +267,7 @@ bool CaptureIfEmptied(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Vic
 {
 	const FPerson* V = World.GetEntities().FindPerson(Victim);
 	const FPerson* A = World.GetEntities().FindPerson(Attacker);
-	if (!V || !A || V->IsOnMap() || V->IsStanding() || A->bRogue || !A->Civilization.IsSet()) { return false; }
+	if (!V || !A || V->IsOnMap() || V->IsStanding() || !A->Civilization.IsSet()) { return false; }
 	const FCityHandle City = World.GetCities().GetCityOf(Victim);
 	if (!City.IsSet() || !IsHostileTo(World, Attacker, City) || GetDefender(World, City).IsSet()) { return false; }
 	const FPersonHandle Conqueror = Attacker;

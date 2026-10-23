@@ -35,7 +35,6 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::LandmarkCleared:  return XWText::Ptr(TEXT("Enum.EChronicleKind.LandmarkCleared"));
 	case EChronicleKind::WonderBuilt:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WonderBuilt"));
 	case EChronicleKind::BarrierLifted:    return XWText::Ptr(TEXT("Enum.EChronicleKind.BarrierLifted"));
-	case EChronicleKind::ProtagonistReturned: return XWText::Ptr(TEXT("Enum.EChronicleKind.ProtagonistReturned"));
 	case EChronicleKind::OracleDealt:         return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleDealt"));
 	case EChronicleKind::OracleFulfilled:     return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleFulfilled"));
 	case EChronicleKind::OracleExpired:       return XWText::Ptr(TEXT("Enum.EChronicleKind.OracleExpired"));
@@ -68,7 +67,6 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::LandmarkCleared: return TEXT("LandmarkCleared");
 	case EChronicleKind::WonderBuilt: return TEXT("WonderBuilt");
 	case EChronicleKind::BarrierLifted: return TEXT("BarrierLifted");
-	case EChronicleKind::ProtagonistReturned: return TEXT("ProtagonistReturned");
 	case EChronicleKind::OracleDealt: return TEXT("OracleDealt");
 	case EChronicleKind::OracleFulfilled: return TEXT("OracleFulfilled");
 	case EChronicleKind::OracleExpired: return TEXT("OracleExpired");

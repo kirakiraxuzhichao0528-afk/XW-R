@@ -67,8 +67,6 @@ namespace XWUnits
 		/** 排除重伤倒地的（M7.3：还在格子上、还能被处决，但走不动） */
 		bool bExcludeIncapacitated = false;
 
-		/** 只要失控中的 */
-		bool bRogueOnly = false;
 	};
 
 	/** 这个人是否满足筛选条件 */

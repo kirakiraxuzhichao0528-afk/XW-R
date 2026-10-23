@@ -732,7 +732,7 @@ int32 TickGodHunt(FXWWorld& World)
 	World.GetEntities().ForEachPerson(
 		[&Hunters](FPersonHandle Handle, const FPerson& Person)
 		{
-			if (!Person.IsStanding() || Person.bRogue) { return; }
+			if (!Person.IsStanding()) { return; }
 			if (Person.IsAvatar()) { return; }   // ⚠️ 神不打神
 
 			if (Person.Rank >= ESequenceRank::Angel) { Hunters.Add(Handle); }

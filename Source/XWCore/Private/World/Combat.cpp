@@ -273,7 +273,6 @@ const TCHAR* GetFallenActionResultName(EFallenActionResult Result)
 	case EFallenActionResult::NotHostile:    return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotHostile"));
 	case EFallenActionResult::NotFriendly:   return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotFriendly"));
 	case EFallenActionResult::NoCity:        return XWText::Ptr(TEXT("Enum.EFallenActionResult.NoCity"));
-	case EFallenActionResult::NotEnoughAppeasement: return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotEnoughAppeasement"));
 	case EFallenActionResult::NotYourTurn:   return XWText::Ptr(TEXT("Enum.EFallenActionResult.NotYourTurn"));
 	default:                                 return XWText::Ptr(TEXT("Enum.EFallenActionResult.Default"));
 	}
@@ -309,50 +308,18 @@ EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle ExecutionerHand
 	return EFallenActionResult::Ok;
 }
 
-int32 GetRogueRescueCost(ESequenceRank Rank, EAppeasementTier& OutTier)
-{
-	const FSequencePromotionDef* Def = XWSequencePromotion::FindFor(Rank);
-	if (!Def) { OutTier = EAppeasementTier::Common; return 0; }
-	OutTier = Def->Tier;
-	return (Def->Count + 1) / 2;   // 一半，向上取整
-}
-
-/** 从这个文明的首都库挑出救失控者要付的安抚物：品级够格就行，先挑最低的（同品级按库里的顺序） */
-static bool PickRogueRescuePayment(const FXWWorld& World, FCivilizationHandle Civ, ESequenceRank Rank, TArray<FItemHandle>& Out)
-{
-	Out.Reset();
-	EAppeasementTier MinTier;
-	const int32 Need = GetRogueRescueCost(Rank, MinTier);
-	if (Need <= 0) { return false; }
-
-	TArray<FItemHandle> Stored;
-	XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(Civ), Stored);
-	TArray<FItemHandle> Fit;
-	for (FItemHandle H : Stored)
-	{
-		const FItemInstance* It = World.Items.Find(H);
-		const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-		if (Def && Def->Category == XWItems::GetAppeasementCategory() && (int32)It->Tier >= (int32)MinTier) { Fit.Add(H); }
-	}
-	Algo::StableSortBy(Fit, [&World](FItemHandle H) { return (int32)World.Items.Find(H)->Tier; });
-	if (Fit.Num() < Need) { return false; }
-	Out.Append(Fit.GetData(), Need);
-	return true;
-}
-
-/** 救助的检查：送回哪个文明的哪座城、失控者要付哪几件安抚物（AI b2 抽出，`RescueFallen` / `CanRescueFallen` 共用） */
+/** 救助的检查：送回哪个文明的哪座城（AI b2 抽出，`RescueFallen` / `CanRescueFallen` 共用） */
 static EFallenActionResult CheckRescue(const FXWWorld& World, FPersonHandle RescuerHandle, FPersonHandle FallenHandle,
-	FCivilizationHandle& OutCiv, FCityHandle& OutNearest, TArray<FItemHandle>& OutPay)
+	FCivilizationHandle& OutCiv, FCityHandle& OutNearest)
 {
 	const EFallenActionResult Check = CheckFallenAction(World, RescuerHandle, FallenHandle);
 	if (Check != EFallenActionResult::Ok) { return Check; }
 	const FPerson* Me = World.GetEntities().FindPerson(RescuerHandle);
 	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
-	const bool bRogue = Fallen->bRogue;   // 失控者谁都能救（d1-g）
-	if (!bRogue && AreHostile(World, *Me, *Fallen)) { return EFallenActionResult::NotFriendly; }
-	// 送回哪个文明：自己人 = 他的文明；没文明的人 = 他信的神的文明；失控者 = 救助者的文明
-	FCivilizationHandle Civ = bRogue ? Me->Civilization : Fallen->Civilization;
-	if (!bRogue && !Civ.IsSet())
+	if (AreHostile(World, *Me, *Fallen)) { return EFallenActionResult::NotFriendly; }
+	// 送回哪个文明：自己人 = 他的文明；没文明的人 = 他信的神的文明
+	FCivilizationHandle Civ = Fallen->Civilization;
+	if (!Civ.IsSet())
 	{
 		if (const FGod* God = World.GetGods().Find(Fallen->MainGod)) { Civ = God->PrimaryBeliever; }
 	}
@@ -366,8 +333,6 @@ static EFallenActionResult CheckRescue(const FXWWorld& World, FPersonHandle Resc
 		if (D < Best) { Best = D; Nearest = C; }
 	}
 	if (!Nearest.IsSet()) { return EFallenActionResult::NoCity; }
-	OutPay.Reset();
-	if (bRogue && !PickRogueRescuePayment(World, Civ, Fallen->Rank, OutPay)) { return EFallenActionResult::NotEnoughAppeasement; }
 	OutCiv = Civ;
 	OutNearest = Nearest;
 	return EFallenActionResult::Ok;
@@ -377,8 +342,7 @@ EFallenActionResult CanRescueFallen(const FXWWorld& World, FPersonHandle Rescuer
 {
 	FCivilizationHandle Civ;
 	FCityHandle Nearest;
-	TArray<FItemHandle> Pay;
-	return CheckRescue(World, RescuerHandle, FallenHandle, Civ, Nearest, Pay);
+	return CheckRescue(World, RescuerHandle, FallenHandle, Civ, Nearest);
 }
 
 EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, FPersonHandle FallenHandle, FCityHandle* OutCity)
@@ -386,18 +350,15 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	if (OutCity) { *OutCity = FCityHandle(); }
 	FCivilizationHandle Civ;
 	FCityHandle Nearest;
-	TArray<FItemHandle> Pay;
-	if (const EFallenActionResult Check = CheckRescue(World, RescuerHandle, FallenHandle, Civ, Nearest, Pay); Check != EFallenActionResult::Ok) { return Check; }
+	if (const EFallenActionResult Check = CheckRescue(World, RescuerHandle, FallenHandle, Civ, Nearest); Check != EFallenActionResult::Ok) { return Check; }
 	const FPerson* Me = World.GetEntities().FindPerson(RescuerHandle);
 	const FPerson* Fallen = World.GetEntities().FindPerson(FallenHandle);
-	const bool bRogue = Fallen->bRogue;
 
 	const FString MeName = Me->Name, FallenName = Fallen->Name;
 	SpendAction(World, RescuerHandle);
-	for (FItemHandle H : Pay) { XWItems::Destroy(World, H); }   // 安抚物里的理性还给犹格
 	if (World.GetEntities().FindPerson(FallenHandle)->Civilization != Civ)
 	{
-		World.GetEntities().ReassignPerson(FallenHandle, Civ);   // 没文明的人、别家的失控者入籍
+		World.GetEntities().ReassignPerson(FallenHandle, Civ);   // 没文明的人入籍
 	}
 	World.TakePersonOffMap(FallenHandle);   // ⚠️ 先清占格再入籍（同 EnterCity）
 	World.GetCities().AddCitizen(Nearest, FallenHandle, World.GetEntities());
@@ -406,11 +367,9 @@ EFallenActionResult RescueFallen(FXWWorld& World, FPersonHandle RescuerHandle, F
 	Saved->bIncapacitated = false;   // 救回城就算得救（用户定甲）
 	Saved->DownedTurn = INDEX_NONE;
 	Saved->BoundReason = FMath::Max(Saved->BoundReason, 1.0f);   // 当场站起来，神性至少 1；之后按城里的恢复规则回血
-	Saved->bRogue = false;   // 救回来就解除失控
 	World.RefreshKnowledge(Civ);
 
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s carried the downed %s back to %s%s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name,
-		bRogue ? *FString::Printf(TEXT(" (rogue, cost %d appeasements)"), Pay.Num()) : TEXT(""));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s carried the downed %s back to %s"), *MeName, *FallenName, *World.GetCities().Find(Nearest)->Name);
 	if (OutCity) { *OutCity = Nearest; }
 	{
 		FWorldEvent E;
@@ -637,99 +596,6 @@ void TickEngagement(FXWWorld& World)
 		if (Turn - Person.LastEngagedTurn >= Window) { return; }
 		Person.WoundedTroops *= Decay;
 	});
-}
-
-// ---------------------------------------------------------------------------
-// 失控者（ER-6-11d d1-g）
-// ---------------------------------------------------------------------------
-
-/** 这个失控者 Radius 格内站着的敌对者所在格，按（距离，格号）排 —— 确定性 */
-static void GatherRogueTargets(const FXWWorld& World, FPersonHandle RogueHandle, int32 Radius, TArray<int32>& Out)
-{
-	Out.Reset();
-	const FPerson* Rogue = World.GetEntities().FindPerson(RogueHandle);
-	if (!Rogue || Radius <= 0) { return; }
-	const FHexGrid& Grid = World.GetGrid();
-	TArray<int32> Disk;
-	Grid.GetSpiral(Rogue->TileIndex, Radius, Disk);
-	for (int32 T : Disk)
-	{
-		if (T == Rogue->TileIndex) { continue; }
-		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(T))
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && P->IsStanding() && AreHostile(World, *Rogue, *P) && !XWBattleState::IsNonCombatant(World, H)) { Out.Add(T); break; }
-		}
-	}
-	const int32 From = Rogue->TileIndex;
-	Out.Sort([&Grid, From](int32 A, int32 B)
-	{
-		const int32 DA = Grid.GetDistance(From, A), DB = Grid.GetDistance(From, B);
-		return DA != DB ? DA < DB : A < B;
-	});
-}
-
-/** 射程内挑最近的打一下 */
-static bool RogueTryAttack(FXWWorld& World, FPersonHandle RogueHandle)
-{
-	TArray<int32> Targets;
-	GatherRogueTargets(World, RogueHandle, GetAttackRange(World, RogueHandle), Targets);
-	for (int32 T : Targets)   // 最近的打不到（断崖）就换下一个
-	{
-		if (Attack(World, RogueHandle, T) == EAttackResult::Ok)
-		{
-			++World.LastCombatReport.RampageCount;
-			return true;
-		}
-	}
-	return false;
-}
-
-bool RogueAct(FXWWorld& World, FPersonHandle RogueHandle)
-{
-	const FPerson* Rogue = World.GetEntities().FindPerson(RogueHandle);
-	if (!Rogue || !Rogue->bRogue || !Rogue->IsOnMap() || !Rogue->IsStanding()) { return false; }
-
-	if (RogueTryAttack(World, RogueHandle)) { return true; }
-
-	// 射程内没人：朝追击半径内最近的人走（走到他旁边能站的格，按离自己的距离挑），一格一格按移动力走
-	const FHexGrid& Grid = World.GetGrid();
-	TArray<int32> Targets;
-	GatherRogueTargets(World, RogueHandle, World.CombatParams.RogueChaseRadius, Targets);
-	const FMovementCostParams Move = World.GetMovementParamsFor(RogueHandle);
-	for (int32 TargetTile : Targets)
-	{
-		const int32 From = World.GetEntities().FindPerson(RogueHandle)->TileIndex;
-		TArray<int32> Around;
-		Grid.GetNeighbors(TargetTile, Around);
-		Around.RemoveAll([&World, RogueHandle, &Move](int32 T)
-		{
-			return !XWMovement::IsStandable(World.GetMap(), T, Move) || !World.CanStandAt(RogueHandle, T);
-		});
-		Around.Sort([&Grid, From](int32 A, int32 B)
-		{
-			const int32 DA = Grid.GetDistance(From, A), DB = Grid.GetDistance(From, B);
-			return DA != DB ? DA < DB : A < B;
-		});
-		for (int32 Goal : Around)
-		{
-			const FPathResult Path = World.PlanPath(RogueHandle, Goal, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
-			if (!Path.bSuccess || Path.GetStepCount() == 0) { continue; }
-			bool bMoved = false;
-			for (int32 Step = 1; Step < Path.Tiles.Num(); ++Step)
-			{
-				if (!World.MovePersonTo(RogueHandle, Path.Tiles[Step])) { break; }
-				bMoved = true;
-				if (World.GetEntities().FindPerson(RogueHandle)->MovementLeft <= 0.0f) { break; }
-			}
-			if (bMoved)
-			{
-				RogueTryAttack(World, RogueHandle);
-				return true;
-			}
-		}
-	}
-	return false;
 }
 
 float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle CityHandle)

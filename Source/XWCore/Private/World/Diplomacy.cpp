@@ -817,7 +817,7 @@ void AddStoryOpinion(FXWWorld& World, FCivilizationHandle From, FCivilizationHan
 bool MayEnterTerritory(const FXWWorld& World, FPersonHandle PersonHandle, int32 Tile)
 {
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-	if (!Person || !Person->Civilization.IsSet() || Person->bRogue || Person->IsMonster()) { return true; }
+	if (!Person || !Person->Civilization.IsSet() || Person->IsMonster()) { return true; }
 	const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
 	if (!City || !City->Civilization.IsSet() || City->Civilization == Person->Civilization) { return true; }
 	const FCivilizationHandle Owner = City->Civilization;

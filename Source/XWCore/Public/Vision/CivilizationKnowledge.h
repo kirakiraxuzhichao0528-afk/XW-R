@@ -101,17 +101,6 @@ public:
 	EIntelLayer GetIntelGrant(FCivilizationHandle Target) const;
 	void SetIntelGrant(FCivilizationHandle Target, EIntelLayer Level);
 
-	/** 额外视野（知·天穹之瞳·迷雾尽褪，玩家介入 C-1d）：以 Center 为中心半径 Radius 的格子，到 UntilTurn（含）都算看得见，不看视线和高低差 */
-	struct FExtraSight
-	{
-		int32 Center = INDEX_NONE;
-		int32 Radius = 0;
-		int32 UntilTurn = 0;
-		friend FArchive& operator<<(FArchive& Ar, FExtraSight& X) { Ar << X.Center << X.Radius << X.UntilTurn; return Ar; }
-	};
-	void AddExtraSight(int32 Center, int32 Radius, int32 UntilTurn) { ExtraSights.Add({ Center, Radius, UntilTurn }); }
-	/** 刷新时用：把还没到期的额外视野加进 Visible，到期的清掉 */
-	void ApplyExtraSights(const FHexGrid& Grid, int32 CurrentTurn, TSet<int32>& Visible);
 
 	// --- 更新 ---------------------------------------------------------
 
@@ -138,7 +127,6 @@ private:
 	TArray<FLastKnownOccupant> LastKnownOccupants;
 
 	TMap<FCivilizationHandle, EIntelLayer> IntelGrants;
-	TArray<FExtraSight> ExtraSights;
 };
 
 

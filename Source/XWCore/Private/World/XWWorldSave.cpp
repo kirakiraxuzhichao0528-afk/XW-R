@@ -219,17 +219,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 
 	Mark(TEXT("LandmarkClaims"));   // 玩家介入 B-c
 	XWArchive::SerializeSorted(Ar, LandmarkClaims);
-	Mark(TEXT("ProtagonistCooldowns"));   // 玩家介入 C-1a
-	XWArchive::SerializeSorted(Ar, ProtagonistCooldowns);
-	Mark(TEXT("ProtagonistReturns"));   // 玩家介入 C-1c
-	Ar << ProtagonistReturns;
-	Ar << PendingProtagonistClamor;
-	Mark(TEXT("ProtagonistIntelUntil"));   // 玩家介入 C-1d
-	XWArchive::SerializeSorted(Ar, ProtagonistIntelUntil);
-	Mark(TEXT("ProtagonistVisited"));   // 玩家介入 C-1g
-	XWArchive::SerializeSorted(Ar, ProtagonistVisited);
-	XWArchive::SerializeSorted(Ar, SealedPeople);
-	Ar << ProtagonistRewindTurns;   // 玩家介入 C-1h
 	Mark(TEXT("AdamOffers"));   // 玩家介入 C-4
 	Ar << AdamOffers;
 	Ar << AdamOfferEras;

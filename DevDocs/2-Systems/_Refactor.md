@@ -55,11 +55,10 @@
 
 （无）
 
-## 保留（49）
+## 保留（48）
 
 - [AGENT.Appeasement](AGENT/安抚物.md) 安抚物 · 在跑
 - [AGENT.Obedience](AGENT/听令.md) 听令 · 在跑
-- [AGENT.Protagonist](AGENT/主角能力.md) 主角能力 · 在跑
 - [BASE.Bonds](BASE/人际.md) 人际 · 部分
 - [BASE.Chronicle](BASE/编年史与世界事件.md) 编年史与世界事件 · 在跑
 - [BASE.CityDefense](BASE/城市攻防.md) 城市攻防 · 在跑

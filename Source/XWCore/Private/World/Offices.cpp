@@ -256,7 +256,7 @@ namespace
 	/** 计数：储君当了几年（储君 → 文明） */
 	const FName HeirYearsCounter(TEXT("HeirYears"));
 
-	bool IsAdultMortal(const FPerson* P) { return P && !P->IsMonster() && !P->bRogue && P->Age >= XWLifeStage::GetAdultAge(); }
+	bool IsAdultMortal(const FPerson* P) { return P && !P->IsMonster() && P->Age >= XWLifeStage::GetAdultAge(); }
 
 	/** 读关系网络里的情感值（直接读，不经人际的社会规则修正：职位不反过来依赖人际） */
 	float Feel(const FXWWorld& World, FPersonHandle From, const TCHAR* Kind, FPersonHandle To) { return XWNetwork::Get(World, FNetNode::Of(From), FName(Kind), FNetNode::Of(To)); }

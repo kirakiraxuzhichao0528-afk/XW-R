@@ -174,7 +174,7 @@ namespace XWScenario
 	bool FindFallenResult(const FString& Text, EFallenActionResult& Out)
 	{
 		static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoActor"), TEXT("NotOnMap"), TEXT("ActorDown"), TEXT("NoAttacksLeft"), TEXT("NoFallen"),
-			TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotEnoughAppeasement"), TEXT("NotYourTurn") };
+			TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotYourTurn") };
 		static_assert(UE_ARRAY_COUNT(Names) == (int32)EFallenActionResult::Num, "EFallenActionResult name table must change together with the enum");
 		for (int32 I = 0; I < UE_ARRAY_COUNT(Names); ++I) { if (Text == Names[I]) { Out = (EFallenActionResult)I; return true; } }
 		return false;
@@ -398,9 +398,6 @@ namespace XWScenario
 			P.bIncapacitated = false;
 			P.DownedTurn = INDEX_NONE;
 			P.LastEngagedTurn = INDEX_NONE;
-			bool bRogue = false;
-			O.TryGetBoolField(TEXT("Rogue"), bRogue);
-			P.bRogue = bRogue;
 			FString RankName;   // 序列中文名（凡人 / 初阶非凡者 …；ER-6-11e a）
 			if (O.TryGetStringField(TEXT("Rank"), RankName) && !XWData::FindEnumByName(RankName, &GetSequenceRankId, P.Rank))
 			{
@@ -2279,7 +2276,7 @@ namespace XWScenario
 				if (Head != Run.Get(Want)) { Run.Fail(Index, FString::Printf(TEXT("%s family head expected %s, got %s"), *Who, *Want, Head.IsSet() ? *XWNetwork::GetNodeName(Run.World, FNetNode::Of(Head)) : TEXT("none"))); }
 			}
 		}
-		else if (Check == TEXT("Downed") || Check == TEXT("Dead") || Check == TEXT("Rogue") || Check == TEXT("OnMap"))
+		else if (Check == TEXT("Downed") || Check == TEXT("Dead") || Check == TEXT("OnMap"))
 		{
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
@@ -2287,7 +2284,6 @@ namespace XWScenario
 			const bool bGot = Check == TEXT("Dead") ? P == nullptr
 				: !P ? false
 				: Check == TEXT("Downed") ? P->IsIncapacitated()
-				: Check == TEXT("Rogue") ? P->bRogue
 				: P->IsOnMap();
 			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s %s expected %s, got %s"), *Who, *Check, bWant ? TEXT("yes") : TEXT("no"), bGot ? TEXT("yes") : TEXT("no"))); }
 		}

@@ -25,8 +25,6 @@ struct FXWPanelAction
 	/** 「移动」「攻击」：点了进选目标，下一次左键点格下令（右键点格直接下令照旧） */
 	bool bAimMove = false;
 	bool bAimAttack = false;
-	/** 主角的主动能力（C-1d）：点了进选目标模式 */
-	FName Ability;
 	/** 城里的人「出城」（E-6a）：点了照城市面板的出城走（选格模式） */
 	bool bLeaveCity = false;
 	/** 「晋升…」（E-6b）：点了打开晋升弹窗 */
@@ -87,8 +85,6 @@ struct FXWPersonPanelData
 	bool bAdamChild = false;
 	/** 主角（门之钥，C-1a） */
 	bool bProtagonist = false;
-	/** 能力（只有主角有）：一行一个，「类·名字 · 主动 / 被动 · 代价 · 状态」 */
-	FString Abilities;
 	/** 一行状态：倒下还剩几回合 › 交战中 › 传教中 / 传教暂停 › 前往哪格 › 托管中 › 待命中；没有就空 */
 	FString Status;
 	float Health = 0.0f;

@@ -74,7 +74,6 @@ namespace XWCoreInvariantTest
 	{
 		int32 People = 0;
 		int32 Cities = 0;
-		int32 Rogues = 0;
 		double TotalCapacity = 0.0;
 		double TotalDivinity = 0.0;
 		double PoolAvailable = 0.0;
@@ -83,7 +82,6 @@ namespace XWCoreInvariantTest
 		{
 			return People == Other.People
 				&& Cities == Other.Cities
-				&& Rogues == Other.Rogues
 				&& FMath::IsNearlyEqual(TotalCapacity, Other.TotalCapacity, 0.001)
 				&& FMath::IsNearlyEqual(TotalDivinity, Other.TotalDivinity, 0.001)
 				&& FMath::IsNearlyEqual(PoolAvailable, Other.PoolAvailable, 0.001);
@@ -92,8 +90,8 @@ namespace XWCoreInvariantTest
 		FString ToString() const
 		{
 			return FString::Printf(
-				TEXT("people %d | cities %d | rogue %d | capacity total %.3f | divinity total %.3f | pool %.3f"),
-				People, Cities, Rogues, TotalCapacity, TotalDivinity, PoolAvailable);
+				TEXT("people %d | cities %d | capacity total %.3f | divinity total %.3f | pool %.3f"),
+				People, Cities, TotalCapacity, TotalDivinity, PoolAvailable);
 		}
 	};
 
@@ -107,7 +105,6 @@ namespace XWCoreInvariantTest
 			[&Snap](FPersonHandle, const FPerson& Person)
 			{
 				++Snap.People;
-				if (Person.bRogue) { ++Snap.Rogues; }
 				Snap.TotalCapacity += Person.ReasonCapacity;
 				Snap.TotalDivinity += Person.GetHeldDivinity();
 			});
@@ -275,7 +272,7 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 		Holders, MaxHeld));
 
 	TestEqual(FString::Printf(
-		TEXT("non-rogue people hold no more than the ceiling (%d over, first: %s)"),
+		TEXT("people hold no more than the ceiling (%d over, first: %s)"),
 		Violations, FirstWho.IsEmpty() ? TEXT("none") : *FirstWho),
 		Violations, 0);
 

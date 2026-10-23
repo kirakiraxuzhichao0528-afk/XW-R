@@ -49,7 +49,6 @@ ChronicleText.Promoted,第 {Turn} ターン、「{Civ}」の{Subject}は{Rank}�
 ChronicleText.LandmarkCleared,第 {Turn} ターン、「{Civ}」は神跡「{Other}」のすべての試練を踏破した。
 ChronicleText.WonderBuilt,第 {Turn} ターン、「{Civ}」は「{Subject}」に神跡「{Other}」を築き上げた。
 ChronicleText.BarrierLifted,第 {Turn} ターン、ヨグは障壁を取り払った（{Subject}）。外なる神はもはや降り立つことができる。
-ChronicleText.ProtagonistReturned,第 {Turn} ターン、「{Civ}」の{Subject}は倒れ、門より帰還した（{Count} 度目）。
 ChronicleText.OracleDealt,第 {Turn} ターン、{Subject}は「{Civ}」に神託{Other}を下した。
 ChronicleText.OracleFulfilled,第 {Turn} ターン、「{Civ}」は{Subject}の神託{Other}を果たした。
 ChronicleText.OracleExpired,第 {Turn} ターン、「{Civ}」は期限までに{Subject}の神託{Other}を果たせなかった。

@@ -74,7 +74,7 @@ bool IsGovernorPresent(FCityHandle CityHandle, const FXWWorld& World)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	const FPerson* Lord = City && XWGovernor::GetGovernor(World, *City).IsSet() ? World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *City)) : nullptr;
 	if (!Lord) { return false; }
-	return Lord->bProtagonist || City->Citizens.Contains(XWGovernor::GetGovernor(World, *City));   // 主角出城照样在任（C-1b）
+	return City->Citizens.Contains(XWGovernor::GetGovernor(World, *City));
 }
 
 
@@ -98,7 +98,7 @@ FPersonHandle PickSuccessor(FCityHandle CityHandle, const FXWWorld& World)
 		for (FPersonHandle Citizen : City->Citizens)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(Citizen);
-			if (!Person || Person->IsMonster() || Person->bRogue || Person->Age < XWLifeStage::GetAdultAge()) { continue; }
+			if (!Person || Person->IsMonster() || Person->Age < XWLifeStage::GetAdultAge()) { continue; }
 
 			const float Score = Person->GetEffectiveAttribute(EAttribute::Intelligence)
 				+ Person->GetEffectiveAttribute(EAttribute::Strength);
