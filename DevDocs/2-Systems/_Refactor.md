@@ -6,38 +6,38 @@
 
 ## 重做（20）
 
-- [AGENT.Exploration](GROWTH/探索.md) 探索 · 未做 · 等 未排期
-- [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 在跑 · 等 补完 D1
-- [COURT.Authority](COURT/王的精力与威望.md) 王的精力与威望 · 未做 · 等 未排期
-- [COURT.Edicts](COURT/敕令.md) 敕令 · 未做 · 等 未排期
-- [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑 · 等 补完 D2
-- [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 补完 D2
-- [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 补完 D2
-- [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 在跑 · 等 补完 D2
-- [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑 · 等 补完 B9
-- [LAND.Adjacency](ECON/区域相邻加成.md) 区域相邻加成 · 在跑 · 等 未排期
-- [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 补完 C5
-- [LAND.Government](COURT/政体.md) 政体 · 部分 · 等 补完 C5
-- [LAND.Improvements](ECON/改良.md) 改良 · 在跑 · 等 未排期
-- [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑 · 等 未排期
-- [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 未排期
-- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 补完 C4
-- [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 补完 D3
-- [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑 · 等 补完 C1a
-- [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 补完 C1c
-- [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 补完 C2
+- [AGENT.Exploration](GROWTH/探索.md) 探索 · 未做 · 等 第一版落地 L5d
+- [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 在跑 · 等 第一版落地 L8a
+- [COURT.Authority](COURT/王的精力与威望.md) 王的精力与威望 · 未做 · 等 第一版落地 L3a
+- [COURT.Edicts](COURT/敕令.md) 敕令 · 未做 · 等 第一版落地 L3b
+- [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑 · 等 第一版落地 L1e
+- [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 第一版落地 L8b
+- [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L1e
+- [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 在跑 · 等 第一版落地 L3c
+- [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑 · 等 第一版落地 L8c
+- [LAND.Adjacency](ECON/区域相邻加成.md) 区域相邻加成 · 在跑 · 等 第一版落地 L2b
+- [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 第一版落地 L2b
+- [LAND.Government](COURT/政体.md) 政体 · 部分 · 等 第一版落地 L3d
+- [LAND.Improvements](ECON/改良.md) 改良 · 在跑 · 等 第一版落地 L2b
+- [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑 · 等 第一版落地 L5d
+- [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 第一版落地 L4
+- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L2a
+- [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
+- [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑 · 等 第一版落地 L5a
+- [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 第一版落地 L5b
+- [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 第一版落地 L5c
 
 ## 删除（9）
 
-- [AGENT.Rituals](GODS/仪式献祭.md) 仪式献祭 · 在跑 · 等 补完 C1b
-- [AGENT.Treasure](GROWTH/挖宝.md) 挖宝 · 在跑 · 等 未排期
-- [AGENT.Trials](GROWTH/神迹闯关.md) 神迹闯关 · 在跑 · 等 未排期
-- [BASE.Newspaper](STORY/报纸.md) 报纸 · 在跑 · 等 未排期
-- [BASE.Persona](SOCIETY/人格对抗.md) 人格对抗 · 部分 · 等 未排期
-- [LAND.Appeal](ECON/魅力.md) 魅力 · 在跑 · 等 未排期
-- [LAND.Projects](ECON/区域项目.md) 区域项目 · 在跑 · 等 未排期
-- [LAND.TileActions](ECON/地块动作.md) 地块动作 · 在跑 · 等 未排期
-- [YOG.Wandering](GODS/游荡.md) 游荡 · 在跑 · 等 补完 C2
+- [AGENT.Rituals](GODS/仪式献祭.md) 仪式献祭 · 在跑 · 等 第一版落地 L0
+- [AGENT.Treasure](GROWTH/挖宝.md) 挖宝 · 在跑 · 等 第一版落地 L5d
+- [AGENT.Trials](GROWTH/神迹闯关.md) 神迹闯关 · 在跑 · 等 第一版落地 L5d
+- [BASE.Newspaper](STORY/报纸.md) 报纸 · 在跑 · 等 第一版落地 L0
+- [BASE.Persona](SOCIETY/人格对抗.md) 人格对抗 · 部分 · 等 第一版落地 L0
+- [LAND.Appeal](ECON/魅力.md) 魅力 · 在跑 · 等 第一版落地 L0
+- [LAND.Projects](ECON/区域项目.md) 区域项目 · 在跑 · 等 第一版落地 L2b
+- [LAND.TileActions](ECON/地块动作.md) 地块动作 · 在跑 · 等 第一版落地 L2b
+- [YOG.Wandering](GODS/游荡.md) 游荡 · 在跑 · 等 第一版落地 L0
 
 ## 待定（0）
 
