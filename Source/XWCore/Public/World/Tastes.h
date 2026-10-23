@@ -42,6 +42,39 @@ struct FPersonNeeds
 	bool bWantsGaze = false;
 };
 
+/** 赠礼的检查结果（补完 C3b-1） */
+enum class EGiftResult : uint8
+{
+	Ok = 0,
+	NoGiver,          // 送礼的人不在、倒下了、是怪物，或没有文明
+	NoRecipient,      // 收礼的人不在或是怪物
+	SamePerson,       // 送给自己
+	NotMet,           // 收礼的人所在的文明，送礼的文明还不认识
+	NoLuxury,         // 国库里这种奇珍不到 1 份
+	NotInVault,       // 这件东西不在送礼的文明的首都库里
+	NotGiftable,      // 不是安抚物、装备
+	NowhereToPut,     // 收礼的人没有文明，安抚物、穿不上的装备没处放
+	Nothing,          // 没说送什么
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetGiftResultName(EGiftResult Result);
+
+/** 一样可送的东西与送出去的效果预览（界面、规则 AI 用） */
+struct FGiftOption
+{
+	/** 奇珍 Id（送奇珍时）或安抚物、装备（送物品时），二选一 */
+	FName Luxury;
+	FItemHandle Item;
+	/** 收礼的人对送礼的人好感加多少（已算递减） */
+	float Affection = 0.0f;
+	/** 补上了他的需求（另加感恩） */
+	bool bFillsNeed = false;
+	/** 好恶的档（奇珍才有；物品按需求算，是 Love 或 Neutral） */
+	ETasteTier Tier = ETasteTier::Neutral;
+};
+
 namespace XWTastes
 {
 	/** 给新出生的人定好恶初值（「出生」信号时调；已有好恶的不重复定） */
@@ -49,4 +82,15 @@ namespace XWTastes
 
 	/** 这个人现在缺什么 */
 	XWCORE_API void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out);
+
+	// ---- 赠礼（补完 C3b-1，2026-10-23 用户定）----
+
+	/** 能不能送：Luxury（奇珍 Id，从国库扣一份）或 Item（首都库里的安抚物、装备），二选一 */
+	XWCORE_API EGiftResult CanGive(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item);
+	/** 送：奇珍送出即用掉；安抚物进收礼的人文明的首都库，装备能穿就穿上、穿不上也进首都库；按好恶加好感，补上需求另加感恩；送外国的头另加关系值 */
+	XWCORE_API EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item);
+	/** 送这一样的效果（不改世界） */
+	XWCORE_API FGiftOption PreviewGift(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item);
+	/** 送礼的人现在能送给这个人的全部东西（国库有的奇珍、首都库里的安抚物与装备），按效果从高到低 */
+	XWCORE_API void GetGiftOptions(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, TArray<FGiftOption>& Out);
 }

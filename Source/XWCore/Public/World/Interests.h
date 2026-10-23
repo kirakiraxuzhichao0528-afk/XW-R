@@ -63,6 +63,24 @@ struct FTasteParams
 	float LikeLine = 25.0f;
 	/** 需求里最多列几种「喜爱的奇珍本国没有」 */
 	int32 NeedLuxuryMax = 3;
+	/** 赠礼（C3b-1）：按收礼的人的好恶加好感 —— 最爱 / 喜欢 / 无所谓 / 讨厌 / 憎恶 */
+	float GiftLove = 10.0f;
+	float GiftLike = 5.0f;
+	float GiftNeutral = 2.0f;
+	float GiftDislike = -5.0f;
+	float GiftHate = -10.0f;
+	/** 补上需求另加的感恩 */
+	float GiftNeedGratitude = 5.0f;
+	/** 同一对在这么多回合里每多送一次，效果减半 */
+	int32 GiftDecayTurns = 10;
+	/** 收到一份奇珍，对它的喜爱加多少 */
+	float GiftTasteGain = 5.0f;
+	/** 送外国的头：那国对送礼的文明关系值加 好感 × 这个 */
+	float GiftOpinionScale = 1.0f;
+	/** 规则 AI：每年王给忠诚低于这个的城主、官员里最低的那个送一件 */
+	float AiGiftLoyaltyBelow = 40.0f;
+	/** 规则 AI 只送国库里至少有这么多份的奇珍 */
+	int32 AiGiftLuxuryKeep = 2;
 };
 
 /** 兴趣清单（卡片 BASE.Network：兴趣节点的目录） */
