@@ -3,6 +3,9 @@
 #include "World/Diplomacy.h"
 #include "World/Modifiers.h"
 #include "World/Governor.h"
+#include "World/AppeasementRoll.h"
+#include "World/EquipmentTypes.h"
+#include "World/Tastes.h"
 #include "Core/XWParams.h"
 #include "World/Interests.h"
 #include "World/Relations.h"
@@ -1422,7 +1425,17 @@ float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivil
 	case EDealItemKind::Item:
 	{
 		const FItemInstance* It = World.Items.Find(D.Item);
-		return It ? P.DealItemBaseValue + It->StoredReason * P.DealItemReasonValue : 0.0f;
+		if (!It) { return 0.0f; }
+		float Value = P.DealItemBaseValue + It->StoredReason * P.DealItemReasonValue;
+		if (const FEquipmentDef* Gear = XWEquipment::Find(It->DefId))   // 装备不凝固理性，按打一件要的料算（补完 C3e）
+		{
+			const EGearTier Tier = (EGearTier)FMath::Min<int32>(It->Tier, (int32)EGearTier::Mythic);
+			const EAppeasementTier Piece = Tier == EGearTier::Mythic ? EAppeasementTier::Mythic : Tier == EGearTier::Perfect ? EAppeasementTier::Perfect : EAppeasementTier::Fine;
+			Value = Gear->GoldCost + Gear->StrategicUnits * P.DealStrategicValue + Gear->LuxuryUnits * P.DealLuxuryOwnedValue
+				+ Gear->Appeasements * (P.DealItemBaseValue + XWAppeasement::GetTierStoredReason(Piece) * P.DealItemReasonValue);
+		}
+		if (XWTastes::IsNeededInCiv(World, Evaluator, D.Item)) { Value *= P.DealNeedScale; }   // 本国有人用得上：收进来肯多给、交出去要得多
+		return Value;
 	}
 	case EDealItemKind::Blueprint:
 	{

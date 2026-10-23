@@ -486,6 +486,31 @@ EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, 
 	return EGiftResult::Ok;
 }
 
+bool FillsNeed(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
+{
+	const FItemInstance* It = World.Items.Find(Item);
+	if (!It) { return false; }
+	FPersonNeeds Needs;
+	GetNeeds(World, Person, Needs);
+	return GiftFillsNeed(World, Person, *It, Needs);
+}
+
+bool IsNeededInCiv(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item)
+{
+	const FItemInstance* It = World.Items.Find(Item);
+	const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+	if (!Def || (Def->Category != XWItems::GetAppeasementCategory() && Def->Category != XWItems::GetEquipmentCategory())) { return false; }
+	TArray<FPersonHandle> People;
+	World.GetEntities().GetAllPeople(People);   // 注册表序：确定
+	for (FPersonHandle H : People)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || P->IsMonster() || P->Civilization != Civ) { continue; }
+		if (FillsNeed(World, H, Item)) { return true; }
+	}
+	return false;
+}
+
 void GetGiftOptions(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, TArray<FGiftOption>& Out)
 {
 	Out.Reset();

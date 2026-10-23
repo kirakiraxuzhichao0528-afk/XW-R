@@ -228,6 +228,8 @@ struct FDiplomacyParams
 	float DealStrategicValue = 10.0f;
 	float DealItemBaseValue = 10.0f;
 	float DealItemReasonValue = 0.1f;
+	/** 安抚物、装备本国有人用得上（补上谁的晋升或装备需求），估价乘这个；收进来、交出去都乘（补完 C3e） */
+	float DealNeedScale = 1.5f;
 	float DealBlueprintValues[5] = { 20.0f, 30.0f, 45.0f, 68.0f, 100.0f };
 	/** 城：底价 + 每人口 */
 	float DealCityBase = 300.0f;

@@ -108,6 +108,11 @@ EAppeasementTier RollTier(const FXWWorld& World, FRandomStream& Stream, float Ra
 	return PickTier(World, Stream.FRand(), RarityBoost);
 }
 
+float GetTierStoredReason(EAppeasementTier Tier)
+{
+	return MakeAtTier(NAME_None, Tier).StoredReason;
+}
+
 FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier)
 {
 	FItemInstance Item;

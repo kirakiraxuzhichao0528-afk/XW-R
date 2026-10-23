@@ -647,6 +647,7 @@ namespace
 		V.Field(TEXT("DealStrategicValue"), P.DealStrategicValue);
 		V.Field(TEXT("DealItemBaseValue"), P.DealItemBaseValue);
 		V.Field(TEXT("DealItemReasonValue"), P.DealItemReasonValue);
+		V.Field(TEXT("DealNeedScale"), P.DealNeedScale);
 		V.Field(TEXT("DealBlueprintValues"), P.DealBlueprintValues);
 		V.Field(TEXT("DealCityBase"), P.DealCityBase);
 		V.Field(TEXT("DealCityPerPop"), P.DealCityPerPop);

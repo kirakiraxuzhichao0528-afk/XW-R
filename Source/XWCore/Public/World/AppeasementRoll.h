@@ -59,6 +59,9 @@ namespace XWAppeasement
 	 */
 	XWCORE_API FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier);
 
+	/** 这一档的安抚物凝固多少理性（同 `MakeAtTier` 的表；交易给装备按料估价用，补完 C3e） */
+	XWCORE_API float GetTierStoredReason(EAppeasementTier Tier);
+
 	/**
 	 * 只掷品级 —— 面板与测试要单独看分布时用。
 	 *

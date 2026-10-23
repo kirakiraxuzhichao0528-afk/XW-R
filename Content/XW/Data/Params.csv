@@ -283,7 +283,8 @@ Diplomacy,DealLuxuryNewValue,20,交易估价：奇珍每份，答复方一份都
 Diplomacy,DealLuxuryOwnedValue,8,交易估价：奇珍每份，答复方已经有了时值多少
 Diplomacy,DealStrategicValue,10,交易估价：战略资源每份
 Diplomacy,DealItemBaseValue,10,交易估价：物品（安抚物、装备、宝图、特质）每件底价
-Diplomacy,DealItemReasonValue,0.1,交易估价：物品每 1 点凝固的理性再值多少（理性就是价值尺度）
+Diplomacy,DealItemReasonValue,0.1,交易估价：物品每 1 点凝固的理性再值多少（理性就是价值尺度）；装备不凝固理性，按打一件要的料算（金币 + 战略资源 × DealStrategicValue + 奇珍 × DealLuxuryOwnedValue + 安抚物按装备档对应的品级：凡品按优秀、完美按完美、神话按神话；补完 C3e）
+Diplomacy,DealNeedScale,1.5,交易估价（补完 C3e）：安抚物、装备本国有人用得上（补上谁的晋升或装备需求），估价乘这个；收进来、交出去都乘
 Diplomacy,DealBlueprintValues,20 | 30 | 45 | 68 | 100,交易估价：术式图纸按品级 D | C | B | A | S（相邻 1.5 倍）；收方已有的值 0
 Diplomacy,DealCityBase,300,交易估价：城的底价
 Diplomacy,DealCityPerPop,50,交易估价：城每个人口再值多少

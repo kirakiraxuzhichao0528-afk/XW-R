@@ -94,4 +94,10 @@ namespace XWTastes
 	XWCORE_API FGiftOption PreviewGift(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FName Luxury, FItemHandle Item);
 	/** 送礼的人现在能送给这个人的全部东西（国库有的奇珍、首都库里的安抚物与装备），按效果从高到低 */
 	XWCORE_API void GetGiftOptions(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, TArray<FGiftOption>& Out);
+
+	/** 这件安抚物、装备能不能补上这个人现在的需求（晋升、装备；装备看他那一格是不是比它差） */
+	XWCORE_API bool FillsNeed(const FXWWorld& World, FPersonHandle Person, FItemHandle Item);
+
+	/** 这个文明里有没有人用得上它（有一个人 `FillsNeed` 就算；交易估价用，补完 C3e） */
+	XWCORE_API bool IsNeededInCiv(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item);
 }
