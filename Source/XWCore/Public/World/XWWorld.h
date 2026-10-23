@@ -49,7 +49,6 @@
 #include "World/SkillSlots.h"
 #include "World/Crafting.h"
 #include "World/EquipmentTypes.h"
-#include "World/Persona.h"
 #include "World/CivilizationBirth.h"
 #include "World/DivinityFlow.h"
 #include "World/Sequence.h"
@@ -812,13 +811,6 @@ public:
 	bool bAIGodHunt = true;
 
 	// ⚠️ 2026-09-26：旧城防参数随 `CityDefense` 整套删除（城市攻防按规格 07 重做，旧 H-123）
-
-	/**
-	 * ⏳ 人格对抗的可调参数（M7.7，⚠️ **占位**）。
-	 *
-	 * ⭐ 判定器可替换 —— 🔗 M10 接 LLM 只换 `XWPersona::SetJudge`。
-	 */
-	FPersonaParams PersonaParams;
 
 	// ⚠️ 2026-09-26：旧城防的回合报告随 `CityDefense` 删除
 

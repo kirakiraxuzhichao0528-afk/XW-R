@@ -14,7 +14,6 @@
 | [LAND.Government](../2-Systems/COURT/政体.md) | COURT | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [LAND.Governor](../2-Systems/COURT/王与城主.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Chronicle](../2-Systems/STORY/编年史与世界事件.md) | STORY | 在跑 | 保留 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.NotifyBar](UI/通知栏.md) | — |  |
-| [BASE.Newspaper](../2-Systems/STORY/报纸.md) | STORY | 在跑 | 删除 | [UI.Newspaper](UI/报纸.md) | — | 系统要删，界面要连带改 |
 | [BASE.Story](../2-Systems/STORY/剧情引擎.md) | STORY | 在跑 | 重做 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.StoryView](UI/剧情界面.md) | — |  |
 | [BASE.Items](../2-Systems/ECON/道具.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Adjacency](../2-Systems/ECON/区域相邻加成.md) | ECON | 在跑 | 重做 | — | — | 没有界面展示 |
@@ -47,7 +46,6 @@
 | [BASE.Kin](../2-Systems/SOCIETY/亲属.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Network](../2-Systems/SOCIETY/关系网络.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Person](../2-Systems/SOCIETY/人.md) | SOCIETY | 在跑 | 保留 | [UI.Workshop](UI/工坊.md) | [ART.PaperDoll](Visual/角色纸娃娃.md) |  |
-| [BASE.Persona](../2-Systems/SOCIETY/人格对抗.md) | SOCIETY | 部分 | 删除 | — | — |  |
 | [BASE.Personality](../2-Systems/SOCIETY/性格.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Stances](../2-Systems/SOCIETY/立场.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Tastes](../2-Systems/SOCIETY/爱好与需求.md) | SOCIETY | 部分 | 保留 | — | — |  |

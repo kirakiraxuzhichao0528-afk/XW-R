@@ -15,12 +15,11 @@
 | [LAND.Government](COURT/政体.md) | 政体 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Params.csv#Regime | 重做 | 部分 |
 | [LAND.Governor](COURT/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor<br>XWCore: World/Offices |  | 保留 | 在跑 |
 
-## STORY · 核心 · 剧情与记录（3）
+## STORY · 核心 · 剧情与记录（2）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.Chronicle](STORY/编年史与世界事件.md) | 编年史与世界事件 | L2 |  | XWCore: World/Chronicle<br>XWCore: World/WorldEvents | ChronicleKinds.csv<br>Chronicle.csv | 保留 | 在跑 |
-| [BASE.Newspaper](STORY/报纸.md) | 报纸 | L4 |  | XWCore: World/Newspaper | Newspaper.csv<br>Params.csv#Newspaper | 删除 | 在跑 |
 | [BASE.Story](STORY/剧情引擎.md) | 剧情引擎 | L4 |  | XWCore: Story/* | Story/*.json | 重做 | 在跑 |
 
 ## ECON · 支撑 · 经济（16）
@@ -59,7 +58,7 @@
 | [OUTER.Pathways](GROWTH/途径.md) | 途径 | L3 |  | XWCore: World/PathwayTraining |  | 保留 | 在跑 |
 | [OUTER.Skills](GROWTH/术式.md) | 术式 | L3 |  | XWCore: World/SignatureSkills<br>XWCore: World/NeutralSkillPool<br>XWCore: World/SkillEffects<br>XWCore: World/SkillResearch<br>XWCore: World/SkillSlots<br>XWCore: World/Domains | SignatureSkills.csv<br>Playstyles.csv<br>NeutralSkills.csv<br>SkillEffects.json<br>Params.csv#SkillResearch<br>zh-Hans/Skills.csv | 保留 | 在跑 |
 
-## SOCIETY · 支撑 · 人与社会（11）
+## SOCIETY · 支撑 · 人与社会（10）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,7 +67,6 @@
 | [BASE.Kin](SOCIETY/亲属.md) | 亲属 | L3 | BASE.Network | XWCore: World/Kin |  | 保留 | 部分 |
 | [BASE.Network](SOCIETY/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>Interests.csv<br>Params.csv#Network | 保留 | 部分 |
 | [BASE.Person](SOCIETY/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: Entity/LifeStage<br>XWCore: World/Aging | Params.csv#LifeStage<br>PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Params.csv#Aging<br>Params.csv#Appearance<br>zh-Hans/Names.csv | 保留 | 在跑 |
-| [BASE.Persona](SOCIETY/人格对抗.md) | 人格对抗 | L3 | BASE.Person | XWCore: World/Persona |  | 删除 | 部分 |
 | [BASE.Personality](SOCIETY/性格.md) | 性格 | L1 |  | XWCore: Entity/Personality | PersonalityQuestions.csv<br>PersonalityTypes.csv<br>Licenses/TypeJung-LICENSE.txt<br>Params.csv#Personality | 保留 | 部分 |
 | [BASE.Stances](SOCIETY/立场.md) | 立场 | L3 |  | XWCore: World/Stances | Params.csv#Stances | 保留 | 部分 |
 | [BASE.Tastes](SOCIETY/爱好与需求.md) | 爱好与需求 | L3 |  | XWCore: World/Tastes | TasteSeeds.csv<br>Params.csv#Tastes | 保留 | 部分 |

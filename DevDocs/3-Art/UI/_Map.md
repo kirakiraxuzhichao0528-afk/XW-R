@@ -23,7 +23,6 @@ flowchart LR
   UI_MainMenu["主菜单<br/>UI.MainMenu"]
   UI_MapOverlay["地图叠加层<br/>UI.MapOverlay"]
   UI_NewGameWizard["开局向导<br/>UI.NewGameWizard"]
-  UI_Newspaper["报纸<br/>UI.Newspaper"]
   UI_NoticeCard["布告<br/>UI.NoticeCard"]
   UI_NotifyBar["通知栏<br/>UI.NotifyBar"]
   UI_OraclePanel["献祭与神谕面板<br/>UI.OraclePanel"]
@@ -58,7 +57,6 @@ flowchart LR
   class UI_MainMenu tbd
   class UI_MapOverlay tbd
   class UI_NewGameWizard tbd
-  class UI_Newspaper tbd
   class UI_NoticeCard tbd
   class UI_NotifyBar tbd
   class UI_OraclePanel tbd

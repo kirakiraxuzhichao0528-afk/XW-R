@@ -2945,21 +2945,6 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribePromoteForDev());
 	}
 	void UnitSkill(const TArray<FString>& Args) { UnitSlotCmd(Args, false); }
-	/** 报纸（E-10）：不带参数打出最新一期（不开面板）；给期号打出那一期；开 [期号] = 打开面板；上 / 下 = 面板里翻；关 */
-	void NewspaperCmd(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		AXWDemoPlayerController* PC = GetPC(Mode);
-		const FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
-		if (!PC || !World) { return; }
-		const FString Op = Args.Num() >= 1 ? Args[0] : FString();
-		if (Op == TEXT("open")) { PC->OpenNewspaper(Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : 0); XW_DEV_LOG(TEXT("%s"), *PC->DescribeNewspaperForDev()); return; }
-		if (Op == TEXT("prev") || Op == TEXT("next")) { PC->OnNewspaperAction(Op == TEXT("prev") ? 0 : 1); XW_DEV_LOG(TEXT("%s"), *PC->DescribeNewspaperForDev()); return; }
-		if (Op == TEXT("close")) { PC->CloseNewspaper(); XW_DEV_LOG(TEXT("Newspaper panel closed")); return; }
-		FXWNewspaperData Data;
-		XWNewspaperPanel::Build(*World, Op.IsEmpty() ? 0 : FCString::Atoi(*Op), Data);
-		XW_DEV_LOG(TEXT("%s"), *XWNewspaperPanel::Describe(Data));
-	}
 	/** 文字表（日语版 T-0）：各语言几条、当前语言缺哪些键 */
 	void TextStatus(const TArray<FString>& Args)
 	{
@@ -3555,7 +3540,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevCapitalConfirm, "XW.Capital.Confirm", "While the capital confirm card is open, clicks Found. Usage: XW.Capital.Confirm [city name=suggested]", CapitalConfirm)
 	XW_DEV_COMMAND(GXWDevCapitalNext, "XW.Capital.Next", "While choosing the capital, moves the camera to the next recommended site. Usage: XW.Capital.Next", CapitalNext)
 	XW_DEV_COMMAND(GXWDevUnitSelect, "XW.Unit.Select", "Selects a Yog person, on the map or in a Yog city (E-6a); - = clear. Usage: XW.Unit.Select <person | ->", UnitSelect)
-	XW_DEV_COMMAND(GXWDevNewspaper, "XW.Newspaper", "Newspaper (E-10): no args = print the latest issue; <n> = print issue n; open [n] = open the panel; prev / next = page in the panel; close. Usage: XW.Newspaper [n | open [n] | prev | next | close]", NewspaperCmd)
 	XW_DEV_COMMAND(GXWDevTextStatus, "XW.Text.Status", "Text tables (T-0): entries per language, and which keys the current language is missing. Usage: XW.Text.Status", TextStatus)
 	XW_DEV_COMMAND(GXWDevTextLang, "XW.Text.Lang", "Text tables (T-0): switch the text-table language for this session (does not save the setting). Usage: XW.Text.Lang <zh-Hans | ja>", TextLang)
 	XW_DEV_COMMAND(GXWDevGameOver, "XW.Dev.GameOver", "Game over screen (E-9): fall / awakening = show the screen only, the world is unchanged; close = click \"stay and view the map\"; without args prints the screen. Usage: XW.Dev.GameOver [fall | awakening | close]", DevGameOver)

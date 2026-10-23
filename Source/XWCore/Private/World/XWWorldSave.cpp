@@ -42,7 +42,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FOuterGodParams));
 	Mix(sizeof(FCivBirthParams));
 	Mix(sizeof(FCombatParams));
-	Mix(sizeof(FPersonaParams));
 	Mix(sizeof(FApotheosisParams));
 	Mix(sizeof(FSequenceParams));
 	Mix(sizeof(FTreasureParams));   // ⭐ 2026-09-27（ER-6-10D D-6）新增三个；FSpecialistParams 加了 MaxPerDistrict —— 指纹变了，旧档读不了

@@ -578,9 +578,6 @@ Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,自動探索
 Enum.EPersonJobKind.Garrison,駐留
 Enum.EPersonJobKind.Trial,神跡の試練
-Enum.EPersonaContest.Debate,論争
-Enum.EPersonaContest.Domination,意志による圧服
-Enum.EPersonaContest.Temptation,誘惑
 Enum.EPersonalityAxis.Default,不明
 Enum.ECognitiveFunction.Ni,内向的直観
 Enum.ECognitiveFunction.Ne,外向的直観

@@ -56,7 +56,6 @@ public:
 		SLATE_EVENT(FSimpleDelegate, OnOpenPolicy)
 		SLATE_EVENT(FSimpleDelegate, OnOpenMethod)
 		/** 「报纸」按钮（E-10）：打开最新一期 */
-		SLATE_EVENT(FSimpleDelegate, OnOpenNewspaper)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -67,5 +66,4 @@ private:
 	FSimpleDelegate OnOpenOracle;
 	FSimpleDelegate OnOpenPolicy;
 	FSimpleDelegate OnOpenMethod;
-	FSimpleDelegate OnOpenNewspaper;
 };

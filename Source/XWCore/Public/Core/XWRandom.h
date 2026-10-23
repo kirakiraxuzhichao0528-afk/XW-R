@@ -44,8 +44,8 @@ enum class EXWRandom : uint8
 	Exploration,
 	/** 无归属的人游荡 */
 	Wandering,
-	/** 安宁度：失控者 */
-	Serenity,
+	// 保留：已退役（原「安宁度：失控者」，失控者在补完 C0c 删了）。随机流按下标播种（`XWRandom::Seed`），删掉这一格会让后面的流全部换种子
+	RetiredSerenity,
 	/** 商路 */
 	Trade,
 	/** 术式研究抽图纸 */
@@ -60,8 +60,8 @@ enum class EXWRandom : uint8
 	Rules,
 	/** 外神：交涉 */
 	OuterGods,
-	/** 人格对抗 */
-	Persona,
+	// 保留：已退役（原「人格对抗」，第一版落地 L0 删了）。理由同 RetiredSerenity
+	RetiredPersona,
 	/** 倒戈：抵抗者变反抗者（重做落地 1e-2c） */
 	Loyalty,
 	Num

@@ -11,7 +11,7 @@
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 30 | 3 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 20 | 0 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 37 | 3 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 36 | 3 | — |
 | [理性与道具](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 21 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 24 | 3 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
@@ -42,7 +42,6 @@
 | [BASE.Kin](SOCIETY/亲属.md) |  |  |  | 读 |  | 读写 |  |  |  |
 | [BASE.Movement](WORLD/移动.md) |  | 读 |  |  |  |  |  |  | 例外 |
 | [BASE.Network](SOCIETY/关系网络.md) |  |  |  |  |  | 本身·读写 |  |  |  |
-| [BASE.Newspaper](STORY/报纸.md) |  |  |  | 读 |  |  |  |  |  |
 | [BASE.Person](SOCIETY/人.md) |  |  |  |  |  | 旧 |  | 读 |  |
 | [BASE.Relations](NATIONS/文明关系.md) |  | 写 |  |  |  | 读写 |  |  |  |
 | [BASE.Shell](META/游戏流程.md) | 写 |  |  | 读 |  |  |  |  |  |

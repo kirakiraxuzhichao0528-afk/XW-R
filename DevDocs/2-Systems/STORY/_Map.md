@@ -7,11 +7,9 @@
 ```mermaid
 flowchart LR
   BASE_Chronicle["编年史与世界事件<br/>BASE.Chronicle"]
-  BASE_Newspaper["报纸<br/>BASE.Newspaper"]
   BASE_Story["剧情引擎<br/>BASE.Story"]
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class BASE_Newspaper drop
   class BASE_Story redo
 ```

@@ -29,13 +29,11 @@
 - [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 第一版落地 L5b
 - [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 第一版落地 L5c
 
-## 删除（9）
+## 删除（7）
 
 - [AGENT.Rituals](GODS/仪式献祭.md) 仪式献祭 · 在跑 · 等 第一版落地 L5b
 - [AGENT.Treasure](GROWTH/挖宝.md) 挖宝 · 在跑 · 等 第一版落地 L5d
 - [AGENT.Trials](GROWTH/神迹闯关.md) 神迹闯关 · 在跑 · 等 第一版落地 L5d
-- [BASE.Newspaper](STORY/报纸.md) 报纸 · 在跑 · 等 第一版落地 L0
-- [BASE.Persona](SOCIETY/人格对抗.md) 人格对抗 · 部分 · 等 第一版落地 L0
 - [LAND.Appeal](ECON/魅力.md) 魅力 · 在跑 · 等 第一版落地 L2b
 - [LAND.Projects](ECON/区域项目.md) 区域项目 · 在跑 · 等 第一版落地 L2b
 - [LAND.TileActions](ECON/地块动作.md) 地块动作 · 在跑 · 等 第一版落地 L2b
