@@ -86,6 +86,13 @@ enum class EItemPlace : uint8
 	/** 穿在某人身上的装备（ER-6-11c d）—— 用 `Person`。⚠️ 追加在末尾，已存档的数值不移位 */
 	Equipped,
 
+	/**
+	 * 带在某人身上（个人持有，补完 C3b-0，2026-10-23 用户定）—— 用 `Person`。
+	 * 只有安抚物、装备能带；人走到哪带到哪，不设容量。和 2026-09-22 删掉的「背包」不同：挖宝、打造、战利品照旧进国库，
+	 * 个人持有只从收礼、讨价还价来。⚠️ 追加在末尾
+	 */
+	Held,
+
 	Num
 };
 
@@ -111,6 +118,10 @@ struct FItemLocation
 	static FItemLocation EquippedBy(FPersonHandle Who)
 	{
 		FItemLocation L; L.Place = EItemPlace::Equipped; L.Person = Who; return L;
+	}
+	static FItemLocation HeldBy(FPersonHandle Who)
+	{
+		FItemLocation L; L.Place = EItemPlace::Held; L.Person = Who; return L;
 	}
 	static FItemLocation InCity(FCityHandle Where)
 	{
@@ -232,6 +243,12 @@ struct FItemInstance
 	/** 品级：安抚物存安抚物六档（`EAppeasementTier`），装备存装备三档（`EGearTier`，装备重核 6g-1） */
 	uint8 Tier = 0;
 
+	/**
+	 * 主人（补完 C3b-0）：个人持有的归谁；空 = 国库的、地上的。`MoveTo` 维护：带在身上就是那个人，
+	 * 进城、掉地上、容纳就清掉；穿上时不动（穿的是自己的还是国库的，脱下照它回原处）
+	 */
+	FPersonHandle Owner;
+
 	/** 装备的二级、三级词条（`SkillEffects.json` 的 `Affix.*`；打造时从这件装备的池子里抽，装备重核 6g-2） */
 	TArray<FName> Affixes;
 
@@ -271,6 +288,7 @@ struct FItemInstance
 		Ar << It.SourceGod;
 		Ar << It.bBearerMaddened;
 		for (float& V : It.EquipmentBonus) { Ar << V; }   // 装备的套、越级件数 2026-10-22 删了（装备重核 6g-1）—— 127 → 128
+		Ar << It.Owner;   // 个人持有（补完 C3b-0）—— 132 → 133
 		return Ar;
 	}
 };

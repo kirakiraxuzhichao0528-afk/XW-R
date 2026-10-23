@@ -618,7 +618,7 @@ namespace
 			XWSignatureSkills::GetGodSkills(World.GetPathwayOf(Handle), GodSkills);
 			for (const FNeutralSkillDef* Def : GodSkills) { if (!XWSequence::GetGodSkillHolder(World, Def->Id).IsSet()) { Parts.GodSkills.Add(Def->Id); } }   // 有人持有的不列（5j）
 			TArray<FItemHandle> Stored;
-			XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P.Civilization), Stored);
+			XWItems::GetAvailableTo(World, Handle, Stored);   // 自己身上带的在前，再是首都国库（补完 C3b-0）
 			for (FItemHandle H : Stored)
 			{
 				const FItemInstance* It = World.Items.Find(H);

@@ -112,12 +112,12 @@ namespace
 
 	FXWEventListenerRegistrar GTasteListen(nullptr, &OnTasteSignal);
 
-	/** 首都库里能顶上的安抚物：品级在 Min ~ Max；每件按 Attributes 依次对首项属性（Num = 不限）；bDistinctKinds = 种类各不相同（晋升） */
-	int32 CountMissing(const FXWWorld& World, FCityHandle Capital, EAppeasementTier Min, EAppeasementTier Max, const TArray<EAttribute>& Attributes, bool bDistinctKinds,
+	/** 他能用的安抚物（自己身上带的 + 首都国库）里能顶上的：品级在 Min ~ Max；每件按 Attributes 依次对首项属性（Num = 不限）；bDistinctKinds = 种类各不相同（晋升） */
+	int32 CountMissing(const FXWWorld& World, FPersonHandle Person, EAppeasementTier Min, EAppeasementTier Max, const TArray<EAttribute>& Attributes, bool bDistinctKinds,
 		TFunctionRef<bool(FName Kind)> KindOk)
 	{
 		TArray<FItemHandle> Stored;
-		if (Capital.IsSet()) { XWItems::GetStoredIn(World, Capital, Stored); }
+		XWItems::GetAvailableTo(World, Person, Stored);   // 自己身上带的 + 本国首都国库（补完 C3b-0）
 		TSet<FItemHandle> Used;
 		TSet<FName> Kinds;
 		int32 Missing = 0;
@@ -249,7 +249,6 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 	if (!P || P->IsMonster()) { return; }
 	const FTasteParams& Params = XWParams::Get<FTasteParams>();
 	const FCivilization* Civ = P->Civilization.IsSet() ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
-	const FCityHandle Capital = Civ ? World.GetCities().GetCapitalOf(P->Civilization) : FCityHandle();
 
 	// 喜爱的奇珍本国没有的：领土里没有改良好的、库里也没有
 	TSet<FName> Owned;
@@ -277,7 +276,7 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 		XWSequence::GetPathwayPrimaryAttributes(Pathway, Primary);
 		N.Attributes.Init(EAttribute::Num, Cost->Count);
 		if (Primary.Num() == 1) { N.Attributes.Init(Primary[0], Cost->Count); }
-		N.Missing = CountMissing(World, Capital, N.MinTier, N.MaxTier, N.Attributes, true, [Pathway](FName Kind) { return XWSequence::FitsPathway(Pathway, Kind); });
+		N.Missing = CountMissing(World, Person, N.MinTier, N.MaxTier, N.Attributes, true, [Pathway](FName Kind) { return XWSequence::FitsPathway(Pathway, Kind); });
 		if (N.Missing == 0) { N = FAppeasementNeed(); }
 		else if (Primary.Num() > 1) { N.Attributes = Primary; }   // 双修：两项主属性哪项都行，显示两项
 	}
@@ -299,7 +298,7 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 		const FEquipmentDef* Def = Worn ? XWEquipment::Find(Worn->DefId) : nullptr;
 		const int32 Pieces = Def && Def->Appeasements > 0 ? Def->Appeasements : 2;
 		for (int32 Piece = 0; Piece < Pieces; ++Piece) { N.Attributes.Add(Def ? XWEquipment::GetPieceAttribute(*Def, Piece) : EAttribute::Num); }
-		N.Missing = CountMissing(World, Capital, N.MinTier, N.MaxTier, N.Attributes, false, [](FName) { return true; });
+		N.Missing = CountMissing(World, Person, N.MinTier, N.MaxTier, N.Attributes, false, [](FName) { return true; });
 		if (N.Missing == 0) { Out.GearSlot = EEquipSlot::Num; Out.GearTarget = EGearTier::Num; N = FAppeasementNeed(); }
 	}
 	else

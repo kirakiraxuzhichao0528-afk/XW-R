@@ -268,6 +268,18 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Row.Slot = XWText::Str(TEXT("PersonPanel.SlotMutation"));
 		Row.Content = XWMutation::Describe(*Mutation);
 	}
+	{
+		TArray<FItemHandle> Held;   // 带在身上的（个人持有，补完 C3b-0）：一行字，没有按钮
+		XWItems::GetHeldBy(World, Handle, Held);
+		if (Held.Num() > 0)
+		{
+			TArray<FString> Names;
+			for (FItemHandle H : Held) { Names.Add(XWItems::Describe(World, H)); }
+			FXWPanelSlotRow& Row = Out.GearRows.AddDefaulted_GetRef();
+			Row.Slot = XWText::Str(TEXT("PersonPanel.SlotHeld"));
+			Row.Content = FString::Join(Names, *XWText::Str(TEXT("Common.ListSep")));
+		}
+	}
 	for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
 	{
 		FXWPanelSlotRow& Row = Out.SkillRows.AddDefaulted_GetRef();
@@ -293,7 +305,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	{
 		Out.ChooserTitle = XWText::Fmt(TEXT("PersonPanel.ChooseGear"), TEXT("Slot"), FText::FromString(Out.GearRows[ChooserSlot].Slot));
 		TArray<FItemHandle> Stored;
-		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stored);
+		XWItems::GetAvailableTo(World, Handle, Stored);   // 自己身上带的在前，再是首都国库（补完 C3b-0）
 		TMap<FString, int32> Seen;
 		TArray<int32> Counts;
 		for (FItemHandle Item : Stored)

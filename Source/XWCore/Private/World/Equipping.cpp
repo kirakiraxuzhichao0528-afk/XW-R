@@ -36,7 +36,7 @@ namespace
 		return false;
 	}
 
-	/** 脱下某槽放回首都库（不查在不在城里，内部用） */
+	/** 脱下某槽放回原处：自己的回身上，国库的回首都库（不查在不在城里，内部用；补完 C3b-0） */
 	void TakeOff(FXWWorld& World, FPersonHandle Handle, EEquipSlot Slot)
 	{
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
@@ -46,6 +46,8 @@ namespace
 		const FCityHandle Vault = World.GetCities().GetCapitalOf(Person->Civilization);
 		const FItemHandle Item = Worn;
 		Worn = FItemHandle();
+		const FItemInstance* It = World.Items.Find(Item);
+		if (It && It->Owner == Handle && XWItems::MoveTo(World, Item, FItemLocation::HeldBy(Handle))) { return; }   // 自己的回身上
 		if (!Vault.IsSet() || !XWItems::MoveTo(World, Item, FItemLocation::InCity(Vault)))
 		{
 			// 没有首都（文明没城了）：掉在脚下 / 城心，照死亡同一条路
@@ -89,15 +91,19 @@ EEquipResult CanEquip(const FXWWorld& World, FPersonHandle Handle, FItemHandle I
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return EEquipResult::NoPerson; }
-	if (!Person->Civilization.IsSet()) { return EEquipResult::NoCivilization; }
-	if (!IsInOwnCity(World, Handle, *Person)) { return EEquipResult::NotInOwnCity; }
 
 	const FItemInstance* It = World.Items.Find(ItemHandle);
 	if (!It) { return EEquipResult::NoItem; }
 	const FEquipmentDef* Def = XWEquipment::Find(It->DefId);
 	if (!Def) { return EEquipResult::NotEquipment; }
-	const FCityHandle Vault = World.GetCities().GetCapitalOf(Person->Civilization);
-	if (It->Where.Place != EItemPlace::City || It->Where.City != Vault) { return EEquipResult::NotInVault; }
+	const bool bOwn = It->Where.Place == EItemPlace::Held && It->Where.Person == Handle;   // 自己身上带的：在哪都能穿（补完 C3b-0）
+	if (!bOwn)
+	{
+		if (!Person->Civilization.IsSet()) { return EEquipResult::NoCivilization; }
+		if (!IsInOwnCity(World, Handle, *Person)) { return EEquipResult::NotInOwnCity; }
+		const FCityHandle Vault = World.GetCities().GetCapitalOf(Person->Civilization);
+		if (It->Where.Place != EItemPlace::City || It->Where.City != Vault) { return EEquipResult::NotInVault; }
+	}
 
 	if ((int32)Def->Slot >= (int32)EEquipSlot::Num) { return EEquipResult::NotEquipment; }
 	return EEquipResult::Ok;   // 任何武器都能穿任何防具（第 4 步 4c）
@@ -124,8 +130,9 @@ EEquipResult CanUnequip(const FXWWorld& World, FPersonHandle Handle, EEquipSlot 
 {
 	const FPerson* Person = World.GetEntities().FindPerson(Handle);
 	if (!Person) { return EEquipResult::NoPerson; }
-	if (!IsInOwnCity(World, Handle, *Person)) { return EEquipResult::NotInOwnCity; }
 	if ((int32)Slot < 0 || (int32)Slot >= (int32)EEquipSlot::Num || !Person->EquipSlots[(int32)Slot].IsSet()) { return EEquipResult::NoItem; }
+	const FItemInstance* Worn = World.Items.Find(Person->EquipSlots[(int32)Slot]);
+	if ((!Worn || Worn->Owner != Handle) && !IsInOwnCity(World, Handle, *Person)) { return EEquipResult::NotInOwnCity; }   // 自己的在哪都能脱（回身上）
 	return EEquipResult::Ok;
 }
 

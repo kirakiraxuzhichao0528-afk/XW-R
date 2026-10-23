@@ -65,7 +65,7 @@ namespace
 	{
 		Out.Reset();
 		TArray<FItemHandle> Stored;
-		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P.Civilization), Stored);
+		XWItems::GetAvailableTo(World, State.Person, Stored);   // 自己身上带的在前，再是首都国库（补完 C3b-0）
 		TSet<FName> OtherKinds;
 		for (int32 I = 0; I < State.Picks.Num(); ++I)
 		{

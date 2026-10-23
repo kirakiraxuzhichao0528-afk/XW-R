@@ -483,9 +483,8 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 		break;
 	}
 
-	// --- 吃什么：首都库里的、不重复、品级对；按标签：首项属性是本途径的主属性，种类各不相同 ---
+	// --- 吃什么：自己身上带的或首都国库的、不重复、品级对；按标签：首项属性是本途径的主属性，种类各不相同 ---
 	if (Appeasements.Num() != Cost->Count) { return EBreakthroughResult::WrongAppeasementCount; }
-	const FCityHandle Capital = World.GetCities().GetCapitalOf(Person->Civilization);
 	TSet<FItemHandle> Seen;
 	TSet<FName> Kinds;
 	float Stored = 0.0f;
@@ -495,7 +494,7 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 		const FItemInstance* It = World.Items.Find(H);
 		const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
 		if (!It || !Def || Def->Category != XWItems::GetAppeasementCategory() || Seen.Contains(H)
-			|| It->Where.Place != EItemPlace::City || It->Where.City != Capital)
+			|| !XWItems::IsAvailableTo(World, H, Handle))   // 自己身上带的或首都国库的（补完 C3b-0）
 		{
 			return EBreakthroughResult::BadAppeasement;
 		}

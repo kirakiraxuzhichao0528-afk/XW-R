@@ -647,6 +647,7 @@ PromotePanel.GateWonder,自分の道の、まだ誰も結びついていない�
 PromotePanel.Mutation,異化が生じる：{Mutation}
 PersonPanel.SlotWonder,結びついた神跡
 PersonPanel.SlotMutation,異化
+PersonPanel.SlotHeld,所持品
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完璧ならここから一つ引く：{Pool}
 CraftPanel.AffixPool3,神話ならさらにここから一つ引く：{Pool}

@@ -15,6 +15,7 @@
 #include "Entity/PersonTypes.h"
 #include "Entity/Personality.h"
 #include "World/Kin.h"
+#include "World/Items.h"
 #include "World/Network.h"
 #include "World/WorldEvents.h"
 #include "World/Chronicle.h"
@@ -432,8 +433,43 @@ namespace
 	}
 
 	/** 族长去世（听死亡事件）：最年长的成年子女（本家族的）接，不分男女；没有就最年长的成年成员；再没有就断绝 */
+	/**
+	 * 个人持有的东西给继承人（补完 C3b-0，用户定）：死在地图上的不管（照旧掉在原地）；死在城里给配偶 → 子女（年长的先）→ 父母，
+	 * 都没有进本国首都国库。在「死亡通知」里做，赶在道具清点（`XWItems::DropAllOnDeath`）之前
+	 */
+	void InheritItems(FXWWorld& World, FPersonHandle Dead)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Dead);
+		if (!P || P->IsOnMap()) { return; }
+		TArray<FItemHandle> Mine;
+		World.Items.ForEach([&Mine, Dead](FItemHandle H, const FItemInstance& It)   // 槽位序：确定性
+		{
+			if (It.Owner == Dead && (It.Where.Place == EItemPlace::Held || It.Where.Place == EItemPlace::Equipped)) { Mine.Add(H); }
+		});
+		if (Mine.Num() == 0) { return; }
+		auto Alive = [&World, Dead](FPersonHandle H) { const FPerson* Q = World.GetEntities().FindPerson(H); return H.IsSet() && H != Dead && Q && !Q->IsMonster(); };
+		FPersonHandle Heir = XWKin::GetSpouse(World, Dead);
+		if (!Alive(Heir))
+		{
+			TArray<FPersonHandle> Kids;
+			XWKin::GetChildren(World, Dead, Kids);
+			Kids = Kids.FilterByPredicate(Alive);
+			Kids.StableSort([&World](FPersonHandle A, FPersonHandle B) { return World.GetEntities().FindPerson(A)->Age > World.GetEntities().FindPerson(B)->Age; });
+			Heir = Kids.Num() > 0 ? Kids[0] : FPersonHandle();
+		}
+		if (!Alive(Heir)) { Heir = XWKin::GetFather(World, Dead); }
+		if (!Alive(Heir)) { Heir = XWKin::GetMother(World, Dead); }
+		const FCityHandle Vault = P->Civilization.IsSet() ? World.GetCities().GetCapitalOf(P->Civilization) : FCityHandle();
+		for (FItemHandle H : Mine)
+		{
+			if (Alive(Heir) && XWItems::MoveTo(World, H, FItemLocation::HeldBy(Heir))) { continue; }
+			if (Vault.IsSet()) { XWItems::MoveTo(World, H, FItemLocation::InCity(Vault)); }   // 都放不下的留给道具清点照旧处理
+		}
+	}
+
 	void OnFamilyDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle /*Slayer*/, FName /*Cause*/)
 	{
+		InheritItems(World, Dead);
 		const FNetNode Family = GetFamily(World, Dead);
 		if (!Family.IsSet() || !XWNetwork::HasLabel(World, FNetNode::Of(Dead), FamHeadKind, Family)) { return; }
 		XWNetwork::SetLabel(World, FNetNode::Of(Dead), FamHeadKind, Family, false, TEXT("Died"));

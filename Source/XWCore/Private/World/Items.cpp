@@ -117,6 +117,11 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
 		break;
 
+	case EItemPlace::Held:   // 个人持有（补完 C3b-0）：只有安抚物、装备
+		if (Def->Category != GetEquipmentCategory() && Def->Category != GetAppeasementCategory()) { return false; }
+		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
+		break;
+
 	default:
 		return false;
 	}
@@ -141,6 +146,8 @@ bool MoveTo(FXWWorld& World, FItemHandle Handle, const FItemLocation& To)
 	if (!Item) { return false; }
 
 	Item->Where = To;
+	if (To.Place == EItemPlace::Held) { Item->Owner = To.Person; }   // 主人跟着位置走；穿上时不动（补完 C3b-0）
+	else if (To.Place != EItemPlace::Equipped) { Item->Owner = FPersonHandle(); }
 	return true;
 }
 
@@ -172,6 +179,33 @@ void GetContainedBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle
 void GetStoredIn(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
 {
 	GetAt(World, FItemLocation::InCity(City), Out);
+}
+
+void GetHeldBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
+{
+	GetAt(World, FItemLocation::HeldBy(Who), Out);
+}
+
+void GetAvailableTo(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
+{
+	Out.Reset();
+	GetHeldBy(World, Who, Out);
+	const FPerson* Person = World.GetEntities().FindPerson(Who);
+	const FCityHandle Vault = Person && Person->Civilization.IsSet() ? World.GetCities().GetCapitalOf(Person->Civilization) : FCityHandle();
+	if (!Vault.IsSet()) { return; }
+	TArray<FItemHandle> Stored;
+	GetStoredIn(World, Vault, Stored);
+	Out.Append(Stored);
+}
+
+bool IsAvailableTo(const FXWWorld& World, FItemHandle Item, FPersonHandle Who)
+{
+	const FItemInstance* It = World.Items.Find(Item);
+	if (!It) { return false; }
+	if (It->Where.Place == EItemPlace::Held) { return It->Where.Person == Who; }
+	const FPerson* Person = World.GetEntities().FindPerson(Who);
+	return Person && Person->Civilization.IsSet() && It->Where.Place == EItemPlace::City
+		&& It->Where.City == World.GetCities().GetCapitalOf(Person->Civilization);
 }
 
 // ---------------------------------------------------------------------------
@@ -293,6 +327,17 @@ int32 DropAllOnDeath(FXWWorld& World, FPersonHandle Who, FPersonHandle Slayer)
 		for (FItemHandle Handle : Worn)
 		{
 			if (DropTile != INDEX_NONE && MoveTo(World, Handle, FItemLocation::OnTile(DropTile))) { ++Handled; continue; }
+			if (Destroy(World, Handle)) { ++Handled; }
+		}
+	}
+
+	// --- 带在身上的（个人持有，补完 C3b-0）：死在地图上掉在原地；死在城里的继承已经在死亡通知里做了（家族），剩下的销毁、理性还回去 ---
+	{
+		TArray<FItemHandle> Held;
+		GetHeldBy(World, Who, Held);
+		for (FItemHandle Handle : Held)
+		{
+			if (DeathTile != INDEX_NONE && MoveTo(World, Handle, FItemLocation::OnTile(DeathTile))) { ++Handled; continue; }
 			if (Destroy(World, Handle)) { ++Handled; }
 		}
 	}

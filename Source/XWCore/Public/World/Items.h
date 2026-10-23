@@ -119,6 +119,17 @@ namespace XWItems
 	XWCORE_API void GetStoredIn(const FXWWorld& World, FCityHandle City,
 		TArray<FItemHandle>& Out);
 
+	/** 带在他身上的（个人持有，补完 C3b-0） */
+	XWCORE_API void GetHeldBy(const FXWWorld& World, FPersonHandle Who,
+		TArray<FItemHandle>& Out);
+
+	/** 他能用的：先是自己身上带的，再是本国首都国库的（晋升、穿装备、需求都按这个；补完 C3b-0） */
+	XWCORE_API void GetAvailableTo(const FXWWorld& World, FPersonHandle Who,
+		TArray<FItemHandle>& Out);
+
+	/** 这件他能不能用：带在他身上的，或在本国首都国库里、不归别人的 */
+	XWCORE_API bool IsAvailableTo(const FXWWorld& World, FItemHandle Item, FPersonHandle Who);
+
 
 
 	/** ⭐ 这件东西是特质吗（⚠️ 看 def 的类别，不看结构类型） */

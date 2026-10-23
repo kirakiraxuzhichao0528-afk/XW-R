@@ -657,6 +657,7 @@ PromotePanel.GateWonder,本途径、没人绑着的构筑神迹：「{Wonder}」
 PromotePanel.Mutation,长出异化：{Mutation}
 PersonPanel.SlotWonder,绑着的神迹
 PersonPanel.SlotMutation,异化
+PersonPanel.SlotHeld,身上带的
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完美会从这些里抽一条：{Pool}
 CraftPanel.AffixPool3,神话再从这些里抽一条：{Pool}

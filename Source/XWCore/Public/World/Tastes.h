@@ -6,6 +6,7 @@
 #include "Entity/EntityHandles.h"
 #include "World/AppeasementTypes.h"
 #include "World/EquipmentTypes.h"
+#include "World/Interests.h"
 
 class FXWWorld;
 

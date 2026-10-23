@@ -3438,9 +3438,13 @@ namespace
 	// ---- 晋升（e2） ----
 
 	/** 按标签从首都库挑这次晋升的安抚物（重做落地 3c）：品级正好、首项属性是本途径主属性、种类各不相同（句柄序）；凑不齐返回空 */
-	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& Stock)
+	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock)
 	{
 		TArray<FItemHandle> Out;
+		TArray<FItemHandle> Stock;   // 先用自己身上带的，再用首都国库的（补完 C3b-0）
+		XWItems::GetHeldBy(World, H, Stock);
+		Stock.Sort();
+		Stock.Append(SharedStock);
 		const FName Pathway = World.GetPathwayOf(H);
 		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P.Rank);
 		if (Pathway.IsNone() || !Cost) { return Out; }
