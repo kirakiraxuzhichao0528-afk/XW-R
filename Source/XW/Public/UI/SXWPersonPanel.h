@@ -85,7 +85,7 @@ struct FXWPersonPanelData
 	bool bElite = false;
 	/** 亚当孕育的第一人（A-8f） */
 	bool bAdamChild = false;
-	/** 主角（门之钥，C-1a） */
+	/** 主角（犹格·索托斯，C-1a） */
 	bool bProtagonist = false;
 	/** 一行状态：倒下还剩几回合 › 交战中 › 传教中 / 传教暂停 › 前往哪格 › 托管中 › 待命中；没有就空 */
 	FString Status;

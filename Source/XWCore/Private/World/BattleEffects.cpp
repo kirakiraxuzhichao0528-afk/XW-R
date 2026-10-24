@@ -444,9 +444,9 @@ bool FBattleEffects::HasStatus(FPersonHandle Person, FName Tag) const
 		{
 			if (Have == Tag) { return true; }
 
-			// ⭐ 查基名时，`燃烧` 应该认得 `燃烧.余烬`
-			//    ⚠️ 反过来不行 —— 查 `燃烧.余烬` 只认那一个。
-			//    ⭐⭐ 余烬主技能那句「若目标已处于**本术式的**燃烧」就靠这条。
+			// ⭐ 查基名时，`燃烧` 应该认得 `燃烧.克图格亚`
+			//    ⚠️ 反过来不行 —— 查 `燃烧.克图格亚` 只认那一个。
+			//    ⭐⭐ 克图格亚主技能那句「若目标已处于**本术式的**燃烧」就靠这条。
 			if (bWantsBaseOnly)
 			{
 				const FString HaveStr = Have.ToString();

@@ -305,7 +305,7 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 				continue;
 			}
 			const int32* Extra = CitySight ? CitySight->Find(CityHandle) : nullptr;
-			SeeFrom(City->CenterTile, Extra ? *Extra : 0);   // 城的视野加成（效果 VisionRadius：石瞳像，3d-7）
+			SeeFrom(City->CenterTile, Extra ? *Extra : 0);   // 城的视野加成（效果 VisionRadius：格赫罗斯像，3d-7）
 			for (int32 TileIndex : City->OwnedTiles)
 			{
 				OutVisibleTiles.Add(TileIndex);

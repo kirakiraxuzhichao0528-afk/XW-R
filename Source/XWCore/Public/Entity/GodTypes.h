@@ -594,7 +594,7 @@ struct FPathwayDef
 	//   ⭐ 照文明6：**替换某个标准区域**，生产力成本减半。
 	//   ⚠️ 每条途径替换的是**不同**的标准区域 —— ⭐ 于是「信什么神」
 	//      第一次影响到了**选址**。
-	//   ⏳ 门之钥这一条用户 2026-09-20 明说「待定，建筑那里再考虑」。🔗 Q-020
+	//   ⏳ 犹格·索托斯这一条用户 2026-09-20 明说「待定，建筑那里再考虑」。🔗 Q-020
 
 	FString UniqueDistrictName;
 	EDistrictType ReplacesDistrict = EDistrictType::HolySite;

@@ -335,7 +335,7 @@ struct FPerson
 
 	/**
 	 * 劳累 0~100（第一版落地 L3a-1）：主角透支精力攒的，没透支的回合慢慢退；到档就疲惫、病、可能累死（`World/Authority.h`）。
-	 * 记在人身上：以后门之钥能力的代价（健康变差）也写这里
+	 * 记在人身上：以后犹格·索托斯的能力的代价（健康变差）也写这里
 	 */
 	float Strain = 0.0f;
 
@@ -798,7 +798,7 @@ struct FPerson
 		Ar << Person.MoveGoal;           // 跨回合目的地（A-6a）—— 76 → 77
 		Ar << Person.bStandby;           // 待命（A-7c）—— 77 → 78
 		Ar << Person.bAdamChild;         // 亚当之子（A-8f）—— 79 → 80
-		Ar << Person.bProtagonist;       // 主角 · 门之钥（C-1a）—— 84 → 85
+		Ar << Person.bProtagonist;       // 主角 · 犹格·索托斯（C-1a）—— 84 → 85
 		Ar << Person.FromCity;           // 出发城（D-2c）—— 92 → 93
 		Ar << Person.BoundWonder;        // 天使绑的构筑神迹（第 6 步 6c）—— 126 → 127
 		Ar << Person.Mutation;           // 天使的异化（第 6 步 6d）—— 129 → 130
