@@ -25,7 +25,7 @@
 #include "Entity/PersonFactory.h"
 #include "World/AppeasementTypes.h"
 #include "MapGen/MapGenContext.h"
-#include "Progress/BoostDetector.h"
+#include "Progress/StarDraw.h"
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
 #include "Entity/GodTypes.h"
@@ -2599,6 +2599,13 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 
 	XWEvents::Prune(*this, AIParams.EventKeepTurns);   // 最近发生的事只留几回合（AI b5）
 
+	// 星位图：空着的星河抽这一手献策（L2a-4），在王和玩家下令之前
+	{
+		TArray<FCivilizationHandle> Civs;
+		Entities.ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
+		for (FCivilizationHandle H : Civs) { XWStarDraw::EnsureOffers(*this, H); }
+	}
+
 	// ⭐ 平地疾行（2026-09-26，ER-6-8 6-e · 星位图「造车」）：哪些文明会，先查一遍
 	TSet<FCivilizationHandle> FlatlandDashCivs;
 	Entities.ForEachCivilization(
@@ -2900,12 +2907,16 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 	const FProgressTreeSet& Trees = GetTrees();
 
+	// 每片星河空着、这一手用完了就抽新的一手（L2a-4）
+	XWStarDraw::EnsureOffers(*this, CivHandle);
+	Civ = Entities.FindCivilization(CivHandle);
+
 	// ⚠️ 按枚举顺序遍历三棵树，不按哈希 —— 保证可复现
 	for (int32 TreeIndex = 0; TreeIndex < (int32)EProgressTree::Num; ++TreeIndex)
 	{
 		const EProgressTree Tree = (EProgressTree)TreeIndex;
 
-		// --- 没在研究就自动挑一个 ---
+		// --- 没在研究就自动从这一手里挑一个 ---
 		//
 		// ⏳ AI 真正的选择逻辑在 M8（效用评估）。这里只是个确定性的默认，
 		//    否则三棵树会一直空着，整个系统在长跑里等于不存在。
@@ -2920,8 +2931,6 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 				XWProgress::SetResearch(Next, Civ->Progress, Trees);
 			}
 		}
-		// 玩家的文明：空着就从研究队列取下一个（玩家介入 A-9b）
-		if (IsPlayerControlled(CivHandle)) { XWProgress::PullQueuedResearch(Tree, Civ->Progress, Trees); }
 
 		// --- 算这一回合有多少燃料 ---
 		//
@@ -2936,8 +2945,10 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		}
 
 		FName Completed;
+		const FProgressNode* Current = Trees.FindNode(Civ->Progress.GetCurrentResearch(Tree));
+		const float Cost = Current ? XWStarDraw::GetCost(*this, CivHandle, *Current) : 0.0f;   // 灵感、传播都算进去（L2a-4）
 		XWProgress::InvestFuel(
-			Tree, Fuel, Civ->Progress, Trees, ProgressParams, Completed);
+			Tree, Fuel, Civ->Progress, Trees, Cost, Completed);
 
 		if (!Completed.IsNone())
 		{
@@ -2948,21 +2959,10 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 			Done.Id = Completed;
 			XWEvents::Note(*this, MoveTemp(Done));
 			Civ = Entities.FindCivilization(CivHandle);
-
-			if (IsPlayerControlled(CivHandle)) { XWProgress::PullQueuedResearch(Tree, Civ->Progress, Trees); }   // 研完接着排的（A-9b）
 		}
 	}
 
-	// --- ⭐ 尤里卡 / 鼓舞的判定 ---
-	//
-	// ⚠️ 放在投燃料**之后**：这一回合刚建好的区域应当立刻算数，
-	//    否则玩家会觉得"我明明建了却没触发"，而差的只是一个回合。
-	{
-		TArray<FName> NewlyAchieved;
-		Civ = Entities.FindCivilization(CivHandle);
-		XWBoost::DetectAchieved(CivHandle, *this, Civ->Progress, Trees, NewlyAchieved);
-		LastResearchReport.NewBoosts.Append(NewlyAchieved);
-	}
+	// 灵感在世界事件发生时当场判（`XWBoost`，L2a-4）；研完的星河下一回合开头抽新的一手
 
 	// --- 体制（第 5 步 5b）---
 	//

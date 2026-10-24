@@ -152,6 +152,7 @@
 | `XWCore:Progress/ProgressContent` | [LAND.Progress](GROWTH/星位图.md) |
 | `XWCore:Progress/ProgressTree` | [LAND.Progress](GROWTH/星位图.md) |
 | `XWCore:Progress/ProgressTypes` | [LAND.Progress](GROWTH/星位图.md) |
+| `XWCore:Progress/StarDraw` | [LAND.Progress](GROWTH/星位图.md) |
 | `XWCore:Render/HexRaster` | [BASE.Hex](WORLD/六边形网格.md) |
 | `XWCore:Story/StoryEngine` | [BASE.Story](STORY/剧情引擎.md) |
 | `XWCore:Story/StoryTable` | [BASE.Story](STORY/剧情引擎.md) |

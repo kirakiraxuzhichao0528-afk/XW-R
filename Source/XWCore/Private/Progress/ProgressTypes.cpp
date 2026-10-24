@@ -82,64 +82,22 @@ const TCHAR* GetUnlockTypeId(EUnlockType Value)
 
 FString FBoostTrigger::Describe() const
 {
-	// ⭐ 从结构化字段生成，不是手写字符串 —— 改数值时描述会自动跟着变。
-	//    ⚠️ 这段文字会被喂给 LLM 当作行为动机，所以要像人话。
-	if (!IsSet())
+	// ⭐ 从结构化字段生成 —— ⚠️ 这段文字会被喂给 LLM 当作行为动机，所以要像人话。
+	//    故事的说法在文字表 `Boost.Event.<键>`（键里的 . 照写）
+	if (Type != EBoostConditionType::FirstEvent || TargetId.IsNone())
 	{
 		return FString();
 	}
-
-	const FString Target = TargetId.IsNone() ? FString() : TargetId.ToString();
-
-	switch (Type)
-	{
-	case EBoostConditionType::BuildDistricts:
-		return XWText::Fmt(TEXT("Boost.BuildDistricts"), TEXT("Count"), XWText::Int(Count), TEXT("Target"), FText::FromString(Target));
-
-	case EBoostConditionType::BuildBuildings:
-		return XWText::Fmt(TEXT("Boost.BuildBuildings"), TEXT("Count"), XWText::Int(Count), TEXT("Target"), FText::FromString(Target));
-
-	case EBoostConditionType::MeetCivilizations:
-		return XWText::Fmt(TEXT("Boost.MeetCivs"), TEXT("Count"), XWText::Int(Count));
-
-	case EBoostConditionType::ImproveTiles:
-		return XWText::Fmt(TEXT("Boost.Improve"), TEXT("Count"), XWText::Int(Count));
-
-	case EBoostConditionType::EstablishTradeRoutes:
-		return XWText::Fmt(TEXT("Boost.TradeRoutes"), TEXT("Count"), XWText::Int(Count));
-
-	case EBoostConditionType::StoreDivinity:
-		return XWText::Fmt(TEXT("Boost.StoreDivinity"), TEXT("Count"), XWText::Int(Count));
-
-	case EBoostConditionType::PerformSacrifices:
-		return XWText::Fmt(TEXT("Boost.Sacrifices"), TEXT("Count"), XWText::Int(Count));
-
-	case EBoostConditionType::ResearchNodes:
-		return XWText::Fmt(TEXT("Boost.TreeNodes"), TEXT("Target"), FText::FromString(Target), TEXT("Count"), XWText::Int(Count));
-
-	case EBoostConditionType::PersonHoldsDivinity:
-		return XWText::Fmt(TEXT("Boost.HoldDivinity"), TEXT("Count"), XWText::Int(Count));
-
-	default:
-		return FString();
-	}
+	return XWText::Str(*(FString(TEXT("Boost.Event.")) + TargetId.ToString()));
 }
 
 const TCHAR* GetBoostConditionName(EBoostConditionType Type)
 {
 	switch (Type)
 	{
-	case EBoostConditionType::None:                 return XWText::Ptr(TEXT("Enum.EBoostConditionType.None"));
-	case EBoostConditionType::BuildDistricts:       return XWText::Ptr(TEXT("Enum.EBoostConditionType.BuildDistricts"));
-	case EBoostConditionType::BuildBuildings:       return XWText::Ptr(TEXT("Enum.EBoostConditionType.BuildBuildings"));
-	case EBoostConditionType::MeetCivilizations:    return XWText::Ptr(TEXT("Enum.EBoostConditionType.MeetCivilizations"));
-	case EBoostConditionType::ImproveTiles:         return XWText::Ptr(TEXT("Enum.EBoostConditionType.ImproveTiles"));
-	case EBoostConditionType::EstablishTradeRoutes: return XWText::Ptr(TEXT("Enum.EBoostConditionType.EstablishTradeRoutes"));
-	case EBoostConditionType::StoreDivinity:        return XWText::Ptr(TEXT("Enum.EBoostConditionType.StoreDivinity"));
-	case EBoostConditionType::PerformSacrifices:    return XWText::Ptr(TEXT("Enum.EBoostConditionType.PerformSacrifices"));
-	case EBoostConditionType::ResearchNodes:        return XWText::Ptr(TEXT("Enum.EBoostConditionType.ResearchNodes"));
-	case EBoostConditionType::PersonHoldsDivinity:  return XWText::Ptr(TEXT("Enum.EBoostConditionType.PersonHoldsDivinity"));
-	default:                                        return TEXT("?");
+	case EBoostConditionType::None:       return XWText::Ptr(TEXT("Enum.EBoostConditionType.None"));
+	case EBoostConditionType::FirstEvent: return XWText::Ptr(TEXT("Enum.EBoostConditionType.FirstEvent"));
+	default:                              return TEXT("?");
 	}
 }
 
@@ -149,15 +107,7 @@ const TCHAR* GetBoostConditionId(EBoostConditionType Value)
 	switch (Value)
 	{
 	case EBoostConditionType::None: return TEXT("None");
-	case EBoostConditionType::BuildDistricts: return TEXT("BuildDistricts");
-	case EBoostConditionType::BuildBuildings: return TEXT("BuildBuildings");
-	case EBoostConditionType::MeetCivilizations: return TEXT("MeetCivilizations");
-	case EBoostConditionType::ImproveTiles: return TEXT("ImproveTiles");
-	case EBoostConditionType::EstablishTradeRoutes: return TEXT("EstablishTradeRoutes");
-	case EBoostConditionType::StoreDivinity: return TEXT("StoreDivinity");
-	case EBoostConditionType::PerformSacrifices: return TEXT("PerformSacrifices");
-	case EBoostConditionType::ResearchNodes: return TEXT("ResearchNodes");
-	case EBoostConditionType::PersonHoldsDivinity: return TEXT("PersonHoldsDivinity");
+	case EBoostConditionType::FirstEvent: return TEXT("FirstEvent");
 	default: return TEXT("?");
 	}
 }

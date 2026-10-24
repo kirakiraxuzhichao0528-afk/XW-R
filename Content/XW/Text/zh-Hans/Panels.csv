@@ -451,14 +451,15 @@ PromotePanel.Playstyle,打法：{Name}
 PromotePanel.Swap,换…
 PromotePanel.Title,晋升：{Name} · {From} → {To}{Where}
 
-StarChart.Boost,尤里卡：{Condition} {Current} / {Required}{State}
+StarChart.Boost,灵感：{Condition}{State}
+StarChart.StateOffered,献策中
+StarChart.StateNotDrawn,这一手没抽到
+StarChart.SpreadLine,关系好的 {Count} 国已经点亮这颗星：花费更低，也更常被献策
 StarChart.BoostDone,（已达成）
-StarChart.BoostUnknown,（还判不了）
 StarChart.ButtonCannot,现在研不了
 StarChart.ButtonCurrent,正在研究
 StarChart.ButtonDone,已研完
 StarChart.ButtonResearch,研究这个
-StarChart.ButtonRoute,排进路线
 StarChart.Close,关闭（Esc）
 StarChart.CostLine,造价 {Cost} · 已投 {Invested} · {Turns}
 StarChart.Header,星位图 · 每回合 科技 {Science} · 文化 {Culture} · 神性 {Divinity}
@@ -469,11 +470,9 @@ StarChart.NoUnlocks,（没有直接解锁的东西）
 StarChart.Progress,进度 {Invested} / {Cost} · {Turns}
 StarChart.RitualName,仪式献祭：{Name}
 StarChart.Semicolon,；
-StarChart.StateAvailable,能研
 StarChart.StateCurrent,在研
 StarChart.StateDone,研完
 StarChart.StateLocked,锁着
-StarChart.StateQueued,排着
 StarChart.UnlockBuilding,建筑：{Yields}
 StarChart.UnlockDistrict,区域：放在城周 3 格以内，按相邻加成给产出，上面可以盖建筑
 StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」

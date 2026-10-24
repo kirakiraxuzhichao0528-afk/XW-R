@@ -109,16 +109,8 @@ Enum.EBattleEvent.Setup,布陣
 Enum.EBattleEvent.StatusConsumed,状態が消費された
 Enum.EBattleEvent.TargetSelected,対象決定
 Enum.EBattleEvent.UnitBecameWounded,誰かが倒れた
-Enum.EBoostConditionType.BuildBuildings,建物を建てる
-Enum.EBoostConditionType.BuildDistricts,区域を建てる
-Enum.EBoostConditionType.EstablishTradeRoutes,交易路を開く
-Enum.EBoostConditionType.ImproveTiles,マスを改良する
-Enum.EBoostConditionType.MeetCivilizations,文明と出会う
 Enum.EBoostConditionType.None,なし
-Enum.EBoostConditionType.PerformSacrifices,儀式供犠を行う
-Enum.EBoostConditionType.PersonHoldsDivinity,神性を持つ人がいる
-Enum.EBoostConditionType.ResearchNodes,節点を研究する
-Enum.EBoostConditionType.StoreDivinity,神性を蓄える
+Enum.EBoostConditionType.FirstEvent,自国で初めて起きる
 Enum.EBreakthroughResult.AtMaxRank,すでに頂点に達している
 Enum.EBreakthroughResult.BadAppeasement,自文明の首都の蔵にある鎮め物ではないか、重複している
 Enum.EBreakthroughResult.Default,不明な理由
@@ -240,6 +232,7 @@ Enum.ECommandVerb.Sacrifice,儀式供犠
 Enum.ECommandVerb.SendDelegation,使節団を送る
 Enum.ECommandVerb.SetDirection,方針を定める
 Enum.ECommandVerb.SetResearch,研究を選ぶ
+Enum.ECommandVerb.SetStarDirection,志向を定める
 Enum.ECommandVerb.SlotSkill,術式を装着
 Enum.ECommandVerb.Specialist,専門家になる
 Enum.ECommandVerb.Standby,待機

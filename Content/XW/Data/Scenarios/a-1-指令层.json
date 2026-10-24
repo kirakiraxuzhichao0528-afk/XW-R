@@ -40,6 +40,7 @@
   { "Do": "Cmd", "Who": "甲A", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
   { "Do": "Cmd", "Who": "乙王", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
 
+  { "Do": "Offer", "Civ": 0, "Stars": [ "Star.FirstFurrow" ] },
   { "Do": "Cmd", "Who": "甲A", "Verb": "SetResearch", "Id": "Star.FirstFurrow", "Expect": "NotYours" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow" },
   { "Check": "CmdLog", "Role": "Civilization" },

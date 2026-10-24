@@ -89,7 +89,7 @@ enum class ECommandVerb : uint8
 	OpenTradeRoute,  // 开商路：TargetCity · bFlag（要不要渗透）
 
 	// --- 文明 ---
-	SetResearch,     // 选研究：Id（节点）
+	SetResearch,     // 选研究：Id（星；只能是这片星河这一手里的，L2a-4）
 	ChooseMethod,    // 选方略 / 教义：Id（`RegimeMethods.csv`；5c 取代选信条）
 	PrioritizeBlueprint, // 先解开哪张术式图纸：Id
 	Guard,           // 宣布戒备：TargetCiv
@@ -121,6 +121,7 @@ enum class ECommandVerb : uint8
 	PacifyCity,      // 攻下的城下令：City · Id（Conciliate 怀柔 / Suppress 镇压 / Edify 教化；攻下后 `Loyalty.PacifyWindowYears` 年内、三选一一次；城的指令，第 5 步 5k）
 	ConvertSite,     // 改建教义建筑：City（城里那栋别种教义的建筑改成国教现在教义的那一种，不花金币，`Church.SiteConvertTurns` 回合；城的指令，第 5 步 5j）
 	Gift,            // 送礼：Target（收礼的人）· Id（奇珍 Id，从国库扣一份，只有王）或 Item（自己身上带的；首都国库里的只有王）（个人的指令：送礼的人就是下令的人；补完 C3b-1）
+	SetStarDirection, // 定志向：Id（星座 Id）· Slot（星河，EProgressTree 的下标）；Id 空 = 取消这片星河的志向（文明的指令，王下；第一版落地 L2a-4）
 
 	Num
 };

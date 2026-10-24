@@ -2,6 +2,7 @@
 
 #include "Progress/ProgressTree.h"
 #include "Progress/CivilizationProgress.h"
+#include "Progress/BoostDetector.h"
 
 #include "Core/XWData.h"
 #include "Entity/EntityRegistry.h"
@@ -297,7 +298,10 @@ namespace
 					OutErrors.Add(Where() + FString::Printf(TEXT(" bad boost.type \"%s\""), *Type));
 				}
 				Node.Boost.TargetId = Target.IsEmpty() ? NAME_None : FName(*Target);
-				if ((*Boost)->TryGetNumberField(TEXT("count"), Number)) { Node.Boost.Count = (int32)Number; }
+				if (Node.Boost.Type == EBoostConditionType::FirstEvent && !XWBoost::IsKnownStory(Node.Boost.TargetId))
+				{
+					OutErrors.Add(Where() + FString::Printf(TEXT(" boost.target \"%s\" is not a story XWBoost knows (world event Id or Chronicle.<kind>)"), *Target));
+				}
 			}
 
 			if (OutErrors.Num() == ErrorsBefore) { Set.AddNode(Node); }
@@ -357,15 +361,6 @@ namespace
 	 *  区域、建筑在这里直接查；其余类型查各系统登记的判定（`FXWUnlockTargetRegistrar`，解耦 J5） */
 	void CheckTreeReferences(TArray<FString>& OutErrors)
 	{
-		auto IsDistrictId = [](FName Id)
-		{
-			for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index)
-			{
-				if (Id == GetDistrictTypeId((EDistrictType)Index)) { return true; }
-			}
-			return false;
-		};
-
 		for (const FProgressNode& Node : TreeStorage().GetAllNodes())
 		{
 			for (const FProgressUnlock& U : Node.Unlocks)
@@ -401,14 +396,6 @@ namespace
 					OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" unlocks %s \"%s\" which does not exist"),
 						ProgressFile, *Node.Id.ToString(), GetUnlockTypeName(U.Type), *U.Id.ToString()));
 				}
-			}
-			if (Node.Boost.Type == EBoostConditionType::BuildDistricts && !Node.Boost.TargetId.IsNone() && !IsDistrictId(Node.Boost.TargetId))
-			{
-				OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" boost district \"%s\" does not exist"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
-			}
-			if (Node.Boost.Type == EBoostConditionType::BuildBuildings && !Node.Boost.TargetId.IsNone() && !XWBuilding::Find(Node.Boost.TargetId))
-			{
-				OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" boost building \"%s\" does not exist"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
 			}
 		}
 

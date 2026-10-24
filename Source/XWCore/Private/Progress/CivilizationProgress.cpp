@@ -62,55 +62,6 @@ EResearchResult CanResearch(FName NodeId, const FCivilizationProgress& Progress,
 	return EResearchResult::Ok;
 }
 
-int32 PlanResearchPath(FName Target, FCivilizationProgress& Progress, const FProgressTreeSet& Trees)
-{
-	const FProgressNode* Goal = Trees.FindNode(Target);
-	if (!Goal || Progress.HasResearched(Target)) { return 0; }
-	// 深度优先、前置先放：得到「前置在前」的次序（前置按表里写的先后，确定）
-	TArray<FName> Order;
-	TSet<FName> Seen;
-	TFunction<void(FName)> Visit = [&](FName Id)
-	{
-		if (Seen.Contains(Id) || Progress.HasResearched(Id)) { return; }
-		Seen.Add(Id);
-		const FProgressNode* Node = Trees.FindNode(Id);
-		if (!Node) { return; }
-		for (const FName& Pre : Node->Prerequisites) { Visit(Pre); }
-		Order.Add(Id);
-	};
-	Visit(Target);
-	bool bTouched[(int32)EProgressTree::Num] = {};
-	for (const FName& Id : Order)
-	{
-		const int32 T = (int32)Trees.FindNode(Id)->Tree;
-		if (!bTouched[T]) { Progress.ResearchQueue[T].Reset(); bTouched[T] = true; }   // 涉及的树：队列换成这条路
-		Progress.ResearchQueue[T].Add(Id);
-	}
-	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
-	{
-		if (!bTouched[T] || Progress.ResearchQueue[T].Num() == 0) { continue; }
-		const FName Front = Progress.ResearchQueue[T][0];
-		if (CanResearch(Front, Progress, Trees) == EResearchResult::Ok)   // 队首现在能研：换成它（同文明6 换研究路线）
-		{
-			SetResearch(Front, Progress, Trees);
-			Progress.ResearchQueue[T].RemoveAt(0);
-		}
-	}
-	return Order.Num();
-}
-
-void PullQueuedResearch(EProgressTree Tree, FCivilizationProgress& Progress, const FProgressTreeSet& Trees)
-{
-	TArray<FName>& Queue = Progress.ResearchQueue[(int32)Tree];
-	if (!Progress.GetCurrentResearch(Tree).IsNone()) { return; }
-	while (Queue.Num() > 0 && Progress.HasResearched(Queue[0])) { Queue.RemoveAt(0); }
-	if (Queue.Num() > 0 && CanResearch(Queue[0], Progress, Trees) == EResearchResult::Ok)
-	{
-		SetResearch(Queue[0], Progress, Trees);
-		Queue.RemoveAt(0);
-	}
-}
-
 EResearchResult SetResearch(FName NodeId, FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
@@ -121,6 +72,10 @@ EResearchResult SetResearch(FName NodeId, FCivilizationProgress& Progress,
 	}
 
 	const FProgressNode* Node = Trees.FindNode(NodeId);
+	if (!Progress.Offer[(int32)Node->Tree].Contains(NodeId))
+	{
+		return EResearchResult::NotOffered;   // 只能从这一手里挑（L2a-4）
+	}
 	Progress.CurrentResearch[(int32)Node->Tree] = NodeId;
 
 	// ⚠️ 不清空已投入的燃料 —— 文明6 里换研究方向不会丢进度，
@@ -129,7 +84,7 @@ EResearchResult SetResearch(FName NodeId, FCivilizationProgress& Progress,
 }
 
 float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees, const FProgressParams& Params, FName& OutCompleted)
+	const FProgressTreeSet& Trees, float Cost, FName& OutCompleted)
 {
 	OutCompleted = NAME_None;
 
@@ -151,7 +106,6 @@ float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress
 		return 0.0f;
 	}
 
-	const float Cost = GetEffectiveCost(*Node, Progress, Params);
 	float& Invested = Progress.Invested.FindOrAdd(NodeId);
 
 	const float Needed = FMath::Max(0.0f, Cost - Invested);
@@ -163,6 +117,11 @@ float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress
 		Progress.Researched.Add(NodeId);
 		Progress.CurrentResearch[(int32)Tree] = NAME_None;
 		OutCompleted = NodeId;
+
+		// 这一手用完了：没选的记进上一手（下一手抽到它们的权重减半），下一回合重抽（L2a-4）
+		Progress.LastOffer[(int32)Tree] = Progress.Offer[(int32)Tree];
+		Progress.LastOffer[(int32)Tree].Remove(NodeId);
+		Progress.Offer[(int32)Tree].Reset();
 
 		// ⚠️ 研完之后把投入记录清掉 —— 留着只会让存档越来越大，
 		//    而"研完了"这件事已经在 Researched 里了。
@@ -205,12 +164,8 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 FName PickNextResearch(EProgressTree Tree, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
-	TArray<FName> Ids;
-	Trees.GetNodesOf(Tree, Ids);
-
-	// ⚠️ 按树里的顺序取第一个可研的 —— 确定性，不按哈希。
-	//    ⏳ AI 真正的选择逻辑在 M8（效用评估），这里只是个能跑的默认。
-	for (FName Id : Ids)
+	// 这一手里按抽到的顺序取第一个能研的 —— 确定性（L2a-4）
+	for (FName Id : Progress.Offer[(int32)Tree])
 	{
 		if (CanResearch(Id, Progress, Trees) == EResearchResult::Ok)
 		{

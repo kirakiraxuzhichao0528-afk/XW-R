@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Oracles.h"
+#include "Progress/StarDraw.h"
 #include "World/Era.h"
 #include "World/Stances.h"
 
@@ -248,7 +249,7 @@ namespace
 					const FName Node = Civ->Progress.GetCurrentResearch((EProgressTree)Tree);
 					const FProgressNode* Def2 = Node.IsNone() ? nullptr : Trees.FindNode(Node);
 					if (!Def2) { continue; }
-					const float Cost = XWProgress::GetEffectiveCost(*Def2, Civ->Progress, World.ProgressParams);
+					const float Cost = XWStarDraw::GetCost(World, CivHandle, *Def2);
 					float& Invested = Civ->Progress.Invested.FindOrAdd(Node);
 					Invested = FMath::Min(Cost, Invested + Cost * R.Amount);   // 推满了等下一次投燃料时研完
 				}

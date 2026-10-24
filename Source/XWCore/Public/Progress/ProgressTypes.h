@@ -126,35 +126,15 @@ struct FProgressUnlock
  */
 enum class EBoostConditionType : uint8
 {
-	/** 没有加速条件 */
+	/** 没有灵感 */
 	None = 0,
 
-	/** 建 N 座某种区域 */
-	BuildDistricts,
-
-	/** 建 N 栋某种建筑 */
-	BuildBuildings,
-
-	/** 遇见 N 个文明 */
-	MeetCivilizations,
-
-	/** 改良 N 块地（⏳ M5.2） */
-	ImproveTiles,
-
-	/** 建立 N 条贸易路线（⏳ M5.3） */
-	EstablishTradeRoutes,
-
-	/** 城市存下 N 点神性 */
-	StoreDivinity,
-
-	/** ⭐ 完成 N 次献祭（⏳ M11） */
-	PerformSacrifices,
-
-	/** 某棵树研完 N 个节点 */
-	ResearchNodes,
-
-	/** 有人体内神性达到 N */
-	PersonHoldsDivinity,
+	/**
+	 * 本国第一次发生某件事（第一版落地 L2a-4，用户定「都改成故事流」）：TargetId 是故事的键 ——
+	 * 世界事件的 Id（`Married`、`CivMet`……）或 `Chronicle.<编年史种类>`；哪一国算「发生了」由 `XWBoost` 判。
+	 * 原来按世界状态数数的条件（建几座区域、改良几块地……）删了
+	 */
+	FirstEvent,
 
 	Num
 };
@@ -169,11 +149,8 @@ struct FBoostTrigger
 {
 	EBoostConditionType Type = EBoostConditionType::None;
 
-	/** 目标 id（哪种区域 / 哪栋建筑 / 哪棵树）。含义随 Type 变 */
+	/** 故事的键（世界事件 Id 或 `Chronicle.<编年史种类>`） */
 	FName TargetId;
-
-	/** 要几个 */
-	int32 Count = 1;
 
 	bool IsSet() const { return Type != EBoostConditionType::None; }
 
@@ -241,6 +218,22 @@ struct FProgressParams
 	 * ⚠️ 文明6 是 −40%，即 0.6。
 	 */
 	float BoostDiscount;
+
+	// ---- 选法（第一版落地 L2a-4）----
+	/** 每片星河一手抽几颗 */
+	int32 OfferSize;
+	/** 上一手出现过、没被选的，下一手抽到它的权重乘这个（Stellaris 减半） */
+	float NotChosenWeight;
+	/** 志向那个星座的星，抽到的权重乘这个 */
+	float DirectionWeight;
+	/** 传播：已经认识、关系值到这个数的国家算「关系好」 */
+	float SpreadOpinionLine;
+	/** 传播：关系好的国家每有一个点亮了这颗星，花费减几个百分点；最多减多少 */
+	float SpreadDiscountPerCiv;
+	float SpreadDiscountMax;
+	/** 传播：每有一个，抽到的权重加多少（1 + 这个 × 国数）；最多乘多少 */
+	float SpreadWeightPerCiv;
+	float SpreadWeightMax;
 
 	// 世界时代的价格修正 2026-10-24 删（第一版落地 L2a）：花费只按星的层
 

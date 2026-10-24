@@ -3,80 +3,25 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Entity/EntityHandles.h"
 #include "Progress/ProgressTypes.h"
-
-class FXWWorld;
-struct FCivilizationProgress;
-class FProgressTreeSet;
 
 /**
  * ============================================================================
- * 尤里卡 / 鼓舞的判定（设计文档 L4-1）
+ * 灵感的判定（第一版落地 L2a-4：故事流）
  * ============================================================================
  *
- * 【它做两件事，第二件更重要】
+ * 【灵感挂玩法故事】条件是「本国第一次发生某件事」（第一次有两个本国人结婚、第一次守住城……），
+ *   听世界事件当场判，达成了就记进 `FCivilizationProgress::AchievedBoosts`，那颗星打 `Progress.BoostDiscount` 折。
+ *   用户 2026-10-24 定「都改成故事流」：原来按世界状态数数的条件（建几座区域、改良几块地……）整个删了，靠 Git 兜底。
  *
- *   1. 判定条件达成没有 → 该节点花费打折
- *   2. ⭐⭐ **把「这个文明最近想干什么」变成可读的一句话** →
- *      喂给 LLM 当作行为动机
+ * 【⭐ 条件必须是结构化数据】它同时喂 LLM：把条件翻译成一句话（文字表 `Boost.Event.<键>`），当作文明行为的动机。
  *
- *       「这个文明想解锁『货币』，而尤里卡条件是『建立 1 条贸易路线』
- *         → 所以它最近会去找人建商路」
- *
- *   ⚠️ 第二件事就是条件必须是**结构化数据而不是 lambda** 的全部理由。
- *      lambda 能判定，但翻译不成话。
- *
- * 【⏳ 有些条件现在还判不了】
- *   改良地块（M5.2）、贸易路线（M5.3）、献祭（M11）——
- *   相关系统还不存在。这些条件**先写进表但恒为未达成**，
- *   与相邻加成里"尚无内容支撑的规则"同一套处理。
- *
- *   ⭐ 数据驱动的好处：系统补齐时不用回头改节点表。
+ * 【哪一国算「发生了」】按故事各自的规矩（见 `BoostDetector.cpp` 的故事表）：结婚要两个人都是本国的；
+ *   神谕完成要是本国主神的神谕……新故事在那张表里加一行，星表里写它的键。
  * ============================================================================
  */
-
-/** 某个尤里卡条件当前的进度 —— ⭐ 给 UI 与 LLM 用 */
-struct FBoostProgress
-{
-	/** 现在达成了多少 */
-	int32 Current = 0;
-
-	/** 要多少 */
-	int32 Required = 1;
-
-	/** ⏳ 这个条件当前判得了吗 */
-	bool bImplemented = true;
-
-	bool IsAchieved() const { return bImplemented && Current >= Required; }
-
-	float GetRatio() const
-	{
-		return Required > 0 ? FMath::Clamp((float)Current / (float)Required, 0.0f, 1.0f) : 0.0f;
-	}
-};
-
-
 namespace XWBoost
 {
-	/**
-	 * ⏳ 这类条件当前有没有系统支撑。
-	 * false 的恒为未达成，且面板上应当标注 —— 免得玩家以为是自己没做到。
-	 */
-	XWCORE_API bool IsConditionImplemented(EBoostConditionType Type);
-
-	/** 量一量某个条件现在到哪了 */
-	XWCORE_API FBoostProgress Evaluate(const FBoostTrigger& Trigger,
-		FCivilizationHandle Civ, const FXWWorld& World,
-		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
-
-	/**
-	 * 扫一遍所有还没达成的尤里卡，把达成的记下来。
-	 *
-	 * @return 本回合新达成的节点 id
-	 */
-	XWCORE_API void DetectAchieved(FCivilizationHandle Civ, const FXWWorld& World,
-		FCivilizationProgress& Progress, const FProgressTreeSet& Trees,
-		TArray<FName>& OutNewlyAchieved);
-
+	/** 认不认得这个故事的键（读表校验用） */
+	XWCORE_API bool IsKnownStory(FName Key);
 }

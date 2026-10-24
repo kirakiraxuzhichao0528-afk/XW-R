@@ -27,6 +27,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "World/TradeRoutes.h"
 #include "World/XWWorld.h"
+#include "Progress/StarDraw.h"
 #include "Core/XWText.h"
 
 const TCHAR* GetDiplomaticStateName(EDiplomaticState State)
@@ -1600,3 +1601,17 @@ bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizat
 }
 
 } // namespace XWDiplomacy
+
+namespace
+{
+	/** 星位图的传播（第一版落地 L2a-4）：已经认识、本国对它的关系值到线的国家；按实体表的顺序，确定性。星位图不回头调外交 */
+	void DiploStarSpreadPartners(const FXWWorld& World, FCivilizationHandle Civ, float OpinionLine, TArray<FCivilizationHandle>& Out)
+	{
+		World.GetEntities().ForEachCivilization([&World, Civ, OpinionLine, &Out](FCivilizationHandle H, const FCivilization&)
+		{
+			if (H != Civ && XWDiplomacy::Knows(World, Civ, H) && XWDiplomacy::GetOpinion(World, Civ, H) >= OpinionLine) { Out.Add(H); }
+		});
+	}
+
+	FXWStarSpreadRegistrar GDiploStarSpread(&DiploStarSpreadPartners);
+}

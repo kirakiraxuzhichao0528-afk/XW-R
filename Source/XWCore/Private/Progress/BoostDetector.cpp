@@ -2,383 +2,99 @@
 
 #include "Progress/BoostDetector.h"
 
-#include "Entity/CityRegistry.h"
-#include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/PersonTypes.h"
 #include "Progress/CivilizationProgress.h"
+#include "World/Chronicle.h"
+#include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+
+namespace
+{
+	/** 一件事算哪一国的：返回 false = 不算任何一国 */
+	using FStoryCiv = bool (*)(const FXWWorld& World, const FWorldEvent& Event, FCivilizationHandle& OutCiv);
+
+	FCivilizationHandle BoostCivOfPerson(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		return P ? P->Civilization : FCivilizationHandle();
+	}
+
+	bool BoostEventCiv(const FXWWorld&, const FWorldEvent& Event, FCivilizationHandle& OutCiv) { OutCiv = Event.Civ; return OutCiv.IsSet(); }
+
+	bool BoostPersonCiv(const FXWWorld& World, const FWorldEvent& Event, FCivilizationHandle& OutCiv) { OutCiv = BoostCivOfPerson(World, Event.Person); return OutCiv.IsSet(); }
+
+	/** 结婚：两个人都是本国的 */
+	bool BoostBothSpouses(const FXWWorld& World, const FWorldEvent& Event, FCivilizationHandle& OutCiv)
+	{
+		OutCiv = BoostCivOfPerson(World, Event.Person);
+		return OutCiv.IsSet() && OutCiv == BoostCivOfPerson(World, Event.Other);
+	}
+
+	/** 神谕完成：是本国主神的神谕 */
+	bool BoostOwnGodOracle(const FXWWorld& World, const FWorldEvent& Event, FCivilizationHandle& OutCiv)
+	{
+		OutCiv = Event.Civ;
+		const FCivilization* Civ = World.GetEntities().FindCivilization(OutCiv);
+		return Civ && Civ->PrimaryGod.IsSet() && Civ->PrimaryGod == Event.God;
+	}
+
+	struct FBoostStory
+	{
+		const TCHAR* Key;
+		EWorldEventKind Kind;
+		/** Kind = Chronicle 时看哪种编年史 */
+		EChronicleKind Chronicle;
+		FStoryCiv CivOf;
+	};
+
+	/** 故事表（L2a-4）：键 · 哪件世界事件 · 算哪一国。说法在文字表 `Boost.Event.<键>` */
+	const FBoostStory BoostStories[] =
+	{
+		{ TEXT("Married"),                  EWorldEventKind::Married,            EChronicleKind::Num,             &BoostBothSpouses },
+		{ TEXT("CivMet"),                   EWorldEventKind::CivMet,             EChronicleKind::Num,             &BoostEventCiv },
+		{ TEXT("GovernorAppointed"),        EWorldEventKind::GovernorAppointed,  EChronicleKind::Num,             &BoostEventCiv },
+		{ TEXT("DelegationArrived"),        EWorldEventKind::DelegationArrived,  EChronicleKind::Num,             &BoostEventCiv },
+		{ TEXT("GodGazed"),                 EWorldEventKind::GodGazed,           EChronicleKind::Num,             &BoostEventCiv },
+		{ TEXT("PickedUp"),                 EWorldEventKind::PickedUp,           EChronicleKind::Num,             &BoostPersonCiv },
+		{ TEXT("Chronicle.CityHeld"),       EWorldEventKind::Chronicle,          EChronicleKind::CityHeld,        &BoostEventCiv },
+		{ TEXT("Chronicle.OracleFulfilled"), EWorldEventKind::Chronicle,         EChronicleKind::OracleFulfilled, &BoostOwnGodOracle },
+	};
+
+	/** 听世界事件：本国第一次发生某件事，等它的那几颗星记下灵感（研完的、已经有了的不再记；按星表顺序，确定性） */
+	void BoostOnEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		for (const FBoostStory& Story : BoostStories)
+		{
+			if (Story.Kind != Event.Kind) { continue; }
+			if (Event.Kind == EWorldEventKind::Chronicle && (uint8)Story.Chronicle != Event.ChronicleKind) { continue; }
+			FCivilizationHandle CivHandle;
+			if (!Story.CivOf(World, Event, CivHandle)) { continue; }
+			FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+			if (!Civ) { continue; }
+			const FName Key(Story.Key);
+			for (const FProgressNode& Node : World.GetTrees().GetAllNodes())
+			{
+				if (Node.Boost.Type != EBoostConditionType::FirstEvent || Node.Boost.TargetId != Key) { continue; }
+				if (Civ->Progress.HasResearched(Node.Id) || Civ->Progress.HasBoost(Node.Id)) { continue; }
+				Civ->Progress.AchievedBoosts.Add(Node.Id);
+			}
+		}
+	}
+
+	FXWEventListenerRegistrar GBoostListener(&BoostOnEvent, nullptr);
+}
 
 namespace XWBoost
 {
 
-bool IsConditionImplemented(EBoostConditionType Type)
+bool IsKnownStory(FName Key)
 {
-	switch (Type)
+	for (const FBoostStory& Story : BoostStories)
 	{
-	// ⏳ 相关系统还不存在 —— 条件写在表里但恒为未达成
-	//
-	// ⚠️⚠️ 2026-09-11 把**改良地块**与**贸易路线**从这张表里挪走了：
-	//    ⭐ 它们当初列在这里的理由是「等 M5.2 / M5.3」，⚠️ 而那两期**早就做完了**。
-	//    ⭐⭐ 后果是三个尤里卡（采矿·手工业·货币）**永远触发不了**，
-	//       而症状只是「这几项研得慢一点」—— 不报错、不红、看不出来。
-	//    ⚠️ 这与相邻加成里矿山那条是同一个模式：注释写下的理由会过期，而它不会自己更新。
-	case EBoostConditionType::PerformSacrifices:    // M11 献祭 —— ⭐ 这一条是真的还没有
-		return false;
-
-	default:
-		return true;
+		if (Key == FName(Story.Key)) { return true; }
 	}
-}
-
-/** 这个文明有几座城 / 几个某种区域 / 几栋某种建筑 */
-static int32 CountDistricts(FCivilizationHandle CivHandle, const FXWWorld& World,
-	FName TypeName)
-{
-	int32 Count = 0;
-
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetCitiesOf(CivHandle, Cities);
-
-	for (FCityHandle City : Cities)
-	{
-		TArray<FDistrictHandle> Handles;
-		World.GetDistricts().GetDistrictsOf(City, Handles);
-
-		for (FDistrictHandle Handle : Handles)
-		{
-			const FDistrict* District = World.GetDistricts().Find(Handle);
-			if (!District)
-			{
-				continue;
-			}
-
-			// ⚠️ TargetId 为空 = 数**任意**区域。
-			//    「建 3 个区域」这类条件不指定种类。
-			if (TypeName.IsNone())
-			{
-				// 城市中心是白给的，不该算进"建了几个区域"
-				if (District->Type != EDistrictType::CityCenter)
-				{
-					++Count;
-				}
-			}
-			// ⚠️ 按**英文 id** 比，不按中文名 —— 节点表里写的是 id
-			else if (FName(GetDistrictTypeId(District->Type)) == TypeName)
-			{
-				++Count;
-			}
-		}
-	}
-
-	return Count;
-}
-
-/** 按区域类型的**英文 id**数 —— 节点表里写的是 "Campus" 这种 */
-static int32 CountDistrictsById(FCivilizationHandle CivHandle, const FXWWorld& World,
-	FName TypeId)
-{
-	if (TypeId.IsNone())
-	{
-		return CountDistricts(CivHandle, World, NAME_None);
-	}
-
-	// 把 "Campus" 这类 id 映射回枚举
-	static const TMap<FName, EDistrictType> IdToType = []()
-	{
-		// ⭐ 用共用的 GetDistrictTypeId —— 早先这里手抄了一份 id 表
-		TMap<FName, EDistrictType> Map;
-		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index)
-		{
-			Map.Add(FName(GetDistrictTypeId((EDistrictType)Index)),
-				(EDistrictType)Index);
-		}
-		return Map;
-	}();
-
-	const EDistrictType* Wanted = IdToType.Find(TypeId);
-	if (!Wanted)
-	{
-		return 0;
-	}
-
-	int32 Count = 0;
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetCitiesOf(CivHandle, Cities);
-
-	for (FCityHandle City : Cities)
-	{
-		TArray<FDistrictHandle> Handles;
-		World.GetDistricts().GetDistrictsOf(City, Handles);
-		for (FDistrictHandle Handle : Handles)
-		{
-			const FDistrict* District = World.GetDistricts().Find(Handle);
-			if (District && District->Type == *Wanted)
-			{
-				++Count;
-			}
-		}
-	}
-	return Count;
-}
-
-static int32 CountBuildings(FCivilizationHandle CivHandle, const FXWWorld& World,
-	FName BuildingId)
-{
-	int32 Count = 0;
-
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetCitiesOf(CivHandle, Cities);
-
-	for (FCityHandle City : Cities)
-	{
-		TArray<FDistrictHandle> Handles;
-		World.GetDistricts().GetDistrictsOf(City, Handles);
-		for (FDistrictHandle Handle : Handles)
-		{
-			const FDistrict* District = World.GetDistricts().Find(Handle);
-			if (!District) { continue; }
-
-			for (const FDistrictBuilding& Building : District->Buildings)
-			{
-				if (BuildingId.IsNone() || Building.Id == BuildingId)
-				{
-					++Count;
-				}
-			}
-		}
-	}
-	return Count;
-}
-
-/**
- * ⭐ 遇见了几个别的文明。
- *
- * ⚠️ 用**认知快照**里的「上次看到时这格上的人属于哪个文明」来判 ——
- *    也就是说"遇见"的定义是**真的看见过对方的人**，而不是全知全能地
- *    知道对方存在。这与架构原则「AI 只读自己的认知」一致。
- *
- * ⏳ 真正的外交关系在 M8，那时这里应当改成读外交状态。
- */
-static int32 CountMetCivilizations(FCivilizationHandle CivHandle, const FXWWorld& World)
-{
-	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
-	if (!Knowledge)
-	{
-		return 0;
-	}
-
-	TSet<int32> Met;
-
-	const int32 TileCount = World.GetMap().GetTileCount();
-	for (int32 TileIndex = 0; TileIndex < TileCount; ++TileIndex)
-	{
-		const FLastKnownOccupant& Occupant = Knowledge->GetLastKnownOccupant(TileIndex);
-		if (!Occupant.bHasKnowledge || !Occupant.Civilization.IsSet())
-		{
-			continue;
-		}
-		if (Occupant.Civilization == CivHandle)
-		{
-			continue;   // 自己人不算
-		}
-		Met.Add(Occupant.Civilization.Index);
-	}
-
-	return Met.Num();
-}
-
-/** id → 中文名。⚠️ 只覆盖当前会出现在条件里的那些 */
-static FString ResolveDisplayName(EBoostConditionType Type, FName Id)
-{
-	if (Id.IsNone())
-	{
-		return FString();
-	}
-
-	if (Type == EBoostConditionType::BuildDistricts)
-	{
-		// ⭐ 用共用的 GetDistrictTypeId 反查 —— 不再手抄第二份 id 表
-		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index)
-		{
-			if (Id == FName(GetDistrictTypeId((EDistrictType)Index)))
-			{
-				return GetDistrictTypeName((EDistrictType)Index);
-			}
-		}
-	}
-	else if (Type == EBoostConditionType::BuildBuildings)
-	{
-		if (const FBuildingDef* Def = XWBuilding::Find(Id))
-		{
-			return Def->DisplayName;
-		}
-	}
-
-	return Id.ToString();
-}
-
-FString DescribeReadable(const FBoostTrigger& Trigger)
-{
-	if (!Trigger.IsSet())
-	{
-		return FString();
-	}
-
-	// ⭐ 先拿原始描述，再把里面的 id 换成中文名。
-	//    ⚠️ 这一层放在这里而不是 FBoostTrigger 里，是因为
-	//       FBoostTrigger 在 XWCore 的更底层，不该认识区域表与建筑表。
-	FBoostTrigger Readable = Trigger;
-	const FString Name = ResolveDisplayName(Trigger.Type, Trigger.TargetId);
-	if (!Name.IsEmpty())
-	{
-		Readable.TargetId = FName(*Name);
-	}
-	return Readable.Describe();
-}
-
-FBoostProgress Evaluate(const FBoostTrigger& Trigger, FCivilizationHandle CivHandle,
-	const FXWWorld& World, const FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees)
-{
-	FBoostProgress Result;
-	Result.Required = FMath::Max(1, Trigger.Count);
-	Result.bImplemented = IsConditionImplemented(Trigger.Type);
-
-	if (!Trigger.IsSet() || !Result.bImplemented)
-	{
-		return Result;
-	}
-
-	switch (Trigger.Type)
-	{
-	case EBoostConditionType::BuildDistricts:
-		Result.Current = CountDistrictsById(CivHandle, World, Trigger.TargetId);
-		break;
-
-	case EBoostConditionType::BuildBuildings:
-		Result.Current = CountBuildings(CivHandle, World, Trigger.TargetId);
-		break;
-
-	case EBoostConditionType::MeetCivilizations:
-		Result.Current = CountMetCivilizations(CivHandle, World);
-		break;
-
-	// ⭐ 改良地块（2026-09-11 接上）—— 数**自家领土上已建成**的改良。
-	// ⚠️ 数地块不数工程：在建的不算，⭐ 尤里卡要的是"真的改良出来了"。
-	case EBoostConditionType::ImproveTiles:
-	{
-		int32 Count = 0;
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetCitiesOf(CivHandle, Cities);
-		for (FCityHandle City : Cities)
-		{
-			const FCity* CityData = World.GetCities().Find(City);
-			if (!CityData) { continue; }
-
-			for (int32 TileIndex : CityData->OwnedTiles)
-			{
-				if (World.GetMap().GetTile(TileIndex).GetWorkingImprovement().IsValid())   // 被破坏的不算（d4-c）
-				{
-					++Count;
-				}
-			}
-		}
-		Result.Current = Count;
-		break;
-	}
-
-	// ⭐ 贸易路线（2026-09-11 接上）—— 数这个文明**正在跑**的路线。
-	// ⚠️ 商人会死在半路，路线随之消失 —— ⭐ 所以这是个会**掉下去**的读数，
-	//    而尤里卡一旦达成就不会撤销（`Progress.Achieved` 只加不减）。
-	case EBoostConditionType::EstablishTradeRoutes:
-	{
-		int32 Count = 0;
-		for (const FTradeRoute& Route : World.TradeRoutes)   // ⚠️ 数组序，确定
-		{
-			const FCity* Home = World.GetCities().Find(Route.HomeCity);
-			if (Home && Home->Civilization == CivHandle)
-			{
-				++Count;
-			}
-		}
-		Result.Current = Count;
-		break;
-	}
-
-
-	case EBoostConditionType::PersonHoldsDivinity:
-	{
-		float Best = 0.0f;
-		World.GetEntities().ForEachPerson(
-			[&Best, CivHandle](FPersonHandle, const FPerson& Person)
-			{
-				if (Person.Civilization == CivHandle)
-				{
-					Best = FMath::Max(Best, Person.GetHeldDivinity());
-				}
-			});
-		Result.Current = FMath::FloorToInt(Best);
-		break;
-	}
-
-	case EBoostConditionType::ResearchNodes:
-	{
-		// TargetId 是树名。⚠️ 用显示名匹配，因为节点表里写的就是「神学树」
-		for (int32 Index = 0; Index < (int32)EProgressTree::Num; ++Index)
-		{
-			const EProgressTree Tree = (EProgressTree)Index;
-			if (FName(GetProgressTreeName(Tree)) == Trigger.TargetId)
-			{
-				Result.Current = Progress.CountResearched(Tree, Trees);
-				break;
-			}
-		}
-		break;
-	}
-
-	default:
-		break;
-	}
-
-	return Result;
-}
-
-void DetectAchieved(FCivilizationHandle CivHandle, const FXWWorld& World,
-	FCivilizationProgress& Progress, const FProgressTreeSet& Trees,
-	TArray<FName>& OutNewlyAchieved)
-{
-	OutNewlyAchieved.Reset();
-
-	// ⚠️ 按树与节点表的顺序遍历，不按哈希 —— 保证可复现
-	for (int32 TreeIndex = 0; TreeIndex < (int32)EProgressTree::Num; ++TreeIndex)
-	{
-		TArray<FName> Ids;
-		Trees.GetNodesOf((EProgressTree)TreeIndex, Ids);
-
-		for (FName Id : Ids)
-		{
-			// 已经达成过、或者已经研完的，都不用再看
-			if (Progress.HasBoost(Id) || Progress.HasResearched(Id))
-			{
-				continue;
-			}
-
-			const FProgressNode* Node = Trees.FindNode(Id);
-			if (!Node || !Node->Boost.IsSet())
-			{
-				continue;
-			}
-
-			const FBoostProgress Status =
-				Evaluate(Node->Boost, CivHandle, World, Progress, Trees);
-
-			if (Status.IsAchieved())
-			{
-				Progress.AchievedBoosts.Add(Id);
-				OutNewlyAchieved.Add(Id);
-			}
-		}
-	}
+	return false;
 }
 
 } // namespace XWBoost

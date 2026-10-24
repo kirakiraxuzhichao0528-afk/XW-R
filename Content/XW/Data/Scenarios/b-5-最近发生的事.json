@@ -33,6 +33,7 @@
   { "Check": "Obs", "Who": "丙远", "Event": "Attacked", "Has": false },
   { "Check": "Obs", "Who": "甲兵", "Event": "EnteredBattle" },
 
+  { "Do": "Offer", "Civ": 0, "Stars": [ "Star.FirstFurrow" ] },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow", "ExpectFail": false },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "ExpectFail": true },
   { "Check": "ObsCity", "City": "甲二城", "KingOrder": "SetResearch" },

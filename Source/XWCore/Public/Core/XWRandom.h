@@ -66,6 +66,8 @@ enum class EXWRandom : uint8
 	Loyalty,
 	/** 差事：败露判定、奖池抽奖（第一版落地 L1b） */
 	Errands,
+	/** 星位图抽这一手（第一版落地 L2a-4） */
+	StarDraw,
 	Num
 };
 

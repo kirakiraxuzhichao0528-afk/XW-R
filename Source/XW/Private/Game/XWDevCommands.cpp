@@ -522,13 +522,14 @@ namespace
 		{
 			TArray<FName> Ids;
 			Trees.GetNodesOf((EProgressTree)Tree, Ids);
-			XW_DEV_LOG(TEXT("%s (%s):"), GetProgressTreeName((EProgressTree)Tree), *Civ->Name);
+			XW_DEV_LOG(TEXT("%s (%s): direction %s"), GetProgressTreeName((EProgressTree)Tree), *Civ->Name, Civ->Progress.Direction[Tree].IsNone() ? TEXT("-") : *Civ->Progress.Direction[Tree].ToString());
 			for (FName Id : Ids)
 			{
 				const FProgressNode* Node = Trees.FindNode(Id);
 				const bool bDone = Civ->Progress.HasResearched(Id);
 				const bool bCan = !bDone && XWProgress::CanResearch(Id, Civ->Progress, Trees) == EResearchResult::Ok;
-				XW_DEV_LOG(TEXT("  %s %s (%s)"), bDone ? TEXT("[done]") : (bCan ? TEXT("[available]") : TEXT("[locked]")),
+				const bool bOffered = Civ->Progress.Offer[Tree].Contains(Id);   // 这一手（L2a-4）
+				XW_DEV_LOG(TEXT("  %s %s (%s)"), bDone ? TEXT("[done]") : bOffered ? TEXT("[offered]") : (bCan ? TEXT("[not drawn]") : TEXT("[locked]")),
 					*Node->DisplayName, *Id.ToString());
 			}
 		}

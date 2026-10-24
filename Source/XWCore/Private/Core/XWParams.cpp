@@ -117,6 +117,14 @@ namespace
 	void Visit(FProgressParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("BoostDiscount"), P.BoostDiscount);
+		V.Field(TEXT("OfferSize"), P.OfferSize);
+		V.Field(TEXT("NotChosenWeight"), P.NotChosenWeight);
+		V.Field(TEXT("DirectionWeight"), P.DirectionWeight);
+		V.Field(TEXT("SpreadOpinionLine"), P.SpreadOpinionLine);
+		V.Field(TEXT("SpreadDiscountPerCiv"), P.SpreadDiscountPerCiv);
+		V.Field(TEXT("SpreadDiscountMax"), P.SpreadDiscountMax);
+		V.Field(TEXT("SpreadWeightPerCiv"), P.SpreadWeightPerCiv);
+		V.Field(TEXT("SpreadWeightMax"), P.SpreadWeightMax);
 	}
 
 	void Visit(FVisionParams& P, FXWParamVisitor& V)

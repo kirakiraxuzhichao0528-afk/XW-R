@@ -39,15 +39,6 @@ AITree.Person.DoJob,仕事があれば仕事をし、終わるかできなくな
 AITree.Person.Execute,同じマスか隣に倒れた敵がいれば処刑する（隣なら先に歩み寄る、f2）
 AITree.Person.OnEnemyNear,「敵を見て退く距離」内に立っている敵が見える：近くに人が足りれば戦う。出征中の人は足りなくても進み続け（成功扱いにしない）、他の人は足りなければ仕事を置いて都市へ戻る（f1、f4）
 AITree.Person.ReturnToCity,最寄りの自国の都市へ戻る：隣接していれば入城し、そうでなければそちらへ歩く
-Boost.BuildBuildings,{Target}を {Count} 棟建てる
-Boost.BuildDistricts,{Target}を {Count} 箇所建てる
-Boost.HoldDivinity,誰かの体内に {Count} の神性を宿す
-Boost.Improve,{Count} マスを改良する
-Boost.MeetCivs,{Count} の文明と出会う
-Boost.Sacrifices,儀式供犠を {Count} 回行う
-Boost.StoreDivinity,神性を {Count} 蓄える
-Boost.TradeRoutes,交易路を {Count} 本開く
-Boost.TreeNodes,{Target}で {Count} 個の節点を研究し終える
 Chronicle.EraN,第 {Index} の時代
 Chronicle.Fallback,第 {Turn} ターン：{Kind} {Subject}
 Chronicle.Killer,。{Killer}の手にかかった
@@ -120,11 +111,13 @@ Command.OneCityOnly2,ヨグの文明にはこの都市しかなく、移住は�
 Command.SameTile,すでにそのマスに立っている
 Command.TooClose,「{City}」から {Distance} マス未満
 Command.TooMany,方針は最大 {Max} 個
-Command.TreeLocked,この樹はまだ開いていない
 Command.UnknownAction,そのマスの行動はない（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
 Command.UnknownDistrict,その区域はない（HolySite / Campus / Encampment / Preserve / GovernmentPlaza、または表示名）
 Command.UnknownJob,その仕事はない
 Command.UnknownNode,その節点はない
+Command.NotOffered,この星は今回の献策に入っていない
+Command.BadGalaxy,その星河はない
+Command.BadConstellation,この星河にその星座はない
 Command.Unreachable,このターンでは届かない
 Command.Unreachable2,届かない
 Deal.AddGold,あと金貨 {Gold} 出せば成立
@@ -530,3 +523,11 @@ Doc.Demo.Report.Inner.True,数はありのまま、隠すことは何もない�
 Doc.Demo.Report.Inner.Concealed,本当は{Tribute}集まった。少なく報告して、残りは手元に置く。
 Doc.Demo.Report.Inner.Deceived,下からは{Tribute}と上がってきた。間違いないはずだ。
 Doc.Demo.Report.EditorInner,少し減らしておけ、上には分かるまい。
+Boost.Event.Married,自国で初めて二人が結婚する
+Boost.Event.CivMet,初めて他国に出会う
+Boost.Event.GovernorAppointed,初めて首都以外の城主を任命する
+Boost.Event.DelegationArrived,自国の使節団が初めて他国に着く
+Boost.Event.GodGazed,自国で初めて神に注視される者が出る
+Boost.Event.PickedUp,自国で初めて宝を掘り当てる者が出る
+Boost.Event.Chronicle.CityHeld,初めて城を守り抜く
+Boost.Event.Chronicle.OracleFulfilled,初めて自国の主神の神託を果たす

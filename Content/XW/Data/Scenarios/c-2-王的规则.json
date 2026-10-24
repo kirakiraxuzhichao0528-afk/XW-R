@@ -24,6 +24,7 @@
   { "Do": "Diplo", "A": 0, "B": 2, "State": "War" },
   { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "ProposePeace" },
 
+  { "Do": "Offer", "Civ": 0, "Stars": [ "Star.Stonebreaker", "Star.FirstFurrow", "Star.BeastTamer", "Star.TribalLaw" ] },
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stonebreaker", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.TribalLaw", "Source": "Rule", "Ok": true },

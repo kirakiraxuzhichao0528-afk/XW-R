@@ -40,15 +40,6 @@ AITree.Person.OnEnemyNear,「遇敌回撤距离」内看得见站着的敌人：
 AITree.Person.ReturnToCity,回最近的本国城：挨着就进城，否则朝它走
 
 
-Boost.BuildBuildings,建造 {Count} 栋{Target}
-Boost.BuildDistricts,建造 {Count} 座{Target}
-Boost.HoldDivinity,让某人体内承载 {Count} 点神性
-Boost.Improve,改良 {Count} 块地
-Boost.MeetCivs,遇见 {Count} 个文明
-Boost.Sacrifices,完成 {Count} 次仪式献祭
-Boost.StoreDivinity,储存 {Count} 点神性
-Boost.TradeRoutes,建立 {Count} 条贸易路线
-Boost.TreeNodes,在{Target}上研完 {Count} 个节点
 
 Chronicle.EraN,第 {Index} 个时代
 Chronicle.Fallback,第 {Turn} 回合：{Kind} {Subject}
@@ -123,11 +114,13 @@ Command.OneCityOnly2,犹格文明只有这一座城，迁徙等于交出它：�
 Command.SameTile,已经站在那一格
 Command.TooClose,离「{City}」不到 {Distance} 格
 Command.TooMany,方针最多 {Max} 条
-Command.TreeLocked,这棵树还没开放
 Command.UnknownAction,没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
 Command.UnknownDistrict,没有这种区域（HolySite / Campus / Encampment / Preserve / GovernmentPlaza 或中文名）
 Command.UnknownJob,没有这种工作
 Command.UnknownNode,没有这个节点
+Command.NotOffered,这颗星不在这一手献策里
+Command.BadGalaxy,没有这片星河
+Command.BadConstellation,这片星河里没有这个星座
 Command.Unreachable,这回合走不到
 Command.Unreachable2,走不到
 
@@ -551,3 +544,11 @@ Doc.Demo.Report.Inner.True,数目实打实，没什么好瞒的。
 Doc.Demo.Report.Inner.Concealed,其实收上来 {Tribute}，报少了，剩下的我留着。
 Doc.Demo.Report.Inner.Deceived,下面报上来是 {Tribute}，应该没错吧。
 Doc.Demo.Report.EditorInner,改小一点，上面不会知道。
+Boost.Event.Married,本国第一次有两个人结婚
+Boost.Event.CivMet,第一次遇见别国
+Boost.Event.GovernorAppointed,第一次任命首都以外的城主
+Boost.Event.DelegationArrived,本国的使团第一次到达别国
+Boost.Event.GodGazed,本国第一次有人被神注视
+Boost.Event.PickedUp,本国第一次有人挖到宝
+Boost.Event.Chronicle.CityHeld,第一次守住城
+Boost.Event.Chronicle.OracleFulfilled,第一次完成本国主神的神谕

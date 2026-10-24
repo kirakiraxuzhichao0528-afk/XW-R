@@ -19,6 +19,8 @@
   { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 50 },
   { "Do": "Treasury", "Civ": 1, "Yield": "Gold", "Value": 0 },
 
+  { "Do": "Offer", "Civ": 0, "Stars": [ "Star.FirstFurrow" ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stonebreaker", "Expect": "NotOffered" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stargazer", "Expect": "AlreadyResearched" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "Expect": "UnknownNode" },

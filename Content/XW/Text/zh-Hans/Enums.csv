@@ -120,16 +120,8 @@ Enum.EBattleEvent.StatusConsumed,状态被消耗
 Enum.EBattleEvent.TargetSelected,目标已选定
 Enum.EBattleEvent.UnitBecameWounded,有人倒下
 
-Enum.EBoostConditionType.BuildBuildings,建建筑
-Enum.EBoostConditionType.BuildDistricts,建区域
-Enum.EBoostConditionType.EstablishTradeRoutes,建商路
-Enum.EBoostConditionType.ImproveTiles,改良地块
-Enum.EBoostConditionType.MeetCivilizations,遇见文明
 Enum.EBoostConditionType.None,无
-Enum.EBoostConditionType.PerformSacrifices,仪式献祭
-Enum.EBoostConditionType.PersonHoldsDivinity,有人持有神性
-Enum.EBoostConditionType.ResearchNodes,研究节点
-Enum.EBoostConditionType.StoreDivinity,储存神性
+Enum.EBoostConditionType.FirstEvent,本国第一次发生
 
 Enum.EBreakthroughResult.AtMaxRank,已经到顶了
 Enum.EBreakthroughResult.BadAppeasement,不是本文明首都库里的安抚物，或重复
@@ -260,6 +252,7 @@ Enum.ECommandVerb.Sacrifice,仪式献祭
 Enum.ECommandVerb.SendDelegation,派代表团
 Enum.ECommandVerb.SetDirection,定方针
 Enum.ECommandVerb.SetResearch,选研究
+Enum.ECommandVerb.SetStarDirection,定志向
 Enum.ECommandVerb.SlotSkill,装术式
 Enum.ECommandVerb.Specialist,当专家
 Enum.ECommandVerb.Standby,待命

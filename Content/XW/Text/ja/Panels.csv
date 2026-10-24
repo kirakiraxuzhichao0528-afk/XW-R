@@ -442,14 +442,15 @@ PromotePanel.KindRounds,{Kind}・最大 {Rounds} ラウンド
 PromotePanel.Playstyle,戦い方：{Name}
 PromotePanel.Swap,替える…
 PromotePanel.Title,昇格：{Name} · {From} → {To}{Where}
-StarChart.Boost,ひらめき：{Condition} {Current} / {Required}{State}
+StarChart.Boost,ひらめき：{Condition}{State}
+StarChart.StateOffered,献策中
+StarChart.StateNotDrawn,今回は引かれていない
+StarChart.SpreadLine,関係の良い {Count} か国がこの星を灯している：費用が下がり、献策にも上がりやすい
 StarChart.BoostDone,（達成済み）
-StarChart.BoostUnknown,（まだ判定できない）
 StarChart.ButtonCannot,今は研究できない
 StarChart.ButtonCurrent,研究中
 StarChart.ButtonDone,研究済み
 StarChart.ButtonResearch,これを研究する
-StarChart.ButtonRoute,経路に加える
 StarChart.Close,閉じる（Esc）
 StarChart.CostLine,費用 {Cost} · 投入済み {Invested} · {Turns}
 StarChart.Header,星位図 · 毎ターン 科学 {Science} · 文化 {Culture} · 神性 {Divinity}
@@ -460,11 +461,9 @@ StarChart.NoUnlocks,（直接解放されるものはない）
 StarChart.Progress,進捗 {Invested} / {Cost} · {Turns}
 StarChart.RitualName,儀式供犠：{Name}
 StarChart.Semicolon,；
-StarChart.StateAvailable,研究可
 StarChart.StateCurrent,研究中
 StarChart.StateDone,研究済み
 StarChart.StateLocked,未解放
-StarChart.StateQueued,予約中
 StarChart.UnlockBuilding,建物：{Yields}
 StarChart.UnlockDistrict,区域：都市から 3 マス以内に置き、隣接ボーナスで産出する。上に建物を建てられる
 StarChart.UnlockEquipment,装備図面：「{Name}」を鍛造できる

@@ -28,6 +28,7 @@
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
+#include "Progress/StarDraw.h"
 #include "World/Regime.h"
 #include "World/DoctrineSites.h"
 #include "World/Offices.h"
@@ -181,6 +182,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::PacifyCity:          return XWText::Ptr(TEXT("Enum.ECommandVerb.PacifyCity"));
 	case ECommandVerb::ConvertSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ConvertSite"));
 	case ECommandVerb::Gift:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Gift"));
+	case ECommandVerb::SetStarDirection:    return XWText::Ptr(TEXT("Enum.ECommandVerb.SetStarDirection"));
 	default:                                return TEXT("?");
 	}
 }
@@ -257,6 +259,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::PacifyCity: return TEXT("PacifyCity");
 	case ECommandVerb::ConvertSite: return TEXT("ConvertSite");
 	case ECommandVerb::Gift: return TEXT("Gift");
+	case ECommandVerb::SetStarDirection: return TEXT("SetStarDirection");
 	default: return TEXT("?");
 	}
 }
@@ -440,8 +443,8 @@ namespace
 	FCommandResult FromUnrest(EUnrestOrderResult R) { return FromEnum(R, UnrestCodes, GetUnrestOrderResultName(R)); }
 	FCommandResult FromTrade(ETradeResult R) { return FromEnum(R, TradeCodes, GetTradeResultName(R)); }
 	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
-	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite"), TEXT("TreeLocked") };
-	const TCHAR* const ResearchTexts[] = { TEXT("Command.Ok"), TEXT("Command.UnknownNode"), TEXT("Command.AlreadyResearched"), TEXT("Command.MissingPrerequisite"), TEXT("Command.TreeLocked") };
+	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite"), TEXT("NotOffered") };
+	const TCHAR* const ResearchTexts[] = { TEXT("Command.Ok"), TEXT("Command.UnknownNode"), TEXT("Command.AlreadyResearched"), TEXT("Command.MissingPrerequisite"), TEXT("Command.NotOffered") };
 
 	FCommandResult FromResearch(EResearchResult R)
 	{
@@ -749,6 +752,13 @@ namespace
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::CanConvert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::CanReplace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
+		case ECommandVerb::SetStarDirection:   // 定志向（L2a-4）：星座要在这片星河里
+		{
+			if (C.Slot < 0 || C.Slot >= (int32)EProgressTree::Num) { return Fail(TEXT("BadGalaxy"), XWText::Str(TEXT("Command.BadGalaxy"))); }
+			if (C.Id.IsNone()) { return Ok(); }
+			const FProgressConstellation* Cons = World.GetTrees().FindConstellation(C.Id);
+			return Cons && (int32)Cons->Tree == C.Slot ? Ok() : Fail(TEXT("BadConstellation"), XWText::Str(TEXT("Command.BadConstellation")));
+		}
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（第 2 步 2b）：两个都是本国的人、能结婚（成年、都未婚、不是近亲）
 		{
 			const FPersonHandle Other = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
@@ -874,9 +884,9 @@ namespace
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
 			const EResearchResult R = XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees());
-			// 玩家的文明点还锁着的节点：排路线（玩家介入 A-9b，用户定甲）；AI 照旧报缺前置
-			if (R == EResearchResult::MissingPrerequisite && World.IsPlayerControlled(CivOf(World, C))) { return Ok(); }
-			return FromResearch(R);
+			if (R != EResearchResult::Ok) { return FromResearch(R); }
+			const FProgressNode* Node = World.GetTrees().FindNode(C.Id);
+			return FromResearch(Node && Civ->Progress.Offer[(int32)Node->Tree].Contains(C.Id) ? EResearchResult::Ok : EResearchResult::NotOffered);   // 只能从这一手里挑（L2a-4）
 		}
 		case ECommandVerb::SetRegime: return FromRegime(XWRegime::CanAdopt(World, CivOf(World, C), C.Id));   // 换体制（5b）
 		case ECommandVerb::ChooseMethod: return FromMethod(XWRegime::CanChooseMethod(World, CivOf(World, C), C.Id));
@@ -962,6 +972,8 @@ namespace
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::Convert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::Replace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
+		case ECommandVerb::SetStarDirection:   // 定志向（L2a-4）
+			return XWStarDraw::SetDirection(World, CivOf(World, C), (EProgressTree)C.Slot, C.Id) ? Ok() : Fail(TEXT("BadConstellation"), XWText::Str(TEXT("Command.BadConstellation")));
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（2b）：算政治联姻
 			XWFamily::Wed(World, C.Target, C.People[0], true, TEXT("Arranged"));
 			return Ok();
@@ -1113,16 +1125,7 @@ namespace
 		case ECommandVerb::SetResearch:
 		{
 			FCivilizationProgress& Progress = World.GetEntities().FindCivilization(CivOf(World, C))->Progress;
-			if (XWProgress::CanResearch(C.Id, Progress, World.GetTrees()) == EResearchResult::MissingPrerequisite && World.IsPlayerControlled(CivOf(World, C)))
-			{
-				return XWProgress::PlanResearchPath(C.Id, Progress, World.GetTrees()) > 0 ? Ok() : FromResearch(EResearchResult::MissingPrerequisite);   // 排路线（A-9b）
-			}
-			const EResearchResult R = XWProgress::SetResearch(C.Id, Progress, World.GetTrees());
-			if (R == EResearchResult::Ok && World.IsPlayerControlled(CivOf(World, C)))   // 直接换研究：这棵树原来排的路线作废（A-9b）
-			{
-				if (const FProgressNode* Node = World.GetTrees().FindNode(C.Id)) { Progress.ResearchQueue[(int32)Node->Tree].Reset(); }
-			}
-			return FromResearch(R);
+			return FromResearch(XWProgress::SetResearch(C.Id, Progress, World.GetTrees()));
 		}
 		case ECommandVerb::SetRegime: return FromRegime(XWRegime::Adopt(World, CivOf(World, C), C.Id));
 		case ECommandVerb::ChooseMethod: return FromMethod(XWRegime::ChooseMethod(World, CivOf(World, C), C.Id));

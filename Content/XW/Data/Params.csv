@@ -32,6 +32,14 @@ Regime,AbdicateAge,60,禅让：君王到这个岁数、而且储君当满下一�
 Regime,AbdicateHeirYears,3,禅让：储君要当满几年才接位（尧考察舜三年，5g 用户定）
 Regime,ConsulTermYears,5,选举议会制：执政官每几年由元老院改选一次（可以连任；5i 用户定）
 Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
+Progress,OfferSize,3,星位图每片星河一手抽几颗（第一版落地 L2a-4，用户定 3）
+Progress,NotChosenWeight,0.5,上一手出现过、没被选的星，下一手抽到的权重乘这个（Stellaris 减半）
+Progress,DirectionWeight,2,志向那个星座的星，抽到的权重乘这个（占位）
+Progress,SpreadOpinionLine,10,传播：已经认识、关系值到这个数的国家算关系好（和平时代表团 5 + 商路最多 6 能到；用户定）
+Progress,SpreadDiscountPerCiv,10,传播：关系好的国家每有一个点亮了这颗星，花费减几个百分点（文明4 量级）
+Progress,SpreadDiscountMax,30,传播：花费最多减几个百分点
+Progress,SpreadWeightPerCiv,0.5,传播：每有一个，抽到的权重加这么多（1 + 这个 × 国数）
+Progress,SpreadWeightMax,3,传播：抽到的权重最多乘这么多
 Vision,BaseSightRadius,2,基础视野半径
 Vision,HillsSightBonus,1,站在丘陵上的加成
 Vision,MountainSightBonus,2,站在山脉上的加成（虽然目前进不去山，留着给将来的飞行/神术单位）

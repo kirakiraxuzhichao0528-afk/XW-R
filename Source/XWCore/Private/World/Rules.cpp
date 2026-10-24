@@ -12,6 +12,7 @@
 #include "HAL/PlatformTime.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
+#include "Progress/StarDraw.h"
 #include "Entity/BuildingTypes.h"
 #include "World/BuildingModifiers.h"
 #include "Entity/DistrictRegistry.h"
@@ -332,7 +333,7 @@ namespace
 					Value += W;
 					if (W > 0.0f) { Why += FString::Printf(TEXT(" %s"), *E.Effect.ToString()); }
 				}
-				const float Cost = FMath::Max(1.0f, XWProgress::GetEffectiveCost(*Node, Civ.Progress, World.ProgressParams));
+				const float Cost = FMath::Max(1.0f, XWStarDraw::GetCost(World, Obs.Civ, *Node));
 				const float Score = Value / Cost;
 				if (!Best || Score > BestScore || (Score == BestScore && Cost < BestCost))
 				{

@@ -11,11 +11,11 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/DistrictTypes.h"
 #include "Entity/EntityRegistry.h"
-#include "Progress/BoostDetector.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Era.h"
 #include "World/Modifiers.h"
 #include "Progress/ProgressTree.h"
+#include "Progress/StarDraw.h"
 #include "World/Regime.h"
 #include "World/EquipmentTypes.h"
 #include "World/ImprovementTypes.h"
@@ -227,8 +227,8 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		S.Prereqs = N.Prerequisites;
 		Out.MaxDepth = FMath::Max(Out.MaxDepth, S.Depth);
 		S.Title = N.DisplayName;
-		const bool bQueued = P.ResearchQueue[(int32)N.Tree].Contains(N.Id);
-		S.Cost = XWProgress::GetEffectiveCost(N, P, World.ProgressParams);
+		const bool bOffered = P.Offer[(int32)N.Tree].Contains(N.Id);   // 这一手（L2a-4）
+		S.Cost = XWStarDraw::GetCost(World, CivHandle, N);
 		S.Invested = P.GetInvested(N.Id);
 		const float Fuel = PerTurn.Get(StarTreeFuel(N.Tree));
 		S.Turns = Fuel > 0.0f ? XWText::Fmt(TEXT("CityPanel.Turns"), TEXT("Turns"), XWText::Int(FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, S.Cost - S.Invested) / Fuel)))) : XWText::Str(TEXT("StarChart.NoProgress"));
@@ -236,11 +236,12 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		else if (P.GetCurrentResearch(N.Tree) == N.Id) { S.State = XWText::Str(TEXT("StarChart.StateCurrent")); S.Look = 1; S.Button = XWText::Str(TEXT("StarChart.ButtonCurrent")); S.bOnPath = true; }
 		else
 		{
+			// 只有这一手里的能点（L2a-4）；能研但这一手没抽到的标出来；三选一的献策面板在 L2a-6
 			const EResearchResult R = XWProgress::CanResearch(N.Id, P, Trees);
-			if (R == EResearchResult::Ok) { S.State = bQueued ? XWText::Str(TEXT("StarChart.StateQueued")) : XWText::Str(TEXT("StarChart.StateAvailable")); S.Look = bQueued ? 2 : 3; S.Button = XWText::Str(TEXT("StarChart.ButtonResearch")); S.bEnabled = true; }
-			else if (R == EResearchResult::MissingPrerequisite) { S.State = bQueued ? XWText::Str(TEXT("StarChart.StateQueued")) : XWText::Str(TEXT("StarChart.StateLocked")); S.Look = bQueued ? 2 : 4; S.Button = XWText::Str(TEXT("StarChart.ButtonRoute")); S.bEnabled = true; }
+			if (R == EResearchResult::Ok && bOffered) { S.State = XWText::Str(TEXT("StarChart.StateOffered")); S.Look = 2; S.Button = XWText::Str(TEXT("StarChart.ButtonResearch")); S.bEnabled = true; }
+			else if (R == EResearchResult::Ok) { S.State = XWText::Str(TEXT("StarChart.StateNotDrawn")); S.Look = 3; S.Button = XWText::Str(TEXT("StarChart.ButtonCannot")); }
 			else { S.State = XWText::Str(TEXT("StarChart.StateLocked")); S.Look = 4; S.Button = XWText::Str(TEXT("StarChart.ButtonCannot")); }
-			S.bOnPath = bQueued;
+			S.bOnPath = bOffered;
 		}
 		if (!P.HasResearched(N.Id)) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.CostLine"), TEXT("Cost"), XWText::Num(S.Cost), TEXT("Invested"), XWText::Num(S.Invested), TEXT("Turns"), FText::FromString(S.Turns))); }
 		for (const FName& Pre : N.Prerequisites)
@@ -252,16 +253,20 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		if (S.Missing.Num() > 0 && !P.HasResearched(N.Id)) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.Missing"), TEXT("Nodes"), FText::FromString(FString::Join(S.Missing, *XWText::Str(TEXT("Common.ListSep")))))); }
 		XWStarChart::GetUnlocks(World, N.Id, S.Unlocks);
 		S.Lines.Add(XWText::Fmt(TEXT("StarChart.Unlocks"), TEXT("Items"), FText::FromString(DescribeUnlocks(World, N.Id))));
-		if (N.Boost.IsSet())
+		if (N.Boost.IsSet())   // 灵感：本国第一次发生某件事（L2a-4 故事流）
 		{
-			const FBoostProgress B = XWBoost::Evaluate(N.Boost, CivHandle, World, P, Trees);
 			S.bBoost = true;
-			S.BoostCur = B.Current;
-			S.BoostReq = B.Required;
 			S.bBoostDone = P.HasBoost(N.Id);
-			S.BoostText = XWText::Fmt(TEXT("StarChart.Boost"), TEXT("Condition"), FText::FromString(GetBoostConditionName(N.Boost.Type)), TEXT("Current"), XWText::Int(B.Current), TEXT("Required"), XWText::Int(B.Required),
-				TEXT("State"), FText::FromString(S.bBoostDone ? XWText::Str(TEXT("StarChart.BoostDone")) : !B.bImplemented ? XWText::Str(TEXT("StarChart.BoostUnknown")) : FString()));
+			S.BoostCur = S.bBoostDone ? 1 : 0;
+			S.BoostReq = 1;
+			S.BoostText = XWText::Fmt(TEXT("StarChart.Boost"), TEXT("Condition"), FText::FromString(N.Boost.Describe()),
+				TEXT("State"), FText::FromString(S.bBoostDone ? XWText::Str(TEXT("StarChart.BoostDone")) : FString()));
 			S.Lines.Add(S.BoostText);
+		}
+		if (!P.HasResearched(N.Id))   // 传播（L2a-4）
+		{
+			const int32 Spread = XWStarDraw::CountSpread(World, CivHandle, N.Id);
+			if (Spread > 0) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.SpreadLine"), TEXT("Count"), XWText::Int(Spread))); }
 		}
 	}
 

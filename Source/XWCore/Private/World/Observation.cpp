@@ -1106,13 +1106,17 @@ namespace
 
 		void ListResearch()
 		{
+			// 只列这一手里的（L2a-4：每片星河献策抽到的几颗）
 			FTry T;
-			for (const FProgressNode& Node : World.GetTrees().GetAllNodes())
+			for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
 			{
-				if (Civ.Progress.HasResearched(Node.Id) || Civ.Progress.GetCurrentResearch(Node.Tree) == Node.Id) { continue; }
-				FXWCommand C = Make(ECommandVerb::SetResearch);
-				C.Id = Node.Id;
-				Try(C, T);
+				for (FName Id : Civ.Progress.Offer[Tree])
+				{
+					if (Civ.Progress.HasResearched(Id) || Civ.Progress.GetCurrentResearch((EProgressTree)Tree) == Id) { continue; }
+					FXWCommand C = Make(ECommandVerb::SetResearch);
+					C.Id = Id;
+					Try(C, T);
+				}
 			}
 			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), XWText::Str(TEXT("Obs.NothingToResearch")));
 		}
