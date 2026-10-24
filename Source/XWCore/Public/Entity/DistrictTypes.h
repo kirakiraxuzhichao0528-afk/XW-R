@@ -72,6 +72,9 @@ enum class EDistrictType : uint8
 	// --- 第 4 步 4d（2026-10-20 用户定：工业区提前、和英灵殿拆开） ---
 	Workshop,             // 工匠区 —— 打造（铁匠铺 · 精工坊），岗位练打造
 
+	// --- 第一版落地 L2a-5d（2026-10-24 用户定） ---
+	Arena,                // 角斗场 —— 宴与竞技：文化、安宁、比武（沙地斗场 · 比武场）
+
 	Num
 };
 
@@ -316,8 +319,16 @@ struct FDistrictParams
 	/** 生产队列修复一块已破坏的改良要多少生产力（ER-6-11d d4-c2，用户定一律 20，占位） */
 	float ImprovementRepairCost;
 
-	/** 建一次改良花多少金币（玩家介入 A-7b：文明6 建造者 200 金币 ÷ 3 次，向上取整 = 67；所有改良一样） */
-	float ImprovementGoldCost;
+	/** 派人修改良开工时付的金币，按改良的档（第一版落地 L2a-5b：40 / 60 / 90，占位） */
+	float ImprovementGoldTier1;
+	float ImprovementGoldTier2;
+	float ImprovementGoldTier3;
+
+	/** 地块经营的期限 = 差事种类的默认回合 × 这个数 */
+	int32 TileWorkDeadlineFactor;
+
+	/** 同类改良相邻最多加几次 */
+	int32 SameNeighborMaxTimes;
 
 	/** 买东西的价 = 剩余生产力 × 这几个数（玩家介入 A-8c 从代码挪进表；金币 4、信仰 2 照 civilopedia，神性 1 占位） */
 	float PurchaseGoldPerProduction;
@@ -375,8 +386,12 @@ struct FDistrictNeighborInfo
 
 namespace XWDistrict
 {
-	/** 区域数据表 `Districts.csv` 的标签（功能标签与级别标签 Tier.*；3d-6） */
+	/** 区域数据表 `Districts.csv` 的标签（功能标签与解锁标签 Unlock.*；3d-6、L2a-2） */
 	XWCORE_API const TArray<FName>& GetTags(EDistrictType Type);
+	/** 区域每回合的维护费（金币；L2a-5a，L4 之前从国库出） */
+	XWCORE_API float GetGoldMaintenance(EDistrictType Type);
+	/** 这种区域每位专家的产出（L2a-5a 起在表里；空 = 不收专家） */
+	XWCORE_API FYields GetSpecialistYields(EDistrictType Type);
 
 	/** 某种区域的放置规则 —— 照文明6 */
 	XWCORE_API const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type);

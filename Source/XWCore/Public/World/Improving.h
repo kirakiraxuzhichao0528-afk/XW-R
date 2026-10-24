@@ -15,20 +15,12 @@ struct FImprovementDef;
  * 派人去建改良设施（M5.2）
  * ============================================================================
  *
- * 【⭐ 流程】
+ * 【⭐ 流程】（第一版落地 L2a-5b，地块经营）
  *
- *     有人站在领土内的一块地上 → 开工 → ⚠️ **他得一直待在那儿** →
- *     攒够回合数 → 改良设施出现
+ *     有人站在领土内的一块地上下令 → 付这一档的金币、开一桩差事（`TileWork<档>`）→
+ *     ⚠️ **他得一直待在那儿** → 差事办成（按他的力量、耐力推进度）→ 改良设施出现
  *
- * 【⚠️⚠️ 人走了就停，而且进度**留在地块上**】
- *
- *   这是它与生产队列最大的差别：队列的进度属于城市，
- *   而改良的进度属于**那块地**。
- *
- *   ⭐ 于是"派人去建到一半、被打断、后来换个人接着建"是成立的，
- *      而"人带着进度跑到别处去建"不成立。
- *   ⚠️ 后者听起来荒唐，但如果把进度挂在人身上就会自然发生 ——
- *      所以这里刻意挂在地块上。
+ *   人离开那一格（或这一格已经建不了）就放弃，钱不退。砍伐、清沼泽、收获走同一套（`TileWorkQuick`，见 `UnitActions`）。
  *
  * 【⭐ 谁能建：文明级解锁】（2026-09-01 用户修订）
  *   通用技能挂在树上，解锁之后**所有人**都会。
@@ -55,9 +47,11 @@ enum class EImproveResult : uint8
 	OccupiedByDistrict, // ⚠️ 这块地上有区域
 	TileReserved,       // 这块地排给了在建的区域或构筑神迹（在建占格，2026-10-07）
 
-	NotEnoughGold,      // 国库金币不够（玩家介入 A-7b：建一次花 `District.ImprovementGoldCost`）
+	NotEnoughGold,      // 国库金币不够（按改良的档，`District.ImprovementGoldTier<档>`）
 	WrongDoctrine,      // 教义场所：国教现在的教义不是这一种（第 5 步 5j）
 	BadPlacement,       // 位置条件不合（`Placement` 列，5j）
+	Busy,               // 这个人正在办别的差事（L2a-5b）
+	TileBeingWorked,    // 这一格已经有人在修（L2a-5b）
 
 	Num
 };
@@ -93,14 +87,28 @@ namespace XWImprove
 	/** 在这一格建这种改良算不算改建（教义场所换成国教现在那种，不花金币，5j） */
 	XWCORE_API bool IsDoctrineConversion(const FXWWorld& World, int32 TileIndex, FName ImprovementId);
 
-	/** 建一次改良花多少金币（`District.ImprovementGoldCost`，玩家介入 A-7b） */
-	XWCORE_API float GetGoldCost(const FXWWorld& World);
+	/** 派人修这种改良开工时付多少金币（按档，`District.ImprovementGoldTier<档>`；改建教义场所另算不花钱） */
+	XWCORE_API float GetGoldCost(const FXWWorld& World, FName ImprovementId);
+
+	/** 这一格有没有人正在修（地块经营的差事还没结束） */
+	XWCORE_API bool IsTileBeingWorked(const FXWWorld& World, int32 TileIndex);
+
+	/** 地块经营的差事种类：改良按档 `TileWork1~3`，砍伐、清沼泽、收获 `TileWorkQuick` */
+	XWCORE_API FName GetTileWorkKind(int32 Tier);
+	XWCORE_API FName GetQuickWorkKind();
+	XWCORE_API bool IsTileWorkKind(FName Kind);
+
+	/** 开一桩地块经营的差事（期限 = 默认回合 × `District.TileWorkDeadlineFactor`）；开不了返回 false */
+	XWCORE_API bool StartTileWork(FXWWorld& World, FPersonHandle Person, FName Kind, FName Goal);
+
+	/** 每回合（差事推进之前）：修的人离开那一格、或这一格已经建不了的，放弃（钱不退） */
+	XWCORE_API void TickTileWorks(FXWWorld& World);
 
 	/** 能不能在这个人脚下开工 —— ⭐ 失败时说得出**具体**哪一条不满足；最后查国库金币够不够（`CanBuildAt` 不查钱，AI 找目标格用它） */
 	XWCORE_API EImproveResult CanStart(FPersonHandle Person, FName ImprovementId,
 		const FXWWorld& World);
 
-	/** 建改良：瞬间建好（2026-10-04 用户定），建完这个人这回合的移动力用完，所在文明的国库扣 `GetGoldCost`（A-7b） */
+	/** 开工：国库扣 `GetGoldCost`、开一桩 `TileWork<档>` 差事，这个人这回合的移动力用完；差事办成时建好（L2a-5b） */
 	XWCORE_API EImproveResult Start(FPersonHandle Person, FName ImprovementId,
 		FXWWorld& World);
 

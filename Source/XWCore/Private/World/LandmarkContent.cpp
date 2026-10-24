@@ -182,7 +182,7 @@ namespace
 	void LoadLandmarks(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Prototype"), TEXT("Class"), TEXT("TileCount"),
-			TEXT("Site"), TEXT("Workable"), TEXT("TileYields"), TEXT("AdjacentYields"), TEXT("AdjacentAppeal"), TEXT("Reward"),
+			TEXT("Site"), TEXT("Workable"), TEXT("TileYields"), TEXT("AdjacentYields"), TEXT("Reward"),
 			TEXT("ExtraReward"), TEXT("Effects") };
 
 		TArray<FLandmarkDef> Out;
@@ -205,7 +205,6 @@ namespace
 			XWData::ParseBoolCell(T, Row, C(TEXT("Workable")), D.bWorkable, OutErrors);
 			XWData::ParseYieldsCell(T, Row, C(TEXT("TileYields")), D.TileYields, OutErrors);
 			XWData::ParseYieldsCell(T, Row, C(TEXT("AdjacentYields")), D.AdjacentYields, OutErrors);
-			XWData::ParseInt(T, Row, C(TEXT("AdjacentAppeal")), D.AdjacentAppeal, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Reward"), &GetLandmarkRewardId, D.Reward, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("ExtraReward")), D.bExtraReward, OutErrors);
 			XWData::ParseEnumList(T, Row, TEXT("Effects"), &GetLandmarkEffectId, D.Effects, OutErrors);

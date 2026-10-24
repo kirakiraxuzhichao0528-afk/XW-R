@@ -2,6 +2,10 @@
 
 #include "World/UnitActions.h"
 #include "World/Modifiers.h"
+#include "Core/XWData.h"
+#include "World/Errands.h"
+#include "World/Improving.h"
+#include "World/WorldEvents.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -51,6 +55,8 @@ const TCHAR* GetUnitActionResultName(EUnitActionResult Result)
 	case EUnitActionResult::WrongTileHere:  return XWText::Ptr(TEXT("Enum.EUnitActionResult.WrongTileHere"));
 	case EUnitActionResult::NotInTerritory: return XWText::Ptr(TEXT("Enum.EUnitActionResult.NotInTerritory"));
 	case EUnitActionResult::NoMovementLeft: return XWText::Ptr(TEXT("Enum.EUnitActionResult.NoMovementLeft"));
+	case EUnitActionResult::Busy:           return XWText::Ptr(TEXT("Enum.EUnitActionResult.Busy"));
+	case EUnitActionResult::TileBeingWorked: return XWText::Ptr(TEXT("Enum.EUnitActionResult.TileBeingWorked"));
 	default:                                return XWText::Ptr(TEXT("Enum.EUnitActionResult.Default"));
 	}
 }
@@ -145,22 +151,46 @@ EUnitActionResult CanDo(FPersonHandle PersonHandle, EUnitAction Action,
 		return EUnitActionResult::NotOnMap;
 	}
 
-	if (!IsUnlocked(Action, Person->Civilization, World))
+	const EUnitActionResult Here = CanDoAt(Person->Civilization, Person->TileIndex, Action, World);
+	if (Here != EUnitActionResult::Ok)
 	{
-		return EUnitActionResult::NotUnlocked;
+		return Here;
 	}
-
-	// ⭐ 2026-09-26：只能在本文明领土内做；做一次耗尽本回合移动力
-	if (!GetOwnOwnerCity(Person->TileIndex, Person->Civilization, World).IsSet())
+	if (XWErrands::IsBusy(World, PersonHandle))
 	{
-		return EUnitActionResult::NotInTerritory;
+		return EUnitActionResult::Busy;
 	}
+	if (XWImprove::IsTileBeingWorked(World, Person->TileIndex))
+	{
+		return EUnitActionResult::TileBeingWorked;
+	}
+	// 开工耗尽本回合移动力（2026-09-26）
 	if (Person->MovementLeft <= 0.0f)
 	{
 		return EUnitActionResult::NoMovementLeft;
 	}
+	return EUnitActionResult::Ok;
+}
 
-	const FTile& Tile = World.GetMap().GetTile(Person->TileIndex);
+EUnitActionResult CanDoAt(FCivilizationHandle CivHandle, int32 TileIndex, EUnitAction Action,
+	const FXWWorld& World)
+{
+	if (!World.GetGrid().IsValidIndex(TileIndex))
+	{
+		return EUnitActionResult::WrongTileHere;
+	}
+	if (!IsUnlocked(Action, CivHandle, World))
+	{
+		return EUnitActionResult::NotUnlocked;
+	}
+
+	// ⭐ 2026-09-26：只能在本文明领土内做
+	if (!GetOwnOwnerCity(TileIndex, CivHandle, World).IsSet())
+	{
+		return EUnitActionResult::NotInTerritory;
+	}
+
+	const FTile& Tile = World.GetMap().GetTile(TileIndex);
 
 	if (IsClearAction(Action))
 	{
@@ -173,7 +203,7 @@ EUnitActionResult CanDo(FPersonHandle PersonHandle, EUnitAction Action,
 	if (GetHarvestTargets(Action, Targets))
 	{
 		const FResourceDefinition* Def = XWResources::Find(Tile.Resource);
-		const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Def || !Targets.Contains(Def->Name) || !Civ || !XWResources::IsVisibleTo(*Def, &Civ->Progress))
 		{
 			return EUnitActionResult::WrongTileHere;
@@ -230,11 +260,28 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 		return Outcome;
 	}
 
+	// 第一版落地 L2a-5b：开一桩差事，这个人待在这一格，办成时才给产出（`UnitActionOnErrandEnded`）
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
-	const int32 TileIndex = Person->TileIndex;
-	const FCivilizationHandle CivHandle = Person->Civilization;
+	Outcome.ReceivingCity = GetOwnOwnerCity(Person->TileIndex, Person->Civilization, World);
+	if (!XWImprove::StartTileWork(World, PersonHandle, XWImprove::GetQuickWorkKind(), FName(GetUnitActionId(Action))))
+	{
+		Outcome.Result = EUnitActionResult::Busy;
+		return Outcome;
+	}
+	if (FPerson* Doer = World.GetEntities().FindPerson(PersonHandle))
+	{
+		Doer->MovementLeft = 0.0f;
+	}
+	return Outcome;
+}
 
-	// 交给这一格所属的城（CanDo 已保证在本文明领土内）
+/** 差事办成：给这一格所属的城一次性产出，拿掉地貌或资源（调用方已查过 `CanDoAt`） */
+static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex, EUnitAction Action,
+	FXWWorld& World)
+{
+	FUnitActionOutcome Outcome;
+
+	// 交给这一格所属的城（CanDoAt 已保证在本文明领土内）
 	const FCityHandle Receiver = GetOwnOwnerCity(TileIndex, CivHandle, World);
 	Outcome.ReceivingCity = Receiver;
 
@@ -310,7 +357,7 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 	}
 
 	// ⚠️ 地貌 / 资源最后才拿掉 —— ⭐ 上面任何一步提前返回时世界都还没被改。
-	//    ⚠️⚠️ 走 `SetFeature` / `SetResource` 那条正路，让魅力缓存之类的派生数据跟着失效。
+	//    ⚠️⚠️ 走 `SetFeature` / `SetResource` 那条正路，让相邻加成之类的派生数据跟着失效。
 	if (IsClearAction(Action))
 	{
 		World.GetMapMutable().SetFeature(TileIndex, EFeatureType::None);
@@ -320,13 +367,24 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 		World.GetMapMutable().SetResource(TileIndex, FResourceId());
 	}
 
-	// ⭐ 2026-09-26：做一次耗尽本回合移动力
-	if (FPerson* Doer = World.GetEntities().FindPerson(PersonHandle))
-	{
-		Doer->MovementLeft = 0.0f;
-	}
-
 	return Outcome;
 }
 
 } // namespace XWUnitAction
+
+namespace
+{
+	/** 听世界事件：砍伐、清沼泽、收获的差事办成，这一格还做得了就给产出（第一版落地 L2a-5b） */
+	void UnitActionOnErrandEnded(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::ErrandEnded || Event.Amount < 0.0f || Event.Id != XWImprove::GetQuickWorkKind()) { return; }
+		const FErrand* E = XWErrands::Find(World, Event.Count);
+		EUnitAction Action = EUnitAction::Num;
+		if (!E || !XWData::FindEnumByName(E->Goal.ToString(), &GetUnitActionId, Action)) { return; }
+		const int32 Tile = E->TargetTile;
+		if (XWUnitAction::CanDoAt(Event.Civ, Tile, Action, World) != EUnitActionResult::Ok) { return; }
+		XWUnitAction::ApplyAt(Event.Civ, Tile, Action, World);
+	}
+
+	FXWEventListenerRegistrar GUnitActionListener(&UnitActionOnErrandEnded, nullptr);
+}

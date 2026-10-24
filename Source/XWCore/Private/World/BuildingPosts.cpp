@@ -319,8 +319,9 @@ void TickYear(FXWWorld& World)
 			XWNetwork::Add(World, FNetNode::Of(XWGovernor::GetGovernor(World, *City)), AffectionKind, FNetNode::Of(King), P.AudienceAffection, TEXT("Audience"));
 		}
 
-		// 比武场（3d-6）：城里的非凡者按力量 + 敏捷比，第一名赢第二名
-		if (CityHasBuilding(World, CityHandle, ArenaBuilding))
+		// 比武场（3d-6）：城里的非凡者按力量 + 敏捷比，第一名赢第二名；每 `ArenaEveryYears` 年一届（2026-10-24）
+		const int32 PostYear = World.GetCurrentTurn() / FMath::Max(1, World.AgingParams.TurnsPerYear);
+		if (PostYear % FMath::Max(1, P.ArenaEveryYears) == 0 && CityHasBuilding(World, CityHandle, ArenaBuilding))
 		{
 			TArray<FPersonHandle> Fighters;
 			for (FPersonHandle H : City->Citizens)

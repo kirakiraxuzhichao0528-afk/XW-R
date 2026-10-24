@@ -34,7 +34,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FPantheonParams));
 	Mix(sizeof(FDivineStateParams));
 	Mix(sizeof(FLoyaltyParams));
-	Mix(sizeof(FAppealParams));
 	Mix(sizeof(FSerenityParams));
 	Mix(sizeof(FSpecialistParams));
 	// ⭐ 2026-09-21：`FPathwayTrainingParams` 随养成废除删除，这一行一并去掉。
@@ -149,8 +148,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Era;
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
-	Mark(TEXT("DirtyAppealTiles"));
-	XWArchive::SerializeSorted(Ar, DirtyAppealTiles);
 
 	// --- 神性、响动、犹格 ----------------------------------------------------------
 	Mark(TEXT("Clamor"));
@@ -245,7 +242,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 
 		// 回合钩子与地块变更委托不在存档里，要重新挂
 		BindTurnHooks();
-		GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAppeal);
+		GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAdjacency);
 		XWGaze::RefreshBoons(*this);   // 恩赐是缓存，从关系网络重算（神注视 3c-2b）
 		RefreshAttributeBonuses();   // 效果骨架给的四维加值也是缓存（5d-1）
 	}

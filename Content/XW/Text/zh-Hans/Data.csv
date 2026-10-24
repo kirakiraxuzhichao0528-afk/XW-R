@@ -133,6 +133,8 @@ Buildings.KnightsHall.Name,骑士团驻地
 Buildings.Forgeworks.Name,大锻炉
 Buildings.TourneyGround.Name,比武场
 Buildings.GuildHall.Name,行会大厅
+Buildings.Market.Name,市集
+Buildings.SandArena.Name,沙地斗场
 Buildings.Dockyard.Name,造船坞
 Buildings.ElderHall.Name,长老会堂
 Buildings.KingsTent.Name,王者大帐
@@ -1091,6 +1093,7 @@ Improvements.SlumberStones.Name,镇眠石圈
 Improvements.StarPlatform.Name,观星石台
 Improvements.SacrificeStone.Name,献祭石台
 Improvements.MoltingNest.Name,蜕壳巢
+Improvements.Outpost.Name,哨堡
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,伊什塔尔城门
 Wonders.IshtarGate.Placement,挨着主堡
@@ -1157,6 +1160,10 @@ Mutations.Path.Torpor.Name,霜壳
 Mutations.Path.Yog.Name,黄金瞳
 ErrandKinds.Inspect.Name,巡查
 ErrandKinds.Watch.Name,监视大臣
+ErrandKinds.TileWork1.Name,修建改良
+ErrandKinds.TileWork2.Name,修建改良
+ErrandKinds.TileWork3.Name,修建改良
+ErrandKinds.TileWorkQuick.Name,整治地块
 Errand.OrgName,{Leader}的{Kind}
 ModifierEffects.ErrandProgress.Name,差事进度
 ModifierEffects.RoadCost.Name,道路每格消耗

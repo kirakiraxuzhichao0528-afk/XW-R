@@ -44,7 +44,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"), TEXT("Effects"),
 			TEXT("SpecialistSlots"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
-			TEXT("CharmingNeighborYields"), TEXT("BreathtakingNeighborYields"), TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor"),
+			TEXT("NeighborYields"), TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor"),
 			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Nudge") };
 
 		TArray<FString> Districts;
@@ -72,8 +72,7 @@ namespace
 			D.Effects = T.Get(Row, C(TEXT("Effects"))).TrimStartAndEnd();
 			D.Craft = IdCell(Row, C(TEXT("Craft")));
 
-			XWData::ParseYieldsCell(T, Row, C(TEXT("CharmingNeighborYields")), D.CharmingNeighborYields, OutErrors);
-			XWData::ParseYieldsCell(T, Row, C(TEXT("BreathtakingNeighborYields")), D.BreathtakingNeighborYields, OutErrors);
+			XWData::ParseYieldsCell(T, Row, C(TEXT("NeighborYields")), D.NeighborYields, OutErrors);
 
 			XWData::ParseIntOrZero(T, Row, C(TEXT("SpecialistSlots")), D.SpecialistSlots, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);

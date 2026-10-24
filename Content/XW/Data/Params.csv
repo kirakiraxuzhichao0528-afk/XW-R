@@ -14,7 +14,11 @@ District,ImprovementRepairCost,20,生产队列修复一块已破坏的改良要�
 District,PurchaseGoldPerProduction,4,买东西：剩余生产力 × 这个数 = 金币价（civilopedia：建造者 50 → 200、神社 70 → 280、寺庙 120 → 480）
 District,PurchaseFaithPerProduction,2,买东西：剩余生产力 × 这个数 = 信仰价（civilopedia：大教堂 190 → 380 信仰；2026-10-10 由 3 改 2，玩家介入 A-8c）
 District,PurchaseDivinityPerProduction,1,买东西：剩余生产力 × 这个数 = 神性价（只给单位提升层级用，现在用不上）
-District,ImprovementGoldCost,67,建一次改良花多少金币（所有改良一样，全部文明都扣）：文明6 建造者购买 200 金币（civilopedia）÷ 能用 3 次，向上取整（用户 2026-10-09 定，玩家介入 A-7b）
+District,ImprovementGoldTier1,40,派人修一档（远古）改良开工时付的金币（第一版落地 L2a-5b 用户定，占位；原来一律 67 当场建好）
+District,ImprovementGoldTier2,60,派人修二档（古典）改良开工时付的金币
+District,ImprovementGoldTier3,90,派人修三档（蒸汽）改良开工时付的金币
+District,TileWorkDeadlineFactor,2,地块经营的期限 = 差事种类的默认回合 × 这个数
+District,SameNeighborMaxTimes,3,同类改良相邻：每 2 个相邻的同类改良加一次产出，最多加这么多次
 Specialist,FaithPerSpecialist,1,每个专家额外产出多少信仰（占位；顶替伟人点数）
 Specialist,SlotsPerBuilding,1,每栋建筑给几个专家位（文明6：1）
 Specialist,MaxPerDistrict,3,每种专家最多几个（真文明6 规则：3，已核实）
@@ -140,17 +144,6 @@ Loyalty,SuppressFear,15,镇压：其余人对新王恐惧 +
 Loyalty,SuppressTerror,10,镇压：其余人恐惧心境 +
 Loyalty,SuppressHatred,30,镇压：死者的亲属与好友对城主、新王仇恨 +
 Loyalty,EdifyFaith,10,教化：这几年城里的人每年对本国主神信仰度 +
-Appeal,MountainAppeal,4,格子在山脉上 +4（周围的加减照样算）
-Appeal,WoodsBonus,1,每个相邻的树林
-Appeal,WaterBonus,1,每个相邻的海岸（湖泊不在这里，走 RiverOrLakeBonus）
-Appeal,MountainNeighborBonus,1,每个相邻的山脉
-Appeal,OasisBonus,1,每个相邻的绿洲
-Appeal,RiverOrLakeBonus,1,单元格位于河流或湖泊上 —— 只算一次
-Appeal,NaturalWonderBonus,2,每个相邻的自然奇观（本作的神迹）
-Appeal,UnpleasantFeaturePenalty,-1,每个相邻的雨林 / 沼泽 / 泛滥平原
-Appeal,ExtractiveImprovementPenalty,-1,每个相邻的矿山 / 采石场
-Appeal,UglyDistrictPenalty,-1,每个相邻的工业区 / 军营 / 机场 / 太空港
-Appeal,PleasantDistrictBonus,1,每个相邻的圣地 / 剧院广场 / 娱乐中心 / 自然保护区
 Serenity,bEffectsEnabled,Yes,安宁度七档的奖惩是否生效（玩家介入 B-a 打开，全部文明）
 Serenity,MoraleBase,50,民心（重做落地 1e-1，2026-10-18 用户定）：每个市民的心气 = 这个 + 下面几项，夹在 0~100；城的民心 = 市民心气的平均
 Serenity,MoraleIdentity,0.3,对本国认同：+ 这个 ×（认同 − MoraleIdentityPivot）
@@ -314,8 +307,8 @@ AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 �
 AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）
 AI,RuleAI,Yes,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
 Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几段，满了丢最旧的、第一段永远留（玩家介入 A-3e，占位）
-Aging,TurnsPerYear,2,几回合长一岁（玩家介入 A-3h；2026-10-17 用户定 2 回合 1 年，原 10）
-Aging,MortalVariance,20,凡人寿命上下浮动多少（岁）：按句柄定，不动世界的随机流
+Aging,TurnsPerYear,4,几回合长一岁：一回合是一季的朝政，四季一岁（2026-10-24 用户定「三个时钟」；10-17 定的 2，原 10）
+Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）
 Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）
 Holdings,DetailYears,5,持有的账：细账留几年，更早的按「持有者 × 产出 × 事由 × 年」并成合计（第一版落地 L1a，2026-10-24 用户定，占位）
 Errands,ReferencePower,22,差事：一个人四维（种类表那几项的平均）等于这个数时，独自去刚好用默认期限办完；约等于凡人四维的平均（第一版落地 L1b，占位）
@@ -379,10 +372,13 @@ Posts,MonumentFaithPerYear,3,旧日方尖碑信仰场所：每年城里每个市
 Posts,ArenaGaze,10,比武场：每年比武赢的人，所爱「杀戮」「狂怒」的神对他注视度 +（按神所爱的权重乘；3d-6，占位）
 Posts,ArenaRivalry,10,比武场：输的人对赢的人竞争 +
 Posts,ArenaRespect,5,比武场：赢的人对输的人尊敬 +
+Posts,ArenaEveryYears,2,比武场：几年比一届（2026-10-24 用户定：一年 4 回合，每 2 年一届 = 8 回合）
 Posts,TempleGazePerTurn,1,大神殿：熟手祭者在岗，每回合主神对他注视度 +
 Posts,SageAdeptPoints,1,贤者学院：城里每位熟手学者再给的研究点
 Posts,GuildHallGoodwill,5,行会会馆：每年，开到这座城的外国商路让对方对本国好感 +
 Posts,TraderAdeptGold,2,行会会馆：熟手商人在岗时，这座城发出的商路金币 +
+Posts,ProjectTurnsPerAdept,1,有结果型区域项目：这座城里每位对应岗位技艺的熟手在岗，少这么多回合（第一版落地 L2a-5c，占位）
+Posts,ProjectMinTurns,2,有结果型区域项目最少要挂几回合（原来就比这少的照原样）
 Posts,DrillAdeptFirstBattlePct,10,骑士团驻所：英灵殿岗位上有熟手教官时，从这座城出征的人第一场战斗造成伤害再 +%（第 4 步 4d-2）
 Bonds,TogetherPerYear,6,人际：同城住一年，好感（合拍度为正）或厌恶（为负）涨「这个数 × 合拍度 × 合群系数」（重做落地 1b；2026-10-17 用户定乙：4 → 6，对偶平衡点约 60）
 Bonds,TogetherTrustPerYear,2,合拍度为正时，同城住一年信任再涨「这个数 × 合拍度 × 合群系数」（用户定乙：合得来的人住久了能自己成朋友；对偶平衡点约 40）

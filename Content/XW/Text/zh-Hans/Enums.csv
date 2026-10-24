@@ -360,9 +360,11 @@ Enum.EDistrictType.Campus,学士塔
 Enum.EDistrictType.Commercial,商会区
 Enum.EDistrictType.Harbor,灯塔港
 Enum.EDistrictType.Workshop,铸炉区
+Enum.EDistrictType.Arena,角斗场
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水手
 Enum.Specialist.Workshop,工匠
+Enum.Specialist.Arena,角斗士
 Enum.EBuildingPlacementResult.NeedsSystem,要等宗教体制 / 政体落地才能建
 Enum.EDistrictType.CityCenter,主堡
 Enum.EDistrictType.Default,未知区域
@@ -853,6 +855,8 @@ Enum.EUnitAction.HarvestStone,收获石材
 Enum.EUnitActionResult.Default,未知原因
 Enum.EUnitActionResult.InvalidPerson,没有这个人
 Enum.EUnitActionResult.NoMovementLeft,本回合移动力已经用光
+Enum.EUnitActionResult.Busy,这个人正在办别的差事
+Enum.EUnitActionResult.TileBeingWorked,这一格已经有人在做
 Enum.EUnitActionResult.NotInTerritory,不在本文明领土内
 Enum.EUnitActionResult.NotOnMap,这个人不在地图上
 Enum.EUnitActionResult.NotUnlocked,这个文明还不会这个动作
@@ -994,6 +998,8 @@ Enum.EMethodKind.Policy,方略
 Enum.EMethodKind.Precept,圣训
 Enum.EImproveResult.WrongDoctrine,国教现在的教义不是这一种
 Enum.EImproveResult.BadPlacement,位置不合这种改良的要求
+Enum.EImproveResult.Busy,这个人正在办别的差事
+Enum.EImproveResult.TileBeingWorked,这一格已经有人在修
 Enum.ECommandVerb.ConvertSite,改建教义建筑
 Enum.ECommandVerb.Gift,送礼
 Enum.EGiftResult.Ok,送到了

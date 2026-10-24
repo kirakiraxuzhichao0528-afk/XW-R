@@ -130,6 +130,8 @@ Buildings.KnightsHall.Name,騎士団の駐屯地
 Buildings.Forgeworks.Name,大鍛冶炉
 Buildings.TourneyGround.Name,武闘場
 Buildings.GuildHall.Name,ギルドの大広間
+Buildings.Market.Name,市場
+Buildings.SandArena.Name,砂の闘技場
 Buildings.Dockyard.Name,造船所
 Buildings.ElderHall.Name,長老会堂
 Buildings.KingsTent.Name,王者の大天幕
@@ -1039,6 +1041,7 @@ Improvements.SlumberStones.Name,鎮眠の環状列石
 Improvements.StarPlatform.Name,星見の石壇
 Improvements.SacrificeStone.Name,生贄の石壇
 Improvements.MoltingNest.Name,脱殻の巣
+Improvements.Outpost.Name,見張り砦
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,イシュタル門
 Wonders.IshtarGate.Placement,主城に隣接
@@ -1105,6 +1108,10 @@ Mutations.Path.Torpor.Name,霜殻
 Mutations.Path.Yog.Name,黄金瞳
 ErrandKinds.Inspect.Name,巡察
 ErrandKinds.Watch.Name,大臣の監視
+ErrandKinds.TileWork1.Name,改良の建設
+ErrandKinds.TileWork2.Name,改良の建設
+ErrandKinds.TileWork3.Name,改良の建設
+ErrandKinds.TileWorkQuick.Name,土地の整備
 Errand.OrgName,{Leader}の{Kind}
 ModifierEffects.ErrandProgress.Name,任務の進み
 ModifierEffects.RoadCost.Name,道路1マスの移動コスト

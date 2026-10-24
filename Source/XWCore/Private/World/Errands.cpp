@@ -261,6 +261,11 @@ const FErrand* Find(const FXWWorld& World, int32 Id)
 	return World.Errands.List.FindByPredicate([Id](const FErrand& E) { return E.Id == Id; });
 }
 
+bool IsBusy(const FXWWorld& World, FPersonHandle Person)
+{
+	return ErrandIsBusy(World, Person);
+}
+
 int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 {
 	auto Fail = [OutWhy](const TCHAR* Why) { if (OutWhy) { *OutWhy = Why; } return INDEX_NONE; };

@@ -71,7 +71,6 @@ bool IsAdjacencySourceImplemented(EAdjacencySource Source)
 	//       只是长跑里几乎没建成过（改良链断着，2026-09-11 才修好）。
 	//    ⭐ "没人建得出来"和"规则没实现"长得一模一样，这一条差点就这么留下去。
 	case EAdjacencySource::Wonder:
-	case EAdjacencySource::SeaResource:
 		return false;
 	default:
 		return true;
@@ -222,6 +221,11 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 					}
 				}
 			}
+			break;
+
+		// 海洋资源（L2a-5a 接上：资源早就有了）：相邻的水格上有资源
+		case EAdjacencySource::SeaResource:
+			if (Tile.IsWater() && Tile.Resource.IsValid()) { ++Count; }
 			break;
 
 		case EAdjacencySource::AnyDistrict:

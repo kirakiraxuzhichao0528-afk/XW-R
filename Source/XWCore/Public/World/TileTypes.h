@@ -139,7 +139,7 @@ enum class ETileChangeFlags : uint32
 	River        = 1 << 4,
 	Improvement  = 1 << 5,
 	Landmark     = 1 << 6,
-	Appeal       = 1 << 7,
+	// 1 << 7 曾是 Appeal（魅力），第一版落地 L2a-5a 删了
 	/**
 	 * ⚠️ 1 << 8 曾是 Ownership，2026-09-10 废除。
 	 *    地块归属的真相在 FCity::OwnedTiles / FCityRegistry::GetTileOwner，
@@ -202,9 +202,6 @@ struct FTile
 	uint8          RiverEdges = 0;
 
 	// --- 派生属性（2 字节） -------------------------------------------
-	/** 魅力度。接入「理性 / 压制疯狂」系统（设计文档 L0-2） */
-	int8           Appeal     = 0;
-
 	/**
 	 * ⭐ 道路（M5.3）。
 	 *
@@ -257,7 +254,6 @@ struct FTile
 		XWSerial::EnumAsByte(Ar, Tile.Elevation);
 		XWSerial::EnumAsByte(Ar, Tile.Feature);
 		Ar << Tile.RiverEdges;
-		Ar << Tile.Appeal;
 		// 道路与「改良已破坏」按位打包成一个字节（d4-c；旧存档只有道路那一位）
 		uint8 Flags = (uint8)((Tile.bHasRoad ? 1 : 0) | (Tile.bImprovementPillaged ? 2 : 0));
 		Ar << Flags;

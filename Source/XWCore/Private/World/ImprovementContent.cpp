@@ -5,7 +5,6 @@
 
 #include "Core/XWData.h"
 #include "World/ResourceTypes.h"
-#include "World/TileAppeal.h"
 #include "World/ProductionItem.h"
 #include "Progress/ProgressTree.h"
 #include "World/Modifiers.h"
@@ -32,9 +31,10 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Yields"), TEXT("Housing"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
-			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("RequiresWater"),
-			TEXT("DefenseBonus"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
-			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Doctrine"), TEXT("Placement"), TEXT("Nudge") };
+			TEXT("ImprovedResources"), TEXT("PowerOutput"), TEXT("RequiresWater"),
+			TEXT("DamageTakenPct"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
+			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Doctrine"), TEXT("Placement"), TEXT("Nudge"),
+			TEXT("Tier"), TEXT("SameNeighborYields"), TEXT("HaltsEnemies") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -57,12 +57,17 @@ namespace
 			XWData::ParseEnumList(T, Row, TEXT("TerrainOverrideFeatures"), &GetFeatureId, D.TerrainOverrideFeatures, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresResource")), D.bRequiresResource, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("ImprovedResources"), D.ImprovedResources);
-			XWData::ParseIntOrZero(T, Row, C(TEXT("AppealDelta")), D.AppealDelta, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("PowerOutput")), D.PowerOutput, OutErrors);
 
 			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresWater")), D.bRequiresWater, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("DefenseBonus")), D.DefenseBonus, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("DamageTakenPct")), D.DamageTakenPct, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("MountainPass")), D.bMountainPass, OutErrors);
+
+			// 地块经营（第一版落地 L2a-5b）：档、同类相邻、哨堡挡人
+			XWData::ParseIntOrZero(T, Row, C(TEXT("Tier")), D.Tier, OutErrors);
+			if (D.Tier < 1 || D.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1, 2 or 3")); }
+			XWData::ParseYieldsCell(T, Row, C(TEXT("SameNeighborYields")), D.SameNeighborYields, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("HaltsEnemies")), D.bHaltsEnemies, OutErrors);
 
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
 			D.UniqueTo = XWData::ParseIdCell(T, Row, TEXT("UniqueTo"));
@@ -231,22 +236,6 @@ FName FindImprovementForResource(FName ResourceName)
 
 } // namespace XWImprovements
 
-// 登记给魅力（解耦 J4）：魅力不回头调改良
-namespace
-{
-	/** ⚠️ 矿山、采石场、油井 —— 文明6 里这三种都是 -1 魅力 */
-	bool IsExtractiveImprovementForAppeal(FImprovementId Id)
-	{
-		const FImprovementDef* Def = XWImprovements::Find(Id);
-		if (!Def) { return false; }
-
-		return XWImprovements::IsKind(Def, TEXT("Mine"))
-			|| XWImprovements::IsKind(Def, TEXT("Quarry"))
-			|| XWImprovements::IsKind(Def, TEXT("OilWell"));
-	}
-
-	FXWAppealExtractiveRegistrar GAppealExtractive(&IsExtractiveImprovementForAppeal);
-}
 
 // 登记给星位图的跨表校验（解耦 J5）：星位图不回头调改良
 namespace

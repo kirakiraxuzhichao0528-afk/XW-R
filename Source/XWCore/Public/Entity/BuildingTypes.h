@@ -87,9 +87,8 @@ struct FBuildingDef
 	/** 不能用金币买（城墙，文明6 原规则） */
 	bool bNoGoldPurchase = false;
 
-	/** 古林：相邻未改良地块魅力「迷人」/「惊艳」时给的产出（随魅力并进「周边加成」时再改） */
-	FYields CharmingNeighborYields;
-	FYields BreathtakingNeighborYields;
+	/** 低语林的楼：相邻没有改良、有人在耕的格多给的产出（L2a-5a 起不看魅力） */
+	FYields NeighborYields;
 };
 
 

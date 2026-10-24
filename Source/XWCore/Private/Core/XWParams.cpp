@@ -28,7 +28,6 @@
 #include "World/Serenity.h"
 #include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
-#include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
@@ -80,7 +79,11 @@ namespace
 		V.Field(TEXT("PopulationPerDistrict"), P.PopulationPerDistrict);
 		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
 		V.Field(TEXT("ImprovementRepairCost"), P.ImprovementRepairCost);
-		V.Field(TEXT("ImprovementGoldCost"), P.ImprovementGoldCost);
+		V.Field(TEXT("ImprovementGoldTier1"), P.ImprovementGoldTier1);
+		V.Field(TEXT("ImprovementGoldTier2"), P.ImprovementGoldTier2);
+		V.Field(TEXT("ImprovementGoldTier3"), P.ImprovementGoldTier3);
+		V.Field(TEXT("TileWorkDeadlineFactor"), P.TileWorkDeadlineFactor);
+		V.Field(TEXT("SameNeighborMaxTimes"), P.SameNeighborMaxTimes);
 		V.Field(TEXT("PurchaseGoldPerProduction"), P.PurchaseGoldPerProduction);
 		V.Field(TEXT("PurchaseFaithPerProduction"), P.PurchaseFaithPerProduction);
 		V.Field(TEXT("PurchaseDivinityPerProduction"), P.PurchaseDivinityPerProduction);
@@ -249,21 +252,6 @@ namespace
 		V.Field(TEXT("SuppressHatred"), P.SuppressHatred);
 		V.Field(TEXT("EdifyFaith"), P.EdifyFaith);
 		V.Field(TEXT("ResistYieldPenalty"), P.ResistYieldPenalty);
-	}
-
-	void Visit(FAppealParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("MountainAppeal"), P.MountainAppeal);
-		V.Field(TEXT("WoodsBonus"), P.WoodsBonus);
-		V.Field(TEXT("WaterBonus"), P.WaterBonus);
-		V.Field(TEXT("MountainNeighborBonus"), P.MountainNeighborBonus);
-		V.Field(TEXT("OasisBonus"), P.OasisBonus);
-		V.Field(TEXT("RiverOrLakeBonus"), P.RiverOrLakeBonus);
-		V.Field(TEXT("NaturalWonderBonus"), P.NaturalWonderBonus);
-		V.Field(TEXT("UnpleasantFeaturePenalty"), P.UnpleasantFeaturePenalty);
-		V.Field(TEXT("ExtractiveImprovementPenalty"), P.ExtractiveImprovementPenalty);
-		V.Field(TEXT("UglyDistrictPenalty"), P.UglyDistrictPenalty);
-		V.Field(TEXT("PleasantDistrictBonus"), P.PleasantDistrictBonus);
 	}
 
 	void Visit(FSerenityParams& P, FXWParamVisitor& V)
@@ -556,6 +544,9 @@ namespace
 		V.Field(TEXT("ArenaGaze"), P.ArenaGaze);
 		V.Field(TEXT("ArenaRivalry"), P.ArenaRivalry);
 		V.Field(TEXT("ArenaRespect"), P.ArenaRespect);
+		V.Field(TEXT("ArenaEveryYears"), P.ArenaEveryYears);
+		V.Field(TEXT("ProjectTurnsPerAdept"), P.ProjectTurnsPerAdept);
+		V.Field(TEXT("ProjectMinTurns"), P.ProjectMinTurns);
 		V.Field(TEXT("TempleGazePerTurn"), P.TempleGazePerTurn);
 		V.Field(TEXT("SageAdeptPoints"), P.SageAdeptPoints);
 		V.Field(TEXT("GuildHallGoodwill"), P.GuildHallGoodwill);
@@ -770,7 +761,6 @@ namespace
 			MakeEntry<FCivBirthParams>(TEXT("CivBirth")),
 			MakeEntry<FCombatParams>(TEXT("Combat")),
 			MakeEntry<FLoyaltyParams>(TEXT("Loyalty")),
-			MakeEntry<FAppealParams>(TEXT("Appeal")),
 			MakeEntry<FSerenityParams>(TEXT("Serenity")),
 			MakeEntry<FTradeParams>(TEXT("Trade")),
 			MakeEntry<FUnitActionParams>(TEXT("UnitAction")),
@@ -959,7 +949,6 @@ XW_DEFINE_PARAMS(FCityGrowthParams)
 XW_DEFINE_PARAMS(FCivBirthParams)
 XW_DEFINE_PARAMS(FCombatParams)
 XW_DEFINE_PARAMS(FLoyaltyParams)
-XW_DEFINE_PARAMS(FAppealParams)
 XW_DEFINE_PARAMS(FSerenityParams)
 XW_DEFINE_PARAMS(FTradeParams)
 XW_DEFINE_PARAMS(FUnitActionParams)

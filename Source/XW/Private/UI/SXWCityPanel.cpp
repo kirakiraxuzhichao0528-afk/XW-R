@@ -275,7 +275,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 					TEXT("CostYield"), FText::FromString(Def->CostYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->CostYield)), TEXT("Cost"), XWText::Num(XWProject::GetCostAmount(World, City->Civilization, *Def)),
 					TEXT("GainYield"), FText::FromString(Def->GainYield == EYieldType::Num ? TEXT("—") : GetYieldName(Def->GainYield)), TEXT("Gain"), XWText::Num(Def->GainAmount))
 				: XWText::Fmt(TEXT("CityPanel.StopTimed"), TEXT("Project"), FText::FromString(Def->DisplayName),
-					TEXT("Target"), FText::FromString(XWEquipment::Find(A.Target) ? TEXT(" ") + XWEquipment::Find(A.Target)->Name : FString()), TEXT("Done"), XWText::Int(A.TurnsDone), TEXT("Turns"), XWText::Int(Def->Turns));   // 打造写打的是哪件（E-7f）
+					TEXT("Target"), FText::FromString(XWEquipment::Find(A.Target) ? TEXT(" ") + XWEquipment::Find(A.Target)->Name : FString()), TEXT("Done"), XWText::Int(A.TurnsDone), TEXT("Turns"), XWText::Int(XWProject::GetTurns(World, Handle, *Def)));   // 打造写打的是哪件（E-7f）
 			E.bHasCommand = true;
 			E.Command.Verb = ECommandVerb::StopProject;
 			E.Command.Issuer = Obs.Issuer;
@@ -298,7 +298,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			if (!bCan) { continue; }   // 前置不满足的不列
 			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			SetGroup(E, TEXT("Project"));
-			E.Label = Def.Kind == EProjectKind::Continuous ? XWText::Fmt(TEXT("CityPanel.StartContinuous"), TEXT("Project"), FText::FromString(Def.DisplayName)) : XWText::Fmt(TEXT("CityPanel.StartTimed"), TEXT("Project"), FText::FromString(Def.DisplayName), TEXT("More"), FText::FromString(bCraft ? TEXT("…") : TEXT("")), TEXT("Turns"), XWText::Int(Def.Turns));
+			E.Label = Def.Kind == EProjectKind::Continuous ? XWText::Fmt(TEXT("CityPanel.StartContinuous"), TEXT("Project"), FText::FromString(Def.DisplayName)) : XWText::Fmt(TEXT("CityPanel.StartTimed"), TEXT("Project"), FText::FromString(Def.DisplayName), TEXT("More"), FText::FromString(bCraft ? TEXT("…") : TEXT("")), TEXT("Turns"), XWText::Int(XWProject::GetTurns(World, Handle, Def)));
 			E.bEnabled = true;
 			E.bCraft = bCraft;   // 打造：点了打开打造弹窗选单子（E-7f）
 			E.bHasCommand = !bCraft;

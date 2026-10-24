@@ -33,6 +33,8 @@ struct FPostsParams
 	float ArenaGaze = 10.0f;
 	float ArenaRivalry = 10.0f;
 	float ArenaRespect = 5.0f;
+	/** 比武几年一届 */
+	int32 ArenaEveryYears = 2;
 	/** 大神殿：熟手祭者在岗，每回合主神对他注视度 + */
 	float TempleGazePerTurn = 1.0f;
 	/** 贤者学院：城里每位熟手学者再给的研究点 */
@@ -41,6 +43,9 @@ struct FPostsParams
 	float GuildHallGoodwill = 5.0f;
 	/** 行会会馆：熟手商人在岗时，这座城发出的商路金币 + */
 	float TraderAdeptGold = 2.0f;
+	/** 有结果型区域项目：这座城里每位对应岗位技艺（`Projects.csv` 的 PostCraft）的熟手在岗，少这么多回合；最少 ProjectMinTurns（第一版落地 L2a-5c） */
+	int32 ProjectTurnsPerAdept = 1;
+	int32 ProjectMinTurns = 2;
 	/** 骑士团驻所：英灵殿岗位上有熟手教官时，从这座城出征的人第一场战斗造成伤害再 +%（第 4 步 4d-2） */
 	float DrillAdeptFirstBattlePct = 10.0f;
 };

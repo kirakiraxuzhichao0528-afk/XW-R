@@ -6,6 +6,7 @@
 #include "Entity/EntityHandles.h"
 
 class FXWWorld;
+struct FPerson;
 
 /** 一条移动计划（路径预览、「前往」用） */
 struct FMovePlan
@@ -50,4 +51,17 @@ namespace XWMoveOrders
 
 	/** 他视野里有没有站着的敌人（停下的条件之一） */
 	XWCORE_API bool SeesEnemy(const FXWWorld& World, FPersonHandle Person);
+
+	/** 别的系统给控制区加的来源（地块经营的哨堡，L2a-5b）：这一格对 Viewer 算不算敌方控制区 */
+	using FZoneOfControlSource = bool (*)(const FXWWorld& World, int32 TileIndex, const FPerson& Viewer);
+	XWCORE_API void AddZoneOfControlSource(FZoneOfControlSource Source);
+
+	/** 控制区：站着的敌对者（`FMapOccupancy::IsInHostileZoneOfControl`）加上登记的来源。寻路、移动、规则兜底找路都走这里 */
+	XWCORE_API bool IsInHostileZoneOfControl(const FXWWorld& World, int32 TileIndex, const FPerson& Viewer);
 }
+
+/** 在 .cpp 里用：`static FXWZoneOfControlRegistrar GReg(&Source);`（移动不回头调登记的一方） */
+struct XWCORE_API FXWZoneOfControlRegistrar
+{
+	FXWZoneOfControlRegistrar(XWMoveOrders::FZoneOfControlSource Source) { XWMoveOrders::AddZoneOfControlSource(Source); }
+};

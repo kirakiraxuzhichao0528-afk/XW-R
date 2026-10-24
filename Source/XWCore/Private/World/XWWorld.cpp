@@ -40,7 +40,6 @@
 #include "World/SkillSlots.h"
 #include "World/Equipping.h"
 #include "World/Wonders.h"
-#include "World/TileAppeal.h"
 #include "World/TradeRoutes.h"
 #include "World/Wandering.h"
 #include "World/Regime.h"
@@ -82,7 +81,6 @@ FXWWorld::FXWWorld()
 	AgingParams = XWParams::Get<FAgingParams>();
 	YogStartParams = XWParams::Get<FYogStartParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
-	AppealParams = XWParams::Get<FAppealParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
 	SpecialistParams = XWParams::Get<FSpecialistParams>();
 	CivBirthParams = XWParams::Get<FCivBirthParams>();
@@ -101,7 +99,6 @@ void FXWWorld::Reset()
 	PendingBargains.Reset();
 	Network.Reset();
 	PenetrationLedger.Reset();
-	DirtyAppealTiles.Reset();
 	Entities.Reset();
 	Cities.Reset();
 	Districts.Reset();
@@ -172,7 +169,7 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 	//    Reset() 会整个换掉 GenResult（连同里面的 FWorldMap），
 	//    委托跟着一起没了；而 bHooksBound 已经是 true，重绑会被跳过。
 	//    ⭐ 症状是"建了矿山却没有任何格子被标脏" —— 不报错，只是不生效。
-	GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAppeal);
+	GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAdjacency);
 
 	const FHexGrid& Grid = GetGrid();
 	const int32 Width = Grid.GetWidth();
@@ -290,7 +287,7 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	}
 
 	// ⚠️ 与直开局同一个理由：Reset 换掉了 GenResult，委托要重新绑
-	GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAppeal);
+	GenResult.Map.OnTileChanged().AddRaw(this, &FXWWorld::OnTileChangedForAdjacency);
 
 	WorldSeed = Context.GetParams().Seed ^ 0x5EED5EED;
 	ReseedRandom(0);
@@ -893,7 +890,7 @@ FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
 		[this, PersonHandle](int32 TileIndex)
 		{
 			const FPerson* Viewer = Entities.FindPerson(PersonHandle);
-			return Viewer && Occupancy.IsInHostileZoneOfControl(TileIndex, *Viewer, Entities, GetGrid());
+			return Viewer && XWMoveOrders::IsInHostileZoneOfControl(*this, TileIndex, *Viewer);   // 含哨堡（L2a-5b）
 		});
 
 	return Pathfinder.FindPath(Request);
@@ -1045,9 +1042,9 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 	{
 		Person->MovementLeft = 0.0f;
 	}
-	// 控制区（文明6，ER-6-11d d1-c）：走进敌方控制区，剩余移动力清零；非战斗人员（跑商的商人）不受
+	// 控制区（文明6，ER-6-11d d1-c）：走进敌方控制区（含哨堡，L2a-5b），剩余移动力清零；非战斗人员（跑商的商人）不受
 	if (!XWBattleState::IsNonCombatant(*this, PersonHandle)
-		&& Occupancy.IsInHostileZoneOfControl(GoalTile, *Person, Entities, GetGrid()))
+		&& XWMoveOrders::IsInHostileZoneOfControl(*this, GoalTile, *Person))
 	{
 		Person->MovementLeft = 0.0f;
 	}
@@ -1804,7 +1801,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	// --- 建筑（3d-3 起走效果骨架：`Buildings.csv` 的 Effects，含旧日方尖碑「全城不分心 +1 文化」）---
 	Total += XWModifiers::GetYields(*this, FModifierTarget::OfCity(City));
 
-	// --- 保护区建筑给相邻未改良地块的产出（2026-09-26，古林）---
+	// --- 低语林的楼给相邻未改良地块的产出（2026-09-26 古林；L2a-5a 删魅力后不再分「迷人 / 惊艳」两档）---
 	//
 	//   只加在这座城**实际在干活的格**上（市民分配到的格）。一格挨着几座这样的保护区也只算一份
 	//   （同类区域效果不叠加）。⚠️ 地块产出图标层照旧显示原始地块产出，不含这一份。
@@ -1817,9 +1814,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 
 			const FTile& Tile = GetMap().GetTile(TileIndex);
 			if (Tile.Improvement.IsValid() || Districts.HasDistrictAt(TileIndex)) { continue; }
-
-			const EAppealBand Band = GetAppealBand(Tile.Appeal);
-			if (Band != EAppealBand::Charming && Band != EAppealBand::Breathtaking) { continue; }
 
 			TArray<int32> Neighbors;
 			GetGrid().GetNeighbors(TileIndex, Neighbors);
@@ -1836,8 +1830,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 					const FBuildingDef* Def = XWBuilding::Find(Building.Id);
 					if (!Def) { continue; }
 
-					const FYields& Bonus = (Band == EAppealBand::Breathtaking)
-						? Def->BreathtakingNeighborYields : Def->CharmingNeighborYields;
+					const FYields& Bonus = Def->NeighborYields;   // 长老之树：相邻没有改良的格多产出（L2a-5a 起不看魅力）
 					float Sum = 0.0f;
 					for (float V : Bonus.Values) { Sum += V; }
 					if (Sum > BestSum) { BestSum = Sum; Best = Bonus; }
@@ -2490,7 +2483,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⚠️ 放在城市结算**之后**：这一回合刚采过的地块要从下一回合才开始倒数，
 	//    否则冷却会白白少一回合。
 
-	// 改良：2026-10-04 起瞬间建好（`XWImprove::Start`），没有在建工程要推进；派人去建由规则兜底做（AI d2）
+	// 改良：派人去修是一桩差事（第一版落地 L2a-5b），在下面国库之后、差事推进之前查修的人还在不在那一格
 
 	// ⚠️⚠️ **没人采集安抚物、没人捡地上的道具、没人救伤员** —— 🔗 旧 H-53。
 
@@ -2500,11 +2493,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWTrade::TickTradePlanning(*this);
 	}
 	XWTrade::TickTradeRoutes(*this);
-
-	// ⭐ 魅力度增量重算（M5.4）。
-	// ⚠️ 放在忠诚度**之前** —— 忠诚度要读它。
-	XWAppeal::RecomputeDirty(GetMapMutable(), GetGrid(), Districts,
-		AppealParams, DirtyAppealTiles);
 
 	// ⭐ 补城主（2026-09-26 接上 —— 在此之前 `TickSuccession` 从来没被调用过，
 	//    城主死了就一直空着）。⚠️ 放在忠诚度之前：忠诚度要读城主。
@@ -2550,6 +2538,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⑥ 国库累积与维护费 —— ⚠️ 金币/信仰/科技/文化/神性是文明级的，
 	//    食物与生产力是城市级的，不进国库。
 	TickTreasuries();
+	XWImprove::TickTileWorks(*this);   // 修改良、砍伐的人离开那一格就放弃（L2a-5b）
 	XWErrands::TickTurn(*this);   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
 
 	// ⑦ 🗑️ **「每回合恢复理性」这一步已摘除**（2026-09-19 语义反转）。
@@ -2973,44 +2962,9 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 	// 时代不再由星位图推进（重做落地 3a：全世界共用，由晋升推进，`XWEra`）
 }
 
-/**
- * ⭐⭐ 地块变了 → 把它和它的邻居的魅力度标脏（M5.4）。
- *
- * ⚠️ 必须连**邻居**一起标：魅力度算的是"周围有什么"，
- *    只标自己的话，建一座矿山**不会让周围变难看** ——
- *    而那恰恰是这条规则的全部意义。
- */
-void FXWWorld::MarkAppealDirtyAround(int32 TileIndex)
+/** 地块变了 → 周围的区域相邻加成标脏（魅力 L2a-5a 删了，这里只剩相邻加成） */
+void FXWWorld::OnTileChangedForAdjacency(int32 TileIndex, ETileChangeFlags Changes)
 {
-	if (!GetGrid().IsValidIndex(TileIndex))
-	{
-		return;
-	}
-
-	DirtyAppealTiles.Add(TileIndex);
-
-	TArray<int32> Neighbors;
-	GetGrid().GetNeighbors(TileIndex, Neighbors);
-	for (int32 NeighborIndex : Neighbors)
-	{
-		DirtyAppealTiles.Add(NeighborIndex);
-	}
-}
-
-void FXWWorld::OnTileChangedForAppeal(int32 TileIndex, ETileChangeFlags Changes)
-{
-	// ⚠️ 只关心会影响魅力的那几类。
-	//    ⭐ 订阅全部的话，改个归属、铺条路都会把一大片标脏，
-	//       增量缓存就退化成了每回合全量。
-	static const ETileChangeFlags Relevant =
-		ETileChangeFlags::Feature | ETileChangeFlags::Terrain
-		| ETileChangeFlags::Elevation | ETileChangeFlags::Improvement;
-
-	if (EnumHasAnyFlags(Changes, Relevant))
-	{
-		MarkAppealDirtyAround(TileIndex);
-	}
-
 	// 区域相邻加成的缓存（2026-10-02 补：原来只在放区域时刷新，砍树、改地形、放神迹都不会重算）
 	if (EnumHasAnyFlags(Changes, ETileChangeFlags::AffectsAdjacency))
 	{

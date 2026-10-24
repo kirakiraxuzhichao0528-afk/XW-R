@@ -13,7 +13,10 @@
 #include "Entity/GodRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
+#include "World/BuildingPosts.h"
 #include "World/Crafting.h"
+#include "World/Interests.h"
+#include "Core/XWParams.h"
 #include "World/SkillResearch.h"
 #include "World/Treasure.h"
 #include "World/Wonders.h"
@@ -55,7 +58,7 @@ namespace
 	void LoadProjects(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("RequiredBuilding"),
-			TEXT("Kind"), TEXT("Turns"), TEXT("CostYield"), TEXT("CostAmount"), TEXT("GainYield"), TEXT("GainAmount"), TEXT("ResultId") };
+			TEXT("Kind"), TEXT("Turns"), TEXT("CostYield"), TEXT("CostAmount"), TEXT("GainYield"), TEXT("GainAmount"), TEXT("ResultId"), TEXT("PostCraft") };
 
 		TArray<FProjectDef> Out;
 		FXWCsvTable T;
@@ -79,6 +82,8 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("GainYield"), &GetYieldId, D.GainYield, OutErrors, true);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("GainAmount")), D.GainAmount, OutErrors);
 			D.ResultId = XWData::ParseIdCell(T, Row, TEXT("ResultId"));
+			D.PostCraft = XWData::ParseIdCell(T, Row, TEXT("PostCraft"));
+			if (!D.PostCraft.IsNone() && D.Kind != EProjectKind::Timed) { OutErrors.Add(T.Where(Row, TEXT("PostCraft")) + TEXT(" only Timed projects are shortened by adepts")); }
 			if (D.Kind == EProjectKind::Timed && D.Turns <= 0) { OutErrors.Add(T.Where(Row, TEXT("Turns")) + TEXT(" Timed projects need Turns")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
 		}
@@ -328,8 +333,9 @@ void TickProjects(FXWWorld& World)
 			}
 			else
 			{
-				if (Active.TurnsDone < Def->Turns) { ++Active.TurnsDone; }
-				if (Active.TurnsDone < Def->Turns) { continue; }
+				const int32 Turns = GetTurns(World, CityHandle, *Def);   // 熟手在岗少挂几回合（L2a-5c）
+				if (Active.TurnsDone < Turns) { ++Active.TurnsDone; }
+				if (Active.TurnsDone < Turns) { continue; }
 
 				// 术式研究：挂着的时候池子被抽空了（别的文明抢走了最后一张全局唯一的）—— 撤下，不扣钱
 				if (!HasSomethingToDraw(World, City->Civilization, *Def, Active.District))
@@ -356,6 +362,18 @@ void TickProjects(FXWWorld& World)
 			}
 		}
 	}
+}
+
+int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def)
+{
+	if (Def.Kind != EProjectKind::Timed || Def.PostCraft.IsNone()) { return Def.Turns; }
+	TArray<FPersonHandle> Holders;
+	XWBuildingPosts::GetPostHolders(World, City, Def.PostCraft, Holders);
+	int32 Adepts = 0;
+	for (FPersonHandle H : Holders) { if (XWInterests::IsAdept(World, H, Def.PostCraft)) { ++Adepts; } }
+	const FPostsParams& P = XWParams::Get<FPostsParams>();
+	const int32 Floor = FMath::Min(Def.Turns, FMath::Max(1, P.ProjectMinTurns));
+	return FMath::Max(Floor, Def.Turns - Adepts * FMath::Max(0, P.ProjectTurnsPerAdept));
 }
 
 float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)

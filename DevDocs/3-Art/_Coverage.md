@@ -16,18 +16,15 @@
 | [BASE.Chronicle](../2-Systems/STORY/编年史与世界事件.md) | STORY | 在跑 | 保留 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.NotifyBar](UI/通知栏.md) | — |  |
 | [BASE.Story](../2-Systems/STORY/剧情引擎.md) | STORY | 在跑 | 重做 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.StoryView](UI/剧情界面.md) | — |  |
 | [BASE.Items](../2-Systems/ECON/道具.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.Adjacency](../2-Systems/ECON/区域相邻加成.md) | ECON | 在跑 | 重做 | — | — | 没有界面展示 |
-| [LAND.Appeal](../2-Systems/ECON/魅力.md) | ECON | 在跑 | 删除 | — | — | 没有界面展示 |
+| [LAND.Adjacency](../2-Systems/ECON/区域相邻加成.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.City](../2-Systems/ECON/城市.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md) | [ART.MapModels](Visual/地图模型.md) |  |
 | [LAND.CityGrowth](../2-Systems/ECON/城市成长与领土.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Districts](../2-Systems/ECON/区域与建筑.md) | ECON | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
-| [LAND.Improvements](../2-Systems/ECON/改良.md) | ECON | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
+| [LAND.Improvements](../2-Systems/ECON/改良.md) | ECON | 在跑 | 保留 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Posts](../2-Systems/ECON/建筑岗位.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Production](../2-Systems/ECON/生产.md) | ECON | 在跑 | 重做 | [UI.CityPanel](UI/城市面板.md) | — |  |
-| [LAND.Projects](../2-Systems/ECON/区域项目.md) | ECON | 在跑 | 删除 | — | — | 没有界面展示 |
 | [LAND.Resources](../2-Systems/ECON/资源.md) | ECON | 在跑 | 保留 | [UI.MapOverlay](UI/地图叠加层.md) | — |  |
 | [LAND.Serenity](../2-Systems/ECON/民心.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
-| [LAND.TileActions](../2-Systems/ECON/地块动作.md) | ECON | 在跑 | 删除 | — | — | 没有界面展示 |
 | [LAND.Trade](../2-Systems/ECON/商路.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Wonders](../2-Systems/ECON/构筑神迹.md) | ECON | 在跑 | 保留 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Yields](../2-Systems/ECON/产出.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md) | — |  |

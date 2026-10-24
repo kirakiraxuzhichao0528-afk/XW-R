@@ -74,7 +74,6 @@ namespace
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 		if (!Civ || !Knowledge) { return; }
 		const FYieldTable& Table = FYieldTable::GetPlaceholder();
-		const float Cost = XWImprove::GetGoldCost(World);
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)
@@ -118,7 +117,7 @@ namespace
 						const FYields AfterY = Table.ComputeTileYields(After, &Civ->Progress);
 						const float Gain = XWAIRules::WeightedYield(AfterY, Civ) - BeforeW;
 						const FString Delta = DescribeDelta(Before, AfterY);
-						Lines.Add(XWText::Fmt(TEXT("Lens.ImproveOption"), TEXT("Name"), FText::FromString(Def.DisplayName), TEXT("Delta"), FText::FromString(Delta), TEXT("Gold"), XWText::Num(Cost), TEXT("Resource"), FText::FromString(bForResource ? XWText::Fmt(TEXT("Lens.ForResource"), TEXT("Resource"), FText::FromString(R->DisplayName)) : FString())));
+						Lines.Add(XWText::Fmt(TEXT("Lens.ImproveOption"), TEXT("Name"), FText::FromString(Def.DisplayName), TEXT("Delta"), FText::FromString(Delta), TEXT("Gold"), XWText::Num(XWImprove::IsDoctrineConversion(World, TileIndex, Def.Id) ? 0.0f : XWImprove::GetGoldCost(World, Def.Id)), TEXT("Resource"), FText::FromString(bForResource ? XWText::Fmt(TEXT("Lens.ForResource"), TEXT("Resource"), FText::FromString(R->DisplayName)) : FString())));
 						if (!Best || Gain > BestGain) { Best = &Def; BestGain = Gain; BestText = Delta; }
 					}
 					else if (Can == EImproveResult::NotUnlocked && TerrainFits(World, *Civ, Seen, TileIndex, Def))

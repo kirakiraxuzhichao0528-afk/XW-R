@@ -42,7 +42,8 @@ class FXWWorld;
  * 【2026-09-26 用户定（ER-6-8 6-c）】
  *
  *   在哪做：只能在本文明领土内，产出交给这一格所属的城（照文明6；原来是「领土外也能做、交给最近的城」）
- *   代价：  做一次耗尽这个人本回合的移动力
+ *   代价：  做一次耗尽这个人本回合的移动力；第一版落地 L2a-5b 起开一桩差事（`TileWorkQuick`，一个普通人一回合），
+ *           他要待在那一格，办成时才给产出、拿掉地貌或资源（同修改良，见 `Improving`）
  *   收获：  civilopedia「资源」页 —— 收获加成资源 → 移除资源、给格子所属城一次性产出。
  *           本作按资源自己的产出类型给：食物进城、生产力进在建项目、金币进国库；
  *           量与砍伐同一条（文明6 的数值页上没有，未核实）
@@ -93,6 +94,8 @@ enum class EUnitActionResult : uint8
 	WrongTileHere,     // 脚下这一格没有可做的对象（没林子 / 没沼泽 / 没资源 / 资源还看不见）
 	NotInTerritory,    // 不在本文明领土内（2026-09-26 统一照文明6）
 	NoMovementLeft,    // 本回合移动力已经用光（做一次耗尽移动力）
+	Busy,              // 这个人正在办别的差事（L2a-5b）
+	TileBeingWorked,   // 这一格已经有人在做（L2a-5b）
 
 	Num
 };
@@ -160,6 +163,10 @@ namespace XWUnitAction
 	XWCORE_API EUnitActionResult CanDo(FPersonHandle Person, EUnitAction Action,
 		const FXWWorld& World);
 
+	/** 这个文明能不能在这一格做这件事（不看人：解锁、领土、脚下有没有对象；差事办成时再查一次） */
+	XWCORE_API EUnitActionResult CanDoAt(FCivilizationHandle Civ, int32 TileIndex, EUnitAction Action,
+		const FXWWorld& World);
+
 	/**
 	 * ⭐⭐ **这个人站在这一格，现在能做哪些事** —— 这一层存在的理由。
 	 *
@@ -168,7 +175,7 @@ namespace XWUnitAction
 	XWCORE_API void GetAvailable(FPersonHandle Person, const FXWWorld& World,
 		TArray<EUnitAction>& OutActions);
 
-	/** 真的做一次。⚠️ 失败时世界不变 */
+	/** 开工：开一桩 `TileWorkQuick` 差事、这个人这回合的移动力用完；产出在差事办成时给（这里返回的产出都是 0）。⚠️ 失败时世界不变 */
 	XWCORE_API FUnitActionOutcome Perform(FPersonHandle Person, EUnitAction Action,
 		FXWWorld& World);
 }

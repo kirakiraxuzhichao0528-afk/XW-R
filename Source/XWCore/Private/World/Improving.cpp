@@ -15,6 +15,10 @@
 #include "World/XWWorld.h"
 #include "World/Governor.h"
 #include "World/ProductionQueue.h"
+#include "World/Errands.h"
+#include "World/MoveOrders.h"
+#include "World/Relations.h"
+#include "World/WorldEvents.h"
 #include "Core/XWText.h"
 
 const TCHAR* GetImproveResultName(EImproveResult Result)
@@ -34,6 +38,8 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 	case EImproveResult::NotEnoughGold:      return XWText::Ptr(TEXT("Enum.EImproveResult.NotEnoughGold"));
 	case EImproveResult::WrongDoctrine:      return XWText::Ptr(TEXT("Enum.EImproveResult.WrongDoctrine"));
 	case EImproveResult::BadPlacement:       return XWText::Ptr(TEXT("Enum.EImproveResult.BadPlacement"));
+	case EImproveResult::Busy:               return XWText::Ptr(TEXT("Enum.EImproveResult.Busy"));
+	case EImproveResult::TileBeingWorked:    return XWText::Ptr(TEXT("Enum.EImproveResult.TileBeingWorked"));
 	default:                                 return XWText::Ptr(TEXT("Enum.EImproveResult.Default"));
 	}
 }
@@ -49,6 +55,53 @@ const TCHAR* GetRepairResultName(ERepairResult Result)
 	case ERepairResult::AlreadyQueued:  return XWText::Ptr(TEXT("Enum.ERepairResult.AlreadyQueued"));
 	default:                            return XWText::Ptr(TEXT("Enum.ERepairResult.Default"));
 	}
+}
+
+namespace
+{
+	/** 听世界事件：修改良的差事办成，这一格还建得了就建好（第一版落地 L2a-5b） */
+	void ImproveOnErrandEnded(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::ErrandEnded || Event.Amount < 0.0f) { return; }
+		if (!XWImprove::IsTileWorkKind(Event.Id) || Event.Id == XWImprove::GetQuickWorkKind()) { return; }
+		const FErrand* E = XWErrands::Find(World, Event.Count);
+		if (!E) { return; }
+		const int32 Tile = E->TargetTile;
+		const FName ImprovementId = E->Goal;
+		if (XWImprove::CanBuildAt(World, Event.Civ, Tile, ImprovementId) != EImproveResult::Ok) { return; }
+		World.GetMapMutable().SetImprovement(Tile, XWImprovements::FindId(ImprovementId));
+	}
+
+	FXWEventListenerRegistrar GImproveListener(&ImproveOnErrandEnded, nullptr);
+
+	/**
+	 * 哨堡挡人（L2a-5b）：这一格或相邻的格有没破坏的 `HaltsEnemies` 改良、它所在城的文明与 Viewer 敌对，就算敌方控制区。
+	 * 登记给移动（`XWMoveOrders::IsInHostileZoneOfControl`），移动不回头调改良
+	 */
+	bool ImproveOutpostHalts(const FXWWorld& World, int32 TileIndex, const FPerson& Viewer)
+	{
+		if (!World.GetGrid().IsValidIndex(TileIndex)) { return false; }
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(TileIndex, Around);
+		Around.Add(TileIndex);
+		for (int32 T : Around)
+		{
+			if (T == INDEX_NONE) { continue; }
+			const FImprovementDef* Def = XWImprovements::Find(World.GetMap().GetTile(T).GetWorkingImprovement());
+			if (!Def || !Def->bHaltsEnemies) { continue; }
+			const FCity* City = World.GetCities().Find(World.GetCities().GetTileOwner(T));
+			if (!City || City->Civilization == Viewer.Civilization) { continue; }
+			// 同城防（`XWCityDefense::IsHostileTo`）：别国的人要和这座城的文明交战才算；怪物、无文明的人照旧算
+			if (Viewer.IsMonster() || !Viewer.Civilization.IsSet() || !City->Civilization.IsSet()
+				|| XWRelations::IsAtWar(World.GetEntities(), Viewer.Civilization, City->Civilization))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	FXWZoneOfControlRegistrar GOutpostZoc(&ImproveOutpostHalts);
 }
 
 namespace XWImprove
@@ -204,19 +257,67 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	{
 		return Here;
 	}
-	// 玩家介入 A-7b：建一次花金币，全部文明一样
+	if (XWErrands::IsBusy(World, PersonHandle))
+	{
+		return EImproveResult::Busy;
+	}
+	if (IsTileBeingWorked(World, Person->TileIndex))
+	{
+		return EImproveResult::TileBeingWorked;
+	}
+	// 开工时付这一档的金币（L2a-5b），全部文明一样
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	const bool bFree = IsDoctrineConversion(World, Person->TileIndex, ImprovementId);   // 改建教义场所不花金币（5j 用户定）
-	if (!Civ || (!bFree && XWHoldings::Get(World, FHolder::Treasury(Person->Civilization), EYieldType::Gold) < GetGoldCost(World)))
+	if (!Civ || (!bFree && XWHoldings::Get(World, FHolder::Treasury(Person->Civilization), EYieldType::Gold) < GetGoldCost(World, ImprovementId)))
 	{
 		return EImproveResult::NotEnoughGold;
 	}
 	return EImproveResult::Ok;
 }
 
-float GetGoldCost(const FXWWorld& World)
+float GetGoldCost(const FXWWorld& World, FName ImprovementId)
 {
-	return FMath::Max(0.0f, World.DistrictParams.ImprovementGoldCost);
+	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
+	const FDistrictParams& P = World.DistrictParams;
+	const float Cost = !Def ? 0.0f : Def->Tier >= 3 ? P.ImprovementGoldTier3 : Def->Tier == 2 ? P.ImprovementGoldTier2 : P.ImprovementGoldTier1;
+	return FMath::Max(0.0f, Cost);
+}
+
+FName GetTileWorkKind(int32 Tier)
+{
+	static const FName Kinds[] = { FName(TEXT("TileWork1")), FName(TEXT("TileWork2")), FName(TEXT("TileWork3")) };
+	return Kinds[FMath::Clamp(Tier, 1, 3) - 1];
+}
+
+FName GetQuickWorkKind()
+{
+	static const FName Kind(TEXT("TileWorkQuick"));
+	return Kind;
+}
+
+bool IsTileWorkKind(FName Kind)
+{
+	return Kind == GetQuickWorkKind() || Kind == GetTileWorkKind(1) || Kind == GetTileWorkKind(2) || Kind == GetTileWorkKind(3);
+}
+
+bool IsTileBeingWorked(const FXWWorld& World, int32 TileIndex)
+{
+	return World.Errands.List.ContainsByPredicate([TileIndex](const FErrand& E)
+		{ return E.Status == EErrandStatus::Active && E.TargetTile == TileIndex && IsTileWorkKind(E.Kind); });
+}
+
+bool StartTileWork(FXWWorld& World, FPersonHandle PersonHandle, FName Kind, FName Goal)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	const FErrandKindDef* KindDef = XWErrands::FindKind(Kind);
+	if (!Person || !KindDef) { return false; }
+	FErrandOrder Order;
+	Order.Kind = Kind;
+	Order.Leader = PersonHandle;
+	Order.TargetTile = Person->TileIndex;
+	Order.Goal = Goal;
+	Order.Turns = KindDef->DefaultTurns * FMath::Max(1, World.DistrictParams.TileWorkDeadlineFactor);
+	return XWErrands::Start(World, Order) != INDEX_NONE;
 }
 
 EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& World)
@@ -227,22 +328,44 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 		return Check;
 	}
 
-	// 2026-10-04 用户定：改良**瞬间建好**（对照文明6 建造者一次落成），不再有工期、不用站着等；
-	//   建完这个人这回合的移动力用完（同地块动作「做一次耗尽移动力」）
-	FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	// 第一版落地 L2a-5b：不再当场建好 —— 付钱、开一桩差事，这个人一直待在这一格，差事办成时建好（`ImproveOnErrandEnded`）
+	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
+	const FCivilizationHandle CivHandle = Person->Civilization;
 	const bool bFree = IsDoctrineConversion(World, Person->TileIndex, ImprovementId);
-	World.GetMapMutable().SetImprovement(Person->TileIndex, XWImprovements::FindId(ImprovementId));
-	Person = World.GetEntities().FindPerson(PersonHandle);
-	if (Person)
+	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
+	if (!StartTileWork(World, PersonHandle, GetTileWorkKind(Def->Tier), ImprovementId))
 	{
-		Person->MovementLeft = 0.0f;
-		if (!bFree && World.GetEntities().FindCivilization(Person->Civilization))   // 扣金币（A-7b）；改建教义场所不扣（5j）
+		return EImproveResult::Busy;
+	}
+	if (FPerson* Doer = World.GetEntities().FindPerson(PersonHandle))
+	{
+		Doer->MovementLeft = 0.0f;
+	}
+	if (!bFree && World.GetEntities().FindCivilization(CivHandle))   // 开工就付钱；改建教义场所不付（5j）
+	{
+		XWHoldings::Spend(World, FHolder::Treasury(CivHandle), EYieldType::Gold, GetGoldCost(World, ImprovementId), TEXT("Improve"));
+	}
+	return EImproveResult::Ok;
+}
+
+void TickTileWorks(FXWWorld& World)
+{
+	for (int32 I = 0; I < World.Errands.List.Num(); ++I)   // 按派出的先后 —— 确定性
+	{
+		const FErrand& E = World.Errands.List[I];
+		if (E.Status != EErrandStatus::Active || !IsTileWorkKind(E.Kind)) { continue; }
+		const FPerson* Person = World.GetEntities().FindPerson(E.Leader);
+		bool bKeep = Person && Person->IsOnMap() && Person->TileIndex == E.TargetTile;
+		if (bKeep && E.Kind != GetQuickWorkKind())
 		{
-			XWHoldings::Spend(World, FHolder::Treasury(Person->Civilization), EYieldType::Gold, GetGoldCost(World), TEXT("Improve"));
+			bKeep = CanBuildAt(World, Person->Civilization, E.TargetTile, E.Goal) == EImproveResult::Ok;
+		}
+		if (!bKeep)
+		{
+			const int32 Id = E.Id;
+			XWErrands::Abandon(World, Id);
 		}
 	}
-
-	return EImproveResult::Ok;
 }
 
 FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,

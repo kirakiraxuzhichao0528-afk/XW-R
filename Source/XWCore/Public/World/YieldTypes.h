@@ -153,6 +153,13 @@ struct XWCORE_API FYieldTable
 	FYields ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
 		const FCivilizationProgress* Viewer = nullptr) const;
 
+	/**
+	 * 同类改良相邻（第一版落地 L2a-5b）：这一格建着 Improvement 时，每 2 个相邻的同类改良（神的特色算它替换的那种、
+	 * 被破坏的不算）加一次 `SameNeighborYields`，最多 `District.SameNeighborMaxTimes` 次。上面那个带地图的已经算进去了；
+	 * 规则兜底估「建了以后」时单独加
+	 */
+	static FYields ComputeSameNeighborYields(const FWorldMap& Map, int32 TileIndex, FImprovementId Improvement);
+
 	// ⚠️ `Viewer`（2026-09-26，资源显示）：按这个文明的眼睛算——它看不见的资源当作不存在
 	//    （不给资源产出、改良也不算配得上）。`nullptr` = 按地图真实数据（地块产出层、调试）。
 

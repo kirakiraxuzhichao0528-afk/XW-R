@@ -10,15 +10,15 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
 | [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 2 | 4 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 33 | 3 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 32 | 3 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 19 | 0 | — |
-| [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 2 | 5 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 38 | 3 | — |
-| [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 33 | 0 | — |
+| [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 3 | 5 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 39 | 3 | — |
+| [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 32 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 26 | 13 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 0 | — |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 34 | 7 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 33 | 7 |
 
 ## 交叉表
 
@@ -65,7 +65,6 @@
 | [DRIVE.Replay](DRIVE/重放.md) |  | 旧 |  |  |  |  |  |  |  |  |  |
 | [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 | 旧 |  | 读 | 旧 |  | 读 | 读·旧 | 读 | 读 | 读·旧 |
 | [LAND.Adjacency](ECON/区域相邻加成.md) |  |  |  |  |  |  |  |  |  |  | 旧 |
-| [LAND.Appeal](ECON/魅力.md) |  |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.City](ECON/城市.md) |  |  |  |  |  |  |  | 旧 |  |  | 旧 |
 | [LAND.CityGrowth](ECON/城市成长与领土.md) |  |  | 读 |  |  |  | 读写 |  |  |  | 旧 |
 | [LAND.Diplomacy](NATIONS/外交.md) |  |  | 读 |  |  | 读写 | 读写 | 读写·旧 |  |  | 旧 |
@@ -73,16 +72,15 @@
 | [LAND.Family](SOCIETY/家族.md) | 读写 |  |  |  |  | 读写 | 写 | 读写 |  |  |  |
 | [LAND.Government](COURT/政体.md) |  |  | 读写 | 读 |  | 读 | 写 | 读写 |  |  |  |
 | [LAND.Governor](COURT/王与城主.md) |  |  | 读写 | 读 |  | 写 |  | 读写 |  |  |  |
-| [LAND.Improvements](ECON/改良.md) |  |  | 读写 |  |  |  | 读写 |  |  |  | 旧 |
+| [LAND.Improvements](ECON/改良.md) |  |  | 读写 |  | 读写 | 读 | 读写 |  |  |  | 旧 |
 | [LAND.Landmarks](GODS/神迹.md) |  |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Loyalty](SOCIETY/倒戈.md) |  |  | 读写 | 读 |  | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](WORLD/地图生成.md) |  |  |  |  |  |  |  |  |  |  | 例外 |
 | [LAND.Monsters](NATIONS/怪物.md) |  |  |  | 读 |  | 写 | 写 |  |  |  | 旧 |
 | [LAND.Posts](ECON/建筑岗位.md) |  |  | 写 |  |  |  |  | 读写 |  |  |  |
+| [LAND.Production](ECON/生产.md) |  |  |  |  |  | 写 | 读写 |  |  |  |  |
 | [LAND.Progress](GROWTH/星位图.md) |  |  | 写 |  |  | 读 |  |  |  |  |  |
-| [LAND.Projects](ECON/区域项目.md) |  |  |  |  |  | 写 | 读写 |  |  |  |  |
 | [LAND.Serenity](ECON/民心.md) |  |  | 读·旧 |  |  | 写 |  | 读写 |  |  |  |
-| [LAND.TileActions](ECON/地块动作.md) |  |  | 读 |  |  |  | 写 |  |  |  |  |
 | [LAND.Trade](ECON/商路.md) |  |  | 读·旧 |  |  | 写 | 写 |  |  |  |  |
 | [LAND.Wonders](ECON/构筑神迹.md) |  |  | 写 | 读 |  | 写 | 写 |  |  |  | 读·旧 |
 | [LAND.Yields](ECON/产出.md) |  |  |  |  |  |  |  |  |  |  | 旧 |

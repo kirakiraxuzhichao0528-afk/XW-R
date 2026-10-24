@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（25）
+## 重做（23）
 
 - [AGENT.Exploration](GROWTH/探索.md) 探索 · 未做 · 等 第一版落地 L5d
 - [BASE.Bonds](SOCIETY/人际.md) 人际 · 部分 · 等 第一版落地 L5c
@@ -17,10 +17,8 @@
 - [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L3c
 - [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 在跑 · 等 第一版落地 L3c
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑 · 等 第一版落地 L8c
-- [LAND.Adjacency](ECON/区域相邻加成.md) 区域相邻加成 · 在跑 · 等 第一版落地 L2b
-- [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 第一版落地 L2b
+- [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 未排期
 - [LAND.Government](COURT/政体.md) 政体 · 部分 · 等 第一版落地 L3d
-- [LAND.Improvements](ECON/改良.md) 改良 · 在跑 · 等 第一版落地 L2b
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑 · 等 第一版落地 L5d
 - [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 第一版落地 L4
 - [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L2a
@@ -32,21 +30,18 @@
 - [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 第一版落地 L5c
 - [YOG.YogStart](GODS/犹格开局.md) 犹格开局 · 在跑 · 等 第一版落地 L5c
 
-## 删除（7）
+## 删除（4）
 
 - [AGENT.Rituals](GODS/仪式献祭.md) 仪式献祭 · 在跑 · 等 第一版落地 L5b
 - [AGENT.Treasure](GROWTH/挖宝.md) 挖宝 · 在跑 · 等 第一版落地 L5d
 - [AGENT.Trials](GROWTH/神迹闯关.md) 神迹闯关 · 在跑 · 等 第一版落地 L5d
-- [LAND.Appeal](ECON/魅力.md) 魅力 · 在跑 · 等 第一版落地 L2b
-- [LAND.Projects](ECON/区域项目.md) 区域项目 · 在跑 · 等 第一版落地 L2b
-- [LAND.TileActions](ECON/地块动作.md) 地块动作 · 在跑 · 等 第一版落地 L2b
 - [YOG.Wandering](GODS/游荡.md) 游荡 · 在跑 · 等 第一版落地 L5c
 
 ## 待定（0）
 
 （无）
 
-## 保留（60）
+## 保留（62）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -84,11 +79,13 @@
 - [BASE.World](WORLD/世界状态.md) 世界状态 · 在跑
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
+- [LAND.Adjacency](ECON/区域相邻加成.md) 周边加成 · 在跑
 - [LAND.City](ECON/城市.md) 城市 · 在跑
 - [LAND.CityGrowth](ECON/城市成长与领土.md) 城市成长与领土 · 在跑
 - [LAND.Diplomacy](NATIONS/外交.md) 外交 · 在跑
 - [LAND.Family](SOCIETY/家族.md) 家族 · 部分
 - [LAND.Governor](COURT/王与城主.md) 王与城主 · 在跑
+- [LAND.Improvements](ECON/改良.md) 地块经营 · 在跑
 - [LAND.Landmarks](GODS/神迹.md) 神迹 · 在跑
 - [LAND.Loyalty](SOCIETY/倒戈.md) 倒戈 · 部分
 - [LAND.MapGen](WORLD/地图生成.md) 地图生成 · 在跑

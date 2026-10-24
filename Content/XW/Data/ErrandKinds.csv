@@ -4,3 +4,8 @@
 Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags
 Inspect,No,6,Intelligence | Agility,0,Inspect
 Watch,Yes,8,Intelligence | Agility,50,Watch
+# 地块经营（第一版落地 L2a-5b）：派人修改良按改良的档（TileWork1~3），砍伐、清沼泽、收获用 TileWorkQuick；期限是这里的回合 × District.TileWorkDeadlineFactor；人离开那一格就放弃
+TileWork1,No,2,Strength | Endurance,0,
+TileWork2,No,3,Strength | Endurance,0,
+TileWork3,No,4,Strength | Endurance,0,
+TileWorkQuick,No,1,Strength | Endurance,0,

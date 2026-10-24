@@ -24,7 +24,8 @@ float GetLifespan(const FXWWorld& World, FPersonHandle Handle, const FPerson& Pe
 	const float Life = GetSequenceLifespan(Person.Rank);   // 序列表（重做落地 3b）；负数 = 不老死
 	if (Life < 0.0f) { return -1.0f; }
 	if (Person.Rank != ESequenceRank::Mortal) { return Life; }
-	const float Roll = HashUnit(Handle, 0) * 2.0f - 1.0f;   // -1 ~ 1；只有凡人上下浮动
+	// -1 ~ 1，两次取平均：中间多、两头少（三角分布，2026-10-24 用户定）；只有凡人上下浮动
+	const float Roll = HashUnit(Handle, 0) + HashUnit(Handle, -1) - 1.0f;
 	return Life + Roll * P.MortalVariance;
 }
 

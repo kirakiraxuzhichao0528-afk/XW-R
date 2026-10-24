@@ -1,4 +1,4 @@
-﻿# 区域相邻加成（一条一行）。规则见 docs/基地/1-规格/10-建筑与改良.md「相邻加成」；照文明6 真值（docs/基地/4-参照/参照-文明6区域与改良.md）。District 填区域英文 id；Source 填 Mountain / Woods / Rainforest / Reef / River / AnyDistrict / CityCenterDistrict / GovernmentPlazaDistrict / NaturalWonder / SpecificLandmark / GeothermalFissure / MineOrQuarry …；Yield 填产出英文 Id；Landmark 只在 SpecificLandmark 时填神迹 Id；每 PerCount 个算一次（向下取整）；邻格按格数，和区域高度层差两层以上（断崖）的不算；英灵场、保护区、政府广场、市中心没有相邻加成
+﻿# 区域相邻加成（一条一行）。规则见 docs/基地/1-规格/10-建筑与改良.md「相邻加成」；照文明6 真值（docs/基地/4-参照/参照-文明6区域与改良.md）。District 填区域英文 id；Source 填 Mountain / Woods / Rainforest / Reef / River / AnyDistrict / CityCenterDistrict / GovernmentPlazaDistrict / NaturalWonder / SpecificLandmark / GeothermalFissure / MineOrQuarry …；Yield 填产出英文 Id；Landmark 只在 SpecificLandmark 时填神迹 Id；每 PerCount 个算一次（向下取整）；邻格按格数，和区域高度层差两层以上（断崖）的不算；英灵场、保护区、政府广场、市中心没有相邻加成。第一版落地 L2a-5a 补上商会区、灯塔港、铸炉区、战魂营、低语林、王庭、主堡（参照文明6 civilopedia 的量级，占位）
 District,Source,Landmark,Yield,Amount,PerCount
 HolySite,NaturalWonder,,Faith,2,1
 HolySite,Mountain,,Faith,1,1
@@ -14,3 +14,23 @@ Campus,GeothermalFissure,,Science,2,1
 Campus,GovernmentPlazaDistrict,,Science,1,1
 Campus,SpecificLandmark,NW.BoneReef,Science,2,1
 Campus,SpecificLandmark,NW.WhiteTerrace,Science,2,1
+Commercial,River,,Gold,2,1
+Commercial,HarborDistrict,,Gold,2,1
+Commercial,AnyDistrict,,Gold,1,2
+Commercial,GovernmentPlazaDistrict,,Gold,1,1
+Harbor,CityCenterDistrict,,Gold,2,1
+Harbor,SeaResource,,Gold,1,1
+Harbor,AnyDistrict,,Gold,1,2
+Harbor,GovernmentPlazaDistrict,,Gold,1,1
+Workshop,MineOrQuarry,,Production,1,2
+Workshop,AnyDistrict,,Production,1,2
+Workshop,GovernmentPlazaDistrict,,Production,1,1
+Encampment,Mountain,,Production,1,1
+Encampment,AnyDistrict,,Production,1,2
+Preserve,Woods,,Faith,1,2
+Preserve,Rainforest,,Faith,1,2
+Preserve,NaturalWonder,,Faith,1,1
+GovernmentPlaza,AnyDistrict,,Culture,1,2
+CityCenter,River,,Food,1,1
+Arena,CityCenterDistrict,,Culture,1,1
+Arena,AnyDistrict,,Culture,1,2

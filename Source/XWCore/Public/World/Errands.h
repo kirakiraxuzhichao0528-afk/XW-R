@@ -154,6 +154,8 @@ namespace XWErrands
 	/** 派出去：建组织、记小队、转授权、发「差事开始」。失败返回 INDEX_NONE，OutWhy 写原因 */
 	XWCORE_API int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy = nullptr);
 	XWCORE_API const FErrand* Find(const FXWWorld& World, int32 Id);
+	/** 这个人在不在办一桩还没结束的差事（队长或队员）：办着的不能再派，规则兜底也不调走他 */
+	XWCORE_API bool IsBusy(const FXWWorld& World, FPersonHandle Person);
 
 	/** 使用方推进度（种类以外的来源：一场仗打赢、找到线索……）；到 100 当场办成 */
 	XWCORE_API void AddProgress(FXWWorld& World, int32 Id, float Delta);

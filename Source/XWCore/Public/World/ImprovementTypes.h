@@ -108,8 +108,6 @@ struct FImprovementDef
 	//
 	// 同建筑那边：只加字段、不填值、不接消费者，行为零变化。
 
-	/** 对这块地的魅力修正（矿山 / 采石场 / 油井 / 海上钻机 各 −1）。消费者：现成的 `RefreshAppeal` */
-	int32 AppealDelta = 0;
 
 	/** 自己发多少电（太阳能 2 / 风力 2 / 离岸风力 2 / 地热 4）。消费者：BD-9-1 */
 	int32 PowerOutput = 0;
@@ -119,8 +117,17 @@ struct FImprovementDef
 	/** 要建在水域（渔船 / 渔场 / 海洋家园 / 海上钻机 / 离岸风力）。消费者：BD-9-3 + 航海点数那条链 */
 	bool bRequiresWater = false;
 
-	/** 给驻扎其上的单位加防御（堡垒 +4）。消费者：战斗（现成的 `FCombatStats::Defense`） */
-	float DefenseBonus = 0.0f;
+	/** 站在上面的人受到的伤害改多少百分比（哨堡 −15，第一版落地 L2a-5b；战斗算伤害时读） */
+	float DamageTakenPct = 0.0f;
+
+	/** 敌人走进这一格或相邻的格，当回合移动结束（哨堡；接在控制区上，寻路与移动都照这一条） */
+	bool bHaltsEnemies = false;
+
+	/** 档（远古 1、古典 2、蒸汽 3）：派人修要花的金币（`District.ImprovementGoldTier<档>`）与工期（差事 `TileWork<档>`） */
+	int32 Tier = 1;
+
+	/** 同类改良相邻：每 2 个相邻的同类改良加一次这些产出，最多 `District.SameNeighborMaxTimes` 次（在格产出里算） */
+	FYields SameNeighborYields;
 
 	/** 山脉通道（穿山隧道）。消费者：移动系统（现成） */
 	bool bMountainPass = false;
@@ -153,6 +160,9 @@ struct FImprovementDef
 		}
 		return true;
 	}
+
+	/** 算「同类」时认哪一种：神的特色算它替换的那种 */
+	FName GetBaseKind() const { return Replaces.IsNone() ? Id : Replaces; }
 
 	bool Improves(FName ResourceName) const
 	{

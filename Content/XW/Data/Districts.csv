@@ -1,12 +1,13 @@
-﻿# 区域（一种一行；3d-6 起有这张表）。区域种类还在代码里（EDistrictType，只能往后加）；这里写标签：功能标签与解锁标签（Unlock.<星>：星位图里解锁这个标签的星点亮了才能建；第一版落地 L2a 起取代级别标签 Tier.*）
+﻿# 区域（一种一行；3d-6 起有这张表）。区域种类还在代码里（EDistrictType，只能往后加）；这里写标签：功能标签与解锁标签（Unlock.<星>：星位图里解锁这个标签的星点亮了才能建；第一版落地 L2a 起取代级别标签 Tier.*）。GoldMaintenance 每回合维护费（金币，L4 之前从国库出；第一版落地 L2a-5a）；SpecialistYields 每位专家的产出（产出写法同建筑表，空 = 不收专家；原写死在代码里）
 # 名字在文字表 Enums.csv，键 Enum.EDistrictType.<Id>
-Id,Tags
-CityCenter,Center | Unlock.First
-HolySite,Faith | Unlock.Stargazer
-Campus,Research | Unlock.ClayAndReed
-Encampment,Military | Unlock.WarriorsHall
-Preserve,Nature | Unlock.GroveWhisper
-GovernmentPlaza,Government | Unlock.ThroneHall
-Commercial,Trade | Unlock.TradeRoad
-Harbor,Water | Trade | Unlock.StarCompass
-Workshop,Industry | Unlock.BronzeFire
+Id,Tags,GoldMaintenance,SpecialistYields
+CityCenter,Center | Unlock.First,,
+HolySite,Faith | Unlock.Stargazer,1,Faith 2
+Campus,Research | Unlock.ClayAndReed,1,Science 2
+Encampment,Military | Unlock.WarriorsHall,1,Production 1 · Gold 2
+Preserve,Nature | Unlock.GroveWhisper,1,Faith 1 · Divinity 1
+GovernmentPlaza,Government | Unlock.ThroneHall,,
+Commercial,Trade | Unlock.TradeRoad,1,Gold 2
+Harbor,Water | Trade | Unlock.StarCompass,1,Food 2
+Workshop,Industry | Unlock.BronzeFire,1,Production 2
+Arena,Entertainment | Unlock.FeastAndGames,1,Culture 2

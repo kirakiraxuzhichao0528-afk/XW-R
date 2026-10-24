@@ -175,7 +175,7 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 	FDistrictHandle District;
 	XWProject::CanStart(World, State.City, Parts.Project, &District);
 	const FProjectDef* Project = XWProject::Find(Parts.Project);
-	Out.Title = XWText::Fmt(TEXT("CraftPanel.Title"), TEXT("City"), FText::FromString(City->Name), TEXT("Turns"), XWText::Int(Project ? Project->Turns : 0));
+	Out.Title = XWText::Fmt(TEXT("CraftPanel.Title"), TEXT("City"), FText::FromString(City->Name), TEXT("Turns"), XWText::Int(Project ? XWProject::GetTurns(World, State.City, *Project) : 0));
 
 	// 装备卡：解锁了的图纸，按默认挑法凑一张单子检查，凑不出的灰着写原因
 	for (FName Id : Parts.Equipment)

@@ -22,23 +22,20 @@
 | [BASE.Chronicle](STORY/编年史与世界事件.md) | 编年史与世界事件 | L2 |  | XWCore: World/Chronicle<br>XWCore: World/WorldEvents | ChronicleKinds.csv<br>Chronicle.csv | 保留 | 在跑 |
 | [BASE.Story](STORY/剧情引擎.md) | 剧情引擎 | L4 |  | XWCore: Story/* | Story/*.json | 重做 | 在跑 |
 
-## ECON · 支撑 · 经济（16）
+## ECON · 支撑 · 经济（13）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.Items](ECON/道具.md) | 道具 | L1 |  | XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent<br>XWCore: World/Holdings | Params.csv#Holdings | 保留 | 在跑 |
-| [LAND.Adjacency](ECON/区域相邻加成.md) | 区域相邻加成 | L3 | LAND.Districts | XWCore: World/DistrictAdjacency | DistrictAdjacency.csv | 重做 | 在跑 |
-| [LAND.Appeal](ECON/魅力.md) | 魅力 | L2 | LAND.Tile | XWCore: World/TileAppeal | Params.csv#Appeal | 删除 | 在跑 |
+| [LAND.Adjacency](ECON/区域相邻加成.md) | 周边加成 | L3 | LAND.Districts | XWCore: World/DistrictAdjacency | DistrictAdjacency.csv | 保留 | 在跑 |
 | [LAND.City](ECON/城市.md) | 城市 | L1 |  | XWCore: Entity/CityTypes<br>XWCore: Entity/CityRegistry | Params.csv#CityFounding | 保留 | 在跑 |
 | [LAND.CityGrowth](ECON/城市成长与领土.md) | 城市成长与领土 | L3 | LAND.City | XWCore: World/CityGrowth<br>XWCore: World/CityBorders<br>XWCore: Entity/SpecialistTypes | Params.csv#CityGrowth<br>Params.csv#Border<br>Params.csv#Specialist | 保留 | 在跑 |
-| [LAND.Districts](ECON/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/GodSpecials | Buildings.csv<br>Districts.csv<br>Params.csv#District | 重做 | 在跑 |
-| [LAND.Improvements](ECON/改良.md) | 改良 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving<br>XWCore: World/Placement | Improvements.csv | 重做 | 在跑 |
+| [LAND.Districts](ECON/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry<br>XWCore: World/GodSpecials | Buildings.csv<br>Districts.csv<br>Params.csv#District<br>Params.csv#Specialist | 重做 | 在跑 |
+| [LAND.Improvements](ECON/改良.md) | 地块经营 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving<br>XWCore: World/UnitActions<br>XWCore: World/Placement | Improvements.csv<br>ErrandKinds.csv<br>Params.csv#District<br>Params.csv#UnitAction | 保留 | 在跑 |
 | [LAND.Posts](ECON/建筑岗位.md) | 建筑岗位 | L3 |  | XWCore: World/BuildingPosts | Params.csv#Posts | 保留 | 在跑 |
-| [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger |  | 重做 | 在跑 |
-| [LAND.Projects](ECON/区域项目.md) | 区域项目 | L3 | LAND.Districts | XWCore: World/Projects<br>XWCore: World/ProjectTypes | Projects.csv | 删除 | 在跑 |
+| [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger<br>XWCore: World/Projects<br>XWCore: World/ProjectTypes | Projects.csv | 重做 | 在跑 |
 | [LAND.Resources](ECON/资源.md) | 资源 | L1 |  | XWCore: World/ResourceTypes<br>XWCore: World/ResourceContent | Resources.csv | 保留 | 在跑 |
 | [LAND.Serenity](ECON/民心.md) | 民心 | L3 | LAND.City | XWCore: World/Serenity | Params.csv#Serenity<br>MoraleTiers.csv | 保留 | 在跑 |
-| [LAND.TileActions](ECON/地块动作.md) | 地块动作 | L3 | LAND.Improvements | XWCore: World/UnitActions | Params.csv#UnitAction | 删除 | 在跑 |
 | [LAND.Trade](ECON/商路.md) | 商路 | L3 | LAND.Diplomacy | XWCore: World/TradeRoutes | Params.csv#Trade | 保留 | 在跑 |
 | [LAND.Wonders](ECON/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>WonderDoctrineEffects.csv<br>Params.csv#Wonder | 保留 | 在跑 |
 | [LAND.Yields](ECON/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields |  | 保留 | 在跑 |

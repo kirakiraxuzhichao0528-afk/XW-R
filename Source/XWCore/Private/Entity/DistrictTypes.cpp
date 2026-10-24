@@ -2,7 +2,6 @@
 
 #include "Entity/DistrictTypes.h"
 #include "Core/XWData.h"
-#include "World/TileAppeal.h"
 #include "Core/XWText.h"
 #include "Entity/BuildingTypes.h"
 
@@ -25,6 +24,7 @@ const TCHAR* GetDistrictTypeName(EDistrictType Type)
 	case EDistrictType::Commercial:      return XWText::Ptr(TEXT("Enum.EDistrictType.Commercial"));
 	case EDistrictType::Harbor:          return XWText::Ptr(TEXT("Enum.EDistrictType.Harbor"));
 	case EDistrictType::Workshop:        return XWText::Ptr(TEXT("Enum.EDistrictType.Workshop"));
+	case EDistrictType::Arena:           return XWText::Ptr(TEXT("Enum.EDistrictType.Arena"));
 	default:                             return XWText::Ptr(TEXT("Enum.EDistrictType.Default"));
 	}
 }
@@ -49,6 +49,7 @@ const TCHAR* GetDistrictTypeId(EDistrictType Type)
 	case EDistrictType::Commercial:      return TEXT("Commercial");
 	case EDistrictType::Harbor:          return TEXT("Harbor");
 	case EDistrictType::Workshop:        return TEXT("Workshop");
+	case EDistrictType::Arena:           return TEXT("Arena");
 	default:                             return TEXT("Unknown");
 	}
 }
@@ -65,6 +66,7 @@ bool IsSpecialtyDistrict(EDistrictType Type)
 	case EDistrictType::Commercial:
 	case EDistrictType::Harbor:
 	case EDistrictType::Workshop:
+	case EDistrictType::Arena:
 		return true;
 	default:
 		return false;
@@ -292,15 +294,23 @@ namespace XWDistrict
 
 namespace
 {
-	TArray<TArray<FName>>& DistrictTagRows() { static TArray<TArray<FName>> Rows; return Rows; }
+	/** 区域表的一行：标签、维护费、每位专家的产出（L2a-5a） */
+	struct FDistrictRow
+	{
+		TArray<FName> Tags;
+		float GoldMaintenance = 0.0f;
+		FYields SpecialistYields;
+	};
+
+	TArray<FDistrictRow>& DistrictTagRows() { static TArray<FDistrictRow> Rows; return Rows; }
 	bool& DistrictTagLoaded() { static bool b = false; return b; }
 
 	void LoadDistrictTable(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("GoldMaintenance"), TEXT("SpecialistYields") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Districts.csv"), Required, T, OutErrors);
-		TArray<TArray<FName>> Out;
+		TArray<FDistrictRow> Out;
 		Out.SetNum((int32)EDistrictType::Num);
 		TArray<bool> Seen;
 		Seen.Init(false, (int32)EDistrictType::Num);
@@ -312,7 +322,9 @@ namespace
 			if (!XWData::ParseChoice(T, Row, T.FindColumn(TEXT("Id")), Ids, Index, OutErrors)) { continue; }
 			if (Seen[Index]) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicated")); continue; }
 			Seen[Index] = true;
-			XWData::ParseIdList(T, Row, TEXT("Tags"), Out[Index]);
+			XWData::ParseIdList(T, Row, TEXT("Tags"), Out[Index].Tags);
+			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("GoldMaintenance")), Out[Index].GoldMaintenance, OutErrors);
+			XWData::ParseYieldsCell(T, Row, T.FindColumn(TEXT("SpecialistYields")), Out[Index].SpecialistYields, OutErrors);
 		}
 		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
 		{
@@ -325,17 +337,38 @@ namespace
 	FXWDataTableRegistrar GDistrictTable(TEXT("Districts"), [](TArray<FString>& OutErrors) { LoadDistrictTable(OutErrors); });
 }
 
+namespace
+{
+	const FDistrictRow* DistrictRowOf(EDistrictType Type)
+	{
+		if (!DistrictTagLoaded())   // 没经过统一读表（测试）时第一次用自己读
+		{
+			TArray<FString> Errors;
+			LoadDistrictTable(Errors);
+			XWData::LogErrors(TEXT("Districts"), Errors);
+		}
+		const TArray<FDistrictRow>& Rows = DistrictTagRows();
+		return Rows.IsValidIndex((int32)Type) ? &Rows[(int32)Type] : nullptr;
+	}
+}
+
 const TArray<FName>& GetTags(EDistrictType Type)
 {
 	static const TArray<FName> Empty;
-	if (!DistrictTagLoaded())   // 没经过统一读表（测试）时第一次用自己读
-	{
-		TArray<FString> Errors;
-		LoadDistrictTable(Errors);
-		XWData::LogErrors(TEXT("Districts"), Errors);
-	}
-	const TArray<TArray<FName>>& Rows = DistrictTagRows();
-	return Rows.IsValidIndex((int32)Type) ? Rows[(int32)Type] : Empty;
+	const FDistrictRow* Row = DistrictRowOf(Type);
+	return Row ? Row->Tags : Empty;
+}
+
+float GetGoldMaintenance(EDistrictType Type)
+{
+	const FDistrictRow* Row = DistrictRowOf(Type);
+	return Row ? Row->GoldMaintenance : 0.0f;
+}
+
+FYields GetSpecialistYields(EDistrictType Type)
+{
+	const FDistrictRow* Row = DistrictRowOf(Type);
+	return Row ? Row->SpecialistYields : FYields();
 }
 
 } // namespace XWDistrict

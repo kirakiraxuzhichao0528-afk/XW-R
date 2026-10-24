@@ -14,7 +14,7 @@ flowchart TB
   end
   subgraph T1["支撑"]
     direction LR
-    ECON["支撑 · 经济<br/>16 个系统"]
+    ECON["支撑 · 经济<br/>13 个系统"]
     GROWTH["支撑 · 成长<br/>10 个系统"]
     SOCIETY["支撑 · 人与社会<br/>10 个系统"]
     NATIONS["支撑 · 国与国<br/>8 个系统"]

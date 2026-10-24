@@ -193,19 +193,6 @@ void FWorldMap::SetLandmark(int32 TileIndex, FLandmarkId NewLandmark)
 	MarkChanged(TileIndex, ETileChangeFlags::Landmark);
 }
 
-void FWorldMap::SetAppeal(int32 TileIndex, int8 NewAppeal)
-{
-	check(Grid.IsValidIndex(TileIndex));
-	FTile& Tile = Tiles[TileIndex];
-	if (Tile.Appeal == NewAppeal)
-	{
-		return;
-	}
-	Tile.Appeal = NewAppeal;
-	MarkChanged(TileIndex, ETileChangeFlags::Appeal);
-}
-
-
 void FWorldMap::CopyTileFrom(int32 TileIndex, const FTile& Source)
 {
 	check(Grid.IsValidIndex(TileIndex));
@@ -216,7 +203,6 @@ void FWorldMap::CopyTileFrom(int32 TileIndex, const FTile& Source)
 	SetResource(TileIndex, Source.Resource);
 	SetImprovement(TileIndex, Source.Improvement);
 	SetLandmark(TileIndex, Source.Landmark);
-	SetAppeal(TileIndex, Source.Appeal);
 	SetRoad(TileIndex, Source.bHasRoad != 0);
 	SetImprovementPillaged(TileIndex, Source.bImprovementPillaged != 0);
 

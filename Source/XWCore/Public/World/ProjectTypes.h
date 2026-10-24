@@ -58,8 +58,11 @@ struct FProjectDef
 	EYieldType GainYield = EYieldType::Num;
 	float GainAmount = 0.0f;
 
-	/** 有结果型：挂满几回合结算 */
+	/** 有结果型：挂满几回合结算（熟手缩短后的实际回合用 `XWProject::GetTurns`） */
 	int32 Turns = 0;
+
+	/** 有结果型：看哪门岗位的技艺（兴趣清单的技艺 Id）；这座城里这门技艺的熟手在岗，项目少挂几回合（L2a-5c） */
+	FName PostCraft;
 
 	/** 有结果型：结算出什么（交给对应系统，例：秘藏神启 → 藏宝图） */
 	FName ResultId;

@@ -330,9 +330,11 @@ Enum.EDistrictType.Campus,学士の塔
 Enum.EDistrictType.Commercial,商会区
 Enum.EDistrictType.Harbor,灯台港
 Enum.EDistrictType.Workshop,鋳炉区
+Enum.EDistrictType.Arena,闘技場
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水夫
 Enum.Specialist.Workshop,職人
+Enum.Specialist.Arena,剣闘士
 Enum.EBuildingPlacementResult.NeedsSystem,宗教体制 / 政体の実装待ち
 Enum.EDistrictType.CityCenter,主城
 Enum.EDistrictType.Default,不明な区域
@@ -760,6 +762,8 @@ Enum.EUnitAction.HarvestStone,石材を収穫
 Enum.EUnitActionResult.Default,不明な理由
 Enum.EUnitActionResult.InvalidPerson,その人はいない
 Enum.EUnitActionResult.NoMovementLeft,このターンの移動力はもう使い切った
+Enum.EUnitActionResult.Busy,この人は別の用務の最中だ
+Enum.EUnitActionResult.TileBeingWorked,この土地はもう誰かが手がけている
 Enum.EUnitActionResult.NotInTerritory,自文明の領土内ではない
 Enum.EUnitActionResult.NotOnMap,この人は地図上にいない
 Enum.EUnitActionResult.NotUnlocked,この文明はまだこの行動を知らない
@@ -893,6 +897,8 @@ Enum.EMethodKind.Policy,方略
 Enum.EMethodKind.Precept,聖訓
 Enum.EImproveResult.WrongDoctrine,国教の今の教義がこれではない
 Enum.EImproveResult.BadPlacement,この改良の立地条件に合わない
+Enum.EImproveResult.Busy,この人は別の用務の最中だ
+Enum.EImproveResult.TileBeingWorked,この土地はもう誰かが手がけている
 Enum.ECommandVerb.ConvertSite,教義建築の改築
 Enum.ECommandVerb.Gift,贈り物
 Enum.EGiftResult.Ok,贈った

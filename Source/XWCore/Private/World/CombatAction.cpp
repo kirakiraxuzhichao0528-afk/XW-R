@@ -22,6 +22,7 @@
 #include "World/EffectExecutor.h"
 #include "World/Equipping.h"
 #include "World/LandmarkTypes.h"
+#include "World/ImprovementTypes.h"
 #include "World/NeutralSkillPool.h"
 #include "World/SkillEffects.h"
 #include "World/SignatureSkills.h"
@@ -437,6 +438,11 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		{
 			const float Points = XWLandmarks::GetDefensePoints(*Landmark);
 			if (Points != 0.0f) { Damage *= FMath::Max(0.0f, 1.0f - Points * World.LandmarkParams.DefensePercentPerPoint / 100.0f); }
+		}
+		// 改良 · 哨堡（L2a-5b）：挨打的人站在带 `DamageTakenPct` 的改良上（被破坏的不算），谁站上去都算
+		if (const FImprovementDef* Imp = XWImprovements::Find(World.GetMap().GetTile(PB->TileIndex).GetWorkingImprovement()))
+		{
+			if (Imp->DamageTakenPct != 0.0f) { Damage *= FMath::Max(0.0f, 1.0f + Imp->DamageTakenPct / 100.0f); }
 		}
 	}
 

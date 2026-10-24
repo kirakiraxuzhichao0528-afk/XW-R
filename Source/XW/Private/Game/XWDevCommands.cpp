@@ -364,7 +364,7 @@ namespace
 			{
 				const FProjectDef* Def = XWProject::Find(Project.ProjectId);
 				XW_DEV_LOG(TEXT("    project: %s (%d / %d turns)"), Def ? *Def->DisplayName : *Project.ProjectId.ToString(),
-					Project.TurnsDone, Def ? Def->Turns : 0);
+					Project.TurnsDone, Def ? XWProject::GetTurns(World, Cities[Index], *Def) : 0);
 			}
 			for (const TPair<int32, FName>& Wonder : World.GetMap().GetConstructedWonders())
 			{
@@ -2409,9 +2409,8 @@ namespace
 		const FUnitActionOutcome Out = XWUnitAction::Perform(Who, Action, World);
 		const FCity* City = World.GetCities().Find(Out.ReceivingCity);
 		Mode->RefreshViewForDev();
-		XW_DEV_LOG(TEXT("%s: %s | to %s | production %.1f food %.1f gold %.1f"), GetUnitActionName(Action),
-			GetUnitActionResultName(Out.Result), City ? *City->Name : TEXT("—"),
-			Out.ProductionGranted, Out.FoodGranted, Out.GoldGranted);
+		XW_DEV_LOG(TEXT("%s: %s | to %s | started as a tile work errand; yields arrive when it is done"), GetUnitActionName(Action),
+			GetUnitActionResultName(Out.Result), City ? *City->Name : TEXT("-"));
 	}
 
 	// --- XW.Trade.Open（ER-6-8 6-f）--------------------------------------------------

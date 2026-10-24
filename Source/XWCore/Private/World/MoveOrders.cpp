@@ -7,6 +7,7 @@
 #include "Movement/MovementRules.h"
 #include "World/BattleZones.h"
 #include "World/Combat.h"
+#include "Movement/MapOccupancy.h"
 #include "World/Relations.h"
 #include "World/Modifiers.h"
 #include "World/XWWorld.h"
@@ -68,13 +69,30 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 		Left = Cost > Left ? 0.0f : Left - Cost;   // 一步比剩下的还贵：整回合只走这一步
 		bMovedThisTurn = true;
 		const bool bWater = World.GetMap().GetTile(To).IsWater() && !Move.bFlying;
-		const bool bZoc = bZocApplies && World.GetOccupancy().IsInHostileZoneOfControl(To, *P, World.GetEntities(), World.GetGrid());
+		const bool bZoc = bZocApplies && IsInHostileZoneOfControl(World, To, *P);   // 含登记的来源（哨堡，L2a-5b）
 		if (bZoc && Out.ZocStop == INDEX_NONE) { Out.ZocStop = I; }
 		if (bWater || bZoc) { Left = 0.0f; }
 	}
 	Out.Turns = Turn;
 	Out.bOk = true;
 	return Out;
+}
+
+namespace
+{
+	TArray<FZoneOfControlSource>& ZocSources() { static TArray<FZoneOfControlSource> List; return List; }
+}
+
+void AddZoneOfControlSource(FZoneOfControlSource Source)
+{
+	if (Source) { ZocSources().Add(Source); }
+}
+
+bool IsInHostileZoneOfControl(const FXWWorld& World, int32 TileIndex, const FPerson& Viewer)
+{
+	if (World.GetOccupancy().IsInHostileZoneOfControl(TileIndex, Viewer, World.GetEntities(), World.GetGrid())) { return true; }
+	for (FZoneOfControlSource Source : ZocSources()) { if (Source(World, TileIndex, Viewer)) { return true; } }
+	return false;
 }
 
 FString CheckGoTo(const FXWWorld& World, FPersonHandle Person, int32 Goal)

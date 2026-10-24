@@ -537,6 +537,13 @@ float FDistrictRegistry::GetCityDistrictHousing(FCityHandle City,
 float FDistrictRegistry::GetCityGoldMaintenance(FCityHandle City) const
 {
 	float Total = 0.0f;
+	// 区域本身的维护费（L2a-5a；L4 之前从国库出，以后改城持有）
+	TArray<FDistrictHandle> Handles;
+	GetDistrictsOf(City, Handles);
+	for (FDistrictHandle Handle : Handles)
+	{
+		if (const FDistrict* District = Districts.Find(Handle)) { Total += XWDistrict::GetGoldMaintenance(District->Type); }
+	}
 	ForEachBuildingOf(*this, City,
 		[&Total](const FDistrict&, const FBuildingDef& Def)
 		{

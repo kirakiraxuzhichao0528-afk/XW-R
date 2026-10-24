@@ -132,9 +132,6 @@ struct FLandmarkDef
 	/** 每个相邻格加的产出（同一个神迹对同一格只算一次） */
 	FYields AdjacentYields;
 
-	/** 相邻魅力：一般 +2，乌卢鲁 / 多佛白崖型 +4（civilopedia 特点栏） */
-	int32 AdjacentAppeal = 2;
-
 	ELandmarkReward Reward = ELandmarkReward::DoubleS;
 
 	/** 启示类：奖励多一份（再给一个 S 或两个 A） */

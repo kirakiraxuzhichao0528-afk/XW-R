@@ -32,6 +32,9 @@ namespace XWProject
 	/** 每回合：持续型换一次、有结果型走一回合；区域或前置建筑没了的项目自动撤下 */
 	XWCORE_API void TickProjects(FXWWorld& World);
 
+	/** 有结果型在这座城要挂几回合：表里的回合，这座城每位 PostCraft 熟手在岗少 `Posts.ProjectTurnsPerAdept`，最少 `Posts.ProjectMinTurns`（L2a-5c） */
+	XWCORE_API int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def);
+
 	/** 这个文明挂这个项目实际要付多少（2026-09-26，ER-6-9 · 用户定） */
 	XWCORE_API float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def);
 }

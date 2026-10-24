@@ -11,33 +11,8 @@ namespace XWSpecialist
 
 FYields GetYieldPerSpecialist(EDistrictType District)
 {
-	using ED = EDistrictType;
-	using EY = EYieldType;
-
-	FYields Out;
-
-	// ⭐⭐ **真文明6 的专家产出**（已核实，非记忆）。
-	//    ⚠️ 括号里是 GS 区域建满后的升级值 —— ⏳ 那一层我们还没做，先用基础值。
-	switch (District)
-	{
-	case ED::Campus:         Out.Set(EY::Science, 2.0f); break;              // 科学家（研究实验室 → 3）
-	case ED::HolySite:       Out.Set(EY::Faith, 2.0f); break;                // 祭司（三级信仰建筑 → 3）
-
-	case ED::Encampment:                                                     // 教官（4d 起改名；原指挥官）
-		Out.Set(EY::Production, 1.0f);
-		Out.Set(EY::Gold, 2.0f);
-		break;
-
-	case ED::Commercial:     Out.Set(EY::Gold, 2.0f); break;                 // 商人（3d-6，占位）
-	case ED::Harbor:         Out.Set(EY::Food, 2.0f); break;                 // 水手（3d-6，占位）
-	case ED::Workshop:       Out.Set(EY::Production, 2.0f); break;           // 工匠（4d，占位）
-
-	// ⚠️ 2026-09-26：剧院广场 / 工业区 / 神性回廊（承神者）随区域清场删除。
-
-	default: break;   // ⚠️ 其余区域不收专家
-	}
-
-	return Out;
+	// 每位专家的产出在区域表 `Districts.csv` 的 `SpecialistYields` 列（L2a-5a，原写死在这里；数照搬文明6 的量级）；空 = 这种区域不收专家
+	return XWDistrict::GetSpecialistYields(District);
 }
 
 const TCHAR* GetSpecialistName(EDistrictType District)
@@ -51,6 +26,7 @@ const TCHAR* GetSpecialistName(EDistrictType District)
 	case EDistrictType::Commercial:     return XWText::Ptr(TEXT("Enum.Specialist.Commercial"));
 	case EDistrictType::Harbor:         return XWText::Ptr(TEXT("Enum.Specialist.Harbor"));
 	case EDistrictType::Workshop:       return XWText::Ptr(TEXT("Enum.Specialist.Workshop"));
+	case EDistrictType::Arena:          return XWText::Ptr(TEXT("Enum.Specialist.Arena"));
 	case EDistrictType::CityCenter:     return XWText::Ptr(TEXT("Enum.Specialist.CityCenter"));
 	case EDistrictType::Preserve:       return XWText::Ptr(TEXT("Enum.Specialist.Preserve"));
 

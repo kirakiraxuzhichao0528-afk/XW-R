@@ -31,6 +31,7 @@ DistrictPriority,Workshop,2,同上（工匠区，4d：打造从英灵殿搬过�
 DistrictPriority,Preserve,2,同上
 DistrictPriority,Commercial,3,同上（3d-6）
 DistrictPriority,Harbor,2,同上（3d-6）
+DistrictPriority,Arena,2,同上（角斗场，第一版落地 L2a-5d）
 Threshold,RepairScore,10,城主：被破坏的改良排修复的分（不除花费，比别的都高）
 Threshold,WonderScore,1,城主：构筑神迹的基础分（÷ 生产力花费）
 Threshold,HousingTightWeight,2,城主：人口 ≥ 住房 − 1 时，每点住房值多少

@@ -33,6 +33,8 @@
 #include "World/CivilizationBirth.h"
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
+#include "World/Errands.h"
+#include "World/MoveOrders.h"
 #include "World/Combat.h"
 #include "World/DistrictAdjacency.h"
 #include "World/ProductionQueue.h"
@@ -1049,7 +1051,7 @@ namespace
 			Request.IsInEnemyZoC.BindLambda([&World, Handle](int32 Tile)
 			{
 				const FPerson* Viewer = World.GetEntities().FindPerson(Handle);
-				return Viewer && World.GetOccupancy().IsInHostileZoneOfControl(Tile, *Viewer, World.GetEntities(), World.GetGrid());
+				return Viewer && XWMoveOrders::IsInHostileZoneOfControl(World, Tile, *Viewer);   // 含哨堡（L2a-5b）
 			});
 		}
 		const FPathResult Path = Pathfinder.FindPath(Request);
@@ -1367,6 +1369,7 @@ namespace
 	/** 一个地图上的人这回合做什么：跑普通人那棵树（`Content/XW/Data/AI/Person.json`；默认顺序 处决 → 占城 → 遇敌应对 → 按工作做 → 回城） */
 	void DecidePerson(FXWWorld& World, FPersonHandle Handle, const FPerson& P, FRuleStats& Stats, TArray<FXWCommand>& Out)
 	{
+		if (XWErrands::IsBusy(World, Handle)) { return; }   // 正在办差事的人不调走，办完才有新安排（L2a-5b；修改良的人离开那一格就放弃）
 		FPersonTreeContext Context{ World, Handle, P, Stats, Out, {} };
 		XWAITree::Run(EAITreeKind::Person, &Context);
 	}
@@ -1526,7 +1529,9 @@ namespace
 				FTile After = Seen;
 				After.Improvement = XWImprovements::FindId(Def.Id);
 				After.bImprovementPillaged = false;
-				const float Gain = XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress), Civ) - Before;
+				const FYields AfterYields = FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress)
+					+ FYieldTable::ComputeSameNeighborYields(Knowledge->GetBelievedMap(), Tile, After.Improvement);   // 同类改良相邻（L2a-5b）
+				const float Gain = XWAIRules::WeightedYield(AfterYields, Civ) - Before;
 				const bool bWorked = Worked.Contains(Tile);
 				float Score = Gain * (bWorked ? WorkedBonus : 1.0f);
 				if (!Def.Doctrine.IsNone())   // 教义的特色改良（5j）：产出之外还引导全城；改建别种教义的另加
@@ -1768,10 +1773,11 @@ namespace
 				if (J.Value.Home == CityHandle && J.Value.Kind == EPersonJobKind::Improve) { ++Builders; }
 			}
 			if (DispatchRoom(World, CityHandle, *City) <= 0 || Builders >= BuilderCap) { continue; }
-			if (XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World)) { continue; }   // 国库不够建一次就不派（A-7b）
 
 			const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
 			if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }
+			if (!XWImprove::IsDoctrineConversion(World, Target.Tile, Target.Id)
+				&& XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World, Target.Id)) { continue; }   // 国库不够修这一档就不派（L2a-5b 按档）
 
 			const FPersonHandle Pick = PickWorker(World, *City, *Civ, King, EPersonJobKind::Improve);
 			if (!Pick.IsSet()) { continue; }
@@ -1786,11 +1792,12 @@ namespace
 		}
 	}
 
-	/** 建改良的人这回合做什么：目标没了就同一趟找本城下一块（用户定甲）；到了就建（瞬间建好）；没到就走。干不了返回 false */
+	/** 建改良的人这回合做什么：目标没了就同一趟找本城下一块（用户定甲）；到了就开工（差事办成才建好，L2a-5b）；没到就走。干不了返回 false */
 	bool DoImprove(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
 		const FCity* Home = World.GetCities().Find(Job.Home);
 		if (!Home || Home->Civilization != P.Civilization) { OutWhyEnd.Set(TEXT("HomeCityLost")); return false; }
+		if (XWErrands::IsBusy(World, Handle)) { return true; }   // 正在修：待着，修完这一格建不了了再找下一块
 		if (XWImprove::CanBuildAt(World, P.Civilization, Job.TargetTile, Job.Id) != EImproveResult::Ok)
 		{
 			const FImproveTarget Next = FindImproveTarget(World, P.Civilization, *Home, TakenTargets(World, Handle));
