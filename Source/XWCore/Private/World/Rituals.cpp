@@ -236,7 +236,7 @@ namespace
 			Offering.Kind = ClassifyItem(World, Run.Item);
 			XWItems::Destroy(World, Run.Item);
 			const float ToTreasury = Reason * Mult;
-			Civ->Treasury.Values[(int32)EYieldType::Divinity] += ToTreasury;
+			XWHoldings::Earn(World, FHolder::Treasury(Run.Civ), EYieldType::Divinity, ToTreasury, TEXT("Ritual"));
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s: %s performs %s, offering %s: reason %.0f to %s, treasury divinity +%.0f (return x%.1f)"),
 				*Civ->Name, *NameOf(World, Run.Host), *Def.Name, *ItemName, Reason, God ? *God->Name : TEXT("?"), ToTreasury, Mult);
 			NotifyRitualDone(World, Offering);
@@ -260,7 +260,7 @@ namespace
 		const float ToGod = Run.VictimDivinity * Def.GodDivinityShare;
 		const float ToTreasury = (Run.VictimDivinity - ToGod) * Mult;
 		if (God) { God->Divinity += ToGod; }
-		Civ->Treasury.Values[(int32)EYieldType::Divinity] += ToTreasury;
+		XWHoldings::Earn(World, FHolder::Treasury(Run.Civ), EYieldType::Divinity, ToTreasury, TEXT("Ritual"));
 		Victim->BoundReason = 0.0f;   // 不再散落在地图上
 		Victim->WoundedTroops = 0.0f;
 
@@ -584,7 +584,7 @@ FCommandResult CheckStart(const FXWWorld& World, FPersonHandle HostHandle, const
 		if (Civ->ResourceStockpile.FindRef(Lux) < 1.0f) { return Result(false, TEXT("NoLuxury"), XWText::Fmt(TEXT("Ritual.NoLuxury"), TEXT("Name"), FText::FromString(R->DisplayName))); }
 	}
 	const float PerTurn = PerTurnFor(World, *Def, SizeOf(World, C));
-	if (Civ->GetTreasury(EYieldType::Divinity) < PerTurn) { return Result(false, TEXT("NoDivinity"), XWText::Fmt(TEXT("Ritual.NoDivinity"), TEXT("PerTurn"), XWText::Num(PerTurn))); }
+	if (XWHoldings::Get(World, FHolder::Treasury(Host->Civilization), EYieldType::Divinity) < PerTurn) { return Result(false, TEXT("NoDivinity"), XWText::Fmt(TEXT("Ritual.NoDivinity"), TEXT("PerTurn"), XWText::Num(PerTurn))); }
 	return Result(true, TEXT("Ok"), XWText::Str(TEXT("Ritual.Ok")));
 }
 
@@ -622,7 +622,7 @@ FCommandResult Start(FXWWorld& World, FPersonHandle HostHandle, const FXWCommand
 	Run.Choice = C.Slot == INDEX_NONE ? 0 : C.Slot;
 	Run.Luxuries = C.Ids;
 	for (FName Lux : C.Ids) { Civ->ResourceStockpile.FindOrAdd(Lux) -= 1.0f; }   // 附带的奇珍开始时就扣，作废不退（D-3a）
-	Civ->Treasury.Values[(int32)EYieldType::Divinity] -= Run.PerTurn;
+	XWHoldings::Spend(World, FHolder::Treasury(Run.Civ), EYieldType::Divinity, Run.PerTurn, TEXT("Ritual"));
 	Host->MovementLeft = 0.0f;
 	Host->AttacksLeft = 0;
 	World.Rituals.Add(Run);
@@ -652,7 +652,7 @@ void Tick(FXWWorld& World)
 		else if (!Run.Item.IsSet() && !bInCity && (!Victim || !Victim->IsOnMap() || Victim->TileIndex != Run.VictimTile)) { Why = XWText::Str(TEXT("Ritual.VoidVictimGone")); }
 		else if (Def->Reward == ERitualReward::Prayer
 			&& (!World.GetCities().Find(Run.TargetCity) || World.GetCities().Find(Run.TargetCity)->Civilization != Run.Civ)) { Why = XWText::Str(TEXT("Ritual.VoidPrayerCity")); }
-		else if (Run.TurnsDone < Run.TurnsTotal && Civ->GetTreasury(EYieldType::Divinity) < Run.PerTurn) { Why = XWText::Str(TEXT("Ritual.VoidNoDivinity")); }
+		else if (Run.TurnsDone < Run.TurnsTotal && XWHoldings::Get(World, FHolder::Treasury(Run.Civ), EYieldType::Divinity) < Run.PerTurn) { Why = XWText::Str(TEXT("Ritual.VoidNoDivinity")); }
 		if (!Why.IsEmpty())
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s: %s cancelled: %s (spent costs not refunded)"), *NameOf(World, Run.Host), Def ? *Def->Name : TEXT("ritual"), *Why);
@@ -660,7 +660,7 @@ void Tick(FXWWorld& World)
 		}
 		if (Run.TurnsDone < Run.TurnsTotal)
 		{
-			Civ->Treasury.Values[(int32)EYieldType::Divinity] -= Run.PerTurn;
+			XWHoldings::Spend(World, FHolder::Treasury(Run.Civ), EYieldType::Divinity, Run.PerTurn, TEXT("Ritual"));
 			++Run.TurnsDone;
 		}
 		if (Run.TurnsDone < Run.TurnsTotal) { World.Rituals.Add(Run); continue; }

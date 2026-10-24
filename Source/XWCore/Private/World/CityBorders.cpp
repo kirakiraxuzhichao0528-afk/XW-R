@@ -343,7 +343,7 @@ EPurchaseResult PurchaseTile(FXWWorld& World, FCityHandle CityHandle, int32 Tile
 		return EPurchaseResult::InvalidTile;
 	}
 
-	if (Civ->GetTreasury(EYieldType::Gold) < Cost)
+	if (XWHoldings::Get(World, FHolder::Treasury(City->Civilization), EYieldType::Gold) < Cost)
 	{
 		return EPurchaseResult::NotEnoughGold;
 	}
@@ -353,7 +353,7 @@ EPurchaseResult PurchaseTile(FXWWorld& World, FCityHandle CityHandle, int32 Tile
 		return EPurchaseResult::AlreadyOwned;
 	}
 
-	Civ->Treasury.Values[(int32)EYieldType::Gold] -= Cost;
+	XWHoldings::Spend(World, FHolder::Treasury(City->Civilization), EYieldType::Gold, Cost, TEXT("BuyTile"));
 
 	// ⚠️ 买来的格**不计入 CultureTilesGained** ——
 	//    那个数是文化扩张的代价基数，把买来的算进去会让文化扩张莫名其妙地贵。

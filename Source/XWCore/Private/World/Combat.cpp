@@ -486,14 +486,14 @@ void TickRecovery(FXWWorld& World)
 		const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
 		if (Missing > 0.0f && Person.WoundedTroops <= 0.0f && Budget > 0.0f)
 		{
-			if (FCivilization* Civ = World.GetEntities().FindCivilization(Person.Civilization))
+			if (World.GetEntities().FindCivilization(Person.Civilization))
 			{
-				float& Stock = Civ->Treasury.Values[(int32)EYieldType::Divinity];
+				const FHolder Treasury = FHolder::Treasury(Person.Civilization);
+				const float Stock = XWHoldings::Get(World, Treasury, EYieldType::Divinity);
 				const float Drawn = FMath::Min(FMath::Min3(RecruitRate, Missing, FMath::Max(0.0f, Stock)), Budget);
 				if (Drawn > 0.0f)
 				{
-					Stock -= Drawn;
-					Person.BoundReason += Drawn;
+					XWHoldings::Transfer(World, Treasury, FHolder::OfPerson(Handle), EYieldType::Divinity, Drawn, TEXT("Recruit"));   // 写进他身上的当前神性
 					Used += Drawn;
 				}
 			}

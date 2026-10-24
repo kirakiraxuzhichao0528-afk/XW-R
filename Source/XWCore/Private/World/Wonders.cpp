@@ -163,9 +163,9 @@ namespace
 			ToGold += ToNext;
 			ToNext = 0.0f;
 		}
-		if (FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization))
+		if (World.GetEntities().FindCivilization(City->Civilization))
 		{
-			Civ->Treasury.Values[(int32)EYieldType::Gold] += ToGold;
+			XWHoldings::Earn(World, FHolder::Treasury(City->Civilization), EYieldType::Gold, ToGold, TEXT("WonderRefund"));
 		}
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s %s: %.0f production invested, %.0f moved to the next item, %.0f converted to gold"),
 			*City->Name, *Why, Invested, ToNext, ToGold);

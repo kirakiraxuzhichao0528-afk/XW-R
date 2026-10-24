@@ -212,7 +212,7 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	// 玩家介入 A-7b：建一次花金币，全部文明一样
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	const bool bFree = IsDoctrineConversion(World, Person->TileIndex, ImprovementId);   // 改建教义场所不花金币（5j 用户定）
-	if (!Civ || (!bFree && Civ->GetTreasury(EYieldType::Gold) < GetGoldCost(World)))
+	if (!Civ || (!bFree && XWHoldings::Get(World, FHolder::Treasury(Person->Civilization), EYieldType::Gold) < GetGoldCost(World)))
 	{
 		return EImproveResult::NotEnoughGold;
 	}
@@ -241,9 +241,9 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	if (Person)
 	{
 		Person->MovementLeft = 0.0f;
-		if (FCivilization* Civ = bFree ? nullptr : World.GetEntities().FindCivilization(Person->Civilization))   // 扣金币（A-7b）；改建教义场所不扣（5j）
+		if (!bFree && World.GetEntities().FindCivilization(Person->Civilization))   // 扣金币（A-7b）；改建教义场所不扣（5j）
 		{
-			Civ->Treasury.Add(EYieldType::Gold, -GetGoldCost(World));
+			XWHoldings::Spend(World, FHolder::Treasury(Person->Civilization), EYieldType::Gold, GetGoldCost(World), TEXT("Improve"));
 		}
 	}
 

@@ -787,7 +787,7 @@ void RunSimulation(const TArray<FString>& Args)
 			if (!CA || !CB) { UE_LOG(LogTemp, Display, TEXT("[XW.Deal] No two civilizations with a trade route")); }
 			else
 			{
-				UE_LOG(LogTemp, Display, TEXT("[XW.Deal] %s proposes to %s; their opinion of it %.0f; %s gold %.0f"), *CA->Name, *CB->Name, XWDiplomacy::GetOpinion(World, B, A), *CA->Name, CA->Treasury.Get(EYieldType::Gold));
+				UE_LOG(LogTemp, Display, TEXT("[XW.Deal] %s proposes to %s; their opinion of it %.0f; %s gold %.0f"), *CA->Name, *CB->Name, XWDiplomacy::GetOpinion(World, B, A), *CA->Name, XWHoldings::Get(World, FHolder::Treasury(A), EYieldType::Gold));
 				FName Lux;
 				TArray<FName> Keys;
 				CB->ResourceStockpile.GetKeys(Keys);
@@ -815,7 +815,7 @@ void RunSimulation(const TArray<FString>& Args)
 					Show(TEXT("(2) give 5 gold, want 1 luxury"), { Gold(5.0f) }, { Res(Lux) }, false);
 					Show(TEXT("(3) demand 1 luxury"), None, { Res(Lux) }, true);
 				}
-				const float Half = FMath::FloorToFloat(CB->Treasury.Get(EYieldType::Gold) * 0.5f);
+				const float Half = FMath::FloorToFloat(XWHoldings::Get(World, FHolder::Treasury(B), EYieldType::Gold) * 0.5f);
 				if (Half >= 2.0f) { Show(*FString::Printf(TEXT("(4) give 1 gold, want %.0f gold (half of their treasury)"), Half), { Gold(1.0f) }, { Gold(Half) }, false); }
 				Show(TEXT("(5) gift 20 gold"), { Gold(20.0f) }, None, false);
 				// 谈判桌的数据层走一遍（E-4d）：从能放的里摆一份，看态度、还价、提交后的答复和对方的话

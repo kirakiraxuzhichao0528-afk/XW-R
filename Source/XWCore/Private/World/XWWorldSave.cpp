@@ -119,6 +119,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << ReasonPool;
 	Mark(TEXT("Items"));
 	Ar << Items;
+	Mark(TEXT("Holdings"));   // 持有的账（第一版落地 L1a）—— 135 → 136
+	XWHoldings::Serialize(Ar, Holdings);
 	Mark(TEXT("TreasureSites"));
 	Ar << TreasureSites;
 	Mark(TEXT("Occupancy"));

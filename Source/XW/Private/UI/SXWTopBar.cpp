@@ -48,9 +48,9 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	Out.TurnEra = XWText::Fmt(TEXT("TopBar.TurnEra"), TEXT("Turn"), XWText::Int(World.GetCurrentTurn()), TEXT("Era"), FText::FromString(GetEraName(XWEra::GetEra(World))));
 	const FYields PerTurn = World.ComputeCivilizationYields(CivHandle);
 	Out.Treasury = XWText::Fmt(TEXT("TopBar.Treasury"),
-		TEXT("Gold"), XWText::Num(Civ->GetTreasury(EYieldType::Gold)), TEXT("GoldPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Gold)),
-		TEXT("Faith"), XWText::Num(Civ->GetTreasury(EYieldType::Faith)), TEXT("FaithPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Faith)),
-		TEXT("Divinity"), XWText::Num(Civ->GetTreasury(EYieldType::Divinity)), TEXT("DivinityPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)),
+		TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold)), TEXT("GoldPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Gold)),
+		TEXT("Faith"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Faith)), TEXT("FaithPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Faith)),
+		TEXT("Divinity"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Divinity)), TEXT("DivinityPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)),
 		TEXT("Science"), XWText::Signed(PerTurn.Get(EYieldType::Science)), TEXT("Culture"), XWText::Signed(PerTurn.Get(EYieldType::Culture)));
 
 	// 三棵树：在研什么、还要几回合（剩余造价 ÷ 每回合燃料，向上取整）

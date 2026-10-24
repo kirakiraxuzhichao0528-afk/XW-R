@@ -159,7 +159,7 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 	{
 		const FCivilization* Dying = World.GetEntities().FindCivilization(Civ);
 		const float Left = Dying
-			? Dying->GetTreasury(EYieldType::Divinity) : 0.0f;
+			? XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Divinity) : 0.0f;
 
 		if (Left > 0.0f)
 		{
@@ -453,11 +453,11 @@ static FCivilizationHandle MakeCivilizationFor(FGodHandle GodHandle,
 	FCivilization Civ;
 	Civ.Name = MakeNewCivilizationName(*God, Seed);
 	Civ.StartTile = StartTile;
-	Civ.Treasury.Set(EYieldType::Gold, World.InitialTreasuryGold);
 
 	const FCivilizationHandle Handle =
 		World.GetEntities().AddCivilization(MoveTemp(Civ));
 	if (!Handle.IsSet()) { return Handle; }
+	XWHoldings::Set(World, FHolder::Treasury(Handle), EYieldType::Gold, World.InitialTreasuryGold, TEXT("Start"));
 
 	World.GetKnowledgeSystemMutable().InitializeCivilization(Handle,
 		World.GetGrid().GetWidth(), World.GetGrid().GetHeight());

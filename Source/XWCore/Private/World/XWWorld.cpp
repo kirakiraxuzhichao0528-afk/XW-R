@@ -195,9 +195,9 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 		Civ.Name = XWText::Fmt(TEXT("Name.DefaultCiv"), TEXT("Index"), XWText::Int(CivIndex + 1));
 		Civ.StartTile = StartTile;
 
-		Civ.Treasury.Set(EYieldType::Gold, InitialTreasuryGold);
 
 		const FCivilizationHandle CivHandle = Entities.AddCivilization(MoveTemp(Civ));
+		XWHoldings::Set(*this, FHolder::Treasury(CivHandle), EYieldType::Gold, InitialTreasuryGold, TEXT("Start"));
 		Knowledge.InitializeCivilization(CivHandle, Width, Height);
 
 		// 在起始点周围找可站的格子放人
@@ -2735,7 +2735,7 @@ void FXWWorld::TickTreasuries()
 				Amount = Drawn;
 			}
 
-			Civ->Treasury.Values[(int32)Yield] += Amount;
+			XWHoldings::Earn(*this, FHolder::Treasury(CivHandle), Yield, Amount, TEXT("CityYield"));
 		}
 
 		// --- ⭐ 战略资源存量（L0-4 的存量积累制，M5.1）---
@@ -2816,7 +2816,7 @@ void FXWWorld::TickTreasuries()
 			}
 		}
 
-		Civ->Treasury.Values[(int32)EYieldType::Gold] -= Maintenance;
+		XWHoldings::Spend(*this, FHolder::Treasury(CivHandle), EYieldType::Gold, Maintenance, TEXT("Maintenance"));
 
 		// --- ⚠️⚠️⚠️ **强拆已关闭**（M8.7-R，2026-09-09 用户定）---
 		//
@@ -2838,7 +2838,7 @@ void FXWWorld::TickTreasuries()
 		//        比一个悄悄拆楼的世界诚实得多。
 		//
 		//   🔗 真正的解法是经济模型（收入 / 维护费 / 该不该建）—— 归 M8.8。
-		if (Civ->Treasury.Get(EYieldType::Gold) < 0.0f)
+		if (XWHoldings::Get(*this, FHolder::Treasury(CivHandle), EYieldType::Gold) < 0.0f)
 		{
 			// ⚠️ 只记一次「第一次欠债」，⭐ 免得每回合刷屏
 			if (!Civ->bInGoldDebt)
@@ -2846,7 +2846,7 @@ void FXWWorld::TickTreasuries()
 				Civ->bInGoldDebt = true;
 				UE_LOG(LogTemp, Log,
 					TEXT("[XW] Civilization %s is in debt (treasury %.1f gold); forced demolition is off, so buildings stay, but the debt cannot be repaid yet."),
-					*Civ->Name, Civ->Treasury.Get(EYieldType::Gold));
+					*Civ->Name, XWHoldings::Get(*this, FHolder::Treasury(CivHandle), EYieldType::Gold));
 			}
 		}
 		else

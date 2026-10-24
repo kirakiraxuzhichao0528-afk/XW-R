@@ -492,7 +492,7 @@ namespace
 		{
 			TArray<FCityHandle> Cities;
 			World.GetCities().GetCitiesOf(P->Civilization, Cities);
-			C->Treasury.Add(EYieldType::Faith, Faith * Cities.Num());
+			XWHoldings::Earn(World, FHolder::Treasury(P->Civilization), EYieldType::Faith, Faith * Cities.Num(), TEXT("PromotionFaith"));
 		}
 		if (const float Despair = XWModifiers::Apply(World, Target, TEXT("PromotionDespair"), 0.0f); Despair > 0.0f)
 		{

@@ -11,8 +11,8 @@
 | 互相调用（对） | 0 | 0 |
 | 最大的环（个系统） | 6 | 6 |
 | 向上层调用（条） | 0 | 0 |
-| 规则层之间的调用（条） | 430 | 430 |
-| 驱动与呈现层发出的调用（不计） | 495 | — |
+| 规则层之间的调用（条） | 445 | 445 |
+| 驱动与呈现层发出的调用（不计） | 498 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
 
@@ -46,22 +46,22 @@
 | [BASE.Chronicle](STORY/编年史与世界事件.md) | BASE.Data、BASE.Experience、BASE.Network、BASE.Text | AGENT.Equipment、AGENT.Sequence、AGENT.Treasure、AGENT.Trials、BASE.CityDefense、BASE.Combat、BASE.Era、BASE.Stances、LAND.Diplomacy、LAND.Family、LAND.Governor、LAND.Loyalty、LAND.Monsters、LAND.Projects、LAND.Trade、LAND.Wonders、OUTER.Skills、YOG.CivBirth、YOG.Faith、YOG.Gaze、YOG.Oracles、YOG.OuterGods、YOG.YogStart | 4 |
 | [BASE.CityDefense](NATIONS/城市攻防.md) | BASE.Chronicle、BASE.Effects、BASE.Era、BASE.Items、BASE.Movement、BASE.Person、BASE.Relations、BASE.Text、LAND.Governor、LAND.Posts、LAND.Progress | BASE.Combat、LAND.Diplomacy、LAND.Loyalty、LAND.Monsters、YOG.Faith | 11 |
 | [BASE.Civilization](NATIONS/文明.md) | BASE.Data | — | 1 |
-| [BASE.Combat](NATIONS/战斗.md) | AGENT.Equipment、BASE.Bonds、BASE.Chronicle、BASE.CityDefense、BASE.CombatState、BASE.Data、BASE.Effects、BASE.Experience、BASE.Person、BASE.Relations、BASE.Spatial、BASE.Text、LAND.Landmarks、OUTER.Skills、YOG.Faith | AGENT.Rituals、LAND.Monsters | 15 |
+| [BASE.Combat](NATIONS/战斗.md) | AGENT.Equipment、BASE.Bonds、BASE.Chronicle、BASE.CityDefense、BASE.CombatState、BASE.Data、BASE.Effects、BASE.Experience、BASE.Items、BASE.Person、BASE.Relations、BASE.Spatial、BASE.Text、LAND.Landmarks、OUTER.Skills、YOG.Faith | AGENT.Rituals、LAND.Monsters | 16 |
 | [BASE.CombatState](NATIONS/交战状态与数值.md) | — | AGENT.Rituals、BASE.Combat、BASE.Effects、BASE.Movement、LAND.Governor、LAND.Monsters、OUTER.Skills、YOG.CivBirth、YOG.OuterGods | — |
-| [BASE.Data](WORLD/数据与参数.md) | — | AGENT.Appeasement、AGENT.Equipment、AGENT.Obedience、AGENT.Rituals、AGENT.Sequence、AGENT.Trials、BASE.Bonds、BASE.Chronicle、BASE.Civilization、BASE.Combat、BASE.Effects、BASE.Era、BASE.Experience、BASE.Movement、BASE.Network、BASE.Person、BASE.Personality、BASE.Save、BASE.Spatial、BASE.Stances、BASE.Story、BASE.Tastes、BASE.Text、BASE.Vision、BASE.Weights、LAND.Adjacency、LAND.City、LAND.Diplomacy、LAND.Districts、LAND.Family、LAND.Government、LAND.Improvements、LAND.Landmarks、LAND.MapGen、LAND.Monsters、LAND.Posts、LAND.Production、LAND.Progress、LAND.Projects、LAND.Resources、LAND.Serenity、LAND.Wonders、OUTER.Pantheon、OUTER.Skills、YOG.DoctrineSites、YOG.Faith、YOG.Gaze、YOG.Oracles、YOG.Religion、YOG.YogStart | — |
+| [BASE.Data](WORLD/数据与参数.md) | — | AGENT.Appeasement、AGENT.Equipment、AGENT.Obedience、AGENT.Rituals、AGENT.Sequence、AGENT.Trials、BASE.Bonds、BASE.Chronicle、BASE.Civilization、BASE.Combat、BASE.Effects、BASE.Era、BASE.Experience、BASE.Items、BASE.Movement、BASE.Network、BASE.Person、BASE.Personality、BASE.Save、BASE.Spatial、BASE.Stances、BASE.Story、BASE.Tastes、BASE.Text、BASE.Vision、BASE.Weights、LAND.Adjacency、LAND.City、LAND.Diplomacy、LAND.Districts、LAND.Family、LAND.Government、LAND.Improvements、LAND.Landmarks、LAND.MapGen、LAND.Monsters、LAND.Posts、LAND.Production、LAND.Progress、LAND.Projects、LAND.Resources、LAND.Serenity、LAND.Wonders、OUTER.Pantheon、OUTER.Skills、YOG.DoctrineSites、YOG.Faith、YOG.Gaze、YOG.Oracles、YOG.Religion、YOG.YogStart | — |
 | [BASE.Effects](WORLD/效果.md) | BASE.CombatState、BASE.Data、BASE.Era、BASE.Person、BASE.Relations、BASE.Spatial、BASE.Text、LAND.Districts | AGENT.Equipment、AGENT.Rituals、AGENT.Sequence、AGENT.Trials、BASE.CityDefense、BASE.Combat、BASE.Movement、BASE.Stances、LAND.CityGrowth、LAND.Diplomacy、LAND.Government、LAND.Governor、LAND.Improvements、LAND.Loyalty、LAND.Serenity、LAND.Trade、LAND.Wonders、LAND.Yields、OUTER.Skills、YOG.Faith、YOG.Gaze、YOG.Religion | 8 |
 | [BASE.Entity](WORLD/实体表.md) | BASE.Text | — | 1 |
 | [BASE.Era](GROWTH/时代.md) | BASE.Chronicle、BASE.Data、BASE.Text | AGENT.Appeasement、AGENT.Trials、BASE.CityDefense、BASE.Effects、LAND.Government、LAND.Governor、LAND.Improvements、LAND.Monsters、LAND.Posts、LAND.TileActions、LAND.Wonders、OUTER.Skills、YOG.Oracles、YOG.OuterGods、YOG.YogStart | 3 |
 | [BASE.Experience](SOCIETY/经历.md) | BASE.Data | AGENT.Rituals、BASE.Chronicle、BASE.Combat、BASE.Story | 1 |
 | [BASE.Hex](WORLD/六边形网格.md) | — | — | — |
-| [BASE.Items](ECON/道具.md) | BASE.Text、YOG.Gods | AGENT.Appeasement、AGENT.Equipment、AGENT.Obedience、AGENT.Rituals、AGENT.Sequence、AGENT.Treasure、AGENT.Trials、BASE.CityDefense、BASE.Story、BASE.Tastes、LAND.Diplomacy、LAND.Family、YOG.DivineState | 2 |
+| [BASE.Items](ECON/道具.md) | BASE.Data、BASE.Text、YOG.Gods | AGENT.Appeasement、AGENT.Equipment、AGENT.Obedience、AGENT.Rituals、AGENT.Sequence、AGENT.Treasure、AGENT.Trials、BASE.CityDefense、BASE.Combat、BASE.Save、BASE.Story、BASE.Tastes、LAND.CityGrowth、LAND.Diplomacy、LAND.Family、LAND.Government、LAND.Improvements、LAND.Monsters、LAND.Projects、LAND.TileActions、LAND.Trade、LAND.Wonders、YOG.CivBirth、YOG.DivineState、YOG.Divinity、YOG.Oracles、YOG.YogStart | 3 |
 | [BASE.Kin](SOCIETY/亲属.md) | BASE.Network | BASE.Bonds、BASE.Tastes、LAND.Family、LAND.Governor、LAND.Loyalty、YOG.Gaze、YOG.Wandering | 1 |
 | [BASE.Movement](WORLD/移动.md) | BASE.CombatState、BASE.Data、BASE.Effects、BASE.Relations、BASE.Text、LAND.Landmarks | AGENT.Treasure、BASE.CityDefense、BASE.Spatial、LAND.Diplomacy、LAND.MapGen、LAND.Monsters、YOG.CivBirth、YOG.Faith、YOG.Wandering、YOG.YogStart | 6 |
 | [BASE.Network](SOCIETY/关系网络.md) | BASE.Data、BASE.Personality、BASE.Text | AGENT.Equipment、AGENT.Obedience、AGENT.Sequence、BASE.Bonds、BASE.Chronicle、BASE.Kin、BASE.Relations、BASE.Save、BASE.Stances、BASE.Tastes、LAND.Diplomacy、LAND.Family、LAND.Government、LAND.Governor、LAND.Loyalty、LAND.Posts、LAND.Serenity、YOG.CivBirth、YOG.DoctrineSites、YOG.Gaze、YOG.Religion、YOG.Wandering | 3 |
 | [BASE.Person](SOCIETY/人.md) | BASE.Data、BASE.Personality、BASE.Text | AGENT.Equipment、AGENT.Sequence、BASE.CityDefense、BASE.Combat、BASE.Effects、LAND.CityGrowth、LAND.Family、LAND.Governor、LAND.Trade、LAND.Yields、OUTER.Skills、YOG.CivBirth、YOG.Gaze、YOG.YogStart | 3 |
 | [BASE.Personality](SOCIETY/性格.md) | BASE.Data、BASE.Text、BASE.Util | AGENT.Obedience、BASE.Bonds、BASE.Network、BASE.Person、BASE.Story、BASE.Tastes、LAND.Family、LAND.Loyalty | 3 |
 | [BASE.Relations](NATIONS/文明关系.md) | BASE.Network | BASE.Bonds、BASE.CityDefense、BASE.Combat、BASE.Effects、BASE.Movement、BASE.Tastes、LAND.Diplomacy、LAND.Monsters、LAND.Posts、LAND.Trade、OUTER.Skills | 1 |
-| [BASE.Save](META/存档.md) | BASE.Data、BASE.Network、BASE.Text、LAND.MapGen、YOG.Gaze | — | 5 |
+| [BASE.Save](META/存档.md) | BASE.Data、BASE.Items、BASE.Network、BASE.Text、LAND.MapGen、YOG.Gaze | — | 6 |
 | [BASE.Shell](META/游戏流程.md) | — | — | — |
 | [BASE.Spatial](WORLD/空间查询.md) | BASE.Data、BASE.Movement | BASE.Combat、BASE.Effects、LAND.Wonders、OUTER.Skills | 2 |
 | [BASE.Stances](SOCIETY/立场.md) | BASE.Bonds、BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Network、LAND.Governor | LAND.Family、LAND.Loyalty、LAND.Posts、YOG.CivBirth、YOG.DoctrineSites、YOG.Faith、YOG.Gaze、YOG.Oracles、YOG.OuterGods、YOG.YogStart | 6 |
@@ -85,42 +85,42 @@
 | [LAND.Adjacency](ECON/区域相邻加成.md) | BASE.Data、BASE.Text、LAND.Improvements、LAND.Landmarks | — | 4 |
 | [LAND.Appeal](ECON/魅力.md) | LAND.Landmarks | — | 1 |
 | [LAND.City](ECON/城市.md) | BASE.Data、LAND.Landmarks | — | 2 |
-| [LAND.CityGrowth](ECON/城市成长与领土.md) | BASE.Bonds、BASE.Effects、BASE.Person、BASE.Text、BASE.Weights、LAND.Governor、YOG.Reason | — | 7 |
+| [LAND.CityGrowth](ECON/城市成长与领土.md) | BASE.Bonds、BASE.Effects、BASE.Items、BASE.Person、BASE.Text、BASE.Weights、LAND.Governor、YOG.Reason | — | 8 |
 | [LAND.Diplomacy](NATIONS/外交.md) | AGENT.Appeasement、AGENT.Equipment、BASE.Chronicle、BASE.CityDefense、BASE.Data、BASE.Effects、BASE.Items、BASE.Movement、BASE.Network、BASE.Relations、BASE.Tastes、BASE.Text、LAND.Governor、LAND.Resources、OUTER.Skills | BASE.Story、LAND.Trade | 15 |
 | [LAND.Districts](ECON/区域与建筑.md) | BASE.Data、BASE.Text、YOG.Gods | BASE.Effects、LAND.Government、LAND.Governor、LAND.Posts、LAND.Production、LAND.Progress、LAND.Projects、YOG.DoctrineSites | 3 |
 | [LAND.Family](SOCIETY/家族.md) | BASE.Chronicle、BASE.Data、BASE.Items、BASE.Kin、BASE.Network、BASE.Person、BASE.Personality、BASE.Stances、BASE.Text | LAND.Governor | 9 |
-| [LAND.Government](COURT/政体.md) | BASE.Data、BASE.Effects、BASE.Era、BASE.Network、BASE.Text、BASE.Weights、LAND.Districts、LAND.Progress、YOG.Gods、YOG.Religion | LAND.Governor、LAND.Loyalty | 8 |
+| [LAND.Government](COURT/政体.md) | BASE.Data、BASE.Effects、BASE.Era、BASE.Items、BASE.Network、BASE.Text、BASE.Weights、LAND.Districts、LAND.Progress、YOG.Gods、YOG.Religion | LAND.Governor、LAND.Loyalty | 9 |
 | [LAND.Governor](COURT/王与城主.md) | BASE.Chronicle、BASE.CombatState、BASE.Effects、BASE.Era、BASE.Kin、BASE.Network、BASE.Person、BASE.Text、LAND.Districts、LAND.Family、LAND.Government、YOG.Religion | AGENT.Rituals、BASE.Bonds、BASE.CityDefense、BASE.Stances、LAND.CityGrowth、LAND.Diplomacy、LAND.Loyalty、LAND.Posts、LAND.Serenity、YOG.CivBirth、YOG.Faith | 10 |
-| [LAND.Improvements](ECON/改良.md) | BASE.Data、BASE.Effects、BASE.Era、BASE.Text、LAND.Progress、LAND.Resources、YOG.Gods、YOG.Religion | LAND.Adjacency、LAND.Monsters、LAND.Serenity、LAND.Wonders、LAND.Yields、YOG.DoctrineSites | 8 |
+| [LAND.Improvements](ECON/改良.md) | BASE.Data、BASE.Effects、BASE.Era、BASE.Items、BASE.Text、LAND.Progress、LAND.Resources、YOG.Gods、YOG.Religion | LAND.Adjacency、LAND.Monsters、LAND.Serenity、LAND.Wonders、LAND.Yields、YOG.DoctrineSites | 9 |
 | [LAND.Landmarks](GODS/神迹.md) | BASE.Data、BASE.Text | AGENT.Trials、BASE.Combat、BASE.Movement、LAND.Adjacency、LAND.Appeal、LAND.City、LAND.MapGen、LAND.Production、LAND.Serenity、LAND.Trade、LAND.Yields | 2 |
 | [LAND.Loyalty](SOCIETY/倒戈.md) | BASE.Chronicle、BASE.CityDefense、BASE.Effects、BASE.Kin、BASE.Network、BASE.Personality、BASE.Stances、BASE.Text、LAND.Government、LAND.Governor、YOG.Religion | — | 11 |
 | [LAND.MapGen](WORLD/地图生成.md) | BASE.Data、BASE.Movement、BASE.Text、LAND.Landmarks、LAND.Resources、OUTER.Skills | BASE.Save | 6 |
-| [LAND.Monsters](NATIONS/怪物.md) | BASE.Chronicle、BASE.CityDefense、BASE.Combat、BASE.CombatState、BASE.Data、BASE.Era、BASE.Movement、BASE.Relations、BASE.Text、LAND.Improvements、LAND.Resources、OUTER.Skills、YOG.Divinity | AGENT.Equipment、AGENT.Rituals、AGENT.Treasure、YOG.Oracles | 13 |
+| [LAND.Monsters](NATIONS/怪物.md) | BASE.Chronicle、BASE.CityDefense、BASE.Combat、BASE.CombatState、BASE.Data、BASE.Era、BASE.Items、BASE.Movement、BASE.Relations、BASE.Text、LAND.Improvements、LAND.Resources、OUTER.Skills、YOG.Divinity | AGENT.Equipment、AGENT.Rituals、AGENT.Treasure、YOG.Oracles | 14 |
 | [LAND.Posts](ECON/建筑岗位.md) | BASE.Data、BASE.Era、BASE.Network、BASE.Relations、BASE.Stances、LAND.Districts、LAND.Governor | BASE.CityDefense | 7 |
 | [LAND.Production](ECON/生产.md) | BASE.Data、BASE.Text、LAND.Districts、LAND.Landmarks、LAND.Progress | LAND.Yields | 5 |
 | [LAND.Progress](GROWTH/星位图.md) | BASE.Data、BASE.Text、LAND.Districts | AGENT.Equipment、AGENT.Treasure、BASE.CityDefense、LAND.Government、LAND.Improvements、LAND.Production、LAND.Projects、LAND.TileActions、LAND.Trade、YOG.Faith、YOG.Oracles | 3 |
-| [LAND.Projects](ECON/区域项目.md) | AGENT.Equipment、AGENT.Treasure、BASE.Chronicle、BASE.Data、BASE.Text、LAND.Districts、LAND.Progress、OUTER.Skills | — | 8 |
+| [LAND.Projects](ECON/区域项目.md) | AGENT.Equipment、AGENT.Treasure、BASE.Chronicle、BASE.Data、BASE.Items、BASE.Text、LAND.Districts、LAND.Progress、OUTER.Skills | — | 9 |
 | [LAND.Resources](ECON/资源.md) | BASE.Data、BASE.Text | AGENT.Equipment、AGENT.Obedience、AGENT.Rituals、BASE.Story、BASE.Tastes、BASE.Vision、LAND.Diplomacy、LAND.Improvements、LAND.MapGen、LAND.Monsters、LAND.Serenity、LAND.TileActions、LAND.Yields、YOG.CivBirth | 2 |
 | [LAND.Serenity](ECON/民心.md) | AGENT.Rituals、BASE.Data、BASE.Effects、BASE.Network、BASE.Text、LAND.Governor、LAND.Improvements、LAND.Landmarks、LAND.Resources | BASE.Tastes、YOG.Faith、YOG.Gaze、YOG.OuterGods | 9 |
 | [LAND.Tile](WORLD/地块.md) | BASE.Text | YOG.CivBirth、YOG.OuterGods | 1 |
-| [LAND.TileActions](ECON/地块动作.md) | BASE.Era、BASE.Text、LAND.Progress、LAND.Resources | — | 4 |
-| [LAND.Trade](ECON/商路.md) | BASE.Chronicle、BASE.Effects、BASE.Person、BASE.Relations、BASE.Text、LAND.Diplomacy、LAND.Landmarks、LAND.Progress | — | 8 |
-| [LAND.Wonders](ECON/构筑神迹.md) | BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Era、BASE.Spatial、BASE.Text、LAND.Improvements、YOG.Religion | AGENT.Sequence | 7 |
+| [LAND.TileActions](ECON/地块动作.md) | BASE.Era、BASE.Items、BASE.Text、LAND.Progress、LAND.Resources | — | 5 |
+| [LAND.Trade](ECON/商路.md) | BASE.Chronicle、BASE.Effects、BASE.Items、BASE.Person、BASE.Relations、BASE.Text、LAND.Diplomacy、LAND.Landmarks、LAND.Progress | — | 9 |
+| [LAND.Wonders](ECON/构筑神迹.md) | BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Era、BASE.Items、BASE.Spatial、BASE.Text、LAND.Improvements、YOG.Religion | AGENT.Sequence | 8 |
 | [LAND.Yields](ECON/产出.md) | BASE.Effects、BASE.Person、BASE.Text、BASE.Weights、LAND.Improvements、LAND.Landmarks、LAND.Production、LAND.Resources | — | 8 |
 | [OUTER.Pantheon](GODS/神谱与神的内容.md) | BASE.Data、BASE.Text、YOG.Gods | OUTER.Pathways、YOG.OuterGods | 3 |
 | [OUTER.Pathways](GROWTH/途径.md) | OUTER.Pantheon | AGENT.Sequence | 1 |
 | [OUTER.Skills](GROWTH/术式.md) | BASE.Chronicle、BASE.CombatState、BASE.Data、BASE.Effects、BASE.Era、BASE.Person、BASE.Relations、BASE.Spatial、BASE.Text、YOG.Gods | AGENT.Sequence、AGENT.Trials、BASE.Combat、LAND.Diplomacy、LAND.MapGen、LAND.Monsters、LAND.Projects | 10 |
-| [YOG.CivBirth](GODS/文明诞生.md) | BASE.Chronicle、BASE.CombatState、BASE.Movement、BASE.Network、BASE.Person、BASE.Stances、BASE.Text、LAND.Governor、LAND.Resources、LAND.Tile、YOG.Divinity、YOG.Gods、YOG.OuterGods、YOG.Reason | YOG.YogStart | 14 |
+| [YOG.CivBirth](GODS/文明诞生.md) | BASE.Chronicle、BASE.CombatState、BASE.Items、BASE.Movement、BASE.Network、BASE.Person、BASE.Stances、BASE.Text、LAND.Governor、LAND.Resources、LAND.Tile、YOG.Divinity、YOG.Gods、YOG.OuterGods、YOG.Reason | YOG.YogStart | 15 |
 | [YOG.Clamor](GODS/响动.md) | AGENT.Sequence、YOG.OuterGods | — | 2 |
 | [YOG.DivineState](GODS/神的状态.md) | BASE.Items | — | 1 |
-| [YOG.Divinity](GODS/神性流动.md) | — | LAND.Monsters、YOG.CivBirth | — |
+| [YOG.Divinity](GODS/神性流动.md) | BASE.Items | LAND.Monsters、YOG.CivBirth | 1 |
 | [YOG.DoctrineSites](GODS/教义场所.md) | BASE.Data、BASE.Network、BASE.Stances、BASE.Text、LAND.Districts、LAND.Improvements、YOG.Religion | — | 4 |
 | [YOG.Faith](GODS/信仰与传教.md) | BASE.Chronicle、BASE.CityDefense、BASE.Data、BASE.Effects、BASE.Movement、BASE.Stances、BASE.Text、LAND.Governor、LAND.Progress、LAND.Serenity、YOG.Religion | BASE.Combat | 10 |
 | [YOG.Gaze](GODS/神注视.md) | BASE.Chronicle、BASE.Data、BASE.Effects、BASE.Kin、BASE.Network、BASE.Person、BASE.Stances、LAND.Serenity、YOG.Religion | BASE.Save | 8 |
 | [YOG.Gods](GODS/神.md) | — | AGENT.Sequence、BASE.Items、BASE.Story、LAND.Districts、LAND.Government、LAND.Improvements、OUTER.Pantheon、OUTER.Skills、YOG.CivBirth、YOG.YogStart | — |
-| [YOG.Oracles](GODS/神谕.md) | AGENT.Rituals、BASE.Chronicle、BASE.Data、BASE.Era、BASE.Stances、BASE.Text、LAND.Monsters、LAND.Progress | — | 8 |
+| [YOG.Oracles](GODS/神谕.md) | AGENT.Rituals、BASE.Chronicle、BASE.Data、BASE.Era、BASE.Items、BASE.Stances、BASE.Text、LAND.Monsters、LAND.Progress | — | 9 |
 | [YOG.OuterGods](GODS/外神.md) | BASE.Chronicle、BASE.CombatState、BASE.Era、BASE.Stances、BASE.Text、LAND.Serenity、LAND.Tile、OUTER.Pantheon | YOG.CivBirth、YOG.Clamor、YOG.Wandering | 8 |
 | [YOG.Reason](GODS/理性池.md) | — | LAND.CityGrowth、YOG.CivBirth、YOG.YogStart | — |
 | [YOG.Religion](GODS/宗教体制.md) | BASE.Data、BASE.Effects、BASE.Network、BASE.Text | BASE.Tastes、LAND.Government、LAND.Governor、LAND.Improvements、LAND.Loyalty、LAND.Wonders、YOG.DoctrineSites、YOG.Faith、YOG.Gaze | 2 |
 | [YOG.Wandering](GODS/游荡.md) | BASE.Bonds、BASE.Kin、BASE.Movement、BASE.Network、YOG.OuterGods | — | 5 |
-| [YOG.YogStart](GODS/犹格开局.md) | BASE.Chronicle、BASE.Data、BASE.Era、BASE.Movement、BASE.Person、BASE.Stances、BASE.Text、YOG.CivBirth、YOG.Gods、YOG.Reason | — | 10 |
+| [YOG.YogStart](GODS/犹格开局.md) | BASE.Chronicle、BASE.Data、BASE.Era、BASE.Items、BASE.Movement、BASE.Person、BASE.Stances、BASE.Text、YOG.CivBirth、YOG.Gods、YOG.Reason | — | 11 |

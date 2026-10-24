@@ -291,9 +291,9 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 				Outcome.ProductionGranted += GrantProduction(Receiver, Share, World);
 				break;
 			default:
-				if (FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle))
+				if (World.GetEntities().FindCivilization(CivHandle))
 				{
-					Civ->Treasury.Values[Y] += Share;
+					XWHoldings::Earn(World, FHolder::Treasury(CivHandle), (EYieldType)Y, Share, TEXT("Harvest"));
 					if ((EYieldType)Y == EYieldType::Gold) { Outcome.GoldGranted += Share; }
 				}
 				break;

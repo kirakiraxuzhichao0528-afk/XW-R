@@ -555,12 +555,15 @@ namespace
 			const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
 			const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
 			const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
-			if (!Civ || Civ->GetTreasury(Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), XWText::Fmt(TEXT("Command.NotEnoughCurrency"), TEXT("Yield"), FText::FromString(GetYieldName(Yield)), TEXT("Price"), XWText::Num(Price), TEXT("Have"), XWText::Num(Civ ? Civ->GetTreasury(Yield) : 0.0f))); }
+			if (!Civ || XWHoldings::Get(World, FHolder::Treasury(City->Civilization), Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), XWText::Fmt(TEXT("Command.NotEnoughCurrency"), TEXT("Yield"), FText::FromString(GetYieldName(Yield)), TEXT("Price"), XWText::Num(Price), TEXT("Have"), XWText::Num(Civ ? XWHoldings::Get(World, FHolder::Treasury(City->Civilization), Yield) : 0.0f))); }
 			return Ok();
 		}
 		if (!IsBuildingOpen(World, C.City, MakeProductionItem(World, C.Id, C.Tile, true))) { return FromProduction(EProductionResult::NotUnlocked); }
+		const FCity* Buyer = World.GetCities().Find(C.City);
+		const EYieldType Funds = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
 		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), Currency,
-			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees()));
+			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees(),
+			Buyer ? XWHoldings::Get(World, FHolder::Treasury(Buyer->Civilization), Funds) : 0.0f));
 	}
 
 	FCommandResult CheckStartProject(const FXWWorld& World, const FXWCommand& C)
@@ -845,7 +848,7 @@ namespace
 			if (Cost < 0.0f) { return Fail(TEXT("NotPurchasable"), XWText::Str(TEXT("Command.NotPurchasable"))); }
 			const FCity* City = World.GetCities().Find(C.City);
 			const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
-			return (Civ && Civ->GetTreasury(EYieldType::Gold) >= Cost) ? Ok() : FromBuyTile(XWBorders::EPurchaseResult::NotEnoughGold);
+			return (Civ && XWHoldings::Get(World, FHolder::Treasury(City->Civilization), EYieldType::Gold) >= Cost) ? Ok() : FromBuyTile(XWBorders::EPurchaseResult::NotEnoughGold);
 		}
 		case ECommandVerb::CityAttack:
 		{
@@ -1073,13 +1076,24 @@ namespace
 				City->ProductionQueue.RemoveAt(At);
 				Item.AccumulatedProduction = Item.ProductionCost;
 				if (!XWWonder::OnProductionFinished(World, C.City, Item)) { return Fail(TEXT("CannotPlace"), XWText::Str(TEXT("Command.CannotPlace"))); }   // 检查过能放，正常到不了这里
-				if (FCivilization* Civ = World.GetEntities().FindCivilization(World.GetCities().Find(C.City)->Civilization)) { Civ->Treasury.Add(Yield, -Price); }
+				if (const FCivilizationHandle Owner = World.GetCities().Find(C.City)->Civilization; World.GetEntities().FindCivilization(Owner)) { XWHoldings::Spend(World, FHolder::Treasury(Owner), Yield, Price, TEXT("Purchase")); }
 				return Ok();
 			}
 			{
-				const EProductionResult Bought = XWProduction::Purchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), (EPurchaseCurrency)C.Slot,
-					World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees());
-				if (Bought == EProductionResult::Ok) { World.ClearFeaturesUnderDistricts(); }   // 买下的区域清掉原来的地貌
+				const FProductionItem Item = MakeProductionItem(World, C.Id, C.Tile, true);
+				const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
+				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
+				const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
+				const FCity* Buyer = World.GetCities().Find(C.City);
+				const FCivilizationHandle Owner = Buyer ? Buyer->Civilization : FCivilizationHandle();
+				const EProductionResult Bought = XWProduction::Purchase(C.City, Item, Currency,
+					World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees(),
+					XWHoldings::Get(World, FHolder::Treasury(Owner), Yield));
+				if (Bought == EProductionResult::Ok)   // 扣钱放在成功之后：失败了不能白扣
+				{
+					XWHoldings::Spend(World, FHolder::Treasury(Owner), Yield, Price, TEXT("Purchase"));
+					World.ClearFeaturesUnderDistricts();   // 买下的区域清掉原来的地貌
+				}
 				return FromProduction(Bought);
 			}
 		case ECommandVerb::StartProject:

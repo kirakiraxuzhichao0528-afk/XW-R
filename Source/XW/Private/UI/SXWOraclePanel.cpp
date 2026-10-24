@@ -195,7 +195,7 @@ void XWOraclePanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	if (!Civ) { return; }
 	Out.bValid = true;
 	const FYields PerTurn = World.ComputeCivilizationYields(CivHandle);
-	Out.Header = XWText::Fmt(TEXT("OraclePanel.Header"), TEXT("Divinity"), XWText::Num(Civ->GetTreasury(EYieldType::Divinity)), TEXT("PerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)));
+	Out.Header = XWText::Fmt(TEXT("OraclePanel.Header"), TEXT("Divinity"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Divinity)), TEXT("PerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)));
 	Out.TopBarText = TopBarText(World, CivHandle);
 	const bool bAnyRitual = XWRituals::GetAll().ContainsByPredicate([Civ](const FRitualDef& R) { return Civ->Progress.HasResearched(R.Unlock); });
 

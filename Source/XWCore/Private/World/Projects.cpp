@@ -303,7 +303,8 @@ void TickProjects(FXWWorld& World)
 				continue;
 			}
 
-			float& Stock = Civ->Treasury.Values[(int32)Def->CostYield];
+			const FHolder Treasury = FHolder::Treasury(City->Civilization);
+			const float Stock = XWHoldings::Get(World, Treasury, Def->CostYield);
 
 			if (Def->Kind == EProjectKind::Continuous)
 			{
@@ -321,9 +322,9 @@ void TickProjects(FXWWorld& World)
 				const float Cost = Def->CostAmount * (Gain / Def->GainAmount);
 				if (Stock < Cost) { continue; }
 
-				Stock -= Cost;
+				XWHoldings::Spend(World, Treasury, Def->CostYield, Cost, TEXT("Project"));
 				if (God) { God->Divinity -= Gain; }
-				Civ->Treasury.Values[(int32)Def->GainYield] += Gain;
+				XWHoldings::Earn(World, Treasury, Def->GainYield, Gain, TEXT("Project"));
 			}
 			else
 			{
@@ -350,7 +351,7 @@ void TickProjects(FXWWorld& World)
 					E.Id = Def->Id;
 					XWEvents::Note(World, MoveTemp(E));
 				}
-				Stock -= CostAmount;   // ApplyResult 只动道具与藏宝点，城与文明的引用仍然有效
+				XWHoldings::Spend(World, Treasury, Def->CostYield, CostAmount, TEXT("Project"));   // ApplyResult 只动道具与藏宝点，城与文明的引用仍然有效
 				City->Projects.RemoveAt(Index);
 			}
 		}

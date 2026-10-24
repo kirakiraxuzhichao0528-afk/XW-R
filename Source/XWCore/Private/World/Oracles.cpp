@@ -237,7 +237,7 @@ namespace
 			switch (R.Kind)
 			{
 			case EOracleReward::TreasuryDivinity:
-				Civ->Treasury.Values[(int32)EYieldType::Divinity] += R.Amount;
+				XWHoldings::Earn(World, FHolder::Treasury(CivHandle), EYieldType::Divinity, R.Amount, TEXT("Oracle"));
 				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(R.Amount)));
 				break;
 			case EOracleReward::ResearchPush:

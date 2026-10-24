@@ -286,7 +286,7 @@ namespace
 				const FCivilization* Civ = World.GetEntities().FindCivilization(Civs[Index]);
 				const FRegimeDef* Polity = XWRegime::GetCurrent(World, Civs[Index], ERegimeKind::Polity);
 				XW_DEV_LOG(TEXT("  #%d %s | %d people | polity %s | %s"), Index, *Civ->Name, Civ->People.Num(),
-					Polity ? *Polity->Id.ToString() : TEXT("none"), *DescribeTreasury(Civ->Treasury));
+					Polity ? *Polity->Id.ToString() : TEXT("none"), *DescribeTreasury(XWHoldings::GetAll(World, FHolder::Treasury(Civs[Index]))));
 			}
 			return;
 		}
@@ -295,7 +295,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 
-		XW_DEV_LOG(TEXT("%s | %d people | treasury %s"), *Civ->Name, Civ->People.Num(), *DescribeTreasury(Civ->Treasury));
+		XW_DEV_LOG(TEXT("%s | %d people | treasury %s"), *Civ->Name, Civ->People.Num(), *DescribeTreasury(XWHoldings::GetAll(World, FHolder::Treasury(CivHandle))));
 		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 政体、宗教体制（5b）
 		{
 			const FRegimeDef* Def = XWRegime::GetCurrent(World, CivHandle, (ERegimeKind)K);
@@ -379,6 +379,30 @@ namespace
 		}
 	}
 
+	// --- XW.Ledger（持有的账，第一版落地 L1a）---------------------------------------
+	/** 不带参数 = 对账（人、城、国库的余额之和对不对得上和外面的进出）；[civ] = 再打那国国库的余额与最近 20 笔流水 */
+	void Ledger(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		const FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
+		if (!World) { return; }
+		FString Detail;
+		const float Worst = XWHoldings::Audit(*World, &Detail);
+		XW_DEV_LOG(TEXT("Ledger audit: worst gap %.4f | %s"), Worst, *Detail);
+		if (Args.Num() == 0) { return; }
+
+		const FHolder Treasury = FHolder::Treasury(ParseCiv(*World, Args, 0));
+		XW_DEV_LOG(TEXT("Treasury: %s"), *DescribeTreasury(XWHoldings::GetAll(*World, Treasury)));
+		TArray<const FLedgerEntry*> Mine;
+		XWHoldings::ForEachEntry(*World, [&Mine, Treasury](const FLedgerEntry& E) { if (E.From == Treasury || E.To == Treasury) { Mine.Add(&E); } });
+		for (int32 I = FMath::Max(0, Mine.Num() - 20); I < Mine.Num(); ++I)
+		{
+			const FLedgerEntry& E = *Mine[I];
+			XW_DEV_LOG(TEXT("  year %d (turns %d-%d) %s %s %.1f x%d | %s"), E.Year, E.FirstTurn, E.LastTurn,
+				E.To == Treasury ? TEXT("in ") : TEXT("out"), GetYieldId(E.Yield), E.Amount, E.Count, *E.Reason.ToString());
+		}
+	}
+
 	// --- XW.Yield.Add ------------------------------------------------------------
 
 	void YieldAdd(const TArray<FString>& Args)
@@ -389,11 +413,12 @@ namespace
 
 		EYieldType Yield;
 		if (!ParseYield(Args[0], Yield)) { return; }
-		FCivilization* Civ = World.GetEntities().FindCivilization(ParseCiv(World, Args, 2));
+		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 2);
+		FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ) { return; }
 
-		Civ->Treasury.Values[(int32)Yield] += FCString::Atof(*Args[1]);
-		XW_DEV_LOG(TEXT("%s treasury: %s"), *Civ->Name, *DescribeTreasury(Civ->Treasury));
+		XWHoldings::Earn(World, FHolder::Treasury(CivHandle), Yield, FCString::Atof(*Args[1]), TEXT("Dev"));
+		XW_DEV_LOG(TEXT("%s treasury: %s"), *Civ->Name, *DescribeTreasury(XWHoldings::GetAll(World, FHolder::Treasury(CivHandle))));
 	}
 
 	// --- XW.Progress.Show / Grant ------------------------------------------------
@@ -3411,6 +3436,7 @@ namespace
 		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
 
 	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "Lists civilizations; with an index, shows its treasury, government, research, point pools, skill blueprints, cities, districts and projects. Usage: XW.Civ.Show [civ]", CivShow)
+	XW_DEV_COMMAND(GXWDevLedger, "XW.Ledger", "Holdings ledger (L1a): no args = audit; [civ] = that treasury and its last 20 entries", Ledger)
 	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "Adds yield to the treasury. Usage: XW.Yield.Add <yield> <amount> [civ]", YieldAdd)
 	XW_DEV_COMMAND(GXWDevProgressShow, "XW.Progress.Show", "Shows researched / available / locked nodes of the three star chart trees. Usage: XW.Progress.Show [civ]", ProgressShow)
 	XW_DEV_COMMAND(GXWDevProgressGrant, "XW.Progress.Grant", "Grants nodes at once (with prerequisites). Usage: XW.Progress.Grant <node Id | all> [civ]", ProgressGrant)

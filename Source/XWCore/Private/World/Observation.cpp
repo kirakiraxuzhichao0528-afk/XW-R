@@ -1236,7 +1236,7 @@ namespace
 				D.City = City;
 				Out2.Add(D);
 			};
-			Add(EDealItemKind::Gold, bKnowAll ? FMath::FloorToFloat(G.Treasury.Get(EYieldType::Gold)) : -1.0f);
+			Add(EDealItemKind::Gold, bKnowAll ? FMath::FloorToFloat(XWHoldings::Get(World, FHolder::Treasury(Giver), EYieldType::Gold)) : -1.0f);
 			Add(EDealItemKind::GoldPerTurn, bKnowAll ? FMath::FloorToFloat(World.ComputeCivilizationYields(Giver).Get(EYieldType::Gold)) : -1.0f);
 			Add(EDealItemKind::NoPreachPromise, 0.0f);
 			Add(EDealItemKind::OpenBorders, 0.0f);
@@ -1359,7 +1359,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	Out.Morale = Morale.Value;
 	Out.SerenityLevel = GetSerenityLevelName(Morale.Level);
 	Out.Yields = World.ComputeCityYields(CityHandle);
-	if (const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = Civ->Treasury; }
+	if (World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = XWHoldings::GetAll(World, FHolder::Treasury(City->Civilization)); }
 	Out.Queue = City->ProductionQueue;
 	Out.Projects = City->Projects;
 	World.GetDistricts().GetDistrictsOf(CityHandle, Out.Districts);
@@ -1431,7 +1431,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	if (Entities.FindPerson(King)) { Out.Issuer = King; }
 
 	// --- 本文明 ---
-	Out.Treasury = Civ->Treasury;
+	Out.Treasury = XWHoldings::GetAll(World, FHolder::Treasury(CivHandle));
 	Out.Yields = World.ComputeCivilizationYields(CivHandle);
 	Out.WarWeariness = XWDiplomacy::GetWarWeariness(World, CivHandle);   // 本国的人悲痛 + 绝望的平均（重做落地 1g-2）
 	Out.Era = (int32)XWEra::GetEra(World);   // 全世界共用的时代（重做落地 3a）
@@ -1516,7 +1516,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		}
 		if (O.Intel >= EIntelLayer::Domestic)
 		{
-			O.Treasury = Them->Treasury;
+			O.Treasury = XWHoldings::GetAll(World, FHolder::Treasury(Other));
 			for (int32 T = 0; T < (int32)EProgressTree::Num; ++T) { O.Research.Add(Them->Progress.GetCurrentResearch((EProgressTree)T)); }
 			for (FCityHandle H : O.SeenCities) { O.CityPopulations.Add({ H, World.GetCities().Find(H)->GetPopulation() }); }
 			SortedStockpile(*Them, O.Stockpile);

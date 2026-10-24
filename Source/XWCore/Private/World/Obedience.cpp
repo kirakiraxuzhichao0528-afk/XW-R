@@ -243,7 +243,7 @@ bool MakeBargain(const FXWWorld& World, FPersonHandle Actor, const FObedienceVer
 		case EBargainTerm::Reward:
 		{
 			const float Divinity = FMath::CeilToFloat(Gap * Pa.RewardDivinityPerPoint);
-			if (Civ->GetTreasury(EYieldType::Divinity) < Divinity) { continue; }
+			if (XWHoldings::Get(World, FHolder::Treasury(P->Civilization), EYieldType::Divinity) < Divinity) { continue; }
 			Term.Covers = Gap;
 			Term.Divinity = Divinity;
 			Parts.Add(FText::FromString(XWText::Fmt(TEXT("Obedience.Term.Reward"), TEXT("Amount"), XWText::Int((int32)Divinity))));
@@ -265,7 +265,7 @@ bool CanPay(const FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTer
 	const FCivilization* Civ = P ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
 	float Need = 0.0f;
 	for (const FBargainTerm& T : Terms) { Need += T.Divinity; }
-	return Civ && Civ->GetTreasury(EYieldType::Divinity) >= Need;
+	return Civ && XWHoldings::Get(World, FHolder::Treasury(P->Civilization), EYieldType::Divinity) >= Need;
 }
 
 bool CanStillGive(const FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms)
@@ -297,7 +297,7 @@ void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>
 		switch (T.Kind)
 		{
 		case EBargainTerm::Reward:
-			if (FCivilization* Civ = CivOfActor(World, Actor)) { Civ->Treasury.Values[(int32)EYieldType::Divinity] -= T.Divinity; }
+			if (CivOfActor(World, Actor)) { XWHoldings::Spend(World, FHolder::Treasury(World.GetEntities().FindPerson(Actor)->Civilization), EYieldType::Divinity, T.Divinity, TEXT("Bargain")); }
 			break;
 		case EBargainTerm::Companion: XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(T.Companion), TEXT("WentTogether")); break;
 		case EBargainTerm::Favor:     XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("FavorOwed")); break;

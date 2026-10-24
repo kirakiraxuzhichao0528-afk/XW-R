@@ -26,7 +26,7 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Items](ECON/道具.md) | 道具 | L1 |  | XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent |  | 保留 | 在跑 |
+| [BASE.Items](ECON/道具.md) | 道具 | L1 |  | XWCore: World/Items<br>XWCore: World/ItemTypes<br>XWCore: World/ItemContent<br>XWCore: World/Holdings | Params.csv#Holdings | 保留 | 在跑 |
 | [LAND.Adjacency](ECON/区域相邻加成.md) | 区域相邻加成 | L3 | LAND.Districts | XWCore: World/DistrictAdjacency | DistrictAdjacency.csv | 重做 | 在跑 |
 | [LAND.Appeal](ECON/魅力.md) | 魅力 | L2 | LAND.Tile | XWCore: World/TileAppeal | Params.csv#Appeal | 删除 | 在跑 |
 | [LAND.City](ECON/城市.md) | 城市 | L1 |  | XWCore: Entity/CityTypes<br>XWCore: Entity/CityRegistry | Params.csv#CityFounding | 保留 | 在跑 |

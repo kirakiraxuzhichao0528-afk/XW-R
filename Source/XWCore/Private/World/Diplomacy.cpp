@@ -397,7 +397,7 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Target));
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(By);
 		if (!Capital || Capital->Civilization != Target || !Knowledge || !Knowledge->IsExplored(Capital->CenterTile)) { return EDiploOrderResult::NotExplored; }
-		return Civ->GetTreasury(EYieldType::Gold) >= DelegationCost(World, By) ? EDiploOrderResult::Ok : EDiploOrderResult::NoGold;
+		return XWHoldings::Get(World, FHolder::Treasury(By), EYieldType::Gold) >= DelegationCost(World, By) ? EDiploOrderResult::Ok : EDiploOrderResult::NoGold;
 	}
 
 	default:
@@ -476,8 +476,7 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		FCivilization* Civ = Entities.FindCivilization(By);
 		FCivilization* Other = Entities.FindCivilization(Target);
 		const float Cost = DelegationCost(World, By);
-		Civ->Treasury.Add(EYieldType::Gold, -Cost);
-		Other->Treasury.Add(EYieldType::Gold, Cost);
+		XWHoldings::Transfer(World, FHolder::Treasury(By), FHolder::Treasury(Target), EYieldType::Gold, Cost, TEXT("Delegation"));
 		Civ->DelegationsSent.Add(Target);
 		NoteDeal(World, EWorldEventKind::DelegationArrived, By, Target, 0);
 		break;
@@ -621,10 +620,9 @@ void TickDiplomacy(FXWWorld& World)
 			bool bDrop = !Receiver;
 			if (Receiver && Ag.Kind == (uint8)EDealItemKind::GoldPerTurn)
 			{
-				if (Civ->GetTreasury(EYieldType::Gold) >= Ag.Amount)
+				if (XWHoldings::Get(World, FHolder::Treasury(H), EYieldType::Gold) >= Ag.Amount)
 				{
-					Civ->Treasury.Add(EYieldType::Gold, -Ag.Amount);
-					Receiver->Treasury.Add(EYieldType::Gold, Ag.Amount);
+					XWHoldings::Transfer(World, FHolder::Treasury(H), FHolder::Treasury(Ag.Receiver), EYieldType::Gold, Ag.Amount, TEXT("GoldPerTurn"));
 				}
 				else
 				{
@@ -1069,7 +1067,7 @@ namespace
 				return EDealResult::BadItem;
 			}
 		}
-		if (Gold > G->GetTreasury(EYieldType::Gold)) { return EDealResult::BadItem; }
+		if (Gold > XWHoldings::Get(World, FHolder::Treasury(Giver), EYieldType::Gold)) { return EDealResult::BadItem; }
 		for (const TPair<FName, float>& Pair : Resources) { if (Pair.Value > G->GetStockpile(Pair.Key)) { return EDealResult::BadItem; } }
 		return EDealResult::Ok;
 	}
@@ -1138,8 +1136,7 @@ namespace
 			switch ((EDealItemKind)D.Kind)
 			{
 			case EDealItemKind::Gold:
-				G->Treasury.Add(EYieldType::Gold, -D.Amount);
-				R->Treasury.Add(EYieldType::Gold, D.Amount);
+				XWHoldings::Transfer(World, FHolder::Treasury(Giver), FHolder::Treasury(Receiver), EYieldType::Gold, D.Amount, TEXT("Deal"));
 				break;
 			case EDealItemKind::GoldPerTurn:
 			case EDealItemKind::NoPreachPromise:
@@ -1548,7 +1545,7 @@ bool MakeFairer(const FXWWorld& World, FCivilizationHandle Evaluator, FCivilizat
 		float Already = 0.0f;
 		for (const FDealItem& D : Gives) { if ((EDealItemKind)D.Kind == EDealItemKind::Gold) { Already += D.Amount; } }
 		const float Need = FMath::CeilToFloat(Gap);
-		if (Prop->Treasury.Get(EYieldType::Gold) - Already >= Need)
+		if (XWHoldings::Get(World, FHolder::Treasury(Proposer), EYieldType::Gold) - Already >= Need)
 		{
 			TArray<FDealItem> G = Gives;
 			FDealItem Gold;

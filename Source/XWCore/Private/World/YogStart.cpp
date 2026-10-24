@@ -206,9 +206,9 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	FCivilization CivData;
 	CivData.Name = CityName;
 	CivData.StartTile = Tile;
-	CivData.Treasury.Set(EYieldType::Gold, World.InitialTreasuryGold);
 	const FCivilizationHandle Civ = World.GetEntities().AddCivilization(MoveTemp(CivData));
 	if (!Civ.IsSet()) { return EYogStartResult::BadSite; }
+	XWHoldings::Set(World, FHolder::Treasury(Civ), EYieldType::Gold, World.InitialTreasuryGold, TEXT("Start"));
 	World.GetKnowledgeSystemMutable().InitializeCivilization(Civ, World.GetGrid().GetWidth(), World.GetGrid().GetHeight());
 	World.GetGods().BindPrimaryFaith(World.GetGods().FindPlayerGod(), Civ, World.GetEntities());
 

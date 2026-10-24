@@ -361,8 +361,8 @@ int32 TickTradeRoutes(FXWWorld& World)
 				const float Gold = GetRouteGold(World, Route.HomeCity, Route.TargetCity);   // 含政令、信条（ER-6-11f b1）
 				const float Faith = World.TradeParams.FaithPerTurn * Multiplier;
 
-				Civ->Treasury.Values[(int32)EYieldType::Gold] += Gold;
-				Civ->Treasury.Values[(int32)EYieldType::Faith] += Faith;
+				XWHoldings::Earn(World, FHolder::Treasury(HomeCity->Civilization), EYieldType::Gold, Gold, TEXT("TradeRoute"));
+				XWHoldings::Earn(World, FHolder::Treasury(HomeCity->Civilization), EYieldType::Faith, Faith, TEXT("TradeRoute"));
 
 				Route.TotalYielded.Values[(int32)EYieldType::Gold] += Gold;
 				Route.TotalYielded.Values[(int32)EYieldType::Faith] += Faith;

@@ -159,7 +159,7 @@ namespace
 		}
 		else if (E.Name == TEXT("GiveGold"))
 		{
-			if (Civ) { Civ->Treasury.Values[(int32)EYieldType::Gold] += ParseSigned(A[0]); }
+			if (Civ) { XWHoldings::Earn(World, FHolder::Treasury(P->Civilization), EYieldType::Gold, ParseSigned(A[0]), TEXT("Story")); }
 		}
 		else if (E.Name == TEXT("GiveResource"))
 		{

@@ -496,7 +496,7 @@ namespace XWScenario
 					for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
 					{
 						double Amount = 0.0;
-						if ((*Treasury)->TryGetNumberField(GetYieldId((EYieldType)Y), Amount)) { Civ->Treasury.Values[Y] = (float)Amount; }
+						if ((*Treasury)->TryGetNumberField(GetYieldId((EYieldType)Y), Amount)) { XWHoldings::Set(Run.World, FHolder::Treasury(Civs[C]), (EYieldType)Y, (float)Amount, TEXT("Scenario")); }
 					}
 				}
 			}
@@ -1994,7 +1994,7 @@ namespace XWScenario
 			EYieldType Yield = EYieldType::Num;
 			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldId((EYieldType)I)) { Yield = (EYieldType)I; } }
 			if (!Civ || Yield == EYieldType::Num) { Run.Fail(Index, TEXT("bad Civ or Yield in Treasury")); return; }
-			Civ->Treasury.Values[(int32)Yield] = (float)S.GetNumberField(TEXT("Value"));
+			XWHoldings::Set(Run.World, FHolder::Treasury(Run.CivList[CivIndex]), Yield, (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
 		}
 		else if (Do == TEXT("Method"))
 		{
@@ -2195,7 +2195,7 @@ namespace XWScenario
 			{
 				const FCivilization* Civ = Run.World.GetEntities().FindCivilization(Run.CivList[C]);
 				if (!Civ) { continue; }
-				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Run.Marks.Add(FString::Printf(TEXT("#Treasury%d%s"), C, GetYieldId((EYieldType)Y)), Civ->GetTreasury((EYieldType)Y)); }
+				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Run.Marks.Add(FString::Printf(TEXT("#Treasury%d%s"), C, GetYieldId((EYieldType)Y)), XWHoldings::Get(Run.World, FHolder::Treasury(Run.CivList[C]), (EYieldType)Y)); }
 			}
 		}
 		else if (Do == TEXT("SaveLoad"))
@@ -2783,7 +2783,7 @@ namespace XWScenario
 			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Name == GetYieldId((EYieldType)I)) { Yield = (EYieldType)I; } }
 			if (!Civ || Yield == EYieldType::Num) { Run.Fail(Index, TEXT("bad Civ or Yield in Treasury")); return; }
 			const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#Treasury%d%s"), CivIndex, *Name));
-			const float Gain = Civ->GetTreasury(Yield) - (Marked ? *Marked : 0.0f);
+			const float Gain = XWHoldings::Get(Run.World, FHolder::Treasury(Run.CivList[CivIndex]), Yield) - (Marked ? *Marked : 0.0f);
 			const float Want = (float)S.GetNumberField(TEXT("Gain"));
 			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s since mark expected +%.2f, got +%.2f"), *Name, Want, Gain)); }
 		}

@@ -40,6 +40,7 @@
 #include "World/Observation.h"
 #include "World/Experience.h"
 #include "World/Aging.h"
+#include "World/Holdings.h"
 #include "Entity/Personality.h"
 #include "World/Network.h"
 #include "World/Interests.h"
@@ -411,6 +412,11 @@ namespace
 		V.Field(TEXT("RecommendedSites"), P.RecommendedSites);
 	}
 
+	void Visit(FHoldingsParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("DetailYears"), P.DetailYears);
+	}
+
 	void Visit(FAgingParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
@@ -759,6 +765,7 @@ namespace
 			MakeEntry<FAIParams>(TEXT("AI")),
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
 			MakeEntry<FAgingParams>(TEXT("Aging")),
+			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FPersonalityParams>(TEXT("Personality")),
 			MakeEntry<FNetworkParams>(TEXT("Network")),
 			MakeEntry<FTasteParams>(TEXT("Tastes")),
@@ -945,6 +952,7 @@ XW_DEFINE_PARAMS(FPersonMovementParams)
 XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
+XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FPersonalityParams)
 XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FTasteParams)

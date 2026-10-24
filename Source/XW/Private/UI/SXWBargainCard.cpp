@@ -39,7 +39,7 @@ void XWBargainCard::Build(const FXWWorld& World, FPersonHandle Person, FXWBargai
 		switch (T.Kind)
 		{
 		case EBargainTerm::Reward:
-			Out.Terms.Add(XWText::Fmt(TEXT("Bargain.TermReward"), TEXT("Divinity"), XWText::Num(T.Divinity), TEXT("Have"), XWText::Num(Civ ? Civ->GetTreasury(EYieldType::Divinity) : 0.0f)));
+			Out.Terms.Add(XWText::Fmt(TEXT("Bargain.TermReward"), TEXT("Divinity"), XWText::Num(T.Divinity), TEXT("Have"), XWText::Num(Civ ? XWHoldings::Get(World, FHolder::Treasury(P->Civilization), EYieldType::Divinity) : 0.0f)));
 			break;
 		case EBargainTerm::Companion:
 		{

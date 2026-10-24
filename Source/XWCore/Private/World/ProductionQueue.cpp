@@ -500,7 +500,7 @@ EProductionResult CanPurchase(FCityHandle CityHandle, const FProductionItem& Ite
 	EPurchaseCurrency Currency,
 	const FCityRegistry& Cities, const FDistrictRegistry& Districts, const FEntityRegistry& Entities,
 	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-	const FProgressTreeSet& Trees)
+	const FProgressTreeSet& Trees, float Funds)
 {
 	const FCity* City = Cities.Find(CityHandle);
 	if (!City)
@@ -535,7 +535,7 @@ EProductionResult CanPurchase(FCityHandle CityHandle, const FProductionItem& Ite
 		(Currency == EPurchaseCurrency::Faith) ? EYieldType::Faith : EYieldType::Divinity;
 
 	const float Price = GetPurchasePrice(Item, Currency, Params);
-	if (Civ->Treasury.Get(Yield) < Price)
+	if (Funds < Price)
 	{
 		return EProductionResult::NotEnoughCurrency;
 	}
@@ -546,29 +546,21 @@ EProductionResult Purchase(FCityHandle CityHandle, const FProductionItem& Item,
 	EPurchaseCurrency Currency,
 	FCityRegistry& Cities, FDistrictRegistry& Districts, FEntityRegistry& Entities,
 	const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-	const FProgressTreeSet& Trees)
+	const FProgressTreeSet& Trees, float Funds)
 {
-	const EProductionResult Check = CanPurchase(CityHandle, Item, Currency, Cities, Districts, Entities, Map, Grid, Params, Trees);
+	const EProductionResult Check = CanPurchase(CityHandle, Item, Currency, Cities, Districts, Entities, Map, Grid, Params, Trees, Funds);
 	if (Check != EProductionResult::Ok)
 	{
 		return Check;
 	}
-	FCity* City = Cities.Find(CityHandle);
-	const EYieldType Yield =
-		(Currency == EPurchaseCurrency::Gold)  ? EYieldType::Gold  :
-		(Currency == EPurchaseCurrency::Faith) ? EYieldType::Faith : EYieldType::Divinity;
-	const float Price = GetPurchasePrice(Item, Currency, Params);
-
 	// ⚠️ 购买是**直接完成**，不是加速（文明6 的规则）
 	if (!Realize(CityHandle, Item, Cities, Districts, Map, Grid, Params))
 	{
 		return EProductionResult::ItemNotBuildable;
 	}
 
-	// ⚠️ 扣钱放在**成功之后** —— 失败了不能白扣。
-	//    反过来写的话，一次失败的购买会静默地烧掉玩家的国库。
-	FCivilization* Civ = Entities.FindCivilization(City->Civilization);
-	Civ->Treasury.Values[(int32)Yield] -= Price;
+	// 扣钱在调用方（指令层，成功之后才扣）：钱走持有的账（`XWHoldings`，第一版落地 L1a）
+	FCity* City = Cities.Find(CityHandle);
 
 	// 队列里如果排着同一件事，把它撤掉
 	City = Cities.Find(CityHandle);

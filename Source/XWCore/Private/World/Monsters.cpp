@@ -310,7 +310,7 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 		if (Civ)
 		{
 			DropMultiplier = FMath::Max(1, World.MonsterParams.ClearDropMultiplier);
-			Civ->Treasury.Values[(int32)EYieldType::Gold] += World.MonsterParams.ClearGold;
+			XWHoldings::Earn(World, FHolder::Treasury(By->Civilization), EYieldType::Gold, World.MonsterParams.ClearGold, TEXT("NestCleared"));
 			Note += FString::Printf(TEXT(" | %s got %.0f gold"), *Civ->Name, World.MonsterParams.ClearGold);
 		}
 	}

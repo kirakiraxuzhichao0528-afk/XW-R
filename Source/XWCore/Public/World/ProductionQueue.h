@@ -211,18 +211,18 @@ namespace XWProduction
 	/**
 	 * 直接买下一项 —— **立刻完成**，不是加速（文明6 的规则）。
 	 *
-	 * ⚠️ 会从文明国库扣钱。
+	 * 不扣钱：Funds 是付钱的那一方现在有多少，成功后由调用方从持有的账里扣（`XWHoldings`，第一版落地 L1a）。
 	 */
 	XWCORE_API EProductionResult Purchase(FCityHandle City, const FProductionItem& Item,
 		EPurchaseCurrency Currency,
 		FCityRegistry& Cities, FDistrictRegistry& Districts, FEntityRegistry& Entities,
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-		const FProgressTreeSet& Trees);
+		const FProgressTreeSet& Trees, float Funds);
 
-	/** 购买的检查（不改世界；`Purchase` 先调它，AI 第 b3 步抽出来）：购买域、现在建不建得了、钱够不够 */
+	/** 购买的检查（不改世界；`Purchase` 先调它，AI 第 b3 步抽出来）：购买域、现在建不建得了、钱够不够（Funds = 付钱的那一方现在有多少） */
 	XWCORE_API EProductionResult CanPurchase(FCityHandle City, const FProductionItem& Item,
 		EPurchaseCurrency Currency,
 		const FCityRegistry& Cities, const FDistrictRegistry& Districts, const FEntityRegistry& Entities,
 		const FWorldMap& Map, const FHexGrid& Grid, const FDistrictParams& Params,
-		const FProgressTreeSet& Trees);
+		const FProgressTreeSet& Trees, float Funds);
 }

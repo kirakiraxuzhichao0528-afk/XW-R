@@ -308,6 +308,7 @@ Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几�
 Aging,TurnsPerYear,2,几回合长一岁（玩家介入 A-3h；2026-10-17 用户定 2 回合 1 年，原 10）
 Aging,MortalVariance,20,凡人寿命上下浮动多少（岁）：按句柄定，不动世界的随机流
 Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）
+Holdings,DetailYears,5,持有的账：细账留几年，更早的按「持有者 × 产出 × 事由 × 年」并成合计（第一版落地 L1a，2026-10-24 用户定，占位）
 Personality,DominantBase,80,随机造人时主导功能的基准分（0~100，重做落地 0a，2026-10-17）
 Personality,AuxiliaryBase,65,辅助功能的基准分
 Personality,TertiaryBase,50,第三功能的基准分

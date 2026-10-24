@@ -187,7 +187,7 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ || !Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Sacrifice; })) { return; }
-		float Budget = Civ->GetTreasury(EYieldType::Divinity);
+		float Budget = XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Divinity);
 		for (const FRitualRun& R : World.Rituals) { if (R.Civ == CivHandle) { Budget -= R.PerTurn * (R.TurnsTotal - R.TurnsDone); } }
 		const float Times = XWAIRules::GetThreshold(TEXT("PrayerReserveMultiple"));
 		auto Total = [&World](const FXWCommand& C)
@@ -354,7 +354,7 @@ namespace
 
 		// 代表团：按候选顺序派，派完国库至少留够
 		const float Reserve = XWAIRules::GetThreshold(TEXT("DelegationGoldReserve"));
-		float Gold = Civ.Treasury.Get(EYieldType::Gold);
+		float Gold = XWHoldings::Get(World, FHolder::Treasury(Obs.Civ), EYieldType::Gold);
 		for (const FXWCommand& C : Obs.Actions)
 		{
 			if (C.Verb != ECommandVerb::SendDelegation) { continue; }
@@ -523,7 +523,7 @@ namespace
 			if (!Def) { continue; }
 			if (C.Id == TEXT("HiddenOracle") && HeldMapCount(World, Obs_Civ(World, Obs)) >= (int32)XWAIRules::GetThreshold(TEXT("TreasureMapStockCap"))) { continue; }   // 图够了先探（d5）
 			const float Cost = Def->CostYield == EYieldType::Num ? 0.0f : XWProject::GetCostAmount(World, Obs_Civ(World, Obs), *Def);
-			const float Have = Def->CostYield == EYieldType::Num ? 0.0f : Civ.Treasury.Get(Def->CostYield);
+			const float Have = Def->CostYield == EYieldType::Num ? 0.0f : XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), Def->CostYield);
 			if (Def->CostYield != EYieldType::Num && Have < Cost * Times) { continue; }
 			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Project"), TEXT("Project"), FText::FromString(Def->DisplayName),
 				TEXT("Yield"), FText::FromString(Def->CostYield == EYieldType::Num ? XWText::Str(TEXT("Rule.Why.Free")) : FString(GetYieldName(Def->CostYield))), TEXT("Have"), XWText::Num(Have), TEXT("Cost"), XWText::Num(Cost), TEXT("Times"), XWText::Num(Times)));
@@ -538,7 +538,7 @@ namespace
 		const float Reserve = XWAIRules::GetThreshold(TEXT("BuyTileGoldReserve"), &Civ);
 		const float MinValue = XWAIRules::GetThreshold(TEXT("BuyTileMinScore"));
 		const float ResourceBonus = XWAIRules::GetThreshold(TEXT("ResourceBonus"));
-		const float Gold = Civ.Treasury.Get(EYieldType::Gold);
+		const float Gold = XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold);
 		const FXWCommand* Best = nullptr;
 		float BestValue = -1.0f, BestCost = 0.0f;
 		for (int32 I = 0; I < Obs.Actions.Num(); ++I)
@@ -802,7 +802,7 @@ namespace
 			float Value = 0.0f;
 			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Value += Def->Bonus[A]; }
 			if (Value <= BestValue) { continue; }
-			if (Civ.Treasury.Get(EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { continue; }
+			if (XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { continue; }
 
 			// 安抚物：按标签，每件要的首项属性先挑优秀、再挑普通（原「越级先挑」的写法，装备重核 6g-1 只留凡品这一档，挑法用户定推后，Q-106）；给晋升留的不动（第 4 步 4c）
 			FCraftOrder Craft;
@@ -1740,7 +1740,7 @@ namespace
 				if (J.Value.Home == CityHandle && J.Value.Kind == EPersonJobKind::Improve) { ++Builders; }
 			}
 			if (DispatchRoom(World, CityHandle, *City) <= 0 || Builders >= BuilderCap) { continue; }
-			if (Civ->GetTreasury(EYieldType::Gold) < XWImprove::GetGoldCost(World)) { continue; }   // 国库不够建一次就不派（A-7b）
+			if (XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World)) { continue; }   // 国库不够建一次就不派（A-7b）
 
 			const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
 			if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }

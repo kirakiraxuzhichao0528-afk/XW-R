@@ -321,14 +321,7 @@ struct FCivilization
 	//    （存粮推增长、生产力推队列），跨城不通用。
 	//    把它们也塞进国库会得到"一座城的粮食喂另一座城"这种错误行为。
 
-	/**
-	 * 累积的国库/进度。只有 金币/科技/文化/信仰/神性 这几轴会累积。
-	 *
-	 * ⭐ 神性在这里 —— 但它是**拿来造人的**，不是拿来堆产出的（L2-6）。
-	 */
-	FYields Treasury;
-
-	float GetTreasury(EYieldType Yield) const { return Treasury.Get(Yield); }
+	// 国库的余额与流水 2026-10-24 搬进持有的账（`XWHoldings`，持有者 `FHolder::Treasury`，第一版落地 L1a）—— 135 → 136
 
 	/**
 	 * 通用点数库（ER-6-11a）：点数 Id → 存量。各城建筑的每回合点数（`Buildings.csv` 的 Points 栏）进这里。
@@ -349,7 +342,6 @@ struct FCivilization
 		Ar << Civ.StartTile;
 		Ar << Civ.bEverHadCity;   // ⭐ M8.6-5 —— ⚠️ 记的是历史，不是状态
 		Ar << Civ.People;
-		Ar << Civ.Treasury;
 		Ar << Civ.Pathway;
 		// 已解锁的途径 `UnlockedPathways` 2026-10-23 删了（没人读）—— 130 → 131
 		Ar << Civ.Progress;

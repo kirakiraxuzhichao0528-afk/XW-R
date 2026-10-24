@@ -113,9 +113,9 @@ float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World)
 	float ToScatter = Total - ToTreasury;
 
 	// --- ⭐ 留在原文明的国库 ---
-	if (FCivilization* Civilization = World.GetEntities().FindCivilization(Civ))
+	if (World.GetEntities().FindCivilization(Civ))
 	{
-		Civilization->Treasury.Values[(int32)EYieldType::Divinity] += ToTreasury;
+		XWHoldings::Earn(World, FHolder::Treasury(Civ), EYieldType::Divinity, ToTreasury, TEXT("GodFell"));
 	}
 	else
 	{
