@@ -134,7 +134,7 @@ namespace
 			if (OutErrors.Num() == Before) { Ids.Add(D.Name); Out.Add(MoveTemp(D)); }
 		}
 
-		// ⚠️ RevealedBy 不做跨表校验：硝石、煤、石油等挂的是后面时代的节点，现在星位图里还没有
+		// RevealedBy 的跨表校验在星位图那边（`ProgressContent.cpp`，资源表不回头调星位图）；后面时代的写 Later
 		ResourceStorage() = MoveTemp(Out);
 		ResourceLoaded() = true;
 	}
@@ -157,11 +157,21 @@ const TArray<FResourceDefinition>& GetAll()
 /**
  * ⚠️ 派生索引，不进存档 —— 与地块占位索引、相邻缓存、解锁反向索引同一套处理。
  */
+FName GetLaterRevealId()
+{
+	static const FName Later(TEXT("Later"));
+	return Later;
+}
+
 bool IsVisibleTo(const FResourceDefinition& Def, const FCivilizationProgress* Viewer)
 {
 	if (!Viewer || Def.RevealedBy.IsNone())
 	{
 		return true;
+	}
+	if (Def.RevealedBy == GetLaterRevealId())   // 后面时代的资源：还没有星，谁都看不见（L2c）
+	{
+		return false;
 	}
 	return Viewer->HasResearched(Def.RevealedBy);
 }

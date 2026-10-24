@@ -12,6 +12,7 @@
 #include "Entity/PersonTypes.h"
 #include "World/AIRules.h"
 #include "World/Modifiers.h"
+#include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
 
 /**
@@ -426,6 +427,26 @@ namespace
 	{
 		FTreeCheckRegistrar() { XWData::RegisterCheck(TEXT("ProgressTree references"), &CheckTreeReferences); }
 	} GTreeCheck;
+
+	/** 跨表校验：资源表的 RevealedBy 要是存在的星，或 Later（后面时代，还没有星；第一版落地 L2c）。资源表不回头调星位图 */
+	struct FResourceRevealCheckRegistrar
+	{
+		FResourceRevealCheckRegistrar()
+		{
+			XWData::RegisterCheck(TEXT("Resources RevealedBy"), [](TArray<FString>& OutErrors)
+			{
+				for (const FResourceDefinition& R : XWResources::GetAll())
+				{
+					if (R.RevealedBy.IsNone() || R.RevealedBy == XWResources::GetLaterRevealId()) { continue; }
+					if (!TreeStorage().FindNode(R.RevealedBy))
+					{
+						OutErrors.Add(FString::Printf(TEXT("Resources.csv \"%s\" RevealedBy \"%s\" is not a star in %s (write a star Id, or Later for a later era)"),
+							*R.Name.ToString(), *R.RevealedBy.ToString(), ProgressFile));
+					}
+				}
+			});
+		}
+	} GResourceRevealCheck;
 
 	/** 跨表校验：AIRules 的 ResearchEffect 键是 Default 或效果目录里的 Id（星的效果估分，L2a-3；AIRules 不回头调效果骨架） */
 	struct FResearchEffectCheckRegistrar

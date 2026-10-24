@@ -255,6 +255,9 @@ namespace XWResources
 	 * 这个文明看不看得见这种资源。
 	 * `Viewer == nullptr` = 不分文明，按地图真实数据（调试与地块产出层用）。
 	 */
+	/** `RevealedBy` 写这个 = 后面时代的资源，还没有星，谁都看不见（第一版落地 L2c） */
+	XWCORE_API FName GetLaterRevealId();
+
 	XWCORE_API bool IsVisibleTo(const FResourceDefinition& Def,
 		const FCivilizationProgress* Viewer);
 
