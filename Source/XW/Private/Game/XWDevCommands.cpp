@@ -379,6 +379,58 @@ namespace
 		}
 	}
 
+	// --- XW.Doc（文书，第一版落地 L1c）------------------------------------------------
+	/** 文书里一份怎么显示（说出口的话、心声、事实的状态） */
+	void LogDoc(const FXWWorld& World, const FDocument& D)
+	{
+		FString Facts;
+		for (const FDocFact& F : D.Facts) { Facts += FString::Printf(TEXT(" %s=%.0f/%.0f(%s)"), *F.Key.ToString(), F.TrueValue, F.StatedValue, GetFactStatusId(F.Status)); }
+		XW_DEV_LOG(TEXT("  #%d %s turn %d%s | facts%s | truthful %d"), D.Id, *D.Kind.ToString(), D.Turn,
+			D.Parent != INDEX_NONE ? *FString::Printf(TEXT(" (altered from #%d)"), D.Parent) : TEXT(""), *Facts, XWDocs::IsTruthful(D) ? 1 : 0);
+		XW_DEV_LOG(TEXT("    said (%s):  %s"), GetWordingSourceId(D.Said.Source), *XWDocs::RenderSaid(World, D));
+		XW_DEV_LOG(TEXT("    inner (%s): %s"), GetWordingSourceId(D.Inner.Source), *XWDocs::RenderInner(World, D));
+	}
+
+	/** 不带参数 = 最近 10 份；demo <人> <真实> <说出口> [True|Concealed|Deceived] = 写一份示范禀报；alter <Id> <改的人> <新的数> = 改写 */
+	void Doc(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
+		if (!World) { return; }
+		const FString Op = Args.Num() >= 1 ? Args[0] : FString();
+		if (Op == TEXT("demo") && Args.Num() >= 4)
+		{
+			FDocument D;
+			D.Kind = TEXT("Demo");
+			D.Speaker = FNetNode::Of(ParsePerson(*World, Args, 1));
+			FDocFact& F = D.Facts.AddDefaulted_GetRef();
+			F.Key = TEXT("Tribute");
+			F.TrueValue = FCString::Atof(*Args[2]);
+			F.StatedValue = FCString::Atof(*Args[3]);
+			if (Args.Num() >= 5) { for (int32 I = 0; I < (int32)EFactStatus::Num; ++I) { if (Args[4] == GetFactStatusId((EFactStatus)I)) { F.Status = (EFactStatus)I; } } }
+			D.Said.Source = EWordingSource::Template;
+			D.Said.Key = TEXT("Doc.Demo.Report.Said");
+			D.Inner.Source = EWordingSource::Template;
+			D.Inner.Key = XWDocs::PickTemplateKey(D, TEXT("Doc.Demo.Report.Inner"));
+			const int32 Id = XWDocs::Write(*World, MoveTemp(D));
+			LogDoc(*World, *XWDocs::Find(*World, Id));
+			return;
+		}
+		if (Op == TEXT("alter") && Args.Num() >= 4)
+		{
+			FDocFact Change;
+			Change.Key = TEXT("Tribute");
+			Change.StatedValue = FCString::Atof(*Args[3]);
+			FDocText EditorInner;
+			EditorInner.Source = EWordingSource::Template;
+			EditorInner.Key = TEXT("Doc.Demo.Report.EditorInner");
+			const int32 Id = XWDocs::Alter(*World, FCString::Atoi(*Args[1]), ParsePerson(*World, Args, 2), { Change }, FDocText(), EditorInner);
+			if (const FDocument* D = XWDocs::Find(*World, Id)) { LogDoc(*World, *D); } else { XW_DEV_LOG(TEXT("No such document")); }
+			return;
+		}
+		for (int32 I = FMath::Max(0, World->Documents.List.Num() - 10); I < World->Documents.List.Num(); ++I) { LogDoc(*World, World->Documents.List[I]); }
+	}
+
 	// --- XW.Errand（差事，第一版落地 L1b）---------------------------------------------
 	/** 不带参数 = 列出全部差事；start <种类> <队长> [队员…] = 派一桩；progress <Id> <进度> = 推进度；abandon <Id> = 放弃 */
 	void Errand(const TArray<FString>& Args)
@@ -3470,6 +3522,7 @@ namespace
 		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
 
 	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "Lists civilizations; with an index, shows its treasury, government, research, point pools, skill blueprints, cities, districts and projects. Usage: XW.Civ.Show [civ]", CivShow)
+	XW_DEV_COMMAND(GXWDevDoc, "XW.Doc", "Documents (L1c): no args = last 10; demo <person> <true> <stated> [True|Concealed|Deceived]; alter <id> <editor> <value>", Doc)
 	XW_DEV_COMMAND(GXWDevErrand, "XW.Errand", "Errands (L1b): no args = list; start <kind> <leader> [members...]; progress <id> <delta>; abandon <id>", Errand)
 	XW_DEV_COMMAND(GXWDevLedger, "XW.Ledger", "Holdings ledger (L1a): no args = audit; [civ] = that treasury and its last 20 entries", Ledger)
 	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "Adds yield to the treasury. Usage: XW.Yield.Add <yield> <amount> [civ]", YieldAdd)

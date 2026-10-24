@@ -7,6 +7,7 @@
 ```mermaid
 flowchart LR
   BASE_Data["数据与参数<br/>BASE.Data"]
+  BASE_Documents["文书<br/>BASE.Documents"]
   BASE_Effects["效果<br/>BASE.Effects"]
   BASE_Entity["实体表<br/>BASE.Entity"]
   BASE_Errands["差事<br/>BASE.Errands"]

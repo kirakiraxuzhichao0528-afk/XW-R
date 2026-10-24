@@ -525,3 +525,8 @@ Command.NotEnoughDivinity,国庫の神性が足りない
 Modifier.Entry,{Effect} {Value}
 Modifier.EntryIf,{Effect} {Value}（{Conds}）
 Mutation.Line,「{Name}」{Effects} · {Affixes}
+Doc.Demo.Report.Said,{Speaker}より奏上：本城は今年、国庫へ{Tribute}金貨を納めました。
+Doc.Demo.Report.Inner.True,数はありのまま、隠すことは何もない。
+Doc.Demo.Report.Inner.Concealed,本当は{Tribute}集まった。少なく報告して、残りは手元に置く。
+Doc.Demo.Report.Inner.Deceived,下からは{Tribute}と上がってきた。間違いないはずだ。
+Doc.Demo.Report.EditorInner,少し減らしておけ、上には分かるまい。

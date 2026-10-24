@@ -546,3 +546,8 @@ Command.NotEnoughDivinity,国库的神性不够
 Modifier.Entry,{Effect} {Value}
 Modifier.EntryIf,{Effect} {Value}（{Conds}）
 Mutation.Line,「{Name}」{Effects} · {Affixes}
+Doc.Demo.Report.Said,{Speaker}禀报：本城今年上交国库 {Tribute} 金币。
+Doc.Demo.Report.Inner.True,数目实打实，没什么好瞒的。
+Doc.Demo.Report.Inner.Concealed,其实收上来 {Tribute}，报少了，剩下的我留着。
+Doc.Demo.Report.Inner.Deceived,下面报上来是 {Tribute}，应该没错吧。
+Doc.Demo.Report.EditorInner,改小一点，上面不会知道。

@@ -83,6 +83,7 @@
 | [DRIVE.Replay](../2-Systems/DRIVE/重放.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.RuleAI](../2-Systems/DRIVE/规则兜底.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
 | [BASE.Data](../2-Systems/WORLD/数据与参数.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
+| [BASE.Documents](../2-Systems/WORLD/文书.md) | WORLD | 部分 | 保留 | — | — |  |
 | [BASE.Effects](../2-Systems/WORLD/效果.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/WORLD/实体表.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | — | — |  |

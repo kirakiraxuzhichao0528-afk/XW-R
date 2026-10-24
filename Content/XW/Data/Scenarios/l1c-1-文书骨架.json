@@ -1,0 +1,132 @@
+{
+ "Name": "l1c-1 文书骨架（第一版落地 L1c）：城主瞒报上交（实收 100、报 80），说出口的话是 80、心声里是 100、算不实；中途被小吏改成 60，改过的那份说出口的是 60、链回原件、心声仍是城主的（100），原件不受影响；城主被下面骗了（实收 100、他信 70），心声里是 70；如实的那份算如实；切到日语重新渲染还对得上数，最后切回中文",
+ "Systems": [
+  "BASE.Documents"
+ ],
+ "Civs": 1,
+ "Peace": true,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲臣",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲吏",
+   "Civ": 0,
+   "InCity": "甲城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "WriteDoc",
+   "Name": "瞒报",
+   "Speaker": "甲臣",
+   "True": 100,
+   "Stated": 80,
+   "Status": "Concealed",
+   "Said": "Doc.Demo.Report.Said",
+   "Inner": "Doc.Demo.Report.Inner"
+  },
+  {
+   "Check": "Doc",
+   "Name": "瞒报",
+   "Truthful": false,
+   "SaidHas": "80",
+   "InnerHas": "100"
+  },
+  {
+   "Do": "AlterDoc",
+   "Name": "改过",
+   "From": "瞒报",
+   "Editor": "甲吏",
+   "Stated": 60,
+   "EditorInner": "Doc.Demo.Report.EditorInner"
+  },
+  {
+   "Check": "Doc",
+   "Name": "改过",
+   "Truthful": false,
+   "SaidHas": "60",
+   "InnerHas": "100",
+   "Parent": "瞒报"
+  },
+  {
+   "Check": "Doc",
+   "Name": "瞒报",
+   "SaidHas": "80"
+  },
+  {
+   "Do": "WriteDoc",
+   "Name": "被骗",
+   "Speaker": "甲臣",
+   "True": 100,
+   "Stated": 70,
+   "Status": "Deceived",
+   "Said": "Doc.Demo.Report.Said",
+   "Inner": "Doc.Demo.Report.Inner"
+  },
+  {
+   "Check": "Doc",
+   "Name": "被骗",
+   "Truthful": false,
+   "SaidHas": "70",
+   "InnerHas": "70",
+   "InnerLacks": "100"
+  },
+  {
+   "Do": "WriteDoc",
+   "Name": "如实",
+   "Speaker": "甲臣",
+   "True": 90,
+   "Stated": 90,
+   "Said": "Doc.Demo.Report.Said",
+   "Inner": "Doc.Demo.Report.Inner"
+  },
+  {
+   "Check": "Doc",
+   "Name": "如实",
+   "Truthful": true,
+   "SaidHas": "90"
+  },
+  {
+   "Do": "Language",
+   "Culture": "ja"
+  },
+  {
+   "Check": "Doc",
+   "Name": "瞒报",
+   "SaidHas": "80",
+   "InnerHas": "100"
+  },
+  {
+   "Check": "Doc",
+   "Name": "改过",
+   "SaidHas": "60"
+  },
+  {
+   "Do": "Language",
+   "Culture": "zh-Hans"
+  }
+ ]
+}

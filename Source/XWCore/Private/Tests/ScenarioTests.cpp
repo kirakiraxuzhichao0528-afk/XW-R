@@ -4,6 +4,7 @@
 // 一小块铺平的地图 + 写死的人 + 一串动作与检查，对不上就报是哪个场景的第几步。加场景不用重新编译。
 // 格式见规格 12「场景测试」。
 
+#include "Core/XWText.h"
 #include "Misc/AutomationTest.h"
 #include "World/Governor.h"
 #include "World/CityYields.h"
@@ -1538,6 +1539,67 @@ namespace XWScenario
 			if (S.TryGetNumberField(TEXT("Rewards"), Rewards) && E->Rewards.Num() != Rewards) { Run.Fail(Index, FString::Printf(TEXT("rewards expected %d, got %d"), Rewards, E->Rewards.Num())); }
 			bool bEnded = false;
 			if (S.TryGetBoolField(TEXT("Ended"), bEnded) && bEnded != (E->Status != EErrandStatus::Active)) { Run.Fail(Index, FString::Printf(TEXT("ended expected %d, status %s"), bEnded ? 1 : 0, GetErrandStatusId(E->Status))); }
+			return true;
+		}
+		else if (Do == TEXT("WriteDoc"))
+		{
+			// 写文书（第一版落地 L1c）：{"Do":"WriteDoc","Name":"禀报","Speaker":"甲臣","True":100,"Stated":80,"Status":"Concealed","Said":"Doc.Demo.Report.Said","Inner":"Doc.Demo.Report.Inner"}
+			FDocument D;
+			D.Kind = TEXT("Scenario");
+			D.Speaker = FNetNode::Of(Run.Get(S.GetStringField(TEXT("Speaker"))));
+			FDocFact& F = D.Facts.AddDefaulted_GetRef();
+			F.Key = TEXT("Tribute");
+			F.TrueValue = (float)S.GetNumberField(TEXT("True"));
+			F.StatedValue = (float)S.GetNumberField(TEXT("Stated"));
+			FString Status;
+			if (S.TryGetStringField(TEXT("Status"), Status)) { for (int32 I = 0; I < (int32)EFactStatus::Num; ++I) { if (Status == GetFactStatusId((EFactStatus)I)) { F.Status = (EFactStatus)I; } } }
+			D.Said.Source = EWordingSource::Template;
+			D.Said.Key = FName(*S.GetStringField(TEXT("Said")));
+			D.Inner.Source = EWordingSource::Template;
+			D.Inner.Key = XWDocs::PickTemplateKey(D, *S.GetStringField(TEXT("Inner")));
+			Run.Marks.Add(TEXT("#Doc") + S.GetStringField(TEXT("Name")), (float)XWDocs::Write(Run.World, MoveTemp(D)));
+			return true;
+		}
+		else if (Do == TEXT("AlterDoc"))
+		{
+			// 改写（L1c）：{"Do":"AlterDoc","Name":"改过","From":"禀报","Editor":"甲吏","Stated":60,"EditorInner":"Doc.Demo.Report.EditorInner"}
+			const float* From = Run.Marks.Find(TEXT("#Doc") + S.GetStringField(TEXT("From")));
+			if (!From) { Run.Fail(Index, TEXT("no such document")); return true; }
+			FDocFact Change;
+			Change.Key = TEXT("Tribute");
+			Change.StatedValue = (float)S.GetNumberField(TEXT("Stated"));
+			FDocText EditorInner;
+			EditorInner.Source = EWordingSource::Template;
+			EditorInner.Key = FName(*S.GetStringField(TEXT("EditorInner")));
+			const int32 Id = XWDocs::Alter(Run.World, (int32)*From, Run.Get(S.GetStringField(TEXT("Editor"))), { Change }, FDocText(), EditorInner);
+			if (Id == INDEX_NONE) { Run.Fail(Index, TEXT("AlterDoc failed")); return true; }
+			Run.Marks.Add(TEXT("#Doc") + S.GetStringField(TEXT("Name")), (float)Id);
+			return true;
+		}
+		else if (Do == TEXT("Language"))
+		{
+			// 切语言（L1c 测文书按当前语言重新渲染）：{"Do":"Language","Culture":"ja"}；场景结束前切回来
+			XWText::SetLanguage(S.GetStringField(TEXT("Culture")));
+			return true;
+		}
+		else if (Check == TEXT("Doc"))
+		{
+			// 文书（L1c）：{"Check":"Doc","Name":"禀报","Truthful":false,"SaidHas":"80","InnerHas":"100","Parent":"禀报"}
+			const float* Id = Run.Marks.Find(TEXT("#Doc") + S.GetStringField(TEXT("Name")));
+			const FDocument* D = Id ? XWDocs::Find(Run.World, (int32)*Id) : nullptr;
+			if (!D) { Run.Fail(Index, TEXT("no such document")); return true; }
+			const FString Said = XWDocs::RenderSaid(Run.World, *D), Inner = XWDocs::RenderInner(Run.World, *D);
+			bool bTruthful = true;
+			if (S.TryGetBoolField(TEXT("Truthful"), bTruthful) && bTruthful != XWDocs::IsTruthful(*D)) { Run.Fail(Index, FString::Printf(TEXT("truthful expected %d"), bTruthful ? 1 : 0)); }
+			FString Want;
+			if (S.TryGetStringField(TEXT("SaidHas"), Want) && !Said.Contains(Want)) { Run.Fail(Index, FString::Printf(TEXT("said '%s' lacks '%s'"), *Said, *Want)); }
+			if (S.TryGetStringField(TEXT("InnerHas"), Want) && !Inner.Contains(Want)) { Run.Fail(Index, FString::Printf(TEXT("inner '%s' lacks '%s'"), *Inner, *Want)); }
+			if (S.TryGetStringField(TEXT("InnerLacks"), Want) && Inner.Contains(Want)) { Run.Fail(Index, FString::Printf(TEXT("inner '%s' should not have '%s'"), *Inner, *Want)); }
+			if (S.TryGetStringField(TEXT("Parent"), Want))
+			{
+				const float* P = Run.Marks.Find(TEXT("#Doc") + Want);
+				if (!P || D->Parent != (int32)*P) { Run.Fail(Index, FString::Printf(TEXT("parent expected %s"), *Want)); }
+			}
 			return true;
 		}
 		else if (Check == TEXT("LedgerAudit"))
