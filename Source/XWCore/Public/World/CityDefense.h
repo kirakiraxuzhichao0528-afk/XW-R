@@ -64,6 +64,9 @@ namespace XWCityDefense
 	 */
 	XWCORE_API bool ChangeOwner(FXWWorld& World, FCityHandle City, FCivilizationHandle NewOwner);
 
+	/** 玩家的犹格文明的城要易主、散伙时：主角与犹格的非凡者先出城（流亡，仍是犹格的人），凡人随城（第一版落地 L2d，用户定甲）。返回出了几个人 */
+	XWCORE_API int32 EvacuateLoyalists(FXWWorld& World, FCityHandle City);
+
 	/** 这个文明没有首都了：取剩下最早建的城当首都（同回合建的取先登记的）；城换主、散伙共用 */
 	XWCORE_API void PickCapital(FXWWorld& World, FCivilizationHandle Civ);
 

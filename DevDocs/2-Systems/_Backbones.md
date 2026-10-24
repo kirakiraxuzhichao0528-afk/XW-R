@@ -17,7 +17,7 @@
 | [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 32 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 26 | 13 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
-| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 11 | 0 | — |
+| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 12 | 0 | — |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 33 | 7 |
 
 ## 交叉表
@@ -40,7 +40,7 @@
 | [BASE.Documents](WORLD/文书.md) |  | 本身·读写 |  |  |  |  |  | 读 |  |  |  |
 | [BASE.Effects](WORLD/效果.md) |  |  | 本身·读写 | 读 |  |  |  |  |  |  | 读·旧 |
 | [BASE.Entity](WORLD/实体表.md) |  |  |  |  |  |  |  |  |  | 读 |  |
-| [BASE.Era](GROWTH/时代.md) |  |  |  | 本身·读写 |  | 读写 |  |  |  |  |  |
+| [BASE.Era](GROWTH/时代.md) |  |  |  | 本身·读写 |  | 读写 |  |  |  | 读 |  |
 | [BASE.Errands](WORLD/差事.md) |  |  | 读 |  | 本身·读写 | 写 | 读写 | 读写 |  |  |  |
 | [BASE.Hex](WORLD/六边形网格.md) |  |  |  |  |  |  |  |  |  |  | 本身·例外 |
 | [BASE.Items](ECON/道具.md) |  |  |  |  |  |  | 本身 |  |  |  |  |

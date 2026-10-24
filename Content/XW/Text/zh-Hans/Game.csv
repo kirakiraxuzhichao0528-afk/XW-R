@@ -146,6 +146,10 @@ Demo.WorkThis,耕这一格：{Yields}
 Demo.YogStartCapital,先选首都
 Demo.YogStartChild,先让亚当孕育第一人
 
+GameOver.CauseSlain,{Who}死在{Slayer}手里。
+GameOver.CauseOldAge,{Who}寿终。
+GameOver.CauseSacrifice,{Who}被献祭了。
+GameOver.CauseOther,{Who}死了。
 GameOver.Counts,晋升 {Promoted} 次 · 神迹通关 {Landmarks} 个 · 构筑神迹建成 {Wonders} 座
 GameOver.LastEvents,最后的大事
 GameOver.Load,读档
@@ -153,7 +157,7 @@ GameOver.Menu,回主菜单
 GameOver.NoEvents,没有记下什么大事
 GameOver.Stay,留下来看地图
 GameOver.TitleAwakening,阿撒托斯苏醒
-GameOver.TitleFallen,犹格文明覆灭
+GameOver.TitleDemise,灭亡结局
 GameOver.TurnLine,第 {Turn} 回合
 GameOver.TurnLineFounded,从第 {Founded} 回合建起「{City}」，到第 {Turn} 回合
 

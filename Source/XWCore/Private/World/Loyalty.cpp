@@ -233,6 +233,8 @@ namespace
 		const FString Name = City->Name;
 		const bool bWasCapital = City->bIsCapital;
 
+		XWCityDefense::EvacuateLoyalists(World, CityHandle);   // 犹格的城散伙：主角与非凡者先出城（L2d）
+		City = World.GetCities().Find(CityHandle);
 		const TArray<FPersonHandle> People = City->Citizens;
 		for (FPersonHandle H : People)
 		{

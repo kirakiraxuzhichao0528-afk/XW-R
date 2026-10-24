@@ -22,9 +22,18 @@ void XWGameOver::Build(const FXWWorld& World, FCivilizationHandle Viewer, bool b
 {
 	Out = FXWGameOverData();
 	Out.bValid = true;
-	const FStoryDef* Story = XWStory::FindStory(bAwakening ? TEXT("Notice.GameOver.Awakening") : TEXT("Notice.GameOver.YogFallen"));
-	Out.Title = Story && !Story->Title.IsEmpty() ? Story->Title : XWText::Str(bAwakening ? TEXT("GameOver.TitleAwakening") : TEXT("GameOver.TitleFallen"));
+	const FStoryDef* Story = XWStory::FindStory(bAwakening ? TEXT("Notice.GameOver.Awakening") : TEXT("Notice.GameOver.Demise"));
+	Out.Title = Story && !Story->Title.IsEmpty() ? Story->Title : XWText::Str(bAwakening ? TEXT("GameOver.TitleAwakening") : TEXT("GameOver.TitleDemise"));
 	Out.Message = Story && Story->Pages.Num() > 0 ? Story->Pages[0].Text : FString();
+	if (!bAwakening && !World.EndingWho.IsEmpty())   // 灭亡结局：主角怎么死的（L2d；按死因细分的结局剧情与本朝史在 L8a）
+	{
+		const FName Cause = World.EndingCause;
+		const FString Line = Cause == TEXT("Slain") ? XWText::Fmt(TEXT("GameOver.CauseSlain"), TEXT("Who"), FText::FromString(World.EndingWho), TEXT("Slayer"), FText::FromString(World.EndingSlayer))
+			: Cause == TEXT("OldAge") ? XWText::Fmt(TEXT("GameOver.CauseOldAge"), TEXT("Who"), FText::FromString(World.EndingWho))
+			: Cause == TEXT("Sacrifice") ? XWText::Fmt(TEXT("GameOver.CauseSacrifice"), TEXT("Who"), FText::FromString(World.EndingWho))
+			: XWText::Fmt(TEXT("GameOver.CauseOther"), TEXT("Who"), FText::FromString(World.EndingWho));
+		Out.Message = Out.Message.IsEmpty() ? Line : Line + TEXT("\n") + Out.Message;
+	}
 
 	// 坚持了几回合：本文明第一条「建城」到现在
 	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();

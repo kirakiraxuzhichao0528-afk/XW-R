@@ -347,7 +347,21 @@ namespace
 		if (Event.Kind == EWorldEventKind::EraChanged && FindYogCivilization(World).IsSet()) { OfferAdamChild(World, Event.Count); }
 	}
 
-	FXWEventListenerRegistrar GYogListener(&YogOnEvent, nullptr);
+	/** 主角死了：灭亡结局（第一版落地 L2d，用户定；城丢光、人散了都不算）。死因细分与本朝史在 L8a */
+	void YogOnDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Dead);
+		if (!Person || !Person->bProtagonist || World.bGameOver) { return; }
+		const FPerson* Killer = World.GetEntities().FindPerson(Slayer);
+		World.bGameOver = true;
+		World.EndingWho = Person->Name;
+		World.EndingSlayer = Killer ? Killer->Name : FString();
+		World.EndingCause = !Cause.IsNone() ? Cause : Killer ? FName(TEXT("Slain")) : FName(TEXT("Other"));
+		UE_LOG(LogTemp, Display, TEXT("[XW] The protagonist %s died (%s%s%s); game over"), *Person->Name, *World.EndingCause.ToString(),
+			Killer ? TEXT(", by ") : TEXT(""), Killer ? *Killer->Name : TEXT(""));
+	}
+
+	FXWEventListenerRegistrar GYogListener(&YogOnEvent, nullptr, &YogOnDeath);
 }
 
 } // namespace XWYogStart

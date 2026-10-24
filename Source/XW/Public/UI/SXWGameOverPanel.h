@@ -13,7 +13,7 @@ class FXWWorld;
 struct FXWGameOverData
 {
 	bool bValid = false;
-	/** 标题与犹格的一句话（剧情表 `Notice.GameOver.YogFallen` / `Notice.GameOver.Awakening`） */
+	/** 标题与犹格的一句话（剧情表 `Notice.GameOver.Demise` / `Notice.GameOver.Awakening`） */
 	FString Title;
 	FString Message;
 	/** 「从第 a 回合建起『门扉』，到第 b 回合」 */

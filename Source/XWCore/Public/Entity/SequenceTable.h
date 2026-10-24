@@ -84,6 +84,8 @@ XWCORE_API int32 GetSequencePromoteServeTurns(ESequenceRank Rank);
 /** 构筑术式槽几格（凡人 0；主教的神赐槽另算，3c） */
 XWCORE_API int32 GetSequenceConstructSlots(ESequenceRank Rank);
 XWCORE_API const TCHAR* GetSequenceRankId(ESequenceRank Rank);   // 英文 Id（日语版 T-1a）
+/** 世界上有 `Era.EntryCount` 个人升到这一阶就进入的时代（时代 Id；空 = 不开时代；第一版落地 L2d，原时代表 EntryRank） */
+XWCORE_API FName GetSequenceOpensEra(ESequenceRank Rank);
 
 /**
  * 人在地图上的移动力：按**有效敏捷**算出 1~5（重做落地 3b 起不再夹进序列范围，用户定），会飞的再加 FlyingBonus。

@@ -182,6 +182,10 @@ Demo.WorkStarted,{Name}：耕作を始めた
 Demo.WorkThis,このマスを耕す：{Yields}
 Demo.YogStartCapital,まず首都を選ぶ
 Demo.YogStartChild,まずアダムに最初の一人を産ませる
+GameOver.CauseSlain,{Who}は{Slayer}の手にかかって死んだ。
+GameOver.CauseOldAge,{Who}は天寿を全うした。
+GameOver.CauseSacrifice,{Who}は生贄に捧げられた。
+GameOver.CauseOther,{Who}は死んだ。
 GameOver.Counts,昇格 {Promoted} 回 · 神跡踏破 {Landmarks} 箇所 · 構築神跡 {Wonders} 基
 GameOver.LastEvents,最後の出来事
 GameOver.Load,ロード
@@ -189,7 +193,7 @@ GameOver.Menu,メインメニューへ
 GameOver.NoEvents,記録された出来事はない
 GameOver.Stay,残って地図を見る
 GameOver.TitleAwakening,アザトースの目覚め
-GameOver.TitleFallen,ヨグの文明は滅んだ
+GameOver.TitleDemise,滅亡の結末
 GameOver.TurnLine,第 {Turn} ターン
 GameOver.TurnLineFounded,第 {Founded} ターンに「{City}」を築き、第 {Turn} ターンまで
 GameUI.TurnHintEvents,Enter / → 次のイベント　·　Esc メニュー

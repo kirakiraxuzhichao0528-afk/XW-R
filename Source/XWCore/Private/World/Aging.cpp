@@ -61,7 +61,7 @@ int32 Tick(FXWWorld& World)
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s died of old age (age %d, lifespan %.0f)"), *Person->Name, Person->Age, GetLifespan(World, H, *Person));
 		}
-		World.KillPerson(H);
+		World.KillPerson(H, FPersonHandle(), TEXT("OldAge"));   // 死因给死亡通知（灭亡结局读，L2d）
 	}
 	return Dying.Num();
 }

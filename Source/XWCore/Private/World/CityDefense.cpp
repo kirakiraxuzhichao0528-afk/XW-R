@@ -222,12 +222,32 @@ bool IsSurrounded(const FXWWorld& World, FCityHandle CityHandle)
 	return Standable > 0;
 }
 
+int32 EvacuateLoyalists(FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || !World.IsPlayerControlled(City->Civilization)) { return 0; }
+	const FCivilizationHandle Civ = City->Civilization;
+	const TArray<FPersonHandle> People = City->Citizens;   // 名单序 —— 确定性
+	int32 Left = 0;
+	for (FPersonHandle H : People)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || P->IsMonster() || P->Civilization != Civ || (!P->bProtagonist && P->Rank == ESequenceRank::Mortal)) { continue; }
+		if (World.LeaveCity(H) == ECityPassResult::Ok) { ++Left; }   // 出不了城的（周围站满了）留下，随城走
+		else { UE_LOG(LogTemp, Warning, TEXT("[XW] %s could not leave %s before it changed hands"), *P->Name, *City->Name); }
+	}
+	return Left;
+}
+
 bool ChangeOwner(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner)
 {
 	FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner || !World.GetEntities().FindCivilization(NewOwner)) { return false; }
 	const FCivilizationHandle OldOwner = City->Civilization;
 	const bool bWasCapital = City->bIsCapital;
+
+	EvacuateLoyalists(World, CityHandle);   // 犹格丢城：主角与犹格的非凡者先出城流亡，不跟着城走（L2d）
+	City = World.GetCities().Find(CityHandle);
 
 	// 市民跟着换文明：漏了的话「人属于甲、却在乙的城里」，按文明分组的统计（产出、守恒、认知）两边都算错且不报错
 	const TArray<FPersonHandle> People = City->Citizens;

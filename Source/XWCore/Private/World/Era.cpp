@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Era.h"
+#include "Core/XWParams.h"
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
@@ -46,7 +47,7 @@ namespace
 
 	void EraLoad(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Era"), TEXT("EntryRank"), TEXT("BarrierFalls"), TEXT("AppeasementTierWeights"), TEXT("MonsterTierWeights") };
+		static const TArray<FString> Required = { TEXT("Era"), TEXT("BarrierFalls"), TEXT("AppeasementTierWeights"), TEXT("MonsterTierWeights") };
 		FXWCsvTable T;
 		XWData::LoadCsv(EraFile, Required, T, OutErrors);
 		// 「A | B | C」读成权重数组，个数要对、不能为负、不能全是 0（第 4 步 4d-3）
@@ -72,20 +73,17 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FEraRow R;
 			XWData::ParseEnumCell(T, Row, TEXT("Era"), &GetEraId, R.Era, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("EntryRank"), &GetSequenceRankId, R.EntryRank, OutErrors, true, ESequenceRank::Num);
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("BarrierFalls")), R.bBarrierFalls, OutErrors);
 			ParseWeights(Row, TEXT("AppeasementTierWeights"), 6, R.AppeasementTierWeights);
 			ParseWeights(Row, TEXT("MonsterTierWeights"), 3, R.MonsterTierWeights);
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen[(int32)R.Era]) { OutErrors.Add(T.Where(Row, TEXT("Era")) + TEXT(" duplicated")); continue; }
-			if ((R.Era == EEra::Ancient) != (R.EntryRank == ESequenceRank::Num)) { OutErrors.Add(T.Where(Row, TEXT("EntryRank")) + TEXT(" must be empty for Ancient only")); continue; }
 			Seen[(int32)R.Era] = true;
 			Out[(int32)R.Era] = R;
 		}
 		for (int32 E = 0; E < (int32)EEra::Num; ++E)
 		{
 			if (!Seen[E]) { OutErrors.Add(FString(EraFile) + TEXT(": missing era ") + GetEraId((EEra)E)); }
-			else if (E > 0 && Seen[E - 1] && Out[E].EntryRank <= Out[E - 1].EntryRank && E > 1) { OutErrors.Add(FString(EraFile) + TEXT(": EntryRank must rise era by era at ") + GetEraId((EEra)E)); }
 		}
 		EraRows() = MoveTemp(Out);
 		EraLoaded() = true;
@@ -93,14 +91,53 @@ namespace
 
 	FXWDataTableRegistrar GEraTable(TEXT("Eras"), [](TArray<FString>& OutErrors) { EraLoad(OutErrors); });
 
-	/** 有人晋升：升到的那一阶够进哪个时代就进（一次可以跨好几个，按顺序进） */
+	/** 跨表校验：序列表的 OpensEra 是时代 Id；远古以外每个时代正好一阶打开，越往后的时代阶越高（L2d） */
+	struct FEraOpensCheckRegistrar
+	{
+		FEraOpensCheckRegistrar()
+		{
+			XWData::RegisterCheck(TEXT("Sequences OpensEra"), [](TArray<FString>& OutErrors)
+			{
+				int32 Count[(int32)EEra::Num] = {};
+				for (int32 R = 0; R < (int32)ESequenceRank::Num; ++R)
+				{
+					const FName Id = GetSequenceOpensEra((ESequenceRank)R);
+					if (Id.IsNone()) { continue; }
+					int32 Found = INDEX_NONE;
+					for (int32 E = 0; E < (int32)EEra::Num; ++E) { if (Id == FName(GetEraId((EEra)E))) { Found = E; } }
+					if (Found <= 0) { OutErrors.Add(FString::Printf(TEXT("Sequences.csv %s OpensEra \"%s\" is not an era after Ancient"), GetSequenceRankId((ESequenceRank)R), *Id.ToString())); continue; }
+					++Count[Found];
+				}
+				ESequenceRank Last = ESequenceRank::Mortal;
+				for (int32 E = 1; E < (int32)EEra::Num; ++E)
+				{
+					if (Count[E] != 1) { OutErrors.Add(FString::Printf(TEXT("Sequences.csv: era %s must be opened by exactly one rank (OpensEra), got %d"), GetEraId((EEra)E), Count[E])); continue; }
+					const ESequenceRank Rank = GetEntryRank((EEra)E);
+					if (Rank <= Last) { OutErrors.Add(FString::Printf(TEXT("Sequences.csv: the rank opening %s must be higher than the one opening the era before"), GetEraId((EEra)E))); }
+					Last = Rank;
+				}
+			});
+		}
+	} GEraOpensCheck;
+
+	/**
+	 * 有人晋升（第一版落地 L2d，用户定）：升到的阶够哪几个时代，就把他记进那几个时代「已经升到的人」（累计，死了也算）；
+	 * 下一个时代凑满 `Era.EntryCount` 个就进入，一次可以跨好几个，按顺序进；带进来的是凑满的那个人
+	 */
 	void EraOnEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
-		if (Event.Kind != EWorldEventKind::Promoted) { return; }
+		if (Event.Kind != EWorldEventKind::Promoted || !Event.Person.IsSet()) { return; }
 		const ESequenceRank Rank = (ESequenceRank)Event.Count;
 		for (int32 E = (int32)World.Era.Current + 1; E < (int32)EEra::Num; ++E)
 		{
-			if (Rank < GetRow((EEra)E).EntryRank) { break; }
+			const ESequenceRank Need = GetEntryRank((EEra)E);
+			if (Need == ESequenceRank::Num || Rank < Need) { continue; }
+			World.Era.Reached[E].AddUnique(Event.Person);
+		}
+		const int32 Enough = FMath::Max(1, XWParams::Get<FEraParams>().EntryCount);
+		for (int32 E = (int32)World.Era.Current + 1; E < (int32)EEra::Num; ++E)
+		{
+			if (World.Era.Reached[E].Num() < Enough) { break; }
 			Enter(World, (EEra)E, Event.Person);
 		}
 	}
@@ -124,6 +161,17 @@ const FEraRow& GetRow(EEra Era)
 	}
 	const TArray<FEraRow>& Rows = EraRows();
 	return Rows.IsValidIndex((int32)Era) ? Rows[(int32)Era] : Fallback;
+}
+
+ESequenceRank GetEntryRank(EEra Era)
+{
+	if (Era == EEra::Ancient || Era >= EEra::Num) { return ESequenceRank::Num; }
+	const FName Id(GetEraId(Era));
+	for (int32 R = 0; R < (int32)ESequenceRank::Num; ++R)
+	{
+		if (GetSequenceOpensEra((ESequenceRank)R) == Id) { return (ESequenceRank)R; }
+	}
+	return ESequenceRank::Num;
 }
 
 const FEraRow& GetCurrentRow(const FXWWorld& World)

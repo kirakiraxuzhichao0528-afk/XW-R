@@ -281,7 +281,7 @@ void RunSimulation(const TArray<FString>& Args)
 			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Turn %d schedule did not finish; rules not caught up"), World.GetCurrentTurn()); }
 		}
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
-		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the Yog civilization fell, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
+		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the protagonist died, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
 	}
 
 	// --- ⭐⭐ 读数 ---

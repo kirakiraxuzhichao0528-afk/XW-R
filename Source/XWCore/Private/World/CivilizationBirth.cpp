@@ -169,11 +169,7 @@ bool DisbandCivilization(FCivilizationHandle Civ, FXWWorld& World)
 		}
 	}
 
-	if (World.IsPlayerControlled(Civ))   // 玩家操控的犹格文明覆灭：游戏结束（A-2）
-	{
-		World.bGameOver = true;
-		UE_LOG(LogTemp, Display, TEXT("[XW] Yog civilization %s has no people left; game over"), *Name);
-	}
+	// 犹格文明人死完不再直接结束游戏：主角死了才是灭亡结局（第一版落地 L2d，听死亡通知在 `YogStart`）
 	const bool bRemoved = World.GetEntities().RemoveCivilization(Civ);
 
 	UE_LOG(LogTemp, Log,
@@ -1104,6 +1100,9 @@ int32 TickCivilizationBirth(FXWWorld& World)
 			// ⚠️ 人也死光了的交给 ② 处理 —— ⭐ 那条路要走死亡的账
 			if (Read->People.Num() == 0) { continue; }
 
+			// 第一版落地 L2d（用户定）：玩家的犹格文明丢光了城不解散——主角带着非凡者在城外流亡，可以再建城、夺城；主角死了才是灭亡结局
+			if (World.IsPlayerControlled(Civ)) { continue; }
+
 			const FString CivName = Read->Name;
 			const FGodHandle GodHandle = World.FindGodOf(Civ);
 
@@ -1140,11 +1139,6 @@ int32 TickCivilizationBirth(FXWWorld& World)
 			//    指向它的悬挂条目 —— ⭐ `OnCivilizationLost` 两边一起清。
 			World.GetGods().OnCivilizationLost(Civ);
 
-			if (World.IsPlayerControlled(Civ))   // 玩家操控的犹格文明唯一的城没了：游戏结束（A-2）
-			{
-				World.bGameOver = true;
-				UE_LOG(LogTemp, Display, TEXT("[XW] Yog civilization %s lost its only city; game over"), *CivName);
-			}
 			World.GetEntities().RemoveCivilization(Civ);
 
 			UE_LOG(LogTemp, Log,
