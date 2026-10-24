@@ -1,0 +1,53 @@
+{
+ "Name": "l2a5-2 哨堡与同类相邻（第一版落地 L2a-5b）：甲城北边的哨堡挡人——交战的乙兵走进它相邻的格当回合停下（控制区），甲自己的人不挡，隔两格不挡，被破坏了不挡；站在东边哨堡上的人挨同一个人打，伤害是平地上的 85%。三块麦田连成一排，中间那块 +1 食物（每 2 个同类相邻加一次），两头不加；被破坏的不算；神的特色（火耕田替换麦田）算同类",
+ "Systems": ["LAND.Improvements", "BASE.Movement", "BASE.Combat", "LAND.Yields"],
+ "Civs": 2,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "守堡", "Civ": 0, "Tile": [ 11, 10 ], "Divinity": 100, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
+  { "Id": "守平", "Civ": 0, "Tile": [ 9, 10 ], "Divinity": 100, "Attr": { "Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10 } },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "攻", "Civ": 1, "Tile": [ 10, 6 ], "Divinity": 100, "Attr": { "Strength": 15, "Endurance": 15, "Intelligence": 15, "Agility": 15 } }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Terrain", "Tile": [ 11, 10 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 9, 10 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 10, 9 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 10, 8 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 10, 7 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 10, 6 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Improve", "Tile": [ 11, 10 ], "Improvement": "Outpost" },
+  { "Do": "Improve", "Tile": [ 10, 9 ], "Improvement": "Outpost" },
+
+  { "Check": "ZOC", "Who": "攻", "Tile": [ 10, 8 ], "Is": true },
+  { "Check": "ZOC", "Who": "攻", "Tile": [ 10, 7 ], "Is": false },
+  { "Check": "ZOC", "Who": "守平", "Tile": [ 10, 8 ], "Is": false },
+  { "Do": "Move", "Who": "攻", "Tile": [ 10, 8 ] },
+  { "Check": "Movement", "Who": "攻", "Value": 0 },
+  { "Do": "Pillage", "Tile": [ 10, 9 ] },
+  { "Check": "ZOC", "Who": "攻", "Tile": [ 10, 8 ], "Is": false },
+
+  { "Check": "HitVs", "Who": "攻", "Target": "守堡", "Other": "守平", "Ratio": 0.85 },
+
+  { "Do": "Terrain", "Tile": [ 20, 5 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 21, 5 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 22, 5 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Improve", "Tile": [ 20, 5 ], "Improvement": "Farm" },
+  { "Do": "Improve", "Tile": [ 21, 5 ], "Improvement": "Farm" },
+  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 4 },
+  { "Do": "Improve", "Tile": [ 22, 5 ], "Improvement": "Farm" },
+  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 5 },
+  { "Check": "TileYield", "Tile": [ 20, 5 ], "Yield": "Food", "Is": 4 },
+  { "Do": "Pillage", "Tile": [ 22, 5 ] },
+  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 4 },
+  { "Do": "Improve", "Tile": [ 22, 5 ], "Improvement": "BurnField" },
+  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 5 },
+  { "Check": "Conservation" }
+ ]
+}

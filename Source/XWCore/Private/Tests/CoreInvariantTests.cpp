@@ -637,7 +637,7 @@ bool FXWCoreNewbornIsBlankTest::RunTest(const FString& Parameters)
 // ---------------------------------------------------------------------------
 /**
  * ⭐ 用户 2026-09-19：性别 1:1、开局都是 16 岁、
- *   身高 150~200 集中 165~180、体重同理、性别影响身高体重分布。
+ *   身高 150~200 集中 165~180、体重在模板的 BMI 档 × 身高档推出的范围里、性别影响身高体重分布。
  *
  * ⚠️ 这里验的是**设计参数本身**，参数改了就改期望值。
  */
@@ -659,7 +659,24 @@ bool FXWCoreBodyTest::RunTest(const FString& Parameters)
 	constexpr int32 Samples = 40000;
 	FRandomStream Stream(20260919);
 
-	int32 Female = 0, In165to180 = 0, OutOfHeight = 0, OutOfWeight = 0, WrongAge = 0;
+	int32 Female = 0, In165to180 = 0, OutOfHeight = 0, OutOfWeight = 0, OutOfBmi = 0, WrongAge = 0;
+
+	// 体重 = BMI × 身高²：范围从模板里按性别推，不写死（第一版落地 L2a-7，2026-10-25 用户定）
+	auto BandRange = [](const FRollDistribution& D, float& OutMin, float& OutMax)
+	{
+		OutMin = TNumericLimits<float>::Max();
+		OutMax = TNumericLimits<float>::Lowest();
+		for (const FRollBand& B : D.Bands) { OutMin = FMath::Min(OutMin, B.Min); OutMax = FMath::Max(OutMax, B.Max); }
+	};
+	float WeightMin[(int32)EGender::Num], WeightMax[(int32)EGender::Num], BmiMin[(int32)EGender::Num], BmiMax[(int32)EGender::Num];
+	for (int32 G = 0; G < (int32)EGender::Num; ++G)
+	{
+		float HMin, HMax;
+		BandRange(Template.Height[G], HMin, HMax);
+		BandRange(Template.Bmi[G], BmiMin[G], BmiMax[G]);
+		WeightMin[G] = FMath::RoundToFloat(BmiMin[G] * HMin * HMin / 10000.0f);
+		WeightMax[G] = FMath::RoundToFloat(BmiMax[G] * HMax * HMax / 10000.0f);
+	}
 
 	for (int32 Index = 0; Index < Samples; ++Index)
 	{
@@ -670,7 +687,12 @@ bool FXWCoreBodyTest::RunTest(const FString& Parameters)
 
 		// ⚠️ 全体人口的范围：男女两套合起来 150~200
 		if (P.Height < 150.0f || P.Height > 200.0f) { ++OutOfHeight; }
-		if (P.Weight < 40.0f  || P.Weight > 120.0f) { ++OutOfWeight; }
+		const int32 G = (int32)P.Gender;
+		if (P.Weight < WeightMin[G] || P.Weight > WeightMax[G]) { ++OutOfWeight; }
+		const float HeightM = P.Height / 100.0f;
+		const float Tolerance = 0.5f / (HeightM * HeightM);   // 体重取整带来的误差
+		const float Bmi = P.Weight / (HeightM * HeightM);
+		if (Bmi < BmiMin[G] - Tolerance || Bmi > BmiMax[G] + Tolerance) { ++OutOfBmi; }
 
 		if (P.Height >= 165.0f && P.Height <= 180.0f) { ++In165to180; }
 	}
@@ -678,8 +700,9 @@ bool FXWCoreBodyTest::RunTest(const FString& Parameters)
 	// ⭐⭐ 越界一个都不该有 —— ⚠️ 这比比例更硬
 	TestEqual(FString::Printf(TEXT("height within [150, 200] (%d out)"),
 		OutOfHeight), OutOfHeight, 0);
-	TestEqual(FString::Printf(TEXT("weight within [40, 120] (%d out)"),
-		OutOfWeight), OutOfWeight, 0);
+	TestEqual(FString::Printf(TEXT("weight within the template's BMI x height range (male [%.0f, %.0f], female [%.0f, %.0f]; %d out)"),
+		WeightMin[(int32)EGender::Male], WeightMax[(int32)EGender::Male], WeightMin[(int32)EGender::Female], WeightMax[(int32)EGender::Female], OutOfWeight), OutOfWeight, 0);
+	TestEqual(FString::Printf(TEXT("BMI within the template's bands (%d out)"), OutOfBmi), OutOfBmi, 0);
 	TestEqual(FString::Printf(TEXT("everyone at start is 16 (%d are not)"), WrongAge),
 		WrongAge, 0);
 

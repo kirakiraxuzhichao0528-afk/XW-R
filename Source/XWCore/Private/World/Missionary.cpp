@@ -340,9 +340,26 @@ int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From)
 	return FMath::Max(0, World.FaithParams.PassiveRadius + FMath::RoundToInt(Bonus));
 }
 
+/** 一年几回合（信仰的力量按年写，按回合摊；第一版落地 L2a-7） */
+static float MissionTurnsPerYear(const FXWWorld& World)
+{
+	return (float)FMath::Max(1, World.AgingParams.TurnsPerYear);
+}
+
+/** 几年换成回合：向上取整，至少 1 */
+static int32 MissionYearsToTurns(const FXWWorld& World, float Years)
+{
+	return FMath::Max(1, FMath::CeilToInt(Years * MissionTurnsPerYear(World) - KINDA_SMALL_NUMBER));
+}
+
+int32 GetUnrestTurns(const FXWWorld& World)
+{
+	return MissionYearsToTurns(World, World.FaithParams.UnrestYears);
+}
+
 float GetPassiveGain(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight)
 {
-	float Gain = Weight * World.FaithParams.PassiveFaithPerWeight;
+	float Gain = Weight * World.FaithParams.PassiveFaithPerYear / MissionTurnsPerYear(World);
 	const FCity* City = World.GetCities().Find(Target);
 	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
 	if (Civ && Civ->PrimaryGod == God)   // 教义 · 蜕：本国城里本国神涨得快（5c）
@@ -356,7 +373,7 @@ int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	const float Delta = P ? XWModifiers::Apply(World, FModifierTarget::OfCiv(P->Civilization), TEXT("MissionTurns"), 0.0f) : 0.0f;   // 教义 · 火种（5c）
-	return FMath::Max(1, World.FaithParams.MissionTurns + FMath::RoundToInt(Delta));
+	return FMath::Max(1, MissionYearsToTurns(World, World.FaithParams.MissionYears) + FMath::RoundToInt(Delta));
 }
 
 int32 TickPassiveSpread(FXWWorld& World)
@@ -452,7 +469,7 @@ int32 TickConversion(FXWWorld& World)
 		}
 		if (!HolySite) { continue; }
 
-		const float PerTurn = World.FaithParams.ConversionFaithPerTurn;
+		const float PerTurn = World.FaithParams.ConversionFaithPerYear / MissionTurnsPerYear(World);
 		const TArray<FPersonHandle> Specialists = HolySite->Specialists;   // 名单序 —— 确定性
 		for (FPersonHandle Specialist : Specialists)
 		{
@@ -513,7 +530,7 @@ void TickUnrest(FXWWorld& World)
 			if (!bForeign) { continue; }
 			City->UnrestGod = Majority;
 			City->UnrestTurn = Turn;
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s majority faith changed; faith unrest begins (purge or migrate can be ordered within %d turns)"), *City->Name, World.FaithParams.UnrestTurns);
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s majority faith changed; faith unrest begins (purge or migrate can be ordered within %d turns)"), *City->Name, GetUnrestTurns(World));
 			NoteUnrest(World, H, EWorldEventKind::UnrestStarted, Majority);
 			continue;
 		}
@@ -530,7 +547,7 @@ void TickUnrest(FXWWorld& World)
 			City->UnrestTurn = Turn;
 			continue;
 		}
-		if (Turn - City->UnrestTurn >= FMath::Max(1, World.FaithParams.UnrestTurns) && !World.IsPlayerControlled(City->Civilization))   // 犹格的城不到期（B-b）
+		if (Turn - City->UnrestTurn >= GetUnrestTurns(World) && !World.IsPlayerControlled(City->Civilization))   // 犹格的城不到期（B-b）
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s faith unrest expired without an order; migrating"), *City->Name);
 			Migrate(World, H);

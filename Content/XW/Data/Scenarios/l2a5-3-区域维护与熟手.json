@@ -1,0 +1,50 @@
+{
+ "Name": "l2a5-3 区域维护费与熟手缩短项目（第一版落地 L2a-5a、5c、5d）：每个专业区域每回合 1 金维护（王庭不收），楼的维护照旧另算；角斗场能建比武场、沙地斗场；秘藏神启表里 5 回合，祈祷祭坛岗位上有 1 位熟手祭者少 1 回合（4），大圣堂的岗位再加 2 位熟手到 2 回合（正好碰到下限）；不是熟手的在岗不算。「最少 2 回合」这里测不到（岗位凑不出 4 位熟手）",
+ "Systems": ["LAND.Districts", "LAND.Production", "LAND.Posts"],
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.TempleFire", "Star.FeastAndGames", "Star.ThroneHall" ] } ],
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "祭1", "Civ": 0, "InCity": "甲城" },
+  { "Id": "祭2", "Civ": 0, "InCity": "甲城" },
+  { "Id": "祭3", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Terrain", "Tile": [ 10, 11 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 9, 10 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Do": "Terrain", "Tile": [ 12, 10 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
+  { "Check": "GoldMaintenance", "City": "甲城", "Is": 0 },
+  { "Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [ 10, 11 ] },
+  { "Check": "GoldMaintenance", "City": "甲城", "Is": 1 },
+  { "Do": "Building", "City": "甲城", "Building": "Shrine" },
+  { "Check": "GoldMaintenance", "City": "甲城", "Is": 2 },
+  { "Do": "District", "City": "甲城", "Type": "GovernmentPlaza", "Tile": [ 9, 10 ] },
+  { "Check": "GoldMaintenance", "City": "甲城", "Is": 2 },
+  { "Do": "District", "City": "甲城", "Type": "Arena", "Tile": [ 12, 10 ] },
+  { "Check": "GoldMaintenance", "City": "甲城", "Is": 3 },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "TourneyGround", "Tile": [ 12, 10 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "SandArena", "Tile": [ 12, 10 ], "DryRun": true },
+
+  { "Check": "ProjectTurns", "City": "甲城", "Project": "HiddenOracle", "Is": 5 },
+  { "Do": "Cmd", "Who": "祭1", "Verb": "Specialist", "City": "甲城", "Tile": [ 10, 11 ] },
+  { "Check": "ProjectTurns", "City": "甲城", "Project": "HiddenOracle", "Is": 5 },
+  { "Do": "Proficiency", "Who": "祭1", "Craft": "Craft.Rite", "Add": 10 },
+  { "Check": "ProjectTurns", "City": "甲城", "Project": "HiddenOracle", "Is": 4 },
+  { "Check": "ProjectTurns", "City": "甲城", "Project": "SkillResearch", "Is": 5 },
+  { "Do": "Building", "City": "甲城", "Building": "GrandTemple" },
+  { "Do": "Cmd", "Who": "祭2", "Verb": "Specialist", "City": "甲城", "Tile": [ 10, 11 ] },
+  { "Do": "Cmd", "Who": "祭3", "Verb": "Specialist", "City": "甲城", "Tile": [ 10, 11 ] },
+  { "Do": "Proficiency", "Who": "祭2", "Craft": "Craft.Rite", "Add": 10 },
+  { "Do": "Proficiency", "Who": "祭3", "Craft": "Craft.Rite", "Add": 10 },
+  { "Check": "ProjectTurns", "City": "甲城", "Project": "HiddenOracle", "Is": 2 },
+  { "Check": "Conservation" }
+ ]
+}

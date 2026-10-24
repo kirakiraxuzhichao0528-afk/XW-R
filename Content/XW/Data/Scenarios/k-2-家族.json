@@ -102,10 +102,8 @@
    "None": true
   },
   {
-   "Do": "EndTurn"
-  },
-  {
-   "Do": "EndTurn"
+   "Do": "EndTurn",
+   "Times": 4
   },
   {
    "Check": "Family",

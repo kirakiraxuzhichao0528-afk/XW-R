@@ -1395,14 +1395,14 @@ namespace
 	void PreachCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Preach <person> <city> (stand next to another civ's city; %d turns, moving, attacking or entering battle interrupts)"), 3); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Preach <person> <city> (stand next to another civ's city; takes Faith.MissionYears converted to turns; moving, attacking or entering battle interrupts)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		if (!Who.IsSet()) { return; }
 		const FCityHandle CityHandle = ParseCity(World, Args, 1);
 		if (!CityHandle.IsSet()) { return; }
 		const EPreachResult Result = XWMissionary::Start(World, Who, CityHandle);
-		XW_DEV_LOG(TEXT("Preach: %s | preach %.1f, %d turns"), GetPreachResultName(Result), XWMissionary::GetPreach(World, Who), World.FaithParams.MissionTurns);
+		XW_DEV_LOG(TEXT("Preach: %s | preach %.1f, %d turns"), GetPreachResultName(Result), XWMissionary::GetPreach(World, Who), XWMissionary::GetMissionTurns(World, Who));
 		Mode->RefreshViewForDev();
 	}
 

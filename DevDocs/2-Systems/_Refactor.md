@@ -21,7 +21,7 @@
 - [LAND.Government](COURT/政体.md) 政体 · 部分 · 等 第一版落地 L3d
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑 · 等 第一版落地 L5d
 - [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 第一版落地 L4
-- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L2a
+- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L3c
 - [YOG.CivBirth](GODS/文明诞生.md) 文明诞生 · 在跑 · 等 第一版落地 L5c
 - [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
 - [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑 · 等 第一版落地 L5a

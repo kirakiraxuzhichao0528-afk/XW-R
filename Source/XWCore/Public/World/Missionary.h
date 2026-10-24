@@ -24,8 +24,8 @@ struct FFaithParams
 	/** 布道 = 有效智力 × 这个倍率（社会树加成以后再接）；一次传教给城里每个不信这位神的人加这么多信仰度（再除以各自的抵御，5c） */
 	float PreachMultiplier;
 
-	/** 传教要几回合（e-b） */
-	int32 MissionTurns;
+	/** 传教要几年（换成回合按 `Aging.TurnsPerYear`，向上取整；第一版落地 L2a-7 由「3 回合」改成按年写，用户定） */
+	float MissionYears;
 
 	// --- 被动传播（e-c）---
 
@@ -37,16 +37,16 @@ struct FFaithParams
 	float PassiveWeightHolyCity;
 	/** 两城之间每条商路再加多少 */
 	float PassiveWeightPerTradeRoute;
-	/** 每回合每点压力给城里不信这位神的人加多少信仰度（5c 用户定 1，占位） */
-	float PassiveFaithPerWeight;
+	/** 每年每点压力给城里不信这位神的人加多少信仰度（每回合 = 这个 ÷ `Aging.TurnsPerYear`；L2a-7 由「每回合 1」改成按年写） */
+	float PassiveFaithPerYear;
 	/** 认同牵引（1h，5c 改成乘在加的点数上）：×（1 + 这个 × 对那位神所在文明的认同 ÷ 100） */
 	float PassiveIdentityPull;
 
-	/** 皈依神启（1h）：没信仰的圣地专家每回合对本国主神的信仰度加多少 */
-	float ConversionFaithPerTurn;
+	/** 皈依神启（1h）：没信仰的圣地专家每年对本国主神的信仰度加多少（每回合 = 这个 ÷ `Aging.TurnsPerYear`；L2a-7 按年写） */
+	float ConversionFaithPerYear;
 
-	/** 信仰动荡几回合没下令就按迁徙（e-d）；犹格文明的城不设到期（玩家介入 B-b） */
-	int32 UnrestTurns;
+	/** 信仰动荡几年没下令就按迁徙（e-d；换成回合向上取整，L2a-7 按年写）；犹格文明的城不设到期（玩家介入 B-b） */
+	float UnrestYears;
 
 	/** 犹格文明的城信仰动荡期间：全部产出乘这个数（B-b，占位） */
 	float YogUnrestYieldMultiplier;
@@ -141,7 +141,7 @@ namespace XWMissionary
 
 	/**
 	 * 皈依神启（2026-09-26；1h 从区域项目挪来、改成信仰度累积）：研出「ConvertFaithless」的文明，城里**没有信仰**的人在圣地当专家，
-	 * 每回合对本国主神的信仰度 + `ConversionFaithPerTurn`，
+	 * 每回合对本国主神的信仰度 + `ConversionFaithPerYear` ÷ 一年几回合，
 	 * 到 50 且是最高的那位就改信（立场 `XWStances::AddFaith`）。@return 这一回合皈依了几个人
 	 */
 	XWCORE_API int32 TickConversion(FXWWorld& World);
@@ -149,15 +149,18 @@ namespace XWMissionary
 	/** 这座城被动传播的半径：`PassiveRadius` + 效果骨架「被动传播半径」（教义 · 捎信、涨潮） */
 	XWCORE_API int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From);
 
-	/** 受压城里一位神每回合给每人加的信仰度（还没乘认同牵引、除抵御）：权重 × `PassiveFaithPerWeight`；本国神再 ×（1 + 效果骨架「本国神的被动传播」%）（5c） */
+	/** 受压城里一位神每回合给每人加的信仰度（还没乘认同牵引、除抵御）：权重 × `PassiveFaithPerYear` ÷ 一年几回合；本国神再 ×（1 + 效果骨架「本国神的被动传播」%）（5c） */
 	XWCORE_API float GetPassiveGain(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight);
 
-	/** 这个人传教要几回合：`MissionTurns` + 效果骨架「传教回合」（教义 · 火种），至少 1 */
+	/** 这个人传教要几回合：`MissionYears` 换成回合（向上取整）+ 效果骨架「传教回合」（教义 · 火种），至少 1 */
 	XWCORE_API int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person);
+
+	/** 信仰动荡几回合没下令就按迁徙：`UnrestYears` 换成回合（向上取整），至少 1 */
+	XWCORE_API int32 GetUnrestTurns(const FXWWorld& World);
 
 	/**
 	 * 信仰动荡（e-d，每回合结算、接在被动传播之后）：主流变成别的神、且那位神有文明 → 进入动荡（记神与回合）；
-	 * 动荡中主流变回本国神 → 结束；主流又换成第三位神 → 改记那位、重新计时；满 `UnrestTurns` 没下令 → 按迁徙（犹格文明的城不到期，拖着受罚，B-b）。
+	 * 动荡中主流变回本国神 → 结束；主流又换成第三位神 → 改记那位、重新计时；满 `GetUnrestTurns` 回合没下令 → 按迁徙（犹格文明的城不到期，拖着受罚，B-b）。
 	 */
 	XWCORE_API void TickUnrest(FXWWorld& World);
 

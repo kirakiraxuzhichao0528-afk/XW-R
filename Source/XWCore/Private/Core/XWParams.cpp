@@ -688,16 +688,16 @@ namespace
 	{
 		V.Field(TEXT("GovernorResist"), P.GovernorResist);
 		V.Field(TEXT("PreachMultiplier"), P.PreachMultiplier);
-		V.Field(TEXT("MissionTurns"), P.MissionTurns);
+		V.Field(TEXT("MissionYears"), P.MissionYears);
 		V.Field(TEXT("PassiveRadius"), P.PassiveRadius);
 		V.Field(TEXT("PassiveWeightMajority"), P.PassiveWeightMajority);
 		V.Field(TEXT("PassiveWeightHolySite"), P.PassiveWeightHolySite);
 		V.Field(TEXT("PassiveWeightHolyCity"), P.PassiveWeightHolyCity);
 		V.Field(TEXT("PassiveWeightPerTradeRoute"), P.PassiveWeightPerTradeRoute);
-		V.Field(TEXT("PassiveFaithPerWeight"), P.PassiveFaithPerWeight);
+		V.Field(TEXT("PassiveFaithPerYear"), P.PassiveFaithPerYear);
 		V.Field(TEXT("PassiveIdentityPull"), P.PassiveIdentityPull);
-		V.Field(TEXT("ConversionFaithPerTurn"), P.ConversionFaithPerTurn);
-		V.Field(TEXT("UnrestTurns"), P.UnrestTurns);
+		V.Field(TEXT("ConversionFaithPerYear"), P.ConversionFaithPerYear);
+		V.Field(TEXT("UnrestYears"), P.UnrestYears);
 		V.Field(TEXT("YogUnrestYieldMultiplier"), P.YogUnrestYieldMultiplier);
 		V.Field(TEXT("YogUnrestIdentityPerYear"), P.YogUnrestIdentityPerYear);
 	}

@@ -1,5 +1,5 @@
 {
- "Name": "3d6-1 古典内容（重做落地 3d-6；第一版落地 L2a 改成由星解锁）：没点亮对应的星时古典的楼、区域排不了（未解锁）；点亮圣殿之火、贤者之塔、千兵之誓、宴与竞技、巨城之墙、商旅之路、星辰罗盘后能排；古典城墙、骑士团驻所和远古那级取最高不叠（打造品级第 4 步 4d-1 起搬到工匠区，英灵殿不再给）；行会会馆商路容量 +1；有船坞的城能耕水格",
+ "Name": "3d6-1 古典内容（重做落地 3d-6；第一版落地 L2a 改成由星解锁）：没点亮对应的星时古典的楼、区域排不了（未解锁）；点亮圣殿之火、贤者之塔、千兵之誓、宴与竞技、巨城之墙、商旅之路、星辰罗盘后能排；古典城墙、骑士团驻所和远古那级取最高不叠（打造品级第 4 步 4d-1 起搬到工匠区，英灵殿不再给）；比武场 L2a-5d 挪到角斗场，战魂营上排不了；行会大厅要先有市集（L2a-5d），市集、行会大厅各商路容量 +1；有船坞的城能耕水格",
  "Systems": ["LAND.Districts", "LAND.Posts", "LAND.Progress", "DRIVE.Commands"],
  "Civs": 1,
  "Cities": [
@@ -36,11 +36,11 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueDistrict", "City": "甲城", "Id": "Commercial", "Tile": [ 6, 5 ], "DryRun": true, "Expect": "NotUnlocked" },
   { "Check": "WorkTile", "City": "甲城", "Tile": [ 4, 5 ], "Ok": false },
 
-  { "Do": "Light", "Civ": 0, "Stars": [ "Star.TempleFire", "Star.SagesTower", "Star.ThousandOath", "Star.FeastAndGames", "Star.TitanWall", "Star.TradeRoad", "Star.StarCompass" ] },
+  { "Do": "Light", "Civ": 0, "Stars": [ "Star.TempleFire", "Star.SagesTower", "Star.ThousandOath", "Star.FeastAndGames", "Star.TitanWall", "Star.TradeRoad", "Star.StarCompass", "Star.GoldScale" ] },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "GrandTemple", "Tile": [ 5, 6 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "SageAcademy", "Tile": [ 5, 4 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "KnightsHall", "Tile": [ 8, 5 ], "DryRun": true },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "TourneyGround", "Tile": [ 8, 5 ], "DryRun": true },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "TourneyGround", "Tile": [ 8, 5 ], "DryRun": true, "Expect": "ItemNotBuildable" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "ClassicalWalls", "Tile": [ 5, 5 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueDistrict", "City": "甲城", "Id": "Commercial", "Tile": [ 6, 5 ], "DryRun": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueDistrict", "City": "甲城", "Id": "Harbor", "Tile": [ 4, 5 ], "DryRun": true },
@@ -52,8 +52,11 @@
   { "Check": "Effect", "City": "甲城", "Effect": "Craft", "Value": 0 },
 
   { "Do": "District", "City": "甲城", "Type": "Commercial", "Tile": [ 7, 5 ] },
-  { "Do": "Building", "City": "甲城", "Building": "GuildHall" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "GuildHall", "Tile": [ 7, 5 ], "DryRun": true, "Expect": "ItemNotBuildable" },
+  { "Do": "Building", "City": "甲城", "Building": "Market" },
   { "Check": "Effect", "City": "甲城", "Effect": "TradeRouteCapacity", "Value": 1 },
+  { "Do": "Building", "City": "甲城", "Building": "GuildHall" },
+  { "Check": "Effect", "City": "甲城", "Effect": "TradeRouteCapacity", "Value": 2 },
 
   { "Do": "District", "City": "甲城", "Type": "Harbor", "Tile": [ 3, 5 ] },
   { "Do": "Building", "City": "甲城", "Building": "Dockyard" },

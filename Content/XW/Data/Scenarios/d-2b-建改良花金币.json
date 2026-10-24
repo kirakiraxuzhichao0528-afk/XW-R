@@ -1,5 +1,5 @@
 {
- "Name": "d-2b 建改良花金币（玩家介入 A-7b）：同 d-2 的甲城。国库 0 金币时过一回合，不派人出城建改良；给 100 金币再过一回合，派人出城建农场（扣 67，剩 33 加这回合进账，不够下一块）；走到下一块时钱不够，结束这件工作、回城进城",
+ "Name": "d-2b 建改良花金币（玩家介入 A-7b）：同 d-2 的甲城。国库 0 金币时过一回合，不派人出城建改良；给 40 金币再过一回合，派人出城修麦田（一档 40 金，第一版落地 L2a-5b；开工扣光，修两回合）；修好后下一块钱不够，结束这件工作、回城进城",
  "Systems": ["LAND.Improvements"],
  "Civs": 2,
  "FreshKnowledge": true,
@@ -24,7 +24,7 @@
   { "Check": "LogHas", "Verb": "LeaveCity", "Has": false },
   { "Check": "LogHas", "Verb": "Improve", "Has": false },
 
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 100 },
+  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 40 },
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Verb": "LeaveCity", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Verb": "Improve", "Id": "Farm", "Source": "Rule", "Ok": true },

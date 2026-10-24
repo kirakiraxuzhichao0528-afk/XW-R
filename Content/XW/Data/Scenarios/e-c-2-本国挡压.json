@@ -121,7 +121,7 @@
   },
   {
    "Do": "EndTurn",
-   "Times": 3
+   "Times": 4
   },
   {
    "Check": "Faith",

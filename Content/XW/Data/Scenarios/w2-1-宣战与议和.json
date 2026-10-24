@@ -1,5 +1,5 @@
 {
- "Name": "w2-1 宣战与议和：王在城外照样能下令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方本国的人绝望 +10（厌战 = 本国的人悲痛 + 绝望的平均，重做落地 1g-2；不再扣认同）；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；到期自动回和平，厌战回落；突袭宣战厌战 +1.5；停战期里能单方面解除戒备",
+ "Name": "w2-1 宣战与议和：王在城外照样能下令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方本国的人绝望 +10（厌战 = 本国的人悲痛 + 绝望的平均，重做落地 1g-2；不再扣认同）；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；到期自动回和平，厌战回落（交战每回合绝望 +1，只在年头淡忘 20%；一年 4 回合起宣战后第一回合是 11，停战 10 回合里过两个年头，议和时约 9、到期时低于 9 × 0.8）；突袭宣战厌战 +1.5；停战期里能单方面解除戒备",
  "Systems": ["LAND.Diplomacy"],
  "Civs": 2,
  "Peace": true,
@@ -42,7 +42,7 @@
   { "Check": "Divinity", "Who": "乙A", "Below": 99.9 },
 
   { "Do": "EndTurn" },
-  { "Check": "Weariness", "Civ": 0, "Above": 8.99, "Below": 9.01 },
+  { "Check": "Weariness", "Civ": 0, "Above": 10.99, "Below": 11.01 },
 
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "AcceptPeace", "Expect": "NoOffer" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace" },
@@ -67,7 +67,7 @@
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
   { "Do": "EndTurn" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Peace" },
-  { "Check": "Weariness", "Civ": 0, "Above": 0.5, "Below": 2.0 },
+  { "Check": "Weariness", "Civ": 0, "Above": 0.5, "Below": 7.2 },
 
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "War" },

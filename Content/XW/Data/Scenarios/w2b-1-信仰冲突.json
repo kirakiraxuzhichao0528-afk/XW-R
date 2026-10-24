@@ -334,8 +334,8 @@
   {
    "Check": "Weariness",
    "Civ": 0,
-   "Above": 4.49,
-   "Below": 4.51
+   "Above": 5.49,
+   "Below": 5.51
   },
   {
    "Do": "DiploOrder",
@@ -393,8 +393,8 @@
   {
    "Check": "Weariness",
    "Civ": 0,
-   "Above": 4.49,
-   "Below": 4.51
+   "Above": 5.49,
+   "Below": 5.51
   },
   {
    "Do": "SaveLoad"

@@ -36,6 +36,8 @@
 #include "World/Observation.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
+#include "World/MoveOrders.h"
+#include "World/Projects.h"
 #include "World/DistrictAdjacency.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
@@ -1217,7 +1219,7 @@ namespace XWScenario
 			const FPerson* P = Run.Person(Who);
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
-			const bool bGot = P && Run.World.GetOccupancy().IsInHostileZoneOfControl(TileAt(Run, S, TEXT("Tile")), *P, Run.World.GetEntities(), Run.World.GetGrid());
+			const bool bGot = P && XWMoveOrders::IsInHostileZoneOfControl(Run.World, TileAt(Run, S, TEXT("Tile")), *P);   // 含哨堡（L2a-5b）
 			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("zone of control expected %s, got %s"), bWant ? TEXT("blocks") : TEXT("does not block"), bGot ? TEXT("blocks") : TEXT("does not block"))); }
 		}
 		else if (Check == TEXT("Chronicle"))
@@ -1499,6 +1501,27 @@ namespace XWScenario
 	/** 第一版落地 L1a / L1b 加的步骤（差事、持有的账对账）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。认领了返回 true */
 	bool RunLedgerStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
+		if (Check == TEXT("ProjectTurns"))
+		{
+			// 有结果型项目在这座城要挂几回合（熟手缩短，L2a-5c）：{"Check":"ProjectTurns","City":"甲城","Project":"HiddenOracle","Is":4}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const FProjectDef* Def = XWProject::Find(FName(*S.GetStringField(TEXT("Project"))));
+			if (!City || !Def) { Run.Fail(Index, TEXT("bad City or Project in ProjectTurns")); return true; }
+			const int32 Have = XWProject::GetTurns(Run.World, *City, *Def);
+			const int32 Want = (int32)S.GetNumberField(TEXT("Is"));
+			if (Have != Want) { Run.Fail(Index, FString::Printf(TEXT("project turns expected %d, got %d"), Want, Have)); }
+			return true;
+		}
+		if (Check == TEXT("GoldMaintenance"))
+		{
+			// 这座城区域与建筑每回合的金币维护费（L2a-5a）：{"Check":"GoldMaintenance","City":"甲城","Is":3}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City) { Run.Fail(Index, TEXT("bad City in GoldMaintenance")); return true; }
+			const float Have = Run.World.GetDistricts().GetCityGoldMaintenance(*City);
+			const float Want = (float)S.GetNumberField(TEXT("Is"));
+			if (!FMath::IsNearlyEqual(Have, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("gold maintenance expected %.2f, got %.2f"), Want, Have)); }
+			return true;
+		}
 		if (Do == TEXT("Offer"))
 		{
 			// 设定这一手（第一版落地 L2a-4，测试不靠抽牌）：{"Do":"Offer","Civ":0,"Stars":["Star.FirstFurrow"]}；按星各自的星河放，那几片星河原来的这一手换掉
@@ -1567,8 +1590,20 @@ namespace XWScenario
 		else if (Check == TEXT("Errand"))
 		{
 			// 差事（第一版落地 L1b）：{"Check":"Errand","Name":"巡查","Status":"Succeeded","Grade":"Perfect","MinProgress":1,"Rewards":1,"Ended":true}
+			// 指令开的差事（地块经营，L2a-5b）用 "Leader":"人"（可加 "Kind":"TileWork1"）：取这个人当队长的最近一桩
 			const float* Id = Run.Marks.Find(TEXT("#Errand") + S.GetStringField(TEXT("Name")));
 			const FErrand* E = Id ? XWErrands::Find(Run.World, (int32)*Id) : nullptr;
+			FString LeaderName, KindName;
+			if (!E && S.TryGetStringField(TEXT("Leader"), LeaderName))
+			{
+				S.TryGetStringField(TEXT("Kind"), KindName);
+				const FPersonHandle Leader = Run.Get(LeaderName);
+				for (int32 I = Run.World.Errands.List.Num() - 1; I >= 0 && !E; --I)
+				{
+					const FErrand& Each = Run.World.Errands.List[I];
+					if (Each.Leader == Leader && (KindName.IsEmpty() || Each.Kind == FName(*KindName))) { E = &Each; }
+				}
+			}
 			if (!E) { Run.Fail(Index, TEXT("no such errand")); return true; }
 			FString Text;
 			if (S.TryGetStringField(TEXT("Status"), Text) && Text != GetErrandStatusId(E->Status)) { Run.Fail(Index, FString::Printf(TEXT("status expected %s, got %s"), *Text, GetErrandStatusId(E->Status))); }
