@@ -4,8 +4,8 @@
  "Civs": 3,
  "Peace": true,
  "CivSetup": [
-  { "Civ": 0, "Unlock": [ "Civic.EarlyEmpire", "Civic.Mysticism" ] },
-  { "Civ": 1, "Unlock": [ "Civic.EarlyEmpire" ] }
+  { "Civ": 0, "Unlock": [ "Star.BorderStone", "Star.TradeRoad", "Star.GroveWhisper" ] },
+  { "Civ": 1, "Unlock": [ "Star.BorderStone" ] }
  ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },

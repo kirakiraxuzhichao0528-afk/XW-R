@@ -153,7 +153,7 @@ CityPanel.Working,"耕 [{Col}, {Row}]"
 
 CraftPanel.Appeasements,安抚物
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,这座城现在挂不了打造（要工匠区上有铁匠铺一类、没在打造）
+CraftPanel.CannotCraft,这座城现在挂不了打造（要铸炉区上有铁匠铺一类、没在打造）
 CraftPanel.CardDetail,底值（一主一副）{Bonus} · 要安抚物 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
 CraftPanel.EmptyPick,（空）首都库里没有和另一件同档的「{Kind}」
 CraftPanel.LeadAttr,首项属性为{Attr}的安抚物
@@ -182,7 +182,7 @@ CraftPanel.Start,挂上
 CraftPanel.Strategic,战略资源：要 {Units} 份，结算时从存量最多的依次扣（现有：{Stocks}）
 CraftPanel.StrategicNone,战略资源：不要
 CraftPanel.Swap,换…
-CraftPanel.Title,打造 · 「{City}」的工匠区 · {Turns} 回合
+CraftPanel.Title,打造 · 「{City}」的铸炉区 · {Turns} 回合
 
 DealTable.Accept,同意
 DealTable.CannotPropose,这份清单提不了：{Reason}
@@ -288,7 +288,7 @@ DiploPanel.WhyNoGold,国库金币不够（要 {Gold}）
 DiploPanel.WhyNoKing,首都没有城主，没有王下令
 DiploPanel.WhyNoOffer,对方没有提议（或已过期）
 DiploPanel.WhyNotExplored,还没探到过它的首都
-DiploPanel.WhyNotUnlocked,要先研究「拓疆」才能正式宣战
+DiploPanel.WhyNotUnlocked,要先点亮「边界石」才能正式宣战
 DiploPanel.WhyWrongState,现在的关系下不能这样做
 
 OraclePanel.CardTitle,「{Card}」· {Theme}
@@ -311,7 +311,7 @@ OraclePanel.LuxHint,附带奇珍（每份回报 +0.5，最多 3 种、不能同�
 OraclePanel.MatchesOracle,合神谕
 OraclePanel.NeedNode,还没研究出「{Node}」
 OraclePanel.NoHost,没有能主持的人
-OraclePanel.NoIssuer,律令之后才有王和城主下令
+OraclePanel.NoIssuer,部族之法之后才有王和城主下令
 OraclePanel.NoOracle,没有神谕：下一张最早第 {Turn} 回合
 OraclePanel.NoRitual,没有进行中的仪式
 OraclePanel.NoVictim,现在没有能献的：倒下的人或怪物要有本国的人站在旁边
@@ -320,7 +320,7 @@ OraclePanel.OwnVictim,{Name}（本国的人 · 「{City}」· 神性上限 {Divi
 OraclePanel.Requirement,要求：{Text}
 OraclePanel.Rewards,完成：{Text}
 OraclePanel.RitualDetail,{Turns} 回合 · 共 {Total} 神性 · {Gain}
-OraclePanel.RitualLocked,律令之后才能仪式献祭：契约神启解锁血饲和供奉，皈依神启解锁祈愿
+OraclePanel.RitualLocked,仪式献祭要先点亮星：血盟之约解锁血饲和供奉，归心之光解锁祈愿
 OraclePanel.RunLine,{Ritual}：{Host} 主持，献 {What} · 第 {Done} / {Total} 回合 · 每回合国库神性 −{PerTurn}{Luxury}
 OraclePanel.Runs,进行中的仪式
 OraclePanel.TagKing,王
@@ -406,11 +406,11 @@ PolicyPanel.Current,现行
 PolicyPanel.FaithProgress,国库信仰 {Faith} / {Need}
 PolicyPanel.LayerChosen,这一层已选「{Creed}」
 PolicyPanel.LayerEmpty,这一层还没有内容
-PolicyPanel.LayerNeedFirst,要契约神启、国库信仰 ≥ {Faith}
+PolicyPanel.LayerNeedFirst,要血盟之约、国库信仰 ≥ {Faith}
 PolicyPanel.LayerNeedRank,要本国有人到过{Rank}
 PolicyPanel.LayerTitle,层 {Layer} · {Need} · {State}{Empty}
-PolicyPanel.NeedResearch,要先研究「{Node}」
-PolicyPanel.NoCovenant,还没研究契约神启
+PolicyPanel.NeedResearch,要先点亮「{Node}」
+PolicyPanel.NoCovenant,还没点亮血盟之约
 PolicyPanel.RankNotReached,本国还没人到过
 PolicyPanel.TabMethods,方略与圣训
 PolicyPanel.TopMethod,方略与圣训
@@ -479,6 +479,8 @@ StarChart.UnlockDistrict,区域：放在城周 3 格以内，按相邻加成给�
 StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」
 StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yields}
 StarChart.UnlockProject,区域项目：在城里挂着做
+StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
+StarChart.UnlockSkillGrade,学士塔的「术式研究」能抽到这一级的构筑术式图纸
 StarChart.UnlockRitual,仪式献祭：能献 {Victims}；花国库神性，回报 {Reward}
 StarChart.UnlockWonder,构筑神迹：{Yields}{Placement}
 StarChart.Unlocks,解锁：{Items}
@@ -594,13 +596,13 @@ PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,还没有
 PolicyPanel.RegimeRule,换体制后冷却 {Turns} 回合：这期间不能再换，这一种体制的加成停掉（第一次采用不算）
 PolicyPanel.RegimeCooling,换体制的冷却还剩 {Turns} 回合，这期间加成停掉
-PolicyPanel.FirstPolityNotice,研究「律令」后就能采用第一个政体
+PolicyPanel.FirstPolityNotice,点亮「部族之法」后就能采用第一个政体
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,组织：{Name}
 PolicyPanel.RegimeEntry,这一脉的入口：从别的脉换过来要先换成它
 PolicyPanel.OfficeTier,{Tier} 级：{Offices}
 PolicyPanel.Adopt,采用
-PolicyPanel.NeedEra,世界进入{Era}后开放
+PolicyPanel.NoStar,还没有哪颗星解锁它
 StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略与教义页（第 5 步 5c）
 PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}

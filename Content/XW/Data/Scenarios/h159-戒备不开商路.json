@@ -2,7 +2,7 @@
  "Name": "h159 戒备不开商路（H-159）：甲解开对外贸易，甲探站在乙城旁边过一回合让甲见过乙城，甲乙设成戒备——甲城对乙城开商路报 Guarded（对方戒备，商队进不去），城主的局面里开商路列为做不了、原因 Guarded；改成和平后能开",
  "Systems": ["LAND.Trade", "LAND.Diplomacy"],
  "Civs": 2,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Astrology", "Civic.ForeignTrade" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.TradeRoad" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 12, 5 ] }

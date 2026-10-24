@@ -206,7 +206,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		E.bEnabled = false;
 		const FCity* Owner = World.GetCities().Find(XWWonder::GetOwnerCity(World, W.Id));
 		E.Reason = Why == EWonderResult::AlreadyBuilt && Owner ? XWText::Fmt(TEXT("CityPanel.WonderBuiltAt"), TEXT("City"), FText::FromString(Owner->Name))
-			: Tile == INDEX_NONE && Why != EWonderResult::EraNotReached && Why != EWonderResult::AlreadyBuilt ? XWText::Fmt(TEXT("CityPanel.WonderNoSite"), TEXT("Placement"), FText::FromString(W.PlacementText))
+			: Tile == INDEX_NONE && Why != EWonderResult::NotUnlocked && Why != EWonderResult::AlreadyBuilt ? XWText::Fmt(TEXT("CityPanel.WonderNoSite"), TEXT("Placement"), FText::FromString(W.PlacementText))
 			: FString(XWWonder::GetResultName(Why));
 	}
 	// 购买页（A-8c）：本城每个区域上的建筑 + 队列里排着的构筑神迹，× 购买域里的货币；买得起的亮，买不起的灰着写差多少（用户定甲），

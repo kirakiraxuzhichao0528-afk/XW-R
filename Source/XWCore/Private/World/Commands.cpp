@@ -3,7 +3,6 @@
 #include "World/Commands.h"
 #include "World/Tastes.h"
 #include "World/Modifiers.h"
-#include "World/Era.h"
 #include "World/GodSpecials.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
@@ -413,7 +412,7 @@ namespace
 	FCommandResult FromSkillSlot(ESkillSlotResult R) { return FromEnum(R, SkillSlotCodes, XWSkillSlots::GetResultName(R)); }
 
 	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented"), TEXT("TileReserved") };
-	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("WrongPathway"), TEXT("EraNotReached"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
+	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("WrongPathway"), TEXT("NotUnlocked"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
 	const TCHAR* const RepairCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
 	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
@@ -511,16 +510,15 @@ namespace
 		return Order;
 	}
 
-	/** 按时代开放（3d-5）：建筑带的级别标签都开了才能排、才能买；神的特色只给对应途径，被本国特色替换的通用楼不能排（3d-7） */
+	/** 神的特色只给对应途径，被本国特色替换的通用楼不能排（3d-7）；星解锁了没有由排产查（L2a 起时代不再开放内容） */
 	bool IsBuildingOpen(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
 	{
-		if (Item.Type == EProductionItemType::District) { return XWEra::AreTiersOpen(World, XWDistrict::GetTags(Item.DistrictType)); }   // 区域（3d-6）
 		if (Item.Type != EProductionItemType::Building) { return true; }
 		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
 		const FCity* Owner = World.GetCities().Find(City);
 		if (Def && !XWGodSpecials::IsBuildingAvailable(World, Owner ? Owner->Civilization : FCivilizationHandle(), Def->Id)) { return false; }
 		if (Def && !XWOffices::AllowsSlotBuilding(World, City, *Def)) { return false; }   // 专属格（5h、5i）
-		return !Def || XWEra::AreTiersOpen(World, Def->Tags);
+		return true;
 	}
 
 	FCommandResult CheckCanEnqueue(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)

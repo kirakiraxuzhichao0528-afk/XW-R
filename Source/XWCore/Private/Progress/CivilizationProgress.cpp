@@ -25,32 +25,12 @@ namespace XWProgress
 {
 
 float GetEffectiveCost(const FProgressNode& Node, const FCivilizationProgress& Progress,
-	const FProgressParams& Params, int32 WorldEra)
+	const FProgressParams& Params)
 {
-	// ⭐ 达成尤里卡/鼓舞就打折（文明6 是 −40%）
-	float Cost = Progress.HasBoost(Node.Id)
+	// ⭐ 达成尤里卡/鼓舞就打折（文明6 是 −40%）；世界时代的价格修正 L2a 删了
+	return Progress.HasBoost(Node.Id)
 		? Node.Cost * FMath::Clamp(Params.BoostDiscount, 0.0f, 1.0f)
 		: Node.Cost;
-
-	// --- ⭐⭐ **世界时代**的价格修正（2026-09-11，文明6 真规则）---
-	//
-	//   ```
-	//   节点时代 < 世界时代   →  便宜 20%   ⭐ 落后的追得快
-	//   节点时代 > 世界时代   →  贵   20%   ⚠️ 领先的越往前越吃力
-	//   ```
-	//
-	//   ⭐ 世界时代 = 全世界共用的时代（重做落地 3a，`XWEra::GetEra`）；星位图重做时再定这条还要不要。
-	//
-	//   ⚠️ `WorldEra < 0` = 不修正（测试与不关心时代的调用点走这条）。
-	if (WorldEra >= 0)
-	{
-		const float Modifier = FMath::Max(0.0f, Params.EraCostModifier);
-
-		if (Node.Era < WorldEra)      { Cost *= (1.0f - Modifier); }
-		else if (Node.Era > WorldEra) { Cost *= (1.0f + Modifier); }
-	}
-
-	return Cost;
 }
 
 EResearchResult CanResearch(FName NodeId, const FCivilizationProgress& Progress,
@@ -149,8 +129,7 @@ EResearchResult SetResearch(FName NodeId, FCivilizationProgress& Progress,
 }
 
 float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress,
-	const FProgressTreeSet& Trees, const FProgressParams& Params, FName& OutCompleted,
-	int32 WorldEra)
+	const FProgressTreeSet& Trees, const FProgressParams& Params, FName& OutCompleted)
 {
 	OutCompleted = NAME_None;
 
@@ -172,7 +151,7 @@ float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress
 		return 0.0f;
 	}
 
-	const float Cost = GetEffectiveCost(*Node, Progress, Params, WorldEra);
+	const float Cost = GetEffectiveCost(*Node, Progress, Params);
 	float& Invested = Progress.Invested.FindOrAdd(NodeId);
 
 	const float Needed = FMath::Max(0.0f, Cost - Invested);
@@ -204,21 +183,23 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 		return IsUnlocked(Type, Replaced, Progress, Trees);
 	}
 
-	const FName Node = Trees.FindUnlockingNode(Type, Id);
-
-	// ⚠️ 没有任何节点提到它 = **锁着**，除非它在开局清单上（2026-09-26 反转）。
-	//
-	//    旧规则是「没节点 = 不需要解锁」，为的是让农场开局就能用。
-	//    ⚠️ 但星位图只写到远古，后面时代的东西一旦没有节点挂着，
-	//    按旧规则就会开局白送（港口、市场、剧院……）。
-	//    所以反过来：开局能用的东西列成清单，其余一律要节点。
-	if (Node.IsNone())
+	// 区域、建筑、改良：看带的解锁标签（L2a，`C0-12`）
+	if (UsesUnlockTags(Type))
 	{
-		// 临时（3d-6）：远古之后级别的内容还没有节点，算解锁了，开不开由时代表管；星位图重做时删
-		return IsAvailableFromStart(Type, Id) || IsLaterTier(Type, Id);
+		const TArray<FName>* Tags = GetContentTags(Type, Id);
+		if (!Tags) { return false; }
+		for (FName Tag : *Tags)
+		{
+			if (!IsUnlockTag(Tag)) { continue; }
+			const FName Star = Trees.FindUnlockingNode(EUnlockType::Tag, Tag);
+			if (!Star.IsNone() && Progress.HasResearched(Star)) { return true; }
+		}
+		return false;
 	}
 
-	return Progress.HasResearched(Node);
+	// ⚠️ 没有任何星提到它 = **锁着**（2026-09-26 反转，L2a 起开局清单也挂到第一颗星上）
+	const FName Node = Trees.FindUnlockingNode(Type, Id);
+	return !Node.IsNone() && Progress.HasResearched(Node);
 }
 
 FName PickNextResearch(EProgressTree Tree, const FCivilizationProgress& Progress,

@@ -44,7 +44,7 @@ RelationKinds.FamilyMember.Name,家族成员
 RelationKinds.FamilyHead.Name,族长
 Family.Name,{Founder}家
 UnlockTexts.Believer.Name,开放晋升信徒
-UnlockTexts.Believer.Text,凡人可以晋升信徒：所在的城要有旧日方尖碑，吃两件首项属性是本途径主属性的安抚物
+UnlockTexts.Believer.Text,凡人可以晋升信徒：所在的城要有先祖石碑，吃两件首项属性是本途径主属性的安抚物
 Name.WithFamily,{Name}（{Family}）
 Name.SonOf,{Name}（{Father}之子）
 Name.DaughterOf,{Name}（{Father}之女）
@@ -117,23 +117,23 @@ Resources.Lux.Cinnamon.Name,肉桂
 Resources.Lux.Cloves.Name,丁香
 
 # Buildings.csv
-Buildings.Palace.Name,王座大厅
-Buildings.Monument.Name,旧日方尖碑
-Buildings.Granary.Name,家宅
-Buildings.AncientWalls.Name,远古城墙
-Buildings.Shrine.Name,祭坛
-Buildings.Library.Name,卷轴库
-Buildings.Barracks.Name,战士长屋
+Buildings.Palace.Name,王座
+Buildings.Monument.Name,先祖石碑
+Buildings.Granary.Name,谷仓
+Buildings.AncientWalls.Name,石垒
+Buildings.Shrine.Name,祈祷祭坛
+Buildings.Library.Name,书库
+Buildings.Barracks.Name,战士长厅
 Buildings.Smithy.Name,铁匠铺
-Buildings.Grove.Name,古树林
-Buildings.ClassicalWalls.Name,古典城墙
-Buildings.GrandTemple.Name,大神殿
-Buildings.SageAcademy.Name,贤者学院
-Buildings.KnightsHall.Name,骑士团驻所
-Buildings.Forgeworks.Name,精工坊
+Buildings.Grove.Name,长老之树
+Buildings.ClassicalWalls.Name,高墙
+Buildings.GrandTemple.Name,大圣堂
+Buildings.SageAcademy.Name,贤者学会
+Buildings.KnightsHall.Name,骑士团驻地
+Buildings.Forgeworks.Name,大锻炉
 Buildings.TourneyGround.Name,比武场
-Buildings.GuildHall.Name,行会会馆
-Buildings.Dockyard.Name,船坞
+Buildings.GuildHall.Name,行会大厅
+Buildings.Dockyard.Name,造船坞
 Buildings.ElderHall.Name,长老会堂
 Buildings.KingsTent.Name,王者大帐
 Buildings.FealtyHall.Name,效忠大厅
@@ -154,12 +154,12 @@ Buildings.YellowLibrary.Name,哈斯塔书阁
 
 # Improvements.csv
 Improvements.Farm.Name,麦田
-Improvements.Mine.Name,矿坑
+Improvements.Mine.Name,矿井
 Improvements.Quarry.Name,采石场
 Improvements.Pasture.Name,牧场
-Improvements.Camp.Name,猎人小屋
-Improvements.Plantation.Name,园圃
-Improvements.LumberMill.Name,伐木营地
+Improvements.Camp.Name,猎人营地
+Improvements.Plantation.Name,果园
+Improvements.LumberMill.Name,伐木场
 Improvements.FishingBoats.Name,渔村
 Improvements.OilWell.Name,油井
 Improvements.NomadTents.Name,游牧帐
@@ -198,7 +198,7 @@ TypeRelationKinds.Supervisor.Name,监督（我督）
 
 # NaturalWonders.csv
 NaturalWonders.NW.BoneReef.Name,白骸礁
-NaturalWonders.NW.BoneReef.EffectText,秘学院大量相邻加成
+NaturalWonders.NW.BoneReef.EffectText,学士塔大量相邻加成
 NaturalWonders.NW.RotMarsh.Name,腐沃泽
 NaturalWonders.NW.RotMarsh.EffectText,移动 +1 · 防御 −2；淡水
 NaturalWonders.NW.SaltBone.Name,盐骨原
@@ -248,7 +248,7 @@ NaturalWonders.NW.HiddenBay.EffectText,在此防御 +15
 NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
 NaturalWonders.NW.SleepEyeLake.EffectText,淡水；相邻单位休整一回合满血
 NaturalWonders.NW.WhiteTerrace.Name,白阶泉
-NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 秘学院 / 商业中心大量相邻加成
+NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 学士塔 / 商业中心大量相邻加成
 NaturalWonders.NW.SpringOfReturn.Name,回春泉
 NaturalWonders.NW.SpringOfReturn.EffectText,淡水；到过的人在任意领土 +10 回复
 NaturalWonders.NW.DormantBasin.Name,蛰盆
@@ -460,7 +460,7 @@ UnlockTexts.Siege.Text,打城时无视城墙减伤的 20 个百分点
 UnlockTexts.CityLords.Name,设立城主
 UnlockTexts.CityLords.Text,每座城有一位城主，给这座城加成；城主不在城里时由王代为下令
 UnlockTexts.FoundMoreCities.Name,建更多的城
-UnlockTexts.FoundMoreCities.Text,可以建第二座及以后的城（律令之前只能有一座）。犹格文明仍然只能有一座
+UnlockTexts.FoundMoreCities.Text,可以建第二座及以后的城（部族之法之前只能有一座）。犹格文明仍然只能有一座
 UnlockTexts.TradeRoute.Name,跑商
 UnlockTexts.TradeRoute.Text,可以从城里派商人去别的城开商路，沿途自动修路，商路带来产出
 UnlockTexts.Missionary.Name,传教
@@ -468,7 +468,7 @@ UnlockTexts.Missionary.Text,可以派人到别国的城边传教，把城里的�
 UnlockTexts.BorderControl.Name,加固边境
 UnlockTexts.BorderControl.Text,和平时别国的人不能随便进本国领土，除非本国给他们开了开放边界；可以和别国签开放边界
 UnlockTexts.ConvertFaithless.Name,皈依
-UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣所祭坛当专家，6 回合后改信本国的神
+UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣堂区的祈祷祭坛当专家，6 回合后改信本国的神
 UnlockTexts.PantheonTier1.Name,信条第一层
 UnlockTexts.PantheonTier1.Text,可以给本国的神选第一层信条（国库信仰要有 20）
 UnlockTexts.GiftedSkillChoice.Name,神赐术式
@@ -668,29 +668,74 @@ Palettes.Hair.A44A26.Name,红
 
 
 # ProgressTree.json nodes
-ProgressTree.Root.PrimalWorship.Name,原始崇拜
-ProgressTree.Tech.Mining.Name,矿业
-ProgressTree.Tech.AnimalHusbandry.Name,放牧
-ProgressTree.Tech.Pottery.Name,制陶
-ProgressTree.Tech.Sailing.Name,航海
-ProgressTree.Tech.Astrology.Name,占卜
-ProgressTree.Tech.Irrigation.Name,灌溉
-ProgressTree.Tech.Writing.Name,铭文
-ProgressTree.Tech.Archery.Name,弓术
-ProgressTree.Tech.TheWheel.Name,造车
-ProgressTree.Tech.Masonry.Name,垒石
-ProgressTree.Tech.BronzeWorking.Name,冶铜
-ProgressTree.Civic.CodeOfLaws.Name,律令
-ProgressTree.Civic.Craftsmanship.Name,百工
-ProgressTree.Civic.ForeignTrade.Name,通商
-ProgressTree.Civic.MilitaryTradition.Name,尚武
-ProgressTree.Civic.Mysticism.Name,秘传
-ProgressTree.Civic.StateWorkforce.Name,丁役
-ProgressTree.Civic.EarlyEmpire.Name,拓疆
-ProgressTree.Extra.Conversion.Name,皈依神启
-ProgressTree.Extra.Covenant.Name,契约神启
-ProgressTree.Extra.HiddenOracle.Name,秘藏神启
-ProgressTree.Extra.Revelation.Name,天命神启
+ProgressTree.Star.First.Name,第一颗星
+ProgressTree.Star.Stonebreaker.Name,碎石者
+ProgressTree.Star.BronzeFire.Name,铜之火
+ProgressTree.Star.StoneWall.Name,石墙
+ProgressTree.Star.PolearmAndPlate.Name,长柄与重铠
+ProgressTree.Star.WarriorsHall.Name,战士之厅
+ProgressTree.Star.BlackIronForge.Name,黑铁熔炉
+ProgressTree.Star.TitanWall.Name,巨城之墙
+ProgressTree.Star.ThousandOath.Name,千兵之誓
+ProgressTree.Star.FirstFurrow.Name,第一道犁沟
+ProgressTree.Star.BeastTamer.Name,驯兽人
+ProgressTree.Star.Aqueduct.Name,水渠
+ProgressTree.Star.HuntersBow.Name,猎人之弓
+ProgressTree.Star.WheelAndRein.Name,车轮与缰绳
+ProgressTree.Star.HarvestRing.Name,丰收之环
+ProgressTree.Star.RidersWay.Name,骑手之道
+ProgressTree.Star.WoodlandLord.Name,林地之主
+ProgressTree.Star.ShallowsSailor.Name,浅滩水手
+ProgressTree.Star.Cliffclimber.Name,攀崖者
+ProgressTree.Star.StarCompass.Name,星辰罗盘
+ProgressTree.Star.CloudRoad.Name,云巅之路
+ProgressTree.Star.ClayAndReed.Name,泥板与芦笔
+ProgressTree.Star.RuneCodex.Name,秘符抄本
+ProgressTree.Star.SagesTower.Name,贤者之塔
+ProgressTree.Star.ForbiddenTome.Name,禁书
+ProgressTree.Star.TribalLaw.Name,部族之法
+ProgressTree.Star.KingsEyes.Name,王的耳目
+ProgressTree.Star.ThroneHall.Name,王座之厅
+ProgressTree.Star.CleanOath.Name,清廉之誓
+ProgressTree.Star.LordsOath.Name,领主之誓
+ProgressTree.Star.AssemblyBell.Name,议会之钟
+ProgressTree.Star.Heraldry.Name,家徽
+ProgressTree.Star.CrownAndOil.Name,冠冕与圣油
+ProgressTree.Star.TradeRoad.Name,商旅之路
+ProgressTree.Star.BorderStone.Name,边界石
+ProgressTree.Star.GoldScale.Name,金币之秤
+ProgressTree.Star.EnvoyStaff.Name,使节之杖
+ProgressTree.Star.VassalSeal.Name,藩王之印
+ProgressTree.Star.HearthOath.Name,炉边之誓
+ProgressTree.Star.ApprenticePath.Name,学徒之路
+ProgressTree.Star.BloodBrothers.Name,血之兄弟
+ProgressTree.Star.EpicAndSong.Name,史诗与歌谣
+ProgressTree.Star.FeastAndGames.Name,宴与竞技
+ProgressTree.Star.Whisperer.Name,低语者
+ProgressTree.Star.RumorTongue.Name,流言之舌
+ProgressTree.Star.Nightingale.Name,夜莺
+ProgressTree.Star.FacelessBlade.Name,无面之刃
+ProgressTree.Star.FirstIncense.Name,第一缕香火
+ProgressTree.Star.ReturningLight.Name,归心之光
+ProgressTree.Star.BloodCovenant.Name,血盟之约
+ProgressTree.Star.TempleFire.Name,圣殿之火
+ProgressTree.Star.Discerner.Name,辨伪者
+ProgressTree.Star.Godcheat.Name,欺神者
+ProgressTree.Star.Stargazer.Name,观星者
+ProgressTree.Star.Revelation.Name,启示
+ProgressTree.Star.GroveWhisper.Name,林中秘语
+ProgressTree.Star.TreasureDream.Name,藏宝之梦
+ProgressTree.Star.SkyEye.Name,天穹之眼
+Constellations.Anvil.Name,铁砧座
+Constellations.PlowAndHerd.Name,犁与牧座
+Constellations.Voyager.Name,航海者座
+Constellations.Scribe.Name,抄写员座
+Constellations.Crown.Name,王冠座
+Constellations.Scales.Name,天平座
+Constellations.Oath.Name,誓约座
+Constellations.Veil.Name,面纱座
+Constellations.Altar.Name,祭坛座
+Constellations.Prophet.Name,先知座
 
 # Protagonist.json
 Protagonist.Name,代行者
@@ -1046,29 +1091,29 @@ Improvements.SacrificeStone.Name,献祭石台
 Improvements.MoltingNest.Name,蜕壳巢
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,伊什塔尔城门
-Wonders.IshtarGate.Placement,挨着内城
+Wonders.IshtarGate.Placement,挨着主堡
 Wonders.GreatLibrary.Name,亚历山大图书馆
-Wonders.GreatLibrary.Placement,平地、挨着秘学院
+Wonders.GreatLibrary.Placement,平地、挨着学士塔
 Wonders.BigBen.Name,大本钟
-Wonders.BigBen.Placement,临河、挨着行会区
+Wonders.BigBen.Placement,临河、挨着商会区
 Wonders.GreatBath.Name,大浴场
 Wonders.GreatBath.Placement,泛滥平原
 Wonders.GreatLighthouse.Name,亚历山大灯塔
-Wonders.GreatLighthouse.Placement,海岸、挨着港湾
+Wonders.GreatLighthouse.Placement,海岸、挨着灯塔港
 Wonders.StatueOfLiberty.Name,自由女神像
-Wonders.StatueOfLiberty.Placement,海岸、挨着港湾
+Wonders.StatueOfLiberty.Placement,海岸、挨着灯塔港
 Wonders.Etemenanki.Name,埃特曼安吉
 Wonders.Etemenanki.Placement,泛滥平原或沼泽
 Wonders.TerracottaArmy.Name,兵马俑
-Wonders.TerracottaArmy.Placement,平地草原或平原、挨着英灵殿
+Wonders.TerracottaArmy.Placement,平地草原或平原、挨着战魂营
 Wonders.RuhrValley.Name,鲁尔工业区
-Wonders.RuhrValley.Placement,临河、挨着工匠区
+Wonders.RuhrValley.Placement,临河、挨着铸炉区
 Wonders.Stonehenge.Name,巨石阵
 Wonders.Stonehenge.Placement,平地、挨着石料
 Wonders.UlughBegObservatory.Name,兀鲁伯天文台
 Wonders.UlughBegObservatory.Placement,高处
 Wonders.EiffelTower.Name,埃菲尔铁塔
-Wonders.EiffelTower.Placement,平地、挨着内城
+Wonders.EiffelTower.Placement,平地、挨着主堡
 Wonders.HangingGardens.Name,空中花园
 Wonders.HangingGardens.Placement,临河
 Wonders.ChichenItza.Name,奇琴伊察
@@ -1078,7 +1123,7 @@ Wonders.PanamaCanal.Placement,平地、临海或临湖
 Wonders.Pyramids.Name,金字塔
 Wonders.Pyramids.Placement,沙漠（含泛滥平原）、不是丘陵
 Wonders.MausoleumHalicarnassus.Name,摩索拉斯王陵墓
-Wonders.MausoleumHalicarnassus.Placement,挨着港湾
+Wonders.MausoleumHalicarnassus.Placement,挨着灯塔港
 Wonders.Hermitage.Name,埃尔米塔日博物馆
 Wonders.Hermitage.Placement,临河
 Wonders.LascauxCave.Name,拉斯科洞窟
@@ -1086,9 +1131,9 @@ Wonders.LascauxCave.Placement,丘陵
 Wonders.Petra.Name,佩特拉
 Wonders.Petra.Placement,沙漠（含泛滥平原）、不是丘陵
 Wonders.OxfordUniversity.Name,牛津大学
-Wonders.OxfordUniversity.Placement,草原或平原、挨着秘学院
+Wonders.OxfordUniversity.Placement,草原或平原、挨着学士塔
 Wonders.TempleOfArtemis.Name,阿耳忒弥斯神庙
-Wonders.TempleOfArtemis.Placement,挨着猎人小屋
+Wonders.TempleOfArtemis.Placement,挨着猎人营地
 Wonders.MachuPicchu.Name,马丘比丘
 Wonders.MachuPicchu.Placement,高处
 Wonders.GoldenGateBridge.Name,金门大桥
@@ -1096,9 +1141,9 @@ Wonders.GoldenGateBridge.Placement,平地、临海
 Wonders.OracleOfDelphi.Name,德尔斐神谕
 Wonders.OracleOfDelphi.Placement,丘陵
 Wonders.Colosseum.Name,罗马斗兽场
-Wonders.Colosseum.Placement,平地、挨着内城
+Wonders.Colosseum.Placement,平地、挨着主堡
 Wonders.BolshoiTheatre.Name,莫斯科大剧院
-Wonders.BolshoiTheatre.Placement,平地、挨着内城
+Wonders.BolshoiTheatre.Placement,平地、挨着主堡
 Mutations.Path.Slumber.Name,第三睑
 Mutations.Path.Yellow.Name,复诵之口
 Mutations.Path.Deep.Name,鳃与蹼

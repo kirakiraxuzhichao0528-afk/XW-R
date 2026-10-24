@@ -9,8 +9,9 @@
   {
    "Civ": 0,
    "Unlock": [
-    "Tech.Astrology",
-    "Tech.Masonry"
+    "Star.Stargazer",
+    "Star.StoneWall",
+    "Star.TribalLaw"
    ]
   }
  ],

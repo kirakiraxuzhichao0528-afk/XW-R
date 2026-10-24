@@ -62,7 +62,7 @@ namespace XWRegime
 	/** 世袭贵族制：家主给自己的领地选一条方略（同一时代同一组一条，到下一时代才能改；只作用于他的领地） */
 	XWCORE_API ERegimeMethodResult ChooseCityMethod(FXWWorld& World, FCityHandle City, FName Method);
 
-	/** 这个文明解锁了它没有（节点或时代） */
+	/** 这个文明解锁了它没有（解锁它的星点亮了没有，L2a） */
 	XWCORE_API bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def);
 
 	/** 这个文明的这种组织（关系网络的组织 Id）；没有返回 INDEX_NONE */

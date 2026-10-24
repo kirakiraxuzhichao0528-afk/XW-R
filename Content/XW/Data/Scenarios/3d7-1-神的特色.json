@@ -1,5 +1,5 @@
 {
- "Name": "3d7-1 神的特色（重做落地 3d-7）：主神是潮汐的文明排不了家宅、能排潮汐浴场，排不了别的神的蛇巢粮仓；褪鳞的文明能排蛇巢粮仓（存粮留一半）、旧日方尖碑照常；余烬的文明建不了麦田、能建火耕田；沉梦的梦殿算祭坛，进古典后能排要祭坛做前置的大神殿",
+ "Name": "3d7-1 神的特色（重做落地 3d-7）：主神是潮汐的文明排不了家宅、能排潮汐浴场，排不了别的神的蛇巢粮仓；褪鳞的文明能排蛇巢粮仓（存粮留一半）、旧日方尖碑照常；余烬的文明建不了麦田、能建火耕田；沉梦的梦殿算祭坛，点亮圣殿之火后能排要祭坛做前置的大神殿",
  "Systems": ["LAND.Districts", "LAND.Improvements", "DRIVE.Commands", "BASE.Effects"],
  "Civs": 4,
  "CivGods": {
@@ -8,7 +8,7 @@
   "2": "Path.Ember",
   "3": "Path.Slumber"
  },
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Pottery" ] }, { "Civ": 1, "Unlock": [ "Tech.Pottery" ] }, { "Civ": 3, "Unlock": [ "Tech.Astrology" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.FirstFurrow" ] }, { "Civ": 1, "Unlock": [ "Star.FirstFurrow" ] }, { "Civ": 3, "Unlock": [ "Star.Stargazer" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 20, 5 ] },
@@ -47,7 +47,7 @@
   { "Do": "District", "City": "丁城", "Type": "HolySite", "Tile": [ 20, 21 ] },
   { "Do": "Cmd", "Who": "丁王", "Verb": "EnqueueBuilding", "City": "丁城", "Id": "Shrine", "Tile": [ 20, 21 ], "DryRun": true, "Expect": "NotUnlocked" },
   { "Do": "Building", "City": "丁城", "Building": "DreamHall" },
-  { "Do": "Era", "Era": "Classical" },
+  { "Do": "Light", "Civ": 3, "Stars": [ "Star.TempleFire" ] },
   { "Do": "Cmd", "Who": "丁王", "Verb": "EnqueueBuilding", "City": "丁城", "Id": "GrandTemple", "Tile": [ 20, 21 ], "DryRun": true },
 
   { "Check": "Conservation" }

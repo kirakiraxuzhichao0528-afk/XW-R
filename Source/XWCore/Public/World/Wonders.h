@@ -18,7 +18,7 @@ struct FProductionItem;
  * | 规则 | 值 |
  * | --- | --- |
  * | 归属 | 每条途径 3 座（远古、古典、蒸汽各一）；只有主神是这条途径的文明能建；每座全世界一座 |
- * | 时代 | 世界到了那座的时代才能建（不看星位图） |
+ * | 解锁 | 解锁它的那颗星点亮了才能建（第一版落地 L2a；原按世界时代） |
  * | 占格 | 占满一整格：不能工作、改良、放区域、建城 |
  * | 位置 | 离市中心 `SiteRange`（范围表，默认三环）内、本城领土内，外加各自的地形、地貌、起伏要求与位置条件（`XWPlacement`） |
  * | 抢建 | 别城在建的同一座撤下：已投生产力一半留给那城队列的下一项、一半折金币 |
@@ -35,8 +35,6 @@ struct FWonderDef
 	FString DisplayName;
 	/** 哪条途径的（只有主神是这条途径的文明能建） */
 	FName Pathway;
-	/** 哪个时代的（世界到了才能建） */
-	EEra Era = EEra::Ancient;
 	float ProductionCost = 0.0f;
 	/** 离市中心多远能放（`Ranges.csv` 的 Id） */
 	FName SiteRange;
@@ -60,7 +58,7 @@ enum class EWonderResult : uint8
 	UnknownWonder,
 	InvalidCity,
 	WrongPathway,        // 不是本国主神途径的神迹
-	EraNotReached,       // 世界还没到这座神迹的时代
+	NotUnlocked,         // 本国还没点亮解锁这座神迹的星
 	AlreadyBuilt,        // 世界上已经有这一座了
 	AlreadyQueued,       // 本城队列里已经有了
 	TooFarFromCenter,    // 离市中心超出范围

@@ -111,7 +111,7 @@ namespace
 			if (const FImprovementDef* D = XWImprovements::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockImprovement"), TEXT("Yields"), FText::FromString(XWData::FormatYields(D->Yields))); }
 			break;
 		case EUnlockType::Wonder:
-			if (const FWonderDef* D = XWWonder::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = D->PlacementText; }   // 6a 起神迹不挂星位图，这里只防表里还写着
+			if (const FWonderDef* D = XWWonder::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = D->PlacementText; }   // 只有主神是这条途径的文明能建
 			break;
 		case EUnlockType::Project:
 			if (const FProjectDef* D = XWProject::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Str(TEXT("StarChart.UnlockProject")); }
@@ -125,6 +125,10 @@ namespace
 			break;
 		case EUnlockType::Equipment:
 			if (const FEquipmentDef* D = XWEquipment::Find(U.Id)) { Out.Name = D->Name; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockEquipment"), TEXT("Name"), FText::FromString(D->Name)); }
+			break;
+		case EUnlockType::SkillGrade:
+			Out.Name = XWText::Fmt(TEXT("StarChart.UnlockSkillGradeName"), TEXT("Grade"), FText::FromName(U.Id));
+			Out.Text = XWText::Str(TEXT("StarChart.UnlockSkillGrade"));
 			break;
 		default:
 			break;
@@ -153,8 +157,14 @@ void XWStarChart::GetUnlocks(const FXWWorld& World, FName NodeId, TArray<FXWStar
 	{
 		for (const FProgressUnlock& U : Node->Unlocks)
 		{
-			FXWStarUnlock Item = DescribeUnlock(U);
-			Out.Add(Item);
+			if (U.Type == EUnlockType::Tag)   // 解锁标签：列出带这个标签的区域、建筑、改良（L2a）
+			{
+				TArray<FProgressUnlock> Tagged;
+				XWProgress::GetTaggedContent(U.Id, Tagged);
+				for (const FProgressUnlock& T : Tagged) { Out.Add(DescribeUnlock(T)); }
+				continue;
+			}
+			Out.Add(DescribeUnlock(U));
 		}
 	}
 	for (const FRitualDef& R : XWRituals::GetAll())   // 仪式在 Rituals.csv 里反过来指向节点（D-6a）
@@ -206,12 +216,14 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		S.Id = N.Id;
 		S.Tree = (int32)N.Tree;
 		S.Depth = DepthOf(N.Id, 0);
-		S.Era = N.Era;
+		S.Era = N.Layer <= 0 ? 0 : (N.Layer - 1) / 3;   // 层 1~3 远古、4~6 古典（L2a；星座版的星空在 L2a-6 重画）
+		const FProgressConstellation* Constellation = Trees.FindConstellation(N.Constellation);
+		S.Constellation = Constellation ? Constellation->DisplayName : FString();
 		S.Prereqs = N.Prerequisites;
 		Out.MaxDepth = FMath::Max(Out.MaxDepth, S.Depth);
 		S.Title = N.DisplayName;
 		const bool bQueued = P.ResearchQueue[(int32)N.Tree].Contains(N.Id);
-		S.Cost = XWProgress::GetEffectiveCost(N, P, World.ProgressParams, (int32)XWEra::GetEra(World));
+		S.Cost = XWProgress::GetEffectiveCost(N, P, World.ProgressParams);
 		S.Invested = P.GetInvested(N.Id);
 		const float Fuel = PerTurn.Get(StarTreeFuel(N.Tree));
 		S.Turns = Fuel > 0.0f ? XWText::Fmt(TEXT("CityPanel.Turns"), TEXT("Turns"), XWText::Int(FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, S.Cost - S.Invested) / Fuel)))) : XWText::Str(TEXT("StarChart.NoProgress"));
@@ -644,7 +656,8 @@ void SXWStarChart::RebuildDetail()
 	[
 		SNew(STextBlock).Text(FText::FromString(FString::Printf(TEXT("%s · %s"), *N->Title, *N->State))).Font(FXWStyle::Font(EXWFontSize::Subtitle, true)).ColorAndOpacity(Looks[FMath::Clamp(N->Look, 0, 4)])
 	];
-	Line(FString::Printf(TEXT("%s · %s"), GetProgressTreeName((EProgressTree)N->Tree), GetEraName((EEra)FMath::Clamp(N->Era, 0, (int32)EEra::Num - 1))), XWColors::PaperDim);
+	Line(FString::Printf(TEXT("%s · %s%s"), GetProgressTreeName((EProgressTree)N->Tree), N->Constellation.IsEmpty() ? TEXT("") : *(N->Constellation + TEXT(" · ")),
+		GetEraName((EEra)FMath::Clamp(N->Era, 0, (int32)EEra::Num - 1))), XWColors::PaperDim);
 	if (N->Look != 0)
 	{
 		const float Frac = N->Cost > 0.0f ? FMath::Clamp(N->Invested / N->Cost, 0.0f, 1.0f) : 0.0f;

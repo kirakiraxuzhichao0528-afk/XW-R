@@ -106,7 +106,7 @@ Command.NotQueued,构筑神迹要先排进队列、选好格子才能买
 Command.NotRunning,这座城没在做这个项目
 Command.NotSpecialist,没在当专家
 Command.NotStarving,这座城没在饿肚子
-Command.NotUnlocked,本文明已经有城，要先解开「律令」才能再建
+Command.NotUnlocked,本文明已经有城，要先点亮「部族之法」才能再建
 Command.PolityNoNewCity,现在的政体除开国首都外不能新建城，只能攻占
 Command.NotWired,「{Verb}」还没接进指令层
 Command.NotYourTurn,没轮到这座城出手
@@ -181,7 +181,7 @@ Affix.DotHeal.Text,自己的持续伤害每回合第一次造成伤害后回神�
 Item.Missing,（没有这件东西）
 
 Move.Already,已经站在这一格
-Move.Blocked,那一格进不去（别国领土不让进，或是城的内城）
+Move.Blocked,那一格进不去（别国领土不让进，或是城的主堡）
 Move.Downed,倒下了
 Move.NoPath,找不到路（断崖、孤台或水挡着）
 Move.NoTile,没有这一格
@@ -313,7 +313,7 @@ Ritual.WithLuxury,，附带奇珍 {Count} 份
 Rule.Delegate.CannotDelegate,不能托管这种工作
 Rule.Delegate.NoCiv,没有文明
 Rule.Delegate.NoDowned,附近没有倒下的本国人
-Rule.Delegate.NoMissionary,还没解开秘传
+Rule.Delegate.NoMissionary,还不能传教
 Rule.Delegate.NoPreachCity,附近没有能传教的别国城
 Rule.Delegate.NoSite,附近没有能探的藏宝点（要库里有宝图、见过那一处）
 Rule.Delegate.NoTrial,附近没有没通关、走得到的神迹
@@ -492,7 +492,7 @@ Trial.RewardBlueprint," 图纸「{Name}」"
 Wonder.Failed,{Name}没建成（{Reason}）
 Wonder.Lost,没抢到{Name}
 
-Work.Center,内城不用人耕
+Work.Center,主堡不用人耕
 Work.District,区域占着这一格
 Work.NoCity,没有这座城
 Work.NoTile,没有这一格

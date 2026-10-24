@@ -16,12 +16,12 @@ Enum.EAITreeNodeType.Sequence,依次
 
 
 Enum.EAdjacencySource.AnyDistrict,区域
-Enum.EAdjacencySource.CityCenterDistrict,内城
+Enum.EAdjacencySource.CityCenterDistrict,主堡
 Enum.EAdjacencySource.Default,未知
 Enum.EAdjacencySource.GeothermalFissure,地热裂缝
-Enum.EAdjacencySource.GovernmentPlazaDistrict,王城
+Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
 Enum.EAdjacencySource.HarborDistrict,港口
-Enum.EAdjacencySource.MineOrQuarry,矿坑/采石场
+Enum.EAdjacencySource.MineOrQuarry,矿井/采石场
 Enum.EAdjacencySource.Mountain,山脉
 Enum.EAdjacencySource.NaturalWonder,自然奇观
 Enum.EAdjacencySource.Rainforest,雨林
@@ -151,7 +151,7 @@ Enum.EBreakthroughResult.WrongAppeasementCount,安抚物件数不对
 Enum.EBreakthroughResult.WrongAppeasementKind,安抚物的首项属性不是本途径的主属性，或种类重复
 Enum.EBreakthroughResult.WrongAppeasementTier,安抚物品级不对
 Enum.EBreakthroughResult.WrongGodSkill,没选神赐术式，或不是本途径的
-Enum.EBreakthroughResult.NotServed,侍奉不够：要在圣所当专家累计满 10 回合
+Enum.EBreakthroughResult.NotServed,侍奉不够：要在圣堂区当专家累计满 10 回合
 Enum.EBreakthroughResult.NotGazed,没有被主信的神注视过
 Enum.EBreakthroughResult.GazerNotBelieved,被别的神注视过，但主信的不是那位：要先改信
 
@@ -284,7 +284,7 @@ Enum.ECraftCheck.Default,未知原因
 Enum.ECraftCheck.NoCraftBuilding,这个区域上没有能打造的楼
 Enum.ECraftCheck.NotEnoughLuxury,奇珍不够
 Enum.ECraftCheck.NotEnoughStrategic,战略资源不够
-Enum.ECraftCheck.NoSmith,工匠区的铁匠岗位上没人，打造要有铁匠在岗
+Enum.ECraftCheck.NoSmith,铸炉区的铁匠岗位上没人，打造要有铁匠在岗
 Enum.ECraftCheck.NotUnlocked,星位图还没解锁这张图纸
 Enum.ECraftCheck.Ok,可以
 Enum.ECraftCheck.UnknownEquipment,装备表里没有这件
@@ -299,7 +299,7 @@ Enum.ECreedDirection.Output,产出
 Enum.ECreedResult.AlreadyChosen,这一层已经选过（选定不能换）
 Enum.ECreedResult.Default,未知原因
 Enum.ECreedResult.NoCivilization,没有这个文明
-Enum.ECreedResult.NoCovenant,还没点亮契约神启
+Enum.ECreedResult.NoCovenant,还没点亮血盟之约
 Enum.ECreedResult.NoGod,文明没有主神
 Enum.ECreedResult.NotEnoughFaith,国库信仰不到 20
 Enum.ECreedResult.Ok,选定
@@ -344,10 +344,10 @@ Enum.EDiplomaticState.War,交战
 Enum.EDistrictPlacementResult.AlreadyHasOnePerCivilization,每个文明只能有一个
 Enum.EDistrictPlacementResult.CityAlreadyHasThisDistrict,这座城已经有这种区域了
 Enum.EDistrictPlacementResult.Default,未知原因
-Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,不能紧挨内城
+Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,不能紧挨主堡
 Enum.EDistrictPlacementResult.InvalidCity,城市无效
 Enum.EDistrictPlacementResult.InvalidTile,地块无效
-Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,必须邻接内城
+Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,必须邻接主堡
 Enum.EDistrictPlacementResult.NeedsAdjacentLand,必须邻接陆地
 Enum.EDistrictPlacementResult.NeedsFlatTerrain,必须建在平地上
 Enum.EDistrictPlacementResult.NeedsFloodplains,必须建在泛滥平原上
@@ -360,23 +360,23 @@ Enum.EDistrictPlacementResult.PopulationTooLow,人口不足，区域名额已满
 Enum.EDistrictPlacementResult.TerrainNotAllowed,地形不允许
 Enum.EDistrictPlacementResult.TileAlreadyHasDistrict,这一格已经有区域了
 Enum.EDistrictPlacementResult.TileHasWonder,这一格是构筑神迹
-Enum.EDistrictPlacementResult.TileIsCityCenter,不能建在内城上
-Enum.EDistrictPlacementResult.TooFarFromCenter,离内城太远
+Enum.EDistrictPlacementResult.TileIsCityCenter,不能建在主堡上
+Enum.EDistrictPlacementResult.TooFarFromCenter,离主堡太远
 
-Enum.EDistrictType.Campus,秘学院
-Enum.EDistrictType.Commercial,行会区
-Enum.EDistrictType.Harbor,港湾
-Enum.EDistrictType.Workshop,工匠区
+Enum.EDistrictType.Campus,学士塔
+Enum.EDistrictType.Commercial,商会区
+Enum.EDistrictType.Harbor,灯塔港
+Enum.EDistrictType.Workshop,铸炉区
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水手
 Enum.Specialist.Workshop,工匠
 Enum.EBuildingPlacementResult.NeedsSystem,要等宗教体制 / 政体落地才能建
-Enum.EDistrictType.CityCenter,内城
+Enum.EDistrictType.CityCenter,主堡
 Enum.EDistrictType.Default,未知区域
-Enum.EDistrictType.Encampment,英灵殿
-Enum.EDistrictType.GovernmentPlaza,王城
-Enum.EDistrictType.HolySite,圣所
-Enum.EDistrictType.Preserve,圣林
+Enum.EDistrictType.Encampment,战魂营
+Enum.EDistrictType.GovernmentPlaza,王庭
+Enum.EDistrictType.HolySite,圣堂区
+Enum.EDistrictType.Preserve,低语林
 
 Enum.EEffectVerb.AddTrigger,挂触发器
 Enum.EEffectVerb.AllyAttack,让友方出手
@@ -420,7 +420,7 @@ Enum.EEquipResult.NoCivilization,这个人没有文明
 Enum.EEquipResult.NoItem,没有这件东西 / 这个槽是空的
 Enum.EEquipResult.NoPerson,没有这个人
 Enum.EEquipResult.NotEquipment,不是装备
-Enum.EEquipResult.NotInOwnCity,要在本文明的城里（或站在本文明的内城格上）
+Enum.EEquipResult.NotInOwnCity,要在本文明的城里（或站在本文明的主堡格上）
 Enum.EEquipResult.NotInVault,装备要在本文明首都库里
 Enum.EEquipResult.Ok,可以
 
@@ -501,7 +501,7 @@ Enum.ELandmarkClass.Sanctuary,庇护
 
 Enum.ELandmarkEffect.AdjacentDistrictProduction,相邻建区域加速
 Enum.ELandmarkEffect.AtomicEraBonus,原子能时代加成
-Enum.ELandmarkEffect.CampusAdjacency,秘学院相邻加成
+Enum.ELandmarkEffect.CampusAdjacency,学士塔相邻加成
 Enum.ELandmarkEffect.CommercialAdjacency,商业中心相邻加成
 Enum.ELandmarkEffect.DefenseMinus2,防御减二
 Enum.ELandmarkEffect.DefensePlus15,在此防御加十五
@@ -663,7 +663,7 @@ Enum.EPreachResult.NoPerson,没有这个人
 Enum.EPreachResult.NotAdjacent,要站在城周围一格
 Enum.EPreachResult.NotEligible,怪物、没文明或没信仰的人不能传教
 Enum.EPreachResult.NotOnMap,要站在地图上
-Enum.EPreachResult.NotUnlocked,文明还没解开「秘传」
+Enum.EPreachResult.NotUnlocked,文明还不能传教
 Enum.EPreachResult.Ok,开始传教
 Enum.EPreachResult.OwnCity,只能对别的文明的城传教
 
@@ -687,10 +687,10 @@ Enum.EProductionResult.Ok,可以
 Enum.EProductionResult.TileReserved,这一格已经排给别的区域或神迹了
 Enum.EProductionResult.WrongCurrency,这种货币买不了这种东西
 
-Enum.EProgressTree.Civic,社会
+Enum.EProgressTree.Civic,王冠星河
 Enum.EProgressTree.Default,未知
-Enum.EProgressTree.Extraordinary,非凡
-Enum.EProgressTree.Technology,知识
+Enum.EProgressTree.Extraordinary,秘仪星河
+Enum.EProgressTree.Technology,贤者星河
 
 Enum.EProjectKind.Continuous,持续
 Enum.EProjectKind.Timed,有结果
@@ -870,6 +870,9 @@ Enum.EUnlockType.Building,建筑
 Enum.EUnlockType.Default,其他
 Enum.EUnlockType.District,区域
 Enum.EUnlockType.Equipment,装备图纸
+Enum.EUnlockType.Tag,解锁标签
+Enum.EUnlockType.SkillGrade,术式研究品级
+Enum.EUnlockType.Edict,敕令
 Enum.EUnlockType.Improvement,改良设施
 Enum.EUnlockType.Other,规则或能力
 Enum.EUnlockType.Project,项目
@@ -889,8 +892,8 @@ Enum.EWonderResult.InvalidCity,城市无效
 Enum.EWonderResult.NotOwnedByCity,不在本城领土内
 Enum.EWonderResult.Ok,可以
 Enum.EWonderResult.TerrainNotAllowed,不合这一座的地形要求
-Enum.EWonderResult.TileOccupied,这一格占不了（内城 / 区域 / 改良 / 神迹 / 水 / 山 / 孤台）
-Enum.EWonderResult.TooFarFromCenter,离内城太远
+Enum.EWonderResult.TileOccupied,这一格占不了（主堡 / 区域 / 改良 / 神迹 / 水 / 山 / 孤台）
+Enum.EWonderResult.TooFarFromCenter,离主堡太远
 Enum.EWonderResult.UnknownWonder,没有这座构筑神迹
 
 Enum.EWorldEventKind.AgreementExpired,协议到期
@@ -1033,7 +1036,7 @@ Enum.EReplaceOfficerResult.BadPerson,只能换成本国的成年凡人，不能�
 Enum.EReplaceOfficerResult.NotInCity,三级只能从上级所在的城里挑
 Enum.EReplaceOfficerResult.Default,未知原因
 Enum.EWonderResult.WrongPathway,不是本国主神途径的构筑神迹
-Enum.EWonderResult.EraNotReached,世界还没到这座构筑神迹的时代
+Enum.EWonderResult.NotUnlocked,本国还没点亮解锁这座构筑神迹的星
 Enum.EBreakthroughResult.NoWonder,这座城没有本途径、没人绑着的构筑神迹（晋升天使要在那座构筑神迹所在的城）
 Enum.ETasteTier.Love,最爱
 Enum.ETasteTier.Like,喜欢

@@ -2941,8 +2941,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 		FName Completed;
 		XWProgress::InvestFuel(
-			Tree, Fuel, Civ->Progress, Trees, ProgressParams, Completed,
-			(int32)XWEra::GetEra(*this));
+			Tree, Fuel, Civ->Progress, Trees, ProgressParams, Completed);
 
 		if (!Completed.IsNone())
 		{

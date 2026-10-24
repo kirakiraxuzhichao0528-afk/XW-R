@@ -1,35 +1,82 @@
 {
-	"_comment": "星位图（知识 · 社会 · 非凡）。规则见 docs/基地/1-规格/11-进步与政体.md 与 附表/星位图-远古.md；tree 填 Technology / Civic / Extraordinary，unlocks.type 填 District / Building / Improvement / Unit / Regime / SequenceRank / Other / Project / Wonder / Equipment，boost.type 填 EBoostConditionType 的枚举名（BuildDistricts …）。节点顺序就是树里的排列顺序",
+	"_comment": "星位图（星座版，第一版落地 L2a）。规则见 DevDocs/2-Systems/GROWTH/星位图.md，内容照 星位图-附表-远古古典.md。constellations：星座 Id 与所在星河（tree：Technology 贤者 / Civic 王冠 / Extraordinary 秘仪）；节点的 tree 要和它的星座一致，第一颗星不属于星座；layer 是星座里的层（1~6：远古 1~3、古典 4~6），cost 按层 25 / 35 / 50 / 70 / 100 / 140；prerequisites 就是连线（跨星座的不另记）。unlocks.type：Tag 解锁标签（区域、建筑、改良在自己的表里写带哪个 Unlock.* 标签）/ Regime / SequenceRank / Other（规则或能力）/ Project / Wonder / Equipment / SkillGrade（术式研究品级 D C B A S）/ Edict（敕令，L3b 才有，先标 pending）；boost.type 填 EBoostConditionType 的枚举名。节点顺序就是表里的排列顺序",
+	"constellations": [
+		{
+			"id": "Anvil",
+			"tree": "Technology"
+		},
+		{
+			"id": "PlowAndHerd",
+			"tree": "Technology"
+		},
+		{
+			"id": "Voyager",
+			"tree": "Technology"
+		},
+		{
+			"id": "Scribe",
+			"tree": "Technology"
+		},
+		{
+			"id": "Crown",
+			"tree": "Civic"
+		},
+		{
+			"id": "Scales",
+			"tree": "Civic"
+		},
+		{
+			"id": "Oath",
+			"tree": "Civic"
+		},
+		{
+			"id": "Veil",
+			"tree": "Civic"
+		},
+		{
+			"id": "Altar",
+			"tree": "Extraordinary"
+		},
+		{
+			"id": "Prophet",
+			"tree": "Extraordinary"
+		}
+	],
 	"nodes": [
 		{
-			"id": "Root.PrimalWorship",
+			"id": "Star.First",
 			"tree": "Extraordinary",
-			"era": 0,
+			"layer": 0,
 			"cost": 0,
 			"prerequisites": [],
 			"unlocks": [
 				{
 					"type": "Project",
 					"id": "Sacrifice"
+				},
+				{
+					"type": "Tag",
+					"id": "Unlock.First"
+				},
+				{
+					"type": "Other",
+					"id": "Missionary"
 				}
 			]
 		},
 		{
-			"id": "Tech.Mining",
+			"id": "Star.Stonebreaker",
 			"tree": "Technology",
-			"era": 0,
+			"constellation": "Anvil",
+			"layer": 1,
 			"cost": 25,
 			"prerequisites": [
-				"Root.PrimalWorship"
+				"Star.First"
 			],
 			"unlocks": [
 				{
-					"type": "Improvement",
-					"id": "Mine"
-				},
-				{
-					"type": "Improvement",
-					"id": "Quarry"
+					"type": "Tag",
+					"id": "Unlock.Stonebreaker"
 				},
 				{
 					"type": "Other",
@@ -40,195 +87,53 @@
 					"id": "HarvestCopper"
 				}
 			],
-			"boost":
-			{
+			"boost": {
 				"type": "ImproveTiles",
 				"target": "",
 				"count": 1
 			}
 		},
 		{
-			"id": "Tech.AnimalHusbandry",
+			"id": "Star.BronzeFire",
 			"tree": "Technology",
-			"era": 0,
-			"cost": 25,
+			"constellation": "Anvil",
+			"layer": 2,
+			"cost": 35,
 			"prerequisites": [
-				"Root.PrimalWorship"
+				"Star.Stonebreaker"
 			],
 			"unlocks": [
 				{
-					"type": "Improvement",
-					"id": "Pasture"
-				},
-				{
-					"type": "Improvement",
-					"id": "Camp"
-				},
-				{
-					"type": "Equipment",
-					"id": "LightArmor"
-				}
-			]
-		},
-		{
-			"id": "Tech.Pottery",
-			"tree": "Technology",
-			"era": 0,
-			"cost": 25,
-			"prerequisites": [
-				"Root.PrimalWorship"
-			],
-			"unlocks": [
-				{
-					"type": "Building",
-					"id": "Granary"
-				},
-				{
-					"type": "Other",
-					"id": "HarvestFarmBonus"
-				}
-			]
-		},
-		{
-			"id": "Tech.Sailing",
-			"tree": "Technology",
-			"era": 0,
-			"cost": 50,
-			"prerequisites": [
-				"Root.PrimalWorship"
-			],
-			"unlocks": [
-				{
-					"type": "Improvement",
-					"id": "FishingBoats"
-				},
-				{
-					"type": "Other",
-					"id": "CoastalWading"
-				}
-			]
-		},
-		{
-			"id": "Tech.Astrology",
-			"tree": "Technology",
-			"era": 0,
-			"cost": 50,
-			"prerequisites": [
-				"Root.PrimalWorship"
-			],
-			"unlocks": [
-				{
-					"type": "District",
-					"id": "HolySite"
-				},
-				{
-					"type": "Building",
-					"id": "Shrine"
-				},
-				{
-					"type": "Equipment",
-					"id": "ManaCrystal"
-				}
-			]
-		},
-		{
-			"id": "Tech.Irrigation",
-			"tree": "Technology",
-			"era": 0,
-			"cost": 50,
-			"prerequisites": [
-				"Tech.Pottery"
-			],
-			"unlocks": [
-				{
-					"type": "Improvement",
-					"id": "Plantation"
-				},
-				{
-					"type": "Other",
-					"id": "DrainMarsh"
-				},
-				{
-					"type": "Equipment",
-					"id": "ClothArmor"
-				}
-			]
-		},
-		{
-			"id": "Tech.Writing",
-			"tree": "Technology",
-			"era": 0,
-			"cost": 50,
-			"prerequisites": [
-				"Tech.Pottery"
-			],
-			"unlocks": [
-				{
-					"type": "District",
-					"id": "Campus"
-				},
-				{
-					"type": "Building",
-					"id": "Library"
-				},
-				{
-					"type": "Equipment",
-					"id": "Staff"
+					"type": "Tag",
+					"id": "Unlock.BronzeFire"
 				},
 				{
 					"type": "Project",
-					"id": "SkillResearch"
-				}
-			],
-			"boost":
-			{
-				"type": "MeetCivilizations",
-				"target": "",
-				"count": 1
-			}
-		},
-		{
-			"id": "Tech.Archery",
-			"tree": "Technology",
-			"era": 0,
-			"cost": 50,
-			"prerequisites": [
-				"Tech.AnimalHusbandry"
-			],
-			"unlocks": [
+					"id": "Craft"
+				},
 				{
 					"type": "Equipment",
-					"id": "Bow"
+					"id": "Dagger"
+				},
+				{
+					"type": "Equipment",
+					"id": "SwordShield"
 				}
 			]
 		},
 		{
-			"id": "Tech.TheWheel",
+			"id": "Star.StoneWall",
 			"tree": "Technology",
-			"era": 0,
-			"cost": 80,
+			"constellation": "Anvil",
+			"layer": 2,
+			"cost": 35,
 			"prerequisites": [
-				"Tech.Mining"
+				"Star.Stonebreaker"
 			],
 			"unlocks": [
 				{
-					"type": "Other",
-					"id": "FlatlandDash"
-				}
-			]
-		},
-		{
-			"id": "Tech.Masonry",
-			"tree": "Technology",
-			"era": 0,
-			"cost": 80,
-			"prerequisites": [
-				"Tech.Mining"
-			],
-			"unlocks": [
-				{
-					"type": "Building",
-					"id": "AncientWalls"
+					"type": "Tag",
+					"id": "Unlock.StoneWall"
 				},
 				{
 					"type": "Other",
@@ -239,61 +144,418 @@
 					"id": "Siege"
 				},
 				{
+					"type": "Wonder",
+					"id": "Pyramids"
+				}
+			]
+		},
+		{
+			"id": "Star.PolearmAndPlate",
+			"tree": "Technology",
+			"constellation": "Anvil",
+			"layer": 3,
+			"cost": 50,
+			"prerequisites": [
+				"Star.BronzeFire"
+			],
+			"unlocks": [
+				{
+					"type": "Equipment",
+					"id": "Spear"
+				},
+				{
 					"type": "Equipment",
 					"id": "HeavyArmor"
 				}
 			]
 		},
 		{
-			"id": "Tech.BronzeWorking",
+			"id": "Star.WarriorsHall",
 			"tree": "Technology",
-			"era": 0,
-			"cost": 80,
+			"constellation": "Anvil",
+			"layer": 3,
+			"cost": 50,
 			"prerequisites": [
-				"Tech.Mining"
+				"Star.BronzeFire"
 			],
 			"unlocks": [
 				{
-					"type": "District",
-					"id": "Workshop"
-				},
-				{
-					"type": "Building",
-					"id": "Smithy"
-				},
-				{
-					"type": "District",
-					"id": "Encampment"
-				},
-				{
-					"type": "Building",
-					"id": "Barracks"
+					"type": "Tag",
+					"id": "Unlock.WarriorsHall"
 				},
 				{
 					"type": "Other",
 					"id": "ClearRainforest"
-				},
-				{
-					"type": "Equipment",
-					"id": "SwordShield"
-				},
-				{
-					"type": "Equipment",
-					"id": "Spear"
-				},
-				{
-					"type": "Project",
-					"id": "Craft"
 				}
 			]
 		},
 		{
-			"id": "Civic.CodeOfLaws",
-			"tree": "Civic",
-			"era": 0,
-			"cost": 20,
+			"id": "Star.BlackIronForge",
+			"tree": "Technology",
+			"constellation": "Anvil",
+			"layer": 4,
+			"cost": 70,
 			"prerequisites": [
-				"Root.PrimalWorship"
+				"Star.PolearmAndPlate"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.BlackIronForge"
+				}
+			]
+		},
+		{
+			"id": "Star.TitanWall",
+			"tree": "Technology",
+			"constellation": "Anvil",
+			"layer": 5,
+			"cost": 100,
+			"prerequisites": [
+				"Star.StoneWall",
+				"Star.BlackIronForge"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.TitanWall"
+				}
+			]
+		},
+		{
+			"id": "Star.ThousandOath",
+			"tree": "Technology",
+			"constellation": "Anvil",
+			"layer": 6,
+			"cost": 140,
+			"prerequisites": [
+				"Star.WarriorsHall",
+				"Star.RidersWay"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.ThousandOath"
+				},
+				{
+					"type": "Wonder",
+					"id": "TerracottaArmy"
+				}
+			]
+		},
+		{
+			"id": "Star.FirstFurrow",
+			"tree": "Technology",
+			"constellation": "PlowAndHerd",
+			"layer": 1,
+			"cost": 25,
+			"prerequisites": [
+				"Star.First"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.FirstFurrow"
+				},
+				{
+					"type": "Other",
+					"id": "HarvestFarmBonus"
+				},
+				{
+					"type": "Equipment",
+					"id": "ClothArmor"
+				}
+			]
+		},
+		{
+			"id": "Star.BeastTamer",
+			"tree": "Technology",
+			"constellation": "PlowAndHerd",
+			"layer": 1,
+			"cost": 25,
+			"prerequisites": [
+				"Star.First"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.BeastTamer"
+				},
+				{
+					"type": "Equipment",
+					"id": "LightArmor"
+				}
+			]
+		},
+		{
+			"id": "Star.Aqueduct",
+			"tree": "Technology",
+			"constellation": "PlowAndHerd",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.FirstFurrow"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.Aqueduct"
+				},
+				{
+					"type": "Other",
+					"id": "DrainMarsh"
+				},
+				{
+					"type": "Wonder",
+					"id": "HangingGardens"
+				}
+			]
+		},
+		{
+			"id": "Star.HuntersBow",
+			"tree": "Technology",
+			"constellation": "PlowAndHerd",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.BeastTamer"
+			],
+			"unlocks": [
+				{
+					"type": "Equipment",
+					"id": "Bow"
+				},
+				{
+					"type": "Wonder",
+					"id": "TempleOfArtemis"
+				}
+			]
+		},
+		{
+			"id": "Star.WheelAndRein",
+			"tree": "Technology",
+			"constellation": "PlowAndHerd",
+			"layer": 3,
+			"cost": 50,
+			"prerequisites": [
+				"Star.BeastTamer"
+			],
+			"unlocks": [
+				{
+					"type": "Other",
+					"id": "FlatlandDash"
+				}
+			]
+		},
+		{
+			"id": "Star.HarvestRing",
+			"tree": "Technology",
+			"constellation": "PlowAndHerd",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.Aqueduct"
+			],
+			"unlocks": []
+		},
+		{
+			"id": "Star.RidersWay",
+			"tree": "Technology",
+			"constellation": "PlowAndHerd",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.WheelAndRein"
+			],
+			"unlocks": []
+		},
+		{
+			"id": "Star.WoodlandLord",
+			"tree": "Technology",
+			"constellation": "PlowAndHerd",
+			"layer": 5,
+			"cost": 100,
+			"prerequisites": [
+				"Star.HarvestRing",
+				"Star.HuntersBow"
+			],
+			"unlocks": []
+		},
+		{
+			"id": "Star.ShallowsSailor",
+			"tree": "Technology",
+			"constellation": "Voyager",
+			"layer": 1,
+			"cost": 25,
+			"prerequisites": [
+				"Star.First"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.ShallowsSailor"
+				},
+				{
+					"type": "Other",
+					"id": "CoastalWading"
+				},
+				{
+					"type": "Wonder",
+					"id": "GreatBath"
+				}
+			]
+		},
+		{
+			"id": "Star.Cliffclimber",
+			"tree": "Technology",
+			"constellation": "Voyager",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.Stonebreaker"
+			],
+			"unlocks": []
+		},
+		{
+			"id": "Star.StarCompass",
+			"tree": "Technology",
+			"constellation": "Voyager",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.ShallowsSailor",
+				"Star.Stargazer"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.StarCompass"
+				},
+				{
+					"type": "Wonder",
+					"id": "GreatLighthouse"
+				}
+			]
+		},
+		{
+			"id": "Star.CloudRoad",
+			"tree": "Technology",
+			"constellation": "Voyager",
+			"layer": 5,
+			"cost": 100,
+			"prerequisites": [
+				"Star.Cliffclimber",
+				"Star.RidersWay"
+			],
+			"unlocks": [
+				{
+					"type": "Wonder",
+					"id": "MachuPicchu"
+				}
+			]
+		},
+		{
+			"id": "Star.ClayAndReed",
+			"tree": "Technology",
+			"constellation": "Scribe",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.FirstFurrow"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.ClayAndReed"
+				},
+				{
+					"type": "Equipment",
+					"id": "Staff"
+				},
+				{
+					"type": "Project",
+					"id": "SkillResearch"
+				},
+				{
+					"type": "SkillGrade",
+					"id": "D"
+				},
+				{
+					"type": "Wonder",
+					"id": "LascauxCave"
+				}
+			]
+		},
+		{
+			"id": "Star.RuneCodex",
+			"tree": "Technology",
+			"constellation": "Scribe",
+			"layer": 3,
+			"cost": 50,
+			"prerequisites": [
+				"Star.ClayAndReed",
+				"Star.Stargazer"
+			],
+			"unlocks": [
+				{
+					"type": "SkillGrade",
+					"id": "C"
+				},
+				{
+					"type": "Equipment",
+					"id": "ManaCrystal"
+				}
+			]
+		},
+		{
+			"id": "Star.SagesTower",
+			"tree": "Technology",
+			"constellation": "Scribe",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.RuneCodex"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.SagesTower"
+				},
+				{
+					"type": "SkillGrade",
+					"id": "B"
+				},
+				{
+					"type": "Wonder",
+					"id": "GreatLibrary"
+				}
+			]
+		},
+		{
+			"id": "Star.ForbiddenTome",
+			"tree": "Technology",
+			"constellation": "Scribe",
+			"layer": 6,
+			"cost": 140,
+			"prerequisites": [
+				"Star.SagesTower",
+				"Star.SkyEye"
+			],
+			"unlocks": [
+				{
+					"type": "SkillGrade",
+					"id": "A"
+				}
+			]
+		},
+		{
+			"id": "Star.TribalLaw",
+			"tree": "Civic",
+			"constellation": "Crown",
+			"layer": 1,
+			"cost": 25,
+			"prerequisites": [
+				"Star.First"
 			],
 			"unlocks": [
 				{
@@ -311,135 +573,490 @@
 				{
 					"type": "Other",
 					"id": "FoundMoreCities"
+				},
+				{
+					"type": "Wonder",
+					"id": "IshtarGate"
 				}
 			]
 		},
 		{
-			"id": "Civic.Craftsmanship",
+			"id": "Star.KingsEyes",
 			"tree": "Civic",
-			"era": 0,
-			"cost": 40,
+			"constellation": "Crown",
+			"layer": 2,
+			"cost": 35,
 			"prerequisites": [
-				"Civic.CodeOfLaws"
+				"Star.TribalLaw"
 			],
-			"unlocks": [],
-			"boost":
-			{
-				"type": "ImproveTiles",
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "Inspect",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.ThroneHall",
+			"tree": "Civic",
+			"constellation": "Crown",
+			"layer": 3,
+			"cost": 50,
+			"prerequisites": [
+				"Star.TribalLaw"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.ThroneHall"
+				}
+			],
+			"boost": {
+				"type": "BuildDistricts",
 				"target": "",
 				"count": 3
 			}
 		},
 		{
-			"id": "Civic.ForeignTrade",
+			"id": "Star.CleanOath",
 			"tree": "Civic",
-			"era": 0,
-			"cost": 40,
+			"constellation": "Crown",
+			"layer": 4,
+			"cost": 70,
 			"prerequisites": [
-				"Civic.CodeOfLaws"
+				"Star.KingsEyes"
 			],
 			"unlocks": [
 				{
+					"type": "Edict",
+					"id": "Integrity",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "ChangeEra",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.LordsOath",
+			"tree": "Civic",
+			"constellation": "Crown",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.ThroneHall",
+				"Star.BlackIronForge"
+			],
+			"unlocks": [
+				{
+					"type": "Regime",
+					"id": "Polity.Feudal"
+				},
+				{
+					"type": "Tag",
+					"id": "Unlock.LordsOath"
+				}
+			]
+		},
+		{
+			"id": "Star.AssemblyBell",
+			"tree": "Civic",
+			"constellation": "Crown",
+			"layer": 5,
+			"cost": 100,
+			"prerequisites": [
+				"Star.CleanOath",
+				"Star.SagesTower"
+			],
+			"unlocks": [
+				{
+					"type": "Regime",
+					"id": "Polity.Assembly"
+				}
+			]
+		},
+		{
+			"id": "Star.Heraldry",
+			"tree": "Civic",
+			"constellation": "Crown",
+			"layer": 5,
+			"cost": 100,
+			"prerequisites": [
+				"Star.LordsOath",
+				"Star.GoldScale"
+			],
+			"unlocks": [
+				{
+					"type": "Regime",
+					"id": "Polity.Nobility"
+				},
+				{
+					"type": "Tag",
+					"id": "Unlock.Heraldry"
+				},
+				{
+					"type": "Wonder",
+					"id": "MausoleumHalicarnassus"
+				}
+			]
+		},
+		{
+			"id": "Star.CrownAndOil",
+			"tree": "Civic",
+			"constellation": "Crown",
+			"layer": 6,
+			"cost": 140,
+			"prerequisites": [
+				"Star.LordsOath",
+				"Star.TempleFire"
+			],
+			"unlocks": [
+				{
+					"type": "Regime",
+					"id": "Polity.DivineRight"
+				}
+			]
+		},
+		{
+			"id": "Star.TradeRoad",
+			"tree": "Civic",
+			"constellation": "Scales",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.TribalLaw"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.TradeRoad"
+				},
+				{
 					"type": "Other",
 					"id": "TradeRoute"
+				},
+				{
+					"type": "Edict",
+					"id": "MarketTrade",
+					"pending": "L3b"
 				}
 			],
-			"boost":
-			{
+			"boost": {
 				"type": "MeetCivilizations",
 				"target": "",
 				"count": 1
 			}
 		},
 		{
-			"id": "Civic.MilitaryTradition",
+			"id": "Star.BorderStone",
 			"tree": "Civic",
-			"era": 0,
+			"constellation": "Scales",
+			"layer": 3,
 			"cost": 50,
 			"prerequisites": [
-				"Civic.Craftsmanship"
-			],
-			"unlocks": [
-				{
-					"type": "Equipment",
-					"id": "Dagger"
-				}
-			]
-		},
-		{
-			"id": "Civic.Mysticism",
-			"tree": "Civic",
-			"era": 0,
-			"cost": 50,
-			"prerequisites": [
-				"Civic.ForeignTrade"
-			],
-			"unlocks": [
-				{
-					"type": "District",
-					"id": "Preserve"
-				},
-				{
-					"type": "Building",
-					"id": "Grove"
-				},
-				{
-					"type": "Other",
-					"id": "Missionary"
-				}
-			],
-			"boost":
-			{
-				"type": "BuildDistricts",
-				"target": "HolySite",
-				"count": 1
-			}
-		},
-		{
-			"id": "Civic.StateWorkforce",
-			"tree": "Civic",
-			"era": 0,
-			"cost": 70,
-			"prerequisites": [
-				"Civic.Craftsmanship"
-			],
-			"unlocks": [
-				{
-					"type": "District",
-					"id": "GovernmentPlaza"
-				}
-			],
-			"boost":
-			{
-				"type": "BuildDistricts",
-				"target": "",
-				"count": 3
-			}
-		},
-		{
-			"id": "Civic.EarlyEmpire",
-			"tree": "Civic",
-			"era": 0,
-			"cost": 70,
-			"prerequisites": [
-				"Civic.ForeignTrade"
+				"Star.TradeRoad"
 			],
 			"unlocks": [
 				{
 					"type": "Other",
 					"id": "BorderControl"
+				},
+				{
+					"type": "Edict",
+					"id": "Alliance",
+					"pending": "L3b"
+				}
+			],
+			"boost": {
+				"type": "MeetCivilizations",
+				"target": "",
+				"count": 1
+			}
+		},
+		{
+			"id": "Star.GoldScale",
+			"tree": "Civic",
+			"constellation": "Scales",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.TradeRoad",
+				"Star.BronzeFire"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.GoldScale"
+				},
+				{
+					"type": "Wonder",
+					"id": "Petra"
 				}
 			]
 		},
 		{
-			"id": "Extra.Conversion",
+			"id": "Star.EnvoyStaff",
+			"tree": "Civic",
+			"constellation": "Scales",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.BorderStone"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "MarriageAlliance",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Teach",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Pressure",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.VassalSeal",
+			"tree": "Civic",
+			"constellation": "Scales",
+			"layer": 5,
+			"cost": 100,
+			"prerequisites": [
+				"Star.EnvoyStaff",
+				"Star.LordsOath"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "Enfeoff",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.HearthOath",
+			"tree": "Civic",
+			"constellation": "Oath",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.TribalLaw"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "ArrangeMarriage",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Favor",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Amnesty",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.ApprenticePath",
+			"tree": "Civic",
+			"constellation": "Oath",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.TribalLaw"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "Training",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.BloodBrothers",
+			"tree": "Civic",
+			"constellation": "Oath",
+			"layer": 3,
+			"cost": 50,
+			"prerequisites": [
+				"Star.HearthOath",
+				"Star.BronzeFire"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "SwornBrotherhood",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.EpicAndSong",
+			"tree": "Civic",
+			"constellation": "Oath",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.HearthOath"
+			],
+			"unlocks": []
+		},
+		{
+			"id": "Star.FeastAndGames",
+			"tree": "Civic",
+			"constellation": "Oath",
+			"layer": 5,
+			"cost": 100,
+			"prerequisites": [
+				"Star.BloodBrothers",
+				"Star.RidersWay"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.FeastAndGames"
+				},
+				{
+					"type": "Wonder",
+					"id": "Colosseum"
+				}
+			]
+		},
+		{
+			"id": "Star.Whisperer",
+			"tree": "Civic",
+			"constellation": "Veil",
+			"layer": 3,
+			"cost": 50,
+			"prerequisites": [
+				"Star.KingsEyes",
+				"Star.TradeRoad"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "Watch",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Bribe",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.RumorTongue",
+			"tree": "Civic",
+			"constellation": "Veil",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.Whisperer"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "SowDiscord",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Rumor",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Incite",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.Nightingale",
+			"tree": "Civic",
+			"constellation": "Veil",
+			"layer": 5,
+			"cost": 100,
+			"prerequisites": [
+				"Star.RumorTongue",
+				"Star.HearthOath"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "Honeytrap",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Hostage",
+					"pending": "L3b"
+				},
+				{
+					"type": "Edict",
+					"id": "Scandal",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.FacelessBlade",
+			"tree": "Civic",
+			"constellation": "Veil",
+			"layer": 6,
+			"cost": 140,
+			"prerequisites": [
+				"Star.RumorTongue",
+				"Star.WarriorsHall"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "Assassinate",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.FirstIncense",
 			"tree": "Extraordinary",
-			"era": 0,
+			"constellation": "Altar",
+			"layer": 1,
 			"cost": 25,
 			"prerequisites": [
-				"Root.PrimalWorship",
-				"Tech.Astrology",
-				"Civic.CodeOfLaws"
+				"Star.First"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "WorshipYog",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.ReturningLight",
+			"tree": "Extraordinary",
+			"constellation": "Altar",
+			"layer": 1,
+			"cost": 25,
+			"prerequisites": [
+				"Star.First"
 			],
 			"unlocks": [
 				{
@@ -449,13 +1066,14 @@
 			]
 		},
 		{
-			"id": "Extra.Covenant",
+			"id": "Star.BloodCovenant",
 			"tree": "Extraordinary",
-			"era": 0,
-			"cost": 25,
+			"constellation": "Altar",
+			"layer": 2,
+			"cost": 35,
 			"prerequisites": [
-				"Root.PrimalWorship",
-				"Civic.CodeOfLaws"
+				"Star.FirstIncense",
+				"Star.TribalLaw"
 			],
 			"unlocks": [
 				{
@@ -463,62 +1081,92 @@
 					"id": "PantheonTier1"
 				},
 				{
-					"type": "Building",
-					"id": "QuietChapel"
+					"type": "Tag",
+					"id": "Unlock.BloodCovenant"
 				},
 				{
-					"type": "Building",
-					"id": "StarTower"
-				},
-				{
-					"type": "Building",
-					"id": "WelcomingAltar"
-				},
-				{
-					"type": "Building",
-					"id": "MoltingPool"
-				},
-				{
-					"type": "Improvement",
-					"id": "SlumberStones"
-				},
-				{
-					"type": "Improvement",
-					"id": "StarPlatform"
-				},
-				{
-					"type": "Improvement",
-					"id": "SacrificeStone"
-				},
-				{
-					"type": "Improvement",
-					"id": "MoltingNest"
+					"type": "Wonder",
+					"id": "Etemenanki"
 				}
 			]
 		},
 		{
-			"id": "Extra.HiddenOracle",
+			"id": "Star.TempleFire",
 			"tree": "Extraordinary",
-			"era": 0,
-			"cost": 40,
+			"constellation": "Altar",
+			"layer": 4,
+			"cost": 70,
 			"prerequisites": [
-				"Root.PrimalWorship",
-				"Tech.Astrology"
+				"Star.BloodCovenant"
 			],
 			"unlocks": [
 				{
-					"type": "Project",
-					"id": "HiddenOracle"
+					"type": "Tag",
+					"id": "Unlock.TempleFire"
+				},
+				{
+					"type": "Wonder",
+					"id": "ChichenItza"
 				}
 			]
 		},
 		{
-			"id": "Extra.Revelation",
+			"id": "Star.Discerner",
 			"tree": "Extraordinary",
-			"era": 0,
-			"cost": 80,
+			"constellation": "Altar",
+			"layer": 5,
+			"cost": 100,
 			"prerequisites": [
-				"Extra.HiddenOracle"
+				"Star.TempleFire"
+			],
+			"unlocks": []
+		},
+		{
+			"id": "Star.Godcheat",
+			"tree": "Extraordinary",
+			"constellation": "Altar",
+			"layer": 6,
+			"cost": 140,
+			"prerequisites": [
+				"Star.Discerner",
+				"Star.Nightingale"
+			],
+			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "DeceiveOracle",
+					"pending": "L3b"
+				}
+			]
+		},
+		{
+			"id": "Star.Stargazer",
+			"tree": "Extraordinary",
+			"constellation": "Prophet",
+			"layer": 1,
+			"cost": 25,
+			"prerequisites": [
+				"Star.First"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.Stargazer"
+				},
+				{
+					"type": "Wonder",
+					"id": "Stonehenge"
+				}
+			]
+		},
+		{
+			"id": "Star.Revelation",
+			"tree": "Extraordinary",
+			"constellation": "Prophet",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.Stargazer"
 			],
 			"unlocks": [
 				{
@@ -528,6 +1176,64 @@
 				{
 					"type": "Other",
 					"id": "GiftedSkillChoice"
+				},
+				{
+					"type": "Wonder",
+					"id": "OracleOfDelphi"
+				}
+			]
+		},
+		{
+			"id": "Star.GroveWhisper",
+			"tree": "Extraordinary",
+			"constellation": "Prophet",
+			"layer": 2,
+			"cost": 35,
+			"prerequisites": [
+				"Star.Stargazer",
+				"Star.BeastTamer"
+			],
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.GroveWhisper"
+				}
+			],
+			"boost": {
+				"type": "BuildDistricts",
+				"target": "HolySite",
+				"count": 1
+			}
+		},
+		{
+			"id": "Star.TreasureDream",
+			"tree": "Extraordinary",
+			"constellation": "Prophet",
+			"layer": 3,
+			"cost": 50,
+			"prerequisites": [
+				"Star.Revelation"
+			],
+			"unlocks": [
+				{
+					"type": "Project",
+					"id": "HiddenOracle"
+				}
+			]
+		},
+		{
+			"id": "Star.SkyEye",
+			"tree": "Extraordinary",
+			"constellation": "Prophet",
+			"layer": 4,
+			"cost": 70,
+			"prerequisites": [
+				"Star.TreasureDream"
+			],
+			"unlocks": [
+				{
+					"type": "Wonder",
+					"id": "UlughBegObservatory"
 				}
 			]
 		}

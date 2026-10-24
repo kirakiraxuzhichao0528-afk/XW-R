@@ -3,7 +3,7 @@
  "Systems": ["DRIVE.Commands", "LAND.Progress"],
  "Civs": 2,
  "Peace": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Astrology" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }
@@ -19,8 +19,8 @@
   { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 50 },
   { "Do": "Treasury", "Civ": 1, "Yield": "Gold", "Value": 0 },
 
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Pottery" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Astrology", "Expect": "AlreadyResearched" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stargazer", "Expect": "AlreadyResearched" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "Expect": "UnknownNode" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Bogus", "Expect": "Unknown" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "ChooseMethod", "Id": "Doctrine.Bogus", "Expect": "Unknown" },

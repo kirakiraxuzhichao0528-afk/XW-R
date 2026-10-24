@@ -10,23 +10,18 @@
 
 /**
  * ============================================================================
- * 星位图 · 远古（2026-09-26，ER-6-3）
+ * 星位图 · 星座版（第一版落地 L2a，2026-10-24）
  * ============================================================================
  *
- * 内容照 `docs/基地/1-规格/附表/星位图-远古.md`：根 1 · 知识 11 · 社会 7 · 非凡 4。
+ * 内容照 `DevDocs/2-Systems/GROWTH/星位图-附表-远古古典.md`：第一颗星 1 · 远古 30 · 古典 27，
+ * 三片星河（贤者 / 王冠 / 秘仪 = Technology / Civic / Extraordinary）、十个星座。
+ * 数据在 `Content/XW/Data/ProgressTree.json`，`XW.Data.Reload` 重读；这个文件只剩读表、校验与解锁标签的登记。
+ * 旧的 23 个远古节点（矿业、律令……）整个换掉，靠 Git 兜底（`git show aa8fce9f:Content/XW/Data/ProgressTree.json`）。
  *
- * ⭐ 2026-09-26（ER-6-10D D-1）起数据驱动：节点在 `Content/XW/Data/ProgressTree.json`，`XW.Data.Reload` 重读。
- *    这个文件只剩读表、校验与开局清单。
- * 旧的 41 个节点（科技 22 / 市政 10 / 神学 9）整个删除，后面时代按星位图再做。
+ * 【一切解锁挂星】区域、建筑、改良按解锁标签（内容表里写 `Unlock.*`），其余按 Id；没有星解锁的锁着。
+ *   开局能用的挂在第一颗星上。敕令（Edict）先写进数据（pending），L3b 有了敕令再接校验。
  *
- * 【内部 id】能对上文明6 的沿用原来的 id，只改显示名（例：Tech.Pottery → 制陶）；
- *          文明6 没有的（根、非凡四个）新起 id。
- *
- * 【解锁条目里还没有系统接住的】建筑（除王庭、旧日方尖碑）、项目、构筑神迹、
- *   装备图纸、大部分能力、政体「部族」与新政令 —— 先写进数据，对应系统落地时自然生效
- *   （步骤见 `3-计划/时代推进.md` ER-6）。
- *
- * 【尤里卡 / 鼓舞】沿用旧节点上已有的几条，没按星位图重核。
+ * 【灵感】沿用旧节点上的几条挂到对应的星上，L2a-4 照附表「灵感」重做。
  * ============================================================================
  */
 
@@ -35,13 +30,13 @@ namespace XWProgress
 
 FName GetRootNodeId()
 {
-	static const FName Root(TEXT("Root.PrimalWorship"));
+	static const FName Root(TEXT("Star.First"));
 	return Root;
 }
 
 namespace
 {
-	// ⭐ 星位图的根「原始崇拜」开局点亮（2026-09-26）—— 实体表加文明时叫（解耦 J4）
+	// ⭐ 第一颗星开局点亮 —— 实体表加文明时叫（解耦 J4）
 	void LightRootOnCivilizationAdded(FCivilization& Civilization)
 	{
 		Civilization.Progress.Researched.Add(GetRootNodeId());
@@ -67,22 +62,55 @@ void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists)
 
 namespace
 {
-	FIsLaterTier* LaterTierChecks()
+	/** 按解锁标签解锁的内容：各自登记（L2a，解耦 J5 同一个做法） */
+	struct FUnlockTagSource
 	{
-		static FIsLaterTier Checks[(int32)EUnlockType::Num] = {};
-		return Checks;
+		FGetContentTags GetTags = nullptr;
+		FListContentIds ListIds = nullptr;
+	};
+
+	FUnlockTagSource* UnlockTagSources()
+	{
+		static FUnlockTagSource Sources[(int32)EUnlockType::Num] = {};
+		return Sources;
 	}
 }
 
-void AddLaterTierCheck(EUnlockType Type, FIsLaterTier Check)
+void AddUnlockTagSource(EUnlockType Type, FGetContentTags GetTags, FListContentIds ListIds)
 {
-	if (Check && (int32)Type < (int32)EUnlockType::Num) { LaterTierChecks()[(int32)Type] = Check; }
+	if (GetTags && ListIds && (int32)Type < (int32)EUnlockType::Num) { UnlockTagSources()[(int32)Type] = { GetTags, ListIds }; }
 }
 
-bool IsLaterTier(EUnlockType Type, FName Id)
+bool IsUnlockTag(FName Tag)
 {
-	const FIsLaterTier Check = (int32)Type < (int32)EUnlockType::Num ? LaterTierChecks()[(int32)Type] : nullptr;
-	return Check && Check(Id);
+	return Tag.ToString().StartsWith(TEXT("Unlock."), ESearchCase::CaseSensitive);
+}
+
+bool UsesUnlockTags(EUnlockType Type)
+{
+	return (int32)Type < (int32)EUnlockType::Num && UnlockTagSources()[(int32)Type].GetTags != nullptr;
+}
+
+const TArray<FName>* GetContentTags(EUnlockType Type, FName Id)
+{
+	return UsesUnlockTags(Type) ? UnlockTagSources()[(int32)Type].GetTags(Id) : nullptr;
+}
+
+void GetTaggedContent(FName Tag, TArray<FProgressUnlock>& Out)
+{
+	Out.Reset();
+	for (int32 T = 0; T < (int32)EUnlockType::Num; ++T)
+	{
+		const FUnlockTagSource& Source = UnlockTagSources()[T];
+		if (!Source.ListIds) { continue; }
+		TArray<FName> Ids;
+		Source.ListIds(Ids);
+		for (FName Id : Ids)
+		{
+			const TArray<FName>* Tags = Source.GetTags(Id);
+			if (Tags && Tags->Contains(Tag)) { Out.Add(FProgressUnlock((EUnlockType)T, Id)); }
+		}
+	}
 }
 
 namespace
@@ -154,6 +182,28 @@ namespace
 			return;
 		}
 
+		// 星座（L2a）：Id 与所在星河
+		const TArray<TSharedPtr<FJsonValue>>* Constellations = nullptr;
+		if (Root->TryGetArrayField(TEXT("constellations"), Constellations))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *Constellations)
+			{
+				const TSharedPtr<FJsonObject>* CO = nullptr;
+				FString Id, Tree;
+				FProgressConstellation C;
+				if (!V->TryGetObject(CO) || !(*CO)->TryGetStringField(TEXT("id"), Id) || Id.IsEmpty() || !(*CO)->TryGetStringField(TEXT("tree"), Tree)
+					|| !ParseName<EProgressTree>(Tree, (int32)EProgressTree::Num, &GetProgressTreeId, C.Tree))
+				{
+					OutErrors.Add(FString::Printf(TEXT("%s bad constellation (id \"%s\" tree \"%s\")"), ProgressFile, *Id, *Tree));
+					continue;
+				}
+				C.Id = FName(*Id);
+				if (Set.FindConstellation(C.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate constellation \"%s\""), ProgressFile, *Id)); continue; }
+				C.DisplayName = XWData::Text(TEXT("Constellations"), Id, TEXT("Name"), &OutErrors);
+				Set.AddConstellation(C);
+			}
+		}
+
 		for (int32 Index = 0; Index < Nodes->Num(); ++Index)
 		{
 			const TSharedPtr<FJsonObject>* Obj = nullptr;
@@ -182,9 +232,16 @@ namespace
 			{
 				OutErrors.Add(Where() + FString::Printf(TEXT(" tree must be Technology / Civic / Extraordinary, got \"%s\""), *Text));
 			}
+			if (O.TryGetStringField(TEXT("constellation"), Text) && !Text.IsEmpty())
+			{
+				Node.Constellation = FName(*Text);
+				const FProgressConstellation* C = Set.FindConstellation(Node.Constellation);
+				if (!C) { OutErrors.Add(Where() + FString::Printf(TEXT(" constellation \"%s\" is not in constellations"), *Text)); }
+				else if (C->Tree != Node.Tree) { OutErrors.Add(Where() + FString::Printf(TEXT(" tree must match its constellation \"%s\" (%s)"), *Text, GetProgressTreeId(C->Tree))); }
+			}
 			double Number = 0.0;
-			if (O.TryGetNumberField(TEXT("era"), Number)) { Node.Era = (int32)Number; }
-			else { OutErrors.Add(Where() + TEXT(" no era")); }
+			if (O.TryGetNumberField(TEXT("layer"), Number)) { Node.Layer = (int32)Number; }
+			else { OutErrors.Add(Where() + TEXT(" no layer")); }
 			if (O.TryGetNumberField(TEXT("cost"), Number)) { Node.Cost = (float)Number; }
 			else { OutErrors.Add(Where() + TEXT(" no cost")); }
 
@@ -244,7 +301,11 @@ namespace
 	}
 
 	FXWDataTableRegistrar GTreeTable(TEXT("ProgressTree"), [](TArray<FString>& OutErrors) { LoadTrees(OutErrors); });
-	FXWTextRefreshRegistrar GTreeText([]() { for (FProgressNode& N : TreeStorage().GetAllNodesForText()) { N.DisplayName = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
+	FXWTextRefreshRegistrar GTreeText([]()
+	{
+		for (FProgressNode& N : TreeStorage().GetAllNodesForText()) { N.DisplayName = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Name")); }
+		for (FProgressConstellation& C : TreeStorage().GetConstellationsForText()) { C.DisplayName = XWData::Text(TEXT("Constellations"), C.Id.ToString(), TEXT("Name")); }
+	});   // 切语言时重填显示文字（日语版 T-7）
 
 	/** 跨表校验：解锁的东西、鼓舞的目标要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力——不查；装备图纸 2026-09-27 起查 `Equipment.csv`）。
 	 *  区域、建筑在这里直接查；其余类型查各系统登记的判定（`FXWUnlockTargetRegistrar`，解耦 J5） */
@@ -267,8 +328,20 @@ namespace
 				bool bOk = true;
 				switch (U.Type)
 				{
-				case EUnlockType::District:    bOk = IsDistrictId(U.Id); break;
-				case EUnlockType::Building:    bOk = XWBuilding::Find(U.Id) != nullptr; break;
+				case EUnlockType::Tag:
+				{
+					TArray<FProgressUnlock> Tagged;
+					GetTaggedContent(U.Id, Tagged);
+					bOk = IsUnlockTag(U.Id) && Tagged.Num() > 0;   // 解锁标签要以 Unlock. 开头、至少有一行内容带它
+					break;
+				}
+				case EUnlockType::District:
+				case EUnlockType::Building:
+				case EUnlockType::Improvement:
+					// L2a 起区域、建筑、改良只按解锁标签：星上直接点名的不算数
+					OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" names %s \"%s\" directly; unlock a Tag (Unlock.*) and put that tag on the row"),
+						ProgressFile, *Node.Id.ToString(), GetUnlockTypeId(U.Type), *U.Id.ToString()));
+					continue;
 				default:
 					// 改良、政体、政策卡、项目、构筑神迹、装备、神令：由各自的系统登记判定（解耦 J5）
 					if ((int32)U.Type < (int32)EUnlockType::Num)
@@ -292,6 +365,28 @@ namespace
 				OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" boost building \"%s\" does not exist"), ProgressFile, *Node.Id.ToString(), *Node.Boost.TargetId.ToString()));
 			}
 		}
+
+		// 反过来：内容表里写的解锁标签要有星解锁（没写解锁标签的是后面时代的内容，还没有星，锁着）
+		for (int32 T = 0; T < (int32)EUnlockType::Num; ++T)
+		{
+			const FUnlockTagSource& Source = UnlockTagSources()[T];
+			if (!Source.ListIds) { continue; }
+			TArray<FName> Ids;
+			Source.ListIds(Ids);
+			for (FName Id : Ids)
+			{
+				const TArray<FName>* Tags = Source.GetTags(Id);
+				if (!Tags) { continue; }
+				for (FName Tag : *Tags)
+				{
+					if (IsUnlockTag(Tag) && TreeStorage().FindUnlockingNode(EUnlockType::Tag, Tag).IsNone())
+					{
+						OutErrors.Add(FString::Printf(TEXT("%s \"%s\" tag \"%s\" is not unlocked by any star (%s)"),
+							GetUnlockTypeId((EUnlockType)T), *Id.ToString(), *Tag.ToString(), ProgressFile));
+					}
+				}
+			}
+		}
 	}
 
 	struct FTreeCheckRegistrar
@@ -309,23 +404,6 @@ const FProgressTreeSet& GetPlaceholderTrees()
 		XWData::LogErrors(TEXT("ProgressTree"), Errors);
 	}
 	return TreeStorage();
-}
-
-bool IsAvailableFromStart(EUnlockType Type, FName Id)
-{
-	// ⭐ 开局清单（2026-09-26，星位图-远古）。文明6 开局无前置能造的只有纪念碑，
-	//    本作换成旧日方尖碑；市中心与王庭建城自动得到；农场不要任何科技。
-	switch (Type)
-	{
-	case EUnlockType::District:
-		return Id == TEXT("CityCenter");
-	case EUnlockType::Building:
-		return Id == TEXT("Palace") || Id == TEXT("Monument");
-	case EUnlockType::Improvement:
-		return Id == TEXT("Farm");
-	default:
-		return false;
-	}
 }
 
 } // namespace XWProgress

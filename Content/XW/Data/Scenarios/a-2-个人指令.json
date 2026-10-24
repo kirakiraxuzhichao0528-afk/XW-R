@@ -9,8 +9,9 @@
   {
    "Civ": 0,
    "Unlock": [
-    "Civic.CodeOfLaws",
-    "Civic.Mysticism"
+    "Star.TribalLaw",
+    "Star.TradeRoad",
+    "Star.GroveWhisper"
    ]
   }
  ],

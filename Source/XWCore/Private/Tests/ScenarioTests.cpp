@@ -83,6 +83,15 @@
 
 namespace XWScenario
 {
+	/** 点亮一颗星连同它没点亮的前置（开局 CivSetup 的 Unlock 与步骤 Light 共用） */
+	void ScenarioLightStar(FXWWorld& World, FCivilization& Civ, FName Id)
+	{
+		const FProgressNode* Node = World.GetTrees().FindNode(Id);
+		if (!Node || Civ.Progress.HasResearched(Id)) { return; }
+		for (FName Pre : Node->Prerequisites) { ScenarioLightStar(World, Civ, Pre); }
+		Civ.Progress.Researched.Add(Id);
+	}
+
 	struct FRun
 	{
 		FXWWorld World;
@@ -465,7 +474,7 @@ namespace XWScenario
 			const int32 Index = Run.World.GetGrid().ToIndex(FHexOffset((int32)(*Tile)[0]->AsNumber(), (int32)(*Tile)[1]->AsNumber()));
 			if (!Run.World.PlacePersonAt(H, Index)) { Run.Errors.Add(Run.Name + TEXT(": ") + Id + TEXT(" could not be placed")); return false; }
 		}
-		// 文明设置：{"CivSetup":[{"Civ":0,"Unlock":["Tech.Masonry"],"Era":1}]}（点亮连前置；时代直接写）
+		// 文明设置：{"CivSetup":[{"Civ":0,"Unlock":["Star.StoneWall"],"Era":1}]}（点亮连前置；时代直接写）
 		const TArray<TSharedPtr<FJsonValue>>* Setups = nullptr;
 		if (Json.TryGetArrayField(TEXT("CivSetup"), Setups))
 		{
@@ -478,17 +487,10 @@ namespace XWScenario
 				const TArray<TSharedPtr<FJsonValue>>* Unlocks = nullptr;
 				if (O.TryGetArrayField(TEXT("Unlock"), Unlocks))
 				{
-					TFunction<void(FName)> Grant = [&](FName Id)
-					{
-						const FProgressNode* Node = Run.World.GetTrees().FindNode(Id);
-						if (!Node || Civ->Progress.HasResearched(Id)) { return; }
-						for (FName Pre : Node->Prerequisites) { Grant(Pre); }
-						Civ->Progress.Researched.Add(Id);
-					};
 					for (const TSharedPtr<FJsonValue>& U : *Unlocks)
 					{
 						if (!Run.World.GetTrees().FindNode(FName(*U->AsString()))) { Run.Errors.Add(Run.Name + TEXT(": no such node ") + U->AsString()); return false; }
-						Grant(FName(*U->AsString()));
+						ScenarioLightStar(Run.World, *Civ, FName(*U->AsString()));
 					}
 				}
 				const TSharedPtr<FJsonObject>* Treasury = nullptr;   // {"信仰":20}（ER-6-11f b1）
@@ -1497,7 +1499,22 @@ namespace XWScenario
 	/** 第一版落地 L1a / L1b 加的步骤（差事、持有的账对账）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。认领了返回 true */
 	bool RunLedgerStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
-		if (Do == TEXT("StartErrand"))
+		if (Do == TEXT("Light"))
+		{
+			// 中途点亮星（连前置，第一版落地 L2a）：{"Do":"Light","Civ":0,"Stars":["Star.TempleFire"]}
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Stars = nullptr;
+			if (!Civ || !S.TryGetArrayField(TEXT("Stars"), Stars)) { Run.Fail(Index, TEXT("Light: bad civ or no Stars")); return true; }
+			for (const TSharedPtr<FJsonValue>& V : *Stars)
+			{
+				const FName Id(*V->AsString());
+				if (!Run.World.GetTrees().FindNode(Id)) { Run.Fail(Index, TEXT("Light: no such star ") + V->AsString()); return true; }
+				ScenarioLightStar(Run.World, *Civ, Id);
+			}
+			return true;
+		}
+		else if (Do == TEXT("StartErrand"))
 		{
 			// 派差事（第一版落地 L1b）：{"Do":"StartErrand","Name":"巡查","Kind":"Inspect","Leader":"甲臣","Members":["甲兵"],"Turns":6,"GrantGold":30,"Expect":"LeaderBusy"}
 			FErrandOrder O;

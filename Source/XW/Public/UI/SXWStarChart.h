@@ -26,7 +26,10 @@ struct FXWStarNode
 	int32 Tree = 0;
 	/** 第几圈：最长前置链的长度（根 = 0） */
 	int32 Depth = 0;
+	/** 远古 0 / 古典 1（由层换算） */
 	int32 Era = 0;
+	/** 星座名（第一颗星没有） */
+	FString Constellation;
 	FString Title;
 	/** 研完 / 在研 / 排着 / 能研 / 锁着 */
 	FString State;

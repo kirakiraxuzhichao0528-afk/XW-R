@@ -60,7 +60,7 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 		const FName Current = Civ->Progress.GetCurrentResearch(Tree);
 		const FProgressNode* Node = Current.IsNone() ? nullptr : World.GetTrees().FindNode(Current);
 		if (!Node) { Out.Research[T] = XWText::Fmt(TEXT("TopBar.ResearchNone"), TEXT("Tree"), FText::FromString(GetProgressTreeName(Tree))); continue; }
-		const float Cost = XWProgress::GetEffectiveCost(*Node, Civ->Progress, World.ProgressParams, (int32)XWEra::GetEra(World));
+		const float Cost = XWProgress::GetEffectiveCost(*Node, Civ->Progress, World.ProgressParams);
 		const float Left = FMath::Max(0.0f, Cost - Civ->Progress.GetInvested(Current));
 		const float Fuel = PerTurn.Get(TopBarTreeFuel(Tree));
 		Out.Research[T] = Fuel > 0.0f

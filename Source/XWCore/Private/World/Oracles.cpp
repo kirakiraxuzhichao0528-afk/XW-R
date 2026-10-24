@@ -248,7 +248,7 @@ namespace
 					const FName Node = Civ->Progress.GetCurrentResearch((EProgressTree)Tree);
 					const FProgressNode* Def2 = Node.IsNone() ? nullptr : Trees.FindNode(Node);
 					if (!Def2) { continue; }
-					const float Cost = XWProgress::GetEffectiveCost(*Def2, Civ->Progress, World.ProgressParams, (int32)XWEra::GetEra(World));
+					const float Cost = XWProgress::GetEffectiveCost(*Def2, Civ->Progress, World.ProgressParams);
 					float& Invested = Civ->Progress.Invested.FindOrAdd(Node);
 					Invested = FMath::Min(Cost, Invested + Cost * R.Amount);   // 推满了等下一次投燃料时研完
 				}

@@ -8,7 +8,6 @@
 #include "World/Relations.h"
 #include "Entity/DistrictTypes.h"
 #include "Progress/ProgressTree.h"
-#include "World/Era.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -66,25 +65,8 @@ namespace
 		{
 			XWData::RegisterCheck(TEXT("Buildings crafts"), [](TArray<FString>& OutErrors)
 			{
-				for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)   // 区域的级别标签也要是时代表开放的（3d-6）
-				{
-					for (FName Tag : XWDistrict::GetTags((EDistrictType)I))
-					{
-						if (Tag.ToString().StartsWith(TEXT("Tier.")) && !XWEra::IsKnownOpenTag(Tag))
-						{
-							OutErrors.Add(FString::Printf(TEXT("Districts.csv district \"%s\" tag \"%s\" is not opened by any era (Eras.csv OpenTags)"), GetDistrictTypeId((EDistrictType)I), *Tag.ToString()));
-						}
-					}
-				}
 				for (const FBuildingDef& Def : XWBuilding::GetAll())
 				{
-					for (FName Tag : Def.Tags)   // 级别标签要是时代表开放的（3d-5）
-					{
-						if (Tag.ToString().StartsWith(TEXT("Tier.")) && !XWEra::IsKnownOpenTag(Tag))
-						{
-							OutErrors.Add(FString::Printf(TEXT("Buildings.csv building \"%s\" tag \"%s\" is not opened by any era (Eras.csv OpenTags)"), *Def.Id.ToString(), *Tag.ToString()));
-						}
-					}
 					if (Def.Craft.IsNone()) { continue; }
 					const FInterestDef* I = XWInterests::Get(XWInterests::Find(Def.Craft));
 					if (!I || I->Category != EInterestCategory::Craft)
@@ -96,23 +78,20 @@ namespace
 		}
 	} GPostCraftCheck;
 
-	/** 级别标签里有没有远古之后的（Tier.I 之外的 Tier.*） */
-	bool HasLaterTier(const TArray<FName>& Tags)
-	{
-		for (FName Tag : Tags) { const FString S = Tag.ToString(); if (S.StartsWith(TEXT("Tier.")) && S != TEXT("Tier.I")) { return true; } }
-		return false;
-	}
-	bool IsBuildingLaterTier(FName Id) { const FBuildingDef* Def = XWBuilding::Find(Id); return Def && HasLaterTier(Def->Tags); }
-	bool IsDistrictLaterTier(FName Id)
+	// 区域、建筑按解锁标签挂星（第一版落地 L2a）：星位图问这两张表「这个 id 带哪些标签」「全部 id」
+	const TArray<FName>* PostBuildingUnlockTags(FName Id) { const FBuildingDef* Def = XWBuilding::Find(Id); return Def ? &Def->Tags : nullptr; }
+	void PostListBuildings(TArray<FName>& Out) { for (const FBuildingDef& Def : XWBuilding::GetAll()) { Out.Add(Def.Id); } }
+	const TArray<FName>* PostDistrictUnlockTags(FName Id)
 	{
 		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
 		{
-			if (Id == FName(GetDistrictTypeId((EDistrictType)I))) { return HasLaterTier(XWDistrict::GetTags((EDistrictType)I)); }
+			if (Id == FName(GetDistrictTypeId((EDistrictType)I))) { return &XWDistrict::GetTags((EDistrictType)I); }
 		}
-		return false;
+		return nullptr;
 	}
-	FXWLaterTierRegistrar GBuildingLaterTier(EUnlockType::Building, &IsBuildingLaterTier);   // 临时（3d-6）
-	FXWLaterTierRegistrar GDistrictLaterTier(EUnlockType::District, &IsDistrictLaterTier);   // 临时（3d-6）
+	void PostListDistricts(TArray<FName>& Out) { for (int32 I = 0; I < (int32)EDistrictType::Num; ++I) { Out.Add(FName(GetDistrictTypeId((EDistrictType)I))); } }
+	FXWUnlockTagRegistrar GBuildingUnlockTags(EUnlockType::Building, &PostBuildingUnlockTags, &PostListBuildings);
+	FXWUnlockTagRegistrar GDistrictUnlockTags(EUnlockType::District, &PostDistrictUnlockTags, &PostListDistricts);
 
 	/** 这个人拜的师父（关系「师父」，排他；没有返回空） */
 	FPersonHandle FindMentor(const FXWWorld& World, FPersonHandle Person)

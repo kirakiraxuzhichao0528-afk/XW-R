@@ -4,7 +4,7 @@
  "Civs": 2,
  "RuleAI": true,
  "CivGods": { "0": "Path.Slumber" },
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.MilitaryTradition", "Tech.BronzeWorking" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.BronzeFire", "Star.TribalLaw", "Star.PolearmAndPlate", "Star.WarriorsHall" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }

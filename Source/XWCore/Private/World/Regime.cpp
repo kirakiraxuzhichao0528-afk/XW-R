@@ -379,11 +379,9 @@ namespace
 	};
 	FLeanCheckRegistrar GLeanCheck;
 
-	// 星位图的跨表校验与「远古之后的没有节点就按时代开放」（临时 3d-6，星位图重做时删）
+	// 星位图的跨表校验（解耦 J5）
 	bool RegimeExistsForProgress(FName Id) { return Find(Id) != nullptr; }
-	bool RegimeIsLater(FName Id) { const FRegimeDef* D = Find(Id); return D && D->Era > EEra::Ancient; }
 	FXWUnlockTargetRegistrar GRegimeUnlockTarget(EUnlockType::Regime, &RegimeExistsForProgress);
-	FXWLaterTierRegistrar GRegimeLaterTier(EUnlockType::Regime, &RegimeIsLater);
 
 	const FCivilization* RegimeCivOf(const FXWWorld& World, FCivilizationHandle Civ) { return World.GetEntities().FindCivilization(Civ); }
 
@@ -582,7 +580,7 @@ const FRegimeDef* GetActive(const FXWWorld& World, FCivilizationHandle Civ, EReg
 bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def)
 {
 	const FCivilization* C = RegimeCivOf(World, Civ);
-	return C && XWEra::GetEra(World) >= Def.Era && XWProgress::IsUnlocked(EUnlockType::Regime, Def.Id, C->Progress, World.GetTrees());
+	return C && XWProgress::IsUnlocked(EUnlockType::Regime, Def.Id, C->Progress, World.GetTrees());   // 只看星（L2a 起不看世界时代）
 }
 
 int32 GetOrganization(const FXWWorld& World, FCivilizationHandle Civ, FName OrganizationKind)

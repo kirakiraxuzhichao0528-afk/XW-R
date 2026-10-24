@@ -11,7 +11,8 @@
   {
    "Civ": 0,
    "Unlock": [
-    "Civic.Mysticism"
+    "Star.TradeRoad",
+    "Star.GroveWhisper"
    ]
   }
  ],

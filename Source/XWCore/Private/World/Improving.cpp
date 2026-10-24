@@ -3,7 +3,6 @@
 #include "World/Improving.h"
 #include "World/Church.h"
 #include "World/Modifiers.h"
-#include "World/Era.h"
 #include "Entity/CityTypes.h"
 #include "World/ProductionItem.h"
 
@@ -92,10 +91,6 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Improvement, ImprovementId,
 		Civ->Progress, World.GetTrees()))
-	{
-		return EImproveResult::NotUnlocked;
-	}
-	if (Def && !XWEra::AreTiersOpen(World, Def->Tags))   // 按时代开放（3d-5）：改良带的级别标签都开了才能建
 	{
 		return EImproveResult::NotUnlocked;
 	}

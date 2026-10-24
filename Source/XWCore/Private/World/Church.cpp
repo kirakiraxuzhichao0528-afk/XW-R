@@ -615,7 +615,7 @@ void TickYear(FXWWorld& World)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		const FGod* God = C ? World.GetGods().Find(C->PrimaryGod) : nullptr;
-		if (!God || GetStateChurch(World, Civ) != INDEX_NONE || !C->Progress.HasResearched(TEXT("Extra.Covenant"))) { continue; }
+		if (!God || GetStateChurch(World, Civ) != INDEX_NONE || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("PantheonTier1"), C->Progress, World.GetTrees())) { continue; }
 		float Sum = 0.0f;
 		for (FPersonHandle H : C->People) { const FPerson* Pe = World.GetEntities().FindPerson(H); if (Pe && !Pe->IsMonster()) { Sum += FaithOf(World, H, C->PrimaryGod); } }
 		if (Sum < P.FoundFaith) { continue; }

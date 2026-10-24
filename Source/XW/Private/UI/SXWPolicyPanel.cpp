@@ -297,7 +297,7 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 				{
 					const FString Node = UnlockingNodeName(World, EUnlockType::Regime, Def.Id);
 					C.Why = !Node.IsEmpty() ? XWText::Fmt(TEXT("PolicyPanel.NeedResearch"), TEXT("Node"), FText::FromString(Node))
-						: XWText::Fmt(TEXT("PolicyPanel.NeedEra"), TEXT("Era"), FText::FromString(GetEraName(Def.Era)));
+						: XWText::Str(TEXT("PolicyPanel.NoStar"));
 				}
 				else
 				{

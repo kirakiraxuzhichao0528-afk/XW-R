@@ -3,7 +3,7 @@
  "Systems": ["DRIVE.Commands"],
  "Civs": 2,
  "Peace": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 12 ] },
@@ -40,11 +40,11 @@
   { "Do": "Cmd", "Who": "甲A", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
   { "Do": "Cmd", "Who": "乙王", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
 
-  { "Do": "Cmd", "Who": "甲A", "Verb": "SetResearch", "Id": "Tech.Pottery", "Expect": "NotYours" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Pottery" },
+  { "Do": "Cmd", "Who": "甲A", "Verb": "SetResearch", "Id": "Star.FirstFurrow", "Expect": "NotYours" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow" },
   { "Check": "CmdLog", "Role": "Civilization" },
   { "Do": "Governor", "City": "甲城", "Who": "" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Pottery", "Expect": "NoKing" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow", "Expect": "NoKing" },
   { "Check": "CmdLog", "Count": 13, "Who": "甲王", "Code": "NoKing" },
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Check": "Conservation" }

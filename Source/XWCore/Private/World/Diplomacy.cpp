@@ -368,7 +368,7 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	case EDiploOrder::FormalWar:
 		if (State != EDiplomaticState::Guarded) { return EDiploOrderResult::WrongState; }
 		if (InTruce(Tie)) { return EDiploOrderResult::InTruce; }
-		if (!Civ->Progress.HasResearched(FName(TEXT("Civic.EarlyEmpire")))) { return EDiploOrderResult::NotUnlocked; }
+		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), Civ->Progress, World.GetTrees())) { return EDiploOrderResult::NotUnlocked; }
 		if (World.GetCurrentTurn() - Tie->SinceTurn < World.DiplomacyParams.GuardTurnsBeforeWar) { return EDiploOrderResult::GuardTooShort; }
 		return EDiploOrderResult::Ok;
 
@@ -838,7 +838,7 @@ bool MayEnterTerritory(const FXWWorld& World, FPersonHandle PersonHandle, int32 
 	}
 
 	const FCivilization* OwnerCiv = World.GetEntities().FindCivilization(Owner);
-	if (!OwnerCiv || !OwnerCiv->Progress.HasResearched(FName(TEXT("Civic.EarlyEmpire")))) { return true; }   // 没解开拓疆：对所有人敞开
+	if (!OwnerCiv || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), OwnerCiv->Progress, World.GetTrees())) { return true; }   // 没有「边境控制」：对所有人敞开
 	return OwnerCiv->Agreements.ContainsByPredicate([Person](const FDealAgreement& Ag)
 	{
 		return Ag.Receiver == Person->Civilization && Ag.Kind == (uint8)EDealItemKind::OpenBorders;
@@ -1059,8 +1059,9 @@ namespace
 				if (bPromise) { return EDealResult::BadItem; }
 				bPromise = true;
 				break;
-			case EDealItemKind::OpenBorders:   // 双方都要解开「拓疆」（照文明6）
-				if (bOpenBorders || !G->Progress.HasResearched(FName(TEXT("Civic.EarlyEmpire"))) || !R->Progress.HasResearched(FName(TEXT("Civic.EarlyEmpire")))) { return EDealResult::BadItem; }
+			case EDealItemKind::OpenBorders:   // 双方都要有「边境控制」（照文明6 的早期帝国；L2a 起由星「边界石」给）
+				if (bOpenBorders || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), G->Progress, World.GetTrees())
+					|| !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), R->Progress, World.GetTrees())) { return EDealResult::BadItem; }
 				bOpenBorders = true;
 				break;
 			default:

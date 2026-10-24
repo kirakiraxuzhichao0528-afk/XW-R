@@ -13,12 +13,12 @@ Enum.EAITreeNodeType.Decision,決定
 Enum.EAITreeNodeType.Selector,選択
 Enum.EAITreeNodeType.Sequence,順次
 Enum.EAdjacencySource.AnyDistrict,区域
-Enum.EAdjacencySource.CityCenterDistrict,内郭
+Enum.EAdjacencySource.CityCenterDistrict,主城
 Enum.EAdjacencySource.Default,不明
 Enum.EAdjacencySource.GeothermalFissure,地熱の裂け目
-Enum.EAdjacencySource.GovernmentPlazaDistrict,王城
+Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
 Enum.EAdjacencySource.HarborDistrict,港
-Enum.EAdjacencySource.MineOrQuarry,鉱坑／採石場
+Enum.EAdjacencySource.MineOrQuarry,鉱山／採石場
 Enum.EAdjacencySource.Mountain,山
 Enum.EAdjacencySource.NaturalWonder,天然神跡
 Enum.EAdjacencySource.Rainforest,熱帯雨林
@@ -139,7 +139,7 @@ Enum.EBreakthroughResult.WrongAppeasementCount,鎮め物の数が違う
 Enum.EBreakthroughResult.WrongAppeasementKind,鎮め物の第一属性がこの途の主属性ではない、または種類が重複している
 Enum.EBreakthroughResult.WrongAppeasementTier,鎮め物の品級が違う
 Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、この途径のものではない
-Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖所で専門家を通算 10 ターン務める必要がある
+Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖堂区で専門家を通算 10 ターン務める必要がある
 Enum.EBreakthroughResult.NotGazed,主に信じる神に注視されたことがない
 Enum.EBreakthroughResult.GazerNotBelieved,別の神に注視されたが、その神を主に信じていない：先に改宗が必要
 Enum.EBuildingPlacementResult.AlreadyBuilt,すでに建てた
@@ -263,7 +263,7 @@ Enum.ECraftCheck.Default,不明な理由
 Enum.ECraftCheck.NoCraftBuilding,この区域に鍛造できる建物がない
 Enum.ECraftCheck.NotEnoughLuxury,珍品が足りない
 Enum.ECraftCheck.NotEnoughStrategic,戦略資源が足りない
-Enum.ECraftCheck.NoSmith,工匠区の鍛冶の持ち場に誰もいない。鍛造には鍛冶が要る
+Enum.ECraftCheck.NoSmith,鋳炉区の鍛冶の持ち場に誰もいない。鍛造には鍛冶が要る
 Enum.ECraftCheck.NotUnlocked,星位図でこの図面がまだ解放されていない
 Enum.ECraftCheck.Ok,可能
 Enum.ECraftCheck.UnknownEquipment,装備表にその品はない
@@ -276,7 +276,7 @@ Enum.ECreedDirection.Output,産出
 Enum.ECreedResult.AlreadyChosen,この段はすでに選んだ（選んだら替えられない）
 Enum.ECreedResult.Default,不明な理由
 Enum.ECreedResult.NoCivilization,その文明はない
-Enum.ECreedResult.NoCovenant,契約の神啓をまだ得ていない
+Enum.ECreedResult.NoCovenant,血盟の約をまだ灯していない
 Enum.ECreedResult.NoGod,文明に主神がいない
 Enum.ECreedResult.NotEnoughFaith,国庫の信仰が 20 に届かない
 Enum.ECreedResult.Ok,選択した
@@ -315,10 +315,10 @@ Enum.EDiplomaticState.War,交戦
 Enum.EDistrictPlacementResult.AlreadyHasOnePerCivilization,一文明に一つしか持てない
 Enum.EDistrictPlacementResult.CityAlreadyHasThisDistrict,この都市にはすでにこの区域がある
 Enum.EDistrictPlacementResult.Default,不明な理由
-Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,内郭の隣には置けない
+Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,主城の隣には置けない
 Enum.EDistrictPlacementResult.InvalidCity,都市が無効
 Enum.EDistrictPlacementResult.InvalidTile,マスが無効
-Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,内郭に隣接している必要がある
+Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,主城に隣接している必要がある
 Enum.EDistrictPlacementResult.NeedsAdjacentLand,陸地に隣接している必要がある
 Enum.EDistrictPlacementResult.NeedsFlatTerrain,平地に建てる必要がある
 Enum.EDistrictPlacementResult.NeedsFloodplains,氾濫原に建てる必要がある
@@ -331,22 +331,22 @@ Enum.EDistrictPlacementResult.PopulationTooLow,人口が足りず、区域の枠
 Enum.EDistrictPlacementResult.TerrainNotAllowed,この地形には置けない
 Enum.EDistrictPlacementResult.TileAlreadyHasDistrict,このマスにはすでに区域がある
 Enum.EDistrictPlacementResult.TileHasWonder,このマスは構築神跡
-Enum.EDistrictPlacementResult.TileIsCityCenter,内郭には建てられない
-Enum.EDistrictPlacementResult.TooFarFromCenter,内郭から遠すぎる
-Enum.EDistrictType.Campus,秘学院
-Enum.EDistrictType.Commercial,ギルド街
-Enum.EDistrictType.Harbor,港湾
-Enum.EDistrictType.Workshop,工匠区
+Enum.EDistrictPlacementResult.TileIsCityCenter,主城には建てられない
+Enum.EDistrictPlacementResult.TooFarFromCenter,主城から遠すぎる
+Enum.EDistrictType.Campus,学士の塔
+Enum.EDistrictType.Commercial,商会区
+Enum.EDistrictType.Harbor,灯台港
+Enum.EDistrictType.Workshop,鋳炉区
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水夫
 Enum.Specialist.Workshop,職人
 Enum.EBuildingPlacementResult.NeedsSystem,宗教体制 / 政体の実装待ち
-Enum.EDistrictType.CityCenter,内郭
+Enum.EDistrictType.CityCenter,主城
 Enum.EDistrictType.Default,不明な区域
-Enum.EDistrictType.Encampment,英霊殿
-Enum.EDistrictType.GovernmentPlaza,王城
-Enum.EDistrictType.HolySite,聖所
-Enum.EDistrictType.Preserve,聖林
+Enum.EDistrictType.Encampment,戦魂の陣
+Enum.EDistrictType.GovernmentPlaza,王庭
+Enum.EDistrictType.HolySite,聖堂区
+Enum.EDistrictType.Preserve,囁きの森
 Enum.EEffectVerb.AddTrigger,トリガーを付ける
 Enum.EEffectVerb.AllyAttack,味方に攻撃させる
 Enum.EEffectVerb.ApplyStatus,状態を付与
@@ -387,7 +387,7 @@ Enum.EEquipResult.NoCivilization,この人には文明がない
 Enum.EEquipResult.NoItem,その品はない / この枠は空
 Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
-Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の内郭のマスの上）にいる必要がある
+Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の主城のマスの上）にいる必要がある
 Enum.EEquipResult.NotInVault,装備は自文明の首都の蔵にある必要がある
 Enum.EEquipResult.Ok,可能
 Enum.EEquipSlot.Armor,防具
@@ -458,7 +458,7 @@ Enum.ELandmarkClass.Revelation,啓示
 Enum.ELandmarkClass.Sanctuary,庇護
 Enum.ELandmarkEffect.AdjacentDistrictProduction,隣接する区域の建設が速まる
 Enum.ELandmarkEffect.AtomicEraBonus,原子力時代のボーナス
-Enum.ELandmarkEffect.CampusAdjacency,秘学院の隣接ボーナス
+Enum.ELandmarkEffect.CampusAdjacency,学士の塔の隣接ボーナス
 Enum.ELandmarkEffect.CommercialAdjacency,商業ハブの隣接ボーナス
 Enum.ELandmarkEffect.DefenseMinus2,防御 −2
 Enum.ELandmarkEffect.DefensePlus15,ここでの防御 +15
@@ -600,7 +600,7 @@ Enum.EPreachResult.NoPerson,その人はいない
 Enum.EPreachResult.NotAdjacent,都市の隣のマスに立つ必要がある
 Enum.EPreachResult.NotEligible,怪物、文明や信仰のない人は布教できない
 Enum.EPreachResult.NotOnMap,地図上に立つ必要がある
-Enum.EPreachResult.NotUnlocked,文明がまだ「秘伝」を解いていない
+Enum.EPreachResult.NotUnlocked,文明はまだ布教できない
 Enum.EPreachResult.Ok,布教を始める
 Enum.EPreachResult.OwnCity,布教できるのは他の文明の都市だけ
 Enum.EProductionItemType.Building,建物
@@ -621,10 +621,10 @@ Enum.EProductionResult.NotUnlocked,三つの樹でまだ解放されていない
 Enum.EProductionResult.Ok,可能
 Enum.EProductionResult.TileReserved,このマスはすでに別の区域か神跡に割り当て済み
 Enum.EProductionResult.WrongCurrency,この通貨ではこれは買えない
-Enum.EProgressTree.Civic,社会
+Enum.EProgressTree.Civic,王冠の星河
 Enum.EProgressTree.Default,不明
-Enum.EProgressTree.Extraordinary,非凡
-Enum.EProgressTree.Technology,知識
+Enum.EProgressTree.Extraordinary,秘儀の星河
+Enum.EProgressTree.Technology,賢者の星河
 Enum.EProjectKind.Continuous,継続
 Enum.EProjectKind.Timed,成果あり
 Enum.EProjectResult.BadCraftOrder,鍛造の注文が正しくない
@@ -776,6 +776,9 @@ Enum.EUnlockType.Building,建物
 Enum.EUnlockType.Default,その他
 Enum.EUnlockType.District,区域
 Enum.EUnlockType.Equipment,装備図面
+Enum.EUnlockType.Tag,解放タグ
+Enum.EUnlockType.SkillGrade,術式研究の品級
+Enum.EUnlockType.Edict,勅令
 Enum.EUnlockType.Improvement,改良
 Enum.EUnlockType.Other,ルールか能力
 Enum.EUnlockType.Project,プロジェクト
@@ -793,8 +796,8 @@ Enum.EWonderResult.InvalidCity,都市が無効
 Enum.EWonderResult.NotOwnedByCity,この都市の領土内ではない
 Enum.EWonderResult.Ok,可能
 Enum.EWonderResult.TerrainNotAllowed,この神跡の地形条件に合わない
-Enum.EWonderResult.TileOccupied,このマスは使えない（内郭 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
-Enum.EWonderResult.TooFarFromCenter,内郭から遠すぎる
+Enum.EWonderResult.TileOccupied,このマスは使えない（主城 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
+Enum.EWonderResult.TooFarFromCenter,主城から遠すぎる
 Enum.EWonderResult.UnknownWonder,その構築神跡はない
 Enum.EWorldEventKind.AgreementExpired,協定の期限切れ
 Enum.EWorldEventKind.Attacked,攻撃された
@@ -932,7 +935,7 @@ Enum.EReplaceOfficerResult.BadPerson,自国の成年の凡人だけ、君主や�
 Enum.EReplaceOfficerResult.NotInCity,三級は上役のいる都市からしか選べない
 Enum.EReplaceOfficerResult.Default,不明な理由
 Enum.EWonderResult.WrongPathway,自国の主神の道の構築神跡ではない
-Enum.EWonderResult.EraNotReached,世界がまだこの構築神跡の時代に達していない
+Enum.EWonderResult.NotUnlocked,この構築神跡を解き放つ星をまだ灯していない
 Enum.EBreakthroughResult.NoWonder,この都市に自分の道の、まだ誰も結びついていない構築神跡がない（天使への昇格はその構築神跡のある都市で）
 Enum.ETasteTier.Love,大好き
 Enum.ETasteTier.Like,好き

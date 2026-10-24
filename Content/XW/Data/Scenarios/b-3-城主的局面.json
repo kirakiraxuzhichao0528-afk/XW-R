@@ -3,7 +3,7 @@
  "Systems": ["DRIVE.Observation"],
  "Civs": 2,
  "CivGods": { "0": "Path.Deep" },
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Tech.Astrology", "Civic.ForeignTrade" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.TradeRoad" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 14 ] },

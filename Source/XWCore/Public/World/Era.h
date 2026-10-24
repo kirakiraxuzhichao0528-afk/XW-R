@@ -42,10 +42,6 @@ struct FEraRow
 	float ClearYieldBonus = 0.0f;
 	/** 屏障的兜底：到这个时代还没人养成古神，屏障也撤 */
 	bool bBarrierFalls = false;
-	/** 构筑术式这个时代起能研究的品级（品级 Id：D、C……；累计：之前时代开的照旧能研究；3d-5） */
-	TArray<FName> ResearchGrades;
-	/** 这个时代开放的内容标签（级别标签 Tier.I ~ Tier.IV；内容带的级别标签都开了才能建；累计；3d-5） */
-	TArray<FName> OpenTags;
 	/** 安抚物掷品级的权重：普通 · 优秀 · 无暇 · 完美 · 传说 · 神话（第 4 步 4d-3：除神迹闯关外的来源都按它投） */
 	TArray<float> AppeasementTierWeights;
 	/** 刷怪掷档的权重：一档 · 二档 · 三档（4d-3） */
@@ -82,16 +78,7 @@ namespace XWEra
 	/** 时代表里现在这个时代的一行 */
 	XWCORE_API const FEraRow& GetCurrentRow(const FXWWorld& World);
 
-	// ---- 按时代开放（3d-5，`C1-15`）：从远古到现在这个时代开过的都算开了 ----
-
-	/** 这个标签开没开 */
-	XWCORE_API bool IsTagOpen(const FXWWorld& World, FName Tag);
-	/** 内容带的级别标签（`Tier.` 开头的）是不是都开了；没带级别标签算开了 */
-	XWCORE_API bool AreTiersOpen(const FXWWorld& World, const TArray<FName>& Tags);
-	/** 有没有哪个时代开放这个标签（读表时校验内容的级别标签用） */
-	XWCORE_API bool IsKnownOpenTag(FName Tag);
-	/** 现在能研究的构筑术式品级（品级 Id，累计） */
-	XWCORE_API void GetOpenResearchGrades(const FXWWorld& World, TArray<FName>& Out);
+	// 按时代开放的内容（OpenTags）、术式研究品级（ResearchGrades）第一版落地 L2a 拿掉：一切解锁挂星
 
 	/** 进入时代（只进不退：不比现在晚就不动）；By = 是谁的晋升带进来的（场景、开发命令传空）。发世界事件 EraChanged、记编年史 */
 	XWCORE_API bool Enter(FXWWorld& World, EEra Era, FPersonHandle By);

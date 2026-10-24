@@ -71,8 +71,16 @@ public:
 	/** ⚠️ 校验：前置指向了不存在的节点、或者有环 */
 	bool Validate(TArray<FString>& OutErrors) const;
 
+	/** 星座（第一版落地 L2a）：按表里的顺序 */
+	void AddConstellation(const FProgressConstellation& Constellation) { Constellations.Add(Constellation); }
+	const FProgressConstellation* FindConstellation(FName Id) const { return Constellations.FindByPredicate([Id](const FProgressConstellation& C) { return C.Id == Id; }); }
+	const TArray<FProgressConstellation>& GetConstellations() const { return Constellations; }
+	/** 只给切语言时重填显示文字用 */
+	TArray<FProgressConstellation>& GetConstellationsForText() { return Constellations; }
+
 private:
 	TArray<FProgressNode> Nodes;
+	TArray<FProgressConstellation> Constellations;
 
 	/** id → 在 Nodes 里的下标 */
 	TMap<FName, int32> IdToIndex;
@@ -95,7 +103,7 @@ namespace XWProgress
 	 */
 	XWCORE_API const FProgressTreeSet& GetPlaceholderTrees();
 
-	/** 星位图的根「原始崇拜」的 id —— 建文明时直接记为已研究 */
+	/** 第一颗星的 id —— 建文明时直接记为已研究（L2a 起开局能用的东西都挂在它上面） */
 	XWCORE_API FName GetRootNodeId();
 
 	/**
@@ -107,13 +115,21 @@ namespace XWProgress
 	XWCORE_API void AddUnlockTargetCheck(EUnlockType Type, FUnlockTargetExists Exists);
 
 	/**
-	 * 临时（3d-6，用户 2026-10-20 定；星位图重做时删）：星位图还没有古典以后的节点，
-	 * 内容属于远古之后的级别（级别标签不是 Tier.I）又没有节点解锁它时，算解锁了，只剩时代表管开不开。
-	 * 内容各自登记「这个 id 是不是远古之后的级别」，星位图不回头调它们。
+	 * 解锁标签（第一版落地 L2a，`C0-12`）：区域、建筑、改良不被星点名，而是在自己的表里写带哪个 `Unlock.*` 标签，
+	 * 星解锁那个标签（`EUnlockType::Tag`）。内容各自登记「这个 id 带哪些标签」与「全部 id」，星位图不回头调它们。
+	 * 带了好几个解锁标签的，点亮其中任一颗就算解锁；一个解锁标签都不带的，还没有星解锁它（后面时代的内容）
 	 */
-	using FIsLaterTier = bool (*)(FName Id);
-	XWCORE_API void AddLaterTierCheck(EUnlockType Type, FIsLaterTier Check);
-	XWCORE_API bool IsLaterTier(EUnlockType Type, FName Id);
+	using FGetContentTags = const TArray<FName>* (*)(FName Id);
+	using FListContentIds = void (*)(TArray<FName>& Out);
+	XWCORE_API void AddUnlockTagSource(EUnlockType Type, FGetContentTags GetTags, FListContentIds ListIds);
+	/** 是不是解锁标签（`Unlock.` 开头） */
+	XWCORE_API bool IsUnlockTag(FName Tag);
+	/** 这种内容按标签解锁吗（有登记） */
+	XWCORE_API bool UsesUnlockTags(EUnlockType Type);
+	/** 这个 id 带的标签（没有这一行返回空） */
+	XWCORE_API const TArray<FName>* GetContentTags(EUnlockType Type, FName Id);
+	/** 带这个标签的全部内容（按类型、再按表序；规则兜底估分、界面列出来用） */
+	XWCORE_API void GetTaggedContent(FName Tag, TArray<FProgressUnlock>& Out);
 
 	/**
 	 * 神的特色（3d-7）：特色内容替换同类通用的一种，跟着被替换的那种一起解锁。
@@ -124,10 +140,10 @@ namespace XWProgress
 	XWCORE_API FName GetReplaced(EUnlockType Type, FName Id);
 }
 
-/** 在 .cpp 里用：`static FXWLaterTierRegistrar GReg(EUnlockType::Building, &IsLater);`（临时，3d-6） */
-struct XWCORE_API FXWLaterTierRegistrar
+/** 在 .cpp 里用：`static FXWUnlockTagRegistrar GReg(EUnlockType::Building, &GetTags, &ListIds);`（L2a） */
+struct XWCORE_API FXWUnlockTagRegistrar
 {
-	FXWLaterTierRegistrar(EUnlockType Type, XWProgress::FIsLaterTier Check) { XWProgress::AddLaterTierCheck(Type, Check); }
+	FXWUnlockTagRegistrar(EUnlockType Type, XWProgress::FGetContentTags GetTags, XWProgress::FListContentIds ListIds) { XWProgress::AddUnlockTagSource(Type, GetTags, ListIds); }
 };
 
 /** 在 .cpp 里用：`static FXWReplacedRegistrar GReg(EUnlockType::Building, &GetReplaced);`（3d-7） */

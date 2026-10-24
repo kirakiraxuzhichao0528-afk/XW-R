@@ -17,7 +17,7 @@ struct FCivilization;
  * 规则见 `docs/基地/1-规格/05-途径与术式.md`「构筑术式怎么来」。
  *
  *   ① 拿图纸：学院项目「术式研究」结算时抽一张，进 `FCivilization::SkillBlueprints`，按抽到先后排。
- *      能抽哪几级 = 这个学院上各栋楼 `SkillGrades` 的并集；只抽已换算的；本文明已有的不抽；
+ *      能抽哪几级 = 本国点亮的星解锁了的品级（`EUnlockType::SkillGrade`，第一版落地 L2a）；只抽已换算的；本文明已有的不抽；
  *      `GlobalUniqueFrom` 那一级及以上全局唯一（任何文明有了就不抽）。均匀抽，用世界的模拟随机流
  *   ② 解开：各城建筑的每回合点数进文明的点数库 `FCivilization::Points`；
  *      按顺序找第一张没解开的，库里 SkillResearch 点够它那一级的价钱就扣掉、解开，接着看下一张（一回合可连解）；

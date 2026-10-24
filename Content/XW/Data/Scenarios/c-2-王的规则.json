@@ -25,8 +25,8 @@
   { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "ProposePeace" },
 
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Mining", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Civic.CodeOfLaws", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stonebreaker", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.TribalLaw", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "SendDelegation", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "AcceptPeace", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "Guard", "Has": false },

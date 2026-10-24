@@ -117,7 +117,6 @@ namespace
 	void Visit(FProgressParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("BoostDiscount"), P.BoostDiscount);
-		V.Field(TEXT("EraCostModifier"), P.EraCostModifier);
 	}
 
 	void Visit(FVisionParams& P, FXWParamVisitor& V)

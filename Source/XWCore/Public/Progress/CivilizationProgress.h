@@ -96,16 +96,9 @@ enum class EResearchResult : uint8
 
 namespace XWProgress
 {
-	/**
-	 * 一个节点的实际花费 —— 达成尤里卡/鼓舞后打折。
-	 *
-	 * @param WorldEra ⭐ 世界时代（所有文明个体时代的**中位数**）——
-	 *        节点早于它便宜 20%、晚于它贵 20%（文明6 真规则）。
-	 *        ⚠️ 传负数 = 不做时代修正。
-	 */
+	/** 一颗星的实际花费 —— 按层定，达成灵感后打折（L2a 起不随世界时代变） */
 	XWCORE_API float GetEffectiveCost(const FProgressNode& Node,
-		const FCivilizationProgress& Progress, const FProgressParams& Params,
-		int32 WorldEra = -1);
+		const FCivilizationProgress& Progress, const FProgressParams& Params);
 
 	/**
 	 * 点了还锁着的节点（玩家介入 A-9b）：把它和所有没研完的前置按依赖先后（前置在前）排进各自那棵树的队列（覆盖原队列），
@@ -132,24 +125,19 @@ namespace XWProgress
 	 */
 	XWCORE_API float InvestFuel(EProgressTree Tree, float Fuel,
 		FCivilizationProgress& Progress, const FProgressTreeSet& Trees,
-		const FProgressParams& Params, FName& OutCompleted, int32 WorldEra = -1);
+		const FProgressParams& Params, FName& OutCompleted);
 
 	/**
-	 * ⭐⭐ 这个东西解锁了没有。
+	 * ⭐⭐ 这个东西解锁了没有（L2a 起一切解锁都挂星）。
 	 *
-	 * ⚠️ **没有任何节点提到的东西视为"不需要解锁"** ——
-	 *    比如城市中心。把"没人解锁"当成"永远锁着"会让游戏从第一回合就瘫痪。
+	 * 区域、建筑、改良看它带的解锁标签（`Unlock.*`）：解锁那个标签的星点亮了就算；
+	 * 其余按 Id 找解锁它的星。⚠️ 没有星解锁的一律锁着 —— 开局能用的（主堡、王座、先祖石碑、麦田、祭祀、传教）挂在第一颗星上，
+	 * 第一颗星开局点亮。
 	 *
 	 * ⚠️ 这是热路径：区域放置、建筑排队、AI 评估每回合问几百次。
 	 */
 	XWCORE_API bool IsUnlocked(EUnlockType Type, FName Id,
 		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
-
-	/**
-	 * 开局清单：不挂任何节点、一开局就能用的东西。
-	 * ⚠️ 不在清单上又没有节点解锁的，一律锁着。内容在 `ProgressContent.cpp`。
-	 */
-	XWCORE_API bool IsAvailableFromStart(EUnlockType Type, FName Id);
 
 	/**
 	 * ⭐ 自动挑一个能研的节点（AI 与调试用）。

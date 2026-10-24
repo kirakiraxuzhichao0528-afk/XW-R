@@ -3,7 +3,7 @@
  "Systems": ["LAND.Diplomacy"],
  "Civs": 2,
  "Peace": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.EarlyEmpire" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.BorderStone" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }

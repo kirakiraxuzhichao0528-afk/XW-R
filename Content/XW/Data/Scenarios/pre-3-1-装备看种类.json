@@ -6,8 +6,10 @@
   {
    "Civ": 0,
    "Unlock": [
-    "Civic.MilitaryTradition",
-    "Tech.BronzeWorking"
+    "Star.BronzeFire",
+    "Star.TribalLaw",
+    "Star.PolearmAndPlate",
+    "Star.WarriorsHall"
    ]
   }
  ],

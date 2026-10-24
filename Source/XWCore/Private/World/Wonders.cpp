@@ -8,6 +8,7 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
 #include "World/Church.h"
 #include "World/Modifiers.h"
@@ -41,7 +42,7 @@ namespace
 	/** 读 `Wonders.csv` 与 `WonderDoctrineEffects.csv`（第 6 步 6a 重做） */
 	void LoadWonders(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Pathway"), TEXT("Era"), TEXT("ProductionCost"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Pathway"), TEXT("ProductionCost"),
 			TEXT("SiteRange"), TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("Placement"), TEXT("Effects") };
 
 		TArray<FWonderDef> Out;
@@ -59,7 +60,6 @@ namespace
 			D.DisplayName = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			D.Pathway = XWData::ParseIdCell(T, Row, TEXT("Pathway"));
 			if (D.Pathway.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Pathway")) + TEXT(" is empty")); }
-			XWData::ParseEnumCell(T, Row, TEXT("Era"), &GetEraId, D.Era, OutErrors);
 			XWData::ParseFloat(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
 			D.SiteRange = XWData::ParseIdCell(T, Row, TEXT("SiteRange"));
 			if (!XWSpatial::FindRange(D.SiteRange)) { OutErrors.Add(T.Where(Row, TEXT("SiteRange")) + TEXT(" is not a range in Ranges.csv")); }
@@ -125,7 +125,7 @@ const TCHAR* GetResultName(EWonderResult Result)
 	case EWonderResult::UnknownWonder:     return XWText::Ptr(TEXT("Enum.EWonderResult.UnknownWonder"));
 	case EWonderResult::InvalidCity:       return XWText::Ptr(TEXT("Enum.EWonderResult.InvalidCity"));
 	case EWonderResult::WrongPathway:      return XWText::Ptr(TEXT("Enum.EWonderResult.WrongPathway"));
-	case EWonderResult::EraNotReached:     return XWText::Ptr(TEXT("Enum.EWonderResult.EraNotReached"));
+	case EWonderResult::NotUnlocked:       return XWText::Ptr(TEXT("Enum.EWonderResult.NotUnlocked"));
 	case EWonderResult::AlreadyBuilt:      return XWText::Ptr(TEXT("Enum.EWonderResult.AlreadyBuilt"));
 	case EWonderResult::AlreadyQueued:     return XWText::Ptr(TEXT("Enum.EWonderResult.AlreadyQueued"));
 	case EWonderResult::TooFarFromCenter:  return XWText::Ptr(TEXT("Enum.EWonderResult.TooFarFromCenter"));
@@ -240,7 +240,7 @@ EWonderResult CanPlace(const FXWWorld& World, FCityHandle CityHandle, FName Id, 
 	const FWonderDef* Def = Find(Id);
 	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
 	if (!Civ || Civ->Pathway != Def->Pathway) { return EWonderResult::WrongPathway; }   // 只有主神是这条途径的文明能建
-	if (XWEra::GetEra(World) < Def->Era) { return EWonderResult::EraNotReached; }        // 世界到了那个时代才能建
+	if (!XWProgress::IsUnlocked(EUnlockType::Wonder, Id, Civ->Progress, World.GetTrees())) { return EWonderResult::NotUnlocked; }   // 解锁它的星点亮了才能建（L2a）
 
 	const FWorldMap& Map = World.GetMap();
 	if (Map.FindConstructedWonder(Id) != INDEX_NONE) { return EWonderResult::AlreadyBuilt; }

@@ -103,7 +103,7 @@ Command.NotQueued,構築神跡は先に予約してマスを選んでから買�
 Command.NotRunning,この都市はこのプロジェクトをしていない
 Command.NotSpecialist,専門家をしていない
 Command.NotStarving,この都市は飢えていない
-Command.NotUnlocked,自文明にはすでに都市があり、新たに築くには先に「律令」を解く必要がある
+Command.NotUnlocked,自文明にはすでに都市があり、新たに築くには先に「部族の掟」を灯す必要がある
 Command.PolityNoNewCity,今の政体では建国時の首都のほかに新しい都市を築けない（攻め取るしかない）
 Command.NotWired,「{Verb}」はまだ命令層に接続されていない
 Command.NotYourTurn,この都市の手番ではない
@@ -174,7 +174,7 @@ Affix.PierceIntelligence.Text,策略ダメージが対象の知力 10% を無視
 Affix.DotHeal.Text,自身の継続ダメージが毎ターン初めてダメージを与えた後、神性を回復（回復率 120%）
 Item.Missing,（その品はない）
 Move.Already,すでにこのマスに立っている
-Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市の内郭）
+Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市の主城）
 Move.Downed,倒れている
 Move.NoPath,道が見つからない（断崖、孤立した台地、または水に阻まれている）
 Move.NoTile,そのマスはない
@@ -301,7 +301,7 @@ Ritual.WithLuxury,、珍品 {Count} 個を添える
 Rule.Delegate.CannotDelegate,この仕事は委任できない
 Rule.Delegate.NoCiv,文明がない
 Rule.Delegate.NoDowned,近くに倒れた自国の人はいない
-Rule.Delegate.NoMissionary,まだ秘伝を解いていない
+Rule.Delegate.NoMissionary,まだ布教できない
 Rule.Delegate.NoPreachCity,近くに布教できる他国の都市はない
 Rule.Delegate.NoSite,近くに探査できる宝の地点はない（蔵に宝の地図があり、その場所を見たことが必要）
 Rule.Delegate.NoTrial,近くに未踏破でたどり着ける神跡はない
@@ -474,7 +474,7 @@ Trial.NoRewardTable,この時代には報酬表がない
 Trial.RewardBlueprint," 図面「{Name}」"
 Wonder.Failed,{Name}は完成しなかった（{Reason}）
 Wonder.Lost,{Name}を先に取られた
-Work.Center,内郭は耕す必要がない
+Work.Center,主城は耕す必要がない
 Work.District,区域がこのマスを使っている
 Work.NoCity,その都市はない
 Work.NoTile,そのマスはない

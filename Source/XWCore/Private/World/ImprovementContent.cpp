@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/ImprovementTypes.h"
-#include "World/Era.h"
 #include "Entity/GodTypes.h"
 
 #include "Core/XWData.h"
@@ -136,16 +135,10 @@ namespace
 		ImprovementLoaded() = true;
 	}
 
-	bool IsImprovementLaterTier(FName Id)   // 临时（3d-6）：远古之后级别、又没有星位图节点的改良算解锁了
-	{
-		for (const FImprovementDef& D : ImprovementStorage())
-		{
-			if (D.Id != Id) { continue; }
-			for (FName Tag : D.Tags) { const FString S = Tag.ToString(); if (S.StartsWith(TEXT("Tier.")) && S != TEXT("Tier.I")) { return true; } }
-		}
-		return false;
-	}
-	FXWLaterTierRegistrar GImprovementLaterTier(EUnlockType::Improvement, &IsImprovementLaterTier);
+	// 改良按解锁标签挂星（第一版落地 L2a）
+	const TArray<FName>* ImprovementUnlockTags(FName Id) { const FImprovementDef* D = XWImprovements::Find(Id); return D ? &D->Tags : nullptr; }
+	void ImprovementListIds(TArray<FName>& Out) { for (const FImprovementDef& D : XWImprovements::GetAll()) { Out.Add(D.Id); } }
+	FXWUnlockTagRegistrar GImprovementUnlockTags(EUnlockType::Improvement, &ImprovementUnlockTags, &ImprovementListIds);
 
 	/** 神的特色跟着被替换的那种解锁（3d-7） */
 	FName GetImprovementReplaced(FName Id)
@@ -170,13 +163,6 @@ namespace
 					if (!D.UniqueTo.IsNone() && !XWPantheonContent::FindPathway(D.UniqueTo))   // 神的特色：UniqueTo 要是途径（3d-7）
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s improvement \"%s\" UniqueTo \"%s\" is not a pathway"), ImprovementFile, *D.Id.ToString(), *D.UniqueTo.ToString()));
-					}
-					for (FName Tag : D.Tags)   // 级别标签要是时代表开放的（3d-5）
-					{
-						if (Tag.ToString().StartsWith(TEXT("Tier.")) && !XWEra::IsKnownOpenTag(Tag))
-						{
-							OutErrors.Add(FString::Printf(TEXT("%s improvement \"%s\" tag \"%s\" is not opened by any era (Eras.csv OpenTags)"), ImprovementFile, *D.Id.ToString(), *Tag.ToString()));
-						}
 					}
 					for (FName Resource : D.ImprovedResources)
 					{

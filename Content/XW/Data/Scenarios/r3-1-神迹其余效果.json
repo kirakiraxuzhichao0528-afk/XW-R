@@ -6,19 +6,19 @@
   {
    "Civ": 0,
    "Unlock": [
-    "Tech.Astrology"
+    "Star.Stargazer"
    ]
   },
   {
    "Civ": 1,
    "Unlock": [
-    "Tech.Astrology"
+    "Star.Stargazer"
    ]
   },
   {
    "Civ": 2,
    "Unlock": [
-    "Civic.CodeOfLaws"
+    "Star.TribalLaw"
    ]
   }
  ],

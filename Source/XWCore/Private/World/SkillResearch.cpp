@@ -1,7 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/SkillResearch.h"
-#include "World/Era.h"
+#include "Progress/CivilizationProgress.h"
+#include "Progress/ProgressTree.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -40,20 +41,13 @@ namespace
 					OutErrors.Add(FString::Printf(TEXT("Params.csv SkillResearch.GlobalUniqueFrom must be D / C / B / A / S, got \"%s\""),
 						*XWParams::Get<FSkillResearchParams>().GlobalUniqueFrom.ToString()));
 				}
-				for (int32 E = 0; E < (int32)EEra::Num; ++E)   // 时代表的研究品级要认得（3d-5）
-				{
-					for (FName Name : XWEra::GetRow((EEra)E).ResearchGrades)
-					{
-						ESkillGrade Grade = ESkillGrade::D;
-						if (!XWData::FindEnumByName(Name.ToString(), &GetSkillGradeId, Grade))
-						{
-							OutErrors.Add(FString::Printf(TEXT("Eras.csv %s ResearchGrades \"%s\" must be D / C / B / A / S"), GetEraId((EEra)E), *Name.ToString()));
-						}
-					}
-				}
 			});
 		}
 	} GSkillResearchCheck;
+
+	/** 星解锁的术式研究品级要认得（第一版落地 L2a，原在时代表） */
+	bool SkillGradeExistsForProgress(FName Id) { ESkillGrade Grade = ESkillGrade::D; return XWData::FindEnumByName(Id.ToString(), &GetSkillGradeId, Grade); }
+	FXWUnlockTargetRegistrar GSkillGradeUnlockTarget(EUnlockType::SkillGrade, &SkillGradeExistsForProgress);
 }
 
 void GetDrawCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FDistrictHandle Campus, TArray<FName>& Out)
@@ -63,14 +57,11 @@ void GetDrawCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FDi
 	const FDistrict* District = World.GetDistricts().Find(Campus);
 	if (!Civ || !District) { return; }
 
-	// 能抽哪几级 = 时代表到现在这个时代为止开放的品级（累计；3d-5，原「学院里各栋楼的并集」）
+	// 能抽哪几级 = 本国点亮的星解锁了的品级（第一版落地 L2a；原由时代表按时代开放）
 	bool bGrade[(int32)ESkillGrade::Num] = {};
-	TArray<FName> OpenGrades;
-	XWEra::GetOpenResearchGrades(World, OpenGrades);
-	for (FName Name : OpenGrades)
+	for (int32 G = 0; G < (int32)ESkillGrade::Num; ++G)
 	{
-		ESkillGrade Grade = ESkillGrade::D;
-		if (XWData::FindEnumByName(Name.ToString(), &GetSkillGradeId, Grade)) { bGrade[(int32)Grade] = true; }
+		bGrade[G] = XWProgress::IsUnlocked(EUnlockType::SkillGrade, FName(GetSkillGradeId((ESkillGrade)G)), Civ->Progress, World.GetTrees());
 	}
 
 	const ESkillGrade UniqueFrom = GlobalUniqueFrom(World.SkillResearchParams);

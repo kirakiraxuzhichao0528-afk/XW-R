@@ -32,7 +32,6 @@ Regime,AbdicateAge,60,禅让：君王到这个岁数、而且储君当满下一�
 Regime,AbdicateHeirYears,3,禅让：储君要当满几年才接位（尧考察舜三年，5g 用户定）
 Regime,ConsulTermYears,5,选举议会制：执政官每几年由元老院改选一次（可以连任；5i 用户定）
 Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
-Progress,EraCostModifier,0.2,世界时代的价格修正（文明6 真规则，2026-09-11 查证）
 Vision,BaseSightRadius,2,基础视野半径
 Vision,HillsSightBonus,1,站在丘陵上的加成
 Vision,MountainSightBonus,2,站在山脉上的加成（虽然目前进不去山，留着给将来的飞行/神术单位）

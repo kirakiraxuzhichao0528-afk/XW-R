@@ -151,7 +151,7 @@ CityPanel.Work,{Name} ——耕す…
 CityPanel.Working,"[{Col}, {Row}] を耕作中"
 CraftPanel.Appeasements,鎮め物
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,この都市は今は鍛造できない（工匠区に鍛冶場などが必要、かつ鍛造中でないこと）
+CraftPanel.CannotCraft,この都市は今は鍛造できない（鋳炉区に鍛冶屋などが必要、かつ鍛造中でないこと）
 CraftPanel.CardDetail,基礎値（主・副）{Bonus} · 鎮め物 {Appeasements} 個（{Kinds}）· 珍品 {Luxury} 個 · 戦略資源 {Strategic} 個 · 金貨 {Gold}
 CraftPanel.EmptyPick,（空）首都の蔵にもう一つと同じ段の「{Kind}」がない
 CraftPanel.LeadAttr,第一属性が{Attr}の鎮め物
@@ -180,7 +180,7 @@ CraftPanel.Start,開始
 CraftPanel.Strategic,戦略資源：{Units} 個必要。完了時に在庫の多いものから順に引く（現在：{Stocks}）
 CraftPanel.StrategicNone,戦略資源：不要
 CraftPanel.Swap,替える…
-CraftPanel.Title,鍛造 · 「{City}」の工匠区 · {Turns} ターン
+CraftPanel.Title,鍛造 · 「{City}」の鋳炉区 · {Turns} ターン
 DealTable.Accept,受け入れる
 DealTable.CannotPropose,この内容では提案できない：{Reason}
 DealTable.Clear,空にする
@@ -284,7 +284,7 @@ DiploPanel.WhyNoGold,国庫の金貨が足りない（{Gold} 必要）
 DiploPanel.WhyNoKing,首都に城主がおらず、命令する王がいない
 DiploPanel.WhyNoOffer,相手からの提案はない（または期限切れ）
 DiploPanel.WhyNotExplored,まだ相手の首都を見つけていない
-DiploPanel.WhyNotUnlocked,正式に宣戦するには先に「開拓」の研究が必要
+DiploPanel.WhyNotUnlocked,正式に宣戦するには先に「境界石」を灯す必要がある
 DiploPanel.WhyWrongState,今の関係ではそれはできない
 OraclePanel.CardTitle,「{Card}」· {Theme}
 OraclePanel.CheckedPrefix,選択済み
@@ -306,7 +306,7 @@ OraclePanel.LuxHint,珍品を添える（1 つにつき報酬 +0.5、最大 3 �
 OraclePanel.MatchesOracle,神託に適う
 OraclePanel.NeedNode,「{Node}」がまだ研究されていない
 OraclePanel.NoHost,執り行える人がいない
-OraclePanel.NoIssuer,律令のあとで、王と城主が命令するようになる
+OraclePanel.NoIssuer,部族の掟のあとで、王と城主が命令するようになる
 OraclePanel.NoOracle,神託なし：次は早くて第 {Turn} ターン
 OraclePanel.NoRitual,進行中の儀式はない
 OraclePanel.NoVictim,今は捧げられるものがない：倒れた人か怪物のそばに自国の人が立っている必要がある
@@ -315,7 +315,7 @@ OraclePanel.OwnVictim,{Name}（自国の人 · 「{City}」· 神性上限 {Divi
 OraclePanel.Requirement,求め：{Text}
 OraclePanel.Rewards,果たせば：{Text}
 OraclePanel.RitualDetail,{Turns} ターン · 計 {Total} 神性 · {Gain}
-OraclePanel.RitualLocked,律令のあとで儀式供犠ができる：契約の神啓で血の供儀と奉納、帰依の神啓で祈願が解放される
+OraclePanel.RitualLocked,儀式供犠には星を灯す必要がある：血盟の約で血の供儀と奉納、帰心の光で祈願が解放される
 OraclePanel.RunLine,{Ritual}：{Host} が執り行い、{What} を捧げる · {Done} / {Total} ターン目 · 毎ターン国庫の神性 −{PerTurn}{Luxury}
 OraclePanel.Runs,進行中の儀式
 OraclePanel.TagKing,王
@@ -399,11 +399,11 @@ PolicyPanel.Current,現行
 PolicyPanel.FaithProgress,国庫の信仰 {Faith} / {Need}
 PolicyPanel.LayerChosen,この段は「{Creed}」を選択済み
 PolicyPanel.LayerEmpty,この段にはまだ内容がない
-PolicyPanel.LayerNeedFirst,契約の神啓と、国庫の信仰 ≥ {Faith} が必要
+PolicyPanel.LayerNeedFirst,血盟の約と、国庫の信仰 ≥ {Faith} が必要
 PolicyPanel.LayerNeedRank,自国の誰かが{Rank}に達している必要がある
 PolicyPanel.LayerTitle,段 {Layer} · {Need} · {State}{Empty}
-PolicyPanel.NeedResearch,先に「{Node}」の研究が必要
-PolicyPanel.NoCovenant,契約の神啓をまだ研究していない
+PolicyPanel.NeedResearch,先に「{Node}」を灯す必要がある
+PolicyPanel.NoCovenant,血盟の約をまだ灯していない
 PolicyPanel.RankNotReached,自国でまだ誰も達していない
 PolicyPanel.TabMethods,方略と聖訓
 PolicyPanel.TopMethod,方略と聖訓
@@ -470,6 +470,8 @@ StarChart.UnlockDistrict,区域：都市から 3 マス以内に置き、隣接�
 StarChart.UnlockEquipment,装備図面：「{Name}」を鍛造できる
 StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる。産出 {Yields}
 StarChart.UnlockProject,区域プロジェクト：都市で継続して行う
+StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
+StarChart.UnlockSkillGrade,学士の塔の「術式研究」でこの級の構築術式の図面を引ける
 StarChart.UnlockRitual,儀式供犠：{Victims}を捧げられる。国庫の神性を使い、報いは {Reward}
 StarChart.UnlockWonder,構築神跡：{Yields}{Placement}
 StarChart.Unlocks,解放：{Items}
@@ -584,13 +586,13 @@ PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,まだない
 PolicyPanel.RegimeRule,体制を替えると {Turns} ターン冷却：その間は替えられず、その種類の体制の加算が止まる（初めての採用は数えない）
 PolicyPanel.RegimeCooling,体制変更の冷却 残り {Turns} ターン。その間は加算が止まる
-PolicyPanel.FirstPolityNotice,「律令」を研究すると最初の政体を採用できる
+PolicyPanel.FirstPolityNotice,「部族の掟」を灯すと最初の政体を採用できる
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,組織：{Name}
 PolicyPanel.RegimeEntry,この系統の入口：別の系統から移るときはまずこれに替える
 PolicyPanel.OfficeTier,{Tier} 級：{Offices}
 PolicyPanel.Adopt,採用
-PolicyPanel.NeedEra,世界が{Era}に入ると開放
+PolicyPanel.NoStar,まだどの星もこれを解き放っていない
 StarChart.UnlockRegime,{Kind}：{Summary}
 # 方略と教義のページ（第 5 步 5c）
 PolicyPanel.MethodGroupTitle,{Kind} · {Era} · {State}

@@ -3,7 +3,7 @@
  "Systems": ["DRIVE.RuleAI", "BASE.CityDefense"],
  "Civs": 2,
  "RuleAI": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Civic.CodeOfLaws" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ], "Buildings": [ "AncientWalls" ] },
   { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 14 ] },

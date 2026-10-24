@@ -12,8 +12,8 @@ Fish,Bonus,1.2,Food 1,,,,1,,,,Coast | Reef
 Crabs,Bonus,1,Gold 2,,,,1,,,,Coast
 Stone,Bonus,1,Production 1,,,,1,,,,Grassland+Flat | Grassland+Hills
 Copper,Bonus,0.9,Gold 2,,,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Snow+Hills
-Horses,Strategic,1,Food 1 · Production 1,2,Tech.AnimalHusbandry,,1,,,,Plains+Flat | Grassland+Flat
-Iron,Strategic,1,Science 1,2,Tech.BronzeWorking,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
+Horses,Strategic,1,Food 1 · Production 1,2,Star.BeastTamer,,1,,,,Plains+Flat | Grassland+Flat
+Iron,Strategic,1,Science 1,2,Star.BronzeFire,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
 Niter,Strategic,0.8,Food 1 · Production 1,2,Tech.MilitaryEngineering,,1,,,,Tundra+Flat | Plains+Flat | Plains+Floodplains | Desert+Flat | Grassland+Flat | Grassland+Floodplains
 Coal,Strategic,0.8,Production 2,3,Tech.Industrialization,,1,,,,Plains+Hills | Forest | Grassland+Hills
 Oil,Strategic,0.7,Production 3,3,Tech.Refining,,1,,,,Tundra+Flat | Desert+Flat | Desert+Floodplains | Marsh | Coast | Snow+Flat

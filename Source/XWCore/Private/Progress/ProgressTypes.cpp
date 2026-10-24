@@ -51,6 +51,9 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 	case EUnlockType::Project:      return XWText::Ptr(TEXT("Enum.EUnlockType.Project"));
 	case EUnlockType::Wonder:       return XWText::Ptr(TEXT("Enum.EUnlockType.Wonder"));
 	case EUnlockType::Equipment:    return XWText::Ptr(TEXT("Enum.EUnlockType.Equipment"));
+	case EUnlockType::Tag:          return XWText::Ptr(TEXT("Enum.EUnlockType.Tag"));
+	case EUnlockType::SkillGrade:   return XWText::Ptr(TEXT("Enum.EUnlockType.SkillGrade"));
+	case EUnlockType::Edict:        return XWText::Ptr(TEXT("Enum.EUnlockType.Edict"));
 	default:                        return XWText::Ptr(TEXT("Enum.EUnlockType.Default"));
 	}
 }
@@ -70,6 +73,9 @@ const TCHAR* GetUnlockTypeId(EUnlockType Value)
 	case EUnlockType::Project: return TEXT("Project");
 	case EUnlockType::Wonder: return TEXT("Wonder");
 	case EUnlockType::Equipment: return TEXT("Equipment");
+	case EUnlockType::Tag: return TEXT("Tag");
+	case EUnlockType::SkillGrade: return TEXT("SkillGrade");
+	case EUnlockType::Edict: return TEXT("Edict");
 	default: return TEXT("?");
 	}
 }
