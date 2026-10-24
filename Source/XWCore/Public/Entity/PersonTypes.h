@@ -330,7 +330,7 @@ struct FPerson
 	/** 亚当孕育的第一人（玩家介入 A-8f）：`XWYogStart::BirthChild` 生下时打上，人页、人物面板标出来 */
 	bool bAdamChild = false;
 
-	/** 主角：犹格析出的特质「门之钥」活化而成（玩家介入 C-1a）；`XWYogStart` 生成时打上。占犹格途径的准神名额，能力见 `World/ProtagonistAbilities.h` */
+	/** 主角：犹格析出的一份特质（犹格·索托斯的特质）活化而成（玩家介入 C-1a）；`XWYogStart` 生成时打上。占犹格途径的准神名额，能力见 `World/ProtagonistAbilities.h` */
 	bool bProtagonist = false;
 
 	/**
