@@ -2554,6 +2554,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⑥ 国库累积与维护费 —— ⚠️ 金币/信仰/科技/文化/神性是文明级的，
 	//    食物与生产力是城市级的，不进国库。
 	TickTreasuries();
+	XWErrands::TickTurn(*this);   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
 
 	// ⑦ 🗑️ **「每回合恢复理性」这一步已摘除**（2026-09-19 语义反转）。
 	//

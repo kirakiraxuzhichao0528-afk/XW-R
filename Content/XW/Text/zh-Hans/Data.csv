@@ -1108,3 +1108,9 @@ Mutations.Path.Gaze.Name,重瞳
 Mutations.Path.Scale.Name,新鳞
 Mutations.Path.Torpor.Name,霜壳
 Mutations.Path.Yog.Name,黄金瞳
+ErrandKinds.Inspect.Name,巡查
+ErrandKinds.Watch.Name,监视大臣
+Errand.OrgName,{Leader}的{Kind}
+ModifierEffects.ErrandProgress.Name,差事进度
+RelationKinds.ErrandMember.Name,差事成员
+RelationKinds.ErrandLeader.Name,差事队长

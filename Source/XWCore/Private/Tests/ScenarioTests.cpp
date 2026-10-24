@@ -1488,6 +1488,69 @@ namespace XWScenario
 		return true;
 	}
 
+	/** 第一版落地 L1a / L1b 加的步骤（差事、持有的账对账）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。认领了返回 true */
+	bool RunLedgerStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (Do == TEXT("StartErrand"))
+		{
+			// 派差事（第一版落地 L1b）：{"Do":"StartErrand","Name":"巡查","Kind":"Inspect","Leader":"甲臣","Members":["甲兵"],"Turns":6,"GrantGold":30,"Expect":"LeaderBusy"}
+			FErrandOrder O;
+			O.Kind = FName(*S.GetStringField(TEXT("Kind")));
+			O.Leader = Run.Get(S.GetStringField(TEXT("Leader")));
+			const TArray<TSharedPtr<FJsonValue>>* Members = nullptr;
+			if (S.TryGetArrayField(TEXT("Members"), Members)) { for (const TSharedPtr<FJsonValue>& M : *Members) { O.Members.Add(Run.Get(M->AsString())); } }
+			S.TryGetNumberField(TEXT("Turns"), O.Turns);
+			double Gold = 0.0;
+			if (S.TryGetNumberField(TEXT("GrantGold"), Gold)) { O.GrantGold = (float)Gold; }
+			FString Why;
+			const int32 Id = XWErrands::Start(Run.World, O, &Why);
+			FString Expect;
+			if (S.TryGetStringField(TEXT("Expect"), Expect))
+			{
+				if (Id != INDEX_NONE || Why != Expect) { Run.Fail(Index, FString::Printf(TEXT("StartErrand expected %s, got %s"), *Expect, Id != INDEX_NONE ? TEXT("started") : *Why)); }
+				return true;
+			}
+			if (Id == INDEX_NONE) { Run.Fail(Index, TEXT("StartErrand failed: ") + Why); return true; }
+			Run.Marks.Add(TEXT("#Errand") + S.GetStringField(TEXT("Name")), (float)Id);
+			return true;
+		}
+		else if (Do == TEXT("ErrandProgress") || Do == TEXT("AbandonErrand"))
+		{
+			// {"Do":"ErrandProgress","Name":"巡查","Delta":100} / {"Do":"AbandonErrand","Name":"巡查"}
+			const float* Id = Run.Marks.Find(TEXT("#Errand") + S.GetStringField(TEXT("Name")));
+			if (!Id) { Run.Fail(Index, TEXT("no such errand")); return true; }
+			if (Do == TEXT("AbandonErrand")) { XWErrands::Abandon(Run.World, (int32)*Id); }
+			else { XWErrands::AddProgress(Run.World, (int32)*Id, (float)S.GetNumberField(TEXT("Delta"))); }
+			return true;
+		}
+		else if (Check == TEXT("Errand"))
+		{
+			// 差事（第一版落地 L1b）：{"Check":"Errand","Name":"巡查","Status":"Succeeded","Grade":"Perfect","MinProgress":1,"Rewards":1,"Ended":true}
+			const float* Id = Run.Marks.Find(TEXT("#Errand") + S.GetStringField(TEXT("Name")));
+			const FErrand* E = Id ? XWErrands::Find(Run.World, (int32)*Id) : nullptr;
+			if (!E) { Run.Fail(Index, TEXT("no such errand")); return true; }
+			FString Text;
+			if (S.TryGetStringField(TEXT("Status"), Text) && Text != GetErrandStatusId(E->Status)) { Run.Fail(Index, FString::Printf(TEXT("status expected %s, got %s"), *Text, GetErrandStatusId(E->Status))); }
+			if (S.TryGetStringField(TEXT("Grade"), Text) && Text != GetErrandGradeId(E->Grade)) { Run.Fail(Index, FString::Printf(TEXT("grade expected %s, got %s"), *Text, GetErrandGradeId(E->Grade))); }
+			double Min = 0.0;
+			if (S.TryGetNumberField(TEXT("MinProgress"), Min) && E->Progress < Min) { Run.Fail(Index, FString::Printf(TEXT("progress expected at least %.1f, got %.1f"), Min, E->Progress)); }
+			int32 Rewards = 0;
+			if (S.TryGetNumberField(TEXT("Rewards"), Rewards) && E->Rewards.Num() != Rewards) { Run.Fail(Index, FString::Printf(TEXT("rewards expected %d, got %d"), Rewards, E->Rewards.Num())); }
+			bool bEnded = false;
+			if (S.TryGetBoolField(TEXT("Ended"), bEnded) && bEnded != (E->Status != EErrandStatus::Active)) { Run.Fail(Index, FString::Printf(TEXT("ended expected %d, status %s"), bEnded ? 1 : 0, GetErrandStatusId(E->Status))); }
+			return true;
+		}
+		else if (Check == TEXT("LedgerAudit"))
+		{
+			// 持有的账对得上（第一版落地 L1a）：所有余额之和 = 和外面进出之差
+			FString Detail;
+			const float Gap = XWHoldings::Audit(Run.World, &Detail);
+			if (Gap > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("ledger gap %.4f: %s"), Gap, *Detail)); }
+			return true;
+		}
+		return false;
+	}
+
 	void RunStep(FRun& Run, int32 Index, const FJsonObject& S)
 	{
 		FString Do, Check;
@@ -1498,6 +1561,7 @@ namespace XWScenario
 		if (RunDiploStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunCommandStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunGearStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunLedgerStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{

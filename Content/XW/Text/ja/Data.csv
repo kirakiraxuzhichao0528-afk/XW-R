@@ -1056,3 +1056,9 @@ Mutations.Path.Gaze.Name,重瞳
 Mutations.Path.Scale.Name,新鱗
 Mutations.Path.Torpor.Name,霜殻
 Mutations.Path.Yog.Name,黄金瞳
+ErrandKinds.Inspect.Name,巡察
+ErrandKinds.Watch.Name,大臣の監視
+Errand.OrgName,{Leader}の{Kind}
+ModifierEffects.ErrandProgress.Name,任務の進み
+RelationKinds.ErrandMember.Name,任務の一員
+RelationKinds.ErrandLeader.Name,任務の隊長

@@ -95,3 +95,4 @@ Attr.Agility,Person,Flat
 PromotionBonusPct,Person,Percent
 MonsterDamagePct,Person,Percent
 CityAttackDamagePct,Person,Percent
+ErrandProgress,Person,Percent

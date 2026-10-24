@@ -1,0 +1,156 @@
+{
+ "Name": "l1b-1 差事骨架（第一版落地 L1b）：派巡查（公开）带一名队员、授权 30 金币，国库少 30；过一回合进度涨了；推满进度当场办成，没败露、没人受伤、期限还剩一大半，评价完美，抽到一项奖励，授权退回；队长已在办差事时再派报 LeaderBusy；放弃一桩差事，授权全数退回；派监视大臣（暗中）带三人，过 10 回合一定已经结束（办成或败露、到期失败）；全程持有的账对得上",
+ "Systems": [
+  "BASE.Errands",
+  "BASE.Items"
+ ],
+ "Civs": 1,
+ "Peace": true,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲臣",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲兵",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲吏",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲卒",
+   "Civ": 0,
+   "InCity": "甲城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 500
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "StartErrand",
+   "Name": "巡查",
+   "Kind": "Inspect",
+   "Leader": "甲臣",
+   "Members": [
+    "甲兵"
+   ],
+   "GrantGold": 30
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Gain": -30
+  },
+  {
+   "Do": "StartErrand",
+   "Name": "重复",
+   "Kind": "Inspect",
+   "Leader": "甲臣",
+   "Expect": "LeaderBusy"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Errand",
+   "Name": "巡查",
+   "Status": "Active",
+   "MinProgress": 1
+  },
+  {
+   "Do": "ErrandProgress",
+   "Name": "巡查",
+   "Delta": 100
+  },
+  {
+   "Check": "Errand",
+   "Name": "巡查",
+   "Status": "Succeeded",
+   "Grade": "Perfect",
+   "Rewards": 1
+  },
+  {
+   "Check": "LedgerAudit"
+  },
+  {
+   "Do": "Mark"
+  },
+  {
+   "Do": "StartErrand",
+   "Name": "放弃",
+   "Kind": "Inspect",
+   "Leader": "甲臣",
+   "GrantGold": 30
+  },
+  {
+   "Do": "AbandonErrand",
+   "Name": "放弃"
+  },
+  {
+   "Check": "Errand",
+   "Name": "放弃",
+   "Status": "Abandoned"
+  },
+  {
+   "Check": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Gain": 0
+  },
+  {
+   "Do": "StartErrand",
+   "Name": "监视",
+   "Kind": "Watch",
+   "Leader": "甲兵",
+   "Members": [
+    "甲吏",
+    "甲卒"
+   ]
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 10
+  },
+  {
+   "Check": "Errand",
+   "Name": "监视",
+   "Ended": true
+  },
+  {
+   "Check": "LedgerAudit"
+  }
+ ]
+}

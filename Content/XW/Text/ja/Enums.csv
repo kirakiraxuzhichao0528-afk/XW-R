@@ -844,6 +844,10 @@ Enum.EWorldEventKind.TradeRouteOpened,交易路の開設
 Enum.EWorldEventKind.TrialDone,神跡の試練
 Enum.EWorldEventKind.UnrestEnded,信仰の動揺の終わり
 Enum.EWorldEventKind.UnrestStarted,信仰の動揺の始まり
+Enum.EWorldEventKind.ErrandStarted,任務開始
+Enum.EWorldEventKind.ErrandAdvanced,任務の進展
+Enum.EWorldEventKind.ErrandExposed,任務の露見
+Enum.EWorldEventKind.ErrandEnded,任務終了
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,不明
 Enum.EYieldType.Divinity,神性

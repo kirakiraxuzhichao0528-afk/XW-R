@@ -64,6 +64,8 @@ enum class EXWRandom : uint8
 	RetiredPersona,
 	/** 倒戈：抵抗者变反抗者（重做落地 1e-2c） */
 	Loyalty,
+	/** 差事：败露判定、奖池抽奖（第一版落地 L1b） */
+	Errands,
 	Num
 };
 

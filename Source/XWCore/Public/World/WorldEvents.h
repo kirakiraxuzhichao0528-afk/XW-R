@@ -71,6 +71,10 @@ enum class EWorldEventKind : uint8
 	BeliefChanged,       // Person 的主信换成 God（空 = 不再信；立场 SetBelief 发，序列听：主教以上改信掉回司祭，3c-2c）
 	DomainDeployed,      // Person 展开领域 Id（第 4 步 4e-2a：只为飘字记）
 	DomainRetracted,     // Person 收起领域 Id（4e-2a）
+	ErrandStarted,       // 差事开始：Person 队长，Civ 受益的国，Id 种类，Count 差事 Id，Tile 目标格（第一版落地 L1b）
+	ErrandAdvanced,      // 差事进到下一阶（每 25 进度）：Amount 进度
+	ErrandExposed,       // 暗中的差事败露一次：Amount 累计败露次数
+	ErrandEnded,         // 差事结束：Amount 评价（办成，EErrandGrade 的下标）或 -1（失败、放弃）；状态读差事记录
 
 	Num
 };

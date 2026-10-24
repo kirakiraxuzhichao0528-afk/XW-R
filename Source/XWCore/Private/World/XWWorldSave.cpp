@@ -121,6 +121,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Items;
 	Mark(TEXT("Holdings"));   // 持有的账（第一版落地 L1a）—— 135 → 136
 	XWHoldings::Serialize(Ar, Holdings);
+	Mark(TEXT("Errands"));   // 差事（第一版落地 L1b）—— 136 → 137
+	XWErrands::Serialize(Ar, Errands);
 	Mark(TEXT("TreasureSites"));
 	Ar << TreasureSites;
 	Mark(TEXT("Occupancy"));

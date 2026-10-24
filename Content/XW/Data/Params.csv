@@ -309,6 +309,12 @@ Aging,TurnsPerYear,2,几回合长一岁（玩家介入 A-3h；2026-10-17 用户�
 Aging,MortalVariance,20,凡人寿命上下浮动多少（岁）：按句柄定，不动世界的随机流
 Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）
 Holdings,DetailYears,5,持有的账：细账留几年，更早的按「持有者 × 产出 × 事由 × 年」并成合计（第一版落地 L1a，2026-10-24 用户定，占位）
+Errands,ReferencePower,22,差事：一个人四维（种类表那几项的平均）等于这个数时，独自去刚好用默认期限办完；约等于凡人四维的平均（第一版落地 L1b，占位）
+Errands,MemberShare,0.5,差事：队长以外的人，每人按自己四维的这么多算进小队的力量（占位）
+Errands,ExposureBase,5,差事：暗中的差事每回合败露的基础几率，百分数（占位）
+Errands,ExposurePerMember,0.5,差事：每多一个知情的队员，败露几率 ×（1 + 这个数）（占位）
+Errands,ExposureLimit,3,差事：败露满这么多次就失败（照 CK3 密谋败露累计失败，占位）
+Errands,EvalTurnsLeftShare,0.3,差事：剩下的期限占总期限至少这么多，评价才加这一档（占位）
 Personality,DominantBase,80,随机造人时主导功能的基准分（0~100，重做落地 0a，2026-10-17）
 Personality,AuxiliaryBase,65,辅助功能的基准分
 Personality,TertiaryBase,50,第三功能的基准分

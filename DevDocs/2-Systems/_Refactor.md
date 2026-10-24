@@ -46,7 +46,7 @@
 
 （无）
 
-## 保留（58）
+## 保留（59）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -61,6 +61,7 @@
 - [BASE.Effects](WORLD/效果.md) 效果 · 在跑
 - [BASE.Entity](WORLD/实体表.md) 实体表 · 在跑
 - [BASE.Era](GROWTH/时代.md) 时代 · 部分
+- [BASE.Errands](WORLD/差事.md) 差事 · 部分
 - [BASE.Experience](SOCIETY/经历.md) 经历 · 在跑
 - [BASE.Hex](WORLD/六边形网格.md) 六边形网格 · 在跑
 - [BASE.Items](ECON/道具.md) 道具 · 在跑

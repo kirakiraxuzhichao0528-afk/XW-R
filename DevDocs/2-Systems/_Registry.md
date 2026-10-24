@@ -119,13 +119,14 @@
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 保留 | 在跑 |
 | [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWEditorTools: AITree/*<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>Params.csv#AI | 重做 | 在跑 |
 
-## WORLD · 底座 · 世界（12）
+## WORLD · 底座 · 世界（13）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.Data](WORLD/数据与参数.md) | 数据与参数 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive | Params.csv | 保留 | 在跑 |
 | [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers | ModifierEffects.csv<br>Statuses.csv | 保留 | 在跑 |
 | [BASE.Entity](WORLD/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle |  | 保留 | 在跑 |
+| [BASE.Errands](WORLD/差事.md) | 差事 | L2 |  | XWCore: World/Errands | ErrandKinds.csv<br>RewardPools.csv<br>Params.csv#Errands | 保留 | 部分 |
 | [BASE.Hex](WORLD/六边形网格.md) | 六边形网格 | L0 |  | XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 保留 | 在跑 |
 | [BASE.Movement](WORLD/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement | 保留 | 在跑 |
 | [BASE.Spatial](WORLD/空间查询.md) | 空间查询 | L2 |  | XWCore: World/Spatial | Ranges.csv | 保留 | 部分 |

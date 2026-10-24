@@ -379,6 +379,40 @@ namespace
 		}
 	}
 
+	// --- XW.Errand（差事，第一版落地 L1b）---------------------------------------------
+	/** 不带参数 = 列出全部差事；start <种类> <队长> [队员…] = 派一桩；progress <Id> <进度> = 推进度；abandon <Id> = 放弃 */
+	void Errand(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
+		if (!World) { return; }
+		const FString Op = Args.Num() >= 1 ? Args[0] : FString();
+		if (Op == TEXT("start") && Args.Num() >= 3)
+		{
+			FErrandOrder O;
+			O.Kind = FName(*Args[1]);
+			O.Leader = ParsePerson(*World, Args, 2);
+			for (int32 I = 3; I < Args.Num(); ++I) { O.Members.Add(ParsePerson(*World, Args, I)); }
+			FString Why;
+			const int32 Id = XWErrands::Start(*World, O, &Why);
+			XW_DEV_LOG(TEXT("%s"), Id == INDEX_NONE ? *(TEXT("Errand not started: ") + Why) : *FString::Printf(TEXT("Errand %d started"), Id));
+			return;
+		}
+		if ((Op == TEXT("progress") && Args.Num() >= 3) || (Op == TEXT("abandon") && Args.Num() >= 2))
+		{
+			const int32 Id = FCString::Atoi(*Args[1]);
+			if (Op == TEXT("abandon")) { XWErrands::Abandon(*World, Id); }
+			else { XWErrands::AddProgress(*World, Id, FCString::Atof(*Args[2])); }
+		}
+		for (const FErrand& E : World->Errands.List)
+		{
+			const FPerson* Leader = World->GetEntities().FindPerson(E.Leader);
+			XW_DEV_LOG(TEXT("  #%d %s | leader %s +%d | %s %s | progress %.1f (+%.1f/turn) | exposed %d (%.1f%%/turn) | turns %d-%d | rewards %d"),
+				E.Id, *E.Kind.ToString(), Leader ? *Leader->Name : TEXT("?"), E.Members.Num(), GetErrandStatusId(E.Status), GetErrandGradeId(E.Grade),
+				E.Progress, XWErrands::GetProgressPerTurn(*World, E), E.Exposures, XWErrands::GetExposureChance(*World, E), E.StartTurn, E.Deadline, E.Rewards.Num());
+		}
+	}
+
 	// --- XW.Ledger（持有的账，第一版落地 L1a）---------------------------------------
 	/** 不带参数 = 对账（人、城、国库的余额之和对不对得上和外面的进出）；[civ] = 再打那国国库的余额与最近 20 笔流水 */
 	void Ledger(const TArray<FString>& Args)
@@ -3436,6 +3470,7 @@ namespace
 		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
 
 	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "Lists civilizations; with an index, shows its treasury, government, research, point pools, skill blueprints, cities, districts and projects. Usage: XW.Civ.Show [civ]", CivShow)
+	XW_DEV_COMMAND(GXWDevErrand, "XW.Errand", "Errands (L1b): no args = list; start <kind> <leader> [members...]; progress <id> <delta>; abandon <id>", Errand)
 	XW_DEV_COMMAND(GXWDevLedger, "XW.Ledger", "Holdings ledger (L1a): no args = audit; [civ] = that treasury and its last 20 entries", Ledger)
 	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "Adds yield to the treasury. Usage: XW.Yield.Add <yield> <amount> [civ]", YieldAdd)
 	XW_DEV_COMMAND(GXWDevProgressShow, "XW.Progress.Show", "Shows researched / available / locked nodes of the three star chart trees. Usage: XW.Progress.Show [civ]", ProgressShow)

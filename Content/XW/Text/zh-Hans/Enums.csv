@@ -941,6 +941,10 @@ Enum.EWorldEventKind.TradeRouteOpened,商路建立
 Enum.EWorldEventKind.TrialDone,闯神迹
 Enum.EWorldEventKind.UnrestEnded,信仰动荡结束
 Enum.EWorldEventKind.UnrestStarted,信仰动荡开始
+Enum.EWorldEventKind.ErrandStarted,差事开始
+Enum.EWorldEventKind.ErrandAdvanced,差事推进
+Enum.EWorldEventKind.ErrandExposed,差事败露
+Enum.EWorldEventKind.ErrandEnded,差事结束
 
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,未知

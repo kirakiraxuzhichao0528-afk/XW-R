@@ -1,0 +1,174 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/AttributeTypes.h"
+#include "Entity/EntityHandles.h"
+#include "World/Holdings.h"
+#include "World/Network.h"
+
+class FXWWorld;
+
+/** 差事的数值（`Params.csv` 的 Errands 段；第一版落地 L1b，2026-10-24 用户定，全部占位） */
+struct FErrandParams
+{
+	/** 一个人四维（种类表 Attributes 那几项的平均）等于这个数时，独自去刚好用默认期限办完；约等于凡人四维的平均 */
+	float ReferencePower = 22.0f;
+	/** 队长以外的人，每人按自己四维的这么多算进小队的力量 */
+	float MemberShare = 0.5f;
+	/** 暗中的差事每回合败露的基础几率（百分数） */
+	float ExposureBase = 5.0f;
+	/** 每多一个知情的队员，败露几率 ×（1 + 这个数） */
+	float ExposurePerMember = 0.5f;
+	/** 败露满这么多次就失败 */
+	int32 ExposureLimit = 3;
+	/** 剩下的期限占总期限至少这么多，评价才加这一档 */
+	float EvalTurnsLeftShare = 0.3f;
+};
+
+/** 差事的状态 */
+enum class EErrandStatus : uint8
+{
+	Active = 0,
+	Succeeded,
+	Failed,
+	Abandoned,
+	Num
+};
+
+XWCORE_API const TCHAR* GetErrandStatusId(EErrandStatus Status);
+
+/** 评价：普通、中等、上等、完美（神谕卡 5f-2；没办成的没有评价） */
+enum class EErrandGrade : uint8
+{
+	Common = 0,
+	Medium,
+	High,
+	Perfect,
+	Num
+};
+
+XWCORE_API const TCHAR* GetErrandGradeId(EErrandGrade Grade);
+
+/** 一种差事（`ErrandKinds.csv` 一行）：各种差事共用一套流程，只是参数不同 */
+struct FErrandKindDef
+{
+	FName Id;
+	FString DisplayName;
+	/** 暗中（密谕、神谕）：每回合判一次败露 */
+	bool bSecret = false;
+	/** 默认期限（回合） */
+	int32 DefaultTurns = 6;
+	/** 进度看哪几项四维（取平均） */
+	TArray<EAttribute> Attributes;
+	/** 保密度 0~100：败露几率 × (1 − 保密度 / 100) */
+	float Secrecy = 0.0f;
+	/** 奖池标签：办成后从奖池里抽带这些标签之一的条目（`C0-12`） */
+	TArray<FName> RewardTags;
+};
+
+/** 一桩差事。小队成员同时记在关系网络里（差事是一个组织，人对它有「差事成员」「差事队长」，`C0-13`） */
+struct FErrand
+{
+	int32 Id = INDEX_NONE;
+	FName Kind;
+	/** 谁下的令（王、神、自己）：关系网络的点 */
+	FNetNode Issuer;
+	/** 办成后的奖励进谁的持有（默认下令那国的国库） */
+	FHolder Beneficiary;
+	FPersonHandle Leader;
+	TArray<FPersonHandle> Members;
+	/** 目标（人、城、文明、组织……） */
+	FNetNode Target;
+	int32 TargetTile = INDEX_NONE;
+	/** 要达成什么（各使用方自己定义的 Id） */
+	FName Goal;
+	/** 关系网络里代表这桩差事的组织 */
+	FNetNode Organization;
+	/** 授权：交给队长的钱与神性（记成国库到队长个人持有的一笔，办完剩下的退回） */
+	float GrantGold = 0.0f;
+	float GrantDivinity = 0.0f;
+	int32 StartTurn = 0;
+	int32 Deadline = 0;
+	float Progress = 0.0f;
+	int32 Exposures = 0;
+	/** 阶段（每过 25 进度一阶，发一次上报事件） */
+	int32 Stage = 0;
+	/** 线索（使用方加的 Id） */
+	TArray<FName> Clues;
+	EErrandStatus Status = EErrandStatus::Active;
+	EErrandGrade Grade = EErrandGrade::Common;
+	int32 EndTurn = 0;
+	/** 办成后抽到的奖池条目 */
+	TArray<FName> Rewards;
+
+	friend FArchive& operator<<(FArchive& Ar, FErrand& E)
+	{
+		uint8 Status = (uint8)E.Status, Grade = (uint8)E.Grade;
+		Ar << E.Id << E.Kind << E.Issuer << E.Beneficiary << E.Leader << E.Members;
+		Ar << E.Target << E.TargetTile << E.Goal << E.Organization;
+		Ar << E.GrantGold << E.GrantDivinity << E.StartTurn << E.Deadline << E.Progress << E.Exposures << E.Stage << E.Clues;
+		Ar << Status << Grade << E.EndTurn << E.Rewards;
+		E.Status = (EErrandStatus)Status;
+		E.Grade = (EErrandGrade)Grade;
+		return Ar;
+	}
+};
+
+/** 派一桩差事要的东西 */
+struct FErrandOrder
+{
+	FName Kind;
+	FNetNode Issuer;
+	FHolder Beneficiary;
+	FPersonHandle Leader;
+	TArray<FPersonHandle> Members;
+	FNetNode Target;
+	int32 TargetTile = INDEX_NONE;
+	FName Goal;
+	/** 0 = 用种类的默认期限 */
+	int32 Turns = 0;
+	/** 授权从哪个持有者出（一般是国库） */
+	FHolder GrantFrom;
+	float GrantGold = 0.0f;
+	float GrantDivinity = 0.0f;
+};
+
+/** 全部差事（进存档）。结束的留着，记录办过什么 */
+struct FXWErrands
+{
+	TArray<FErrand> List;
+	int32 NextId = 0;
+};
+
+/**
+ * 差事（第一版落地 L1b，骨架「差事」）：一个承办人或一支小队、一个目标、授权、期限、公开还是暗中；
+ * 每回合往前推一截（进度、败露），到期或办成时结算（评价、按标签抽奖），每一步发世界事件给奏章读。
+ * 敕令（差遣、密谕、对外）、神谕、探索、战斗的小队都用这一套（L3b 起接上）。
+ */
+namespace XWErrands
+{
+	XWCORE_API const FErrandKindDef* FindKind(FName Id);
+
+	/** 派出去：建组织、记小队、转授权、发「差事开始」。失败返回 INDEX_NONE，OutWhy 写原因 */
+	XWCORE_API int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy = nullptr);
+	XWCORE_API const FErrand* Find(const FXWWorld& World, int32 Id);
+
+	/** 使用方推进度（种类以外的来源：一场仗打赢、找到线索……）；到 100 当场办成 */
+	XWCORE_API void AddProgress(FXWWorld& World, int32 Id, float Delta);
+	// 保留：L5d 探索起用（线索）
+	XWCORE_API void AddClue(FXWWorld& World, int32 Id, FName Clue);
+	/** 放弃：剩下的授权退回 */
+	XWCORE_API void Abandon(FXWWorld& World, int32 Id);
+
+	/** 每回合（各文明结算那一段）：进度、败露、到期 */
+	XWCORE_API void TickTurn(FXWWorld& World);
+
+	/** 这一回合小队每回合的进度（不含使用方加的） */
+	XWCORE_API float GetProgressPerTurn(const FXWWorld& World, const FErrand& Errand);
+	/** 这一回合暗中差事的败露几率（百分数） */
+	XWCORE_API float GetExposureChance(const FXWWorld& World, const FErrand& Errand);
+
+	XWCORE_API void Serialize(FArchive& Ar, FXWErrands& Errands);
+}

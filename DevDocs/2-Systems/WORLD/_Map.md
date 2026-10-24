@@ -9,6 +9,7 @@ flowchart LR
   BASE_Data["数据与参数<br/>BASE.Data"]
   BASE_Effects["效果<br/>BASE.Effects"]
   BASE_Entity["实体表<br/>BASE.Entity"]
+  BASE_Errands["差事<br/>BASE.Errands"]
   BASE_Hex["六边形网格<br/>BASE.Hex"]
   BASE_Movement["移动<br/>BASE.Movement"]
   BASE_Spatial["空间查询<br/>BASE.Spatial"]

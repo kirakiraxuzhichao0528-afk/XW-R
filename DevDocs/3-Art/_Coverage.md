@@ -85,6 +85,7 @@
 | [BASE.Data](../2-Systems/WORLD/数据与参数.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Effects](../2-Systems/WORLD/效果.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/WORLD/实体表.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
+| [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | — | — |  |
 | [BASE.Hex](../2-Systems/WORLD/六边形网格.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Movement](../2-Systems/WORLD/移动.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Spatial](../2-Systems/WORLD/空间查询.md) | WORLD | 部分 | 保留 | — | — |  |

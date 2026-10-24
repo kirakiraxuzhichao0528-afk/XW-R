@@ -26,7 +26,7 @@ flowchart TB
   end
   subgraph T3["底座"]
     direction LR
-    WORLD["底座 · 世界<br/>12 个系统"]
+    WORLD["底座 · 世界<br/>13 个系统"]
     META["底座 · 元系统<br/>2 个系统"]
   end
   T0 ~~~ T1

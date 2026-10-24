@@ -56,6 +56,10 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::BeliefChanged:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.BeliefChanged"));
 	case EWorldEventKind::DomainDeployed:      return XWText::Ptr(TEXT("Enum.EWorldEventKind.DomainDeployed"));
 	case EWorldEventKind::DomainRetracted:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.DomainRetracted"));
+	case EWorldEventKind::ErrandStarted:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.ErrandStarted"));
+	case EWorldEventKind::ErrandAdvanced:      return XWText::Ptr(TEXT("Enum.EWorldEventKind.ErrandAdvanced"));
+	case EWorldEventKind::ErrandExposed:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.ErrandExposed"));
+	case EWorldEventKind::ErrandEnded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.ErrandEnded"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
@@ -113,6 +117,10 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::BeliefChanged: return TEXT("BeliefChanged");
 	case EWorldEventKind::DomainDeployed: return TEXT("DomainDeployed");
 	case EWorldEventKind::DomainRetracted: return TEXT("DomainRetracted");
+	case EWorldEventKind::ErrandStarted: return TEXT("ErrandStarted");
+	case EWorldEventKind::ErrandAdvanced: return TEXT("ErrandAdvanced");
+	case EWorldEventKind::ErrandExposed: return TEXT("ErrandExposed");
+	case EWorldEventKind::ErrandEnded: return TEXT("ErrandEnded");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");
 	case EWorldEventKind::Divorced: return TEXT("Divorced");

@@ -41,6 +41,7 @@
 #include "World/Experience.h"
 #include "World/Aging.h"
 #include "World/Holdings.h"
+#include "World/Errands.h"
 #include "Entity/Personality.h"
 #include "World/Network.h"
 #include "World/Interests.h"
@@ -412,6 +413,16 @@ namespace
 		V.Field(TEXT("RecommendedSites"), P.RecommendedSites);
 	}
 
+	void Visit(FErrandParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("ReferencePower"), P.ReferencePower);
+		V.Field(TEXT("MemberShare"), P.MemberShare);
+		V.Field(TEXT("ExposureBase"), P.ExposureBase);
+		V.Field(TEXT("ExposurePerMember"), P.ExposurePerMember);
+		V.Field(TEXT("ExposureLimit"), P.ExposureLimit);
+		V.Field(TEXT("EvalTurnsLeftShare"), P.EvalTurnsLeftShare);
+	}
+
 	void Visit(FHoldingsParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("DetailYears"), P.DetailYears);
@@ -766,6 +777,7 @@ namespace
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
 			MakeEntry<FAgingParams>(TEXT("Aging")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
+			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FPersonalityParams>(TEXT("Personality")),
 			MakeEntry<FNetworkParams>(TEXT("Network")),
 			MakeEntry<FTasteParams>(TEXT("Tastes")),
@@ -953,6 +965,7 @@ XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
+XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FPersonalityParams)
 XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FTasteParams)
