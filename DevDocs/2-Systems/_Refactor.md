@@ -12,9 +12,9 @@
 - [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 在跑 · 等 第一版落地 L8a
 - [COURT.Authority](COURT/王的精力与威望.md) 王的精力与威望 · 未做 · 等 第一版落地 L3a
 - [COURT.Edicts](COURT/敕令.md) 敕令 · 未做 · 等 第一版落地 L3b
-- [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑 · 等 第一版落地 L1e
+- [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑 · 等 第一版落地 L3b
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 第一版落地 L8b
-- [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L1e
+- [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L3c
 - [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 在跑 · 等 第一版落地 L3c
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑 · 等 第一版落地 L8c
 - [LAND.Adjacency](ECON/区域相邻加成.md) 区域相邻加成 · 在跑 · 等 第一版落地 L2b
