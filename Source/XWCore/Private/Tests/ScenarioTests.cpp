@@ -1501,6 +1501,45 @@ namespace XWScenario
 	/** 第一版落地 L1a / L1b 加的步骤（差事、持有的账对账）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。认领了返回 true */
 	bool RunLedgerStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
+		if (Do == TEXT("Capture"))
+		{
+			// 攻下一座城（第一版落地 L2d）：{"Do":"Capture","City":"门扉","Civ":0}——走 `XWCityDefense::Capture`（算攻下）
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			if (!City || !Run.CivList.IsValidIndex(C) || !XWCityDefense::Capture(Run.World, *City, Run.CivList[C], /*bConquest*/ true)) { Run.Fail(Index, TEXT("Capture failed")); }
+			return true;
+		}
+		if (Do == TEXT("Promoted"))
+		{
+			// 记一次晋升（不走吃安抚物，只改阶、发世界事件「晋升」，测时代用；L2d）：{"Do":"Promoted","Who":"甲","Rank":"Bishop"}
+			FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
+			ESequenceRank Rank = ESequenceRank::Num;
+			if (!P || !XWData::FindEnumByName(S.GetStringField(TEXT("Rank")), &GetSequenceRankId, Rank)) { Run.Fail(Index, TEXT("Promoted: bad person or rank")); return true; }
+			P->Rank = Rank;
+			FWorldEvent E;
+			E.Kind = EWorldEventKind::Promoted;
+			E.Person = Run.Get(Who);
+			E.Count = (int32)Rank;
+			XWEvents::Note(Run.World, MoveTemp(E));
+			return true;
+		}
+		if (Check == TEXT("Era"))
+		{
+			// 世界现在的时代（L2d）：{"Check":"Era","Is":"Classical"}
+			const FString Want = S.GetStringField(TEXT("Is"));
+			if (Want != GetEraId(XWEra::GetEra(Run.World))) { Run.Fail(Index, FString::Printf(TEXT("era expected %s, got %s"), *Want, GetEraId(XWEra::GetEra(Run.World)))); }
+			return true;
+		}
+		if (Check == TEXT("GameOver"))
+		{
+			// 灭亡结局（L2d）：{"Check":"GameOver","Is":true,"Cause":"Other"}
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (Run.World.bGameOver != bWant) { Run.Fail(Index, FString::Printf(TEXT("game over expected %d, got %d"), bWant ? 1 : 0, Run.World.bGameOver ? 1 : 0)); return true; }
+			FString Cause;
+			if (S.TryGetStringField(TEXT("Cause"), Cause) && Run.World.EndingCause != FName(*Cause)) { Run.Fail(Index, FString::Printf(TEXT("ending cause expected %s, got %s"), *Cause, *Run.World.EndingCause.ToString())); }
+			return true;
+		}
 		if (Check == TEXT("ProjectTurns"))
 		{
 			// 有结果型项目在这座城要挂几回合（熟手缩短，L2a-5c）：{"Check":"ProjectTurns","City":"甲城","Project":"HiddenOracle","Is":4}
