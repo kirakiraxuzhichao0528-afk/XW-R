@@ -10,7 +10,7 @@
 | [BASE.Weights](../2-Systems/COURT/权重与方针表.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
 | [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 重做 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 重做 | [UI.TopBar](UI/顶栏.md) | — |  |
-| [DRIVE.PlayerEvents](../2-Systems/COURT/玩家事件.md) | COURT | 在跑 | 重做 | [UI.NotifyBar](UI/通知栏.md) | — |  |
+| [DRIVE.PlayerEvents](../2-Systems/COURT/玩家事件.md) | COURT | 部分 | 重做 | [UI.NotifyBar](UI/通知栏.md) | — |  |
 | [LAND.Government](../2-Systems/COURT/政体.md) | COURT | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [LAND.Governor](../2-Systems/COURT/王与城主.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Chronicle](../2-Systems/STORY/编年史与世界事件.md) | STORY | 在跑 | 保留 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.NotifyBar](UI/通知栏.md) | — |  |

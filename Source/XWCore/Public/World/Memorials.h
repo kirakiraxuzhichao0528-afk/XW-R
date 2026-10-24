@@ -1,0 +1,249 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "Entity/CivilizationTypes.h"
+#include "Core/XWArchive.h"
+#include "World/Authority.h"
+#include "World/Commands.h"
+
+class FXWWorld;
+
+/**
+ * 奏章（第一版落地 L3c，卡 `DevDocs/2-Systems/COURT/玩家事件.md`）：犹格文明里的人递给王的文书。
+ *
+ * - 一本奏章 = 一份文书（`XWDocs`，种类 `Memorial`）+ 一条奏章记录（形态、事由、上奏的人、在谁手里、急不急、期限、附带的提议、状态）
+ * - 事由表 `MemorialCauses.csv`：哪种事由什么形态、急不急、期限、坏消息有多坏、读批花哪类精力、代批归哪一组；听世界事件与年头当场生成
+ * - 层层上递：三级职位 → 他侍奉的二级 → 王；城里的人 → 城主 → 王；中间一层照递 / 压下 / 改写（「一切如常」）；王特许的「耳目」走密折直达
+ * - 上奏的人自己瞒：瞒意 = 坏处 + 恨 − 恩 + 5 × 见王赏好话（最多 4）− 20 × 王握他把柄；≥ 30 就瞒（说出口的值往好里改一半）
+ * - 朱批：准（附带的提议照办）/ 驳 / 改 / 留中 / 阅；读批一本 1 点精力；急奏挡回合
+ * - 代批：一组奏章交给一个人按他的心思批（规则兜底那边执行），他借机揽权
+ * - 只给犹格文明（玩家）
+ */
+
+enum class EMemorialForm : uint8 { Report = 0, Request, Proposal, Impeach, Petition, Memo, Confession, Num };
+XWCORE_API const TCHAR* GetMemorialFormId(EMemorialForm Form);
+XWCORE_API const TCHAR* GetMemorialFormName(EMemorialForm Form);
+
+enum class EMemorialStatus : uint8 { Pending = 0, Held, Done, Suppressed, Expired, Num };
+XWCORE_API const TCHAR* GetMemorialStatusId(EMemorialStatus Status);
+
+/** 朱批：准 / 驳 / 改 / 留中 / 阅（只看不批的表、例行禀报） */
+enum class EMemorialVerdict : uint8 { Approve = 0, Reject, Amend, Hold, Read, Num };
+XWCORE_API const TCHAR* GetMemorialVerdictId(EMemorialVerdict Verdict);
+
+/** 事由表的一行 */
+struct FMemorialCauseDef
+{
+	FName Id;
+	EMemorialForm Form = EMemorialForm::Report;
+	bool bUrgent = false;
+	/** 期限（回合；0 = 没有），到期就过期 */
+	int32 Turns = 0;
+	/** 坏消息有多坏（0 ~ 60，瞒意用） */
+	float Badness = 0.0f;
+	/** 读批花哪类精力 */
+	EEnergyKind Energy = EEnergyKind::Admin;
+	/** 代批时归哪一组 */
+	FName Group;
+	/** 只阅不批（表、例行禀报、谢恩） */
+	bool bReadOnly = false;
+};
+
+/** 附带的提议：准了就下的那道令（指令的几栏；下的人是主角，由指令层补上） */
+struct FMemorialProposal
+{
+	ECommandVerb Verb = ECommandVerb::Num;
+	FName Id;
+	FPersonHandle Target;
+	FPersonHandle Actor;
+	TArray<FPersonHandle> People;
+	FCivilizationHandle TargetCiv;
+	bool bFlag = false;
+	float Amount = 0.0f;
+	int32 Slot = INDEX_NONE;
+
+	bool IsSet() const { return Verb != ECommandVerb::Num; }
+
+	friend FArchive& operator<<(FArchive& Ar, FMemorialProposal& P)
+	{
+		uint8 Verb = (uint8)P.Verb;
+		Ar << Verb << P.Id << P.Target << P.Actor << P.People << P.TargetCiv << P.bFlag << P.Amount << P.Slot;
+		P.Verb = (ECommandVerb)Verb;
+		return Ar;
+	}
+};
+
+/** 一本奏章 */
+struct FMemorial
+{
+	int32 Id = INDEX_NONE;
+	FName Cause;
+	EMemorialForm Form = EMemorialForm::Report;
+	FCivilizationHandle Civ;
+	FPersonHandle Author;
+	/** 这件事说的是谁（被弹劾的、出事那座城的城主、办差事的人……）：中间层看它牵不牵连自己 */
+	FPersonHandle Subject;
+	/** 现在在谁手里：王 = 到了；中间层压下了 = 那个人 */
+	FPersonHandle Holder;
+	/** 递到王手里的那一份文书（被改写了就是改写后的那份） */
+	int32 Document = INDEX_NONE;
+	/** 原件（作者写的那份） */
+	int32 Original = INDEX_NONE;
+	bool bUrgent = false;
+	/** 密折：耳目直达 */
+	bool bSecret = false;
+	int32 Turn = 0;
+	int32 Deadline = 0;
+	/** 附带的提议（准 = 照办）与驳了要下的（外交来书：拒绝交易 / 议和）；没设 = 没有 */
+	FMemorialProposal Proposal;
+	FMemorialProposal OnReject;
+	/** 学者献策：献的是哪颗星 */
+	FName Star;
+	EMemorialStatus Status = EMemorialStatus::Pending;
+	/** 留中从哪回合起（留满 4 回合上奏的人失望） */
+	int32 HeldSince = INDEX_NONE;
+	/** 王读过心声 */
+	bool bInnerRead = false;
+	/** 谁批的（王或代批的人）、批了什么 */
+	FPersonHandle DecidedBy;
+	EMemorialVerdict Verdict = EMemorialVerdict::Num;
+	int32 DecidedTurn = INDEX_NONE;
+
+	friend FArchive& operator<<(FArchive& Ar, FMemorial& M)
+	{
+		uint8 Form = (uint8)M.Form, Status = (uint8)M.Status, Verdict = (uint8)M.Verdict;
+		Ar << M.Id << M.Cause << Form << M.Civ << M.Author << M.Subject << M.Holder << M.Document << M.Original;
+		Ar << M.bUrgent << M.bSecret << M.Turn << M.Deadline << M.Proposal << M.OnReject << M.Star;
+		Ar << Status << M.HeldSince << M.bInnerRead << M.DecidedBy << Verdict << M.DecidedTurn;
+		M.Form = (EMemorialForm)Form;
+		M.Status = (EMemorialStatus)Status;
+		M.Verdict = (EMemorialVerdict)Verdict;
+		return Ar;
+	}
+};
+
+/** 一座城去年年头的样子（年终奏报比它） */
+struct FCityYearSnapshot
+{
+	int32 Population = 0;
+	uint8 Morale = 0;
+	FPersonHandle Governor;
+
+	friend FArchive& operator<<(FArchive& Ar, FCityYearSnapshot& S)
+	{
+		Ar << S.Population << S.Morale << S.Governor;
+		return Ar;
+	}
+};
+
+/** 全部奏章（进存档） */
+struct FWorldMemorials
+{
+	TArray<FMemorial> List;
+	int32 NextId = 0;
+	/** 代批：哪一组交给谁 */
+	TMap<FName, FPersonHandle> Delegates;
+	/** 年终奏报比的去年 */
+	TMap<FCityHandle, FCityYearSnapshot> LastYear;
+	/** 已经递过的外交来书（别重复递）：「交易 / 议和 + 对方」 */
+	TSet<FString> Letters;
+	/** 代批揽权：今年上奏的人对代批的人尊敬已经涨了几次（同一人一年最多 3 次，年头清） */
+	TMap<FPersonHandle, int32> SwayThisYear;
+
+	friend FArchive& operator<<(FArchive& Ar, FWorldMemorials& W)
+	{
+		Ar << W.List << W.NextId;
+		XWArchive::SerializeSorted(Ar, W.Delegates);
+		XWArchive::SerializeSorted(Ar, W.LastYear);
+		XWArchive::SerializeSorted(Ar, W.Letters);
+		XWArchive::SerializeSorted(Ar, W.SwayThisYear);
+		return Ar;
+	}
+};
+
+/** 参数（`Params.csv` 的 Memorials 段） */
+struct FMemorialParams
+{
+	/** 瞒：线、见王赏好话每次、最多算几次、王握把柄 */
+	float ConcealLine = 30.0f;
+	float FlatteryStep = 5.0f;
+	int32 FlatteryMax = 4;
+	float ConcealLeverage = 20.0f;
+	/** 瞒的时候说出口的值往好里改的比例 */
+	float ConcealShare = 0.5f;
+	/** 见王赏好话：表递上来后几回合内赏了递表的人算 */
+	int32 FlatteryTurns = 4;
+	/** 朱批：准了上奏的人感恩 +；驳得没理好感 −、尊敬 −；改了好感 −；阅了好感 + */
+	float ApproveGratitude = 3.0f;
+	float RejectAffection = 5.0f;
+	float RejectRespect = 2.0f;
+	float AmendAffection = 2.0f;
+	float ReadAffection = 1.0f;
+	/** 留中：留满几回合上奏的人好感 −，之后每年再 − */
+	int32 HoldTurns = 4;
+	float HoldAffection = 3.0f;
+	/** 耳目（密折）：同时最多几个；每多一位，他上级知道的几率 +%，知道了上级对他怨恨 + */
+	int32 EyesMax = 3;
+	float EyesLeakPct = 10.0f;
+	float EyesLeakResentment = 5.0f;
+	/** 代批揽权：上奏的人对代批的人尊敬 +（同一人一年最多几次） */
+	float SwayRespect = 1.0f;
+	int32 SwayPerYear = 3;
+	/** 年终奏报：变化不到这个比例的不写 */
+	float YearChangeShare = 0.1f;
+	/** 弹劾：对同僚怨恨或仇恨到这么多 */
+	float ImpeachGrudge = 40.0f;
+	/** 告老：年纪过了寿命的这个比例 */
+	float RetireShare = 0.8f;
+	/** 请安：心里的王「恩」低于这个的官员年头递表 */
+	float GreetingGraceBelow = 30.0f;
+	/** 学者献策：准了那位学者感恩 + */
+	float ScholarGratitude = 3.0f;
+};
+
+namespace XWMemorials
+{
+	XWCORE_API const FMemorialCauseDef* FindCause(FName Id);
+
+	/** 王的奏章匣：递到王手里、还没批的（待批、留中），按递上的先后 */
+	XWCORE_API void GetPending(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FMemorial*>& Out);
+	XWCORE_API const FMemorial* Find(const FXWWorld& World, int32 Id);
+	/** 有没有挡回合的（急奏待批、没留中） */
+	XWCORE_API int32 CountBlocking(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 说出口的话、心声（渲染文书） */
+	XWCORE_API FString RenderSaid(const FXWWorld& World, const FMemorial& M);
+	XWCORE_API FString RenderInner(const FXWWorld& World, const FMemorial& M);
+	/** 这本说的是不是实话（有一条事实不是「真」就不是） */
+	XWCORE_API bool IsTruthful(const FXWWorld& World, const FMemorial& M);
+
+	/** 朱批的检查与执行（指令层调；准的提议由指令层另下，提议过不过得了检查也由指令层判好传进来） */
+	XWCORE_API bool CanRescript(const FXWWorld& World, FCivilizationHandle Civ, int32 Id, EMemorialVerdict Verdict, FString* OutWhy = nullptr);
+	/** 准（或驳）了要下的那道令（没有返回 false）：下的人是主角、来源玩家、`bRescripted`（精力只算批这一本的） */
+	XWCORE_API bool GetProposal(const FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FXWCommand& Out);
+	/** bProposalWorks：附带的提议过得了检查（驳得没理才失恩） */
+	XWCORE_API void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle By, bool bProposalWorks);
+	/** 读心声（L3c 不花精力，L5f 再定）：读到不实的发「看穿」 */
+	XWCORE_API bool ReadInner(FXWWorld& World, int32 Id);
+	/** 精力花哪类（读批一本 1 点） */
+	XWCORE_API EEnergyKind GetEnergyKind(const FXWWorld& World, int32 Id);
+
+	/** 代批：一组交给一个人（空 = 收回）；能交的人 */
+	XWCORE_API bool CanDelegate(const FXWWorld& World, FCivilizationHandle Civ, FName Group, FPersonHandle Person, FString* OutWhy = nullptr);
+	XWCORE_API void SetDelegate(FXWWorld& World, FName Group, FPersonHandle Person);
+	/** 代批的人会怎么批这一本（规则兜底执行；bProposalWorks 同上）：Hold = 压下 */
+	XWCORE_API EMemorialVerdict DecideDelegated(const FXWWorld& World, const FMemorial& M, FPersonHandle Delegate, bool bProposalWorks);
+	/** 这一本归哪个代批的人管（没有返回空） */
+	XWCORE_API FPersonHandle GetDelegateFor(const FXWWorld& World, const FMemorial& M);
+
+	/** 学者献策：这片星河的这一手每张牌递一本（研究空着时，回合开始前） */
+	XWCORE_API void EnsureScholarProposals(FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 回合结束：外交来书、留中失望、过期、学者献策 */
+	XWCORE_API void TickTurn(FXWWorld& World);
+	/** 年头：年终奏报、请安、弹劾、告老、请愿、情爱 */
+	XWCORE_API void TickYear(FXWWorld& World);
+}

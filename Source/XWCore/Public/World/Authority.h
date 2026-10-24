@@ -132,6 +132,9 @@ namespace XWAuthority
 	XWCORE_API int32 GetLeft(const FXWWorld& World, EEnergyKind Kind);
 	/** 这条指令花哪一类、几点（`EnergyCosts.csv`）；不花返回 false */
 	XWCORE_API bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount);
+	/** 别的系统登记「这条指令花哪一类」（朱批按奏章的事由，第一版落地 L3c）：返回 true 就用 OutKind；精力不回头调它们 */
+	using FEnergyKindLookup = bool (*)(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind);
+	XWCORE_API void AddEnergyKindLookup(FEnergyKindLookup Lookup);
 	/** 劳累的档：0 没事 · 1 疲惫 · 2 病 · 3 累死档 */
 	XWCORE_API int32 GetStrainTier(const FPerson& Person);
 	/** 顶栏的「允许透支」 */
@@ -159,3 +162,9 @@ namespace XWAuthority
 	XWCORE_API bool CanAcclaim(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Target, FString* OutWhy = nullptr);
 	XWCORE_API bool Acclaim(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Target);
 }
+
+/** 在 .cpp 里用：`static FXWEnergyKindRegistrar GReg(&Lookup);` */
+struct XWCORE_API FXWEnergyKindRegistrar
+{
+	explicit FXWEnergyKindRegistrar(XWAuthority::FEnergyKindLookup Lookup) { XWAuthority::AddEnergyKindLookup(Lookup); }
+};

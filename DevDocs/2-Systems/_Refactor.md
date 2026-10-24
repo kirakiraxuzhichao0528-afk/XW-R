@@ -12,16 +12,16 @@
 - [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 在跑 · 等 第一版落地 L8a
 - [COURT.Authority](COURT/王的精力与威望.md) 王的精力与威望 · 部分 · 等 第一版落地 L5f
 - [COURT.Edicts](COURT/敕令.md) 敕令 · 部分 · 等 第一版落地 L3d
-- [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑 · 等 第一版落地 L3c
+- [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑 · 等 第一版落地 L3d
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 第一版落地 L8b
-- [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L3c
-- [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 在跑 · 等 第一版落地 L3c
+- [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L8b
+- [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 部分 · 等 第一版落地 L8b
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑 · 等 第一版落地 L8c
 - [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 未排期
 - [LAND.Government](COURT/政体.md) 政体 · 部分 · 等 第一版落地 L3d
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑 · 等 第一版落地 L5d
 - [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 第一版落地 L4
-- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L3c
+- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L7a
 - [YOG.CivBirth](GODS/文明诞生.md) 文明诞生 · 在跑 · 等 第一版落地 L5c
 - [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
 - [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑 · 等 第一版落地 L5a

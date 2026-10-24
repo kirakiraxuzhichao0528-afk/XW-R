@@ -178,7 +178,7 @@ namespace
 		if (C.Target != Voter) { return 0.0f; }
 		switch (Def.Class)
 		{
-		case EEdictClass::Reward: return Def.Id == TEXT("Reward") || Def.Id == TEXT("GiftLuxury") || Def.Id == TEXT("GrantAppeasement") || Def.Id == TEXT("Favor") ? -S : S;
+		case EEdictClass::Reward: return Def.Id == TEXT("Reward") || Def.Id == TEXT("GiftLuxury") || Def.Id == TEXT("GrantAppeasement") || Def.Id == TEXT("Favor") || Def.Id == TEXT("GrantSecretMemorial") ? -S : S;
 		default: return 0.0f;
 		}
 	}

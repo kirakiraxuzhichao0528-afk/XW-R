@@ -8,14 +8,14 @@
 
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 9 | 0 | — |
-| [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 3 | 4 | — |
+| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 10 | 0 | — |
+| [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 4 | 4 | — |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 34 | 3 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 19 | 0 | — |
-| [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 5 | 5 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 42 | 3 | — |
+| [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 6 | 5 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 43 | 3 | — |
 | [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 33 | 0 | — |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 28 | 13 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 29 | 13 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 13 | 0 | — |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 33 | 7 |
@@ -62,7 +62,7 @@
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身·读写 |  | 读 |  | 旧 | 写 | 读写 |  |  |  | 旧 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 读 | 旧 |  |  |  | 读 |  |  | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 |  | 读 | 读 |  | 读 | 读 | 旧 | 本身 |  | 旧 |
-| [DRIVE.PlayerEvents](COURT/玩家事件.md) |  |  |  |  | 旧 |  |  | 旧 | 读 |  |  |
+| [DRIVE.PlayerEvents](COURT/玩家事件.md) | 读写 | 读写 |  |  | 读·旧 | 读写 |  | 读写·旧 | 读 |  |  |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 读写 | 写 | 读写 | 读 | 读写 | 读写·旧 | 读 | 读 | 读·例外 |
 | [DRIVE.Replay](DRIVE/重放.md) |  | 旧 |  |  |  |  |  |  |  |  |  |
 | [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 | 旧 |  | 读 | 读写·旧 | 读 | 读 | 读·旧 | 读 | 读 | 读·旧 |

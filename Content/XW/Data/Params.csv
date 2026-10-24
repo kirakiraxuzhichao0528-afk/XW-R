@@ -379,6 +379,29 @@ Edicts,ExposedRelation,20,密谕泄露：目标国对我们关系值 −；散�
 Edicts,ExposedRespect,3,密谕泄露：本国二级职位的人对王尊敬 −
 Edicts,BribeMinGold,30,收买：至少授权多少金币
 Edicts,TrainingDivinityStep,10,历练：授权每这么多神性，进度 +10%
+Memorials,ConcealLine,30,奏章：上奏的人瞒意到这条线就瞒（瞒意 = 坏处 + 恨 − 恩 + 见王赏好话 − 王握把柄；第一版落地 L3c-3，不掷骰）
+Memorials,FlatteryStep,5,瞒意：每一次「见王赏好话」+
+Memorials,FlatteryMax,4,瞒意：「见王赏好话」最多算几次
+Memorials,ConcealLeverage,20,瞒意：王握着他的把柄 −
+Memorials,ConcealShare,0.5,瞒的时候说出口的值往好里改这么多（坏消息说小一半）
+Memorials,FlatteryTurns,4,见王赏好话：表递上来后几回合内赏了递表的人，本国二级职位的人记一次（同一人一年最多一次）
+Memorials,ApproveGratitude,3,朱批「准」：上奏的人对王感恩 +（L3c-4）
+Memorials,RejectAffection,5,朱批「驳」得没理（奏章是实话、提议也办得了）：上奏的人对王好感 −；过期也这么算
+Memorials,RejectRespect,2,朱批「驳」得没理：上奏的人对王尊敬 −
+Memorials,AmendAffection,2,朱批「改」：上奏的人对王好感 −
+Memorials,ReadAffection,1,朱批「阅」（表、例行禀报）：上奏的人对王好感 +
+Memorials,HoldTurns,4,留中（不批就是留中）：满几回合上奏的人失望
+Memorials,HoldAffection,3,留中满期：上奏的人对王好感 −，之后每年再 −
+Memorials,EyesMax,3,耳目（特许密折）：同时最多几个（L3c-3，占位）
+Memorials,EyesLeakPct,10,耳目：每多一位，密折被他上级知道的几率 +%
+Memorials,EyesLeakResentment,5,密折被上级知道了：上级对他怨恨 +
+Memorials,SwayRespect,1,代批揽权：上奏的人对代批的人尊敬 +（L3c-7）
+Memorials,SwayPerYear,3,代批揽权：同一个上奏的人一年最多涨几次
+Memorials,YearChangeShare,0.1,年终奏报：人口变化不到这个比例的不写（民心档、城主换人照写；L3c-5）
+Memorials,ImpeachGrudge,40,弹劾：官员对同僚怨恨或仇恨到这么多（或握着他的把柄）年头递弹劾
+Memorials,RetireShare,0.8,告老：年纪过了寿命的这个比例，年头请示卸任
+Memorials,GreetingGraceBelow,30,请安：心里的王「恩」低于这个的官员年头递表讨好
+Memorials,ScholarGratitude,3,学者献策被采纳：那位学者对王感恩 +（L3c-6）
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
 Aging,TurnsPerYear,4,几回合长一岁：一回合是一季的朝政，四季一岁（2026-10-24 用户定「三个时钟」；10-17 定的 2，原 10）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）

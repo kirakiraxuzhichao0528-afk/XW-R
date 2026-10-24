@@ -39,3 +39,6 @@ IssueEdict,SowDiscord,Diplomacy,2
 IssueEdict,Rumor,Diplomacy,1
 IssueEdict,Incite,Diplomacy,2
 IssueEdict,Scandal,Admin,1
+IssueEdict,GrantSecretMemorial,Admin,1
+# 朱批（第一版落地 L3c）：读批一本 1 点，类看事由（MemorialCauses.csv 的 Energy，这里的 Kind 不用）；留中不花；准了的提议不另花
+Rescript,,Admin,1

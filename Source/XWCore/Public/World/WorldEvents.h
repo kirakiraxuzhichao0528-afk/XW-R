@@ -82,6 +82,9 @@ enum class EWorldEventKind : uint8
 	EdictForced,         // 强行颁布被驳的敕令：Amount 掉的名分
 	EdictExposed,        // 暗中的敕令（密谕）败露失败：Person 目标，Other 承办人，OtherCiv 目标国
 	SchemeEnded,         // 谋划结束：Id 目标种类，Count 谋划 Id，Amount 1 成 / 0 没成 / −1 作废或放弃
+	MemorialSubmitted,   // 一本奏章递到王手里：Person 上奏的人，Other 说的是谁，Id 事由，Count 奏章 Id（第一版落地 L3c）
+	MemorialRescripted,  // 朱批了：Person 上奏的人，Other 批的人（王或代批的人），Id 事由，Count 奏章 Id，Amount 朱批（EMemorialVerdict 下标）
+	MemorialSeenThrough, // 王用心声看穿了一本不实的奏章：Person 上奏的人，Count 奏章 Id
 
 	Num
 };

@@ -1,0 +1,28 @@
+﻿# 奏章的事由（第一版落地 L3c，2026-10-25 用户定；卡 DevDocs/2-Systems/COURT/玩家事件.md）。一种一行；听哪种世界事件、谁上奏写在代码（EdictActions 之外的 Memorials.cpp），这里写这种奏章的样子
+# Form：Report 禀报 · Request 请示 · Proposal 献策 · Impeach 弹劾 · Petition 请愿 · Memo 表 · Confession 请罪；Urgent：Yes = 急奏，挡回合（要批或明确留中）；Turns：期限（回合，0 = 没有），到期过期按「驳得没理」算
+# Badness：坏消息有多坏（0 ~ 60，上奏的人瞒意用）；Energy：读批花哪类精力（Admin / Diplomacy / Military / Divine，一本 1 点）；Group：代批时归哪一组；ReadOnly：Yes = 只阅不批（表、禀报、请罪）
+# 措辞模板在文字表 Core.csv 的 Memo.<Id>.Said（必须有）、Memo.<Id>.Said.Concealed（瞒的时候说的）、Memo.<Id>.Inner.<事实状态>（心声）；先只写中文占位（2026-10-24 用户定）
+Id,Form,Urgent,Turns,Badness,Energy,Group,ReadOnly
+ErrandProgress,Report,No,0,0,Admin,Errand,Yes
+ErrandDone,Report,No,0,0,Admin,Errand,Yes
+ErrandFailed,Confession,No,0,30,Admin,Errand,Yes
+ErrandExposed,Confession,No,0,40,Admin,Errand,Yes
+SchemeEnded,Report,No,0,0,Admin,Errand,Yes
+CityAttacked,Report,Yes,2,30,Military,Military,Yes
+CityLost,Report,Yes,2,50,Military,Military,Yes
+CityHeld,Memo,No,0,0,Military,Memo,Yes
+WarDeclared,Report,Yes,2,40,Diplomacy,Foreign,Yes
+CityDefected,Report,Yes,2,50,Admin,Routine,Yes
+Unrest,Report,Yes,2,40,Divine,Routine,Yes
+Omen,Report,No,0,0,Divine,Divine,Yes
+Thanks,Memo,No,0,0,Admin,Memo,Yes
+Promoted,Memo,No,0,0,Divine,Memo,Yes
+ForeignDeal,Request,Yes,3,0,Diplomacy,Foreign,No
+ForeignPeace,Request,Yes,3,0,Diplomacy,Foreign,No
+Scholar,Proposal,No,0,0,Admin,Scholar,No
+YearReport,Report,No,0,20,Admin,Routine,Yes
+Greeting,Memo,No,0,0,Admin,Memo,Yes
+Impeach,Impeach,No,8,0,Admin,Impeach,No
+Retire,Request,No,8,0,Admin,Routine,No
+Petition,Petition,No,8,20,Admin,Petition,No
+Marriage,Request,No,8,0,Admin,Routine,No

@@ -420,12 +420,10 @@ PlayerEvents.BattleTurnCity.Name,城轮到出手
 PlayerEvents.BattleTurnCity.Text,交战中轮到城「{Subject}」出手
 PlayerEvents.Research.Name,选研究
 PlayerEvents.Research.Text,{Subject}没在研究
+PlayerEvents.Memorials.Name,急奏
+PlayerEvents.Memorials.Text,有 {Subject} 本急奏等你朱批（政令面板「奏章」页，或者留中）
 PlayerEvents.Production.Name,选生产
 PlayerEvents.Production.Text,「{Subject}」的生产队列空了
-PlayerEvents.DealOffer.Name,交易提议
-PlayerEvents.DealOffer.Text,「{Subject}」提了一份交易，等你答复
-PlayerEvents.PeaceOffer.Name,议和提议
-PlayerEvents.PeaceOffer.Text,「{Subject}」提议议和，等你答复
 PlayerEvents.FaithUnrest.Name,信仰动荡
 PlayerEvents.FaithUnrest.Text,「{Subject}」信仰动荡：杀光，或先拖着（拖着受罚）
 PlayerEvents.Starving.Name,饿肚子
@@ -1267,3 +1265,6 @@ Buildings.Embassy.Name,使馆
 ModifierEffects.EnvoyErrandPct.Name,从这里出发的人对外、密谕的差事进度
 RelationKinds.Slandered.Name,被抹黑
 RelationKinds.PlotExposed.Name,阴谋败露
+Edicts.GrantSecretMemorial.Name,特许密折
+RelationKinds.Eyes.Name,耳目
+RelationCounters.FlatteryPaid.Name,见王赏好话

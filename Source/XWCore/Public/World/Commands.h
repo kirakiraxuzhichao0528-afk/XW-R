@@ -127,6 +127,9 @@ enum class ECommandVerb : uint8
 	IssueEdict,      // 下敕令：Id（敕令，`Edicts.csv` 里 Verb 空的那些）· Target / City / TargetCiv / People（小队）/ Amount / bFlag 按敕令取 · Actor（差事的承办人）· Review（施压 / 强行颁布）· Promises（许诺换票的人）· Scheme（挂在哪个谋划下）（文明的指令，王下，只有玩家下；第一版落地 L3b）
 	OpenScheme,      // 开谋划：Id（目标种类，`SchemeGoals.csv`）· Target 或 TargetCiv（文明的指令，王下，不花精力；L3b-7）
 	CloseScheme,     // 放弃谋划：Slot（谋划 Id）（L3b-7）
+	Rescript,        // 朱批：Slot（奏章 Id）· Id（Approve 准 / Reject 驳 / Amend 改 / Hold 留中 / Read 阅）· 改的时候 Target / Amount 换掉提议里的（文明的指令，王下；第一版落地 L3c）
+	ReadInner,       // 读心声：Slot（奏章 Id）（文明的指令，王下；L3c 不花精力）
+	DelegateRescript, // 代批：Id（奏章的一组，事由表的 Group）· Target（交给谁；空 = 收回）（文明的指令，王下；L3c-7）
 
 	Num
 };
@@ -169,6 +172,8 @@ struct FXWCommand
 	TArray<FPersonHandle> Promises;
 	/** 挂在哪个谋划下（谋划 Id；INDEX_NONE = 不挂，L3b-7） */
 	int32 Scheme = INDEX_NONE;
+	/** 朱批准了奏章附带的提议（第一版落地 L3c）：精力只算批这一本的，这道令自己不再花 */
+	bool bRescripted = false;
 	/** 为什么下这条（可选；规则兜底、大模型写一句，进指令日志） */
 	FString Reason;
 };

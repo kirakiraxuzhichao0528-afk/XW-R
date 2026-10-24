@@ -239,6 +239,16 @@ Enum.ECommandVerb.SetOverdraft,無理を許す
 Enum.ECommandVerb.IssueEdict,勅令を下す
 Enum.ECommandVerb.OpenScheme,謀を立てる
 Enum.ECommandVerb.CloseScheme,謀を捨てる
+Enum.EMemorialForm.Report,報告
+Enum.EMemorialForm.Request,伺い
+Enum.EMemorialForm.Proposal,献策
+Enum.EMemorialForm.Impeach,弾劾
+Enum.EMemorialForm.Petition,請願
+Enum.EMemorialForm.Memo,上表
+Enum.EMemorialForm.Confession,待罪
+Enum.ECommandVerb.Rescript,朱批
+Enum.ECommandVerb.ReadInner,心の声を読む
+Enum.ECommandVerb.DelegateRescript,代批
 Enum.EEnergyKind.Admin,内政
 Enum.EEnergyKind.Diplomacy,外交
 Enum.EEnergyKind.Military,軍事
@@ -871,6 +881,9 @@ Enum.EWorldEventKind.EdictRejected,勅令の却下
 Enum.EWorldEventKind.EdictForced,強行
 Enum.EWorldEventKind.EdictExposed,密命の露見
 Enum.EWorldEventKind.SchemeEnded,謀の終わり
+Enum.EWorldEventKind.MemorialSubmitted,上奏
+Enum.EWorldEventKind.MemorialRescripted,朱批
+Enum.EWorldEventKind.MemorialSeenThrough,偽りの上奏を見抜く
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,不明
 Enum.EYieldType.Divinity,神性

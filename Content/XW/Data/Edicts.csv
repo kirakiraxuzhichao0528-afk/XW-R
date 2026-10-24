@@ -31,6 +31,7 @@ SowDiscord,Secret,Intent,Errand,,Person,No,0,15,0,0,SowDiscord,,
 Rumor,Secret,Intent,Errand,,PersonOrCiv,No,0,10,0,0,Rumor,,
 Incite,Secret,Intent,Errand,,City,No,0,20,0,0,Incite,,
 Scandal,Secret,Intent,Errand,,Person,No,0,10,0,0,Scandal,,
+GrantSecretMemorial,Reward,Quick,Instant,,Person,No,0,0,0,0,,,
 # 还没做的：表里占一行写去向（星位图上已经挂着）
 Inspect,Dispatch,Intent,Errand,,City,No,0,0,0,0,Inspect,,L3d
 Watch,Secret,Intent,Errand,,Person,No,0,0,0,0,Watch,,L3d

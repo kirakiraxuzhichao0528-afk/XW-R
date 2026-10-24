@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/PlayerEvents.h"
+#include "World/Memorials.h"
 #include "World/BattleState.h"
 
 #include "Core/XWData.h"
@@ -86,14 +87,6 @@ namespace
 		FPlayerEvent E = Make(Kind, P ? P->Name : FString());
 		E.Person = Handle;
 		E.Tile = TileOfPerson(World, Handle);
-		return E;
-	}
-
-	FPlayerEvent ForCiv(const FXWWorld& World, FName Kind, FCivilizationHandle Other)
-	{
-		const FCivilization* C = World.GetEntities().FindCivilization(Other);
-		FPlayerEvent E = Make(Kind, C ? C->Name : FString());
-		E.Civ = Other;
 		return E;
 	}
 
@@ -261,16 +254,8 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		Out.Add(MoveTemp(E));
 	});
 
-	// 别国的交易提议 / 议和提议
-	TArray<FCivilizationHandle> Civs;
-	World.GetEntities().GetAllCivilizations(Civs);
-	for (FCivilizationHandle Other : Civs)
-	{
-		const FCivilization* O = World.GetEntities().FindCivilization(Other);
-		if (!O || Other == Civ) { continue; }
-		if (O->DealOffers.Contains(Civ)) { Out.Add(ForCiv(World, TEXT("DealOffer"), Other)); }
-		if (const FDiplomaticTie* Tie = O->Relations.Find(Civ); Tie && Tie->PeaceOfferTurn != INDEX_NONE) { Out.Add(ForCiv(World, TEXT("PeaceOffer"), Other)); }
-	}
+	// 急奏（第一版落地 L3c）：别国的交易、议和改成外交来书，和边警、民变一起在政令面板「奏章」页批或留中
+	if (const int32 Urgent = XWMemorials::CountBlocking(World, Civ)) { Out.Add(Make(TEXT("Memorials"), XWText::Int(Urgent).ToString(), Urgent)); }
 
 	// 提醒：能晋升、信条可选、能免费换政令卡
 	for (FPersonHandle H : CivData->People)

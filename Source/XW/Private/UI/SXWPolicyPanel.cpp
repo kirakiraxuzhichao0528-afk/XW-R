@@ -33,6 +33,8 @@
 #include "Core/XWText.h"
 #include "Core/XWParams.h"
 #include "World/Family.h"
+#include "World/Memorials.h"
+#include "World/Commands.h"
 
 
 FString FXWPolicyPanelData::Signature() const
@@ -49,6 +51,7 @@ FString FXWPolicyPanelData::Signature() const
 	Add(Candidates);
 	S += FString::Join(ChurchLines, TEXT("/"));
 	for (const FXWChurchSectView& V : Sects) { S += V.Title + FString::Join(V.Lines, TEXT("/")); }
+	for (const FXWMemorialView& M : Memorials) { S += FString::FromInt(M.Id) + M.Title + M.Said + M.Inner + (M.bCanApprove ? TEXT("1") : TEXT("0")); }
 	return S;
 }
 
@@ -312,6 +315,38 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 
 	// --- 教会页（5l）---
 	if (Out.Page == 2) { BuildChurch(World, CivHandle, *Civ, Out); }
+	if (Out.Page == 3)   // 奏章页（第一版落地 L3c）：急奏在前，再按递上的先后
+	{
+		TArray<const FMemorial*> List;
+		XWMemorials::GetPending(World, CivHandle, List);
+		List.StableSort([](const FMemorial& A, const FMemorial& B) { return A.bUrgent && !B.bUrgent; });
+		for (const FMemorial* M : List)
+		{
+			FXWMemorialView& V = Out.Memorials.AddDefaulted_GetRef();
+			V.Id = M->Id;
+			const FPerson* Author = World.GetEntities().FindPerson(M->Author);
+			FString Tags;
+			if (M->bUrgent) { Tags += XWText::Str(TEXT("PolicyPanel.MemoUrgent")); }
+			if (M->bSecret) { Tags += XWText::Str(TEXT("PolicyPanel.MemoSecret")); }
+			if (M->Status == EMemorialStatus::Held) { Tags += XWText::Str(TEXT("PolicyPanel.MemoHeld")); }
+			if (const FPerson* D = World.GetEntities().FindPerson(XWMemorials::GetDelegateFor(World, *M))) { Tags += XWText::Fmt(TEXT("PolicyPanel.MemoDelegated"), TEXT("Name"), FText::FromString(D->Name)); }
+			V.Title = XWText::Fmt(TEXT("PolicyPanel.MemoTitle"), TEXT("Form"), FText::FromString(GetMemorialFormName(M->Form)), TEXT("Author"), FText::FromString(Author ? Author->Name : FString(TEXT("?"))), TEXT("Tags"), FText::FromString(Tags));
+			V.Said = XWMemorials::RenderSaid(World, *M);
+			V.bInnerRead = M->bInnerRead;
+			if (M->bInnerRead) { V.Inner = XWText::Fmt(TEXT("PolicyPanel.MemoInnerLine"), TEXT("Inner"), FText::FromString(XWMemorials::RenderInner(World, *M))); }
+			const FMemorialCauseDef* Cause = XWMemorials::FindCause(M->Cause);
+			V.bReadOnly = Cause && Cause->bReadOnly;
+			FXWCommand C;
+			C.Verb = ECommandVerb::Rescript;
+			C.Issuer = World.GetRulerOf(CivHandle);
+			C.Source = ECommandSource::Player;
+			C.Slot = M->Id;
+			C.Id = V.bReadOnly ? FName(TEXT("Read")) : FName(TEXT("Approve"));
+			const FCommandResult R = XWCommand::Check(World, C);
+			V.bCanApprove = R.bOk;
+			V.ApproveWhy = R.bOk ? FString() : R.Text;
+		}
+	}
 
 	// --- 方略与圣训（5c；5e 起第 2 页）：本文明能选的每一组（种类 + 组 + 时代），表序 ---
 	if (Out.Page == 1)
@@ -364,6 +399,7 @@ void SXWPolicyPanel::Construct(const FArguments& InArgs)
 	OnMethod = InArgs._OnMethod;
 	OnOfficer = InArgs._OnOfficer;
 	OnCandidate = InArgs._OnCandidate;
+	OnMemorial = InArgs._OnMemorial;
 	TFunction<const FXWPolicyPanelData*()> Get = DataGetter;
 
 	ChildSlot
@@ -431,7 +467,7 @@ void SXWPolicyPanel::Rebuild()
 	BuiltSignature = D ? D->Signature() : FString();
 	if (!D || !D->bValid) { return; }
 
-	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabPolity"), TEXT("PolicyPanel.TabMethods"), TEXT("PolicyPanel.TabChurch") };
+	static const TCHAR* const Tabs[] = { TEXT("PolicyPanel.TabPolity"), TEXT("PolicyPanel.TabMethods"), TEXT("PolicyPanel.TabChurch"), TEXT("PolicyPanel.TabMemorials") };
 	for (int32 T = 0; T < UE_ARRAY_COUNT(Tabs); ++T)
 	{
 		TabRow->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 6.0f, 0.0f)
@@ -522,6 +558,36 @@ void SXWPolicyPanel::Rebuild()
 			Heading(XWText::Str(TEXT("PolicyPanel.RegimesHeading")), XWColors::Gold);
 		}
 		for (int32 I = 0; I < D->Regimes.Num(); ++I) { Card(D->Regimes[I], [this, I]() { OnRegime.ExecuteIfBound(I); }); }
+	}
+	else if (D->Page == 3)   // 奏章页（第一版落地 L3c）：说出口的话、读过的心声，准（阅）/ 驳 / 留中 / 看心声
+	{
+		if (D->Memorials.Num() == 0) { Line(XWText::Str(TEXT("PolicyPanel.MemoNone")), XWColors::PaperDim); }
+		for (int32 I = 0; I < D->Memorials.Num(); ++I)
+		{
+			const FXWMemorialView& M = D->Memorials[I];
+			TSharedRef<SVerticalBox> Box = SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight() [ SNew(STextBlock).Text(FText::FromString(M.Title)).Font(FXWStyle::Font(EXWFontSize::Body, true)).ColorAndOpacity(XWColors::GoldHi).AutoWrapText(true) ]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f) [ SNew(STextBlock).Text(FText::FromString(M.Said)).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::Paper).AutoWrapText(true) ];
+			if (!M.Inner.IsEmpty()) { Box->AddSlot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f) [ SNew(STextBlock).Text(FText::FromString(M.Inner)).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::Gold).AutoWrapText(true) ]; }
+			TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
+			auto Button = [this, &Buttons, I](const TCHAR* Key, int32 Action, bool bEnabled, const FString& Why)
+			{
+				Buttons->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 6.0f, 0.0f)
+				[
+					SNew(SXWButton).Kind(EXWButtonKind::Secondary).FontSize(EXWFontSize::Caption).Text(XWText::Get(Key)).IsEnabled(bEnabled).DisabledReason(FText::FromString(Why))
+					.OnClicked_Lambda([this, I, Action]() { OnMemorial.ExecuteIfBound(I, Action); })
+				];
+			};
+			Button(M.bReadOnly ? TEXT("PolicyPanel.MemoRead") : TEXT("PolicyPanel.MemoApprove"), 0, M.bCanApprove, M.ApproveWhy);
+			if (!M.bReadOnly) { Button(TEXT("PolicyPanel.MemoReject"), 1, true, FString()); }
+			Button(TEXT("PolicyPanel.MemoHold"), 2, true, FString());
+			if (!M.bInnerRead) { Button(TEXT("PolicyPanel.MemoInner"), 3, true, FString()); }
+			Box->AddSlot().AutoHeight().Padding(0.0f, 4.0f, 0.0f, 0.0f).HAlign(HAlign_Left) [ Buttons ];
+			Body->AddSlot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 8.0f)
+			[
+				SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel)).Padding(FMargin(10.0f, 8.0f)) [ Box ]
+			];
+		}
 	}
 	else if (D->Page == 2)   // 教会页（5l）
 	{

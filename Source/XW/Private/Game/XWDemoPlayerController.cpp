@@ -1351,7 +1351,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
 	else if (Event.Kind == TEXT("Method")) { OpenPolicyPanel(1); }   // 方略与教义可选：打开那一页（5c）
 	else if (Event.Kind == TEXT("Promote") && Event.Person.IsSet()) { SelectPerson(Event.Person); OpenPromote(Event.Person); }   // 能晋升：选中他、打开晋升弹窗（E-6b）
-	else if ((Event.Kind == TEXT("DealOffer") || Event.Kind == TEXT("PeaceOffer")) && Event.Civ.IsSet()) { OpenDiploPanel(Event.Civ); }   // 别国的提议：打开它的外交面板（E-4c）
+	else if (Event.Kind == TEXT("Memorials")) { OpenPolicyPanel(3); }   // 急奏：打开政令面板「奏章」页（第一版落地 L3c；别国的交易、议和改成外交来书）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
 	else if ((Event.Kind == TEXT("BattleTurnCity") || Event.Kind == TEXT("FaithUnrest")) && Event.City.IsSet()) { CityTabRequest = 3; ++CityTabSerial; SelectCity(Event.City); }   // 城轮到出手、信仰动荡：打开「城防」页（A-8e）
 	else if (Event.Kind == TEXT("YogCapital") && bCapitalPicking) { FocusNextCapitalSite(); }   // 选首都：镜头对到推荐城址
@@ -2942,7 +2942,7 @@ void AXWDemoPlayerController::IssueOracleCommand(const FXWCommand& Command, cons
 void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 {
 	if (!GEngine || !GEngine->GameViewport) { return; }
-	PolicySel.Page = FMath::Clamp(Page, 0, 2);
+	PolicySel.Page = FMath::Clamp(Page, 0, 3);
 	PolicySel.ReplaceHolder = FPersonHandle();
 	RefreshPolicyPanel(true);
 	if (!PolicyData.bValid) { return; }
@@ -2956,7 +2956,8 @@ void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 			.OnRegime_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyRegime(I); } })
 			.OnMethod_Lambda([WeakThis](int32 L, int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyMethod(L, I); } })
 			.OnOfficer_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyOfficer(I); } })
-			.OnCandidate_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyCandidate(I); } });
+			.OnCandidate_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyCandidate(I); } })
+			.OnMemorial_Lambda([WeakThis](int32 I, int32 Action) { if (WeakThis.IsValid()) { WeakThis->OnPolicyMemorial(I, Action); } });
 		GEngine->GameViewport->AddViewportWidgetContent(PolicyRoot.ToSharedRef(), ZOrderPauseMenu - 5);
 		bPolicyOpen = true;
 		SetCameraLocked(true);
@@ -3012,9 +3013,25 @@ FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 	return S;
 }
 
+void AXWDemoPlayerController::OnPolicyMemorial(int32 Index, int32 Action)
+{
+	// 奏章页（第一版落地 L3c）：0 准（只阅的是阅）/ 1 驳 / 2 留中 / 3 看心声
+	if (!PolicyData.Memorials.IsValidIndex(Index)) { return; }
+	const FXWMemorialView M = PolicyData.Memorials[Index];
+	FXWCommand C;
+	C.Slot = M.Id;
+	if (Action == 3) { C.Verb = ECommandVerb::ReadInner; }
+	else
+	{
+		C.Verb = ECommandVerb::Rescript;
+		C.Id = Action == 0 ? (M.bReadOnly ? FName(TEXT("Read")) : FName(TEXT("Approve"))) : Action == 1 ? FName(TEXT("Reject")) : FName(TEXT("Hold"));
+	}
+	IssuePolicyCommand(C, M.Title);
+}
+
 void AXWDemoPlayerController::OnPolicyPage(int32 Page)
 {
-	PolicySel.Page = FMath::Clamp(Page, 0, 2);
+	PolicySel.Page = FMath::Clamp(Page, 0, 3);
 	PolicySel.ReplaceHolder = FPersonHandle();
 	RefreshPolicyPanel(true);
 }

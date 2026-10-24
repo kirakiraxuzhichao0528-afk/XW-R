@@ -632,8 +632,16 @@
 				{
 					"type": "Edict",
 					"id": "Inspect"
+				},
+				{
+					"type": "Edict",
+					"id": "GrantSecretMemorial"
 				}
-			]
+			],
+			"boost": {
+				"type": "FirstEvent",
+				"target": "MemorialSeenThrough"
+			}
 		},
 		{
 			"id": "Star.ThroneHall",

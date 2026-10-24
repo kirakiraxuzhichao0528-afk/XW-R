@@ -9,8 +9,7 @@ Idle,Block,Yes,A-7c：普通人站在地图上、还有移动力，没在前往�
 BattleTurnCity,Block,Yes,A-8e：城市面板「城防」页出手或空过；没动的回合收尾时空过
 Research,Block,Yes,A-9b：星位图
 Production,Block,Yes,A-8a：城市面板「产出」页的可建列表；一样都排不了（项目不算）只提醒不挡
-DealOffer,Block,Yes,外交面板里答（玩家介入 E-4c；完整谈判桌 E-4d）
-PeaceOffer,Block,Yes,外交面板里答（玩家介入 E-4c）
+Memorials,Block,Yes,急奏（第一版落地 L3c）：政令面板「奏章」页批，或明确留中；别国的交易、议和改成外交来书（原 DealOffer、PeaceOffer）
 FaithUnrest,Block,Yes,A-8e：城市面板「城防」页；犹格不能迁徙、不到期（B-b）；「先拖着」= 先不管（B-d）
 Starving,Block,Yes,B-d：城市面板「人」页选人（王不在候选里）；不能先不管
 Downed,Block,Yes,B-d：派人去救（走过去救，或托管「救助」），或先不管

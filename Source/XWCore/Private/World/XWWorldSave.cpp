@@ -150,6 +150,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Authority;
 	Mark(TEXT("Edicts"));   // 敕令（第一版落地 L3b）—— 143 → 144
 	Ar << Edicts;
+	Mark(TEXT("Memorials"));   // 奏章（第一版落地 L3c）—— 144 → 145
+	Ar << Memorials;
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 

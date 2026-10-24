@@ -609,6 +609,19 @@ CityPanel.MoralePacifyOpen,攻略直後：あと {Turns} ターン、懐柔・�
 CityPanel.MoralePacifyActive,攻略後の命令：{Kind}、あと {Turns} ターン有効
 CityPanel.MoralePacifyDone,攻略後の命令：{Kind}
 PolicyPanel.TabChurch,教会
+PolicyPanel.TabMemorials,上奏
+PolicyPanel.MemoApprove,准
+PolicyPanel.MemoReject,却下
+PolicyPanel.MemoHold,留め置く
+PolicyPanel.MemoRead,閲
+PolicyPanel.MemoInner,心の声
+PolicyPanel.MemoNone,上奏はない
+PolicyPanel.MemoInnerLine,心の声：{Inner}
+PolicyPanel.MemoTitle,{Form} · {Author}{Tags}
+PolicyPanel.MemoUrgent,（急）
+PolicyPanel.MemoSecret,（密折）
+PolicyPanel.MemoHeld,（留め置き）
+PolicyPanel.MemoDelegated,（{Name}に代批）
 PolicyPanel.OfficersHeading,自国の役職
 PolicyPanel.RegimesHeading,政体
 PolicyPanel.OfficerTitle,{Tier} 級 · {Office}：{Name}

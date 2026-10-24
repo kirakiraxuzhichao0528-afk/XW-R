@@ -34,6 +34,7 @@
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
 #include "World/Errands.h"
+#include "World/Memorials.h"
 #include "World/MoveOrders.h"
 #include "World/Combat.h"
 #include "World/DistrictAdjacency.h"
@@ -4546,6 +4547,27 @@ void TickJobErrands(FXWWorld& World)
 				if (Ev.Kind == EWorldEventKind::PreachDone && Ev.Person == E->Leader && Ev.Turn == Turn && Ev.Count > 0) { XWErrands::Finish(World, Id, true); break; }
 			}
 		}
+	}
+}
+
+void TickDelegatedRescripts(FXWWorld& World)
+{
+	TArray<int32> Ids;
+	for (const FMemorial& M : World.Memorials.List)
+	{
+		if (M.Status == EMemorialStatus::Pending && XWMemorials::GetDelegateFor(World, M).IsSet()) { Ids.Add(M.Id); }
+	}
+	for (int32 Id : Ids)
+	{
+		const FMemorial* M = XWMemorials::Find(World, Id);
+		if (!M) { continue; }
+		const FPersonHandle Delegate = XWMemorials::GetDelegateFor(World, *M);
+		FXWCommand P;
+		const bool bHas = XWMemorials::GetProposal(World, Id, EMemorialVerdict::Approve, P);
+		const bool bWorks = bHas && XWCommand::Check(World, P).bOk;
+		const EMemorialVerdict V = XWMemorials::DecideDelegated(World, *M, Delegate, bWorks);
+		if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Reject) && XWMemorials::GetProposal(World, Id, V, P)) { XWCommand::Issue(World, P); }   // 以王的名义下（不花王的精力）
+		XWMemorials::Rescript(World, Id, V, Delegate, bWorks);
 	}
 }
 

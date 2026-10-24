@@ -389,12 +389,10 @@ PlayerEvents.BattleTurnCity.Name,都市の手番が来た
 PlayerEvents.BattleTurnCity.Text,交戦中、都市「{Subject}」の手番が来た
 PlayerEvents.Research.Name,研究を選ぶ
 PlayerEvents.Research.Text,{Subject}は研究していない
+PlayerEvents.Memorials.Name,急ぎの上奏
+PlayerEvents.Memorials.Text,急ぎの上奏が {Subject} 通、朱批を待っている（政令画面の「上奏」頁、または留め置く）
 PlayerEvents.Production.Name,生産を選ぶ
 PlayerEvents.Production.Text,「{Subject}」の生産予約が空になった
-PlayerEvents.DealOffer.Name,取引の提案
-PlayerEvents.DealOffer.Text,「{Subject}」が取引を提案し、返答を待っている
-PlayerEvents.PeaceOffer.Name,和平の提案
-PlayerEvents.PeaceOffer.Text,「{Subject}」が和平を提案し、返答を待っている
 PlayerEvents.FaithUnrest.Name,信仰の動揺
 PlayerEvents.FaithUnrest.Text,「{Subject}」で信仰が揺らいでいる：皆殺しにするか、後回しにする（引き延ばすと罰がある）
 PlayerEvents.Starving.Name,飢え
@@ -1215,3 +1213,6 @@ Buildings.Embassy.Name,使館
 ModifierEffects.EnvoyErrandPct.Name,ここから出る者の対外・密命の進み
 RelationKinds.Slandered.Name,中傷された
 RelationKinds.PlotExposed.Name,陰謀の露見
+Edicts.GrantSecretMemorial.Name,密折の特許
+RelationKinds.Eyes.Name,耳目
+RelationCounters.FlatteryPaid.Name,王が甘言を賞するのを見た

@@ -17,6 +17,7 @@
 #include "World/Governor.h"
 #include "World/Holdings.h"
 #include "World/Items.h"
+#include "World/Memorials.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/Offices.h"
@@ -301,6 +302,13 @@ namespace
 				if (!Office || Office->Tier < 2) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
 			}
 			if (Id == TEXT("Execute") && C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+			if (Id == TEXT("GrantSecretMemorial"))   // 特许密折（L3c-3）：同时最多几个耳目
+			{
+				if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyEyes"), TEXT("Command.EdictAlreadyEyes")); }
+				int32 Eyes = 0;
+				if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(King))) { for (const FRelationTie& T : Book->Ties) { if (T.HasLabel(TEXT("Eyes")) && World.GetEntities().FindPerson(T.Target.AsPerson())) { ++Eyes; } } }
+				if (Eyes >= XWParams::Get<FMemorialParams>().EyesMax) { return Fail(TEXT("EyesFull"), TEXT("Command.EdictEyesFull")); }
+			}
 		}
 		return Ok();
 	}
@@ -371,6 +379,10 @@ namespace
 			TArray<FPersonHandle> Peers;
 			Officials(World, Civ, C.Target, Peers);
 			AddFrom(World, Peers, TEXT("Resentment"), C.Target, P.FavorEnvy, TEXT("FavorEnvy"));   // 同僚嫉妒宠臣
+		}
+		else if (Id == TEXT("GrantSecretMemorial"))   // 特许密折：他成了王的耳目，奏章直达
+		{
+			XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(C.Target), true, TEXT("GrantSecretMemorial"));
 		}
 		else if (Id == TEXT("Unfavor"))
 		{

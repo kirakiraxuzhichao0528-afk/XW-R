@@ -146,6 +146,14 @@ Command.EdictWontJoin,隊に任せる者と仇敵の者がいて、同行を拒�
 Command.EdictBribeGold,買収には少なくとも {Gold} 金を託す
 Command.EdictErrandFailed,用を出せなかった
 Command.SchemesFull,同時に立てられる謀はもういっぱいだ
+Command.NoMemorial,その上奏はない、またはもう批した
+Command.MemorialReadOnly,これは閲するだけ（または留め置く）
+Command.MemorialNeedsVerdict,これは准・却下・留め置きのどれか
+Command.MemorialNoProposal,この上奏には准すべき提案がない
+Command.NoMemorialGroup,その組の上奏はない
+Command.BadDelegate,代批は首都にいる自国の者にだけ任せられる（主人公は除く）
+Command.EdictAlreadyEyes,彼はすでに王の耳目だ
+Command.EdictEyesFull,耳目はもういっぱいだ
 Command.Unreachable,このターンでは届かない
 Command.Unreachable2,届かない
 Deal.AddGold,あと金貨 {Gold} 出せば成立
@@ -557,5 +565,6 @@ Boost.Event.GovernorAppointed,初めて首都以外の城主を任命する
 Boost.Event.DelegationArrived,自国の使節団が初めて他国に着く
 Boost.Event.GodGazed,自国で初めて神に注視される者が出る
 Boost.Event.PickedUp,自国で初めて宝を掘り当てる者が出る
+Boost.Event.MemorialSeenThrough,初めて心の声で偽りの上奏を見抜く
 Boost.Event.Chronicle.CityHeld,初めて城を守り抜く
 Boost.Event.Chronicle.OracleFulfilled,初めて自国の主神の神託を果たす

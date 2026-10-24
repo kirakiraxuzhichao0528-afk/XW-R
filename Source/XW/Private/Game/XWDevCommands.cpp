@@ -30,6 +30,7 @@
 #include "Story/StoryEngine.h"
 #include "World/YogStart.h"
 #include "World/Edicts.h"
+#include "World/Memorials.h"
 #include "World/Authority.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/Rituals.h"
@@ -3627,11 +3628,64 @@ namespace
 		XW_DEV_LOG(TEXT("Scheme: %s | %s"), *Result.Code, *Result.Text);
 	}
 
+	/** XW.Memo（第一版落地 L3c）：不带参数列王手里的奏章（加 inner 带心声，all 连批过的、被压下的）；<Id> approve|reject|amend|hold|read [target=] [amount=]；inner <Id>；delegate <组> [person] */
+	void Memo(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+		const bool bInner = Args.Contains(TEXT("inner")) && Args.Num() == 1;
+		const bool bAll = Args.Contains(TEXT("all"));
+		if (Args.Num() == 0 || bInner || bAll)
+		{
+			for (const FMemorial& M : World.Memorials.List)
+			{
+				if (M.Civ != Civ || (!bAll && M.Status != EMemorialStatus::Pending && M.Status != EMemorialStatus::Held)) { continue; }
+				const FPerson* A = World.GetEntities().FindPerson(M.Author);
+				const FPerson* H = World.GetEntities().FindPerson(M.Holder);
+				XW_DEV_LOG(TEXT("#%d %s %s by %s at %s %s%s%s | %s"), M.Id, *M.Cause.ToString(), GetMemorialFormId(M.Form), A ? *A->Name : TEXT("?"), H ? *H->Name : TEXT("?"), GetMemorialStatusId(M.Status),
+					M.bUrgent ? TEXT(" urgent") : TEXT(""), XWMemorials::IsTruthful(World, M) ? TEXT("") : TEXT(" untrue"), *XWMemorials::RenderSaid(World, M));
+				if (bInner || bAll) { XW_DEV_LOG(TEXT("    inner: %s"), *XWMemorials::RenderInner(World, M)); }
+			}
+			for (const TPair<FName, FPersonHandle>& D : World.Memorials.Delegates)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(D.Value);
+				XW_DEV_LOG(TEXT("Delegate %s -> %s"), *D.Key.ToString(), P ? *P->Name : TEXT("?"));
+			}
+			return;
+		}
+		FXWCommand C;
+		C.Issuer = World.GetProtagonist();
+		C.Source = ECommandSource::Player;
+		if (Args[0] == TEXT("inner") && Args.Num() >= 2) { C.Verb = ECommandVerb::ReadInner; C.Slot = FCString::Atoi(*Args[1]); }
+		else if (Args[0] == TEXT("delegate") && Args.Num() >= 2)
+		{
+			C.Verb = ECommandVerb::DelegateRescript;
+			C.Id = FName(*Args[1]);
+			if (Args.Num() >= 3) { C.Target = ParsePerson(World, Args, 2); }
+		}
+		else if (Args.Num() >= 2 && Args[0].IsNumeric())
+		{
+			static const TMap<FString, FName> Verdicts = { { TEXT("approve"), TEXT("Approve") }, { TEXT("reject"), TEXT("Reject") }, { TEXT("amend"), TEXT("Amend") }, { TEXT("hold"), TEXT("Hold") }, { TEXT("read"), TEXT("Read") } };
+			const FName* V = Verdicts.Find(Args[1].ToLower());
+			if (!V) { XW_DEV_LOG(TEXT("Verdict: approve | reject | amend | hold | read")); return; }
+			C.Verb = ECommandVerb::Rescript;
+			C.Slot = FCString::Atoi(*Args[0]);
+			C.Id = *V;
+			if (!FillEdictArgs(World, Args, 2, C)) { return; }
+		}
+		else { XW_DEV_LOG(TEXT("Usage: XW.Memo [inner|all] | <Id> approve|reject|amend|hold|read [target=] [amount=] | inner <Id> | delegate <Group> [person]")); return; }
+		const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
+		XW_DEV_LOG(TEXT("Memo: %s | %s"), *Result.Code, *Result.Text);
+	}
+
 	#undef XW_DEV_LOG
 
 	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
 		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
 
+	XW_DEV_COMMAND(GXWDevMemo, "XW.Memo", "Memorials (L3c): no args = the king's pending memorials (inner = with inner voice, all = every memorial); <Id> approve|reject|amend|hold|read [target=] [amount=]; inner <Id>; delegate <Group> [person]", Memo)
 	XW_DEV_COMMAND(GXWDevEdict, "XW.Edict", "Edicts (L3b): no args = list; <Id> [key=value...] issues it as the player; review <Id> [key=value...] shows the votes. Keys: target actor member city civ amount slot flag review(pressure|force) promise scheme item", Edict)
 	XW_DEV_COMMAND(GXWDevScheme, "XW.Scheme", "Schemes (L3b-7): no args = list; open <goal> civ=<i>|target=<person>; close <id>", Scheme)
 	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "Lists civilizations; with an index, shows its treasury, government, research, point pools, skill blueprints, cities, districts and projects. Usage: XW.Civ.Show [civ]", CivShow)

@@ -259,6 +259,16 @@ Enum.ECommandVerb.SetOverdraft,允许透支
 Enum.ECommandVerb.IssueEdict,下敕令
 Enum.ECommandVerb.OpenScheme,开谋划
 Enum.ECommandVerb.CloseScheme,放弃谋划
+Enum.EMemorialForm.Report,禀报
+Enum.EMemorialForm.Request,请示
+Enum.EMemorialForm.Proposal,献策
+Enum.EMemorialForm.Impeach,弹劾
+Enum.EMemorialForm.Petition,请愿
+Enum.EMemorialForm.Memo,表
+Enum.EMemorialForm.Confession,请罪
+Enum.ECommandVerb.Rescript,朱批
+Enum.ECommandVerb.ReadInner,读心声
+Enum.ECommandVerb.DelegateRescript,代批
 Enum.EEnergyKind.Admin,内政
 Enum.EEnergyKind.Diplomacy,外交
 Enum.EEnergyKind.Military,军事
@@ -968,6 +978,9 @@ Enum.EWorldEventKind.EdictRejected,敕令被驳
 Enum.EWorldEventKind.EdictForced,强行颁布
 Enum.EWorldEventKind.EdictExposed,密谕泄露
 Enum.EWorldEventKind.SchemeEnded,谋划结束
+Enum.EWorldEventKind.MemorialSubmitted,递上奏章
+Enum.EWorldEventKind.MemorialRescripted,朱批
+Enum.EWorldEventKind.MemorialSeenThrough,看穿不实的奏章
 
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,未知

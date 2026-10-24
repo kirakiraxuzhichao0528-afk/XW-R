@@ -2463,6 +2463,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWOffices::TickYear(*this);         // 政体职位：储君与禅让、三级补满（5g）
 		XWDoctrineSites::TickYear(*this);   // 教义场所：建筑、改良引导城里信国教主神的人（5j）
 		XWLoyalty::TickYearPacify(*this);   // 攻下的城：怀柔、教化在管的结算（5k）
+		XWMemorials::TickYear(*this);       // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）
 	}
 
 	XWCivBirth::TickCivilizationBirth(*this);
@@ -2543,6 +2544,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWErrands::TickTurn(*this);   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
 	XWRules::TickJobErrands(*this);   // 传教、出征的差事跟外派工作对一遍（L3b-6）
 	XWEdicts::TickTurn(*this);   // 敕令：许诺到期、谋划判定、年号（第一版落地 L3b）
+	XWRules::TickDelegatedRescripts(*this);   // 代批的人批他那几组奏章（L3c-7）
+	XWMemorials::TickTurn(*this);   // 奏章：外交来书、留中失望、过期、学者献策（L3c）
 	XWAuthority::TickTurn(*this);   // 王：劳累与累死、精力补满、名分初值、传颂点数入账（第一版落地 L3a）
 
 	// ⑦ 🗑️ **「每回合恢复理性」这一步已摘除**（2026-09-19 语义反转）。

@@ -6,6 +6,7 @@ Battles,Person,Person
 WentTogether,Person,Person
 FavorOwed,Person,Person
 PromiseRest,Person,Person
+FlatteryPaid,Person,Person
 AffairFound,Person,Person
 Served,Person,God
 Proficiency,Person,Interest

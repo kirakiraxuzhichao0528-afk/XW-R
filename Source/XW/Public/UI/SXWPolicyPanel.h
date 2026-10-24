@@ -47,10 +47,25 @@ struct FXWMethodGroupView
 	TArray<FXWPolicyChoice> Choices;
 };
 
+/** 奏章页的一本（第一版落地 L3c，最小列表，L9a 重做） */
+struct FXWMemorialView
+{
+	int32 Id = INDEX_NONE;
+	FString Title;
+	FString Said;
+	/** 读过心声才有 */
+	FString Inner;
+	bool bInnerRead = false;
+	/** 只阅不批（表、禀报、请罪）：按钮是「阅」 */
+	bool bReadOnly = false;
+	bool bCanApprove = false;
+	FString ApproveWhy;
+};
+
 /** 玩家在面板上的选择（存在 PlayerController 上） */
 struct FXWPolicySelection
 {
-	/** 0 政体 · 1 方略与圣训 · 2 教会（5l） */
+	/** 0 政体 · 1 方略与圣训 · 2 教会（5l）· 3 奏章（第一版落地 L3c） */
 	int32 Page = 0;
 	/** 政体页正在给谁换人（5l 手动任命）；空 = 没在换 */
 	FPersonHandle ReplaceHolder;
@@ -78,6 +93,8 @@ struct FXWPolicyPanelData
 	/** 教会页（5l）：几行概况、各派 */
 	TArray<FString> ChurchLines;
 	TArray<FXWChurchSectView> Sects;
+	/** 奏章页（L3c）：王手里没批完的，急奏在前 */
+	TArray<FXWMemorialView> Memorials;
 
 	FString Signature() const;
 };
@@ -100,6 +117,8 @@ namespace XWPolicyPanel
 
 DECLARE_DELEGATE_OneParam(FOnXWPolicyIndex, int32);
 DECLARE_DELEGATE_TwoParams(FOnXWPolicyMethod, int32 /*Layer 下标*/, int32 /*Choice*/);
+/** 奏章页的按钮：第几本 · 0 准（只阅的是阅）/ 1 驳 / 2 留中 / 3 看心声 */
+DECLARE_DELEGATE_TwoParams(FOnXWPolicyMemorial, int32 /*Memorials 下标*/, int32 /*Action*/);
 
 /**
  * 体制面板（玩家介入 E-3b；第 5 步 5b 政令换成体制，完整的政体页、宗教体制页在 5g）：全屏压暗、模态，Esc 或「关闭」退出。
@@ -118,6 +137,7 @@ public:
 		SLATE_EVENT(FOnXWPolicyMethod, OnMethod)
 		SLATE_EVENT(FOnXWPolicyIndex, OnOfficer)
 		SLATE_EVENT(FOnXWPolicyIndex, OnCandidate)
+		SLATE_EVENT(FOnXWPolicyMemorial, OnMemorial)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -133,6 +153,7 @@ private:
 	FOnXWPolicyMethod OnMethod;
 	FOnXWPolicyIndex OnOfficer;     // 下标 = Officers 的第几行；-1 = 取消换人
 	FOnXWPolicyIndex OnCandidate;   // 下标 = Candidates 的第几个
+	FOnXWPolicyMemorial OnMemorial;
 	TSharedPtr<SHorizontalBox> TabRow;
 	TSharedPtr<SVerticalBox> Body;
 	FString BuiltSignature;

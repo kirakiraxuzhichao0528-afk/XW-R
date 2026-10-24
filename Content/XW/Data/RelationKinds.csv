@@ -105,6 +105,7 @@ ErrandLeader,Organization,Errand,Yes,Organization,Yes,,Yes,,,Person
 SwornSibling,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
 Favorite,Bond,Favor,Yes,Person,,,Yes,,,Person
 Leverage,Bond,Secret,Yes,Person,,,Yes,,,Person
+Eyes,Bond,Secret,Yes,Person,,,Yes,,,Person
 Chosen,Divine,Chosen,Yes,Person,,,Yes,,,God
 Displeasure,Divine,Displeasure,,Person,,,Yes,,,God
 DispleasureCiv,Divine,Displeasure,,Civilization,,,Yes,,,God

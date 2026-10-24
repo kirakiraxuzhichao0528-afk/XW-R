@@ -60,6 +60,7 @@
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
 #include "World/Edicts.h"
+#include "World/Memorials.h"
 #include "Core/XWText.h"
 
 /** 英文 Id（日语版 T-1e）：指令日志 JSON、场景里写它 */
@@ -189,6 +190,9 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::IssueEdict:          return XWText::Ptr(TEXT("Enum.ECommandVerb.IssueEdict"));
 	case ECommandVerb::OpenScheme:          return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenScheme"));
 	case ECommandVerb::CloseScheme:         return XWText::Ptr(TEXT("Enum.ECommandVerb.CloseScheme"));
+	case ECommandVerb::Rescript:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Rescript"));
+	case ECommandVerb::ReadInner:           return XWText::Ptr(TEXT("Enum.ECommandVerb.ReadInner"));
+	case ECommandVerb::DelegateRescript:    return XWText::Ptr(TEXT("Enum.ECommandVerb.DelegateRescript"));
 	default:                                return TEXT("?");
 	}
 }
@@ -271,6 +275,9 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::IssueEdict: return TEXT("IssueEdict");
 	case ECommandVerb::OpenScheme: return TEXT("OpenScheme");
 	case ECommandVerb::CloseScheme: return TEXT("CloseScheme");
+	case ECommandVerb::Rescript: return TEXT("Rescript");
+	case ECommandVerb::ReadInner: return TEXT("ReadInner");
+	case ECommandVerb::DelegateRescript: return TEXT("DelegateRescript");
 	default: return TEXT("?");
 	}
 }
@@ -763,6 +770,22 @@ namespace
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::CanConvert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::CanReplace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
+		case ECommandVerb::Rescript:   // 朱批（L3c）：奏章在王手里没批完；准、改的提议本身要过得了检查
+		{
+			EMemorialVerdict V = EMemorialVerdict::Num;
+			FString Why;
+			if (!XWData::FindEnumByName(C.Id.ToString(), &GetMemorialVerdictId, V) || !XWMemorials::CanRescript(World, CivOf(World, C), C.Slot, V, &Why)) { return Fail(TEXT("CannotRescript"), Why.IsEmpty() ? XWText::Str(TEXT("Command.NoMemorial")) : Why); }
+			FXWCommand Proposal;
+			if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Amend) && XWMemorials::GetProposal(World, C.Slot, V, Proposal))
+			{
+				if (V == EMemorialVerdict::Amend) { if (C.Target.IsSet()) { Proposal.Target = C.Target; } if (C.Amount != 0.0f) { Proposal.Amount = C.Amount; } }
+				Proposal.Source = C.Source;
+				return Check(World, Proposal);
+			}
+			return Ok();
+		}
+		case ECommandVerb::ReadInner: { const FMemorial* M = XWMemorials::Find(World, C.Slot); return M && M->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoMemorial"), XWText::Str(TEXT("Command.NoMemorial"))); }
+		case ECommandVerb::DelegateRescript: { FString Why; return XWMemorials::CanDelegate(World, CivOf(World, C), C.Id, C.Target, &Why) ? Ok() : Fail(TEXT("CannotDelegate"), Why); }
 		case ECommandVerb::IssueEdict: return XWEdicts::Check(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::CheckOpenScheme(World, C);   // 开谋划（L3b-7）
 		case ECommandVerb::CloseScheme:
@@ -997,6 +1020,25 @@ namespace
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::Convert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::Replace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
+		case ECommandVerb::Rescript:   // 朱批（L3c）：准 / 改 / 驳（外交来书驳了也要答复）先下附带的那道令，再记朱批
+		{
+			EMemorialVerdict V = EMemorialVerdict::Num;
+			XWData::FindEnumByName(C.Id.ToString(), &GetMemorialVerdictId, V);
+			FXWCommand P;
+			bool bWorks = false;
+			if (XWMemorials::GetProposal(World, C.Slot, V == EMemorialVerdict::Reject ? EMemorialVerdict::Approve : V, P)) { P.Source = C.Source; bWorks = Check(World, P).bOk; }
+			if (V != EMemorialVerdict::Hold && V != EMemorialVerdict::Read && XWMemorials::GetProposal(World, C.Slot, V, P))
+			{
+				if (V == EMemorialVerdict::Amend) { if (C.Target.IsSet()) { P.Target = C.Target; } if (C.Amount != 0.0f) { P.Amount = C.Amount; } }
+				P.Source = C.Source;
+				const FCommandResult R = Issue(World, P);
+				if (!R.bOk && V != EMemorialVerdict::Reject) { return R; }
+			}
+			XWMemorials::Rescript(World, C.Slot, V, C.Issuer, bWorks);
+			return Ok();
+		}
+		case ECommandVerb::ReadInner: XWMemorials::ReadInner(World, C.Slot); return Ok();
+		case ECommandVerb::DelegateRescript: XWMemorials::SetDelegate(World, C.Id, C.Target); return Ok();
 		case ECommandVerb::IssueEdict: return XWEdicts::Execute(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::OpenScheme(World, C) != INDEX_NONE ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
 		case ECommandVerb::CloseScheme: return XWEdicts::CloseScheme(World, CivOf(World, C), C.Slot) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
@@ -1483,6 +1525,7 @@ TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 		O->SetArrayField(TEXT("Promises"), A);
 	}
 	if (C.Scheme != INDEX_NONE) { O->SetNumberField(TEXT("Scheme"), C.Scheme); }
+	if (C.bRescripted) { O->SetBoolField(TEXT("Rescripted"), true); }
 	if (!C.Reason.IsEmpty()) { O->SetStringField(TEXT("Reason"), C.Reason); }
 	return O;
 }
@@ -1560,6 +1603,7 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 		}
 	}
 	if (O->TryGetNumberField(TEXT("Scheme"), Number)) { Out.Scheme = (int32)Number; }
+	O->TryGetBoolField(TEXT("Rescripted"), Out.bRescripted);
 	O->TryGetStringField(TEXT("Reason"), Out.Reason);
 	return true;
 }

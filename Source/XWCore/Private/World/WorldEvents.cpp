@@ -67,6 +67,9 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::EdictForced:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictForced"));
 	case EWorldEventKind::EdictExposed:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictExposed"));
 	case EWorldEventKind::SchemeEnded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.SchemeEnded"));
+	case EWorldEventKind::MemorialSubmitted:   return XWText::Ptr(TEXT("Enum.EWorldEventKind.MemorialSubmitted"));
+	case EWorldEventKind::MemorialRescripted:  return XWText::Ptr(TEXT("Enum.EWorldEventKind.MemorialRescripted"));
+	case EWorldEventKind::MemorialSeenThrough: return XWText::Ptr(TEXT("Enum.EWorldEventKind.MemorialSeenThrough"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
@@ -135,6 +138,9 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::EdictForced: return TEXT("EdictForced");
 	case EWorldEventKind::EdictExposed: return TEXT("EdictExposed");
 	case EWorldEventKind::SchemeEnded: return TEXT("SchemeEnded");
+	case EWorldEventKind::MemorialSubmitted: return TEXT("MemorialSubmitted");
+	case EWorldEventKind::MemorialRescripted: return TEXT("MemorialRescripted");
+	case EWorldEventKind::MemorialSeenThrough: return TEXT("MemorialSeenThrough");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");
 	case EWorldEventKind::Divorced: return TEXT("Divorced");

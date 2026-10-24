@@ -582,6 +582,8 @@ private:
 	/** 政体页手动任命（5l）：点某个职位的「换人」、点候选的「任命」 */
 	void OnPolicyOfficer(int32 Index);
 	void OnPolicyCandidate(int32 Index);
+	/** 奏章页（第一版落地 L3c）：第几本 · 0 准或阅 / 1 驳 / 2 留中 / 3 看心声 */
+	void OnPolicyMemorial(int32 Index, int32 Action);
 	void IssuePolicyCommand(const struct FXWCommand& Command, const FString& What);
 	void OnStarPick(FName NodeId);
 	/** 研究完成弹布告（犹格文明的「研究完成」事件，看过的不再弹） */

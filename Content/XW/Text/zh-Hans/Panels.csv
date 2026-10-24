@@ -619,6 +619,19 @@ CityPanel.MoralePacifyOpen,刚攻下：还有 {Turns} 回合能下令怀柔、�
 CityPanel.MoralePacifyActive,攻下后下的令：{Kind}，还管 {Turns} 回合
 CityPanel.MoralePacifyDone,攻下后下的令：{Kind}
 PolicyPanel.TabChurch,教会
+PolicyPanel.TabMemorials,奏章
+PolicyPanel.MemoApprove,准
+PolicyPanel.MemoReject,驳
+PolicyPanel.MemoHold,留中
+PolicyPanel.MemoRead,阅
+PolicyPanel.MemoInner,看心声
+PolicyPanel.MemoNone,匣子里没有奏章
+PolicyPanel.MemoInnerLine,心声：{Inner}
+PolicyPanel.MemoTitle,{Form} · {Author}{Tags}
+PolicyPanel.MemoUrgent,（急）
+PolicyPanel.MemoSecret,（密折）
+PolicyPanel.MemoHeld,（留中）
+PolicyPanel.MemoDelegated,（交{Name}代批）
 PolicyPanel.OfficersHeading,本国的职位
 PolicyPanel.RegimesHeading,政体
 PolicyPanel.OfficerTitle,{Tier} 级 · {Office}：{Name}

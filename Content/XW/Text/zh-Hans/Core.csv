@@ -149,6 +149,14 @@ Command.EdictWontJoin,小队里有人和承办人结了仇，不肯同去
 Command.EdictBribeGold,收买至少要授权 {Gold} 金
 Command.EdictErrandFailed,差事没派出去
 Command.SchemesFull,能同时开的谋划已经满了
+Command.NoMemorial,没有这本奏章，或者已经批过了
+Command.MemorialReadOnly,这一本只阅不批（或留中）
+Command.MemorialNeedsVerdict,这一本要准、驳或留中
+Command.MemorialNoProposal,这一本没有附带的提议可准
+Command.NoMemorialGroup,没有这一组奏章
+Command.BadDelegate,代批只能交给首都里本国的人（不能是主角）
+Command.EdictAlreadyEyes,他已经是王的耳目了
+Command.EdictEyesFull,耳目已经满了
 Command.Unreachable,这回合走不到
 Command.Unreachable2,走不到
 
@@ -578,5 +586,72 @@ Boost.Event.GovernorAppointed,第一次任命首都以外的城主
 Boost.Event.DelegationArrived,本国的使团第一次到达别国
 Boost.Event.GodGazed,本国第一次有人被神注视
 Boost.Event.PickedUp,本国第一次有人挖到宝
+Boost.Event.MemorialSeenThrough,第一次用心声看穿一本不实的奏章
 Boost.Event.Chronicle.CityHeld,第一次守住城
 Boost.Event.Chronicle.OracleFulfilled,第一次完成本国主神的神谕
+# 奏章的措辞模板（第一版落地 L3c，占位，先只写中文；大模型写文字在 L8b）
+Memo.ErrandProgress.Said,{Speaker}禀报：{Errand}有了进展（已办到 {Amount}）。
+Memo.ErrandProgress.Inner.True,照实报的，接着办。
+Memo.ErrandDone.Said,{Speaker}禀报：{Errand}办成了。
+Memo.ErrandDone.Inner.True,总算交差了。
+Memo.ErrandFailed.Said,{Speaker}请罪：{Errand}没能办成，请王降罪。
+Memo.ErrandFailed.Said.Concealed,{Speaker}禀报：{Errand}遇上些波折，暂时还没有结果。
+Memo.ErrandFailed.Inner.True,实在是力有不逮。
+Memo.ErrandFailed.Inner.Concealed,其实早就办砸了，先拖着再说。
+Memo.ErrandExposed.Said,{Speaker}请罪：{Errand}走漏了风声，对方已经知道了。
+Memo.ErrandExposed.Said.Concealed,{Speaker}禀报：{Errand}出了点差错，已经在设法补救。
+Memo.ErrandExposed.Inner.True,是我不够小心。
+Memo.ErrandExposed.Inner.Concealed,风声早传开了，可不能让王知道是我漏的。
+Memo.SchemeEnded.Said,{Speaker}禀报：「{Goal}」的谋划有了结果。
+Memo.SchemeEnded.Inner.True,成没成，王心里有数。
+Memo.CityAttacked.Said,{Speaker}急报：{City}遭到攻击！
+Memo.CityAttacked.Said.Concealed,{Speaker}禀报：{City}外头有些骚动，已经压住了。
+Memo.CityAttacked.Inner.True,情况危急，盼王速援。
+Memo.CityAttacked.Inner.Concealed,其实城墙都塌了一角，说重了怕王怪我守城不力。
+Memo.CityLost.Said,{Speaker}急报：{City}失守了。
+Memo.CityLost.Said.Concealed,{Speaker}禀报：{City}暂时被围，正在想办法。
+Memo.CityLost.Inner.True,这下麻烦大了。
+Memo.CityLost.Inner.Concealed,城早丢了，可我不想当那个报丧的人。
+Memo.CityHeld.Said,{Speaker}上表：托王洪福，{City}守住了。
+Memo.CityHeld.Inner.True,总算没丢，这份功劳该记在我头上。
+Memo.WarDeclared.Said,{Speaker}急报：{Civ}对我们宣战了。
+Memo.WarDeclared.Said.Concealed,{Speaker}禀报：{Civ}最近有些不安分。
+Memo.WarDeclared.Inner.True,要打仗了，得早做准备。
+Memo.WarDeclared.Inner.Concealed,都打过来了，说轻点免得王慌。
+Memo.CityDefected.Said,{Speaker}急报：{City}倒向了别国。
+Memo.CityDefected.Said.Concealed,{Speaker}禀报：{City}人心有些浮动。
+Memo.CityDefected.Inner.True,是我们没照顾好那里的人。
+Memo.CityDefected.Inner.Concealed,城已经没了，说出来是要追究的。
+Memo.Unrest.Said,{Speaker}急报：{City}因为信仰起了动荡。
+Memo.Unrest.Said.Concealed,{Speaker}禀报：{City}有些人议论纷纷，不碍事。
+Memo.Unrest.Inner.True,再不处置就要乱了。
+Memo.Unrest.Inner.Concealed,其实已经闹起来了，我压不住。
+Memo.Omen.Said,{Speaker}禀报：近来似乎有神明在看着我。
+Memo.Omen.Inner.True,是{God}，我能感觉到那道目光。
+Memo.Thanks.Said,{Speaker}上表谢恩，愿为王效死。
+Memo.Thanks.Inner.True,这份恩情我记下了。
+Memo.Promoted.Said,{Speaker}上表：蒙神眷顾，我又进了一步。
+Memo.Promoted.Inner.True,往后王该多倚重我了。
+Memo.ForeignDeal.Said,{Speaker}禀报：{Civ}派人来谈一笔交易，请王示下。
+Memo.ForeignDeal.Inner.True,这笔买卖，我看可以做。
+Memo.ForeignPeace.Said,{Speaker}禀报：{Civ}提议议和，请王示下。
+Memo.ForeignPeace.Inner.True,打了这么久，大家都累了。
+Memo.Scholar.Said,{Speaker}献策：不如研究「{Star}」。
+Memo.Scholar.Inner.True,这一门正合我的所长。
+Memo.YearReport.Said,{Speaker}年终奏报：{City}人口 {Population}，比去年变了 {Amount}；民心{Morale}。
+Memo.YearReport.Inner.True,照实报的。
+Memo.YearReport.Inner.Concealed,其实变了 {Amount}，报一半就够了。
+Memo.Greeting.Said,{Speaker}上表请安，恭祝王万寿无疆。
+Memo.Greeting.Inner.True,多递几本表，王总会记得我。
+Memo.Impeach.Said,{Speaker}弹劾{Target}，请王革他的职。
+Memo.Impeach.Inner.True,我早就看他不顺眼了。
+Memo.Retire.Said,{Speaker}请示：年事已高，恳请告老还乡。
+Memo.Retire.Inner.True,是时候把位子让出来了。
+Memo.Petition.Said,{Speaker}代{City}的百姓请愿：民心不安，求王大赦。
+Memo.Petition.Said.Concealed,{Speaker}请愿：{City}的人日子不太好过。
+Memo.Petition.Inner.True,再这样下去要出乱子。
+Memo.Petition.Inner.Concealed,城里早就怨声载道了。
+Memo.Marriage.Said,{Speaker}请示：想与{Target}成婚，求王成全。
+Memo.Marriage.Inner.True,我是真心的。
+Memo.AllWell.Said,{Speaker}禀报：一切如常。
+Memo.AllWell.EditorInner,这事牵扯到我，还是一切如常的好。

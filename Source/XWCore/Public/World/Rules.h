@@ -221,6 +221,8 @@ namespace XWRules
 	XWCORE_API void RunTurn(FXWWorld& World);
 	/** 传教、出征的差事与外派工作对一遍（第一版落地 L3b-6）：敕令派的传教排上工作；工作放下了就结束差事（办没办成）；回合结束、差事推进之后调 */
 	XWCORE_API void TickJobErrands(FXWWorld& World);
+	/** 代批（第一版落地 L3c-7）：交给别人的那几组奏章按他的心思批，准了的以王的名义下（不花王的精力）；回合结束调 */
+	XWCORE_API void TickDelegatedRescripts(FXWWorld& World);
 
 	/**
 	 * 这座城的精英（AI g6b，用户 2026-10-06 定）：城里的市民和从这座城派出去做事的人里，神性上限最高的「每城精英数」个；

@@ -42,6 +42,7 @@
 #include "World/Era.h"
 #include "World/Authority.h"
 #include "World/Edicts.h"
+#include "World/Memorials.h"
 #include "World/Holdings.h"
 #include "World/Errands.h"
 #include "World/Documents.h"
@@ -432,6 +433,33 @@ namespace
 	void Visit(FHoldingsParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("DetailYears"), P.DetailYears);
+	}
+
+	void Visit(FMemorialParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("ConcealLine"), P.ConcealLine);
+		V.Field(TEXT("FlatteryStep"), P.FlatteryStep);
+		V.Field(TEXT("FlatteryMax"), P.FlatteryMax);
+		V.Field(TEXT("ConcealLeverage"), P.ConcealLeverage);
+		V.Field(TEXT("ConcealShare"), P.ConcealShare);
+		V.Field(TEXT("FlatteryTurns"), P.FlatteryTurns);
+		V.Field(TEXT("ApproveGratitude"), P.ApproveGratitude);
+		V.Field(TEXT("RejectAffection"), P.RejectAffection);
+		V.Field(TEXT("RejectRespect"), P.RejectRespect);
+		V.Field(TEXT("AmendAffection"), P.AmendAffection);
+		V.Field(TEXT("ReadAffection"), P.ReadAffection);
+		V.Field(TEXT("HoldTurns"), P.HoldTurns);
+		V.Field(TEXT("HoldAffection"), P.HoldAffection);
+		V.Field(TEXT("EyesMax"), P.EyesMax);
+		V.Field(TEXT("EyesLeakPct"), P.EyesLeakPct);
+		V.Field(TEXT("EyesLeakResentment"), P.EyesLeakResentment);
+		V.Field(TEXT("SwayRespect"), P.SwayRespect);
+		V.Field(TEXT("SwayPerYear"), P.SwayPerYear);
+		V.Field(TEXT("YearChangeShare"), P.YearChangeShare);
+		V.Field(TEXT("ImpeachGrudge"), P.ImpeachGrudge);
+		V.Field(TEXT("RetireShare"), P.RetireShare);
+		V.Field(TEXT("GreetingGraceBelow"), P.GreetingGraceBelow);
+		V.Field(TEXT("ScholarGratitude"), P.ScholarGratitude);
 	}
 
 	void Visit(FEdictParams& P, FXWParamVisitor& V)
@@ -872,6 +900,7 @@ namespace
 			MakeEntry<FEraParams>(TEXT("Era")),
 			MakeEntry<FAuthorityParams>(TEXT("Authority")),
 			MakeEntry<FEdictParams>(TEXT("Edicts")),
+			MakeEntry<FMemorialParams>(TEXT("Memorials")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FDocumentParams>(TEXT("Documents")),
@@ -1063,6 +1092,7 @@ XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FEraParams)
 XW_DEFINE_PARAMS(FAuthorityParams)
 XW_DEFINE_PARAMS(FEdictParams)
+XW_DEFINE_PARAMS(FMemorialParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FDocumentParams)

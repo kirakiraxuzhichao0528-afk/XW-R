@@ -192,6 +192,7 @@ namespace
 	bool Pays(const FXWWorld& World, const FXWCommand& C)
 	{
 		if (C.Source != ECommandSource::Player && C.Source != ECommandSource::Scenario) { return false; }
+		if (C.bRescripted) { return false; }   // 准了奏章的提议：精力算在批那一本上（L3c）
 		return C.Issuer.IsSet() && C.Issuer == World.GetProtagonist();
 	}
 
@@ -315,6 +316,10 @@ namespace
 
 // --- 精力 ---------------------------------------------------------------------
 
+namespace { TArray<FEnergyKindLookup>& EnergyKindLookups() { static TArray<FEnergyKindLookup> List; return List; } }
+
+void AddEnergyKindLookup(FEnergyKindLookup Lookup) { EnergyKindLookups().Add(Lookup); }
+
 int32 GetMax(const FXWWorld& World, EEnergyKind Kind)
 {
 	const FPerson* P = Protagonist(World);
@@ -344,7 +349,9 @@ bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutK
 	const FEnergyCostDef* D = Command.Verb == ECommandVerb::IssueEdict ? (Costs(), EdictCostStorage().Find(Command.Id)) : Costs().Find(Command.Verb);
 	if (!D) { return false; }
 	if (Command.Verb == ECommandVerb::Gift && Command.Id.IsNone()) { return false; }   // 送礼只有王从国库拿（Id 填奇珍）才花；送自己身上带的不花
+	if (Command.Verb == ECommandVerb::Rescript && Command.Id == TEXT("Hold")) { return false; }   // 留中不花（不批就是留中）
 	OutKind = D->Kind;
+	for (FEnergyKindLookup Lookup : EnergyKindLookups()) { EEnergyKind K; if (Lookup && Lookup(World, Command, K)) { OutKind = K; break; } }   // 读批一本：类看事由（L3c，奏章登记）
 	OutAmount = D->Amount;
 	return true;
 }
