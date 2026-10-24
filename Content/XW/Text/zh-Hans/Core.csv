@@ -121,6 +121,11 @@ Command.UnknownNode,没有这个节点
 Command.NotOffered,这颗星不在这一手献策里
 Command.BadGalaxy,没有这片星河
 Command.BadConstellation,这片星河里没有这个星座
+Command.NoEnergy,{Kind}精力不够（还剩 {Left}，要 {Need}）；在顶栏打开「透支」可以硬撑
+Command.OverdraftLimit,{Kind}精力已经透支到底了（每类最多透支 {Max} 点）
+Command.NotProtagonist,只有主角能下这道令
+Command.AcclaimNotOurs,只能传颂本国的人
+Command.AcclaimNotEnough,传颂点数不够（有 {Have}，要 {Need}）
 Command.Unreachable,这回合走不到
 Command.Unreachable2,走不到
 

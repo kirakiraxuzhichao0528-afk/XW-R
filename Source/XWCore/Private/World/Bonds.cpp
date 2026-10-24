@@ -23,9 +23,9 @@ namespace
 	// ------------------------------------------------------------------
 
 	/** 关系事件的「谁」 */
-	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Parents, Victors, Party, Defenders, Defended, Num };
+	enum class EBondWho : uint8 { Subject = 0, Other, Comrades, Acquaintances, ZonePeople, Mourners, King, CityPeople, Civ, OtherCiv, God, Governor, Self, CivKing, Protagonist, Parents, Victors, Party, Defenders, Defended, CivPeople, OtherCivPeople, OtherCivKing, Num };
 	const TCHAR* BondWhoIds[(int32)EBondWho::Num] = { TEXT("Subject"), TEXT("Other"), TEXT("Comrades"), TEXT("Acquaintances"), TEXT("ZonePeople"), TEXT("Mourners"), TEXT("King"),
-		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist"), TEXT("Parents"), TEXT("Victors"), TEXT("Party"), TEXT("Defenders"), TEXT("Defended") };
+		TEXT("CityPeople"), TEXT("Civ"), TEXT("OtherCiv"), TEXT("God"), TEXT("Governor"), TEXT("Self"), TEXT("CivKing"), TEXT("Protagonist"), TEXT("Parents"), TEXT("Victors"), TEXT("Party"), TEXT("Defenders"), TEXT("Defended"), TEXT("CivPeople"), TEXT("OtherCivPeople"), TEXT("OtherCivKing") };
 	/** 这个「谁」是哪一类点：文明、神，其余是人 */
 	ENetNodeKind GetBondWhoNodeKind(EBondWho W)
 	{
@@ -469,9 +469,24 @@ namespace
 			break;
 		}
 		case EBondWho::CivKing:   // 事件里 Civ 那国的头（有王是王，没有是领头人；重做落地 1e-2c-3 / 1e-2c-4）
+		case EBondWho::OtherCivKing:   // OtherCiv 那国的头（丢城的王，第一版落地 L3a-2）
 		{
-			const FPersonHandle King = World.GetRulerOf(Ctx.Civ);
+			const FPersonHandle King = World.GetRulerOf(Who == EBondWho::CivKing ? Ctx.Civ : Ctx.OtherCiv);
 			if (King.IsSet()) { Out.Add(King); }
+			break;
+		}
+		case EBondWho::CivPeople:        // Civ 那国的人（打赢的一方，L3a-2）
+		case EBondWho::OtherCivPeople:   // OtherCiv 那国的人（丢城的一方，L3a-2）
+		{
+			const FCivilizationHandle Civ = Who == EBondWho::CivPeople ? Ctx.Civ : Ctx.OtherCiv;
+			if (!Civ.IsSet()) { break; }
+			TArray<FPersonHandle> People;
+			World.GetEntities().GetAllPeople(People);   // 注册表序：确定
+			for (FPersonHandle H : People)
+			{
+				const FPerson* P = BondPerson(World, H);
+				if (P && P->Civilization == Civ) { Out.Add(H); }
+			}
 			break;
 		}
 		case EBondWho::Parents:   // 当事人与对方的父母（第 2 步 2b：结婚时父母也高兴）

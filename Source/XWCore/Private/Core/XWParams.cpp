@@ -40,6 +40,7 @@
 #include "World/Experience.h"
 #include "World/Aging.h"
 #include "World/Era.h"
+#include "World/Authority.h"
 #include "World/Holdings.h"
 #include "World/Errands.h"
 #include "World/Documents.h"
@@ -432,6 +433,39 @@ namespace
 		V.Field(TEXT("DetailYears"), P.DetailYears);
 	}
 
+	void Visit(FAuthorityParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("AttributeStep"), P.AttributeStep);
+		V.Field(TEXT("AttributeBonusMax"), P.AttributeBonusMax);
+		V.Field(TEXT("DivinityHalf"), P.DivinityHalf);
+		V.Field(TEXT("DominantBonus"), P.DominantBonus);
+		V.Field(TEXT("OverdraftMax"), P.OverdraftMax);
+		V.Field(TEXT("StrainPerOverdraft"), P.StrainPerOverdraft);
+		V.Field(TEXT("LifePerOverdraft"), P.LifePerOverdraft);
+		V.Field(TEXT("StrainRecover"), P.StrainRecover);
+		V.Field(TEXT("TiredStrain"), P.TiredStrain);
+		V.Field(TEXT("SickStrain"), P.SickStrain);
+		V.Field(TEXT("DeadlyStrain"), P.DeadlyStrain);
+		V.Field(TEXT("SickLifePerTurn"), P.SickLifePerTurn);
+		V.Field(TEXT("OverworkDeathChance"), P.OverworkDeathChance);
+		V.Field(TEXT("GraceRespect"), P.GraceRespect);
+		V.Field(TEXT("GraceAffection"), P.GraceAffection);
+		V.Field(TEXT("GraceGratitude"), P.GraceGratitude);
+		V.Field(TEXT("DreadContempt"), P.DreadContempt);
+		V.Field(TEXT("HateResentment"), P.HateResentment);
+		V.Field(TEXT("LegitimacyFounding"), P.LegitimacyFounding);
+		V.Field(TEXT("LegitimacyKin"), P.LegitimacyKin);
+		V.Field(TEXT("LegitimacyOther"), P.LegitimacyOther);
+		V.Field(TEXT("LegitimacyOracleFulfilled"), P.LegitimacyOracleFulfilled);
+		V.Field(TEXT("LegitimacyOracleExpired"), P.LegitimacyOracleExpired);
+		V.Field(TEXT("LegitimacyRitual"), P.LegitimacyRitual);
+		V.Field(TEXT("LegitimacyYearStep"), P.LegitimacyYearStep);
+		V.Field(TEXT("AcclaimCost"), P.AcclaimCost);
+		V.Field(TEXT("AcclaimLegitimacy"), P.AcclaimLegitimacy);
+		V.Field(TEXT("AcclaimRespect"), P.AcclaimRespect);
+		V.Field(TEXT("AcclaimAILegitimacyBelow"), P.AcclaimAILegitimacyBelow);
+	}
+
 	void Visit(FEraParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("EntryCount"), P.EntryCount);
@@ -788,6 +822,7 @@ namespace
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
 			MakeEntry<FAgingParams>(TEXT("Aging")),
 			MakeEntry<FEraParams>(TEXT("Era")),
+			MakeEntry<FAuthorityParams>(TEXT("Authority")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FDocumentParams>(TEXT("Documents")),
@@ -977,6 +1012,7 @@ XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FEraParams)
+XW_DEFINE_PARAMS(FAuthorityParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FDocumentParams)

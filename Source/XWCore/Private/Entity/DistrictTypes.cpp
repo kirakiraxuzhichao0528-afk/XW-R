@@ -25,6 +25,7 @@ const TCHAR* GetDistrictTypeName(EDistrictType Type)
 	case EDistrictType::Harbor:          return XWText::Ptr(TEXT("Enum.EDistrictType.Harbor"));
 	case EDistrictType::Workshop:        return XWText::Ptr(TEXT("Enum.EDistrictType.Workshop"));
 	case EDistrictType::Arena:           return XWText::Ptr(TEXT("Enum.EDistrictType.Arena"));
+	case EDistrictType::BardPlaza:       return XWText::Ptr(TEXT("Enum.EDistrictType.BardPlaza"));
 	default:                             return XWText::Ptr(TEXT("Enum.EDistrictType.Default"));
 	}
 }
@@ -50,6 +51,7 @@ const TCHAR* GetDistrictTypeId(EDistrictType Type)
 	case EDistrictType::Harbor:          return TEXT("Harbor");
 	case EDistrictType::Workshop:        return TEXT("Workshop");
 	case EDistrictType::Arena:           return TEXT("Arena");
+	case EDistrictType::BardPlaza:       return TEXT("BardPlaza");
 	default:                             return TEXT("Unknown");
 	}
 }
@@ -67,6 +69,7 @@ bool IsSpecialtyDistrict(EDistrictType Type)
 	case EDistrictType::Harbor:
 	case EDistrictType::Workshop:
 	case EDistrictType::Arena:
+	case EDistrictType::BardPlaza:
 		return true;
 	default:
 		return false;

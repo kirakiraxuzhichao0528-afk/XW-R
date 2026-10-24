@@ -42,6 +42,7 @@ SpecialistYield.Divinity,City,Flat
 Housing,City,Flat
 Serenity,City,Flat
 IdentityPerYear,City,Flat
+Acclaim,City,Flat
 GrowthFoodPct,City,Percent
 GrowthFoodKeepPct,City,Percent
 BorderCulturePct,City,Percent

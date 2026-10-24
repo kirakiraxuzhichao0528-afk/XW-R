@@ -44,3 +44,4 @@ MoltingPool,HolySite,,Yield.Divinity 2,,,120,1,,,Faith | Doctrine | Unlock.Blood
 # 第一版落地 L2a-5d（用户定）：市集（商会区远古，商旅之路；行会大厅以它为前置）、沙地斗场（角斗场古典，宴与竞技；心气要到 L7b，先只给安宁），数值占位
 Market,Commercial,,Yield.Gold 2 ; TradeRouteCapacity 1,1,Craft.Trade,80,1,,,Trade | Unlock.TradeRoad,,,,,
 SandArena,Arena,,Serenity 2 ; Yield.Culture 1,1,,150,1,,,Contest | Unlock.FeastAndGames,,,,,
+BardStage,BardPlaza,,Yield.Culture 2 ; Acclaim 3,1,,150,1,,,Culture | Unlock.EpicAndSong,,,,,

@@ -150,6 +150,7 @@ GameOver.CauseSlain,{Who}死在{Slayer}手里。
 GameOver.CauseOldAge,{Who}寿终。
 GameOver.CauseSacrifice,{Who}被献祭了。
 GameOver.CauseOther,{Who}死了。
+GameOver.CauseOverwork,{Who}积劳成疾，累死了。
 GameOver.Counts,晋升 {Promoted} 次 · 神迹通关 {Landmarks} 个 · 构筑神迹建成 {Wonders} 座
 GameOver.LastEvents,最后的大事
 GameOver.Load,读档
@@ -241,6 +242,14 @@ TopBar.ResearchStalled,{Tree}：{Node} · 没有进度
 TopBar.ResearchTurns,{Tree}：{Node} · {Turns} 回合
 TopBar.StarChart,星位图
 TopBar.Treasury,金币 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科技 {Science} · 文化 {Culture}
+TopBar.Energy,精力 内 {Admin} · 外 {Diplomacy} · 军 {Military} · 神 {Divine} · 劳累 {Strain}{Tier}
+TopBar.StrainTier1,（疲惫）
+TopBar.StrainTier2,（病）
+TopBar.StrainTier3,（命悬一线）
+TopBar.Prestige,名分 {Legitimacy} · 恩 {Grace} / 威 {Dread} / 恨 {Hate} · 传颂点数 {Acclaim}
+TopBar.OverdraftOn,透支：开
+TopBar.OverdraftOff,透支：关
+TopBar.AcclaimKing,传颂王
 TopBar.TurnEra,第 {Turn} 回合 · {Era}
 
 Viewpoint.CivWithGod,{Civ}（{God}）

@@ -2450,6 +2450,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	{
 		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
 		XWLoyalty::TickYearPressure(*this);  // 倒戈：驻军压服（畏惧在立场算忠诚之前写进去，1e-2c）
+		XWAuthority::TickYear(*this);        // 名分：本国人对王的尊敬或轻蔑（L3a-2；同样在立场算忠诚之前）
 		XWStances::TickYear(*this);          // 立场：信仰、认同、忠诚的漂移
 		XWSerenity::TickYear(*this);         // 民心：设施来源给市民喜悦、民心档对认同的加减（1e-1）
 		XWLoyalty::TickYearJudge(*this);     // 倒戈：邻国吸引、本国照料写进认同，再抵抗、投票、倒戈、散伙（1e-2）
@@ -2540,6 +2541,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	TickTreasuries();
 	XWImprove::TickTileWorks(*this);   // 修改良、砍伐的人离开那一格就放弃（L2a-5b）
 	XWErrands::TickTurn(*this);   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
+	XWAuthority::TickTurn(*this);   // 王：劳累与累死、精力补满、名分初值、传颂点数入账（第一版落地 L3a）
 
 	// ⑦ 🗑️ **「每回合恢复理性」这一步已摘除**（2026-09-19 语义反转）。
 	//

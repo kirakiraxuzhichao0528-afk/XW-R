@@ -98,6 +98,9 @@ enum class EAdjacencySource : uint8
 	/** ⏳ 矿场或采石场（改良设施在 M5.2） */
 	MineOrQuarry,
 
+	/** 邻接的角斗场（第一版落地 L3a-3：吟游者广场照文明6 剧院广场挨娱乐区 +2） */
+	ArenaDistrict,
+
 	Num
 };
 

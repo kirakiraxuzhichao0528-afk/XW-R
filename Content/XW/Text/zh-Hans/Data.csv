@@ -135,6 +135,7 @@ Buildings.TourneyGround.Name,比武场
 Buildings.GuildHall.Name,行会大厅
 Buildings.Market.Name,市集
 Buildings.SandArena.Name,沙地斗场
+Buildings.BardStage.Name,吟游诗台
 Buildings.Dockyard.Name,造船坞
 Buildings.ElderHall.Name,长老会堂
 Buildings.KingsTent.Name,王者大帐
@@ -931,6 +932,7 @@ ModifierEffects.SpecialistYield.Divinity.Name,每个专家的神性
 ModifierEffects.Housing.Name,住房
 ModifierEffects.Serenity.Name,安宁度
 ModifierEffects.IdentityPerYear.Name,城里的人对本国认同每年
+ModifierEffects.Acclaim.Name,传颂点数
 ModifierEffects.GrowthFoodPct.Name,人口增长所需食物
 ModifierEffects.GrowthFoodKeepPct.Name,长人后保留的食物
 ModifierEffects.BorderCulturePct.Name,城界扩张所需文化

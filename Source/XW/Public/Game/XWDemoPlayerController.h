@@ -12,6 +12,7 @@
 #include "UI/SXWBattleBar.h"
 #include "UI/SXWMapLabelLayer.h"
 #include "UI/SXWPersonPanel.h"
+#include "World/Commands.h"
 #include "UI/SXWCityPanel.h"
 #include "UI/SXWTopBar.h"
 #include "UI/SXWStarChart.h"
@@ -457,6 +458,8 @@ private:
 	TMap<FString, FString> NotifyPutOffKeys;
 	/** 对一件挡回合的事件点「先不管」：下 PutOff 指令（B-d） */
 	void PutOffEvent(const FString& PutOffKey);
+	/** 顶栏的王的指令（第一版落地 L3a）：透支开关（bFlag = 开）、传颂王 */
+	void IssueKingCommand(ECommandVerb Verb, bool bFlag);
 
 	// 星位图（A-9b）
 	TSharedPtr<SWidget> StarChartRoot;

@@ -34,3 +34,7 @@ GovernmentPlaza,AnyDistrict,,Culture,1,2
 CityCenter,River,,Food,1,1
 Arena,CityCenterDistrict,,Culture,1,1
 Arena,AnyDistrict,,Culture,1,2
+BardPlaza,Wonder,,Culture,2,1
+BardPlaza,AnyDistrict,,Culture,1,2
+BardPlaza,GovernmentPlazaDistrict,,Culture,1,1
+BardPlaza,ArenaDistrict,,Culture,2,1

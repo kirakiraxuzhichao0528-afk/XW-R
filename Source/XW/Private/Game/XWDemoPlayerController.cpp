@@ -461,6 +461,8 @@ void AXWDemoPlayerController::BuildGameHud()
 			.OnOpenOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
 			.OnOpenPolicy_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(0); } })
 			.OnOpenMethod_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(1); } })
+			.OnToggleOverdraft_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->IssueKingCommand(ECommandVerb::SetOverdraft, !WeakThis->TopBarData.bAllowOverdraft); } })
+			.OnAcclaimKing_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->IssueKingCommand(ECommandVerb::Acclaim, false); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
 
@@ -1385,6 +1387,24 @@ void AXWDemoPlayerController::PutOffEvent(const FString& PutOffKey)
 	CachedEventsAt = -1.0;
 	NotifyAt = -1.0;
 	TickNotifications();
+}
+
+void AXWDemoPlayerController::IssueKingCommand(ECommandVerb Verb, bool bFlag)
+{
+	// 顶栏的王的指令（第一版落地 L3a）：透支开关、传颂王；走指令层，进指令日志
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	if (!Civ.IsSet()) { return; }
+	FXWCommand C;
+	C.Verb = Verb;
+	C.Issuer = World->GetRulerOf(Civ);
+	C.Target = C.Issuer;
+	C.bFlag = bFlag;
+	const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
+	if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
+	TopBarAt = -1.0;
+	RefreshTopBar();
 }
 
 void AXWDemoPlayerController::PressTurnButton()

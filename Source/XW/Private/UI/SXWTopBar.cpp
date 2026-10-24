@@ -12,6 +12,8 @@
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Era.h"
+#include "World/Authority.h"
+#include "World/Commands.h"
 #include "Progress/ProgressTree.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
@@ -87,6 +89,30 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	Out.Oracle = XWOraclePanel::TopBarText(World, CivHandle);   // 玩家介入 D-6b
 	Out.Policy = XWPolicyPanel::TopBarText(World, CivHandle);   // 玩家介入 E-3b
 	Out.Method = XWPolicyPanel::MethodTopBarText(World, CivHandle);   // 玩家介入 E-3c
+
+	// 王的精力与威望（第一版落地 L3a）
+	if (const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist()))
+	{
+		static const TCHAR* TierKeys[] = { nullptr, TEXT("TopBar.StrainTier1"), TEXT("TopBar.StrainTier2"), TEXT("TopBar.StrainTier3") };   // 疲惫、病、累死档
+		const int32 Tier = FMath::Clamp(XWAuthority::GetStrainTier(*Hero), 0, 3);
+		Out.Energy = XWText::Fmt(TEXT("TopBar.Energy"),
+			TEXT("Admin"), XWText::Int(XWAuthority::GetLeft(World, EEnergyKind::Admin)), TEXT("Diplomacy"), XWText::Int(XWAuthority::GetLeft(World, EEnergyKind::Diplomacy)),
+			TEXT("Military"), XWText::Int(XWAuthority::GetLeft(World, EEnergyKind::Military)), TEXT("Divine"), XWText::Int(XWAuthority::GetLeft(World, EEnergyKind::Divine)),
+			TEXT("Strain"), XWText::Int(FMath::RoundToInt(Hero->Strain)), TEXT("Tier"), FText::FromString(Tier > 0 ? XWText::Str(TierKeys[Tier]) : FString()));
+	}
+	Out.bAllowOverdraft = World.Authority.bAllowOverdraft;
+	const FKingRegard Regard = XWAuthority::GetAverageRegard(World, CivHandle);
+	Out.Prestige = XWText::Fmt(TEXT("TopBar.Prestige"), TEXT("Legitimacy"), XWText::Int(FMath::RoundToInt(XWAuthority::GetLegitimacy(World, CivHandle))),
+		TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)), TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)), TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)),
+		TEXT("Acclaim"), XWText::Int(FMath::FloorToInt(XWAuthority::GetAcclaim(World, CivHandle))));
+	FXWCommand Acclaim;
+	Acclaim.Verb = ECommandVerb::Acclaim;
+	Acclaim.Issuer = World.GetRulerOf(CivHandle);
+	Acclaim.Target = Acclaim.Issuer;
+	Acclaim.Source = ECommandSource::Player;
+	const FCommandResult Check = XWCommand::Check(World, Acclaim);
+	Out.bCanAcclaimKing = Check.bOk;
+	Out.AcclaimReason = Check.bOk ? FString() : Check.Text;
 }
 
 // ---------------------------------------------------------------------------
@@ -98,6 +124,8 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 	OnOpenOracle = InArgs._OnOpenOracle;
 	OnOpenPolicy = InArgs._OnOpenPolicy;
 	OnOpenMethod = InArgs._OnOpenMethod;
+	OnToggleOverdraft = InArgs._OnToggleOverdraft;
+	OnAcclaimKing = InArgs._OnAcclaimKing;
 	TFunction<const FXWTopBarData*()> Get = DataGetter;
 	auto Text = [Get](TFunction<FString(const FXWTopBarData&)> F)
 	{
@@ -126,6 +154,32 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 18.0f, 0.0f)
 			[
 				SNew(STextBlock).Text(Text([](const FXWTopBarData& D) { return D.Treasury; })).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::Paper)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 6.0f, 0.0f)   // 王的精力（L3a-1）
+			[
+				SNew(STextBlock).Text(Text([](const FXWTopBarData& D) { return D.Energy; })).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::Paper)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 12.0f, 0.0f)
+			[
+				SNew(SXWButton)
+				.Kind(EXWButtonKind::Secondary)
+				.FontSize(EXWFontSize::Caption)
+				.Text(Text([](const FXWTopBarData& D) { return XWText::Str(D.bAllowOverdraft ? TEXT("TopBar.OverdraftOn") : TEXT("TopBar.OverdraftOff")); }))
+				.OnClicked_Lambda([this]() { OnToggleOverdraft.ExecuteIfBound(); })
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 6.0f, 0.0f)   // 名分、恩威恨、传颂点数（L3a-2、L3a-3）
+			[
+				SNew(STextBlock).Text(Text([](const FXWTopBarData& D) { return D.Prestige; })).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 18.0f, 0.0f)
+			[
+				SNew(SXWButton)
+				.Kind(EXWButtonKind::Secondary)
+				.FontSize(EXWFontSize::Caption)
+				.Text(XWText::Get(TEXT("TopBar.AcclaimKing")))
+				.IsEnabled_Lambda([Get]() { const FXWTopBarData* D = Get ? Get() : nullptr; return D && D->bCanAcclaimKing; })
+				.DisabledReason_Lambda([Get]() { const FXWTopBarData* D = Get ? Get() : nullptr; return FText::FromString(D ? D->AcclaimReason : FString()); })
+				.OnClicked_Lambda([this]() { OnAcclaimKing.ExecuteIfBound(); })
 			]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ ResearchButton(0) ]
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center) [ ResearchButton(1) ]

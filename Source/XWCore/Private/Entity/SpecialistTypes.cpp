@@ -27,6 +27,7 @@ const TCHAR* GetSpecialistName(EDistrictType District)
 	case EDistrictType::Harbor:         return XWText::Ptr(TEXT("Enum.Specialist.Harbor"));
 	case EDistrictType::Workshop:       return XWText::Ptr(TEXT("Enum.Specialist.Workshop"));
 	case EDistrictType::Arena:          return XWText::Ptr(TEXT("Enum.Specialist.Arena"));
+	case EDistrictType::BardPlaza:      return XWText::Ptr(TEXT("Enum.Specialist.BardPlaza"));
 	case EDistrictType::CityCenter:     return XWText::Ptr(TEXT("Enum.Specialist.CityCenter"));
 	case EDistrictType::Preserve:       return XWText::Ptr(TEXT("Enum.Specialist.Preserve"));
 

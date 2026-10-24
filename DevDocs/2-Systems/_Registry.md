@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Obedience](COURT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 保留 | 在跑 |
 | [BASE.Weights](COURT/权重与方针表.md) | 权重与方针表 | L1 |  | XWCore: World/AIRules | AIRules.csv<br>AI/Directions.csv<br>AI/MethodLeans.csv | 保留 | 在跑 |
-| [COURT.Authority](COURT/王的精力与威望.md) | 王的精力与威望 | L3 |  |  |  | 重做 | 未做 |
+| [COURT.Authority](COURT/王的精力与威望.md) | 王的精力与威望 | L3 |  | XWCore: World/Authority | EnergyKinds.csv<br>EnergyCosts.csv<br>Params.csv#Authority<br>Sequences.csv | 重做 | 部分 |
 | [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  |  |  | 重做 | 未做 |
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) | 玩家事件 | L5 |  | XWCore: World/PlayerEvents | PlayerEvents.csv | 重做 | 在跑 |
 | [LAND.Government](COURT/政体.md) | 政体 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Params.csv#Regime | 重做 | 部分 |

@@ -307,6 +307,35 @@ AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 �
 AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）
 AI,RuleAI,Yes,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
 Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几段，满了丢最旧的、第一段永远留（玩家介入 A-3e，占位）
+Authority,AttributeStep,25,精力：那一类看的四维每这么多点 +1（内政智力、外交敏捷、军事力量；第一版落地 L3a-1 用户定）
+Authority,AttributeBonusMax,2,精力：四维、神性给的加成最多几点
+Authority,DivinityHalf,0.5,精力：神事看持有的神性，到上限的这个比例 +1、满了 +2（用户定乙）
+Authority,DominantBonus,1,精力：主导功能所在那一类 +几（对应见 EnergyKinds.csv）
+Authority,OverdraftMax,2,精力：每类最多透支几点（顶栏打开「允许透支」才能透支）
+Authority,StrainPerOverdraft,10,透支：每透支 1 点劳累 +
+Authority,LifePerOverdraft,0.25,透支：每透支 1 点折寿几年
+Authority,StrainRecover,5,劳累：没透支的回合 −
+Authority,TiredStrain,30,劳累到这一档疲惫：每类精力上限 −1
+Authority,SickStrain,60,劳累到这一档病：每回合折寿 SickLifePerTurn 年
+Authority,DeadlyStrain,90,劳累到这一档：每回合有 OverworkDeathChance 的几率累死（灭亡结局，死因 Overwork）
+Authority,SickLifePerTurn,0.25,劳累病档：每回合折寿几年
+Authority,OverworkDeathChance,0.1,劳累累死档：每回合累死的几率
+Authority,GraceRespect,0.4,威望：恩 = 尊敬、好感、感恩按这三个权重加起来，和爱慕取大（L3a-2）
+Authority,GraceAffection,0.3,威望：恩里好感的权重
+Authority,GraceGratitude,0.3,威望：恩里感恩的权重
+Authority,DreadContempt,0.5,威望：威 = 畏惧 − 轻蔑 × 它
+Authority,HateResentment,0.5,威望：恨 = 仇恨和怨恨 × 它取大
+Authority,LegitimacyFounding,60,名分：开国（之前没人坐过这个位置；律令前的领头人也按它）
+Authority,LegitimacyKin,55,名分：血亲继位（上一位王是近亲）
+Authority,LegitimacyOther,35,名分：别人继位
+Authority,LegitimacyOracleFulfilled,10,名分：神谕办成 +
+Authority,LegitimacyOracleExpired,-10,名分：神谕到期没办（违背神谕）
+Authority,LegitimacyRitual,2,名分：献祭（祭祀本国的神）+
+Authority,LegitimacyYearStep,25,名分：每年名分离 50 每这么多点，本国人对王的尊敬（高于 50）或轻蔑（低于 50）+1
+Authority,AcclaimCost,50,传颂：一次花几点传颂点数（另花内政精力，见 EnergyCosts.csv；L3a-3）
+Authority,AcclaimLegitimacy,5,传颂王：名分 +
+Authority,AcclaimRespect,5,传颂某人：本国每个人对他尊敬 +
+Authority,AcclaimAILegitimacyBelow,80,传颂：AI 的王名分低于这个、点数够就自动传颂自己
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
 Aging,TurnsPerYear,4,几回合长一岁：一回合是一季的朝政，四季一岁（2026-10-24 用户定「三个时钟」；10-17 定的 2，原 10）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）

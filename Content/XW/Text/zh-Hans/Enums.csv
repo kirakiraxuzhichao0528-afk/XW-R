@@ -22,6 +22,7 @@ Enum.EAdjacencySource.GeothermalFissure,地热裂缝
 Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
 Enum.EAdjacencySource.HarborDistrict,港口
 Enum.EAdjacencySource.MineOrQuarry,矿井/采石场
+Enum.EAdjacencySource.ArenaDistrict,角斗场
 Enum.EAdjacencySource.Mountain,山脉
 Enum.EAdjacencySource.NaturalWonder,自然奇观
 Enum.EAdjacencySource.Rainforest,雨林
@@ -253,6 +254,12 @@ Enum.ECommandVerb.SendDelegation,派代表团
 Enum.ECommandVerb.SetDirection,定方针
 Enum.ECommandVerb.SetResearch,选研究
 Enum.ECommandVerb.SetStarDirection,定志向
+Enum.ECommandVerb.Acclaim,传颂
+Enum.ECommandVerb.SetOverdraft,允许透支
+Enum.EEnergyKind.Admin,内政
+Enum.EEnergyKind.Diplomacy,外交
+Enum.EEnergyKind.Military,军事
+Enum.EEnergyKind.Divine,神事
 Enum.ECommandVerb.SlotSkill,装术式
 Enum.ECommandVerb.Specialist,当专家
 Enum.ECommandVerb.Standby,待命
@@ -361,10 +368,12 @@ Enum.EDistrictType.Commercial,商会区
 Enum.EDistrictType.Harbor,灯塔港
 Enum.EDistrictType.Workshop,铸炉区
 Enum.EDistrictType.Arena,角斗场
+Enum.EDistrictType.BardPlaza,吟游者广场
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水手
 Enum.Specialist.Workshop,工匠
 Enum.Specialist.Arena,角斗士
+Enum.Specialist.BardPlaza,吟游诗人
 Enum.EBuildingPlacementResult.NeedsSystem,要等宗教体制 / 政体落地才能建
 Enum.EDistrictType.CityCenter,主堡
 Enum.EDistrictType.Default,未知区域

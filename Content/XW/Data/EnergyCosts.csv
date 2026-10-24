@@ -1,0 +1,24 @@
+﻿# 主角下哪些指令花精力（第一版落地 L3a-1，2026-10-25 用户定：现有王下的指令先花，L3b 敕令落地后按敕令加行、改行）。Verb 填指令的英文 Id，Kind 填精力的类（Admin 内政 / Diplomacy 外交 / Military 军事 / Divine 神事），Amount 点数
+# 只有主角下、来源是玩家或场景的才花；送礼只有王从国库拿奇珍（填了 Id）才花。不在表里的不花：选研究、剧情选择、先不管、答复条件、主角自己的个人指令、城里的经营
+Verb,Kind,Amount
+SetRegime,Admin,2
+ChooseMethod,Admin,1
+SetDirection,Admin,1
+SetStarDirection,Admin,1
+ArrangeMarriage,Admin,1
+ReplaceOfficer,Admin,1
+Gift,Admin,1
+Acclaim,Admin,1
+SendDelegation,Diplomacy,1
+ProposeDeal,Diplomacy,1
+AnswerDeal,Diplomacy,1
+Guard,Diplomacy,1
+LiftGuard,Diplomacy,1
+ProposePeace,Diplomacy,1
+AcceptPeace,Diplomacy,1
+RejectPeace,Diplomacy,1
+FormalWar,Military,2
+SurpriseWar,Military,2
+HolyWar,Military,2
+PacifyCity,Military,1
+Sacrifice,Divine,1

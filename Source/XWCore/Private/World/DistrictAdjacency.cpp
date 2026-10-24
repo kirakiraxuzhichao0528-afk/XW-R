@@ -30,6 +30,7 @@ const TCHAR* GetAdjacencySourceName(EAdjacencySource Source)
 	case EAdjacencySource::Wonder:                      return XWText::Ptr(TEXT("Enum.EAdjacencySource.Wonder"));
 	case EAdjacencySource::SeaResource:                 return XWText::Ptr(TEXT("Enum.EAdjacencySource.SeaResource"));
 	case EAdjacencySource::MineOrQuarry:                return XWText::Ptr(TEXT("Enum.EAdjacencySource.MineOrQuarry"));
+	case EAdjacencySource::ArenaDistrict:               return XWText::Ptr(TEXT("Enum.EAdjacencySource.ArenaDistrict"));
 	default:                                            return XWText::Ptr(TEXT("Enum.EAdjacencySource.Default"));
 	}
 }
@@ -55,26 +56,16 @@ const TCHAR* GetAdjacencySourceId(EAdjacencySource Value)
 	case EAdjacencySource::Wonder: return TEXT("Wonder");
 	case EAdjacencySource::SeaResource: return TEXT("SeaResource");
 	case EAdjacencySource::MineOrQuarry: return TEXT("MineOrQuarry");
+	case EAdjacencySource::ArenaDistrict: return TEXT("ArenaDistrict");
 	default: return TEXT("?");
 	}
 }
 
 bool IsAdjacencySourceImplemented(EAdjacencySource Source)
 {
-	switch (Source)
-	{
-	// ⏳ 这几种在当前地图里还不存在
-	//
-	// ⚠️ 2026-09-11 把**矿山/采石场**从这张表里挪走了 ——
-	//    ⭐ 它当初列在这里的理由是"当前地图里还不存在"，
-	//    ⚠️⚠️ 而那句话早就过期了：矿山与采石场一直在改良表里，
-	//       只是长跑里几乎没建成过（改良链断着，2026-09-11 才修好）。
-	//    ⭐ "没人建得出来"和"规则没实现"长得一模一样，这一条差点就这么留下去。
-	case EAdjacencySource::Wonder:
-		return false;
-	default:
-		return true;
-	}
+	// 全都接上了：最后一种「构筑神迹」第一版落地 L3a-3 接上（吟游者广场挨神迹 +2）。
+	// ⚠️ 2026-09-11 把矿山/采石场从「没实现」里挪走时的教训照旧：「没人建得出来」和「规则没实现」长得一模一样
+	return Source < EAdjacencySource::Num;
 }
 
 namespace XWAdjacency
@@ -223,6 +214,11 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 			}
 			break;
 
+		// 构筑神迹（第一版落地 L3a-3 接上：吟游者广场挨神迹 +2）：神迹那一格记在地图上
+		case EAdjacencySource::Wonder:
+			if (Map.HasConstructedWonder(Near)) { ++Count; }
+			break;
+
 		// 海洋资源（L2a-5a 接上：资源早就有了）：相邻的水格上有资源
 		case EAdjacencySource::SeaResource:
 			if (Tile.IsWater() && Tile.Resource.IsValid()) { ++Count; }
@@ -233,6 +229,7 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 		case EAdjacencySource::HarborDistrict:
 		case EAdjacencySource::WaterInfrastructureDistrict:
 		case EAdjacencySource::GovernmentPlazaDistrict:
+		case EAdjacencySource::ArenaDistrict:
 		{
 			const FDistrictHandle Handle = Districts.GetDistrictAt(Near);
 			const FDistrict* Neighbour = Districts.Find(Handle);
@@ -251,6 +248,9 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 				break;
 			case EAdjacencySource::GovernmentPlazaDistrict:
 				if (Neighbour->Type == EDistrictType::GovernmentPlaza) { ++Count; }
+				break;
+			case EAdjacencySource::ArenaDistrict:
+				if (Neighbour->Type == EDistrictType::Arena) { ++Count; }
 				break;
 			// ⚠️ 2026-09-26：港口、水渠 / 堤坝 / 运河这几种区域已删，
 			//    HarborDistrict / WaterInfrastructureDistrict 暂时数不到任何东西。

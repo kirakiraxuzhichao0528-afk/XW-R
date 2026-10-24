@@ -8,16 +8,16 @@
 
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
+| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 8 | 0 | — |
 | [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 2 | 4 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 32 | 3 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 33 | 3 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 19 | 0 | — |
 | [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 3 | 5 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 39 | 3 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 40 | 3 | — |
 | [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 32 | 0 | — |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 26 | 13 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 27 | 13 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
-| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 12 | 0 | — |
+| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 13 | 0 | — |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 33 | 7 |
 
 ## 交叉表
@@ -57,7 +57,8 @@
 | [BASE.Tastes](SOCIETY/爱好与需求.md) |  |  |  |  |  | 读 | 读写 | 读写 |  |  |  |
 | [BASE.Vision](NATIONS/视野与认知.md) |  |  |  |  |  |  |  |  |  |  | 例外 |
 | [BASE.World](WORLD/世界状态.md) |  | 旧 | 读·旧 | 读 | 旧 | 写 | 读写 | 读·旧 |  | 读 | 例外 |
-| [DRIVE.Commands](DRIVE/指令层.md) | 本身 |  | 读 |  | 旧 | 写 | 读写 |  |  |  | 旧 |
+| [COURT.Authority](COURT/王的精力与威望.md) | 读写 |  | 读 |  |  | 读 |  | 读写 |  | 读 |  |
+| [DRIVE.Commands](DRIVE/指令层.md) | 本身·读写 |  | 读 |  | 旧 | 写 | 读写 |  |  |  | 旧 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 读 | 旧 |  |  |  | 读 |  |  | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 |  | 读 | 读 |  | 读 | 读 | 旧 | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) |  |  |  |  | 旧 |  |  | 旧 | 读 |  |  |

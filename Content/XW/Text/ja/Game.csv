@@ -186,6 +186,7 @@ GameOver.CauseSlain,{Who}は{Slayer}の手にかかって死んだ。
 GameOver.CauseOldAge,{Who}は天寿を全うした。
 GameOver.CauseSacrifice,{Who}は生贄に捧げられた。
 GameOver.CauseOther,{Who}は死んだ。
+GameOver.CauseOverwork,{Who}は無理を重ねて倒れ、そのまま死んだ。
 GameOver.Counts,昇格 {Promoted} 回 · 神跡踏破 {Landmarks} 箇所 · 構築神跡 {Wonders} 基
 GameOver.LastEvents,最後の出来事
 GameOver.Load,ロード
@@ -246,6 +247,14 @@ TopBar.ResearchStalled,{Tree}：{Node} · 進展なし
 TopBar.ResearchTurns,{Tree}：{Node} · {Turns} ターン
 TopBar.StarChart,星位図
 TopBar.Treasury,金貨 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科学 {Science} · 文化 {Culture}
+TopBar.Energy,気力 内 {Admin} · 外 {Diplomacy} · 軍 {Military} · 神 {Divine} · 疲労 {Strain}{Tier}
+TopBar.StrainTier1,（疲弊）
+TopBar.StrainTier2,（病）
+TopBar.StrainTier3,（危篤）
+TopBar.Prestige,名分 {Legitimacy} · 恩 {Grace}／威 {Dread}／恨 {Hate} · 称揚点 {Acclaim}
+TopBar.OverdraftOn,無理：可
+TopBar.OverdraftOff,無理：不可
+TopBar.AcclaimKing,王を頌える
 TopBar.TurnEra,第 {Turn} ターン · {Era}
 # 体制変更（第 5 步 5b）
 Demo.RegimeSwapWhat,「{Name}」に替える

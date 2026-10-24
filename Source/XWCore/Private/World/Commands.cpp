@@ -183,6 +183,8 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::ConvertSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ConvertSite"));
 	case ECommandVerb::Gift:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Gift"));
 	case ECommandVerb::SetStarDirection:    return XWText::Ptr(TEXT("Enum.ECommandVerb.SetStarDirection"));
+	case ECommandVerb::Acclaim:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Acclaim"));
+	case ECommandVerb::SetOverdraft:        return XWText::Ptr(TEXT("Enum.ECommandVerb.SetOverdraft"));
 	default:                                return TEXT("?");
 	}
 }
@@ -260,6 +262,8 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::ConvertSite: return TEXT("ConvertSite");
 	case ECommandVerb::Gift: return TEXT("Gift");
 	case ECommandVerb::SetStarDirection: return TEXT("SetStarDirection");
+	case ECommandVerb::Acclaim: return TEXT("Acclaim");
+	case ECommandVerb::SetOverdraft: return TEXT("SetOverdraft");
 	default: return TEXT("?");
 	}
 }
@@ -752,6 +756,13 @@ namespace
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::CanConvert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::CanReplace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
+		case ECommandVerb::SetOverdraft:   // 允许透支（L3a-1）：只有主角
+			return C.Issuer == World.GetProtagonist() ? Ok() : Fail(TEXT("NotProtagonist"), XWText::Str(TEXT("Command.NotProtagonist")));
+		case ECommandVerb::Acclaim:   // 传颂（L3a-3）：点数够、传颂的是本国的人
+		{
+			FString Why;
+			return XWAuthority::CanAcclaim(World, CivOf(World, C), C.Target, &Why) ? Ok() : Fail(TEXT("CannotAcclaim"), Why);
+		}
 		case ECommandVerb::SetStarDirection:   // 定志向（L2a-4）：星座要在这片星河里
 		{
 			if (C.Slot < 0 || C.Slot >= (int32)EProgressTree::Num) { return Fail(TEXT("BadGalaxy"), XWText::Str(TEXT("Command.BadGalaxy"))); }
@@ -972,6 +983,11 @@ namespace
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::Convert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::Replace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
+		case ECommandVerb::SetOverdraft:   // 允许透支（L3a-1）
+			XWAuthority::SetAllowOverdraft(World, C.bFlag);
+			return Ok();
+		case ECommandVerb::Acclaim:   // 传颂（L3a-3）
+			return XWAuthority::Acclaim(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("CannotAcclaim"), XWText::Str(TEXT("Command.AcclaimNotOurs")));
 		case ECommandVerb::SetStarDirection:   // 定志向（L2a-4）
 			return XWStarDraw::SetDirection(World, CivOf(World, C), (EProgressTree)C.Slot, C.Id) ? Ok() : Fail(TEXT("BadConstellation"), XWText::Str(TEXT("Command.BadConstellation")));
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（2b）：算政治联姻
@@ -1288,12 +1304,30 @@ namespace
 	}
 }
 
+namespace
+{
+	struct FCommandGate { FCommandGateCheck Check = nullptr; FCommandGatePaid Paid = nullptr; };
+	TArray<FCommandGate>& Gates() { static TArray<FCommandGate> List; return List; }
+}
+
+void AddGate(FCommandGateCheck Check, FCommandGatePaid Paid)
+{
+	Gates().Add({ Check, Paid });
+}
+
 FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 {
 	if (Command.Verb >= ECommandVerb::Num) { return Fail(TEXT("BadVerb"), XWText::Str(TEXT("Command.BadVerb"))); }
 	const FCommandResult Permission = CheckPermission(World, Command);
 	if (!Permission.bOk) { return Permission; }
-	return CheckVerb(World, Command);
+	FCommandResult Result = CheckVerb(World, Command);
+	if (!Result.bOk) { return Result; }
+	for (const FCommandGate& G : Gates())   // 登记的关卡（王的精力，L3a-1）
+	{
+		FCommandResult Blocked;
+		if (G.Check && !G.Check(World, Command, Blocked)) { Blocked.bOk = false; return Blocked; }
+	}
+	return Result;
 }
 
 FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
@@ -1325,6 +1359,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 		}
 	}
 	if (Result.bOk) { Result = Execute(World, Command); }
+	if (Result.bOk) { for (const FCommandGate& G : Gates()) { if (G.Paid) { G.Paid(World, Command); } } }   // 关卡记账：扣王的精力（L3a-1）
 	// 排进去的那一项以前撤下过：接着它的进度造（玩家介入 A-8a；AI 不撤下，存档表是空的）
 	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueDistrict || Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder || Command.Verb == ECommandVerb::EnqueueRepair))
 	{

@@ -19,6 +19,7 @@ Enum.EAdjacencySource.GeothermalFissure,地熱の裂け目
 Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
 Enum.EAdjacencySource.HarborDistrict,港
 Enum.EAdjacencySource.MineOrQuarry,鉱山／採石場
+Enum.EAdjacencySource.ArenaDistrict,闘技場
 Enum.EAdjacencySource.Mountain,山
 Enum.EAdjacencySource.NaturalWonder,天然神跡
 Enum.EAdjacencySource.Rainforest,熱帯雨林
@@ -233,6 +234,12 @@ Enum.ECommandVerb.SendDelegation,使節団を送る
 Enum.ECommandVerb.SetDirection,方針を定める
 Enum.ECommandVerb.SetResearch,研究を選ぶ
 Enum.ECommandVerb.SetStarDirection,志向を定める
+Enum.ECommandVerb.Acclaim,頌える
+Enum.ECommandVerb.SetOverdraft,無理を許す
+Enum.EEnergyKind.Admin,内政
+Enum.EEnergyKind.Diplomacy,外交
+Enum.EEnergyKind.Military,軍事
+Enum.EEnergyKind.Divine,神事
 Enum.ECommandVerb.SlotSkill,術式を装着
 Enum.ECommandVerb.Specialist,専門家になる
 Enum.ECommandVerb.Standby,待機
@@ -331,10 +338,12 @@ Enum.EDistrictType.Commercial,商会区
 Enum.EDistrictType.Harbor,灯台港
 Enum.EDistrictType.Workshop,鋳炉区
 Enum.EDistrictType.Arena,闘技場
+Enum.EDistrictType.BardPlaza,吟遊詩人の広場
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水夫
 Enum.Specialist.Workshop,職人
 Enum.Specialist.Arena,剣闘士
+Enum.Specialist.BardPlaza,吟遊詩人
 Enum.EBuildingPlacementResult.NeedsSystem,宗教体制 / 政体の実装待ち
 Enum.EDistrictType.CityCenter,主城
 Enum.EDistrictType.Default,不明な区域

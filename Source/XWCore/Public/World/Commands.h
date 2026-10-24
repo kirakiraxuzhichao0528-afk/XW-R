@@ -122,6 +122,8 @@ enum class ECommandVerb : uint8
 	ConvertSite,     // 改建教义建筑：City（城里那栋别种教义的建筑改成国教现在教义的那一种，不花金币，`Church.SiteConvertTurns` 回合；城的指令，第 5 步 5j）
 	Gift,            // 送礼：Target（收礼的人）· Id（奇珍 Id，从国库扣一份，只有王）或 Item（自己身上带的；首都国库里的只有王）（个人的指令：送礼的人就是下令的人；补完 C3b-1）
 	SetStarDirection, // 定志向：Id（星座 Id）· Slot（星河，EProgressTree 的下标）；Id 空 = 取消这片星河的志向（文明的指令，王下；第一版落地 L2a-4）
+	Acclaim,         // 传颂：Target（王自己或本国的人）；花本国 `Authority.AcclaimCost` 点传颂点数，传颂王名分 +，传颂别人本国人对他尊敬 +（文明的指令，王下；第一版落地 L3a-3）
+	SetOverdraft,    // 允许透支：bFlag（true = 精力用完能硬撑，每类最多 `Authority.OverdraftMax` 点）；只有主角下（文明的指令；第一版落地 L3a-1，走指令层是为了进指令日志、重放一致）
 
 	Num
 };
@@ -168,6 +170,23 @@ struct FCommandResult
 	bool bOk = false;
 	FString Code;
 	FString Text;
+};
+
+namespace XWCommand
+{
+	/**
+	 * 指令的关卡（第一版落地 L3a-1）：别的系统登记两个钩子，指令层不回头调它们。
+	 * Check 在权限与动词都查过之后跑，返回 false 就拦下（填 OutFail）；Paid 在执行成功之后跑（王的精力从这里扣）
+	 */
+	using FCommandGateCheck = bool (*)(const FXWWorld& World, const FXWCommand& Command, FCommandResult& OutFail);
+	using FCommandGatePaid = void (*)(FXWWorld& World, const FXWCommand& Command);
+	XWCORE_API void AddGate(FCommandGateCheck Check, FCommandGatePaid Paid);
+}
+
+/** 在 .cpp 里用：`static FXWCommandGateRegistrar GReg(&Check, &Paid);` */
+struct XWCORE_API FXWCommandGateRegistrar
+{
+	FXWCommandGateRegistrar(XWCommand::FCommandGateCheck Check, XWCommand::FCommandGatePaid Paid) { XWCommand::AddGate(Check, Paid); }
 };
 
 /** 指令日志的一条 */

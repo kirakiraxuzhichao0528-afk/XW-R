@@ -333,6 +333,15 @@ struct FPerson
 	/** 主角：犹格析出的特质「门之钥」活化而成（玩家介入 C-1a）；`XWYogStart` 生成时打上。占犹格途径的准神名额，能力见 `World/ProtagonistAbilities.h` */
 	bool bProtagonist = false;
 
+	/**
+	 * 劳累 0~100（第一版落地 L3a-1）：主角透支精力攒的，没透支的回合慢慢退；到档就疲惫、病、可能累死（`World/Authority.h`）。
+	 * 记在人身上：以后门之钥能力的代价（健康变差）也写这里
+	 */
+	float Strain = 0.0f;
+
+	/** 折寿（年，L3a-1）：透支、病档永久减掉的寿命，`XWAging::GetLifespan` 减它 */
+	float LifespanLost = 0.0f;
+
 	/** 经历账本（玩家介入 A-3e）：只记账，规则不读，剧情的条件读。见 `Entity/ExperienceTypes.h`、`World/Experience.h` */
 	FExperienceLog Experiences;
 
@@ -794,6 +803,8 @@ struct FPerson
 		Ar << Person.BoundWonder;        // 天使绑的构筑神迹（第 6 步 6c）—— 126 → 127
 		Ar << Person.Mutation;           // 天使的异化（第 6 步 6d）—— 129 → 130
 		Ar << Person.MutationAffixes;
+		Ar << Person.Strain;             // 劳累、折寿（第一版落地 L3a-1）—— 142 → 143
+		Ar << Person.LifespanLost;
 		return Ar;
 	}
 };

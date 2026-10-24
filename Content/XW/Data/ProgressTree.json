@@ -929,7 +929,12 @@
 			"prerequisites": [
 				"Star.HearthOath"
 			],
-			"unlocks": []
+			"unlocks": [
+				{
+					"type": "Tag",
+					"id": "Unlock.EpicAndSong"
+				}
+			]
 		},
 		{
 			"id": "Star.FeastAndGames",

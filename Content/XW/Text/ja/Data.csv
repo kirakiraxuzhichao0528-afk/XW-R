@@ -132,6 +132,7 @@ Buildings.TourneyGround.Name,武闘場
 Buildings.GuildHall.Name,ギルドの大広間
 Buildings.Market.Name,市場
 Buildings.SandArena.Name,砂の闘技場
+Buildings.BardStage.Name,吟遊の舞台
 Buildings.Dockyard.Name,造船所
 Buildings.ElderHall.Name,長老会堂
 Buildings.KingsTent.Name,王者の大天幕
@@ -879,6 +880,7 @@ ModifierEffects.SpecialistYield.Divinity.Name,専門家ごとの神性
 ModifierEffects.Housing.Name,住宅
 ModifierEffects.Serenity.Name,安寧度
 ModifierEffects.IdentityPerYear.Name,都市の人の帰属意識（毎年）
+ModifierEffects.Acclaim.Name,称揚点
 ModifierEffects.GrowthFoodPct.Name,人口増加に必要な食料
 ModifierEffects.GrowthFoodKeepPct.Name,人口増加後に残る食料
 ModifierEffects.BorderCulturePct.Name,都市境界の拡張に必要な文化
