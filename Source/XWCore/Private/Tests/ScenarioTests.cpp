@@ -1274,10 +1274,15 @@ namespace XWScenario
 		else if (Check == TEXT("Net"))
 		{
 			// 关系网络里一条值（5c 教义）：{"Check":"Net","From":"甲","Kind":"Hatred","To":"乙","AtLeast":20,"AtMost":20}；
-			// 节点写人 Id、"Self"（心境）或 "God:0"（那个文明的主神）；写了 "RatioOf":{"From":..,"To":..} 就比这一条是那一条的几倍（Ratio）
+			// 节点写人 Id、"Self"（心境）、"Civ:0"（第几个文明，L1d）或 "God:0"（那个文明的主神）；写了 "RatioOf":{"From":..,"To":..} 就比这一条是那一条的几倍（Ratio）
 			auto Node = [&Run](const FString& Text)
 			{
 				if (Text == TEXT("Self")) { return FNetNode::MakeSelf(); }
+				if (Text.StartsWith(TEXT("Civ:")))
+				{
+					const int32 C = FCString::Atoi(*Text.RightChop(4));
+					return Run.CivList.IsValidIndex(C) ? FNetNode::Of(Run.CivList[C]) : FNetNode();
+				}
 				if (Text.StartsWith(TEXT("God:")))
 				{
 					const int32 C = FCString::Atoi(*Text.RightChop(4));
@@ -1599,6 +1604,60 @@ namespace XWScenario
 			{
 				const float* P = Run.Marks.Find(TEXT("#Doc") + Want);
 				if (!P || D->Parent != (int32)*P) { Run.Fail(Index, FString::Printf(TEXT("parent expected %s"), *Want)); }
+			}
+			return true;
+		}
+		else if (Do == TEXT("NetWrite") || Check == TEXT("NetLabel") || Do == TEXT("Count") || Check == TEXT("Count"))
+		{
+			// 关系网络任意两点（第一版落地 L1d）：点写人 Id、"Civ:0"（第几个文明）、"God:0"（那个文明的主神）
+			// {"Do":"NetWrite","From":"Civ:0","Kind":"Ally","To":"Civ:1","Value":1,"Expect":false}；{"Check":"NetLabel","From":"Civ:1","Kind":"Ally","To":"Civ:0","Has":true}
+			// {"Do":"Count","From":"甲","To":"乙","Counter":"Rescues","Delta":1,"Expect":false}；{"Check":"Count","From":"甲","To":"乙","Counter":"Rescues","Is":1}
+			auto Node = [&Run](const FString& Text)
+			{
+				if (Text.StartsWith(TEXT("Civ:")))
+				{
+					const int32 C = FCString::Atoi(*Text.RightChop(4));
+					return Run.CivList.IsValidIndex(C) ? FNetNode::Of(Run.CivList[C]) : FNetNode();
+				}
+				if (Text.StartsWith(TEXT("God:")))
+				{
+					const int32 C = FCString::Atoi(*Text.RightChop(4));
+					const FCivilization* FC = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+					return FC ? FNetNode::Of(FC->PrimaryGod) : FNetNode();
+				}
+				return FNetNode::Of(Run.Get(Text));
+			};
+			const FNetNode From = Node(S.GetStringField(TEXT("From"))), To = Node(S.GetStringField(TEXT("To")));
+			bool bExpect = true;
+			S.TryGetBoolField(TEXT("Expect"), bExpect);
+			if (Do == TEXT("NetWrite"))
+			{
+				const FName Kind(*S.GetStringField(TEXT("Kind")));
+				const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
+				const float Value = (float)S.GetNumberField(TEXT("Value"));
+				FString Why;
+				const bool bOk = Def && (Def->bLabel ? XWNetwork::SetLabel(Run.World, From, Kind, To, Value > 0.0f, TEXT("Scenario"), FNetNode(), &Why)
+					: XWNetwork::SetValue(Run.World, From, Kind, To, Value, TEXT("Scenario"), FNetNode(), &Why));
+				if (bOk != bExpect) { Run.Fail(Index, FString::Printf(TEXT("NetWrite %s expected %s: %s"), *Kind.ToString(), bExpect ? TEXT("ok") : TEXT("refused"), Def ? *Why : TEXT("unknown kind"))); }
+			}
+			else if (Check == TEXT("NetLabel"))
+			{
+				bool bHas = true;
+				S.TryGetBoolField(TEXT("Has"), bHas);
+				if (XWNetwork::HasLabel(Run.World, From, FName(*S.GetStringField(TEXT("Kind"))), To) != bHas) { Run.Fail(Index, FString::Printf(TEXT("label %s expected %d"), *S.GetStringField(TEXT("Kind")), bHas ? 1 : 0)); }
+			}
+			else if (Do == TEXT("Count"))
+			{
+				int32 Delta = 1;
+				S.TryGetNumberField(TEXT("Delta"), Delta);
+				const bool bOk = XWNetwork::AddCount(Run.World, From, To, FName(*S.GetStringField(TEXT("Counter"))), Delta);
+				if (bOk != bExpect) { Run.Fail(Index, FString::Printf(TEXT("Count %s expected %s"), *S.GetStringField(TEXT("Counter")), bExpect ? TEXT("ok") : TEXT("refused"))); }
+			}
+			else
+			{
+				const int32 Want = (int32)S.GetNumberField(TEXT("Is"));
+				const int32 Got = XWNetwork::GetCount(Run.World, From, To, FName(*S.GetStringField(TEXT("Counter"))));
+				if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("count %s expected %d, got %d"), *S.GetStringField(TEXT("Counter")), Want, Got)); }
 			}
 			return true;
 		}

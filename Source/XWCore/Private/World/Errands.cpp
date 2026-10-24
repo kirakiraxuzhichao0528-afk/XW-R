@@ -50,12 +50,12 @@ namespace
 		float Weights[(int32)EErrandGrade::Num] = {};
 	};
 
-	TArray<FErrandKindDef>& KindStorage() { static TArray<FErrandKindDef> T; return T; }
-	TArray<FRewardPoolRow>& PoolStorage() { static TArray<FRewardPoolRow> T; return T; }
-	bool& KindsLoaded() { static bool b = false; return b; }
-	bool& PoolsLoaded() { static bool b = false; return b; }
+	TArray<FErrandKindDef>& ErrandKindStorage() { static TArray<FErrandKindDef> T; return T; }
+	TArray<FRewardPoolRow>& ErrandPoolStorage() { static TArray<FRewardPoolRow> T; return T; }
+	bool& ErrandKindsLoaded() { static bool b = false; return b; }
+	bool& ErrandPoolsLoaded() { static bool b = false; return b; }
 
-	void LoadKinds(TArray<FString>& OutErrors)
+	void ErrandLoadKinds(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Secret"), TEXT("DefaultTurns"), TEXT("Attributes"), TEXT("Secrecy"), TEXT("RewardTags") };
 		FXWCsvTable T;
@@ -79,11 +79,11 @@ namespace
 			if (D.Attributes.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" needs at least one attribute")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
 		}
-		KindStorage() = MoveTemp(Out);
-		KindsLoaded() = true;
+		ErrandKindStorage() = MoveTemp(Out);
+		ErrandKindsLoaded() = true;
 	}
 
-	void LoadPools(TArray<FString>& OutErrors)
+	void ErrandLoadPools(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("Yield"), TEXT("Amount"),
 			TEXT("WeightCommon"), TEXT("WeightMedium"), TEXT("WeightHigh"), TEXT("WeightPerfect") };
@@ -106,41 +106,41 @@ namespace
 			if (D.Tags.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Tags")) + TEXT(" needs at least one tag")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
 		}
-		PoolStorage() = MoveTemp(Out);
-		PoolsLoaded() = true;
+		ErrandPoolStorage() = MoveTemp(Out);
+		ErrandPoolsLoaded() = true;
 	}
 
-	FXWDataTableRegistrar GErrandKindTable(TEXT("ErrandKinds"), [](TArray<FString>& OutErrors) { LoadKinds(OutErrors); });
-	FXWDataTableRegistrar GRewardPoolTable(TEXT("RewardPools"), [](TArray<FString>& OutErrors) { LoadPools(OutErrors); });
-	FXWTextRefreshRegistrar GErrandKindText([]() { for (FErrandKindDef& D : KindStorage()) { D.DisplayName = XWData::Text(TEXT("ErrandKinds"), D.Id.ToString(), TEXT("Name")); } });
+	FXWDataTableRegistrar GErrandKindTable(TEXT("ErrandKinds"), [](TArray<FString>& OutErrors) { ErrandLoadKinds(OutErrors); });
+	FXWDataTableRegistrar GRewardPoolTable(TEXT("RewardPools"), [](TArray<FString>& OutErrors) { ErrandLoadPools(OutErrors); });
+	FXWTextRefreshRegistrar GErrandKindText([]() { for (FErrandKindDef& D : ErrandKindStorage()) { D.DisplayName = XWData::Text(TEXT("ErrandKinds"), D.Id.ToString(), TEXT("Name")); } });
 
-	const FErrandParams& Params() { return XWParams::Get<FErrandParams>(); }
+	const FErrandParams& ErrandParams() { return XWParams::Get<FErrandParams>(); }
 
 	/** 第一次用时读表（同别的内容表） */
-	const TArray<FErrandKindDef>& Kinds()
+	const TArray<FErrandKindDef>& ErrandKinds()
 	{
-		if (!KindsLoaded()) { TArray<FString> Errors; LoadKinds(Errors); XWData::LogErrors(TEXT("ErrandKinds"), Errors); }
-		return KindStorage();
+		if (!ErrandKindsLoaded()) { TArray<FString> Errors; ErrandLoadKinds(Errors); XWData::LogErrors(TEXT("ErrandKinds"), Errors); }
+		return ErrandKindStorage();
 	}
 
-	const TArray<FRewardPoolRow>& Pools()
+	const TArray<FRewardPoolRow>& ErrandPools()
 	{
-		if (!PoolsLoaded()) { TArray<FString> Errors; LoadPools(Errors); XWData::LogErrors(TEXT("RewardPools"), Errors); }
-		return PoolStorage();
+		if (!ErrandPoolsLoaded()) { TArray<FString> Errors; ErrandLoadPools(Errors); XWData::LogErrors(TEXT("RewardPools"), Errors); }
+		return ErrandPoolStorage();
 	}
 
-	FErrand* FindMutable(FXWWorld& World, int32 Id)
+	FErrand* ErrandFindMutable(FXWWorld& World, int32 Id)
 	{
 		return World.Errands.List.FindByPredicate([Id](const FErrand& E) { return E.Id == Id; });
 	}
 
-	bool IsInActiveErrand(const FXWWorld& World, FPersonHandle Person)
+	bool ErrandIsBusy(const FXWWorld& World, FPersonHandle Person)
 	{
 		return World.Errands.List.ContainsByPredicate([Person](const FErrand& E)
 			{ return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)); });
 	}
 
-	float PersonPower(const FPerson& P, const FErrandKindDef& Kind)
+	float ErrandPersonPower(const FPerson& P, const FErrandKindDef& Kind)
 	{
 		float Sum = 0.0f;
 		for (EAttribute A : Kind.Attributes) { Sum += P.GetEffectiveAttribute(A); }
@@ -148,14 +148,14 @@ namespace
 	}
 
 	/** 小队里还活着的人（队长在前） */
-	void GetAlive(const FXWWorld& World, const FErrand& E, TArray<FPersonHandle>& Out)
+	void ErrandGetAlive(const FXWWorld& World, const FErrand& E, TArray<FPersonHandle>& Out)
 	{
 		Out.Reset();
 		if (World.GetEntities().FindPerson(E.Leader)) { Out.Add(E.Leader); }
 		for (FPersonHandle M : E.Members) { if (World.GetEntities().FindPerson(M)) { Out.Add(M); } }
 	}
 
-	void Note(FXWWorld& World, EWorldEventKind Kind, const FErrand& E, float Amount = 0.0f)
+	void ErrandNote(FXWWorld& World, EWorldEventKind Kind, const FErrand& E, float Amount = 0.0f)
 	{
 		FWorldEvent Ev;
 		Ev.Kind = Kind;
@@ -169,7 +169,7 @@ namespace
 	}
 
 	/** 结束：撤下小队的标签、组织断绝、剩下的授权退回、发「差事结束」 */
-	void Finish(FXWWorld& World, FErrand& E, EErrandStatus Status)
+	void ErrandFinish(FXWWorld& World, FErrand& E, EErrandStatus Status)
 	{
 		E.Status = Status;
 		E.EndTurn = World.GetCurrentTurn();
@@ -187,14 +187,14 @@ namespace
 			const FHolder From = E.Beneficiary.IsSet() ? E.Beneficiary : FHolder::Treasury(World.GetEntities().FindPerson(E.Leader)->Civilization);
 			if (Back > 0.0f) { XWHoldings::Transfer(World, Leader, From, EYieldType::Gold, Back, TEXT("ErrandRefund"), E.Leader); }
 		}
-		Note(World, EWorldEventKind::ErrandEnded, E, Status == EErrandStatus::Succeeded ? (float)E.Grade : -1.0f);
+		ErrandNote(World, EWorldEventKind::ErrandEnded, E, Status == EErrandStatus::Succeeded ? (float)E.Grade : -1.0f);
 	}
 
 	/** 办成：定评价、按标签抽奖、奖励进受益人的持有 */
-	void Succeed(FXWWorld& World, FErrand& E)
+	void ErrandSucceed(FXWWorld& World, FErrand& E)
 	{
 		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
-		const FErrandParams& P = Params();
+		const FErrandParams& P = ErrandParams();
 		bool bHurt = false;
 		auto Check = [&World, &bHurt](FPersonHandle H)
 		{
@@ -213,7 +213,7 @@ namespace
 		{
 			TArray<const FRewardPoolRow*> Rows;
 			float Sum = 0.0f;
-			for (const FRewardPoolRow& R : Pools())
+			for (const FRewardPoolRow& R : ErrandPools())
 			{
 				const float W = R.Weights[(int32)E.Grade];
 				if (W <= 0.0f || !R.Tags.ContainsByPredicate([Kind](FName T) { return Kind->RewardTags.Contains(T); })) { continue; }
@@ -233,19 +233,19 @@ namespace
 				}
 			}
 		}
-		Finish(World, E, EErrandStatus::Succeeded);
+		ErrandFinish(World, E, EErrandStatus::Succeeded);
 	}
 
-	void CheckDone(FXWWorld& World, FErrand& E)
+	void ErrandCheckDone(FXWWorld& World, FErrand& E)
 	{
 		if (E.Status != EErrandStatus::Active) { return; }
 		const int32 NewStage = FMath::Clamp(FMath::FloorToInt(E.Progress / 25.0f), 0, 3);
 		if (NewStage > E.Stage && E.Progress < 100.0f)
 		{
 			E.Stage = NewStage;
-			Note(World, EWorldEventKind::ErrandAdvanced, E, E.Progress);
+			ErrandNote(World, EWorldEventKind::ErrandAdvanced, E, E.Progress);
 		}
-		if (E.Progress >= 100.0f) { E.Progress = 100.0f; Succeed(World, E); }
+		if (E.Progress >= 100.0f) { E.Progress = 100.0f; ErrandSucceed(World, E); }
 	}
 }
 
@@ -253,7 +253,7 @@ namespace XWErrands
 {
 const FErrandKindDef* FindKind(FName Id)
 {
-	return Kinds().FindByPredicate([Id](const FErrandKindDef& D) { return D.Id == Id; });
+	return ErrandKinds().FindByPredicate([Id](const FErrandKindDef& D) { return D.Id == Id; });
 }
 
 const FErrand* Find(const FXWWorld& World, int32 Id)
@@ -268,14 +268,14 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	if (!Kind) { return Fail(TEXT("UnknownKind")); }
 	const FPerson* Leader = World.GetEntities().FindPerson(Order.Leader);
 	if (!Leader || Leader->IsMonster()) { return Fail(TEXT("NoLeader")); }
-	if (IsInActiveErrand(World, Order.Leader)) { return Fail(TEXT("LeaderBusy")); }
+	if (ErrandIsBusy(World, Order.Leader)) { return Fail(TEXT("LeaderBusy")); }
 	TArray<FPersonHandle> Members;
 	for (FPersonHandle M : Order.Members)
 	{
 		if (M == Order.Leader || Members.Contains(M)) { continue; }
 		const FPerson* P = World.GetEntities().FindPerson(M);
 		if (!P || P->IsMonster()) { return Fail(TEXT("NoMember")); }
-		if (IsInActiveErrand(World, M)) { return Fail(TEXT("MemberBusy")); }
+		if (ErrandIsBusy(World, M)) { return Fail(TEXT("MemberBusy")); }
 		Members.Add(M);
 	}
 	const FHolder GrantFrom = Order.GrantFrom.IsSet() ? Order.GrantFrom : FHolder::Treasury(Leader->Civilization);
@@ -311,43 +311,43 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 
 	const int32 Id = E.Id;
 	World.Errands.List.Add(MoveTemp(E));
-	Note(World, EWorldEventKind::ErrandStarted, World.Errands.List.Last());
+	ErrandNote(World, EWorldEventKind::ErrandStarted, World.Errands.List.Last());
 	return Id;
 }
 
 void AddProgress(FXWWorld& World, int32 Id, float Delta)
 {
-	FErrand* E = FindMutable(World, Id);
+	FErrand* E = ErrandFindMutable(World, Id);
 	if (!E || E->Status != EErrandStatus::Active) { return; }
 	E->Progress = FMath::Max(0.0f, E->Progress + Delta);
-	CheckDone(World, *E);
+	ErrandCheckDone(World, *E);
 }
 
 void AddClue(FXWWorld& World, int32 Id, FName Clue)
 {
-	FErrand* E = FindMutable(World, Id);
+	FErrand* E = ErrandFindMutable(World, Id);
 	if (E && E->Status == EErrandStatus::Active && !Clue.IsNone()) { E->Clues.AddUnique(Clue); }
 }
 
 void Abandon(FXWWorld& World, int32 Id)
 {
-	FErrand* E = FindMutable(World, Id);
-	if (E && E->Status == EErrandStatus::Active) { Finish(World, *E, EErrandStatus::Abandoned); }
+	FErrand* E = ErrandFindMutable(World, Id);
+	if (E && E->Status == EErrandStatus::Active) { ErrandFinish(World, *E, EErrandStatus::Abandoned); }
 }
 
 float GetProgressPerTurn(const FXWWorld& World, const FErrand& Errand)
 {
 	const FErrandKindDef* Kind = FindKind(Errand.Kind);
 	if (!Kind) { return 0.0f; }
-	const FErrandParams& P = Params();
+	const FErrandParams& P = ErrandParams();
 	TArray<FPersonHandle> Alive;
-	GetAlive(World, Errand, Alive);
+	ErrandGetAlive(World, Errand, Alive);
 	float Power = 0.0f;
 	for (int32 I = 0; I < Alive.Num(); ++I)
 	{
 		const FPerson* Who = World.GetEntities().FindPerson(Alive[I]);
 		if (!Who || Who->IsIncapacitated()) { continue; }
-		Power += PersonPower(*Who, *Kind) * (I == 0 && Alive[I] == Errand.Leader ? 1.0f : P.MemberShare);
+		Power += ErrandPersonPower(*Who, *Kind) * (I == 0 && Alive[I] == Errand.Leader ? 1.0f : P.MemberShare);
 	}
 	const float Base = 100.0f / Kind->DefaultTurns * Power / FMath::Max(1.0f, P.ReferencePower);
 	return XWModifiers::Apply(World, FModifierTarget::OfPerson(Errand.Leader), TEXT("ErrandProgress"), Base);
@@ -357,9 +357,9 @@ float GetExposureChance(const FXWWorld& World, const FErrand& Errand)
 {
 	const FErrandKindDef* Kind = FindKind(Errand.Kind);
 	if (!Kind || !Kind->bSecret) { return 0.0f; }
-	const FErrandParams& P = Params();
+	const FErrandParams& P = ErrandParams();
 	TArray<FPersonHandle> Alive;
-	GetAlive(World, Errand, Alive);
+	ErrandGetAlive(World, Errand, Alive);
 	const float Knowing = 1.0f + P.ExposurePerMember * FMath::Max(0, Alive.Num() - 1);
 	return FMath::Max(0.0f, P.ExposureBase * Knowing * (1.0f - FMath::Clamp(Kind->Secrecy, 0.0f, 100.0f) / 100.0f));
 }
@@ -376,8 +376,8 @@ void TickTurn(FXWWorld& World)
 		if (!World.GetEntities().FindPerson(E.Leader))
 		{
 			TArray<FPersonHandle> Alive;
-			GetAlive(World, E, Alive);
-			if (Alive.Num() == 0) { Finish(World, E, EErrandStatus::Failed); continue; }
+			ErrandGetAlive(World, E, Alive);
+			if (Alive.Num() == 0) { ErrandFinish(World, E, EErrandStatus::Failed); continue; }
 			E.Leader = Alive[0];
 			E.Members.Remove(Alive[0]);
 			XWNetwork::SetLabel(World, FNetNode::Of(E.Leader), LeaderKind, E.Organization, true, TEXT("ErrandLeaderChanged"));
@@ -389,12 +389,12 @@ void TickTurn(FXWWorld& World)
 		if (Chance > 0.0f && World.GetRandom(EXWRandom::Errands).FRandRange(0.0f, 100.0f) < Chance)
 		{
 			++E.Exposures;
-			Note(World, EWorldEventKind::ErrandExposed, E, (float)E.Exposures);
-			if (E.Exposures >= FMath::Max(1, Params().ExposureLimit)) { Finish(World, E, EErrandStatus::Failed); continue; }
+			ErrandNote(World, EWorldEventKind::ErrandExposed, E, (float)E.Exposures);
+			if (E.Exposures >= FMath::Max(1, ErrandParams().ExposureLimit)) { ErrandFinish(World, E, EErrandStatus::Failed); continue; }
 		}
 
-		CheckDone(World, E);
-		if (E.Status == EErrandStatus::Active && Turn >= E.Deadline) { Finish(World, E, EErrandStatus::Failed); }
+		ErrandCheckDone(World, E);
+		if (E.Status == EErrandStatus::Active && Turn >= E.Deadline) { ErrandFinish(World, E, EErrandStatus::Failed); }
 	}
 }
 

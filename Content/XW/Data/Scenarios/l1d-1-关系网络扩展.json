@@ -1,0 +1,204 @@
+{
+ "Name": "l1d-1 关系网络扩展（第一版落地 L1d）：同盟写一边两国都有（国与国对称）；神对国的不满能写（神可以对国）、神对人的不满、神选能写；结义写一边两人都有；宗藩、名分、宠臣、把柄能写；派系成员要对组织，对人写不进；登记过的计数能加、能读；没登记的计数写不进、读出来是 0；计数的主体对象种类不对也写不进",
+ "Systems": [
+  "BASE.Network"
+ ],
+ "Civs": 2,
+ "Peace": true,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    20,
+    10
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲臣",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "NetWrite",
+   "From": "Civ:0",
+   "Kind": "Ally",
+   "To": "Civ:1",
+   "Value": 1
+  },
+  {
+   "Check": "NetLabel",
+   "From": "Civ:1",
+   "Kind": "Ally",
+   "To": "Civ:0",
+   "Has": true
+  },
+  {
+   "Do": "NetWrite",
+   "From": "Civ:1",
+   "Kind": "VassalOf",
+   "To": "Civ:0",
+   "Value": 1
+  },
+  {
+   "Check": "NetLabel",
+   "From": "Civ:1",
+   "Kind": "VassalOf",
+   "To": "Civ:0",
+   "Has": true
+  },
+  {
+   "Check": "NetLabel",
+   "From": "Civ:0",
+   "Kind": "VassalOf",
+   "To": "Civ:1",
+   "Has": false
+  },
+  {
+   "Do": "NetWrite",
+   "From": "God:0",
+   "Kind": "DispleasureCiv",
+   "To": "Civ:1",
+   "Value": 40
+  },
+  {
+   "Check": "Net",
+   "From": "God:0",
+   "Kind": "DispleasureCiv",
+   "To": "Civ:1",
+   "AtLeast": 40,
+   "AtMost": 40
+  },
+  {
+   "Do": "NetWrite",
+   "From": "God:0",
+   "Kind": "Displeasure",
+   "To": "甲臣",
+   "Value": 30
+  },
+  {
+   "Do": "NetWrite",
+   "From": "God:0",
+   "Kind": "Chosen",
+   "To": "甲臣",
+   "Value": 1
+  },
+  {
+   "Check": "NetLabel",
+   "From": "God:0",
+   "Kind": "Chosen",
+   "To": "甲臣",
+   "Has": true
+  },
+  {
+   "Do": "NetWrite",
+   "From": "甲王",
+   "Kind": "SwornSibling",
+   "To": "甲臣",
+   "Value": 1
+  },
+  {
+   "Check": "NetLabel",
+   "From": "甲臣",
+   "Kind": "SwornSibling",
+   "To": "甲王",
+   "Has": true
+  },
+  {
+   "Do": "NetWrite",
+   "From": "甲王",
+   "Kind": "Favorite",
+   "To": "甲臣",
+   "Value": 1
+  },
+  {
+   "Do": "NetWrite",
+   "From": "甲臣",
+   "Kind": "Leverage",
+   "To": "乙王",
+   "Value": 1
+  },
+  {
+   "Do": "NetWrite",
+   "From": "甲王",
+   "Kind": "Legitimacy",
+   "To": "Civ:0",
+   "Value": 60
+  },
+  {
+   "Do": "NetWrite",
+   "From": "甲臣",
+   "Kind": "FactionMember",
+   "To": "甲王",
+   "Value": 1,
+   "Expect": false
+  },
+  {
+   "Do": "Count",
+   "From": "甲王",
+   "To": "甲臣",
+   "Counter": "Rescues",
+   "Delta": 2
+  },
+  {
+   "Check": "Count",
+   "From": "甲王",
+   "To": "甲臣",
+   "Counter": "Rescues",
+   "Is": 2
+  },
+  {
+   "Do": "Count",
+   "From": "甲王",
+   "To": "甲臣",
+   "Counter": "Bogus",
+   "Expect": false
+  },
+  {
+   "Check": "Count",
+   "From": "甲王",
+   "To": "甲臣",
+   "Counter": "Bogus",
+   "Is": 0
+  },
+  {
+   "Do": "Count",
+   "From": "甲王",
+   "To": "Civ:0",
+   "Counter": "Rescues",
+   "Expect": false
+  }
+ ]
+}

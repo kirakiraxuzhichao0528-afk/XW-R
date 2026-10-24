@@ -353,6 +353,7 @@
 | `Data/RegimeMethods.csv` | [LAND.Government](COURT/政体.md) |
 | `Data/RegimeOffices.csv` | [LAND.Government](COURT/政体.md) |
 | `Data/Regimes.csv` | [LAND.Government](COURT/政体.md) |
+| `Data/RelationCounters.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/RelationEvents.csv` | [BASE.Bonds](SOCIETY/人际.md) |
 | `Data/RelationKinds.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/Resources.csv` | [LAND.Resources](ECON/资源.md) |

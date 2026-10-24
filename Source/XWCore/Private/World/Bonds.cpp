@@ -178,6 +178,7 @@ namespace
 				{
 					if (ToKind != ENetNodeKind::Person) { OutErrors.Add(T.Where(Row, TEXT("To")) + TEXT(" counters are between people")); continue; }
 					R.Counter = FName(*Kind.Mid(6));
+					if (!XWNetwork::FindCounter(R.Counter)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" counter is not in RelationCounters.csv")); continue; }   // L1d
 				}
 				else
 				{

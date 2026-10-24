@@ -137,7 +137,7 @@ struct FRelationKindDef
 	ENetNodeKind Target = ENetNodeKind::Person;
 	/** 排他：同一时间只能对一个对象有（第一版都不排他） */
 	bool bExclusive = false;
-	/** 对称：写一边，两边都有（只给人对人的身份） */
+	/** 对称：写一边，两边都有（人对人、国与国的身份；国与国 L1d 放开） */
 	bool bSymmetric = false;
 	/** 对象死后保留（第一版全部保留，「记住所有」）；删除的处理以后接 */
 	bool bKeepOnDeath = true;
@@ -146,6 +146,16 @@ struct FRelationKindDef
 	/** 回落按哪个性格系数放慢（`EPersonalityTrait` 的下标；-1 = 不放慢）：回落比例除以主体的这个系数 */
 	int8 DecaySlowedBy = -1;
 	/** 显示名（文字表 `RelationKinds.<Id>.Name`） */
+	FString Name;
+};
+
+/** `RelationCounters.csv` 的一行（第一版落地 L1d）：关系上可以带的一种计数 */
+struct FRelationCounterDef
+{
+	FName Id;
+	ENetNodeKind Subject = ENetNodeKind::Person;
+	ENetNodeKind Target = ENetNodeKind::Person;
+	/** 显示名（文字表 `RelationCounters.<Id>.Name`） */
 	FString Name;
 };
 
@@ -353,6 +363,8 @@ namespace XWNetwork
 {
 	XWCORE_API const TArray<FRelationKindDef>& GetKinds();
 	XWCORE_API const FRelationKindDef* FindKind(FName Id);
+	/** 登记过的计数（`RelationCounters.csv`）；没登记的计数写不进去、读出来是 0，并记一条错 */
+	XWCORE_API const FRelationCounterDef* FindCounter(FName Id);
 	XWCORE_API const TCHAR* GetModuleId(ERelationModule Module);
 	XWCORE_API const TCHAR* GetNodeKindId(ENetNodeKind Kind);
 

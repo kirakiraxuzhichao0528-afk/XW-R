@@ -32,13 +32,13 @@ const TCHAR* GetWordingSourceId(EWordingSource Source)
 
 namespace
 {
-	FDocument* FindMutable(FXWWorld& World, int32 Id)
+	FDocument* DocFindMutable(FXWWorld& World, int32 Id)
 	{
 		return World.Documents.List.FindByPredicate([Id](const FDocument& D) { return D.Id == Id; });
 	}
 
 	/** 过了留存年限、没钉住的删掉（写新文书时顺手做；按写的先后，确定性） */
-	void Prune(FXWWorld& World)
+	void DocPrune(FXWWorld& World)
 	{
 		const int32 Years = FMath::Max(1, XWParams::Get<FDocumentParams>().KeepYears);
 		const int32 Cutoff = World.GetCurrentTurn() - Years * FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
@@ -46,7 +46,7 @@ namespace
 	}
 
 	/** 一条事实在这一层话里显示哪个值：说出口的话用说出口的；心声里瞒的、被改的用真实的，被骗的用他信的 */
-	void AddFactArg(const FDocFact& F, bool bInner, FFormatNamedArguments& Args)
+	void DocAddFactArg(const FDocFact& F, bool bInner, FFormatNamedArguments& Args)
 	{
 		const bool bTrue = bInner && F.Status != EFactStatus::Deceived;
 		const FName Id = bTrue ? F.TrueId : F.StatedId;
@@ -54,13 +54,13 @@ namespace
 		else { Args.Add(F.Key.ToString(), XWText::Num(bTrue ? F.TrueValue : F.StatedValue)); }
 	}
 
-	FString Render(const FXWWorld& World, const FDocument& Doc, const FDocText& Text, bool bInner)
+	FString DocRender(const FXWWorld& World, const FDocument& Doc, const FDocText& Text, bool bInner)
 	{
 		if (Text.Source == EWordingSource::Model) { return Text.ModelText; }
 		if (Text.Key.IsNone()) { return FString(); }
 		FFormatNamedArguments Args;
 		Args.Add(TEXT("Speaker"), FText::FromString(XWNetwork::GetNodeName(World, Doc.Speaker)));
-		for (const FDocFact& F : Doc.Facts) { AddFactArg(F, bInner, Args); }
+		for (const FDocFact& F : Doc.Facts) { DocAddFactArg(F, bInner, Args); }
 		for (const FDocArg& A : Text.Args)
 		{
 			switch (A.Kind)
@@ -79,7 +79,7 @@ namespace XWDocs
 {
 int32 Write(FXWWorld& World, FDocument&& Draft)
 {
-	Prune(World);
+	DocPrune(World);
 	Draft.Id = World.Documents.NextId++;
 	Draft.Turn = World.GetCurrentTurn();
 	const int32 Id = Draft.Id;
@@ -126,17 +126,17 @@ const FDocument* Find(const FXWWorld& World, int32 Id)
 
 void MarkSeen(FXWWorld& World, int32 Id, FNetNode Who)
 {
-	if (FDocument* D = FindMutable(World, Id)) { D->SeenBy.AddUnique(Who); }
+	if (FDocument* D = DocFindMutable(World, Id)) { D->SeenBy.AddUnique(Who); }
 }
 
 void SetPinned(FXWWorld& World, int32 Id, bool bPinned)
 {
-	if (FDocument* D = FindMutable(World, Id)) { D->bPinned = bPinned; }
+	if (FDocument* D = DocFindMutable(World, Id)) { D->bPinned = bPinned; }
 }
 
 void SetModelText(FXWWorld& World, int32 Id, bool bInner, const FString& Text)
 {
-	if (FDocument* D = FindMutable(World, Id))
+	if (FDocument* D = DocFindMutable(World, Id))
 	{
 		FDocText& T = bInner ? D->Inner : D->Said;
 		T.Source = EWordingSource::Model;
@@ -161,7 +161,7 @@ FName PickTemplateKey(const FDocument& Doc, const TCHAR* BaseKey)
 
 FString RenderSaid(const FXWWorld& World, const FDocument& Doc)
 {
-	return Render(World, Doc, Doc.Said, false);
+	return DocRender(World, Doc, Doc.Said, false);
 }
 
 FString RenderInner(const FXWWorld& World, const FDocument& Doc)
@@ -170,7 +170,7 @@ FString RenderInner(const FXWWorld& World, const FDocument& Doc)
 	{
 		if (const FDocument* Original = Find(World, Doc.Parent)) { return RenderInner(World, *Original); }
 	}
-	return Render(World, Doc, Doc.Inner, true);
+	return DocRender(World, Doc, Doc.Inner, true);
 }
 
 void Serialize(FArchive& Ar, FXWDocuments& Docs)

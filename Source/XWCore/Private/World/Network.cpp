@@ -19,6 +19,44 @@ namespace
 
 	TArray<FRelationKindDef>& NetKinds() { static TArray<FRelationKindDef> T; return T; }
 	bool& NetKindsLoaded() { static bool b = false; return b; }
+	TArray<FRelationCounterDef>& NetCounters() { static TArray<FRelationCounterDef> T; return T; }
+	bool& NetCountersLoaded() { static bool b = false; return b; }
+
+	/** 读 `RelationCounters.csv`（第一版落地 L1d）。名字在文字表 `RelationCounters.<Id>.Name` */
+	void LoadRelationCounters(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Subject"), TEXT("Target") };
+		FXWCsvTable T;
+		TArray<FRelationCounterDef> Out;
+		if (XWData::LoadCsv(TEXT("RelationCounters.csv"), Required, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FRelationCounterDef Def;
+				Def.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+				if (Def.Id.IsNone() || Out.ContainsByPredicate([&Def](const FRelationCounterDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *Def.Id.ToString())); continue; }
+				if (!XWData::ParseEnumCell(T, Row, TEXT("Subject"), &XWNetwork::GetNodeKindId, Def.Subject, OutErrors)) { continue; }
+				if (!XWData::ParseEnumCell(T, Row, TEXT("Target"), &XWNetwork::GetNodeKindId, Def.Target, OutErrors)) { continue; }
+				Def.Name = XWData::Text(TEXT("RelationCounters"), Def.Id.ToString(), TEXT("Name"), &OutErrors);
+				Out.Add(MoveTemp(Def));
+			}
+		}
+		NetCounters() = MoveTemp(Out);
+		NetCountersLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GRelationCounters(TEXT("RelationCounters"), [](TArray<FString>& OutErrors) { LoadRelationCounters(OutErrors); });
+	FXWTextRefreshRegistrar GRelationCounterText([]() { for (FRelationCounterDef& Def : NetCounters()) { Def.Name = XWData::Text(TEXT("RelationCounters"), Def.Id.ToString(), TEXT("Name")); } });
+
+	/** 计数登记过、主体与对象的种类对得上；不对就记一条错（每种只记一次） */
+	bool NetCounterOk(FNetNode Subject, FNetNode Target, FName Counter)
+	{
+		const FRelationCounterDef* Def = XWNetwork::FindCounter(Counter);
+		if (Def && Def->Subject == Subject.Kind && Def->Target == Target.Kind) { return true; }
+		static TSet<FName> Logged;
+		if (!Logged.Contains(Counter)) { Logged.Add(Counter); UE_LOG(LogTemp, Warning, TEXT("[XWNetwork] counter %s is not in RelationCounters.csv or its subject / target kind does not match"), *Counter.ToString()); }
+		return false;
+	}
 
 	/** 读 `RelationKinds.csv`（重做落地 1a）。名字在文字表 `RelationKinds.<Id>.Name` */
 	void LoadRelationKinds(TArray<FString>& OutErrors)
@@ -78,10 +116,10 @@ namespace
 				: Def.Module == ERelationModule::Asset ? ENetNodeKind::Organization : ENetNodeKind::Person;
 			if (Def.Module == ERelationModule::Interest ? (Def.Subject != ENetNodeKind::God && Def.Subject != ENetNodeKind::Person) : Def.Subject != WantSubject) { OutErrors.Add(T.Where(Row, TEXT("Subject")) + TEXT(" subject does not fit the module (Nation: Civilization; Divine: God; Interest: God or Person; Asset: Organization; others: Person)")); continue; }
 			// 神对人（3c-2a）：对象是人；兴趣：对象是兴趣、是数值
-			if (Def.Module == ERelationModule::Divine && !bPersonTarget) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Divine kinds target a Person")); continue; }
+			if (Def.Module == ERelationModule::Divine && !bPersonTarget && Def.Target != ENetNodeKind::Civilization) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Divine kinds target a Person or a Civilization")); continue; }   // 神对国：神的不满（L1d）
 			if (Def.Module == ERelationModule::Interest && (Def.bLabel || Def.Target != ENetNodeKind::Interest)) { OutErrors.Add(T.Where(Row) + TEXT(" Interest kinds are numbers toward an Interest")); continue; }
 			if ((Def.Module == ERelationModule::Mood) != (Def.Target == ENetNodeKind::Self)) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Mood kinds (and only they) target Self")); continue; }
-			if (Def.bSymmetric && !(Def.bLabel && bPersonTarget)) { OutErrors.Add(T.Where(Row, TEXT("Symmetric")) + TEXT(" only labels toward a Person can be symmetric")); continue; }
+			if (Def.bSymmetric && !(Def.bLabel && (bPersonTarget || Def.Module == ERelationModule::Nation))) { OutErrors.Add(T.Where(Row, TEXT("Symmetric")) + TEXT(" only labels between people or between civilizations can be symmetric")); continue; }   // 国与国：同盟（L1d）
 
 			Def.Name = XWData::Text(TEXT("RelationKinds"), Id, TEXT("Name"), &OutErrors);
 			Out.Add(MoveTemp(Def));
@@ -266,6 +304,12 @@ const FRelationKindDef* FindKind(FName Id)
 	return GetKinds().FindByPredicate([Id](const FRelationKindDef& K) { return K.Id == Id; });
 }
 
+const FRelationCounterDef* FindCounter(FName Id)
+{
+	if (!NetCountersLoaded()) { TArray<FString> Errors; LoadRelationCounters(Errors); XWData::LogErrors(TEXT("RelationCounters"), Errors); }
+	return NetCounters().FindByPredicate([Id](const FRelationCounterDef& C) { return C.Id == Id; });
+}
+
 const TCHAR* GetModuleId(ERelationModule Module)
 {
 	return (int32)Module < (int32)ERelationModule::Num ? NetModuleIds[(int32)Module] : TEXT("None");
@@ -299,6 +343,7 @@ bool Add(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float D
 bool AddCount(FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter, int32 Delta, int32 MergeTurns)
 {
 	if (!Subject.IsSet() || !Target.IsSet() || Subject == Target) { return false; }
+	if (!NetCounterOk(Subject, Target, Counter)) { return false; }
 	const int32 Turn = World.GetCurrentTurn();
 	FRelationTie& Tie = NetTouchTie(World, Subject, Target);
 	FRelationCounter* C = Tie.Counters.FindByPredicate([Counter](const FRelationCounter& X) { return X.Id == Counter; });
@@ -311,6 +356,7 @@ bool AddCount(FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter,
 
 int32 GetCount(const FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter)
 {
+	if (!Subject.IsSet() || !Target.IsSet() || !NetCounterOk(Subject, Target, Counter)) { return 0; }
 	const FRelationTie* Tie = FindTie(World, Subject, Target);
 	return Tie ? Tie->GetCount(Counter) : 0;
 }

@@ -1,0 +1,13 @@
+﻿# 关系网络的计数（第一版落地 L1d，2026-10-24 用户定）：每条关系上可以带几个计数（救过几次、一起打过几仗……），这里登记有哪些；没登记的计数写不进去、读出来是 0，会记一条错。名字在文字表 Data.csv，键 RelationCounters.<Id>.Name
+# Subject / Target：主体、对象是什么（Person / Civilization / God / Interest）
+Id,Subject,Target
+Rescues,Person,Person
+Battles,Person,Person
+WentTogether,Person,Person
+FavorOwed,Person,Person
+PromiseRest,Person,Person
+AffairFound,Person,Person
+Served,Person,God
+Proficiency,Person,Interest
+HeirYears,Person,Civilization
+ConsulYears,Person,Civilization

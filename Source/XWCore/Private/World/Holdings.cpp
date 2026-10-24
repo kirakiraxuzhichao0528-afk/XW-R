@@ -10,22 +10,22 @@
 namespace
 {
 	/** 人的神性不是钱包：读写他身上的当前神性，对账时当成外面 */
-	bool IsBodyDivinity(FHolder Holder, EYieldType Yield)
+	bool HoldIsBodyDivinity(FHolder Holder, EYieldType Yield)
 	{
 		return Holder.Kind == EHolderKind::Person && Yield == EYieldType::Divinity;
 	}
 
-	bool IsWallet(FHolder Holder, EYieldType Yield)
+	bool HoldIsWallet(FHolder Holder, EYieldType Yield)
 	{
-		return Holder.IsSet() && Holder.Kind != EHolderKind::World && !IsBodyDivinity(Holder, Yield);
+		return Holder.IsSet() && Holder.Kind != EHolderKind::World && !HoldIsBodyDivinity(Holder, Yield);
 	}
 
-	int32 YearOf(int32 Turn)
+	int32 HoldYearOf(int32 Turn)
 	{
 		return Turn / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
 	}
 
-	uint32 MergeKey(const FLedgerEntry& E)
+	uint32 HoldMergeKey(const FLedgerEntry& E)
 	{
 		uint32 H = HashCombine(::GetTypeHash(E.Year), GetTypeHash(E.From));
 		H = HashCombine(H, GetTypeHash(E.To));
@@ -35,21 +35,21 @@ namespace
 		return HashCombine(H, ::GetTypeHash(E.bSecret));
 	}
 
-	bool SameKey(const FLedgerEntry& A, const FLedgerEntry& B)
+	bool HoldSameKey(const FLedgerEntry& A, const FLedgerEntry& B)
 	{
 		return A.Year == B.Year && A.From == B.From && A.To == B.To && A.Yield == B.Yield
 			&& A.Reason == B.Reason && A.Agent == B.Agent && A.bSecret == B.bSecret;
 	}
 
-	void RebuildMergeIndex(FXWHoldings& H)
+	void HoldRebuildMergeIndex(FXWHoldings& H)
 	{
 		H.MergeIndex.Reset();
-		for (int32 I = 0; I < H.Entries.Num(); ++I) { H.MergeIndex.FindOrAdd(MergeKey(H.Entries[I])).Add(I); }
+		for (int32 I = 0; I < H.Entries.Num(); ++I) { H.MergeIndex.FindOrAdd(HoldMergeKey(H.Entries[I])).Add(I); }
 		H.bMergeIndexValid = true;
 	}
 
 	/** 超出 DetailYears 的细账并进按年合计（按发生顺序，确定性） */
-	void RollOldYears(FXWHoldings& H, int32 Year)
+	void HoldRollOldYears(FXWHoldings& H, int32 Year)
 	{
 		const int32 Keep = FMath::Max(1, XWParams::Get<FHoldingsParams>().DetailYears);
 		const int32 Oldest = Year - Keep + 1;
@@ -83,10 +83,10 @@ namespace
 		H.bMergeIndexValid = false;
 	}
 
-	void AddBalance(FXWWorld& World, FHolder Holder, EYieldType Yield, float Delta)
+	void HoldAddBalance(FXWWorld& World, FHolder Holder, EYieldType Yield, float Delta)
 	{
 		if (!Holder.IsSet() || Holder.Kind == EHolderKind::World) { return; }
-		if (IsBodyDivinity(Holder, Yield))
+		if (HoldIsBodyDivinity(Holder, Yield))
 		{
 			if (FPerson* P = World.GetEntities().FindPerson(Holder.AsPerson())) { P->BoundReason += Delta; }
 			return;
@@ -100,7 +100,7 @@ namespace XWHoldings
 float Get(const FXWWorld& World, FHolder Holder, EYieldType Yield)
 {
 	if (Yield == EYieldType::Num) { return 0.0f; }   // 不花钱的项目（CostYield = Num）
-	if (IsBodyDivinity(Holder, Yield))
+	if (HoldIsBodyDivinity(Holder, Yield))
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Holder.AsPerson());
 		return P ? P->GetHeldDivinity() : 0.0f;
@@ -122,17 +122,17 @@ void Transfer(FXWWorld& World, FHolder From, FHolder To, EYieldType Yield, float
 	if (Amount < 0.0f) { Swap(From, To); Amount = -Amount; }
 	if (Amount == 0.0f || From == To || !From.IsSet() || !To.IsSet() || Yield == EYieldType::Num) { return; }
 
-	AddBalance(World, From, Yield, -Amount);
-	AddBalance(World, To, Yield, Amount);
+	HoldAddBalance(World, From, Yield, -Amount);
+	HoldAddBalance(World, To, Yield, Amount);
 
 	FXWHoldings& H = World.Holdings;
-	const bool bFromWallet = IsWallet(From, Yield), bToWallet = IsWallet(To, Yield);
+	const bool bFromWallet = HoldIsWallet(From, Yield), bToWallet = HoldIsWallet(To, Yield);
 	if (bFromWallet && !bToWallet) { H.WalletOut.Add(Yield, Amount); }
 	if (!bFromWallet && bToWallet) { H.WalletIn.Add(Yield, Amount); }
 
 	const int32 Turn = World.GetCurrentTurn();
 	FLedgerEntry E;
-	E.Year = YearOf(Turn);
+	E.Year = HoldYearOf(Turn);
 	E.FirstTurn = Turn;
 	E.LastTurn = Turn;
 	E.From = From;
@@ -144,15 +144,15 @@ void Transfer(FXWWorld& World, FHolder From, FHolder To, EYieldType Yield, float
 	E.bSecret = bSecret;
 	E.Count = 1;
 
-	RollOldYears(H, E.Year);
-	if (!H.bMergeIndexValid) { RebuildMergeIndex(H); }
-	const uint32 Key = MergeKey(E);
+	HoldRollOldYears(H, E.Year);
+	if (!H.bMergeIndexValid) { HoldRebuildMergeIndex(H); }
+	const uint32 Key = HoldMergeKey(E);
 	if (const TArray<int32>* Candidates = H.MergeIndex.Find(Key))
 	{
 		for (int32 I : *Candidates)
 		{
 			FLedgerEntry& Old = H.Entries[I];
-			if (!SameKey(Old, E)) { continue; }
+			if (!HoldSameKey(Old, E)) { continue; }
 			Old.Amount += Amount;
 			Old.LastTurn = Turn;
 			++Old.Count;
