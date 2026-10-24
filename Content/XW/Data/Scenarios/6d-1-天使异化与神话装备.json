@@ -3,7 +3,7 @@
  "Systems": [
   "AGENT.Sequence",
   "AGENT.Equipment",
-  "OUTER.Wonders"
+  "LAND.Wonders"
  ],
  "Civs": 2,
  "CivGods": {
