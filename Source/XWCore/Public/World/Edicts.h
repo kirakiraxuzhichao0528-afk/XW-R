@@ -1,0 +1,290 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "Entity/CivilizationTypes.h"
+#include "Core/XWArchive.h"
+#include "World/Network.h"
+#include "World/Commands.h"
+
+class FXWWorld;
+
+/**
+ * 敕令（第一版落地 L3b，卡 `DevDocs/2-Systems/COURT/敕令.md`）：玩家（主角，犹格文明的王）对自己国家下的命令。
+ *
+ * - 敕令表 `Edicts.csv`：一道一行。包旧指令的（`Verb` 不空，如宣战、任免）玩家照旧下原指令，指令层的关卡先过一遍敕令的检查；
+ *   新敕令走动词 `IssueEdict`（Id = 敕令）
+ * - 检查：解锁（星）→ 冷却 → 金币 → 精力（`XWAuthority`）→ 过审 → 承办人听令（`XWObedience`）→ 结算
+ * - 结算：立刻（当场）或差事（`XWErrands`，差事结束时按评价结算）；博弈在 L7a
+ * - 只管玩家（来源玩家或场景）；基础敕令挂的星对所有文明都卡对应的动词（`GateAll`，用户定 N1 乙）
+ * - 过审按政体的审议（`Regimes.csv` 的 `Review`）：议事 / 投票 / 教会否决；被驳可以强行颁布（伤名分）
+ * - 年号、谋划、过审许诺也记在这里（存档一段）
+ */
+
+enum class EEdictClass : uint8 { Policy = 0, Appoint, Dispatch, Rescript, Reward, Rite, Foreign, Secret, Num };
+XWCORE_API const TCHAR* GetEdictClassId(EEdictClass Class);
+
+enum class EEdictSettle : uint8 { Instant = 0, Errand, Play, Num };
+XWCORE_API const TCHAR* GetEdictSettleId(EEdictSettle Settle);
+
+/** 下令时要填的对象 */
+enum class EEdictTarget : uint8 { None = 0, Person, City, Civ, PersonOrCiv, Num };
+XWCORE_API const TCHAR* GetEdictTargetId(EEdictTarget Target);
+
+/** 要不要过审：No 不过 · Yes 过 · HighOffice 对象有二级以上职位才过（处死，用户定乙） */
+enum class EEdictReview : uint8 { No = 0, Yes, HighOffice, Num };
+XWCORE_API const TCHAR* GetEdictReviewId(EEdictReview Review);
+
+/** 政体的审议（`Regimes.csv` 的 `Review` 列，政体维度「审议」） */
+enum class ERegimeReview : uint8 { None = 0, Council, Vote, ChurchVeto, Num };
+XWCORE_API const TCHAR* GetRegimeReviewId(ERegimeReview Review);
+
+/** 过审时玩家选的做法（`FXWCommand::Review`） */
+enum class EEdictReviewMode : uint8 { Normal = 0, Pressure, Force, Num };
+
+struct FEdictDef
+{
+	FName Id;
+	EEdictClass Class = EEdictClass::Reward;
+	/** 形态：Code 法典 · Intent 意图 · Quick 快速 */
+	FName Form;
+	EEdictSettle Settle = EEdictSettle::Instant;
+	/** 包的旧指令（`ECommandVerb::Num` = 新敕令，走 `IssueEdict`） */
+	ECommandVerb Verb = ECommandVerb::Num;
+	EEdictTarget Target = EEdictTarget::None;
+	EEdictReview Review = EEdictReview::No;
+	/** 利害：审的人的反对分（全体） */
+	float Stake = 0.0f;
+	/** 危险度（承办人听令时减） */
+	float Danger = 0.0f;
+	/** 国库花多少金币 */
+	float Gold = 0.0f;
+	/** 冷却（年；0 = 没有） */
+	float CooldownYears = 0.0f;
+	/** 差事种类（`ErrandKinds.csv`；差事结算的才填） */
+	FName ErrandKind;
+	/** 没点星时对所有文明都卡 `Verb`（基础敕令，用户定 N1 乙） */
+	bool bGateAll = false;
+	/** 还没做：去向的步号（L7a……）；空 = 这一步做了 */
+	FName Status;
+	FString DisplayName;
+};
+
+/** 一国的敕令状态 */
+struct FCivEdictState
+{
+	/** 每道敕令上一次下的回合（冷却） */
+	TMap<FName, int32> LastIssued;
+	/** 年号：文字表 `ReignNames.<Key>` 的键、起始回合 */
+	FName Reign;
+	int32 ReignStartTurn = 0;
+	/** 这一国用过几个年号（挑下一个） */
+	int32 ReignCount = 0;
+	/** 年号是给哪位王起的（王换人自动改元） */
+	FPersonHandle ReignKing;
+
+	friend FArchive& operator<<(FArchive& Ar, FCivEdictState& S)
+	{
+		XWArchive::SerializeSorted(Ar, S.LastIssued);
+		Ar << S.Reign << S.ReignStartTurn << S.ReignCount << S.ReignKing;
+		return Ar;
+	}
+};
+
+/** 过审时许下的一份赏赐：期限内赏了他就兑现，过期没赏就违约（L3b-5） */
+struct FEdictPromise
+{
+	FCivilizationHandle Civ;
+	FPersonHandle Person;
+	float Amount = 0.0f;
+	int32 Deadline = 0;
+	int32 Document = INDEX_NONE;
+
+	friend FArchive& operator<<(FArchive& Ar, FEdictPromise& P)
+	{
+		Ar << P.Civ << P.Person << P.Amount << P.Deadline << P.Document;
+		return Ar;
+	}
+};
+
+enum class ESchemeStatus : uint8 { Active = 0, Succeeded, Failed, Void, Abandoned, Num };
+
+/** 谋划（L3b-7）：玩家定一个大目标，敕令挂在它下面只做归类与记账 */
+struct FScheme
+{
+	int32 Id = INDEX_NONE;
+	FCivilizationHandle Civ;
+	/** 目标种类（`SchemeGoals.csv`） */
+	FName Goal;
+	/** 目标（人或国） */
+	FNetNode Target;
+	int32 StartTurn = 0;
+	int32 Deadline = 0;
+	ESchemeStatus Status = ESchemeStatus::Active;
+	int32 EndTurn = 0;
+	/** 开谋划时的快照：削弱比城数、栽培比序列（`ESequenceRank` 的下标）；换王比 StartKing */
+	int32 StartValue = 0;
+	FPersonHandle StartKing;
+	/** 挂在它下面下过几道敕令 */
+	int32 EdictCount = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FScheme& S)
+	{
+		uint8 Status = (uint8)S.Status;
+		Ar << S.Id << S.Civ << S.Goal << S.Target << S.StartTurn << S.Deadline << Status << S.EndTurn << S.StartValue << S.StartKing << S.EdictCount;
+		S.Status = (ESchemeStatus)Status;
+		return Ar;
+	}
+};
+
+/** 全部敕令状态（进存档） */
+struct FWorldEdicts
+{
+	TMap<FCivilizationHandle, FCivEdictState> Civs;
+	TArray<FEdictPromise> Promises;
+	TArray<FScheme> Schemes;
+	int32 NextScheme = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FWorldEdicts& E)
+	{
+		XWArchive::SerializeSorted(Ar, E.Civs);
+		Ar << E.Promises << E.Schemes << E.NextScheme;
+		return Ar;
+	}
+};
+
+/** 一个审的人怎么投 */
+struct FEdictVote
+{
+	FPersonHandle Person;
+	float Will = 0.0f;
+	bool bYes = false;
+};
+
+/** 过审的结果 */
+struct FEdictReviewResult
+{
+	ERegimeReview Kind = ERegimeReview::None;
+	TArray<FEdictVote> Votes;
+	int32 Yes = 0;
+	int32 No = 0;
+	/** 过了（王独断、没人审、过半赞成；教会否决 = 反对没过半） */
+	bool bPassed = true;
+	/** 强行颁布要掉几点名分 */
+	float ForcePenalty = 0.0f;
+};
+
+/** 参数（`Params.csv` 的 Edicts 段） */
+struct FEdictParams
+{
+	// --- 过审（L3b-2）---
+	float WillDread = 0.5f;
+	float WillLegitimacy = 0.3f;
+	float WillLoyalty = 0.2f;
+	float WillLoyaltyBase = 30.0f;
+	float WillFaith = 0.2f;
+	float WillFaithBase = 50.0f;
+	/** 他自己是对象且吃亏（被撤、被罚）的反对分；得利的人减这么多 */
+	float SelfStake = 30.0f;
+	/** 王握他的把柄 */
+	float WillLeverage = 20.0f;
+	/** 每欠他一次人情 */
+	float WillFavorOwed = 5.0f;
+	/** 许诺换票：这一票意愿 +；默认许多少金币；期限（回合） */
+	float WillPromise = 20.0f;
+	float PromiseGold = 30.0f;
+	int32 PromiseTurns = 4;
+	/** 施压：全体意愿 +；代价：审的人对王尊敬 −、怨恨 + */
+	float WillPressure = 10.0f;
+	float PressureRespect = 3.0f;
+	float PressureResentment = 2.0f;
+	/** 强行颁布伤名分：议事、投票、教会否决 */
+	float ForceCouncil = 3.0f;
+	float ForceVote = 8.0f;
+	float ForceVeto = 10.0f;
+	/** 强行颁布：投反对的人怨恨 + */
+	float ForceResentment = 5.0f;
+	/** 违约：信任 −、怨恨 +、名分 − */
+	float BrokenTrust = 10.0f;
+	float BrokenResentment = 10.0f;
+	float BrokenLegitimacy = 1.0f;
+	/** 兑现：感恩 + */
+	float KeptGratitude = 5.0f;
+
+	// --- 走样（L3b-1）---
+	/** 承办人卖不卖力：1 + (恩 − 恨) ÷ 它，夹在 Min ~ Max */
+	float EagerDivisor = 100.0f;
+	float EagerMin = 0.7f;
+	float EagerMax = 1.3f;
+
+	// --- 赏罚（L3b-3）---
+	float RewardSmall = 20.0f;
+	float RewardLarge = 60.0f;
+	/** 一国同时几个宠臣 */
+	int32 FavoriteMax = 1;
+	/** 宠臣办差事进度 +% */
+	float FavoriteProgressPct = 20.0f;
+	/** 同僚（本国二级职位的人）看在眼里：重赏、恩宠招嫉妒（对他怨恨 +）；贬斥、处死让他们怕王（畏惧 +） */
+	float RewardEnvy = 2.0f;
+	float FavorEnvy = 5.0f;
+	float DemoteFear = 3.0f;
+	float ExecuteFear = 10.0f;
+
+	// --- 年号（L3b-4）---
+	float ChangeEraLegitimacy = 5.0f;
+
+	// --- 谋划（L3b-7）---
+	/** 同时能开几个：没有政体或远古政体、古典政体；主角主教以上再 + */
+	int32 SchemesAncient = 1;
+	int32 SchemesClassical = 2;
+	int32 SchemesBishopBonus = 1;
+
+	// --- 密谕（L3b-6）---
+	/** 败露失败：目标对王仇恨 +、目标国关系值 −、本国二级职位的人对王尊敬 − */
+	float ExposedHatred = 20.0f;
+	float ExposedRelation = 20.0f;
+	float ExposedRespect = 3.0f;
+	/** 收买要授权多少金币 */
+	float BribeMinGold = 30.0f;
+	/** 历练：授权每这么多神性进度 +10% */
+	float TrainingDivinityStep = 10.0f;
+};
+
+namespace XWEdicts
+{
+	XWCORE_API const TArray<FEdictDef>& GetAll();
+	XWCORE_API const FEdictDef* Find(FName Id);
+	/** 包这条旧指令的敕令（没有返回空） */
+	XWCORE_API const FEdictDef* FindByVerb(ECommandVerb Verb);
+	/** 承办人听令时这道敕令的危险度（不是敕令返回 −1） */
+	XWCORE_API float GetDanger(FName Id);
+
+	/** 这国点亮了解锁这道敕令的星没有 */
+	XWCORE_API bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def);
+	/** 冷却还剩几回合（0 = 能下） */
+	XWCORE_API int32 GetCooldownLeft(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def);
+
+	/** 过审：谁审、每人怎么投、过没过（Command 带施压、许诺；Target 是对象） */
+	XWCORE_API FEdictReviewResult Review(const FXWWorld& World, FCivilizationHandle Civ, const FEdictDef& Def, const FXWCommand& Command);
+	/** 这道令要不要过审（处死看对象的职位） */
+	XWCORE_API bool NeedsReview(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command);
+
+	/** `IssueEdict` 的检查与执行（指令层调） */
+	XWCORE_API FCommandResult Check(const FXWWorld& World, const FXWCommand& Command);
+	XWCORE_API FCommandResult Execute(FXWWorld& World, const FXWCommand& Command);
+
+	/** 年号：现在叫什么、第几年（N 从 1 起） */
+	XWCORE_API FString GetReignText(const FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 谋划（L3b-7） */
+	XWCORE_API int32 GetSchemeLimit(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API int32 CountActiveSchemes(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API FCommandResult CheckOpenScheme(const FXWWorld& World, const FXWCommand& Command);
+	XWCORE_API int32 OpenScheme(FXWWorld& World, const FXWCommand& Command);
+	XWCORE_API bool CloseScheme(FXWWorld& World, FCivilizationHandle Civ, int32 Id);
+
+	/** 回合结束：许诺到期、谋划判定、年号（王换人自动改元） */
+	XWCORE_API void TickTurn(FXWWorld& World);
+}

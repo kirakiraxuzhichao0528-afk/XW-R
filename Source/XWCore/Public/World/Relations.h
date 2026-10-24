@@ -34,6 +34,8 @@ enum class EOpinionSource : uint8
 	LiberatedOurCity, // 解放了我的城（玩家介入 A-1）
 	Story,           // 剧情的后果「改关系值」（玩家介入 A-3g）
 	GiftedUs,        // 送过礼给我的头（补完 C3b-1）
+	Slandered,       // 散布谣言抹黑它（敕令「散布谣言」，第一版落地 L3b-6）：认识它的国家记在它身上
+	PlotExposed,     // 对我搞的阴谋败露了（敕令密谕泄露，L3b-6）
 
 	AtWar,           // 正在交战
 	Delegation,      // 在我这里有代表团

@@ -1,0 +1,49 @@
+﻿# 敕令（第一版落地 L3b，2026-10-25 用户定；卡 DevDocs/2-Systems/COURT/敕令.md）。一道一行；名字在文字表 Data.csv，键 Edicts.<Id>.Name。只给玩家（主角）下
+# Class：Policy 国策 · Appoint 任免 · Dispatch 差遣 · Rescript 朱批 · Reward 赏罚 · Rite 礼仪 · Foreign 对外 · Secret 密谕；Form：Code 法典 · Intent 意图 · Quick 快速；Settle：Instant 立刻 · Errand 差事 · Play 博弈（L7a）
+# Verb：包的旧指令（Commands.h ECommandVerb 的英文 Id；玩家照旧下原指令，指令层的关卡先过敕令的检查）；空 = 新敕令，走 IssueEdict。Target：None / Person / City / Civ / PersonOrCiv
+# Review：No 不过审 · Yes 过审 · HighOffice 对象有二级以上职位才过审（处死，用户定乙）。Stake 利害（审的人的反对分）；Danger 承办人听令时的危险度；Gold 国库花多少；CooldownYears 冷却（年）；ErrandKind 差事种类（ErrandKinds.csv）
+# GateAll：Yes = 没点解锁它的星，所有文明都不能下 Verb（基础敕令，用户定 N1 乙）；Status：空 = L3b 做了，填步号 = 还没做（去向），下令报「还没做」。解锁它的星在 ProgressTree.json（type Edict）
+# 精力花多少在 EnergyCosts.csv（新敕令一道一行，Verb 写 IssueEdict、Edict 写这里的 Id）
+Id,Class,Form,Settle,Verb,Target,Review,Stake,Danger,Gold,CooldownYears,ErrandKind,GateAll,Status
+Reward,Reward,Quick,Instant,,Person,No,0,0,0,0,,,
+GiftLuxury,Reward,Quick,Instant,Gift,Person,No,0,0,0,0,,,
+GrantAppeasement,Reward,Quick,Instant,,Person,No,0,0,0,0,,,
+Favor,Reward,Quick,Instant,,Person,No,0,0,0,0,,,
+Unfavor,Reward,Quick,Instant,,Person,No,0,0,0,0,,,
+Demote,Reward,Quick,Instant,,Person,No,0,0,0,0,,,
+Execute,Reward,Quick,Instant,,Person,HighOffice,10,0,0,0,,,
+ArrangeMarriage,Reward,Quick,Instant,ArrangeMarriage,Person,No,0,0,0,0,,,
+Appoint,Appoint,Quick,Instant,ReplaceOfficer,Person,Yes,10,0,0,0,,,
+Amnesty,Rite,Quick,Instant,,None,Yes,0,0,0,5,,,
+ChangeEra,Rite,Quick,Instant,,None,Yes,0,0,50,10,,,
+DeclareWar,Foreign,Intent,Instant,FormalWar,Civ,Yes,10,0,0,0,,Yes,
+SurpriseWar,Foreign,Intent,Instant,SurpriseWar,Civ,Yes,20,0,0,0,,Yes,
+HolyWar,Foreign,Intent,Instant,HolyWar,Civ,Yes,10,0,0,0,,Yes,
+MakePeace,Foreign,Intent,Instant,ProposePeace,Civ,Yes,0,0,0,0,,,
+Envoy,Foreign,Quick,Instant,SendDelegation,Civ,No,0,0,0,0,,Yes,
+Trade,Foreign,Quick,Instant,ProposeDeal,Civ,No,0,0,0,0,,Yes,
+Guard,Foreign,Quick,Instant,Guard,Civ,No,0,0,0,0,,Yes,
+LiftGuard,Foreign,Quick,Instant,LiftGuard,Civ,No,0,0,0,0,,Yes,
+Preach,Dispatch,Intent,Errand,,City,No,0,5,0,0,Preach,,
+Training,Dispatch,Intent,Errand,,None,No,0,5,0,0,Training,,
+Bribe,Secret,Intent,Errand,,Person,No,0,10,0,0,Bribe,,
+SowDiscord,Secret,Intent,Errand,,Person,No,0,15,0,0,SowDiscord,,
+Rumor,Secret,Intent,Errand,,PersonOrCiv,No,0,10,0,0,Rumor,,
+Incite,Secret,Intent,Errand,,City,No,0,20,0,0,Incite,,
+Scandal,Secret,Intent,Errand,,Person,No,0,10,0,0,Scandal,,
+# 还没做的：表里占一行写去向（星位图上已经挂着）
+Inspect,Dispatch,Intent,Errand,,City,No,0,0,0,0,Inspect,,L3d
+Watch,Secret,Intent,Errand,,Person,No,0,0,0,0,Watch,,L3d
+Enfeoff,Policy,Code,Instant,,Person,Yes,0,0,0,0,,,L3d
+Integrity,Policy,Code,Instant,,None,Yes,0,0,0,0,,,L4
+MarketTrade,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a
+Alliance,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a
+MarriageAlliance,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a
+Teach,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,L7a
+Pressure,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a
+SwornBrotherhood,Appoint,Quick,Instant,,Person,No,0,0,0,0,,,L6
+Honeytrap,Secret,Intent,Errand,,Person,No,0,0,0,0,,,L6
+Hostage,Secret,Intent,Errand,,Person,No,0,0,0,0,,,L6
+Assassinate,Secret,Intent,Errand,,Person,No,0,0,0,0,,,L7b
+WorshipYog,Rite,Quick,Instant,,None,No,0,0,0,0,,,L5b
+DeceiveOracle,Secret,Intent,Instant,,None,No,0,0,0,0,,,L5b

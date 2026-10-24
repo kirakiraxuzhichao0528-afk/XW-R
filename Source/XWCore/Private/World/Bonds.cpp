@@ -164,7 +164,8 @@ namespace
 				R.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
 				R.Event = T.Get(Row, EventCol).TrimStartAndEnd();
 				if (R.Id.IsNone() || R.Event.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id and Event")); continue; }
-				bool bKnownEvent = R.Event == TEXT("Death") || R.Event == TEXT("Sacrifice") || (R.Event.StartsWith(TEXT("Signal.")) && R.Event.Len() > 7);   // Signal.<信号名>（如 Signal.Born，重做落地 1e-3）
+				bool bKnownEvent = R.Event == TEXT("Death") || R.Event == TEXT("Sacrifice") || (R.Event.StartsWith(TEXT("Signal.")) && R.Event.Len() > 7)
+					|| (R.Event.StartsWith(TEXT("EdictDone.")) && R.Event.Len() > 10);   // 敕令 Id 的校验在敕令那边（人际不回头调敕令）   // Signal.<信号名>（如 Signal.Born，重做落地 1e-3）
 				for (int32 K = 0; !bKnownEvent && K < (int32)EWorldEventKind::Num; ++K) { bKnownEvent = R.Event == GetWorldEventKindId((EWorldEventKind)K); }
 				for (int32 K = 0; !bKnownEvent && K < (int32)EChronicleKind::Num; ++K) { bKnownEvent = R.Event == FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)K); }
 				if (!bKnownEvent) { OutErrors.Add(T.Where(Row, TEXT("Event")) + TEXT(" unknown event ") + R.Event); continue; }
@@ -666,6 +667,7 @@ namespace
 		Ctx.Count = Event.Count;
 		const FString Id = Event.Kind == EWorldEventKind::Chronicle
 			? FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)Event.ChronicleKind)
+			: Event.Kind == EWorldEventKind::EdictDone ? FString(TEXT("EdictDone.")) + Event.Id.ToString()   // 敕令办成按敕令分（第一版落地 L3b）
 			: FString(GetWorldEventKindId(Event.Kind));
 		ApplyEvent(World, Id, Ctx);
 	}

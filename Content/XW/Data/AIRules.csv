@@ -11,7 +11,7 @@ ResearchUnlock,Equipment,1,研究：解锁一种装备
 ResearchUnlock,Other,1,研究：解锁一条规则或能力
 ResearchUnlock,Unit,0,研究：本作没有可生产的单位
 ResearchUnlock,SkillGrade,2,研究：解锁一级术式研究品级（第一版落地 L2a）
-ResearchUnlock,Edict,0,研究：解锁一道敕令（敕令 L3b 才有，先不加分）
+ResearchUnlock,Edict,1,研究：解锁一道敕令（第一版落地 L3b：基础敕令挂的星对所有文明都卡宣战、遣使、交易、戒备，给一点分让 AI 会去点）
 ResearchEffect,Default,1,研究：星的一条效果（L2a-3；Key 可写效果 Id 单独定，L2a-4 选法重做时细调）
 ResearchBonus,FoundMoreCities,5,研究：「部族之法」解锁多建城，另加
 Threshold,PeaceWarWeariness,12,外交：本国厌战（本国的人悲痛 + 绝望的平均，重做落地 1g-2）到这条线就提议和、同意对方的议和。2026-10-18 用户定乙：开战与打仗本身只让绝望稳定在 10 左右，要阵亡多、悲痛上来才过线（打得惨才想停）
@@ -33,6 +33,7 @@ DistrictPriority,Commercial,3,同上（3d-6）
 DistrictPriority,Harbor,2,同上（3d-6）
 DistrictPriority,Arena,2,同上（角斗场，第一版落地 L2a-5d）
 DistrictPriority,BardPlaza,2,同上（吟游者广场，第一版落地 L3a-3）
+DistrictPriority,EnvoyQuarter,1,同上（使节区，第一版落地 L3b-8；AI 还不下敕令，先低）
 Threshold,RepairScore,10,城主：被破坏的改良排修复的分（不除花费，比别的都高）
 Threshold,WonderScore,1,城主：构筑神迹的基础分（÷ 生产力花费）
 Threshold,HousingTightWeight,2,城主：人口 ≥ 住房 − 1 时，每点住房值多少

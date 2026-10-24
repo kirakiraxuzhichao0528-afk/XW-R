@@ -236,6 +236,9 @@ Enum.ECommandVerb.SetResearch,研究を選ぶ
 Enum.ECommandVerb.SetStarDirection,志向を定める
 Enum.ECommandVerb.Acclaim,頌える
 Enum.ECommandVerb.SetOverdraft,無理を許す
+Enum.ECommandVerb.IssueEdict,勅令を下す
+Enum.ECommandVerb.OpenScheme,謀を立てる
+Enum.ECommandVerb.CloseScheme,謀を捨てる
 Enum.EEnergyKind.Admin,内政
 Enum.EEnergyKind.Diplomacy,外交
 Enum.EEnergyKind.Military,軍事
@@ -339,11 +342,13 @@ Enum.EDistrictType.Harbor,灯台港
 Enum.EDistrictType.Workshop,鋳炉区
 Enum.EDistrictType.Arena,闘技場
 Enum.EDistrictType.BardPlaza,吟遊詩人の広場
+Enum.EDistrictType.EnvoyQuarter,使節区
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水夫
 Enum.Specialist.Workshop,職人
 Enum.Specialist.Arena,剣闘士
 Enum.Specialist.BardPlaza,吟遊詩人
+Enum.Specialist.EnvoyQuarter,使節
 Enum.EBuildingPlacementResult.NeedsSystem,宗教体制 / 政体の実装待ち
 Enum.EDistrictType.CityCenter,主城
 Enum.EDistrictType.Default,不明な区域
@@ -553,6 +558,8 @@ Enum.EOpinionSource.MadePeace,こちらと和平した
 Enum.EOpinionSource.RejectedDemand,こちらの要求を断った
 Enum.EOpinionSource.Story,物語での出来事
 Enum.EOpinionSource.GiftedUs,贈り物をくれた
+Enum.EOpinionSource.Slandered,中傷された
+Enum.EOpinionSource.PlotExposed,陰謀の露見
 Enum.EOpinionSource.TookOurCities,こちらの都市を奪った
 Enum.EOpinionSource.TradeRoutes,交易路
 Enum.EOpinionSource.TradedWithUs,こちらと取引した
@@ -857,6 +864,13 @@ Enum.EWorldEventKind.ErrandStarted,任務開始
 Enum.EWorldEventKind.ErrandAdvanced,任務の進展
 Enum.EWorldEventKind.ErrandExposed,任務の露見
 Enum.EWorldEventKind.ErrandEnded,任務終了
+Enum.EWorldEventKind.EdictIssued,勅令が下った
+Enum.EWorldEventKind.EdictDone,勅令の成就
+Enum.EWorldEventKind.EdictDistorted,勅令の骨抜き
+Enum.EWorldEventKind.EdictRejected,勅令の却下
+Enum.EWorldEventKind.EdictForced,強行
+Enum.EWorldEventKind.EdictExposed,密命の露見
+Enum.EWorldEventKind.SchemeEnded,謀の終わり
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,不明
 Enum.EYieldType.Divinity,神性

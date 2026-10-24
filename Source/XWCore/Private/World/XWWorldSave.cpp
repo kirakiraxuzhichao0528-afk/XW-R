@@ -148,6 +148,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Era;
 	Mark(TEXT("Authority"));   // 王的精力、传颂点数（第一版落地 L3a）—— 142 → 143
 	Ar << Authority;
+	Mark(TEXT("Edicts"));   // 敕令（第一版落地 L3b）—— 143 → 144
+	Ar << Edicts;
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 

@@ -128,7 +128,7 @@ namespace XWObedience
 	XWCORE_API float GetDanger(ECommandVerb Verb);
 
 	/** 他听不听这道指令（只读） */
-	XWCORE_API FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb Verb);
+	XWCORE_API FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb Verb, float DangerOverride = -1.0f);   // DangerOverride ≥ 0：用它代替表里的危险度（敕令按敕令表，L3b）
 
 	/** 没照做的后果：主角对他的信任下降（事由 Disobeyed） */
 	XWCORE_API void NoteDisobeyed(FXWWorld& World, FPersonHandle Actor, const FObedienceVerdict& Verdict);

@@ -66,6 +66,8 @@ struct FErrandKindDef
 	float Secrecy = 0.0f;
 	/** 奖池标签：办成后从奖池里抽带这些标签之一的条目（`C0-12`） */
 	TArray<FName> RewardTags;
+	/** 要走路的（传教、出征，第一版落地 L3b-6）：规则兜底按外派工作带着走，进度不自己涨，办没办成由使用方 `Finish` */
+	bool bWalks = false;
 };
 
 /** 一桩差事。小队成员同时记在关系网络里（差事是一个组织，人对它有「差事成员」「差事队长」，`C0-13`） */
@@ -163,6 +165,10 @@ namespace XWErrands
 	XWCORE_API void AddClue(FXWWorld& World, int32 Id, FName Clue);
 	/** 放弃：剩下的授权退回 */
 	XWCORE_API void Abandon(FXWWorld& World, int32 Id);
+	/** 使用方结束（要走路的差事办没办成由使用方判，L3b-6）：bSucceeded 照常定评价、抽奖；否则算失败 */
+	XWCORE_API void Finish(FXWWorld& World, int32 Id, bool bSucceeded);
+	/** 这个人正在办的那桩差事（队长或队员；没有返回空） */
+	XWCORE_API const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person);
 
 	/** 每回合（各文明结算那一段）：进度、败露、到期 */
 	XWCORE_API void TickTurn(FXWWorld& World);

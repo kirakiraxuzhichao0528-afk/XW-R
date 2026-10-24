@@ -126,6 +126,29 @@ Command.OverdraftLimit,{Kind}精力已经透支到底了（每类最多透支 {M
 Command.NotProtagonist,只有主角能下这道令
 Command.AcclaimNotOurs,只能传颂本国的人
 Command.AcclaimNotEnough,传颂点数不够（有 {Have}，要 {Need}）
+Command.NoScheme,没有这个谋划，或者已经结束了
+Command.NoEdict,没有这道敕令（包旧指令的敕令直接下原指令）
+Command.EdictPending,这道敕令还没做（在 {Step}）
+Command.EdictLocked,还没点亮解锁这道敕令的星
+Command.EdictCooldown,这道敕令还在冷却（还要 {Turns} 回合）
+Command.EdictNoGold,国库的金币不够
+Command.EdictNoDivinity,国库的神性不够
+Command.EdictRejected,过审没过：赞成 {Yes}，反对 {No}（{Against}）；可以许诺换票、施压，或者强行颁布
+Command.EdictNoTarget,对象不对
+Command.EdictNotOurs,只能对本国的人下（不能是主角、王自己）
+Command.EdictNoAppeasement,首都国库里没有这件安抚物
+Command.EdictAlreadyFavorite,他已经是宠臣了
+Command.EdictFavoriteFull,宠臣已经满了，先撤掉一个
+Command.EdictNotFavorite,他不是宠臣
+Command.EdictNoOffice,他没有能撤的职位
+Command.EdictNoLeader,要挑一个本国成年的人承办（不能是主角）
+Command.EdictLeaderBusy,承办的人正在办别的差事
+Command.EdictLeaderNotOnMap,要走路的差事，承办的人得先站到地图上
+Command.EdictBadMember,小队里有人不能去（不是本国的人、在办别的差事，或者就是承办人）
+Command.EdictWontJoin,小队里有人和承办人结了仇，不肯同去
+Command.EdictBribeGold,收买至少要授权 {Gold} 金
+Command.EdictErrandFailed,差事没派出去
+Command.SchemesFull,能同时开的谋划已经满了
 Command.Unreachable,这回合走不到
 Command.Unreachable2,走不到
 

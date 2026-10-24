@@ -145,6 +145,14 @@
 				{
 					"type": "Wonder",
 					"id": "Pyramids"
+				},
+				{
+					"type": "Edict",
+					"id": "DeclareWar"
+				},
+				{
+					"type": "Edict",
+					"id": "SurpriseWar"
 				}
 			]
 		},
@@ -592,6 +600,22 @@
 				{
 					"type": "Wonder",
 					"id": "IshtarGate"
+				},
+				{
+					"type": "Edict",
+					"id": "Reward"
+				},
+				{
+					"type": "Edict",
+					"id": "GiftLuxury"
+				},
+				{
+					"type": "Edict",
+					"id": "Appoint"
+				},
+				{
+					"type": "Edict",
+					"id": "Demote"
 				}
 			]
 		},
@@ -607,8 +631,7 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "Inspect",
-					"pending": "L3b"
+					"id": "Inspect"
 				}
 			]
 		},
@@ -625,6 +648,10 @@
 				{
 					"type": "Tag",
 					"id": "Unlock.ThroneHall"
+				},
+				{
+					"type": "Edict",
+					"id": "Execute"
 				}
 			],
 			"boost": {
@@ -644,13 +671,11 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "Integrity",
-					"pending": "L3b"
+					"id": "Integrity"
 				},
 				{
 					"type": "Edict",
-					"id": "ChangeEra",
-					"pending": "L3b"
+					"id": "ChangeEra"
 				}
 			]
 		},
@@ -754,8 +779,19 @@
 				},
 				{
 					"type": "Edict",
-					"id": "MarketTrade",
-					"pending": "L3b"
+					"id": "MarketTrade"
+				},
+				{
+					"type": "Edict",
+					"id": "Envoy"
+				},
+				{
+					"type": "Edict",
+					"id": "Trade"
+				},
+				{
+					"type": "Edict",
+					"id": "MakePeace"
 				}
 			],
 			"boost": {
@@ -779,8 +815,15 @@
 				},
 				{
 					"type": "Edict",
-					"id": "Alliance",
-					"pending": "L3b"
+					"id": "Alliance"
+				},
+				{
+					"type": "Edict",
+					"id": "Guard"
+				},
+				{
+					"type": "Edict",
+					"id": "LiftGuard"
 				}
 			],
 			"boost": {
@@ -820,19 +863,20 @@
 			],
 			"unlocks": [
 				{
-					"type": "Edict",
-					"id": "MarriageAlliance",
-					"pending": "L3b"
+					"type": "Tag",
+					"id": "Unlock.EnvoyStaff"
 				},
 				{
 					"type": "Edict",
-					"id": "Teach",
-					"pending": "L3b"
+					"id": "MarriageAlliance"
 				},
 				{
 					"type": "Edict",
-					"id": "Pressure",
-					"pending": "L3b"
+					"id": "Teach"
+				},
+				{
+					"type": "Edict",
+					"id": "Pressure"
 				}
 			]
 		},
@@ -849,8 +893,7 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "Enfeoff",
-					"pending": "L3b"
+					"id": "Enfeoff"
 				}
 			]
 		},
@@ -866,18 +909,19 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "ArrangeMarriage",
-					"pending": "L3b"
+					"id": "ArrangeMarriage"
 				},
 				{
 					"type": "Edict",
-					"id": "Favor",
-					"pending": "L3b"
+					"id": "Favor"
 				},
 				{
 					"type": "Edict",
-					"id": "Amnesty",
-					"pending": "L3b"
+					"id": "Amnesty"
+				},
+				{
+					"type": "Edict",
+					"id": "Unfavor"
 				}
 			],
 			"boost": {
@@ -897,8 +941,7 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "Training",
-					"pending": "L3b"
+					"id": "Training"
 				}
 			]
 		},
@@ -915,8 +958,7 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "SwornBrotherhood",
-					"pending": "L3b"
+					"id": "SwornBrotherhood"
 				}
 			]
 		},
@@ -970,13 +1012,11 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "Watch",
-					"pending": "L3b"
+					"id": "Watch"
 				},
 				{
 					"type": "Edict",
-					"id": "Bribe",
-					"pending": "L3b"
+					"id": "Bribe"
 				}
 			]
 		},
@@ -992,18 +1032,15 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "SowDiscord",
-					"pending": "L3b"
+					"id": "SowDiscord"
 				},
 				{
 					"type": "Edict",
-					"id": "Rumor",
-					"pending": "L3b"
+					"id": "Rumor"
 				},
 				{
 					"type": "Edict",
-					"id": "Incite",
-					"pending": "L3b"
+					"id": "Incite"
 				}
 			]
 		},
@@ -1020,18 +1057,15 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "Honeytrap",
-					"pending": "L3b"
+					"id": "Honeytrap"
 				},
 				{
 					"type": "Edict",
-					"id": "Hostage",
-					"pending": "L3b"
+					"id": "Hostage"
 				},
 				{
 					"type": "Edict",
-					"id": "Scandal",
-					"pending": "L3b"
+					"id": "Scandal"
 				}
 			]
 		},
@@ -1048,8 +1082,7 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "Assassinate",
-					"pending": "L3b"
+					"id": "Assassinate"
 				}
 			]
 		},
@@ -1065,8 +1098,7 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "WorshipYog",
-					"pending": "L3b"
+					"id": "WorshipYog"
 				}
 			],
 			"boost": {
@@ -1087,6 +1119,10 @@
 				{
 					"type": "Other",
 					"id": "ConvertFaithless"
+				},
+				{
+					"type": "Edict",
+					"id": "Preach"
 				}
 			]
 		},
@@ -1112,6 +1148,10 @@
 				{
 					"type": "Wonder",
 					"id": "Etemenanki"
+				},
+				{
+					"type": "Edict",
+					"id": "HolyWar"
 				}
 			]
 		},
@@ -1159,8 +1199,7 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "DeceiveOracle",
-					"pending": "L3b"
+					"id": "DeceiveOracle"
 				}
 			]
 		},
@@ -1205,6 +1244,10 @@
 				{
 					"type": "Wonder",
 					"id": "OracleOfDelphi"
+				},
+				{
+					"type": "Edict",
+					"id": "GrantAppeasement"
 				}
 			]
 		},

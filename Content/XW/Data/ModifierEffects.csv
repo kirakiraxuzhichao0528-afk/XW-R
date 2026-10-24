@@ -43,6 +43,7 @@ Housing,City,Flat
 Serenity,City,Flat
 IdentityPerYear,City,Flat
 Acclaim,City,Flat
+EnvoyErrandPct,City,Flat
 GrowthFoodPct,City,Percent
 GrowthFoodKeepPct,City,Percent
 BorderCulturePct,City,Percent

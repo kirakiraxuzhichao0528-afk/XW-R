@@ -336,6 +336,49 @@ Authority,AcclaimCost,50,传颂：一次花几点传颂点数（另花内政精�
 Authority,AcclaimLegitimacy,5,传颂王：名分 +
 Authority,AcclaimRespect,5,传颂某人：本国每个人对他尊敬 +
 Authority,AcclaimAILegitimacyBelow,80,传颂：AI 的王名分低于这个、点数够就自动传颂自己
+Edicts,WillDread,0.5,过审：意愿 = 恩 + 它 × 威 − 恨 + …（第一版落地 L3b-2，占位）
+Edicts,WillLegitimacy,0.3,过审：意愿里 × (名分 − 50)
+Edicts,WillLoyalty,0.2,过审：意愿里 × (对王忠诚 − WillLoyaltyBase)（L3d 问题 4 定乙：过审和听令用同一套）
+Edicts,WillLoyaltyBase,30,过审：忠诚的基准
+Edicts,WillFaith,0.2,过审：意愿里 × (对本国主神信仰 − WillFaithBase)
+Edicts,WillFaithBase,50,过审：信仰的基准
+Edicts,SelfStake,30,过审：他自己是对象且吃亏（被撤、被罚）反对分 +，得利 −
+Edicts,WillLeverage,20,过审：王握着他的把柄，意愿 +
+Edicts,WillFavorOwed,5,过审：王每欠他一次人情，意愿 −
+Edicts,WillPromise,20,过审：许诺换票，这一票意愿 +
+Edicts,PromiseGold,30,过审：许诺换票默认许多少金币（期限内用「赏赐」给了就兑现）
+Edicts,PromiseTurns,4,过审：许诺的期限（回合）
+Edicts,WillPressure,10,过审：施压，全体意愿 +
+Edicts,PressureRespect,3,施压的代价：审的人对王尊敬 −
+Edicts,PressureResentment,2,施压的代价：审的人对王怨恨 +
+Edicts,ForceCouncil,3,强行颁布：议事政体被谏，名分 −（用户定问题 4 甲）
+Edicts,ForceVote,8,强行颁布：投票政体被驳，名分 −
+Edicts,ForceVeto,10,强行颁布：教会否决，名分 −
+Edicts,ForceResentment,5,强行颁布：投反对的人对王怨恨 +
+Edicts,BrokenTrust,10,许诺违约：他对王信任 −
+Edicts,BrokenResentment,10,许诺违约：他对王怨恨 +
+Edicts,BrokenLegitimacy,1,许诺违约：名分 −
+Edicts,KeptGratitude,5,许诺兑现：他对王感恩 +
+Edicts,EagerDivisor,100,走样：承办人卖不卖力 = 1 + (恩 − 恨) ÷ 它（L3b-1）
+Edicts,EagerMin,0.7,走样：卖力系数下限
+Edicts,EagerMax,1.3,走样：卖力系数上限
+Edicts,RewardSmall,20,赏赐金币：小赏几金（L3b-3）
+Edicts,RewardLarge,60,赏赐金币：重赏几金
+Edicts,FavoriteMax,1,恩宠：一国同时几个宠臣（占位）
+Edicts,FavoriteProgressPct,20,恩宠：宠臣办差事进度 +%
+Edicts,RewardEnvy,2,重赏：同僚（本国二级职位的人）对被赏的人怨恨 +（嫉妒）
+Edicts,FavorEnvy,5,恩宠：同僚对宠臣怨恨 +
+Edicts,DemoteFear,3,贬斥：同僚对王畏惧 +
+Edicts,ExecuteFear,10,处死：同僚与他城里的人对王畏惧 +（吊唁的人恨王走死亡通知，凶手 = 王）
+Edicts,ChangeEraLegitimacy,5,改元：名分 +（L3b-4）
+Edicts,SchemesAncient,1,谋划：没有政体或远古政体同时能开几个（L3b-7，占位，L3d 改成政体表的一列）
+Edicts,SchemesClassical,2,谋划：古典政体同时能开几个
+Edicts,SchemesBishopBonus,1,谋划：主角主教以上再 +
+Edicts,ExposedHatred,20,密谕泄露：目标对王仇恨 +（L3b-6）
+Edicts,ExposedRelation,20,密谕泄露：目标国对我们关系值 −；散布谣言抹黑一国时认识它的国家对它 − 一半
+Edicts,ExposedRespect,3,密谕泄露：本国二级职位的人对王尊敬 −
+Edicts,BribeMinGold,30,收买：至少授权多少金币
+Edicts,TrainingDivinityStep,10,历练：授权每这么多神性，进度 +10%
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
 Aging,TurnsPerYear,4,几回合长一岁：一回合是一季的朝政，四季一岁（2026-10-24 用户定「三个时钟」；10-17 定的 2，原 10）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）

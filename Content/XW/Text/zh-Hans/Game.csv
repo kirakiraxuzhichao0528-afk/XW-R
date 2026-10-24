@@ -250,6 +250,8 @@ TopBar.Prestige,名分 {Legitimacy} · 恩 {Grace} / 威 {Dread} / 恨 {Hate} ·
 TopBar.OverdraftOn,透支：开
 TopBar.OverdraftOff,透支：关
 TopBar.AcclaimKing,传颂王
+Edicts.ReignYear,{Reign}{Year}年
+Edicts.PromiseSaid,这一票投给王，事后有赏。
 TopBar.TurnEra,第 {Turn} 回合 · {Era}
 
 Viewpoint.CivWithGod,{Civ}（{God}）

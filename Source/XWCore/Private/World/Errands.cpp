@@ -57,7 +57,7 @@ namespace
 
 	void ErrandLoadKinds(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Secret"), TEXT("DefaultTurns"), TEXT("Attributes"), TEXT("Secrecy"), TEXT("RewardTags") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Secret"), TEXT("DefaultTurns"), TEXT("Attributes"), TEXT("Secrecy"), TEXT("RewardTags"), TEXT("Walks") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("ErrandKinds.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -75,6 +75,7 @@ namespace
 			XWData::ParseEnumList(T, Row, TEXT("Attributes"), &GetAttributeId, D.Attributes, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Secrecy")), D.Secrecy, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("RewardTags"), D.RewardTags);
+			XWData::ParseBoolCell(T, Row, C(TEXT("Walks")), D.bWalks, OutErrors);
 			if (D.DefaultTurns <= 0) { OutErrors.Add(T.Where(Row, TEXT("DefaultTurns")) + TEXT(" must be positive")); }
 			if (D.Attributes.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" needs at least one attribute")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
@@ -340,10 +341,23 @@ void Abandon(FXWWorld& World, int32 Id)
 	if (E && E->Status == EErrandStatus::Active) { ErrandFinish(World, *E, EErrandStatus::Abandoned); }
 }
 
+void Finish(FXWWorld& World, int32 Id, bool bSucceeded)
+{
+	FErrand* E = ErrandFindMutable(World, Id);
+	if (!E || E->Status != EErrandStatus::Active) { return; }
+	if (bSucceeded) { E->Progress = FMath::Max(E->Progress, 100.0f); ErrandSucceed(World, *E); }
+	else { ErrandFinish(World, *E, EErrandStatus::Failed); }
+}
+
+const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person)
+{
+	return World.Errands.List.FindByPredicate([Person](const FErrand& E) { return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)); });
+}
+
 float GetProgressPerTurn(const FXWWorld& World, const FErrand& Errand)
 {
 	const FErrandKindDef* Kind = FindKind(Errand.Kind);
-	if (!Kind) { return 0.0f; }
+	if (!Kind || Kind->bWalks) { return 0.0f; }   // 要走路的：进度不自己涨，使用方 Finish（L3b-6）
 	const FErrandParams& P = ErrandParams();
 	TArray<FPersonHandle> Alive;
 	ErrandGetAlive(World, Errand, Alive);

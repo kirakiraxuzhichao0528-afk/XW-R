@@ -60,6 +60,13 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::ErrandAdvanced:      return XWText::Ptr(TEXT("Enum.EWorldEventKind.ErrandAdvanced"));
 	case EWorldEventKind::ErrandExposed:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.ErrandExposed"));
 	case EWorldEventKind::ErrandEnded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.ErrandEnded"));
+	case EWorldEventKind::EdictIssued:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictIssued"));
+	case EWorldEventKind::EdictDone:           return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictDone"));
+	case EWorldEventKind::EdictDistorted:      return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictDistorted"));
+	case EWorldEventKind::EdictRejected:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictRejected"));
+	case EWorldEventKind::EdictForced:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictForced"));
+	case EWorldEventKind::EdictExposed:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.EdictExposed"));
+	case EWorldEventKind::SchemeEnded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.SchemeEnded"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
@@ -121,6 +128,13 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::ErrandAdvanced: return TEXT("ErrandAdvanced");
 	case EWorldEventKind::ErrandExposed: return TEXT("ErrandExposed");
 	case EWorldEventKind::ErrandEnded: return TEXT("ErrandEnded");
+	case EWorldEventKind::EdictIssued: return TEXT("EdictIssued");
+	case EWorldEventKind::EdictDone: return TEXT("EdictDone");
+	case EWorldEventKind::EdictDistorted: return TEXT("EdictDistorted");
+	case EWorldEventKind::EdictRejected: return TEXT("EdictRejected");
+	case EWorldEventKind::EdictForced: return TEXT("EdictForced");
+	case EWorldEventKind::EdictExposed: return TEXT("EdictExposed");
+	case EWorldEventKind::SchemeEnded: return TEXT("SchemeEnded");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");
 	case EWorldEventKind::Divorced: return TEXT("Divorced");

@@ -149,10 +149,10 @@ float GetDanger(ECommandVerb Verb)
 	return Danger ? *Danger : -1.0f;
 }
 
-FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb Verb)
+FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb Verb, float DangerOverride)
 {
 	FObedienceVerdict V;
-	V.Danger = GetDanger(Verb);
+	V.Danger = DangerOverride >= 0.0f ? DangerOverride : GetDanger(Verb);
 	const FPerson* P = World.GetEntities().FindPerson(Actor);
 	if (V.Danger < 0.0f || !P || P->bProtagonist || P->IsMonster() || !World.IsPlayerControlled(P->Civilization)) { V.Danger = FMath::Max(0.0f, V.Danger); return V; }
 

@@ -59,6 +59,7 @@
 #include "World/Treasure.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
+#include "World/Edicts.h"
 #include "Core/XWText.h"
 
 /** 英文 Id（日语版 T-1e）：指令日志 JSON、场景里写它 */
@@ -185,6 +186,9 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::SetStarDirection:    return XWText::Ptr(TEXT("Enum.ECommandVerb.SetStarDirection"));
 	case ECommandVerb::Acclaim:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Acclaim"));
 	case ECommandVerb::SetOverdraft:        return XWText::Ptr(TEXT("Enum.ECommandVerb.SetOverdraft"));
+	case ECommandVerb::IssueEdict:          return XWText::Ptr(TEXT("Enum.ECommandVerb.IssueEdict"));
+	case ECommandVerb::OpenScheme:          return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenScheme"));
+	case ECommandVerb::CloseScheme:         return XWText::Ptr(TEXT("Enum.ECommandVerb.CloseScheme"));
 	default:                                return TEXT("?");
 	}
 }
@@ -264,6 +268,9 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::SetStarDirection: return TEXT("SetStarDirection");
 	case ECommandVerb::Acclaim: return TEXT("Acclaim");
 	case ECommandVerb::SetOverdraft: return TEXT("SetOverdraft");
+	case ECommandVerb::IssueEdict: return TEXT("IssueEdict");
+	case ECommandVerb::OpenScheme: return TEXT("OpenScheme");
+	case ECommandVerb::CloseScheme: return TEXT("CloseScheme");
 	default: return TEXT("?");
 	}
 }
@@ -756,6 +763,13 @@ namespace
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::CanConvert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::CanReplace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
+		case ECommandVerb::IssueEdict: return XWEdicts::Check(World, C);   // 下敕令（L3b）
+		case ECommandVerb::OpenScheme: return XWEdicts::CheckOpenScheme(World, C);   // 开谋划（L3b-7）
+		case ECommandVerb::CloseScheme:
+		{
+			const FScheme* S = World.Edicts.Schemes.FindByPredicate([&](const FScheme& X) { return X.Id == C.Slot; });
+			return S && S->Status == ESchemeStatus::Active && S->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
+		}
 		case ECommandVerb::SetOverdraft:   // 允许透支（L3a-1）：只有主角
 			return C.Issuer == World.GetProtagonist() ? Ok() : Fail(TEXT("NotProtagonist"), XWText::Str(TEXT("Command.NotProtagonist")));
 		case ECommandVerb::Acclaim:   // 传颂（L3a-3）：点数够、传颂的是本国的人
@@ -983,6 +997,9 @@ namespace
 		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::Convert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::Replace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
+		case ECommandVerb::IssueEdict: return XWEdicts::Execute(World, C);   // 下敕令（L3b）
+		case ECommandVerb::OpenScheme: return XWEdicts::OpenScheme(World, C) != INDEX_NONE ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
+		case ECommandVerb::CloseScheme: return XWEdicts::CloseScheme(World, CivOf(World, C), C.Slot) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
 		case ECommandVerb::SetOverdraft:   // 允许透支（L3a-1）
 			XWAuthority::SetAllowOverdraft(World, C.bFlag);
 			return Ok();
@@ -1336,7 +1353,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	if (Result.bOk && Command.Source == ECommandSource::Player)   // 听令（重做落地 1e-3）：玩家给犹格文明的人下大事，他听不听
 	{
 		const FPersonHandle Actor = Command.Actor.IsSet() ? Command.Actor : Command.Issuer;
-		const FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb);
+		const FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, Command.Verb == ECommandVerb::IssueEdict ? XWEdicts::GetDanger(Command.Id) : -1.0f);   // 敕令的危险度读敕令表（L3b）
 		TArray<FBargainTerm> Terms;
 		FString BargainText;
 		if (Verdict.Answer == EObedience::Bargain && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))   // 讨价还价（1e-3b）：开条件，等「答复条件」
@@ -1458,6 +1475,14 @@ TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 		for (const FDealItem& D : *Side.Value) { A.Add(MakeShared<FJsonValueObject>(DealItemToJson(D))); }
 		O->SetArrayField(Side.Key, A);
 	}
+	if (C.Review != 0) { O->SetNumberField(TEXT("Review"), C.Review); }
+	if (C.Promises.Num() > 0)
+	{
+		TArray<TSharedPtr<FJsonValue>> A;
+		for (FPersonHandle P : C.Promises) { A.Add(MakeShared<FJsonValueString>(HandleText(P))); }
+		O->SetArrayField(TEXT("Promises"), A);
+	}
+	if (C.Scheme != INDEX_NONE) { O->SetNumberField(TEXT("Scheme"), C.Scheme); }
 	if (!C.Reason.IsEmpty()) { O->SetStringField(TEXT("Reason"), C.Reason); }
 	return O;
 }
@@ -1524,6 +1549,17 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 			Side.Value->Add(MoveTemp(D));
 		}
 	}
+	if (O->TryGetNumberField(TEXT("Review"), Number)) { Out.Review = (uint8)FMath::Clamp((int32)Number, 0, 2); }
+	if (O->TryGetArrayField(TEXT("Promises"), A))
+	{
+		for (const TSharedPtr<FJsonValue>& V : *A)
+		{
+			FPersonHandle P;
+			if (!ParsePerson(World, V->AsString(), P)) { OutError = TEXT("unknown person in Promises: ") + V->AsString(); return false; }
+			Out.Promises.Add(P);
+		}
+	}
+	if (O->TryGetNumberField(TEXT("Scheme"), Number)) { Out.Scheme = (int32)Number; }
 	O->TryGetStringField(TEXT("Reason"), Out.Reason);
 	return true;
 }

@@ -123,6 +123,29 @@ Command.OverdraftLimit,{Kind}の気力はもう限界まで無理をした（各
 Command.NotProtagonist,これは主人公だけが下せる
 Command.AcclaimNotOurs,頌えられるのは自国の者だけ
 Command.AcclaimNotEnough,称揚点が足りない（{Have}／必要 {Need}）
+Command.NoScheme,その謀はない、またはもう終わった
+Command.NoEdict,その勅令はない（元の命令を包む勅令は元の命令で下す）
+Command.EdictPending,この勅令はまだない（{Step} で作る）
+Command.EdictLocked,この勅令を開く星がまだ灯っていない
+Command.EdictCooldown,この勅令はまだ下せない（あと {Turns} ターン）
+Command.EdictNoGold,国庫の金貨が足りない
+Command.EdictNoDivinity,国庫の神性が足りない
+Command.EdictRejected,審議で却下：賛成 {Yes}、反対 {No}（{Against}）。約束で票を買う、圧力をかける、強行するのいずれか
+Command.EdictNoTarget,対象が正しくない
+Command.EdictNotOurs,自国の者にしか下せない（主人公と王自身は除く）
+Command.EdictNoAppeasement,首都の国庫にその鎮め物がない
+Command.EdictAlreadyFavorite,彼はすでに寵臣だ
+Command.EdictFavoriteFull,寵臣はもういっぱいだ。先に一人外す
+Command.EdictNotFavorite,彼は寵臣ではない
+Command.EdictNoOffice,彼には外せる職がない
+Command.EdictNoLeader,自国の成人を一人選んで任せる（主人公は除く）
+Command.EdictLeaderBusy,任せる者は別の用で手がふさがっている
+Command.EdictLeaderNotOnMap,歩いて行う用なので、任せる者はまず地図に出ていること
+Command.EdictBadMember,隊に行けない者がいる（自国の者でない、別の用がある、または任せる者本人）
+Command.EdictWontJoin,隊に任せる者と仇敵の者がいて、同行を拒む
+Command.EdictBribeGold,買収には少なくとも {Gold} 金を託す
+Command.EdictErrandFailed,用を出せなかった
+Command.SchemesFull,同時に立てられる謀はもういっぱいだ
 Command.Unreachable,このターンでは届かない
 Command.Unreachable2,届かない
 Deal.AddGold,あと金貨 {Gold} 出せば成立

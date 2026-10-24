@@ -90,6 +90,8 @@ namespace
 		case EOpinionSource::LiberatedOurCity: return TEXT("LiberatedOurCity");
 		case EOpinionSource::Story:            return bNegative ? TEXT("StoryBad") : TEXT("StoryGood");
 		case EOpinionSource::GiftedUs:         return TEXT("GiftedUs");
+		case EOpinionSource::Slandered:        return TEXT("Slandered");
+		case EOpinionSource::PlotExposed:      return TEXT("PlotExposed");
 		default:                               return NAME_None;
 		}
 	}

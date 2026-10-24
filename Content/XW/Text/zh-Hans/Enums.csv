@@ -256,6 +256,9 @@ Enum.ECommandVerb.SetResearch,选研究
 Enum.ECommandVerb.SetStarDirection,定志向
 Enum.ECommandVerb.Acclaim,传颂
 Enum.ECommandVerb.SetOverdraft,允许透支
+Enum.ECommandVerb.IssueEdict,下敕令
+Enum.ECommandVerb.OpenScheme,开谋划
+Enum.ECommandVerb.CloseScheme,放弃谋划
 Enum.EEnergyKind.Admin,内政
 Enum.EEnergyKind.Diplomacy,外交
 Enum.EEnergyKind.Military,军事
@@ -369,11 +372,13 @@ Enum.EDistrictType.Harbor,灯塔港
 Enum.EDistrictType.Workshop,铸炉区
 Enum.EDistrictType.Arena,角斗场
 Enum.EDistrictType.BardPlaza,吟游者广场
+Enum.EDistrictType.EnvoyQuarter,使节区
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水手
 Enum.Specialist.Workshop,工匠
 Enum.Specialist.Arena,角斗士
 Enum.Specialist.BardPlaza,吟游诗人
+Enum.Specialist.EnvoyQuarter,使节
 Enum.EBuildingPlacementResult.NeedsSystem,要等宗教体制 / 政体落地才能建
 Enum.EDistrictType.CityCenter,主堡
 Enum.EDistrictType.Default,未知区域
@@ -605,6 +610,8 @@ Enum.EOpinionSource.MadePeace,和我议和
 Enum.EOpinionSource.RejectedDemand,拒绝我的索要
 Enum.EOpinionSource.Story,剧情里的事
 Enum.EOpinionSource.GiftedUs,送过礼
+Enum.EOpinionSource.Slandered,被抹黑
+Enum.EOpinionSource.PlotExposed,阴谋败露
 Enum.EOpinionSource.TookOurCities,占了我的城
 Enum.EOpinionSource.TradeRoutes,商路
 Enum.EOpinionSource.TradedWithUs,和我做过交易
@@ -954,6 +961,13 @@ Enum.EWorldEventKind.ErrandStarted,差事开始
 Enum.EWorldEventKind.ErrandAdvanced,差事推进
 Enum.EWorldEventKind.ErrandExposed,差事败露
 Enum.EWorldEventKind.ErrandEnded,差事结束
+Enum.EWorldEventKind.EdictIssued,下了敕令
+Enum.EWorldEventKind.EdictDone,敕令办成
+Enum.EWorldEventKind.EdictDistorted,敕令走样
+Enum.EWorldEventKind.EdictRejected,敕令被驳
+Enum.EWorldEventKind.EdictForced,强行颁布
+Enum.EWorldEventKind.EdictExposed,密谕泄露
+Enum.EWorldEventKind.SchemeEnded,谋划结束
 
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,未知

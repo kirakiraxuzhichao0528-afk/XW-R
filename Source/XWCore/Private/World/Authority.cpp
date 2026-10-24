@@ -60,6 +60,8 @@ namespace
 
 	TArray<FEnergyKindDef>& KindStorage() { static TArray<FEnergyKindDef> List; return List; }
 	TMap<ECommandVerb, FEnergyCostDef>& CostStorage() { static TMap<ECommandVerb, FEnergyCostDef> Map; return Map; }
+	/** 下敕令（`IssueEdict`）按敕令 Id 记（`EnergyCosts.csv` 的 Edict 列，第一版落地 L3b） */
+	TMap<FName, FEnergyCostDef>& EdictCostStorage() { static TMap<FName, FEnergyCostDef> Map; return Map; }
 	bool& KindsLoaded() { static bool b = false; return b; }
 	bool& CostsLoaded() { static bool b = false; return b; }
 
@@ -100,10 +102,11 @@ namespace
 
 	void LoadCosts(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Verb"), TEXT("Kind"), TEXT("Amount") };
+		static const TArray<FString> Required = { TEXT("Verb"), TEXT("Edict"), TEXT("Kind"), TEXT("Amount") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("EnergyCosts.csv"), Required, T, OutErrors);
 		TMap<ECommandVerb, FEnergyCostDef> Out;
+		TMap<FName, FEnergyCostDef> OutEdicts;
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const int32 Before = OutErrors.Num();
@@ -114,10 +117,19 @@ namespace
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Amount")), D.Amount, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 			if (D.Amount <= 0) { OutErrors.Add(T.Where(Row, TEXT("Amount")) + TEXT(" must be positive")); continue; }
+			const FName Edict = XWData::ParseIdCell(T, Row, TEXT("Edict"));
+			if (Verb == ECommandVerb::IssueEdict)   // 下敕令：按敕令一行（敕令 Id 的校验在敕令那边，精力不回头调敕令）
+			{
+				if (Edict.IsNone() || OutEdicts.Contains(Edict)) { OutErrors.Add(T.Where(Row, TEXT("Edict")) + TEXT(" empty or duplicate for IssueEdict")); continue; }
+				OutEdicts.Add(Edict, D);
+				continue;
+			}
+			if (!Edict.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Edict")) + TEXT(" only for IssueEdict")); continue; }
 			if (Out.Contains(Verb)) { OutErrors.Add(T.Where(Row, TEXT("Verb")) + TEXT(" duplicate")); continue; }
 			Out.Add(Verb, D);
 		}
 		CostStorage() = MoveTemp(Out);
+		EdictCostStorage() = MoveTemp(OutEdicts);
 		CostsLoaded() = true;
 	}
 
@@ -329,7 +341,7 @@ int32 GetLeft(const FXWWorld& World, EEnergyKind Kind)
 
 bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount)
 {
-	const FEnergyCostDef* D = Costs().Find(Command.Verb);
+	const FEnergyCostDef* D = Command.Verb == ECommandVerb::IssueEdict ? (Costs(), EdictCostStorage().Find(Command.Id)) : Costs().Find(Command.Verb);
 	if (!D) { return false; }
 	if (Command.Verb == ECommandVerb::Gift && Command.Id.IsNone()) { return false; }   // 送礼只有王从国库拿（Id 填奇珍）才花；送自己身上带的不花
 	OutKind = D->Kind;

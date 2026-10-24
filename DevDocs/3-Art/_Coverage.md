@@ -9,7 +9,7 @@
 | [AGENT.Obedience](../2-Systems/COURT/听令.md) | COURT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md) | — |  |
 | [BASE.Weights](../2-Systems/COURT/权重与方针表.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
 | [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 重做 | [UI.TopBar](UI/顶栏.md) | — |  |
-| [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 未做 | 重做 | — | — |  |
+| [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 重做 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [DRIVE.PlayerEvents](../2-Systems/COURT/玩家事件.md) | COURT | 在跑 | 重做 | [UI.NotifyBar](UI/通知栏.md) | — |  |
 | [LAND.Government](../2-Systems/COURT/政体.md) | COURT | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [LAND.Governor](../2-Systems/COURT/王与城主.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |

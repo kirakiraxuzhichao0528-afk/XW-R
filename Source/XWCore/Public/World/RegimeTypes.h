@@ -77,6 +77,8 @@ struct FRegimeDef
 	float DefectGovernorShare = -1.0f;
 	float DefectFaithWeight = 1.0f;
 	bool bDefectTerritory = false;
+	/** 审议（政体维度，第一版落地 L3b-2）：None 王独断 · Council 议事（二级职位的人审，被谏可强行）· Vote 投票（二级职位的人投，驳回可强行）· ChurchVeto 教会否决（国教各派一级，过半反对就否决） */
+	FName Review;
 
 	/** 显示名（文字表 `Regimes.<Id>.Name`）与一句话说明（`Regimes.<Id>.Summary`） */
 	FString DisplayName;

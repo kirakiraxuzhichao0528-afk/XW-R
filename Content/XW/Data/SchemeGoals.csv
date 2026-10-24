@@ -1,0 +1,10 @@
+﻿# 谋划的目标（第一版落地 L3b-7，2026-10-25 用户定）：玩家定一个大目标，敕令挂在它下面只做归类与记账。名字在文字表 Data.csv，键 SchemeGoals.<Id>.Name
+# Id 是判定的种类（判法在代码 EdictActions.cpp）：Protect 保住某国（期满时还在、还有城）· Weaken 削弱某国（丢一座城或王换人）· Befriend 拉拢某国（它对我们关系值到 60）· Convert 改宗某国（一半人主信本国主神）· Install 扶植某人（当上王或城主）· Cultivate 栽培某人（升一阶）
+# Target：Civ / Person；Years 期限（年，过期就是没成，不罚）；Legitimacy 成了加几点名分（谋划成了大事）
+Id,Target,Years,Legitimacy
+Protect,Civ,3,5
+Weaken,Civ,5,5
+Befriend,Civ,5,2
+Convert,Civ,5,5
+Install,Person,5,2
+Cultivate,Person,5,2

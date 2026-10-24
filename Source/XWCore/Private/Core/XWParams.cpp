@@ -41,6 +41,7 @@
 #include "World/Aging.h"
 #include "World/Era.h"
 #include "World/Authority.h"
+#include "World/Edicts.h"
 #include "World/Holdings.h"
 #include "World/Errands.h"
 #include "World/Documents.h"
@@ -433,6 +434,53 @@ namespace
 		V.Field(TEXT("DetailYears"), P.DetailYears);
 	}
 
+	void Visit(FEdictParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("WillDread"), P.WillDread);
+		V.Field(TEXT("WillLegitimacy"), P.WillLegitimacy);
+		V.Field(TEXT("WillLoyalty"), P.WillLoyalty);
+		V.Field(TEXT("WillLoyaltyBase"), P.WillLoyaltyBase);
+		V.Field(TEXT("WillFaith"), P.WillFaith);
+		V.Field(TEXT("WillFaithBase"), P.WillFaithBase);
+		V.Field(TEXT("SelfStake"), P.SelfStake);
+		V.Field(TEXT("WillLeverage"), P.WillLeverage);
+		V.Field(TEXT("WillFavorOwed"), P.WillFavorOwed);
+		V.Field(TEXT("WillPromise"), P.WillPromise);
+		V.Field(TEXT("PromiseGold"), P.PromiseGold);
+		V.Field(TEXT("PromiseTurns"), P.PromiseTurns);
+		V.Field(TEXT("WillPressure"), P.WillPressure);
+		V.Field(TEXT("PressureRespect"), P.PressureRespect);
+		V.Field(TEXT("PressureResentment"), P.PressureResentment);
+		V.Field(TEXT("ForceCouncil"), P.ForceCouncil);
+		V.Field(TEXT("ForceVote"), P.ForceVote);
+		V.Field(TEXT("ForceVeto"), P.ForceVeto);
+		V.Field(TEXT("ForceResentment"), P.ForceResentment);
+		V.Field(TEXT("BrokenTrust"), P.BrokenTrust);
+		V.Field(TEXT("BrokenResentment"), P.BrokenResentment);
+		V.Field(TEXT("BrokenLegitimacy"), P.BrokenLegitimacy);
+		V.Field(TEXT("KeptGratitude"), P.KeptGratitude);
+		V.Field(TEXT("EagerDivisor"), P.EagerDivisor);
+		V.Field(TEXT("EagerMin"), P.EagerMin);
+		V.Field(TEXT("EagerMax"), P.EagerMax);
+		V.Field(TEXT("RewardSmall"), P.RewardSmall);
+		V.Field(TEXT("RewardLarge"), P.RewardLarge);
+		V.Field(TEXT("FavoriteMax"), P.FavoriteMax);
+		V.Field(TEXT("FavoriteProgressPct"), P.FavoriteProgressPct);
+		V.Field(TEXT("RewardEnvy"), P.RewardEnvy);
+		V.Field(TEXT("FavorEnvy"), P.FavorEnvy);
+		V.Field(TEXT("DemoteFear"), P.DemoteFear);
+		V.Field(TEXT("ExecuteFear"), P.ExecuteFear);
+		V.Field(TEXT("ChangeEraLegitimacy"), P.ChangeEraLegitimacy);
+		V.Field(TEXT("SchemesAncient"), P.SchemesAncient);
+		V.Field(TEXT("SchemesClassical"), P.SchemesClassical);
+		V.Field(TEXT("SchemesBishopBonus"), P.SchemesBishopBonus);
+		V.Field(TEXT("ExposedHatred"), P.ExposedHatred);
+		V.Field(TEXT("ExposedRelation"), P.ExposedRelation);
+		V.Field(TEXT("ExposedRespect"), P.ExposedRespect);
+		V.Field(TEXT("BribeMinGold"), P.BribeMinGold);
+		V.Field(TEXT("TrainingDivinityStep"), P.TrainingDivinityStep);
+	}
+
 	void Visit(FAuthorityParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("AttributeStep"), P.AttributeStep);
@@ -823,6 +871,7 @@ namespace
 			MakeEntry<FAgingParams>(TEXT("Aging")),
 			MakeEntry<FEraParams>(TEXT("Era")),
 			MakeEntry<FAuthorityParams>(TEXT("Authority")),
+			MakeEntry<FEdictParams>(TEXT("Edicts")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FDocumentParams>(TEXT("Documents")),
@@ -1013,6 +1062,7 @@ XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FEraParams)
 XW_DEFINE_PARAMS(FAuthorityParams)
+XW_DEFINE_PARAMS(FEdictParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FDocumentParams)

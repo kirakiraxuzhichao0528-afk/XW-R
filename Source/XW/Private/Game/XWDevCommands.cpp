@@ -29,6 +29,8 @@
 #include "Story/StoryTable.h"
 #include "Story/StoryEngine.h"
 #include "World/YogStart.h"
+#include "World/Edicts.h"
+#include "World/Authority.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/Rituals.h"
 #include "World/Oracles.h"
@@ -3516,11 +3518,122 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	/** 敕令（第一版落地 L3b，用户定问题 7 乙：开发命令）：键=值 的参数填进指令 */
+	bool FillEdictArgs(const FXWWorld& World, const TArray<FString>& Args, int32 From, FXWCommand& C)
+	{
+		for (int32 I = From; I < Args.Num(); ++I)
+		{
+			FString Key, Value;
+			if (!Args[I].Split(TEXT("="), &Key, &Value)) { XW_DEV_LOG(TEXT("Bad argument (want key=value): %s"), *Args[I]); return false; }
+			Key = Key.ToLower();
+			const TArray<FString> One = { Value };
+			if (Key == TEXT("target")) { C.Target = ParsePerson(World, One, 0); }
+			else if (Key == TEXT("actor")) { C.Actor = ParsePerson(World, One, 0); }
+			else if (Key == TEXT("member")) { C.People.Add(ParsePerson(World, One, 0)); }
+			else if (Key == TEXT("promise")) { C.Promises.Add(ParsePerson(World, One, 0)); }
+			else if (Key == TEXT("city")) { C.TargetCity = ParseCity(World, One, 0); C.City = C.TargetCity; }
+			else if (Key == TEXT("civ")) { C.TargetCiv = ParseCiv(World, One, 0); }
+			else if (Key == TEXT("amount")) { C.Amount = FCString::Atof(*Value); }
+			else if (Key == TEXT("slot")) { C.Slot = FCString::Atoi(*Value); }
+			else if (Key == TEXT("flag")) { C.bFlag = Value == TEXT("1") || Value.ToLower() == TEXT("true"); }
+			else if (Key == TEXT("scheme")) { C.Scheme = FCString::Atoi(*Value); }
+			else if (Key == TEXT("review")) { C.Review = Value.ToLower() == TEXT("force") ? (uint8)EEdictReviewMode::Force : Value.ToLower() == TEXT("pressure") ? (uint8)EEdictReviewMode::Pressure : 0; }
+			else if (Key == TEXT("item"))
+			{
+				FString A, B;
+				if (!Value.Split(TEXT("."), &A, &B)) { XW_DEV_LOG(TEXT("item=<index.generation>")); return false; }
+				C.Item = FItemHandle(FCString::Atoi(*A), FCString::Atoi(*B));
+			}
+			else { XW_DEV_LOG(TEXT("Unknown key: %s"), *Key); return false; }
+		}
+		return true;
+	}
+
+	/** XW.Edict：不带参数列敕令；<Id> [键=值…] 以玩家身份下；review <Id> [键=值…] 只看过审怎么投 */
+	void Edict(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+		if (Args.Num() == 0)
+		{
+			for (const FEdictDef& D : XWEdicts::GetAll())
+			{
+				const FString State = !D.Status.IsNone() ? TEXT(" pending ") + D.Status.ToString() : (XWEdicts::IsUnlocked(World, Civ, D) ? FString(TEXT(" unlocked")) : FString(TEXT(" locked")));
+				const FString Wraps = D.Verb != ECommandVerb::Num ? TEXT(" wraps ") + FString(GetCommandVerbId(D.Verb)) : FString();
+				XW_DEV_LOG(TEXT("%s (%s) %s %s%s%s"), *D.Id.ToString(), *D.DisplayName, GetEdictClassId(D.Class), GetEdictSettleId(D.Settle), *State, *Wraps);
+			}
+			XW_DEV_LOG(TEXT("Reign: %s | Legitimacy %.0f"), *XWEdicts::GetReignText(World, Civ), XWAuthority::GetLegitimacy(World, Civ));
+			return;
+		}
+		const bool bReviewOnly = Args[0] == TEXT("review");
+		const int32 IdAt = bReviewOnly ? 1 : 0;
+		const FEdictDef* Def = Args.IsValidIndex(IdAt) ? XWEdicts::Find(FName(*Args[IdAt])) : nullptr;
+		if (!Def) { XW_DEV_LOG(TEXT("Usage: XW.Edict [review] <Id> [target=<person>] [actor=<person>] [member=<person>...] [city=<i>] [civ=<i>] [amount=<n>] [slot=<n>] [flag=1] [review=pressure|force] [promise=<person>...] [scheme=<id>] [item=<i.g>]")); return; }
+		FXWCommand C;
+		C.Verb = Def->Verb != ECommandVerb::Num ? Def->Verb : ECommandVerb::IssueEdict;
+		C.Issuer = World.GetProtagonist();
+		C.Source = ECommandSource::Player;
+		C.Id = Def->Verb != ECommandVerb::Num ? FName() : Def->Id;
+		if (!FillEdictArgs(World, Args, IdAt + 1, C)) { return; }
+		if (bReviewOnly || XWEdicts::NeedsReview(World, *Def, C))
+		{
+			const FEdictReviewResult R = XWEdicts::Review(World, Civ, *Def, C);
+			XW_DEV_LOG(TEXT("Review %s: %s, %d yes / %d no, passed %d (force costs %.0f legitimacy)"), *Def->Id.ToString(), GetRegimeReviewId(R.Kind), R.Yes, R.No, R.bPassed ? 1 : 0, R.ForcePenalty);
+			for (const FEdictVote& V : R.Votes)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(V.Person);
+				XW_DEV_LOG(TEXT("  %s will %.1f %s"), P ? *P->Name : TEXT("?"), V.Will, V.bYes ? TEXT("yes") : TEXT("no"));
+			}
+			if (bReviewOnly) { return; }
+		}
+		const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
+		XW_DEV_LOG(TEXT("Edict %s: %s | %s"), *Def->Id.ToString(), *Result.Code, *Result.Text);
+	}
+
+	/** XW.Scheme：不带参数列谋划；open <目标种类> [target=<person>] [civ=<i>]；close <id> */
+	void Scheme(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+		if (Args.Num() == 0)
+		{
+			XW_DEV_LOG(TEXT("Schemes %d / %d"), XWEdicts::CountActiveSchemes(World, Civ), XWEdicts::GetSchemeLimit(World, Civ));
+			for (const FScheme& S : World.Edicts.Schemes)
+			{
+				XW_DEV_LOG(TEXT("  #%d %s target %s status %d turns %d-%d edicts %d"), S.Id, *S.Goal.ToString(), *XWNetwork::GetNodeName(World, S.Target), (int32)S.Status, S.StartTurn, S.Deadline, S.EdictCount);
+			}
+			return;
+		}
+		FXWCommand C;
+		C.Issuer = World.GetProtagonist();
+		C.Source = ECommandSource::Player;
+		if (Args[0] == TEXT("open") && Args.Num() >= 2)
+		{
+			C.Verb = ECommandVerb::OpenScheme;
+			C.Id = FName(*Args[1]);
+			if (!FillEdictArgs(World, Args, 2, C)) { return; }
+		}
+		else if (Args[0] == TEXT("close") && Args.Num() >= 2)
+		{
+			C.Verb = ECommandVerb::CloseScheme;
+			C.Slot = FCString::Atoi(*Args[1]);
+		}
+		else { XW_DEV_LOG(TEXT("Usage: XW.Scheme [open <Protect|Weaken|Befriend|Convert|Install|Cultivate> civ=<i>|target=<person>] [close <id>]")); return; }
+		const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
+		XW_DEV_LOG(TEXT("Scheme: %s | %s"), *Result.Code, *Result.Text);
+	}
+
 	#undef XW_DEV_LOG
 
 	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
 		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
 
+	XW_DEV_COMMAND(GXWDevEdict, "XW.Edict", "Edicts (L3b): no args = list; <Id> [key=value...] issues it as the player; review <Id> [key=value...] shows the votes. Keys: target actor member city civ amount slot flag review(pressure|force) promise scheme item", Edict)
+	XW_DEV_COMMAND(GXWDevScheme, "XW.Scheme", "Schemes (L3b-7): no args = list; open <goal> civ=<i>|target=<person>; close <id>", Scheme)
 	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "Lists civilizations; with an index, shows its treasury, government, research, point pools, skill blueprints, cities, districts and projects. Usage: XW.Civ.Show [civ]", CivShow)
 	XW_DEV_COMMAND(GXWDevDoc, "XW.Doc", "Documents (L1c): no args = last 10; demo <person> <true> <stated> [True|Concealed|Deceived]; alter <id> <editor> <value>", Doc)
 	XW_DEV_COMMAND(GXWDevErrand, "XW.Errand", "Errands (L1b): no args = list; start <kind> <leader> [members...]; progress <id> <delta>; abandon <id>", Errand)

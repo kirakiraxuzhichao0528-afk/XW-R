@@ -2541,6 +2541,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	TickTreasuries();
 	XWImprove::TickTileWorks(*this);   // 修改良、砍伐的人离开那一格就放弃（L2a-5b）
 	XWErrands::TickTurn(*this);   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
+	XWRules::TickJobErrands(*this);   // 传教、出征的差事跟外派工作对一遍（L3b-6）
+	XWEdicts::TickTurn(*this);   // 敕令：许诺到期、谋划判定、年号（第一版落地 L3b）
 	XWAuthority::TickTurn(*this);   // 王：劳累与累死、精力补满、名分初值、传颂点数入账（第一版落地 L3a）
 
 	// ⑦ 🗑️ **「每回合恢复理性」这一步已摘除**（2026-09-19 语义反转）。

@@ -75,6 +75,13 @@ enum class EWorldEventKind : uint8
 	ErrandAdvanced,      // 差事进到下一阶（每 25 进度）：Amount 进度
 	ErrandExposed,       // 暗中的差事败露一次：Amount 累计败露次数
 	ErrandEnded,         // 差事结束：Amount 评价（办成，EErrandGrade 的下标）或 -1（失败、放弃）；状态读差事记录
+	EdictIssued,         // 下了一道敕令：Civ 下令的国，Id 敕令，Person 承办人或对象，Other 第二个对象，OtherCiv / City 对方（第一版落地 L3b）
+	EdictDone,           // 敕令办成：同上，Count 档（赏赐 1 小 2 重；丑闻 1 揭发 2 压下；差事的是评价 + 1）；人际按 `EdictDone.<敕令>` 写情感
+	EdictDistorted,      // 敕令走样（承办人不卖力）：Person 承办人，Amount 卖力系数
+	EdictRejected,       // 过审没过：Count 赞成票，Amount 反对票
+	EdictForced,         // 强行颁布被驳的敕令：Amount 掉的名分
+	EdictExposed,        // 暗中的敕令（密谕）败露失败：Person 目标，Other 承办人，OtherCiv 目标国
+	SchemeEnded,         // 谋划结束：Id 目标种类，Count 谋划 Id，Amount 1 成 / 0 没成 / −1 作废或放弃
 
 	Num
 };

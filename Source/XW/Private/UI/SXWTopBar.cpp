@@ -13,6 +13,7 @@
 #include "Progress/CivilizationProgress.h"
 #include "World/Era.h"
 #include "World/Authority.h"
+#include "World/Edicts.h"
 #include "World/Commands.h"
 #include "Progress/ProgressTree.h"
 #include "World/ResourceTypes.h"
@@ -49,6 +50,8 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	if (!Civ) { return; }
 	Out.bValid = true;
 	Out.TurnEra = XWText::Fmt(TEXT("TopBar.TurnEra"), TEXT("Turn"), XWText::Int(World.GetCurrentTurn()), TEXT("Era"), FText::FromString(GetEraName(XWEra::GetEra(World))));
+	const FString Reign = XWEdicts::GetReignText(World, CivHandle);   // 年号「某年号 N 年」（第一版落地 L3b-4）
+	if (!Reign.IsEmpty()) { Out.TurnEra += TEXT(" · ") + Reign; }
 	const FYields PerTurn = World.ComputeCivilizationYields(CivHandle);
 	Out.Treasury = XWText::Fmt(TEXT("TopBar.Treasury"),
 		TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold)), TEXT("GoldPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Gold)),
