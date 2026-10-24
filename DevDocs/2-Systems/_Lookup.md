@@ -197,6 +197,7 @@
 | `XWCore:World/Domains` | [OUTER.Skills](GROWTH/术式.md) |
 | `XWCore:World/EdictActions` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/Edicts` | [COURT.Edicts](COURT/敕令.md) |
+| `XWCore:World/EdictsShared` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/EffectExecutor` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/EffectHost` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/EffectRules` | [BASE.Effects](WORLD/效果.md) |

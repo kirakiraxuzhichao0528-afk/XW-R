@@ -1,0 +1,43 @@
+{
+ "Name": "l3-1 朝堂（第一版落地 L3 收尾，用户 2026-10-25 同意加场景）：主角在推荐城址建门扉，甲臣、甲恋搬进门扉；主角下敕令「赏赐」小赏甲臣——国库 → 他、他感恩王（性格会把 +5 打点折）、内政精力花 1 点；甲臣递一本谢恩的表，王阅了（内政再花 1 点）；甲臣、甲恋都在主角城里：派甲臣监视甲恋，危险度 10 不到 20，照做；两人成了恋人以后，监视是对他在乎的人的坏事，主角城里的人只会推脱（不讨价还价、不抗旨），理由是「那是我在乎的人」（场景下的指令来源是场景，不走听令，听令只读着判）",
+ "Systems": ["COURT.Authority", "COURT.Edicts", "DRIVE.PlayerEvents", "AGENT.Obedience", "YOG.YogStart"],
+ "Civs": 2,
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 40, 25 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲臣", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲恋", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
+  { "Do": "JoinCiv", "Who": "甲臣", "Civ": 2, "City": "门扉" },
+  { "Do": "JoinCiv", "Who": "甲恋", "Civ": 2, "City": "门扉" },
+  { "Check": "Civ", "Who": "甲臣", "Civ": 2 },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.TribalLaw" ] },
+  { "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 100 },
+
+  { "Check": "Energy", "Kind": "Admin", "Spent": 0 },
+  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "Ok" },
+  { "Check": "Energy", "Kind": "Admin", "Spent": 1 },
+  { "Check": "Net", "From": "甲臣", "Kind": "Gratitude", "To": "主角", "AtLeast": 3 },
+  { "Check": "Memorials", "Civ": 2, "Cause": "Thanks", "Count": 1 },
+  { "Do": "RescriptFirst", "Civ": 2, "Cause": "Thanks", "Verdict": "Read", "Expect": "Ok" },
+  { "Check": "Memorials", "Civ": 2, "Cause": "Thanks", "Count": 0 },
+  { "Check": "Energy", "Kind": "Admin", "Spent": 2 },
+
+  { "Do": "EndTurn" },
+  { "Check": "Energy", "Kind": "Admin", "Spent": 0 },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Whisperer" ] },
+  { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Obey" },
+  { "Do": "NetWrite", "From": "甲臣", "Kind": "Respect", "To": "主角", "Value": 75 },
+  { "Do": "NetWrite", "From": "甲臣", "Kind": "Lover", "To": "甲恋", "Value": 1 },
+  { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Delay", "Reason": "Cherished" }
+ ]
+}

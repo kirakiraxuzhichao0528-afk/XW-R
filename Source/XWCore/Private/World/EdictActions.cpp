@@ -3,6 +3,7 @@
 // 敕令的检查、执行与结算（第一版落地 L3b；表、过审在 Edicts.cpp）
 
 #include "World/Edicts.h"
+#include "World/EdictsShared.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -31,32 +32,12 @@
 
 namespace XWEdicts
 {
+using namespace Shared;
+
 namespace
 {
-	const FEdictParams& Params() { return XWParams::Get<FEdictParams>(); }
-
-	FCommandResult Make(bool bOk, const TCHAR* Code, const FString& Text)
-	{
-		FCommandResult R;
-		R.bOk = bOk;
-		R.Code = Code;
-		R.Text = Text;
-		return R;
-	}
 	FCommandResult Fail(const TCHAR* Code, const TCHAR* Key) { return Make(false, Code, XWText::Str(Key)); }
 	FCommandResult FailText(const TCHAR* Code, const FString& Text) { return Make(false, Code, Text); }
-	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
-
-	FCivilizationHandle CivOfIssuer(const FXWWorld& World, const FXWCommand& C)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(C.Issuer);
-		return P ? P->Civilization : FCivilizationHandle();
-	}
-
-	bool IsPlayerEdict(const FXWWorld& World, const FXWCommand& C)
-	{
-		return (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario) && C.Issuer.IsSet() && C.Issuer == World.GetProtagonist();
-	}
 
 	/** 一年几回合（冷却、谋划期限、年号按年算） */
 	int32 TurnsPerYear(const FXWWorld& World) { return FMath::Max(1, World.AgingParams.TurnsPerYear); }

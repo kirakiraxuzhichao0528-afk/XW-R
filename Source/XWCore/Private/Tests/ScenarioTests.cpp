@@ -80,6 +80,13 @@
 #include "World/Territory.h"
 #include "World/Church.h"
 #include "World/Regime.h"
+#include "World/Authority.h"
+#include "World/Edicts.h"
+#include "World/Factions.h"
+#include "World/Memorials.h"
+#include "World/Obedience.h"
+#include "World/Offices.h"
+#include "World/Policies.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -1781,6 +1788,144 @@ namespace XWScenario
 		return false;
 	}
 
+	/** 朝堂（第一版落地 L3：王的精力、敕令、奏章、国策、听令、派系、职位）的几步 */
+	bool RunCourtStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		auto CivAt = [&Run, &S]() { int32 C = 0; S.TryGetNumberField(TEXT("Civ"), C); return Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle(); };
+		if (Do == TEXT("JoinCiv"))
+		{
+			// 把一个人挪进另一个文明的城（犹格文明开局后补人）：{"Do":"JoinCiv","Who":"甲臣","Civ":2,"City":"门扉"}
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			if (!City || !Run.World.GetEntities().ReassignPerson(Run.Get(Who), CivAt()) || !Run.World.GetCities().AddCitizen(*City, Run.Get(Who), Run.World.GetEntities())) { Run.Fail(Index, TEXT("JoinCiv failed for ") + Who); }
+			return true;
+		}
+		if (Do == TEXT("Discontent"))
+		{
+			// 他所在派系的不满直接写成这个数：{"Do":"Discontent","Who":"头领","Value":99}
+			const int32 Org = XWFactions::FindFactionOf(Run.World, Run.Get(Who));
+			const FFactionState* St = XWFactions::Find(Run.World, Org);
+			if (!St) { Run.Fail(Index, Who + TEXT(" is in no faction")); return true; }
+			XWNetwork::SetValue(Run.World, FNetNode::OfOrganization(Org), TEXT("Discontent"), FNetNode::Of(St->Civ), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
+			return true;
+		}
+		if (Do == TEXT("FactionYear"))
+		{
+			// 只跑派系的年头结算（谁入、头领、散）：{"Do":"FactionYear"}
+			XWFactions::TickYear(Run.World);
+			return true;
+		}
+		if (Do == TEXT("RescriptFirst"))
+		{
+			// 批这一国第一本待批的某种奏章：{"Do":"RescriptFirst","Civ":2,"Cause":"FactionPetition","Verdict":"Approve","Expect":"Ok"}
+			const FCivilizationHandle Civ = CivAt();
+			TArray<const FMemorial*> Pending;
+			XWMemorials::GetPending(Run.World, Civ, Pending);
+			const FName Cause(*S.GetStringField(TEXT("Cause")));
+			const FMemorial* const* M = Pending.FindByPredicate([Cause](const FMemorial* X) { return X->Cause == Cause; });
+			if (!M) { Run.Fail(Index, TEXT("no pending memorial of ") + Cause.ToString()); return true; }
+			FXWCommand C;
+			C.Verb = ECommandVerb::Rescript;
+			C.Issuer = Run.World.GetRulerOf(Civ);
+			C.Source = ECommandSource::Scenario;
+			C.Slot = (*M)->Id;
+			C.Id = FName(*S.GetStringField(TEXT("Verdict")));
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FCommandResult R = XWCommand::Issue(Run.World, C);
+			if (R.Code != Want) { Run.Fail(Index, FString::Printf(TEXT("rescript expected %s, got %s (%s)"), *Want, *R.Code, *R.Text)); }
+			return true;
+		}
+		if (Check == TEXT("Energy"))
+		{
+			// 主角这回合某一类还剩几点 / 花了几点：{"Check":"Energy","Kind":"Admin","Left":2} 或 {"Check":"Energy","Kind":"Admin","Spent":1}
+			EEnergyKind Kind = EEnergyKind::Num;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetEnergyKindId, Kind)) { Run.Fail(Index, TEXT("bad energy Kind")); return true; }
+			const bool bSpent = S.HasField(TEXT("Spent"));
+			const int32 Want = (int32)S.GetNumberField(bSpent ? TEXT("Spent") : TEXT("Left"));
+			const int32 Got = bSpent ? XWAuthority::GetMax(Run.World, Kind) - XWAuthority::GetLeft(Run.World, Kind) : XWAuthority::GetLeft(Run.World, Kind);
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("energy %s left expected %d, got %d (max %d)"), GetEnergyKindId(Kind), Want, Got, XWAuthority::GetMax(Run.World, Kind))); }
+			return true;
+		}
+		if (Check == TEXT("Policy"))
+		{
+			// 国策：{"Check":"Policy","Civ":0,"Id":"…","Enacted":true,"Slots":2,"Used":1,"Pushing":"…","Stage":1}
+			const FCivilizationHandle Civ = CivAt();
+			TArray<const FPolicyDef*> Enacted;
+			XWPolicies::GetEnacted(Run.World, Civ, Enacted);
+			FString Id;
+			bool bWant = false;
+			if (S.TryGetStringField(TEXT("Id"), Id) && S.TryGetBoolField(TEXT("Enacted"), bWant) && Enacted.ContainsByPredicate([&Id](const FPolicyDef* D) { return D->Id == FName(*Id); }) != bWant) { Run.Fail(Index, FString::Printf(TEXT("policy %s enacted expected %d"), *Id, bWant ? 1 : 0)); }
+			int32 N = 0;
+			if (S.TryGetNumberField(TEXT("Slots"), N) && XWRegime::GetPolicySlots(Run.World, Civ) != N) { Run.Fail(Index, FString::Printf(TEXT("policy slots expected %d, got %d"), N, XWRegime::GetPolicySlots(Run.World, Civ))); }
+			if (S.TryGetNumberField(TEXT("Used"), N) && XWPolicies::CountUsed(Run.World, Civ) != N) { Run.Fail(Index, FString::Printf(TEXT("policy slots used expected %d, got %d"), N, XWPolicies::CountUsed(Run.World, Civ))); }
+			int32 Stage = 0, Blocked = 0;
+			const FName Pushing = XWPolicies::GetPushing(Run.World, Civ, &Stage, &Blocked);
+			FString WantPush;
+			if (S.TryGetStringField(TEXT("Pushing"), WantPush) && Pushing != FName(*WantPush)) { Run.Fail(Index, FString::Printf(TEXT("pushing expected '%s', got '%s'"), *WantPush, *Pushing.ToString())); }
+			if (S.TryGetNumberField(TEXT("Stage"), N) && Stage != N) { Run.Fail(Index, FString::Printf(TEXT("push stage expected %d, got %d"), N, Stage)); }
+			if (S.TryGetNumberField(TEXT("Schemes"), N) && XWEdicts::GetSchemeLimit(Run.World, Civ) != N) { Run.Fail(Index, FString::Printf(TEXT("scheme limit expected %d, got %d"), N, XWEdicts::GetSchemeLimit(Run.World, Civ))); }
+			return true;
+		}
+		if (Check == TEXT("Obey"))
+		{
+			// 听令（只读）：{"Check":"Obey","Who":"甲臣","Verb":"IssueEdict","Id":"Watch","Target":"乙臣","Answer":"Delay","Reason":"Cherished"}
+			ECommandVerb Verb = ECommandVerb::Num;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Verb")), &GetCommandVerbId, Verb)) { Run.Fail(Index, TEXT("bad Verb")); return true; }
+			FString Id, Target;
+			S.TryGetStringField(TEXT("Id"), Id);
+			S.TryGetStringField(TEXT("Target"), Target);
+			const FEdictDef* Def = Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(FName(*Id)) : nullptr;
+			const FObedienceVerdict V = XWObedience::Judge(Run.World, Run.Get(Who), Verb, Def ? XWEdicts::GetDanger(Def->Id) : -1.0f, Def && Def->bHarms ? Run.Get(Target) : FPersonHandle());
+			static const TCHAR* Answers[] = { TEXT("Obey"), TEXT("Bargain"), TEXT("Delay"), TEXT("Refuse") };
+			FString Want;
+			if (S.TryGetStringField(TEXT("Answer"), Want) && Want != Answers[(int32)V.Answer]) { Run.Fail(Index, FString::Printf(TEXT("obey expected %s, got %s (score %.1f, reason %s)"), *Want, Answers[(int32)V.Answer], V.Score, *V.Reason.ToString())); }
+			if (S.TryGetStringField(TEXT("Reason"), Want) && FName(*Want) != V.Reason) { Run.Fail(Index, FString::Printf(TEXT("obey reason expected %s, got %s"), *Want, *V.Reason.ToString())); }
+			return true;
+		}
+		if (Check == TEXT("Faction"))
+		{
+			// 派系：{"Check":"Faction","Who":"甲臣","In":true,"Head":"甲臣","Backlash":false}；{"Check":"Faction","Civ":0,"Count":1}
+			if (!Who.IsEmpty())
+			{
+				const int32 Org = XWFactions::FindFactionOf(Run.World, Run.Get(Who));
+				bool bWant = false;
+				if (S.TryGetBoolField(TEXT("In"), bWant) && (Org != INDEX_NONE) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s in a faction expected %d"), *Who, bWant ? 1 : 0)); }
+				FString Head;
+				if (S.TryGetStringField(TEXT("Head"), Head) && XWFactions::GetHead(Run.World, Org) != Run.Get(Head)) { Run.Fail(Index, TEXT("faction head expected ") + Head); }
+				if (S.TryGetBoolField(TEXT("Backlash"), bWant) && XWFactions::IsInBacklash(Run.World, Run.Get(Who)) != bWant) { Run.Fail(Index, FString::Printf(TEXT("backlash expected %d"), bWant ? 1 : 0)); }
+				double AtLeast = 0.0;
+				if (S.TryGetNumberField(TEXT("PowerAtLeast"), AtLeast) && XWFactions::GetPower(Run.World, Org) < AtLeast) { Run.Fail(Index, FString::Printf(TEXT("faction power %.2f below %.2f"), XWFactions::GetPower(Run.World, Org), AtLeast)); }
+				return true;
+			}
+			const FCivilizationHandle Civ = CivAt();
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			const int32 Got = Run.World.Factions.List.FilterByPredicate([Civ](const FFactionState& X) { return X.Civ == Civ; }).Num();
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("factions expected %d, got %d"), Want, Got)); }
+			return true;
+		}
+		if (Check == TEXT("Office"))
+		{
+			// 他现在的职位：{"Check":"Office","Who":"甲兵","Is":"Censor"}（空 = 没有）
+			const FRegimeOfficeDef* O = XWOffices::GetOffice(Run.World, Run.Get(Who));
+			const FName Want(*S.GetStringField(TEXT("Is")));
+			const FName Got = O ? O->Office : NAME_None;
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s office expected '%s', got '%s'"), *Who, *Want.ToString(), *Got.ToString())); }
+			return true;
+		}
+		if (Check == TEXT("Memorials"))
+		{
+			// 这一国王手里待批的某种奏章有几本：{"Check":"Memorials","Civ":2,"Cause":"Thanks","Count":1}
+			TArray<const FMemorial*> Pending;
+			XWMemorials::GetPending(Run.World, CivAt(), Pending);
+			const FName Cause(*S.GetStringField(TEXT("Cause")));
+			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			const int32 Got = Pending.FilterByPredicate([Cause](const FMemorial* X) { return X->Cause == Cause; }).Num();
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("pending %s memorials expected %d, got %d"), *Cause.ToString(), Want, Got)); }
+			return true;
+		}
+		return false;
+	}
+
 	void RunStep(FRun& Run, int32 Index, const FJsonObject& S)
 	{
 		FString Do, Check;
@@ -1792,6 +1937,7 @@ namespace XWScenario
 		if (RunCommandStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunGearStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunLedgerStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunCourtStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{

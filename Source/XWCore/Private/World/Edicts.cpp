@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Edicts.h"
+#include "World/EdictsShared.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -84,10 +85,10 @@ const TCHAR* GetRegimeReviewId(ERegimeReview Review)
 
 namespace XWEdicts
 {
+using namespace Shared;
+
 namespace
 {
-	const FEdictParams& Params() { return XWParams::Get<FEdictParams>(); }
-
 	TArray<FEdictDef>& Storage() { static TArray<FEdictDef> List; return List; }
 	bool& Loaded() { static bool b = false; return b; }
 
@@ -143,28 +144,6 @@ namespace
 	bool EdictExists(FName Id) { return Find(Id) != nullptr; }
 	FXWUnlockTargetRegistrar GUnlockTarget(EUnlockType::Edict, &EdictExists);   // 星位图校验：星上写的敕令都在表里
 
-	FCivilizationHandle CivOfIssuer(const FXWWorld& World, const FXWCommand& C)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(C.Issuer);
-		return P ? P->Civilization : FCivilizationHandle();
-	}
-
-	/** 只有主角下、来源是玩家或场景的才走敕令（别国 AI 照旧直接下原指令，L8c 再接） */
-	bool IsPlayerEdict(const FXWWorld& World, const FXWCommand& C)
-	{
-		return (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario) && C.Issuer.IsSet() && C.Issuer == World.GetProtagonist();
-	}
-
-	FCommandResult Make(bool bOk, const TCHAR* Code, const FString& Text)
-	{
-		FCommandResult R;
-		R.bOk = bOk;
-		R.Code = Code;
-		R.Text = Text;
-		return R;
-	}
-	FCommandResult Fail(const TCHAR* Code, const FString& Text) { return Make(false, Code, Text); }
-	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
 
 	/** 这一票的人对象吃亏还是得利（被撤、被罚的人 +，被赏、被任命的人 −） */
 	float SelfStake(const FEdictDef& Def, const FXWCommand& C, FPersonHandle Voter)

@@ -3,7 +3,7 @@
  "Systems": ["DRIVE.Commands", "LAND.Progress"],
  "Civs": 2,
  "Peace": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.StoneWall", "Star.TradeRoad", "Star.BorderStone", "Star.BloodCovenant" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 20, 10 ] }
@@ -20,7 +20,7 @@
   { "Do": "Treasury", "Civ": 1, "Yield": "Gold", "Value": 0 },
 
   { "Do": "Offer", "Civ": 0, "Stars": [ "Star.FirstFurrow" ] },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stonebreaker", "Expect": "NotOffered" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.BeastTamer", "Expect": "NotOffered" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stargazer", "Expect": "AlreadyResearched" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "Expect": "UnknownNode" },

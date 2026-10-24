@@ -1,0 +1,64 @@
+{
+ "Name": "l3d-1 政体维度、国策、职位、派系（第一版落地 L3 收尾，用户 2026-10-25 同意加场景）：甲采用长老议事制，国策槽 2、谋划 1；立循着神迹朝圣（规则兜底的王当场立），同组的按时献祭报 GroupTaken；商旅不绝没点商旅之路报 Locked，点了能立；槽满了人人可登的阶梯报 SlotsFull、定方针也报 SlotsFull；立了不满两年撤报 TooSoon。点名监察：王的耳目没点报 Locked，点了甲兵当上监察；近臣在王座之厅点了以后只能点首都里的人（甲民1 在甲二城报 NotInCapital）。甲兵对王忠诚 40、尊敬 50（场景里新生成的人忠诚、信仰都是 0，意愿低于 −10 会算不满），甲臣恨王 40，年头结成派系、他是头领，实力（甲二城 4 人 + 他 1 比首都 2 人）过 1；不满攒满递联名上书，别国的王按实力准了：没有立满年限的国策可撤，就立头领甲臣为储君，派系散、他感恩王；甲王死了，有储君先由储君接位",
+ "Systems": ["LAND.Government", "LAND.Governor", "COURT.Edicts", "BASE.Network"],
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] } ],
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "甲二城", "Civ": 0, "Tile": [ 10, 16 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 20, 12 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲兵", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲臣", "Civ": 0, "InCity": "甲二城" },
+  { "Id": "甲民1", "Civ": 0, "InCity": "甲二城" },
+  { "Id": "甲民2", "Civ": 0, "InCity": "甲二城" },
+  { "Id": "甲民3", "Civ": 0, "InCity": "甲二城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "甲二城", "Who": "甲臣" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Light", "Civ": 0, "Stars": [ "Star.TribalLaw" ] },
+  { "Do": "Regime", "Civ": 0, "Id": "Polity.Elders", "Expect": "Ok" },
+  { "Check": "Policy", "Civ": 0, "Slots": 2, "Used": 0, "Schemes": 1 },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Elders.Pilgrimage", "Expect": "Ok" },
+  { "Check": "Policy", "Civ": 0, "Id": "Policy.Elders.Pilgrimage", "Enacted": true, "Used": 1 },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Elders.Rites", "Expect": "GroupTaken" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Classical.Trade", "Expect": "Locked" },
+  { "Do": "Light", "Civ": 0, "Stars": [ "Star.TradeRoad", "Star.Revelation" ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Classical.Trade", "Expect": "Ok" },
+  { "Check": "Policy", "Civ": 0, "Used": 2 },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Classical.KnightPath", "Expect": "SlotsFull" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetDirection", "Ids": [ "Direction.Food" ], "Expect": "SlotsFull" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "RevokePolicy", "Id": "Policy.Elders.Pilgrimage", "Expect": "TooSoon" },
+
+  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Censor", "Target": "甲兵", "Expect": "Locked" },
+  { "Do": "Light", "Civ": 0, "Stars": [ "Star.KingsEyes", "Star.ThroneHall" ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Censor", "Target": "甲兵", "Expect": "Ok" },
+  { "Check": "Office", "Who": "甲兵", "Is": "Censor" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Intimate", "Target": "甲民1", "Expect": "NotInCapital" },
+
+  { "Do": "NetWrite", "From": "甲兵", "Kind": "Loyalty", "To": "甲王", "Value": 40 },
+  { "Do": "NetWrite", "From": "甲兵", "Kind": "Respect", "To": "甲王", "Value": 50 },
+  { "Do": "NetWrite", "From": "甲臣", "Kind": "Hatred", "To": "甲王", "Value": 40 },
+  { "Do": "FactionYear" },
+  { "Check": "Faction", "Who": "甲臣", "In": true, "Head": "甲臣", "PowerAtLeast": 1 },
+  { "Check": "Faction", "Who": "甲兵", "In": false },
+  { "Check": "Faction", "Civ": 0, "Count": 1 },
+  { "Do": "Discontent", "Who": "甲臣", "Value": 99 },
+  { "Do": "EndTurn" },
+  { "Check": "Faction", "Who": "甲臣", "In": false },
+  { "Check": "Faction", "Civ": 0, "Count": 0 },
+  { "Check": "NetLabel", "From": "甲臣", "Kind": "Heir", "To": "Civ:0", "Has": true },
+  { "Check": "Net", "From": "甲臣", "Kind": "Gratitude", "To": "甲王", "AtLeast": 3 },
+
+  { "Do": "Kill", "Who": "甲王" },
+  { "Do": "EndTurn" },
+  { "Check": "Regime", "Civ": 0, "Kind": "Polity", "Is": "Polity.Elders", "Monarch": "甲臣" }
+ ]
+}
