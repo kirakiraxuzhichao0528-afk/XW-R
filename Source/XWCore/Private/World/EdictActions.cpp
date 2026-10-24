@@ -14,13 +14,16 @@
 #include "World/Diplomacy.h"
 #include "World/Documents.h"
 #include "World/Errands.h"
+#include "World/Factions.h"
 #include "World/Governor.h"
 #include "World/Holdings.h"
 #include "World/Items.h"
 #include "World/Memorials.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
+#include "World/Obedience.h"
 #include "World/Offices.h"
+#include "World/Policies.h"
 #include "World/Regime.h"
 #include "World/Relations.h"
 #include "World/WorldEvents.h"
@@ -126,6 +129,8 @@ namespace
 		if (const FCity* City = World.GetCities().Find(OutCity); City && !OutCiv.IsSet()) { OutCiv = City->Civilization; }
 	}
 
+	void BreakSpares(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Subject);
+
 	/** 下令那一刻：记冷却、扣金币、过审的后果（施压、强行、许诺）、发「下了敕令」 */
 	void PayIssued(FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
 	{
@@ -177,6 +182,7 @@ namespace
 				Note(World, EWorldEventKind::EdictForced, Civ, Def.Id, King, FPersonHandle(), FCivilizationHandle(), FCityHandle(), 0, R.ForcePenalty);
 			}
 		}
+		if (Def.bHarms && C.Target.IsSet()) { BreakSpares(World, Civ, C.Target); }   // 答应过保他的（L3d-4）
 		FPersonHandle Person, Other;
 		FCivilizationHandle OtherCiv;
 		FCityHandle City;
@@ -246,11 +252,39 @@ namespace
 
 	// --- 许诺（L3b-5）-----------------------------------------------------------
 
+	/** 违约：信任降、怨恨升、名分降（过审许诺过期没赏、保他的人被下了坏事敕令） */
+	void BreakPromise(FXWWorld& World, const FEdictPromise& Promise, FName Reason)
+	{
+		const FEdictParams& P = Params();
+		const FPersonHandle King = World.GetRulerOf(Promise.Civ);
+		if (World.GetEntities().FindPerson(Promise.Person) && King.IsSet())
+		{
+			const FNetNode Who = FNetNode::Of(Promise.Person);
+			XWNetwork::AddCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest"), -XWNetwork::GetCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest")));
+			XWNetwork::Add(World, Who, TEXT("Trust"), FNetNode::Of(King), -P.BrokenTrust, Reason);
+			XWNetwork::Add(World, Who, TEXT("Resentment"), FNetNode::Of(King), P.BrokenResentment, Reason);
+			XWAuthority::AddLegitimacy(World, Promise.Civ, -P.BrokenLegitimacy, Reason);
+		}
+		if (Promise.Document != INDEX_NONE) { XWDocs::SetPinned(World, Promise.Document, false); }
+	}
+
+	/** 对 Subject 下了坏事敕令：保他的承诺全违约（L3d-4） */
+	void BreakSpares(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Subject)
+	{
+		for (int32 I = World.Edicts.Promises.Num() - 1; I >= 0; --I)
+		{
+			const FEdictPromise Promise = World.Edicts.Promises[I];
+			if (Promise.Civ != Civ || !Promise.Spared.IsSet() || Promise.Spared != Subject) { continue; }
+			BreakPromise(World, Promise, TEXT("SpareBroken"));
+			World.Edicts.Promises.RemoveAt(I);
+		}
+	}
+
 	/** 赏了他：期限内的许诺兑现 */
 	void KeepPromise(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person)
 	{
 		const FEdictParams& P = Params();
-		const int32 I = World.Edicts.Promises.IndexOfByPredicate([&](const FEdictPromise& X) { return X.Civ == Civ && X.Person == Person; });
+		const int32 I = World.Edicts.Promises.IndexOfByPredicate([&](const FEdictPromise& X) { return X.Civ == Civ && X.Person == Person && !X.Spared.IsSet(); });
 		if (I == INDEX_NONE) { return; }
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(King), TEXT("PromiseRest"), -1);
@@ -302,6 +336,7 @@ namespace
 				if (!Office || Office->Tier < 2) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
 			}
 			if (Id == TEXT("Execute") && C.Target == King) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+			if (Id == TEXT("Enfeoff") && !XWOffices::CanEnfeoffTo(World, C.TargetCity, C.Target)) { return Fail(TEXT("CannotEnfeoff"), TEXT("Command.EdictCannotEnfeoff")); }   // 分封（L3d-2）
 			if (Id == TEXT("GrantSecretMemorial"))   // 特许密折（L3c-3）：同时最多几个耳目
 			{
 				if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyEyes"), TEXT("Command.EdictAlreadyEyes")); }
@@ -344,6 +379,21 @@ namespace
 			const FPerson* Minister = World.GetEntities().FindPerson(C.Target);
 			if (!Minister || Minister->Civilization == Civ || World.GetRulerOf(Minister->Civilization) == C.Target || !World.GetRulerOf(Minister->Civilization).IsSet()) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 		}
+		if (Def.Id == TEXT("Inspect"))   // 巡查本国一座城（L3d-6）
+		{
+			const FCity* City = World.GetCities().Find(C.TargetCity);
+			if (!City || City->Civilization != Civ) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+		}
+		if (Def.Id == TEXT("Watch"))   // 监视本国一个人（不是王、不是承办人自己）
+		{
+			const FPerson* T = OwnPerson(World, Civ, C.Target);
+			if (!T || C.Target == World.GetRulerOf(Civ) || C.Target == C.Actor) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+		}
+		if (Def.Id == TEXT("Proxy"))   // 扶植别国一个人（不是那国的王，还没在派系里）
+		{
+			const FPerson* T = World.GetEntities().FindPerson(C.Target);
+			if (!T || T->IsMonster() || !T->Civilization.IsSet() || T->Civilization == Civ || World.GetRulerOf(T->Civilization) == C.Target || XWFactions::FindFactionOf(World, C.Target) != INDEX_NONE) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+		}
 		if (Def.Id == TEXT("Incite"))
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
@@ -380,6 +430,10 @@ namespace
 			Officials(World, Civ, C.Target, Peers);
 			AddFrom(World, Peers, TEXT("Resentment"), C.Target, P.FavorEnvy, TEXT("FavorEnvy"));   // 同僚嫉妒宠臣
 		}
+		else if (Id == TEXT("Enfeoff"))   // 分封：他当诸侯王、建诸侯国，迁进去当城主（L3d-2）
+		{
+			XWOffices::EnfeoffTo(World, C.TargetCity, C.Target);
+		}
 		else if (Id == TEXT("GrantSecretMemorial"))   // 特许密折：他成了王的耳目，奏章直达
 		{
 			XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(C.Target), true, TEXT("GrantSecretMemorial"));
@@ -387,6 +441,9 @@ namespace
 		else if (Id == TEXT("Unfavor"))
 		{
 			XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target), false, TEXT("Unfavor"));
+			TArray<FPersonHandle> Peers;
+			Officials(World, Civ, C.Target, Peers);
+			AddFrom(World, Peers, TEXT("Contempt"), C.Target, P.DisgraceContempt, TEXT("Disgraced"));   // 失宠：同僚看轻他（L3d-7）
 		}
 		else if (Id == TEXT("Demote"))
 		{
@@ -394,6 +451,7 @@ namespace
 			TArray<FPersonHandle> Peers;
 			Officials(World, Civ, C.Target, Peers);
 			AddFrom(World, Peers, TEXT("Fear"), King, P.DemoteFear, TEXT("Demoted"));   // 同僚怕王
+			AddFrom(World, Peers, TEXT("Contempt"), C.Target, P.DisgraceContempt, TEXT("Disgraced"));   // 失宠：同僚看轻他（L3d-7）
 		}
 		else if (Id == TEXT("Execute"))
 		{
@@ -504,6 +562,19 @@ namespace
 		{
 			XWHoldings::Transfer(World, FHolder::Treasury(Civ), FHolder::OfPerson(Target), EYieldType::Gold, E->GrantGold, TEXT("Bribe"), E->Leader, true);
 		}
+		else if (Id == TEXT("Watch") && TargetP)   // 监视（L3d-6）：他的私情、派系成员身份成了王的把柄（他瞒过的奏章由巡查查）
+		{
+			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Target));
+			const bool bAffair = Book && Book->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("Lover")); }) && Book->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("Spouse")); });
+			const bool bFaction = XWFactions::FindFactionOf(World, Target) != INDEX_NONE;
+			if (bAffair || bFaction) { XWNetwork::SetLabel(World, FNetNode::Of(KingH), TEXT("Leverage"), FNetNode::Of(Target), true, TEXT("Watch")); }
+			Count = (bAffair || bFaction) ? 2 : 1;
+		}
+		else if (Id == TEXT("Proxy") && TargetP)   // 扶植代理人（L3d-6）：他感恩王；在他国里以他为头领起一个拥立派系，亲友里对他们王不满的入
+		{
+			XWNetwork::Add(World, FNetNode::Of(Target), TEXT("Gratitude"), FNetNode::Of(KingH), XWParams::Get<FFactionParams>().ProxyGratitude, TEXT("Proxy"));
+			if (const int32 Org = XWFactions::Found(World, TargetP->Civilization, Target, Target, TEXT("Proxy")); Org != INDEX_NONE) { XWFactions::RecruitAround(World, Org, Target); }
+		}
 		else if (Id == TEXT("Rumor") && !TargetP && TargetCiv.IsSet())   // 散布谣言抹黑一国：认识它的国家对它关系值降
 		{
 			TArray<FCivilizationHandle> Civs;
@@ -564,6 +635,7 @@ namespace
 		const float Eager = FMath::Clamp(1.0f + (R.Grace - R.Hate) / FMath::Max(1.0f, Pa.EagerDivisor), Pa.EagerMin, Pa.EagerMax);
 		if (!FMath::IsNearlyEqual(Eager, 1.0f)) { Add(TEXT("Eagerness"), TEXT("Eagerness"), (Eager - 1.0f) * 100.0f); }   // 走样：恩少恨多就不卖力
 		if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(Target.Person))) { Add(TEXT("Favorite"), TEXT("Favorite"), Pa.FavoriteProgressPct); }   // 宠臣
+		if ((E->Goal == TEXT("Inspect") || E->Goal == TEXT("Watch")) && XWOffices::HasFunction(World, Target.Person, TEXT("Censor"))) { Add(TEXT("Office"), TEXT("Censor"), Pa.CensorProgressPct); }   // 监察办巡查、监视（L3d-3）
 		if (E->GrantDivinity > 0.0f && Pa.TrainingDivinityStep > 0.0f) { Add(TEXT("Grant"), TEXT("Divinity"), 10.0f * E->GrantDivinity / Pa.TrainingDivinityStep); }   // 历练：授权的神性加快
 		const FEdictDef* Def = Find(E->Goal.ToString().StartsWith(TEXT("Scandal.")) ? FName(TEXT("Scandal")) : E->Goal);
 		if (Def && (Def->Class == EEdictClass::Foreign || Def->Class == EEdictClass::Secret))   // 使馆：从有使馆的城出发的人对外、密谕推得更远
@@ -591,6 +663,48 @@ namespace
 	}
 
 	FXWEventListenerRegistrar GStartListen(&OnErrandStarted, nullptr);
+
+	/** 听令（L3d-4）：抗旨记下（几回合内王没罚他就威掉）；保他记一份承诺；贬斥、处死、撤恩宠了他就算罚了 */
+	void OnObedienceEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind == EWorldEventKind::Defied && Event.Civ.IsSet())
+		{
+			FEdictDefiance& D = World.Edicts.Defiances.AddDefaulted_GetRef();
+			D.Civ = Event.Civ;
+			D.Person = Event.Person;
+			D.Turn = World.GetCurrentTurn();
+		}
+		else if (Event.Kind == EWorldEventKind::SpareVowed && Event.Civ.IsSet())
+		{
+			FEdictPromise& Promise = World.Edicts.Promises.AddDefaulted_GetRef();
+			Promise.Civ = Event.Civ;
+			Promise.Person = Event.Person;
+			Promise.Spared = Event.Other;
+			Promise.Deadline = World.GetCurrentTurn() + FMath::CeilToInt(Event.Amount * TurnsPerYear(World));
+		}
+		else if (Event.Kind == EWorldEventKind::EdictDone && (Event.Id == TEXT("Demote") || Event.Id == TEXT("Execute") || Event.Id == TEXT("Unfavor")))
+		{
+			World.Edicts.Defiances.RemoveAll([&Event](const FEdictDefiance& D) { return D.Civ == Event.Civ && D.Person == Event.Person; });
+		}
+	}
+
+	FXWEventListenerRegistrar GObedienceListen(&OnObedienceEvent, nullptr);
+
+	/** 国策分阶段推的那一票（L3d-2）：照「立国策」那一行（利害）过审，审议按政体 */
+	bool ReviewPolicyPush(const FXWWorld& World, FCivilizationHandle Civ, bool& bOutAnyReviewer)
+	{
+		const FEdictDef* Edict = Find(TEXT("EnactPolicy"));
+		FEdictDef Def = Edict ? *Edict : FEdictDef();
+		Def.Review = EEdictReview::Yes;
+		FXWCommand C;
+		C.Issuer = World.GetRulerOf(Civ);
+		C.Verb = ECommandVerb::EnactPolicy;
+		const FEdictReviewResult R = Review(World, Civ, Def, C);
+		bOutAnyReviewer = R.Votes.Num() > 0;
+		return R.bPassed;
+	}
+
+	FXWPolicyReviewRegistrar GPolicyReview(&ReviewPolicyPush);
 
 	// --- 年号表（L3b-4）---------------------------------------------------------
 
@@ -807,8 +921,7 @@ FString GetReignText(const FXWWorld& World, FCivilizationHandle Civ)
 int32 GetSchemeLimit(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FEdictParams& P = Params();
-	const FRegimeDef* Regime = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
-	int32 N = Regime && Regime->Era != EEra::Ancient ? P.SchemesClassical : P.SchemesAncient;
+	int32 N = XWRegime::GetSchemeSlots(World, Civ);   // 政体表的谋划数 + 王庭楼（L3d-1）
 	if (const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist()); Hero && Hero->Civilization == Civ && Hero->Rank >= ESequenceRank::Bishop) { N += P.SchemesBishopBonus; }
 	return N;
 }
@@ -863,22 +976,32 @@ void TickTurn(FXWWorld& World)
 	const FEdictParams& P = Params();
 	const int32 Turn = World.GetCurrentTurn();
 
-	// 许诺过期没赏：违约（信任降、怨恨升、名分 −1）
+	// 许诺到期：过审许诺没赏是违约（信任降、怨恨升、名分 −1）；保他到期没动那个人算兑现
 	for (int32 I = World.Edicts.Promises.Num() - 1; I >= 0; --I)
 	{
 		const FEdictPromise Promise = World.Edicts.Promises[I];
 		if (Promise.Deadline > Turn) { continue; }
 		const FPersonHandle King = World.GetRulerOf(Promise.Civ);
-		if (World.GetEntities().FindPerson(Promise.Person) && King.IsSet())
+		if (Promise.Spared.IsSet())
 		{
-			const FNetNode Who = FNetNode::Of(Promise.Person);
-			XWNetwork::AddCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest"), -XWNetwork::GetCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest")));
-			XWNetwork::Add(World, Who, TEXT("Trust"), FNetNode::Of(King), -P.BrokenTrust, TEXT("PromiseBroken"));
-			XWNetwork::Add(World, Who, TEXT("Resentment"), FNetNode::Of(King), P.BrokenResentment, TEXT("PromiseBroken"));
-			XWAuthority::AddLegitimacy(World, Promise.Civ, -P.BrokenLegitimacy, TEXT("PromiseBroken"));
+			if (World.GetEntities().FindPerson(Promise.Person) && King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Promise.Person), TEXT("Gratitude"), FNetNode::Of(King), P.KeptGratitude, TEXT("SpareKept")); }
 		}
-		if (Promise.Document != INDEX_NONE) { XWDocs::SetPinned(World, Promise.Document, false); }
+		else { BreakPromise(World, Promise, TEXT("PromiseBroken")); }
 		World.Edicts.Promises.RemoveAt(I);
+	}
+
+	// 抗旨的人几回合内没受罚：本国二级职位的人对王畏惧降（威掉，L3d-4）
+	const FObedienceParams& OP = XWParams::Get<FObedienceParams>();
+	for (int32 I = World.Edicts.Defiances.Num() - 1; I >= 0; --I)
+	{
+		const FEdictDefiance D = World.Edicts.Defiances[I];
+		if (D.Turn + OP.DefianceTurns > Turn) { continue; }
+		World.Edicts.Defiances.RemoveAt(I);
+		const FPersonHandle King = World.GetRulerOf(D.Civ);
+		if (!King.IsSet() || !World.GetEntities().FindPerson(D.Person)) { continue; }
+		TArray<FPersonHandle> Peers;
+		Officials(World, D.Civ, D.Person, Peers);
+		AddFrom(World, Peers, TEXT("Fear"), King, -OP.DefianceFear, TEXT("DefianceUnpunished"));
 	}
 
 	// 谋划：成了、作废、过期

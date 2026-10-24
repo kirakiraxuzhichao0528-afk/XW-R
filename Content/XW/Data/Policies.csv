@@ -1,0 +1,24 @@
+﻿# 国策（第一版落地 L3d-2，2026-10-25 用户定；规则见政体卡「国策」）。原方略（RegimeMethods.csv 里 Kind = Policy 的 12 行）、王的方针（原 AI/Directions.csv）、方略的倾向（原 AI/MethodLeans.csv）并成这一张；圣训留在 RegimeMethods.csv
+# Group：同组互斥（空 = 不互斥）；Regime：只给这个政体（跟着政体解锁，换政体作废）；空 = 通用的，解锁它的星在 ProgressTree.json（type Policy）；Territory = Yes：世袭贵族的家主能给自己的领地立（只作用于领地）；Direction = Yes：方针（大模型当王时用「定方针」挑，规则兜底不立）
+# AIWeight：规则兜底按它填满槽（高的先，同分按表序；≤ 0 不立）；MinYears：立了几年后才能撤；Effects：效果骨架条目（`C0-14`）；Leans：调规则兜底的权重与阈值（「种类 键 ×倍数」或「Threshold 键 +数」，| 隔开，写法同 AIRules.csv）；Note：给大模型看的一句（方针）
+# 名字、说明在文字表 Data.csv，键 Policies.<Id>.Name / Description。数值都是占位
+Id,Group,Regime,Territory,Direction,AIWeight,MinYears,Effects,Leans,Note
+Policy.Elders.Pilgrimage,Elders,Polity.Elders,,,1,2,Yield.Faith +2 | Within:Hex3/Landmark ; Housing +1 | Within:Hex3/Landmark,YieldWeight Faith ×1.2 | DistrictPriority HolySite ×1.2 | Threshold MaxTrialTeams +1 | Threshold TrialMaxDistance ×1.3,
+Policy.Elders.Synoecism,Elders,Polity.Elders,,,1,2,AdjacencyPct +25,YieldWeight Science ×1.15 | YieldWeight Culture ×1.15 | DistrictPriority Campus ×1.2 | Threshold MaxSettlers -1,
+Policy.Elders.Rites,Elders,Polity.Elders,,,1,2,RitualRewardPct +25 ; Yield.Faith +1 | Capital ; Yield.Gold +1 | Capital,YieldWeight Faith ×1.15 | YieldWeight Divinity ×1.3 | DistrictPriority HolySite ×1.2,
+Policy.Abdication.Siege,Abdication,Polity.Abdication,,,1,2,CityAttackDamagePct +15,YieldWeight Production ×1.2 | DistrictPriority Encampment ×1.3 | Threshold MaxExpeditions +1 | ResearchUnlock Equipment ×1.2,
+Policy.Abdication.Hunt,Abdication,Polity.Abdication,,,1,2,MonsterDamagePct +25 ; TrialRewardPct +25,Threshold MaxExpeditions +1 | Threshold MaxTrialTeams +1 | Threshold TrialMaxDistance ×1.3,
+Policy.Abdication.Wonders,Abdication,Polity.Abdication,,,1,2,WonderProductionPct +15,Threshold WonderScore ×1.5 | YieldWeight Production ×1.15,
+Policy.Feudal.Grace,Feudal,Polity.Feudal,,,1,2,FiefPartition 1,Threshold MaxExpeditions -1,
+Policy.Classical.Civilize,Common,,Yes,,1,2,PreachPct +25 ; IdentityPerYear +1,YieldWeight Faith ×1.15 | Threshold MaxPreachers +1,
+Policy.Classical.Covenant,Common,,,,1,2,OpinionOfUs +10 ; DelegationCostPct -50,YieldWeight Gold ×1.1,
+Policy.Classical.Learning,Common,,Yes,,1,2,YieldPct.Science +10 ; SkillResearchPoints +1 | HasDistrict:Campus,YieldWeight Science ×1.3 | DistrictPriority Campus ×1.3 | ResearchUnlock District ×1.15,
+Policy.Classical.Trade,Common,,Yes,,1,2,TradeRouteGold +2 ; TradeRouteCapacity +1 | Capital,YieldWeight Gold ×1.3 | Threshold BuyTileGoldReserve ×1.5,
+Policy.Classical.KnightPath,Extraordinary,,Yes,,1,2,PromotionBonusPct +15,ResearchUnlock SequenceRank ×1.3 | ResearchUnlock Equipment ×1.15,
+Policy.Classical.Summit,Extraordinary,,Yes,,1,2,Attr.Strength +3 | RankAtLeast:Priest ; Attr.Endurance +3 | RankAtLeast:Priest ; Attr.Intelligence +3 | RankAtLeast:Priest ; Attr.Agility +3 | RankAtLeast:Priest,ResearchUnlock SequenceRank ×1.3,
+Direction.Food,,,,Yes,0,0,,YieldWeight Food ×1.3 | YieldWeight Production ×1.15 | Threshold SettleMinPopulation -1,人口长得快、多建城
+Direction.Science,,,,Yes,0,0,,YieldWeight Science ×1.3 | DistrictPriority Campus ×1.3 | ResearchUnlock District ×1.15 | ResearchUnlock Building ×1.15,多出科技、多建学院
+Direction.Faith,,,,Yes,0,0,,YieldWeight Faith ×1.3 | YieldWeight Divinity ×1.3 | DistrictPriority HolySite ×1.3 | Threshold MaxPreachers +1,多出信仰和神性、多建圣地、多派人传教
+Direction.Gold,,,,Yes,0,0,,YieldWeight Gold ×1.3 | YieldWeight Production ×1.15 | Threshold BuyTileGoldReserve ×1.5,多出金币、买地时多留钱
+Direction.Military,,,,Yes,0,0,,YieldWeight Production ×1.3 | DistrictPriority Encampment ×1.3 | ResearchUnlock Equipment ×1.3 | ResearchUnlock SequenceRank ×1.3 | Threshold MaxExpeditions +1 | Threshold EquipmentStockCap +5 | Threshold WallBonus ×1.3,多出生产力、多建英灵场、多打装备、多派出征队、受威胁时更想建城墙
+Direction.Culture,,,,Yes,0,0,,YieldWeight Culture ×1.3 | DistrictPriority Preserve ×1.3 | DistrictPriority GovernmentPlaza ×1.3 | ResearchUnlock Regime ×1.3,多出文化、多建保护区和政府广场、研究偏向体制

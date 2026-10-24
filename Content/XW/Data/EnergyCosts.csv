@@ -8,6 +8,10 @@ SetDirection,,Admin,1
 SetStarDirection,,Admin,1
 ArrangeMarriage,,Admin,1
 ReplaceOfficer,,Admin,1
+AppointOffice,,Admin,1
+EnactPolicy,,Admin,2
+RevokePolicy,,Admin,1
+NameHeir,,Admin,1
 Gift,,Admin,1
 Acclaim,,Admin,1
 SendDelegation,,Diplomacy,1
@@ -40,5 +44,9 @@ IssueEdict,Rumor,Diplomacy,1
 IssueEdict,Incite,Diplomacy,2
 IssueEdict,Scandal,Admin,1
 IssueEdict,GrantSecretMemorial,Admin,1
+IssueEdict,Enfeoff,Admin,2
+IssueEdict,Inspect,Admin,1
+IssueEdict,Watch,Admin,1
+IssueEdict,Proxy,Diplomacy,2
 # 朱批（第一版落地 L3c）：读批一本 1 点，类看事由（MemorialCauses.csv 的 Energy，这里的 Kind 不用）；留中不花；准了的提议不另花
 Rescript,,Admin,1

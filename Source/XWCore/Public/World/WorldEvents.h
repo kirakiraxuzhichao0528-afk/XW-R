@@ -85,6 +85,16 @@ enum class EWorldEventKind : uint8
 	MemorialSubmitted,   // 一本奏章递到王手里：Person 上奏的人，Other 说的是谁，Id 事由，Count 奏章 Id（第一版落地 L3c）
 	MemorialRescripted,  // 朱批了：Person 上奏的人，Other 批的人（王或代批的人），Id 事由，Count 奏章 Id，Amount 朱批（EMemorialVerdict 下标）
 	MemorialSeenThrough, // 王用心声看穿了一本不实的奏章：Person 上奏的人，Count 奏章 Id
+	Defied,             // 抗旨：Person 抗旨的人，Other 为了谁（在乎的人；空 = 不是为情），Civ 他的国（第一版落地 L3d-4）
+	DefiedForLove,      // 为情抗旨：同上，Other 一定有（星位图「夜莺」的灵感听它）
+	SpareVowed,         // 王答应「保他」：Person 讨价还价的人，Other 要保的人，Amount 几年
+	PolicyEnacted,      // 立了一条国策：Civ，Id 国策（L3d-2）
+	PolicyRevoked,      // 撤了一条国策：Civ，Id 国策
+	PolicyBlocked,      // 国策推行被审的人挡了：Civ，Id 国策，Count 挡了几次，Amount 1 = 三次失败
+	FactionFormed,      // 派系结成：Civ，Count 派系组织 Id，Person 头领，Id 要求（L3d-5）
+	FactionPetition,    // 派系递联名上书（主角的国，奏章听它）：Civ，Count 派系组织 Id，Person 头领，Id 要撤的国策（空 = 要立储），Other 要立的人
+	FactionEnded,       // 派系散了：Civ，Count 派系组织 Id，Amount 1 = 王准了联名上书
+	InspectFound,       // 巡查查明一本不实的奏章：Civ，City 查的城，Person 上奏的人，Count 奏章 Id，Amount 1 = 故意瞒报（L3d-6）
 
 	Num
 };

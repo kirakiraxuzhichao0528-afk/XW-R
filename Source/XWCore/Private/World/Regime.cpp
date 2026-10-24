@@ -92,6 +92,7 @@ const TCHAR* GetOfficePickId(EOfficePick Pick)
 	case EOfficePick::Church:     return TEXT("Church");
 	case EOfficePick::ConsulElection: return TEXT("ConsulElection");
 	case EOfficePick::Lineage:    return TEXT("Lineage");
+	case EOfficePick::King:       return TEXT("King");
 	default:                      return TEXT("?");
 	}
 }
@@ -210,7 +211,8 @@ namespace
 		{
 			static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Era"), TEXT("Line"), TEXT("Entry"), TEXT("Organization"),
 				TEXT("Succession"), TEXT("Effects"), TEXT("NewCityBuilding"), TEXT("NoNewCity"), TEXT("CityMethods"),
-				TEXT("DefectGovernorShare"), TEXT("DefectFaithWeight"), TEXT("DefectTerritory"), TEXT("Review") };
+				TEXT("DefectGovernorShare"), TEXT("DefectFaithWeight"), TEXT("DefectTerritory"), TEXT("Review"),
+				TEXT("PolicySlots"), TEXT("Schemes"), TEXT("Centralization"), TEXT("PromiseWill") };
 			FXWCsvTable T;
 			XWData::LoadCsv(RegimeFile, Required, T, OutErrors);
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -237,6 +239,11 @@ namespace
 				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("DefectTerritory")), D.bDefectTerritory, OutErrors);
 				D.Review = XWData::ParseIdCell(T, Row, TEXT("Review"));
 				if (!D.Review.IsNone() && D.Review != TEXT("Council") && D.Review != TEXT("Vote") && D.Review != TEXT("ChurchVeto")) { OutErrors.Add(T.Where(Row, TEXT("Review")) + TEXT(" must be empty, Council, Vote or ChurchVeto")); }
+				XWData::ParseInt(T, Row, T.FindColumn(TEXT("PolicySlots")), D.PolicySlots, OutErrors);
+				XWData::ParseInt(T, Row, T.FindColumn(TEXT("Schemes")), D.Schemes, OutErrors);
+				XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Centralization")), D.Centralization, OutErrors);
+				if (!T.Get(Row, T.FindColumn(TEXT("PromiseWill"))).IsEmpty()) { XWData::ParseFloat(T, Row, T.FindColumn(TEXT("PromiseWill")), D.PromiseWill, OutErrors); }
+				if (D.PolicySlots < 0 || D.Schemes < 0 || D.Centralization < 0.0f || D.Centralization > 1.0f) { OutErrors.Add(T.Where(Row, TEXT("PolicySlots")) + TEXT(" slots and schemes must be >= 0, centralization 0~1")); }
 				if (D.DefectGovernorShare > 1.0f || D.DefectFaithWeight <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("DefectGovernorShare")) + TEXT(" governor share must be <= 1, faith weight > 0")); }
 				if (D.Id.IsNone() || Defs.ContainsByPredicate([&D](const FRegimeDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
 				if (D.Line.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Line")) + TEXT(" is empty")); }
@@ -255,7 +262,8 @@ namespace
 
 		TArray<FRegimeOfficeDef> OfficeRows;
 		{
-			static const TArray<FString> Required = { TEXT("Regime"), TEXT("Office"), TEXT("Tier"), TEXT("Under"), TEXT("PerSuperior"), TEXT("Governs"), TEXT("Effects"), TEXT("Pick") };
+			static const TArray<FString> Required = { TEXT("Regime"), TEXT("Office"), TEXT("Tier"), TEXT("Under"), TEXT("PerSuperior"), TEXT("Governs"), TEXT("Effects"), TEXT("Pick"), TEXT("Functions"), TEXT("Max"), TEXT("Unlock") };
+			static const TArray<FName> KnownFunctions = { TEXT("Governor"), TEXT("General"), TEXT("Envoy"), TEXT("Intimate"), TEXT("Censor"), TEXT("Advisor"), TEXT("Council") };
 			FXWCsvTable T;
 			XWData::LoadCsv(RegimeOfficeFile, Required, T, OutErrors);
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
@@ -271,6 +279,16 @@ namespace
 				if (!T.Get(Row, T.FindColumn(TEXT("PerSuperior"))).IsEmpty()) { XWData::ParseInt(T, Row, T.FindColumn(TEXT("PerSuperior")), O.PerSuperior, OutErrors); }
 				XWData::ParseEnumCell(T, Row, TEXT("Governs"), &GetOfficeGovernsId, O.Governs, OutErrors);
 				XWData::ParseEnumCell(T, Row, TEXT("Pick"), &GetOfficePickId, O.Pick, OutErrors);
+				TArray<FString> Functions;
+				XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Functions"))), Functions);
+				for (const FString& F : Functions)
+				{
+					if (!KnownFunctions.Contains(FName(*F))) { OutErrors.Add(T.Where(Row, TEXT("Functions")) + TEXT(" unknown function: ") + F); continue; }
+					O.Functions.AddUnique(FName(*F));
+				}
+				if (!T.Get(Row, T.FindColumn(TEXT("Max"))).IsEmpty()) { XWData::ParseInt(T, Row, T.FindColumn(TEXT("Max")), O.Max, OutErrors); }
+				O.Unlock = XWData::ParseIdCell(T, Row, TEXT("Unlock"));
+				if (O.Pick == EOfficePick::King && (O.Tier != 2 || O.Governs != EOfficeGoverns::None)) { OutErrors.Add(T.Where(Row, TEXT("Pick")) + TEXT(" King-picked offices are tier 2 and govern no city")); }
 				FString Error;
 				const FString Effects = T.Get(Row, T.FindColumn(TEXT("Effects")));
 				if (!Effects.IsEmpty() && !XWModifiers::ParseEntries(Effects, O.Effects, Error, /*bAllowScale*/ true)) { OutErrors.Add(T.Where(Row, TEXT("Effects")) + TEXT(" ") + Error); }
@@ -387,26 +405,7 @@ namespace
 
 	const FCivilization* RegimeCivOf(const FXWWorld& World, FCivilizationHandle Civ) { return World.GetEntities().FindCivilization(Civ); }
 
-	/** 方略按城记的政体（世袭贵族制）：现在是不是 */
-	bool CityMethodsOn(const FXWWorld& World, FCivilizationHandle Civ)
-	{
-		const FRegimeDef* P = GetCurrent(World, Civ, ERegimeKind::Polity);
-		return P && P->bCityMethods;
-	}
-
-	/** 这一条记在哪：按城记的政体下，方略记在首都那份（王 = 首席贵族自己选的）；其余记在文明上 */
-	const TArray<FName>* MethodList(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeMethodDef& M)
-	{
-		if (M.Kind == EMethodKind::Policy && CityMethodsOn(World, Civ))
-		{
-			const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
-			return Capital ? &Capital->Methods : nullptr;
-		}
-		const FCivilization* C = RegimeCivOf(World, Civ);
-		return C ? &C->Regimes.Methods : nullptr;
-	}
-
-	/** 交出一份方略列表里作用对象对得上的条目 */
+	/** 交出一份圣训列表里作用对象对得上的条目 */
 	void EmitMethods(const TArray<FName>& List, EModifierScope Scope, TArray<FModifierHit>& Out)
 	{
 		for (FName Id : List)   // 选的先后序：确定性
@@ -426,7 +425,7 @@ namespace
 		}
 	}
 
-	/** 加成骨架的提供方（5c）：读一格、一座城、一个文明、一个人时，交出它所属文明选了的方略与教义里作用对象对得上的条目 */
+	/** 加成骨架的提供方（5c）：读一格、一座城、一个文明、一个人时，交出它所属文明的体制整体效果与选了的圣训里作用对象对得上的条目（国策 L3d-2 起由 `World/Policies` 提供） */
 	void ProvideRegimeMethods(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
 	{
 		FCivilizationHandle Civ;
@@ -461,19 +460,6 @@ namespace
 			}
 		}
 		EmitMethods(C->Regimes.Methods, Target.Scope, Out);
-		if (CityMethodsOn(World, Civ))   // 世袭贵族制：这座城和同一片领地（家族的城）各家主选的方略（5i）
-		{
-			FCityHandle Here;
-			if (Target.Scope == EModifierScope::City) { Here = Target.City; }
-			else if (Target.Scope == EModifierScope::Tile) { Here = World.GetCities().GetTileOwner(Target.Tile); }
-			else if (Target.Scope == EModifierScope::Person) { Here = World.GetCities().GetCityOf(Target.Person); }
-			if (!Here.IsSet()) { return; }
-			TArray<FCityHandle> Land;
-			XWTerritory::GetSharedTerritory(World, Here, Land);
-			Land.AddUnique(Here);
-			Land.Sort([](const FCityHandle& A, const FCityHandle& B) { return A.Index < B.Index; });   // 确定性
-			for (FCityHandle H : Land) { if (const FCity* City = World.GetCities().Find(H); City && City->Civilization == Civ) { EmitMethods(City->Methods, Target.Scope, Out); } }
-		}
 	}
 
 	FXWModifierProviderRegistrar GRegimeMethodProvider(&ProvideRegimeMethods);
@@ -617,29 +603,7 @@ ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	FCivilization* C = World.GetEntities().FindCivilization(Civ);
 	const int32 K = (int32)Def->Kind;
 	if (!C->Regimes.Current[K].IsNone()) { C->Regimes.SwitchedTurn[K] = World.GetCurrentTurn(); }
-	const FRegimeDef* Was = Find(C->Regimes.Current[K]);
-	C->Regimes.Current[K] = Id;
-	{   // 方略按城记的政体换进换出（世袭贵族制，5i）：换进时文明的方略挪到首都那份，换出时首都那份挪回文明、各城的清掉
-		FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
-		const bool bWasCity = Was && Was->bCityMethods;
-		if (Def->bCityMethods && !bWasCity && Capital)
-		{
-			for (FName M : C->Regimes.Methods) { const FRegimeMethodDef* MD = FindMethod(M); if (MD && MD->Kind == EMethodKind::Policy) { Capital->Methods.Add(M); } }
-			C->Regimes.Methods.RemoveAll([](FName M) { const FRegimeMethodDef* MD = FindMethod(M); return MD && MD->Kind == EMethodKind::Policy; });
-		}
-		else if (!Def->bCityMethods && bWasCity)
-		{
-			if (Capital) { C->Regimes.Methods.Append(Capital->Methods); }
-			TArray<FCityHandle> Mine;
-			World.GetCities().GetCitiesOf(Civ, Mine);
-			for (FCityHandle H : Mine) { if (FCity* City = World.GetCities().Find(H)) { City->Methods.Reset(); } }
-		}
-	}
-	C->Regimes.Methods.RemoveAll([Def](FName Chosen)   // 换体制：旧体制专属的方略 / 教义作废，那一组空出来重选（5c 用户定 4甲，政体方略同）
-	{
-		const FRegimeMethodDef* Old = FindMethod(Chosen);
-		return Old && Old->Kind == EMethodKind::Policy && !Old->Regime.IsNone() && Old->Regime != Def->Id;
-	});
+	C->Regimes.Current[K] = Id;   // 旧政体专属的国策在国策的回合结算里作废（L3d-2）
 	const FString CivName = C->Name;
 
 	// 体制的组织：同种的一国一个，换体制时延续（政体卡、宗教体制卡「组织延续」）
@@ -653,6 +617,26 @@ ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s adopts %s %s"), *CivName, GetRegimeKindId(Def->Kind), *Id.ToString());
 	World.RefreshAttributeBonuses();   // 整体效果里的四维加值（禅让制）当场生效
 	return ERegimeChangeResult::Ok;
+}
+
+int32 GetPolicySlots(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
+	const int32 Base = Polity ? Polity->PolicySlots : World.RegimeParams.NoPolityPolicySlots;
+	return FMath::Max(0, Base + FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("PolicySlots"), 0.0f)));
+}
+
+int32 GetSchemeSlots(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
+	const int32 Base = Polity ? Polity->Schemes : World.RegimeParams.NoPolitySchemes;
+	return FMath::Max(0, Base + FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("SchemeSlots"), 0.0f)));
+}
+
+float GetCentralization(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
+	return Polity ? Polity->Centralization : World.RegimeParams.NoPolityCentralization;
 }
 
 bool ForbidsNewCity(const FXWWorld& World, FCivilizationHandle Civ)
@@ -676,39 +660,13 @@ FName GetGodPathwayOf(const FXWWorld& World, FCivilizationHandle Civ)
 
 const FRegimeMethodDef* GetChosenInGroup(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeMethodDef& Method)
 {
-	const TArray<FName>* List = MethodList(World, Civ, Method);
-	for (FName Chosen : List ? *List : TArray<FName>())
+	const FCivilization* C = RegimeCivOf(World, Civ);
+	for (FName Chosen : C ? C->Regimes.Methods : TArray<FName>())
 	{
 		const FRegimeMethodDef* Old = FindMethod(Chosen);
 		if (Old && Old->Kind == Method.Kind && Old->Group == Method.Group && Old->Era == Method.Era) { return Old; }
 	}
 	return nullptr;
-}
-
-const FRegimeMethodDef* GetCityChosenInGroup(const FXWWorld& World, FCityHandle City, const FRegimeMethodDef& Method)
-{
-	const FCity* C = World.GetCities().Find(City);
-	for (FName Chosen : C ? C->Methods : TArray<FName>())
-	{
-		const FRegimeMethodDef* Old = FindMethod(Chosen);
-		if (Old && Old->Kind == Method.Kind && Old->Group == Method.Group && Old->Era == Method.Era) { return Old; }
-	}
-	return nullptr;
-}
-
-ERegimeMethodResult ChooseCityMethod(FXWWorld& World, FCityHandle CityHandle, FName Method)
-{
-	const FRegimeMethodDef* M = FindMethod(Method);
-	FCity* City = World.GetCities().Find(CityHandle);
-	if (!M || !City || M->Kind != EMethodKind::Policy) { return ERegimeMethodResult::Unknown; }
-	const FRegimeDef* Polity = GetCurrent(World, City->Civilization, ERegimeKind::Polity);
-	if (!Polity || !Polity->bCityMethods) { return ERegimeMethodResult::NoRegime; }
-	if (!M->Regime.IsNone() && Polity->Id != M->Regime) { return ERegimeMethodResult::WrongRegime; }
-	if (XWEra::GetEra(World) < M->Era) { return ERegimeMethodResult::EraNotReached; }
-	if (const FRegimeMethodDef* Old = GetCityChosenInGroup(World, CityHandle, *M); Old && (Old == M || Old->Era >= XWEra::GetEra(World))) { return ERegimeMethodResult::Chosen; }
-	City->Methods.RemoveAll([M](FName Chosen) { const FRegimeMethodDef* Old = FindMethod(Chosen); return Old && Old->Kind == M->Kind && Old->Group == M->Group && Old->Era == M->Era; });
-	City->Methods.Add(Method);
-	return ERegimeMethodResult::Ok;
 }
 
 ERegimeMethodResult CanChooseMethod(const FXWWorld& World, FCivilizationHandle Civ, FName Method)
@@ -716,7 +674,6 @@ ERegimeMethodResult CanChooseMethod(const FXWWorld& World, FCivilizationHandle C
 	const FRegimeMethodDef* M = FindMethod(Method);
 	const FCivilization* C = RegimeCivOf(World, Civ);
 	if (!M || !C) { return ERegimeMethodResult::Unknown; }
-	if (M->Kind == EMethodKind::Policy && C->Regimes.Get(ERegimeKind::Polity).IsNone()) { return ERegimeMethodResult::NoRegime; }   // 方略要先有政体
 	if (M->Kind == EMethodKind::Precept && XWChurch::GetStateChurch(World, Civ) == INDEX_NONE) { return ERegimeMethodResult::NoChurch; }   // 圣训要先立了国教（5e 用户定甲）
 	if (!M->Regime.IsNone() && C->Regimes.Get(ERegimeKind::Polity) != M->Regime) { return ERegimeMethodResult::WrongRegime; }
 	if (!M->Pathway.IsNone() && GetGodPathwayOf(World, Civ) != M->Pathway) { return ERegimeMethodResult::WrongGod; }
@@ -734,8 +691,7 @@ ERegimeMethodResult ChooseMethod(FXWWorld& World, FCivilizationHandle Civ, FName
 	if (Result != ERegimeMethodResult::Ok) { return Result; }
 	const FRegimeMethodDef* M = FindMethod(Method);
 	FCivilization* C = World.GetEntities().FindCivilization(Civ);
-	TArray<FName>* List = const_cast<TArray<FName>*>(MethodList(World, Civ, *M));   // 世袭贵族制的方略记在首都那份
-	if (!List) { return ERegimeMethodResult::Unknown; }
+	TArray<FName>* List = &C->Regimes.Methods;
 	List->RemoveAll([M](FName Chosen)
 	{
 		const FRegimeMethodDef* Old = FindMethod(Chosen);

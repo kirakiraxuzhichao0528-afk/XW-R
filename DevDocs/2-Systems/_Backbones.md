@@ -13,7 +13,7 @@
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 34 | 3 | — |
 | [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 19 | 0 | — |
 | [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 6 | 5 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 43 | 3 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 44 | 3 | — |
 | [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 33 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 29 | 13 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
@@ -26,7 +26,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Appeasement](GROWTH/安抚物.md) |  |  |  | 读 |  |  | 读 |  |  |  |  |
 | [AGENT.Equipment](GROWTH/装备与打造.md) |  |  | 读 |  |  | 写 | 读写 |  |  | 读 | 旧 |
-| [AGENT.Obedience](COURT/听令.md) |  |  |  |  |  |  | 读写 | 读写 |  |  | 旧 |
+| [AGENT.Obedience](COURT/听令.md) |  |  |  |  |  | 写 | 读写 | 读写 |  |  | 旧 |
 | [AGENT.Rituals](GODS/仪式献祭.md) |  |  | 读 |  |  | 旧 | 读写 |  |  |  | 旧 |
 | [AGENT.Sequence](GROWTH/序列与晋升.md) |  |  | 读写 |  |  | 读写 | 读写 | 读写 |  | 本身·读 |  |
 | [AGENT.Treasure](GROWTH/挖宝.md) |  |  |  | 读 |  | 写 | 读写 |  |  |  | 旧 |
@@ -72,7 +72,7 @@
 | [LAND.Diplomacy](NATIONS/外交.md) |  |  | 读 |  |  | 读写 | 读写 | 读写·旧 |  |  | 旧 |
 | [LAND.Districts](ECON/区域与建筑.md) |  |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Family](SOCIETY/家族.md) | 读写 |  |  |  |  | 读写 | 写 | 读写 |  |  |  |
-| [LAND.Government](COURT/政体.md) |  |  | 读写 | 读 |  | 读 | 写 | 读写 |  |  |  |
+| [LAND.Government](COURT/政体.md) |  |  | 读写 | 读 |  | 读写 | 写 | 读写 |  |  |  |
 | [LAND.Governor](COURT/王与城主.md) |  |  | 读写 | 读 |  | 写 |  | 读写 |  |  |  |
 | [LAND.Improvements](ECON/改良.md) |  |  | 读写 |  | 读写 | 读 | 读写 |  |  |  | 旧 |
 | [LAND.Landmarks](GODS/神迹.md) |  |  |  |  |  |  |  |  |  |  | 旧 |

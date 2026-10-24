@@ -8,8 +8,12 @@
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "Entity/Personality.h"
+#include "World/Authority.h"
 #include "World/Network.h"
 #include "World/Commands.h"
+#include "World/Governor.h"
+#include "World/Regime.h"
+#include "World/WorldEvents.h"
 #include "World/Items.h"
 #include "World/ResourceTypes.h"
 #include "World/Tastes.h"
@@ -24,6 +28,7 @@ const TCHAR* GetBargainTermId(EBargainTerm Term)
 	case EBargainTerm::Favor:     return TEXT("Favor");
 	case EBargainTerm::Promise:   return TEXT("Promise");
 	case EBargainTerm::Gift:      return TEXT("Gift");
+	case EBargainTerm::Spare:     return TEXT("Spare");
 	default:                      return TEXT("?");
 	}
 }
@@ -149,7 +154,26 @@ float GetDanger(ECommandVerb Verb)
 	return Danger ? *Danger : -1.0f;
 }
 
-FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb Verb, float DangerOverride)
+namespace
+{
+	TArray<FObedienceVeto>& Vetoes() { static TArray<FObedienceVeto> List; return List; }
+
+	/** 这个人的家在哪座城（在城里 = 那座城，在地图上 = 出发的城） */
+	FCityHandle HomeOf(const FXWWorld& World, FPersonHandle H)
+	{
+		const FCityHandle In = World.GetCities().GetCityOf(H);
+		if (In.IsSet()) { return In; }
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		return P ? P->FromCity : FCityHandle();
+	}
+}
+
+void AddVeto(FObedienceVeto Veto)
+{
+	if (Veto) { Vetoes().AddUnique(Veto); }
+}
+
+FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb Verb, float DangerOverride, FPersonHandle HarmTarget)
 {
 	FObedienceVerdict V;
 	V.Danger = DangerOverride >= 0.0f ? DangerOverride : GetDanger(Verb);
@@ -157,30 +181,49 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 	if (V.Danger < 0.0f || !P || P->bProtagonist || P->IsMonster() || !World.IsPlayerControlled(P->Civilization)) { V.Danger = FMath::Max(0.0f, V.Danger); return V; }
 
 	const FObedienceParams& Pa = Params();
-	const FNetNode Me = FNetNode::Of(Actor);
-	const FPersonHandle Ruler = World.GetRulerOf(P->Civilization);
-	const FPersonHandle Protagonist = World.GetProtagonist();
-	const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
-	const float Loyalty = Ruler == Actor ? 100.0f : (Ruler.IsSet() ? XWNetwork::Get(World, Me, TEXT("Loyalty"), FNetNode::Of(Ruler)) : 0.0f);
-	const float Trust = Protagonist.IsSet() ? XWNetwork::Get(World, Me, TEXT("Trust"), FNetNode::Of(Protagonist)) : 0.0f;
-	const float Faith = Civ && Civ->PrimaryGod.IsSet() ? XWNetwork::Get(World, Me, TEXT("Faith"), FNetNode::Of(Civ->PrimaryGod)) : 0.0f;
-	const float Willing = (Pa.LoyaltyWeight * Loyalty + Pa.TrustWeight * Trust + Pa.FaithWeight * Faith)
-		* XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Deference);
-	V.Score = Willing - V.Danger;
-	V.Answer = V.Score >= Pa.ObeyLine ? EObedience::Obey : V.Score >= Pa.BargainLine ? EObedience::Bargain : V.Score >= Pa.DelayLine ? EObedience::Delay : EObedience::Refuse;
+	const FCivilizationHandle Civ = P->Civilization;
+	const bool bCherished = HarmTarget.IsSet() && XWNetwork::Cares(World, Actor, HarmTarget, Pa.CherishedAffection);
+	// 主角城里的人：直接指挥，只判危险的大事（L3d-4）
+	const FCityHandle Home = HomeOf(World, Actor);
+	const bool bHeroCity = Home.IsSet() && Home == HomeOf(World, World.GetProtagonist());
+	if (bHeroCity && V.Danger < Pa.HeroCityDanger && !bCherished) { return V; }
+
+	for (FObedienceVeto Veto : Vetoes())   // 一律抗旨（派系反扑，L3d-5）
+	{
+		const FName Why = Veto(World, Actor);
+		if (Why.IsNone()) { continue; }
+		V.Score = Pa.DelayLine - 1.0f;
+		V.Answer = EObedience::Refuse;
+		V.Reason = Why;
+		V.Text = XWText::Fmt(TEXT("Obedience.Refuse"), TEXT("Name"), FText::FromString(P->Name), TEXT("Reason"), XWText::Get(*(FString(TEXT("Obedience.Reason.")) + Why.ToString())));
+		return V;
+	}
+	const FWillParts Parts = XWAuthority::GetWillParts(World, Actor, Civ);
+	float Base = Parts.Sum();
+	if (Base > 0.0f) { Base *= XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Deference); }   // 顺从只乘正的部分
+	if (const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Actor)); City && XWGovernor::GetGovernor(World, *City) == Actor)
+	{
+		Base += Pa.CentralizationWill * (XWRegime::GetCentralization(World, Civ) - 0.5f);   // 城主：集权高更肯听
+	}
+	V.Score = Base - V.Danger - (bCherished ? Pa.CherishedPenalty : 0.0f);
+	if (bCherished) { V.Cherished = HarmTarget; }
+	if (bHeroCity) { V.Answer = V.Score >= Pa.HeroCityDelayLine ? EObedience::Obey : EObedience::Delay; }
+	else { V.Answer = V.Score >= Pa.ObeyLine ? EObedience::Obey : V.Score >= Pa.BargainLine ? EObedience::Bargain : V.Score >= Pa.DelayLine ? EObedience::Delay : EObedience::Refuse; }
 	if (V.Answer == EObedience::Obey) { return V; }
 
-	// 理由：本来够、是危险度拖下来的 → 太危险；否则取差得最多的那一项
-	if (Willing >= Pa.ObeyLine) { V.Reason = TEXT("TooDangerous"); }
+	// 理由：为了在乎的人 → 太危险（本来够、是危险度拖下来的）→ 拖后腿最多的那一项
+	if (bCherished && Base - V.Danger >= Pa.ObeyLine) { V.Reason = TEXT("Cherished"); }
+	else if (Base >= Pa.ObeyLine) { V.Reason = TEXT("TooDangerous"); }
 	else
 	{
-		const TPair<FName, float> Gaps[] = {
-			{ TEXT("Disloyal"), Pa.LoyaltyWeight * (100.0f - Loyalty) },
-			{ TEXT("Distrust"), Pa.TrustWeight * (100.0f - Trust) },
-			{ TEXT("NoFaith"), Pa.FaithWeight * (100.0f - Faith) } };
-		const TPair<FName, float>* Worst = &Gaps[0];
-		for (const TPair<FName, float>& G : Gaps) { if (G.Value > Worst->Value) { Worst = &G; } }
-		V.Reason = Worst->Key;
+		const TPair<FName, float> Drags[] = {
+			{ TEXT("Resentful"), -Parts.Hate },
+			{ TEXT("Illegitimate"), Parts.Legitimacy },
+			{ TEXT("Disloyal"), Parts.Loyalty },
+			{ TEXT("NoFaith"), Parts.Faith } };
+		V.Reason = TEXT("Ungrateful");   // 都不拖后腿：王给他的恩不够
+		float Worst = 0.0f;
+		for (const TPair<FName, float>& D : Drags) { if (D.Value < Worst) { Worst = D.Value; V.Reason = D.Key; } }
 	}
 	const FText Reason = XWText::Get(*(FString(TEXT("Obedience.Reason.")) + V.Reason.ToString()));
 	V.Text = XWText::Fmt(V.Answer == EObedience::Refuse ? TEXT("Obedience.Refuse") : TEXT("Obedience.Delay"),
@@ -197,6 +240,19 @@ void NoteDisobeyed(FXWWorld& World, FPersonHandle Actor, const FObedienceVerdict
 	Options.Reason = TEXT("Disobeyed");
 	XWNetwork::Add(World, FNetNode::Of(Protagonist), TEXT("Trust"), FNetNode::Of(Actor),
 		-(Verdict.Answer == EObedience::Refuse ? Pa.TrustLossOnRefuse : Pa.TrustLossOnDelay), Options);
+	if (Verdict.Answer != EObedience::Refuse) { return; }
+	const FPerson* P = World.GetEntities().FindPerson(Actor);
+	FWorldEvent E;   // 抗旨（敕令记「抗旨没受罚」，L3d-4）
+	E.Kind = EWorldEventKind::Defied;
+	E.Person = Actor;
+	E.Other = Verdict.Cherished;
+	E.Civ = P ? P->Civilization : FCivilizationHandle();
+	XWEvents::Note(World, FWorldEvent(E));
+	if (Verdict.Cherished.IsSet())   // 为情抗旨：星位图「夜莺」的灵感听它
+	{
+		E.Kind = EWorldEventKind::DefiedForLove;
+		XWEvents::Note(World, MoveTemp(E));
+	}
 }
 
 bool MakeBargain(const FXWWorld& World, FPersonHandle Actor, const FObedienceVerdict& Verdict, TArray<FBargainTerm>& OutTerms, FString& OutText)
@@ -236,6 +292,15 @@ bool MakeBargain(const FXWWorld& World, FPersonHandle Actor, const FObedienceVer
 			Term.Covers = Pa.PromiseCovers;
 			Parts.Add(XWText::Get(TEXT("Obedience.Term.Promise")));
 			break;
+		case EBargainTerm::Spare:   // 保他：敕令的对象是他在乎的人（L3d-4）
+		{
+			const FPerson* Who = World.GetEntities().FindPerson(Verdict.Cherished);
+			if (!Who) { continue; }
+			Term.Spared = Verdict.Cherished;
+			Term.Covers = Pa.CherishedPenalty;
+			Parts.Add(FText::FromString(XWText::Fmt(TEXT("Obedience.Term.Spare"), TEXT("Who"), FText::FromString(Who->Name), TEXT("Years"), XWText::Int(FMath::RoundToInt(Pa.SpareYears)))));
+			break;
+		}
 		case EBargainTerm::Gift:
 			if (!PickGift(World, Actor, *P, Term)) { continue; }
 			Parts.Add(FText::FromString(XWText::Fmt(TEXT("Obedience.Term.Gift"), TEXT("Thing"), FText::FromString(GetGiftName(World, Term)))));
@@ -304,6 +369,18 @@ void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>
 		case EBargainTerm::Promise:   XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("PromiseRest")); break;
 		case EBargainTerm::Gift:      // 由王送他（走赠礼：好感、感恩照加）
 			if (const FPerson* P = World.GetEntities().FindPerson(Actor)) { XWTastes::Give(World, World.GetRulerOf(P->Civilization), Actor, T.Luxury, T.Item); }
+			break;
+		case EBargainTerm::Spare:     // 保他：敕令记一份承诺（到期前对那个人下坏事敕令算违约）
+			if (const FPerson* P = World.GetEntities().FindPerson(Actor))
+			{
+				FWorldEvent E;
+				E.Kind = EWorldEventKind::SpareVowed;
+				E.Person = Actor;
+				E.Other = T.Spared;
+				E.Civ = P->Civilization;
+				E.Amount = Params().SpareYears;
+				XWEvents::Note(World, MoveTemp(E));
+			}
 			break;
 		default: break;
 		}

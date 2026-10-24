@@ -26,3 +26,4 @@ Impeach,Impeach,No,8,0,Admin,Impeach,No
 Retire,Request,No,8,0,Admin,Routine,No
 Petition,Petition,No,8,20,Admin,Petition,No
 Marriage,Request,No,8,0,Admin,Routine,No
+FactionPetition,Petition,Yes,4,40,Admin,Petition,No

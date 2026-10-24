@@ -101,3 +101,6 @@ ErrandProgress,Person,Percent
 RoadCost,Civ,Flat
 RoadRiverCrossingCost,Civ,Flat
 ClearYield,Civ,Flat
+PolicySlots,Civ,Flat
+SchemeSlots,Civ,Flat
+FiefPartition,Civ,Flag

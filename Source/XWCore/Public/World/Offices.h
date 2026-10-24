@@ -33,6 +33,20 @@ enum class EReplaceOfficerResult : uint8
 
 XWCORE_API const TCHAR* GetReplaceOfficerResultName(EReplaceOfficerResult Result);
 
+/** 王点名近臣、监察（第一版落地 L3d-3） */
+enum class EAppointOfficeResult : uint8
+{
+	Ok = 0,
+	NoOffice,      // 现在的政体没有这个王点名的职位
+	Locked,        // 解锁它的星还没点亮
+	Full,          // 人满了
+	BadPerson,     // 不是本国的成年凡人、是王，或已经是这个职位
+	NotInCapital,  // 近臣只能是首都里的人
+	Num
+};
+
+XWCORE_API const TCHAR* GetAppointOfficeResultName(EAppointOfficeResult Result);
+
 namespace XWOffices
 {
 	/** 这个人现在的职位（只认现在的政体；君主是一级）；没有返回 nullptr */
@@ -59,6 +73,26 @@ namespace XWOffices
 	 */
 	XWCORE_API EReplaceOfficerResult CanReplace(const FXWWorld& World, FPersonHandle Old, FPersonHandle New);
 	XWCORE_API EReplaceOfficerResult Replace(FXWWorld& World, FPersonHandle Old, FPersonHandle New);
+
+	// --- 职能（第一版落地 L3d-3）---
+
+	/** 他现在的职位有没有这种职能（Governor / General / Envoy / Intimate / Censor / Advisor / Council） */
+	XWCORE_API bool HasFunction(const FXWWorld& World, FPersonHandle Person, FName Function);
+
+	/** 这个职位在本国开了没有（解锁它的星点亮了；没写解锁的一直开着） */
+	XWCORE_API bool IsOfficeOpen(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeOfficeDef& Office);
+
+	/** 王点名近臣、监察：政体有这个王点名的职位、解锁了、没满，他是本国成年凡人（近臣要在首都） */
+	XWCORE_API EAppointOfficeResult CanAppointOffice(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, FName Office);
+	XWCORE_API EAppointOfficeResult AppointOffice(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person, FName Office);
+
+	/** 敕令「分封」（第一版落地 L3d-2）：封建政体下，王点名把本国一座城（不是首都、不在诸侯国里）封给本国一个成年人（不是王、还没有诸侯国），建诸侯国、他迁进去当城主 */
+	XWCORE_API bool CanEnfeoffTo(const FXWWorld& World, FCityHandle City, FPersonHandle Lord);
+	XWCORE_API bool EnfeoffTo(FXWWorld& World, FCityHandle City, FPersonHandle Lord);
+
+	/** 立储（第一版落地 L3d-5，用户定 N4 甲）：王立本国一个成年人为储君（一国一位，前任撤掉）；各政体有储君先由储君接位 */
+	XWCORE_API bool CanNameHeir(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
+	XWCORE_API bool NameHeir(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Person);
 
 	/** 撤掉他的二、三级职位（含侍奉关系） */
 	XWCORE_API void Dismiss(FXWWorld& World, FPersonHandle Person, FName Reason);

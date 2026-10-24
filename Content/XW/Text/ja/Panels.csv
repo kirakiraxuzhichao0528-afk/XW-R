@@ -393,7 +393,7 @@ PersonPanel.Unslot,外す
 PolicyPanel.Choose,これを選ぶ
 PolicyPanel.Chosen,選択済み
 PolicyPanel.Close,閉じる（Esc）
-PolicyPanel.MethodHeader,方略と聖訓 · 自国の主神{God}
+PolicyPanel.MethodHeader,聖訓 · 自国の主神{God}
 PolicyPanel.CreedNoGod,文明に主神がいないので、信条を選べない
 PolicyPanel.MethodRule,時代ごとに各組から一つ。時代の違うものは重なる。選んだものは次の時代になれば替えられる
 PolicyPanel.Current,現行
@@ -406,7 +406,7 @@ PolicyPanel.LayerTitle,段 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.NeedResearch,先に「{Node}」を灯す必要がある
 PolicyPanel.NoCovenant,血盟の約をまだ灯していない
 PolicyPanel.RankNotReached,自国でまだ誰も達していない
-PolicyPanel.TabMethods,方略と聖訓
+PolicyPanel.TabMethods,聖訓
 PolicyPanel.TopMethod,方略と聖訓
 PolicyPanel.TopMethodAvailable,方略と聖訓：選べる
 PolicyPanel.Unlocked,解放済み

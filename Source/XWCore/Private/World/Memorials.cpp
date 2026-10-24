@@ -10,6 +10,8 @@
 #include "Progress/ProgressTree.h"
 #include "World/Aging.h"
 #include "World/Authority.h"
+#include "World/Factions.h"
+#include "World/Policies.h"
 #include "World/Chronicle.h"
 #include "World/Documents.h"
 #include "World/Edicts.h"
@@ -270,7 +272,7 @@ namespace
 		M.Holder = King;
 
 		// 密折：耳目直达；耳目越多越不密（每多一位，他上级知道的几率 +10%，知道了怨恨他）
-		M.bSecret = XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(D.Author));
+		M.bSecret = XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(D.Author)) || XWOffices::HasFunction(World, D.Author, TEXT("Censor"));   // 监察不用另外特许（L3d-3）
 		if (M.bSecret)
 		{
 			int32 Eyes = 0;
@@ -358,6 +360,64 @@ namespace
 		return P;
 	}
 
+	/** 这本奏章是不是这座城递上来的（上奏的人住在那座城，或说的是那座城的城主） */
+	bool FromCity(const FXWWorld& World, const FMemorial& M, FCityHandle City)
+	{
+		const FPerson* A = World.GetEntities().FindPerson(M.Author);
+		const FCityHandle Home = World.GetCities().GetCityOf(M.Author).IsSet() ? World.GetCities().GetCityOf(M.Author) : (A ? A->FromCity : FCityHandle());
+		return Home == City;
+	}
+
+	/**
+	 * 巡查办成（第一版落地 L3d-6）：这座城一年内递上来的奏章逐份对事实，不实的王看到真数（心声算读过）、写一份钉住的查明报告；
+	 * 上奏的人自己瞒的（原件就不实）发「巡查查明」并让本国人对他轻蔑（贪污被揭发那一类；L4 起截留贪污也在这里查）
+	 */
+	void Inspect(FXWWorld& World, FCivilizationHandle Civ, FCityHandle City, FPersonHandle Inspector)
+	{
+		const int32 Since = World.GetCurrentTurn() - FMath::Max(1, World.AgingParams.TurnsPerYear);
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		FDocument Report;
+		Report.Kind = TEXT("InspectReport");
+		Report.Speaker = FNetNode::Of(Inspector);
+		Report.Audience.Add(FNetNode::Of(King));
+		Report.Said.Source = EWordingSource::Template;
+		Report.Said.Key = TEXT("Memo.InspectReport.Said");
+		Report.Said.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(City)));
+		Report.bPinned = true;
+		TArray<FPersonHandle> Liars;
+		for (FMemorial& M : World.Memorials.List)
+		{
+			if (M.Civ != Civ || M.Turn < Since || !FromCity(World, M, City) || IsTruthful(World, M)) { continue; }
+			M.bInnerRead = true;   // 王看到真数
+			const FDocument* Original = XWDocs::Find(World, M.Original);
+			const bool bLied = Original && !XWDocs::IsTruthful(*Original);
+			FDocFact Fact;
+			Fact.Key = TEXT("Amount");
+			Fact.About = FNetNode::Of(M.Author);
+			if (const FDocument* Doc = XWDocs::Find(World, M.Document); Doc && Doc->Facts.Num() > 0) { Fact.TrueValue = Doc->Facts[0].TrueValue; }
+			Fact.StatedValue = Fact.TrueValue;
+			Report.Facts.Add(Fact);
+			FWorldEvent E;
+			E.Kind = EWorldEventKind::InspectFound;
+			E.Civ = Civ;
+			E.City = City;
+			E.Person = M.Author;
+			E.Other = Inspector;
+			E.Count = M.Id;
+			E.Amount = bLied ? 1.0f : 0.0f;
+			XWEvents::Note(World, MoveTemp(E));
+			if (bLied) { Liars.AddUnique(M.Author); }
+		}
+		Report.Said.Args.Add(NumArg(TEXT("Count"), (float)Report.Facts.Num()));
+		XWDocs::Write(World, MoveTemp(Report));
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		const float Contempt = XWParams::Get<FEdictParams>().ExposedLieContempt;
+		for (FPersonHandle Liar : Liars)   // 故意瞒报：本国人看轻他
+		{
+			for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { if (H != Liar && Alive(World, H)) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Contempt"), FNetNode::Of(Liar), Contempt, TEXT("LieExposed")); } }
+		}
+	}
+
 	// --- 听世界事件 -----------------------------------------------------------------
 
 	void OnEvent(FXWWorld& World, const FWorldEvent& Event)
@@ -420,6 +480,23 @@ namespace
 			TrySubmit(World, MoveTemp(D));
 			break;
 		}
+		case EWorldEventKind::FactionPetition:   // 派系联名上书（L3d-5）：头领递，提议就是要求（撤国策 / 立储），急
+		{
+			if (Event.Civ != Civ || !PersonOfCiv(Event.Person)) { break; }
+			FDraft D;
+			D.Cause = TEXT("FactionPetition");
+			D.Author = Event.Person;
+			D.Subject = Event.Person;
+			D.Amount = 100.0f;
+			D.Proposal.Verb = Event.Id.IsNone() ? ECommandVerb::NameHeir : ECommandVerb::RevokePolicy;
+			D.Proposal.Id = Event.Id;
+			D.Proposal.Target = Event.Other;
+			D.Proposal.Slot = Event.Count;   // 派系组织 Id：批完告诉派系
+			if (const FPolicyDef* Def = XWPolicies::Find(Event.Id)) { D.Args.Add(RawArg(TEXT("Demand"), XWText::Fmt(TEXT("Memo.FactionPetition.Revoke"), TEXT("Policy"), FText::FromString(Def->DisplayName)))); }
+			else { D.Args.Add(RawArg(TEXT("Demand"), XWText::Fmt(TEXT("Memo.FactionPetition.Heir"), TEXT("Who"), FText::FromString(Alive(World, Event.Other) ? Alive(World, Event.Other)->Name : FString())))); }
+			if (Submit(World, D) == INDEX_NONE) { XWFactions::OnPetitionAnswered(World, Event.Count, false); }   // 递不上去（被压下也算递了）：当作驳
+			break;
+		}
 		case EWorldEventKind::GodGazed:   // 异象：本国的人被神注视
 		{
 			if (!PersonOfCiv(Event.Person) || Event.Person == King) { break; }
@@ -439,8 +516,11 @@ namespace
 			TrySubmit(World, MoveTemp(D));
 			break;
 		}
-		case EWorldEventKind::GovernorAppointed:
-		case EWorldEventKind::EdictDone:   // 谢恩：受了赏、恩宠、任命的人
+		case EWorldEventKind::EdictDone:
+			if (Event.Id == TEXT("Inspect") && Event.Civ == Civ) { Inspect(World, Event.Civ, Event.City, Event.Person); }   // 巡查办成（L3d-6）
+			if (Event.Id == TEXT("Inspect")) { break; }
+			[[fallthrough]];   // 往下：谢恩
+		case EWorldEventKind::GovernorAppointed:   // 谢恩：受了赏、恩宠、任命的人
 		{
 			if (Event.Civ != Civ) { break; }
 			FPersonHandle Who = Event.Person;
@@ -716,6 +796,7 @@ void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle
 	M->Verdict = Verdict;
 	M->DecidedBy = By;
 	M->DecidedTurn = World.GetCurrentTurn();
+	if (M->Cause == TEXT("FactionPetition")) { XWFactions::OnPetitionAnswered(World, M->Proposal.Slot, Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend); }   // 联名上书（L3d-5）
 	if (bDelegate && bAlive && M->Author != By)   // 代批揽权：上奏的人对代批的人尊敬 +（同一人一年最多几次）
 	{
 		int32& N = World.Memorials.SwayThisYear.FindOrAdd(M->Author);
@@ -766,8 +847,7 @@ bool CanDelegate(const FXWWorld& World, FCivilizationHandle Civ, FName Group, FP
 	if (!bKnownGroup) { if (OutWhy) { *OutWhy = XWText::Str(TEXT("Command.NoMemorialGroup")); } return false; }
 	if (!Person.IsSet()) { return true; }   // 收回
 	const FPerson* P = Alive(World, Person);
-	const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
-	if (!P || P->Civilization != Civ || P->bProtagonist || !Capital || !Capital->Citizens.Contains(Person))   // 本国、成年、在首都（L3d 收紧到近臣）
+	if (!P || P->Civilization != Civ || P->bProtagonist || !XWOffices::HasFunction(World, Person, TEXT("Intimate")))   // 只能交给近臣（L3d-3，用户定问题 8 甲）
 	{
 		if (OutWhy) { *OutWhy = XWText::Str(TEXT("Command.BadDelegate")); }
 		return false;
@@ -819,7 +899,12 @@ void EnsureScholarProposals(FXWWorld& World, FCivilizationHandle Civ)
 		const FPerson* P = Alive(World, H);
 		if (P && H != King && !P->bProtagonist) { Scholars.Add(H); }
 	}
-	Scholars.StableSort([&World](FPersonHandle A, FPersonHandle B) { return World.GetEntities().FindPerson(A)->GetEffectiveAttribute(EAttribute::Intelligence) > World.GetEntities().FindPerson(B)->GetEffectiveAttribute(EAttribute::Intelligence); });
+	Scholars.StableSort([&World](FPersonHandle A, FPersonHandle B)   // 谋士在前（L3d-3），再按智力
+	{
+		const bool AdvA = XWOffices::HasFunction(World, A, TEXT("Advisor")), AdvB = XWOffices::HasFunction(World, B, TEXT("Advisor"));
+		if (AdvA != AdvB) { return AdvA; }
+		return World.GetEntities().FindPerson(A)->GetEffectiveAttribute(EAttribute::Intelligence) > World.GetEntities().FindPerson(B)->GetEffectiveAttribute(EAttribute::Intelligence);
+	});
 	if (Scholars.Num() == 0) { return; }
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 	{
@@ -866,6 +951,7 @@ void TickTurn(FXWWorld& World)
 			M.Status = EMemorialStatus::Expired;
 			M.DecidedTurn = Turn;
 			if (M.OnReject.IsSet() || !M.Proposal.IsSet() || IsTruthful(World, M)) { Disappoint(World, M, P.RejectAffection, P.RejectRespect, TEXT("MemorialExpired")); }
+			if (M.Cause == TEXT("FactionPetition")) { XWFactions::OnPetitionAnswered(World, M.Proposal.Slot, false); }   // 联名上书过期：反扑
 			continue;
 		}
 		const int32 Since = M.HeldSince != INDEX_NONE ? M.HeldSince : M.Turn;   // 不批就是留中

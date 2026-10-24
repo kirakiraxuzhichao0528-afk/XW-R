@@ -130,6 +130,10 @@ enum class ECommandVerb : uint8
 	Rescript,        // 朱批：Slot（奏章 Id）· Id（Approve 准 / Reject 驳 / Amend 改 / Hold 留中 / Read 阅）· 改的时候 Target / Amount 换掉提议里的（文明的指令，王下；第一版落地 L3c）
 	ReadInner,       // 读心声：Slot（奏章 Id）（文明的指令，王下；L3c 不花精力）
 	DelegateRescript, // 代批：Id（奏章的一组，事由表的 Group）· Target（交给谁；空 = 收回）（文明的指令，王下；L3c-7）
+	AppointOffice,   // 王点名：Id（王点名的职位，近臣 Intimate / 监察 Censor）· Target（点谁）（文明的指令，王下；第一版落地 L3d-3）
+	EnactPolicy,     // 立国策：Id（`Policies.csv`）；规则兜底、大模型当场立，主角下的分阶段推（文明的指令，王下；L3d-2）
+	RevokePolicy,    // 撤国策：Id（立满最短年限；在推的就是不推了）（文明的指令，王下；L3d-2）
+	NameHeir,        // 立储：Target（本国成年人；一国一位）（文明的指令，王下；派系联名上书的要求，L3d-5）
 
 	Num
 };

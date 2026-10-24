@@ -67,6 +67,8 @@ struct FEdictDef
 	FName ErrandKind;
 	/** 没点星时对所有文明都卡 `Verb`（基础敕令，用户定 N1 乙） */
 	bool bGateAll = false;
+	/** 对对象是坏事（处死、贬斥、离间、谣言、监视……，L3d-4）：承办人在乎那个人就更不肯；违了「保他」的承诺 */
+	bool bHarms = false;
 	/** 还没做：去向的步号（L7a……）；空 = 这一步做了 */
 	FName Status;
 	FString DisplayName;
@@ -93,7 +95,11 @@ struct FCivEdictState
 	}
 };
 
-/** 过审时许下的一份赏赐：期限内赏了他就兑现，过期没赏就违约（L3b-5） */
+/**
+ * 王许下的承诺：
+ * - 过审许诺（L3b-5，`Spared` 空）：期限内赏了他就兑现，过期没赏就违约
+ * - 保他（L3d-4，讨价还价）：期限内不对 `Spared` 下坏事敕令；下了就违约，到期算兑现
+ */
 struct FEdictPromise
 {
 	FCivilizationHandle Civ;
@@ -101,10 +107,25 @@ struct FEdictPromise
 	float Amount = 0.0f;
 	int32 Deadline = 0;
 	int32 Document = INDEX_NONE;
+	FPersonHandle Spared;
 
 	friend FArchive& operator<<(FArchive& Ar, FEdictPromise& P)
 	{
-		Ar << P.Civ << P.Person << P.Amount << P.Deadline << P.Document;
+		Ar << P.Civ << P.Person << P.Amount << P.Deadline << P.Document << P.Spared;
+		return Ar;
+	}
+};
+
+/** 抗旨还没受罚（L3d-4）：到期王没罚他，本国二级职位对王畏惧降 */
+struct FEdictDefiance
+{
+	FCivilizationHandle Civ;
+	FPersonHandle Person;
+	int32 Turn = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FEdictDefiance& D)
+	{
+		Ar << D.Civ << D.Person << D.Turn;
 		return Ar;
 	}
 };
@@ -146,11 +167,12 @@ struct FWorldEdicts
 	TArray<FEdictPromise> Promises;
 	TArray<FScheme> Schemes;
 	int32 NextScheme = 0;
+	TArray<FEdictDefiance> Defiances;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldEdicts& E)
 	{
 		XWArchive::SerializeSorted(Ar, E.Civs);
-		Ar << E.Promises << E.Schemes << E.NextScheme;
+		Ar << E.Promises << E.Schemes << E.NextScheme << E.Defiances;
 		return Ar;
 	}
 };
@@ -179,19 +201,9 @@ struct FEdictReviewResult
 /** 参数（`Params.csv` 的 Edicts 段） */
 struct FEdictParams
 {
-	// --- 过审（L3b-2）---
-	float WillDread = 0.5f;
-	float WillLegitimacy = 0.3f;
-	float WillLoyalty = 0.2f;
-	float WillLoyaltyBase = 30.0f;
-	float WillFaith = 0.2f;
-	float WillFaithBase = 50.0f;
+	// --- 过审（L3b-2；意愿的各项 L3d-4 起在 Obedience 段，和听令同一套）---
 	/** 他自己是对象且吃亏（被撤、被罚）的反对分；得利的人减这么多 */
 	float SelfStake = 30.0f;
-	/** 王握他的把柄 */
-	float WillLeverage = 20.0f;
-	/** 每欠他一次人情 */
-	float WillFavorOwed = 5.0f;
 	/** 许诺换票：这一票意愿 +；默认许多少金币；期限（回合） */
 	float WillPromise = 20.0f;
 	float PromiseGold = 30.0f;
@@ -226,10 +238,16 @@ struct FEdictParams
 	int32 FavoriteMax = 1;
 	/** 宠臣办差事进度 +% */
 	float FavoriteProgressPct = 20.0f;
+	/** 监察办巡查、监视进度 +%（L3d-3） */
+	float CensorProgressPct = 25.0f;
 	/** 同僚（本国二级职位的人）看在眼里：重赏、恩宠招嫉妒（对他怨恨 +）；贬斥、处死让他们怕王（畏惧 +） */
 	float RewardEnvy = 2.0f;
 	float FavorEnvy = 5.0f;
 	float DemoteFear = 3.0f;
+	/** 失宠（撤恩宠、贬斥）：同僚对他轻蔑 +（L3d-7） */
+	float DisgraceContempt = 10.0f;
+	/** 巡查查出故意瞒报：本国人对上奏的人轻蔑 +（贪污被揭发那一类，L3d-6） */
+	float ExposedLieContempt = 10.0f;
 	float ExecuteFear = 10.0f;
 
 	// --- 年号（L3b-4）---
@@ -237,8 +255,6 @@ struct FEdictParams
 
 	// --- 谋划（L3b-7）---
 	/** 同时能开几个：没有政体或远古政体、古典政体；主角主教以上再 + */
-	int32 SchemesAncient = 1;
-	int32 SchemesClassical = 2;
 	int32 SchemesBishopBonus = 1;
 
 	// --- 密谕（L3b-6）---

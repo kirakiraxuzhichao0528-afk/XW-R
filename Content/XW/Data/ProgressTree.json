@@ -51,6 +51,38 @@
 			"prerequisites": [],
 			"unlocks": [
 				{
+					"type": "Policy",
+					"id": "Direction.Food"
+				},
+				{
+					"type": "Policy",
+					"id": "Direction.Science"
+				},
+				{
+					"type": "Policy",
+					"id": "Direction.Faith"
+				},
+				{
+					"type": "Policy",
+					"id": "Direction.Gold"
+				},
+				{
+					"type": "Policy",
+					"id": "Direction.Military"
+				},
+				{
+					"type": "Policy",
+					"id": "Direction.Culture"
+				},
+				{
+					"type": "Edict",
+					"id": "EnactPolicy"
+				},
+				{
+					"type": "Edict",
+					"id": "RevokePolicy"
+				},
+				{
 					"type": "Project",
 					"id": "Sacrifice"
 				},
@@ -521,6 +553,10 @@
 			],
 			"unlocks": [
 				{
+					"type": "Policy",
+					"id": "Policy.Classical.Summit"
+				},
+				{
 					"type": "SkillGrade",
 					"id": "C"
 				},
@@ -540,6 +576,10 @@
 				"Star.RuneCodex"
 			],
 			"unlocks": [
+				{
+					"type": "Policy",
+					"id": "Policy.Classical.Learning"
+				},
 				{
 					"type": "Tag",
 					"id": "Unlock.SagesTower"
@@ -616,6 +656,10 @@
 				{
 					"type": "Edict",
 					"id": "Demote"
+				},
+				{
+					"type": "Edict",
+					"id": "AppointOffice"
 				}
 			]
 		},
@@ -636,6 +680,10 @@
 				{
 					"type": "Edict",
 					"id": "GrantSecretMemorial"
+				},
+				{
+					"type": "Other",
+					"id": "Office.Censor"
 				}
 			],
 			"boost": {
@@ -656,6 +704,10 @@
 				{
 					"type": "Tag",
 					"id": "Unlock.ThroneHall"
+				},
+				{
+					"type": "Other",
+					"id": "Office.Intimate"
 				},
 				{
 					"type": "Edict",
@@ -778,6 +830,10 @@
 			],
 			"unlocks": [
 				{
+					"type": "Policy",
+					"id": "Policy.Classical.Trade"
+				},
+				{
 					"type": "Tag",
 					"id": "Unlock.TradeRoad"
 				},
@@ -817,6 +873,10 @@
 				"Star.TradeRoad"
 			],
 			"unlocks": [
+				{
+					"type": "Policy",
+					"id": "Policy.Classical.Covenant"
+				},
 				{
 					"type": "Other",
 					"id": "BorderControl"
@@ -1024,6 +1084,10 @@
 				},
 				{
 					"type": "Edict",
+					"id": "Proxy"
+				},
+				{
+					"type": "Edict",
 					"id": "Bribe"
 				}
 			]
@@ -1075,7 +1139,11 @@
 					"type": "Edict",
 					"id": "Scandal"
 				}
-			]
+			],
+			"boost": {
+				"type": "FirstEvent",
+				"target": "DefiedForLove"
+			}
 		},
 		{
 			"id": "Star.FacelessBlade",
@@ -1145,6 +1213,10 @@
 				"Star.TribalLaw"
 			],
 			"unlocks": [
+				{
+					"type": "Policy",
+					"id": "Policy.Classical.Civilize"
+				},
 				{
 					"type": "Other",
 					"id": "PantheonTier1"
@@ -1241,6 +1313,10 @@
 				"Star.Stargazer"
 			],
 			"unlocks": [
+				{
+					"type": "Policy",
+					"id": "Policy.Classical.KnightPath"
+				},
 				{
 					"type": "SequenceRank",
 					"id": "Believer"

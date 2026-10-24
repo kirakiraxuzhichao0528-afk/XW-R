@@ -31,6 +31,8 @@
 #include "World/YogStart.h"
 #include "World/Edicts.h"
 #include "World/Memorials.h"
+#include "World/Policies.h"
+#include "World/Factions.h"
 #include "World/Authority.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/Rituals.h"
@@ -1391,6 +1393,66 @@ namespace
 		if (!CivHandle.IsSet()) { return; }
 		XW_DEV_LOG(TEXT("Choose method: %s"), GetRegimeMethodResultId(XWRegime::ChooseMethod(World, CivHandle, FName(*Args[1]))));
 		Mode->RefreshViewForDev();
+	}
+
+	/** XW.Policies（第一版落地 L3d-2，用户定问题 8 乙：国策不写界面；`XW.Policy` 已是体制面板）：不带参数列主角国家的国策（立着的、在推的、能立的和为什么不能）；enact <Id> / revoke <Id> 以玩家下 */
+	void Policy(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+		if (Args.Num() >= 2 && (Args[0] == TEXT("enact") || Args[0] == TEXT("revoke")))
+		{
+			FXWCommand C;
+			C.Issuer = World.GetProtagonist();
+			C.Source = ECommandSource::Player;
+			C.Verb = Args[0] == TEXT("enact") ? ECommandVerb::EnactPolicy : ECommandVerb::RevokePolicy;
+			C.Id = FName(*Args[1]);
+			const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
+			XW_DEV_LOG(TEXT("Policy: %s | %s"), *Result.Code, *Result.Text);
+			Mode->RefreshViewForDev();
+			return;
+		}
+		int32 Stage = 0, Blocked = 0;
+		const FName Pushing = XWPolicies::GetPushing(World, Civ, &Stage, &Blocked);
+		XW_DEV_LOG(TEXT("Slots %d used %d | pushing %s (stage %d, blocked %d)"), XWRegime::GetPolicySlots(World, Civ), XWPolicies::CountUsed(World, Civ), Pushing.IsNone() ? TEXT("-") : *Pushing.ToString(), Stage, Blocked);
+		TArray<const FPolicyDef*> Enacted;
+		XWPolicies::GetEnacted(World, Civ, Enacted);
+		for (const FPolicyDef& Def : XWPolicies::GetAll())
+		{
+			const TCHAR* State = Enacted.Contains(&Def) ? TEXT("enacted") : GetPolicyResultId(XWPolicies::CanEnact(World, Civ, Def.Id));
+			XW_DEV_LOG(TEXT("  %s %s [%s] %s: %s"), *Def.Id.ToString(), *Def.Group.ToString(), State, *Def.DisplayName, *Def.Description);
+		}
+	}
+
+	/** XW.Faction（第一版落地 L3d-5）：列各国的派系（头领、成员、实力、不满、拥立谁、反扑）；fill <组织 Id> 把不满拉满（下回合递联名上书） */
+	void Faction(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		if (Args.Num() >= 2 && Args[0] == TEXT("fill"))
+		{
+			const int32 Org = FCString::Atoi(*Args[1]);
+			const FFactionState* S = XWFactions::Find(World, Org);
+			if (!S) { XW_DEV_LOG(TEXT("No faction %d"), Org); return; }
+			XWNetwork::Add(World, FNetNode::OfOrganization(Org), TEXT("Discontent"), FNetNode::Of(S->Civ), 100.0f, TEXT("Dev"));
+			XW_DEV_LOG(TEXT("Faction %d discontent %.0f"), Org, XWFactions::GetDiscontent(World, Org));
+			return;
+		}
+		for (const FFactionState& S : World.Factions.List)
+		{
+			const FCivilization* C = World.GetEntities().FindCivilization(S.Civ);
+			const FPerson* Head = World.GetEntities().FindPerson(XWFactions::GetHead(World, S.Org));
+			const FPerson* Claimant = World.GetEntities().FindPerson(S.Claimant);
+			TArray<FPersonHandle> Members;
+			XWFactions::GetMembers(World, S.Org, Members);
+			TArray<FString> Names;
+			for (FPersonHandle H : Members) { if (const FPerson* P = World.GetEntities().FindPerson(H)) { Names.Add(P->Name); } }
+			XW_DEV_LOG(TEXT("#%d %s head %s | power %.2f discontent %.0f | claimant %s | backlash until %d | petition %d | %s"), S.Org, C ? *C->Name : TEXT("?"), Head ? *Head->Name : TEXT("-"),
+				XWFactions::GetPower(World, S.Org), XWFactions::GetDiscontent(World, S.Org), Claimant ? *Claimant->Name : TEXT("-"), S.BacklashUntil, S.Petition, *FString::Join(Names, TEXT(", ")));
+		}
 	}
 
 	// --- XW.Preach（ER-6-11e b）------------------------------------------------------
@@ -3711,8 +3773,10 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "City strike (defender attacks from the center; needs walls; once per turn). Usage: XW.City.Attack <city> <tile> [skill target tiles...]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "Lists battle areas and action queues: who has acted, whose turn it is. Usage: XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "The person whose battle turn it is passes. Usage: XW.Battle.Pass <person>", BattlePass)
-	XW_DEV_COMMAND(GXWDevMethodList, "XW.Method.List", "Lists the methods and doctrines a civ can see (own god's doctrines): chosen or why not. Usage: XW.Method.List <civ>", MethodList)
-	XW_DEV_COMMAND(GXWDevMethodChoose, "XW.Method.Choose", "Chooses a method or doctrine (one per group per era; changeable from the next era). Usage: XW.Method.Choose <civ> <method Id>", MethodChoose)
+	XW_DEV_COMMAND(GXWDevFaction, "XW.Faction", "Factions (L3d-5): no args = every civ's factions (head, members, power, discontent, claimant, backlash); fill <org Id> sets discontent to 100", Faction)
+	XW_DEV_COMMAND(GXWDevPolicies, "XW.Policies", "Policies (L3d-2; XW.Policy is the regime panel): no args = the player's policies (enacted, pushing, or why not); enact <Id> / revoke <Id> issues it as the player (staged review when someone reviews)", Policy)
+	XW_DEV_COMMAND(GXWDevMethodList, "XW.Method.List", "Lists the precepts a civ can see (own god's): chosen or why not; policies are XW.Policy since L3d-2. Usage: XW.Method.List <civ>", MethodList)
+	XW_DEV_COMMAND(GXWDevMethodChoose, "XW.Method.Choose", "Chooses a precept (one per group per era; changeable from the next era). Usage: XW.Method.Choose <civ> <precept Id>", MethodChoose)
 	XW_DEV_COMMAND(GXWDevPreach, "XW.Preach", "Preaches to another civ's city. Usage: XW.Preach <person> <city>", PreachCmd)
 	XW_DEV_COMMAND(GXWDevCityPurge, "XW.City.Purge", "During faith unrest, kills the believers of the new god (the city keeps its owner). Usage: XW.City.Purge <city>", CityPurge)
 	XW_DEV_COMMAND(GXWDevCityMigrate, "XW.City.Migrate", "During faith unrest, the extraordinary leave and the city changes hands. Usage: XW.City.Migrate <city>", CityMigrate)

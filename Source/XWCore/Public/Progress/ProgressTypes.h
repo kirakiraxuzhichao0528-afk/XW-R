@@ -82,6 +82,7 @@ enum class EUnlockType : uint8
 	Tag,               // 解锁标签（第一版落地 L2a）：区域、建筑、改良在自己的表里写带哪个 `Unlock.*` 标签，星不点名具体的楼（`C0-12`）
 	SkillGrade,        // 术式研究品级（D C B A S，L2a；原在时代表）
 	Edict,             // 敕令（L2a 先写进数据，L3b 接上）
+	Policy,            // 国策（第一版落地 L3d-2；政体专属的不挂星，跟着政体）
 
 	Num
 };

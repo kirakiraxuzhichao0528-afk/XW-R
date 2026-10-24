@@ -102,15 +102,10 @@ namespace
 		return Storage();
 	}
 
-	// ---- 方针表（AI/Directions.csv，g5d） ----
+	// ---- 国策的倾向（L3d-2：表在 World/Policies，这里只认登记来的） ----
 
-	const TCHAR* DirectionFile = TEXT("AI/Directions.csv");
-
-	TArray<FDirectionDef>& DirectionStorage() { static TArray<FDirectionDef> Table; return Table; }
-	/** 方略的倾向（`AI/MethodLeans.csv`，5h）：Id 是方略表的 Id，写法同方针；选了这条方略就一直生效（规则兜底也算） */
-	TArray<FDirectionDef>& LeanStorage() { static TArray<FDirectionDef> Table; return Table; }
-	const TCHAR* LeanFile = TEXT("AI/MethodLeans.csv");
-	bool& DirectionsLoaded() { static bool b = false; return b; }
+	FLeanSource& LeanSource() { static FLeanSource S = nullptr; return S; }
+	FDirectionSource& DirectionSource() { static FDirectionSource S = nullptr; return S; }
 
 	/** 「产出权重 食物 ×1.3」→ 一项调整；不对返回 false 并写原因 */
 	bool ParseAdjust(const FString& Text, FDirectionAdjust& Out, FString& OutWhy)
@@ -140,68 +135,14 @@ namespace
 		return true;
 	}
 
-	void LoadAdjustTable(const TCHAR* TableFile, bool bNamed, TArray<FDirectionDef>& Out, TArray<FString>& OutErrors)
-	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Note"), TEXT("Adjust") };
-		FXWCsvTable T;
-		XWData::LoadCsv(TableFile, Required, T, OutErrors);
-		const int32 IdCol = T.FindColumn(TEXT("Id"));
-		const int32 NoteCol = T.FindColumn(TEXT("Note"));
-		const int32 AdjustCol = T.FindColumn(TEXT("Adjust"));
-		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-		{
-			FDirectionDef Def;
-			Def.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
-			Def.Name = bNamed ? XWData::Text(TEXT("Directions"), Def.Id.ToString(), TEXT("Name"), &OutErrors) : Def.Id.ToString();
-			Def.Note = T.Get(Row, NoteCol);
-			if (Def.Id.IsNone() || Def.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" Id and Name must not be empty")); continue; }
-			if (Out.ContainsByPredicate([&Def](const FDirectionDef& X) { return X.Id == Def.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate: ") + Def.Id.ToString()); continue; }
-			TArray<FString> Items;
-			XWData::SplitList(T.Get(Row, AdjustCol), Items);
-			bool bOk = Items.Num() > 0;
-			if (!bOk) { OutErrors.Add(T.Where(Row, TEXT("Adjust")) + TEXT(" needs at least one item")); }
-			for (const FString& Item : Items)
-			{
-				FDirectionAdjust A;
-				FString Why;
-				if (!ParseAdjust(Item, A, Why)) { OutErrors.Add(T.Where(Row, TEXT("Adjust")) + TEXT(" \"") + Item + TEXT("\" ") + Why); bOk = false; continue; }
-				Def.Adjusts.Add(A);
-			}
-			if (!bOk) { continue; }
-			Def.AdjustText = FString::Join(Items, *XWText::Str(TEXT("Common.ListSep")));
-			Out.Add(MoveTemp(Def));
-		}
-	}
-
-	void LoadDirections(TArray<FString>& OutErrors)
-	{
-		TArray<FDirectionDef> Out, Leans;
-		LoadAdjustTable(DirectionFile, /*bNamed*/ true, Out, OutErrors);
-		LoadAdjustTable(LeanFile, /*bNamed*/ false, Leans, OutErrors);
-		DirectionStorage() = MoveTemp(Out);
-		LeanStorage() = MoveTemp(Leans);
-		DirectionsLoaded() = true;
-	}
-
-	/** 这条方略的倾向；没有返回 nullptr */
-	const FDirectionDef* FindLean(FName MethodId)
-	{
-		if (!DirectionsLoaded()) { GetDirections(); }
-		return LeanStorage().FindByPredicate([MethodId](const FDirectionDef& D) { return D.Id == MethodId; });
-	}
-
-	FXWDataTableRegistrar GDirectionTable(TEXT("AIDirections"), [](TArray<FString>& OutErrors) { LoadDirections(OutErrors); });
-	FXWTextRefreshRegistrar GDirectionText([]() { for (FDirectionDef& D : DirectionStorage()) { D.Name = XWData::Text(TEXT("Directions"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
-
-	/** 按文明的方针（王定的，大模型）与选了的方略（5h，规则兜底也算）调一个值：都没有这一项就原样返回 */
+	/** 按文明立着的国策（方针、原方略，L3d-2）调一个值：都没有这一项就原样返回 */
 	float Adjust(const TCHAR* Kind, FName Key, float Base, const FCivilization* Civ)
 	{
-		if (!Civ || (Civ->Directions.Num() == 0 && Civ->Regimes.Methods.Num() == 0)) { return Base; }
+		if (!Civ || Civ->Regimes.Policies.Num() == 0 || !LeanSource()) { return Base; }
 		float Mul = 1.0f, Add = 0.0f;
 		bool bAny = false;
 		TArray<const FDirectionDef*> Defs;
-		for (FName Id : Civ->Directions) { if (const FDirectionDef* Def = FindDirection(Id)) { Defs.Add(Def); } }
-		for (FName Id : Civ->Regimes.Methods) { if (const FDirectionDef* Def = FindLean(Id)) { Defs.Add(Def); } }
+		LeanSource()(*Civ, Defs);
 		for (const FDirectionDef* Def : Defs)
 		{
 			for (const FDirectionAdjust& A : Def->Adjusts)
@@ -243,13 +184,28 @@ float GetThreshold(const TCHAR* Key, const FCivilization* Civ)
 
 const TArray<FDirectionDef>& GetDirections()
 {
-	if (!DirectionsLoaded())
+	static const TArray<FDirectionDef> None;
+	return DirectionSource() ? DirectionSource()() : None;
+}
+
+bool ParseAdjustList(const FString& Text, TArray<FDirectionAdjust>& Out, FString& OutWhy)
+{
+	TArray<FString> Items;
+	XWData::SplitList(Text, Items);
+	for (const FString& Item : Items)
 	{
-		TArray<FString> Errors;
-		LoadDirections(Errors);
-		XWData::LogErrors(TEXT("AIDirections"), Errors);
+		FDirectionAdjust A;
+		FString Why;
+		if (!ParseAdjust(Item, A, Why)) { OutWhy = TEXT("\"") + Item + TEXT("\" ") + Why; return false; }
+		Out.Add(A);
 	}
-	return DirectionStorage();
+	return true;
+}
+
+void SetPolicySources(FLeanSource Leans, FDirectionSource Directions)
+{
+	LeanSource() = Leans;
+	DirectionSource() = Directions;
 }
 
 const FDirectionDef* FindDirection(FName Id)

@@ -94,7 +94,7 @@ namespace
 	void Load(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Class"), TEXT("Form"), TEXT("Settle"), TEXT("Verb"), TEXT("Target"), TEXT("Review"),
-			TEXT("Stake"), TEXT("Danger"), TEXT("Gold"), TEXT("CooldownYears"), TEXT("ErrandKind"), TEXT("GateAll"), TEXT("Status") };
+			TEXT("Stake"), TEXT("Danger"), TEXT("Gold"), TEXT("CooldownYears"), TEXT("ErrandKind"), TEXT("GateAll"), TEXT("Status"), TEXT("Harms") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Edicts.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -127,6 +127,7 @@ namespace
 			D.ErrandKind = XWData::ParseIdCell(T, Row, TEXT("ErrandKind"));
 			XWData::ParseBoolCell(T, Row, C(TEXT("GateAll")), D.bGateAll, OutErrors);
 			D.Status = XWData::ParseIdCell(T, Row, TEXT("Status"));
+			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Harms")), D.bHarms, OutErrors);
 			if (D.Settle == EEdictSettle::Errand && D.Status.IsNone() && D.ErrandKind.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" needed when Settle is Errand")); }
 			if (!D.ErrandKind.IsNone() && !XWErrands::FindKind(D.ErrandKind)) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" not in ErrandKinds.csv: ") + D.ErrandKind.ToString()); }
 			if (D.bGateAll && D.Verb == ECommandVerb::Num) { OutErrors.Add(T.Where(Row, TEXT("GateAll")) + TEXT(" only for edicts that wrap a verb")); }
@@ -178,12 +179,12 @@ namespace
 		if (C.Target != Voter) { return 0.0f; }
 		switch (Def.Class)
 		{
-		case EEdictClass::Reward: return Def.Id == TEXT("Reward") || Def.Id == TEXT("GiftLuxury") || Def.Id == TEXT("GrantAppeasement") || Def.Id == TEXT("Favor") || Def.Id == TEXT("GrantSecretMemorial") ? -S : S;
+		case EEdictClass::Reward: return Def.Id == TEXT("Reward") || Def.Id == TEXT("GiftLuxury") || Def.Id == TEXT("GrantAppeasement") || Def.Id == TEXT("Favor") || Def.Id == TEXT("GrantSecretMemorial") || Def.Id == TEXT("Enfeoff") ? -S : S;
 		default: return 0.0f;
 		}
 	}
 
-	/** 审的人：政体审议是议事、投票的是本国二级职位的人；教会否决的是国教各派一级 */
+	/** 审的人：政体审议是议事、投票的是本国有「审议」职能的职位的人（L3d-3）；教会否决的是国教各派一级 */
 	void GetReviewers(const FXWWorld& World, FCivilizationHandle Civ, ERegimeReview Kind, TArray<FPersonHandle>& Out)
 	{
 		Out.Reset();
@@ -207,7 +208,7 @@ namespace
 		XWRegime::GetOffices(Regime->Id, Offices);
 		for (const FRegimeOfficeDef* O : Offices)
 		{
-			if (!O || O->Tier != 2) { continue; }
+			if (!O || !O->Functions.Contains(TEXT("Council"))) { continue; }
 			TArray<FPersonHandle> Holders;
 			XWOffices::GetHolders(World, Civ, O->Office, Holders);
 			for (FPersonHandle H : Holders) { if (H != King && World.GetEntities().FindPerson(H)) { Out.AddUnique(H); } }
@@ -222,13 +223,6 @@ namespace
 		ERegimeReview Kind = ERegimeReview::None;
 		XWData::FindEnumByName(Regime->Review.ToString(), &GetRegimeReviewId, Kind);
 		return Kind;
-	}
-
-	/** 主信这国主神的信仰度 */
-	float FaithInCivGod(const FXWWorld& World, FPersonHandle Who, FCivilizationHandle Civ)
-	{
-		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-		return C && C->PrimaryGod.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Who), TEXT("Faith"), FNetNode::Of(C->PrimaryGod)) : 0.0f;
 	}
 }
 
@@ -290,23 +284,14 @@ FEdictReviewResult Review(const FXWWorld& World, FCivilizationHandle Civ, const 
 	R.Kind = ReviewKindOf(World, Civ);
 	if (!NeedsReview(World, Def, Command) || R.Kind == ERegimeReview::None) { return R; }
 	const FEdictParams& P = Params();
-	const FPersonHandle King = World.GetRulerOf(Civ);
 	TArray<FPersonHandle> Reviewers;
 	GetReviewers(World, Civ, R.Kind, Reviewers);
 	if (Reviewers.Num() == 0) { return R; }   // 没人审：照王独断
-	const float Legitimacy = XWAuthority::GetLegitimacy(World, Civ);
+	const FRegimeDef* Regime = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
 	for (FPersonHandle H : Reviewers)
 	{
-		const FKingRegard Regard = XWAuthority::GetRegard(World, H, King);
-		const FNetNode Me = FNetNode::Of(H);
-		float Will = Regard.Grace + P.WillDread * Regard.Dread - Regard.Hate
-			+ P.WillLegitimacy * (Legitimacy - 50.0f)
-			+ P.WillLoyalty * (XWNetwork::Get(World, Me, TEXT("Loyalty"), FNetNode::Of(King)) - P.WillLoyaltyBase)
-			+ P.WillFaith * (FaithInCivGod(World, H, Civ) - P.WillFaithBase)
-			- Def.Stake - SelfStake(Def, Command, H);
-		if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Leverage"), Me)) { Will += P.WillLeverage; }   // 王握着他的把柄
-		Will -= P.WillFavorOwed * XWNetwork::GetCount(World, Me, FNetNode::Of(King), TEXT("FavorOwed"));   // 王欠他的人情（记在他的关系簿上，讨价还价写的）
-		if (Command.Promises.Contains(H)) { Will += P.WillPromise; }
+		float Will = XWAuthority::GetWill(World, H, Civ) - Def.Stake - SelfStake(Def, Command, H);   // 意愿和听令同一套（L3d-4）
+		if (Command.Promises.Contains(H)) { Will += Regime && Regime->PromiseWill >= 0.0f ? Regime->PromiseWill : P.WillPromise; }   // 选举议会「拉票」更管用（L3d-1）
 		if (Command.Review == (uint8)EEdictReviewMode::Pressure) { Will += P.WillPressure; }
 		FEdictVote& V = R.Votes.AddDefaulted_GetRef();
 		V.Person = H;

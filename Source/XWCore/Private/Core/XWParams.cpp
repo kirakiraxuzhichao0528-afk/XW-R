@@ -58,6 +58,7 @@
 #include "World/Rituals.h"
 #include "World/Oracles.h"
 #include "World/Church.h"
+#include "World/Factions.h"
 
 namespace
 {
@@ -119,6 +120,13 @@ namespace
 		V.Field(TEXT("AbdicateAge"), P.AbdicateAge);
 		V.Field(TEXT("AbdicateHeirYears"), P.AbdicateHeirYears);
 		V.Field(TEXT("ConsulTermYears"), P.ConsulTermYears);
+		V.Field(TEXT("ConfidenceLegitimacy"), P.ConfidenceLegitimacy);
+		V.Field(TEXT("PartitionGratitude"), P.PartitionGratitude);
+		V.Field(TEXT("LostCityContempt"), P.LostCityContempt);
+		V.Field(TEXT("LostCityKingContempt"), P.LostCityKingContempt);
+		V.Field(TEXT("NoPolityPolicySlots"), P.NoPolityPolicySlots);
+		V.Field(TEXT("NoPolitySchemes"), P.NoPolitySchemes);
+		V.Field(TEXT("NoPolityCentralization"), P.NoPolityCentralization);
 	}
 
 	void Visit(FProgressParams& P, FXWParamVisitor& V)
@@ -329,12 +337,17 @@ namespace
 
 	void Visit(FObedienceParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("LoyaltyWeight"), P.LoyaltyWeight);
-		V.Field(TEXT("TrustWeight"), P.TrustWeight);
-		V.Field(TEXT("FaithWeight"), P.FaithWeight);
 		V.Field(TEXT("ObeyLine"), P.ObeyLine);
 		V.Field(TEXT("BargainLine"), P.BargainLine);
 		V.Field(TEXT("DelayLine"), P.DelayLine);
+		V.Field(TEXT("CherishedPenalty"), P.CherishedPenalty);
+		V.Field(TEXT("CherishedAffection"), P.CherishedAffection);
+		V.Field(TEXT("CentralizationWill"), P.CentralizationWill);
+		V.Field(TEXT("HeroCityDanger"), P.HeroCityDanger);
+		V.Field(TEXT("HeroCityDelayLine"), P.HeroCityDelayLine);
+		V.Field(TEXT("DefianceTurns"), P.DefianceTurns);
+		V.Field(TEXT("DefianceFear"), P.DefianceFear);
+		V.Field(TEXT("SpareYears"), P.SpareYears);
 		V.Field(TEXT("TrustLossOnDelay"), P.TrustLossOnDelay);
 		V.Field(TEXT("TrustLossOnRefuse"), P.TrustLossOnRefuse);
 		V.Field(TEXT("RewardDivinityPerPoint"), P.RewardDivinityPerPoint);
@@ -435,6 +448,22 @@ namespace
 		V.Field(TEXT("DetailYears"), P.DetailYears);
 	}
 
+	void Visit(FFactionParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("HateLine"), P.HateLine);
+		V.Field(TEXT("WillLine"), P.WillLine);
+		V.Field(TEXT("GlueHate"), P.GlueHate);
+		V.Field(TEXT("CourageBase"), P.CourageBase);
+		V.Field(TEXT("PowerLine"), P.PowerLine);
+		V.Field(TEXT("DiscontentStep"), P.DiscontentStep);
+		V.Field(TEXT("AIGrantPower"), P.AIGrantPower);
+		V.Field(TEXT("GrantGratitude"), P.GrantGratitude);
+		V.Field(TEXT("ConcessionFear"), P.ConcessionFear);
+		V.Field(TEXT("BacklashYears"), P.BacklashYears);
+		V.Field(TEXT("PetitionWaitTurns"), P.PetitionWaitTurns);
+		V.Field(TEXT("ProxyGratitude"), P.ProxyGratitude);
+	}
+
 	void Visit(FMemorialParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("ConcealLine"), P.ConcealLine);
@@ -464,15 +493,7 @@ namespace
 
 	void Visit(FEdictParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("WillDread"), P.WillDread);
-		V.Field(TEXT("WillLegitimacy"), P.WillLegitimacy);
-		V.Field(TEXT("WillLoyalty"), P.WillLoyalty);
-		V.Field(TEXT("WillLoyaltyBase"), P.WillLoyaltyBase);
-		V.Field(TEXT("WillFaith"), P.WillFaith);
-		V.Field(TEXT("WillFaithBase"), P.WillFaithBase);
 		V.Field(TEXT("SelfStake"), P.SelfStake);
-		V.Field(TEXT("WillLeverage"), P.WillLeverage);
-		V.Field(TEXT("WillFavorOwed"), P.WillFavorOwed);
 		V.Field(TEXT("WillPromise"), P.WillPromise);
 		V.Field(TEXT("PromiseGold"), P.PromiseGold);
 		V.Field(TEXT("PromiseTurns"), P.PromiseTurns);
@@ -494,13 +515,14 @@ namespace
 		V.Field(TEXT("RewardLarge"), P.RewardLarge);
 		V.Field(TEXT("FavoriteMax"), P.FavoriteMax);
 		V.Field(TEXT("FavoriteProgressPct"), P.FavoriteProgressPct);
+		V.Field(TEXT("CensorProgressPct"), P.CensorProgressPct);
 		V.Field(TEXT("RewardEnvy"), P.RewardEnvy);
 		V.Field(TEXT("FavorEnvy"), P.FavorEnvy);
 		V.Field(TEXT("DemoteFear"), P.DemoteFear);
+		V.Field(TEXT("DisgraceContempt"), P.DisgraceContempt);
+		V.Field(TEXT("ExposedLieContempt"), P.ExposedLieContempt);
 		V.Field(TEXT("ExecuteFear"), P.ExecuteFear);
 		V.Field(TEXT("ChangeEraLegitimacy"), P.ChangeEraLegitimacy);
-		V.Field(TEXT("SchemesAncient"), P.SchemesAncient);
-		V.Field(TEXT("SchemesClassical"), P.SchemesClassical);
 		V.Field(TEXT("SchemesBishopBonus"), P.SchemesBishopBonus);
 		V.Field(TEXT("ExposedHatred"), P.ExposedHatred);
 		V.Field(TEXT("ExposedRelation"), P.ExposedRelation);
@@ -540,6 +562,14 @@ namespace
 		V.Field(TEXT("AcclaimLegitimacy"), P.AcclaimLegitimacy);
 		V.Field(TEXT("AcclaimRespect"), P.AcclaimRespect);
 		V.Field(TEXT("AcclaimAILegitimacyBelow"), P.AcclaimAILegitimacyBelow);
+		V.Field(TEXT("WillDread"), P.WillDread);
+		V.Field(TEXT("WillLegitimacy"), P.WillLegitimacy);
+		V.Field(TEXT("WillLoyalty"), P.WillLoyalty);
+		V.Field(TEXT("WillLoyaltyBase"), P.WillLoyaltyBase);
+		V.Field(TEXT("WillFaith"), P.WillFaith);
+		V.Field(TEXT("WillFaithBase"), P.WillFaithBase);
+		V.Field(TEXT("WillLeverage"), P.WillLeverage);
+		V.Field(TEXT("WillFavorOwed"), P.WillFavorOwed);
 	}
 
 	void Visit(FEraParams& P, FXWParamVisitor& V)
@@ -901,6 +931,7 @@ namespace
 			MakeEntry<FAuthorityParams>(TEXT("Authority")),
 			MakeEntry<FEdictParams>(TEXT("Edicts")),
 			MakeEntry<FMemorialParams>(TEXT("Memorials")),
+			MakeEntry<FFactionParams>(TEXT("Factions")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FDocumentParams>(TEXT("Documents")),
@@ -1093,6 +1124,7 @@ XW_DEFINE_PARAMS(FEraParams)
 XW_DEFINE_PARAMS(FAuthorityParams)
 XW_DEFINE_PARAMS(FEdictParams)
 XW_DEFINE_PARAMS(FMemorialParams)
+XW_DEFINE_PARAMS(FFactionParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FDocumentParams)

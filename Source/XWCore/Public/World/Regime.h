@@ -21,8 +21,8 @@ class FXWWorld;
  * | 冷却（用户定甲 + 乙） | 换体制后 `SwitchCooldownTurns` 回合内不能再换、这一种体制的加成停掉；初次采用不算 |
  * | 组织 | 采用时建体制的组织（元老院、王庭、神选者会……），记成关系网络「组织 → 文明」的「隶属」；同种组织一国一个，换体制时延续 |
  * | 君主 | 坐镇首都：首都城主就是君主（关系网络职守「君主」，由 `XWGovernor` 随首都城主写） |
- * | AI | 新体制可选时按君主的四维与性格打分（`AIRules.csv` 的 RegimeLean）；只换到更晚时代的体制，没有就留着。方略与教义由王树的决策点挑（规则兜底按 `AIWeight`，5c） |
- * | 方略与教义的加成 | 选了的那几条的 `Effects` 由这里登记成效果骨架的提供方，给本文明的格、城、文明、人（5c） |
+ * | AI | 新体制可选时按君主的四维与性格打分（`AIRules.csv` 的 RegimeLean）；只换到更晚时代的体制，没有就留着。圣训与国策由王树的决策点挑（规则兜底按 `AIWeight`，5c、L3d-2） |
+ * | 圣训的加成 | 选了的那几条的 `Effects` 由这里登记成效果骨架的提供方，给本文明的格、城、文明、人（5c）；方略 L3d-2 起并进国策（`World/Policies`） |
  * | 玩家 | 第一个解锁的体制自动换上，以后玩家用指令「换体制」自己换 |
  */
 namespace XWRegime
@@ -51,16 +51,17 @@ namespace XWRegime
 	/** 加成生效的体制：冷却中返回 nullptr（加成停掉） */
 	XWCORE_API const FRegimeDef* GetActive(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind);
 
+	/** 政体维度（第一版落地 L3d-1）：国策槽几个（政体表 + 王庭楼的 `PolicySlots`）、谋划同时能开几个（政体表 + `SchemeSlots`，主角主教以上的那一个在敕令里加）、集权 0 ~ 1；没有政体看 Params */
+	XWCORE_API int32 GetPolicySlots(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API int32 GetSchemeSlots(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API float GetCentralization(const FXWWorld& World, FCivilizationHandle Civ);
+
 	/** 政体不许再建新城（禅让制：开国首都以外不能新建，换政体冷却里照样不许；5d-1） */
 	XWCORE_API bool ForbidsNewCity(const FXWWorld& World, FCivilizationHandle Civ);
 
 	/** 建新城时政体送的楼（长老议事制：旧日方尖碑，本国主神有替换的给替换的；冷却里不送）；没有返回 NAME_None */
 	XWCORE_API FName GetNewCityBuilding(const FXWWorld& World, FCivilizationHandle Civ);
 
-	/** 世袭贵族制：这座城的家主在这一组选了哪条（5i）；没有返回 nullptr */
-	XWCORE_API const FRegimeMethodDef* GetCityChosenInGroup(const FXWWorld& World, FCityHandle City, const FRegimeMethodDef& Method);
-	/** 世袭贵族制：家主给自己的领地选一条方略（同一时代同一组一条，到下一时代才能改；只作用于他的领地） */
-	XWCORE_API ERegimeMethodResult ChooseCityMethod(FXWWorld& World, FCityHandle City, FName Method);
 
 	/** 这个文明解锁了它没有（解锁它的星点亮了没有，L2a） */
 	XWCORE_API bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def);

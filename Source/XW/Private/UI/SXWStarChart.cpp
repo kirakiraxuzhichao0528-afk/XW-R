@@ -16,6 +16,7 @@
 #include "World/Modifiers.h"
 #include "Progress/ProgressTree.h"
 #include "Progress/StarDraw.h"
+#include "World/Policies.h"
 #include "World/Regime.h"
 #include "World/EquipmentTypes.h"
 #include "World/ImprovementTypes.h"
@@ -126,6 +127,9 @@ namespace
 			break;
 		case EUnlockType::Equipment:
 			if (const FEquipmentDef* D = XWEquipment::Find(U.Id)) { Out.Name = D->Name; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockEquipment"), TEXT("Name"), FText::FromString(D->Name)); }
+			break;
+		case EUnlockType::Policy:   // 国策（L3d-2）
+			if (const FPolicyDef* D = XWPolicies::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = D->Description; }
 			break;
 		case EUnlockType::SkillGrade:
 			Out.Name = XWText::Fmt(TEXT("StarChart.UnlockSkillGradeName"), TEXT("Grade"), FText::FromName(U.Id));

@@ -43,6 +43,7 @@
 #include "World/ProjectTypes.h"
 #include "World/Treasure.h"
 #include "World/Missionary.h"
+#include "World/Policies.h"
 #include "World/Regime.h"
 #include "World/Offices.h"
 #include "World/Aging.h"
@@ -646,6 +647,25 @@ namespace
 		for (int32 I = 0; I < Best.Num(); ++I)
 		{
 			Order(Out, *Best[I], XWText::Fmt(TEXT("Rule.Why.Method"), TEXT("Name"), FText::FromString(BestDef[I]->DisplayName), TEXT("Score"), XWText::Num(BestDef[I]->AIWeight, 1)));
+		}
+		// 国策（L3d-2）：空槽按 AIWeight 填（高的先，同分按表序；同组只取一条；≤ 0 的不立）
+		TArray<const FPolicyDef*> Picks;
+		for (const FXWCommand& C : Obs.Actions)
+		{
+			const FPolicyDef* Def = C.Verb == ECommandVerb::EnactPolicy ? XWPolicies::Find(C.Id) : nullptr;
+			if (Def && Def->AIWeight > 0.0f) { Picks.Add(Def); }
+		}
+		Algo::StableSortBy(Picks, [](const FPolicyDef* D) { return -D->AIWeight; });
+		TArray<FName> Groups;
+		int32 Free = Obs.PolicySlotsFree;
+		for (const FPolicyDef* Def : Picks)
+		{
+			if (Free <= 0) { break; }
+			if (!Def->Group.IsNone() && Groups.Contains(Def->Group)) { continue; }
+			if (!Def->Group.IsNone()) { Groups.Add(Def->Group); }
+			const FXWCommand* C = Obs.Actions.FindByPredicate([Def](const FXWCommand& X) { return X.Verb == ECommandVerb::EnactPolicy && X.Id == Def->Id; });
+			Order(Out, *C, XWText::Fmt(TEXT("Rule.Why.Method"), TEXT("Name"), FText::FromString(Def->DisplayName), TEXT("Score"), XWText::Num(Def->AIWeight, 1)));
+			--Free;
 		}
 	}
 }
@@ -4302,10 +4322,12 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		{
 			OutLines.Add(FString::Printf(TEXT("Rule AI %s battle orders from tactics %d"), C ? *C->Name : TEXT("?"), Stats->TacticOrders));
 		}
-		if (C && C->Directions.Num() > 0)   // 定了方针才打（g5d；规则兜底不定方针，平常长跑的汇总不变）
+		TArray<FName> Directions;
+		XWPolicies::GetDirections(World, Civ, Directions);
+		if (C && Directions.Num() > 0)   // 定了方针才打（g5d；规则兜底不定方针，平常长跑的汇总不变）
 		{
 			TArray<FString> Names;
-			for (FName Id : C->Directions)
+			for (FName Id : Directions)
 			{
 				const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(Id);
 				Names.Add(Def ? Def->Name : Id.ToString());

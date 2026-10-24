@@ -108,7 +108,7 @@ namespace
 			// 职守（5a）：人对城 / 文明的标签
 			if (Def.Module == ERelationModule::Office && (!Def.bLabel || (Def.Target != ENetNodeKind::City && Def.Target != ENetNodeKind::Civilization))) { OutErrors.Add(T.Where(Row) + TEXT(" Office kinds are labels toward a City or a Civilization")); continue; }
 			// 组织的资产（骨架-领地，5-0）：组织对城的标签
-			if (Def.Module == ERelationModule::Asset && (!Def.bLabel || (Def.Target != ENetNodeKind::City && Def.Target != ENetNodeKind::Civilization))) { OutErrors.Add(T.Where(Row) + TEXT(" Asset kinds are labels toward a City or a Civilization")); continue; }   // 文明：体制的组织隶属哪国（5b）
+			if (Def.Module == ERelationModule::Asset && ((Def.Target != ENetNodeKind::City && Def.Target != ENetNodeKind::Civilization) || (!Def.bLabel && Def.Target != ENetNodeKind::Civilization))) { OutErrors.Add(T.Where(Row) + TEXT(" Asset kinds are labels toward a City or a Civilization (numbers only toward a Civilization)")); continue; }   // 文明：体制的组织隶属哪国（5b）；派系的不满是对文明的数值（L3d-5）
 			// 国际关系（1g）：文明对文明
 			if (Def.Module == ERelationModule::Nation && Def.Target != ENetNodeKind::Civilization) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Nation kinds target a Civilization")); continue; }
 			// 主体（3c-2a 写进数据）：国际关系是文明，神对人是神，兴趣是神或人，其余是人
@@ -434,6 +434,16 @@ bool HasLabel(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Targ
 {
 	const FRelationTie* Tie = FindTie(World, Subject, Target);
 	return Tie && Tie->HasLabel(Kind);
+}
+
+bool Cares(const FXWWorld& World, FPersonHandle Who, FPersonHandle Other, float AffectionLine)
+{
+	if (!Who.IsSet() || !Other.IsSet() || Who == Other) { return false; }
+	const FRelationTie* T = FindTie(World, FNetNode::Of(Who), FNetNode::Of(Other));
+	if (T && (T->Get(TEXT("Affection")) >= AffectionLine || T->HasLabel(TEXT("Lover")) || T->HasLabel(TEXT("BestFriend")) || T->HasLabel(TEXT("SwornSibling"))
+		|| T->HasLabel(TEXT("Spouse")) || T->HasLabel(TEXT("Father")) || T->HasLabel(TEXT("Mother")))) { return true; }   // 他的父母（标签记在子女对父母的关系上）
+	const FRelationTie* Back = FindTie(World, FNetNode::Of(Other), FNetNode::Of(Who));
+	return Back && (Back->HasLabel(TEXT("Father")) || Back->HasLabel(TEXT("Mother")));   // 他的子女
 }
 
 void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArray<FNetNode>& Out)

@@ -21,6 +21,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/GodTypes.h"
 #include "Progress/CivilizationProgress.h"
+#include "World/Policies.h"
 #include "World/Regime.h"
 #include "Progress/ProgressTree.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -1092,6 +1093,7 @@ namespace
 		{
 			ListResearch();
 			ListMethods();
+			ListPolicies();
 			ListBlueprints();
 			ListDiplomacy();
 			ListDealAnswers();
@@ -1135,7 +1137,21 @@ namespace
 			CloseMostCommon(ECommandVerb::ChooseMethod, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
 		}
 
-		/** 定方针（g5d）：方针表每条一个候选（`Ids` 只放这一条）；大模型最多选「方针最多几条」条，读答案时拼成一条令 */
+		/** 国策（L3d-2）：表里每条一个候选（规则兜底按 AIWeight 填槽；方针走「定方针」，这里不列） */
+		void ListPolicies()
+		{
+			FTry T;
+			for (const FPolicyDef& Def : XWPolicies::GetAll())
+			{
+				if (Def.bDirection) { continue; }
+				FXWCommand C = Make(ECommandVerb::EnactPolicy);
+				C.Id = Def.Id;
+				Try(C, T);
+			}
+			CloseMostCommon(ECommandVerb::EnactPolicy, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
+		}
+
+		/** 定方针（g5d）：方针每条一个候选（`Ids` 只放这一条）；大模型最多选「方针最多几条」条，读答案时拼成一条令 */
 		void ListDirections()
 		{
 			FTry T;
@@ -1447,8 +1463,9 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	}
 	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Out.Regimes[K] = Civ->Regimes.Current[K]; }
 	Out.Methods = Civ->Regimes.Methods;   // 方略与圣训（5c）
-	Out.Directions = Civ->Directions;
+	XWPolicies::GetDirections(World, Out.Civ, Out.Directions);
 	Out.DirectionTurn = Civ->DirectionTurn;
+	Out.PolicySlotsFree = FMath::Max(0, XWRegime::GetPolicySlots(World, Out.Civ) - XWPolicies::CountUsed(World, Out.Civ));
 	Out.Blueprints = Civ->SkillBlueprints;
 	SortedStockpile(*Civ, Out.Stockpile);
 	TArray<FCityHandle> Cities;

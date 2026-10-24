@@ -60,6 +60,7 @@ namespace
 		{ TEXT("Chronicle.CityHeld"),       EWorldEventKind::Chronicle,          EChronicleKind::CityHeld,        &BoostEventCiv },
 		{ TEXT("Chronicle.OracleFulfilled"), EWorldEventKind::Chronicle,         EChronicleKind::OracleFulfilled, &BoostOwnGodOracle },
 		{ TEXT("MemorialSeenThrough"),      EWorldEventKind::MemorialSeenThrough, EChronicleKind::Num,            &BoostEventCiv },   // 第一次用心声看穿一本不实的奏章（王的耳目，第一版落地 L3c）
+		{ TEXT("DefiedForLove"),            EWorldEventKind::DefiedForLove,      EChronicleKind::Num,             &BoostEventCiv },   // 第一次有人为情抗旨（夜莺，第一版落地 L3d-4）
 	};
 
 	/** 听世界事件：本国第一次发生某件事，等它的那几颗星记下灵感（研完的、已经有了的不再记；按星表顺序，确定性） */

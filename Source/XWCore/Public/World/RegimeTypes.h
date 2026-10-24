@@ -70,7 +70,7 @@ struct FRegimeDef
 	/** 除开国首都外不能新建城（禅让制；换体制冷却里照样不能） */
 	bool bNoNewCity = false;
 
-	/** 方略按城记：每位家主给自己的领地选，只作用于他的领地（世袭贵族制，5i 用户定） */
+	/** 领地国策：每位家主给自己的领地立表里 `Territory = Yes` 的国策，只作用于他的领地（世袭贵族制，5i 用户定；L3d-2 起读国策表） */
 	bool bCityMethods = false;
 
 	/** 倒戈投票（5k 用户定）：城主占的比例（< 0 = 用 Params 的默认）、主信本国主神的市民一票算几票、同一片领地合起来投 */
@@ -79,6 +79,11 @@ struct FRegimeDef
 	bool bDefectTerritory = false;
 	/** 审议（政体维度，第一版落地 L3b-2）：None 王独断 · Council 议事（二级职位的人审，被谏可强行）· Vote 投票（二级职位的人投，驳回可强行）· ChurchVeto 教会否决（国教各派一级，过半反对就否决） */
 	FName Review;
+	/** 政体维度（第一版落地 L3d-1）：国策槽几个、谋划同时能开几个、集权（0 ~ 1）、许诺换票的意愿（< 0 = 用 Params 的默认） */
+	int32 PolicySlots = 0;
+	int32 Schemes = 1;
+	float Centralization = 1.0f;
+	float PromiseWill = -1.0f;
 
 	/** 显示名（文字表 `Regimes.<Id>.Name`）与一句话说明（`Regimes.<Id>.Summary`） */
 	FString DisplayName;
@@ -111,6 +116,7 @@ enum class EOfficePick : uint8
 	Church,       // 教会选（神授君主，5i 用户定；5j 接上教会前照世袭）
 	ConsulElection, // 元老院推举执政官，每几年改选（选举议会，5i）
 	Lineage,      // 家主世袭：最年长的成年子女，没有就家族里最年长的成年人（世袭贵族，5i）
+	King,         // 王点名（近臣、监察，第一版落地 L3d-3）：规则兜底的王每年自己补，玩家下敕令点名
 
 	Num
 };
@@ -132,6 +138,11 @@ struct FRegimeOfficeDef
 	/** 加成（效果骨架条目，可带 `~四维`）：城的条目作用到他办事的城（管城的 = 他管的城，三级 = 上级管的城），人的条目给他自己 */
 	TArray<FModifierEntry> Effects;
 	EOfficePick Pick = EOfficePick::Legacy;
+	/** 职能（第一版落地 L3d-3）：Governor 城主 · General 将领 · Envoy 使节 · Intimate 近臣 · Censor 监察 · Advisor 谋士 · Council 审议 */
+	TArray<FName> Functions;
+	/** 一国最多几人（0 = 不限）；解锁它的星（星位图 type Other 的 id，NAME_None = 不卡） */
+	int32 Max = 0;
+	FName Unlock;
 
 	/** 文字表 `Offices.<Office>.Name` */
 	FString DisplayName;
@@ -191,6 +202,19 @@ enum class ERegimeMethodResult : uint8
 XWCORE_API const TCHAR* GetRegimeMethodResultId(ERegimeMethodResult Result);
 XWCORE_API const TCHAR* GetRegimeMethodResultName(ERegimeMethodResult Result);
 
+/** 立着的一条国策（第一版落地 L3d-2）：Id 与立的回合（撤要满最短年限） */
+struct FPolicyHold
+{
+	FName Id;
+	int32 Turn = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FPolicyHold& H)
+	{
+		Ar << H.Id << H.Turn;
+		return Ar;
+	}
+};
+
 /** 一个文明现在的体制 */
 struct FCivilizationRegimes
 {
@@ -200,8 +224,15 @@ struct FCivilizationRegimes
 	/** 上一次换体制的回合（初次采用不算）；INDEX_NONE = 没换过。冷却与「加成停掉」都从这里算 */
 	int32 SwitchedTurn[(int32)ERegimeKind::Num] = { INDEX_NONE };
 
-	/** 选了的方略与圣训（表序无关，按选的先后） */
+	/** 选了的圣训（表序无关，按选的先后；方略 L3d-2 起并进国策） */
 	TArray<FName> Methods;
+
+	/** 立着的国策（第一版落地 L3d-2，`World/Policies`），立的先后序 */
+	TArray<FPolicyHold> Policies;
+	/** 玩家分阶段推的那一条、推到第几格、被挡了几次；NAME_None = 没在推 */
+	FName PushPolicy;
+	int32 PushStage = 0;
+	int32 PushBlocked = 0;
 
 	FName Get(ERegimeKind Kind) const { return Current[(int32)Kind]; }
 
@@ -209,6 +240,7 @@ struct FCivilizationRegimes
 	{
 		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Ar << R.Current[K] << R.SwitchedTurn[K]; }
 		Ar << R.Methods;
+		Ar << R.Policies << R.PushPolicy << R.PushStage << R.PushBlocked;
 		return Ar;
 	}
 };
@@ -239,4 +271,15 @@ struct FRegimeParams
 	int32 AbdicateHeirYears;
 	/** 选举议会制：执政官每几年改选一次（5i 用户定 5） */
 	int32 ConsulTermYears;
+	/** 丢城（L3d-7）：本国二级职位的人对守城的城主轻蔑 +；王亲自守的对王 + */
+	float LostCityContempt = 10.0f;
+	float LostCityKingContempt = 5.0f;
+	/** 推恩：分到城的子女与长子对王感恩 +（第一版落地 L3d-2） */
+	float PartitionGratitude = 5.0f;
+	/** 主角的文明：执政官改选改成信任投票，没过掉几点名分（不换人，第一版落地 L3d-1） */
+	float ConfidenceLegitimacy = 10.0f;
+	/** 没有政体时的国策槽、谋划数、集权（L3d-1） */
+	int32 NoPolityPolicySlots = 0;
+	int32 NoPolitySchemes = 1;
+	float NoPolityCentralization = 1.0f;
 };

@@ -13,12 +13,14 @@ enum class ECommandVerb : uint8;
  * 听令（重做落地 1e-3，Q-071；卡片 AGENT.Obedience）
  * ============================================================================
  *
- * 玩家给犹格文明的人（主角除外）下「大事」指令时，他听不听：
+ * 玩家给犹格文明的人（主角除外）下「大事」指令（`Obedience.csv`）、派敕令的承办人时，他听不听（第一版落地 L3d-4 重写）：
  *
- *   服从度 =（对这国的头的忠诚 × 权重 + 对主角的信任 × 权重 + 对犹格的信仰度 × 权重）× 性格「顺从」− 这种指令的危险度
- *   ≥ ObeyLine 照做 · ≥ BargainLine 讨价还价（1e-3b 之前按拖延）· ≥ DelayLine 拖延 · 更低拒绝
+ *   意愿 = 恩 + 0.5 × 威 − 恨 + 0.3 ×（名分 − 50）+ 0.2 ×（对王忠诚 − 30）+ 0.2 ×（对本国主神信仰 − 50）+ 王握把柄 20 − 王欠人情 5 / 次
+ *   正的部分乘性格「顺从」；城主再加 10 ×（集权 − 0.5）；减危险度；敕令的对象是他在乎的人又是坏事再减 40
+ *   ≥ 0 照做 · ≥ −15 讨价还价 · ≥ −30 推脱（这回合不办）· 更低抗旨
  *
- * 数据全从关系网络来（`C0-13`）；危险度在 `Obedience.csv`，不在表里的指令不管。
+ * 主角城里的人直接指挥：只判危险度 ≥ 20 的，只有照做与推脱两档（推脱线 −15）。
+ * 过审投票用同一个意愿（`GetWill`，不乘顺从）。数据全从关系网络来（`C0-13`）。
  * 指令层 `XWCommand::Issue` 在检查通过后、执行前问 `Judge`。
  * ============================================================================
  */
@@ -26,12 +28,23 @@ enum class ECommandVerb : uint8;
 /** 听令的数值（`Params.csv` 的 Obedience 段） */
 struct FObedienceParams
 {
-	float LoyaltyWeight;
-	float TrustWeight;
-	float FaithWeight;
-	float ObeyLine;
-	float BargainLine;
-	float DelayLine;
+	/** 意愿的各项在 Authority 段（`XWAuthority::GetWill`）；四档的线：照做、讨价还价、推脱，更低抗旨 */
+	float ObeyLine = 0.0f;
+	float BargainLine = -15.0f;
+	float DelayLine = -30.0f;
+	/** 敕令的对象是他在乎的人又是坏事：意愿 −；好感到这个算在乎 */
+	float CherishedPenalty = 40.0f;
+	float CherishedAffection = 40.0f;
+	/** 城主：意愿 + 它 ×（集权 − 0.5） */
+	float CentralizationWill = 10.0f;
+	/** 主角城里的人：危险度到这个才判、推脱线 */
+	float HeroCityDanger = 20.0f;
+	float HeroCityDelayLine = -15.0f;
+	/** 抗旨的人几回合内没受罚，本国二级职位对王畏惧 −（威掉） */
+	int32 DefianceTurns = 4;
+	float DefianceFear = 3.0f;
+	/** 讨价还价「保他」：答应几年内不对那个人下坏事敕令 */
+	float SpareYears = 2.0f;
 	/** 拖延、拒绝时主角对他的信任降多少 */
 	float TrustLossOnDelay;
 	float TrustLossOnRefuse;
@@ -57,6 +70,7 @@ enum class EBargainTerm : uint8
 	Favor,        // 人情：代行者欠他一次（关系网络计数 FavorOwed）
 	Promise,      // 承诺：事后让他回城休养（关系网络计数 PromiseRest）
 	Gift,         // 要一件东西：王送他一件他喜欢的奇珍、或补上他需求的安抚物与装备（补完 C3b-2）
+	Spare,        // 保他：敕令的对象是他在乎的人，答应几年内不对那个人下坏事敕令（第一版落地 L3d-4）
 	Num
 };
 
@@ -74,11 +88,13 @@ struct FBargainTerm
 	/** 要的东西：奇珍 Id 或安抚物、装备，二选一（补完 C3b-2） */
 	FName Luxury;
 	FItemHandle Item;
+	/** 保谁（L3d-4） */
+	FPersonHandle Spared;
 
 	friend FArchive& operator<<(FArchive& Ar, FBargainTerm& T)
 	{
 		uint8 Kind = (uint8)T.Kind;
-		Ar << Kind << T.Covers << T.Divinity << T.Companion << T.Luxury << T.Item;
+		Ar << Kind << T.Covers << T.Divinity << T.Companion << T.Luxury << T.Item << T.Spared;
 		T.Kind = (EBargainTerm)Kind;
 		return Ar;
 	}
@@ -105,18 +121,20 @@ enum class EObedience : uint8
 {
 	Obey = 0,
 	Bargain,   // 讨价还价：开条件，等玩家「答复条件」（1e-3b）
-	Delay,
-	Refuse,
+	Delay,     // 推脱：这回合不办，下回合可以再下
+	Refuse,    // 抗旨
 };
 
 /** 一次判定的结果 */
 struct FObedienceVerdict
 {
 	EObedience Answer = EObedience::Obey;
-	/** 服从度（已减危险度） */
+	/** 意愿（已减危险度、在乎的人） */
 	float Score = 0.0f;
 	float Danger = 0.0f;
-	/** 理由的 Id：Disloyal / Distrust / NoFaith / TooDangerous */
+	/** 敕令的对象是他在乎的人又是坏事（L3d-4）：对象是谁 */
+	FPersonHandle Cherished;
+	/** 理由的 Id：Cherished / TooDangerous / Resentful / Illegitimate / Disloyal / NoFaith / Ungrateful */
 	FName Reason;
 	/** 给人看的一句话（文字表 Obedience.*） */
 	FString Text;
@@ -127,10 +145,17 @@ namespace XWObedience
 	/** 这种指令的危险度；不在 `Obedience.csv` 里的返回负数（不管） */
 	XWCORE_API float GetDanger(ECommandVerb Verb);
 
-	/** 他听不听这道指令（只读） */
-	XWCORE_API FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb Verb, float DangerOverride = -1.0f);   // DangerOverride ≥ 0：用它代替表里的危险度（敕令按敕令表，L3b）
+	/** 别的系统登记「这个人现在一律抗旨」（派系反扑，L3d-5）：返回理由 Id（文字表 `Obedience.Reason.<Id>`），NAME_None = 不管；听令不回头调它们 */
+	using FObedienceVeto = FName (*)(const FXWWorld& World, FPersonHandle Actor);
+	XWCORE_API void AddVeto(FObedienceVeto Veto);
 
-	/** 没照做的后果：主角对他的信任下降（事由 Disobeyed） */
+	/**
+	 * 他听不听这道指令（只读）。DangerOverride ≥ 0：用它代替表里的危险度（敕令按敕令表，L3b）；
+	 * HarmTarget：敕令是对这个人的坏事（敕令表 `Harms`，L3d-4），他在乎那个人就更不肯
+	 */
+	XWCORE_API FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb Verb, float DangerOverride = -1.0f, FPersonHandle HarmTarget = FPersonHandle());
+
+	/** 没照做的后果：主角对他的信任下降（事由 Disobeyed）；抗旨发「抗旨」（为了在乎的人再发「为情抗旨」），敕令据此记「抗旨没受罚」 */
 	XWCORE_API void NoteDisobeyed(FXWWorld& World, FPersonHandle Actor, const FObedienceVerdict& Verdict);
 
 	/**
@@ -151,3 +176,9 @@ namespace XWObedience
 	/** 答应了：付出（神性；要的东西由王送他，走赠礼）或记下（人情、承诺、同伴同行的计数，都在关系网络） */
 	XWCORE_API void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms);
 }
+
+/** 在 .cpp 里用：`static FXWObedienceVetoRegistrar GReg(&Veto);` */
+struct XWCORE_API FXWObedienceVetoRegistrar
+{
+	explicit FXWObedienceVetoRegistrar(XWObedience::FObedienceVeto Veto) { XWObedience::AddVeto(Veto); }
+};

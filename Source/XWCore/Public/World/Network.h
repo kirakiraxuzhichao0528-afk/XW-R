@@ -403,6 +403,9 @@ namespace XWNetwork
 	XWCORE_API float Get(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target);
 	XWCORE_API bool HasLabel(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target);
 
+	/** Who 在乎 Other 吗（第一版落地 L3d）：好感到 AffectionLine、恋人、挚友、结义、配偶、亲生父母子女（听令、派系的黏合剂读） */
+	XWCORE_API bool Cares(const FXWWorld& World, FPersonHandle Who, FPersonHandle Other, float AffectionLine);
+
 	// 保留：1e（倒戈、民心等读方要反查「谁对他忠诚 / 谁恨他」）
 	/** 反查：谁对 Target 有这一种（数值 > 0 或身份在），按主体排序 */
 	XWCORE_API void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArray<FNetNode>& Out);

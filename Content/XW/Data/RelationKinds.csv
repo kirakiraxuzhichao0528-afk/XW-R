@@ -88,6 +88,8 @@ FiefLord,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Retainer,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Senator,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 NobleHead,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+Intimate,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
+Censor,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 Serves,Bond,Rank,Yes,Person,Yes,,,,,Person
 # 教会与教派（第 5 步 5j）：人 → 教会 / 教派，身份、排他（同时只在一个教会、一个派）；国教是组织对文明的资产「国教」
 ChurchMember,Organization,Church,Yes,Organization,Yes,,Yes,,,Person
@@ -95,6 +97,7 @@ SectMember,Organization,Church,Yes,Organization,Yes,,Yes,,,Person
 SectHead,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 SectAide,Organization,Office,Yes,Organization,Yes,,Yes,,,Person
 StateChurchOf,Asset,State,Yes,Civilization,,,Yes,,,Organization
+Discontent,Asset,State,,Civilization,,,Yes,,,Organization
 Fondness,Interest,Taste,,Interest,,,Yes,,,Person
 Aversion,Interest,Taste,,Interest,,,Yes,,,Person
 GiftedUs,Nation,Goodwill,,Civilization,,,Yes,,,Civilization

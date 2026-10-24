@@ -154,9 +154,12 @@ Command.MemorialReadOnly,这一本只阅不批（或留中）
 Command.MemorialNeedsVerdict,这一本要准、驳或留中
 Command.MemorialNoProposal,这一本没有附带的提议可准
 Command.NoMemorialGroup,没有这一组奏章
-Command.BadDelegate,代批只能交给首都里本国的人（不能是主角）
+Command.BadDelegate,代批只能交给近臣（第一版落地 L3d：王座之厅点亮后王点名）
 Command.EdictAlreadyEyes,他已经是王的耳目了
 Command.EdictEyesFull,耳目已经满了
+Command.EdictCannotEnfeoff,分封不了：要封建政体，城是本国的、不是首都、不在诸侯国里，人是本国成年人、不是王、还没有诸侯国
+Command.BadHeir,立不了：要是本国的成年人，不能是王
+Faction.Name,{Head}一派
 Command.Unreachable,这回合走不到
 Command.Unreachable2,走不到
 
@@ -552,9 +555,13 @@ YogStart.Water,水域不能建城
 Obedience.Delay,{Name} 拖着没动：{Reason}
 Obedience.Refuse,{Name} 拒绝了：{Reason}
 Obedience.Reason.Disloyal,我不服
-Obedience.Reason.Distrust,我信不过代行者
 Obedience.Reason.NoFaith,我不信犹格
 Obedience.Reason.TooDangerous,这事太危险了
+Obedience.Reason.Cherished,那是我在乎的人
+Obedience.Reason.Resentful,我心里恨着王
+Obedience.Reason.Illegitimate,这个王名不正
+Obedience.Reason.Ungrateful,王待我不厚
+Obedience.Reason.Backlash,王驳了我们的联名上书
 Obedience.Bargain,{Name} 开了条件：{Terms}
 Obedience.TermJoin,、
 Obedience.Term.Reward,给我 {Amount} 神性
@@ -562,6 +569,7 @@ Obedience.Term.Companion,让 {Who} 跟我一起
 Obedience.Term.Favor,你欠我一次人情
 Obedience.Term.Promise,事后让我回城休养
 Obedience.Term.Gift,把{Thing}给我
+Obedience.Term.Spare,答应我 {Years} 年内不动{Who}
 Command.NoBargain,他这回合没开过条件
 Command.GiftGone,他要的东西王已经送不出了
 Command.MarryNotOwnPeople,两个人都要是本国的人
@@ -587,6 +595,7 @@ Boost.Event.DelegationArrived,本国的使团第一次到达别国
 Boost.Event.GodGazed,本国第一次有人被神注视
 Boost.Event.PickedUp,本国第一次有人挖到宝
 Boost.Event.MemorialSeenThrough,第一次用心声看穿一本不实的奏章
+Boost.Event.DefiedForLove,第一次有人为了在乎的人抗旨
 Boost.Event.Chronicle.CityHeld,第一次守住城
 Boost.Event.Chronicle.OracleFulfilled,第一次完成本国主神的神谕
 # 奏章的措辞模板（第一版落地 L3c，占位，先只写中文；大模型写文字在 L8b）
@@ -651,6 +660,11 @@ Memo.Petition.Said,{Speaker}代{City}的百姓请愿：民心不安，求王大�
 Memo.Petition.Said.Concealed,{Speaker}请愿：{City}的人日子不太好过。
 Memo.Petition.Inner.True,再这样下去要出乱子。
 Memo.Petition.Inner.Concealed,城里早就怨声载道了。
+Memo.FactionPetition.Said,{Speaker}领着一干同僚联名上书：{Demand}。
+Memo.FactionPetition.Inner.True,王若不准，我们也不必再听他的了。
+Memo.FactionPetition.Revoke,请王撤去「{Policy}」
+Memo.FactionPetition.Heir,请王立{Who}为储君
+Memo.InspectReport.Said,巡查{City}：一年内递上来的奏章里，有 {Count} 本与实情不符。
 Memo.Marriage.Said,{Speaker}请示：想与{Target}成婚，求王成全。
 Memo.Marriage.Inner.True,我是真心的。
 Memo.AllWell.Said,{Speaker}禀报：一切如常。

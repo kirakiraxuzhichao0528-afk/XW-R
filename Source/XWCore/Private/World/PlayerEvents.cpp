@@ -263,10 +263,6 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, H);
 		if (Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Promote; })) { Out.Add(ForPerson(World, TEXT("Promote"), H)); }
 	}
-	for (const FRegimeMethodDef& Def : XWRegime::GetMethods())   // 有一组空着、又有能选的（5c：方略与教义）
-	{
-		if (!XWRegime::GetChosenInGroup(World, Civ, Def) && XWRegime::CanChooseMethod(World, Civ, Def.Id) == ERegimeMethodResult::Ok) { Out.Add(Make(TEXT("Method"), FString())); break; }
-	}
 
 	// 亚当还能孕育（C-4）：开局那一个生过之后的机会，只提醒、攒着不过期
 	if (World.AdamChildrenBorn > 0 && World.AdamOffers > 0) { Out.Add(Make(TEXT("AdamOffer"), FString(), World.AdamOffers)); }

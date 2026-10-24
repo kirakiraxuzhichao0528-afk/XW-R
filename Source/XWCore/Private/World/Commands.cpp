@@ -60,6 +60,7 @@
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
 #include "World/Edicts.h"
+#include "World/Policies.h"
 #include "World/Memorials.h"
 #include "Core/XWText.h"
 
@@ -193,6 +194,10 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Rescript:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Rescript"));
 	case ECommandVerb::ReadInner:           return XWText::Ptr(TEXT("Enum.ECommandVerb.ReadInner"));
 	case ECommandVerb::DelegateRescript:    return XWText::Ptr(TEXT("Enum.ECommandVerb.DelegateRescript"));
+	case ECommandVerb::AppointOffice:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AppointOffice"));
+	case ECommandVerb::EnactPolicy:         return XWText::Ptr(TEXT("Enum.ECommandVerb.EnactPolicy"));
+	case ECommandVerb::RevokePolicy:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RevokePolicy"));
+	case ECommandVerb::NameHeir:            return XWText::Ptr(TEXT("Enum.ECommandVerb.NameHeir"));
 	default:                                return TEXT("?");
 	}
 }
@@ -278,6 +283,10 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Rescript: return TEXT("Rescript");
 	case ECommandVerb::ReadInner: return TEXT("ReadInner");
 	case ECommandVerb::DelegateRescript: return TEXT("DelegateRescript");
+	case ECommandVerb::AppointOffice: return TEXT("AppointOffice");
+	case ECommandVerb::EnactPolicy: return TEXT("EnactPolicy");
+	case ECommandVerb::RevokePolicy: return TEXT("RevokePolicy");
+	case ECommandVerb::NameHeir: return TEXT("NameHeir");
 	default: return TEXT("?");
 	}
 }
@@ -306,18 +315,8 @@ namespace
 	FCommandResult Fail(const TCHAR* Code, const FString& Text) { return Make(false, Code, Text); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
 
-	/** 定方针（g5d）：每条都在方针表里、不重复、不超过「方针最多几条」；空 = 不要方针 */
-	FCommandResult CheckDirections(const TArray<FName>& Ids)
-	{
-		const int32 Max = (int32)XWAIRules::GetThreshold(TEXT("MaxDirections"));
-		if (Ids.Num() > Max) { return Fail(TEXT("TooMany"), XWText::Fmt(TEXT("Command.TooMany"), TEXT("Max"), XWText::Int(Max))); }
-		for (int32 I = 0; I < Ids.Num(); ++I)
-		{
-			if (!XWAIRules::FindDirection(Ids[I])) { return Fail(TEXT("NoDirection"), XWText::Str(TEXT("Command.NoDirection")) + Ids[I].ToString()); }
-			for (int32 J = 0; J < I; ++J) { if (Ids[J] == Ids[I]) { return Fail(TEXT("Duplicate"), XWText::Str(TEXT("Command.Duplicate")) + Ids[I].ToString()); } }
-		}
-		return Ok();
-	}
+	/** 国策（L3d-2）的结果 → 指令结果（码 = 英文 Id） */
+	FCommandResult FromPolicy(EPolicyResult R) { return R == EPolicyResult::Ok ? Ok() : Fail(GetPolicyResultId(R), GetPolicyResultName(R)); }
 
 	FPersonHandle ActorOf(const FXWCommand& C) { return C.Actor.IsSet() ? C.Actor : C.Issuer; }
 
@@ -424,6 +423,8 @@ namespace
 	FCommandResult FromPacify(EPacifyResult R) { return FromEnum(R, PacifyCodes, GetPacifyResultName(R)); }
 	const TCHAR* const ReplaceOfficerCodes[] = { TEXT("Ok"), TEXT("NoOffice"), TEXT("BadPerson"), TEXT("NotInCity") };
 	FCommandResult FromReplaceOfficer(EReplaceOfficerResult R) { return FromEnum(R, ReplaceOfficerCodes, GetReplaceOfficerResultName(R)); }
+	const TCHAR* const AppointOfficeCodes[] = { TEXT("Ok"), TEXT("NoOffice"), TEXT("Locked"), TEXT("Full"), TEXT("BadPerson"), TEXT("NotInCapital") };
+	FCommandResult FromAppointOffice(EAppointOfficeResult R) { return FromEnum(R, AppointOfficeCodes, GetAppointOfficeResultName(R)); }
 	FCommandResult FromUnitAction(EUnitActionResult R) { return FromEnum(R, UnitActionCodes, GetUnitActionResultName(R)); }
 	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, XWTreasure::GetExploreResultName(R)); }
 	FCommandResult FromTrial(ELandmarkTrialResult R) { return FromEnum(R, TrialCodes, GetLandmarkTrialResultName(R)); }
@@ -786,6 +787,7 @@ namespace
 		}
 		case ECommandVerb::ReadInner: { const FMemorial* M = XWMemorials::Find(World, C.Slot); return M && M->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoMemorial"), XWText::Str(TEXT("Command.NoMemorial"))); }
 		case ECommandVerb::DelegateRescript: { FString Why; return XWMemorials::CanDelegate(World, CivOf(World, C), C.Id, C.Target, &Why) ? Ok() : Fail(TEXT("CannotDelegate"), Why); }
+		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::CanAppointOffice(World, CivOf(World, C), C.Target, C.Id));   // 王点名近臣、监察（L3d-3）
 		case ECommandVerb::IssueEdict: return XWEdicts::Check(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::CheckOpenScheme(World, C);   // 开谋划（L3b-7）
 		case ECommandVerb::CloseScheme:
@@ -947,7 +949,10 @@ namespace
 		}
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::CanProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
-		case ECommandVerb::SetDirection: return CheckDirections(C.Ids);
+		case ECommandVerb::SetDirection: return FromPolicy(XWPolicies::CanSetDirections(World, CivOf(World, C), C.Ids));   // 方针 L3d-2 起是国策里的几条，占槽
+		case ECommandVerb::EnactPolicy: return FromPolicy(XWPolicies::CanEnact(World, CivOf(World, C), C.Id));
+		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
+		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
 		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::CheckChoice(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
 		case ECommandVerb::GoTo:
 		{
@@ -1039,6 +1044,7 @@ namespace
 		}
 		case ECommandVerb::ReadInner: XWMemorials::ReadInner(World, C.Slot); return Ok();
 		case ECommandVerb::DelegateRescript: XWMemorials::SetDelegate(World, C.Id, C.Target); return Ok();
+		case ECommandVerb::AppointOffice: return FromAppointOffice(XWOffices::AppointOffice(World, CivOf(World, C), C.Target, C.Id));
 		case ECommandVerb::IssueEdict: return XWEdicts::Execute(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::OpenScheme(World, C) != INDEX_NONE ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
 		case ECommandVerb::CloseScheme: return XWEdicts::CloseScheme(World, CivOf(World, C), C.Slot) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
@@ -1210,12 +1216,16 @@ namespace
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::AnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
 		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::Choose(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
 		case ECommandVerb::GoTo:         return XWMoveOrders::GoTo(World, A, C.Tile) ? Ok() : Fail(TEXT("Unreachable"), XWText::Str(TEXT("Command.Unreachable2")));
+		case ECommandVerb::EnactPolicy:   // 主角下的（玩家、场景）分阶段推，规则兜底与大模型当场立（L3d-2）
+			return FromPolicy(XWPolicies::Enact(World, CivOf(World, C), C.Id, C.Issuer == World.GetProtagonist() && (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario)));
+		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
+		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
 		case ECommandVerb::SetDirection:
 		{
-			const FCommandResult R = CheckDirections(C.Ids);
+			const FCommandResult R = FromPolicy(XWPolicies::CanSetDirections(World, CivOf(World, C), C.Ids));
 			if (!R.bOk) { return R; }
 			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			Civ->Directions = C.Ids;
+			XWPolicies::SetDirections(World, CivOf(World, C), C.Ids);
 			Civ->DirectionTurn = World.GetCurrentTurn();
 			{
 				FChronicleEntry Entry;   // 编年史：改方针（C1）
@@ -1395,7 +1405,9 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	if (Result.bOk && Command.Source == ECommandSource::Player)   // 听令（重做落地 1e-3）：玩家给犹格文明的人下大事，他听不听
 	{
 		const FPersonHandle Actor = Command.Actor.IsSet() ? Command.Actor : Command.Issuer;
-		const FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, Command.Verb == ECommandVerb::IssueEdict ? XWEdicts::GetDanger(Command.Id) : -1.0f);   // 敕令的危险度读敕令表（L3b）
+		const FEdictDef* EdictDef = Command.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(Command.Id) : nullptr;
+		const FPersonHandle Harmed = EdictDef && EdictDef->bHarms ? Command.Target : FPersonHandle();   // 对对象是坏事的敕令：承办人在乎那个人就更不肯（L3d-4）
+		const FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, EdictDef ? XWEdicts::GetDanger(Command.Id) : -1.0f, Harmed);   // 敕令的危险度读敕令表（L3b）
 		TArray<FBargainTerm> Terms;
 		FString BargainText;
 		if (Verdict.Answer == EObedience::Bargain && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))   // 讨价还价（1e-3b）：开条件，等「答复条件」

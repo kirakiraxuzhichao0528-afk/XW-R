@@ -1,18 +1,7 @@
 ﻿# 方略与圣训（5b 起）。Kind 填 Policy（方略，要先有政体）/ Precept（圣训，跟着神走，要先立了国教；5c 的「神的特色教义」5e 改名，用户定）；Era 填时代 Id；Group 是组（同一时代同一组只能选一条）：圣训的组是 God（每位神每个时代一条），方略 5h 起填；Regime 填政体 Id 时只有那个政体能选，换政体时作废、那一组重选（5c 用户定 4甲）；Pathway 填途径 Id 时只有主神是这条途径的文明能选；AIWeight 是 AI 挑的分（同组取分最高的，同分按表序）；Effects 是效果骨架条目（写法见 XWModifiers::ParseEntries，`C0-14`），代价也写在这里（负数）。名字、说明在文字表 RegimeMethods.<Id>.Name / Description
+# 第一版落地 L3d-2：方略（Kind = Policy 的 12 行）并进国策表 Policies.csv，这里只剩圣训
 # 规则：组空着就能选；选过的那一条到下一个时代才能改（政体卡「方略与换政体」：不同时代的叠加，上一时代选的那条到下一时代可以改）
 Id,Kind,Era,Group,Regime,Pathway,AIWeight,Effects
-Policy.Elders.Pilgrimage,Policy,Ancient,Polity,Polity.Elders,,1,Yield.Faith +2 | Within:Hex3/Landmark ; Housing +1 | Within:Hex3/Landmark
-Policy.Elders.Synoecism,Policy,Ancient,Polity,Polity.Elders,,1,AdjacencyPct +25
-Policy.Elders.Rites,Policy,Ancient,Polity,Polity.Elders,,1,RitualRewardPct +25 ; Yield.Faith +1 | Capital ; Yield.Gold +1 | Capital
-Policy.Abdication.Siege,Policy,Ancient,Polity,Polity.Abdication,,1,CityAttackDamagePct +15
-Policy.Abdication.Hunt,Policy,Ancient,Polity,Polity.Abdication,,1,MonsterDamagePct +25 ; TrialRewardPct +25
-Policy.Abdication.Wonders,Policy,Ancient,Polity,Polity.Abdication,,1,WonderProductionPct +15
-Policy.Classical.Civilize,Policy,Classical,Common,,,1,PreachPct +25 ; IdentityPerYear +1
-Policy.Classical.Covenant,Policy,Classical,Common,,,1,OpinionOfUs +10 ; DelegationCostPct -50
-Policy.Classical.Learning,Policy,Classical,Common,,,1,YieldPct.Science +10 ; SkillResearchPoints +1 | HasDistrict:Campus
-Policy.Classical.Trade,Policy,Classical,Common,,,1,TradeRouteGold +2 ; TradeRouteCapacity +1 | Capital
-Policy.Classical.KnightPath,Policy,Classical,Extraordinary,,,1,PromotionBonusPct +15
-Policy.Classical.Summit,Policy,Classical,Extraordinary,,,1,Attr.Strength +3 | RankAtLeast:Priest ; Attr.Endurance +3 | RankAtLeast:Priest ; Attr.Intelligence +3 | RankAtLeast:Priest ; Attr.Agility +3 | RankAtLeast:Priest
 Precept.Slumber.Ancient,Precept,Ancient,God,,Path.Slumber,1,SpecialistYield.Culture +1 ; YieldPct.Production -5
 Precept.Slumber.Classical,Precept,Classical,God,,Path.Slumber,1,PromotionFaith +5 ; PromotionDespair +10
 Precept.Yellow.Ancient,Precept,Ancient,God,,Path.Yellow,1,LoyaltyTarget +10 ; IdentityPerYear -1

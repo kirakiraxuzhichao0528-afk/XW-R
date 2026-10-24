@@ -313,30 +313,32 @@ Monsters.Monster.BroodMother.Name,巢母
 Monsters.Monster.BarrowWarden.Name,守墓者
 
 # RegimeMethods.csv（圣训，5c 由万神殿信条改来，5e 由「神的特色教义」改名）
-RegimeMethods.Policy.Elders.Pilgrimage.Name,循着神迹朝圣
-RegimeMethods.Policy.Elders.Pilgrimage.Description,市中心 3 格内有神迹的城 +2 信仰、+1 住房；文明更看重信仰、圣地，更常派人去神迹
-RegimeMethods.Policy.Elders.Synoecism.Name,合村为城
-RegimeMethods.Policy.Elders.Synoecism.Description,区域的相邻加成 +25%；文明更看重科技、文化和学院，少往外建新城、把城建密
-RegimeMethods.Policy.Elders.Rites.Name,按时献祭
-RegimeMethods.Policy.Elders.Rites.Description,献祭仪式的回报 +25%，首都 +1 信仰、+1 金币；文明更看重信仰、神性和圣地
-RegimeMethods.Policy.Abdication.Siege.Name,破城为先
-RegimeMethods.Policy.Abdication.Siege.Description,本国人打守城的人伤害 +15%；文明更看重生产力、英灵场与装备，更常派出征队
-RegimeMethods.Policy.Abdication.Hunt.Name,讨魔护境
-RegimeMethods.Policy.Abdication.Hunt.Description,本国人打怪物伤害 +25%，神迹闯关的奖励 +25%；文明更常派出征队清理魔物、派队去闯神迹
-RegimeMethods.Policy.Abdication.Wonders.Name,举国筑奇观
-RegimeMethods.Policy.Abdication.Wonders.Description,建构筑神迹的生产 +15%；文明更想建构筑神迹、更看重生产力
-RegimeMethods.Policy.Classical.Civilize.Name,教化远人
-RegimeMethods.Policy.Classical.Civilize.Description,布道 +25%，每座城的人对本国认同每年 +1；文明更看重信仰、多派一人传教
-RegimeMethods.Policy.Classical.Covenant.Name,歃血为盟
-RegimeMethods.Policy.Classical.Covenant.Description,别国对本国的关系值 +10，派代表团的金币 −50%；文明更看重金币以便往来
-RegimeMethods.Policy.Classical.Learning.Name,藏书万卷
-RegimeMethods.Policy.Classical.Learning.Description,科技 +10%，有学院的城术式研究点数 +1；文明更看重科技与学院，研究偏向区域
-RegimeMethods.Policy.Classical.Trade.Name,商旅不绝
-RegimeMethods.Policy.Classical.Trade.Description,每条商路金币 +2，首都能多开一条商路；文明更看重金币，买地时多留钱
-RegimeMethods.Policy.Classical.KnightPath.Name,人人可登的阶梯
-RegimeMethods.Policy.Classical.KnightPath.Description,本国人晋升时四维加值 +15%；研究偏向序列与装备（整体培养非凡者）
-RegimeMethods.Policy.Classical.Summit.Name,独登绝顶
-RegimeMethods.Policy.Classical.Summit.Description,序列在司祭及以上的人四维各 +3；研究偏向序列（培养少数个体）
+Policies.Policy.Elders.Pilgrimage.Name,循着神迹朝圣
+Policies.Policy.Elders.Pilgrimage.Description,市中心 3 格内有神迹的城 +2 信仰、+1 住房；文明更看重信仰、圣地，更常派人去神迹
+Policies.Policy.Elders.Synoecism.Name,合村为城
+Policies.Policy.Elders.Synoecism.Description,区域的相邻加成 +25%；文明更看重科技、文化和学院，少往外建新城、把城建密
+Policies.Policy.Elders.Rites.Name,按时献祭
+Policies.Policy.Elders.Rites.Description,献祭仪式的回报 +25%，首都 +1 信仰、+1 金币；文明更看重信仰、神性和圣地
+Policies.Policy.Abdication.Siege.Name,破城为先
+Policies.Policy.Abdication.Siege.Description,本国人打守城的人伤害 +15%；文明更看重生产力、英灵场与装备，更常派出征队
+Policies.Policy.Abdication.Hunt.Name,讨魔护境
+Policies.Policy.Abdication.Hunt.Description,本国人打怪物伤害 +25%，神迹闯关的奖励 +25%；文明更常派出征队清理魔物、派队去闯神迹
+Policies.Policy.Abdication.Wonders.Name,举国筑奇观
+Policies.Policy.Abdication.Wonders.Description,建构筑神迹的生产 +15%；文明更想建构筑神迹、更看重生产力
+Policies.Policy.Classical.Civilize.Name,教化远人
+Policies.Policy.Classical.Civilize.Description,布道 +25%，每座城的人对本国认同每年 +1；文明更看重信仰、多派一人传教
+Policies.Policy.Classical.Covenant.Name,歃血为盟
+Policies.Policy.Classical.Covenant.Description,别国对本国的关系值 +10，派代表团的金币 −50%；文明更看重金币以便往来
+Policies.Policy.Classical.Learning.Name,藏书万卷
+Policies.Policy.Classical.Learning.Description,科技 +10%，有学院的城术式研究点数 +1；文明更看重科技与学院，研究偏向区域
+Policies.Policy.Classical.Trade.Name,商旅不绝
+Policies.Policy.Classical.Trade.Description,每条商路金币 +2，首都能多开一条商路；文明更看重金币，买地时多留钱
+Policies.Policy.Classical.KnightPath.Name,人人可登的阶梯
+Policies.Policy.Classical.KnightPath.Description,本国人晋升时四维加值 +15%；研究偏向序列与装备（整体培养非凡者）
+Policies.Policy.Classical.Summit.Name,独登绝顶
+Policies.Policy.Classical.Summit.Description,序列在司祭及以上的人四维各 +3；研究偏向序列（培养少数个体）
+Policies.Policy.Feudal.Grace.Name,推恩
+Policies.Policy.Feudal.Grace.Description,诸侯王死时，长子之外的成年子女各分到诸侯国里的一座城，各自另立诸侯国，领地越分越碎；分到的人与长子都对王感恩
 RegimeMethods.Precept.Slumber.Ancient.Name,梦见石城的匠人
 RegimeMethods.Precept.Slumber.Ancient.Description,每个专家 +1 文化；代价：城市生产 −5%
 RegimeMethods.Precept.Slumber.Classical.Name,群星归位之时
@@ -397,13 +399,19 @@ Tactics.Attack.Name,进攻
 Tactics.Retreat.Name,撤退
 Tactics.Defend.Name,守城
 
-# AI/Directions.csv
-Directions.Food.Name,多产粮食
-Directions.Science.Name,重视研究
-Directions.Faith.Name,重视信仰
-Directions.Gold.Name,多攒金币
-Directions.Military.Name,加强武备
-Directions.Culture.Name,重视文化
+# Policies.csv 的方针（原 AI/Directions.csv）
+Policies.Direction.Food.Name,多产粮食
+Policies.Direction.Science.Name,重视研究
+Policies.Direction.Faith.Name,重视信仰
+Policies.Direction.Gold.Name,多攒金币
+Policies.Direction.Military.Name,加强武备
+Policies.Direction.Culture.Name,重视文化
+Policies.Direction.Food.Description,人口长得快、多建城
+Policies.Direction.Science.Description,多出科技、多建学院
+Policies.Direction.Faith.Description,多出信仰和神性、多建圣地、多派人传教
+Policies.Direction.Gold.Description,多出金币、买地时多留钱
+Policies.Direction.Military.Description,多出生产力、多建英灵场、多打装备、多派出征队、受威胁时更想建城墙
+Policies.Direction.Culture.Description,多出文化、多建保护区和政府广场、研究偏向体制
 
 # PlayerEvents.csv
 PlayerEvents.YogCapital.Name,选首都
@@ -434,14 +442,16 @@ PlayerEvents.Preached.Name,别国来传教
 PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 回合
 PlayerEvents.Promote.Name,能晋升
 PlayerEvents.Promote.Text,「{Subject}」能晋升了
-PlayerEvents.Method.Name,方略或圣训可选
-PlayerEvents.Method.Text,有一组方略或圣训空着，可以选
 PlayerEvents.AdamOffer.Name,亚当能再孕育
 PlayerEvents.AdamOffer.Text,亚当能再为你孕育一个人（还有 {Count} 次）
 
 # UnlockTexts.csv
 UnlockTexts.ClearWoods.Name,砍伐树林
 UnlockTexts.ClearWoods.Text,本国领土里，站在树林格上的人可以把树林砍掉，换一笔生产力，算进这一格所属城的在建项目。做一次用完这回合的移动力
+UnlockTexts.Office.Intimate.Name,近臣
+UnlockTexts.Office.Intimate.Text,王可以从首都里点名一位近臣（二级职位）；奏章只能交给近臣代批
+UnlockTexts.Office.Censor.Name,监察
+UnlockTexts.Office.Censor.Text,王可以点名两位监察（二级职位）：办巡查、监视快四分之一，奏章直达王手里
 UnlockTexts.ClearRainforest.Name,砍伐雨林
 UnlockTexts.ClearRainforest.Text,砍掉雨林，换一笔食物和生产力（各一半）
 UnlockTexts.DrainMarsh.Name,清理沼泽
@@ -843,6 +853,9 @@ RelationKinds.Judge.Name,法官
 RelationKinds.Legate.Name,军团长
 RelationKinds.FiefLord.Name,诸侯王（诸侯国）
 RelationKinds.Retainer.Name,家臣
+RelationKinds.Intimate.Name,近臣
+RelationKinds.Censor.Name,监察
+RelationKinds.Discontent.Name,不满
 RelationKinds.Senator.Name,元老
 RelationKinds.NobleHead.Name,贵族家主
 RelationKinds.Serves.Name,侍奉（上级）
@@ -981,6 +994,9 @@ ModifierEffects.WonderProductionPct.Name,构筑神迹的生产
 ModifierEffects.RitualRewardPct.Name,献祭仪式的回报
 ModifierEffects.TrialRewardPct.Name,神迹闯关的奖励
 ModifierEffects.OfficeEffectPct.Name,二、三级职位给的加成
+ModifierEffects.PolicySlots.Name,国策槽
+ModifierEffects.SchemeSlots.Name,谋划数
+ModifierEffects.FiefPartition.Name,推恩：诸侯国传给子女时分开
 ModifierEffects.CityAttackDamagePct.Name,打守城的人造成伤害
 ModifierEffects.MonsterDamagePct.Name,打怪物造成伤害
 ModifierEffects.OpinionOfUs.Name,别国对本国的关系值
@@ -1052,6 +1068,8 @@ Offices.Aedile.Name,营造官
 Offices.Judge.Name,法官
 Offices.Legate.Name,军团长
 Offices.Retainer.Name,家臣
+Offices.Intimate.Name,近臣
+Offices.Censor.Name,监察
 Offices.King.Name,君王
 Offices.Consul.Name,执政官
 Offices.Senator.Name,元老
@@ -1160,6 +1178,7 @@ Mutations.Path.Torpor.Name,霜壳
 Mutations.Path.Yog.Name,黄金瞳
 ErrandKinds.Inspect.Name,巡查
 ErrandKinds.Watch.Name,监视大臣
+ErrandKinds.Proxy.Name,扶植代理人
 ErrandKinds.TileWork1.Name,修建改良
 ErrandKinds.TileWork2.Name,修建改良
 ErrandKinds.TileWork3.Name,修建改良
@@ -1203,6 +1222,9 @@ Edicts.Demote.Name,贬斥
 Edicts.Execute.Name,处死
 Edicts.ArrangeMarriage.Name,赐婚
 Edicts.Appoint.Name,任免
+Edicts.AppointOffice.Name,点名近臣、监察
+Edicts.EnactPolicy.Name,立国策
+Edicts.RevokePolicy.Name,撤国策
 Edicts.Amnesty.Name,大赦
 Edicts.ChangeEra.Name,改元
 Edicts.DeclareWar.Name,宣战
@@ -1222,6 +1244,7 @@ Edicts.Incite.Name,煽动民变
 Edicts.Scandal.Name,揭发或压下丑闻
 Edicts.Inspect.Name,巡查
 Edicts.Watch.Name,监视大臣
+Edicts.Proxy.Name,扶植代理人
 Edicts.Enfeoff.Name,推恩分封
 Edicts.Integrity.Name,养廉
 Edicts.MarketTrade.Name,互市

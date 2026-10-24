@@ -400,7 +400,7 @@ PersonPanel.Unslot,卸
 PolicyPanel.Choose,选这条
 PolicyPanel.Chosen,已选
 PolicyPanel.Close,关闭（Esc）
-PolicyPanel.MethodHeader,方略与圣训 · 本国主神{God}
+PolicyPanel.MethodHeader,圣训 · 本国主神{God}
 PolicyPanel.CreedNoGod,文明没有主神，点不了信条
 PolicyPanel.MethodRule,每个时代每一组选一条，不同时代的叠加；选过的到下一个时代才能改
 PolicyPanel.Current,现行
@@ -413,7 +413,7 @@ PolicyPanel.LayerTitle,层 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.NeedResearch,要先点亮「{Node}」
 PolicyPanel.NoCovenant,还没点亮血盟之约
 PolicyPanel.RankNotReached,本国还没人到过
-PolicyPanel.TabMethods,方略与圣训
+PolicyPanel.TabMethods,圣训
 PolicyPanel.TopMethod,方略与圣训
 PolicyPanel.TopMethodAvailable,方略与圣训：可选
 PolicyPanel.Unlocked,已解锁

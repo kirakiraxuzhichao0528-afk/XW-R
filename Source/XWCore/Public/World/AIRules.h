@@ -12,10 +12,10 @@ struct FCivilization;
  * 类别：研究解锁 · 研究加分 · 产出权重 · 排产区域 · 信条方向 · 阈值（各类的键见表头注释）。阈值、产出权重一行都不能少。
  * 产出权重不只给 AI 用：市民分配、文化扩边挑格也读它（旧 H-20）。
  *
- * 王的方针（AI g5d）：`AI/Directions.csv` 一条方针一行，每条写几项「类别 键 ×系数」或「阈值 键 +数」。
- * 读权重、阈值时传文明进来，就按它定的方针调（系数先乘、加数后加；方针几条一起算）；
- * 不传或没定方针时原样返回表里的值。阈值只有「能被方针调」的几条（`GetDirectionThresholds`）会调，
- * 别的阈值的调用点不传文明。
+ * 国策的倾向（第一版落地 L3d-2；原王的方针 `AI/Directions.csv` 与方略的倾向 `AI/MethodLeans.csv` 并进国策表 `Policies.csv` 的 `Leans` 列）：
+ * 每条写几项「类别 键 ×系数」或「阈值 键 +数」。读权重、阈值时传文明进来，就按它立着的国策调（系数先乘、加数后加；几条一起算）；
+ * 不传或没立时原样返回表里的值。阈值只有「能被方针调」的几条（`GetDirectionThresholds`）会调，
+ * 别的阈值的调用点不传文明。国策表由 `World/Policies` 读，经 `SetPolicySources` 登记到这里（这里不回头调它）。
  */
 namespace XWAIRules
 {
@@ -53,9 +53,17 @@ namespace XWAIRules
 		FString AdjustText;
 	};
 
-	/** 方针表（按表的顺序） */
+	/** 方针（国策里 `Direction = Yes` 的那几条，按表的顺序） */
 	XWCORE_API const TArray<FDirectionDef>& GetDirections();
 	XWCORE_API const FDirectionDef* FindDirection(FName Id);
+
+	/** 「产出权重 食物 ×1.3 | …」→ 几项调整；不对返回 false 并写原因（国策表读 `Leans` 列用） */
+	XWCORE_API bool ParseAdjustList(const FString& Text, TArray<FDirectionAdjust>& Out, FString& OutWhy);
+
+	/** 国策登记（第一版落地 L3d-2）：一个文明立着的国策的倾向、全部方针 */
+	using FLeanSource = void (*)(const FCivilization& Civ, TArray<const FDirectionDef*>& Out);
+	using FDirectionSource = const TArray<FDirectionDef>& (*)();
+	XWCORE_API void SetPolicySources(FLeanSource Leans, FDirectionSource Directions);
 
 	/** 能被方针调的阈值 */
 	XWCORE_API const TArray<FString>& GetDirectionThresholds();
