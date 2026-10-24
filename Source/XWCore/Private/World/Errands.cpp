@@ -116,6 +116,7 @@ namespace
 	FXWTextRefreshRegistrar GErrandKindText([]() { for (FErrandKindDef& D : ErrandKindStorage()) { D.DisplayName = XWData::Text(TEXT("ErrandKinds"), D.Id.ToString(), TEXT("Name")); } });
 
 	const FErrandParams& ErrandParams() { return XWParams::Get<FErrandParams>(); }
+	XWErrands::FSkimRate& SkimRate() { static XWErrands::FSkimRate Rate = nullptr; return Rate; }
 
 	/** 第一次用时读表（同别的内容表） */
 	const TArray<FErrandKindDef>& ErrandKinds()
@@ -180,11 +181,12 @@ namespace
 		XWNetwork::SetLabel(World, FNetNode::Of(E.Leader), MemberKind, E.Organization, false, Reason);
 		if (FNetOrganization* Org = XWNetwork::FindOrganizationMutable(World, E.Organization)) { Org->bEnded = true; }
 
-		// 授权的金币：队长还拿得出就退回原处（私吞、截留在 L4）
+		// 授权的金币：队长还拿得出就退回原处，按他的贪率扣下一份（私吞，L4-4）
 		if (E.GrantGold > 0.0f && World.GetEntities().FindPerson(E.Leader))
 		{
 			const FHolder Leader = FHolder::OfPerson(E.Leader);
-			const float Back = FMath::Min(E.GrantGold, XWHoldings::Get(World, Leader, EYieldType::Gold));
+			const float Skim = SkimRate() ? FMath::Clamp(SkimRate()(World, E.Leader), 0.0f, 1.0f) : 0.0f;
+			const float Back = FMath::Min(E.GrantGold, XWHoldings::Get(World, Leader, EYieldType::Gold)) * (1.0f - Skim);
 			const FHolder From = E.Beneficiary.IsSet() ? E.Beneficiary : FHolder::Treasury(World.GetEntities().FindPerson(E.Leader)->Civilization);
 			if (Back > 0.0f) { XWHoldings::Transfer(World, Leader, From, EYieldType::Gold, Back, TEXT("ErrandRefund"), E.Leader); }
 		}
@@ -252,6 +254,8 @@ namespace
 
 namespace XWErrands
 {
+void SetSkimRate(FSkimRate Rate) { SkimRate() = Rate; }
+
 const FErrandKindDef* FindKind(FName Id)
 {
 	return ErrandKinds().FindByPredicate([Id](const FErrandKindDef& D) { return D.Id == Id; });

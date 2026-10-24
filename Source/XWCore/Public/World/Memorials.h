@@ -61,6 +61,8 @@ struct FMemorialProposal
 	FPersonHandle Actor;
 	TArray<FPersonHandle> People;
 	FCivilizationHandle TargetCiv;
+	/** 对象城（请示少交的减免，第一版落地 L4-2） */
+	FCityHandle TargetCity;
 	bool bFlag = false;
 	float Amount = 0.0f;
 	int32 Slot = INDEX_NONE;
@@ -70,7 +72,7 @@ struct FMemorialProposal
 	friend FArchive& operator<<(FArchive& Ar, FMemorialProposal& P)
 	{
 		uint8 Verb = (uint8)P.Verb;
-		Ar << Verb << P.Id << P.Target << P.Actor << P.People << P.TargetCiv << P.bFlag << P.Amount << P.Slot;
+		Ar << Verb << P.Id << P.Target << P.Actor << P.People << P.TargetCiv << P.TargetCity << P.bFlag << P.Amount << P.Slot;
 		P.Verb = (ECommandVerb)Verb;
 		return Ar;
 	}

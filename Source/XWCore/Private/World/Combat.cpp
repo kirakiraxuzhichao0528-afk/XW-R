@@ -488,7 +488,9 @@ void TickRecovery(FXWWorld& World)
 		{
 			if (World.GetEntities().FindCivilization(Person.Civilization))
 			{
-				const FHolder Treasury = FHolder::Treasury(Person.Civilization);
+				const FCityHandle Home = World.GetCities().GetCityOf(Handle).IsSet() ? World.GetCities().GetCityOf(Handle) : Person.FromCity;   // 从他出发的那座城的库补（首都 = 国库，L4-1）
+				const FCity* HomeCity = World.GetCities().Find(Home);
+				const FHolder Treasury = HomeCity && HomeCity->Civilization == Person.Civilization ? FHolder::OfCity(Home) : FHolder::Treasury(Person.Civilization);
 				const float Stock = XWHoldings::Get(World, Treasury, EYieldType::Divinity);
 				const float Drawn = FMath::Min(FMath::Min3(RecruitRate, Missing, FMath::Max(0.0f, Stock)), Budget);
 				if (Drawn > 0.0f)

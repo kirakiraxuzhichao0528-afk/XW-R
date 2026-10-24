@@ -76,6 +76,10 @@
 #include "World/Spatial.h"
 #include "World/Serenity.h"
 #include "World/Observation.h"
+#include "World/Authority.h"
+#include "World/CityPlans.h"
+#include "World/Obedience.h"
+#include "World/Revenue.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -144,7 +148,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		for (FCityHandle City : Cities)
 		{
 			if (!World.GetCities().Find(City)) { continue; }   // 前面的指令可能让城没了（摧毁、迁徙易主）
-			if (Skip.Governors.Contains(City) || bPlayer) { continue; }   // 大模型管了的城主（g2）、玩家当的城主（A-2）
+			if (Skip.Governors.Contains(City) || (bPlayer && World.GetCities().Find(City)->bIsCapital)) { continue; }   // 大模型管了的城主（g2）、主角的城（就是首都，玩家排产；犹格别的城城主排，第一版落地 L4-7）
 			Start = FPlatformTime::Seconds();
 			const FCityObservation CityObs = XWObserve::ObserveCity(World, City);
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
@@ -417,18 +421,10 @@ namespace
 	float YieldValue(const FYields& Y, const FCivilization* Civ) { return XWAIRules::WeightedYield(Y, Civ); }
 
 	/** 排产：队列空了才排一项（用户定甲）。修复固定高分；建筑、区域、神迹按价值 ÷ 生产力花费 */
-	void DecideProduction(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TArray<FXWCommand>& Out)
+	/** 排产的候选与估分（城主排产、营建献策共用，L4-8 从排产里拆出来）：按先后交给 Consider */
+	void ForEachProductionOption(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TFunctionRef<void(const FXWCommand&, float, const FString&)> Consider)
 	{
-		if (Obs.Queue.Num() > 0) { return; }
 		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
-		FXWCommand Best;
-		float BestScore = -1.0f;
-		FString BestWhy;
-		auto Consider = [&](const FXWCommand& C, float Score, const FString& Why)
-		{
-			if (Score > BestScore) { Best = C; BestScore = Score; BestWhy = Why; }
-		};
-
 		const float RepairScore = XWAIRules::GetThreshold(TEXT("RepairScore"));
 		for (const FXWCommand& C : Obs.Actions)
 		{
@@ -497,9 +493,95 @@ namespace
 			C.Tile = Tiles[0];
 			Consider(C, WonderBase / FMath::Max(1.0f, Def->ProductionCost), XWText::Fmt(TEXT("Rule.Why.Wonder"), TEXT("Wonder"), FText::FromString(Def->DisplayName)));
 		}
+	}
 
+	/** 城主照不照建城规划（L4-8，N5a 甲）：按意愿（含集权项）——照做档照；讨价还价档这一年拨过款才照；推脱、抗旨档不照 */
+	bool FollowsPlan(const FXWWorld& World, FCityHandle CityHandle, const FCity& City)
+	{
+		const FPersonHandle Governor = XWGovernor::GetGovernor(World, City);
+		if (!Governor.IsSet() || Governor == World.GetRulerOf(City.Civilization)) { return true; }
+		const FObedienceParams& Pa = XWParams::Get<FObedienceParams>();
+		const float Will = XWAuthority::GetWill(World, Governor, City.Civilization) + Pa.CentralizationWill * (XWRegime::GetCentralization(World, City.Civilization) - 0.5f);
+		if (Will >= Pa.ObeyLine) { return true; }
+		if (Will < Pa.BargainLine) { return false; }
+		const FCityRevenue* R = XWRevenue::Find(World, CityHandle);
+		return R && R->LastSubsidyTurn != INDEX_NONE && World.GetCurrentTurn() - R->LastSubsidyTurn < FMath::Max(1, World.AgingParams.TurnsPerYear);
+	}
+
+	/** 规划里第一项现在能排的（区域、神迹要那一格还能放）；排上了返回 true */
+	bool OrderFromPlan(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, TArray<FXWCommand>& Out)
+	{
+		const FCityPlan* Plan = XWCityPlans::Find(World, Obs.City);
+		if (!Plan || Plan->Items.Num() == 0 || !FollowsPlan(World, Obs.City, City)) { return false; }
+		for (const FCityPlanItem& I : Plan->Items)
+		{
+			FXWCommand C;
+			C.Issuer = Obs.Issuer;
+			C.City = Obs.City;
+			C.Id = I.Id;
+			C.Tile = I.Tile;
+			bool bCan = false;
+			if (I.Kind == ECityPlanKind::Building)
+			{
+				const FXWCommand* A = Obs.Actions.FindByPredicate([&I](const FXWCommand& X) { return X.Verb == ECommandVerb::EnqueueBuilding && X.Id == I.Id; });
+				if (A) { C = *A; bCan = true; }
+			}
+			else if (I.Kind == ECityPlanKind::District)
+			{
+				C.Verb = ECommandVerb::EnqueueDistrict;
+				bCan = Obs.DistrictSites.ContainsByPredicate([&I](const FPlacementParts& P) { return FName(GetDistrictTypeId(P.DistrictType)) == I.Id && P.Tiles.Contains(I.Tile); });
+			}
+			else if (I.Kind == ECityPlanKind::Wonder)
+			{
+				C.Verb = ECommandVerb::EnqueueWonder;
+				bCan = Obs.WonderSites.ContainsByPredicate([&I](const FPlacementParts& P) { return P.Wonder == I.Id && P.Tiles.Contains(I.Tile); });
+			}
+			if (bCan)
+			{
+				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Plan"), TEXT("Item"), FText::FromString(XWCityPlans::Describe(I))));
+				return true;
+			}
+		}
+		return false;
+	}
+
+	void DecideProduction(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TArray<FXWCommand>& Out)
+	{
+		if (Obs.Queue.Num() > 0) { return; }
+		if (OrderFromPlan(World, Obs, City, Out)) { return; }   // 王定的建城规划先排（L4-8）
+		FXWCommand Best;
+		float BestScore = -1.0f;
+		FString BestWhy;
+		ForEachProductionOption(World, Obs, City, bThreat, [&](const FXWCommand& C, float Score, const FString& Why)
+		{
+			if (Score > BestScore) { Best = C; BestScore = Score; BestWhy = Why; }
+		});
 		if (BestScore >= 0.0f) { Order(Out, Best, BestWhy); }
 	}
+
+	/** 营建献策：城主按自己的估分排一份规划（区域、建筑、神迹，高的先，同分按先后） */
+	void SuggestPlan(const FXWWorld& World, FCityHandle CityHandle, TArray<FCityPlanItem>& Out)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City) { return; }
+		const FCityObservation Obs = XWObserve::ObserveCity(World, CityHandle);
+		TArray<TPair<FCityPlanItem, float>> All;
+		ForEachProductionOption(World, Obs, *City, false, [&All](const FXWCommand& C, float Score, const FString&)
+		{
+			FCityPlanItem I;
+			I.Id = C.Id;
+			I.Tile = C.Tile;
+			if (C.Verb == ECommandVerb::EnqueueBuilding) { I.Kind = ECityPlanKind::Building; I.Tile = INDEX_NONE; }
+			else if (C.Verb == ECommandVerb::EnqueueDistrict) { I.Kind = ECityPlanKind::District; }
+			else if (C.Verb == ECommandVerb::EnqueueWonder) { I.Kind = ECityPlanKind::Wonder; }
+			else { return; }   // 修复不进规划
+			All.Add({ I, Score });
+		});
+		Algo::StableSortBy(All, [](const TPair<FCityPlanItem, float>& X) { return -X.Value; });
+		const int32 Max = FMath::Max(1, FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("PlanSuggestItems"))));
+		for (int32 I = 0; I < All.Num() && Out.Num() < Max; ++I) { Out.Add(All[I].Key); }
+	}
+	struct FPlanSuggesterHook { FPlanSuggesterHook() { XWCityPlans::SetSuggester(&SuggestPlan); } } GPlanSuggesterHook;
 
 	/** 购买：只在急的时候买（用户定甲）——6 格内看得见敌人，用金币买城墙 */
 	void DecidePurchase(const FCityObservation& Obs, bool bThreat, TArray<FXWCommand>& Out)
@@ -554,7 +636,7 @@ namespace
 			if (!Def) { continue; }
 			if (C.Id == TEXT("HiddenOracle") && HeldMapCount(World, Obs_Civ(World, Obs)) >= (int32)XWAIRules::GetThreshold(TEXT("TreasureMapStockCap"))) { continue; }   // 图够了先探（d5）
 			const float Cost = Def->CostYield == EYieldType::Num ? 0.0f : XWProject::GetCostAmount(World, Obs_Civ(World, Obs), *Def);
-			const float Have = Def->CostYield == EYieldType::Num ? 0.0f : XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), Def->CostYield);
+			const float Have = Def->CostYield == EYieldType::Num ? 0.0f : XWHoldings::Get(World, FHolder::OfCity(Obs.City), Def->CostYield);   // 本城的库（L4-1）
 			if (Def->CostYield != EYieldType::Num && Have < Cost * Times) { continue; }
 			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Project"), TEXT("Project"), FText::FromString(Def->DisplayName),
 				TEXT("Yield"), FText::FromString(Def->CostYield == EYieldType::Num ? XWText::Str(TEXT("Rule.Why.Free")) : FString(GetYieldName(Def->CostYield))), TEXT("Have"), XWText::Num(Have), TEXT("Cost"), XWText::Num(Cost), TEXT("Times"), XWText::Num(Times)));
@@ -569,7 +651,7 @@ namespace
 		const float Reserve = XWAIRules::GetThreshold(TEXT("BuyTileGoldReserve"), &Civ);
 		const float MinValue = XWAIRules::GetThreshold(TEXT("BuyTileMinScore"));
 		const float ResourceBonus = XWAIRules::GetThreshold(TEXT("ResourceBonus"));
-		const float Gold = XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold);
+		const float Gold = XWHoldings::Get(World, FHolder::OfCity(Obs.City), EYieldType::Gold);   // 本城的库（L4-1）
 		const FXWCommand* Best = nullptr;
 		float BestValue = -1.0f, BestCost = 0.0f;
 		for (int32 I = 0; I < Obs.Actions.Num(); ++I)
@@ -1831,7 +1913,7 @@ namespace
 			const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
 			if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }
 			if (!XWImprove::IsDoctrineConversion(World, Target.Tile, Target.Id)
-				&& XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World, Target.Id)) { continue; }   // 国库不够修这一档就不派（L2a-5b 按档）
+				&& XWHoldings::Get(World, FHolder::OfCity(Target.Tile != INDEX_NONE ? World.GetCities().GetTileOwner(Target.Tile) : CityHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World, Target.Id)) { continue; }   // 那一格所属的城的库不够修这一档就不派（L2a-5b 按档，L4-1 改城库）
 
 			const FPersonHandle Pick = PickWorker(World, *City, *Civ, King, EPersonJobKind::Improve);
 			if (!Pick.IsSet()) { continue; }

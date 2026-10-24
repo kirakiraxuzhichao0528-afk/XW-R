@@ -58,6 +58,10 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 		TEXT("Faith"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Faith)), TEXT("FaithPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Faith)),
 		TEXT("Divinity"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Divinity)), TEXT("DivinityPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)),
 		TEXT("Science"), XWText::Signed(PerTurn.Get(EYieldType::Science)), TEXT("Culture"), XWText::Signed(PerTurn.Get(EYieldType::Culture)));
+	if (const FPersonHandle King = World.GetRulerOf(CivHandle); King.IsSet())   // 王的内帑：他的个人持有（第一版落地 L4-3）
+	{
+		Out.Treasury += TEXT(" · ") + XWText::Fmt(TEXT("TopBar.Privy"), TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::OfPerson(King), EYieldType::Gold)));
+	}
 
 	// 三棵树：在研什么、还要几回合（剩余造价 ÷ 每回合燃料，向上取整）
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)

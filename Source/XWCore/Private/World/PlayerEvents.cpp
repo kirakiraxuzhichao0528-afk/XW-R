@@ -199,13 +199,13 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		}
 	}
 
-	// 生产队列空了、信仰动荡
+	// 生产队列空了、信仰动荡、断粮：只有主角的城（首都）；别的城城主管，动荡走奏章（第一版落地 L4-7）
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(Civ, Cities);
 	for (FCityHandle H : Cities)
 	{
 		const FCity* City = World.GetCities().Find(H);
-		if (!City) { continue; }
+		if (!City || !City->bIsCapital) { continue; }
 		if (City->ProductionQueue.Num() == 0)
 		{
 			FPlayerEvent E = ForCity(World, TEXT("Production"), H);

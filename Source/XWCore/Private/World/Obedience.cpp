@@ -220,7 +220,8 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 			{ TEXT("Resentful"), -Parts.Hate },
 			{ TEXT("Illegitimate"), Parts.Legitimacy },
 			{ TEXT("Disloyal"), Parts.Loyalty },
-			{ TEXT("NoFaith"), Parts.Faith } };
+			{ TEXT("NoFaith"), Parts.Faith },
+			{ TEXT("Unpaid"), -Parts.Arrears } };
 		V.Reason = TEXT("Ungrateful");   // 都不拖后腿：王给他的恩不够
 		float Worst = 0.0f;
 		for (const TPair<FName, float>& D : Drags) { if (D.Value < Worst) { Worst = D.Value; V.Reason = D.Key; } }

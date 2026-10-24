@@ -80,6 +80,9 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::FactionPetition:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.FactionPetition"));
 	case EWorldEventKind::FactionEnded:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.FactionEnded"));
 	case EWorldEventKind::InspectFound:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.InspectFound"));
+	case EWorldEventKind::RemissionRequested:  return XWText::Ptr(TEXT("Enum.EWorldEventKind.RemissionRequested"));
+	case EWorldEventKind::TaxYear:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.TaxYear"));
+	case EWorldEventKind::CityPlanEmptied:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityPlanEmptied"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
@@ -161,6 +164,9 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::FactionPetition: return TEXT("FactionPetition");
 	case EWorldEventKind::FactionEnded: return TEXT("FactionEnded");
 	case EWorldEventKind::InspectFound: return TEXT("InspectFound");
+	case EWorldEventKind::RemissionRequested: return TEXT("RemissionRequested");
+	case EWorldEventKind::TaxYear: return TEXT("TaxYear");
+	case EWorldEventKind::CityPlanEmptied: return TEXT("CityPlanEmptied");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");
 	case EWorldEventKind::Divorced: return TEXT("Divorced");

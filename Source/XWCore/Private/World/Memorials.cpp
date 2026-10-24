@@ -12,6 +12,9 @@
 #include "World/Authority.h"
 #include "World/Factions.h"
 #include "World/Policies.h"
+#include "World/Holdings.h"
+#include "World/Revenue.h"
+#include "World/CityPlans.h"
 #include "World/Chronicle.h"
 #include "World/Documents.h"
 #include "World/Edicts.h"
@@ -212,6 +215,12 @@ namespace
 		FMemorialProposal Proposal;
 		FMemorialProposal OnReject;
 		FName Star;
+		/** 瞒不瞒：bForceLie = 一定瞒，说出口的值是 Stated（贪了的城主报年账，L4-4）；bNoLie = 没什么可瞒 */
+		bool bForceLie = false;
+		bool bNoLie = false;
+		float Stated = 0.0f;
+		/** 第二条事实「贪」：真值是他贪了多少、说出口的是 0（巡查查出来能追缴） */
+		float Hidden = 0.0f;
 	};
 
 	FDocArg NodeArg(const TCHAR* Name, FNetNode Node) { FDocArg A; A.Name = Name; A.Kind = FDocArg::EKind::Node; A.Node = Node; return A; }
@@ -238,13 +247,28 @@ namespace
 		Fact.About = D.Subject.IsSet() ? FNetNode::Of(D.Subject) : FNetNode::Of(D.Author);
 		Fact.TrueValue = D.Amount;
 		Fact.StatedValue = D.Amount;
-		const bool bConceal = Cause->Badness > 0.0f && ConcealWill(World, D.Author, Civ, Cause->Badness) >= P.ConcealLine;
-		if (bConceal)
+		const bool bConceal = !D.bNoLie && Cause->Badness > 0.0f && ConcealWill(World, D.Author, Civ, Cause->Badness) >= P.ConcealLine;
+		if (D.bForceLie)
+		{
+			Fact.StatedValue = D.Stated;
+			Fact.Status = EFactStatus::Concealed;
+		}
+		else if (bConceal)
 		{
 			Fact.StatedValue = D.Amount * (1.0f - P.ConcealShare);
 			Fact.Status = EFactStatus::Concealed;
 		}
 		Doc.Facts.Add(Fact);
+		if (D.Hidden > 0.0f)
+		{
+			FDocFact Graft;
+			Graft.Key = TEXT("Graft");
+			Graft.About = FNetNode::Of(D.Author);
+			Graft.TrueValue = D.Hidden;
+			Graft.StatedValue = 0.0f;
+			Graft.Status = EFactStatus::Concealed;
+			Doc.Facts.Add(Graft);
+		}
 		const FString Base = FString::Printf(TEXT("Memo.%s"), *D.Cause.ToString());
 		Doc.Said.Source = EWordingSource::Template;
 		Doc.Said.Key = XWDocs::PickTemplateKey(Doc, *(Base + TEXT(".Said")));
@@ -384,13 +408,17 @@ namespace
 		Report.Said.Key = TEXT("Memo.InspectReport.Said");
 		Report.Said.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(City)));
 		Report.bPinned = true;
-		TArray<FPersonHandle> Liars;
+		TArray<FPersonHandle> Liars, Grafters;
 		for (FMemorial& M : World.Memorials.List)
 		{
 			if (M.Civ != Civ || M.Turn < Since || !FromCity(World, M, City) || IsTruthful(World, M)) { continue; }
 			M.bInnerRead = true;   // 王看到真数
 			const FDocument* Original = XWDocs::Find(World, M.Original);
 			const bool bLied = Original && !XWDocs::IsTruthful(*Original);
+			if (bLied && M.Cause == TEXT("TaxReport"))   // 年账里瞒的贪污（L4-4）：记下能追缴的数
+			{
+				for (const FDocFact& F : Original->Facts) { if (F.Key == TEXT("Graft") && F.TrueValue > 0.0f) { XWRevenue::NoteExposed(World, M.Author, F.TrueValue); Grafters.AddUnique(M.Author); } }
+			}
 			FDocFact Fact;
 			Fact.Key = TEXT("Amount");
 			Fact.About = FNetNode::Of(M.Author);
@@ -412,9 +440,12 @@ namespace
 		XWDocs::Write(World, MoveTemp(Report));
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		const float Contempt = XWParams::Get<FEdictParams>().ExposedLieContempt;
-		for (FPersonHandle Liar : Liars)   // 故意瞒报：本国人看轻他
+		for (FPersonHandle Liar : Liars)   // 故意瞒报：本国人看轻他；贪污被揭发看得更轻，王握他把柄（L4-4）
 		{
-			for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { if (H != Liar && Alive(World, H)) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Contempt"), FNetNode::Of(Liar), Contempt, TEXT("LieExposed")); } }
+			const bool bGraft = Grafters.Contains(Liar);
+			const float Amount = bGraft ? XWParams::Get<FRevenueParams>().GraftContempt : Contempt;
+			for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { if (H != Liar && Alive(World, H)) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Contempt"), FNetNode::Of(Liar), Amount, bGraft ? FName(TEXT("GraftExposed")) : FName(TEXT("LieExposed"))); } }
+			if (bGraft && King.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Leverage"), FNetNode::Of(Liar), true, TEXT("GraftExposed")); }
 		}
 	}
 
@@ -478,6 +509,64 @@ namespace
 			D.Amount = 1.0f;
 			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
 			TrySubmit(World, MoveTemp(D));
+			break;
+		}
+		case EWorldEventKind::TaxYear:   // 年账（L4-4）：城主报这座城今年该交、交了多少；贪了的一定瞒（报的「该交」就是交了的数），只截留的按瞒意
+		{
+			if (Event.Civ != Civ || !PersonOfCiv(Event.Person) || Event.Person == King) { break; }
+			const FCityRevenue* R = XWRevenue::Find(World, Event.City);
+			if (!R) { break; }
+			FDraft D;
+			D.Cause = TEXT("TaxReport");
+			D.Author = Event.Person;
+			D.Subject = Event.Person;
+			D.Amount = R->Due.Get(EYieldType::Gold);
+			const float Graft = R->Graft.Get(EYieldType::Gold);
+			if (Graft > 0.01f) { D.bForceLie = true; D.Stated = R->Paid.Get(EYieldType::Gold); D.Hidden = Graft; }
+			else if (R->Withheld.Get(EYieldType::Gold) <= 0.01f) { D.bNoLie = true; }
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
+			D.Args.Add(NumArg(TEXT("Paid"), R->Paid.Get(EYieldType::Gold)));
+			TrySubmit(World, MoveTemp(D));
+			break;
+		}
+		case EWorldEventKind::CityPlanEmptied:   // 营建献策（L4-8，N5b）：新城有了城主、规划排空时，城主按自己的估分排一份
+		{
+			const FCity* City = World.GetCities().Find(Event.City);
+			if (!City || City->Civilization != Civ || City->bIsCapital) { break; }
+			const FPersonHandle Governor = XWGovernor::GetGovernor(World, *City);
+			if (!PersonOfCiv(Governor) || Governor == King) { break; }
+			FCityPlan Plan;
+			XWCityPlans::Suggest(World, Event.City, Plan.Items);
+			if (Plan.Items.Num() == 0) { break; }
+			FString List;
+			for (const FCityPlanItem& I : Plan.Items) { if (!List.IsEmpty()) { List += XWText::Str(TEXT("Memo.BuildPlan.Join")); } List += XWCityPlans::Describe(I); }
+			FDraft D;
+			D.Cause = TEXT("BuildPlan");
+			D.Author = Governor;
+			D.Subject = Governor;
+			D.Amount = (float)Plan.Items.Num();
+			D.bNoLie = true;
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
+			D.Args.Add(RawArg(TEXT("Plan"), List));
+			D.Proposal = EdictProposal(TEXT("AdoptPlan"), FPersonHandle());
+			D.Proposal.TargetCity = Event.City;
+			if (HasOpen(World, D.Cause, D.Author, D.Subject)) { break; }
+			XWCityPlans::SetProposed(World, Event.City, Plan);
+			TrySubmit(World, MoveTemp(D));
+			break;
+		}
+		case EWorldEventKind::RemissionRequested:   // 请示少交（L4-2）：城库连着几回合是负的，城主请降一档
+		{
+			if (Event.Civ != Civ || !PersonOfCiv(Event.Person) || Event.Person == King) { break; }
+			FDraft D;
+			D.Cause = TEXT("RemissionRequest");
+			D.Author = Event.Person;
+			D.Subject = Event.Person;
+			D.Amount = -XWHoldings::Get(World, FHolder::OfCity(Event.City), EYieldType::Gold);
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
+			D.Proposal = EdictProposal(TEXT("Remission"), FPersonHandle());
+			D.Proposal.TargetCity = Event.City;
+			if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
 			break;
 		}
 		case EWorldEventKind::FactionPetition:   // 派系联名上书（L3d-5）：头领递，提议就是要求（撤国策 / 立储），急
@@ -754,6 +843,7 @@ bool GetProposal(const FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FXWC
 	Out.Actor = P.Actor;
 	Out.People = P.People;
 	Out.TargetCiv = P.TargetCiv;
+	Out.TargetCity = P.TargetCity;
 	Out.bFlag = P.bFlag;
 	Out.Amount = P.Amount;
 	Out.Slot = P.Slot;

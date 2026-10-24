@@ -44,6 +44,7 @@
 #include "World/Edicts.h"
 #include "World/Memorials.h"
 #include "World/Holdings.h"
+#include "World/Revenue.h"
 #include "World/Errands.h"
 #include "World/Documents.h"
 #include "Entity/Personality.h"
@@ -448,6 +449,39 @@ namespace
 		V.Field(TEXT("DetailYears"), P.DetailYears);
 	}
 
+	void Visit(FRevenueParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("TaxLight"), P.TaxLight);
+		V.Field(TEXT("TaxMedium"), P.TaxMedium);
+		V.Field(TEXT("TaxHeavy"), P.TaxHeavy);
+		V.Field(TEXT("HeavyGovernorAffection"), P.HeavyGovernorAffection);
+		V.Field(TEXT("HeavyPeopleAffection"), P.HeavyPeopleAffection);
+		V.Field(TEXT("LightGovernorAffection"), P.LightGovernorAffection);
+		V.Field(TEXT("LightPeopleAffection"), P.LightPeopleAffection);
+		V.Field(TEXT("RemissionNegativeTurns"), P.RemissionNegativeTurns);
+		V.Field(TEXT("RemissionYears"), P.RemissionYears);
+		V.Field(TEXT("WithholdDivisor"), P.WithholdDivisor);
+		V.Field(TEXT("WithholdMax"), P.WithholdMax);
+		V.Field(TEXT("GraftBase"), P.GraftBase);
+		V.Field(TEXT("GraftMax"), P.GraftMax);
+		V.Field(TEXT("GraftCensor"), P.GraftCensor);
+		V.Field(TEXT("GraftLeverage"), P.GraftLeverage);
+		V.Field(TEXT("GraftDependents"), P.GraftDependents);
+		V.Field(TEXT("SalaryOfficial"), P.SalaryOfficial);
+		V.Field(TEXT("SalaryRetainer"), P.SalaryRetainer);
+		V.Field(TEXT("ArrearsResentment"), P.ArrearsResentment);
+		V.Field(TEXT("ArrearsResentmentTurns"), P.ArrearsResentmentTurns);
+		V.Field(TEXT("ArrearsUpkeepMin"), P.ArrearsUpkeepMin);
+		V.Field(TEXT("LootTreasuryShare"), P.LootTreasuryShare);
+		V.Field(TEXT("CapitalLootShare"), P.CapitalLootShare);
+		V.Field(TEXT("SubsidyReserve"), P.SubsidyReserve);
+		V.Field(TEXT("InheritSpouseShare"), P.InheritSpouseShare);
+		V.Field(TEXT("DockPayYears"), P.DockPayYears);
+		V.Field(TEXT("DockPayResentment"), P.DockPayResentment);
+		V.Field(TEXT("RecoverResentment"), P.RecoverResentment);
+		V.Field(TEXT("GraftContempt"), P.GraftContempt);
+	}
+
 	void Visit(FFactionParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("HateLine"), P.HateLine);
@@ -570,6 +604,8 @@ namespace
 		V.Field(TEXT("WillFaithBase"), P.WillFaithBase);
 		V.Field(TEXT("WillLeverage"), P.WillLeverage);
 		V.Field(TEXT("WillFavorOwed"), P.WillFavorOwed);
+		V.Field(TEXT("WillArrears"), P.WillArrears);
+		V.Field(TEXT("WillArrearsMax"), P.WillArrearsMax);
 	}
 
 	void Visit(FEraParams& P, FXWParamVisitor& V)
@@ -932,6 +968,7 @@ namespace
 			MakeEntry<FEdictParams>(TEXT("Edicts")),
 			MakeEntry<FMemorialParams>(TEXT("Memorials")),
 			MakeEntry<FFactionParams>(TEXT("Factions")),
+			MakeEntry<FRevenueParams>(TEXT("Revenue")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FDocumentParams>(TEXT("Documents")),
@@ -1125,6 +1162,7 @@ XW_DEFINE_PARAMS(FAuthorityParams)
 XW_DEFINE_PARAMS(FEdictParams)
 XW_DEFINE_PARAMS(FMemorialParams)
 XW_DEFINE_PARAMS(FFactionParams)
+XW_DEFINE_PARAMS(FRevenueParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FDocumentParams)

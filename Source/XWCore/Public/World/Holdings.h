@@ -20,7 +20,7 @@ enum class EHolderKind : uint8
 {
 	None = 0,
 	World,
-	/** 国库：这一步仍是文明那一份；「首都的城持有就是国库」在 L4 做 */
+	/** 国库：文明那一份；首都的城持有就是国库（第一版落地 L4-1：读写首都的城持有一律落到这里） */
 	Treasury,
 	City,
 	Person,
@@ -129,10 +129,16 @@ struct FXWHoldings
 
 /**
  * 持有（第一版落地 L1a）：金币、神性、信仰在国库、城、人之间的余额，和每一笔的来龙去脉。
- * 读写一律走这里；L1a 只建账，所有读写方仍记在国库（玩法不变），上交、截留、俸禄等规则在 L4。
+ * 读写一律走这里。L4-1 起城的产出、维护费、本城的花销记在城持有；首都的城持有就是国库（每个入口先把首都换成国库）。
  */
 namespace XWHoldings
 {
+	/** 这座城的库：首都是国库，别的城是它自己的城持有（L4-1） */
+	XWCORE_API FHolder OfCity(const FXWWorld& World, FCityHandle City);
+
+	/** 回合开头：刚成为首都的城，原来城持有里的余额并进国库（首都迁走后旧首都从空的城持有起，L4-1） */
+	XWCORE_API void MergeCapitals(FXWWorld& World);
+
 	/** 余额。人的神性读他身上的当前神性 */
 	XWCORE_API float Get(const FXWWorld& World, FHolder Holder, EYieldType Yield);
 	/** 一个持有者的全部余额（人的神性同上） */
@@ -150,6 +156,9 @@ namespace XWHoldings
 	XWCORE_API void Spend(FXWWorld& World, FHolder Holder, EYieldType Yield, float Amount, FName Reason);
 	/** 直接设成某个数（开局、开发命令、场景），差额记成和世界之间的一笔 */
 	XWCORE_API void Set(FXWWorld& World, FHolder Holder, EYieldType Yield, float Value, FName Reason);
+
+	/** 诊断（L4 定上交比例、俸禄用）：每座城某一年（INDEX_NONE = 上一个整年）的金币进出按事由合计与余额，一城一行 */
+	XWCORE_API void DescribeCities(const FXWWorld& World, int32 Year, TArray<FString>& OutLines);
 
 	/** 细账逐条（按发生顺序） */
 	XWCORE_API void ForEachEntry(const FXWWorld& World, TFunctionRef<void(const FLedgerEntry&)> Visit);

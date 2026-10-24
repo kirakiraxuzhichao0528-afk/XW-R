@@ -106,6 +106,17 @@ namespace
 
 namespace XWImprove
 {
+namespace
+{
+	/** 修改良的钱：这一格所属的那座城的库（首都 = 国库，第一版落地 L4-1）；不在本国领土里从国库出 */
+	FHolder PayerOf(const FXWWorld& World, const FPerson& P)
+	{
+		const FCityHandle Owner = World.GetCities().GetTileOwner(P.TileIndex);
+		const FCity* City = World.GetCities().Find(Owner);
+		return City && City->Civilization == P.Civilization ? FHolder::OfCity(Owner) : FHolder::Treasury(P.Civilization);
+	}
+}
+
 
 /** 这块地在不在这个文明的领土里 */
 static bool IsInOwnTerritory(int32 TileIndex, FCivilizationHandle Civ,
@@ -268,7 +279,7 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	// 开工时付这一档的金币（L2a-5b），全部文明一样
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	const bool bFree = IsDoctrineConversion(World, Person->TileIndex, ImprovementId);   // 改建教义场所不花金币（5j 用户定）
-	if (!Civ || (!bFree && XWHoldings::Get(World, FHolder::Treasury(Person->Civilization), EYieldType::Gold) < GetGoldCost(World, ImprovementId)))
+	if (!Civ || (!bFree && XWHoldings::Get(World, PayerOf(World, *Person), EYieldType::Gold) < GetGoldCost(World, ImprovementId)))
 	{
 		return EImproveResult::NotEnoughGold;
 	}
@@ -343,7 +354,7 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	}
 	if (!bFree && World.GetEntities().FindCivilization(CivHandle))   // 开工就付钱；改建教义场所不付（5j）
 	{
-		XWHoldings::Spend(World, FHolder::Treasury(CivHandle), EYieldType::Gold, GetGoldCost(World, ImprovementId), TEXT("Improve"));
+		XWHoldings::Spend(World, PayerOf(World, *Person), EYieldType::Gold, GetGoldCost(World, ImprovementId), TEXT("Improve"));
 	}
 	return EImproveResult::Ok;
 }

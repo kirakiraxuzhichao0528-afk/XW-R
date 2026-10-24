@@ -144,6 +144,7 @@ CityPanel.TagNextHit,（下一个挨打）
 CityPanel.TagProtagonist,（犹格·索托斯）
 CityPanel.TagShooting,（出手）
 CityPanel.Treasury,国库：金币 {Gold} · 信仰 {Faith}
+CityPanel.CityPurse,城库：金币 {Gold} · 信仰 {Faith}
 CityPanel.Turns,{Turns} 回合
 CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 回合；拖着不到期，但全部产出 × {Multiplier}、本城的人对本国认同每年 −{Identity}
 CityPanel.VaultEmpty,库里没有东西

@@ -27,6 +27,8 @@
 #include "World/Policies.h"
 #include "World/Regime.h"
 #include "World/Relations.h"
+#include "World/Revenue.h"
+#include "World/CityPlans.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
@@ -274,6 +276,22 @@ namespace
 		World.Edicts.Promises.RemoveAt(I);
 	}
 
+	/** 敕令「营建」要插的那一项 */
+	FCityPlanItem PlanItemOf(const FXWCommand& C)
+	{
+		FCityPlanItem I;
+		I.Kind = C.Slot >= 0 && C.Slot < (int32)ECityPlanKind::Num ? (ECityPlanKind)C.Slot : ECityPlanKind::Num;
+		I.Id = C.Ids.Num() > 0 ? C.Ids[0] : NAME_None;
+		I.Tile = I.Kind == ECityPlanKind::Building ? INDEX_NONE : C.Tile;
+		return I;
+	}
+
+	/** 赏赐、收买的钱从哪出：bFlag = 王的内帑（他的个人持有，第一版落地 L4-3），否则国库 */
+	FHolder PayerOf(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C)
+	{
+		return C.bFlag ? FHolder::OfPerson(World.GetRulerOf(Civ)) : FHolder::Treasury(Civ);
+	}
+
 	// --- 新敕令：对象检查 --------------------------------------------------------
 
 	FCommandResult CheckTarget(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C)
@@ -295,15 +313,18 @@ namespace
 			if (Id == TEXT("Reward"))
 			{
 				const float Gold = C.Slot == 1 ? P.RewardLarge : P.RewardSmall;
-				if (XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold) < Gold) { return Fail(TEXT("NotEnoughGold"), TEXT("Command.EdictNoGold")); }
+				if (XWHoldings::Get(World, PayerOf(World, Civ, C), EYieldType::Gold) < Gold) { return Fail(TEXT("NotEnoughGold"), C.bFlag ? TEXT("Command.EdictNoPrivyGold") : TEXT("Command.EdictNoGold")); }
 			}
-			if (Id == TEXT("GrantAppeasement"))
+			if (Id == TEXT("GrantAppeasement"))   // 赐物：首都库里的安抚物或装备（L4-3）
 			{
 				const FItemInstance* It = World.Items.Find(C.Item);
 				const FItemDef* ItemDef = It ? XWItems::FindDef(It->DefId) : nullptr;
 				const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
-				if (!ItemDef || ItemDef->Category != FName(TEXT("Appeasement")) || !(It->Where == FItemLocation::InCity(Capital))) { return Fail(TEXT("NoItem"), TEXT("Command.EdictNoAppeasement")); }
+				const bool bGiftable = ItemDef && (ItemDef->Category == XWItems::GetAppeasementCategory() || ItemDef->Category == XWItems::GetEquipmentCategory());
+				if (!bGiftable || !(It->Where == FItemLocation::InCity(Capital))) { return Fail(TEXT("NoItem"), TEXT("Command.EdictNoAppeasement")); }
 			}
+			if (Id == TEXT("DockPay") && XWRevenue::GetSalary(World, C.Target) <= 0.0f) { return Fail(TEXT("NoSalary"), TEXT("Command.EdictNoSalary")); }   // 罚俸（L4-5）：他领着俸
+			if (Id == TEXT("Recover") && XWRevenue::GetExposed(World, C.Target) <= 0.0f) { return Fail(TEXT("NothingExposed"), TEXT("Command.EdictNothingExposed")); }   // 追缴（L4-4）：巡查查出过他贪
 			if (Id == TEXT("Favor"))
 			{
 				if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyFavorite"), TEXT("Command.EdictAlreadyFavorite")); }
@@ -325,6 +346,21 @@ namespace
 				if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(King))) { for (const FRelationTie& T : Book->Ties) { if (T.HasLabel(TEXT("Eyes")) && World.GetEntities().FindPerson(T.Target.AsPerson())) { ++Eyes; } } }
 				if (Eyes >= XWParams::Get<FMemorialParams>().EyesMax) { return Fail(TEXT("EyesFull"), TEXT("Command.EdictEyesFull")); }
 			}
+		}
+		if (Id == TEXT("AdoptPlan") && !XWCityPlans::FindProposed(World, C.TargetCity)) { return Fail(TEXT("NoProposal"), TEXT("Command.EdictNoPlanProposal")); }   // 采纳营建献策（L4-8）
+		if (Id == TEXT("Construct"))   // 营建：本国分城的规划插一项到最前（Slot 种类 0 区域 · 1 建筑 · 2 神迹，Ids[0] 是什么，Tile 哪一格）
+		{
+			const FCity* City = World.GetCities().Find(C.TargetCity);
+			if (!City || City->Civilization != Civ || City->bIsCapital) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+			if (!XWCityPlans::IsKnown(PlanItemOf(C))) { return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem")); }
+		}
+		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免（L4-2）
+		if (Id == TEXT("Subsidize") || Id == TEXT("PrivyGrant"))   // 拨款（国库 → 本国一座分城）、拨内帑（国库 → 王的个人持有）（L4）
+		{
+			const FCity* City = World.GetCities().Find(C.TargetCity);
+			if (Id == TEXT("Subsidize") && (!City || City->Civilization != Civ || City->bIsCapital)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+			if (C.Amount <= 0.0f) { return Fail(TEXT("NeedAmount"), TEXT("Command.EdictNeedAmount")); }
+			if (XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold) < C.Amount) { return Fail(TEXT("NotEnoughGold"), TEXT("Command.EdictNoGold")); }
 		}
 		return Ok();
 	}
@@ -348,7 +384,7 @@ namespace
 			}
 		}
 		if (Def.Id == TEXT("Bribe") && C.Amount < Params().BribeMinGold) { return FailText(TEXT("NeedGold"), XWText::Fmt(TEXT("Command.EdictBribeGold"), TEXT("Gold"), XWText::Int(FMath::CeilToInt(Params().BribeMinGold)))); }
-		if (C.Amount > 0.0f && Def.Id == TEXT("Bribe") && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold) < C.Amount) { return Fail(TEXT("NotEnoughGold"), TEXT("Command.EdictNoGold")); }
+		if (C.Amount > 0.0f && Def.Id == TEXT("Bribe") && XWHoldings::Get(World, PayerOf(World, Civ, C), EYieldType::Gold) < C.Amount) { return Fail(TEXT("NotEnoughGold"), C.bFlag ? TEXT("Command.EdictNoPrivyGold") : TEXT("Command.EdictNoGold")); }
 		if (Def.Id == TEXT("Training") && C.Amount > 0.0f && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Divinity) < C.Amount) { return Fail(TEXT("NotEnoughDivinity"), TEXT("Command.EdictNoDivinity")); }
 		if (Def.Id == TEXT("Preach"))
 		{
@@ -395,7 +431,7 @@ namespace
 		if (Id == TEXT("Reward"))   // 赏赐金币：国库 → 他的个人持有；重赏发第二档
 		{
 			const bool bLarge = C.Slot == 1;
-			XWHoldings::Transfer(World, FHolder::Treasury(Civ), FHolder::OfPerson(C.Target), EYieldType::Gold, bLarge ? P.RewardLarge : P.RewardSmall, TEXT("Reward"), King);
+			XWHoldings::Transfer(World, PayerOf(World, Civ, C), FHolder::OfPerson(C.Target), EYieldType::Gold, bLarge ? P.RewardLarge : P.RewardSmall, TEXT("Reward"), King);
 			Count = bLarge ? 2 : 1;
 			KeepPromise(World, Civ, C.Target);
 			if (bLarge) { TArray<FPersonHandle> Peers; Officials(World, Civ, C.Target, Peers); AddFrom(World, Peers, TEXT("Resentment"), C.Target, P.RewardEnvy, TEXT("RewardEnvy")); }   // 同僚嫉妒
@@ -414,6 +450,35 @@ namespace
 		else if (Id == TEXT("Enfeoff"))   // 分封：他当诸侯王、建诸侯国，迁进去当城主（L3d-2）
 		{
 			XWOffices::EnfeoffTo(World, C.TargetCity, C.Target);
+		}
+		else if (Id == TEXT("DockPay"))   // 罚俸：几年不领俸，他怨恨王（L4-5）
+		{
+			XWRevenue::DockPay(World, C.Target);
+		}
+		else if (Id == TEXT("Recover"))   // 追缴：查出的数里能追回多少追多少，他怨恨王（L4-4）
+		{
+			Count = FMath::RoundToInt(XWRevenue::Recover(World, C.Target));
+		}
+		else if (Id == TEXT("Subsidize"))   // 拨款：国库 → 那座城的库
+		{
+			XWHoldings::Transfer(World, FHolder::Treasury(Civ), FHolder::OfCity(C.TargetCity), EYieldType::Gold, C.Amount, TEXT("Subsidy"), King);
+			XWRevenue::NoteSubsidy(World, C.TargetCity);
+		}
+		else if (Id == TEXT("AdoptPlan"))   // 采纳营建献策：献策那一份换成这座城的规划
+		{
+			XWCityPlans::AdoptProposed(World, C.TargetCity);
+		}
+		else if (Id == TEXT("Construct"))   // 营建：插到规划最前
+		{
+			XWCityPlans::Insert(World, C.TargetCity, PlanItemOf(C), 0);
+		}
+		else if (Id == TEXT("Remission"))   // 减免：这座城上交降一档几年（准了请示少交）
+		{
+			XWRevenue::GrantRemission(World, Civ, C.TargetCity);
+		}
+		else if (Id == TEXT("PrivyGrant"))   // 拨内帑：国库 → 王的个人持有
+		{
+			XWHoldings::Transfer(World, FHolder::Treasury(Civ), FHolder::OfPerson(King), EYieldType::Gold, C.Amount, TEXT("PrivyGrant"), King);
 		}
 		else if (Id == TEXT("GrantSecretMemorial"))   // 特许密折：他成了王的耳目，奏章直达
 		{
@@ -482,7 +547,7 @@ namespace
 		}
 		else if (C.Target.IsSet()) { Order.Target = FNetNode::Of(C.Target); }
 		else if (C.TargetCiv.IsSet()) { Order.Target = FNetNode::Of(C.TargetCiv); }
-		Order.GrantFrom = FHolder::Treasury(Civ);
+		Order.GrantFrom = Def.Id == TEXT("Bribe") ? PayerOf(World, Civ, C) : FHolder::Treasury(Civ);   // 收买可以从内帑出（L4-3）
 		if (Def.Id == TEXT("Bribe")) { Order.GrantGold = C.Amount; }
 		if (Def.Id == TEXT("Training")) { Order.GrantDivinity = C.Amount; }
 		return XWErrands::Start(World, Order);

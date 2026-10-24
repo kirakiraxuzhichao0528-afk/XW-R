@@ -154,6 +154,10 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Memorials;
 	Mark(TEXT("Factions"));   // 派系（第一版落地 L3d-5）—— 145 → 146
 	Ar << Factions;
+	Mark(TEXT("Revenue"));   // 上交、俸禄（第一版落地 L4）—— 146 → 147
+	Ar << Revenue;
+	Mark(TEXT("CityPlans"));   // 建城规划（第一版落地 L4-8）—— 146 → 147
+	Ar << CityPlans;
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 

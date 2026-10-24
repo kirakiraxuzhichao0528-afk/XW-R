@@ -314,6 +314,12 @@ Policies.Policy.Classical.KnightPath.Name,誰もが登れる階段
 Policies.Policy.Classical.KnightPath.Description,自国の人が昇格するときの四能力の加算 +15%；研究は序列と装備に傾く（非凡者を全体で育てる）
 Policies.Policy.Classical.Summit.Name,ひとり頂に登る
 Policies.Policy.Classical.Summit.Description,司祭以上の序列の人は四能力それぞれ +3；研究は序列に傾く（少数を育てる）
+Policies.Policy.Tax.Light.Name,軽徭薄賦
+Policies.Policy.Tax.Light.Description,各都市が国庫に納める割合を一段下げる（産出の 15%）。城主と都市の人々は毎年王への好感が上がる
+Policies.Policy.Tax.Heavy.Name,重税
+Policies.Policy.Tax.Heavy.Description,各都市が国庫に納める割合を一段上げる（産出の 30%）。城主と都市の人々は毎年王への好感が下がる
+Policies.Policy.Integrity.Name,養廉
+Policies.Policy.Integrity.Description,官吏の俸給が倍になり、城主の着服の割合が半分になる
 Policies.Policy.Feudal.Grace.Name,推恩
 Policies.Policy.Feudal.Grace.Description,諸侯王が死ぬと、長子以外の成年した子がそれぞれ諸侯国の都市を一つずつ分けられ、別の諸侯国を立てる。領地はどんどん細かくなり、分けられた者も長子も王に恩を感じる
 RegimeMethods.Precept.Slumber.Ancient.Name,石の都を夢見た職人
@@ -945,6 +951,8 @@ ModifierEffects.OfficeEffectPct.Name,二・三級の職位の加成
 ModifierEffects.PolicySlots.Name,国策枠
 ModifierEffects.SchemeSlots.Name,謀略数
 ModifierEffects.FiefPartition.Name,推恩：諸侯国を子らに分けて継がせる
+ModifierEffects.SalaryPct.Name,俸給
+ModifierEffects.GraftPct.Name,城主の着服の割合
 ModifierEffects.CityAttackDamagePct.Name,城を守る者への与ダメージ
 ModifierEffects.MonsterDamagePct.Name,怪物への与ダメージ
 ModifierEffects.OpinionOfUs.Name,ほかの文明から自国への関係値
@@ -1155,6 +1163,8 @@ RelationCounters.Rescues.Name,救った回数
 RelationCounters.Battles.Name,共に戦った回数
 RelationCounters.WentTogether.Name,同行した回数
 RelationCounters.FavorOwed.Name,借り
+RelationCounters.Arrears.Name,未払いの俸給
+RelationCounters.Remission.Name,上納の減免
 RelationCounters.PromiseRest.Name,交わした約束
 RelationCounters.AffairFound.Name,見つけた密通
 RelationCounters.Served.Name,奉仕
@@ -1163,7 +1173,7 @@ RelationCounters.HeirYears.Name,世継ぎであった年数
 RelationCounters.ConsulYears.Name,執政官であった年数
 Edicts.Reward.Name,褒賞
 Edicts.GiftLuxury.Name,珍品を賜う
-Edicts.GrantAppeasement.Name,鎮め物を賜う
+Edicts.GrantAppeasement.Name,下賜
 Edicts.Favor.Name,寵愛
 Edicts.Unfavor.Name,寵愛を解く
 Edicts.Demote.Name,左遷
@@ -1194,7 +1204,13 @@ Edicts.Inspect.Name,巡察
 Edicts.Watch.Name,大臣の監視
 Edicts.Proxy.Name,代理人の擁立
 Edicts.Enfeoff.Name,分封
-Edicts.Integrity.Name,養廉
+Edicts.DockPay.Name,減俸
+Edicts.Recover.Name,追徴
+Edicts.Subsidize.Name,下賜金
+Edicts.PrivyGrant.Name,内帑への繰入
+Edicts.Remission.Name,上納の減免
+Edicts.AdoptPlan.Name,築城計画の採用
+Edicts.Construct.Name,造営
 Edicts.MarketTrade.Name,互市
 Edicts.Alliance.Name,同盟
 Edicts.MarriageAlliance.Name,婚姻同盟

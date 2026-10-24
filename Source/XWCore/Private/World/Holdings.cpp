@@ -3,6 +3,7 @@
 #include "World/Holdings.h"
 #include "Core/XWArchive.h"
 #include "Core/XWParams.h"
+#include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "World/Aging.h"
 #include "World/XWWorld.h"
@@ -83,6 +84,14 @@ namespace
 		H.bMergeIndexValid = false;
 	}
 
+	/** 首都的城持有就是国库（L4-1） */
+	FHolder HoldResolve(const FXWWorld& World, FHolder Holder)
+	{
+		if (Holder.Kind != EHolderKind::City) { return Holder; }
+		const FCity* City = World.GetCities().Find(Holder.AsCity());
+		return City && City->bIsCapital && City->Civilization.IsSet() ? FHolder::Treasury(City->Civilization) : Holder;
+	}
+
 	void HoldAddBalance(FXWWorld& World, FHolder Holder, EYieldType Yield, float Delta)
 	{
 		if (!Holder.IsSet() || Holder.Kind == EHolderKind::World) { return; }
@@ -97,9 +106,40 @@ namespace
 
 namespace XWHoldings
 {
+namespace
+{
+	void HoldTransferRaw(FXWWorld& World, FHolder From, FHolder To, EYieldType Yield, float Amount, FName Reason, FPersonHandle Agent, bool bSecret);
+}
+
+FHolder OfCity(const FXWWorld& World, FCityHandle City)
+{
+	return HoldResolve(World, FHolder::OfCity(City));
+}
+
+void MergeCapitals(FXWWorld& World)
+{
+	TArray<TPair<FHolder, FHolder>> Moves;
+	for (const TPair<FHolder, FYields>& Pair : World.Holdings.Balances)
+	{
+		const FHolder To = HoldResolve(World, Pair.Key);
+		if (To != Pair.Key) { Moves.Add({ Pair.Key, To }); }
+	}
+	Moves.Sort([](const TPair<FHolder, FHolder>& A, const TPair<FHolder, FHolder>& B) { return A.Key < B.Key; });   // 确定性
+	for (const TPair<FHolder, FHolder>& M : Moves)
+	{
+		const FYields Left = World.Holdings.Balances.FindRef(M.Key);
+		for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
+		{
+			if (Left.Get((EYieldType)Y) != 0.0f) { HoldTransferRaw(World, M.Key, M.Value, (EYieldType)Y, Left.Get((EYieldType)Y), TEXT("CapitalMerge"), FPersonHandle(), false); }
+		}
+		World.Holdings.Balances.Remove(M.Key);
+	}
+}
+
 float Get(const FXWWorld& World, FHolder Holder, EYieldType Yield)
 {
 	if (Yield == EYieldType::Num) { return 0.0f; }   // 不花钱的项目（CostYield = Num）
+	Holder = HoldResolve(World, Holder);
 	if (HoldIsBodyDivinity(Holder, Yield))
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Holder.AsPerson());
@@ -111,6 +151,7 @@ float Get(const FXWWorld& World, FHolder Holder, EYieldType Yield)
 
 FYields GetAll(const FXWWorld& World, FHolder Holder)
 {
+	Holder = HoldResolve(World, Holder);
 	const FYields* Found = World.Holdings.Balances.Find(Holder);
 	FYields Out = Found ? *Found : FYields();
 	if (Holder.Kind == EHolderKind::Person) { Out.Set(EYieldType::Divinity, Get(World, Holder, EYieldType::Divinity)); }
@@ -118,6 +159,13 @@ FYields GetAll(const FXWWorld& World, FHolder Holder)
 }
 
 void Transfer(FXWWorld& World, FHolder From, FHolder To, EYieldType Yield, float Amount, FName Reason, FPersonHandle Agent, bool bSecret)
+{
+	HoldTransferRaw(World, HoldResolve(World, From), HoldResolve(World, To), Yield, Amount, Reason, Agent, bSecret);
+}
+
+namespace
+{
+void HoldTransferRaw(FXWWorld& World, FHolder From, FHolder To, EYieldType Yield, float Amount, FName Reason, FPersonHandle Agent, bool bSecret)
 {
 	if (Amount < 0.0f) { Swap(From, To); Amount = -Amount; }
 	if (Amount == 0.0f || From == To || !From.IsSet() || !To.IsSet() || Yield == EYieldType::Num) { return; }
@@ -162,6 +210,7 @@ void Transfer(FXWWorld& World, FHolder From, FHolder To, EYieldType Yield, float
 	H.MergeIndex.FindOrAdd(Key).Add(H.Entries.Num());
 	H.Entries.Add(MoveTemp(E));
 }
+}
 
 void Earn(FXWWorld& World, FHolder Holder, EYieldType Yield, float Amount, FName Reason)
 {
@@ -176,6 +225,42 @@ void Spend(FXWWorld& World, FHolder Holder, EYieldType Yield, float Amount, FNam
 void Set(FXWWorld& World, FHolder Holder, EYieldType Yield, float Value, FName Reason)
 {
 	Earn(World, Holder, Yield, Value - Get(World, Holder, Yield), Reason);
+}
+
+void DescribeCities(const FXWWorld& World, int32 Year, TArray<FString>& OutLines)
+{
+	if (Year == INDEX_NONE)
+	{
+		for (const FLedgerEntry& E : World.Holdings.Entries) { Year = FMath::Max(Year, E.Year); }
+		Year -= 1;
+	}
+	TArray<FCityHandle> All;
+	World.GetCities().GetAllCities(All);
+	for (FCityHandle H : All)
+	{
+		const FCity* City = World.GetCities().Find(H);
+		if (!City) { continue; }
+		const FHolder Purse = OfCity(World, H);
+		TMap<FName, float> In, Out;
+		for (const FLedgerEntry& E : World.Holdings.Entries)
+		{
+			if (E.Year != Year || E.Yield != EYieldType::Gold) { continue; }
+			if (E.To == Purse) { In.FindOrAdd(E.Reason) += E.Amount; }
+			if (E.From == Purse) { Out.FindOrAdd(E.Reason) += E.Amount; }
+		}
+		auto Join = [](const TMap<FName, float>& M)
+		{
+			TArray<FName> Keys;
+			M.GetKeys(Keys);
+			Keys.Sort(FNameLexicalLess());
+			FString S;
+			float Sum = 0.0f;
+			for (FName K : Keys) { S += FString::Printf(TEXT(" %s %.1f"), *K.ToString(), M[K]); Sum += M[K]; }
+			return FString::Printf(TEXT("%.1f |%s"), Sum, *S);
+		};
+		OutLines.Add(FString::Printf(TEXT("year %d %s%s pop %d | in %s | out %s | balance %.1f"), Year, *City->Name, City->bIsCapital ? TEXT(" (capital = treasury)") : TEXT(""), City->GetPopulation(),
+			*Join(In), *Join(Out), Get(World, Purse, EYieldType::Gold)));
+	}
 }
 
 void ForEachEntry(const FXWWorld& World, TFunctionRef<void(const FLedgerEntry&)> Visit)

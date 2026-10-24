@@ -660,6 +660,38 @@
 				{
 					"type": "Edict",
 					"id": "AppointOffice"
+				},
+				{
+					"type": "Edict",
+					"id": "DockPay"
+				},
+				{
+					"type": "Edict",
+					"id": "Subsidize"
+				},
+				{
+					"type": "Edict",
+					"id": "PrivyGrant"
+				},
+				{
+					"type": "Edict",
+					"id": "Remission"
+				},
+				{
+					"type": "Edict",
+					"id": "AdoptPlan"
+				},
+				{
+					"type": "Edict",
+					"id": "Construct"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Tax.Light"
+				},
+				{
+					"type": "Policy",
+					"id": "Policy.Tax.Heavy"
 				}
 			]
 		},
@@ -676,6 +708,10 @@
 				{
 					"type": "Edict",
 					"id": "Inspect"
+				},
+				{
+					"type": "Edict",
+					"id": "Recover"
 				},
 				{
 					"type": "Edict",
@@ -730,8 +766,8 @@
 			],
 			"unlocks": [
 				{
-					"type": "Edict",
-					"id": "Integrity"
+					"type": "Policy",
+					"id": "Policy.Integrity"
 				},
 				{
 					"type": "Edict",

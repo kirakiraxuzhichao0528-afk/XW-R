@@ -289,11 +289,12 @@ void PickCapital(FXWWorld& World, FCivilizationHandle Civ)
 	XWGovernor::SyncMonarch(World, Civ);   // 君主坐镇首都（5b）
 }
 
-bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest, bool bLiberation)
+bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwner, bool bConquest, bool bLiberation, FPersonHandle Conqueror)
 {
 	FCity* City = World.GetCities().Find(CityHandle);
 	if (!City || !NewOwner.IsSet() || City->Civilization == NewOwner) { return false; }
 	const FCivilizationHandle OldOwner = City->Civilization;
+	const bool bWasCapital = City->bIsCapital;
 	const FString CityName = City->Name;
 	XWOffices::OnCityLost(World, CityHandle);   // 管这座城的武将谋臣撤职回首都，不跟着城走（5g）
 	if (!ChangeOwner(World, CityHandle, NewOwner)) { return false; }
@@ -313,6 +314,8 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 		E.City = CityHandle;
 		E.Civ = NewOwner;
 		E.OtherCiv = OldOwner;
+		E.Person = Conqueror;   // 第一个进城的人（战利品分他一份，L4-6）
+		E.Id = bWasCapital ? FName(TEXT("Capital")) : NAME_None;
 		E.Count = bLiberation ? 2 : bConquest ? 1 : 0;
 		XWEvents::Note(World, MoveTemp(E));
 	}
@@ -350,7 +353,7 @@ bool CaptureIfEmptied(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Vic
 	const bool bMilitiaFell = City.IsSet() && V->Rank == ESequenceRank::Mortal && IsMilitia(World, City, Victim);
 	if (!City.IsSet() || !IsHostileTo(World, Attacker, City) || (GetDefender(World, City).IsSet() && !bMilitiaFell)) { return false; }
 	const FPersonHandle Conqueror = Attacker;
-	if (!Capture(World, City, A->Civilization)) { return false; }
+	if (!Capture(World, City, A->Civilization, /*bConquest*/ true, /*bLiberation*/ false, Conqueror)) { return false; }
 	XWOffices::OnCityCaptured(World, City, Conqueror);   // 封建：诸侯王攻下的城归他的诸侯国（5i）
 	return true;
 }

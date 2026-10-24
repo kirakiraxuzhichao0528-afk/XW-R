@@ -124,6 +124,9 @@ struct FAuthorityParams
 	/** 王握他的把柄 + ；王每欠他一次人情 − */
 	float WillLeverage = 20.0f;
 	float WillFavorOwed = 5.0f;
+	/** 欠饷：每欠一回合意愿 −、最多 −（第一版落地 L4-5） */
+	float WillArrears = 2.0f;
+	float WillArrearsMax = 10.0f;
 };
 
 /** 一个人心里的王：恩、威、恨（0~100） */
@@ -137,8 +140,8 @@ struct FKingRegard
 /** 意愿拆成几项（L3d-4；听令的理由取最拖后腿的那一项） */
 struct FWillParts
 {
-	float Grace = 0.0f, Dread = 0.0f, Hate = 0.0f, Legitimacy = 0.0f, Loyalty = 0.0f, Faith = 0.0f, Leverage = 0.0f, Favor = 0.0f;
-	float Sum() const { return Grace + Dread - Hate + Legitimacy + Loyalty + Faith + Leverage - Favor; }
+	float Grace = 0.0f, Dread = 0.0f, Hate = 0.0f, Legitimacy = 0.0f, Loyalty = 0.0f, Faith = 0.0f, Leverage = 0.0f, Favor = 0.0f, Arrears = 0.0f;
+	float Sum() const { return Grace + Dread - Hate + Legitimacy + Loyalty + Faith + Leverage - Favor - Arrears; }
 };
 
 namespace XWAuthority

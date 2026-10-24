@@ -356,6 +356,8 @@ Authority,WillFaith,0.2,见上
 Authority,WillFaithBase,50,见上
 Authority,WillLeverage,20,王握着他的把柄：意愿 +
 Authority,WillFavorOwed,5,王每欠他一次人情：意愿 −
+Authority,WillArrears,2,欠饷：本国的城每欠他一回合俸禄，意愿 −（第一版落地 L4-5）
+Authority,WillArrearsMax,10,欠饷：意愿最多 −
 Edicts,SelfStake,30,过审：他自己是对象且吃亏（被撤、被罚）反对分 +，得利 −
 Edicts,WillPromise,20,过审：许诺换票，这一票意愿 +
 Edicts,PromiseGold,30,过审：许诺换票默认许多少金币（期限内用「赏赐」给了就兑现）
@@ -588,3 +590,32 @@ Factions,ConcessionFear,3,准了：王向派系让步，本国人对王畏惧 �
 Factions,BacklashYears,2,驳了或过期：反扑，成员这么多年内对王的敕令一律抗旨（用户定问题 5；起兵、篡位刺杀挂 L7b）
 Factions,PetitionWaitTurns,6,联名上书递上去这么多回合还没批（被中间层压下、奏章没了）就当驳了，派系反扑
 Factions,ProxyGratitude,15,扶植代理人办成：他对下令的王感恩 +（L3d-6）
+Revenue,TaxLight,0.15,上交比例（第一版落地 L4-2，按 100 回合长跑实测定：分城一回合进 2 金上下）：国策「轻徭」
+Revenue,TaxMedium,0.2,上交比例：没立上交的国策
+Revenue,TaxHeavy,0.3,上交比例：国策「重敛」
+Revenue,HeavyGovernorAffection,5,年头按上交档：重 → 城主对王好感 −
+Revenue,HeavyPeopleAffection,1,重 → 城里的人对王好感 −
+Revenue,LightGovernorAffection,3,轻 → 城主对王好感 +
+Revenue,LightPeopleAffection,1,轻 → 城里的人对王好感 +
+Revenue,RemissionNegativeTurns,4,城库连着几回合是负的就请示少交（主角的国递奏章，别国的王准）
+Revenue,RemissionYears,2,准了这座城降一档几年
+Revenue,WithholdDivisor,60,截留率 = min(上限，−意愿 ÷ 它)（L4-4）
+Revenue,WithholdMax,0.5,截留率上限
+Revenue,GraftBase,0.2,贪率 = 它 × 贪心 ×（1.5 − 集权）
+Revenue,GraftMax,0.3,贪率上限
+Revenue,GraftCensor,0.3,本国有监察：贪心 ×(1 − 它)
+Revenue,GraftLeverage,0.3,王握他把柄：贪心 ×(1 − 它)
+Revenue,GraftDependents,0.1,每养一个人（配偶、未成年子女、情人）：贪心 ×(1 + 它)
+Revenue,SalaryOfficial,0.25,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察
+Revenue,SalaryRetainer,0.2,俸禄：三级职位
+Revenue,ArrearsResentment,1,欠饷：每回合对城主（首都是王）怨恨 +
+Revenue,ArrearsResentmentTurns,4,欠饷：连着欠满这么多回合以后不再加怨恨
+Revenue,ArrearsUpkeepMin,0.5,维护费至少这么多的人（信徒以上的超凡者）：城库负了也算欠饷
+Revenue,LootTreasuryShare,0.7,攻下一座城：城库几成进攻方国库，其余进第一个进城的人（L4-6）
+Revenue,CapitalLootShare,0.5,首都被攻下：国库分出去几成（照上一行分）
+Revenue,SubsidyReserve,50,规则兜底的王给负了的城拨款补平，国库至少留这么多
+Revenue,InheritSpouseShare,0.5,人死了个人持有：配偶拿几成（有成年子女时；没有子女配偶全拿）（L4-3）
+Revenue,DockPayYears,2,罚俸几年
+Revenue,DockPayResentment,5,罚俸：他怨恨王 +
+Revenue,RecoverResentment,10,追缴：他怨恨王 +
+Revenue,GraftContempt,15,巡查查出贪污：本国人对他轻蔑 +

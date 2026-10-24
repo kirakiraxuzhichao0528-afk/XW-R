@@ -1379,7 +1379,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	Out.Morale = Morale.Value;
 	Out.SerenityLevel = GetSerenityLevelName(Morale.Level);
 	Out.Yields = World.ComputeCityYields(CityHandle);
-	if (World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = XWHoldings::GetAll(World, FHolder::Treasury(City->Civilization)); }
+	if (World.GetEntities().FindCivilization(City->Civilization)) { Out.Treasury = XWHoldings::GetAll(World, FHolder::OfCity(CityHandle)); }   // 本城的库（首都 = 国库，L4-1）
 	Out.Queue = City->ProductionQueue;
 	Out.Projects = City->Projects;
 	World.GetDistricts().GetDistrictsOf(CityHandle, Out.Districts);

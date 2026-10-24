@@ -46,6 +46,8 @@
 #include "World/Offices.h"
 #include "World/Policies.h"
 #include "World/Factions.h"
+#include "World/Revenue.h"
+#include "World/CityPlans.h"
 #include "World/Church.h"
 #include "World/DoctrineSites.h"
 #include "Entity/BuildingTypes.h"
@@ -1598,7 +1600,7 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 	bool bCapture = false;
 	const ECityPassResult Result = CanEnterCity(PersonHandle, &CityHandle, &bCapture);
 	if (Result != ECityPassResult::Ok) { return Result; }
-	if (bCapture && !XWCityDefense::Capture(*this, CityHandle, Entities.FindPerson(PersonHandle)->Civilization))
+	if (bCapture && !XWCityDefense::Capture(*this, CityHandle, Entities.FindPerson(PersonHandle)->Civilization, /*bConquest*/ true, /*bLiberation*/ false, PersonHandle))
 	{
 		return ECityPassResult::NotAtOwnCity;
 	}
@@ -2466,6 +2468,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWFactions::TickYear(*this);        // 派系：谁入、头领、空了的散（L3d-5；职位之后）
 		XWDoctrineSites::TickYear(*this);   // 教义场所：建筑、改良引导城里信国教主神的人（5j）
 		XWLoyalty::TickYearPacify(*this);   // 攻下的城：怀柔、教化在管的结算（5k）
+		XWRevenue::TickYear(*this);         // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
 		XWMemorials::TickYear(*this);       // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）
 	}
 
@@ -2543,6 +2546,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⑥ 国库累积与维护费 —— ⚠️ 金币/信仰/科技/文化/神性是文明级的，
 	//    食物与生产力是城市级的，不进国库。
 	TickTreasuries();
+	XWRevenue::TickTurn(*this);   // 减免倒数、规则兜底的王给负了的城拨款（第一版落地 L4）
+	XWCityPlans::TickTurn(*this);   // 建城规划：建好的拿掉、排空了发事件（营建献策，L4-8）
 	XWImprove::TickTileWorks(*this);   // 修改良、砍伐的人离开那一格就放弃（L2a-5b）
 	XWErrands::TickTurn(*this);   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
 	XWRules::TickJobErrands(*this);   // 传教、出征的差事跟外派工作对一遍（L3b-6）
@@ -2697,6 +2702,7 @@ void FXWWorld::TickTreasuries()
 
 	TArray<FCivilizationHandle> Civs;
 	Entities.GetAllCivilizations(Civs);
+	XWHoldings::MergeCapitals(*this);   // 刚成为首都的城：余额并进国库（L4-1）
 
 	for (FCivilizationHandle CivHandle : Civs)
 	{
@@ -2708,9 +2714,16 @@ void FXWWorld::TickTreasuries()
 
 		const FYields CivYields = ComputeCivilizationYields(CivHandle);
 
+		// 每座城的产出进这座城的库（首都 = 国库，第一版落地 L4-1）；神性按城的先后从神身上抽
+		TArray<FCityHandle> YieldCities;
+		Cities.GetCitiesOf(CivHandle, YieldCities);
+		TMap<FCityHandle, FYields> Earned;   // 这回合每座城实际进账多少（上交按它，L4-2）
+		for (FCityHandle YieldCity : YieldCities)
+		{
+		const FYields CityYields = ComputeCityYields(YieldCity);
 		for (EYieldType Yield : TreasuryYields)
 		{
-			float Amount = CivYields.Get(Yield);
+			float Amount = CityYields.Get(Yield);
 
 			// --- ⭐⭐ **神性从对应的那位神身上扣**（M6.3-2c，2026-09-04 用户定）---
 			//
@@ -2740,7 +2753,9 @@ void FXWWorld::TickTreasuries()
 				Amount = Drawn;
 			}
 
-			XWHoldings::Earn(*this, FHolder::Treasury(CivHandle), Yield, Amount, TEXT("CityYield"));
+			XWHoldings::Earn(*this, FHolder::OfCity(YieldCity), Yield, Amount, TEXT("CityYield"));
+			Earned.FindOrAdd(YieldCity).Add(Yield, Amount);
+		}
 		}
 
 		// --- ⭐ 战略资源存量（L0-4 的存量积累制，M5.1）---
@@ -2792,12 +2807,12 @@ void FXWWorld::TickTreasuries()
 		//
 		// ⚠️ 金币耗尽时强制拆建筑。经济压力是真实约束，
 		//    也是玩家介入的杠杆 —— **搞垮敌国的经济**。
-		float Maintenance = 0.0f;
+		// L4-1：楼与区域的维护从本城的库扣；人的维护从他所在（在地图上 = 出发）的城扣，没有城的从国库扣
 		TArray<FCityHandle> CivCities;
 		Cities.GetCitiesOf(CivHandle, CivCities);
 		for (FCityHandle City : CivCities)
 		{
-			Maintenance += Districts.GetCityGoldMaintenance(City);
+			XWHoldings::Spend(*this, FHolder::OfCity(City), EYieldType::Gold, Districts.GetCityGoldMaintenance(City), TEXT("Maintenance"));
 		}
 
 		// --- ⭐⭐ **人口维护费**（M7.1，2026-09-06 用户定）---
@@ -2816,12 +2831,21 @@ void FXWWorld::TickTreasuries()
 			{
 				if (const FPerson* Person = Entities.FindPerson(PersonHandle))
 				{
-					Maintenance += XWCombatStats::GetUpkeepFor(*Person, CombatParams);
+					FCityHandle Home = Cities.GetCityOf(PersonHandle);
+					if (!Home.IsSet()) { Home = Person->FromCity; }
+					const FCity* HomeCity = Cities.Find(Home);
+					const FHolder Payer = HomeCity && HomeCity->Civilization == CivHandle ? FHolder::OfCity(Home) : FHolder::Treasury(CivHandle);
+					XWHoldings::Spend(*this, Payer, EYieldType::Gold, XWCombatStats::GetUpkeepFor(*Person, CombatParams), TEXT("Upkeep"));
 				}
 			}
 		}
 
-		XWHoldings::Spend(*this, FHolder::Treasury(CivHandle), EYieldType::Gold, Maintenance, TEXT("Maintenance"));
+		// 城结完账：发俸、上交（截留、贪）、城库负了几回合（第一版落地 L4）
+		for (FCityHandle City : CivCities)
+		{
+			const FYields* E = Earned.Find(City);
+			XWRevenue::SettleCity(*this, City, E ? *E : FYields());
+		}
 
 		// --- ⚠️⚠️⚠️ **强拆已关闭**（M8.7-R，2026-09-09 用户定）---
 		//

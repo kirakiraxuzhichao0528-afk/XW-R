@@ -42,6 +42,7 @@
 #include "World/WorldMap.h"
 #include "Engine/World.h"
 #include "Game/XWDemoGameMode.h"
+#include "World/Holdings.h"
 #include "World/XWWorld.h"
 #include "Entity/Personality.h"
 #include "World/Bonds.h"
@@ -173,6 +174,8 @@ TAutoConsoleVariable<int32> CVarSimDiploProbe(TEXT("XW.Sim.DiploProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, print the leader strip and diplomacy panel from the first civilization that met another ([XW.Diplo], E-4c diagnostics)"));
 TAutoConsoleVariable<int32> CVarSimPostsProbe(TEXT("XW.Sim.PostsProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, print every building post: holders, proficiency, adepts, mentors, and a total line ([XW.Posts], 3d-4 diagnostics)"));
+TAutoConsoleVariable<int32> CVarSimLedgerProbe(TEXT("XW.Sim.LedgerProbe"), 0,
+	TEXT("1 = after XW.Sim.Run, print every city's gold in / out by reason for the last two full years ([XW.LedgerCity], L4 diagnostics)"));
 TAutoConsoleVariable<int32> CVarSimDealProbe(TEXT("XW.Sim.DealProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, pick the first pair of civilizations with a trade route and print valuations, immediate answers and \"make this deal fairer\" counters for a few deals ([XW.Deal], E-4a diagnostics)"));
 
@@ -725,6 +728,19 @@ void RunSimulation(const TArray<FString>& Args)
 				XWNetwork::Describe(World, FNetNode::Of(H), Lines);
 			});
 			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Network] %s"), *Line); }
+		}
+
+		// 城持有诊断（第一版落地 L4）：只读
+		if (CVarSimLedgerProbe.GetValueOnGameThread() > 0)
+		{
+			int32 Last = 0;
+			XWHoldings::ForEachEntry(World, [&Last](const FLedgerEntry& E) { Last = FMath::Max(Last, E.Year); });
+			for (int32 Y = Last - 2; Y < Last; ++Y)
+			{
+				TArray<FString> Lines;
+				XWHoldings::DescribeCities(World, Y, Lines);
+				for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.LedgerCity] %s"), *Line); }
+			}
 		}
 
 		// 建筑岗位诊断（3d-4）：只读

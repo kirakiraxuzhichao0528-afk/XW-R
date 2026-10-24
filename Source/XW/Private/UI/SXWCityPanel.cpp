@@ -213,7 +213,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 	// 别的原因（已建、缺前置）不列。价格同指令层：建筑按整项，排着的构筑神迹按剩余
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-		Out.Treasury = Civ ? XWText::Fmt(TEXT("CityPanel.Treasury"), TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(City->Civilization), EYieldType::Gold)), TEXT("Faith"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(City->Civilization), EYieldType::Faith))) : FString();
+		Out.Treasury = Civ ? XWText::Fmt(City->bIsCapital ? TEXT("CityPanel.Treasury") : TEXT("CityPanel.CityPurse"), TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::OfCity(Handle), EYieldType::Gold)), TEXT("Faith"), XWText::Num(XWHoldings::Get(World, FHolder::OfCity(Handle), EYieldType::Faith))) : FString();   // 首都是国库，别的城是城库（L4-1）
 		struct FBuyRef { FName Id; int32 Tile; FProductionItem Item; FString Name; };
 		TArray<FBuyRef> Refs;
 		TArray<FDistrictHandle> Districts;
@@ -255,7 +255,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				E.Group = GetYieldName(Yield);
 				E.Label = FString::Printf(TEXT("%s · %s %.0f"), *R.Name, GetYieldName(Yield), Price);
 				E.bEnabled = Check.bOk;
-				E.Reason = Check.bOk ? FString() : XWText::Fmt(TEXT("CityPanel.Short"), TEXT("Amount"), XWText::Num(Price - (Civ ? XWHoldings::Get(World, FHolder::Treasury(City->Civilization), Yield) : 0.0f)), TEXT("Yield"), FText::FromString(GetYieldName(Yield)));
+				E.Reason = Check.bOk ? FString() : XWText::Fmt(TEXT("CityPanel.Short"), TEXT("Amount"), XWText::Num(Price - (Civ ? XWHoldings::Get(World, FHolder::OfCity(Handle), Yield) : 0.0f)), TEXT("Yield"), FText::FromString(GetYieldName(Yield)));
 				E.bHasCommand = true;
 				E.Command = C;
 			}

@@ -132,6 +132,13 @@ Command.EdictPending,这道敕令还没做（在 {Step}）
 Command.EdictLocked,还没点亮解锁这道敕令的星
 Command.EdictCooldown,这道敕令还在冷却（还要 {Turns} 回合）
 Command.EdictNoGold,国库的金币不够
+Command.EdictNoPrivyGold,内帑的金币不够
+Command.EdictNoSalary,他没有俸禄可罚（没有职位、不是城主，或正在罚俸）
+Command.EdictNothingExposed,巡查没查出他贪的钱，或已经追缴完了
+Command.EdictNeedAmount,要写拨多少金币
+Command.EdictCannotRemit,这座城不能减免（首都，或正在减免）
+Command.EdictNoPlanProposal,这座城没有待采纳的营建献策
+Command.EdictBadPlanItem,要营建的东西不对（种类、名字，区域和神迹还要选格）
 Command.EdictNoDivinity,国库的神性不够
 Command.EdictRejected,过审没过：赞成 {Yes}，反对 {No}（{Against}）；可以许诺换票、施压，或者强行颁布
 Command.EdictNoTarget,对象不对
@@ -498,6 +505,7 @@ Rule.Why.Unrest,信新神的 {Converted} / {Population} 人，{Choice}
 Rule.Why.WalkToFallen,走到倒下的敌人那一格
 Rule.Why.WarWeary,厌战 {Weariness} 过线
 Rule.Why.Wonder,构筑神迹{Wonder}
+Rule.Why.Plan,照建城规划：{Item}
 Rule.Why.Worked,（正在耕作）
 
 Story.Value.Empty,（空）
@@ -561,6 +569,7 @@ Obedience.Reason.Cherished,那是我在乎的人
 Obedience.Reason.Resentful,我心里恨着王
 Obedience.Reason.Illegitimate,这个王名不正
 Obedience.Reason.Ungrateful,王待我不厚
+Obedience.Reason.Unpaid,欠我的俸禄还没发
 Obedience.Reason.Backlash,王驳了我们的联名上书
 Obedience.Bargain,{Name} 开了条件：{Terms}
 Obedience.TermJoin,、
@@ -664,6 +673,14 @@ Memo.FactionPetition.Said,{Speaker}领着一干同僚联名上书：{Demand}。
 Memo.FactionPetition.Inner.True,王若不准，我们也不必再听他的了。
 Memo.FactionPetition.Revoke,请王撤去「{Policy}」
 Memo.FactionPetition.Heir,请王立{Who}为储君
+Memo.TaxReport.Said,{Speaker}报{City}今年的账：该交国库 {Amount} 金，交了 {Paid} 金。
+Memo.TaxReport.Inner.True,照实报的。
+Memo.TaxReport.Inner.Concealed,其实该交 {Amount} 金，少交的那些我没报。
+Memo.RemissionRequest.Said,{Speaker}请示：{City}的库亏了 {Amount} 金，连俸禄都发不出，请王准这两年少交一些。
+Memo.RemissionRequest.Inner.True,再这样下去城里的人要散了。
+Memo.BuildPlan.Said,{Speaker}献上{City}的营建规划，按先后：{Plan}。
+Memo.BuildPlan.Inner.True,照我看，这样排最划算。
+Memo.BuildPlan.Join,、
 Memo.InspectReport.Said,巡查{City}：一年内递上来的奏章里，有 {Count} 本与实情不符。
 Memo.Marriage.Said,{Speaker}请示：想与{Target}成婚，求王成全。
 Memo.Marriage.Inner.True,我是真心的。

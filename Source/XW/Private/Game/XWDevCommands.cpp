@@ -33,6 +33,7 @@
 #include "World/Memorials.h"
 #include "World/Policies.h"
 #include "World/Factions.h"
+#include "World/CityPlans.h"
 #include "World/Authority.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/Rituals.h"
@@ -481,6 +482,13 @@ namespace
 		const float Worst = XWHoldings::Audit(*World, &Detail);
 		XW_DEV_LOG(TEXT("Ledger audit: worst gap %.4f | %s"), Worst, *Detail);
 		if (Args.Num() == 0) { return; }
+		if (Args[0] == TEXT("cities"))   // 第一版落地 L4：每座城一年的金币进出（按事由），定上交比例与俸禄用
+		{
+			TArray<FString> Lines;
+			XWHoldings::DescribeCities(*World, Args.Num() >= 2 ? FCString::Atoi(*Args[1]) : INDEX_NONE, Lines);
+			for (const FString& L : Lines) { XW_DEV_LOG(TEXT("%s"), *L); }
+			return;
+		}
 
 		const FHolder Treasury = FHolder::Treasury(ParseCiv(*World, Args, 0));
 		XW_DEV_LOG(TEXT("Treasury: %s"), *DescribeTreasury(XWHoldings::GetAll(*World, Treasury)));
@@ -1453,6 +1461,41 @@ namespace
 			XW_DEV_LOG(TEXT("#%d %s head %s | power %.2f discontent %.0f | claimant %s | backlash until %d | petition %d | %s"), S.Org, C ? *C->Name : TEXT("?"), Head ? *Head->Name : TEXT("-"),
 				XWFactions::GetPower(World, S.Org), XWFactions::GetDiscontent(World, S.Org), Claimant ? *Claimant->Name : TEXT("-"), S.BacklashUntil, S.Petition, *FString::Join(Names, TEXT(", ")));
 		}
+	}
+
+	/** XW.Plan（第一版落地 L4-8）：<城> = 看这座城的建城规划与献策那一份；<城> suggest = 城主现在会怎么排（不改）；<城> add <District|Building|Wonder> <Id> [格] = 插到最前；<城> adopt = 采纳献策；<城> clear */
+	void Plan(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Plan <city> [suggest | add <District|Building|Wonder> <Id> [tile] | adopt | clear]")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FCityHandle City = ParseCity(World, Args, 0);
+		if (!City.IsSet()) { return; }
+		auto Print = [](const TCHAR* Label, const TArray<FCityPlanItem>& Items)
+		{
+			TArray<FString> Lines;
+			for (const FCityPlanItem& I : Items) { Lines.Add(XWCityPlans::Describe(I)); }
+			XW_DEV_LOG(TEXT("%s (%d): %s"), Label, Items.Num(), *FString::Join(Lines, TEXT(" > ")));
+		};
+		const FString Op = Args.Num() >= 2 ? Args[1] : FString();
+		if (Op == TEXT("suggest")) { TArray<FCityPlanItem> Items; XWCityPlans::Suggest(World, City, Items); Print(TEXT("Suggested"), Items); return; }
+		if (Op == TEXT("clear")) { XWCityPlans::Clear(World, City); XW_DEV_LOG(TEXT("Plan cleared")); return; }
+		if (Op == TEXT("adopt")) { XW_DEV_LOG(TEXT("%s"), XWCityPlans::AdoptProposed(World, City) ? TEXT("Adopted") : TEXT("No proposal")); }
+		if (Op == TEXT("add") && Args.Num() >= 4)
+		{
+			FCityPlanItem I;
+			ECityPlanKind Kind = ECityPlanKind::Num;
+			if (!XWData::FindEnumByName(Args[2], &GetCityPlanKindId, Kind)) { XW_DEV_LOG(TEXT("Kind must be District / Building / Wonder")); return; }
+			I.Kind = Kind;
+			I.Id = FName(*Args[3]);
+			I.Tile = Args.Num() >= 5 ? FCString::Atoi(*Args[4]) : INDEX_NONE;
+			if (!XWCityPlans::IsKnown(I)) { XW_DEV_LOG(TEXT("Unknown item (districts and wonders need a tile)")); return; }
+			XWCityPlans::Insert(World, City, I, 0);
+		}
+		const FCityPlan* P = XWCityPlans::Find(World, City);
+		Print(TEXT("Plan"), P ? P->Items : TArray<FCityPlanItem>());
+		const FCityPlan* Q = XWCityPlans::FindProposed(World, City);
+		if (Q) { Print(TEXT("Proposed"), Q->Items); }
 	}
 
 	// --- XW.Preach（ER-6-11e b）------------------------------------------------------
@@ -3753,7 +3796,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "Lists civilizations; with an index, shows its treasury, government, research, point pools, skill blueprints, cities, districts and projects. Usage: XW.Civ.Show [civ]", CivShow)
 	XW_DEV_COMMAND(GXWDevDoc, "XW.Doc", "Documents (L1c): no args = last 10; demo <person> <true> <stated> [True|Concealed|Deceived]; alter <id> <editor> <value>", Doc)
 	XW_DEV_COMMAND(GXWDevErrand, "XW.Errand", "Errands (L1b): no args = list; start <kind> <leader> [members...]; progress <id> <delta>; abandon <id>", Errand)
-	XW_DEV_COMMAND(GXWDevLedger, "XW.Ledger", "Holdings ledger (L1a): no args = audit; [civ] = that treasury and its last 20 entries", Ledger)
+	XW_DEV_COMMAND(GXWDevLedger, "XW.Ledger", "Holdings ledger (L1a): no args = audit; [civ] = that treasury and its last 20 entries; cities [year] = every city's gold in / out by reason for a year (L4)", Ledger)
 	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "Adds yield to the treasury. Usage: XW.Yield.Add <yield> <amount> [civ]", YieldAdd)
 	XW_DEV_COMMAND(GXWDevProgressShow, "XW.Progress.Show", "Shows researched / available / locked nodes of the three star chart trees. Usage: XW.Progress.Show [civ]", ProgressShow)
 	XW_DEV_COMMAND(GXWDevProgressGrant, "XW.Progress.Grant", "Grants nodes at once (with prerequisites). Usage: XW.Progress.Grant <node Id | all> [civ]", ProgressGrant)
@@ -3773,6 +3816,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityAttack, "XW.City.Attack", "City strike (defender attacks from the center; needs walls; once per turn). Usage: XW.City.Attack <city> <tile> [skill target tiles...]", CityAttack)
 	XW_DEV_COMMAND(GXWDevBattleZones, "XW.Battle.Zones", "Lists battle areas and action queues: who has acted, whose turn it is. Usage: XW.Battle.Zones", BattleZones)
 	XW_DEV_COMMAND(GXWDevBattlePass, "XW.Battle.Pass", "The person whose battle turn it is passes. Usage: XW.Battle.Pass <person>", BattlePass)
+	XW_DEV_COMMAND(GXWDevPlan, "XW.Plan", "City build plan (L4-8): <city> = plan and the governor's proposal; <city> suggest = how the governor would rank it now; <city> add <District|Building|Wonder> <Id> [tile] = insert first; <city> adopt; <city> clear", Plan)
 	XW_DEV_COMMAND(GXWDevFaction, "XW.Faction", "Factions (L3d-5): no args = every civ's factions (head, members, power, discontent, claimant, backlash); fill <org Id> sets discontent to 100", Faction)
 	XW_DEV_COMMAND(GXWDevPolicies, "XW.Policies", "Policies (L3d-2; XW.Policy is the regime panel): no args = the player's policies (enacted, pushing, or why not); enact <Id> / revoke <Id> issues it as the player (staged review when someone reviews)", Policy)
 	XW_DEV_COMMAND(GXWDevMethodList, "XW.Method.List", "Lists the precepts a civ can see (own god's): chosen or why not; policies are XW.Policy since L3d-2. Usage: XW.Method.List <civ>", MethodList)

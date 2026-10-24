@@ -1012,6 +1012,9 @@ Enum.EWorldEventKind.FactionFormed,结成派系
 Enum.EWorldEventKind.FactionPetition,联名上书
 Enum.EWorldEventKind.FactionEnded,派系解散
 Enum.EWorldEventKind.InspectFound,巡查查明
+Enum.EWorldEventKind.RemissionRequested,请示少交
+Enum.EWorldEventKind.TaxYear,年账
+Enum.EWorldEventKind.CityPlanEmptied,规划排空
 
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,未知

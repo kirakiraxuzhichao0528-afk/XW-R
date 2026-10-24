@@ -12,3 +12,5 @@ Served,Person,God
 Proficiency,Person,Interest
 HeirYears,Person,Civilization
 ConsulYears,Person,Civilization
+Arrears,Person,City
+Remission,City,Civilization

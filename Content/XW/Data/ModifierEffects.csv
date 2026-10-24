@@ -104,3 +104,5 @@ ClearYield,Civ,Flat
 PolicySlots,Civ,Flat
 SchemeSlots,Civ,Flat
 FiefPartition,Civ,Flag
+SalaryPct,Civ,Percent
+GraftPct,Civ,Percent

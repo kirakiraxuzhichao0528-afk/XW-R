@@ -915,6 +915,9 @@ Enum.EWorldEventKind.FactionFormed,派閥の結成
 Enum.EWorldEventKind.FactionPetition,連名上書
 Enum.EWorldEventKind.FactionEnded,派閥の解散
 Enum.EWorldEventKind.InspectFound,巡察で判明
+Enum.EWorldEventKind.RemissionRequested,上納減免の願い
+Enum.EWorldEventKind.TaxYear,年の勘定
+Enum.EWorldEventKind.CityPlanEmptied,計画の消化
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,不明
 Enum.EYieldType.Divinity,神性

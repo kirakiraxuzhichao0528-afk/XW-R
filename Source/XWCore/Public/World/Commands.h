@@ -124,7 +124,7 @@ enum class ECommandVerb : uint8
 	SetStarDirection, // 定志向：Id（星座 Id）· Slot（星河，EProgressTree 的下标）；Id 空 = 取消这片星河的志向（文明的指令，王下；第一版落地 L2a-4）
 	Acclaim,         // 传颂：Target（王自己或本国的人）；花本国 `Authority.AcclaimCost` 点传颂点数，传颂王名分 +，传颂别人本国人对他尊敬 +（文明的指令，王下；第一版落地 L3a-3）
 	SetOverdraft,    // 允许透支：bFlag（true = 精力用完能硬撑，每类最多 `Authority.OverdraftMax` 点）；只有主角下（文明的指令；第一版落地 L3a-1，走指令层是为了进指令日志、重放一致）
-	IssueEdict,      // 下敕令：Id（敕令，`Edicts.csv` 里 Verb 空的那些）· Target / City / TargetCiv / People（小队）/ Amount / bFlag 按敕令取 · Actor（差事的承办人）· Review（施压 / 强行颁布）· Promises（许诺换票的人）· Scheme（挂在哪个谋划下）（文明的指令，王下，只有玩家下；第一版落地 L3b）
+	IssueEdict,      // 下敕令：Id（敕令，`Edicts.csv` 里 Verb 空的那些）· Target / City / TargetCiv / People（小队）/ Amount / bFlag 按敕令取（揭发或压下丑闻：true = 揭发；赏赐、收买：true = 从内帑出，L4-3） · Actor（差事的承办人）· Review（施压 / 强行颁布）· Promises（许诺换票的人）· Scheme（挂在哪个谋划下）（文明的指令，王下，只有玩家下；第一版落地 L3b）
 	OpenScheme,      // 开谋划：Id（目标种类，`SchemeGoals.csv`）· Target 或 TargetCiv（文明的指令，王下，不花精力；L3b-7）
 	CloseScheme,     // 放弃谋划：Slot（谋划 Id）（L3b-7）
 	Rescript,        // 朱批：Slot（奏章 Id）· Id（Approve 准 / Reject 驳 / Amend 改 / Hold 留中 / Read 阅）· 改的时候 Target / Amount 换掉提议里的（文明的指令，王下；第一版落地 L3c）

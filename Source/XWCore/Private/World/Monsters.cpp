@@ -310,7 +310,9 @@ FString Slay(FXWWorld& World, FPersonHandle MonsterHandle, FPersonHandle Killer)
 		if (Civ)
 		{
 			DropMultiplier = FMath::Max(1, World.MonsterParams.ClearDropMultiplier);
-			XWHoldings::Earn(World, FHolder::Treasury(By->Civilization), EYieldType::Gold, World.MonsterParams.ClearGold, TEXT("NestCleared"));
+			const FCityHandle Home = World.GetCities().GetCityOf(Killer).IsSet() ? World.GetCities().GetCityOf(Killer) : By->FromCity;   // 进清剿的人出发的那座城（L4-1）
+			const FCity* HomeCity = World.GetCities().Find(Home);
+			XWHoldings::Earn(World, HomeCity && HomeCity->Civilization == By->Civilization ? FHolder::OfCity(Home) : FHolder::Treasury(By->Civilization), EYieldType::Gold, World.MonsterParams.ClearGold, TEXT("NestCleared"));
 			Note += FString::Printf(TEXT(" | %s got %.0f gold"), *Civ->Name, World.MonsterParams.ClearGold);
 		}
 	}

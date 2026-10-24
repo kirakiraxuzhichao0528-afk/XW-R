@@ -15,6 +15,9 @@ Policy.Classical.Covenant,Common,,,,1,2,OpinionOfUs +10 ; DelegationCostPct -50,
 Policy.Classical.Learning,Common,,Yes,,1,2,YieldPct.Science +10 ; SkillResearchPoints +1 | HasDistrict:Campus,YieldWeight Science ×1.3 | DistrictPriority Campus ×1.3 | ResearchUnlock District ×1.15,
 Policy.Classical.Trade,Common,,Yes,,1,2,TradeRouteGold +2 ; TradeRouteCapacity +1 | Capital,YieldWeight Gold ×1.3 | Threshold BuyTileGoldReserve ×1.5,
 Policy.Classical.KnightPath,Extraordinary,,Yes,,1,2,PromotionBonusPct +15,ResearchUnlock SequenceRank ×1.3 | ResearchUnlock Equipment ×1.15,
+Policy.Tax.Light,Tax,,,,0,1,,,
+Policy.Tax.Heavy,Tax,,,,0,1,,,
+Policy.Integrity,,,,,1,2,SalaryPct +100 ; GraftPct -50,,
 Policy.Classical.Summit,Extraordinary,,Yes,,1,2,Attr.Strength +3 | RankAtLeast:Priest ; Attr.Endurance +3 | RankAtLeast:Priest ; Attr.Intelligence +3 | RankAtLeast:Priest ; Attr.Agility +3 | RankAtLeast:Priest,ResearchUnlock SequenceRank ×1.3,
 Direction.Food,,,,Yes,0,0,,YieldWeight Food ×1.3 | YieldWeight Production ×1.15 | Threshold SettleMinPopulation -1,人口长得快、多建城
 Direction.Science,,,,Yes,0,0,,YieldWeight Science ×1.3 | DistrictPriority Campus ×1.3 | ResearchUnlock District ×1.15 | ResearchUnlock Building ×1.15,多出科技、多建学院

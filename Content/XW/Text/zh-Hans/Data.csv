@@ -337,6 +337,12 @@ Policies.Policy.Classical.KnightPath.Name,人人可登的阶梯
 Policies.Policy.Classical.KnightPath.Description,本国人晋升时四维加值 +15%；研究偏向序列与装备（整体培养非凡者）
 Policies.Policy.Classical.Summit.Name,独登绝顶
 Policies.Policy.Classical.Summit.Description,序列在司祭及以上的人四维各 +3；研究偏向序列（培养少数个体）
+Policies.Policy.Tax.Light.Name,轻徭薄赋
+Policies.Policy.Tax.Light.Description,各城交国库的比例降一档（产出的 15%）；城主和城里的人每年对王好感升
+Policies.Policy.Tax.Heavy.Name,重敛
+Policies.Policy.Tax.Heavy.Description,各城交国库的比例升一档（产出的 30%）；城主和城里的人每年对王好感降
+Policies.Policy.Integrity.Name,养廉
+Policies.Policy.Integrity.Description,官员俸禄翻倍，城主贪的份额减半
 Policies.Policy.Feudal.Grace.Name,推恩
 Policies.Policy.Feudal.Grace.Description,诸侯王死时，长子之外的成年子女各分到诸侯国里的一座城，各自另立诸侯国，领地越分越碎；分到的人与长子都对王感恩
 RegimeMethods.Precept.Slumber.Ancient.Name,梦见石城的匠人
@@ -997,6 +1003,8 @@ ModifierEffects.OfficeEffectPct.Name,二、三级职位给的加成
 ModifierEffects.PolicySlots.Name,国策槽
 ModifierEffects.SchemeSlots.Name,谋划数
 ModifierEffects.FiefPartition.Name,推恩：诸侯国传给子女时分开
+ModifierEffects.SalaryPct.Name,俸禄
+ModifierEffects.GraftPct.Name,城主贪的份额
 ModifierEffects.CityAttackDamagePct.Name,打守城的人造成伤害
 ModifierEffects.MonsterDamagePct.Name,打怪物造成伤害
 ModifierEffects.OpinionOfUs.Name,别国对本国的关系值
@@ -1207,6 +1215,8 @@ RelationCounters.Rescues.Name,救过几次
 RelationCounters.Battles.Name,一起打过几仗
 RelationCounters.WentTogether.Name,同行几次
 RelationCounters.FavorOwed.Name,欠的人情
+RelationCounters.Arrears.Name,欠饷
+RelationCounters.Remission.Name,减免
 RelationCounters.PromiseRest.Name,许下的承诺
 RelationCounters.AffairFound.Name,发现的私情
 RelationCounters.Served.Name,侍奉
@@ -1215,7 +1225,7 @@ RelationCounters.HeirYears.Name,做储君的年数
 RelationCounters.ConsulYears.Name,做执政官的年数
 Edicts.Reward.Name,赏赐
 Edicts.GiftLuxury.Name,赐奇珍
-Edicts.GrantAppeasement.Name,赐安抚物
+Edicts.GrantAppeasement.Name,赐物
 Edicts.Favor.Name,恩宠
 Edicts.Unfavor.Name,撤恩宠
 Edicts.Demote.Name,贬斥
@@ -1246,7 +1256,13 @@ Edicts.Inspect.Name,巡查
 Edicts.Watch.Name,监视大臣
 Edicts.Proxy.Name,扶植代理人
 Edicts.Enfeoff.Name,推恩分封
-Edicts.Integrity.Name,养廉
+Edicts.DockPay.Name,罚俸
+Edicts.Recover.Name,追缴
+Edicts.Subsidize.Name,拨款
+Edicts.PrivyGrant.Name,拨内帑
+Edicts.Remission.Name,减免上交
+Edicts.AdoptPlan.Name,采纳建城规划
+Edicts.Construct.Name,营建
 Edicts.MarketTrade.Name,互市
 Edicts.Alliance.Name,结盟
 Edicts.MarriageAlliance.Name,联姻

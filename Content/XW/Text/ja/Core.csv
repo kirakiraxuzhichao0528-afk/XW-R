@@ -129,6 +129,13 @@ Command.EdictPending,この勅令はまだない（{Step} で作る）
 Command.EdictLocked,この勅令を開く星がまだ灯っていない
 Command.EdictCooldown,この勅令はまだ下せない（あと {Turns} ターン）
 Command.EdictNoGold,国庫の金貨が足りない
+Command.EdictNoPrivyGold,内帑の金貨が足りない
+Command.EdictNoSalary,減俸できる俸給がない（役職も城主の任もない、または減俸中）
+Command.EdictNothingExposed,巡察で着服が見つかっていない、またはすでに追徴し終えた
+Command.EdictNeedAmount,繰り入れる金貨の額を指定すること
+Command.EdictCannotRemit,この都市は減免できない（首都、または減免中）
+Command.EdictNoPlanProposal,この都市には採用待ちの造営献策がない
+Command.EdictBadPlanItem,造営するものが正しくない（種類、名前。区域と神跡はマスも選ぶこと）
 Command.EdictNoDivinity,国庫の神性が足りない
 Command.EdictRejected,審議で却下：賛成 {Yes}、反対 {No}（{Against}）。約束で票を買う、圧力をかける、強行するのいずれか
 Command.EdictNoTarget,対象が正しくない
@@ -487,6 +494,7 @@ Rule.Why.Unrest,新しい神を信じる者 {Converted} / {Population} 人、{Ch
 Rule.Why.WalkToFallen,倒れた敵のマスまで歩く
 Rule.Why.WarWeary,厭戦 {Weariness} が一線を越えた
 Rule.Why.Wonder,構築神跡{Wonder}
+Rule.Why.Plan,築城計画どおり：{Item}
 Rule.Why.Worked,（耕作中）
 Story.Value.Empty,（空）
 Story.Value.FallenCiv,（滅びた文明）
@@ -541,6 +549,7 @@ Obedience.Reason.Cherished,あの人は私の大切な人だ
 Obedience.Reason.Resentful,王を恨んでいる
 Obedience.Reason.Illegitimate,この王には正統性がない
 Obedience.Reason.Ungrateful,王からの恩が足りない
+Obedience.Reason.Unpaid,俸給がまだ払われていない
 Obedience.Reason.Backlash,王は我らの連名上書を退けた
 Obedience.Bargain,{Name}は条件を出した：{Terms}
 Obedience.TermJoin,、

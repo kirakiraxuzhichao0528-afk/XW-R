@@ -179,4 +179,8 @@ namespace XWErrands
 	XWCORE_API float GetExposureChance(const FXWWorld& World, const FErrand& Errand);
 
 	XWCORE_API void Serialize(FArchive& Ar, FXWErrands& Errands);
+
+	/** 队长退回授权时扣下几成（私吞，第一版落地 L4-4）：由上交那边登记（`XWRevenue` 按贪率），没登记 = 0 */
+	using FSkimRate = float (*)(const FXWWorld& World, FPersonHandle Leader);
+	XWCORE_API void SetSkimRate(FSkimRate Rate);
 }

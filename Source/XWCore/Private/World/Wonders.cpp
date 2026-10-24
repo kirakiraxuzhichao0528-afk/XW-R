@@ -165,7 +165,7 @@ namespace
 		}
 		if (World.GetEntities().FindCivilization(City->Civilization))
 		{
-			XWHoldings::Earn(World, FHolder::Treasury(City->Civilization), EYieldType::Gold, ToGold, TEXT("WonderRefund"));
+			XWHoldings::Earn(World, FHolder::OfCity(CityHandle), EYieldType::Gold, ToGold, TEXT("WonderRefund"));
 		}
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s %s: %.0f production invested, %.0f moved to the next item, %.0f converted to gold"),
 			*City->Name, *Why, Invested, ToNext, ToGold);

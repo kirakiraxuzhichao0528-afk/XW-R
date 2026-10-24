@@ -308,7 +308,7 @@ void TickProjects(FXWWorld& World)
 				continue;
 			}
 
-			const FHolder Treasury = FHolder::Treasury(City->Civilization);
+			const FHolder Treasury = FHolder::OfCity(CityHandle);   // 本城的库（首都 = 国库，L4-1）
 			const float Stock = XWHoldings::Get(World, Treasury, Def->CostYield);
 
 			if (Def->Kind == EProjectKind::Continuous)

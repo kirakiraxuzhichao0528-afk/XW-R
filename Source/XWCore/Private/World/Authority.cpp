@@ -436,6 +436,13 @@ FWillParts GetWillParts(const FXWWorld& World, FPersonHandle Who, FCivilizationH
 	W.Faith = Pa.WillFaith * ((C && C->PrimaryGod.IsSet() ? XWNetwork::Get(World, Me, TEXT("Faith"), FNetNode::Of(C->PrimaryGod)) : 0.0f) - Pa.WillFaithBase);
 	if (XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Leverage"), Me)) { W.Leverage = Pa.WillLeverage; }   // 王握着他的把柄
 	W.Favor = Pa.WillFavorOwed * XWNetwork::GetCount(World, Me, FNetNode::Of(King), TEXT("FavorOwed"));   // 王欠他的人情（讨价还价写的）
+	{
+		TArray<FCityHandle> Mine;   // 欠饷（L4-5）：本国各城欠他几回合
+		World.GetCities().GetCitiesOf(Civ, Mine);
+		int32 Owed = 0;
+		for (FCityHandle H : Mine) { Owed += XWNetwork::GetCount(World, Me, FNetNode::Of(H), TEXT("Arrears")); }
+		W.Arrears = FMath::Min(Pa.WillArrearsMax, Pa.WillArrears * Owed);
+	}
 	return W;
 }
 

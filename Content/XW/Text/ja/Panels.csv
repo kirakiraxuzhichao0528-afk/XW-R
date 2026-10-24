@@ -143,6 +143,7 @@ CityPanel.TagNextHit,（次に攻撃を受ける）
 CityPanel.TagProtagonist,（ヨグ＝ソトース）
 CityPanel.TagShooting,（攻撃）
 CityPanel.Treasury,国庫：金貨 {Gold} · 信仰 {Faith}
+CityPanel.CityPurse,都市の蔵：金貨 {Gold} · 信仰 {Faith}
 CityPanel.Turns,{Turns} ターン
 CityPanel.Unrest,信仰の動揺：都市が「{God}」に改宗した · 第 {Turn} ターン。引き延ばしても期限は来ないが、全産出 × {Multiplier}、その都市の人々の自国への帰属意識は毎年 −{Identity}
 CityPanel.VaultEmpty,蔵は空

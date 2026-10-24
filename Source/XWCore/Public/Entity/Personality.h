@@ -55,6 +55,8 @@ enum class EPersonalityTrait : uint8
 	Warmth,
 	/** 顺从：Si（守规矩、重传统）。听令的服从度乘它（重做落地 1e-3） */
 	Deference,
+	/** 贪：Se 高、Fe 低（顾眼前、不顾别人怎么看）。城主贪多少乘它（第一版落地 L4-4） */
+	Greed,
 
 	Num
 };

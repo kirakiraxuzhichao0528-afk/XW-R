@@ -27,3 +27,6 @@ Retire,Request,No,8,0,Admin,Routine,No
 Petition,Petition,No,8,20,Admin,Petition,No
 Marriage,Request,No,8,0,Admin,Routine,No
 FactionPetition,Petition,Yes,4,40,Admin,Petition,No
+TaxReport,Report,No,0,30,Admin,Routine,Yes
+RemissionRequest,Request,No,8,10,Admin,Routine,No
+BuildPlan,Proposal,No,8,0,Admin,Routine,No
