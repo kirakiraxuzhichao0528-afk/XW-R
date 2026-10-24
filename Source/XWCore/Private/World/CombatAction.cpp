@@ -448,6 +448,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		{
 			const float Reduction = FMath::Max(0.0f, XWCityDefense::GetWallReduction(World, City) - XWCityDefense::GetSiegeIgnore(World, A));
 			Damage *= 1.0f - Reduction;
+			if (XWCityDefense::IsMilitia(World, City, B)) { Damage *= 1.0f - XWCityDefense::GetMilitiaReduction(World, City); }   // 民兵首领：城里凡人越多越难打倒（L2a-3）
 		}
 	}
 	return FMath::Max(0.0f, Damage);

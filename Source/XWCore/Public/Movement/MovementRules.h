@@ -128,6 +128,13 @@ struct FMovementCostParams
 	 *    —— 商人从有船坞的城出发时下水（3d-6）。
 	 */
 	bool bCoastalWading = false;
+
+	/**
+	 * 攀岩（第一版落地 L2a-3，星「攀崖者」的能力 `Cliffclimb`）：能跨高差一层、没有坡的断崖；
+	 * 跨这一步用光本回合剩下的移动力（寻路把它当本回合的终点，和进水格同一个写法）。高差两层以上、孤台照旧过不去。
+	 * ⚠️ 由 `FXWWorld::GetMovementParamsFor` 等按文明解锁填；`MovementParams` 恒为 false
+	 */
+	bool bClimbing = false;
 	int32 WadingMaxLandDistance;
 };
 
@@ -164,6 +171,11 @@ namespace XWMovement
 	/** 从 From 跨到相邻的 To，不知道方向时用（会自己找）；不相邻返回 false */
 	XWCORE_API bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To,
 		const FMovementCostParams& Params);
+
+	/** 这一步是不是攀岩（会攀岩、高差一层、没有坡）：走完就用光本回合的移动力 */
+	XWCORE_API bool IsClimbStep(const FWorldMap& Map, int32 From, int32 To,
+		EHexDirection Direction, const FMovementCostParams& Params);
+	XWCORE_API bool IsClimbStep(const FWorldMap& Map, int32 From, int32 To, const FMovementCostParams& Params);
 
 	/** 这一格站不站得上：地形能走（含近海涉水的浅水）、而且不是孤台。挑落脚点（放人、游荡、选址）都用它 */
 	XWCORE_API bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params);

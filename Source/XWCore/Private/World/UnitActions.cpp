@@ -1,7 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/UnitActions.h"
-#include "World/Era.h"
+#include "World/Modifiers.h"
 
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
@@ -238,13 +238,11 @@ FUnitActionOutcome Perform(FPersonHandle PersonHandle, EUnitAction Action,
 	const FCityHandle Receiver = GetOwnOwnerCity(TileIndex, CivHandle, World);
 	Outcome.ReceivingCity = Receiver;
 
-	// ⭐⭐ 一次性产出**随时代递增**（文明6 真行为）——
+	// ⭐⭐ 一次性产出**随本国的星递增**（第一版落地 L2a-3，原按时代表；林地之主 +10）——
 	//    ⚠️ 没有这一条的话「留着以后砍」永远是亏的，
 	//       而"什么时候砍"本来是这套动作里唯一的决策。
-	const float EraBonus = XWEra::GetCurrentRow(World).ClearYieldBonus;   // 时代表（重做落地 3a，`C1-15`）
-
 	const FUnitActionParams& Params = World.UnitActionParams;
-	const float Total = Params.ClearBaseYield + EraBonus;
+	const float Total = FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCiv(CivHandle), TEXT("ClearYield"), Params.ClearBaseYield));
 
 	switch (Action)
 	{

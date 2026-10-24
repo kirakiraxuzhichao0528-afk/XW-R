@@ -128,7 +128,26 @@ bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To,
 {
 	if (Params.bFlying) { return true; }
 	if (Map.GetTerrace(To).bStranded) { return false; }
-	return FTileTerrace::CanStep(Map.GetTerrace(From), Map.GetTerrace(To), static_cast<uint8>(Direction));
+	return FTileTerrace::CanStep(Map.GetTerrace(From), Map.GetTerrace(To), static_cast<uint8>(Direction))
+		|| IsClimbStep(Map, From, To, Direction, Params);   // 攀岩（L2a-3）
+}
+
+bool IsClimbStep(const FWorldMap& Map, int32 From, int32 To, EHexDirection Direction, const FMovementCostParams& Params)
+{
+	if (!Params.bClimbing || Params.bFlying) { return false; }
+	const FTileTerrace& A = Map.GetTerrace(From);
+	const FTileTerrace& B = Map.GetTerrace(To);
+	if (A.Tier < 0 || B.Tier < 0 || B.bStranded || FMath::Abs(B.Tier - A.Tier) != 1) { return false; }   // 只跨陆上一层的落差
+	return !FTileTerrace::CanStep(A, B, static_cast<uint8>(Direction));   // 有坡就是照常走，不算攀岩
+}
+
+bool IsClimbStep(const FWorldMap& Map, int32 From, int32 To, const FMovementCostParams& Params)
+{
+	for (int32 Dir = 0; Dir < HexDirectionCount; ++Dir)
+	{
+		if (Map.GetGrid().GetNeighbor(From, static_cast<EHexDirection>(Dir)) == To) { return IsClimbStep(Map, From, To, static_cast<EHexDirection>(Dir), Params); }
+	}
+	return false;
 }
 
 bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To, const FMovementCostParams& Params)

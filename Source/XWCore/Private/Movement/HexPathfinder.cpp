@@ -180,7 +180,8 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 
 			// 放行进入的不可通行终点同样不能再往外走
 			// ⭐ 2026-09-26（6-d）：受本回合移动力限制时，进了水格就耗尽移动力 —— 不能再往外走
-			const bool bWadeStop = Request.MaxCost >= 0.0f && ToTile.IsWater() && !Request.CostParams.bFlying;
+			const bool bWadeStop = Request.MaxCost >= 0.0f && ((ToTile.IsWater() && !Request.CostParams.bFlying)
+				|| XWMovement::IsClimbStep(Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams));   // 攀岩同样用光移动力（L2a-3）
 
 			//   只在按本回合移动力规划时当终点（和进水格同一个写法）；规划整条路（多回合）时不挡，
 			//   实际走到控制区格时由 `MovePersonTo` 清零移动力，下回合接着走
@@ -274,7 +275,8 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 			const bool bToInZoC = IsInEnemyZoC.IsBound()
 				&& IsInEnemyZoC.Execute(NeighborIndex);
 			// ⭐ 2026-09-26（6-d）：进了水格就耗尽本回合移动力
-			const bool bWadeStop = Map.GetTile(NeighborIndex).IsWater() && !CostParams.bFlying;
+			const bool bWadeStop = (Map.GetTile(NeighborIndex).IsWater() && !CostParams.bFlying)
+				|| XWMovement::IsClimbStep(Map, Current.TileIndex, NeighborIndex, Direction, CostParams);   // 攀岩同样用光移动力（L2a-3）
 			bTerminal[NeighborIndex] = bToInZoC || bWadeStop;   // 走进控制区就停（ER-6-11d d1-c）
 
 			Open.HeapPush({ NewCost, NewCost, NeighborIndex });

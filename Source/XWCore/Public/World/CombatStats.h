@@ -292,6 +292,10 @@ struct FCombatParams
 	/** 城在交战期间，城里的人每回合合计最多回多少神性（= 远古密修所的速率；先给承受守军，d3-c） */
 	float CityEngagedRecovery;
 
+	/** 民兵首领（城里没有非凡者时凡人推出来守城的那一个）：城里每多一个成年凡人，受到的伤害减几个百分点；最多减多少（第一版落地 L2a-3，占位） */
+	float MilitiaReductionPerMortal;
+	float MilitiaReductionMax;
+
 	/** 怪物脱战后每回合原地休整回血上限的百分之几（ER-6-11d d4-a，用户 2026-09-30 定 20） */
 	float MonsterRecoverPercent;
 

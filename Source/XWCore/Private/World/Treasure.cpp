@@ -110,6 +110,7 @@ namespace
 		if (const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization))
 		{
 			Move.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"), Civ->Progress, World.GetTrees());
+			Move.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ->Progress, World.GetTrees());   // 攀岩（L2a-3）
 		}
 
 		TSet<int32> Taken;

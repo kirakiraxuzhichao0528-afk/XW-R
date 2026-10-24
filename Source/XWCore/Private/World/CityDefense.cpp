@@ -9,7 +9,6 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
-#include "World/Era.h"
 #include "World/Governor.h"
 #include "Progress/CivilizationProgress.h"
 #include "Movement/MapOccupancy.h"
@@ -54,28 +53,22 @@ FCityHandle GetCityAtCenter(const FXWWorld& World, int32 Tile)
 	return (City && City->CenterTile == Tile) ? Handle : FCityHandle();
 }
 
-void GetCandidates(const FXWWorld& World, FCityHandle CityHandle, TArray<FPersonHandle>& Out)
-{
-	Out.Reset();
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City) { return; }
-	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-	const bool bOnlyExtraordinary = Civ && XWEra::GetCurrentRow(World).bDefendersExtraordinaryOnly;   // 时代表（重做落地 3a）：古典起只算非凡者
-	for (FPersonHandle H : City->Citizens)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || !P->IsStanding() || P->IsAvatar() || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不守城（2c）
-		if (bOnlyExtraordinary && P->Rank == ESequenceRank::Mortal) { continue; }
-		Out.Add(H);
-	}
-}
-
 namespace
 {
-	FPersonHandle PickBest(const FXWWorld& World, FCityHandle City, EAttribute A, EAttribute B, bool bGuardsFirst = false)
+	/** 城里站着的成年人（未成年不守城，2c），非凡者、凡人分开；按市民名单序 */
+	void DefGatherStanding(const FXWWorld& World, const FCity& City, TArray<FPersonHandle>& OutExtraordinary, TArray<FPersonHandle>& OutMortals)
 	{
-		TArray<FPersonHandle> Candidates;
-		GetCandidates(World, City, Candidates);
+		for (FPersonHandle H : City.Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || !P->IsStanding() || P->IsAvatar() || !XWLifeStage::IsAdult(*P)) { continue; }
+			(P->Rank == ESequenceRank::Mortal ? OutMortals : OutExtraordinary).Add(H);
+		}
+	}
+
+	/** 从这些人里挑 A + B 最高的；城墙的守卫岗位：在岗守卫优先，没有守卫再照旧挑（建筑岗位，3d-4） */
+	FPersonHandle DefBestOf(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle> Candidates, EAttribute A, EAttribute B, bool bGuardsFirst)
+	{
 		if (bGuardsFirst)   // 城墙的守卫岗位：在岗守卫优先当守军，没有守卫再照旧挑（建筑岗位，3d-4）
 		{
 			TArray<FPersonHandle> Guards;
@@ -92,6 +85,49 @@ namespace
 			if (Score > BestScore) { BestScore = Score; Best = H; }
 		}
 		return Best;
+	}
+}
+
+void GetCandidates(const FXWWorld& World, FCityHandle CityHandle, TArray<FPersonHandle>& Out)
+{
+	Out.Reset();
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return; }
+	TArray<FPersonHandle> Mortals;
+	DefGatherStanding(World, *City, Out, Mortals);
+	if (Out.Num() > 0 || Mortals.Num() == 0) { return; }   // 有站着的非凡者：只由非凡者守
+	// 民兵首领（第一版落地 L2a-3，用户定甲）：一个站着的非凡者都没有，凡人推一个人出来守（耐 + 智最高，在岗守卫优先）；
+	// 他倒下城就算打空（`CaptureIfEmptied`），城里别的凡人不上城 —— 打城不屠城
+	Out.Add(DefBestOf(World, CityHandle, MoveTemp(Mortals), EAttribute::Endurance, EAttribute::Intelligence, true));
+}
+
+bool IsMilitia(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!P || !City || P->Rank != ESequenceRank::Mortal || !City->Citizens.Contains(Person)) { return false; }
+	TArray<FPersonHandle> Extraordinary, Mortals;
+	DefGatherStanding(World, *City, Extraordinary, Mortals);
+	return Extraordinary.Num() == 0;
+}
+
+float GetMilitiaReduction(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return 0.0f; }
+	TArray<FPersonHandle> Extraordinary, Mortals;
+	DefGatherStanding(World, *City, Extraordinary, Mortals);
+	const float Percent = FMath::Min(World.CombatParams.MilitiaReductionMax, World.CombatParams.MilitiaReductionPerMortal * FMath::Max(0, Mortals.Num() - 1));
+	return FMath::Clamp(Percent / 100.0f, 0.0f, 1.0f);
+}
+
+namespace
+{
+	FPersonHandle PickBest(const FXWWorld& World, FCityHandle City, EAttribute A, EAttribute B, bool bGuardsFirst = false)
+	{
+		TArray<FPersonHandle> Candidates;
+		GetCandidates(World, City, Candidates);
+		return DefBestOf(World, City, MoveTemp(Candidates), A, B, bGuardsFirst);
 	}
 }
 
@@ -290,7 +326,9 @@ bool CaptureIfEmptied(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Vic
 	const FPerson* A = World.GetEntities().FindPerson(Attacker);
 	if (!V || !A || V->IsOnMap() || V->IsStanding() || !A->Civilization.IsSet()) { return false; }
 	const FCityHandle City = World.GetCities().GetCityOf(Victim);
-	if (!City.IsSet() || !IsHostileTo(World, Attacker, City) || GetDefender(World, City).IsSet()) { return false; }
+	// 民兵首领倒下（倒下的是凡人、城里没有站着的非凡者）也算打空：城里别的凡人不上城（L2a-3）
+	const bool bMilitiaFell = City.IsSet() && V->Rank == ESequenceRank::Mortal && IsMilitia(World, City, Victim);
+	if (!City.IsSet() || !IsHostileTo(World, Attacker, City) || (GetDefender(World, City).IsSet() && !bMilitiaFell)) { return false; }
 	const FPersonHandle Conqueror = Attacker;
 	if (!Capture(World, City, A->Civilization)) { return false; }
 	XWOffices::OnCityCaptured(World, City, Conqueror);   // 封建：诸侯王攻下的城归他的诸侯国（5i）

@@ -32,14 +32,7 @@ struct FEraRow
 	EEra Era = EEra::Ancient;
 	/** 世界上第一次有人升到这一阶就进入这个时代；远古 = 开局（Num） */
 	ESequenceRank EntryRank = ESequenceRank::Num;
-	/** 城防候选只算非凡者（城市攻防、倒戈的守军） */
-	bool bDefendersExtraordinaryOnly = false;
-	/** 道路每格的移动消耗 */
-	float RoadCost = 1.0f;
-	/** 有道路时渡河的移动消耗 */
-	float RoadRiverCrossingCost = 3.0f;
-	/** 砍伐 / 清除地貌的一次性产出加多少 */
-	float ClearYieldBonus = 0.0f;
+	// 城防只算非凡者、道路、有路渡河、砍伐加成 第一版落地 L2a-3 拿掉：道路、渡河、砍伐挂到星上（效果），城防改成「民兵首领」（城市攻防）
 	/** 屏障的兜底：到这个时代还没人养成古神，屏障也撤 */
 	bool bBarrierFalls = false;
 	/** 安抚物掷品级的权重：普通 · 优秀 · 无暇 · 完美 · 传说 · 神话（第 4 步 4d-3：除神迹闯关外的来源都按它投） */

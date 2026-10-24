@@ -1,27 +1,27 @@
-﻿# 改良设施（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Terrains / Features / Elevations 空 = 不限，Features 里 None = 空地；TerrainOverrideFeatures：有这种地貌就不看地形；ImprovedResources 填资源 Id；TechBonuses 每项写成「星Id = Food 1」；地形 / 地貌 / 起伏 / 产出都写英文 Id；Effects 写改良给自己这一格的加成（效果骨架写法，只能 TileYield.*、只能用只看这一格的条件：地形、地貌、临河；3d-3b），例 TileYield.Production 1 | River；UniqueTo / Replaces 写神的特色（只给主神是这条途径的文明，替换通用改良；新行只能加在末尾，改良 id 是表序，3d-7）；Tags 写功能标签与解锁标签（Unlock.<星>：星位图里解锁这个标签的星点亮了才能建；神的特色写被替换那种的；不带解锁标签的是后面时代的，还没有星，锁着；第一版落地 L2a 起取代级别标签 Tier.*）
+﻿# 改良设施（一种一行）。规则见 docs/基地/1-规格/10-建筑与改良.md；Terrains / Features / Elevations 空 = 不限，Features 里 None = 空地；TerrainOverrideFeatures：有这种地貌就不看地形；ImprovedResources 填资源 Id；星位图给改良追加的产出写在星的 effects 里（TileYield.* | Improvement:<改良>，L2a-3；原 TechBonuses 列删了）；地形 / 地貌 / 起伏 / 产出都写英文 Id；Effects 写改良给自己这一格的加成（效果骨架写法，只能 TileYield.*、只能用只看这一格的条件：地形、地貌、临河；3d-3b），例 TileYield.Production 1 | River；UniqueTo / Replaces 写神的特色（只给主神是这条途径的文明，替换通用改良；新行只能加在末尾，改良 id 是表序，3d-7）；Tags 写功能标签与解锁标签（Unlock.<星>：星位图里解锁这个标签的星点亮了才能建；神的特色写被替换那种的；不带解锁标签的是后面时代的，还没有星，锁着；第一版落地 L2a 起取代级别标签 Tier.*）
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 # Doctrine / Placement / Nudge（第 5 步 5j 教义场所）：Doctrine 填教义 = 只有国教现在是这种教义才能建，可以直接建在别种教义的改良上（改建，不花金币）；Placement 是位置条件（; 是「而且」，| 是「或者」；条件见 XWImprove::CheckPlacement）；Nudge 同建筑表，每个改良每年给它所在城里信国教主神的人加一次
-Id,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,AppealDelta,PowerOutput,TechBonuses,RequiresWater,DefenseBonus,MountainPass,Effects,Tags,UniqueTo,Replaces,Doctrine,Placement,Nudge
-Farm,Food 1,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,,,TileYield.Production 1 | River,Food | Unlock.First,,,,,
-Mine,Production 1,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,,,Production | Extractive | Unlock.Stonebreaker,,,,,
-Quarry,Production 1,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,,,Production | Extractive | Unlock.Stonebreaker,,,,,
-Pasture,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,,,Production | Herding | Unlock.BeastTamer,,,,,
-Camp,Gold 2,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,,,Gold | Hunting | Unlock.BeastTamer,,,,,
-Plantation,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Unlock.Aqueduct,,,,,
-LumberMill,Production 1,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,,,Production | Forestry | Unlock.TitanWall,,,,,
-FishingBoats,Food 1,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,,,Food | Water | Unlock.ShallowsSailor,,,,,
-OilWell,Production 2,,,,,,Yes,Oil,,,,,,,,Production | Extractive,,,,,
-NomadTents,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,,,Production | Herding | Unlock.BeastTamer,Path.Yog,Pasture,,,
-TideFishery,Food 2,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,,,Food | Water | Unlock.ShallowsSailor,Path.Deep,FishingBoats,,,
-BurnField,Food 2,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,-1,,,,,,TileYield.Production 1 | River,Food | Unlock.First,Path.Ember,Farm,,,
-WatchQuarry,,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,,,Production | Extractive | Unlock.Stonebreaker,Path.Gaze,Quarry,,,
-SerpentDen,Gold 3,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,-1,,,,,,,Gold | Hunting | Unlock.BeastTamer,Path.Scale,Camp,,,
-DreamGarden,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Unlock.Aqueduct,Path.Slumber,Plantation,,,
-FrostMine,Production 2,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,,,Production | Extractive | Unlock.Stonebreaker,Path.Torpor,Mine,,,
-HunterCamp,Gold 2 · Food 1,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,,,Gold | Hunting | Unlock.BeastTamer,Path.Wind,Camp,,,
-YellowFlowerField,Gold 2 · Culture 1,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Unlock.Aqueduct,Path.Yellow,Plantation,,,
+Id,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,AppealDelta,PowerOutput,RequiresWater,DefenseBonus,MountainPass,Effects,Tags,UniqueTo,Replaces,Doctrine,Placement,Nudge
+Farm,Food 1,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,,TileYield.Production 1 | River,Food | Unlock.First,,,,,
+Mine,Production 1,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,,Production | Extractive | Unlock.Stonebreaker,,,,,
+Quarry,Production 1,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,,Production | Extractive | Unlock.Stonebreaker,,,,,
+Pasture,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,,Production | Herding | Unlock.BeastTamer,,,,,
+Camp,Gold 2,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,,Gold | Hunting | Unlock.BeastTamer,,,,,
+Plantation,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,Gold | Unlock.Aqueduct,,,,,
+LumberMill,Production 1,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,,Production | Forestry | Unlock.TitanWall,,,,,
+FishingBoats,Food 1,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,,Food | Water | Unlock.ShallowsSailor,,,,,
+OilWell,Production 2,,,,,,Yes,Oil,,,,,,,Production | Extractive,,,,,
+NomadTents,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,,Production | Herding | Unlock.BeastTamer,Path.Yog,Pasture,,,
+TideFishery,Food 2,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,,Food | Water | Unlock.ShallowsSailor,Path.Deep,FishingBoats,,,
+BurnField,Food 2,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,-1,,,,,TileYield.Production 1 | River,Food | Unlock.First,Path.Ember,Farm,,,
+WatchQuarry,,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,,Production | Extractive | Unlock.Stonebreaker,Path.Gaze,Quarry,,,
+SerpentDen,Gold 3,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,-1,,,,,,Gold | Hunting | Unlock.BeastTamer,Path.Scale,Camp,,,
+DreamGarden,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,Gold | Unlock.Aqueduct,Path.Slumber,Plantation,,,
+FrostMine,Production 2,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,,Production | Extractive | Unlock.Stonebreaker,Path.Torpor,Mine,,,
+HunterCamp,Gold 2 · Food 1,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,,Gold | Hunting | Unlock.BeastTamer,Path.Wind,Camp,,,
+YellowFlowerField,Gold 2 · Culture 1,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,Gold | Unlock.Aqueduct,Path.Yellow,Plantation,,,
 # 教义的特色改良（第 5 步 5j，用户定）：不限个数，靠地形与位置条件限住（目标平均每城 2~4 格能建，开发命令 XW.Church.PlaceStats 核对）
-SlumberStones,Faith 1,,Tundra,Forest | Rainforest | Marsh | None,,Forest | Rainforest | Marsh,,,-1,,,,,,,Faith | Doctrine | Unlock.BloodCovenant,,,Watch,MinCenter:2 ; Spaced,Stance:Dread +1
-StarPlatform,Science 1,,,None | Floodplains | VolcanicSoil | Marsh,,,,,,,,,,,,Faith | Doctrine | Unlock.BloodCovenant,,,Stargazing,High ; Spaced,Craft:Craft.Scholarship +1
-SacrificeStone,Divinity 1,,,,,,,,-2,,,,,,,Faith | Doctrine | Unlock.BloodCovenant,,,Return,Sea | Lake | Low ; Spaced,Mood:Despair +1
-MoltingNest,Food 1 · Divinity 1,,,,,,,,,,,,,,,Faith | Doctrine | Unlock.BloodCovenant,,,Metamorphosis,MaxCenter:2 ; Wet ; Spaced,Mood:Grief +1
+SlumberStones,Faith 1,,Tundra,Forest | Rainforest | Marsh | None,,Forest | Rainforest | Marsh,,,-1,,,,,,Faith | Doctrine | Unlock.BloodCovenant,,,Watch,MinCenter:2 ; Spaced,Stance:Dread +1
+StarPlatform,Science 1,,,None | Floodplains | VolcanicSoil | Marsh,,,,,,,,,,,Faith | Doctrine | Unlock.BloodCovenant,,,Stargazing,High ; Spaced,Craft:Craft.Scholarship +1
+SacrificeStone,Divinity 1,,,,,,,,-2,,,,,,Faith | Doctrine | Unlock.BloodCovenant,,,Return,Sea | Lake | Low ; Spaced,Mood:Despair +1
+MoltingNest,Food 1 · Divinity 1,,,,,,,,,,,,,,Faith | Doctrine | Unlock.BloodCovenant,,,Metamorphosis,MaxCenter:2 ; Wet ; Spaced,Mood:Grief +1

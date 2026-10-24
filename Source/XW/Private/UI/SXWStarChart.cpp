@@ -14,6 +14,7 @@
 #include "Progress/BoostDetector.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Era.h"
+#include "World/Modifiers.h"
 #include "Progress/ProgressTree.h"
 #include "World/Regime.h"
 #include "World/EquipmentTypes.h"
@@ -165,6 +166,10 @@ void XWStarChart::GetUnlocks(const FXWWorld& World, FName NodeId, TArray<FXWStar
 				continue;
 			}
 			Out.Add(DescribeUnlock(U));
+		}
+		if (Node->Effects.Num() > 0)   // 星的效果（L2a-3）
+		{
+			Out.Add({ XWText::Str(TEXT("StarChart.EffectsName")), XWModifiers::DescribeEntries(Node->Effects, XWText::Str(TEXT("StarChart.EffectsSep"))) });
 		}
 	}
 	for (const FRitualDef& R : XWRituals::GetAll())   // 仪式在 Rituals.csv 里反过来指向节点（D-6a）

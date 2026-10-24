@@ -472,6 +472,8 @@ StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる�
 StarChart.UnlockProject,区域プロジェクト：都市で継続して行う
 StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
 StarChart.UnlockSkillGrade,学士の塔の「術式研究」でこの級の構築術式の図面を引ける
+StarChart.EffectsName,星の効果
+StarChart.EffectsSep,；
 StarChart.UnlockRitual,儀式供犠：{Victims}を捧げられる。国庫の神性を使い、報いは {Reward}
 StarChart.UnlockWonder,構築神跡：{Yields}{Placement}
 StarChart.Unlocks,解放：{Items}

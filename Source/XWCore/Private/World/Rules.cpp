@@ -326,6 +326,12 @@ namespace
 					Value += W;
 					if (W > 0.0f) { Why += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(U.Type), *U.Id.ToString()); }
 				}
+				for (const FModifierEntry& E : Node->Effects)   // 星的效果（L2a-3）：每条按 ResearchEffect 估分，没写的用 Default
+				{
+					const float W = XWAIRules::GetWeight(TEXT("ResearchEffect"), E.Effect, XWAIRules::GetWeight(TEXT("ResearchEffect"), TEXT("Default"), 0.0f, &Civ), &Civ);
+					Value += W;
+					if (W > 0.0f) { Why += FString::Printf(TEXT(" %s"), *E.Effect.ToString()); }
+				}
 				const float Cost = FMath::Max(1.0f, XWProgress::GetEffectiveCost(*Node, Civ.Progress, World.ProgressParams));
 				const float Score = Value / Cost;
 				if (!Best || Score > BestScore || (Score == BestScore && Cost < BestCost))
@@ -1450,6 +1456,7 @@ namespace
 	{
 		FMovementCostParams Walk = World.MovementParams;
 		Walk.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"), Civ.Progress, World.GetTrees());
+		Walk.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ.Progress, World.GetTrees());   // 攀岩（L2a-3）
 		return Walk;
 	}
 

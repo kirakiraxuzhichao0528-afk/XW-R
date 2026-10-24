@@ -1040,6 +1040,11 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 	{
 		Person->MovementLeft = 0.0f;
 	}
+	// 攀岩（L2a-3）：最后一步跨了断崖，同样耗尽（寻路已保证攀岩只会是这一步的终点）
+	if (Path.Tiles.Num() >= 2 && XWMovement::IsClimbStep(GetMap(), Path.Tiles[Path.Tiles.Num() - 2], GoalTile, GetMovementParamsFor(PersonHandle)))
+	{
+		Person->MovementLeft = 0.0f;
+	}
 	// 控制区（文明6，ER-6-11d d1-c）：走进敌方控制区，剩余移动力清零；非战斗人员（跑商的商人）不受
 	if (!XWBattleState::IsNonCombatant(*this, PersonHandle)
 		&& Occupancy.IsInHostileZoneOfControl(GoalTile, *Person, Entities, GetGrid()))
@@ -1067,29 +1072,20 @@ FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) c
 	{
 		Out.bFlying = (Person->Rank >= ESequenceRank::Angel);
 
-		// --- ⭐⭐ 道路按**时代**分档（2026-09-11，文明6 真数据）---
-		//
-		// ```
-		// 古代   每格 1     ⚠️ 渡河 3 —— 没有桥
-		// 古典   每格 1     ⭐ **加桥**，渡河降到 1
-		// 工业   每格 0.75
-		// 现代   每格 0.5
-		// ```
-		//
-		// ⚠️⚠️ 在此之前 `RoadCost` 恒为 0.5 —— ⭐ 也就是**开局就是现代路面**，
-		//    而「道路会升级」这件事在本作里根本不存在。
-		//
-		// ⭐ 真正值钱的是**桥**：单格从 1 降到 0.5 在移动力只有 2 的尺度上
-		//    几乎看不出来，⚠️ 而渡河从 3 降到 1 是实打实的地形解锁。
+		// --- ⭐⭐ 道路与桥按本国点亮的星（第一版落地 L2a-3，原按时代表）---
+		//   基础值在 `Params.csv`（每格 1、有路渡河 3），星的效果往下减（车轮与缰绳：每格 0.75、渡河 1）。
+		//   ⭐ 真正值钱的是**桥**：单格从 1 降到 0.75 在移动力只有 2 的尺度上几乎看不出来，⚠️ 而渡河从 3 降到 1 是实打实的地形解锁。
 		if (const FCivilization* Civ = Entities.FindCivilization(Person->Civilization))
 		{
-			// 道路与桥按时代（时代表，重做落地 3a，`C1-15`）
-			Out.RoadCost = XWEra::GetCurrentRow(*this).RoadCost;
-			Out.RoadRiverCrossingCost = XWEra::GetCurrentRow(*this).RoadRiverCrossingCost;
+			const FModifierTarget OfCiv = FModifierTarget::OfCiv(Person->Civilization);
+			Out.RoadCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT("RoadCost"), MovementParams.RoadCost));
+			Out.RoadRiverCrossingCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT("RoadRiverCrossingCost"), MovementParams.RoadRiverCrossingCost));
 
-			// ⭐ 近海涉水（2026-09-26，ER-6-8 6-d · 星位图「航海」）
+			// ⭐ 近海涉水（2026-09-26，ER-6-8 6-d · 星「浅滩水手」）
 			Out.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"),
 				Civ->Progress, GetTrees());
+			// 攀岩（L2a-3 · 星「攀崖者」）
+			Out.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ->Progress, GetTrees());
 		}
 
 		// 学会下水（3d-6）：在船坞熟练到熟手的人能近海涉水；从有船坞的城出发跑商路的商人也能

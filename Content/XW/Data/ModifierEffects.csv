@@ -96,3 +96,6 @@ PromotionBonusPct,Person,Percent
 MonsterDamagePct,Person,Percent
 CityAttackDamagePct,Person,Percent
 ErrandProgress,Person,Percent
+RoadCost,Civ,Flat
+RoadRiverCrossingCost,Civ,Flat
+ClearYield,Civ,Flat

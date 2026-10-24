@@ -7,6 +7,11 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictTypes.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/PersonTypes.h"
+#include "World/AIRules.h"
+#include "World/Modifiers.h"
+#include "World/XWWorld.h"
 
 /**
  * ============================================================================
@@ -274,6 +279,13 @@ namespace
 				}
 			}
 
+			if (O.TryGetStringField(TEXT("effects"), Text) && !Text.IsEmpty())   // 星的效果（L2a-3），写法同各表的 Effects 列
+			{
+				FString Error;
+				if (!XWModifiers::ParseEntries(Text, Node.Effects, Error)) { OutErrors.Add(Where() + TEXT(" effects: ") + Error); }
+				Node.EffectsText = Text;
+			}
+
 			const TSharedPtr<FJsonObject>* Boost = nullptr;
 			if (O.TryGetObjectField(TEXT("boost"), Boost))
 			{
@@ -299,6 +311,40 @@ namespace
 		TreeStorage() = MoveTemp(Set);
 		TreeLoaded() = true;
 	}
+
+	/** 效果骨架的提供方「星」（L2a-3）：对象所属文明点亮的每颗星，交出它的效果。按星表的顺序，确定性 */
+	void ProvideStarEffects(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	{
+		FCivilizationHandle Civ;
+		switch (Target.Scope)
+		{
+		case EModifierScope::Tile:
+			if (const FCity* C = World.GetCities().Find(World.GetCities().GetTileOwner(Target.Tile))) { Civ = C->Civilization; }
+			break;
+		case EModifierScope::City:   if (const FCity* C = World.GetCities().Find(Target.City)) { Civ = C->Civilization; } break;
+		case EModifierScope::Civ:    Civ = Target.Civ; break;
+		case EModifierScope::Person: if (const FPerson* P = World.GetEntities().FindPerson(Target.Person); P && !P->IsMonster()) { Civ = P->Civilization; } break;
+		default: return;
+		}
+		const FCivilization* C = Civ.IsSet() ? World.GetEntities().FindCivilization(Civ) : nullptr;
+		if (!C) { return; }
+		for (const FProgressNode& Node : World.GetTrees().GetAllNodes())
+		{
+			if (Node.Effects.Num() == 0 || !C->Progress.HasResearched(Node.Id)) { continue; }
+			for (const FModifierEntry& E : Node.Effects)
+			{
+				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+				if (!Effect || Effect->Scope != Target.Scope) { continue; }
+				FModifierHit& Hit = Out.AddDefaulted_GetRef();
+				Hit.SourceKind = TEXT("Star");
+				Hit.SourceId = Node.Id;
+				Hit.SourceName = Node.DisplayName;
+				Hit.Entry = E;
+			}
+		}
+	}
+
+	FXWModifierProviderRegistrar GStarEffectProvider(&ProvideStarEffects);
 
 	FXWDataTableRegistrar GTreeTable(TEXT("ProgressTree"), [](TArray<FString>& OutErrors) { LoadTrees(OutErrors); });
 	FXWTextRefreshRegistrar GTreeText([]()
@@ -393,6 +439,26 @@ namespace
 	{
 		FTreeCheckRegistrar() { XWData::RegisterCheck(TEXT("ProgressTree references"), &CheckTreeReferences); }
 	} GTreeCheck;
+
+	/** 跨表校验：AIRules 的 ResearchEffect 键是 Default 或效果目录里的 Id（星的效果估分，L2a-3；AIRules 不回头调效果骨架） */
+	struct FResearchEffectCheckRegistrar
+	{
+		FResearchEffectCheckRegistrar()
+		{
+			XWData::RegisterCheck(TEXT("AIRules ResearchEffect"), [](TArray<FString>& OutErrors)
+			{
+				TArray<FName> Keys;
+				XWAIRules::GetKeys(TEXT("ResearchEffect"), Keys);
+				for (FName Key : Keys)
+				{
+					if (Key != TEXT("Default") && !XWModifiers::FindEffect(Key))
+					{
+						OutErrors.Add(FString::Printf(TEXT("AIRules.csv ResearchEffect %s: write Default or an effect Id in ModifierEffects.csv"), *Key.ToString()));
+					}
+				}
+			});
+		}
+	} GResearchEffectCheck;
 }
 
 const FProgressTreeSet& GetPlaceholderTrees()

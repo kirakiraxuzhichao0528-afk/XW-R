@@ -1,5 +1,5 @@
 {
-	"_comment": "星位图（星座版，第一版落地 L2a）。规则见 DevDocs/2-Systems/GROWTH/星位图.md，内容照 星位图-附表-远古古典.md。constellations：星座 Id 与所在星河（tree：Technology 贤者 / Civic 王冠 / Extraordinary 秘仪）；节点的 tree 要和它的星座一致，第一颗星不属于星座；layer 是星座里的层（1~6：远古 1~3、古典 4~6），cost 按层 25 / 35 / 50 / 70 / 100 / 140；prerequisites 就是连线（跨星座的不另记）。unlocks.type：Tag 解锁标签（区域、建筑、改良在自己的表里写带哪个 Unlock.* 标签）/ Regime / SequenceRank / Other（规则或能力）/ Project / Wonder / Equipment / SkillGrade（术式研究品级 D C B A S）/ Edict（敕令，L3b 才有，先标 pending）；boost.type 填 EBoostConditionType 的枚举名。节点顺序就是表里的排列顺序",
+	"_comment": "星位图（星座版，第一版落地 L2a）。规则见 DevDocs/2-Systems/GROWTH/星位图.md，内容照 星位图-附表-远古古典.md。constellations：星座 Id 与所在星河（tree：Technology 贤者 / Civic 王冠 / Extraordinary 秘仪）；节点的 tree 要和它的星座一致，第一颗星不属于星座；layer 是星座里的层（1~6：远古 1~3、古典 4~6），cost 按层 25 / 35 / 50 / 70 / 100 / 140；prerequisites 就是连线（跨星座的不另记）。unlocks.type：Tag 解锁标签（区域、建筑、改良在自己的表里写带哪个 Unlock.* 标签）/ Regime / SequenceRank / Other（规则或能力）/ Project / Wonder / Equipment / SkillGrade（术式研究品级 D C B A S）/ Edict（敕令，L3b 才有，先标 pending）；effects 是点亮后给本国的效果，写法同各表的 Effects 列（效果骨架，L2a-3）；boost.type 填 EBoostConditionType 的枚举名。节点顺序就是表里的排列顺序",
 	"constellations": [
 		{
 			"id": "Anvil",
@@ -203,7 +203,8 @@
 					"type": "Tag",
 					"id": "Unlock.BlackIronForge"
 				}
-			]
+			],
+			"effects": "TileYield.Production 1 | Improvement:Mine"
 		},
 		{
 			"id": "Star.TitanWall",
@@ -220,7 +221,8 @@
 					"type": "Tag",
 					"id": "Unlock.TitanWall"
 				}
-			]
+			],
+			"effects": "TileYield.Production 1 | Improvement:Quarry"
 		},
 		{
 			"id": "Star.ThousandOath",
@@ -345,7 +347,8 @@
 					"type": "Other",
 					"id": "FlatlandDash"
 				}
-			]
+			],
+			"effects": "RoadCost -0.25 ; RoadRiverCrossingCost -2"
 		},
 		{
 			"id": "Star.HarvestRing",
@@ -356,7 +359,8 @@
 			"prerequisites": [
 				"Star.Aqueduct"
 			],
-			"unlocks": []
+			"unlocks": [],
+			"effects": "TileYield.Food 1 | Improvement:Farm"
 		},
 		{
 			"id": "Star.RidersWay",
@@ -367,7 +371,8 @@
 			"prerequisites": [
 				"Star.WheelAndRein"
 			],
-			"unlocks": []
+			"unlocks": [],
+			"effects": "TileYield.Production 1 | Improvement:Pasture"
 		},
 		{
 			"id": "Star.WoodlandLord",
@@ -379,7 +384,8 @@
 				"Star.HarvestRing",
 				"Star.HuntersBow"
 			],
-			"unlocks": []
+			"unlocks": [],
+			"effects": "ClearYield 10 ; TileYield.Gold 1 | Improvement:Plantation ; TileYield.Gold 1 | Improvement:Camp"
 		},
 		{
 			"id": "Star.ShallowsSailor",
@@ -414,7 +420,12 @@
 			"prerequisites": [
 				"Star.Stonebreaker"
 			],
-			"unlocks": []
+			"unlocks": [
+				{
+					"type": "Other",
+					"id": "Cliffclimb"
+				}
+			]
 		},
 		{
 			"id": "Star.StarCompass",
@@ -435,7 +446,8 @@
 					"type": "Wonder",
 					"id": "GreatLighthouse"
 				}
-			]
+			],
+			"effects": "TileYield.Food 1 | Improvement:FishingBoats"
 		},
 		{
 			"id": "Star.CloudRoad",

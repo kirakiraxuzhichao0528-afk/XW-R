@@ -1,6 +1,8 @@
 {
- "Name": "d3b-1 城出手：有墙能打、没墙不能；出手守军力 + 智最高、射程按武器从市中心算；每回合一次；城按出手守军的敏捷进队列",
- "Systems": ["BASE.CityDefense"],
+ "Name": "d3b-1 城出手：有墙能打、没墙不能；出手守军力 + 智最高、射程按武器从市中心算；每回合一次；城按出手守军的敏捷进队列（第一版落地 L2a-3：没有非凡者的城只由一个民兵首领守，出手、承受是同一人；所以城乙的射手、盾改成信徒，照旧分开挑）",
+ "Systems": [
+  "BASE.CityDefense"
+ ],
  "Civs": 3,
  "Cities": [
   {
@@ -73,6 +75,7 @@
    "Id": "射手",
    "Civ": 1,
    "InCity": "城乙",
+   "Rank": "Believer",
    "Divinity": 60,
    "Attr": {
     "Strength": 20,
@@ -85,6 +88,7 @@
    "Id": "盾",
    "Civ": 1,
    "InCity": "城乙",
+   "Rank": "Believer",
    "Divinity": 60,
    "Attr": {
     "Strength": 5,

@@ -46,8 +46,7 @@ namespace
 
 	void EraLoad(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Era"), TEXT("EntryRank"), TEXT("DefendersExtraordinaryOnly"), TEXT("RoadCost"), TEXT("RoadRiverCrossingCost"),
-			TEXT("ClearYieldBonus"), TEXT("BarrierFalls"), TEXT("AppeasementTierWeights"), TEXT("MonsterTierWeights") };
+		static const TArray<FString> Required = { TEXT("Era"), TEXT("EntryRank"), TEXT("BarrierFalls"), TEXT("AppeasementTierWeights"), TEXT("MonsterTierWeights") };
 		FXWCsvTable T;
 		XWData::LoadCsv(EraFile, Required, T, OutErrors);
 		// 「A | B | C」读成权重数组，个数要对、不能为负、不能全是 0（第 4 步 4d-3）
@@ -74,10 +73,6 @@ namespace
 			FEraRow R;
 			XWData::ParseEnumCell(T, Row, TEXT("Era"), &GetEraId, R.Era, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("EntryRank"), &GetSequenceRankId, R.EntryRank, OutErrors, true, ESequenceRank::Num);
-			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("DefendersExtraordinaryOnly")), R.bDefendersExtraordinaryOnly, OutErrors);
-			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("RoadCost")), R.RoadCost, OutErrors);
-			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("RoadRiverCrossingCost")), R.RoadRiverCrossingCost, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("ClearYieldBonus")), R.ClearYieldBonus, OutErrors);
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("BarrierFalls")), R.bBarrierFalls, OutErrors);
 			ParseWeights(Row, TEXT("AppeasementTierWeights"), 6, R.AppeasementTierWeights);
 			ParseWeights(Row, TEXT("MonsterTierWeights"), 3, R.MonsterTierWeights);

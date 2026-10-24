@@ -32,7 +32,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Yields"), TEXT("Housing"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
-			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("TechBonuses"), TEXT("RequiresWater"),
+			TEXT("ImprovedResources"), TEXT("AppealDelta"), TEXT("PowerOutput"), TEXT("RequiresWater"),
 			TEXT("DefenseBonus"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
 			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Doctrine"), TEXT("Placement"), TEXT("Nudge") };
 
@@ -59,30 +59,6 @@ namespace
 			XWData::ParseIdList(T, Row, TEXT("ImprovedResources"), D.ImprovedResources);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("AppealDelta")), D.AppealDelta, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("PowerOutput")), D.PowerOutput, OutErrors);
-
-			TArray<FString> List;
-			XWData::SplitList(T.Get(Row, C(TEXT("TechBonuses"))), List);
-			for (const FString& Item : List)
-			{
-				FString NodeId, YieldText;
-				FImprovementTechBonus Bonus;
-				if (!Item.Split(TEXT("="), &NodeId, &YieldText) || NodeId.TrimStartAndEnd().IsEmpty())
-				{
-					OutErrors.Add(FString::Printf(TEXT("%s must be written as \"<node Id> = Food 1\", got \"%s\""), *T.Where(Row, TEXT("TechBonuses")), *Item));
-					continue;
-				}
-				// 借一张单格表来复用产出格子的解析与报错
-				FXWCsvTable Cell;
-				Cell.FileName = T.FileName;
-				Cell.Header = { TEXT("TechBonuses") };
-				Cell.Rows = { { YieldText.TrimStartAndEnd() } };
-				Cell.RowLines = { T.RowLines[Row] };
-				if (XWData::ParseYieldsCell(Cell, 0, 0, Bonus.Bonus, OutErrors))
-				{
-					Bonus.UnlockId = FName(*NodeId.TrimStartAndEnd());
-					D.TechBonuses.Add(Bonus);
-				}
-			}
 
 			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresWater")), D.bRequiresWater, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("DefenseBonus")), D.DefenseBonus, OutErrors);
@@ -130,7 +106,6 @@ namespace
 			if (bAlready) { OutErrors.Add(FString::Printf(TEXT("%s pathway \"%s\" replaces \"%s\" twice"), ImprovementFile, *D.UniqueTo.ToString(), *D.Replaces.ToString())); }
 		}
 
-		// ⚠️ TechBonuses 的节点不做跨表校验：挂的多是后面时代的节点
 		ImprovementStorage() = MoveTemp(Out);
 		ImprovementLoaded() = true;
 	}

@@ -202,6 +202,8 @@ namespace
 		V.Field(TEXT("DomainMaxRounds"), P.DomainMaxRounds);
 		V.Field(TEXT("SiegeIgnorePercent"), P.SiegeIgnorePercent);
 		V.Field(TEXT("CityEngagedRecovery"), P.CityEngagedRecovery);
+		V.Field(TEXT("MilitiaReductionPerMortal"), P.MilitiaReductionPerMortal);
+		V.Field(TEXT("MilitiaReductionMax"), P.MilitiaReductionMax);
 		V.Field(TEXT("MonsterRecoverPercent"), P.MonsterRecoverPercent);
 		V.Field(TEXT("StandUpRatio"), P.StandUpRatio);
 		V.Field(TEXT("AttributeScaleBaseline"), P.AttributeScaleBaseline);

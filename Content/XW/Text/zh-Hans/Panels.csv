@@ -481,6 +481,8 @@ StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yield
 StarChart.UnlockProject,区域项目：在城里挂着做
 StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
 StarChart.UnlockSkillGrade,学士塔的「术式研究」能抽到这一级的构筑术式图纸
+StarChart.EffectsName,星的效果
+StarChart.EffectsSep,；
 StarChart.UnlockRitual,仪式献祭：能献 {Victims}；花国库神性，回报 {Reward}
 StarChart.UnlockWonder,构筑神迹：{Yields}{Placement}
 StarChart.Unlocks,解锁：{Items}

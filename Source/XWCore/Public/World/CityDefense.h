@@ -19,8 +19,17 @@ namespace XWCityDefense
 	/** 这一格是哪座城的市中心；不是返回空句柄 */
 	XWCORE_API FCityHandle GetCityAtCenter(const FXWWorld& World, int32 Tile);
 
-	/** 候选（注册表 / 市民名单序） */
+	/**
+	 * 候选（市民名单序）：城里站着的成年非凡者；一个都没有时，只有「民兵首领」一人 ——
+	 * 成年凡人里耐 + 智最高的（在岗守卫优先）。他倒下城就算打空（第一版落地 L2a-3，原「古典起只算非凡者」按时代表）
+	 */
 	XWCORE_API void GetCandidates(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle>& Out);
+
+	/** 这个人现在是不是这座城的民兵（凡人、城里没有站着的非凡者） */
+	XWCORE_API bool IsMilitia(const FXWWorld& World, FCityHandle City, FPersonHandle Person);
+
+	/** 民兵首领受到的伤害减多少（0~1）：城里每多一个站着的成年凡人减 `Combat.MilitiaReductionPerMortal`，最多 `MilitiaReductionMax` */
+	XWCORE_API float GetMilitiaReduction(const FXWWorld& World, FCityHandle City);
 
 	/** 承受守军（耐 + 智最高）；城防打空了返回空句柄 */
 	XWCORE_API FPersonHandle GetDefender(const FXWWorld& World, FCityHandle City);

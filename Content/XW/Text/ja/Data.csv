@@ -420,6 +420,8 @@ UnlockTexts.HarvestFarmBonus.Name,麦畑資源の収穫
 UnlockTexts.HarvestFarmBonus.Text,小麦と米は食料に、トウモロコシは金貨に換える。資源はなくなる
 UnlockTexts.CoastalWading.Name,近海の渡渉
 UnlockTexts.CoastalWading.Text,陸地から 3 マス以内の水のマスも歩ける。水上は 1 マスにつき移動力 1
+UnlockTexts.Cliffclimb.Name,岩登り
+UnlockTexts.Cliffclimb.Text,坂のない一段の崖を登り降りできる：その一歩で残りの移動力を使い切る。二段以上の差や孤立した台地には登れない
 UnlockTexts.FlatlandDash.Name,平地の疾走
 UnlockTexts.FlatlandDash.Text,ターン開始時に森や熱帯雨林のない平地（丘陵ではない）に立っていれば、そのターンの移動力 +1
 UnlockTexts.Siege.Name,攻城
@@ -1105,6 +1107,9 @@ ErrandKinds.Inspect.Name,巡察
 ErrandKinds.Watch.Name,大臣の監視
 Errand.OrgName,{Leader}の{Kind}
 ModifierEffects.ErrandProgress.Name,任務の進み
+ModifierEffects.RoadCost.Name,道路1マスの移動コスト
+ModifierEffects.RoadRiverCrossingCost.Name,道路での渡河コスト
+ModifierEffects.ClearYield.Name,伐採・地形除去の一時産出
 RelationKinds.ErrandMember.Name,任務の一員
 RelationKinds.ErrandLeader.Name,任務の隊長
 RelationKinds.SwornSibling.Name,義兄弟

@@ -42,20 +42,6 @@
  * ============================================================================
  */
 
-/**
- * 一条「研出某个科技 / 市政之后，这种改良额外产出多少」（BD-9-0）。
- *
- * 文明6 的改良产出是随进度追涨的，例：矿山在学徒 +1、工业化 +1、智能材料 +1 生产力。
- */
-struct FImprovementTechBonus
-{
-	/** 科技或市政的节点 id */
-	FName UnlockId;
-
-	/** 研出它之后额外加的产出 */
-	FYields Bonus;
-};
-
 
 /** 一种改良设施 */
 struct FImprovementDef
@@ -128,8 +114,7 @@ struct FImprovementDef
 	/** 自己发多少电（太阳能 2 / 风力 2 / 离岸风力 2 / 地热 4）。消费者：BD-9-1 */
 	int32 PowerOutput = 0;
 
-	/** 随科技追涨的产出（矿山 学徒 +1 生产力 那一类）。消费者：BD-9-3，Q-070 */
-	TArray<FImprovementTechBonus> TechBonuses;
+	// 随科技追涨的产出（原 TechBonuses，没人读）第一版落地 L2a-3 删：改成星的效果（`TileYield.* | Improvement:<改良>`）
 
 	/** 要建在水域（渔船 / 渔场 / 海洋家园 / 海上钻机 / 离岸风力）。消费者：BD-9-3 + 航海点数那条链 */
 	bool bRequiresWater = false;

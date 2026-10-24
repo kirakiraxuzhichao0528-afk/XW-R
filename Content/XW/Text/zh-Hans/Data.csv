@@ -453,6 +453,8 @@ UnlockTexts.HarvestFarmBonus.Name,收获麦田资源
 UnlockTexts.HarvestFarmBonus.Text,小麦、稻米收掉换食物，玉米收掉换金币；资源随之消失
 UnlockTexts.CoastalWading.Name,近海涉水
 UnlockTexts.CoastalWading.Text,离陆地 3 格以内的水格也能走，水上每格花 1 点移动力
+UnlockTexts.Cliffclimb.Name,攀岩
+UnlockTexts.Cliffclimb.Text,能爬上一层没有坡的断崖：跨这一步用光本回合剩下的移动力；高差两层以上、孤台照旧上不去
 UnlockTexts.FlatlandDash.Name,平地疾行
 UnlockTexts.FlatlandDash.Text,回合开始时站在没有树林、雨林的平地上（不是丘陵），这回合移动力 +1
 UnlockTexts.Siege.Name,攻城
@@ -1157,6 +1159,9 @@ ErrandKinds.Inspect.Name,巡查
 ErrandKinds.Watch.Name,监视大臣
 Errand.OrgName,{Leader}的{Kind}
 ModifierEffects.ErrandProgress.Name,差事进度
+ModifierEffects.RoadCost.Name,道路每格消耗
+ModifierEffects.RoadRiverCrossingCost.Name,有路时渡河的消耗
+ModifierEffects.ClearYield.Name,砍伐、清除地貌的一次性产出
 RelationKinds.ErrandMember.Name,差事成员
 RelationKinds.ErrandLeader.Name,差事队长
 RelationKinds.SwornSibling.Name,结义

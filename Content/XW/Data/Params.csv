@@ -97,6 +97,8 @@ Combat,GuardDistance,1,护卫：被保护者挨打时，护卫者离他几格以
 Combat,DomainMaxRounds,8,神赐领域展开后最多维持几个交战回合（第 4 步 4e-2b2 用户定）；表里 Duration 更短的照表
 Combat,SiegeIgnorePercent,20,星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（占位）
 Combat,CityEngagedRecovery,20,城在交战期间，城里的人每回合合计最多回多少神性（伤兵池 + 征兵；= 远古密修所的速率，先给承受守军）
+Combat,MilitiaReductionPerMortal,2,民兵首领（城里没有非凡者时凡人推出来守城的那一个）：城里每多一个成年凡人，受到的伤害减几个百分点（L2a-3，占位）
+Combat,MilitiaReductionMax,30,民兵首领受到的伤害最多减几个百分点（占位）
 Combat,MonsterRecoverPercent,20,怪物脱战后每回合原地休整，回血上限的百分之几
 Combat,StandUpRatio,0.3,伤兵回到这个比例就站起来（占位）
 Combat,AttributeScaleBaseline,12,缩放的零点 —— 属性等于它时缩放正好 = 1.0

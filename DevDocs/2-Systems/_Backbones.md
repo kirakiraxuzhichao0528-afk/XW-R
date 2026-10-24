@@ -10,8 +10,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 6 | 0 | — |
 | [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 2 | 4 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 31 | 3 | — |
-| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 20 | 0 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 33 | 3 | — |
+| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 19 | 0 | — |
 | [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 2 | 5 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 37 | 3 | — |
 | [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 33 | 0 | — |
@@ -79,9 +79,10 @@
 | [LAND.MapGen](WORLD/地图生成.md) |  |  |  |  |  |  |  |  |  |  | 例外 |
 | [LAND.Monsters](NATIONS/怪物.md) |  |  |  | 读 |  | 写 | 写 |  |  |  | 旧 |
 | [LAND.Posts](ECON/建筑岗位.md) |  |  | 写 |  |  |  |  | 读写 |  |  |  |
+| [LAND.Progress](GROWTH/星位图.md) |  |  | 写 |  |  |  |  |  |  |  |  |
 | [LAND.Projects](ECON/区域项目.md) |  |  |  |  |  | 写 | 读写 |  |  |  |  |
 | [LAND.Serenity](ECON/民心.md) |  |  | 读·旧 |  |  | 写 |  | 读写 |  |  |  |
-| [LAND.TileActions](ECON/地块动作.md) |  |  |  | 读 |  |  | 写 |  |  |  |  |
+| [LAND.TileActions](ECON/地块动作.md) |  |  | 读 |  |  |  | 写 |  |  |  |  |
 | [LAND.Trade](ECON/商路.md) |  |  | 读·旧 |  |  | 写 | 写 |  |  |  |  |
 | [LAND.Wonders](ECON/构筑神迹.md) |  |  | 写 | 读 |  | 写 | 写 |  |  |  | 读·旧 |
 | [LAND.Yields](ECON/产出.md) |  |  |  |  |  |  |  |  |  |  | 旧 |
