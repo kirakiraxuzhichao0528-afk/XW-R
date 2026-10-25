@@ -85,7 +85,7 @@ TrialRewardPct,Civ,Percent
 RitualRewardPct,Civ,Percent
 Movement,Person,Flat
 FirstBattleDamagePct,Person,Percent
-DivinityRegen,Person,Flat
+DivinityCondense,Person,Flat
 ExperiencePct,Person,Percent
 PersonVision,Person,Flat
 LoyaltyTarget,Person,Flat

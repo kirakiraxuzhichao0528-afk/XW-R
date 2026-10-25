@@ -438,7 +438,8 @@ static FCityHandle GetOwnCityOf(const FXWWorld& World, FPersonHandle Handle, con
  */
 static float GetRecruitRate(const FXWWorld& World, FCityHandle CityHandle)
 {
-	return XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("DivinityRecovery"), 0.0f);
+	// 第一版落地 L5a-5（用户定）：按神性上限的百分比回，每座本国的城至少 `RecoveryBasePct`；建筑的「神性回补」（战士长屋 20 · 猎风营 15 · 骑士团驻所 40）取高
+	return FMath::Max(World.CombatParams.RecoveryBasePct, XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("DivinityRecovery"), 0.0f));
 }
 
 void TickRecovery(FXWWorld& World)
@@ -467,7 +468,7 @@ void TickRecovery(FXWWorld& World)
 		EnsureHealth(Person, Params);
 		if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return 0.0f; }
 
-		const float RecruitRate = GetRecruitRate(World, City);
+		const float RecruitRate = GetRecruitRate(World, City) * 0.01f * Stats.MaxHealth;   // 百分比换成这一回合能回多少点
 		if (RecruitRate <= 0.0f) { return 0.0f; }
 		float Budget = Cap < 0.0f ? FLT_MAX : Cap;
 		float Used = 0.0f;
@@ -482,22 +483,15 @@ void TickRecovery(FXWWorld& World)
 			Used += Healed;
 		}
 
-		// ② 阵亡那份：伤兵池空了才征兵，花文明国库
+		// ② 阵亡那份：伤兵池空了才征兵。不花国库（第一版落地 L5a-5，用户定：恢复不花，只有凝聚花；神性直接来自阿撒托斯）
 		const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
-		if (Missing > 0.0f && Person.WoundedTroops <= 0.0f && Budget > 0.0f)
+		if (Missing > 0.0f && Person.WoundedTroops <= 0.0f && Budget > 0.0f && World.GetEntities().FindCivilization(Person.Civilization))
 		{
-			if (World.GetEntities().FindCivilization(Person.Civilization))
+			const float Drawn = FMath::Min3(RecruitRate, Missing, Budget);
+			if (Drawn > 0.0f)
 			{
-				const FCityHandle Home = World.GetCities().GetCityOf(Handle).IsSet() ? World.GetCities().GetCityOf(Handle) : Person.FromCity;   // 从他出发的那座城的库补（首都 = 国库，L4-1）
-				const FCity* HomeCity = World.GetCities().Find(Home);
-				const FHolder Treasury = HomeCity && HomeCity->Civilization == Person.Civilization ? FHolder::OfCity(Home) : FHolder::Treasury(Person.Civilization);
-				const float Stock = XWHoldings::Get(World, Treasury, EYieldType::Divinity);
-				const float Drawn = FMath::Min(FMath::Min3(RecruitRate, Missing, FMath::Max(0.0f, Stock)), Budget);
-				if (Drawn > 0.0f)
-				{
-					XWHoldings::Transfer(World, Treasury, FHolder::OfPerson(Handle), EYieldType::Divinity, Drawn, TEXT("Recruit"));   // 写进他身上的当前神性
-					Used += Drawn;
-				}
+				Person.BoundReason += Drawn;
+				Used += Drawn;
 			}
 		}
 
@@ -537,14 +531,35 @@ void TickRecovery(FXWWorld& World)
 		}
 	}
 
+	TArray<FPersonHandle> Field;   // 不在自己城里的人：野外征兵（第一版落地 L5a-6）
 	World.GetEntities().ForEachPersonMutable(
-		[&World, &Done, &RecoverOne](FPersonHandle Handle, FPerson& Person)
+		[&World, &Done, &RecoverOne, &Field](FPersonHandle Handle, FPerson& Person)
 		{
 			if (Done.Contains(Handle)) { return; }
 			const FCityHandle City = GetOwnCityOf(World, Handle, Person);
-			if (!City.IsSet()) { return; }
+			if (!City.IsSet()) { Field.Add(Handle); return; }
 			RecoverOne(Handle, Person, City, -1.0f);
 		});
+
+	// 野外征兵（第一版落地 L5a-6，用户定乙：不限本国领土；按上限的比例回、金币固定）：在地图上、没倒下、这回合没交手的本国人，
+	// 每回合回上限的 `FieldRecoveryPct`，固定花 `FieldRecoveryGold` 金（从他出发的城的库，首都 = 国库）；不回伤兵池那一份
+	const int32 Turn = World.GetCurrentTurn();
+	for (FPersonHandle Handle : Field)
+	{
+		FPerson* Person = World.GetEntities().FindPerson(Handle);
+		if (!Person || Person->IsMonster() || !Person->IsOnMap() || Person->IsIncapacitated() || Person->LastEngagedTurn == Turn) { continue; }
+		const FCity* Home = World.GetCities().Find(Person->FromCity);
+		if (!Home || Home->Civilization != Person->Civilization) { continue; }
+		const FCombatStats Stats = XWCombatStats::GetStatsFor(*Person, Params);
+		EnsureHealth(*Person, Params);
+		const float Missing = Stats.MaxHealth - Person->GetHeldDivinity();
+		if (Missing <= 0.0f) { continue; }
+		const float Gain = FMath::Min(Missing, Stats.MaxHealth * Params.FieldRecoveryPct * 0.01f);
+		if (Gain <= 0.0f) { continue; }
+		if (Params.FieldRecoveryGold > 0.0f) { XWHoldings::Spend(World, XWHoldings::OfCity(World, Person->FromCity), EYieldType::Gold, Params.FieldRecoveryGold, TEXT("FieldRecruit")); }
+		Person = World.GetEntities().FindPerson(Handle);
+		Person->BoundReason += Gain;
+	}
 
 	World.LastCombatReport.RecoveredCount += Recovered;
 }

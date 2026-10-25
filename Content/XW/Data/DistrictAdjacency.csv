@@ -6,6 +6,12 @@ HolySite,Woods,,Faith,1,2
 HolySite,AnyDistrict,,Faith,1,2
 HolySite,GovernmentPlazaDistrict,,Faith,1,1
 HolySite,SpecificLandmark,NW.WhiteTerrace,Faith,1,1
+HolySite,NaturalWonder,,Divinity,1,1
+HolySite,Mountain,,Divinity,1,2
+HolySite,Woods,,Divinity,1,4
+HolySite,AnyDistrict,,Divinity,1,4
+HolySite,GovernmentPlazaDistrict,,Divinity,1,2
+HolySite,SpecificLandmark,NW.WhiteTerrace,Divinity,1,2
 Campus,Mountain,,Science,1,1
 Campus,Rainforest,,Science,1,2
 Campus,AnyDistrict,,Science,1,2

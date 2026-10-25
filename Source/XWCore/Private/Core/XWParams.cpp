@@ -46,6 +46,7 @@
 #include "World/Holdings.h"
 #include "World/Revenue.h"
 #include "World/Disasters.h"
+#include "World/DivinityFlow.h"
 #include "World/Errands.h"
 #include "World/Documents.h"
 #include "Entity/Personality.h"
@@ -227,6 +228,9 @@ namespace
 		V.Field(TEXT("DomainMaxRounds"), P.DomainMaxRounds);
 		V.Field(TEXT("SiegeIgnorePercent"), P.SiegeIgnorePercent);
 		V.Field(TEXT("CityEngagedRecovery"), P.CityEngagedRecovery);
+		V.Field(TEXT("RecoveryBasePct"), P.RecoveryBasePct);
+		V.Field(TEXT("FieldRecoveryPct"), P.FieldRecoveryPct);
+		V.Field(TEXT("FieldRecoveryGold"), P.FieldRecoveryGold);
 		V.Field(TEXT("MilitiaReductionPerMortal"), P.MilitiaReductionPerMortal);
 		V.Field(TEXT("MilitiaReductionMax"), P.MilitiaReductionMax);
 		V.Field(TEXT("MonsterRecoverPercent"), P.MonsterRecoverPercent);
@@ -448,6 +452,18 @@ namespace
 	void Visit(FHoldingsParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("DetailYears"), P.DetailYears);
+	}
+
+	void Visit(FDivinityFlowParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("GodReasonToCap"), P.GodReasonToCap);
+		V.Field(TEXT("GodRegenPct"), P.GodRegenPct);
+		V.Field(TEXT("GodOfferingPerBeliever"), P.GodOfferingPerBeliever);
+		V.Field(TEXT("PrayCondense"), P.PrayCondense);
+		V.Field(TEXT("ServeCondense"), P.ServeCondense);
+		V.Field(TEXT("CultivateCondense"), P.CultivateCondense);
+		V.Field(TEXT("CondenseCost"), P.CondenseCost);
+		V.Field(TEXT("GazeGiftPerYear"), P.GazeGiftPerYear);
 	}
 
 	void Visit(FRevenueParams& P, FXWParamVisitor& V)
@@ -929,8 +945,6 @@ namespace
 		V.Field(TEXT("ScoutWanderRadius"), P.ScoutWanderRadius);
 		V.Field(TEXT("HorseRadius"), P.HorseRadius);
 		V.Field(TEXT("MotherSpecies"), P.MotherSpecies);
-		V.Field(TEXT("FusionTurns"), P.FusionTurns);
-		V.Field(TEXT("FusionMinDivinity"), P.FusionMinDivinity);
 	}
 
 	template <typename T>
@@ -998,6 +1012,7 @@ namespace
 			MakeEntry<FFactionParams>(TEXT("Factions")),
 			MakeEntry<FRevenueParams>(TEXT("Revenue")),
 			MakeEntry<FDisasterParams>(TEXT("Disaster")),
+			MakeEntry<FDivinityFlowParams>(TEXT("DivinityFlow")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FDocumentParams>(TEXT("Documents")),
@@ -1193,6 +1208,7 @@ XW_DEFINE_PARAMS(FMemorialParams)
 XW_DEFINE_PARAMS(FFactionParams)
 XW_DEFINE_PARAMS(FRevenueParams)
 XW_DEFINE_PARAMS(FDisasterParams)
+XW_DEFINE_PARAMS(FDivinityFlowParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FDocumentParams)

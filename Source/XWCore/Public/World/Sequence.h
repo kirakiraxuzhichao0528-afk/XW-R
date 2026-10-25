@@ -213,6 +213,15 @@ namespace XWSequence
 	/** 每回合：圣地的专家对自己主信的神侍奉 +1（没有主信的不计） */
 	XWCORE_API void TickServe(FXWWorld& World);
 
+	/** 这个人这回合凝聚多快（还没扣花费、还没管上限）：祈祷 + 岗位（侍奉 / 修行取高）+ 人的效果 `DivinityCondense`（第一版落地 L5a-3） */
+	XWCORE_API float GetCondenseRate(const FXWWorld& World, FPersonHandle Person);
+
+	/**
+	 * 每回合凝聚（第一版落地 L5a-3）：每个人的神性上限往上提 `GetCondenseRate`，最多到 `GetCondenseLimit`（这一阶的凝聚天花板与理性容量取小）；
+	 * 每涨 1 点从他那座城的库（在地图上的看出发的城，首都 = 国库）扣 `CondenseCost` 点神性，库里不够就只涨付得起的（用户定：凝聚花国库，恢复不花）；没有城的人不凝聚
+	 */
+	XWCORE_API void TickCondense(FXWWorld& World);
+
 	/** 受封于哪位神（主教起绑定；关系网络「受封」身份，排他）；没有返回空 */
 	XWCORE_API FGodHandle GetOrdainedGod(const FXWWorld& World, FPersonHandle Person);
 

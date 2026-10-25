@@ -1,0 +1,78 @@
+{
+ "Name": "l5a-1 理性之树与神性（第一版落地 L5a）：凝聚——有主信的人每回合神性上限 +0.5、圣堂区侍奉 +2、带修行标签的大圣堂 +4（取高），每涨 1 点花国库 1 点神性，国库空了不涨，到凝聚天花板（凡人 120）为止；征兵按上限的比例回（城里底数 10%）、不花国库神性；野外征兵每回合 5%、固定花 1 金；有主信的人死了理性全额进那位神，没有主信的回树；神每回合自己恢复、神性 0 陨落，陨落收尾时理性回树；屏障一直立着",
+ "Systems": ["YOG.Reason", "YOG.Gods", "YOG.Divinity", "AGENT.Sequence", "BASE.Combat"],
+ "Civs": 2,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 15, 15 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲侍", "Civ": 0, "InCity": "甲城", "Divinity": 50, "Cap": 50 },
+  { "Id": "甲修", "Civ": 0, "InCity": "甲城", "Divinity": 50, "Cap": 50 },
+  { "Id": "甲野", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Cap": 100 },
+  { "Id": "甲无", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙民", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [ 5, 6 ] },
+  { "Do": "Building", "City": "甲城", "Building": "Shrine" },
+  { "Do": "SetFaith", "Who": "甲侍", "Civ": 0 },
+  { "Do": "SetFaith", "Who": "甲修", "Civ": 0 },
+  { "Do": "Cmd", "Who": "甲侍", "Verb": "Specialist", "City": "甲城", "Tile": [ 5, 6 ] },
+
+  { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 100 },
+  { "Do": "Condense" },
+  { "Check": "Cap", "Who": "甲侍", "Is": 52.5 },
+  { "Check": "Cap", "Who": "甲修", "Is": 50.5 },
+  { "Check": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "IsAtMost": 97 },
+
+  { "Do": "SetCap", "Who": "甲修", "Value": 119.9 },
+  { "Do": "Condense" },
+  { "Check": "Cap", "Who": "甲修", "Is": 120 },
+
+  { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 0 },
+  { "Do": "Condense" },
+  { "Check": "Cap", "Who": "甲侍", "Is": 55 },
+
+  { "Do": "Building", "City": "甲城", "Building": "GrandTemple" },
+  { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 100 },
+  { "Do": "Condense" },
+  { "Check": "Cap", "Who": "甲侍", "Is": 59.5 },
+
+  { "Do": "SetDivinity", "Who": "甲修", "Value": 60 },
+  { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 7 },
+  { "Do": "Recover" },
+  { "Check": "Divinity", "Who": "甲修", "Above": 71.9, "Below": 72.1 },
+  { "Check": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Is": 7 },
+
+  { "Do": "Cmd", "Who": "甲野", "Verb": "LeaveCity" },
+  { "Do": "SetDivinity", "Who": "甲野", "Value": 10 },
+  { "Do": "Hold", "Holder": "Civ:0", "Yield": "Gold", "Value": 50 },
+  { "Do": "Recover" },
+  { "Check": "Divinity", "Who": "甲野", "Above": 14.9, "Below": 15.1 },
+  { "Check": "Hold", "Holder": "Civ:0", "Yield": "Gold", "Is": 49 },
+
+  { "Check": "God", "Civ": 1, "Reason": 0 },
+  { "Do": "SetFaith", "Who": "乙民", "Civ": 1 },
+  { "Do": "Kill", "Who": "乙民" },
+  { "Check": "God", "Civ": 1, "ReasonAtLeast": 300 },
+  { "Check": "God", "Civ": 0, "Reason": 0 },
+  { "Do": "SetFaith", "Who": "甲无", "Civ": -1 },
+  { "Do": "Kill", "Who": "甲无" },
+  { "Check": "God", "Civ": 0, "Reason": 0 },
+  { "Check": "Conservation" },
+
+  { "Do": "SetGod", "Civ": 1, "Divinity": 1000 },
+  { "Do": "GodTick" },
+  { "Check": "God", "Civ": 1, "DivinityAtLeast": 1030 },
+  { "Do": "SetGod", "Civ": 1, "Divinity": 0 },
+  { "Do": "GodTick" },
+  { "Check": "God", "Civ": 1, "Fallen": true },
+  { "Do": "ReleaseFall", "Civ": 1 },
+  { "Check": "God", "Civ": 1, "Reason": 0 },
+  { "Check": "Conservation" },
+  { "Check": "Barrier", "Up": true }
+ ]
+}

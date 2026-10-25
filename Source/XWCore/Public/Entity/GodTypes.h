@@ -95,7 +95,7 @@ enum class EGodState : uint8
  *     1. `Star` 的响动"打折"—— ⭐ 没有"全额"可打折了。🔗 Q-041
  *     2. 谈崩（`bDefiant`）**没有后果** —— ⭐ 只剩一个标记。🔗 Q-043
  *
- *   ⏳ 神会死，但会是另一套设计。🔗 Q-045
+ *   ⏳ 神会死，但会是另一套设计。🔗 已关的挂起
  */
 enum class EGodPresence : uint8
 {
@@ -208,6 +208,9 @@ struct FGod
 
 	/** ⭐ 它持有多少神性。⚠️ 神性守恒要把它算进去（M6.7） */
 	float Divinity = 0.0f;
+
+	/** 出生时定的神性上限（第一版落地 L5a-2）：开局的神性；吸收理性后上限 = 它 + 理性 × `GodReasonToCap`（`XWDivinityFlow::GetGodCap`） */
+	float BaseCap = 0.0f;
 
 	/**
 	 * ⭐ 它自己的理性 —— ⚠️ 这是**被驯化的程度**，不是生命值：归零不会陨落
@@ -390,6 +393,7 @@ struct FGod
 		Ar << God.bDefiant;
 		Ar << God.BanishCount;
 		Ar << God.bDivinityReleased;   // ⭐ 神性释放过了（M6.7）
+		Ar << God.BaseCap;             // 出生上限（第一版落地 L5a-2）—— 147 → 148
 
 		// ⚠️⚠️ XY-4（2026-09-21）：呓语投影格 —— ⭐ SaveStateVersion 8 → 9
 		Ar << God.ProjectionTile;
