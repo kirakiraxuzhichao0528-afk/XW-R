@@ -135,6 +135,12 @@ enum class ECommandVerb : uint8
 	RevokePolicy,    // 撤国策：Id（立满最短年限；在推的就是不推了）（文明的指令，王下；L3d-2）
 	NameHeir,        // 立储：Target（本国成年人；一国一位）（文明的指令，王下；派系联名上书的要求，L3d-5）
 	ChooseOracle,    // 领受神谕：Slot（摆着的三条里第几条，从 0 数；−1 = 支线都不接，主线不能不接）（文明的指令，王下；第一版落地 L5b）
+	SetInnerVoice,   // 心声开关：bFlag（true = 开）；免费，只有主角下（文明的指令；第一版落地 L5f，走指令层是为了进指令日志、重放一致）
+	YogPanel,        // 看面板：Target（这一回合他的面板全开，不受情报层限制）（犹格·索托斯的能力，只有主角下；L5f）
+	YogOmen,         // 预兆：照「下敕令」填 Id 与各参数，看办成的把握；同一回合同一道再看不花（L5f）
+	YogRetrospect,   // 回望：Slot（编年史条目的下标）（L5f）
+	YogPresence,     // 亲临：Tile（这一回合那一片全开视野与情报，正在那里探索的队伍由玩家亲自选）（L5f）
+	YogFate,         // 拨动命运：Slot（差事 Id；神谕、探索的差事也是）——下一次判定往好的一边推一档（L5f）
 
 	Num
 };

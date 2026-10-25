@@ -160,6 +160,9 @@ namespace XWAuthority
 	/** 别的系统登记「这条指令花哪一类」（朱批按奏章的事由，第一版落地 L3c）：返回 true 就用 OutKind；精力不回头调它们 */
 	using FEnergyKindLookup = bool (*)(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind);
 	XWCORE_API void AddEnergyKindLookup(FEnergyKindLookup Lookup);
+	/** 别的系统登记「这条指令花哪一类、几点」（不在 `EnergyCosts.csv` 里的：犹格·索托斯的能力按能力表花，第一版落地 L5f）；返回 true 就用它 */
+	using FEnergyCostLookup = bool (*)(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount);
+	XWCORE_API void AddEnergyCostLookup(FEnergyCostLookup Lookup);
 	/** 劳累的档：0 没事 · 1 疲惫 · 2 病 · 3 累死档 */
 	XWCORE_API int32 GetStrainTier(const FPerson& Person);
 	/** 顶栏的「允许透支」 */
@@ -199,4 +202,10 @@ namespace XWAuthority
 struct XWCORE_API FXWEnergyKindRegistrar
 {
 	explicit FXWEnergyKindRegistrar(XWAuthority::FEnergyKindLookup Lookup) { XWAuthority::AddEnergyKindLookup(Lookup); }
+};
+
+/** 在 .cpp 里用：`static FXWEnergyCostRegistrar GReg(&Lookup);` */
+struct XWCORE_API FXWEnergyCostRegistrar
+{
+	explicit FXWEnergyCostRegistrar(XWAuthority::FEnergyCostLookup Lookup) { XWAuthority::AddEnergyCostLookup(Lookup); }
 };

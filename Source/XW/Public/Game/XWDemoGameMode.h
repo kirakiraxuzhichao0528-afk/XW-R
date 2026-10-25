@@ -245,6 +245,9 @@ private:
 	/** `StepTurns` 还剩几回合要走 */
 	int32 QueuedTurns = 0;
 
+	/** 重放读档时不算回溯（第一版落地 L5f：一局进行中读档才是主角的回溯） */
+	bool bReplayLoading = false;
+
 	/** 没在等大模型时把排着的回合走掉 */
 	void PumpTurns();
 

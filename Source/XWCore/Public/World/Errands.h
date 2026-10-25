@@ -25,6 +25,9 @@ struct FErrandParams
 	int32 ExposureLimit = 3;
 	/** 剩下的期限占总期限至少这么多，评价才加这一档 */
 	float EvalTurnsLeftShare = 0.3f;
+	/** 拨动命运（第一版落地 L5f）：下一次判定往好的一边推一档——进度 × 它一回合；探索的骰子 + NudgeDie；这一回合不判败露 */
+	float NudgeProgress = 1.5f;
+	int32 NudgeDie = 4;
 };
 
 /** 差事的状态 */
@@ -153,6 +156,8 @@ struct FXWErrands
 {
 	TArray<FErrand> List;
 	int32 NextId = 0;
+	/** 命运被拨过、还没判的差事（拨动命运，L5f；下一次判定用掉） */
+	TArray<int32> Nudged;
 };
 
 /**
@@ -192,6 +197,17 @@ namespace XWErrands
 	XWCORE_API float GetProgressPerTurn(const FXWWorld& World, const FErrand& Errand);
 	/** 这一回合暗中差事的败露几率（百分数） */
 	XWCORE_API float GetExposureChance(const FXWWorld& World, const FErrand& Errand);
+
+	/**
+	 * 拨动命运（第一版落地 L5f）：这一桩的下一次判定往好的一边推一档——自己涨进度的这一回合进度 × `NudgeProgress`、
+	 * 暗中的这一回合不判败露（差事每回合推进时用掉）；探索的下一掷骰子 + `NudgeDie`（探索掷骰时用掉）
+	 */
+	/** 有没有能拨的判定（还在办、自己涨进度或暗中或探索） */
+	XWCORE_API bool CanNudge(const FXWWorld& World, int32 Id);
+	XWCORE_API void Nudge(FXWWorld& World, int32 Id);
+	XWCORE_API bool IsNudged(const FXWWorld& World, int32 Id);
+	/** 用掉（返回刚才是不是拨过） */
+	XWCORE_API bool ConsumeNudge(FXWWorld& World, int32 Id);
 
 	XWCORE_API void Serialize(FArchive& Ar, FXWErrands& Errands);
 

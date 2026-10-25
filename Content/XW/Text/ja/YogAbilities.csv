@@ -1,0 +1,35 @@
+﻿# 主人公のヨグ＝ソトースの力（第一版落地 L5f）の文字。能力名はすべて仮置き
+Key,Text
+Enum.EYogAbility.InnerVoice,心の声
+Enum.EYogAbility.Rewind,遡行
+Enum.EYogAbility.Panel,素性を見る
+Enum.EYogAbility.Omen,予兆
+Enum.EYogAbility.Retrospect,回顧
+Enum.EYogAbility.Presence,臨在
+Enum.EYogAbility.Fate,運命を動かす
+Enum.EYogAbility.Door,門を開く
+Enum.ECommandVerb.SetInnerVoice,心の声の切り替え
+Enum.ECommandVerb.YogPanel,素性を見る
+Enum.ECommandVerb.YogOmen,予兆
+Enum.ECommandVerb.YogRetrospect,回顧
+Enum.ECommandVerb.YogPresence,臨在
+Enum.ECommandVerb.YogFate,運命を動かす
+Yog.Locked,主人公が{Rank}になるまでこの力は使えない
+Yog.Cooldown,あと {Turns} ターン待つ
+Yog.Later,この力はまだない
+Yog.NoPerson,その人物はいない
+Yog.PanelAlreadyOpen,このターンはすでに彼の素性を見た
+Yog.NoEdict,その勅令はない
+Yog.NoEntry,年代記にその出来事はない
+Yog.AlreadyLooked,この出来事はすでに回顧した
+Yog.BadTile,地図にそのマスはない
+Yog.AlreadyPresent,このターンはすでに一か所に臨在した
+Yog.NoErrand,自国で進行中の任務ではない
+Yog.NothingToNudge,この任務の成否はたどり着けたかで決まり、動かせる判定がない
+Yog.AlreadyNudged,この任務の運命はすでに動かした。まだ判定が来ていない
+Yog.OmenResult,成し遂げる見込み：{Tenths} 割。{Why}
+Yog.OmenTooSlow,期限内に終わらない
+Yog.OmenExposure,露見するおそれがある
+Yog.OracleInner.God,（{God}の声だ。間違いない。）
+Yog.OracleInner.Fake,（{God}の声をよく真似ているが、その下で笑っている——誰かがその仮面をかぶって話している。）
+Yog.OracleInner.Adam,（言葉はナイアーラトテップが運んできたが、その下に別の声がある。海の底で鎖につながれた者が、あなたに乞うている。）

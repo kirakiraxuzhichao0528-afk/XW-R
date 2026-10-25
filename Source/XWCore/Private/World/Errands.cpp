@@ -171,6 +171,7 @@ namespace
 	{
 		E.Status = Status;
 		E.EndTurn = World.GetCurrentTurn();
+		World.Errands.Nudged.Remove(E.Id);   // 拨过还没判就结束了：作废（L5f）
 		const FName Reason(TEXT("ErrandEnded"));
 		if (E.Leader.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(E.Leader), LeaderKind, E.Organization, false, Reason); }
 		for (FPersonHandle P : E.Members) { XWNetwork::SetLabel(World, FNetNode::Of(P), MemberKind, E.Organization, false, Reason); }
@@ -419,9 +420,13 @@ void TickTurn(FXWWorld& World)
 			XWNetwork::SetLabel(World, FNetNode::Of(E.Leader), LeaderKind, E.Organization, true, TEXT("ErrandLeaderChanged"));
 		}
 
-		E.Progress += GetProgressPerTurn(World, E);
+		// 拨动命运（L5f）：自己涨进度的这一回合进度 × NudgeProgress，暗中的这一回合不判败露；有判定就用掉
+		const FErrandKindDef* Def = FindKind(E.Kind);
+		const bool bNudged = World.Errands.Nudged.Contains(E.Id) && Def && (!Def->bWalks || Def->bSecret);
+		if (bNudged) { World.Errands.Nudged.Remove(E.Id); }
+		E.Progress += GetProgressPerTurn(World, E) * (bNudged ? ErrandParams().NudgeProgress : 1.0f);
 
-		const float Chance = GetExposureChance(World, E);
+		const float Chance = bNudged ? 0.0f : GetExposureChance(World, E);
 		if (Chance > 0.0f && World.GetRandom(EXWRandom::Errands).FRandRange(0.0f, 100.0f) < Chance)
 		{
 			++E.Exposures;
@@ -436,7 +441,30 @@ void TickTurn(FXWWorld& World)
 
 void Serialize(FArchive& Ar, FXWErrands& Errands)
 {
-	Ar << Errands.List << Errands.NextId;
+	Ar << Errands.List << Errands.NextId << Errands.Nudged;
+}
+
+bool CanNudge(const FXWWorld& World, int32 Id)
+{
+	const FErrand* E = Find(World, Id);
+	const FErrandKindDef* Kind = E ? FindKind(E->Kind) : nullptr;
+	if (!E || !Kind || E->Status != EErrandStatus::Active) { return false; }
+	return !Kind->bWalks || Kind->bSecret || E->Kind == TEXT("Explore");   // 传教、出征：办没办成看走到没有，没有能拨的判定
+}
+
+void Nudge(FXWWorld& World, int32 Id)
+{
+	if (CanNudge(World, Id)) { World.Errands.Nudged.AddUnique(Id); }
+}
+
+bool IsNudged(const FXWWorld& World, int32 Id)
+{
+	return World.Errands.Nudged.Contains(Id);
+}
+
+bool ConsumeNudge(FXWWorld& World, int32 Id)
+{
+	return World.Errands.Nudged.Remove(Id) > 0;
 }
 
 const FRewardPoolRow* DrawReward(FXWWorld& World, const TArray<FName>& Tags, EErrandGrade Grade, TFunctionRef<bool(const FRewardPoolRow&)> Filter)

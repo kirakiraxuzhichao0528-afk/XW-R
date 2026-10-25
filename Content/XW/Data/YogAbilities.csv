@@ -1,0 +1,13 @@
+﻿# 犹格·索托斯的能力表（第一版落地 L5f，序列表骨架登记的小表；卡 COURT/王的精力与威望「主角的特殊能力」）。一种能力一行；显示名在文字表 YogAbilities.csv，键 Enum.EYogAbility.<Id>
+# Rank：主角到这一阶才开放（序列英文 Id）；Kind / Energy：花哪一类精力几点（0 = 不花）；Cooldown：冷却（回合，0 = 没有；一年 4 回合）
+# 主角受损：Terror 心境「恐惧」+（心气现算，跟着降）、Strain 劳累 +、Lifespan 折寿（年）；亲临的「被别的神注视」在 Params.csv 的 YogAbilities 段；Later：Yes = 第一版不做
+# 2026-10-25 用户定：心声免费；窥命不要了（整个删）；拨动命运只拨差事、神谕、探索的判定。数是占位
+Id,Rank,Kind,Energy,Cooldown,Terror,Strain,Lifespan,Later
+InnerVoice,Mortal,Divine,0,0,0,0,0,
+Rewind,Mortal,Divine,0,0,0,0,0,
+Panel,Believer,Divine,1,0,0,0,0,
+Omen,Believer,Divine,1,0,0,0,0,
+Retrospect,Priest,Divine,2,4,0,0,0,
+Presence,Priest,Divine,3,0,0,0,0,
+Fate,Bishop,Divine,3,12,20,20,0.5,
+Door,Angel,Divine,0,0,0,0,0,Yes

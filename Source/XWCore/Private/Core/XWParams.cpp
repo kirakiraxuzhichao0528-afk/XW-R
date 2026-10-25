@@ -64,6 +64,7 @@
 #include "World/Oracles.h"
 #include "World/Church.h"
 #include "World/Factions.h"
+#include "World/YogAbilities.h"
 
 namespace
 {
@@ -418,6 +419,13 @@ namespace
 		V.Field(TEXT("SiteConvertTurns"), P.SiteConvertTurns);
 	}
 
+	void Visit(FYogAbilityParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("PresenceRadius"), P.PresenceRadius);
+		V.Field(TEXT("PresenceGaze"), P.PresenceGaze);
+		V.Field(TEXT("RetrospectRadius"), P.RetrospectRadius);
+	}
+
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("FirstTurn"), P.FirstTurn);
@@ -483,6 +491,8 @@ namespace
 		V.Field(TEXT("ExposurePerMember"), P.ExposurePerMember);
 		V.Field(TEXT("ExposureLimit"), P.ExposureLimit);
 		V.Field(TEXT("EvalTurnsLeftShare"), P.EvalTurnsLeftShare);
+		V.Field(TEXT("NudgeProgress"), P.NudgeProgress);
+		V.Field(TEXT("NudgeDie"), P.NudgeDie);
 	}
 
 	void Visit(FHoldingsParams& P, FXWParamVisitor& V)
@@ -1175,6 +1185,7 @@ namespace
 			MakeEntry<FLifeStageParams>(TEXT("LifeStage")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
+			MakeEntry<FYogAbilityParams>(TEXT("YogAbilities")),
 			MakeEntry<FChurchParams>(TEXT("Church")),
 		};
 		return List;
@@ -1373,4 +1384,5 @@ XW_DEFINE_PARAMS(FPostsParams)
 XW_DEFINE_PARAMS(FLifeStageParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FOracleParams)
+XW_DEFINE_PARAMS(FYogAbilityParams)
 XW_DEFINE_PARAMS(FChurchParams)

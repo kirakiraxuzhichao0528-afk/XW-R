@@ -2468,6 +2468,272 @@ namespace XWScenario
 		return false;
 	}
 
+	/** 犹格·索托斯的能力的场景步骤（第一版落地 L5f）：放在独立函数里，RunStep 的 else-if 链太长 MSVC 会报嵌套过深。指令本身走 "Cmd" */
+	bool RunAbilityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (!Do.StartsWith(TEXT("Ability")) && !Check.StartsWith(TEXT("Ability"))) { return false; }
+		auto ErrandId = [&Run, &S]() { const float* Id = Run.Marks.Find(TEXT("#Errand") + S.GetStringField(TEXT("Errand"))); return Id ? (int32)*Id : INDEX_NONE; };
+		if (Do == TEXT("AbilitySecretErrand"))   // 暗中差事对着一个人：{"Do":"AbilitySecretErrand","Name":"监视","Kind":"Watch","Leader":"甲臣","Target":"乙王"}
+		{
+			FErrandOrder O;
+			O.Kind = FName(*S.GetStringField(TEXT("Kind")));
+			O.Leader = Run.Get(S.GetStringField(TEXT("Leader")));
+			O.Target = FNetNode::Of(Run.Get(S.GetStringField(TEXT("Target"))));
+			FString Why;
+			const int32 Id = XWErrands::Start(Run.World, O, &Why);
+			if (Id == INDEX_NONE) { Run.Fail(Index, TEXT("secret errand failed: ") + Why); return true; }
+			Run.Marks.Add(TEXT("#Errand") + S.GetStringField(TEXT("Name")), (float)Id);
+			return true;
+		}
+		if (Do == TEXT("AbilityChronicle"))   // 记一条说到 Who 的编年史（重要人物死去），下标记成 Mark：{"Do":"AbilityChronicle","Who":"乙王","Mark":"事"}
+		{
+			FChronicleEntry Entry;
+			Entry.Kind = EChronicleKind::NotableDied;
+			Entry.Person = Run.Get(Who);
+			if (const FPerson* P = Run.World.GetEntities().FindPerson(Entry.Person)) { Entry.Civ = P->Civilization; }
+			XWChronicle::Note(Run.World, MoveTemp(Entry), false);
+			Run.Marks.Add(TEXT("#Entry") + S.GetStringField(TEXT("Mark")), (float)(Run.World.GetChronicle().Num() - 1));
+			return true;
+		}
+		if (Do == TEXT("AbilityRetrospect") || Do == TEXT("AbilityFate"))   // 回望那一条 / 拨那一桩：{"Do":"AbilityFate","Who":"主角","Errand":"巡查","Expect":"Ok"}
+		{
+			FXWCommand C;
+			C.Verb = Do == TEXT("AbilityFate") ? ECommandVerb::YogFate : ECommandVerb::YogRetrospect;
+			C.Issuer = Run.Get(Who);
+			C.Source = ECommandSource::Scenario;
+			const float* Entry = Run.Marks.Find(TEXT("#Entry") + (S.HasField(TEXT("Mark")) ? S.GetStringField(TEXT("Mark")) : FString()));
+			C.Slot = C.Verb == ECommandVerb::YogFate ? ErrandId() : (Entry ? (int32)*Entry : INDEX_NONE);
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FCommandResult R = XWCommand::Issue(Run.World, C);
+			if (R.Code != Want) { Run.Fail(Index, FString::Printf(TEXT("%s expected %s, got %s (%s)"), *Do, *Want, *R.Code, *R.Text)); }
+			return true;
+		}
+		if (Do == TEXT("AbilityFateRatio"))   // 差事推两回合：拨过的那一回合的进度是下一回合的几倍：{"Do":"AbilityFateRatio","Errand":"巡查","Ratio":1.5}
+		{
+			const FErrand* E = XWErrands::Find(Run.World, ErrandId());
+			if (!E) { Run.Fail(Index, TEXT("no such errand")); return true; }
+			const int32 Id = E->Id;
+			const float P0 = E->Progress;
+			XWErrands::TickTurn(Run.World);
+			const float P1 = XWErrands::Find(Run.World, Id)->Progress;
+			XWErrands::TickTurn(Run.World);
+			const float P2 = XWErrands::Find(Run.World, Id)->Progress;
+			const float Got = P2 - P1 > 0.0f ? (P1 - P0) / (P2 - P1) : 0.0f;
+			if (!FMath::IsNearlyEqual(Got, (float)S.GetNumberField(TEXT("Ratio")), 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("nudged progress ratio expected %.2f, got %.2f (%.1f, %.1f, %.1f)"), S.GetNumberField(TEXT("Ratio")), Got, P0, P1, P2)); }
+			return true;
+		}
+		if (Check == TEXT("AbilityRevealed"))   // {"Check":"AbilityRevealed","Who":"乙民","Is":true}：这一回合他的一切都看得到（开了面板或在亲临那一片）
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (XWYogAbilities::IsRevealed(Run.World, Run.Get(Who)) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s revealed expected %d"), *Who, bWant ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("AbilitySees"))   // {"Check":"AbilitySees","Civ":2,"Tile":[40,25],"Is":true}：那一格这个文明此刻看得见
+		{
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilizationKnowledge* K = Run.CivList.IsValidIndex(C) ? Run.World.GetKnowledge(Run.CivList[C]) : nullptr;
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (!K || K->IsVisible(TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("tile visible expected %d"), bWant ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("AbilityOmen"))   // {"Check":"AbilityOmen","Who":"主角","Id":"Watch","Actor":"甲臣","Target":"甲恋","Chance":0}：预兆给的把握（容差 0.01）；Below / Above 只比大小
+		{
+			FXWCommand C;
+			C.Verb = ECommandVerb::IssueEdict;
+			C.Issuer = Run.Get(Who);
+			C.Source = ECommandSource::Scenario;
+			C.Id = FName(*S.GetStringField(TEXT("Id")));
+			FString Text;
+			if (S.TryGetStringField(TEXT("Actor"), Text)) { C.Actor = Run.Get(Text); }
+			if (S.TryGetStringField(TEXT("Target"), Text)) { C.Target = Run.Get(Text); }
+			S.TryGetNumberField(TEXT("Slot"), C.Slot);
+			const float Got = XWYogAbilities::GetOmenChance(Run.World, C);
+			double V = 0.0;
+			if (S.TryGetNumberField(TEXT("Chance"), V) && !FMath::IsNearlyEqual(Got, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("omen chance expected %.2f, got %.2f"), V, Got)); }
+			if (S.TryGetNumberField(TEXT("Below"), V) && Got >= (float)V) { Run.Fail(Index, FString::Printf(TEXT("omen chance expected below %.2f, got %.2f"), V, Got)); }
+			if (S.TryGetNumberField(TEXT("Above"), V) && Got <= (float)V) { Run.Fail(Index, FString::Printf(TEXT("omen chance expected above %.2f, got %.2f"), V, Got)); }
+			return true;
+		}
+		if (Check == TEXT("AbilityInner"))   // {"Check":"AbilityInner","Who":"甲臣","Has":true,"Love":"甲恋","Grudge":"乙王"}：心声里的「他心里」
+		{
+			FInnerView View;
+			const bool bHas = XWYogAbilities::GetInnerView(Run.World, Run.Get(Who), View);
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Has"), bWant);
+			if (bHas != bWant) { Run.Fail(Index, FString::Printf(TEXT("inner view expected %d"), bWant ? 1 : 0)); return true; }
+			FString Text;
+			if (S.TryGetStringField(TEXT("Love"), Text) && View.Love != Run.Get(Text)) { Run.Fail(Index, TEXT("hidden love expected ") + Text); }
+			if (S.TryGetStringField(TEXT("Grudge"), Text) && View.Grudge != Run.Get(Text)) { Run.Fail(Index, TEXT("grudge expected ") + Text); }
+			return true;
+		}
+		if (Check == TEXT("AbilityOracleInner"))   // {"Check":"AbilityOracleInner","Civ":2,"Has":true}：假神谕的心声和真神谕的不一样；心声关着没有
+		{
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			FOracleSeat Seat;
+			Seat.God = Run.CivList.IsValidIndex(C) ? Run.World.FindGodOf(Run.CivList[C]) : FGodHandle();
+			FOracleTask Real, Fake;
+			Real.First.Template = TEXT("Main.Guard");
+			Fake.First.Template = TEXT("Fake.Strike");
+			Fake.Source = EOracleSource::Fake;
+			const FString RealText = XWYogAbilities::GetOracleInner(Run.World, Seat, Real);
+			const FString FakeText = XWYogAbilities::GetOracleInner(Run.World, Seat, Fake);
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Has"), bWant);
+			if (bWant && (FakeText.IsEmpty() || RealText.IsEmpty() || FakeText == RealText)) { Run.Fail(Index, TEXT("fake oracle inner voice should differ from the real one")); }
+			if (!bWant && (!FakeText.IsEmpty() || !RealText.IsEmpty())) { Run.Fail(Index, TEXT("oracle inner voice should be empty when the inner voice is off")); }
+			return true;
+		}
+		if (Check == TEXT("AbilityRetrospect"))   // {"Check":"AbilityRetrospect","Mark":"事","Hands":["甲臣"]}：回望过、真相里有这些人
+		{
+			const float* Entry = Run.Marks.Find(TEXT("#Entry") + S.GetStringField(TEXT("Mark")));
+			FRetrospectView View;
+			if (!Entry || !XWYogAbilities::GetRetrospect(Run.World, (int32)*Entry, View)) { Run.Fail(Index, TEXT("no retrospect for that entry")); return true; }
+			const TArray<TSharedPtr<FJsonValue>>* Hands = nullptr;
+			if (S.TryGetArrayField(TEXT("Hands"), Hands))
+			{
+				for (const TSharedPtr<FJsonValue>& H : *Hands) { if (!View.Hands.Contains(Run.Get(H->AsString()))) { Run.Fail(Index, TEXT("retrospect should show ") + H->AsString()); } }
+			}
+			return true;
+		}
+		if (Check == TEXT("AbilityHero"))   // {"Check":"AbilityHero","Who":"主角","StrainAtLeast":20,"LifespanLost":0.5}：主角受的损
+		{
+			const FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
+			if (!P) { Run.Fail(Index, TEXT("no hero")); return true; }
+			double V = 0.0;
+			if (S.TryGetNumberField(TEXT("StrainAtLeast"), V) && P->Strain < (float)V) { Run.Fail(Index, FString::Printf(TEXT("strain expected at least %.1f, got %.1f"), V, P->Strain)); }
+			if (S.TryGetNumberField(TEXT("LifespanLost"), V) && !FMath::IsNearlyEqual(P->LifespanLost, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("lifespan lost expected %.2f, got %.2f"), V, P->LifespanLost)); }
+			return true;
+		}
+		return false;
+	}
+
+	/** 剧情（第一版落地 L8a）：讲故事者、选角读关系网络、标签、结局与本朝史、经历；放在独立函数里，RunStep 的 else-if 链太长 MSVC 会报嵌套过深 */
+	bool RunStoryStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		const bool bMine = (Do.StartsWith(TEXT("Story")) && Do != TEXT("StoryOpinion")) || Check.StartsWith(TEXT("Story")) || Check == TEXT("Experience") || Check == TEXT("ReignHistory");
+		if (!bMine) { return false; }
+		const int32 C = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
+		const FCivilizationHandle Civ = Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle();
+		auto IsFragment = [](const FStoryRecord& R) { const FStoryDef* D = XWStory::FindStory(R.Id); return D && D->Layer == EStoryLayer::Fragment; };
+		if (Do == TEXT("StoryResolve"))   // {"Do":"StoryResolve","TurnStart":false}
+		{
+			bool bStart = false;
+			S.TryGetBoolField(TEXT("TurnStart"), bStart);
+			XWStoryEngine::Resolve(Run.World, bStart);
+			return true;
+		}
+		if (Do == TEXT("StoryPick"))
+		{
+			// 报几个触发再结算，看讲故事者挑了什么：{"Do":"StoryPick","Civ":1,"Triggers":[{"Trigger":"Event.Married","Who":"甲","Other":"乙"}],"Count":1,"Has":["Frag.X"],"Not":["Frag.Y"]}
+			// 挑中的碎片的张力要和讲故事者这时要的方向一致（要加压时不能是负的，要放松时不能是正的）
+			const int32 Want = XWStoryEngine::GetWantedDirection(Run.World, Civ);
+			const int32 Before = Run.World.StoryState.Records.Num();
+			const TArray<TSharedPtr<FJsonValue>>* Triggers = nullptr;
+			if (S.TryGetArrayField(TEXT("Triggers"), Triggers))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *Triggers)
+				{
+					const TSharedPtr<FJsonObject>& T = V->AsObject();
+					FString W, O;
+					T->TryGetStringField(TEXT("Who"), W);
+					T->TryGetStringField(TEXT("Other"), O);
+					XWStoryEngine::Note(Run.World, T->GetStringField(TEXT("Trigger")), Run.Get(W), Run.Get(O));
+				}
+			}
+			XWStoryEngine::Resolve(Run.World, false);
+			int32 New = 0;
+			for (int32 I = Before; I < Run.World.StoryState.Records.Num(); ++I)
+			{
+				const FStoryRecord& R = Run.World.StoryState.Records[I];
+				if (!IsFragment(R) || R.Civ != Civ) { continue; }
+				++New;
+				if ((Want > 0 && R.Tension < 0) || (Want < 0 && R.Tension > 0)) { Run.Fail(Index, FString::Printf(TEXT("storyteller wanted %d but %s has tension %d"), Want, *R.Id, R.Tension)); }
+			}
+			int32 Count = 0;
+			if (S.TryGetNumberField(TEXT("Count"), Count) && New != Count) { Run.Fail(Index, FString::Printf(TEXT("fragments expected %d, got %d"), Count, New)); }
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (S.TryGetArrayField(TEXT("Has"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { if (!XWStoryEngine::FindRecord(Run.World, V->AsString())) { Run.Fail(Index, V->AsString() + TEXT(" expected to happen")); } } }
+			if (S.TryGetArrayField(TEXT("Not"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { if (XWStoryEngine::FindRecord(Run.World, V->AsString())) { Run.Fail(Index, V->AsString() + TEXT(" expected not to happen")); } } }
+			return true;
+		}
+		if (Check == TEXT("StoryWant"))   // {"Check":"StoryWant","Civ":1,"Is":1}：讲故事者这时要加压（1）、放松（-1）还是不偏（0）
+		{
+			const int32 Got = XWStoryEngine::GetWantedDirection(Run.World, Civ);
+			if (Got != (int32)S.GetNumberField(TEXT("Is"))) { Run.Fail(Index, FString::Printf(TEXT("storyteller direction expected %d, got %d (tension %.1f, target %.1f)"), (int32)S.GetNumberField(TEXT("Is")), Got, XWStoryEngine::GetTension(Run.World, Civ), XWStoryEngine::GetTargetTension(Run.World, Civ))); }
+			return true;
+		}
+		if (Check == TEXT("StoryHappened"))   // {"Check":"StoryHappened","Id":"Ending.Overwork","Is":true}
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			const FString Id = S.GetStringField(TEXT("Id"));
+			if ((XWStoryEngine::FindRecord(Run.World, Id) != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s expected %s"), *Id, bWant ? TEXT("to have happened") : TEXT("not to have happened"))); }
+			return true;
+		}
+		if (Check == TEXT("StoryPerTurn"))   // {"Check":"StoryPerTurn","Civ":1,"Max":1}：这个文明每回合的碎片不超过几段
+		{
+			TMap<int32, int32> PerTurn;
+			for (const FStoryRecord& R : Run.World.StoryState.Records) { if (IsFragment(R) && R.Civ == Civ) { ++PerTurn.FindOrAdd(R.Turn); } }
+			for (const TPair<int32, int32>& P : PerTurn) { if (P.Value > (int32)S.GetNumberField(TEXT("Max"))) { Run.Fail(Index, FString::Printf(TEXT("turn %d had %d fragments"), P.Key, P.Value)); } }
+			return true;
+		}
+		if (Check == TEXT("StoryRole"))
+		{
+			// 这几个人演这几个角色时，这个角色位的条件成不成立：{"Check":"StoryRole","Id":"Frag.GuanBao","Role":"Friend","Roles":{"Hero":"甲","Friend":"乙"},"Is":true}
+			const FStoryDef* Story = XWStory::FindStory(S.GetStringField(TEXT("Id")));
+			const FStoryRole* Role = Story ? Story->FindRole(S.GetStringField(TEXT("Role"))) : nullptr;
+			if (!Role) { Run.Fail(Index, TEXT("no such story or role")); return true; }
+			FStoryBinding Binding;
+			Binding.MainRole = Story->Roles[0].Name;
+			const TSharedPtr<FJsonObject>* Roles = nullptr;
+			if (S.TryGetObjectField(TEXT("Roles"), Roles)) { for (const TPair<FString, TSharedPtr<FJsonValue>>& R : (*Roles)->Values) { Binding.Roles.Add(R.Key, Run.Get(R.Value->AsString())); } }
+			TArray<FString> Trace;
+			const bool bGot = XWStory::Evaluate(Run.World, Role->Condition, Binding, &Trace) == EStoryTruth::True;
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("role %s expected %d: %s"), *Role->Name, bWant ? 1 : 0, *FString::Join(Trace, TEXT(" | ")))); }
+			return true;
+		}
+		if (Do == TEXT("StoryChoose"))   // 玩家走完一段等他选的剧情：{"Do":"StoryChoose","Civ":1,"Id":"Prologue.FirstHeart","Path":[1,1]}
+		{
+			TArray<int32> Path;
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (S.TryGetArrayField(TEXT("Path"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { Path.Add((int32)V->AsNumber()); } }
+			const EStoryChoiceResult Got = XWStoryEngine::Choose(Run.World, Civ, S.GetStringField(TEXT("Id")), Path);
+			if (Got != EStoryChoiceResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("story choice refused: %s"), GetStoryChoiceResultName(Got))); }
+			return true;
+		}
+		if (Check == TEXT("StoryTag"))   // {"Check":"StoryTag","Who":"主角","Tag":"Lean.Curious","Has":true}
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Has"), bWant);
+			if (XWStoryEngine::HasTag(Run.World, Run.Get(Who), FName(*S.GetStringField(TEXT("Tag")))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s tag %s expected %d"), *Who, *S.GetStringField(TEXT("Tag")), bWant ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("Experience"))   // 经历（N18 并进人际事件表后读数不变）：{"Check":"Experience","Who":"主角","Id":"FoundedCity","Count":1}
+		{
+			const FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
+			const FExperienceTotal* T = P ? P->Experiences.FindTotal(FName(*S.GetStringField(TEXT("Id")))) : nullptr;
+			const int32 Got = T ? T->Count : 0;
+			if (Got != (int32)S.GetNumberField(TEXT("Count"))) { Run.Fail(Index, FString::Printf(TEXT("%s experience %s expected %d, got %d"), *Who, *S.GetStringField(TEXT("Id")), (int32)S.GetNumberField(TEXT("Count")), Got)); }
+			return true;
+		}
+		if (Check == TEXT("ReignHistory"))   // 主角死后拼好的本朝史：{"Check":"ReignHistory","Cause":"Overwork","AtLeast":4}
+		{
+			FString Cause;
+			if (S.TryGetStringField(TEXT("Cause"), Cause) && Run.World.StoryState.EndingCause != FName(*Cause)) { Run.Fail(Index, FString::Printf(TEXT("ending cause expected %s, got %s"), *Cause, *Run.World.StoryState.EndingCause.ToString())); }
+			int32 AtLeast = 1;
+			S.TryGetNumberField(TEXT("AtLeast"), AtLeast);
+			if (Run.World.StoryState.ReignHistory.Num() < AtLeast) { Run.Fail(Index, FString::Printf(TEXT("reign history expected at least %d paragraphs, got %d"), AtLeast, Run.World.StoryState.ReignHistory.Num())); }
+			for (const FString& P : Run.World.StoryState.ReignHistory) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] reign history: %s"), *P); }
+			return true;
+		}
+		return false;
+	}
+
 	void RunStep(FRun& Run, int32 Index, const FJsonObject& S)
 	{
 		FString Do, Check;
@@ -2487,6 +2753,7 @@ namespace XWScenario
 		if (RunDisasterStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunRomanceStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunPactStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunAbilityStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{

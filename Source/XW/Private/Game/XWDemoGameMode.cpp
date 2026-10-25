@@ -30,6 +30,7 @@
 #include "Render/XWMapRenderer.h"
 #include "Render/XWRenderParamTable.h"
 #include "Core/XWText.h"
+#include "World/YogAbilities.h"
 
 AXWDemoGameMode::AXWDemoGameMode()
 {
@@ -519,7 +520,10 @@ bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
 	if (!FFileHelper::LoadFileToStringArray(LogLines, *SourceLogPath)) { OutError = TEXT("Cannot read command log: ") + SourceLogPath; return false; }
 	FFileHelper::LoadFileToStringArray(ReplayLines, *FPaths::ChangeExtension(SourceLogPath, TEXT("replay.jsonl")));   // 没有 = 每回合都是空的
 
-	if (!LoadGameFrom(SavePath)) { OutError = TEXT("Load failed: ") + SavePath; return false; }
+	bReplayLoading = true;
+	const bool bLoaded = LoadGameFrom(SavePath);
+	bReplayLoading = false;
+	if (!bLoaded) { OutError = TEXT("Load failed: ") + SavePath; return false; }
 	const int32 SaveTurn = World->GetCurrentTurn();
 
 	ReplaySkips.Reset();
@@ -780,6 +784,7 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 
 	ModelTurn.Cancel();   // 读档：路上的大模型回复作废（g5c）
 	QueuedTurns = 0;
+	const bool bRewind = World.IsValid() && !bReplayLoading;   // 一局进行中读档 = 回溯（L5f）；开局「继续」、重放不算
 	World = MoveTemp(Loaded);
 	ChronicleNotified = World->GetChronicle().Num();   // 读档：存档里的旧事不再弹（C2）
 	BeginCommandLogFile(RunningConfig.MapGen.Seed);   // 读档：日志不进存档，从这里另起一个文件
@@ -822,6 +827,8 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 	RefreshView();
 
 	FocusCameraOnMap();
+
+	if (bRewind) { XWYogAbilities::NoteRewind(*World, FString::Printf(TEXT("Seed%d"), (int32)RunningConfig.MapGen.Seed)); }   // 回溯次数记在世界外；第一次回溯调剧情钩子
 
 	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Load complete: turn %d | rebuild context and render %.0f ms"),
 		World->GetCurrentTurn(), (FPlatformTime::Seconds() - T0) * 1000.0);

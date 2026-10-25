@@ -454,6 +454,8 @@ Errands,ExposureBase,5,差事：暗中的差事每回合败露的基础几率，
 Errands,ExposurePerMember,0.5,差事：每多一个知情的队员，败露几率 ×（1 + 这个数）（占位）
 Errands,ExposureLimit,3,差事：败露满这么多次就失败（照 CK3 密谋败露累计失败，占位）
 Errands,EvalTurnsLeftShare,0.3,差事：剩下的期限占总期限至少这么多，评价才加这一档（占位）
+Errands,NudgeProgress,1.5,差事：拨动命运（第一版落地 L5f）——自己涨进度的差事下一回合进度 × 这个数（推一档，占位）
+Errands,NudgeDie,4,差事：拨动命运——探索的下一掷骰子 + 这个数（推一档，占位）
 Documents,KeepYears,5,文书：留几年，更早的删掉；钉住的（挂在进行中的奏章、对话上的）留着（第一版落地 L1c，2026-10-24 用户定，占位）
 Personality,DominantBase,80,随机造人时主导功能的基准分（0~100，重做落地 0a，2026-10-17）
 Personality,AuxiliaryBase,65,辅助功能的基准分
@@ -622,6 +624,9 @@ Oracle,OfferCityFear,5,献上一个人：同城的人对王畏惧 +
 Oracle,OfferBelieverRespect,3,献上一个人：信这位神的本国人对王尊敬 +
 Oracle,OfferOtherResentment,5,献上一个人：信别的神的本国人对王怨恨 +
 Oracle,OfferWillingResentment,10,献上心甘情愿的人：在乎他的人对王怨恨 +（不心甘情愿的照关系事件表「献祭」）
+YogAbilities,PresenceRadius,3,犹格·索托斯的能力：亲临那一片的半径（格；第一版落地 L5f，占位）
+YogAbilities,PresenceGaze,10,犹格·索托斯的能力：亲临时那一片主流信仰的神（不是本国的神）对主角的注视度 +（占位）
+YogAbilities,RetrospectRadius,2,犹格·索托斯的能力：回望时事发那一格几格内的暗中差事算「在场」（占位）
 Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）
 Church,AffinityThreshold,30,教义倾向分过这条线才算倾向（5j 用户定）
 Church,SwitchMargin,15,已在派里的人，别的教义的倾向高出这么多才改投（5j 用户定）

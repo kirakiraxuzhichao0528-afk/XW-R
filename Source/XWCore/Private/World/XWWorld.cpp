@@ -56,6 +56,7 @@
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
 #include "Core/XWText.h"
+#include "World/YogAbilities.h"
 
 FXWWorld::FXWWorld()
 {
@@ -1631,6 +1632,21 @@ void FXWWorld::GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) c
 	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
 	FKnowledgeSystem::ComputeVisibleTiles(
 		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities, &Sight);
+	XWYogAbilities::AddPresenceSight(*this, Civ, OutTiles);   // 亲临：这一回合那一片全开（L5f）
+}
+
+/** 亲临（L5f）：主角的文明这一回合多看一片，照常刷一遍后再把那一片并进去 */
+static void RefreshPresenceSight(const FXWWorld& World, FKnowledgeSystem& Knowledge, const FMapOccupancy& Occupancy, FCivilizationHandle Civ, int32 Turn)
+{
+	TSet<int32> Extra;
+	XWYogAbilities::AddPresenceSight(World, Civ, Extra);
+	FCivilizationKnowledge* K = Extra.Num() > 0 ? Knowledge.Find(Civ) : nullptr;
+	if (!K) { return; }
+	TSet<int32> Tiles;
+	World.GetVisibleTiles(Civ, Tiles);
+	K->RefreshFromVisibility(Tiles, World.GetMap(), World.GetEntities(), Occupancy, Turn);
+}
+
 }
 
 void FXWWorld::RefreshKnowledge(FCivilizationHandle Civ)
@@ -1638,6 +1654,7 @@ void FXWWorld::RefreshKnowledge(FCivilizationHandle Civ)
 	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
 	Knowledge.RefreshCivilization(Civ, Entities, GetMap(), Occupancy, GetGrid(),
 		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight);
+	RefreshPresenceSight(*this, Knowledge, Occupancy, Civ, TurnManager.GetCurrentTurn());
 }
 
 void FXWWorld::RefreshAllKnowledge()
@@ -1645,6 +1662,7 @@ void FXWWorld::RefreshAllKnowledge()
 	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this);
 	Knowledge.RefreshAll(Entities, GetMap(), Occupancy, GetGrid(),
 		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight);
+	if (const FPerson* Hero = Entities.FindPerson(GetProtagonist())) { RefreshPresenceSight(*this, Knowledge, Occupancy, Hero->Civilization, TurnManager.GetCurrentTurn()); }
 }
 
 // ---------------------------------------------------------------------------
@@ -2513,6 +2531,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWRules::TickDelegatedRescripts(*this);   // 代批的人批他那几组奏章（L3c-7）
 	XWMemorials::TickTurn(*this);   // 奏章：外交来书、留中失望、过期、学者献策（L3c）
 	XWAuthority::TickTurn(*this);   // 王：劳累与累死、精力补满、名分初值、传颂点数入账（第一版落地 L3a）
+	XWYogAbilities::TickTurn(*this);   // 犹格·索托斯的能力：这一回合的面板、预兆、亲临清掉（第一版落地 L5f）
 
 	// ⑦ 🗑️ **「每回合恢复理性」这一步已摘除**（2026-09-19 语义反转）。
 	//

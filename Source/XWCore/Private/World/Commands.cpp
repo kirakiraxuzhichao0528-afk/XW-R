@@ -63,6 +63,7 @@
 #include "World/Edicts.h"
 #include "World/Policies.h"
 #include "World/Memorials.h"
+#include "World/YogAbilities.h"
 #include "Core/XWText.h"
 
 /** 英文 Id（日语版 T-1e）：指令日志 JSON、场景里写它 */
@@ -200,6 +201,12 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::RevokePolicy:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RevokePolicy"));
 	case ECommandVerb::NameHeir:            return XWText::Ptr(TEXT("Enum.ECommandVerb.NameHeir"));
 	case ECommandVerb::ChooseOracle:        return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseOracle"));
+	case ECommandVerb::SetInnerVoice:       return XWText::Ptr(TEXT("Enum.ECommandVerb.SetInnerVoice"));
+	case ECommandVerb::YogPanel:            return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPanel"));
+	case ECommandVerb::YogOmen:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmen"));
+	case ECommandVerb::YogRetrospect:       return XWText::Ptr(TEXT("Enum.ECommandVerb.YogRetrospect"));
+	case ECommandVerb::YogPresence:         return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPresence"));
+	case ECommandVerb::YogFate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogFate"));
 	default:                                return TEXT("?");
 	}
 }
@@ -290,6 +297,12 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::RevokePolicy: return TEXT("RevokePolicy");
 	case ECommandVerb::NameHeir: return TEXT("NameHeir");
 	case ECommandVerb::ChooseOracle: return TEXT("ChooseOracle");
+	case ECommandVerb::SetInnerVoice: return TEXT("SetInnerVoice");
+	case ECommandVerb::YogPanel: return TEXT("YogPanel");
+	case ECommandVerb::YogOmen: return TEXT("YogOmen");
+	case ECommandVerb::YogRetrospect: return TEXT("YogRetrospect");
+	case ECommandVerb::YogPresence: return TEXT("YogPresence");
+	case ECommandVerb::YogFate: return TEXT("YogFate");
 	default: return TEXT("?");
 	}
 }
@@ -718,6 +731,8 @@ namespace
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
 		case ECommandVerb::ChooseOracle: return XWOracles::CheckChoose(World, C);   // 领受神谕（L5b）
+		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogOmen: case ECommandVerb::YogRetrospect: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
+			return XWYogAbilities::Check(World, C);   // 犹格·索托斯的能力（L5f）：只有主角、按序列开放、冷却
 		case ECommandVerb::Gift: return FromGift(XWTastes::CanGive(World, A, C.Target, C.Id, C.Item));   // 送礼（补完 C3b-1）
 		case ECommandVerb::Standby:   // 待命（A-7c）
 		{
@@ -981,6 +996,8 @@ namespace
 			return Ok();
 		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
 		case ECommandVerb::ChooseOracle: return XWOracles::Choose(World, C);
+		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogOmen: case ECommandVerb::YogRetrospect: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
+			return XWYogAbilities::Execute(World, C);
 		case ECommandVerb::Gift: return FromGift(XWTastes::Give(World, A, C.Target, C.Id, C.Item));
 		case ECommandVerb::CityPass:
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));

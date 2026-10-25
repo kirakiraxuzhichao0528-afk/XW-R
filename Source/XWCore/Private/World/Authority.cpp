@@ -313,6 +313,10 @@ namespace { TArray<FEnergyKindLookup>& EnergyKindLookups() { static TArray<FEner
 
 void AddEnergyKindLookup(FEnergyKindLookup Lookup) { EnergyKindLookups().Add(Lookup); }
 
+namespace { TArray<FEnergyCostLookup>& EnergyCostLookups() { static TArray<FEnergyCostLookup> List; return List; } }
+
+void AddEnergyCostLookup(FEnergyCostLookup Lookup) { EnergyCostLookups().Add(Lookup); }
+
 int32 GetMax(const FXWWorld& World, EEnergyKind Kind)
 {
 	const FPerson* P = Protagonist(World);
@@ -339,6 +343,7 @@ int32 GetLeft(const FXWWorld& World, EEnergyKind Kind)
 
 bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount)
 {
+	for (FEnergyCostLookup Lookup : EnergyCostLookups()) { if (Lookup && Lookup(World, Command, OutKind, OutAmount)) { return true; } }   // 犹格·索托斯的能力（L5f，能力表登记）
 	const FEnergyCostDef* D = Command.Verb == ECommandVerb::IssueEdict ? (Costs(), EdictCostStorage().Find(Command.Id)) : Costs().Find(Command.Verb);
 	if (!D) { return false; }
 	if (Command.Verb == ECommandVerb::Gift && Command.Id.IsNone()) { return false; }   // 送礼只有王从国库拿（Id 填奇珍）才花；送自己身上带的不花
