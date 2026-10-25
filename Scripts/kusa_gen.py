@@ -1,6 +1,6 @@
 """KusArt 生图工具：按批次单调 B2B API 出图、下载、拼缩略图。
 
-流程与目录见 DevDocs/4-Engineering/生图工作流.md，步骤总表在 DevDocs/5-Flow/Plans/美术生图工作流.md。
+流程与目录见 DevDocs/4-Engineering/生图工作流.md，步骤总表在 DevDocs/5-Flow/Plans/_Done/美术生图工作流.md。
 
 Usage:
   py -3 Scripts/kusa_gen.py styles                     拉 Kusa-Easy 风格目录、补下预览图、重拼目录图

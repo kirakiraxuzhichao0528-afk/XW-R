@@ -1,4 +1,4 @@
-// three.js 搭低模的共用工具（计划 DevDocs/5-Flow/Plans/低模地图美术.md M-1；规矩见美术总纲 A0-03、A1-02、A2-05）。
+// three.js 搭低模的共用工具（计划 DevDocs/5-Flow/Plans/_Done/低模地图美术.md M-1；规矩见美术总纲 A0-03、A1-02、A2-05）。
 //
 // | 约定 | 说明 |
 // | --- | --- |

@@ -6,7 +6,7 @@ Run:
 Prerequisite:
   py -3 Scripts/parse_unity_monsters.py   (writes RawAssets/2DMinimal-EnemyMonster_parsed/)
 
-Produces, under /Game/XW/Monsters2D (plan DevDocs/5-Flow/Plans/低模地图美术.md M-4a):
+Produces, under /Game/XW/Monsters2D (plan DevDocs/5-Flow/Plans/_Done/低模地图美术.md M-4a):
   Textures/<Species>/<Variant>/T_Mon_*     836 Texture2D
   Sprites/<Species>/<Variant>/SPR_Mon_*    one PaperSprite each
   Rigs/<Species>/DA_Mon_<Variant>          100 UXWCM2DRigAsset, every node's DefaultSprite filled

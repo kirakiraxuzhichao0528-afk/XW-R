@@ -1,4 +1,4 @@
-"""导入 three.js 搭的模型（计划 DevDocs/5-Flow/Plans/低模地图美术.md 起；2026-10-25 地图美术重做 R-8 加动画标记材质；模型由 Scripts/three/build_models.mjs 导出）。
+"""导入 three.js 搭的模型（计划 DevDocs/5-Flow/Plans/_Done/低模地图美术.md 起；2026-10-25 地图美术重做 R-8 加动画标记材质；模型由 Scripts/three/build_models.mjs 导出）。
 
 Source: ArtGen/three/*.glb
 Dest:   /Game/XW/Prim/Meshes/<名字> · /Game/XW/Prim/Materials/M_XWPrimVC

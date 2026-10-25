@@ -17,7 +17,7 @@ Writes RawAssets/2DMinimal-EnemyMonster_parsed/:
                   anims.json (parse_unity_cm_anims.py)
   sprites.json    every PNG the rigs use: source file + UE texture / sprite path
 
-Plan: DevDocs/5-Flow/Plans/低模地图美术.md M-4a.
+Plan: DevDocs/5-Flow/Plans/_Done/低模地图美术.md M-4a.
 
 Same coordinate mapping as the paper doll: Unity XY -> UE XZ, 100 uu per Unity
 unit, Unity's rotation about Z becomes a Pitch about UE's Y, and sortingOrder x

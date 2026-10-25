@@ -1,6 +1,6 @@
 """部件化：素体模板、原位生成后的差分抠图、按层序叠图。
 
-流程见 DevDocs/4-Engineering/生图工作流.md「部件化」，步骤在 DevDocs/5-Flow/Plans/美术生图工作流.md（P-x）。
+流程见 DevDocs/4-Engineering/生图工作流.md「部件化」，步骤在 DevDocs/5-Flow/Plans/_Done/美术生图工作流.md（P-x）。
 
 Usage:
   py -3 Scripts/part_extract.py template <素体.png> <模板目录> [--size 832x1248]
