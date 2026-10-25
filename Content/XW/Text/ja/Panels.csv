@@ -677,3 +677,21 @@ PersonPanel.GiftOption,{Name} · {Tag} · 好意 {Affection}
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完璧ならここから一つ引く：{Pool}
 CraftPanel.AffixPool3,神話ならさらにここから一つ引く：{Pool}
+DiploPanel.Pacts,盟約：{Items}
+DiploPanel.PactAlly,同盟
+DiploPanel.PactOurVassal,我が藩属
+DiploPanel.PactOurSuzerain,我が宗主
+DiploPanel.PactEmbargo,禁輸中
+DiploPanel.PactMarket,互市中
+DiploPanel.PactLoan,我らに {Gold} 金の借り
+DiploPanel.PactPressure,圧力（{Demand}）：{Stage}
+Pressure.Demand.City,割譲
+Pressure.Demand.Gold,金貨
+Pressure.Demand.Policy,国策の撤回
+Pressure.Demand.Vassal,臣従
+Pressure.Demand.OpenBorders,国境開放
+Pressure.Demand.NoPreach,布教の停止
+Pressure.Demand.Throne,王位
+Pressure.Stage.0,提示
+Pressure.Stage.1,抱き込み
+Pressure.Stage.2,最後通牒

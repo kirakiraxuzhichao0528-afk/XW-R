@@ -30,6 +30,7 @@ const TCHAR* GetTradeResultName(ETradeResult Result)
 	case ETradeResult::Unreachable:     return XWText::Ptr(TEXT("Enum.ETradeResult.Unreachable"));
 	case ETradeResult::Guarded:         return XWText::Ptr(TEXT("Enum.ETradeResult.Guarded"));
 	case ETradeResult::Closed:          return XWText::Ptr(TEXT("Enum.ETradeResult.Closed"));
+	case ETradeResult::Embargoed:       return XWText::Ptr(TEXT("Enum.ETradeResult.Embargoed"));
 	default:                            return XWText::Ptr(TEXT("Enum.ETradeResult.Default"));
 	}
 }
@@ -38,8 +39,19 @@ namespace XWTrade
 {
 
 static FRouteBlock GRouteBlock = nullptr;
+static FRoutePairGold GRoutePairGold = nullptr;
+static FRoutePairBlock GRoutePairBlock = nullptr;
 
 void SetRouteBlock(FRouteBlock Block) { GRouteBlock = Block; }
+void SetRoutePairHooks(FRoutePairGold Gold, FRoutePairBlock Block) { GRoutePairGold = Gold; GRoutePairBlock = Block; }
+
+/** 禁运（L7a）：两国之间开不了、在跑的断 */
+static bool IsPairBlocked(const FXWWorld& World, FCityHandle A, FCityHandle B)
+{
+	const FCity* CA = World.GetCities().Find(A);
+	const FCity* CB = World.GetCities().Find(B);
+	return GRoutePairBlock && CA && CB && GRoutePairBlock(World, CA->Civilization, CB->Civilization);
+}
 
 /** 闭城（L7c）：两头有一头停 */
 static bool IsBlocked(const FXWWorld& World, FCityHandle A, FCityHandle B)
@@ -86,6 +98,11 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	if (IsBlocked(World, From, To))
 	{
 		return ETradeResult::Closed;
+	}
+
+	if (IsPairBlocked(World, From, To))
+	{
+		return ETradeResult::Embargoed;
 	}
 
 	// ⚠️ 与采集同一套：能不能经商是**文明级的解锁**，不是"这个人会不会"
@@ -299,7 +316,8 @@ float GetRouteGold(const FXWWorld& World, FCityHandle HomeHandle, FCityHandle Ta
 	return FMath::Max(0.0f, 1.0f + Percent / 100.0f) * (World.TradeParams.GoldPerTurn * Multiplier
 		+ XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRouteGold"), 0.0f)   // 效果骨架：熟手商人（3d-6）、教义 · 顺风（5c）
 		+ (Home->Civilization != Target->Civilization && XWLandmarks::AnyTileHas(World.GetMap(), Home->OwnedTiles, ELandmarkEffect::TradeRouteGold)
-			? World.LandmarkParams.TradeRouteGold : 0.0f));   // 神迹 · 泪湖 / 金骸城：通往别国的商路（ER-4-5c）
+			? World.LandmarkParams.TradeRouteGold : 0.0f)   // 神迹 · 泪湖 / 金骸城：通往别国的商路（ER-4-5c）
+		+ (GRoutePairGold ? GRoutePairGold(World, HomeHandle, TargetHandle) : 0.0f));   // 互市（L7a）
 }
 
 int32 TickTradeRoutes(FXWWorld& World)
@@ -333,6 +351,12 @@ int32 TickTradeRoutes(FXWWorld& World)
 		if (IsBlocked(World, Route.HomeCity, Route.TargetCity))
 		{
 			continue;   // 闭城（L7c）：商人原地等，不算走了几回合
+		}
+
+		if (IsPairBlocked(World, Route.HomeCity, Route.TargetCity))
+		{
+			Dead.Add(Index);   // 禁运（L7a）：商路断
+			continue;
 		}
 
 		switch (Route.State)

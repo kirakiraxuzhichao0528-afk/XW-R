@@ -123,15 +123,14 @@ void XWDealTable::RemoveAt(FXWDealTableState& State, bool bMine, int32 Index)
 
 bool XWDealTable::LoadIncoming(const FXWWorld& World, FCivilizationHandle Viewer, FCivilizationHandle Partner, FXWDealTableState& State)
 {
-	const FCivilization* Them = World.GetEntities().FindCivilization(Partner);
-	const FDealOffer* Offer = Them ? Them->DealOffers.Find(Viewer) : nullptr;
-	if (!Offer) { return false; }
+	FDealOffer Offer;   // 提议是文书（L7a-1）
+	if (!XWDiplomacy::FindDealOffer(World, Partner, Viewer, Offer)) { return false; }
 	State = FXWDealTableState();
 	State.Partner = Partner;
 	State.bIncoming = true;
-	State.bDemand = Offer->bDemand;
-	State.Gives = Offer->Wants;   // 它要的 = 我们给
-	State.Wants = Offer->Gives;   // 它给的 = 我们要
+	State.bDemand = Offer.bDemand;
+	State.Gives = Offer.Wants;   // 它要的 = 我们给
+	State.Wants = Offer.Gives;   // 它给的 = 我们要
 	return true;
 }
 

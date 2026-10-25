@@ -891,6 +891,18 @@
 				},
 				{
 					"type": "Edict",
+					"id": "Embargo"
+				},
+				{
+					"type": "Edict",
+					"id": "Loan"
+				},
+				{
+					"type": "Edict",
+					"id": "Aid"
+				},
+				{
+					"type": "Edict",
 					"id": "Envoy"
 				},
 				{
@@ -928,6 +940,26 @@
 				{
 					"type": "Edict",
 					"id": "Alliance"
+				},
+				{
+					"type": "Edict",
+					"id": "BreakAlliance"
+				},
+				{
+					"type": "Edict",
+					"id": "AidAlly"
+				},
+				{
+					"type": "Edict",
+					"id": "RefuseAlly"
+				},
+				{
+					"type": "Edict",
+					"id": "Vassalize"
+				},
+				{
+					"type": "Edict",
+					"id": "ReleaseVassal"
 				},
 				{
 					"type": "Edict",
@@ -989,6 +1021,14 @@
 				{
 					"type": "Edict",
 					"id": "Pressure"
+				},
+				{
+					"type": "Edict",
+					"id": "PressureRecruit"
+				},
+				{
+					"type": "Edict",
+					"id": "PressureYield"
 				}
 			]
 		},

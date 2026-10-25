@@ -36,6 +36,13 @@ enum class EOpinionSource : uint8
 	GiftedUs,        // 送过礼给我的头（补完 C3b-1）
 	Slandered,       // 散布谣言抹黑它（敕令「散布谣言」，第一版落地 L3b-6）：认识它的国家记在它身上
 	PlotExposed,     // 对我搞的阴谋败露了（敕令密谕泄露，L3b-6）
+	BetrayedAlliance, // 背盟（召集不来，L7a-2）
+	MarriageTie,     // 联姻（L7a-4）
+	Aided,           // 援助过我（L7a-5）
+	Taught,          // 传授过我（L7a-5）
+	Embargoed,       // 对我禁运（L7a-5）
+	LoanUnpaid,      // 欠我的债不还（L7a-5）
+	Bloodline,       // 联姻血脉坐了王位（L7a-4）
 
 	AtWar,           // 正在交战
 	Delegation,      // 在我这里有代表团

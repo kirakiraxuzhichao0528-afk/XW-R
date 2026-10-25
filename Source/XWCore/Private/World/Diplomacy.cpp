@@ -7,9 +7,11 @@
 #include "World/EquipmentTypes.h"
 #include "World/Tastes.h"
 #include "Core/XWParams.h"
+#include "Core/XWData.h"
 #include "World/Interests.h"
 #include "World/Relations.h"
 #include "World/Network.h"
+#include "World/Documents.h"
 #include "World/WorldEvents.h"
 
 #include "Entity/CityRegistry.h"
@@ -104,6 +106,8 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	case EDiploOrderResult::FaithTooLow:     return TEXT("FaithTooLow");
 	case EDiploOrderResult::NotExplored:     return TEXT("NotExplored");
 	case EDiploOrderResult::NoGold:          return TEXT("NoGold");
+	case EDiploOrderResult::Allied:          return TEXT("Allied");
+	case EDiploOrderResult::IsVassal:        return TEXT("IsVassal");
 	case EDiploOrderResult::AlreadySent:     return TEXT("AlreadySent");
 	default:                                 return TEXT("?");
 	}
@@ -132,6 +136,13 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::GiftedUs:      return XWText::Ptr(TEXT("Enum.EOpinionSource.GiftedUs"));
 	case EOpinionSource::Slandered:     return XWText::Ptr(TEXT("Enum.EOpinionSource.Slandered"));
 	case EOpinionSource::PlotExposed:   return XWText::Ptr(TEXT("Enum.EOpinionSource.PlotExposed"));
+	case EOpinionSource::BetrayedAlliance: return XWText::Ptr(TEXT("Enum.EOpinionSource.BetrayedAlliance"));
+	case EOpinionSource::MarriageTie: return XWText::Ptr(TEXT("Enum.EOpinionSource.MarriageTie"));
+	case EOpinionSource::Aided: return XWText::Ptr(TEXT("Enum.EOpinionSource.Aided"));
+	case EOpinionSource::Taught: return XWText::Ptr(TEXT("Enum.EOpinionSource.Taught"));
+	case EOpinionSource::Embargoed: return XWText::Ptr(TEXT("Enum.EOpinionSource.Embargoed"));
+	case EOpinionSource::LoanUnpaid: return XWText::Ptr(TEXT("Enum.EOpinionSource.LoanUnpaid"));
+	case EOpinionSource::Bloodline: return XWText::Ptr(TEXT("Enum.EOpinionSource.Bloodline"));
 	case EOpinionSource::AtWar:         return XWText::Ptr(TEXT("Enum.EOpinionSource.AtWar"));
 	case EOpinionSource::Delegation:    return XWText::Ptr(TEXT("Enum.EOpinionSource.Delegation"));
 	case EOpinionSource::TradeRoutes:   return XWText::Ptr(TEXT("Enum.EOpinionSource.TradeRoutes"));
@@ -159,6 +170,13 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::GiftedUs: return TEXT("GiftedUs");
 	case EOpinionSource::Slandered: return TEXT("Slandered");
 	case EOpinionSource::PlotExposed: return TEXT("PlotExposed");
+	case EOpinionSource::BetrayedAlliance: return TEXT("BetrayedAlliance");
+	case EOpinionSource::MarriageTie: return TEXT("MarriageTie");
+	case EOpinionSource::Aided: return TEXT("Aided");
+	case EOpinionSource::Taught: return TEXT("Taught");
+	case EOpinionSource::Embargoed: return TEXT("Embargoed");
+	case EOpinionSource::LoanUnpaid: return TEXT("LoanUnpaid");
+	case EOpinionSource::Bloodline: return TEXT("Bloodline");
 	case EOpinionSource::AtWar: return TEXT("AtWar");
 	case EOpinionSource::Delegation: return TEXT("Delegation");
 	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");
@@ -273,6 +291,210 @@ namespace
 	}
 }
 
+// --- 代表团、协议、提议的存法（第一版落地 L7a-1，用户定 1 乙：三档关系留在外交，这三样搬走）-------------
+//   代表团：关系网络国际关系的身份「代表团」（派出方 → 对方）
+//   协议：关系网络的计数（给出方 → 收方，值 = 到哪一回合为止；每回合金币另记数额 ×100）
+//   提议：文书（种类 DealOffer，说话的是提议方、听的是对方，钉住 = 还挂着；条目写成事实）
+
+namespace
+{
+	const FName DelegationKind(TEXT("Delegation"));
+	const FName PactGoldTurn(TEXT("PactGold"));
+	const FName PactGoldAmount(TEXT("PactGoldAmount"));
+	const FName PactNoPreach(TEXT("PactNoPreach"));
+	const FName PactOpenBorders(TEXT("PactOpenBorders"));
+	const FName DealOfferDoc(TEXT("DealOffer"));
+
+	/** 一种协议记在哪个计数上 */
+	FName PactCounter(uint8 Kind)
+	{
+		switch ((EDealItemKind)Kind)
+		{
+		case EDealItemKind::GoldPerTurn:     return PactGoldTurn;
+		case EDealItemKind::NoPreachPromise: return PactNoPreach;
+		case EDealItemKind::OpenBorders:     return PactOpenBorders;
+		default:                             return NAME_None;
+		}
+	}
+
+	void ClearCount(FXWWorld& World, FNetNode A, FNetNode B, FName Counter)
+	{
+		const int32 N = XWNetwork::GetCount(World, A, B, Counter);
+		if (N != 0) { XWNetwork::AddCount(World, A, B, Counter, -N); }
+	}
+
+	void SetCount(FXWWorld& World, FNetNode A, FNetNode B, FName Counter, int32 Value)
+	{
+		const int32 N = XWNetwork::GetCount(World, A, B, Counter);
+		if (N != Value) { XWNetwork::AddCount(World, A, B, Counter, Value - N); }
+	}
+
+	/** 记一条协议（同种的旧协议换掉） */
+	void AddAgreement(FXWWorld& World, FCivilizationHandle Giver, const FDealAgreement& Ag)
+	{
+		const FName Counter = PactCounter(Ag.Kind);
+		if (Counter.IsNone()) { return; }
+		SetCount(World, FNetNode::Of(Giver), FNetNode::Of(Ag.Receiver), Counter, Ag.UntilTurn);
+		if (Counter == PactGoldTurn) { SetCount(World, FNetNode::Of(Giver), FNetNode::Of(Ag.Receiver), PactGoldAmount, FMath::RoundToInt(Ag.Amount * 100.0f)); }
+	}
+
+	void RemoveAgreement(FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, uint8 Kind)
+	{
+		const FName Counter = PactCounter(Kind);
+		if (Counter.IsNone()) { return; }
+		ClearCount(World, FNetNode::Of(Giver), FNetNode::Of(Receiver), Counter);
+		if (Counter == PactGoldTurn) { ClearCount(World, FNetNode::Of(Giver), FNetNode::Of(Receiver), PactGoldAmount); }
+	}
+
+	/** 两国之间（两个方向）的协议全作废 */
+	void RemoveAgreementsBetween(FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B)
+	{
+		for (uint8 Kind : { (uint8)EDealItemKind::GoldPerTurn, (uint8)EDealItemKind::NoPreachPromise, (uint8)EDealItemKind::OpenBorders })
+		{
+			RemoveAgreement(World, A, B, Kind);
+			RemoveAgreement(World, B, A, Kind);
+		}
+	}
+
+	// 交易提议写成文书：每一项一条事实。Key = Give / Want / Stay / Demand；TrueId = 种类 Id；TrueValue = 数额；StatedId = 资源或图纸 Id；
+	// About = 城；物品的句柄记在 StatedValue（下标）与 AlteredBy（借它的世代号）；Stay 的 TrueValue = 跟着第几项、About = 人
+	void EncodeItems(const TArray<FDealItem>& Items, FName Key, TArray<FDocFact>& Out)
+	{
+		for (int32 I = 0; I < Items.Num(); ++I)
+		{
+			const FDealItem& D = Items[I];
+			FDocFact& F = Out.AddDefaulted_GetRef();
+			F.Key = Key;
+			F.TrueId = FName(GetDealItemKindId((EDealItemKind)D.Kind));
+			F.TrueValue = D.Amount;
+			F.StatedId = D.Id;
+			F.About = D.City.IsSet() ? FNetNode::Of(D.City) : FNetNode();
+			F.StatedValue = (float)D.Item.Index;
+			F.AlteredBy = FPersonHandle(D.Item.Generation, 0);
+			for (FPersonHandle H : D.Stay)
+			{
+				FDocFact& S = Out.AddDefaulted_GetRef();
+				S.Key = Key == TEXT("Give") ? FName(TEXT("StayGive")) : FName(TEXT("StayWant"));
+				S.TrueValue = (float)I;
+				S.About = FNetNode::Of(H);
+			}
+		}
+	}
+
+	FDealOffer DecodeOffer(const FDocument& Doc)
+	{
+		FDealOffer Offer;
+		Offer.Turn = Doc.Turn;
+		for (const FDocFact& F : Doc.Facts)
+		{
+			if (F.Key == TEXT("Demand")) { Offer.bDemand = true; continue; }
+			if (F.Key == TEXT("Give") || F.Key == TEXT("Want"))
+			{
+				FDealItem D;
+				EDealItemKind Kind = EDealItemKind::Gold;
+				XWData::FindEnumByName(F.TrueId.ToString(), &GetDealItemKindId, Kind);
+				D.Kind = (uint8)Kind;
+				D.Amount = F.TrueValue;
+				D.Id = F.StatedId;
+				D.City = F.About.AsCity();
+				D.Item = FItemHandle((int32)F.StatedValue, F.AlteredBy.Index);
+				(F.Key == TEXT("Give") ? Offer.Gives : Offer.Wants).Add(MoveTemp(D));
+			}
+		}
+		for (const FDocFact& F : Doc.Facts)
+		{
+			TArray<FDealItem>* Side = F.Key == TEXT("StayGive") ? &Offer.Gives : F.Key == TEXT("StayWant") ? &Offer.Wants : nullptr;
+			const int32 I = (int32)F.TrueValue;
+			if (Side && Side->IsValidIndex(I)) { (*Side)[I].Stay.Add(F.About.AsPerson()); }
+		}
+		return Offer;
+	}
+
+	/** Proposer 对 Target 还挂着的那份提议的文书 */
+	const FDocument* FindOfferDoc(const FXWWorld& World, FCivilizationHandle Proposer, FCivilizationHandle Target)
+	{
+		const FNetNode From = FNetNode::Of(Proposer), To = FNetNode::Of(Target);
+		for (const FDocument& D : World.Documents.List)
+		{
+			if (D.bPinned && D.Kind == DealOfferDoc && D.Speaker == From && D.Audience.Num() > 0 && D.Audience[0] == To) { return &D; }
+		}
+		return nullptr;
+	}
+
+	void DropOffer(FXWWorld& World, FCivilizationHandle Proposer, FCivilizationHandle Target)
+	{
+		if (const FDocument* D = FindOfferDoc(World, Proposer, Target)) { XWDocs::SetPinned(World, D->Id, false); }
+	}
+}
+
+bool HasDelegation(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To)
+{
+	return From.IsSet() && To.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(From), DelegationKind, FNetNode::Of(To));
+}
+
+void GetAgreements(const FXWWorld& World, FCivilizationHandle Giver, TArray<FDealAgreement>& Out)
+{
+	Out.Reset();
+	const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Giver));
+	if (!Book) { return; }
+	TArray<const FRelationTie*> Ties;
+	for (const FRelationTie& T : Book->Ties) { if (T.Target.Kind == ENetNodeKind::Civilization && World.GetEntities().FindCivilization(T.Target.AsCivilization())) { Ties.Add(&T); } }
+	Ties.Sort([](const FRelationTie& A, const FRelationTie& B) { return A.Target < B.Target; });
+	for (const FRelationTie* T : Ties)
+	{
+		for (uint8 Kind : { (uint8)EDealItemKind::GoldPerTurn, (uint8)EDealItemKind::NoPreachPromise, (uint8)EDealItemKind::OpenBorders })
+		{
+			const int32 Until = T->GetCount(PactCounter(Kind));
+			if (Until <= 0) { continue; }
+			FDealAgreement Ag;
+			Ag.Receiver = T->Target.AsCivilization();
+			Ag.Kind = Kind;
+			Ag.UntilTurn = Until;
+			if (Kind == (uint8)EDealItemKind::GoldPerTurn) { Ag.Amount = T->GetCount(PactGoldAmount) / 100.0f; }
+			Out.Add(Ag);
+		}
+	}
+}
+
+bool HasAgreement(const FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, EDealItemKind Kind)
+{
+	const FName Counter = PactCounter((uint8)Kind);
+	return !Counter.IsNone() && XWNetwork::GetCount(World, FNetNode::Of(Giver), FNetNode::Of(Receiver), Counter) > 0;
+}
+
+bool FindDealOffer(const FXWWorld& World, FCivilizationHandle Proposer, FCivilizationHandle Target, FDealOffer& Out)
+{
+	const FDocument* D = FindOfferDoc(World, Proposer, Target);
+	if (!D) { return false; }
+	Out = DecodeOffer(*D);
+	return true;
+}
+
+void GetDealOffers(const FXWWorld& World, FCivilizationHandle Civ, bool bFromCiv, TArray<TPair<FCivilizationHandle, FDealOffer>>& Out)
+{
+	Out.Reset();
+	const FNetNode Me = FNetNode::Of(Civ);
+	for (const FDocument& D : World.Documents.List)
+	{
+		if (!D.bPinned || D.Kind != DealOfferDoc || D.Audience.Num() == 0) { continue; }
+		if (bFromCiv && D.Speaker == Me) { Out.Emplace(D.Audience[0].AsCivilization(), DecodeOffer(D)); }
+		else if (!bFromCiv && D.Audience[0] == Me) { Out.Emplace(D.Speaker.AsCivilization(), DecodeOffer(D)); }
+	}
+	Out.StableSort([](const TPair<FCivilizationHandle, FDealOffer>& A, const TPair<FCivilizationHandle, FDealOffer>& B) { return A.Key.Index < B.Key.Index; });
+}
+
+bool SetState(FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn)
+{
+	if (!SetState(World.GetEntities(), A, B, State, Turn)) { return false; }
+	if (State == EDiplomaticState::War)   // 开战：双方的代表团都撤回（w3）、两国之间的 30 回合协议作废（w4）
+	{
+		XWNetwork::SetLabel(World, FNetNode::Of(A), DelegationKind, FNetNode::Of(B), false, TEXT("War"));
+		XWNetwork::SetLabel(World, FNetNode::Of(B), DelegationKind, FNetNode::Of(A), false, TEXT("War"));
+		RemoveAgreementsBetween(World, A, B);
+	}
+	return true;
+}
+
 bool SetState(FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn)
 {
 	if (!A.IsSet() || !B.IsSet() || A == B || State == EDiplomaticState::Num) { return false; }
@@ -286,13 +508,6 @@ bool SetState(FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHan
 	}
 	else
 	{
-		if (State == EDiplomaticState::War)   // 开战：双方的代表团都撤回（w3）、两国之间的 30 回合协议作废（w4）
-		{
-			CA->DelegationsSent.Remove(B);
-			CB->DelegationsSent.Remove(A);
-			CA->Agreements.RemoveAll([B](const FDealAgreement& Ag) { return Ag.Receiver == B; });
-			CB->Agreements.RemoveAll([A](const FDealAgreement& Ag) { return Ag.Receiver == A; });
-		}
 		FDiplomaticTie Tie;
 		Tie.State = (uint8)State;
 		Tie.SinceTurn = Turn;
@@ -354,6 +569,13 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 
 	const EDiplomaticState State = XWRelations::GetState(Entities, By, Target);
 	const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, By, Target);
+	if (Order == EDiploOrder::FormalWar || Order == EDiploOrder::SurpriseWar || Order == EDiploOrder::HolyWar || Order == EDiploOrder::Guard)   // 盟约（L7a）：同盟之间不能宣战；藩属不能单独宣战（对宗主宣战就是求独立）
+	{
+		if (XWNetwork::HasLabel(World, FNetNode::Of(By), TEXT("Ally"), FNetNode::Of(Target))) { return EDiploOrderResult::Allied; }
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(By));
+		const bool bVassal = Book && Book->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("VassalOf")); });
+		if (bVassal && !XWNetwork::HasLabel(World, FNetNode::Of(By), TEXT("VassalOf"), FNetNode::Of(Target))) { return EDiploOrderResult::IsVassal; }
+	}
 	switch (Order)
 	{
 	case EDiploOrder::Guard:
@@ -396,7 +618,7 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	case EDiploOrder::SendDelegation:
 	{
 		if (State != EDiplomaticState::Peace) { return EDiploOrderResult::WrongState; }
-		if (Civ->DelegationsSent.Contains(Target)) { return EDiploOrderResult::AlreadySent; }
+		if (HasDelegation(World, By, Target)) { return EDiploOrderResult::AlreadySent; }
 		// 本作没有「遇见」：认知地图上探到过对方首都才派得出去
 		const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Target));
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(By);
@@ -407,6 +629,51 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	default:
 		return EDiploOrderResult::BadCivilization;
 	}
+}
+
+namespace
+{
+	/** 宣战（正式、突袭、圣战；L7a 施压的倒计时满了按正式宣战走这里，不查规则） */
+	void DoDeclareWar(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, bool bSurprise, bool bHoly)
+	{
+		FEntityRegistry& Entities = World.GetEntities();
+		const FDiplomacyParams& P = World.DiplomacyParams;
+		SetState(World, By, Target, EDiplomaticState::War, World.GetCurrentTurn());
+		FindTieMutable(Entities, By, Target)->bDeclaredByUs = true;
+		for (FDiplomaticTie* T : { FindTieMutable(Entities, By, Target), FindTieMutable(Entities, Target, By) })
+		{
+			T->bSurprise = bSurprise;
+			T->bHolyWar = bHoly;
+		}
+		// 厌战（重做落地 1g-2）：宣战方本国的人绝望一次性涨
+		AddWarDespair(World, By, bSurprise ? P.WearinessDespairSurpriseWar : bHoly ? P.WearinessDespairFormalWar * P.HolyWarWearinessScale : P.WearinessDespairFormalWar);
+		// 关系值（w3）：被宣战方记「对我宣战」；认识宣战方的别国记「对别国宣战」（重做落地 1g-3）；先记账再发编年史（盟约听它召集盟友）
+		XWRelations::AddOpinion(World, Target, By, EOpinionSource::WarOnUs, bSurprise ? P.OpinionWarOnUsSurprise : bHoly ? P.OpinionWarOnUsHoly : P.OpinionWarOnUsFormal);
+		TArray<FCivilizationHandle> Others;
+		Entities.ForEachCivilization([&Others](FCivilizationHandle H, const FCivilization&) { Others.Add(H); });
+		for (FCivilizationHandle Other : Others)
+		{
+			if (Other == By || Other == Target || !Knows(World, Other, By)) { continue; }
+			XWRelations::AddOpinion(World, Other, By, EOpinionSource::WarOnOthers, bSurprise ? P.OpinionWarOnOthersSurprise : bHoly ? P.OpinionWarOnOthersHoly : P.OpinionWarOnOthersFormal);
+		}
+		NoteChronicle(World, EChronicleKind::WarDeclared, By, Target, bSurprise ? 1 : bHoly ? 2 : 0);
+	}
+}
+
+void ForceWar(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target)
+{
+	if (!World.GetEntities().FindCivilization(By) || !World.GetEntities().FindCivilization(Target) || By == Target || XWRelations::IsAtWar(World.GetEntities(), By, Target)) { return; }
+	DoDeclareWar(World, By, Target, false, false);
+}
+
+void GrantAgreement(FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, EDealItemKind Kind, float Amount)
+{
+	FDealAgreement Ag;
+	Ag.Receiver = Receiver;
+	Ag.Kind = (uint8)Kind;
+	Ag.Amount = Amount;
+	Ag.UntilTurn = World.GetCurrentTurn() + World.DiplomacyParams.DealTurns;
+	AddAgreement(World, Giver, Ag);
 }
 
 EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order)
@@ -430,31 +697,8 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 	case EDiploOrder::FormalWar:
 	case EDiploOrder::SurpriseWar:
 	case EDiploOrder::HolyWar:
-	{
-		const bool bSurprise = Order == EDiploOrder::SurpriseWar;
-		const bool bHoly = Order == EDiploOrder::HolyWar;
-		SetState(Entities, By, Target, EDiplomaticState::War, Turn);
-		FindTieMutable(Entities, By, Target)->bDeclaredByUs = true;
-		for (FDiplomaticTie* T : { FindTieMutable(Entities, By, Target), FindTieMutable(Entities, Target, By) })
-		{
-			T->bSurprise = bSurprise;
-			T->bHolyWar = bHoly;
-		}
-		// 厌战（重做落地 1g-2）：宣战方本国的人绝望一次性涨
-		AddWarDespair(World, By, bSurprise ? P.WearinessDespairSurpriseWar : bHoly ? P.WearinessDespairFormalWar * P.HolyWarWearinessScale : P.WearinessDespairFormalWar);
-		NoteChronicle(World, EChronicleKind::WarDeclared, By, Target, bSurprise ? 1 : bHoly ? 2 : 0);
-
-		// 关系值（w3）：被宣战方记「对我宣战」；认识宣战方的别国记「对别国宣战」（重做落地 1g-3）
-		XWRelations::AddOpinion(World, Target, By, EOpinionSource::WarOnUs, bSurprise ? P.OpinionWarOnUsSurprise : bHoly ? P.OpinionWarOnUsHoly : P.OpinionWarOnUsFormal);
-		TArray<FCivilizationHandle> Others;
-		Entities.ForEachCivilization([&Others](FCivilizationHandle H, const FCivilization&) { Others.Add(H); });
-		for (FCivilizationHandle Other : Others)
-		{
-			if (Other == By || Other == Target || !Knows(World, Other, By)) { continue; }
-			XWRelations::AddOpinion(World, Other, By, EOpinionSource::WarOnOthers, bSurprise ? P.OpinionWarOnOthersSurprise : bHoly ? P.OpinionWarOnOthersHoly : P.OpinionWarOnOthersFormal);
-		}
+		DoDeclareWar(World, By, Target, Order == EDiploOrder::SurpriseWar, Order == EDiploOrder::HolyWar);
 		break;
-	}
 
 	case EDiploOrder::ProposePeace:
 		FindTieMutable(Entities, By, Target)->PeaceOfferTurn = Turn;
@@ -477,11 +721,9 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 	case EDiploOrder::SendDelegation:
 	{
 		// 金币交给对方国库（照文明6）
-		FCivilization* Civ = Entities.FindCivilization(By);
-		FCivilization* Other = Entities.FindCivilization(Target);
 		const float Cost = DelegationCost(World, By);
 		XWHoldings::Transfer(World, FHolder::Treasury(By), FHolder::Treasury(Target), EYieldType::Gold, Cost, TEXT("Delegation"));
-		Civ->DelegationsSent.Add(Target);
+		XWNetwork::SetLabel(World, FNetNode::Of(By), DelegationKind, FNetNode::Of(Target), true, TEXT("SendDelegation"));
 		NoteDeal(World, EWorldEventKind::DelegationArrived, By, Target, 0);
 		break;
 	}
@@ -608,18 +850,18 @@ void TickDiplomacy(FXWWorld& World)
 	// ③ 交易（w4）：提议过期；30 回合协议——每回合金币付得起就转、付不起算违约，到期的清掉
 	for (FCivilizationHandle H : Civs)
 	{
-		FCivilization* Civ = Entities.FindCivilization(H);
-		if (!Civ) { continue; }
-		TArray<FCivilizationHandle> Stale;
-		for (const TPair<FCivilizationHandle, FDealOffer>& Pair : Civ->DealOffers)
+		if (!Entities.FindCivilization(H)) { continue; }
+		TArray<TPair<FCivilizationHandle, FDealOffer>> Offers;
+		GetDealOffers(World, H, /*bFromCiv*/ true, Offers);
+		for (const TPair<FCivilizationHandle, FDealOffer>& Pair : Offers)
 		{
-			if (Next - Pair.Value.Turn > P.DealOfferTurns || !Entities.FindCivilization(Pair.Key)) { Stale.Add(Pair.Key); }
+			if (Next - Pair.Value.Turn > P.DealOfferTurns || !Entities.FindCivilization(Pair.Key)) { DropOffer(World, H, Pair.Key); }
 		}
-		for (FCivilizationHandle Key : Stale) { Civ->DealOffers.Remove(Key); }
 
-		for (int32 I = 0; I < Civ->Agreements.Num(); )
+		TArray<FDealAgreement> Agreements;
+		GetAgreements(World, H, Agreements);
+		for (const FDealAgreement& Ag : Agreements)
 		{
-			const FDealAgreement Ag = Civ->Agreements[I];
 			FCivilization* Receiver = Entities.FindCivilization(Ag.Receiver);
 			bool bDrop = !Receiver;
 			if (Receiver && Ag.Kind == (uint8)EDealItemKind::GoldPerTurn)
@@ -640,7 +882,7 @@ void TickDiplomacy(FXWWorld& World)
 				if (!bDrop) { NoteDeal(World, EWorldEventKind::AgreementExpired, H, Ag.Receiver, Ag.Kind); }
 				bDrop = true;
 			}
-			if (bDrop) { Civ->Agreements.RemoveAt(I); } else { ++I; }
+			if (bDrop) { RemoveAgreement(World, H, Ag.Receiver, Ag.Kind); }
 		}
 	}
 
@@ -752,7 +994,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 
 	// 现状
 	Out.Contributions[(int32)EOpinionSource::AtWar] = XWRelations::IsAtWar(Entities, From, Toward) ? P.OpinionAtWar : 0.0f;
-	Out.Contributions[(int32)EOpinionSource::Delegation] = Other->DelegationsSent.Contains(From) ? P.OpinionDelegation : 0.0f;
+	Out.Contributions[(int32)EOpinionSource::Delegation] = HasDelegation(World, Toward, From) ? P.OpinionDelegation : 0.0f;
 	int32 Routes = 0;
 	for (const FTradeRoute& Route : World.TradeRoutes)
 	{
@@ -802,7 +1044,7 @@ EIntelLayer GetIntelLevel(const FXWWorld& World, FCivilizationHandle Viewer, FCi
 	const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Viewer);
 	const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Target));
 	if (Knowledge && Capital && Capital->Civilization == Target && Knowledge->IsExplored(Capital->CenterTile)) { ++Sources; }
-	if (Civ->DelegationsSent.Contains(Target)) { ++Sources; }
+	if (HasDelegation(World, Viewer, Target)) { ++Sources; }
 	for (const FTradeRoute& Route : World.TradeRoutes)
 	{
 		const FCity* Home = World.GetCities().Find(Route.HomeCity);
@@ -843,10 +1085,7 @@ bool MayEnterTerritory(const FXWWorld& World, FPersonHandle PersonHandle, int32 
 
 	const FCivilization* OwnerCiv = World.GetEntities().FindCivilization(Owner);
 	if (!OwnerCiv || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("BorderControl"), OwnerCiv->Progress, World.GetTrees())) { return true; }   // 没有「边境控制」：对所有人敞开
-	return OwnerCiv->Agreements.ContainsByPredicate([Person](const FDealAgreement& Ag)
-	{
-		return Ag.Receiver == Person->Civilization && Ag.Kind == (uint8)EDealItemKind::OpenBorders;
-	});
+	return HasAgreement(World, Owner, Person->Civilization, EDealItemKind::OpenBorders) || XWNetwork::HasLabel(World, FNetNode::Of(Owner), TEXT("Ally"), FNetNode::Of(Person->Civilization));   // 同盟之间边界互相开放（L7a-2）
 }
 
 bool MayTraderEnter(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
@@ -920,11 +1159,15 @@ namespace
 		}
 		const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, Me, Other);
 		if (Tie && Tie->State == (uint8)EDiplomaticState::War) { return TEXT("War"); }
-		if (Mine->DelegationsSent.Contains(Other) || Civ->DelegationsSent.Contains(Me)) { return TEXT("Delegation"); }
+		if (XWDiplomacy::HasDelegation(World, Me, Other) || XWDiplomacy::HasDelegation(World, Other, Me)) { return TEXT("Delegation"); }
 		if (XWDiplomacy::HasTradeRouteBetween(World, Me, Other)) { return TEXT("TradeRoute"); }
-		if (Mine->Agreements.ContainsByPredicate([Other](const FDealAgreement& A) { return A.Receiver == Other; })
-			|| Civ->Agreements.ContainsByPredicate([Me](const FDealAgreement& A) { return A.Receiver == Me; })
-			|| Mine->DealOffers.Contains(Other) || Civ->DealOffers.Contains(Me))
+		TArray<FDealAgreement> Mine2, Theirs;
+		XWDiplomacy::GetAgreements(World, Me, Mine2);
+		XWDiplomacy::GetAgreements(World, Other, Theirs);
+		FDealOffer Unused;
+		if (Mine2.ContainsByPredicate([Other](const FDealAgreement& A) { return A.Receiver == Other; })
+			|| Theirs.ContainsByPredicate([Me](const FDealAgreement& A) { return A.Receiver == Me; })
+			|| XWDiplomacy::FindDealOffer(World, Me, Other, Unused) || XWDiplomacy::FindDealOffer(World, Other, Me, Unused))
 		{
 			return TEXT("Deal");
 		}
@@ -1146,16 +1389,18 @@ namespace
 			case EDealItemKind::NoPreachPromise:
 			case EDealItemKind::OpenBorders:
 			{
-				if ((EDealItemKind)D.Kind == EDealItemKind::OpenBorders)   // 续签：旧的那条换掉
-				{
-					G->Agreements.RemoveAll([Receiver](const FDealAgreement& Old) { return Old.Receiver == Receiver && Old.Kind == (uint8)EDealItemKind::OpenBorders; });
-				}
-				FDealAgreement Ag;
+				FDealAgreement Ag;   // 同种的旧协议换掉（续签；每回合金币同一方向只留一条，L7a-1 并进关系网络起）
 				Ag.Receiver = Receiver;
 				Ag.Kind = D.Kind;
 				Ag.Amount = D.Amount;
+				if (D.Kind == (uint8)EDealItemKind::GoldPerTurn && HasAgreement(World, Giver, Receiver, EDealItemKind::GoldPerTurn))
+				{
+					TArray<FDealAgreement> Old;
+					GetAgreements(World, Giver, Old);
+					for (const FDealAgreement& O : Old) { if (O.Receiver == Receiver && O.Kind == D.Kind) { Ag.Amount += O.Amount; } }
+				}
 				Ag.UntilTurn = Turn + World.DiplomacyParams.DealTurns;
-				G->Agreements.Add(Ag);
+				AddAgreement(World, Giver, Ag);
 				break;
 			}
 			case EDealItemKind::Resource:
@@ -1183,6 +1428,11 @@ namespace
 	}
 }
 
+void CedeCity(FXWWorld& World, FCityHandle City, FCivilizationHandle Giver, FCivilizationHandle Receiver)
+{
+	TransferCity(World, City, Giver, Receiver, TArray<FPersonHandle>());   // 城里的人迁到给出方最近的城（交易的城同一套）
+}
+
 bool CanTradeItem(const FXWWorld& World, FItemHandle Item, FCivilizationHandle Giver)
 {
 	return IsTradableItem(World, Item, Giver);
@@ -1204,14 +1454,19 @@ EDealResult ProposeDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 	const TArray<FDealItem>& Gives, const TArray<FDealItem>& Wants, bool bDemand)
 {
 	if (const EDealResult R = CanProposeDeal(World, By, Target, Gives, Wants, bDemand); R != EDealResult::Ok) { return R; }
-	FCivilization* Civ = World.GetEntities().FindCivilization(By);
 
-	FDealOffer Offer;
-	Offer.Gives = Gives;
-	Offer.Wants = Wants;
-	Offer.Turn = World.GetCurrentTurn();
-	Offer.bDemand = bDemand;
-	Civ->DealOffers.Add(Target, MoveTemp(Offer));
+	DropOffer(World, By, Target);   // 新提议替换旧提议
+	FDocument Doc;   // 提议写成一份文书（L7a-1）
+	Doc.Kind = DealOfferDoc;
+	Doc.Speaker = FNetNode::Of(By);
+	Doc.Audience.Add(FNetNode::Of(Target));
+	EncodeItems(Gives, TEXT("Give"), Doc.Facts);
+	EncodeItems(Wants, TEXT("Want"), Doc.Facts);
+	if (bDemand) { FDocFact& F = Doc.Facts.AddDefaulted_GetRef(); F.Key = TEXT("Demand"); }
+	Doc.Said.Source = EWordingSource::Template;
+	Doc.Said.Key = bDemand ? TEXT("Deal.DemandSaid") : TEXT("Deal.OfferSaid");
+	Doc.bPinned = true;
+	XWDocs::Write(World, MoveTemp(Doc));
 	{
 		FWorldEvent E;   // 最近发生的事（AI b5）
 		E.Kind = EWorldEventKind::DealOffered;
@@ -1230,11 +1485,11 @@ EDealResult CanAnswerDeal(const FXWWorld& World, FCivilizationHandle By, FCivili
 	const FCivilization* From = Entities.FindCivilization(Proposer);
 	if (!From || !Entities.FindCivilization(By) || By == Proposer) { return EDealResult::BadCivilization; }
 	if (const EDealResult King = FromOrder(CheckKing(World, By)); King != EDealResult::Ok) { return King; }
-	const FDealOffer* Found = From->DealOffers.Find(By);
-	if (!Found || World.GetCurrentTurn() - Found->Turn > World.DiplomacyParams.DealOfferTurns) { return EDealResult::NoOffer; }
+	FDealOffer Found;
+	if (!FindDealOffer(World, Proposer, By, Found) || World.GetCurrentTurn() - Found.Turn > World.DiplomacyParams.DealOfferTurns) { return EDealResult::NoOffer; }
 	if (!bAccept) { return EDealResult::Ok; }
 	if (!HasTradeRouteBetween(World, By, Proposer)) { return EDealResult::NoTradeRoute; }
-	return CheckDeal(World, Proposer, By, Found->Gives, Found->Wants);
+	return CheckDeal(World, Proposer, By, Found.Gives, Found.Wants);
 }
 
 EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Proposer, bool bAccept)
@@ -1243,8 +1498,9 @@ EDealResult AnswerDeal(FXWWorld& World, FCivilizationHandle By, FCivilizationHan
 	if (const EDealResult R = CanAnswerDeal(World, By, Proposer, false); R != EDealResult::Ok) { return R; }
 	FEntityRegistry& Entities = World.GetEntities();
 	FCivilization* From = Entities.FindCivilization(Proposer);
-	const FDealOffer Offer = *From->DealOffers.Find(By);
-	From->DealOffers.Remove(By);   // 答复了就撤下：同意但查不过也算作废
+	FDealOffer Offer;
+	FindDealOffer(World, Proposer, By, Offer);
+	DropOffer(World, Proposer, By);   // 答复了就撤下：同意但查不过也算作废
 
 	if (!bAccept)
 	{
@@ -1279,13 +1535,8 @@ namespace
 	void OnPreachStarted(FXWWorld& World, FCivilizationHandle Preacher, FCivilizationHandle CityOwner)
 {
 	FCivilization* Civ = World.GetEntities().FindCivilization(Preacher);
-	if (!Civ || !CityOwner.IsSet()) { return; }
-	const int32 Index = Civ->Agreements.IndexOfByPredicate([CityOwner](const FDealAgreement& Ag)
-	{
-		return Ag.Receiver == CityOwner && Ag.Kind == (uint8)EDealItemKind::NoPreachPromise;
-	});
-	if (Index == INDEX_NONE) { return; }
-	Civ->Agreements.RemoveAt(Index);
+	if (!Civ || !CityOwner.IsSet() || !XWDiplomacy::HasAgreement(World, Preacher, CityOwner, EDealItemKind::NoPreachPromise)) { return; }
+	RemoveAgreement(World, Preacher, CityOwner, (uint8)EDealItemKind::NoPreachPromise);
 	XWRelations::AddOpinion(World, CityOwner, Preacher, EOpinionSource::BrokeDeal, World.DiplomacyParams.OpinionBrokeDeal);
 	NoteDeal(World, EWorldEventKind::DealBroken, Preacher, CityOwner, (uint8)EDealItemKind::NoPreachPromise);
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s broke a deal: preached to the other side during the promise"), *World.GetEntities().FindCivilization(Preacher)->Name);

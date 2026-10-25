@@ -105,6 +105,7 @@ enum class EWorldEventKind : uint8
 	SoulmateLost,       // 失去挚爱：Person 活着的一方，Other 死去的挚爱（L6，经历「失去挚爱」听它）
 	ForbiddenLoveFound, // 禁忌之恋败露：Person 与 Other，City 在哪座城（L6）
 	Adopted,            // 收养：Person 孩子，Other 养父母之一，City（L6）
+	PactChanged,        // 盟约变了：Civ、OtherCiv，Id 是哪一种（Alliance / Betrayed / Vassalize / MarriageAlliance / Embargo / Pressure.* ……），Count 施压的 Id 或数额（第一版落地 L7a）
 
 	Num
 };

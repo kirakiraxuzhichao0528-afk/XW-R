@@ -126,3 +126,16 @@ MarriageBanned,Bond,Ban,Yes,Person,,Yes,Yes,,,Person
 Hostage,Bond,Secret,Yes,Person,,,Yes,,,Person
 Attraction,Interest,Attraction,,Interest,,,Yes,,,Person
 Adoptive,Kin,Kin,Yes,Person,,,Yes,,,Person
+# 外交（第一版落地 L7a）：代表团（派出方 → 对方，原 FCivilization::DelegationsSent）；禁运（发起方 → 对方：商路断、开不了新的）；宣称（国 → 国：联姻血脉在这一国，可以施压索要王位）；记账加背盟、联姻、援助、传授、被禁运、欠债不还
+Delegation,Nation,Contact,Yes,Civilization,,,Yes,,,Civilization
+Embargo,Nation,Trade,Yes,Civilization,,,Yes,,,Civilization
+Claim,Nation,Claim,Yes,Civilization,,,Yes,,,Civilization
+BetrayedAlliance,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+MarriageTie,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Aided,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Taught,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Embargoed,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+LoanUnpaid,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Bloodline,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+MarriedFrom,Stance,Origin,Yes,Civilization,,,Yes,,,Person
+BloodOf,Stance,Origin,Yes,Civilization,,,Yes,,,Person

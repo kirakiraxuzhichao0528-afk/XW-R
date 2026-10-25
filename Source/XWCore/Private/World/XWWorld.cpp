@@ -48,6 +48,7 @@
 #include "World/Factions.h"
 #include "World/Revenue.h"
 #include "World/Romance.h"
+#include "World/Pacts.h"
 #include "World/CityPlans.h"
 #include "World/Church.h"
 #include "World/DoctrineSites.h"
@@ -2442,6 +2443,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
 		XWGaze::RefreshBoons(*this);         // 神注视：注视度回落了的收回恩赐（3c-2b）
 		XWGaze::TickGifts(*this);            // 神的恩赐：被注视的人神性上限 +（第一版落地 L5a-3）
+		XWPacts::TickYear(*this);           // 盟约：朝贡、藩属的人心与独立、借贷还款、被威胁的王找盟友（第一版落地 L7a）
 		XWRomance::TickYear(*this);         // 情爱：恋人同伴的年数、仰慕、情欲、结义、被冷落、嫉妒、殉情、禁忌之恋、收养（第一版落地 L6；身份线之前：挚爱读恋人的年数）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 		XWFamily::TickYear(*this);          // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
@@ -2511,6 +2513,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// 外交（w2）：议和提议过期、停战期到点回和平、厌战涨落
 	XWDiplomacy::TickDiplomacy(*this);
+	XWPacts::TickTurn(*this);   // 盟约：施压三段、召集到期、议和条款跟着提议（第一版落地 L7a）
 
 	// ⭐⭐ 犹格的理性 = 池子余额 —— ⚠️ **必须在状态推进之前**：
 	//    ⭐ 下一行读的就是清醒度，而清醒度的分子正是这一栏。

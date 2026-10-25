@@ -70,6 +70,7 @@
 #include "World/Wonders.h"
 #include "World/GodSpecials.h"
 #include "World/YieldTypes.h"
+#include "World/Pacts.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "World/BuildingPosts.h"
@@ -371,7 +372,8 @@ namespace
 		{
 			if (Other.bTheyOfferPeace)
 			{
-				const bool bAccept = !Other.bWeDeclared || bWeary;
+				const bool bTerms = XWPacts::GetPeaceTermsCost(World, Other.Handle, Obs.Civ) > 0.0f;   // 议和带条款（L7a-7）：要我割地赔款的，厌战过线才答应
+				const bool bAccept = bTerms ? bWeary : (!Other.bWeDeclared || bWeary);
 				if (const FXWCommand* C = FindAction(Obs.Actions, bAccept ? ECommandVerb::AcceptPeace : ECommandVerb::RejectPeace, Other.Handle))
 				{
 					Order(Out, *C, bAccept ? (Other.bWeDeclared ? XWText::Fmt(TEXT("Rule.Why.WarWeary"), TEXT("Weariness"), XWText::Num(Obs.WarWeariness, 1)) : XWText::Str(TEXT("Rule.Why.NotOurWar")))
@@ -2198,7 +2200,7 @@ namespace
 			if (!Knowledge->IsExplored(City->CenterTile)) { continue; }
 			if (XWRelations::IsAtWar(World.GetEntities(), CivHandle, City->Civilization)) { continue; }   // 打仗归第 f 步
 			const FCivilizationHandle Owner = City->Civilization;
-			if (Civ->Agreements.ContainsByPredicate([Owner](const FDealAgreement& Ag) { return Ag.Receiver == Owner && Ag.Kind == (uint8)EDealItemKind::NoPreachPromise; })) { continue; }   // 承诺过不传：去了就违约
+			if (XWDiplomacy::HasAgreement(World, CivHandle, Owner, EDealItemKind::NoPreachPromise)) { continue; }   // 承诺过不传：去了就违约
 			const int32 Distance = World.GetGrid().GetDistance(Origin, City->CenterTile);
 			if (Distance > Range) { continue; }
 			Candidates.Add({ H, INDEX_NONE, Distance });
@@ -2312,7 +2314,7 @@ namespace
 		const FCity* Target = World.GetCities().Find(Job.TargetCity);
 		const FCivilizationHandle Owner = Target ? Target->Civilization : FCivilizationHandle();
 		const bool bInvalid = !Target || !Owner.IsSet() || Owner == P.Civilization || XWRelations::IsAtWar(World.GetEntities(), P.Civilization, Owner)
-			|| Civ->Agreements.ContainsByPredicate([Owner](const FDealAgreement& Ag) { return Ag.Receiver == Owner && Ag.Kind == (uint8)EDealItemKind::NoPreachPromise; });
+			|| XWDiplomacy::HasAgreement(World, P.Civilization, Owner, EDealItemKind::NoPreachPromise);
 		if (bSwitch || bInvalid)
 		{
 			const FPreachChoice Next = FindPreachTarget(World, P.Civilization, P.TileIndex, { P.TileIndex }, Handle, Job.TargetCity);
@@ -4695,8 +4697,8 @@ namespace
 FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCivilizationHandle Proposer, FDealValuation& OutValuation)
 {
 	OutValuation = FDealValuation();
-	const FCivilization* Prop = World.GetEntities().FindCivilization(Proposer);
-	const FDealOffer* Offer = Prop ? Prop->DealOffers.Find(Answerer) : nullptr;
+	FDealOffer OfferData;   // 提议是文书（L7a-1）
+	const FDealOffer* Offer = XWDiplomacy::FindDealOffer(World, Proposer, Answerer, OfferData) ? &OfferData : nullptr;
 	if (!Offer)
 	{
 		FCommandResult R;

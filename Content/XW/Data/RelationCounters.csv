@@ -25,3 +25,11 @@ Vengeance,Person,Person
 Struck,Person,Person
 SawFall,Person,Person
 Seduced,Person,Person
+PactGold,Civilization,Civilization
+PactGoldAmount,Civilization,Civilization
+PactNoPreach,Civilization,Civilization
+PactOpenBorders,Civilization,Civilization
+PactMarket,Civilization,Civilization
+LoanPrincipal,Civilization,Civilization
+LoanOwed,Civilization,Civilization
+LoanArrears,Civilization,Civilization

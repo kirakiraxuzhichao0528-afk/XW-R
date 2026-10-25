@@ -92,6 +92,13 @@ namespace
 		case EOpinionSource::GiftedUs:         return TEXT("GiftedUs");
 		case EOpinionSource::Slandered:        return TEXT("Slandered");
 		case EOpinionSource::PlotExposed:      return TEXT("PlotExposed");
+		case EOpinionSource::BetrayedAlliance: return TEXT("BetrayedAlliance");
+		case EOpinionSource::MarriageTie: return TEXT("MarriageTie");
+		case EOpinionSource::Aided: return TEXT("Aided");
+		case EOpinionSource::Taught: return TEXT("Taught");
+		case EOpinionSource::Embargoed: return TEXT("Embargoed");
+		case EOpinionSource::LoanUnpaid: return TEXT("LoanUnpaid");
+		case EOpinionSource::Bloodline: return TEXT("Bloodline");
 		default:                               return NAME_None;
 		}
 	}

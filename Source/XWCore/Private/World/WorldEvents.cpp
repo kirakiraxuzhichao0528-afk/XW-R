@@ -90,6 +90,7 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::SoulmateLost:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.SoulmateLost"));
 	case EWorldEventKind::ForbiddenLoveFound:  return XWText::Ptr(TEXT("Enum.EWorldEventKind.ForbiddenLoveFound"));
 	case EWorldEventKind::Adopted:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Adopted"));
+	case EWorldEventKind::PactChanged:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.PactChanged"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
@@ -181,6 +182,7 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::SoulmateLost: return TEXT("SoulmateLost");
 	case EWorldEventKind::ForbiddenLoveFound: return TEXT("ForbiddenLoveFound");
 	case EWorldEventKind::Adopted: return TEXT("Adopted");
+	case EWorldEventKind::PactChanged: return TEXT("PactChanged");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");
 	case EWorldEventKind::Divorced: return TEXT("Divorced");

@@ -265,14 +265,7 @@ struct FCivilization
 	/** 外交关系：对方文明 → 这条关系（没记 = 和平；双方各记一份；外交 w1 / w2，`World/Diplomacy.h`） */
 	TMap<FCivilizationHandle, FDiplomaticTie> Relations;
 
-	/** 本国派了代表团的文明（外交 w3）。两国开战就撤回 */
-	TSet<FCivilizationHandle> DelegationsSent;
-
-	/** 本国挂着的交易提议：对方文明 → 提议（外交 w4） */
-	TMap<FCivilizationHandle, FDealOffer> DealOffers;
-
-	/** 本国作为给出方的 30 回合协议（外交 w4）。两国开战就作废 */
-	TArray<FDealAgreement> Agreements;
+	// 代表团、30 回合协议搬进关系网络，交易提议改成文书（第一版落地 L7a-1，`XWDiplomacy::HasDelegation / GetAgreements / FindDealOffer`）
 
 	/** 大模型上次定方针的回合（AI g5d；方针本身 L3d-2 起是国策里 `Direction = Yes` 的那几条，记在 `Regimes.Policies`） */
 	int32 DirectionTurn = 0;
@@ -350,9 +343,7 @@ struct FCivilization
 		// 万神殿信条与本文明到过的最高序列 5c 删了（信条改成本神教义，记在 `Regimes.Methods`）—— 119 → 120
 		XWArchive::SerializeSorted(Ar, Civ.LandmarkTrials);   // ⭐ 2026-10-02（R2）—— 57 → 58
 		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
-		XWArchive::SerializeSorted(Ar, Civ.DelegationsSent);  // ⭐ 同日（外交 w3）—— 62 → 63
-		XWArchive::SerializeSorted(Ar, Civ.DealOffers);       // ⭐ 同日（外交 w4）—— 63 → 64（FOpinionMemory 也从 4 类变 8 类）
-		Ar << Civ.Agreements;                                 // ⭐ 同日（外交 w4）—— 63 → 64
+		// 代表团、交易提议、协议（外交 w3 / w4）L7a-1 搬走 —— 152 起不存
 		Ar << Civ.DirectionTurn;                              // ⭐ 2026-10-06（AI g5d）—— 66 → 67；方针本身 L3d-2 并进国策 —— 145 → 146
 		Ar << Civ.LandmarkSkills;                             // ⭐ 2026-10-10（玩家介入 B-c）—— 81 → 82
 		Ar << Civ.PutOffEvents;                               // ⭐ 同日（玩家介入 B-d）—— 82 → 83

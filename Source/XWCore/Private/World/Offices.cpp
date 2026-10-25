@@ -693,6 +693,8 @@ namespace
 		return Elect(World, Civ, Cands);
 	}
 
+	XWOffices::FForeignHeirPicker& ForeignHeirPicker() { static XWOffices::FForeignHeirPicker P = nullptr; return P; }
+
 	/** 首都城主（一级）怎么接：按一级职位的产生方式 */
 	FPersonHandle FillCapital(FXWWorld& World, FCityHandle CityHandle, const FRegimeOfficeDef& One)
 	{
@@ -706,6 +708,7 @@ namespace
 			if (IsAdultMortal(H) && H->Civilization == Civ) { New = Heir; }
 			XWNetwork::SetLabel(World, FNetNode::Of(Heir), HeirKind, FNetNode::Of(Civ), false, TEXT("Succession"));
 		}
+		if (!New.IsSet() && Old.IsSet() && ForeignHeirPicker()) { New = ForeignHeirPicker()(World, Civ, Old); }   // 没有储君、本国没有成年子女与兄弟姐妹：别国的联姻血脉（L7a，盟约登记）
 		switch (New.IsSet() ? EOfficePick::Num : One.Pick)
 		{
 		case EOfficePick::Capital:
@@ -789,6 +792,12 @@ namespace
 	}
 
 	struct FPickerRegistrar { FPickerRegistrar() { XWGovernor::SetGovernorPicker(&PickGovernor); } } GPicker;
+}
+
+void SetForeignHeirPicker(FForeignHeirPicker Picker) { ForeignHeirPicker() = Picker; }
+
+namespace
+{
 
 	/** 神授君主制（一级由教会选）：登记给教会，国教首领是君王、听令两头按满算（5j） */
 	bool IsTheocracy(const FXWWorld& World, FCivilizationHandle Civ)

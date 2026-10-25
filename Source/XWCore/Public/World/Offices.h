@@ -49,6 +49,13 @@ XWCORE_API const TCHAR* GetAppointOfficeResultName(EAppointOfficeResult Result);
 
 namespace XWOffices
 {
+	/** 王位没人接（没有储君、本国没有成年子女与兄弟姐妹）时找别国的联姻血脉（外交的盟约登记，职位不回头调它，第一版落地 L7a）；找到的人已入了这一国的籍 */
+	using FForeignHeirPicker = FPersonHandle (*)(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle OldKing);
+	XWCORE_API void SetForeignHeirPicker(FForeignHeirPicker Picker);
+}
+
+namespace XWOffices
+{
 	/** 这个人现在的职位（只认现在的政体；君主是一级）；没有返回 nullptr */
 	XWCORE_API const FRegimeOfficeDef* GetOffice(const FXWWorld& World, FPersonHandle Person);
 

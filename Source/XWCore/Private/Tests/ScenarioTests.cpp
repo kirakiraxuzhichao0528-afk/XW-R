@@ -93,6 +93,7 @@
 #include "World/OuterGods.h"
 #include "World/Disasters.h"
 #include "World/Romance.h"
+#include "World/Pacts.h"
 #include "World/Bonds.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
@@ -1001,7 +1002,7 @@ namespace XWScenario
 			{
 				Run.Fail(Index, TEXT("bad civ index or relation in Diplo")); return true;
 			}
-			XWDiplomacy::SetState(Run.World.GetEntities(), Run.CivList[A], Run.CivList[B], State, Run.World.GetCurrentTurn());
+			XWDiplomacy::SetState(Run.World, Run.CivList[A], Run.CivList[B], State, Run.World.GetCurrentTurn());
 		}
 		else if (Do == TEXT("DiploOrder"))
 		{
@@ -1403,7 +1404,9 @@ namespace XWScenario
 			FString KindText;
 			const bool bKind = S.TryGetStringField(TEXT("Kind"), KindText) && XWData::FindEnumByName(KindText, &GetDealItemKindId, Kind);
 			int32 Got = 0;
-			for (const FDealAgreement& Ag : Civ->Agreements) { if (Ag.Receiver == Run.CivList[Receiver] && (!bKind || Ag.Kind == (uint8)Kind)) { ++Got; } }
+			TArray<FDealAgreement> Agreements;
+			XWDiplomacy::GetAgreements(Run.World, Run.CivList[Giver], Agreements);
+			for (const FDealAgreement& Ag : Agreements) { if (Ag.Receiver == Run.CivList[Receiver] && (!bKind || Ag.Kind == (uint8)Kind)) { ++Got; } }
 			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("agreements expected %d, got %d"), Want, Got)); }
 		}
@@ -1415,7 +1418,8 @@ namespace XWScenario
 			if (!Civ || !Run.CivList.IsValidIndex(To)) { Run.Fail(Index, TEXT("bad civ index in Offer")); return true; }
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
-			if (Civ->DealOffers.Contains(Run.CivList[To]) != bWant) { Run.Fail(Index, FString::Printf(TEXT("offer expected %s"), bWant ? TEXT("pending") : TEXT("none"))); }
+			FDealOffer Offer;
+			if (XWDiplomacy::FindDealOffer(Run.World, Run.CivList[From], Run.CivList[To], Offer) != bWant) { Run.Fail(Index, FString::Printf(TEXT("offer expected %s"), bWant ? TEXT("pending") : TEXT("none"))); }
 		}
 		else if (Check == TEXT("ItemCiv"))
 		{
@@ -1437,7 +1441,7 @@ namespace XWScenario
 			if (!Civ || !Run.CivList.IsValidIndex(To)) { Run.Fail(Index, TEXT("bad civ index in Delegation")); return true; }
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
-			if (Civ->DelegationsSent.Contains(Run.CivList[To]) != bWant) { Run.Fail(Index, FString::Printf(TEXT("delegation expected %s"), bWant ? TEXT("present") : TEXT("absent"))); }
+			if (XWDiplomacy::HasDelegation(Run.World, Run.CivList[From], Run.CivList[To]) != bWant) { Run.Fail(Index, FString::Printf(TEXT("delegation expected %s"), bWant ? TEXT("present") : TEXT("absent"))); }
 		}
 		else if (Check == TEXT("Friction"))
 		{
@@ -2146,6 +2150,53 @@ namespace XWScenario
 		return false;
 	}
 
+	/** 外交的盟约（第一版落地 L7a）的几步 */
+	bool RunPactStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (Do == TEXT("PactTurn")) { XWPacts::TickTurn(Run.World); return true; }   // 施压三段、召集到期
+		if (Do == TEXT("PactYear")) { XWPacts::TickYear(Run.World); return true; }   // 朝贡、独立、借贷还款、被威胁找盟友
+		if (Check != TEXT("Pact")) { return false; }
+		// {"Check":"Pact","From":4,"To":3,"Ally":true,"Vassal":true（From 是 To 的藩属）,"Embargo":true,"Market":true,"LoanOwed":140,"Calls":1（From 待答复的召集）,
+		//  "Stage":"Gathering"（两国之间最近一次施压的段）,"Outcome":"Complied","PeaceTermsCostAtLeast":40（From 提给 To 的议和条款）,"Claim":true}
+		const int32 From = (int32)S.GetNumberField(TEXT("From"));
+		int32 To = -1;
+		S.TryGetNumberField(TEXT("To"), To);
+		if (!Run.CivList.IsValidIndex(From) || (To >= 0 && !Run.CivList.IsValidIndex(To))) { Run.Fail(Index, TEXT("bad civ index in Pact")); return true; }
+		const FCivilizationHandle A = Run.CivList[From];
+		const FCivilizationHandle B = To >= 0 ? Run.CivList[To] : FCivilizationHandle();
+		auto Flag = [&](const TCHAR* Name, bool bGot)
+		{
+			bool bWant = false;
+			if (S.TryGetBoolField(Name, bWant) && bWant != bGot) { Run.Fail(Index, FString::Printf(TEXT("pact %s expected %d"), Name, bWant ? 1 : 0)); }
+		};
+		Flag(TEXT("Ally"), XWPacts::AreAllies(Run.World, A, B));
+		Flag(TEXT("Vassal"), B.IsSet() && XWPacts::GetSuzerain(Run.World, A) == B);
+		Flag(TEXT("Embargo"), XWNetwork::HasLabel(Run.World, FNetNode::Of(A), TEXT("Embargo"), FNetNode::Of(B)));
+		Flag(TEXT("Market"), XWNetwork::GetCount(Run.World, FNetNode::Of(A), FNetNode::Of(B), TEXT("PactMarket")) > Run.World.GetCurrentTurn());
+		Flag(TEXT("Claim"), XWNetwork::HasLabel(Run.World, FNetNode::Of(A), TEXT("Claim"), FNetNode::Of(B)));
+		int32 Want = 0;
+		if (S.TryGetNumberField(TEXT("LoanOwed"), Want))
+		{
+			const int32 Got = XWNetwork::GetCount(Run.World, FNetNode::Of(A), FNetNode::Of(B), TEXT("LoanOwed"));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("loan owed expected %d, got %d"), Want, Got)); }
+		}
+		if (S.TryGetNumberField(TEXT("Calls"), Want))
+		{
+			int32 Got = 0;
+			for (const FAllyCall& C : Run.World.Pacts.Calls) { if (C.Called == A) { ++Got; } }
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("ally calls expected %d, got %d"), Want, Got)); }
+		}
+		FString Text;
+		const FPressurePlay* Last = nullptr;
+		for (const FPressurePlay& P : Run.World.Pacts.Plays) { if ((P.Initiator == A && P.Target == B) || (P.Initiator == B && P.Target == A)) { Last = &P; } }
+		static const TCHAR* Stages[] = { TEXT("Proposed"), TEXT("Gathering"), TEXT("Countdown"), TEXT("War"), TEXT("Done") };
+		if (S.TryGetStringField(TEXT("Stage"), Text) && (!Last || Text != Stages[FMath::Min<int32>(Last->Stage, 4)])) { Run.Fail(Index, FString::Printf(TEXT("pressure stage expected %s, got %s"), *Text, Last ? Stages[FMath::Min<int32>(Last->Stage, 4)] : TEXT("none"))); }
+		if (S.TryGetStringField(TEXT("Outcome"), Text) && (!Last || FName(*Text) != Last->Outcome)) { Run.Fail(Index, FString::Printf(TEXT("pressure outcome expected %s, got %s"), *Text, Last ? *Last->Outcome.ToString() : TEXT("none"))); }
+		double Cost = 0.0;
+		if (S.TryGetNumberField(TEXT("PeaceTermsCostAtLeast"), Cost) && XWPacts::GetPeaceTermsCost(Run.World, A, B) < (float)Cost - 0.01f) { Run.Fail(Index, FString::Printf(TEXT("peace terms cost %.1f below %.1f"), XWPacts::GetPeaceTermsCost(Run.World, A, B), Cost)); }
+		return true;
+	}
+
 	bool RunCourtStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		auto CivAt = [&Run, &S]() { int32 C = 0; S.TryGetNumberField(TEXT("Civ"), C); return Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle(); };
@@ -2299,6 +2350,7 @@ namespace XWScenario
 		if (RunDivinityStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunDisasterStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunRomanceStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunPactStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{

@@ -1676,15 +1676,17 @@ namespace
 				{
 					if (FMath::Abs(B.Contributions[I]) >= 0.01f) { Items += FString::Printf(TEXT(" %s %+.1f"), GetOpinionSourceName((EOpinionSource)I), B.Contributions[I]); }
 				}
-				const FCivilization* Civ = World.GetEntities().FindCivilization(C.Key);
-				const bool bDelegation = Civ && Civ->DelegationsSent.Contains(O.Key);
+				const bool bDelegation = XWDiplomacy::HasDelegation(World, C.Key, O.Key);
 				XW_DEV_LOG(TEXT("  %s -> %s %+.1f (%s)%s%s | intel %s"), *C.Value, *O.Value, B.Total, XWDiplomacy::GetOpinionLevelName(World, B.Total), *Items,
 					bDelegation ? TEXT(" | delegation sent") : TEXT(""), GetIntelLayerName(XWDiplomacy::GetIntelLevel(World, C.Key, O.Key)));
-				if (const FDealOffer* Offer = Civ ? Civ->DealOffers.Find(O.Key) : nullptr)
+				FDealOffer Offer;
+				if (XWDiplomacy::FindDealOffer(World, C.Key, O.Key, Offer))
 				{
-					XW_DEV_LOG(TEXT("    pending %s: gives %d, wants %d (proposed turn %d)"), Offer->bDemand ? TEXT("demand") : TEXT("deal"), Offer->Gives.Num(), Offer->Wants.Num(), Offer->Turn);
+					XW_DEV_LOG(TEXT("    pending %s: gives %d, wants %d (proposed turn %d)"), Offer.bDemand ? TEXT("demand") : TEXT("deal"), Offer.Gives.Num(), Offer.Wants.Num(), Offer.Turn);
 				}
-				for (const FDealAgreement& Ag : Civ ? Civ->Agreements : TArray<FDealAgreement>())
+				TArray<FDealAgreement> Agreements;
+				XWDiplomacy::GetAgreements(World, C.Key, Agreements);
+				for (const FDealAgreement& Ag : Agreements)
 				{
 					if (Ag.Receiver == O.Key) { XW_DEV_LOG(TEXT("    agreement: %s %.0f until turn %d"), GetDealItemKindName((EDealItemKind)Ag.Kind), Ag.Amount, Ag.UntilTurn); }
 				}

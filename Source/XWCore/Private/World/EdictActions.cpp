@@ -29,6 +29,7 @@
 #include "World/Relations.h"
 #include "World/Revenue.h"
 #include "World/Romance.h"
+#include "World/Pacts.h"
 #include "World/Bonds.h"
 #include "World/Family.h"
 #include "World/Kin.h"
@@ -374,6 +375,7 @@ namespace
 			if (Id == TEXT("Separate") && !bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
 		}
 		if (Id == TEXT("ReleaseHostage") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Hostage"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotHostage"), TEXT("Command.EdictNotHostage")); }   // 放了人质（L6）
+		if (XWPacts::Handles(Id)) { return XWPacts::Check(World, Id, C, Civ); }   // 外交的盟约（第一版落地 L7a）：对方的王当场按估价答
 		if (Id == TEXT("AdoptPlan") && !XWCityPlans::FindProposed(World, C.TargetCity)) { return Fail(TEXT("NoProposal"), TEXT("Command.EdictNoPlanProposal")); }   // 采纳营建献策（L4-8）
 		if (Id == TEXT("Construct"))   // 营建：本国分城的规划插一项到最前（Slot 种类 0 区域 · 1 建筑 · 2 神迹，Ids[0] 是什么，Tile 哪一格）
 		{
@@ -477,7 +479,8 @@ namespace
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		const FName Id = Def.Id;
 		int32 Count = 1;
-		if (Id == TEXT("Reward"))   // 赏赐金币：国库 → 他的个人持有；重赏发第二档
+		if (XWPacts::Handles(Id)) { Count = XWPacts::Execute(World, Id, C, Civ); }   // 外交的盟约（L7a）
+		else if (Id == TEXT("Reward"))   // 赏赐金币：国库 → 他的个人持有；重赏发第二档
 		{
 			const bool bLarge = C.Slot == 1;
 			XWHoldings::Transfer(World, PayerOf(World, Civ, C), FHolder::OfPerson(C.Target), EYieldType::Gold, bLarge ? P.RewardLarge : P.RewardSmall, TEXT("Reward"), King);

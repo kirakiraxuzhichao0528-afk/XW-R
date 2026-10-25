@@ -705,3 +705,34 @@ Family,DowryOfficial,50,聘礼与嫁妆（第一版落地 L6，用户定 5 乙�
 Family,DowryRoyal,200,聘礼与嫁妆：王族（王、王的子女、兄弟姐妹）
 Authority,WillHostage,30,以情为质（第一版落地 L6）：王扣着他最在乎的人（人质），他的意愿 +
 Romance,HostageFear,20,以情为质：被扣住在乎的人，他对王畏惧 +（放了退回去；事件表 EdictHostageFear 同一个数）
+Pacts,AllianceOpinion,40.0,外交的盟约（第一版落地 L7a，数是占位）：结盟要对方对我关系值到这个；对方的王估价 = 关系值 − 这个 + 共同的敌人 × AllianceCommonEnemy + (我实力 ÷ 它 − 1) × AlliancePowerWeight，≥ 0 答应
+Pacts,AllianceCommonEnemy,20.0,见上
+Pacts,AlliancePowerWeight,20.0,见上
+Pacts,AllyCallOpinion,30.0,召集（用户定 2 甲）：盟友被宣战，被召集的规则兜底的王对盟友关系值到这个就参战，不然背盟
+Pacts,AllyCallTurns,3,召集：玩家几回合内不出兵（不准请示）算背盟
+Pacts,ThreatPowerRatio,0.7,规则兜底：在打仗、实力比最强的敌人 × 这个还低，年头找关系最好的国结盟（只在规则兜底的国之间）
+Pacts,VassalPowerShare,0.5,册封：对方实力 < 我方 × 这个才能下
+Pacts,VassalOpinion,20.0,册封：对方对我关系值到这个；对方的王估价 = 关系值 − 这个 + (1 − 2 × 实力比) × VassalPowerWeight
+Pacts,VassalPowerWeight,40.0,见上
+Pacts,TributeShare,0.15,朝贡（用户定 4 甲）：藩属每年年头把上一年国库进的金币的这个比例交宗主
+Pacts,IndependencePowerShare,0.8,藩属实力到宗主的这个比例以上、或对宗主关系值 < 0：规则兜底的藩属年头求独立（对宗主宣战）
+Pacts,VassalIdentification,1.0,藩属的人对宗主国认同每年 +、对本国认同 −
+Pacts,ReleaseOpinion,10.0,敕令「放归」：藩属对宗主关系值 +（记「援助」）
+Pacts,MarriageOpinionLine,0.0,联姻：对方的王答应要对我关系值到这个
+Pacts,MarriageOpinion,20.0,联姻：两国关系值各 +（记账「联姻」，一方死了减半）
+Pacts,MarriageLoverResentment,30.0,联姻：嫁过去的人心里另有恋人，对王怨恨 +（L6 的为情）
+Pacts,BloodlineOpinion,30.0,联姻血脉继位（用户定 3 丙）：继位的那国对他原来的国关系值 +
+Pacts,MarketRouteGold,2.0,互市：两国之间的商路每条金币 +
+Pacts,MarketTurns,20,互市的期限（回合）
+Pacts,LoanRepayShare,0.25,借贷：每年还本金的这个比例（1 ÷ 它年还清）
+Pacts,LoanInterest,0.1,借贷：每年利息（本金的比例）
+Pacts,AidDivisor,10.0,援助：关系值 + 估价 ÷ 这个
+Pacts,AidMax,20.0,援助：一次最多 +
+Pacts,TeachOpinion,15.0,传授：关系值 +
+Pacts,PressureProposeTurns,2,施压三段（用户定 5 甲）：提出几回合
+Pacts,PressureGatherTurns,4,施压：拉拢几回合
+Pacts,PressureCountdownTurns,2,施压：倒计时几回合，满了开战
+Pacts,PressureBackDownLegitimacy,3.0,施压：我方退让（撤回），名分 −
+Pacts,PressureYieldRatio,0.8,施压：规则兜底的对象那一边实力 < 我这边 × 这个就照办（欠我债再 +0.2）
+Pacts,PressureSideMargin,10.0,施压：第三国对一边的关系值比对另一边高出这个才站过去（盟友直接站）
+Pacts,PowerPerCity,30.0,实力 = 本国活着的人的神性上限之和 + 每座城这么多

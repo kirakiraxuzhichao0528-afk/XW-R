@@ -1021,3 +1021,12 @@ Enum.EWorldEventKind.OathBroken,誓いの破棄
 Enum.EWorldEventKind.SoulmateLost,最愛の人を失う
 Enum.EWorldEventKind.ForbiddenLoveFound,禁断の恋の露見
 Enum.EWorldEventKind.Adopted,養子縁組
+Enum.EWorldEventKind.PactChanged,盟約の変化
+Enum.EOpinionSource.BetrayedAlliance,同盟への裏切り
+Enum.EOpinionSource.MarriageTie,婚姻同盟
+Enum.EOpinionSource.Aided,援助してくれた
+Enum.EOpinionSource.Taught,伝授してくれた
+Enum.EOpinionSource.Embargoed,禁輸された
+Enum.EOpinionSource.LoanUnpaid,借金を返さない
+Enum.EOpinionSource.Bloodline,婚姻同盟の血筋
+Enum.ETradeResult.Embargoed,両国間は禁輸中で、交易路を開けない

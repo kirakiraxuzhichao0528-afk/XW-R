@@ -15,6 +15,7 @@
 #include "World/Holdings.h"
 #include "World/Revenue.h"
 #include "World/Romance.h"
+#include "World/Pacts.h"
 #include "World/CityPlans.h"
 #include "Entity/SequenceTable.h"
 #include "World/Disasters.h"
@@ -796,7 +797,8 @@ namespace
 			{
 				const bool bDeal = Kind == 0;
 				const FDiplomaticTie* Tie = bDeal ? nullptr : O->Relations.Find(Civ);
-				if (bDeal ? !O->DealOffers.Contains(Civ) : !(Tie && Tie->PeaceOfferTurn != INDEX_NONE)) { continue; }
+				FDealOffer Offer;   // 交易提议是文书（L7a-1）
+				if (bDeal ? !XWDiplomacy::FindDealOffer(World, Other, Civ, Offer) : !(Tie && Tie->PeaceOfferTurn != INDEX_NONE)) { continue; }
 				const FString Key = FString::Printf(TEXT("%s:%d.%d"), bDeal ? TEXT("Deal") : TEXT("Peace"), Other.Index, Other.Generation);
 				Live.Add(Key);
 				if (World.Memorials.Letters.Contains(Key)) { continue; }
@@ -813,10 +815,41 @@ namespace
 				if (D.Author.IsSet() && Submit(World, D) != INDEX_NONE) { World.Memorials.Letters.Add(Key); }
 			}
 		}
+		// 盟友被宣战、召集我们出兵（第一版落地 L7a-2）：首辅递请示，准 = 出兵援盟，驳 = 不去（背盟）
+		for (const FAllyCall& Call : World.Pacts.Calls)
+		{
+			if (Call.Called != Civ) { continue; }
+			const FString Key = FString::Printf(TEXT("AllyCall:%d.%d"), Call.Enemy.Index, Call.Enemy.Generation);
+			Live.Add(Key);
+			if (World.Memorials.Letters.Contains(Key)) { continue; }
+			FDraft D;
+			D.Cause = TEXT("AllyCall");
+			D.Author = Minister(World, Civ);
+			D.Args.Add(NodeArg(TEXT("Civ"), FNetNode::Of(Call.Ally)));
+			D.Args.Add(NodeArg(TEXT("Enemy"), FNetNode::Of(Call.Enemy)));
+			D.Proposal = EdictProposal(TEXT("AidAlly"), FPersonHandle());
+			D.Proposal.TargetCiv = Call.Enemy;
+			D.OnReject = EdictProposal(TEXT("RefuseAlly"), FPersonHandle());
+			D.OnReject.TargetCiv = Call.Enemy;
+			if (D.Author.IsSet() && Submit(World, D) != INDEX_NONE) { World.Memorials.Letters.Add(Key); }
+		}
 		// 别国撤回或过期了：信也作废
 		for (auto It = World.Memorials.Letters.CreateIterator(); It; ++It)
 		{
 			if (Live.Contains(*It)) { continue; }
+			if (It->StartsWith(TEXT("AllyCall")))
+			{
+				for (FMemorial& M : World.Memorials.List)
+				{
+					if ((M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held) && M.Cause == FName(TEXT("AllyCall")) && *It == FString::Printf(TEXT("AllyCall:%d.%d"), M.Proposal.TargetCiv.Index, M.Proposal.TargetCiv.Generation))
+					{
+						M.Status = EMemorialStatus::Expired;
+						M.DecidedTurn = World.GetCurrentTurn();
+					}
+				}
+				It.RemoveCurrent();
+				continue;
+			}
 			const bool bDeal = It->StartsWith(TEXT("Deal"));
 			for (FMemorial& M : World.Memorials.List)
 			{

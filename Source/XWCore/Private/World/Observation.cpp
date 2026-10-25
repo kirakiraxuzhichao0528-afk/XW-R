@@ -1517,8 +1517,8 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 			if (City && Knowledge && Knowledge->IsExplored(City->CenterTile)) { O.SeenCities.Add(H); }
 		}
 		O.bTradeRoute = XWDiplomacy::HasTradeRouteBetween(World, CivHandle, Other);
-		O.bDelegationSent = Civ->DelegationsSent.Contains(Other);
-		O.bDelegationReceived = Them->DelegationsSent.Contains(CivHandle);
+		O.bDelegationSent = XWDiplomacy::HasDelegation(World, CivHandle, Other);
+		O.bDelegationReceived = XWDiplomacy::HasDelegation(World, Other, CivHandle);
 		if (O.Intel >= EIntelLayer::Surface)
 		{
 			O.King = World.GetKingOf(Other);
@@ -1548,18 +1548,20 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 	}
 
 	// 协议与提议（协议记在给出方，提议记在提议方）
-	Out.AgreementsGiven = Civ->Agreements;
+	XWDiplomacy::GetAgreements(World, CivHandle, Out.AgreementsGiven);   // 协议在关系网络、提议是文书（L7a-1）
 	TArray<FCivilizationHandle> All;
 	Entities.GetAllCivilizations(All);
 	for (FCivilizationHandle Other : All)
 	{
 		const FCivilization* Them = Entities.FindCivilization(Other);
 		if (Other == CivHandle || !Them) { continue; }
-		for (const FDealAgreement& A : Them->Agreements) { if (A.Receiver == CivHandle) { Out.AgreementsReceived.Add({ Other, A }); } }
-		const FDealOffer* Offer = Them->DealOffers.Find(CivHandle);
-		if (Offer && World.GetCurrentTurn() - Offer->Turn <= World.DiplomacyParams.DealOfferTurns) { Out.OffersToMe.Add({ Other, *Offer }); }
-		const FDealOffer* Mine = Civ->DealOffers.Find(Other);
-		if (Mine && World.GetCurrentTurn() - Mine->Turn <= World.DiplomacyParams.DealOfferTurns) { Out.OffersFromMe.Add({ Other, *Mine }); }
+		TArray<FDealAgreement> TheirAgreements;
+		XWDiplomacy::GetAgreements(World, Other, TheirAgreements);
+		for (const FDealAgreement& A : TheirAgreements) { if (A.Receiver == CivHandle) { Out.AgreementsReceived.Add({ Other, A }); } }
+		FDealOffer Offer;
+		if (XWDiplomacy::FindDealOffer(World, Other, CivHandle, Offer) && World.GetCurrentTurn() - Offer.Turn <= World.DiplomacyParams.DealOfferTurns) { Out.OffersToMe.Add({ Other, Offer }); }
+		FDealOffer Mine;
+		if (XWDiplomacy::FindDealOffer(World, CivHandle, Other, Mine) && World.GetCurrentTurn() - Mine.Turn <= World.DiplomacyParams.DealOfferTurns) { Out.OffersFromMe.Add({ Other, Mine }); }
 	}
 
 	EventsForCiv(World, CivHandle, Known, Out.Events);

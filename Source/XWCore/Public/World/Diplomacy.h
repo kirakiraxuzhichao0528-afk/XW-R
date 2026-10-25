@@ -84,6 +84,8 @@ enum class EDiploOrderResult : uint8
 	NotExplored,       // 认知地图上没探到过对方首都，派不了代表团（w3）
 	NoGold,            // 国库金币不够派代表团（w3）
 	AlreadySent,       // 已经派过代表团（w3）
+	Allied,            // 同盟之间不能宣战、戒备（L7a）
+	IsVassal,          // 藩属不能单独宣战（对宗主宣战就是求独立，L7a）
 
 	Num
 };
@@ -251,12 +253,32 @@ namespace XWDiplomacy
 {
 	/** 改关系（双方一起改）。底层开关，不查规则、不算厌战；停战期、谁宣的战、议和提议一并清掉，SinceTurn 记成 Turn */
 	XWCORE_API bool SetState(FEntityRegistry& Entities, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn = 0);
+	/** 同上，开战时再撤代表团、作废两国之间的协议（这两样在关系网络，L7a-1）；规则里改关系都走这一个 */
+	XWCORE_API bool SetState(FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B, EDiplomaticState State, int32 Turn = 0);
+
+	// --- 代表团、协议、提议（第一版落地 L7a-1：代表团、协议在关系网络，提议是文书）---
+	/** From 在 To 那里有没有代表团 */
+	XWCORE_API bool HasDelegation(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To);
+	/** Giver 作为给出方的协议（每回合金币、不传教承诺、开放边界），按对方、种类排好 */
+	XWCORE_API void GetAgreements(const FXWWorld& World, FCivilizationHandle Giver, TArray<FDealAgreement>& Out);
+	XWCORE_API bool HasAgreement(const FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, EDealItemKind Kind);
+	/** Proposer 对 Target 还挂着的交易提议 */
+	XWCORE_API bool FindDealOffer(const FXWWorld& World, FCivilizationHandle Proposer, FCivilizationHandle Target, FDealOffer& Out);
+	/** 挂着的提议：bFromCiv = Civ 提给别人的（键是对方），否则别人提给 Civ 的（键是提议方）；按对方排好 */
+	XWCORE_API void GetDealOffers(const FXWWorld& World, FCivilizationHandle Civ, bool bFromCiv, TArray<TPair<FCivilizationHandle, FDealOffer>>& Out);
 
 	/** By 的王对 Target 下一条外交指令（w2）。同意 / 拒绝议和时 Target 是提议的一方 */
 	XWCORE_API EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
 
 	/** 只检查能不能下，不改任何东西（给 AI 列可选指令用） */
 	XWCORE_API EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target, EDiploOrder Order);
+
+	/** 不查规则直接按正式宣战开战（施压倒计时满了、藩属求独立，L7a）：厌战、关系值、编年史照正式宣战 */
+	XWCORE_API void ForceWar(FXWWorld& World, FCivilizationHandle By, FCivilizationHandle Target);
+	/** 记一条 30 回合协议（施压与议和条款的开放边界、不传教承诺，L7a） */
+	XWCORE_API void GrantAgreement(FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, EDealItemKind Kind, float Amount);
+	/** 割城（施压、议和条款，L7a）：同交易的城，城里的人迁到给出方最近的城 */
+	XWCORE_API void CedeCity(FXWWorld& World, FCityHandle City, FCivilizationHandle Giver, FCivilizationHandle Receiver);
 
 	/** 每回合一次：议和提议过期、停战期到点回和平、信仰摩擦、关系值回落、厌战（自己宣的仗给本国的人加绝望） */
 	XWCORE_API void TickDiplomacy(FXWWorld& World);

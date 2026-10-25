@@ -45,6 +45,7 @@
 #include "World/TradeRoutes.h"
 #include "World/Wonders.h"
 #include "World/Combat.h"
+#include "World/Pacts.h"
 #include "World/Diplomacy.h"
 #include "World/Equipping.h"
 #include "World/Improving.h"
@@ -441,7 +442,7 @@ namespace
 	const TCHAR* const StoryChoiceCodes[] = { TEXT("Ok"), TEXT("NoStory"), TEXT("NotAwaiting"), TEXT("NotYourStory"), TEXT("BadPath") };
 	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NoOriginalOwner") };
 	const TCHAR* const UnrestCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotInUnrest") };
-	const TCHAR* const TradeCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("SameCity"), TEXT("AlreadyHasRoute"), TEXT("TooManyRoutes"), TEXT("NoCitizenToSend"), TEXT("Unreachable"), TEXT("Guarded"), TEXT("Closed") };
+	const TCHAR* const TradeCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("SameCity"), TEXT("AlreadyHasRoute"), TEXT("TooManyRoutes"), TEXT("NoCitizenToSend"), TEXT("Unreachable"), TEXT("Guarded"), TEXT("Closed"), TEXT("Embargoed") };
 	const TCHAR* const CraftCodes[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("MixedTiers"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic"), TEXT("NoSmith") };
 
 	FCommandResult FromProduction(EProductionResult R) { return FromEnum(R, ProductionCodes, GetProductionResultName(R)); }
@@ -1242,7 +1243,17 @@ namespace
 		default:
 		{
 			EDiploOrder Order;
-			if (ToDiploOrder(C.Verb, Order)) { return FromDiplo(XWDiplomacy::Issue(World, CivOf(World, C), C.TargetCiv, Order)); }
+			if (ToDiploOrder(C.Verb, Order))
+			{
+				const FCommandResult R = FromDiplo(XWDiplomacy::Issue(World, CivOf(World, C), C.TargetCiv, Order));
+				if (R.bOk && Order == EDiploOrder::ProposePeace)   // 议和带条款（第一版落地 L7a-7）；施压来的战争目标默认在里面
+				{
+					TArray<FPeaceTerm> Terms;
+					XWPacts::ReadPeaceTerms(C, Terms);
+					XWPacts::SetPeaceTerms(World, CivOf(World, C), C.TargetCiv, Terms);
+				}
+				return R;
+			}
 			return Fail(TEXT("NotImplemented"), XWText::Str(TEXT("Command.NotImplemented")));
 		}
 		}

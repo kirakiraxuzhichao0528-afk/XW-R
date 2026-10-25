@@ -71,6 +71,7 @@ enum class ETradeResult : uint8
 	Unreachable,        // ⚠️ 走不到
 	Guarded,            // 目标国对本国戒备，商队进不去（旧 H-159）
 	Closed,             // 起点或终点闭城（灾害，第一版落地 L7c）
+	Embargoed,          // 两国之间禁运（外交，第一版落地 L7a）
 
 	Num
 };
@@ -194,4 +195,9 @@ namespace XWTrade
 	/** 这座城的商路停不停（闭城；灾害登记，商路不回头调它，第一版落地 L7c）：两头有一头停就不开新的、在跑的原地等 */
 	using FRouteBlock = bool (*)(const FXWWorld& World, FCityHandle City);
 	XWCORE_API void SetRouteBlock(FRouteBlock Block);
+
+	/** 两国之间的商路（外交的盟约登记，商路不回头调它，第一版落地 L7a）：互市每条加金币；禁运开不了、在跑的断 */
+	using FRoutePairGold = float (*)(const FXWWorld& World, FCityHandle Home, FCityHandle Target);
+	using FRoutePairBlock = bool (*)(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);
+	XWCORE_API void SetRoutePairHooks(FRoutePairGold Gold, FRoutePairBlock Block);
 }

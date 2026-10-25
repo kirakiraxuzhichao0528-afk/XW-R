@@ -46,6 +46,7 @@
 #include "World/Holdings.h"
 #include "World/Revenue.h"
 #include "World/Romance.h"
+#include "World/Pacts.h"
 #include "World/Disasters.h"
 #include "World/DivinityFlow.h"
 #include "World/Errands.h"
@@ -718,6 +719,41 @@ namespace
 		V.Field(TEXT("GazeTasteSpan"), P.GazeTasteSpan);
 	}
 
+	void Visit(FPactParams& P, FXWParamVisitor& V)   // 外交的盟约（第一版落地 L7a）
+	{
+		V.Field(TEXT("AllianceOpinion"), P.AllianceOpinion);
+		V.Field(TEXT("AllianceCommonEnemy"), P.AllianceCommonEnemy);
+		V.Field(TEXT("AlliancePowerWeight"), P.AlliancePowerWeight);
+		V.Field(TEXT("AllyCallOpinion"), P.AllyCallOpinion);
+		V.Field(TEXT("AllyCallTurns"), P.AllyCallTurns);
+		V.Field(TEXT("ThreatPowerRatio"), P.ThreatPowerRatio);
+		V.Field(TEXT("VassalPowerShare"), P.VassalPowerShare);
+		V.Field(TEXT("VassalOpinion"), P.VassalOpinion);
+		V.Field(TEXT("VassalPowerWeight"), P.VassalPowerWeight);
+		V.Field(TEXT("TributeShare"), P.TributeShare);
+		V.Field(TEXT("IndependencePowerShare"), P.IndependencePowerShare);
+		V.Field(TEXT("VassalIdentification"), P.VassalIdentification);
+		V.Field(TEXT("ReleaseOpinion"), P.ReleaseOpinion);
+		V.Field(TEXT("MarriageOpinionLine"), P.MarriageOpinionLine);
+		V.Field(TEXT("MarriageOpinion"), P.MarriageOpinion);
+		V.Field(TEXT("MarriageLoverResentment"), P.MarriageLoverResentment);
+		V.Field(TEXT("BloodlineOpinion"), P.BloodlineOpinion);
+		V.Field(TEXT("MarketRouteGold"), P.MarketRouteGold);
+		V.Field(TEXT("MarketTurns"), P.MarketTurns);
+		V.Field(TEXT("LoanRepayShare"), P.LoanRepayShare);
+		V.Field(TEXT("LoanInterest"), P.LoanInterest);
+		V.Field(TEXT("AidDivisor"), P.AidDivisor);
+		V.Field(TEXT("AidMax"), P.AidMax);
+		V.Field(TEXT("TeachOpinion"), P.TeachOpinion);
+		V.Field(TEXT("PressureProposeTurns"), P.PressureProposeTurns);
+		V.Field(TEXT("PressureGatherTurns"), P.PressureGatherTurns);
+		V.Field(TEXT("PressureCountdownTurns"), P.PressureCountdownTurns);
+		V.Field(TEXT("PressureBackDownLegitimacy"), P.PressureBackDownLegitimacy);
+		V.Field(TEXT("PressureYieldRatio"), P.PressureYieldRatio);
+		V.Field(TEXT("PressureSideMargin"), P.PressureSideMargin);
+		V.Field(TEXT("PowerPerCity"), P.PowerPerCity);
+	}
+
 	void Visit(FRomanceParams& P, FXWParamVisitor& V)   // 情爱与羁绊（第一版落地 L6）
 	{
 		V.Field(TEXT("LustPerYear"), P.LustPerYear);
@@ -1080,6 +1116,7 @@ namespace
 			MakeEntry<FTasteParams>(TEXT("Tastes")),
 			MakeEntry<FBondsParams>(TEXT("Bonds")),
 			MakeEntry<FRomanceParams>(TEXT("Romance")),
+			MakeEntry<FPactParams>(TEXT("Pacts")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
 			MakeEntry<FGazeParams>(TEXT("Gaze")),
@@ -1277,6 +1314,7 @@ XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FTasteParams)
 XW_DEFINE_PARAMS(FBondsParams)
 XW_DEFINE_PARAMS(FRomanceParams)
+XW_DEFINE_PARAMS(FPactParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
 XW_DEFINE_PARAMS(FGazeParams)

@@ -1122,3 +1122,12 @@ Enum.EWorldEventKind.OathBroken,背誓
 Enum.EWorldEventKind.SoulmateLost,失去挚爱
 Enum.EWorldEventKind.ForbiddenLoveFound,禁忌之恋败露
 Enum.EWorldEventKind.Adopted,收养
+Enum.EWorldEventKind.PactChanged,盟约变动
+Enum.EOpinionSource.BetrayedAlliance,背盟
+Enum.EOpinionSource.MarriageTie,联姻
+Enum.EOpinionSource.Aided,援助过我
+Enum.EOpinionSource.Taught,传授过我
+Enum.EOpinionSource.Embargoed,对我禁运
+Enum.EOpinionSource.LoanUnpaid,欠债不还
+Enum.EOpinionSource.Bloodline,联姻的血脉
+Enum.ETradeResult.Embargoed,两国之间禁运，商路开不了

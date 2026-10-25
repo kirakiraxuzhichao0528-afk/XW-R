@@ -13,6 +13,8 @@
 #include "Entity/GodTypes.h"
 #include "Vision/VisionTypes.h"
 #include "World/Chronicle.h"
+#include "World/Pacts.h"
+#include "World/Network.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "World/Observation.h"
@@ -115,7 +117,8 @@ void XWDiploPanel::BuildLeaderBar(const FXWWorld& World, FCivilizationHandle Vie
 		E.Initial = FirstChar(King ? King->Name : C->Name);
 		E.Color = XWLens::GodColor(World.FindGodOf(O.Handle));
 		E.Border = StateColor(O.State);
-		E.bPending = O.bTheyOfferPeace || C->DealOffers.Contains(Viewer);
+		FDealOffer PendingOffer;
+		E.bPending = O.bTheyOfferPeace || XWDiplomacy::FindDealOffer(World, O.Handle, Viewer, PendingOffer);
 		E.Tooltip = XWText::Fmt(TEXT("DiploPanel.Tooltip"), TEXT("Civ"), FText::FromString(C->Name), TEXT("King"), FText::FromString(King ? King->Name : XWText::Str(TEXT("DiploPanel.KingVacant"))), TEXT("State"), FText::FromString(GetDiplomaticStateName((EDiplomaticState)O.State)),
 			TEXT("Opinion"), XWText::Signed(O.MyOpinion.Total), TEXT("Level"), FText::FromString(XWDiplomacy::GetOpinionLevelName(World, O.MyOpinion.Total)), TEXT("Pending"), FText::FromString(E.bPending ? TEXT(" · ") + XWText::Str(TEXT("DiploPanel.PendingOffer")) : FString()));
 		Out.Entries.Add(MoveTemp(E));
@@ -164,6 +167,24 @@ void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCiv
 	if (O)
 	{
 		Out.InfoLines.Add(XWText::Fmt(TEXT("DiploPanel.Delegations"), TEXT("Sent"), FText::FromString(O->bDelegationSent ? XWText::Str(TEXT("DiploPanel.Sent")) : XWText::Str(TEXT("DiploPanel.NotSent"))), TEXT("Received"), FText::FromString(O->bDelegationReceived ? XWText::Str(TEXT("DiploPanel.Sent")) : XWText::Str(TEXT("DiploPanel.NotSent"))), TEXT("Route"), FText::FromString(O->bTradeRoute ? XWText::Str(TEXT("DiploPanel.Has")) : XWText::Str(TEXT("DiploPanel.HasNot")))));
+	}
+
+	// 盟约（第一版落地 L7a，最小一行，L9a 重做）：同盟、宗藩、禁运、互市、借贷、施压进到哪一段
+	{
+		TArray<FString> Pacts;
+		if (XWPacts::AreAllies(World, Viewer, Target)) { Pacts.Add(XWText::Str(TEXT("DiploPanel.PactAlly"))); }
+		if (XWPacts::GetSuzerain(World, Target) == Viewer) { Pacts.Add(XWText::Str(TEXT("DiploPanel.PactOurVassal"))); }
+		if (XWPacts::GetSuzerain(World, Viewer) == Target) { Pacts.Add(XWText::Str(TEXT("DiploPanel.PactOurSuzerain"))); }
+		if (XWPacts::IsEmbargoed(World, Viewer, Target)) { Pacts.Add(XWText::Str(TEXT("DiploPanel.PactEmbargo"))); }
+		if (XWNetwork::GetCount(World, FNetNode::Of(Viewer), FNetNode::Of(Target), TEXT("PactMarket")) > World.GetCurrentTurn()) { Pacts.Add(XWText::Str(TEXT("DiploPanel.PactMarket"))); }
+		if (const int32 Owed = XWNetwork::GetCount(World, FNetNode::Of(Viewer), FNetNode::Of(Target), TEXT("LoanOwed")); Owed > 0) { Pacts.Add(XWText::Fmt(TEXT("DiploPanel.PactLoan"), TEXT("Gold"), XWText::Int(Owed))); }
+		if (const FPressurePlay* Play = XWPacts::FindActivePlay(World, Viewer, Target))
+		{
+			const FString Demand = XWText::Str(*(FString(TEXT("Pressure.Demand.")) + GetPressureDemandId((EPressureDemand)Play->Demand)));
+			const FString Stage = XWText::Str(*(FString(TEXT("Pressure.Stage.")) + FString::FromInt(Play->Stage)));
+			Pacts.Add(XWText::Fmt(TEXT("DiploPanel.PactPressure"), TEXT("Demand"), FText::FromString(Demand), TEXT("Stage"), FText::FromString(Stage)));
+		}
+		if (Pacts.Num() > 0) { Out.InfoLines.Add(XWText::Fmt(TEXT("DiploPanel.Pacts"), TEXT("Items"), FText::FromString(FString::Join(Pacts, *XWText::Str(TEXT("Common.ListSep")))))); }
 	}
 
 	// 最近的事：编年史里两国之间的
@@ -229,15 +250,16 @@ void XWDiploPanel::Build(const FXWWorld& World, FCivilizationHandle Viewer, FCiv
 	}
 
 	// 它的交易提议：清单与我的估价
-	if (const FDealOffer* Offer = Them->DealOffers.Find(Viewer))
+	FDealOffer TheirOffer;   // 提议是文书（L7a-1）
+	if (XWDiplomacy::FindDealOffer(World, Target, Viewer, TheirOffer))
 	{
 		TArray<FString> G, W;
-		for (const FDealItem& D : Offer->Gives) { G.Add(XWDiplomacy::DescribeDealItem(World, D)); }
-		for (const FDealItem& D : Offer->Wants) { W.Add(XWDiplomacy::DescribeDealItem(World, D)); }
-		Out.DealLines.Add(XWText::Fmt(Offer->bDemand ? TEXT("DiploPanel.OfferDemand") : TEXT("DiploPanel.OfferDeal"), TEXT("Turn"), XWText::Int(Offer->Turn)));
-		if (!Offer->bDemand) { Out.DealLines.Add(XWText::Fmt(TEXT("DiploPanel.TheyGive"), TEXT("Items"), FText::FromString(G.Num() > 0 ? FString::Join(G, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("DiploPanel.NoItems"))))); }
+		for (const FDealItem& D : TheirOffer.Gives) { G.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+		for (const FDealItem& D : TheirOffer.Wants) { W.Add(XWDiplomacy::DescribeDealItem(World, D)); }
+		Out.DealLines.Add(XWText::Fmt(TheirOffer.bDemand ? TEXT("DiploPanel.OfferDemand") : TEXT("DiploPanel.OfferDeal"), TEXT("Turn"), XWText::Int(TheirOffer.Turn)));
+		if (!TheirOffer.bDemand) { Out.DealLines.Add(XWText::Fmt(TEXT("DiploPanel.TheyGive"), TEXT("Items"), FText::FromString(G.Num() > 0 ? FString::Join(G, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("DiploPanel.NoItems"))))); }
 		Out.DealLines.Add(XWText::Fmt(TEXT("DiploPanel.TheyWant"), TEXT("Items"), FText::FromString(W.Num() > 0 ? FString::Join(W, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("DiploPanel.NoItems")))));
-		const FDealValuation V = XWDiplomacy::EvaluateDeal(World, Viewer, Target, Offer->Gives, Offer->Wants, false);
+		const FDealValuation V = XWDiplomacy::EvaluateDeal(World, Viewer, Target, TheirOffer.Gives, TheirOffer.Wants, false);
 		Out.DealLines.Add(XWText::Fmt(V.Received >= V.Given ? TEXT("DiploPanel.ValueGain") : TEXT("DiploPanel.ValueLoss"), TEXT("Received"), XWText::Num(V.Received), TEXT("Given"), XWText::Num(V.Given), TEXT("Diff"), XWText::Num(FMath::Abs(V.Received - V.Given))));
 		FXWDiploAction Look;   // 在谈判桌上看、答（E-4d）
 		Look.Verb = ECommandVerb::AnswerDeal;

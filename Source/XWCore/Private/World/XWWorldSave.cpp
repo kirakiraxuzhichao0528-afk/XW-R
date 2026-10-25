@@ -159,6 +159,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << CityPlans;
 	Mark(TEXT("Disasters"));   // 灾害（第一版落地 L7c）—— 148 → 149
 	Ar << Disasters;
+	Mark(TEXT("Pacts"));   // 外交的盟约（第一版落地 L7a）—— 149 → 150
+	Ar << Pacts;
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 

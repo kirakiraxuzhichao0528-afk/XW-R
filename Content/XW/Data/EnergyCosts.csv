@@ -64,3 +64,16 @@ IssueEdict,Separate,Admin,1
 IssueEdict,Honeytrap,Diplomacy,2
 IssueEdict,Hostage,Admin,2
 IssueEdict,ReleaseHostage,Admin,1
+IssueEdict,MarketTrade,Diplomacy,1
+IssueEdict,Alliance,Diplomacy,2
+IssueEdict,BreakAlliance,Diplomacy,1
+IssueEdict,AidAlly,Military,1
+IssueEdict,Vassalize,Diplomacy,2
+IssueEdict,ReleaseVassal,Diplomacy,1
+IssueEdict,MarriageAlliance,Diplomacy,2
+IssueEdict,Embargo,Diplomacy,1
+IssueEdict,Loan,Diplomacy,1
+IssueEdict,Aid,Diplomacy,1
+IssueEdict,Teach,Diplomacy,2
+IssueEdict,Pressure,Diplomacy,2
+IssueEdict,PressureRecruit,Diplomacy,1
