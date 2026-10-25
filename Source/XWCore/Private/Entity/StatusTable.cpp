@@ -186,7 +186,8 @@ namespace
 		{
 			if (C.Kind == EOpCondition::TargetHasStatus
 			 || C.Kind == EOpCondition::SelfHasStatus
-			 || C.Kind == EOpCondition::StacksAtLeast || C.Kind == EOpCondition::SelfStacksAtLeast)   // 至少 N 层（4e-2b2）
+			 || C.Kind == EOpCondition::StacksAtLeast || C.Kind == EOpCondition::SelfStacksAtLeast   // 至少 N 层（4e-2b2）
+			 || C.Kind == EOpCondition::SourceHasStatus)   // 伤害来源身上有（L5e）
 			{
 				if (!Verify(C.Tag, TEXT("condition"))) { return false; }
 			}

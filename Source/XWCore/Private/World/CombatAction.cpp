@@ -45,6 +45,7 @@ namespace
 	const FName TagFirstBattle(TEXT("Mark.FirstBattle"));
 	const FName TagBlock(TEXT("Block"));   // 卸力（4e-2a）
 	const FName TagIgnite(TEXT("Mark.Ignite"));   // 烙罪祭火坛（4e-2b2）
+	const FName TagNextIgnoreDodge(TEXT("Mark.NextIgnoreDodge"));   // 必中追猎：自己下一次造成伤害不吃规避（L5e）
 	const FName TagUntargetable(TEXT("Untargetable"));   // 隐身术：不能被选为普攻、主动、追击的目标（第 4 步 4f-2）
 	const FName TagSkipPrepare(TEXT("SkipPrepare"));
 	const FName TagSplash(TEXT("Splash"));   // 分兵：普攻后对攻击目标相邻的敌人各打一下（长枪林阵；第 4 步 4f-3）   // 凯歌战场：要准备的主动术式按数值的几率跳过准备（第 4 步 4f-3）
@@ -524,6 +525,12 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 
 	// 烙罪祭火坛（4e-2b2）：被点着的人，点他那一边的人这一回合主动术式或普攻打他的第一下不吃规避
 	if (Damage > 0.0f && (Source == EDamageFilter::ActiveSkill || Source == EDamageFilter::BasicAttack) && UseIgniteFirstHit(World, A, B)) { bIgnoreEvade = true; }
+	// 必中追猎（L5e）：打人的一方身上有「下一次伤害无视闪避」，这一下不吃规避，标记用掉
+	if (Damage > 0.0f && A != B && World.Effects.HasStatus(A, TagNextIgnoreDodge))
+	{
+		bIgnoreEvade = true;
+		World.Effects.Remove([A](const FEffectInstance& E) { return E.Owner == A && E.Tags.Contains(TagNextIgnoreDodge); });
+	}
 	// 规避（ER-6-11g c3b）：扣一次，这一下作废——不掉神性、不派发「伤害之后」，双方照样算交战
 	if (Damage > 0.0f && !bIgnoreEvade && World.Effects.ConsumeEvade(World, B))   // 无视免伤的不吃规避（关西连锋第一下；c5a）
 	{

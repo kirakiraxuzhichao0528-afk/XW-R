@@ -156,6 +156,9 @@ enum class EBattleEvent : uint8
 	/** 状态挂上之后（劫火燎原野；4e-2b2）：对挂上的人派发，带上状态名 */
 	StatusApplied,
 
+	/** 被挂上属性下降之后（蚀骨恐惧；第一版落地 L5e）：降属性的指令真挂上时对挨降的人派发，每种属性各一次，带上属性名 */
+	AttributeLowered,
+
 	Num
 };
 

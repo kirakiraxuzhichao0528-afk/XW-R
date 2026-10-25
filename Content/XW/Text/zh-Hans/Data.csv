@@ -1044,6 +1044,7 @@ Statuses.Dodge.Name,闪避
 Statuses.ControlImmune.Name,免控
 Statuses.Untargetable.Name,隐身
 Statuses.Immune.Disarm.Name,免缴械
+Statuses.Immune.HealBlock.Name,免禁疗
 Statuses.SkipPrepare.Name,跳过准备
 Statuses.Block.Name,格挡
 Statuses.Regen.Name,再生

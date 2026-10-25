@@ -1,0 +1,79 @@
+{
+ "Name": "l5e-1 构筑 A 级新机制：弱点猎杀打耐力最低、智力最低的两个敌人；蚀骨恐惧之后每被降一项属性跳一次；混沌加护三选二掷到第 2 支就不加四维；挑衅之盾只在挨嘲讽中的人的打时回神性；必中追猎试图追击后那一下不吃规避；威压咆哮的流血标记清不掉、普攻后跳一次；守护者回廊随机挑的友方是友方",
+ "Systems": [ "OUTER.Skills", "BASE.Effects", "BASE.Combat" ],
+ "Civs": 2,
+ "AlwaysFire": true,
+ "FixedRoll": 0.345,
+ "OpRoll": 0.4,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 20, 22 ] }
+ ],
+ "People": [
+  {"Id": "弱", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [5, 5]},
+  {"Id": "敌耐", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 4, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [6, 5]},
+  {"Id": "敌智", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 4, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [5, 6]},
+  {"Id": "敌壮", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 20, "Intelligence": 20, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [6, 6]},
+  {"Id": "惧", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 20, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [15, 5]},
+  {"Id": "敌惧", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 8, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [16, 5]},
+  {"Id": "混", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [25, 5]},
+  {"Id": "敌混", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [26, 5]},
+  {"Id": "盾", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [35, 5]},
+  {"Id": "敌盾", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [36, 5]},
+  {"Id": "必", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [5, 15], "Skills": ["Skill.200208"]},
+  {"Id": "敌必", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [6, 15]},
+  {"Id": "威", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [15, 15]},
+  {"Id": "敌威", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [16, 15]},
+  {"Id": "守", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [25, 15]},
+  {"Id": "友守", "Civ": 0, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [25, 16]},
+  {"Id": "敌守", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1500, "Capacity": 2000, "Tile": [26, 15]}
+ ],
+ "Steps": [
+  {"Do": "Mark"},
+  {"Do": "Cast", "Who": "弱", "Skill": "Skill.200829"},
+  {"Check": "Divinity", "Who": "敌耐", "BelowMark": true},
+  {"Check": "Divinity", "Who": "敌智", "BelowMark": true},
+  {"Check": "Divinity", "Who": "敌壮", "AtMark": true},
+
+  {"Do": "Cast", "Who": "惧", "Skill": "Skill.200271", "Targets": ["敌惧"]},
+  {"Check": "TriggerCount", "Who": "敌惧", "Is": 1},
+  {"Do": "Cast", "Who": "惧", "Skill": "Skill.200683", "Targets": ["敌惧"]},
+  {"Check": "TriggerFired", "Who": "敌惧", "Listen": "AttributeLowered", "Is": 2},
+
+  {"Do": "Cast", "Who": "混", "Skill": "Skill.200766"},
+  {"Do": "Attack", "Who": "混", "Target": "敌混"},
+  {"Check": "Status", "Who": "混", "Tag": "Strength", "Is": false},
+  {"Check": "Status", "Who": "混", "Tag": "Taken", "From": "混"},
+
+  {"Do": "Cast", "Who": "盾", "Skill": "Skill.200274"},
+  {"Do": "Attack", "Who": "敌盾", "Target": "盾"},
+  {"Check": "Status", "Who": "敌盾", "Tag": "Taunt", "From": "盾"},
+  {"Check": "TriggerFired", "Who": "盾", "Listen": "AfterDamage", "Is": 0},
+  {"Do": "Cast", "Who": "敌盾", "Skill": "Skill.200098", "Targets": ["盾"]},
+  {"Check": "TriggerFired", "Who": "盾", "Listen": "AfterDamage", "Is": 1},
+
+  {"Do": "Cast", "Who": "必", "Skill": "Skill.200949"},
+  {"Do": "Evade", "Who": "敌必", "Uses": 2},
+  {"Do": "Mark"},
+  {"Do": "Attack", "Who": "必", "Target": "敌必"},
+  {"Check": "Divinity", "Who": "敌必", "BelowMark": true},
+  {"Check": "Status", "Who": "敌必", "Tag": "Dodge"},
+  {"Check": "Status", "Who": "必", "Tag": "Mark.NextIgnoreDodge", "Is": false},
+
+  {"Do": "Cast", "Who": "威", "Skill": "Skill.200926", "Targets": ["敌威"]},
+  {"Do": "Cast", "Who": "敌威", "Skill": "Skill.200217", "Targets": ["敌威"]},
+  {"Check": "Status", "Who": "敌威", "Tag": "Mark.Shaken", "Stacks": 2},
+  {"Check": "Status", "Who": "敌威", "Tag": "Taken", "From": "威"},
+  {"Check": "TriggerCount", "Who": "敌威", "Is": 2},
+  {"Do": "Mark"},
+  {"Do": "Attack", "Who": "敌威", "Target": "威"},
+  {"Check": "Divinity", "Who": "敌威", "BelowMark": true},
+  {"Check": "Status", "Who": "敌威", "Tag": "Mark.Shaken", "Stacks": 1},
+
+  {"Do": "Cast", "Who": "守", "Skill": "Skill.200862"},
+  {"Do": "Cast", "Who": "敌守", "Skill": "Skill.200098", "Targets": ["守"]},
+  {"Check": "Status", "Who": "友守", "Tag": "Dodge"},
+  {"Check": "Status", "Who": "敌守", "Tag": "Dodge", "Is": false},
+  {"Check": "Status", "Who": "敌守", "Tag": "Dealt", "From": "守"},
+  {"Check": "Conservation"}
+ ]
+}

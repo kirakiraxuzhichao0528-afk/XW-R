@@ -141,6 +141,7 @@ const TCHAR* GetOpTargetName(EOpTarget Target)
 	case EOpTarget::LowestTroopsRatio:return XWText::Ptr(TEXT("Enum.EOpTarget.LowestTroopsRatio"));
 	case EOpTarget::NearestEnemy:     return XWText::Ptr(TEXT("Enum.EOpTarget.NearestEnemy"));
 	case EOpTarget::AllyHighestAttribute: return XWText::Ptr(TEXT("Enum.EOpTarget.AllyHighestAttribute"));
+	case EOpTarget::LowestAttribute:  return XWText::Ptr(TEXT("Enum.EOpTarget.LowestAttribute"));
 	default:                          return XWText::Ptr(TEXT("Enum.EOpTarget.Default"));
 	}
 }
@@ -171,6 +172,7 @@ const TCHAR* GetOpTargetId(EOpTarget Value)
 	case EOpTarget::LowestTroopsRatio: return TEXT("LowestTroopsRatio");
 	case EOpTarget::NearestEnemy: return TEXT("NearestEnemy");
 	case EOpTarget::AllyHighestAttribute: return TEXT("AllyHighestAttribute");
+	case EOpTarget::LowestAttribute: return TEXT("LowestAttribute");
 	default: return TEXT("?");
 	}
 }

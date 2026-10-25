@@ -124,7 +124,7 @@ Skill.200947,威震河朔,A,Active,3,,,,两版描述取后一版
 Skill.200948,怒浪伐敌,A,Pursuit,,,Path.Deep,Deep.Waves,
 Skill.200951,虎步陷阵,A,Active,2,,,,原几率 120% 当必发
 Skill.200965,持刀从武,A,Passive,3,,,,「友军大营打过的目标」→ 上回合被距离内力量最高的友方打过的敌人（用户定乙）
-Skill.200968,连环计,A,Active,2,,Path.Yog,Yog.Borrow,〔伐谋 · 迷阵 · 落雷〕是中立构筑池的术式，等那边换算后改成新名；几率随投射档
+Skill.200968,连环计,A,Active,2,,Path.Yog,Yog.Borrow,〔心智崩解 · 狂乱迷宫 · 裁决之雷〕是中立构筑池的术式（L5e 起名）；几率随投射档
 Skill.200973,游议定益,A,Active,3,,Path.Slumber,Slumber.Nightmare,
 Skill.200974,登坛相仪,A,Active,2,,Path.Slumber,Slumber.Nightmare,
 Skill.200975,忧勤王事,A,Passive,1,,Path.Torpor,Torpor.Guardian,删「位于前锋时援护」

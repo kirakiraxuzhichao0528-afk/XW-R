@@ -114,6 +114,7 @@ Enum.EBattleEvent.PursuitFired,追击术式发动后
 Enum.EBattleEvent.BeforeDealDamage,造成伤害之前
 Enum.EBattleEvent.ControlAboutToApply,被挂控制之前
 Enum.EBattleEvent.StatusApplied,状态挂上之后
+Enum.EBattleEvent.AttributeLowered,被挂上属性下降之后
 Enum.EBattleEvent.RoundBegin,回合开始
 Enum.EBattleEvent.RoundEnd,回合结束
 Enum.EBattleEvent.Setup,布阵
@@ -616,6 +617,7 @@ Enum.EOpTarget.HighestTroops,神性最高的敌人
 Enum.EOpTarget.LowestTroopsRatio,神性比例最低的友方
 Enum.EOpTarget.NearestEnemy,最近的敌人
 Enum.EOpTarget.AllyHighestAttribute,某项属性最高的友方
+Enum.EOpTarget.LowestAttribute,某项属性最低的敌人
 Enum.EOpTarget.Default,未知目标
 Enum.EOpTarget.EnemyBack,敌方后军
 Enum.EOpTarget.EnemyFront,敌方前军

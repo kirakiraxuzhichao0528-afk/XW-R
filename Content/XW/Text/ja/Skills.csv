@@ -619,7 +619,7 @@ SignatureSkills.Skill.200965.Scaling,ダメージは筋力に依存
 SignatureSkills.Skill.200968.Name,三環連計
 SignatureSkills.Skill.200968.Target,敵単体
 SignatureSkills.Skill.200968.Chance,20~30%
-SignatureSkills.Skill.200968.Effect,敵一人に連環をかける：まずその敵に〔伐謀〕を発動。その敵の知力が自身より低ければ、続いて無作為の敵に〔迷陣〕を発動。その敵が混乱中なら、さらに無作為の敵に〔落雷〕を発動。それぞれの効果は元の術式と同じ
+SignatureSkills.Skill.200968.Effect,敵一人に連環をかける：まずその敵に〔心智崩壊〕を発動。その敵の知力が自身より低ければ、続いて無作為の敵に〔狂乱の迷宮〕を発動。その敵が混乱中なら、さらに無作為の敵に〔裁きの雷〕を発動。それぞれの効果は元の術式と同じ
 SignatureSkills.Skill.200968.Scaling,その三つの術式に準じる
 SignatureSkills.Skill.200973.Name,驚魘遊説
 SignatureSkills.Skill.200973.Target,敵 2 人
@@ -1504,96 +1504,295 @@ NeutralSkills.Skill.300207.Name,雪嘯風摧
 NeutralSkills.Skill.300208.Name,寒霜鉄甲
 NeutralSkills.Skill.300209.Name,霜甲成鋒
 NeutralSkills.Skill.300210.Name,凛鋒共済
-NeutralSkills.Skill.200119.Name,焔焚箕軫
-NeutralSkills.Skill.200126.Name,落雷
+NeutralSkills.Skill.200119.Name,隕火降臨
+NeutralSkills.Skill.200119.Target,敵 2~3 人
+NeutralSkills.Skill.200119.Chance,50%
+NeutralSkills.Skill.200119.Effect,準備 1 ラウンド、策略攻撃 119%。燃焼（ダメージ率 119%）、1 ラウンド
+NeutralSkills.Skill.200119.Scaling,知力
+NeutralSkills.Skill.200126.Name,裁きの雷
 NeutralSkills.Skill.200126.Target,敵単体
 NeutralSkills.Skill.200126.Chance,35%
 NeutralSkills.Skill.200126.Effect,策略攻撃 148%。1 ラウンド気絶
 NeutralSkills.Skill.200126.Scaling,知力（対抗）
-NeutralSkills.Skill.200127.Name,迷陣
+NeutralSkills.Skill.200127.Name,狂乱の迷宮
 NeutralSkills.Skill.200127.Target,敵単体
 NeutralSkills.Skill.200127.Chance,35%
 NeutralSkills.Skill.200127.Effect,策略攻撃 155%。1 ラウンド混乱
 NeutralSkills.Skill.200127.Scaling,知力（対抗）
-NeutralSkills.Skill.200130.Name,四面楚歌
-NeutralSkills.Skill.200208.Name,温酒斬将
-NeutralSkills.Skill.200233.Name,先駆突撃
+NeutralSkills.Skill.200130.Name,亡者の悲歌
+NeutralSkills.Skill.200130.Target,敵 2~3 人
+NeutralSkills.Skill.200130.Chance,50%
+NeutralSkills.Skill.200130.Effect,準備 1 ラウンド、呪い：毎ラウンド神性を失う（ダメージ率 127%）、2 ラウンド
+NeutralSkills.Skill.200130.Scaling,知力
+NeutralSkills.Skill.200208.Name,斬首の一撃
+NeutralSkills.Skill.200208.Target,攻撃対象
+NeutralSkills.Skill.200208.Chance,35%
+NeutralSkills.Skill.200208.Effect,通常攻撃のあと、もう一度攻撃 200%
+NeutralSkills.Skill.200208.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200233.Name,疾駆の突撃路
+NeutralSkills.Skill.200233.Target,自身
+NeutralSkills.Skill.200233.Chance,—
+NeutralSkills.Skill.200233.Effect,交戦の最初の 3 ラウンド、自身は先手、通常攻撃 2 回、筋力 +3.0
+NeutralSkills.Skill.200233.Scaling,能力に依存しない
 NeutralSkills.Skill.200241.Name,権を懸けて動く
-NeutralSkills.Skill.200243.Name,九変の利
-NeutralSkills.Skill.200248.Name,計険遠近
-NeutralSkills.Skill.200249.Name,彼を知り己を知る
-NeutralSkills.Skill.200253.Name,兵は詭道なり
-NeutralSkills.Skill.200259.Name,隙に乗じて撃つ
-NeutralSkills.Skill.200261.Name,勝敵益強
-NeutralSkills.Skill.200267.Name,斂衆定気
-NeutralSkills.Skill.200271.Name,襲屯奪気
-NeutralSkills.Skill.200274.Name,以誘待来
-NeutralSkills.Skill.200280.Name,令無空懸
-NeutralSkills.Skill.200289.Name,先声奪人
-NeutralSkills.Skill.200299.Name,恃強淬鋒
-NeutralSkills.Skill.200643.Name,愈戦愈勇
-NeutralSkills.Skill.200644.Name,歩歩為営
-NeutralSkills.Skill.200645.Name,深謀遠慮
-NeutralSkills.Skill.200658.Name,鈍兵挫鋭
-NeutralSkills.Skill.200659.Name,怯心奪志
-NeutralSkills.Skill.200673.Name,掎角の勢
-NeutralSkills.Skill.200674.Name,一夫関に当たる
-NeutralSkills.Skill.200676.Name,雄兵破敵
-NeutralSkills.Skill.200683.Name,伐謀
+NeutralSkills.Skill.200243.Name,千変の詭術
+NeutralSkills.Skill.200243.Target,敵 2 人
+NeutralSkills.Skill.200243.Chance,40%
+NeutralSkills.Skill.200243.Effect,準備 1 ラウンド。対象ごとに：制御中なら耐久・知力 −3.5、2 ラウンド。継続ダメージ中なら被ダメージ +40%、2 ラウンド。どちらでもなければ武装解除か出血（ダメージ率 90%）をランダムに、2 ラウンド。その後攻撃 180%
+NeutralSkills.Skill.200243.Scaling,弱体部分：筋力（対抗）
+NeutralSkills.Skill.200249.Name,洞察の鏡間
+NeutralSkills.Skill.200249.Target,範囲内（距離 3）
+NeutralSkills.Skill.200249.Chance,—
+NeutralSkills.Skill.200249.Effect,範囲内の味方は攻撃 / 策略ダメージを与えるたびに 60% でその種類の与ダメージ +8%（最大 5 層）。範囲内の敵は攻撃 / 策略ダメージを受けるたびに 60% でその種類の被ダメージ +8%（最大 5 層）。解除まで
+NeutralSkills.Skill.200249.Scaling,能力に依存しない
+NeutralSkills.Skill.200253.Name,詭術の達人
+NeutralSkills.Skill.200253.Target,自身
+NeutralSkills.Skill.200253.Chance,—
+NeutralSkills.Skill.200253.Effect,能動または追撃術式を 3 回試みるたびに、次のいずれかをランダムで得る：敵 1 人へ策略攻撃 170%。自身が次の 2 回のダメージを回避。自身と味方 1 人がそれぞれ負傷兵から取り戻す（回復率 150%）
+NeutralSkills.Skill.200253.Scaling,知力
+NeutralSkills.Skill.200259.Name,蓄鋒の演武場
+NeutralSkills.Skill.200259.Target,自身と範囲内の敵（距離 2）
+NeutralSkills.Skill.200259.Chance,—
+NeutralSkills.Skill.200259.Effect,自身が能動術式を発動するたびに攻撃ダメージ +15%（最大 3 層）。3 層たまると範囲内の敵へ攻撃 240%、強化は消える
+NeutralSkills.Skill.200259.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200261.Name,不滅の戦魂
+NeutralSkills.Skill.200261.Target,自身
+NeutralSkills.Skill.200261.Chance,—
+NeutralSkills.Skill.200261.Effect,毎ラウンド行動時に負傷兵から取り戻す（回復率 120%）。交戦 2 / 4 / 6 ラウンド目からは行動ごとに 2 / 3 / 4 回
+NeutralSkills.Skill.200261.Scaling,耐久
+NeutralSkills.Skill.200267.Name,聖光の加護
+NeutralSkills.Skill.200267.Target,味方 1~3 人
+NeutralSkills.Skill.200267.Chance,40%
+NeutralSkills.Skill.200267.Effect,弱体効果を除去し、負傷兵から取り戻す（回復率 85%）。50% で回復封じ無効、2 ラウンド
+NeutralSkills.Skill.200267.Scaling,知力
+NeutralSkills.Skill.200271.Name,骨蝕む恐怖
+NeutralSkills.Skill.200271.Target,敵 2 人
+NeutralSkills.Skill.200271.Chance,35%
+NeutralSkills.Skill.200271.Effect,策略攻撃 160%。以後、能力低下を受けるたび（能力ごとに 1 回）神性を失う（ダメージ率 87%）、最大 4 回、交戦が終わるまで
+NeutralSkills.Skill.200271.Scaling,知力
+NeutralSkills.Skill.200274.Name,挑発の盾
+NeutralSkills.Skill.200274.Target,自身
+NeutralSkills.Skill.200274.Chance,—
+NeutralSkills.Skill.200274.Effect,ダメージを受けたあと 50% で攻撃者を挑発（次の行動で自身を通常攻撃させる）、1 ラウンド。挑発中の者からダメージを受けるたびに負傷兵から取り戻す（回復率 150%）
+NeutralSkills.Skill.200274.Scaling,能力に依存しない
+NeutralSkills.Skill.200280.Name,呪文蓄力
+NeutralSkills.Skill.200280.Target,自身
+NeutralSkills.Skill.200280.Chance,—
+NeutralSkills.Skill.200280.Effect,能動術式を試みるたびに、能動術式の次のダメージ +30%（最大 4 層）。交戦 1 / 3 / 5 / 7 ラウンド目の行動時、このラウンドのダメージを与える能動術式の発動率 +10%
+NeutralSkills.Skill.200280.Scaling,能力に依存しない
+NeutralSkills.Skill.200289.Name,先鋒の怒濤
+NeutralSkills.Skill.200289.Target,自身
+NeutralSkills.Skill.200289.Chance,—
+NeutralSkills.Skill.200289.Effect,交戦の最初の 3 ラウンド、毎ラウンド行動時にそれぞれ 60% で：このラウンド通常攻撃を 2 回行う。このラウンド分兵（通常攻撃のあと対象の隣の敵を打つ 70%）。距離 3 以内の敵 1 人へ攻撃 110%
+NeutralSkills.Skill.200289.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200299.Name,焼入れの身
+NeutralSkills.Skill.200299.Target,自身
+NeutralSkills.Skill.200299.Chance,—
+NeutralSkills.Skill.200299.Effect,受ける策略ダメージ −30%、策略ダメージを受けるたびに 1/5 減る。毎ラウンド開始時または攻撃ダメージを与えるたびに攻撃ダメージ +3.4%（最大 12 層）、交戦が終わるまで
+NeutralSkills.Skill.200299.Scaling,筋力
+NeutralSkills.Skill.200643.Name,狂戦の血
+NeutralSkills.Skill.200643.Target,自身
+NeutralSkills.Skill.200643.Chance,—
+NeutralSkills.Skill.200643.Effect,攻撃ダメージ +10%、交戦中は毎ラウンド開始時にさらに 1 層、最大 8 層
+NeutralSkills.Skill.200643.Scaling,能力に依存しない
+NeutralSkills.Skill.200644.Name,鋼鉄の城壁
+NeutralSkills.Skill.200644.Target,自身
+NeutralSkills.Skill.200644.Chance,—
+NeutralSkills.Skill.200644.Effect,受けるダメージ −11%、交戦中は毎ラウンド開始時にさらに 1 層、最大 8 層
+NeutralSkills.Skill.200644.Scaling,能力に依存しない
+NeutralSkills.Skill.200645.Name,秘法の瞑想
+NeutralSkills.Skill.200645.Target,自身
+NeutralSkills.Skill.200645.Chance,—
+NeutralSkills.Skill.200645.Effect,策略ダメージ +11%、交戦中は毎ラウンド開始時にさらに 1 層、最大 8 層
+NeutralSkills.Skill.200645.Scaling,能力に依存しない
+NeutralSkills.Skill.200658.Name,砕刃の重斬
+NeutralSkills.Skill.200658.Target,攻撃対象
+NeutralSkills.Skill.200658.Chance,30%
+NeutralSkills.Skill.200658.Effect,通常攻撃のあと、もう一度攻撃 200%。武装解除（通常攻撃できない）、1 ラウンド
+NeutralSkills.Skill.200658.Scaling,制御部分：敏捷（対抗）
+NeutralSkills.Skill.200659.Name,封呪の重斬
+NeutralSkills.Skill.200659.Target,攻撃対象
+NeutralSkills.Skill.200659.Chance,30%
+NeutralSkills.Skill.200659.Effect,通常攻撃のあと、もう一度攻撃 200%。沈黙（能動術式を使えない）、1 ラウンド
+NeutralSkills.Skill.200659.Scaling,制御部分：敏捷（対抗）
+NeutralSkills.Skill.200673.Name,魔剣双撃
+NeutralSkills.Skill.200673.Target,ランダムな敵
+NeutralSkills.Skill.200673.Chance,40%
+NeutralSkills.Skill.200673.Effect,攻撃 180%、さらに策略攻撃 143%。2 回とも対象はそれぞれランダム
+NeutralSkills.Skill.200673.Scaling,策略部分：知力
+NeutralSkills.Skill.200674.Name,孤守の城門
+NeutralSkills.Skill.200674.Target,範囲内（距離 2）
+NeutralSkills.Skill.200674.Chance,—
+NeutralSkills.Skill.200674.Effect,交戦の最初の 2 ラウンド、範囲内の味方全員を護衛（代わりに通常攻撃を受ける）。自身が受ける攻撃ダメージ −50%
+NeutralSkills.Skill.200674.Scaling,耐久
+NeutralSkills.Skill.200676.Name,破城の大槌
+NeutralSkills.Skill.200676.Target,敵 2 人
+NeutralSkills.Skill.200676.Chance,35%
+NeutralSkills.Skill.200676.Effect,準備 1 ラウンド、攻撃 210%。耐久・知力 それぞれ −6.5、2 ラウンド
+NeutralSkills.Skill.200676.Scaling,弱体部分：筋力（対抗）
+NeutralSkills.Skill.200683.Name,心智崩壊
 NeutralSkills.Skill.200683.Target,敵単体
 NeutralSkills.Skill.200683.Chance,40%
 NeutralSkills.Skill.200683.Effect,策略攻撃 209%。筋力、知力 それぞれ −4.5、2 ラウンド
 NeutralSkills.Skill.200683.Scaling,知力（対抗）
-NeutralSkills.Skill.200684.Name,道行険阻
-NeutralSkills.Skill.200691.Name,白刃
-NeutralSkills.Skill.200714.Name,万箭斉発
-NeutralSkills.Skill.200721.Name,折戟強攻
-NeutralSkills.Skill.200724.Name,健卒不殆
-NeutralSkills.Skill.200731.Name,全軍突撃
-NeutralSkills.Skill.200734.Name,擅兵不寡
-NeutralSkills.Skill.200766.Name,兵に常勢なし
-NeutralSkills.Skill.200789.Name,鳳儀亭
-NeutralSkills.Skill.200814.Name,汜水関
-NeutralSkills.Skill.200816.Name,磐陣善守
-NeutralSkills.Skill.200817.Name,極火佐攻
-NeutralSkills.Skill.200818.Name,反間
-NeutralSkills.Skill.200826.Name,絶水遏敵
-NeutralSkills.Skill.200829.Name,兼弱攻昧
-NeutralSkills.Skill.200834.Name,人中の呂布
-NeutralSkills.Skill.200839.Name,疾撃其後
-NeutralSkills.Skill.200840.Name,猟敵の鋒
-NeutralSkills.Skill.200841.Name,陥敵の謀
-NeutralSkills.Skill.200844.Name,鼎足江東
-NeutralSkills.Skill.200850.Name,風声鶴唳
-NeutralSkills.Skill.200855.Name,六守精兵
-NeutralSkills.Skill.200862.Name,単騎救主
-NeutralSkills.Skill.200870.Name,驚雷破陣
-NeutralSkills.Skill.200880.Name,僭越
-NeutralSkills.Skill.200881.Name,面従腹背
-NeutralSkills.Skill.200883.Name,鳥雲山兵
-NeutralSkills.Skill.200917.Name,翕処還張
-NeutralSkills.Skill.200918.Name,天覆
-NeutralSkills.Skill.200919.Name,地載
-NeutralSkills.Skill.200920.Name,風揚
-NeutralSkills.Skill.200921.Name,雲垂
-NeutralSkills.Skill.200922.Name,龍飛
-NeutralSkills.Skill.200923.Name,虎翼
-NeutralSkills.Skill.200924.Name,鳥翔
-NeutralSkills.Skill.200925.Name,蛇蟠
-NeutralSkills.Skill.200926.Name,威震逍遥
-NeutralSkills.Skill.200941.Name,甚陥不懼
-NeutralSkills.Skill.200949.Name,勢無虚動
-NeutralSkills.Skill.200953.Name,籌策絶道
-NeutralSkills.Skill.200956.Name,三軍斉出
-NeutralSkills.Skill.200959.Name,久戦熟謀
-NeutralSkills.Skill.200964.Name,合従連衡
-NeutralSkills.Skill.200967.Name,戮力同心
-NeutralSkills.Skill.200977.Name,奇術折衝
+NeutralSkills.Skill.200684.Name,予知の伏撃
+NeutralSkills.Skill.200684.Target,敵単体
+NeutralSkills.Skill.200684.Chance,40%
+NeutralSkills.Skill.200684.Effect,耐久 −5.0・知力 −5.0、1 ラウンド。その敵が次に行動する前に策略攻撃 150%・攻撃 150%
+NeutralSkills.Skill.200684.Scaling,耐久：筋力（対抗）、知力と策略攻撃：知力
+NeutralSkills.Skill.200714.Name,万矢蔽日
+NeutralSkills.Skill.200714.Target,敵 2 人
+NeutralSkills.Skill.200714.Chance,35%
+NeutralSkills.Skill.200714.Effect,攻撃 150%。与える策略ダメージ −50%、1 ラウンド
+NeutralSkills.Skill.200714.Scaling,弱体部分：筋力（対抗）
+NeutralSkills.Skill.200721.Name,断刃狂襲
+NeutralSkills.Skill.200721.Target,敵 2 人
+NeutralSkills.Skill.200721.Chance,30%
+NeutralSkills.Skill.200721.Effect,攻撃 225%。その後、自身の筋力 −50%、1 ラウンド
+NeutralSkills.Skill.200721.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200724.Name,鉄衛の体
+NeutralSkills.Skill.200724.Target,自身
+NeutralSkills.Skill.200724.Chance,—
+NeutralSkills.Skill.200724.Effect,交戦中、通常攻撃を受けると反撃（ダメージ率 40%）。ダメージを受けるたびに 50% でその一撃 −50%
+NeutralSkills.Skill.200724.Scaling,能力に依存しない
+NeutralSkills.Skill.200734.Name,尽きぬ聖泉
+NeutralSkills.Skill.200734.Target,自身
+NeutralSkills.Skill.200734.Chance,—
+NeutralSkills.Skill.200734.Effect,交戦中、毎ラウンド開始時に負傷兵から取り戻す（回復率 180%）、さらに 30% で取り戻す（回復率 300%）
+NeutralSkills.Skill.200734.Scaling,能力に依存しない
+NeutralSkills.Skill.200766.Name,混沌の加護
+NeutralSkills.Skill.200766.Target,自身
+NeutralSkills.Skill.200766.Chance,—
+NeutralSkills.Skill.200766.Effect,毎ラウンド行動時に次のうち 2 つをランダムで得る：負傷兵から取り戻す（回復率 250%）。筋力・耐久・知力 +5.0、1 ラウンド。受けるダメージ −40%、1 ラウンド
+NeutralSkills.Skill.200766.Scaling,能力に依存しない
+NeutralSkills.Skill.200789.Name,復讐の舞
+NeutralSkills.Skill.200789.Target,自身
+NeutralSkills.Skill.200789.Chance,40%
+NeutralSkills.Skill.200789.Effect,自身の攻撃ダメージ +20%、ダメージを受けるとさらに重なる（最大あと 3 回）、2 ラウンド。次のラウンドの行動前に距離 2 以内のランダムな敵 1 人へ攻撃 288%
+NeutralSkills.Skill.200789.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200814.Name,血河の裂傷
+NeutralSkills.Skill.200814.Target,敵単体
+NeutralSkills.Skill.200814.Chance,30%
+NeutralSkills.Skill.200814.Effect,対象にこの術式の出血があればまずその場で 1 回発生させる。続いて攻撃 180%。出血：毎ラウンド神性を失う（ダメージ率 130%）、3 ラウンド
+NeutralSkills.Skill.200814.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200816.Name,磐石の要塞
+NeutralSkills.Skill.200816.Target,範囲内（距離 1）
+NeutralSkills.Skill.200816.Chance,—
+NeutralSkills.Skill.200816.Effect,交戦の最初の 4 ラウンド、毎ラウンド：範囲内で神性が最も低い味方は、このラウンド最初に受ける攻撃ダメージと策略ダメージがそれぞれ −90%。範囲内のランダムな味方 1 人が次のダメージを回避
+NeutralSkills.Skill.200816.Scaling,能力に依存しない
+NeutralSkills.Skill.200817.Name,烈焔の烙印
+NeutralSkills.Skill.200817.Target,敵 2 人
+NeutralSkills.Skill.200817.Chance,50%
+NeutralSkills.Skill.200817.Effect,準備 1 ラウンド、燃焼（ダメージ率 200%）、1 ラウンド。次に受ける能動術式ダメージ +26%
+NeutralSkills.Skill.200817.Scaling,知力
+NeutralSkills.Skill.200818.Name,離間の宮廷
+NeutralSkills.Skill.200818.Target,範囲内（距離 2）
+NeutralSkills.Skill.200818.Chance,—
+NeutralSkills.Skill.200818.Effect,範囲内の敵は攻撃 / 策略ダメージを与えるたびに 70% でその種類の与ダメージ −8%（最大 5 層）、解除まで
+NeutralSkills.Skill.200818.Scaling,能力に依存しない
+NeutralSkills.Skill.200826.Name,枯死の濁流
+NeutralSkills.Skill.200826.Target,敵 2~3 人
+NeutralSkills.Skill.200826.Chance,50%
+NeutralSkills.Skill.200826.Effect,準備 1 ラウンド、策略攻撃 230%。回復封じ、1 ラウンド
+NeutralSkills.Skill.200826.Scaling,知力
+NeutralSkills.Skill.200829.Name,弱点狩り
+NeutralSkills.Skill.200829.Target,耐久・知力が最も低い敵
+NeutralSkills.Skill.200829.Chance,35%
+NeutralSkills.Skill.200829.Effect,耐久が最も低い敵へ攻撃 200%。知力が最も低い敵へ策略攻撃 159%
+NeutralSkills.Skill.200829.Scaling,策略部分：知力
+NeutralSkills.Skill.200839.Name,影襲連斬
+NeutralSkills.Skill.200839.Target,ランダムな敵
+NeutralSkills.Skill.200839.Chance,35%
+NeutralSkills.Skill.200839.Effect,通常攻撃のあと、ランダムな敵へさらに 2 回攻撃（ダメージ率 80%~140% をそれぞれランダム）、対象もそれぞれ選ぶ
+NeutralSkills.Skill.200839.Scaling,—（ダメージは筋力に依存）
+NeutralSkills.Skill.200840.Name,双星墜落
+NeutralSkills.Skill.200840.Target,ランダムな敵
+NeutralSkills.Skill.200840.Chance,40%
+NeutralSkills.Skill.200840.Effect,準備 1 ラウンド、策略攻撃 198% を 2 回、対象はそれぞれランダム
+NeutralSkills.Skill.200840.Scaling,知力
+NeutralSkills.Skill.200841.Name,砕心の重撃
+NeutralSkills.Skill.200841.Target,敵 2 人
+NeutralSkills.Skill.200841.Chance,35%
+NeutralSkills.Skill.200841.Effect,準備 1 ラウンド、攻撃 198%。知力 −50%、1 ラウンド
+NeutralSkills.Skill.200841.Scaling,弱体部分：筋力（対抗）
+NeutralSkills.Skill.200844.Name,生命の聖歌
+NeutralSkills.Skill.200844.Target,味方 2 人
+NeutralSkills.Skill.200844.Chance,40%
+NeutralSkills.Skill.200844.Effect,負傷兵から取り戻す（回復率 75%）。再生：毎ラウンド取り戻す（回復率 75%）、1 ラウンド。与ダメージ +17%、2 ラウンド
+NeutralSkills.Skill.200844.Scaling,知力
+NeutralSkills.Skill.200850.Name,悪夢の囁き
+NeutralSkills.Skill.200850.Target,敵 2~3 人
+NeutralSkills.Skill.200850.Chance,40%
+NeutralSkills.Skill.200850.Effect,準備 1 ラウンド、呪い：毎ラウンド神性を失う（ダメージ率 130%）、2 ラウンド。受ける策略ダメージ +12%、2 ラウンド
+NeutralSkills.Skill.200850.Scaling,知力
+NeutralSkills.Skill.200862.Name,守護者の回廊
+NeutralSkills.Skill.200862.Target,範囲内（距離 3）
+NeutralSkills.Skill.200862.Chance,—
+NeutralSkills.Skill.200862.Effect,自身がダメージを受けるたびに：範囲内のランダムな味方 1 人が次のダメージを回避し、ランダムな敵 1 人の与ダメージ −25%、1 ラウンド。最大 7 回
+NeutralSkills.Skill.200862.Scaling,耐久
+NeutralSkills.Skill.200883.Name,雲霧の山嶺
+NeutralSkills.Skill.200883.Target,範囲内（距離 1）
+NeutralSkills.Skill.200883.Chance,—
+NeutralSkills.Skill.200883.Effect,範囲内の味方は毎ラウンド行動時に 30% を 2 回判定：受ける攻撃ダメージ −60%、受ける策略ダメージ −60%、1 ラウンド。確率は毎ラウンド +10%
+NeutralSkills.Skill.200883.Scaling,能力に依存しない
+NeutralSkills.Skill.200917.Name,反噬の呪印
+NeutralSkills.Skill.200917.Target,敵 2~3 人
+NeutralSkills.Skill.200917.Chance,40%
+NeutralSkills.Skill.200917.Effect,準備 1 ラウンド、策略攻撃 132%。ランダムな敵 1~2 人は次にダメージを与えたあと、自ら策略ダメージを受ける（ダメージ率 165%）
+NeutralSkills.Skill.200917.Scaling,知力
+NeutralSkills.Skill.200922.Name,竜狩りの闘技場
+NeutralSkills.Skill.200922.Target,範囲内（距離 3）
+NeutralSkills.Skill.200922.Chance,—
+NeutralSkills.Skill.200922.Effect,範囲内の味方が通常攻撃したあと、その対象が受ける通常攻撃ダメージ +10%（最大 8 層）、解除まで
+NeutralSkills.Skill.200922.Scaling,能力に依存しない
+NeutralSkills.Skill.200926.Name,威圧の咆哮
+NeutralSkills.Skill.200926.Target,敵 2 人
+NeutralSkills.Skill.200926.Chance,30%
+NeutralSkills.Skill.200926.Effect,出血：通常攻撃を行うか受けるたびに神性を失う（ダメージ率 125%）、最大 2 回、2 ラウンド。受ける攻撃ダメージ +24%、2 ラウンド。いずれも除去できない
+NeutralSkills.Skill.200926.Scaling,被ダメージ部分：敏捷
+NeutralSkills.Skill.200941.Name,背水の闘志
+NeutralSkills.Skill.200941.Target,自身
+NeutralSkills.Skill.200941.Chance,—
+NeutralSkills.Skill.200941.Effect,神性が初めて上限の 90% / 70% / 50% / 30% を下回るたびに、次の行動でダメージを与える能動術式の発動率 +50%
+NeutralSkills.Skill.200941.Scaling,能力に依存しない
+NeutralSkills.Skill.200949.Name,必中の追撃
+NeutralSkills.Skill.200949.Target,自身
+NeutralSkills.Skill.200949.Chance,—
+NeutralSkills.Skill.200949.Effect,追撃術式を試みるたびに：自身の次のダメージは回避を無視。次の追撃術式ダメージ +40%（最大 3 層）
+NeutralSkills.Skill.200949.Scaling,能力に依存しない
+NeutralSkills.Skill.200953.Name,星辰の封鎖
+NeutralSkills.Skill.200953.Target,敵 2 人
+NeutralSkills.Skill.200953.Chance,50%
+NeutralSkills.Skill.200953.Effect,準備 1 ラウンド、策略攻撃 250%。知力・敏捷 それぞれ −2.5、2 ラウンド
+NeutralSkills.Skill.200953.Scaling,知力（弱体部分は対抗）
+NeutralSkills.Skill.200956.Name,疾風の薙ぎ払い
+NeutralSkills.Skill.200956.Target,自身
+NeutralSkills.Skill.200956.Chance,—
+NeutralSkills.Skill.200956.Effect,毎ラウンド行動時に 90% で分兵（通常攻撃のあと対象の隣の敵を打つ 70%）、1 ラウンド
+NeutralSkills.Skill.200956.Scaling,能力に依存しない
+NeutralSkills.Skill.200959.Name,秘法の修練塔
+NeutralSkills.Skill.200959.Target,範囲内（距離 2）
+NeutralSkills.Skill.200959.Chance,—
+NeutralSkills.Skill.200959.Effect,範囲内の味方は策略ダメージを与えるたびに策略ダメージ +5%（最大 5 層）
+NeutralSkills.Skill.200959.Scaling,知力
+NeutralSkills.Skill.200977.Name,衰弱の妖呪
+NeutralSkills.Skill.200977.Target,敵 2~3 人
+NeutralSkills.Skill.200977.Chance,40%
+NeutralSkills.Skill.200977.Effect,準備 1 ラウンド、呪い：毎ラウンド神性を失う（ダメージ率 116%）、2 ラウンド。通常攻撃ダメージ −20%、2 ラウンド
+NeutralSkills.Skill.200977.Scaling,知力（弱体部分は対抗）
 NeutralSkills.Skill.200981.Name,勝負先徴
 NeutralSkills.Skill.200982.Name,風を望んで降る
 NeutralSkills.Skill.200992.Name,激水の疾
-NeutralSkills.Skill.200994.Name,共飲避世
-NeutralSkills.Skill.201008.Name,敵を誘い込む
+NeutralSkills.Skill.200994.Name,隠者の酒場
+NeutralSkills.Skill.200994.Target,範囲内（距離 1）
+NeutralSkills.Skill.200994.Chance,—
+NeutralSkills.Skill.200994.Effect,展開時、範囲内の味方の被ダメージ −28%、その味方がダメージを与えるたびにこの軽減は 1/7 ずつ減る、解除まで
+NeutralSkills.Skill.200994.Scaling,能力に依存しない
+NeutralSkills.Skill.201008.Name,罠の回廊
+NeutralSkills.Skill.201008.Target,範囲内（距離 3）
+NeutralSkills.Skill.201008.Chance,—
+NeutralSkills.Skill.201008.Effect,交戦 3 ラウンド目から、範囲内の味方が毎ラウンド初めてダメージを受けたあと 50% で攻撃者へ策略攻撃 136%
+NeutralSkills.Skill.201008.Scaling,知力
 
 # Playstyles.csv（神賜の戦い方、第 4 步 4e-3）
 Playstyles.Deep.Onslaught.Name,怒涛強攻

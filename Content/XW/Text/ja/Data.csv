@@ -992,6 +992,7 @@ Statuses.Dodge.Name,回避
 Statuses.ControlImmune.Name,制御無効
 Statuses.Untargetable.Name,隠身
 Statuses.Immune.Disarm.Name,武装解除無効
+Statuses.Immune.HealBlock.Name,回復封じ無効
 Statuses.SkipPrepare.Name,準備省略
 Statuses.Block.Name,ブロック
 Statuses.Regen.Name,再生

@@ -89,7 +89,7 @@ namespace
 			TEXT("PickLowest"), TEXT("ActorIsVictim"), TEXT("ByHigherStrInt"), TEXT("RandomEnemy"), TEXT("HitCount"),
 			TEXT("OfTriggerDamage"), TEXT("GrowPerRound"), TEXT("ChanceGrowEvery"), TEXT("ChanceGrow"),
 			TEXT("DomainAura"), TEXT("TriggerChance"), TEXT("MissGrow"), TEXT("FromRound"), TEXT("UntilRound"),
-			TEXT("OncePerRound"), TEXT("Times") };
+			TEXT("OncePerRound"), TEXT("Times"), TEXT("Branches"), TEXT("Undispellable") };
 		const int32 Before = OutErrors.Num();
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& F : O.Values)
 		{
@@ -160,15 +160,31 @@ namespace
 			if (!C) { OutErrors.Add(Where + TEXT(" condition slots full (at most two)")); }
 			else { C->Kind = EOpCondition::Chance; C->Value = (float)Number; }
 		}
-		const TSharedPtr<FJsonObject>* CondObj = nullptr;
-		if (O.TryGetObjectField(TEXT("If"), CondObj))
+		// If 写一个对象 = 一个条件；写成数组 = 最多两个条件（与关系，各占一个条件位；诡术大师「叠满 3 层且掷到这一支」；L5e）
+		TArray<TSharedPtr<FJsonObject>> CondObjs;
 		{
+			const TSharedPtr<FJsonObject>* One = nullptr;
+			const TArray<TSharedPtr<FJsonValue>>* Many = nullptr;
+			if (O.TryGetObjectField(TEXT("If"), One)) { CondObjs.Add(*One); }
+			else if (O.TryGetArrayField(TEXT("If"), Many))
+			{
+				for (const TSharedPtr<FJsonValue>& V : *Many)
+				{
+					const TSharedPtr<FJsonObject>* Obj = nullptr;
+					if (V.IsValid() && V->TryGetObject(Obj)) { CondObjs.Add(*Obj); }
+					else { OutErrors.Add(Where + TEXT(" If array must hold objects")); }
+				}
+			}
+		}
+		for (const TSharedPtr<FJsonObject>& CondHeld : CondObjs)
+		{
+			const TSharedPtr<FJsonObject>* CondObj = &CondHeld;
 			// {"状态":"燃烧","本术式":true,"取反":true}：目标身上有（没有）这个状态；{"伤害":"普攻"}：触发它的那一下是这类伤害（ER-6-11g c3a）
 			static const TSet<FString> CondKeys = { TEXT("Status"), TEXT("SameSkill"), TEXT("Not"), TEXT("Damage"), TEXT("NotYetTriggered"), TEXT("RepeatIs"), TEXT("TargetSide"),
 				TEXT("FromBattleRound"), TEXT("FirstBattleRounds"), TEXT("TargetDivinityBelow"), TEXT("TargetDivinityAtLeast"), TEXT("EveryNth"), TEXT("SourceWithin"),
 				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed"), TEXT("TargetIntLower"),
 				TEXT("StacksOf"), TEXT("AtLeast"), TEXT("OnSelf"), TEXT("OtherAgiLower"), TEXT("SelfDivinityBelow"), TEXT("OtherRatioLower"), TEXT("TriggerSkillPrepared"),
-				TEXT("ChosenAtLeast"), TEXT("NotSelf") };
+				TEXT("ChosenAtLeast"), TEXT("NotSelf"), TEXT("SourceHasStatus") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key in If: \"%s\""), *Where, *F.Key)); }
@@ -183,7 +199,7 @@ namespace
 			else if ((*CondObj)->TryGetNumberField(TEXT("FromBattleRound"), Nth)) { C->Kind = EOpCondition::RoundAtLeast; C->Value = (float)Nth; }   // c5b
 			else if ((*CondObj)->TryGetNumberField(TEXT("EveryNth"), Nth)) { C->Kind = EOpCondition::EveryNth; C->Value = (float)Nth; }   // c5c
 			else if ((*CondObj)->TryGetNumberField(TEXT("HitThisCastAtLeast"), Nth)) { C->Kind = EOpCondition::HitThisCastAtLeast; C->Value = (float)Nth; }   // c6
-			else if ((*CondObj)->TryGetNumberField(TEXT("Branch"), Nth)) { C->Kind = EOpCondition::BranchIs; C->Value = (float)Nth; }
+			else if ((*CondObj)->TryGetNumberField(TEXT("Branch"), Nth)) { C->Kind = EOpCondition::BranchIs; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate); }   // 写 Not = 不是这一支（N 选 2 = 掷一支不给；L5e）
 			else if ((*CondObj)->TryGetNumberField(TEXT("AttackRangeAbove"), Nth)) { C->Kind = EOpCondition::AttackRangeAbove; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate); }
 			else if ((*CondObj)->TryGetBoolField(TEXT("ChosenIntLower"), bNotYet) && bNotYet) { C->Kind = EOpCondition::ChosenIntLower; }
 			else if ((*CondObj)->TryGetBoolField(TEXT("TargetHasActed"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TargetHasActed; }   // 目标这回合已经行动过（凝视寂灭野；4e-2a）
@@ -223,6 +239,7 @@ namespace
 				(*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate);
 			}
 			else if ((*CondObj)->TryGetStringField(TEXT("ChosenHasStatus"), Side)) { C->Kind = EOpCondition::ChosenHasStatus; C->Tag = FName(*Side); }
+			else if ((*CondObj)->TryGetStringField(TEXT("SourceHasStatus"), Side)) { C->Kind = EOpCondition::SourceHasStatus; C->Tag = FName(*Side); }   // 伤害来源身上有（挑衅之盾；L5e）
 			else if ((*CondObj)->TryGetNumberField(TEXT("SourceWithin"), Nth)) { C->Kind = EOpCondition::SourceWithin; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("FirstBattleRounds"), Nth)) { C->Kind = EOpCondition::RoundAtMost; C->Value = (float)Nth; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("TargetDivinityBelow"), Nth)) { C->Kind = EOpCondition::TroopsBelowRatio; C->Value = (float)Nth; }
@@ -277,6 +294,12 @@ namespace
 		if (O.TryGetBoolField(TEXT("DamageSkillsOnly"), bFlag) && bFlag) { Op.Flags |= EOpFlags::DamageSkillsOnly; }
 		// c6
 		if (O.TryGetBoolField(TEXT("TwoBranches"), bFlag) && bFlag) { Op.Flags |= EOpFlags::TwoBranches; }
+		if (O.TryGetNumberField(TEXT("Branches"), Number))   // N 选 1（诡术大师、混沌加护；L5e）：N 存在触发器用不上的 AddStacks 里
+		{
+			if (Number < 3.0) { OutErrors.Add(Where + TEXT(" Branches must be at least 3 (use TwoBranches for 2)")); }
+			Op.Flags |= EOpFlags::TwoBranches;
+			Op.AddStacks = (int32)Number;
+		}
 		if (O.TryGetBoolField(TEXT("Unlimited"), bFlag) && bFlag) { Op.Uses = -1; }
 		if (O.TryGetNumberField(TEXT("HitChance"), Number)) { Op.TickChance = (float)Number; }
 		if (O.TryGetNumberField(TEXT("MinAttackRange"), Number)) { Op.PickRange = (int32)Number; }
@@ -294,6 +317,7 @@ namespace
 		if (O.TryGetArrayField(TEXT("HpLine"), Lines)) { for (const TSharedPtr<FJsonValue>& L : *Lines) { Op.HpLines.Add((float)L->AsNumber()); } }
 		if (O.TryGetBoolField(TEXT("UntilCasterNextTurn"), bFlag) && bFlag) { Op.Flags |= EOpFlags::UntilSourceTurn; }
 		if (O.TryGetBoolField(TEXT("IgnoreDefense"), bFlag) && bFlag) { Op.Flags |= EOpFlags::IgnoreDefense; }
+		if (O.TryGetBoolField(TEXT("Undispellable"), bFlag) && bFlag) { Op.Flags |= EOpFlags::Undispellable; }   // 不能被清除（威压咆哮；L5e）
 		if (O.TryGetNumberField(TEXT("DecayPerHit"), Number)) { Op.DecayPerHit = (float)Number; }   // ER-6-11g c3b
 		// 第 4 步 4e-2a（领域）：数值按触发那一下伤害的比例；数值每交战回合涨；几率每生效 N 次涨
 		if (O.TryGetBoolField(TEXT("OfTriggerDamage"), bFlag) && bFlag) { Op.Source = EMagnitudeSource::PercentOfTriggerDamage; }

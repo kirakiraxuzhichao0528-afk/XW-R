@@ -104,6 +104,7 @@ Enum.EBattleEvent.PursuitFired,追撃術式の発動後
 Enum.EBattleEvent.BeforeDealDamage,ダメージを与える前
 Enum.EBattleEvent.ControlAboutToApply,制御が付く前
 Enum.EBattleEvent.StatusApplied,状態が付いた後
+Enum.EBattleEvent.AttributeLowered,能力低下を受けた後
 Enum.EBattleEvent.RoundBegin,ラウンド開始
 Enum.EBattleEvent.RoundEnd,ラウンド終了
 Enum.EBattleEvent.Setup,布陣
@@ -565,6 +566,7 @@ Enum.EOpTarget.HighestTroops,神性が最も高い敵
 Enum.EOpTarget.LowestTroopsRatio,神性の割合が最も低い味方
 Enum.EOpTarget.NearestEnemy,最も近い敵
 Enum.EOpTarget.AllyHighestAttribute,能力が最も高い味方
+Enum.EOpTarget.LowestAttribute,能力が最も低い敵
 Enum.EOpTarget.Default,不明な対象
 Enum.EOpTarget.EnemyBack,敵の後衛
 Enum.EOpTarget.EnemyFront,敵の前衛

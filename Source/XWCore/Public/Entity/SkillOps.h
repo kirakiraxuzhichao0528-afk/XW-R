@@ -287,6 +287,9 @@ enum class EOpTarget : uint8
 	/** 术式距离内某项属性（`Tag`）最高的一个友方，不含自己（统帅号令；第 4 步 4f-2） */
 	AllyHighestAttribute,
 
+	/** 某项属性（`Tag`）最低的一个敌人（弱点猎杀；第一版落地 L5e） */
+	LowestAttribute,
+
 	Num
 };
 
@@ -387,6 +390,9 @@ enum class EOpCondition : uint8
 
 	/** 目标不是施法者自己（远射高塔「友军」；4f-3） */
 	NotSelf,
+
+	/** 「伤害来源」身上有某状态（`Tag`；挑衅之盾：受到嘲讽中的人的伤害；L5e） */
+	SourceHasStatus,
 
 	Num
 };
@@ -647,7 +653,8 @@ namespace EOpFlags
 		SameSkillOnly      = 1 << 13,
 		/** 修改发动率：只算带伤害的术式（`只算带伤害的`；ER-6-11g c5b） */
 		DamageSkillsOnly   = 1 << 14,
-		/** 挂触发器：每次触发先二选一（各 50%），子指令按「分支」分（千军夺帅；ER-6-11g c6，`二选一`） */
+		/** 挂触发器：每次触发先二选一（各 50%），子指令按「分支」分（千军夺帅；ER-6-11g c6，`二选一`）。
+		 *  N 选 1（`Branches: N`，诡术大师、混沌加护；L5e）也置这一位，N 存在触发器用不上的 `AddStacks` 里（不加存档字段） */
 		TwoBranches        = 1 << 15,
 	};
 }

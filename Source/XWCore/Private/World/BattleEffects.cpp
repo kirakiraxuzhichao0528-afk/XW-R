@@ -39,7 +39,8 @@ const TCHAR* GetBattleEventName(EBattleEvent Event)
 	case EBattleEvent::BeforeDealDamage:     return XWText::Ptr(TEXT("Enum.EBattleEvent.BeforeDealDamage"));
 	case EBattleEvent::ControlAboutToApply:  return XWText::Ptr(TEXT("Enum.EBattleEvent.ControlAboutToApply"));
 	case EBattleEvent::StatusApplied:        return XWText::Ptr(TEXT("Enum.EBattleEvent.StatusApplied"));
-	default:                                 return XWText::Ptr(TEXT("Enum.EBattleEvent.Default"));
+	case EBattleEvent::AttributeLowered:     return XWText::Ptr(TEXT("Enum.EBattleEvent.AttributeLowered"));
+	default:                                return XWText::Ptr(TEXT("Enum.EBattleEvent.Default"));
 	}
 }
 
@@ -70,6 +71,7 @@ const TCHAR* GetBattleEventId(EBattleEvent Value)
 	case EBattleEvent::BeforeDealDamage: return TEXT("BeforeDealDamage");
 	case EBattleEvent::ControlAboutToApply: return TEXT("ControlAboutToApply");
 	case EBattleEvent::StatusApplied: return TEXT("StatusApplied");
+	case EBattleEvent::AttributeLowered: return TEXT("AttributeLowered");
 	default: return TEXT("?");
 	}
 }
@@ -324,10 +326,11 @@ int32 FBattleEffects::Dispatch(FXWWorld& World, EBattleEvent Event,
 			SubCtx.Caster = Effect->Source;
 			SubCtx.SkillId = Effect->SourceSkill;
 			SubCtx.Round = XWBattleState::GetEngagedRound(World, Effect->Source);   // 交战回合按施法者（c5b）
-			if (Effect->Snapshot.Contains(TEXT("TwoBranches")))   // 二选一（千军夺帅；c6）
+			if (const float* Branches = Effect->Snapshot.Find(TEXT("TwoBranches")))   // 二选一（千军夺帅；c6）；N 选 1 存的是 N（诡术大师；L5e）
 			{
+				const int32 N = *Branches >= 3.0f ? (int32)*Branches : 2;
 				const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : World.GetRandom(EXWRandom::Effects).GetFraction();
-				SubCtx.Branch = Roll < 0.5f ? 1 : 2;
+				SubCtx.Branch = FMath::Clamp((int32)(Roll * N), 0, N - 1) + 1;
 			}
 			// 子指令打出的伤害按挂它的术式类型算来源（追击术式挂的算追击，其余算主动；ER-6-11g c3a）
 			const FNeutralSkillDef* From = XWEffectHost::FindSkill(Effect->SourceSkill);

@@ -139,8 +139,8 @@ namespace
 		return Target;
 	}
 
-	/** 随机挑人的候选（ER-6-11g c5a）：术式距离内站着的人；bAnyOne = 自己以外任意一人，否则只要敌人（暴走时敌我都算） */
-	void RandomPool(const FEffectContext& Ctx, bool bAnyOne, TArray<FPersonHandle>& Out, int32 PickRange = 0)
+	/** 随机挑人的候选（ER-6-11g c5a）：术式距离内站着的人；bAnyOne = 自己以外任意一人，bAllies = 自己以外的友方（L5e 补：原来写「我军」也挑成了敌人），否则只要敌人（暴走时敌我都算） */
+	void RandomPool(const FEffectContext& Ctx, bool bAnyOne, TArray<FPersonHandle>& Out, int32 PickRange = 0, bool bAllies = false)
 	{
 		const FXWWorld& World = *Ctx.World;
 		const FPerson* Me = World.GetEntities().FindPerson(Ctx.Caster);
@@ -157,7 +157,8 @@ namespace
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || H == Ctx.Caster || !P->IsStanding()) { continue; }
-				if (bAnyOne || Ctx.bAnySide || XWRelations::AreHostile(*Ctx.World, *Me, *P)) { Out.AddUnique(H); }
+				const bool bHostile = XWRelations::AreHostile(*Ctx.World, *Me, *P);
+				if (bAllies ? !bHostile : (bAnyOne || Ctx.bAnySide || bHostile)) { Out.AddUnique(H); }
 			}
 		}
 	}
@@ -350,6 +351,24 @@ static void ResolveTargetsImpl(const FEffectOp& Op, const FEffectContext& Ctx,
 		break;
 	}
 
+	case EOpTarget::LowestAttribute:
+	{
+		// 某项属性最低的敌人（弱点猎杀；L5e）
+		const EAttribute A = AttrFromTag(Op.Tag);
+		if (A == EAttribute::Num) { break; }
+		TArray<FPersonHandle> Pool;
+		CollectNearby(World, Ctx.Caster, PickRadius(Ctx), /*bEnemies*/ true, Pool);
+		FPersonHandle Best;
+		float BestValue = FLT_MAX;
+		for (FPersonHandle H : Pool)
+		{
+			const float V = World.GetEntities().FindPerson(H)->GetEffectiveAttribute(A);
+			if (V < BestValue) { BestValue = V; Best = H; }
+		}
+		if (Best.IsSet()) { Out.Add(Best); }
+		break;
+	}
+
 	case EOpTarget::HighestTroops:
 	{
 		// 神性最高的敌人（千钧石缚庭；4e-2b1）
@@ -477,6 +496,10 @@ namespace
 
 		case EOpCondition::SelfHasStatus:
 			bPass = Ctx.Effects->HasStatus(Ctx.Caster, C.Tag);
+			break;
+
+		case EOpCondition::SourceHasStatus:
+			bPass = Ctx.TriggerSource.IsSet() && Ctx.Effects->HasStatus(Ctx.TriggerSource, C.Tag);   // 伤害来源身上有（挑衅之盾；L5e）
 			break;
 
 		case EOpCondition::AttributeHighest:
@@ -775,6 +798,7 @@ namespace
 		E.bBeneficial = (Op.Flags & EOpFlags::Beneficial) != 0 || !bByEnemy;
 
 		if (!Op.Tag.IsNone()) { E.Tags.Add(Op.Tag); }
+		if (Op.Flags & EOpFlags::Undispellable) { E.Snapshot.Add(TEXT("Undispellable"), 1.0f); }   // 净化、驱散清不掉（威压咆哮；L5e）
 
 		// ⭐ 持续：`PersistToEnd` 覆盖 `Count`
 		if (Op.Flags & EOpFlags::PersistToEnd)
@@ -1077,7 +1101,7 @@ namespace
 					const bool bClearBeneficial = (Tag == TEXT("Dispel"));
 					Ctx.Effects->Remove([Target, bClearBeneficial](const FEffectInstance& E)
 					{
-						return E.Owner == Target && E.bBeneficial == bClearBeneficial;
+						return E.Owner == Target && E.bBeneficial == bClearBeneficial && !E.Snapshot.Contains(TEXT("Undispellable"));
 					});
 					++Report.Executed;
 				}
@@ -1198,7 +1222,7 @@ namespace
 			Ctx.Effects->Remove([&](const FEffectInstance& E)
 			{
 				if (E.Owner != Target) { return false; }
-				if (bHarmful) { return !E.bBeneficial; }
+				if (bHarmful) { return !E.bBeneficial && !E.Snapshot.Contains(TEXT("Undispellable")); }
 				return E.Tags.Contains(Op.Tag);
 			});
 			++Report.Executed;
@@ -1259,17 +1283,37 @@ namespace
 			if (Op.MaxStacks > 0) { E.Snapshot.Add(TEXT("MaxStacks"), (float)Op.MaxStacks); E.StackCount = FMath::Min(Op.MaxStacks, FMath::Max(1, Op.AddStacks)); E.Snapshot.Add(TEXT("AddStacks"), (float)FMath::Max(1, Op.AddStacks)); }   // 叠层（c3c）
 			if (Op.DecayPerHit > 0.0f) { E.Snapshot.Add(TEXT("Decay"), FMath::Abs(E.Magnitude) * Op.DecayPerHit); }
 
+			// 被挂上属性下降之后（蚀骨恐惧；L5e）：新挂上或刷新都算挂上，每种属性各派发一次（四维一起降算四次）
+			auto NoteLowered = [&]()
+			{
+				if (Op.Verb != EEffectVerb::ModifyAttribute || Value >= 0.0f) { return; }
+				static const FName Four[] = { TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility") };
+				const bool bAll = AttrFromTag(Op.Tag) == EAttribute::Num;
+				for (int32 I = 0; I < (bAll ? 4 : 1); ++I)
+				{
+					if (!IsStanding(World, Target)) { return; }
+					FEffectContext After = Ctx;
+					After.TriggerSource = Ctx.Caster;
+					After.TriggerTarget = Target;
+					After.TriggerStatus = bAll ? Four[I] : Op.Tag;
+					After.TriggerHitSource = EDamageFilter::Num;
+					After.CancelApply.Reset();
+					Ctx.Effects->Dispatch(World, EBattleEvent::AttributeLowered, Target, &After);
+				}
+			};
+
 			{
 				bool bRefreshed = false;
 				if (!ResolveStacking(*Ctx.Effects, E, bRefreshed))
 				{
-					if (bRefreshed) { ++Report.Executed; } else { ++Report.ConditionFailed; }
+					if (bRefreshed) { ++Report.Executed; NoteLowered(); } else { ++Report.ConditionFailed; }
 					return;
 				}
 			}
 
 			Ctx.Effects->Apply(MoveTemp(E));
 			++Report.Executed;
+			NoteLowered();
 			return;
 		}
 
@@ -1282,7 +1326,7 @@ namespace
 			// 最多触发几次（`次数`；ER-6-11g c3a 起不再借用回合数）；没写 = 不限
 			E.RemainingTriggers = (Op.Uses > 0) ? RollUses(Op, World) : -1;
 			if (Op.Flags & EOpFlags::CountMisses) { E.Snapshot.Add(TEXT("CountMisses"), 1.0f); }   // 没掷中也扣次数（c4）
-			if (Op.Flags & EOpFlags::TwoBranches) { E.Snapshot.Add(TEXT("TwoBranches"), 1.0f); }   // 二选一（c6）
+			if (Op.Flags & EOpFlags::TwoBranches) { E.Snapshot.Add(TEXT("TwoBranches"), Op.AddStacks >= 3 ? (float)Op.AddStacks : 1.0f); }   // 二选一（c6）；N 选 1 记 N（L5e）
 			if (Op.TickChance < 1.0f) { E.Probability = Op.TickChance; }   // 触发器自己的几率（4e-2b1）
 			if (Op.Growth == EValueGrowth::PerMiss) { E.Snapshot.Add(TEXT("MissGrow"), Op.GrowthStep); }   // 没触发几率涨、触发后清零
 			E.Filter = Op.Filter;   // 只认某类伤害触发（劫火燎原野只认持续伤害；4e-2b2）
@@ -1673,7 +1717,7 @@ FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 			for (int32 R = 0; R < Times; ++R)
 			{
 				TArray<FPersonHandle> Pool;
-				RandomPool(Ctx, Op.Target == EOpTarget::AnyOther, Pool, Op.PickRange);
+				RandomPool(Ctx, Op.Target == EOpTarget::AnyOther, Pool, Op.PickRange, Op.Target == EOpTarget::AllyGroup || Op.Target == EOpTarget::AllySingle);
 				if (Pool.Num() == 0) { ++Report.NoTarget; break; }
 				const int32 Pick = W.DebugOpRoll >= 0.0f ? FMath::Clamp(FMath::FloorToInt(W.DebugOpRoll * Pool.Num()), 0, Pool.Num() - 1)
 					: W.GetRandom(EXWRandom::Effects).RandRange(0, Pool.Num() - 1);
