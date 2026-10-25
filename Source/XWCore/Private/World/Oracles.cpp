@@ -950,7 +950,7 @@ namespace
 				FGod* G = World.GetGods().Find(God);
 				const float Amount = P.DivinityPerTier * Task.Tier;
 				if (!G) { continue; }
-				if (!G->bIsPlayerGod) { G->Divinity -= Amount; World.Oracles.GivenDivinity.FindOrAdd(God) += Amount; UE_LOG(LogTemp, Log, TEXT("[DBG] drain reward %s %.1f left %.1f"), *G->Name, Amount, G->Divinity); }   // DEBUG-L5C
+				if (!G->bIsPlayerGod) { G->Divinity -= Amount; World.Oracles.GivenDivinity.FindOrAdd(God) += Amount; }
 				XWHoldings::Earn(World, Holder, EYieldType::Divinity, Amount, TEXT("Oracle"));
 				Task.RewardDivinity += Amount;
 				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(Amount)));
@@ -1327,7 +1327,6 @@ namespace
 			if (Aid <= 0.0f) { continue; }
 			P->BoundReason += Aid;
 			G->Divinity -= Aid;
-			UE_LOG(LogTemp, Log, TEXT("[DBG] drain aid %s %.1f left %.1f"), *G->Name, Aid, G->Divinity);   // DEBUG-L5C
 		}
 	}
 
