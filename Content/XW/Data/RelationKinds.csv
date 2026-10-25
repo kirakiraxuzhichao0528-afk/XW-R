@@ -62,6 +62,7 @@ PoliticalMarriage,Marriage,Marriage,Yes,Person,,Yes,Yes,,,Person
 # 组织关系（2d）：家族成员（排他：一个人只在一个家族）、族长（排他）；第 5 步政体的职位另加种类
 FamilyMember,Organization,Family,Yes,Organization,Yes,,Yes,,,Person
 FamilyHead,Organization,Family,Yes,Organization,Yes,,Yes,,,Person
+# 族群（第一版落地 L5c）：开局亚当按族群投人，族人 → 族群组织；排队入城（L5c，原 FCity::ImmigrantQueue）：人 → 城，一个人只排一座城，按这条关系最后写的回合排先后
 ClanMember,Organization,Clan,Yes,Organization,Yes,,Yes,,,Person
 Immigrant,Stance,Queue,Yes,City,Yes,,,,,Person
 # 神对人（重做落地 3c-2a）：注视度（每年回落 20%）、被注视（永久；事由 = 是哪种欲望引来的）
