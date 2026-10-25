@@ -34,7 +34,7 @@ namespace
 			TEXT("ImprovedResources"), TEXT("PowerOutput"), TEXT("RequiresWater"),
 			TEXT("DamageTakenPct"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
 			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Doctrine"), TEXT("Placement"), TEXT("Nudge"),
-			TEXT("Tier"), TEXT("SameNeighborYields"), TEXT("HaltsEnemies") };
+			TEXT("Tier"), TEXT("SameNeighborYields"), TEXT("HaltsEnemies"), TEXT("Specials") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -91,6 +91,23 @@ namespace
 			if (!EffectText.IsEmpty() && (!XWModifiers::ParseEntries(EffectText, D.Effects, EffectError) || !XWModifiers::CheckTileLocal(D.Effects, EffectError)))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s %s"), *T.Where(Row, TEXT("Effects")), *EffectError));
+			}
+
+			// 神的特色（L9b）：只能用 Tile 范围的词；`NeighborYield.*` 的条件只能写「改良」（在相邻那一格上判断）
+			const FString SpecialText = T.Get(Row, C(TEXT("Specials"))).TrimStartAndEnd();
+			if (!SpecialText.IsEmpty())
+			{
+				FString SpecialError;
+				if (!XWModifiers::ParseEntries(SpecialText, D.Specials, SpecialError)) { OutErrors.Add(FString::Printf(TEXT("%s %s"), *T.Where(Row, TEXT("Specials")), *SpecialError)); }
+				for (const FModifierEntry& E : D.Specials)
+				{
+					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+					if (Effect && Effect->Scope != EModifierScope::Tile) { OutErrors.Add(FString::Printf(TEXT("%s %s is not a Tile effect"), *T.Where(Row, TEXT("Specials")), *E.Effect.ToString())); }
+					for (const FModifierCondition& Cond : E.Conditions)
+					{
+						if (Cond.Kind != TEXT("Improvement") || !E.Effect.ToString().StartsWith(TEXT("NeighborYield."))) { OutErrors.Add(FString::Printf(TEXT("%s %s: only NeighborYield.* may have a condition, and only Improvement"), *T.Where(Row, TEXT("Specials")), *E.Effect.ToString())); }
+					}
+				}
 			}
 
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }

@@ -86,4 +86,24 @@ namespace XWEra
 
 	/** 进入时代（只进不退：不比现在晚就不动）；By = 是谁的晋升带进来的（场景、开发命令传空）。发世界事件 EraChanged、记编年史 */
 	XWCORE_API bool Enter(FXWWorld& World, EEra Era, FPersonHandle By);
+
+	/** 进入一个时代时的布告要写的（时代的呈现，补完 C8 / 第一版落地 L9b；全屏布告读它） */
+	struct FEraArrival
+	{
+		EEra Era = EEra::Ancient;
+		/** 进入的回合；还没进 = INDEX_NONE */
+		int32 Turn = INDEX_NONE;
+		/** 进这个时代要升到的那一阶（序列表 `OpensEra`） */
+		ESequenceRank Rank = ESequenceRank::Num;
+		/** 让世界进了这个时代的人（最先升到那一阶的 `Era.EntryCount` 个，按晋升先后；人死了照样有名字） */
+		TArray<FString> Heralds;
+		/** 下一个时代：要升到哪一阶（没有下一个 = Num） */
+		ESequenceRank NextRank = ESequenceRank::Num;
+	};
+
+	/** 这个时代的布告内容；还没进这个时代返回 false */
+	XWCORE_API bool GetArrival(const FXWWorld& World, EEra Era, FEraArrival& Out);
+
+	/** 到下一个时代还差几人（顶栏的提示读它）：下一个时代、已经升到那一阶的人数、要几人；已是最后一个时代返回 false */
+	XWCORE_API bool GetNextProgress(const FXWWorld& World, EEra& OutNext, int32& OutHave, int32& OutNeed);
 }

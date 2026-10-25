@@ -195,6 +195,7 @@ bool Enter(FXWWorld& World, EEra Era, FPersonHandle By)
 	Entry.Civ = P ? P->Civilization : FCivilizationHandle();
 	Entry.Count = (int32)Era;
 	Entry.Amount = (float)(int32)Before;
+	Entry.OtherName = GetEraName(Era);   // 布告的标题用（剧情表 Notice.EraChanged 的 {Other}，L9b）
 	XWChronicle::Note(World, MoveTemp(Entry));
 
 	FWorldEvent E;   // 谁关心谁听（亚当之子……，C1-14）
@@ -202,6 +203,41 @@ bool Enter(FXWWorld& World, EEra Era, FPersonHandle By)
 	E.Person = By;
 	E.Count = (int32)Era;
 	XWEvents::Note(World, MoveTemp(E));
+	return true;
+}
+
+bool GetArrival(const FXWWorld& World, EEra Era, FEraArrival& Out)
+{
+	Out = FEraArrival();
+	if (Era >= EEra::Num || Era > World.Era.Current) { return false; }
+	Out.Era = Era;
+	Out.Turn = World.Era.EnteredTurn[(int32)Era];
+	Out.Rank = GetEntryRank(Era);
+	if ((int32)Era + 1 < (int32)EEra::Num) { Out.NextRank = GetEntryRank((EEra)((int32)Era + 1)); }
+	const int32 Enough = FMath::Max(1, XWParams::Get<FEraParams>().EntryCount);
+	const TArray<FPersonHandle>& Reached = World.Era.Reached[(int32)Era];
+	for (int32 I = 0; I < Reached.Num() && I < Enough; ++I)
+	{
+		const FPersonHandle H = Reached[I];
+		FString Name;
+		if (const FPerson* P = World.GetEntities().FindPerson(H)) { Name = P->Name; }
+		else if (H == World.Era.EnteredBy[(int32)Era]) { Name = World.Era.EnteredByName[(int32)Era]; }
+		else   // 人不在了：从编年史「晋升」里找当时记下的名字
+		{
+			for (const FChronicleEntry& E : World.GetChronicle().GetEntries()) { if (E.Kind == EChronicleKind::Promoted && E.Person == H) { Name = E.SubjectName; } }
+		}
+		if (!Name.IsEmpty()) { Out.Heralds.Add(Name); }
+	}
+	return true;
+}
+
+bool GetNextProgress(const FXWWorld& World, EEra& OutNext, int32& OutHave, int32& OutNeed)
+{
+	const int32 Next = (int32)World.Era.Current + 1;
+	if (Next >= (int32)EEra::Num) { return false; }
+	OutNext = (EEra)Next;
+	OutNeed = FMath::Max(1, XWParams::Get<FEraParams>().EntryCount);
+	OutHave = FMath::Min(World.Era.Reached[Next].Num(), OutNeed);
 	return true;
 }
 

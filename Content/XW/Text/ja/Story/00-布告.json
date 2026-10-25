@@ -12,6 +12,14 @@
         }
       ]
     },
+    "Notice.EraChanged": {
+      "Title": "{Other}",
+      "Pages": [
+        {
+          "Text": "{Subject}の昇格で人数がそろい、世界は{Other}に入った。"
+        }
+      ]
+    },
     "Notice.Chronicle": {
       "Title": "{Subject}",
       "Pages": [

@@ -380,13 +380,15 @@ namespace
 		if (Delta <= 0.0f) { return; }
 		const FPerson* P = World.GetEntities().FindPerson(Person);
 		const FCivilization* Civ = P ? World.GetEntities().FindCivilization(P->Civilization) : nullptr;
+		const FInterestDef* Def = XWInterests::Get(Interest);
 		if (Civ && Civ->PrimaryGod == God)   // 被本国主神注视（效果骨架：教义 · 天球之乐，5c）
 		{
-			Delta *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OwnGodGazePct")).Percent / 100.0f;
+			float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OwnGodGazePct")).Percent;
+			if (Def && Def->Reading == TEXT("Transgression")) { Pct += XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("TransgressionGazePct")).Percent; }   // 万门城墙：从这城出发越界的人（L9b）
+			Delta *= 1.0f + Pct / 100.0f;
 		}
 		// 他对这种欲望的好恶（补完 C3b-2）：爱神所爱的更容易被注视
 		Delta *= 1.0f + FMath::Clamp(XWInterests::GetTaste(World, Person, Interest), -100.0f, 100.0f) / 100.0f * GazeTasteSpan();
-		const FInterestDef* Def = XWInterests::Get(Interest);
 		FRelationWriteOptions Options;
 		Options.Reason = Def ? Def->Id : NAME_None;
 		Options.MergeTurns = MAX_int32;
@@ -536,6 +538,18 @@ void RefreshBoons(FXWWorld& World)
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);
 	for (FPersonHandle H : People) { RefreshBoonsFor(World, H); }
+}
+
+void AddFor(FXWWorld& World, FGodHandle God, FPersonHandle Person, FName Reading, float Amount)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	const FGod* GodData = World.GetGods().Find(God);
+	if (!P || P->IsMonster() || !GodData || !GodData->IsAlive() || Amount <= 0.0f) { return; }
+	const TArray<FInterestDef>& All = XWInterests::GetAll();
+	for (int32 I = 0; I < All.Num(); ++I)
+	{
+		if (All[I].Category == EInterestCategory::PrimalDesire && All[I].Reading == Reading) { AddGaze(World, God, Person, I, Amount); return; }
+	}
 }
 
 bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person)

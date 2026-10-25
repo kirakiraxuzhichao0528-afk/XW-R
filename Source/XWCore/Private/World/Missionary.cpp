@@ -5,6 +5,7 @@
 #include "World/Bonds.h"
 #include "World/Camps.h"
 #include "World/Network.h"
+#include "World/GodSpecials.h"
 #include "World/Governor.h"
 #include "World/Serenity.h"
 #include "World/Stances.h"
@@ -89,7 +90,7 @@ namespace
 	}
 
 	/**
-	 * 一次传教加给谁、加多少（`Resolve` 与 `Preview` 共用，5c）：城里不信这位神的人（没信仰的也算；门之钥不改信，知·归一之心·万呓不侵，C-1b），
+	 * 一次传教加给谁、加多少（`Resolve` 与 `Preview` 共用，5c）：城里不信这位神的人（没信仰的也算；主角不改信，知·归一之心·万呓不侵，C-1b），
 	 * 每人加 布道 ÷ 抵御（同分按句柄序，确定性）
 	 */
 	FPreachPreview PlanPreach(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle, TArray<TPair<FPersonHandle, float>>* OutGains)
@@ -675,6 +676,7 @@ EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle CityHandle)
 		const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(H);
 		if (Post.IsSet()) { World.GetDistricts().RemoveSpecialist(Post, H, World.GetEntities()); }
 		World.GetCities().RemoveCitizen(CityHandle, H);
+		XWGodSpecials::OnLeftCity(World, H, CityHandle);   // 被逐出：蛇巢粮仓（L9b）
 		if (Refuge.IsSet() && World.GetCities().AddCitizen(Refuge, H, World.GetEntities())) { ++Moved; continue; }
 
 		// 没城可去：出城，变成无文明的人（用户 2026-09-30 定）

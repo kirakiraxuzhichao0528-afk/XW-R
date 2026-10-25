@@ -289,7 +289,8 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 	//    ⚠️ 没有这一条的话「留着以后砍」永远是亏的，
 	//       而"什么时候砍"本来是这套动作里唯一的决策。
 	const FUnitActionParams& Params = World.UnitActionParams;
-	const float Total = FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCiv(CivHandle), TEXT("ClearYield"), Params.ClearBaseYield));
+	const float Total = FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCiv(CivHandle), TEXT("ClearYield"), Params.ClearBaseYield))
+		* (1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(Receiver), TEXT("ClearYieldPct")).Percent / 100.0f);   // 焚炉：这座城砍伐的一次性产出加倍（L9b）
 
 	switch (Action)
 	{
@@ -368,6 +369,18 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 	}
 
 	return Outcome;
+}
+
+FUnitActionOutcome ClearFeatureAt(FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex)
+{
+	if (!World.GetGrid().IsValidIndex(TileIndex)) { return FUnitActionOutcome(); }
+	switch (World.GetMap().GetTile(TileIndex).Feature)
+	{
+	case EFeatureType::Forest:     return ApplyAt(Civ, TileIndex, EUnitAction::ClearWoods, World);
+	case EFeatureType::Rainforest: return ApplyAt(Civ, TileIndex, EUnitAction::ClearRainforest, World);
+	case EFeatureType::Marsh:      return ApplyAt(Civ, TileIndex, EUnitAction::DrainMarsh, World);
+	default:                       return FUnitActionOutcome();
+	}
 }
 
 } // namespace XWUnitAction

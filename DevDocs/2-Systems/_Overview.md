@@ -14,8 +14,8 @@ flowchart TB
   end
   subgraph T1["支撑"]
     direction LR
-    ECON["支撑 · 经济<br/>13 个系统"]
-    GROWTH["支撑 · 成长<br/>10 个系统"]
+    ECON["支撑 · 经济<br/>14 个系统"]
+    GROWTH["支撑 · 成长<br/>8 个系统"]
     SOCIETY["支撑 · 人与社会<br/>10 个系统"]
     NATIONS["支撑 · 国与国<br/>8 个系统"]
     GODS["支撑 · 诸神<br/>15 个系统"]
@@ -35,7 +35,10 @@ flowchart TB
   COURT -->|1| GODS
   GODS -->|1| COURT
   GODS -->|1| ECON
+  GODS -->|2| STORY
   GROWTH -->|1| COURT
+  GROWTH -->|1| STORY
   SOCIETY -->|1| COURT
   SOCIETY -->|3| GODS
+  SOCIETY -->|2| STORY
 ```

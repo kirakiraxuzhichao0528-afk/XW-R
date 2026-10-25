@@ -59,6 +59,9 @@ const TCHAR* GetRepairResultName(ERepairResult Result)
 
 namespace
 {
+	XWImprove::FBuiltHook GBuiltHook = nullptr;
+	XWImprove::FOutsideCheck GOutsideCheck = nullptr;
+
 	/** 听世界事件：修改良的差事办成，这一格还建得了就建好（第一版落地 L2a-5b） */
 	void ImproveOnErrandEnded(FXWWorld& World, const FWorldEvent& Event)
 	{
@@ -70,6 +73,7 @@ namespace
 		const FName ImprovementId = E->Goal;
 		if (XWImprove::CanBuildAt(World, Event.Civ, Tile, ImprovementId) != EImproveResult::Ok) { return; }
 		World.GetMapMutable().SetImprovement(Tile, XWImprovements::FindId(ImprovementId));
+		if (GBuiltHook) { GBuiltHook(World, Event.Civ, Tile, ImprovementId); }   // 登记的钩子：神的特色火耕田刀耕火种（L9b）
 	}
 
 	FXWEventListenerRegistrar GImproveListener(&ImproveOnErrandEnded, nullptr);
@@ -136,6 +140,12 @@ static bool IsInOwnTerritory(int32 TileIndex, FCivilizationHandle Civ,
 	return false;
 }
 
+void SetHooks(FBuiltHook OnBuilt, FOutsideCheck CanBuildOutside)
+{
+	GBuiltHook = OnBuilt;
+	GOutsideCheck = CanBuildOutside;
+}
+
 EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, int32 TileIndex, FName ImprovementId)
 {
 	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
@@ -144,7 +154,8 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		return EImproveResult::UnknownImprovement;
 	}
 
-	if (!World.GetGrid().IsValidIndex(TileIndex) || !IsInOwnTerritory(TileIndex, CivHandle, World))
+	if (!World.GetGrid().IsValidIndex(TileIndex)
+		|| (!IsInOwnTerritory(TileIndex, CivHandle, World) && !(GOutsideCheck && GOutsideCheck(World, CivHandle, TileIndex, ImprovementId))))   // 登记的钩子：游牧帐能建在国境外的无主地块（L9b）
 	{
 		return EImproveResult::OutsideTerritory;
 	}

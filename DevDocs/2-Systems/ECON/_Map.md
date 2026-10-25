@@ -16,6 +16,7 @@ flowchart LR
   subgraph G_LAND_Districts["区域与建筑"]
     LAND_Districts["区域与建筑<br/>LAND.Districts"]
     LAND_Adjacency["周边加成<br/>LAND.Adjacency"]
+    LAND_GodSpecials["神的特色<br/>LAND.GodSpecials"]
   end
   LAND_Improvements["地块经营<br/>LAND.Improvements"]
   LAND_Posts["建筑岗位<br/>LAND.Posts"]

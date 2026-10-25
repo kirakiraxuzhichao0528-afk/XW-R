@@ -227,11 +227,12 @@ float GetCitizenMorale(const FXWWorld& World, FPersonHandle Person, FCivilizatio
 	if (Civ.IsSet()) { Stances += P.MoraleIdentity * (StanceOr(TEXT("Identification"), FNetNode::Of(Civ), P.MoraleIdentityPivot) - P.MoraleIdentityPivot); }
 	if (King.IsSet() && King != Person) { Stances += P.MoraleLoyaltyKing * (StanceOr(TEXT("Loyalty"), FNetNode::Of(King), P.MoraleLoyaltyPivot) - P.MoraleLoyaltyPivot); }
 	if (Governor.IsSet() && Governor != Person && Governor != King) { Stances += P.MoraleLoyaltyGovernor * (StanceOr(TEXT("Loyalty"), FNetNode::Of(Governor), P.MoraleLoyaltyPivot) - P.MoraleLoyaltyPivot); }
-	const float Moods = P.MoraleJoy * XWNetwork::Get(World, Me, TEXT("Joy"), Self)
+	const float Moods = (P.MoraleJoy * XWNetwork::Get(World, Me, TEXT("Joy"), Self)
 		- P.MoraleGrief * XWNetwork::Get(World, Me, TEXT("Grief"), Self)
 		- P.MoraleAnger * XWNetwork::Get(World, Me, TEXT("Anger"), Self)
 		- P.MoraleTerror * XWNetwork::Get(World, Me, TEXT("Terror"), Self)
-		- P.MoraleDespair * XWNetwork::Get(World, Me, TEXT("Despair"), Self);
+		- P.MoraleDespair * XWNetwork::Get(World, Me, TEXT("Despair"), Self))
+		* (1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("MoodSwingPct")).Percent / 100.0f);   // 心境起伏放大（达贡浴场，L9b）
 	if (OutStances) { *OutStances = Stances; }
 	if (OutMoods) { *OutMoods = Moods; }
 	return FMath::Clamp(P.MoraleBase + Stances + Moods, 0.0f, 100.0f);

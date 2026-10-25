@@ -64,6 +64,12 @@ namespace XWGaze
 	 */
 	XWCORE_API void TickGifts(FXWWorld& World);
 
+	/**
+	 * 某位神因为某种原始欲望（读法 Id，如 `Slaughter`）对他加一笔注视度（神的特色，L9b）：照常乘本国主神、好恶的倍率，到线就注视；
+	 * 这位神不爱这种欲望也照加（特色楼写明了是哪位神）
+	 */
+	XWCORE_API void AddFor(FXWWorld& World, FGodHandle God, FPersonHandle Person, FName Reading, float Amount);
+
 	/** 开发命令用：把这位神对他的注视度拉到线上并注视（照常付代价、发事件、记编年史）；已注视过返回 false */
 	XWCORE_API bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person);
 

@@ -1074,7 +1074,7 @@ public:
 	 *    照文明6 的做法（拉夫拉**就是**圣地：放置规则、相邻加成、专家岗全照圣地）。
 	 *
 	 * ⚠️ 于是「替换」是**自动**的：每城每种区域只能有一个，
-	 *    ⭐ 沉眠文明建圣地，建出来的自然就是沉梦庭 —— 不需要任何冲突判定。
+	 *    ⭐ 沉眠文明建圣地，建出来的自然就是克苏鲁庭 —— 不需要任何冲突判定。
 	 *    ⚠️ 另立一个枚举值反而要写一堆"这两个不能共存"的规则。
 	 */
 	FString GetDistrictNameFor(FCivilizationHandle Civilization,
@@ -1095,7 +1095,7 @@ public:
 	 *    于是「特色区域」这个标记恒为假。这是休眠字段的第八例。
 	 *
 	 * ⭐ 为什么这里**存**、而人的途径是**推**：
-	 *    ⚠️ 建好的沉梦庭**不会**因为文明改信而变成潮汐阶 ——
+	 *    ⚠️ 建好的克苏鲁庭**不会**因为文明改信而变成达贡阶 ——
 	 *    ⭐ 它是**历史事实**，不是派生数据。人的途径会跟着改，砖头不会。
 	 *
 	 * @return 这一次盖上了几个
@@ -1330,7 +1330,7 @@ public:
 	// ⭐ 同日（玩家介入 B-c）：`FXWWorld::LandmarkClaims`（神迹被谁拿走）、`FCivilization::LandmarkSkills`（神迹术式）—— 81 → 82。
 	// ⭐ 同日（玩家介入 B-d）：`FCity::bStarving`（饿肚子等玩家选人）、`FCivilization::PutOffEvents`（先不管）—— 82 → 83。
 	// ⭐ 同日（玩家介入 B-e）：`FCivilizationPolicies::FreeSwaps`（次数）换成 `bFreeSwapWindow`（窗口）—— 83 → 84。
-	// ⭐ 同日（玩家介入 C-1a）：`FPerson::bProtagonist`（主角 · 门之钥）、`FXWWorld::ProtagonistCooldowns`（能力冷却）—— 84 → 85。
+	// ⭐ 同日（玩家介入 C-1a）：`FPerson::bProtagonist`（主角 · 犹格·索托斯）、`FXWWorld::ProtagonistCooldowns`（能力冷却）—— 84 → 85。
 	// ⭐ 同日（玩家介入 C-1c）：`ProtagonistReturns`、`PendingProtagonistClamor`，响动来源加「主角」（`FClamorState::BySource` 多一格），编年史加「门后归来」—— 85 → 86。
 	// ⭐ 同日（玩家介入 C-1d）：`ProtagonistIntelUntil`、认知的额外视野 `FCivilizationKnowledge::ExtraSights` —— 86 → 87。
 	// ⭐ 同日（玩家介入 C-1g）：`ProtagonistVisited`（主角去过的格）、`SealedPeople`（关在门与门之间的人）—— 87 → 88。

@@ -107,7 +107,7 @@ XWCORE_API const TCHAR* GetPreachResultName(EPreachResult Result);
 struct FPreachPreview
 {
 	float Preach = 0.0f;
-	/** 城里不信传教者那位神的人（没信仰的也算；门之钥不改信，不算在内） */
+	/** 城里不信传教者那位神的人（没信仰的也算；主角不改信，不算在内） */
 	int32 Unbelievers = 0;
 	/** 这一次传完会改信的有几个 */
 	int32 Converted = 0;

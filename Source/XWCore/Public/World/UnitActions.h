@@ -178,4 +178,7 @@ namespace XWUnitAction
 	/** 开工：开一桩 `TileWorkQuick` 差事、这个人这回合的移动力用完；产出在差事办成时给（这里返回的产出都是 0）。⚠️ 失败时世界不变 */
 	XWCORE_API FUnitActionOutcome Perform(FPersonHandle Person, EUnitAction Action,
 		FXWWorld& World);
+
+	/** 这一格的森林 / 雨林 / 沼泽当场砍掉，照砍伐给这一格所属的本国城一次性产出（火耕田建在树林上，L9b）；没有这些地貌什么都不做 */
+	XWCORE_API FUnitActionOutcome ClearFeatureAt(FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex);
 }

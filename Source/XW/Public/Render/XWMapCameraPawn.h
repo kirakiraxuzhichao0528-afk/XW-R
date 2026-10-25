@@ -162,7 +162,7 @@ private:
 	/** 缓存场景里的地图渲染器，用来取地图尺寸做环绕与限位 */
 	TWeakObjectPtr<AXWMapRenderer> MapRenderer;
 
-	float TargetZoomDistance = 6000.0f;
+	float TargetZoomDistance = 5100.0f;   // 默认镜头近一档（ZoomStep 900；原 6000，Q-010，L9b，实机看了再定）
 
 	/** 地图的世界尺寸。宽度用于横向回卷，高度用于纵向限位 */
 	float MapWorldWidth = 0.0f;

@@ -61,6 +61,20 @@ struct FImprovementDef
 	/** 给自己这一格的加成（`Effects` 列，效果骨架写法；只能 `TileYield.*`、只能用只看这一格的条件，在格产出里读；3d-3b） */
 	TArray<FModifierEntry> Effects;
 
+	/**
+	 * 神的特色（`Specials` 列，效果骨架写法，L9b）：作用在这一格、规则在 `World/GodSpecials` 里读的那些词
+	 * （干活的人每年恐惧、附近交战加信仰、附近击杀怪物加注视、格的视野、敌人走近报信、给相邻改良的产出、给所属城的安宁、建在国境外、刀耕火种）
+	 */
+	TArray<FModifierEntry> Specials;
+
+	/** `Specials` 里某个词的点数合计（不看条件；没有 = 0） */
+	float GetSpecial(FName Effect) const
+	{
+		float Sum = 0.0f;
+		for (const FModifierEntry& E : Specials) { if (E.Effect == Effect) { Sum += E.Value; } }
+		return Sum;
+	}
+
 	/** 标签：功能标签与级别标签（Tier.I ~ Tier.IV，时代表开放，开了才能建；3d-5） */
 	TArray<FName> Tags;
 

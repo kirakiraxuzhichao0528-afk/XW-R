@@ -97,7 +97,7 @@ int32 CountRankOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Ran
 	World.GetEntities().ForEachPerson(
 		[&Count, &World, Pathway, Rank](FPersonHandle Handle, const FPerson& Person)
 		{
-			// 主角「门之钥」还没到准神也占着这条途径的准神名额（玩家介入 C-1a）
+			// 主角（犹格·索托斯的特质）还没到准神也占着这条途径的准神名额（玩家介入 C-1a）
 			const bool bReserved = Rank == ESequenceRank::QuasiGod && Person.bProtagonist && Person.Rank < Rank;
 			if ((Person.Rank >= Rank || bReserved) && Person.Rank < ESequenceRank::God && World.GetPathwayOf(Handle) == Pathway)   // 本阶及以上合计（重做落地 3b）
 			{
@@ -330,10 +330,14 @@ void TickServe(FXWWorld& World)
 		{
 			const FDistrict* D = World.GetDistricts().Find(DH);
 			if (!D || D->Type != EDistrictType::HolySite) { continue; }
+			// 侍奉的时间按百分比加快（梦殿 1.5 倍，L9b）：按回合摊开，第 N 回合累计到 N × (1 + %)，计数是整数
+			const float Rate = 1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("ServeRatePct")).Percent / 100.0f;
+			const int32 Turn = World.GetCurrentTurn();
+			const int32 Step = FMath::Max(1, FMath::FloorToInt(Turn * Rate + 1e-4f) - FMath::FloorToInt((Turn - 1) * Rate + 1e-4f));
 			for (FPersonHandle H : D->Specialists)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (P && P->MainGod.IsSet()) { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(P->MainGod), SeqServedCounter); }
+				if (P && P->MainGod.IsSet()) { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(P->MainGod), SeqServedCounter, Step); }
 			}
 		}
 	}

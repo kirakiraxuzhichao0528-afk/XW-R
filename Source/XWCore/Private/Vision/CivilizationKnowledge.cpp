@@ -245,6 +245,13 @@ FCivilizationKnowledge* FKnowledgeSystem::Find(FCivilizationHandle Civilization)
 	return Knowledge.Find(Civilization);
 }
 
+namespace
+{
+	XWVision::FTileSightFn GTileSight = nullptr;
+}
+
+void XWVision::SetTileSight(FTileSightFn Fn) { GTileSight = Fn; }
+
 void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 	const FEntityRegistry& Registry,
 	const FWorldMap& Truth,
@@ -309,6 +316,8 @@ void FKnowledgeSystem::ComputeVisibleTiles(FCivilizationHandle Civilization,
 			for (int32 TileIndex : City->OwnedTiles)
 			{
 				OutVisibleTiles.Add(TileIndex);
+				const int32 TileExtra = GTileSight ? GTileSight(Truth.GetTile(TileIndex)) : 0;
+				if (TileExtra > 0) { SeeFrom(TileIndex, TileExtra); }   // 格的视野（哨石场，L9b）
 			}
 		}
 	}

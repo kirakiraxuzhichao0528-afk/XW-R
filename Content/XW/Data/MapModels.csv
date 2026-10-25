@@ -13,7 +13,7 @@ District,EnvoyQuarter,Prim/Meshes/Prim_District_EnvoyQuarter,1,,,180,,,使节区
 District,Commercial,Prim/Meshes/Prim_District_Commercial,1,,,180,,,行会区：石铺地上几张文明色布篷的摊台（M-8 B-1）
 District,Harbor,Prim/Meshes/Prim_District_Harbor,1,,,180,,,港湾：伸进水里的木栈桥（M-8 B-1）
 Wall,AncientWalls,Prim/Meshes/Prim_Wall_Ancient_Straight;Prim/Meshes/Prim_Wall_Ancient_Gate,1,,,,,,远古城墙：夯土墙身 + 墙头削尖木桩，城门门楣挂文明色幡（M-8 B-1）
-Wall,GateWalls,Prim/Meshes/Prim_Wall_Gate_Straight;Prim/Meshes/Prim_Wall_Gate_Gate,1,,,,,,万门城墙（门之钥，换远古城墙）：石墙嵌一排封死的拱门、拱顶金钥石，城门拱顶一簇金色圆球（M-8 B-2）
+Wall,GateWalls,Prim/Meshes/Prim_Wall_Gate_Straight;Prim/Meshes/Prim_Wall_Gate_Gate,1,,,,,,万门城墙（犹格·索托斯，换远古城墙）：石墙嵌一排封死的拱门、拱顶金钥石，城门拱顶一簇金色圆球（M-8 B-2）
 Wall,ClassicalWalls,Prim/Meshes/Prim_Wall_Classical_Straight;Prim/Meshes/Prim_Wall_Classical_Gate,1,,,,AncientWalls;GateWalls,,古典城墙：方石错缝墙身带城垛，格角圆塔、每段中间一座方塔；城门两座方门楼夹拱门，门楼挂文明色幡（M-8 B-3）
 Building,Palace,Prim/Meshes/Prim_Bld_Palace,1,0,38,180,,,王座大厅：迈锡尼 megaron，石台基上的大厅、四柱门廊、茅草两坡顶，屋脊与门前两面幡是文明色（M-8 B-2）
 Building,Monument,Prim/Meshes/Prim_Bld_Monument,1,-40,-30,180,,,旧日方尖碑：卡纳克式的细高立石，根部一圈小石（M-8 B-2）
@@ -26,14 +26,14 @@ Building,Grove,Prim/Meshes/Prim_Bld_Grove,1,0,0,180,,,古树林：三棵大古�
 Building,ForestRetreat,Prim/Meshes/Prim_Bld_Grove,1,0,0,180,,,林中隐所：先借长老之树的模型（第一版落地 L5a-9，以后换）
 Building,ElderHall,Prim/Meshes/Prim_Bld_ElderHall,1,0,30,180,,,长老会堂：普韦布洛 kiva 式半地穴圆形会堂，顶上斜出梯子（M-8 B-2）
 Building,KingsTent,Prim/Meshes/Prim_Bld_KingsTent,1,0,30,180,,,王者大帐：斯基泰式毡墙大圆帐，帐顶与门篷文明色（M-8 B-2）
-Building,TideBaths,Prim/Meshes/Prim_Bld_TideBaths,1,38,-28,180,,,潮汐浴场（潮汐，换家宅）：石砌浅水池 + 海蚀拱、贝壳（M-8 B-2）
-Building,SerpentGranary,Prim/Meshes/Prim_Bld_SerpentGranary,1,38,-28,180,,,蛇巢粮仓（褪鳞，换家宅）：圆仓，一圈圈螺旋鳞片顶（M-8 B-2）
-Building,StoneEye,Prim/Meshes/Prim_Bld_StoneEye,1,-40,-30,180,,,石瞳像（石瞳，换方尖碑）：一排三尊独眼石像（M-8 B-2）
-Building,EmberForge,Prim/Meshes/Prim_Bld_EmberForge,1,0,20,180,,,焚炉（余烬，换铁匠铺）：玄武岩炉塔，熔岩裂纹发光，炭黑地（M-8 B-2）
-Building,DreamHall,Prim/Meshes/Prim_Bld_DreamHall,1,0,0,180,,,梦殿（沉梦，换祭坛）：半沉、歪斜的殿，斜门，挂海藻（M-8 B-2）
-Building,SlumberGrove,Prim/Meshes/Prim_Bld_SlumberGrove,1,0,0,180,,,静眠林（久蛰，换古树林）：冻在冰柱里的三棵树，树根旁几个茧（M-8 B-2）
-Building,WindLodge,Prim/Meshes/Prim_Bld_WindLodge,1,-6,38,180,,,猎风营（步风，换战士长屋）：木桩高台上几顶帐篷，风幡、鸟羽（M-8 B-2）
-Building,YellowLibrary,Prim/Meshes/Prim_Bld_YellowLibrary,1,0,30,180,,,黄印书阁（黄印，换卷轴库）：卷轴库挂黄色帷幔，门楣面具（M-8 B-2）
+Building,TideBaths,Prim/Meshes/Prim_Bld_TideBaths,1,38,-28,180,,,达贡浴场（达贡，换家宅）：石砌浅水池 + 海蚀拱、贝壳（M-8 B-2）
+Building,SerpentGranary,Prim/Meshes/Prim_Bld_SerpentGranary,1,38,-28,180,,,蛇巢粮仓（伊格，换家宅）：圆仓，一圈圈螺旋鳞片顶（M-8 B-2）
+Building,StoneEye,Prim/Meshes/Prim_Bld_StoneEye,1,-40,-30,180,,,格赫罗斯像（格赫罗斯，换方尖碑）：一排三尊独眼石像（M-8 B-2）
+Building,EmberForge,Prim/Meshes/Prim_Bld_EmberForge,1,0,20,180,,,焚炉（克图格亚，换铁匠铺）：玄武岩炉塔，熔岩裂纹发光，炭黑地（M-8 B-2）
+Building,DreamHall,Prim/Meshes/Prim_Bld_DreamHall,1,0,0,180,,,梦殿（克苏鲁，换祭坛）：半沉、歪斜的殿，斜门，挂海藻（M-8 B-2）
+Building,SlumberGrove,Prim/Meshes/Prim_Bld_SlumberGrove,1,0,0,180,,,静眠林（撒托古亚，换古树林）：冻在冰柱里的三棵树，树根旁几个茧（M-8 B-2）
+Building,WindLodge,Prim/Meshes/Prim_Bld_WindLodge,1,-6,38,180,,,猎风营（伊塔库亚，换战士长屋）：木桩高台上几顶帐篷，风幡、鸟羽（M-8 B-2）
+Building,YellowLibrary,Prim/Meshes/Prim_Bld_YellowLibrary,1,0,30,180,,,哈斯塔书阁（哈斯塔，换卷轴库）：卷轴库挂黄色帷幔，门楣面具（M-8 B-2）
 Building,GrandTemple,Prim/Meshes/Prim_Bld_GrandTemple,1,26,-28,180,,,大神殿：希腊围柱式神庙（帕特农），三级台基、6 × 5 石柱、红瓦两坡顶，前山花一块文明色饰板，门前小祭坛（M-8 B-3）
 Building,SageAcademy,Prim/Meshes/Prim_Bld_SageAcademy,1,0,-30,180,,,贤者学院：雅典式长柱廊（stoa），廊后书室；廊前半圆石座（exedra）与胸像（M-8 B-3）
 Building,KnightsHall,Prim/Meshes/Prim_Bld_KnightsHall,1,34,-26,180,,,骑士团驻所：罗马军营指挥部（principia），石院、后正厅、左翼马厩两匹马、右翼营房，门楼插文明色旗（M-8 B-3）
@@ -82,15 +82,15 @@ Improvement,Plantation,Prim/Meshes/Prim_Imp_Plantation,1,,,,,,园圃：罗马「
 Improvement,LumberMill,Prim/Meshes/Prim_Imp_LumberMill,1,,,,,,伐木营地：锯木台 + 框锯、木料堆、树桩、工棚（M-8 B-4）
 Improvement,FishingBoats,Prim/Meshes/Prim_Imp_FishingBoats,1,,,,,,渔村：摆在水面上；渔船、网、鱼梁、高脚平台上的晾鱼架（M-8 B-4）
 Improvement,OilWell,Prim/Meshes/Prim_Imp_OilWell,1,,,,,,油井：木钻塔、蒸汽机房、油桶（R-5）
-Improvement,NomadTents,Prim/Meshes/Prim_Imp_NomadTents,1,,,,,,游牧帐（门之钥）：毡帐、畜群、孤立的石拱门顶金球（M-8 B-4）
-Improvement,TideFishery,Prim/Meshes/Prim_Imp_TideFishery,1,,,,,,祭潮渔场（潮汐）：摆在水面上；渔船、海蚀拱挂贝壳串、珊瑚（M-8 B-4）
-Improvement,BurnField,Prim/Meshes/Prim_Imp_BurnField,1,,,,,,火耕田（余烬）：炭黑灰土、冒余火的树桩、熔岩裂纹（M-8 B-4）
-Improvement,WatchQuarry,Prim/Meshes/Prim_Imp_WatchQuarry,1,,,,,,哨石场（石瞳）：采石场 + 四面刻眼的方尖柱（M-8 B-4）
-Improvement,SerpentDen,Prim/Meshes/Prim_Imp_SerpentDen,1,,,,,,蛇窟（褪鳞）：乱石堆、螺旋洞口、石蛇、晾蛇蜕（M-8 B-4）
-Improvement,DreamGarden,Prim/Meshes/Prim_Imp_DreamGarden,1,,,,,,梦花园（沉梦）：往一边歪的藤架、紫花、垂藤、歪门框（M-8 B-4）
-Improvement,FrostMine,Prim/Meshes/Prim_Imp_FrostMine,1,,,,,,冻土矿（久蛰）：冰井口、蜂巢状冰穴室、冻着的茧（M-8 B-4）
-Improvement,HunterCamp,Prim/Meshes/Prim_Imp_HunterCamp,1,,,,,,猎营（步风）：高台小帐、带鸟羽的风幡（M-8 B-4）
-Improvement,YellowFlowerField,Prim/Meshes/Prim_Imp_YellowFlowerField,1,,,,,,黄花田（黄印）：黄花垄、戴白面具披黄布的稻草人（M-8 B-4）
+Improvement,NomadTents,Prim/Meshes/Prim_Imp_NomadTents,1,,,,,,游牧帐（犹格·索托斯）：毡帐、畜群、孤立的石拱门顶金球（M-8 B-4）
+Improvement,TideFishery,Prim/Meshes/Prim_Imp_TideFishery,1,,,,,,祭潮渔场（达贡）：摆在水面上；渔船、海蚀拱挂贝壳串、珊瑚（M-8 B-4）
+Improvement,BurnField,Prim/Meshes/Prim_Imp_BurnField,1,,,,,,火耕田（克图格亚）：炭黑灰土、冒余火的树桩、熔岩裂纹（M-8 B-4）
+Improvement,WatchQuarry,Prim/Meshes/Prim_Imp_WatchQuarry,1,,,,,,哨石场（格赫罗斯）：采石场 + 四面刻眼的方尖柱（M-8 B-4）
+Improvement,SerpentDen,Prim/Meshes/Prim_Imp_SerpentDen,1,,,,,,蛇窟（伊格）：乱石堆、螺旋洞口、石蛇、晾蛇蜕（M-8 B-4）
+Improvement,DreamGarden,Prim/Meshes/Prim_Imp_DreamGarden,1,,,,,,梦花园（克苏鲁）：往一边歪的藤架、紫花、垂藤、歪门框（M-8 B-4）
+Improvement,FrostMine,Prim/Meshes/Prim_Imp_FrostMine,1,,,,,,冻土矿（撒托古亚）：冰井口、蜂巢状冰穴室、冻着的茧（M-8 B-4）
+Improvement,HunterCamp,Prim/Meshes/Prim_Imp_HunterCamp,1,,,,,,猎营（伊塔库亚）：高台小帐、带鸟羽的风幡（M-8 B-4）
+Improvement,YellowFlowerField,Prim/Meshes/Prim_Imp_YellowFlowerField,1,,,,,,黄花田（哈斯塔）：黄花垄、戴白面具披黄布的稻草人（M-8 B-4）
 Improvement,Outpost,Prim/Meshes/Prim_Imp_Outpost,1,,,,,,哨堡：方形木栅、角上木箭楼（R-5）
 State,Pillaged,Prim/Meshes/Prim_State_Pillaged,1,,,,,,被破坏的改良（不分种类）：踩倒的篱笆、翻倒的推车、烧焦的地（M-8 B-4）
 State,Building1,Prim/Meshes/Prim_State_Building1,1,,,,,,在建：进度不到 1/3（还没轮到的也是这一档）；标桩拉绳（M-8 B-4）

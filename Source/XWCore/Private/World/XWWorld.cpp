@@ -5,6 +5,7 @@
 #include "World/Domains.h"
 #include "World/Family.h"
 #include "World/Gaze.h"
+#include "World/GodSpecials.h"
 #include "World/Stances.h"
 #include "World/CombatStats.h"
 #include "World/BattleState.h"
@@ -620,7 +621,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//      `ReasonPool.Withdraw(InitialGodReason)` 从池子里划走一份理性 ——
 		//      ⭐⭐ **守恒当场就破**，而画面上只是“神谱里多了一位神”。
 		//
-		//   ⭐⭐ 2026-09-20 起途径表里**真的有** `Path.Yog` 了（门之钥），
+		//   ⭐⭐ 2026-09-20 起途径表里**真的有** `Path.Yog` 了（犹格·索托斯），
 		//      ⚠️⚠️ 所以这个挡现在是**唯一**挡住第二个犹格的东西，
 		//      ⭐ 并且它**每局都会真的走到** —— 不是一条预防性的死分支。
 		if (Pathway.Id == TEXT("Path.Yog"))
@@ -1489,9 +1490,11 @@ ECityPassResult FXWWorld::CanLeaveCity(FPersonHandle PersonHandle, int32 Preferr
 	// 出城站到城周围一格（ER-6-11d d3-0：市中心格不站人）；能站、地形能站的才行
 	const int32 Center = City->CenterTile;
 	const FMovementCostParams Move = GetMovementParamsFor(PersonHandle);
-	auto CanUse = [this, Center, PersonHandle, &Move](int32 Tile)
+	const int32 Reach = XWGodSpecials::GetGateReach(*this, CityHandle, Person->Civilization);   // 万门城墙：指定的格可以在两格内（L9b）
+	auto CanUse = [this, Center, PersonHandle, &Move, Reach](int32 Tile)
 	{
-		return GetGrid().IsValidIndex(Tile) && GetGrid().GetDistance(Center, Tile) == 1
+		const int32 Distance = GetGrid().IsValidIndex(Tile) ? GetGrid().GetDistance(Center, Tile) : 0;
+		return Distance >= 1 && Distance <= Reach
 			&& XWMovement::IsStandable(GetMap(), Tile, Move) && CanStandAt(PersonHandle, Tile);
 	};
 	int32 Tile = INDEX_NONE;
@@ -1569,7 +1572,7 @@ ECityPassResult FXWWorld::CanEnterCity(FPersonHandle PersonHandle, FCityHandle* 
 		for (FCityHandle H : Own)   // 注册表序：挨着好几座就进先登记的
 		{
 			const FCity* C = Cities.Find(H);
-			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= 1) { CityHandle = H; break; }
+			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= XWGodSpecials::GetGateReach(*this, H, Person->Civilization)) { CityHandle = H; break; }   // 万门城墙：两格内就能进（L9b）
 		}
 		// 挨着的是别人的城、城防已空：进城就是占城（ER-6-11d d3-d；商人、失控者不能占）
 		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !XWBattleState::IsNonCombatant(*this, PersonHandle))
@@ -1606,15 +1609,17 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 	}
 
 	const FCivilizationHandle Civ = Entities.FindPerson(PersonHandle)->Civilization;
+	const FCityHandle From = Entities.FindPerson(PersonHandle)->FromCity;
 	TakePersonOffMap(PersonHandle);
 	Cities.AddCitizen(CityHandle, PersonHandle, Entities);
+	if (!bCapture && From.IsSet() && From != CityHandle) { XWGodSpecials::OnLeftCity(*this, PersonHandle, From); }   // 在别的城落了户：蛇巢粮仓（L9b）
 	Effects.Remove([PersonHandle](const FEffectInstance& E) { return E.Owner == PersonHandle && E.Tags.Contains(FName(TEXT("Mark.FirstBattle"))); });   // 回城：第一场战斗标记去掉（4d-2）
 	RefreshKnowledge(Civ);
 	return ECityPassResult::Ok;
 }
 
 
-/** 各城的视野加成（效果骨架 `VisionRadius`：石瞳像，3d-7）；只记不为 0 的；Civ 不空时只算这个文明的城 */
+/** 各城的视野加成（效果骨架 `VisionRadius`：格赫罗斯像，3d-7）；只记不为 0 的；Civ 不空时只算这个文明的城 */
 static TMap<FCityHandle, int32> GatherCitySight(const FXWWorld& World, FCivilizationHandle Civ = FCivilizationHandle())
 {
 	TMap<FCityHandle, int32> Out;
@@ -2392,6 +2397,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	XWClamor::TickClamor(*this);
 	XWDisasters::TickTurn(*this);   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
+	XWGodSpecials::TickTurn(*this);   // 神的特色：焚炉烧改良、祭潮渔场交战加信仰、静眠林静养、格赫罗斯像吓敌人（第一版落地 L9b）
 
 	// ⭐⭐ 外神逼近（M6.6）——
 	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。
@@ -2439,6 +2445,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWOffices::TickYear(*this);         // 政体职位：储君与禅让、三级补满（5g）
 		XWFactions::TickYear(*this);        // 派系：谁入、头领、空了的散（L3d-5；职位之后）
 		XWDoctrineSites::TickYear(*this);   // 教义场所：建筑、改良引导城里信国教主神的人（5j）
+		XWGodSpecials::TickYear(*this);     // 神的特色：恐惧、绝望、信仰度、迁走的人的认同（第一版落地 L9b）
 		XWLoyalty::TickYearPacify(*this);   // 攻下的城：怀柔、教化在管的结算（5k）
 		XWRevenue::TickYear(*this);         // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
 		XWMemorials::TickYear(*this);       // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）

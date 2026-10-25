@@ -137,4 +137,18 @@ namespace XWImprove
 
 	/** 修复投满：这一格还归本城、改良还是已破坏就恢复；否则作废（生产力不退）。@return 修好了没有 */
 	XWCORE_API bool OnRepairFinished(FXWWorld& World, FCityHandle City, const FProductionItem& Item);
+
+	/**
+	 * 别的模块挂进来的两处（神的特色 L9b 登记，改良不回头调它）：改良刚建成（`SetImprovement` 之后）；
+	 * 国境外的这一格能不能建这种改良（不在本国领土时问；没登记 = 不能）
+	 */
+	using FBuiltHook = void (*)(FXWWorld& World, FCivilizationHandle Civ, int32 Tile, FName ImprovementId);
+	using FOutsideCheck = bool (*)(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, FName ImprovementId);
+	XWCORE_API void SetHooks(FBuiltHook OnBuilt, FOutsideCheck CanBuildOutside);
 }
+
+/** 在 .cpp 里用：`static FXWImprovementHooksRegistrar GHooks(&OnBuilt, &CanBuildOutside);` */
+struct XWCORE_API FXWImprovementHooksRegistrar
+{
+	FXWImprovementHooksRegistrar(XWImprove::FBuiltHook OnBuilt, XWImprove::FOutsideCheck CanBuildOutside) { XWImprove::SetHooks(OnBuilt, CanBuildOutside); }
+};

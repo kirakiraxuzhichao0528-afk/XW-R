@@ -8,18 +8,19 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Obedience](../2-Systems/COURT/听令.md) | COURT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md) | — |  |
 | [BASE.Weights](../2-Systems/COURT/权重与方针表.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
-| [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 重做 | [UI.GameUI](UI/局内界面.md)、[UI.TopBar](UI/顶栏.md) | — |  |
-| [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 重做 | [UI.TopBar](UI/顶栏.md) | — |  |
+| [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 保留 | [UI.GameUI](UI/局内界面.md)、[UI.TopBar](UI/顶栏.md) | — |  |
+| [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [DRIVE.PlayerEvents](../2-Systems/COURT/玩家事件.md) | COURT | 部分 | 重做 | [UI.GameUI](UI/局内界面.md)、[UI.NotifyBar](UI/通知栏.md) | — |  |
-| [LAND.Government](../2-Systems/COURT/政体.md) | COURT | 部分 | 重做 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
+| [LAND.Government](../2-Systems/COURT/政体.md) | COURT | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [LAND.Governor](../2-Systems/COURT/王与城主.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Chronicle](../2-Systems/STORY/编年史与世界事件.md) | STORY | 在跑 | 保留 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.NotifyBar](UI/通知栏.md) | — |  |
-| [BASE.Story](../2-Systems/STORY/剧情引擎.md) | STORY | 在跑 | 重做 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.StoryView](UI/剧情界面.md) | — |  |
+| [BASE.Chronicle](../2-Systems/STORY/编年史与世界事件.md) | STORY | 在跑 | 保留 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.NotifyBar](UI/通知栏.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
+| [BASE.Story](../2-Systems/STORY/剧情引擎.md) | STORY | 在跑 | 保留 | [UI.GameOver](UI/失败画面.md)、[UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.StoryView](UI/剧情界面.md) | — |  |
 | [BASE.Items](../2-Systems/ECON/道具.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Adjacency](../2-Systems/ECON/区域相邻加成.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.City](../2-Systems/ECON/城市.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md) | [ART.MapModels](Visual/地图模型.md) |  |
 | [LAND.CityGrowth](../2-Systems/ECON/城市成长与领土.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.Districts](../2-Systems/ECON/区域与建筑.md) | ECON | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
+| [LAND.Districts](../2-Systems/ECON/区域与建筑.md) | ECON | 在跑 | 重做 | [UI.NotifyBar](UI/通知栏.md) | [ART.MapModels](Visual/地图模型.md) |  |
+| [LAND.GodSpecials](../2-Systems/ECON/神的特色.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/ECON/改良.md) | ECON | 在跑 | 保留 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Posts](../2-Systems/ECON/建筑岗位.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Production](../2-Systems/ECON/生产.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
@@ -30,16 +31,14 @@
 | [LAND.Yields](../2-Systems/ECON/产出.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md) | — |  |
 | [AGENT.Appeasement](../2-Systems/GROWTH/安抚物.md) | GROWTH | 在跑 | 保留 | — | — | 没有界面展示 |
 | [AGENT.Equipment](../2-Systems/GROWTH/装备与打造.md) | GROWTH | 在跑 | 保留 | [UI.CraftPanel](UI/打造弹窗.md) | — |  |
-| [AGENT.Exploration](../2-Systems/GROWTH/探索.md) | GROWTH | 未做 | 重做 | — | — |  |
+| [AGENT.Exploration](../2-Systems/GROWTH/探索.md) | GROWTH | 在跑 | 保留 | [UI.TrialPanel](UI/闯关弹窗.md) | — |  |
 | [AGENT.Sequence](../2-Systems/GROWTH/序列与晋升.md) | GROWTH | 在跑 | 保留 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
-| [AGENT.Treasure](../2-Systems/GROWTH/挖宝.md) | GROWTH | 在跑 | 删除 | — | — | 没有界面展示 |
-| [AGENT.Trials](../2-Systems/GROWTH/神迹闯关.md) | GROWTH | 在跑 | 删除 | [UI.TrialPanel](UI/闯关弹窗.md) | — | 系统要删，界面要连带改 |
-| [BASE.Era](../2-Systems/GROWTH/时代.md) | GROWTH | 部分 | 保留 | — | — |  |
-| [LAND.Progress](../2-Systems/GROWTH/星位图.md) | GROWTH | 在跑 | 重做 | [UI.StarChart](UI/星位图.md) | — |  |
+| [BASE.Era](../2-Systems/GROWTH/时代.md) | GROWTH | 部分 | 保留 | [UI.NoticeCard](UI/布告.md)、[UI.TopBar](UI/顶栏.md) | — |  |
+| [LAND.Progress](../2-Systems/GROWTH/星位图.md) | GROWTH | 在跑 | 保留 | [UI.StarChart](UI/星位图.md) | — |  |
 | [OUTER.Pathways](../2-Systems/GROWTH/途径.md) | GROWTH | 在跑 | 保留 | — | — | 没有界面展示 |
 | [OUTER.Skills](../2-Systems/GROWTH/术式.md) | GROWTH | 在跑 | 保留 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
 | [BASE.Bonds](../2-Systems/SOCIETY/人际.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
-| [BASE.Experience](../2-Systems/SOCIETY/经历.md) | SOCIETY | 在跑 | 保留 | — | — | 没有界面展示 |
+| [BASE.Experience](../2-Systems/SOCIETY/经历.md) | SOCIETY | 在跑 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Kin](../2-Systems/SOCIETY/亲属.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Network](../2-Systems/SOCIETY/关系网络.md) | SOCIETY | 部分 | 保留 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Person](../2-Systems/SOCIETY/人.md) | SOCIETY | 在跑 | 保留 | [UI.Workshop](UI/工坊.md) | [ART.PaperDoll](Visual/角色纸娃娃.md) |  |
@@ -55,7 +54,7 @@
 | [BASE.Relations](../2-Systems/NATIONS/文明关系.md) | NATIONS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Vision](../2-Systems/NATIONS/视野与认知.md) | NATIONS | 在跑 | 保留 | [UI.ViewpointBar](UI/视角条.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.Diplomacy](../2-Systems/NATIONS/外交.md) | NATIONS | 在跑 | 保留 | [UI.DealTable](UI/谈判桌.md)、[UI.DiploPanel](UI/外交面板.md) | — |  |
-| [LAND.Monsters](../2-Systems/NATIONS/怪物.md) | NATIONS | 在跑 | 重做 | — | — | 没有界面展示 |
+| [LAND.Monsters](../2-Systems/NATIONS/怪物.md) | NATIONS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Landmarks](../2-Systems/GODS/神迹.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [OUTER.Pantheon](../2-Systems/GODS/神谱与神的内容.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [YOG.CivBirth](../2-Systems/GODS/文明诞生.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |

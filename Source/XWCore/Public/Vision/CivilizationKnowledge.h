@@ -197,3 +197,19 @@ public:
 private:
 	TMap<FCivilizationHandle, FCivilizationKnowledge> Knowledge;
 };
+
+/**
+ * 格的视野来源（第一版落地 L9b，哨石场）：本国城领土里的这一格给多少视野（按站在那格的人算，基础视野 + 它；没有 = 0）。
+ * 改良那边登记，视野不回头调改良
+ */
+namespace XWVision
+{
+	using FTileSightFn = int32 (*)(const FTile& Tile);
+	XWCORE_API void SetTileSight(FTileSightFn Fn);
+}
+
+/** 在 .cpp 里用：`static FXWTileSightRegistrar GSight(&TileSight);` */
+struct XWCORE_API FXWTileSightRegistrar
+{
+	explicit FXWTileSightRegistrar(XWVision::FTileSightFn Fn) { XWVision::SetTileSight(Fn); }
+};

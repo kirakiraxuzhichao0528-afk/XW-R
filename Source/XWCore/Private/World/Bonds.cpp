@@ -13,6 +13,7 @@
 #include "Core/XWText.h"
 #include "Entity/Personality.h"
 #include "World/Chronicle.h"
+#include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/Relations.h"
 #include "World/WorldEvents.h"
@@ -902,7 +903,10 @@ namespace
 					const FDistrictHandle* WB = WorkAt.Find(B);
 					const bool bWork = WA && WB && *WA == *WB;
 					const bool bHome = SameHome(World, A, B);
-					const float Times = 1.0f + (bWork ? P.TogetherWorkBonus : 0.0f) + (bHome ? P.TogetherHomeBonus : 0.0f);
+					// 达贡浴场（L9b）：城里两个都没结婚的人，好感涨得快
+					const bool bUnwed = Affinity > 0.0f && !XWKin::GetSpouse(World, A).IsSet() && !XWKin::GetSpouse(World, B).IsSet();
+					const float Unwed = bUnwed ? XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("UnwedTogetherPct")).Percent / 100.0f : 0.0f;
+					const float Times = 1.0f + (bWork ? P.TogetherWorkBonus : 0.0f) + (bHome ? P.TogetherHomeBonus : 0.0f) + Unwed;
 					const float Cap = bWork || bHome ? P.TogetherCloseCap : P.TogetherCap;
 					const float Social = FMath::Abs(Affinity) * XWPersonality::GetTrait(PA->Personality, EPersonalityTrait::Sociability) * Times;
 					const float Now = XWNetwork::Get(World, FNetNode::Of(A), Kind, FNetNode::Of(B));
