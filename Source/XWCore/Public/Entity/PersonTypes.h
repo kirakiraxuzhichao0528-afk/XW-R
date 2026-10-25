@@ -245,6 +245,13 @@ struct FPerson
 	float BoundReason = 10.0f;
 
 	/**
+	 * 神性上限（第一版落地 L5a-3，用户定）：两层里慢的那层。靠凝聚慢慢往上提（修行、侍奉、神的恩赐），
+	 * 最高到这一阶的凝聚天花板与理性容量取小（`GetCondenseLimit`）；当前神性（`BoundReason`）在它以下靠征兵快速回补。
+	 * 出生 = 出生时掷的神性（登记进注册表时补上，`FEntityRegistry::AddPerson`）。战斗的血量上限读它
+	 */
+	float DivinityCap = 0.0f;
+
+	/**
 	 * 🗑️ 待删（2026-09-19 重构）——
 	 * ⚠️ 旧含义是「从犹格占用的总理性 = 当前持有 + 已绑定」。
 	 * ⭐ 新模型下这个数就是 `ReasonCapacity`，这个函数没有存在的必要。
@@ -255,7 +262,8 @@ struct FPerson
 	 * ⭐⭐ 他现在**最多能持有多少神性** —— ⚠️ **两道闸取小**。
 	 *
 	 * ```
-	 * 阶梯    GetDivinityCeilingForRank(Rank)   ⭐ 「不晋升就没法再持有」（用户定）
+	 * 第一版落地 L5a-3 起只剩 `DivinityCap`（凝聚出来的上限），它自己不超过 GetCondenseLimit（天花板与理性取小）；下面是旧的两道闸的说明
+	 * 阶梯    下一阶门槛（旧）
 	 * 天花板  ReasonCapacity                    ⭐ 出生时从犹格划走的那个盒子
 	 * ```
 	 *
@@ -270,8 +278,11 @@ struct FPerson
 	float GetDivinityCeiling() const
 	{
 		if (IsMonster()) { return MonsterMaxBlood; }   // 怪物没有理性容量，上限按物种表（d4-a）
-		return FMath::Min(GetDivinityCeilingForRank(Rank), ReasonCapacity);
+		return DivinityCap;   // 第一版落地 L5a-3：上限是凝聚出来的，不再等于下一阶门槛
 	}
+
+	/** 神性上限最多凝聚到哪：这一阶的凝聚天花板与理性容量取小（第一版落地 L5a-3） */
+	float GetCondenseLimit() const { return FMath::Min(GetCondenseCeiling(Rank), ReasonCapacity); }
 
 	/**
 	 * 此人体内承载的神性量。
@@ -805,6 +816,7 @@ struct FPerson
 		Ar << Person.MutationAffixes;
 		Ar << Person.Strain;             // 劳累、折寿（第一版落地 L3a-1）—— 142 → 143
 		Ar << Person.LifespanLost;
+		Ar << Person.DivinityCap;        // 神性上限（第一版落地 L5a-3）—— 147 → 148
 		return Ar;
 	}
 };

@@ -84,8 +84,7 @@ Enum.EAttribute.Endurance,耐久
 Enum.EAttribute.Intelligence,知力
 Enum.EAttribute.Strength,筋力
 Enum.EBarrierLiftReason.Default,不明な理由
-Enum.EBarrierLiftReason.FallbackEra,期限の時代が来た
-Enum.EBarrierLiftReason.FirstElderGod,最初の旧神が誕生した
+Enum.EBarrierLiftReason.FirstQuasiGod,最初の準神が誕生した
 Enum.EBarrierLiftReason.None,まだ立っている
 Enum.EBattleEvent.ActiveSkillFired,能動術式の発動後
 Enum.EBattleEvent.ActiveSkillRolled,能動術式の判定

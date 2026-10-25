@@ -9,6 +9,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "World/Chronicle.h"
+#include "World/DivinityFlow.h"
 #include "World/Interests.h"
 #include "World/Kin.h"
 #include "World/Modifiers.h"
@@ -501,6 +502,33 @@ void TickTurn(FXWWorld& World)
 		}
 	}
 	RefreshBoons(World);   // 每年淡忘让注视度掉下去的，这里收回恩赐
+}
+
+void TickGifts(FXWWorld& World)
+{
+	const float Gift = XWDivinityFlow::GetParams().GazeGiftPerYear;
+	if (Gift <= 0.0f) { return; }
+	const FGazeParams& Params = GazeParams();
+	TArray<FGodHandle> Gods;
+	World.GetGods().GetAllGods(Gods);
+	TArray<FPersonHandle> People;
+	World.GetEntities().GetAllPeople(People);
+	for (FPersonHandle H : People)   // 注册表序：确定
+	{
+		for (FGodHandle G : Gods)
+		{
+			FGod* God = World.GetGods().Find(G);
+			FPerson* P = World.GetEntities().FindPerson(H);
+			if (!God || !God->IsAlive() || !P || P->IsMonster()) { continue; }
+			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(G), FNetNode::Of(H));
+			if (!Tie || !Tie->HasLabel(GazedKind) || Tie->Get(GazeKind) < Params.BoonLine) { continue; }
+			const float Room = P->GetCondenseLimit() - P->DivinityCap;
+			const float Given = FMath::Min3(Gift, FMath::Max(0.0f, Room), FMath::Max(0.0f, God->Divinity - 1.0f));
+			if (Given <= 0.0f) { continue; }
+			God->Divinity -= Given;
+			P->DivinityCap += Given;
+		}
+	}
 }
 
 void RefreshBoons(FXWWorld& World)

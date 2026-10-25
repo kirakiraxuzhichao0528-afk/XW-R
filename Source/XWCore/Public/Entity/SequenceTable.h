@@ -166,7 +166,11 @@ XWCORE_API float GetDivinityThreshold(ESequenceRank Rank);   // 序列表 Divini
  */
 inline constexpr float GetGodDivinityCeiling() { return 9000.0f; }
 
-XWCORE_API float GetDivinityCeilingForRank(ESequenceRank Rank);   // 神 = GetGodDivinityCeiling；准神 = 自己的门槛；其余 = 下一阶的门槛
+/**
+ * 凝聚的天花板（第一版落地 L5a-3，序列表 `CondenseCeiling`）：人的神性上限靠凝聚慢慢往上提，提到这里为止，同时不超过他的理性容量。
+ * 晋升门槛（`GetDivinityThreshold`）只管晋升，不再兼当上一阶的持有上限
+ */
+XWCORE_API float GetCondenseCeiling(ESequenceRank Rank);
 
 
 // ---------------------------------------------------------------------------

@@ -89,6 +89,8 @@
 #include "World/Policies.h"
 #include "World/Revenue.h"
 #include "World/CityPlans.h"
+#include "World/Gaze.h"
+#include "World/OuterGods.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -447,6 +449,17 @@ namespace XWScenario
 				const float Delta = (float)Capacity - P.ReasonCapacity;
 				if (Delta > 0.0f) { P.ReasonCapacity += Run.World.GetReasonPool().Withdraw(Delta); }
 				else if (Delta < 0.0f) { Run.World.GetReasonPool().Deposit(-Delta); P.ReasonCapacity += Delta; }
+			}
+			// 神性上限（第一版落地 L5a-3）：写了 Cap 照写的（不低于当前神性）；不写 = 照旧的算法（下一阶门槛与理性取小，准神以上按准神门槛），
+			// 当前神性高于它的照旧在第一次读血量时压回上限——这样 L5a 以前写的场景（血线、神性比例）不用逐个改
+			{
+				double Cap = 0.0;
+				if (O.TryGetNumberField(TEXT("Cap"), Cap)) { P.DivinityCap = (float)FMath::Max(Cap, Divinity); }
+				else
+				{
+					const ESequenceRank Next = P.Rank >= ESequenceRank::QuasiGod ? ESequenceRank::QuasiGod : (ESequenceRank)((int32)P.Rank + 1);
+					P.DivinityCap = FMath::Min(GetDivinityThreshold(Next), P.ReasonCapacity);
+				}
 			}
 			const TSharedPtr<FJsonObject>* Gear = nullptr;   // 装备加值缓存直接写（{"智力":5}）
 			if (O.TryGetObjectField(TEXT("EquipBonus"), Gear))
@@ -1802,6 +1815,75 @@ namespace XWScenario
 		return false;
 	}
 
+	/** 理性之树与神性（第一版落地 L5a：凝聚、神的神性、征兵按比例、人死理性去主信的神）的几步 */
+	bool RunDivinityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		auto GodHandleOf = [&Run, &S]() -> FGodHandle
+		{
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* FC = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+			return FC ? FC->PrimaryGod : FGodHandle();
+		};
+		auto GodOf = [&Run, &GodHandleOf]() -> FGod* { return Run.World.GetGods().Find(GodHandleOf()); };
+		auto Compare = [&Run, &S, Index](const TCHAR* Name, float Got)
+		{
+			double V = 0.0;
+			if (S.TryGetNumberField(Name, V) && FMath::Abs(Got - (float)V) > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.3f, got %.3f"), Name, V, Got)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtLeast"), V) && Got < (float)V - 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f below %.3f"), Name, Got, V)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtMost"), V) && Got > (float)V + 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f above %.3f"), Name, Got, V)); }
+		};
+		if (Do == TEXT("Condense")) { XWSequence::TickCondense(Run.World); return true; }   // 凝聚一回合
+		if (Do == TEXT("GodTick")) { XWDivinityFlow::TickGods(Run.World); return true; }   // 神恢复一回合（神性 0 的标陨落）
+		if (Do == TEXT("Gifts")) { XWGaze::TickGifts(Run.World); return true; }            // 神的恩赐（每年那一次）
+		if (Do == TEXT("Recover")) { XWCombat::TickRecovery(Run.World); return true; }     // 征兵一回合（城里按比例、野外）
+		if (Do == TEXT("ReleaseFall")) { XWDivinityFlow::ReleaseOnFall(GodHandleOf(), Run.World); return true; }   // 神陨落收尾：理性回树、神性消散
+		if (Do == TEXT("SetGod"))
+		{
+			// {"Do":"SetGod","Civ":1,"Divinity":1000}
+			FGod* G = GodOf();
+			if (!G) { Run.Fail(Index, TEXT("no god")); return true; }
+			double V = 0.0;
+			if (S.TryGetNumberField(TEXT("Divinity"), V)) { G->Divinity = (float)V; }
+			return true;
+		}
+		if (Do == TEXT("SetCap") || Do == TEXT("SetDivinity"))
+		{
+			// {"Do":"SetCap","Who":"甲","Value":119.9}；{"Do":"SetDivinity","Who":"甲","Value":60}（当前神性，伤兵池清空）
+			FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
+			if (!P) { Run.Fail(Index, Who + TEXT(" is gone")); return true; }
+			const float V = (float)S.GetNumberField(TEXT("Value"));
+			if (Do == TEXT("SetCap")) { P->DivinityCap = V; } else { P->BoundReason = V; P->WoundedTroops = 0.0f; }
+			return true;
+		}
+		if (Check == TEXT("Cap"))
+		{
+			// {"Check":"Cap","Who":"甲","Is":52.5}（神性上限）
+			const FPerson* P = Run.Person(Who);
+			if (!P) { Run.Fail(Index, Who + TEXT(" is gone")); return true; }
+			Compare(TEXT("Is"), P->DivinityCap);
+			return true;
+		}
+		if (Check == TEXT("God"))
+		{
+			// {"Check":"God","Civ":1,"DivinityAtLeast":1000,"Reason":0,"ReasonAtLeast":300,"Fallen":true}
+			const FGod* G = GodOf();
+			if (!G) { Run.Fail(Index, TEXT("no god")); return true; }
+			Compare(TEXT("Divinity"), G->Divinity);
+			Compare(TEXT("Reason"), G->Reason);
+			bool bWant = false;
+			if (S.TryGetBoolField(TEXT("Fallen"), bWant) && (G->State == EGodState::Fallen) != bWant) { Run.Fail(Index, FString::Printf(TEXT("fallen expected %d"), bWant ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("Barrier"))
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Up"), bWant);
+			if (XWOuterGods::IsBarrierUp(Run.World) != bWant) { Run.Fail(Index, FString::Printf(TEXT("barrier up expected %d"), bWant ? 1 : 0)); }
+			return true;
+		}
+		return false;
+	}
+
 	/** 三级持有（第一版落地 L4：城库、上交、俸禄、截留与贪、建城规划）的几步 */
 	bool RunRevenueStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
@@ -2042,6 +2124,7 @@ namespace XWScenario
 		if (RunLedgerStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunCourtStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunRevenueStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunDivinityStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{
@@ -2668,11 +2751,6 @@ namespace XWScenario
 			FString Name;
 			if (S.TryGetStringField(TEXT("Mother"), Name)) { Run.People.Add(Name, Run.World.MonsterNests[N].Mother); }
 			if (S.TryGetStringField(TEXT("Scout"), Name)) { Run.People.Add(Name, Run.World.MonsterNests[N].Scout); }
-		}
-		else if (Do == TEXT("Scatter"))
-		{
-			// 在一格撒散落神性（d4-e）：{"Do":"Scatter","Tile":[列,行],"Amount":60}
-			XWDivinityFlow::Scatter(Run.World, TileAt(Run, S, TEXT("Tile")), (float)S.GetNumberField(TEXT("Amount")));
 		}
 		else if (Do == TEXT("SeedNests"))
 		{
@@ -3349,14 +3427,6 @@ namespace XWScenario
 			const float Have = FYieldTable::GetPlaceholder().ComputeTileYields(Run.World.GetMap(), TileAt(Run, S, TEXT("Tile"))).Get(Yield);
 			const float Want = (float)S.GetNumberField(TEXT("Is"));
 			if (!FMath::IsNearlyEqual(Have, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.2f, got %.2f"), *Name, Want, Have)); }
-		}
-		else if (Check == TEXT("Scattered"))
-		{
-			// 一格上散落的神性（d4-b / d4-e）：Tile + Is / AtLeast
-			const float Have = XWDivinityFlow::GetScatteredAt(Run.World, TileAt(Run, S, TEXT("Tile")));
-			double V = 0.0;
-			if (S.TryGetNumberField(TEXT("Is"), V) && !FMath::IsNearlyEqual(Have, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("scattered divinity expected %.2f, got %.2f"), V, Have)); }
-			if (S.TryGetNumberField(TEXT("AtLeast"), V) && Have < V - 0.01) { Run.Fail(Index, FString::Printf(TEXT("scattered divinity expected at least %.2f, got %.2f"), V, Have)); }
 		}
 		else if (Check == TEXT("Gain"))
 		{

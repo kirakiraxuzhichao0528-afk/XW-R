@@ -91,10 +91,6 @@ struct FMonsterParams
 	// 刷怪掷档的权重 4d-3 起在时代表（MonsterTierWeights）
 	/** 巢母的物种 Id */
 	FName MotherSpecies;
-	/** 融合体：散落神性在原地放满几回合（d4-e） */
-	int32 FusionTurns;
-	/** 融合体：那一格至少要有多少散落神性，少了不生（用户 2026-09-30 定 50） */
-	float FusionMinDivinity;
 };
 
 /** 一个巢穴（d4-d，进存档） */
@@ -194,13 +190,6 @@ namespace XWMonsters
 
 	/** 按出没地形掷一种怪（掷档 → 这档里能刷的随机一种；这档没有就降一档）；bScout = 只要一档；MaxTier = 最高掷到几档 */
 	XWCORE_API FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout, int32 MaxTier = 3);
-
-	/**
-	 * 血肉融合体（d4-e）：散落神性在原地放满 `FusionTurns` 回合、至少 `FusionMinDivinity`，这一格能站且空着 →
-	 * 生一只融合体（按地形挑一档 / 二档底子，名字首字换成「骸」），吃掉那一格的散落神性，血 = 吃掉的量。
-	 * @return 生了几只
-	 */
-	XWCORE_API int32 TickFusions(FXWWorld& World);
 
 	/** 在一格直接建巢穴（不查看不看得见、离城多远）：巢母站上去、旁边放一只斥候。失败返回 INDEX_NONE，成功返回巢穴下标 */
 	XWCORE_API int32 CreateNest(FXWWorld& World, int32 Tile);

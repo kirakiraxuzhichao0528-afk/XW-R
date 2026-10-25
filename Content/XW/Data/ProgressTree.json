@@ -1419,6 +1419,10 @@
 			],
 			"unlocks": [
 				{
+					"type": "Tag",
+					"id": "Unlock.SkyEye"
+				},
+				{
 					"type": "Wonder",
 					"id": "UlughBegObservatory"
 				}

@@ -58,6 +58,12 @@ namespace XWGaze
 	/** 重算每个人的恩赐（`FPerson::Boons`，只是缓存）：被这位神注视过、注视度 ≥ BoonLine 给四维恩赐，≥ Line 再给特色；读档后、每回合积累后调 */
 	XWCORE_API void RefreshBoons(FXWWorld& World);
 
+	/**
+	 * 每年：神的恩赐（第一版落地 L5a-3）。被这位神注视过、注视度 ≥ 恩赐线的人，神从自己身上给他神性上限 `GazeGiftPerYear`
+	 * （不超过他的凝聚上限；神的神性不够就给剩下的，留 1 点不让它因此陨落）
+	 */
+	XWCORE_API void TickGifts(FXWWorld& World);
+
 	/** 开发命令用：把这位神对他的注视度拉到线上并注视（照常付代价、发事件、记编年史）；已注视过返回 false */
 	XWCORE_API bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person);
 
