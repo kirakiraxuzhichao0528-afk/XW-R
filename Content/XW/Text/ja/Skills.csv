@@ -1792,7 +1792,7 @@ NeutralSkills.Skill.200981.Scaling,能力に依存しない
 NeutralSkills.Skill.200982.Name,恐怖の凝視
 NeutralSkills.Skill.200982.Target,敵 1 人
 NeutralSkills.Skill.200982.Chance,40%
-NeutralSkills.Skill.200982.Effect,策略攻撃 2 回 108%；50% で恐慌（恐怖 +30）、相手の士気が自身より低ければ確定
+NeutralSkills.Skill.200982.Effect,策略攻撃 2 回 108%；50% で恐慌（呪詛：毎ターン神性減少、ダメージ率 98%、1 ターン）、相手の士気が自身より低ければ確定
 NeutralSkills.Skill.200982.Scaling,知力
 NeutralSkills.Skill.200992.Name,怒涛の衝撃
 NeutralSkills.Skill.200992.Target,敵 2 人

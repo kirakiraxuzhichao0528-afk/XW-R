@@ -836,7 +836,9 @@ Pacts,PressureBackDownLegitimacy,3.0,施压：我方退让（撤回），名分 
 Pacts,PressureYieldRatio,0.8,施压：规则兜底的对象那一边实力 < 我这边 × 这个就照办（欠我债再 +0.2）
 Pacts,PressureSideMargin,10.0,施压：第三国对一边的关系值比对另一边高出这个才站过去（盟友直接站）
 Pacts,PowerPerCity,30.0,实力 = 本国活着的人的神性上限之和 + 每座城这么多
-Morale,BreakLine,15.0,战斗里的心气（第一版落地 L7b，数是占位）：心气 ≤ 这个判一次崩溃或振奋（每场仗每人最多一次）
+Pacts,PressureCounterGoldShare,0.2,反要求（2026-10-26 用户定补上，占位）：规则兜底的对象在提出那一段不照办，要发起方国库金币的这么多；发起方退让或求和时照付
+Pacts,PressureCounterMinGold,10.0,反要求至少这么多金币
+Morale,BreakLine,20.0,战斗里的心气（第一版落地 L7b，数是占位）：心气 ≤ 这个判一次崩溃或振奋（每场仗每人最多一次）
 Morale,InspireBase,25.0,振奋几率（百分数，用户定 2 丙）= 底数 + (本国对王的恩的平均 − 支点) × 每点，夹在上下限
 Morale,InspireGracePivot,20.0,见上：恩的支点
 Morale,InspirePerGrace,1.0,见上：恩每高一点振奋几率 + 多少

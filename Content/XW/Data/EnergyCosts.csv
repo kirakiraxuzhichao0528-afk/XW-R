@@ -89,3 +89,4 @@ IssueEdict,ExecuteCaptive,Admin,1
 IssueEdict,Imprison,Admin,1
 IssueEdict,Pillage,Military,1
 IssueEdict,Massacre,Military,1
+IssueEdict,PressureCounter,Diplomacy,1

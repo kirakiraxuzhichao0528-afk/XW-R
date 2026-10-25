@@ -1450,6 +1450,8 @@ Oracles.Adam.Child.Name,护一个孩子
 Oracles.Adam.Child.Words,求你护住{Target}，{Turns} 回合。
 Oracles.Adam.Spare.Name,别献他
 Oracles.Adam.Spare.Words,求你别献{Target}。
+Oracles.Adam.Echo.Name,海底的回声
+Oracles.Adam.Echo.Words,弟弟，替我听清海底的回声。去探那些古老的地方，带回 {Goal} 条线索，{Turns} 回合。
 Edicts.Sacrifice.Name,献祭
 Edicts.PursueOracle.Name,办神谕
 ErrandKinds.Oracle.Name,神谕
@@ -1483,9 +1485,8 @@ Edicts.Loan.Name,借贷
 Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,拉拢第三国
 Edicts.PressureYield.Name,退让
+Edicts.PressureCounter.Name,提反要求
 Oracles.Extra.Yog.Support.Name,扶持
-Oracles.Adam.Echo.Name,海底的回声
-Oracles.Adam.Echo.Words,弟弟，替我听清海底的回声。去探那些古老的地方，带回 {Goal} 条线索，{Turns} 回合。
 Oracles.Extra.Yog.Support.Words,我需要盟友，但不要太多。让{Target}吸收的理性涨到 {Goal}。
 Edicts.Shelter.Name,收留
 RelationKinds.ClanMember.Name,族人

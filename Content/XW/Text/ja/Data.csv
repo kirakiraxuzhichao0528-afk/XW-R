@@ -1432,6 +1432,7 @@ Edicts.Loan.Name,貸付
 Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,第三国の抱き込み
 Edicts.PressureYield.Name,譲歩
+Edicts.PressureCounter.Name,逆要求
 Oracles.Extra.Yog.Support.Name,扶持
 Oracles.Extra.Yog.Support.Words,盟友が要る、だが多すぎてはならぬ。{Target}が吸った理性を {Goal} にせよ。
 Edicts.Shelter.Name,受け入れ

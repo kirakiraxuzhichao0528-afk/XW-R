@@ -1061,6 +1061,10 @@
 				{
 					"type": "Edict",
 					"id": "PressureYield"
+				},
+				{
+					"type": "Edict",
+					"id": "PressureCounter"
 				}
 			]
 		},

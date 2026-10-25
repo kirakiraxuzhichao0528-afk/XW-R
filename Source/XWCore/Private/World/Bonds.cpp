@@ -1013,7 +1013,18 @@ namespace
 					const bool bHas = XWNetwork::HasLabel(World, S, Rule.Bond, T);
 					const bool bMet = RuleMet(World, Rule, S, T) && (!Rule.bSymmetric || RuleMet(World, Rule, T, S));
 					const bool bCleared = RuleCleared(World, Rule, S, T) || (Rule.bSymmetric && RuleCleared(World, Rule, T, S));
-					if (!bHas && bMet) { XWNetwork::SetLabel(World, S, Rule.Bond, T, true, TEXT("Bond")); }
+					if (!bHas && bMet)
+					{
+						XWNetwork::SetLabel(World, S, Rule.Bond, T, true, TEXT("Bond"));
+						if (Rule.Bond == TEXT("Lover"))   // 成了恋人（神谕「色欲」听它，2026-10-26）
+						{
+							FWorldEvent E;
+							E.Kind = EWorldEventKind::BecameLovers;
+							E.Person = S.AsPerson();
+							E.Other = T.AsPerson();
+							XWEvents::Note(World, MoveTemp(E));
+						}
+					}
 					else if (bHas && bCleared)
 					{
 						const bool bFallOut = Rule.Bond == TEXT("BestFriend");   // 挚友撤掉就是反目（L6）

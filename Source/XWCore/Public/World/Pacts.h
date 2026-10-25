@@ -85,6 +85,9 @@ struct FPactParams
 	float PressureSideMargin = 10.0f;
 	/** 实力：每个人的神性上限 × 1 + 每座城这么多 */
 	float PowerPerCity = 30.0f;
+	/** 反要求（2026-10-26 用户定补上）：规则兜底的对象在提出那一段不照办时，要发起方国库金币的这么多（至少 PressureCounterMinGold） */
+	float PressureCounterGoldShare = 0.2f;
+	float PressureCounterMinGold = 10.0f;
 };
 
 /** 施压的要求（用户定 3 丙：多一种「王位」） */
@@ -129,10 +132,16 @@ struct FPressurePlay
 	TArray<FCivilizationHandle> TargetSide;
 	/** 怎么了结的：Complied 照办 · Withdrew 我方退让 · Peace 议和 · Void 作废 */
 	FName Outcome;
+	/** 对方的反要求（提出那一段提，Num = 没有）：发起方退让、或打起来以后发起方求和时，发起方照付（2026-10-26 用户定补上） */
+	uint8 CounterDemand = (uint8)EPressureDemand::Num;
+	FCityHandle CounterCity;
+	float CounterAmount = 0.0f;
+	FName CounterPolicy;
 
 	friend FArchive& operator<<(FArchive& Ar, FPressurePlay& P)
 	{
 		Ar << P.Id << P.Initiator << P.Target << P.Demand << P.City << P.Amount << P.PolicyId << P.Stage << P.StageTurn << P.InitiatorSide << P.TargetSide << P.Outcome;
+		Ar << P.CounterDemand << P.CounterCity << P.CounterAmount << P.CounterPolicy;   // 反要求（L7a 待审 g14，2026-10-26）
 		return Ar;
 	}
 };

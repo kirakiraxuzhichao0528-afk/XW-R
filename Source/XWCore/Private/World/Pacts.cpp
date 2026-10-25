@@ -386,6 +386,7 @@ namespace
 			const bool bPair = (P.Initiator == Proposer && P.Target == Accepter) || (P.Initiator == Accepter && P.Target == Proposer);
 			if (!bPair) { continue; }
 			if (Proposer == P.Target) { ApplyDemand(World, P.Target, P.Initiator, P.Demand, P.City, P.Amount, P.PolicyId); }
+			else if (P.CounterDemand < (uint8)EPressureDemand::Num) { ApplyDemand(World, P.Initiator, P.Target, P.CounterDemand, P.CounterCity, P.CounterAmount, P.CounterPolicy); }   // 发起方求和：照付反要求
 			EndPlay(World, P, TEXT("Peace"));
 		}
 	}
@@ -465,6 +466,12 @@ namespace
 				EndPlay(World, Play, TEXT("Complied"));
 				continue;
 			}
+			if (Play.Stage == (uint8)EPressureStage::Proposed && bAITarget && Play.CounterDemand >= (uint8)EPressureDemand::Num)   // 规则兜底的对象不照办就提反要求：要发起方的钱
+			{
+				Play.CounterDemand = (uint8)EPressureDemand::Gold;
+				Play.CounterAmount = FMath::Max(P.PressureCounterMinGold, FMath::RoundToFloat(XWHoldings::Get(World, FHolder::Treasury(Play.Initiator), EYieldType::Gold) * P.PressureCounterGoldShare));
+				Note(World, Play.Initiator, Play.Target, TEXT("Pressure.Counter"), (int32)Play.CounterAmount);
+			}
 			if (Play.Stage == (uint8)EPressureStage::Gathering && bAITarget)   // 规则兜底的对象每回合拉一国
 			{
 				FCivilizationHandle Best;
@@ -511,7 +518,7 @@ namespace
 	const TSet<FName>& PactEdicts()
 	{
 		static const TSet<FName> S = { TEXT("Alliance"), TEXT("BreakAlliance"), TEXT("AidAlly"), TEXT("RefuseAlly"), TEXT("Vassalize"), TEXT("ReleaseVassal"), TEXT("MarriageAlliance"),
-			TEXT("MarketTrade"), TEXT("Embargo"), TEXT("Loan"), TEXT("Aid"), TEXT("Teach"), TEXT("Pressure"), TEXT("PressureRecruit"), TEXT("PressureYield") };
+			TEXT("MarketTrade"), TEXT("Embargo"), TEXT("Loan"), TEXT("Aid"), TEXT("Teach"), TEXT("Pressure"), TEXT("PressureRecruit"), TEXT("PressureYield"), TEXT("PressureCounter") };
 		return S;
 	}
 
@@ -723,6 +730,15 @@ FCommandResult Check(const FXWWorld& World, FName Id, const FXWCommand& C, FCivi
 		const FCivilizationHandle Other = Play->Initiator == Civ ? Play->Target : Play->Initiator;
 		return WillSide(World, T, Civ, Other) ? PactOk() : Refused(World, T);
 	}
+	if (Id == TEXT("PressureCounter"))   // 被施压的一方在提出那一段提反要求：TargetCiv = 发起方，Ids / TargetCity / Amount 同施压
+	{
+		const FPressurePlay* Play = FindActivePlay(World, Civ, T);
+		uint8 Demand = 0;
+		FName Policy;
+		if (!Play || Play->Target != Civ || Play->Stage != (uint8)EPressureStage::Proposed || Play->CounterDemand < (uint8)EPressureDemand::Num) { return Fail(TEXT("NoPlay"), TEXT("Command.PactNoPlay")); }
+		if (!ReadDemand(C, Demand, Policy) || Demand == (uint8)EPressureDemand::Throne || !DemandValid(World, Civ, T, Demand, C.TargetCity, C.Amount, Policy)) { return Fail(TEXT("BadDemand"), TEXT("Command.PactBadDemand")); }
+		return PactOk();
+	}
 	if (Id == TEXT("PressureYield"))
 	{
 		const FPressurePlay* Play = FindActivePlay(World, Civ, T);
@@ -842,13 +858,24 @@ int32 Execute(FXWWorld& World, FName Id, const FXWCommand& C, FCivilizationHandl
 	{
 		if (FPressurePlay* Play = FindPlayMutable(World, Civ, FCivilizationHandle())) { (Play->Initiator == Civ ? Play->InitiatorSide : Play->TargetSide).Add(T); }
 	}
+	else if (Id == TEXT("PressureCounter"))
+	{
+		if (FPressurePlay* Play = FindPlayMutable(World, Civ, T))
+		{
+			ReadDemand(C, Play->CounterDemand, Play->CounterPolicy);
+			Play->CounterCity = C.TargetCity;
+			Play->CounterAmount = C.Amount;
+			Note(World, Play->Initiator, Play->Target, TEXT("Pressure.Counter"), (int32)Play->CounterAmount);
+		}
+	}
 	else if (Id == TEXT("PressureYield"))
 	{
 		FPressurePlay* Play = FindPlayMutable(World, Civ, T);
 		if (!Play) { return 0; }
-		if (Play->Initiator == Civ)   // 我方退让：撤回，名分 −
+		if (Play->Initiator == Civ)   // 我方退让：撤回，名分 −；对方提过反要求就照付
 		{
 			XWAuthority::AddLegitimacy(World, Civ, -P.PressureBackDownLegitimacy, TEXT("PressureWithdrawn"));
+			if (Play->CounterDemand < (uint8)EPressureDemand::Num) { ApplyDemand(World, Play->Initiator, Play->Target, Play->CounterDemand, Play->CounterCity, Play->CounterAmount, Play->CounterPolicy); }
 			EndPlay(World, *Play, TEXT("Withdrew"));
 		}
 		else

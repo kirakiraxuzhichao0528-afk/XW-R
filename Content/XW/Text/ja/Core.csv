@@ -628,3 +628,4 @@ Command.RansomRefused,相手はこの身代金を払おうとしない
 Command.RecruitRefused,投降しない（自国への帰属意識が足りず、元の王にもまだ忠実）
 Command.AssassinTooMany,暗殺に連れて行けるのは隊員一人まで
 Command.OfferFled,捧げられることを拒み、逃げ出した
+Command.EdictNoExileCity,流刑先の都市がない（相手から離れた別の自国都市が要る）

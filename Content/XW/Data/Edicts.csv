@@ -84,6 +84,7 @@ Teach,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,,
 Pressure,Foreign,Intent,Play,,Civ,Yes,15,0,0,0,,,,
 PressureRecruit,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,,
 PressureYield,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,,
+PressureCounter,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,,
 # 战斗补充（第一版落地 L7b，数是占位）：囚的处置（Target = 关在本国的囚；赎回也能对别国关着的本国人下，我方出钱）、下狱（本国的人关进首都）、城破处置（TargetCity = 这一回合刚攻下的城，劫掠、屠城二选一，焚城照旧走指令「摧毁」）
 ReleaseCaptive,Foreign,Quick,Instant,,Person,No,0,0,0,0,,,,
 RansomCaptive,Foreign,Quick,Instant,,Person,No,0,0,0,0,,,,

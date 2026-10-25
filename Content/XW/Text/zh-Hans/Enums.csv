@@ -1118,3 +1118,4 @@ Enum.ECaptureResult.NotHostile,只能俘获敌人（本国的逃犯除外）
 Enum.ECaptureResult.NoCity,本国没有城可关
 Enum.ECaptureResult.NoAttacks,这回合出过手了
 Enum.EEffectVerb.AddTerror,恐惧
+Enum.EWorldEventKind.BecameLovers,成了恋人

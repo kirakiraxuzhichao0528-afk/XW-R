@@ -115,6 +115,7 @@ enum class EWorldEventKind : uint8
 	CaptiveFreed,       // 放出来：Person，City 原来关在哪，Id 缘由（Released / Ransomed / Recruited / CityRetaken；L7b）
 	FledSacrifice,      // 被献的人逃了：Person，Id 空 = 刚逃 / Escaped = 出了国境脱籍（L7b）
 	CitySacked,         // 城破处置：Person 攻下城的人，City，Civ 攻方，Id Pillage 劫掠 / Massacre 屠城（L7b）
+	BecameLovers,       // 成了恋人：Person 与 Other（神谕「色欲」听它，L6 待审 f1，2026-10-26）
 	FactionBacklash,    // 派系反扑：Civ，Person 头领，Count 派系组织 Id，Amount 实力，Id Throne = 拥立派系（L7b 刺杀主角听它）
 
 	Num

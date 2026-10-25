@@ -1017,3 +1017,4 @@ Enum.ECaptureResult.NotHostile,捕縛できるのは敵のみ（自国の逃亡�
 Enum.ECaptureResult.NoCity,収容できる自国の都市がない
 Enum.ECaptureResult.NoAttacks,このターンはすでに行動した
 Enum.EEffectVerb.AddTerror,恐怖
+Enum.EWorldEventKind.BecameLovers,恋人になる

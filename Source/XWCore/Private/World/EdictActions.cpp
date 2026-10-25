@@ -109,6 +109,27 @@ namespace
 	/** 对两个人下的敕令（成全与拆散，第一版落地 L6）：Target 是一个，People[0] 是另一个 */
 	bool IsPairEdict(FName Id) { return Id == TEXT("PermitMarriage") || Id == TEXT("ForbidMarriage") || Id == TEXT("Separate"); }
 
+	/** 拆散的流放地（2026-10-26 用户定：拆散改成流放或贬斥其中一方）：本国离另一方最远的城（不是他现在住的、也不是另一方住的） */
+	FCityHandle ExileCity(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Who, FPersonHandle Partner)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Partner);
+		const FCity* Near = World.GetCities().Find(World.GetCities().GetCityOf(Partner));
+		const int32 From = Near ? Near->CenterTile : (P && P->IsOnMap() ? P->TileIndex : INDEX_NONE);
+		const FCityHandle Mine = World.GetCities().GetCityOf(Who), Theirs = World.GetCities().GetCityOf(Partner);
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		FCityHandle Best;
+		int32 BestD = -1;
+		for (FCityHandle H : Cities)
+		{
+			const FCity* C = World.GetCities().Find(H);
+			if (!C || H == Mine || H == Theirs) { continue; }
+			const int32 D = From == INDEX_NONE ? 0 : World.GetGrid().GetDistance(C->CenterTile, From);
+			if (D > BestD || (D == BestD && H < Best)) { BestD = D; Best = H; }
+		}
+		return Best;
+	}
+
 	/** 这道敕令的对象落在世界事件的哪几栏 */
 	void Subjects(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C, FPersonHandle& OutPerson, FPersonHandle& OutOther, FCivilizationHandle& OutCiv, FCityHandle& OutCity)
 	{
@@ -375,7 +396,12 @@ namespace
 				if (!XWFamily::CanMarry(World, C.Target, B, &Why, /*bIgnoreCustom*/ true)) { return FailText(TEXT("CannotMarry"), XWText::Str(*(FString(TEXT("Command.Marry")) + Why.ToString()))); }
 			}
 			if (Id == TEXT("ForbidMarriage") && XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("MarriageBanned"), FNetNode::Of(B))) { return Fail(TEXT("AlreadyBanned"), TEXT("Command.EdictAlreadyBanned")); }
-			if (Id == TEXT("Separate") && !bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
+			if (Id == TEXT("Separate"))   // 拆散：Slot 0 流放、1 贬斥对象（另一方不动）
+			{
+				if (!bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
+				if (C.Slot == 1 && !XWOffices::GetOffice(World, C.Target)) { return Fail(TEXT("NoOffice"), TEXT("Command.EdictNoOffice")); }
+				if (C.Slot != 1 && !ExileCity(World, Civ, C.Target, B).IsSet()) { return Fail(TEXT("NoExile"), TEXT("Command.EdictNoExileCity")); }
+			}
 		}
 		if (Id == TEXT("ReleaseHostage") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Hostage"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotHostage"), TEXT("Command.EdictNotHostage")); }   // 放了人质（L6）
 		if (XWPacts::Handles(Id)) { return XWPacts::Check(World, Id, C, Civ); }   // 外交的盟约（第一版落地 L7a）：对方的王当场按估价答
@@ -573,20 +599,16 @@ namespace
 		{
 			XWNetwork::SetLabel(World, FNetNode::Of(C.Target), TEXT("MarriageBanned"), FNetNode::Of(C.People[0]), true, TEXT("ForbidMarriage"));
 		}
-		else if (Id == TEXT("Separate"))   // 拆散（L6）：恋人（挚爱）去掉，爱慕压到恋人线以下；夫妻就离婚。先发办成（挚爱的怨恨要看身份还在不在）
+		else if (Id == TEXT("Separate"))   // 拆散（2026-10-26 用户定）：不拆身份，流放（Slot 0：迁到离另一方最远的本国城）或贬斥（Slot 1：撤职位）对象；两人照常怨恨王（挚爱更恨，走关系事件表）
 		{
 			const FPersonHandle B = C.People[0];
-			NoteDone(World, Def, C, 1);
-			const float Floor = XWParams::Get<FRomanceParams>().CrushLine - 10.0f;
-			for (const TPair<FPersonHandle, FPersonHandle>& Pair : { TPair<FPersonHandle, FPersonHandle>(C.Target, B), TPair<FPersonHandle, FPersonHandle>(B, C.Target) })
+			if (C.Slot == 1) { XWOffices::Dismiss(World, C.Target, TEXT("Separated")); Count = 2; }
+			else if (const FCityHandle Exile = ExileCity(World, Civ, C.Target, B); Exile.IsSet())
 			{
-				const float Love = XWNetwork::Get(World, FNetNode::Of(Pair.Key), TEXT("Love"), FNetNode::Of(Pair.Value));
-				if (Love > Floor) { XWNetwork::Add(World, FNetNode::Of(Pair.Key), TEXT("Love"), FNetNode::Of(Pair.Value), Floor - Love, TEXT("Separated"), FNetNode::Of(King)); }
+				if (const FPerson* Exiled = World.GetEntities().FindPerson(C.Target); Exiled && Exiled->IsOnMap()) { World.TakePersonOffMap(C.Target); }
+				World.GetCities().AddCitizen(Exile, C.Target, World.GetEntities());
+				World.PersonJobs.Remove(C.Target);
 			}
-			XWNetwork::SetLabel(World, FNetNode::Of(C.Target), TEXT("Lover"), FNetNode::Of(B), false, TEXT("Separated"), FNetNode::Of(King));
-			XWNetwork::SetLabel(World, FNetNode::Of(C.Target), TEXT("Soulmate"), FNetNode::Of(B), false, TEXT("Separated"), FNetNode::Of(King));
-			if (XWKin::GetSpouse(World, C.Target) == B) { XWKin::Divorce(World, C.Target, TEXT("Separated")); }
-			return;
 		}
 		else if (Id == TEXT("ReleaseHostage"))   // 放了人质（L6）：意愿那一项没了，畏惧退回去
 		{

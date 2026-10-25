@@ -644,15 +644,16 @@ namespace
 		case EOracleKind::Dread: return CountTowardAtLeast(World, G.Target.AsPerson(), FearKind, 40.0f);
 		case EOracleKind::Transgression: return G.Seen.Num();
 		case EOracleKind::Support: { const FGod* Gd = World.GetGods().Find(G.Target.AsGod()); return Gd ? Gd->Reason : 0.0f; }
-		case EOracleKind::Obsession:   // 执念（L7b）：他暗恋着谁，或嫉妒到线
+		case EOracleKind::Obsession:   // 执念（L7b）：他暗恋着谁、嫉妒到线，或对谁的情欲到 60（L6-8）
 		{
+			constexpr float ObsessionLust = 60.0f;
 			const FPersonHandle T = G.Target.AsPerson();
 			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(T));
 			if (!Book) { return 0.0f; }
 			for (const FRelationTie& Tie : Book->Ties)
 			{
 				const FPersonHandle O = Tie.Target.AsPerson();
-				if (O.IsSet() && (XWRomance::HasCrush(World, T, O) || XWRomance::IsJealousEnough(World, T, O))) { return 1.0f; }
+				if (O.IsSet() && (XWRomance::HasCrush(World, T, O) || XWRomance::IsJealousEnough(World, T, O) || Tie.Get(TEXT("Lust")) >= ObsessionLust)) { return 1.0f; }   // 情欲到 60 也算（L6-8）
 			}
 			return 0.0f;
 		}
@@ -949,7 +950,7 @@ namespace
 				FGod* G = World.GetGods().Find(God);
 				const float Amount = P.DivinityPerTier * Task.Tier;
 				if (!G) { continue; }
-				if (!G->bIsPlayerGod) { G->Divinity -= Amount; World.Oracles.GivenDivinity.FindOrAdd(God) += Amount; }
+				if (!G->bIsPlayerGod) { G->Divinity -= Amount; World.Oracles.GivenDivinity.FindOrAdd(God) += Amount; UE_LOG(LogTemp, Log, TEXT("[DBG] drain reward %s %.1f left %.1f"), *G->Name, Amount, G->Divinity); }   // DEBUG-L5C
 				XWHoldings::Earn(World, Holder, EYieldType::Divinity, Amount, TEXT("Oracle"));
 				Task.RewardDivinity += Amount;
 				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(Amount)));
@@ -1326,6 +1327,7 @@ namespace
 			if (Aid <= 0.0f) { continue; }
 			P->BoundReason += Aid;
 			G->Divinity -= Aid;
+			UE_LOG(LogTemp, Log, TEXT("[DBG] drain aid %s %.1f left %.1f"), *G->Name, Aid, G->Divinity);   // DEBUG-L5C
 		}
 	}
 
@@ -1410,8 +1412,9 @@ namespace
 		case EWorldEventKind::Downed:   // 痛苦：目标倒下
 			ForEachActiveGoal(World, [&](FOracleSeat&, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Pain && G.Target.AsPerson() == Event.Person) { ++G.Count; } });
 			break;
-		case EWorldEventKind::Married:   // 色欲：结婚、露水情缘
+		case EWorldEventKind::Married:   // 色欲：结婚、露水情缘、成了恋人（L6-8）
 		case EWorldEventKind::Fling:
+		case EWorldEventKind::BecameLovers:
 			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Lust && (IsSeatPerson(World, S, Event.Person) || IsSeatPerson(World, S, Event.Other))) { ++G.Count; } });
 			break;
 		case EWorldEventKind::Divorced:   // 抛弃：离婚、反目、背誓

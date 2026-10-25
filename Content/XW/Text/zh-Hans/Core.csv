@@ -747,3 +747,4 @@ Command.RansomRefused,对方不肯出这笔赎金
 Command.RecruitRefused,他不肯降（对本国认同不够，对原来的王也还忠诚）
 Command.AssassinTooMany,刺杀只能带一个队员
 Command.OfferFled,他不肯被献，逃走了
+Command.EdictNoExileCity,本国没有能流放到的城（要离另一方远的另一座城）

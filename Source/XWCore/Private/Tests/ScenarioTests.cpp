@@ -2650,6 +2650,8 @@ namespace XWScenario
 		static const TCHAR* Stages[] = { TEXT("Proposed"), TEXT("Gathering"), TEXT("Countdown"), TEXT("War"), TEXT("Done") };
 		if (S.TryGetStringField(TEXT("Stage"), Text) && (!Last || Text != Stages[FMath::Min<int32>(Last->Stage, 4)])) { Run.Fail(Index, FString::Printf(TEXT("pressure stage expected %s, got %s"), *Text, Last ? Stages[FMath::Min<int32>(Last->Stage, 4)] : TEXT("none"))); }
 		if (S.TryGetStringField(TEXT("Outcome"), Text) && (!Last || FName(*Text) != Last->Outcome)) { Run.Fail(Index, FString::Printf(TEXT("pressure outcome expected %s, got %s"), *Text, Last ? *Last->Outcome.ToString() : TEXT("none"))); }
+		double Counter = 0.0;   // 反要求的数额（2026-10-26）
+		if (S.TryGetNumberField(TEXT("CounterAtLeast"), Counter) && (!Last || Last->CounterAmount < (float)Counter - 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("pressure counter %.1f below %.1f"), Last ? Last->CounterAmount : 0.0f, Counter)); }
 		double Cost = 0.0;
 		if (S.TryGetNumberField(TEXT("PeaceTermsCostAtLeast"), Cost) && XWPacts::GetPeaceTermsCost(Run.World, A, B) < (float)Cost - 0.01f) { Run.Fail(Index, FString::Printf(TEXT("peace terms cost %.1f below %.1f"), XWPacts::GetPeaceTermsCost(Run.World, A, B), Cost)); }
 		return true;

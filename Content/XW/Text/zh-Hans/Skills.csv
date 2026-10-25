@@ -1795,7 +1795,7 @@ NeutralSkills.Skill.200981.Scaling,不缩放
 NeutralSkills.Skill.200982.Name,恐惧凝视
 NeutralSkills.Skill.200982.Target,敌 1 个
 NeutralSkills.Skill.200982.Chance,40%
-NeutralSkills.Skill.200982.Effect,策略攻击 2 下 108%；50% 让他恐慌（恐惧 +30），目标心气比自己低则一定
+NeutralSkills.Skill.200982.Effect,策略攻击 2 下 108%；50% 让他恐慌（诅咒：每回合掉神性，伤害率 98%，1 回合），目标心气比自己低则一定
 NeutralSkills.Skill.200982.Scaling,智力
 NeutralSkills.Skill.200992.Name,怒涛冲击
 NeutralSkills.Skill.200992.Target,敌 2 个

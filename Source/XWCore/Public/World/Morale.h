@@ -33,7 +33,7 @@ struct FPerson;
 struct FMoraleParams
 {
 	/** 心气 ≤ 这个判一次 */
-	float BreakLine = 15.0f;
+	float BreakLine = 20.0f;
 	/** 振奋几率（百分数）= 底数 + (本国对王的恩的平均 − 支点) × 每点，夹在 [下限, 上限] */
 	float InspireBase = 25.0f;
 	float InspireGracePivot = 20.0f;

@@ -888,6 +888,8 @@ namespace
 		V.Field(TEXT("PressureYieldRatio"), P.PressureYieldRatio);
 		V.Field(TEXT("PressureSideMargin"), P.PressureSideMargin);
 		V.Field(TEXT("PowerPerCity"), P.PowerPerCity);
+		V.Field(TEXT("PressureCounterGoldShare"), P.PressureCounterGoldShare);
+		V.Field(TEXT("PressureCounterMinGold"), P.PressureCounterMinGold);
 	}
 
 	void Visit(FRomanceParams& P, FXWParamVisitor& V)   // 情爱与羁绊（第一版落地 L6）
