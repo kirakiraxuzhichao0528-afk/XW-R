@@ -59,7 +59,7 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Bonds](SOCIETY/人际.md) | 人际 | L3 |  | XWCore: World/Bonds | RelationEvents.csv<br>SocialRules.csv<br>BondRules.csv<br>TypeRelations.csv<br>TypeRelationKinds.csv<br>Params.csv#Bonds | 重做 | 部分 |
+| [BASE.Bonds](SOCIETY/人际.md) | 人际 | L3 |  | XWCore: World/Bonds<br>XWCore: World/Romance | MarriageCustoms.csv<br>RelationEvents.csv<br>SocialRules.csv<br>BondRules.csv<br>TypeRelations.csv<br>TypeRelationKinds.csv<br>Params.csv#Bonds<br>Params.csv#Romance | 重做 | 部分 |
 | [BASE.Experience](SOCIETY/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes | Experiences.csv<br>Params.csv#Experience | 保留 | 在跑 |
 | [BASE.Kin](SOCIETY/亲属.md) | 亲属 | L3 | BASE.Network | XWCore: World/Kin |  | 重做 | 部分 |
 | [BASE.Network](SOCIETY/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>RelationCounters.csv<br>Interests.csv<br>Params.csv#Network | 保留 | 部分 |
@@ -93,7 +93,7 @@
 | [YOG.CivBirth](GODS/文明诞生.md) | 文明诞生 | L3 |  | XWCore: World/CivilizationBirth | Params.csv#CivBirth | 重做 | 在跑 |
 | [YOG.Clamor](GODS/响动.md) | 响动 | L3 |  | XWCore: World/Clamor |  | 重做 | 在跑 |
 | [YOG.DivineState](GODS/神的状态.md) | 神的状态 | L3 | YOG.Gods | XWCore: World/DivineState |  | 重做 | 在跑 |
-| [YOG.Divinity](GODS/神性流动.md) | 神性流动 | L2 |  | XWCore: World/DivinityFlow |  | 保留 | 在跑 |
+| [YOG.Divinity](GODS/神性流动.md) | 神性流动 | L2 |  | XWCore: World/DivinityFlow | Params.csv#DivinityFlow | 保留 | 在跑 |
 | [YOG.DoctrineSites](GODS/教义场所.md) | 教义场所 | L3 | YOG.Religion | XWCore: World/DoctrineSites | Params.csv#Church | 保留 | 在跑 |
 | [YOG.Faith](GODS/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 重做 | 在跑 |
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 保留 | 部分 |
@@ -116,7 +116,7 @@
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 保留 | 在跑 |
 | [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWEditorTools: AITree/*<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>Params.csv#AI | 重做 | 在跑 |
 
-## WORLD · 底座 · 世界（14）
+## WORLD · 底座 · 世界（15）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -132,6 +132,7 @@
 | [BASE.Turn](WORLD/回合.md) | 回合 | L0 |  | XWCore: Turn/* |  | 保留 | 在跑 |
 | [BASE.Util](WORLD/通用组件.md) | 通用组件 | L0 |  | XWCore: World/ThresholdAccumulator<br>XWCore: Core/XWRandom |  | 保留 | 在跑 |
 | [BASE.World](WORLD/世界状态.md) | 世界状态 | L5 |  | XWCore: World/XWWorld<br>XWCore: XWCoreModule |  | 保留 | 在跑 |
+| [LAND.Disasters](WORLD/灾害.md) | 灾害 | L3 | LAND.Tile | XWCore: World/Disasters | Disasters.csv<br>Params.csv#Disaster<br>Data.csv#Disasters.* | 保留 | 在跑 |
 | [LAND.MapGen](WORLD/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 保留 | 在跑 |
 | [LAND.Tile](WORLD/地块.md) | 地块 | L1 |  | XWCore: World/WorldMap<br>XWCore: World/TileTypes<br>XWCore: World/TilePalette |  | 保留 | 在跑 |
 

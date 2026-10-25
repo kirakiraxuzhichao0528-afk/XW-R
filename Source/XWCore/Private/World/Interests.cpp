@@ -17,6 +17,7 @@ const TCHAR* GetInterestCategoryId(EInterestCategory Category)
 	case EInterestCategory::Matter:       return TEXT("Matter");
 	case EInterestCategory::PrimalDesire: return TEXT("PrimalDesire");
 	case EInterestCategory::Craft:        return TEXT("Craft");
+	case EInterestCategory::Attraction:   return TEXT("Attraction");
 	default:                              return TEXT("Unknown");
 	}
 }

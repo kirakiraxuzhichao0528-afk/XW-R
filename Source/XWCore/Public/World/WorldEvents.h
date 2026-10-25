@@ -98,6 +98,13 @@ enum class EWorldEventKind : uint8
 	RemissionRequested, // 城主请示少交（主角的国，奏章听它）：Civ，City，Person 城主（第一版落地 L4-2）
 	CityPlanEmptied,    // 一座城的建城规划排空（或新城还没规划）：Civ，City（L4-8，营建献策听它）
 	TaxYear,            // 一座城的年账翻页：Civ，City，Person 城主，Other 今年贪了的人，Amount 交了的金币，Count 该交的金币，Id Short = 截留或贪了（L4-4，奏章听它）
+	Fling,              // 露水情缘：Person 与 Other，City 在哪座城（第一版落地 L6）
+	FellOut,            // 挚友反目：Person 与 Other（L6）
+	SwornOath,          // 结义：Person 与 Other（L6）
+	OathBroken,         // 背誓：Person 背誓的人，Other 被背弃的结义兄弟（L6）
+	SoulmateLost,       // 失去挚爱：Person 活着的一方，Other 死去的挚爱（L6，经历「失去挚爱」听它）
+	ForbiddenLoveFound, // 禁忌之恋败露：Person 与 Other，City 在哪座城（L6）
+	Adopted,            // 收养：Person 孩子，Other 养父母之一，City（L6）
 
 	Num
 };

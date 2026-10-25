@@ -16,6 +16,7 @@ enum class EInterestCategory : uint8
 	Matter,         // 事情与状态（远行、名声……）
 	PrimalDesire,   // 原始欲望（色欲、杀戮、痛苦……；神的兴趣在这一类）
 	Craft,          // 技艺（守卫、学问、祭祀……；人在建筑岗位上攒熟练，3d-2）
+	Attraction,     // 性向的对象（男性、女性；人 → 它的「吸引」，第一版落地 L6）
 
 	Num
 };

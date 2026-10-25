@@ -57,3 +57,10 @@ IssueEdict,Quarantine,Admin,1
 IssueEdict,Reopen,Admin,1
 # 朱批（第一版落地 L3c）：读批一本 1 点，类看事由（MemorialCauses.csv 的 Energy，这里的 Kind 不用）；留中不花；准了的提议不另花
 Rescript,,Admin,1
+IssueEdict,Summon,Admin,1
+IssueEdict,PermitMarriage,Admin,1
+IssueEdict,ForbidMarriage,Admin,1
+IssueEdict,Separate,Admin,1
+IssueEdict,Honeytrap,Diplomacy,2
+IssueEdict,Hostage,Admin,2
+IssueEdict,ReleaseHostage,Admin,1

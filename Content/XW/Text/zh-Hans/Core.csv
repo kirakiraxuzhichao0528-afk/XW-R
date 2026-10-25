@@ -708,3 +708,15 @@ Memo.DisasterOmen.Said,{Speaker}禀报：{City}降下{Disaster}，这是上天�
 Memo.DisasterOmen.Inner.True,{Belief}
 Memo.DisasterOmen.Believe,王失了德，天才降下这灾。
 Memo.DisasterOmen.Doubt,天灾年年有，说是天意，不过是劝王收敛些。
+Command.MarryForbidden,这一国不许同性成婚
+Command.MarryFaith,他信的神不许同性成婚，他自己不肯
+Command.MarryBanned,王下过禁婚的令
+Command.EdictNotLovers,两人不是恋人
+Command.EdictNotForbidden,婚俗没有挡着他们，用赐婚就行
+Command.EdictAlreadyBanned,已经禁过婚了
+Command.EdictNotHostage,王没有扣着他在乎的人
+Command.EdictNotAttracted,对象对派去的人没有兴趣
+Command.EdictNoHostage,他最在乎的人不在本国的城里
+Command.EdictAlreadyHostage,已经扣着他在乎的人了
+Obedience.Reason.Vengeance,血仇未报，我什么都不想做
+Obedience.Reason.Seduced,我的心已经给了那个人

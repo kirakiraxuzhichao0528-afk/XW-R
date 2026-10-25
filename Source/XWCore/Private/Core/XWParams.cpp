@@ -45,6 +45,7 @@
 #include "World/Memorials.h"
 #include "World/Holdings.h"
 #include "World/Revenue.h"
+#include "World/Romance.h"
 #include "World/Disasters.h"
 #include "World/DivinityFlow.h"
 #include "World/Errands.h"
@@ -650,6 +651,7 @@ namespace
 		V.Field(TEXT("WillFavorOwed"), P.WillFavorOwed);
 		V.Field(TEXT("WillArrears"), P.WillArrears);
 		V.Field(TEXT("WillArrearsMax"), P.WillArrearsMax);
+		V.Field(TEXT("WillHostage"), P.WillHostage);   // L6
 	}
 
 	void Visit(FEraParams& P, FXWParamVisitor& V)
@@ -716,8 +718,63 @@ namespace
 		V.Field(TEXT("GazeTasteSpan"), P.GazeTasteSpan);
 	}
 
+	void Visit(FRomanceParams& P, FXWParamVisitor& V)   // 情爱与羁绊（第一版落地 L6）
+	{
+		V.Field(TEXT("LustPerYear"), P.LustPerYear);
+		V.Field(TEXT("LustNeedAffinity"), P.LustNeedAffinity);
+		V.Field(TEXT("FlingLine"), P.FlingLine);
+		V.Field(TEXT("FlingAffection"), P.FlingAffection);
+		V.Field(TEXT("FlingGaze"), P.FlingGaze);
+		V.Field(TEXT("CrushLine"), P.CrushLine);
+		V.Field(TEXT("AdmireRespect"), P.AdmireRespect);
+		V.Field(TEXT("AdmireLovePerYear"), P.AdmireLovePerYear);
+		V.Field(TEXT("AdmirerLine"), P.AdmirerLine);
+		V.Field(TEXT("AdmirerEnvyPerYear"), P.AdmirerEnvyPerYear);
+		V.Field(TEXT("NeglectYears"), P.NeglectYears);
+		V.Field(TEXT("NeglectLove"), P.NeglectLove);
+		V.Field(TEXT("NeglectResentment"), P.NeglectResentment);
+		V.Field(TEXT("SwornComradeYears"), P.SwornComradeYears);
+		V.Field(TEXT("SwornTrust"), P.SwornTrust);
+		V.Field(TEXT("OathBrokenResentment"), P.OathBrokenResentment);
+		V.Field(TEXT("GriefDeathChance"), P.GriefDeathChance);
+		V.Field(TEXT("VengeanceYears"), P.VengeanceYears);
+		V.Field(TEXT("JealousyPerYear"), P.JealousyPerYear);
+		V.Field(TEXT("JealousyLoveLine"), P.JealousyLoveLine);
+		V.Field(TEXT("JealousyImpeachLine"), P.JealousyImpeachLine);
+		V.Field(TEXT("PurgeFavoriteChance"), P.PurgeFavoriteChance);
+		V.Field(TEXT("ForbiddenContempt"), P.ForbiddenContempt);
+		V.Field(TEXT("PermitContempt"), P.PermitContempt);
+		V.Field(TEXT("ForbiddenFaithLine"), P.ForbiddenFaithLine);
+		V.Field(TEXT("AdoptChance"), P.AdoptChance);
+		V.Field(TEXT("AdoptAffection"), P.AdoptAffection);
+		V.Field(TEXT("QuarrelAffectionBelow"), P.QuarrelAffectionBelow);
+		V.Field(TEXT("QuarrelResentment"), P.QuarrelResentment);
+		V.Field(TEXT("HoneytrapLove"), P.HoneytrapLove);
+		V.Field(TEXT("SeducedChance"), P.SeducedChance);
+		V.Field(TEXT("SeducedLove"), P.SeducedLove);
+		V.Field(TEXT("SeducedDefectLine"), P.SeducedDefectLine);
+		V.Field(TEXT("HostageFear"), P.HostageFear);
+		V.Field(TEXT("BattleLoverPct"), P.BattleLoverPct);
+		V.Field(TEXT("BattleSoulmatePct"), P.BattleSoulmatePct);
+		V.Field(TEXT("BattleFriendGuardPct"), P.BattleFriendGuardPct);
+		V.Field(TEXT("BattleSwornGuardPct"), P.BattleSwornGuardPct);
+		V.Field(TEXT("BattleFuryPct"), P.BattleFuryPct);
+	}
+
 	void Visit(FBondsParams& P, FXWParamVisitor& V)
 	{
+		V.Field(TEXT("OrientHetero"), P.OrientHetero);   // 性向（第一版落地 L6）
+		V.Field(TEXT("OrientBi"), P.OrientBi);
+		V.Field(TEXT("OrientHomo"), P.OrientHomo);
+		V.Field(TEXT("OrientAce"), P.OrientAce);
+		V.Field(TEXT("OrientHighLine"), P.OrientHighLine);
+		V.Field(TEXT("OrientExtravertPerceiving"), P.OrientExtravertPerceiving);
+		V.Field(TEXT("OrientIntrovertSensing"), P.OrientIntrovertSensing);
+		V.Field(TEXT("OrientAllowed"), P.OrientAllowed);
+		V.Field(TEXT("OrientForbidden"), P.OrientForbidden);
+		V.Field(TEXT("OrientSameSexParents"), P.OrientSameSexParents);
+		V.Field(TEXT("FallOutResentment"), P.FallOutResentment);
+		V.Field(TEXT("FallOutRivalry"), P.FallOutRivalry);
 		V.Field(TEXT("TogetherPerYear"), P.TogetherPerYear);
 		V.Field(TEXT("CareCloseBonus"), P.CareCloseBonus);
 		V.Field(TEXT("CareFriendBonus"), P.CareFriendBonus);
@@ -752,6 +809,8 @@ namespace
 		V.Field(TEXT("DivorceAffectionBelow"), P.DivorceAffectionBelow);
 		V.Field(TEXT("DivorceDislikeLine"), P.DivorceDislikeLine);
 		V.Field(TEXT("DivorceHatredLine"), P.DivorceHatredLine);
+		V.Field(TEXT("DowryOfficial"), P.DowryOfficial);   // L6
+		V.Field(TEXT("DowryRoyal"), P.DowryRoyal);
 	}
 
 	void Visit(FPostsParams& P, FXWParamVisitor& V)
@@ -1020,6 +1079,7 @@ namespace
 			MakeEntry<FNetworkParams>(TEXT("Network")),
 			MakeEntry<FTasteParams>(TEXT("Tastes")),
 			MakeEntry<FBondsParams>(TEXT("Bonds")),
+			MakeEntry<FRomanceParams>(TEXT("Romance")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
 			MakeEntry<FGazeParams>(TEXT("Gaze")),
@@ -1216,6 +1276,7 @@ XW_DEFINE_PARAMS(FPersonalityParams)
 XW_DEFINE_PARAMS(FNetworkParams)
 XW_DEFINE_PARAMS(FTasteParams)
 XW_DEFINE_PARAMS(FBondsParams)
+XW_DEFINE_PARAMS(FRomanceParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
 XW_DEFINE_PARAMS(FGazeParams)

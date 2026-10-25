@@ -1034,6 +1034,10 @@
 				{
 					"type": "Edict",
 					"id": "Unfavor"
+				},
+				{
+					"type": "Edict",
+					"id": "Summon"
 				}
 			],
 			"boost": {
@@ -1070,7 +1074,15 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "SwornBrotherhood"
+					"id": "PermitMarriage"
+				},
+				{
+					"type": "Edict",
+					"id": "ForbidMarriage"
+				},
+				{
+					"type": "Edict",
+					"id": "Separate"
 				}
 			]
 		},
@@ -1178,6 +1190,10 @@
 				{
 					"type": "Edict",
 					"id": "Hostage"
+				},
+				{
+					"type": "Edict",
+					"id": "ReleaseHostage"
 				},
 				{
 					"type": "Edict",

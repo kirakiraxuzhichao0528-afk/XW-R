@@ -628,6 +628,18 @@ DivinityFlow,ServeCondense,2,凝聚：在圣堂区当专家（侍奉）每回合
 DivinityFlow,CultivateCondense,4,凝聚：在带「修行」标签的楼所在区域当专家（大圣堂、林中隐所）每回合 +（和侍奉取高）
 DivinityFlow,CondenseCost,1,凝聚：上限每涨 1 点从他那座城的库（首都 = 国库）扣多少神性（用户定：凝聚花国库，恢复不花；占位）
 DivinityFlow,GazeGiftPerYear,20,神的恩赐：被注视、注视度到恩赐线的人每年神给他神性上限 +（从神身上扣）
+Bonds,OrientHetero,60,性向（第一版落地 L6，用户定 1 乙）：成年那一刻定的底数（百分比）异性
+Bonds,OrientBi,20,性向底数：双性
+Bonds,OrientHomo,15,性向底数：同性
+Bonds,OrientAce,5,性向底数：无性（不长爱慕、情欲，照样有友情、兄弟情）
+Bonds,OrientHighLine,65,性向怎么调（用户定 N5 甲）：功能分到这个算「高」
+Bonds,OrientExtravertPerceiving,1.5,外倾感知（Se）或外倾直觉（Ne）高：双性、同性 × 这个（从异性里挪）
+Bonds,OrientIntrovertSensing,1.2,内倾感觉（Si）高：异性 × 这个
+Bonds,OrientAllowed,1.3,长大的国允许同性婚姻：双性、同性 × 这个
+Bonds,OrientForbidden,0.7,长大的国禁止同性婚姻：双性、同性 × 这个
+Bonds,OrientSameSexParents,1.2,父母（养父母）是同性伴侣：双性、同性再 × 这个
+Bonds,FallOutResentment,20,挚友反目（第一版落地 L6）：挚友之间好感跌到 20 以下撤掉挚友，互相怨恨 + 这个
+Bonds,FallOutRivalry,60,挚友反目：互相的竞争补到这个、设上对头
 Disaster,FloodPillageChance,0.5,灾害（第一版落地 L7c，2026-10-25 用户定；几率、持续、凶兆在 Disasters.csv）：洪水泡过的格（临河、泛滥平原），上面的改良各几成被毁（要修）
 Disaster,FloodFoodKeep,0.5,洪水：城的存粮剩几成
 Disaster,FertileYears,2,洪水过后这些格当沃土几年
@@ -651,3 +663,45 @@ Disaster,ReliefRepairGold,1,估赈济：洪水毁的改良每件按修理费 × 
 Disaster,ReliefFoodGold,1,估赈济：洪水冲掉的存粮每点折金
 Disaster,ReliefDroughtGold,2,估赈济：旱灾每格每回合缺的粮折金
 Disaster,ReliefReserve,50,规则兜底的王给受灾的分城拨款、减免：国库至少留这么多
+Romance,LustPerYear,15.0,情爱与羁绊（第一版落地 L6）：情欲 —— 同城、被吸引、合拍度到 LustNeedAffinity 的两人之间每年涨这个 × 性格「贪」
+Romance,LustNeedAffinity,0.2,情欲：合拍度要到这个
+Romance,FlingLine,60.0,情欲到这个、对方也被他吸引、两人不是恋人：有一次露水情缘（情欲清零；每人每年最多一次）；配偶同城就被发现
+Romance,FlingAffection,5.0,露水情缘：两人互相好感 +
+Romance,FlingGaze,5.0,露水情缘：所爱里有色欲的神对两人注视度 +
+Romance,CrushLine,40.0,暗恋（现算）：我对他爱慕到这个、他对我不到
+Romance,AdmireRespect,60.0,仰慕高位者：对本国的王、自己城的城主尊敬到这个且被吸引，爱慕每年 + AdmireLovePerYear（不要求对方好感）
+Romance,AdmireLovePerYear,5.0,见上
+Romance,AdmirerLine,60.0,仰慕者：对王爱慕到这个（主角无性，只能被这样爱慕）
+Romance,AdmirerEnvyPerYear,10.0,仰慕者对王的宠臣、近臣竞争（嫉妒）每年 +
+Romance,NeglectYears,2,被冷落：仰慕者连着几年没被召见、赏赐、赐物、恩宠
+Romance,NeglectLove,10.0,被冷落：爱慕 −（爱而不得转成恨）
+Romance,NeglectResentment,10.0,被冷落：对王怨恨 +
+Romance,SwornComradeYears,3,结义（用户定 2 丙：只有自结）：同伴满几年
+Romance,SwornTrust,70.0,结义：彼此信任到这个；还要同性别或互不吸引
+Romance,OathBrokenResentment,30.0,背誓（结义的人当了对另一方下坏事敕令的承办人）：对方怨恨 +
+Romance,GriefDeathChance,0.1,殉情：挚爱、结义的人死了，下一个年头跟着去的几率（× 念旧情）
+Romance,VengeanceYears,4,血仇未报：至亲（挚爱、结义、恋人、配偶、父母子女兄弟姐妹）被别国的人杀了，几年内凶手活着就一律不听令
+Romance,JealousyPerYear,15.0,嫉妒：爱慕同一个人（都到 JealousyLoveLine）的人之间竞争每年 +
+Romance,JealousyLoveLine,40.0,见上
+Romance,JealousyImpeachLine,60.0,嫉妒到这个：本国官员递奏章弹劾情敌
+Romance,PurgeFavoriteChance,0.5,宠臣清算：规则兜底的新王即位时贬斥前朝宠臣（有职位的）的几率
+Romance,ForbiddenContempt,10.0,禁忌之恋败露：信禁止同性婚姻那位神的同国人对两人轻蔑 +
+Romance,PermitContempt,5.0,敕令「准婚」：信禁止那位神的本国人对王轻蔑 +
+Romance,ForbiddenFaithLine,80.0,婚俗（用户定 3 甲）：信的神禁止同性婚姻、信仰度到这个的人自己不肯
+Romance,AdoptChance,0.2,收养：同性夫妻、不能生的夫妻每年收养本城一个孤儿的几率
+Romance,AdoptAffection,40.0,收养：养父母对孩子好感 +
+Romance,QuarrelAffectionBelow,30.0,争产：父母死时成年子女之间好感低于这个
+Romance,QuarrelResentment,10.0,争产：互相怨恨 +
+Romance,HoneytrapLove,40.0,美人计办成：对象对派去的人爱慕 +
+Romance,SeducedChance,0.05,美人计弄假成真（用户定 6 甲）：每回合派去的人爱慕对象 + SeducedLove 的几率
+Romance,SeducedLove,10.0,见上
+Romance,SeducedDefectLine,60.0,弄假成真：爱到这个倒向对方（一律不听令）
+Romance,BattleLoverPct,10.0,战场：同一场仗里打了恋人的敌人（那人打过他的恋人），伤害 +%
+Romance,BattleSoulmatePct,20.0,战场：打了挚爱的敌人，伤害 +%
+Romance,BattleFriendGuardPct,5.0,战场：朋友 / 挚友在身边（相邻、也在交战），受到的伤害 −%
+Romance,BattleSwornGuardPct,10.0,战场：结义兄弟在身边，受到的伤害 −%
+Romance,BattleFuryPct,30.0,战场：爱的人（恋人、挚爱）在身边倒下，这一回合伤害 +%
+Family,DowryOfficial,50,聘礼与嫁妆（第一版落地 L6，用户定 5 乙）：两人里身份高的那一档 —— 二级职位以上；自配的由两家族长各给自家的新人（出不起出到 0），赐婚由国库给两人各一份
+Family,DowryRoyal,200,聘礼与嫁妆：王族（王、王的子女、兄弟姐妹）
+Authority,WillHostage,30,以情为质（第一版落地 L6）：王扣着他最在乎的人（人质），他的意愿 +
+Romance,HostageFear,20,以情为质：被扣住在乎的人，他对王畏惧 +（放了退回去；事件表 EdictHostageFear 同一个数）

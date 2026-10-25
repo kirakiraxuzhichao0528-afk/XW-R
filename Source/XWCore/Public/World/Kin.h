@@ -26,7 +26,7 @@ namespace XWKin
 	XWCORE_API FPersonHandle GetFather(const FXWWorld& World, FPersonHandle Person);
 	XWCORE_API FPersonHandle GetMother(const FXWWorld& World, FPersonHandle Person);
 
-	/** 子女（谁把他记成父或母），按句柄排序 */
+	/** 子女（谁把他记成父或母，或养父母），按句柄排序 */
 	XWCORE_API void GetChildren(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out);
 
 	/** 兄弟姐妹：同父或同母（不含自己），按句柄排序；bFullOnly = 只要同父同母的 */
@@ -37,6 +37,9 @@ namespace XWKin
 
 	/** 孙辈（子女的子女），按句柄排序 */
 	XWCORE_API void GetGrandchildren(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out);
+
+	/** 养父母（第一版落地 L6）：追加进 InOut（不重复）；推算照亲生（子女、近亲、在乎的人都算） */
+	XWCORE_API void GetAdoptiveParents(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& InOut);
 
 	/** 现任配偶（没有 → 空句柄） */
 	XWCORE_API FPersonHandle GetSpouse(const FXWWorld& World, FPersonHandle Person);
@@ -59,6 +62,9 @@ namespace XWKin
 	// 保留：2c 生孩子时记父母
 	/** 记父或母（bFather = 父亲）；亲生的，一个人只有一个父亲、一个母亲（排他） */
 	XWCORE_API bool SetParent(FXWWorld& World, FPersonHandle Child, FPersonHandle Parent, bool bFather, FName Reason);
+
+	/** 收养（L6）：孩子 → 养父母一方的「养父母」；亲生父母的记录照旧留着 */
+	XWCORE_API bool Adopt(FXWWorld& World, FPersonHandle Child, FPersonHandle Parent, FName Reason);
 
 	// 保留：2b 婚配、赐婚
 	/** 结婚：两人都没有现任配偶才行（不重婚）；bPolitical = 政治联姻。成功返回 true */

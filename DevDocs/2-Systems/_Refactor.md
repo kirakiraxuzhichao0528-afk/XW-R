@@ -22,7 +22,7 @@
 - [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L7a
 - [YOG.CivBirth](GODS/文明诞生.md) 文明诞生 · 在跑 · 等 第一版落地 L5c
 - [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
-- [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑 · 等 第一版落地 L5a
+- [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑 · 等 第一版落地 L5c
 - [YOG.Faith](GODS/信仰与传教.md) 信仰与传教 · 在跑 · 等 第一版落地 L5c
 - [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 第一版落地 L5b
 - [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 第一版落地 L5c
@@ -39,7 +39,7 @@
 
 （无）
 
-## 保留（64）
+## 保留（65）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -82,6 +82,7 @@
 - [LAND.City](ECON/城市.md) 城市 · 在跑
 - [LAND.CityGrowth](ECON/城市成长与领土.md) 城市成长与领土 · 在跑
 - [LAND.Diplomacy](NATIONS/外交.md) 外交 · 在跑
+- [LAND.Disasters](WORLD/灾害.md) 灾害 · 在跑
 - [LAND.Family](SOCIETY/家族.md) 家族 · 部分
 - [LAND.Governor](COURT/王与城主.md) 王与城主 · 在跑
 - [LAND.Improvements](ECON/改良.md) 地块经营 · 在跑

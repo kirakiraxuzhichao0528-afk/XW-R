@@ -119,3 +119,10 @@ FactionMember,Organization,Faction,Yes,Organization,Yes,,Yes,,,Person
 FactionHead,Organization,Faction,Yes,Organization,Yes,,Yes,,,Person
 SocietyMember,Organization,Society,Yes,Organization,Yes,,Yes,,,Person
 SocietyHead,Organization,Society,Yes,Organization,Yes,,Yes,,,Person
+# 情爱与羁绊（第一版落地 L6）：情欲（人对人，和爱慕分开算，每年回落 20%）；挚爱（恋人满 4 年、双方爱慕 90、信任 70）；禁婚（王下的，两人不能结婚）；人质（王 → 那个人：王扣着他最在乎的人）；性向（人 → 兴趣「男性 / 女性」的吸引，100 = 被吸引、0 = 不被吸引；成年时定）；养父母（孩子 → 养父母，推算照亲生）
+Lust,Emotion,Romance,,Person,,,Yes,20,,Person
+Soulmate,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
+MarriageBanned,Bond,Ban,Yes,Person,,Yes,Yes,,,Person
+Hostage,Bond,Secret,Yes,Person,,,Yes,,,Person
+Attraction,Interest,Attraction,,Interest,,,Yes,,,Person
+Adoptive,Kin,Kin,Yes,Person,,,Yes,,,Person

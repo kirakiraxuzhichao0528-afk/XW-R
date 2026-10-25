@@ -1014,3 +1014,10 @@ Enum.ETasteTier.Hate,大嫌い
 Enum.ETasteTier.Default,?
 Enum.EChronicleKind.Disaster,天災
 Enum.ETradeResult.Closed,起点か終点が封鎖中で、交易路は止まっている
+Enum.EWorldEventKind.Fling,一夜の契り
+Enum.EWorldEventKind.FellOut,親友との決裂
+Enum.EWorldEventKind.SwornOath,義兄弟の契り
+Enum.EWorldEventKind.OathBroken,誓いの破棄
+Enum.EWorldEventKind.SoulmateLost,最愛の人を失う
+Enum.EWorldEventKind.ForbiddenLoveFound,禁断の恋の露見
+Enum.EWorldEventKind.Adopted,養子縁組

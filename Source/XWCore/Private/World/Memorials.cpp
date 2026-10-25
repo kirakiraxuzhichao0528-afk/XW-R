@@ -14,6 +14,7 @@
 #include "World/Policies.h"
 #include "World/Holdings.h"
 #include "World/Revenue.h"
+#include "World/Romance.h"
 #include "World/CityPlans.h"
 #include "Entity/SequenceTable.h"
 #include "World/Disasters.h"
@@ -1203,11 +1204,11 @@ void TickYear(FXWWorld& World)
 			D.Author = A;
 			TrySubmit(World, MoveTemp(D));
 		}
-		for (FPersonHandle B : Officials)   // 弹劾：恨同僚，或握着他的把柄
+		for (FPersonHandle B : Officials)   // 弹劾：恨同僚，或握着他的把柄，或嫉妒情敌（第一版落地 L6）
 		{
 			if (A == B) { continue; }
 			const float Grudge = FMath::Max(XWNetwork::Get(World, FNetNode::Of(A), TEXT("Resentment"), FNetNode::Of(B)), XWNetwork::Get(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B)));
-			if (Grudge < P.ImpeachGrudge && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B))) { continue; }
+			if (Grudge < P.ImpeachGrudge && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B)) && !XWRomance::IsJealousEnough(World, A, B)) { continue; }
 			if (HasOpen(World, TEXT("Impeach"), A, B)) { continue; }
 			FDraft D;
 			D.Cause = TEXT("Impeach");

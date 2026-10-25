@@ -49,6 +49,7 @@
 #include "World/Experience.h"
 #include "World/Network.h"
 #include "World/Bonds.h"
+#include "World/Romance.h"
 #include "World/BehaviorTree.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
@@ -2763,6 +2764,7 @@ namespace
 		if (!A.IsSet() || !B.IsSet()) { return; }
 		TArray<FString> Lines;
 		XWBonds::DescribePair(World, A, B, Lines);
+		XWRomance::DescribePair(World, A, B, Lines);   // 性向、吸引、暗恋、情欲、仰慕、婚俗（L6）
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 

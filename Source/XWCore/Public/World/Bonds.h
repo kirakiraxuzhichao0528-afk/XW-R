@@ -25,6 +25,8 @@ struct FPerson;
  *   身份：每年按 `BondRules.csv` 的线设上、撤掉（撤销线更低，有惯性）；血仇由事件当场设上。
  *
  * 【性格】系数在性格模块（`XWPersonality::GetTrait`）；淡忘在关系网络（`XWNetwork::TickFade`）。
+ * 【性向】（第一版落地 L6）成年那一刻定，存在关系网络（人 → 兴趣「男性 / 女性」的吸引）；爱慕只朝被吸引的性别涨，无性的人不涨。
+ *   性向按句柄散列掷（不动随机流），读档前后一样。别的情爱规则（情欲、结义、仰慕、殉情……）在 `World/Romance`。
  * 【确定性】不掷随机；每年结算按排好序的主体走，读档前后一样。
  * ============================================================================
  */
@@ -55,7 +57,42 @@ struct FBondsParams
 	float MournAffection = 50.0f;
 	/** 「并肩作战」「在场的人」认几格以内 */
 	int32 ComradeRadius = 3;
+	/** 性向（第一版落地 L6，用户定 1 乙 + N5 甲）：底数（百分比）异性 · 双性 · 同性 · 无性，成年那一刻按八维与出身调 */
+	float OrientHetero = 60.0f;
+	float OrientBi = 20.0f;
+	float OrientHomo = 15.0f;
+	float OrientAce = 5.0f;
+	/** 功能分到这个算「高」 */
+	float OrientHighLine = 65.0f;
+	/** 外倾感知、外倾直觉高：双性、同性 × 它（从异性里挪） */
+	float OrientExtravertPerceiving = 1.5f;
+	/** 内倾感觉高：异性 × 它 */
+	float OrientIntrovertSensing = 1.2f;
+	/** 长大的国允许 / 禁止同性婚姻：双性、同性 × 它 */
+	float OrientAllowed = 1.3f;
+	float OrientForbidden = 0.7f;
+	/** 父母是同性伴侣（养父母）：双性、同性再 × 它 */
+	float OrientSameSexParents = 1.2f;
+	/** 挚友反目（L6）：互相怨恨 +；竞争补到这个（成对头） */
+	float FallOutResentment = 20.0f;
+	float FallOutRivalry = 60.0f;
 };
+
+/** 性向（第一版落地 L6）：存成关系网络里「人 → 兴趣 Attract.Male / Attract.Female」的吸引（100 被吸引、0 不被吸引），成年时定 */
+enum class ESexualOrientation : uint8
+{
+	Undecided = 0,
+	Hetero,
+	Homo,
+	Bi,
+	Ace,
+	Num
+};
+
+XWCORE_API const TCHAR* GetOrientationId(ESexualOrientation Orientation);
+
+/** 别的系统登记「这个国允不允许同性婚姻」（婚俗在 `World/Romance`，人际不回头调它）：返回 1 允许、0 禁止、-1 不管 */
+using FSameSexCustomLookup = int32 (*)(const FXWWorld& World, FCivilizationHandle Civ);
 
 namespace XWBonds
 {
@@ -82,6 +119,16 @@ namespace XWBonds
 	 */
 	XWCORE_API void TickYearTogether(FXWWorld& World);
 	XWCORE_API void TickYearBonds(FXWWorld& World);
+
+	// --- 性向（第一版落地 L6）---
+
+	/** 他的性向：成年时定下的；还没定（未成年、刚造出来）按现在的情况现算一份（不写）；主角、怪物是无性 */
+	XWCORE_API ESexualOrientation GetOrientation(const FXWWorld& World, FPersonHandle Person);
+	/** 直接定性向（场景、开发命令用；规则走成年时定） */
+	XWCORE_API void SetOrientation(FXWWorld& World, FPersonHandle Person, ESexualOrientation Orientation, FName Reason);
+	/** From 被 To 吸引吗（看 From 的性向与 To 的性别）；主角、怪物、自己都不算 */
+	XWCORE_API bool IsAttracted(const FXWWorld& World, FPersonHandle From, FPersonHandle To);
+	XWCORE_API void SetSameSexCustomLookup(FSameSexCustomLookup Lookup);
 
 	/** 全世界的关系概况（长跑诊断 `XW.Sim.NetworkProbe`；不进基线比对） */
 	XWCORE_API void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines);

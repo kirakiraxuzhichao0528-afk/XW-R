@@ -14,3 +14,14 @@ HeirYears,Person,Civilization
 ConsulYears,Person,Civilization
 Arrears,Person,City
 Remission,City,Civilization
+LoverYears,Person,Person
+ComradeYears,Person,Person
+Fling,Person,Person
+ForbiddenFound,Person,Person
+Attended,Person,Person
+Neglected,Person,Person
+Bereaved,Person,Person
+Vengeance,Person,Person
+Struck,Person,Person
+SawFall,Person,Person
+Seduced,Person,Person

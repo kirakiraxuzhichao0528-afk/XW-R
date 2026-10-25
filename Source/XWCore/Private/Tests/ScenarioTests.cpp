@@ -92,6 +92,8 @@
 #include "World/Gaze.h"
 #include "World/OuterGods.h"
 #include "World/Disasters.h"
+#include "World/Romance.h"
+#include "World/Bonds.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -2055,6 +2057,95 @@ namespace XWScenario
 	}
 
 	/** 朝堂（第一版落地 L3：王的精力、敕令、奏章、国策、听令、派系、职位）的几步 */
+	/** 情爱与羁绊（第一版落地 L6）的几步 */
+	bool RunRomanceStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		auto Other = [&Run, &S]() { FString T; S.TryGetStringField(TEXT("Target"), T); return Run.Get(T); };
+		if (Do == TEXT("Gender"))   // {"Do":"Gender","Who":"甲","Gender":"Female"}
+		{
+			FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
+			if (P) { P->Gender = S.GetStringField(TEXT("Gender")) == TEXT("Female") ? EGender::Female : EGender::Male; }
+			return true;
+		}
+		if (Do == TEXT("Orientation") || Check == TEXT("Orientation"))   // {"Do":"Orientation","Who":"甲","Is":"Homo"}；Check 比现在的（Undecided 的现算）
+		{
+			ESexualOrientation O = ESexualOrientation::Num;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Is")), &GetOrientationId, O)) { Run.Fail(Index, TEXT("bad orientation")); return true; }
+			if (Do == TEXT("Orientation")) { XWBonds::SetOrientation(Run.World, Run.Get(Who), O, TEXT("Scenario")); }
+			else if (XWBonds::GetOrientation(Run.World, Run.Get(Who)) != O) { Run.Fail(Index, FString::Printf(TEXT("%s orientation expected %s, got %s"), *Who, *S.GetStringField(TEXT("Is")), GetOrientationId(XWBonds::GetOrientation(Run.World, Run.Get(Who))))); }
+			return true;
+		}
+		if (Do == TEXT("BondsYear"))   // 年头的人际与情爱（不走淡忘、立场）：相处、爱慕 → 情爱 → 身份线
+		{
+			XWBonds::TickYearTogether(Run.World);
+			XWRomance::TickYear(Run.World);
+			XWBonds::TickYearBonds(Run.World);
+			return true;
+		}
+		if (Do == TEXT("FamilyYear")) { XWFamily::TickYear(Run.World); return true; }   // 配对、婚外情、离婚
+		if (Do == TEXT("RomanceTurn")) { XWRomance::TickTurn(Run.World); return true; }   // 美人计弄假成真
+		if (Do == TEXT("KillBy"))   // {"Do":"KillBy","Who":"死者","Target":"凶手","Cause":"..."}
+		{
+			FString Cause;
+			S.TryGetStringField(TEXT("Cause"), Cause);
+			if (!Run.World.KillPerson(Run.Get(Who), Other(), Cause.IsEmpty() ? FName() : FName(*Cause))) { Run.Fail(Index, Who + TEXT(" cannot be killed")); }
+			return true;
+		}
+		if (Do == TEXT("Wed"))   // {"Do":"Wed","Who":"甲","Target":"乙","Arranged":true,"Expect":true}
+		{
+			bool bArranged = false, bExpect = true;
+			S.TryGetBoolField(TEXT("Arranged"), bArranged);
+			S.TryGetBoolField(TEXT("Expect"), bExpect);
+			if (XWFamily::Wed(Run.World, Run.Get(Who), Other(), bArranged, TEXT("Scenario")) != bExpect) { Run.Fail(Index, TEXT("Wed result unexpected")); }
+			return true;
+		}
+		if (Check == TEXT("CanMarry"))   // {"Check":"CanMarry","Who":"甲","Target":"乙","Is":false,"Why":"Forbidden"}
+		{
+			FName Why;
+			const bool bGot = XWFamily::CanMarry(Run.World, Run.Get(Who), Other(), &Why);
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			FString WantWhy;
+			if (bGot != bWant || (S.TryGetStringField(TEXT("Why"), WantWhy) && FName(*WantWhy) != Why)) { Run.Fail(Index, FString::Printf(TEXT("can marry expected %d (%s), got %d (%s)"), bWant ? 1 : 0, *WantWhy, bGot ? 1 : 0, *Why.ToString())); }
+			return true;
+		}
+		if (Check == TEXT("Romance"))   // {"Check":"Romance","Who":"甲","Target":"乙","Attracted":true,"Crush":false,"Admirer":false,"Secret":false,"Jealous":false}
+		{
+			const FPersonHandle A = Run.Get(Who), B = Other();
+			auto Flag = [&](const TCHAR* Name, bool bGot)
+			{
+				bool bWant = false;
+				if (S.TryGetBoolField(Name, bWant) && bWant != bGot) { Run.Fail(Index, FString::Printf(TEXT("%s expected %d"), Name, bWant ? 1 : 0)); }
+			};
+			Flag(TEXT("Attracted"), XWBonds::IsAttracted(Run.World, A, B));
+			Flag(TEXT("Crush"), XWRomance::HasCrush(Run.World, A, B));
+			Flag(TEXT("Admirer"), XWRomance::IsAdmirer(Run.World, A, B));
+			Flag(TEXT("Secret"), XWRomance::HasSecretRomance(Run.World, A));
+			Flag(TEXT("Jealous"), B.IsSet() && XWRomance::IsJealousEnough(Run.World, A, B));
+			Flag(TEXT("Royal"), XWRomance::IsRoyal(Run.World, A));
+			FString Cherished;
+			if (S.TryGetStringField(TEXT("Cherished"), Cherished) && XWRomance::GetMostCherished(Run.World, A) != Run.Get(Cherished)) { Run.Fail(Index, Who + TEXT(" most cherished is not ") + Cherished); }
+			return true;
+		}
+		if (Check == TEXT("Damage"))   // {"Check":"Damage","Who":"打人的","Target":"挨打的","Dealt":1.1,"Taken":0.95}
+		{
+			double Want = 0.0;
+			if (S.TryGetNumberField(TEXT("Dealt"), Want) && !FMath::IsNearlyEqual(XWRomance::GetDamageDealtFactor(Run.World, Run.Get(Who), Other()), (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("dealt factor expected %.3f, got %.3f"), Want, XWRomance::GetDamageDealtFactor(Run.World, Run.Get(Who), Other()))); }
+			if (S.TryGetNumberField(TEXT("Taken"), Want) && !FMath::IsNearlyEqual(XWRomance::GetDamageTakenFactor(Run.World, Other()), (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("taken factor expected %.3f, got %.3f"), Want, XWRomance::GetDamageTakenFactor(Run.World, Other()))); }
+			return true;
+		}
+		if (Check == TEXT("Adoptive"))   // {"Check":"Adoptive","Who":"孩子","Target":"养父母","Is":true}
+		{
+			TArray<FPersonHandle> Parents;
+			XWKin::GetAdoptiveParents(Run.World, Run.Get(Who), Parents);
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (Parents.Contains(Other()) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s adoptive parent expected %d"), *Who, bWant ? 1 : 0)); }
+			return true;
+		}
+		return false;
+	}
+
 	bool RunCourtStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		auto CivAt = [&Run, &S]() { int32 C = 0; S.TryGetNumberField(TEXT("Civ"), C); return Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle(); };
@@ -2207,6 +2298,7 @@ namespace XWScenario
 		if (RunRevenueStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunDivinityStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunDisasterStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunRomanceStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{

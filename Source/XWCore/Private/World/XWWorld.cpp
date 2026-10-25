@@ -47,6 +47,7 @@
 #include "World/Policies.h"
 #include "World/Factions.h"
 #include "World/Revenue.h"
+#include "World/Romance.h"
 #include "World/CityPlans.h"
 #include "World/Church.h"
 #include "World/DoctrineSites.h"
@@ -2441,6 +2442,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
 		XWGaze::RefreshBoons(*this);         // 神注视：注视度回落了的收回恩赐（3c-2b）
 		XWGaze::TickGifts(*this);            // 神的恩赐：被注视的人神性上限 +（第一版落地 L5a-3）
+		XWRomance::TickYear(*this);         // 情爱：恋人同伴的年数、仰慕、情欲、结义、被冷落、嫉妒、殉情、禁忌之恋、收养（第一版落地 L6；身份线之前：挚爱读恋人的年数）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 		XWFamily::TickYear(*this);          // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
 		XWBuildingPosts::TickYear(*this);   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
@@ -2531,6 +2533,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWCityPlans::TickTurn(*this);   // 建城规划：建好的拿掉、排空了发事件（营建献策，L4-8）
 	XWImprove::TickTileWorks(*this);   // 修改良、砍伐的人离开那一格就放弃（L2a-5b）
 	XWErrands::TickTurn(*this);   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
+	XWRomance::TickTurn(*this);   // 美人计派去的人弄假成真（第一版落地 L6）
 	XWRules::TickJobErrands(*this);   // 传教、出征的差事跟外派工作对一遍（L3b-6）
 	XWEdicts::TickTurn(*this);   // 敕令：许诺到期、谋划判定、年号（第一版落地 L3b）
 	XWPolicies::TickTurn(*this);   // 国策：分阶段推的那一条重算票、换政体作废（L3d-2）

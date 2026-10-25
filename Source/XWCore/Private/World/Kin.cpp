@@ -16,6 +16,7 @@ namespace
 	const FName KinExSpouseKind(TEXT("ExSpouse"));
 	const FName KinLateSpouseKind(TEXT("LateSpouse"));
 	const FName KinPoliticalKind(TEXT("PoliticalMarriage"));
+	const FName KinAdoptiveKind(TEXT("Adoptive"));
 
 	/** 他对谁有这个标签（第一个；排他的种类最多一个） */
 	FPersonHandle KinFirstLabeled(const FXWWorld& World, FPersonHandle Person, FName Kind)
@@ -53,7 +54,9 @@ namespace
 	{
 		Out.Reset();
 		KinAddUnique(Out, Person);
-		for (FPersonHandle Parent : { XWKin::GetFather(World, Person), XWKin::GetMother(World, Person) })
+		TArray<FPersonHandle> Parents = { XWKin::GetFather(World, Person), XWKin::GetMother(World, Person) };
+		XWKin::GetAdoptiveParents(World, Person, Parents);   // 养父母推算照亲生（L6）
+		for (FPersonHandle Parent : Parents)
 		{
 			if (!Parent.IsSet()) { continue; }
 			KinAddUnique(Out, Parent);
@@ -86,7 +89,7 @@ void GetChildren(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHand
 {
 	Out.Reset();
 	TArray<FNetNode> Subjects;
-	for (FName Kind : { KinFatherKind, KinMotherKind })
+	for (FName Kind : { KinFatherKind, KinMotherKind, KinAdoptiveKind })   // 养子女照亲生算（L6）
 	{
 		XWNetwork::FindSubjectsToward(World, FNetNode::Of(Person), Kind, Subjects);
 		for (const FNetNode& N : Subjects) { KinAddUnique(Out, N.AsPerson()); }
@@ -140,6 +143,13 @@ void GetGrandchildren(const FXWWorld& World, FPersonHandle Person, TArray<FPerso
 
 FPersonHandle GetSpouse(const FXWWorld& World, FPersonHandle Person) { return KinFirstLabeled(World, Person, KinSpouseKind); }
 
+void GetAdoptiveParents(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& InOut)
+{
+	TArray<FPersonHandle> Found;
+	KinAllLabeled(World, Person, KinAdoptiveKind, Found);
+	for (FPersonHandle H : Found) { KinAddUnique(InOut, H); }
+}
+
 void GetExSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out) { KinAllLabeled(World, Person, KinExSpouseKind, Out); }
 void GetLateSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out) { KinAllLabeled(World, Person, KinLateSpouseKind, Out); }
 
@@ -161,6 +171,12 @@ bool SetParent(FXWWorld& World, FPersonHandle Child, FPersonHandle Parent, bool 
 {
 	if (!Child.IsSet() || !Parent.IsSet() || Child == Parent) { return false; }
 	return XWNetwork::SetLabel(World, FNetNode::Of(Child), bFather ? KinFatherKind : KinMotherKind, FNetNode::Of(Parent), true, Reason);
+}
+
+bool Adopt(FXWWorld& World, FPersonHandle Child, FPersonHandle Parent, FName Reason)
+{
+	if (!Child.IsSet() || !Parent.IsSet() || Child == Parent) { return false; }
+	return XWNetwork::SetLabel(World, FNetNode::Of(Child), KinAdoptiveKind, FNetNode::Of(Parent), true, Reason);
 }
 
 bool Marry(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bPolitical, FName Reason)

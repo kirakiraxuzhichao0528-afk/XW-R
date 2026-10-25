@@ -1115,3 +1115,10 @@ Enum.ETasteTier.Hate,憎恶
 Enum.ETasteTier.Default,?
 Enum.EChronicleKind.Disaster,天灾
 Enum.ETradeResult.Closed,起点或终点闭城，商路停了
+Enum.EWorldEventKind.Fling,露水情缘
+Enum.EWorldEventKind.FellOut,挚友反目
+Enum.EWorldEventKind.SwornOath,结义
+Enum.EWorldEventKind.OathBroken,背誓
+Enum.EWorldEventKind.SoulmateLost,失去挚爱
+Enum.EWorldEventKind.ForbiddenLoveFound,禁忌之恋败露
+Enum.EWorldEventKind.Adopted,收养

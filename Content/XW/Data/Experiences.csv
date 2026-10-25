@@ -16,3 +16,4 @@ TrialFailed,TrialDone,Subject,=0,0,No,带队闯神迹一关都没过
 FoundedCity,CityFounded,Subject,,0,No,亲手建了一座城
 Deported,Deported,Subject,,0,No,被别国送出境
 LostHome,Chronicle.CityCaptured,CityPeople,,0,No,所在的城换了主人
+LostSoulmate,SoulmateLost,Subject,,0,No,失去了挚爱（第一版落地 L6：登神的动机，神选读它以后接）

@@ -441,9 +441,10 @@ bool Cares(const FXWWorld& World, FPersonHandle Who, FPersonHandle Other, float 
 	if (!Who.IsSet() || !Other.IsSet() || Who == Other) { return false; }
 	const FRelationTie* T = FindTie(World, FNetNode::Of(Who), FNetNode::Of(Other));
 	if (T && (T->Get(TEXT("Affection")) >= AffectionLine || T->HasLabel(TEXT("Lover")) || T->HasLabel(TEXT("BestFriend")) || T->HasLabel(TEXT("SwornSibling"))
-		|| T->HasLabel(TEXT("Spouse")) || T->HasLabel(TEXT("Father")) || T->HasLabel(TEXT("Mother")))) { return true; }   // 他的父母（标签记在子女对父母的关系上）
+		|| T->HasLabel(TEXT("Spouse")) || T->HasLabel(TEXT("Father")) || T->HasLabel(TEXT("Mother")) || T->HasLabel(TEXT("Adoptive"))
+		|| T->HasLabel(TEXT("Soulmate")) || T->Get(TEXT("Lust")) >= AffectionLine)) { return true; }   // 他的父母（标签记在子女对父母的关系上）；挚爱、情欲的对象、养父母（L6）
 	const FRelationTie* Back = FindTie(World, FNetNode::Of(Other), FNetNode::Of(Who));
-	return Back && (Back->HasLabel(TEXT("Father")) || Back->HasLabel(TEXT("Mother")));   // 他的子女
+	return Back && (Back->HasLabel(TEXT("Father")) || Back->HasLabel(TEXT("Mother")) || Back->HasLabel(TEXT("Adoptive")));   // 他的子女（养子女照亲生，L6）
 }
 
 void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArray<FNetNode>& Out)

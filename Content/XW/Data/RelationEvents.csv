@@ -4,7 +4,7 @@
 # From / To：Subject（事件的当事人）· Other（对方）· Comrades（同一文明、在他附近 Bonds.ComradeRadius 格内、也在交战中的人）· Acquaintances（对当事人有关系的人）· ZonePeople（对方附近、正在交战的其他人，不分文明）· Mourners（对死者好感 >= Bonds.MournAffection、或是他的恋人 / 挚友 / 朋友）· Protagonist（代行者，1e-3）· CivKing（事件里 Civ 那国的头，重做落地 1e-2c-3）· King（对方所属文明的王）· CityPeople（事件那座城的市民）· Governor（那座城的城主）· Civ / OtherCiv（事件的文明 / 对方文明，To 才能用）· God（事件的神，To 才能用）· Self（From 自己：心境，To 才能用；重做落地 1d）
 # Kind：关系种类 Id（身份写 1 = 设上），或 Count.<计数>（一起经历的次数）。Amount：怨恨、仇恨、愤怒按 From 的记仇系数放大，感恩、好感、悲痛按念旧情系数放大
 # From 还可以是 Parents（当事人与对方的父母，第 2 步 2b）；Cherished 也算配偶、亡配偶与父母子女（2b）
-# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayNotHigher（同途径、序列不比他高）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）· IfNone（这一种还没有过才写）· PlayerCiv（From 是玩家犹格文明的人、对象不是他自己，1e-3）· CountIs1（事件 Count = 1，如攻下城）
+# Condition：CountIs2（事件 Count = 2，通关）· SamePathwayNotHigher（同途径、序列不比他高）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）· IfNone（这一种还没有过才写）· PlayerCiv（From 是玩家犹格文明的人、对象不是他自己，1e-3）· CountIs1（事件 Count = 1，如攻下城）· Soulmate（From 和当事人或对方是挚爱，第一版落地 L6）
 # MergeTurns：空 = 每次一笔；数字 = 同一种、同一事由、同一人造成，这么多回合内并成一笔（计数则不再加）
 Id,Event,From,To,Kind,Amount,Condition,MergeTurns
 AttackedResent,Attacked,Subject,Other,Resentment,3,,0
@@ -118,3 +118,24 @@ EdictInciteResent,EdictDone.Incite,CityPeople,OtherCivKing,Resentment,15,,
 EdictScandalExposeRespect,EdictDone.Scandal,OtherCivPeople,Subject,Respect,-10,CountIs1,
 EdictScandalLeverage,EdictDone.Scandal,CivKing,Subject,Leverage,1,CountIs2,
 
+# 情爱与羁绊（第一版落地 L6）：Cherished 也算结义、挚爱；Soulmate = From 和当事人（或对方）是挚爱
+SoulmateGrief,Death,Mourners,Self,Grief,50,Soulmate,
+DeathHatredCherished,Death,Mourners,Other,Hatred,20,Cherished,
+ExecutedHatredCherished,Executed,Mourners,Other,Hatred,20,Cherished,
+SacrificeResentSoulmate,Sacrifice,Mourners,King,Resentment,20,Soulmate,
+StruckCount,Attacked,Subject,Other,Count.Struck,1,,0
+EdictSummonAffection,EdictDone.Summon,Subject,CivKing,Affection,5,,
+EdictSummonAttended,EdictDone.Summon,Subject,CivKing,Count.Attended,1,,
+EdictRewardAttended,EdictDone.Reward,Subject,CivKing,Count.Attended,1,,
+EdictAppeasementAttended,EdictDone.GrantAppeasement,Subject,CivKing,Count.Attended,1,,
+EdictFavorAttended,EdictDone.Favor,Subject,CivKing,Count.Attended,1,,
+EdictForbidResent,EdictDone.ForbidMarriage,Subject,CivKing,Resentment,20,,
+EdictForbidResentOther,EdictDone.ForbidMarriage,Other,CivKing,Resentment,20,,
+EdictSeparateResent,EdictDone.Separate,Subject,CivKing,Resentment,30,,
+EdictSeparateResentOther,EdictDone.Separate,Other,CivKing,Resentment,30,,
+EdictSeparateResentSoulmate,EdictDone.Separate,Subject,CivKing,Resentment,20,Soulmate,
+EdictSeparateResentSoulmateOther,EdictDone.Separate,Other,CivKing,Resentment,20,Soulmate,
+EdictPermitGratitude,EdictDone.PermitMarriage,Subject,CivKing,Gratitude,10,,
+EdictPermitGratitudeOther,EdictDone.PermitMarriage,Other,CivKing,Gratitude,10,,
+EdictHostageFear,EdictDone.Hostage,Subject,CivKing,Fear,20,,
+EdictHostageResent,EdictDone.Hostage,Other,CivKing,Resentment,30,,

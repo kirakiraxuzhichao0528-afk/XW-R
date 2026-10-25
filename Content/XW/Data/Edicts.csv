@@ -10,6 +10,14 @@ Reward,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,
 GiftLuxury,Reward,Quick,Instant,Gift,Person,No,0,0,0,0,,,,
 GrantAppeasement,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,
 Favor,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,
+# 情爱与羁绊（第一版落地 L6）：召见（他好感 +、被冷落的计时清零）；成全与拆散（两个人：Target 一个、People[0] 另一个）—— 准婚（婚俗挡着的恋人特许结婚）、禁婚、拆散；美人计、以情为质（密谕的差事）、放了人质。赐结义不做（用户定 2 丙：结义只有自结）
+Summon,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,
+PermitMarriage,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,
+ForbidMarriage,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,Yes
+Separate,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,Yes
+Honeytrap,Secret,Intent,Errand,,Person,No,0,20,0,0,Honeytrap,,,Yes
+Hostage,Secret,Intent,Errand,,Person,No,0,15,0,0,Hostage,,,Yes
+ReleaseHostage,Secret,Quick,Instant,,Person,No,0,0,0,0,,,,
 Unfavor,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,Yes
 Demote,Reward,Quick,Instant,,Person,No,0,0,0,0,,,,Yes
 Execute,Reward,Quick,Instant,,Person,HighOffice,10,0,0,0,,,,Yes
@@ -55,9 +63,6 @@ Alliance,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a,
 MarriageAlliance,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a,
 Teach,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,L7a,
 Pressure,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a,
-SwornBrotherhood,Appoint,Quick,Instant,,Person,No,0,0,0,0,,,L6,
-Honeytrap,Secret,Intent,Errand,,Person,No,0,0,0,0,,,L6,Yes
-Hostage,Secret,Intent,Errand,,Person,No,0,0,0,0,,,L6,Yes
 Assassinate,Secret,Intent,Errand,,Person,No,0,0,0,0,,,L7b,Yes
 WorshipYog,Rite,Quick,Instant,,None,No,0,0,0,0,,,L5b,
 DeceiveOracle,Secret,Intent,Instant,,None,No,0,0,0,0,,,L5b,

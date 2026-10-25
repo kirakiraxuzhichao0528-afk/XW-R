@@ -28,6 +28,11 @@
 #include "World/Regime.h"
 #include "World/Relations.h"
 #include "World/Revenue.h"
+#include "World/Romance.h"
+#include "World/Bonds.h"
+#include "World/Family.h"
+#include "World/Kin.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "World/CityPlans.h"
 #include "World/Disasters.h"
 #include "World/WorldEvents.h"
@@ -97,6 +102,9 @@ namespace
 		XWEvents::Note(World, MoveTemp(E));
 	}
 
+	/** 对两个人下的敕令（成全与拆散，第一版落地 L6）：Target 是一个，People[0] 是另一个 */
+	bool IsPairEdict(FName Id) { return Id == TEXT("PermitMarriage") || Id == TEXT("ForbidMarriage") || Id == TEXT("Separate"); }
+
 	/** 这道敕令的对象落在世界事件的哪几栏 */
 	void Subjects(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& C, FPersonHandle& OutPerson, FPersonHandle& OutOther, FCivilizationHandle& OutCiv, FCityHandle& OutCity)
 	{
@@ -109,6 +117,7 @@ namespace
 			OutPerson = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
 			OutOther = C.Target;
 		}
+		if (IsPairEdict(Def.Id)) { OutOther = C.People.Num() > 0 ? C.People[0] : FPersonHandle(); }   // 成全与拆散（L6）：两个人
 		if (const FPerson* T = World.GetEntities().FindPerson(OutPerson); T && !OutCiv.IsSet() && T->Civilization != CivOfIssuer(World, C)) { OutCiv = T->Civilization; }
 		if (const FCity* City = World.GetCities().Find(OutCity); City && !OutCiv.IsSet()) { OutCiv = City->Civilization; }
 	}
@@ -348,6 +357,23 @@ namespace
 				if (Eyes >= XWParams::Get<FMemorialParams>().EyesMax) { return Fail(TEXT("EyesFull"), TEXT("Command.EdictEyesFull")); }
 			}
 		}
+		if (IsPairEdict(Id))   // 成全与拆散（L6）：另一个也是本国的人
+		{
+			const FPersonHandle B = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
+			const FPerson* Other = OwnPerson(World, Civ, B);
+			if (!Other || Other->bProtagonist || B == C.Target) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+			const bool bLovers = XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("Lover"), FNetNode::Of(B));
+			if (Id == TEXT("PermitMarriage"))   // 准婚：婚俗挡着的恋人，别的都能结
+			{
+				FName Why;
+				if (!bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
+				if (XWRomance::CustomAllows(World, C.Target, B)) { return Fail(TEXT("NotForbidden"), TEXT("Command.EdictNotForbidden")); }
+				if (!XWFamily::CanMarry(World, C.Target, B, &Why, /*bIgnoreCustom*/ true)) { return FailText(TEXT("CannotMarry"), XWText::Str(*(FString(TEXT("Command.Marry")) + Why.ToString()))); }
+			}
+			if (Id == TEXT("ForbidMarriage") && XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("MarriageBanned"), FNetNode::Of(B))) { return Fail(TEXT("AlreadyBanned"), TEXT("Command.EdictAlreadyBanned")); }
+			if (Id == TEXT("Separate") && !bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
+		}
+		if (Id == TEXT("ReleaseHostage") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Hostage"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotHostage"), TEXT("Command.EdictNotHostage")); }   // 放了人质（L6）
 		if (Id == TEXT("AdoptPlan") && !XWCityPlans::FindProposed(World, C.TargetCity)) { return Fail(TEXT("NoProposal"), TEXT("Command.EdictNoPlanProposal")); }   // 采纳营建献策（L4-8）
 		if (Id == TEXT("Construct"))   // 营建：本国分城的规划插一项到最前（Slot 种类 0 区域 · 1 建筑 · 2 神迹，Ids[0] 是什么，Tile 哪一格）
 		{
@@ -417,6 +443,22 @@ namespace
 		{
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
 			if (!T || T->IsMonster() || !T->Civilization.IsSet() || T->Civilization == Civ || World.GetRulerOf(T->Civilization) == C.Target || XWFactions::FindFactionOf(World, C.Target) != INDEX_NONE) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+		}
+		if (Def.Id == TEXT("Honeytrap"))   // 美人计（L6）：别国的王或二级职位的人，要被承办人吸引
+		{
+			const FPerson* T = World.GetEntities().FindPerson(C.Target);
+			const FRegimeOfficeDef* Office = T ? XWOffices::GetOffice(World, C.Target) : nullptr;
+			if (!T || T->IsMonster() || !T->Civilization.IsSet() || T->Civilization == Civ || !(World.GetRulerOf(T->Civilization) == C.Target || (Office && Office->Tier <= 2))) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+			if (!XWBonds::IsAttracted(World, C.Target, C.Actor)) { return Fail(TEXT("NotAttracted"), TEXT("Command.EdictNotAttracted")); }
+		}
+		if (Def.Id == TEXT("Hostage"))   // 以情为质（L6）：他最在乎的人在本国城里
+		{
+			const FPerson* T = World.GetEntities().FindPerson(C.Target);
+			const FPersonHandle Held = T ? XWRomance::GetMostCherished(World, C.Target) : FPersonHandle();
+			const FCity* Where = World.GetCities().Find(World.GetCities().GetCityOf(Held));
+			if (!T || T->IsMonster() || C.Target == World.GetRulerOf(Civ) || C.Target == C.Actor) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+			if (!Held.IsSet() || !Where || Where->Civilization != Civ) { return Fail(TEXT("NoHostage"), TEXT("Command.EdictNoHostage")); }
+			if (XWNetwork::HasLabel(World, FNetNode::Of(World.GetRulerOf(Civ)), TEXT("Hostage"), FNetNode::Of(C.Target))) { return Fail(TEXT("AlreadyHostage"), TEXT("Command.EdictAlreadyHostage")); }
 		}
 		if (Def.Id == TEXT("Incite"))
 		{
@@ -491,6 +533,44 @@ namespace
 		{
 			XWHoldings::Transfer(World, FHolder::Treasury(Civ), FHolder::OfPerson(King), EYieldType::Gold, C.Amount, TEXT("PrivyGrant"), King);
 		}
+		else if (Id == TEXT("PermitMarriage"))   // 准婚（L6）：婚俗挡着的恋人特许结婚；信禁止那位神的本国人看轻王
+		{
+			const FPersonHandle B = C.People[0];
+			XWFamily::Wed(World, C.Target, B, true, TEXT("Permitted"));
+			if (const FCivilization* CivData = World.GetEntities().FindCivilization(Civ))
+			{
+				for (FPersonHandle H : CivData->People)
+				{
+					const FPerson* Q = World.GetEntities().FindPerson(H);
+					if (!Q || Q->IsMonster() || H == King || H == C.Target || H == B || !XWRomance::GodForbidsSameSex(World, Q->MainGod)) { continue; }
+					XWNetwork::Add(World, FNetNode::Of(H), TEXT("Contempt"), FNetNode::Of(King), XWParams::Get<FRomanceParams>().PermitContempt, TEXT("PermitMarriage"));
+				}
+			}
+		}
+		else if (Id == TEXT("ForbidMarriage"))   // 禁婚（L6）：两人不能结婚
+		{
+			XWNetwork::SetLabel(World, FNetNode::Of(C.Target), TEXT("MarriageBanned"), FNetNode::Of(C.People[0]), true, TEXT("ForbidMarriage"));
+		}
+		else if (Id == TEXT("Separate"))   // 拆散（L6）：恋人（挚爱）去掉，爱慕压到恋人线以下；夫妻就离婚。先发办成（挚爱的怨恨要看身份还在不在）
+		{
+			const FPersonHandle B = C.People[0];
+			NoteDone(World, Def, C, 1);
+			const float Floor = XWParams::Get<FRomanceParams>().CrushLine - 10.0f;
+			for (const TPair<FPersonHandle, FPersonHandle>& Pair : { TPair<FPersonHandle, FPersonHandle>(C.Target, B), TPair<FPersonHandle, FPersonHandle>(B, C.Target) })
+			{
+				const float Love = XWNetwork::Get(World, FNetNode::Of(Pair.Key), TEXT("Love"), FNetNode::Of(Pair.Value));
+				if (Love > Floor) { XWNetwork::Add(World, FNetNode::Of(Pair.Key), TEXT("Love"), FNetNode::Of(Pair.Value), Floor - Love, TEXT("Separated"), FNetNode::Of(King)); }
+			}
+			XWNetwork::SetLabel(World, FNetNode::Of(C.Target), TEXT("Lover"), FNetNode::Of(B), false, TEXT("Separated"), FNetNode::Of(King));
+			XWNetwork::SetLabel(World, FNetNode::Of(C.Target), TEXT("Soulmate"), FNetNode::Of(B), false, TEXT("Separated"), FNetNode::Of(King));
+			if (XWKin::GetSpouse(World, C.Target) == B) { XWKin::Divorce(World, C.Target, TEXT("Separated")); }
+			return;
+		}
+		else if (Id == TEXT("ReleaseHostage"))   // 放了人质（L6）：意愿那一项没了，畏惧退回去
+		{
+			XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Hostage"), FNetNode::Of(C.Target), false, TEXT("ReleaseHostage"));
+			XWNetwork::Add(World, FNetNode::Of(C.Target), TEXT("Fear"), FNetNode::Of(King), -XWParams::Get<FRomanceParams>().HostageFear, TEXT("ReleaseHostage"));
+		}
 		else if (Id == TEXT("GrantSecretMemorial"))   // 特许密折：他成了王的耳目，奏章直达
 		{
 			XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Eyes"), FNetNode::Of(C.Target), true, TEXT("GrantSecretMemorial"));
@@ -558,6 +638,11 @@ namespace
 		}
 		else if (C.Target.IsSet()) { Order.Target = FNetNode::Of(C.Target); }
 		else if (C.TargetCiv.IsSet()) { Order.Target = FNetNode::Of(C.TargetCiv); }
+		if (Def.bHarms && C.Target.IsSet())   // 背誓（L6）：结义的人当了对另一方下坏事敕令的承办人
+		{
+			XWRomance::BreakOath(World, C.Actor, C.Target);
+			for (FPersonHandle M : C.People) { XWRomance::BreakOath(World, M, C.Target); }
+		}
 		Order.GrantFrom = Def.Id == TEXT("Bribe") ? PayerOf(World, Civ, C) : FHolder::Treasury(Civ);   // 收买可以从内帑出（L4-3）
 		if (Def.Id == TEXT("Bribe")) { Order.GrantGold = C.Amount; }
 		if (Def.Id == TEXT("Training")) { Order.GrantDivinity = C.Amount; }
@@ -621,8 +706,7 @@ namespace
 		}
 		else if (Id == TEXT("Watch") && TargetP)   // 监视（L3d-6）：他的私情、派系成员身份成了王的把柄（他瞒过的奏章由巡查查）
 		{
-			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Target));
-			const bool bAffair = Book && Book->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("Lover")); }) && Book->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("Spouse")); });
+			const bool bAffair = XWRomance::HasSecretRomance(World, Target);   // 私情：婚外情、露水情缘、禁忌之恋（L6）
 			const bool bFaction = XWFactions::FindFactionOf(World, Target) != INDEX_NONE;
 			if (bAffair || bFaction) { XWNetwork::SetLabel(World, FNetNode::Of(KingH), TEXT("Leverage"), FNetNode::Of(Target), true, TEXT("Watch")); }
 			Count = (bAffair || bFaction) ? 2 : 1;
@@ -642,27 +726,31 @@ namespace
 				XWRelations::AddOpinion(World, Other, TargetCiv, EOpinionSource::Slandered, P.ExposedRelation * 0.5f);
 			}
 		}
-		else if (Id == TEXT("Scandal"))   // 有私情才有结果：揭发 = 配偶发现；压下 = 王握把柄
+		else if (Id == TEXT("Scandal"))   // 有私情才有结果（婚外情、露水情缘、禁忌之恋，L6）：揭发 = 配偶发现、禁忌之恋败露；压下 = 王握把柄
 		{
-			const bool bAffair = TargetP && XWNetwork::FindBook(World, FNetNode::Of(Target)) && XWNetwork::FindBook(World, FNetNode::Of(Target))->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("Lover")); })
-				&& XWNetwork::FindBook(World, FNetNode::Of(Target))->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("Spouse")); });
-			if (!bAffair) { return; }
+			if (!TargetP || !XWRomance::HasSecretRomance(World, Target)) { return; }
 			Count = bExpose ? 1 : 2;
-			if (bExpose)
+			if (bExpose) { XWRomance::ExposeSecretRomance(World, Target); }
+		}
+		else if (Id == TEXT("Honeytrap") && TargetP)   // 美人计（L6）：对象爱上承办人、王握他把柄、那国的情报层 +1
+		{
+			const FRomanceParams& RP = XWParams::Get<FRomanceParams>();
+			XWNetwork::Add(World, FNetNode::Of(Target), TEXT("Love"), FNetNode::Of(E->Leader), RP.HoneytrapLove, TEXT("Honeytrap"), FNetNode::Of(E->Leader));
+			XWNetwork::SetLabel(World, FNetNode::Of(KingH), TEXT("Leverage"), FNetNode::Of(Target), true, TEXT("Honeytrap"));
+			if (FCivilizationKnowledge* Knowledge = World.GetKnowledgeSystemMutable().Find(Civ); Knowledge && TargetCiv.IsSet())
 			{
-				const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Target));
-				for (const FRelationTie& T : Book->Ties)
-				{
-					if (!T.HasLabel(TEXT("Spouse"))) { continue; }
-					FWorldEvent Cheated;   // 配偶发现他有了别人（家族卡的反应照旧）
-					Cheated.Kind = EWorldEventKind::Cheated;
-					Cheated.Person = T.Target.AsPerson();
-					Cheated.Other = Target;
-					Cheated.Count = 1;
-					XWEvents::Note(World, MoveTemp(Cheated));
-					break;
-				}
+				const int32 Now = FMath::Max((int32)Knowledge->GetIntelGrant(TargetCiv), (int32)XWDiplomacy::GetIntelLevel(World, Civ, TargetCiv));
+				Knowledge->SetIntelGrant(TargetCiv, (EIntelLayer)FMath::Min(Now + 1, (int32)EIntelLayer::Num - 1));
 			}
+		}
+		else if (Id == TEXT("Hostage") && TargetP)   // 以情为质（L6）：扣住他最在乎的人（还在本国城里才扣得住）
+		{
+			const FPersonHandle Held = XWRomance::GetMostCherished(World, Target);
+			const FCity* Where = World.GetCities().Find(World.GetCities().GetCityOf(Held));
+			if (!Held.IsSet() || !Where || Where->Civilization != Civ) { return; }
+			XWNetwork::SetLabel(World, FNetNode::Of(KingH), TEXT("Hostage"), FNetNode::Of(Target), true, TEXT("Hostage"));
+			Note(World, EWorldEventKind::EdictDone, Civ, Id, Target, Held, TargetCiv, TargetCity, Count);
+			return;
 		}
 		Note(World, EWorldEventKind::EdictDone, Civ, Id, Target.IsSet() ? Target : E->Leader, Target.IsSet() ? Target : FPersonHandle(), TargetCiv, TargetCity, Count);
 	}

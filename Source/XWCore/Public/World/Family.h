@@ -43,6 +43,9 @@ struct FFamilyParams
 	float DivorceAffectionBelow = 10.0f;
 	float DivorceDislikeLine = 50.0f;
 	float DivorceHatredLine = 30.0f;
+	/** 聘礼与嫁妆（第一版落地 L6，用户定 5 乙：只有王族、二级职位以上）：两人里身份高的那一档，两家族长各给自家的新人这么多金币；赐婚由国库出 */
+	float DowryOfficial = 50.0f;
+	float DowryRoyal = 200.0f;
 };
 
 namespace XWFamily
@@ -51,12 +54,12 @@ namespace XWFamily
 	XWCORE_API bool IsAdult(const FXWWorld& World, FPersonHandle Person);
 
 	/**
-	 * 两人能不能结婚：都活着、不是怪物、成年、都没有现任配偶、不是同一个人、不是近亲（三代以内）。
-	 * 不能时 OutWhy 写原因 Id：Gone / NotAdult / Married / SamePerson / CloseKin
+	 * 两人能不能结婚：都活着、不是怪物、成年、都没有现任配偶、不是同一个人、不是近亲（三代以内）、婚俗允许（L6：同性婚姻、信的神、王的禁婚）。
+	 * 不能时 OutWhy 写原因 Id：Gone / NotAdult / Married / SamePerson / CloseKin / Forbidden / Faith / Banned；bIgnoreCustom = 不看婚俗（敕令「准婚」）
 	 */
-	XWCORE_API bool CanMarry(const FXWWorld& World, FPersonHandle A, FPersonHandle B, FName* OutWhy = nullptr);
+	XWCORE_API bool CanMarry(const FXWWorld& World, FPersonHandle A, FPersonHandle B, FName* OutWhy = nullptr, bool bIgnoreCustom = false);
 
-	/** 结婚并发世界事件「结婚」（bArranged = 赐婚，算政治联姻） */
+	/** 结婚并发世界事件「结婚」（bArranged = 赐婚，算政治联姻）；王族、二级职位以上的给聘礼嫁妆（L6） */
 	XWCORE_API bool Wed(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bArranged, FName Reason);
 
 	/** 每年年头：各城配对，再看要不要离婚 */
