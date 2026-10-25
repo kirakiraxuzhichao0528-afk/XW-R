@@ -19,6 +19,7 @@
 #include "HAL/PlatformTime.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Widgets/Images/SImage.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Text/STextBlock.h"
@@ -145,6 +146,9 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	RemoveWidget(WizardRoot);
 	RemoveWidget(TurnBarRoot);
+	RemoveWidget(CourtNavRoot);
+	RemoveWidget(TurnBannerRoot);
+	RemoveWidget(WhisperRoot);
 	RemoveWidget(ToastRoot);
 	RemoveWidget(NoticeRoot);
 	RemoveWidget(NoticeLogRoot);
@@ -407,7 +411,7 @@ void AXWDemoPlayerController::BuildGameHud()
 	CityPanelRoot = SNew(SBox)
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Bottom)
-		.Padding(FMargin(0.0f, 0.0f, 24.0f, 116.0f))
+		.Padding(FMargin(0.0f, 0.0f, 24.0f, 148.0f))   // 让出右下的结束回合缎带（R-9）
 		.Visibility_Lambda([WeakThis]()
 		{
 			const bool bShow = WeakThis.IsValid() && WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && !WeakThis->bCapitalPicking
@@ -458,20 +462,47 @@ void AXWDemoPlayerController::BuildGameHud()
 			SNew(SXWTopBar)
 			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
-			.OnOpenOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
-			.OnOpenPolicy_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(0); } })
-			.OnOpenMethod_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(1); } })
 			.OnToggleOverdraft_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->IssueKingCommand(ECommandVerb::SetOverdraft, !WeakThis->TopBarData.bAllowOverdraft); } })
 			.OnAcclaimKing_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->IssueKingCommand(ECommandVerb::Acclaim, false); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
+
+	// --- 右侧朝政入口（R-9，照界面原型 #nav）：领袖条下面；城市面板开着、选首都、大面板开着时收起 -------------
+	CourtNavRoot =
+		SNew(SBox)
+		.HAlign(HAlign_Right)
+		.VAlign(VAlign_Top)
+		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 150.0f : 84.0f, 24.0f, 0.0f); })
+		.Visibility_Lambda([WeakThis]()
+		{
+			if (!WeakThis.IsValid() || !WeakThis->TopBarData.bValid || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bBargainOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen) { return EVisibility::Collapsed; }
+			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
+			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+		})
+		[
+			SNew(SXWCourtNav)
+			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })
+			.OnMemorials_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(3); } })
+			.OnPolicy_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(0); } })
+			.OnOracle_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenOraclePanel(); } })
+			.OnStarChart_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenStarChart((int32)EProgressTree::Num); } })
+			.OnMethods_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(1); } })
+			.OnChurch_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->OpenPolicyPanel(2); } })
+			.OnKing_Lambda([WeakThis]()
+			{
+				const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+				const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+				if (W && W->GetProtagonist().IsSet()) { WeakThis->SelectPerson(W->GetProtagonist()); }
+			})
+		];
+	GEngine->GameViewport->AddViewportWidgetContent(CourtNavRoot.ToSharedRef(), ZOrderHud);
 
 	// --- 领袖条（E-4c）：右上角、顶栏下面；认识的文明一个纸娃娃头像，点了开外交面板 -------------
 	LeaderBarRoot =
 		SNew(SBox)
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Top)
-		.Padding(FMargin(0.0f, 44.0f, 16.0f, 0.0f))
+		.Padding(FMargin(0.0f, 76.0f, 24.0f, 0.0f))   // 顶栏 R-9 起高 66
 		.Visibility_Lambda([WeakThis]()
 		{
 			if (!WeakThis.IsValid() || WeakThis->LeaderBarData.Entries.Num() == 0 || WeakThis->bCapitalPicking) { return EVisibility::Collapsed; }
@@ -488,14 +519,11 @@ void AXWDemoPlayerController::BuildGameHud()
 	// --- 通知栏（A-9c）：右侧、顶栏下面；城市面板开着、选首都、星位图开着时收起 -------------
 	NotifyRoot =
 		SNew(SBox)
-		.HAlign(HAlign_Right)
-		.VAlign(VAlign_Top)
-		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 112.0f : 52.0f, 16.0f, 0.0f); })   // 有领袖条时往下让（E-4c）
+		.HAlign(HAlign_Left)   // R-9：挪到左边视角条下面（世界动向），右边让给朝政入口
 		.Visibility_Lambda([WeakThis]()
 		{
 			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bBargainOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen) { return EVisibility::Collapsed; }
-			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
-			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
+			return EVisibility::SelfHitTestInvisible;
 		})
 		[
 			SNew(SXWNotifyBar)
@@ -512,14 +540,14 @@ void AXWDemoPlayerController::BuildGameHud()
 				WeakThis->TickNotifications();
 			})
 		];
-	GEngine->GameViewport->AddViewportWidgetContent(NotifyRoot.ToSharedRef(), ZOrderHud);
+	// ⚠️ 不单独挂进视口：放进下面视角条那一列（R-9）
 
 	// --- 视角切换条：左上角（顶栏下面，A-9a 起往下挪） ----------------------------
 	ViewpointBarRoot =
 		SNew(SBox)
 		.HAlign(HAlign_Left)
 		.VAlign(VAlign_Top)
-		.Padding(FMargin(24.0f, 56.0f, 0.0f, 0.0f))
+		.Padding(FMargin(24.0f, 84.0f, 0.0f, 0.0f))   // 顶栏 R-9 起高 66
 		[
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()
@@ -602,6 +630,11 @@ void AXWDemoPlayerController::BuildGameHud()
 					]
 				]
 			]
+			// 世界动向（通知栏，R-9 从右上挪来）
+			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 0.0f)
+			[
+				NotifyRoot.ToSharedRef()
+			]
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(ViewpointBarRoot.ToSharedRef(), ZOrderHud);
 
@@ -619,6 +652,11 @@ void AXWDemoPlayerController::BuildGameHud()
 				return Mode ? Mode->GetCurrentTurn() : 0;
 			})
 			.ButtonText_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->GetTurnButtonText() : FText::GetEmpty(); })
+			.Warn_Lambda([WeakThis]()   // 「还有 N 本急奏未批」（R-9）
+			{
+				const int32 N = WeakThis.IsValid() && WeakThis->TopBarData.bValid ? WeakThis->TopBarData.MemorialsUrgent : 0;
+				return N > 0 ? FText::FormatNamed(XWText::Get(TEXT("GameUI.UrgentWarn")), TEXT("Count"), FText::AsNumber(N)) : FText::GetEmpty();
+			})
 			.OnNextTurn_Lambda([WeakThis]()
 			{
 				if (WeakThis.IsValid()) { WeakThis->PressTurnButton(); }   // A-5：有挡的事件先跳过去，没有才结束回合
@@ -626,12 +664,72 @@ void AXWDemoPlayerController::BuildGameHud()
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TurnBarRoot.ToSharedRef(), ZOrderHud);
 
+	// --- 回合横幅（R-9）：回合数一变放一次，不挡鼠标 --------------------------------
+	TurnBannerRoot =
+		SNew(SXWTurnBanner)
+		.Turn_Lambda([WeakThis]()
+		{
+			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetCurrentTurn() : 0;
+		})
+		.SubText_Lambda([WeakThis]() { return WeakThis.IsValid() ? FText::FromString(WeakThis->TopBarData.EraTitle) : FText::GetEmpty(); });
+	GEngine->GameViewport->AddViewportWidgetContent(TurnBannerRoot.ToSharedRef(), ZOrderToast - 1);
+
+	// --- 神迹的低语（R-8）：发光的字浮在模型头顶上 30 厘米，跟着镜头走；淡入 1 秒、停 2.6 秒、淡出 1 秒 --------------------
+	{
+		auto WhisperAlpha = [WeakThis]() -> float
+		{
+			if (!WeakThis.IsValid()) { return 0.0f; }
+			const float T = (float)(FPlatformTime::Seconds() - WeakThis->WhisperStart);
+			return T < 0.0f || T > 4.6f ? 0.0f : FMath::Clamp(FMath::Min(T, 4.6f - T), 0.0f, 1.0f);
+		};
+		TSharedRef<SOverlay> Glow = SNew(SOverlay);
+		static const FVector2f GlowOffsets[] = { FVector2f(-2.0f, 0.0f), FVector2f(2.0f, 0.0f), FVector2f(0.0f, -2.0f), FVector2f(0.0f, 2.0f), FVector2f(-1.5f, -1.5f), FVector2f(1.5f, 1.5f), FVector2f(-1.5f, 1.5f), FVector2f(1.5f, -1.5f) };
+		for (const FVector2f& Off : GlowOffsets)   // Slate 的字影不带模糊：八个方向各叠一层淡青，近似网页的 text-shadow 0 0 14px
+		{
+			Glow->AddSlot().Padding(FMargin(FMath::Max(0.0f, Off.X), FMath::Max(0.0f, Off.Y), FMath::Max(0.0f, -Off.X), FMath::Max(0.0f, -Off.Y)))
+			[
+				SNew(STextBlock).Text_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->WhisperText : FText::GetEmpty(); })
+				.Font(FXWStyle::Font(EXWFontSize::Display)).Justification(ETextJustify::Center)
+				.ColorAndOpacity_Lambda([WhisperAlpha]() { return FSlateColor(FLinearColor(0.31f, 0.85f, 0.74f, 0.22f * WhisperAlpha())); })
+			];
+		}
+		Glow->AddSlot()
+		[
+			SNew(STextBlock).Text_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->WhisperText : FText::GetEmpty(); })
+			.Font(FXWStyle::Font(EXWFontSize::Display)).Justification(ETextJustify::Center)
+			.ColorAndOpacity_Lambda([WhisperAlpha]() { return FSlateColor(FLinearColor::FromSRGBColor(FColor(0xE9, 0xFF, 0xF8)).CopyWithNewOpacity(WhisperAlpha())); })
+		];
+		WhisperRoot = SNew(SBox)
+			.HAlign(HAlign_Left)
+			.VAlign(VAlign_Top)
+			.Visibility_Lambda([WhisperAlpha]() { return WhisperAlpha() > 0.0f ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
+			[
+				SNew(SBox)
+				.WidthOverride(640.0f)
+				.RenderTransform_Lambda([WeakThis]() -> TOptional<FSlateRenderTransform>
+				{
+					FVector2D Px;
+					int32 SizeX = 0, SizeY = 0;
+					if (!WeakThis.IsValid()) { return TOptional<FSlateRenderTransform>(); }
+					WeakThis->GetViewportSize(SizeX, SizeY);
+					if (SizeX <= 0 || !WeakThis->ProjectWorldLocationToScreen(WeakThis->WhisperAt + FVector(0.0, 0.0, 30.0), Px)) { return FSlateRenderTransform(FVector2f(-9999.0f, -9999.0f)); }
+					const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
+					return FSlateRenderTransform(FVector2f((float)Px.X / Dpi - 320.0f, (float)Px.Y / Dpi - 56.0f));
+				})
+				[
+					Glow
+				]
+			];
+		GEngine->GameViewport->AddViewportWidgetContent(WhisperRoot.ToSharedRef(), ZOrderHud + 1);
+	}
+
 	// --- 提示条：上方居中，平时隐藏 --------------------------------------------
 	ToastRoot =
 		SNew(SBox)
 		.HAlign(HAlign_Center)
 		.VAlign(VAlign_Top)
-		.Padding(FMargin(0.0f, 36.0f, 0.0f, 0.0f))
+		.Padding(FMargin(0.0f, 80.0f, 0.0f, 0.0f))   // 顶栏 R-9 起高 66
 		.Visibility_Lambda([WeakThis]()
 		{
 			return (WeakThis.IsValid() && FPlatformTime::Seconds() < WeakThis->ToastUntil)
@@ -639,16 +737,29 @@ void AXWDemoPlayerController::BuildGameHud()
 		})
 		[
 			SNew(SBorder)
-			.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel))
-			.Padding(FMargin(24.0f, 10.0f))
+			.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
+			.BorderBackgroundColor(XWColors::InkDeep)
+			.Padding(FMargin(0.0f))
 			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth()
+				[
+					SNew(SBox).WidthOverride(3.0f)
+					[
+						SNew(SImage).Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
+						.ColorAndOpacity_Lambda([WeakThis]() { return FSlateColor((WeakThis.IsValid() && WeakThis->bToastError) ? XWColors::Cinnabar : XWColors::Gold); })
+					]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(FMargin(20.0f, 12.0f, 28.0f, 12.0f))
+				[
 				SNew(STextBlock)
 				.Font(FXWStyle::Font(EXWFontSize::Body))
 				.Text_Lambda([WeakThis]() { return WeakThis.IsValid() ? WeakThis->ToastText : FText::GetEmpty(); })
 				.ColorAndOpacity_Lambda([WeakThis]()
 				{
-					return FSlateColor((WeakThis.IsValid() && WeakThis->bToastError) ? XWColors::CinnabarHi : XWColors::GoldHi);
+					return FSlateColor((WeakThis.IsValid() && WeakThis->bToastError) ? XWColors::Rose : XWColors::Paper);
 				})
+				]
 			]
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(ToastRoot.ToSharedRef(), ZOrderToast);
@@ -753,6 +864,9 @@ void AXWDemoPlayerController::RemoveGameHud()
 	RemoveWidget(NotifyRoot);
 	RemoveWidget(ViewpointBarRoot);
 	RemoveWidget(TurnBarRoot);
+	RemoveWidget(CourtNavRoot);
+	RemoveWidget(TurnBannerRoot);
+	RemoveWidget(WhisperRoot);
 	RemoveWidget(ToastRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
@@ -2120,6 +2234,21 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 {
 	if (bCapitalPicking) { return; }   // 选首都时左键归选首都（A-4c）
 	if (bPlacing) { OnPlacementClick(Tile); return; }   // 放置区域、构筑神迹时左键归放置（A-8b）
+	// 点到的格子动一下（地图美术重做 R-8：枝叶沙沙、窗亮起来、水起涟漪、神迹醒过来），神迹浮出低语
+	if (AXWDemoGameMode* FxMode = GetDemoMode())
+	{
+		if (AXWMapRenderer* FxRenderer = FxMode->GetMapRenderer())
+		{
+			FVector At;
+			const FString Whisper = FxRenderer->ReactTile(Tile, At);
+			if (!Whisper.IsEmpty())
+			{
+				WhisperText = FText::FromString(Whisper);
+				WhisperAt = At;
+				WhisperStart = FPlatformTime::Seconds();
+			}
+		}
+	}
 	if (PersonAim != 0 && SelectedPerson.IsSet())   // 人物面板点了「移动」「攻击」：这一下左键就是下令（同右键）
 	{
 		if (PersonAim == 2 && !IsEnemyTargetTile(Tile)) { ShowToast(XWText::Get(TEXT("Demo.AimNeedEnemy")), true); return; }   // 攻击没点到敌人：留在选目标

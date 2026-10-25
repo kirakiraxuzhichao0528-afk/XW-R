@@ -513,6 +513,27 @@ public:
 	int32 PickTile(const FVector& WorldOrigin, const FVector& WorldDirection) const;
 
 	/**
+	 * 点一格（地图美术重做 R-8）：这格上的模型按类别动一下（枝叶沙沙、窗一圈圈亮起来、水起涟漪、岩浆翻涌，房子不弹，见 M_XWPrimVC）、
+	 * 常驻粒子与特殊着色面跟着翻涌、灯亮一下、只在点击时出现的粒子（落叶、钟声的金光）冒一阵。
+	 * 返回这格的低语（神迹的「……谁在看着源头？」，`ModelFX.json`；没有为空），OutWhisperAt = 低语浮在哪（模型顶上，世界坐标）
+	 */
+	FString ReactTile(int32 TileIndex, FVector& OutWhisperAt);
+
+	virtual void Tick(float DeltaSeconds) override;
+
+	/** 效果层的点光亮度：three.js 里的强度 × 这个数 = UE 的坎德拉（R-8；网页与 UE 的曝光不同，按实机调） */
+	UPROPERTY(EditAnywhere, Category = "XW|效果", meta = (DisplayName = "效果灯亮度倍数", ClampMin = "0"))
+	float FXLightScale = 30.0f;
+
+	/** 效果层最多几盏点光（多了只是不再加灯，粒子、着色面照画） */
+	UPROPERTY(EditAnywhere, Category = "XW|效果", meta = (DisplayName = "效果灯上限", ClampMin = "0"))
+	int32 FXLightLimit = 96;
+
+	/** 粒子大小：three.js 的 size × 这个数 = 小晶体半径（厘米） */
+	UPROPERTY(EditAnywhere, Category = "XW|效果", meta = (DisplayName = "粒子大小倍数", ClampMin = "0"))
+	float FXParticleScale = 0.8f;
+
+	/**
 	 * 一格顶面的 6 个角（世界空间，顺序同国界线：从正上方那个角起顺时针），高亮层投屏用。
 	 * 角 N → 角 N+1 那条边正对的邻格方向见 `GetEdgeDirection`。Lift = 往上抬多少（免得和地面打架）。没建过图返回 false
 	 */
@@ -764,6 +785,48 @@ private:
 
 	/** 已经藏过装饰的格子 */
 	TSet<int32> DecorHiddenTiles;
+
+	// --- 效果层（地图美术重做 R-8；`XWModelFX.h`、`Scripts/import_prim_fx.py`）---------------------------------
+	//   两组：0 = 地图层（装饰、天然神迹，重建地图时清），1 = 标记层（区域、楼、改良、构筑神迹，刷新标记时清）
+	struct FXWReactRef
+	{
+		TWeakObjectPtr<class UInstancedStaticMeshComponent> Layer;
+		int32 Id = INDEX_NONE;
+		/** 点击时刻写进第几个实例数据：模型 3（M_XWPrimVC）、粒子 6、着色面 1 */
+		int32 ClickIndex = 3;
+		/** 是效果（粒子、着色面），不是模型本身：藏装饰时一起藏 */
+		bool bFX = false;
+	};
+	struct FXWPlacedFX
+	{
+		const struct FXWModelFX* FX = nullptr;
+		FTransform Xf;
+		/** 模型顶上（世界坐标），低语浮在这 */
+		FVector Top = FVector::ZeroVector;
+	};
+	struct FXWFXLight
+	{
+		TWeakObjectPtr<class UPointLightComponent> Light;
+		float Base = 0.0f;
+		float Pulse = 0.0f;
+		float Flash = 0.0f;
+		float Phase = 0.0f;
+		TArray<int32> Tiles;
+		int32 Set = 0;
+	};
+	TMultiMap<int32, FXWReactRef> ReactByTile[2];
+	TMultiMap<int32, FXWPlacedFX> PlacedFXByTile[2];
+	TArray<FXWFXLight> FXLights;
+	/** 只在点击时出现的粒子（落叶、钟声）：放完这一阵就清 */
+	double BurstUntil = -1.0;
+
+	/** 一个模型摆下去以后：照 ModelFX.json 生成灯、粒子、雾、着色面，登记到这几格（点哪格都反应）。Set 见上 */
+	void SpawnModelFX(class UStaticMesh* Mesh, class UInstancedStaticMeshComponent* Layer, int32 InstanceId, const FTransform& Xf, const TArray<int32>& Tiles, int32 Set);
+	void ClearModelFX(int32 Set);
+	/** 效果层的实例层：Which 0 粒子（加亮）· 1 粒子（普通）· 2 着色面；Set 2 = 点击时冒一阵的粒子 */
+	class UHierarchicalInstancedStaticMeshComponent* GetFXLayer(int32 Set, int32 Which);
+	/** 一组粒子摆成实例（一颗一个），返回加进了哪层的哪几个 */
+	void AddFXParticles(const struct FXWModelFXItem& Item, const FTransform& Xf, const TArray<int32>& Tiles, int32 Set, float ClickTime, uint32 RandSeed);
 
 	/** 藏掉一格的地貌装饰（区域格、内城格） */
 	void HideDecorOnTile(int32 TileIndex);

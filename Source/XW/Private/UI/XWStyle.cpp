@@ -23,6 +23,7 @@ bool FXWStyle::bFontsLoaded = false;
 const FName FXWStyle::ButtonPrimary(TEXT("XW.Button.Primary"));
 const FName FXWStyle::ButtonSecondary(TEXT("XW.Button.Secondary"));
 const FName FXWStyle::ButtonListItem(TEXT("XW.Button.ListItem"));
+const FName FXWStyle::ButtonBare(TEXT("XW.Button.Bare"));
 const FName FXWStyle::SpinBox(TEXT("XW.SpinBox"));
 const FName FXWStyle::EditableTextBox(TEXT("XW.EditableTextBox"));
 const FName FXWStyle::BrushPanel(TEXT("XW.Brush.Panel"));
@@ -218,18 +219,24 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 		}
 	}
 
-	// --- 按钮 --------------------------------------------------------------
+	// --- 按钮（R-9 照原型：主 = 猩红实底无描边；次 = 透明底 + 骨白 40% 细线，悬停铺一层骨白 10%；列表项 = 悬停 8%）---
+	const FLinearColor Bone10 = FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0x1A));
+	const FLinearColor Bone14 = FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0x24));
 	Style->Set(ButtonPrimary, MakeButtonStyle(
 		XWColors::Cinnabar, XWColors::CinnabarHi, XWColors::CinnabarLo,
-		XWColors::Gold, XWColors::GoldHi));
+		FLinearColor::Transparent, XWColors::RoseFaint));
 
 	Style->Set(ButtonSecondary, MakeButtonStyle(
-		FLinearColor(0.0f, 0.0f, 0.0f, 0.35f), XWColors::GoldFaint, FLinearColor(0.0f, 0.0f, 0.0f, 0.55f),
-		XWColors::GoldDim, XWColors::Gold));
+		FLinearColor(0.0f, 0.0f, 0.0f, 0.22f), Bone10, Bone14,
+		XWColors::PaperLine, XWColors::Paper));
 
 	Style->Set(ButtonListItem, MakeButtonStyle(
-		FLinearColor::Transparent, XWColors::GoldFaint, FLinearColor(0.0f, 0.0f, 0.0f, 0.4f),
-		FLinearColor::Transparent, XWColors::GoldDim));
+		FLinearColor::Transparent, Bone10, Bone14,
+		FLinearColor::Transparent, FLinearColor::Transparent));
+
+	Style->Set(ButtonBare, FButtonStyle()
+		.SetNormal(FSlateNoResource()).SetHovered(FSlateNoResource()).SetPressed(FSlateNoResource()).SetDisabled(FSlateNoResource())
+		.SetNormalPadding(FMargin(0.0f)).SetPressedPadding(FMargin(0.0f)));
 
 	// --- 数值框（MF.4 开局第一页的 73 个参数）---------------------------------
 	{
@@ -240,7 +247,7 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 		FillActive.TintColor = XWColors::GoldDim;
 
 		Style->Set(SpinBox, FSpinBoxStyle()
-			.SetBackgroundBrush(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.35f), XWColors::GoldDim))
+			.SetBackgroundBrush(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.35f), XWColors::PaperFaint))
 			.SetHoveredBackgroundBrush(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.45f), XWColors::Gold))
 			.SetActiveBackgroundBrush(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.55f), XWColors::GoldHi))
 			.SetInactiveFillBrush(Fill)
@@ -253,7 +260,7 @@ TSharedRef<FSlateStyleSet> FXWStyle::Create()
 
 	// --- 文字输入框（MF.9 存档名）⚠️ 字体由控件自己设：样式表建立时字体资产可能还没加载 -------------
 	Style->Set(EditableTextBox, FEditableTextBoxStyle()
-		.SetBackgroundImageNormal(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.35f), XWColors::GoldDim))
+		.SetBackgroundImageNormal(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.35f), XWColors::PaperFaint))
 		.SetBackgroundImageHovered(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.45f), XWColors::Gold))
 		.SetBackgroundImageFocused(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.55f), XWColors::GoldHi))
 		.SetBackgroundImageReadOnly(MakeOutlinedBox(FLinearColor(0.0f, 0.0f, 0.0f, 0.2f), XWColors::GoldFaint))

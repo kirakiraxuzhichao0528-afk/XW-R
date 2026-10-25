@@ -38,6 +38,10 @@ flowchart LR
   UI_TrialPanel["闯关弹窗<br/>UI.TrialPanel"]
   UI_ViewpointBar["视角条<br/>UI.ViewpointBar"]
   UI_Workshop["工坊<br/>UI.Workshop"]
+  UI_GameUI --> UI_PolicyPanel
+  UI_GameUI --> UI_OraclePanel
+  UI_GameUI --> UI_StarChart
+  UI_GameUI --> UI_PersonPanel
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3

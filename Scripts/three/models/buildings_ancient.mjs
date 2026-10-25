@@ -1,517 +1,403 @@
-// 远古的楼（低模地图美术 M-8 B-2；美术总纲第四节乙「远古：新石器到青铜早期，低矮、圆形或长屋，木骨泥墙、巨石、图腾柱」，丙「神的母题」）。
-// 每栋楼一件，站在区域底座上：原点在楼的占地中心、底部贴地、Y 朝上，门朝 +Z（导进 UE 是 +Y，朝镜头）；单位厘米。
-// 在格里摆哪写在 MapModels.csv 的 OffsetX / OffsetY（= 这里的 x / z，格心 0）：后排中间 (0, -36) 一带放主楼，前左 / 前右留给别的楼。
-// 文明色：`civ` / `civ_dark`（顶点色 A = 0.5，母材质乘上文明色）。
-import { THREE, part, place, merge, wobble, bend, beam, rng } from '../lib.mjs';
-import { tufts, boulder } from './groups.mjs';
+// 远古的楼、远古政体格、九位神的特色建筑、万门城墙（2026-10-25 低模重做 · 精细版；零件见 arch.mjs / detail.mjs）。
+// 尺寸按区域格的楼位来：一栋 30 ~ 60 厘米见方；门朝 +Z。远古 = 低矮、圆或长屋、材料就地取（美术总纲第四节乙），咩咩配色。
+import { THREE, part, place, merge, wobble, beam, rng, ico, lathe, crook, candle, sigil, flag, skulls, taperGeo, v3 } from './arch.mjs';
+import { eye, tentacle } from './relics.mjs';
+import { anim, marker } from '../lib.mjs';
+import { rowHouse } from './city.mjs';
+import { crenellation } from './gothic.mjs';
+import { cbox, masonry, roundMasonry, stoneWall, plankWall, timberWall, roof, conicalRoof, windowAt, plankDoor, chimney, barrel, crate, sack, pot, woodpile, lanternPost, stoneSteps, fineColumn, cornice, clutter } from './detail.mjs';
 
-const ico = (r, d = 1) => new THREE.IcosahedronGeometry(r, d);
-const seedOf = (r) => Math.floor(r() * 9999);
-const EDGE = 115.47;
+const ROT = (g, ry, x = 0, z = 0) => { g.rotateY(ry); g.translate(x, 0, z); return g; };
 
-function post(x, z, h, rr, col, y0 = 0) {
-	return part(place(new THREE.CylinderGeometry(rr * 0.85, rr, h, 6), { x, y: y0 + h / 2, z }), col);
-}
-
-function box(w, h, d, t, col) {
-	return part(place(new THREE.BoxGeometry(w, h, d), t), col);
-}
-
-// 两坡顶：屋脊沿 Z，宽 w（含出檐）、长 len、高 rise，檐口在 y
-function gable(w, len, rise, y, col, seed = 1) {
-	const shape = new THREE.Shape([new THREE.Vector2(-w / 2, 0), new THREE.Vector2(w / 2, 0), new THREE.Vector2(0, rise)]);
-	const g = new THREE.ExtrudeGeometry(shape, { depth: len, bevelEnabled: false });
-	g.translate(0, y, -len / 2);
-	wobble(g, 0.4, 0.2, seed, 0.2);
-	return part(g, col);
-}
-
-// 圆锥顶（圆屋、帐篷）
-function coneRoof(rad, h, y, col, seg = 10, seed = 1) {
-	const g = new THREE.ConeGeometry(rad, h, seg, 2);
-	g.translate(0, y + h / 2, 0);
-	wobble(g, 0.5, 0.2, seed, 0.2);
-	return part(g, col);
-}
-
-// 一面幡：竖杆 + 文明色的布
-function banner(x, z, h, w) {
-	return [
-		post(x, z, h, 1.1, 'wood_dark'),
-		box(0.6, h * 0.3, w, { x: x + 0.8, y: h * 0.8, z: z + w / 2 + 0.6 }, 'civ'),
-		box(0.6, h * 0.07, w, { x: x + 0.8, y: h * 0.62, z: z + w / 2 + 0.6, rx: 0.15 }, 'civ_dark'),
-	];
-}
-
-// 一块不太规整的石头（立石、石板）
-function slab(w, h, d, t, col, seed) {
-	const g = new THREE.BoxGeometry(w, h, d, 1, 2, 1);
-	wobble(g, Math.min(w, d) * 0.12, 0.25, seed, 0.15);
-	return part(place(g, t), col);
-}
-
-// 一团叶冠：上半亮、下半暗
-function crown(r, x, y, z, s, lo, hi) {
-	const g = wobble(place(ico(s), { x, y, z, sy: 0.82 }), s * 0.13, 0.14, seedOf(r), 0.4);
-	return part(g, (c) => (c.y > y + s * 0.15 ? hi : lo));
-}
-
-// ---------------------------------------------------------------- 内城
-
-// 王座大厅：迈锡尼的 megaron —— 石台基上一座长方形大厅，山墙朝前，前面四柱门廊，两坡茅草顶，屋脊一道文明色；门前两面幡
+// 王座大厅：迈锡尼 megaron —— 两级石砌台基、石墙大厅（两侧暖光拱窗）、祭红筒瓦高尖两坡顶，前廊四根带槽石柱，
+// 山墙上一枚金眼纹与两盏烛，门前石阶、两面文明色幡、灯笼与祭品罐
 function palace() {
-	const r = rng(801);
-	const parts = [box(58, 3, 46, { y: 1.5 }, 'stone')];
-	parts.push(box(16, 1.5, 6, { y: 0.75, z: 25 }, 'stone'), box(12, 1.5, 4, { y: 0.75, z: 29 }, 'granite_light'));   // 门前台阶
-	const hall = new THREE.BoxGeometry(40, 15, 30, 4, 2, 3);
-	wobble(hall, 0.5, 0.15, 801, 0.1);
-	parts.push(part(place(hall, { y: 3 + 7.5, z: -5 }), 'adobe_light'));
-	for (const x of [-20, -7, 7, 20]) { parts.push(box(1.4, 15, 1.4, { x, y: 10.5, z: 10.4 }, 'wood_dark')); }   // 正面木骨
-	parts.push(box(41, 1.4, 31, { y: 17.5, z: -5 }, 'wood_dark'));
-	for (const x of [-15, -5, 5, 15]) { parts.push(post(x, 17, 15, 1.6, 'wood', 3)); }   // 门廊四柱
-	parts.push(box(42, 1.6, 2, { y: 18.2, z: 17 }, 'wood_dark'));
-	parts.push(gable(48, 44, 16, 18.6, (c, f) => (f % 5 === 0 ? 'thatch_dark' : 'thatch'), 801));
-	parts.push(part(place(new THREE.BoxGeometry(2, 1.6, 45), { y: 34.4 }), 'civ'));   // 屋脊压条
-	parts.push(box(7, 10, 0.6, { y: 8, z: 10.4 }, 'door'));
-	parts.push(box(3, 3, 3, { y: 36.2, z: -6 }, 'charred'));   // 屋顶烟口
-	parts.push(...banner(-26, 22, 34, 9), ...banner(24, 22, 34, 9));
-	parts.push(...tufts(r, 0, 0, 30, 6, 4, ['grass', 'grass_dark']));
+	// 王座大厅（远古 · 西幻）：北欧式王者大厅（石基、竖板墙、雕花门廊、高陡木瓦顶、山墙交叉的龙头椽）+ 一座石砌塔楼（高 76，尖顶、塔顶旗），
+	// 门前石阶、两面文明色幡、火盆；山墙上一枚金眼纹
+	const parts = [masonry(56, 3, 40, { cols: ['granite', 'granite_dark'], mortar: 'ink', course: 3, block: 9, seed: 11, top: 'granite_dark' })];
+	parts.push(plankWall(44, 14, 1.4, { y: 3, z: 14 }), plankWall(44, 14, 1.4, { y: 3, z: -14 }), plankWall(28, 14, 1.4, { y: 3, x: 22, ry: Math.PI / 2 }), plankWall(28, 14, 1.4, { y: 3, x: -22, ry: Math.PI / 2 }));
+	for (const x of [-22, -11, 0, 11, 22]) { parts.push(cbox(2.4, 16, 2.4, 'wood_dark', { x, y: 3, z: 14.4, b: 0.4 })); }
+	parts.push(roof(30, 46, 26, 17, { kind: 'shingle', cols: ['cult_red_dark', 'cult_red', 'wood_dark'], over: 3, gableCol: 'wood_dark', ridge: 'gold', seed: 14 }).rotateY(Math.PI / 2));
+	for (const s of [-1, 1]) { parts.push(part(taperGeo([[s * 25, 40, -4], [s * 27, 46, 0], [s * 25, 50, 4]], 1.4, 0.4, 8, 5), 'wood'), part(taperGeo([[s * 25, 40, 4], [s * 27, 46, 0], [s * 25, 50, -4]], 1.4, 0.4, 8, 5), 'wood')); }
+	parts.push(plankDoor(0, 14.8, 8, 10, { y: 3 }), sigil(0, 22, 15.6, 3, 'glow_red', 'gold'));
+	for (const s of [-1, 1]) { parts.push(windowAt(s * 13, 8, 14.8, 3.4, 4.4, { shutters: 'cult_red_dark' })); }
+	const tower = merge([masonry(16, 60, 16, { cols: ['granite', 'bone_warm', 'granite_dark'], mortar: 'ink', course: 4, block: 5, seed: 15 }), crenellation(17, 17, 60, { col: 'granite' }), roof(14, 14, 20, 62, { kind: 'shingle', cols: ['cult_red', 'cult_red_dark'], over: 1.5, gableCol: 'bone_warm', seed: 16 }), windowAt(0, 30, 8, 2.6, 6, { arch: true }), windowAt(0, 46, 8, 2.6, 6, { arch: true }), flag(0, 0, 14, { y: 82, w: 6 }), marker('bell', 0, 50, 0)]);
+	parts.push(tower.translate(-26, 3, -14));
+	parts.push(stoneSteps(18, 3, 1, 2.6, 20, { cols: ['granite', 'granite_dark'] }));
+	for (const x of [-30, 30]) { parts.push(flag(x, 26, 30, { w: 7 })); }
+	parts.push(part(lathe([[0.01, 0], [3, 3], [3.4, 4], [0.01, 4]], 8), 'iron').translate(14, 0, 28), anim(part(place(new THREE.OctahedronGeometry(2.2, 0), { x: 14, y: 7, z: 28, sy: 1.7 }), 'lava_hot'), 'flame', 'height'), marker('fire', 14, 6, 28));
 	return merge(parts);
 }
 
-// 旧日方尖碑：一根细高的立石（卡纳克的立石），上细下粗、几道刻纹，根部一圈小石
+// 旧日方尖碑：墨黑细高方尖碑（一节节石块）、顶上金帽，碑身嵌一只发光的红眼和几道发光刻文；
+// 根部一圈石砌圆台，台上烛、头骨与祭花
 function monument() {
-	const r = rng(802);
-	const g = new THREE.BoxGeometry(8, 40, 6, 1, 6, 1);
-	const p = g.attributes.position;
-	for (let i = 0; i < p.count; i++) {
-		const t = (p.getY(i) + 20) / 40, k = 1 - 0.45 * t;
-		p.setX(i, p.getX(i) * k);
-		p.setZ(i, p.getZ(i) * k);
-		if (t > 0.99) { p.setX(i, p.getX(i) * 0.4); }
-	}
-	wobble(g, 0.5, 0.2, 802, 0.1);
-	const parts = [part(place(g, { y: 21 }), (c) => (Math.floor(c.y / 6) % 3 === 1 ? 'granite_dark' : 'granite'))];
-	parts.push(box(14, 2, 12, { y: 1 }, 'stone'));
-	for (let k = 0; k < 7; k++) {
-		const a = (k / 7) * Math.PI * 2;
-		parts.push(boulder(r, Math.cos(a) * 10, Math.sin(a) * 10, 1.8, ['stone', 'rock']));
-	}
+	// 旧日方尖碑（远古 · 西幻）：一块高大的刻纹立石（凯尔特 / 北欧刻石，高 52），石面一圈圈螺旋与结纹发红光，顶上一只红眼；根部石圈、烛、头骨、祭花
+	const parts = [roundMasonry(12, 3, { cols: ['ink_light', 'granite_dark'], mortar: 'ink', course: 3, block: 6, seed: 21, top: 'granite_dark' })];
+	const stone = new THREE.CylinderGeometry(3.6, 6.4, 50, 6, 6);
+	stone.scale(1.3, 1, 0.8); stone.translate(0, 28, 0);
+	parts.push(part(wobble(stone, 0.5, 0.1, 22, 0.2), (c, f) => (f % 4 ? 'granite' : 'granite_dark')));
+	for (let k = 0; k < 5; k++) { parts.push(part(place(new THREE.TorusGeometry(2.6 - k * 0.2, 0.3, 3, 14), { y: 12 + k * 7.4, z: 4.8 - k * 0.3 }), 'glow_red')); }
+	for (let k = 0; k < 6; k++) { parts.push(part(beam([-3 + (k % 2) * 6, 10 + k * 6, 4.6 - k * 0.2], [3 - (k % 2) * 6, 14 + k * 6, 4.4 - k * 0.2], 0.4, 0.3), 'glow_red')); }
+	parts.push(eye(0, 50, 2.6, 2.4, 'glow_red'));
+	for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2 + 0.3; parts.push(candle(Math.cos(a) * 9.5, 3, Math.sin(a) * 9.5, 1.4 + (k % 3) * 0.7)); }
+	for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; parts.push(part(wobble(place(new THREE.BoxGeometry(4, 12 + (k % 2) * 4, 3), { x: Math.cos(a) * 16, y: 6, z: Math.sin(a) * 16, ry: -a }), 0.4, 0.2, k, 0.2), 'granite_dark')); }
+	parts.push(skulls(5, 7, 2, 3, 1.3, 41));
 	return merge(parts);
 }
 
-// 家宅：铁器时代的圆屋（泥墙、锥形茅草顶）+ 旁边一座四柱高脚粮仓
+// 家宅：铁器时代圆屋（木骨泥墙 + 一层层茅草高锥顶、门廊）+ 四柱高脚粮仓（木板仓、小木瓦顶、梯子）+ 屋前柴堆与陶罐
 function granary() {
-	const r = rng(803);
-	const wall = new THREE.CylinderGeometry(14, 14.5, 10, 12, 1);
-	wobble(wall, 0.4, 0.2, 803, 0.1);
-	const parts = [part(place(wall, { x: -5, y: 5 }), 'adobe_light')];
-	parts.push(coneRoof(18, 17, 9, (c, f) => (f % 4 === 0 ? 'thatch_dark' : 'thatch'), 12, 803));
-	parts[parts.length - 1].translate(-5, 0, 0);
-	parts.push(box(5, 7, 0.6, { x: -5, y: 3.5, z: 14.3 }, 'door'));
-	for (const [x, z] of [[12, -8], [20, -8], [12, 0], [20, 0]]) { parts.push(post(x, z, 7, 0.9, 'wood_dark')); }
-	parts.push(box(10, 7, 10, { x: 16, y: 10.5, z: -4 }, 'wood'));
-	parts.push(gable(13, 12, 6, 14, 'thatch', 804));
-	parts[parts.length - 1].translate(16, 0, -4);
-	parts.push(...tufts(r, 0, 4, 22, 6, 4, ['grass', 'dry_grass']));
+	// 家宅（远古 · 西幻）：两层的木骨农舍（石砌底层、抹灰木骨上层外挑、陡茅草顶、烟囱冒烟）+ 架在石墩上的木板粮仓 + 柴堆、水井
+	const parts = [rowHouse(18, 16, 1, { seed: 31, style: 'timber', roofCols: ['thatch', 'thatch_dark'], plaster: 'bone_warm' }).translate(-8, 0, 2)];
+	for (const [x, z] of [[10, -14], [22, -14], [10, -2], [22, -2]]) { parts.push(part(lathe([[2.4, 0], [1.6, 4], [3, 5], [0.01, 5.2]], 8), 'granite').translate(x, 0, z)); }
+	parts.push(cbox(16, 1, 16, 'wood_dark', { x: 16, y: 5, z: -8, b: 0.2 }), plankWall(14, 9, 1, { x: 16, y: 6, z: -1.2 }), plankWall(14, 9, 1, { x: 16, y: 6, z: -14.8 }), plankWall(12, 9, 1, { x: 9.4, y: 6, z: -8, ry: Math.PI / 2 }), plankWall(12, 9, 1, { x: 22.6, y: 6, z: -8, ry: Math.PI / 2 }));
+	parts.push(roof(14, 14, 9, 15, { kind: 'shingle', cols: ['cult_red_dark', 'cult_red', 'wood_dark'], over: 2, gableCol: 'wood', seed: 32 }).translate(16, 0, -8));
+	parts.push(woodpile(12, 0, 14, 9), pot(20, 0, 10, 0.8), sack(16, 0, 13, 0.8));
+	parts.push(part(lathe([[5, 0], [5, 4], [3.8, 4.4], [3.8, 1], [0.01, 1]], 12), 'granite').translate(-20, 0, 20), anim(part(place(new THREE.CircleGeometry(3.8, 12), { x: -20, y: 3, z: 20, rx: -Math.PI / 2 }), 'pool'), 'water', 1), part(beam([-24, 0, 20], [-24, 12, 20], 0.8, 0.8), 'wood_dark'), part(beam([-16, 0, 20], [-16, 12, 20], 0.8, 0.8), 'wood_dark'), part(beam([-24, 12, 20], [-16, 12, 20], 0.8, 0.8), 'wood_dark'));
 	return merge(parts);
 }
 
-// ---------------------------------------------------------------- 圣所
-
-// 祭坛：石桌墓（三块立石顶一块大石板，爱尔兰普尔纳布龙），前面一个火盆
+// 祭坛：石桌墓（三块歪立石顶一块盖石，表面刻纹），盖石上一盆祭火（铁盆、火焰两层），四周烛、骨与祭品
 function shrine() {
-	const parts = [];
-	parts.push(slab(4, 11, 10, { x: -9, y: 5.5, z: -2, rz: 0.06 }, 'granite', 811));
-	parts.push(slab(4, 10, 9, { x: 9, y: 5, z: -1, rz: -0.05 }, 'granite', 812));
-	parts.push(slab(12, 9, 3.5, { y: 4.5, z: -7 }, 'granite_light', 813));
-	parts.push(slab(26, 3.4, 18, { y: 12, z: -2, rz: 0.05 }, 'granite_light', 814));
-	parts.push(part(place(new THREE.CylinderGeometry(4, 2.6, 3.4, 8), { y: 3.4, z: 14 }), 'stone'));
-	parts.push(post(0, 14, 2, 1.2, 'stone'));
-	parts.push(part(wobble(place(ico(2.6, 0), { y: 5.8, z: 14, sy: 0.7 }), 0.4, 0.3, 815, 0.2), 'ember'));
-	parts.push(box(4, 1.2, 3, { x: -6, y: 0.6, z: 11 }, 'flower_red'), box(3, 1.2, 3, { x: 6, y: 0.6, z: 11 }, 'bone'));
+	const parts = [masonry(26, 1.6, 26, { cols: ['ink_light', 'granite_dark'], mortar: 'ink', course: 1.6, block: 8, seed: 51, top: 'ink_light' })];
+	for (const [x, z, h, s] of [[-8, -5, 10, 1], [8, -5, 9.5, 2], [0, 7, 9, 3]]) {
+		parts.push(part(crook(wobble(place(new THREE.BoxGeometry(5, h, 4, 2, 3, 2), { y: h / 2 + 1.6 }), 0.5, 0.25, h, 0.2), 1, s), (c, f) => (f % 6 ? 'granite_dark' : 'granite')).translate(x, 0, z));
+	}
+	parts.push(part(wobble(place(new THREE.BoxGeometry(24, 2.6, 18, 4, 1, 3), { y: 12.4, rz: 0.06 }), 0.6, 0.2, 31, 0.2), (c, f) => (f % 5 ? 'granite' : 'ink_light')));
+	for (let k = 0; k < 4; k++) { parts.push(cbox(4, 0.3, 0.5, 'glow_red', { x: -6 + k * 4, y: 13.9, z: 8.6, b: 0.05 })); }
+	parts.push(part(lathe([[0.01, 0], [3.4, 0.4], [3.8, 2.4], [3.2, 2.6], [0.01, 2.6]], 10), 'iron').translate(0, 13.7, 0));
+	parts.push(part(place(new THREE.OctahedronGeometry(2.6, 0), { y: 18, sy: 1.7 }), 'glow_red'), part(place(new THREE.OctahedronGeometry(1.5, 0), { y: 19.4, sy: 1.8, ry: 0.6 }), 'glow_gold'));
+	parts.push(candle(-10, 1.6, 11, 2.6), candle(-8, 1.6, 12, 1.6), candle(10, 1.6, 10, 2), candle(11, 1.6, -9, 3), skulls(-9, -10, 2, 1.6, 1.6, 33));
+	parts.push(pot(9, 1.6, -11, 0.6, 'cult_red_dark'), pot(6.5, 1.6, -11.5, 0.5));
 	return merge(parts);
 }
 
-// 梦殿（沉梦，换祭坛）：一座半沉进地里、往一边歪的殿，门也是斜的，身上挂海藻，脚下积水
-function dreamHall() {
-	const r = rng(841);
-	const parts = [];
-	const hall = new THREE.BoxGeometry(26, 14, 20, 3, 2, 2);
-	wobble(hall, 0.6, 0.15, 841, 0.1);
-	const tilt = { rz: 0.2, rx: -0.06 };
-	parts.push(part(place(hall, { y: 4, ...tilt }), (c, f) => (f % 4 === 0 ? 'moss_dark' : 'karst_dark')));
-	const roof = new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(-16, 0), new THREE.Vector2(16, 0), new THREE.Vector2(-2, 12)]), { depth: 24, bevelEnabled: false });
-	roof.translate(0, 0, -12);
-	parts.push(part(place(roof, { y: 10.6, x: -2, ...tilt }), 'granite_dark'));
-	// 斜门：平行四边形
-	const door = new THREE.BoxGeometry(6, 9, 0.8);
-	const dp = door.attributes.position;
-	for (let i = 0; i < dp.count; i++) { dp.setX(i, dp.getX(i) + dp.getY(i) * 0.45); }
-	parts.push(part(place(door, { x: 1, y: 4.5, z: 10.2, rz: 0.2 }), 'window'));
-	for (let k = 0; k < 9; k++) {   // 海藻：从屋檐往下垂、从地里往上长
-		const x = r.range(-14, 14), up = k % 2 === 0, h = r.range(6, 11);
-		const g = new THREE.ConeGeometry(0.9, h, 3, 3);
-		g.translate(0, h / 2, 0);
-		bend(g, r.range(-2, 2), r.range(1, 3), h);
-		if (!up) { g.rotateX(Math.PI); g.translate(0, 0, 0); }
-		parts.push(part(place(g, { x, y: up ? 0 : 12 + x * 0.2, z: r.range(9, 13) }), k % 3 ? 'vine' : 'reed_dark'));
-	}
-	for (const [x, z, rad] of [[-14, 14, 6], [12, 15, 4.5], [18, -6, 5]]) {
-		parts.push(part(place(new THREE.CircleGeometry(rad, 9), { x, y: 0.3, z, rx: -Math.PI / 2 }), 'pond'));
-	}
+// 卷轴库：低矮石屋（石砌墙、草皮平顶长着苔），一座小经塔（紫色锥顶、塔尖紫光），前廊木柱下一排卷轴陶罐，门楣眼纹
+function library() {
+	// 卷轴库（远古 · 西幻）：爱尔兰式高圆塔书院（石砌细高圆塔 72、尖石顶、一层层小窗透暖光）+ 旁边一间石砌缮写室（草皮顶、长窗），廊下一排卷轴陶罐，门楣眼纹
+	const parts = [masonry(44, 2, 34, { cols: ['ink_light', 'granite_dark'], mortar: 'ink', course: 2, block: 9, seed: 61, top: 'granite' })];
+	parts.push(roundMasonry(8, 62, { x: -12, y: 2, z: -8, cols: ['granite', 'bone_warm', 'granite_dark'], course: 4, block: 5, seed: 62 }));
+	parts.push(part(place(new THREE.ConeGeometry(9.4, 18, 12), { x: -12, y: 73, z: -8 }), (c, f) => (f % 2 ? 'violet' : 'violet_dark')), part(place(ico(1.4, 0), { x: -12, y: 83, z: -8 }), 'glow_violet'));
+	for (let k = 0; k < 5; k++) { const a = k * 1.3 + 0.6; parts.push(ROTW(windowAt(0, 0, 0, 2, 4, { glow: 'glow_violet', arch: true }), -a + Math.PI / 2, -12 + Math.cos(a) * 8.2, -8 + Math.sin(a) * 8.2, 10 + k * 11)); }
+	parts.push(masonry(26, 12, 18, { x: 10, y: 2, z: 0, cols: ['granite', 'bone_warm'], course: 3.5, block: 6, seed: 63 }), roof(18, 26, 9, 14, { kind: 'thatch', cols: ['sod', 'sod_dark', 'moss'], over: 2, gableCol: 'granite', seed: 64 }).rotateY(Math.PI / 2).translate(10, 0, 0));
+	for (const x of [3, 10, 17]) { parts.push(windowAt(x, 6, 9.2, 2.4, 4, { glow: 'glow_gold', arch: true })); }
+	parts.push(plankDoor(-12, -0, 4, 6, { y: 2 }).translate(0, 0, 0), sigil(10, 12.4, 9.4, 1.6, 'glow_violet', 'gold'));
+	for (let k = 0; k < 7; k++) { parts.push(pot(-16 + k * 5.4, 2, 14, 0.62, k % 2 ? 'terracotta' : 'cult_red_dark', k % 3 === 0)); }
 	return merge(parts);
 }
 
-// ---------------------------------------------------------------- 秘学院
-
-// 卷轴库：低矮的石屋（埃布拉的泥板档案室），草皮平顶；前廊下一排装卷轴的陶罐（库姆兰的卷轴罐）；yellow = 黄印书阁的帷幔与面具
-function library(yellow) {
-	const r = rng(yellow ? 852 : 851);
-	const parts = [];
-	const house = new THREE.BoxGeometry(40, 11, 20, 4, 1, 2);
-	wobble(house, 0.6, 0.18, 851, 0.1);
-	parts.push(part(place(house, { y: 5.5, z: -4 }), (c, f) => (f % 3 === 0 ? 'granite' : 'stone')));
-	parts.push(box(43, 2, 23, { y: 12, z: -4 }, 'sod'));
-	parts.push(box(42, 1.2, 9, { y: 12.4, z: 10, rx: 0.08 }, yellow ? 'sulfur_dark' : 'wood'));   // 前廊顶
-	for (const x of [-19, -6.5, 6.5, 19]) { parts.push(post(x, 13.5, 12, 1.1, 'wood_dark')); }
-	parts.push(box(6, 8, 0.6, { y: 4, z: 6.2 }, 'door'));
-	for (let k = 0; k < 7; k++) {   // 陶罐
-		const x = -17 + k * 5.6;
-		if (Math.abs(x) < 4) { continue; }
-		const jar = new THREE.LatheGeometry([[0, 0], [1.6, 0.2], [2.2, 2.4], [2.0, 5], [1.1, 6], [1.3, 6.8], [0, 7]].map(([a, b]) => new THREE.Vector2(a, b)), 7);
-		parts.push(part(place(jar, { x, z: 9.5 }), k % 2 ? 'ochre' : 'adobe_dark'));
-	}
-	if (yellow) {
-		for (const x of [-12.75, 12.75]) {   // 柱间黄色帷幔，下摆歪一点
-			const g = new THREE.BoxGeometry(11, 8, 0.5, 2, 3, 1);
-			bend(g, 0, 1.2, 8);
-			parts.push(part(place(g, { x, y: 7.5, z: 14.2, rx: Math.PI, ry: 0 }), 'flower_yellow'));
-		}
-		parts.push(part(place(new THREE.CircleGeometry(3.6, 10), { y: 16, z: 14.7, sy: 1.25 }), 'chalk'));   // 门楣上的面具
-		parts.push(part(place(new THREE.CircleGeometry(0.7, 6), { x: -1.3, y: 16.6, z: 14.8 }), 'window'), part(place(new THREE.CircleGeometry(0.7, 6), { x: 1.3, y: 16.6, z: 14.8 }), 'window'));
-		parts.push(box(42, 1.5, 0.5, { y: 13.6, z: 14.5 }, 'flower_yellow'));
-	} else {
-		for (const x of [-22, 22]) { parts.push(box(2, 9, 8, { x, y: 4.5, z: -4 }, 'wood')); }   // 侧边木架
-	}
-	parts.push(...tufts(r, 0, 2, 26, 5, 4, ['grass', 'grass_dark']));
-	return merge(parts);
-}
-
-// ---------------------------------------------------------------- 英灵殿
-
-// 战士长屋：日耳曼长屋（木板墙、茅草两坡顶、长边开门），墙上挂一排文明色圆盾，门口兵器架
+// 战士长屋：日耳曼长屋 —— 石砌矮墙基 + 木板墙、茅草高脊顶，墙上一排文明色圆盾（中间金钉），山墙头一对弯角，
+// 门口兵器架（矛、斧）、火盆、骷髅桩
 function barracks() {
-	const r = rng(861);
-	const parts = [];
-	const L = 48, W = 18;
-	const wall = new THREE.BoxGeometry(L, 10, W, 8, 1, 2);
-	wobble(wall, 0.4, 0.2, 861, 0.1);
-	parts.push(part(place(wall, { y: 5 }), (c, f) => (Math.floor((c.x + 30) / 6) % 2 ? 'wood' : 'wood_dark')));
-	const roof = gable(W + 6, L + 4, 13, 9.5, (c, f) => (f % 4 === 0 ? 'thatch_dark' : 'thatch'), 861);
-	roof.rotateY(Math.PI / 2);
-	parts.push(roof);
-	parts.push(box(6, 8, 0.6, { y: 4, z: W / 2 + 0.3 }, 'door'));
-	for (let k = 0; k < 6; k++) {
-		const x = -20 + k * 8;
-		if (Math.abs(x) < 5) { continue; }
-		parts.push(part(place(new THREE.CylinderGeometry(2.6, 2.6, 0.6, 10), { x, y: 6, z: W / 2 + 0.6, rx: Math.PI / 2 }), k % 2 ? 'civ' : 'civ_dark'));
-		parts.push(part(place(new THREE.CylinderGeometry(0.7, 0.7, 0.8, 6), { x, y: 6, z: W / 2 + 0.9, rx: Math.PI / 2 }), 'granite'));
-	}
-	parts.push(post(18, 15, 9, 0.7, 'wood_dark'), post(26, 15, 9, 0.7, 'wood_dark'), box(10, 1, 1, { x: 22, y: 8, z: 15 }, 'wood'));
-	for (let k = 0; k < 4; k++) {   // 立着的长矛
-		parts.push(post(19 + k * 2.2, 15.6, 15, 0.35, 'wood'), part(place(new THREE.ConeGeometry(0.8, 3, 4), { x: 19 + k * 2.2, y: 16.5, z: 15.6 }), 'granite_light'));
-	}
-	parts.push(...tufts(r, 0, 8, 26, 5, 4, ['dry_grass', 'grass_dark']));
+	// 战士长屋（远古 · 西幻）：维京长屋（石基、竖板墙、草皮高脊顶、山墙龙头），墙上一排文明色圆盾，旁边一座木箭楼（高 50），门口兵器架与火盆
+	const parts = [longhouseCore(46, 20, 73)];
+	for (let k = 0; k < 6; k++) { const x = -18 + k * 7.2; parts.push(part(place(new THREE.CylinderGeometry(3, 3, 0.8, 12), { x, y: 8.6, z: 10.8, rx: Math.PI / 2 }), 'civ'), part(place(new THREE.TorusGeometry(3, 0.35, 3, 12), { x, y: 8.6, z: 11.2 }), 'iron'), part(place(ico(0.9, 0), { x, y: 8.6, z: 11.5 }), 'gold')); }
+	const tw = merge([...[[-4, -4], [4, -4], [-4, 4], [4, 4]].map(([x, z]) => cbox(1.6, 40, 1.6, 'wood_dark', { x, z, b: 0.3 })), part(beam([-4, 0, -4], [4, 20, 4], 0.8, 0.8), 'wood'), part(beam([4, 0, -4], [-4, 20, 4], 0.8, 0.8), 'wood'), cbox(12, 1, 12, 'wood', { y: 40, b: 0.2 }), plankWall(12, 4, 0.8, { y: 41, z: 6 }), plankWall(12, 4, 0.8, { y: 41, z: -6 }), roof(12, 12, 8, 45, { kind: 'shingle', cols: ['cult_red_dark', 'wood_dark'], over: 1.4, gableCol: 'wood', seed: 74 }), flag(0, 0, 8, { y: 53, w: 5 })]);
+	parts.push(tw.translate(30, 0, -6));
+	for (let k = 0; k < 3; k++) { parts.push(part(beam([-20 + k * 3, 0, 15.4], [-19 + k * 3, 13, 16.4], 0.5, 0.5), 'wood'), part(place(new THREE.ConeGeometry(0.9, 2.6, 4), { x: -18.9 + k * 3, y: 14.2, z: 16.5 }), 'iron_light')); }
+	parts.push(part(lathe([[0.01, 0], [2.8, 3], [3.2, 4], [0.01, 4]], 8), 'iron').translate(12, 0, 17), anim(part(place(new THREE.OctahedronGeometry(2, 0), { x: 12, y: 6, z: 17, sy: 1.6 }), 'lava_hot'), 'flame', 'height'), marker('fire', 12, 5, 17));
 	return merge(parts);
 }
 
-// 猎风营（步风，换战士长屋）：木桩上一座高台，台上几顶帐篷，插风幡，杆顶挂鸟羽
-function windLodge() {
-	const r = rng(871);
-	const parts = [];
-	for (const x of [-18, 0, 18]) { for (const z of [-11, 11]) { parts.push(post(x, z, 9, 1.2, 'wood_dark')); } }
-	parts.push(box(42, 2, 28, { y: 10 }, 'wood'));
-	for (let k = 0; k < 4; k++) { parts.push(box(1, 0.6, 2.4, { x: 21.5 + 1.2, y: 1.5 + k * 2.4, z: 14 - k * 0.1, rz: 0.4 }, 'wood_dark')); }   // 梯子横档
-	parts.push(beam([24, 0, 13], [21, 11, 13], 0.8, 0.8), beam([24, 0, 15.4], [21, 11, 15.4], 0.8, 0.8));
-	parts[parts.length - 1] = part(parts[parts.length - 1], 'wood');
-	parts[parts.length - 2] = part(parts[parts.length - 2], 'wood');
-	for (const [x, z, s] of [[-10, -3, 1], [9, -4, 0.85], [0, 7, 0.75]]) {
-		parts.push(coneRoof(9 * s, 15 * s, 11, (c, f) => (c.y > 11 + 11 * s ? 'wood_dark' : f % 3 ? 'felt' : 'felt_shade'), 8, 872));
-		parts[parts.length - 1].translate(x, 0, z);
-	}
-	for (const [x, z, h] of [[-19, 12, 40], [19, -12, 36]]) {
-		parts.push(post(x, z, h, 0.8, 'wood_dark', 11));
-		const g = new THREE.BoxGeometry(0.5, 3, 20, 1, 1, 6);
-		g.translate(0, 0, 10);
-		bend(g, 0, 0, 1);
-		const p = g.attributes.position;
-		for (let i = 0; i < p.count; i++) { p.setY(i, p.getY(i) - 0.012 * p.getZ(i) * p.getZ(i) + Math.sin(p.getZ(i) * 0.4) * 1.2); }
-		parts.push(part(place(g, { x, y: 11 + h - 4, z, ry: Math.PI * 0.6 }), 'civ'));
-		for (let k = 0; k < 3; k++) {   // 鸟羽
-			parts.push(part(place(new THREE.ConeGeometry(0.9, 6, 4), { x: x + (k - 1) * 1.4, y: 11 + h + 1.5, z, rz: (k - 1) * 0.5, sz: 0.3 }), k === 1 ? 'charred' : 'chalk'));
-		}
-	}
-	parts.push(...tufts(r, 0, 0, 24, 5, 4, ['dry_grass', 'grass_dark']));
-	return merge(parts);
-}
-
-// ---------------------------------------------------------------- 工匠区
-
-// 铁匠铺：后半是一座三面敞开的单坡棚（压在底座的工棚地基上），棚前露天一座泥炉（炉口发光，青铜时代的碗式炉 + 皮囊鼓风），旁边石砧、水槽
+// 铁匠铺：后半单坡木瓦棚（木柱、横梁），棚前露天砖砌泥炉（炉口熔光、烟囱冒火），石砧与铁砧、水槽、风箱，墙上挂铁器，柴与炭堆
 function smithy() {
-	const r = rng(881);
-	const parts = [];
-	for (const x of [-26, 0, 26]) {
-		parts.push(post(x, -15, 17, 1.3, 'wood_dark'), post(x, -1, 13, 1.3, 'wood_dark'));
-	}
-	parts.push(box(60, 1.4, 19, { y: 15.2, z: -8, rx: 0.24 }, 'thatch'));
-	parts.push(box(58, 9, 1.4, { y: 4.5, z: -15.6 }, 'adobe_dark'));   // 后墙（编条抹泥）
-	for (let k = 0; k < 3; k++) { parts.push(part(place(new THREE.CylinderGeometry(2.4, 2.4, 22, 7), { x: 14, y: 2.4 + k * 4.6, z: -9, rz: Math.PI / 2 }), 'log_end')); }   // 棚里的木炭垛
-	const furnace = new THREE.CylinderGeometry(3.8, 6.5, 14, 8, 2);
-	wobble(furnace, 0.5, 0.2, 881, 0.2);
-	parts.push(part(place(furnace, { x: -12, y: 7, z: 9 }), 'adobe_dark'));
-	parts.push(box(3.4, 3, 0.8, { x: -12, y: 2.4, z: 14.6 }, 'lava'));
-	parts.push(part(place(new THREE.CylinderGeometry(3.2, 3.2, 1, 8), { x: -12, y: 14.2, z: 9 }), 'charred'));
-	parts.push(box(6, 3, 4, { x: -21, y: 1.5, z: 10 }, 'felt_shade'));   // 皮囊
-	parts.push(box(4, 7, 4, { x: 4, y: 3.5, z: 11 }, 'wood'), box(8, 2.4, 3.4, { x: 4, y: 8.2, z: 11 }, 'granite_dark'));   // 砧
-	parts.push(box(10, 3, 5, { x: 17, y: 1.5, z: 12 }, 'wood_dark'), box(8.6, 0.4, 3.6, { x: 17, y: 3, z: 12 }, 'pond'));   // 水槽
-	parts.push(...tufts(r, 0, 14, 24, 4, 3, ['dry_grass', 'grass_dark']));
+	// 铁匠铺（远古 · 西幻）：石砌锻工房（陡木瓦顶、粗石烟囱冒烟），前面敞开的锻棚（木柱、单坡顶）下一座砖炉（炉口熔光、火星），铁砧、水槽、挂着的铁器
+	const parts = [masonry(58, 1.6, 40, { cols: ['mud', 'sand_dark', 'pebble'], mortar: 'ink_light', course: 1.6, block: 10, seed: 81, top: 'mud' })];
+	parts.push(masonry(28, 12, 16, { x: -12, y: 1.6, z: -10, cols: ['granite', 'granite_dark'], mortar: 'ink', course: 3, block: 5, seed: 82 }), roof(16, 28, 12, 13.6, { kind: 'shingle', cols: ['ink_light', 'cult_red_dark'], over: 2, gableCol: 'granite', seed: 83 }).rotateY(Math.PI / 2).translate(-12, 0, -10));
+	parts.push(chimney(-22, 13, -10, 22, { cols: ['granite', 'granite_dark'], seed: 84 }));
+	for (const [x, z] of [[4, 2], [24, 2], [4, 18], [24, 18]]) { parts.push(cbox(1.8, z > 10 ? 12 : 16, 1.8, 'wood_dark', { x, y: 1.6, z, b: 0.35 })); }
+	parts.push(part(place(new THREE.BoxGeometry(24, 1.2, 20), { x: 14, y: 16, z: 10, rx: 0.2 }), 'wood_dark'));
+	parts.push(roundMasonry(5, 8, { x: 10, y: 1.6, z: 8, cols: ['brick', 'brick_dark'], mortar: 'ink', course: 2, block: 3, seed: 85 }), part(place(new THREE.SphereGeometry(3, 10, 5), { x: 10, y: 5, z: 12.6, sz: 0.4 }), 'lava_hot'), marker('spark', 10, 10, 8), marker('smoke', 10, 12, 8));
+	parts.push(cbox(5, 5, 4, 'granite_dark', { x: 18, y: 1.6, z: 12, b: 0.5 }), cbox(8, 1.6, 3.4, 'iron', { x: 18, y: 6.6, z: 12, b: 0.3 }));
+	parts.push(plankWall(10, 4, 0.6, { x: 22, y: 1.6, z: 20 }), anim(cbox(9, 0.4, 3.4, 'pool', { x: 22, y: 5, z: 21.8, b: 0.1 }), 'water', 1));
+	for (let k = 0; k < 5; k++) { parts.push(cbox(1, 5 + (k % 2) * 2, 0.6, 'iron_light', { x: -20 + k * 3.6, y: 6, z: -1.6, b: 0.15 })); }
+	parts.push(woodpile(-30, 1.6, 14, 10));
 	return merge(parts);
 }
+const pick = (r) => ['wood', 'wood_dark', 'cult_red_dark'][Math.floor(r() * 3)];
 
-// 焚炉（余烬，换铁匠铺）：玄武岩砌的炉塔，身上一道道熔岩裂纹发光，四周一圈炭黑地、矮玄武岩墙
-function emberForge() {
-	const r = rng(891);
-	const parts = [];
-	parts.push(part(place(new THREE.CylinderGeometry(26, 27, 0.8, 12), { y: 0.4 }), 'charred'));
-	const tower = new THREE.CylinderGeometry(6, 10, 26, 7, 4);
-	wobble(tower, 0.8, 0.2, 891, 0.2);
-	parts.push(part(place(tower, { x: -4, y: 13, z: -4 }), (c, f) => (f % 3 === 0 ? 'charred' : 'basalt')));
-	for (let k = 0; k < 6; k++) {   // 熔岩裂纹
-		const a = (k / 6) * Math.PI * 2 + 0.3, y0 = r.range(3, 10), h = r.range(6, 12);
-		const rad = 9.6 - (y0 + h / 2) * 0.15;
-		parts.push(part(place(new THREE.BoxGeometry(0.8, h, 0.6), { x: -4 + Math.cos(a) * rad, y: y0 + h / 2, z: -4 + Math.sin(a) * rad, ry: -a, rz: r.range(-0.3, 0.3) }), k % 2 ? 'lava' : 'ember'));
-	}
-	parts.push(box(4.4, 4.4, 1, { x: -4, y: 3.4, z: 5.3 }, 'lava_hot'));
-	parts.push(part(wobble(place(ico(4.4, 0), { x: -4, y: 26.5, z: -4, sy: 0.5 }), 0.6, 0.3, 892, 0.2), 'ember'));
-	for (let k = 0; k < 10; k++) {   // 矮墙
-		const a = (k / 10) * Math.PI * 2;
-		if (Math.sin(a) > 0.7) { continue; }
-		parts.push(slab(7, 4, 3, { x: Math.cos(a) * 22, y: 2, z: Math.sin(a) * 15, ry: -a }, 'basalt', 893 + k));
-	}
-	parts.push(box(4, 6, 4, { x: 12, y: 3, z: 4 }, 'basalt'), box(8, 2.4, 3.4, { x: 12, y: 7.2, z: 4 }, 'granite_dark'));
-	return merge(parts);
-}
-
-// ---------------------------------------------------------------- 圣林
-
-// 一棵大古树：粗干、几根外露的根、三四团树冠
-function bigTree(r, x, z, h, lo, hi) {
-	const parts = [part(place(new THREE.CylinderGeometry(h * 0.055, h * 0.085, h * 0.55, 7), { x, y: h * 0.275, z }), 'wood')];
-	for (let k = 0; k < 4; k++) {
-		const a = (k / 4) * Math.PI * 2 + r() * 0.6;
-		parts.push(part(beam([x, h * 0.08, z], [x + Math.cos(a) * h * 0.13, 0, z + Math.sin(a) * h * 0.13], h * 0.035, h * 0.03), 'wood_dark'));
-	}
-	parts.push(crown(r, x, h * 0.68, z, h * 0.24, lo, hi));
-	parts.push(crown(r, x + h * 0.16, h * 0.62, z + h * 0.05, h * 0.16, lo, hi), crown(r, x - h * 0.15, h * 0.64, z - h * 0.05, h * 0.16, lo, hi));
-	parts.push(crown(r, x + h * 0.02, h * 0.86, z, h * 0.14, hi, 'bush_light'));
-	return parts;
-}
-
-// 古树林：凯尔特圣林（nemeton）里的三棵大古树，枝下挂祈愿布条
+// 古树林：三棵扭着长的古树（深色树干带根，祭红与玫红的一团团树冠——咩咩的秋林），枝下挂文明色布条与发光的小灯笼，
+// 树下石砌小祭台和蘑菇
 function grove() {
-	const r = rng(901);
-	const parts = [];
-	for (const [x, z, h] of [[-12, -12, 70], [16, -6, 62], [-2, 16, 56]]) {
-		parts.push(...bigTree(r, x, z, h, 'leaf_dark', 'bush'));
-		for (let k = 0; k < 4; k++) {   // 布条
-			const a = r() * Math.PI * 2, d = h * 0.2;
-			parts.push(box(1.2, 4, 0.3, { x: x + Math.cos(a) * d, y: h * 0.45, z: z + Math.sin(a) * d, ry: a }, ['flower_red', 'flower_white', 'civ', 'flower_yellow'][k]));
+	const r = rng(91);
+	const parts = [part(wobble(place(new THREE.CylinderGeometry(34, 35, 1.4, 20), { y: 0.7 }), 1.2, 0.08, 91, 0), (c, f) => (f % 3 ? 'moss_dark' : 'moss'))];
+	for (const [x, z, h, s] of [[-18, -8, 66, 1.1], [16, -14, 56, 0.95], [6, 14, 46, 0.8]]) {
+		const pts = [v3(x, 0, z), v3(x + r.range(-4, 4), h * 0.3, z + r.range(-3, 3)), v3(x + r.range(-6, 6), h * 0.6, z + r.range(-4, 4))];
+		parts.push(part(taperGeo(pts, 5 * s, 2.6 * s, 14, 8), (c, f) => (f % 4 ? 'wood_dark' : 'ink')));
+		for (let k = 0; k < 5; k++) { const a = k * 1.26 + r(); parts.push(part(taperGeo([[x + Math.cos(a) * 3 * s, 3, z + Math.sin(a) * 3 * s], [x + Math.cos(a) * 8 * s, 0.6, z + Math.sin(a) * 8 * s], [x + Math.cos(a) * 12 * s, -0.4, z + Math.sin(a) * 12 * s]], 1.8 * s, 0.4, 6, 5), 'wood_dark')); }
+		for (let k = 0; k < 4; k++) {
+			const a = k * 1.57 + r();
+			const end = [pts[2].x + Math.cos(a) * 14 * s, h * r.range(0.66, 0.78), pts[2].z + Math.sin(a) * 14 * s];
+			parts.push(part(taperGeo([[pts[2].x, h * 0.58, pts[2].z], [pts[2].x + Math.cos(a) * 7 * s, h * 0.66, pts[2].z + Math.sin(a) * 7 * s], end], 1.6 * s, 0.6 * s, 6, 5), 'wood_dark'));
+			parts.push(cbox(0.25, 7, 2.2, k % 2 ? 'civ' : 'bone_warm', { x: end[0] * 0.7 + pts[2].x * 0.3, y: end[1] - 9, z: end[2] * 0.7 + pts[2].z * 0.3, b: 0.05 }));
+			parts.push(cbox(1.6, 2, 1.6, 'glow_gold', { x: end[0], y: end[1] - 5, z: end[2], b: 0.3 }), cbox(0.2, 3, 0.2, 'ink', { x: end[0], y: end[1] - 3, z: end[2], b: 0.05 }));
+		}
+		for (let k = 0; k < 11; k++) {
+			const a = r() * Math.PI * 2, d = r.range(3, 16) * s;
+			const col = ['cult_red', 'flesh_dark', 'cult_red_dark', 'flesh', 'cult_red'][k % 5];
+			parts.push(part(wobble(place(ico(r.range(6, 10) * s, 1), { x: pts[2].x + Math.cos(a) * d, y: h * r.range(0.74, 0.98), z: pts[2].z + Math.sin(a) * d, sy: 0.72 }), 1.4, 0.2, k + h, 0.3), (c, f) => (f % 7 === 0 ? 'cult_red_dark' : col)));
 		}
 	}
-	parts.push(...tufts(r, 0, 0, 34, 10, 5, ['grass', 'moss']));
+	parts.push(masonry(10, 3, 7, { x: -2, z: 2, cols: ['granite', 'granite_dark'], mortar: 'ink', course: 1.5, block: 3, seed: 92, top: 'granite' }), candle(-4, 3, 3, 1.6), candle(0, 3, 3, 2.2), pot(-2, 3, 1, 0.4, 'cult_red_dark'));
+	for (let k = 0; k < 8; k++) { const a = r() * Math.PI * 2, d = r.range(18, 30); parts.push(cbox(0.6, 1.6, 0.6, 'bone_warm', { x: Math.cos(a) * d, y: 1.4, z: Math.sin(a) * d, b: 0.1 }), part(place(new THREE.SphereGeometry(1.5, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), { x: Math.cos(a) * d, y: 3, z: Math.sin(a) * d }), k % 3 ? 'cult_red' : 'glow_teal')); }
 	return merge(parts);
 }
 
-// 静眠林（久蛰，换古树林）：三棵冻在冰柱里的树（冰封），树根旁几个冬眠的茧
-function slumberGrove() {
-	const r = rng(911);
-	const parts = [];
-	for (const [x, z, h] of [[-12, -12, 64], [16, -6, 56], [-2, 16, 50]]) {
-		parts.push(part(place(new THREE.CylinderGeometry(h * 0.05, h * 0.08, h * 0.6, 7), { x, y: h * 0.3, z }), 'dead_wood'));
-		parts.push(crown(r, x, h * 0.7, z, h * 0.2, 'pine_dark', 'snow_shadow'), crown(r, x + h * 0.12, h * 0.62, z, h * 0.13, 'pine_dark', 'snow'));
-		const ice = new THREE.CylinderGeometry(h * 0.16, h * 0.2, h * 0.5, 6, 2);
-		wobble(ice, 1, 0.15, seedOf(r), 0.2);
-		parts.push(part(place(ice, { x, y: h * 0.25, z }), (c) => (c.y > h * 0.45 ? 'ice_top' : 'ice_side')));
-		for (let k = 0; k < 2; k++) {   // 茧
-			const a = r() * Math.PI * 2, d = h * 0.26;
-			parts.push(part(wobble(place(ico(2.6, 1), { x: x + Math.cos(a) * d, y: 2.4, z: z + Math.sin(a) * d, sy: 1.6, rz: 0.5 }), 0.3, 0.3, seedOf(r), 0.2), k ? 'bone_shade' : 'felt_shade'));
-		}
-	}
-	parts.push(part(place(new THREE.CylinderGeometry(34, 36, 0.6, 12), { y: 0.3 }), 'snow_shadow'));
-	return merge(parts);
-}
-
-// ---------------------------------------------------------------- 王城
-
-// 长老会堂：普韦布洛人的 kiva —— 半地穴的圆形会堂，矮石墙、木梁草皮平顶，顶上开口斜出一架梯子
+// 长老会堂：普韦布洛 kiva —— 半地穴圆形会堂（土坯圆墙、木椽平顶、顶口），顶上斜出梯子，顶口冒火光，墙脚一圈骨与红石
 function elderHall() {
-	const r = rng(921);
-	const parts = [];
-	const wall = new THREE.CylinderGeometry(19, 20, 7, 14, 1);
-	wobble(wall, 0.5, 0.2, 921, 0.1);
-	parts.push(part(place(wall, { y: 3.5 }), (c, f) => (f % 3 === 0 ? 'adobe_dark' : 'adobe')));
-	parts.push(part(place(new THREE.CylinderGeometry(20, 20, 1.6, 14), { y: 7.6 }), 'sod'));
-	for (let k = 0; k < 8; k++) {   // 伸出墙外的梁头
-		const a = (k / 8) * Math.PI * 2;
-		parts.push(box(1.6, 1.4, 4, { x: Math.cos(a) * 20.5, y: 6.8, z: Math.sin(a) * 20.5, ry: -a + Math.PI / 2 }, 'log_end'));
-	}
-	parts.push(box(6, 1, 6, { y: 8.6 }, 'window'));
-	parts.push(part(beam([-1.6, 4, -1], [-1.6, 24, 4], 0.9, 0.9), 'wood'), part(beam([1.6, 4, -1], [1.6, 24, 4], 0.9, 0.9), 'wood'));
-	for (let k = 0; k < 4; k++) { parts.push(box(4, 0.6, 0.6, { y: 11 + k * 3.6, z: 0.6 + k * 0.9 }, 'wood_dark')); }
-	parts.push(...banner(-16, 14, 26, 7));
-	for (let k = 0; k < 5; k++) {   // 门前一圈石凳
-		const a = Math.PI / 2 + (k - 2) * 0.35;
-		parts.push(slab(5, 2.4, 2.4, { x: Math.cos(a) * 26, y: 1.2, z: Math.sin(a) * 26, ry: -a }, 'stone', 922 + k));
-	}
-	parts.push(...tufts(r, 0, 0, 28, 5, 4, ['grass', 'dry_grass']));
+	// 长老会堂（远古 · 西幻）：凯尔特大圆屋（石砌矮圆墙、一圈木柱、巨大的一层层茅草圆锥顶、顶口冒烟），门廊两根雕柱挂头骨，门前长老石座一圈
+	const parts = [roundMasonry(24, 7, { cols: ['granite', 'granite_dark', 'bone_warm'], mortar: 'ink', course: 3.5, block: 6, seed: 101 })];
+	for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2; parts.push(cbox(1.4, 9, 1.4, 'wood_dark', { x: Math.cos(a) * 24.6, z: Math.sin(a) * 24.6, b: 0.3 })); }
+	parts.push(conicalRoof(30, 34, 8, { kind: 'thatch', cols: ['thatch', 'thatch_dark'], seed: 102, tip: null }));
+	parts.push(cyl3(3, 3, 1, 'ink', 8, 42), marker('smoke', 0, 43, 0));
+	parts.push(cbox(10, 12, 8, 'wood_dark', { z: 26, b: 0.3 }), roof(10, 8, 6, 12, { kind: 'thatch', cols: ['thatch', 'thatch_dark'], over: 1.4, gableCol: 'wood_dark', seed: 103 }).translate(0, 0, 26), cbox(5, 8, 0.6, 'ink', { z: 30.2, b: 0.1 }));
+	for (const s of [-1, 1]) { parts.push(cbox(1.8, 16, 1.8, 'wood', { x: s * 6, z: 31, b: 0.3 }), skulls(s * 6, 31, 1, 16, 1.4, 104 + s)); }
+	for (let k = 0; k < 7; k++) { const a = Math.PI * 0.2 + (k / 6) * Math.PI * 0.6; parts.push(cbox(5, 3, 3, 'granite', { x: Math.cos(a) * 40, z: Math.sin(a) * 40, ry: -a, b: 0.5 })); }
 	return merge(parts);
 }
 
-// 王者大帐：斯基泰的王帐 —— 毡墙大圆帐，帐顶文明色，正面支起门篷，旁边一根旗杆
+// 王者大帐：斯基泰式大毡帐 —— 毡墙一圈木格、毡顶一层层（祭红 / 暗红），帐顶文明色、一对弯角，门篷与门帘，
+// 门前两根挂马尾的长杆、地毯、火盆
 function kingsTent() {
-	const r = rng(931);
-	const parts = [];
-	const wall = new THREE.CylinderGeometry(20, 20.5, 9, 14, 1);
-	wobble(wall, 0.4, 0.2, 931, 0.1);
-	parts.push(part(place(wall, { y: 4.5 }), (c, f) => (f % 4 === 0 ? 'felt_shade' : 'felt')));
-	parts.push(coneRoof(22, 17, 8.6, (c) => (c.y > 20 ? 'civ_dark' : 'civ'), 14, 931));
-	parts.push(part(place(new THREE.CylinderGeometry(20.6, 20.6, 1.2, 14), { y: 7 }), 'felt_red'));
-	parts.push(box(8, 7, 0.6, { y: 3.5, z: 20.4 }, 'door'));
-	parts.push(post(-6, 30, 12, 0.7, 'wood_dark'), post(6, 30, 12, 0.7, 'wood_dark'));
-	parts.push(box(15, 0.6, 12, { y: 11.2, z: 25, rx: 0.32 }, 'civ'));
-	parts.push(post(0, 0, 34, 0.6, 'wood_dark', 25), part(place(ico(1.4, 0), { y: 59.5 }), 'gold'));
-	parts.push(...banner(24, 18, 40, 10));
-	parts.push(...tufts(r, 0, 0, 30, 6, 4, ['grass', 'dry_grass']));
-	return merge(parts);
-}
-
-// ---------------------------------------------------------------- 内城的神的特色
-
-// 潮汐浴场（潮汐，换家宅）：石砌的浅水池，池后立一道海蚀拱，拱上几道潮痕，池边散着贝壳
-function tideBaths() {
-	const r = rng(941);
-	const parts = [];
-	const rim = new THREE.CylinderGeometry(17, 18, 3, 14, 1);
-	wobble(rim, 0.5, 0.2, 941, 0.1);
-	parts.push(part(place(rim, { y: 1.5 }), 'stone'));
-	parts.push(part(place(new THREE.CylinderGeometry(14.5, 14.5, 0.4, 14), { y: 3.0 }), 'pool'));
-	const arch = new THREE.TorusGeometry(10, 2.6, 6, 12, Math.PI);
-	wobble(arch, 0.8, 0.2, 942, 0.3);
-	parts.push(part(place(arch, { y: 1, z: -14 }), (c) => (Math.floor(c.y / 3) % 3 === 0 ? 'karst_dark' : c.y < 5 ? 'karst_green' : 'karst')));
-	for (let k = 0; k < 8; k++) {   // 贝壳
-		const a = r() * Math.PI * 2, d = r.range(18.5, 22);
-		parts.push(part(place(new THREE.ConeGeometry(1.4, 2.2, 6), { x: Math.cos(a) * d, y: 0.8, z: Math.sin(a) * d, rx: Math.PI / 2, ry: a }), k % 3 ? 'coral_cream' : 'coral_pink'));
+	const parts = [part(place(new THREE.CylinderGeometry(21, 22, 16, 18), { y: 8 }), (c, f) => (f % 3 ? 'bone_warm' : 'felt_shade'))];
+	for (let k = 0; k < 18; k++) { const a = (k / 18) * Math.PI * 2; parts.push(cbox(0.6, 16, 0.6, 'wood_dark', { x: Math.cos(a) * 22.2, z: Math.sin(a) * 22.2, b: 0.1 })); }
+	for (const y of [4, 12]) { parts.push(part(place(new THREE.TorusGeometry(22.3, 0.5, 3, 18), { y, rx: Math.PI / 2 }), 'cult_red')); }
+	parts.push(conicalRoof(24, 30, 16, { kind: 'tile', cols: ['cult_red_dark', 'cult_red'], tip: null, seg: 18, layers: 6, seed: 111 }));
+	parts.push(part(place(new THREE.ConeGeometry(6, 9, 12), { y: 46.5 }), 'civ'));
+	for (const s of [-1, 1]) { parts.push(part(taperGeo([[0, 49, 0], [s * 5, 55, 0], [s * 8, 61, -2]], 1.6, 0.35, 10, 6), 'bone_warm')); }
+	parts.push(cbox(11, 13, 7, 'civ', { z: 21, b: 0.4 }), roof(11, 7, 5, 13, { kind: 'shingle', cols: ['civ'], over: 1, gableCol: 'civ', ridge: 'gold', seed: 112 }).translate(0, 0, 21));
+	parts.push(cbox(6, 10, 0.8, 'ink', { z: 24.6, b: 0.1 }), cbox(3, 9, 0.5, 'cult_red_dark', { x: -1.6, z: 25, b: 0.1, ry: 0.2 }));
+	for (const x of [-15, 15]) {
+		parts.push(cbox(0.9, 34, 0.9, 'ink', { x, z: 27, b: 0.2 }));
+		for (let k = 0; k < 5; k++) { parts.push(part(place(new THREE.ConeGeometry(0.7, 8, 4), { x: x + (k - 2) * 0.5, y: 27.5, z: 27, rx: Math.PI, rz: (k - 2) * 0.08 }), k % 2 ? 'ink_light' : 'bone_warm')); }
+		parts.push(part(place(ico(1.3, 0), { x, y: 35, z: 27 }), 'gold'));
 	}
+	parts.push(cbox(16, 0.3, 10, 'cult_red', { z: 31, b: 0.1 }), cbox(13, 0.35, 7, 'yellow_dark', { z: 31, b: 0.1 }));
+	parts.push(part(lathe([[0.01, 0], [2.4, 2.4], [2.8, 3.4], [0.01, 3.4]], 8), 'iron').translate(0, 0, 38), part(place(new THREE.OctahedronGeometry(1.8, 0), { y: 5.4, z: 38, sy: 1.6 }), 'glow_red'));
 	return merge(parts);
 }
 
-// 蛇巢粮仓（褪鳞，换家宅）：石脚上一座圆仓，屋顶是一圈圈螺旋盘起的鳞片，外壳一层层剥落
-function serpentGranary() {
-	const parts = [];
+// ---------------- 九位神的特色建筑 ----------------
+
+// 万门城墙（犹格·索托斯）：石砌墙嵌一排封死的拱门（门里刻着发光的金线），拱顶金钥石；城门是高拱，拱顶一簇聚合的金球
+function gateWall(gate) {
+	const L = 120, parts = [];
+	const span = (len, z) => masonry(6, 14, len, { x: -6, z, cols: ['bone_warm', 'marble_shade', 'sandstone'], course: 3.5, block: 7, seed: 120 + z });
+	if (gate) { parts.push(span(L / 2 - 12, -(L / 4 + 6)), span(L / 2 - 12, L / 4 + 6)); } else { parts.push(span(L, 0)); }
 	for (let k = 0; k < 6; k++) {
-		const a = (k / 6) * Math.PI * 2;
-		parts.push(slab(4, 3, 4, { x: Math.cos(a) * 9, y: 1.5, z: Math.sin(a) * 9 }, 'stone', 951 + k));
+		const z = -50 + k * 20;
+		if (gate && Math.abs(z) < 14) { continue; }
+		parts.push(cbox(0.8, 8, 7, 'ink_light', { x: -2.6, y: 1, z, b: 0.1 }), part(place(new THREE.CircleGeometry(3.5, 10, 0, Math.PI), { x: -2.55, y: 9, z, ry: Math.PI / 2 }), 'ink_light'));
+		parts.push(part(place(new THREE.TorusGeometry(4.2, 0.7, 4, 10, Math.PI), { x: -2.4, y: 9, z, ry: Math.PI / 2 }), 'marble_shade'), cbox(1, 7.6, 0.8, 'marble_shade', { x: -2.4, y: 1, z: z - 4.2, b: 0.2 }), cbox(1, 7.6, 0.8, 'marble_shade', { x: -2.4, y: 1, z: z + 4.2, b: 0.2 }));
+		parts.push(cbox(1.6, 2.6, 2.2, 'gold', { x: -2.2, y: 12.2, z, b: 0.3 }), cbox(0.2, 6, 0.4, 'glow_gold', { x: -2.1, y: 2, z, b: 0.05 }), cbox(0.2, 0.4, 4, 'glow_gold', { x: -2.1, y: 5, z, b: 0.05 }));
 	}
-	const body = new THREE.CylinderGeometry(11, 10, 12, 12, 3);
-	wobble(body, 0.5, 0.2, 951, 0.1);
-	parts.push(part(place(body, { y: 9 }), (c) => {
-		const a = Math.atan2(c.z, c.x);
-		return Math.floor((a * 2 + c.y * 0.5) / 1.2) % 2 ? 'sandstone' : 'sandstone_dark';
-	}));
-	for (let k = 0; k < 5; k++) {   // 一层层叠起的鳞片顶
-		const y = 15 + k * 3.4, rad = 14 - k * 2.6;
-		const g = new THREE.ConeGeometry(rad, 4.6, 12, 1, true);
-		parts.push(part(place(g, { y: y + 2.3, ry: k * 0.4 }), (c, f) => (f % 2 ? 'sandstone_dark' : 'ochre_dark')));
+	for (let k = 0; k < 15; k++) { const z = -L / 2 + 4 + k * 8; if (gate && Math.abs(z) < 16) { continue; } parts.push(cbox(7, 2.4, 5, 'bone_warm', { x: -6, y: 14, z, b: 0.4 })); }
+	if (gate) {
+		for (const z of [-13, 13]) { parts.push(masonry(9, 34, 8, { x: -6, z, seed: 125 + z, course: 4, block: 5 }), cbox(10.6, 2, 9.6, 'ink', { x: -6, y: 34, z, b: 0.4 })); }
+		const arch = new THREE.TorusGeometry(13, 4, 6, 16, Math.PI);
+		place(arch, { x: -6, y: 34, ry: Math.PI / 2 });
+		parts.push(part(arch, (c, f) => (f % 4 ? 'bone_warm' : 'marble_shade')), cbox(4, 4.6, 4.6, 'gold', { x: -2.2, y: 44.4, b: 0.5 }));
+		const r = rng(77);
+		for (let k = 0; k < 13; k++) { parts.push(part(place(ico(r.range(1.4, 3.4), 2), { x: -6 + r.range(-2.4, 2.4), y: 49 + r.range(-2, 6), z: r.range(-6, 6) }), k % 3 ? 'gold' : 'glow_gold')); }
+		parts.push(cbox(0.4, 14, 14, 'civ', { x: -1.4, y: 13, b: 0.05 }), plankDoor(0, 0, 10, 12, { archTop: true }).rotateY(Math.PI / 2).translate(-7, 0, 0));
 	}
-	parts.push(box(5, 7, 0.6, { y: 6.5, z: 10.6 }, 'door'));
 	return merge(parts);
 }
 
-// 石瞳像（石瞳，换方尖碑）：一排三尊石像，脸上只有一只眼
+// 达贡浴场：石砌浅水池（青绿水面、池底一圈深色），池沿一圈石栏，一端一座长着藤壶的海蚀拱，池边贝壳、珊瑚、
+// 一根从水里伸出来的发光触须
+function tideBaths() {
+	const parts = [masonry(40, 4, 36, { cols: ['bone_warm', 'marble_shade', 'teal_dark'], course: 2, block: 6, seed: 131, top: 'marble_shade' })];
+	parts.push(cbox(32, 0.6, 28, 'teal_dark', { y: 3.4 }), cbox(30, 0.4, 26, 'cetina', { y: 4 }), cbox(18, 0.42, 14, 'teal', { y: 4.02 }));
+	for (let k = 0; k < 10; k++) { parts.push(cbox(1.2, 3, 1.2, 'marble', { x: -18 + k * 4, y: 4, z: 17.4, b: 0.2 })); }
+	parts.push(cbox(40, 0.8, 1.6, 'marble_shade', { y: 7, z: 17.4, b: 0.2 }));
+	const arch = new THREE.TorusGeometry(9, 3.6, 7, 14, Math.PI);
+	parts.push(part(wobble(place(arch, { y: 4, z: -14 }), 0.9, 0.2, 5, 0.3), (c, f) => (f % 5 === 0 ? 'teal' : f % 3 ? 'granite' : 'teal_dark')));
+	for (let k = 0; k < 9; k++) { const a = (k / 9) * Math.PI; parts.push(part(place(new THREE.ConeGeometry(0.8, 1.6, 5), { x: Math.cos(a) * 12.4, y: 4 + Math.sin(a) * 12.4, z: -12 }), 'bone_warm')); }
+	for (let k = 0; k < 8; k++) {
+		const a = (k / 8) * Math.PI * 2, x = Math.cos(a) * 18, z = Math.sin(a) * 16;
+		parts.push(part(lathe([[0.01, 0], [1.6, 0.2], [1.2, 1.6], [0.01, 2.6]], 7), k % 2 ? 'flesh' : 'bone_warm').rotateZ(Math.PI / 2).translate(x, 5, z));
+	}
+	parts.push(...tentacle([[12, 3.8, 6], [14, 10, 4], [11, 15, 1], [8, 17, 3]], 1.6, 0.35, 'teal_dark', 'teal', 'glow_teal'));
+	parts.push(candle(-16, 4, 14, 2.4, 'glow_teal'), candle(16, 4, -14, 2, 'glow_teal'));
+	return merge(parts);
+}
+
+// 蛇巢粮仓（伊格）：石砌圆仓，一圈圈螺旋鳞片顶（金与铜绿相间、一片片），仓脚盘着一条石蛇（鳞纹、发光眼）
+function serpentGranary() {
+	const parts = [roundMasonry(11.5, 14, { cols: ['bone_warm', 'sandstone', 'marble_shade'], course: 3.5, block: 5, seed: 141 })];
+	const r = rng(142);
+	for (let k = 0; k < 7; k++) {
+		const rr = 13.4 - k * 1.8, y = 14 + k * 2.9, n = Math.max(6, Math.round(rr * 1.4));
+		for (let i = 0; i < n; i++) {
+			const a = (i / n) * Math.PI * 2 + k * 0.4;
+			parts.push(part(place(new THREE.SphereGeometry(2.4, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), { x: Math.cos(a) * rr, y, z: Math.sin(a) * rr, rx: Math.PI / 2 - 0.5, ry: -a + Math.PI / 2, sz: 0.5 }), (k + i) % 3 ? 'copper_green' : 'gold'));
+		}
+		parts.push(part(place(new THREE.CylinderGeometry(rr * 0.85, rr, 3, 16), { y: y + 0.6 }), k % 2 ? 'copper_dark' : 'brass_dark'));
+	}
+	parts.push(part(place(ico(1.8, 1), { y: 35.5 }), 'glow_gold'), plankDoor(0, 11.2, 4.4, 6.4));
+	const coil = [];
+	for (let t = 0; t <= 20; t++) { const a = t / 20 * Math.PI * 1.8 + 0.6; coil.push([Math.cos(a) * 14.4, 1.4 + t * 0.12 + Math.sin(t * 1.3) * 0.5, Math.sin(a) * 14.4]); }
+	parts.push(part(taperGeo(coil, 2.2, 0.6, 32, 8), (c, f) => (f % 4 === 0 ? 'gold' : f % 2 ? 'copper_dark' : 'copper_green')));
+	const head = coil[0];
+	parts.push(part(place(ico(2.8, 1), { x: head[0], y: 2.8, z: head[2], sz: 1.6 }), 'copper_dark'));
+	for (const s of [-1, 1]) { parts.push(part(place(ico(0.6, 0), { x: head[0] + s * 1.4, y: 4, z: head[2] + 2.4 }), 'glow_gold')); }
+	parts.push(part(place(new THREE.ConeGeometry(0.4, 3, 4), { x: head[0], y: 2.4, z: head[2] + 5, rx: Math.PI / 2 }), 'cult_red'));
+	return merge(parts);
+}
+
+// 格赫罗斯像：一排三尊独眼石像（披斗篷的高个人形，衣褶一道道），独眼发红光，脚下一条刻文石座与烛
 function stoneEye() {
-	const parts = [box(34, 2, 10, { y: 1 }, 'stone')];
-	[[-12, 16], [0, 22], [12, 16]].forEach(([x, h], i) => {
-		parts.push(slab(7, h, 5, { x, y: 2 + h / 2 }, 'granite', 961 + i));
-		parts.push(slab(5.4, 6, 4.6, { x, y: 2 + h + 3 }, 'granite_light', 965 + i));
-		parts.push(part(place(new THREE.CircleGeometry(1.8, 10), { x, y: 2 + h + 3.2, z: 2.4, sx: 1.3 }), 'chalk'));
-		parts.push(part(place(new THREE.CircleGeometry(0.8, 8), { x, y: 2 + h + 3.2, z: 2.45 }), 'window'));
-	});
+	const parts = [masonry(36, 3, 11, { cols: ['ink_light', 'granite_dark'], mortar: 'ink', course: 1.5, block: 5, seed: 151, top: 'granite_dark' })];
+	for (const [x, h] of [[-11.5, 24], [0, 28], [11.5, 24]]) {
+		const robe = lathe([[4.8, 0], [4.4, h * 0.3], [3.6, h * 0.6], [3, h * 0.78], [0.01, h * 0.82]], 12);
+		crook(robe, 0.4, x + 5);
+		parts.push(part(robe, (c, f) => (f % 2 ? 'granite' : 'granite_dark')).translate(x, 3, 0));
+		parts.push(part(place(new THREE.SphereGeometry(3.4, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.6), { x, y: 3 + h * 0.78, sy: 1.25 }), 'granite_dark'));
+		parts.push(part(place(ico(2.6, 1), { x, y: 3 + h * 0.85, z: 0.6, sy: 1.1 }), 'granite'));
+		parts.push(eye(x, 3 + h * 0.87, 2.8, 1.4, 'glow_red', { slit: false }));
+		for (const s of [-1, 1]) { parts.push(part(beam([x + s * 3.6, 3 + h * 0.6, 1], [x + s * 1, 3 + h * 0.45, 3.6], 1.4, 1.4), 'granite')); }
+	}
+	for (let k = 0; k < 6; k++) { parts.push(cbox(3, 0.4, 0.3, 'glow_red', { x: -14 + k * 5.6, y: 1.4, z: 5.6, b: 0.05 })); }
+	parts.push(candle(-16, 3, 4, 1.6), candle(16, 3, 4, 2.2));
 	return merge(parts);
 }
 
-// ---------------------------------------------------------------- 万门城墙（门之钥，换远古城墙；格边段，摆法同远古城墙）
+// 焚炉（克图格亚）：玄武岩炉塔（一层层石块、缝里透熔光），塔口吐两层火，正面炉门熔光，四周炭黑地、碎火与熔渣
+function emberForge() {
+	const parts = [part(wobble(place(new THREE.CylinderGeometry(26, 27, 2, 18), { y: 1 }), 0.8, 0.1, 50, 0), (c, f) => (f % 4 ? 'charred' : 'ink'))];
+	for (let k = 0; k < 7; k++) {
+		const rr = 15 - k * 1.1;
+		parts.push(roundMasonry(rr, 3.4, { y: 2 + k * 3.6, cols: ['basalt', 'ink', 'basalt'], mortar: 'lava', course: 3.4, block: 6, seed: 160 + k }));
+	}
+	parts.push(part(lathe([[8.6, 0], [10.6, 3], [7, 4], [0.01, 4]], 12), 'basalt').translate(0, 27.2, 0));
+	for (let k = 0; k < 3; k++) { parts.push(part(place(new THREE.OctahedronGeometry(4.4 - k, 0), { y: 33 + k * 3.6, sy: 1.8, ry: k }), k % 2 ? 'glow_gold' : 'lava_hot')); }
+	parts.push(part(place(new THREE.SphereGeometry(4, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), { y: 2, z: 13.4, rx: Math.PI / 2, sy: 0.4 }), 'lava_hot'), part(place(new THREE.TorusGeometry(4.6, 1, 4, 10, Math.PI), { y: 2, z: 14 }), 'ink'));
+	const r = rng(52);
+	for (let k = 0; k < 12; k++) { const a = r() * Math.PI * 2, d = r.range(17, 25); parts.push(part(wobble(place(ico(r.range(1.2, 2.6), 0), { x: Math.cos(a) * d, y: 2.4, z: Math.sin(a) * d, sy: 0.6 }), 0.3, 0.3, k, 0.3), k % 3 ? 'basalt' : 'ember')); }
+	for (let k = 0; k < 3; k++) { const a = 0.6 + k * 2.1; parts.push(part(beam([Math.cos(a) * 15, 2.2, Math.sin(a) * 15], [Math.cos(a) * 24, 2.1, Math.sin(a) * 24], 1.4, 0.4), 'lava')); }
+	return merge(parts);
+}
 
-// 直墙：石砌墙身，墙面一排封死的拱门（门之钥的母题），墙头石齿
-function gateWallStraight() {
+// 梦殿（克苏鲁）：半沉进地里、整栋往一边歪的石殿（斜窗、斜门，门缝透青光），檐下挂海藻，墙上长藤壶，旁边一根触须破土
+function dreamHall() {
+	const hall = merge([masonry(30, 18, 22, { y: -8, cols: ['teal_dark', 'granite_dark', 'ink_light'], mortar: 'ink', course: 4, block: 7, seed: 171 }), roof(30, 22, 12, 10, { kind: 'tile', cols: ['violet_dark', 'violet'], over: 2.5, gableCol: 'teal_dark', ridge: 'ink', seed: 172 }), plankDoor(0, 11, 6.6, 9, { y: -5, wood: 'teal_dark' }), cbox(5, 7, 0.5, 'glow_teal', { y: -4, z: 11.2, b: 0.1 }), windowAt(-9, 2, 11, 3, 4, { glow: 'glow_teal', arch: true }), windowAt(9, 2, 11, 3, 4, { glow: 'glow_teal', arch: true })]);
+	hall.rotateZ(0.22); hall.rotateX(-0.08); hall.translate(-2, 0, 0);
+	const parts = [hall, part(wobble(place(new THREE.CylinderGeometry(22, 23, 1.2, 16), { y: -0.4, sx: 1.1 }), 0.8, 0.1, 173, 0), (c, f) => (f % 3 ? 'moss_dark' : 'teal_dark'))];
+	const r = rng(174);
+	for (let k = 0; k < 12; k++) { parts.push(part(taperGeo([[-12 + k * 2.4, 9 + k * 0.6, 12.6], [-12 + k * 2.4 + 0.4, 5 + k * 0.6 - r.range(0, 3), 12.8], [-12 + k * 2.4, 1 + k * 0.6 - r.range(0, 5), 13]], 0.5, 0.2, 5, 4), k % 2 ? 'karst_green' : 'moss')); }
+	for (let k = 0; k < 10; k++) { parts.push(part(place(new THREE.ConeGeometry(0.8, 1.4, 5), { x: r.range(-14, 10), y: r.range(-1, 8), z: 11.6 }), 'bone_warm')); }
+	parts.push(...tentacle([[17, -1, -6], [21, 8, -4], [19, 16, 0], [15, 20, 1]], 2.2, 0.4, 'teal_dark', 'teal', 'glow_teal'));
+	return merge(parts);
+}
+
+// 静眠林（撒托古亚）：三棵冻在冰柱里的树（冰柱多棱、半透明浅蓝，冰里看得见暗紫树冠），树根旁几个蛹茧（裂缝透暖光），地上一层霜
+function slumberGrove() {
+	const r = rng(181);
+	const parts = [part(wobble(place(new THREE.CylinderGeometry(34, 35, 1.2, 20), { y: 0.6 }), 1.2, 0.08, 181, 0), (c, f) => (f % 3 ? 'snow_shadow' : 'ice_top'))];
+	for (const [x, z, h] of [[-18, -10, 52], [16, -14, 44], [2, 16, 38]]) {
+		parts.push(part(taperGeo([[x, 0, z], [x + 1, h * 0.5, z], [x - 1, h * 0.75, z]], 2.4, 1.2, 8, 6), 'wood_dark'));
+		for (let k = 0; k < 5; k++) { parts.push(part(wobble(place(ico(5.4, 1), { x: x + r.range(-4, 4), y: h * r.range(0.62, 0.82), z: z + r.range(-4, 4), sy: 0.8 }), 0.8, 0.3, k + h, 0.3), k % 2 ? 'violet_dark' : 'violet')); }
+		for (let k = 0; k < 7; k++) {
+			const a = (k / 7) * Math.PI * 2, hh = h * r.range(0.7, 1.05);
+			const g = new THREE.CylinderGeometry(0.5, 3.6, hh, 5, 1);
+			place(g, { x: x + Math.cos(a) * 7.6, y: hh / 2 + 1, z: z + Math.sin(a) * 7.6, rx: Math.sin(a) * 0.12, rz: -Math.cos(a) * 0.12 });
+			parts.push(part(g, (c, f) => (f % 3 ? 'ice_side' : 'ice_top')));
+		}
+	}
+	for (const [x, z] of [[-30, 14], [26, 10], [-6, -26], [24, -30], [-28, -24]]) {
+		parts.push(part(wobble(place(new THREE.SphereGeometry(4, 10, 8), { x, y: 4.6, z, sy: 1.6 }), 0.5, 0.3, x, 0.2), (c, f) => (f % 4 ? 'bone_warm' : 'felt_shade')), cbox(0.6, 4, 0.4, 'glow_gold', { x, y: 3, z: z + 3.8, b: 0.05 }));
+		for (let k = 0; k < 3; k++) { parts.push(part(beam([x, 8.6, z], [x + r.range(-4, 4), 0.5, z + r.range(-4, 4)], 0.3, 0.3), 'bone_warm')); }
+	}
+	return merge(parts);
+}
+
+// 猎风营（伊塔库亚）：木桩高台（交叉斜撑）上几顶尖帐（毡面一层层、门帘），台沿一圈矮栏，高杆上挂长风幡，杆头插白鸟羽，梯子上台
+function windLodge() {
 	const parts = [];
-	const g = new THREE.BoxGeometry(6, 15, EDGE + 4, 1, 2, 8);
-	g.translate(-6, 7.5, 0);
-	wobble(g, 0.6, 0.12, 971, 0.1);
-	parts.push(part(g, (c, f) => (f % 4 === 0 ? 'granite' : 'stone')));
-	for (let z = -EDGE / 2 + 10; z <= EDGE / 2 - 9; z += 16) {
-		parts.push(box(0.6, 7, 6, { x: -2.8, y: 5, z }, 'granite_dark'));
-		parts.push(part(place(new THREE.CylinderGeometry(3, 3, 0.6, 8, 1, false, 0, Math.PI), { x: -2.8, y: 8.5, z, rz: Math.PI / 2, rx: Math.PI / 2 }), 'granite_dark'));
-		parts.push(box(0.8, 1.6, 1.6, { x: -2.6, y: 12.2, z }, 'gold'));   // 拱顶钥石
+	for (const x of [-18, 0, 18]) { for (const z of [-12, 10]) { parts.push(cbox(2, 18, 2, 'wood_dark', { x, z, b: 0.4 })); } }
+	for (const z of [-12, 10]) { parts.push(part(beam([-18, 2, z], [0, 16, z], 1, 1), 'wood'), part(beam([18, 2, z], [0, 16, z], 1, 1), 'wood')); }
+	parts.push(plankWall(48, 30, 2, { y: 18, ry: 0 }).rotateX(Math.PI / 2).translate(0, 19, 15));
+	parts.push(cbox(50, 1, 32, 'wood_dark', { y: 17.4, b: 0.3 }));
+	for (let k = 0; k < 13; k++) { parts.push(cbox(0.8, 4, 0.8, 'wood_dark', { x: -24 + k * 4, y: 19, z: -15.5, b: 0.15 })); }
+	parts.push(cbox(50, 0.8, 0.8, 'wood', { y: 22.4, z: -15.5, b: 0.15 }));
+	for (const [x, z, s] of [[-12, -3, 1], [8, -5, 0.85], [-1, 8, 0.7]]) {
+		parts.push(conicalRoof(9 * s, 22 * s, 20, { kind: 'tile', cols: ['bone_warm', 'felt_shade'], tip: 'ink', seg: 10, layers: 4, seed: 190 + x }).translate(x, 0, z));
+		parts.push(cbox(3 * s, 6 * s, 0.5, 'cult_red_dark', { x, y: 20, z: z + 7.6 * s, b: 0.1 }));
 	}
-	for (let z = -EDGE / 2; z <= EDGE / 2; z += 5.8) { parts.push(box(6.4, 3, 3, { x: -6, y: 16.5, z }, 'granite')); }
+	for (const [x, z, h] of [[24, 12, 56], [34, 0, 44], [-26, 10, 48]]) {
+		parts.push(cbox(1, h, 1, 'ink', { x, z, b: 0.2 }));
+		const cloth = new THREE.BoxGeometry(20, 3, 0.3, 10, 1, 1);
+		const p = cloth.attributes.position;
+		for (let i = 0; i < p.count; i++) { p.setZ(i, Math.sin(p.getX(i) * 0.4) * 2.2); p.setY(i, p.getY(i) - (p.getX(i) + 10) * 0.12 + 1.2); }
+		cloth.translate(x - 10.5, h - 4, z);
+		parts.push(part(cloth, (c, f) => (f % 6 < 3 ? 'civ' : 'bone_warm')));
+		for (let k = 0; k < 5; k++) { parts.push(part(place(new THREE.ConeGeometry(0.8, 6, 4), { x: x + (k - 2) * 0.9, y: h + 2, z, rz: (k - 2) * 0.3, sz: 0.3 }), 'bone_warm')); }
+	}
+	for (const x of [-22, -18]) { parts.push(part(beam([x, 0, 22], [x + 2, 18, 15], 0.8, 0.8), 'wood')); }
+	for (let k = 1; k < 7; k++) { parts.push(cbox(4.4, 0.5, 0.5, 'wood', { x: -19.4 + k * 0.33, y: k * 2.6, z: 22 - k * 1.0, b: 0.1 })); }
 	return merge(parts);
 }
 
-// 城门：高大的拱门，门洞 26 厘米，拱顶托着一簇聚合的金色球体，门框挂文明色幡
-function gateWallGate() {
-	const parts = [];
-	const half = (EDGE + 4 - 26) / 2;
-	for (const side of [-1, 1]) {
-		const g = new THREE.BoxGeometry(6, 15, half, 1, 2, 4);
-		g.translate(-6, 7.5, side * (13 + half / 2));
-		wobble(g, 0.6, 0.12, 972 + side, 0.1);
-		parts.push(part(g, (c, f) => (f % 4 === 0 ? 'granite' : 'stone')));
-		for (let z = 13; z <= 13 + half; z += 5.8) { parts.push(box(6.4, 3, 3, { x: -6, y: 16.5, z: side * z }, 'granite')); }
-		parts.push(box(8, 24, 6, { x: -6, y: 12, z: side * 16 }, 'granite_light'));
-		parts.push(box(0.6, 10, 5, { x: -1.7, y: 12, z: side * 16 }, 'civ'));
+// 哈斯塔书阁：卷轴库的形（石砌墙、黄瓦顶），屋前挂两幅黄色帷幔（褶子），门楣一张白面具（眼洞），屋顶一盏黄灯，阶前一排黄烛
+function yellowLibrary() {
+	const parts = [masonry(42, 2, 36, { cols: ['ink_light', 'granite_dark'], mortar: 'ink', course: 2, block: 9, seed: 201, top: 'granite' })];
+	parts.push(masonry(34, 13, 24, { y: 2, z: -4, cols: ['bone_warm', 'sandstone', 'marble_shade'], seed: 202, course: 4.3, block: 7 }));
+	parts.push(roof(34, 24, 9, 15, { kind: 'tile', cols: ['yellow_dark', 'yellow_silk'], over: 2.5, gableCol: 'bone_warm', ridge: 'gold', seed: 203 }).translate(0, 0, -4));
+	for (const x of [-11, 11]) {
+		const cloth = new THREE.BoxGeometry(7, 14, 0.4, 7, 6, 1);
+		const p = cloth.attributes.position;
+		for (let i = 0; i < p.count; i++) { p.setZ(i, Math.sin(p.getX(i) * 1.6) * 0.7 + Math.sin(p.getY(i) * 0.4) * 0.3); }
+		cloth.translate(x, 9.2, 8.8);
+		parts.push(part(cloth, (c, f) => (f % 7 < 2 ? 'yellow_dark' : 'yellow_silk')), cbox(8.6, 1, 1, 'gold', { x, y: 15.8, z: 8.8, b: 0.2 }));
 	}
-	const arch = new THREE.TorusGeometry(16, 3, 6, 12, Math.PI);
-	parts.push(part(place(arch, { x: -6, y: 24, ry: Math.PI / 2 }), 'granite_light'));
-	parts.push(box(2, 4, 4, { x: -3.6, y: 39, z: 0 }, 'gold'));
-	for (const [x, y, z, rad] of [[-6, 45, 0, 4], [-6, 42.5, 4, 2.6], [-6, 42.5, -4, 2.6], [-4, 48.5, 2, 2.2]]) {
-		parts.push(part(place(ico(rad, 1), { x, y, z }), y > 46 ? 'gold' : 'gold_dark'));
-	}
+	parts.push(plankDoor(0, 8.2, 6, 8, { y: 2 }));
+	parts.push(part(place(new THREE.SphereGeometry(3.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), { y: 13.4, z: 8.4, rx: Math.PI / 2, sy: 0.5 }), 'bone_warm'));
+	for (const x of [-1.2, 1.2]) { parts.push(cbox(0.9, 0.6, 0.6, 'ink', { x, y: 14, z: 10, b: 0.1 })); }
+	parts.push(cbox(1.6, 0.3, 0.4, 'ink', { y: 12, z: 10, b: 0.05 }));
+	parts.push(cbox(0.7, 7, 0.7, 'ink', { y: 24, z: -4, b: 0.15 }), cbox(2.6, 3, 2.6, 'glow_yellow', { y: 30.6, z: -4, b: 0.4 }), part(place(new THREE.ConeGeometry(2.2, 1.6, 4), { y: 34.4, z: -4, ry: Math.PI / 4 }), 'ink'));
+	for (let k = 0; k < 6; k++) { parts.push(candle(-12 + k * 4.8, 2, 15, 1.4 + (k % 3) * 0.6, 'glow_yellow')); }
 	return merge(parts);
 }
 
-const M = (name, build) => ({ name, build });
+function longhouseCore(L, W, seed) {
+	const parts = [cbox(L + 2, 2.4, W + 2, 'granite_dark', { b: 0.4 })];
+	parts.push(plankWall(L, 9, 1.2, { y: 2.4, z: W / 2 }), plankWall(L, 9, 1.2, { y: 2.4, z: -W / 2 }), plankWall(W, 9, 1.2, { y: 2.4, x: L / 2, ry: Math.PI / 2 }), plankWall(W, 9, 1.2, { y: 2.4, x: -L / 2, ry: Math.PI / 2 }));
+	parts.push(roof(W, L, 16, 11.4, { kind: 'thatch', cols: ['sod', 'sod_dark', 'moss'], over: 2.6, gableCol: 'wood_dark', seed }).rotateY(Math.PI / 2));
+	for (const s of [-1, 1]) { parts.push(part(taperGeo([[s * (L / 2 + 2), 24, -3], [s * (L / 2 + 3.4), 30, 0], [s * (L / 2 + 2), 34, 3]], 1, 0.4, 6, 4), 'wood'), part(taperGeo([[s * (L / 2 + 2), 24, 3], [s * (L / 2 + 3.4), 30, 0], [s * (L / 2 + 2), 34, -3]], 1, 0.4, 6, 4), 'wood')); }
+	parts.push(plankDoor(0, W / 2 + 0.4, 5, 7, { y: 2.4, archTop: false }), marker('smoke', 0, 26, 0));
+	return merge(parts);
+}
+
+function ROTW(g, ry, x, z, y) {
+	g.rotateY(ry); g.translate(x, y, z);
+	return g;
+}
+
+function cyl3(r0, r1, h, col, seg, y) {
+	return part(place(new THREE.CylinderGeometry(r1, r0, h, seg), { y: y + h / 2 }), col);
+}
 
 export const BUILDINGS_ANCIENT = [
-	M('Prim_Bld_Palace', palace),
-	M('Prim_Bld_Monument', monument),
-	M('Prim_Bld_Granary', granary),
-	M('Prim_Bld_Shrine', shrine),
-	M('Prim_Bld_Library', () => library(false)),
-	M('Prim_Bld_Barracks', barracks),
-	M('Prim_Bld_Smithy', smithy),
-	M('Prim_Bld_Grove', grove),
-	M('Prim_Bld_ElderHall', elderHall),
-	M('Prim_Bld_KingsTent', kingsTent),
-	M('Prim_Wall_Gate_Straight', gateWallStraight),
-	M('Prim_Wall_Gate_Gate', gateWallGate),
-	M('Prim_Bld_TideBaths', tideBaths),
-	M('Prim_Bld_SerpentGranary', serpentGranary),
-	M('Prim_Bld_StoneEye', stoneEye),
-	M('Prim_Bld_EmberForge', emberForge),
-	M('Prim_Bld_DreamHall', dreamHall),
-	M('Prim_Bld_SlumberGrove', slumberGrove),
-	M('Prim_Bld_WindLodge', windLodge),
-	M('Prim_Bld_YellowLibrary', () => library(true)),
+	{ name: 'Prim_Bld_Palace', build: palace },
+	{ name: 'Prim_Bld_Monument', build: monument },
+	{ name: 'Prim_Bld_Granary', build: granary },
+	{ name: 'Prim_Bld_Shrine', build: shrine },
+	{ name: 'Prim_Bld_Library', build: library },
+	{ name: 'Prim_Bld_Barracks', build: barracks },
+	{ name: 'Prim_Bld_Smithy', build: smithy },
+	{ name: 'Prim_Bld_Grove', build: grove },
+	{ name: 'Prim_Bld_ElderHall', build: elderHall },
+	{ name: 'Prim_Bld_KingsTent', build: kingsTent },
+	{ name: 'Prim_Wall_Gate_Straight', build: () => gateWall(false) },
+	{ name: 'Prim_Wall_Gate_Gate', build: () => gateWall(true) },
+	{ name: 'Prim_Bld_TideBaths', build: tideBaths },
+	{ name: 'Prim_Bld_SerpentGranary', build: serpentGranary },
+	{ name: 'Prim_Bld_StoneEye', build: stoneEye },
+	{ name: 'Prim_Bld_EmberForge', build: emberForge },
+	{ name: 'Prim_Bld_DreamHall', build: dreamHall },
+	{ name: 'Prim_Bld_SlumberGrove', build: slumberGrove },
+	{ name: 'Prim_Bld_WindLodge', build: windLodge },
+	{ name: 'Prim_Bld_YellowLibrary', build: yellowLibrary },
 ];

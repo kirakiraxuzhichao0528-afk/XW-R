@@ -41,6 +41,7 @@
 | `XW:Render/XWMapFog` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapModels` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:Render/XWMapRenderer` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWModelFX` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:Render/XWRenderParamTable` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWWonderLook` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `XW:UI/SXWAdamChildPicker` | [UI.AdamChildPicker](../3-Art/UI/亚当之子选人卡.md) |

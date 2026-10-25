@@ -6,6 +6,12 @@
       "runtimeExecutable": "C:\\Users\\32292\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\node\\bin\\node.exe",
       "runtimeArgs": ["Scripts/three/serve.mjs"],
       "port": 5196
+    },
+    {
+      "name": "xw-ui-proto",
+      "runtimeExecutable": "py",
+      "runtimeArgs": ["-3", "-c", "import http.server,functools,os;os.chdir(r'E:\\epic\\XW-redesign\\RawAssets\\UIProto');H=http.server.SimpleHTTPRequestHandler;H.extensions_map.update({'.mjs':'text/javascript','.js':'text/javascript'});http.server.ThreadingHTTPServer(('127.0.0.1',5197),H).serve_forever()"],
+      "port": 5197
     }
   ]
 }

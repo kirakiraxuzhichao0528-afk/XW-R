@@ -1,8 +1,8 @@
-"""导入 three.js 搭的低模（计划 DevDocs/5-Flow/Plans/低模地图美术.md；模型由 Scripts/three/build_models.mjs 导出）。
+"""导入 three.js 搭的模型（计划 DevDocs/5-Flow/Plans/低模地图美术.md 起；2026-10-25 地图美术重做 R-8 加动画标记材质；模型由 Scripts/three/build_models.mjs 导出）。
 
 Source: ArtGen/three/*.glb
 Dest:   /Game/XW/Prim/Meshes/<名字> · /Game/XW/Prim/Materials/M_XWPrimVC
-材质：顶点色取色、平涂受光；顶点色 A = 0 的面自发光（熔岩），乘 EmissiveBoost。
+材质：顶点色取色、平涂受光；顶点色 A = 0 的面自发光，乘 EmissiveBoost；UV0 是动画标记（摆动、流动、闪烁、点格反应，见母材质那一段）。
 ⚠️ glb 走 Interchange，不能用 AssetTools.import_asset_tasks（无界面的命令行里会断言崩溃）。
 每个模型打一行 XW_PRIM_BOUNDS，MapDecor.csv、WonderLook.csv 按它挑缩放。
 
@@ -63,21 +63,78 @@ def custom(code, names, x, y):
     return e
 
 
-vbase = custom('float m = saturate(1.0 - abs(A - 0.5) * 4.0); return Col * lerp(float3(1.0, 1.0, 1.0), Civ, m);', ('Col', 'A', 'Civ'), -300, 0)
-mel.connect_material_expressions(vcol, '', vbase, 'Col')
+# ---------- 动画标记（2026-10-25 地图美术重做 R-8；与 Scripts/three/fx.mjs 的 makeModelMaterial 同一套逻辑）----------
+# 每个顶点的 UV0（与 UV1 相同）= (能动多少, 这一面是什么)：0 硬物 · 0.1 枝叶 · 0.2 布 · 0.3 窗光 · 0.4 水 · 0.5 岩浆 · 0.6 原生质 · 0.7 火苗 · 0.8 发光 · 0.9 触须
+# 实例数据 3 = 这一格被点的时刻（世界秒，渲染器点格子时写；没写 = -1000，不反应）。点击的反应合乎现实：枝叶一阵沙沙、布一阵风、
+# 窗从里往外一圈圈亮起来、水起涟漪、岩浆翻涌、原生质抽一下、火苗窜高、发光的亮一下、触须缩一下；不做整体形变（房子不弹）
+anim_uv = mel.create_material_expression(vc, unreal.MaterialExpressionTextureCoordinate, -1100, 600)
+anim_uv.set_editor_property('coordinate_index', 0)
+t_time = mel.create_material_expression(vc, unreal.MaterialExpressionTime, -1100, 700)
+click = mel.create_material_expression(vc, unreal.MaterialExpressionPerInstanceCustomData, -1100, 800)
+click.set_editor_property('data_index', 3)
+click.set_editor_property('const_default_value', -1000.0)
+try:
+    lpos = mel.create_material_expression(vc, unreal.MaterialExpressionLocalPosition, -1100, 900)
+except Exception:   # 没有 LocalPosition 节点的版本：用世界坐标减物体坐标
+    wp = mel.create_material_expression(vc, unreal.MaterialExpressionWorldPosition, -1300, 900)
+    op = mel.create_material_expression(vc, unreal.MaterialExpressionObjectPositionWS, -1300, 980)
+    lpos = mel.create_material_expression(vc, unreal.MaterialExpressionSubtract, -1100, 900)
+    mel.connect_material_expressions(wp, '', lpos, 'A')
+    mel.connect_material_expressions(op, '', lpos, 'B')
+vnormal = mel.create_material_expression(vc, unreal.MaterialExpressionVertexNormalWS, -1100, 1000)
+
+COMMON = 'float kind = UV.y; float flex = UV.x; float dt = T - Click; float gust = (dt > 0.0 && dt < 3.0) ? exp(-dt * 1.6) : 0.0; '
+
+BASE_CODE = COMMON + (
+    'float m = saturate(1.0 - abs(A - 0.5) * 4.0); float3 c = Col * lerp(float3(1.0, 1.0, 1.0), Civ, m); '
+    'float flow = sin(L.x * 0.21 + L.y * 0.13 - T * 1.6) * sin(L.y * 0.17 - L.x * 0.09 + T * 1.1); '
+    'if (abs(kind - 0.4) < 0.04) { c *= 0.86 + 0.18 * flow + 0.16 * smoothstep(0.75, 1.0, sin(L.x * 0.4 + L.y * 0.3 + T * 2.2)); '
+    'float d = length(L.xy); c += ((dt > 0.0 && dt < 3.0) ? (1.0 - smoothstep(0.0, 2.5, abs(d - dt * 40.0))) * exp(-dt * 1.2) : 0.0) * 0.35; } '
+    'if (abs(kind - 0.6) < 0.04) c *= 0.9 + 0.15 * sin(T * 2.0 + dot(L.xy, float2(0.05, 0.07)) * 5.0); '
+    'return c;')
+vbase = custom(BASE_CODE, ('Col', 'A', 'Civ', 'UV', 'T', 'Click', 'L'), -300, 0)
+for src, pin in ((vcol, 'Col'), (rgb, 'Civ'), (anim_uv, 'UV'), (t_time, 'T'), (click, 'Click'), (lpos, 'L')):
+    mel.connect_material_expressions(src, '', vbase, pin)
 mel.connect_material_expressions(vcol, 'A', vbase, 'A')
-mel.connect_material_expressions(rgb, '', vbase, 'Civ')
 mel.connect_material_property(vbase, '', unreal.MaterialProperty.MP_BASE_COLOR)
+
 vboost = mel.create_material_expression(vc, unreal.MaterialExpressionScalarParameter, -600, 400)
 vboost.set_editor_property('parameter_name', 'EmissiveBoost')
 vboost.set_editor_property('default_value', 4.0)
-vemi = custom('return Col * saturate(1.0 - A * 4.0) * Boost;', ('Col', 'A', 'Boost'), -300, 300)
-mel.connect_material_expressions(vcol, '', vemi, 'Col')
+EMI_CODE = COMMON + (
+    'float ph = dot(L.xy, float2(0.05, 0.07)); float pulse = 1.0; '
+    'float flow = sin(L.x * 0.21 + L.y * 0.13 - T * 1.6) * sin(L.y * 0.17 - L.x * 0.09 + T * 1.1); '
+    'if (abs(kind - 0.3) < 0.04) { float h = frac(sin(dot(floor(L.xy * 0.3), float2(127.1, 311.7))) * 43758.5453); '
+    'pulse = 0.75 + 0.12 * sin(T * 3.0 + h * 40.0) * step(0.7, frac(h * 7.13)); '
+    'float d = length(L); pulse += ((dt > 0.0 && dt < 4.0) ? (1.0 - smoothstep(dt * 60.0, dt * 60.0 + 8.0, d)) * exp(-dt * 0.5) : 0.0) * 1.6; } '
+    'if (abs(kind - 0.5) < 0.04) pulse = 0.55 + 0.7 * smoothstep(-0.3, 1.0, flow) + gust * 1.5; '
+    'if (abs(kind - 0.7) < 0.04) pulse = 0.75 + 0.3 * sin(T * 17.0 + ph * 9.0) * sin(T * 7.0) + gust * 1.2; '
+    'if (abs(kind - 0.8) < 0.04) pulse = 0.65 + 0.4 * sin(T * 2.2 + ph * 3.0) + gust * 2.0; '
+    'return Col * saturate(1.0 - A * 4.0) * Boost * pulse;')
+vemi = custom(EMI_CODE, ('Col', 'A', 'Boost', 'UV', 'T', 'Click', 'L'), -300, 300)
+for src, pin in ((vcol, 'Col'), (vboost, 'Boost'), (anim_uv, 'UV'), (t_time, 'T'), (click, 'Click'), (lpos, 'L')):
+    mel.connect_material_expressions(src, '', vemi, pin)
 mel.connect_material_expressions(vcol, 'A', vemi, 'A')
-mel.connect_material_expressions(vboost, '', vemi, 'Boost')
 mel.connect_material_property(vemi, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
-vrough = mel.create_material_expression(vc, unreal.MaterialExpressionConstant, -300, 500)
-vrough.set_editor_property('r', 1.0)
+
+# 世界位置偏移：枝叶摆、布飘、原生质鼓动、火苗抖、触须扭（UE 坐标 Z 朝上；three 的 y → UE 的 z）
+WPO_CODE = COMMON + (
+    'float ph = dot(L.xy, float2(0.013, 0.017)) * 6.0; float3 o = float3(0.0, 0.0, 0.0); '
+    'if (abs(kind - 0.1) < 0.04) o.xy += float2(sin(T * 1.6 + ph), cos(T * 1.3 + ph * 1.3)) * (1.0 + gust * 3.5 * sin(dt * 9.0)) * flex; '
+    'if (abs(kind - 0.2) < 0.04) { o.xy += float2(sin(T * 6.0 + L.z * 0.3 + ph), cos(T * 5.0 + ph)) * 0.8 * (1.0 + gust * 2.5) * flex; o.z += sin(T * 7.0 + L.x * 0.5) * 0.35 * flex; } '
+    'if (abs(kind - 0.6) < 0.04) o += N * (sin(T * 2.0 + ph * 3.0) * 0.6 + gust * 1.6 * sin(dt * 14.0)) * flex; '
+    'if (abs(kind - 0.7) < 0.04) { o.xy += float2(sin(T * 11.0 + ph), cos(T * 9.0 + ph)) * 0.5 * flex; o.z += (sin(T * 13.0 + ph * 2.0) * 0.8 + gust * 4.0) * flex; } '
+    'if (abs(kind - 0.9) < 0.04) o.xy += float2(sin(T * 1.8 + L.z * 0.15 + ph), cos(T * 1.5 + L.z * 0.12 + ph)) * 2.0 * flex * (1.0 - gust * 0.7); '
+    'return o;')
+vwpo = custom(WPO_CODE, ('UV', 'T', 'Click', 'L', 'N'), -300, 700)
+for src, pin in ((anim_uv, 'UV'), (t_time, 'T'), (click, 'Click'), (lpos, 'L'), (vnormal, 'N')):
+    mel.connect_material_expressions(src, '', vwpo, pin)
+mel.connect_material_property(vwpo, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
+
+# 粗糙度：水面光滑一点（能反光），其余全粗糙
+vrough = custom('return (abs(UV.y - 0.4) < 0.04) ? 0.15 : 1.0;', ('UV',), -300, 500)
+vrough.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+mel.connect_material_expressions(anim_uv, '', vrough, 'UV')
 mel.connect_material_property(vrough, '', unreal.MaterialProperty.MP_ROUGHNESS)
 mel.recompile_material(vc)
 eal.save_asset(vc_path)
@@ -113,9 +170,23 @@ for name in names:
         continue
     for i in range(mesh.get_num_sections(0)):
         mesh.set_material(i, vc)
-    ns = mesh.get_editor_property('nanite_settings')   # 几十个三角形用不着 Nanite，与 KayKit 那批一致
-    if ns.get_editor_property('enabled'):
-        ns.set_editor_property('enabled', False)
+    # 光照 UV 不自动生成（会写进 UV1，盖掉动画标记那一套）；面数超过 2 万的开 Nanite（区域底座、构筑神迹、天然神迹主格这类），其余关
+    try:
+        sme = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        bs = sme.get_lod_build_settings(mesh, 0)
+        if bs.get_editor_property('generate_lightmap_u_vs'):
+            bs.set_editor_property('generate_lightmap_u_vs', False)
+            sme.set_lod_build_settings(mesh, 0, bs)
+    except Exception as e:
+        log('lightmap uv setting failed %s: %s' % (name, e))
+    try:
+        tris = mesh.get_num_triangles(0)
+    except Exception:
+        tris = 0
+    ns = mesh.get_editor_property('nanite_settings')
+    want = tris > 20000
+    if ns.get_editor_property('enabled') != want:
+        ns.set_editor_property('enabled', want)
         mesh.set_editor_property('nanite_settings', ns)
     eal.save_asset(path)
     if eal.does_directory_exist('%s/%s' % (mesh_dir, name)):   # Interchange 顺手建的材质等，换成我们的材质之后再删

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>神迹与城邦</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&family=Ma+Shan+Zheng&display=swap">
+<style>
+/* 地图美术重做的展示页（DevDocs/5-Flow/Plans/地图美术重做.md）：天然神迹、构筑神迹、区域与建筑、改良、地块装饰；
+   模型 + 效果（灯、粒子、雾、特殊着色）+ 手绘地表 + 点一格的反应。node Scripts/three/serve.mjs → http://127.0.0.1:5196/showcase.html */
+:root { --ink: #140e12; --bone: #efe4cc; --dim: rgba(239,228,204,.62); --faint: rgba(239,228,204,.14); --red: #c8263a; --teal: #4fd8bd; --gold: #e9b949; color-scheme: dark; }
+html, body { margin: 0; height: 100%; background: var(--ink); color: var(--bone); font: 14px/1.5 'Noto Sans SC', system-ui, sans-serif; overflow: hidden; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#side { position: fixed; left: 12px; top: 12px; bottom: 12px; width: 236px; display: flex; flex-direction: column; background: rgba(20,14,18,.66); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 2px solid var(--red); clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+#side h1 { margin: 12px 14px 4px; font: 900 20px 'Noto Serif SC', serif; letter-spacing: 3px; }
+#tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px; }
+#tabs button { font: inherit; font-size: 12px; color: var(--bone); background: transparent; border: 1px solid var(--faint); padding: 3px 8px; cursor: pointer; }
+#tabs button.on { background: var(--red); border-color: var(--red); }
+#list { flex: 1; overflow: auto; padding: 4px 6px 10px; }
+#list div { padding: 6px 8px; cursor: pointer; border-left: 2px solid transparent; font-size: 13px; }
+#list div small { display: block; color: var(--dim); font-size: 11px; }
+#list div:hover { background: var(--faint); }
+#list div.on { border-left-color: var(--teal); background: rgba(79,216,189,.12); }
+#card { position: fixed; right: 12px; bottom: 12px; width: min(380px, calc(100% - 24px)); background: rgba(20,14,18,.62); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 2px solid var(--teal); padding: 14px 16px; box-sizing: border-box; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
+#card h2 { margin: 0 0 2px; font: 900 22px 'Noto Serif SC', serif; letter-spacing: 2px; }
+#card .sub { color: var(--teal); font-size: 12px; }
+#card p { margin: 8px 0 0; font-size: 13px; line-height: 1.7; color: var(--bone); }
+#tools { position: fixed; right: 12px; top: 12px; display: flex; gap: 6px; }
+#tools button { font: inherit; font-size: 12px; color: var(--bone); background: rgba(20,14,18,.6); border: 1px solid var(--faint); padding: 5px 10px; cursor: pointer; }
+#tools button[aria-pressed="true"] { border-color: var(--teal); color: #bff3e7; }
+#whisper { position: fixed; left: 0; top: 0; transform: translate(-50%, -100%); font-family: 'Ma Shan Zheng', serif; font-size: clamp(20px, 2.6vw, 32px); color: #e9fff8; text-shadow: 0 0 14px rgba(79,216,189,.8), 0 0 2px #000; opacity: 0; pointer-events: none; transition: opacity 1s ease; white-space: nowrap; }
+#whisper.on { opacity: 1; }
+#tip { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); font-size: 12px; color: var(--dim); background: rgba(20,14,18,.5); padding: 4px 12px; white-space: nowrap; }
+#loading { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--dim); display: none; }
+@media (max-width: 720px) { #side { top: auto; height: 42%; width: calc(100% - 24px); } #card { display: none; } #tip { display: none; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="gl" aria-label="地图美术展示"></canvas>
+<aside id="side"><h1>神迹与城邦</h1><div id="tabs"></div><div id="list"></div></aside>
+<div id="tools"><button id="dusk" aria-pressed="true">暮色</button><button id="orbit" aria-pressed="false">环绕</button></div>
+<div id="tip">点一格看它的反应 · 拖动旋转 · 滚轮缩放</div>
+<section id="card"><h2 id="cName"></h2><div class="sub" id="cSub"></div><p id="cText"></p></section>
+<div id="whisper"></div>
+<div id="loading">搭建中……</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { buildModel } from './lib.mjs';
+import { createFX, makeModelMaterial, makeGroundMaterial } from './fx.mjs';
+import { CATEGORIES, MODELS_BY_NAME } from './models/catalog.mjs';
+
+const $ = (s) => document.querySelector(s);
+const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x221624);
+scene.fog = new THREE.Fog(0x221624, 1800, 4200);
+const camera = new THREE.PerspectiveCamera(34, 1, 5, 12000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = 1.36; controls.autoRotateSpeed = 0.4;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.75, 0.5, 0.86);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+const fit = () => { renderer.setSize(innerWidth, innerHeight, false); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+addEventListener('resize', fit); fit();
+
+const shared = { uTime: { value: 0 } };
+const sunDir = new THREE.Vector3(-0.7, 0.45, 0.4).normalize();
+const hemi = new THREE.HemisphereLight(0x9c86d4, 0x3b2430, 1.0);
+const sun = new THREE.DirectionalLight(0xffb98c, 2.3);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004;
+const rim = new THREE.DirectionalLight(0xc8263a, 0.6); rim.position.set(900, 400, -900);
+scene.add(hemi, sun, sun.target, rim);
+const groundCache = {};
+const groundMat = (kind) => (groundCache[kind] ??= makeGroundMaterial(shared, kind, sunDir));
+
+// 尖顶六边形格子（外接 115.47）：顶面在 y = lift，往下 160
+const R = 115.47;
+function hexTile(kind, lift) {
+	const h = 160 + lift;
+	const g = new THREE.CylinderGeometry(R, R, h, 6, 1);
+	g.translate(0, lift - h / 2, 0);
+	const m = new THREE.Mesh(g, groundMat(kind));
+	m.receiveShadow = true;
+	return m;
+}
+const hexPos = (q, r) => [200 * (q + r / 2), 173.2 * r];
+
+const world = new THREE.Group();
+scene.add(world);
+let cells = [], fxs = [], eyes = [];
+const buildCache = new Map();
+function getModel(name) {
+	if (!buildCache.has(name)) {
+		const m = MODELS_BY_NAME[name];
+		if (!m) { console.warn('missing model', name); return null; }
+		buildCache.set(name, buildModel(m));
+	}
+	return buildCache.get(name);
+}
+
+function showScene(sc) {
+	world.clear(); cells = []; fxs = []; eyes = [];
+	$('#cName').textContent = sc.label; $('#cSub').textContent = sc.sub ?? ''; $('#cText').textContent = sc.text ?? '';
+	const tiles = [...sc.tiles];
+	// 周围一圈手绘地表（scene.ring 给地表种类，默认草地 / 林地交替）
+	const taken = new Set(tiles.map((t) => t.q + ',' + t.r));
+	const ringKinds = sc.ring ?? ['grass', 'forest', 'grass', 'plains'];
+	const ringN = sc.ringN ?? 2;
+	const around = [];
+	for (const t of tiles) {
+		for (let dq = -ringN; dq <= ringN; dq++) for (let dr = -ringN; dr <= ringN; dr++) {
+			if (Math.abs(dq + dr) > ringN) { continue; }
+			const k = (t.q + dq) + ',' + (t.r + dr);
+			if (taken.has(k)) { continue; }
+			taken.add(k);
+			const hsh = Math.abs(Math.sin((t.q + dq) * 12.9 + (t.r + dr) * 78.2) * 43758.5) % 1;
+			around.push({ q: t.q + dq, r: t.r + dr, ground: ringKinds[Math.floor(hsh * ringKinds.length)], lift: sc.ringLift ? Math.floor(hsh * 3) * 20 : 0, models: [] });
+		}
+	}
+	for (const t of [...tiles, ...around]) {
+		const [x, z] = hexPos(t.q, t.r);
+		const cell = new THREE.Group();
+		cell.position.set(x, 0, z);
+		const lift = t.lift ?? 0;
+		cell.add(hexTile(t.ground ?? 'grass', lift));
+		const entry = { cell, models: [], fx: [], whisper: null, react: null };
+		for (const pm of t.models ?? []) {
+			const b = getModel(pm.name);
+			if (!b) { continue; }
+			const mat = makeModelMaterial(shared);
+			const mesh = new THREE.Mesh(b.geometry, mat);
+			mesh.castShadow = mesh.receiveShadow = true;
+			const holder = new THREE.Group();
+			holder.position.set(pm.x ?? 0, lift + (pm.y ?? 0), pm.z ?? 0);
+			holder.rotation.y = pm.rot ?? 0;
+			holder.scale.setScalar(pm.s ?? 1);
+			holder.add(mesh);
+			const fx = createFX(b.fx, b.emitters, shared, { whisper: b.whisper });
+			holder.add(fx.group);
+			for (const s of fx.surfaces) { if (s.shader === 'eye') { eyes.push({ s, holder }); } }
+			cell.add(holder);
+			entry.models.push({ mesh, mat, holder });
+			entry.fx.push(fx);
+			if (b.whisper) { entry.whisper = { text: b.whisper, holder, top: (b.geometry.boundingBox ?? (b.geometry.computeBoundingBox(), b.geometry.boundingBox)).max.y }; }
+			entry.react = b.react;
+			fxs.push(fx);
+		}
+		world.add(cell);
+		cells.push(entry);
+	}
+	// 镜头：框住主格子
+	const box = new THREE.Box3();
+	for (const t of tiles) { const [x, z] = hexPos(t.q, t.r); box.expandByPoint(new THREE.Vector3(x - R, 0, z - R)); box.expandByPoint(new THREE.Vector3(x + R, sc.height ?? 120, z + R)); }
+	const c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3());
+	const dist = Math.max(sz.x, sz.z, sz.y * 1.4) * 1.25 + 220;
+	controls.target.set(c.x, (sc.height ?? 80) * 0.3, c.z);
+	camera.position.set(c.x + dist * 0.38, dist * 0.72, c.z + dist * 0.85);
+	const ext = Math.max(sz.x, sz.z) / 2 + 600;
+	sun.position.copy(c).add(sunDir.clone().multiplyScalar(2000)); sun.target.position.copy(c);
+	Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 10, far: 6000 }); sun.shadow.camera.updateProjectionMatrix();
+	$('#whisper').classList.remove('on');
+}
+
+// ---------------- 列表
+let current = null;
+function renderTabs(active) {
+	$('#tabs').innerHTML = '';
+	for (const c of CATEGORIES) {
+		const b = document.createElement('button');
+		b.textContent = c.label; b.className = c.id === active ? 'on' : '';
+		b.onclick = () => { renderTabs(c.id); renderList(c); };
+		$('#tabs').append(b);
+	}
+}
+function renderList(cat) {
+	$('#list').innerHTML = '';
+	for (const sc of cat.scenes) {
+		const d = document.createElement('div');
+		d.innerHTML = `${sc.label}<small>${sc.sub ?? ''}</small>`;
+		d.onclick = () => { for (const o of $('#list').children) { o.classList.remove('on'); } d.classList.add('on'); select(sc); };
+		$('#list').append(d);
+	}
+}
+function select(sc) {
+	$('#loading').style.display = 'block';
+	setTimeout(() => { try { showScene(sc); } catch (e) { console.error(e); } $('#loading').style.display = 'none'; current = sc; history.replaceState(null, '', '#' + encodeURIComponent(sc.id)); }, 20);
+}
+
+// ---------------- 点一格
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+let downAt = null, whisperAt = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+	if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) { return; }
+	ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+	ray.setFromCamera(ndc, camera);
+	const h = ray.intersectObjects(world.children, true)[0];
+	if (!h) { return; }
+	let obj = h.object; while (obj.parent && obj.parent !== world) { obj = obj.parent; }
+	const entry = cells.find((c) => c.cell === obj);
+	if (!entry) { return; }
+	for (const m of entry.models) {
+		m.mat.userData.u.uClick.value = shared.uTime.value;
+		m.mat.userData.u.uHit.value.copy(m.holder.worldToLocal(h.point.clone()));
+	}
+	for (const f of entry.fx) { f.react(entry.models[0] ? entry.models[0].holder.worldToLocal(h.point.clone()) : null); }
+	if (entry.whisper) {
+		const w = $('#whisper');
+		w.textContent = entry.whisper.text; w.classList.add('on');
+		whisperAt = entry.whisper;
+		clearTimeout(w.t); w.t = setTimeout(() => { w.classList.remove('on'); }, 3200);
+	}
+});
+// 眼睛跟着鼠标看
+const lookTarget = new THREE.Vector2(); let near = 0;
+addEventListener('pointermove', (e) => {
+	if (!eyes.length) { return; }
+	ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+	ray.setFromCamera(ndc, camera);
+	const e0 = eyes[0], wp = e0.holder.getWorldPosition(new THREE.Vector3());
+	plane.constant = -wp.y;
+	if (ray.ray.intersectPlane(plane, hit)) { const v = new THREE.Vector2(hit.x - wp.x, -(hit.z - wp.z)).divideScalar(220); if (v.length() > 1) { v.normalize(); } lookTarget.copy(v); near = Math.max(0, 1 - Math.hypot(hit.x - wp.x, hit.z - wp.z) / 140); }
+});
+
+// ---------------- 工具
+const tog = (id, fn) => { const b = $(id); b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); fn(on); }; };
+tog('#dusk', (on) => {
+	const sd = on ? new THREE.Vector3(-0.7, 0.45, 0.4).normalize() : new THREE.Vector3(-0.45, 0.82, 0.35).normalize();
+	sunDir.copy(sd); sun.position.copy(controls.target).add(sd.clone().multiplyScalar(2000));
+	sun.color.set(on ? 0xffb98c : 0xfff0dc); hemi.color.set(on ? 0x9c86d4 : 0xdfe6ff); hemi.intensity = on ? 1.0 : 1.4;
+	scene.background.set(on ? 0x221624 : 0x6c8098); scene.fog.color.set(on ? 0x221624 : 0x6c8098); bloom.strength = on ? 0.75 : 0.4;
+	$('#dusk').textContent = on ? '暮色' : '白昼';
+});
+tog('#orbit', (on) => { controls.autoRotate = on; });
+
+const clock = new THREE.Clock(); let dil = 0;
+renderer.setAnimationLoop(() => {
+	const dt = Math.min(0.05, clock.getDelta());
+	shared.uTime.value += dt;
+	for (const f of fxs) { f.update(dt); }
+	dil += (near * 0.6 - dil) * (1 - Math.pow(0.1, dt));
+	for (const e of eyes) { e.s.u.uLook.value.lerp(lookTarget, 1 - Math.pow(0.02, dt)); e.s.u.uDil.value = dil; }
+	if (whisperAt) { const p = whisperAt.holder.localToWorld(new THREE.Vector3(0, whisperAt.top + 30, 0)).project(camera); const w = $('#whisper'); w.style.left = ((p.x + 1) / 2 * innerWidth) + 'px'; w.style.top = ((1 - p.y) / 2 * innerHeight) + 'px'; }
+	controls.update();
+	composer.render();
+});
+
+// 开场：网址 # 后面是场景 id，没有就第一个分类的第一个
+const want = decodeURIComponent(location.hash.slice(1));
+let startCat = CATEGORIES[0], startSc = CATEGORIES[0].scenes[0];
+for (const c of CATEGORIES) { for (const s of c.scenes) { if (s.id === want) { startCat = c; startSc = s; } } }
+renderTabs(startCat.id); renderList(startCat);
+[...$('#list').children][startCat.scenes.indexOf(startSc)]?.classList.add('on');
+select(startSc);
+addEventListener('hashchange', () => {
+	const id = decodeURIComponent(location.hash.slice(1));
+	if (current && current.id === id) { return; }
+	for (const c of CATEGORIES) { const s = c.scenes.find((x) => x.id === id); if (s) { renderTabs(c.id); renderList(c); [...$('#list').children][c.scenes.indexOf(s)]?.classList.add('on'); select(s); } }
+});
+window.__show = { select, CATEGORIES, camera, controls };
+</script>
+</body>
+</html>

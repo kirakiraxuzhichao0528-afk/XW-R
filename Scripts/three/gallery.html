@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>低模样例</title>
+<style>
+	html, body { margin: 0; height: 100%; background: #1a1218; color: #efe4cc; font: 13px/1.5 system-ui, sans-serif; overflow: hidden; }
+	#bar { position: absolute; left: 12px; top: 10px; background: #000a; padding: 6px 10px; border-radius: 4px; display: flex; gap: 10px; align-items: center; }
+	#bar #q { width: 160px; }
+	#bar { flex-wrap: wrap; right: 12px; }
+	#bar button { font: inherit; color: #efe4cc; background: #c0263644; border: 1px solid #c02636; padding: 4px 10px; margin-right: 4px; cursor: pointer; }
+	#bar button.on { background: #c02636; }
+	#tip { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #000a; padding: 4px 12px; border-radius: 4px; white-space: nowrap; }
+	@media (max-width: 600px) { #bar #q { display: none; } #tip { font-size: 12px; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="bar">
+	<span class="presets"><button data-q="Example_Bld">建筑</button><button data-q="Example_NW">神迹</button><button data-q="Example_CW">构筑神迹</button><button data-q="Example_Decor">装饰</button></span>
+	<input id="q" placeholder="名字正则，如 District|Wall">
+	<label><input type="checkbox" id="dusk" checked> 暮色</label>
+	<label><input type="checkbox" id="terrace"> 高低差</label>
+	<label><input type="checkbox" id="tight"> 挨着摆</label>
+	<span id="info"></span>
+</div>
+<div id="tip">点一格，那一格会弹一下 · 拖动旋转、滚轮缩放 · 勾「高低差」「挨着摆」看城市天际线</div>
+<script type="module">
+// 成套预览（2026-10-25 低模重做）：node Scripts/three/serve.mjs 后开 http://127.0.0.1:5196/gallery.html?q=District
+// 顶点色 A = 0 的面按自发光画（加辉光），A = 0.5 的面按文明色染一个示意色；每件站在一块六边形上，排成网格、下面写名字
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { MODELS as BASE_MODELS } from './models/index.mjs';
+import { EXAMPLES } from './models/examples.mjs';
+const MODELS = [...BASE_MODELS, ...EXAMPLES];
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2a1c28);
+const hemi = new THREE.HemisphereLight(0xb8a4e0, 0x3b2430, 1.3);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffc8a0, 2.4);
+sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096);
+scene.add(sun, sun.target);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 5, 40000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.5, 0.85);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+// 母材质（与 UE 的 M_XWPrimVC 同一套逻辑）：顶点色 A = 0 自发光、A = 0.5 文明色；
+// uv1 是动画标记（lib.mjs 的 ANIM）：x 能动多少、y 是哪一类 —— 枝叶摆、布飘、水流光、岩浆流纹、原生质鼓动、火苗抖、发光呼吸、触须扭；
+// uClick 是这一格被点的时刻：整格压一下再弹起、发光的部分闪一下
+const uTime = { value: 0 };
+function makeMat() {
+	const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1 });
+	m.userData.uClick = { value: -100 };
+	m.onBeforeCompile = (s) => {
+		s.uniforms.uTime = uTime;
+		s.uniforms.uClick = m.userData.uClick;
+		s.vertexShader = 'uniform float uTime; uniform float uClick; attribute vec2 uv1; varying vec2 vAnim; varying vec3 vLocal;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+			vAnim = uv1; vLocal = position;
+			float kind = uv1.y, flex = uv1.x, ph = dot(position.xz, vec2(0.013, 0.017)) * 6.0;
+			if (abs(kind - 0.15) < 0.05) transformed.xz += vec2(sin(uTime * 1.6 + ph), cos(uTime * 1.3 + ph * 1.3)) * 1.2 * flex;
+			if (abs(kind - 0.30) < 0.05) { transformed.xz += vec2(sin(uTime * 6.0 + position.y * 0.3 + ph), cos(uTime * 5.0 + ph)) * 0.9 * flex; transformed.y += sin(uTime * 7.0 + position.x * 0.5) * 0.4 * flex; }
+			if (abs(kind - 0.65) < 0.05) transformed += normal * sin(uTime * 2.0 + ph * 3.0) * 0.6 * flex;
+			if (abs(kind - 0.75) < 0.05) { transformed.xz += vec2(sin(uTime * 11.0 + ph), cos(uTime * 9.0 + ph)) * 0.5 * flex; transformed.y += sin(uTime * 13.0 + ph * 2.0) * 0.8 * flex; }
+			if (abs(kind - 0.95) < 0.05) transformed.xz += vec2(sin(uTime * 1.8 + position.y * 0.15 + ph), cos(uTime * 1.5 + position.y * 0.12 + ph)) * 2.0 * flex;
+			float dt = uTime - uClick;
+			if (dt > 0.0 && dt < 1.6) { float e = exp(-dt * 4.0) * sin(dt * 17.0); float hh = clamp(position.y / 60.0, 0.0, 1.0); transformed.y -= e * position.y * 0.14; transformed.xz += position.xz * e * 0.07 * hh; }`);
+		s.fragmentShader = 'uniform float uTime; uniform float uClick; varying vec2 vAnim; varying vec3 vLocal;\n' + s.fragmentShader
+			.replace('#include <color_fragment>', `#include <color_fragment>
+			float xwA = vColor.a; diffuseColor.a = 1.0; if (xwA > 0.4 && xwA < 0.6) diffuseColor.rgb *= vec3(0.32, 0.55, 0.95);
+			float kind = vAnim.y, ph = dot(vLocal.xz, vec2(0.05, 0.07));
+			float flow = sin(vLocal.x * 0.21 + vLocal.z * 0.13 - uTime * 1.6) * sin(vLocal.z * 0.17 - vLocal.x * 0.09 + uTime * 1.1);
+			if (abs(kind - 0.45) < 0.05) diffuseColor.rgb *= 0.86 + 0.22 * flow + 0.18 * smoothstep(0.75, 1.0, sin(vLocal.x * 0.4 + vLocal.z * 0.3 + uTime * 2.2));
+			if (abs(kind - 0.65) < 0.05) diffuseColor.rgb *= 0.9 + 0.15 * sin(uTime * 2.0 + ph * 5.0);`)
+			.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+			float pulse = 1.0;
+			if (abs(kind - 0.55) < 0.05) pulse = 0.55 + 0.7 * smoothstep(-0.3, 1.0, flow);
+			if (abs(kind - 0.75) < 0.05) pulse = 0.7 + 0.35 * sin(uTime * 17.0 + ph * 9.0) * sin(uTime * 7.0);
+			if (abs(kind - 0.85) < 0.05) pulse = 0.65 + 0.45 * sin(uTime * 2.2 + ph * 3.0);
+			float cdt = uTime - uClick, flash = (cdt > 0.0 && cdt < 2.0) ? exp(-cdt * 2.5) : 0.0;
+			if (xwA < 0.25) totalEmissiveRadiance += vColor.rgb * 2.2 * (pulse + flash * 2.5);
+			else totalEmissiveRadiance += diffuseColor.rgb * flash * 0.25;`)
+			.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n if (abs(vAnim.y - 0.45) < 0.05) roughnessFactor = 0.18;');
+	};
+	return m;
+}
+const hexGeo = (() => {
+	const shape = new THREE.Shape();
+	for (let i = 0; i < 6; i++) { const a = Math.PI / 2 + i * Math.PI / 3; const x = Math.cos(a) * 115.47, y = Math.sin(a) * 115.47; i ? shape.lineTo(x, y) : shape.moveTo(x, y); }
+	const g = new THREE.ExtrudeGeometry(shape, { depth: 30, bevelEnabled: false });
+	g.rotateX(Math.PI / 2);
+	return g;
+})();
+const hexMat = new THREE.MeshStandardMaterial({ color: 0x4f6a3e, roughness: 1, flatShading: true });
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x2c6f86, roughness: 0.4, transparent: true, opacity: 0.8 });
+
+function label(text) {
+	const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+	const g = c.getContext('2d'); g.font = '28px system-ui'; g.fillStyle = '#efe4cc'; g.textAlign = 'center'; g.fillText(text.replace('Prim_', ''), 256, 40);
+	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+	s.scale.set(220, 27.5, 1);
+	return s;
+}
+
+let terraced = false, tight = false;
+const group = new THREE.Group();
+scene.add(group);
+function show(q) {
+	group.clear();
+	const re = new RegExp(q || '.', 'i');
+	const list = MODELS.filter((m) => re.test(m.name));
+	const cols = Math.ceil(Math.sqrt(list.length * 1.4));
+	let tris = 0, big = 0;
+	list.forEach((m, i) => {
+		let geo;
+		try { geo = m.build(); } catch (e) { console.error(m.name, e); return; }
+		geo.computeBoundingBox();
+		const b = geo.boundingBox;
+		big = Math.max(big, b.max.x - b.min.x, b.max.z - b.min.z);
+		tris += geo.attributes.position.count / 3;
+		const x = (i % cols) * 0, z = 0;
+		const cell = new THREE.Group();
+		const water = /Harbor|Fishing|Fishery|Reef|Bay|Maelstrom|Lake|Sea|Sacrifice/.test(m.name);
+		const tile = new THREE.Mesh(hexGeo, water ? waterMat : hexMat);
+		tile.receiveShadow = true;
+		cell.add(tile);
+		const mesh = new THREE.Mesh(geo, makeMat());
+		cell.userData.mesh = mesh;
+		mesh.castShadow = mesh.receiveShadow = true;
+		cell.add(mesh);
+		const l = label(m.name); l.position.set(0, -40, 130); cell.add(l);
+		cell.userData.i = i;
+		group.add(cell);
+	});
+	const step = tight ? 200 : Math.max(270, big + 60);
+	// 高低差：勾上「高低差」时每格随机抬 0 / 25 / 50 / 75 厘米（模拟地形的高度层），看高低错落
+	group.children.forEach((cell, k) => { const lift = terraced ? [0, 25, 50, 75][(k * 7 + 3) % 4] : 0; cell.position.set((k % cols) * step, lift, Math.floor(k / cols) * step * 1.05); cell.children[0].scale.y = 1 + lift / 30; cell.children[0].position.y = 0; });
+	const w = (cols - 1) * step, d = Math.ceil(group.children.length / cols - 1) * step * 1.05;
+	controls.target.set(w / 2, 0, d / 2);
+	const dist = Math.max(w, d, 300) * 1.05 + 300;
+	camera.position.set(w / 2, dist * 0.82, d / 2 + dist * 0.6);
+	sun.position.set(w / 2 - 800, 1400, d / 2 + 700); sun.target.position.set(w / 2, 0, d / 2);
+	const ext = Math.max(w, d) / 2 + 400;
+	Object.assign(sun.shadow.camera, { left: -ext, right: ext, top: ext, bottom: -ext, near: 10, far: 6000 }); sun.shadow.camera.updateProjectionMatrix();
+	document.getElementById('info').textContent = `${group.children.length} 件 · ${tris | 0} tris`;
+}
+const qs = new URLSearchParams(location.search);
+const q = document.getElementById('q');
+q.value = qs.get('q') || 'Example_Bld';
+q.onchange = () => { show(q.value); history.replaceState(null, '', '?q=' + encodeURIComponent(q.value)); };
+document.getElementById('dusk').onchange = (e) => { const on = e.target.checked; scene.background.set(on ? 0x2a1c28 : 0x8ea0b4); hemi.color.set(on ? 0xb8a4e0 : 0xe8eeff); sun.color.set(on ? 0xffc8a0 : 0xffffff); bloom.strength = on ? 0.7 : 0.35; };
+if (qs.get('q')) { show(q.value); }
+// 近看第 i 件：dist 镜头距离，pitch 俯角（度）
+function focus(i, dist = 260, pitch = 38, yaw = 0) {
+	const cell = group.children[i];
+	if (!cell) { return; }
+	const t = cell.position.clone().add(new THREE.Vector3(0, 30, 0));
+	controls.target.copy(t);
+	const p = THREE.MathUtils.degToRad(pitch), y = THREE.MathUtils.degToRad(yaw);
+	camera.position.set(t.x + Math.sin(y) * Math.cos(p) * dist, t.y + Math.sin(p) * dist, t.z + Math.cos(y) * Math.cos(p) * dist);
+}
+window.__g = { camera, controls, show, focus, names: () => group.children.length };
+document.getElementById('terrace').onchange = (e) => { terraced = e.target.checked; show(q.value); };
+document.getElementById('tight').onchange = (e) => { tight = e.target.checked; show(q.value); };
+// 四个分类按钮：建筑一类默认挨着摆、开高低差（看拼在一起的天际线）
+function preset(name) {
+	q.value = name;
+	for (const o of document.querySelectorAll('.presets button')) { o.classList.toggle('on', o.dataset.q === name); }
+	const t = name === 'Example_Bld';
+	document.getElementById('tight').checked = document.getElementById('terrace').checked = t;
+	tight = terraced = t;
+	show(q.value);
+}
+for (const b of document.querySelectorAll('.presets button')) { b.onclick = () => preset(b.dataset.q); }
+if (!qs.get('q')) { preset('Example_Bld'); }
+// 点一格：那一格的模型压一下再弹起、发光的部分闪一下（与 UE 里点格子的效果同一套）
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downAt = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+	if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) { return; }
+	ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+	ray.setFromCamera(ndc, camera);
+	const hit = ray.intersectObjects(group.children, true)[0];
+	if (!hit) { return; }
+	let cell = hit.object; while (cell.parent !== group) { cell = cell.parent; }
+	cell.userData.mesh.material.userData.uClick.value = uTime.value;
+});
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => { uTime.value += Math.min(0.05, clock.getDelta()); controls.update(); composer.render(); });
+</script>
+</body>
+</html>

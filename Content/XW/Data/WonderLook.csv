@@ -1,53 +1,46 @@
-﻿# 天然神迹的外观。一个神迹横跨全部格子画成一组地标；一行一种摆法，一个神迹可以有几行。Piece = Whole（整组中心一件，不超出神迹自己的范围）/ PerTile（每格一件：第一个模型给离中心最近那格，其余格轮流用后面的）/ Scatter（每格撒 Count 件，可以跨过格线）/ Edge（贴在朝水的格边上，竖向拉到水面）/ Ground（高台：全组陆地格抬到最高那格铺一层，第二个模型是往组外格边的侧壁，组内的断崖和河都盖住）。Models 用 ; 隔开，相对 /Game/XW/。Yaw = Fixed / Random / Axis（整组主方向）/ Out（朝临水一侧）；Ground 用 Fixed。模型由 Scripts/three（three.js）搭。依据：A1-07（神迹可以大个）、用户定原型为主、遗骸母题只做少量点缀。32 个神迹都写了（第二批 22 个是低模地图美术 M-5a）。改完 XW.Data.Reload 后重新建图生效
+﻿# 天然神迹的外观。一个神迹横跨全部格子画成一组地标；一行一种摆法，一个神迹可以有几行。Piece = Whole（整组中心一件，不超出神迹自己的范围）/ PerTile（每格一件：第一个模型给离中心最近那格，其余格轮流用后面的）/ Scatter（每格撒 Count 件，可以跨过格线）/ Edge（贴在朝水的格边上，竖向拉到水面）/ Ground（高台：全组陆地格抬到最高那格铺一层，第二个模型是往组外格边的侧壁，组内的断崖和河都盖住）。Models 用 ; 隔开，相对 /Game/XW/。Yaw = Fixed / Random / Axis（整组主方向）/ Out（朝临水一侧）；Ground 用 Fixed。模型由 Scripts/three（three.js）搭。依据：A1-07（神迹可以大个）、用户定原型为主、遗骸母题只做少量点缀。32 个神迹都写了；2026-10-25 地图美术重做 R-2 起换成 Prim_NW_<神迹>_Main / _Side（主格放死去之神的神骸与效果，侧格接原型地貌，见 Scripts/three/models/nw_*.mjs）与新高台 Prim_NW_Cap_* / Prim_NW_Skirt_*。改完 XW.Data.Reload 后重新建图生效
 Id,Piece,Models,Scale,Yaw,Count,Note
-NW.BrokenSteps,PerTile,Prim/Meshes/Prim_Wonder_BasaltSteps,1,Out,,断阶 · 巨人堤：一片六棱石柱，朝海一侧一级级降进水里
-NW.HornPeak,Whole,Prim/Meshes/Prim_Wonder_Horn,1.5,Random,,角峰 · 马特洪峰：歪着的四棱尖峰，上半截带雪
-NW.LoneEye,Whole,Prim/Meshes/Prim_Wonder_Uluru,1.25,Random,,孤眼 · 乌卢鲁：压扁的红色巨岩，侧面一个像眼睛的岩洞（遗骸点缀）
-NW.PaintedRidge,Ground,Prim/Meshes/Prim_Wonder_CapDanxia;Prim/Meshes/Prim_Wonder_SkirtDanxia,1,Fixed,,彩脊 · 张掖丹霞：整组抬成一块红褐色高台，侧壁是彩色岩层，盖住组内的断崖和河
-NW.PaintedRidge,Scatter,Prim/Meshes/Prim_Wonder_DanxiaHump_A;Prim/Meshes/Prim_Wonder_DanxiaHump_B,1,Axis,7,彩脊：每格撒 7 个宽矮的条纹丘包，顺整组主方向、可以跨过格线，连成一片
-NW.SkySpine,PerTile,Prim/Meshes/Prim_Wonder_SkyMain;Prim/Meshes/Prim_Wonder_SkySide,1,Random,,天脊 · 珠峰：中心那格主峰最高，其余格是侧峰，带雪
-NW.RiftCliff,Edge,Prim/Meshes/Prim_Wonder_ChalkWall,1,Fixed,,裂崖 · 多佛白崖：朝水的格边立白色石灰崖
-NW.HiddenBay,PerTile,Prim/Meshes/Prim_Wonder_Karst_A;Prim/Meshes/Prim_Wonder_Karst_B,1.8,Random,,藏湾 · 下龙湾：水上一簇高矮不一的石灰岩柱，顶上长树
-NW.BoneReef,PerTile,Prim/Meshes/Prim_Wonder_BoneReef,1.4,Random,,骨礁 · 大堡礁：贴着水面的大片珊瑚，夹几根白骨（遗骸点缀）
-NW.BurningThroat,Whole,Prim/Meshes/Prim_Wonder_Vesuvius,1,Random,,燃喉 · 维苏威：灰色火山锥，口里熔岩发光
-NW.WhiteTerrace,Ground,Prim/Meshes/Prim_Wonder_CapWhite;Prim/Meshes/Prim_Wonder_SkirtWhite,1,Fixed,,白阶 · 棉花堡：整组抬成一块白色钙华高台
-NW.WhiteTerrace,PerTile,Prim/Meshes/Prim_Wonder_Travertine,1,Random,,白阶：一层层白色梯台，台上是浅蓝水池
-NW.RotMarsh,Ground,Prim/Meshes/Prim_Wonder_CapMarsh;Prim/Meshes/Prim_Wonder_SkirtMarsh,1,Fixed,,腐沃泽 · 潘塔纳尔湿地：整组铺成一块深色湿地高台
-NW.RotMarsh,Whole,Prim/Meshes/Prim_Wonder_CraterLake,1.4,Random,,腐沃泽：中间一圈长满苔藓的火山口湖
-NW.RotMarsh,Scatter,Prim/Meshes/Prim_Wonder_MarshBits_A;Prim/Meshes/Prim_Wonder_MarshBits_B,1,Random,2,腐沃泽：每格撒深色积水、芦苇、烂木，有的露出几根肋骨（遗骸点缀）
-NW.SaltBone,Ground,Prim/Meshes/Prim_Wonder_CapSand;Prim/Meshes/Prim_Wonder_SkirtSand,1,Fixed,,盐骨原 · 白沙漠 + 撒哈拉之眼：整组铺成一块浅沙高台
-NW.SaltBone,Whole,Prim/Meshes/Prim_Wonder_EyeRings,1,Random,,盐骨原：一圈圈同心环脊，一截半埋的巨大脊椎（遗骸点缀）
-NW.SaltBone,Scatter,Prim/Meshes/Prim_Wonder_ChalkMushroom_A;Prim/Meshes/Prim_Wonder_ChalkMushroom_B,1,Random,2,盐骨原：每格撒白色蘑菇状岩柱
-NW.WombHills,Ground,Prim/Meshes/Prim_Wonder_CapGrass;Prim/Meshes/Prim_Wonder_SkirtEarth,1,Fixed,,胎丘 · 巧克力山：整组铺成一块草地高台
-NW.WombHills,Scatter,Prim/Meshes/Prim_Wonder_ChocoHill_A;Prim/Meshes/Prim_Wonder_ChocoHill_B;Prim/Meshes/Prim_Wonder_ChocoHill_A;Prim/Meshes/Prim_Wonder_ChocoHill_B;Prim/Meshes/Prim_Wonder_ChocoHill_C,1,Random,5,胎丘：每格撒 5 个圆锥形褐色山包连成一片，偶尔一个裂开露出白骨（遗骸点缀）
-NW.ScaleSands,Ground,Prim/Meshes/Prim_Wonder_CapSand;Prim/Meshes/Prim_Wonder_SkirtSand,1,Fixed,,鳞砂：整组铺成一块浅沙高台
-NW.ScaleSands,Scatter,Prim/Meshes/Prim_Wonder_ScaleDune_A;Prim/Meshes/Prim_Wonder_ScaleDune_B,1,Axis,4,鳞砂 · 撒哈拉之眼 + 棉花堡：每格撒一片像鱼鳞一样交叠的月牙沙台，顺整组主方向
-NW.ScoredVale,Ground,Prim/Meshes/Prim_Wonder_CapDry;Prim/Meshes/Prim_Wonder_SkirtRock,1,Fixed,,刻痕谷 · 戈布斯坦：整组铺成一块枯草岩石高台
-NW.ScoredVale,Scatter,Prim/Meshes/Prim_Wonder_GlyphStone_A;Prim/Meshes/Prim_Wonder_GlyphStone_B,1,Random,3,刻痕谷：每格撒刻着深色纹路的扁平大石，纹路像肋骨（遗骸点缀）
-NW.ScoredVale,Whole,Prim/Meshes/Prim_Wonder_Travertine,0.5,Random,,刻痕谷：中间一小片白色钙华池（棉花堡）
-NW.TearLake,PerTile,Prim/Meshes/Prim_Wonder_PinkLake_Isle;Prim/Meshes/Prim_Wonder_PinkLake,1,Random,,泪湖 · 玫瑰湖：粉色湖水、岸边白色盐堆，中心那格一座泪滴形小岛
-NW.SpineMesa,Ground,Prim/Meshes/Prim_Wonder_CapGrass;Prim/Meshes/Prim_Wonder_SkirtGranite,1,Fixed,,脊台：整组抬成一块高台
-NW.SpineMesa,Whole,Prim/Meshes/Prim_Wonder_Tepui,1,Axis,,脊台 · 罗赖马山：四面陡崖的大平顶山，顶上一串脊椎状岩脊（遗骸点缀），崖上两道瀑布
-NW.CrownVale,Ground,Prim/Meshes/Prim_Wonder_CapGrass;Prim/Meshes/Prim_Wonder_SkirtGranite,1,Fixed,,冠谷：整组铺成一块草地高台
-NW.CrownVale,PerTile,Prim/Meshes/Prim_Wonder_GraniteDome_A;Prim/Meshes/Prim_Wonder_GraniteDome_B,1,Axis,,冠谷 · 约塞米蒂：一座削成陡壁的半圆顶（壁上一道像眼睛的岩缝）、一座圆顶
-NW.CrownVale,Scatter,Prim/Meshes/Prim_Tree_Spruce_A;Prim/Meshes/Prim_Tree_Spruce_B,1,Random,4,冠谷：每格撒几棵云杉
-NW.ThroatFjord,Edge,Prim/Meshes/Prim_Wonder_FjordWall,1,Fixed,,喉湾 · 米尔福德峡湾：朝水的格边立暗色绿顶陡崖
-NW.ThroatFjord,PerTile,Prim/Meshes/Prim_Wonder_MitrePeak_A;Prim/Meshes/Prim_Wonder_MitrePeak_B,1.3,Random,,喉湾：每格一座下半截长绿的尖峰（主教冠峰）
-NW.FingerArch,Whole,Prim/Meshes/Prim_Wonder_FingerArch,1,Fixed,,指拱 · 精致拱门：一座红砂岩拱，像一根弯着的手指，带两处指节；固定朝向，拱的正面对着镜头（随机朝向会侧对镜头只剩一根竖条）
-NW.RibTower,Whole,Prim/Meshes/Prim_Wonder_DevilsTower,1,Random,,肋塔 · 魔鬼塔：六棱石柱聚成的孤塔，石柱深浅相间像一排肋骨
-NW.BoneField,Ground,Prim/Meshes/Prim_Wonder_CapDry;Prim/Meshes/Prim_Wonder_SkirtRock,1,Fixed,,骨田：整组铺成一块枯草岩石高台
-NW.BoneField,PerTile,Prim/Meshes/Prim_Wonder_PaineTowers;Prim/Meshes/Prim_Wonder_PaineHorns,1,Random,,骨田 · 百内：三根顶上深色的花岗岩塔峰和一汪碧绿湖，另一格两根角峰
-NW.GoldHusk,Ground,Prim/Meshes/Prim_Wonder_CapJungle;Prim/Meshes/Prim_Wonder_SkirtJungle,1,Fixed,,金骸城：整组铺成一块雨林高台
-NW.GoldHusk,Whole,Prim/Meshes/Prim_Wonder_GoldPyramid,1,Axis,,金骸城 · 帕依提提：爬满藤的金色阶梯金字塔，顶上神庙一个骷髅浮雕（遗骸点缀）
-NW.GoldHusk,Scatter,Prim/Meshes/Prim_Tree_Buttress_A;Prim/Meshes/Prim_Tree_Buttress_B;Prim/Meshes/Prim_Tree_Palm_A,1,Random,3,金骸城：每格撒板根大树、棕榈
-NW.NeedleWood,Whole,Prim/Meshes/Prim_Wonder_Tsingy,1,Random,,针林 · 贝马拉哈石林：一簇灰色尖锐的石灰岩针
-NW.TideScar,Edge,Prim/Meshes/Prim_Wonder_FjordWallGrey,1,Fixed,,潮刻峡 · 吕瑟峡湾：朝水的格边立灰色花岗岩崖，横纹一道道
-NW.TideScar,Whole,Prim/Meshes/Prim_Wonder_Pulpit,1,Out,,潮刻峡：中间一座岩丘，顶上一块悬向海面的方形平台石（布道石）
-NW.StillSea,PerTile,Prim/Meshes/Prim_Wonder_DeadSea_A;Prim/Meshes/Prim_Wonder_DeadSea_B,1,Random,,静海 · 死海：淡青色湖面、白色盐柱，岸边一圈盐壳
-NW.SleepEyeLake,Whole,Prim/Meshes/Prim_Wonder_CraterEye,1,Random,,眠眼湖 · 火山口湖：湖周一圈环形山，湖心浅色一圈和一座小锥，像一只眼
-NW.SpringOfReturn,Whole,Prim/Meshes/Prim_Wonder_Spring,1,Random,,回春泉：石头围成的泉池，水面微微发光，背后一道小跌水，两棵开花的树
-NW.DormantBasin,Ground,Prim/Meshes/Prim_Wonder_CapGrass;Prim/Meshes/Prim_Wonder_SkirtEarth,1,Fixed,,蛰盆：整组铺成一块草地
-NW.DormantBasin,Scatter,Prim/Meshes/Prim_Wonder_BasinKnoll_A;Prim/Meshes/Prim_Wonder_BasinKnoll_A;Prim/Meshes/Prim_Wonder_BasinKnoll_B,1,Random,2,蛰盆 · 乌布苏盆地 + 下龙湾：每格撒低矮的喀斯特小丘和浅水洼，有的一串小丘盘成脊背（遗骸点缀）
-NW.SnowCrown,Whole,Prim/Meshes/Prim_Wonder_Kilimanjaro,1,Random,,雪冠 · 乞力马扎罗：宽缓的火山锥，平顶一圈积雪，口里暗暗发红
-NW.EmberEye,PerTile,Prim/Meshes/Prim_Wonder_EmberEye;Prim/Meshes/Prim_Wonder_EmberFlow,1,Random,,烬眼 · 艾雅法拉：冰盖火山，冰面裂开一道眼睛形状的熔岩缝；另一格熔岩流与冰块
-NW.MawAbyss,Whole,Prim/Meshes/Prim_Wonder_Maelstrom,1,Random,,吞舟渊 · 百慕大：海面上的螺旋漩涡带白沫，一圈牙状礁石像张开的嘴，一根沉船桅杆
+NW.BoneReef,PerTile,Prim/Meshes/Prim_NW_BoneReef_Main;Prim/Meshes/Prim_NW_BoneReef_Side,1,Random,,白骸礁 · 大堡礁 × 母神海德拉：主格巨大胸廓与半沉头骨（触须头发），侧格珊瑚台地
+NW.RotMarsh,Ground,Prim/Meshes/Prim_NW_Cap_Marsh;Prim/Meshes/Prim_NW_Skirt_Marsh,1,Fixed,,腐沃泽 · 潘塔纳尔 + 火山口湖 × 阿布霍斯：整组抬成高台
+NW.RotMarsh,PerTile,Prim/Meshes/Prim_NW_RotMarsh_Main;Prim/Meshes/Prim_NW_RotMarsh_Side,1,Random,,腐沃泽 · 潘塔纳尔 + 火山口湖 × 阿布霍斯：主格原生质池与分裂的肉山，侧格积水芦苇
+NW.SaltBone,Ground,Prim/Meshes/Prim_NW_Cap_Sand;Prim/Meshes/Prim_NW_Skirt_Sand,1,Fixed,,盐骨原 · 白沙漠 + 撒哈拉之眼 × 夸切尔·乌陶斯：整组抬成高台
+NW.SaltBone,PerTile,Prim/Meshes/Prim_NW_SaltBone_Main;Prim/Meshes/Prim_NW_SaltBone_Side,1,Random,,盐骨原 · 白沙漠 + 撒哈拉之眼 × 夸切尔·乌陶斯：主格环脊中跪坐的盐骸，侧格蘑菇盐岩
+NW.WombHills,Ground,Prim/Meshes/Prim_NW_Cap_Grass;Prim/Meshes/Prim_NW_Skirt_Earth,1,Fixed,,胎丘 · 巧克力山 × 纳格与耶布：整组抬成高台
+NW.WombHills,PerTile,Prim/Meshes/Prim_NW_WombHills_Main;Prim/Meshes/Prim_NW_WombHills_Side,1,Random,,胎丘 · 巧克力山 × 纳格与耶布：主格连体双丘与发红的裂缝，侧格褐色丘包
+NW.ScaleSands,Ground,Prim/Meshes/Prim_NW_Cap_Sand;Prim/Meshes/Prim_NW_Skirt_Sand,1,Fixed,,鳞砂 · 撒哈拉之眼 + 棉花堡 × 拜提斯：整组抬成高台
+NW.ScaleSands,PerTile,Prim/Meshes/Prim_NW_ScaleSands_Main;Prim/Meshes/Prim_NW_ScaleSands_Side,1,Random,,鳞砂 · 撒哈拉之眼 + 棉花堡 × 拜提斯：主格出沙的鳞蛇与抬起的蛇首，侧格鳞状沙台
+NW.ScoredVale,Ground,Prim/Meshes/Prim_NW_Cap_Dry;Prim/Meshes/Prim_NW_Skirt_Rock,1,Fixed,,刻痕谷 · 戈布斯坦 × 艾霍特：整组抬成高台
+NW.ScoredVale,PerTile,Prim/Meshes/Prim_NW_ScoredVale_Main;Prim/Meshes/Prim_NW_ScoredVale_Side,1,Random,,刻痕谷 · 戈布斯坦 × 艾霍特：主格发光迷宫沟纹与多眼肉丘、刻文巨石，侧格岩画石
+NW.TearLake,PerTile,Prim/Meshes/Prim_NW_TearLake_Main;Prim/Meshes/Prim_NW_TearLake_Side,1,Random,,泪湖 · 玫瑰湖 × 波克鲁格：主格粉湖泪滴岛上的水蜥神像与盐晶尖塔，侧格粉湖盐堆
+NW.RiftCliff,PerTile,Prim/Meshes/Prim_NW_RiftCliff_Main;Prim/Meshes/Prim_NW_RiftCliff_Side,1,Out,,裂崖 · 多佛白崖 × 修德·梅尔：主格朝海白垩崖与破崖而出的巨虫，侧格白崖；朝临水一侧
+NW.LoneEye,Whole,Prim/Meshes/Prim_NW_LoneEye_Main,1,Random,,独眼岩 · 乌卢鲁 × 加塔诺托亚：红色巨岩上半睁的金眼，岩脚一圈石化的人
+NW.SpineMesa,Ground,Prim/Meshes/Prim_NW_Cap_Grass;Prim/Meshes/Prim_NW_Skirt_Granite,1,Fixed,,脊台 · 罗赖马山 × 罗伊格尔：整组抬成高台
+NW.SpineMesa,PerTile,Prim/Meshes/Prim_NW_SpineMesa_Main;Prim/Meshes/Prim_NW_SpineMesa_Side,1,Axis,,脊台 · 罗赖马山 × 罗伊格尔：主格平顶山顶一整条脊骨岩脊、瀑布，侧格台地雨林
+NW.CrownVale,Ground,Prim/Meshes/Prim_NW_Cap_Grass;Prim/Meshes/Prim_NW_Skirt_Granite,1,Fixed,,冠谷 · 约塞米蒂 × 札尔：整组抬成高台
+NW.CrownVale,PerTile,Prim/Meshes/Prim_NW_CrownVale_Main;Prim/Meshes/Prim_NW_CrownVale_Side,1,Axis,,冠谷 · 约塞米蒂 × 札尔：主格半穹顶的紫光眼缝与石刺王冠，侧格圆穹顶云杉
+NW.ThroatFjord,PerTile,Prim/Meshes/Prim_NW_ThroatFjord_Main;Prim/Meshes/Prim_NW_ThroatFjord_Side,1,Out,,喉湾 · 米尔福德峡湾 × 尼约格塔：主格主教冠峰脚下的喉咙岩洞淌黑液，侧格尖峰瀑布；朝临水一侧
+NW.FingerArch,Whole,Prim/Meshes/Prim_NW_FingerArch_Main,1,Fixed,,指拱 · 精致拱门 × 阿特拉克·纳克亚：红砂岩拱下的巨网、扒在拱上的蛛腿与红眼；固定朝向（拱面对镜头）
+NW.RibTower,Whole,Prim/Meshes/Prim_NW_RibTower_Main,1,Random,,肋塔 · 魔鬼塔 × 戈尔-戈罗斯：柱状孤塔顶上的黑石碑与悬浮碎石
+NW.BoneField,Ground,Prim/Meshes/Prim_NW_Cap_Dry;Prim/Meshes/Prim_NW_Skirt_Rock,1,Fixed,,骨田 · 百内 × 莫尔迪基安：整组抬成高台
+NW.BoneField,PerTile,Prim/Meshes/Prim_NW_BoneField_Main;Prim/Meshes/Prim_NW_BoneField_Side,1,Random,,骨田 · 百内 × 莫尔迪基安：主格三塔峰下的骨田冥火，侧格角峰
+NW.GoldHusk,Ground,Prim/Meshes/Prim_NW_Cap_Jungle;Prim/Meshes/Prim_NW_Skirt_Jungle,1,Fixed,,金骸城 · 帕依提提 × 伊格罗纳克：整组抬成高台
+NW.GoldHusk,PerTile,Prim/Meshes/Prim_NW_GoldHusk_Main;Prim/Meshes/Prim_NW_GoldHusk_Side,1,Axis,,金骸城 · 帕依提提 × 伊格罗纳克：主格金字塔顶举起的一双掌心生嘴的石手，侧格塌屋雨林
+NW.HornPeak,Whole,Prim/Meshes/Prim_NW_HornPeak_Main,1,Random,,独角峰 · 马特洪峰 × 羌格纳·方恩：崖面上的象面、长鼻与獠牙
+NW.SkySpine,PerTile,Prim/Meshes/Prim_NW_SkySpine_Main;Prim/Meshes/Prim_NW_SkySpine_Side,1,Random,,天脊 · 珠峰 × 格罗斯：主格最高雪峰半埋的红色星眼与悬浮碎岩，侧格侧峰
+NW.BrokenSteps,PerTile,Prim/Meshes/Prim_NW_BrokenSteps_Main;Prim/Meshes/Prim_NW_BrokenSteps_Side,1,Out,,断阶 · 巨人堤 × 伊索格塔：主格石柱塌出的深坑与伸出的触须，侧格石柱；朝临水一侧
+NW.NeedleWood,Whole,Prim/Meshes/Prim_NW_NeedleWood_Main,1,Random,,针林 · 贝马拉哈 × 格拉基：石灰岩针林中央半埋的肉身与发青光的骨刺
+NW.PaintedRidge,Ground,Prim/Meshes/Prim_NW_Cap_Danxia;Prim/Meshes/Prim_NW_Skirt_Danxia,1,Fixed,,彩脊 · 张掖丹霞 × 伊欧德：整组抬成高台
+NW.PaintedRidge,PerTile,Prim/Meshes/Prim_NW_PaintedRidge_Main;Prim/Meshes/Prim_NW_PaintedRidge_Side,1,Axis,,彩脊 · 张掖丹霞 × 伊欧德：主格彩纹山脊间的发光晶壳，侧格条纹丘
+NW.TideScar,PerTile,Prim/Meshes/Prim_NW_TideScar_Main;Prim/Meshes/Prim_NW_TideScar_Side,1,Out,,潮刻峡 · 吕瑟峡湾 × 佐斯·奥莫格：主格布道石下崖里的爬行兽头与触须，侧格灰崖；朝临水一侧
+NW.StillSea,PerTile,Prim/Meshes/Prim_NW_StillSea_Main;Prim/Meshes/Prim_NW_StillSea_Side,1,Random,,静海 · 死海 × 姆诺姆夸：主格湖心一片黑水、岸边跪着的盐柱，侧格盐壳
+NW.HiddenBay,PerTile,Prim/Meshes/Prim_NW_HiddenBay_Main;Prim/Meshes/Prim_NW_HiddenBay_Side,1,Random,,藏舟湾 · 下龙湾 × 伊德海拉：主格最高石柱缠着的巨触须、沉船，侧格岩柱
+NW.SleepEyeLake,Whole,Prim/Meshes/Prim_NW_SleepEyeLake_Main,1,Random,,眠眼湖 · 采蒂纳河源头（地球之眼）× 乌波·萨斯拉：会看人的泉眼（特殊着色面）、触须、旧神石板、林子
+NW.WhiteTerrace,Ground,Prim/Meshes/Prim_NW_Cap_White;Prim/Meshes/Prim_NW_Skirt_White,1,Fixed,,白阶泉 · 棉花堡 × 伊波·兹特尔：整组抬成高台
+NW.WhiteTerrace,PerTile,Prim/Meshes/Prim_NW_WhiteTerrace_Main;Prim/Meshes/Prim_NW_WhiteTerrace_Side,1,Random,,白阶泉 · 棉花堡 × 伊波·兹特尔：主格六层钙华梯台顶上的披斗篷巨像与黑乳痕，侧格梯台
+NW.SpringOfReturn,Whole,Prim/Meshes/Prim_NW_SpringOfReturn_Main,1,Random,,回春泉 · 青春之泉 × 沃尔图姆：泉心不谢的巨花与金光、藤
+NW.DormantBasin,Ground,Prim/Meshes/Prim_NW_Cap_Grass;Prim/Meshes/Prim_NW_Skirt_Earth,1,Fixed,,蛰盆 · 乌布苏盆地 + 下龙湾 × 兰-提格斯：整组抬成高台
+NW.DormantBasin,PerTile,Prim/Meshes/Prim_NW_DormantBasin_Main;Prim/Meshes/Prim_NW_DormantBasin_Side,1,Random,,蛰盆 · 乌布苏盆地 + 下龙湾 × 兰-提格斯：主格蜷着的六腿巨躯（甲缝透红），侧格喀斯特小丘
+NW.BurningThroat,Whole,Prim/Meshes/Prim_NW_BurningThroat_Main,1,Random,,灼喉 · 维苏威 × 图尔兹查：绿岩浆火山、牙状口沿、口上绿焰
+NW.SnowCrown,Whole,Prim/Meshes/Prim_NW_SnowCrown_Main,1,Random,,雪冠 · 乞力马扎罗 × 瑞姆·沙克罗斯：盘在火山口上的白蠕虫
+NW.EmberEye,PerTile,Prim/Meshes/Prim_NW_EmberEye_Main;Prim/Meshes/Prim_NW_EmberEye_Side,1,Random,,烬眼 · 艾雅法拉 × 阿弗姆·扎：主格冰盖上眼形裂缝里的冷焰，侧格熔岩流与冰块
+NW.MawAbyss,PerTile,Prim/Meshes/Prim_NW_MawAbyss_Main;Prim/Meshes/Prim_NW_MawAbyss_Side,1,Random,,吞舟渊 · 百慕大 × 巴格-沙斯：主格牙状礁石围着漩涡（特殊着色面）与满是红眼的黑肉，侧格礁石

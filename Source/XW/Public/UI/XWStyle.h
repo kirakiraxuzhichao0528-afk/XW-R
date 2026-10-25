@@ -13,8 +13,8 @@ class FSlateStyleSet;
  * FXWStyle —— 游戏内界面的**唯一一张样式表**（MF.1）
  * ============================================================================
  *
- * 【视觉】墨黑 · 朱砂 · 赤金，霞鹜文楷，装饰版（2026-09-16 用户定）。
- *        样稿：docs/UI样稿/。
+ * 【视觉】2026-10-25 起照界面原型 RawAssets/UIProto/index.html：墨紫毛玻璃 · 猩红 · 金 · 骨白，
+ *        切角面板 + 金色角括号，霞鹜文楷（原型的思源宋体 / 黑体 / Chakra Petch 待定，DevDocs/5-Flow/Plans/界面待定问题.md）。
  *
  * 【⭐ 规矩】控件只从这里取颜色、字体、笔刷，**不写死数值**。
  *    以后换真美术只动这一个文件。
@@ -27,24 +27,38 @@ class FSlateStyleSet;
  * ============================================================================
  */
 
-/** 颜色令牌。数值取自样稿的初拟值。 */
+/**
+ * 颜色令牌。2026-10-25 地图美术重做 R-9 换成界面原型（RawAssets/UIProto/index.html，明日方舟的骨架 · 咩咩启示录的颜色）的那一套：
+ * 墨紫底、骨白字、猩红、金、紫 / 青 / 粉点缀。旧名字（朱砂、赤金、纸）照留，值换成原型的，所有面板一次换皮。
+ */
 namespace XWColors
 {
-	inline const FLinearColor Ink       = FLinearColor::FromSRGBColor(FColor(0x0E, 0x0D, 0x0C));
-	inline const FLinearColor InkPanel  = FLinearColor::FromSRGBColor(FColor(0x0E, 0x0D, 0x0C, 0xE6));   // 90%
-	inline const FLinearColor InkDim    = FLinearColor(0.0f, 0.0f, 0.0f, 0.55f);                          // 弹窗背后的压暗
+	inline const FLinearColor Ink       = FLinearColor::FromSRGBColor(FColor(0x14, 0x0E, 0x12));         // --ink
+	inline const FLinearColor InkDeep   = FLinearColor::FromSRGBColor(FColor(0x0B, 0x07, 0x09));         // --ink-deep：纸条、提示条底
+	inline const FLinearColor Plum      = FLinearColor::FromSRGBColor(FColor(0x1D, 0x14, 0x19));         // --plum
+	inline const FLinearColor InkPanel  = FLinearColor::FromSRGBColor(FColor(0x14, 0x0E, 0x12, 0xB8));   // 毛玻璃：72%（网页 56% 配 14px 模糊，这边模糊弱一点、底色重一点）
+	inline const FLinearColor InkDim    = FLinearColor(0.02f, 0.01f, 0.015f, 0.62f);                       // 弹窗背后的压暗
 
-	inline const FLinearColor Cinnabar   = FLinearColor::FromSRGBColor(FColor(0xB2, 0x3A, 0x2A));
-	inline const FLinearColor CinnabarHi = FLinearColor::FromSRGBColor(FColor(0xD0, 0x4A, 0x36));
-	inline const FLinearColor CinnabarLo = FLinearColor::FromSRGBColor(FColor(0x86, 0x2A, 0x1E));
+	inline const FLinearColor Cinnabar   = FLinearColor::FromSRGBColor(FColor(0xD7, 0x26, 0x3A));        // --crimson
+	inline const FLinearColor CinnabarHi = FLinearColor::FromSRGBColor(FColor(0xF0, 0x3A, 0x4E));        // 悬停（brightness 1.12）
+	inline const FLinearColor CinnabarLo = FLinearColor::FromSRGBColor(FColor(0x7D, 0x17, 0x24));        // --blood
+	inline const FLinearColor Rose       = FLinearColor::FromSRGBColor(FColor(0xFF, 0x8A, 0x96));        // 恨、警告字
+	inline const FLinearColor RoseFaint  = FLinearColor::FromSRGBColor(FColor(0xFF, 0xD9, 0xDD));        // 猩红底上的小字
 
-	inline const FLinearColor Gold      = FLinearColor::FromSRGBColor(FColor(0xC9, 0xA4, 0x5C));
-	inline const FLinearColor GoldHi    = FLinearColor::FromSRGBColor(FColor(0xE6, 0xC2, 0x7A));
-	inline const FLinearColor GoldDim   = FLinearColor::FromSRGBColor(FColor(0xC9, 0xA4, 0x5C, 0x61));   // 38%
-	inline const FLinearColor GoldFaint = FLinearColor::FromSRGBColor(FColor(0xC9, 0xA4, 0x5C, 0x24));   // 14%
+	inline const FLinearColor Gold      = FLinearColor::FromSRGBColor(FColor(0xE9, 0xB9, 0x49));         // --gold
+	inline const FLinearColor GoldHi    = FLinearColor::FromSRGBColor(FColor(0xF6, 0xD3, 0x7C));
+	inline const FLinearColor GoldDim   = FLinearColor::FromSRGBColor(FColor(0xE9, 0xB9, 0x49, 0x5A));   // 35%：顶栏下沿
+	inline const FLinearColor GoldFaint = FLinearColor::FromSRGBColor(FColor(0xE9, 0xB9, 0x49, 0x24));   // 14%
 
-	inline const FLinearColor Paper     = FLinearColor::FromSRGBColor(FColor(0xE8, 0xDF, 0xCC));
-	inline const FLinearColor PaperDim  = FLinearColor::FromSRGBColor(FColor(0xA3, 0x9A, 0x87));
+	inline const FLinearColor Paper     = FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC));         // --bone
+	inline const FLinearColor PaperDim  = FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0xA3));   // --bone-dim 64%
+	inline const FLinearColor PaperFaint = FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0x29));  // --bone-faint 16%：分隔线、描边
+	inline const FLinearColor PaperLine = FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0x66));   // 40%：次按钮描边
+
+	inline const FLinearColor Violet    = FLinearColor::FromSRGBColor(FColor(0x8F, 0x73, 0xE6));         // 神性
+	inline const FLinearColor Teal      = FLinearColor::FromSRGBColor(FColor(0x4F, 0xD8, 0xBD));         // 心声
+	inline const FLinearColor Pink      = FLinearColor::FromSRGBColor(FColor(0xEA, 0x4F, 0x86));         // 内帑
+	inline const FLinearColor Mint      = FLinearColor::FromSRGBColor(FColor(0x8F, 0xE0, 0xA6));         // 每回合 +
 }
 
 /**
@@ -96,6 +110,7 @@ public:
 	static const FName ButtonPrimary;     // 朱砂底 + 赤金描边（关键操作）
 	static const FName ButtonSecondary;   // 墨底 + 赤金描边
 	static const FName ButtonListItem;    // 列表项（选中态用外部高亮）
+	static const FName ButtonBare;        // 什么都不画的按钮（SXWShapeButton 自己画底，R-9）
 	static const FName SpinBox;           // 数值框：墨底 + 淡金描边，拖动时金色填充表示在范围里的位置
 	static const FName EditableTextBox;   // 文字输入框：墨底 + 淡金描边，聚焦时亮金描边（MF.9 存档名）
 	static const FName BrushPanel;        // 面板底色

@@ -9,6 +9,10 @@
    T_XWTerrainNoise   —— 256 × 256 四方连续的平滑值噪声，R / G / B 三个通道互不相关；双线性、带 mip、线性色
 2. 生成 /Game/XW/ArtStyle/M_XWTerrain：输入沿用像素化尝试时的那一套（TileInfo 一格一像素：R 地形 · G 地貌 · B 河流边 · A 临水边）
 
+2026-10-25 地图美术重做 R-8b：用户在地形样例（RawAssets/UIProto/terrain.html）里挑了「乙 · 手绘」（咩咩式笔触与阴影），
+在甲上面加一层（参数 HandDrawn = 1 开，0 退回甲）：大块明暗斑、草地 / 沼泽的短草叶笔触、平原 / 苔原的干草点、沙漠风纹、雪地蓝紫影斑与闪点、
+沼泽积水洼、河带流纹与岸边白沫、沙滩边更大的起伏、崖壁地层线、背光面偏紫（SunDir 是画阴影用的太阳方向，不是场景里的灯）；离远了细节淡掉（A1-10）
+
 UnrealEditor-Cmd.exe XW.uproject -ExecutePythonScript="E:/epic/XW/Scripts/create_xw_terrain.py" -unattended -nopause
 """
 import os
@@ -110,6 +114,17 @@ palette = import_tex(pal_png, 'T_XWTerrainPalette', True, True, False)
 noise = import_tex(noise_png, 'T_XWTerrainNoise', False, False, True)
 
 HLSL = r'''
+struct XWNoise
+{
+    float h21(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+    float vn(float2 p) { float2 i = floor(p); float2 f = frac(p); f = f * f * (3.0 - 2.0 * f);
+        return lerp(lerp(h21(i), h21(i + float2(1.0, 0.0)), f.x), lerp(h21(i + float2(0.0, 1.0)), h21(i + float2(1.0, 1.0)), f.x), f.y); }
+    float fbm(float2 p) { float s = 0.0; float a = 0.5; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+};
+XWNoise nz;
+float hand = HandDrawn;
+float fade = 1.0 - smoothstep(1800.0, 4200.0, length(CamPos - WorldPos));   // 远处细节淡成平均色（A1-10）
+float3 sunD = normalize(SunDir);
 float R = HexRadius;
 float apo = 0.8660254 * R;
 float colStep = 1.7320508 * R;
@@ -166,13 +181,55 @@ if (n.z > 0.5)
         if (fmod(floor(riverBits / bit), 2.0) > 0.5) { driver = min(driver, d); }
         if (fmod(floor(waterBits / bit), 2.0) > 0.5) { dbeach = min(dbeach, d); }
     }
-    if (dbeach < BeachCm + wob * 8.0) { idx = 9.0; }
+    if (dbeach < BeachCm + wob * (hand > 0.5 ? 16.0 : 8.0)) { idx = 9.0; }
     if (driver < RiverCm + wob * 4.0) { idx = 10.0; }
 
     float u = (idx + 0.5) / cells;
     float3 dark = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.25), 0).rgb;
     float3 light = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.75), 0).rgb;
     col = lerp(dark, light, smoothstep(0.25, 0.75, big));
+    // ---- 乙 · 手绘（R-8b，照 terrain.html 的乙画法）----
+    if (hand > 0.5)
+    {
+        float2 p = L.xy;
+        col *= 0.9 + 0.2 * nz.fbm(p * 0.0012 + 5.0);                       // 大块明暗斑
+        if (idx == 0.0 || feat == 3.0)                                      // 草原、沼泽：短草叶笔触
+        {
+            float2 r = float2(0.8 * p.x - 0.6 * p.y, 0.6 * p.x + 0.8 * p.y);
+            float stroke = smoothstep(0.78, 0.92, nz.vn(float2(r.x * 0.09, r.y * 0.025))) * fade;
+            col = lerp(col, dark * 0.78, stroke * 0.55);
+            col = lerp(col, light * 1.12, smoothstep(0.82, 0.95, nz.vn(p * 0.07 + 3.0)) * 0.35 * fade);
+        }
+        else if (idx == 1.0 || idx == 3.0)                                  // 平原、苔原：干草点
+        {
+            float3 hay = idx == 1.0 ? float3(0.672, 0.552, 0.223) : float3(0.305, 0.287, 0.184);   // sRGB (214,196,130) / (150,146,120)
+            col = lerp(col, hay, smoothstep(0.8, 0.95, nz.vn(p * 0.08)) * 0.5 * fade);
+        }
+        else if (idx == 2.0)                                                // 沙漠：风纹
+        {
+            float sr = sin(p.x * 0.055 + p.y * 0.02 + nz.fbm(p * 0.004) * 9.0);
+            col = lerp(col, dark * 0.9, smoothstep(0.82, 0.98, sr) * 0.55 * fade);
+        }
+        else if (idx == 4.0)                                                // 雪原：蓝紫影斑、零星闪点
+        {
+            col = lerp(col, float3(0.552, 0.617, 0.838), smoothstep(0.5, 0.75, nz.fbm(p * 0.003 + 9.0)) * 0.6);   // sRGB (196,206,236)
+            col = lerp(col, float3(1.0, 1.0, 1.0), step(0.985, nz.h21(floor(p * 0.5))) * fade * 0.6);
+        }
+        if (feat == 3.0 && idx < 8.0)                                       // 沼泽：积水洼，水面有一点流光
+        {
+            float pud = smoothstep(0.58, 0.62, nz.fbm(p * 0.006 + 2.0));
+            col = lerp(col, float3(0.027, 0.093, 0.107) + 0.08 * smoothstep(0.9, 0.96, frac(nz.vn(p * 0.02 + Time * 0.1) * 5.0)), pud);   // sRGB (46,86,92)
+        }
+        if (idx == 10.0)                                                    // 河带：中间（格边）深、两岸浅，顺流的亮纹，岸边一线白沫
+        {
+            float a = saturate(driver / max(RiverCm, 1.0));
+            float bank = smoothstep(0.0, 0.44, 1.0 - a);
+            col = lerp(light, dark, bank * 0.8);
+            float lines = smoothstep(0.82, 0.9, frac(nz.vn(float2(a * 2.0, (p.x + p.y) * 0.0085 - Time * 0.9)) * 5.0)) * bank;
+            col += lines * 0.22 * fade;
+            col = lerp(col, float3(0.89, 0.89, 0.89), (1.0 - smoothstep(0.0, 0.24, 1.0 - a)) * 0.8);
+        }
+    }
     // 地面按地貌染一层（低模地图美术 M-7c；美术总纲第三节「地表质感」）：雨林深色湿土、温带林落叶层；沙滩、河带不染
     if (idx < 8.0)
     {
@@ -229,6 +286,13 @@ else
     // 侧面按高度有一点层次（像土层），不做条纹
     float strata = Texture2DSample(NoiseTex, NoiseTexSampler, float2(L.x + L.y, L.z * 3.0) / 300.0).g;
     col = lerp(dark, light, strata * 0.5) * shade;
+    if (hand > 0.5)
+    {
+        // 乙：地层线；背光面偏紫、向阳面偏暖（咩咩式阴影，terrain.html lightIt 的乙）
+        float strataL = smoothstep(0.45, 0.5, frac(L.z * 0.06 + nz.vn(L.xy * 0.01) * 0.6));
+        col *= 0.86 + 0.14 * strataL;
+        col *= lerp(float3(0.80, 0.74, 0.96), float3(1.03, 1.0, 0.95), smoothstep(-0.05, 0.55, dot(n, sunD)));
+    }
 }
 return col;
 '''
@@ -242,7 +306,7 @@ c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0
 c.set_editor_property('code', HLSL)
 c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 names = ['LocalPos', 'Normal', 'WallShade', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'GridCm',
-         'TileInfo', 'Palette', 'NoiseTex']
+         'TileInfo', 'Palette', 'NoiseTex', 'HandDrawn', 'Time', 'CamPos', 'WorldPos', 'SunDir']
 inputs = []
 for name in names:
     ci = unreal.CustomInput()
@@ -268,6 +332,26 @@ for name, tex in [('TileInfo', unreal.load_asset(DEFAULT_TEX)), ('Palette', pale
     p.set_editor_property('texture', tex)
     mel.connect_material_expressions(p, '', c, name)
     y += 160
+# 乙 · 手绘（R-8b）的输入
+p = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, y)
+p.set_editor_property('parameter_name', 'HandDrawn')
+p.set_editor_property('default_value', 1.0)
+mel.connect_material_expressions(p, '', c, 'HandDrawn')
+for cls, pin in ((unreal.MaterialExpressionTime, 'Time'), (unreal.MaterialExpressionCameraPositionWS, 'CamPos'), (unreal.MaterialExpressionWorldPosition, 'WorldPos')):
+    y += 70
+    e = mel.create_material_expression(mat, cls, -900, y)
+    mel.connect_material_expressions(e, '', c, pin)
+y += 70
+sun = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -900, y)
+sun.set_editor_property('parameter_name', 'SunDir')
+sun.set_editor_property('default_value', unreal.LinearColor(0.45, -0.35, 0.82, 0.0))
+sun_rgb = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -700, y)
+sun_rgb.set_editor_property('r', True)
+sun_rgb.set_editor_property('g', True)
+sun_rgb.set_editor_property('b', True)
+sun_rgb.set_editor_property('a', False)
+mel.connect_material_expressions(sun, '', sun_rgb, '')
+mel.connect_material_expressions(sun_rgb, '', c, 'SunDir')
 mel.connect_material_property(c, '', unreal.MaterialProperty.MP_BASE_COLOR)
 rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -300, 200)
 rough.set_editor_property('r', 1.0)

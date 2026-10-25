@@ -59,11 +59,20 @@ export const PAL = {
 	sea_dark: [28, 66, 104], sea_mid: [48, 98, 140], foam: [230, 240, 244],
 	// 文明色（M-8，0 A.D. 的乘法染色）：浅灰，顶点色 A 记 0.5，母材质 M_XWPrimVC 乘上每个实例的文明色；旗、幡、屋脊、门楣用它
 	civ: [222, 222, 216], civ_dark: [176, 176, 170],
+	// 神迹重做（2026-10-25 用户定：神迹 = 奇观，配色走《咩咩启示录》——骨白、祭红、暗紫、墨黑、金；神迹与构筑神迹专用，A1-11 的例外）
+	cult_red: [192, 38, 54], cult_red_dark: [122, 26, 44], ink: [42, 30, 40], ink_light: [70, 54, 66],
+	violet: [116, 80, 158], violet_dark: [68, 46, 98], flesh: [222, 160, 150], flesh_dark: [170, 100, 108],
+	bone_warm: [240, 226, 198], teal: [52, 168, 150], teal_dark: [26, 98, 104], cetina: [44, 190, 176], iris: [30, 90, 170], iris_light: [90, 170, 220],
+	brass: [196, 150, 70], brass_dark: [140, 100, 44], brick: [160, 70, 56], brick_dark: [118, 50, 44], iron: [64, 62, 70], iron_light: [104, 100, 110],
+	glaze_blue: [36, 74, 150], glaze_light: [84, 128, 196], marble: [232, 226, 214], marble_shade: [200, 192, 180], terracotta: [178, 108, 72],
+	glass: [120, 168, 190], copper_green: [96, 168, 140], copper_dark: [64, 124, 104], yellow_silk: [228, 190, 60], yellow_dark: [176, 136, 34],
 	// 自发光（A = 0）
 	lava: [255, 112, 30], lava_hot: [255, 196, 70], ember: [214, 60, 22],
 	spring: [150, 236, 222],
+	glow_red: [255, 56, 72], glow_teal: [80, 244, 214], glow_violet: [178, 120, 255], glow_gold: [255, 204, 92],
+	glow_green: [120, 255, 110], glow_pale: [214, 234, 255], glow_pink: [255, 130, 180], glow_yellow: [255, 226, 80],
 };
-const EMISSIVE = new Set(['lava', 'lava_hot', 'ember', 'spring']);
+const EMISSIVE = new Set(['lava', 'lava_hot', 'ember', 'spring', 'glow_red', 'glow_teal', 'glow_violet', 'glow_gold', 'glow_green', 'glow_pale', 'glow_pink', 'glow_yellow']);
 const CIV = new Set(['civ', 'civ_dark']);
 
 const _c = new THREE.Color();
@@ -137,8 +146,104 @@ export function beam(p0, p1, w, h) {
 	return g;
 }
 
+// 动画标记（2026-10-25 用户：岩浆这类做成流体材质、装饰会动；点一格的反应要合乎现实——房子不弹）：
+// 每个顶点多一套 UV（glTF TEXCOORD_1，UE 的 UV 通道 1）：x = 能动多少（0 不动 ~ 1 最活），y = 这一面是什么（下表的代码，按 ±0.04 判断）。
+// 展示页（showcase.html）与 UE 母材质 M_XWPrimVC（Scripts/import_prim_models.py）用同一套逻辑：常驻动画 + 点格子时按类别反应。
+export const ANIM = {
+	rigid: 0,        // 硬物：不动
+	foliage: 0.1,    // 枝叶、草、庄稼：随风摆，越往梢越活；点击时一阵沙沙
+	cloth: 0.2,      // 旗、幡、布条、帷幔、遮阳篷：飘；点击时一阵风
+	window: 0.3,     // 亮着灯的窗：暖光微微闪；点击时一扇扇亮起来
+	water: 0.4,      // 水面：流光；点击处起涟漪
+	lava: 0.5,       // 岩浆：流动的亮纹（自发光）；点击时翻涌变亮
+	ichor: 0.6,      // 原生质、血肉、分泌物：慢慢鼓动；点击时抽一下
+	flame: 0.7,      // 火苗：抖、闪；点击时窜高
+	glow: 0.8,       // 发光的眼、符文、晶体：呼吸一样明暗；点击时亮一下
+	tentacle: 0.9,   // 触须：扭动，越往梢越活；点击时缩一下
+};
+// 按调色板名给的默认标记（part 用；要别的标记用 anim() 改）
+const DEFAULT_ANIM = {
+	lava: 'lava', lava_hot: 'lava', ember: 'lava',
+	pond: 'water', pond_deep: 'water', pool: 'water', sea_dark: 'water', sea_mid: 'water', deadsea: 'water', deadsea_deep: 'water',
+	pink_lake: 'water', pink_deep: 'water', cetina: 'water', spring: 'water', foam: 'water',
+	glow_red: 'glow', glow_teal: 'glow', glow_violet: 'glow', glow_gold: 'glow', glow_green: 'glow', glow_pale: 'glow', glow_pink: 'glow', glow_yellow: 'glow',
+};
+
+// 发射点标记：烟囱口、钟、火盆、泉眼这些位置在建模时埋一个极小的四面体（uv1.y = 1 + (种类序号 + 1) / 10），
+// 跟着零件一起平移旋转缩放；buildModel 建完把它们抽出来变成效果发射点（不留在几何里）
+export const EMITTER = ['smoke', 'bell', 'fire', 'spark', 'spores', 'steam', 'leaves', 'bubbles', 'motes'];
+export function marker(kind, x, y, z) {
+	const i = EMITTER.indexOf(kind);
+	if (i < 0) { throw new Error('unknown emitter: ' + kind); }
+	const t0 = new THREE.TetrahedronGeometry(0.05), g = t0.index ? t0.toNonIndexed() : t0;
+	g.deleteAttribute('uv');
+	g.translate(x, y, z);
+	g.computeVertexNormals();
+	const n = g.attributes.position.count;
+	g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 4).fill(1), 4));
+	const uv = new Float32Array(n * 2);
+	for (let k = 0; k < n; k++) { uv[k * 2 + 1] = 1 + (i + 1) / 10; }
+	g.setAttribute('uv1', new THREE.BufferAttribute(uv, 2));
+	return g;
+}
+
 /**
- * 上色并转成平面着色的零件。color 是调色板名，或函数 (面中心 Vector3, 面序号) => 调色板名（按高度分色带之类）
+ * 建一个模型：调 build()，把发射点标记抽出来，返回 { geometry, emitters: [{ kind, pos: [x, y, z] }], fx, react, whisper }。
+ * 展示页和导出脚本都走这里。react 是点这一格时的反应类别（building / tree / water / lava / wonder / field / rock）
+ */
+export function buildModel(model) {
+	const g = model.build();
+	const p = g.attributes.position, uv = g.attributes.uv1;
+	const emitters = [];
+	const keep = [];
+	const tris = p.count / 3;
+	for (let t = 0; t < tris; t++) {
+		const code = uv ? uv.getY(t * 3) : 0;
+		if (code > 1.05) {
+			const c = [0, 0, 0];
+			for (let k = 0; k < 3; k++) { c[0] += p.getX(t * 3 + k) / 3; c[1] += p.getY(t * 3 + k) / 3; c[2] += p.getZ(t * 3 + k) / 3; }
+			const kind = EMITTER[Math.round((code - 1) * 10) - 1];
+			if (!emitters.some((e) => e.kind === kind && Math.hypot(e.pos[0] - c[0], e.pos[1] - c[1], e.pos[2] - c[2]) < 0.5)) { emitters.push({ kind, pos: c.map((v) => Math.round(v * 10) / 10) }); }
+			continue;
+		}
+		keep.push(t);
+	}
+	let out = g;
+	if (keep.length !== tris) {
+		out = new THREE.BufferGeometry();
+		for (const name of Object.keys(g.attributes)) {
+			const src = g.attributes[name], size = src.itemSize;
+			const arr = new Float32Array(keep.length * 3 * size);
+			keep.forEach((t, i) => { arr.set(src.array.subarray(t * 3 * size, (t + 1) * 3 * size), i * 3 * size); });
+			out.setAttribute(name, new THREE.BufferAttribute(arr, size));
+		}
+	}
+	return { geometry: out, emitters, fx: model.fx ? model.fx() : [], react: model.react ?? 'building', whisper: model.whisper ?? null };
+}
+
+/**
+ * 给零件打动画标记。kind 是 ANIM 的名字；flex 是能动多少：数字（整件一样）、'height'（按零件自己的高度 0 → 1，越高越活）、
+ * 或函数 (x, y, z) => 0 ~ 1。只改标记、不改形状；part 之后调用
+ */
+export function anim(geometry, kind, flex = 'height') {
+	const p = geometry.attributes.position;
+	let uv = geometry.attributes.uv1;
+	if (!uv) { uv = new THREE.BufferAttribute(new Float32Array(p.count * 2), 2); geometry.setAttribute('uv1', uv); }
+	geometry.computeBoundingBox();
+	const b = geometry.boundingBox, h = Math.max(0.001, b.max.y - b.min.y);
+	const code = ANIM[kind];
+	if (code === undefined) { throw new Error('unknown anim kind: ' + kind); }
+	for (let i = 0; i < p.count; i++) {
+		const f = typeof flex === 'number' ? flex : flex === 'height' ? (p.getY(i) - b.min.y) / h : flex(p.getX(i), p.getY(i), p.getZ(i));
+		uv.setXY(i, THREE.MathUtils.clamp(f, 0, 1), code);
+	}
+	uv.needsUpdate = true;
+	return geometry;
+}
+
+/**
+ * 上色并转成平面着色的零件。color 是调色板名，或函数 (面中心 Vector3, 面序号) => 调色板名（按高度分色带之类）。
+ * 同时写默认动画标记：岩浆、水、发光色按 DEFAULT_ANIM，别的是硬物
  */
 export function part(geometry, color) {
 	const g = geometry.index ? geometry.toNonIndexed() : geometry;
@@ -146,6 +251,7 @@ export function part(geometry, color) {
 	g.computeVertexNormals();
 	const p = g.attributes.position;
 	const cols = new Float32Array(p.count * 4);
+	const uv1 = g.attributes.uv1 && g.attributes.uv1.count === p.count ? null : new Float32Array(p.count * 2);
 	const centre = new THREE.Vector3();
 	for (let f = 0; f < p.count / 3; f++) {
 		let name = color;
@@ -156,17 +262,23 @@ export function part(geometry, color) {
 		}
 		const c = rgba(name);
 		for (let k = 0; k < 3; k++) { cols.set(c, (f * 3 + k) * 4); }
+		if (uv1) {
+			const kind = DEFAULT_ANIM[name];
+			for (let k = 0; k < 3; k++) { uv1[(f * 3 + k) * 2] = kind ? 1 : 0; uv1[(f * 3 + k) * 2 + 1] = kind ? ANIM[kind] : 0; }
+		}
 	}
 	g.setAttribute('color', new THREE.BufferAttribute(cols, 4));
+	if (uv1) { g.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2)); }
 	return g;
 }
 
-/** 合并零件成一个模型（只留 position / normal / color） */
+/** 合并零件成一个模型（只留 position / normal / color / uv1 动画标记；没有标记的零件补硬物） */
 export function merge(parts) {
 	for (const g of parts) {
 		for (const key of Object.keys(g.attributes)) {
-			if (!['position', 'normal', 'color'].includes(key)) { g.deleteAttribute(key); }
+			if (!['position', 'normal', 'color', 'uv1'].includes(key)) { g.deleteAttribute(key); }
 		}
+		if (!g.attributes.uv1) { g.setAttribute('uv1', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); }
 	}
 	return mergeGeometries(parts, false);
 }

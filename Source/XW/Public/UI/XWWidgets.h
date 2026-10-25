@@ -14,8 +14,10 @@
  *
  * ⭐ 所有面板、按钮、弹窗都从这里拼，颜色字号一律取 FXWStyle。
  *
- *   SXWPanel          装饰面板：背景模糊 + 墨黑底 + 双线描边 + 四角回纹
- *   SXWButton         按钮：主（朱砂）/ 次（赤金描边）/ 列表项
+ *   SXWPanel          面板：背景模糊 + 墨紫毛玻璃 + 上沿高光 + 金色角括号（R-9 照界面原型，原来的双线描边与四角回纹不用了）
+ *   XWPaintPolygon    在控件里填一个多边形（切角、缎带、菱形格；Slate 没有 clip-path）
+ *   SXWShape          形状块：切角 / 缎带 / 菱形底 + 斜纹 + 角括号；SXWShapeButton 是能点的那种（R-9）
+ *   SXWButton         按钮：主（猩红）/ 次（骨白细线）/ 列表项
  *   SXWVersionLabel   版本号（读 ProjectVersion）
  *   SXWConfirmDialog  二次确认弹窗（全屏压暗 + 居中面板）
  *
@@ -34,6 +36,17 @@
  */
 XW_API TSharedRef<SWidget> XWMakeDivider();
 
+/**
+ * 在控件的几何里填一个多边形（点是控件本地坐标，按顺序围一圈；从重心扇形三角化，凸的、星形的都行）。
+ * R-9：原型的切角、缎带、菱形格、回合块都用它画。
+ */
+XW_API void XWPaintPolygon(FSlateWindowElementList& OutDrawElements, int32 Layer, const FGeometry& Geometry,
+	TConstArrayView<FVector2f> LocalPoints, const FLinearColor& Color);
+
+/** 斜纹：在矩形里画 135° 的细斜线（原型 repeating-linear-gradient 的条纹），Spacing 是线距 */
+XW_API void XWPaintStripes(FSlateWindowElementList& OutDrawElements, int32 Layer, const FGeometry& Geometry,
+	const FVector2f& Size, float Spacing, const FLinearColor& Color);
+
 /** 装饰面板 */
 class XW_API SXWPanel : public SCompoundWidget
 {
@@ -42,12 +55,16 @@ public:
 		: _Padding(FMargin(24.0f, 20.0f))
 		, _bBlur(true)
 		, _bCorners(true)
+		, _Accent(FLinearColor::Transparent)
 	{}
 		SLATE_DEFAULT_SLOT(FArguments, Content)
 		SLATE_ARGUMENT(FMargin, Padding)
 		/** 背景模糊（游戏里对应 BackgroundBlur；地图透上来会显得花） */
 		SLATE_ARGUMENT(bool, bBlur)
+		/** 金色角括号（左上、右下各一个 L） */
 		SLATE_ARGUMENT(bool, bCorners)
+		/** 上沿 2 px 的色条（原型左下信息卡是猩红）；透明 = 不画 */
+		SLATE_ARGUMENT(FLinearColor, Accent)
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
@@ -58,6 +75,104 @@ public:
 
 private:
 	bool bCorners = true;
+	FLinearColor Accent = FLinearColor::Transparent;
+};
+
+/** 形状块的外形（R-9 照界面原型的 clip-path） */
+enum class EXWShape : uint8
+{
+	Rect,
+	SlantRight,       // 右边下端往里收 16 px（顶栏回合块）
+	Ribbon,           // 两头各剪一个燕尾缺口（结束回合、准 / 驳按钮）
+	Diamond,          // 菱形（精力格、头像框）
+	CutBottomRight,   // 右下切角 16 px（朝政入口大格）
+	CutTopRight,      // 右上切角 18 px（信息卡）
+};
+
+/**
+ * 形状块（R-9）：先填一个多边形底（可带斜纹、金色角括号），再画子控件。
+ * 原型里的猩红回合块、结束回合缎带、朝政入口格、精力菱形都用它；要能点就套在 SXWShapeButton 里。
+ */
+class XW_API SXWShape : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SXWShape)
+		: _Shape(EXWShape::Rect)
+		, _Fill(FLinearColor::Transparent)
+		, _Outline(FLinearColor::Transparent)
+		, _bStripes(false)
+		, _bBrackets(false)
+		, _Padding(FMargin(0.0f))
+	{}
+		SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_ARGUMENT(EXWShape, Shape)
+		SLATE_ATTRIBUTE(FLinearColor, Fill)
+		/** 描边（1 px，沿外形一圈）；透明 = 不画 */
+		SLATE_ATTRIBUTE(FLinearColor, Outline)
+		/** 135° 深色细斜纹（原型猩红块上的 repeating-linear-gradient） */
+		SLATE_ARGUMENT(bool, bStripes)
+		SLATE_ATTRIBUTE(bool, bBrackets)
+		SLATE_ARGUMENT(FMargin, Padding)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+
+	/** 这种外形在 Size 里的顶点（本地坐标，顺时针） */
+	static TArray<FVector2f> MakePoints(EXWShape Shape, const FVector2f& Size);
+
+	virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
+		const FSlateRect& MyCullingRect, FSlateWindowElementList& OutDrawElements,
+		int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
+
+private:
+	EXWShape Shape = EXWShape::Rect;
+	TAttribute<FLinearColor> Fill;
+	TAttribute<FLinearColor> Outline;
+	bool bStripes = false;
+	TAttribute<bool> bBrackets;
+};
+
+/**
+ * 能点的形状块（R-9）：底色按普通 / 悬停 / 按下换，悬停时往 HoverShift 那边挪一点（原型的格子悬停左移 8 px、缎带上浮 2 px）。
+ * 子控件是按钮上的内容（字、图标、角标）。
+ */
+class XW_API SXWShapeButton : public SCompoundWidget
+{
+public:
+	SLATE_BEGIN_ARGS(SXWShapeButton)
+		: _Shape(EXWShape::Rect)
+		, _Fill(FLinearColor::Transparent)
+		, _FillHover(FLinearColor::Transparent)
+		, _bStripes(false)
+		, _bBrackets(false)
+		, _bUnderline(false)
+		, _UnderlineColor(XWColors::Cinnabar)
+		, _HoverShift(FVector2f(0.0f, 0.0f))
+		, _Padding(FMargin(0.0f))
+	{}
+		SLATE_DEFAULT_SLOT(FArguments, Content)
+		SLATE_ARGUMENT(EXWShape, Shape)
+		SLATE_ATTRIBUTE(FLinearColor, Fill)
+		SLATE_ATTRIBUTE(FLinearColor, FillHover)
+		SLATE_ARGUMENT(bool, bStripes)
+		SLATE_ARGUMENT(bool, bBrackets)
+		/** 悬停时底边亮一道色条（原型 .tile .ul） */
+		SLATE_ARGUMENT(bool, bUnderline)
+		SLATE_ARGUMENT(FLinearColor, UnderlineColor)
+		SLATE_ARGUMENT(FVector2f, HoverShift)
+		SLATE_ARGUMENT(FMargin, Padding)
+		SLATE_ATTRIBUTE(FText, ToolTipText)
+		SLATE_EVENT(FSimpleDelegate, OnClicked)
+	SLATE_END_ARGS()
+
+	void Construct(const FArguments& InArgs);
+
+private:
+	TSharedPtr<class SButton> Button;
+	TAttribute<FLinearColor> Fill;
+	TAttribute<FLinearColor> FillHover;
+	FVector2f HoverShift;
+	FSimpleDelegate OnClickedDelegate;
 };
 
 enum class EXWButtonKind : uint8
