@@ -137,6 +137,17 @@ struct FErrandOrder
 	float GrantDivinity = 0.0f;
 };
 
+/** 奖池的一行（`RewardPools.csv`）：带哪些标签、给什么、四档评价各自的权重。Item 不空的是道具类（安抚物、装备、研究，第一版落地 L5b），由使用方自己发 */
+struct FRewardPoolRow
+{
+	FName Id;
+	TArray<FName> Tags;
+	EYieldType Yield = EYieldType::Gold;
+	float Amount = 0.0f;
+	FName Item;
+	float Weights[(int32)EErrandGrade::Num] = {};
+};
+
 /** 全部差事（进存档）。结束的留着，记录办过什么 */
 struct FXWErrands
 {
@@ -161,8 +172,12 @@ namespace XWErrands
 
 	/** 使用方推进度（种类以外的来源：一场仗打赢、找到线索……）；到 100 当场办成 */
 	XWCORE_API void AddProgress(FXWWorld& World, int32 Id, float Delta);
-	// 保留：L5d 探索起用（线索）
+	/** 记一条线索（使用方定的 Id；办完了也能记：探索办成时给的） */
 	XWCORE_API void AddClue(FXWWorld& World, int32 Id, FName Clue);
+	/** 记一条抽到的奖励（道具类由使用方发，L5d 探索） */
+	XWCORE_API void AddReward(FXWWorld& World, int32 Id, FName Reward);
+	/** 改期限（探索按剩下的章数定，敕令派的差事接到探索点时改，L5d） */
+	XWCORE_API void SetDeadline(FXWWorld& World, int32 Id, int32 Deadline);
 	/** 放弃：剩下的授权退回 */
 	XWCORE_API void Abandon(FXWWorld& World, int32 Id);
 	/** 使用方结束（要走路的差事办没办成由使用方判，L3b-6）：bSucceeded 照常定评价、抽奖；否则算失败 */
@@ -180,7 +195,12 @@ namespace XWErrands
 
 	XWCORE_API void Serialize(FArchive& Ar, FXWErrands& Errands);
 
+	/** 按评价从奖池抽一行（带这些标签之一、这一档权重 > 0、过了 Filter 的；差事的随机流）。没有能抽的返回空（神谕的奖励用，L5b） */
+	XWCORE_API const FRewardPoolRow* DrawReward(FXWWorld& World, const TArray<FName>& Tags, EErrandGrade Grade, TFunctionRef<bool(const FRewardPoolRow&)> Filter);
+
 	/** 队长退回授权时扣下几成（私吞，第一版落地 L4-4）：由上交那边登记（`XWRevenue` 按贪率），没登记 = 0 */
 	using FSkimRate = float (*)(const FXWWorld& World, FPersonHandle Leader);
 	XWCORE_API void SetSkimRate(FSkimRate Rate);
+	/** 这个队长的贪率（0 ~ 1，没登记 = 0）：探索私吞一件道具也按它（L5d） */
+	XWCORE_API float GetSkimRate(const FXWWorld& World, FPersonHandle Leader);
 }

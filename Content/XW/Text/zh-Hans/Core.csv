@@ -24,14 +24,13 @@ AITree.Governor.Craft,打造装备（e4）
 AITree.Governor.Production,队列空了排区域 / 建筑 / 神迹 / 修复（c3）
 AITree.Governor.Projects,挂区域项目（c3）
 AITree.Governor.Purchase,用金币 / 信仰买（c3）
-AITree.Governor.Sacrifice,用仪式献祭从这座城出发的人身边倒下的人或怪物（玩家介入 D-2c）
 AITree.Governor.TradeRoute,开商路（c3、H-159）
 AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
 AITree.King.Methods,按方略表的 AIWeight 选方略与圣训（5c，取代信条）
 AITree.King.Diplomacy,议和、代表团、答复交易（c2）
 AITree.King.KeepDirections,规则兜底不定方针，什么都不做（g5d：方针只由大模型定）
 AITree.King.Research,选研究：解锁 ÷ 花费（c2）
-AITree.King.Sacrifice,用仪式献祭没有本国出发城的人身边倒下的人或怪物（玩家介入 D-2c）
+AITree.King.Sacrifice,手上的主线神谕要献上时，献倒下的敌人、怪物或首都库里的东西（第一版落地 L5b）
 AITree.King.Gift,每年给对王忠诚最低（低于 40）的城主或有职位的人送一件礼（补完 C3b-1）
 AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
 AITree.Person.DoJob,有工作按工作做，做完或做不了放下工作回城；没工作不算做成（d1 起）
@@ -244,41 +243,20 @@ Obs.NothingToStart,没有能挂的项目
 Obs.RejectOffer,拒绝「{Civ}」的提议：{Reason}
 Obs.Unreachable,周围没有这回合走得到的格
 
-Oracle.Backlash,反噬
-Oracle.BacklashCrusade,附近的巢穴各多刷 {Count} 只怪来袭城
-Oracle.BacklashLevel,到期会受第 {Level} 级反噬：{What}
 Oracle.BacklashNote,（「{Card}」：{What}）
-Oracle.BacklashPurge,异教徒最多的城有 {Count} 人改信异神
-Oracle.BacklashRestraint,人口最超的城随机死 {Count} 人
-Oracle.Converted,「{City}」有 {Count} 人改信了{God}
+Oracle.Converted,有 {Count} 个信徒改信了{God}
 Oracle.Deaths,「{City}」死了 {Count} 个人
-Oracle.Fulfilled,「{Card}」（{Rewards}）
+Oracle.Fulfilled,「{Card}」办成（{Grade}）：{Rewards}
 Oracle.God,神
-Oracle.HereticGod,异神
-Oracle.Holding,「{Card}」（{Theme}）：{Requirement}，到第 {Turn} 回合；背离 {Defiance} 次
-Oracle.NoBacklash,没有反噬
 Oracle.NoCityToPunish,没有城可罚
 Oracle.NoHeretic,城里没有异教徒，这次落空了
 Oracle.NoNest,附近没有巢穴，这次落空了
 Oracle.NoReward,没有奖励
-Oracle.NoneYet,没有神谕（下一张最早第 {Turn} 回合；背离 {Defiance} 次）
-Oracle.Progress,{What}（{Done} / {Count}）
+Oracle.NoneYet,没有神谕（下一条主线最早第 {Turn} 回合；背离 {Defiance} 次）
 Oracle.Raid,附近 {Nests} 个巢穴多出 {Count} 只怪，袭向本国的城
-Oracle.ReqHeretic,献一个信别的神的人
-Oracle.ReqMonster,献一只倒下的怪物
-Oracle.ReqNestMother,献一只倒下的巢母
-Oracle.ReqOffer,供奉一件安抚物
-Oracle.ReqOwn,献一个本国的人
-Oracle.RewardAdam,亚当多孕育 {Count} 次
-Oracle.RewardDivinity,国库神性 +{Amount}
-Oracle.RewardResearch,在研节点各推进 {Percent}%
-Oracle.Sent,「{Card}」：{Requirement}，{Days} 回合内（到第 {Turn} 回合）{Words}
-Oracle.SentWords,——「{Words}」
-Oracle.TutorialNoBacklash,引导牌到期不反噬
-Oracle.WarnOnExpire,到期只是警告（背离次数 +1）
+Oracle.RewardDivinity,神性 +{Amount}
+Oracle.RewardResearch,在研的星各推进 {Percent}%
 Oracle.WarningOnly,这一次只是警告
-Oracle.WarningWords,这一次只是警告——「{Words}」
-Oracle.WithRitual,（用{Ritual}）
 
 Personality.Function.Fe.Stress,情感的路走不通时，压下去的思考会冒出来，变成冷嘲热讽，把人往最坏处想，容易疑神疑鬼、把错推到别人身上。
 Personality.Function.Fe.Trait,随和、体贴、懂人情，是大家的黏合剂；擅长凝聚共识、化解冲突、维系和睦。
@@ -437,7 +415,7 @@ Rule.Why.ExploreHere,到了，探查藏宝点
 Rule.Why.ExploreScore,，判定属性 {Score}
 Rule.Why.ExploreWalk,"去 [{Col}, {Row}] 探查藏宝点"
 Rule.Why.Focus,，集火{Name}
-Rule.Why.ForOracle,完成神谕「{Card}」：{Why}
+Rule.Why.ForOracle,手上的神谕要献上
 Rule.Why.FoundCityGo,"去 [{Col}, {Row}] 建城：城址分 {Raw}，离派出城 {Distance} 格，折后 {Score}"
 Rule.Why.FoundCityHere,到了，建城
 Rule.Why.FoundCityWalk,"去 [{Col}, {Row}] 建城"
@@ -449,7 +427,6 @@ Rule.Why.GuessUnknown,看不出是什么
 Rule.Why.GuessVillage,看着像弃村
 Rule.Why.GuessWater,看着像沉船
 Rule.Why.HousingTight,；人口 {Population} 住房 {Housing}，住房紧
-Rule.Why.HuntNestMother,讨伐巢母（神谕）
 Rule.Why.ImproveGo,"去 [{Col}, {Row}] 建{Improvement}：收益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"去 [{Col}, {Row}] 建{Improvement}{Worked}"
 Rule.Why.ImproveHere,建{Improvement}
@@ -464,9 +441,6 @@ Rule.Why.NotOurWar,不是我们宣的仗
 Rule.Why.NothingUnlocked,（无）
 Rule.Why.OurWarNotWeary,我们宣的仗，厌战 {Weariness} 没到 {Line}
 Rule.Why.Pass,这回合没出手，空过
-Rule.Why.PrayForSerenity,那座城安宁度不够，求安宁
-Rule.Why.PrayForYield,求产出
-Rule.Why.PrayerAffordable,国库神性 {Budget} 够祈愿全程 {Cost}，{Aim}
 Rule.Why.PreachGo,去「{City}」传教：离派出城 {Distance} 格
 Rule.Why.PreachHere,对「{City}」传教
 Rule.Why.PreachScore,，布道 {Preach}
@@ -482,7 +456,6 @@ Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"
 Rule.Why.Research,解锁{Unlocks}；花费 {Cost}
 Rule.Why.Retreat,撤
 Rule.Why.RetreatOutOfReach,交战中打不着，撤
-Rule.Why.RitualAffordable,国库神性 {Budget} 够{Ritual}全程 {Cost}
 Rule.Why.RouteDomestic,国内路线
 Rule.Why.RouteDomesticInfiltrate,国内路线，渗透
 Rule.Why.RouteInternational,国际路线
@@ -720,6 +693,47 @@ Command.EdictNoHostage,他最在乎的人不在本国的城里
 Command.EdictAlreadyHostage,已经扣着他在乎的人了
 Obedience.Reason.Vengeance,血仇未报，我什么都不想做
 Obedience.Reason.Seduced,我的心已经给了那个人
+Oracle.Adam,亚当
+Oracle.Displeasure,神的不满
+Oracle.BacklashSelf,他自己掉了 {Amount} 神性
+Oracle.Blight,首都一年里食物、生产各减 {Percent}%
+Oracle.BlightSource,神谕反噬
+Oracle.HandMain,主线：{Text}
+Oracle.HandSide,支线：{Text}
+Oracle.HandChoice,待挑 {Slot}：{Text}
+Oracle.NoSeat,没有神谕
+Oracle.RewardAppeasement,一件{Tier}安抚物
+Oracle.RewardEquipment,装备「{Name}」
+Oracle.RewardYield,{Yield} +{Amount}
+Oracle.Task,{Opener}{Text}（{Tier} 档，到第 {Turn} 回合）
+Oracle.TaskLine,「{Name}」{Words}（{Now} / {Goal}）
+Command.OfferNeedHolySite,本国的人要在有圣堂区的本国城里才能献
+Command.OfferNoGod,没有这位神，或它已陨落
+Command.OfferNobodyBeside,旁边没有本国的人
+Command.OfferNotDowned,只能献倒下的别国的人或怪物
+Command.OfferNotInCapital,只能献首都库里的东西
+Command.OfferNotOfferable,只能献安抚物或装备
+Command.OfferNotThisOne,不能献主角或王自己
+Command.OfferPlea,他不愿意，递上了求情的奏章
+Command.OracleAlreadyDeceiving,这条神谕已经在欺瞒了
+Command.OracleAlreadySent,已经派人去办了
+Command.OracleBadSlot,没有这一条
+Command.OracleMustChoose,主线神谕必须挑一条
+Command.OracleNoChoices,现在没有摆着待挑的神谕
+Command.OracleNoMain,手上没有犹格的主线神谕
+Command.OracleStillWatched,上一次谎报还在被犹格看着
+Memo.SacrificePlea.Said,{Speaker}求王：别把我献给{God}。
+Memo.SacrificePlea.Inner.True,我还不想死。
+Oracle.Opener.Path.Yog,门那边传来低语：
+Oracle.Opener.Path.Slumber,梦里有声音说：
+Oracle.Opener.Path.Yellow,黄色的字迹浮现出来：
+Oracle.Opener.Path.Deep,潮声里有话：
+Oracle.Opener.Path.Wind,风里捎来一句话：
+Oracle.Opener.Path.Ember,火光里有话：
+Oracle.Opener.Path.Torpor,地底深处传来慢吞吞的话：
+Oracle.Opener.Path.Scale,蛇的嘶声说：
+Oracle.Opener.Path.Gaze,远处有什么在注视着，说：
+Oracle.Opener.Adam,奈亚递来一张字条，是亚当的笔迹：
 Command.PactRefused,{Civ}的王不答应
 Command.PactWrongState,现在两国的关系下不能这样做
 Command.PactVassal,藩属不能自己结盟、施压，也不能和藩属结盟
@@ -739,3 +753,5 @@ Deal.OfferSaid,提议做一笔交易。
 Deal.DemandSaid,索要东西。
 Memo.AllyCall.Said,{Speaker}禀报：{Enemy}对盟友{Civ}宣战，{Civ}召集我们出兵，请王示下。
 Memo.AllyCall.Inner.True,盟约是盟约，可这一仗要死人。
+Command.EdictNotInCamp,要点营地里的族人
+Clan.Name,{Name}一族

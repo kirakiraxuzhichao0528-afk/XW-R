@@ -59,9 +59,9 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Bonds](SOCIETY/人际.md) | 人际 | L3 |  | XWCore: World/Bonds<br>XWCore: World/Romance | MarriageCustoms.csv<br>RelationEvents.csv<br>SocialRules.csv<br>BondRules.csv<br>TypeRelations.csv<br>TypeRelationKinds.csv<br>Params.csv#Bonds<br>Params.csv#Romance | 重做 | 部分 |
+| [BASE.Bonds](SOCIETY/人际.md) | 人际 | L3 |  | XWCore: World/Bonds<br>XWCore: World/Romance | MarriageCustoms.csv<br>RelationEvents.csv<br>SocialRules.csv<br>BondRules.csv<br>TypeRelations.csv<br>TypeRelationKinds.csv<br>Params.csv#Bonds<br>Params.csv#Romance | 保留 | 部分 |
 | [BASE.Experience](SOCIETY/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes | Experiences.csv<br>Params.csv#Experience | 保留 | 在跑 |
-| [BASE.Kin](SOCIETY/亲属.md) | 亲属 | L3 | BASE.Network | XWCore: World/Kin |  | 重做 | 部分 |
+| [BASE.Kin](SOCIETY/亲属.md) | 亲属 | L3 | BASE.Network | XWCore: World/Kin |  | 保留 | 部分 |
 | [BASE.Network](SOCIETY/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>RelationCounters.csv<br>Interests.csv<br>Params.csv#Network | 保留 | 部分 |
 | [BASE.Person](SOCIETY/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: Entity/LifeStage<br>XWCore: World/Aging | Params.csv#LifeStage<br>PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Params.csv#Aging<br>Params.csv#Appearance<br>zh-Hans/Names.csv | 保留 | 在跑 |
 | [BASE.Personality](SOCIETY/性格.md) | 性格 | L1 |  | XWCore: Entity/Personality | PersonalityQuestions.csv<br>PersonalityTypes.csv<br>Licenses/TypeJung-LICENSE.txt<br>Params.csv#Personality | 保留 | 部分 |
@@ -80,30 +80,28 @@
 | [BASE.CombatState](NATIONS/交战状态与数值.md) | 交战状态与数值 | L2 |  | XWCore: World/BattleState<br>XWCore: World/CombatStats |  | 保留 | 在跑 |
 | [BASE.Relations](NATIONS/文明关系.md) | 文明关系 | L2 |  | XWCore: World/Relations |  | 保留 | 在跑 |
 | [BASE.Vision](NATIONS/视野与认知.md) | 视野与认知 | L2 |  | XWCore: Vision/* | Params.csv#Vision | 保留 | 在跑 |
-| [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy | LeaderLines.csv<br>Params.csv#Diplomacy | 保留 | 在跑 |
+| [LAND.Diplomacy](NATIONS/外交.md) | 外交 | L3 |  | XWCore: World/Diplomacy<br>XWCore: World/Pacts | LeaderLines.csv<br>Params.csv#Diplomacy<br>Params.csv#Pacts | 保留 | 在跑 |
 | [LAND.Monsters](NATIONS/怪物.md) | 怪物 | L3 |  | XWCore: World/Monsters | Monsters.csv<br>MonsterDrops.csv<br>Params.csv#Monster<br>Eras.csv | 重做 | 在跑 |
 
-## GODS · 支撑 · 诸神（17）
+## GODS · 支撑 · 诸神（15）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AGENT.Rituals](GODS/仪式献祭.md) | 仪式献祭 | L3 |  | XWCore: World/Rituals | Rituals.csv<br>Params.csv#Ritual | 删除 | 在跑 |
 | [LAND.Landmarks](GODS/神迹.md) | 神迹 | L1 |  | XWCore: World/LandmarkTypes<br>XWCore: World/LandmarkContent | NaturalWonders.csv<br>Params.csv#Landmark | 保留 | 在跑 |
 | [OUTER.Pantheon](GODS/神谱与神的内容.md) | 神谱与神的内容 | L2 |  | XWCore: Entity/GodContent<br>XWCore: World/Pantheon | OracleGods.csv<br>Pathways.csv<br>PantheonRelations.csv | 保留 | 在跑 |
-| [YOG.CivBirth](GODS/文明诞生.md) | 文明诞生 | L3 |  | XWCore: World/CivilizationBirth | Params.csv#CivBirth | 重做 | 在跑 |
+| [YOG.CivBirth](GODS/文明诞生.md) | 文明诞生 | L3 |  | XWCore: World/CivilizationBirth<br>XWCore: World/Camps | Params.csv#CivBirth<br>Params.csv#Camps | 保留 | 在跑 |
 | [YOG.Clamor](GODS/响动.md) | 响动 | L3 |  | XWCore: World/Clamor |  | 重做 | 在跑 |
-| [YOG.DivineState](GODS/神的状态.md) | 神的状态 | L3 | YOG.Gods | XWCore: World/DivineState |  | 重做 | 在跑 |
+| [YOG.DivineState](GODS/神的状态.md) | 神的状态 | L3 | YOG.Gods | XWCore: World/DivineState |  | 保留 | 在跑 |
 | [YOG.Divinity](GODS/神性流动.md) | 神性流动 | L2 |  | XWCore: World/DivinityFlow | Params.csv#DivinityFlow | 保留 | 在跑 |
 | [YOG.DoctrineSites](GODS/教义场所.md) | 教义场所 | L3 | YOG.Religion | XWCore: World/DoctrineSites | Params.csv#Church | 保留 | 在跑 |
-| [YOG.Faith](GODS/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 重做 | 在跑 |
+| [YOG.Faith](GODS/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 在跑 |
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 保留 | 部分 |
 | [YOG.Gods](GODS/神.md) | 神 | L1 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry |  | 保留 | 在跑 |
-| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>Params.csv#Oracle | 重做 | 在跑 |
-| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |
+| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>OracleGods.csv<br>RewardPools.csv<br>Params.csv#Oracle | 保留 | 在跑 |
+| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 保留 | 在跑 |
 | [YOG.Reason](GODS/理性池.md) | 理性池 | L2 |  | XWCore: World/ReasonPool |  | 保留 | 在跑 |
 | [YOG.Religion](GODS/宗教体制.md) | 教会 | L3 |  | XWCore: World/Church | Doctrines.csv<br>DoctrineAffinity.csv<br>AI/DoctrineLeans.csv<br>Params.csv#Church | 保留 | 部分 |
-| [YOG.Wandering](GODS/游荡.md) | 游荡 | L3 | YOG.OuterGods | XWCore: World/Wandering |  | 删除 | 在跑 |
-| [YOG.YogStart](GODS/犹格开局.md) | 犹格开局 | L3 |  | XWCore: World/YogStart | Params.csv#YogStart<br>Protagonist.json | 重做 | 在跑 |
+| [YOG.YogStart](GODS/犹格开局.md) | 犹格开局 | L3 |  | XWCore: World/YogStart | Params.csv#YogStart<br>Protagonist.json | 保留 | 在跑 |
 
 ## DRIVE · 驱动（6）
 

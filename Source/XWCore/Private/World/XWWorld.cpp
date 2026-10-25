@@ -41,7 +41,7 @@
 #include "World/Equipping.h"
 #include "World/Wonders.h"
 #include "World/TradeRoutes.h"
-#include "World/Wandering.h"
+#include "World/Camps.h"
 #include "World/Regime.h"
 #include "World/Offices.h"
 #include "World/Policies.h"
@@ -78,8 +78,6 @@ FXWWorld::FXWWorld()
 	PromotionParams = XWParams::Get<FPromotionParams>();
 	LandmarkParams = XWParams::Get<FLandmarkParams>();
 	LandmarkTrialParams = XWParams::Get<FLandmarkTrialParams>();
-	RitualParams = XWParams::Get<FRitualParams>();   // 玩家介入 D-2a
-	OracleParams = XWParams::Get<FOracleParams>();   // 玩家介入 D-3b
 	DiplomacyParams = XWParams::Get<FDiplomacyParams>();
 	PersonMovementParams = XWParams::Get<FPersonMovementParams>();
 	AIParams = XWParams::Get<FAIParams>();
@@ -1922,12 +1920,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		{
 			for (float& Value : Total.Values) { Value *= FaithParams.YogUnrestYieldMultiplier; }
 		}
-
-		// 祈愿「产出」：全部产出加成（玩家介入 D-2b）
-		if (XWRituals::GetPrayer(*this, City) == EPrayerKind::Yield)
-		{
-			for (float& Value : Total.Values) { Value *= 1.0f + RitualParams.PrayerYieldPercent / 100.0f; }
-		}
 	}
 
 	return Total;
@@ -2140,7 +2132,9 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 	{
 		FGod* Receiver = Gods.Find(Person->MainGod);
 		const bool bToGod = Receiver && !Receiver->bIsPlayerGod && Receiver->IsAlive();
+		const float ReasonBefore = bToGod ? Receiver->Reason : 0.0f;
 		XWReason::ReturnAllReason(*Person, ReasonPool, bToGod ? &Receiver->Reason : nullptr);
+		if (bToGod && Person->Civilization.IsSet() && IsPlayerControlled(Person->Civilization)) { Receiver->ReasonFromYog += Receiver->Reason - ReasonBefore; }   // 扶持别的神（L5c）
 	}
 
 	const FCivilizationHandle Civ = Person->Civilization;
@@ -2287,33 +2281,11 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			return true;
 		};
 
-		// ⭐⭐ XY-9：排队的信徒（2c 起排在夫妻生孩子之后）—— 队首取一个**还有效**的人
+		// 排队的人（2c 起排在夫妻生孩子之后；第一版落地 L5c 起队列在关系网络「排队入城」）：队首取一个还有效的人
 		auto TakeImmigrant = [this, CityHandle](FPersonHandle& Out) -> bool
 		{
-			FCity* Q = Cities.Find(CityHandle);
-			if (!Q) { return false; }
-			const FCivilization* Civ = Entities.FindCivilization(Q->Civilization);
-
-			while (Q->ImmigrantQueue.Num() > 0)
-			{
-				const FPersonHandle Head = Q->ImmigrantQueue[0];
-				Q->ImmigrantQueue.RemoveAt(0);
-
-				FPerson* Person = Entities.FindPerson(Head);
-				// ⚠️ 过期的条目（人没了 / 已入了别的文明 / 他记的已经不是这座城）直接丢
-				if (!Person || Person->Civilization.IsSet() || Person->ImmigrantCity != CityHandle)
-				{
-					continue;
-				}
-				// ⚠️ 这座城的文明已经不信他的神了（易主）—— ⭐ 这种人由游荡那一步的清理放回地图
-				if (!Civ || !Civ->BelievesIn(Person->MainGod)) { continue; }
-
-				Person->ImmigrantCity = FCityHandle();
-				Person->QueueReturnTile = INDEX_NONE;
-				Out = Head;
-				return true;
-			}
-			return false;
+			Out = XWCamps::PopImmigrant(*this, CityHandle);
+			return Out.IsSet();
 		};
 
 		// ⭐ 外部的增长修正 = **安宁度 × 忠诚度**
@@ -2323,10 +2295,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		if (SerenityParams.bEffectsEnabled)
 		{
 			ExternalGrowth *= GetSerenityEffect(XWSerenity::ComputeCityMorale(CityHandle, *this).Level).GrowthMultiplier;   // 民心分档（1e-1）
-		}
-		if (XWRituals::GetPrayer(*this, CityHandle) == EPrayerKind::Growth)   // 祈愿「增长」（D-2b）
-		{
-			ExternalGrowth *= 1.0f + RitualParams.PrayerGrowthPercent / 100.0f;
 		}
 
 		bool bImmigrant = false;
@@ -2412,9 +2380,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⭐ 「世界越吵，外神来得越快」在这里是一条乘法，不是一句设定。
 	XWOuterGods::TickApproach(*this);
 
-	// ⭐⭐ 游荡（XY-6）—— ⚠️ 放在逼近之后、呓语计数**之前**：
-	//    ⭐ 这回合走进圈里，这回合就开始算。
-	XWWandering::TickWandering(*this);
+	// 族群与营地（第一版落地 L5c，取代游荡）：队散了的放回地图、开国者走向城址、信徒与认同够了的人排进入城队列、营地吃饭
+	XWCamps::TickCamps(*this);
 
 	// ⭐⭐ 呓语（XY-5）—— ⚠️ 放在逼近**之后**：
 	//    ⭐ 这一回合刚降临、刚投影的神，当回合就开始发呓语。
@@ -2437,6 +2404,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
 		XWLoyalty::TickYearPressure(*this);  // 倒戈：驻军压服（畏惧在立场算忠诚之前写进去，1e-2c）
 		XWAuthority::TickYear(*this);        // 名分：本国人对王的尊敬或轻蔑（L3a-2；同样在立场算忠诚之前）
+		XWMissionary::TickKinFaith(*this);   // 人传人：同城、同族群里在乎的人的信仰（第一版落地 L5c；立场的年度结算之前）
+		XWDivineState::TickYearSameFront(*this);   // 同一阵线：主信古神的人对犹格文明认同 +（L5c）
 		XWStances::TickYear(*this);          // 立场：信仰、认同、忠诚的漂移
 		XWSerenity::TickYear(*this);         // 民心：设施来源给市民喜悦、民心档对认同的加减（1e-1）
 		XWLoyalty::TickYearJudge(*this);     // 倒戈：邻国吸引、本国照料写进认同，再抵抗、投票、倒戈、散伙（1e-2）
@@ -2455,6 +2424,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWLoyalty::TickYearPacify(*this);   // 攻下的城：怀柔、教化在管的结算（5k）
 		XWRevenue::TickYear(*this);         // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
 		XWMemorials::TickYear(*this);       // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）
+		XWOracles::TickYear(*this);         // 神谕：神的不满回落、满了反噬（第一版落地 L5b）
 	}
 
 	XWCivBirth::TickCivilizationBirth(*this);
@@ -2504,9 +2474,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	// 地上的东西（死者掉的装备等）：有文明的人站上去就捡，传回他文明最近的城（ER-6-11c d）
 	XWEquip::TickPickup(*this);
-	XWRituals::TickGroundLoot(*this);   // 地上的资源堆（D-2a）
-	XWRituals::Tick(*this);             // 献祭（D-2a）
-	XWOracles::Tick(*this);             // 神谕：到期、发牌（D-3b）
+	XWResources::TickGroundLoot(*this);   // 地上的资源堆（D-2a；L5b 从献祭挪来）
+	XWOracles::Tick(*this);               // 神谕：神选、判完成与到期、三选一（第一版落地 L5b）
 
 	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
 	XWTreasure::TickExplore(*this);

@@ -171,10 +171,7 @@ struct FCitySerenity
 	/** 领土里的神迹给的（白阶泉，ER-4-5c） */
 	float FromLandmarks = 0.0f;
 
-	/** 祈愿「安宁」（玩家介入 D-2b） */
-	float FromRituals = 0.0f;
-
-	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromLandmarks + FromRituals; }
+	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromLandmarks; }
 
 	/** 份额：来源合计 ÷ 需要的量（1 = 刚好够；1e-1 起只用来算每年给市民的喜悦） */
 	float GetShare() const { return Required > 0.0f ? GetTotal() / Required : 0.0f; }

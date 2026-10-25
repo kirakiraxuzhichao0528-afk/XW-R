@@ -126,6 +126,7 @@ int32 TickGodStates(FXWWorld& World)
 		if (Read->bIsPlayerGod) { continue; }
 
 		const EGodState Before = Read->State;
+		if (Before == EGodState::Elder) { continue; }   // 一旦变了古神不能倒退（第一版落地 L5c，用户定）
 
 		// ⚠️⚠️ **没有理性也不会陨落**（用户定）。
 		//
@@ -136,7 +137,7 @@ int32 TickGodStates(FXWWorld& World)
 		//   ⚠️ 现在状态机里没有陨落的来源（古神跌回旧日也不会，2026-10-11 用户定）。
 		//      ⏳ 陨落条件等 M6.7「神格更替」再加。
 
-		// 状态只看清醒度（理性 ÷ 神性）：≥ 1.0 是古神，否则旧日；可以反复升降（2026-10-11 用户定：清醒度不分档，跌回旧日没有惩罚）
+		// 状态只看清醒度（理性 ÷ 神性）：≥ 1.0 成为古神并分化特质；第一版落地 L5c 起不再跌回旧日
 		const EGodState After = Read->GetLucidity() >= 1.0f ? EGodState::Elder : EGodState::Outer;
 
 		if (After == Before) { continue; }
@@ -161,6 +162,26 @@ int32 TickGodStates(FXWWorld& World)
 	}
 
 	return Changed;
+}
+
+void TickYearSameFront(FXWWorld& World)
+{
+	// 同一阵线（第一版落地 L5c）：主信古神的人对犹格文明认同每年 +
+	FCivilizationHandle Yog;
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+	for (FCivilizationHandle C : Civs) { if (World.IsPlayerControlled(C)) { Yog = C; break; } }
+	if (!Yog.IsSet()) { return; }
+	const float Amount = World.DiplomacyParams.SameFrontIdentityPerYear;
+	TArray<FPersonHandle> People;
+	World.GetEntities().GetAllPeople(People);   // 注册表序：确定
+	for (FPersonHandle H : People)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		const FGod* G = P ? World.GetGods().Find(P->MainGod) : nullptr;
+		if (!G || G->State != EGodState::Elder || G->bIsPlayerGod || P->Civilization == Yog) { continue; }
+		XWNetwork::Add(World, FNetNode::Of(H), TEXT("Identification"), FNetNode::Of(Yog), Amount, TEXT("SameFront"));
+	}
 }
 
 } // namespace XWDivineState

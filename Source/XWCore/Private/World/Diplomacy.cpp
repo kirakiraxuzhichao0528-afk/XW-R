@@ -15,6 +15,8 @@
 #include "World/WorldEvents.h"
 
 #include "Entity/CityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/GodTypes.h"
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
@@ -148,6 +150,7 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::TradeRoutes:   return XWText::Ptr(TEXT("Enum.EOpinionSource.TradeRoutes"));
 	case EOpinionSource::FaithFriction: return XWText::Ptr(TEXT("Enum.EOpinionSource.FaithFriction"));
 	case EOpinionSource::Covenant: return XWText::Ptr(TEXT("Enum.EOpinionSource.Covenant"));
+	case EOpinionSource::SameFront: return XWText::Ptr(TEXT("Enum.EOpinionSource.SameFront"));
 	default:                            return TEXT("?");
 	}
 }
@@ -182,6 +185,7 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");
 	case EOpinionSource::FaithFriction: return TEXT("FaithFriction");
 	case EOpinionSource::Covenant: return TEXT("Covenant");
+	case EOpinionSource::SameFront: return TEXT("SameFront");
 	default: return TEXT("?");
 	}
 }
@@ -1005,6 +1009,10 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 	Out.Contributions[(int32)EOpinionSource::TradeRoutes] = FMath::Min(Routes * P.OpinionPerTradeRoute, P.OpinionTradeRouteMax);
 	Out.Contributions[(int32)EOpinionSource::FaithFriction] = GetFaithFriction(World, From, Toward) * P.OpinionPerFriction;
 	Out.Contributions[(int32)EOpinionSource::Covenant] = XWModifiers::Apply(World, FModifierTarget::OfCiv(Toward), TEXT("OpinionOfUs"), 0.0f);   // 对方的方略（5i）
+	{
+		const FGod* Mine = World.GetGods().Find(World.FindGodOf(From));   // 同一阵线（L5c）：我主信的神已是古神，对犹格文明
+		Out.Contributions[(int32)EOpinionSource::SameFront] = Mine && Mine->State == EGodState::Elder && World.IsPlayerControlled(Toward) ? P.OpinionSameFront : 0.0f;
+	}
 
 	float Sum = 0.0f;
 	for (float V : Out.Contributions) { Sum += V; }

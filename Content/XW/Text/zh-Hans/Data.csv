@@ -297,9 +297,6 @@ AppeasementKinds.Balm.Ashsalt.Name,灰盐
 AppeasementKinds.Balm.Stillfrost.Name,止息霜
 
 # Rituals.csv
-Rituals.Ritual.BloodFeed.Name,血饲
-Rituals.Ritual.Prayer.Name,祈愿
-Rituals.Ritual.Offering.Name,供奉
 
 # Monsters.csv
 Monsters.Monster.RotWolf.Name,腐鬃狼
@@ -525,16 +522,6 @@ LeaderLines.Reply.Reject.Any.2.Text,随你们的便。
 # ProtagonistAbilities.csv
 
 # Oracles.csv
-Oracles.Oracle.Tutorial.Offering.Name,第一份供品
-Oracles.Oracle.Tutorial.Offering.Words,把你们藏起的结晶交给我。
-Oracles.Oracle.Tutorial.Monster.Name,荒野的血
-Oracles.Oracle.Tutorial.Monster.Words,打倒一只野兽，把它献给我。
-Oracles.Oracle.Restraint.Name,节制
-Oracles.Oracle.Restraint.Words,城里的人太多了，献一个给我。
-Oracles.Oracle.Crusade.Name,讨伐巢母
-Oracles.Oracle.Crusade.Words,去讨伐附近的巢穴，把巢母献给我。
-Oracles.Oracle.Purge.Name,清洗
-Oracles.Oracle.Purge.Words,有人在信着别的神，献一个这样的人给我。
 
 
 # PersonalityQuestions.csv
@@ -998,7 +985,7 @@ ModifierEffects.Attr.Intelligence.Name,智力加值
 ModifierEffects.Attr.Agility.Name,敏捷加值
 ModifierEffects.AdjacencyPct.Name,区域相邻加成
 ModifierEffects.WonderProductionPct.Name,构筑神迹的生产
-ModifierEffects.RitualRewardPct.Name,献祭仪式的回报
+ModifierEffects.OracleRewardPct.Name,神谕的奖励（每 +100% 多抽一次）
 ModifierEffects.TrialRewardPct.Name,神迹闯关的奖励
 ModifierEffects.OfficeEffectPct.Name,二、三级职位给的加成
 ModifierEffects.PolicySlots.Name,国策槽
@@ -1273,7 +1260,6 @@ Edicts.Pressure.Name,施压
 Edicts.Honeytrap.Name,美人计
 Edicts.Hostage.Name,以情为质
 Edicts.Assassinate.Name,刺杀
-Edicts.WorshipYog.Name,祭祀犹格
 Edicts.DeceiveOracle.Name,欺瞒神谕
 ErrandKinds.Preach.Name,传教
 ErrandKinds.Expedition.Name,出征
@@ -1375,6 +1361,65 @@ RelationReason.ReleaseHostage,王放了人质
 RelationReason.OathBroken,背弃了结义之誓
 RelationReason.SwornOath,结为兄弟
 Experiences.LostSoulmate.Name,失去过挚爱
+Oracles.Main.Expand.Name,扩张
+Oracles.Main.Expand.Words,让本国的城到 {Goal} 座。我要更多的人站在我的门前。
+Oracles.Main.Preach.Name,传教
+Oracles.Main.Preach.Words,让「{Target}」信我的人到 {Goal} 个。
+Oracles.Main.Cultivate.Name,栽培
+Oracles.Main.Cultivate.Words,让{Target}再往上走一阶。
+Oracles.Main.Offer.Name,献上
+Oracles.Main.Offer.Words,献给我一件东西，或一个人。
+Oracles.Main.Guard.Name,守护
+Oracles.Main.Guard.Words,守住「{Target}」，{Turns} 回合里别让它落到别人手里。
+Oracles.Main.Strike.Name,打击
+Oracles.Main.Strike.Words,{Target}的信徒在世上走动。杀掉 {Goal} 个。
+Oracles.Main.Diplomacy.Name,结好
+Oracles.Main.Diplomacy.Words,让{Target}对你们的关系值到 {Goal}。
+Oracles.Main.Explore.Name,探索
+Oracles.Main.Explore.Words,去我指给你的那片土地看看。
+Oracles.Main.Seek.Name,寻人
+Oracles.Main.Seek.Words,荒野里有个人在游荡。找到{Target}，把他带回你的都城。
+Oracles.Side.Slaughter.Name,杀戮
+Oracles.Side.Slaughter.Words,杀 {Goal} 个人或怪物。
+Oracles.Side.Transgression.Name,越界
+Oracles.Side.Transgression.Words,走进 {Goal} 个别国的国境。
+Oracles.Side.Worship.Name,被膜拜
+Oracles.Side.Worship.Words,让 {Goal} 个人敬重{Target}。
+Oracles.Side.Dread.Name,恐惧
+Oracles.Side.Dread.Words,让 {Goal} 个人畏惧{Target}。
+Oracles.Side.Destruction.Name,毁灭
+Oracles.Side.Destruction.Words,毁掉 {Goal} 处改良。
+Oracles.Side.Pain.Name,痛苦
+Oracles.Side.Pain.Words,让{Target}倒下，或让他失去亲人。
+Oracles.Side.Lust.Name,色欲
+Oracles.Side.Lust.Words,和人结合，{Goal} 次。
+Oracles.Side.Abandon.Name,抛弃
+Oracles.Side.Abandon.Words,抛下一段关系：离开配偶、和挚友反目，或背弃誓言。
+Oracles.Side.Despair.Name,绝望
+Oracles.Side.Despair.Words,让{Target}失去他在乎的人。
+Oracles.Extra.Yog.Spread.Name,远播
+Oracles.Extra.Yog.Spread.Words,让别国的{Target}再往上走一阶。
+Oracles.Extra.Deep.TideRite.Name,潮祭
+Oracles.Extra.Deep.TideRite.Words,献给我一个人。潮水要血。
+Oracles.Extra.Wind.FarJourney.Name,远行
+Oracles.Extra.Wind.FarJourney.Words,走到很远的地方去，比你们的人到过的都远。
+Oracles.Extra.Ember.Purify.Name,焚净
+Oracles.Extra.Ember.Purify.Words,烧尽{Target}的信徒，{Goal} 个。
+Oracles.Extra.Torpor.Still.Name,静守
+Oracles.Extra.Torpor.Still.Words,{Turns} 回合里什么都别做：不出手，不建造。
+Oracles.Extra.Torpor.Tribute.Name,供奉
+Oracles.Extra.Torpor.Tribute.Words,献上一件像样的贡品。
+Oracles.Extra.Scale.Nest.Name,护巢
+Oracles.Extra.Scale.Nest.Words,护住我的子民，{Turns} 回合里一个都不许死。
+Oracles.Fake.Strike.Name,打击
+Oracles.Fake.Strike.Words,{Target}的信徒碍着我了。杀掉 {Goal} 个。
+Oracles.Adam.Child.Name,护一个孩子
+Oracles.Adam.Child.Words,求你护住{Target}，{Turns} 回合。
+Oracles.Adam.Spare.Name,别献他
+Oracles.Adam.Spare.Words,求你别献{Target}。
+Edicts.Sacrifice.Name,献祭
+Edicts.PursueOracle.Name,办神谕
+ErrandKinds.Oracle.Name,神谕
 RelationKinds.Delegation.Name,代表团
 RelationKinds.Embargo.Name,禁运
 RelationKinds.Claim.Name,宣称
@@ -1405,3 +1450,8 @@ Edicts.Loan.Name,借贷
 Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,拉拢第三国
 Edicts.PressureYield.Name,退让
+Oracles.Extra.Yog.Support.Name,扶持
+Oracles.Extra.Yog.Support.Words,我需要盟友，但不要太多。让{Target}吸收的理性涨到 {Goal}。
+Edicts.Shelter.Name,收留
+RelationKinds.ClanMember.Name,族人
+RelationKinds.Immigrant.Name,排队入城

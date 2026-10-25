@@ -51,6 +51,10 @@
 			"prerequisites": [],
 			"unlocks": [
 				{
+					"type": "Edict",
+					"id": "Shelter"
+				},
+				{
 					"type": "Policy",
 					"id": "Direction.Food"
 				},
@@ -1274,7 +1278,11 @@
 			"unlocks": [
 				{
 					"type": "Edict",
-					"id": "WorshipYog"
+					"id": "Sacrifice"
+				},
+				{
+					"type": "Edict",
+					"id": "PursueOracle"
 				}
 			],
 			"boost": {

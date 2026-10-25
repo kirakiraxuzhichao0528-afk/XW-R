@@ -15,6 +15,7 @@
 #include "World/CityBorders.h"
 #include "World/CityGrowth.h"
 #include "World/CivilizationBirth.h"
+#include "World/Camps.h"
 #include "World/CombatStats.h"
 #include "World/RegimeTypes.h"
 #include "World/Crafting.h"
@@ -60,7 +61,6 @@
 #include "World/Gaze.h"
 #include "World/BuildingPosts.h"
 #include "World/YogStart.h"
-#include "World/Rituals.h"
 #include "World/Oracles.h"
 #include "World/Church.h"
 #include "World/Factions.h"
@@ -179,6 +179,18 @@ namespace
 		V.Field(TEXT("FoodPerCitizen"), P.FoodPerCitizen);
 	}
 
+	void Visit(FCampParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("ClanMin"), P.ClanMin);
+		V.Field(TEXT("ClanMax"), P.ClanMax);
+		V.Field(TEXT("ClanSpacing"), P.ClanSpacing);
+		V.Field(TEXT("FoodPerPerson"), P.FoodPerPerson);
+		V.Field(TEXT("HungerDivinity"), P.HungerDivinity);
+		V.Field(TEXT("JoinIdentity"), P.JoinIdentity);
+		V.Field(TEXT("ShelterIdentity"), P.ShelterIdentity);
+		V.Field(TEXT("ProphetGaze"), P.ProphetGaze);
+	}
+
 	void Visit(FCivBirthParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("bAllowWildlandBirth"), P.bAllowWildlandBirth);
@@ -202,6 +214,7 @@ namespace
 		V.Field(TEXT("SiteWeights.RegionalRadius"), P.SiteWeights.RegionalRadius);
 		V.Field(TEXT("SiteWeights.InnerRadius"), P.SiteWeights.InnerRadius);
 		V.Field(TEXT("FirstTurnHumanCount"), P.FirstTurnHumanCount);
+		V.Field(TEXT("FoundBelievers"), P.FoundBelievers);
 		V.Field(TEXT("ScaleReferenceLand"), P.ScaleReferenceLand);
 		V.Field(TEXT("AdamPathway"), P.AdamPathway);
 		V.Field(TEXT("ShelterAttitude"), P.ShelterAttitude);
@@ -394,19 +407,6 @@ namespace
 		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
 	}
 
-	void Visit(FRitualParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("TurnsPerDivinity"), P.TurnsPerDivinity);
-		V.Field(TEXT("CostPerDivinity"), P.CostPerDivinity);
-		V.Field(TEXT("PrayerBaseTurns"), P.PrayerBaseTurns);
-		V.Field(TEXT("PrayerTurnsPerDivinity"), P.PrayerTurnsPerDivinity);
-		V.Field(TEXT("PrayerYieldPercent"), P.PrayerYieldPercent);
-		V.Field(TEXT("PrayerGrowthPercent"), P.PrayerGrowthPercent);
-		V.Field(TEXT("PrayerSerenity"), P.PrayerSerenity);
-		V.Field(TEXT("LuxuryBonus"), P.LuxuryBonus);
-		V.Field(TEXT("LuxuryMaxPieces"), P.LuxuryMaxPieces);
-	}
-
 	void Visit(FChurchParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("FoundFaith"), P.FoundFaith);
@@ -421,13 +421,47 @@ namespace
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("FirstTurn"), P.FirstTurn);
-		V.Field(TEXT("Gap"), P.Gap);
-		V.Field(TEXT("NeglectPerTurn"), P.NeglectPerTurn);
-		V.Field(TEXT("NestRange"), P.NestRange);
+		V.Field(TEXT("MainGap"), P.MainGap);
+		V.Field(TEXT("SideGapMin"), P.SideGapMin);
+		V.Field(TEXT("SideGapMax"), P.SideGapMax);
+		V.Field(TEXT("ChooseTurns"), P.ChooseTurns);
+		V.Field(TEXT("TierTurns1"), P.TierTurns1);
+		V.Field(TEXT("TierTurns2"), P.TierTurns2);
+		V.Field(TEXT("TierTurns3"), P.TierTurns3);
+		V.Field(TEXT("TierTurns4"), P.TierTurns4);
+		V.Field(TEXT("ChosenGazeMin"), P.ChosenGazeMin);
+		V.Field(TEXT("DualChance"), P.DualChance);
+		V.Field(TEXT("FakeChance"), P.FakeChance);
+		V.Field(TEXT("AdamChance"), P.AdamChance);
+		V.Field(TEXT("RollsCommon"), P.RollsCommon);
+		V.Field(TEXT("RollsMedium"), P.RollsMedium);
+		V.Field(TEXT("RollsHigh"), P.RollsHigh);
+		V.Field(TEXT("RollsPerfect"), P.RollsPerfect);
+		V.Field(TEXT("DivinityPerTier"), P.DivinityPerTier);
+		V.Field(TEXT("ResearchPerTier"), P.ResearchPerTier);
+		V.Field(TEXT("SquadGazePerTier"), P.SquadGazePerTier);
+		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
 		V.Field(TEXT("MaxLevel"), P.MaxLevel);
-		V.Field(TEXT("RestraintDeathsPerLevel"), P.RestraintDeathsPerLevel);
-		V.Field(TEXT("CrusadeRaidersPerLevel"), P.CrusadeRaidersPerLevel);
-		V.Field(TEXT("PurgeConvertsPerLevel"), P.PurgeConvertsPerLevel);
+		V.Field(TEXT("DeathsPerLevel"), P.DeathsPerLevel);
+		V.Field(TEXT("RaidersPerLevel"), P.RaidersPerLevel);
+		V.Field(TEXT("ConvertsPerLevel"), P.ConvertsPerLevel);
+		V.Field(TEXT("BlightPercentPerLevel"), P.BlightPercentPerLevel);
+		V.Field(TEXT("NestRange"), P.NestRange);
+		V.Field(TEXT("DispleasureMainFail"), P.DispleasureMainFail);
+		V.Field(TEXT("DispleasureSideFail"), P.DispleasureSideFail);
+		V.Field(TEXT("DispleasureDeceit"), P.DispleasureDeceit);
+		V.Field(TEXT("DispleasureDecayPerYear"), P.DispleasureDecayPerYear);
+		V.Field(TEXT("DispleasureFull"), P.DispleasureFull);
+		V.Field(TEXT("DeceiveWatchTurns"), P.DeceiveWatchTurns);
+		V.Field(TEXT("DeceiveExposeBase"), P.DeceiveExposeBase);
+		V.Field(TEXT("DeceiveExposePerGazed"), P.DeceiveExposePerGazed);
+		V.Field(TEXT("DeceiveGazeLine"), P.DeceiveGazeLine);
+		V.Field(TEXT("ChosenBattleAid"), P.ChosenBattleAid);
+		V.Field(TEXT("WillingFaith"), P.WillingFaith);
+		V.Field(TEXT("OfferCityFear"), P.OfferCityFear);
+		V.Field(TEXT("OfferBelieverRespect"), P.OfferBelieverRespect);
+		V.Field(TEXT("OfferOtherResentment"), P.OfferOtherResentment);
+		V.Field(TEXT("OfferWillingResentment"), P.OfferWillingResentment);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)
@@ -634,9 +668,10 @@ namespace
 		V.Field(TEXT("LegitimacyFounding"), P.LegitimacyFounding);
 		V.Field(TEXT("LegitimacyKin"), P.LegitimacyKin);
 		V.Field(TEXT("LegitimacyOther"), P.LegitimacyOther);
-		V.Field(TEXT("LegitimacyOracleFulfilled"), P.LegitimacyOracleFulfilled);
-		V.Field(TEXT("LegitimacyOracleExpired"), P.LegitimacyOracleExpired);
+		V.Field(TEXT("LegitimacyOraclePerTier"), P.LegitimacyOraclePerTier);
 		V.Field(TEXT("LegitimacyRitual"), P.LegitimacyRitual);
+		V.Field(TEXT("LegitimacyOmen"), P.LegitimacyOmen);
+		V.Field(TEXT("LegitimacyDeceitExposed"), P.LegitimacyDeceitExposed);
 		V.Field(TEXT("LegitimacyYearStep"), P.LegitimacyYearStep);
 		V.Field(TEXT("AcclaimCost"), P.AcclaimCost);
 		V.Field(TEXT("AcclaimLegitimacy"), P.AcclaimLegitimacy);
@@ -968,6 +1003,8 @@ namespace
 		V.Field(TEXT("OpinionPerTradeRoute"), P.OpinionPerTradeRoute);
 		V.Field(TEXT("OpinionTradeRouteMax"), P.OpinionTradeRouteMax);
 		V.Field(TEXT("OpinionPerFriction"), P.OpinionPerFriction);
+		V.Field(TEXT("OpinionSameFront"), P.OpinionSameFront);
+		V.Field(TEXT("SameFrontIdentityPerYear"), P.SameFrontIdentityPerYear);
 		V.Field(TEXT("OpinionLimit"), P.OpinionLimit);
 		V.Field(TEXT("OpinionFriendlyLine"), P.OpinionFriendlyLine);
 		V.Field(TEXT("OpinionHostileLine"), P.OpinionHostileLine);
@@ -1021,6 +1058,19 @@ namespace
 		V.Field(TEXT("UnrestYears"), P.UnrestYears);
 		V.Field(TEXT("YogUnrestYieldMultiplier"), P.YogUnrestYieldMultiplier);
 		V.Field(TEXT("YogUnrestIdentityPerYear"), P.YogUnrestIdentityPerYear);
+		V.Field(TEXT("PassiveFaithCap"), P.PassiveFaithCap);
+		V.Field(TEXT("WhisperFaithPerTurn"), P.WhisperFaithPerTurn);
+		V.Field(TEXT("WhisperFaithCap"), P.WhisperFaithCap);
+		V.Field(TEXT("KinFaithPerYear"), P.KinFaithPerYear);
+		V.Field(TEXT("KinLoverMultiplier"), P.KinLoverMultiplier);
+		V.Field(TEXT("ClanCare"), P.ClanCare);
+		V.Field(TEXT("OwnFaithShield"), P.OwnFaithShield);
+		V.Field(TEXT("OracleDoneFaith"), P.OracleDoneFaith);
+		V.Field(TEXT("OracleDoneAwe"), P.OracleDoneAwe);
+		V.Field(TEXT("ChosenCityFaith"), P.ChosenCityFaith);
+		V.Field(TEXT("ChosenCityAwe"), P.ChosenCityAwe);
+		V.Field(TEXT("BacklashDread"), P.BacklashDread);
+		V.Field(TEXT("OfferDread"), P.OfferDread);
 	}
 
 	void Visit(FMonsterParams& P, FXWParamVisitor& V)
@@ -1078,6 +1128,7 @@ namespace
 			MakeEntry<FBorderParams>(TEXT("Border")),
 			MakeEntry<FCityGrowthParams>(TEXT("CityGrowth")),
 			MakeEntry<FCivBirthParams>(TEXT("CivBirth")),
+			MakeEntry<FCampParams>(TEXT("Camps")),
 			MakeEntry<FCombatParams>(TEXT("Combat")),
 			MakeEntry<FLoyaltyParams>(TEXT("Loyalty")),
 			MakeEntry<FSerenityParams>(TEXT("Serenity")),
@@ -1123,7 +1174,6 @@ namespace
 			MakeEntry<FPostsParams>(TEXT("Posts")),
 			MakeEntry<FLifeStageParams>(TEXT("LifeStage")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
-			MakeEntry<FRitualParams>(TEXT("Ritual")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
 			MakeEntry<FChurchParams>(TEXT("Church")),
 		};
@@ -1276,6 +1326,7 @@ XW_DEFINE_PARAMS(FVisionParams)
 XW_DEFINE_PARAMS(FBorderParams)
 XW_DEFINE_PARAMS(FCityGrowthParams)
 XW_DEFINE_PARAMS(FCivBirthParams)
+XW_DEFINE_PARAMS(FCampParams)
 XW_DEFINE_PARAMS(FCombatParams)
 XW_DEFINE_PARAMS(FLoyaltyParams)
 XW_DEFINE_PARAMS(FSerenityParams)
@@ -1321,6 +1372,5 @@ XW_DEFINE_PARAMS(FGazeParams)
 XW_DEFINE_PARAMS(FPostsParams)
 XW_DEFINE_PARAMS(FLifeStageParams)
 XW_DEFINE_PARAMS(FYogStartParams)
-XW_DEFINE_PARAMS(FRitualParams)
 XW_DEFINE_PARAMS(FOracleParams)
 XW_DEFINE_PARAMS(FChurchParams)

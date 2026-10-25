@@ -99,7 +99,6 @@ Threshold,MemoriesPerPerson,3,大模型（g6c / 编年史 C3）：每个人留�
 Threshold,DigestEntries,5,大模型（g6c / 编年史 C3）：本国局面后面附编年史里本国当事或全世界都知道的、标了进大事记的最近几条（用户 2026-10-06 定 5）
 Threshold,MemoryMaxChars,40,大模型（g6c / 编年史 C3）：记忆里做了什么、理由、心理活动各截到几个字（用户 2026-10-06 定 40）
 Threshold,MaxStoryRoutes,6,大模型（玩家介入 A-3i）：问剧情选哪条路线时最多列几条（沿跳页展开的每次抉择的组合，按表里的先后）；只有一条路线的剧情不问，当场选
-Threshold,PrayerReserveMultiple,2,王 / 城主（玩家介入 D-2c）：国库神性 ≥ 祈愿全程花费 × 这个倍数才祈愿，不够就血饲（血饲回国库）
 RegimeLean,Polity.Elders.Intelligence,1,王挑政体：长老议事制偏信仰与众议（智力、外倾情感 Fe）
 RegimeLean,Polity.Elders.Fe,1,同上
 RegimeLean,Polity.Abdication.Strength,1,王挑政体：禅让制偏军事与强王（力量、外倾思考 Te）

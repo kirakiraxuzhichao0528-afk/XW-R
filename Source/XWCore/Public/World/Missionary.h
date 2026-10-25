@@ -52,6 +52,30 @@ struct FFaithParams
 	float YogUnrestYieldMultiplier;
 	/** 同上，本城的人对本国认同每年再扣多少（B-b；重做落地 1e-2b 由每回合忠诚度改来） */
 	float YogUnrestIdentityPerYear;
+
+	// --- 第一版落地 L5c：四条路的分量 ---
+
+	/** 被动传播只推到这么多为止（背景压力推不过 50，改信要靠人传人或传教，第一版落地 L5c） */
+	float PassiveFaithCap = 40.0f;
+	/** 呓语：圈里无归属的凡人每回合对这位外神信仰度 +，封顶（不改信、不引人走） */
+	float WhisperFaithPerTurn = 0.5f;
+	float WhisperFaithCap = 30.0f;
+	/** 人传人（每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个）；爱人、配偶再 × `KinLoverMultiplier`；只算同城或同族群 */
+	float KinFaithPerYear = 8.0f;
+	float KinLoverMultiplier = 2.0f;
+	/** 同一族群的人彼此没有更高的在乎度时，按这个算（族群 = 一个家） */
+	float ClanCare = 60.0f;
+	/** 自己的神挡一挡：推别的神的那份 × (1 − 对主信的神的信仰度 ÷ 这个) */
+	float OwnFaithShield = 200.0f;
+	/** 神迹与神谕：本国有人办成这位神的神谕，那座城的人对它信仰度 +、敬畏 + */
+	float OracleDoneFaith = 3.0f;
+	float OracleDoneAwe = 5.0f;
+	/** 神选在城里：每年同城的人对他的神信仰度 +、敬畏 + */
+	float ChosenCityFaith = 2.0f;
+	float ChosenCityAwe = 2.0f;
+	/** 对神的恐惧：神谕反噬落在那座城的人身上 +；目睹献上的同城的人对受献的神 + */
+	float BacklashDread = 10.0f;
+	float OfferDread = 5.0f;
 };
 
 /** 对信仰动荡下令的结果（e-d） */
@@ -138,6 +162,13 @@ namespace XWMissionary
 	 * 到 50 而且最高的就改信（借 Unciv：压力累积，谁压力大谁涨得快）。主流信仰先对所有城取好快照。@return 这回合转了几个人
 	 */
 	XWCORE_API int32 TickPassiveSpread(FXWWorld& World);
+
+	/**
+	 * 人传人（第一版落地 L5c，每年年头、立场的年度结算之前）：每个人对每位神，信仰度 + Σ（同城或同族群里他在乎的、主信这位神的人：
+	 * 在乎度 ÷ 100 × `KinFaithPerYear`；爱人、配偶 × `KinLoverMultiplier`；同族群的在乎度至少 `ClanCare`）；
+	 * 推的是别的神时 ×（1 − 他对主信的神的信仰度 ÷ `OwnFaithShield`）。先算完再一起加（不受先后影响），到 50 而且最高由立场改信。返回转了几个人
+	 */
+	XWCORE_API int32 TickKinFaith(FXWWorld& World);
 
 	/**
 	 * 皈依神启（2026-09-26；1h 从区域项目挪来、改成信仰度累积）：研出「ConvertFaithless」的文明，城里**没有信仰**的人在圣地当专家，

@@ -14,7 +14,6 @@
 #include "World/Kin.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
-#include "World/Rituals.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
@@ -271,19 +270,13 @@ namespace
 		switch ((EChronicleKind)Event.ChronicleKind)
 		{
 		case EChronicleKind::KingChanged: EnsureLegitimacy(World, Event.Person, Event.Civ); break;   // 即位（律令时开国者当王，名分接着他当领头人时的）
-		case EChronicleKind::OracleFulfilled: AddLegitimacy(World, Event.Civ, Pa.LegitimacyOracleFulfilled, TEXT("OracleFulfilled")); break;
-		case EChronicleKind::OracleExpired: AddLegitimacy(World, Event.Civ, Pa.LegitimacyOracleExpired, TEXT("OracleExpired")); break;   // 违背神谕
+		case EChronicleKind::OracleFulfilled: if (Event.Count > 0) { AddLegitimacy(World, Event.Civ, Pa.LegitimacyOraclePerTier * Event.Count, TEXT("OracleFulfilled")); } break;   // Count = 档位（主线；支线 0）
+		case EChronicleKind::OracleExpired: if (Event.Count > 0) { AddLegitimacy(World, Event.Civ, -Pa.LegitimacyOraclePerTier * Event.Count, TEXT("OracleExpired")); } break;   // 违背神谕
 		default: break;
 		}
 	}
 
-	void OnRitual(FXWWorld& World, const FRitualOffering& Offering)
-	{
-		AddLegitimacy(World, Offering.Civ, Params().LegitimacyRitual, TEXT("Ritual"));   // 祭祀本国的神
-	}
-
 	FXWEventListenerRegistrar GListen(&OnEvent, nullptr);
-	FXWRitualListenerRegistrar GRitual(&OnRitual);
 
 	/** 本国活着的人（王除外，注册表序） */
 	void CivPeople(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Except, TArray<FPersonHandle>& Out)

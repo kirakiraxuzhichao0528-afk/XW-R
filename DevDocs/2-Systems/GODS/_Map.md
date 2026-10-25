@@ -6,7 +6,6 @@
 
 ```mermaid
 flowchart LR
-  AGENT_Rituals["仪式献祭<br/>AGENT.Rituals"]
   LAND_Landmarks["神迹<br/>LAND.Landmarks"]
   OUTER_Pantheon["神谱与神的内容<br/>OUTER.Pantheon"]
   YOG_CivBirth["文明诞生<br/>YOG.CivBirth"]
@@ -19,10 +18,7 @@ flowchart LR
     YOG_DivineState["神的状态<br/>YOG.DivineState"]
   end
   YOG_Oracles["神谕<br/>YOG.Oracles"]
-  subgraph G_YOG_OuterGods["外神"]
-    YOG_OuterGods["外神<br/>YOG.OuterGods"]
-    YOG_Wandering["游荡<br/>YOG.Wandering"]
-  end
+  YOG_OuterGods["外神<br/>YOG.OuterGods"]
   YOG_Reason["理性池<br/>YOG.Reason"]
   subgraph G_YOG_Religion["教会"]
     YOG_Religion["教会<br/>YOG.Religion"]
@@ -44,13 +40,5 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class AGENT_Rituals drop
-  class YOG_CivBirth redo
   class YOG_Clamor redo
-  class YOG_DivineState redo
-  class YOG_Faith redo
-  class YOG_Oracles redo
-  class YOG_OuterGods redo
-  class YOG_Wandering drop
-  class YOG_YogStart redo
 ```

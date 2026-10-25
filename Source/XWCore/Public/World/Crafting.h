@@ -8,6 +8,7 @@
 
 class FXWWorld;
 struct FActiveProject;
+struct FItemLocation;
 
 /**
  * ============================================================================
@@ -91,4 +92,10 @@ namespace XWCrafting
 	 * @param OutMade 新装备的句柄
 	 */
 	XWCORE_API bool Settle(FXWWorld& World, FCityHandle City, const FActiveProject& Project, FItemHandle& OutMade);
+
+	/**
+	 * 神谕的奖励（第一版落地 L5b）：不打造，直接从本国已解锁的图纸里抽一件，按「两件这一档安抚物」造出来（加值照打造算、没有铁匠加成，
+	 * 词条照打造抽），凝固的理性从犹格池划两件安抚物的量（守恒）。没有解锁的图纸返回空
+	 */
+	XWCORE_API FItemHandle MakeGift(FXWWorld& World, FCivilizationHandle Civ, EAppeasementTier Tier, const FItemLocation& Where);
 }

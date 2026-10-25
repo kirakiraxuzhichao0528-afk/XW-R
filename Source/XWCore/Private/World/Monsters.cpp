@@ -3,7 +3,6 @@
 #include "World/Monsters.h"
 #include "World/Era.h"
 #include "World/BattleState.h"
-#include "World/Rituals.h"
 #include "World/WorldEvents.h"
 #include "World/Relations.h"
 #include "World/Treasure.h"

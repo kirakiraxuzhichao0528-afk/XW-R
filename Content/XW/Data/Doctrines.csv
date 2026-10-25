@@ -6,5 +6,5 @@
 Id,Effects,Preach,Tier1By,Tier2By,Tier2Max
 Watch,OwnGodGazePct -25 ; Serenity +1 ; YieldPct.Divinity -10 ; PreachPct -50,None,Stance:Dread,Pick,3
 Stargazing,YieldPct.Science +15 ; SkillResearchPoints +1 ; Serenity -1,Leaders,Attr:Intelligence,Intelligence,0
-Return,RitualRewardPct +50 ; Serenity -2 ; OpinionOfUs -10,All,Reading:Despair+Reading:Rage,Reading:Despair+Reading:Rage,0
+Return,OracleRewardPct +50 ; Serenity -2 ; OpinionOfUs -10,All,Reading:Despair+Reading:Rage,Reading:Despair+Reading:Rage,0
 Metamorphosis,PromotionBonusPct +20 ; YieldPct.Divinity +15 ; IdentityPerYear -1 ; OpinionOfUs -10,Leaders,Rank,Promoted,0

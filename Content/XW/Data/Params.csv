@@ -91,7 +91,16 @@ CivBirth,SiteWeights.StrategicResource,2,城址评分：战略资源加分
 CivBirth,SiteWeights.Ice,-3,城址评分：每格冰扣分
 CivBirth,SiteWeights.RegionalRadius,3,城址评分的「区域」半径（3 = 城市工作范围 37 格）
 CivBirth,SiteWeights.InnerRadius,1,城址评分的「内环」半径（1 = 7 格）
-CivBirth,FirstTurnHumanCount,50,亚当只在第一回合投放这么多人（用户 2026-09-20 定）
+CivBirth,FirstTurnHumanCount,150,亚当只在第一回合投放这么多人，按族群投（第一版落地 L5c 由 50 改成 150，用户定乙；× 地图放大倍数）
+Camps,ClanMin,3,族群（第一版落地 L5c）：亚当开局按族群投人，一个族群最少几人
+Camps,ClanMax,12,一个族群最多几人
+Camps,ClanSpacing,4,族群的中心之间至少隔几格
+Camps,FoodPerPerson,2,营地：每人每回合要吃多少食物（族人站的格和周围一圈的食物合起来够就不饿）
+Camps,HungerDivinity,1,营地不够吃：每人每回合掉多少神性（不饿死，最少留 1）
+Camps,JoinIdentity,50,营地里没转过来的人：对哪国认同到这里就排进那国首都的队列
+Camps,ShelterIdentity,20,敕令「收留」：族人对犹格文明认同到这里才来；队里的人认同那国到这里也算那座城收他
+Camps,ProphetGaze,40,先知：开局他的神对他的注视度（让他留在神选的位置上）
+CivBirth,FoundBelievers,3,一位神还没入籍的信徒够这么多（先知在内）才建国（L5c）
 CivBirth,ScaleReferenceLand,5270,地图放大的基准陆地格数（2026-10-07 用户定）：k = 本局陆地格数 ÷ 这个数，只放大不缩小；亚当投放人数 × k、呓语圈半径 × √k（放大到快和别的神的圈重叠为止）。这个数是默认地图 168 × 108 量出来的陆地格数；0 = 不放大
 CivBirth,AdamPathway,Path.Shub,亚当那条占位途径 —— 莎布本体之后再设计（用户定）
 CivBirth,ShelterAttitude,20,占领无信仰之城（重做落地 1e-2c-2，用户定乙）：城里的人对来者的态度 =（对来者那国认同 + 对来者好感）÷ 2 的平均，到这个才接纳；不够就得打下来
@@ -215,7 +224,20 @@ Faith,PassiveWeightMajority,1,被动传播权重：有主流信仰的城（三�
 Faith,PassiveWeightHolySite,2,被动传播权重：有圣地的城
 Faith,PassiveWeightHolyCity,4,被动传播权重：圣城（= 首都）
 Faith,PassiveWeightPerTradeRoute,0.5,被动传播：两城之间每条商路再加多少
-Faith,PassiveFaithPerYear,2,被动传播（本国的城也施压，首都拉回本国神）：每年每点压力给城里不信这位神的人加多少信仰度，按回合摊（一年 4 回合 = 每回合 0.5；L2a-7 由「每回合 1」改成按年写，每年的量不变）
+Faith,PassiveFaithPerYear,0.5,被动传播（本国的城也施压，首都拉回本国神）：每年每点压力给城里不信这位神的人加多少信仰度，按回合摊（第一版落地 L5c 由 2 降到 0.5，用户定：城的压力只当背景）
+Faith,PassiveFaithCap,40,被动传播只推到这么多为止（L5c：背景压力推不过 50，改信靠人传人或传教，Q-100）
+Faith,WhisperFaithPerTurn,0.5,呓语（L5c）：圈里无归属的凡人每回合对这位外神信仰度 +（不改信、不引人走）
+Faith,WhisperFaithCap,30,呓语加的信仰度封顶
+Faith,KinFaithPerYear,8,人传人（L5c，每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个），只算同城或同族群
+Faith,KinLoverMultiplier,2,人传人：爱人（恋人、挚爱）、配偶那一份再 × 这个
+Faith,ClanCare,60,人传人：同一族群的人彼此在乎度不到这个时按这个算（族群 = 一个家）
+Faith,OwnFaithShield,200,人传人：已经主信别的神的，推的那份 ×（1 − 对主信的神的信仰度 ÷ 这个）
+Faith,OracleDoneFaith,3,神谕办成（L5c）：那座城的人对这位神信仰度 +
+Faith,OracleDoneAwe,5,神谕办成：那座城的人对这位神敬畏 +
+Faith,ChosenCityFaith,2,神选在城里：每年同城的人对他的神信仰度 +
+Faith,ChosenCityAwe,2,神选在城里：每年同城的人对他的神敬畏 +
+Faith,BacklashDread,10,神谕反噬落下：那座城的人对那位神恐惧 +
+Faith,OfferDread,5,目睹献上：同城的人对受献的神恐惧 +
 Faith,PassiveIdentityPull,0.5,被动传播的认同牵引：加的信仰度 ×（1 + 这个 × 对那位神所在文明的认同 ÷ 100）（重做落地 1h，5c 改成乘在加的点数上）
 Faith,ConversionFaithPerYear,18,皈依神启：没信仰的圣地专家每年对本国主神的信仰度加多少，按回合摊，到 50 改信（约 3 年；L2a-7 由「每回合 9」改成按年写）
 Faith,UnrestYears,1.5,信仰动荡几年没下令就按迁徙（主流信仰变成别的神之后；按一年几回合换成回合、向上取整，一年 4 回合 = 6 回合；L2a-7 由「3 回合」改成按年写）；犹格文明的城不到期
@@ -283,6 +305,8 @@ Diplomacy,OpinionDelegation,5,关系值现状：对方在我这里有代表团
 Diplomacy,OpinionPerTradeRoute,2,关系值现状：对方通往我城的商路每条
 Diplomacy,OpinionTradeRouteMax,6,关系值现状：商路那一项最多加几
 Diplomacy,OpinionPerFriction,-0.5,关系值现状：我对它的信仰摩擦每 1 点
+Diplomacy,SameFrontIdentityPerYear,2,同一阵线：主信古神的人对犹格文明认同每年 +（L5c）
+Diplomacy,OpinionSameFront,20,关系值现状：同一阵线——我主信的神已是古神，对犹格文明 +（第一版落地 L5c）
 Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
 Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）
 Diplomacy,OpinionHostileLine,-30,关系值档位：到这个数算敌视（只用于显示）
@@ -341,9 +365,10 @@ Authority,HateResentment,0.5,威望：恨 = 仇恨和怨恨 × 它取大
 Authority,LegitimacyFounding,60,名分：开国（之前没人坐过这个位置；律令前的领头人也按它）
 Authority,LegitimacyKin,55,名分：血亲继位（上一位王是近亲）
 Authority,LegitimacyOther,35,名分：别人继位
-Authority,LegitimacyOracleFulfilled,10,名分：神谕办成 +
-Authority,LegitimacyOracleExpired,-10,名分：神谕到期没办（违背神谕）
-Authority,LegitimacyRitual,2,名分：献祭（祭祀本国的神）+
+Authority,LegitimacyOraclePerTier,4,名分：主线神谕办成每一档 +、到期没办每一档 −（第一版落地 L5b）
+Authority,LegitimacyRitual,2,名分：献上给本国的神（祭祀）+
+Authority,LegitimacyOmen,3,名分：凶兆（神罚 = 神谕反噬）−（L5b）
+Authority,LegitimacyDeceitExposed,5,名分：欺瞒神谕败露 −（L5b）
 Authority,LegitimacyYearStep,25,名分：每年名分离 50 每这么多点，本国人对王的尊敬（高于 50）或轻蔑（低于 50）+1
 Authority,AcclaimCost,50,传颂：一次花几点传颂点数（另花内政精力，见 EnergyCosts.csv；L3a-3）
 Authority,AcclaimLegitimacy,5,传颂王：名分 +
@@ -555,23 +580,48 @@ Gaze,BoonLine,40,神注视：被注视过、且现在的注视度 ≥ 这个，�
 Gaze,FaithOnGaze,20,神注视：被注视那一刻，对这位神的信仰度加几（代价：被拉向这位神）
 YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
-Ritual,TurnsPerDivinity,100,献祭：回合数 = 1 + ⌈祭品神性 ÷ 这个⌉（祭品神性按上限算；玩家介入 D-2a，占位）
-Ritual,CostPerDivinity,0.1,献祭：每回合扣国库神性 = 祭品神性 × 这个 × 仪式系数（占位）
-Ritual,PrayerBaseTurns,10,祈愿：城市加成持续 这个 + ⌈祭品神性 ÷ PrayerTurnsPerDivinity⌉ 回合（玩家介入 D-2b，占位）
-Ritual,PrayerTurnsPerDivinity,100,祈愿：祭品神性每多这么多，加成多 1 回合
-Ritual,PrayerYieldPercent,20,祈愿「产出」：这座城全部产出 +百分之几
-Ritual,PrayerGrowthPercent,30,祈愿「增长」：这座城增长 +百分之几
-Ritual,PrayerSerenity,3,祈愿「安宁」：这座城安宁度 +几
-Ritual,LuxuryBonus,0.5,献祭附带奇珍：每份回报系数 +几（血饲加进国库那份、祈愿加持续回合、供奉加国库神性；玩家介入 D-3a，占位）
-Ritual,LuxuryMaxPieces,3,献祭一次最多附带几份奇珍（不能同种）
-Oracle,FirstTurn,10,神谕：第一张最早哪一回合发（玩家介入 D-3b，占位）
-Oracle,Gap,10,神谕：完成或到期后隔几回合发下一张
-Oracle,NeglectPerTurn,0.05,神谕：一个主题每多少回合没抽到，抽它的权重 + 这个（冷落加成）
-Oracle,NestRange,8,神谕「讨伐」：巢穴离本国的城中心几格内才算附近
-Oracle,MaxLevel,3,神谕反噬（玩家介入 D-3c）：背离次数 1 只警告，之后等级 = 背离次数 − 1，封顶这个
-Oracle,RestraintDeathsPerLevel,1,反噬「节制」：每级死几个人
-Oracle,CrusadeRaidersPerLevel,1,反噬「讨伐」：附近每个巢穴每级多刷几只怪去袭击
-Oracle,PurgeConvertsPerLevel,2,反噬「清洗」：每级几个本国神的信徒改信那位异神
+Oracle,FirstTurn,10,神谕：第一条主线最早哪一回合来（第一版落地 L5b，占位）
+Oracle,MainGap,2,神谕：主线一条结束（成、败、到期）后隔几回合来下一条
+Oracle,SideGapMin,4,神谕：支线间隔最短几回合（随机，世界随机流「神谕」）
+Oracle,SideGapMax,20,神谕：支线间隔最长几回合
+Oracle,ChooseTurns,2,神谕：三条摆着几回合；玩家到时候没挑，主线由规则兜底替他挑、支线作罢
+Oracle,TierTurns1,8,神谕期限：一档几回合
+Oracle,TierTurns2,12,神谕期限：二档几回合
+Oracle,TierTurns3,16,神谕期限：三档几回合
+Oracle,TierTurns4,24,神谕期限：四档几回合
+Oracle,ChosenGazeMin,20,神选：这位神对他的注视度最高、且至少这么多
+Oracle,DualChance,10,双神神谕：被两位非死敌的神都注视到神选线的神选，支线有百分之几出双神的
+Oracle,FakeChance,10,支线换成奈亚假神谕的几率（百分数）
+Oracle,AdamChance,15,支线换成亚当请求的几率（百分数，只给主角）
+Oracle,RollsCommon,1,神谕奖励：普通评价抽几次
+Oracle,RollsMedium,1,神谕奖励：中等评价抽几次
+Oracle,RollsHigh,2,神谕奖励：上等评价抽几次
+Oracle,RollsPerfect,3,神谕奖励：完美评价抽几次
+Oracle,DivinityPerTier,50,神谕奖励的神性：档位 × 这个，从这位神身上扣（每年给出去的不超过它一年的恢复量）
+Oracle,ResearchPerTier,0.1,神谕奖励的研究：在研的星推进 档位 × 这个（占花费）
+Oracle,SquadGazePerTier,5,神谕办成：小队的人对这位神的注视度 + 档位 × 这个
+Oracle,FailDivinityPerTier,0.1,主线神谕失败：小队每人掉神性 档位 × 这个（占上限，进伤兵池）
+Oracle,MaxLevel,3,神谕反噬：主线失败 1 次只警告，之后等级 = 失败次数 − 1，封顶这个
+Oracle,DeathsPerLevel,1,反噬（献上类）：每级死几个人
+Oracle,RaidersPerLevel,1,反噬（打击类）：附近每个巢穴每级多刷几只怪去袭击
+Oracle,ConvertsPerLevel,2,反噬（传教类）：每级几个本国的信徒改信对头
+Oracle,BlightPercentPerLevel,15,反噬（其余）：首都食物、生产每级减百分之几，一年
+Oracle,NestRange,8,反噬（打击类）：巢穴离本国的城几格内才算附近
+Oracle,DispleasureMainFail,20,神的不满：主线失败 +
+Oracle,DispleasureSideFail,10,神的不满：支线失败 +（假神谕办成了，被冒充的神也 + 这个）
+Oracle,DispleasureDeceit,40,神的不满：欺瞒败露 +
+Oracle,DispleasureDecayPerYear,10,神的不满：每年 −
+Oracle,DispleasureFull,100,神的不满满这么多：反噬升一级并清零
+Oracle,DeceiveWatchTurns,8,欺瞒神谕「谎报完成」：之后几回合里判败露
+Oracle,DeceiveExposeBase,5,欺瞒神谕：每回合败露几率的基数（百分数）
+Oracle,DeceiveExposePerGazed,0.5,欺瞒神谕：本国每多一个被犹格注视到线的人，败露几率 ×（1 + 这个）
+Oracle,DeceiveGazeLine,20,欺瞒神谕：被犹格注视多少算「被注视的人」
+Oracle,ChosenBattleAid,10,交战中的神选：神每回合从自己身上给他补神性最多这么多
+Oracle,WillingFaith,80,献上：被献的人信这位神至少这么多就心甘情愿（不求情）
+Oracle,OfferCityFear,5,献上一个人：同城的人对王畏惧 +
+Oracle,OfferBelieverRespect,3,献上一个人：信这位神的本国人对王尊敬 +
+Oracle,OfferOtherResentment,5,献上一个人：信别的神的本国人对王怨恨 +
+Oracle,OfferWillingResentment,10,献上心甘情愿的人：在乎他的人对王怨恨 +（不心甘情愿的照关系事件表「献祭」）
 Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）
 Church,AffinityThreshold,30,教义倾向分过这条线才算倾向（5j 用户定）
 Church,SwitchMargin,15,已在派里的人，别的教义的倾向高出这么多才改投（5j 用户定）

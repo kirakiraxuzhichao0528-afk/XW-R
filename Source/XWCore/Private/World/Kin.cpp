@@ -18,14 +18,14 @@ namespace
 	const FName KinPoliticalKind(TEXT("PoliticalMarriage"));
 	const FName KinAdoptiveKind(TEXT("Adoptive"));
 
-	/** 他对谁有这个标签（第一个；排他的种类最多一个） */
+	/** 他对谁有这个标签（第一个；排他的种类最多一个）。亚当跳过：亚当之子的父母只算名分（第一版落地 L5c，亲属卡「亚当之子」） */
 	FPersonHandle KinFirstLabeled(const FXWWorld& World, FPersonHandle Person, FName Kind)
 	{
 		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
 		{
 			for (const FRelationTie& Tie : Book->Ties)
 			{
-				if (Tie.Target.Kind == ENetNodeKind::Person && Tie.HasLabel(Kind)) { return Tie.Target.AsPerson(); }
+				if (Tie.Target.Kind == ENetNodeKind::Person && Tie.HasLabel(Kind) && Tie.Target.AsPerson() != World.Adam) { return Tie.Target.AsPerson(); }
 			}
 		}
 		return FPersonHandle();
@@ -83,11 +83,24 @@ namespace XWKin
 {
 
 FPersonHandle GetFather(const FXWWorld& World, FPersonHandle Person) { return KinFirstLabeled(World, Person, KinFatherKind); }
+
+bool IsAdamChild(const FXWWorld& World, FPersonHandle Person)
+{
+	return World.Adam.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(Person), KinFatherKind, FNetNode::Of(World.Adam));
+}
+
+void SetAdamAsParent(FXWWorld& World, FPersonHandle Child)
+{
+	if (!World.Adam.IsSet() || !Child.IsSet()) { return; }
+	XWNetwork::SetLabel(World, FNetNode::Of(Child), KinFatherKind, FNetNode::Of(World.Adam), true, TEXT("AdamChild"));   // 雌雄同体：父亲、母亲都记亚当
+	XWNetwork::SetLabel(World, FNetNode::Of(Child), KinMotherKind, FNetNode::Of(World.Adam), true, TEXT("AdamChild"));
+}
 FPersonHandle GetMother(const FXWWorld& World, FPersonHandle Person) { return KinFirstLabeled(World, Person, KinMotherKind); }
 
 void GetChildren(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out)
 {
 	Out.Reset();
+	if (Person.IsSet() && Person == World.Adam) { return; }   // 亚当这一层只算名分：他的孩子不算他的子女（L5c）
 	TArray<FNetNode> Subjects;
 	for (FName Kind : { KinFatherKind, KinMotherKind, KinAdoptiveKind })   // 养子女照亲生算（L6）
 	{

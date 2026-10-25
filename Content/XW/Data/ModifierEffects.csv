@@ -82,7 +82,7 @@ DelegationCostPct,Civ,Percent
 OpinionOfUs,Civ,Flat
 OfficeEffectPct,Civ,Percent
 TrialRewardPct,Civ,Percent
-RitualRewardPct,Civ,Percent
+OracleRewardPct,Civ,Percent
 Movement,Person,Flat
 FirstBattleDamagePct,Person,Percent
 DivinityCondense,Person,Flat

@@ -1,11 +1,11 @@
-﻿# 神谕：各神的性格系数（玩家介入 D-3b）。一个神一行（God = 途径 Id），每个主题一栏（栏名是主题的英文 Id），乘进抽牌的权重；表里没有的神按 1。第一版全是 1.0，等用户按各神的性格（信条树信仰一列）调。改完 XW.Data.Reload
-God,Restraint,Crusade,Purge
-Path.Yog,1.0,1.0,1.0
-Path.Slumber,1.0,1.0,1.0
-Path.Yellow,1.0,1.0,1.0
-Path.Deep,1.0,1.0,1.0
-Path.Wind,1.0,1.0,1.0
-Path.Ember,1.0,1.0,1.0
-Path.Torpor,1.0,1.0,1.0
-Path.Scale,1.0,1.0,1.0
-Path.Gaze,1.0,1.0,1.0
+﻿# 神谕：各神偏好哪类主线（第一版落地 L5b，按神谱与神的内容「偏好的神谕」一栏定，占位）。一个神一行（God = 途径 Id），每类一栏（栏名是 Oracles.csv 的 Kind），乘进抽主线的权重；表里没有的神按 1。改完 XW.Data.Reload
+God,Expand,Preach,Cultivate,Offer,Guard,Strike,Diplomacy,Explore,Seek
+Path.Yog,2,1.5,2,0.5,1,0.5,1.5,1,1
+Path.Slumber,1,2,1,1,1,1.5,0.5,1,1
+Path.Yellow,1,2,1,1,1,1.5,1,1,1
+Path.Deep,1,1,1,2,1,1,0.5,1,1
+Path.Wind,1,1,1,1,0.5,1,1,2,1.5
+Path.Ember,1,1,1,1,0.5,2,0.5,1,1
+Path.Torpor,0.5,1,1,2,2,0.5,1,0.5,0.5
+Path.Scale,1,1,1,1,2,1.5,1,1,1
+Path.Gaze,1,1,1,1,1.5,1,1,1,1.5

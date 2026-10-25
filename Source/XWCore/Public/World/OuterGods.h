@@ -253,13 +253,6 @@ struct FOuterGodParams
 	int32 WhisperExtraRings = 3;
 
 	/**
-	 * ⭐⭐ 被呓语影响多少回合会**产生信仰**（用户 2026-09-21 定：**10**）。
-	 *
-	 * > 用户原话：「在被影响 **10 个回合**后，会**产生信仰**」
-	 */
-	int32 WhisperTurnsToFaith = 10;
-
-	/**
 	 * ⭐⭐ 选址的「陆地够多」容差（旧 H-91，2026-09-21 用户定「离已有的神远一点」）。
 	 *
 	 * ```
@@ -437,13 +430,7 @@ namespace XWOuterGods
 	XWCORE_API bool ProjectGod(FGodHandle God, FXWWorld& World);
 
 
-	/**
-	 * ⭐⭐ 一回合的呓语结算（XY-5）：圈里的人 +1 回合，满了就产生信仰。
-	 *
-	 * ⚠️ 只影响**无归属的凡人** —— ⭐ 理由见实现里的注释。
-	 *
-	 * @return 这一回合有几个人**新产生了信仰**
-	 */
+	/** 一回合的呓语（第一版落地 L5c）：圈里无归属的凡人对这位外神信仰度 +，封顶 30，不改信。返回这回合加了几个人 */
 	XWCORE_API int32 TickWhisper(FXWWorld& World);
 
 	/** ⭐ 场上现在有几位准神 —— 三档解锁看它 */

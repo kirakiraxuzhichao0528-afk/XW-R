@@ -454,103 +454,42 @@ int32 ChooseProjectionTile(const FXWWorld& World, FGodHandle Self)
 
 int32 TickWhisper(FXWWorld& World)
 {
-	const FOuterGodParams& Params = World.OuterGodParams;
-	const int32 Needed = FMath::Max(1, Params.WhisperTurnsToFaith);
-
-	// ⭐ 先收齐**在发呓语**的神 —— ⚠️ 每个人都去遍历一遍神谱太浪费。
+	// 第一版落地 L5c：呓语只是背景——圈里无归属的凡人每回合对这位外神信仰度 + `WhisperFaithPerTurn`，封顶 `WhisperFaithCap`（30）；
+	// 不让人改信（封顶在 50 以下）、不引人走。改信靠先知与人传人（文明诞生、立场）
 	struct FWhisperer { FGodHandle Handle; int32 Tile = INDEX_NONE; };
 	TArray<FWhisperer> Whisperers;
-	World.GetGods().ForEachGod(
-		[&Whisperers](FGodHandle Handle, const FGod& God)
-		{
-			// ⚠️ 陨落的神不发呓语 —— ⭐ 它已经不在天上了。
-			if (!God.HasProjection() || !God.IsAlive()) { return; }
-			Whisperers.Add({ Handle, God.ProjectionTile });
-		});
-
+	World.GetGods().ForEachGod([&Whisperers](FGodHandle Handle, const FGod& God)
+	{
+		if (!God.HasProjection() || !God.IsAlive()) { return; }   // 陨落的神不发呓语
+		Whisperers.Add({ Handle, God.ProjectionTile });
+	});
 	if (Whisperers.Num() == 0) { return 0; }
 
 	const int32 Radius = GetWhisperRadius(World);
 	const FHexGrid& Grid = World.GetGrid();
-
-	// ⚠️ 先收句柄再改 —— ⭐ 在 ForEachPerson 里改人是自找麻烦。
+	const FFaithParams& FP = World.FaithParams;
 	TArray<FPersonHandle> Candidates;
-	World.GetEntities().ForEachPerson(
-		[&Candidates](FPersonHandle Handle, const FPerson& Person)
-		{
-			// --- ⚠️⚠️ 只影响**无归属的凡人**，三条筛选各有理由 ---
-			//
-			//   ① 只收凡人：⭐ 亚当（准神）不该被外神呓语拐走，
-			//      ⚠️ 而他是唯一一个会站在地图上的非凡人。
-			//
-			//   ② 只收**没有文明**的：⭐⭐ XY-2 之后途径首先跟着
-			//      **个人信仰**走 —— ⚠️⚠️ 呓语要是能罩到已入文明的人，
-			//      一位神路过就会**静默改掉别人城里那些人的途径**，
-			//      ⭐ 而那既不报错也没有任何提示。
-			//      ⏳ 「已有文明的人被呓语动摇」是**改信**，另一套机制。
-			//
-			//   ③ 只收**还没信仰**的：⭐ 用户定的是「产生信仰」，
-			//      ⚠️ 不是"改信"。已经信了的人不再被计数。
-			if (Person.Rank != ESequenceRank::Mortal || Person.IsMonster()) { return; }   // 怪物没有理性，不听呓语（d4-a）
-			if (Person.Civilization.IsSet()) { return; }
-			if (Person.MainGod.IsSet()) { return; }
-			if (Person.TileIndex == INDEX_NONE) { return; }
-
-			Candidates.Add(Handle);
-		});
-
-	int32 Converted = 0;
-
-	for (FPersonHandle Handle : Candidates)   // ⚠️ 按槽位顺序 —— 确定性
+	World.GetEntities().ForEachPerson([&Candidates](FPersonHandle Handle, const FPerson& Person)
 	{
-		FPerson* Person = World.GetEntities().FindPerson(Handle);
+		// 只影响无归属的凡人（亚当是准神；怪物没有理性；入了文明的人走改信那一套）
+		if (Person.Rank != ESequenceRank::Mortal || Person.IsMonster() || Person.Civilization.IsSet() || Person.TileIndex == INDEX_NONE) { return; }
+		Candidates.Add(Handle);
+	});
+
+	int32 Touched = 0;
+	for (FPersonHandle Handle : Candidates)   // 按槽位顺序 —— 确定性
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person) { continue; }
-
-		// --- ⭐ 他这一回合在谁的圈里 ---
-		//
-		//   ⚠️⚠️ **至多命中一位** —— ⭐ 这不是我挑的，是用户定的
-		//      「两位外神的呓语范围**不能重叠**」直接推出来的。
-		//      ⭐⭐ 所以这里**没有裁决逻辑**：找到就用，不比较。
-		FGodHandle Hit;
-		for (const FWhisperer& W : Whisperers)
-		{
-			if (Grid.GetDistance(W.Tile, Person->TileIndex) <= Radius)
-			{
-				Hit = W.Handle;
-				break;
-			}
-		}
-
-		if (!Hit.IsSet())
-		{
-			// ⭐ 不在任何圈里 —— ⚠️ **不清零、不衰减**（用户定：只增不减）。
-			continue;
-		}
-
-		// ⚠️ 第一次被罩到才记来源；⭐ 之后不再改
-		//    （不重叠保证了不会有第二位来抢，这里只是把它写死）。
-		if (!Person->WhisperSource.IsSet())
-		{
-			Person->WhisperSource = Hit;
-		}
-
-		++Person->WhisperTurns;
-
-		// 心防（重做落地 1e-1）：心气低的人更快被侵蚀
-		if (Person->WhisperTurns < FMath::Max(1, FMath::RoundToInt(Needed * XWSerenity::GetResist(World, Handle)))) { continue; }
-
-		// --- ⭐⭐⭐ 产生信仰 ---
-		XWStances::SetBelief(World, Handle, Person->WhisperSource, TEXT("Whisper"));   // 立场入口（重做落地 1c）
-		++Converted;
-
-		const FGod* God = World.GetGods().Find(Person->MainGod);
-		UE_LOG(LogTemp, Log,
-			TEXT("[XW] %s heard the murmur for %d turns and now believes in %s."),
-			*Person->Name, Person->WhisperTurns,
-			God ? *God->Name : TEXT("an unknown god"));
+		FGodHandle Hit;   // 呓语圈不重叠：至多命中一位
+		for (const FWhisperer& W : Whisperers) { if (Grid.GetDistance(W.Tile, Person->TileIndex) <= Radius) { Hit = W.Handle; break; } }
+		if (!Hit.IsSet()) { continue; }
+		const float Room = FP.WhisperFaithCap - XWStances::GetFaith(World, Handle, Hit);
+		if (Room <= 0.0f) { continue; }
+		XWStances::AddFaith(World, Handle, Hit, FMath::Min(Room, FP.WhisperFaithPerTurn / FMath::Max(KINDA_SMALL_NUMBER, XWSerenity::GetResist(World, Handle))), TEXT("Whisper"));   // 心防：心气低的人加得快
+		++Touched;
 	}
-
-	return Converted;
+	return Touched;
 }
 
 int32 TickApproach(FXWWorld& World)

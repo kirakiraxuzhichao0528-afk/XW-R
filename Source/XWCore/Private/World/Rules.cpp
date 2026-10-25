@@ -196,102 +196,17 @@ namespace
 	 */
 	void DecideSacrifice(const FXWWorld& World, const TArray<FXWCommand>& Actions, FCivilizationHandle CivHandle, TArray<FXWCommand>& Out)
 	{
-		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-		if (!Civ || !Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::Sacrifice; })) { return; }
-		float Budget = XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Divinity);
-		for (const FRitualRun& R : World.Rituals) { if (R.Civ == CivHandle) { Budget -= R.PerTurn * (R.TurnsTotal - R.TurnsDone); } }
-		const float Times = XWAIRules::GetThreshold(TEXT("PrayerReserveMultiple"));
-		auto Total = [&World](const FXWCommand& C)
-		{
-			int32 Turns = 0;
-			float PerTurn = 0.0f;
-			XWRituals::EstimateCost(World, C, Turns, PerTurn);
-			return Turns * PerTurn;
-		};
-		auto IsOwnOrItem = [&World, CivHandle](const FXWCommand& C)
-		{
-			const FPerson* V = World.GetEntities().FindPerson(C.Target);
-			return C.Item.IsSet() || !V || V->Civilization == CivHandle;
-		};
-		// 节制牌：本国有人口超住房的城时，只献那些城里的人
-		bool bAnyOver = false;
-		{
-			TArray<FCityHandle> Cities;
-			World.GetCities().GetCitiesOf(CivHandle, Cities);
-			for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->GetPopulation() > City->Housing) { bAnyOver = true; } }
-		}
-		auto RestraintOk = [&World, bAnyOver](const FXWCommand& C)
-		{
-			if (!bAnyOver || C.Item.IsSet()) { return true; }
-			const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(C.Target));
-			return !City || City->GetPopulation() > City->Housing;
-		};
-		TSet<FPersonHandle> Hosts, Victims;
-		TSet<FItemHandle> Items;
-		auto Used = [&](const FXWCommand& C) { return Hosts.Contains(C.Actor) || (C.Target.IsSet() && Victims.Contains(C.Target)) || (C.Item.IsSet() && Items.Contains(C.Item)); };
-		auto Take = [&](const FXWCommand& C, const FString& Why)
-		{
-			Budget -= Total(C);
-			Hosts.Add(C.Actor);
-			if (C.Target.IsSet()) { Victims.Add(C.Target); }
-			if (C.Item.IsSet()) { Items.Add(C.Item); }
-			Order(Out, C, Why);
-		};
-		// 同一对（主持者、祭品 / 供品）的几条候选里按「祈愿 / 血饲」的偏好挑一条；bRelaxed = 神谕要的，够付全程就行
-		auto Choose = [&](const FXWCommand& First, bool bRelaxed, TFunctionRef<bool(const FXWCommand&)> Allowed, FString& OutWhy) -> const FXWCommand*
-		{
-			const FXWCommand* Blood = nullptr;
-			TArray<const FXWCommand*> Prayers;
-			for (const FXWCommand& D : Actions)
-			{
-				if (D.Verb != ECommandVerb::Sacrifice || D.Actor != First.Actor || D.Target != First.Target || !(D.Item == First.Item) || !Allowed(D)) { continue; }
-				const FRitualDef* Def = XWRituals::Find(D.Id);
-				if (!Def) { continue; }
-				if (Def->Reward == ERitualReward::Prayer) { Prayers.Add(&D); }
-				else if (!Blood) { Blood = &D; }
-			}
-			if (Prayers.Num() > 0)
-			{
-				const float Cost = Total(*Prayers[0]);
-				if (Budget >= Cost * Times || ((!Blood || bRelaxed) && Budget >= Cost))
-				{
-					const bool bUneasy = XWSerenity::ComputeCityMorale(Prayers[0]->TargetCity, World).Level >= ESerenityLevel::Uneasy;   // 民心不安及以下（1e-1）
-					const int32 Want = (int32)(bUneasy ? EPrayerKind::Serenity : EPrayerKind::Yield);
-					const FXWCommand* Pick = Prayers[0];
-					for (const FXWCommand* Pr : Prayers) { if (Pr->Slot == Want) { Pick = Pr; } }
-					OutWhy = XWText::Fmt(TEXT("Rule.Why.PrayerAffordable"), TEXT("Budget"), XWText::Num(Budget), TEXT("Cost"), XWText::Num(Cost), TEXT("Aim"), FText::FromString(bUneasy ? XWText::Str(TEXT("Rule.Why.PrayForSerenity")) : XWText::Str(TEXT("Rule.Why.PrayForYield"))));
-					return Pick;
-				}
-			}
-			if (Blood && Budget >= Total(*Blood))
-			{
-				OutWhy = XWText::Fmt(TEXT("Rule.Why.RitualAffordable"), TEXT("Budget"), XWText::Num(Budget), TEXT("Ritual"), FText::FromString(XWRituals::Find(Blood->Id)->Name), TEXT("Cost"), XWText::Num(Total(*Blood)));
-				return Blood;
-			}
-			return nullptr;
-		};
-
-		// ① 神谕
-		const FOracleDef* Card = XWOracles::GetCard(World, CivHandle);
-		int32 Need = XWOracles::GetStillNeeded(World, CivHandle);
+		// 献上（第一版落地 L5b）：手上的主线神谕要献上时，从候选里献一个（倒下的敌人、怪物先，档 1~2 也可以献库里的东西；不献本国的人）
+		bool bPerson = false;
+		if (!XWOracles::WantsOffer(World, CivHandle, &bPerson)) { return; }
+		const FXWCommand* Pick = nullptr;
 		for (const FXWCommand& C : Actions)
 		{
-			if (Need <= 0) { break; }
-			if (C.Verb != ECommandVerb::Sacrifice || Used(C) || !XWOracles::WouldAdvance(World, CivHandle, C) || !RestraintOk(C)) { continue; }
-			FString Why;
-			const FXWCommand* Pick = Choose(C, /*bRelaxed*/ true, [&World, CivHandle](const FXWCommand& D) { return XWOracles::WouldAdvance(World, CivHandle, D); }, Why);
-			if (!Pick) { continue; }
-			Take(*Pick, XWText::Fmt(TEXT("Rule.Why.ForOracle"), TEXT("Card"), FText::FromString(Card->Name), TEXT("Why"), FText::FromString(Why)));
-			--Need;
+			if (C.Verb != ECommandVerb::Sacrifice) { continue; }
+			if (C.Target.IsSet()) { Pick = &C; break; }
+			if (!bPerson && !Pick) { Pick = &C; }
 		}
-		// ② 照常：只献倒下的别人
-		for (const FXWCommand& C : Actions)
-		{
-			if (C.Verb != ECommandVerb::Sacrifice || Used(C) || IsOwnOrItem(C)) { continue; }
-			FString Why;
-			const FXWCommand* Pick = Choose(C, /*bRelaxed*/ false, [&IsOwnOrItem](const FXWCommand& D) { return !IsOwnOrItem(D); }, Why);
-			if (Pick) { Take(*Pick, Why); }
-		}
+		if (Pick) { Order(Out, *Pick, XWText::Str(TEXT("Rule.Why.ForOracle"))); }
 	}
 
 	/** 研究：每棵空着的树挑分最高的节点。分 = 解锁物分之和 ÷ 实际花费（同分花费低的先，再按候选顺序） */
@@ -1059,7 +974,6 @@ namespace
 			Add(TEXT("UnrestOrders"), [](FGovernorTreeContext& X) { DecideUnrest(X.World, X.Obs, X.City, X.Out); }, TEXT("AITree.Governor.UnrestOrders"));
 			Add(TEXT("TradeRoute"), [](FGovernorTreeContext& X) { DecideTradeRoute(X.World, X.Obs, X.City, X.Rand, X.Out); }, TEXT("AITree.Governor.TradeRoute"));
 			Add(TEXT("Craft"), [](FGovernorTreeContext& X) { DecideCraft(X.World, X.Obs, X.City, X.Civ, X.Out); }, TEXT("AITree.Governor.Craft"));
-			Add(TEXT("Sacrifice"), [](FGovernorTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.City.Civilization, X.Out); }, TEXT("AITree.Governor.Sacrifice"));
 			Add(TEXT("CityAttack"), [](FGovernorTreeContext& X)
 			{
 				if (const FXWCommand* Shot = PickCityAttack(X.World, X.Obs)) { Order(X.Out, *Shot, XWText::Str(TEXT("Rule.Why.CityShoots"))); }
@@ -3025,9 +2939,9 @@ namespace
 		});
 		if (!bAny) { return false; }
 		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
-		// 本国正在献祭的祭品不处决（D-2c）；手上有讨伐神谕时倒下的巢母也不处决，留着献祭（D-3d）
-		const bool bKeepMother = XWOracles::HoldsRequirement(World, P->Civilization, EOracleRequirement::SacrificeNestMother);
-		auto Spare = [&World, P, bKeepMother](FPersonHandle Target) { return XWRituals::IsVictimOfCiv(World, Target, P->Civilization) || (bKeepMother && XWMonsters::IsNestMother(World, Target)); };
+		// 手上的主线神谕要献上时，倒下的人和怪物先不处决，留给王献（第一版落地 L5b）
+		const bool bKeep = XWOracles::WantsOffer(World, P->Civilization);
+		auto Spare = [bKeep](FPersonHandle) { return bKeep; };
 		auto FindExecute = [&Spare](const FPersonObservation& O)
 		{
 			return O.Actions.FindByPredicate([&Spare](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen && !Spare(C.Target); });
@@ -3234,13 +3148,12 @@ namespace
 		};
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("ExpeditionMaxDistance"));
 		const bool bFar = XWAIRules::GetThreshold(TEXT("ExpeditionHuntNestMothers")) > 0.0f;   // 默认关：只迎击城边的怪
-		const bool bCrusade = XWOracles::HoldsRequirement(World, CivHandle, EOracleRequirement::SacrificeNestMother);   // 讨伐神谕：打附近的巢母（D-3d）
 		for (const FMonsterNest& Nest : World.MonsterNests)   // 巢穴格见过的巢母
 		{
 			const FPerson* M = World.GetEntities().FindPerson(Nest.Mother);
-			if (!(bFar || bCrusade) || !M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
+			if (!bFar || !M || !M->IsOnMap() || !M->IsStanding() || !Knowledge->IsExplored(M->TileIndex)) { continue; }
 			const int32 D = NearestCityDist(M->TileIndex);
-			if (D <= (bFar ? Range : World.OracleParams.NestRange)) { Targets.Add({ Nest.Mother, M->TileIndex, D, bFar ? XWText::Str(TEXT("Rule.Why.ClearNest")) : XWText::Str(TEXT("Rule.Why.HuntNestMother")) }); }
+			if (D <= Range) { Targets.Add({ Nest.Mother, M->TileIndex, D, XWText::Str(TEXT("Rule.Why.ClearNest")) }); }
 		}
 		for (const FTreasureSite& Site : World.TreasureSites)   // 本文明揭晓过的古冢、守墓者还活着
 		{
@@ -4262,7 +4175,7 @@ namespace
 				if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->bProtagonist) { continue; }
 				const int32 Steps = XWSpatial::GetDistance(World, P->TileIndex, City->CenterTile, Gather->Distance, Gather->Radius);
 				if (Steps == INDEX_NONE || Steps > Gather->Radius) { continue; }
-				if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWRituals::IsHost(World, H)) { continue; }
+				if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 				if (const FPersonJob* Job = World.PersonJobs.Find(H); Job && (Job->Kind == EPersonJobKind::Rescue || Job->Kind == EPersonJobKind::Garrison)) { continue; }
 				Near.Add({ GetSequenceGarrisonWeight(P->Rank), H });
 			}
@@ -4339,7 +4252,6 @@ namespace
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (Skip.People.Contains(H)) { continue; }   // 大模型管了的人（g2）
-			if (XWRituals::IsHost(World, H)) { continue; }   // 正在主持献祭的人不动（D-2c）
 			if (bPlayer && !PlayerElites.Contains(H))   // 玩家操控的普通人（A-2）：托管了的照工作做（A-7d），其余等玩家
 			{
 				if (World.PersonJobs.Contains(H))
@@ -4601,7 +4513,7 @@ void TickJobErrands(FXWWorld& World)
 	for (const FErrand& E : World.Errands.List)
 	{
 		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
-		if (E.Status == EErrandStatus::Active && Kind && Kind->bWalks) { Ids.Add(E.Id); }
+		if (E.Status == EErrandStatus::Active && Kind && Kind->bWalks && (E.Kind == TEXT("Preach") || E.Kind == TEXT("Expedition"))) { Ids.Add(E.Id); }   // 神谕的小队（L5b）也算要走路的，但没有外派工作：人照常按自己的树走
 	}
 	for (int32 Id : Ids)
 	{
@@ -4685,7 +4597,7 @@ namespace
 		if (Event.Kind != EWorldEventKind::ErrandEnded || Event.Amount >= 0.0f) { return; }
 		const FErrand* E = XWErrands::Find(World, Event.Count);
 		const FErrandKindDef* Kind = E ? XWErrands::FindKind(E->Kind) : nullptr;
-		if (!Kind || !Kind->bWalks) { return; }
+		if (!Kind || !Kind->bWalks || (E->Kind != TEXT("Preach") && E->Kind != TEXT("Expedition"))) { return; }
 		const EPersonJobKind JobKind = E->Kind == TEXT("Preach") ? EPersonJobKind::Preach : EPersonJobKind::Expedition;
 		const FPersonJob* Job = World.PersonJobs.Find(E->Leader);
 		if (Job && Job->Kind == JobKind) { World.PersonJobs.Remove(E->Leader); }

@@ -25,7 +25,7 @@ flowchart LR
   UI_NewGameWizard["开局向导<br/>UI.NewGameWizard"]
   UI_NoticeCard["布告<br/>UI.NoticeCard"]
   UI_NotifyBar["通知栏<br/>UI.NotifyBar"]
-  UI_OraclePanel["献祭与神谕面板<br/>UI.OraclePanel"]
+  UI_OraclePanel["神谕面板<br/>UI.OraclePanel"]
   UI_PersonPanel["人物面板<br/>UI.PersonPanel"]
   UI_PolicyPanel["政令面板<br/>UI.PolicyPanel"]
   UI_PromotePanel["晋升弹窗<br/>UI.PromotePanel"]

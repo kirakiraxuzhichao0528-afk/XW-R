@@ -112,7 +112,7 @@ enum class ECommandVerb : uint8
 	Dequeue,         // 撤下：City · Slot（队列第几项，从 0 数；不写 = 队首）；进度存起来，以后再排同一项接着造（城的指令，玩家介入 A-8a；只有玩家下）
 	Starve,          // 饿肚子选谁死：City · Target（城里的人，不能是王）（城的指令，玩家介入 B-d；只有玩家下）
 	PutOff,          // 先不管：Id（事件的 PutOffKey）——这件事从挡回合降成提醒（文明的指令，玩家介入 B-d；只有玩家下）
-	Sacrifice,       // 献祭：Target（祭品）或 Item（供品，D-3a）· Id（仪式，`Rituals.csv`）· Ids（附带的奇珍，最多 3 份不同种）；祈愿另要 TargetCity（本国的城）· Slot（0 产出 / 1 增长 / 2 安宁）；Actor = 主持者，City = 他的出发城（玩家介入 D-2a / D-2b）。城的那一类：王或城主下（D-2c，`XWRituals::GetOrderer`）
+	Sacrifice,       // 献上（献祭）：Target（本国有圣堂区的城里的人，或倒下的敌人、怪物，本国的人在旁边）或 Item（首都库里的安抚物、装备）· Id（献给哪位神：途径 Id，空 = 本国的神）· bFlag（求情驳回了，不再求情）；当场完成（文明的指令，王下；第一版落地 L5b，`XWOracles::Offer`）
 	SetRegime,       // 换体制：Id（政体或宗教体制，`Regimes.csv`）；不收费，换完冷却、这一种体制的加成停掉（文明的指令，第 5 步 5b；只有玩家下，AI 由系统自动换）
 	WorkTile,        // 耕这一格：Tile（城里的人；那一格有人在耕就两人对调，他原来闲着则那人当场重新自动派地）（个人的指令，玩家介入 E-7e；只有玩家下）
 	AnswerBargain,   // 答复条件：Target（开条件的人）· bFlag（true = 答应：付出或记下条件、照原指令执行；false = 不答应，按拒绝算）（文明的指令，重做落地 1e-3b；只有玩家下）
@@ -134,6 +134,7 @@ enum class ECommandVerb : uint8
 	EnactPolicy,     // 立国策：Id（`Policies.csv`）；规则兜底、大模型当场立，主角下的分阶段推（文明的指令，王下；L3d-2）
 	RevokePolicy,    // 撤国策：Id（立满最短年限；在推的就是不推了）（文明的指令，王下；L3d-2）
 	NameHeir,        // 立储：Target（本国成年人；一国一位）（文明的指令，王下；派系联名上书的要求，L3d-5）
+	ChooseOracle,    // 领受神谕：Slot（摆着的三条里第几条，从 0 数；−1 = 支线都不接，主线不能不接）（文明的指令，王下；第一版落地 L5b）
 
 	Num
 };

@@ -138,19 +138,6 @@ struct FCity
 	/** 在这座城里工作的人 */
 	TArray<FPersonHandle> Citizens;
 
-	/**
-	 * ⭐⭐ 排队等着入城的信徒（XY-9，2026-09-21）—— ⭐ **到达顺序即队列顺序**。
-	 *
-	 * > 用户：「信仰该神的角色，如果视野里出现这个城，就会前往这个城境内，
-	 * >   会比直接从亚当那里的角色池里拉人**优先**排进下一个该文明增长的人口……
-	 * >   有多个角色信仰这个神的话，**按到这个城的优先排队**」
-	 *
-	 * ⭐ 用户定：**进了队就从地图上消失**，等入城 —— ⚠️ 所以队里的人不占格，
-	 *    城境永远不会被排队的人站满。
-	 *
-	 * ⚠️⚠️ 入城是**转移**不是出生：⭐ 不造人、不从理性池划容量、不耗出生池。
-	 */
-	TArray<FPersonHandle> ImmigrantQueue;
 
 
 	/**
@@ -202,10 +189,6 @@ struct FCity
 
 	/** 存粮见底、要饿死一个人（玩家介入 B-d）：AI 的城当场挑人；犹格的城留着，等玩家选谁（挡回合的「饿肚子」） */
 	bool bStarving = false;
-
-	/** 祈愿的城市加成（玩家介入 D-2b）：种类（0 产出 · 1 增长 · 2 安宁，INDEX_NONE = 没有）、到哪一回合（含）。新的盖掉旧的 */
-	int32 PrayerKind = INDEX_NONE;
-	int32 PrayerUntil = INDEX_NONE;
 
 	/**
 	 * 挂着的区域项目（2026-09-26，ER-6-6）—— 不花生产力、不进生产队列，每个区域同时一个。
@@ -271,7 +254,6 @@ struct FCity
 		Ar << City.FoundedTurn;
 		Ar << City.OwnedTiles;
 		Ar << City.Citizens;
-		Ar << City.ImmigrantQueue;   // ⚠️ XY-9 —— SaveStateVersion 11 → 12
 		XWArchive::SerializeSorted(Ar, City.WorkAssignments);
 		Ar << City.FoodStockpile;
 		Ar << City.Housing;
@@ -291,8 +273,6 @@ struct FCity
 		Ar << City.CapturedFrom;
 		Ar << City.ShelvedProduction;      // 玩家介入 A-8a —— SaveStateVersion 78 → 79
 		Ar << City.bStarving;              // 玩家介入 B-d —— SaveStateVersion 82 → 83
-		Ar << City.PrayerKind;             // 玩家介入 D-2b —— 91 → 92
-		Ar << City.PrayerUntil;
 		Ar << City.SiegeStartTurn << City.SiegeAttacker;   // 补完 C3c —— 134 → 135
 		return Ar;
 	}

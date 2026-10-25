@@ -186,6 +186,9 @@ struct FCivBirthParams
 
 	/** 接纳后入籍，对新国的认同至少这么多 */
 	float ShelterIdentity;
+
+	/** 一位神还没入籍的信徒够这么多（先知在内）才建国（第一版落地 L5c） */
+	int32 FoundBelievers = 3;
 };
 
 
@@ -342,7 +345,7 @@ namespace XWCivBirth
 	 * ② 某位神没文明、也没开国者 → 从他的信徒里按槽位序取第一个当开国者，选城址
 	 * ```
 	 *
-	 * ⚠️ 开国者**走过去**是在游荡那一步做的（`XWWandering`），这里只管「指定」与「建成」。
+	 * ⚠️ 开国者**走过去**是在营地那一步做的（`XWCamps::TickCamps`，L5c 取代游荡），这里只管「指定」与「建成」。
 	 *
 	 * @return 这一回合诞生了几个文明
 	 */

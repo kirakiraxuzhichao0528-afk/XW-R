@@ -42,8 +42,8 @@ enum class EXWRandom : uint8
 	Monsters,
 	/** 探索：挖宝、神迹闯关 */
 	Exploration,
-	/** 无归属的人游荡 */
-	Wandering,
+	// 保留：已退役（原「无归属的人游荡」，第一版落地 L5c 换成族群与营地）。理由同 RetiredSerenity
+	RetiredWandering,
 	// 保留：已退役（原「安宁度：失控者」，失控者在补完 C0c 删了）。随机流按下标播种（`XWRandom::Seed`），删掉这一格会让后面的流全部换种子
 	RetiredSerenity,
 	/** 商路 */
@@ -70,6 +70,8 @@ enum class EXWRandom : uint8
 	StarDraw,
 	/** 灾害：洪水、旱灾、瘟疫的判定与传（第一版落地 L7c） */
 	Disaster,
+	/** 神谕：支线间隔、三条的抽取、反噬挑人、欺瞒的败露（第一版落地 L5b） */
+	Oracle,
 	Num
 };
 

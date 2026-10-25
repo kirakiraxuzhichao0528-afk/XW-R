@@ -4,7 +4,7 @@ King,Research,SetResearch,选下一个要研究的星位节点,HasCandidates
 King,Diplomacy,Guard | LiftGuard | FormalWar | SurpriseWar | HolyWar | ProposePeace | AcceptPeace | RejectPeace | SendDelegation | ProposeDeal | AnswerDeal,和别的文明怎么相处：戒备、宣战、议和、派代表团、交易,DiplomacyEventOrPeriodic
 King,Methods,ChooseMethod,治国方略与教义选哪一条：每一组（同种类、同时代）选一条，选过的到下一个时代才能改；本神教义是本国主神的那棵（分产出、城市、信仰三个方向）,HasCandidates
 King,Directions,SetDirection,选本国的方针：一直生效到改为止，城主、市民、派人出去的规则都会照它偏（多选几条时效果叠加，最多 2 条，多选了只取前 2 条）；都不选 = 保持现在的方针。要换方向就选新的那几条（想留的也要再选上）,Periodic
-King,Sacrifice,Sacrifice,用国库神性献祭倒下的敌人、失控者、怪物或无归属的人（只献给本国的神）：血饲 = 理性归神，神性三成给神、七成回国库（回的比花的多）；祈愿 = 理性神性全归神，给本国一座城一段时间的加成（产出 / 增长 / 安宁）。每个祭品只选一条；都不选 = 这回合不献（倒下的敌人照旧会被处决）。标「合神谕」的做完能推进本国手上的神谕（完成有奖励，到期没完成会反噬）；你管的是没有本国出发城的人,HasCandidates
+King,Sacrifice,Sacrifice,献上（当场完成，第一版落地 L5b）：把倒下的敌人、怪物（本国的人站在旁边）或首都库里的安抚物、装备献给本国的神，理性全额进那位神；本国手上的主线神谕要献上时才献，能推进它的写在候选里,HasCandidates
 Governor,Production,EnqueueDistrict | EnqueueBuilding | EnqueueWonder | EnqueueRepair,生产队列排什么（可以一次排好几项）,QueueEmptyOrCityEvent
 Governor,Purchase,Purchase,用金币或信仰买什么,Never
 Governor,Projects,StartProject | StopProject,区域项目挂什么、停什么（打造装备另算，见「打造」）,EveryFewTurns
@@ -12,7 +12,6 @@ Governor,BuyTile,BuyTile,花金币买哪一块地,Never
 Governor,TradeRoute,OpenTradeRoute,和哪座城开商路,EveryFewTurns
 Governor,Craft,StartProject,打造什么装备（打造项目）,EveryFewTurns
 Governor,Unrest,Purge | Migrate,城里的主流信仰变成了别国的神：杀光 = 把信那位神的人全部处死，城还是本国的；迁徙 = 非凡者迁走、城交给那位神的文明。拖着不下令，满期限按迁徙,HasCandidates
-Governor,Sacrifice,Sacrifice,用国库神性献祭倒下的敌人、失控者、怪物或无归属的人（只献给本国的神）：血饲 = 理性归神，神性三成给神、七成回国库（回的比花的多）；祈愿 = 理性神性全归神，给本国一座城一段时间的加成（产出 / 增长 / 安宁）。每个祭品只选一条；都不选 = 这回合不献（倒下的敌人照旧会被处决）。标「合神谕」的做完能推进本国手上的神谕（完成有奖励，到期没完成会反噬）；你管的是从这座城出发的人,HasCandidates
 Battle,Tactics,Attack | Move | EnterCity,这一仗本国在场的人怎么打：姿态选 1 个；可以另选 1 个集火目标（大家能打到他就先打他）；只选集火目标 = 照规则打、先打他。战场没变就一直照这个打,BattleChanged
 Person,StoryChoice,ChooseStory,你经历了下面这段事：从列出的路线里选一条（每条是这段事里每次抉择的选择，从头到尾连起来）；都不选 = 走第一条,HasStory
 Dispatch,NextJob,LeaveCity | Promote,你闲下来了，接下来做什么：从下面选一件（具体去哪、做什么）；选「留在城里」就到下次问你之前不派你出去；都不选 = 交给规则安排,Idle

@@ -54,13 +54,6 @@
      {"Type": "Action", "Leaf": "Craft"}
     ]
    },
-   {
-    "Type": "Decision",
-    "Decision": "Sacrifice",
-    "Children": [
-     {"Type": "Action", "Leaf": "Sacrifice"}
-    ]
-   },
    {"Type": "Action", "Leaf": "CityAttack"}
   ]
  }

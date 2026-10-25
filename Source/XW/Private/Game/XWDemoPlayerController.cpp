@@ -3023,9 +3023,7 @@ void AXWDemoPlayerController::OnOracleLuxury(FName Id)
 	if (OracleSel.Luxuries.Contains(Id)) { OracleSel.Luxuries.Remove(Id); }
 	else
 	{
-		const AXWDemoGameMode* Mode = GetDemoMode();
-		const int32 Max = Mode && Mode->GetSimWorld() ? Mode->GetSimWorld()->RitualParams.LuxuryMaxPieces : 3;
-		if (OracleSel.Luxuries.Num() < Max) { OracleSel.Luxuries.Add(Id); }
+		OracleSel.Luxuries.Add(Id);   // 献祭附带奇珍 L5b 删了，面板不再列奇珍
 	}
 	RefreshOraclePanel(true);
 }

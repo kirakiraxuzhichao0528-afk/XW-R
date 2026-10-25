@@ -155,9 +155,9 @@ Demo.Researching,研究中：{Node}
 Demo.RewindNoGame,進行中のゲームがない
 Demo.RitualWhat,{Ritual}：{Victim}
 Demo.SacrificeKing,王が死んでも通常どおり継承される。
-Demo.SacrificeOwn,自国の「{Name}」を儀式供犠で捧げる？その人は死ぬ。今は強行しても罰はない。
+Demo.SacrificeOwn,自国の「{Name}」を捧げますか？その者は死にます。
 Demo.SacrificeOwnOk,捧げる
-Demo.SacrificeOwnTitle,自国の人を儀式供犠で捧げる？
+Demo.SacrificeOwnTitle,自国の者を捧げますか？
 Demo.SacrificeProtagonist,主人公は死んでも門より帰還する。
 Demo.SaveBeforeStart,首都を選び、アダムに最初の一人を産ませてからセーブする
 Demo.SaveWhileThinking,モデル思考中。あとでセーブする

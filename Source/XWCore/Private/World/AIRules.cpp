@@ -32,7 +32,7 @@ namespace
 		TEXT("ExpeditionSizeTier1"), TEXT("ExpeditionSizeTier2"), TEXT("ExpeditionSizeTier3"), TEXT("EnemyGroupRange"),
 		TEXT("MaxRescuers"), TEXT("RescueMaxDistance"),
 		TEXT("MaxExpeditions"), TEXT("ExpeditionMaxDistance"), TEXT("CityMonsterRange"), TEXT("ExpeditionMaxTurns"), TEXT("ExpeditionGatherDistance"), TEXT("ExpeditionHuntNestMothers"),
-		TEXT("ThoughtMaxChars"), TEXT("CandidateTileCap"), TEXT("MaxDirections"), TEXT("ElitesPerCity"), TEXT("EliteCandidatesPerKind"), TEXT("MemoriesPerPerson"), TEXT("DigestEntries"), TEXT("MemoryMaxChars"), TEXT("MaxStoryRoutes"), TEXT("PrayerReserveMultiple") };
+		TEXT("ThoughtMaxChars"), TEXT("CandidateTileCap"), TEXT("MaxDirections"), TEXT("ElitesPerCity"), TEXT("EliteCandidatesPerKind"), TEXT("MemoriesPerPerson"), TEXT("DigestEntries"), TEXT("MemoryMaxChars"), TEXT("MaxStoryRoutes") };
 
 	void Load(TArray<FString>& OutErrors)
 	{

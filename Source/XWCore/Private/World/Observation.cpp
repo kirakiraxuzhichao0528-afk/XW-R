@@ -212,11 +212,11 @@ namespace
 
 		int32 Distance(int32 A, int32 B) const { return World.GetGrid().GetDistance(A, B); }
 
-		/** 献祭（玩家介入 D-2c）：这个下令范围里的候选（Decider = 出发城；空 = 王管的人） */
+		/** 献上（第一版落地 L5b）：王的候选，倒下的敌人与怪物、首都库里的东西（Decider 不空 = 城主，城主不献） */
 		void ListSacrifice(FCivilizationHandle Civ, FCityHandle Decider)
 		{
 			TArray<FXWCommand> Candidates;
-			XWRituals::GatherCandidates(World, Civ, Decider, Issuer, Candidates);
+			if (!Decider.IsSet()) { XWOracles::GatherOfferCandidates(World, Civ, Candidates); }
 			if (Candidates.Num() == 0) { return; }
 			FTry T;
 			for (const FXWCommand& C : Candidates) { Try(C, T); }
@@ -1650,44 +1650,16 @@ namespace
 		return Name.IsEmpty() ? Id.ToString() : FString::Printf(TEXT("%s（%s）"), *Name, *Id.ToString());
 	}
 
-	/** 献祭（D-2c）：谁主持、献谁、哪种仪式、花多少、得什么 */
+	/** 献上（第一版落地 L5b）：献谁 / 献什么，当场完成，理性全额归神 */
 	FString DescribeSacrifice(const FXWWorld& World, const FXWCommand& C)
 	{
-		const FRitualDef* Def = XWRituals::Find(C.Id);
 		FString VictimText = PersonName(World, C.Target);
-		const FItemInstance* Item = World.Items.Find(C.Item);
-		if (Item)   // 供奉（D-3a）
+		if (const FItemInstance* Item = World.Items.Find(C.Item))
 		{
 			const FItemDef* ItemDef = XWItems::FindDef(Item->DefId);
 			VictimText = ItemDef ? ItemDef->DisplayName : Item->DefId.ToString();
-			if (ItemDef && ItemDef->Category == XWItems::GetAppeasementCategory()) { VictimText += FString::Printf(TEXT("（%s）"), GetAppeasementTierName((EAppeasementTier)Item->Tier)); }
 		}
-		else if (const FPerson* V = World.GetEntities().FindPerson(C.Target), *HostP = World.GetEntities().FindPerson(C.Actor.IsSet() ? C.Actor : C.Issuer);
-			V && HostP && V->Civilization.IsSet() && V->Civilization == HostP->Civilization)
-		{
-			VictimText = TEXT("本国的 ") + VictimText;
-		}
-		FString S = FString::Printf(TEXT("献祭 由 %s 主持，献 %s，%s"), *PersonName(World, C.Actor.IsSet() ? C.Actor : C.Issuer), *VictimText, Def ? *Def->Name : *C.Id.ToString());
-		if (const FPerson* HostP = World.GetEntities().FindPerson(C.Actor.IsSet() ? C.Actor : C.Issuer); HostP && XWOracles::WouldAdvance(World, HostP->Civilization, C)) { S += TEXT("（合神谕）"); }   // D-3d
-		int32 Turns = 0;
-		float PerTurn = 0.0f;
-		if (XWRituals::EstimateCost(World, C, Turns, PerTurn))
-		{
-			S += FString::Printf(TEXT("（%d 回合，国库神性共 %.0f）"), Turns, Turns * PerTurn);
-		}
-		if (Def && Def->Reward == ERitualReward::Prayer)
-		{
-			S += FString::Printf(TEXT(" → %s 加成「%s」"), *CityName(World, C.TargetCity), GetPrayerKindName((EPrayerKind)FMath::Clamp(C.Slot, 0, (int32)EPrayerKind::Num - 1)));
-		}
-		else if (Def && Item)
-		{
-			S += FString::Printf(TEXT(" → 理性 %.0f 归神，国库神性得 %.0f"), Item->StoredReason, Item->StoredReason * Def->RewardCoefficient);
-		}
-		else if (Def)
-		{
-			S += FString::Printf(TEXT(" → 国库神性回 %.0f"), XWRituals::GetVictimDivinity(World, C.Target) * (1.0f - Def->GodDivinityShare) * Def->RewardCoefficient);
-		}
-		return S;
+		return FString::Printf(TEXT("献上 %s（当场完成，理性归神）"), *VictimText);
 	}
 
 	FString Describe(const FXWWorld& World, const FXWCommand& C)

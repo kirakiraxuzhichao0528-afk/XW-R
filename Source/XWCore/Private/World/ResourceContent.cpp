@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Core/XWText.h"
 #include "World/XWWorld.h"
+#include "Entity/EntityRegistry.h"
 
 const TCHAR* GetResourceClassName(EResourceClass Class)
 {
@@ -220,6 +221,33 @@ void AddGroundLoot(FXWWorld& World, int32 Tile, FName Resource, int32 Count)
 	const int32 I = Pile->Resources.Find(Resource);
 	if (I == INDEX_NONE) { Pile->Resources.Add(Resource); Pile->Counts.Add(Count); }
 	else { Pile->Counts[I] += Count; }
+}
+
+void TickGroundLoot(FXWWorld& World)
+{
+	for (int32 I = World.GroundLoot.Num() - 1; I >= 0; --I)
+	{
+		const FGroundLoot& Pile = World.GroundLoot[I];
+		FCivilization* Civ = nullptr;
+		FString Finder;
+		for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Pile.Tile))   // 谁先站上去归谁（同一格按占格顺序）
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || !P->IsStanding()) { continue; }
+			Civ = World.GetEntities().FindCivilization(P->Civilization);
+			if (Civ) { Finder = P->Name; break; }
+		}
+		if (!Civ) { continue; }
+		FString Got;
+		for (int32 R = 0; R < Pile.Resources.Num(); ++R)
+		{
+			Civ->ResourceStockpile.FindOrAdd(Pile.Resources[R]) += (float)Pile.Counts[R];
+			const FResourceDefinition* Def = Find(Pile.Resources[R]);
+			Got += FString::Printf(TEXT("%s%s %d"), Got.IsEmpty() ? TEXT("") : *XWText::Str(TEXT("Common.ListSep")), Def ? *Def->DisplayName : *Pile.Resources[R].ToString(), Pile.Counts[R]);
+		}
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s at tile %d picked up %s for %s"), *Finder, Pile.Tile, *Got, *Civ->Name);
+		World.GroundLoot.RemoveAt(I);
+	}
 }
 
 } // namespace XWResources

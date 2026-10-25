@@ -4,164 +4,331 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
-#include "World/Rituals.h"
+#include "World/Network.h"
 
 class FXWWorld;
+struct FXWCommand;
+struct FCommandResult;
 
 /**
- * 神谕（玩家介入 D-3b）：神主动下给自己文明的任务，像《苏丹的游戏》的苏丹牌。
- * 每个文明手上最多一张，不能拒绝，只能完成或到期；完成靠献祭（`XWRituals` 完成时对照）。
- * 牌在 `Content/XW/Data/Oracles.csv`，神的性格系数在 `OracleGods.csv`，节奏在 `Params.csv` 的 Oracle 段。
- * 设计见 `docs/基地/3-计划/玩法流程.md` 第 14 章「神谕」；规则见规格 04「神谕」
+ * ============================================================================
+ * 神谕（第一版落地 L5b 重写，卡 `DevDocs/2-Systems/GODS/神谕.md`）
+ * ============================================================================
+ *
+ * 神给接的人下任务（苏丹牌 + 六道轮回）。三种接的人（「座」`FOracleSeat`）：
+ *   · 犹格 → 主角（犹格文明的王）；别的神 → 主信它的文明（王替教会挑）；任何神 → 它的神选（个人，只有支线）
+ * 每次来三条、挑一条：主线必须挑（玩家几回合不挑就由规则兜底替他挑），支线可以都不接。
+ * 一条神谕 = 一个模板（`Oracles.csv`）+ 现填的参数（目标、要做到多少、档位、期限）。完成按局面判（读已有的状态，`C0-12`），
+ * 不再靠献祭。办成按评价（差事骨架：剩余期限、小队没人倒下、没败露）抽奖；主线失败反噬，支线失败只加「神的不满」。
+ *
+ * 献上（`Offer`，指令「献祭」）也在这里：把人或东西献给一位神，当场完成；理性全额进那位神，神性消散。
+ * 仪式献祭（几回合的主持、祈愿、血饲）2026-10-25 整个删了。
+ * ============================================================================
  */
 
-/** 主题（引导只发给犹格文明，按顺序发） */
-enum class EOracleTheme : uint8 { Tutorial = 0, Restraint, Crusade, Purge, Num };
+/** 主线 / 支线 */
+enum class EOracleLine : uint8 { Main = 0, Side, Num };
+XWCORE_API const TCHAR* GetOracleLineId(EOracleLine Line);
 
-/** 要求：完成一场什么样的献祭 */
-enum class EOracleRequirement : uint8
+/**
+ * 模板的种类：完成条件怎么判。前 9 种是主线的「按类」，后面是支线的「按欲望」，再后面是附加池与亚当的请求用到的。
+ * ⚠️ 存档里存的是下标：只能往后加
+ */
+enum class EOracleKind : uint8
 {
-	OfferAppeasement = 0,   // 供奉一件安抚物
-	SacrificeMonster,       // 献一只倒下的怪物
-	SacrificeOwn,           // 献一个本国的人
-	SacrificeNestMother,    // 献一只倒下的巢母
-	SacrificeHeretic,       // 献一个信别的神的人
+	Expand = 0,     // 扩张：本国城数到参数
+	Preach,         // 传教：目标城里主信这位神的人数到参数
+	Cultivate,      // 栽培：目标的人升到下一阶
+	Offer,          // 献上：献给这位神一个人或一件东西（档 1~2 物或怪物，档 3 起要人）
+	Guard,          // 守护：期限内目标城没丢 / 目标的人都活着（到期算办成）
+	Strike,         // 打击：对头的信徒死几个（本国的人杀的）
+	Diplomacy,      // 外交：目标国对本国的关系值到参数
+	Explore,        // 探索：本国的人看到目标那一格（L5d 换成探索点）
+	Seek,           // 寻人：本国的人找到目标（走到旁边），再把他带回首都（找到的那个人进首都）
+	Slaughter,      // 杀戮：杀几个人或怪物
+	Transgression,  // 越界：进几个别国的国境
+	Worship,        // 被膜拜：尊敬目标（≥ 60）的人数到参数
+	Dread,          // 恐惧：畏惧目标（≥ 40）的人数到参数
+	Destruction,    // 毁灭：破坏几处改良
+	Pain,           // 痛苦：目标倒下，或他的近亲死了
+	Still,          // 静守（撒托古亚）：期限内本国不打人、不建成东西（到期算办成）
+	Spare,          // 别献他（亚当的请求）：期限内不献目标（到期算办成）
+	Lust,           // 色欲：结婚或露水情缘几次（第一版落地 L6 的事件）
+	Abandon,        // 抛弃：离婚、和挚友反目或背誓
+	Despair,        // 绝望：目标在乎的人死了
+	Support,        // 扶持某神（犹格要盟友，第一版落地 L5c）：目标神吸收的理性在期限内涨到参数
 	Num
 };
+XWCORE_API const TCHAR* GetOracleKindId(EOracleKind Kind);
 
-/** 奖励 */
-enum class EOracleReward : uint8
-{
-	TreasuryDivinity = 0,   // 国库神性 + 数
-	ResearchPush,           // 每个在研节点推进 数（占实际花费的比例）
-	AdamChild,              // 亚当多孕育 数 次（只给犹格文明）
-	Num
-};
+/** 是谁下的：神 / 奈亚冒充的（假神谕）/ 亚当经奈亚递的请求 */
+enum class EOracleSource : uint8 { God = 0, Fake, Adam, Num };
+XWCORE_API const TCHAR* GetOracleSourceId(EOracleSource Source);
 
-XWCORE_API const TCHAR* GetOracleThemeName(EOracleTheme Theme);
-XWCORE_API const TCHAR* GetOracleThemeId(EOracleTheme Theme);   // 英文 Id（日语版 T-1a）
-XWCORE_API const TCHAR* GetOracleRequirementName(EOracleRequirement Requirement);
-XWCORE_API const TCHAR* GetOracleRequirementId(EOracleRequirement Requirement);   // 英文 Id（日语版 T-1a）
-XWCORE_API const TCHAR* GetOracleRewardName(EOracleReward Reward);
-XWCORE_API const TCHAR* GetOracleRewardId(EOracleReward Reward);   // 英文 Id（日语版 T-1a）
-
-struct FOracleRewardLine
-{
-	EOracleReward Kind = EOracleReward::TreasuryDivinity;
-	float Amount = 0.0f;
-};
-
-/** 神谕表的一行（一张牌） */
-struct FOracleDef
+/** 模板（`Oracles.csv` 一行）。名字、神的话在文字表 `Oracles.<Id>.Name / Words`，话里的参数用 {Target} {Goal} {Turns} */
+struct FOracleTemplate
 {
 	FName Id;
-	FString Name;
-	EOracleTheme Theme = EOracleTheme::Restraint;
-	EOracleRequirement Requirement = EOracleRequirement::SacrificeMonster;
-	/** 限定哪种仪式（空 = 任意） */
-	FName Ritual;
-	int32 Count = 1;
-	/** 期限：发下来那回合起几回合 */
-	int32 Deadline = 20;
-	TArray<FOracleRewardLine> Rewards;
-	float Weight = 1.0f;
-	/** 哪些神会发（途径 Id；空 = 全部） */
+	EOracleLine Line = EOracleLine::Main;
+	EOracleKind Kind = EOracleKind::Expand;
+	/** 支线：这条属于哪种原始欲望（`Interests.csv`；神只出它所爱的那两种） */
+	FName Desire;
+	/** 附加池：只有这些途径的神会下（空 = 通用池） */
 	TArray<FName> Gods;
-	/** 引导的第几张（1 起；0 = 不是引导） */
-	int32 TutorialOrder = 0;
-	/** 神的话（一句；清醒度不分档，口气以后交给大模型） */
+	EOracleSource Source = EOracleSource::God;
+	int32 TierMin = 1;
+	int32 TierMax = 3;
+	float Weight = 1.0f;
+	/** 参数倍率（远行 = 探索 × 2、大笔供奉 = 献上的物品档 + 1……） */
+	float Scale = 1.0f;
+	/** 目标在别国（犹格「远播」：栽培关系好的别国的人） */
+	bool bForeign = false;
+	/** 守护的是人（伊格「护巢」、亚当「护一个孩子」）而不是城 */
+	bool bPeople = false;
+	FString Name;
 	FString Words;
 };
 
-/** 一个文明手上的神谕（进存档） */
-struct FOracleHand
+/** 一条神谕（手上的或摆着待挑的）。双神神谕的第二位神的那一半在 `Second` 里 */
+struct FOracleGoal
 {
-	/** 手上的牌（空 = 没有） */
-	FName Card;
-	int32 DealtTurn = INDEX_NONE;
-	/** 到哪一回合（含）还没完成就到期 */
-	int32 Deadline = INDEX_NONE;
-	int32 Progress = 0;
-	/** 下一张最早哪一回合发 */
-	int32 NextDealTurn = INDEX_NONE;
-	/** 引导发到第几张（犹格文明） */
-	int32 TutorialStep = 0;
-	/** 各主题上次抽到的回合（`EOracleTheme` 下标；INDEX_NONE = 没抽到过） */
-	TArray<int32> LastDrawn;
-	/** 背离次数（D-3c）：到期没完成 +1（引导不算），完成一张 −1，最低 0 */
-	int32 Defiance = 0;
+	FName Template;
+	FGodHandle God;
+	/** 目标：城 / 人 / 文明 / 神（打击的对头） */
+	FNetNode Target;
+	TArray<FPersonHandle> People;
+	int32 TargetTile = INDEX_NONE;
+	/** 开始时的读数、要做到的读数（扩张的城数、传教的人数……；事件计数类开始是 0） */
+	float Base = 0.0f;
+	float Goal = 1.0f;
+	/** 事件计数（杀了几个、献了几次……） */
+	int32 Count = 0;
+	/** 越界：进过的国 */
+	TArray<FCivilizationHandle> Seen;
+	/** 寻人：找到他的那个本国的人（之后只要他进首都） */
+	FPersonHandle Finder;
+	/** 守护、静守、别献他：期间被破了 */
+	bool bBroken = false;
 
-	friend FArchive& operator<<(FArchive& Ar, FOracleHand& H)
+	friend FArchive& operator<<(FArchive& Ar, FOracleGoal& G)
 	{
-		Ar << H.Card << H.DealtTurn << H.Deadline << H.Progress << H.NextDealTurn << H.TutorialStep << H.LastDrawn << H.Defiance;
+		Ar << G.Template << G.God << G.Target << G.People << G.TargetTile << G.Base << G.Goal << G.Count << G.Seen << G.Finder << G.bBroken;
 		return Ar;
 	}
+};
+
+struct FOracleTask
+{
+	FOracleGoal First;
+	/** 双神神谕：第二位神的那一条（空 = 单神） */
+	FOracleGoal Second;
+	EOracleLine Line = EOracleLine::Main;
+	EOracleSource Source = EOracleSource::God;
+	int32 Tier = 1;
+	int32 DealtTurn = INDEX_NONE;
+	/** 到哪一回合（含）还没办成就到期 */
+	int32 Deadline = INDEX_NONE;
+	/** 派去办的差事（敕令「办神谕」；没派 = INDEX_NONE） */
+	int32 Errand = INDEX_NONE;
+	/** 欺瞒（敕令「欺瞒神谕」）：0 没有 · 1 拖着 · 2 谎报完成；从哪回合起判败露、判到哪回合 */
+	uint8 Deceit = 0;
+	int32 DeceitFrom = INDEX_NONE;
+	int32 DeceitUntil = INDEX_NONE;
+	/** 谎报换来的奖励（败露了收回） */
+	TArray<FItemHandle> RewardItems;
+	float RewardDivinity = 0.0f;
+
+	bool IsSet() const { return !First.Template.IsNone(); }
+	bool IsDual() const { return !Second.Template.IsNone(); }
+
+	friend FArchive& operator<<(FArchive& Ar, FOracleTask& T)
+	{
+		uint8 Line = (uint8)T.Line, Source = (uint8)T.Source;
+		Ar << T.First << T.Second << Line << Source << T.Tier << T.DealtTurn << T.Deadline << T.Errand;
+		Ar << T.Deceit << T.DeceitFrom << T.DeceitUntil << T.RewardItems << T.RewardDivinity;
+		T.Line = (EOracleLine)Line;
+		T.Source = (EOracleSource)Source;
+		return Ar;
+	}
+};
+
+/** 一个接神谕的「座」：一位神 × 一个接的人（文明或神选） */
+struct FOracleSeat
+{
+	/** 文明（主信这位神的国 / 犹格文明）或人（神选） */
+	FNetNode Receiver;
+	FGodHandle God;
+	FOracleTask Main;
+	FOracleTask Side;
+	/** 摆着待挑的三条（同一条线）；空 = 没在挑 */
+	TArray<FOracleTask> Choices;
+	EOracleLine ChoiceLine = EOracleLine::Main;
+	int32 ChoicesTurn = INDEX_NONE;
+	int32 NextMain = INDEX_NONE;
+	int32 NextSide = INDEX_NONE;
+	/** 主线失败次数（反噬等级 = 这个 − 1，封顶）；办成一条主线 −1 */
+	int32 Defiance = 0;
+	/** 谎报了、还在判败露的那一条（办完的主线挪到这里） */
+	FOracleTask Lie;
+	/** 这一座不再有效（神选换人了、国没了）：留着不删，记录 */
+	bool bClosed = false;
+
+	bool IsPerson() const { return Receiver.Kind == ENetNodeKind::Person; }
+
+	friend FArchive& operator<<(FArchive& Ar, FOracleSeat& S)
+	{
+		uint8 Line = (uint8)S.ChoiceLine;
+		Ar << S.Receiver << S.God << S.Main << S.Side << S.Choices << Line << S.ChoicesTurn << S.NextMain << S.NextSide << S.Defiance << S.Lie << S.bClosed;
+		S.ChoiceLine = (EOracleLine)Line;
+		return Ar;
+	}
+};
+
+/** 反噬落下的减产（城 → 到哪回合、几成） */
+struct FOracleBlight
+{
+	int32 Until = 0;
+	float Percent = 0.0f;
+
+	friend FArchive& operator<<(FArchive& Ar, FOracleBlight& B) { Ar << B.Until << B.Percent; return Ar; }
+};
+
+/** 神谕的世界状态（进存档） */
+struct FXWOracleState
+{
+	TArray<FOracleSeat> Seats;
+	/** 每位神今年从自己身上给出去的神性（奖励不超过一年的恢复量，用户定 L5b-7 甲） */
+	TMap<FGodHandle, float> GivenDivinity;
+	int32 GivenYear = INDEX_NONE;
+	TMap<FCityHandle, FOracleBlight> Blights;
+	/** 犹格被瞒过去的次数（以后犹格变疯时读，第一版只记） */
+	int32 Deceptions = 0;
 };
 
 /** 神谕的可调参数（`Params.csv` 的 Oracle 段） */
 struct FOracleParams
 {
-	/** 第一张最早哪一回合发 */
+	/** 第一条主线最早哪一回合来 */
 	int32 FirstTurn = 10;
-	/** 完成或到期后隔几回合发下一张 */
-	int32 Gap = 10;
-	/** 冷落加成：这个主题每多少回合没抽到，权重 + 这个（从没抽到按开局算） */
-	float NeglectPerTurn = 0.05f;
-	/** 讨伐：巢穴离本国的城中心几格内才算「附近」 */
-	int32 NestRange = 8;
-	/** 反噬（D-3c）：背离次数 1 只警告，之后等级 = 背离次数 − 1，封顶这个 */
+	/** 主线一条结束（成、败、到期）后隔几回合来下一条 */
+	int32 MainGap = 2;
+	/** 支线间隔（回合，随机） */
+	int32 SideGapMin = 4;
+	int32 SideGapMax = 20;
+	/** 三条摆着几回合：主线到时候没挑就由规则兜底替他挑，支线就作罢 */
+	int32 ChooseTurns = 2;
+	/** 期限：一 ~ 四档 */
+	int32 TierTurns1 = 8;
+	int32 TierTurns2 = 12;
+	int32 TierTurns3 = 16;
+	int32 TierTurns4 = 24;
+	/** 神选：这位神对他的注视度至少这么多（最高的那个） */
+	float ChosenGazeMin = 20.0f;
+	/** 双神神谕：被两位非死敌的神注视、两边都到神选线的人，支线有这个几率（百分数）出双神的 */
+	float DualChance = 10.0f;
+	/** 支线里换成奈亚假神谕 / 亚当请求的几率（百分数；亚当只给主角） */
+	float FakeChance = 10.0f;
+	float AdamChance = 15.0f;
+	/** 奖励：普通、中等、上等、完美各抽几次 */
+	int32 RollsCommon = 1;
+	int32 RollsMedium = 1;
+	int32 RollsHigh = 2;
+	int32 RollsPerfect = 3;
+	/** 奖励的神性：档位 × 这个，从这位神身上扣 */
+	float DivinityPerTier = 50.0f;
+	/** 奖励的研究：在研的星推进 档位 × 这个（占花费） */
+	float ResearchPerTier = 0.1f;
+	/** 小队的人对这位神的注视度 + 档位 × 这个 */
+	float SquadGazePerTier = 5.0f;
+	/** 主线失败：小队每人掉神性 档位 × 这个（占上限） */
+	float FailDivinityPerTier = 0.1f;
+	/** 反噬等级封顶 */
 	int32 MaxLevel = 3;
-	/** 节制：每级死几个人 */
-	int32 RestraintDeathsPerLevel = 1;
-	/** 讨伐：附近每个巢穴每级多刷几只怪 */
-	int32 CrusadeRaidersPerLevel = 1;
-	/** 清洗：每级几个本国神的信徒改信那位异神 */
-	int32 PurgeConvertsPerLevel = 2;
+	/** 反噬：每级死几个人 / 附近每个巢穴多刷几只 / 几个信徒改信对头 / 首都减产几成（一年） */
+	int32 DeathsPerLevel = 1;
+	int32 RaidersPerLevel = 1;
+	int32 ConvertsPerLevel = 2;
+	float BlightPercentPerLevel = 15.0f;
+	/** 巢穴离本国的城几格内算「附近」 */
+	int32 NestRange = 8;
+	/** 神的不满：主线失败、支线失败、谎报败露；每年降；满了反噬升一级 */
+	float DispleasureMainFail = 20.0f;
+	float DispleasureSideFail = 10.0f;
+	float DispleasureDeceit = 40.0f;
+	float DispleasureDecayPerYear = 10.0f;
+	float DispleasureFull = 100.0f;
+	/** 欺瞒：判几回合，每回合败露几率 = 基数 × (1 + 被犹格注视 ≥ 线的本国人数 × 每人) */
+	int32 DeceiveWatchTurns = 8;
+	float DeceiveExposeBase = 5.0f;
+	float DeceiveExposePerGazed = 0.5f;
+	float DeceiveGazeLine = 20.0f;
+	/** 战斗里神给交战中的神选补神性（每回合最多） */
+	float ChosenBattleAid = 10.0f;
+	/** 献上：被献的人信这位神至少这么多就心甘情愿（不求情，在乎他的人怨恨减半） */
+	float WillingFaith = 80.0f;
+	/** 献上一个人：同城的人对王畏惧 +、信这位神的本国人对王尊敬 +、信别的神的本国人对王怨恨 +；心甘情愿时在乎他的人对王怨恨 + */
+	float OfferCityFear = 5.0f;
+	float OfferBelieverRespect = 3.0f;
+	float OfferOtherResentment = 5.0f;
+	float OfferWillingResentment = 10.0f;
 };
-
-struct FXWCommand;
 
 namespace XWOracles
 {
-	XWCORE_API const TArray<FOracleDef>& GetAll();
-	XWCORE_API const FOracleDef* Find(FName Id);
+	XWCORE_API const TArray<FOracleTemplate>& GetAll();
+	XWCORE_API const FOracleTemplate* Find(FName Id);
+	/** 这位神偏好哪类（`OracleGods.csv`；表里没有按 1） */
+	XWCORE_API float GetGodWeight(FName Pathway, EOracleKind Kind);
 
-	/** 神的性格系数（`OracleGods.csv`；表里没有按 1） */
-	XWCORE_API float GetGodMultiplier(FName Pathway, EOracleTheme Theme);
-
-	/** 局面权重：0 = 这回合不抽这个主题 */
-	XWCORE_API float GetSituationWeight(const FXWWorld& World, FCivilizationHandle Civ, EOracleTheme Theme);
-
-	/** 回合结算（接在献祭之后）：到期的结束、该发的发 */
+	/** 回合结算：神选、判完成与到期、欺瞒的败露、发三条、规则兜底挑、战斗里补神选 */
 	XWCORE_API void Tick(FXWWorld& World);
+	/** 年头：神的不满回落、满了反噬 */
+	XWCORE_API void TickYear(FXWWorld& World);
+	/** 重挑神选（每位神注视它最高、到线的人；`Tick` 在年头自己调，场景单独调） */
+	XWCORE_API void RefreshChosen(FXWWorld& World);
 
-	/** 一场献祭完成：对照手上的牌，满数量就完成（订阅献祭完成，`Oracles.cpp` 登记，解耦 J8） */
-	XWCORE_API void OnRitual(FXWWorld& World, const FRitualOffering& Offering);
+	/** 找座（没有返回空） */
+	XWCORE_API const FOracleSeat* FindSeat(const FXWWorld& World, FNetNode Receiver, FGodHandle God);
+	/** 这个文明的那一座（它的神 → 它） */
+	XWCORE_API const FOracleSeat* FindCivSeat(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 这个人是哪位神的神选（没有返回空） */
+	XWCORE_API FGodHandle GetChosenGod(const FXWWorld& World, FPersonHandle Person);
 
-	/** 发一张指定的牌（开发命令；手上有牌就先换掉）。成了返回 true */
-	XWCORE_API bool Deal(FXWWorld& World, FCivilizationHandle Civ, FName Card);
-	/** 当场完成 / 到期（开发命令） */
-	XWCORE_API void Fulfill(FXWWorld& World, FCivilizationHandle Civ);
-	XWCORE_API void Expire(FXWWorld& World, FCivilizationHandle Civ);
+	/** 挑一条（指令「领受神谕」：Slot = 第几条；Slot −1 = 支线都不接） */
+	XWCORE_API FCommandResult CheckChoose(const FXWWorld& World, const FXWCommand& C);
+	XWCORE_API FCommandResult Choose(FXWWorld& World, const FXWCommand& C);
 
-	/** 这个文明手上的牌（没有返回空） */
-	XWCORE_API const FOracleDef* GetCard(const FXWWorld& World, FCivilizationHandle Civ);
-	/** 手上的牌要的是不是这一种（D-3d：规则兜底按它开口子） */
-	XWCORE_API bool HoldsRequirement(const FXWWorld& World, FCivilizationHandle Civ, EOracleRequirement Requirement);
-	/** 这条献祭令做完能不能推进手上的牌（D-3d） */
-	XWCORE_API bool WouldAdvance(const FXWWorld& World, FCivilizationHandle Civ, const FXWCommand& C);
-	/** 手上的牌还差几次（扣掉本国正在进行、做完能推进它的仪式；没有牌返回 0） */
-	XWCORE_API int32 GetStillNeeded(const FXWWorld& World, FCivilizationHandle Civ);
-	// 「是不是巢母」归怪物：`XWMonsters::IsNestMother`（解耦 J8）
+	/** 欺瞒（敕令「欺瞒神谕」，只对犹格给主角的主线）：bLie false = 拖着（期限延长一半），true = 谎报完成（当场按普通结算） */
+	XWCORE_API FCommandResult CheckDeceive(const FXWWorld& World, FCivilizationHandle Civ, bool bLie);
+	XWCORE_API void Deceive(FXWWorld& World, FCivilizationHandle Civ, bool bLie);
 
-	/** 这张牌上神的话 */
-	XWCORE_API FString GetWords(const FXWWorld& World, FCivilizationHandle Civ, const FOracleDef& Def);
-	/** 要求写成一句话（「献一只倒下的巢母（0 / 1）」） */
-	XWCORE_API FString DescribeRequirement(const FOracleDef& Def, int32 Progress);
-	/** 手上的牌写成一行（没有牌写下一张哪回合来） */
+	/**
+	 * 献上（指令「献祭」）：Target = 人（本国有圣堂区的城里的人；或倒下的敌人、怪物，本国的人站在旁边）或 Item（首都库里的安抚物、装备）；
+	 * Id = 献给哪位神（途径 Id，空 = 本国的神）；bFlag = 求情驳回了，不再求情。
+	 * 人不心甘情愿、又是玩家下的：先递一本「求情」奏章，准了就不献
+	 */
+	XWCORE_API FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C);
+	XWCORE_API FCommandResult Offer(FXWWorld& World, const FXWCommand& C);
+	/** 本国现在能献的（规则兜底用：倒下的敌人与怪物、首都库里的物品；不列本国的人） */
+	XWCORE_API void GatherOfferCandidates(const FXWWorld& World, FCivilizationHandle Civ, TArray<FXWCommand>& Out);
+	/** 这一国手上的主线要不要献上（规则兜底开口子） */
+	XWCORE_API bool WantsOffer(const FXWWorld& World, FCivilizationHandle Civ, bool* bOutPerson = nullptr);
+
+	/** 首都减产（反噬）：这座城现在被压几成 */
+	XWCORE_API float GetBlightPercent(const FXWWorld& World, FCityHandle City);
+
+	/** 发一条指定的模板（开发命令、场景）：直接接下，不摆三条。成了返回 true */
+	XWCORE_API bool Deal(FXWWorld& World, FNetNode Receiver, FGodHandle God, FName Template, int32 Tier = 0);
+	/** 当场办成 / 到期（开发命令、场景） */
+	XWCORE_API void Fulfill(FXWWorld& World, FNetNode Receiver, FGodHandle God, EOracleLine Line);
+	XWCORE_API void Expire(FXWWorld& World, FNetNode Receiver, FGodHandle God, EOracleLine Line);
+
+	/** 一条神谕写成一句（神的话 + 要做到什么 + 进度 + 期限） */
+	XWCORE_API FString DescribeTask(const FXWWorld& World, const FOracleSeat& Seat, const FOracleTask& Task);
+	/** 这个文明手上的神谕写成一行（观察层、开发命令） */
 	XWCORE_API FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ);
-	/** 奖励写成一句（只给犹格文明的那几种在 bPlayer 为 false 时不写；D-6b 面板用） */
-	XWCORE_API FString DescribeRewards(const FOracleDef& Def, bool bPlayer);
-	/** 手上这张牌到期会怎样（按现在的背离次数 + 1 算；引导牌不反噬） */
-	XWCORE_API FString DescribeBacklash(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 进度 0~1（规则兜底挑「离完成最近」的） */
+	XWCORE_API float GetProgress(const FXWWorld& World, const FOracleSeat& Seat, const FOracleTask& Task);
+
+	XWCORE_API void Serialize(FArchive& Ar, FXWOracleState& State);
 }

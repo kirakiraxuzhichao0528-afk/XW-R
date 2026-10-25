@@ -288,45 +288,22 @@ DiploPanel.WhyNoOffer,相手からの提案はない（または期限切れ）
 DiploPanel.WhyNotExplored,まだ相手の首都を見つけていない
 DiploPanel.WhyNotUnlocked,正式に宣戦するには先に「境界石」を灯す必要がある
 DiploPanel.WhyWrongState,今の関係ではそれはできない
-OraclePanel.CardTitle,「{Card}」· {Theme}
 OraclePanel.CheckedPrefix,選択済み
 OraclePanel.Close,閉じる（Esc）
-OraclePanel.Deadline,残り {Turns} ターン（第 {Turn} ターンまで）
 OraclePanel.Defiance,背いた回数 {Count}
-OraclePanel.DefianceBacklash,背いた回数 {Count}。{Backlash}
-OraclePanel.GainPrayer,「{City}」{Kind} {Turns} ターン
-OraclePanel.GainReason,理性 {Reason} は神に還る · 国庫の神性 +{Divinity}
-OraclePanel.GainSplit,神性 {God} は神へ · {Back} は国庫へ戻る
-OraclePanel.GodWords,神の言葉：「{Words}」
-OraclePanel.Header,儀式供犠と神託 · 国庫の神性 {Divinity}（毎ターン {PerTurn}）
+OraclePanel.Header,神託と献上 · 国庫神性 {Divinity}（毎ターン {PerTurn}）
 OraclePanel.HostLabel,執り行う者：
 OraclePanel.HostNone,執り行う者：執り行える人がいない
 OraclePanel.ItemTier,{Name}（{Tier}）
-OraclePanel.ItemVictim,{Name}（{Kind} · 理性 {Reason}）
-OraclePanel.LockedHint,儀式供犠が解放されてはじめて、神は神託を下す
 OraclePanel.LuxHint,珍品を添える（1 つにつき報酬 +0.5、最大 3 種、同じ種は不可。開始時に差し引かれ、無効になっても戻らない）：
 OraclePanel.MatchesOracle,神託に適う
-OraclePanel.NeedNode,「{Node}」がまだ研究されていない
-OraclePanel.NoHost,執り行える人がいない
-OraclePanel.NoIssuer,部族の掟のあとで、王と城主が命令するようになる
-OraclePanel.NoOracle,神託なし：次は早くて第 {Turn} ターン
-OraclePanel.NoRitual,進行中の儀式はない
-OraclePanel.NoVictim,今は捧げられるものがない：倒れた人か怪物のそばに自国の人が立っている必要がある
+OraclePanel.NoOracle,神託なし：次の本線は早くて第 {Turn} ターン
+OraclePanel.NoVictim,選べる神託も捧げられるものもない：倒れた者や怪物のそばに自国の者が必要
 OraclePanel.Oracle,神託
-OraclePanel.OwnVictim,{Name}（自国の人 · 「{City}」· 神性上限 {Divinity}{Tag}）
-OraclePanel.Requirement,求め：{Text}
-OraclePanel.Rewards,果たせば：{Text}
-OraclePanel.RitualDetail,{Turns} ターン · 計 {Total} 神性 · {Gain}
-OraclePanel.RitualLocked,儀式供犠には星を灯す必要がある：血盟の約で血の供儀と奉納、帰心の光で祈願が解放される
-OraclePanel.RunLine,{Ritual}：{Host} が執り行い、{What} を捧げる · {Done} / {Total} ターン目 · 毎ターン国庫の神性 −{PerTurn}{Luxury}
-OraclePanel.Runs,進行中の儀式
-OraclePanel.TagKing,王
-OraclePanel.TagProtagonist,主人公
+OraclePanel.Runs,（なし）
 OraclePanel.TopOracle,神託
 OraclePanel.TopOracleCard,神託：{Card} · 残り {Turns} ターン
-OraclePanel.Victims,捧げられるもの
-OraclePanel.VoidRule,執り行う者が離れるか交戦する、生贄が救われるかいなくなる、供物が蔵にない、国庫が払えない——いずれかで儀式は無効になり、使った分は戻らない
-OraclePanel.WithLuxury," · 珍品 {Count} 個を添える"
+OraclePanel.Victims,選べる神託と捧げられるもの
 PersonPanel.AdamChild,アダムの子
 PersonPanel.Attack,攻撃
 PersonPanel.AttackHint,朱色の範囲内の敵か敵の都市を左クリック（右クリックか Esc で取消）。ボタンを押さずに敵を右クリックしても直接攻撃できる
@@ -462,7 +439,6 @@ StarChart.Missing,不足：{Nodes}
 StarChart.NoProgress,進捗なし
 StarChart.NoUnlocks,（直接解放されるものはない）
 StarChart.Progress,進捗 {Invested} / {Cost} · {Turns}
-StarChart.RitualName,儀式供犠：{Name}
 StarChart.Semicolon,；
 StarChart.StateCurrent,研究中
 StarChart.StateDone,研究済み
@@ -476,7 +452,6 @@ StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
 StarChart.UnlockSkillGrade,学士の塔の「術式研究」でこの級の構築術式の図面を引ける
 StarChart.EffectsName,星の効果
 StarChart.EffectsSep,；
-StarChart.UnlockRitual,儀式供犠：{Victims}を捧げられる。国庫の神性を使い、報いは {Reward}
 StarChart.UnlockWonder,構築神跡：{Yields}{Placement}
 StarChart.Unlocks,解放：{Items}
 StarChart.UnlocksHover,解放（カーソルを合わせると説明）：
@@ -565,7 +540,7 @@ CityPanel.Group.LowestMorale,士気の低い人
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
 CityPanel.MoraleEffect,この段階：全産出 ×{All} · 食料以外 ×{NonFood} · 人口増加 ×{Growth} · 帰属意識 毎年 {Identity}
 CityPanel.MoraleAmenitiesHead,設備（毎年、住民に喜び）
-CityPanel.MoraleAmenities,珍品 {Luxuries} · 建物と教義 {Buildings} · 投射 {Ranged} · 神跡 {Landmarks} · 祈願 {Rituals}
+CityPanel.MoraleAmenities,珍品 {Luxuries} · 建物と教義 {Buildings} · 投射 {Ranged} · 神跡 {Landmarks}
 CityPanel.MoraleJoy,合計 {Total} ÷ 必要 {Required} → 毎年ひとりあたり喜び +{Joy}
 CityPanel.MoraleCare,自国の配慮（毎年の帰属意識）{Total}：建物と教義 {Buildings} · 政体 {Governance} · 信仰の動揺 {Unrest}
 CityPanel.MoralePoll,離反：いま投票すれば「{Civ}」へ {Share}%（{Line}% を超えると離反）
@@ -677,6 +652,9 @@ PersonPanel.GiftOption,{Name} · {Tag} · 好意 {Affection}
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完璧ならここから一つ引く：{Pool}
 CraftPanel.AffixPool3,神話ならさらにここから一つ引く：{Pool}
+OraclePanel.Choose,受ける
+OraclePanel.Offer,捧げる
+OraclePanel.TopChoices,神託：選択待ち
 DiploPanel.Pacts,盟約：{Items}
 DiploPanel.PactAlly,同盟
 DiploPanel.PactOurVassal,我が藩属

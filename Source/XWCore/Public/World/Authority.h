@@ -97,10 +97,12 @@ struct FAuthorityParams
 	float LegitimacyFounding = 60.0f;
 	float LegitimacyKin = 55.0f;
 	float LegitimacyOther = 35.0f;
-	/** 神谕办成、到期没办、祭祀 */
-	float LegitimacyOracleFulfilled = 10.0f;
-	float LegitimacyOracleExpired = -10.0f;
+	/** 主线神谕办成、到期没办：每一档加减多少（第一版落地 L5b：按档位，一 ~ 四档 ±4 ~ ±16）；献上给本国的神（祭祀） */
+	float LegitimacyOraclePerTier = 4.0f;
 	float LegitimacyRitual = 2.0f;
+	/** 凶兆（神罚 = 神谕反噬）掉多少；欺瞒神谕败露掉多少（L5b） */
+	float LegitimacyOmen = 3.0f;
+	float LegitimacyDeceitExposed = 5.0f;
 	/** 每年：名分离 50 每这么多点，本国人对王的尊敬（高于 50）或轻蔑（低于 50）+1 */
 	float LegitimacyYearStep = 25.0f;
 

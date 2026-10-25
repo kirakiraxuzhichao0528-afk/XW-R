@@ -23,6 +23,8 @@
 #include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/Obedience.h"
+#include "World/Oracles.h"
+#include "World/Camps.h"
 #include "World/Offices.h"
 #include "World/Policies.h"
 #include "World/Regime.h"
@@ -384,6 +386,14 @@ namespace
 			if (!XWCityPlans::IsKnown(PlanItemOf(C))) { return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem")); }
 		}
 		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免（L4-2）
+		if (Id == TEXT("DeceiveOracle")) { return XWOracles::CheckDeceive(World, Civ, C.bFlag); }
+		if (Id == TEXT("Shelter") && (!Target || Target->Civilization.IsSet() || !XWCamps::GetClan(World, C.Target).IsSet())) { return Fail(TEXT("NotInCamp"), TEXT("Command.EdictNotInCamp")); }   // 收留（L5c）：点营地里的族人   // 欺瞒神谕（L5b）：bFlag true = 谎报完成，false = 拖着
+		if (Id == TEXT("PursueOracle"))   // 办神谕（L5b）：手上有犹格的主线、还没派人
+		{
+			const FOracleSeat* S = XWOracles::FindCivSeat(World, Civ);
+			if (!S || !S->Main.IsSet()) { return Fail(TEXT("NoOracle"), TEXT("Command.OracleNoMain")); }
+			if (S->Main.Errand != INDEX_NONE && XWErrands::Find(World, S->Main.Errand) && XWErrands::Find(World, S->Main.Errand)->Status == EErrandStatus::Active) { return Fail(TEXT("AlreadySent"), TEXT("Command.OracleAlreadySent")); }
+		}
 		if (Id == TEXT("Quarantine") || Id == TEXT("Reopen"))   // 闭城、开城（灾害，L7c）：本国的城；闭着的不能再闭、开着的不能再开
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
@@ -408,7 +418,7 @@ namespace
 		if (!Leader || Leader->bProtagonist || !XWLifeStage::IsAdult(*Leader)) { return Fail(TEXT("NoLeader"), TEXT("Command.EdictNoLeader")); }
 		if (XWErrands::IsBusy(World, C.Actor)) { return Fail(TEXT("LeaderBusy"), TEXT("Command.EdictLeaderBusy")); }
 		const FErrandKindDef* Kind = XWErrands::FindKind(Def.ErrandKind);
-		if (Kind && Kind->bWalks && (!Leader->IsOnMap() || !Leader->IsStanding())) { return Fail(TEXT("NotOnMap"), TEXT("Command.EdictLeaderNotOnMap")); }   // 要走路的（传教）：先站到地图上
+		if (Kind && Kind->bWalks && Def.ErrandKind != TEXT("Oracle") && (!Leader->IsOnMap() || !Leader->IsStanding())) { return Fail(TEXT("NotOnMap"), TEXT("Command.EdictLeaderNotOnMap")); }   // 要走路的（传教）：先站到地图上；神谕的小队在城里也能派
 		for (FPersonHandle M : C.People)
 		{
 			const FPerson* Member = OwnPerson(World, Civ, M);
@@ -592,6 +602,14 @@ namespace
 			Officials(World, Civ, C.Target, Peers);
 			AddFrom(World, Peers, TEXT("Fear"), King, P.DemoteFear, TEXT("Demoted"));   // 同僚怕王
 			AddFrom(World, Peers, TEXT("Contempt"), C.Target, P.DisgraceContempt, TEXT("Disgraced"));   // 失宠：同僚看轻他（L3d-7）
+		}
+		else if (Id == TEXT("Shelter"))   // 收留（L5c）：族群里认同犹格文明够了的人排进首都的队列
+		{
+			Count = FMath::Max(1, XWCamps::Shelter(World, Civ, C.Target));
+		}
+		else if (Id == TEXT("DeceiveOracle"))   // 欺瞒神谕（L5b）
+		{
+			XWOracles::Deceive(World, Civ, C.bFlag);
 		}
 		else if (Id == TEXT("Execute"))
 		{

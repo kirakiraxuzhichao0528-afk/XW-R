@@ -2,6 +2,9 @@
 
 #include "World/Missionary.h"
 #include "World/Church.h"
+#include "World/Bonds.h"
+#include "World/Camps.h"
+#include "World/Network.h"
 #include "World/Governor.h"
 #include "World/Serenity.h"
 #include "World/Stances.h"
@@ -376,6 +379,60 @@ int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person)
 	return FMath::Max(1, MissionYearsToTurns(World, World.FaithParams.MissionYears) + FMath::RoundToInt(Delta));
 }
 
+int32 TickKinFaith(FXWWorld& World)
+{
+	const FFaithParams& P = World.FaithParams;
+	// 分组：城里的人按城，还在营地的人按族群（在乎的人要在身边，信仰才传得过去）
+	TMap<FNetNode, TArray<FPersonHandle>> Groups;
+	TArray<FPersonHandle> People;
+	World.GetEntities().GetAllPeople(People);   // 注册表序：确定
+	for (FPersonHandle H : People)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(H);
+		if (!Person || Person->IsMonster() || H == World.Adam) { continue; }
+		const FCityHandle City = World.GetCities().GetCityOf(H);
+		const FNetNode Group = City.IsSet() ? FNetNode::Of(City) : (!Person->Civilization.IsSet() ? XWCamps::GetClan(World, H) : FNetNode());
+		if (Group.IsSet()) { Groups.FindOrAdd(Group).Add(H); }
+	}
+	struct FPush { FPersonHandle Who; FGodHandle God; float Amount; };
+	TArray<FPush> Pushes;
+	for (const TPair<FNetNode, TArray<FPersonHandle>>& G : Groups)
+	{
+		for (FPersonHandle H : G.Value)
+		{
+			const FPerson* Me = World.GetEntities().FindPerson(H);
+			const float Shield = Me && Me->MainGod.IsSet() ? FMath::Clamp(1.0f - XWStances::GetFaith(World, H, Me->MainGod) / FMath::Max(1.0f, P.OwnFaithShield), 0.0f, 1.0f) : 1.0f;
+			TMap<FGodHandle, float> Sum;
+			for (FPersonHandle O : G.Value)
+			{
+				const FPerson* Other = World.GetEntities().FindPerson(O);
+				if (O == H || !Other || !Other->MainGod.IsSet()) { continue; }
+				float Care = XWBonds::GetCare(World, H, O);
+				if (G.Key.Kind == ENetNodeKind::Organization) { Care = FMath::Max(Care, P.ClanCare); }   // 同一族群 = 一个家
+				if (Care <= 0.0f) { continue; }
+				const bool bLover = XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("Lover"), FNetNode::Of(O)) || XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("Soulmate"), FNetNode::Of(O)) || XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("Spouse"), FNetNode::Of(O));
+				Sum.FindOrAdd(Other->MainGod) += Care / 100.0f * P.KinFaithPerYear * (bLover ? P.KinLoverMultiplier : 1.0f);
+			}
+			for (const TPair<FGodHandle, float>& S : Sum)
+			{
+				const float Amount = S.Value * (Me && Me->MainGod.IsSet() && Me->MainGod != S.Key ? Shield : 1.0f);   // 自己的神挡一挡
+				if (Amount > 0.0f) { Pushes.Add({ H, S.Key, Amount }); }
+			}
+		}
+	}
+	Pushes.Sort([](const FPush& A, const FPush& B) { return A.Who.Index != B.Who.Index ? A.Who.Index < B.Who.Index : A.God.Index < B.God.Index; });   // 确定性
+	int32 Converted = 0;
+	for (const FPush& Push : Pushes)
+	{
+		const FPerson* Before = World.GetEntities().FindPerson(Push.Who);
+		const FGodHandle Was = Before ? Before->MainGod : FGodHandle();
+		XWStances::AddFaith(World, Push.Who, Push.God, Push.Amount, TEXT("Kin"));
+		const FPerson* After = World.GetEntities().FindPerson(Push.Who);
+		if (After && After->MainGod != Was && After->MainGod == Push.God) { ++Converted; }
+	}
+	return Converted;
+}
+
 int32 TickPassiveSpread(FXWWorld& World)
 {
 	const FFaithParams& P = World.FaithParams;
@@ -433,7 +490,9 @@ int32 TickPassiveSpread(FXWWorld& World)
 				const FPerson* Person = World.GetEntities().FindPerson(H);
 				if (!Person || Person->IsMonster() || Person->MainGod == Pr.Key) { continue; }
 				const float Pull = 1.0f + P.PassiveIdentityPull * XWStances::GetIdentity(World, H, GodCiv) / 100.0f;
-				const float Gain = Base * Pull / FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, Pr.Key));
+				const float Room = World.FaithParams.PassiveFaithCap - XWStances::GetFaith(World, H, Pr.Key);   // 只推到这里（L5c：背景压力推不过 50）
+				if (Room <= 0.0f) { continue; }
+				const float Gain = FMath::Min(Room, Base * Pull / FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, Pr.Key)));
 				XWStances::AddFaith(World, H, Pr.Key, Gain, TEXT("PassiveSpread"));   // 立场入口：到 50 而且最高由立场改信
 				if (const FPerson* After = World.GetEntities().FindPerson(H); After && After->MainGod == Pr.Key)
 				{

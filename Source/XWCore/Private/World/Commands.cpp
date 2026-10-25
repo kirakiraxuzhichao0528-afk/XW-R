@@ -52,7 +52,7 @@
 #include "World/LandmarkTrials.h"
 #include "World/CityGrowth.h"
 #include "World/Governor.h"
-#include "World/Rituals.h"
+#include "World/Oracles.h"
 #include "World/PlayerEvents.h"
 #include "World/Missionary.h"
 #include "World/Sequence.h"
@@ -199,6 +199,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::EnactPolicy:         return XWText::Ptr(TEXT("Enum.ECommandVerb.EnactPolicy"));
 	case ECommandVerb::RevokePolicy:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RevokePolicy"));
 	case ECommandVerb::NameHeir:            return XWText::Ptr(TEXT("Enum.ECommandVerb.NameHeir"));
+	case ECommandVerb::ChooseOracle:        return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseOracle"));
 	default:                                return TEXT("?");
 	}
 }
@@ -288,6 +289,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::EnactPolicy: return TEXT("EnactPolicy");
 	case ECommandVerb::RevokePolicy: return TEXT("RevokePolicy");
 	case ECommandVerb::NameHeir: return TEXT("NameHeir");
+	case ECommandVerb::ChooseOracle: return TEXT("ChooseOracle");
 	default: return TEXT("?");
 	}
 }
@@ -295,7 +297,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::Sacrifice || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、献祭（D-2c）、改建教义建筑（5j）排在最后，也是城的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -326,13 +328,6 @@ namespace
 	{
 		const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
 		if (!Issuer) { return Fail(TEXT("NoIssuer"), XWText::Str(TEXT("Command.NoIssuer"))); }
-		if (C.Verb == ECommandVerb::Sacrifice)   // 献祭（D-2c）：Actor = 主持者；归他出发城在城里的城主，城主空缺、出城或没有本国出发城时归王
-		{
-			if (!World.GetEntities().FindPerson(ActorOf(C))) { return Fail(TEXT("NoActor"), XWText::Str(TEXT("Command.NoActor"))); }
-			const FPersonHandle Orderer = XWRituals::GetOrderer(World, ActorOf(C));
-			if (Orderer.IsSet() && Orderer == C.Issuer) { return Ok(); }
-			return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours")));
-		}
 		switch (GetCommandVerbRole(C.Verb))
 		{
 		case ECommandRole::Person:
@@ -721,7 +716,8 @@ namespace
 		case ECommandVerb::Pass:
 			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
-		case ECommandVerb::Sacrifice: return XWRituals::CheckStart(World, A, C);   // 献祭（D-2a ~ D-3a）
+		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
+		case ECommandVerb::ChooseOracle: return XWOracles::CheckChoose(World, C);   // 领受神谕（L5b）
 		case ECommandVerb::Gift: return FromGift(XWTastes::CanGive(World, A, C.Target, C.Id, C.Item));   // 送礼（补完 C3b-1）
 		case ECommandVerb::Standby:   // 待命（A-7c）
 		{
@@ -983,7 +979,8 @@ namespace
 		case ECommandVerb::Standby:
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
-		case ECommandVerb::Sacrifice: return XWRituals::Start(World, A, C);
+		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
+		case ECommandVerb::ChooseOracle: return XWOracles::Choose(World, C);
 		case ECommandVerb::Gift: return FromGift(XWTastes::Give(World, A, C.Target, C.Id, C.Item));
 		case ECommandVerb::CityPass:
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
@@ -1475,10 +1472,6 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 				if (Command.Verb != ECommandVerb::Delegate && Actor->Civilization.IsSet() && World.IsPlayerControlled(Actor->Civilization)) { World.PersonJobs.Remove(Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }
 			}
 			if (Command.Verb == ECommandVerb::Delegate && !Command.Id.IsNone()) { XWRules::RunDelegatedNow(World, Command.Actor.IsSet() ? Command.Actor : Command.Issuer); }   // 托管了就立刻做这一回合的那一段
-		}
-		if (Command.Verb == ECommandVerb::Sacrifice)   // 献祭：主持者原来的「前往」作废（D-2c）
-		{
-			if (FPerson* Host = World.GetEntities().FindPerson(Command.Actor.IsSet() ? Command.Actor : Command.Issuer)) { Host->MoveGoal = INDEX_NONE; }
 		}
 		const FPerson* After = World.GetEntities().FindPerson(Command.Issuer);
 		if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }

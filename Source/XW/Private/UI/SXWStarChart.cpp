@@ -22,7 +22,6 @@
 #include "World/ImprovementTypes.h"
 #include "World/ProjectTypes.h"
 #include "World/Projects.h"
-#include "World/Rituals.h"
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
@@ -175,13 +174,6 @@ void XWStarChart::GetUnlocks(const FXWWorld& World, FName NodeId, TArray<FXWStar
 		{
 			Out.Add({ XWText::Str(TEXT("StarChart.EffectsName")), XWModifiers::DescribeEntries(Node->Effects, XWText::Str(TEXT("StarChart.EffectsSep"))) });
 		}
-	}
-	for (const FRitualDef& R : XWRituals::GetAll())   // 仪式在 Rituals.csv 里反过来指向节点（D-6a）
-	{
-		if (R.Unlock != NodeId) { continue; }
-		TArray<FString> Victims;
-		for (ERitualVictim V : R.Victims) { Victims.Add(GetRitualVictimName(V)); }
-		Out.Add({ XWText::Fmt(TEXT("StarChart.RitualName"), TEXT("Name"), FText::FromString(R.Name)), XWText::Fmt(TEXT("StarChart.UnlockRitual"), TEXT("Victims"), FText::FromString(FString::Join(Victims, *XWText::Str(TEXT("Common.ListSep")))), TEXT("Reward"), FText::FromString(GetRitualRewardName(R.Reward))) });
 	}
 }
 

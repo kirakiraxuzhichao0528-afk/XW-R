@@ -212,6 +212,9 @@ struct FGod
 	/** 出生时定的神性上限（第一版落地 L5a-2）：开局的神性；吸收理性后上限 = 它 + 理性 × `GodReasonToCap`（`XWDivinityFlow::GetGodCap`） */
 	float BaseCap = 0.0f;
 
+	/** 这一局从犹格文明的人身上拿到了多少理性（人死、献上；第一版落地 L5c：扶持别的神的读数，长跑统计与观察层读） */
+	float ReasonFromYog = 0.0f;
+
 	/**
 	 * ⭐ 它自己的理性 —— ⚠️ 这是**被驯化的程度**，不是生命值：归零不会陨落
 	 *
@@ -394,6 +397,7 @@ struct FGod
 		Ar << God.BanishCount;
 		Ar << God.bDivinityReleased;   // ⭐ 神性释放过了（M6.7）
 		Ar << God.BaseCap;             // 出生上限（第一版落地 L5a-2）—— 147 → 148
+		Ar << God.ReasonFromYog;       // 从犹格文明的人身上拿到的理性（第一版落地 L5c）—— 150 → 151
 
 		// ⚠️⚠️ XY-4（2026-09-21）：呓语投影格 —— ⭐ SaveStateVersion 8 → 9
 		Ar << God.ProjectionTile;

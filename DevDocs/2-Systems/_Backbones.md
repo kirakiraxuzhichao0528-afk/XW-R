@@ -8,17 +8,17 @@
 
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 10 | 0 | — |
+| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 11 | 0 | — |
 | [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 4 | 4 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 36 | 3 | — |
-| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 19 | 0 | — |
-| [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 6 | 5 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 46 | 3 | — |
-| [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 36 | 0 | — |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 31 | 13 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 36 | 2 | — |
+| [时代表](0-Backbone/时代表.md) | `C1-15` | 部分 | BASE.Era | 17 | 0 | — |
+| [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 7 | 5 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 46 | 2 | — |
+| [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 35 | 0 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 33 | 8 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 13 | 0 | — |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 33 | 7 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 7 | 31 | 7 |
 
 ## 交叉表
 
@@ -27,7 +27,6 @@
 | [AGENT.Appeasement](GROWTH/安抚物.md) |  |  |  | 读 |  |  | 读 |  |  |  |  |
 | [AGENT.Equipment](GROWTH/装备与打造.md) |  |  | 读 |  |  | 写 | 读写 |  |  | 读 | 旧 |
 | [AGENT.Obedience](COURT/听令.md) |  |  |  |  |  | 写 | 读写 | 读写 |  |  | 旧 |
-| [AGENT.Rituals](GODS/仪式献祭.md) |  |  | 读 |  |  | 旧 | 读写 |  |  |  | 旧 |
 | [AGENT.Sequence](GROWTH/序列与晋升.md) |  |  | 读写 |  |  | 读写 | 读写 | 读写 |  | 本身·读 |  |
 | [AGENT.Treasure](GROWTH/挖宝.md) |  |  |  | 读 |  | 写 | 读写 |  |  |  | 旧 |
 | [AGENT.Trials](GROWTH/神迹闯关.md) |  |  | 读 | 读 |  | 写 | 读写 |  |  |  | 旧 |
@@ -47,7 +46,7 @@
 | [BASE.Kin](SOCIETY/亲属.md) |  |  |  |  |  | 读 |  | 读写 |  |  |  |
 | [BASE.Movement](WORLD/移动.md) |  |  | 读 |  |  |  |  |  |  |  | 例外 |
 | [BASE.Network](SOCIETY/关系网络.md) |  |  |  |  |  |  |  | 本身·读写 |  |  |  |
-| [BASE.Person](SOCIETY/人.md) |  |  |  |  |  |  |  | 旧 |  | 读 |  |
+| [BASE.Person](SOCIETY/人.md) |  |  |  |  |  |  |  |  |  | 读 |  |
 | [BASE.Relations](NATIONS/文明关系.md) |  |  | 写 |  |  |  |  | 读写·旧 |  |  |  |
 | [BASE.Save](META/存档.md) |  |  |  |  | 旧 |  |  |  |  |  |  |
 | [BASE.Shell](META/游戏流程.md) | 写 |  |  |  |  | 读 |  |  |  |  |  |
@@ -56,7 +55,7 @@
 | [BASE.Story](STORY/剧情引擎.md) |  |  |  |  |  | 读 | 写 |  |  |  |  |
 | [BASE.Tastes](SOCIETY/爱好与需求.md) |  |  |  |  |  | 读 | 读写 | 读写 |  |  |  |
 | [BASE.Vision](NATIONS/视野与认知.md) |  |  |  |  |  |  |  |  |  |  | 例外 |
-| [BASE.World](WORLD/世界状态.md) |  | 旧 | 读·旧 | 读 | 旧 | 写 | 读写 | 读·旧 |  | 读 | 例外 |
+| [BASE.World](WORLD/世界状态.md) |  | 旧 | 读 | 读 | 旧 | 写 | 读写 | 读 |  | 读 | 例外 |
 | [COURT.Authority](COURT/王的精力与威望.md) | 读写 |  | 读 |  |  | 读 |  | 读写 |  | 读 |  |
 | [COURT.Edicts](COURT/敕令.md) | 读写 | 写 | 读写 |  | 读写 | 读写 | 读写 | 读写 |  |  |  |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身·读写 |  | 读 |  | 旧 | 写 | 读写 |  |  |  | 旧 |
@@ -65,11 +64,11 @@
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) | 读写 | 读写 |  |  | 读·旧 | 读写 | 读 | 读写·旧 | 读 |  |  |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 读写 | 写 | 读写 | 读 | 读写 | 读写·旧 | 读 | 读 | 读·例外 |
 | [DRIVE.Replay](DRIVE/重放.md) |  | 旧 |  |  |  |  |  |  |  |  |  |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 | 旧 |  | 读 | 读写·旧 | 读 | 读 | 读·旧 | 读 | 读 | 读·旧 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 | 旧 |  | 读 | 读写·旧 | 读 | 读 | 读 | 读 | 读 | 读·旧 |
 | [LAND.Adjacency](ECON/区域相邻加成.md) |  |  |  |  |  |  |  |  |  |  | 旧 |
-| [LAND.City](ECON/城市.md) |  |  |  |  |  |  |  | 旧 |  |  | 旧 |
+| [LAND.City](ECON/城市.md) |  |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.CityGrowth](ECON/城市成长与领土.md) |  |  | 读 |  |  |  | 读写 |  |  |  | 旧 |
-| [LAND.Diplomacy](NATIONS/外交.md) |  |  | 读 |  |  | 读写 | 读写 | 读写·旧 |  |  | 旧 |
+| [LAND.Diplomacy](NATIONS/外交.md) |  | ⚠️写 | 读 |  |  | 读写 | 读写 | 读写·旧 |  |  | 旧 |
 | [LAND.Disasters](WORLD/灾害.md) |  |  | 读写 |  |  | 写 | 读写 | 写 |  |  | 旧 |
 | [LAND.Districts](ECON/区域与建筑.md) |  |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Family](SOCIETY/家族.md) | 读写 |  |  |  |  | 读写 | 读写 | 读写 |  |  |  |
@@ -89,16 +88,15 @@
 | [LAND.Yields](ECON/产出.md) |  |  | 读 |  |  | 读写 | 读写 | 读写 |  |  | 旧 |
 | [OUTER.Pantheon](GODS/神谱与神的内容.md) |  |  | 读 |  |  |  |  |  |  |  |  |
 | [OUTER.Skills](GROWTH/术式.md) |  |  | 读写 | 读 |  | 读写 |  |  |  | 读 | 读·旧 |
-| [YOG.CivBirth](GODS/文明诞生.md) |  |  |  |  |  | 写 | 读写 | 读 |  |  | 旧 |
-| [YOG.DivineState](GODS/神的状态.md) |  |  |  |  |  |  | 读写 |  |  |  |  |
+| [YOG.CivBirth](GODS/文明诞生.md) |  |  |  |  |  | 写 | 读写 | 读写 |  |  | 旧 |
+| [YOG.DivineState](GODS/神的状态.md) |  |  |  |  |  |  | 读写 | 写 |  |  |  |
 | [YOG.Divinity](GODS/神性流动.md) |  |  |  |  |  |  | 写 |  |  |  |  |
 | [YOG.DoctrineSites](GODS/教义场所.md) |  |  |  |  |  |  |  | 读写 |  |  | 旧 |
-| [YOG.Faith](GODS/信仰与传教.md) |  |  | 读 |  |  | 写 |  |  |  |  | 旧 |
+| [YOG.Faith](GODS/信仰与传教.md) |  |  | 读 |  |  | 写 |  | 读 |  |  | 旧 |
 | [YOG.Gaze](GODS/神注视.md) |  |  | 读 |  |  | 读写 |  | 读写 |  |  |  |
 | [YOG.Gods](GODS/神.md) |  |  |  |  |  |  |  | 旧 |  |  |  |
-| [YOG.Oracles](GODS/神谕.md) |  |  |  | 读 |  | 写 | 写 |  |  |  | 旧 |
-| [YOG.OuterGods](GODS/外神.md) |  |  |  | 读 |  | 写 |  | 旧 |  |  | 旧 |
+| [YOG.Oracles](GODS/神谕.md) | 写 |  | 读写 |  | 读写 | 读写 | 读写 | 读写 |  |  | 旧 |
+| [YOG.OuterGods](GODS/外神.md) |  |  |  |  |  | 写 |  | 旧 |  |  | 旧 |
 | [YOG.Reason](GODS/理性池.md) |  |  |  |  |  |  | 本身·写 |  |  |  |  |
 | [YOG.Religion](GODS/宗教体制.md) |  |  | 读写 |  |  |  |  | 读写 |  |  |  |
-| [YOG.Wandering](GODS/游荡.md) |  |  |  |  |  |  |  | 读·旧 |  |  | 旧 |
 | [YOG.YogStart](GODS/犹格开局.md) |  |  |  | 读 |  | 读写 | 写 |  |  |  | 旧 |

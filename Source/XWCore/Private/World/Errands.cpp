@@ -40,16 +40,6 @@ namespace
 	const FName MemberKind(TEXT("ErrandMember"));
 	const FName LeaderKind(TEXT("ErrandLeader"));
 
-	/** 奖池的一行（`RewardPools.csv`）：带哪些标签、给什么、四档评价各自的权重 */
-	struct FRewardPoolRow
-	{
-		FName Id;
-		TArray<FName> Tags;
-		EYieldType Yield = EYieldType::Gold;
-		float Amount = 0.0f;
-		float Weights[(int32)EErrandGrade::Num] = {};
-	};
-
 	TArray<FErrandKindDef>& ErrandKindStorage() { static TArray<FErrandKindDef> T; return T; }
 	TArray<FRewardPoolRow>& ErrandPoolStorage() { static TArray<FRewardPoolRow> T; return T; }
 	bool& ErrandKindsLoaded() { static bool b = false; return b; }
@@ -86,7 +76,7 @@ namespace
 
 	void ErrandLoadPools(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("Yield"), TEXT("Amount"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("Yield"), TEXT("Amount"), TEXT("Item"),
 			TEXT("WeightCommon"), TEXT("WeightMedium"), TEXT("WeightHigh"), TEXT("WeightPerfect") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("RewardPools.csv"), Required, T, OutErrors);
@@ -100,7 +90,13 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
-			XWData::ParseEnumCell(T, Row, TEXT("Yield"), &GetYieldId, D.Yield, OutErrors);
+			D.Item = XWData::ParseIdCell(T, Row, TEXT("Item"));   // 道具类（L5b）：Appeasement / Equipment / Research，Yield 不用填
+			if (D.Item.IsNone()) { XWData::ParseEnumCell(T, Row, TEXT("Yield"), &GetYieldId, D.Yield, OutErrors); }
+			else if (D.Item != TEXT("Appeasement") && D.Item != TEXT("Equipment") && D.Item != TEXT("Research")
+				&& D.Item != TEXT("Blueprint") && D.Item != TEXT("LeafMap") && D.Item != TEXT("Clue"))   // 构筑图纸、宝图、线索：探索发（L5d）
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Item")) + TEXT(" must be Appeasement, Equipment, Research, Blueprint, LeafMap or Clue"));
+			}
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Amount")), D.Amount, OutErrors);
 			const TCHAR* WeightColumns[(int32)EErrandGrade::Num] = { TEXT("WeightCommon"), TEXT("WeightMedium"), TEXT("WeightHigh"), TEXT("WeightPerfect") };
 			for (int32 G = 0; G < (int32)EErrandGrade::Num; ++G) { XWData::ParseFloatOrZero(T, Row, C(WeightColumns[G]), D.Weights[G], OutErrors); }
@@ -219,7 +215,7 @@ namespace
 			for (const FRewardPoolRow& R : ErrandPools())
 			{
 				const float W = R.Weights[(int32)E.Grade];
-				if (W <= 0.0f || !R.Tags.ContainsByPredicate([Kind](FName T) { return Kind->RewardTags.Contains(T); })) { continue; }
+				if (W <= 0.0f || !R.Item.IsNone() || !R.Tags.ContainsByPredicate([Kind](FName T) { return Kind->RewardTags.Contains(T); })) { continue; }   // 道具类由使用方发
 				Rows.Add(&R);
 				Sum += W;
 			}
@@ -255,6 +251,11 @@ namespace
 namespace XWErrands
 {
 void SetSkimRate(FSkimRate Rate) { SkimRate() = Rate; }
+
+float GetSkimRate(const FXWWorld& World, FPersonHandle Leader)
+{
+	return SkimRate() ? FMath::Clamp(SkimRate()(World, Leader), 0.0f, 1.0f) : 0.0f;
+}
 
 const FErrandKindDef* FindKind(FName Id)
 {
@@ -336,7 +337,19 @@ void AddProgress(FXWWorld& World, int32 Id, float Delta)
 void AddClue(FXWWorld& World, int32 Id, FName Clue)
 {
 	FErrand* E = ErrandFindMutable(World, Id);
-	if (E && E->Status == EErrandStatus::Active && !Clue.IsNone()) { E->Clues.AddUnique(Clue); }
+	if (E && !Clue.IsNone()) { E->Clues.AddUnique(Clue); }   // 结束了也记（探索办成时给的线索，L5d）
+}
+
+void AddReward(FXWWorld& World, int32 Id, FName Reward)
+{
+	FErrand* E = ErrandFindMutable(World, Id);
+	if (E && !Reward.IsNone()) { E->Rewards.Add(Reward); }
+}
+
+void SetDeadline(FXWWorld& World, int32 Id, int32 Deadline)
+{
+	FErrand* E = ErrandFindMutable(World, Id);
+	if (E && E->Status == EErrandStatus::Active) { E->Deadline = FMath::Max(World.GetCurrentTurn() + 1, Deadline); }
 }
 
 void Abandon(FXWWorld& World, int32 Id)
@@ -424,5 +437,26 @@ void TickTurn(FXWWorld& World)
 void Serialize(FArchive& Ar, FXWErrands& Errands)
 {
 	Ar << Errands.List << Errands.NextId;
+}
+
+const FRewardPoolRow* DrawReward(FXWWorld& World, const TArray<FName>& Tags, EErrandGrade Grade, TFunctionRef<bool(const FRewardPoolRow&)> Filter)
+{
+	TArray<const FRewardPoolRow*> Rows;
+	float Sum = 0.0f;
+	for (const FRewardPoolRow& R : ErrandPools())
+	{
+		const float W = R.Weights[(int32)Grade];
+		if (W <= 0.0f || !R.Tags.ContainsByPredicate([&Tags](FName T) { return Tags.Contains(T); }) || !Filter(R)) { continue; }
+		Rows.Add(&R);
+		Sum += W;
+	}
+	if (Sum <= 0.0f) { return nullptr; }
+	float Pick = World.GetRandom(EXWRandom::Errands).FRandRange(0.0f, Sum);
+	for (const FRewardPoolRow* R : Rows)
+	{
+		Pick -= R->Weights[(int32)Grade];
+		if (Pick <= 0.0f) { return R; }
+	}
+	return Rows.Last();
 }
 }

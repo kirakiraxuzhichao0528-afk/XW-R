@@ -235,11 +235,10 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << AdamOffers;
 	Ar << AdamOfferEras;
 	Ar << AdamChildrenBorn;
-	Mark(TEXT("Rituals"));   // 玩家介入 D-2a
-	Ar << Rituals;
+	Mark(TEXT("GroundLoot"));   // 玩家介入 D-2a
 	Ar << GroundLoot;
-	Mark(TEXT("OracleHands"));   // 玩家介入 D-3b
-	XWArchive::SerializeSorted(Ar, OracleHands);
+	Mark(TEXT("Oracles"));   // 第一版落地 L5b
+	XWOracles::Serialize(Ar, Oracles);
 
 	if (Ar.IsLoading())
 	{

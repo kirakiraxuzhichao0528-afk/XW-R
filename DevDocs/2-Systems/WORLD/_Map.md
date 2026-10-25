@@ -19,7 +19,10 @@ flowchart LR
   BASE_Util["通用组件<br/>BASE.Util"]
   BASE_World["世界状态<br/>BASE.World"]
   LAND_MapGen["地图生成<br/>LAND.MapGen"]
-  LAND_Tile["地块<br/>LAND.Tile"]
+  subgraph G_LAND_Tile["地块"]
+    LAND_Tile["地块<br/>LAND.Tile"]
+    LAND_Disasters["灾害<br/>LAND.Disasters"]
+  end
   BASE_Effects -.-> X_GODS
   X_GODS(("GODS"))
   classDef redo fill:#fde2c8,stroke:#d9822b

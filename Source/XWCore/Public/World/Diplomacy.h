@@ -205,6 +205,10 @@ struct FDiplomacyParams
 	float OpinionPerTradeRoute = 2.0f;
 	float OpinionTradeRouteMax = 6.0f;
 	float OpinionPerFriction = -0.5f;
+	/** 同一阵线（第一版落地 L5c）：主信古神的文明对犹格文明 + */
+	float OpinionSameFront = 20.0f;
+	/** 同一阵线：主信古神的人对犹格文明认同每年 + */
+	float SameFrontIdentityPerYear = 2.0f;
 	/** 关系值总数夹在 ± 这个数 */
 	float OpinionLimit = 100.0f;
 	/** 档位（只用于显示）：≥ 友好线是友好，≤ 敌视线是敌视 */

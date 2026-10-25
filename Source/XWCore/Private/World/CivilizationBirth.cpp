@@ -31,6 +31,7 @@
 #include "Movement/HexPathfinder.h"
 #include "World/WorldEvents.h"
 #include "Core/XWText.h"
+#include "World/Camps.h"
 
 const TCHAR* GetCivBirthSeedName(ECivBirthSeed Seed)
 {
@@ -857,7 +858,25 @@ int32 TickFounders(FXWWorld& World)
 			Believers.Add(Handle);
 		});
 
-	for (FPersonHandle Handle : Believers)   // ⚠️ 槽位序第一个 = 用户说的「第一个产生信仰的角色」的确定性近似
+	// 第一版落地 L5c：这位神还没入籍的信徒够 `FoundBelievers`（3，先知在内）才建国；开国者是先知，没有先知就信仰度最高的
+	TMap<FGodHandle, int32> BelieverCount;
+	for (FPersonHandle H : Believers) { if (const FPerson* B = World.GetEntities().FindPerson(H)) { ++BelieverCount.FindOrAdd(B->MainGod); } }
+	TMap<FGodHandle, FPersonHandle> Pick;
+	for (FPersonHandle H : Believers)
+	{
+		const FPerson* B = World.GetEntities().FindPerson(H);
+		if (!B || BelieverCount.FindRef(B->MainGod) < World.CivBirthParams.FoundBelievers) { continue; }
+		const FPersonHandle Prophet = XWCamps::GetProphet(World, B->MainGod);
+		FPersonHandle& Chosen = Pick.FindOrAdd(B->MainGod);
+		if (H == Prophet) { Chosen = H; continue; }
+		if (Chosen == Prophet && Prophet.IsSet() && Believers.Contains(Prophet)) { continue; }
+		if (!Chosen.IsSet() || XWStances::GetFaith(World, H, B->MainGod) > XWStances::GetFaith(World, Chosen, B->MainGod)) { Chosen = H; }
+	}
+	Believers.Reset();
+	for (const TPair<FGodHandle, FPersonHandle>& P : Pick) { Believers.Add(P.Value); }
+	Believers.Sort([](const FPersonHandle& A, const FPersonHandle& B) { return A.Index < B.Index; });   // 确定性
+
+	for (FPersonHandle Handle : Believers)
 	{
 		FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person) { continue; }
@@ -932,107 +951,9 @@ int32 TickHumanEmergence(FXWWorld& World)
 		return 0;
 	}
 
-	// --- ⭐⭐ **投放到世界各处**（用户 2026-09-19 定）---
-	//
-	//   ⚠️⚠️ 原来是在亚当周围 `EmergenceRadius` 格螺旋找地方 ——
-	//      ⭐ 而亚当现在关在**深海海底**，他周围全是水，
-	//      ⭐⭐ 照旧的话每一格都会被 `IsPassable` 跳过，
-	//      **一个人都生不出来，而且不报任何错**。
-	//
-	//   ⭐ 现在：全图收候选，再从候选里随机取。
-	//      ⚠️ 遍历顺序固定（按下标升序）、随机只走世界随机流（出生） ——
-	//      确定性靠这两条，不靠螺旋。
-	TArray<int32> Candidates;
-	{
-		const int32 TileCount = World.GetGrid().GetTileCount();
-		Candidates.Reserve(TileCount / 4);
-
-		for (int32 TileIndex = 0; TileIndex < TileCount; ++TileIndex)
-		{
-			if (World.GetOccupancy().IsOccupied(TileIndex)) { continue; }
-			if (!XWMovement::IsStandable(World.GetMap(), TileIndex, World.MovementParams))
-			{
-				continue;
-			}
-			Candidates.Add(TileIndex);
-		}
-	}
-
-	if (Candidates.Num() == 0)
-	{
-		// ⚠️ 整张图没有一块空的可通行地 —— ⭐ 要出声：
-		//    ⚠️⚠️ 静默返回的话，"人口不涨了"会被当成别的系统的问题。
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] Adam cannot place anyone: no free passable tile on the map."));
-		return 0;
-	}
-
-	int32 Born = 0;
-	while (Born < Wanted && Candidates.Num() > 0)
-	{
-		// ⭐ 抽一个就**从候选里拿掉** —— ⚠️ 不拿掉的话同一格会被抽第二次，
-		//    而那一次会被 1UPT 挡掉，表现为"这回合少生了几个"。
-		const int32 Pick = World.GetRandom(EXWRandom::Birth).RandRange(0, Candidates.Num() - 1);
-		const int32 TileIndex = Candidates[Pick];
-		Candidates.RemoveAtSwap(Pick, 1, EAllowShrinking::No);
-
-		// --- ⭐⭐ 先从**出生池**取（S5，2026-09-20）---
-		//
-		//   ⭐ 用户设定：先在工坊做好一批角色，亚当生的就是他们；
-		//      这批用完之后**回退到随机生成**（用户 2026-09-20 定）。
-		//   ⚠️ 池子从来没灌过（测试路径、没有那个文件）时也走这条回退 ——
-		//      ⭐ `TakeFromBirthPool` 里会出声说明是哪一种情况。
-		FPerson Person;
-		FAppearance Authored;
-		const bool bFromPool = World.TakeFromBirthPool(Person, Authored);
-
-		if (!bFromPool)
-		{
-			// ⭐ 造人唯一入口（2026-09-19）
-			Person = XWPersonTemplates::RollDefault(World.GetRandom(EXWRandom::Birth));
-		}
-		Person.State = EPersonState::OnMap;
-		Person.TileIndex = TileIndex;
-		Person.MovementLeft = Person.MaxMovement;
-
-		// ⭐⭐ 生出来的是**无归属的人** —— ⚠️ 在第一位外神被信仰之前，
-		//    他们不建城、不成文明。
-		const FPersonHandle Handle =
-			World.GetEntities().AddUnaffiliatedPerson(MoveTemp(Person));
-		if (!Handle.IsSet()) { continue; }
-		XWEvents::Signal(World, TEXT("Born"), Handle);   // 碎片剧情（A-3f1）
-
-		World.PlacePersonAt(Handle, TileIndex);
-
-		// ⭐⭐ 池子里的人**带着自己的脸** —— ⚠️ 不写进去的话
-		//    `GetOrRollAppearance` 会给他另滚一张，
-		//    ⭐ 于是"我在工坊里捏的那个人"进游戏之后完全不是那个样子。
-		//    ⚠️ 外观旁表的注释里早就写了这条路：「捏过的人直接往 `Appearances` 里写」。
-		if (bFromPool)
-		{
-			World.Appearances.Add(Handle, Authored);
-		}
-
-		// ⚠️⚠️ 理性**必须从池子里取**。
-		//    ⭐ 世界观里这份理性是**亚当分化出来的**，而亚当那份来自犹格 ——
-		//       ⏳ 池子就是犹格，所以数值上等价，只是少了亚当这一环。
-		if (FPerson* Spawned = World.GetEntities().FindPerson(Handle))
-		{
-			XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool());
-		}
-
-		++Born;
-	}
-
-	// ⭐⭐ **无论投够没投够都置位** —— ⚠️ 只在"投够了"时置位的话，
-	//    地图太挤 / 候选不足的那一局，亚当会**每回合再试一次**，
-	//    ⭐ 于是"只投一次"这条规则就有了一个没人记得的例外。
-	World.bAdamSeeded = true;
-
-	UE_LOG(LogTemp, Display,
-		TEXT("[XW] Adam placed %d people across the world (wanted %d); he will not place more."),
-		Born, Wanted);
-
+	// 第一版落地 L5c：按族群投（每群 3 ~ 12 人站在一片格上，就是营地），投完给每位外神挑先知（`XWCamps`）
+	const int32 Born = XWCamps::SeedClans(World, Wanted);
+	World.bAdamSeeded = true;   // 无论投够没投够都置位：只投一次
 	return Born;
 }
 

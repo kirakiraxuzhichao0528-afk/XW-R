@@ -1,8 +1,37 @@
-﻿# 神谕（玩家介入 D-3b，2026-10-11 用户定；设计见 docs/基地/3-计划/玩法流程.md 第 14 章「神谕」）。一行一张牌。Theme：Tutorial / Restraint / Crusade / Purge（Tutorial 只发给犹格文明、按 Tutorial 的顺序发；别的按局面 × 神的性格 × 冷落抽）；Requirement：OfferAppeasement / SacrificeMonster / SacrificeOwn / SacrificeNestMother / SacrificeHeretic；Ritual：Any 或仪式 Id；Count 要几次；Deadline 几回合；Rewards：TreasuryDivinity 数 / ResearchPush 比例 / AdamChild 次数（只给犹格文明；可以空着 = 没有奖励），「|」隔开；Weight 基础权重；Gods 哪些神会发（途径 Id，「|」隔开，空 = 全部）；Words = 神的话（一句；清醒度不分档，口气以后交给大模型）。数值全是占位。改完 XW.Data.Reload
-# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
-Id,Theme,Requirement,Ritual,Count,Deadline,Rewards,Weight,Gods,Tutorial
-Oracle.Tutorial.Offering,Tutorial,OfferAppeasement,Any,1,30,TreasuryDivinity 20,1,,1
-Oracle.Tutorial.Monster,Tutorial,SacrificeMonster,Any,1,30,,1,,2
-Oracle.Restraint,Restraint,SacrificeOwn,Any,1,20,TreasuryDivinity 30|AdamChild 1,1,,0
-Oracle.Crusade,Crusade,SacrificeNestMother,Any,1,25,TreasuryDivinity 50,1,,0
-Oracle.Purge,Purge,SacrificeHeretic,Any,1,20,ResearchPush 0.25,1,,0
+﻿# 神谕的模板（第一版落地 L5b，2026-10-25 用户定；卡 DevDocs/2-Systems/GODS/神谕.md，内容见神谕-附表-神谕池.md）。一行一个模板；名字、神的话在文字表 Data.csv，键 Oracles.<Id>.Name / Oracles.<Id>.Words（话里的参数 {Target} 目标 {Goal} 要做到多少 {Turns} 期限）
+# Line：Main 主线（三选一必须挑）/ Side 支线（可以都不接）；Kind：完成条件（Support 扶持某神（L5c） · Expand 扩张 · Preach 传教 · Cultivate 栽培 · Offer 献上 · Guard 守护 · Strike 打击 · Diplomacy 外交 · Explore 探索 · Seek 寻人 · Slaughter 杀戮 · Transgression 越界 · Worship 被膜拜 · Dread 恐惧 · Destruction 毁灭 · Pain 痛苦 · Lust 色欲 · Abandon 抛弃 · Despair 绝望 · Still 静守 · Spare 别献他）
+# Desire：支线属于哪种原始欲望（神只出它所爱的那两种，关系网络 神 → 兴趣「所爱」）；Gods：附加池，只有这些途径的神下（空 = 通用池）；Source：God 神 / Fake 奈亚冒充的假神谕 / Adam 亚当经奈亚递的请求
+# TierMin / TierMax：档位范围（按接的人的序列取：凡人 1 · 信徒 2 · 司祭 3 · 主教起 4，夹在范围里）；Weight 抽它的权重（主线再乘这位神在 OracleGods.csv 的偏好）；Scale 参数倍率（空 = 1）；Foreign：Yes = 目标在关系最好的别国；People：Yes = 守护的是几个人
+# 还没做的：执念、狂怒、疯狂（L7b）；附加池里要别的系统的（共梦、黄印、那出戏、血契之婚、风中追猎、熄灭神迹、蜕皮、守夜、先兆之歌、追根、泄密、海底的回声）随 L6 以后补。数都是占位
+Id,Line,Kind,Desire,Gods,Source,TierMin,TierMax,Weight,Scale,Foreign,People
+Main.Expand,Main,Expand,,,God,2,3,1,,,
+Main.Preach,Main,Preach,,,God,2,3,1,,,
+Main.Cultivate,Main,Cultivate,,,God,2,4,1,,,
+Main.Offer,Main,Offer,,,God,2,4,1,,,
+Main.Guard,Main,Guard,,,God,2,3,1,,,
+Main.Strike,Main,Strike,,,God,2,4,1,,,
+Main.Diplomacy,Main,Diplomacy,,,God,2,3,1,,,
+Main.Explore,Main,Explore,,,God,1,3,1,,,
+Main.Seek,Main,Seek,,,God,2,3,1,,,
+Side.Slaughter,Side,Slaughter,Desire.Slaughter,,God,1,3,1,,,
+Side.Transgression,Side,Transgression,Desire.Transgression,,God,1,3,1,,,
+Side.Worship,Side,Worship,Desire.Worship,,God,1,3,1,,,
+Side.Dread,Side,Dread,Desire.Dread,,God,1,3,1,,,
+Side.Destruction,Side,Destruction,Desire.Destruction,,God,1,3,1,,,
+Side.Pain,Side,Pain,Desire.Pain,,God,1,3,1,,,
+Side.Lust,Side,Lust,Desire.Lust,,God,1,3,1,,,
+Side.Abandon,Side,Abandon,Desire.Abandon,,God,1,3,1,,,
+Side.Despair,Side,Despair,Desire.Despair,,God,1,3,1,,,
+# 每位神的附加池（第一版做判得了的一半）
+Extra.Yog.Spread,Main,Cultivate,,Path.Yog,God,2,4,1,,Yes,
+Extra.Yog.Support,Main,Support,,Path.Yog,God,2,4,1,,,
+Extra.Deep.TideRite,Main,Offer,,Path.Deep,God,3,4,1,,,
+Extra.Wind.FarJourney,Main,Explore,,Path.Wind,God,2,3,1,2,,
+Extra.Ember.Purify,Main,Strike,,Path.Ember,God,2,4,1,1.5,,
+Extra.Torpor.Still,Main,Still,,Path.Torpor,God,1,2,1,,,
+Extra.Torpor.Tribute,Main,Offer,,Path.Torpor,God,2,3,1,2,,
+Extra.Scale.Nest,Main,Guard,,Path.Scale,God,2,3,1,,,Yes
+# 奈亚的假神谕（冒充接的人的神，叫他去打那位神亲近的神；心声、预兆看得出不对 L5f）、亚当的请求（只给主角）
+Fake.Strike,Side,Strike,,,Fake,1,3,1,,,
+Adam.Child,Side,Guard,,,Adam,1,2,1,,,Yes
+Adam.Spare,Side,Spare,,,Adam,1,2,1,,,

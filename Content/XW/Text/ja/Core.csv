@@ -25,14 +25,13 @@ AITree.Governor.Craft,装備を鍛造する（e4）
 AITree.Governor.Production,予約が空になったら区域 / 建物 / 神跡 / 修復を予約する（c3）
 AITree.Governor.Projects,区域プロジェクトを始める（c3）
 AITree.Governor.Purchase,金貨 / 信仰で買う（c3）
-AITree.Governor.Sacrifice,この都市から出た人のそばで倒れている人か怪物を儀式供犠で捧げる（プレイヤー介入 D-2c）
 AITree.Governor.TradeRoute,交易路を開く（c3、H-159）
 AITree.Governor.UnrestOrders,信仰の動揺の際に皆殺し / 移住（c3）
 AITree.King.Methods,方略表の AIWeight で方略と聖訓を選ぶ（5c、信条に代わる）
 AITree.King.Diplomacy,和平、使節団、取引への返答（c2）
 AITree.King.KeepDirections,ルールでの代行では方針を定めず、何もしない（g5d：方針はモデルだけが定める）
 AITree.King.Research,研究を選ぶ：解放 ÷ 費用（c2）
-AITree.King.Sacrifice,自国の出発都市を持たない人のそばで倒れている人か怪物を儀式供犠で捧げる（プレイヤー介入 D-2c）
+AITree.King.Sacrifice,手元の本線の神託が献上を求めるとき、倒れた敵や怪物、首都の蔵の品を捧げる（第一版 L5b）
 AITree.King.Gift,毎年、王への忠誠が最も低い（40 未満）城主か役職者に贈り物をひとつ贈る（補完 C3b-1）
 AITree.Person.CaptureCity,交戦国の守りが空になった都市に隣接していれば入城して占領する（f5）
 AITree.Person.DoJob,仕事があれば仕事をし、終わるかできなくなれば仕事を置いて都市へ戻る。仕事がなければ成功扱いにしない（d1 から）
@@ -236,41 +235,20 @@ Obs.NothingToSlot,装着できる術式はない（枠が開いていない、�
 Obs.NothingToStart,始められるプロジェクトはない
 Obs.RejectOffer,「{Civ}」の提案を断る：{Reason}
 Obs.Unreachable,このターンに届く周りのマスがない
-Oracle.Backlash,報い
-Oracle.BacklashCrusade,近くの巣からそれぞれ怪物が {Count} 体多く湧き、都市を襲う
-Oracle.BacklashLevel,期限切れで第 {Level} 段階の報いを受ける：{What}
 Oracle.BacklashNote,（「{Card}」：{What}）
-Oracle.BacklashPurge,異教徒の最も多い都市で {Count} 人が異なる神に改宗する
-Oracle.BacklashRestraint,人口超過の最も大きい都市で {Count} 人が無作為に死ぬ
-Oracle.Converted,「{City}」で {Count} 人が{God}に改宗した
+Oracle.Converted,信徒 {Count} 人が{God}に改宗した
 Oracle.Deaths,「{City}」で {Count} 人が死んだ
-Oracle.Fulfilled,「{Card}」（{Rewards}）
+Oracle.Fulfilled,「{Card}」達成（{Grade}）：{Rewards}
 Oracle.God,神
-Oracle.HereticGod,異なる神
-Oracle.Holding,「{Card}」（{Theme}）：{Requirement}、第 {Turn} ターンまで。背いた回数 {Defiance}
-Oracle.NoBacklash,報いはない
 Oracle.NoCityToPunish,罰する都市がない
 Oracle.NoHeretic,都市に異教徒はおらず、今回は空振りに終わった
 Oracle.NoNest,近くに巣はなく、今回は空振りに終わった
 Oracle.NoReward,報酬なし
-Oracle.NoneYet,神託なし（次は早くて第 {Turn} ターン。背いた回数 {Defiance}）
-Oracle.Progress,{What}（{Done} / {Count}）
+Oracle.NoneYet,神託なし（次の本線は早くて第 {Turn} ターン；背き {Defiance} 回）
 Oracle.Raid,近くの巣 {Nests} 箇所で怪物が {Count} 体増え、自国の都市へ向かう
-Oracle.ReqHeretic,他の神を信じる者を一人捧げる
-Oracle.ReqMonster,倒れた怪物を一体捧げる
-Oracle.ReqNestMother,倒れた巣母を一体捧げる
-Oracle.ReqOffer,鎮め物を一つ奉納する
-Oracle.ReqOwn,自国の人を一人捧げる
-Oracle.RewardAdam,アダムがもう {Count} 回産む
-Oracle.RewardDivinity,国庫の神性 +{Amount}
-Oracle.RewardResearch,研究中の節点がそれぞれ {Percent}% 進む
-Oracle.Sent,「{Card}」：{Requirement}、{Days} ターン以内（第 {Turn} ターンまで）{Words}
-Oracle.SentWords,——「{Words}」
-Oracle.TutorialNoBacklash,手ほどきの札は期限切れでも報いがない
-Oracle.WarnOnExpire,期限切れでも警告だけ（背いた回数 +1）
+Oracle.RewardDivinity,神性 +{Amount}
+Oracle.RewardResearch,研究中の星がそれぞれ {Percent}% 進む
 Oracle.WarningOnly,今回は警告だけ
-Oracle.WarningWords,今回は警告だけ——「{Words}」
-Oracle.WithRitual,（{Ritual}で）
 Personality.Function.Fe.Stress,感情がうまく通じなくなると、抑えていた思考が皮肉な決めつけとして現れ、人を最悪に見積もり、疑心暗鬼になって責任を人に押しつけやすい。
 Personality.Function.Fe.Trait,温和で思いやりがあり、人付き合いがうまい。皆をつなぐ接着剤で、合意をまとめ、衝突を収め、和を保つのが得意。
 Personality.Function.Fi.Stress,無口で近寄りがたく、冷たく憂鬱に見える。抑えた思考が冷酷な一本気となり、事実や一つの細部に執着して、何がなんでも押し通そうとする。
@@ -426,7 +404,7 @@ Rule.Why.ExploreHere,着いたので宝の地点を探査する
 Rule.Why.ExploreScore,、判定能力 {Score}
 Rule.Why.ExploreWalk,"[{Col}, {Row}] の宝の地点を探査しに行く"
 Rule.Why.Focus,、{Name}を集中攻撃
-Rule.Why.ForOracle,神託「{Card}」を果たす：{Why}
+Rule.Why.ForOracle,手元の神託が献上を求めている
 Rule.Why.FoundCityGo,"[{Col}, {Row}] に都市を築きに行く：候補地の評価 {Raw}、送り出した都市から {Distance} マス、割引後 {Score}"
 Rule.Why.FoundCityHere,着いたので都市を築く
 Rule.Why.FoundCityWalk,"[{Col}, {Row}] に都市を築きに行く"
@@ -438,7 +416,6 @@ Rule.Why.GuessUnknown,何かわからない
 Rule.Why.GuessVillage,廃村らしい
 Rule.Why.GuessWater,沈没船らしい
 Rule.Why.HousingTight,。人口 {Population} に住居 {Housing}、住居が手狭
-Rule.Why.HuntNestMother,巣母討伐（神託）
 Rule.Why.ImproveGo,"[{Col}, {Row}] に{Improvement}を建てに行く：収益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"[{Col}, {Row}] に{Improvement}を建てに行く{Worked}"
 Rule.Why.ImproveHere,{Improvement}を建てる
@@ -453,9 +430,6 @@ Rule.Why.NotOurWar,こちらが宣戦した戦争ではない
 Rule.Why.NothingUnlocked,（なし）
 Rule.Why.OurWarNotWeary,こちらが宣戦した戦争で、厭戦 {Weariness} は {Line} に届かない
 Rule.Why.Pass,このラウンドは手を出していないのでパス
-Rule.Why.PrayForSerenity,その都市の安寧度が足りないので安寧を祈る
-Rule.Why.PrayForYield,産出を祈る
-Rule.Why.PrayerAffordable,国庫の神性 {Budget} は祈願の全期間 {Cost} に足りる、{Aim}
 Rule.Why.PreachGo,「{City}」へ布教に行く：送り出した都市から {Distance} マス
 Rule.Why.PreachHere,「{City}」に布教する
 Rule.Why.PreachScore,、説法 {Preach}
@@ -471,7 +445,6 @@ Rule.Why.RescueWalk,"[{Col}, {Row}] へ救助に行く"
 Rule.Why.Research,{Unlocks}を解放、費用 {Cost}
 Rule.Why.Retreat,退く
 Rule.Why.RetreatOutOfReach,交戦中で届かないので退く
-Rule.Why.RitualAffordable,国庫の神性 {Budget} は{Ritual}の全期間 {Cost} に足りる
 Rule.Why.RouteDomestic,国内の交易路
 Rule.Why.RouteDomesticInfiltrate,国内の交易路、浸透
 Rule.Why.RouteInternational,国際交易路
@@ -601,6 +574,47 @@ Command.EdictNoHostage,彼の一番大切な人が自国の都市にいない
 Command.EdictAlreadyHostage,すでに彼の大切な人を押さえている
 Obedience.Reason.Vengeance,血の仇を討つまでは何もする気になれない
 Obedience.Reason.Seduced,心はもうあの人に捧げた
+Oracle.Adam,アダム
+Oracle.Displeasure,神の不満
+Oracle.BacklashSelf,本人の神性が {Amount} 減った
+Oracle.Blight,首都の食料・生産が一年間それぞれ {Percent}% 減る
+Oracle.BlightSource,神託の反動
+Oracle.HandMain,本線：{Text}
+Oracle.HandSide,支線：{Text}
+Oracle.HandChoice,選択肢 {Slot}：{Text}
+Oracle.NoSeat,神託なし
+Oracle.RewardAppeasement,{Tier}の慰撫物 1 つ
+Oracle.RewardEquipment,装備「{Name}」
+Oracle.RewardYield,{Yield} +{Amount}
+Oracle.Task,{Opener}{Text}（{Tier} 段、第 {Turn} ターンまで）
+Oracle.TaskLine,「{Name}」{Words}（{Now} / {Goal}）
+Command.OfferNeedHolySite,自国の者は聖堂区のある自国の都市でなければ捧げられない
+Command.OfferNoGod,その神はいないか、すでに隕落している
+Command.OfferNobodyBeside,そばに自国の者がいない
+Command.OfferNotDowned,捧げられるのは倒れた他国の者か怪物だけ
+Command.OfferNotInCapital,捧げられるのは首都の蔵にある品だけ
+Command.OfferNotOfferable,捧げられるのは慰撫物か装備だけ
+Command.OfferNotThisOne,主人公や王自身は捧げられない
+Command.OfferPlea,本人が拒み、嘆願の上奏を差し出した
+Command.OracleAlreadyDeceiving,この神託はすでに欺いている
+Command.OracleAlreadySent,すでに人を遣わしている
+Command.OracleBadSlot,その選択肢はない
+Command.OracleMustChoose,本線の神託は必ず一つ選ばねばならない
+Command.OracleNoChoices,いま選べる神託はない
+Command.OracleNoMain,ヨグの本線の神託を持っていない
+Command.OracleStillWatched,前回の偽りの報告がまだヨグに見られている
+Memo.SacrificePlea.Said,{Speaker}が王に乞う：わたしを{God}に捧げないでください。
+Memo.SacrificePlea.Inner.True,まだ死にたくない。
+Oracle.Opener.Path.Yog,門の向こうから囁きが届く――
+Oracle.Opener.Path.Slumber,夢の中で声が言う――
+Oracle.Opener.Path.Yellow,黄色の文字が浮かび上がる――
+Oracle.Opener.Path.Deep,潮騒の中に言葉がある――
+Oracle.Opener.Path.Wind,風が一言を運んでくる――
+Oracle.Opener.Path.Ember,炎の中に言葉がある――
+Oracle.Opener.Path.Torpor,地の底から緩慢な言葉が届く――
+Oracle.Opener.Path.Scale,蛇の擦れる声が言う――
+Oracle.Opener.Path.Gaze,遠くで何かが見つめ、言う――
+Oracle.Opener.Adam,ナイアが一枚の紙片を渡してくる。アダムの筆跡だ――
 Command.PactRefused,{Civ}の王が承知しない
 Command.PactWrongState,今の両国の関係ではできない
 Command.PactVassal,藩属は自分で同盟や圧力をかけられず、藩属とも同盟できない
@@ -620,3 +634,5 @@ Deal.OfferSaid,取引を提案する。
 Deal.DemandSaid,物を要求する。
 Memo.AllyCall.Said,{Speaker}が奏上：{Enemy}が同盟国{Civ}に宣戦し、{Civ}が我らに出兵を求めております。ご裁可を。
 Memo.AllyCall.Inner.True,盟約は盟約だが、この戦では人が死ぬ。
+Command.EdictNotInCamp,野営地の族人を選ぶ必要がある
+Clan.Name,{Name}の一族

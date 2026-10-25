@@ -249,7 +249,7 @@ Enum.ECommandVerb.PutOff,先不管
 Enum.ECommandVerb.Raze,摧毁城
 Enum.ECommandVerb.RejectPeace,拒绝议和
 Enum.ECommandVerb.RescueFallen,救助
-Enum.ECommandVerb.Sacrifice,仪式献祭
+Enum.ECommandVerb.Sacrifice,献上
 Enum.ECommandVerb.SendDelegation,派代表团
 Enum.ECommandVerb.SetDirection,定方针
 Enum.ECommandVerb.SetResearch,选研究
@@ -648,23 +648,8 @@ Enum.EOpinionSource.TradedWithUs,和我做过交易
 Enum.EOpinionSource.WarOnOthers,对别国宣战
 Enum.EOpinionSource.WarOnUs,对我宣战
 
-Enum.EOracleRequirement.Default,未知
-Enum.EOracleRequirement.OfferAppeasement,供奉安抚物
-Enum.EOracleRequirement.SacrificeHeretic,献信别的神的人
-Enum.EOracleRequirement.SacrificeMonster,献倒下的怪物
-Enum.EOracleRequirement.SacrificeNestMother,献巢母
-Enum.EOracleRequirement.SacrificeOwn,献本国的人
 
-Enum.EOracleReward.AdamChild,亚当孕育
-Enum.EOracleReward.Default,未知
-Enum.EOracleReward.ResearchPush,在研推进
-Enum.EOracleReward.TreasuryDivinity,国库神性
 
-Enum.EOracleTheme.Crusade,讨伐
-Enum.EOracleTheme.Default,未知
-Enum.EOracleTheme.Purge,清洗
-Enum.EOracleTheme.Restraint,节制
-Enum.EOracleTheme.Tutorial,引导
 
 Enum.EPersonJobKind.Expedition,出征
 Enum.EPersonJobKind.Explore,探查藏宝点
@@ -690,10 +675,6 @@ Enum.ECognitiveFunction.Fe,外倾情感
 
 
 
-Enum.EPrayerKind.Default,未知
-Enum.EPrayerKind.Growth,增长
-Enum.EPrayerKind.Serenity,安宁
-Enum.EPrayerKind.Yield,产出
 
 Enum.EPreachResult.AlreadyActed,这回合已经行动过
 Enum.EPreachResult.DoctrineForbids,所在教派的教义不许他传教
@@ -774,17 +755,7 @@ Enum.EResourceClass.Bonus,奖励
 Enum.EResourceClass.Luxury,奇珍
 Enum.EResourceClass.Strategic,战略
 
-Enum.ERitualReward.Default,未知
-Enum.ERitualReward.Prayer,城市加成
-Enum.ERitualReward.Treasury,国库神性
 
-Enum.ERitualVictim.Appeasement,安抚物
-Enum.ERitualVictim.Default,未知
-Enum.ERitualVictim.DownedEnemy,倒下的敌人
-Enum.ERitualVictim.DownedMonster,倒下的怪物
-Enum.ERitualVictim.DownedUnaffiliated,倒下的无归属的人
-Enum.ERitualVictim.Equipment,装备
-Enum.ERitualVictim.OwnPerson,本国的人
 
 Enum.ERollShape.Normal,正态
 Enum.ERollShape.PowerLow,偏低
@@ -1122,6 +1093,12 @@ Enum.EWorldEventKind.OathBroken,背誓
 Enum.EWorldEventKind.SoulmateLost,失去挚爱
 Enum.EWorldEventKind.ForbiddenLoveFound,禁忌之恋败露
 Enum.EWorldEventKind.Adopted,收养
+Enum.ECommandVerb.ChooseOracle,领受神谕
+Enum.EWorldEventKind.SacrificePlea,求情
+Enum.EErrandGrade.Common,普通
+Enum.EErrandGrade.Medium,中等
+Enum.EErrandGrade.High,上等
+Enum.EErrandGrade.Perfect,完美
 Enum.EWorldEventKind.PactChanged,盟约变动
 Enum.EOpinionSource.BetrayedAlliance,背盟
 Enum.EOpinionSource.MarriageTie,联姻
@@ -1131,3 +1108,4 @@ Enum.EOpinionSource.Embargoed,对我禁运
 Enum.EOpinionSource.LoanUnpaid,欠债不还
 Enum.EOpinionSource.Bloodline,联姻的血脉
 Enum.ETradeResult.Embargoed,两国之间禁运，商路开不了
+Enum.EOpinionSource.SameFront,同一阵线

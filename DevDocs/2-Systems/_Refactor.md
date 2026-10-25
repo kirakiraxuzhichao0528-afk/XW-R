@@ -4,14 +4,12 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（21）
+## 重做（13）
 
 - [AGENT.Exploration](GROWTH/探索.md) 探索 · 未做 · 等 第一版落地 L5d
-- [BASE.Bonds](SOCIETY/人际.md) 人际 · 部分 · 等 第一版落地 L5c
-- [BASE.Kin](SOCIETY/亲属.md) 亲属 · 部分 · 等 第一版落地 L5c
 - [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 在跑 · 等 第一版落地 L8a
 - [COURT.Authority](COURT/王的精力与威望.md) 王的精力与威望 · 部分 · 等 第一版落地 L5f
-- [COURT.Edicts](COURT/敕令.md) 敕令 · 部分 · 等 第一版落地 L5b
+- [COURT.Edicts](COURT/敕令.md) 敕令 · 部分 · 等 第一版落地 L7b
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 部分 · 等 第一版落地 L8b
@@ -19,32 +17,25 @@
 - [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 未排期
 - [LAND.Government](COURT/政体.md) 政体 · 部分 · 等 第一版落地 L7b
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑 · 等 第一版落地 L5d
-- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L7a
-- [YOG.CivBirth](GODS/文明诞生.md) 文明诞生 · 在跑 · 等 第一版落地 L5c
+- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L7b
 - [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
-- [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑 · 等 第一版落地 L5c
-- [YOG.Faith](GODS/信仰与传教.md) 信仰与传教 · 在跑 · 等 第一版落地 L5c
-- [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 第一版落地 L5b
-- [YOG.OuterGods](GODS/外神.md) 外神 · 在跑 · 等 第一版落地 L5c
-- [YOG.YogStart](GODS/犹格开局.md) 犹格开局 · 在跑 · 等 第一版落地 L5c
 
-## 删除（4）
+## 删除（2）
 
-- [AGENT.Rituals](GODS/仪式献祭.md) 仪式献祭 · 在跑 · 等 第一版落地 L5b
 - [AGENT.Treasure](GROWTH/挖宝.md) 挖宝 · 在跑 · 等 第一版落地 L5d
 - [AGENT.Trials](GROWTH/神迹闯关.md) 神迹闯关 · 在跑 · 等 第一版落地 L5d
-- [YOG.Wandering](GODS/游荡.md) 游荡 · 在跑 · 等 第一版落地 L5c
 
 ## 待定（0）
 
 （无）
 
-## 保留（65）
+## 保留（73）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
 - [AGENT.Obedience](COURT/听令.md) 听令 · 在跑
 - [AGENT.Sequence](GROWTH/序列与晋升.md) 序列与晋升 · 在跑
+- [BASE.Bonds](SOCIETY/人际.md) 人际 · 部分
 - [BASE.Chronicle](STORY/编年史与世界事件.md) 编年史与世界事件 · 在跑
 - [BASE.CityDefense](NATIONS/城市攻防.md) 城市攻防 · 在跑
 - [BASE.Civilization](NATIONS/文明.md) 文明 · 在跑
@@ -59,6 +50,7 @@
 - [BASE.Experience](SOCIETY/经历.md) 经历 · 在跑
 - [BASE.Hex](WORLD/六边形网格.md) 六边形网格 · 在跑
 - [BASE.Items](ECON/道具.md) 道具 · 在跑
+- [BASE.Kin](SOCIETY/亲属.md) 亲属 · 部分
 - [BASE.Movement](WORLD/移动.md) 移动 · 在跑
 - [BASE.Network](SOCIETY/关系网络.md) 关系网络 · 部分
 - [BASE.Person](SOCIETY/人.md) 人 · 在跑
@@ -100,9 +92,15 @@
 - [OUTER.Pantheon](GODS/神谱与神的内容.md) 神谱与神的内容 · 在跑
 - [OUTER.Pathways](GROWTH/途径.md) 途径 · 在跑
 - [OUTER.Skills](GROWTH/术式.md) 术式 · 在跑
+- [YOG.CivBirth](GODS/文明诞生.md) 文明诞生 · 在跑
+- [YOG.DivineState](GODS/神的状态.md) 神的状态 · 在跑
 - [YOG.Divinity](GODS/神性流动.md) 神性流动 · 在跑
 - [YOG.DoctrineSites](GODS/教义场所.md) 教义场所 · 在跑
+- [YOG.Faith](GODS/信仰与传教.md) 信仰与传教 · 在跑
 - [YOG.Gaze](GODS/神注视.md) 神注视 · 部分
 - [YOG.Gods](GODS/神.md) 神 · 在跑
+- [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑
+- [YOG.OuterGods](GODS/外神.md) 外神 · 在跑
 - [YOG.Reason](GODS/理性池.md) 理性池 · 在跑
 - [YOG.Religion](GODS/宗教体制.md) 教会 · 部分
+- [YOG.YogStart](GODS/犹格开局.md) 犹格开局 · 在跑

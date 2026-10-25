@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/YogStart.h"
+#include "World/Kin.h"
 #include "World/Stances.h"
 
 #include "Core/XWData.h"
@@ -318,6 +319,7 @@ EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FP
 	Person.bAdamChild = true;   // 人页、人物面板标出来（A-8f）
 	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
 	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口（重做落地 1c）
+	XWKin::SetAdamAsParent(World, Child);   // 亲属记亚当为父母、推算时跳过（第一版落地 L5c）
 	const bool bPlaced = Child.IsSet() && (Tile != INDEX_NONE
 		? World.PlacePersonAt(Child, Tile)
 		: World.GetCities().AddCitizen(World.GetCities().GetCapitalOf(Civ), Child, World.GetEntities()));

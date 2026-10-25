@@ -261,8 +261,10 @@ namespace XWResources
 	XWCORE_API bool IsVisibleTo(const FResourceDefinition& Def,
 		const FCivilizationProgress* Viewer);
 
-	/** 往这一格的资源堆里加几份（没有就新起一堆）。谁先站上去归谁的捡取规则在献祭（`XWRituals::TickGroundLoot`） */
+	/** 往这一格的资源堆里加几份（没有就新起一堆） */
 	XWCORE_API void AddGroundLoot(FXWWorld& World, int32 Tile, FName Resource, int32 Count);
+	/** 地上的资源堆：有文明的人站上去就收进本文明库存，谁先站上去归谁（和物品拾取同一个时机；第一版落地 L5b 从献祭挪来，规则不变） */
+	XWCORE_API void TickGroundLoot(FXWWorld& World);
 }
 
 /** ⚠️ 旧名。投放算法还在用，逐步换掉 */

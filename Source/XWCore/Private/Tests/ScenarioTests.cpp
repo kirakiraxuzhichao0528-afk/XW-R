@@ -90,6 +90,10 @@
 #include "World/Revenue.h"
 #include "World/CityPlans.h"
 #include "World/Gaze.h"
+#include "World/Oracles.h"
+#include "World/Camps.h"
+#include "World/DivineState.h"
+#include "World/Missionary.h"
 #include "World/OuterGods.h"
 #include "World/Disasters.h"
 #include "World/Romance.h"
@@ -1823,6 +1827,136 @@ namespace XWScenario
 	}
 
 	/** 理性之树与神性（第一版落地 L5a：凝聚、神的神性、征兵按比例、人死理性去主信的神）的几步 */
+	/** 族群、营地、人传人、古神（第一版落地 L5c） */
+	bool RunCampStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		static const TSet<FString> Dos = { TEXT("Clan"), TEXT("KinFaith"), TEXT("Camps"), TEXT("Shelter"), TEXT("Identity"), TEXT("GodReason"), TEXT("GodStates"), TEXT("SameFront"), TEXT("Prophets"), TEXT("Faith") };
+		static const TSet<FString> Checks = { TEXT("Queued"), TEXT("GodElder"), TEXT("Clan") };
+		if (!Dos.Contains(Do) && !Checks.Contains(Check)) { return false; }
+		const int32 C = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
+		const FCivilizationHandle Civ = Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle();
+		if (Do == TEXT("Clan"))   // 这几个人结成一个族群：{"Do":"Clan","People":["族甲","族乙"]}
+		{
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (!S.TryGetArrayField(TEXT("People"), List) || List->Num() == 0) { Run.Fail(Index, TEXT("Clan needs People")); return true; }
+			const FPersonHandle First = Run.Get((*List)[0]->AsString());
+			const FNetNode Clan = XWNetwork::CreateOrganization(Run.World, TEXT("Clan"), TEXT("ScenarioClan"), First);
+			for (const TSharedPtr<FJsonValue>& V : *List) { XWNetwork::SetLabel(Run.World, FNetNode::Of(Run.Get(V->AsString())), TEXT("ClanMember"), Clan, true, TEXT("Scenario")); }
+			return true;
+		}
+		if (Do == TEXT("KinFaith")) { XWMissionary::TickKinFaith(Run.World); return true; }
+		if (Do == TEXT("Camps")) { XWCamps::TickCamps(Run.World); return true; }
+		if (Do == TEXT("Prophets")) { XWCamps::PickProphets(Run.World); return true; }
+		if (Do == TEXT("Shelter")) { XWCamps::Shelter(Run.World, Civ, Run.Get(Who)); return true; }   // {"Do":"Shelter","Civ":0,"Who":"族乙"}
+		if (Do == TEXT("Identity"))   // {"Do":"Identity","Who":"族丙","Civ":0,"Value":25}
+		{
+			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), TEXT("Identification"), FNetNode::Of(Civ), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
+			return true;
+		}
+		if (Do == TEXT("Faith"))   // 对这个文明的神的信仰度直接设成 Value，主信照立场重算：{"Do":"Faith","Who":"族乙","Civ":1,"Value":0}
+		{
+			const FGodHandle God = Run.World.FindGodOf(Civ);
+			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), TEXT("Faith"), FNetNode::Of(God), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
+			XWStances::AddFaith(Run.World, Run.Get(Who), God, 0.0f, TEXT("Scenario"));
+			return true;
+		}
+		if (Do == TEXT("GodReason"))   // 这个文明的神的理性、神性：{"Do":"GodReason","Civ":1,"Reason":100,"Divinity":10}
+		{
+			FGod* G = Run.World.GetGods().Find(Run.World.FindGodOf(Civ));
+			if (!G) { Run.Fail(Index, TEXT("no god")); return true; }
+			double V = 0.0;
+			if (S.TryGetNumberField(TEXT("Reason"), V)) { G->Reason = (float)V; }
+			if (S.TryGetNumberField(TEXT("Divinity"), V)) { G->Divinity = (float)V; }
+			return true;
+		}
+		if (Do == TEXT("GodStates")) { XWDivineState::TickGodStates(Run.World); return true; }
+		if (Do == TEXT("SameFront")) { XWDivineState::TickYearSameFront(Run.World); return true; }
+		if (Check == TEXT("Queued"))   // {"Check":"Queued","Who":"族甲","City":"甲城"}；City 写空串 = 没排
+		{
+			const FString Want = S.GetStringField(TEXT("City"));
+			const FCityHandle* City = Run.Cities.Find(Want);
+			const FCityHandle Got = XWCamps::GetQueuedCity(Run.World, Run.Get(Who));
+			if (Want.IsEmpty() ? Got.IsSet() : (!City || Got != *City)) { Run.Fail(Index, FString::Printf(TEXT("%s queued for the wrong city"), *Who)); }
+			return true;
+		}
+		if (Check == TEXT("GodElder"))   // {"Check":"GodElder","Civ":1,"Is":true}
+		{
+			const FGod* G = Run.World.GetGods().Find(Run.World.FindGodOf(Civ));
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (!G || (G->State == EGodState::Elder) != bWant) { Run.Fail(Index, FString::Printf(TEXT("elder expected %d"), bWant ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("Clan"))   // {"Check":"Clan","Who":"族甲","With":"族乙","Same":true}
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Same"), bWant);
+			if (XWCamps::SameClan(Run.World, Run.Get(Who), Run.Get(S.GetStringField(TEXT("With")))) != bWant) { Run.Fail(Index, TEXT("clan check failed")); }
+			return true;
+		}
+		return false;
+	}
+
+	/** 神谕（第一版落地 L5b）：Civ = 第几个文明（座 = 它的神 → 它；写了 Who 就是那个人的神选座）；Line Main / Side */
+	bool RunOracleStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (!Do.StartsWith(TEXT("Oracle")) && !Check.StartsWith(TEXT("Oracle"))) { return false; }
+		const int32 C = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
+		const FCivilizationHandle Civ = Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle();
+		const FGodHandle God = Run.World.FindGodOf(Civ);
+		const FNetNode Receiver = Who.IsEmpty() ? FNetNode::Of(Civ) : FNetNode::Of(Run.Get(Who));
+		FString LineText;
+		const EOracleLine Line = S.TryGetStringField(TEXT("Line"), LineText) && LineText == TEXT("Side") ? EOracleLine::Side : EOracleLine::Main;
+		if (Do == TEXT("OracleDeal"))   // {"Do":"OracleDeal","Civ":1,"Template":"Main.Guard","Tier":2}
+		{
+			if (!XWOracles::Deal(Run.World, Receiver, God, FName(*S.GetStringField(TEXT("Template"))), S.HasField(TEXT("Tier")) ? (int32)S.GetNumberField(TEXT("Tier")) : 0)) { Run.Fail(Index, TEXT("oracle deal failed")); }
+			return true;
+		}
+		if (Do == TEXT("OracleTick")) { XWOracles::Tick(Run.World); return true; }
+		if (Do == TEXT("OracleYear")) { XWOracles::TickYear(Run.World); return true; }
+		if (Do == TEXT("OracleChosen")) { XWOracles::RefreshChosen(Run.World); return true; }
+		if (Do == TEXT("OracleFulfill")) { XWOracles::Fulfill(Run.World, Receiver, God, Line); return true; }
+		if (Do == TEXT("OracleExpire")) { XWOracles::Expire(Run.World, Receiver, God, Line); return true; }
+		if (Do == TEXT("OracleGaze"))   // 这个文明的神对 Who 的注视度设成 Value：{"Do":"OracleGaze","Civ":1,"Who":"甲修","Value":30}
+		{
+			XWNetwork::SetValue(Run.World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(Run.Get(Who)), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
+			return true;
+		}
+		if (Check == TEXT("Oracle"))   // {"Check":"Oracle","Civ":1,"Main":true,"Side":false,"Template":"Main.Guard","Defiance":1,"Choices":3,"Count":1}
+		{
+			const FOracleSeat* Seat = XWOracles::FindSeat(Run.World, Receiver, God);
+			bool bWant = false;
+			double V = 0.0;
+			FString Text;
+			if (!Seat) { if (!S.TryGetBoolField(TEXT("Seat"), bWant) || bWant) { Run.Fail(Index, TEXT("no oracle seat")); } return true; }
+			if (S.TryGetBoolField(TEXT("Seat"), bWant) && !bWant) { Run.Fail(Index, TEXT("oracle seat expected to be absent")); }
+			if (S.TryGetBoolField(TEXT("Main"), bWant) && Seat->Main.IsSet() != bWant) { Run.Fail(Index, FString::Printf(TEXT("main oracle expected %d"), bWant ? 1 : 0)); }
+			if (S.TryGetBoolField(TEXT("Side"), bWant) && Seat->Side.IsSet() != bWant) { Run.Fail(Index, FString::Printf(TEXT("side oracle expected %d"), bWant ? 1 : 0)); }
+			const FOracleTask& Task = Line == EOracleLine::Side ? Seat->Side : Seat->Main;
+			if (S.TryGetStringField(TEXT("Template"), Text) && Task.First.Template != FName(*Text)) { Run.Fail(Index, TEXT("oracle template expected ") + Text + TEXT(", got ") + Task.First.Template.ToString()); }
+			if (S.TryGetNumberField(TEXT("Defiance"), V) && Seat->Defiance != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("defiance expected %d, got %d"), (int32)V, Seat->Defiance)); }
+			if (S.TryGetNumberField(TEXT("Choices"), V) && Seat->Choices.Num() != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("choices expected %d, got %d"), (int32)V, Seat->Choices.Num())); }
+			if (S.TryGetNumberField(TEXT("Count"), V) && Task.First.Count != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("oracle count expected %d, got %d"), (int32)V, Task.First.Count)); }
+			if (S.TryGetNumberField(TEXT("Goal"), V) && !FMath::IsNearlyEqual(Task.First.Goal, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("oracle goal expected %.2f, got %.2f"), V, Task.First.Goal)); }
+			return true;
+		}
+		if (Check == TEXT("OracleChosen"))   // {"Check":"OracleChosen","Who":"甲修","Civ":1,"Is":true}：Who 是不是这个文明的神的神选
+		{
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if ((XWOracles::GetChosenGod(Run.World, Run.Get(Who)) == God) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s chosen expected %d"), *Who, bWant ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("OracleBlight"))   // {"Check":"OracleBlight","City":"乙城","Is":15}
+		{
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			const float Got = City ? XWOracles::GetBlightPercent(Run.World, *City) : -1.0f;
+			if (!FMath::IsNearlyEqual(Got, (float)S.GetNumberField(TEXT("Is")), 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("blight expected %.1f, got %.1f"), S.GetNumberField(TEXT("Is")), Got)); }
+			return true;
+		}
+		return false;
+	}
+
 	bool RunDivinityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		auto GodHandleOf = [&Run, &S]() -> FGodHandle
@@ -2348,6 +2482,8 @@ namespace XWScenario
 		if (RunCourtStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunRevenueStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunDivinityStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunOracleStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunCampStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunDisasterStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunRomanceStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunPactStep(Run, Index, S, Do, Check, Who)) { return; }

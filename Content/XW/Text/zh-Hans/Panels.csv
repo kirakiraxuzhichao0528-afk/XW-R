@@ -293,45 +293,22 @@ DiploPanel.WhyNotExplored,还没探到过它的首都
 DiploPanel.WhyNotUnlocked,要先点亮「边界石」才能正式宣战
 DiploPanel.WhyWrongState,现在的关系下不能这样做
 
-OraclePanel.CardTitle,「{Card}」· {Theme}
 OraclePanel.CheckedPrefix,已选
 OraclePanel.Close,关闭（Esc）
-OraclePanel.Deadline,还剩 {Turns} 回合（到第 {Turn} 回合）
 OraclePanel.Defiance,背离 {Count} 次
-OraclePanel.DefianceBacklash,背离 {Count} 次；{Backlash}
-OraclePanel.GainPrayer,「{City}」{Kind} {Turns} 回合
-OraclePanel.GainReason,理性 {Reason} 归神 · 国库神性 +{Divinity}
-OraclePanel.GainSplit,神性 {God} 给神 · 回国库 {Back}
-OraclePanel.GodWords,神的话：「{Words}」
-OraclePanel.Header,仪式献祭与神谕 · 国库神性 {Divinity}（每回合 {PerTurn}）
+OraclePanel.Header,神谕与献上 · 国库神性 {Divinity}（每回合 {PerTurn}）
 OraclePanel.HostLabel,主持：
 OraclePanel.HostNone,主持：没有能主持的人
 OraclePanel.ItemTier,{Name}（{Tier}）
-OraclePanel.ItemVictim,{Name}（{Kind} · 理性 {Reason}）
-OraclePanel.LockedHint,解锁仪式献祭之后，神才会降下神谕
 OraclePanel.LuxHint,附带奇珍（每份回报 +0.5，最多 3 种、不能同种；开始时扣，作废不退）：
 OraclePanel.MatchesOracle,合神谕
-OraclePanel.NeedNode,还没研究出「{Node}」
-OraclePanel.NoHost,没有能主持的人
-OraclePanel.NoIssuer,部族之法之后才有王和城主下令
-OraclePanel.NoOracle,没有神谕：下一张最早第 {Turn} 回合
-OraclePanel.NoRitual,没有进行中的仪式
-OraclePanel.NoVictim,现在没有能献的：倒下的人或怪物要有本国的人站在旁边
+OraclePanel.NoOracle,没有神谕：下一条主线最早第 {Turn} 回合
+OraclePanel.NoVictim,没有待挑的神谕，也没有能献上的：倒下的人或怪物要有本国的人站在旁边
 OraclePanel.Oracle,神谕
-OraclePanel.OwnVictim,{Name}（本国的人 · 「{City}」· 神性上限 {Divinity}{Tag}）
-OraclePanel.Requirement,要求：{Text}
-OraclePanel.Rewards,完成：{Text}
-OraclePanel.RitualDetail,{Turns} 回合 · 共 {Total} 神性 · {Gain}
-OraclePanel.RitualLocked,仪式献祭要先点亮星：血盟之约解锁血饲和供奉，归心之光解锁祈愿
-OraclePanel.RunLine,{Ritual}：{Host} 主持，献 {What} · 第 {Done} / {Total} 回合 · 每回合国库神性 −{PerTurn}{Luxury}
-OraclePanel.Runs,进行中的仪式
-OraclePanel.TagKing,王
-OraclePanel.TagProtagonist,主角
+OraclePanel.Runs,（无）
 OraclePanel.TopOracle,神谕
 OraclePanel.TopOracleCard,神谕：{Card} · 还剩 {Turns} 回合
-OraclePanel.Victims,能献的
-OraclePanel.VoidRule,主持者走开或交战、祭品被救走或不在了、供品不在库里、国库付不起，仪式就作废，已花的不退
-OraclePanel.WithLuxury," · 带奇珍 {Count} 份"
+OraclePanel.Victims,待挑的神谕与能献上的
 
 PersonPanel.AdamChild,亚当之子
 PersonPanel.Attack,攻击
@@ -471,7 +448,6 @@ StarChart.Missing,缺：{Nodes}
 StarChart.NoProgress,没有进度
 StarChart.NoUnlocks,（没有直接解锁的东西）
 StarChart.Progress,进度 {Invested} / {Cost} · {Turns}
-StarChart.RitualName,仪式献祭：{Name}
 StarChart.Semicolon,；
 StarChart.StateCurrent,在研
 StarChart.StateDone,研完
@@ -485,7 +461,6 @@ StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
 StarChart.UnlockSkillGrade,学士塔的「术式研究」能抽到这一级的构筑术式图纸
 StarChart.EffectsName,星的效果
 StarChart.EffectsSep,；
-StarChart.UnlockRitual,仪式献祭：能献 {Victims}；花国库神性，回报 {Reward}
 StarChart.UnlockWonder,构筑神迹：{Yields}{Placement}
 StarChart.Unlocks,解锁：{Items}
 StarChart.UnlocksHover,解锁（悬停看说明）：
@@ -575,7 +550,7 @@ CityPanel.Group.LowestMorale,心气最低的人
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立场 {Stances} · 心境 {Moods}
 CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非食物产出 ×{NonFood} · 人口增长 ×{Growth} · 认同每年 {Identity}
 CityPanel.MoraleAmenitiesHead,设施来源（每年给市民喜悦）
-CityPanel.MoraleAmenities,奇珍 {Luxuries} · 建筑与教义 {Buildings} · 投射 {Ranged} · 神迹 {Landmarks} · 祈愿 {Rituals}
+CityPanel.MoraleAmenities,奇珍 {Luxuries} · 建筑与教义 {Buildings} · 投射 {Ranged} · 神迹 {Landmarks}
 CityPanel.MoraleJoy,合计 {Total} ÷ 需要 {Required} → 每年每人喜悦 +{Joy}
 CityPanel.MoraleCare,本国的照料（每年认同）{Total}：建筑与教义 {Buildings} · 政体 {Governance} · 信仰动荡 {Unrest}
 CityPanel.MoralePoll,倒戈：现在投票倒向「{Civ}」{Share}%（过 {Line}% 就倒戈）
@@ -687,6 +662,9 @@ PersonPanel.GiftOption,{Name} · {Tag} · 好感 {Affection}
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完美会从这些里抽一条：{Pool}
 CraftPanel.AffixPool3,神话再从这些里抽一条：{Pool}
+OraclePanel.Choose,领受
+OraclePanel.Offer,献上
+OraclePanel.TopChoices,神谕：待挑
 DiploPanel.Pacts,盟约：{Items}
 DiploPanel.PactAlly,同盟
 DiploPanel.PactOurVassal,我们的藩属

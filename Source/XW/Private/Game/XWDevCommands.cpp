@@ -36,7 +36,6 @@
 #include "World/CityPlans.h"
 #include "World/Authority.h"
 #include "Vision/CivilizationKnowledge.h"
-#include "World/Rituals.h"
 #include "World/Oracles.h"
 #include "World/Chronicle.h"
 #include "World/Sequence.h"
@@ -2925,64 +2924,6 @@ namespace
 			*Pathway.ToString(), XWSequence::CountRankOnPathway(World, Pathway, ESequenceRank::QuasiGod), GetSequenceQuota(ESequenceRank::QuasiGod));
 	}
 
-	void Ritual(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode) { return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		if (Args.Num() >= 3)   // 开始一场：XW.Ritual <主持者> <祭品> <仪式 Id>
-		{
-			FPersonHandle Host, Victim;
-			World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
-			{
-				if (P.Name == Args[0] && !Host.IsSet()) { Host = H; }
-				if (P.Name == Args[1] && !Victim.IsSet()) { Victim = H; }
-			});
-			FXWCommand C;
-			C.Verb = ECommandVerb::Sacrifice;
-			C.Issuer = XWRituals::GetOrderer(World, Host);   // 献祭归出发城的城主或王下（D-2c）
-			C.Actor = Host;
-			C.City = XWRituals::GetDeciderCity(World, Host);
-			C.Target = Victim;
-			C.Id = FName(*Args[2]);
-			C.Source = ECommandSource::Dev;
-			if (!Victim.IsSet())   // 供奉（D-3a）：祭品写成主持者所在城库里一件东西的名字或 Id
-			{
-				TArray<FItemHandle> Stored;
-				XWItems::GetStoredIn(World, World.GetCities().GetCityOf(Host), Stored);
-				for (FItemHandle I : Stored)
-				{
-					const FItemInstance* It = World.Items.Find(I);
-					const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-					if (It && (It->DefId.ToString() == Args[1] || (Def && Def->DisplayName == Args[1]))) { C.Item = I; C.Target = FPersonHandle(); break; }
-				}
-			}
-			// 其余参数（D-2b / D-3a）：城名 = 祈愿给哪座城，数字 = 加成（0 产出 · 1 增长 · 2 安宁），奇珍 Id = 附带
-			TArray<FCityHandle> Cities;
-			World.GetCities().GetAllCities(Cities);
-			for (int32 A = 3; A < Args.Num(); ++A)
-			{
-				bool bTaken = false;
-				for (FCityHandle H : Cities) { if (const FCity* City = World.GetCities().Find(H); City && City->Name == Args[A]) { C.TargetCity = H; bTaken = true; } }
-				if (bTaken) { continue; }
-				if (Args[A].IsNumeric()) { C.Slot = FCString::Atoi(*Args[A]); continue; }
-				C.Ids.Add(FName(*Args[A]));
-			}
-			const FCommandResult R = XWCommand::Issue(World, C);
-			XW_DEV_LOG(TEXT("Sacrifice: %s (%s)"), R.bOk ? TEXT("started") : TEXT("failed"), *R.Text);
-		}
-		XW_DEV_LOG(TEXT("%d sacrifices in progress"), World.Rituals.Num());
-		for (const FRitualRun& R : World.Rituals)
-		{
-			const FPerson* H = World.GetEntities().FindPerson(R.Host);
-			const FPerson* V = World.GetEntities().FindPerson(R.Victim);
-			const FRitualDef* Def = XWRituals::Find(R.Ritual);
-			XW_DEV_LOG(TEXT("  %s: %s offers %s | turn %d / %d | treasury divinity -%.0f per turn | offering divinity %.0f"), Def ? *Def->Name : *R.Ritual.ToString(),
-				H ? *H->Name : TEXT("?"), V ? *V->Name : TEXT("?"), R.TurnsDone, R.TurnsTotal, R.PerTurn, R.VictimDivinity);
-		}
-		XW_DEV_LOG(TEXT("%d resource piles on the ground"), World.GroundLoot.Num());
-	}
-
 	void Lens(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -3082,9 +3023,17 @@ namespace
 			{
 				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->ToggleOracleLuxuryForDev(FName(*Args[1])); }
 			}
-			else if (Args[0] == TEXT("deal") && Args.Num() >= 2) { XW_DEV_LOG(TEXT("Deal card: %s"), XWOracles::Deal(World, Player, FName(*Args[1])) ? TEXT("done") : TEXT("no such card")); }
-			else if (Args[0] == TEXT("fulfill")) { XWOracles::Fulfill(World, Player); }
-			else if (Args[0] == TEXT("expire")) { XWOracles::Expire(World, Player); }
+			else if (Args[0] == TEXT("deal") && Args.Num() >= 2)   // 直接接下一条模板（第一版落地 L5b）：deal <模板 Id> [档位]
+			{
+				const bool bOk = XWOracles::Deal(World, FNetNode::Of(Player), World.FindGodOf(Player), FName(*Args[1]), Args.Num() >= 3 ? FCString::Atoi(*Args[2]) : 0);
+				XW_DEV_LOG(TEXT("Deal oracle: %s"), bOk ? TEXT("done") : TEXT("no such template or no target"));
+			}
+			else if (Args[0] == TEXT("fulfill") || Args[0] == TEXT("expire"))   // fulfill / expire [side]
+			{
+				const EOracleLine Line = Args.Num() >= 2 && Args[1] == TEXT("side") ? EOracleLine::Side : EOracleLine::Main;
+				if (Args[0] == TEXT("fulfill")) { XWOracles::Fulfill(World, FNetNode::Of(Player), World.FindGodOf(Player), Line); }
+				else { XWOracles::Expire(World, FNetNode::Of(Player), World.FindGodOf(Player), Line); }
+			}
 		}
 		TArray<FCivilizationHandle> Civs;
 		World.GetEntities().GetAllCivilizations(Civs);
@@ -3094,8 +3043,13 @@ namespace
 			if (C) { XW_DEV_LOG(TEXT("  %s: %s"), *C->Name, *XWOracles::DescribeHand(World, Civ)); }
 		}
 		if (AXWDemoPlayerController* PC = GetPC(Mode)) { XW_DEV_LOG(TEXT("Panel:\n%s"), *PC->DescribeOraclePanelForDev()); }   // D-6c
-		XW_DEV_LOG(TEXT("cards: %d"), XWOracles::GetAll().Num());
-		for (const FOracleDef& D : XWOracles::GetAll()) { XW_DEV_LOG(TEXT("  %s (%s)%s"), *D.Name, *D.Id.ToString(), *XWOracles::DescribeRequirement(D, 0)); }
+		for (const FOracleSeat& S : World.Oracles.Seats)   // 神选的个人神谕（只有他和神知道；开发命令看完整）
+		{
+			if (S.bClosed || !S.IsPerson()) { continue; }
+			XW_DEV_LOG(TEXT("  chosen %s: main %s / side %s"), *XWNetwork::GetNodeName(World, S.Receiver), S.Main.IsSet() ? *XWOracles::DescribeTask(World, S, S.Main) : TEXT("-"), S.Side.IsSet() ? *XWOracles::DescribeTask(World, S, S.Side) : TEXT("-"));
+		}
+		XW_DEV_LOG(TEXT("templates: %d"), XWOracles::GetAll().Num());
+		for (const FOracleTemplate& D : XWOracles::GetAll()) { XW_DEV_LOG(TEXT("  %s (%s) %s %s tier %d-%d"), *D.Name, *D.Id.ToString(), GetOracleLineId(D.Line), GetOracleKindId(D.Kind), D.TierMin, D.TierMax); }
 	}
 
 	void StarChart(const TArray<FString>& Args)
@@ -3906,8 +3860,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevDealTable, "XW.Diplo.Table", "Deal table (E-4d): without args prints the table; open <civ> [demand] / view <civ> (an incoming offer) / give, want n (add row n of what can be placed) / takegive, takewant n / submit / fair / clear / accept / reject / edit. Usage: XW.Diplo.Table [open civ [demand] | view civ | give n | want n | takegive n | takewant n | submit | fair | clear | accept | reject | edit]", DealTableCmd)
 	XW_DEV_COMMAND(GXWDevDiploPanel, "XW.Diplo.Panel", "Diplomacy panel (E-4c): without args prints the leader bar, portraits and panel; open <civ index> = open that civ's panel; click n = click button n (0.. orders, 100.. peace answers, 200.. deal answers); confirm = click the open confirm dialog. Usage: XW.Diplo.Panel [open civ | click n | confirm]", DiploPanelCmd)
 	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "Regime panel (E-3b; regimes since step 5b): without args prints the panel; open = open it; page polity / methods / church (5l) / memorials (L3c); adopt <regime Id or name>; pick <method Id or name> (5c); confirm = click the open confirm dialog. Usage: XW.Policy [open | page polity/methods/church/memorials | adopt X | pick X | confirm]", PolicyPanel)
-	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "Oracles (D-3b): without args lists each civ's oracles and all cards; deal <card Id> / fulfill / expire = act on the Yog civ at once. Usage: XW.Oracle [open | click <row> <button> | confirm | host <row> <n> | luxury <Id> | deal <Id> | fulfill | expire] (open = open the sacrifice and oracle panel; click / host / luxury act like the panel; rows and buttons from 0)", Oracle)
-	XW_DEV_COMMAND(GXWDevRitual, "XW.Ritual", "Sacrifice (D-2a): without args lists running rituals and resource piles; with three args starts one. Usage: XW.Ritual [host offering ritual Id [city] [bonus 0 yields / 1 growth / 2 serenity] [luxury Id...]]", Ritual)
+	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "Oracles (L5b): without args lists each civ's oracles, chosen ones and all templates; deal <template Id> [tier] / fulfill [side] / expire [side] act on the Yog civ at once. Usage: XW.Oracle [open | click <row> <button> | confirm | deal <Id> [tier] | fulfill [side] | expire [side]] (open = open the oracle panel; click picks one of the three or offers; rows and buttons from 0)", Oracle)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
 	XW_DEV_COMMAND(GXWDevEra, "XW.Era", "Shows the world era (redo 3a); with an era Id, enters it (only forward). Usage: XW.Era [Ancient | Classical | Steam | Gods]", EraCmd)

@@ -166,7 +166,7 @@ namespace
 				R.Id = FName(*T.Get(Row, IdCol).TrimStartAndEnd());
 				R.Event = T.Get(Row, EventCol).TrimStartAndEnd();
 				if (R.Id.IsNone() || R.Event.IsEmpty()) { OutErrors.Add(T.Where(Row) + TEXT(" needs Id and Event")); continue; }
-				bool bKnownEvent = R.Event == TEXT("Death") || R.Event == TEXT("Sacrifice") || (R.Event.StartsWith(TEXT("Signal.")) && R.Event.Len() > 7)
+				bool bKnownEvent = R.Event == TEXT("Death") || R.Event == TEXT("Sacrifice") || R.Event == TEXT("MonsterSlain") || (R.Event.StartsWith(TEXT("Signal.")) && R.Event.Len() > 7)
 					|| (R.Event.StartsWith(TEXT("EdictDone.")) && R.Event.Len() > 10);   // 敕令 Id 的校验在敕令那边（人际不回头调敕令）   // Signal.<信号名>（如 Signal.Born，重做落地 1e-3）
 				for (int32 K = 0; !bKnownEvent && K < (int32)EWorldEventKind::Num; ++K) { bKnownEvent = R.Event == GetWorldEventKindId((EWorldEventKind)K); }
 				for (int32 K = 0; !bKnownEvent && K < (int32)EChronicleKind::Num; ++K) { bKnownEvent = R.Event == FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)K); }
@@ -331,7 +331,7 @@ namespace
 			const FRelationTie* Tie = XWNetwork::FindTie(World, S, DeadNode);
 			if (!Tie) { continue; }
 			if (Tie->Get(TEXT("Affection")) >= BondParams().MournAffection || Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Friend")) || Tie->HasLabel(TEXT("SwornSibling"))
-				|| Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("LateSpouse")) || Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")))   // 配偶、子女（第 2 步 2b）
+				|| Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("LateSpouse")) || (Dead != World.Adam && (Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")))))   // 配偶、子女（第 2 步 2b）；亚当的孩子不算他的子女（L5c）
 			{
 				Out.Add(H);
 			}
@@ -694,6 +694,11 @@ namespace
 		FBondContext Ctx;
 		Ctx.Subject = Dead;
 		Ctx.Other = Slayer;
+		if (DeadPerson->IsMonster())   // 怪物被杀（献上的不算）：表里只有经历「杀过怪物」听它（N18，原来战斗直接调经历）
+		{
+			if (Slayer.IsSet() && Cause != TEXT("Sacrifice")) { ApplyEvent(World, TEXT("MonsterSlain"), Ctx); }
+			return;
+		}
 		ApplyEvent(World, TEXT("Death"), Ctx);
 		if (Cause == TEXT("Sacrifice")) { ApplyEvent(World, TEXT("Sacrifice"), Ctx); }
 	}
@@ -823,9 +828,20 @@ namespace
 
 	constexpr int32 MergeAlways = 1 << 20;
 
-	/** 同一个家：配偶、父母子女、兄弟姐妹（2026-10-19 用户定，相处的场合之一） */
+	/** 他的族群（开局亚当投放时的组织，第一版落地 L5c；直接读关系网络，不调文明诞生） */
+	FNetNode ClanOf(const FXWWorld& World, FPersonHandle P)
+	{
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(P)))
+		{
+			for (const FRelationTie& T : Book->Ties) { if (T.Target.Kind == ENetNodeKind::Organization && T.HasLabel(TEXT("ClanMember"))) { return T.Target; } }
+		}
+		return FNetNode();
+	}
+
+	/** 同一个家：配偶、父母子女、兄弟姐妹（2026-10-19 用户定，相处的场合之一）；开局同一个族群的人也算（L5c） */
 	bool SameHome(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 	{
+		if (const FNetNode Clan = ClanOf(World, A); Clan.IsSet() && Clan == ClanOf(World, B)) { return true; }
 		if (XWKin::GetSpouse(World, A) == B || XWKin::GetFather(World, A) == B || XWKin::GetMother(World, A) == B
 			|| XWKin::GetFather(World, B) == A || XWKin::GetMother(World, B) == A) { return true; }
 		TArray<FPersonHandle> Siblings;
@@ -842,14 +858,31 @@ namespace
 		FRelationWriteOptions Options;
 		Options.Reason = TEXT("Together");
 		Options.MergeTurns = MergeAlways;
-		for (FCityHandle CityHandle : Cities)
+		// 城里的人按城；还在营地的人按族群（营地里一起过日子，第一版落地 L5c）
+		TArray<TPair<FCityHandle, TArray<FPersonHandle>>> Groups;
+		for (FCityHandle CityHandle : Cities) { if (const FCity* City = World.GetCities().Find(CityHandle)) { Groups.Emplace(CityHandle, City->Citizens); } }
 		{
-			const FCity* City = World.GetCities().Find(CityHandle);
-			if (!City) { continue; }
-			const TArray<FPersonHandle> People = City->Citizens;
-			TMap<FPersonHandle, FDistrictHandle> WorkAt;   // 在哪个区域当专家（同工作）
+			TMap<FNetNode, int32> CampIndex;
+			TArray<FPersonHandle> All;
+			World.GetEntities().GetAllPeople(All);   // 注册表序：确定
+			for (FPersonHandle H : All)
+			{
+				const FPerson* Who = World.GetEntities().FindPerson(H);
+				if (!Who || Who->Civilization.IsSet() || !Who->IsOnMap()) { continue; }
+				const FNetNode Clan = ClanOf(World, H);
+				if (!Clan.IsSet()) { continue; }
+				const int32* I = CampIndex.Find(Clan);
+				if (!I) { I = &CampIndex.Add(Clan, Groups.Emplace(FCityHandle(), TArray<FPersonHandle>())); }
+				Groups[*I].Value.Add(H);
+			}
+		}
+		for (const TPair<FCityHandle, TArray<FPersonHandle>>& Group : Groups)
+		{
+			const FCityHandle CityHandle = Group.Key;
+			const TArray<FPersonHandle>& People = Group.Value;
+			TMap<FPersonHandle, FDistrictHandle> WorkAt;   // 在哪个区域当专家（同工作；营地没有）
 			TArray<FDistrictHandle> Districts;
-			World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
+			if (CityHandle.IsSet()) { World.GetDistricts().GetDistrictsOf(CityHandle, Districts); }
 			for (FDistrictHandle DH : Districts)
 			{
 				if (const FDistrict* D = World.GetDistricts().Find(DH)) { for (FPersonHandle S : D->Specialists) { WorkAt.Add(S, DH); } }

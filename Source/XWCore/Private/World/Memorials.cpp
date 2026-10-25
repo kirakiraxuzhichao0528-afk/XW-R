@@ -646,6 +646,23 @@ namespace
 			if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
 			break;
 		}
+		case EWorldEventKind::SacrificePlea:   // 求情（第一版落地 L5b）：要被献上的本国人自己递；准了不献，驳了照献（不再求情）
+		{
+			if (Event.Civ != Civ || !PersonOfCiv(Event.Person)) { break; }
+			FDraft D;
+			D.Cause = TEXT("SacrificePlea");
+			D.Author = Event.Person;
+			D.Subject = Event.Person;
+			D.bNoLie = true;
+			D.Amount = 100.0f;
+			D.Args.Add(RawArg(TEXT("God"), World.GetGods().Find(Event.God) ? World.GetGods().Find(Event.God)->Name : FString()));
+			D.OnReject.Verb = ECommandVerb::Sacrifice;
+			D.OnReject.Target = Event.Person;
+			D.OnReject.Id = Event.Id;
+			D.OnReject.bFlag = true;
+			if (!HasOpen(World, D.Cause, D.Author, D.Subject)) { Submit(World, D); }
+			break;
+		}
 		case EWorldEventKind::FactionPetition:   // 派系联名上书（L3d-5）：头领递，提议就是要求（撤国策 / 立储），急
 		{
 			if (Event.Civ != Civ || !PersonOfCiv(Event.Person)) { break; }
@@ -935,7 +952,7 @@ bool CanRescript(const FXWWorld& World, FCivilizationHandle Civ, int32 Id, EMemo
 	if (Verdict == EMemorialVerdict::Hold) { return true; }
 	if (bReadOnly && Verdict != EMemorialVerdict::Read) { return Why(TEXT("Command.MemorialReadOnly")); }
 	if (!bReadOnly && Verdict == EMemorialVerdict::Read) { return Why(TEXT("Command.MemorialNeedsVerdict")); }
-	if ((Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend) && !M->Proposal.IsSet()) { return Why(TEXT("Command.MemorialNoProposal")); }
+	if ((Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend) && !M->Proposal.IsSet() && M->Cause != TEXT("SacrificePlea")) { return Why(TEXT("Command.MemorialNoProposal")); }   // 求情（L5b）：准了就是不献，没有要下的令
 	return true;
 }
 

@@ -78,6 +78,8 @@ namespace XWDivineState
 	 * @return 这一回合有几位神的状态变了
 	 */
 	XWCORE_API int32 TickGodStates(FXWWorld& World);
+	/** 年头：主信古神的人对犹格文明认同 +（同一阵线，第一版落地 L5c） */
+	XWCORE_API void TickYearSameFront(FXWWorld& World);
 
 	/**
 	 * ⭐⭐ 让一位神晋升到古神，并**分化出特质**。

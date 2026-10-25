@@ -278,9 +278,6 @@ AppeasementKinds.Balm.Windfluff.Name,風絮
 AppeasementKinds.Balm.Earthcore.Name,土心
 AppeasementKinds.Balm.Ashsalt.Name,灰塩
 AppeasementKinds.Balm.Stillfrost.Name,止息霜
-Rituals.Ritual.BloodFeed.Name,血の供儀
-Rituals.Ritual.Prayer.Name,祈願
-Rituals.Ritual.Offering.Name,奉納
 Monsters.Monster.RotWolf.Name,腐鬣狼
 Monsters.Monster.WartToad.Name,瘤背蟾
 Monsters.Monster.QuillCrow.Name,刺羽鴉
@@ -486,16 +483,6 @@ LeaderLines.Reply.Accept.Any.1.Text,よろしい。{Civ}は覚えておこう。
 LeaderLines.Reply.Accept.Any.2.Text,賢明な選択だ。
 LeaderLines.Reply.Reject.Any.1.Text,残念だ。いずれわかる。
 LeaderLines.Reply.Reject.Any.2.Text,好きにするがいい。
-Oracles.Oracle.Tutorial.Offering.Name,最初の供物
-Oracles.Oracle.Tutorial.Offering.Words,汝らが隠した結晶を我に差し出せ。
-Oracles.Oracle.Tutorial.Monster.Name,荒野の血
-Oracles.Oracle.Tutorial.Monster.Words,獣を一匹打ち倒し、我に捧げよ。
-Oracles.Oracle.Restraint.Name,節制
-Oracles.Oracle.Restraint.Words,都市の人が多すぎる。一人を我に捧げよ。
-Oracles.Oracle.Crusade.Name,巣母討伐
-Oracles.Oracle.Crusade.Words,近くの巣を討ち、巣母を我に捧げよ。
-Oracles.Oracle.Purge.Name,粛清
-Oracles.Oracle.Purge.Words,他の神を信じる者がいる。そのような者を一人、我に捧げよ。
 PersonalityQuestions.te_1.Prompt,選択肢を比べるとき、個人的な感情より客観的な基準と測れる成果を優先する。
 PersonalityQuestions.te_2.Prompt,情報を、他の人もそのまま使える仕組みや枠組み、手順にまとめるのが自然とできる。
 PersonalityQuestions.te_3.Prompt,仕組みを最大限効率よく磨き上げることに満足を感じる。
@@ -946,7 +933,7 @@ ModifierEffects.Attr.Intelligence.Name,知力の加算
 ModifierEffects.Attr.Agility.Name,敏捷の加算
 ModifierEffects.AdjacencyPct.Name,区域の隣接ボーナス
 ModifierEffects.WonderProductionPct.Name,構築神跡への生産力
-ModifierEffects.RitualRewardPct.Name,献祭儀式の見返り
+ModifierEffects.OracleRewardPct.Name,神託の報酬（+100% ごとに抽選 1 回追加）
 ModifierEffects.TrialRewardPct.Name,神跡の試練の報酬
 ModifierEffects.OfficeEffectPct.Name,二・三級の職位の加成
 ModifierEffects.PolicySlots.Name,国策枠
@@ -1221,7 +1208,6 @@ Edicts.Pressure.Name,圧力
 Edicts.Honeytrap.Name,美人計
 Edicts.Hostage.Name,情を人質に
 Edicts.Assassinate.Name,暗殺
-Edicts.WorshipYog.Name,ヨグを祀る
 Edicts.DeceiveOracle.Name,神託を欺く
 ErrandKinds.Preach.Name,布教
 ErrandKinds.Expedition.Name,出征
@@ -1323,6 +1309,65 @@ RelationReason.ReleaseHostage,王が人質を放した
 RelationReason.OathBroken,義兄弟の誓いを破った
 RelationReason.SwornOath,義兄弟の契りを結んだ
 Experiences.LostSoulmate.Name,最愛の人を失ったことがある
+Oracles.Main.Expand.Name,拡張
+Oracles.Main.Expand.Words,汝らの都市を {Goal} まで増やせ。我が門の前に立つ者をもっと。
+Oracles.Main.Preach.Name,布教
+Oracles.Main.Preach.Words,「{Target}」で我を信じる者を {Goal} 人にせよ。
+Oracles.Main.Cultivate.Name,育成
+Oracles.Main.Cultivate.Words,{Target}をもう一段高みへ導け。
+Oracles.Main.Offer.Name,献上
+Oracles.Main.Offer.Words,我に一つの品を、あるいは一人の人を捧げよ。
+Oracles.Main.Guard.Name,守護
+Oracles.Main.Guard.Words,「{Target}」を守れ。{Turns} ターンのあいだ、誰の手にも渡すな。
+Oracles.Main.Strike.Name,打撃
+Oracles.Main.Strike.Words,{Target}の信徒が世を歩いている。{Goal} 人を殺せ。
+Oracles.Main.Diplomacy.Name,友好
+Oracles.Main.Diplomacy.Words,{Target}の汝らへの関係値を {Goal} にせよ。
+Oracles.Main.Explore.Name,探索
+Oracles.Main.Explore.Words,我が指し示す土地を見てこい。
+Oracles.Main.Seek.Name,人探し
+Oracles.Main.Seek.Words,荒野をさまよう者がいる。{Target}を見つけ、汝の都へ連れ帰れ。
+Oracles.Side.Slaughter.Name,殺戮
+Oracles.Side.Slaughter.Words,人か怪物を {Goal} 体殺せ。
+Oracles.Side.Transgression.Name,越境
+Oracles.Side.Transgression.Words,{Goal} の他国の国境に踏み込め。
+Oracles.Side.Worship.Name,崇拝
+Oracles.Side.Worship.Words,{Goal} 人に{Target}を敬わせよ。
+Oracles.Side.Dread.Name,恐怖
+Oracles.Side.Dread.Words,{Goal} 人に{Target}を恐れさせよ。
+Oracles.Side.Destruction.Name,破壊
+Oracles.Side.Destruction.Words,改良を {Goal} か所壊せ。
+Oracles.Side.Pain.Name,苦痛
+Oracles.Side.Pain.Words,{Target}を倒せ。あるいは肉親を奪え。
+Oracles.Side.Lust.Name,色欲
+Oracles.Side.Lust.Words,人と結ばれよ。{Goal} 度。
+Oracles.Side.Abandon.Name,放棄
+Oracles.Side.Abandon.Words,一つの縁を捨てよ。伴侶と別れるか、親友と決裂するか、誓いを破れ。
+Oracles.Side.Despair.Name,絶望
+Oracles.Side.Despair.Words,{Target}から大切な者を奪え。
+Oracles.Extra.Yog.Spread.Name,遠播
+Oracles.Extra.Yog.Spread.Words,他国の{Target}をもう一段高みへ導け。
+Oracles.Extra.Deep.TideRite.Name,潮祭
+Oracles.Extra.Deep.TideRite.Words,我に一人を捧げよ。潮は血を求める。
+Oracles.Extra.Wind.FarJourney.Name,遠行
+Oracles.Extra.Wind.FarJourney.Words,遠くへ行け。汝らの誰も行ったことのないほど遠くへ。
+Oracles.Extra.Ember.Purify.Name,焚浄
+Oracles.Extra.Ember.Purify.Words,{Target}の信徒を {Goal} 人焼き尽くせ。
+Oracles.Extra.Torpor.Still.Name,静守
+Oracles.Extra.Torpor.Still.Words,{Turns} ターンのあいだ何もするな。手を出すな、建てるな。
+Oracles.Extra.Torpor.Tribute.Name,供奉
+Oracles.Extra.Torpor.Tribute.Words,見合った貢物を捧げよ。
+Oracles.Extra.Scale.Nest.Name,護巣
+Oracles.Extra.Scale.Nest.Words,我が子らを守れ。{Turns} ターンのあいだ一人も死なせるな。
+Oracles.Fake.Strike.Name,打撃
+Oracles.Fake.Strike.Words,{Target}の信徒が目障りだ。{Goal} 人を殺せ。
+Oracles.Adam.Child.Name,子を守る
+Oracles.Adam.Child.Words,どうか{Target}を守ってほしい。{Turns} ターンのあいだ。
+Oracles.Adam.Spare.Name,捧げないで
+Oracles.Adam.Spare.Words,どうか{Target}を捧げないでほしい。
+Edicts.Sacrifice.Name,生贄を捧げる
+Edicts.PursueOracle.Name,神託を果たす
+ErrandKinds.Oracle.Name,神託
 RelationKinds.Delegation.Name,代表団
 RelationKinds.Embargo.Name,禁輸
 RelationKinds.Claim.Name,継承権の主張
@@ -1353,3 +1398,8 @@ Edicts.Loan.Name,貸付
 Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,第三国の抱き込み
 Edicts.PressureYield.Name,譲歩
+Oracles.Extra.Yog.Support.Name,扶持
+Oracles.Extra.Yog.Support.Words,盟友が要る、だが多すぎてはならぬ。{Target}が吸った理性を {Goal} にせよ。
+Edicts.Shelter.Name,受け入れ
+RelationKinds.ClanMember.Name,族人
+RelationKinds.Immigrant.Name,入城待ち

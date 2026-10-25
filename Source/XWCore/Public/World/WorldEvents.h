@@ -106,6 +106,7 @@ enum class EWorldEventKind : uint8
 	ForbiddenLoveFound, // 禁忌之恋败露：Person 与 Other，City 在哪座城（L6）
 	Adopted,            // 收养：Person 孩子，Other 养父母之一，City（L6）
 	PactChanged,        // 盟约变了：Civ、OtherCiv，Id 是哪一种（Alliance / Betrayed / Vassalize / MarriageAlliance / Embargo / Pressure.* ……），Count 施压的 Id 或数额（第一版落地 L7a）
+	SacrificePlea,      // 求情：Person 要被献上的本国人，Other 王，God 献给的神，Id 神的途径 Id（第一版落地 L5b，奏章听它：准了不献，驳了照献）
 
 	Num
 };
