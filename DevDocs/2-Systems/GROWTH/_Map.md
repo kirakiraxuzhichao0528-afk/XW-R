@@ -14,10 +14,11 @@ flowchart LR
   LAND_Progress["星位图<br/>LAND.Progress"]
   OUTER_Pathways["途径<br/>OUTER.Pathways"]
   OUTER_Skills["术式<br/>OUTER.Skills"]
+  AGENT_Exploration -.-> X_STORY
   LAND_Progress -.-> X_COURT
   X_COURT(("COURT"))
+  X_STORY(("STORY"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class LAND_Progress redo
 ```

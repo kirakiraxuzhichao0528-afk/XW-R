@@ -24,6 +24,7 @@ namespace XWKin
 	// --- 读 ---
 
 	XWCORE_API FPersonHandle GetFather(const FXWWorld& World, FPersonHandle Person);
+	// 保留：L9a 人物面板写「亚当之子」、L8b 大模型读人设
 	/** 亚当之子（第一版落地 L5c）：亚当记成他的父亲与母亲；上面这些读接口都把亚当当成没有，只有这里单独问 */
 	XWCORE_API bool IsAdamChild(const FXWWorld& World, FPersonHandle Person);
 	/** 记亚当为父母（开局投放的人、每个时代孕育的亚当之子） */

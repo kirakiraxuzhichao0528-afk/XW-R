@@ -177,9 +177,6 @@ namespace XWMonsters
 	 */
 	XWCORE_API bool Act(FXWWorld& World, FPersonHandle Monster);
 
-	/** 这个人是不是哪个巢穴的巢母（解耦 J8 从神谕搬来） */
-	XWCORE_API bool IsNestMother(const FXWWorld& World, FPersonHandle Person);
-
 	/** 把一格的改良标成「已破坏」（产出归零，修一次恢复）。没有改良或已破坏返回 false */
 	XWCORE_API bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By = FPersonHandle());
 

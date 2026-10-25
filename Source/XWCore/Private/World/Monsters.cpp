@@ -845,11 +845,6 @@ int32 ResolveDeaths(FXWWorld& World)
 	return 0;
 }
 
-bool IsNestMother(const FXWWorld& World, FPersonHandle Person)
-{
-	return Person.IsSet() && World.MonsterNests.ContainsByPredicate([Person](const FMonsterNest& N) { return N.Mother == Person; });
-}
-
 } // namespace XWMonsters
 
 // 登记给战斗（解耦 J7）：轮到怪物、怪物被杀、休整、结算打空的怪物，战斗不回头调怪物

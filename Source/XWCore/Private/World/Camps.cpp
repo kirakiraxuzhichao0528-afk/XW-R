@@ -362,16 +362,52 @@ int32 Shelter(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Member)
 	return N;
 }
 
+/**
+ * 挡在这一格上的人让一步（同城址让路的规矩：同族群或信同一位神的无归属的人往旁边的空格挪，外人不让）。
+ * 开国者常是营地正中间那一个（先知 = 族群里第一个投下的人），四周都是族人，不让就走不出去。
+ */
+static bool MakeWay(FXWWorld& World, FPersonHandle Walker, int32 Tile)
+{
+	const FPerson* W = World.GetEntities().FindPerson(Walker);
+	if (!W) { return false; }
+	const FNetNode Clan = XWCamps::GetClan(World, Walker);
+	const TArray<FPersonHandle> Blockers(World.GetOccupancy().GetPeopleAt(Tile));
+	for (FPersonHandle Other : Blockers)
+	{
+		if (Other == Walker) { continue; }
+		const FPerson* O = World.GetEntities().FindPerson(Other);
+		if (!O || O->Civilization.IsSet() || !O->IsStanding()) { return false; }
+		const bool bSameSide = (Clan.IsSet() && XWCamps::GetClan(World, Other) == Clan) || (W->MainGod.IsSet() && O->MainGod == W->MainGod);
+		if (!bSameSide) { return false; }
+		TArray<int32> Around;
+		World.GetGrid().GetNeighbors(Tile, Around);
+		const FMovementCostParams Cost = World.GetMovementParamsFor(Other);
+		bool bStepped = false;
+		for (int32 T : Around)   // 网格邻格序 —— 确定性
+		{
+			if (T == W->TileIndex || !XWMovement::IsStandable(World.GetMap(), T, Cost) || !World.CanStandAt(Other, T)) { continue; }
+			if (World.PlacePersonAt(Other, T)) { bStepped = true; break; }
+		}
+		if (!bStepped) { return false; }
+	}
+	return true;
+}
+
 bool WalkToward(FPersonHandle Handle, int32 GoalTile, FXWWorld& World)
 {
-	const FPathResult Path = World.PlanPath(Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);   // 整条路、绕开站不上的格
+	FPathResult Path = World.PlanPath(Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);   // 整条路、绕开站不上的格
+	const bool bAround = Path.bSuccess && Path.GetStepCount() > 0;
+	if (!bAround) { Path = World.PlanPath(Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ false); }   // 绕不开（被族人围着）：照直走，挡路的同族让开
 	if (!Path.bSuccess || Path.GetStepCount() == 0) { return false; }
 	bool bMoved = false;
 	for (int32 Step = 1; Step < Path.Tiles.Num(); ++Step)   // 一格一格走（占位、移动力、视野都在那一个入口里）
 	{
 		const FPerson* Person = World.GetEntities().FindPerson(Handle);
 		if (!Person || Person->MovementLeft <= 0.0f) { break; }
-		if (!World.MovePersonTo(Handle, Path.Tiles[Step])) { break; }
+		if (!World.MovePersonTo(Handle, Path.Tiles[Step]))
+		{
+			if (bAround || !MakeWay(World, Handle, Path.Tiles[Step]) || !World.MovePersonTo(Handle, Path.Tiles[Step])) { break; }
+		}
 		bMoved = true;
 	}
 	return bMoved;

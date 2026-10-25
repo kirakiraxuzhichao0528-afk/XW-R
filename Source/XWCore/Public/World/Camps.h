@@ -68,6 +68,7 @@ namespace XWCamps
 	XWCORE_API FPersonHandle PopImmigrant(FXWWorld& World, FCityHandle City);
 	/** 他排在哪座城（没排返回空） */
 	XWCORE_API FCityHandle GetQueuedCity(const FXWWorld& World, FPersonHandle Person);
+	// 保留：L9a 城市面板显示排队入城的人数
 	/** 这座城队里有几个人 */
 	XWCORE_API int32 CountQueued(const FXWWorld& World, FCityHandle City);
 
