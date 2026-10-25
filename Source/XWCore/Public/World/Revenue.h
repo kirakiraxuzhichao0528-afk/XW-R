@@ -104,6 +104,10 @@ struct FRevenueParams
 	/** 战利品：攻方国库拿几成（其余给第一个进城的人）；首都被攻下国库分出去几成 */
 	float LootTreasuryShare = 0.7f;
 	float CapitalLootShare = 0.5f;
+	/** 战利品先归他（第一版落地 L7b，用户定 6 甲）：第一个进城的人意愿 ≥ 0 就把他那一份的这么多献给王（王的个人持有），意愿 < 0 全留、记成他的贪 */
+	float LootGiftShare = 0.5f;
+	/** 欠饷让心气下降（L7b）：每欠一回合愤怒 +，补发了把这些退回去 */
+	float ArrearsAnger = 5.0f;
 	/** 规则兜底的王给欠着的城拨款：国库至少留这么多 */
 	float SubsidyReserve = 50.0f;
 	/** 继承：配偶拿几成 */

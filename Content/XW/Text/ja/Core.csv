@@ -621,3 +621,10 @@ Memo.AllyCall.Said,{Speaker}が奏上：{Enemy}が同盟国{Civ}に宣戦し、{
 Memo.AllyCall.Inner.True,盟約は盟約だが、この戦では人が死ぬ。
 Command.EdictNotInCamp,野営地の族人を選ぶ必要がある
 Clan.Name,{Name}の一族
+Command.SackNotJustCaptured,この都市は自国がこのターンに攻略したものではないか、すでに処置済み
+Command.CaptiveNoCity,自国に首都がなく、投獄できない
+Command.CaptiveNotHeld,自国が捕らえている捕虜ではない
+Command.RansomRefused,相手はこの身代金を払おうとしない
+Command.RecruitRefused,投降しない（自国への帰属意識が足りず、元の王にもまだ忠実）
+Command.AssassinTooMany,暗殺に連れて行けるのは隊員一人まで
+Command.OfferFled,捧げられることを拒み、逃げ出した

@@ -58,6 +58,9 @@ enum class EOracleKind : uint8
 	Despair,        // 绝望：目标在乎的人死了
 	Support,        // 扶持某神（犹格要盟友，第一版落地 L5c）：目标神吸收的理性在期限内涨到参数
 	Decipher,       // 解密（第一版落地 L8a）：本国的探索每有一章出了线索或突破 +1，攒到参数（剧情引出：亚当「海底的回声」）
+	Rage,           // 狂怒（第一版落地 L7b）：本国（或神选）的人在战斗里心气崩溃成「发狂」几次
+	Madness,        // 疯狂（L7b）：目标心气崩溃（哪一种都算）
+	Obsession,      // 执念（L7b）：目标执迷于一个人——暗恋着谁（爱慕到恋人线、对方不回应），或嫉妒到线
 	Num
 };
 XWCORE_API const TCHAR* GetOracleKindId(EOracleKind Kind);

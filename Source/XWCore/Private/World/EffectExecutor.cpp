@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/EffectExecutor.h"
+#include "World/Network.h"
 #include "World/EffectHost.h"
 #include "Algo/StableSort.h"
 #include "World/Spatial.h"
@@ -440,6 +441,9 @@ void ResolveTargets(const FEffectOp& Op, const FEffectContext& Ctx,
 // ---------------------------------------------------------------------------
 namespace
 {
+	FMoraleReader& MoraleReader() { static FMoraleReader R = nullptr; return R; }
+	float MoraleOf(const FXWWorld& World, FPersonHandle H) { return MoraleReader() ? MoraleReader()(World, H) : 50.0f; }
+
 	bool EvalOne(const FOpCondition& C, const FEffectOp& Op, const FEffectContext& Ctx,
 		FPersonHandle Target)
 	{
@@ -672,6 +676,25 @@ namespace
 			break;
 		}
 
+		case EOpCondition::SelfMoraleAtLeast:   // 心气（第一版落地 L7b）
+			bPass = MoraleOf(World, Ctx.Caster) >= C.Value;
+			break;
+
+		case EOpCondition::TargetMoraleLower:
+			bPass = Target.IsSet() && MoraleOf(World, Target) < MoraleOf(World, Ctx.Caster);
+			break;
+
+		case EOpCondition::MoraleHighestAlly:
+		{
+			TArray<FPersonHandle> Pool;
+			CollectNearby(World, Ctx.Caster, World.CombatParams.ZoneRadius, /*bEnemies*/ false, Pool);
+			Pool.AddUnique(Ctx.Caster);
+			bPass = Target.IsSet();
+			const float Mine = Target.IsSet() ? MoraleOf(World, Target) : 0.0f;
+			for (FPersonHandle H : Pool) { if (H != Target && MoraleOf(World, H) > Mine) { bPass = false; } }
+			break;
+		}
+
 		case EOpCondition::CumulativeCount:
 			// ⭐ R29 接上了：`Dispatch` 跑触发器时会把该实例的 `FireCount`
 			//    填进 `Ctx.TriggerFireCount`。
@@ -687,6 +710,8 @@ namespace
 		return C.bNegate ? !bPass : bPass;
 	}
 }
+
+void SetMoraleReader(FMoraleReader Reader) { MoraleReader() = Reader; }
 
 bool EvaluateConditions(const FEffectOp& Op, const FEffectContext& Ctx,
 	FPersonHandle Target)
@@ -1423,6 +1448,15 @@ namespace
 				if (E.Owner == Target && E.Tags.Contains(Want)) { Id = E.Id; break; }
 			}
 			if (Id == INDEX_NONE || !XWEffectHost::TickNow(World, Id)) { ++Report.NoTarget; return; }
+			++Report.Executed;
+			return;
+		}
+
+		case EEffectVerb::AddTerror:
+		{
+			// 恐惧（第一版落地 L7b）：写进关系网络的心境，心气现算跟着变；到底的判定由战斗的心气在下一下打中时做
+			if (!World.GetEntities().FindPerson(Target)) { ++Report.NoTarget; return; }
+			XWNetwork::Add(World, FNetNode::Of(Target), TEXT("Terror"), FNetNode::MakeSelf(), Op.Magnitude, TEXT("Skill"));
 			++Report.Executed;
 			return;
 		}

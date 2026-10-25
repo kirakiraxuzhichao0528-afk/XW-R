@@ -142,6 +142,7 @@ enum class ECommandVerb : uint8
 	YogRetrospect,   // 回望：Slot（编年史条目的下标）（L5f）
 	YogPresence,     // 亲临：Tile（这一回合那一片全开视野与情报，正在那里探索的队伍由玩家亲自选）（L5f）
 	YogFate,         // 拨动命运：Slot（差事 Id；神谕、探索的差事也是）——下一次判定往好的一边推一档（L5f）
+	CaptureFallen,   // 俘获：Target（同一格倒下的敌人、身边投降的敌人或本国的逃犯）；押进本国离那一格最近的城，成了囚（个人的指令；第一版落地 L7b，Q-047）
 
 	Num
 };

@@ -29,6 +29,7 @@
 #include "World/Monsters.h"
 #include "World/Modifiers.h"
 #include "World/MoveOrders.h"
+#include "World/Morale.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ReasonPool.h"
 #include "World/ResourceTypes.h"
@@ -723,7 +724,7 @@ namespace
 		NoteChapter(World, Site, Leader, 0, FString());
 	}
 
-	/** 读到这一章：可怕的章给全队加恐惧（心气跟着降；崩溃、振奋、连累 L7b） */
+	/** 读到这一章：可怕的章给全队加恐惧（心气跟着降）；心气到底的判一次，逃离的自己回首都（L7b） */
 	void ReadChapter(FXWWorld& World, FExploreSite& Site)
 	{
 		Site.bChapterRead = true;
@@ -736,6 +737,9 @@ namespace
 		for (FPersonHandle H : Present)
 		{
 			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), Ch->Dread * XWExploration::GetParams().DreadTerror, TEXT("ExploreDread"));
+			if (XWMorale::CheckBottom(World, H, /*bInBattle*/ false) != EMoraleBreak::Flee) { continue; }   // 心气到底（L7b）：逃离的人这一章不算他，自己回首都
+			const FCity* Home = World.GetCities().Find(World.GetCities().GetCapitalOf(CivOfRun(World, Site)));
+			if (Home) { XWMoveOrders::GoTo(World, H, Home->CenterTile); }
 		}
 	}
 

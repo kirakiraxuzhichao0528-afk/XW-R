@@ -93,6 +93,13 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::Adopted:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Adopted"));
 	case EWorldEventKind::PactChanged:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.PactChanged"));
 	case EWorldEventKind::SacrificePlea:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.SacrificePlea"));
+	case EWorldEventKind::MoraleBroke:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.MoraleBroke"));
+	case EWorldEventKind::MoraleInspired:      return XWText::Ptr(TEXT("Enum.EWorldEventKind.MoraleInspired"));
+	case EWorldEventKind::Captured:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Captured"));
+	case EWorldEventKind::CaptiveFreed:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.CaptiveFreed"));
+	case EWorldEventKind::FledSacrifice:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.FledSacrifice"));
+	case EWorldEventKind::CitySacked:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.CitySacked"));
+	case EWorldEventKind::FactionBacklash:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.FactionBacklash"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
 	case EWorldEventKind::Divorced:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Divorced"));
@@ -188,6 +195,13 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::Adopted: return TEXT("Adopted");
 	case EWorldEventKind::PactChanged: return TEXT("PactChanged");
 	case EWorldEventKind::SacrificePlea: return TEXT("SacrificePlea");
+	case EWorldEventKind::MoraleBroke: return TEXT("MoraleBroke");
+	case EWorldEventKind::MoraleInspired: return TEXT("MoraleInspired");
+	case EWorldEventKind::Captured: return TEXT("Captured");
+	case EWorldEventKind::CaptiveFreed: return TEXT("CaptiveFreed");
+	case EWorldEventKind::FledSacrifice: return TEXT("FledSacrifice");
+	case EWorldEventKind::CitySacked: return TEXT("CitySacked");
+	case EWorldEventKind::FactionBacklash: return TEXT("FactionBacklash");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");
 	case EWorldEventKind::Divorced: return TEXT("Divorced");

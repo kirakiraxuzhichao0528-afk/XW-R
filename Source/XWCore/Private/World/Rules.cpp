@@ -70,6 +70,7 @@
 #include "World/GodSpecials.h"
 #include "World/YieldTypes.h"
 #include "World/Pacts.h"
+#include "World/Morale.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "World/BuildingPosts.h"
@@ -1390,7 +1391,7 @@ namespace
 		if (const FErrand* E = XWErrands::FindActiveOf(World, Handle))   // 正在办差事的人不调走，办完才有新安排（L2a-5b；修改良的人离开那一格就放弃）
 		{
 			const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
-			if (!Kind || !Kind->bWalks) { return; }   // 传教、出征的差事由外派工作带着走（L3b-6）
+			if (!Kind || !Kind->bWalks || E->Kind == TEXT("Assassinate")) { return; }   // 传教、出征的差事由外派工作带着走（L3b-6）；刺客由刺杀带着走（L7b）
 			if (E->Kind == TEXT("Explore")) { World.PersonJobs.Remove(Handle); return; }   // 探索的队由探索带着走、按章推进（L5d）：派他去的那份工作到此为止
 		}
 		FPersonTreeContext Context{ World, Handle, P, Stats, Out, {} };
@@ -2624,7 +2625,7 @@ namespace
 		return XWText::Fmt(TEXT("Rule.Why.TacticLine"), TEXT("Head"), FText::FromString(Head), TEXT("Why"), FText::FromString(Why));
 	}
 
-	/** 挑攻击目标：集火目标优先；其次打得着的仇人（仇恨度 ≥ GrudgeTargetLine，最恨的先，1e-4）；都没有挑血最少的、再近的 */
+	/** 挑攻击目标：集火目标优先（大模型给的，再是小队的队长这一仗打的那个，L7b）；其次打得着的仇人（仇恨度 ≥ GrudgeTargetLine，最恨的先，1e-4）；都没有挑血最少的、再近的 */
 	const FXWCommand* PickAttack(const FPersonObservation& Obs, int32 From, const FXWWorld& World, FPersonHandle Self, const FBattleIntent* Intent = nullptr)
 	{
 		const FXWCommand* Best = nullptr;
@@ -2632,12 +2633,14 @@ namespace
 		int32 BestDist = MAX_int32;
 		const FXWCommand* Hated = nullptr;
 		float HatedGrudge = XWAIRules::GetThreshold(TEXT("GrudgeTargetLine"));
+		const FPersonHandle SquadFocus = Self.IsSet() ? XWMorale::GetFocus(World, Self) : FPersonHandle();
 		for (const FXWCommand& C : Obs.Actions)
 		{
 			if (C.Verb != ECommandVerb::Attack || C.Tile == INDEX_NONE) { continue; }
 			const FObservedPerson* Target = Obs.People.FindByPredicate([&C](const FObservedPerson& O) { return O.Tile == C.Tile && O.bHostile && !O.bDowned; });
 			if (!Target) { continue; }   // 打城归第 f5 步
 			if (Intent && Intent->Focus.IsSet() && Target->Handle == Intent->Focus) { return &C; }   // 集火目标打得着就打它
+			if (SquadFocus.IsSet() && Target->Handle == SquadFocus && !(Intent && Intent->Focus.IsSet())) { return &C; }   // 小队集火：队长打的那个（L7b）
 			if (!TacticAllows(World, Intent, C.Tile)) { continue; }
 			const float Blood = Target->bDivinityKnown ? Target->Divinity : TNumericLimits<float>::Max();
 			const int32 Dist = World.GetGrid().GetDistance(From, C.Tile);
@@ -2849,13 +2852,8 @@ namespace
 	 */
 	void RunBattles(FXWWorld& World, const FRuleSkip& Skip)
 	{
-		// 玩家操控的犹格文明（A-2）：轮到它的城、普通人就停在那儿等玩家（这个区域先不往下推），精英照旧
-		TSet<FPersonHandle> PlayerElites;
-		{
-			TArray<FCivilizationHandle> Civs;
-			World.GetEntities().GetAllCivilizations(Civs);
-			for (FCivilizationHandle Civ : Civs) { if (World.IsPlayerControlled(Civ)) { GetElitesOfCivilization(World, Civ, PlayerElites); } }
-		}
+		// 犹格文明（L7b，用户定 3 甲）：主角、家和主角同一座城的人、和主角同一桩差事的人轮到时停在那儿等玩家（这个区域先不往下推）；
+		// 犹格别的人由规则兜底的战术打。城：主角的家那座城等玩家，别的城照规则兜底出手
 		for (int32 Guard = 0; Guard < 1000; ++Guard)
 		{
 			FPersonHandle Actor;
@@ -2868,7 +2866,7 @@ namespace
 				{
 					// 轮到城（f3）：射程内有敌人就由城主（空缺时王）下「城出手」，打不着或下不成就空过，免得后面的人轮不到
 					const FCityHandle CityHandle = Zone.CityAt(Zone.Cursor);
-					if (const FCity* Own = World.GetCities().Find(CityHandle); Own && World.IsPlayerControlled(Own->Civilization)) { continue; }   // 等玩家（A-2）
+					if (const FCity* Own = World.GetCities().Find(CityHandle); Own && World.IsPlayerControlled(Own->Civilization) && Own->Citizens.ContainsByPredicate([&World](FPersonHandle C) { return XWMorale::IsPlayerDirected(World, C); })) { continue; }   // 等玩家：玩家指挥的人所在的城（L7b）
 					const int32 CursorBefore = Zone.Cursor;
 					const int32 ZonesBefore = World.BattleZones.Num();
 					const FCityObservation CityObs = XWObserve::ObserveCity(World, CityHandle);
@@ -2895,7 +2893,7 @@ namespace
 				const FPersonHandle A = XWBattle::GetCurrentActor(World, Z);
 				const FPerson* P = World.GetEntities().FindPerson(A);
 				if (P && P->Civilization.IsSet() && !P->IsMonster() && P->IsOnMap() && P->IsStanding()
-					&& (!World.IsPlayerControlled(P->Civilization) || PlayerElites.Contains(A))) { Actor = A; }   // 玩家的普通人：等玩家（A-2）
+					&& !XWMorale::IsPlayerDirected(World, A)) { Actor = A; }   // 玩家指挥的人：等玩家（L7b）
 			}
 			if (bCityPassed) { continue; }
 			if (!Actor.IsSet()) { return; }
@@ -2962,9 +2960,15 @@ namespace
 		// 手上的主线神谕要献上时，倒下的人和怪物先不处决，留给王献（第一版落地 L5b）
 		const bool bKeep = XWOracles::WantsOffer(World, P->Civilization);
 		auto Spare = [bKeep](FPersonHandle) { return bKeep; };
-		auto FindExecute = [&Spare](const FPersonObservation& O)
+		// 俘获（第一版落地 L7b）：倒下的是信徒以上的就俘，凡人处决
+		auto FindExecute = [&Spare, &World](const FPersonObservation& O)
 		{
-			return O.Actions.FindByPredicate([&Spare](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen && !Spare(C.Target); });
+			const FXWCommand* Take = O.Actions.FindByPredicate([&World](const FXWCommand& C)
+			{
+				const FPerson* T = C.Verb == ECommandVerb::CaptureFallen ? World.GetEntities().FindPerson(C.Target) : nullptr;
+				return T && T->IsIncapacitated() && T->Rank >= ESequenceRank::Believer;
+			});
+			return Take ? Take : O.Actions.FindByPredicate([&Spare](const FXWCommand& C) { return C.Verb == ECommandVerb::ExecuteFallen && !Spare(C.Target); });
 		};
 		if (const FXWCommand* Exec = FindExecute(Obs))
 		{

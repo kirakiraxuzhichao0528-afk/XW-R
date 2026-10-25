@@ -101,6 +101,9 @@
 #include "World/Disasters.h"
 #include "World/Romance.h"
 #include "World/Pacts.h"
+#include "World/Morale.h"
+#include "World/Captives.h"
+#include "World/Assassination.h"
 #include "World/Bonds.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
@@ -2477,9 +2480,6 @@ namespace XWScenario
 		return false;
 	}
 
-	/** 外交的盟约（第一版落地 L7a）的几步 */
-	bool RunPactStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
-	{
 	/** 战斗补充（第一版落地 L7b：心气、小队、谁指挥、俘获与囚、城破处置、刺杀）的几步 */
 	bool RunWarfareStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
@@ -2608,6 +2608,9 @@ namespace XWScenario
 		return false;
 	}
 
+	/** 外交的盟约（第一版落地 L7a）的几步 */
+	bool RunPactStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
 		if (Do == TEXT("PactTurn")) { XWPacts::TickTurn(Run.World); return true; }   // 施压三段、召集到期
 		if (Do == TEXT("PactYear")) { XWPacts::TickYear(Run.World); return true; }   // 朝贡、独立、借贷还款、被威胁找盟友
 		if (Check != TEXT("Pact")) { return false; }
@@ -3075,12 +3078,13 @@ namespace XWScenario
 		if (RunDisasterStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunRomanceStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunPactStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunWarfareStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunAbilityStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunStoryStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{
 			// 一次出手：Target = 普攻打谁（不写 = 只放主动）；SkillTargets = 术式目标预填
-		if (RunStoryStep(Run, Index, S, Do, Check, Who)) { return; }
 			FString Target;
 			S.TryGetStringField(TEXT("Target"), Target);
 			XWCombat::FActOrder Order;

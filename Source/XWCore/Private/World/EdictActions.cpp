@@ -32,6 +32,7 @@
 #include "World/Revenue.h"
 #include "World/Romance.h"
 #include "World/Pacts.h"
+#include "World/Captives.h"
 #include "World/Bonds.h"
 #include "World/Family.h"
 #include "World/Kin.h"
@@ -378,6 +379,7 @@ namespace
 		}
 		if (Id == TEXT("ReleaseHostage") && !XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Hostage"), FNetNode::Of(C.Target))) { return Fail(TEXT("NotHostage"), TEXT("Command.EdictNotHostage")); }   // 放了人质（L6）
 		if (XWPacts::Handles(Id)) { return XWPacts::Check(World, Id, C, Civ); }   // 外交的盟约（第一版落地 L7a）：对方的王当场按估价答
+		if (XWCaptives::Handles(Id)) { return XWCaptives::Check(World, Id, C, Civ); }   // 囚的处置、下狱、劫掠、屠城（第一版落地 L7b）
 		if (Id == TEXT("AdoptPlan") && !XWCityPlans::FindProposed(World, C.TargetCity)) { return Fail(TEXT("NoProposal"), TEXT("Command.EdictNoPlanProposal")); }   // 采纳营建献策（L4-8）
 		if (Id == TEXT("Construct"))   // 营建：本国分城的规划插一项到最前（Slot 种类 0 区域 · 1 建筑 · 2 神迹，Ids[0] 是什么，Tile 哪一格）
 		{
@@ -456,6 +458,12 @@ namespace
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
 			if (!T || T->IsMonster() || !T->Civilization.IsSet() || T->Civilization == Civ || World.GetRulerOf(T->Civilization) == C.Target || XWFactions::FindFactionOf(World, C.Target) != INDEX_NONE) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 		}
+		if (Def.Id == TEXT("Assassinate"))   // 刺杀（L7b）：别国的一个人；承办人 + 至多 1 个队员
+		{
+			const FPerson* T = World.GetEntities().FindPerson(C.Target);
+			if (!T || T->IsMonster() || T->Civilization == Civ || XWCaptives::IsCaptive(World, C.Target)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+			if (C.People.Num() > 1) { return Fail(TEXT("TooMany"), TEXT("Command.AssassinTooMany")); }
+		}
 		if (Def.Id == TEXT("Honeytrap"))   // 美人计（L6）：别国的王或二级职位的人，要被承办人吸引
 		{
 			const FPerson* T = World.GetEntities().FindPerson(C.Target);
@@ -490,6 +498,7 @@ namespace
 		const FName Id = Def.Id;
 		int32 Count = 1;
 		if (XWPacts::Handles(Id)) { Count = XWPacts::Execute(World, Id, C, Civ); }   // 外交的盟约（L7a）
+		else if (XWCaptives::Handles(Id)) { Count = XWCaptives::Execute(World, Id, C, Civ); }   // 囚的处置、下狱、劫掠、屠城（L7b）
 		else if (Id == TEXT("Reward"))   // 赏赐金币：国库 → 他的个人持有；重赏发第二档
 		{
 			const bool bLarge = C.Slot == 1;
@@ -700,7 +709,7 @@ namespace
 			if (Kind && Kind->bSecret && E->Exposures > 0)
 			{
 				if (TargetP) { XWNetwork::Add(World, FNetNode::Of(Target), TEXT("Hatred"), FNetNode::Of(KingH), P.ExposedHatred, TEXT("EdictExposed")); }
-				if (TargetCiv.IsSet() && TargetCiv != Civ) { XWRelations::AddOpinion(World, TargetCiv, Civ, EOpinionSource::PlotExposed, P.ExposedRelation); }
+				if (TargetCiv.IsSet() && TargetCiv != Civ) { XWRelations::AddOpinion(World, TargetCiv, Civ, EOpinionSource::PlotExposed, -P.ExposedRelation); }   // 坏账传负数（L7b 修：原来传正数被夹成 0）
 				TArray<FPersonHandle> Peers;   // 本国二级职位的人对王尊敬降（王的精力与威望卡「恩掉：密谕泄露」）
 				Officials(World, Civ, KingH, Peers);
 				AddFrom(World, Peers, TEXT("Respect"), KingH, -P.ExposedRespect, TEXT("EdictExposed"));
@@ -745,7 +754,7 @@ namespace
 			for (FCivilizationHandle Other : Civs)
 			{
 				if (Other == TargetCiv || !XWNetwork::HasLabel(World, FNetNode::Of(Other), TEXT("Met"), FNetNode::Of(TargetCiv))) { continue; }
-				XWRelations::AddOpinion(World, Other, TargetCiv, EOpinionSource::Slandered, P.ExposedRelation * 0.5f);
+				XWRelations::AddOpinion(World, Other, TargetCiv, EOpinionSource::Slandered, -P.ExposedRelation * 0.5f);
 			}
 		}
 		else if (Id == TEXT("Scandal"))   // 有私情才有结果（婚外情、露水情缘、禁忌之恋，L6）：揭发 = 配偶发现、禁忌之恋败露；压下 = 王握把柄

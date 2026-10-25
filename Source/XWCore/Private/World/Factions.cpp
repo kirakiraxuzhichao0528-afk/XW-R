@@ -261,6 +261,7 @@ void OnPetitionAnswered(FXWWorld& World, int32 Org, bool bGranted)
 	{
 		S->BacklashUntil = World.GetCurrentTurn() + FMath::CeilToInt(P.BacklashYears * TurnsPerYear(World));
 		XWNetwork::Add(World, FNetNode::OfOrganization(Org), DiscontentKind, FNetNode::Of(S->Civ), -GetDiscontent(World, Org), TEXT("FactionRebuffed"));
+		Note(World, EWorldEventKind::FactionBacklash, *S, GetHead(World, Org), S->Claimant.IsSet() ? FName(TEXT("Throne")) : NAME_None, S->Claimant, GetPower(World, Org));   // 拥立派系反扑：头领可能去刺杀主角（L7b）
 		return;
 	}
 	TArray<FPersonHandle> Members;

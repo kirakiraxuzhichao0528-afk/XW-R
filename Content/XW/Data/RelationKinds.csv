@@ -139,5 +139,12 @@ Taught,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
 Embargoed,Nation,Grievance,,Civilization,,,Yes,,,Civilization
 LoanUnpaid,Nation,Grievance,,Civilization,,,Yes,,,Civilization
 Bloodline,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+# 战斗补充（第一版落地 L7b）：记账加扣着我的人、劫掠、屠城
+HeldCaptives,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Pillaged,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Massacred,Nation,Grievance,,Civilization,,,Yes,,,Civilization
 MarriedFrom,Stance,Origin,Yes,Civilization,,,Yes,,,Person
 BloodOf,Stance,Origin,Yes,Civilization,,,Yes,,,Person
+# 俘获（第一版落地 L7b，Q-047）：囚（人 → 关他的城，一个人只关一处；不算市民、不进人口）；逃犯（被献上的本国人逃了：人 → 本国，出了国境就脱籍）
+Captive,Stance,Custody,Yes,City,Yes,,,,,Person
+Fugitive,Stance,Custody,Yes,Civilization,Yes,,,,,Person

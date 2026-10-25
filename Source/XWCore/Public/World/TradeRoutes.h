@@ -201,3 +201,9 @@ namespace XWTrade
 	using FRoutePairBlock = bool (*)(const FXWWorld& World, FCivilizationHandle A, FCivilizationHandle B);
 	XWCORE_API void SetRoutePairHooks(FRoutePairGold Gold, FRoutePairBlock Block);
 }
+
+/** 在 .cpp 里用：`static FXWRoutePairRegistrar GHooks(&Gold, &Block);`（商路不回头调登记的一方） */
+struct XWCORE_API FXWRoutePairRegistrar
+{
+	FXWRoutePairRegistrar(XWTrade::FRoutePairGold Gold, XWTrade::FRoutePairBlock Block) { XWTrade::SetRoutePairHooks(Gold, Block); }
+};

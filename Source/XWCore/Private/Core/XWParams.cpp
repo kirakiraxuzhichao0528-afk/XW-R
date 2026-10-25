@@ -47,6 +47,9 @@
 #include "World/Revenue.h"
 #include "World/Romance.h"
 #include "World/Pacts.h"
+#include "World/Morale.h"
+#include "World/Captives.h"
+#include "World/Assassination.h"
 #include "World/Disasters.h"
 #include "World/DivinityFlow.h"
 #include "World/Errands.h"
@@ -60,10 +63,10 @@
 #include "World/Gaze.h"
 #include "World/BuildingPosts.h"
 #include "World/YogStart.h"
+#include "Story/StoryEngine.h"
 #include "World/Oracles.h"
 #include "World/Church.h"
 #include "World/Factions.h"
-#include "Story/StoryEngine.h"
 #include "World/YogAbilities.h"
 
 namespace
@@ -499,10 +502,10 @@ namespace
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)
 	{
+		V.Field(TEXT("GraceTurns"), P.GraceTurns);
 		V.Field(TEXT("ChildCandidates"), P.ChildCandidates);
 		V.Field(TEXT("RecommendedSites"), P.RecommendedSites);
 	}
-		V.Field(TEXT("GraceTurns"), P.GraceTurns);
 
 	void Visit(FDocumentParams& P, FXWParamVisitor& V)
 	{
@@ -563,6 +566,8 @@ namespace
 		V.Field(TEXT("ArrearsUpkeepMin"), P.ArrearsUpkeepMin);
 		V.Field(TEXT("LootTreasuryShare"), P.LootTreasuryShare);
 		V.Field(TEXT("CapitalLootShare"), P.CapitalLootShare);
+		V.Field(TEXT("LootGiftShare"), P.LootGiftShare);
+		V.Field(TEXT("ArrearsAnger"), P.ArrearsAnger);
 		V.Field(TEXT("SubsidyReserve"), P.SubsidyReserve);
 		V.Field(TEXT("InheritSpouseShare"), P.InheritSpouseShare);
 		V.Field(TEXT("DockPayYears"), P.DockPayYears);
@@ -790,6 +795,66 @@ namespace
 		V.Field(TEXT("GazeTasteSpan"), P.GazeTasteSpan);
 	}
 
+	void Visit(FMoraleParams& P, FXWParamVisitor& V)   // 战斗里的心气与小队（第一版落地 L7b）
+	{
+		V.Field(TEXT("BreakLine"), P.BreakLine);
+		V.Field(TEXT("InspireBase"), P.InspireBase);
+		V.Field(TEXT("InspireGracePivot"), P.InspireGracePivot);
+		V.Field(TEXT("InspirePerGrace"), P.InspirePerGrace);
+		V.Field(TEXT("InspireMin"), P.InspireMin);
+		V.Field(TEXT("InspireMax"), P.InspireMax);
+		V.Field(TEXT("AllyDownTerror"), P.AllyDownTerror);
+		V.Field(TEXT("CherishedDownTerror"), P.CherishedDownTerror);
+		V.Field(TEXT("CherishedDownAnger"), P.CherishedDownAnger);
+		V.Field(TEXT("CherishedLine"), P.CherishedLine);
+		V.Field(TEXT("HitByHigherTerror"), P.HitByHigherTerror);
+		V.Field(TEXT("HalfDownTerror"), P.HalfDownTerror);
+		V.Field(TEXT("DisengagedTerrorDecay"), P.DisengagedTerrorDecay);
+		V.Field(TEXT("ContagionTerror"), P.ContagionTerror);
+		V.Field(TEXT("ContagionResentment"), P.ContagionResentment);
+		V.Field(TEXT("InspireRadius"), P.InspireRadius);
+		V.Field(TEXT("InspireDamagePct"), P.InspireDamagePct);
+		V.Field(TEXT("InspireTurns"), P.InspireTurns);
+		V.Field(TEXT("InspireTerrorRelief"), P.InspireTerrorRelief);
+		V.Field(TEXT("FreezeTurns"), P.FreezeTurns);
+		V.Field(TEXT("BerserkTurns"), P.BerserkTurns);
+		V.Field(TEXT("FleeSearchRadius"), P.FleeSearchRadius);
+	}
+
+	void Visit(FCaptiveParams& P, FXWParamVisitor& V)   // 俘获、下狱与城破处置（L7b）
+	{
+		V.Field(TEXT("ReleaseGratitude"), P.ReleaseGratitude);
+		V.Field(TEXT("RecruitIdentity"), P.RecruitIdentity);
+		V.Field(TEXT("RecruitLoyalty"), P.RecruitLoyalty);
+		V.Field(TEXT("RansomBase"), P.RansomBase);
+		V.Field(TEXT("RansomPerRank"), P.RansomPerRank);
+		V.Field(TEXT("RansomOpinionLine"), P.RansomOpinionLine);
+		V.Field(TEXT("ImprisonResentment"), P.ImprisonResentment);
+		V.Field(TEXT("ImprisonReleaseResentment"), P.ImprisonReleaseResentment);
+		V.Field(TEXT("CherishedLine"), P.CherishedLine);
+		V.Field(TEXT("HeldOpinionPerYear"), P.HeldOpinionPerYear);
+		V.Field(TEXT("FleeChance"), P.FleeChance);
+		V.Field(TEXT("PillagePersonalShare"), P.PillagePersonalShare);
+		V.Field(TEXT("PillageAnger"), P.PillageAnger);
+		V.Field(TEXT("PillageOpinion"), P.PillageOpinion);
+		V.Field(TEXT("PillageImprovementChance"), P.PillageImprovementChance);
+		V.Field(TEXT("MassacreShare"), P.MassacreShare);
+		V.Field(TEXT("MassacreTerror"), P.MassacreTerror);
+		V.Field(TEXT("MassacreIdentity"), P.MassacreIdentity);
+		V.Field(TEXT("MassacreOpinion"), P.MassacreOpinion);
+		V.Field(TEXT("MassacreWitnessOpinion"), P.MassacreWitnessOpinion);
+		V.Field(TEXT("MassacreGaze"), P.MassacreGaze);
+		V.Field(TEXT("AIMassacreGrudge"), P.AIMassacreGrudge);
+		V.Field(TEXT("AIPillageGreed"), P.AIPillageGreed);
+	}
+
+	void Visit(FAssassinParams& P, FXWParamVisitor& V)   // 刺杀（L7b）
+	{
+		V.Field(TEXT("MaxGuards"), P.MaxGuards);
+		V.Field(TEXT("Rounds"), P.Rounds);
+		V.Field(TEXT("FactionPlotStrength"), P.FactionPlotStrength);
+	}
+
 	void Visit(FPactParams& P, FXWParamVisitor& V)   // 外交的盟约（第一版落地 L7a）
 	{
 		V.Field(TEXT("AllianceOpinion"), P.AllianceOpinion);
@@ -989,6 +1054,27 @@ namespace
 		V.Field(TEXT("LoyaltyApproach"), P.LoyaltyApproach);
 	}
 
+	void Visit(FStoryParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("MaxFragmentsPerTurn"), P.MaxFragmentsPerTurn);
+		V.Field(TEXT("TensionWindow"), P.TensionWindow);
+		V.Field(TEXT("Period"), P.Period);
+		V.Field(TEXT("AmplitudeBase"), P.AmplitudeBase);
+		V.Field(TEXT("AmplitudePerCity"), P.AmplitudePerCity);
+		V.Field(TEXT("AmplitudeMax"), P.AmplitudeMax);
+		V.Field(TEXT("Deadband"), P.Deadband);
+		V.Field(TEXT("DeathTension"), P.DeathTension);
+		V.Field(TEXT("DeathTensionMax"), P.DeathTensionMax);
+		V.Field(TEXT("LostCityTension"), P.LostCityTension);
+		V.Field(TEXT("WarTension"), P.WarTension);
+		V.Field(TEXT("CalmTension"), P.CalmTension);
+		V.Field(TEXT("CategoryCooldown"), P.CategoryCooldown);
+		V.Field(TEXT("HistoryLinesPerEra"), P.HistoryLinesPerEra);
+		V.Field(TEXT("HistoryClosePeople"), P.HistoryClosePeople);
+		V.Field(TEXT("CherishedCareLine"), P.CherishedCareLine);
+		V.Field(TEXT("CherishedCount"), P.CherishedCount);
+	}
+
 	void Visit(FExperienceParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MaxSegmentsPerKind"), P.MaxSegmentsPerKind);
@@ -1054,27 +1140,6 @@ namespace
 		V.Field(TEXT("DealPerTurnDiscount"), P.DealPerTurnDiscount);   // 交易估价（玩家介入 E-4a）
 		V.Field(TEXT("DealLuxuryNewValue"), P.DealLuxuryNewValue);
 		V.Field(TEXT("DealLuxuryOwnedValue"), P.DealLuxuryOwnedValue);
-	void Visit(FStoryParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("MaxFragmentsPerTurn"), P.MaxFragmentsPerTurn);
-		V.Field(TEXT("TensionWindow"), P.TensionWindow);
-		V.Field(TEXT("Period"), P.Period);
-		V.Field(TEXT("AmplitudeBase"), P.AmplitudeBase);
-		V.Field(TEXT("AmplitudePerCity"), P.AmplitudePerCity);
-		V.Field(TEXT("AmplitudeMax"), P.AmplitudeMax);
-		V.Field(TEXT("Deadband"), P.Deadband);
-		V.Field(TEXT("DeathTension"), P.DeathTension);
-		V.Field(TEXT("DeathTensionMax"), P.DeathTensionMax);
-		V.Field(TEXT("LostCityTension"), P.LostCityTension);
-		V.Field(TEXT("WarTension"), P.WarTension);
-		V.Field(TEXT("CalmTension"), P.CalmTension);
-		V.Field(TEXT("CategoryCooldown"), P.CategoryCooldown);
-		V.Field(TEXT("HistoryLinesPerEra"), P.HistoryLinesPerEra);
-		V.Field(TEXT("HistoryClosePeople"), P.HistoryClosePeople);
-		V.Field(TEXT("CherishedCareLine"), P.CherishedCareLine);
-		V.Field(TEXT("CherishedCount"), P.CherishedCount);
-	}
-
 		V.Field(TEXT("DealStrategicValue"), P.DealStrategicValue);
 		V.Field(TEXT("DealItemBaseValue"), P.DealItemBaseValue);
 		V.Field(TEXT("DealItemReasonValue"), P.DealItemReasonValue);
@@ -1225,12 +1290,16 @@ namespace
 			MakeEntry<FBondsParams>(TEXT("Bonds")),
 			MakeEntry<FRomanceParams>(TEXT("Romance")),
 			MakeEntry<FPactParams>(TEXT("Pacts")),
+			MakeEntry<FMoraleParams>(TEXT("Morale")),
+			MakeEntry<FCaptiveParams>(TEXT("Captives")),
+			MakeEntry<FAssassinParams>(TEXT("Assassins")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
 			MakeEntry<FGazeParams>(TEXT("Gaze")),
 			MakeEntry<FPostsParams>(TEXT("Posts")),
 			MakeEntry<FLifeStageParams>(TEXT("LifeStage")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
+			MakeEntry<FStoryParams>(TEXT("Story")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
 			MakeEntry<FYogAbilityParams>(TEXT("YogAbilities")),
 			MakeEntry<FChurchParams>(TEXT("Church")),
@@ -1299,7 +1368,6 @@ namespace
 				{
 					Errors.Add(FString::Printf(TEXT("%s item %d is not a number: \"%s\""), *Table.Where(Row, TEXT("Value")), Index + 1, *Items[Index]));
 					return;
-			MakeEntry<FStoryParams>(TEXT("Story")),
 				}
 				Values[Index] = FCString::Atof(*Items[Index]);
 			}
@@ -1425,13 +1493,16 @@ XW_DEFINE_PARAMS(FTasteParams)
 XW_DEFINE_PARAMS(FBondsParams)
 XW_DEFINE_PARAMS(FRomanceParams)
 XW_DEFINE_PARAMS(FPactParams)
+XW_DEFINE_PARAMS(FMoraleParams)
+XW_DEFINE_PARAMS(FCaptiveParams)
+XW_DEFINE_PARAMS(FAssassinParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
 XW_DEFINE_PARAMS(FGazeParams)
 XW_DEFINE_PARAMS(FPostsParams)
 XW_DEFINE_PARAMS(FLifeStageParams)
 XW_DEFINE_PARAMS(FYogStartParams)
+XW_DEFINE_PARAMS(FStoryParams)
 XW_DEFINE_PARAMS(FOracleParams)
 XW_DEFINE_PARAMS(FYogAbilityParams)
 XW_DEFINE_PARAMS(FChurchParams)
-XW_DEFINE_PARAMS(FStoryParams)

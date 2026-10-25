@@ -211,6 +211,9 @@ enum class EEffectVerb : uint8
 	/** 让两个敌人互打（纷争诅咒；第 4 步 4f-2）：术式距离内神性最多的敌人攻击神性最少的（伤害率 = `数值`），后者再对前者策略攻击 */
 	EnemyDuel,
 
+	/** 恐惧 + `Value`（负数 = 退恐惧，心气跟着升；望风而降的恐慌、悬权而动提升友军心气；第一版落地 L7b） */
+	AddTerror,
+
 	Num
 };
 
@@ -393,6 +396,15 @@ enum class EOpCondition : uint8
 
 	/** 「伤害来源」身上有某状态（`Tag`；挑衅之盾：受到嘲讽中的人的伤害；L5e） */
 	SourceHasStatus,
+
+	/** 施法者自己的心气 ≥ `Value`（胜负先征；第一版落地 L7b，心气 0~100 代替率土的士气） */
+	SelfMoraleAtLeast,
+
+	/** 目标的心气比施法者低（望风而降、激水之疾；L7b） */
+	TargetMoraleLower,
+
+	/** 目标是施法者身边（`ZoneRadius` 格内）本方心气最高的（悬权而动；L7b） */
+	MoraleHighestAlly,
 
 	Num
 };

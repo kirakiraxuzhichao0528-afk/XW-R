@@ -184,7 +184,7 @@ namespace
 				TEXT("FromBattleRound"), TEXT("FirstBattleRounds"), TEXT("TargetDivinityBelow"), TEXT("TargetDivinityAtLeast"), TEXT("EveryNth"), TEXT("SourceWithin"),
 				TEXT("HitThisCastAtLeast"), TEXT("Branch"), TEXT("AttackRangeAbove"), TEXT("ChosenIntLower"), TEXT("ChosenHasStatus"), TEXT("TargetHasActed"), TEXT("TargetIntLower"),
 				TEXT("StacksOf"), TEXT("AtLeast"), TEXT("OnSelf"), TEXT("OtherAgiLower"), TEXT("SelfDivinityBelow"), TEXT("OtherRatioLower"), TEXT("TriggerSkillPrepared"),
-				TEXT("ChosenAtLeast"), TEXT("NotSelf"), TEXT("SourceHasStatus") };
+				TEXT("ChosenAtLeast"), TEXT("NotSelf"), TEXT("SourceHasStatus"), TEXT("SelfMoraleAtLeast"), TEXT("TargetMoraleLower"), TEXT("MoraleHighestAlly") };
 			for (const TPair<FString, TSharedPtr<FJsonValue>>& F : (*CondObj)->Values)
 			{
 				if (!CondKeys.Contains(F.Key)) { OutErrors.Add(FString::Printf(TEXT("%s unknown key in If: \"%s\""), *Where, *F.Key)); }
@@ -217,6 +217,9 @@ namespace
 			}
 			else if ((*CondObj)->TryGetBoolField(TEXT("TriggerSkillPrepared"), bNotYet) && bNotYet) { C->Kind = EOpCondition::TriggerSkillPrepared; }   // 战术大师（4f-2）
 			else if ((*CondObj)->TryGetBoolField(TEXT("NotSelf"), bNotYet) && bNotYet) { C->Kind = EOpCondition::NotSelf; }   // 远射高塔「友军」不含自己（4f-3）
+			else if ((*CondObj)->TryGetNumberField(TEXT("SelfMoraleAtLeast"), Nth)) { C->Kind = EOpCondition::SelfMoraleAtLeast; C->Value = (float)Nth; (*CondObj)->TryGetBoolField(TEXT("Not"), C->bNegate); }   // 心气（第一版落地 L7b）
+			else if ((*CondObj)->TryGetBoolField(TEXT("TargetMoraleLower"), bNotYet)) { C->Kind = EOpCondition::TargetMoraleLower; C->bNegate = !bNotYet; }   // 写 false = 目标心气不比施法者低
+			else if ((*CondObj)->TryGetBoolField(TEXT("MoraleHighestAlly"), bNotYet) && bNotYet) { C->Kind = EOpCondition::MoraleHighestAlly; }
 			else if ((*CondObj)->TryGetNumberField(TEXT("ChosenAtLeast"), Nth))   // 选中至少 N 个目标（战戟风暴；4f-2）
 			{
 				C->Kind = EOpCondition::ChosenAtLeast;

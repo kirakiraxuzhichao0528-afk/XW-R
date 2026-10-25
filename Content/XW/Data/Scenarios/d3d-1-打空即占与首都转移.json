@@ -1,6 +1,8 @@
 {
- "Name": "d3d-1 打倒最后一个守军当场占城（城和人换文明）；吞的是首都，原文明另选首都；摧毁只在占下那回合、首都不能",
- "Systems": ["BASE.CityDefense"],
+ "Name": "d3d-1 打倒最后一个守军当场占城（城换文明；城里倒下的人不跟着换，成了攻方的囚，第一版落地 L7b）；吞的是首都，原文明另选首都；摧毁只在占下那回合、首都不能",
+ "Systems": [
+  "BASE.CityDefense"
+ ],
  "Civs": 2,
  "FixedRoll": 0.35,
  "CivSetup": [
@@ -137,12 +139,22 @@
   {
    "Check": "Civ",
    "Who": "守",
-   "Civ": 0
+   "Civ": 1
+  },
+  {
+   "Check": "Captive",
+   "Who": "守",
+   "In": "乙都"
   },
   {
    "Check": "Civ",
    "Who": "民",
-   "Civ": 0
+   "Civ": 1
+  },
+  {
+   "Check": "Captive",
+   "Who": "民",
+   "In": "乙都"
   },
   {
    "Do": "Raze",

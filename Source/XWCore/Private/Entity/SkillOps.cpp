@@ -71,6 +71,7 @@ const TCHAR* GetEffectVerbName(EEffectVerb Verb)
 	case EEffectVerb::BlockStatus:       return XWText::Ptr(TEXT("Enum.EEffectVerb.BlockStatus"));
 	case EEffectVerb::PayTroops:         return XWText::Ptr(TEXT("Enum.EEffectVerb.PayTroops"));
 	case EEffectVerb::EnemyDuel:         return XWText::Ptr(TEXT("Enum.EEffectVerb.EnemyDuel"));
+	case EEffectVerb::AddTerror:         return XWText::Ptr(TEXT("Enum.EEffectVerb.AddTerror"));
 	default:                             return XWText::Ptr(TEXT("Enum.EEffectVerb.Default"));
 	}
 }
@@ -112,6 +113,7 @@ const TCHAR* GetEffectVerbId(EEffectVerb Value)
 	case EEffectVerb::BlockStatus: return TEXT("BlockStatus");
 	case EEffectVerb::PayTroops: return TEXT("PayTroops");
 	case EEffectVerb::EnemyDuel: return TEXT("EnemyDuel");
+	case EEffectVerb::AddTerror: return TEXT("AddTerror");
 	default: return TEXT("?");
 	}
 }

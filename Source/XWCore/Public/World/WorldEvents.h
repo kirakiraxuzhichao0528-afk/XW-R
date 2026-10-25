@@ -109,6 +109,13 @@ enum class EWorldEventKind : uint8
 	Adopted,            // 收养：Person 孩子，Other 养父母之一，City（L6）
 	PactChanged,        // 盟约变了：Civ、OtherCiv，Id 是哪一种（Alliance / Betrayed / Vassalize / MarriageAlliance / Embargo / Pressure.* ……），Count 施压的 Id 或数额（第一版落地 L7a）
 	SacrificePlea,      // 求情：Person 要被献上的本国人，Other 王，God 献给的神，Id 神的途径 Id（第一版落地 L5b，奏章听它：准了不献，驳了照献）
+	MoraleBroke,        // 心气崩溃：Person，Civ，Id 哪一种（Flee / Berserk / Freeze / Surrender；第一版落地 L7b）
+	MoraleInspired,     // 振奋：Person，Civ（L7b）
+	Captured,           // 成了囚：Person 囚，Other 俘获他的人，City 关在哪，Civ 关押国，OtherCiv 他的国，Id 缘由（Captured / CityFell / Imprisoned / CaughtAssassin；L7b）
+	CaptiveFreed,       // 放出来：Person，City 原来关在哪，Id 缘由（Released / Ransomed / Recruited / CityRetaken；L7b）
+	FledSacrifice,      // 被献的人逃了：Person，Id 空 = 刚逃 / Escaped = 出了国境脱籍（L7b）
+	CitySacked,         // 城破处置：Person 攻下城的人，City，Civ 攻方，Id Pillage 劫掠 / Massacre 屠城（L7b）
+	FactionBacklash,    // 派系反扑：Civ，Person 头领，Count 派系组织 Id，Amount 实力，Id Throne = 拥立派系（L7b 刺杀主角听它）
 
 	Num
 };

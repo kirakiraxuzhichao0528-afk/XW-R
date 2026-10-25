@@ -10,6 +10,7 @@
 #include "World/Spatial.h"
 #include "World/Bonds.h"
 #include "World/Romance.h"
+#include "World/Morale.h"
 #include "World/BattleState.h"
 #include "World/WorldEvents.h"
 
@@ -416,6 +417,7 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->MutationAffixes.GetData(), PA->MutationAffixes.Num(), /*bDealt*/ true, Kind, Source,
 			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); });   // 天使的异化（6d）
 	Damage *= XWRomance::GetDamageDealtFactor(World, A, B) * XWRomance::GetDamageTakenFactor(World, B);   // 战场上的感情（第一版落地 L6）：为爱人出气、狂怒；朋友结义挡伤
+	Damage *= XWMorale::GetDamageFactor(World, A);   // 振奋（第一版落地 L7b）：身边有人振奋，加伤几回合
 	if (World.Effects.HasStatus(A, TagFirstBattle))   // 第一场战斗（第 4 步 4d-2）：出发城骑士团驻所 + 熟手教官
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;

@@ -367,6 +367,23 @@ void Finish(FXWWorld& World, int32 Id, bool bSucceeded)
 	else { ErrandFinish(World, *E, EErrandStatus::Failed); }
 }
 
+void SetLeader(FXWWorld& World, int32 Id, FPersonHandle NewLeader)
+{
+	FErrand* E = ErrandFindMutable(World, Id);
+	if (!E || E->Status != EErrandStatus::Active || E->Leader == NewLeader || !E->Members.Contains(NewLeader)) { return; }
+	XWNetwork::SetLabel(World, FNetNode::Of(E->Leader), LeaderKind, E->Organization, false, TEXT("ErrandLeaderChanged"));
+	E->Members.Remove(NewLeader);
+	E->Members.Add(E->Leader);   // 原来的队长留在队里（倒下了也是队员）
+	E->Leader = NewLeader;
+	XWNetwork::SetLabel(World, FNetNode::Of(NewLeader), LeaderKind, E->Organization, true, TEXT("ErrandLeaderChanged"));
+}
+
+void Expose(FXWWorld& World, int32 Id)
+{
+	FErrand* E = ErrandFindMutable(World, Id);
+	if (E && E->Status == EErrandStatus::Active) { E->Exposures = FMath::Max(E->Exposures, 1); }
+}
+
 const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person)
 {
 	return World.Errands.List.FindByPredicate([Person](const FErrand& E) { return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)); });

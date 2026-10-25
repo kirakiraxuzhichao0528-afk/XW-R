@@ -1537,7 +1537,11 @@ NeutralSkills.Skill.200233.Target,自己
 NeutralSkills.Skill.200233.Chance,—
 NeutralSkills.Skill.200233.Effect,交战前 3 回合，自己先手、普攻两次、力量 +3.0
 NeutralSkills.Skill.200233.Scaling,不缩放
-NeutralSkills.Skill.200241.Name,悬权而动
+NeutralSkills.Skill.200241.Name,鼓舞号角
+NeutralSkills.Skill.200241.Target,友军 2 个
+NeutralSkills.Skill.200241.Chance,—
+NeutralSkills.Skill.200241.Effect,前 2 回合友军每造成一次伤害恐惧 −10（心气升）；第 3 回合起每次自己行动时，身边心气最高的友军造成的伤害 +30%，到脱离交战
+NeutralSkills.Skill.200241.Scaling,不缩放
 NeutralSkills.Skill.200243.Name,千变诡术
 NeutralSkills.Skill.200243.Target,敌 2 个
 NeutralSkills.Skill.200243.Chance,40%
@@ -1783,9 +1787,21 @@ NeutralSkills.Skill.200977.Target,敌 2~3 个
 NeutralSkills.Skill.200977.Chance,40%
 NeutralSkills.Skill.200977.Effect,准备 1 回合，诅咒：每回合掉神性（伤害率 116%），2 回合；普攻伤害 −20%，2 回合
 NeutralSkills.Skill.200977.Scaling,智力（削弱部分对抗）
-NeutralSkills.Skill.200981.Name,胜负先征
-NeutralSkills.Skill.200982.Name,望风而降
-NeutralSkills.Skill.200992.Name,激水之疾
+NeutralSkills.Skill.200981.Name,乘胜之势
+NeutralSkills.Skill.200981.Target,自己
+NeutralSkills.Skill.200981.Chance,—
+NeutralSkills.Skill.200981.Effect,每次行动时心气 ≥ 83：主动与追击术式伤害 +40%，1 回合；心气不到 83：受到伤害时从伤兵池捞回（恢复率 75%）
+NeutralSkills.Skill.200981.Scaling,不缩放
+NeutralSkills.Skill.200982.Name,恐惧凝视
+NeutralSkills.Skill.200982.Target,敌 1 个
+NeutralSkills.Skill.200982.Chance,40%
+NeutralSkills.Skill.200982.Effect,策略攻击 2 下 108%；50% 让他恐慌（恐惧 +30），目标心气比自己低则一定
+NeutralSkills.Skill.200982.Scaling,智力
+NeutralSkills.Skill.200992.Name,怒涛冲击
+NeutralSkills.Skill.200992.Target,敌 2 个
+NeutralSkills.Skill.200992.Chance,35%
+NeutralSkills.Skill.200992.Effect,策略攻击 180%；目标心气比自己低则智力 −2.0，1 回合
+NeutralSkills.Skill.200992.Scaling,智力
 NeutralSkills.Skill.200994.Name,隐者酒馆
 NeutralSkills.Skill.200994.Target,范围内（距离 1）
 NeutralSkills.Skill.200994.Chance,—

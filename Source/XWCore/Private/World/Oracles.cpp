@@ -16,6 +16,7 @@
 #include "Progress/StarDraw.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/Aging.h"
+#include "World/Captives.h"
 #include "World/Romance.h"
 #include "World/AppeasementKinds.h"
 #include "World/AppeasementRoll.h"
@@ -74,6 +75,9 @@ const TCHAR* GetOracleKindId(EOracleKind Kind)
 	case EOracleKind::Despair:       return TEXT("Despair");
 	case EOracleKind::Support:       return TEXT("Support");
 	case EOracleKind::Decipher:      return TEXT("Decipher");
+	case EOracleKind::Rage:          return TEXT("Rage");
+	case EOracleKind::Madness:       return TEXT("Madness");
+	case EOracleKind::Obsession:     return TEXT("Obsession");
 	default: return TEXT("?");
 	}
 }
@@ -504,15 +508,16 @@ namespace
 			G.Goal = FMath::Max(1, FMath::RoundToInt(2 * Tier * S));
 			return true;
 		case EOracleKind::Lust:
+		case EOracleKind::Rage:   // 狂怒（L7b）：发狂几次
 			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier / 2.0f * S));
+			return true;
+		case EOracleKind::Decipher:   // 解密（L8a）：攒几条线索
+			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier * S));
 			return true;
 		case EOracleKind::Abandon:
 			G.Goal = 1;
 			return true;
 		case EOracleKind::Destruction:
-			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier * S));
-			return true;
-		case EOracleKind::Decipher:   // 解密（L8a）：攒几条线索
 			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier * S));
 			return true;
 		case EOracleKind::Transgression:
@@ -535,6 +540,8 @@ namespace
 		}
 		case EOracleKind::Pain:
 		case EOracleKind::Despair:
+		case EOracleKind::Madness:     // 疯狂、执念（L7b）：目标同痛苦、绝望
+		case EOracleKind::Obsession:
 		{
 			const FPersonHandle Head = HeadOfSeat(World, Seat);
 			FPersonHandle Pick;
@@ -637,6 +644,18 @@ namespace
 		case EOracleKind::Dread: return CountTowardAtLeast(World, G.Target.AsPerson(), FearKind, 40.0f);
 		case EOracleKind::Transgression: return G.Seen.Num();
 		case EOracleKind::Support: { const FGod* Gd = World.GetGods().Find(G.Target.AsGod()); return Gd ? Gd->Reason : 0.0f; }
+		case EOracleKind::Obsession:   // 执念（L7b）：他暗恋着谁，或嫉妒到线
+		{
+			const FPersonHandle T = G.Target.AsPerson();
+			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(T));
+			if (!Book) { return 0.0f; }
+			for (const FRelationTie& Tie : Book->Ties)
+			{
+				const FPersonHandle O = Tie.Target.AsPerson();
+				if (O.IsSet() && (XWRomance::HasCrush(World, T, O) || XWRomance::IsJealousEnough(World, T, O))) { return 1.0f; }
+			}
+			return 0.0f;
+		}
 		default: return G.Count;
 		}
 	}
@@ -1200,6 +1219,7 @@ namespace
 	void TrackSeek(FXWWorld& World, const FOracleSeat& Seat, FOracleGoal& G)
 	{
 		if (KindOf(G) != EOracleKind::Seek || G.Count > 0) { return; }
+		if (XWCaptives::GetCaptor(World, G.Target.AsPerson()) == CivOfSeat(World, Seat)) { G.Count = 1; return; }   // 俘获回来也算带回来了（L7b）
 		if (!G.Finder.IsSet())
 		{
 			const FPerson* Target = World.GetEntities().FindPerson(G.Target.AsPerson());
@@ -1276,6 +1296,14 @@ namespace
 			{
 				XWNetwork::SetLabel(World, FNetNode::Of(God), ChosenKind, FNetNode::Of(Best), true, TEXT("Chosen"));
 				UE_LOG(LogTemp, Log, TEXT("[XW] %s chooses %s"), *G->Name, *XWNetwork::GetNodeName(World, FNetNode::Of(Best)));
+				FChronicleEntry Entry;   // 编年史「神选」（L8a；他的神谕照旧不进编年史）
+				Entry.Kind = EChronicleKind::Chosen;
+				Entry.Person = Best;
+				Entry.God = God;
+				Entry.Civ = World.GetEntities().FindPerson(Best) ? World.GetEntities().FindPerson(Best)->Civilization : FCivilizationHandle();
+				Entry.SubjectName = XWNetwork::GetNodeName(World, FNetNode::Of(Best));
+				Entry.OtherName = G->Name;
+				XWChronicle::Note(World, MoveTemp(Entry));
 			}
 			EnsureSeat(World, FNetNode::Of(Best), God);
 		}
@@ -1297,14 +1325,6 @@ namespace
 			const float Aid = G->bIsPlayerGod ? 0.0f : FMath::Min3(Gap, Params().ChosenBattleAid, G->Divinity - 1.0f);
 			if (Aid <= 0.0f) { continue; }
 			P->BoundReason += Aid;
-				FChronicleEntry Entry;   // 编年史「神选」（L8a；他的神谕照旧不进编年史）
-				Entry.Kind = EChronicleKind::Chosen;
-				Entry.Person = Best;
-				Entry.God = God;
-				Entry.Civ = World.GetEntities().FindPerson(Best) ? World.GetEntities().FindPerson(Best)->Civilization : FCivilizationHandle();
-				Entry.SubjectName = XWNetwork::GetNodeName(World, FNetNode::Of(Best));
-				Entry.OtherName = G->Name;
-				XWChronicle::Note(World, MoveTemp(Entry));
 			G->Divinity -= Aid;
 		}
 	}
@@ -1379,6 +1399,14 @@ namespace
 	{
 		switch (Event.Kind)
 		{
+		case EWorldEventKind::MoraleBroke:   // 狂怒：本国的人发狂；疯狂：目标崩溃（L7b）
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+			{
+				const EOracleKind K = KindOf(G);
+				if (K == EOracleKind::Rage && Event.Id == TEXT("Berserk") && IsSeatPerson(World, S, Event.Person)) { ++G.Count; }
+				if (K == EOracleKind::Madness && G.Target.AsPerson() == Event.Person) { ++G.Count; }
+			});
+			break;
 		case EWorldEventKind::Downed:   // 痛苦：目标倒下
 			ForEachActiveGoal(World, [&](FOracleSeat&, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Pain && G.Target.AsPerson() == Event.Person) { ++G.Count; } });
 			break;
@@ -1390,6 +1418,9 @@ namespace
 		case EWorldEventKind::FellOut:
 		case EWorldEventKind::OathBroken:
 			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Abandon && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } });
+			break;
+		case EWorldEventKind::TrialDone:   // 解密（L8a）：本国的探索一章出了线索或突破
+			if (Event.Count >= 1) { ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Decipher && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } }); }
 			break;
 		case EWorldEventKind::ImprovementPillaged:   // 毁灭
 			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Destruction && IsSeatPerson(World, S, Event.Other)) { ++G.Count; } });
@@ -1419,9 +1450,6 @@ namespace
 					break;
 				}
 			}
-			break;
-		case EWorldEventKind::TrialDone:   // 解密（L8a）：本国的探索一章出了线索或突破
-			if (Event.Count >= 1) { ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Decipher && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } }); }
 			break;
 		default:
 			break;
@@ -1774,6 +1802,12 @@ FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 	const FPerson* V = World.GetEntities().FindPerson(C.Target);
 	if (!V) { return Make(false, TEXT("NoTarget"), TEXT("Command.NoTarget")); }
 	if (V->bProtagonist || C.Target == C.Issuer) { return Make(false, TEXT("NotThisOne"), TEXT("Command.OfferNotThisOne")); }
+	if (const FCityHandle Jail = XWCaptives::GetPrison(World, C.Target); Jail.IsSet())   // 囚（L7b）：关在本国有圣堂区的城里
+	{
+		const FCity* J = World.GetCities().Find(Jail);
+		if (!J || J->Civilization != Civ || !World.GetDistricts().HasDistrictTypeInCity(Jail, EDistrictType::HolySite)) { return Make(false, TEXT("NeedHolySite"), TEXT("Command.OfferNeedHolySite")); }
+		return Make(true, TEXT("Ok"), TEXT("Command.Ok"));
+	}
 	if (V->Civilization == Civ && !V->IsMonster())   // 本国的人：在有圣堂区的本国城里
 	{
 		const FCityHandle In = World.GetCities().GetCityOf(C.Target);
@@ -1822,6 +1856,13 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 			XWEvents::Note(World, MoveTemp(E));
 			R.Code = TEXT("Plea");
 			R.Text = XWText::Str(TEXT("Command.OfferPlea"));
+			return R;
+		}
+		// 逃（L7b，L5b 用户定丙）：求情没准（或没机会求情）的不心甘情愿的本国人，一定几率当场逃走
+		if (bOwn && !bWilling && !XWCaptives::IsCaptive(World, C.Target) && XWCaptives::TryFlee(World, C.Target, Civ))
+		{
+			R.Code = TEXT("Fled");
+			R.Text = XWText::Str(TEXT("Command.OfferFled"));
 			return R;
 		}
 		// 献人的反应（求情、心甘情愿以外的照死因「献祭」走关系事件表：在乎他的人怨恨、悲痛）

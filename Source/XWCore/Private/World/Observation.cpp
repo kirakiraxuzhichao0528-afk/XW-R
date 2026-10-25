@@ -53,6 +53,8 @@
 #include "World/SkillSlots.h"
 #include "World/TradeRoutes.h"
 #include "World/Exploration.h"
+#include "World/Captives.h"
+#include "World/Morale.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -352,6 +354,20 @@ namespace
 			}
 			if (bHostileDown) { Close(ECommandVerb::ExecuteFallen, Exec, TEXT(""), TEXT("")); }
 			if (bFriendlyDown) { Close(ECommandVerb::RescueFallen, Rescue, TEXT(""), TEXT("")); }
+			// 俘获（第一版落地 L7b）：同一格倒下的敌人、身边投降的敌人或本国的逃犯
+			FTry Capture;
+			bool bCapturable = false;
+			for (const FObservedPerson& O : Out.People)
+			{
+				const bool bHere = O.bDowned && O.bHostile && O.Tile == MyTile();
+				const bool bNear = !O.bDowned && Distance(O.Tile, MyTile()) <= 1 && (XWMorale::IsSurrendered(World, O.Handle) || XWCaptives::IsFugitive(World, O.Handle));
+				if (!bHere && !bNear) { continue; }
+				FXWCommand C = Make(ECommandVerb::CaptureFallen);
+				C.Target = O.Handle;
+				bCapturable = true;
+				Try(C, Capture);
+			}
+			if (bCapturable) { Close(ECommandVerb::CaptureFallen, Capture, TEXT(""), TEXT("")); }
 		}
 
 		void ListImprove()

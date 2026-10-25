@@ -712,6 +712,8 @@ Revenue,ArrearsResentmentTurns,4,欠饷：连着欠满这么多回合以后不�
 Revenue,ArrearsUpkeepMin,0.5,维护费至少这么多的人（信徒以上的超凡者）：城库负了也算欠饷
 Revenue,LootTreasuryShare,0.7,攻下一座城：城库几成进攻方国库，其余进第一个进城的人（L4-6）
 Revenue,CapitalLootShare,0.5,首都被攻下：国库分出去几成（照上一行分）
+Revenue,LootGiftShare,0.5,战利品先归他（第一版落地 L7b，用户定 6 甲，占位）：第一个进城的人意愿 ≥ 0 就把他那一份的这么多献给王（王的个人持有），意愿 < 0 全留、记成他的贪
+Revenue,ArrearsAnger,5.0,欠饷让心气下降（L7b）：每欠一回合愤怒 +，补发了退回去
 Revenue,SubsidyReserve,50,规则兜底的王给负了的城拨款补平，国库至少留这么多
 Revenue,InheritSpouseShare,0.5,人死了个人持有：配偶拿几成（有成年子女时；没有子女配偶全拿）（L4-3）
 Revenue,DockPayYears,2,罚俸几年
@@ -834,3 +836,51 @@ Pacts,PressureBackDownLegitimacy,3.0,施压：我方退让（撤回），名分 
 Pacts,PressureYieldRatio,0.8,施压：规则兜底的对象那一边实力 < 我这边 × 这个就照办（欠我债再 +0.2）
 Pacts,PressureSideMargin,10.0,施压：第三国对一边的关系值比对另一边高出这个才站过去（盟友直接站）
 Pacts,PowerPerCity,30.0,实力 = 本国活着的人的神性上限之和 + 每座城这么多
+Morale,BreakLine,15.0,战斗里的心气（第一版落地 L7b，数是占位）：心气 ≤ 这个判一次崩溃或振奋（每场仗每人最多一次）
+Morale,InspireBase,25.0,振奋几率（百分数，用户定 2 丙）= 底数 + (本国对王的恩的平均 − 支点) × 每点，夹在上下限
+Morale,InspireGracePivot,20.0,见上：恩的支点
+Morale,InspirePerGrace,1.0,见上：恩每高一点振奋几率 + 多少
+Morale,InspireMin,5.0,振奋几率下限
+Morale,InspireMax,75.0,振奋几率上限
+Morale,AllyDownTerror,10.0,同一战斗区域里本方有人倒下：恐惧 +
+Morale,CherishedDownTerror,25.0,倒下的是他在乎的人（好感 ≥ CherishedLine）：恐惧改加这么多
+Morale,CherishedDownAnger,20.0,在乎的人倒下：愤怒 +（L6 的狂怒并进这里）
+Morale,CherishedLine,40.0,在乎的线（好感）
+Morale,HitByHigherTerror,5.0,被高一阶以上的人打中：恐惧 +
+Morale,HalfDownTerror,20.0,本方一半以上倒下的那一下：站着的本方的人恐惧再 +
+Morale,DisengagedTerrorDecay,10.0,脱离交战后战斗里加的恐惧每回合退这么多
+Morale,ContagionTerror,10.0,崩溃连累：同队、同区域本方的人恐惧 +
+Morale,ContagionResentment,5.0,崩溃连累：同队的人对他怨恨 +
+Morale,InspireRadius,2,振奋：几格内本方的人（含自己）受益
+Morale,InspireDamagePct,10.0,振奋：伤害 + 百分之几
+Morale,InspireTurns,2,振奋：加伤几回合
+Morale,InspireTerrorRelief,10.0,振奋：周围的人恐惧 −
+Morale,FreezeTurns,2,呆住空过几回合
+Morale,BerserkTurns,1,发狂打几回合
+Morale,FleeSearchRadius,4,逃离：往离最近的敌人最远的方向找几格内的落脚点
+Captives,ReleaseGratitude,10.0,俘获、下狱与城破处置（第一版落地 L7b，Q-047，数是占位）：释放别国的囚，他对王感恩 +
+Captives,RecruitIdentity,30.0,招降：对本国认同 ≥ 这个
+Captives,RecruitLoyalty,20.0,招降：或对原国的王忠诚 < 这个
+Captives,RansomBase,20.0,赎回的估价：底数 + 序列 × 每阶（金币）
+Captives,RansomPerRank,40.0,见上：每阶
+Captives,RansomOpinionLine,-60.0,规则兜底的原国对关押国关系值 ≥ 这个才肯出赎金
+Captives,ImprisonResentment,20.0,下狱：在乎他的人怨恨王 +
+Captives,ImprisonReleaseResentment,10.0,下狱的人放出来：他对王怨恨 +
+Captives,CherishedLine,40.0,在乎的线（好感）
+Captives,HeldOpinionPerYear,-5.0,每关一个别国的人，每年原国对关押国关系值 +（负数）
+Captives,FleeChance,50.0,被献上的本国人不心甘情愿时逃的几率（百分数）
+Captives,PillagePersonalShare,0.5,劫掠：城里每人个人持有的金币拿走多少
+Captives,PillageAnger,30.0,劫掠：城里的人愤怒 +
+Captives,PillageOpinion,-20.0,劫掠：原主对攻方关系值
+Captives,PillageImprovementChance,0.3,劫掠：城的每处改良被破坏的几率
+Captives,MassacreShare,0.3,屠城：城里凡人死几成（用户定 5 甲）
+Captives,MassacreTerror,50.0,屠城：剩下的人恐惧 +
+Captives,MassacreIdentity,-30.0,屠城：剩下的人对攻方认同 +（负数）
+Captives,MassacreOpinion,-40.0,屠城：原主对攻方关系值
+Captives,MassacreWitnessOpinion,-10.0,屠城：认识攻方的别国对攻方关系值
+Captives,MassacreGaze,20.0,屠城：爱杀戮、恐惧的神对攻方的王注视度 +
+Captives,AIMassacreGrudge,1.1,规则兜底挑屠城：王「记仇」性格系数 ≥ 这个且主神爱杀戮或恐惧
+Captives,AIPillageGreed,1.1,规则兜底挑劫掠：王「贪」性格系数 ≥ 这个
+Assassins,MaxGuards,3,刺杀（第一版落地 L7b，数是占位）：目标身边的护卫至多几个
+Assassins,Rounds,2,刺杀那一场小仗打几回合
+Assassins,FactionPlotStrength,1.0,拥立派系反扑时头领去刺杀主角：派系实力 ≥ 这个（王 = 1）

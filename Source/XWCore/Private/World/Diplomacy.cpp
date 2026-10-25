@@ -145,6 +145,9 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::Embargoed: return XWText::Ptr(TEXT("Enum.EOpinionSource.Embargoed"));
 	case EOpinionSource::LoanUnpaid: return XWText::Ptr(TEXT("Enum.EOpinionSource.LoanUnpaid"));
 	case EOpinionSource::Bloodline: return XWText::Ptr(TEXT("Enum.EOpinionSource.Bloodline"));
+	case EOpinionSource::HeldCaptives: return XWText::Ptr(TEXT("Enum.EOpinionSource.HeldCaptives"));
+	case EOpinionSource::Pillaged: return XWText::Ptr(TEXT("Enum.EOpinionSource.Pillaged"));
+	case EOpinionSource::Massacred: return XWText::Ptr(TEXT("Enum.EOpinionSource.Massacred"));
 	case EOpinionSource::AtWar:         return XWText::Ptr(TEXT("Enum.EOpinionSource.AtWar"));
 	case EOpinionSource::Delegation:    return XWText::Ptr(TEXT("Enum.EOpinionSource.Delegation"));
 	case EOpinionSource::TradeRoutes:   return XWText::Ptr(TEXT("Enum.EOpinionSource.TradeRoutes"));
@@ -180,6 +183,9 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::Embargoed: return TEXT("Embargoed");
 	case EOpinionSource::LoanUnpaid: return TEXT("LoanUnpaid");
 	case EOpinionSource::Bloodline: return TEXT("Bloodline");
+	case EOpinionSource::HeldCaptives: return TEXT("HeldCaptives");
+	case EOpinionSource::Pillaged: return TEXT("Pillaged");
+	case EOpinionSource::Massacred: return TEXT("Massacred");
 	case EOpinionSource::AtWar: return TEXT("AtWar");
 	case EOpinionSource::Delegation: return TEXT("Delegation");
 	case EOpinionSource::TradeRoutes: return TEXT("TradeRoutes");
@@ -573,17 +579,17 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 
 	const EDiplomaticState State = XWRelations::GetState(Entities, By, Target);
 	const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, By, Target);
+	const bool bWarOrder = Order == EDiploOrder::FormalWar || Order == EDiploOrder::SurpriseWar || Order == EDiploOrder::HolyWar;
+	if (bWarOrder && !World.IsPlayerControlled(By) && World.IsPlayerControlled(Target) && World.GetCurrentTurn() < World.YogStartParams.GraceTurns)
+	{
+		return EDiploOrderResult::InTruce;   // 开局宽限（第一版落地 L8a，用户定乙）：前几回合别国不对犹格文明宣战，按停战算
+	}
 	if (Order == EDiploOrder::FormalWar || Order == EDiploOrder::SurpriseWar || Order == EDiploOrder::HolyWar || Order == EDiploOrder::Guard)   // 盟约（L7a）：同盟之间不能宣战；藩属不能单独宣战（对宗主宣战就是求独立）
 	{
 		if (XWNetwork::HasLabel(World, FNetNode::Of(By), TEXT("Ally"), FNetNode::Of(Target))) { return EDiploOrderResult::Allied; }
 		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(By));
 		const bool bVassal = Book && Book->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("VassalOf")); });
 		if (bVassal && !XWNetwork::HasLabel(World, FNetNode::Of(By), TEXT("VassalOf"), FNetNode::Of(Target))) { return EDiploOrderResult::IsVassal; }
-	const bool bWarOrder = Order == EDiploOrder::FormalWar || Order == EDiploOrder::SurpriseWar || Order == EDiploOrder::HolyWar;
-	if (bWarOrder && !World.IsPlayerControlled(By) && World.IsPlayerControlled(Target) && World.GetCurrentTurn() < World.YogStartParams.GraceTurns)
-	{
-		return EDiploOrderResult::InTruce;   // 开局宽限（第一版落地 L8a，用户定乙）：前几回合别国不对犹格文明宣战，按停战算
-	}
 	}
 	switch (Order)
 	{

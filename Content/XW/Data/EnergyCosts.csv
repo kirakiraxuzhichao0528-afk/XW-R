@@ -81,3 +81,11 @@ IssueEdict,Aid,Diplomacy,1
 IssueEdict,Teach,Diplomacy,2
 IssueEdict,Pressure,Diplomacy,2
 IssueEdict,PressureRecruit,Diplomacy,1
+IssueEdict,Assassinate,Diplomacy,2
+IssueEdict,ReleaseCaptive,Admin,1
+IssueEdict,RansomCaptive,Diplomacy,1
+IssueEdict,RecruitCaptive,Admin,1
+IssueEdict,ExecuteCaptive,Admin,1
+IssueEdict,Imprison,Admin,1
+IssueEdict,Pillage,Military,1
+IssueEdict,Massacre,Military,1

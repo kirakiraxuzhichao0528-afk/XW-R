@@ -69,6 +69,15 @@ namespace
 		}
 	}
 
+	TArray<XWBattle::FAutoAct>& AutoActs() { static TArray<XWBattle::FAutoAct> A; return A; }
+
+	/** 登记方替他行动了没有（心气崩溃，L7b） */
+	bool TryAutoAct(FXWWorld& World, FPersonHandle H)
+	{
+		for (XWBattle::FAutoAct Act : AutoActs()) { if (Act(World, H)) { return true; } }
+		return false;
+	}
+
 	/** 推进一个区域一步；有变化返回 true。bForcePass：回合开始收尾时，要等命令的人直接空过 */
 	bool StepZone(FXWWorld& World, int32 ZoneIndex, bool bForcePass)
 	{
@@ -98,6 +107,12 @@ namespace
 				++World.BattleZones[ZoneIndex].Cursor;
 				bChanged = true;
 				continue;
+			}
+			if (TryAutoAct(World, H))   // 心气崩溃的人轮到时由登记方替他行动（L7b）：不等命令，也不交给规则兜底
+			{
+				MarkActed(World, H);
+				if (World.BattleZones.IsValidIndex(ZoneIndex)) { ++World.BattleZones[ZoneIndex].Cursor; }
+				return true;
 			}
 			if (P->IsMonster())   // 怪物轮到时自动行动（d4-c）
 			{
@@ -335,6 +350,11 @@ void BeginRound(FXWWorld& World)
 		XWCombat::MonsterAct(World, H);
 		if (World.GetEntities().FindPerson(H)) { MarkActed(World, H); }
 	}
+}
+
+void AddAutoAct(FAutoAct Act)
+{
+	if (Act) { AutoActs().AddUnique(Act); }
 }
 
 } // namespace XWBattle

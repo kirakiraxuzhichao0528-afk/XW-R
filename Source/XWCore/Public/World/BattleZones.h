@@ -74,4 +74,14 @@ namespace XWBattle
 
 	/** 回合开始（重置之后）：分区域、排队列、推进；不在区域里、还没行动的失控者自由行动 */
 	XWCORE_API void BeginRound(FXWWorld& World);
+
+	/** 轮到一个人时替他行动的登记方（心气崩溃的人，第一版落地 L7b）：做了返回 true，算他行动过；战斗不回头调登记方 */
+	using FAutoAct = bool (*)(FXWWorld& World, FPersonHandle Person);
+	XWCORE_API void AddAutoAct(FAutoAct Act);
 }
+
+/** 在 .cpp 里用：`static FXWBattleAutoActRegistrar GAct(&Act);` */
+struct XWCORE_API FXWBattleAutoActRegistrar
+{
+	explicit FXWBattleAutoActRegistrar(XWBattle::FAutoAct Act) { XWBattle::AddAutoAct(Act); }
+};

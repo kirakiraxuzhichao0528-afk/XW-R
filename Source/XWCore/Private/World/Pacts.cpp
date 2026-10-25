@@ -255,7 +255,7 @@ namespace
 		return Mine < Theirs * Ratio;
 	}
 
-	/** 联姻：对方的王挑谁（未婚成年王族，婚俗允许；年长的先） */
+	/** 联姻：对方的王挑谁（未婚成年王族，王自己除外，婚俗允许；年长的先） */
 	FPersonHandle PickRoyalMatch(const FXWWorld& World, FPersonHandle Ours, FCivilizationHandle Their)
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Their);
@@ -265,7 +265,7 @@ namespace
 		for (FPersonHandle H : C->People)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->IsMonster() || P->bProtagonist || !XWRomance::IsRoyal(World, H) || !XWFamily::CanMarry(World, Ours, H)) { continue; }
+			if (!P || P->IsMonster() || P->bProtagonist || H == World.GetRulerOf(Their) || !XWRomance::IsRoyal(World, H) || !XWFamily::CanMarry(World, Ours, H)) { continue; }
 			if (P->Age > BestAge || (P->Age == BestAge && H.Index < Best.Index)) { Best = H; BestAge = P->Age; }
 		}
 		return Best;
@@ -300,7 +300,7 @@ namespace
 		return A != B && XWPacts::IsEmbargoed(World, A, B);
 	}
 
-	struct FRouteHooks { FRouteHooks() { XWTrade::SetRoutePairHooks(&PactRouteGold, &PactRouteBlocked); } } GRouteHooks;
+	FXWRoutePairRegistrar GRouteHooks(&PactRouteGold, &PactRouteBlocked);
 
 	/** 没有人接位时（王死了，没有储君、没有成年子女与兄弟姐妹在本国）：别国的联姻血脉继位（用户定 3 甲 / 丙） */
 	FPersonHandle PickForeignHeir(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle OldKing)

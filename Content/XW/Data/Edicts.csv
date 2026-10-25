@@ -65,7 +65,7 @@ PursueOracle,Secret,Intent,Errand,,None,No,0,10,0,0,Oracle,,,
 Shelter,Policy,Quick,Instant,,Person,No,0,0,0,0,,,,
 DeceiveOracle,Secret,Intent,Instant,,None,No,0,0,0,0,,,,
 # 还没做的：表里占一行写去向（星位图上已经挂着）
-Assassinate,Secret,Intent,Errand,,Person,No,0,0,0,0,,,L7b,Yes
+Assassinate,Secret,Intent,Errand,,Person,No,0,30,0,0,Assassinate,,,Yes
 # 外交的盟约（第一版落地 L7a，数是占位）：对方的王当场按估价答，不肯就下不成（检查那一步）。结盟、册封、联姻、施压过审（用户定的方案：对外的大事过审）；联姻的 Target 是我方嫁过去的人，TargetCiv 是对方
 # 施压：Ids[0] 要求（City / Gold / Policy / Vassal / OpenBorders / NoPreach / Throne），割城填 TargetCity、要钱填 Amount、撤国策 Ids[1] 填国策 Id；拉拢第三国、退让（我方撤回或对方照办）各一道
 # 禁运：bFlag = 解除；借贷、援助：Amount 金币（援助也可以给 Item）；传授：Ids[0] = 星；出兵援盟：盟友在和 TargetCiv 打，我方加入；不去：盟友召集我们时回绝（背盟）
@@ -84,3 +84,11 @@ Teach,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,,
 Pressure,Foreign,Intent,Play,,Civ,Yes,15,0,0,0,,,,
 PressureRecruit,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,,
 PressureYield,Foreign,Quick,Instant,,Civ,No,0,0,0,0,,,,
+# 战斗补充（第一版落地 L7b，数是占位）：囚的处置（Target = 关在本国的囚；赎回也能对别国关着的本国人下，我方出钱）、下狱（本国的人关进首都）、城破处置（TargetCity = 这一回合刚攻下的城，劫掠、屠城二选一，焚城照旧走指令「摧毁」）
+ReleaseCaptive,Foreign,Quick,Instant,,Person,No,0,0,0,0,,,,
+RansomCaptive,Foreign,Quick,Instant,,Person,No,0,0,0,0,,,,
+RecruitCaptive,Foreign,Quick,Instant,,Person,No,0,0,0,0,,,,
+ExecuteCaptive,Foreign,Quick,Instant,,Person,No,0,0,0,0,,,,Yes
+Imprison,Reward,Quick,Instant,,Person,HighOffice,10,0,0,0,,,,Yes
+Pillage,Foreign,Quick,Instant,,City,No,0,0,0,0,,,,
+Massacre,Foreign,Quick,Instant,,City,No,0,0,0,0,,,,

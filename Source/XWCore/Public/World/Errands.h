@@ -187,6 +187,10 @@ namespace XWErrands
 	XWCORE_API void Abandon(FXWWorld& World, int32 Id);
 	/** 使用方结束（要走路的差事办没办成由使用方判，L3b-6）：bSucceeded 照常定评价、抽奖；否则算失败 */
 	XWCORE_API void Finish(FXWWorld& World, int32 Id, bool bSucceeded);
+	/** 换队长（队长倒下时由序列最高的队员接，第一版落地 L7b）：新队长要是队员，原来的队长留在队里；进度不变 */
+	XWCORE_API void SetLeader(FXWWorld& World, int32 Id, FPersonHandle NewLeader);
+	/** 记一次败露（刺杀失手，L7b）：结束时按败露结算（密谕泄露） */
+	XWCORE_API void Expose(FXWWorld& World, int32 Id);
 	/** 这个人正在办的那桩差事（队长或队员；没有返回空） */
 	XWCORE_API const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person);
 

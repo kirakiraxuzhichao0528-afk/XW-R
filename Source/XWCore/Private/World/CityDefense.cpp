@@ -444,6 +444,7 @@ ERazeResult Raze(FXWWorld& World, FCityHandle CityHandle)
 		FChronicleEntry Entry;   // 编年史：摧毁城（C1）
 		Entry.Kind = EChronicleKind::CityRazed;
 		Entry.Civ = City->Civilization;
+		Entry.City = CityHandle;   // 听的人（囚，L7b）要知道是哪座城；城这时还在
 		Entry.SubjectName = CityName;
 		Entry.Tile = Center;
 		XWChronicle::Note(World, MoveTemp(Entry));

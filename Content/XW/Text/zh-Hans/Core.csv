@@ -740,3 +740,10 @@ Memo.AllyCall.Said,{Speaker}禀报：{Enemy}对盟友{Civ}宣战，{Civ}召集�
 Memo.AllyCall.Inner.True,盟约是盟约，可这一仗要死人。
 Command.EdictNotInCamp,要点营地里的族人
 Clan.Name,{Name}一族
+Command.SackNotJustCaptured,这座城不是本国这一回合刚攻下的，或已经处置过了
+Command.CaptiveNoCity,本国没有首都，关不了
+Command.CaptiveNotHeld,他不是本国关着的囚
+Command.RansomRefused,对方不肯出这笔赎金
+Command.RecruitRefused,他不肯降（对本国认同不够，对原来的王也还忠诚）
+Command.AssassinTooMany,刺杀只能带一个队员
+Command.OfferFled,他不肯被献，逃走了

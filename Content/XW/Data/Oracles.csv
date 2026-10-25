@@ -2,7 +2,7 @@
 # Line：Main 主线（三选一必须挑）/ Side 支线（可以都不接）；Kind：完成条件（Support 扶持某神（L5c） · Expand 扩张 · Preach 传教 · Cultivate 栽培 · Offer 献上 · Guard 守护 · Strike 打击 · Diplomacy 外交 · Explore 探索 · Seek 寻人 · Slaughter 杀戮 · Transgression 越界 · Worship 被膜拜 · Dread 恐惧 · Destruction 毁灭 · Pain 痛苦 · Lust 色欲 · Abandon 抛弃 · Despair 绝望 · Still 静守 · Spare 别献他）
 # Desire：支线属于哪种原始欲望（神只出它所爱的那两种，关系网络 神 → 兴趣「所爱」）；Gods：附加池，只有这些途径的神下（空 = 通用池）；Source：God 神 / Fake 奈亚冒充的假神谕 / Adam 亚当经奈亚递的请求
 # TierMin / TierMax：档位范围（按接的人的序列取：凡人 1 · 信徒 2 · 司祭 3 · 主教起 4，夹在范围里）；Weight 抽它的权重（主线再乘这位神在 OracleGods.csv 的偏好）；Scale 参数倍率（空 = 1）；Foreign：Yes = 目标在关系最好的别国；People：Yes = 守护的是几个人
-# 还没做的：执念、狂怒、疯狂（L7b）；附加池里要别的系统的（共梦、黄印、那出戏、血契之婚、风中追猎、熄灭神迹、蜕皮、守夜、先兆之歌、追根、泄密、海底的回声）随 L6 以后补。数都是占位
+# 执念、狂怒、疯狂 L7b 做了（Kind：Rage 发狂几次 · Madness 目标心气崩溃 · Obsession 目标暗恋着谁或嫉妒到线）；还没做的：附加池里要别的系统的（共梦、黄印、那出戏、血契之婚、风中追猎、熄灭神迹、蜕皮、守夜、先兆之歌、追根、泄密、海底的回声）随 L6 以后补。数都是占位
 Id,Line,Kind,Desire,Gods,Source,TierMin,TierMax,Weight,Scale,Foreign,People
 Main.Expand,Main,Expand,,,God,2,3,1,,,
 Main.Preach,Main,Preach,,,God,2,3,1,,,
@@ -22,6 +22,9 @@ Side.Pain,Side,Pain,Desire.Pain,,God,1,3,1,,,
 Side.Lust,Side,Lust,Desire.Lust,,God,1,3,1,,,
 Side.Abandon,Side,Abandon,Desire.Abandon,,God,1,3,1,,,
 Side.Despair,Side,Despair,Desire.Despair,,God,1,3,1,,,
+Side.Rage,Side,Rage,Desire.Rage,,God,1,3,1,,,
+Side.Madness,Side,Madness,Desire.Madness,,God,1,3,1,,,
+Side.Obsession,Side,Obsession,Desire.Obsession,,God,1,3,1,,,
 # 每位神的附加池（第一版做判得了的一半）
 Extra.Yog.Spread,Main,Cultivate,,Path.Yog,God,2,4,1,,Yes,
 Extra.Yog.Support,Main,Support,,Path.Yog,God,2,4,1,,,

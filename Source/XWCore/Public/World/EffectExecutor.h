@@ -230,4 +230,8 @@ namespace XWEffectExec
 	/** ⭐⭐ 按顺序跑一串指令 */
 	XWCORE_API FRunReport Run(const TArray<FEffectOp>& Ops, const FEffectContext& Ctx,
 		EScalingAttribute Scaling = EScalingAttribute::None);
+
+	/** 读一个人的心气（读心气的条件用；战斗的心气那边登记，效果不回头调它；没登记 = 50，第一版落地 L7b） */
+	using FMoraleReader = float (*)(const FXWWorld& World, FPersonHandle Person);
+	XWCORE_API void SetMoraleReader(FMoraleReader Reader);
 }

@@ -130,7 +130,10 @@ namespace
 		XWEvents::Note(World, MoveTemp(E));
 	}
 
-	/** 攻下城：城库 70% 进攻方国库、30% 进第一个进城的人；首都被攻下，国库的一半照这样分（L4-6） */
+	/**
+	 * 攻下城：城库 70% 进攻方国库、30% 先归第一个进城的人；首都被攻下，国库的一半照这样分（L4-6）。
+	 * 他那一份（L7b，用户定 6 甲）：意愿 ≥ 0 献一半给王（王的个人持有），意愿 < 0 全留、记成他的贪（暗中的一笔，年账、巡查查得到）
+	 */
 	void OnRevenueEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::CityChangedHands || Event.Count != 1 || !Event.Civ.IsSet()) { return; }
@@ -148,8 +151,23 @@ namespace
 				XWHoldings::Transfer(World, From, Y == EYieldType::Divinity ? ToTreasury : ToPerson, Y, Have * (1.0f - P.LootTreasuryShare), TEXT("Loot"), Event.Person);
 			}
 		};
+		const float Before = Conqueror ? XWHoldings::Get(World, ToPerson, EYieldType::Gold) : 0.0f;
+		const float FaithBefore = Conqueror ? XWHoldings::Get(World, ToPerson, EYieldType::Faith) : 0.0f;
 		Split(FHolder::OfCity(Event.City), 1.0f);
 		if (Event.Id == TEXT("Capital") && Event.OtherCiv.IsSet()) { Split(FHolder::Treasury(Event.OtherCiv), P.CapitalLootShare); }
+		const FPersonHandle King = World.GetRulerOf(Event.Civ);
+		if (!Conqueror || ToPerson == ToTreasury || !King.IsSet() || King == Event.Person) { return; }
+		const float Will = XWAuthority::GetWill(World, Event.Person, Event.Civ);
+		for (const TPair<EYieldType, float>& Got : { TPair<EYieldType, float>(EYieldType::Gold, XWHoldings::Get(World, ToPerson, EYieldType::Gold) - Before), TPair<EYieldType, float>(EYieldType::Faith, XWHoldings::Get(World, ToPerson, EYieldType::Faith) - FaithBefore) })
+		{
+			if (Got.Value <= 0.0f) { continue; }
+			if (Will >= 0.0f) { XWHoldings::Transfer(World, ToPerson, FHolder::OfPerson(King), Got.Key, Got.Value * P.LootGiftShare, TEXT("LootGift"), Event.Person); }
+			else   // 全留：账上记成他从国库暗中拿走的一笔（年账、巡查按贪查）
+			{
+				XWHoldings::Transfer(World, ToPerson, ToTreasury, Got.Key, Got.Value, TEXT("Loot"), Event.Person);
+				XWHoldings::Transfer(World, ToTreasury, ToPerson, Got.Key, Got.Value, TEXT("Graft"), Event.Person, /*bSecret*/ true);
+			}
+		}
 	}
 
 	/** 人死了：个人持有的金币、信仰由家人继承——配偶一半、其余成年子女平分；都没有归他住的城（L4-3） */
@@ -282,10 +300,15 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 			if (XWHoldings::Get(World, Purse, EYieldType::Gold) < 0.0f && XWCombatStats::GetUpkeepFor(*Person, World.CombatParams) >= P.ArrearsUpkeepMin) { bOwed = true; }
 			if (!bOwed)
 			{
-				if (const int32 Owed = XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter)) { XWNetwork::AddCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter, -Owed); }   // 补发了清零
+				if (const int32 Owed = XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter))   // 补发了清零；欠着时加的愤怒退回去（L7b）
+				{
+					XWNetwork::AddCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter, -Owed);
+					XWNetwork::Add(World, Me, TEXT("Anger"), FNetNode::MakeSelf(), -P.ArrearsAnger * Owed, TEXT("ArrearsPaid"));
+				}
 				continue;
 			}
 			XWNetwork::AddCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter);
+			XWNetwork::Add(World, Me, TEXT("Anger"), FNetNode::MakeSelf(), P.ArrearsAnger, TEXT("Arrears"));   // 欠饷让心气下降（第一版落地 L7b）
 			const FPersonHandle Blame = City->bIsCapital || H == Governor || !Governor.IsSet() ? King : Governor;
 			if (Blame.IsSet() && Blame != H && XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter) <= P.ArrearsResentmentTurns)
 			{

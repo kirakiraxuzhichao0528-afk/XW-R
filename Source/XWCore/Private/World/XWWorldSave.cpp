@@ -161,6 +161,10 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Disasters;
 	Mark(TEXT("Pacts"));   // 外交的盟约（第一版落地 L7a）—— 149 → 150
 	Ar << Pacts;
+	Mark(TEXT("Morale"));   // 战斗里的心气（第一版落地 L7b）
+	Ar << Morale;
+	Mark(TEXT("Captives"));   // 城破处置（L7b）
+	Ar << Captives;
 	Mark(TEXT("PenetrationLedger"));
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 

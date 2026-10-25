@@ -46,6 +46,7 @@
 #include "World/Wonders.h"
 #include "World/Combat.h"
 #include "World/Pacts.h"
+#include "World/Captives.h"
 #include "World/Diplomacy.h"
 #include "World/Equipping.h"
 #include "World/Improving.h"
@@ -125,6 +126,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Attack:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Attack"));
 	case ECommandVerb::Pass:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Pass"));
 	case ECommandVerb::ExecuteFallen:       return XWText::Ptr(TEXT("Enum.ECommandVerb.ExecuteFallen"));
+	case ECommandVerb::CaptureFallen:       return XWText::Ptr(TEXT("Enum.ECommandVerb.CaptureFallen"));
 	case ECommandVerb::RescueFallen:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RescueFallen"));
 	case ECommandVerb::Improve:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Improve"));
 	case ECommandVerb::TileAction:          return XWText::Ptr(TEXT("Enum.ECommandVerb.TileAction"));
@@ -222,6 +224,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Attack: return TEXT("Attack");
 	case ECommandVerb::Pass: return TEXT("Pass");
 	case ECommandVerb::ExecuteFallen: return TEXT("ExecuteFallen");
+	case ECommandVerb::CaptureFallen: return TEXT("CaptureFallen");
 	case ECommandVerb::RescueFallen: return TEXT("RescueFallen");
 	case ECommandVerb::Improve: return TEXT("Improve");
 	case ECommandVerb::TileAction: return TEXT("TileAction");
@@ -310,7 +313,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
+	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen) { return ECommandRole::Person; }   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
@@ -426,6 +429,8 @@ namespace
 	const TCHAR* const GiftCodes[] = { TEXT("Ok"), TEXT("NoGiver"), TEXT("NoRecipient"), TEXT("SamePerson"), TEXT("NotMet"), TEXT("NoLuxury"), TEXT("NotInVault"), TEXT("NotGiftable"), TEXT("NotRuler"), TEXT("Nothing") };
 	FCommandResult FromGift(EGiftResult R) { return FromEnum(R, GiftCodes, GetGiftResultName(R)); }
 	FCommandResult FromFallen(EFallenActionResult R) { return FromEnum(R, FallenCodes, XWCombat::GetFallenActionResultName(R)); }
+	const TCHAR* const CaptureCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotStanding"), TEXT("NotCapturable"), TEXT("TooFar"), TEXT("NotHostile"), TEXT("NoCity"), TEXT("NoAttacks") };
+	FCommandResult FromCapture(ECaptureResult R) { return FromEnum(R, CaptureCodes, GetCaptureResultName(R)); }   // 俘获（第一版落地 L7b）
 	FCommandResult FromImprove(EImproveResult R) { return FromEnum(R, ImproveCodes, GetImproveResultName(R)); }
 	const TCHAR* const ConvertSiteCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NoChurch"), TEXT("NothingToConvert"), TEXT("AlreadyConverting") };
 	FCommandResult FromConvertSite(EConvertSiteResult R) { return FromEnum(R, ConvertSiteCodes, GetConvertSiteResultName(R)); }
@@ -856,6 +861,7 @@ namespace
 			return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotDelegate"), Why);
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::CanExecuteFallen(World, A, C.Target));
+		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::CanCapture(World, A, C.Target));
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
 		case ECommandVerb::TileAction:
@@ -1109,6 +1115,7 @@ namespace
 			return Ok();
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
+		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::Capture(World, A, C.Target));
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::Start(A, C.Id, World));
 		case ECommandVerb::TileAction:
