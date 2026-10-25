@@ -160,11 +160,24 @@ namespace
 			const TArray<TSharedPtr<FJsonValue>>* Emitters = nullptr;
 			if (M->TryGetArrayField(TEXT("emitters"), Emitters) && Emitters)
 			{
+				// 冒烟点一个模型最多留 2 个（区域底座一圈街屋各有烟囱，48 处会把整格盖住；2026-10-26 用户定）：多于 2 个的留第 0 个和正中那个
+				int32 SmokeTotal = 0;
+				for (const TSharedPtr<FJsonValue>& V : *Emitters)
+				{
+					FString Kind;
+					if (V->AsObject().IsValid() && V->AsObject()->TryGetStringField(TEXT("kind"), Kind) && Kind == TEXT("smoke")) { ++SmokeTotal; }
+				}
+				int32 SmokeIndex = 0;
 				for (const TSharedPtr<FJsonValue>& V : *Emitters)
 				{
 					const TSharedPtr<FJsonObject> O = V->AsObject();
 					FString Kind;
 					if (!O.IsValid() || !O->TryGetStringField(TEXT("kind"), Kind)) { continue; }
+					if (Kind == TEXT("smoke"))
+					{
+						const int32 Index = SmokeIndex++;
+						if (SmokeTotal > 2 && Index != 0 && Index != SmokeTotal / 2) { continue; }
+					}
 					FXWModelFXItem P;
 					if (!EmitterParticles(Kind, P)) { continue; }
 					P.Pos = ParsePos(O, FVector::ZeroVector);

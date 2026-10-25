@@ -3085,13 +3085,13 @@ void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Vie
 // 效果层（地图美术重做 R-8）：照 ModelFX.json 给摆下去的模型配灯、粒子、雾、特殊着色面；点格子时反应
 // ============================================================================
 //
-//   ⭐ 不用 Niagara：粒子 = Prim_FX_Spark 的实例（一颗一个），轨迹在材质的世界位置偏移里按时间算；
+//   ⭐ 不用 Niagara：粒子 = Prim_FX_Quad 的实例（一颗一个），材质里转向镜头、轨迹在世界位置偏移里按时间算、圆形柔边；
 //      雾与着色面 = Prim_FX_Disc 的实例。实例数据的排法见 Scripts/import_prim_fx.py，改一处要两处一起改。
 //   ⚠️ 层名：标记组的层以 District_ 开头，RefreshMarkers 清 District_* 时一起清掉实例。
 
 namespace
 {
-	const TCHAR* const FXParticleMesh = TEXT("/Game/XW/Prim/Meshes/Prim_FX_Spark.Prim_FX_Spark");
+	const TCHAR* const FXParticleMesh = TEXT("/Game/XW/Prim/Meshes/Prim_FX_Quad.Prim_FX_Quad");
 	const TCHAR* const FXDiscMesh = TEXT("/Game/XW/Prim/Meshes/Prim_FX_Disc.Prim_FX_Disc");
 	const TCHAR* const FXMaterials[3] =
 	{
@@ -3099,7 +3099,7 @@ namespace
 		TEXT("/Game/XW/Prim/Materials/M_XWPrimFX_ParticleAlpha.M_XWPrimFX_ParticleAlpha"),
 		TEXT("/Game/XW/Prim/Materials/M_XWPrimFX_Surface.M_XWPrimFX_Surface"),
 	};
-	constexpr int32 FXParticleFloats = 13;
+	constexpr int32 FXParticleFloats = 15;
 	constexpr int32 FXSurfaceFloats = 10;
 	constexpr int32 FXMistMode = 7;
 	constexpr float FXBurstSeconds = 3.0f;
@@ -3140,15 +3140,15 @@ void AXWMapRenderer::AddFXParticles(const FXWModelFXItem& Item, const FTransform
 	if (!Layer || Item.Count <= 0) { return; }
 	const float S = (float)Xf.GetScale3D().X;
 	const FVector Origin = Xf.TransformPosition(XWModelFX::ToUE(Item.Pos));
-	// 烟、蒸汽在网页里越飘越大（gl_PointSize 乘 1 + 3t）；实例大小固定，所以一开始就画大一点
-	const float Grow = (Item.Kind == 8 || Item.Kind == 9) ? 2.2f : 1.0f;
+	// 实例缩放只用来撑大包围盒（粒子会飘离发射点，面片本身 2 厘米），材质里抵掉；面片大小走实例数据 13，烟、蒸汽越飘越大在材质里算
+	const float BoundsScale = FMath::Max3(Item.Radius, Item.Height, 10.0f) * S;
 	FRandomStream Rand((int32)RandSeed);
 	TArray<float> Data;
 	Data.SetNumZeroed(FXParticleFloats);
 	for (int32 I = 0; I < Item.Count; ++I)
 	{
-		const float Size = FMath::Max(0.3f, Item.Size * FXParticleScale * Grow * (0.6f + Rand.FRand() * 0.8f) * S);
-		const int32 Id = Layer->AddInstance(FTransform(FRotator::ZeroRotator, Origin, FVector(Size)));
+		const float Half = Item.Size * FXParticleScale * (0.6f + Rand.FRand() * 0.8f) * S;
+		const int32 Id = Layer->AddInstance(FTransform(FRotator::ZeroRotator, Origin, FVector(BoundsScale)));
 		if (Id == INDEX_NONE) { continue; }
 		Data[0] = (float)Item.Kind;
 		Data[1] = Rand.FRand();
@@ -3159,6 +3159,8 @@ void AXWMapRenderer::AddFXParticles(const FXWModelFXItem& Item, const FTransform
 		Data[6] = ClickTime;
 		Data[7] = Item.Color.R; Data[8] = Item.Color.G; Data[9] = Item.Color.B;
 		Data[10] = Item.Color2.R; Data[11] = Item.Color2.G; Data[12] = Item.Color2.B;
+		Data[13] = Half;
+		Data[14] = BoundsScale;
 		Layer->SetCustomData(Id, Data, false);
 		if (Set < 2)
 		{

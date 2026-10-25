@@ -1,9 +1,10 @@
 """地图效果层的材质与网格（2026-10-25 地图美术重做 R-8；照 Scripts/three/fx.mjs 的粒子、雾、特殊着色面移植）。
 
-Source: ArtGen/three/Prim_FX_Disc.glb、Prim_FX_Spark.glb（Scripts/three/models/fx_meshes.mjs）
+Source: ArtGen/three/Prim_FX_Disc.glb、Prim_FX_Quad.glb（Scripts/three/models/fx_meshes.mjs）
 Dest:   /Game/XW/Prim/Meshes/Prim_FX_*、/Game/XW/Prim/Materials/M_XWPrimFX_ParticleAdd、M_XWPrimFX_ParticleAlpha、M_XWPrimFX_Surface
 
-不用 Niagara：一颗粒子 = 小晶体 Prim_FX_Spark 的一个实例，轨迹在世界位置偏移里按时间算（同 fx.mjs 粒子的顶点着色器）；
+不用 Niagara：一颗粒子 = 四方面片 Prim_FX_Quad 的一个实例，世界位置偏移里转向镜头、按时间算轨迹（同 fx.mjs 粒子的顶点着色器），
+像素按到面片中心的距离做圆形柔边（同 fx.mjs 点精灵的片元着色器；2026-10-26 由小八面体换来，地图渲染器卡「新设计：效果层的烟」）；
 雾、眼、岩浆池、水池、原生质池、漩涡、半透明水面、符文圈 = 圆盘 Prim_FX_Disc 的一个实例，按本地坐标算颜色（同 fx.mjs 的 SURFACES）。
 实例数据的排法与渲染器 AXWMapRenderer 的效果层一致（XWModelFX.h），改一处要两处一起改。
 
@@ -76,8 +77,11 @@ def vec3(m, a, b, c, x, y):
 
 def local_pos(m, x, y):
     try:
-        return mel.create_material_expression(m, unreal.MaterialExpressionLocalPosition, x, y)
+        e = mel.create_material_expression(m, unreal.MaterialExpressionLocalPosition, x, y)
+        log('LocalPosition node ok')
+        return e
     except Exception:
+        log('LocalPosition node missing, falling back to WorldPosition - ObjectPositionWS (includes instance scale)')
         wp = mel.create_material_expression(m, unreal.MaterialExpressionWorldPosition, x - 200, y)
         op = mel.create_material_expression(m, unreal.MaterialExpressionObjectPositionWS, x - 200, y + 80)
         s = mel.create_material_expression(m, unreal.MaterialExpressionSubtract, x, y)
@@ -87,7 +91,8 @@ def local_pos(m, x, y):
 
 
 # ---------------------------------------------------------------- 粒子
-# 实例数据：0 种类（fx.mjs 的 PARTICLE_KINDS）· 1 种子 · 2 半径 · 3 高度 · 4 速度 · 5 只在点击时出现 · 6 点击时刻 · 7~9 颜色 · 10~12 第二颜色
+# 实例数据：0 种类（fx.mjs 的 PARTICLE_KINDS）· 1 种子 · 2 半径 · 3 高度 · 4 速度 · 5 只在点击时出现 · 6 点击时刻 · 7~9 颜色 · 10~12 第二颜色 ·
+# 13 面片半边（厘米）· 14 实例缩放（只为撑大包围盒、免得粒子飘离发射点后被剔掉；顶点偏移里抵掉）
 # 轨迹算在 UE 坐标里：three 的 (x, y, z) → UE (x, z, y)，y 朝上换成 z 朝上
 PARTICLE_CORE = NOISE + (
     'float k = Kind; float3 s = float3(Seed, frac(Seed * 7.13 + 0.31), frac(Seed * 13.7 + 0.77)); '
@@ -105,14 +110,23 @@ PARTICLE_CORE = NOISE + (
     'else { p = float3(sin(t * 3.0 + s.x * 6.0) * 3.0 * t + t * 10.0, cos(t * 2.0 + s.y * 6.0) * 3.0 * t, t * H); a = (1.0 - t) * smoothstep(0.0, 0.15, t) * 0.6; } '
     'if (BurstOnly > 0.5) { a *= burst; } else { a *= 1.0 + burst * 1.5; } ')
 PARTICLE_INPUTS = ('Kind', 'Seed', 'R', 'H', 'Speed', 'BurstOnly', 'T', 'Click')
+# 广告牌：面片的角在本地 (±1, ±1, 0)；先抵掉网格本身（本地坐标 × 实例缩放），再沿镜头的右、上两个方向摆出半边 Half 的方块。
+# 烟、蒸汽越飘越大（1 + 3t），点格时大 0.6 倍（同 fx.mjs 的 gl_PointSize）
+BILLBOARD = ('float3 cr = ResolvedView.ViewToTranslatedWorld[0].xyz; float3 cu = ResolvedView.ViewToTranslatedWorld[1].xyz; '
+             'float g = (k > 7.5 && k < 9.5) ? (1.0 + t * 3.0) : 1.0; float hs = Half * g * (1.0 + burst * 0.6); '
+             'float2 c = sign(L.xy); return p + (cr * c.x + cu * c.y) * hs - L * Scale;')
+# 圆形柔边：UV 是顶点着色器算的角（−1 ~ 1），d = 到中心的距离（0 ~ 0.5 对上 gl_PointCoord − 0.5）；落叶压扁成椭圆
+SHAPE = ('float2 c = UV * 0.5; float shape = 1.0 - smoothstep(0.15, 0.5, length(c)); '
+         'if (Kind > 5.5 && Kind < 6.5) { shape = 1.0 - smoothstep(0.2, 0.5, length(c * float2(1.0, 2.2))); } ')
 
 
 def particle_material(name, blend, additive):
     m, path = new_material(name, blend)
     t_time = mel.create_material_expression(m, unreal.MaterialExpressionTime, -1300, 0)
-    d = [data(m, i, 0.0, -1300, 80 + 60 * i) for i in range(13)]
+    d = [data(m, i, 0.0, -1300, 80 + 60 * i) for i in range(15)]
     c1 = vec3(m, d[7], d[8], d[9], -1100, 700)
     c2 = vec3(m, d[10], d[11], d[12], -1100, 800)
+    lp = local_pos(m, -1100, 1000)
 
     def wire(e, extra):
         for i, pin in enumerate(PARTICLE_INPUTS[:6]):
@@ -122,18 +136,23 @@ def particle_material(name, blend, additive):
         for src, pin in extra:
             mel.connect_material_expressions(src, '', e, pin)
 
-    wpo = custom(m, PARTICLE_CORE + 'return p;', PARTICLE_INPUTS, -500, 600)
-    wire(wpo, [])
+    wpo = custom(m, PARTICLE_CORE + BILLBOARD, PARTICLE_INPUTS + ('L', 'Half', 'Scale'), -500, 600)
+    wire(wpo, [(lp, 'L'), (d[13], 'Half'), (d[14], 'Scale')])
     mel.connect_material_property(wpo, '', unreal.MaterialProperty.MP_WORLD_POSITION_OFFSET)
+    # 面片的角（−1 ~ 1）在顶点着色器里算、插值给像素（顶点插值节点）
+    corner = custom(m, 'return sign(L.xy);', ('L',), -900, 1100, unreal.CustomMaterialOutputType.CMOT_FLOAT2)
+    mel.connect_material_expressions(lp, '', corner, 'L')
+    uv = mel.create_material_expression(m, unreal.MaterialExpressionVertexInterpolator, -700, 1100)
+    mel.connect_material_expressions(corner, '', uv, 'VS')
 
     glow = '(k < 2.5 ? 1.6 : 1.0) * 2.0' if additive else '1.0'
-    emi = custom(m, PARTICLE_CORE + 'float3 c = lerp(C1, C2, t) * %s; return %s;' % (glow, 'c * saturate(a)' if additive else 'c'),
-                 PARTICLE_INPUTS + ('C1', 'C2'), -500, 0)
-    wire(emi, [(c1, 'C1'), (c2, 'C2')])
+    emi = custom(m, PARTICLE_CORE + SHAPE + 'float3 cc = lerp(C1, C2, t) * %s; return %s;' % (glow, 'cc * saturate(a) * shape' if additive else 'cc'),
+                 PARTICLE_INPUTS + ('C1', 'C2', 'UV'), -500, 0)
+    wire(emi, [(c1, 'C1'), (c2, 'C2'), (uv, 'UV')])
     mel.connect_material_property(emi, '', unreal.MaterialProperty.MP_EMISSIVE_COLOR)
     if not additive:
-        op = custom(m, PARTICLE_CORE + 'return saturate(a);', PARTICLE_INPUTS, -500, 300, unreal.CustomMaterialOutputType.CMOT_FLOAT1)
-        wire(op, [])
+        op = custom(m, PARTICLE_CORE + SHAPE + 'return saturate(a) * shape;', PARTICLE_INPUTS + ('UV',), -500, 300, unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+        wire(op, [(uv, 'UV')])
         mel.connect_material_property(op, '', unreal.MaterialProperty.MP_OPACITY)
     mel.recompile_material(m)
     eal.save_asset(path)
@@ -252,7 +271,7 @@ log('material %s' % spath)
 # ---------------------------------------------------------------- 网格
 manager = unreal.InterchangeManager.get_interchange_manager_scripted()
 mesh_dir = DEST + '/Meshes'
-for name in ('Prim_FX_Disc', 'Prim_FX_Spark'):
+for name in ('Prim_FX_Disc', 'Prim_FX_Quad'):
     src = os.path.join(SRC, name + '.glb')
     if not os.path.isfile(src):
         log('MISSING source ' + src)
@@ -286,6 +305,11 @@ for name in ('Prim_FX_Disc', 'Prim_FX_Spark'):
     b = mesh.get_bounding_box()
     log('BOUNDS %s %.0f x %.0f x %.0f' % (name, b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z))
 log('DONE')
+
+# 2026-10-26 粒子由小八面体换成面片，旧网格删掉（靠 Git 兜底）
+if eal.does_asset_exist(mesh_dir + '/Prim_FX_Spark'):
+    eal.delete_asset(mesh_dir + '/Prim_FX_Spark')
+    log('deleted Prim_FX_Spark')
 
 # 不加 -NullRHI 跑时顺手把模型母材质也重编一遍：自定义 HLSL 写错了日志里会有「Failed to compile Material」
 vc = unreal.load_asset(DEST + '/Materials/M_XWPrimVC')

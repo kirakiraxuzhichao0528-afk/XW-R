@@ -529,9 +529,12 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|效果", meta = (DisplayName = "效果灯上限", ClampMin = "0"))
 	int32 FXLightLimit = 96;
 
-	/** 粒子大小：three.js 的 size × 这个数 = 小晶体半径（厘米） */
+	/**
+	 * 粒子大小：three.js 的 size × 这个数 = 朝镜头面片的半边（厘米）。0.1 对上网页点精灵的世界尺寸（s × 320 / 距离、竖直视角 34°、画面高约 1000 像素），
+	 * 但游戏镜头比展示页远，0.1 的烟在城上几乎看不见；0.3 是细细一缕（2026-10-26 实机对比）
+	 */
 	UPROPERTY(EditAnywhere, Category = "XW|效果", meta = (DisplayName = "粒子大小倍数", ClampMin = "0"))
-	float FXParticleScale = 0.8f;
+	float FXParticleScale = 0.3f;
 
 	/**
 	 * 一格顶面的 6 个角（世界空间，顺序同国界线：从正上方那个角起顺时针），高亮层投屏用。
