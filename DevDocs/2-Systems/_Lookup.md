@@ -77,6 +77,7 @@
 | `XW:UI/SXWTopBar` | [UI.TopBar](../3-Art/UI/顶栏.md) |
 | `XW:UI/SXWTrialPanel` | [UI.TrialPanel](../3-Art/UI/闯关弹窗.md) |
 | `XW:UI/SXWViewpointBar` | [UI.ViewpointBar](../3-Art/UI/视角条.md) |
+| `XW:UI/SXWWebLayer` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/SXWWorkshopPage` | [UI.Workshop](../3-Art/UI/工坊.md) |
 | `XW:UI/XWLeaderLines` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |
 | `XW:UI/XWLens` | [UI.Lens](../3-Art/UI/透镜.md) |
@@ -86,6 +87,7 @@
 | `XW:UI/XWPersonRelations` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/XWPortraitStudio` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:UI/XWStyle` | [UI.Style](../3-Art/UI/界面风格.md) |
+| `XW:UI/XWWebBridge` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/XWWidgets` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XWCore:Core/XWArchive` | [BASE.Data](WORLD/数据与参数.md) |
 | `XWCore:Core/XWData` | [BASE.Data](WORLD/数据与参数.md) |
@@ -168,6 +170,7 @@
 | `XWCore:World/AppeasementKinds` | [AGENT.Appeasement](GROWTH/安抚物.md) |
 | `XWCore:World/AppeasementRoll` | [AGENT.Appeasement](GROWTH/安抚物.md) |
 | `XWCore:World/AppeasementTypes` | [AGENT.Appeasement](GROWTH/安抚物.md) |
+| `XWCore:World/Assassination` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/Authority` | [COURT.Authority](COURT/王的精力与威望.md) |
 | `XWCore:World/BattleEffects` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/BattleState` | [BASE.CombatState](NATIONS/交战状态与数值.md) |
@@ -177,6 +180,7 @@
 | `XWCore:World/BuildingModifiers` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/BuildingPosts` | [LAND.Posts](ECON/建筑岗位.md) |
 | `XWCore:World/Camps` | [YOG.CivBirth](GODS/文明诞生.md) |
+| `XWCore:World/Captives` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `XWCore:World/Church` | [YOG.Religion](GODS/宗教体制.md) |
 | `XWCore:World/CityBorders` | [LAND.CityGrowth](ECON/城市成长与领土.md) |
@@ -210,10 +214,12 @@
 | `XWCore:World/Era` | [BASE.Era](GROWTH/时代.md) |
 | `XWCore:World/Errands` | [BASE.Errands](WORLD/差事.md) |
 | `XWCore:World/Experience` | [BASE.Experience](SOCIETY/经历.md) |
+| `XWCore:World/Exploration` | [AGENT.Exploration](GROWTH/探索.md) |
+| `XWCore:World/ExplorationContent` | [AGENT.Exploration](GROWTH/探索.md) |
 | `XWCore:World/Factions` | [LAND.Governor](COURT/王与城主.md) |
 | `XWCore:World/Family` | [LAND.Family](SOCIETY/家族.md) |
 | `XWCore:World/Gaze` | [YOG.Gaze](GODS/神注视.md) |
-| `XWCore:World/GodSpecials` | [LAND.Districts](ECON/区域与建筑.md) |
+| `XWCore:World/GodSpecials` | [LAND.GodSpecials](ECON/神的特色.md) |
 | `XWCore:World/Governor` | [LAND.Governor](COURT/王与城主.md) |
 | `XWCore:World/Holdings` | [BASE.Items](ECON/道具.md) |
 | `XWCore:World/ImprovementContent` | [LAND.Improvements](ECON/改良.md) |
@@ -225,7 +231,7 @@
 | `XWCore:World/Items` | [BASE.Items](ECON/道具.md) |
 | `XWCore:World/Kin` | [BASE.Kin](SOCIETY/亲属.md) |
 | `XWCore:World/LandmarkContent` | [LAND.Landmarks](GODS/神迹.md) |
-| `XWCore:World/LandmarkTrials` | [AGENT.Trials](GROWTH/神迹闯关.md) |
+| `XWCore:World/LandmarkModifiers` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/LandmarkTypes` | [LAND.Landmarks](GODS/神迹.md) |
 | `XWCore:World/Loyalty` | [LAND.Loyalty](SOCIETY/倒戈.md) |
 | `XWCore:World/Memorials` | [DRIVE.PlayerEvents](COURT/玩家事件.md) |
@@ -234,6 +240,7 @@
 | `XWCore:World/ModelPrompt` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XWCore:World/Modifiers` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/Monsters` | [LAND.Monsters](NATIONS/怪物.md) |
+| `XWCore:World/Morale` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/MoveOrders` | [BASE.Movement](WORLD/移动.md) |
 | `XWCore:World/Mutations` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `XWCore:World/Network` | [BASE.Network](SOCIETY/关系网络.md) |
@@ -279,7 +286,6 @@
 | `XWCore:World/TilePalette` | [LAND.Tile](WORLD/地块.md) |
 | `XWCore:World/TileTypes` | [LAND.Tile](WORLD/地块.md) |
 | `XWCore:World/TradeRoutes` | [LAND.Trade](ECON/商路.md) |
-| `XWCore:World/Treasure` | [AGENT.Treasure](GROWTH/挖宝.md) |
 | `XWCore:World/UnitActions` | [LAND.Improvements](ECON/改良.md) |
 | `XWCore:World/Wonders` | [LAND.Wonders](ECON/构筑神迹.md) |
 | `XWCore:World/WorldEvents` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
@@ -287,6 +293,7 @@
 | `XWCore:World/XWWorld` | [BASE.World](WORLD/世界状态.md) |
 | `XWCore:World/XWWorldSave` | [BASE.Save](META/存档.md) |
 | `XWCore:World/YieldTypes` | [LAND.Yields](ECON/产出.md) |
+| `XWCore:World/YogAbilities` | [COURT.Authority](COURT/王的精力与威望.md) |
 | `XWCore:World/YogStart` | [YOG.YogStart](GODS/犹格开局.md) |
 | `XWCore:XWCoreModule` | [BASE.World](WORLD/世界状态.md) |
 | `XWEditorTools:AITree/SXWAITreePanel` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
@@ -312,9 +319,10 @@
 | `Data/AI/Tactics.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AIRules.csv` | [BASE.Weights](COURT/权重与方针表.md) |
 | `Data/AppeasementKinds.csv` | [AGENT.Appeasement](GROWTH/安抚物.md) |
+| `Data/AppeasementTiers.csv` | [AGENT.Appeasement](GROWTH/安抚物.md)、[AGENT.Exploration](GROWTH/探索.md) |
 | `Data/BargainTerms.csv` | [AGENT.Obedience](COURT/听令.md) |
 | `Data/BondRules.csv` | [BASE.Bonds](SOCIETY/人际.md) |
-| `Data/Buildings.csv` | [LAND.Districts](ECON/区域与建筑.md) |
+| `Data/Buildings.csv` | [LAND.Districts](ECON/区域与建筑.md)、[LAND.GodSpecials](ECON/神的特色.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `Data/Disasters.csv` | [LAND.Disasters](WORLD/灾害.md) |
 | `Data/DistrictAdjacency.csv` | [LAND.Adjacency](ECON/区域相邻加成.md) |
@@ -325,16 +333,17 @@
 | `Data/EnergyCosts.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 | `Data/EnergyKinds.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 | `Data/Equipment.csv` | [AGENT.Equipment](GROWTH/装备与打造.md) |
-| `Data/Eras.csv` | [AGENT.Appeasement](GROWTH/安抚物.md)、[BASE.Era](GROWTH/时代.md)、[LAND.Monsters](NATIONS/怪物.md) |
 | `Data/ErrandKinds.csv` | [BASE.Errands](WORLD/差事.md)、[LAND.Improvements](ECON/改良.md) |
-| `Data/Experiences.csv` | [BASE.Experience](SOCIETY/经历.md) |
+| `Data/ExploreChapters.csv` | [AGENT.Exploration](GROWTH/探索.md) |
+| `Data/ExploreChoices.csv` | [AGENT.Exploration](GROWTH/探索.md) |
+| `Data/ExploreTemplates.csv` | [AGENT.Exploration](GROWTH/探索.md) |
+| `Data/FallenLeafKinds.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Data/GazeBoons.csv` | [YOG.Gaze](GODS/神注视.md) |
 | `Data/GodInterests.csv` | [YOG.Gaze](GODS/神注视.md) |
-| `Data/Improvements.csv` | [LAND.Improvements](ECON/改良.md) |
+| `Data/Improvements.csv` | [LAND.GodSpecials](ECON/神的特色.md)、[LAND.Improvements](ECON/改良.md) |
 | `Data/Interests.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/LLM.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
-| `Data/LandmarkTrialRewards.csv` | [AGENT.Trials](GROWTH/神迹闯关.md) |
 | `Data/LeaderLines.csv` | [LAND.Diplomacy](NATIONS/外交.md) |
 | `Data/Licenses/TypeJung-LICENSE.txt` | [BASE.Personality](SOCIETY/性格.md) |
 | `Data/MapDecor.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
@@ -349,13 +358,14 @@
 | `Data/Mutations.csv` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `Data/Names.csv` | [BASE.Person](SOCIETY/人.md) |
 | `Data/NaturalWonders.csv` | [LAND.Landmarks](GODS/神迹.md) |
+| `Data/NestTiers.csv` | [LAND.Monsters](NATIONS/怪物.md) |
 | `Data/NeutralSkills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Data/Obedience.csv` | [AGENT.Obedience](COURT/听令.md) |
 | `Data/OracleGods.csv` | [OUTER.Pantheon](GODS/神谱与神的内容.md)、[YOG.Oracles](GODS/神谕.md) |
 | `Data/Oracles.csv` | [YOG.Oracles](GODS/神谕.md) |
 | `Data/Palettes.csv` | [BASE.Person](SOCIETY/人.md) |
 | `Data/PantheonRelations.csv` | [OUTER.Pantheon](GODS/神谱与神的内容.md) |
-| `Data/Params.csv` | [AGENT.Equipment](GROWTH/装备与打造.md)、[AGENT.Obedience](COURT/听令.md)、[AGENT.Sequence](GROWTH/序列与晋升.md)、[AGENT.Treasure](GROWTH/挖宝.md)、[AGENT.Trials](GROWTH/神迹闯关.md)、[BASE.Bonds](SOCIETY/人际.md)、[BASE.Combat](NATIONS/战斗.md)、[BASE.Data](WORLD/数据与参数.md)、[BASE.Documents](WORLD/文书.md)、[BASE.Era](GROWTH/时代.md)、[BASE.Errands](WORLD/差事.md)、[BASE.Experience](SOCIETY/经历.md)、[BASE.Items](ECON/道具.md)、[BASE.Movement](WORLD/移动.md)、[BASE.Network](SOCIETY/关系网络.md)、[BASE.Person](SOCIETY/人.md)、[BASE.Personality](SOCIETY/性格.md)、[BASE.Stances](SOCIETY/立场.md)、[BASE.Tastes](SOCIETY/爱好与需求.md)、[BASE.Vision](NATIONS/视野与认知.md)、[COURT.Authority](COURT/王的精力与威望.md)、[COURT.Edicts](COURT/敕令.md)、[DRIVE.PlayerEvents](COURT/玩家事件.md)、[DRIVE.RuleAI](DRIVE/规则兜底.md)、[LAND.City](ECON/城市.md)、[LAND.CityGrowth](ECON/城市成长与领土.md)、[LAND.Diplomacy](NATIONS/外交.md)、[LAND.Disasters](WORLD/灾害.md)、[LAND.Districts](ECON/区域与建筑.md)、[LAND.Family](SOCIETY/家族.md)、[LAND.Government](COURT/政体.md)、[LAND.Governor](COURT/王与城主.md)、[LAND.Improvements](ECON/改良.md)、[LAND.Landmarks](GODS/神迹.md)、[LAND.Loyalty](SOCIETY/倒戈.md)、[LAND.Monsters](NATIONS/怪物.md)、[LAND.Posts](ECON/建筑岗位.md)、[LAND.Progress](GROWTH/星位图.md)、[LAND.Serenity](ECON/民心.md)、[LAND.Trade](ECON/商路.md)、[LAND.Wonders](ECON/构筑神迹.md)、[LAND.Yields](ECON/产出.md)、[OUTER.Skills](GROWTH/术式.md)、[YOG.CivBirth](GODS/文明诞生.md)、[YOG.Divinity](GODS/神性流动.md)、[YOG.DoctrineSites](GODS/教义场所.md)、[YOG.Faith](GODS/信仰与传教.md)、[YOG.Gaze](GODS/神注视.md)、[YOG.Oracles](GODS/神谕.md)、[YOG.Religion](GODS/宗教体制.md)、[YOG.YogStart](GODS/犹格开局.md) |
+| `Data/Params.csv` | [AGENT.Equipment](GROWTH/装备与打造.md)、[AGENT.Exploration](GROWTH/探索.md)、[AGENT.Obedience](COURT/听令.md)、[AGENT.Sequence](GROWTH/序列与晋升.md)、[BASE.Bonds](SOCIETY/人际.md)、[BASE.Combat](NATIONS/战斗.md)、[BASE.Data](WORLD/数据与参数.md)、[BASE.Documents](WORLD/文书.md)、[BASE.Era](GROWTH/时代.md)、[BASE.Errands](WORLD/差事.md)、[BASE.Experience](SOCIETY/经历.md)、[BASE.Items](ECON/道具.md)、[BASE.Movement](WORLD/移动.md)、[BASE.Network](SOCIETY/关系网络.md)、[BASE.Person](SOCIETY/人.md)、[BASE.Personality](SOCIETY/性格.md)、[BASE.Stances](SOCIETY/立场.md)、[BASE.Story](STORY/剧情引擎.md)、[BASE.Tastes](SOCIETY/爱好与需求.md)、[BASE.Vision](NATIONS/视野与认知.md)、[COURT.Authority](COURT/王的精力与威望.md)、[COURT.Edicts](COURT/敕令.md)、[DRIVE.PlayerEvents](COURT/玩家事件.md)、[DRIVE.RuleAI](DRIVE/规则兜底.md)、[LAND.City](ECON/城市.md)、[LAND.CityGrowth](ECON/城市成长与领土.md)、[LAND.Diplomacy](NATIONS/外交.md)、[LAND.Disasters](WORLD/灾害.md)、[LAND.Districts](ECON/区域与建筑.md)、[LAND.Family](SOCIETY/家族.md)、[LAND.Government](COURT/政体.md)、[LAND.Governor](COURT/王与城主.md)、[LAND.Improvements](ECON/改良.md)、[LAND.Landmarks](GODS/神迹.md)、[LAND.Loyalty](SOCIETY/倒戈.md)、[LAND.Monsters](NATIONS/怪物.md)、[LAND.Posts](ECON/建筑岗位.md)、[LAND.Progress](GROWTH/星位图.md)、[LAND.Serenity](ECON/民心.md)、[LAND.Trade](ECON/商路.md)、[LAND.Wonders](ECON/构筑神迹.md)、[LAND.Yields](ECON/产出.md)、[OUTER.Skills](GROWTH/术式.md)、[YOG.CivBirth](GODS/文明诞生.md)、[YOG.Divinity](GODS/神性流动.md)、[YOG.DoctrineSites](GODS/教义场所.md)、[YOG.Faith](GODS/信仰与传教.md)、[YOG.Gaze](GODS/神注视.md)、[YOG.Oracles](GODS/神谕.md)、[YOG.Religion](GODS/宗教体制.md)、[YOG.YogStart](GODS/犹格开局.md) |
 | `Data/Pathways.csv` | [OUTER.Pantheon](GODS/神谱与神的内容.md) |
 | `Data/PersonTemplates.json` | [BASE.Person](SOCIETY/人.md) |
 | `Data/PersonalityQuestions.csv` | [BASE.Personality](SOCIETY/性格.md) |
@@ -373,7 +383,7 @@
 | `Data/Regimes.csv` | [LAND.Government](COURT/政体.md) |
 | `Data/ReignNames.csv` | [COURT.Edicts](COURT/敕令.md) |
 | `Data/RelationCounters.csv` | [BASE.Network](SOCIETY/关系网络.md) |
-| `Data/RelationEvents.csv` | [BASE.Bonds](SOCIETY/人际.md) |
+| `Data/RelationEvents.csv` | [BASE.Bonds](SOCIETY/人际.md)、[BASE.Experience](SOCIETY/经历.md) |
 | `Data/RelationKinds.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/Resources.csv` | [LAND.Resources](ECON/资源.md) |
 | `Data/RewardPools.csv` | [BASE.Errands](WORLD/差事.md)、[YOG.Oracles](GODS/神谕.md) |
@@ -391,13 +401,13 @@
 | `Data/WonderDoctrineEffects.csv` | [LAND.Wonders](ECON/构筑神迹.md) |
 | `Data/WonderLook.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/Wonders.csv` | [LAND.Wonders](ECON/构筑神迹.md) |
+| `Data/YogAbilities.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 | `Text/Story/00-布告.json` | [BASE.Story](STORY/剧情引擎.md) |
 | `Text/Story/01-开场.json` | [BASE.Story](STORY/剧情引擎.md) |
-| `Text/Story/10-碎片-人物.json` | [BASE.Story](STORY/剧情引擎.md) |
-| `Text/Story/11-碎片-战斗.json` | [BASE.Story](STORY/剧情引擎.md) |
-| `Text/Story/12-碎片-信仰与非凡.json` | [BASE.Story](STORY/剧情引擎.md) |
-| `Text/Story/13-碎片-城与文明.json` | [BASE.Story](STORY/剧情引擎.md) |
-| `Text/Story/20-剧情链.json` | [BASE.Story](STORY/剧情引擎.md) |
+| `Text/Story/02-引导.json` | [BASE.Story](STORY/剧情引擎.md) |
+| `Text/Story/03-结局.json` | [BASE.Story](STORY/剧情引擎.md) |
+| `Text/Story/10-碎片.json` | [BASE.Story](STORY/剧情引擎.md) |
+| `Text/Story/30-主干.json` | [BASE.Story](STORY/剧情引擎.md) |
 | `Text/Story/_Speakers.json` | [BASE.Story](STORY/剧情引擎.md) |
 | `Text/zh-Hans/CharacterMaker.csv` | [UI.CharacterMaker](../3-Art/UI/角色工坊.md) |
 | `Text/zh-Hans/Chronicle.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
@@ -405,6 +415,7 @@
 | `Text/zh-Hans/Core.csv` | [BASE.Text](WORLD/文本.md) |
 | `Text/zh-Hans/Data.csv` | [BASE.Text](WORLD/文本.md)、[LAND.Disasters](WORLD/灾害.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `Text/zh-Hans/Enums.csv` | [BASE.Text](WORLD/文本.md) |
+| `Text/zh-Hans/Explore.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Text/zh-Hans/Game.csv` | [UI.GameUI](../3-Art/UI/局内界面.md) |
 | `Text/zh-Hans/MapGenParams.csv` | [LAND.MapGen](WORLD/地图生成.md) |
 | `Text/zh-Hans/Menu.csv` | [BASE.Shell](META/游戏流程.md) |
@@ -413,6 +424,8 @@
 | `Text/zh-Hans/RenderParams.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Text/zh-Hans/Settings.csv` | [BASE.Shell](META/游戏流程.md) |
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |
+| `Text/zh-Hans/Story.csv` | [BASE.Story](STORY/剧情引擎.md) |
+| `Text/zh-Hans/YogAbilities.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 
 ## 资产目录
 
@@ -442,6 +455,12 @@
 
 （无）
 
-### 资产目录（0）
+### 资产目录（7）
 
-（无）
+- `/Game/XW/ArtAssets`
+- `/Game/XW/Maps`
+- `/Game/XW/UI`
+- `/Game/ANIME_SKYBOX_V3`
+- `/Game/Collections`
+- `/Game/Developers`
+- `/Game/SoStylized`

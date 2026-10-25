@@ -33,6 +33,9 @@ public class XW : ModuleRules
 		// ImageCore（2026-10-14）：美术测试关卡运行时读 PNG（Render/XWArtTestHex）
 		PrivateDependencyModuleNames.Add("ImageCore");
 
+		// WebBrowser（2026-10-25，L9a 试验）：网页界面层 `UI/SXWWebLayer`，UE 自带的网页控件（CEF / Chromium）；RHI、RenderCore 取 GPU 与各线程的帧时间
+		PrivateDependencyModuleNames.AddRange(new string[] { "WebBrowser", "RHI", "RenderCore" });
+
 		// CM2D（2026-09-18）：2D 纸娃娃角色。部件是 PaperSprite，换装靠 SetSprite —— 443 件
 		// 部件的像素尺寸各不相同，PaperSprite 自带各自的尺寸与居中 pivot，换图时几何自动跟上。
 		//   ⚠️ 放 Public：CharacterMaker2D/ 下的公共头文件在 UPROPERTY 里暴露 UPaperSprite。
