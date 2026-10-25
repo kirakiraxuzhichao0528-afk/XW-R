@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | `XWDisasters::GetPlagueLevel` / `IsDrought` / `IsQuarantined` / `IsInfected` / `Find` | 城与人的灾害状态 | 界面（城面板、地图标记）L9a；大模型读局面 L8b |
 | `XWDisasters::Strike` / `Infect` / `SetQuarantine` | 遭灾、染病、闭城 | 规则兜底主动闭城 L8c；神罚降灾（若要）L5b / L5c |
-| 效果 `DivinityCapPct` | 人的神性上限乘多少 | **L5a 的 `DivinityCap` 落地后**读它，删掉灾害里「压进伤兵池」那一段（待审 f9） |
+| 效果 `DivinityCapPct`、`XWCombat::GetStatsIn` / `EnsureHealthIn` | 人的神性上限乘多少；战斗的血量上限、回血、征兵、交手按它打折（待审 f9，已改） | 别的「上限」读法（治疗术式、神的恩赐）以后也该走 `GetStatsIn` |
 | 编年史 `EChronicleKind::Disaster`（Count 0 洪水 · 1 旱灾 · 2 轻疫 · 3 重疫，Amount 赈济估数） | 天灾 | L5c 写敬畏、对神的恐惧去听它；情报层按它知道 |
 | 场景动作 `Disaster`、`DisasterRoll`、`DisasterTurn`、`Infect`、`Quarantine`、`River`，检查 `Disaster`、`Infected` | 写灾害的场景 | 后面各步 |
 
@@ -40,7 +40,7 @@
 | 项 | 说明 |
 | --- | --- |
 | 没验证的 | 场景没走到：战斗区域里传、瘟疫到期与免疫、旱灾到期、规则兜底的城主修被毁的改良、闭城时差事与外派工作出城（没拦，待审 f11）。实机没看过；长跑没跑 |
-| 依赖主线 | 瘟疫降上限现在是「超出那截挪进伤兵池」，L5a 的 `FPerson::DivinityCap` 提交后改读效果 `DivinityCapPct`（待审 f9） |
+| 依赖主线 | f9 已改：战斗读效果 `DivinityCapPct`（L5a 提交后，主线排给本会话）；f11 进 L8c；f16 挂 Q-115 |
 | 界面 | 只写了需求（城市面板、地图叠加层），没做 |
 | 美术 | 医馆先借家宅的圆屋（`MapModels.csv`），美术清单 `Building.Infirmary` 待出模型 |
 | 待审 | f1 ~ f24 等用户回 |

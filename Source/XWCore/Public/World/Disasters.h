@@ -165,7 +165,7 @@ namespace XWDisasters
 	/** 编年史「天灾」的 Count 拆回种类与档（奏章听编年史用）：0 洪水 · 1 旱灾 · 2 轻疫 · 3 重疫 */
 	XWCORE_API EDisasterKind KindOfChronicle(int32 Count, int32& OutLevel);
 
-	/** 回合 ② 全体结算：到期的结束、判新的、瘟疫传、上限压下来 */
+	/** 回合 ② 全体结算：到期的结束、瘟疫传、判新的（降上限走效果「神性上限」，战斗的血量上限读它：`XWCombat::GetStatsIn`） */
 	XWCORE_API void TickTurn(FXWWorld& World);
 
 	/** 这座城遭一次（掷中了，或场景、开发命令指定）；Level 只给瘟疫（1 轻 · 2 重，0 = 按表掷）。返回成没成（已经在闹、免疫、不符合条件不成） */

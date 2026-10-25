@@ -120,6 +120,23 @@ void EnsureHealth(FPerson& Person, const FCombatParams& Params)
 	}
 }
 
+FCombatStats GetStatsIn(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person)
+{
+	FCombatStats Stats = XWCombatStats::GetStatsFor(Person, World.CombatParams);
+	if (Person.IsMonster() || Stats.MaxHealth <= 0.0f) { return Stats; }
+	const float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCapPct")).Percent;
+	if (Pct == 0.0f) { return Stats; }
+	Stats.MaxHealth *= FMath::Max(0.0f, 1.0f + Pct / 100.0f);
+	Stats.Troops = FMath::Min(Person.GetHeldDivinity(), Stats.MaxHealth);
+	return Stats;
+}
+
+void EnsureHealthIn(const FXWWorld& World, FPersonHandle Handle, FPerson& Person)
+{
+	const FCombatStats Stats = GetStatsIn(World, Handle, Person);
+	if (Stats.MaxHealth > 0.0f && Person.GetHeldDivinity() > Stats.MaxHealth) { Person.BoundReason = Stats.MaxHealth; }
+}
+
 float RollBaseDamage(FXWWorld& World)
 {
 	const FCombatParams& Params = World.CombatParams;
@@ -463,9 +480,9 @@ void TickRecovery(FXWWorld& World)
 	// 单人恢复：Cap = 这一回合最多回多少（伤兵池 + 征兵合计；< 0 不封顶）；返回实际回了多少
 	auto RecoverOne = [&World, &Params, &Recovered](FPersonHandle Handle, FPerson& Person, FCityHandle City, float Cap) -> float
 	{
-		const FCombatStats Stats = XWCombatStats::GetStatsFor(Person, Params);
+		const FCombatStats Stats = GetStatsIn(World, Handle, Person);   // 瘟疫压低的上限（L7c）
 		if (Stats.MaxHealth <= 0.0f) { return 0.0f; }
-		EnsureHealth(Person, Params);
+		EnsureHealthIn(World, Handle, Person);
 		if (Person.GetHeldDivinity() >= Stats.MaxHealth) { return 0.0f; }
 
 		const float RecruitRate = GetRecruitRate(World, City) * 0.01f * Stats.MaxHealth;   // 百分比换成这一回合能回多少点
@@ -550,8 +567,8 @@ void TickRecovery(FXWWorld& World)
 		if (!Person || Person->IsMonster() || !Person->IsOnMap() || Person->IsIncapacitated() || Person->LastEngagedTurn == Turn) { continue; }
 		const FCity* Home = World.GetCities().Find(Person->FromCity);
 		if (!Home || Home->Civilization != Person->Civilization) { continue; }
-		const FCombatStats Stats = XWCombatStats::GetStatsFor(*Person, Params);
-		EnsureHealth(*Person, Params);
+		const FCombatStats Stats = GetStatsIn(World, Handle, *Person);
+		EnsureHealthIn(World, Handle, *Person);
 		const float Missing = Stats.MaxHealth - Person->GetHeldDivinity();
 		if (Missing <= 0.0f) { continue; }
 		const float Gain = FMath::Min(Missing, Stats.MaxHealth * Params.FieldRecoveryPct * 0.01f);
@@ -640,9 +657,9 @@ static void TickLandmarkHealing(FXWWorld& World)
 			{
 				Person.bLandmarkRecovery = true;
 			}
-			const FCombatStats Stats = XWCombatStats::GetStatsFor(Person, Params);
+			const FCombatStats Stats = GetStatsIn(World, Handle, Person);
 			if (Stats.MaxHealth <= 0.0f) { return; }
-			EnsureHealth(Person, Params);
+			EnsureHealthIn(World, Handle, Person);
 			const float Missing = Stats.MaxHealth - Person.GetHeldDivinity();
 			if (Missing <= 0.0f) { return; }
 			auto Heal = [&Person](float Amount)

@@ -506,24 +506,6 @@ void TickTurn(FXWWorld& World)
 			if (Roll(World, Chance)) { Strike(World, C, Kind); }
 		}
 	}
-
-	// ④ 上限压下来：超出的那截进伤兵池（病好了照伤兵回来，不花国库；第一版落地 L5a 的神性上限落地后改成直接读效果）
-	bool bAnySick = World.Disasters.Infected.Num() > 0;
-	for (FCityHandle C : All) { bAnySick = bAnySick || GetPlagueLevel(World, C) > 0; }
-	if (!bAnySick) { return; }
-	TArray<FPersonHandle> People;
-	World.GetEntities().ForEachPerson([&People](FPersonHandle H, const FPerson& Person) { if (!Person.IsMonster()) { People.Add(H); } });
-	for (FPersonHandle H : People)
-	{
-		const float Factor = GetDivinityCapFactor(World, H);
-		if (Factor >= 1.0f) { continue; }
-		FPerson* Person = World.GetEntities().FindPerson(H);
-		if (!Person) { continue; }
-		const float Limit = Person->GetDivinityCeiling() * Factor;
-		if (Person->BoundReason <= Limit) { continue; }
-		Person->WoundedTroops += Person->BoundReason - Limit;
-		Person->BoundReason = Limit;
-	}
 }
 
 } // namespace XWDisasters

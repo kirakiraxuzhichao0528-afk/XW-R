@@ -170,6 +170,14 @@ namespace XWCombat
 	XWCORE_API void EnsureHealth(FPerson& Person, const FCombatParams& Params);
 
 	/**
+	 * 在世界里的数值：先照 `XWCombatStats::GetStatsFor`，人的血量上限再乘效果「神性上限」`DivinityCapPct`（瘟疫降、医馆减半，第一版落地 L7c），
+	 * 兵力跟着夹到新上限。回血、征兵、交手都读这一个
+	 */
+	XWCORE_API FCombatStats GetStatsIn(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person);
+	/** 同 `EnsureHealth`，上限读 `GetStatsIn`（超出的那截散掉，回补不花国库） */
+	XWCORE_API void EnsureHealthIn(const FXWWorld& World, FPersonHandle Handle, FPerson& Person);
+
+	/**
 	 * ⭐⭐ 掷一下属性基础伤害的随机数（0.30~0.39 十档，阶段 4）。
 	 *
 	 * ⚠️⚠️ **走世界随机流**（`World.GetRandom(EXWRandom::Combat)`）——

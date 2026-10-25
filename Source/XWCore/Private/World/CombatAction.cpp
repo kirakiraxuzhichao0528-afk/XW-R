@@ -396,8 +396,8 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 		Swap(CA, EAttribute::Strength);
 		Swap(CB, EAttribute::Endurance);
 	}
-	const FCombatStats Mine = XWCombatStats::GetStatsFor(CA, Params);
-	FCombatStats Theirs = XWCombatStats::GetStatsFor(CB, Params);
+	const FCombatStats Mine = XWCombat::GetStatsIn(World, A, CA);   // 兵力夹在瘟疫压低的上限里（L7c）
+	FCombatStats Theirs = XWCombat::GetStatsIn(World, B, CB);
 	if (bIgnoreDefense) { Theirs.Defense = 0.0f; }   // 这一下无视防御（断钢无念一闪；ER-6-11g c3a）
 	else   // 攻击无视对方一部分耐力（统帅号令；第 4 步 4f-2）、策略无视对方一部分智力（装备词条，6g-2）：读打人那一方身上的「无视属性」
 	{
