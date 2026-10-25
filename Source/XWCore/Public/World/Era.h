@@ -32,8 +32,8 @@ struct FEraRow
 	EEra Era = EEra::Ancient;
 	// 进入要的序列 EntryRank 第一版落地 L2d 拿掉：改成序列表的 OpensEra，满 `Era.EntryCount` 个人才进
 	// 城防只算非凡者、道路、有路渡河、砍伐加成 第一版落地 L2a-3 拿掉：道路、渡河、砍伐挂到星上（效果），城防改成「民兵首领」（城市攻防）
-	// 屏障的兜底时代 BarrierFalls 第一版落地 L5a-10 拿掉：首位准神诞生才撤，没有兜底
-
+	/** 屏障的兜底：到这个时代还没人养成古神，屏障也撤 */
+	bool bBarrierFalls = false;
 	/** 安抚物掷品级的权重：普通 · 优秀 · 无暇 · 完美 · 传说 · 神话（第 4 步 4d-3：除神迹闯关外的来源都按它投） */
 	TArray<float> AppeasementTierWeights;
 	/** 刷怪掷档的权重：一档 · 二档 · 三档（4d-3） */

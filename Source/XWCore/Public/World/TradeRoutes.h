@@ -70,6 +70,7 @@ enum class ETradeResult : uint8
 	NoCitizenToSend,    // 城里没人可派
 	Unreachable,        // ⚠️ 走不到
 	Guarded,            // 目标国对本国戒备，商队进不去（旧 H-159）
+	Closed,             // 起点或终点闭城（灾害，第一版落地 L7c）
 
 	Num
 };
@@ -189,4 +190,8 @@ namespace XWTrade
 
 	/** ⏳ 占位 AI：替所有城市开路线 */
 	XWCORE_API int32 TickTradePlanning(FXWWorld& World);
+
+	/** 这座城的商路停不停（闭城；灾害登记，商路不回头调它，第一版落地 L7c）：两头有一头停就不开新的、在跑的原地等 */
+	using FRouteBlock = bool (*)(const FXWWorld& World, FCityHandle City);
+	XWCORE_API void SetRouteBlock(FRouteBlock Block);
 }

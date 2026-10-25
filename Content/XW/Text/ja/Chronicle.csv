@@ -59,3 +59,8 @@ ChronicleText.OracleBacklash,第 {Turn} ターン、{Subject}は「{Civ}」に�
 ChronicleText.Preached.Neg1,第 {Turn} ターン、「{Civ}」の{Subject}による都市「{Other}」への布教は中断された（{Id}）。
 ChronicleText.Preached.0,第 {Turn} ターン、「{Civ}」の{Subject}は都市「{Other}」で布教したが、一人も改宗させられなかった。
 ChronicleText.Preached,第 {Turn} ターン、「{Civ}」の{Subject}は都市「{Other}」で布教し、{Count} 人を改宗させた。
+ChronicleText.Disaster,第 {Turn} ターン、「{Civ}」の都市「{Subject}」が天災に見舞われた。
+ChronicleText.Disaster.0,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で洪水が起きた。
+ChronicleText.Disaster.1,第 {Turn} ターン、「{Civ}」の都市「{Subject}」が干ばつに見舞われた。
+ChronicleText.Disaster.2,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で疫病が流行った。
+ChronicleText.Disaster.3,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で大疫病が流行った。

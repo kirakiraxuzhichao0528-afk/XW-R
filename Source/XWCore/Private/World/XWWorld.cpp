@@ -108,6 +108,7 @@ void FXWWorld::Reset()
 	Districts.Reset();
 	Gods.Reset();
 	Clamor.Reset();
+	YogPower.Reset();     // ⭐ 犹格之力整局九次（M6.6）
 	YogBarrier.Reset();   // ⭐ 屏障重新立起来（M6.6-R）
 	Adam = FPersonHandle();   // ⭐ 亚当只在真开局才有（M6.6-R）
 	LastCityFoundedTurn = -1000;   // ⭐ AI 建城的冷却（M6.8）
@@ -116,6 +117,8 @@ void FXWWorld::Reset()
 	MonsterNests.Reset();
 	NextNestTurn = INDEX_NONE;
 	Effects.Reset();
+	ScatteredDivinity.Reset();    // ⭐ 散落在地图上的神性（M6.7）
+	ScatteredSince.Reset();       // 融合体计时（d4-e）
 	Items.Reset();
 	TurnManager.Reset();
 	Occupancy.Reset();
@@ -653,7 +656,6 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//    ⭐⭐ 现在走内容表：弱 6000 / 中 6300 / 强 6600，
 		//       ⚠️ 极差只有 1.10（用户定「外神应该是差不多的区间」）。
 		God.Divinity = XWPantheonContent::GetGodDivinity(Pathway.Id);
-		God.BaseCap = God.Divinity;   // 出生上限（L5a-2）
 
 		// ⭐⭐ 四维（🔗 旧 H-54）—— ⚠️ 在这之前 `FGod` **根本没有这个字段**，
 		//    于是 `OuterGods` 造的替身四维全 0：**零伤害的靶子**。
@@ -677,7 +679,6 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//    ⚠️ 神性 9000，⭐ 比外神中档 6300 高 **1.43 倍**：
 		//       高一档，但**同一量级** —— 用户原话「比他们高但是也差不多」。
 		Yog.Divinity = XWPantheonContent::GetGodDivinity(Yog.Pathway);
-		Yog.BaseCap = Yog.Divinity;
 		Yog.Attributes = XWPantheonContent::GetGodAttributes(
 			Yog.Pathway, GetPillarGodAttributeTier());
 
@@ -2132,14 +2133,27 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 	XWItems::DropAllOnDeath(*this, PersonHandle, Slayer);
 
 
-	// 理性之树（第一版落地 L5a-1，世界观总纲第五节）：有主信的神，灵魂走得到那位神的所在，理性全额被它吸收；
-	// 主信是犹格（犹格的理性就是池子）、没有主信、那位神已陨落的，理性回到树上。体内的神性消散（不散落，归于阿撒托斯）。
-	// 顺序要紧：先把理性交出去，再移除实体，否则那份理性就永远丢了、守恒悄悄破掉
+	// --- ⭐⭐ 先处置他体内的**神性**（M6.7）---
+	//
+	//   ⚠️⚠️ 这一步以前**是漏的**：`GetHeldDivinity()` 恒等于 `BoundReason`，
+	//      ⭐ 所以下面那行"把理性还给犹格"会顺手把神性也一起抹掉 ——
+	//         理性守恒看上去好好的，⚠️ 而神性凭空少了一块，没人会发现。
+	//
+	//   ⭐ 设定上说得通：人死了，他承载的那份神性**散在原地**。
+	//      ⚠️ 不在地图上（在城里工作、还没落地）就只能散逸 —— 流回阿撒托斯。
 	{
-		FGod* Receiver = Gods.Find(Person->MainGod);
-		const bool bToGod = Receiver && !Receiver->bIsPlayerGod && Receiver->IsAlive();
-		XWReason::ReturnAllReason(*Person, ReasonPool, bToGod ? &Receiver->Reason : nullptr);
+		const float Held = Person->GetHeldDivinity();
+		if (Held > 0.0f && !Person->IsMonster())   // 怪物的神性消散，不散落（d4-b，否则又会变出融合体）
+		{
+			XWDivinityFlow::Scatter(*this,
+				Person->IsOnMap() ? Person->TileIndex : INDEX_NONE, Held);
+		}
 	}
+
+	// ⚠️ 顺序要紧：先把理性还给犹格，再移除实体。
+	//    反过来的话那份理性就永远丢了，守恒会悄悄破掉 ——
+	//    而守恒一破，要么犹格永远不疯、要么凭空变疯，两者都是灾难。
+	XWReason::ReturnAllReason(*Person, ReasonPool);
 
 	const FCivilizationHandle Civ = Person->Civilization;
 
@@ -2386,10 +2400,9 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWCombat::ExpireDisengaged(*this);   // 维持到脱离交战的效果：脱离了就移除（ER-6-11g c3c）
 	Effects.TickRounds();   // 术式状态过一个世界回合（ER-6-11d d2-c）
 	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
+	XWMonsters::TickFusions(*this);   // 散落神性放满 5 回合生出血肉融合体（d4-e）
 	XWSequence::TickServe(*this);   // 侍奉：圣地的专家对主信的神 +1（司祭的晋升条件，3c-2c）
 	XWBuildingPosts::TickTurn(*this);   // 建筑岗位：在岗的人加熟练、拜师、静修（3d-4）
-	XWSequence::TickCondense(*this);   // 凝聚：人的神性上限慢慢往上提，花他那座城的库里的神性（第一版落地 L5a-3）
-	XWDivinityFlow::TickGods(*this);   // 神自己恢复神性、信徒供奉；神性 0 的陨落（第一版落地 L5a-2）
 	XWGaze::TickTurn(*this);   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
 	XWMissionary::TickPreaching(*this);   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
 	XWMissionary::TickPassiveSpread(*this);   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
@@ -2403,6 +2416,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWOuterGods::TickGodHunt(*this);
 
 	XWClamor::TickClamor(*this);
+	XWDisasters::TickTurn(*this);   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
 
 	// ⭐⭐ 外神逼近（M6.6）——
 	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。
@@ -2439,7 +2453,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XWLoyalty::TickYearJudge(*this);     // 倒戈：邻国吸引、本国照料写进认同，再抵抗、投票、倒戈、散伙（1e-2）
 		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
 		XWGaze::RefreshBoons(*this);         // 神注视：注视度回落了的收回恩赐（3c-2b）
-		XWGaze::TickGifts(*this);            // 神的恩赐：被注视的人神性上限 +（第一版落地 L5a-3）
 		XWBonds::TickYearBonds(*this);      // 人际：身份线
 		XWFamily::TickYear(*this);          // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
 		XWBuildingPosts::TickYear(*this);   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
@@ -2694,7 +2707,7 @@ void FXWWorld::TickTreasuries()
 
 		const FYields CivYields = ComputeCivilizationYields(CivHandle);
 
-		// 每座城的产出进这座城的库（首都 = 国库，第一版落地 L4-1）；神性不从神身上抽（L5a-2）
+		// 每座城的产出进这座城的库（首都 = 国库，第一版落地 L4-1）；神性按城的先后从神身上抽
 		TArray<FCityHandle> YieldCities;
 		Cities.GetCitiesOf(CivHandle, YieldCities);
 		TMap<FCityHandle, FYields> Earned;   // 这回合每座城实际进账多少（上交按它，L4-2）
@@ -2705,7 +2718,33 @@ void FXWWorld::TickTreasuries()
 		{
 			float Amount = CityYields.Get(Yield);
 
-			// 城的神性产出直接来自阿撒托斯，不扣任何神（第一版落地 L5a-2，用户定；原来从本国主神身上抽、神给不出就少进）
+			// --- ⭐⭐ **神性从对应的那位神身上扣**（M6.3-2c，2026-09-04 用户定）---
+			//
+			//   > 「点神性从神那里扣，**现在就用这个设定，不要等 M6.7**。」
+			//
+			//   ⚠️⚠️ 这一条把神性从「每回合凭空长出来」变成了**有限资源**。
+			//      ⭐ 神性的定位本来就写着（原话出自已删的神性回廊，2026-09-26 删）：
+			//         「信仰（人→神）→ 神性（神→人）」——
+			//         ⭐ 它是一台**转换装置**，不是产出装置。
+			//
+			//   ⭐ 三个后果（用户已确认全部成立）：
+			//     1. 引神性下来 = 神身上就少了
+			//     2. ⭐ 于是这同时抬高了神的清醒度（理性/神性）——
+			//        与造神迹建筑是**同一条因果**
+			//     3. ⚠️⚠️ **神散空了，这个文明的神性收入就断了** ——
+			//        而那恰好是它快成古神的时候。
+			//        ⏳ 用户：「信仰不能换神性了，需要其他途径获取」——
+			//        ⭐ 其他途径**后期设计**，在那之前空了就是真的空了。
+			if (Yield == EYieldType::Divinity && Amount > 0.0f)
+			{
+				FGod* God = Gods.Find(FindGodOf(CivHandle));
+
+				// ⚠️ 神给不出这么多，就只进得了这么多 —— ⭐ 不透支
+				const float Drawn = God ? FMath::Min(Amount, God->Divinity) : 0.0f;
+				if (God) { God->Divinity -= Drawn; }
+
+				Amount = Drawn;
+			}
 
 			XWHoldings::Earn(*this, FHolder::OfCity(YieldCity), Yield, Amount, TEXT("CityYield"));
 			Earned.FindOrAdd(YieldCity).Add(Yield, Amount);

@@ -29,12 +29,23 @@ const TCHAR* GetTradeResultName(ETradeResult Result)
 	case ETradeResult::NoCitizenToSend: return XWText::Ptr(TEXT("Enum.ETradeResult.NoCitizenToSend"));
 	case ETradeResult::Unreachable:     return XWText::Ptr(TEXT("Enum.ETradeResult.Unreachable"));
 	case ETradeResult::Guarded:         return XWText::Ptr(TEXT("Enum.ETradeResult.Guarded"));
+	case ETradeResult::Closed:          return XWText::Ptr(TEXT("Enum.ETradeResult.Closed"));
 	default:                            return XWText::Ptr(TEXT("Enum.ETradeResult.Default"));
 	}
 }
 
 namespace XWTrade
 {
+
+static FRouteBlock GRouteBlock = nullptr;
+
+void SetRouteBlock(FRouteBlock Block) { GRouteBlock = Block; }
+
+/** 闭城（L7c）：两头有一头停 */
+static bool IsBlocked(const FXWWorld& World, FCityHandle A, FCityHandle B)
+{
+	return GRouteBlock && (GRouteBlock(World, A) || GRouteBlock(World, B));
+}
 
 /** 这座城此刻发出去了几条路线 */
 /** 最后入籍的成年人（重做落地 2c：未成年不出城）；没有返回空 */
@@ -70,6 +81,11 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	if (From == To)
 	{
 		return ETradeResult::SameCity;
+	}
+
+	if (IsBlocked(World, From, To))
+	{
+		return ETradeResult::Closed;
 	}
 
 	// ⚠️ 与采集同一套：能不能经商是**文明级的解锁**，不是"这个人会不会"
@@ -312,6 +328,11 @@ int32 TickTradeRoutes(FXWWorld& World)
 		{
 			Dead.Add(Index);   // 城没了
 			continue;
+		}
+
+		if (IsBlocked(World, Route.HomeCity, Route.TargetCity))
+		{
+			continue;   // 闭城（L7c）：商人原地等，不算走了几回合
 		}
 
 		switch (Route.State)

@@ -93,7 +93,8 @@ Enum.EAttribute.Intelligence,智力
 Enum.EAttribute.Strength,力量
 
 Enum.EBarrierLiftReason.Default,未知原因
-Enum.EBarrierLiftReason.FirstQuasiGod,首位准神诞生
+Enum.EBarrierLiftReason.FallbackEra,兜底时代到了
+Enum.EBarrierLiftReason.FirstElderGod,首位古神诞生
 Enum.EBarrierLiftReason.None,还立着
 
 Enum.EBattleEvent.ActiveSkillFired,主动术式发动后
@@ -1113,3 +1114,5 @@ Enum.ETasteTier.Neutral,无所谓
 Enum.ETasteTier.Dislike,讨厌
 Enum.ETasteTier.Hate,憎恶
 Enum.ETasteTier.Default,?
+Enum.EChronicleKind.Disaster,天灾
+Enum.ETradeResult.Closed,起点或终点闭城，商路停了

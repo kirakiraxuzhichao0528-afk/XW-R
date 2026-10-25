@@ -45,7 +45,7 @@
 #include "World/Memorials.h"
 #include "World/Holdings.h"
 #include "World/Revenue.h"
-#include "World/DivinityFlow.h"
+#include "World/Disasters.h"
 #include "World/Errands.h"
 #include "World/Documents.h"
 #include "Entity/Personality.h"
@@ -227,9 +227,6 @@ namespace
 		V.Field(TEXT("DomainMaxRounds"), P.DomainMaxRounds);
 		V.Field(TEXT("SiegeIgnorePercent"), P.SiegeIgnorePercent);
 		V.Field(TEXT("CityEngagedRecovery"), P.CityEngagedRecovery);
-		V.Field(TEXT("RecoveryBasePct"), P.RecoveryBasePct);
-		V.Field(TEXT("FieldRecoveryPct"), P.FieldRecoveryPct);
-		V.Field(TEXT("FieldRecoveryGold"), P.FieldRecoveryGold);
 		V.Field(TEXT("MilitiaReductionPerMortal"), P.MilitiaReductionPerMortal);
 		V.Field(TEXT("MilitiaReductionMax"), P.MilitiaReductionMax);
 		V.Field(TEXT("MonsterRecoverPercent"), P.MonsterRecoverPercent);
@@ -453,18 +450,6 @@ namespace
 		V.Field(TEXT("DetailYears"), P.DetailYears);
 	}
 
-	void Visit(FDivinityFlowParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("GodReasonToCap"), P.GodReasonToCap);
-		V.Field(TEXT("GodRegenPct"), P.GodRegenPct);
-		V.Field(TEXT("GodOfferingPerBeliever"), P.GodOfferingPerBeliever);
-		V.Field(TEXT("PrayCondense"), P.PrayCondense);
-		V.Field(TEXT("ServeCondense"), P.ServeCondense);
-		V.Field(TEXT("CultivateCondense"), P.CultivateCondense);
-		V.Field(TEXT("CondenseCost"), P.CondenseCost);
-		V.Field(TEXT("GazeGiftPerYear"), P.GazeGiftPerYear);
-	}
-
 	void Visit(FRevenueParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TaxLight"), P.TaxLight);
@@ -496,6 +481,33 @@ namespace
 		V.Field(TEXT("DockPayResentment"), P.DockPayResentment);
 		V.Field(TEXT("RecoverResentment"), P.RecoverResentment);
 		V.Field(TEXT("GraftContempt"), P.GraftContempt);
+	}
+
+	void Visit(FDisasterParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("FloodPillageChance"), P.FloodPillageChance);
+		V.Field(TEXT("FloodFoodKeep"), P.FloodFoodKeep);
+		V.Field(TEXT("FertileYears"), P.FertileYears);
+		V.Field(TEXT("FertileFood"), P.FertileFood);
+		V.Field(TEXT("DroughtFood"), P.DroughtFood);
+		V.Field(TEXT("PlagueCapLight"), P.PlagueCapLight);
+		V.Field(TEXT("PlagueCapHeavy"), P.PlagueCapHeavy);
+		V.Field(TEXT("InfectedCap"), P.InfectedCap);
+		V.Field(TEXT("PlagueDeathChance"), P.PlagueDeathChance);
+		V.Field(TEXT("ElderAge"), P.ElderAge);
+		V.Field(TEXT("PlagueTerror"), P.PlagueTerror);
+		V.Field(TEXT("ImmuneTurns"), P.ImmuneTurns);
+		V.Field(TEXT("RouteSpread"), P.RouteSpread);
+		V.Field(TEXT("RouteSpreadHeavy"), P.RouteSpreadHeavy);
+		V.Field(TEXT("TravelerInfect"), P.TravelerInfect);
+		V.Field(TEXT("TravelerSpread"), P.TravelerSpread);
+		V.Field(TEXT("BattleSpread"), P.BattleSpread);
+		V.Field(TEXT("WardCapShare"), P.WardCapShare);
+		V.Field(TEXT("QuarantineAnger"), P.QuarantineAnger);
+		V.Field(TEXT("ReliefRepairGold"), P.ReliefRepairGold);
+		V.Field(TEXT("ReliefFoodGold"), P.ReliefFoodGold);
+		V.Field(TEXT("ReliefDroughtGold"), P.ReliefDroughtGold);
+		V.Field(TEXT("ReliefReserve"), P.ReliefReserve);
 	}
 
 	void Visit(FFactionParams& P, FXWParamVisitor& V)
@@ -917,6 +929,8 @@ namespace
 		V.Field(TEXT("ScoutWanderRadius"), P.ScoutWanderRadius);
 		V.Field(TEXT("HorseRadius"), P.HorseRadius);
 		V.Field(TEXT("MotherSpecies"), P.MotherSpecies);
+		V.Field(TEXT("FusionTurns"), P.FusionTurns);
+		V.Field(TEXT("FusionMinDivinity"), P.FusionMinDivinity);
 	}
 
 	template <typename T>
@@ -983,7 +997,7 @@ namespace
 			MakeEntry<FMemorialParams>(TEXT("Memorials")),
 			MakeEntry<FFactionParams>(TEXT("Factions")),
 			MakeEntry<FRevenueParams>(TEXT("Revenue")),
-			MakeEntry<FDivinityFlowParams>(TEXT("DivinityFlow")),
+			MakeEntry<FDisasterParams>(TEXT("Disaster")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FDocumentParams>(TEXT("Documents")),
@@ -1178,7 +1192,7 @@ XW_DEFINE_PARAMS(FEdictParams)
 XW_DEFINE_PARAMS(FMemorialParams)
 XW_DEFINE_PARAMS(FFactionParams)
 XW_DEFINE_PARAMS(FRevenueParams)
-XW_DEFINE_PARAMS(FDivinityFlowParams)
+XW_DEFINE_PARAMS(FDisasterParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FDocumentParams)

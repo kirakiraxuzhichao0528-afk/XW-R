@@ -685,3 +685,26 @@ Memo.Marriage.Said,{Speaker}请示：想与{Target}成婚，求王成全。
 Memo.Marriage.Inner.True,我是真心的。
 Memo.AllWell.Said,{Speaker}禀报：一切如常。
 Memo.AllWell.EditorInner,这事牵扯到我，还是一切如常的好。
+Command.CityQuarantined,这座城闭着，不能出城、不能开商路
+Command.EdictAlreadyQuarantined,这座城已经闭了
+Command.EdictNotQuarantined,这座城没有闭
+Memo.Disaster.Said,{Speaker}禀报：{City}遭了{Disaster}，{Loss}
+Memo.Disaster.Said.Concealed,{Speaker}禀报：{City}遭了点{Disaster}，损失不大。
+Memo.Disaster.Inner.True,这回是真伤了元气。
+Memo.Disaster.Inner.Concealed,其实损失不小，说重了怕王怪我没防住。
+Memo.Disaster.Kind.Flood,洪水
+Memo.Disaster.Kind.Drought,旱灾
+Memo.Disaster.Kind.Plague,瘟疫
+Memo.Disaster.Kind.PlagueHeavy,大瘟疫
+Memo.Disaster.Loss.Flood,河边的田冲毁了不少，仓里的粮也泡了一半。
+Memo.Disaster.Loss.Drought,地里干得裂了口，这几季收成要少。
+Memo.Disaster.Loss.Plague,城里病倒了一片，人心惶惶。
+Memo.Disaster.Loss.PlagueHeavy,城里病倒了一大片，老人孩子死了好些。
+Memo.ReliefRequest.Said,{Speaker}请示：{City}遭了{Disaster}，{Ask}
+Memo.ReliefRequest.Inner.True,不赶紧救，城里的人撑不下去。
+Memo.ReliefRequest.Ask.Subsidize,求王从国库拨 {Gold} 金赈济。
+Memo.ReliefRequest.Ask.Remission,求王准这两年少交一些。
+Memo.DisasterOmen.Said,{Speaker}禀报：{City}降下{Disaster}，这是上天示警。
+Memo.DisasterOmen.Inner.True,{Belief}
+Memo.DisasterOmen.Believe,王失了德，天才降下这灾。
+Memo.DisasterOmen.Doubt,天灾年年有，说是天意，不过是劝王收敛些。

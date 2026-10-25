@@ -61,3 +61,8 @@ ChronicleText.OracleBacklash,第 {Turn} 回合，{Subject}对「{Civ}」降下�
 ChronicleText.Preached.Neg1,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」的传教被打断（{Id}）。
 ChronicleText.Preached.0,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」传教，没能转过一个人。
 ChronicleText.Preached,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」传教，转过来 {Count} 人。
+ChronicleText.Disaster,第 {Turn} 回合，「{Civ}」的城「{Subject}」遭了天灾。
+ChronicleText.Disaster.0,第 {Turn} 回合，「{Civ}」的城「{Subject}」发了洪水。
+ChronicleText.Disaster.1,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了旱灾。
+ChronicleText.Disaster.2,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了瘟疫。
+ChronicleText.Disaster.3,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了大瘟疫。

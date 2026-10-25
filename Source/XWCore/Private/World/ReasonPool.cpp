@@ -166,16 +166,8 @@ void RollReasonTraits(FPerson& Person, FRandomStream& Stream,
 	Person.BoundReason = 0.0f;
 }
 
-void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason)
+void ReturnAllReason(FPerson& Person, FReasonPool& Pool)
 {
-	if (ToGodReason)   // 有主信的神：理性全额进那位神（第一版落地 L5a-1）；舍入差额退回池子
-	{
-		Pool.MoveIntoField(*ToGodReason, Person.ReasonCapacity);
-		Person.ReasonCapacity = 0.0f;
-		Person.BoundReason = 0.0f;
-		return;
-	}
-
 	// ⭐⭐ 2026-09-19：他从犹格那里占用的全部理性**就是他的盒子**。
 	//
 	//   ⚠️⚠️ 这里原先归还的是 `CurrentReason + BoundReason` ——

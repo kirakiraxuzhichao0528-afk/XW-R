@@ -125,7 +125,6 @@ Buildings.Smithy.Name,鍛冶屋
 Buildings.Grove.Name,長老の樹
 Buildings.ClassicalWalls.Name,高壁
 Buildings.GrandTemple.Name,大聖堂
-Buildings.ForestRetreat.Name,森の隠れ庵
 Buildings.SageAcademy.Name,賢者の学会
 Buildings.KnightsHall.Name,騎士団の駐屯地
 Buildings.Forgeworks.Name,大鍛冶炉
@@ -909,7 +908,7 @@ ModifierEffects.TilePurchasePct.Name,タイル購入に必要な金貨
 ModifierEffects.WallReduction.Name,城壁による被害軽減（ポイント）
 ModifierEffects.WallReductionBonus.Name,城壁の被害軽減ボーナス（ポイント）
 ModifierEffects.EngagedRecovery.Name,交戦中の都市の回復上限
-ModifierEffects.DivinityRecovery.Name,神性の補充（毎ターン上限の何パーセント）
+ModifierEffects.DivinityRecovery.Name,神性の補充（毎ターン）
 ModifierEffects.TradeRouteCapacity.Name,交易路の容量
 ModifierEffects.TradeRouteGold.Name,交易路ごとの金貨
 ModifierEffects.TradeRoutePct.Name,交易路の収入
@@ -932,7 +931,7 @@ ModifierEffects.OwnGodPassivePct.Name,自国の神の受動的な伝播
 ModifierEffects.PreachKeepProgress.Name,伝道が中断されても進度を失わない
 ModifierEffects.Movement.Name,移動力
 ModifierEffects.FirstBattleDamagePct.Name,初戦の与ダメージ
-ModifierEffects.DivinityCondense.Name,凝集（毎ターン神性上限 +）
+ModifierEffects.DivinityRegen.Name,毎ターンの神性回復
 ModifierEffects.ExperiencePct.Name,経歴の増加
 ModifierEffects.PersonVision.Name,人の視界半径
 ModifierEffects.PromotionFaith.Name,自国の誰かが昇格したときの各都市の信仰
@@ -1257,3 +1256,11 @@ RelationKinds.PlotExposed.Name,陰謀の露見
 Edicts.GrantSecretMemorial.Name,密折の特許
 RelationKinds.Eyes.Name,耳目
 RelationCounters.FlatteryPaid.Name,王が甘言を賞するのを見た
+Disasters.Flood.Name,洪水
+Disasters.Drought.Name,干ばつ
+Disasters.Plague.Name,疫病
+Edicts.Quarantine.Name,都市封鎖
+Edicts.Reopen.Name,封鎖解除
+ModifierEffects.DivinityCapPct.Name,神性の上限
+ModifierEffects.PlagueWard.Name,防疫（疫病による神性上限の低下が半分、死者が出ない）
+Buildings.Infirmary.Name,施療院

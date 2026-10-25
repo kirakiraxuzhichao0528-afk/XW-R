@@ -25,7 +25,8 @@ const TCHAR* GetBarrierLiftReasonId(EBarrierLiftReason Reason)
 	switch (Reason)
 	{
 	case EBarrierLiftReason::None:          return TEXT("None");
-	case EBarrierLiftReason::FirstQuasiGod: return TEXT("FirstQuasiGod");
+	case EBarrierLiftReason::FirstElderGod: return TEXT("FirstElderGod");
+	case EBarrierLiftReason::FallbackEra:   return TEXT("FallbackEra");
 	default:                                return TEXT("Unknown");
 	}
 }
@@ -35,7 +36,8 @@ const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason)
 	switch (Reason)
 	{
 	case EBarrierLiftReason::None:          return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.None"));
-	case EBarrierLiftReason::FirstQuasiGod: return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.FirstQuasiGod"));
+	case EBarrierLiftReason::FirstElderGod: return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.FirstElderGod"));
+	case EBarrierLiftReason::FallbackEra:   return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.FallbackEra"));
 	default:                                return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.Default"));
 	}
 }
@@ -299,12 +301,34 @@ bool TickBarrier(FXWWorld& World)
 
 	EBarrierLiftReason Reason = EBarrierLiftReason::None;
 
-	// 首位准神诞生才撤，没有兜底（第一版落地 L5a-10，用户定）：古神约到蒸汽时代才出现，有了它分化出的特质才能晋升准神、进众神时代。
-	// 第一版只到古典，准神不开放，所以屏障一直立着
-	World.GetEntities().ForEachPerson([&Reason](FPersonHandle, const FPerson& Person)
+	// --- ⭐⭐ 主触发：首位古神诞生 ---
+	//
+	//   用户给的理由：这时地面有能力抗衡外神了 ——
+	//   ⭐ **犹格 + 古神 + 即将到来的准神**。
+	World.GetGods().ForEachGod(
+		[&Reason](FGodHandle, const FGod& God)
+		{
+			if (Reason != EBarrierLiftReason::None) { return; }
+
+			// ⚠️ 犹格本来就是古神 —— ⭐ 它不算数，
+			//    否则屏障第一回合就撤了，而且不会有人发现是这个原因。
+			if (God.bIsPlayerGod) { return; }
+
+			if (God.State == EGodState::Elder)
+			{
+				Reason = EBarrierLiftReason::FirstElderGod;
+			}
+		});
+
+	// --- ⏳ 兜底：全球最高时代到了 ---
+	//
+	//   ⚠️⚠️ 没有这一条的话，一局里要是没人被养到古神，
+	//      **屏障永不撤、外神永远进不来** —— ⭐ 局面卡死且不报错。
+	if (Reason == EBarrierLiftReason::None
+		&& XWEra::GetCurrentRow(World).bBarrierFalls)   // 时代表（重做落地 3a，用户定蒸汽）
 	{
-		if (Reason == EBarrierLiftReason::None && !Person.IsMonster() && Person.Rank >= ESequenceRank::QuasiGod) { Reason = EBarrierLiftReason::FirstQuasiGod; }
-	});
+		Reason = EBarrierLiftReason::FallbackEra;
+	}
 
 	if (Reason == EBarrierLiftReason::None) { return false; }
 
@@ -637,7 +661,9 @@ EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 			return EExpulsionResult::WrongPresence;
 		}
 
-		// 犹格之力（整局九次）2026-10-25 删了（Q-043：犹格不再直接动手）；驱逐降临以后怎么走以后和外神降临一起重做
+		// ⚠️⚠️ **整局九次**（用户定）—— ⭐ 而且这本账不只驱逐在用
+		if (!World.YogPower.CanSpend()) { return EExpulsionResult::NoYogPower; }
+		++World.YogPower.Used;
 
 		// ⭐⭐ 推回场外 —— ⚠️⚠️ **它会回来**（2026-09-05 用户定）。
 		//    这不是驱逐失败，是这个机制的形状：
@@ -666,7 +692,7 @@ EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 	}
 
 	// ⚠️⚠️ **没有「杀死一位神」这个手段** —— ⭐ 驱逐赶得走它，但赶不掉它。
-	//    ⏳ 神会死，但会是另一套设计。🔗 已关的挂起
+	//    ⏳ 神会死，但会是另一套设计。🔗 Q-045
 
 	case EExpulsion::Intercept:
 	{

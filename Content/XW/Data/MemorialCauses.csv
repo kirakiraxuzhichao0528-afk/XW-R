@@ -30,3 +30,6 @@ FactionPetition,Petition,Yes,4,40,Admin,Petition,No
 TaxReport,Report,No,0,30,Admin,Routine,Yes
 RemissionRequest,Request,No,8,10,Admin,Routine,No
 BuildPlan,Proposal,No,8,0,Admin,Routine,No
+Disaster,Report,No,0,30,Admin,Routine,Yes
+ReliefRequest,Request,No,8,0,Admin,Routine,No
+DisasterOmen,Report,No,0,0,Divine,Divine,Yes

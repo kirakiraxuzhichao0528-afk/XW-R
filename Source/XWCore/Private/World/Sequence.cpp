@@ -19,7 +19,6 @@
 #include "World/PathwayTraining.h"
 #include "World/DivinityFlow.h"
 #include "World/Items.h"
-#include "World/Holdings.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/AppeasementKinds.h"
@@ -336,71 +335,6 @@ void TickServe(FXWWorld& World)
 				if (P && P->MainGod.IsSet()) { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(P->MainGod), SeqServedCounter); }
 			}
 		}
-	}
-}
-
-namespace
-{
-	/** 这个人在哪种岗位上：圣堂区的专家（侍奉）、带「修行」标签的楼所在区域的专家（大圣堂、林中隐所）；两样都占取高 */
-	float GetPostCondense(const FXWWorld& World, FPersonHandle Person)
-	{
-		const FCityHandle City = World.GetCities().GetCityOf(Person);
-		if (!City.IsSet()) { return 0.0f; }
-		const FDivinityFlowParams& P = XWDivinityFlow::GetParams();
-		static const FName Cultivate(TEXT("Cultivate"));
-		TArray<FDistrictHandle> Districts;
-		World.GetDistricts().GetDistrictsOf(City, Districts);
-		float Best = 0.0f;
-		for (FDistrictHandle DH : Districts)
-		{
-			const FDistrict* D = World.GetDistricts().Find(DH);
-			if (!D || !D->Specialists.Contains(Person)) { continue; }
-			if (D->Type == EDistrictType::HolySite) { Best = FMath::Max(Best, P.ServeCondense); }
-			for (const FDistrictBuilding& B : D->Buildings)
-			{
-				const FBuildingDef* Def = XWBuilding::Find(B.Id);
-				if (Def && Def->Tags.Contains(Cultivate)) { Best = FMath::Max(Best, P.CultivateCondense); }
-			}
-		}
-		return Best;
-	}
-}
-
-float GetCondenseRate(const FXWWorld& World, FPersonHandle Handle)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Handle);
-	if (!P || P->IsMonster()) { return 0.0f; }
-	const FDivinityFlowParams& Params = XWDivinityFlow::GetParams();
-	const float Pray = P->MainGod.IsSet() ? Params.PrayCondense : 0.0f;   // 有主信的神：祈祷
-	return FMath::Max(0.0f, Pray + GetPostCondense(World, Handle) + XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondense"), 0.0f));
-}
-
-void TickCondense(FXWWorld& World)
-{
-	const float Cost = FMath::Max(0.0f, XWDivinityFlow::GetParams().CondenseCost);
-	TArray<FPersonHandle> People;
-	World.GetEntities().ForEachPerson([&People](FPersonHandle H, const FPerson& P) { if (!P.IsMonster() && P.Civilization.IsSet()) { People.Add(H); } });
-	for (FPersonHandle H : People)   // 注册表序：确定
-	{
-		FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P) { continue; }
-		const float Room = P->GetCondenseLimit() - P->DivinityCap;
-		if (Room <= 0.0f) { continue; }
-		float Gain = FMath::Min(Room, GetCondenseRate(World, H));
-		if (Gain <= 0.0f) { continue; }
-		const FCityHandle Home = World.GetCities().GetCityOf(H).IsSet() ? World.GetCities().GetCityOf(H) : P->FromCity;
-		const FCity* HomeCity = World.GetCities().Find(Home);
-		if (!HomeCity || HomeCity->Civilization != P->Civilization) { continue; }   // 没有本国的城付不了
-		const FHolder Purse = XWHoldings::OfCity(World, Home);
-		if (Cost > 0.0f)
-		{
-			const float Stock = FMath::Max(0.0f, XWHoldings::Get(World, Purse, EYieldType::Divinity));
-			Gain = FMath::Min(Gain, Stock / Cost);
-			if (Gain <= 0.0f) { continue; }
-			XWHoldings::Spend(World, Purse, EYieldType::Divinity, Gain * Cost, TEXT("Condense"));
-		}
-		P = World.GetEntities().FindPerson(H);
-		P->DivinityCap += Gain;
 	}
 }
 

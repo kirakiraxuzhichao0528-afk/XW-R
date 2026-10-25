@@ -128,7 +128,6 @@ Buildings.Smithy.Name,铁匠铺
 Buildings.Grove.Name,长老之树
 Buildings.ClassicalWalls.Name,高墙
 Buildings.GrandTemple.Name,大圣堂
-Buildings.ForestRetreat.Name,林中隐所
 Buildings.SageAcademy.Name,贤者学会
 Buildings.KnightsHall.Name,骑士团驻地
 Buildings.Forgeworks.Name,大锻炉
@@ -961,7 +960,7 @@ ModifierEffects.TilePurchasePct.Name,买地所需金币
 ModifierEffects.WallReduction.Name,城墙减伤（百分点）
 ModifierEffects.WallReductionBonus.Name,城墙减伤加成（百分点）
 ModifierEffects.EngagedRecovery.Name,交战期间城的恢复上限
-ModifierEffects.DivinityRecovery.Name,神性回补（每回合回上限的百分之几）
+ModifierEffects.DivinityRecovery.Name,神性回补（每回合）
 ModifierEffects.TradeRouteCapacity.Name,商路容量
 ModifierEffects.TradeRouteGold.Name,每条商路金币
 ModifierEffects.TradeRoutePct.Name,商路收入
@@ -984,7 +983,7 @@ ModifierEffects.OwnGodPassivePct.Name,本国神的被动传播
 ModifierEffects.PreachKeepProgress.Name,传教被打断不清零
 ModifierEffects.Movement.Name,移动力
 ModifierEffects.FirstBattleDamagePct.Name,第一场战斗造成伤害
-ModifierEffects.DivinityCondense.Name,凝聚（每回合神性上限 +）
+ModifierEffects.DivinityRegen.Name,每回合回复神性
 ModifierEffects.ExperiencePct.Name,经历增长
 ModifierEffects.PersonVision.Name,人的视野半径
 ModifierEffects.PromotionFaith.Name,本国有人晋升时每座城的信仰
@@ -1309,3 +1308,11 @@ RelationKinds.PlotExposed.Name,阴谋败露
 Edicts.GrantSecretMemorial.Name,特许密折
 RelationKinds.Eyes.Name,耳目
 RelationCounters.FlatteryPaid.Name,见王赏好话
+Disasters.Flood.Name,洪水
+Disasters.Drought.Name,旱灾
+Disasters.Plague.Name,瘟疫
+Edicts.Quarantine.Name,闭城
+Edicts.Reopen.Name,开城
+ModifierEffects.DivinityCapPct.Name,神性上限
+ModifierEffects.PlagueWard.Name,防疫（瘟疫让神性上限掉得少一半、不死人）
+Buildings.Infirmary.Name,医馆

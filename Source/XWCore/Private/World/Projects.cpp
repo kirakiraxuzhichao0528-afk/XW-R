@@ -315,7 +315,12 @@ void TickProjects(FXWWorld& World)
 			{
 				// 换得回多少：神性从本文明的神身上扣（与神性收入同一条规则），神散空了就换不到
 				float Gain = Def->GainAmount;
-				// 换来的神性直接来自阿撒托斯，不扣神（第一版落地 L5a-2，同城的神性产出）
+				FGod* God = nullptr;
+				if (Def->GainYield == EYieldType::Divinity)
+				{
+					God = World.GetGods().Find(World.FindGodOf(City->Civilization));
+					Gain = God ? FMath::Min(Gain, God->Divinity) : 0.0f;
+				}
 				if (Gain <= 0.0f || Def->GainAmount <= 0.0f) { continue; }
 
 				// 按实际换到的比例付；国库不够这一回合就不换
@@ -323,6 +328,7 @@ void TickProjects(FXWWorld& World)
 				if (Stock < Cost) { continue; }
 
 				XWHoldings::Spend(World, Treasury, Def->CostYield, Cost, TEXT("Project"));
+				if (God) { God->Divinity -= Gain; }
 				XWHoldings::Earn(World, Treasury, Def->GainYield, Gain, TEXT("Project"));
 			}
 			else

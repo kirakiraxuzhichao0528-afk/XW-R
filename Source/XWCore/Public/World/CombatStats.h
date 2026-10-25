@@ -79,7 +79,7 @@ struct FCombatStats
 	float Troops = 0.0f;
 
 	/**
-	 * ⭐⭐ 血上限 —— ⚠️ **就是神性上限**（`FPerson::GetDivinityCeiling`，第一版落地 L5a-3 起是凝聚出来的上限）。
+	 * ⭐⭐ 血上限 —— ⚠️ **就是神性上限**（`GetDivinityCeilingForRank`）。
 	 *
 	 * ⭐ 映射说兵力 = 神性，那么血上限当然等于神性能装到多少 ——
 	 *    ⚠️ 于是 旧 H-52 把兵力真的换成神性时，**量级已经对好，不用再标定**。
@@ -291,13 +291,6 @@ struct FCombatParams
 
 	/** 城在交战期间，城里的人每回合合计最多回多少神性（= 远古密修所的速率；先给承受守军，d3-c） */
 	float CityEngagedRecovery;
-
-	/** 征兵（第一版落地 L5a-5，用户定按比例、不花国库）：每座本国的城每回合至少回神性上限的这么多百分点（建筑的「神性回补」高的用建筑的） */
-	float RecoveryBasePct;
-	/** 野外征兵：不在城里、这回合没交手的人每回合回上限的这么多百分点（不限本国领土） */
-	float FieldRecoveryPct;
-	/** 野外征兵：每回合固定花多少金币（从他出发的城的库，首都 = 国库） */
-	float FieldRecoveryGold;
 
 	/** 民兵首领（城里没有非凡者时凡人推出来守城的那一个）：城里每多一个成年凡人，受到的伤害减几个百分点；最多减多少（第一版落地 L2a-3，占位） */
 	float MilitiaReductionPerMortal;

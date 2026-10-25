@@ -131,7 +131,6 @@ FPersonHandle FEntityRegistry::AddPerson(FCivilizationHandle CivilizationHandle,
 	}
 
 	Person.Civilization = CivilizationHandle;
-	if (!Person.IsMonster() && Person.DivinityCap <= 0.0f) { Person.DivinityCap = Person.BoundReason; }   // 出生的神性上限 = 出生时的神性（L5a-3）
 
 	const FPersonHandle Handle = People.Add(MoveTemp(Person));
 	Civilization->People.Add(Handle);

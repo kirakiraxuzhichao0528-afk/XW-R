@@ -53,6 +53,53 @@ class FXWWorld;
  */
 
 /**
+ * ⭐⭐ 犹格之力 —— **一本总账**（2026-09-05 用户定：整局最多九次）。
+ *
+ * > 用户原话：「直接使用尤格的力量**不仅可以作用于驱逐，还有其他方式**，
+ * >   先占位吧，**九次最多**。」
+ *
+ * ⚠️⚠️ 所以它**不叫"驱逐次数"**。
+ *    ⭐ 叫驱逐次数的话，以后加第二种用途要么改名、要么另开一本账 ——
+ *       而两本账一开，「整局只有九次」这条设计就**悄悄失效**了，
+ *       ⚠️ 并且不会有任何东西报错。
+ */
+struct FYogPower
+{
+	/** 已经动用了几次 */
+	int32 Used = 0;
+
+	/** ⭐ 整局上限（用户定：9） */
+	int32 MaxUses = 9;
+
+	int32 Remaining() const { return FMath::Max(0, MaxUses - Used); }
+	bool CanSpend() const { return Remaining() > 0; }
+
+	void Reset() { Used = 0; }
+
+	friend FArchive& operator<<(FArchive& Ar, FYogPower& Power)
+	{
+		Ar << Power.Used;
+		Ar << Power.MaxUses;
+		return Ar;
+	}
+};
+
+/**
+ * ⭐ 犹格之力**用在了什么上**。
+ *
+ * ⏳ 现在只有一种 —— ⚠️ 但枚举先立起来，⭐ 是为了第二种用途出现时
+ *    加的是一个枚举值，而不是另一本账。
+ */
+enum class EYogPowerUse : uint8
+{
+	/** ⭐ 驱逐一位落地的外神 —— ⚠️ 它过一段时间会回来 */
+	Banish = 0,
+
+	Num
+};
+
+
+/**
  * ⭐⭐ **犹格的屏障**（M6.6-R，2026-09-05 用户新设定）。
  *
  * > 用户原话：「让尤格索托斯用神力来建立个屏障吧，**把外神阻拦在天空**，
@@ -123,8 +170,11 @@ enum class EBarrierLiftReason : uint8
 	/** 还没撤 */
 	None = 0,
 
-	/** 首位准神诞生（第一版落地 L5a-10，用户定；没有兜底） */
-	FirstQuasiGod,
+	/** ⭐⭐ 首位古神诞生 —— 地面扛得住了（主触发） */
+	FirstElderGod,
+
+	/** ⏳ 兜底时代到了 —— ⚠️ 走到这条说明没人养出古神 */
+	FallbackEra,
 
 	Num
 };
@@ -305,7 +355,7 @@ using FNegotiationJudge = TFunction<FNegotiationOutcome(FGodHandle, FXWWorld&)>;
 /**
  * ⭐ 动手方式 —— ⚠️ 它们**不是并列的**，是随实力解锁的两档。
  *
- * ⚠️⚠️ **没有「杀死一位神」这一档** —— ⏳ 神会死，但会是另一套设计。🔗 已关的挂起
+ * ⚠️⚠️ **没有「杀死一位神」这一档** —— ⏳ 神会死，但会是另一套设计。🔗 Q-045
  */
 enum class EExpulsion : uint8
 {
@@ -332,6 +382,9 @@ enum class EExpulsionResult : uint8
 
 	/** ⚠️ 实力不够 —— ⭐ 准神数量没到门槛 */
 	NotUnlocked,
+
+	/** ⚠️ 犹格之力用完了（整局九次） */
+	NoYogPower,
 
 	/** ⚠️ 它现在不在能被这么处置的位置上（比如对场外的神用"消灭"） */
 	WrongPresence,

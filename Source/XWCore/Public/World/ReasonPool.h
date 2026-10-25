@@ -175,7 +175,7 @@ struct FReasonTraitParams
 	//   ⚠️⚠️ **当年那几次抬档的算术已作废** —— ⭐ 它算的是
 	//      「承载 N 神性要 N×1.25 理性」那一套，⚠️ 而 2026-09-19 语义反转后
 	//      理性是盒子、不再被烧，门槛也换成了神性阶梯。
-	//      ⏳ 这两个数**没有按新尺子重新标定过**。🔗 已关的挂起。
+	//      ⏳ 这两个数**没有按新尺子重新标定过**。🔗 Q-036。
 	float MaxCapacity = 90.0f;   // ⏳ M8.4-6 回调：500 → 90（⭐ 见下）
 
 	/**
@@ -196,7 +196,7 @@ struct FReasonTraitParams
 	 *
 	 *   ⚠️⚠️ 当年的卡点是**恢复速度**而不是容量：⭐ 理性要先流过这个人，
 	 *      而流量由恢复速度决定 —— 容量再大也没用。
-	 *      ⚠️ **那套算术已作废**（理性不再被烧、门槛换成神性阶梯）。🔗 已关的挂起。
+	 *      ⚠️ **那套算术已作废**（理性不再被烧、门槛换成神性阶梯）。🔗 Q-036。
 	 * ⚠️ 比例是**相对容量**的，⭐ 所以高天赋者仍然快得多，稀缺没被调没。
 	 */
 	float MinRecoveryRatio = 0.15f;
@@ -245,5 +245,5 @@ namespace XWReason
 	 * ⚠️ 必须在把人从注册表里移除**之前**调用，否则那份理性就永远丢了，
 	 *    守恒会悄悄破掉。
 	 */
-	XWCORE_API void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason = nullptr);   // ToGodReason：有主信的神时交给那位神的理性（第一版落地 L5a-1），空 = 回池
+	XWCORE_API void ReturnAllReason(FPerson& Person, FReasonPool& Pool);
 }

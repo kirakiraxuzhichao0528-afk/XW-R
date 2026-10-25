@@ -1,0 +1,7 @@
+﻿# 灾害（第一版落地 L7c，2026-10-25 用户定；卡 DevDocs/2-Systems/WORLD/灾害.md）。一种一行；名字在文字表 Data.csv，键 Disasters.<Id>.Name。哪些城会遇到（临河、旱地、人口）、受损怎么算写在代码（World/Disasters），受损的数在 Params.csv 的 Disaster 段
+# Chance：每回合几率（0 ~ 1，回合 ② 全体结算每座城掷一次）；RouteChance：每条进出这座城的商路再加多少（瘟疫）；MinPopulation：人口至少多少才会遇到
+# MinTurns / MaxTurns：持续几回合（掷中间一个；0 = 当回合就过去）；HeavyShare：爆发时是重的那一档的几率（只有瘟疫分轻重）；Omen / HeavyOmen：凶兆，本国王的名分降多少（轻 · 重；同一年同一种只算一次）
+Id,Chance,RouteChance,MinPopulation,MinTurns,MaxTurns,HeavyShare,Omen,HeavyOmen
+Flood,0.01,0,0,0,0,0,2,2
+Drought,0.01,0,0,4,8,0,2,2
+Plague,0.005,0.003,6,6,6,0.25,2,5

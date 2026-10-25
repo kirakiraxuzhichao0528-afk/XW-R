@@ -85,7 +85,7 @@ TrialRewardPct,Civ,Percent
 RitualRewardPct,Civ,Percent
 Movement,Person,Flat
 FirstBattleDamagePct,Person,Percent
-DivinityCondense,Person,Flat
+DivinityRegen,Person,Flat
 ExperiencePct,Person,Percent
 PersonVision,Person,Flat
 LoyaltyTarget,Person,Flat
@@ -106,3 +106,5 @@ SchemeSlots,Civ,Flat
 FiefPartition,Civ,Flag
 SalaryPct,Civ,Percent
 GraftPct,Civ,Percent
+DivinityCapPct,Person,Percent
+PlagueWard,City,Flag

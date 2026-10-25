@@ -586,3 +586,6 @@ Boost.Event.MemorialSeenThrough,初めて心の声で偽りの上奏を見抜く
 Boost.Event.DefiedForLove,大切な人のために初めて勅命を拒む者が出る
 Boost.Event.Chronicle.CityHeld,初めて城を守り抜く
 Boost.Event.Chronicle.OracleFulfilled,初めて自国の主神の神託を果たす
+Command.CityQuarantined,この都市は封鎖中で、出られず交易路も開けない
+Command.EdictAlreadyQuarantined,この都市はすでに封鎖している
+Command.EdictNotQuarantined,この都市は封鎖していない

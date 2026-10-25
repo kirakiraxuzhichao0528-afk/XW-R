@@ -23,7 +23,6 @@ Building,Library,Prim/Meshes/Prim_Bld_Library,1,0,30,180,,,卷轴库：低矮石
 Building,Barracks,Prim/Meshes/Prim_Bld_Barracks,1,-6,38,180,,,战士长屋：日耳曼长屋，墙上一排文明色圆盾，门口兵器架（M-8 B-2）
 Building,Smithy,Prim/Meshes/Prim_Bld_Smithy,1,0,20,180,,,铁匠铺：后半单坡棚（压在工棚地基上），棚前露天泥炉、石砧、水槽（M-8 B-2）
 Building,Grove,Prim/Meshes/Prim_Bld_Grove,1,0,0,180,,,古树林：三棵大古树（最高 70 厘米），枝下祈愿布条（M-8 B-2）
-Building,ForestRetreat,Prim/Meshes/Prim_Bld_Grove,1,0,0,180,,,林中隐所：先借长老之树的模型（第一版落地 L5a-9，以后换）
 Building,ElderHall,Prim/Meshes/Prim_Bld_ElderHall,1,0,30,180,,,长老会堂：普韦布洛 kiva 式半地穴圆形会堂，顶上斜出梯子（M-8 B-2）
 Building,KingsTent,Prim/Meshes/Prim_Bld_KingsTent,1,0,30,180,,,王者大帐：斯基泰式毡墙大圆帐，帐顶与门篷文明色（M-8 B-2）
 Building,TideBaths,Prim/Meshes/Prim_Bld_TideBaths,1,38,-28,180,,,潮汐浴场（潮汐，换家宅）：石砌浅水池 + 海蚀拱、贝壳（M-8 B-2）
@@ -96,3 +95,4 @@ State,Pillaged,Prim/Meshes/Prim_State_Pillaged,1,,,,,,被破坏的改良（不�
 State,Building1,Prim/Meshes/Prim_State_Building1,1,,,,,,在建：进度不到 1/3（还没轮到的也是这一档）；标桩拉绳（M-8 B-4）
 State,Building2,Prim/Meshes/Prim_State_Building2,1,,,,,,在建：进度 1/3 ~ 2/3；石地基 + 矮脚手架（M-8 B-4）
 State,Building3,Prim/Meshes/Prim_State_Building3,1,,,,,,在建：进度 2/3 以上；高脚手架 + 罗马踏轮起重机（M-8 B-4）
+Building,Infirmary,Prim/Meshes/Prim_Bld_Granary,0.9,-40,-30,180,,,医馆（L7c）：先借家宅的圆屋占位，美术清单「Building.Infirmary」待出自己的模型

@@ -116,9 +116,6 @@ Combat,GuardDistance,1,护卫：被保护者挨打时，护卫者离他几格以
 Combat,DomainMaxRounds,8,神赐领域展开后最多维持几个交战回合（第 4 步 4e-2b2 用户定）；表里 Duration 更短的照表
 Combat,SiegeIgnorePercent,20,星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（占位）
 Combat,CityEngagedRecovery,20,城在交战期间，城里的人每回合合计最多回多少神性（伤兵池 + 征兵；= 远古密修所的速率，先给承受守军）
-Combat,RecoveryBasePct,10,征兵（第一版落地 L5a-5，用户定：按比例回、不花国库）：每座本国的城每回合至少回神性上限的这么多百分点（建筑的神性回补高的用建筑的）
-Combat,FieldRecoveryPct,5,野外征兵（L5a-6，用户定乙：不限本国领土）：不在城里、这回合没交手的人每回合回上限的这么多百分点
-Combat,FieldRecoveryGold,1,野外征兵：每回合固定花多少金币（从他出发的城的库，首都 = 国库）
 Combat,MilitiaReductionPerMortal,2,民兵首领（城里没有非凡者时凡人推出来守城的那一个）：城里每多一个成年凡人，受到的伤害减几个百分点（L2a-3，占位）
 Combat,MilitiaReductionMax,30,民兵首领受到的伤害最多减几个百分点（占位）
 Combat,MonsterRecoverPercent,20,怪物脱战后每回合原地休整，回血上限的百分之几
@@ -207,6 +204,8 @@ Monster,ScoutSight,3,斥候几格内看见城就回巢报信
 Monster,ScoutWanderRadius,8,斥候在巢穴几格内随机游荡
 Monster,HorseRadius,3,原野巢：平原 / 草原且几格内有马
 Monster,MotherSpecies,Monster.BroodMother,巢母的物种 Id（Monsters.csv）
+Monster,FusionTurns,5,血肉融合体：散落神性在原地放满几回合
+Monster,FusionMinDivinity,50,血肉融合体：那一格至少要有多少散落神性，少了不生
 Faith,GovernorResist,2,城主的抵御：别人传教、被动传播加给他的信仰度除以这个数（原守信的城主 ×2 照搬，5c）
 Faith,PreachMultiplier,1,布道 = 有效智力 × 这个倍率；一次传教给城里每个不信这位神的人加布道 ÷ 抵御 点信仰度（5c；传教方式重做见 Q 挂起，并进 5f）
 Faith,MissionYears,1.5,传教要几年（按一年几回合换成回合、向上取整：一年 4 回合 = 6 回合；期间移动、出手、进入战斗都打断，进度清零；第一版落地 L2a-7 由「3 回合」改成按年写，用户定）
@@ -620,11 +619,26 @@ Revenue,DockPayYears,2,罚俸几年
 Revenue,DockPayResentment,5,罚俸：他怨恨王 +
 Revenue,RecoverResentment,10,追缴：他怨恨王 +
 Revenue,GraftContempt,15,巡查查出贪污：本国人对他轻蔑 +
-DivinityFlow,GodReasonToCap,0.4,神吸收的理性每 1 点让神性上限涨多少（第一版落地 L5a-3，用户定反推：古神约到蒸汽时代才出现）
-DivinityFlow,GodRegenPct,0.005,神每回合自己恢复上限的这个比例（L5a-4）
-DivinityFlow,GodOfferingPerBeliever,0.1,每个主信它的活人每回合给它供奉多少神性（L5a-4）
-DivinityFlow,PrayCondense,0.5,凝聚（L5a-2 用户定甲）：有主信的人（祈祷）每回合神性上限 +
-DivinityFlow,ServeCondense,2,凝聚：在圣堂区当专家（侍奉）每回合 +
-DivinityFlow,CultivateCondense,4,凝聚：在带「修行」标签的楼所在区域当专家（大圣堂、林中隐所）每回合 +（和侍奉取高）
-DivinityFlow,CondenseCost,1,凝聚：上限每涨 1 点从他那座城的库（首都 = 国库）扣多少神性（用户定：凝聚花国库，恢复不花；占位）
-DivinityFlow,GazeGiftPerYear,20,神的恩赐：被注视、注视度到恩赐线的人每年神给他神性上限 +（从神身上扣）
+Disaster,FloodPillageChance,0.5,灾害（第一版落地 L7c，2026-10-25 用户定；几率、持续、凶兆在 Disasters.csv）：洪水泡过的格（临河、泛滥平原），上面的改良各几成被毁（要修）
+Disaster,FloodFoodKeep,0.5,洪水：城的存粮剩几成
+Disaster,FertileYears,2,洪水过后这些格当沃土几年
+Disaster,FertileFood,1,沃土：有人耕的那格食物 +
+Disaster,DroughtFood,1,旱灾：有人耕、食物至少 1 的陆地格食物 −
+Disaster,PlagueCapLight,10,瘟疫（轻）：城里的人神性上限 −%
+Disaster,PlagueCapHeavy,25,瘟疫（重）：城里的人神性上限 −%
+Disaster,InfectedCap,10,在路上染病的人：他自己神性上限 −%（和城里的疫不叠，取重的）
+Disaster,PlagueDeathChance,0.1,重疫：城里凡人中的老人、孩子每人几成死（死因 Plague；有医馆的城不死人）
+Disaster,ElderAge,60,多少岁算老人
+Disaster,PlagueTerror,15,瘟疫爆发：城里的人心境「恐惧」+
+Disaster,ImmuneTurns,8,瘟疫过后这座城几回合不再染上
+Disaster,RouteSpread,0.1,疫城的每条商路：另一头的城每回合几成染上（轻）
+Disaster,RouteSpreadHeavy,0.2,同上（重）
+Disaster,TravelerInfect,0.05,从疫城出发、在地图上的人每回合几成染病
+Disaster,TravelerSpread,0.2,染病的人进了别的城（在城里或站在城中心）：那座城每回合几成染上（轻疫）
+Disaster,BattleSpread,0.05,战斗区域里有染病的人：同区域的人每人每回合几成染上
+Disaster,WardCapShare,0.5,医馆（效果「防疫」）：上限掉的乘它
+Disaster,QuarantineAnger,10,闭城：城里的人心境「愤怒」+
+Disaster,ReliefRepairGold,1,估赈济：洪水毁的改良每件按修理费 × 它折金
+Disaster,ReliefFoodGold,1,估赈济：洪水冲掉的存粮每点折金
+Disaster,ReliefDroughtGold,2,估赈济：旱灾每格每回合缺的粮折金
+Disaster,ReliefReserve,50,规则兜底的王给受灾的分城拨款、减免：国库至少留这么多

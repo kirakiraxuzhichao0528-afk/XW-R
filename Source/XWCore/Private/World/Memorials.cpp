@@ -15,6 +15,8 @@
 #include "World/Holdings.h"
 #include "World/Revenue.h"
 #include "World/CityPlans.h"
+#include "Entity/SequenceTable.h"
+#include "World/Disasters.h"
 #include "World/Chronicle.h"
 #include "World/Documents.h"
 #include "World/Edicts.h"
@@ -449,6 +451,79 @@ namespace
 		}
 	}
 
+	/** 天灾（第一版落地 L7c）：受灾的城主报灾、分城再请赈济或减免；本国最高的祭司（司祭以上）递异象，心里信不信是天意看他向不向着王 */
+	void OnDisaster(FXWWorld& World, FCivilizationHandle Civ, const FWorldEvent& Event)
+	{
+		const FCity* City = World.GetCities().Find(Event.City);
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		if (!City || City->Civilization != Civ) { return; }
+		int32 Level = 0;
+		const EDisasterKind Kind = XWDisasters::KindOfChronicle(Event.Count, Level);
+		const FString KindId = Kind == EDisasterKind::Plague && Level >= 2 ? TEXT("PlagueHeavy") : GetDisasterKindId(Kind);
+		const FString Name = XWText::Str(*(TEXT("Memo.Disaster.Kind.") + KindId));
+		FPersonHandle Governor = GovernorOf(World, Event.City);
+		if (!Alive(World, Governor) || Governor == King) { Governor = Minister(World, Civ); }
+		if (Governor.IsSet())
+		{
+			FDraft D;
+			D.Cause = TEXT("Disaster");
+			D.Author = Governor;
+			D.Subject = Governor;
+			D.Amount = FMath::Max(1.0f, Event.Amount);
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
+			D.Args.Add(RawArg(TEXT("Disaster"), Name));
+			D.Args.Add(RawArg(TEXT("Loss"), XWText::Str(*(TEXT("Memo.Disaster.Loss.") + KindId))));
+			TrySubmit(World, MoveTemp(D));
+		}
+		// 请示：洪水、旱灾请拨赈济金（估的数），瘟疫请减免上交；首都的库就是国库，不请
+		if (!City->bIsCapital && Governor.IsSet() && GovernorOf(World, Event.City) == Governor)
+		{
+			FDraft D;
+			D.Cause = TEXT("ReliefRequest");
+			D.Author = Governor;
+			D.Subject = Governor;
+			D.bNoLie = true;
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
+			D.Args.Add(RawArg(TEXT("Disaster"), Name));
+			const float Relief = FMath::RoundToFloat(Event.Amount);
+			if (Kind != EDisasterKind::Plague && Relief > 0.0f)
+			{
+				D.Amount = Relief;
+				D.Proposal = EdictProposal(TEXT("Subsidize"), FPersonHandle());
+				D.Proposal.Amount = Relief;
+				D.Args.Add(RawArg(TEXT("Ask"), XWText::Fmt(TEXT("Memo.ReliefRequest.Ask.Subsidize"), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Relief)))));
+			}
+			else if (XWRevenue::CanGrantRemission(World, Civ, Event.City))
+			{
+				D.Proposal = EdictProposal(TEXT("Remission"), FPersonHandle());
+				D.Args.Add(RawArg(TEXT("Ask"), XWText::Str(TEXT("Memo.ReliefRequest.Ask.Remission"))));
+			}
+			D.Proposal.TargetCity = Event.City;
+			if (D.Proposal.IsSet() && !HasOpen(World, D.Cause, D.Author, D.Subject)) { TrySubmit(World, MoveTemp(D)); }
+		}
+		// 异象：本国序列最高的祭司（司祭以上，王除外）
+		FPersonHandle Priest;
+		ESequenceRank Best = ESequenceRank::Believer;
+		if (const FCivilization* C = World.GetEntities().FindCivilization(Civ))
+		{
+			for (FPersonHandle H : C->People)   // 名单序：同序列取先入籍的
+			{
+				const FPerson* P = Alive(World, H);
+				if (P && H != King && P->Rank > Best) { Best = P->Rank; Priest = H; }
+			}
+		}
+		if (Priest.IsSet())
+		{
+			FDraft D;
+			D.Cause = TEXT("DisasterOmen");
+			D.Author = Priest;
+			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
+			D.Args.Add(RawArg(TEXT("Disaster"), Name));
+			D.Args.Add(RawArg(TEXT("Belief"), XWText::Str(WillToward(World, Priest, Civ) < 0.0f ? TEXT("Memo.DisasterOmen.Believe") : TEXT("Memo.DisasterOmen.Doubt"))));
+			TrySubmit(World, MoveTemp(D));
+		}
+	}
+
 	// --- 听世界事件 -----------------------------------------------------------------
 
 	void OnEvent(FXWWorld& World, const FWorldEvent& Event)
@@ -644,6 +719,7 @@ namespace
 		case EWorldEventKind::Chronicle:
 		{
 			const EChronicleKind K = (EChronicleKind)Event.ChronicleKind;
+			if (K == EChronicleKind::Disaster) { if (Event.Civ == Civ) { OnDisaster(World, Civ, Event); } break; }   // 天灾（L7c）
 			FDraft D;
 			if (K == EChronicleKind::CityCaptured && Event.OtherCiv == Civ) { D.Cause = TEXT("CityLost"); }
 			else if (K == EChronicleKind::CityDefected && Event.OtherCiv == Civ) { D.Cause = TEXT("CityDefected"); }

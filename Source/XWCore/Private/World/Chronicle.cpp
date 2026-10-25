@@ -24,6 +24,7 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::CityFounded:      return XWText::Ptr(TEXT("Enum.EChronicleKind.CityFounded"));
 	case EChronicleKind::CityCaptured:     return XWText::Ptr(TEXT("Enum.EChronicleKind.CityCaptured"));
 	case EChronicleKind::CityHeld:         return XWText::Ptr(TEXT("Enum.EChronicleKind.CityHeld"));
+	case EChronicleKind::Disaster:         return XWText::Ptr(TEXT("Enum.EChronicleKind.Disaster"));
 	case EChronicleKind::CityRazed:        return XWText::Ptr(TEXT("Enum.EChronicleKind.CityRazed"));
 	case EChronicleKind::CivilizationFell: return XWText::Ptr(TEXT("Enum.EChronicleKind.CivilizationFell"));
 	case EChronicleKind::WarDeclared:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WarDeclared"));
@@ -57,6 +58,7 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::CityFounded: return TEXT("CityFounded");
 	case EChronicleKind::CityCaptured: return TEXT("CityCaptured");
 	case EChronicleKind::CityHeld: return TEXT("CityHeld");
+	case EChronicleKind::Disaster: return TEXT("Disaster");
 	case EChronicleKind::CityRazed: return TEXT("CityRazed");
 	case EChronicleKind::CivilizationFell: return TEXT("CivilizationFell");
 	case EChronicleKind::WarDeclared: return TEXT("WarDeclared");

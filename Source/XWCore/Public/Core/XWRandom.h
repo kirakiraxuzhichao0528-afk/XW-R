@@ -68,6 +68,8 @@ enum class EXWRandom : uint8
 	Errands,
 	/** 星位图抽这一手（第一版落地 L2a-4） */
 	StarDraw,
+	/** 灾害：洪水、旱灾、瘟疫的判定与传（第一版落地 L7c） */
+	Disaster,
 	Num
 };
 

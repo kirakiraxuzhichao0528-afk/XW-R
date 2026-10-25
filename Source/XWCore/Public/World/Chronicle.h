@@ -74,6 +74,7 @@ enum class EChronicleKind : uint8
 	GodGazed,          // 神注视了一个人（重做落地 3c-2a）：Person、God、Civ = 他的文明、对方名 = 神名、Id = 是哪种欲望引来的
 	Defrocked,         // 主教以上改信，掉回司祭（3c-2c）：Person、God = 原受封的神、对方名 = 神名、Count = 原序列
 	CityHeld,          // 守住了城（补完 C3c）：City、Civ = 守方、OtherCiv = 攻方（怪物空着）；Count 1 = 攻方是文明、0 = 怪物或没文明的人
+	Disaster,          // 天灾（第一版落地 L7c）：City、Civ = 城的主人、Tile；Count 0 洪水 · 1 旱灾 · 2 轻疫 · 3 重疫，Amount = 估的赈济金
 
 	Num
 };

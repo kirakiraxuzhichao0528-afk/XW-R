@@ -261,7 +261,7 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 						TEXT("%s (%s) divinity %.2f / ceiling %.2f (step %.0f, capacity %.2f)"),
 						*Person.Name, GetSequenceRankName(Person.Rank),
 						Person.GetHeldDivinity(), Ceiling,
-						GetCondenseCeiling(Person.Rank), Person.ReasonCapacity);
+						GetDivinityCeilingForRank(Person.Rank), Person.ReasonCapacity);
 				}
 			}
 		});

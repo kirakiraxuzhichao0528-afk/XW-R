@@ -1,9 +1,9 @@
-﻿# 序列表（重做落地 3b；骨架 BONE.Sequence，`C1-13`：按序列分档的数只写在这里，每档一行）。2026-10-19 用户定（按新档重写，不从旧 8 档折算）。Rank 填序列的英文 Id；DivinityThreshold 晋升到这一阶要的神性，也是上一阶的持有上限（神的上限另算 9000）；Upkeep 每回合金币维护费；Clamor 打架的响动（响动最后做）；GarrisonWeight 驻军强度（倒戈）；Lifespan 寿命（岁，空 = 不老死；凡人是中值，另按 Aging.MortalVariance 浮动）；Quota 名额（每条途径、全世界、本阶及以上合计，空 = 不限）；Flying 会飞（Yes / No）；PromoteNeed 晋升到这一阶考什么（3c-2c，每阶背后的系统）：Faith 有主信的神 · Serve:回合数 在圣地当专家累计这么多回合（侍奉，不限神）· Gazed 被主信的神注视过（从此绑定这位神）· Wonder 在本途径一座没人绑的构筑神迹所在的城（天使，第 6 步 6c）· 空 = 不另考；ConstructSlots 构筑术式槽几格（凡人没有，主教的神赐槽另算，3c）；OpensEra 世界上有 Era.EntryCount（3）个人升到这一阶就进入的时代（时代 Id；第一版落地 L2d 由时代表 EntryRank 搬来，累计，升过的人死了也算）；Energy 主角在这一阶每回合每一类精力（内政、外交、军事、神事）的底数（第一版落地 L3a-1，用户定；四维、主导功能、劳累另加减，见王的精力与威望卡）；CondenseCeiling 凝聚的天花板（第一版落地 L5a-3，用户定 = 下一阶门槛 × 1.2）：人的神性上限靠凝聚慢慢往上提，最高到这里，同时不超过他的理性容量；DivinityThreshold 从此只管晋升
-Rank,DivinityThreshold,Upkeep,Clamor,GarrisonWeight,Lifespan,Quota,Flying,PromoteNeed,ConstructSlots,OpensEra,Energy,CondenseCeiling
-Mortal,0,0.1,0.05,1,60,,No,,0,,2,120
-Believer,100,0.5,0.05,1.25,200,,No,Faith,1,,3,360
-Priest,300,1.5,0.05,1.5,300,27,No,Serve:10,2,,3,960
-Bishop,800,6,0.5,2,600,9,No,Gazed,2,Classical,4,1800
-Angel,1500,25,1,2.6,2000,3,Yes,Wonder,2,Steam,4,2520
-QuasiGod,2100,60,2,3,,1,Yes,,2,Gods,5,2520
-God,2100,0,4,3,,,Yes,,2,,5,9000
+﻿# 序列表（重做落地 3b；骨架 BONE.Sequence，`C1-13`：按序列分档的数只写在这里，每档一行）。2026-10-19 用户定（按新档重写，不从旧 8 档折算）。Rank 填序列的英文 Id；DivinityThreshold 晋升到这一阶要的神性，也是上一阶的持有上限（神的上限另算 9000）；Upkeep 每回合金币维护费；Clamor 打架的响动（响动最后做）；GarrisonWeight 驻军强度（倒戈）；Lifespan 寿命（岁，空 = 不老死；凡人是中值，另按 Aging.MortalVariance 浮动）；Quota 名额（每条途径、全世界、本阶及以上合计，空 = 不限）；Flying 会飞（Yes / No）；PromoteNeed 晋升到这一阶考什么（3c-2c，每阶背后的系统）：Faith 有主信的神 · Serve:回合数 在圣地当专家累计这么多回合（侍奉，不限神）· Gazed 被主信的神注视过（从此绑定这位神）· Wonder 在本途径一座没人绑的构筑神迹所在的城（天使，第 6 步 6c）· 空 = 不另考；ConstructSlots 构筑术式槽几格（凡人没有，主教的神赐槽另算，3c）；OpensEra 世界上有 Era.EntryCount（3）个人升到这一阶就进入的时代（时代 Id；第一版落地 L2d 由时代表 EntryRank 搬来，累计，升过的人死了也算）；Energy 主角在这一阶每回合每一类精力（内政、外交、军事、神事）的底数（第一版落地 L3a-1，用户定；四维、主导功能、劳累另加减，见王的精力与威望卡）
+Rank,DivinityThreshold,Upkeep,Clamor,GarrisonWeight,Lifespan,Quota,Flying,PromoteNeed,ConstructSlots,OpensEra,Energy
+Mortal,0,0.1,0.05,1,60,,No,,0,,2
+Believer,100,0.5,0.05,1.25,200,,No,Faith,1,,3
+Priest,300,1.5,0.05,1.5,300,27,No,Serve:10,2,,3
+Bishop,800,6,0.5,2,600,9,No,Gazed,2,Classical,4
+Angel,1500,25,1,2.6,2000,3,Yes,Wonder,2,Steam,4
+QuasiGod,2100,60,2,3,,1,Yes,,2,Gods,5
+God,2100,0,4,3,,,Yes,,2,,5

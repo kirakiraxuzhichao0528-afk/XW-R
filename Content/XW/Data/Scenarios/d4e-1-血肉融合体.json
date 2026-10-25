@@ -1,0 +1,138 @@
+{
+ "Name": "d4e-1 血肉融合体：散落神性放满 5 回合、至少 50 才生；血 = 吃掉的量，名字首字换「骸」，那一格散落清零；不到 50 不生；格上有人等空出来；计时存档读回",
+ "Systems": ["LAND.Monsters"],
+ "Civs": 2,
+ "People": [
+  {
+   "Id": "甲",
+   "Civ": 0,
+   "Tile": [
+    30,
+    20
+   ],
+   "Divinity": 60
+  },
+  {
+   "Id": "占",
+   "Civ": 0,
+   "Tile": [
+    20,
+    5
+   ],
+   "Divinity": 60
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Scatter",
+   "Tile": [
+    10,
+    10
+   ],
+   "Amount": 60
+  },
+  {
+   "Do": "Scatter",
+   "Tile": [
+    15,
+    10
+   ],
+   "Amount": 30
+  },
+  {
+   "Do": "Scatter",
+   "Tile": [
+    20,
+    5
+   ],
+   "Amount": 70
+  },
+  {
+   "Do": "EndTurn",
+   "Times": 5
+  },
+  {
+   "Check": "Monster",
+   "Tile": [
+    10,
+    10
+   ],
+   "Is": false
+  },
+  {
+   "Do": "SaveLoad"
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Monster",
+   "Tile": [
+    10,
+    10
+   ],
+   "NamePrefix": "骸",
+   "Blood": 60
+  },
+  {
+   "Check": "Scattered",
+   "Tile": [
+    10,
+    10
+   ],
+   "Is": 0
+  },
+  {
+   "Check": "Monster",
+   "Tile": [
+    15,
+    10
+   ],
+   "Is": false
+  },
+  {
+   "Check": "Scattered",
+   "Tile": [
+    15,
+    10
+   ],
+   "Is": 30
+  },
+  {
+   "Check": "Monster",
+   "Tile": [
+    20,
+    5
+   ],
+   "Is": false
+  },
+  {
+   "Check": "Scattered",
+   "Tile": [
+    20,
+    5
+   ],
+   "Is": 70
+  },
+  {
+   "Do": "Place",
+   "Who": "占",
+   "Tile": [
+    25,
+    5
+   ]
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "Monster",
+   "Tile": [
+    20,
+    5
+   ],
+   "NamePrefix": "骸",
+   "Blood": 70
+  }
+ ]
+}

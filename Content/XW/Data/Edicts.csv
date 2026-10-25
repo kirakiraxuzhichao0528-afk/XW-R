@@ -47,6 +47,8 @@ PrivyGrant,Policy,Quick,Instant,,None,No,0,0,0,0,,,,
 Remission,Policy,Quick,Instant,,City,No,0,0,0,0,,,,
 AdoptPlan,Policy,Quick,Instant,,City,No,0,0,0,0,,,,
 Construct,Policy,Quick,Instant,,City,No,0,0,0,0,,,,
+Quarantine,Policy,Quick,Instant,,City,No,0,0,0,0,,,,
+Reopen,Policy,Quick,Instant,,City,No,0,0,0,0,,,,
 # 还没做的：表里占一行写去向（星位图上已经挂着）
 MarketTrade,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a,
 Alliance,Foreign,Intent,Play,,Civ,Yes,0,0,0,0,,,L7a,

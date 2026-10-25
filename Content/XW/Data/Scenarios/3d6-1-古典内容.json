@@ -48,7 +48,7 @@
   { "Do": "Building", "City": "甲城", "Building": "ClassicalWalls" },
   { "Do": "Building", "City": "甲城", "Building": "KnightsHall" },
   { "Check": "Wall", "City": "甲城", "Value": 0.25 },
-  { "Check": "Effect", "City": "甲城", "Effect": "DivinityRecovery", "Value": 40 },
+  { "Check": "Effect", "City": "甲城", "Effect": "DivinityRecovery", "Value": 60 },
   { "Check": "Effect", "City": "甲城", "Effect": "Craft", "Value": 0 },
 
   { "Do": "District", "City": "甲城", "Type": "Commercial", "Tile": [ 7, 5 ] },

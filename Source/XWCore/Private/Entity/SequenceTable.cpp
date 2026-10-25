@@ -10,7 +10,6 @@ namespace
 	struct FSeqRow
 	{
 		float DivinityThreshold = 0.0f;
-		float CondenseCeiling = 0.0f;   // 凝聚的天花板（第一版落地 L5a-3）
 		float Upkeep = 0.0f;
 		float Clamor = 0.0f;
 		float GarrisonWeight = 1.0f;
@@ -31,7 +30,7 @@ namespace
 	void SeqLoad(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Rank"), TEXT("DivinityThreshold"), TEXT("Upkeep"), TEXT("Clamor"), TEXT("GarrisonWeight"),
-			TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteNeed"), TEXT("ConstructSlots"), TEXT("OpensEra"), TEXT("Energy"), TEXT("CondenseCeiling") };
+			TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteNeed"), TEXT("ConstructSlots"), TEXT("OpensEra"), TEXT("Energy") };
 		FXWCsvTable T;
 		XWData::LoadCsv(SeqFile, Required, T, OutErrors);
 		TArray<FSeqRow> Out;
@@ -45,7 +44,6 @@ namespace
 			FSeqRow R;
 			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetSequenceRankId, Rank, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("DivinityThreshold")), R.DivinityThreshold, OutErrors);
-			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("CondenseCeiling")), R.CondenseCeiling, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Upkeep")), R.Upkeep, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Clamor")), R.Clamor, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("GarrisonWeight")), R.GarrisonWeight, OutErrors);
@@ -110,4 +108,8 @@ int32 GetSequenceQuota(ESequenceRank Rank) { return SeqRow(Rank).Quota; }
 bool IsSequenceQuotaLimited(ESequenceRank Rank) { return GetSequenceQuota(Rank) > 0; }
 float GetDivinityThreshold(ESequenceRank Rank) { return SeqRow(Rank).DivinityThreshold; }
 
-float GetCondenseCeiling(ESequenceRank Rank) { return SeqRow(Rank).CondenseCeiling; }
+float GetDivinityCeilingForRank(ESequenceRank Rank)
+{
+	if (Rank >= ESequenceRank::God) { return GetGodDivinityCeiling(); }   // 神单独一档（旧 H-54）
+	return Rank >= ESequenceRank::QuasiGod ? GetDivinityThreshold(ESequenceRank::QuasiGod) : GetDivinityThreshold((ESequenceRank)((int32)Rank + 1));
+}

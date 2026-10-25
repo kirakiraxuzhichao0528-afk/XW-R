@@ -793,6 +793,38 @@ void TickNests(FXWWorld& World)
 	}
 }
 
+int32 TickFusions(FXWWorld& World)
+{
+	const FMonsterParams& P = World.MonsterParams;
+	const int32 Turn = World.GetCurrentTurn();
+	TArray<int32> Tiles;
+	World.ScatteredSince.GetKeys(Tiles);
+	Tiles.Sort();   // ⚠️ 格序 —— 确定性
+	int32 Made = 0;
+	for (int32 Tile : Tiles)
+	{
+		const float Amount = XWDivinityFlow::GetScatteredAt(World, Tile);
+		if (Amount <= 0.0f) { World.ScatteredSince.Remove(Tile); continue; }
+		if (Amount < P.FusionMinDivinity || Turn - World.ScatteredSince[Tile] < P.FusionTurns) { continue; }
+		if (World.IsCityCenter(Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)
+			|| World.GetOccupancy().GetPeopleAt(Tile).Num() > 0) { continue; }   // 格上有人就等
+
+		const FName Species = PickSpecies(World, GetHabitatAt(World, Tile), /*bScout*/ false, /*MaxTier*/ 2);
+		const FPersonHandle H = Spawn(World, Species, Tile);
+		if (!H.IsSet()) { continue; }
+		const float Eaten = XWDivinityFlow::TakeScatteredAt(World, Tile, Amount);
+		World.ScatteredSince.Remove(Tile);
+		FPerson* Fusion = World.GetEntities().FindPerson(H);
+		const FMonsterDef* Def = Find(Species);
+		Fusion->Name = XWText::Fmt(TEXT("Name.Fusion"), TEXT("Species"), FText::FromString(Def ? Def->Name.RightChop(1) : FString(TEXT("?"))), TEXT("Index"), XWText::Int(H.Index));
+		Fusion->MonsterMaxBlood = Eaten;
+		Fusion->BoundReason = Eaten;
+		UE_LOG(LogTemp, Log, TEXT("[XW] Scattered divinity at tile %d spawned %s (blood %.1f)"), Tile, *Fusion->Name, Eaten);
+		++Made;
+	}
+	return Made;
+}
+
 int32 ResolveDeaths(FXWWorld& World)
 {
 	// 玩家介入 D-2a（原 B-12）起怪物也倒下：神性打空不再当场死，满回合死、被处决、被献祭时才走 `Slay`。

@@ -35,7 +35,7 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 	//
 	//   ⚠️ 不再乘 `IndividualFactor` —— ⭐ 上限是**规则**，不是掷出来的属性；
 	//      个体差异由四维（成长）和实际持有的神性提供，⚠️ 不该再叠一层名字散列。
-	Stats.MaxHealth = Person.GetDivinityCeiling();   // 人读凝聚出来的神性上限（第一版落地 L5a-3），怪物按物种表（d4-a）
+	Stats.MaxHealth = Person.IsMonster() ? Person.MonsterMaxBlood : GetDivinityCeilingForRank(Person.Rank);   // 怪物按物种表（d4-a）
 
 	// --- ⭐⭐ 当前兵力 ---
 	//
