@@ -38,6 +38,10 @@ enum class EEquipResult : uint8
 
 namespace XWEquip
 {
+	/** 天生武器的射程（怪物登记，2026-10-26 拆环：装备不回头调怪物）：不是天生武器的返回 0 */
+	using FNaturalRange = int32 (*)(const FXWWorld& World, FPersonHandle Person);
+	XWCORE_API void SetNaturalRange(FNaturalRange Lookup);
+
 	XWCORE_API const TCHAR* GetResultName(EEquipResult Result);
 
 	/** 身上某槽的装备定义；空槽返回 nullptr */

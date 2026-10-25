@@ -166,4 +166,14 @@ const FBuildingDef* Find(FName Id)
 	return nullptr;
 }
 
+FName ResolveFor(FName Pathway, FName BuildingId)
+{
+	if (BuildingId.IsNone() || Pathway.IsNone()) { return BuildingId; }
+	for (const FBuildingDef& Other : GetAll())
+	{
+		if (Other.UniqueTo == Pathway && Other.Replaces == BuildingId) { return Other.Id; }
+	}
+	return BuildingId;
+}
+
 } // namespace XWBuilding

@@ -177,8 +177,6 @@ namespace XWMonsters
 	 */
 	XWCORE_API bool Act(FXWWorld& World, FPersonHandle Monster);
 
-	/** 把一格的改良标成「已破坏」（产出归零，修一次恢复）。没有改良或已破坏返回 false */
-	XWCORE_API bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By = FPersonHandle());
 
 	// --- 巢穴（d4-d）---
 

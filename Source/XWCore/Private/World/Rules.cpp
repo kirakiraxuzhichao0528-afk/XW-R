@@ -1148,9 +1148,11 @@ namespace
 
 		// 遇敌回撤：这么近看得见站着的敌人、又没在交战，就放下工作回城（第 d 步不打仗）
 		const int32 Danger = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance"));
-		const bool bThreat = Obs.People.ContainsByPredicate([&World, &P, Danger](const FObservedPerson& O)
+		// 威胁：站着的敌对的人或怪物；无国籍的凡人（营地里的族人）不打人，不算（2026-10-26 用户定甲）
+		auto IsThreat = [](const FObservedPerson& O) { return O.bHostile && !O.bDowned && (O.bMonster || O.Civilization.IsSet()); };
+		const bool bThreat = Obs.People.ContainsByPredicate([&World, &P, Danger, &IsThreat](const FObservedPerson& O)
 		{
-			return O.bHostile && !O.bDowned && World.GetGrid().GetDistance(O.Tile, P.TileIndex) <= Danger;
+			return IsThreat(O) && World.GetGrid().GetDistance(O.Tile, P.TileIndex) <= Danger;
 		});
 		if (bThreat && Job && Job->Kind == EPersonJobKind::Expedition)
 		{
@@ -1160,7 +1162,7 @@ namespace
 			const FObservedPerson* Other = nullptr;
 			for (const FObservedPerson& O : Obs.People)
 			{
-				if (!O.bHostile || O.bDowned || O.Handle == Target || World.GetGrid().GetDistance(O.Tile, P.TileIndex) > Danger) { continue; }
+				if (!IsThreat(O) || O.Handle == Target || World.GetGrid().GetDistance(O.Tile, P.TileIndex) > Danger) { continue; }
 				if (!Other || World.GetGrid().GetDistance(O.Tile, P.TileIndex) < World.GetGrid().GetDistance(Other->Tile, P.TileIndex)) { Other = &O; }
 			}
 			if (Other && EnoughToFight(World, P.Civilization, Other->Handle, Other->Tile))
@@ -1175,7 +1177,7 @@ namespace
 		const FObservedPerson* Nearest = nullptr;
 		for (const FObservedPerson& O : Obs.People)
 		{
-			if (!O.bHostile || O.bDowned) { continue; }
+			if (!IsThreat(O)) { continue; }
 			if (!Nearest || World.GetGrid().GetDistance(O.Tile, P.TileIndex) < World.GetGrid().GetDistance(Nearest->Tile, P.TileIndex)) { Nearest = &O; }
 		}
 		if (Nearest && EnoughToFight(World, P.Civilization, Nearest->Handle, Nearest->Tile))

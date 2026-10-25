@@ -22,8 +22,6 @@ namespace XWGodSpecials
 {
 	/** 这个文明能不能用这栋楼（不管解锁、时代） */
 	XWCORE_API bool IsBuildingAvailable(const FXWWorld& World, FCivilizationHandle Civ, FName BuildingId);
-	/** 这个文明建这一种楼时实际建哪栋：本国主神有替换它的特色就是那栋，否则原样（5d-1 政体送楼用）；NAME_None 原样返回 */
-	XWCORE_API FName ResolveBuilding(const FXWWorld& World, FCivilizationHandle Civ, FName BuildingId);
 
 	/** 每回合（回合 ② 全体结算，灾害之后）：焚炉烧相邻改良、祭潮渔场附近交战加信仰、静眠林附近没动的人多回神性、格赫罗斯像吓进视野的敌人 */
 	XWCORE_API void TickTurn(FXWWorld& World);

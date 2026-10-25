@@ -241,6 +241,9 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << GroundLoot;
 	Mark(TEXT("Oracles"));   // 第一版落地 L5b
 	XWOracles::Serialize(Ar, Oracles);
+	Mark(TEXT("GodGiving"));   // 神今年给出去的神性（2026-10-26）
+	XWArchive::SerializeSorted(Ar, GodGiving.Given);
+	Ar << GodGiving.Year;
 
 	if (Ar.IsLoading())
 	{

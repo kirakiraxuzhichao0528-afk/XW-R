@@ -74,7 +74,7 @@
 | [LAND.GodSpecials](ECON/神的特色.md) |  |  | 读写 |  | 读 | 写 | 读写 |  |  | 读·旧 |
 | [LAND.Government](COURT/政体.md) |  |  | 读写 |  | 读写 | 写 | 读写 |  |  |  |
 | [LAND.Governor](COURT/王与城主.md) |  |  | 读写 |  | 写 |  | 读写 |  |  |  |
-| [LAND.Improvements](ECON/改良.md) |  |  | 读写 | 读写 | 读 | 读写 |  |  |  | 旧 |
+| [LAND.Improvements](ECON/改良.md) |  |  | 读写 | 读写 | 读写 | 读写 |  |  |  | 旧 |
 | [LAND.Landmarks](GODS/神迹.md) |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Loyalty](SOCIETY/倒戈.md) |  |  | 读写 |  | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](WORLD/地图生成.md) |  |  |  |  |  |  |  |  |  | 例外 |

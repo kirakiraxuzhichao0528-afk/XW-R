@@ -3626,7 +3626,7 @@ namespace XWScenario
 		else if (Do == TEXT("Pillage"))
 		{
 			// 直接把一格的改良标成已破坏（d4-c2）
-			if (!XWMonsters::Pillage(Run.World, TileAt(Run, S, TEXT("Tile")))) { Run.Fail(Index, TEXT("this tile has no intact improvement to pillage")); }
+			if (!XWImprove::Pillage(Run.World, TileAt(Run, S, TEXT("Tile")))) { Run.Fail(Index, TEXT("this tile has no intact improvement to pillage")); }
 		}
 		else if (Do == TEXT("Repair"))
 		{

@@ -485,4 +485,25 @@ bool OnRepairFinished(FXWWorld& World, FCityHandle CityHandle, const FProduction
 	return true;
 }
 
+bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)
+{
+	if (!World.GetGrid().IsValidIndex(Tile)) { return false; }
+	const FTile& T = World.GetMap().GetTile(Tile);
+	if (!T.GetWorkingImprovement().IsValid()) { return false; }
+	World.GetMapMutable().SetImprovementPillaged(Tile, true);
+	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
+	const FPerson* P = World.GetEntities().FindPerson(By);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s pillaged tile %d (%s)"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("improvement"));
+	{
+		FWorldEvent E;   // 最近发生的事（AI b5）
+		E.Kind = EWorldEventKind::ImprovementPillaged;
+		E.Other = By;
+		E.Tile = Tile;
+		E.City = World.GetCities().GetTileOwner(Tile);
+		E.Id = Def ? Def->Id : NAME_None;
+		XWEvents::Note(World, MoveTemp(E));
+	}
+	return true;
+}
+
 } // namespace XWImprove

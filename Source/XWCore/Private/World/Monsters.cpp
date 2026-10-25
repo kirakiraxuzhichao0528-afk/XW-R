@@ -17,6 +17,8 @@
 #include "Movement/MovementRules.h"
 #include "Entity/CivilizationTypes.h"
 #include "World/ImprovementTypes.h"
+#include "World/Improving.h"
+#include "World/Equipping.h"
 #include "World/ResourceTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -476,27 +478,6 @@ namespace
 	}
 }
 
-bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)
-{
-	if (!World.GetGrid().IsValidIndex(Tile)) { return false; }
-	const FTile& T = World.GetMap().GetTile(Tile);
-	if (!T.GetWorkingImprovement().IsValid()) { return false; }
-	World.GetMapMutable().SetImprovementPillaged(Tile, true);
-	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
-	const FPerson* P = World.GetEntities().FindPerson(By);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s pillaged tile %d (%s)"), P ? *P->Name : TEXT("?"), Tile, Def ? *Def->DisplayName : TEXT("improvement"));
-	{
-		FWorldEvent E;   // 最近发生的事（AI b5）
-		E.Kind = EWorldEventKind::ImprovementPillaged;
-		E.Other = By;
-		E.Tile = Tile;
-		E.City = World.GetCities().GetTileOwner(Tile);
-		E.Id = Def ? Def->Id : NAME_None;
-		XWEvents::Note(World, MoveTemp(E));
-	}
-	return true;
-}
-
 namespace
 {
 	/** 斥候（d4-d）：不打人。看见城就回巢；回到巢穴旁边就报信（巢穴转入袭击，自己变成袭击者）；否则在巢穴附近随机游荡 */
@@ -587,12 +568,12 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 	{
 		if (!World.GetEntities().FindPerson(Self)) { return true; }
 		if (TryAttack(World, Self)) { return true; }
-		return Pillage(World, World.GetEntities().FindPerson(Self)->TileIndex, Self) || true;
+		return XWImprove::Pillage(World, World.GetEntities().FindPerson(Self)->TileIndex, Self) || true;
 	}
 
 	// ③ 没打到人：站在完好的改良上就破坏；否则去半径内最近的完好改良，到了就破坏
 	const int32 Here = World.GetEntities().FindPerson(Self)->TileIndex;
-	if (Pillage(World, Here, Self)) { return true; }
+	if (XWImprove::Pillage(World, Here, Self)) { return true; }
 	TArray<int32> Disk, Spots;
 	World.GetGrid().GetSpiral(Here, Radius, Disk);
 	for (int32 T : Disk)
@@ -607,7 +588,7 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 	});
 	if (Spots.Num() > 0 && WalkToward(World, Self, Spots, /*bAdjacent*/ false))
 	{
-		Pillage(World, World.GetEntities().FindPerson(Self)->TileIndex, Self);
+		XWImprove::Pillage(World, World.GetEntities().FindPerson(Self)->TileIndex, Self);
 		return true;
 	}
 
@@ -846,6 +827,18 @@ int32 ResolveDeaths(FXWWorld& World)
 }
 
 } // namespace XWMonsters
+
+// 登记给装备（2026-10-26 拆环）：怪物的天生武器射程
+namespace
+{
+	int32 NaturalRangeOf(const FXWWorld& World, FPersonHandle Person)
+	{
+		const FMonsterDef* Monster = XWMonsters::FindFor(World, Person);
+		return Monster ? Monster->Range : 0;
+	}
+	struct FMonsterRangeRegistrar { FMonsterRangeRegistrar() { XWEquip::SetNaturalRange(&NaturalRangeOf); } };
+	FMonsterRangeRegistrar GMonsterRange;
+}
 
 // 登记给战斗（解耦 J7）：轮到怪物、怪物被杀、休整、结算打空的怪物，战斗不回头调怪物
 namespace

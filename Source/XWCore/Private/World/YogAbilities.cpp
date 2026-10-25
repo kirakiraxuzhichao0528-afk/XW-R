@@ -9,7 +9,6 @@
 #include "World/Bonds.h"
 #include "World/Commands.h"
 #include "World/Errands.h"
-#include "World/Missionary.h"
 #include "World/Oracles.h"
 #include "World/Spatial.h"
 #include "World/Stances.h"
@@ -163,7 +162,7 @@ namespace
 		XWSpatial::GetCitiesWithin(World, Center, Radius, ESpatialDistance::Hex, Cities);
 		for (const FSpatialCityHit& H : Cities)
 		{
-			const FGodHandle G = XWMissionary::GetMajorityGod(World, H.City);
+			const FGodHandle G = XWStances::GetCityMajorityGod(World, H.City);
 			if (G.IsSet()) { Votes.FindOrAdd(G) += 1; }
 		}
 		TArray<FSpatialPersonHit> People;

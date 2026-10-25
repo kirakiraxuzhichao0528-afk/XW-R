@@ -1,7 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-#include "World/Errands.h"
 #include "World/Commands.h"
+#include "World/Errands.h"
 #include "World/Tastes.h"
 #include "World/Modifiers.h"
 #include "World/GodSpecials.h"

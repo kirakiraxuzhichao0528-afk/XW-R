@@ -866,18 +866,8 @@ namespace
 
 	// --- 奖励 -------------------------------------------------------------------
 
-	/** 这位神今年还能从自己身上给出去多少神性（一年的恢复量减已经给的） */
-	float GiftBudget(FXWWorld& World, FGodHandle God)
-	{
-		const int32 Year = World.GetCurrentTurn() / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
-		if (World.Oracles.GivenYear != Year) { World.Oracles.GivenYear = Year; World.Oracles.GivenDivinity.Reset(); }
-		const FGod* G = GodOf(World, God);
-		if (!G || !G->IsAlive()) { return 0.0f; }
-		if (G->bIsPlayerGod) { return MAX_flt; }   // 犹格的神性是池子，不按恢复量卡
-		const FDivinityFlowParams& D = XWDivinityFlow::GetParams();
-		const float PerYear = (XWDivinityFlow::GetGodCap(*G) * D.GodRegenPct + CountBelievers(World, God) * D.GodOfferingPerBeliever) * XWParams::Get<FAgingParams>().TurnsPerYear;
-		return FMath::Max(0.0f, FMath::Min(PerYear - World.Oracles.GivenDivinity.FindRef(God), G->Divinity - 1.0f));
-	}
+	/** 这位神今年还能从自己身上给出去多少神性（和神的恩赐共用一份年度额度，2026-10-26） */
+	float GiftBudget(FXWWorld& World, FGodHandle God) { return XWDivinityFlow::GetGiftBudget(World, God); }
 
 	EAppeasementTier ItemTier(int32 Tier, EErrandGrade Grade)
 	{
@@ -950,7 +940,7 @@ namespace
 				FGod* G = World.GetGods().Find(God);
 				const float Amount = P.DivinityPerTier * Task.Tier;
 				if (!G) { continue; }
-				if (!G->bIsPlayerGod) { G->Divinity -= Amount; World.Oracles.GivenDivinity.FindOrAdd(God) += Amount; }
+				if (!G->bIsPlayerGod) { G->Divinity -= Amount; XWDivinityFlow::NoteGiven(World, God, Amount); }
 				XWHoldings::Earn(World, Holder, EYieldType::Divinity, Amount, TEXT("Oracle"));
 				Task.RewardDivinity += Amount;
 				Parts.Add(XWText::Fmt(TEXT("Oracle.RewardDivinity"), TEXT("Amount"), XWText::Num(Amount)));
@@ -2003,8 +1993,6 @@ FString DescribeHand(const FXWWorld& World, FCivilizationHandle Civ)
 void Serialize(FArchive& Ar, FXWOracleState& State)
 {
 	Ar << State.Seats;
-	XWArchive::SerializeSorted(Ar, State.GivenDivinity);
-	Ar << State.GivenYear;
 	XWArchive::SerializeSorted(Ar, State.Blights);
 	Ar << State.Deceptions;
 }

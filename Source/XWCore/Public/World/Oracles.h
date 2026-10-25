@@ -201,9 +201,6 @@ struct FOracleBlight
 struct FXWOracleState
 {
 	TArray<FOracleSeat> Seats;
-	/** 每位神今年从自己身上给出去的神性（奖励不超过一年的恢复量，用户定 L5b-7 甲） */
-	TMap<FGodHandle, float> GivenDivinity;
-	int32 GivenYear = INDEX_NONE;
 	TMap<FCityHandle, FOracleBlight> Blights;
 	/** 犹格被瞒过去的次数（以后犹格变疯时读，第一版只记） */
 	int32 Deceptions = 0;

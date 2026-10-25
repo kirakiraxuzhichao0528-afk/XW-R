@@ -45,9 +45,20 @@ struct FDivinityFlowParams
 	float GazeGiftPerYear = 20.0f;
 };
 
+/** 每位神今年从自己身上给出去的神性（神谕奖励、神的恩赐共用一份年度额度：不超过一年的恢复量；2026-10-26 从神谕挪来） */
+struct FWorldGodGiving
+{
+	int32 Year = INDEX_NONE;
+	TMap<FGodHandle, float> Given;
+};
+
 namespace XWDivinityFlow
 {
 	XWCORE_API const FDivinityFlowParams& GetParams();
+	/** 这位神今年还能从自己身上给出去多少神性：一年的恢复量（上限 × GodRegenPct + 主信它的人 × GodOfferingPerBeliever，× 一年几回合）减已经给的，留 1 点；犹格的神性是池子，不限 */
+	XWCORE_API float GetGiftBudget(FXWWorld& World, FGodHandle God);
+	/** 记一笔这位神今年给出去的神性（神谕奖励、恩赐都记） */
+	XWCORE_API void NoteGiven(FXWWorld& World, FGodHandle God, float Amount);
 
 	/** 神的神性上限 = 出生上限 + 理性 × `GodReasonToCap`（犹格不涨：理性就是池子） */
 	XWCORE_API float GetGodCap(const FGod& God);

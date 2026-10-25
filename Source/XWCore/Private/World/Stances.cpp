@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Stances.h"
-#include "World/Governor.h"
 #include "World/WorldEvents.h"
 
 #include "Core/XWParams.h"
@@ -255,6 +254,31 @@ FGodHandle GetMainGod(const FXWWorld& World, FPersonHandle Person)
 	return P ? P->MainGod : FGodHandle();
 }
 
+FGodHandle GetCityMajorityGod(const FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return FGodHandle(); }
+	TArray<TPair<FGodHandle, float>> Counts;   // 按信仰度加总（重做落地 1h，C0-13）：只算主信这位神的人
+	for (FPersonHandle H : City->Citizens)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || !P->MainGod.IsSet()) { continue; }
+		const float Faith = GetFaith(World, H, P->MainGod);
+		bool bFound = false;
+		for (TPair<FGodHandle, float>& C : Counts) { if (C.Key == P->MainGod) { C.Value += Faith; bFound = true; break; } }
+		if (!bFound) { Counts.Emplace(P->MainGod, Faith); }
+	}
+	FGodHandle Best;
+	float BestCount = 0.0f;
+	bool bTie = false;
+	for (const TPair<FGodHandle, float>& C : Counts)
+	{
+		if (C.Value > BestCount) { Best = C.Key; BestCount = C.Value; bTie = false; }
+		else if (C.Value == BestCount) { bTie = true; }
+	}
+	return bTie ? FGodHandle() : Best;
+}
+
 FGodHandle GetMainGodByFaith(const FXWWorld& World, FPersonHandle Person)
 {
 	TArray<TPair<FNetNode, float>> Faiths;
@@ -317,8 +341,10 @@ void TickYear(FXWWorld& World)
 		const FPersonHandle* Cached = Civ.IsSet() ? Rulers.Find(Civ) : nullptr;
 		const FPersonHandle King = Cached ? *Cached : (Civ.IsSet() ? Rulers.Add(Civ, World.GetRulerOf(Civ)) : FPersonHandle());   // 这国的头：有王是王，没有是领头人
 		TickLoyaltyToward(World, H, King);
-		const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(H));
-		if (City && City->Civilization == Civ && XWGovernor::GetGovernor(World, *City) != King) { TickLoyaltyToward(World, H, XWGovernor::GetGovernor(World, *City)); }   // 头兼城主只算一次
+		const FCityHandle Home = World.GetCities().GetCityOf(H);
+		const FCity* City = World.GetCities().Find(Home);
+		const FPersonHandle Gov = City ? XWNetwork::FindHolder(World, TEXT("Governs"), FNetNode::Of(Home)).AsPerson() : FPersonHandle();   // 城主在关系网络（2026-10-26 拆环：不调城主）
+		if (City && City->Civilization == Civ && Gov != King) { TickLoyaltyToward(World, H, Gov); }   // 头兼城主只算一次
 	}
 }
 }

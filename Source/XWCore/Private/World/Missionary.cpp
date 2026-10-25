@@ -291,30 +291,7 @@ void TickPreaching(FXWWorld& World)
 	}
 }
 
-FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle CityHandle)
-{
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City) { return FGodHandle(); }
-	TArray<TPair<FGodHandle, float>> Counts;   // 按信仰度加总（重做落地 1h，C0-13）：只算主信这位神的人
-	for (FPersonHandle H : City->Citizens)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || !P->MainGod.IsSet()) { continue; }
-		const float Faith = XWStances::GetFaith(World, H, P->MainGod);
-		bool bFound = false;
-		for (TPair<FGodHandle, float>& C : Counts) { if (C.Key == P->MainGod) { C.Value += Faith; bFound = true; break; } }
-		if (!bFound) { Counts.Emplace(P->MainGod, Faith); }
-	}
-	FGodHandle Best;
-	float BestCount = 0.0f;
-	bool bTie = false;
-	for (const TPair<FGodHandle, float>& C : Counts)
-	{
-		if (C.Value > BestCount) { Best = C.Key; BestCount = C.Value; bTie = false; }
-		else if (C.Value == BestCount) { bTie = true; }
-	}
-	return bTie ? FGodHandle() : Best;
-}
+FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle CityHandle) { return XWStances::GetCityMajorityGod(World, CityHandle); }
 
 float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
 {

@@ -150,7 +150,7 @@ namespace
 		for (int32 T : Targets)
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] An ember forge's sparks set tile %d ablaze"), T);
-			XWMonsters::Pillage(World, T);
+			XWImprove::Pillage(World, T);
 		}
 	}
 
@@ -365,17 +365,6 @@ bool IsBuildingAvailable(const FXWWorld& World, FCivilizationHandle Civ, FName B
 		if (Other.UniqueTo == Pathway && Other.Replaces == BuildingId) { return false; }
 	}
 	return true;
-}
-
-FName ResolveBuilding(const FXWWorld& World, FCivilizationHandle Civ, FName BuildingId)
-{
-	const FName Pathway = PathwayOf(World, Civ);
-	if (BuildingId.IsNone() || Pathway.IsNone()) { return BuildingId; }
-	for (const FBuildingDef& Other : XWBuilding::GetAll())
-	{
-		if (Other.UniqueTo == Pathway && Other.Replaces == BuildingId) { return Other.Id; }
-	}
-	return BuildingId;
 }
 
 void TickTurn(FXWWorld& World)

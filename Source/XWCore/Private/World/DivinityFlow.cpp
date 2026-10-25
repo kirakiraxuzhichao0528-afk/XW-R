@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/DivinityFlow.h"
+#include "World/Aging.h"
 
 #include "Core/XWParams.h"
 #include "Entity/EntityRegistry.h"
@@ -46,6 +47,26 @@ void TickGods(FXWWorld& World)
 		const float Regen = Cap * P.GodRegenPct + (N ? *N : 0) * P.GodOfferingPerBeliever;
 		God.Divinity = FMath::Min(Cap, God.Divinity + Regen);
 	});
+}
+
+float GetGiftBudget(FXWWorld& World, FGodHandle God)
+{
+	const int32 TurnsPerYear = FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
+	const int32 Year = World.GetCurrentTurn() / TurnsPerYear;
+	if (World.GodGiving.Year != Year) { World.GodGiving.Year = Year; World.GodGiving.Given.Reset(); }
+	const FGod* G = World.GetGods().Find(God);
+	if (!G || !G->IsAlive()) { return 0.0f; }
+	if (G->bIsPlayerGod) { return MAX_flt; }   // 犹格的神性是池子，不按恢复量卡
+	const FDivinityFlowParams& P = GetParams();
+	int32 Believers = 0;
+	World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& Person) { if (!Person.IsMonster() && Person.MainGod == God) { ++Believers; } });
+	const float PerYear = (GetGodCap(*G) * P.GodRegenPct + Believers * P.GodOfferingPerBeliever) * TurnsPerYear;
+	return FMath::Max(0.0f, FMath::Min(PerYear - World.GodGiving.Given.FindRef(God), G->Divinity - 1.0f));
+}
+
+void NoteGiven(FXWWorld& World, FGodHandle God, float Amount)
+{
+	if (Amount > 0.0f) { World.GodGiving.Given.FindOrAdd(God) += Amount; }
 }
 
 float ReleaseOnFall(FGodHandle GodHandle, FXWWorld& World)

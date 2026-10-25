@@ -80,9 +80,13 @@ const FEquipmentDef* GetWorn(const FXWWorld& World, FPersonHandle Handle, EEquip
 	return It ? XWEquipment::Find(It->DefId) : nullptr;
 }
 
+namespace { XWEquip::FNaturalRange& NaturalRange() { static XWEquip::FNaturalRange Lookup = nullptr; return Lookup; } }
+
+void SetNaturalRange(FNaturalRange Lookup) { NaturalRange() = Lookup; }
+
 int32 GetWeaponRange(const FXWWorld& World, FPersonHandle Person)
 {
-	if (const FMonsterDef* Monster = XWMonsters::FindFor(World, Person)) { return Monster->Range; }   // 怪物用天生武器（d4-a）
+	if (const int32 Natural = NaturalRange() ? NaturalRange()(World, Person) : 0; Natural > 0) { return Natural; }   // 怪物用天生武器（d4-a；怪物登记，2026-10-26 拆环）
 	const FEquipmentDef* Weapon = GetWorn(World, Person, EEquipSlot::Weapon);
 	return Weapon ? Weapon->Range : 1;
 }

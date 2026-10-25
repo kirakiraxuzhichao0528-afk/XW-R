@@ -71,6 +71,8 @@ namespace XWStances
 
 	/** 他主信哪位：读缓存 `FPerson::MainGod`（= 信仰度最高且 ≥ 50 的那位，由 SetBelief 维持） */
 	XWCORE_API FGodHandle GetMainGod(const FXWWorld& World, FPersonHandle Person);
+	/** 这座城的主流信仰：城里主信各位神的人按信仰度加总，最多的那位；平了返回空（2026-10-26 拆环，从传教挪来，传教的 `GetMajorityGod` 转调它） */
+	XWCORE_API FGodHandle GetCityMajorityGod(const FXWWorld& World, FCityHandle City);
 
 	/** 按信仰度现算的主信：信仰度最高且 ≥ 50 的那位（与缓存 MainGod 应当永远一致） */
 	XWCORE_API FGodHandle GetMainGodByFaith(const FXWWorld& World, FPersonHandle Person);

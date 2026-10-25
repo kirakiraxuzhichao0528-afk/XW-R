@@ -78,6 +78,9 @@ struct FProductionItem;
 
 namespace XWImprove
 {
+	/** 把一格的改良标成「已破坏」（产出归零，修一次恢复；怪物、焚炉都调它，2026-10-26 拆环，从怪物挪来）。没有改良或已破坏返回 false */
+	XWCORE_API bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By = FPersonHandle());
+
 	/** 这个文明能不能在这一格建这种改良（不看人；派人找目标格用，`CanStart` 也调它；AI 第 d2 步抽出来） */
 	XWCORE_API EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex, FName ImprovementId);
 

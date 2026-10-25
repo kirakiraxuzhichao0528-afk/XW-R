@@ -515,20 +515,35 @@ void TickGifts(FXWWorld& World)
 	World.GetGods().GetAllGods(Gods);
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);
-	for (FPersonHandle H : People)   // 注册表序：确定
+	for (FGodHandle G : Gods)   // 神的注册表序：确定
 	{
-		for (FGodHandle G : Gods)
+		FGod* God = World.GetGods().Find(G);
+		if (!God || !God->IsAlive()) { continue; }
+		TArray<TPair<FPersonHandle, float>> Due;   // 到恩赐线的人、这一次最多能给多少
+		float Want = 0.0f;
+		for (FPersonHandle H : People)   // 人的注册表序：确定
 		{
-			FGod* God = World.GetGods().Find(G);
-			FPerson* P = World.GetEntities().FindPerson(H);
-			if (!God || !God->IsAlive() || !P || P->IsMonster()) { continue; }
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster()) { continue; }
 			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(G), FNetNode::Of(H));
 			if (!Tie || !Tie->HasLabel(GazedKind) || Tie->Get(GazeKind) < Params.BoonLine) { continue; }
-			const float Room = P->GetCondenseLimit() - P->DivinityCap;
-			const float Given = FMath::Min3(Gift, FMath::Max(0.0f, Room), FMath::Max(0.0f, God->Divinity - 1.0f));
-			if (Given <= 0.0f) { continue; }
+			const float Room = FMath::Min(Gift, FMath::Max(0.0f, P->GetCondenseLimit() - P->DivinityCap));
+			if (Room <= 0.0f) { continue; }
+			Due.Emplace(H, Room);
+			Want += Room;
+		}
+		if (Due.Num() == 0) { continue; }
+		// 和神谕奖励共用一份年度额度（一年的恢复量，2026-10-26 用户定甲）：够就各给满，不够就平分
+		const float Budget = XWDivinityFlow::GetGiftBudget(World, G);
+		const float Share = Want <= Budget ? MAX_flt : Budget / Due.Num();
+		for (const TPair<FPersonHandle, float>& D : Due)
+		{
+			FPerson* P = World.GetEntities().FindPerson(D.Key);
+			const float Given = FMath::Min3(D.Value, Share, FMath::Max(0.0f, God->Divinity - 1.0f));
+			if (!P || Given <= 0.0f) { continue; }
 			God->Divinity -= Given;
 			P->DivinityCap += Given;
+			XWDivinityFlow::NoteGiven(World, G, Given);
 		}
 	}
 }

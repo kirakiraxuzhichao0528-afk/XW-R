@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Bonds.h"
-#include "World/Governor.h"
 #include "World/Interests.h"
 #include "World/Kin.h"
 #include "Entity/LifeStage.h"
@@ -532,8 +531,8 @@ namespace
 		}
 		case EBondWho::Governor:   // 事件那座城的城主
 		{
-			const FCity* City = World.GetCities().Find(Ctx.City);
-			if (City && XWGovernor::GetGovernor(World, *City).IsSet() && BondPerson(World, XWGovernor::GetGovernor(World, *City))) { Out.Add(XWGovernor::GetGovernor(World, *City)); }
+			const FPersonHandle Gov = World.GetCities().Find(Ctx.City) ? XWNetwork::FindHolder(World, TEXT("Governs"), FNetNode::Of(Ctx.City)).AsPerson() : FPersonHandle();   // 城主在关系网络（2026-10-26 拆环：不调城主）
+			if (Gov.IsSet() && BondPerson(World, Gov)) { Out.Add(Gov); }
 			break;
 		}
 		default: break;

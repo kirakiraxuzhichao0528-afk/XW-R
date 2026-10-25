@@ -648,7 +648,8 @@ bool ForbidsNewCity(const FXWWorld& World, FCivilizationHandle Civ)
 FName GetNewCityBuilding(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FRegimeDef* Polity = GetActive(World, Civ, ERegimeKind::Polity);
-	return Polity ? XWGodSpecials::ResolveBuilding(World, Civ, Polity->NewCityBuilding) : NAME_None;
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	return Polity ? XWBuilding::ResolveFor(C ? C->Pathway : FName(), Polity->NewCityBuilding) : NAME_None;   // 主神有替换的楼就建替换的
 }
 
 FName GetGodPathwayOf(const FXWWorld& World, FCivilizationHandle Civ)
