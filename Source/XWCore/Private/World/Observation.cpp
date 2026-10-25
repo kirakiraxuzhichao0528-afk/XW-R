@@ -1231,10 +1231,6 @@ namespace
 				Parts.Partner = Other.Handle;
 				AddSide(Out.Civ, Civ, /*bKnowAll*/ true, Parts.CanGive);
 				AddSide(Other.Handle, *Them, Other.Intel >= EIntelLayer::Domestic, Parts.CanAsk);
-				// 犹格文明不收城（玩家介入 A-1）：收方是它的那一侧不列城
-				auto IsCity = [](const FDealItem& D) { return (EDealItemKind)D.Kind == EDealItemKind::City; };
-				if (World.IsOneCityCivilization(Other.Handle)) { Parts.CanGive.RemoveAll(IsCity); }
-				if (World.IsOneCityCivilization(Out.Civ)) { Parts.CanAsk.RemoveAll(IsCity); }
 				Out.DealParts.Add(MoveTemp(Parts));
 			}
 			if (!bAnyPartner && Out.Others.Num() > 0)

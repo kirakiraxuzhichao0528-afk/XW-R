@@ -155,7 +155,6 @@ FString XWDealTable::DealWhy(EDealResult Result)
 	case EDealResult::HasBlueprint:    return XWText::Str(TEXT("DealTable.WhyHasBlueprint"));
 	case EDealResult::NoRoom:          return XWText::Str(TEXT("DealTable.WhyNoRoom"));
 	case EDealResult::NoOffer:         return XWText::Str(TEXT("DealTable.WhyNoOffer"));
-	case EDealResult::OneCityOnly:     return XWText::Str(TEXT("DealTable.WhyOneCity"));
 	default:                           return XWText::Str(TEXT("DealTable.WhyOther"));
 	}
 }

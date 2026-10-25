@@ -107,6 +107,8 @@ CityPanel.PlaceableTiles,置けるマス {Count}
 CityPanel.Population,人口 {Population}
 CityPanel.PostSpecialist,{Name} ——専門家になる：{District}
 CityPanel.PurgeConfirm,新しい神を信じる者を皆殺しにする。死んだ人は戻らない。よいか？
+CityPanel.MigrateLabel,移住（古い神を信じる超凡者は自国の別の都市へ移り、都市は新しい神の文明のものになる）
+CityPanel.MigrateConfirm,この都市は新しい神の文明に渡り、古い神を信じる超凡者は去る。よいか？
 CityPanel.PurgeLabel,皆殺し（新しい神を信じる者を殺し、都市は奪われない）
 CityPanel.PutOffLabel,後回し（ターンは止めないが、引き延ばすと罰がある）
 CityPanel.QueueBuilding,予約：{Building} · {Cost} · {Turns}{Saved}
@@ -222,7 +224,6 @@ DealTable.WhyNoRoom,受け取る側の首都の蔵に入りきらない
 DealTable.WhyNoRoute,両国の間に交易路がなく、取引できない
 DealTable.WhyNotHostile,関係値が敵視（≤ −30）でないと要求できない
 DealTable.WhyOk,可能
-DealTable.WhyOneCity,ヨグの文明は都市を一つしか持てないので、都市は受け取れない
 DealTable.WhyOther,取引できない
 DealTable.WillAccept,受け入れるだろう
 DiploPanel.AcceptPeace,和平を受け入れる

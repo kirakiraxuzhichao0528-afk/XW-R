@@ -91,21 +91,15 @@ namespace XWCityDefense
 	/** 摧毁的检查（不改世界；`Raze` 先调它，AI 第 b3 步抽出来） */
 	XWCORE_API ERazeResult CanRaze(const FXWWorld& World, FCityHandle City);
 
-	enum class ELiberateResult : uint8 { Ok = 0, NoCity, NotJustCaptured, NotOneCityCivilization, NoOriginalOwner, Num };
+	enum class ELiberateResult : uint8 { Ok = 0, NoCity, NotJustCaptured, NoOriginalOwner, Num };
 	XWCORE_API const TCHAR* GetLiberateResultName(ELiberateResult Result);
 
 	/**
-	 * 解放（玩家介入 A-1，2026-10-08 用户定）：犹格文明（只能有一座城）这回合打下的城，还给建城的文明。
-	 * 条件：建城的文明还在、不是这次被打的那一方、也不是犹格文明自己。原主对犹格文明记一笔「解放了我的城」
+	 * 解放（玩家介入 A-1，2026-10-08 用户定）：这回合打下的城，还给建城的文明（谁打下的都能解放；规则兜底不解放）。
+	 * 条件：建城的文明还在、不是这次被打的那一方、也不是攻下它的文明自己。原主对犹格文明记一笔「解放了我的城」
 	 */
 	XWCORE_API ELiberateResult CanLiberate(const FXWWorld& World, FCityHandle City);
 	XWCORE_API ELiberateResult Liberate(FXWWorld& World, FCityHandle City);
-
-	/**
-	 * 回合结算：只能有一座城的文明这回合打下、还没处置的城（玩家介入 A-1）——能解放就解放，否则摧毁。
-	 * 「待处置」= 城属于只能有一座城的文明、这回合被打下、不是它的首都
-	 */
-	XWCORE_API void TickPendingDisposal(FXWWorld& World);
 
 	/**
 	 * 回合结算：守住了城（补完 C3c）。城在被攻（城里的人被敌对的人打过，记下开始的回合）、城里的人已经脱战（`IsEngaged` 为假）、

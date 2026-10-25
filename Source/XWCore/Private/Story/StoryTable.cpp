@@ -1045,7 +1045,7 @@ namespace
 				if (!MainPerson) { OutNote += FString::Printf(TEXT("; \"Own\" waits for the main role \"%s\" to be bound"), *Binding.MainRole); return EStoryTruth::Unknown; }
 				bSame = L.Civ.IsSet() && L.Civ == MainPerson->Civilization;
 			}
-			else if (Leaf.Right.Literal == TEXT("YogCiv")) { bSame = L.Civ.IsSet() && World.IsOneCityCivilization(L.Civ); }
+			else if (Leaf.Right.Literal == TEXT("YogCiv")) { bSame = L.Civ.IsSet() && World.IsPlayerControlled(L.Civ); }
 			else
 			{
 				const FCivilization* Civ = World.GetEntities().FindCivilization(L.Civ);

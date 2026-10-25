@@ -1462,7 +1462,7 @@ FPersonHandle FXWWorld::GetProtagonist() const
 	return Found;
 }
 
-bool FXWWorld::IsOneCityCivilization(FCivilizationHandle Civ) const
+bool FXWWorld::IsPlayerControlled(FCivilizationHandle Civ) const
 {
 	const FCivilization* Data = Entities.FindCivilization(Civ);
 	const FGod* God = Data ? Gods.Find(Data->PrimaryGod) : nullptr;
@@ -1994,13 +1994,6 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		TArray<FCityHandle> Existing;
 		Cities.GetCitiesOf(Civ, Existing);
 
-		// 犹格文明只能有一座城（玩家介入 A-1）
-		if (Existing.Num() > 0 && IsOneCityCivilization(Civ))
-		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] The Yog civilization can only have one city; cannot found another"));
-			return FCityHandle();
-		}
-
 		if (Existing.Num() > 0 && XWRegime::ForbidsNewCity(*this, Civ))   // 禅让制：开国首都以外不能新建城（5d-1）
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] The polity forbids founding another city"));
@@ -2061,7 +2054,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 			{
 				// ⭐ 2026-09-26（ER-6-4）：有政体才有城主。律令之前先把建城的人记下来，
 				//    有了政体那一刻由 `XWGovernor::TickSuccession` 让他上任。
-				if (XWRegime::GetCurrent(*this, Civ, ERegimeKind::Polity) || IsOneCityCivilization(Civ))   // 犹格文明不等律令：主角建首都当场就是城主和王（玩家介入 A-4a，用户 2026-10-09 定甲）
+				if (XWRegime::GetCurrent(*this, Civ, ERegimeKind::Polity) || IsPlayerControlled(Civ))   // 犹格文明不等律令：主角建首都当场就是城主和王（玩家介入 A-4a，用户 2026-10-09 定甲）
 				{
 					XWGovernor::SetGovernor(*this, City, Founder, TEXT("Founded"));
 				}
@@ -2414,7 +2407,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWMissionary::TickPreaching(*this);   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
 	XWMissionary::TickPassiveSpread(*this);   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
 	XWMissionary::TickUnrest(*this);   // 主流信仰变了 → 信仰动荡 → 杀光 / 迁徙 / 到期易主（ER-6-11e d）
-	XWCityDefense::TickPendingDisposal(*this);   // 犹格文明这回合攻下、还没处置的城：能解放就解放，否则摧毁（玩家介入 A-1）
 	XWCityDefense::TickSieges(*this);   // 城里的人脱战了、城还在手里 → 守住了城（补完 C3c）
 
 	// ⭐⭐ AI 去打外神（M7.5）——

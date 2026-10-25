@@ -595,7 +595,6 @@ Enum.ELiberateResult.Default,未知原因
 Enum.ELiberateResult.NoCity,没有这座城
 Enum.ELiberateResult.NoOriginalOwner,建城的文明不在了，或就是这次被打的那一方
 Enum.ELiberateResult.NotJustCaptured,只有打下的那一回合能解放
-Enum.ELiberateResult.NotOneCityCivilization,只有犹格文明能解放城
 Enum.ELiberateResult.Ok,可以
 
 

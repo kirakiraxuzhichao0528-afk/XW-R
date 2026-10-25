@@ -120,7 +120,6 @@ enum class EDealResult : uint8
 	HasBlueprint,     // 对方已经有这张图纸
 	NoRoom,           // 收方首都库放不下
 	NoOffer,          // 没有这份提议（或已过期）
-	OneCityOnly,      // 收方是只能有一座城的文明（犹格文明），不能收城（玩家介入 A-1）
 
 	Num
 };

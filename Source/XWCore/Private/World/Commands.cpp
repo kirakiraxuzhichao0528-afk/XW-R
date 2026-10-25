@@ -439,7 +439,7 @@ namespace
 	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
 	const TCHAR* const StoryChoiceCodes[] = { TEXT("Ok"), TEXT("NoStory"), TEXT("NotAwaiting"), TEXT("NotYourStory"), TEXT("BadPath") };
-	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NotOneCityCivilization"), TEXT("NoOriginalOwner") };
+	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NoOriginalOwner") };
 	const TCHAR* const UnrestCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotInUnrest") };
 	const TCHAR* const TradeCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("SameCity"), TEXT("AlreadyHasRoute"), TEXT("TooManyRoutes"), TEXT("NoCitizenToSend"), TEXT("Unreachable"), TEXT("Guarded") };
 	const TCHAR* const CraftCodes[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("MixedTiers"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic"), TEXT("NoSmith") };
@@ -672,7 +672,6 @@ namespace
 		TArray<FCityHandle> Mine;
 		World.GetCities().GetCitiesOf(P.Civilization, Mine);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
-		if (Mine.Num() > 0 && World.IsOneCityCivilization(P.Civilization)) { return Fail(TEXT("OneCityOnly"), XWText::Str(TEXT("Command.OneCityOnly"))); }
 		if (Mine.Num() > 0 && (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())))
 		{
 			return Fail(TEXT("NotUnlocked"), XWText::Str(TEXT("Command.NotUnlocked")));
@@ -702,11 +701,11 @@ namespace
 	{
 		const FPersonHandle A = ActorOf(C);
 		const FPerson& P = *World.GetEntities().FindPerson(A);
-		// 玩家的城一次只排一项，造完再选（玩家介入 A-8a，用户定甲）；AI 的城照旧能排多项
+		// 玩家的首都一次只排一项，造完再选（玩家介入 A-8a，用户定甲）；别的城（城主排）、AI 的城照旧能排多项
 		if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder || C.Verb == ECommandVerb::EnqueueRepair)
 		{
 			const FCity* City = World.GetCities().Find(C.City);
-			if (City && World.IsPlayerControlled(City->Civilization) && City->ProductionQueue.Num() > 0) { return Fail(TEXT("OneAtATime"), XWText::Str(TEXT("Command.OneAtATime"))); }
+			if (City && City->bIsCapital && World.IsPlayerControlled(City->Civilization) && City->ProductionQueue.Num() > 0) { return Fail(TEXT("OneAtATime"), XWText::Str(TEXT("Command.OneAtATime"))); }
 		}
 		switch (C.Verb)
 		{
@@ -921,9 +920,9 @@ namespace
 		{
 			const FCity* City = World.GetCities().Find(C.City);
 			if (!City || !City->UnrestGod.IsSet()) { return FromUnrest(EUnrestOrderResult::NotInUnrest); }
-			if (C.Verb == ECommandVerb::Migrate && World.IsPlayerControlled(City->Civilization))   // 迁徙等于交出唯一的城（B-b）
+			if (C.Verb == ECommandVerb::Migrate && City->bIsCapital && World.IsPlayerControlled(City->Civilization))   // 主角坐镇的首都不能迁徙（B-b；别的城照常）
 			{
-				return Fail(TEXT("OneCityOnly"), XWText::Str(TEXT("Command.OneCityOnly2")));
+				return Fail(TEXT("CapitalNoMigrate"), XWText::Str(TEXT("Command.CapitalNoMigrate")));
 			}
 			return Ok();
 		}

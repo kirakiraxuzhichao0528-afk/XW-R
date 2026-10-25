@@ -591,7 +591,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FGod* God = World.GetGods().Find(City->UnrestGod);
 			Out.Defense.Add(XWText::Fmt(TEXT("CityPanel.Unrest"),
 				TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?"))), TEXT("Turn"), XWText::Int(World.GetCurrentTurn() - City->UnrestTurn + 1), TEXT("Multiplier"), XWText::Num(World.FaithParams.YogUnrestYieldMultiplier, 1), TEXT("Identity"), XWText::Num(World.FaithParams.YogUnrestIdentityPerYear)));
-			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();   // 犹格没有迁徙（迁徙等于交出唯一的城，B-b）
+			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 			E.Page = 3;
 			SetGroup(E, TEXT("Unrest"));
 			E.Label = XWText::Str(TEXT("CityPanel.PurgeLabel"));
@@ -603,6 +603,22 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FCommandResult Check = XWCommand::Check(World, E.Command);
 			E.bEnabled = Check.bOk;
 			E.Reason = Check.bOk ? FString() : Check.Text;
+
+			if (!City->bIsCapital)   // 首都不能迁徙（主角坐镇，B-b）；别的城可以
+			{
+				FXWCityPanelEntry& Go = Out.Entries.AddDefaulted_GetRef();
+				Go.Page = 3;
+				SetGroup(Go, TEXT("Unrest"));
+				Go.Label = XWText::Str(TEXT("CityPanel.MigrateLabel"));
+				Go.bHasCommand = true;
+				Go.Command.Verb = ECommandVerb::Migrate;
+				Go.Command.Issuer = Obs.Issuer;
+				Go.Command.City = Handle;
+				Go.Confirm = XWText::Str(TEXT("CityPanel.MigrateConfirm"));
+				const FCommandResult GoCheck = XWCommand::Check(World, Go.Command);
+				Go.bEnabled = GoCheck.bOk;
+				Go.Reason = GoCheck.bOk ? FString() : GoCheck.Text;
+			}
 
 			FXWCityPanelEntry& Wait = Out.Entries.AddDefaulted_GetRef();   // 先拖着 = 先不管（B-d）
 			Wait.Page = 3;

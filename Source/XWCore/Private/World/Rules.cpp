@@ -1817,7 +1817,7 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { return; }
-		if (World.IsOneCityCivilization(CivHandle)) { return; }   // 犹格文明只能有一座城（玩家介入 A-1）
+		if (World.IsPlayerControlled(CivHandle)) { return; }   // 犹格派谁去建城由玩家下令（建城的个人指令）
 		if (XWRegime::ForbidsNewCity(World, CivHandle)) { return; }   // 禅让制只能攻占（5d-1）
 		int32 Settlers = 0;
 		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
@@ -4014,7 +4014,7 @@ namespace
 				}
 			}
 			// 建城
-			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees()) && !World.IsOneCityCivilization(CivHandle)
+			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees()) && !World.IsPlayerControlled(CivHandle)   // 犹格建城由玩家下令
 				&& !XWRegime::ForbidsNewCity(World, CivHandle) && !CivJobFull(World, *Civ, CivHandle, EPersonJobKind::FoundCity))
 			{
 				for (const FSiteChoice& S : CitySites(World, CivHandle, Origin, Ring, Taken, Elite, K))

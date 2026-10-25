@@ -108,6 +108,8 @@ CityPanel.PlaceableTiles,能放 {Count} 格
 CityPanel.Population,人口 {Population}
 CityPanel.PostSpecialist,{Name} ——当专家：{District}
 CityPanel.PurgeConfirm,杀光信新神的人。死掉的人回不来，确定？
+CityPanel.MigrateLabel,迁徙（信旧神的非凡者迁去本国别的城，城归新神的文明）
+CityPanel.MigrateConfirm,这座城会交给新神的文明，信旧神的非凡者迁走。确定？
 CityPanel.PurgeLabel,杀光（杀掉信新神的人，城不易主）
 CityPanel.PutOffLabel,先拖着（不挡回合，拖着受罚）
 CityPanel.QueueBuilding,排：{Building} · {Cost} · {Turns}{Saved}
@@ -225,7 +227,6 @@ DealTable.WhyNoRoom,收的一方首都库放不下
 DealTable.WhyNoRoute,两国之间没有商路，交易不了
 DealTable.WhyNotHostile,关系值到敌视（≤ −30）才能索要
 DealTable.WhyOk,可以
-DealTable.WhyOneCity,犹格文明只能有一座城，不能收城
 DealTable.WhyOther,交易不了
 DealTable.WillAccept,他们会接受
 

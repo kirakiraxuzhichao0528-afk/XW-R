@@ -4364,7 +4364,7 @@ void AXWDemoPlayerController::ToggleNoticeLog()
 			FXWStoryLogRow& Row = Stories.AddDefaulted_GetRef();
 			Row.Turn = R.Turn;
 			Row.Civ = R.CivName;
-			Row.bYog = R.Civ.IsSet() && Sim->IsOneCityCivilization(R.Civ);
+			Row.bYog = R.Civ.IsSet() && Sim->IsPlayerControlled(R.Civ);
 			Row.Summary = R.Summary;
 			Row.Choices = XWStoryEngine::DescribeChoices(*Sim, R);
 			Row.Status = R.bAwaitingPlayer ? 2 : R.bAwaitingModel ? 4 : R.bByPlayer ? 1 : R.bByModel ? 3 : 0;

@@ -1175,12 +1175,6 @@ public:
 	bool IsCityCenter(int32 TileIndex) const;
 
 	/**
-	 * 只能有一座城的文明（玩家介入 A-1，2026-10-08 用户定）：主神是犹格（`FGod::bIsPlayerGod`）的那个文明。
-	 * 不能建第二座城；打下的城只能摧毁或解放；交易里不能收城；别国城迁徙到它时城留原主
-	 */
-	bool IsOneCityCivilization(FCivilizationHandle Civ) const;
-
-	/**
 	 * 这国的头（重做落地 1e-2c-4，用户定甲）：有王就是王；没有王（律令前）就是领头人 —— 首都的开国者还活着、还是本国的人就是他，
 	 * 否则本国序列最高的人，同档取对本国认同最高的，再同取先登记的。立场的忠诚、民心、倒戈、人际事件表的 CivKing 都问它
 	 */
@@ -1194,9 +1188,10 @@ public:
 	/**
 	 * 这个文明由玩家操控：犹格文明只能由玩家操控（玩家介入 A-2b，2026-10-08 用户定，没有开关）。
 	 * 王、城主、普通人规则兜底和大模型都不替他们决定，等玩家下令；精英照旧问大模型、照答案做事（A-2）。
-	 * 犹格不投呓语圈，犹格文明只从开局玩家选首都来（A-4）；无头长跑里没有犹格文明
+	 * 犹格不投呓语圈，犹格文明只从开局玩家选首都来（A-4）；无头长跑里没有犹格文明。
+	 * 就是主神是犹格（`FGod::bIsPlayerGod`）的那个文明；它和别的文明一样能有多座城（2026-10-25 放开）
 	 */
-	bool IsPlayerControlled(FCivilizationHandle Civ) const { return IsOneCityCivilization(Civ); }
+	bool IsPlayerControlled(FCivilizationHandle Civ) const;
 
 	/** 进城：站在**自家文明任意一座城**的市中心格上就能进，成为那座城的市民，离开地图 */
 	ECityPassResult EnterCity(FPersonHandle Person);

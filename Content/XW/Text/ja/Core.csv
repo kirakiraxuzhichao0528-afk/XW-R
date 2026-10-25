@@ -106,8 +106,7 @@ Command.NothingThere,予約にその項目はない
 Command.NothingToPutOff,後回しにできる件はない
 Command.Ok,可能
 Command.OneAtATime,一度に予約できるのは一つ。完成してから選ぶ（または先に取り下げる）
-Command.OneCityOnly,ヨグの文明は都市を一つしか持てない
-Command.OneCityOnly2,ヨグの文明にはこの都市しかなく、移住はそれを手放すことになる：皆殺しにするか、後回しにするしかない
+Command.CapitalNoMigrate,主人公が都に座しているため、都は移住できない：皆殺しにするか、後回しにするしかない
 Command.SameTile,すでにそのマスに立っている
 Command.TooClose,「{City}」から {Distance} マス未満
 Command.TooMany,方針は最大 {Max} 個

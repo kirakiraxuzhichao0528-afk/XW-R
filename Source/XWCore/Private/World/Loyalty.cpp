@@ -476,8 +476,7 @@ void TickYearJudge(FXWWorld& World)
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || !City->Civilization.IsSet()) { continue; }
 		const FDefectionPoll Result = Poll(CityHandle, World);
-		if (Result.LeaningTo.IsSet() && Result.Share > Params.DefectThreshold
-			&& !World.IsOneCityCivilization(Result.LeaningTo))   // 只能有一座城的文明（犹格）接不了
+		if (Result.LeaningTo.IsSet() && Result.Share > Params.DefectThreshold)
 		{
 			Defections.Add({ CityHandle, Result.LeaningTo });
 		}

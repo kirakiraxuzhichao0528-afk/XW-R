@@ -328,10 +328,6 @@ bool Capture(FXWWorld& World, FCityHandle CityHandle, FCivilizationHandle NewOwn
 		return true;
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s captured by %s (formerly %s)"), *CityName, To ? *To->Name : TEXT("?"), From ? *From->Name : TEXT("?"));
-	if (bConquest && World.IsOneCityCivilization(NewOwner))
-	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s can only have one city: %s must be razed or liberated this turn; otherwise rules decide at turn end"), To ? *To->Name : TEXT("?"), *CityName);
-	}
 
 	FChronicleEntry Entry;
 	Entry.Kind = EChronicleKind::CityCaptured;
@@ -386,7 +382,6 @@ const TCHAR* GetLiberateResultName(ELiberateResult Result)
 	case ELiberateResult::Ok:                     return XWText::Ptr(TEXT("Enum.ELiberateResult.Ok"));
 	case ELiberateResult::NoCity:                 return XWText::Ptr(TEXT("Enum.ELiberateResult.NoCity"));
 	case ELiberateResult::NotJustCaptured:        return XWText::Ptr(TEXT("Enum.ELiberateResult.NotJustCaptured"));
-	case ELiberateResult::NotOneCityCivilization: return XWText::Ptr(TEXT("Enum.ELiberateResult.NotOneCityCivilization"));
 	case ELiberateResult::NoOriginalOwner:        return XWText::Ptr(TEXT("Enum.ELiberateResult.NoOriginalOwner"));
 	default:                                      return XWText::Ptr(TEXT("Enum.ELiberateResult.Default"));
 	}
@@ -397,7 +392,6 @@ ELiberateResult CanLiberate(const FXWWorld& World, FCityHandle CityHandle)
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return ELiberateResult::NoCity; }
 	if (City->CapturedTurn != World.GetCurrentTurn()) { return ELiberateResult::NotJustCaptured; }
-	if (!World.IsOneCityCivilization(City->Civilization)) { return ELiberateResult::NotOneCityCivilization; }
 	const FCivilizationHandle Original = City->FoundingCivilization;
 	if (!Original.IsSet() || !World.GetEntities().FindCivilization(Original) || Original == City->CapturedFrom || Original == City->Civilization)
 	{
@@ -437,19 +431,6 @@ void TickSieges(FXWWorld& World)
 			Mut->SiegeStartTurn = INDEX_NONE;
 			Mut->SiegeAttacker = FCivilizationHandle();
 		}
-	}
-}
-
-void TickPendingDisposal(FXWWorld& World)
-{
-	TArray<FCityHandle> All;
-	World.GetCities().GetAllCities(All);
-	for (FCityHandle H : All)   // 注册表序：确定
-	{
-		const FCity* City = World.GetCities().Find(H);
-		if (!City || City->bIsCapital || City->CapturedTurn != World.GetCurrentTurn() || !World.IsOneCityCivilization(City->Civilization)) { continue; }
-		if (CanLiberate(World, H) == ELiberateResult::Ok) { Liberate(World, H); }
-		else { Raze(World, H); }
 	}
 }
 

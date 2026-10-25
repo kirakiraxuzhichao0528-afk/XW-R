@@ -547,7 +547,7 @@ void TickUnrest(FXWWorld& World)
 			City->UnrestTurn = Turn;
 			continue;
 		}
-		if (Turn - City->UnrestTurn >= GetUnrestTurns(World) && !World.IsPlayerControlled(City->Civilization))   // 犹格的城不到期（B-b）
+		if (Turn - City->UnrestTurn >= GetUnrestTurns(World) && !(City->bIsCapital && World.IsPlayerControlled(City->Civilization)))   // 犹格的首都不到期（B-b）；别的城照常到期迁徙
 		{
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s faith unrest expired without an order; migrating"), *City->Name);
 			Migrate(World, H);
@@ -633,8 +633,7 @@ EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle CityHandle)
 
 	if (FCity* After = World.GetCities().Find(CityHandle)) { EndUnrest(*After); NoteUnrest(World, CityHandle, EWorldEventKind::UnrestEnded, FGodHandle()); }
 	const FCivilizationHandle NewOwner = CivOfGod(World, God);
-	const bool bTaken = NewOwner.IsSet() && !World.IsOneCityCivilization(NewOwner)   // 犹格文明不收城：非凡者照常迁走、城留原主（玩家介入 A-1）
-		&& XWCityDefense::Capture(World, CityHandle, NewOwner, /*bConquest*/ false);
+	const bool bTaken = NewOwner.IsSet() && XWCityDefense::Capture(World, CityHandle, NewOwner, /*bConquest*/ false);
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s migration: %d extraordinary went to other cities, %d left as unaffiliated, %d found no place; city %s"),
 		*Name, Moved, Left, Lost, bTaken ? TEXT("changed hands") : TEXT("did not change hands"));
 	return EUnrestOrderResult::Ok;

@@ -548,7 +548,6 @@ Enum.ELiberateResult.Default,不明な理由
 Enum.ELiberateResult.NoCity,その都市はない
 Enum.ELiberateResult.NoOriginalOwner,都市を築いた文明がもういないか、今回攻められた側そのもの
 Enum.ELiberateResult.NotJustCaptured,解放できるのは攻め落としたそのターンだけ
-Enum.ELiberateResult.NotOneCityCivilization,都市を解放できるのはヨグの文明だけ
 Enum.ELiberateResult.Ok,可能
 Enum.EMonsterHabitat.Anywhere,どこでも
 Enum.EMonsterHabitat.Barrow,古塚

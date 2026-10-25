@@ -183,7 +183,7 @@ FCivilizationHandle FindYogCivilization(const FXWWorld& World)
 {
 	TArray<FCivilizationHandle> Civs;
 	World.GetEntities().GetAllCivilizations(Civs);
-	for (FCivilizationHandle Civ : Civs) { if (World.IsOneCityCivilization(Civ)) { return Civ; } }
+	for (FCivilizationHandle Civ : Civs) { if (World.IsPlayerControlled(Civ)) { return Civ; } }
 	return FCivilizationHandle();
 }
 

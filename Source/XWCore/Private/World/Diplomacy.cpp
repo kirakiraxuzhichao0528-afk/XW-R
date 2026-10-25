@@ -215,7 +215,6 @@ const TCHAR* GetDealResultName(EDealResult Result)
 	case EDealResult::HasBlueprint:    return TEXT("HasBlueprint");
 	case EDealResult::NoRoom:          return TEXT("NoRoom");
 	case EDealResult::NoOffer:         return TEXT("NoOffer");
-	case EDealResult::OneCityOnly:     return TEXT("OneCityOnly");
 	default:                           return TEXT("?");
 	}
 }
@@ -1053,7 +1052,6 @@ namespace
 				break;
 			case EDealItemKind::City:
 			{
-				if (World.IsOneCityCivilization(Receiver)) { return EDealResult::OneCityOnly; }   // 犹格文明不收城（玩家介入 A-1）
 				const FCity* City = World.GetCities().Find(D.City);
 				if (!City || City->Civilization != Giver || City->bIsCapital || SeenCities.Contains(D.City)) { return EDealResult::BadItem; }
 				for (FPersonHandle P : D.Stay) { if (!City->Citizens.Contains(P)) { return EDealResult::BadItem; } }
