@@ -2,7 +2,6 @@
   "_说明": [
     "主干（第一版落地 L8a，剧情三层的第一层）：手写的世界观大线，排成里程碑图——一段的 After 就是它的前置里程碑，Condition 写要攒够的东西（线索、神谕、回合）。不经讲故事者，满足就演。",
     "第一版做到「海底的回声」之后两个节点（用户定甲）：Main.AbyssEcho（亚当经奈亚第一次递话，引出解密神谕 Adam.Echo）→ Main.AdamPrison（亚当被囚的海底）→ Main.NyarHint（奈亚是谁的第一个暗示）。以后照这张图往下加（亚当的秘密、犹格的目的、主角慢慢有了人性）。",
-    "Main.FirstRewind：第一次回溯（一局进行中读档，L5f 的钩子）时主角的独白。",
     "文字都是中文占位，改写自公版作品（每段的 _Source）；AGENTS 第五节例外，定稿后统一翻。"
   ],
   "Version": 1,
@@ -50,15 +49,6 @@
           {"Text": "（假装没听出来）", "Effects": ["Hero.SetTag Main.HidesDoubt"]}
          ]},
         {"Speaker": "Messenger", "Text": "我是带话的人呀。你哥哥的话，犹格的话，有时候……也是我自己的话。"}
-      ] },
-    { "Id": "Main.FirstRewind", "Kind": "Dialog", "Layer": "Main", "Trigger": "FirstRewind",
-      "Summary": "主角第一次回到了之前",
-      "_Source": "改写自《庄子·齐物论》「方生方死，方死方生」",
-      "Roles": [{"Name": "Hero", "From": "Trigger", "Condition": "Hero.IsProtagonist"}],
-      "Pages": [
-        {"Text": "门开了，又合上。你站在一刻之前。刚才死去的人还活着，刚才丢掉的城还在，刚才说出口的话还没有说。"},
-        {"Text": "方生方死，方死方生。他们不记得，只有你记得。这就是犹格分给你的东西：你能开门，连时间的门也能开。"},
-        {"Text": "可每开一次，你就离他们远一点。他们只活一次，你却可以一遍遍地重来。"}
       ] }
   ]
 }

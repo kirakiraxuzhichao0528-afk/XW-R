@@ -289,8 +289,8 @@ struct FCombatParams
 	/** 星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（ER-6-11d d3-a，占位） */
 	float SiegeIgnorePercent;
 
-	/** 城在交战期间，城里的人每回合合计最多回多少神性（= 远古密修所的速率；先给承受守军，d3-c） */
-	float CityEngagedRecovery;
+	/** 城在交战期间，城里的人每回合各回自己上限的这么多百分点（伤兵池 + 征兵；用户 2026-10-26 定按比例，原来全城合计最多 20） */
+	float CityEngagedRecoveryPct;
 
 	/** 征兵（第一版落地 L5a-5，用户定按比例、不花国库）：每座本国的城每回合至少回神性上限的这么多百分点（建筑的「神性回补」高的用建筑的） */
 	float RecoveryBasePct;

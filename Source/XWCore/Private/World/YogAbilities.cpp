@@ -6,16 +6,10 @@
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "Entity/EntityRegistry.h"
-#include "Misc/FileHelper.h"
-#include "Misc/Paths.h"
 #include "World/Bonds.h"
-#include "World/Chronicle.h"
 #include "World/Commands.h"
-#include "World/Documents.h"
-#include "World/Edicts.h"
 #include "World/Errands.h"
 #include "World/Missionary.h"
-#include "World/Obedience.h"
 #include "World/Oracles.h"
 #include "World/Spatial.h"
 #include "World/Stances.h"
@@ -26,10 +20,7 @@ const TCHAR* GetYogAbilityId(EYogAbility Ability)
 	switch (Ability)
 	{
 	case EYogAbility::InnerVoice: return TEXT("InnerVoice");
-	case EYogAbility::Rewind:     return TEXT("Rewind");
 	case EYogAbility::Panel:      return TEXT("Panel");
-	case EYogAbility::Omen:       return TEXT("Omen");
-	case EYogAbility::Retrospect: return TEXT("Retrospect");
 	case EYogAbility::Presence:   return TEXT("Presence");
 	case EYogAbility::Fate:       return TEXT("Fate");
 	case EYogAbility::Door:       return TEXT("Door");
@@ -121,8 +112,6 @@ namespace
 		{
 		case ECommandVerb::SetInnerVoice: return EYogAbility::InnerVoice;
 		case ECommandVerb::YogPanel:      return EYogAbility::Panel;
-		case ECommandVerb::YogOmen:       return EYogAbility::Omen;
-		case ECommandVerb::YogRetrospect: return EYogAbility::Retrospect;
 		case ECommandVerb::YogPresence:   return EYogAbility::Presence;
 		case ECommandVerb::YogFate:       return EYogAbility::Fate;
 		default:                          return EYogAbility::Num;
@@ -207,35 +196,6 @@ namespace
 		return true;
 	}
 
-	/** n 回合里败露次数少于 Limit 的几率（每回合 q） */
-	float ChanceBelow(int32 Turns, float Q, int32 Limit)
-	{
-		if (Q <= 0.0f) { return 1.0f; }
-		if (Q >= 1.0f) { return Turns < Limit ? 1.0f : 0.0f; }
-		float Sum = 0.0f;
-		double Binom = 1.0;   // C(n, k)
-		for (int32 K = 0; K < Limit && K <= Turns; ++K)
-		{
-			if (K > 0) { Binom = Binom * (Turns - K + 1) / K; }
-			Sum += (float)(Binom * FMath::Pow(Q, (float)K) * FMath::Pow(1.0f - Q, (float)(Turns - K)));
-		}
-		return FMath::Clamp(Sum, 0.0f, 1.0f);
-	}
-
-	TArray<FFirstRewindHook>& RewindHooks() { static TArray<FFirstRewindHook> List; return List; }
-	FString RewindFile() { return FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("Rewinds.txt")); }
-
-	/** 回溯次数文件：每行「局 Id<Tab>次数」 */
-	void ReadRewinds(TMap<FString, int32>& Out)
-	{
-		TArray<FString> Lines;
-		if (!FFileHelper::LoadFileToStringArray(Lines, *RewindFile())) { return; }
-		for (const FString& Line : Lines)
-		{
-			FString Key, Count;
-			if (Line.Split(TEXT("\t"), &Key, &Count)) { Out.Add(Key, FCString::Atoi(*Count)); }
-		}
-	}
 }
 
 // --- 表与开放 -----------------------------------------------------------------
@@ -265,11 +225,6 @@ bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutK
 	const EYogAbility A = AbilityOf(Command.Verb);
 	const FYogAbilityDef* D = A != EYogAbility::Num ? Find(A) : nullptr;
 	if (!D || D->Energy <= 0) { return false; }
-	if (A == EYogAbility::Omen)   // 同一回合同一道再看不花（看的那一条指令照扣：执行在扣精力之前，序号那时还没往后走）
-	{
-		const int32 I = World.YogAbilities.Omens.Find(Command.Id);
-		if (I != INDEX_NONE && World.YogAbilities.OmenSeqs.IsValidIndex(I) && World.YogAbilities.OmenSeqs[I] != World.NextCommandSeq) { return false; }
-	}
 	OutKind = D->Kind;
 	OutAmount = D->Energy;
 	return true;
@@ -301,14 +256,6 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		if (!P) { return Fail(TEXT("NoPerson"), TEXT("Yog.NoPerson")); }
 		return S.Panels.Contains(C.Target) ? Fail(TEXT("AlreadyOpen"), TEXT("Yog.PanelAlreadyOpen")) : Ok();
 	}
-	case EYogAbility::Omen:
-	{
-		const FEdictDef* Def = XWEdicts::Find(C.Id);
-		return Def && Def->Verb == ECommandVerb::Num ? Ok() : Fail(TEXT("NoEdict"), TEXT("Yog.NoEdict"));
-	}
-	case EYogAbility::Retrospect:
-		if (!World.GetChronicle().GetEntries().IsValidIndex(C.Slot)) { return Fail(TEXT("NoEntry"), TEXT("Yog.NoEntry")); }
-		return S.LookedBack.Contains(C.Slot) ? Fail(TEXT("AlreadyLooked"), TEXT("Yog.AlreadyLooked")) : Ok();
 	case EYogAbility::Presence:
 		if (C.Tile < 0 || C.Tile >= World.GetMap().GetTileCount()) { return Fail(TEXT("BadTile"), TEXT("Yog.BadTile")); }
 		return S.PresenceTile != INDEX_NONE ? Fail(TEXT("AlreadyPresent"), TEXT("Yog.AlreadyPresent")) : Ok();
@@ -335,17 +282,6 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 		break;
 	case EYogAbility::Panel:
 		S.Panels.AddUnique(C.Target);
-		break;
-	case EYogAbility::Omen:
-	{
-		FString Why;
-		const float Chance = GetOmenChance(World, C, &Why);
-		if (!S.Omens.Contains(C.Id)) { S.Omens.Add(C.Id); S.OmenSeqs.Add(World.NextCommandSeq); }
-		R.Text = XWText::Fmt(TEXT("Yog.OmenResult"), TEXT("Tenths"), XWText::Int(FMath::RoundToInt(Chance * 10.0f)), TEXT("Why"), FText::FromString(Why));
-		break;
-	}
-	case EYogAbility::Retrospect:
-		S.LookedBack.AddUnique(C.Slot);
 		break;
 	case EYogAbility::Presence:
 	{
@@ -407,7 +343,9 @@ bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)
 	Out.Belief = XWStances::GetMainGod(World, Person);
 	if (Out.Belief.IsSet()) { Out.Faith = XWStances::GetFaith(World, Person, Out.Belief); }
 	Out.FaithLead = FMath::Max(0.0f, Out.Faith - FaithSecond);
-	Out.Chosen = XWOracles::GetChosenGod(World, Person);
+	TArray<FNetNode> Choosers;   // 神选：神 → 人的身份「神选」（直接读关系网络，不调神谕：神谕调名分，能力挂在名分那张卡下，2026-10-26 拆互相调用）
+	XWNetwork::FindSubjectsToward(World, FNetNode::Of(Person), TEXT("Chosen"), Choosers);
+	for (const FNetNode& N : Choosers) { if (N.AsGod().IsSet() && XWNetwork::HasLabel(World, N, TEXT("Chosen"), FNetNode::Of(Person))) { Out.Chosen = N.AsGod(); break; } }
 	return true;
 }
 
@@ -444,123 +382,12 @@ void AddPresenceSight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32
 	for (const FSpatialTileHit& H : Tiles) { InOutTiles.Add(H.Tile); }
 }
 
-// --- 预兆 ---------------------------------------------------------------------
-
-float GetOmenChance(const FXWWorld& World, const FXWCommand& EdictDraft, FString* OutWhy)
-{
-	auto Why = [OutWhy](const FString& Text) { if (OutWhy) { *OutWhy = Text; } };
-	FXWCommand C = EdictDraft;
-	C.Verb = ECommandVerb::IssueEdict;
-	const FEdictDef* Def = XWEdicts::Find(C.Id);
-	if (!Def) { Why(XWText::Str(TEXT("Yog.NoEdict"))); return 0.0f; }
-
-	// ① 过审、解锁、冷却、金币（强行颁布照样算过）
-	const FCommandResult Checked = XWEdicts::Check(World, C);
-	if (!Checked.bOk) { Why(Checked.Text); return 0.0f; }
-
-	// ② 承办人听不听（同指令层的听令：危险度读敕令表，坏事看他在不在乎对象）；讨价还价算肯办（答应条件就照办）
-	const FPersonHandle Actor = C.Actor;
-	if (Actor.IsSet() && Actor != World.GetProtagonist())
-	{
-		const FObedienceVerdict V = XWObedience::Judge(World, Actor, C.Verb, FMath::Max(0.0f, XWEdicts::GetDanger(C.Id)), Def->bHarms ? C.Target : FPersonHandle());
-		if (V.Answer == EObedience::Delay || V.Answer == EObedience::Refuse) { Why(V.Text); return 0.0f; }
-	}
-	if (Def->Settle != EEdictSettle::Errand || Def->ErrandKind.IsNone()) { Why(FString()); return 1.0f; }
-
-	// ③ 差事：期限内办不办得完、败露会不会满到失败
-	const FErrandKindDef* Kind = XWErrands::FindKind(Def->ErrandKind);
-	if (!Kind || !Actor.IsSet()) { Why(FString()); return 1.0f; }
-	FErrand E;
-	E.Kind = Def->ErrandKind;
-	E.Leader = Actor;
-	E.Members = C.People;
-	int32 Turns = Kind->DefaultTurns;
-	if (!Kind->bWalks)   // 要走路的（传教、出征、探索、办神谕）进度不自己涨，只算败露
-	{
-		float Per = XWErrands::GetProgressPerTurn(World, E);
-		const FEdictParams& Pa = XWParams::Get<FEdictParams>();
-		const FKingRegard R = XWAuthority::GetRegard(World, Actor, World.GetProtagonist());
-		Per *= FMath::Clamp(1.0f + (R.Grace - R.Hate) / FMath::Max(1.0f, Pa.EagerDivisor), Pa.EagerMin, Pa.EagerMax);   // 走样：同敕令的卖力系数
-		if (Per <= 0.0f) { Why(XWText::Str(TEXT("Yog.OmenTooSlow"))); return 0.0f; }
-		Turns = FMath::CeilToInt(100.0f / Per);
-		if (Turns > Kind->DefaultTurns) { Why(XWText::Str(TEXT("Yog.OmenTooSlow"))); return 0.0f; }
-	}
-	const float Q = XWErrands::GetExposureChance(World, E) / 100.0f;
-	const float Chance = ChanceBelow(Turns, Q, FMath::Max(1, XWParams::Get<FErrandParams>().ExposureLimit));
-	Why(Chance < 1.0f ? XWText::Str(TEXT("Yog.OmenExposure")) : FString());
-	return Chance;
-}
-
-bool HasOmen(const FXWWorld& World, FName EdictId) { return World.YogAbilities.Omens.Contains(EdictId); }
-
-// --- 回望 ---------------------------------------------------------------------
-
-bool HasLookedBack(const FXWWorld& World, int32 ChronicleEntry) { return World.YogAbilities.LookedBack.Contains(ChronicleEntry); }
-
-bool GetRetrospect(const FXWWorld& World, int32 ChronicleEntry, FRetrospectView& Out)
-{
-	Out = FRetrospectView();
-	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
-	if (!HasLookedBack(World, ChronicleEntry) || !Entries.IsValidIndex(ChronicleEntry)) { return false; }
-	const FChronicleEntry& X = Entries[ChronicleEntry];
-	Out.Entry = ChronicleEntry;
-	TArray<FNetNode> Subjects;
-	if (X.Person.IsSet()) { Subjects.Add(FNetNode::Of(X.Person)); }
-	if (X.City.IsSet()) { Subjects.Add(FNetNode::Of(X.City)); }
-	if (X.Civ.IsSet()) { Subjects.Add(FNetNode::Of(X.Civ)); }
-	if (X.OtherCiv.IsSet()) { Subjects.Add(FNetNode::Of(X.OtherCiv)); }
-	const int32 Radius = FMath::Max(0, Params().RetrospectRadius);
-
-	// 暗中办这件事的人：那一回合还在办（或那一回合结束）的暗中差事，对着事主或事发那一片
-	for (const FErrand& E : World.Errands.List)
-	{
-		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
-		if (!Kind || !Kind->bSecret || E.StartTurn > X.Turn || (E.Status != EErrandStatus::Active && E.EndTurn < X.Turn)) { continue; }
-		const bool bAim = Subjects.Contains(E.Target)
-			|| (E.TargetTile != INDEX_NONE && X.Tile != INDEX_NONE && World.GetGrid().GetDistance(E.TargetTile, X.Tile) <= Radius);
-		if (!bAim) { continue; }
-		Out.Hands.AddUnique(E.Leader);
-		for (FPersonHandle M : E.Members) { Out.Hands.AddUnique(M); }
-		if (E.Issuer.IsSet()) { Out.Issuers.AddUnique(E.Issuer); }
-	}
-
-	// 那一回合说到事主（或出自动手的人）的文书
-	for (const FDocument& D : World.Documents.List)
-	{
-		if (D.Turn != X.Turn) { continue; }
-		bool bAbout = Subjects.Contains(D.Speaker) || Out.Hands.Contains(D.Speaker.AsPerson());
-		for (const FDocFact& F : D.Facts) { bAbout = bAbout || Subjects.Contains(F.About); }
-		if (bAbout) { Out.Documents.Add(D.Id); }
-	}
-	return true;
-}
-
-// --- 回溯 ---------------------------------------------------------------------
-
-int32 NoteRewind(FXWWorld& World, const FString& GameKey)
-{
-	TMap<FString, int32> All;
-	ReadRewinds(All);
-	const int32 Count = ++All.FindOrAdd(GameKey);
-	All.KeySort([](const FString& A, const FString& B) { return A < B; });
-	TArray<FString> Lines;
-	for (const TPair<FString, int32>& P : All) { Lines.Add(FString::Printf(TEXT("%s\t%d"), *P.Key, P.Value)); }
-	FFileHelper::SaveStringArrayToFile(Lines, *RewindFile(), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
-	UE_LOG(LogTemp, Log, TEXT("[XW] Rewind %d for game %s"), Count, *GameKey);
-	if (Count == 1) { for (FFirstRewindHook Hook : RewindHooks()) { if (Hook) { Hook(World); } } }
-	return Count;
-}
-
-void AddFirstRewindHook(FFirstRewindHook Hook) { RewindHooks().Add(Hook); }
-
 // --- 回合 ---------------------------------------------------------------------
 
 void TickTurn(FXWWorld& World)
 {
 	FWorldYogAbilities& S = World.YogAbilities;
 	S.Panels.Reset();
-	S.Omens.Reset();
-	S.OmenSeqs.Reset();
 	S.PresenceTile = INDEX_NONE;   // 视野在这之后的那次刷新里收回
 }
 }

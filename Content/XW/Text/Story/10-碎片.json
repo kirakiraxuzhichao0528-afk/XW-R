@@ -2,7 +2,7 @@
   "_说明": [
     "碎片（第一版落地 L8a，剧情三层的第二层）：模板定骨架（触发点、要几个什么样的角色、有哪几种走向），文字预先写好、带参数。满足条件的先收成候选，由讲故事者按张力与节奏曲线挑（一个文明一回合最多 1 段）。",
     "字段：Category 类（同一类隔 Story.CategoryCooldown 回合）· Weight 权重 · Tension 张力 −2 ~ +2（坏事加压、好事放松）。选角条件读关系网络：Rel.<种类>.<角色>、Label.<身份>.<角色>、Care.<角色>、Grudge.<角色>、Mood.<心境>、Identification、Loyalty、TrustHero、FaithLevel、CareCount、GrudgeCount、HasLover 等（XW.Story.List 列全）。",
-    "原来的 100 段占位碎片 L8a 全删了（用户定乙，靠 Git 兜底），这里先用公版作品改写 30 段；主角色都要是犹格文明的人（碎片是讲给玩家的）。文字都是中文占位（AGENTS 第五节例外），出处写在 _Source。"
+    "原来的 100 段占位碎片 L8a 全删了（用户定乙，靠 Git 兜底），这里先用公版作品改写 30 段；主角色哪一国的人都行（2026-10-26 用户定乙：别国也能演；一段一局只演一次，别国用掉了玩家就看不到）。文字都是中文占位（AGENTS 第五节例外），出处写在 _Source。"
   ],
   "Version": 1,
   "Stories": [
@@ -10,7 +10,7 @@
       "Summary": "{Admirer.Name}朝{Hero.Name}抛了一枚梅子",
       "_Source": "《诗经·召南·摽有梅》",
       "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Age >= 16", "Hero.InCity", {"Not": "Hero.HasSpouse"}, {"Not": "Hero.IsProtagonist"}]},
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Age >= 16", "Hero.InCity", {"Not": "Hero.HasSpouse"}, {"Not": "Hero.IsProtagonist"}]},
         {"Name": "Admirer", "From": "Pick", "Condition": ["Admirer.Civ == Own", "Admirer.Age >= 16", "Admirer.Rel.Affection.Hero >= 30", {"Not": "Admirer.Label.Lover.Hero"}]}
       ],
       "Pages": [
@@ -25,7 +25,7 @@
       "Summary": "{Hero.Name}与{Spouse.Name}成婚那夜，有人说起月下的老人",
       "_Source": "李复言《续玄怪录·定婚店》月下老人",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Spouse", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -40,7 +40,7 @@
       "Summary": "{Hero.Name}说昨夜梦见了巫山的神女",
       "_Source": "宋玉《高唐赋》",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Other", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -55,7 +55,7 @@
       "Summary": "{Hero.Name}和{Other.Name}的事传开了",
       "_Source": "《史记·司马相如列传》卓文君夜奔",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Other", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -70,7 +70,7 @@
       "Summary": "{Hero.Name}发现了{Spouse.Name}的事",
       "_Source": "刘向《列女传·鲁秋洁妇》秋胡戏妻",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Spouse", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -85,7 +85,7 @@
       "Summary": "{Hero.Name}与{Other.Name}在桃树下结义",
       "_Source": "《三国演义》第一回 桃园结义",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Other", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -100,7 +100,7 @@
       "Summary": "{Hero.Name}割断了和{Other.Name}同坐的席子",
       "_Source": "《世说新语·德行》管宁割席",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Other", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -115,7 +115,7 @@
       "Summary": "{Hero.Name}背弃了{Other.Name}",
       "_Source": "《伊索寓言·两个朋友与熊》",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Other", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -130,7 +130,7 @@
       "Summary": "{Friend.Name}替{Hero.Name}担下了一笔账",
       "_Source": "《史记·管晏列传》管鲍之交",
       "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.InCity", {"Not": "Hero.IsProtagonist"}]},
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.InCity", {"Not": "Hero.IsProtagonist"}]},
         {"Name": "Friend", "From": "Pick", "Condition": ["Friend.Civ == Own", "Friend.Care.Hero >= 50", "Hero.Care.Friend >= 30"]}
       ],
       "Pages": [
@@ -144,7 +144,7 @@
       "Summary": "{Hero.Name}摔了琴",
       "_Source": "《吕氏春秋·本味》伯牙绝弦",
       "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Mood.Grief >= 40", {"Not": "Hero.IsProtagonist"}]}
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Mood.Grief >= 40", {"Not": "Hero.IsProtagonist"}]}
       ],
       "Pages": [
         {"Text": "{Hero.Name}从前弹琴，总有个人在旁边听，听得出高山，也听得出流水。那个人不在了。"},
@@ -158,7 +158,7 @@
       "Summary": "{Hero.Name}在{Lost.Name}的灵前敲着瓦盆唱歌",
       "_Source": "《庄子·至乐》庄子鼓盆而歌",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Lost", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -173,7 +173,7 @@
       "Summary": "{Hero.Name}梦见自己是一只蝴蝶",
       "_Source": "《庄子·齐物论》庄周梦蝶",
       "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Intelligence >= 5", {"Not": "Hero.IsProtagonist"}]}
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Intelligence >= 5", {"Not": "Hero.IsProtagonist"}]}
       ],
       "Pages": [
         {"Text": "{Hero.Name}梦见自己是一只蝴蝶，飞来飞去，很快活，不知道自己是{Hero.Name}。醒来，又分明是{Hero.Name}。"},
@@ -187,7 +187,7 @@
       "Summary": "{Hero.Name}晋升那夜，做了一个很长的梦",
       "_Source": "沈既济《枕中记》黄粱一梦",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+        {"Name": "Hero", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "{Hero.Name}晋升了。那夜枕着一只青瓷枕睡下，梦里出将入相、儿孙满堂，活过了一辈子。"},
@@ -202,7 +202,7 @@
       "_Source": "《山海经·北山经》精卫填海",
       "Condition": "World.TriggerCount == 0",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+        {"Name": "Hero", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "{Hero.Name}带着人在那里耗了好几天，什么也没找到。回程的路上，看见一只小鸟衔着树枝，一趟一趟往海里扔。"},
@@ -216,7 +216,7 @@
       "Summary": "{Hero.Name}倒下了，有人说这未必是坏事",
       "_Source": "《淮南子·人间训》塞翁失马",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+        {"Name": "Hero", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "{Hero.Name}在交战里倒下了。来看他的老人讲了个故事：塞上有人丢了马，马带回一匹好马；儿子骑马摔断了腿，却因此躲过了征兵。"},
@@ -229,9 +229,8 @@
     { "Id": "Frag.Yu", "Kind": "Dialog", "Trigger": "Chronicle.Disaster", "Category": "Hardship", "Tension": 1,
       "Summary": "{Hero.Name}守在遭灾的{World.TriggerCity}，三过家门而不入",
       "_Source": "《孟子·滕文公上》大禹治水",
-      "Condition": "World.TriggerCiv == YogCiv",
       "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.InCity", "Hero.Endurance >= 5", "Hero.HasSpouse", {"Not": "Hero.IsProtagonist"}]}
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.InCity", "Hero.Endurance >= 5", "Hero.HasSpouse", {"Not": "Hero.IsProtagonist"}]}
       ],
       "Pages": [
         {"Text": "{World.TriggerCity}遭了灾。{Hero.Name}领着人堵口子、挖沟渠，好几次路过自家门口，听见孩子在里面哭，也没有进去。"},
@@ -244,9 +243,9 @@
     { "Id": "Frag.SnakeCatcher", "Kind": "Dialog", "Trigger": "Event.TaxYear", "Category": "Court", "Tension": 1,
       "Summary": "{World.TriggerCity}有人说，赋税比毒蛇还毒",
       "_Source": "柳宗元《捕蛇者说》",
-      "Condition": ["World.TriggerCiv == YogCiv", "World.TriggerId == Short"],
+      "Condition": ["World.TriggerId == Short"],
       "Roles": [
-        {"Name": "Governor", "From": "Trigger", "Condition": "Governor.Civ == YogCiv"}
+        {"Name": "Governor", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "{World.TriggerCity}的账又短了。城里有个捕蛇的人说：他祖父死在蛇口，父亲死在蛇口，他宁肯捕蛇抵税，也不愿去交那份赋。"},
@@ -260,7 +259,7 @@
       "Summary": "王看穿了{Liar.Name}的奏章",
       "_Source": "《史记·秦始皇本纪》指鹿为马",
       "Roles": [
-        {"Name": "Liar", "From": "Trigger", "Condition": "Liar.Civ == YogCiv"}
+        {"Name": "Liar", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "你听见了{Liar.Name}写奏章时的心声，和纸上写的完全是两回事。"},
@@ -274,7 +273,7 @@
       "Summary": "{Hero.Name}抗了旨",
       "_Source": "《史记·殷本纪》比干强谏",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+        {"Name": "Hero", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "{Hero.Name}不肯办。不是怕，是觉得这道旨意错了：「为人臣者，不得不以死争。」"},
@@ -288,7 +287,7 @@
       "Summary": "{Hero.Name}在河边用直钩钓鱼",
       "_Source": "《史记·齐太公世家》太公钓于渭滨",
       "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Age >= 50", "Hero.Intelligence >= 6", {"Not": "Hero.IsProtagonist"}, {"Not": "Hero.IsKing"}]}
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Age >= 50", "Hero.Intelligence >= 6", {"Not": "Hero.IsProtagonist"}, {"Not": "Hero.IsKing"}]}
       ],
       "Pages": [
         {"Text": "有人报：{Hero.Name}天天坐在河边钓鱼，钩是直的，离水三尺，一条也钓不上来。"},
@@ -302,7 +301,7 @@
       "Summary": "{Hero.Name}被神看了一眼，吓坏了",
       "_Source": "刘向《新序·杂事》叶公好龙",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+        {"Name": "Hero", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "{Hero.Name}平日最爱说神，墙上画神，衣上绣神，逢人就讲神迹。"},
@@ -316,7 +315,7 @@
       "Summary": "神选中了{Hero.Name}",
       "_Source": "干宝《搜神记》董永与天女",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+        {"Name": "Hero", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "从前有个穷人卖身葬父，路上遇见一个女子要嫁他，替他织了三百匹绢还了债，临走才说：「我是天上的织女，天帝感你孝心，叫我来帮你。」"},
@@ -330,7 +329,7 @@
       "Summary": "{Hero.Name}整夜担心天会塌下来",
       "_Source": "《列子·天瑞》杞人忧天",
       "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Mood.Terror >= 30", {"Not": "Hero.IsProtagonist"}]}
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Mood.Terror >= 30", {"Not": "Hero.IsProtagonist"}]}
       ],
       "Pages": [
         {"Text": "{Hero.Name}睡不着，整夜望着天：「天会不会塌下来？」"},
@@ -343,9 +342,8 @@
     { "Id": "Frag.Mulan", "Kind": "Dialog", "Trigger": "CityAttacked", "Category": "War", "Tension": 1,
       "Summary": "{Hero.Name}替年老的父亲上了城头",
       "_Source": "《木兰辞》",
-      "Condition": "World.TriggerCiv == YogCiv",
       "Roles": [
-        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Gender == Female", "Hero.Age >= 16", "Hero.Age <= 35", {"Not": "Hero.IsProtagonist"}]},
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Gender == Female", "Hero.Age >= 16", "Hero.Age <= 35", {"Not": "Hero.IsProtagonist"}]},
         {"Name": "Father", "From": "Pick", "Condition": ["Hero.Label.Father.Father", "Father.Age >= 50"]}
       ],
       "Pages": [
@@ -360,7 +358,7 @@
       "Summary": "{Hero.Name}和{Comrade.Name}同袍上阵",
       "_Source": "《诗经·秦风·无衣》",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Comrade", "From": "Pick", "Condition": ["Comrade.Civ == Own", "Comrade.OnMap", "Comrade.Rel.Trust.Hero >= 30"]}
       ],
       "Pages": [
@@ -374,7 +372,7 @@
       "Summary": "{Hero.Name}说要报{Rescuer.Name}的救命之恩",
       "_Source": "《左传·宣公十五年》结草",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Trigger"},
         {"Name": "Rescuer", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -388,7 +386,7 @@
       "Summary": "{Parent.Name}得了孩子{Baby.Name}",
       "_Source": "《诗经·小雅·斯干》",
       "Roles": [
-        {"Name": "Baby", "From": "Trigger", "Condition": "Baby.Civ == YogCiv"},
+        {"Name": "Baby", "From": "Trigger"},
         {"Name": "Parent", "From": "Pick", "Condition": {"Any": ["Baby.Label.Father.Parent", "Baby.Label.Mother.Parent"]}}
       ],
       "Pages": [
@@ -403,7 +401,7 @@
       "Summary": "{Mother.Name}为了{Kid.Name}，搬了三次家",
       "_Source": "刘向《列女传·母仪》孟母三迁",
       "Roles": [
-        {"Name": "Kid", "From": "Pick", "Condition": ["Kid.Civ == YogCiv", "Kid.Age <= 12"]},
+        {"Name": "Kid", "From": "Pick", "Condition": ["Kid.Age <= 12"]},
         {"Name": "Mother", "From": "Pick", "Condition": ["Kid.Label.Mother.Mother", "Mother.Civ == Own"]}
       ],
       "Pages": [
@@ -418,7 +416,7 @@
       "Summary": "{Parent.Name}收养了{Kid.Name}",
       "_Source": "《史记·赵世家》赵氏孤儿",
       "Roles": [
-        {"Name": "Kid", "From": "Trigger", "Condition": "Kid.Civ == YogCiv"},
+        {"Name": "Kid", "From": "Trigger"},
         {"Name": "Parent", "From": "Trigger.Other"}
       ],
       "Pages": [
@@ -432,7 +430,7 @@
       "Summary": "{Hero.Name}从一个不知道外面的地方来",
       "_Source": "陶渊明《桃花源记》",
       "Roles": [
-        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+        {"Name": "Hero", "From": "Trigger"}
       ],
       "Pages": [
         {"Text": "{Hero.Name}说，他们那里的人世世代代住在山里，不知有汉，无论魏晋。山口有一片桃林，花瓣落在溪水里。"},

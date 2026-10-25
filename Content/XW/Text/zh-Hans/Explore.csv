@@ -20,7 +20,7 @@ Enum.EWorldEventKind.ExploreFound,发现了探索点
 Enum.EWorldEventKind.ExploreAsk,探索的队长请示
 Enum.EMonsterHabitat.Guardian,探索点的守卫
 Explore.SiteName,{Kind}·{Template}
-Explore.Reward.Skill,解开了构筑术式「{Skill}」
+Explore.Reward.Skill,得到构筑术式「{Skill}」的图纸（要研究才能用）
 Explore.Reward.Divinity,国库的神性 +{Amount}
 Explore.Reward.Yield,国库的{Yield} +{Amount}
 Explore.Reward.Blueprint,一张构筑图纸「{Name}」

@@ -1,5 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "World/Errands.h"
 #include "World/Commands.h"
 #include "World/Tastes.h"
 #include "World/Modifiers.h"
@@ -205,8 +206,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::ChooseOracle:        return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseOracle"));
 	case ECommandVerb::SetInnerVoice:       return XWText::Ptr(TEXT("Enum.ECommandVerb.SetInnerVoice"));
 	case ECommandVerb::YogPanel:            return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPanel"));
-	case ECommandVerb::YogOmen:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmen"));
-	case ECommandVerb::YogRetrospect:       return XWText::Ptr(TEXT("Enum.ECommandVerb.YogRetrospect"));
 	case ECommandVerb::YogPresence:         return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPresence"));
 	case ECommandVerb::YogFate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogFate"));
 	default:                                return TEXT("?");
@@ -303,8 +302,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::ChooseOracle: return TEXT("ChooseOracle");
 	case ECommandVerb::SetInnerVoice: return TEXT("SetInnerVoice");
 	case ECommandVerb::YogPanel: return TEXT("YogPanel");
-	case ECommandVerb::YogOmen: return TEXT("YogOmen");
-	case ECommandVerb::YogRetrospect: return TEXT("YogRetrospect");
 	case ECommandVerb::YogPresence: return TEXT("YogPresence");
 	case ECommandVerb::YogFate: return TEXT("YogFate");
 	default: return TEXT("?");
@@ -744,7 +741,7 @@ namespace
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
 		case ECommandVerb::ChooseOracle: return XWOracles::CheckChoose(World, C);   // 领受神谕（L5b）
-		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogOmen: case ECommandVerb::YogRetrospect: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
+		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
 			return XWYogAbilities::Check(World, C);   // 犹格·索托斯的能力（L5f）：只有主角、按序列开放、冷却
 		case ECommandVerb::Gift: return FromGift(XWTastes::CanGive(World, A, C.Target, C.Id, C.Item));   // 送礼（补完 C3b-1）
 		case ECommandVerb::Standby:   // 待命（A-7c）
@@ -759,6 +756,7 @@ namespace
 			const FCityHandle Home = World.GetCities().GetCityOf(A);
 			if (P.IsOnMap() || !Home.IsSet()) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
 			if (World.GetDistricts().GetSpecialistDistrict(A).IsSet()) { return Fail(TEXT("IsSpecialist"), XWText::Str(TEXT("Command.IsSpecialist"))); }
+			if (XWErrands::IsOccupied(World, A)) { return Fail(TEXT("OnErrand"), XWText::Str(TEXT("Command.OccupiedByErrand"))); }   // 在办历练（2026-10-26）
 			const FCity* City = World.GetCities().Find(Home);
 			if (const int32* Now = City ? City->WorkAssignments.Find(A) : nullptr; Now && *Now == C.Tile) { return Fail(TEXT("AlreadyHere"), XWText::Str(TEXT("Command.AlreadyHere2"))); }
 			const FString Why = XWCityYields::CheckWorkTile(Home, C.Tile, World.GetCities(), World.GetMap(), World.GetGrid(), World.CityParams, World.GetDistricts());
@@ -878,6 +876,7 @@ namespace
 			const FCity* City = World.GetCities().Find(C.City);
 			if (!City || !District.IsSet() || World.GetCities().GetTileOwner(C.Tile) != C.City) { return Fail(TEXT("NoDistrict"), XWText::Str(TEXT("Command.NoDistrict"))); }
 			if (!City->Citizens.Contains(A)) { return Fail(TEXT("NotCitizen"), XWText::Str(TEXT("Command.NotCitizen"))); }
+			if (XWErrands::IsOccupied(World, A)) { return Fail(TEXT("OnErrand"), XWText::Str(TEXT("Command.OccupiedByErrand"))); }   // 在办历练（2026-10-26）
 			return FromSpecialist(World.GetDistricts().CanAssignSpecialist(District, A));
 		}
 		case ECommandVerb::LeaveSpecialist:
@@ -1014,7 +1013,7 @@ namespace
 			return Ok();
 		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
 		case ECommandVerb::ChooseOracle: return XWOracles::Choose(World, C);
-		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogOmen: case ECommandVerb::YogRetrospect: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
+		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
 			return XWYogAbilities::Execute(World, C);
 		case ECommandVerb::Gift: return FromGift(XWTastes::Give(World, A, C.Target, C.Id, C.Item));
 		case ECommandVerb::CityPass:

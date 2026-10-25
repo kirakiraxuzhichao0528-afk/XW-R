@@ -367,7 +367,7 @@ void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>
 			break;
 		case EBargainTerm::Companion: XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(T.Companion), TEXT("WentTogether")); break;
 		case EBargainTerm::Favor:     XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("FavorOwed")); break;
-		case EBargainTerm::Promise:   XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("PromiseRest")); break;
+		case EBargainTerm::Promise:   XWNetwork::AddCount(World, FNetNode::Of(Actor), FNetNode::Of(Protagonist), TEXT("RestPromised")); break;   // 事后回城休养（违约与兑现在敕令，2026-10-26）
 		case EBargainTerm::Gift:      // 由王送他（走赠礼：好感、感恩照加）
 			if (const FPerson* P = World.GetEntities().FindPerson(Actor)) { XWTastes::Give(World, World.GetRulerOf(P->Civilization), Actor, T.Luxury, T.Item); }
 			break;

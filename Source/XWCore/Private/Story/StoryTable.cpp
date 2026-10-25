@@ -546,7 +546,6 @@ namespace
 		Add(TEXT("CityCaptured"), true, false, false, TEXT("city changed owner"));
 		Add(TEXT("CivMet"), true, false, false, TEXT("first contact with a civ (world event CivMet; TriggerCiv met TriggerOtherCiv)"));
 		Add(TEXT("Ending"), true, true, true, TEXT("the protagonist died; subject = the protagonist, other = who killed him, TriggerId = cause (L8a)"));
-		Add(TEXT("FirstRewind"), true, true, false, TEXT("first load of a save in the middle of a game; subject = the protagonist (L8a)"));
 		Add(TEXT("GameStart"), false, false, false, TEXT("presentation: a new game, before entering the map"));
 		Add(TEXT("Manual"), false, false, false, TEXT("presentation: shown by Id from code (game over, generic chronicle notice ...)"));
 		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
@@ -571,7 +570,7 @@ namespace
 	const TArray<FString>& Effects()
 	{
 		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("GiveAppeasement"), TEXT("AddClamor"), TEXT("ModifyOpinion"), TEXT("ScheduleStory"),
-			TEXT("SetTag"), TEXT("AddRelation"), TEXT("DealOracle"), TEXT("RevealSite") };   // 后四个 L8a
+			TEXT("SetTag"), TEXT("AddRelation"), TEXT("DealOracle"), TEXT("RevealSite"), TEXT("JoinErrandOf") };   // SetTag ~ RevealSite L8a；JoinErrandOf 2026-10-26
 		return List;
 	}
 
@@ -870,6 +869,10 @@ namespace
 		else if (E.Name == TEXT("SetTag"))
 		{
 			if (A.Num() != 1 || A[0].IsEmpty()) { Bad(TEXT("write <role>.SetTag <tag>")); }
+		}
+		else if (E.Name == TEXT("JoinErrandOf"))
+		{
+			if (A.Num() != 1 || !Ctx.Story || !Ctx.Story->FindRole(A[0])) { Bad(TEXT("write <role>.JoinErrandOf <role who leads or is on the errand>")); }
 		}
 		else if (E.Name == TEXT("AddRelation"))
 		{

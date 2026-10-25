@@ -413,6 +413,39 @@ bool WalkToward(FPersonHandle Handle, int32 GoalTile, FXWWorld& World)
 	return bMoved;
 }
 
+/**
+ * 排进 City 的队：先走到那国的国境里（用户 2026-10-26 定：走到城境再排，地图上看得见人往城里去）。
+ * 朝那座城自己的、站得上去的最近一格走；进了那国的领土就排。返回 true = 这回合有着落了（排上了或在路上），不再跟营地一起过
+ */
+static bool WalkThenEnqueue(FXWWorld& World, FPersonHandle Handle, FCityHandle City)
+{
+	const FCity* C = World.GetCities().Find(City);
+	const FPerson* P = World.GetEntities().FindPerson(Handle);
+	if (!C || !P || !P->IsOnMap()) { return false; }
+	auto InBorder = [&World, C](int32 Tile)
+	{
+		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(Tile));
+		return Owner && Owner->Civilization == C->Civilization;
+	};
+	if (!InBorder(P->TileIndex))
+	{
+		const FHexGrid& G = World.GetGrid();
+		const FMovementCostParams Cost = World.GetMovementParamsFor(Handle);
+		int32 Goal = INDEX_NONE, Best = MAX_int32;
+		for (int32 Tile : C->OwnedTiles)   // 城自己的格（领土序）—— 确定性
+		{
+			if (Tile == C->CenterTile || !XWMovement::IsStandable(World.GetMap(), Tile, Cost)) { continue; }
+			const int32 D = G.GetDistance(P->TileIndex, Tile);
+			if (D < Best) { Best = D; Goal = Tile; }
+		}
+		if (Goal == INDEX_NONE) { return false; }
+		WalkToward(Handle, Goal, World);
+		P = World.GetEntities().FindPerson(Handle);
+		if (!P || !P->IsOnMap() || !InBorder(P->TileIndex)) { return true; }   // 在路上
+	}
+	return Enqueue(World, Handle, City);
+}
+
 int32 TickCamps(FXWWorld& World)
 {
 	const FCampParams& P = GetParams();
@@ -433,17 +466,17 @@ int32 TickCamps(FXWWorld& World)
 		const FPerson* Person = World.GetEntities().FindPerson(H);
 		if (!Person || !Person->IsOnMap()) { continue; }
 		if (Person->FounderSite != INDEX_NONE) { if (WalkFounder(H, World)) { ++Moved; } continue; }   // 开国者一个人走到城址
-		// 信的神有了文明：排进那国离他最近的城；没转过来的认同哪国够了也排进去
+		// 信的神有了文明：走到那国离他最近的城的国境里再排；没转过来的认同哪国够了，走到那国首都的国境里排
 		if (Person->MainGod.IsSet())
 		{
 			const FGod* God = World.GetGods().Find(Person->MainGod);
 			const FCityHandle City = God && God->PrimaryBeliever.IsSet() ? NearestCityOf(World, God->PrimaryBeliever, Person->TileIndex) : FCityHandle();
-			if (City.IsSet() && Enqueue(World, H, City)) { continue; }
+			if (City.IsSet() && WalkThenEnqueue(World, H, City)) { continue; }
 		}
 		if (const FCivilizationHandle Civ = MostIdentified(World, H, P.JoinIdentity); Civ.IsSet())
 		{
 			const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
-			if (Capital.IsSet() && Enqueue(World, H, Capital)) { continue; }
+			if (Capital.IsSet() && WalkThenEnqueue(World, H, Capital)) { continue; }
 		}
 		if (const FNetNode Clan = GetClan(World, H); Clan.IsSet()) { Camps.FindOrAdd(Clan).Add(H); }
 	}

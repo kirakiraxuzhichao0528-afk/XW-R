@@ -520,7 +520,7 @@ void TickRecovery(FXWWorld& World)
 		return Used;
 	};
 
-	// ER-6-11d d3-c：被包围的城里的人不回；交战期间的城合计每回合最多回 `CityEngagedRecovery`（先给承受守军，再按市民顺序）
+	// ER-6-11d d3-c：被包围的城里的人不回；交战期间的城里每人每回合最多回自己上限的 `CityEngagedRecoveryPct`（用户 2026-10-26 定按比例）
 	TSet<FPersonHandle> Done;
 	{
 		TArray<FCityHandle> Cities;
@@ -535,13 +535,13 @@ void TickRecovery(FXWWorld& World)
 			TArray<FPersonHandle> Order;
 			if (const FPersonHandle Defender = XWCityDefense::GetDefender(World, CityHandle); Defender.IsSet()) { Order.Add(Defender); }
 			for (FPersonHandle H : City->Citizens) { Order.AddUnique(H); }
-			float Budget = GetCityEngagedRecovery(World, CityHandle);
+			const float Pct = GetCityEngagedRecoveryPct(World, CityHandle);
 			for (FPersonHandle H : Order)
 			{
 				Done.Add(H);
-				if (bSurrounded || Budget <= 0.0f) { continue; }
+				if (bSurrounded || Pct <= 0.0f) { continue; }
 				FPerson* P = World.GetEntities().FindPerson(H);
-				if (P && GetOwnCityOf(World, H, *P) == CityHandle) { Budget -= RecoverOne(H, *P, CityHandle, Budget); }
+				if (P && GetOwnCityOf(World, H, *P) == CityHandle) { RecoverOne(H, *P, CityHandle, GetStatsIn(World, H, *P).MaxHealth * Pct * 0.01f); }
 			}
 		}
 	}
@@ -630,10 +630,10 @@ void TickEngagement(FXWWorld& World)
 	});
 }
 
-float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle CityHandle)
+float GetCityEngagedRecoveryPct(const FXWWorld& World, FCityHandle CityHandle)
 {
 	if (!World.GetCities().Find(CityHandle)) { return 0.0f; }
-	return FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("EngagedRecovery"), World.CombatParams.CityEngagedRecovery));   // 效果骨架：教义 · 克图格亚 / 鳞（5c）
+	return FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("EngagedRecovery"), World.CombatParams.CityEngagedRecoveryPct));   // 效果骨架：教义 · 克图格亚 / 鳞（5c）
 }
 
 /**

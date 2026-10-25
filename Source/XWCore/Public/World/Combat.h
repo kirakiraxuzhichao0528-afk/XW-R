@@ -356,8 +356,8 @@ namespace XWCombat
 	using FDownedDeathExemption = bool (*)(const FXWWorld& World, FPersonHandle Person);
 	XWCORE_API void AddDownedDeathExemption(FDownedDeathExemption Exemption);
 
-	/** 城在交战期间每回合合计最多回多少（`Combat.CityEngagedRecovery` + 信条 · 静默，ER-6-11f b2） */
-	XWCORE_API float GetCityEngagedRecovery(const FXWWorld& World, FCityHandle City);
+	/** 城在交战期间，城里的人每回合各回自己上限的百分之几（`Combat.CityEngagedRecoveryPct` + 效果 `EngagedRecovery`；用户 2026-10-26 定按比例） */
+	XWCORE_API float GetCityEngagedRecoveryPct(const FXWWorld& World, FCityHandle City);
 
 	// --- ⭐ 重伤的两条出路 -----------------------------------------------
 

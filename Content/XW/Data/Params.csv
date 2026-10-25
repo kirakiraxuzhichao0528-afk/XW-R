@@ -46,6 +46,7 @@ Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
 Progress,OfferSize,3,星位图每片星河一手抽几颗（第一版落地 L2a-4，用户定 3）
 Progress,NotChosenWeight,0.5,上一手出现过、没被选的星，下一手抽到的权重乘这个（Stellaris 减半）
 Progress,DirectionWeight,2,志向那个星座的星，抽到的权重乘这个（占位）
+Progress,ScholarWeight,1.5,学者专长（2026-10-26）：本国有哪种区域的专家，那个区域对应星座（Districts.csv 的 Constellation 列）的星抽到的权重乘这个；几种专家对同一个星座只乘一次
 Progress,SpreadOpinionLine,10,传播：已经认识、关系值到这个数的国家算关系好（和平时代表团 5 + 商路最多 6 能到；用户定）
 Progress,SpreadDiscountPerCiv,10,传播：关系好的国家每有一个点亮了这颗星，花费减几个百分点（文明4 量级）
 Progress,SpreadDiscountMax,30,传播：花费最多减几个百分点
@@ -124,7 +125,7 @@ Combat,ZoneRadius,3,两个交战单位相距几格以内算同一个战斗区域
 Combat,GuardDistance,1,护卫：被保护者挨打时，护卫者离他几格以内才替他挨（断崖距离；第 4 步 4b 从写死的 2 照旧距离折算成 1）
 Combat,DomainMaxRounds,8,神赐领域展开后最多维持几个交战回合（第 4 步 4e-2b2 用户定）；表里 Duration 更短的照表
 Combat,SiegeIgnorePercent,20,星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（占位）
-Combat,CityEngagedRecovery,20,城在交战期间，城里的人每回合合计最多回多少神性（伤兵池 + 征兵；= 远古密修所的速率，先给承受守军）
+Combat,CityEngagedRecoveryPct,5,城在交战期间，城里的人每回合各回自己上限的这么多百分点（伤兵池先回，再征兵；用户 2026-10-26 定按比例，同野外征兵；原来全城合计最多 20，被围的城不回）
 Combat,RecoveryBasePct,10,征兵（第一版落地 L5a-5，用户定：按比例回、不花国库）：每座本国的城每回合至少回神性上限的这么多百分点（建筑的神性回补高的用建筑的）
 Combat,FieldRecoveryPct,5,野外征兵（L5a-6，用户定乙：不限本国领土）：不在城里、这回合没交手的人每回合回上限的这么多百分点
 Combat,FieldRecoveryGold,1,野外征兵：每回合固定花多少金币（从他出发的城的库，首都 = 国库）
@@ -441,6 +442,7 @@ Edicts,BrokenTrust,10,许诺违约：他对王信任 −
 Edicts,BrokenResentment,10,许诺违约：他对王怨恨 +
 Edicts,BrokenLegitimacy,1,许诺违约：名分 −
 Edicts,KeptGratitude,5,许诺兑现：他对王感恩 +
+Edicts,BargainRestTurns,4,讨价还价许诺「事后回城休养」（2026-10-26 用户定）：差事办完后休养几回合；这期间又派他办差事算违约（信任 −BrokenTrust、怨恨 +BrokenResentment，不扣名分），休满算兑现（感恩 +KeptGratitude）
 Edicts,EagerDivisor,100,走样：承办人卖不卖力 = 1 + (恩 − 恨) ÷ 它（L3b-1）
 Edicts,EagerMin,0.7,走样：卖力系数下限
 Edicts,EagerMax,1.3,走样：卖力系数上限
@@ -629,7 +631,7 @@ Oracle,FirstTurn,10,神谕：第一条主线最早哪一回合来（第一版落
 Oracle,MainGap,2,神谕：主线一条结束（成、败、到期）后隔几回合来下一条
 Oracle,SideGapMin,4,神谕：支线间隔最短几回合（随机，世界随机流「神谕」）
 Oracle,SideGapMax,20,神谕：支线间隔最长几回合
-Oracle,ChooseTurns,2,神谕：三条摆着几回合；玩家到时候没挑，主线由规则兜底替他挑、支线作罢
+Oracle,ChooseTurns,2,神谕：支线三条摆着几回合，玩家到时候没挑就作罢（玩家的主线不挑就挡回合，用户 2026-10-26 定）
 Oracle,TierTurns1,8,神谕期限：一档几回合
 Oracle,TierTurns2,12,神谕期限：二档几回合
 Oracle,TierTurns3,16,神谕期限：三档几回合
@@ -669,7 +671,6 @@ Oracle,OfferOtherResentment,5,献上一个人：信别的神的本国人对王�
 Oracle,OfferWillingResentment,10,献上心甘情愿的人：在乎他的人对王怨恨 +（不心甘情愿的照关系事件表「献祭」）
 YogAbilities,PresenceRadius,3,犹格·索托斯的能力：亲临那一片的半径（格；第一版落地 L5f，占位）
 YogAbilities,PresenceGaze,10,犹格·索托斯的能力：亲临时那一片主流信仰的神（不是本国的神）对主角的注视度 +（占位）
-YogAbilities,RetrospectRadius,2,犹格·索托斯的能力：回望时事发那一格几格内的暗中差事算「在场」（占位）
 Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）
 Church,AffinityThreshold,30,教义倾向分过这条线才算倾向（5j 用户定）
 Church,SwitchMargin,15,已在派里的人，别的教义的倾向高出这么多才改投（5j 用户定）

@@ -532,7 +532,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		const bool bSurrounded = XWCityDefense::IsSurrounded(World, Handle);
 		Out.Defense.Add(XWText::Str(bEngaged ? TEXT("CityPanel.Engaged") : TEXT("CityPanel.NotEngaged")) + (bSurrounded ? TEXT(" · ") + XWText::Str(TEXT("CityPanel.Surrounded")) : FString()) + (bTurn ? TEXT(" · ") + XWText::Str(TEXT("CityPanel.CityTurn")) : FString()));
 		Out.Defense.Add(bSurrounded ? XWText::Str(TEXT("CityPanel.RecoverSurrounded"))
-			: bEngaged ? XWText::Fmt(TEXT("CityPanel.RecoverEngaged"), TEXT("Amount"), XWText::Num(XWCombat::GetCityEngagedRecovery(World, Handle)))
+			: bEngaged ? XWText::Fmt(TEXT("CityPanel.RecoverEngaged"), TEXT("Amount"), XWText::Num(XWCombat::GetCityEngagedRecoveryPct(World, Handle)))
 			: XWText::Str(TEXT("CityPanel.RecoverNormal")));
 		{
 			TSet<int32> EnemyTiles;   // 城周围一格站着的敌人（能站人的格全被站满才算被围，以上面的判断为准）

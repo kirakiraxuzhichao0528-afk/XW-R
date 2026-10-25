@@ -112,7 +112,7 @@ CityPanel.MigrateConfirm,この都市は新しい神の文明に渡り、古い�
 CityPanel.PurgeLabel,皆殺し（新しい神を信じる者を殺し、都市は奪われない）
 CityPanel.PutOffLabel,後回し（ターンは止めないが、引き延ばすと罰がある）
 CityPanel.QueueBuilding,予約：{Building} · {Cost} · {Turns}{Saved}
-CityPanel.RecoverEngaged,回復：交戦中は都市の人々の合計で毎ターン最大 {Amount} 回復（先に攻撃を受ける守備隊、次に市民の順）
+CityPanel.RecoverEngaged,回復：交戦中は都市の人々がそれぞれ毎ターン上限の {Amount}% 回復（負傷兵から先に）
 CityPanel.RecoverNormal,回復：交戦していないので通常どおり
 CityPanel.RecoverSurrounded,回復：包囲されているので都市の人々は回復しない
 CityPanel.Repair,"[{Col}, {Row}] の改良を修復 · {Cost} · {Turns}"

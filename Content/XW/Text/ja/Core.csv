@@ -62,6 +62,7 @@ Command.InBattle,交戦中は待機できない。手番が来たらパスを使
 Command.InBattle2,交戦中は委任できない
 Command.InTerritory,都市の領土内には都市を築けない（自国のものでも不可）
 Command.Incapacitated,倒れている
+Command.OccupiedByErrand,修行に出ていて手が離せない
 Command.IsSpecialist,専門家をしているので、先に持ち場を離れる
 Command.King,王は餓死しない
 Command.MapOnlyForExplore,宝の地図を指定できるのは落ち葉の地の探索だけ

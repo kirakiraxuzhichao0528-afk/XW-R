@@ -2,6 +2,7 @@
 
 #include "World/PlayerEvents.h"
 #include "World/Memorials.h"
+#include "World/Oracles.h"
 #include "World/BattleState.h"
 
 #include "Core/XWData.h"
@@ -256,6 +257,9 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 
 	// 急奏（第一版落地 L3c）：别国的交易、议和改成外交来书，和边警、民变一起在政令面板「奏章」页批或留中
 	if (const int32 Urgent = XWMemorials::CountBlocking(World, Civ)) { Out.Add(Make(TEXT("Memorials"), XWText::Int(Urgent).ToString(), Urgent)); }
+
+	// 神谕待挑（用户 2026-10-26 定）：摆着三条主线，神谕面板领受一条才能结束回合（主线不能不接）
+	if (XWOracles::HasPendingMainChoice(World, Civ)) { Out.Add(Make(TEXT("Oracle"), FString(), 1)); }
 
 	// 提醒：能晋升、信条可选、能免费换政令卡
 	for (FPersonHandle H : CivData->People)

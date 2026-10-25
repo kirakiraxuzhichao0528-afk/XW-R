@@ -12,7 +12,7 @@
 | [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 6 | 4 | — |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 38 | 1 | — |
 | [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 12 | 7 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 47 | 0 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 48 | 0 | — |
 | [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 35 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 38 | 8 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
@@ -89,7 +89,7 @@
 | [OUTER.Pantheon](GODS/神谱与神的内容.md) |  |  | 读 |  |  |  |  |  |  |  |
 | [OUTER.Skills](GROWTH/术式.md) |  |  | 读写 |  | 读写 |  |  |  | 读 | 读·旧 |
 | [YOG.CivBirth](GODS/文明诞生.md) |  |  |  |  | 写 | 读写 | 读写 |  |  | 旧 |
-| [YOG.DivineState](GODS/神的状态.md) |  |  |  |  | ⚠️写 | 读写 | 写 |  |  |  |
+| [YOG.DivineState](GODS/神的状态.md) |  |  |  |  | 写 | 读写 | 写 |  |  |  |
 | [YOG.Divinity](GODS/神性流动.md) |  |  |  |  |  | 写 |  |  |  |  |
 | [YOG.DoctrineSites](GODS/教义场所.md) |  |  |  |  |  |  | 读写 |  |  | 旧 |
 | [YOG.Faith](GODS/信仰与传教.md) |  |  | 读 |  | 写 |  | 读 |  |  | 旧 |

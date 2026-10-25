@@ -1,17 +1,12 @@
-﻿# 主角的犹格·索托斯的能力（第一版落地 L5f）的文字：能力名、指令名、拦下的原因、预兆、神谕旁的心声。能力名都是占位（王的精力与威望卡）
+﻿# 主角的犹格·索托斯的能力（第一版落地 L5f）的文字：能力名、指令名、拦下的原因、神谕旁的心声。能力名都是占位（王的精力与威望卡）
 Key,Text
 Enum.EYogAbility.InnerVoice,心声
-Enum.EYogAbility.Rewind,回溯
 Enum.EYogAbility.Panel,看面板
-Enum.EYogAbility.Omen,预兆
-Enum.EYogAbility.Retrospect,回望
 Enum.EYogAbility.Presence,亲临
 Enum.EYogAbility.Fate,拨动命运
 Enum.EYogAbility.Door,开门
 Enum.ECommandVerb.SetInnerVoice,心声开关
 Enum.ECommandVerb.YogPanel,看面板
-Enum.ECommandVerb.YogOmen,预兆
-Enum.ECommandVerb.YogRetrospect,回望
 Enum.ECommandVerb.YogPresence,亲临
 Enum.ECommandVerb.YogFate,拨动命运
 Yog.Locked,主角到{Rank}才有这个能力
@@ -19,17 +14,11 @@ Yog.Cooldown,还要等 {Turns} 回合
 Yog.Later,这个能力还没有
 Yog.NoPerson,没有这个人
 Yog.PanelAlreadyOpen,这一回合已经看过他的面板了
-Yog.NoEdict,没有这道敕令
-Yog.NoEntry,编年史里没有这件事
-Yog.AlreadyLooked,这件事已经回望过了
 Yog.BadTile,地图上没有这一格
 Yog.AlreadyPresent,这一回合已经亲临过一处了
 Yog.NoErrand,这不是本国正在办的差事
 Yog.NothingToNudge,这桩差事办没办成看走没走到，没有能拨的判定
 Yog.AlreadyNudged,这一桩的命运已经拨过了，还没判
-Yog.OmenResult,办成的把握：{Tenths} 成。{Why}
-Yog.OmenTooSlow,期限内办不完
-Yog.OmenExposure,可能败露
 Yog.OracleInner.God,（是{God}的声音，没有错。）
 Yog.OracleInner.Fake,（声音学得很像{God}，底下却在笑——是有人戴着它的面具在说话。）
 Yog.OracleInner.Adam,（话是奈亚拉托提普递过来的，底下却是另一个声音：海底那个被锁着的人在求你。）

@@ -225,6 +225,8 @@ namespace
 		float Stated = 0.0f;
 		/** 第二条事实「贪」：真值是他贪了多少、说出口的是 0（巡查查出来能追缴） */
 		float Hidden = 0.0f;
+		/** 王自己递也收（外交来书：没有首辅时直接到主角手上，2026-10-26 用户定） */
+		bool bDirect = false;
 	};
 
 	FDocArg NodeArg(const TCHAR* Name, FNetNode Node) { FDocArg A; A.Name = Name; A.Kind = FDocArg::EKind::Node; A.Node = Node; return A; }
@@ -232,13 +234,22 @@ namespace
 	FDocArg RawArg(const TCHAR* Name, const FString& S) { FDocArg A; A.Name = Name; A.Kind = FDocArg::EKind::Raw; A.Raw = S; return A; }
 
 	/** 递一本：写文书、上奏的人自己瞒不瞒、层层上递（压下 / 改写 / 照递）、密折直达 */
+	/** 外交来书谁递：首辅；没有首辅（律令前）就直接到主角这里（2026-10-26 用户定），主角是王也照收 */
+	void ForeignCourier(const FXWWorld& World, FCivilizationHandle Civ, FDraft& D)
+	{
+		D.Author = Minister(World, Civ);
+		if (D.Author.IsSet()) { return; }
+		D.Author = World.GetProtagonist();
+		D.bDirect = true;
+	}
+
 	int32 Submit(FXWWorld& World, const FDraft& D)
 	{
 		const FMemorialCauseDef* Cause = FindCause(D.Cause);
 		const FCivilizationHandle Civ = PlayerCiv(World);
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		const FPerson* Author = Alive(World, D.Author);
-		if (!Cause || !Civ.IsSet() || !King.IsSet() || !Author || Author->Civilization != Civ || D.Author == King) { return INDEX_NONE; }
+		if (!Cause || !Civ.IsSet() || !King.IsSet() || !Author || Author->Civilization != Civ || (D.Author == King && !D.bDirect)) { return INDEX_NONE; }
 		const FMemorialParams& P = Params();
 
 		// 文书：说出口的话与心声；瞒就把说出口的值往好里改
@@ -849,7 +860,7 @@ namespace
 				else { Yes.Verb = ECommandVerb::AcceptPeace; No.Verb = ECommandVerb::RejectPeace; }
 				FDraft D;
 				D.Cause = bDeal ? FName(TEXT("ForeignDeal")) : FName(TEXT("ForeignPeace"));
-				D.Author = Minister(World, Civ);
+				ForeignCourier(World, Civ, D);
 				D.Args.Add(NodeArg(TEXT("Civ"), FNetNode::Of(Other)));
 				D.Proposal = Yes;
 				D.OnReject = No;
@@ -865,7 +876,7 @@ namespace
 			if (World.Memorials.Letters.Contains(Key)) { continue; }
 			FDraft D;
 			D.Cause = TEXT("AllyCall");
-			D.Author = Minister(World, Civ);
+			ForeignCourier(World, Civ, D);
 			D.Args.Add(NodeArg(TEXT("Civ"), FNetNode::Of(Call.Ally)));
 			D.Args.Add(NodeArg(TEXT("Enemy"), FNetNode::Of(Call.Enemy)));
 			D.Proposal = EdictProposal(TEXT("AidAlly"), FPersonHandle());

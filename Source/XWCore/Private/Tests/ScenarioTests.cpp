@@ -186,7 +186,7 @@ namespace XWScenario
 		if (Stat == TEXT("Identity")) { return XWLoyalty::GetCityCare(City, Run.World).GetTotal(); }   // 本国照料：本城的人对本国认同每年 +几（1e-2b）
 		if (Stat == TEXT("Housing")) { return Run.World.ComputeCityHousing(City); }
 		if (Stat == TEXT("BorderCulture")) { return XWBorders::GetCultureCost(Run.World, City); }
-		if (Stat == TEXT("EngagedRecovery")) { return XWCombat::GetCityEngagedRecovery(Run.World, City); }
+		if (Stat == TEXT("EngagedRecovery")) { return XWCombat::GetCityEngagedRecoveryPct(Run.World, City); }
 		if (Stat == TEXT("Repair")) { return XWImprove::GetRepairCost(Run.World, City); }
 		if (Stat == TEXT("WallReduction")) { return XWCityDefense::GetWallReduction(Run.World, City) * 100.0f; }
 		if (Stat == TEXT("PassiveWeight")) { return XWMissionary::GetPassiveWeight(Run.World, City, City); }   // 对任意城（这里取自己，商路 0）
@@ -2142,7 +2142,7 @@ namespace XWScenario
 		}
 		if (Check == TEXT("SkillKnown"))
 		{
-			// 本文明解开了这条术式没有（L5d：探完神迹给的 A 级构筑术式直接解开）：Civ、Skill、Is
+			// 本文明解开了这条术式没有（探完神迹给的 A 级构筑术式只给图纸、要研究，用户 2026-10-26 定）：Civ、Skill、Is
 			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
 			bool bWant = true;
@@ -2811,24 +2811,13 @@ namespace XWScenario
 			Run.Marks.Add(TEXT("#Errand") + S.GetStringField(TEXT("Name")), (float)Id);
 			return true;
 		}
-		if (Do == TEXT("AbilityChronicle"))   // 记一条说到 Who 的编年史（重要人物死去），下标记成 Mark：{"Do":"AbilityChronicle","Who":"乙王","Mark":"事"}
-		{
-			FChronicleEntry Entry;
-			Entry.Kind = EChronicleKind::NotableDied;
-			Entry.Person = Run.Get(Who);
-			if (const FPerson* P = Run.World.GetEntities().FindPerson(Entry.Person)) { Entry.Civ = P->Civilization; }
-			XWChronicle::Note(Run.World, MoveTemp(Entry), false);
-			Run.Marks.Add(TEXT("#Entry") + S.GetStringField(TEXT("Mark")), (float)(Run.World.GetChronicle().Num() - 1));
-			return true;
-		}
-		if (Do == TEXT("AbilityRetrospect") || Do == TEXT("AbilityFate"))   // 回望那一条 / 拨那一桩：{"Do":"AbilityFate","Who":"主角","Errand":"巡查","Expect":"Ok"}
+		if (Do == TEXT("AbilityFate"))   // 拨那一桩：{"Do":"AbilityFate","Who":"主角","Errand":"巡查","Expect":"Ok"}
 		{
 			FXWCommand C;
-			C.Verb = Do == TEXT("AbilityFate") ? ECommandVerb::YogFate : ECommandVerb::YogRetrospect;
+			C.Verb = ECommandVerb::YogFate;
 			C.Issuer = Run.Get(Who);
 			C.Source = ECommandSource::Scenario;
-			const float* Entry = Run.Marks.Find(TEXT("#Entry") + (S.HasField(TEXT("Mark")) ? S.GetStringField(TEXT("Mark")) : FString()));
-			C.Slot = C.Verb == ECommandVerb::YogFate ? ErrandId() : (Entry ? (int32)*Entry : INDEX_NONE);
+			C.Slot = ErrandId();
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
 			const FCommandResult R = XWCommand::Issue(Run.World, C);
@@ -2865,24 +2854,6 @@ namespace XWScenario
 			if (!K || K->IsVisible(TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("tile visible expected %d"), bWant ? 1 : 0)); }
 			return true;
 		}
-		if (Check == TEXT("AbilityOmen"))   // {"Check":"AbilityOmen","Who":"主角","Id":"Watch","Actor":"甲臣","Target":"甲恋","Chance":0}：预兆给的把握（容差 0.01）；Below / Above 只比大小
-		{
-			FXWCommand C;
-			C.Verb = ECommandVerb::IssueEdict;
-			C.Issuer = Run.Get(Who);
-			C.Source = ECommandSource::Scenario;
-			C.Id = FName(*S.GetStringField(TEXT("Id")));
-			FString Text;
-			if (S.TryGetStringField(TEXT("Actor"), Text)) { C.Actor = Run.Get(Text); }
-			if (S.TryGetStringField(TEXT("Target"), Text)) { C.Target = Run.Get(Text); }
-			S.TryGetNumberField(TEXT("Slot"), C.Slot);
-			const float Got = XWYogAbilities::GetOmenChance(Run.World, C);
-			double V = 0.0;
-			if (S.TryGetNumberField(TEXT("Chance"), V) && !FMath::IsNearlyEqual(Got, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("omen chance expected %.2f, got %.2f"), V, Got)); }
-			if (S.TryGetNumberField(TEXT("Below"), V) && Got >= (float)V) { Run.Fail(Index, FString::Printf(TEXT("omen chance expected below %.2f, got %.2f"), V, Got)); }
-			if (S.TryGetNumberField(TEXT("Above"), V) && Got <= (float)V) { Run.Fail(Index, FString::Printf(TEXT("omen chance expected above %.2f, got %.2f"), V, Got)); }
-			return true;
-		}
 		if (Check == TEXT("AbilityInner"))   // {"Check":"AbilityInner","Who":"甲臣","Has":true,"Love":"甲恋","Grudge":"乙王"}：心声里的「他心里」
 		{
 			FInnerView View;
@@ -2910,18 +2881,6 @@ namespace XWScenario
 			S.TryGetBoolField(TEXT("Has"), bWant);
 			if (bWant && (FakeText.IsEmpty() || RealText.IsEmpty() || FakeText == RealText)) { Run.Fail(Index, TEXT("fake oracle inner voice should differ from the real one")); }
 			if (!bWant && (!FakeText.IsEmpty() || !RealText.IsEmpty())) { Run.Fail(Index, TEXT("oracle inner voice should be empty when the inner voice is off")); }
-			return true;
-		}
-		if (Check == TEXT("AbilityRetrospect"))   // {"Check":"AbilityRetrospect","Mark":"事","Hands":["甲臣"]}：回望过、真相里有这些人
-		{
-			const float* Entry = Run.Marks.Find(TEXT("#Entry") + S.GetStringField(TEXT("Mark")));
-			FRetrospectView View;
-			if (!Entry || !XWYogAbilities::GetRetrospect(Run.World, (int32)*Entry, View)) { Run.Fail(Index, TEXT("no retrospect for that entry")); return true; }
-			const TArray<TSharedPtr<FJsonValue>>* Hands = nullptr;
-			if (S.TryGetArrayField(TEXT("Hands"), Hands))
-			{
-				for (const TSharedPtr<FJsonValue>& H : *Hands) { if (!View.Hands.Contains(Run.Get(H->AsString()))) { Run.Fail(Index, TEXT("retrospect should show ") + H->AsString()); } }
-			}
 			return true;
 		}
 		if (Check == TEXT("AbilityHero"))   // {"Check":"AbilityHero","Who":"主角","StrainAtLeast":20,"LifespanLost":0.5}：主角受的损

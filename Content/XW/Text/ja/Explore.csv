@@ -20,7 +20,7 @@ Enum.EWorldEventKind.ExploreFound,探索地を見つけた
 Enum.EWorldEventKind.ExploreAsk,探索の隊長が伺いを立てる
 Enum.EMonsterHabitat.Guardian,探索地の番人
 Explore.SiteName,{Kind}・{Template}
-Explore.Reward.Skill,構築術式「{Skill}」を解き明かした
+Explore.Reward.Skill,構築術式「{Skill}」の図面を得た（研究すれば使える）
 Explore.Reward.Divinity,国庫の神性 +{Amount}
 Explore.Reward.Yield,国庫の{Yield} +{Amount}
 Explore.Reward.Blueprint,構築図面「{Name}」一枚

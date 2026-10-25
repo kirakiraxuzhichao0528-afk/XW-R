@@ -171,7 +171,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	FCityRegistry& Cities, const FEntityRegistry& Entities,
 	const FWorldMap& Map, const FHexGrid& Grid,
 	const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
-	const FCityGrowthParams& GrowthParams, const FDistrictRegistry* Districts)
+	const FCityGrowthParams& GrowthParams, const FDistrictRegistry* Districts, const TSet<FPersonHandle>* Away)
 {
 	FCity* City = Cities.Find(CityHandle);
 	if (!City)
@@ -180,11 +180,11 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	}
 
 	// 当专家的人不耕地（2026-10-04 AI d4 补：原先专家既拿专家产出又占着一格地）：手上有地的收回来，下面派工也跳过
-	// 不耕地的人：专家；未成年（重做落地 2c）
-	auto IsSpecialist = [Districts, &Entities](FPersonHandle Citizen)
+	// 不耕地的人：专家；未成年（重做落地 2c）；在办历练的（2026-10-26）
+	auto IsSpecialist = [Districts, Away, &Entities](FPersonHandle Citizen)
 	{
 		const FPerson* P = Entities.FindPerson(Citizen);
-		return (P && !XWLifeStage::IsAdult(*P)) || (Districts && Districts->GetSpecialistDistrict(Citizen).IsSet());
+		return (P && !XWLifeStage::IsAdult(*P)) || (Districts && Districts->GetSpecialistDistrict(Citizen).IsSet()) || (Away && Away->Contains(Citizen));
 	};
 	for (FPersonHandle Citizen : City->Citizens)
 	{

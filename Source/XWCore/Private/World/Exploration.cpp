@@ -477,7 +477,7 @@ namespace
 		FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		switch (Site.Kind)
 		{
-		case EExploreSiteKind::Wonder:   // 建图时分给这座神迹的 A 级构筑术式：解开给本国（S 级第一版不开）
+		case EExploreSiteKind::Wonder:   // 建图时分给这座神迹的 A 级构筑术式：图纸给本国，要研究才解开（用户 2026-10-26 定；S 级第一版不开）
 			for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
 			{
 				if (Inst.DefId != Site.Landmark || !C) { continue; }
@@ -486,7 +486,6 @@ namespace
 					const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
 					if (!Def) { continue; }
 					XWSkillResearch::AddBlueprint(*C, Skill);
-					for (FSkillBlueprint& B : C->SkillBlueprints) { if (B.Skill == Skill) { B.bUnlocked = true; } }
 					XWErrands::AddReward(World, E.Id, Skill);
 					OutText.Add(XWText::Fmt(TEXT("Explore.Reward.Skill"), TEXT("Skill"), FText::FromString(Def->Name)));
 				}

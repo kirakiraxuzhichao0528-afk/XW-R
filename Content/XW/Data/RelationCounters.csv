@@ -1,11 +1,14 @@
 ﻿# 关系网络的计数（第一版落地 L1d，2026-10-24 用户定）：每条关系上可以带几个计数（救过几次、一起打过几仗……），这里登记有哪些；没登记的计数写不进去、读出来是 0，会记一条错。名字在文字表 Data.csv，键 RelationCounters.<Id>.Name
 # Subject / Target：主体、对象是什么（Person / Civilization / God / Interest）
+# RestPromised：讨价还价许诺过「事后回城休养」、还没开始休的次数；RestLeft：休养还剩几回合（差事办完时开始；这期间又派差事算违约，2026-10-26）
 Id,Subject,Target
 Rescues,Person,Person
 Battles,Person,Person
 WentTogether,Person,Person
 FavorOwed,Person,Person
 PromiseRest,Person,Person
+RestPromised,Person,Person
+RestLeft,Person,Person
 FlatteryPaid,Person,Person
 AffairFound,Person,Person
 Served,Person,God

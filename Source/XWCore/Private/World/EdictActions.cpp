@@ -862,6 +862,40 @@ namespace
 
 	FXWEventListenerRegistrar GStartListen(&OnErrandStarted, nullptr);
 
+	/**
+	 * 讨价还价许诺「事后回城休养」（2026-10-26 用户定）：差事办完，许诺过的人开始休养 `BargainRestTurns` 回合；
+	 * 休养期间王又派他办差事算违约（信任 −、怨恨 +，不扣名分），休满在回合结算里算兑现
+	 */
+	void OnRestPromise(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::ErrandStarted && Event.Kind != EWorldEventKind::ErrandEnded) { return; }
+		const FErrand* E = XWErrands::Find(World, Event.Count);
+		const FPerson* Leader = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
+		const FPersonHandle King = Leader ? World.GetRulerOf(Leader->Civilization) : FPersonHandle();
+		if (!King.IsSet()) { return; }
+		const FEdictParams& P = Params();
+		TArray<FPersonHandle> Team = E->Members;
+		Team.Add(E->Leader);
+		for (FPersonHandle H : Team)
+		{
+			const FNetNode Who = FNetNode::Of(H), To = FNetNode::Of(King);
+			if (Event.Kind == EWorldEventKind::ErrandEnded)
+			{
+				if (XWNetwork::GetCount(World, Who, To, TEXT("RestPromised")) <= 0 || XWNetwork::GetCount(World, Who, To, TEXT("RestLeft")) > 0) { continue; }
+				XWNetwork::AddCount(World, Who, To, TEXT("RestPromised"), -1);
+				XWNetwork::AddCount(World, Who, To, TEXT("RestLeft"), FMath::Max(1, P.BargainRestTurns));
+			}
+			else if (const int32 Left = XWNetwork::GetCount(World, Who, To, TEXT("RestLeft")); Left > 0)   // 休养期里又被派出去：违约
+			{
+				XWNetwork::AddCount(World, Who, To, TEXT("RestLeft"), -Left);
+				XWNetwork::Add(World, Who, TEXT("Trust"), To, -P.BrokenTrust, TEXT("RestBroken"));
+				XWNetwork::Add(World, Who, TEXT("Resentment"), To, P.BrokenResentment, TEXT("RestBroken"));
+			}
+		}
+	}
+
+	FXWEventListenerRegistrar GRestListen(&OnRestPromise, nullptr);
+
 	/** 听令（L3d-4）：抗旨记下（几回合内王没罚他就威掉）；保他记一份承诺；贬斥、处死、撤恩宠了他就算罚了 */
 	void OnObedienceEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
@@ -1187,6 +1221,15 @@ void TickTurn(FXWWorld& World)
 		else { BreakPromise(World, Promise, TEXT("PromiseBroken")); }
 		World.Edicts.Promises.RemoveAt(I);
 	}
+
+	// 讨价还价许诺的「事后回城休养」（2026-10-26）：休养一回合少一回合，休满算兑现
+	World.GetEntities().ForEachPerson([&World, &P](FPersonHandle H, const FPerson& Person)
+	{
+		const FPersonHandle King = Person.Civilization.IsSet() ? World.GetRulerOf(Person.Civilization) : FPersonHandle();
+		if (!King.IsSet() || XWNetwork::GetCount(World, FNetNode::Of(H), FNetNode::Of(King), TEXT("RestLeft")) <= 0) { return; }
+		XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(King), TEXT("RestLeft"), -1);
+		if (XWNetwork::GetCount(World, FNetNode::Of(H), FNetNode::Of(King), TEXT("RestLeft")) <= 0) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Gratitude"), FNetNode::Of(King), P.KeptGratitude, TEXT("RestKept")); }
+	});
 
 	// 抗旨的人几回合内没受罚：本国二级职位的人对王畏惧降（威掉，L3d-4）
 	const FObedienceParams& OP = XWParams::Get<FObedienceParams>();

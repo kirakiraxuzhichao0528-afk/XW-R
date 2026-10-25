@@ -431,6 +431,8 @@ PlayerEvents.BattleTurnCity.Name,城轮到出手
 PlayerEvents.BattleTurnCity.Text,交战中轮到城「{Subject}」出手
 PlayerEvents.Research.Name,选研究
 PlayerEvents.Research.Text,{Subject}没在研究
+PlayerEvents.Oracle.Name,神谕待挑
+PlayerEvents.Oracle.Text,犹格降下三条神谕，领受一条（神谕面板）
 PlayerEvents.Memorials.Name,急奏
 PlayerEvents.Memorials.Text,有 {Subject} 本急奏等你朱批（政令面板「奏章」页，或者留中）
 PlayerEvents.Production.Name,选生产
@@ -1206,6 +1208,8 @@ RelationCounters.FavorOwed.Name,欠的人情
 RelationCounters.Arrears.Name,欠饷
 RelationCounters.Remission.Name,减免
 RelationCounters.PromiseRest.Name,许下的承诺
+RelationCounters.RestPromised.Name,许他事后回城休养
+RelationCounters.RestLeft.Name,休养还剩几回合
 RelationCounters.AffairFound.Name,发现的私情
 RelationCounters.Served.Name,侍奉
 RelationCounters.Proficiency.Name,熟练

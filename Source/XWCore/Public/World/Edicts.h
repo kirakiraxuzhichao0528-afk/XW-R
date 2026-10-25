@@ -224,6 +224,8 @@ struct FEdictParams
 	float BrokenLegitimacy = 1.0f;
 	/** 兑现：感恩 + */
 	float KeptGratitude = 5.0f;
+	/** 讨价还价许诺「事后回城休养」（2026-10-26 用户定）：差事办完后休养几回合；这期间又派他办差事算违约（信任 −、怨恨 +，同上；不扣名分），休满算兑现（感恩 +） */
+	int32 BargainRestTurns = 4;
 
 	// --- 走样（L3b-1）---
 	/** 承办人卖不卖力：1 + (恩 − 恨) ÷ 它，夹在 Min ~ Max */

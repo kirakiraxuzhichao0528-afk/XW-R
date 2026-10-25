@@ -5,6 +5,8 @@
 #include "Core/XWParams.h"
 #include "Core/XWRandom.h"
 #include "Core/XWText.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "World/Modifiers.h"
 #include "World/WorldEvents.h"
@@ -47,7 +49,7 @@ namespace
 
 	void ErrandLoadKinds(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Secret"), TEXT("DefaultTurns"), TEXT("Attributes"), TEXT("Secrecy"), TEXT("RewardTags"), TEXT("Walks") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Secret"), TEXT("DefaultTurns"), TEXT("Attributes"), TEXT("Secrecy"), TEXT("RewardTags"), TEXT("Walks"), TEXT("Occupies") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("ErrandKinds.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -66,6 +68,7 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Secrecy")), D.Secrecy, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("RewardTags"), D.RewardTags);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Walks")), D.bWalks, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("Occupies")), D.bOccupies, OutErrors);
 			if (D.DefaultTurns <= 0) { OutErrors.Add(T.Where(Row, TEXT("DefaultTurns")) + TEXT(" must be positive")); }
 			if (D.Attributes.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" needs at least one attribute")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
@@ -322,6 +325,16 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	if (E.GrantDivinity > 0.0f) { XWHoldings::Transfer(World, GrantFrom, FHolder::OfPerson(E.Leader), EYieldType::Divinity, E.GrantDivinity, TEXT("ErrandGrant"), E.Leader); }
 
 	const int32 Id = E.Id;
+	if (Kind->bOccupies)   // 占人手（历练）：从专家位、地块上撤下来，办完回来照常派
+	{
+		TArray<FPersonHandle> Team = E.Members;
+		Team.Add(E.Leader);
+		for (FPersonHandle P : Team)
+		{
+			if (const FDistrictHandle D = World.GetDistricts().GetSpecialistDistrict(P); D.IsSet()) { World.GetDistricts().RemoveSpecialist(D, P, World.GetEntities()); }
+			if (FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(P))) { City->WorkAssignments.Remove(P); }
+		}
+	}
 	World.Errands.List.Add(MoveTemp(E));
 	ErrandNote(World, EWorldEventKind::ErrandStarted, World.Errands.List.Last());
 	return Id;
@@ -382,6 +395,33 @@ void Expose(FXWWorld& World, int32 Id)
 {
 	FErrand* E = ErrandFindMutable(World, Id);
 	if (E && E->Status == EErrandStatus::Active) { E->Exposures = FMath::Max(E->Exposures, 1); }
+}
+
+bool AddMember(FXWWorld& World, int32 Id, FPersonHandle Person)
+{
+	FErrand* E = ErrandFindMutable(World, Id);
+	if (!E || E->Status != EErrandStatus::Active || !Person.IsSet() || FindActiveOf(World, Person)) { return false; }
+	E->Members.Add(Person);
+	XWNetwork::SetLabel(World, FNetNode::Of(Person), MemberKind, E->Organization, true, TEXT("ErrandJoined"));
+	return true;
+}
+
+bool IsOccupied(const FXWWorld& World, FPersonHandle Person)
+{
+	const FErrand* E = FindActiveOf(World, Person);
+	const FErrandKindDef* Kind = E ? FindKind(E->Kind) : nullptr;
+	return Kind && Kind->bOccupies;
+}
+
+void GetOccupied(const FXWWorld& World, TSet<FPersonHandle>& Out)
+{
+	for (const FErrand& E : World.Errands.List)
+	{
+		const FErrandKindDef* Kind = E.Status == EErrandStatus::Active ? FindKind(E.Kind) : nullptr;
+		if (!Kind || !Kind->bOccupies) { continue; }
+		Out.Add(E.Leader);
+		Out.Append(E.Members);
+	}
 }
 
 const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person)

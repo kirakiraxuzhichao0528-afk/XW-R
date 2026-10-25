@@ -400,6 +400,8 @@ PlayerEvents.BattleTurnCity.Name,都市の手番が来た
 PlayerEvents.BattleTurnCity.Text,交戦中、都市「{Subject}」の手番が来た
 PlayerEvents.Research.Name,研究を選ぶ
 PlayerEvents.Research.Text,{Subject}は研究していない
+PlayerEvents.Oracle.Name,神託の選択
+PlayerEvents.Oracle.Text,ヨグが三つの神託を下した。一つを受けよ（神託画面）
 PlayerEvents.Memorials.Name,急ぎの上奏
 PlayerEvents.Memorials.Text,急ぎの上奏が {Subject} 通、朱批を待っている（政令画面の「上奏」頁、または留め置く）
 PlayerEvents.Production.Name,生産を選ぶ
@@ -1154,6 +1156,8 @@ RelationCounters.FavorOwed.Name,借り
 RelationCounters.Arrears.Name,未払いの俸給
 RelationCounters.Remission.Name,上納の減免
 RelationCounters.PromiseRest.Name,交わした約束
+RelationCounters.RestPromised.Name,事後の休養の約束
+RelationCounters.RestLeft.Name,休養の残りターン
 RelationCounters.AffairFound.Name,見つけた密通
 RelationCounters.Served.Name,奉仕
 RelationCounters.Proficiency.Name,熟練

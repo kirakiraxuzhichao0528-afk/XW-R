@@ -71,6 +71,8 @@ struct FErrandKindDef
 	TArray<FName> RewardTags;
 	/** 要走路的（传教、出征，第一版落地 L3b-6）：规则兜底按外派工作带着走，进度不自己涨，办没办成由使用方 `Finish` */
 	bool bWalks = false;
+	/** 占人手（历练，2026-10-26 用户定：人不能分身）：在办的人不耕地、不当专家，开始时从地块和专家位上撤下来 */
+	bool bOccupies = false;
 };
 
 /** 一桩差事。小队成员同时记在关系网络里（差事是一个组织，人对它有「差事成员」「差事队长」，`C0-13`） */
@@ -174,6 +176,10 @@ namespace XWErrands
 	XWCORE_API const FErrand* Find(const FXWWorld& World, int32 Id);
 	/** 这个人在不在办一桩还没结束的差事（队长或队员）：办着的不能再派，规则兜底也不调走他 */
 	XWCORE_API bool IsBusy(const FXWWorld& World, FPersonHandle Person);
+	/** 这个人在办一桩「占人手」的差事（历练）：不耕地、不当专家 */
+	XWCORE_API bool IsOccupied(const FXWWorld& World, FPersonHandle Person);
+	/** 在办「占人手」差事的所有人（城的自动派工跳过他们） */
+	XWCORE_API void GetOccupied(const FXWWorld& World, TSet<FPersonHandle>& Out);
 
 	/** 使用方推进度（种类以外的来源：一场仗打赢、找到线索……）；到 100 当场办成 */
 	XWCORE_API void AddProgress(FXWWorld& World, int32 Id, float Delta);
@@ -191,6 +197,8 @@ namespace XWErrands
 	XWCORE_API void SetLeader(FXWWorld& World, int32 Id, FPersonHandle NewLeader);
 	/** 记一次败露（刺杀失手，L7b）：结束时按败露结算（密谕泄露） */
 	XWCORE_API void Expose(FXWWorld& World, int32 Id);
+	/** 收一个队员（剧情里讨价还价答应「带上恋人」，用户 2026-10-26 定）：差事还在办、他手上没别的差事才收。返回收了没有 */
+	XWCORE_API bool AddMember(FXWWorld& World, int32 Id, FPersonHandle Person);
 	/** 这个人正在办的那桩差事（队长或队员；没有返回空） */
 	XWCORE_API const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person);
 

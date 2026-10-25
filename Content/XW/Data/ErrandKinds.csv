@@ -2,30 +2,31 @@
 # Secret：Yes = 暗中（每回合判一次败露）；DefaultTurns：默认期限（回合）；Attributes：进度看哪几项四维（英文 Id，用 | 分开，取平均）；Secrecy：保密度 0~100；RewardTags：办成后从奖池抽带这些标签之一的条目（RewardPools.csv，按标签要，C0-12）
 # 巡查（差遣，公开）、监视大臣与扶植代理人（密谕，暗中）的数第一版落地 L3d-6 定：巡查期限 6、监视与扶植期限 8、保密度 50
 # Walks（第一版落地 L3b-6）：Yes = 要走路的（传教、出征），规则兜底按外派工作带着走，进度不自己涨，办没办成看工作的结果
-Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks
-Inspect,No,6,Intelligence | Agility,0,Inspect,
-Watch,Yes,8,Intelligence | Agility,50,Watch,
-Proxy,Yes,8,Intelligence | Agility,50,,
+# Occupies（2026-10-26 用户定：人不能分身）：Yes = 占人手，在办的人不耕地、不当专家（开始时从地块与专家位上撤下来）；现在只有历练
+Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks,Occupies
+Inspect,No,6,Intelligence | Agility,0,Inspect,,
+Watch,Yes,8,Intelligence | Agility,50,Watch,,
+Proxy,Yes,8,Intelligence | Agility,50,,,
 # 地块经营（第一版落地 L2a-5b）：派人修改良按改良的档（TileWork1~3），砍伐、清沼泽、收获用 TileWorkQuick；期限是这里的回合 × District.TileWorkDeadlineFactor；人离开那一格就放弃
-TileWork1,No,2,Strength | Endurance,0,,
-TileWork2,No,3,Strength | Endurance,0,,
-TileWork3,No,4,Strength | Endurance,0,,
-TileWorkQuick,No,1,Strength | Endurance,0,,
+TileWork1,No,2,Strength | Endurance,0,,,
+TileWork2,No,3,Strength | Endurance,0,,,
+TileWork3,No,4,Strength | Endurance,0,,,
+TileWorkQuick,No,1,Strength | Endurance,0,,,
 # 敕令的差事（第一版落地 L3b-6，数是占位）：传教、出征要走路；历练、收买、离间、散布谣言、煽动民变、丑闻是抽象的（这几回合人被占着）
-Preach,No,16,Intelligence | Agility,0,,Yes
-Expedition,No,17,Strength | Endurance,0,,Yes
-Training,No,8,Strength | Endurance | Intelligence | Agility,0,,
-Bribe,Yes,6,Intelligence | Agility,40,,
-SowDiscord,Yes,6,Intelligence | Agility,40,,
-Rumor,Yes,4,Intelligence | Agility,50,,
-Incite,Yes,8,Intelligence | Agility,30,,
-Scandal,Yes,6,Intelligence | Agility,50,,
+Preach,No,16,Intelligence | Agility,0,,Yes,
+Expedition,No,17,Strength | Endurance,0,,Yes,
+Training,No,8,Strength | Endurance | Intelligence | Agility,0,,,Yes
+Bribe,Yes,6,Intelligence | Agility,40,,,
+SowDiscord,Yes,6,Intelligence | Agility,40,,,
+Rumor,Yes,4,Intelligence | Agility,50,,,
+Incite,Yes,8,Intelligence | Agility,30,,,
+Scandal,Yes,6,Intelligence | Agility,50,,,
 # 情爱的密谕（第一版落地 L6，数是占位；美人计期限 8、保密度 40 照方案草稿）
-Honeytrap,Yes,8,Agility | Intelligence,40,,
-Hostage,Yes,6,Strength | Agility,50,,
+Honeytrap,Yes,8,Agility | Intelligence,40,,,
+Hostage,Yes,6,Strength | Agility,50,,,
 # 探索（第一版落地 L5d）：差遣·探索、个人指令「探索」开这一种；Tile 指探索点。要走路（探索自己带着队走，规则兜底不接手）；期限由探索按剩下的章数定（章数 × Exploration.DeadlinePerChapter），这里的 12 只是没接上探索点时的默认；进度不自己涨，最后一章突破才办成；奖池由探索按模板的标签抽
-Explore,No,12,Strength | Endurance | Intelligence | Agility,0,,Yes
+Explore,No,12,Strength | Endurance | Intelligence | Agility,0,,Yes,
 # 神谕（第一版落地 L5b）：敕令「办神谕」派的小队；暗中、保密度 60；办没办成看神谕的完成条件（Walks = Yes：进度不自己涨，神谕判完成后 Finish），期限跟着神谕
-Oracle,Yes,24,Strength | Endurance | Intelligence | Agility,60,,Yes
+Oracle,Yes,24,Strength | Endurance | Intelligence | Agility,60,,Yes,
 # 刺杀（第一版落地 L7b）：暗中、要走路（刺客自己走到目标身边，到了打一场小仗由刺杀那边判，进度不自己涨）
-Assassinate,Yes,8,Agility | Strength,30,,Yes
+Assassinate,Yes,8,Agility | Strength,30,,Yes,

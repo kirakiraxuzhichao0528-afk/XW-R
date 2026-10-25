@@ -219,7 +219,7 @@ struct FOracleParams
 	/** 支线间隔（回合，随机） */
 	int32 SideGapMin = 4;
 	int32 SideGapMax = 20;
-	/** 三条摆着几回合：主线到时候没挑就由规则兜底替他挑，支线就作罢 */
+	/** 三条摆着几回合：规则兜底的主线当场挑；支线到时候没挑就作罢（玩家的主线不挑就挡回合，用户 2026-10-26 定） */
 	int32 ChooseTurns = 2;
 	/** 期限：一 ~ 四档 */
 	int32 TierTurns1 = 8;
@@ -297,6 +297,9 @@ namespace XWOracles
 	XWCORE_API const FOracleSeat* FindCivSeat(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 这个人是哪位神的神选（没有返回空） */
 	XWCORE_API FGodHandle GetChosenGod(const FXWWorld& World, FPersonHandle Person);
+
+	/** 玩家的国有摆着待挑的主线（挡回合：玩家事件「神谕待挑」，用户 2026-10-26 定） */
+	XWCORE_API bool HasPendingMainChoice(const FXWWorld& World, FCivilizationHandle Civ);
 
 	/** 挑一条（指令「领受神谕」：Slot = 第几条；Slot −1 = 支线都不接） */
 	XWCORE_API FCommandResult CheckChoose(const FXWWorld& World, const FXWCommand& C);

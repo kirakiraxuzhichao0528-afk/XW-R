@@ -3,6 +3,8 @@
 #include "Progress/StarDraw.h"
 
 #include "Core/XWRandom.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/DistrictTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
@@ -35,12 +37,13 @@ namespace
 	}
 
 	/** 抽到这颗星的权重 */
-	float DrawWeight(const FXWWorld& World, const FCivilizationProgress& Progress, const FProgressNode& Node, const TArray<FCivilizationHandle>& Partners)
+	float DrawWeight(const FXWWorld& World, const FCivilizationProgress& Progress, const FProgressNode& Node, const TArray<FCivilizationHandle>& Partners, const TSet<FName>& Specialties)
 	{
 		const FProgressParams& P = World.ProgressParams;
 		float W = 1.0f;
 		if (Progress.LastOffer[(int32)Node.Tree].Contains(Node.Id)) { W *= P.NotChosenWeight; }
 		if (!Node.Constellation.IsNone() && Progress.Direction[(int32)Node.Tree] == Node.Constellation) { W *= P.DirectionWeight; }
+		if (!Node.Constellation.IsNone() && Specialties.Contains(Node.Constellation)) { W *= P.ScholarWeight; }   // 学者专长（2026-10-26）
 		const int32 Spread = DrawSpreadCount(World, Partners, Node.Id);
 		if (Spread > 0) { W *= FMath::Min(P.SpreadWeightMax, 1.0f + P.SpreadWeightPerCiv * Spread); }
 		return FMath::Max(0.0f, W);
@@ -73,6 +76,12 @@ void EnsureOffers(FXWWorld& World, FCivilizationHandle CivHandle)
 	FCivilizationProgress& Progress = Civ->Progress;
 	TArray<FCivilizationHandle> Partners;
 	bool bPartners = false;
+	TSet<FName> Specialties;   // 学者专长（2026-10-26）：本国有哪种区域的专家，那个区域对应的星座
+	for (FPersonHandle H : Civ->People)
+	{
+		const FDistrict* D = World.GetDistricts().Find(World.GetDistricts().GetSpecialistDistrict(H));
+		if (const FName C = D ? XWDistrict::GetConstellation(D->Type) : FName(); !C.IsNone()) { Specialties.Add(C); }
+	}
 
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 	{
@@ -86,7 +95,7 @@ void EnsureOffers(FXWWorld& World, FCivilizationHandle CivHandle)
 		for (const FProgressNode& Node : Trees.GetAllNodes())
 		{
 			if (Node.Tree != Tree || XWProgress::CanResearch(Node.Id, Progress, Trees) != EResearchResult::Ok) { continue; }
-			const float W = DrawWeight(World, Progress, Node, Partners);
+			const float W = DrawWeight(World, Progress, Node, Partners, Specialties);
 			if (W <= 0.0f) { continue; }
 			Pool.Add(&Node);
 			Weights.Add(W);

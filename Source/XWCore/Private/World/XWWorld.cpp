@@ -1,5 +1,6 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
+#include "World/Errands.h"
 #include "World/XWWorld.h"
 #include "World/Interests.h"
 #include "World/Domains.h"
@@ -1784,8 +1785,10 @@ bool FXWWorld::IsCityByWater(FCityHandle CityHandle) const
 
 void FXWWorld::ReassignCitizensNow(FCityHandle City)
 {
+	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
+	XWErrands::GetOccupied(*this, Away);
 	XWCityYields::AutoAssignCitizens(City, Cities, Entities, GetMap(), GetGrid(), CityParams,
-		FYieldTable::GetPlaceholder(), GrowthParams, &Districts);
+		FYieldTable::GetPlaceholder(), GrowthParams, &Districts, &Away);
 }
 
 FYields FXWWorld::ComputeCityYields(FCityHandle City) const
@@ -2201,11 +2204,13 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	TArray<FCityHandle> AllCities;
 	Cities.GetAllCities(AllCities);
 
+	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
+	XWErrands::GetOccupied(*this, Away);
 	for (FCityHandle CityHandle : AllCities)
 	{
 		// ① 先给闲置市民派工，否则新长出来的人白站着
 		XWCityYields::AutoAssignCitizens(CityHandle, Cities, Entities, GetMap(),
-			GetGrid(), CityParams, Table, GrowthParams, &Districts);
+			GetGrid(), CityParams, Table, GrowthParams, &Districts, &Away);
 
 		// ② 住房：城市中心的基底 + 建筑 + ⭐ 区域 + ⭐ 改良设施。
 		//    ⚠️ 每回合重算而不是增量累加 —— 建筑会被拆（维护费还不起时），

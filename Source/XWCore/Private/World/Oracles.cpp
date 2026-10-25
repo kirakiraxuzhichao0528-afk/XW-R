@@ -1663,14 +1663,14 @@ void Tick(FXWWorld& World)
 
 		FOracleSeat& S = World.Oracles.Seats[I];
 		const bool bPlayer = !S.IsPerson() && World.IsPlayerControlled(S.Receiver.AsCivilization());
-		// 摆着的三条：规则兜底当场挑；玩家到时候没挑，主线替他挑、支线作罢
+		// 摆着的三条：规则兜底当场挑；玩家的主线不挑就挡回合（玩家事件「神谕待挑」，用户 2026-10-26 定），支线到时候没挑就作罢
 		if (S.Choices.Num() > 0)
 		{
 			if (!bPlayer) { Accept(World, S, RulePick(World, S)); }
-			else if (Turn - S.ChoicesTurn >= P.ChooseTurns)
+			else if (S.ChoiceLine != EOracleLine::Main && Turn - S.ChoicesTurn >= P.ChooseTurns)
 			{
-				if (S.ChoiceLine == EOracleLine::Main) { Accept(World, S, RulePick(World, S)); }
-				else { S.Choices.Reset(); S.NextSide = Turn + Rand(World).RandRange(P.SideGapMin, P.SideGapMax); }
+				S.Choices.Reset();
+				S.NextSide = Turn + Rand(World).RandRange(P.SideGapMin, P.SideGapMax);
 			}
 			continue;
 		}
@@ -1712,6 +1712,12 @@ void TickYear(FXWWorld& World)
 		}
 		if (Now > 0.0f) { XWNetwork::Add(World, FNetNode::Of(S.God), Kind, S.Receiver, -FMath::Min(Now, P.DispleasureDecayPerYear), TEXT("DispleasureFade")); }
 	}
+}
+
+bool HasPendingMainChoice(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FOracleSeat* S = FindCivSeat(World, Civ);
+	return S && !S->bClosed && S->Choices.Num() > 0 && S->ChoiceLine == EOracleLine::Main;
 }
 
 FCommandResult CheckChoose(const FXWWorld& World, const FXWCommand& C)

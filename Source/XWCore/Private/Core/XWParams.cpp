@@ -144,6 +144,7 @@ namespace
 		V.Field(TEXT("OfferSize"), P.OfferSize);
 		V.Field(TEXT("NotChosenWeight"), P.NotChosenWeight);
 		V.Field(TEXT("DirectionWeight"), P.DirectionWeight);
+		V.Field(TEXT("ScholarWeight"), P.ScholarWeight);
 		V.Field(TEXT("SpreadOpinionLine"), P.SpreadOpinionLine);
 		V.Field(TEXT("SpreadDiscountPerCiv"), P.SpreadDiscountPerCiv);
 		V.Field(TEXT("SpreadDiscountMax"), P.SpreadDiscountMax);
@@ -246,7 +247,7 @@ namespace
 		V.Field(TEXT("GuardDistance"), P.GuardDistance);
 		V.Field(TEXT("DomainMaxRounds"), P.DomainMaxRounds);
 		V.Field(TEXT("SiegeIgnorePercent"), P.SiegeIgnorePercent);
-		V.Field(TEXT("CityEngagedRecovery"), P.CityEngagedRecovery);
+		V.Field(TEXT("CityEngagedRecoveryPct"), P.CityEngagedRecoveryPct);
 		V.Field(TEXT("RecoveryBasePct"), P.RecoveryBasePct);
 		V.Field(TEXT("FieldRecoveryPct"), P.FieldRecoveryPct);
 		V.Field(TEXT("FieldRecoveryGold"), P.FieldRecoveryGold);
@@ -451,7 +452,6 @@ namespace
 	{
 		V.Field(TEXT("PresenceRadius"), P.PresenceRadius);
 		V.Field(TEXT("PresenceGaze"), P.PresenceGaze);
-		V.Field(TEXT("RetrospectRadius"), P.RetrospectRadius);
 	}
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
@@ -663,6 +663,7 @@ namespace
 		V.Field(TEXT("BrokenResentment"), P.BrokenResentment);
 		V.Field(TEXT("BrokenLegitimacy"), P.BrokenLegitimacy);
 		V.Field(TEXT("KeptGratitude"), P.KeptGratitude);
+		V.Field(TEXT("BargainRestTurns"), P.BargainRestTurns);
 		V.Field(TEXT("EagerDivisor"), P.EagerDivisor);
 		V.Field(TEXT("EagerMin"), P.EagerMin);
 		V.Field(TEXT("EagerMax"), P.EagerMax);

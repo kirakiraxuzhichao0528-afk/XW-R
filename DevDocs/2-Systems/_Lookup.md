@@ -455,6 +455,12 @@
 
 （无）
 
-### 资产目录（0）
+### 资产目录（7）
 
-（无）
+- `/Game/XW/ArtAssets`
+- `/Game/XW/Maps`
+- `/Game/XW/UI`
+- `/Game/ANIME_SKYBOX_V3`
+- `/Game/Collections`
+- `/Game/Developers`
+- `/Game/SoStylized`

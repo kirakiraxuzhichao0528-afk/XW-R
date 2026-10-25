@@ -11,6 +11,7 @@
 #include "World/AppeasementRoll.h"
 #include "World/Bonds.h"
 #include "World/Era.h"
+#include "World/Errands.h"
 #include "World/Experience.h"
 #include "World/Exploration.h"
 #include "World/Items.h"
@@ -227,6 +228,15 @@ namespace
 		{
 			const FPerson* Other = World.GetEntities().FindPerson(Binding.Roles.FindRef(A[0]));
 			if (Other) { XWDiplomacy::AddStoryOpinion(World, P->Civilization, Other->Civilization, ParseSigned(A[1])); }
+		}
+		else if (E.Name == TEXT("JoinErrandOf"))   // 跟着去办差（用户 2026-10-26 定：讨价还价答应「带上恋人」就真带上）：<角色> 正在办的那桩差事收他当队员
+		{
+			const FPersonHandle Holder = Binding.Roles.FindRef(A[0]);
+			const FErrand* Errand = XWErrands::FindActiveOf(World, Holder);
+			const FPerson* H = World.GetEntities().FindPerson(Holder);
+			const FCityHandle HerCity = World.GetCities().GetCityOf(Who);
+			const bool bSameCity = H && HerCity.IsSet() && (World.GetCities().GetCityOf(Holder) == HerCity || H->FromCity == HerCity);   // 同城（他已出城就看他出发的城）
+			if (!Errand || !bSameCity || !XWErrands::AddMember(World, Errand->Id, Who)) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": not in the same city or already busy, skipped"), *Story.Id, *E.Text); }
 		}
 		else if (E.Name == TEXT("SetTag"))   // 贴标签（L8a：序幕里主角最初的反应）
 		{
@@ -575,22 +585,9 @@ namespace
 		Process(World, Item, nullptr);   // 结局按表里的先后，满足的就演（死因互斥，一局只演一段）
 	}
 
-	/** 第一次回溯（一局进行中读档，L5f 的钩子）：当场试 `FirstRewind` 上的剧情（主角的独白） */
-	void OnFirstRewind(FXWWorld& World)
-	{
-		if (!World.bStoryEngine) { return; }
-		FStoryPendingTrigger Item;
-		Item.Trigger = TEXT("FirstRewind");
-		Item.Subject = World.GetProtagonist();
-		Item.Turn = World.GetCurrentTurn();
-		Process(World, Item, nullptr);
-	}
-
 	/** 世界事件与信号由 `XWEvents` 转来（解耦 J2）：低层不直接调剧情引擎 */
 	FXWEventListenerRegistrar GStoryListener(&OnEvent, &OnStorySignal, &OnStoryDeath);
 
-	struct FStoryRewindRegistrar { FStoryRewindRegistrar() { XWYogAbilities::AddFirstRewindHook(&OnFirstRewind); } };
-	FStoryRewindRegistrar GStoryRewind;
 }
 
 void Resolve(FXWWorld& World, bool bTurnStart)

@@ -86,7 +86,8 @@ namespace XWCityYields
 		const FWorldMap& Map, const FHexGrid& Grid,
 		const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
 		const FCityGrowthParams& GrowthParams,
-		const FDistrictRegistry* Districts = nullptr);   // 给了就跳过专家、收回专家手上的地（当专家不耕地，AI d4 补）
+		const FDistrictRegistry* Districts = nullptr,   // 给了就跳过专家、收回专家手上的地（当专家不耕地，AI d4 补）
+		const TSet<FPersonHandle>* Away = nullptr);   // 在办「占人手」差事（历练）的人：不耕地（2026-10-26 用户定：人不能分身）
 
 	/**
 	 * 这座城的市民能不能被指定去耕这一格（玩家介入 E-7e，指令「耕这一格」）：与自动分配同一套条件——

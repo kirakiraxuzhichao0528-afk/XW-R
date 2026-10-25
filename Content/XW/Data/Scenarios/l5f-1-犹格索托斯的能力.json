@@ -1,5 +1,5 @@
 {
- "Name": "l5f-1 主角的犹格·索托斯的能力（第一版落地 L5f）：心声免费、开着才看得到「他心里」与假神谕旁的心声；能力按序列开放（凡人看不了面板）；看面板花 1 点神事、同一人一回合只开一次；预兆花 1 点、同一道再看不花，承办人推脱时把握是 0（和听令一致）；回望花 2 点、冷却 4 回合，真相里有暗中监视事主的人；亲临花 3 点，那一片全开视野、城里的人全看得到，那一片主流信仰的神对主角注视 +10；拨动命运花 3 点、冷却 12 回合，主角恐惧、劳累 +20、折寿 0.5 年，被拨的差事那一回合进度是平常的 1.5 倍",
+ "Name": "l5f-1 主角的犹格·索托斯的能力（第一版落地 L5f）：心声免费、开着才看得到「他心里」与假神谕旁的心声；能力按序列开放（凡人看不了面板）；看面板花 1 点神事、同一人一回合只开一次；亲临花 3 点，那一片全开视野、城里的人全看得到，那一片主流信仰的神对主角注视 +10；拨动命运花 3 点、冷却 12 回合，主角恐惧、劳累 +20、折寿 0.5 年，被拨的差事那一回合进度是平常的 1.5 倍",
  "Systems": ["COURT.Authority", "BASE.Errands", "BASE.Documents", "YOG.Oracles", "YOG.Gaze", "YOG.YogStart"],
  "Civs": 2,
  "Peace": true,
@@ -39,25 +39,9 @@
   { "Check": "AbilityRevealed", "Who": "乙民", "Is": false },
   { "Do": "Cmd", "Who": "主角", "Verb": "YogPanel", "Target": "乙王", "Expect": "AlreadyOpen" },
 
-  { "Do": "Cmd", "Who": "主角", "Verb": "YogOmen", "Id": "Reward", "Target": "甲臣", "Slot": 0 },
-  { "Check": "Energy", "Kind": "Divine", "Spent": 2 },
-  { "Do": "Cmd", "Who": "主角", "Verb": "YogOmen", "Id": "Reward", "Target": "甲臣", "Slot": 0 },
-  { "Check": "Energy", "Kind": "Divine", "Spent": 2 },
-  { "Check": "AbilityOmen", "Who": "主角", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Chance": 1 },
-  { "Do": "NetWrite", "From": "甲臣", "Kind": "Respect", "To": "主角", "Value": 75 },
-  { "Do": "NetWrite", "From": "甲臣", "Kind": "Lover", "To": "甲恋", "Value": 1 },
-  { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Delay", "Reason": "Cherished" },
-  { "Check": "AbilityOmen", "Who": "主角", "Id": "Watch", "Actor": "甲臣", "Target": "甲恋", "Chance": 0 },
-
   { "Do": "Promoted", "Who": "主角", "Rank": "Priest" },
   { "Do": "EnergyRefill" },
   { "Do": "AbilitySecretErrand", "Name": "监视", "Kind": "Watch", "Leader": "甲臣", "Target": "乙王" },
-  { "Do": "AbilityChronicle", "Who": "乙王", "Mark": "事" },
-  { "Do": "AbilityRetrospect", "Who": "主角", "Mark": "事" },
-  { "Check": "Energy", "Kind": "Divine", "Spent": 2 },
-  { "Check": "AbilityRetrospect", "Mark": "事", "Hands": [ "甲臣" ] },
-  { "Do": "AbilityChronicle", "Who": "乙民", "Mark": "事二" },
-  { "Do": "AbilityRetrospect", "Who": "主角", "Mark": "事二", "Expect": "YogCooldown" },
 
   { "Do": "EnergyRefill" },
   { "Do": "SetFaith", "Who": "乙王", "Civ": 1 },

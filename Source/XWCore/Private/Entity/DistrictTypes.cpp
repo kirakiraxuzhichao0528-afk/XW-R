@@ -306,6 +306,7 @@ namespace
 		TArray<FName> Tags;
 		float GoldMaintenance = 0.0f;
 		FYields SpecialistYields;
+		FName Constellation;   // 学者专长（2026-10-26）
 	};
 
 	TArray<FDistrictRow>& DistrictTagRows() { static TArray<FDistrictRow> Rows; return Rows; }
@@ -331,6 +332,7 @@ namespace
 			XWData::ParseIdList(T, Row, TEXT("Tags"), Out[Index].Tags);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("GoldMaintenance")), Out[Index].GoldMaintenance, OutErrors);
 			XWData::ParseYieldsCell(T, Row, T.FindColumn(TEXT("SpecialistYields")), Out[Index].SpecialistYields, OutErrors);
+			Out[Index].Constellation = XWData::ParseIdCell(T, Row, TEXT("Constellation"));
 		}
 		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
 		{
@@ -375,6 +377,12 @@ FYields GetSpecialistYields(EDistrictType Type)
 {
 	const FDistrictRow* Row = DistrictRowOf(Type);
 	return Row ? Row->SpecialistYields : FYields();
+}
+
+FName GetConstellation(EDistrictType Type)
+{
+	const FDistrictRow* Row = DistrictRowOf(Type);
+	return Row ? Row->Constellation : FName();
 }
 
 } // namespace XWDistrict

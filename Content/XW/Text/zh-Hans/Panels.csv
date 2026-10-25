@@ -113,7 +113,7 @@ CityPanel.MigrateConfirm,这座城会交给新神的文明，信旧神的非凡�
 CityPanel.PurgeLabel,杀光（杀掉信新神的人，城不易主）
 CityPanel.PutOffLabel,先拖着（不挡回合，拖着受罚）
 CityPanel.QueueBuilding,排：{Building} · {Cost} · {Turns}{Saved}
-CityPanel.RecoverEngaged,恢复：交战期间城里的人合计每回合最多回 {Amount}（先给挨打的守军，再按市民顺序）
+CityPanel.RecoverEngaged,恢复：交战期间城里的人每回合各回自己上限的 {Amount}%（伤兵先回）
 CityPanel.RecoverNormal,恢复：没在交战，照常恢复
 CityPanel.RecoverSurrounded,恢复：被围，城里的人不回
 CityPanel.Repair,"修 [{Col}, {Row}] 的改良 · {Cost} · {Turns}"
