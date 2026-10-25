@@ -35,7 +35,7 @@
   { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Common", "Id": "甲件" },
   { "Do": "GiveItem", "Civ": 0, "Category": "Equipment", "Def": "Bow", "Id": "甲弓" },
   { "Do": "GiveItem", "Civ": 0, "Category": "Trait", "Id": "甲特质" },
-  { "Do": "TreasureSite", "City": "甲城", "Tile": [ 8, 8 ], "Map": "图1" },
+  { "Do": "LeafSite", "City": "甲城", "Tile": [ 8, 8 ], "Kind": "Leaf.Grass", "Map": "图1" },
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200097" },
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200100" },
   { "Do": "GiveBlueprint", "Civ": 1, "Skill": "Skill.200100" },

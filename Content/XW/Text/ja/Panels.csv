@@ -366,7 +366,7 @@ PersonPanel.Specialist,専門家になる
 PersonPanel.Standby,待機
 PersonPanel.StandingBy,待機中 · 敵を見たら呼ぶ
 PersonPanel.StopPreach,布教をやめる
-PersonPanel.TrialAt,試練に挑む：{Landmark}…
+PersonPanel.TrialAt,探索する：{Landmark}…
 PersonPanel.Unequip,外す
 PersonPanel.Unslot,外す
 PolicyPanel.Choose,これを選ぶ
@@ -455,28 +455,18 @@ StarChart.EffectsSep,；
 StarChart.UnlockWonder,構築神跡：{Yields}{Placement}
 StarChart.Unlocks,解放：{Items}
 StarChart.UnlocksHover,解放（カーソルを合わせると説明）：
-TrialPanel.Acted,このターンはすでに行動した
 TrialPanel.Cancel,取消（Esc）
-TrialPanel.Chance,成功率 {Percent}%（{Count} 人）
-TrialPanel.Fail,失敗：隊の各自が神性 {Amount} を負傷兵へ失う（最低 1 は残り、倒れはしない）。進捗は失われず、次のターンに再挑戦できる。挑んだ人はこのターンの行動を使い切る
 TrialPanel.Leader,隊長
 TrialPanel.LeaderFixed,開いた人は隊から外せない
-TrialPanel.Member,{Name}{Self} · {Attribute} {Value} · 神性 {Divinity}
-TrialPanel.Minus,、まず {Amount} 引く
 TrialPanel.NoReward,この時代は報酬なし
 TrialPanel.Odds,見込み
 TrialPanel.Pick,連れて行く
 TrialPanel.Picked,連れて行く者
-TrialPanel.Reward,全 {Stages} 関を越えて初めて与えられる。最初に踏破した文明が持ち去り、神跡はそのまま閉じる：{Gifts}
-TrialPanel.RewardAppeasement,鎮め物「{Kind}」{Count} 個（1 個ごとに {Fine}% で良品）
-TrialPanel.RewardBlueprints,自国にまだない D 級の構築術式の図面 {Count} 枚
-TrialPanel.RewardLine,踏破の報酬：{Reward}
+TrialPanel.RewardLine,探索し終えた収穫：{Reward}
 TrialPanel.RewardSkill,{Grade} 級術式「{Skill}」
 TrialPanel.Self,（本人）
-TrialPanel.Stage,この関は{Attribute}で判定：隊で{Attribute}の最も高い者で計算{Minus}。仲間が一人増えるごとに成功率 +{Bonus}%（上限 95%）
-TrialPanel.Team,隊（最大 3 人。同じマスか隣接する自国の人）
-TrialPanel.Title,試練：{Landmark} · {Tier} 段 · 第 {Stage} / {Stages} 関
-TrialPanel.Try,この関に挑む
+TrialPanel.Team,隊（最大 4 人。この場所か隣接する自国の人）
+TrialPanel.Try,送り出す
 # 人物面板「关系」页（重做落地 1f-1）
 PersonPanel.TabOverview,概要
 PersonPanel.TabRelations,関係

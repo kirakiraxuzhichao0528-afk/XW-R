@@ -40,55 +40,7 @@ namespace XWEra
 
 namespace
 {
-	const TCHAR* EraFile = TEXT("Eras.csv");
-
-	TArray<FEraRow>& EraRows() { static TArray<FEraRow> Rows; return Rows; }
-	bool& EraLoaded() { static bool b = false; return b; }
-
-	void EraLoad(TArray<FString>& OutErrors)
-	{
-		static const TArray<FString> Required = { TEXT("Era"), TEXT("AppeasementTierWeights"), TEXT("MonsterTierWeights") };
-		FXWCsvTable T;
-		XWData::LoadCsv(EraFile, Required, T, OutErrors);
-		// 「A | B | C」读成权重数组，个数要对、不能为负、不能全是 0（第 4 步 4d-3）
-		auto ParseWeights = [&T, &OutErrors](int32 Row, const TCHAR* Column, int32 Count, TArray<float>& Out)
-		{
-			TArray<FString> Items;
-			XWData::SplitList(T.Get(Row, T.FindColumn(Column)), Items);
-			float Sum = 0.0f;
-			for (const FString& Item : Items)
-			{
-				const float V = Item.IsNumeric() ? FCString::Atof(*Item) : -1.0f;
-				if (V < 0.0f) { OutErrors.Add(T.Where(Row, Column) + TEXT(" weights must be numbers >= 0")); return; }
-				Out.Add(V); Sum += V;
-			}
-			if (Out.Num() != Count || Sum <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s needs %d weights, not all zero"), *T.Where(Row, Column), Count)); }
-		};
-		TArray<FEraRow> Out;
-		Out.SetNum((int32)EEra::Num);
-		TArray<bool> Seen;
-		Seen.Init(false, (int32)EEra::Num);
-		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-		{
-			const int32 Before = OutErrors.Num();
-			FEraRow R;
-			XWData::ParseEnumCell(T, Row, TEXT("Era"), &GetEraId, R.Era, OutErrors);
-			ParseWeights(Row, TEXT("AppeasementTierWeights"), 6, R.AppeasementTierWeights);
-			ParseWeights(Row, TEXT("MonsterTierWeights"), 3, R.MonsterTierWeights);
-			if (OutErrors.Num() != Before) { continue; }
-			if (Seen[(int32)R.Era]) { OutErrors.Add(T.Where(Row, TEXT("Era")) + TEXT(" duplicated")); continue; }
-			Seen[(int32)R.Era] = true;
-			Out[(int32)R.Era] = R;
-		}
-		for (int32 E = 0; E < (int32)EEra::Num; ++E)
-		{
-			if (!Seen[E]) { OutErrors.Add(FString(EraFile) + TEXT(": missing era ") + GetEraId((EEra)E)); }
-		}
-		EraRows() = MoveTemp(Out);
-		EraLoaded() = true;
-	}
-
-	FXWDataTableRegistrar GEraTable(TEXT("Eras"), [](TArray<FString>& OutErrors) { EraLoad(OutErrors); });
+	// 时代表 `Eras.csv` 第一版落地 L5d 删了：最后两列（安抚物品级、刷怪档的权重）拿掉以后没有按时代变的数了，时代的进入条件在序列表 OpensEra
 
 	/** 跨表校验：序列表的 OpensEra 是时代 Id；远古以外每个时代正好一阶打开，越往后的时代阶越高（L2d） */
 	struct FEraOpensCheckRegistrar
@@ -149,19 +101,6 @@ EEra GetEra(const FXWWorld& World)
 	return World.Era.Current;
 }
 
-const FEraRow& GetRow(EEra Era)
-{
-	static const FEraRow Fallback;
-	if (!EraLoaded())   // 没经过统一读表（测试）时第一次用自己读
-	{
-		TArray<FString> Errors;
-		EraLoad(Errors);
-		XWData::LogErrors(TEXT("Eras"), Errors);
-	}
-	const TArray<FEraRow>& Rows = EraRows();
-	return Rows.IsValidIndex((int32)Era) ? Rows[(int32)Era] : Fallback;
-}
-
 ESequenceRank GetEntryRank(EEra Era)
 {
 	if (Era == EEra::Ancient || Era >= EEra::Num) { return ESequenceRank::Num; }
@@ -171,11 +110,6 @@ ESequenceRank GetEntryRank(EEra Era)
 		if (GetSequenceOpensEra((ESequenceRank)R) == Id) { return (ESequenceRank)R; }
 	}
 	return ESequenceRank::Num;
-}
-
-const FEraRow& GetCurrentRow(const FXWWorld& World)
-{
-	return GetRow(GetEra(World));
 }
 
 bool Enter(FXWWorld& World, EEra Era, FPersonHandle By)

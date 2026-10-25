@@ -1,6 +1,6 @@
 {
- "Name": "d-5 探查藏宝点（d5）：打开规则兜底，甲城 8 个市民，城南两格（[5,7]，改成平原平地）放一处土穴（不判定、必得普通）。规则派一个人出城走过去，下令探查、站满 2 回合结算，安抚物进首都库、图用掉，没有别的图就回城",
- "Systems": ["DRIVE.RuleAI", "AGENT.Treasure", "AGENT.Exploration"],
+ "Name": "d-5 探查落叶之地（d5，第一版落地 L5d 起是落叶之地）：打开规则兜底，甲城 8 个市民，城南两格（[5,7]，改成平原平地）放一处草海叶环（难度 1），判定掷骰固定成能过。规则派一个人出城走过去，下令探查、站满 2 回合结算，安抚物进首都库、图用掉，没有别的图就回城",
+ "Systems": ["DRIVE.RuleAI", "AGENT.Exploration"],
  "Civs": 2,
  "FreshKnowledge": true,
  "RuleAI": true,
@@ -23,7 +23,8 @@
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
   {"Do": "Terrain", "Tile": [5, 7], "Terrain": "Plains", "Feature": "None", "Elevation": "Flat"},
-  {"Do": "TreasureSite", "City": "甲城", "Tile": [5, 7], "Kind": "Pit", "Map": "图1"},
+  {"Do": "LeafSite", "City": "甲城", "Tile": [5, 7], "Kind": "Leaf.Grass", "Difficulty": 1, "Map": "图1"},
+  {"Do": "ExploreRoll", "Value": 0.0},
   {"Check": "VaultAppeasements", "Civ": 0, "Is": 0},
   {"Do": "EndTurn"},
   {"Check": "LogHas", "Verb": "LeaveCity", "Source": "Rule", "Ok": true},

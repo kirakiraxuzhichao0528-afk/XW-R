@@ -136,10 +136,7 @@ Demo.StoryGotIt,知道了
 Demo.StoryMissing,剧情表里没有：{Id}
 Demo.StoryNextPage,下一页
 Demo.SwapWorker,现在是「{Name}」在耕，两人对调
-Demo.TrialCleared,通关「{Name}」：奖励进了首都库
-Demo.TrialFailed,「{Name}」第 {Stage} 关没过：每人掉了至多 {Lost} 神性，下回合再试
-Demo.TrialFull,最多 3 人（含领队）：先取消一个
-Demo.TrialPassed,「{Name}」第 {Stage} 关过了，还剩 {Left} 关
+Demo.TrialFull,一队最多 4 人（含领队）：先取消一个
 Demo.WonderBuilt,「{City}」建成了构筑神迹「{Wonder}」
 Demo.WorkStarted,{Name}：耕上了
 Demo.WorkThis,耕这一格：{Yields}

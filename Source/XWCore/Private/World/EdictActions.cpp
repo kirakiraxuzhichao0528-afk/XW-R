@@ -666,6 +666,7 @@ namespace
 		}
 		Order.GrantFrom = Def.Id == TEXT("Bribe") ? PayerOf(World, Civ, C) : FHolder::Treasury(Civ);   // 收买可以从内帑出（L4-3）
 		if (Def.Id == TEXT("Bribe")) { Order.GrantGold = C.Amount; }
+		if (Def.Id == TEXT("Explore")) { Order.TargetTile = C.Tile; }   // 探索点：探索那边接到这桩差事、按剩下的章数改期限、带队走过去（L5d）
 		if (Def.Id == TEXT("Training")) { Order.GrantDivinity = C.Amount; }
 		return XWErrands::Start(World, Order);
 	}

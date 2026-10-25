@@ -86,10 +86,10 @@ namespace
 
 	void AppendTreasureMap(TArray<FItemDef>& Out)
 	{
-		// --- 秘藏神启（藏宝图，2026-09-26 ER-6-7）---
+		// --- 秘藏神启（宝图，2026-09-26 ER-6-7；第一版落地 L5d 起指向一处落叶之地）---
 		//
 		//   图要能交易，所以是实体道具。它不凝固理性（StoredReason 0），
-		//   指向哪一格记在 `FXWWorld::TreasureSites` 上。
+		//   指向哪一处记在 `FWorldExploration::Leaves` 上。Id 仍叫 TreasureMap（数据键，不给人看）
 		{
 			FItemDef& Def = Out.AddDefaulted_GetRef();
 			Def.Id = FName(TEXT("TreasureMap"));

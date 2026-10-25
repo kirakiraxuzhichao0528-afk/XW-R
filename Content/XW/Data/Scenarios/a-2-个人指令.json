@@ -228,8 +228,9 @@
    "Expect": "UnknownAction"
   },
   {
-   "Do": "TreasureSite",
+   "Do": "LeafSite",
    "City": "甲城",
+   "Kind": "Leaf.Grass",
    "Tile": [
     5,
     17
@@ -246,9 +247,9 @@
   {
    "Do": "Cmd",
    "Who": "甲开",
-   "Verb": "Trial",
+   "Verb": "ExploreSite",
    "Id": "Landmark.Nothing",
-   "Expect": "NoLandmark"
+   "Expect": "NoSite"
   },
   {
    "Do": "Cmd",

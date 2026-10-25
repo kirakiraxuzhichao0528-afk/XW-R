@@ -79,13 +79,14 @@
 #include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
 #include "World/TradeRoutes.h"
-#include "World/Treasure.h"
+#include "World/Exploration.h"
+#include "World/ExplorationContent.h"
+#include "Core/XWParams.h"
 #include "World/UnitActions.h"
 #include "World/Wonders.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "World/Rules.h"
-#include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/Church.h"
 #include "World/DoctrineSites.h"
@@ -1575,25 +1576,89 @@ namespace
 		return NAME_None;
 	}
 
-	void LandmarkTrialCmd(const TArray<FString>& Args)
+	/** 探索点：写探索点的编号，或神迹 Id / 中文名 */
+	int32 ParseSite(const FXWWorld& World, const FString& Arg)
+	{
+		if (Arg.IsNumeric()) { return XWExploration::FindSite(World, FCString::Atoi(*Arg)) ? FCString::Atoi(*Arg) : INDEX_NONE; }
+		const FExploreSite* S = XWExploration::FindWonderSite(World, ParseLandmark(Arg));
+		return S ? S->Id : INDEX_NONE;
+	}
+
+	void ExploreStartCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Landmark.Trial <landmark (Id or name)> <people...> (1~3 of the same civ, on or next to the landmark; one stage at a time)")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Explore.Start <site (number, wonder Id or name)> <leader> [members...] (same civ; the civ must have found the site; they walk there)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FName Landmark = ParseLandmark(Args[0]);
-		if (Landmark.IsNone()) { XW_DEV_LOG(TEXT("Unknown landmark %s (see XW.Landmark.List)"), *Args[0]); return; }
-		TArray<FPersonHandle> Team;
-		for (int32 i = 1; i < Args.Num(); ++i)
+		const int32 Site = ParseSite(World, Args[0]);
+		if (Site == INDEX_NONE) { XW_DEV_LOG(TEXT("Unknown site %s (see XW.Explore.List)"), *Args[0]); return; }
+		const FPersonHandle Leader = ParsePerson(World, Args, 1);
+		if (!Leader.IsSet()) { return; }
+		TArray<FPersonHandle> Members;
+		for (int32 i = 2; i < Args.Num(); ++i)
 		{
 			const FPersonHandle Who = ParsePerson(World, Args, i);
 			if (!Who.IsSet()) { return; }
-			Team.Add(Who);
+			Members.Add(Who);
 		}
-		const FLandmarkTrialOutcome Out = XWLandmarkTrials::Attempt(World, Team, Landmark);
-		if (Out.Result != ELandmarkTrialResult::Ok) { XW_DEV_LOG(TEXT("Trial: %s"), GetLandmarkTrialResultName(Out.Result)); return; }
-		XW_DEV_LOG(TEXT("Trial: tier %d stage %d / %d, check %s, success %.0f%%: %s"), Out.Tier, Out.Stage + 1, Out.StageCount,
-			GetAttributeName(Out.Attribute), Out.Chance * 100.0f, Out.bPassed ? (Out.bCleared ? TEXT("cleared (rewards in the log)") : TEXT("passed")) : TEXT("failed; everyone loses divinity to the wounded pool"));
+		const EExploreSiteResult Check = XWExploration::CanStart(World, Site, Leader, Members);
+		if (Check != EExploreSiteResult::Ok) { XW_DEV_LOG(TEXT("Explore: %s"), GetExploreSiteResultId(Check)); return; }
+		const int32 Errand = XWExploration::Start(World, Site, Leader, Members, FNetNode::Of(Leader));
+		XW_DEV_LOG(TEXT("Explore: errand %d started (a chapter takes %d turns on site; use XW.Turn.Step)"), Errand, XWExploration::GetParams().ChapterTurns);
 		Mode->RefreshViewForDev();
+	}
+
+	void ExploreChooseCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Explore.Choose <site> <choice Id | Withdraw> (the chapter waiting for the player)")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		FString Why;
+		const bool bOk = XWExploration::Choose(World, ParseSite(World, Args[0]), FName(*Args[1]), &Why);
+		XW_DEV_LOG(TEXT("Explore choose: %s %s"), bOk ? TEXT("ok") : TEXT("failed"), *Why);
+		Mode->RefreshViewForDev();
+	}
+
+	void ExploreRevealCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Explore.Reveal <civ index> [site] (no site = all of them)")); return; }
+		FXWWorld& World = *Mode->GetSimWorldForDev();
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		const int32 CivIndex = FCString::Atoi(*Args[0]);
+		if (!Civs.IsValidIndex(CivIndex)) { XW_DEV_LOG(TEXT("No civ #%d"), CivIndex); return; }
+		int32 Count = 0;
+		for (const FExploreSite& S : TArray<FExploreSite>(World.Exploration.Sites))
+		{
+			if (Args.Num() > 1 && S.Id != ParseSite(World, Args[1])) { continue; }
+			if (XWExploration::Reveal(World, S.Id, Civs[CivIndex])) { ++Count; }
+		}
+		XW_DEV_LOG(TEXT("Revealed %d sites"), Count);
+	}
+
+	void ExploreListCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		XW_DEV_LOG(TEXT("%d exploration sites (dev view):"), World.Exploration.Sites.Num());
+		for (const FExploreSite& S : World.Exploration.Sites)
+		{
+			const FHexOffset At = World.GetGrid().ToOffset(S.Tile);
+			FString Known;
+			for (FCivilizationHandle H : S.KnownBy)
+			{
+				const FCivilization* C = World.GetEntities().FindCivilization(H);
+				Known += FString::Printf(TEXT(" %s %d/%d"), C ? *C->Name : TEXT("?"), XWExploration::GetProgress(S, H).Chapter, XWExploration::GetChapterCount(S));
+			}
+			TArray<FExploreChoiceView> Choices;
+			XWExploration::GetChoices(World, S, Choices);
+			FString Waiting;
+			if (S.bAwaitPlayer || S.Memorial != INDEX_NONE) { for (const FExploreChoiceView& V : Choices) { Waiting += TEXT(" ") + V.Id.ToString(); } }
+			XW_DEV_LOG(TEXT("  #%d %s %s, difficulty %d, tile (%d, %d)%s%s%s%s"), S.Id, GetExploreSiteKindId(S.Kind), *S.Template.ToString(), S.Difficulty, At.Col, At.Row,
+				S.bDone ? TEXT(", done") : TEXT(""), S.Errand != INDEX_NONE ? *FString::Printf(TEXT(", errand %d"), S.Errand) : TEXT(""),
+				Waiting.IsEmpty() ? TEXT("") : *(TEXT(", waiting for:") + Waiting), *Known);
+		}
 	}
 
 	void LandmarkListCmd(const TArray<FString>& Args)
@@ -1601,25 +1666,27 @@ namespace
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
 		const FXWWorld& World = *Mode->GetSimWorldForDev();
-		XW_DEV_LOG(TEXT("%d landmarks on this map (tier / stages; progress per civ):"), World.GetGenResult().Landmarks.Num());
+		XW_DEV_LOG(TEXT("%d landmarks on this map (exploration difficulty / chapters; progress per civ):"), World.GetGenResult().Landmarks.Num());
 		for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
 		{
 			const FLandmarkDef* Def = XWLandmarks::Find(Inst.DefId);
-			const int32 Tier = XWLandmarkTrials::GetTier(Inst.DefId);
+			const FExploreSite* Site = XWExploration::FindWonderSite(World, Inst.DefId);
+			const int32 Tier = Site ? Site->Difficulty : 0;
+			const int32 Chapters = Site ? XWExploration::GetChapterCount(*Site) : 0;
 			FString Progress;
 			World.GetEntities().ForEachCivilization([&](FCivilizationHandle H, const FCivilization& Civ)
 			{
-				const int32 N = XWLandmarkTrials::GetProgress(World, H, Inst.DefId);
-				if (N > 0) { Progress += FString::Printf(TEXT(" %s %d/%d"), *Civ.Name, N, Tier + 1); }
+				const int32 N = Site ? XWExploration::GetProgress(*Site, H).Chapter : 0;
+				if (N > 0) { Progress += FString::Printf(TEXT(" %s %d/%d"), *Civ.Name, N, Chapters); }
 			});
-			if (const FCivilizationHandle* By = World.LandmarkClaims.Find(Inst.DefId))   // 先通关的拿走（B-c）
+			if (Site && Site->bDone)   // 先探完的拿走术式，之后关闭
 			{
-				const FCivilization* Winner = World.GetEntities().FindCivilization(*By);
+				const FCivilization* Winner = World.GetEntities().FindCivilization(Site->DoneBy);
 				Progress += FString::Printf(TEXT(", taken by %s and closed"), Winner ? *Winner->Name : TEXT("a fallen civilization"));
 			}
 			const FHexOffset At = Inst.Tiles.Num() > 0 ? World.GetGrid().ToOffset(Inst.Tiles[0]) : FHexOffset();
-			XW_DEV_LOG(TEXT("  %s %s %s, tier %d, %d stages, tile (%d, %d)%s"), *Inst.DefId.ToString(), Def ? *Def->DisplayName : TEXT("?"),
-				Def ? GetLandmarkClassName(Def->Class) : TEXT("?"), Tier, Tier + 1, At.Col, At.Row, *Progress);
+			XW_DEV_LOG(TEXT("  %s %s %s, difficulty %d, %d chapters, tile (%d, %d)%s"), *Inst.DefId.ToString(), Def ? *Def->DisplayName : TEXT("?"),
+				Def ? GetLandmarkClassName(Def->Class) : TEXT("?"), Tier, Chapters, At.Col, At.Row, *Progress);
 		}
 	}
 
@@ -2420,62 +2487,57 @@ namespace
 		XW_DEV_LOG(TEXT("Enter city: %s"), GetCityPassResultName(Result));
 	}
 
-	// --- XW.Treasure.Give / Show / Explore ------------------------------------------
+	// --- XW.Leaf.Give / Show / Explore（第一版落地 L5d：挖宝并进落叶之地）---------------
 
-	void TreasureGive(const TArray<FString>& Args)
+	void LeafGive(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Treasure.Give <city> (issues a hidden oracle without the project)")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Leaf.Give <city> (issues a hidden oracle without the project)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FCityHandle City = ParseCity(World, Args, 0);
 		if (!City.IsSet()) { return; }
-
-		const FItemHandle Map = XWTreasure::CreateMap(World, City);
-		XW_DEV_LOG(TEXT("%s"), Map.IsSet() ? TEXT("Issued a hidden oracle (see XW.Treasure.Show for the location)") : TEXT("Not issued; see the warning above"));
+		const FItemHandle Map = XWExploration::CreateMap(World, City);
+		XW_DEV_LOG(TEXT("%s"), Map.IsSet() ? TEXT("Issued a hidden oracle (see XW.Leaf.Show for the place)") : TEXT("Not issued; see the warning above"));
 	}
 
-	void TreasureShow(const TArray<FString>& Args)
+	void LeafShow(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
 		const FXWWorld& World = *Mode->GetSimWorldForDev();
-
-		XW_DEV_LOG(TEXT("%d treasure sites (dev view, types shown):"), World.TreasureSites.Num());
-		for (int32 Index = 0; Index < World.TreasureSites.Num(); ++Index)
+		XW_DEV_LOG(TEXT("%d fallen leaf places (dev view), %d waiting to regrow:"), World.Exploration.Leaves.Num(), World.Exploration.Regrow.Num());
+		for (int32 Index = 0; Index < World.Exploration.Leaves.Num(); ++Index)
 		{
-			const FTreasureSite& Site = World.TreasureSites[Index];
+			const FLeafSite& Site = World.Exploration.Leaves[Index];
 			const FItemInstance* Map = World.Items.Find(Site.Map);
 			const FCity* Holder = Map && Map->Where.Place == EItemPlace::City ? World.GetCities().Find(Map->Where.City) : nullptr;
 			const FPerson* Explorer = World.GetEntities().FindPerson(Site.Explorer);
-			XW_DEV_LOG(TEXT("  #%d tile %d %s | map in %s | explorer %s %d / %d"), Index, Site.Tile,
-				GetTreasureKindName(Site.Kind), Holder ? *Holder->Name : TEXT("outside"),
-				Explorer ? *Explorer->Name : TEXT("nobody"), Site.ExploreTurns, World.TreasureParams.ExploreTurnsNeeded);
+			XW_DEV_LOG(TEXT("  #%d tile %d %s difficulty %d | map %s | explorer %s %d / %d"), Index, Site.Tile, *Site.Kind.ToString(), Site.Difficulty,
+				!Site.Map.IsSet() ? TEXT("none yet") : Holder ? *Holder->Name : TEXT("outside"),
+				Explorer ? *Explorer->Name : TEXT("nobody"), Site.ExploreTurns, XWParams::Get<FFallenLeafParams>().ExploreTurnsNeeded + Site.ExtraTurns);
 		}
 	}
 
-	void TreasureExplore(const TArray<FString>& Args)
+	void LeafExplore(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Treasure.Explore <person> [site index=0] (puts a person outside cities on that tile and starts exploring)")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Leaf.Explore <person> [place index=0] (puts a person outside cities on that tile and starts searching; needs a map)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const FPersonHandle Who = ParsePerson(World, Args, 0);
 		const int32 Index = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 0;
 		if (!Who.IsSet()) { return; }
-		if (!World.TreasureSites.IsValidIndex(Index)) { XW_DEV_LOG(TEXT("No treasure site #%d"), Index); return; }
-
+		if (!World.Exploration.Leaves.IsValidIndex(Index)) { XW_DEV_LOG(TEXT("No fallen leaf place #%d"), Index); return; }
 		if (!RequireOnMap(World, Who)) { return; }
-
-		const FTreasureSite Site = World.TreasureSites[Index];
+		const FLeafSite Site = World.Exploration.Leaves[Index];
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
 		if (Person->TileIndex != Site.Tile && !World.PlacePersonAt(Who, Site.Tile))
 		{
 			XW_DEV_LOG(TEXT("Cannot stand on tile %d"), Site.Tile);
 			return;
 		}
-		const EExploreResult Result = XWTreasure::StartExplore(World, Who, Site.Map);
+		const EExploreResult Result = XWExploration::StartLeaf(World, Who, Site.Map);
 		Mode->RefreshViewForDev();
-		XW_DEV_LOG(TEXT("Start exploring: %s (resolves after %d turns; use XW.Turn.Step)"),
-			XWTreasure::GetExploreResultName(Result), World.TreasureParams.ExploreTurnsNeeded);
+		XW_DEV_LOG(TEXT("Start searching: %s (resolves after %d turns; use XW.Turn.Step)"), GetExploreResultId(Result), XWParams::Get<FFallenLeafParams>().ExploreTurnsNeeded);
 	}
 
 	// --- XW.Unit.Actions / Act（ER-6-8 6-c）------------------------------------------
@@ -3787,7 +3849,10 @@ namespace
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "Lists monsters on the map (blood, battle state)", MonsterList)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "Lists the capital vault (with #index). Usage: XW.Vault [civ]", VaultShow)
 	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "Promotes by consuming appeasements (mortal to initiate for now; one tier higher gives a perfect promotion) and chooses a god skill. Usage: XW.Promote <person> <city> <god skill> <#appeasement...>", PromoteCmd)
-	XW_DEV_COMMAND(GXWDevLandmarkTrial, "XW.Landmark.Trial", "Attempts one landmark stage (1~3 people of one civ on or next to it). Usage: XW.Landmark.Trial <landmark> <people...>", LandmarkTrialCmd)
+	XW_DEV_COMMAND(GXWDevExploreStart, "XW.Explore.Start", "Sends a team to explore a site (L5d). Usage: XW.Explore.Start <site> <leader> [members...]", ExploreStartCmd)
+	XW_DEV_COMMAND(GXWDevExploreChoose, "XW.Explore.Choose", "Picks the choice of the chapter waiting for the player. Usage: XW.Explore.Choose <site> <choice | Withdraw>", ExploreChooseCmd)
+	XW_DEV_COMMAND(GXWDevExploreReveal, "XW.Explore.Reveal", "Lets a civ find exploration sites. Usage: XW.Explore.Reveal <civ index> [site]", ExploreRevealCmd)
+	XW_DEV_COMMAND(GXWDevExploreList, "XW.Explore.List", "Lists exploration sites. Usage: XW.Explore.List", ExploreListCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "Lists landmarks on this map (tier, stages, trial progress per civ)", LandmarkListCmd)
 	XW_DEV_COMMAND(GXWDevDiploShow, "XW.Diplo.Show", "Lists diplomacy between each pair of civs (peace / guard / war), truce, peace offers, war weariness, faith friction, opinion breakdown and delegations, intel level, pending deals and agreements", DiploShowCmd)
 	XW_DEV_COMMAND(GXWDevCmd, "XW.Cmd", "Issues a command through the unified entry (source recorded as DevCommand). Usage: XW.Cmd <JSON>", CmdCmd)
@@ -3826,9 +3891,9 @@ namespace
 	XW_DEV_COMMAND(GXWDevPersonMove, "XW.Person.Move", "Moves a person outside cities by movement. Usage: XW.Person.Move <person> <tile>", PersonMove)
 	XW_DEV_COMMAND(GXWDevCityLeave, "XW.City.Leave", "Leaves the city to a tile next to it. Usage: XW.City.Leave <person> [tile]", CityLeave)
 	XW_DEV_COMMAND(GXWDevCityEnter, "XW.City.Enter", "Enters a city (standing next to one of the person's own civ). Usage: XW.City.Enter <person>", CityEnter)
-	XW_DEV_COMMAND(GXWDevTreasureGive, "XW.Treasure.Give", "Issues a hidden oracle at once. Usage: XW.Treasure.Give <city>", TreasureGive)
-	XW_DEV_COMMAND(GXWDevTreasureShow, "XW.Treasure.Show", "Lists treasure sites. Usage: XW.Treasure.Show", TreasureShow)
-	XW_DEV_COMMAND(GXWDevTreasureExplore, "XW.Treasure.Explore", "Puts a person on a treasure site and starts exploring. Usage: XW.Treasure.Explore <person> [site index]", TreasureExplore)
+	XW_DEV_COMMAND(GXWDevLeafGive, "XW.Leaf.Give", "Issues a hidden oracle at once. Usage: XW.Leaf.Give <city>", LeafGive)
+	XW_DEV_COMMAND(GXWDevLeafShow, "XW.Leaf.Show", "Lists fallen leaf places. Usage: XW.Leaf.Show", LeafShow)
+	XW_DEV_COMMAND(GXWDevLeafExplore, "XW.Leaf.Explore", "Puts a person on a fallen leaf place and starts searching. Usage: XW.Leaf.Explore <person> [place index]", LeafExplore)
 	XW_DEV_COMMAND(GXWDevUnitActions, "XW.Unit.Actions", "Lists whether each tile action can be done by this person. Usage: XW.Unit.Actions <person>", UnitActions)
 	XW_DEV_COMMAND(GXWDevUnitAct, "XW.Unit.Act", "Does a tile action once on the tile underfoot. Usage: XW.Unit.Act <person> <action>", UnitAct)
 	XW_DEV_COMMAND(GXWDevTradeOpen, "XW.Trade.Open", "Opens a trade route. Usage: XW.Trade.Open <from city> <to city>", TradeOpen)

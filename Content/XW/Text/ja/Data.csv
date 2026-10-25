@@ -287,7 +287,6 @@ Monsters.Monster.BoneOwl.Name,嘯骨梟
 Monsters.Monster.MossBear.Name,苔甲熊
 Monsters.Monster.RootPython.Name,纏根大蛇
 Monsters.Monster.BroodMother.Name,巣母
-Monsters.Monster.BarrowWarden.Name,墓守
 Policies.Policy.Elders.Pilgrimage.Name,神跡をたどる巡礼
 Policies.Policy.Elders.Pilgrimage.Description,市の中心から 3 マス以内に神跡がある都市は信仰 +2、住宅 +1；文明は信仰と聖地を重んじ、神跡へ人をよく送る
 Policies.Policy.Elders.Synoecism.Name,村を合わせて都市に
@@ -297,7 +296,7 @@ Policies.Policy.Elders.Rites.Description,献祭儀式の見返り +25%、首都�
 Policies.Policy.Abdication.Siege.Name,城攻めを先に
 Policies.Policy.Abdication.Siege.Description,自国の人が城を守る者を攻めるときの与ダメージ +15%；文明は生産力・英霊場・装備を重んじ、遠征隊をよく出す
 Policies.Policy.Abdication.Hunt.Name,魔を討ち境を守る
-Policies.Policy.Abdication.Hunt.Description,自国の人の怪物への与ダメージ +25%、神跡の試練の報酬 +25%；文明は魔物退治の遠征と神跡の試練によく人を送る
+Policies.Policy.Abdication.Hunt.Description,自国の人の怪物への与ダメージ +25%、探索の報酬の抽選 +25%；文明は魔物退治の遠征と神跡の探索によく人を送る
 Policies.Policy.Abdication.Wonders.Name,国を挙げて驚異を築く
 Policies.Policy.Abdication.Wonders.Description,構築神跡への生産力 +15%；文明は構築神跡をより建てたがり、生産力を重んじる
 Policies.Policy.Classical.Civilize.Name,遠き人を教え化す
@@ -365,9 +364,9 @@ Experiences.Executioner.Name,処刑したことがある
 Experiences.Battled.Name,戦ったことがある
 Experiences.Promoted.Name,昇格したことがある
 Experiences.Preached.Name,布教に成功したことがある
-Experiences.Treasure.Name,宝を掘り当てたことがある
-Experiences.TrialCleared.Name,神跡を踏破したことがある
-Experiences.TrialFailed.Name,神跡に挑んで敗れたことがある
+Experiences.Treasure.Name,落ち葉の地で何かを拾ったことがある
+Experiences.TrialCleared.Name,隊を率いて一か所を探索し終えたことがある
+Experiences.TrialFailed.Name,探索で一章進めなかったことがある
 Experiences.FoundedCity.Name,都市を築いたことがある
 Experiences.Deported.Name,追放されたことがある
 Experiences.LostHome.Name,故郷を失ったことがある
@@ -934,7 +933,7 @@ ModifierEffects.Attr.Agility.Name,敏捷の加算
 ModifierEffects.AdjacencyPct.Name,区域の隣接ボーナス
 ModifierEffects.WonderProductionPct.Name,構築神跡への生産力
 ModifierEffects.OracleRewardPct.Name,神託の報酬（+100% ごとに抽選 1 回追加）
-ModifierEffects.TrialRewardPct.Name,神跡の試練の報酬
+ModifierEffects.TrialRewardPct.Name,探索の報酬
 ModifierEffects.OfficeEffectPct.Name,二・三級の職位の加成
 ModifierEffects.PolicySlots.Name,国策枠
 ModifierEffects.SchemeSlots.Name,謀略数

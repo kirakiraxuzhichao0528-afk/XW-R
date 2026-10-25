@@ -95,11 +95,9 @@ enum class ELandmarkEffect : uint8
 	FullHealAdjacent,            // 相邻单位休整一回合满血（死海）
 	HealAnywhereOnVisit,         // 到过的人在任意领土 +10 回复（青春之泉）
 	AdjacentDistrictProduction,  // 相邻格建区域 / 奇观 +50% 生产力（伊卡-吉尔）
-	Serenity,                    // 安宁度 +1，邻娱乐区再 +1（棉花堡）
 	CampusAdjacency,             // 学院大量相邻加成（大堡礁）
 	TheaterAdjacency,            // 剧院广场大量相邻加成（棉花堡）
 	CommercialAdjacency,         // 商业中心大量相邻加成（棉花堡）
-	TradeRouteGold,              // 所在城国际商路金币 +4（帕依提提）
 	DoubleAdjacentTerrain,       // 相邻格地形产出翻倍（百内）   ✅ 已落
 	AtomicEraBonus,              // 原子能时代起 锤 +1 · 科 +2（撒哈拉之眼）
 	NoImprovements,              // 不能放改良（多佛白崖）；本作所有神迹格都不能放   ✅ 已落
@@ -154,7 +152,7 @@ struct FLandmarkInstance
 	/** 占哪几格。第一格是锚点 */
 	TArray<int32> Tiles;
 
-	/** ⭐ 建图时分到的术式（ER-4-3b 填；2026-09-26 起来自武将自带池 `SignatureSkills.csv`） */
+	/** ⭐ 建图时分到的术式（ER-4-3b 填；第一版落地 L5d 起是中立构筑池的 A 级构筑术式，探完这座神迹的文明解开） */
 	TArray<FName> RewardSkills;
 
 	friend FArchive& operator<<(FArchive& Ar, FLandmarkInstance& Instance)
@@ -175,10 +173,7 @@ struct FLandmarkParams
 	float VisitRecoveryPerTurn = 10.0f;
 	/** 神迹相邻格上建区域，投入的生产力多几 % */
 	float AdjacentDistrictProductionPercent = 50.0f;
-	/** 领土里有「安宁度」神迹的城 +几 */
-	float SerenityBonus = 1.0f;
-	/** 领土里有「商路金币」神迹的城，每条通往别国城的商路 +几金币 */
-	float TradeRouteGold = 4.0f;
+	// 白阶泉安宁、泪湖与金骸城商路金币 第一版落地 L5d 搬进神迹表的 Modifiers 列（效果骨架）
 };
 
 namespace XWLandmarks
@@ -195,9 +190,6 @@ namespace XWLandmarks
 
 	/** 这一格的相邻格（bIncludeSelf：连这一格本身）上有没有带这条效果的神迹 */
 	XWCORE_API bool IsNextTo(const FWorldMap& Map, const FHexGrid& Grid, int32 Tile, ELandmarkEffect Effect, bool bIncludeSelf);
-
-	/** 这些格（一座城的领土）里有没有带这条效果的神迹 */
-	XWCORE_API bool AnyTileHas(const FWorldMap& Map, const TArray<int32>& Tiles, ELandmarkEffect Effect);
 
 	/** 「在此防御」的点数合计（+3 / −2 / +15） */
 	XWCORE_API float GetDefensePoints(const FLandmarkDef& Def);

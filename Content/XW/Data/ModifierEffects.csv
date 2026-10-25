@@ -57,6 +57,7 @@ EngagedRecovery,City,Flat
 DivinityRecovery,City,Max
 TradeRouteCapacity,City,Flat
 TradeRouteGold,City,Flat
+ForeignTradeRouteGold,City,Flat
 TradeRoutePct,City,Percent
 SpecialistSlots,City,Flat
 StorageSlots,City,Flat

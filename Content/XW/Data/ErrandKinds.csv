@@ -23,4 +23,6 @@ Scandal,Yes,6,Intelligence | Agility,50,,
 # 情爱的密谕（第一版落地 L6，数是占位；美人计期限 8、保密度 40 照方案草稿）
 Honeytrap,Yes,8,Agility | Intelligence,40,,
 Hostage,Yes,6,Strength | Agility,50,,
+# 探索（第一版落地 L5d）：差遣·探索、个人指令「探索」开这一种；Tile 指探索点。要走路（探索自己带着队走，规则兜底不接手）；期限由探索按剩下的章数定（章数 × Exploration.DeadlinePerChapter），这里的 12 只是没接上探索点时的默认；进度不自己涨，最后一章突破才办成；奖池由探索按模板的标签抽
+Explore,No,12,Strength | Endurance | Intelligence | Agility,0,,Yes
 Oracle,Yes,24,Strength | Endurance | Intelligence | Agility,60,,Yes

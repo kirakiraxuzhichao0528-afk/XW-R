@@ -28,7 +28,6 @@
 #include "Entity/BuildingTypes.h"
 #include "World/ProductionQueue.h"
 #include "World/LandmarkTypes.h"
-#include "World/LandmarkTrials.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
@@ -47,7 +46,8 @@
 #include "World/AppeasementRoll.h"
 #include "World/Crafting.h"
 #include "World/AppeasementTypes.h"
-#include "World/Treasure.h"
+#include "World/Exploration.h"
+#include "World/ExplorationContent.h"
 #include "World/CityBorders.h"
 #include "World/Loyalty.h"
 #include "World/Serenity.h"
@@ -119,7 +119,8 @@ namespace XWScenario
 		TMap<FString, FPersonHandle> People;   // 场景里的 Id → 人
 		TMap<FString, FCityHandle> Cities;     // 场景里的城名 → 城
 		TArray<FCivilizationHandle> CivList;   // 文明序号 → 文明
-		TMap<FString, FItemHandle> Maps;       // 场景里的图名 → 秘藏神启（ER-6-11g pre-2）
+		TMap<FString, FItemHandle> Maps;       // 场景里的图名 → 秘藏神启（ER-6-11g pre-2；L5d 起指向落叶之地）
+		TMap<FString, int32> Sites;            // 场景里的名字 → 探索点 Id（第一版落地 L5d）
 		TMap<FString, FItemHandle> Items;      // 场景里的东西名 → 道具（ER-6-11g pre-3）
 		TArray<FString> Errors;
 		FString Name;
@@ -604,7 +605,10 @@ namespace XWScenario
 		for (FPersonHandle H : All) { if (!Taken.Contains(H)) { Run.World.KillPerson(H); } }
 		double Roll = -1.0;
 		if (Json.TryGetNumberField(TEXT("FixedRoll"), Roll)) { Run.World.DebugFixedDamageRoll = (float)Roll; }   // 伤害那一掷固定
-		if (Json.TryGetNumberField(TEXT("TreasureRoll"), Roll)) { Run.World.DebugTreasureRoll = (float)Roll; }   // 挖宝那两掷固定（ER-6-11g pre-2）
+		if (Json.TryGetNumberField(TEXT("ExploreRoll"), Roll)) { Run.World.DebugExploreRoll = (float)Roll; }   // 探索的骰子、落叶之地的判定与品级固定（L5d，原挖宝那两掷）
+		bool bExploreSeed = false;   // 开局放探索点：场景默认不放（地图上只有场景自己放的），写 "ExploreSeed": true 才照常放（L5d）
+		Json.TryGetBoolField(TEXT("ExploreSeed"), bExploreSeed);
+		Run.World.Exploration.bSeeded = !bExploreSeed;
 		if (Json.TryGetNumberField(TEXT("OpRoll"), Roll)) { Run.World.DebugOpRoll = (float)Roll; }   // 指令几率与每跳几率那一掷固定（ER-6-11g c2）
 
 		bool bAlways = false;
@@ -1957,6 +1961,192 @@ namespace XWScenario
 		return false;
 	}
 
+	/** 探索的场景步骤（第一版落地 L5d）：落叶之地、探索点、章节、守卫；放在独立函数里，RunStep 的 else-if 链太长 MSVC 会报嵌套过深 */
+	bool RunExploreStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		if (Do == TEXT("LeafSite"))
+		{
+			// 放一处落叶之地并出图（L5d，原藏宝点）：{"Do":"LeafSite","City":"甲城","Tile":[列,行],"Kind":"Leaf.Wood","Difficulty":1,"Map":"图1"}（Kind 不写 = 看地形；Difficulty 不写 = 按离城远近）
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FString KindText;
+			S.TryGetStringField(TEXT("Kind"), KindText);
+			if (!KindText.IsEmpty() && !XWExploration::FindLeafKind(FName(*KindText))) { Run.Fail(Index, TEXT("unknown fallen leaf kind: ") + KindText); return true; }
+			double Difficulty = 0.0;
+			S.TryGetNumberField(TEXT("Difficulty"), Difficulty);
+			const FItemHandle Map = City ? XWExploration::CreateMapAt(Run.World, *City, TileAt(Run, S, TEXT("Tile")), KindText.IsEmpty() ? FName() : FName(*KindText), (int32)Difficulty) : FItemHandle();
+			if (!Map.IsSet()) { Run.Fail(Index, TEXT("fallen leaf place cannot be placed")); return true; }
+			Run.Maps.Add(S.GetStringField(TEXT("Map")), Map);
+			return true;
+		}
+		if (Do == TEXT("Explore"))
+		{
+			// 开始探查落叶之地：{"Do":"Explore","Who":"甲","Map":"图1"}；可写 "Expect"：Ok / NoPerson / NotAMap / NotYourMap / NotOnSite / AlreadyExploring
+			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
+			const EExploreResult Got = Map ? XWExploration::StartLeaf(Run.World, Run.Get(Who), *Map) : EExploreResult::Num;
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FString GotId = Got == EExploreResult::Num ? FString(TEXT("no such map")) : FString(GetExploreResultId(Got));
+			if (GotId != Want) { Run.Fail(Index, FString::Printf(TEXT("%s explore expected %s, got %s"), *Who, *Want, *GotId)); }
+			return true;
+		}
+		if (Do == TEXT("ExploreSite"))
+		{
+			// 放一处探索点（L5d）：{"Do":"ExploreSite","Id":"点1","Kind":"Wonder","Tile":[列,行],"Template":"Wonder.Bounty","Difficulty":1,"Landmark":"NW.StillSea","Reveal":0}
+			EExploreSiteKind Kind = EExploreSiteKind::Wonder;
+			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetExploreSiteKindId, Kind)) { Run.Fail(Index, TEXT("unknown exploration site kind")); return true; }
+			FString Template, Landmark;
+			S.TryGetStringField(TEXT("Template"), Template);
+			S.TryGetStringField(TEXT("Landmark"), Landmark);
+			double Difficulty = 0.0, Reveal = -1.0;
+			S.TryGetNumberField(TEXT("Difficulty"), Difficulty);
+			S.TryGetNumberField(TEXT("Reveal"), Reveal);
+			const int32 Id = XWExploration::AddSite(Run.World, Kind, TileAt(Run, S, TEXT("Tile")), Template.IsEmpty() ? FName() : FName(*Template), (int32)Difficulty, FNetNode(),
+				Run.CivList.IsValidIndex((int32)Reveal) ? Run.CivList[(int32)Reveal] : FCivilizationHandle());
+			if (Id == INDEX_NONE) { Run.Fail(Index, TEXT("exploration site cannot be placed")); return true; }
+			if (!Landmark.IsEmpty()) { Run.World.Exploration.Sites.Last().Landmark = FName(*Landmark); }
+			Run.Sites.Add(S.GetStringField(TEXT("Id")), Id);
+			return true;
+		}
+		if (Do == TEXT("ExploreStart"))
+		{
+			// 派一队去探（走个人指令「探索」，听令照常）：{"Do":"ExploreStart","Site":"点1","Who":"甲","Members":["乙"],"Expect":"Ok"}；Edict: true = 走敕令「差遣·探索」（王下）
+			const int32* Site = Run.Sites.Find(S.GetStringField(TEXT("Site")));
+			const FExploreSite* Def = Site ? XWExploration::FindSite(Run.World, *Site) : nullptr;
+			FXWCommand C;
+			bool bEdict = false;
+			S.TryGetBoolField(TEXT("Edict"), bEdict);
+			C.Source = ECommandSource::Scenario;
+			if (bEdict) { C.Verb = ECommandVerb::IssueEdict; C.Id = TEXT("Explore"); C.Issuer = Run.World.GetRulerOf(Run.World.GetEntities().FindPerson(Run.Get(Who))->Civilization); C.Actor = Run.Get(Who); }
+			else { C.Verb = ECommandVerb::ExploreSite; C.Issuer = Run.Get(Who); }
+			C.Tile = Def ? Def->Tile : INDEX_NONE;
+			const TArray<TSharedPtr<FJsonValue>>* Names = nullptr;
+			if (S.TryGetArrayField(TEXT("Members"), Names)) { for (const TSharedPtr<FJsonValue>& V : *Names) { C.People.Add(Run.Get(V->AsString())); } }
+			const FCommandResult R = XWCommand::Issue(Run.World, C);
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FString Got = R.bOk ? FString(TEXT("Ok")) : R.Code;
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("explore start expected %s, got %s (%s)"), *Want, *Got, *R.Text)); }
+			return true;
+		}
+		if (Do == TEXT("ExploreChoose"))
+		{
+			// 定这一章选哪一项（玩家的指令，等主角亲自选、等朱批时才行；Withdraw = 撤回）：{"Do":"ExploreChoose","Site":"点1","Choice":"Choice.Id","Expect":"Ok"}
+			const int32* Site = Run.Sites.Find(S.GetStringField(TEXT("Site")));
+			const FExploreSite* Def = Site ? XWExploration::FindSite(Run.World, *Site) : nullptr;
+			const FErrand* E = Def ? XWErrands::Find(Run.World, Def->Errand) : nullptr;
+			const FPerson* L = E ? Run.World.GetEntities().FindPerson(E->Leader) : nullptr;
+			FXWCommand C;
+			C.Verb = ECommandVerb::ExploreChoose;
+			C.Source = ECommandSource::Scenario;
+			C.Issuer = L ? Run.World.GetRulerOf(L->Civilization) : FPersonHandle();
+			C.Amount = Site ? (float)*Site : -1.0f;
+			C.Id = FName(*S.GetStringField(TEXT("Choice")));
+			const FCommandResult R = XWCommand::Issue(Run.World, C);
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FString Got = R.bOk ? FString(TEXT("Ok")) : R.Code;
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("explore choose expected %s, got %s (%s)"), *Want, *Got, *R.Text)); }
+			return true;
+		}
+		if (Do == TEXT("ExploreGuardian"))
+		{
+			// 给探索点的守卫起个场景里的名字：{"Do":"ExploreGuardian","Site":"点1","Index":0,"Id":"守"}
+			const int32* Site = Run.Sites.Find(S.GetStringField(TEXT("Site")));
+			const FExploreSite* Def = Site ? XWExploration::FindSite(Run.World, *Site) : nullptr;
+			double I = 0.0;
+			S.TryGetNumberField(TEXT("Index"), I);
+			if (!Def || !Def->Guardians.IsValidIndex((int32)I)) { Run.Fail(Index, TEXT("this exploration site has no such guardian")); return true; }
+			Run.People.Add(S.GetStringField(TEXT("Id")), Def->Guardians[(int32)I]);
+			return true;
+		}
+		if (Do == TEXT("ExploreRoll"))
+		{
+			Run.World.DebugExploreRoll = (float)S.GetNumberField(TEXT("Value"));   // 探索的骰子（骰面 = 1 + ⌊值 × 面数⌋）、落叶之地的判定与品级（L5d）
+			return true;
+		}
+		if (Check == TEXT("LeafCandidate"))
+		{
+			// 这一格能不能落叶之地（L5d，原藏宝点）：City、Tile、Is
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			TArray<int32> Tiles;
+			if (City) { XWExploration::GetCandidateTiles(Run.World, *City, Tiles); }
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (Tiles.Contains(TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("tile expected %s a fallen leaf candidate"), bWant ? TEXT("to be") : TEXT("not to be"))); }
+			return true;
+		}
+		if (Check == TEXT("LeafKind"))
+		{
+			// 落叶之地的类型：Map 或 Tile、Is（FallenLeafKinds.csv 的 Id；"" = 这一格落不了）
+			const FItemHandle* Map = S.HasField(TEXT("Map")) ? Run.Maps.Find(S.GetStringField(TEXT("Map"))) : nullptr;
+			const FLeafSite* Site = Map ? XWExploration::FindLeafOfMap(Run.World, *Map) : nullptr;
+			const FName Got = Site ? Site->Kind : (S.HasField(TEXT("Tile")) ? XWExploration::GetLeafKindAt(Run.World, TileAt(Run, S, TEXT("Tile"))) : FName());
+			const FString Want = S.GetStringField(TEXT("Is"));
+			if (Want != (Got.IsNone() ? FString() : Got.ToString())) { Run.Fail(Index, FString::Printf(TEXT("fallen leaf kind expected '%s', got '%s'"), *Want, *Got.ToString())); }
+			return true;
+		}
+		if (Check == TEXT("LeafPlaces"))
+		{
+			// 落叶之地：Count 地上几处、Regrow 等着再落的几处
+			double V = 0.0;
+			if (S.TryGetNumberField(TEXT("Count"), V) && Run.World.Exploration.Leaves.Num() != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("fallen leaf places expected %d, got %d"), (int32)V, Run.World.Exploration.Leaves.Num())); }
+			if (S.TryGetNumberField(TEXT("Regrow"), V) && Run.World.Exploration.Regrow.Num() != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("fallen leaf regrow expected %d, got %d"), (int32)V, Run.World.Exploration.Regrow.Num())); }
+			return true;
+		}
+		if (Check == TEXT("Explore"))
+		{
+			// 一处探索点（L5d）：Site；可写 Civ + Chapter / Clues / Known，Done（探完了没）、Running（有队在探）、Waiting（等玩家或朱批）、Suggested（队长挑的）、Guardians（活着的守卫数）
+			const int32* Site = Run.Sites.Find(S.GetStringField(TEXT("Site")));
+			const FExploreSite* Def = Site ? XWExploration::FindSite(Run.World, *Site) : nullptr;
+			if (!Def) { Run.Fail(Index, TEXT("no such exploration site")); return true; }
+			double C = -1.0, V = 0.0;
+			S.TryGetNumberField(TEXT("Civ"), C);
+			const FCivilizationHandle CivH = Run.CivList.IsValidIndex((int32)C) ? Run.CivList[(int32)C] : FCivilizationHandle();
+			const FExploreProgress Prog = XWExploration::GetProgress(*Def, CivH);
+			bool B = false;
+			FString Str;
+			if (S.TryGetNumberField(TEXT("Chapter"), V) && Prog.Chapter != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("explore chapter expected %d, got %d"), (int32)V, Prog.Chapter)); }
+			if (S.TryGetNumberField(TEXT("Clues"), V) && Prog.Clues != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("explore clues expected %d, got %d"), (int32)V, Prog.Clues)); }
+			if (S.TryGetBoolField(TEXT("Known"), B) && XWExploration::IsKnownBy(*Def, CivH) != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("known") : TEXT("unknown"))); }
+			if (S.TryGetBoolField(TEXT("Done"), B) && Def->bDone != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("done") : TEXT("not done"))); }
+			if (S.TryGetBoolField(TEXT("Running"), B) && (Def->Errand != INDEX_NONE) != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("a team on it") : TEXT("no team"))); }
+			if (S.TryGetBoolField(TEXT("Waiting"), B) && (Def->bAwaitPlayer || Def->Memorial != INDEX_NONE) != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("waiting for a choice") : TEXT("not waiting"))); }
+			if (S.TryGetStringField(TEXT("Suggested"), Str) && Def->Suggested.ToString() != Str) { Run.Fail(Index, FString::Printf(TEXT("explore suggested expected %s, got %s"), *Str, *Def->Suggested.ToString())); }
+			if (S.TryGetNumberField(TEXT("Guardians"), V))
+			{
+				int32 Alive = 0;
+				for (FPersonHandle H : Def->Guardians) { if (const FPerson* G = Run.World.GetEntities().FindPerson(H); G && G->IsStanding()) { ++Alive; } }
+				if (Alive != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("explore guardians expected %d, got %d"), (int32)V, Alive)); }
+			}
+			return true;
+		}
+		if (Check == TEXT("ExploreChoices"))
+		{
+			// 这一章列出来的选择（条件不满足的特殊选项不列）：Site、Has（这几项都在）、Lacks（这几项都不在）
+			const int32* Site = Run.Sites.Find(S.GetStringField(TEXT("Site")));
+			const FExploreSite* Def = Site ? XWExploration::FindSite(Run.World, *Site) : nullptr;
+			if (!Def) { Run.Fail(Index, TEXT("no such exploration site")); return true; }
+			TArray<FExploreChoiceView> Views;
+			XWExploration::GetChoices(Run.World, *Def, Views);
+			auto Has = [&Views](const FString& Id) { return Views.ContainsByPredicate([&Id](const FExploreChoiceView& V) { return V.Id.ToString() == Id; }); };
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (S.TryGetArrayField(TEXT("Has"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { if (!Has(V->AsString())) { Run.Fail(Index, TEXT("explore choice missing: ") + V->AsString()); } } }
+			if (S.TryGetArrayField(TEXT("Lacks"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { if (Has(V->AsString())) { Run.Fail(Index, TEXT("explore choice should not be listed: ") + V->AsString()); } } }
+			return true;
+		}
+		if (Check == TEXT("SkillKnown"))
+		{
+			// 本文明解开了这条术式没有（L5d：探完神迹给的 A 级构筑术式直接解开）：Civ、Skill、Is
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (!Civ || XWSkillResearch::Knows(*Civ, FName(*S.GetStringField(TEXT("Skill")))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("skill %s expected %s"), *S.GetStringField(TEXT("Skill")), bWant ? TEXT("known") : TEXT("unknown"))); }
+			return true;
+		}
+		return false;
+	}
+
 	bool RunDivinityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
 		auto GodHandleOf = [&Run, &S]() -> FGodHandle
@@ -2750,6 +2940,7 @@ namespace XWScenario
 		if (RunDivinityStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunOracleStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunCampStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunExploreStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunDisasterStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunRomanceStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunPactStep(Run, Index, S, Do, Check, Who)) { return; }
@@ -2892,38 +3083,6 @@ namespace XWScenario
 			if (!Id.IsValid()) { Run.Fail(Index, TEXT("no such improvement")); return; }
 			Run.World.GetMapMutable().SetImprovement(TileAt(Run, S, TEXT("Tile")), Id);
 		}
-		else if (Do == TEXT("TreasureSite"))
-		{
-			// 放藏宝点（ER-6-11g pre-2）：{"Do":"TreasureSite","City":"甲城","Tile":[列,行],"Kind":"沉船","Map":"图1"}（Kind 不写 = 按格随机）
-			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			ETreasureKind Kind = ETreasureKind::Num;
-			FString KindText;
-			if (S.TryGetStringField(TEXT("Kind"), KindText) && !XWData::FindEnumByName(KindText, &GetTreasureKindId, Kind)) { Run.Fail(Index, TEXT("unknown treasure site kind: ") + KindText); return; }
-			const FItemHandle Map = City ? XWTreasure::CreateMapAt(Run.World, *City, TileAt(Run, S, TEXT("Tile")), Kind) : FItemHandle();
-			if (!Map.IsSet()) { Run.Fail(Index, TEXT("treasure site cannot be placed")); return; }
-			Run.Maps.Add(S.GetStringField(TEXT("Map")), Map);
-		}
-		else if (Do == TEXT("Explore"))
-		{
-			// 开始探查（ER-6-11g pre-2）：{"Do":"Explore","Who":"甲","Map":"图1"}
-			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
-			const EExploreResult Got = Map ? XWTreasure::StartExplore(Run.World, Run.Get(Who), *Map) : EExploreResult::Num;
-			// 可写 "Expect"（R4）：Ok / NoPerson / NotAMap / NotYourMap / NotOnSite / AlreadyExploring / GuardianAlive
-			static const TCHAR* Ids[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring"), TEXT("GuardianAlive") };
-			static_assert(UE_ARRAY_COUNT(Ids) == (int32)EExploreResult::Num, "EExploreResult name table must change together with the enum");
-			FString Want = TEXT("Ok");
-			S.TryGetStringField(TEXT("Expect"), Want);
-			const FString GotId = Got == EExploreResult::Num ? FString(TEXT("no such map")) : FString(Ids[(int32)Got]);
-			if (GotId != Want) { Run.Fail(Index, FString::Printf(TEXT("%s explore expected %s, got %s"), *Who, *Want, *GotId)); }
-		}
-		else if (Do == TEXT("Guardian"))
-		{
-			// 给古冢的守墓者起个场景里的名字（R4）：{"Do":"Guardian","Map":"图1","Id":"守"}
-			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
-			const FTreasureSite* Site = Map ? XWTreasure::FindSiteOfMap(Run.World, *Map) : nullptr;
-			if (!Site || !Site->Guardian.IsSet()) { Run.Fail(Index, TEXT("this treasure site has no guardian")); return; }
-			Run.People.Add(S.GetStringField(TEXT("Id")), Site->Guardian);
-		}
 		else if (Do == TEXT("GiveAppeasement"))
 		{
 			// 往首都库塞一件安抚物（ER-6-11g pre-3）：{"Do":"GiveAppeasement","Civ":0,"Kind":"风絮","Tier":"普通","Id":"甲件"}
@@ -3011,25 +3170,6 @@ namespace XWScenario
 				Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
 			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("district cannot enqueue (result %d)"), (int32)Got)); }
 			else { Run.World.ReassignCitizensNow(*City); }   // 同指令层：在建占格，耕着这一格的人当场收回、改派（2026-10-07）
-		}
-		else if (Do == TEXT("Trial"))
-		{
-			// 神迹闯一关（R2）：{"Do":"Trial","Team":["甲","乙"],"Landmark":"NW.LoneEye","Expect":"Ok","Passed":true,"Cleared":false}；掷骰用 TreasureRoll 固定
-			TArray<FPersonHandle> Team;
-			const TArray<TSharedPtr<FJsonValue>>* Names = nullptr;
-			if (S.TryGetArrayField(TEXT("Team"), Names)) { for (const TSharedPtr<FJsonValue>& V : *Names) { Team.Add(Run.Get(V->AsString())); } }
-			const FLandmarkTrialOutcome Got = XWLandmarkTrials::Attempt(Run.World, Team, FName(*S.GetStringField(TEXT("Landmark"))));
-			FString Want = TEXT("Ok");
-			S.TryGetStringField(TEXT("Expect"), Want);
-			const FString GotName = Got.Result == ELandmarkTrialResult::Ok ? FString(TEXT("Ok")) : FString(GetLandmarkTrialResultName(Got.Result));
-			static const TCHAR* Ids[] = { TEXT("Ok"), TEXT("NoLandmark"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("NotNear"), TEXT("NoActionLeft"), TEXT("AlreadyCleared"), TEXT("ClaimedByOther") };
-			static_assert(UE_ARRAY_COUNT(Ids) == (int32)ELandmarkTrialResult::Num, "ELandmarkTrialResult name table must change together with the enum");
-			if (Want != Ids[(int32)Got.Result]) { Run.Fail(Index, FString::Printf(TEXT("trial expected %s, got %s (%s)"), *Want, Ids[(int32)Got.Result], *GotName)); return; }
-			bool bWant = false;
-			if (S.TryGetBoolField(TEXT("Passed"), bWant) && bWant != Got.bPassed) { Run.Fail(Index, FString::Printf(TEXT("this stage expected %s, got %s (chance %.2f)"), bWant ? TEXT("pass") : TEXT("fail"), Got.bPassed ? TEXT("passed") : TEXT("failed"), Got.Chance)); }
-			if (S.TryGetBoolField(TEXT("Cleared"), bWant) && bWant != Got.bCleared) { Run.Fail(Index, FString::Printf(TEXT("cleared expected %s, got %s"), bWant ? TEXT("yes") : TEXT("no"), Got.bCleared ? TEXT("yes") : TEXT("no"))); }
-			double Chance = 0.0;
-			if (S.TryGetNumberField(TEXT("Chance"), Chance) && !FMath::IsNearlyEqual(Got.Chance, (float)Chance, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("chance expected %.3f, got %.3f"), Chance, Got.Chance)); }
 		}
 		else if (Do == TEXT("Tier"))
 		{
@@ -3192,10 +3332,6 @@ namespace XWScenario
 		else if (Do == TEXT("PromotionRoll"))
 		{
 			Run.World.DebugPromotionRoll = (float)S.GetNumberField(TEXT("Value"));   // 完美晋升那一掷（ER-6-11g b）
-		}
-		else if (Do == TEXT("TreasureRoll"))
-		{
-			Run.World.DebugTreasureRoll = (float)S.GetNumberField(TEXT("Value"));
 		}
 		else if (Do == TEXT("District"))
 		{
@@ -3783,24 +3919,6 @@ namespace XWScenario
 			const int32 Want = (int32)S.GetNumberField(TEXT("Is"));
 			if (Count != Want) { Run.Fail(Index, FString::Printf(TEXT("capital stock appeasements expected %d, got %d"), Want, Count)); }
 		}
-		else if (Check == TEXT("TreasureCandidate"))
-		{
-			// 这一格能不能放藏宝点（ER-6-11g pre-2）：City、Tile、Is
-			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			TArray<int32> Tiles;
-			if (City) { XWTreasure::GetCandidateTiles(Run.World, *City, Tiles); }
-			bool bWant = true;
-			S.TryGetBoolField(TEXT("Is"), bWant);
-			if (Tiles.Contains(TileAt(Run, S, TEXT("Tile"))) != bWant) { Run.Fail(Index, FString::Printf(TEXT("tile expected %s a treasure site candidate"), bWant ? TEXT("to be") : TEXT("not to be"))); }
-		}
-		else if (Check == TEXT("TreasureKind"))
-		{
-			// 藏宝点种类（ER-6-11g pre-2）：Map、Is（土穴 / 弃村 / 浅窟 / 沉船）
-			const FItemHandle* Map = Run.Maps.Find(S.GetStringField(TEXT("Map")));
-			const FTreasureSite* Site = Map ? XWTreasure::FindSiteOfMap(Run.World, *Map) : nullptr;
-			const FString Want = S.GetStringField(TEXT("Is"));
-			if (!Site || Want != GetTreasureKindId(Site->Kind)) { Run.Fail(Index, FString::Printf(TEXT("treasure site expected '%s', got '%s'"), *Want, Site ? GetTreasureKindName(Site->Kind) : TEXT("(none)"))); }
-		}
 		else if (Check == TEXT("AppeasementKinds"))
 		{
 			// 种类表（ER-6-11g pre-1）：Count；Names（这几种都在，且都有物品定义）
@@ -4255,24 +4373,6 @@ namespace XWScenario
 			}
 			const float Lost = (TP && Marked) ? *Marked - TP->GetHeldDivinity() : -1.0f;
 			if (Want <= 0.0f || !FMath::IsNearlyEqual(Lost, Want, 0.05f)) { Run.Fail(Index, FString::Printf(TEXT("divinity dropped expected %.2f (preview), got %.2f"), Want, Lost)); }
-		}
-		else if (Check == TEXT("TrialProgress"))
-		{
-			// 本文明在这个神迹过了几关（R2）：Civ、Landmark、Stages
-			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
-			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle();
-			const int32 Got = XWLandmarkTrials::GetProgress(Run.World, CivH, FName(*S.GetStringField(TEXT("Landmark"))));
-			const int32 Want = (int32)S.GetNumberField(TEXT("Stages"));
-			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("trial progress expected %d stages, got %d"), Want, Got)); }
-		}
-		else if (Check == TEXT("LandmarkSkills"))
-		{
-			// 本文明的神迹术式数（玩家介入 B-c / B-g）：Civ、Count
-			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
-			const FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
-			const int32 Got = Civ ? Civ->LandmarkSkills.Num() : -1;
-			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
-			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("wonder skills expected %d, got %d"), Want, Got)); }
 		}
 		else if (Check == TEXT("Blueprints"))
 		{

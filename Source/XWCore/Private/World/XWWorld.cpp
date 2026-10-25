@@ -72,14 +72,12 @@ FXWWorld::FXWWorld()
 	ProgressParams = XWParams::Get<FProgressParams>();
 	RegimeParams = XWParams::Get<FRegimeParams>();
 	TradeParams = XWParams::Get<FTradeParams>();
-	TreasureParams = XWParams::Get<FTreasureParams>();
 	WonderParams = XWParams::Get<FWonderParams>();
 	SkillResearchParams = XWParams::Get<FSkillResearchParams>();
 	EquipmentParams = XWParams::Get<FEquipmentParams>();
 	CraftingParams = XWParams::Get<FCraftingParams>();
 	PromotionParams = XWParams::Get<FPromotionParams>();
 	LandmarkParams = XWParams::Get<FLandmarkParams>();
-	LandmarkTrialParams = XWParams::Get<FLandmarkTrialParams>();
 	DiplomacyParams = XWParams::Get<FDiplomacyParams>();
 	PersonMovementParams = XWParams::Get<FPersonMovementParams>();
 	AIParams = XWParams::Get<FAIParams>();
@@ -1652,8 +1650,6 @@ static void RefreshPresenceSight(const FXWWorld& World, FKnowledgeSystem& Knowle
 	K->RefreshFromVisibility(Tiles, World.GetMap(), World.GetEntities(), Occupancy, Turn);
 }
 
-}
-
 void FXWWorld::RefreshKnowledge(FCivilizationHandle Civ)
 {
 	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this, Civ);
@@ -2502,8 +2498,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XWResources::TickGroundLoot(*this);   // 地上的资源堆（D-2a；L5b 从献祭挪来）
 	XWOracles::Tick(*this);               // 神谕：神选、判完成与到期、三选一（第一版落地 L5b）
 
-	// ⭐ 挖宝探查（2026-09-26，ER-6-7）：站在藏宝点上的人满 2 回合结算
-	XWTreasure::TickExplore(*this);
+	// 探索（第一版落地 L5d，合并原挖宝与神迹闯关）：开局放探索点、走近发现、落叶之地探查与再落、各队的章节
+	XWExploration::TickTurn(*this);
 
 	// 外交（w2）：议和提议过期、停战期到点回和平、厌战涨落
 	XWDiplomacy::TickDiplomacy(*this);

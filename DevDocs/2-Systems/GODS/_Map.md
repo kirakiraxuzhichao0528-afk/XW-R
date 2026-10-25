@@ -30,16 +30,13 @@ flowchart LR
   X_SOCIETY -.-> YOG_DoctrineSites
   YOG_Religion --> YOG_Faith
   YOG_Religion --> YOG_Gaze
-  YOG_Oracles -.-> X_STORY
   X_COURT -.-> YOG_Religion
   X_SOCIETY -.-> YOG_Religion
   YOG_Religion -.-> X_COURT
   YOG_Religion -.-> X_ECON
-  YOG_YogStart -.-> X_STORY
   X_COURT(("COURT"))
   X_ECON(("ECON"))
   X_SOCIETY(("SOCIETY"))
-  X_STORY(("STORY"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3

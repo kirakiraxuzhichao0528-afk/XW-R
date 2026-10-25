@@ -1477,6 +1477,10 @@
 				{
 					"type": "Project",
 					"id": "HiddenOracle"
+				},
+				{
+					"type": "Edict",
+					"id": "Explore"
 				}
 			]
 		},

@@ -33,10 +33,8 @@ struct FRandomStream;
  * ============================================================================
  */
 
-/** 掷点的可调参数。⏳ 全是占位数值 */
-// 第 4 步 4d-3（2026-10-20 用户定）：掷品级的权重搬进时代表（`Eras.csv` 的 AppeasementTierWeights，`C1-15`），
-// 原来 Params.csv AppeasementRoll 段那组全时代一样的权重（而且没人调用）删了，这里的参数结构一起删。
-
+// 第一版落地 L5d（2026-10-25 用户定）：品级不再按时代投，按难度那一行投（`AppeasementTiers.csv`，难度 1 ~ 4；
+// 落叶之地 = 难度 + 类型的修正，探索的奖励 = 难度 + 评价修正）；时代表的 AppeasementTierWeights 拿掉了
 
 class FXWWorld;
 
@@ -54,7 +52,7 @@ namespace XWAppeasement
 
 
 	/**
-	 * 按指定品级造一件（挖宝用：品级由探查判定定，不掷）。
+	 * 按指定品级造一件（品级已经掷好了）。
 	 * ⚠️ 与 `Roll` 一样，`StoredReason` 还没有从犹格池里扣，调用方必须扣。
 	 */
 	XWCORE_API FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier);
@@ -69,9 +67,9 @@ namespace XWAppeasement
 	 *                    ⚠️ 不动普通档 —— 富矿不是"必出好货"，
 	 *                       只是"好货的概率高得多"。
 	 */
-	/** 按当前时代的权重掷一档品级（时代表 AppeasementTierWeights；RarityBoost > 1 递进抬高高档，普通档不变） */
-	XWCORE_API EAppeasementTier RollTier(const FXWWorld& World, FRandomStream& Stream, float RarityBoost = 1.0f);
+	/** 按难度那一行的权重掷一档品级（`AppeasementTiers.csv`，Row 1 ~ 4，越界取两头；RarityBoost > 1 递进抬高高档，普通档不变） */
+	XWCORE_API EAppeasementTier RollTier(int32 Row, FRandomStream& Stream, float RarityBoost = 1.0f);
 
-	/** 同上，但用给定的 0 ~ 1 的数挑档（场景能固定那一掷：挖宝走 `DebugTreasureRoll`） */
-	XWCORE_API EAppeasementTier PickTier(const FXWWorld& World, float Fraction, float RarityBoost = 1.0f);
+	/** 同上，但用给定的 0 ~ 1 的数挑档（场景能固定那一掷：走 `DebugExploreRoll`） */
+	XWCORE_API EAppeasementTier PickTier(int32 Row, float Fraction, float RarityBoost = 1.0f);
 }

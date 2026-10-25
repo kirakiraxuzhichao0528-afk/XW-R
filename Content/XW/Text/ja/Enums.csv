@@ -203,7 +203,7 @@ Enum.ECommandVerb.EnqueueWonder,構築神跡を予約
 Enum.ECommandVerb.EnterCity,都市に入る
 Enum.ECommandVerb.Equip,装備する
 Enum.ECommandVerb.ExecuteFallen,処刑
-Enum.ECommandVerb.Explore,宝の地点を探査
+Enum.ECommandVerb.Explore,落ち葉の地を探る
 Enum.ECommandVerb.FormalWar,正式に宣戦
 Enum.ECommandVerb.FoundCity,都市を築く
 Enum.ECommandVerb.GoTo,向かう
@@ -282,7 +282,6 @@ Enum.ECommandVerb.StopPreach,布教をやめる
 Enum.ECommandVerb.StopProject,プロジェクト停止
 Enum.ECommandVerb.SurpriseWar,奇襲宣戦
 Enum.ECommandVerb.TileAction,マスの行動
-Enum.ECommandVerb.Trial,神跡の試練
 Enum.ECommandVerb.Unequip,装備を外す
 Enum.ECommandVerb.UnslotSkill,術式を外す
 Enum.ECommandVerb.WorkTile,このマスを耕す
@@ -437,11 +436,9 @@ Enum.EEra.Default,不明な時代
 Enum.EEra.Steam,蒸気
 Enum.EEra.Gods,神々
 Enum.EExploreResult.AlreadyExploring,すでに別の人が探査している
-Enum.EExploreResult.Default,不明な理由
-Enum.EExploreResult.GuardianAlive,古塚の墓守がまだ生きている
 Enum.EExploreResult.NoPerson,その人はいないか、倒れている
-Enum.EExploreResult.NotAMap,秘蔵の神啓ではないか、示す宝の地点が見つからない
-Enum.EExploreResult.NotOnSite,その人は宝の地点に立っていない
+Enum.EExploreResult.NotAMap,秘蔵の神啓ではないか、示す落ち葉の地が見つからない
+Enum.EExploreResult.NotOnSite,その人は落ち葉の地に立っていない
 Enum.EExploreResult.NotYourMap,地図がこの人の文明の都市にない
 Enum.EExploreResult.Ok,可能
 Enum.EFallenActionResult.ActorDown,手を下す人自身が倒れた
@@ -510,10 +507,8 @@ Enum.ELandmarkEffect.HealAnywhereOnVisit,訪れればどこでも回復
 Enum.ELandmarkEffect.MovePlusOne,移動 +1
 Enum.ELandmarkEffect.NoFreshWater,淡水をもたらさない
 Enum.ELandmarkEffect.NoImprovements,改良を置けない
-Enum.ELandmarkEffect.Serenity,安寧度
 Enum.ELandmarkEffect.SweepAway,押し流す
 Enum.ELandmarkEffect.TheaterAdjacency,劇場広場の隣接ボーナス
-Enum.ELandmarkEffect.TradeRouteGold,交易路の金貨
 Enum.ELandmarkReward.DoubleS,S を二つ
 Enum.ELandmarkReward.SPlusTwoA,S を一つと A を二つ
 Enum.ELandmarkSite.AnyLand,陸地
@@ -534,22 +529,12 @@ Enum.ELandmarkSite.PlainsOrGrassland,平原か草原
 Enum.ELandmarkSite.Rainforest,熱帯雨林
 Enum.ELandmarkSite.Volcano,火山
 Enum.ELandmarkSite.WaterfrontLand,水辺の陸地
-Enum.ELandmarkTrialResult.AlreadyCleared,自文明はすでにこの神跡を踏破している
-Enum.ELandmarkTrialResult.ClaimedByOther,別の文明が先に踏破して持ち去り、この神跡は閉じた
-Enum.ELandmarkTrialResult.Default,不明
-Enum.ELandmarkTrialResult.InvalidPerson,地図上にいないか倒れている人がいる
-Enum.ELandmarkTrialResult.NoActionLeft,このターンすでに行動したか挑んだ人がいる
-Enum.ELandmarkTrialResult.NoLandmark,その神跡はない
-Enum.ELandmarkTrialResult.NoPeople,1~3 人必要
-Enum.ELandmarkTrialResult.NotNear,神跡のマスかその隣に立っていない人がいる
-Enum.ELandmarkTrialResult.NotSameCivilization,同じ文明の人である必要がある
 Enum.ELiberateResult.Default,不明な理由
 Enum.ELiberateResult.NoCity,その都市はない
 Enum.ELiberateResult.NoOriginalOwner,都市を築いた文明がもういないか、今回攻められた側そのもの
 Enum.ELiberateResult.NotJustCaptured,解放できるのは攻め落としたそのターンだけ
 Enum.ELiberateResult.Ok,可能
 Enum.EMonsterHabitat.Anywhere,どこでも
-Enum.EMonsterHabitat.Barrow,古塚
 Enum.EMonsterHabitat.Default,不明
 Enum.EMonsterHabitat.Hills,丘陵
 Enum.EMonsterHabitat.Plains,原野
@@ -596,14 +581,14 @@ Enum.EOpinionSource.TradedWithUs,こちらと取引した
 Enum.EOpinionSource.WarOnOthers,他国に宣戦した
 Enum.EOpinionSource.WarOnUs,こちらに宣戦した
 Enum.EPersonJobKind.Expedition,出征
-Enum.EPersonJobKind.Explore,宝の地点の探査
+Enum.EPersonJobKind.Explore,落ち葉の地の探索
 Enum.EPersonJobKind.FoundCity,都市の建設
 Enum.EPersonJobKind.Improve,改良の建設
 Enum.EPersonJobKind.Preach,布教
 Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,自動探索
 Enum.EPersonJobKind.Garrison,駐留
-Enum.EPersonJobKind.Trial,神跡の試練
+Enum.EPersonJobKind.Trial,神跡の探索
 Enum.EPersonalityAxis.Default,不明
 Enum.ECognitiveFunction.Ni,内向的直観
 Enum.ECognitiveFunction.Ne,外向的直観
@@ -758,12 +743,6 @@ Enum.ETradeResult.Ok,開ける
 Enum.ETradeResult.SameCity,出発地と目的地が同じ都市
 Enum.ETradeResult.TooManyRoutes,この都市の交易路の枠がいっぱい
 Enum.ETradeResult.Unreachable,その都市にたどり着けない
-Enum.ETreasureKind.Barrow,古塚
-Enum.ETreasureKind.Default,不明な宝の地点
-Enum.ETreasureKind.Grotto,浅い岩屋
-Enum.ETreasureKind.Pit,土の穴
-Enum.ETreasureKind.Village,廃村
-Enum.ETreasureKind.Wreck,沈没船
 Enum.ETruthTarget.Civilization,文明
 Enum.ETruthTarget.Default,不明
 Enum.ETruthTarget.None,なし
@@ -830,7 +809,7 @@ Enum.EWorldEventKind.Downed,倒れた
 Enum.EWorldEventKind.EnteredBattle,交戦に入った
 Enum.EWorldEventKind.Evaded,回避
 Enum.EWorldEventKind.Executed,処刑された
-Enum.EWorldEventKind.ExploreDone,探査完了
+Enum.EWorldEventKind.ExploreDone,落ち葉の地を探り終えた
 Enum.EWorldEventKind.ImprovementPillaged,改良が破壊された
 Enum.EWorldEventKind.LeftBattle,交戦を離れた
 Enum.EWorldEventKind.PickedUp,物を拾った
@@ -859,7 +838,7 @@ Enum.EWorldEventKind.FamilyHeadChanged,族長の交代
 Enum.EWorldEventKind.EraChanged,時代の移り変わり
 Enum.EWorldEventKind.TradeRouteEnded,交易路の終了
 Enum.EWorldEventKind.TradeRouteOpened,交易路の開設
-Enum.EWorldEventKind.TrialDone,神跡の試練
+Enum.EWorldEventKind.TrialDone,探索の一章を終えた
 Enum.EWorldEventKind.UnrestEnded,信仰の動揺の終わり
 Enum.EWorldEventKind.UnrestStarted,信仰の動揺の始まり
 Enum.EWorldEventKind.ErrandStarted,任務開始

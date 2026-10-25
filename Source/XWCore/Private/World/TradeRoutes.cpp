@@ -315,8 +315,8 @@ float GetRouteGold(const FXWWorld& World, FCityHandle HomeHandle, FCityHandle Ta
 	const float Percent = XWModifiers::Get(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRoutePct")).Percent;   // 效果骨架：教义 · 深潜者的金饰的代价（5c）
 	return FMath::Max(0.0f, 1.0f + Percent / 100.0f) * (World.TradeParams.GoldPerTurn * Multiplier
 		+ XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("TradeRouteGold"), 0.0f)   // 效果骨架：熟手商人（3d-6）、教义 · 顺风（5c）
-		+ (Home->Civilization != Target->Civilization && XWLandmarks::AnyTileHas(World.GetMap(), Home->OwnedTiles, ELandmarkEffect::TradeRouteGold)
-			? World.LandmarkParams.TradeRouteGold : 0.0f)   // 神迹 · 泪湖 / 金骸城：通往别国的商路（ER-4-5c）
+		+ (Home->Civilization != Target->Civilization
+			? XWModifiers::Apply(World, FModifierTarget::OfCity(HomeHandle), TEXT("ForeignTradeRouteGold"), 0.0f) : 0.0f)   // 通往别国的商路（神迹 · 泪湖 / 金骸城，第一版落地 L5d 起走效果骨架）
 		+ (GRoutePairGold ? GRoutePairGold(World, HomeHandle, TargetHandle) : 0.0f));   // 互市（L7a）
 }
 

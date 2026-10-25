@@ -41,7 +41,7 @@
 #include "World/ProductionQueue.h"
 #include "World/Projects.h"
 #include "World/ProjectTypes.h"
-#include "World/Treasure.h"
+#include "World/Exploration.h"
 #include "World/Missionary.h"
 #include "World/Policies.h"
 #include "World/Regime.h"
@@ -62,7 +62,6 @@
 #include "World/Sequence.h"
 #include "World/SkillSlots.h"
 #include "World/SkillResearch.h"
-#include "World/LandmarkTrials.h"
 #include "World/LandmarkTypes.h"
 #include "World/Items.h"
 #include "World/WorldEvents.h"
@@ -529,7 +528,7 @@ namespace
 	int32 HeldMapCount(const FXWWorld& World, FCivilizationHandle Civ)
 	{
 		int32 Count = 0;
-		for (const FTreasureSite& Site : World.TreasureSites) { if (IsMapOf(World, Site.Map, Civ)) { ++Count; } }
+		for (const FLeafSite& Site : World.Exploration.Leaves) { if (Site.Map.IsSet() && IsMapOf(World, Site.Map, Civ)) { ++Count; } }
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(Civ, Cities);
 		for (FCityHandle H : Cities)
@@ -1336,7 +1335,7 @@ namespace
 			{
 			case EPersonJobKind::Scout: bGoing = DoScout(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 			case EPersonJobKind::Explore:   // 挖宝：那一处结算了（站在那格上、藏宝点没了）就停
-				if (P.TileIndex == Job->TargetTile && !World.TreasureSites.ContainsByPredicate([&J](const FTreasureSite& S) { return S.Tile == J.TargetTile; })) { WhyEnd.Set(TEXT("ExploredOne")); }
+				if (P.TileIndex == Job->TargetTile && !World.Exploration.Leaves.ContainsByPredicate([&J](const FLeafSite& S) { return S.Tile == J.TargetTile; })) { WhyEnd.Set(TEXT("ExploredOne")); }
 				else { bGoing = DoExplore(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); }
 				break;
 			case EPersonJobKind::Preach:    // 传教：判定一次就停（AI 会接着传，托管不接着传）
@@ -1392,6 +1391,7 @@ namespace
 		{
 			const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
 			if (!Kind || !Kind->bWalks) { return; }   // 传教、出征的差事由外派工作带着走（L3b-6）
+			if (E->Kind == TEXT("Explore")) { World.PersonJobs.Remove(Handle); return; }   // 探索的队由探索带着走、按章推进（L5d）：派他去的那份工作到此为止
 		}
 		FPersonTreeContext Context{ World, Handle, P, Stats, Out, {} };
 		XWAITree::Run(EAITreeKind::Person, &Context);
@@ -1890,35 +1890,29 @@ namespace
 		int32 Distance = 0;
 	};
 
-	/** 按地形猜类型（揭晓前看不到类型，只看认知地图上的地形）：水格 = 沉船，平地的平原 / 草原 = 可能弃村，丘陵 = 可能浅窟 */
-	enum class EExploreGuess : uint8 { Water, Village, Hills, Other };
-	EExploreGuess GuessKind(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
+	/** 落叶之地是哪一种（宝图上写着；看地形定，第一版落地 L5d） */
+	FName GuessKind(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
 	{
-		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Civ);
-		const FTile& T = Knowledge ? Knowledge->GetBelievedMap().GetTile(Tile) : World.GetMap().GetTile(Tile);
-		if (T.IsWater()) { return EExploreGuess::Water; }
-		if (T.Elevation == EElevationType::Hills) { return EExploreGuess::Hills; }
-		if (T.Elevation == EElevationType::Flat && (T.Terrain == ETerrainType::Plains || T.Terrain == ETerrainType::Grassland)) { return EExploreGuess::Village; }
-		return EExploreGuess::Other;
+		(void)Civ;
+		if (const FLeafSite* S = World.Exploration.Leaves.FindByPredicate([Tile](const FLeafSite& X) { return X.Tile == Tile; })) { return S->Kind; }
+		return XWExploration::GetLeafKindAt(World, Tile);
 	}
 
-	/** 这个人去探这种地形的点合不合适：判定用的属性（猜的类型）；丘陵不派神性太低的（浅窟没过掉神性会倒在野外）。不合适返回负数 */
-	float ExplorerScore(const FPerson& P, EExploreGuess Guess)
+	/** 这个人去探这一种合不合适：那一种判定看的四维平均；没过要掉神性的（冰隙、崖巢）不派神性太低的。不合适返回负数 */
+	float ExplorerScore(const FPerson& P, FName Kind)
 	{
-		const float Str = P.GetEffectiveAttribute(EAttribute::Strength), Agi = P.GetEffectiveAttribute(EAttribute::Agility);
-		const float End = P.GetEffectiveAttribute(EAttribute::Endurance), Int = P.GetEffectiveAttribute(EAttribute::Intelligence);
-		switch (Guess)
-		{
-		case EExploreGuess::Water:   return FMath::Max(End, Int);
-		case EExploreGuess::Village: return FMath::Max(Str, Agi);
-		case EExploreGuess::Hills:   return P.GetHeldDivinity() <= XWAIRules::GetThreshold(TEXT("HillExploreMinDivinity")) ? -1.0f : FMath::Min(End, Agi);
-		default:                     return (Str + Agi + End + Int) / 4.0f;
-		}
+		const FFallenLeafKindDef* Def = XWExploration::FindLeafKind(Kind);
+		const TArray<EAttribute> All = { EAttribute::Strength, EAttribute::Endurance, EAttribute::Intelligence, EAttribute::Agility };
+		const TArray<EAttribute>& Attrs = Def ? Def->Attributes : All;
+		if (Def && Def->FailDivinity > 0.0f && P.GetHeldDivinity() <= XWAIRules::GetThreshold(TEXT("HillExploreMinDivinity"))) { return -1.0f; }
+		float Sum = 0.0f;
+		for (EAttribute A : Attrs) { Sum += P.GetEffectiveAttribute(A); }
+		return Attrs.Num() > 0 ? Sum / Attrs.Num() : 0.0f;
 	}
 
 	/**
-	 * 离 Origin「探查最远距离」格内、能去的藏宝点，从近到远（不查走不走得到）：图在本文明城里、这个文明见过那一格、
-	 * 本文明的人站得上去、没有别人站着、离看得见的敌人「遇敌回撤距离」+ 1 格以外、没被别的工作占着、没别人在探、不是守墓者还活着的古冢
+	 * 离 Origin「探查最远距离」格内、能去的落叶之地，从近到远（不查走不走得到）：图在本文明城里、这个文明见过那一格、
+	 * 本文明的人站得上去、没有别人站着、离看得见的敌人「遇敌回撤距离」+ 1 格以外、没被别的工作占着、没别人在探
 	 */
 	TArray<FExploreChoice> ExploreCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, int32 Origin, const TSet<int32>& Taken, FPersonHandle Walker)
 	{
@@ -1930,11 +1924,10 @@ namespace
 		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
 		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
-		for (const FTreasureSite& Site : World.TreasureSites)   // 生成序：确定
+		for (const FLeafSite& Site : World.Exploration.Leaves)   // 生成序：确定
 		{
-			if (!IsMapOf(World, Site.Map, CivHandle) || Taken.Contains(Site.Tile) || !Knowledge->IsExplored(Site.Tile)) { continue; }
+			if (!Site.Map.IsSet() || !IsMapOf(World, Site.Map, CivHandle) || Taken.Contains(Site.Tile) || !Knowledge->IsExplored(Site.Tile)) { continue; }
 			if (Site.Explorer.IsSet() && Site.Explorer != Walker && World.GetEntities().FindPerson(Site.Explorer)) { continue; }
-			if (Site.Kind == ETreasureKind::Barrow && Site.bRevealed && World.GetEntities().FindPerson(Site.Guardian)) { continue; }   // 守墓者归第 f 步打
 			const int32 Distance = World.GetGrid().GetDistance(Origin, Site.Tile);
 			if (Distance > Range || !XWMovement::IsStandable(World.GetMap(), Site.Tile, Walk)) { continue; }
 			if (World.GetOccupancy().GetPeopleAt(Site.Tile).ContainsByPredicate([Walker](FPersonHandle H) { return H != Walker; })) { continue; }   // 有别人站着：站不进去
@@ -1999,7 +1992,7 @@ namespace
 			for (const FExploreChoice& C : ExploreCandidates(World, CivHandle, City->CenterTile, TakenTargets(World, FPersonHandle()), FPersonHandle()))
 			{
 				// 派谁：按地形猜的类型挑判定属性最高的；城主、王、专家、倒下的不派；同分按市民名单序
-				const EExploreGuess Guess = GuessKind(World, CivHandle, C.Tile);
+				const FName Guess = GuessKind(World, CivHandle, C.Tile);
 				FPersonHandle Who;
 				float Score = -1.0f;
 				for (FPersonHandle H : City->Citizens)
@@ -2032,11 +2025,10 @@ namespace
 	/** 探查的人这回合做什么：那一处结算了就记结果、同一趟找下一处；到了就下令探查、然后站着等；没到就走 */
 	bool DoExplore(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
-		const FTreasureSite* Site = World.TreasureSites.FindByPredicate([&Job](const FTreasureSite& S) { return S.Tile == Job.TargetTile; });
+		const FLeafSite* Site = World.Exploration.Leaves.FindByPredicate([&Job](const FLeafSite& S) { return S.Tile == Job.TargetTile && S.Map.IsSet(); });
 		const bool bMine = Site && Site->Explorer == Handle;
 		if (!Site || !IsMapOf(World, Site->Map, P.Civilization)
-			|| (Site->Explorer.IsSet() && !bMine && World.GetEntities().FindPerson(Site->Explorer))
-			|| (Site->Kind == ETreasureKind::Barrow && Site->bRevealed && World.GetEntities().FindPerson(Site->Guardian)))
+			|| (Site->Explorer.IsSet() && !bMine && World.GetEntities().FindPerson(Site->Explorer)))
 		{
 			if (!Site && P.TileIndex == Job.TargetTile)   // 站在那一格上、那一处没了：是自己探完结算了
 			{
@@ -2053,7 +2045,7 @@ namespace
 			if (Next.Tile == INDEX_NONE) { OutWhyEnd.Set(TEXT("NothingToExplore")); return false; }
 			Job.TargetTile = Next.Tile;
 			Job.SinceTurn = World.GetCurrentTurn();   // 换目标：等待从这回合重新算
-			Site = World.TreasureSites.FindByPredicate([&Job](const FTreasureSite& S) { return S.Tile == Job.TargetTile; });
+			Site = World.Exploration.Leaves.FindByPredicate([&Job](const FLeafSite& S) { return S.Tile == Job.TargetTile && S.Map.IsSet(); });
 		}
 		if (P.TileIndex == Job.TargetTile)
 		{
@@ -2270,7 +2262,22 @@ namespace
 		TArray<int32> Tiles;
 	};
 
-	/** Center 周围 Radius 格内、这个文明认知地图上的神迹（见过的格），按种类归在一起；Only 不空就只要这一种。顺序 = 螺旋序（确定） */
+	// 探索神迹（第一版落地 L5d，原闯神迹）：规则兜底照原来的配队、落脚，到了由队长下「探索」令开一桩差事，之后探索带着走、按章推进；Job.Id 记神迹 Id
+	const FExploreSite* TrialSite(const FXWWorld& World, FName Landmark) { return XWExploration::FindWonderSite(World, Landmark); }
+	/** 难度（守卫的档、判定扣的） */
+	int32 TrialTier(const FXWWorld& World, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return S ? S->Difficulty : 0; }
+	/** 本国过了几章 */
+	int32 TrialStage(const FXWWorld& World, FCivilizationHandle Civ, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return S ? XWExploration::GetProgress(*S, Civ).Chapter : 0; }
+	/** 配队时挑人看的四维（章节的选择各考各的，配队时轮着挑，队里四维齐全） */
+	EAttribute TrialAttribute(int32 Index) { static const EAttribute Order[] = { EAttribute::Strength, EAttribute::Agility, EAttribute::Intelligence, EAttribute::Endurance }; return Order[FMath::Abs(Index) % 4]; }
+	/** 对本国结束了：探完了（谁探完都关闭）、本国还没发现 */
+	bool TrialDoneFor(const FXWWorld& World, FCivilizationHandle Civ, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return !S || S->bDone || !XWExploration::IsKnownBy(*S, Civ); }
+	/** 这一队这一章掷出线索以上的几率（估的） */
+	float TrialChance(const FXWWorld& World, const TArray<FPersonHandle>& Team, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return S ? XWExploration::EstimateChance(World, S->Id, Team) : 0.0f; }
+	/** 神性不多于这么多的人不派（坏事掉的那一截） */
+	float TrialRisk(const FXWWorld& World, FName Landmark) { return XWExploration::GetParams().BadDivinityPerDifficulty * TrialTier(World, Landmark); }
+
+	/** Center 周围 Radius 格内、这个文明认知地图上的神迹（见过的格、本国发现了的探索点），按种类归在一起；Only 不空就只要这一种。顺序 = 螺旋序（确定） */
 	TArray<FSeenLandmark> SeenLandmarks(const FXWWorld& World, FCivilizationHandle CivHandle, int32 Center, int32 Radius, FName Only = NAME_None)
 	{
 		TArray<FSeenLandmark> Out;
@@ -2283,6 +2290,8 @@ namespace
 			if (!Knowledge->IsExplored(T)) { continue; }
 			const FLandmarkDef* Def = XWLandmarks::FindAt(Knowledge->GetBelievedMap(), T);
 			if (!Def || (!Only.IsNone() && Def->Id != Only)) { continue; }
+			const FExploreSite* Site = XWExploration::FindWonderSite(World, Def->Id);
+			if (!Site || !XWExploration::IsKnownBy(*Site, CivHandle)) { continue; }
 			FSeenLandmark* L = Out.FindByPredicate([Def](const FSeenLandmark& X) { return X.Id == Def->Id; });
 			if (!L) { L = &Out.AddDefaulted_GetRef(); L->Id = Def->Id; }
 			L->Tiles.Add(T);
@@ -2340,9 +2349,7 @@ namespace
 	void BuildTrialTeam(const FXWWorld& World, FCivilizationHandle CivHandle, const FCity* City, FPersonHandle King, const FSeenLandmark& Inst, int32 Room,
 		int32 Origin, const TArray<int32>& Ring, FPersonHandle Forced, TArray<FPersonHandle>& Team, TArray<int32>& Spots)
 	{
-		const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
-		const int32 Stage = XWLandmarkTrials::GetProgress(World, CivHandle, Inst.Id);
-		const int32 Left = Tier + 1 - Stage;
+		const float Risk = TrialRisk(World, Inst.Id);
 		TSet<int32> TakenSpots;
 		for (int32 I = 0; I < Room; ++I)
 		{
@@ -2350,13 +2357,13 @@ namespace
 			if (I == 0 && Forced.IsSet()) { Who = Forced; }
 			else if (City)
 			{
-				const EAttribute Attr = XWLandmarkTrials::GetStageAttribute(Inst.Id, Stage + I % FMath::Max(1, Left));
+				const EAttribute Attr = TrialAttribute(I);
 				float Best = -1.0f;
 				for (FPersonHandle H : City->Citizens)
 				{
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (!P || Team.Contains(H) || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King || IsReserved(World, H)) { continue; }
-					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { continue; }
+					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || P->GetHeldDivinity() <= Risk || XWErrands::IsBusy(World, H)) { continue; }
 					const float V = P->GetEffectiveAttribute(Attr) * JobLean(World, H, EPersonJobKind::Trial);
 					if (V > Best) { Best = V; Who = H; }
 				}
@@ -2390,7 +2397,14 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(J.Key);
 			if (J.Value.Kind == EPersonJobKind::Trial && P && P->Civilization == CivHandle) { Teams.Add(J.Value.Id); }
 		}
-		if (Teams.Num() >= (int32)XWAIRules::GetThreshold(TEXT("MaxTrialTeams"), Civ)) { return; }
+		int32 Running = 0;   // 已经在探的队（差事办着）也算
+		for (const FExploreSite& S : World.Exploration.Sites)
+		{
+			const FErrand* E = S.Errand != INDEX_NONE ? XWErrands::Find(World, S.Errand) : nullptr;
+			const FPerson* L = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
+			if (L && L->Civilization == CivHandle) { ++Running; }
+		}
+		if (Teams.Num() + Running >= (int32)XWAIRules::GetThreshold(TEXT("MaxTrialTeams"), Civ)) { return; }
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"), Civ);
 		const float MinChance = XWAIRules::GetThreshold(TEXT("TrialMinSuccessRate"));
 		const FPersonHandle King = World.GetKingOf(CivHandle);
@@ -2408,14 +2422,18 @@ namespace
 			const TArray<FSeenLandmark> Landmarks = SeenLandmarks(World, CivHandle, City->CenterTile, Range);   // 螺旋序：从近到远
 			for (const FSeenLandmark& Inst : Landmarks)
 			{
-				const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
-				const int32 Stage = XWLandmarkTrials::GetProgress(World, CivHandle, Inst.Id);
-				if (Teams.Contains(Inst.Id) || XWLandmarkTrials::IsDoneFor(World, CivHandle, Inst.Id)) { continue; }   // 没通关、没被别国拿走的才去（B-c）
+				const int32 Tier = TrialTier(World, Inst.Id);
+				const int32 Stage = TrialStage(World, CivHandle, Inst.Id);
+				const FExploreSite* Site = TrialSite(World, Inst.Id);
+				if (Teams.Contains(Inst.Id) || TrialDoneFor(World, CivHandle, Inst.Id) || (Site && Site->Errand != INDEX_NONE)) { continue; }   // 没探完、本国发现了、没人在探的才去
 				TArray<FPersonHandle> Team;
 				TArray<int32> Spots;
 				BuildTrialTeam(World, CivHandle, City, King, Inst, Room, City->CenterTile, Ring, FPersonHandle(), Team, Spots);
 				if (Team.Num() == 0) { continue; }
-				const float Chance = XWLandmarkTrials::GetChance(World, Team, Inst.Id, Stage);
+				int32 BestRank = 0;   // 难度不超过队里最强那人的序列 + 1（L5d）
+				for (FPersonHandle H : Team) { if (const FPerson* X = World.GetEntities().FindPerson(H)) { BestRank = FMath::Max(BestRank, (int32)X->Rank); } }
+				if (Tier > BestRank + 1) { continue; }
+				const float Chance = TrialChance(World, Team, Inst.Id);
 				if (Chance < MinChance) { continue; }
 
 				const FLandmarkDef* Def = XWLandmarks::Find(Inst.Id);
@@ -2441,7 +2459,7 @@ namespace
 	 */
 	bool DoTrial(FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, FRuleStats& Stats, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
 	{
-		const int32 Tier = XWLandmarkTrials::GetTier(Job.Id);
+		const float Risk = TrialRisk(World, Job.Id);
 		const TArray<FPersonHandle> Team = TrialTeam(World, P.Civilization, Job.Id);
 		const bool bLeader = Team.Num() > 0 && Team[0] == Handle;
 		auto Disband = [&World, &Team, Handle]()
@@ -2460,9 +2478,10 @@ namespace
 				Job.SinceTurn = World.GetCurrentTurn();
 			}
 		}
-		if (XWLandmarkTrials::IsDoneFor(World, P.Civilization, Job.Id))
+		if (TrialDoneFor(World, P.Civilization, Job.Id))
 		{
-			OutWhyEnd.Set(World.LandmarkClaims.FindRef(Job.Id) == P.Civilization ? TEXT("Cleared") : TEXT("ClaimedByOther"));
+			const FExploreSite* Done = TrialSite(World, Job.Id);
+			OutWhyEnd.Set(Done && Done->DoneBy == P.Civilization ? TEXT("Cleared") : TEXT("ClaimedByOther"));
 			if (bLeader) { Disband(); }
 			return false;
 		}
@@ -2489,15 +2508,16 @@ namespace
 			for (FPersonHandle H : Here)
 			{
 				const FPerson* X = World.GetEntities().FindPerson(H);
-				if (X && X->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { OutWhyEnd.Set(TEXT("DivinityTooLow")); Disband(); return false; }
+				if (X && X->GetHeldDivinity() <= Risk) { OutWhyEnd.Set(TEXT("DivinityTooLow")); Disband(); return false; }
 			}
 			if (!bAll && World.GetCurrentTurn() - Job.SinceTurn < (int32)XWAIRules::GetThreshold(TEXT("JobMaxWait"))) { return true; }   // 等人到齐
-			if (const FXWCommand* Trial = Obs.Actions.FindByPredicate([&Job](const FXWCommand& C) { return C.Verb == ECommandVerb::Trial && C.Id == Job.Id; }))
+			const FExploreSite* Site = TrialSite(World, Job.Id);
+			if (const FXWCommand* Trial = Site ? Obs.Actions.FindByPredicate([Site](const FXWCommand& C) { return C.Verb == ECommandVerb::ExploreSite && C.Tile == Site->Tile; }) : nullptr)
 			{
 				FXWCommand C = *Trial;
 				for (FPersonHandle H : Here) { if (H != Handle) { C.People.Add(H); } }
 				const FLandmarkDef* Def = XWLandmarks::Find(Job.Id);
-				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.TrialHere"), TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Job.Id.ToString()), TEXT("Stage"), XWText::Int(XWLandmarkTrials::GetProgress(World, P.Civilization, Job.Id) + 1), TEXT("Team"), XWText::Int(Here.Num())));
+				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.TrialHere"), TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Job.Id.ToString()), TEXT("Stage"), XWText::Int(TrialStage(World, P.Civilization, Job.Id) + 1), TEXT("Team"), XWText::Int(Here.Num())));
 				Job.SinceTurn = World.GetCurrentTurn();   // 从这回合起等这一次的结果
 			}
 			return true;
@@ -3155,13 +3175,6 @@ namespace
 			const int32 D = NearestCityDist(M->TileIndex);
 			if (D <= Range) { Targets.Add({ Nest.Mother, M->TileIndex, D, XWText::Str(TEXT("Rule.Why.ClearNest")) }); }
 		}
-		for (const FTreasureSite& Site : World.TreasureSites)   // 本文明揭晓过的古冢、守墓者还活着
-		{
-			const FPerson* G = World.GetEntities().FindPerson(Site.Guardian);
-			if (!bFar || Site.Kind != ETreasureKind::Barrow || !Site.bRevealed || !G || !G->IsOnMap() || !G->IsStanding() || !IsMapOf(World, Site.Map, CivHandle)) { continue; }
-			const int32 D = NearestCityDist(G->TileIndex);
-			if (D <= Range) { Targets.Add({ Site.Guardian, G->TileIndex, D, XWText::Str(TEXT("Rule.Why.Guardian")) }); }
-		}
 		const int32 Edge = (int32)XWAIRules::GetThreshold(TEXT("CityMonsterRange"));
 		for (const TPair<FPersonHandle, int32>& T : VisibleThreats(World, CivHandle))   // 城边的怪；进了本国领土的交战国的人（f5）
 		{
@@ -3794,15 +3807,10 @@ namespace
 		return true;
 	}
 
-	const TCHAR* GuessText(EExploreGuess Guess)
+	FString GuessText(FName Kind)
 	{
-		switch (Guess)
-		{
-		case EExploreGuess::Water:   return XWText::Ptr(TEXT("Rule.Why.GuessWater"));
-		case EExploreGuess::Village: return XWText::Ptr(TEXT("Rule.Why.GuessVillage"));
-		case EExploreGuess::Hills:   return XWText::Ptr(TEXT("Rule.Why.GuessHills"));
-		default:                     return XWText::Ptr(TEXT("Rule.Why.GuessUnknown"));
-		}
+		const FFallenLeafKindDef* Def = XWExploration::FindLeafKind(Kind);
+		return Def ? Def->DisplayName : XWText::Str(TEXT("Rule.Why.GuessUnknown"));
 	}
 
 	/** 本文明正在做这种工作的人数；出征、闯神迹按队数（g6b 补） */
@@ -3944,7 +3952,7 @@ namespace
 				for (const FExploreChoice& C : ExploreCandidates(World, CivHandle, Origin, Taken, Elite))
 				{
 					if (Listed >= K) { break; }
-					const EExploreGuess Guess = GuessKind(World, CivHandle, C.Tile);
+					const FName Guess = GuessKind(World, CivHandle, C.Tile);
 					const float Score = ExplorerScore(*P, Guess);
 					if (Score < 0.0f || !ReachableFrom(World, CivHandle, Ring, C.Tile, Elite)) { continue; }
 					AddJob(EPersonJobKind::Explore, C.Tile, FCityHandle(), NAME_None, XWText::Fmt(TEXT("Rule.Why.EliteExplore"),
@@ -3975,15 +3983,16 @@ namespace
 				for (const FSeenLandmark& Inst : SeenLandmarks(World, CivHandle, Origin, (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"))))
 				{
 					if (Listed >= K) { break; }
-					const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
-					const int32 Stage = XWLandmarkTrials::GetProgress(World, CivHandle, Inst.Id);
-					if (Teams.Contains(Inst.Id) || XWLandmarkTrials::IsDoneFor(World, CivHandle, Inst.Id)) { continue; }   // B-c
-					if (P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { continue; }
+					const int32 Tier = TrialTier(World, Inst.Id);
+					const int32 Stage = TrialStage(World, CivHandle, Inst.Id);
+					const FExploreSite* Site = TrialSite(World, Inst.Id);
+					if (Teams.Contains(Inst.Id) || TrialDoneFor(World, CivHandle, Inst.Id) || (Site && Site->Errand != INDEX_NONE)) { continue; }
+					if (P->GetHeldDivinity() <= TrialRisk(World, Inst.Id)) { continue; }
 					TArray<FPersonHandle> Team;
 					TArray<int32> Spots;
 					BuildTrialTeam(World, CivHandle, City, King, Inst, FMath::Clamp(QuotaRoom(World, Home, *City), 1, 3), Origin, Ring, Elite, Team, Spots);
 					if (Team.Num() == 0) { continue; }
-					const float Chance = XWLandmarkTrials::GetChance(World, Team, Inst.Id, Stage);
+					const float Chance = TrialChance(World, Team, Inst.Id);
 					const FLandmarkDef* Def = XWLandmarks::Find(Inst.Id);
 					AddJob(EPersonJobKind::Trial, Spots[0], FCityHandle(), Inst.Id, XWText::Fmt(TEXT("Rule.Why.EliteTrial"),
 						TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Inst.Id.ToString()), TEXT("Tier"), XWText::Int(Tier), TEXT("Stage"), XWText::Int(Stage + 1), TEXT("Team"), XWText::Int(Team.Num()), TEXT("Chance"), XWText::Num(Chance * 100.0f)));
@@ -4395,7 +4404,7 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	{
 		if (Map.IsSet())   // 指定了哪一卷（玩家介入 E-7c，库页「交给…」）
 		{
-			const FTreasureSite* Site = World.TreasureSites.FindByPredicate([Map](const FTreasureSite& S) { return S.Map == Map; });
+			const FLeafSite* Site = XWExploration::FindLeafOfMap(World, Map);
 			if (!Site || !IsMapOf(World, Map, P->Civilization)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.NotOurMap")); return false; }
 			if (TakenTargets(World, Person).Contains(Site->Tile)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.SiteDelegated")); return false; }
 			if (Site->Explorer.IsSet() && Site->Explorer != Person && World.GetEntities().FindPerson(Site->Explorer)) { OutWhy = XWText::Str(TEXT("Rule.Delegate.SiteTaken")); return false; }
@@ -4423,10 +4432,10 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 		bool bTaken = false, bWeak = false;
 		for (const FSeenLandmark& Inst : SeenLandmarks(World, P->Civilization, P->TileIndex, (int32)XWAIRules::GetThreshold(TEXT("TrialMaxDistance"))))   // 螺旋序：从近到远
 		{
-			const int32 Tier = XWLandmarkTrials::GetTier(Inst.Id);
-			if (XWLandmarkTrials::IsDoneFor(World, P->Civilization, Inst.Id)) { continue; }   // 没通关、没被别国拿走的才去（B-c）
+			const FExploreSite* Site = TrialSite(World, Inst.Id);
+			if (TrialDoneFor(World, P->Civilization, Inst.Id) || (Site && Site->Errand != INDEX_NONE)) { continue; }   // 没探完、没人在探的才去
 			if (TrialTeam(World, P->Civilization, Inst.Id).Num() > 0) { bTaken = true; continue; }   // 同一个神迹只托管一个人去闯（用户 2026-10-09 定乙）
-			if (P->GetHeldDivinity() <= World.LandmarkTrialParams.FailDivinityPerTier * Tier) { bWeak = true; continue; }
+			if (P->GetHeldDivinity() <= TrialRisk(World, Inst.Id)) { bWeak = true; continue; }
 			for (int32 T : TrialSpots(World, P->Civilization, Inst, P->TileIndex, TSet<int32>(), FPersonHandle()))
 			{
 				if (XWDiplomacy::MayEnterTerritory(World, Person, T) && ReachableFrom(World, P->Civilization, { P->TileIndex }, T, Person))

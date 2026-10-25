@@ -10,4 +10,12 @@ Monster.BoneOwl,2,3,12,8,7,14,90,Skill.200199,Mine,Anywhere
 Monster.MossBear,3,1,16,16,5,6,160,Skill.200192,Camp,Hills
 Monster.RootPython,3,2,15,13,6,14,140,Skill.200212,LumberMill,Woods
 Monster.BroodMother,3,2,13,15,8,8,180,Skill.200134,Camp,Anywhere
-Monster.BarrowWarden,2,1,14,14,6,8,120,Skill.200110,Camp,Barrow
+# 守卫（第一版落地 L5d，数是占位）：前期的怪物是陨落之神的残骸孕育的；神迹守卫按神迹的五类各一种（丰饶、余辉 2 档，庇护、启示 3 档，灾厄 4 档），异象之地的残骸三种（3、3、4 档）。来历写在怪物卡
+Monster.BloomWarden,2,1,13,15,6,8,110,Skill.200110,Camp,Guardian
+Monster.EmberWisp,2,2,12,10,8,15,95,Skill.200100,Mine,Guardian
+Monster.ShellKeeper,3,1,15,18,6,7,170,Skill.200192,Mine,Guardian
+Monster.EyeSentinel,3,3,13,12,10,15,140,Skill.200199,Mine,Guardian
+Monster.RuinColossus,4,1,22,24,8,10,240,Skill.200638,Mine,Guardian
+Monster.WhisperShade,3,2,12,12,12,17,130,Skill.200108,LumberMill,Guardian
+Monster.DreamLeech,3,1,16,15,8,12,150,Skill.200212,LumberMill,Guardian
+Monster.FallenHerald,4,2,20,20,14,16,220,Skill.200134,Camp,Guardian

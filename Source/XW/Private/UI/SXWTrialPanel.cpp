@@ -11,10 +11,9 @@
 #include "World/AppeasementKinds.h"
 #include "World/ItemTypes.h"
 #include "World/Items.h"
-#include "World/LandmarkTrials.h"
+#include "World/Exploration.h"
 #include "World/LandmarkTypes.h"
 #include "World/NeutralSkillPool.h"
-#include "World/SignatureSkills.h"
 #include "World/WorldMap.h"
 #include "World/XWWorld.h"
 
@@ -34,25 +33,14 @@ FString FXWTrialData::Signature() const
 	return S;
 }
 
+// 第一版落地 L5d：闯关弹窗改成「派一队去探这座神迹」（只换了后面接的规则：探索点、章节、守卫；版式没动，界面重做见界面卡）
 namespace
 {
-	/** 闯关同伴最多几个（队伍 3 人，含打开的人） */
-	constexpr int32 TrialMaxCompanions = 2;
+	/** 同伴最多几个（一队 Exploration.MaxTeam 人，含打开的人） */
+	int32 TrialMaxCompanions() { return FMath::Max(0, XWExploration::GetParams().MaxTeam - 1); }
 
-	/** 这个人站在这个神迹格上或挨着 → 那一格；否则 INDEX_NONE（与闯关判定同一口径） */
-	int32 TrialNearTile(const FXWWorld& World, const FPerson& P, FName Landmark)
-	{
-		if (!P.IsOnMap() || P.TileIndex == INDEX_NONE) { return INDEX_NONE; }
-		auto Is = [&World, Landmark](int32 Tile) { const FLandmarkDef* Def = XWLandmarks::FindAt(World.GetMap(), Tile); return Def && Def->Id == Landmark; };
-		if (Is(P.TileIndex)) { return P.TileIndex; }
-		TArray<int32> Neighbors;
-		World.GetGrid().GetNeighbors(P.TileIndex, Neighbors);
-		for (int32 N : Neighbors) { if (Is(N)) { return N; } }
-		return INDEX_NONE;
-	}
-
-	/** 候选：本国站着的、在神迹格上或挨着的人（打开的人除外），按这一维从高到低、同分按句柄序 */
-	void TrialCandidates(const FXWWorld& World, const FPerson& Leader, FPersonHandle LeaderHandle, FName Landmark, EAttribute Attr, TArray<FPersonHandle>& Out)
+	/** 候选：本国站着的、在这一处上或挨着的人（打开的人除外、在办别的差事的除外），按四维平均从高到低、同分按句柄序 */
+	void TrialCandidates(const FXWWorld& World, const FPerson& Leader, FPersonHandle LeaderHandle, const FExploreSite& Site, TArray<FPersonHandle>& Out)
 	{
 		Out.Reset();
 		const FCivilization* Civ = World.GetEntities().FindCivilization(Leader.Civilization);
@@ -60,21 +48,16 @@ namespace
 		for (FPersonHandle H : Civ->People)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (H == LeaderHandle || !P || P->IsMonster() || P->IsIncapacitated() || TrialNearTile(World, *P, Landmark) == INDEX_NONE) { continue; }
+			if (H == LeaderHandle || !P || P->IsMonster() || P->IsIncapacitated() || !P->IsOnMap() || !XWExploration::IsAt(World, Site, P->TileIndex) || XWErrands::IsBusy(World, H)) { continue; }
 			Out.Add(H);
 		}
-		Out.Sort([&World, Attr](const FPersonHandle& A, const FPersonHandle& B)
+		auto Avg = [](const FPerson& P) { return (P.GetEffectiveAttribute(EAttribute::Strength) + P.GetEffectiveAttribute(EAttribute::Endurance) + P.GetEffectiveAttribute(EAttribute::Intelligence) + P.GetEffectiveAttribute(EAttribute::Agility)) / 4.0f; };
+		Out.Sort([&World, &Avg](const FPersonHandle& A, const FPersonHandle& B)
 		{
-			const float VA = World.GetEntities().FindPerson(A)->GetEffectiveAttribute(Attr);
-			const float VB = World.GetEntities().FindPerson(B)->GetEffectiveAttribute(Attr);
+			const float VA = Avg(*World.GetEntities().FindPerson(A));
+			const float VB = Avg(*World.GetEntities().FindPerson(B));
 			return VA != VB ? VA > VB : A.Index < B.Index;
 		});
-	}
-
-	FString TrialKindName(FName Kind)
-	{
-		const FItemDef* Def = XWItems::FindDef(Kind);
-		return Def ? Def->DisplayName : Kind.ToString();
 	}
 }
 
@@ -82,10 +65,10 @@ void XWTrialPanel::ListNear(const FXWWorld& World, FPersonHandle Person, TArray<
 {
 	Out.Reset();
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P) { return; }
-	for (const FLandmarkDef& Def : XWLandmarks::GetAll())
+	if (!P || !P->IsOnMap()) { return; }
+	for (const FExploreSite& Site : World.Exploration.Sites)   // 本国发现了的神迹、站在上面或挨着
 	{
-		if (TrialNearTile(World, *P, Def.Id) != INDEX_NONE) { Out.Add(Def.Id); }
+		if (Site.Kind == EExploreSiteKind::Wonder && XWExploration::IsKnownBy(Site, P->Civilization) && XWExploration::IsAt(World, Site, P->TileIndex)) { Out.Add(Site.Landmark); }
 	}
 }
 
@@ -93,21 +76,21 @@ void XWTrialPanel::AutoPick(const FXWWorld& World, FXWTrialState& State)
 {
 	State.Companions.Reset();
 	const FPerson* P = World.GetEntities().FindPerson(State.Person);
-	if (!P) { return; }
-	const EAttribute Attr = XWLandmarkTrials::GetStageAttribute(State.Landmark, XWLandmarkTrials::GetProgress(World, P->Civilization, State.Landmark));
+	const FExploreSite* Site = XWExploration::FindWonderSite(World, State.Landmark);
+	if (!P || !Site) { return; }
 	TArray<FPersonHandle> Can;
-	TrialCandidates(World, *P, State.Person, State.Landmark, Attr, Can);
+	TrialCandidates(World, *P, State.Person, *Site, Can);
 	for (FPersonHandle H : Can)
 	{
-		if (State.Companions.Num() >= TrialMaxCompanions) { break; }
-		if (World.GetEntities().FindPerson(H)->AttacksLeft > 0) { State.Companions.Add(H); }   // 这回合行动过的不挑
+		if (State.Companions.Num() >= TrialMaxCompanions()) { break; }
+		State.Companions.Add(H);
 	}
 }
 
 FXWCommand XWTrialPanel::MakeCommand(const FXWTrialState& State)
 {
 	FXWCommand C;
-	C.Verb = ECommandVerb::Trial;
+	C.Verb = ECommandVerb::ExploreSite;
 	C.Issuer = State.Person;
 	C.Id = State.Landmark;
 	C.People = State.Companions;
@@ -119,66 +102,51 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 	Out = FXWTrialData();
 	const FPerson* P = World.GetEntities().FindPerson(State.Person);
 	const FLandmarkDef* Def = XWLandmarks::Find(State.Landmark);
-	const int32 Tier = XWLandmarkTrials::GetTier(State.Landmark);
-	if (!P || !Def || Tier <= 0) { return; }
+	const FExploreSite* Site = XWExploration::FindWonderSite(World, State.Landmark);
+	if (!P || !Def || !Site) { return; }
 	Out.bValid = true;
-	const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
-	const int32 StageCount = Tier + 1;
-	const int32 Stage = FMath::Min(XWLandmarkTrials::GetProgress(World, P->Civilization, State.Landmark), StageCount - 1);
-	const EAttribute Attr = XWLandmarkTrials::GetStageAttribute(State.Landmark, Stage);
-	Out.Title = XWText::Fmt(TEXT("TrialPanel.Title"), TEXT("Landmark"), FText::FromString(Def->DisplayName), TEXT("Tier"), XWText::Int(Tier), TEXT("Stage"), XWText::Int(Stage + 1), TEXT("Stages"), XWText::Int(StageCount));
-	const float Minus = World.LandmarkTrialParams.ThresholdPerTier * (float)(Tier - 1);
-	Out.Stage = XWText::Fmt(TEXT("TrialPanel.Stage"), TEXT("Attribute"), FText::FromString(GetAttributeName(Attr)),
-		TEXT("Minus"), FText::FromString(Minus > 0.0f ? XWText::Fmt(TEXT("TrialPanel.Minus"), TEXT("Amount"), XWText::Num(Minus)) : FString()), TEXT("Bonus"), XWText::Num(World.LandmarkTrialParams.CompanionBonus));
+	const int32 Chapters = XWExploration::GetChapterCount(*Site);
+	const int32 Chapter = FMath::Min(XWExploration::GetProgress(*Site, P->Civilization).Chapter, Chapters - 1);
+	Out.Title = XWText::Fmt(TEXT("ExplorePanel.Title"), TEXT("Landmark"), FText::FromString(Def->DisplayName), TEXT("Difficulty"), XWText::Int(Site->Difficulty), TEXT("Chapter"), XWText::Int(Chapter + 1), TEXT("Chapters"), XWText::Int(Chapters));
+	Out.Stage = XWText::Fmt(TEXT("ExplorePanel.Stage"), TEXT("Turns"), XWText::Int(XWExploration::GetParams().ChapterTurns), TEXT("Minus"), XWText::Num(XWExploration::GetParams().DifficultyStep * Site->Difficulty));
 
-	// 队伍：打开的人固定在第一行，候选按这一维从高到低
-	auto Row = [&World, Attr](FPersonHandle H, bool bLeader, bool bSelected)
+	auto Row = [&World](FPersonHandle H, bool bLeader, bool bSelected)
 	{
 		const FPerson* Q = World.GetEntities().FindPerson(H);
 		FXWTrialMember M;
 		M.Person = H;
 		M.bLeader = bLeader;
 		M.bSelected = bSelected;
-		M.Label = XWText::Fmt(TEXT("TrialPanel.Member"), TEXT("Name"), FText::FromString(Q->Name), TEXT("Self"), FText::FromString(bLeader ? XWText::Str(TEXT("TrialPanel.Self")) : FString()), TEXT("Attribute"), FText::FromString(GetAttributeName(Attr)), TEXT("Value"), XWText::Num(Q->GetEffectiveAttribute(Attr)), TEXT("Divinity"), XWText::Num(Q->GetHeldDivinity()));
-		if (Q->AttacksLeft <= 0) { M.bCanPick = false; M.Why = XWText::Str(TEXT("TrialPanel.Acted")); }
+		const float Avg = (Q->GetEffectiveAttribute(EAttribute::Strength) + Q->GetEffectiveAttribute(EAttribute::Endurance) + Q->GetEffectiveAttribute(EAttribute::Intelligence) + Q->GetEffectiveAttribute(EAttribute::Agility)) / 4.0f;
+		M.Label = XWText::Fmt(TEXT("ExplorePanel.Member"), TEXT("Name"), FText::FromString(Q->Name), TEXT("Self"), FText::FromString(bLeader ? XWText::Str(TEXT("TrialPanel.Self")) : FString()), TEXT("Value"), XWText::Num(Avg), TEXT("Divinity"), XWText::Num(Q->GetHeldDivinity()));
 		return M;
 	};
 	Out.Members.Add(Row(State.Person, true, true));
 	TArray<FPersonHandle> Can;
-	TrialCandidates(World, *P, State.Person, State.Landmark, Attr, Can);
+	TrialCandidates(World, *P, State.Person, *Site, Can);
 	for (FPersonHandle H : Can) { Out.Members.Add(Row(H, false, State.Companions.Contains(H))); }
 
-	// 成功率、代价、奖励
 	TArray<FPersonHandle> Team = { State.Person };
 	Team.Append(State.Companions);
-	Out.Chance = XWLandmarkTrials::GetChance(World, Team, State.Landmark, Stage);
-	Out.ChanceText = XWText::Fmt(TEXT("TrialPanel.Chance"), TEXT("Percent"), XWText::Num(Out.Chance * 100.0f), TEXT("Count"), XWText::Int(Team.Num()));
-	Out.Fail = XWText::Fmt(TEXT("TrialPanel.Fail"), TEXT("Amount"),
-		XWText::Num(World.LandmarkTrialParams.FailDivinityPerTier * (float)Tier));
+	Out.Chance = XWExploration::EstimateChance(World, Site->Id, Team);
+	Out.ChanceText = XWText::Fmt(TEXT("ExplorePanel.Chance"), TEXT("Percent"), XWText::Num(Out.Chance * 100.0f), TEXT("Count"), XWText::Int(Team.Num()));
+	Out.Fail = XWText::Fmt(TEXT("ExplorePanel.Fail"), TEXT("Amount"), XWText::Num(XWExploration::GetParams().BadDivinityPerDifficulty * Site->Difficulty));
 	TArray<FString> Gifts;
-	if (const FLandmarkTrialReward* Reward = Civ ? XWLandmarkTrials::FindReward(XWEra::GetEra(World), Tier) : nullptr)
-	{
-		const int32 Tile = TrialNearTile(World, *P, State.Landmark);
-		FName Kind = Tile != INDEX_NONE ? XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Tile)) : NAME_None;
-		if (Kind.IsNone()) { Kind = FName(TEXT("Appeasement.Generic")); }
-		if (Reward->Appeasements > 0) { Gifts.Add(XWText::Fmt(TEXT("TrialPanel.RewardAppeasement"), TEXT("Kind"), FText::FromString(TrialKindName(Kind)), TEXT("Count"), XWText::Int(Reward->Appeasements), TEXT("Fine"), XWText::Num(Reward->FineChance))); }
-		if (Reward->Blueprints > 0) { Gifts.Add(XWText::Fmt(TEXT("TrialPanel.RewardBlueprints"), TEXT("Count"), XWText::Int(Reward->Blueprints))); }
-	}
 	for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
 	{
 		if (Inst.DefId != State.Landmark) { continue; }
 		for (FName Skill : Inst.RewardSkills)
 		{
-			const FSignatureSkillDef* SkillDef = XWSignatureSkills::Find(Skill);
+			const FNeutralSkillDef* SkillDef = XWNeutralSkills::Find(Skill);
 			Gifts.Add(XWText::Fmt(TEXT("TrialPanel.RewardSkill"), TEXT("Grade"), FText::FromString(SkillDef ? GetSkillGradeName(SkillDef->Grade) : TEXT("?")), TEXT("Skill"), FText::FromString(SkillDef ? SkillDef->Name : Skill.ToString())));
 		}
 		break;
 	}
-	Out.Reward = XWText::Fmt(TEXT("TrialPanel.Reward"), TEXT("Stages"), XWText::Int(StageCount), TEXT("Gifts"), FText::FromString(Gifts.Num() > 0 ? FString::Join(Gifts, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("TrialPanel.NoReward"))));
+	Out.Reward = XWText::Fmt(TEXT("ExplorePanel.Reward"), TEXT("Gifts"), FText::FromString(Gifts.Num() > 0 ? FString::Join(Gifts, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("TrialPanel.NoReward"))));
 
-	const ELandmarkTrialResult R = XWLandmarkTrials::CanAttempt(World, Team, State.Landmark);
-	Out.bCanTry = R == ELandmarkTrialResult::Ok;
-	Out.Why = Out.bCanTry ? FString() : FString(GetLandmarkTrialResultName(R));
+	const EExploreSiteResult R = XWExploration::CanStart(World, Site->Id, State.Person, State.Companions);
+	Out.bCanTry = R == EExploreSiteResult::Ok;
+	Out.Why = Out.bCanTry ? FString() : FString(GetExploreSiteResultName(R));
 }
 
 FString XWTrialPanel::Describe(const FXWTrialData& D)

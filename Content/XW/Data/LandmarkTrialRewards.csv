@@ -1,5 +1,0 @@
-﻿# 神迹闯关的通关奖励（时代 × 档一行）。规则见 docs/基地/1-规格/01-世界与地图.md「神迹」；Era 填时代的英文 Id（Ancient 远古 · Classical 古典 · Steam 蒸汽 · Gods 众神，重做落地 3a），某时代没写就用最近一个更早时代的；Appeasements 给几件安抚物（种类按神迹那一格开出，同挖宝）；FineChance 每件是优秀的几率（百分数，否则普通）；Blueprints 给几张本国还没有的 D 级构筑术式图纸；建图时分给神迹的 S / A 术式这一版不发
-Era,Tier,Appeasements,FineChance,Blueprints
-Ancient,1,1,20,0
-Ancient,2,2,50,0
-Ancient,3,2,100,1

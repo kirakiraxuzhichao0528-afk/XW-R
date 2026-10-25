@@ -46,6 +46,7 @@ IssueEdict,Scandal,Admin,1
 IssueEdict,GrantSecretMemorial,Admin,1
 IssueEdict,Enfeoff,Admin,2
 IssueEdict,Inspect,Admin,1
+IssueEdict,Explore,Admin,1
 IssueEdict,Watch,Admin,1
 IssueEdict,Proxy,Diplomacy,2
 IssueEdict,DockPay,Admin,1

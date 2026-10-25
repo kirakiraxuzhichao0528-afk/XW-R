@@ -6,7 +6,7 @@
 #include "World/Spatial.h"
 
 #include "World/Chronicle.h"
-#include "World/LandmarkTrials.h"
+#include "World/Exploration.h"
 #include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
 #include "UI/XWPortraitStudio.h"
@@ -1930,7 +1930,7 @@ void AXWDemoPlayerController::OnTrialAction(int32 Code, int32 Index)
 		if (M.bLeader) { return; }
 		if (TrialState.Companions.Contains(M.Person)) { TrialState.Companions.Remove(M.Person); }
 		else if (!M.bCanPick) { ShowToast(FText::FromString(M.Why), true); }
-		else if (TrialState.Companions.Num() >= 2) { ShowToast(XWText::Get(TEXT("Demo.TrialFull")), true); }
+		else if (TrialState.Companions.Num() >= XWExploration::GetParams().MaxTeam - 1) { ShowToast(XWText::Get(TEXT("Demo.TrialFull")), true); }
 		else { TrialState.Companions.Add(M.Person); }
 		RefreshTrial();
 		return;
@@ -1944,18 +1944,12 @@ void AXWDemoPlayerController::OnTrialAction(int32 Code, int32 Index)
 	if (!P || !Def) { return; }
 	const FCivilizationHandle Civ = P->Civilization;
 	const FString Name = Def->DisplayName;
-	const int32 Before = XWLandmarkTrials::GetProgress(*World, Civ, TrialState.Landmark);
-	const int32 StageCount = XWLandmarkTrials::GetTier(TrialState.Landmark) + 1;
-	const float Lost = World->LandmarkTrialParams.FailDivinityPerTier * (float)(StageCount - 1);
 	const FCommandResult Result = Mode->IssuePlayerCommand(XWTrialPanel::MakeCommand(TrialState), Civ);
 	if (!Result.bOk) { LastTrialResult = Result.Text; ShowToast(FText::FromString(Result.Text), true); RefreshTrial(); return; }
-	// 过没过看进度：闯关指令只回「成了」，结果按前后进度判断
-	const int32 After = XWLandmarkTrials::GetProgress(*World, Civ, TrialState.Landmark);
-	if (After >= StageCount) { LastTrialResult = XWText::Fmt(TEXT("Demo.TrialCleared"), TEXT("Name"), FText::FromString(Name)); }
-	else if (After > Before) { LastTrialResult = XWText::Fmt(TEXT("Demo.TrialPassed"), TEXT("Name"), FText::FromString(Name), TEXT("Stage"), XWText::Int(After), TEXT("Left"), XWText::Int(StageCount - After)); }
-	else { LastTrialResult = XWText::Fmt(TEXT("Demo.TrialFailed"), TEXT("Name"), FText::FromString(Name), TEXT("Stage"), XWText::Int(Before + 1), TEXT("Lost"), XWText::Num(Lost)); }
-	ShowToast(FText::FromString(LastTrialResult), After <= Before);
-	CloseTrial();   // 闯关的人这回合行动用完，弹窗没什么可点了
+	// 探索（第一版落地 L5d）：指令只是派出去，之后一章两回合、在探索里推进
+	LastTrialResult = XWText::Fmt(TEXT("Demo.ExploreSent"), TEXT("Name"), FText::FromString(Name), TEXT("Count"), XWText::Int(TrialState.Companions.Num() + 1));
+	ShowToast(FText::FromString(LastTrialResult), false);
+	CloseTrial();
 	Mode->RefreshViewForDev();
 }
 

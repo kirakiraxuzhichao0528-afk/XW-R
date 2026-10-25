@@ -25,6 +25,8 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::PreachInterrupted:   return XWText::Ptr(TEXT("Enum.EWorldEventKind.PreachInterrupted"));
 	case EWorldEventKind::ExploreDone:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.ExploreDone"));
 	case EWorldEventKind::TrialDone:           return XWText::Ptr(TEXT("Enum.EWorldEventKind.TrialDone"));
+	case EWorldEventKind::ExploreFound:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.ExploreFound"));
+	case EWorldEventKind::ExploreAsk:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.ExploreAsk"));
 	case EWorldEventKind::Deported:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Deported"));
 	case EWorldEventKind::PickedUp:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.PickedUp"));
 	case EWorldEventKind::Built:               return XWText::Ptr(TEXT("Enum.EWorldEventKind.Built"));
@@ -118,6 +120,8 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::PreachInterrupted: return TEXT("PreachInterrupted");
 	case EWorldEventKind::ExploreDone: return TEXT("ExploreDone");
 	case EWorldEventKind::TrialDone: return TEXT("TrialDone");
+	case EWorldEventKind::ExploreFound: return TEXT("ExploreFound");
+	case EWorldEventKind::ExploreAsk: return TEXT("ExploreAsk");
 	case EWorldEventKind::Deported: return TEXT("Deported");
 	case EWorldEventKind::PickedUp: return TEXT("PickedUp");
 	case EWorldEventKind::Built: return TEXT("Built");

@@ -24,7 +24,7 @@ Lux.Cocoa,Luxury,1,Gold 3,1,,1,1,,,,Rainforest
 Lux.Coffee,Luxury,1,Culture 1,1,,1,1,,,,Grassland+Flat | Rainforest
 Lux.Cotton,Luxury,1,Gold 3,1,,1,1,,,,Plains+Flat | Plains+Floodplains | Desert+Floodplains | Grassland+Flat | Grassland+Floodplains
 Lux.Dyes,Luxury,1,Faith 1,1,,1,1,,,,Forest | Rainforest
-Lux.Incense,Luxury,1,Faith 1,1,,1,1,,,,Plains+Flat | Desert+Flat
+Lux.Incense,Luxury,1,Faith 1,1,,1,1.2,,,,Plains+Flat | Desert+Flat
 Lux.Olives,Luxury,1,Production 1 · Gold 1,1,,1,1,,,,Grassland+Flat
 Lux.Silk,Luxury,1,Culture 1,1,,1,1,,,,Forest
 Lux.Spices,Luxury,1,Food 2,1,,1,1,,,,Forest | Rainforest
@@ -32,24 +32,24 @@ Lux.Sugar,Luxury,1,Food 2,1,,1,1,,,,Plains+Floodplains | Desert+Floodplains | Ma
 Lux.Tea,Luxury,1,Science 1,1,,1,1,,,,Grassland+Flat | Grassland+Hills
 Lux.Tobacco,Luxury,1,Faith 1,1,,1,1,,,,Plains+Flat | Forest | Grassland+Flat | Rainforest
 Lux.Wine,Luxury,1,Food 1 · Gold 1,1,,1,1,,,,Plains+Flat | Forest | Grassland+Flat
-Lux.Amber,Luxury,1,Culture 1,1,,1,1,,,,Forest | Coast | Rainforest
-Lux.Diamonds,Luxury,1,Gold 3,1,,1,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Rainforest
-Lux.Jade,Luxury,1,Culture 1,1,,1,1,,,,Tundra+Flat | Plains+Flat | Grassland+Flat
-Lux.Mercury,Luxury,1,Science 1,1,,1,1,,,,Plains+Flat
+Lux.Amber,Luxury,1,Culture 1,1,,1,1.5,,,,Forest | Coast | Rainforest
+Lux.Diamonds,Luxury,1,Gold 3,1,,1,1.5,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Rainforest
+Lux.Jade,Luxury,1,Culture 1,1,,1,1.5,,,,Tundra+Flat | Plains+Flat | Grassland+Flat
+Lux.Mercury,Luxury,1,Science 1,1,,1,1.5,,,,Plains+Flat
 Lux.Salt,Luxury,1,Food 1 · Gold 1,1,,1,1,,,,Tundra+Flat | Plains+Flat | Desert+Flat
-Lux.Silver,Luxury,1,Gold 3,1,,1,1,,,,Tundra+Flat | Tundra+Hills | Desert+Flat | Desert+Hills
+Lux.Silver,Luxury,1,Gold 3,1,,1,1.5,,,,Tundra+Flat | Tundra+Hills | Desert+Flat | Desert+Hills
 Lux.Furs,Luxury,1,Food 1 · Gold 1,1,,1,1,,,,Tundra+Flat | Forest
 Lux.Honey,Luxury,1,Food 2,1,,1,1,,,,Plains+Flat | Grassland+Flat
-Lux.Ivory,Luxury,1,Production 1 · Gold 1,1,,1,1,,,,Plains+Flat | Plains+Hills | Forest | Desert+Flat | Rainforest
+Lux.Ivory,Luxury,1,Production 1 · Gold 1,1,,1,1.2,,,,Plains+Flat | Plains+Hills | Forest | Desert+Flat | Rainforest
 Lux.Truffles,Luxury,1,Gold 3,1,,1,1,,,,Forest | Marsh | Rainforest
 Lux.Gypsum,Luxury,1,Production 1 · Gold 1,1,,1,1,,,,Tundra+Hills | Plains+Flat | Plains+Hills | Desert+Hills
-Lux.Marble,Luxury,1,Culture 1,1,,1,1,,,,Plains+Hills | Grassland+Flat | Grassland+Hills
-Lux.Pearls,Luxury,1,Faith 1,1,,1,1,,,,Coast
+Lux.Marble,Luxury,1,Culture 1,1,,1,1.2,,,,Plains+Hills | Grassland+Flat | Grassland+Hills
+Lux.Pearls,Luxury,1,Faith 1,1,,1,1.5,,,,Coast
 Lux.Turtles,Luxury,1,Science 1,1,,1,1,,,,Reef
-Lux.Whales,Luxury,1,Production 1 · Gold 1,1,,1,1,,,,Coast
-Lux.Musk,Luxury,1,Gold 3,1,,1,1,Grassland | Plains,,,
+Lux.Whales,Luxury,1,Production 1 · Gold 1,1,,1,1.2,,,,Coast
+Lux.Musk,Luxury,1,Gold 3,1,,1,1.2,Grassland | Plains,,,
 Lux.Flax,Luxury,1,Production 1 · Gold 1,1,,1,1,Grassland | Plains,,,
-Lux.Sandalwood,Luxury,1,Faith 1,1,,1,1,,Forest,,
-Lux.Perfume,Luxury,1,Culture 1,1,,2,1,Grassland | Plains,,,
+Lux.Sandalwood,Luxury,1,Faith 1,1,,1,1.2,,Forest,,
+Lux.Perfume,Luxury,1,Culture 1,1,,2,1.2,Grassland | Plains,,,
 Lux.Cinnamon,Luxury,1,Food 2,1,,2,1,,Rainforest,,
 Lux.Cloves,Luxury,1,Science 1,1,,2,1,,Rainforest,,

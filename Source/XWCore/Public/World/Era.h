@@ -11,7 +11,7 @@ class FXWWorld;
 /**
  * 时代（重做落地 3a；系统卡 BASE.Era，骨架 BONE.Era「时代表」）：全世界共用一个，只进不退。
  * 世界上有 `Era.EntryCount`（3）个人晋升到序列表 `OpensEra` 写的那一阶（主教 / 天使 / 准神）时进入古典 / 蒸汽 / 众神（第一版落地 L2d）。
- * 按时代不同的数、按时代开放的东西只写在时代表 `Eras.csv` 里（`C1-15`），系统查 `XWEra::GetRow`。
+ * 时代不卡任何东西，按时代变的数挂在星位图的星上（`C1-15`）；时代表 `Eras.csv` 第一版落地 L5d 删了（最后两列拿掉，见时代卡）。
  */
 enum class EEra : uint8
 {
@@ -25,20 +25,6 @@ enum class EEra : uint8
 
 XWCORE_API const TCHAR* GetEraId(EEra Era);     // 英文 Id（表里写这个）
 XWCORE_API const TCHAR* GetEraName(EEra Era);   // 显示名（文字表 `Enum.EEra.<Id>`）
-
-/** 时代表的一行（`Eras.csv`） */
-struct FEraRow
-{
-	EEra Era = EEra::Ancient;
-	// 进入要的序列 EntryRank 第一版落地 L2d 拿掉：改成序列表的 OpensEra，满 `Era.EntryCount` 个人才进
-	// 城防只算非凡者、道路、有路渡河、砍伐加成 第一版落地 L2a-3 拿掉：道路、渡河、砍伐挂到星上（效果），城防改成「民兵首领」（城市攻防）
-	// 屏障的兜底时代 BarrierFalls 第一版落地 L5a-10 拿掉：首位准神诞生才撤，没有兜底
-
-	/** 安抚物掷品级的权重：普通 · 优秀 · 无暇 · 完美 · 传说 · 神话（第 4 步 4d-3：除神迹闯关外的来源都按它投） */
-	TArray<float> AppeasementTierWeights;
-	/** 刷怪掷档的权重：一档 · 二档 · 三档（4d-3） */
-	TArray<float> MonsterTierWeights;
-};
 
 /** 时代的参数（`Params.csv` 的 Era 段；第一版落地 L2d） */
 struct FEraParams
@@ -72,12 +58,6 @@ namespace XWEra
 {
 	/** 世界现在是哪个时代 */
 	XWCORE_API EEra GetEra(const FXWWorld& World);
-
-	/** 时代表里这个时代的一行 */
-	XWCORE_API const FEraRow& GetRow(EEra Era);
-
-	/** 时代表里现在这个时代的一行 */
-	XWCORE_API const FEraRow& GetCurrentRow(const FXWWorld& World);
 
 	/** 进这个时代要升到哪一阶（序列表 `OpensEra`）；远古和没写的返回 Num */
 	XWCORE_API ESequenceRank GetEntryRank(EEra Era);

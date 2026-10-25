@@ -189,11 +189,10 @@ Trade,PenetrationTendency,0,AI 有多大倾向去做渗透（0~1）
 UnitAction,ClearBaseYield,20,砍伐 / 清除地貌的一次性产出基数
 UnitAction,RainforestFoodShare,0.5,雨林同时给食物与生产力（文明6 真行为），森林只给生产力
 UnitAction,MarshFoodScale,1,排干沼泽只给食物
-Treasure,SearchRadius,12,藏宝点离挂项目那座城最远几格（远古限制，以后放开到全世界）
-Treasure,ExploreTurnsNeeded,2,探查要站满几回合
-Treasure,GrottoFailDivinityLoss,10,浅窟判定没过掉多少神性（全部进伤兵池）
-Treasure,BarrowWeight,0.5,陆地藏宝点开类型时古冢的权重（土穴 / 弃村 / 浅窟各 1；远古收尾盘点 R4 用户定减半）
-Treasure,BarrowGuardian,Monster.BarrowWarden,古冢守墓者的物种 Id（Monsters.csv；只在古冢旁出现，巢穴刷不出）
+FallenLeaf,SearchRadius,12,秘藏神启：挂项目那座城几格内找还没人有图的落叶之地，没有就在那里落一处新的（第一版落地 L5d，挖宝并进落叶之地）
+FallenLeaf,ExploreTurnsNeeded,2,落叶之地：带图的人要站满几回合（沙海迷路再多一回合）
+FallenLeaf,ThresholdPerDifficulty,4,落叶之地：每高一级难度，判定时属性先扣几（成功率 = (属性 − 8 − 扣的) ÷ 10，夹在 10%~95%）
+FallenLeaf,DifficultyPerTiles,6,落叶之地的难度：离最近的城（开局看起始点）每这么多格 +1，1 ~ 4
 Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
 SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S
@@ -272,11 +271,37 @@ Obedience,GiftLikeCovers,10,要一件东西：他喜欢的补几点；无所谓�
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
 Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
-Landmark,SerenityBonus,1,领土里有白阶泉的城安宁度 +几
-Landmark,TradeRouteGold,4,领土里有泪湖 / 金骸城的城，每条通往别国城的商路 +几金币
-LandmarkTrial,ThresholdPerTier,4,神迹闯关：档每高一档，判定时属性先扣几（档 1 不扣；成功率公式同挖宝：(属性 − 8) ÷ 10，夹在 10%~95%）
-LandmarkTrial,CompanionBonus,10,神迹闯关：每多一个同伴成功率加几个百分点（封顶 95%）
-LandmarkTrial,FailDivinityPerTier,10,神迹闯关没过：每人每档掉多少神性（进伤兵池，最少留 1）
+Exploration,ChapterTurns,2,探索：一章在探索点上待几回合（第一版落地 L5d，数是占位）
+Exploration,DeadlinePerChapter,6,探索：差事的期限 = 剩下的章数 × 这么多回合（一章最少 2 回合，判定常要两三次）
+Exploration,MaxTeam,4,探索：一队最多几人
+Exploration,DieSides,10,探索判定的骰子几面（照 Stellaris 考古：骰子 + 四维平均 ÷ 除数 + 线索 + 选择的加减 − 难度 × 步长）
+Exploration,AttributeDivisor,5,探索判定：队里在场的人那几项四维的平均除以几
+Exploration,DifficultyStep,3,探索判定：每一级难度扣几
+Exploration,ClueLine,8,探索判定：到这个数拿到一条线索（之后这一章每次 +1）
+Exploration,BreakLine,14,探索判定：到这个数突破下一章（线索清零）
+Exploration,BadDieMax,2,探索：没进展时骰子掷到这个数以下出坏事（异象之地再 +2）
+Exploration,BadDivinityPerDifficulty,10,探索的坏事：在场每人掉 难度 × 这么多神性（进伤兵池，最少留 1）
+Exploration,DreadTerror,10,探索：读到可怕的章，在场每人恐惧 + 可怕程度 × 这么多（心气跟着降；崩溃、振奋随 L7b）
+Exploration,KeyWaitTurns,6,探索：关键处的请示、等主角亲自选，几回合没定就照队长的
+Exploration,FightTurnsMax,6,探索：打的选择开打满这么多回合还没打赢算输（这一章没进展，守卫留着）
+Exploration,SeeRadius,2,探索：本国的人走到几格内自己看见探索点（神迹、海渊、异象之地）
+Exploration,DreamReveal,2,探索：星「藏宝之梦」点亮时揭开离首都最近的几处
+Exploration,VisionPerScale,3,探索：开局放几处异象之地（× 地图放大倍数）
+Exploration,LeafPerScale,6,探索：开局放几处落叶之地（× 地图放大倍数）
+Exploration,VisionMinDistance,7,探索：异象之地离起始点、城、别的异象之地至少几格
+Exploration,LeafMinSpacing,4,探索：开局的落叶之地之间至少几格
+Exploration,LeafRegrowYears,5,探索：落叶之地探完以后几年在附近再落一处（理性之树一直在落叶）
+Exploration,LeafRegrowRadius,3,探索：再落的那一处在原处几格内
+Exploration,VisionDivinityPerDifficulty,40,探索：异象之地办成，国库进 难度 × 这么多神性
+Exploration,VisionGazePerDifficulty,10,探索：异象之地办成，活着的队员被在那里低语的神注视 + 难度 × 这么多
+Exploration,BondAffection,5,探索的羁绊：办成、撤回或到期时，全程同队活着回来的两两好感 +
+Exploration,BondTrust,5,探索的羁绊：同上，信任 +
+Exploration,BondFought,5,探索的羁绊：一起打过守卫的两人好感再 +
+Exploration,DeathResentment,5,探索：有人死在里面，在乎他的队员（好感 ≥ CareAffection）对队长怨恨 +
+Exploration,CareAffection,40,探索：好感到这么多算在乎他
+Exploration,FeudLine,50,不肯同队：两人互相仇恨到这么多、或为同一个人竞争到这么多（情敌），派他们一起探索要讨价还价
+Exploration,FeudDanger,30,不肯同队：差遣的危险度加这么多（听令照常判，理由「不和他一起去」）
+Exploration,EmbezzleScale,1,探索私吞：队长按贪率（L4）× 这个数的几率把抽到的一件道具留给自己，禀报里不写
 Diplomacy,GuardTurnsBeforeWar,5,正式宣战前要先戒备满几回合（文明6 谴责后 5 回合；外交 w2）
 Diplomacy,PeaceOfferTurns,5,议和提议几回合没人答复就作废
 Diplomacy,TruceTurns,10,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平

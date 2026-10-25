@@ -9,7 +9,7 @@ AITree.Battle.Retreat,看得见站着的敌人、又不是出征的：往最近�
 AITree.Dispatch.Elites,照大模型给精英选的事派出去、晋升（g6b）；没有答案什么都不做
 AITree.Dispatch.Equip,首都库里的装备发给城里的人（e5）
 AITree.Dispatch.Expedition,派一队迎击城边的怪、进了领土的敌人（f4、f5）
-AITree.Dispatch.Explore,派人探查藏宝点（d5）
+AITree.Dispatch.Explore,派人探查落叶之地（d5）
 AITree.Dispatch.FoundCity,派人出城建新城（d3）
 AITree.Dispatch.Improve,每座城派人建改良（d2）
 AITree.Dispatch.Preach,派人去别国城传教（d6）
@@ -17,7 +17,7 @@ AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
 AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
 AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
 AITree.Dispatch.Specialist,城里的人当专家 / 离岗（d4）
-AITree.Dispatch.Trial,派一队闯神迹（d7）
+AITree.Dispatch.Trial,派一队探索神迹（d7）
 AITree.Governor.BuyTile,用金币买地块（c3、c4）
 AITree.Governor.CityAttack,有城墙、射程内有敌人就打（f3）
 AITree.Governor.Craft,打造装备（e4）
@@ -67,7 +67,7 @@ Command.InTerritory,城的领土里不能建城（自己的也不行）
 Command.Incapacitated,倒下了
 Command.IsSpecialist,在当专家，先离岗
 Command.King,王不会饿死
-Command.MapOnlyForExplore,只有探查藏宝点能指定宝图
+Command.MapOnlyForExplore,只有探查落叶之地能指定宝图
 Command.MissingPrerequisite,前置还没研究
 Command.NoActor,没有这个主持者
 Command.NoBlueprint,本文明没有这张图纸
@@ -331,8 +331,8 @@ Rule.Delegate.NoCiv,没有文明
 Rule.Delegate.NoDowned,附近没有倒下的本国人
 Rule.Delegate.NoMissionary,还不能传教
 Rule.Delegate.NoPreachCity,附近没有能传教的别国城
-Rule.Delegate.NoSite,附近没有能探的藏宝点（要库里有宝图、见过那一处）
-Rule.Delegate.NoTrial,附近没有没通关、走得到的神迹
+Rule.Delegate.NoSite,附近没有能探的落叶之地（要库里有宝图、见过那一处）
+Rule.Delegate.NoTrial,附近没有本国发现了、没探完、走得到的神迹
 Rule.Delegate.NotOnMap,不在地图上
 Rule.Delegate.NotOurMap,这不是本文明库里的宝图
 Rule.Delegate.NothingToScout,{Distance} 格以内没有没探索过的地方
@@ -340,8 +340,8 @@ Rule.Delegate.PreachTooLow,布道不够（要超过凡人的守信）
 Rule.Delegate.SiteDelegated,这一处已经托管给别人去探了
 Rule.Delegate.SiteTaken,那一处已经有人在探
 Rule.Delegate.ThreatNearby,附近有敌人，先处理掉再托管
-Rule.Delegate.TrialTaken,附近的神迹已经有人在闯
-Rule.Delegate.TrialWeak,神性不够闯（要多于 档 × 10）
+Rule.Delegate.TrialTaken,附近的神迹已经有人在探
+Rule.Delegate.TrialWeak,神性不够（要多于 难度 × 10）
 Rule.Delegate.WrongFaith,他不信本文明的主神
 Rule.JobEnd.CannotFoundHere,到了却建不了城
 Rule.JobEnd.CannotMoveThisTurn,这回合一格都走不了
@@ -393,7 +393,7 @@ Rule.Why.Delegation,和平、认识，派完还剩 {Gold} 金币
 Rule.Why.District,{District}：基础分 {Base}，这格相邻加成值 {Adjacency}
 Rule.Why.EliteChose,精英（大模型）：{Choice}
 Rule.Why.EliteChoseWhy,精英（大模型）：{Choice}——{Reason}
-Rule.Why.EliteExplore,去 {Tile} 探查藏宝点（离城 {Distance} 格，{Guess}，你的判定属性 {Score}）
+Rule.Why.EliteExplore,去 {Tile} 探查落叶之地（离城 {Distance} 格，{Guess}，你的判定属性 {Score}）
 Rule.Why.EliteFoundCity,去 {Tile} 建城（城址分 {Raw}，离城 {Distance} 格）
 Rule.Why.EliteJoinExpedition,加入正在出征的队（{What}「{Target}」，现在 {Team} 人）
 Rule.Why.EliteLeadExpedition,带队{What}「{Target}」（{Tile}，那一群要 {Need} 人，队友照规则配）
@@ -401,7 +401,7 @@ Rule.Why.ElitePreach,去「{City}」传教（离城 {Distance} 格，你的布�
 Rule.Why.ElitePromote,在「{City}」晋升（吃 {Items} 件安抚物）
 Rule.Why.EliteRescue,去 {Tile} 救倒下的「{Name}」（离城 {Distance} 格）
 Rule.Why.EliteStay,留在城里（当市民、专家照旧；到下次问你之前不派你出去）
-Rule.Why.EliteTrial,去闯神迹「{Landmark}」（{Tier} 档，第 {Stage} 关；和规则配的队友 {Team} 人一队，这一关预计成功率 {Chance}%）
+Rule.Why.EliteTrial,去探索神迹「{Landmark}」（难度 {Tier}，第 {Stage} 章；和规则配的队友 {Team} 人一队，这一章预计拿到线索的几率 {Chance}%）
 Rule.Why.EnemyNearGoHome,附近有敌人，回城
 Rule.Why.Equip,穿「{Item}」（加值 {Value}）{Old}
 Rule.Why.EquipEmptySlot,，这个槽原来空着
@@ -410,10 +410,10 @@ Rule.Why.Execute,处决倒下的敌人
 Rule.Why.ExecuteHere,倒下的敌人就在脚下，处决
 Rule.Why.Expedition,{What}：「{Target}」那一群要 {Need} 人，{Squad} 人一队
 Rule.Why.ExpeditionWalk,出征，朝目标走（离它 {Distance} 格）
-Rule.Why.ExploreGo,"去 [{Col}, {Row}] 探查藏宝点：离派出城 {Distance} 格"
-Rule.Why.ExploreHere,到了，探查藏宝点
+Rule.Why.ExploreGo,"去 [{Col}, {Row}] 探查落叶之地：离派出城 {Distance} 格"
+Rule.Why.ExploreHere,到了，探查落叶之地
 Rule.Why.ExploreScore,，判定属性 {Score}
-Rule.Why.ExploreWalk,"去 [{Col}, {Row}] 探查藏宝点"
+Rule.Why.ExploreWalk,"去 [{Col}, {Row}] 探查落叶之地"
 Rule.Why.Focus,，集火{Name}
 Rule.Why.ForOracle,手上的神谕要献上
 Rule.Why.FoundCityGo,"去 [{Col}, {Row}] 建城：城址分 {Raw}，离派出城 {Distance} 格，折后 {Score}"
@@ -421,11 +421,7 @@ Rule.Why.FoundCityHere,到了，建城
 Rule.Why.FoundCityWalk,"去 [{Col}, {Row}] 建城"
 Rule.Why.Free,不花钱
 Rule.Why.GoHome,{Why}，回「{City}」
-Rule.Why.Guardian,打古冢守墓者
-Rule.Why.GuessHills,丘陵上，可能是浅窟
 Rule.Why.GuessUnknown,看不出是什么
-Rule.Why.GuessVillage,看着像弃村
-Rule.Why.GuessWater,看着像沉船
 Rule.Why.HousingTight,；人口 {Population} 住房 {Housing}，住房紧
 Rule.Why.ImproveGo,"去 [{Col}, {Row}] 建{Improvement}：收益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"去 [{Col}, {Row}] 建{Improvement}{Worked}"
@@ -470,9 +466,9 @@ Rule.Why.Tactic,战术「{Tactic}」
 Rule.Why.TacticDefault,照规则
 Rule.Why.TacticLine,{Head}：{Why}
 Rule.Why.TileBetter,空着的地（{Free}）比当专家（{Value}）强
-Rule.Why.TrialGo,去闯神迹「{Landmark}」（{Tier} 档，第 {Stage} 关）：{Team} 人一队，这一关预计成功率 {Chance}%
-Rule.Why.TrialHere,闯神迹「{Landmark}」第 {Stage} 关，{Team} 人
-Rule.Why.TrialWalk,"去 [{Col}, {Row}] 闯神迹"
+Rule.Why.TrialGo,去探索神迹「{Landmark}」（难度 {Tier}，第 {Stage} 章）：{Team} 人一队，这一章预计拿到线索的几率 {Chance}%
+Rule.Why.TrialHere,探索神迹「{Landmark}」第 {Stage} 章，{Team} 人
+Rule.Why.TrialWalk,"去 [{Col}, {Row}] 探索神迹"
 Rule.Why.Unrest,信新神的 {Converted} / {Population} 人，{Choice}
 Rule.Why.WalkToFallen,走到倒下的敌人那一格
 Rule.Why.WarWeary,厌战 {Weariness} 过线
@@ -487,18 +483,7 @@ Story.Value.NoCiv,（无文明）
 Story.Value.None,无
 Story.Value.Yes,是
 
-Treasure.CheckBoth,耐力 {End}（{EndPercent}%）{EndResult}，敏捷 {Agi}（{AgiPercent}%）{AgiResult}
-Treasure.CheckEndInt,耐力 / 智力取高 {Value}，成功率 {Percent}%，{Result}
-Treasure.CheckStrAgi,力量 / 敏捷取高 {Value}，成功率 {Percent}%，{Result}
-Treasure.Failed,没过
-Treasure.GuardianDead,守墓者已死，不判定
-Treasure.Lost,，掉 {Amount} 神性进伤兵池
-Treasure.NoCheck,不判定
-Treasure.Pass,过
-Treasure.Passed,过了
 
-Trial.NoRewardTable,这个时代没有奖励表
-Trial.RewardBlueprint," 图纸「{Name}」"
 
 
 Wonder.Failed,{Name}没建成（{Reason}）
@@ -574,7 +559,7 @@ Boost.Event.CivMet,第一次遇见别国
 Boost.Event.GovernorAppointed,第一次任命首都以外的城主
 Boost.Event.DelegationArrived,本国的使团第一次到达别国
 Boost.Event.GodGazed,本国第一次有人被神注视
-Boost.Event.PickedUp,本国第一次有人挖到宝
+Boost.Event.PickedUp,本国第一次有人在落叶之地拾到东西
 Boost.Event.MemorialSeenThrough,第一次用心声看穿一本不实的奏章
 Boost.Event.DefiedForLove,第一次有人为了在乎的人抗旨
 Boost.Event.Chronicle.CityHeld,第一次守住城

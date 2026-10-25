@@ -1,8 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/AppeasementRoll.h"
-#include "World/Era.h"
-#include "World/XWWorld.h"
+#include "Core/XWData.h"
 
 #include "Math/RandomStream.h"
 #include "World/ResourceTypes.h"
@@ -34,6 +33,44 @@ const TCHAR* GetAppeasementTierId(EAppeasementTier Value)
 	case EAppeasementTier::Legendary: return TEXT("Legendary");
 	case EAppeasementTier::Mythic: return TEXT("Mythic");
 	default: return TEXT("?");
+	}
+}
+
+namespace
+{
+	/** 掷品级的权重（`AppeasementTiers.csv` 一行一级难度；第一版落地 L5d 起取代时代表的 AppeasementTierWeights） */
+	TArray<TArray<float>>& TierRows() { static TArray<TArray<float>> T; return T; }
+	bool& TierRowsLoaded() { static bool b = false; return b; }
+
+	void LoadTierRows(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Difficulty"), TEXT("Weights") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("AppeasementTiers.csv"), Required, T, OutErrors);
+		TArray<TArray<float>> Out;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			int32 Difficulty = 0;
+			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Difficulty")), Difficulty, OutErrors);
+			TArray<FString> Items;
+			XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Weights"))), Items);
+			if (Difficulty != Row + 1) { OutErrors.Add(T.Where(Row, TEXT("Difficulty")) + TEXT(" must be 1, 2, 3 ... in order")); continue; }
+			if (Items.Num() != (int32)EAppeasementTier::Num) { OutErrors.Add(T.Where(Row, TEXT("Weights")) + TEXT(" needs one weight per tier (Common | Fine | Flawless | Perfect | Legendary | Mythic)")); continue; }
+			TArray<float>& W = Out.AddDefaulted_GetRef();
+			for (const FString& I : Items) { W.Add(FMath::Max(0.0f, FCString::Atof(*I))); }
+		}
+		if (Out.Num() == 0) { OutErrors.Add(TEXT("AppeasementTiers.csv: no rows")); }
+		TierRows() = MoveTemp(Out);
+		TierRowsLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GTierTable(TEXT("AppeasementTiers"), [](TArray<FString>& OutErrors) { LoadTierRows(OutErrors); });
+
+	const TArray<float>& WeightsOf(int32 Row)
+	{
+		if (!TierRowsLoaded()) { TArray<FString> Errors; LoadTierRows(Errors); XWData::LogErrors(TEXT("AppeasementTiers"), Errors); }
+		static const TArray<float> Empty;
+		return TierRows().Num() > 0 ? TierRows()[FMath::Clamp(Row, 1, TierRows().Num()) - 1] : Empty;
 	}
 }
 
@@ -72,9 +109,9 @@ static float WeightOf(const TArray<float>& Weights, int32 TierIndex,
 	return Base * FMath::Pow(RarityBoost, Progress);
 }
 
-EAppeasementTier PickTier(const FXWWorld& World, float Fraction, float RarityBoost)
+EAppeasementTier PickTier(int32 Row, float Fraction, float RarityBoost)
 {
-	const TArray<float>& Params = XWEra::GetCurrentRow(World).AppeasementTierWeights;   // 当前时代（第 4 步 4d-3）
+	const TArray<float>& Params = WeightsOf(Row);   // 按难度那一行（第一版落地 L5d；原按当前时代）
 	float Total = 0.0f;
 	for (int32 Index = 0; Index < (int32)EAppeasementTier::Num; ++Index)
 	{
@@ -103,9 +140,9 @@ EAppeasementTier PickTier(const FXWWorld& World, float Fraction, float RarityBoo
 	return EAppeasementTier::Common;
 }
 
-EAppeasementTier RollTier(const FXWWorld& World, FRandomStream& Stream, float RarityBoost)
+EAppeasementTier RollTier(int32 Row, FRandomStream& Stream, float RarityBoost)
 {
-	return PickTier(World, Stream.FRand(), RarityBoost);
+	return PickTier(Row, Stream.FRand(), RarityBoost);
 }
 
 float GetTierStoredReason(EAppeasementTier Tier)

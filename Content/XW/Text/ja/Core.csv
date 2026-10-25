@@ -10,7 +10,7 @@ AITree.Battle.Retreat,立っている敵が見えていて、出征中でもな�
 AITree.Dispatch.Elites,モデルが精鋭に選んだ仕事のとおりに送り出し、昇格させる（g6b）。答えがなければ何もしない
 AITree.Dispatch.Equip,首都の蔵の装備を都市の人に配る（e5）
 AITree.Dispatch.Expedition,都市のそばの怪物、領土に入った敵を迎え撃つ隊を送る（f4、f5）
-AITree.Dispatch.Explore,宝の地点の探査に人を送る（d5）
+AITree.Dispatch.Explore,落ち葉の地の探索に人を送る（d5）
 AITree.Dispatch.FoundCity,新しい都市を築きに人を送り出す（d3）
 AITree.Dispatch.Improve,各都市から改良を建てに人を送る（d2）
 AITree.Dispatch.Preach,他国の都市へ布教に人を送る（d6）
@@ -18,7 +18,7 @@ AITree.Dispatch.Promote,神壇のある都市で一人選んで昇格させる�
 AITree.Dispatch.Rescue,倒れた自国の人を救いに人を送る（f2。人命優先で、既定では最初）
 AITree.Dispatch.SlotSkills,凡人の枠 1 に術式を装着する（e3）
 AITree.Dispatch.Specialist,都市の人を専門家にする / 持ち場を離れさせる（d4）
-AITree.Dispatch.Trial,神跡に挑む隊を送る（d7）
+AITree.Dispatch.Trial,神跡を探索する隊を送る（d7）
 AITree.Governor.BuyTile,金貨でマスを買う（c3、c4）
 AITree.Governor.CityAttack,城壁があり射程内に敵がいれば攻撃する（f3）
 AITree.Governor.Craft,装備を鍛造する（e4）
@@ -64,7 +64,7 @@ Command.InTerritory,都市の領土内には都市を築けない（自国のも
 Command.Incapacitated,倒れている
 Command.IsSpecialist,専門家をしているので、先に持ち場を離れる
 Command.King,王は餓死しない
-Command.MapOnlyForExplore,宝の地図を指定できるのは宝の地点の探査だけ
+Command.MapOnlyForExplore,宝の地図を指定できるのは落ち葉の地の探索だけ
 Command.MissingPrerequisite,前提がまだ研究されていない
 Command.NoActor,その執り行う者はいない
 Command.NoBlueprint,自文明はこの図面を持っていない
@@ -320,8 +320,8 @@ Rule.Delegate.NoCiv,文明がない
 Rule.Delegate.NoDowned,近くに倒れた自国の人はいない
 Rule.Delegate.NoMissionary,まだ布教できない
 Rule.Delegate.NoPreachCity,近くに布教できる他国の都市はない
-Rule.Delegate.NoSite,近くに探査できる宝の地点はない（蔵に宝の地図があり、その場所を見たことが必要）
-Rule.Delegate.NoTrial,近くに未踏破でたどり着ける神跡はない
+Rule.Delegate.NoSite,近くに探れる落ち葉の地はない（蔵に宝の地図があり、その場所を見たことが必要）
+Rule.Delegate.NoTrial,近くに自国が見つけた、探索の終わっていない、たどり着ける神跡はない
 Rule.Delegate.NotOnMap,地図上にいない
 Rule.Delegate.NotOurMap,これは自文明の蔵にある宝の地図ではない
 Rule.Delegate.NothingToScout,{Distance} マス以内に未探索の場所はない
@@ -329,8 +329,8 @@ Rule.Delegate.PreachTooLow,説法が足りない（凡人の信心を超える�
 Rule.Delegate.SiteDelegated,この地点はすでに他の人に探査を委任している
 Rule.Delegate.SiteTaken,その地点はすでに誰かが探査している
 Rule.Delegate.ThreatNearby,近くに敵がいる。先に片付けてから委任する
-Rule.Delegate.TrialTaken,近くの神跡にはすでに誰かが挑んでいる
-Rule.Delegate.TrialWeak,挑むには神性が足りない（段 × 10 より多く必要）
+Rule.Delegate.TrialTaken,近くの神跡はすでに誰かが探索している
+Rule.Delegate.TrialWeak,神性が足りない（難度 × 10 より多く必要）
 Rule.Delegate.WrongFaith,その人は自文明の主神を信じていない
 Rule.JobEnd.CannotFoundHere,着いたが都市を築けない
 Rule.JobEnd.CannotMoveThisTurn,このターンは一マスも動けない
@@ -382,7 +382,7 @@ Rule.Why.Delegation,平和で既知の相手。送った後も金貨 {Gold} が�
 Rule.Why.District,{District}：基本評価 {Base}、このマスの隣接ボーナス {Adjacency}
 Rule.Why.EliteChose,精鋭（モデル）：{Choice}
 Rule.Why.EliteChoseWhy,精鋭（モデル）：{Choice}——{Reason}
-Rule.Why.EliteExplore,{Tile} の宝の地点を探査しに行く（都市から {Distance} マス、{Guess}、あなたの判定能力 {Score}）
+Rule.Why.EliteExplore,{Tile} の落ち葉の地を探りに行く（都市から {Distance} マス、{Guess}、あなたの判定能力 {Score}）
 Rule.Why.EliteFoundCity,{Tile} に都市を築きに行く（候補地の評価 {Raw}、都市から {Distance} マス）
 Rule.Why.EliteJoinExpedition,出征中の隊に加わる（{What}「{Target}」、現在 {Team} 人）
 Rule.Why.EliteLeadExpedition,隊を率いて{What}「{Target}」（{Tile}、その群れには {Need} 人必要、仲間はルールで決める）
@@ -390,7 +390,7 @@ Rule.Why.ElitePreach,「{City}」へ布教に行く（都市から {Distance} �
 Rule.Why.ElitePromote,「{City}」で昇格する（鎮め物 {Items} 個を取り込む）
 Rule.Why.EliteRescue,{Tile} で倒れた「{Name}」を救いに行く（都市から {Distance} マス）
 Rule.Why.EliteStay,都市に残る（市民や専門家はそのまま。次に問われるまで送り出されない）
-Rule.Why.EliteTrial,神跡「{Landmark}」に挑みに行く（{Tier} 段、第 {Stage} 関。ルールで決めた仲間と {Team} 人の隊、この関の成功見込み {Chance}%）
+Rule.Why.EliteTrial,神跡「{Landmark}」を探索しに行く（難度 {Tier}、第 {Stage} 章。ルールで決めた仲間と {Team} 人の隊、この章で手がかりを得る見込み {Chance}%）
 Rule.Why.EnemyNearGoHome,近くに敵がいるので都市へ戻る
 Rule.Why.Equip,「{Item}」を装備する（加算値 {Value}）{Old}
 Rule.Why.EquipEmptySlot,、この枠はもともと空
@@ -399,10 +399,10 @@ Rule.Why.Execute,倒れた敵を処刑する
 Rule.Why.ExecuteHere,倒れた敵が足元にいる。処刑する
 Rule.Why.Expedition,{What}：「{Target}」の群れには {Need} 人必要、{Squad} 人の隊
 Rule.Why.ExpeditionWalk,出征し、目標へ向かう（あと {Distance} マス）
-Rule.Why.ExploreGo,"[{Col}, {Row}] の宝の地点を探査しに行く：送り出した都市から {Distance} マス"
-Rule.Why.ExploreHere,着いたので宝の地点を探査する
+Rule.Why.ExploreGo,"[{Col}, {Row}] の落ち葉の地を探りに行く：送り出した都市から {Distance} マス"
+Rule.Why.ExploreHere,着いたので落ち葉の地を探る
 Rule.Why.ExploreScore,、判定能力 {Score}
-Rule.Why.ExploreWalk,"[{Col}, {Row}] の宝の地点を探査しに行く"
+Rule.Why.ExploreWalk,"[{Col}, {Row}] の落ち葉の地を探りに行く"
 Rule.Why.Focus,、{Name}を集中攻撃
 Rule.Why.ForOracle,手元の神託が献上を求めている
 Rule.Why.FoundCityGo,"[{Col}, {Row}] に都市を築きに行く：候補地の評価 {Raw}、送り出した都市から {Distance} マス、割引後 {Score}"
@@ -410,11 +410,7 @@ Rule.Why.FoundCityHere,着いたので都市を築く
 Rule.Why.FoundCityWalk,"[{Col}, {Row}] に都市を築きに行く"
 Rule.Why.Free,無料
 Rule.Why.GoHome,{Why}、「{City}」へ戻る
-Rule.Why.Guardian,古塚の墓守を討つ
-Rule.Why.GuessHills,丘陵の上、浅い岩屋かもしれない
 Rule.Why.GuessUnknown,何かわからない
-Rule.Why.GuessVillage,廃村らしい
-Rule.Why.GuessWater,沈没船らしい
 Rule.Why.HousingTight,。人口 {Population} に住居 {Housing}、住居が手狭
 Rule.Why.ImproveGo,"[{Col}, {Row}] に{Improvement}を建てに行く：収益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"[{Col}, {Row}] に{Improvement}を建てに行く{Worked}"
@@ -459,9 +455,9 @@ Rule.Why.Tactic,戦術「{Tactic}」
 Rule.Why.TacticDefault,規定通り
 Rule.Why.TacticLine,{Head}：{Why}
 Rule.Why.TileBetter,空いているマス（{Free}）の方が専門家（{Value}）より高い
-Rule.Why.TrialGo,神跡「{Landmark}」に挑みに行く（{Tier} 段、第 {Stage} 関）：{Team} 人の隊、この関の成功見込み {Chance}%
-Rule.Why.TrialHere,神跡「{Landmark}」第 {Stage} 関に挑む、{Team} 人
-Rule.Why.TrialWalk,"[{Col}, {Row}] の神跡に挑みに行く"
+Rule.Why.TrialGo,神跡「{Landmark}」を探索しに行く（難度 {Tier}、第 {Stage} 章）：{Team} 人の隊、この章で手がかりを得る見込み {Chance}%
+Rule.Why.TrialHere,神跡「{Landmark}」第 {Stage} 章を探索する、{Team} 人
+Rule.Why.TrialWalk,"[{Col}, {Row}] の神跡を探索しに行く"
 Rule.Why.Unrest,新しい神を信じる者 {Converted} / {Population} 人、{Choice}
 Rule.Why.WalkToFallen,倒れた敵のマスまで歩く
 Rule.Why.WarWeary,厭戦 {Weariness} が一線を越えた
@@ -474,17 +470,6 @@ Story.Value.No,いいえ
 Story.Value.NoCiv,（文明なし）
 Story.Value.None,なし
 Story.Value.Yes,はい
-Treasure.CheckBoth,耐久 {End}（{EndPercent}%）{EndResult}、敏捷 {Agi}（{AgiPercent}%）{AgiResult}
-Treasure.CheckEndInt,耐久 / 知力の高い方 {Value}、成功率 {Percent}%、{Result}
-Treasure.CheckStrAgi,筋力 / 敏捷の高い方 {Value}、成功率 {Percent}%、{Result}
-Treasure.Failed,失敗
-Treasure.GuardianDead,墓守は死んでいるので判定しない
-Treasure.Lost,、神性 {Amount} を負傷兵へ失う
-Treasure.NoCheck,判定なし
-Treasure.Pass,成功
-Treasure.Passed,成功した
-Trial.NoRewardTable,この時代には報酬表がない
-Trial.RewardBlueprint," 図面「{Name}」"
 Wonder.Failed,{Name}は完成しなかった（{Reason}）
 Wonder.Lost,{Name}を先に取られた
 Work.Center,主城は耕す必要がない
@@ -554,7 +539,7 @@ Boost.Event.CivMet,初めて他国に出会う
 Boost.Event.GovernorAppointed,初めて首都以外の城主を任命する
 Boost.Event.DelegationArrived,自国の使節団が初めて他国に着く
 Boost.Event.GodGazed,自国で初めて神に注視される者が出る
-Boost.Event.PickedUp,自国で初めて宝を掘り当てる者が出る
+Boost.Event.PickedUp,自国で初めて落ち葉の地で何かを拾う者が出る
 Boost.Event.MemorialSeenThrough,初めて心の声で偽りの上奏を見抜く
 Boost.Event.DefiedForLove,大切な人のために初めて勅命を拒む者が出る
 Boost.Event.Chronicle.CityHeld,初めて城を守り抜く

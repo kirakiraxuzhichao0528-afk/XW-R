@@ -253,11 +253,7 @@ struct FCivilization
 	/** 这个文明的所有人 */
 	TArray<FPersonHandle> People;
 
-	/** 神迹闯关进度：神迹 Id → 过了几关（关数 = 档 + 1 就是通关；远古收尾盘点 R2） */
-	TMap<FName, int32> LandmarkTrials;
-
-	/** 神迹术式：先通关神迹拿到的 S / A（武将自带池，`SignatureSkills.csv`）。效果只是文字，中阶往上的槽才用得上（旧 H-96；玩家介入 B-c） */
-	TArray<FName> LandmarkSkills;
+	// 神迹闯关进度、神迹术式第一版落地 L5d 删了：进度记在探索点上（`FExploreSite::Progress`），神迹给的 A 级构筑术式直接解开进术式图纸 —— 150 → 151
 
 	/** 玩家点了「先不管」的事件（`FPlayerEvent::PutOffKey`）：从挡回合降成提醒，情况变了 key 就跟着变（玩家介入 B-d） */
 	TArray<FString> PutOffEvents;
@@ -341,11 +337,9 @@ struct FCivilization
 		XWArchive::SerializeSorted(Ar, Civ.Points);   // ⭐ 2026-09-27（ER-6-11a）
 		Ar << Civ.SkillBlueprints;
 		// 万神殿信条与本文明到过的最高序列 5c 删了（信条改成本神教义，记在 `Regimes.Methods`）—— 119 → 120
-		XWArchive::SerializeSorted(Ar, Civ.LandmarkTrials);   // ⭐ 2026-10-02（R2）—— 57 → 58
 		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
 		// 代表团、交易提议、协议（外交 w3 / w4）L7a-1 搬走 —— 152 起不存
 		Ar << Civ.DirectionTurn;                              // ⭐ 2026-10-06（AI g5d）—— 66 → 67；方针本身 L3d-2 并进国策 —— 145 → 146
-		Ar << Civ.LandmarkSkills;                             // ⭐ 2026-10-10（玩家介入 B-c）—— 81 → 82
 		Ar << Civ.PutOffEvents;                               // ⭐ 同日（玩家介入 B-d）—— 82 → 83
 		return Ar;
 	}

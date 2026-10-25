@@ -1,11 +1,11 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Monsters.h"
-#include "World/Era.h"
+#include "World/Aging.h"
 #include "World/BattleState.h"
 #include "World/WorldEvents.h"
 #include "World/Relations.h"
-#include "World/Treasure.h"
+#include "Core/XWParams.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -34,7 +34,7 @@ const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat)
 	case EMonsterHabitat::Plains:   return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Plains"));
 	case EMonsterHabitat::Hills:    return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Hills"));
 	case EMonsterHabitat::Anywhere: return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Anywhere"));
-	case EMonsterHabitat::Barrow:   return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Barrow"));   // 只在古冢旁出现，巢穴刷不出（R4）
+	case EMonsterHabitat::Guardian: return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Guardian"));   // 只在探索点旁当守卫，巢穴刷不出（第一版落地 L5d，原古冢）
 	default:                        return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Default"));
 	}
 }
@@ -48,7 +48,7 @@ const TCHAR* GetMonsterHabitatId(EMonsterHabitat Value)
 	case EMonsterHabitat::Plains: return TEXT("Plains");
 	case EMonsterHabitat::Hills: return TEXT("Hills");
 	case EMonsterHabitat::Anywhere: return TEXT("Anywhere");
-	case EMonsterHabitat::Barrow: return TEXT("Barrow");
+	case EMonsterHabitat::Guardian: return TEXT("Guardian");
 	default: return TEXT("?");
 	}
 }
@@ -94,7 +94,7 @@ namespace
 
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); continue; }
-			if (D.Tier < 1 || D.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~3")); continue; }
+			if (D.Tier < 1 || D.Tier > 4) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~4")); continue; }
 			if (D.Range < 1) { OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" at least 1")); continue; }
 			if (D.Blood <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("Blood")) + TEXT(" must be > 0")); continue; }
 			Ids.Add(D.Id);
@@ -132,7 +132,7 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("StrategicCount")), D.StrategicCount, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("StrategicChance")), D.StrategicChance, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
-			if (D.Tier < 1 || D.Tier > 3 || Seen.Contains(D.Tier)) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~3 and unique")); continue; }
+			if (D.Tier < 1 || D.Tier > 4 || Seen.Contains(D.Tier)) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~4 and unique")); continue; }
 			if (D.LuxuryCount < 0 || D.StrategicCount < 0) { OutErrors.Add(T.Where(Row) + TEXT(" units must not be negative")); continue; }
 			if (D.LuxuryChance < 0.0f || D.LuxuryChance > 100.0f || D.StrategicChance < 0.0f || D.StrategicChance > 100.0f)
 			{
@@ -144,7 +144,7 @@ namespace
 			Seen.Add(D.Tier);
 			Out.Add(D);
 		}
-		for (int32 Tier = 1; Tier <= 3; ++Tier)
+		for (int32 Tier = 1; Tier <= 4; ++Tier)
 		{
 			if (!Seen.Contains(Tier)) { OutErrors.Add(FString::Printf(TEXT("%s missing tier %d"), DropFile, Tier)); }
 		}
@@ -153,6 +153,46 @@ namespace
 	}
 
 	FXWDataTableRegistrar GDropTable(TEXT("MonsterDrops"), [](TArray<FString>& OutErrors) { LoadDrops(OutErrors); });
+
+	// --- 巢穴刷哪一档（第一版落地 L5d，用户定：按这局过了多少年，越久越强；原按时代表 MonsterTierWeights） ---
+
+	struct FNestTierRow { int32 FromYear = 0; TArray<float> Weights; };
+	TArray<FNestTierRow>& NestTierStorage() { static TArray<FNestTierRow> T; return T; }
+	bool& NestTierLoaded() { static bool b = false; return b; }
+
+	void LoadNestTiers(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("FromYear"), TEXT("Weights") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("NestTiers.csv"), Required, T, OutErrors);
+		TArray<FNestTierRow> Out;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FNestTierRow R;
+			if (!XWData::ParseInt(T, Row, T.FindColumn(TEXT("FromYear")), R.FromYear, OutErrors)) { continue; }
+			TArray<FString> Items;
+			XWData::SplitList(T.Get(Row, T.FindColumn(TEXT("Weights"))), Items);
+			for (const FString& I : Items) { R.Weights.Add(FMath::Max(0.0f, FCString::Atof(*I))); }
+			if (R.Weights.Num() != 3) { OutErrors.Add(T.Where(Row, TEXT("Weights")) + TEXT(" needs 3 weights (tier 1 | 2 | 3; tier 4 only guards exploration sites)")); continue; }
+			if (Out.Num() > 0 ? R.FromYear <= Out.Last().FromYear : R.FromYear != 0) { OutErrors.Add(T.Where(Row, TEXT("FromYear")) + TEXT(" must start at 0 and go up")); continue; }
+			Out.Add(MoveTemp(R));
+		}
+		NestTierStorage() = MoveTemp(Out);
+		NestTierLoaded() = true;
+	}
+
+	TArray<XWMonsters::FStationaryCheck>& StationaryChecks() { static TArray<XWMonsters::FStationaryCheck> T; return T; }
+
+	FXWDataTableRegistrar GNestTierTable(TEXT("NestTiers"), [](TArray<FString>& OutErrors) { LoadNestTiers(OutErrors); });
+
+	/** 这局过了 Years 年，巢穴刷怪的三档权重 */
+	const TArray<float>* NestWeightsAt(int32 Years)
+	{
+		if (!NestTierLoaded()) { TArray<FString> Errors; LoadNestTiers(Errors); XWData::LogErrors(TEXT("NestTiers"), Errors); }
+		const FNestTierRow* Best = nullptr;
+		for (const FNestTierRow& R : NestTierStorage()) { if (R.FromYear <= Years) { Best = &R; } }
+		return Best ? &Best->Weights : nullptr;
+	}
 
 	/** 这种改良能改良的奇珍（资源表序） */
 	void GetLuxuriesOf(FName Improvement, TArray<FName>& Out)
@@ -523,11 +563,8 @@ bool Act(FXWWorld& World, FPersonHandle Self)
 	const FPerson* Me = World.GetEntities().FindPerson(Self);
 	if (!Me || !Me->IsMonster() || !Me->IsOnMap() || !Me->IsStanding()) { return false; }
 
-	// 古冢的守墓者（R4）：不动、只打射程内（同巢母）
-	for (const FTreasureSite& Site : World.TreasureSites)
-	{
-		if (Site.Guardian == Self) { return TryAttack(World, Self); }
-	}
+	// 登记了不走动的（探索点的守卫，第一版落地 L5d，原古冢守墓者）：只打射程内（同巢母）
+	for (FStationaryCheck Check : StationaryChecks()) { if (Check(World, Self)) { return TryAttack(World, Self); } }
 
 	// 巢穴里的角色（d4-d）：巢母不动、只打射程内；斥候不打人
 	const int32 NestIndex = FindNestOf(World, Self);
@@ -604,6 +641,11 @@ EMonsterHabitat GetHabitatAt(const FXWWorld& World, int32 Tile)
 	return EMonsterHabitat::Anywhere;
 }
 
+void AddStationaryCheck(FStationaryCheck Check)
+{
+	if (Check) { StationaryChecks().Add(Check); }
+}
+
 FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout, int32 MaxTier)
 {
 	const FMonsterParams& P = World.MonsterParams;
@@ -611,8 +653,10 @@ FName PickSpecies(FXWWorld& World, EMonsterHabitat Habitat, bool bScout, int32 M
 	int32 Tier = 1;
 	if (!bScout)
 	{
-		// 掷档的权重按当前时代（时代表 MonsterTierWeights，第 4 步 4d-3：原来全时代一样的三个参数删了）
-		const TArray<float>& W = XWEra::GetCurrentRow(World).MonsterTierWeights;
+		// 掷档的权重按这局过了多少年（`NestTiers.csv`，第一版落地 L5d；原按时代表 MonsterTierWeights）
+		static const TArray<float> Fallback = { 1.0f };
+		const TArray<float>* Found = NestWeightsAt(World.GetCurrentTurn() / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear));
+		const TArray<float>& W = Found ? *Found : Fallback;
 		const float W1 = W.IsValidIndex(0) ? FMath::Max(0.0f, W[0]) : 1.0f;
 		const float W2 = MaxTier >= 2 && W.IsValidIndex(1) ? FMath::Max(0.0f, W[1]) : 0.0f;
 		const float W3 = MaxTier >= 3 && W.IsValidIndex(2) ? FMath::Max(0.0f, W[2]) : 0.0f;

@@ -18,7 +18,7 @@
 #include "World/Interests.h"
 #include "Core/XWParams.h"
 #include "World/SkillResearch.h"
-#include "World/Treasure.h"
+#include "World/Exploration.h"
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -108,7 +108,7 @@ namespace
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s project %s required building \"%s\" is not in the building table"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
 					}
-					if (!D.ResultId.IsNone() && D.ResultId != XWTreasure::GetMapDefId() && D.ResultId != XWSkillResearch::BlueprintResultId
+					if (!D.ResultId.IsNone() && D.ResultId != XWExploration::GetMapDefId() && D.ResultId != XWSkillResearch::BlueprintResultId
 						&& D.ResultId != XWCrafting::EquipmentResultId)
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s project %s result \"%s\" is not handled by any system"), ProjectFile, *D.Id.ToString(), *D.ResultId.ToString()));
@@ -194,9 +194,9 @@ namespace
 	 */
 	bool ApplyResult(FXWWorld& World, FCityHandle City, const FProjectDef& Def, FDistrictHandle District, const FActiveProject* Active)
 	{
-		if (Def.ResultId == XWTreasure::GetMapDefId())
+		if (Def.ResultId == XWExploration::GetMapDefId())
 		{
-			return XWTreasure::CreateMap(World, City).IsSet();
+			return XWExploration::CreateMap(World, City).IsSet();
 		}
 		if (Def.ResultId == XWCrafting::EquipmentResultId)
 		{

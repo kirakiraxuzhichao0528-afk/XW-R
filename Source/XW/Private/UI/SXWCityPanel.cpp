@@ -20,7 +20,7 @@
 #include "World/ItemTypes.h"
 #include "World/Items.h"
 #include "World/Rules.h"
-#include "World/Treasure.h"
+#include "World/Exploration.h"
 #include "World/WorldMap.h"
 #include "World/BattleZones.h"
 #include "World/CityDefense.h"
@@ -768,7 +768,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FItemInstance* It = World.Items.Find(H);
 			if (!It) { continue; }
 			const FItemDef* Def = XWItems::FindDef(It->DefId);
-			const bool bMap = World.TreasureSites.ContainsByPredicate([H](const FTreasureSite& S) { return S.Map == H; });
+			const bool bMap = XWExploration::FindLeafOfMap(World, H) != nullptr;
 			int32 Order = 4;
 			FString Group = TEXT("Other");
 			if (bMap) { Order = 2; Group = TEXT("Map"); }
@@ -840,7 +840,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			}
 			else if (Row.Group == TEXT("Map"))   // 看位置；交给…：地图上本国的人，托管去探这一卷
 			{
-				const FTreasureSite* Site = World.TreasureSites.FindByPredicate([&Row](const FTreasureSite& S) { return S.Map == Row.First; });
+				const FLeafSite* Site = XWExploration::FindLeafOfMap(World, Row.First);
 				const FHexOffset O = World.GetGrid().ToOffset(Site->Tile);
 				const FPerson* Explorer = World.GetEntities().FindPerson(Site->Explorer);
 				const FPerson* Sent = nullptr;   // 托管去探这一处、还没走到的人
@@ -848,7 +848,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				{
 					if (J.Value.Kind == EPersonJobKind::Explore && J.Value.TargetTile == Site->Tile) { Sent = World.GetEntities().FindPerson(J.Key); break; }
 				}
-				LibInfo(Row.Group, FString::Printf(TEXT("%s → %s · [%d, %d]%s"), *Name, GetTreasureKindName(Site->Kind), O.Col, O.Row,
+				LibInfo(Row.Group, FString::Printf(TEXT("%s → %s · [%d, %d]%s"), *Name, (XWExploration::FindLeafKind(Site->Kind) ? *XWExploration::FindLeafKind(Site->Kind)->DisplayName : TEXT("?")), O.Col, O.Row,
 					Explorer ? *XWText::Fmt(TEXT("CityPanel.Exploring"), TEXT("Name"), FText::FromString(Explorer->Name)) : Sent ? *XWText::Fmt(TEXT("CityPanel.SentTo"), TEXT("Name"), FText::FromString(Sent->Name)) : TEXT("")));
 				LibButton(Row.Group, XWText::Str(TEXT("CityPanel.Locate"))).FocusTile = Site->Tile;
 				LibButton(Row.Group, XWText::Str(bOpen ? TEXT("CityPanel.Collapse") : TEXT("CityPanel.HandTo"))).LibraryToggle = Row.First;

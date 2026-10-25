@@ -223,7 +223,7 @@ Enum.ECommandVerb.EnqueueWonder,排构筑神迹
 Enum.ECommandVerb.EnterCity,进城
 Enum.ECommandVerb.Equip,穿装备
 Enum.ECommandVerb.ExecuteFallen,处决
-Enum.ECommandVerb.Explore,探查藏宝点
+Enum.ECommandVerb.Explore,探查落叶之地
 Enum.ECommandVerb.FormalWar,正式宣战
 Enum.ECommandVerb.FoundCity,建城
 Enum.ECommandVerb.GoTo,前往
@@ -302,7 +302,6 @@ Enum.ECommandVerb.StopPreach,中止传教
 Enum.ECommandVerb.StopProject,停项目
 Enum.ECommandVerb.SurpriseWar,突袭宣战
 Enum.ECommandVerb.TileAction,地块动作
-Enum.ECommandVerb.Trial,神迹闯关
 Enum.ECommandVerb.Unequip,脱装备
 Enum.ECommandVerb.UnslotSkill,卸术式
 Enum.ECommandVerb.WorkTile,耕这一格
@@ -473,11 +472,9 @@ Enum.EEra.Steam,蒸汽
 Enum.EEra.Gods,众神
 
 Enum.EExploreResult.AlreadyExploring,已经有别人在探查
-Enum.EExploreResult.Default,未知原因
-Enum.EExploreResult.GuardianAlive,古冢的守墓者还活着
 Enum.EExploreResult.NoPerson,人不存在或已倒下
-Enum.EExploreResult.NotAMap,这不是秘藏神启，或找不到它指的藏宝点
-Enum.EExploreResult.NotOnSite,人没站在藏宝点上
+Enum.EExploreResult.NotAMap,这不是秘藏神启，或找不到它指的落叶之地
+Enum.EExploreResult.NotOnSite,人没站在落叶之地上
 Enum.EExploreResult.NotYourMap,图不在这个人所属文明的城里
 Enum.EExploreResult.Ok,可以
 
@@ -553,10 +550,8 @@ Enum.ELandmarkEffect.HealAnywhereOnVisit,到过就能回复
 Enum.ELandmarkEffect.MovePlusOne,移动加一
 Enum.ELandmarkEffect.NoFreshWater,不给淡水
 Enum.ELandmarkEffect.NoImprovements,不能放改良
-Enum.ELandmarkEffect.Serenity,安宁度
 Enum.ELandmarkEffect.SweepAway,卷走
 Enum.ELandmarkEffect.TheaterAdjacency,剧院广场相邻加成
-Enum.ELandmarkEffect.TradeRouteGold,商路金币
 
 Enum.ELandmarkReward.DoubleS,两个S
 Enum.ELandmarkReward.SPlusTwoA,一个S两个A
@@ -580,15 +575,6 @@ Enum.ELandmarkSite.Rainforest,雨林
 Enum.ELandmarkSite.Volcano,火山
 Enum.ELandmarkSite.WaterfrontLand,挨水的陆地
 
-Enum.ELandmarkTrialResult.AlreadyCleared,本文明已经通关过这个神迹
-Enum.ELandmarkTrialResult.ClaimedByOther,别的文明先通关拿走了，这个神迹已经关闭
-Enum.ELandmarkTrialResult.Default,未知
-Enum.ELandmarkTrialResult.InvalidPerson,有人不在地图上或倒下了
-Enum.ELandmarkTrialResult.NoActionLeft,有人这回合已经出过手或闯过关
-Enum.ELandmarkTrialResult.NoLandmark,没有这个神迹
-Enum.ELandmarkTrialResult.NoPeople,要 1~3 个人
-Enum.ELandmarkTrialResult.NotNear,有人没站在神迹格上或挨着
-Enum.ELandmarkTrialResult.NotSameCivilization,要同一个文明的人
 
 Enum.ELiberateResult.Default,未知原因
 Enum.ELiberateResult.NoCity,没有这座城
@@ -599,7 +585,6 @@ Enum.ELiberateResult.Ok,可以
 
 
 Enum.EMonsterHabitat.Anywhere,各处
-Enum.EMonsterHabitat.Barrow,古冢
 Enum.EMonsterHabitat.Default,未知
 Enum.EMonsterHabitat.Hills,丘陵
 Enum.EMonsterHabitat.Plains,原野
@@ -652,14 +637,14 @@ Enum.EOpinionSource.WarOnUs,对我宣战
 
 
 Enum.EPersonJobKind.Expedition,出征
-Enum.EPersonJobKind.Explore,探查藏宝点
+Enum.EPersonJobKind.Explore,探查落叶之地
 Enum.EPersonJobKind.FoundCity,建城
 Enum.EPersonJobKind.Improve,建改良
 Enum.EPersonJobKind.Preach,传教
 Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,自动探索
 Enum.EPersonJobKind.Garrison,驻守
-Enum.EPersonJobKind.Trial,闯神迹
+Enum.EPersonJobKind.Trial,探索神迹
 
 
 Enum.EPersonalityAxis.Default,未知
@@ -848,12 +833,6 @@ Enum.ETradeResult.SameCity,起点和终点是同一座城
 Enum.ETradeResult.TooManyRoutes,这座城的商路名额满了
 Enum.ETradeResult.Unreachable,走不到那座城
 
-Enum.ETreasureKind.Barrow,古冢
-Enum.ETreasureKind.Default,未知藏宝点
-Enum.ETreasureKind.Grotto,浅窟
-Enum.ETreasureKind.Pit,土穴
-Enum.ETreasureKind.Village,弃村
-Enum.ETreasureKind.Wreck,沉船
 
 Enum.ETruthTarget.Civilization,文明
 Enum.ETruthTarget.Default,未知
@@ -927,7 +906,7 @@ Enum.EWorldEventKind.Downed,倒下
 Enum.EWorldEventKind.EnteredBattle,进入交战
 Enum.EWorldEventKind.Evaded,闪避
 Enum.EWorldEventKind.Executed,被处决
-Enum.EWorldEventKind.ExploreDone,探查完
+Enum.EWorldEventKind.ExploreDone,探查完落叶之地
 Enum.EWorldEventKind.ImprovementPillaged,改良被破坏
 Enum.EWorldEventKind.LeftBattle,离开交战
 Enum.EWorldEventKind.PickedUp,捡到东西
@@ -956,7 +935,7 @@ Enum.EWorldEventKind.FamilyHeadChanged,族长更替
 Enum.EWorldEventKind.EraChanged,时代更替
 Enum.EWorldEventKind.TradeRouteEnded,商路结束
 Enum.EWorldEventKind.TradeRouteOpened,商路建立
-Enum.EWorldEventKind.TrialDone,闯神迹
+Enum.EWorldEventKind.TrialDone,探索了一章
 Enum.EWorldEventKind.UnrestEnded,信仰动荡结束
 Enum.EWorldEventKind.UnrestStarted,信仰动荡开始
 Enum.EWorldEventKind.ErrandStarted,差事开始

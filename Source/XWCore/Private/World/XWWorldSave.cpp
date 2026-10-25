@@ -42,7 +42,7 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FCivBirthParams));
 	Mix(sizeof(FCombatParams));
 	Mix(sizeof(FSequenceParams));
-	Mix(sizeof(FTreasureParams));   // ⭐ 2026-09-27（ER-6-10D D-6）新增三个；FSpecialistParams 加了 MaxPerDistrict —— 指纹变了，旧档读不了
+	Mix(sizeof(FFallenLeafParams));   // ⭐ 2026-09-27（ER-6-10D D-6）新增三个；FSpecialistParams 加了 MaxPerDistrict —— 指纹变了，旧档读不了（L5d 挖宝那份并进落叶之地）
 	Mix(sizeof(FWonderParams));
 	Mix(sizeof(FSkillResearchParams));   // ⭐ 2026-09-27（ER-6-11a）
 	Mix(sizeof(FEquipmentParams));   // ⭐ 2026-09-27（ER-6-11c）
@@ -89,8 +89,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << GenResult.LandmarkTiles;
 	Mark(TEXT("GenResult.Landmarks"));
 	Ar << GenResult.Landmarks;   // ⭐ 2026-09-25（ER-4-4）—— SaveStateVersion 18 → 19
-	Mark(TEXT("GenResult.TreasureSkills"));
-	Ar << GenResult.TreasureSkills;   // ⭐ 2026-09-25（ER-4-3b）—— 19 → 20
 	Mark(TEXT("GenResult.SemanticTags"));
 	Ar << GenResult.SemanticTags;
 	Mark(TEXT("GenResult.ContinentIds"));
@@ -123,8 +121,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWErrands::Serialize(Ar, Errands);
 	Mark(TEXT("Documents"));   // 文书（第一版落地 L1c）—— 137 → 138
 	XWDocs::Serialize(Ar, Documents);
-	Mark(TEXT("TreasureSites"));
-	Ar << TreasureSites;
+	Mark(TEXT("Exploration"));   // 探索点与落叶之地（第一版落地 L5d，取代藏宝点）
+	Ar << Exploration;
 	Mark(TEXT("Occupancy"));
 	Ar << Occupancy;
 
@@ -231,8 +229,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("bAdamSeeded"));
 	Ar << bAdamSeeded;
 
-	Mark(TEXT("LandmarkClaims"));   // 玩家介入 B-c
-	XWArchive::SerializeSorted(Ar, LandmarkClaims);
 	Mark(TEXT("AdamOffers"));   // 玩家介入 C-4
 	Ar << AdamOffers;
 	Ar << AdamOfferEras;

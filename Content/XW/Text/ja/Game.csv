@@ -173,10 +173,7 @@ Demo.StoryGotIt,わかった
 Demo.StoryMissing,物語表にない：{Id}
 Demo.StoryNextPage,次のページ
 Demo.SwapWorker,今は「{Name}」が耕している。二人を入れ替える
-Demo.TrialCleared,「{Name}」を踏破：報酬は首都の蔵に入った
-Demo.TrialFailed,「{Name}」第 {Stage} 関を越えられなかった：各自最大 {Lost} の神性を失った。次のターンに再挑戦
-Demo.TrialFull,最大 3 人（隊長を含む）：先に一人外す
-Demo.TrialPassed,「{Name}」第 {Stage} 関を突破、残り {Left} 関
+Demo.TrialFull,一隊は最大 4 人（隊長を含む）：先に一人外す
 Demo.WonderBuilt,「{City}」が構築神跡「{Wonder}」を完成させた
 Demo.WorkStarted,{Name}：耕作を始めた
 Demo.WorkThis,このマスを耕す：{Yields}

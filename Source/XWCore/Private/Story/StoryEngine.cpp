@@ -174,9 +174,9 @@ namespace
 			const FCityHandle Capital = World.GetCities().GetCapitalOf(P->Civilization);
 			const FAppeasementKindDef* Kind = A.IsValidIndex(1) ? XWAppeasementKinds::Find(FName(*A[1])) : nullptr;
 			if (!Kind && XWAppeasementKinds::GetAll().Num() > 0) { Kind = &XWAppeasementKinds::GetAll()[0]; }
-			const bool bEra = A[0] == TEXT("Era");   // 按当前时代的权重投（第 4 步 4d-3）
-			if (bEra) { Tier = XWAppeasement::RollTier(World, World.GetRandom(EXWRandom::Exploration)); }
-			if (Capital.IsSet() && Kind && (bEra || XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier)))
+			const bool bRoll = A[0] == TEXT("Roll");   // 按难度 1 那一行的权重投（第一版落地 L5d；原按当前时代）
+			if (bRoll) { Tier = XWAppeasement::RollTier(1, World.GetRandom(EXWRandom::Exploration)); }
+			if (Capital.IsSet() && Kind && (bRoll || XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier)))
 			{
 				FItemInstance Item = XWAppeasement::MakeAtTier(Kind->Id, Tier);
 				Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);   // 理性从犹格池划（同开发命令发放）

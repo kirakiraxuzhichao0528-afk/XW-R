@@ -26,8 +26,10 @@ enum class EWorldEventKind : uint8
 	Promoted,            // Person 在 City 晋升，Count = 新序列（ESequenceRank）
 	PreachDone,          // Person 对 City 传教完成，Count = 转过来几人
 	PreachInterrupted,   // Person 对 City 的传教被打断
-	ExploreDone,         // Person 在 Tile 探查完：Count 1 开出东西（OtherName）/ 0 什么都没拿到
-	TrialDone,           // Person（领队）闯神迹 Id：Count 0 没过 / 1 过了一关 / 2 通关
+	ExploreDone,         // Person 在落叶之地 Tile 探查完：Count 1 开出东西（OtherName）/ 0 什么都没拿到（第一版落地 L5d，原挖宝）
+	TrialDone,           // 探索点一章的结果（L5d，原神迹闯关）：Person 队长，Civ，Id 神迹或模板，Tile，Amount 探索点 Id，Count 0 没进展 / 1 线索或突破一章 / 2 这一处办成（OtherName 收获）
+	ExploreFound,        // 一个文明发现了一处探索点：Civ，Count 探索点 Id，Tile，Id 神迹或模板，OtherName 名字（L5d）
+	ExploreAsk,          // 探索的关键处：队长递请示（主角的国，奏章听它）：Person 队长，Civ，Count 探索点 Id，Id 队长挑的那一项，OtherName 另一项，SubjectName 探索点的名字（L5d）
 	Deported,            // Person 从 Tile 被送出境
 	PickedUp,            // Person 捡到 OtherName，送回 City
 

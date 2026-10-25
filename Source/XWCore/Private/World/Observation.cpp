@@ -52,7 +52,7 @@
 #include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
 #include "World/TradeRoutes.h"
-#include "World/Treasure.h"
+#include "World/Exploration.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -385,12 +385,12 @@ namespace
 
 		void ListExplore()
 		{
-			// 站在本文明藏宝图指的那一格上才相关（图在本文明城里 = 本文明知道这一处）
+			// 站在本文明宝图指的那一处落叶之地上才相关（图在本文明城里 = 本文明知道这一处）
 			FTry T;
 			bool bAny = false;
-			for (const FTreasureSite& Site : World.TreasureSites)
+			for (const FLeafSite& Site : World.Exploration.Leaves)
 			{
-				if (Site.Tile != MyTile() || Site.Explorer == Handle) { continue; }
+				if (Site.Tile != MyTile() || Site.Explorer == Handle || !Site.Map.IsSet()) { continue; }
 				const FItemInstance* Map = World.Items.Find(Site.Map);
 				const FCity* Holder = (Map && Map->Where.Place == EItemPlace::City) ? World.GetCities().Find(Map->Where.City) : nullptr;
 				if (!Holder || Holder->Civilization != P.Civilization) { continue; }
@@ -404,27 +404,25 @@ namespace
 
 		void ListTrials()
 		{
-			// 站在神迹上或挨着才相关；候选只带自己，能一起闯的本文明的人放部件里
+			// 站在本国发现了的探索点上或挨着才相关（第一版落地 L5d，原闯神迹）；候选只带自己，能一起去的本文明的人放部件里
 			FTry T;
-			TArray<FName> Seen;
-			for (const FObservedTile& Tile : Out.Tiles)
+			bool bAny = false;
+			for (const FExploreSite& Site : World.Exploration.Sites)
 			{
-				if (Distance(Tile.Tile, MyTile()) > 1) { continue; }
-				const FLandmarkDef* Def = XWLandmarks::Find(Tile.Seen.Landmark);
-				if (!Def || Seen.Contains(Def->Id)) { continue; }
-				Seen.Add(Def->Id);
-				FXWCommand C = Make(ECommandVerb::Trial);
-				C.Id = Def->Id;
+				if (Site.bDone || Site.Errand != INDEX_NONE || !XWExploration::IsKnownBy(Site, P.Civilization) || !XWExploration::IsAt(World, Site, MyTile())) { continue; }
+				bAny = true;
+				FXWCommand C = Make(ECommandVerb::ExploreSite);
+				C.Tile = Site.Tile;
 				Try(C, T);
 				FTrialParts Parts;
-				Parts.Landmark = Def->Id;
+				Parts.Landmark = Site.Landmark.IsNone() ? Site.Template : Site.Landmark;
 				for (const FObservedPerson& O : Out.People)
 				{
-					if (!O.bDowned && O.Civilization == P.Civilization && Distance(O.Tile, Tile.Tile) <= 1) { Parts.Partners.Add(O.Handle); }
+					if (!O.bDowned && O.Civilization == P.Civilization && O.Handle != Handle && XWExploration::IsAt(World, Site, O.Tile)) { Parts.Partners.Add(O.Handle); }
 				}
 				Out.Trials.Add(MoveTemp(Parts));
 			}
-			if (Seen.Num() > 0) { Close(ECommandVerb::Trial, T, TEXT(""), TEXT("")); }
+			if (bAny) { Close(ECommandVerb::ExploreSite, T, TEXT(""), TEXT("")); }
 		}
 
 		void ListPreach()
@@ -1308,7 +1306,7 @@ FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 	Me.City = P->IsOnMap() ? FCityHandle() : World.GetCities().GetCityOf(Handle);
 	Me.PreachCity = P->PreachCity;
 	Me.PreachTurns = P->PreachTurns;
-	for (const FTreasureSite& Site : World.TreasureSites) { if (Site.Explorer == Handle) { Me.ExploreTile = Site.Tile; } }
+	for (const FLeafSite& Site : World.Exploration.Leaves) { if (Site.Explorer == Handle) { Me.ExploreTile = Site.Tile; } }
 	for (const FTradeRoute& Route : World.TradeRoutes) { if (Route.Merchant == Handle) { Me.TradeTarget = Route.TargetCity; } }
 	const int32 Zone = XWBattleState::FindZoneOf(World, Handle);
 	Me.bInBattle = Zone != INDEX_NONE;
@@ -1619,7 +1617,7 @@ namespace
 	{
 		if (C.Verb == ECommandVerb::SetDirection) { if (const XWAIRules::FDirectionDef* D = XWAIRules::FindDirection(Id)) { return D->Name; } }
 		if (C.Verb == ECommandVerb::Improve) { if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; } }
-		if (C.Verb == ECommandVerb::Trial) { if (const FLandmarkDef* D = XWLandmarks::Find(Id)) { return D->DisplayName; } }
+		if (C.Verb == ECommandVerb::ExploreSite) { if (const FLandmarkDef* D = XWLandmarks::Find(Id)) { return D->DisplayName; } }
 		if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::Purchase)
 		{
 			for (int32 T = 0; T < (int32)EDistrictType::Num; ++T)

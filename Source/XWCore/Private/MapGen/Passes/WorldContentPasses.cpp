@@ -3,7 +3,7 @@
 #include "MapGen/Passes/WorldContentPasses.h"
 
 #include "World/LandmarkTypes.h"
-#include "World/SignatureSkills.h"
+#include "World/NeutralSkillPool.h"
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenContext.h"
 #include "World/ResourceTypes.h"
@@ -458,69 +458,28 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 	}
 
 	// -----------------------------------------------------------------
-	// ⭐ 术式分配（2026-09-25，ER-4-3b）
+	// ⭐ 术式分配（2026-09-25，ER-4-3b；第一版落地 L5d 改）
 	// -----------------------------------------------------------------
-	//   ⭐ 2026-09-26（ER-6-10 · 旧 H-133）：来源从中立构筑池改成**武将自带池**（`SignatureSkills.csv`，
-	//      扣掉填了 `Pathway` 的神赐术式 / 神赐领域；领域也进）。中立构筑池留给研究（旧 H-103）。
-	//   每张图都要涵盖池子全部 S / A，一条只出现在一处：
-	//   先按神迹表的奖励形状发给这张图的神迹，剩下的全部记给挖宝。
-	//     双 S   → 两个 S
-	//     S+A    → 一个 S + 两个 A
-	//     启示类 → 再多一份：还有 S 就给一个 S，否则两个 A
-	//   ⚠️ S 不够时一个 S 换成两个 A（按「一份 = 1 S 或 2 A」的口径）。每图 16 个神迹最多要 35 个 S，
-	//      自带池有 63 个（神赐选走之后会少），正常用不到这条兜底。
+	//   来源改成中立构筑池换算好的 A 级构筑术式（`NeutralSkills.csv`；S 级第一版不开）：
+	//   每座神迹分 1 条（启示类奖励多一份，分 2 条），探完神迹的文明解开它；
+	//   没分给神迹的 A 级进学院的研究池（用户定），分给神迹的研究抽不到（`XWSkillResearch::GetDrawCandidates`）。
+	//   原来的武将自带池奖励、挖宝那一份（TreasureSkills）删了
 	{
-		TArray<FName> SPool;
+		TArray<const FNeutralSkillDef*> Converted;
+		XWNeutralSkills::GetConverted(ESkillGrade::A, Converted);   // 表序 —— 确定性
 		TArray<FName> APool;
-		for (const FSignatureSkillDef& Def : XWSignatureSkills::GetAll())   // CSV 顺序 —— 确定性
-		{
-			if (Def.IsReservedForPathway()) { continue; }   // 神赐术式 / 神赐领域不进奖励
-			if (Def.Grade == ESkillGrade::S) { SPool.Add(Def.Id); }
-			else if (Def.Grade == ESkillGrade::A) { APool.Add(Def.Id); }
-		}
-		for (int32 i = SPool.Num() - 1; i > 0; --i) { Swap(SPool[i], SPool[Stream.RandRange(0, i)]); }
+		for (const FNeutralSkillDef* Def : Converted) { APool.Add(Def->Id); }
 		for (int32 i = APool.Num() - 1; i > 0; --i) { Swap(APool[i], APool[Stream.RandRange(0, i)]); }
 
-		int32 SNext = 0;
 		int32 ANext = 0;
-		auto TakeA = [&](TArray<FName>& Out)
-		{
-			if (ANext < APool.Num()) { Out.Add(APool[ANext++]); }
-		};
-		auto TakeS = [&](TArray<FName>& Out)
-		{
-			if (SNext < SPool.Num()) { Out.Add(SPool[SNext++]); return; }
-			TakeA(Out);
-			TakeA(Out);
-		};
-
 		Context.LandmarkRewards.Reset();
 		Context.LandmarkRewards.SetNum(Context.LandmarkDefIndices.Num());
 		for (int32 i = 0; i < Context.LandmarkDefIndices.Num(); ++i)
 		{
 			const FLandmarkDef& Def = Defs[Context.LandmarkDefIndices[i]];
-			TArray<FName>& Rewards = Context.LandmarkRewards[i];
-			if (Def.Reward == ELandmarkReward::DoubleS)
-			{
-				TakeS(Rewards);
-				TakeS(Rewards);
-			}
-			else
-			{
-				TakeS(Rewards);
-				TakeA(Rewards);
-				TakeA(Rewards);
-			}
-			if (Def.bExtraReward)
-			{
-				if (SNext < SPool.Num()) { TakeS(Rewards); }
-				else { TakeA(Rewards); TakeA(Rewards); }
-			}
+			const int32 Count = Def.bExtraReward ? 2 : 1;
+			for (int32 k = 0; k < Count && ANext < APool.Num(); ++k) { Context.LandmarkRewards[i].Add(APool[ANext++]); }
 		}
-
-		Context.TreasureSkills.Reset();
-		for (int32 i = SNext; i < SPool.Num(); ++i) { Context.TreasureSkills.Add(SPool[i]); }
-		for (int32 i = ANext; i < APool.Num(); ++i) { Context.TreasureSkills.Add(APool[i]); }
 	}
 }
 

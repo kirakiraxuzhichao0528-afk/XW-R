@@ -2,7 +2,7 @@
 # Verb 填指令动词的英文 Id（Commands.h ECommandVerb）
 Verb,Danger
 Attack,20
-Trial,20
+ExploreSite,20
 ExecuteFallen,10
 Sacrifice,10
 Preach,5

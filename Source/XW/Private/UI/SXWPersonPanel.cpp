@@ -462,14 +462,14 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			Out.Actions.Last().bPreach = true;
 		}
 	}
-	// 闯关（E-6c2）：脚下或周围一格的神迹每个一个「闯关：神迹名…」，亮灰取他一个人闯的检查（已通关、被别国拿走、这回合行动过……灰着写原因）；点了打开闯关弹窗
+	// 探索神迹（E-6c2，第一版落地 L5d 原闯关）：脚下或周围一格本国发现了的神迹每个一个「探索：神迹名…」，亮灰取他一个人去的检查；点了打开派队弹窗
 	{
 		TArray<FName> Landmarks;
 		XWTrialPanel::ListNear(World, Handle, Landmarks);
 		for (const FName& Id : Landmarks)
 		{
 			const FLandmarkDef* Def = XWLandmarks::Find(Id);
-			AddCheck(XWText::Fmt(TEXT("PersonPanel.TrialAt"), TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Id.ToString())), MakeCommand(ECommandVerb::Trial, Id));
+			AddCheck(XWText::Fmt(TEXT("PersonPanel.TrialAt"), TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Id.ToString())), MakeCommand(ECommandVerb::ExploreSite, Id));
 			Out.Actions.Last().bTrial = true;
 		}
 	}

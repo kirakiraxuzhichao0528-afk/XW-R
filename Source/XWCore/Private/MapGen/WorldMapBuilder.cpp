@@ -110,7 +110,6 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 	// --- 不属于地块属性的东西，单独带出去 ---
 	OutResult.StartPositions = Context.StartPositions;
 	OutResult.LandmarkTiles = Context.LandmarkTiles;
-	OutResult.TreasureSkills = Context.TreasureSkills;
 	OutResult.SemanticTags = Context.SemanticTags;
 	OutResult.ContinentIds = Context.HexContinentId;
 

@@ -30,11 +30,10 @@
 #include "World/SkillResearch.h"
 #include "World/SkillSlots.h"
 #include "World/TradeRoutes.h"
-#include "World/Treasure.h"
+#include "World/Exploration.h"
 #include "World/UnitActions.h"
 #include "World/Wonders.h"
 #include "World/LandmarkTypes.h"
-#include "World/LandmarkTrials.h"
 #include "World/Diplomacy.h"
 #include "Entity/SequenceTable.h"
 #include "World/Observation.h"
@@ -327,13 +326,12 @@ namespace
 	}
 
 
-	void Visit(FTreasureParams& P, FXWParamVisitor& V)
+	void Visit(FFallenLeafParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("SearchRadius"), P.SearchRadius);
 		V.Field(TEXT("ExploreTurnsNeeded"), P.ExploreTurnsNeeded);
-		V.Field(TEXT("GrottoFailDivinityLoss"), P.GrottoFailDivinityLoss);
-		V.Field(TEXT("BarrowWeight"), P.BarrowWeight);
-		V.Field(TEXT("BarrowGuardian"), P.BarrowGuardian);
+		V.Field(TEXT("ThresholdPerDifficulty"), P.ThresholdPerDifficulty);
+		V.Field(TEXT("DifficultyPerTiles"), P.DifficultyPerTiles);
 	}
 
 	void Visit(FWonderParams& P, FXWParamVisitor& V)
@@ -397,15 +395,41 @@ namespace
 		V.Field(TEXT("DefensePercentPerPoint"), P.DefensePercentPerPoint);
 		V.Field(TEXT("VisitRecoveryPerTurn"), P.VisitRecoveryPerTurn);
 		V.Field(TEXT("AdjacentDistrictProductionPercent"), P.AdjacentDistrictProductionPercent);
-		V.Field(TEXT("SerenityBonus"), P.SerenityBonus);
-		V.Field(TEXT("TradeRouteGold"), P.TradeRouteGold);
 	}
 
-	void Visit(FLandmarkTrialParams& P, FXWParamVisitor& V)
+	void Visit(FExplorationParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("ThresholdPerTier"), P.ThresholdPerTier);
-		V.Field(TEXT("CompanionBonus"), P.CompanionBonus);
-		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
+		V.Field(TEXT("ChapterTurns"), P.ChapterTurns);
+		V.Field(TEXT("DeadlinePerChapter"), P.DeadlinePerChapter);
+		V.Field(TEXT("MaxTeam"), P.MaxTeam);
+		V.Field(TEXT("DieSides"), P.DieSides);
+		V.Field(TEXT("AttributeDivisor"), P.AttributeDivisor);
+		V.Field(TEXT("DifficultyStep"), P.DifficultyStep);
+		V.Field(TEXT("ClueLine"), P.ClueLine);
+		V.Field(TEXT("BreakLine"), P.BreakLine);
+		V.Field(TEXT("BadDieMax"), P.BadDieMax);
+		V.Field(TEXT("BadDivinityPerDifficulty"), P.BadDivinityPerDifficulty);
+		V.Field(TEXT("DreadTerror"), P.DreadTerror);
+		V.Field(TEXT("KeyWaitTurns"), P.KeyWaitTurns);
+		V.Field(TEXT("FightTurnsMax"), P.FightTurnsMax);
+		V.Field(TEXT("SeeRadius"), P.SeeRadius);
+		V.Field(TEXT("DreamReveal"), P.DreamReveal);
+		V.Field(TEXT("VisionPerScale"), P.VisionPerScale);
+		V.Field(TEXT("LeafPerScale"), P.LeafPerScale);
+		V.Field(TEXT("VisionMinDistance"), P.VisionMinDistance);
+		V.Field(TEXT("LeafMinSpacing"), P.LeafMinSpacing);
+		V.Field(TEXT("LeafRegrowYears"), P.LeafRegrowYears);
+		V.Field(TEXT("LeafRegrowRadius"), P.LeafRegrowRadius);
+		V.Field(TEXT("VisionDivinityPerDifficulty"), P.VisionDivinityPerDifficulty);
+		V.Field(TEXT("VisionGazePerDifficulty"), P.VisionGazePerDifficulty);
+		V.Field(TEXT("BondAffection"), P.BondAffection);
+		V.Field(TEXT("BondTrust"), P.BondTrust);
+		V.Field(TEXT("BondFought"), P.BondFought);
+		V.Field(TEXT("DeathResentment"), P.DeathResentment);
+		V.Field(TEXT("CareAffection"), P.CareAffection);
+		V.Field(TEXT("FeudLine"), P.FeudLine);
+		V.Field(TEXT("FeudDanger"), P.FeudDanger);
+		V.Field(TEXT("EmbezzleScale"), P.EmbezzleScale);
 	}
 
 	void Visit(FChurchParams& P, FXWParamVisitor& V)
@@ -1144,7 +1168,7 @@ namespace
 			MakeEntry<FSerenityParams>(TEXT("Serenity")),
 			MakeEntry<FTradeParams>(TEXT("Trade")),
 			MakeEntry<FUnitActionParams>(TEXT("UnitAction")),
-			MakeEntry<FTreasureParams>(TEXT("Treasure")),
+			MakeEntry<FFallenLeafParams>(TEXT("FallenLeaf")),
 			MakeEntry<FWonderParams>(TEXT("Wonder")),
 			MakeEntry<FSkillResearchParams>(TEXT("SkillResearch")),
 			MakeEntry<FEquipmentParams>(TEXT("Equipment")),
@@ -1155,7 +1179,7 @@ namespace
 			MakeEntry<FPromotionParams>(TEXT("Promotion")),
 			MakeEntry<FObedienceParams>(TEXT("Obedience")),
 			MakeEntry<FLandmarkParams>(TEXT("Landmark")),
-			MakeEntry<FLandmarkTrialParams>(TEXT("LandmarkTrial")),
+			MakeEntry<FExplorationParams>(TEXT("Exploration")),
 			MakeEntry<FDiplomacyParams>(TEXT("Diplomacy")),
 			MakeEntry<FPersonMovementParams>(TEXT("PersonMovement")),
 			MakeEntry<FAIParams>(TEXT("AI")),
@@ -1343,7 +1367,7 @@ XW_DEFINE_PARAMS(FLoyaltyParams)
 XW_DEFINE_PARAMS(FSerenityParams)
 XW_DEFINE_PARAMS(FTradeParams)
 XW_DEFINE_PARAMS(FUnitActionParams)
-XW_DEFINE_PARAMS(FTreasureParams)
+XW_DEFINE_PARAMS(FFallenLeafParams)
 XW_DEFINE_PARAMS(FWonderParams)
 XW_DEFINE_PARAMS(FSkillResearchParams)
 XW_DEFINE_PARAMS(FEquipmentParams)
@@ -1354,7 +1378,7 @@ XW_DEFINE_PARAMS(FFaithParams)
 XW_DEFINE_PARAMS(FPromotionParams)
 XW_DEFINE_PARAMS(FObedienceParams)
 XW_DEFINE_PARAMS(FLandmarkParams)
-XW_DEFINE_PARAMS(FLandmarkTrialParams)
+XW_DEFINE_PARAMS(FExplorationParams)
 XW_DEFINE_PARAMS(FDiplomacyParams)
 XW_DEFINE_PARAMS(FPersonMovementParams)
 XW_DEFINE_PARAMS(FAIParams)

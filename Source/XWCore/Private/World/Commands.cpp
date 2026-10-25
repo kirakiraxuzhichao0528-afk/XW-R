@@ -49,7 +49,6 @@
 #include "World/Diplomacy.h"
 #include "World/Equipping.h"
 #include "World/Improving.h"
-#include "World/LandmarkTrials.h"
 #include "World/CityGrowth.h"
 #include "World/Governor.h"
 #include "World/Oracles.h"
@@ -57,7 +56,7 @@
 #include "World/Missionary.h"
 #include "World/Sequence.h"
 #include "World/SkillSlots.h"
-#include "World/Treasure.h"
+#include "World/Exploration.h"
 #include "World/UnitActions.h"
 #include "World/XWWorld.h"
 #include "World/Edicts.h"
@@ -130,7 +129,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Improve:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Improve"));
 	case ECommandVerb::TileAction:          return XWText::Ptr(TEXT("Enum.ECommandVerb.TileAction"));
 	case ECommandVerb::Explore:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Explore"));
-	case ECommandVerb::Trial:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Trial"));
+	case ECommandVerb::ExploreSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ExploreSite"));
 	case ECommandVerb::Specialist:          return XWText::Ptr(TEXT("Enum.ECommandVerb.Specialist"));
 	case ECommandVerb::Preach:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Preach"));
 	case ECommandVerb::StopPreach:          return XWText::Ptr(TEXT("Enum.ECommandVerb.StopPreach"));
@@ -200,6 +199,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::EnactPolicy:         return XWText::Ptr(TEXT("Enum.ECommandVerb.EnactPolicy"));
 	case ECommandVerb::RevokePolicy:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RevokePolicy"));
 	case ECommandVerb::NameHeir:            return XWText::Ptr(TEXT("Enum.ECommandVerb.NameHeir"));
+	case ECommandVerb::ExploreChoose:       return XWText::Ptr(TEXT("Enum.ECommandVerb.ExploreChoose"));
 	case ECommandVerb::ChooseOracle:        return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseOracle"));
 	case ECommandVerb::SetInnerVoice:       return XWText::Ptr(TEXT("Enum.ECommandVerb.SetInnerVoice"));
 	case ECommandVerb::YogPanel:            return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPanel"));
@@ -226,7 +226,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Improve: return TEXT("Improve");
 	case ECommandVerb::TileAction: return TEXT("TileAction");
 	case ECommandVerb::Explore: return TEXT("Explore");
-	case ECommandVerb::Trial: return TEXT("Trial");
+	case ECommandVerb::ExploreSite: return TEXT("ExploreSite");
 	case ECommandVerb::Specialist: return TEXT("Specialist");
 	case ECommandVerb::Preach: return TEXT("Preach");
 	case ECommandVerb::StopPreach: return TEXT("StopPreach");
@@ -296,6 +296,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::EnactPolicy: return TEXT("EnactPolicy");
 	case ECommandVerb::RevokePolicy: return TEXT("RevokePolicy");
 	case ECommandVerb::NameHeir: return TEXT("NameHeir");
+	case ECommandVerb::ExploreChoose: return TEXT("ExploreChoose");
 	case ECommandVerb::ChooseOracle: return TEXT("ChooseOracle");
 	case ECommandVerb::SetInnerVoice: return TEXT("SetInnerVoice");
 	case ECommandVerb::YogPanel: return TEXT("YogPanel");
@@ -413,8 +414,8 @@ namespace
 	const TCHAR* const FallenCodes[] = { TEXT("Ok"), TEXT("NoActor"), TEXT("NotOnMap"), TEXT("ActorDown"), TEXT("NoAttacksLeft"), TEXT("NoFallen"), TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotYourTurn") };
 	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict"), TEXT("TileReserved"), TEXT("NotEnoughGold"), TEXT("WrongDoctrine"), TEXT("BadPlacement"), TEXT("Busy"), TEXT("TileBeingWorked") };
 	const TCHAR* const UnitActionCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("NotUnlocked"), TEXT("WrongTileHere"), TEXT("NotInTerritory"), TEXT("NoMovementLeft"), TEXT("Busy"), TEXT("TileBeingWorked") };
-	const TCHAR* const ExploreCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring"), TEXT("GuardianAlive") };
-	const TCHAR* const TrialCodes[] = { TEXT("Ok"), TEXT("NoLandmark"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("NotNear"), TEXT("NoActionLeft"), TEXT("AlreadyCleared"), TEXT("ClaimedByOther") };
+	const TCHAR* const ExploreCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring") };
+	const TCHAR* const ExploreSiteCodes[] = { TEXT("Ok"), TEXT("NoSite"), TEXT("Unknown"), TEXT("Done"), TEXT("Busy"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("Unreachable") };
 	const TCHAR* const PreachCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed"), TEXT("DoctrineForbids") };
 	const TCHAR* const PromoteCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NoPathway"), TEXT("AtMaxRank"), TEXT("NotEnoughDivinity"), TEXT("NotEnoughReason"), TEXT("TrialNotPassed"), TEXT("QuotaFull"), TEXT("NeedsTrait"), TEXT("NoTraitAvailable"), TEXT("NotOpenYet"), TEXT("NoFaith"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind"), TEXT("PromotionFailed"), TEXT("WrongGodSkill"), TEXT("NotServed"), TEXT("NotGazed"), TEXT("GazerNotBelieved"), TEXT("GodSkillTaken"), TEXT("NoWonder") };
 	const TCHAR* const EquipCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("NotInOwnCity"), TEXT("NoItem"), TEXT("NotEquipment"), TEXT("NotInVault") };
@@ -435,8 +436,15 @@ namespace
 	const TCHAR* const AppointOfficeCodes[] = { TEXT("Ok"), TEXT("NoOffice"), TEXT("Locked"), TEXT("Full"), TEXT("BadPerson"), TEXT("NotInCapital") };
 	FCommandResult FromAppointOffice(EAppointOfficeResult R) { return FromEnum(R, AppointOfficeCodes, GetAppointOfficeResultName(R)); }
 	FCommandResult FromUnitAction(EUnitActionResult R) { return FromEnum(R, UnitActionCodes, GetUnitActionResultName(R)); }
-	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, XWTreasure::GetExploreResultName(R)); }
-	FCommandResult FromTrial(ELandmarkTrialResult R) { return FromEnum(R, TrialCodes, GetLandmarkTrialResultName(R)); }
+	FCommandResult FromExplore(EExploreResult R) { return FromEnum(R, ExploreCodes, GetExploreResultName(R)); }
+	FCommandResult FromExploreSite(EExploreSiteResult R) { return FromEnum(R, ExploreSiteCodes, GetExploreSiteResultName(R)); }
+
+	/** 探索指令指的那一处：Tile 上的探索点，或 Id 写的神迹（L5d） */
+	int32 ExploreSiteOf(const FXWWorld& World, const FXWCommand& C)
+	{
+		const FExploreSite* S = C.Tile != INDEX_NONE ? XWExploration::FindSiteAt(World, C.Tile) : XWExploration::FindWonderSite(World, C.Id);
+		return S ? S->Id : INDEX_NONE;
+	}
 	FCommandResult FromPreach(EPreachResult R) { return FromEnum(R, PreachCodes, GetPreachResultName(R)); }
 	FCommandResult FromPromote(EBreakthroughResult R) { return FromEnum(R, PromoteCodes, GetBreakthroughResultName(R)); }
 	FCommandResult FromEquip(EEquipResult R) { return FromEnum(R, EquipCodes, XWEquip::GetResultName(R)); }
@@ -856,13 +864,8 @@ namespace
 			if (!ParseUnitAction(C.Id, Action)) { return Fail(TEXT("UnknownAction"), XWText::Str(TEXT("Command.UnknownAction"))); }
 			return FromUnitAction(XWUnitAction::CanDo(A, Action, World));
 		}
-		case ECommandVerb::Explore:    return FromExplore(XWTreasure::CanStartExplore(World, A, C.Item));
-		case ECommandVerb::Trial:
-		{
-			TArray<FPersonHandle> Team = { A };
-			Team.Append(C.People);
-			return FromTrial(XWLandmarkTrials::CanAttempt(World, Team, C.Id));
-		}
+		case ECommandVerb::Explore:     return FromExplore(XWExploration::CanStartLeaf(World, A, C.Item));
+		case ECommandVerb::ExploreSite: return FromExploreSite(XWExploration::CanStart(World, ExploreSiteOf(World, C), A, C.People));
 		case ECommandVerb::Specialist:
 		{
 			const FDistrictHandle District = World.GetDistricts().GetDistrictAt(C.Tile);
@@ -964,6 +967,15 @@ namespace
 		case ECommandVerb::EnactPolicy: return FromPolicy(XWPolicies::CanEnact(World, CivOf(World, C), C.Id));
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
+		case ECommandVerb::ExploreChoose:   // 只能定本国那一队、正在等人选的那一章（撤回随时可以）
+		{
+			const FExploreSite* S = XWExploration::FindSite(World, FMath::RoundToInt(C.Amount));
+			const FErrand* E = S ? XWErrands::Find(World, S->Errand) : nullptr;
+			const FPerson* L = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
+			if (!L || L->Civilization != CivOf(World, C)) { return Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun"))); }
+			if (C.Id != TEXT("Withdraw") && !S->bAwaitPlayer && S->Memorial == INDEX_NONE) { return Fail(TEXT("NotWaiting"), XWText::Str(TEXT("Command.ExploreNotWaiting"))); }
+			return Ok();
+		}
 		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::CheckChoice(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
 		case ECommandVerb::GoTo:
 		{
@@ -1105,12 +1117,13 @@ namespace
 			ParseUnitAction(C.Id, Action);
 			return FromUnitAction(XWUnitAction::Perform(A, Action, World).Result);
 		}
-		case ECommandVerb::Explore:    return FromExplore(XWTreasure::StartExplore(World, A, C.Item));
-		case ECommandVerb::Trial:
+		case ECommandVerb::Explore:     return FromExplore(XWExploration::StartLeaf(World, A, C.Item));
+		case ECommandVerb::ExploreSite:
 		{
-			TArray<FPersonHandle> Team = { A };
-			Team.Append(C.People);
-			return FromTrial(XWLandmarkTrials::Attempt(World, Team, C.Id).Result);
+			const int32 Site = ExploreSiteOf(World, C);
+			const FCommandResult R = FromExploreSite(XWExploration::CanStart(World, Site, A, C.People));
+			if (!R.bOk) { return R; }
+			return XWExploration::Start(World, Site, A, C.People, FNetNode::Of(A)) != INDEX_NONE ? Ok() : Fail(TEXT("CannotStart"), XWText::Str(TEXT("Command.ExploreCannotStart")));
 		}
 		case ECommandVerb::Specialist:
 		{
@@ -1234,6 +1247,11 @@ namespace
 			return FromPolicy(XWPolicies::Enact(World, CivOf(World, C), C.Id, C.Issuer == World.GetProtagonist() && (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario)));
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
+		case ECommandVerb::ExploreChoose:
+		{
+			FString Why;
+			return XWExploration::Choose(World, FMath::RoundToInt(C.Amount), C.Id, &Why) ? Ok() : Fail(*Why, XWText::Str(TEXT("Command.ExploreNoSuchChoice")));
+		}
 		case ECommandVerb::SetDirection:
 		{
 			const FCommandResult R = FromPolicy(XWPolicies::CanSetDirections(World, CivOf(World, C), C.Ids));
@@ -1431,7 +1449,17 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 		const FPersonHandle Actor = Command.Actor.IsSet() ? Command.Actor : Command.Issuer;
 		const FEdictDef* EdictDef = Command.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(Command.Id) : nullptr;
 		const FPersonHandle Harmed = EdictDef && EdictDef->bHarms ? Command.Target : FPersonHandle();   // 对对象是坏事的敕令：承办人在乎那个人就更不肯（L3d-4）
-		const FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, EdictDef ? XWEdicts::GetDanger(Command.Id) : -1.0f, Harmed);   // 敕令的危险度读敕令表（L3b）
+		// 不肯同队（第一版落地 L5d）：派去探索的队里有互相仇恨、情敌的两人，危险度加一截；本来肯去、只因为这个才不肯的，理由写「不和他一起去」
+		const bool bExplore = Command.Verb == ECommandVerb::ExploreSite || (EdictDef && EdictDef->Id == TEXT("Explore"));
+		const float Feud = bExplore ? XWExploration::GetFeudDanger(World, Actor, Command.People) : 0.0f;
+		const float BaseDanger = EdictDef ? XWEdicts::GetDanger(Command.Id) : XWObedience::GetDanger(Command.Verb);
+		FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, EdictDef || Feud > 0.0f ? FMath::Max(0.0f, BaseDanger) + Feud : -1.0f, Harmed);   // 敕令的危险度读敕令表（L3b）
+		if (Feud > 0.0f && Verdict.Answer != EObedience::Obey && XWObedience::Judge(World, Actor, Command.Verb, FMath::Max(0.0f, BaseDanger), Harmed).Answer == EObedience::Obey)
+		{
+			Verdict.Reason = TEXT("Feud");
+			const FPerson* Who = World.GetEntities().FindPerson(Actor);
+			Verdict.Text = XWText::Fmt(Verdict.Answer == EObedience::Refuse ? TEXT("Obedience.Refuse") : TEXT("Obedience.Delay"), TEXT("Name"), FText::FromString(Who ? Who->Name : FString()), TEXT("Reason"), XWText::Get(TEXT("Obedience.Reason.Feud")));
+		}
 		TArray<FBargainTerm> Terms;
 		FString BargainText;
 		if (Verdict.Answer == EObedience::Bargain && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))   // 讨价还价（1e-3b）：开条件，等「答复条件」

@@ -68,10 +68,13 @@ void GetDrawCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FDi
 	TArray<FCivilizationHandle> AllCivs;
 	World.GetEntities().GetAllCivilizations(AllCivs);
 
+	TSet<FName> WonderSkills;   // 建图时分给神迹的只能探神迹拿到，研究抽不到（第一版落地 L5d）
+	for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks) { WonderSkills.Append(Inst.RewardSkills); }
+
 	for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())
 	{
 		if (!Def.IsConverted() || !bGrade[(int32)Def.Grade]) { continue; }
-		if (HasBlueprint(*Civ, Def.Id)) { continue; }
+		if (HasBlueprint(*Civ, Def.Id) || WonderSkills.Contains(Def.Id)) { continue; }
 
 		if ((int32)Def.Grade >= (int32)UniqueFrom)
 		{

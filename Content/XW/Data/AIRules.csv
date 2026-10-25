@@ -67,15 +67,15 @@ Threshold,SpecialistMinNetGain,0.5,城里的人：专家产出比他的机会（
 Threshold,GuardPostValue,6,城里的人：城受威胁（步行 5 步内有交战国的人）时，城墙守卫岗位当作值这么多来派人（建筑岗位，3d-4）
 Threshold,HermitPostValue,3,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）
 Threshold,SmithPostValue,8,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；方案给 5，实测一格草原耕地值 6，派不出人，改 8）
-Threshold,MaxExplorers,2,普通人：每个文明同时最多几个人在外面探查藏宝点
-Threshold,ExploreMaxDistance,15,普通人：藏宝点离派出城最多几格
+Threshold,MaxExplorers,2,普通人：每个文明同时最多几个人在外面探查落叶之地
+Threshold,ExploreMaxDistance,15,普通人：落叶之地离派出城最多几格
 Threshold,TreasureMapStockCap,10,城主：本文明手里没探的图 + 正在做的「秘藏神启」项目到这么多就不再挂这个项目
-Threshold,HillExploreMinDivinity,10,普通人：丘陵上的藏宝点（可能是浅窟，没过掉 10 神性）不派神性不超过这个数的人
+Threshold,HillExploreMinDivinity,10,普通人：没过要掉神性的落叶之地（雪原冰隙、崖巢落叶）不派神性不超过这个数的人
 Threshold,MaxPreachers,1,普通人：每个文明同时最多几个人在外面传教
 Threshold,PreachMaxDistance,15,普通人：目标城离派出城（换城时离传教的人）最多几格
-Threshold,MaxTrialTeams,1,普通人：每个文明同时最多几队在外面闯神迹
-Threshold,TrialMaxDistance,15,普通人：神迹离派出城最多几格
-Threshold,TrialMinSuccessRate,0.5,普通人：这一关预计成功率（按派出的队伍算）到这么多才派
+Threshold,MaxTrialTeams,1,普通人：每个文明同时最多几队在外面探索神迹（在探的差事也算）
+Threshold,TrialMaxDistance,15,普通人：要探索的神迹离派出城最多几格
+Threshold,TrialMinSuccessRate,0.5,普通人：这一章拿到线索的估计几率（按派出的队伍算）到这么多才派
 Threshold,TrialMaxLossStreak,3,普通人：连续没过几次就整队回城
 Threshold,EquipmentStockCap,10,城主：首都库里没人穿的装备到这么多件就不打造
 Threshold,ExpeditionSizeTier1,2,普通人：打一档敌人（一档怪、凡人）要几个本国人；一群敌人按每个的档加总（见「敌群范围」）；外派的人遇敌时附近本国人够数就不撤（f1），出征队按它配人（f4）

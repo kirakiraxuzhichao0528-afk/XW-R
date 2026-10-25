@@ -59,8 +59,8 @@ enum class ECommandVerb : uint8
 	RescueFallen,    // 救助：Target
 	Improve,         // 建改良：Id（改良种类，脚下这一格）
 	TileAction,      // 地块动作：Id（砍伐森林 / 收获…）
-	Explore,         // 探查藏宝点：Item（秘藏神启）
-	Trial,           // 神迹闯关：Id（神迹）· People（同伴）
+	Explore,         // 探查落叶之地：Item（秘藏神启）（第一版落地 L5d：挖宝并进落叶之地）
+	ExploreSite,     // 探索：Tile（探索点；神迹可以写 Id = 神迹）· People（同伴）；开一桩「探索」差事，全队走过去（L5d，原神迹闯关）
 	Specialist,      // 当专家：City · Tile（区域所在格）
 	Preach,          // 传教：City
 	StopPreach,      // 中止传教
@@ -134,6 +134,7 @@ enum class ECommandVerb : uint8
 	EnactPolicy,     // 立国策：Id（`Policies.csv`）；规则兜底、大模型当场立，主角下的分阶段推（文明的指令，王下；L3d-2）
 	RevokePolicy,    // 撤国策：Id（立满最短年限；在推的就是不推了）（文明的指令，王下；L3d-2）
 	NameHeir,        // 立储：Target（本国成年人；一国一位）（文明的指令，王下；派系联名上书的要求，L3d-5）
+	ExploreChoose,   // 探索这一章选哪一项：Amount（探索点 Id）· Id（选择；Withdraw = 撤回）（文明的指令；主角在队里亲自选、关键处朱批照办，第一版落地 L5d）
 	ChooseOracle,    // 领受神谕：Slot（摆着的三条里第几条，从 0 数；−1 = 支线都不接，主线不能不接）（文明的指令，王下；第一版落地 L5b）
 	SetInnerVoice,   // 心声开关：bFlag（true = 开）；免费，只有主角下（文明的指令；第一版落地 L5f，走指令层是为了进指令日志、重放一致）
 	YogPanel,        // 看面板：Target（这一回合他的面板全开，不受情报层限制）（犹格·索托斯的能力，只有主角下；L5f）

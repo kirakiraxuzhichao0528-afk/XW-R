@@ -42,7 +42,6 @@ void FMapGenContext::Initialize(const FMapGenParams& InParams)
 	LandmarkDefIndices.Reset();
 	LandmarkShapes.Reset();
 	LandmarkRewards.Reset();
-	TreasureSkills.Reset();
 	StartPositions.Reset();
 	HexStartScore.Reset();
 	SemanticTags.Reset();

@@ -18,16 +18,12 @@ flowchart LR
   BASE_Tastes["爱好与需求<br/>BASE.Tastes"]
   LAND_Family["家族<br/>LAND.Family"]
   LAND_Loyalty["倒戈<br/>LAND.Loyalty"]
-  BASE_Experience --> BASE_Bonds
-  BASE_Bonds -.-> X_STORY
-  BASE_Experience -.-> X_STORY
   BASE_Network -.-> X_COURT
   BASE_Network -.-> X_GODS
   BASE_Network -.-> X_GODS
   BASE_Stances -.-> X_GODS
   X_COURT(("COURT"))
   X_GODS(("GODS"))
-  X_STORY(("STORY"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3

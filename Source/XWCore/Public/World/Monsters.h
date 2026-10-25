@@ -21,7 +21,7 @@ class FXWWorld;
  */
 
 /** 出没地形（d4-d 刷巢穴时用） */
-enum class EMonsterHabitat : uint8 { Woods = 0, Plains, Hills, Anywhere, Barrow, Num };   // 林沼 · 原野 · 丘陵 · 各处
+enum class EMonsterHabitat : uint8 { Woods = 0, Plains, Hills, Anywhere, Guardian, Num };   // 林沼 · 原野 · 丘陵 · 各处 · 守卫（只在探索点旁刷，L5d 取代古冢）
 
 XWCORE_API const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat);
 XWCORE_API const TCHAR* GetMonsterHabitatId(EMonsterHabitat Habitat);   // 英文 Id（日语版 T-1a）
@@ -32,7 +32,7 @@ struct FMonsterDef
 	FName Id;
 	FString Name;
 
-	/** 档 1~3 */
+	/** 档 1~4（4 档是主教级的对手，只当探索点的守卫，L5d） */
 	int32 Tier = 1;
 
 	/** 攻击距离（格） */
@@ -88,7 +88,7 @@ struct FMonsterParams
 	int32 ScoutWanderRadius;
 	/** 「附近有马」= 几格内有马资源（原野巢） */
 	int32 HorseRadius;
-	// 刷怪掷档的权重 4d-3 起在时代表（MonsterTierWeights）
+	// 巢穴刷怪掷档的权重第一版落地 L5d 起按这局过了多少年（`NestTiers.csv`；原在时代表 MonsterTierWeights）
 	/** 巢母的物种 Id */
 	FName MotherSpecies;
 };
@@ -206,6 +206,16 @@ namespace XWMonsters
 	/** 每回合（结算里）：清掉死了的成员、开局 / 定期刷巢穴、补斥候、袭击中的巢穴按间隔放怪 */
 	XWCORE_API void TickNests(FXWWorld& World);
 
+	/** 别的系统登记「这只怪不走动、只打射程内」（探索点的守卫，第一版落地 L5d）：怪物不回头调它们 */
+	using FStationaryCheck = bool (*)(const FXWWorld& World, FPersonHandle Monster);
+	XWCORE_API void AddStationaryCheck(FStationaryCheck Check);
+
 	/** 处理挨打时记下的死亡（已经不空血的跳过）；再扫一遍没记下却已经打空的怪物（没有击杀者，不掉）。@return 死了几只 */
 	XWCORE_API int32 ResolveDeaths(FXWWorld& World);
 }
+
+/** 在 .cpp 里用：`static FXWMonsterStationaryRegistrar GReg(&Check);` */
+struct XWCORE_API FXWMonsterStationaryRegistrar
+{
+	explicit FXWMonsterStationaryRegistrar(XWMonsters::FStationaryCheck Check) { XWMonsters::AddStationaryCheck(Check); }
+};

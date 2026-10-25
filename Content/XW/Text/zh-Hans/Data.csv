@@ -308,7 +308,6 @@ Monsters.Monster.BoneOwl.Name,啸骨枭
 Monsters.Monster.MossBear.Name,苔甲熊
 Monsters.Monster.RootPython.Name,缠根蟒
 Monsters.Monster.BroodMother.Name,巢母
-Monsters.Monster.BarrowWarden.Name,守墓者
 
 # RegimeMethods.csv（圣训，5c 由万神殿信条改来，5e 由「神的特色教义」改名）
 Policies.Policy.Elders.Pilgrimage.Name,循着神迹朝圣
@@ -320,7 +319,7 @@ Policies.Policy.Elders.Rites.Description,献祭仪式的回报 +25%，首都 +1 
 Policies.Policy.Abdication.Siege.Name,破城为先
 Policies.Policy.Abdication.Siege.Description,本国人打守城的人伤害 +15%；文明更看重生产力、英灵场与装备，更常派出征队
 Policies.Policy.Abdication.Hunt.Name,讨魔护境
-Policies.Policy.Abdication.Hunt.Description,本国人打怪物伤害 +25%，神迹闯关的奖励 +25%；文明更常派出征队清理魔物、派队去闯神迹
+Policies.Policy.Abdication.Hunt.Description,本国人打怪物伤害 +25%，探索的奖励多抽 25%；文明更常派出征队清理魔物、派队去探索神迹
 Policies.Policy.Abdication.Wonders.Name,举国筑奇观
 Policies.Policy.Abdication.Wonders.Description,建构筑神迹的生产 +15%；文明更想建构筑神迹、更看重生产力
 Policies.Policy.Classical.Civilize.Name,教化远人
@@ -390,9 +389,9 @@ Experiences.Executioner.Name,处决过人
 Experiences.Battled.Name,打过仗
 Experiences.Promoted.Name,晋升过
 Experiences.Preached.Name,传教成功过
-Experiences.Treasure.Name,挖到过宝
-Experiences.TrialCleared.Name,通关过神迹
-Experiences.TrialFailed.Name,闯神迹失败过
+Experiences.Treasure.Name,在落叶之地拾到过东西
+Experiences.TrialCleared.Name,带队探完过一处
+Experiences.TrialFailed.Name,探索时一章没有进展过
 Experiences.FoundedCity.Name,建过城
 Experiences.Deported.Name,被驱逐过
 Experiences.LostHome.Name,失去过家园
@@ -986,7 +985,7 @@ ModifierEffects.Attr.Agility.Name,敏捷加值
 ModifierEffects.AdjacencyPct.Name,区域相邻加成
 ModifierEffects.WonderProductionPct.Name,构筑神迹的生产
 ModifierEffects.OracleRewardPct.Name,神谕的奖励（每 +100% 多抽一次）
-ModifierEffects.TrialRewardPct.Name,神迹闯关的奖励
+ModifierEffects.TrialRewardPct.Name,探索的奖励
 ModifierEffects.OfficeEffectPct.Name,二、三级职位给的加成
 ModifierEffects.PolicySlots.Name,国策槽
 ModifierEffects.SchemeSlots.Name,谋划数

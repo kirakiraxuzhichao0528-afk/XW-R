@@ -121,11 +121,9 @@ const TCHAR* GetLandmarkEffectName(ELandmarkEffect Effect)
 	case ELandmarkEffect::FullHealAdjacent:           return XWText::Ptr(TEXT("Enum.ELandmarkEffect.FullHealAdjacent"));
 	case ELandmarkEffect::HealAnywhereOnVisit:        return XWText::Ptr(TEXT("Enum.ELandmarkEffect.HealAnywhereOnVisit"));
 	case ELandmarkEffect::AdjacentDistrictProduction: return XWText::Ptr(TEXT("Enum.ELandmarkEffect.AdjacentDistrictProduction"));
-	case ELandmarkEffect::Serenity:                   return XWText::Ptr(TEXT("Enum.ELandmarkEffect.Serenity"));
 	case ELandmarkEffect::CampusAdjacency:            return XWText::Ptr(TEXT("Enum.ELandmarkEffect.CampusAdjacency"));
 	case ELandmarkEffect::TheaterAdjacency:           return XWText::Ptr(TEXT("Enum.ELandmarkEffect.TheaterAdjacency"));
 	case ELandmarkEffect::CommercialAdjacency:        return XWText::Ptr(TEXT("Enum.ELandmarkEffect.CommercialAdjacency"));
-	case ELandmarkEffect::TradeRouteGold:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.TradeRouteGold"));
 	case ELandmarkEffect::DoubleAdjacentTerrain:      return XWText::Ptr(TEXT("Enum.ELandmarkEffect.DoubleAdjacentTerrain"));
 	case ELandmarkEffect::AtomicEraBonus:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.AtomicEraBonus"));
 	case ELandmarkEffect::NoImprovements:             return XWText::Ptr(TEXT("Enum.ELandmarkEffect.NoImprovements"));
@@ -149,11 +147,9 @@ const TCHAR* GetLandmarkEffectId(ELandmarkEffect Value)
 	case ELandmarkEffect::FullHealAdjacent: return TEXT("FullHealAdjacent");
 	case ELandmarkEffect::HealAnywhereOnVisit: return TEXT("HealAnywhereOnVisit");
 	case ELandmarkEffect::AdjacentDistrictProduction: return TEXT("AdjacentDistrictProduction");
-	case ELandmarkEffect::Serenity: return TEXT("Serenity");
 	case ELandmarkEffect::CampusAdjacency: return TEXT("CampusAdjacency");
 	case ELandmarkEffect::TheaterAdjacency: return TEXT("TheaterAdjacency");
 	case ELandmarkEffect::CommercialAdjacency: return TEXT("CommercialAdjacency");
-	case ELandmarkEffect::TradeRouteGold: return TEXT("TradeRouteGold");
 	case ELandmarkEffect::DoubleAdjacentTerrain: return TEXT("DoubleAdjacentTerrain");
 	case ELandmarkEffect::AtomicEraBonus: return TEXT("AtomicEraBonus");
 	case ELandmarkEffect::NoImprovements: return TEXT("NoImprovements");
@@ -219,6 +215,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GLandmarkTable(TEXT("NaturalWonders"), [](TArray<FString>& OutErrors) { LoadLandmarks(OutErrors); });
+
 	FXWTextRefreshRegistrar GLandmarkText([]() { for (FLandmarkDef& D : LandmarkStorage()) { D.DisplayName = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("Name")); D.EffectText = XWData::Text(TEXT("NaturalWonders"), D.Id.ToString(), TEXT("EffectText")); } });   // 切语言时重填显示文字（日语版 T-7）
 }
 
@@ -278,15 +275,6 @@ bool IsNextTo(const FWorldMap& Map, const FHexGrid& Grid, int32 Tile, ELandmarkE
 	for (int32 N : Neighbors)
 	{
 		if (const FLandmarkDef* Def = FindAt(Map, N); Def && Def->HasEffect(Effect)) { return true; }
-	}
-	return false;
-}
-
-bool AnyTileHas(const FWorldMap& Map, const TArray<int32>& Tiles, ELandmarkEffect Effect)
-{
-	for (int32 T : Tiles)
-	{
-		if (const FLandmarkDef* Def = FindAt(Map, T); Def && Def->HasEffect(Effect)) { return true; }
 	}
 	return false;
 }
