@@ -32,7 +32,14 @@ int32 AscendToElder(FGodHandle GodHandle, FXWWorld& World)
 
 	God->State = EGodState::Elder;
 
-	// 旧日晋升古神不进编年史（2026-10-06 编年史重构 C1，用户定：不要）
+	{
+		FChronicleEntry Entry;   // 旧日变古神进编年史（第一版落地 L8a，编年史 5g 重定；原 C1 定的「不要」作废）
+		Entry.Kind = EChronicleKind::ElderAscended;
+		Entry.God = GodHandle;
+		XWChronicle::Note(World, MoveTemp(Entry));
+		God = World.GetGods().Find(GodHandle);   // 记编年史会转世界事件，听的人可能动神表：重新取
+		if (!God) { return 0; }
+	}
 
 	// ⚠️⚠️ 这里原本把 `Presence` 推到 `Walking` 并造出化身 ——
 	//    ⭐ 2026-09-19 用户定「神没有化身了」，整段删除。

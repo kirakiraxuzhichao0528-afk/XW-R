@@ -1,6 +1,6 @@
 {
   "_说明": [
-    "开场（玩家介入 A-3d，草稿，用户改定）：新开一局进地图之前播，读档不播（剧情都是唯一的，一局只播一次）。最后一页问开不开新手指引；点「跳过」时指引保持开。",
+    "开场（玩家介入 A-3d，草稿，用户改定）：新开一局进地图之前播，读档不播（剧情都是唯一的，一局只播一次）。最后一页问开不开新手指引；点「跳过」时指引保持开。第一版落地 L8a 起第 4、5 页改成「犹格析出特质成了主角」，序幕后半「第一次听见人心」是世界剧情 Prologue.FirstHeart（第一个人出生时演，选择记成主角的标签 Lean.*）。",
     "格式见 docs/基地/1-规格/12-外壳与呈现.md「剧情表」。改完在控制台敲 XW.Text.Reload；XW.Story.Play Opening 可以随时再看一遍。"
   ],
   "Version": 1,
@@ -10,8 +10,8 @@
         {"Text": "在一切之前，阿撒托斯沉入了梦。宇宙就是祂的梦。祂若醒来，万物便随梦一同归于虚无。"},
         {"Text": "神明的每一次活动，都会在沉睡者耳边留下响动。响动越积越多，祂终会醒来。外神循着本能向地球聚拢，如今，地球上空展开了屏障，外神暂时无法降临大地。"},
         {"Speaker": "Yog", "Text": "我是犹格·索托斯。我曾亲手打碎过许多外神，每一次都让响动更响。所以我不再出手。我把理性分给了亚当，由他去孕育人类。"},
-        {"Speaker": "Yog", "Text": "你是我分出的第二位准神，亚当是你的哥哥。你体内装着我的一部分：有准神的位格，却没有力量。你能看见、能知道、能开门。你是我的代行者。"},
-        {"Speaker": "Yog", "Text": "人类就要醒来了。在他们醒来之前，去选一块土地，建起你的城。", "Options": [{"Text": "开启新手指引", "Action": "TutorialOn"}, {"Text": "不用了", "Action": "TutorialOff"}]}
+        {"Text": "犹格的一缕特质从门缝里滴落，落在泥土上，慢慢凝成了一个人形。那就是你：有准神的位格，却没有力量；你能看见、能知道、能开门。亚当是你的哥哥。"},
+        {"Speaker": "Yog", "Text": "你是我的代行者。人类就要醒来了，他们的心会吵得你睡不着。在那之前，去选一块土地，建起你的城。", "Options": [{"Text": "开启新手指引", "Action": "TutorialOn"}, {"Text": "不用了", "Action": "TutorialOff"}]}
       ] },
     { "Id": "Advisor.PickCapital", "Kind": "Advisor", "Trigger": "Manual", "Tutorial": true, "Pages": [
         {"Speaker": "Yog", "Text": "选一块土地。人类醒来之前，你的城要立起来。颜色越绿，土地越好；标了数字的几处，是我替你看中的。"}
@@ -22,6 +22,26 @@
       ] },
     { "Id": "Adam.NewEra", "Kind": "Dialog", "Trigger": "Manual", "Pages": [
         {"Speaker": "Adam", "Text": "（占位）弟弟，世界又往前走了一步。我还能再分出一点理性，替你孕育一个人——什么时候要，叫我。"}
+      ] },
+    { "Id": "Prologue.FirstHeart", "Kind": "Dialog", "Layer": "Main", "Trigger": "Born", "Summary": "主角第一次听见了人心：{Child.Name}",
+      "_Source": "序幕后半（犹格开局卡「开局与引导」）；改写自《庄子·应帝王》混沌开窍",
+      "Roles": [
+        {"Name": "Child", "From": "Trigger", "Condition": "Child.Civ == YogCiv"},
+        {"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}
+      ],
+      "Pages": [
+        {"Text": "{Child.Name}睁开眼睛的那一刻，你的耳朵里第一次响起了别的声音。不是风，不是水，是一颗心在跳，在怕，在想要什么。"},
+        {"Text": "南海之帝倏，北海之帝忽，为混沌凿了七窍，混沌就死了。你没有七窍，可这一颗心的声音还是凿开了你。你听见它在问：我是谁？这是哪里？你是谁？",
+         "Options": [
+          {"Text": "凑近些，想听清它到底在想什么", "Effects": ["Hero.SetTag Lean.Curious"]},
+          {"Text": "它怕得发抖，你想让它别怕", "Effects": ["Hero.SetTag Lean.Pity"]},
+          {"Text": "不过是一团会跳的肉，你把声音推远", "Effects": ["Hero.SetTag Lean.Cold"]}
+         ]},
+        {"Text": "{Child.Name}还在等一个回答。",
+         "Options": [
+          {"Text": "回答它：「我是给你开门的人。」", "Effects": ["Hero.SetTag FirstWord.Answered", "Child.AddRelation Trust Protagonist +10"]},
+          {"Text": "什么也不说", "Effects": ["Hero.SetTag FirstWord.Silent"]}
+         ]}
       ] }
   ]
 }

@@ -2904,6 +2904,33 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	/** 讲故事者现在的张力、目标、要加压还是放松（第一版落地 L8a） */
+	void StoryTeller(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		TArray<FString> Lines;
+		XWStoryEngine::DescribeTeller(World, XWYogStart::FindYogCivilization(World), Lines);
+		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
+	}
+
+	/** 本朝史（L8a）：主角死了打印拼好的；还活着时按「现在死了」拼一份看 */
+	void StoryHistory(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode) { return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		TArray<FString> Paragraphs = World.StoryState.ReignHistory;
+		if (Paragraphs.Num() == 0)
+		{
+			XWStoryEngine::BuildReignHistory(World, World.GetProtagonist(), Args.Num() > 0 ? FName(*Args[0]) : FName(TEXT("Other")), Paragraphs);
+			XW_DEV_LOG(TEXT("(the protagonist is alive: as if dying now)"));
+		}
+		else { XW_DEV_LOG(TEXT("Ending: %s"), *World.StoryState.EndingCause.ToString()); }
+		for (const FString& P : Paragraphs) { XW_DEV_LOG(TEXT("%s"), *P); }
+	}
+
 	// --- 开局（玩家介入 A-4a）：选首都、亚当孕育第一人的界面做好之前先用这几条 ---
 
 	void YogSites(const TArray<FString>& Args)
@@ -3911,6 +3938,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevStoryTutorial, "XW.Story.Tutorial", "Shows / sets this game's tutorial switch (tutorial stories play only when on). Usage: XW.Story.Tutorial [0 | 1]", StoryTutorial)
 	XW_DEV_COMMAND(GXWDevStoryLog, "XW.Story.Log", "Lists recent story fragments: turn, Id, civ, roles, choice, summary. Usage: XW.Story.Log [count=20]", StoryLog)
 	XW_DEV_COMMAND(GXWDevStoryFire, "XW.Story.Fire", "Fires a world trigger and resolves it at once (for story writing). Usage: XW.Story.Fire <trigger> [subject] [other]", StoryFire)
+	XW_DEV_COMMAND(GXWDevStoryTeller, "XW.Story.Teller", "Shows the storyteller of Yog's civilization: tension now, target, pressure or relief (L8a). Usage: XW.Story.Teller", StoryTeller)
+	XW_DEV_COMMAND(GXWDevStoryHistory, "XW.Story.History", "Prints the reign history (as if the protagonist died now when alive; L8a). Usage: XW.Story.History [cause]", StoryHistory)
 	XW_DEV_COMMAND(GXWDevLogOpen, "XW.Log.Toggle", "Opens / closes the log panel (same as L), optionally on a page. Usage: XW.Log.Toggle [0 notices | 1 chronicle | 2 stories]", LogOpen)
 	XW_DEV_COMMAND(GXWDevStoryChoose, "XW.Story.Choose", "Clicks option n of the playing story (from 0; -1 = continue). Usage: XW.Story.Choose <n> [Advisor]", StoryChoose)
 	XW_DEV_COMMAND(GXWDevNoticeClose, "XW.Notice.Close", "Closes all queued notices. Usage: XW.Notice.Close", NoticeClose)

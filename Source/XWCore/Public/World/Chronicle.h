@@ -75,6 +75,17 @@ enum class EChronicleKind : uint8
 	Defrocked,         // 主教以上改信，掉回司祭（3c-2c）：Person、God = 原受封的神、对方名 = 神名、Count = 原序列
 	CityHeld,          // 守住了城（补完 C3c）：City、Civ = 守方、OtherCiv = 攻方（怪物空着）；Count 1 = 攻方是文明、0 = 怪物或没文明的人
 	Disaster,          // 天灾（第一版落地 L7c）：City、Civ = 城的主人、Tile；Count 0 洪水 · 1 旱灾 · 2 轻疫 · 3 重疫，Amount = 估的赈济金
+	// 第一版落地 L8a（补完 D1，编年史 5g）：人的大事。结婚、离婚、结义、出生只记重要人物（王、城主、信徒及以上）
+	Married,           // 结婚：Person、Civ = 他的文明、对方名 = 配偶；Count 1 = 赐婚
+	Divorced,          // 离婚：Person、Civ、对方名 = 前配偶
+	SwornOath,         // 结义：Person、Civ、对方名 = 结义的人
+	Born,              // 重要人物的孩子出生：Person = 孩子、Civ、对方名 = 父或母（重要的那一位）
+	Favorite,          // 得宠（敕令「宠信」）：Person、Civ
+	Scandal,           // 丑闻揭发（敕令「丑闻」揭发）：Person、Civ
+	Chosen,            // 神选：Person、God、Civ = 他的文明、对方名 = 神名
+	Offered,           // 献人（被献给神）：Person、Civ、对方名 = 主持的人
+	ElderAscended,     // 旧日变古神：God、主角名 = 神名
+	Cherished,         // 被很多人在乎的人死了：Person、Civ、Count = 在乎他的人数、对方名 = 凶手
 
 	Num
 };
@@ -193,6 +204,9 @@ namespace XWChronicle
 	 * （建城不转：它已经有自己的「建城」事件）
 	 */
 	XWCORE_API void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents = true);
+
+	/** 重要人物：王、城主、信徒及以上（死了记「重要人物去世」；结婚、离婚、结义、孩子出生只记重要人物的，L8a） */
+	XWCORE_API bool IsNotable(const FXWWorld& World, FPersonHandle Handle);
 
 	/** 一类记录的属性（`ChronicleKinds.csv`，C1） */
 	struct FKindInfo

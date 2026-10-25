@@ -3,12 +3,23 @@
 #include "Story/StoryEngine.h"
 
 #include "Core/XWData.h"
+#include "Core/XWParams.h"
 #include "Entity/CityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/SequenceTable.h"
 #include "World/AppeasementKinds.h"
 #include "World/AppeasementRoll.h"
+#include "World/Bonds.h"
+#include "World/Era.h"
 #include "World/Experience.h"
+#include "World/Exploration.h"
 #include "World/Items.h"
+#include "World/Network.h"
+#include "World/Oracles.h"
+#include "World/Relations.h"
 #include "World/ResourceTypes.h"
+#include "World/YogAbilities.h"
+#include "World/YogStart.h"
 #include "Story/StoryTable.h"
 #include "World/Chronicle.h"
 #include "World/Diplomacy.h"
@@ -42,7 +53,7 @@ FArchive& operator<<(FArchive& Ar, FStoryState& State)
 	int32 Seed = State.Stream.GetCurrentSeed();
 	Ar << Seed;
 	if (Ar.IsLoading()) { State.Stream.Initialize(Seed); }
-	Ar << State.Records << State.Pending << State.Scheduled << State.Acquaintances;
+	Ar << State.Records << State.Pending << State.Scheduled << State.Tags << State.ReignHistory << State.EndingCause;   // L8a：删「认识」的记录（改听世界事件 CivMet），加标签、本朝史
 	if (Ar.IsLoading()) { State.RebuildIndex(); }
 	return Ar;
 }
@@ -52,7 +63,17 @@ namespace XWStoryEngine
 namespace
 {
 	const TCHAR* TurnStart = TEXT("TurnStart");
-	const TCHAR* MetCivilization = TEXT("MetCiv");
+
+	const FStoryParams& Params() { return XWParams::Get<FStoryParams>(); }
+
+	/** 讲故事者的一个候选：一段碎片和当时选好的角色 */
+	struct FCandidate
+	{
+		const FStoryDef* Story = nullptr;
+		FStoryBinding Binding;
+		/** 主角色的文明（讲故事者按文明各挑各的） */
+		FCivilizationHandle Civ;
+	};
 
 	bool HasStoriesOn(const FString& Trigger)
 	{
@@ -92,6 +113,8 @@ namespace
 		OutBinding.TriggerCity = Item.City;
 		OutBinding.TriggerCiv = Item.Civ;
 		OutBinding.TriggerOtherCiv = Item.OtherCiv;
+		OutBinding.TriggerId = Item.Id;
+		OutBinding.TriggerCount = Item.Count;
 		for (const FStoryRole& Role : Story.Roles)
 		{
 			FPersonHandle Person;
@@ -145,6 +168,23 @@ namespace
 			S.Turn = World.GetCurrentTurn() + FMath::Max(0, FCString::Atoi(*A[1]));
 			return;
 		}
+		if (E.Name == TEXT("DealOracle"))   // 剧情引出神谕（L8a）：给犹格文明的座下这一条（亚当的请求、解密）
+		{
+			const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(World);
+			const FGodHandle God = World.GetGods().FindPlayerGod();
+			if (!Yog.IsSet() || !God.IsSet() || !XWOracles::Deal(World, FNetNode::Of(Yog), God, FName(*A[0]))) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": oracle not dealt"), *Story.Id, *E.Text); }
+			return;
+		}
+		if (E.Name == TEXT("RevealSite"))   // 让犹格文明看见这一种的探索点（海渊等，L8a）
+		{
+			const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(World);
+			EExploreSiteKind Kind;
+			if (!Yog.IsSet() || !XWData::FindEnumByName(A[0], &GetExploreSiteKindId, Kind)) { return; }
+			TArray<int32> Ids;
+			for (const FExploreSite& Site : World.Exploration.Sites) { if (Site.Kind == Kind) { Ids.Add(Site.Id); } }
+			for (int32 Id : Ids) { XWExploration::Reveal(World, Id, Yog); }
+			return;
+		}
 		const FPersonHandle Who = Binding.Roles.FindRef(E.Who);
 		FPerson* P = World.GetEntities().FindPerson(Who);
 		if (!P) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": %s is gone, skipped"), *Story.Id, *E.Text, *E.Who); return; }
@@ -187,6 +227,27 @@ namespace
 		{
 			const FPerson* Other = World.GetEntities().FindPerson(Binding.Roles.FindRef(A[0]));
 			if (Other) { XWDiplomacy::AddStoryOpinion(World, P->Civilization, Other->Civilization, ParseSigned(A[1])); }
+		}
+		else if (E.Name == TEXT("SetTag"))   // 贴标签（L8a：序幕里主角最初的反应）
+		{
+			AddTag(World, Who, FName(*A[0]));
+		}
+		else if (E.Name == TEXT("AddRelation"))   // 关系网络（L8a）：<种类> <对象> <+-n>；对象 = 角色 / Self 自己（心境）/ Protagonist 主角 / King 本国的王 / Civ 本国 / God 主信的神
+		{
+			const FName Kind(*A[0]);
+			const FString& To = A[1];
+			FNetNode Target;
+			if (To == TEXT("Self")) { Target = FNetNode::Of(Who); }
+			else if (To == TEXT("Protagonist")) { Target = FNetNode::Of(World.GetProtagonist()); }
+			else if (To == TEXT("King")) { Target = FNetNode::Of(World.GetRulerOf(P->Civilization)); }
+			else if (To == TEXT("Civ")) { Target = FNetNode::Of(P->Civilization); }
+			else if (To == TEXT("God")) { Target = FNetNode::Of(P->MainGod); }
+			else { Target = FNetNode::Of(Binding.Roles.FindRef(To)); }
+			const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
+			const bool bSelf = Target == FNetNode::Of(Who);
+			if (!Def || !Target.IsSet() || bSelf != (Def->Target == ENetNodeKind::Self)) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": no fitting target, skipped"), *Story.Id, *E.Text); return; }
+			if (Def->bLabel) { XWNetwork::SetLabel(World, FNetNode::Of(Who), Kind, Target, ParseSigned(A[2]) > 0.0f, FName(TEXT("Story"))); }
+			else { XWNetwork::Add(World, FNetNode::Of(Who), Kind, Target, ParseSigned(A[2]), FName(TEXT("Story"))); }
 		}
 	}
 
@@ -250,6 +311,9 @@ namespace
 		Record.TriggerCity = Binding.TriggerCity;
 		Record.TriggerCiv = Binding.TriggerCiv;
 		Record.TriggerOtherCiv = Binding.TriggerOtherCiv;
+		Record.TriggerId = Binding.TriggerId;
+		Record.TriggerCount = Binding.TriggerCount;
+		Record.Tension = Story.Layer == EStoryLayer::Fragment ? Story.Tension : 0;
 		Record.Summary = XWStory::FormatText(World, Story.Summary.IsEmpty() ? (Story.Pages.Num() > 0 ? Story.Pages[0].Text : FString()) : Story.Summary, Binding);
 		const bool bPlayer = World.IsPlayerControlled(Record.Civ);
 		if (bPlayer) { Record.bAwaitingPlayer = true; }   // 玩家的：等玩家选（A-3f2），回合推进时还没选就替选第一项
@@ -296,8 +360,11 @@ namespace
 		}
 	}
 
-	/** 一个触发：这个触发点上还没发生过的剧情按表里的先后一段段试 */
-	void Process(FXWWorld& World, const FStoryPendingTrigger& Item)
+	/**
+	 * 一个触发：这个触发点上还没发生过的剧情按表里的先后一段段试。主干、提示、结局满足就发生；
+	 * 碎片在 Candidates 给了时只收成候选（同一段只收一次），等讲故事者挑（L8a）
+	 */
+	void Process(FXWWorld& World, const FStoryPendingTrigger& Item, TArray<FCandidate>* Candidates)
 	{
 		TArray<const FStoryDef*> Stories;
 		XWStory::GetStoriesByTrigger(Item.Trigger, Stories);
@@ -307,36 +374,80 @@ namespace
 		{
 			const FStoryDef* Story = XWStory::FindStory(Id);
 			if (!Story || World.StoryState.Find(Id)) { continue; }   // 剧情都是唯一的
+			const bool bFragment = Candidates && Story->Layer == EStoryLayer::Fragment;
+			if (bFragment && Candidates->ContainsByPredicate([&Id](const FCandidate& C) { return C.Story->Id == Id; })) { continue; }
 			FStoryBinding Binding;
-			if (Cast(World, *Story, Item, Binding)) { Happen(World, *Story, Binding); }
+			if (!Cast(World, *Story, Item, Binding)) { continue; }
+			if (!bFragment) { Happen(World, *Story, Binding); continue; }
+			FCandidate& C = Candidates->AddDefaulted_GetRef();
+			C.Story = Story;
+			C.Binding = MoveTemp(Binding);
+			const FPerson* Main = Story->Roles.Num() > 0 ? World.GetEntities().FindPerson(C.Binding.Roles.FindRef(Story->Roles[0].Name)) : nullptr;
+			C.Civ = Main ? Main->Civilization : Item.Civ;
 		}
 	}
 
-	/** 各文明认识的文明（情报到 L1 以上）有没有新增：有就报「认识新文明」，主角色从世界里挑 */
-	void CheckAcquaintances(FXWWorld& World)
+	/** 这一类碎片最近一次发生的回合（没有 = INDEX_NONE） */
+	int32 LastTurnOfCategory(const FXWWorld& World, const FString& Category)
+	{
+		for (int32 I = World.StoryState.Records.Num() - 1; I >= 0; --I)
+		{
+			const FStoryDef* Def = XWStory::FindStory(World.StoryState.Records[I].Id);
+			if (Def && Def->Layer == EStoryLayer::Fragment && Def->Category == Category) { return World.StoryState.Records[I].Turn; }
+		}
+		return INDEX_NONE;
+	}
+
+	/**
+	 * 讲故事者（L8a，参照 RimWorld 的 Cassandra）：候选按主角色的文明分组，每组按这个文明要加压还是放松筛（张力为 0 的总能挑），
+	 * 去掉同一类还在冷却的，按权重用剧情的随机流抽，至多 `MaxFragmentsPerTurn` 段；没抽中的这一轮作罢。开不开大模型挑法一样（C0-04）
+	 */
+	void PickFragments(FXWWorld& World, TArray<FCandidate>& Candidates)
 	{
 		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
-		TArray<FStoryAcquaintance> Next;
-		TArray<TPair<FCivilizationHandle, FCivilizationHandle>> NewPairs;
+		for (const FCandidate& C : Candidates) { Civs.AddUnique(C.Civ); }   // 候选的先后：确定
+		const FStoryParams& P = Params();
+		const int32 Turn = World.GetCurrentTurn();
 		for (FCivilizationHandle Civ : Civs)
 		{
-			FStoryAcquaintance& Now = Next.AddDefaulted_GetRef();
-			Now.Civ = Civ;
-			for (FCivilizationHandle Other : Civs)
+			const int32 Want = Civ.IsSet() ? GetWantedDirection(World, Civ) : 0;
+			TArray<const FCandidate*> Pool;
+			for (const FCandidate& C : Candidates)
 			{
-				if (Other != Civ && XWDiplomacy::GetIntelLevel(World, Civ, Other) > EIntelLayer::Geography) { Now.Known.Add(Other); }
+				if (C.Civ != Civ) { continue; }
+				const int32 T = C.Story->Tension;
+				if ((Want > 0 && T < 0) || (Want < 0 && T > 0)) { continue; }
+				const int32 Last = C.Story->Category.IsEmpty() ? INDEX_NONE : LastTurnOfCategory(World, C.Story->Category);
+				if (Last != INDEX_NONE && Turn - Last < P.CategoryCooldown) { continue; }
+				Pool.Add(&C);
 			}
-			const FStoryAcquaintance* Before = World.StoryState.Acquaintances.FindByPredicate([Civ](const FStoryAcquaintance& A) { return A.Civ == Civ; });
-			for (FCivilizationHandle Other : Now.Known)
+			int32 Picked = 0;   // 这一回合这个文明已经发生过的碎片也算（一回合里可能结算几次：开发命令、读档后的回溯）
+			for (const FStoryRecord& R : World.StoryState.Records) { if (R.Turn == Turn && R.Civ == Civ && XWStory::FindStory(R.Id) && XWStory::FindStory(R.Id)->Layer == EStoryLayer::Fragment) { ++Picked; } }
+			for (; Picked < P.MaxFragmentsPerTurn && Pool.Num() > 0; ++Picked)
 			{
-				if (Before && !Before->Known.Contains(Other)) { NewPairs.Emplace(Civ, Other); }   // 文明刚出现那一回合不算（没有「以前」可比）
+				float Total = 0.0f;
+				for (const FCandidate* C : Pool) { Total += FMath::Max(0.0f, C->Story->Weight); }
+				int32 Index = 0;
+				if (Total > 0.0f)
+				{
+					float Roll = World.StoryState.Stream.FRandRange(0.0f, Total);
+					for (Index = 0; Index < Pool.Num() - 1; ++Index)
+					{
+						Roll -= FMath::Max(0.0f, Pool[Index]->Story->Weight);
+						if (Roll < 0.0f) { break; }
+					}
+				}
+				const FCandidate* Chosen = Pool[Index];
+				const FString Category = Chosen->Story->Category;
+				bool bStillThere = !World.StoryState.Find(Chosen->Story->Id);
+				for (const TPair<FString, FPersonHandle>& Role : Chosen->Binding.Roles) { bStillThere = bStillThere && IsCastable(World, Role.Value); }   // 前面发生的剧情的后果可能动了人
+				if (bStillThere)
+				{
+					UE_LOG(LogTemp, Log, TEXT("[XW.Story] Teller picked %s (tension %d, wanted %d) out of %d"), *Chosen->Story->Id, Chosen->Story->Tension, Want, Pool.Num());
+					Happen(World, *Chosen->Story, Chosen->Binding);
+				}
+				Pool.RemoveAll([&Category, Chosen](const FCandidate* C) { return C == Chosen || (!Category.IsEmpty() && C->Story->Category == Category); });
 			}
-		}
-		World.StoryState.Acquaintances = MoveTemp(Next);
-		for (const TPair<FCivilizationHandle, FCivilizationHandle>& Pair : NewPairs)   // 每认识一对报一次（A-3g：带上双方文明）
-		{
-			Note(World, MetCivilization, FPersonHandle(), FPersonHandle(), FCityHandle(), Pair.Key, Pair.Value);
 		}
 	}
 }
@@ -347,7 +458,7 @@ void Reset(FXWWorld& World, int32 Seed)
 	World.StoryState.Stream.Initialize(Seed ^ 0x5701A1);
 }
 
-void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other, FCityHandle City, FCivilizationHandle Civ, FCivilizationHandle OtherCiv)
+void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other, FCityHandle City, FCivilizationHandle Civ, FCivilizationHandle OtherCiv, FName Id, int32 Count)
 {
 	if (!World.bStoryEngine || !HasStoriesOn(Trigger)) { return; }   // 场景测试默认关（A-3g2）   // 没有剧情挂在上面：不记（长跑表里没有碎片剧情时什么都不攒）
 	FStoryPendingTrigger& Item = World.StoryState.Pending.AddDefaulted_GetRef();
@@ -358,6 +469,8 @@ void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPerso
 	Item.Civ = Civ;
 	Item.OtherCiv = OtherCiv;
 	Item.Turn = World.GetCurrentTurn();
+	Item.Id = Id;
+	Item.Count = Count;
 }
 
 void OnEvent(FXWWorld& World, const FWorldEvent& Event)
@@ -393,12 +506,20 @@ void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 	case EWorldEventKind::Chronicle:
 	{
 		const EChronicleKind Kind = (EChronicleKind)Event.ChronicleKind;
-		Note(World, FString(TEXT("Chronicle.")) + GetChronicleKindId(Kind), Event.Person, FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv);
+		Note(World, FString(TEXT("Chronicle.")) + GetChronicleKindId(Kind), Event.Person, FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv, Event.Id, Event.Count);
 		if (Kind == EChronicleKind::CityCaptured) { Note(World, TEXT("CityCaptured"), FPersonHandle(), FPersonHandle(), Event.City, Event.Civ, Event.OtherCiv); }
 		break;
 	}
+	case EWorldEventKind::CivMet:   // 认识新文明：听关系网络的「认识」（1g-3 要的，L8a 起不再自己比情报层）
+		Note(World, TEXT("CivMet"), FPersonHandle(), FPersonHandle(), FCityHandle(), Event.Civ, Event.OtherCiv);
+		break;
 	default:
 		break;
+	}
+	// 每种世界事件都能直接当触发点：`Event.<事件 Id>`（结婚、结义、敕令、奏章……；当事人 = Person，对方 = Other，L8a）
+	if (Event.Kind != EWorldEventKind::Chronicle)
+	{
+		Note(World, FString(TEXT("Event.")) + GetWorldEventKindId(Event.Kind), Event.Person, Event.Other, Event.City, Event.Civ, Event.OtherCiv, Event.Id, Event.Count);
 	}
 }
 
@@ -406,26 +527,88 @@ namespace
 {
 	void OnStorySignal(FXWWorld& World, const FString& Signal, FPersonHandle Subject) { Note(World, Signal, Subject); }
 
+	/**
+	 * 主角死了（L8a）：细分死因、拼本朝史（不管剧情引擎开没开），开着时当场演结局那一段（触发点 `Ending`，层「结局」）。
+	 * 死者这时还在注册表里；灭亡结局本身由犹格开局设（`bGameOver`），这里不管
+	 */
+	/** 被很多人在乎的人死了进编年史（编年史 5g「重要人物加被很多人在乎」，L8a） */
+	void NoteCherished(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Dead);
+		if (!P || P->IsMonster()) { return; }
+		const FStoryParams& Pa = Params();
+		int32 Count = 0;
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);
+		for (FPersonHandle H : People)
+		{
+			const FPerson* Q = World.GetEntities().FindPerson(H);
+			if (Q && H != Dead && !Q->IsMonster() && XWBonds::GetCare(World, H, Dead) >= Pa.CherishedCareLine) { ++Count; }
+		}
+		if (Count < Pa.CherishedCount) { return; }
+		FChronicleEntry Entry;
+		Entry.Kind = EChronicleKind::Cherished;
+		Entry.Person = Dead;
+		Entry.Civ = P->Civilization;
+		Entry.Count = Count;
+		if (const FPerson* K = World.GetEntities().FindPerson(Slayer)) { Entry.OtherName = K->Name; }
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+
+	void OnStoryDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
+	{
+		NoteCherished(World, Dead, Slayer);
+		const FPerson* Hero = World.GetEntities().FindPerson(Dead);
+		if (!Hero || !Hero->bProtagonist || World.StoryState.ReignHistory.Num() > 0) { return; }
+		const FName Ending = ClassifyEnding(World, Dead, Slayer, Cause);
+		World.StoryState.EndingCause = Ending;
+		BuildReignHistory(World, Dead, Ending, World.StoryState.ReignHistory);
+		UE_LOG(LogTemp, Log, TEXT("[XW.Story] Ending %s: reign history %d paragraphs"), *Ending.ToString(), World.StoryState.ReignHistory.Num());
+		if (!World.bStoryEngine) { return; }
+		FStoryPendingTrigger Item;
+		Item.Trigger = TEXT("Ending");
+		Item.Subject = Dead;
+		Item.Other = Slayer;
+		Item.Civ = Hero->Civilization;
+		Item.Turn = World.GetCurrentTurn();
+		Item.Id = Ending;
+		Process(World, Item, nullptr);   // 结局按表里的先后，满足的就演（死因互斥，一局只演一段）
+	}
+
+	/** 第一次回溯（一局进行中读档，L5f 的钩子）：当场试 `FirstRewind` 上的剧情（主角的独白） */
+	void OnFirstRewind(FXWWorld& World)
+	{
+		if (!World.bStoryEngine) { return; }
+		FStoryPendingTrigger Item;
+		Item.Trigger = TEXT("FirstRewind");
+		Item.Subject = World.GetProtagonist();
+		Item.Turn = World.GetCurrentTurn();
+		Process(World, Item, nullptr);
+	}
+
 	/** 世界事件与信号由 `XWEvents` 转来（解耦 J2）：低层不直接调剧情引擎 */
-	FXWEventListenerRegistrar GStoryListener(&OnEvent, &OnStorySignal);
+	FXWEventListenerRegistrar GStoryListener(&OnEvent, &OnStorySignal, &OnStoryDeath);
+
+	struct FStoryRewindRegistrar { FStoryRewindRegistrar() { XWYogAbilities::AddFirstRewindHook(&OnFirstRewind); } };
+	FStoryRewindRegistrar GStoryRewind;
 }
 
 void Resolve(FXWWorld& World, bool bTurnStart)
 {
 	if (!World.bStoryEngine) { return; }
 	if (bTurnStart) { AutoChooseModelOverdue(World); }   // A-3i：上回合等大模型的，这回合没答上
-	CheckAcquaintances(World);
+	TArray<FCandidate> Candidates;   // 碎片的候选：最后由讲故事者挑（L8a）
 	if (bTurnStart && HasStoriesOn(TurnStart))
 	{
 		FStoryPendingTrigger Start;
 		Start.Trigger = TurnStart;
 		Start.Turn = World.GetCurrentTurn();
-		Process(World, Start);
+		Process(World, Start, &Candidates);
 	}
 	// 每轮只处理开始时攒下的；这一轮里新报的（后果引起的）留到下一次结算
 	const TArray<FStoryPendingTrigger> Items = MoveTemp(World.StoryState.Pending);
 	World.StoryState.Pending.Reset();
-	for (const FStoryPendingTrigger& Item : Items) { Process(World, Item); }
+	for (const FStoryPendingTrigger& Item : Items) { Process(World, Item, &Candidates); }
 
 	// 「安排剧情」到期的（A-3g）：直接试那一段（不看它的触发点），这回合不满足就作废
 	if (bTurnStart)
@@ -443,10 +626,11 @@ void Resolve(FXWWorld& World, bool bTurnStart)
 			Item.Trigger = Story->Trigger;
 			Item.Turn = World.GetCurrentTurn();
 			FStoryBinding Binding;
-			if (Cast(World, *Story, Item, Binding)) { Happen(World, *Story, Binding); }
+			if (Cast(World, *Story, Item, Binding)) { Happen(World, *Story, Binding); }   // 安排下的是前一段的后续：不经讲故事者
 			else { UE_LOG(LogTemp, Log, TEXT("[XW.Story] Scheduled %s: conditions not met when due, dropped"), *S.Id); }
 		}
 	}
+	PickFragments(World, Candidates);
 }
 
 FStoryBinding MakeBinding(const FXWWorld& World, const FStoryRecord& Record)
@@ -460,6 +644,8 @@ FStoryBinding MakeBinding(const FXWWorld& World, const FStoryRecord& Record)
 	Binding.TriggerCity = Record.TriggerCity;
 	Binding.TriggerCiv = Record.TriggerCiv;
 	Binding.TriggerOtherCiv = Record.TriggerOtherCiv;
+	Binding.TriggerId = Record.TriggerId;
+	Binding.TriggerCount = Record.TriggerCount;
 	return Binding;
 }
 
@@ -630,6 +816,215 @@ void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLin
 			: FString::Printf(TEXT("%s%s"), Choices.Num() > 0 ? *FString::Join(Choices, TEXT(" -> ")) : TEXT("(no choice)"), R.bByPlayer ? TEXT(" (player)") : R.bByModel ? TEXT(" (model)") : TEXT(""));
 		OutLines.Add(FString::Printf(TEXT("  turn %d %s%s | %s | chose %s | %s"), R.Turn, *R.Id, Civ ? *FString::Printf(TEXT(" (%s)"), *Civ->Name) : TEXT(""),
 			Roles.Num() > 0 ? *FString::Join(Roles, TEXT(", ")) : TEXT("no roles"), *Chosen, *R.Summary));
+	}
+}
+
+// --- 讲故事者（第一版落地 L8a） -------------------------------------------------
+
+namespace
+{
+	/** 处境的那一截：窗口里本国死了几个重要人物、丢了几座城、现在打不打仗 */
+	float GetSituation(const FXWWorld& World, FCivilizationHandle Civ, int32 From, FString* OutWhy = nullptr)
+	{
+		const FStoryParams& P = Params();
+		int32 Deaths = 0, Lost = 0;
+		const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
+		for (int32 I = Entries.Num() - 1; I >= 0 && Entries[I].Turn >= From; --I)
+		{
+			const FChronicleEntry& E = Entries[I];
+			if (E.Kind == EChronicleKind::NotableDied && E.Civ == Civ) { ++Deaths; }
+			if (E.Kind == EChronicleKind::CityCaptured && E.OtherCiv == Civ) { ++Lost; }
+		}
+		bool bWar = false;
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle Other : Civs) { bWar = bWar || (Other != Civ && XWRelations::IsAtWar(World.GetEntities(), Civ, Other)); }
+		float T = FMath::Min(Deaths * P.DeathTension, P.DeathTensionMax) + Lost * P.LostCityTension + (bWar ? P.WarTension : 0.0f);
+		if (Deaths == 0 && Lost == 0 && !bWar) { T += P.CalmTension; }
+		if (OutWhy) { *OutWhy = FString::Printf(TEXT("deaths %d, cities lost %d, at war %d"), Deaths, Lost, bWar ? 1 : 0); }
+		return T;
+	}
+
+	/** 窗口里这个文明发生过的碎片的张力之和（记录里抄下的张力） */
+	float GetFragmentTension(const FXWWorld& World, FCivilizationHandle Civ, int32 From)
+	{
+		float T = 0.0f;
+		for (int32 I = World.StoryState.Records.Num() - 1; I >= 0 && World.StoryState.Records[I].Turn >= From; --I)
+		{
+			if (World.StoryState.Records[I].Civ == Civ) { T += World.StoryState.Records[I].Tension; }
+		}
+		return T;
+	}
+}
+
+float GetTension(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const int32 From = World.GetCurrentTurn() - FMath::Max(1, Params().TensionWindow) + 1;
+	return GetFragmentTension(World, Civ, From) + GetSituation(World, Civ, From);
+}
+
+float GetTargetTension(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FStoryParams& P = Params();
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	const float Amplitude = FMath::Clamp(P.AmplitudeBase + P.AmplitudePerCity * FMath::Max(0, Cities.Num() - 1), 0.0f, P.AmplitudeMax);
+	return Amplitude * FMath::Sin(2.0f * PI * World.GetCurrentTurn() / (float)FMath::Max(1, P.Period));
+}
+
+int32 GetWantedDirection(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	const float Gap = GetTargetTension(World, Civ) - GetTension(World, Civ);
+	const float Deadband = Params().Deadband;
+	return Gap > Deadband ? 1 : Gap < -Deadband ? -1 : 0;
+}
+
+void DescribeTeller(const FXWWorld& World, FCivilizationHandle Civ, TArray<FString>& OutLines)
+{
+	const FStoryParams& P = Params();
+	const int32 From = World.GetCurrentTurn() - FMath::Max(1, P.TensionWindow) + 1;
+	FString Why;
+	const float Situation = GetSituation(World, Civ, From, &Why);
+	const float Fragments = GetFragmentTension(World, Civ, From);
+	const int32 Want = GetWantedDirection(World, Civ);
+	OutLines.Add(FString::Printf(TEXT("Storyteller turn %d: tension %.1f (fragments %.1f + situation %.1f: %s), target %.1f, wants %s"), World.GetCurrentTurn(),
+		Fragments + Situation, Fragments, Situation, *Why, GetTargetTension(World, Civ), Want > 0 ? TEXT("pressure") : Want < 0 ? TEXT("relief") : TEXT("either")));
+	for (int32 I = World.StoryState.Records.Num() - 1; I >= 0 && World.StoryState.Records[I].Turn >= From; --I)
+	{
+		const FStoryRecord& R = World.StoryState.Records[I];
+		if (R.Civ == Civ && R.Tension != 0) { OutLines.Add(FString::Printf(TEXT("  turn %d %s tension %+d"), R.Turn, *R.Id, R.Tension)); }
+	}
+}
+
+// --- 标签 -----------------------------------------------------------------------
+
+bool HasTag(const FXWWorld& World, FPersonHandle Person, FName Tag)
+{
+	return World.StoryState.Tags.ContainsByPredicate([Person, Tag](const FStoryTag& T) { return T.Person == Person && T.Tag == Tag; });
+}
+
+void GetTags(const FXWWorld& World, FPersonHandle Person, TArray<FName>& Out)
+{
+	Out.Reset();
+	for (const FStoryTag& T : World.StoryState.Tags) { if (T.Person == Person) { Out.Add(T.Tag); } }
+}
+
+void AddTag(FXWWorld& World, FPersonHandle Person, FName Tag)
+{
+	if (!Person.IsSet() || Tag.IsNone() || HasTag(World, Person, Tag)) { return; }
+	FStoryTag& T = World.StoryState.Tags.AddDefaulted_GetRef();
+	T.Person = Person;
+	T.Tag = Tag;
+}
+
+// --- 结局与本朝史 -----------------------------------------------------------------
+
+FName ClassifyEnding(const FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
+{
+	if (Cause == TEXT("SacrificeWilling")) { return TEXT("Sacrifice"); }   // 心甘情愿被献上（L5b）也是献祭
+	if (!Cause.IsNone()) { return Cause; }   // 老死、献祭、透支累死、被刺杀、被篡位：杀他的地方自己写了
+	const FPerson* Hero = World.GetEntities().FindPerson(Dead);
+	const FPerson* Killer = World.GetEntities().FindPerson(Slayer);
+	if (!Killer) { return TEXT("Other"); }
+	const bool bWar = Killer->IsMonster() || (Hero && Hero->Civilization.IsSet() && Killer->Civilization.IsSet()
+		&& XWRelations::IsAtWar(World.GetEntities(), Hero->Civilization, Killer->Civilization));
+	return bWar ? FName(TEXT("Battle")) : FName(TEXT("Slain"));   // 战死：死在交战里（怪物、交战国的人）
+}
+
+void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, TArray<FString>& OutParagraphs)
+{
+	OutParagraphs.Reset();
+	const FStoryParams& P = Params();
+	const FPerson* HeroPerson = World.GetEntities().FindPerson(Hero);
+	const FCivilizationHandle Civ = HeroPerson ? HeroPerson->Civilization : XWYogStart::FindYogCivilization(World);
+	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+	const FString HeroName = HeroPerson ? HeroPerson->Name : FString();
+	const FString CivName = CivData ? CivData->Name : FString();
+	const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
+
+	OutParagraphs.Add(XWText::Fmt(TEXT("Reign.Title"), TEXT("Civ"), FText::FromString(CivName)));
+
+	// 开国
+	const FChronicleEntry* Founding = Entries.FindByPredicate([Civ](const FChronicleEntry& E) { return E.Kind == EChronicleKind::CityFounded && E.Civ == Civ; });
+	OutParagraphs.Add(Founding
+		? XWText::Fmt(TEXT("Reign.Founding"), TEXT("Turn"), XWText::Int(Founding->Turn), TEXT("Hero"), FText::FromString(HeroName), TEXT("City"), FText::FromString(Founding->SubjectName), TEXT("Civ"), FText::FromString(CivName))
+		: XWText::Fmt(TEXT("Reign.FoundingUnknown"), TEXT("Hero"), FText::FromString(HeroName), TEXT("Civ"), FText::FromString(CivName)));
+
+	// 每个时代的大事：进大事记、本国看得到的；重要度 2 以上，或本国自己的事。按重要度留前几件，再按先后排
+	auto FlushEra = [&](int32 Era, TArray<int32>& Lines)
+	{
+		if (Lines.Num() == 0) { return; }
+		Lines.StableSort([&Entries](int32 A, int32 B) { return XWChronicle::GetImportance(Entries[A]) > XWChronicle::GetImportance(Entries[B]); });
+		if (Lines.Num() > P.HistoryLinesPerEra) { Lines.SetNum(P.HistoryLinesPerEra); }
+		Lines.Sort();
+		FString Text = XWText::Fmt(TEXT("Reign.Era"), TEXT("Era"), FText::FromString(GetEraName((EEra)FMath::Clamp(Era, 0, (int32)EEra::Num - 1))));
+		for (int32 I : Lines) { Text += TEXT("\n") + XWChronicle::Describe(Entries[I]); }
+		OutParagraphs.Add(Text);
+		Lines.Reset();
+	};
+	int32 Era = 0;
+	TArray<int32> Lines;
+	for (int32 I = 0; I < Entries.Num(); ++I)
+	{
+		const FChronicleEntry& E = Entries[I];
+		if (E.Kind == EChronicleKind::EraChanged) { FlushEra(Era, Lines); Era = E.Count; continue; }
+		if (!XWChronicle::GetKindInfo(E.Kind).bDigest || !XWChronicle::IsVisibleTo(E, Civ)) { continue; }
+		if (XWChronicle::GetImportance(E) >= 2 || E.Civ == Civ) { Lines.Add(I); }
+	}
+	FlushEra(Era, Lines);
+
+	// 主角身边的人：在乎他最深的几个（活着的）
+	if (Hero.IsSet())
+	{
+		TArray<TPair<float, FPersonHandle>> Close;
+		TArray<FPersonHandle> People;
+		World.GetEntities().GetAllPeople(People);
+		for (FPersonHandle H : People)
+		{
+			const FPerson* Q = World.GetEntities().FindPerson(H);
+			if (!Q || H == Hero || Q->IsMonster()) { continue; }
+			const float Care = XWBonds::GetCare(World, H, Hero);
+			if (Care > 0.0f) { Close.Emplace(Care, H); }
+		}
+		Close.StableSort([](const TPair<float, FPersonHandle>& A, const TPair<float, FPersonHandle>& B) { return A.Key > B.Key; });
+		if (Close.Num() > 0)
+		{
+			FString Text = XWText::Str(TEXT("Reign.CloseHead"));
+			for (int32 I = 0; I < FMath::Min(Close.Num(), P.HistoryClosePeople); ++I)
+			{
+				const FPerson* Q = World.GetEntities().FindPerson(Close[I].Value);
+				Text += TEXT("\n") + XWText::Fmt(TEXT("Reign.Close"), TEXT("Name"), FText::FromString(Q->Name), TEXT("Rank"), FText::FromString(GetSequenceRankName(Q->Rank)),
+					TEXT("Age"), XWText::Int(Q->Age), TEXT("Care"), XWText::Int(FMath::RoundToInt(Close[I].Key)));
+			}
+			OutParagraphs.Add(Text);
+		}
+	}
+
+	// 死因
+	const FString DeathKey = FString(TEXT("Reign.Death.")) + Cause.ToString();
+	OutParagraphs.Add(XWText::Fmt(XWText::Has(*DeathKey) ? *DeathKey : TEXT("Reign.Death.Other"), TEXT("Hero"), FText::FromString(HeroName), TEXT("Turn"), XWText::Int(World.GetCurrentTurn())));
+
+	// 留下的世界：各国、诸神
+	{
+		FString Text = XWText::Str(TEXT("Reign.WorldHead"));
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle C : Civs)
+		{
+			const FCivilization* Data = World.GetEntities().FindCivilization(C);
+			if (!Data) { continue; }
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(C, Cities);
+			const FPerson* Ruler = World.GetEntities().FindPerson(World.GetRulerOf(C));
+			const FGod* God = World.GetGods().Find(Data->PrimaryGod);
+			Text += TEXT("\n") + XWText::Fmt(TEXT("Reign.WorldCiv"), TEXT("Civ"), FText::FromString(Data->Name), TEXT("Cities"), XWText::Int(Cities.Num()),
+				TEXT("Ruler"), FText::FromString(Ruler && !Ruler->bProtagonist ? Ruler->Name : XWText::Str(TEXT("Reign.NoRuler"))),
+				TEXT("God"), FText::FromString(God ? God->Name : XWText::Str(TEXT("Reign.NoGod"))));
+		}
+		TArray<FString> Elders;
+		World.GetGods().ForEachGod([&Elders](FGodHandle, const FGod& G) { if (G.State == EGodState::Elder) { Elders.Add(G.Name); } });
+		Text += TEXT("\n") + (Elders.Num() > 0 ? XWText::Fmt(TEXT("Reign.Elders"), TEXT("Gods"), FText::FromString(FString::Join(Elders, *XWText::Str(TEXT("Common.ListSep"))))) : XWText::Str(TEXT("Reign.NoElders")));
+		OutParagraphs.Add(Text);
 	}
 }
 

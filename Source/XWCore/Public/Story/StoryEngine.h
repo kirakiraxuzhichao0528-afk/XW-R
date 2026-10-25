@@ -17,6 +17,7 @@ struct FStoryDef;
  * 世界在各处报触发点（`Note`），先记进「待结算」；每回合规则兜底跑完那一刻（`Resolve`）按发生的先后结算：
  * 这个触发点上还没发生过的剧情一段段试——选角（触发来的直接绑，「挑」的用剧情自己的随机流抽一个，「剧情.<Id>.<角色>」从记录里接人），
  * 角色和整段的条件都满足就发生。剧情都是唯一的：每段一局只发生一次，全世界算。
+ * 三层（第一版落地 L8a）：主干、提示、结局满足就发生；碎片先收成候选，最后由讲故事者按张力与节奏曲线每个文明挑一段（`PickFragments`）。
  * 谁来选：主角色是犹格文明（玩家）的等玩家选；这回合开着大模型（`FXWWorld::bModelPicksStories`）、路线有两条以上的等大模型选
  * （下回合由主角色本人答，A-3i）；其余由 AI 当场选，每次抉择选第一个能看到的选项。发生了就记一条，全留，进存档
  */
@@ -61,6 +62,11 @@ struct FStoryRecord
 	bool bAwaitingPlayer = false;
 	/** 还在等大模型选（A-3i）：下回合由主角色本人答；那回合结算时还没答就替选第一项。等的时候 `Choices` 是空的 */
 	bool bAwaitingModel = false;
+	/** 触发带来的 Id 与计数（世界事件、编年史的 Id / Count，结局的死因；条件里的 `World.TriggerId` / `World.TriggerCount`，L8a） */
+	FName TriggerId;
+	int32 TriggerCount = 0;
+	/** 碎片的张力（发生时从剧情表抄下来：剧情表改了，最近几回合的张力也不变；L8a） */
+	int32 Tension = 0;
 	/** 是大模型选的（A-3i），`ModelReason` 是它给的理由 */
 	bool bByModel = false;
 	FString ModelReason;
@@ -72,6 +78,7 @@ struct FStoryRecord
 		Ar << R.Id << R.Turn << R.Civ << R.CivName << R.Roles << R.Choices << R.Summary << R.bByPlayer << R.bAwaitingPlayer;
 		Ar << R.TriggerCity << R.TriggerCiv << R.TriggerOtherCiv;
 		Ar << R.bAwaitingModel << R.bByModel << R.ModelReason;   // A-3i（存档 76）
+		Ar << R.TriggerId << R.TriggerCount << R.Tension;   // 第一版落地 L8a
 		return Ar;
 	}
 };
@@ -87,10 +94,13 @@ struct FStoryPendingTrigger
 	FCivilizationHandle Civ;
 	FCivilizationHandle OtherCiv;
 	int32 Turn = 0;
+	/** 世界事件 / 编年史的 Id 与 Count；结局的死因（L8a） */
+	FName Id;
+	int32 Count = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FStoryPendingTrigger& P)
 	{
-		Ar << P.Trigger << P.Subject << P.Other << P.City << P.Civ << P.OtherCiv << P.Turn;
+		Ar << P.Trigger << P.Subject << P.Other << P.City << P.Civ << P.OtherCiv << P.Turn << P.Id << P.Count;
 		return Ar;
 	}
 };
@@ -108,17 +118,48 @@ struct FStoryScheduled
 	}
 };
 
-/** 一个文明认识了哪些文明（「认识新文明」比较用） */
-struct FStoryAcquaintance
+/** 剧情给人贴的标签（L8a：序幕里主角最初的反应等；条件里 `谁.Tags contains <标签>`） */
+struct FStoryTag
 {
-	FCivilizationHandle Civ;
-	TArray<FCivilizationHandle> Known;
+	FPersonHandle Person;
+	FName Tag;
 
-	friend FArchive& operator<<(FArchive& Ar, FStoryAcquaintance& A)
+	friend FArchive& operator<<(FArchive& Ar, FStoryTag& T)
 	{
-		Ar << A.Civ << A.Known;
+		Ar << T.Person << T.Tag;
 		return Ar;
 	}
+};
+
+/** 讲故事者与开局宽限的数值（`Params.csv` 的 Story 段，第一版落地 L8a） */
+struct FStoryParams
+{
+	/** 一个文明一回合最多几段碎片（用户定 1） */
+	int32 MaxFragmentsPerTurn = 1;
+	/** 现在的张力看最近几回合 */
+	int32 TensionWindow = 8;
+	/** 节奏曲线的周期（回合）：施压 → 放松 → 再施压 */
+	int32 Period = 12;
+	/** 振幅：基础 + 每多一座城加多少，封顶 */
+	float AmplitudeBase = 1.0f;
+	float AmplitudePerCity = 0.25f;
+	float AmplitudeMax = 3.0f;
+	/** 现在的张力离目标多远以内算「不偏」（加压、放松的碎片都行） */
+	float Deadband = 0.5f;
+	/** 处境：窗口里本国每死一个重要人物 +，最多加几；丢一座城 +；正在打仗 +；什么都没有 − */
+	float DeathTension = 1.0f;
+	float DeathTensionMax = 2.0f;
+	float LostCityTension = 2.0f;
+	float WarTension = 1.0f;
+	float CalmTension = -1.0f;
+	/** 同一类碎片隔几回合才能再来 */
+	int32 CategoryCooldown = 6;
+	/** 本朝史：每个时代最多列几件大事；主角身边列几个人 */
+	int32 HistoryLinesPerEra = 8;
+	int32 HistoryClosePeople = 5;
+	/** 「被很多人在乎」：在乎他（`XWBonds::GetCare` ≥ 这条线）的人数到几，死了进编年史 */
+	float CherishedCareLine = 40.0f;
+	int32 CherishedCount = 3;
 };
 
 /** 世界里剧情的状态（进存档） */
@@ -129,8 +170,12 @@ struct FStoryState
 	TArray<FStoryRecord> Records;
 	TArray<FStoryPendingTrigger> Pending;
 	TArray<FStoryScheduled> Scheduled;
-	/** 按文明句柄序 */
-	TArray<FStoryAcquaintance> Acquaintances;
+	/** 剧情给人贴的标签（L8a） */
+	TArray<FStoryTag> Tags;
+	/** 本朝史：主角死的那一刻拼好的段落（L8a；空 = 还没死） */
+	TArray<FString> ReignHistory;
+	/** 结局的死因（细分到战死、被刺杀、被篡位……；`World.EndingCause` 是结束画面用的粗分） */
+	FName EndingCause;
 
 	/** Id → 记录下标（不进存档，读档后重建） */
 	TMap<FString, int32> RecordIndex;
@@ -176,13 +221,17 @@ namespace XWStoryEngine
 
 	/** 报一次世界触发点（只记下，等 `Resolve`） */
 	XWCORE_API void Note(FXWWorld& World, const FString& Trigger, FPersonHandle Subject, FPersonHandle Other = FPersonHandle(), FCityHandle City = FCityHandle(),
-		FCivilizationHandle Civ = FCivilizationHandle(), FCivilizationHandle OtherCiv = FCivilizationHandle());
+		FCivilizationHandle Civ = FCivilizationHandle(), FCivilizationHandle OtherCiv = FCivilizationHandle(), FName Id = NAME_None, int32 Count = 0);
 
-	/** 世界事件来了：倒下 / 打倒敌人、被救起、晋升、通关神迹、城挨打（每城每回合一次）、编年史.<种类>、城易主（订阅 `XWEvents`，由它记事件时转来，解耦 J2） */
+	/**
+	 * 世界事件来了：倒下 / 打倒敌人、被救起、晋升、探索点办成、城挨打（每城每回合一次）、编年史.<种类>、城易主、认识（`CivMet`），
+	 * 另外每种世界事件都报一次 `Event.<事件 Id>`（订阅 `XWEvents`，由它记事件时转来，解耦 J2）
+	 */
 	XWCORE_API void OnEvent(FXWWorld& World, const FWorldEvent& Event);
 
 	/**
-	 * 结算：先看各文明有没有新认识的文明（报「认识新文明」），bTurnStart 时先试「回合开始」上的剧情，再按先后结算攒下的触发。
+	 * 结算：bTurnStart 时先试「回合开始」上的剧情，再按先后结算攒下的触发；主干、提示、结局满足就发生，
+	 * 碎片收成候选，最后由讲故事者每个文明挑至多 `MaxFragmentsPerTurn` 段（L8a）。
 	 * 每回合规则兜底跑完那一刻调；开发命令手动报触发后也调（不带回合开始）
 	 */
 	XWCORE_API void Resolve(FXWWorld& World, bool bTurnStart);
@@ -223,4 +272,26 @@ namespace XWStoryEngine
 
 	/** 最近几条记录写成人话（`XW.Story.Log`） */
 	XWCORE_API void DescribeRecords(const FXWWorld& World, int32 Count, TArray<FString>& OutLines);
+
+	// --- 讲故事者（第一版落地 L8a） ---
+
+	/** 这个文明现在的张力：最近 `TensionWindow` 回合发生过的碎片的张力之和 + 处境（死了人、丢了城、打仗 +；没事 −） */
+	XWCORE_API float GetTension(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 节奏曲线这一回合要的张力：振幅 × sin(2π × 回合 / 周期)，振幅随这个文明的城数往上走 */
+	XWCORE_API float GetTargetTension(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 讲故事者这回合要什么：1 加压（只挑张力为正的）· −1 放松（只挑为负的）· 0 不偏（都行）；张力为 0 的碎片总能挑 */
+	XWCORE_API int32 GetWantedDirection(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 讲故事者现在的状态写成几行（`XW.Story.Teller`） */
+	XWCORE_API void DescribeTeller(const FXWWorld& World, FCivilizationHandle Civ, TArray<FString>& OutLines);
+
+	// --- 标签 ---
+	XWCORE_API bool HasTag(const FXWWorld& World, FPersonHandle Person, FName Tag);
+	XWCORE_API void GetTags(const FXWWorld& World, FPersonHandle Person, TArray<FName>& Out);
+	XWCORE_API void AddTag(FXWWorld& World, FPersonHandle Person, FName Tag);
+
+	// --- 结局与本朝史 ---
+	/** 主角死了：细分死因（OldAge 老死 · Sacrifice 献祭 · Overwork 透支累死 · Assassinated 被刺杀 · Usurped 被篡位 · Battle 战死 · Slain 被杀 · Other 其他） */
+	XWCORE_API FName ClassifyEnding(const FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause);
+	/** 按编年史拼本朝史（主角死的那一刻调；也给开发命令看「如果现在死」） */
+	XWCORE_API void BuildReignHistory(const FXWWorld& World, FPersonHandle Hero, FName Cause, TArray<FString>& OutParagraphs);
 }

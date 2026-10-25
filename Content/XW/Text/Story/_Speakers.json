@@ -7,6 +7,8 @@
   "Version": 1,
   "Speakers": [
     { "Id": "Yog", "Name": "犹格索托斯", "Portrait": "" },
-    { "Id": "Adam", "Name": "亚当", "Portrait": "" }
+    { "Id": "Adam", "Name": "亚当", "Portrait": "" },
+    { "Id": "Advisor", "Name": "亚当之子", "Portrait": "" },
+    { "Id": "Messenger", "Name": "陌生的声音", "Portrait": "" }
   ]
 }

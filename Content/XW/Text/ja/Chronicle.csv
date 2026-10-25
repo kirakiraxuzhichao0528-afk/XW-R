@@ -64,3 +64,14 @@ ChronicleText.Disaster.0,第 {Turn} ターン、「{Civ}」の都市「{Subject}
 ChronicleText.Disaster.1,第 {Turn} ターン、「{Civ}」の都市「{Subject}」が干ばつに見舞われた。
 ChronicleText.Disaster.2,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で疫病が流行った。
 ChronicleText.Disaster.3,第 {Turn} ターン、「{Civ}」の都市「{Subject}」で大疫病が流行った。
+ChronicleText.Married,第 {Turn} ターン、「{Civ}」の{Subject}が{Other}と結婚した。
+ChronicleText.Married.1,第 {Turn} ターン、「{Civ}」の{Subject}が勅命により{Other}と結婚した。
+ChronicleText.Divorced,第 {Turn} ターン、「{Civ}」の{Subject}が{Other}と離縁した。
+ChronicleText.SwornOath,第 {Turn} ターン、「{Civ}」の{Subject}が{Other}と義兄弟の契りを結んだ。
+ChronicleText.Born,第 {Turn} ターン、「{Civ}」の{Other}に子{Subject}が生まれた。
+ChronicleText.Favorite,第 {Turn} ターン、「{Civ}」の{Subject}が王の寵愛を受けた。
+ChronicleText.Scandal,第 {Turn} ターン、「{Civ}」の{Subject}の醜聞が暴かれた。
+ChronicleText.Chosen,第 {Turn} ターン、{Other}が「{Civ}」の{Subject}を選んだ。
+ChronicleText.Offered,第 {Turn} ターン、「{Civ}」の{Subject}が神に捧げられた。
+ChronicleText.ElderAscended,第 {Turn} ターン、旧支配者{Subject}が旧神となった。
+ChronicleText.Cherished,第 {Turn} ターン、「{Civ}」の{Subject}が死に、{Count} 人がその死を悼んだ。

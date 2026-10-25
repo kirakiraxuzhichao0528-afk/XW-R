@@ -1,0 +1,446 @@
+{
+  "_说明": [
+    "碎片（第一版落地 L8a，剧情三层的第二层）：模板定骨架（触发点、要几个什么样的角色、有哪几种走向），文字预先写好、带参数。满足条件的先收成候选，由讲故事者按张力与节奏曲线挑（一个文明一回合最多 1 段）。",
+    "字段：Category 类（同一类隔 Story.CategoryCooldown 回合）· Weight 权重 · Tension 张力 −2 ~ +2（坏事加压、好事放松）。选角条件读关系网络：Rel.<种类>.<角色>、Label.<身份>.<角色>、Care.<角色>、Grudge.<角色>、Mood.<心境>、Identification、Loyalty、TrustHero、FaithLevel、CareCount、GrudgeCount、HasLover 等（XW.Story.List 列全）。",
+    "原来的 100 段占位碎片 L8a 全删了（用户定乙，靠 Git 兜底），这里先用公版作品改写 30 段；主角色都要是犹格文明的人（碎片是讲给玩家的）。文字都是中文占位（AGENTS 第五节例外），出处写在 _Source。"
+  ],
+  "Version": 1,
+  "Stories": [
+    { "Id": "Frag.Plum", "Kind": "Dialog", "Trigger": "TurnStart", "Category": "Love", "Tension": -1,
+      "Summary": "{Admirer.Name}朝{Hero.Name}抛了一枚梅子",
+      "_Source": "《诗经·召南·摽有梅》",
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Age >= 16", "Hero.InCity", {"Not": "Hero.HasSpouse"}, {"Not": "Hero.IsProtagonist"}]},
+        {"Name": "Admirer", "From": "Pick", "Condition": ["Admirer.Civ == Own", "Admirer.Age >= 16", "Admirer.Rel.Affection.Hero >= 30", {"Not": "Admirer.Label.Lover.Hero"}]}
+      ],
+      "Pages": [
+        {"Text": "梅子落了，树上只剩七成。{Admirer.Name}捡起一枚，朝{Hero.Name}抛了过去：「求我庶士，迨其吉兮。」"},
+        {"Text": "{Hero.Name}接住了梅子，愣在那里。",
+         "Options": [
+          {"Text": "{Hero.Name}把梅子收进了怀里", "Effects": ["Hero.AddRelation Affection Admirer +15", "Admirer.AddRelation Joy Self +15"]},
+          {"Text": "{Hero.Name}把梅子还了回去", "Effects": ["Admirer.AddRelation Grief Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.RedThread", "Kind": "Dialog", "Trigger": "Event.Married", "Category": "Love", "Tension": -1,
+      "Summary": "{Hero.Name}与{Spouse.Name}成婚那夜，有人说起月下的老人",
+      "_Source": "李复言《续玄怪录·定婚店》月下老人",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Spouse", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}与{Spouse.Name}成婚。席上有个老人说，他年轻时在月下见过一个翻书的老头，囊中装着红绳，专系夫妻的脚。"},
+        {"Text": "「系上了，就是仇家、就是天涯，也逃不掉。」老人看着这一对新人笑。",
+         "Options": [
+          {"Text": "这话听着吉利，赏那老人一杯酒", "Effects": ["Hero.AddRelation Love Spouse +10", "Spouse.AddRelation Love Hero +10"]},
+          {"Text": "逃不掉？这话听着像诅咒", "Effects": ["Hero.AddRelation Terror Self +5"]}
+         ]}
+      ] },
+    { "Id": "Frag.Wushan", "Kind": "Dialog", "Trigger": "Event.Fling", "Category": "Love", "Tension": 0,
+      "Summary": "{Hero.Name}说昨夜梦见了巫山的神女",
+      "_Source": "宋玉《高唐赋》",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Other", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}醒来时，{Other.Name}已经走了。枕边只留下一点潮气，像是下过一场雨。"},
+        {"Text": "「旦为朝云，暮为行雨。」{Hero.Name}对着空屋子念了一句，不知道是在说梦，还是在说人。",
+         "Options": [
+          {"Text": "{Hero.Name}去找{Other.Name}", "Effects": ["Hero.AddRelation Affection Other +10"]},
+          {"Text": "{Hero.Name}当它是一场梦", "Effects": ["Hero.AddRelation Joy Self +5"]}
+         ]}
+      ] },
+    { "Id": "Frag.Zhuo", "Kind": "Dialog", "Trigger": "Event.ForbiddenLoveFound", "Category": "Love", "Tension": 2,
+      "Summary": "{Hero.Name}和{Other.Name}的事传开了",
+      "_Source": "《史记·司马相如列传》卓文君夜奔",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Other", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}和{Other.Name}的事传开了。按规矩，这样的两个人不能在一起。"},
+        {"Text": "有人说，从前有个女子夜里跟着弹琴的人跑了，后来当垆卖酒，日子过得比谁都硬气。也有人说，那是坏了规矩的下场。",
+         "Options": [
+          {"Text": "王说：随他们去吧", "Effects": ["Hero.AddRelation Gratitude Protagonist +20", "Other.AddRelation Gratitude Protagonist +20"]},
+          {"Text": "王说：规矩就是规矩", "Effects": ["Hero.AddRelation Resentment Protagonist +15", "Hero.AddRelation Despair Self +15"]}
+         ]}
+      ] },
+    { "Id": "Frag.Qiuhu", "Kind": "Dialog", "Trigger": "Event.Cheated", "Category": "Love", "Tension": 2,
+      "Summary": "{Hero.Name}发现了{Spouse.Name}的事",
+      "_Source": "刘向《列女传·鲁秋洁妇》秋胡戏妻",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Spouse", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}想起一个旧故事：有人离家五年，回乡路上调戏采桑的妇人，到家才认出那是自己的妻子。妻子投了河。"},
+        {"Text": "故事里错的是丈夫。可现在，错的是{Spouse.Name}。",
+         "Options": [
+          {"Text": "{Hero.Name}忍下了", "Effects": ["Hero.AddRelation Despair Self +15", "Hero.AddRelation Resentment Spouse +10"]},
+          {"Text": "{Hero.Name}当众闹开", "Effects": ["Hero.AddRelation Anger Self +20", "Hero.AddRelation Hatred Spouse +15", "Spouse.AddRelation Resentment Hero +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.PeachGarden", "Kind": "Dialog", "Trigger": "Event.SwornOath", "Category": "Friend", "Tension": -1,
+      "Summary": "{Hero.Name}与{Other.Name}在桃树下结义",
+      "_Source": "《三国演义》第一回 桃园结义",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Other", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "桃花开得正盛。{Hero.Name}与{Other.Name}焚香再拜：「不求同年同月同日生，但愿同年同月同日死。」"},
+        {"Text": "他们请王来做个见证。",
+         "Options": [
+          {"Text": "王亲自去了", "Effects": ["Hero.AddRelation Loyalty King +10", "Other.AddRelation Loyalty King +10"]},
+          {"Text": "王送去一坛酒", "Effects": ["Hero.AddRelation Affection Other +5"]}
+         ]}
+      ] },
+    { "Id": "Frag.CutMat", "Kind": "Dialog", "Trigger": "Event.FellOut", "Category": "Friend", "Tension": 1,
+      "Summary": "{Hero.Name}割断了和{Other.Name}同坐的席子",
+      "_Source": "《世说新语·德行》管宁割席",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Other", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "从前两人同席读书，门外有贵人的车马经过，一个放下书去看，另一个拿刀割断了席子：「子非吾友也。」"},
+        {"Text": "{Hero.Name}和{Other.Name}之间，也有了这样一刀。",
+         "Options": [
+          {"Text": "让人去劝和", "Effects": ["Hero.AddRelation Anger Self -10"]},
+          {"Text": "由他们去", "Effects": ["Hero.AddRelation Grief Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.BearFriends", "Kind": "Dialog", "Trigger": "Event.OathBroken", "Category": "Friend", "Tension": 2,
+      "Summary": "{Hero.Name}背弃了{Other.Name}",
+      "_Source": "《伊索寓言·两个朋友与熊》",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Other", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "两个朋友走在林子里，熊来了。一个爬上了树，另一个只好倒在地上装死。熊凑近他的耳朵闻了闻，走了。"},
+        {"Text": "树上那个下来问：熊跟你说了什么？「它说，别跟危难时丢下你的人同行。」——{Other.Name}现在就是地上那个人。",
+         "Options": [
+          {"Text": "{Hero.Name}去道歉", "Effects": ["Other.AddRelation Hatred Hero -10", "Hero.AddRelation Grief Self +10"]},
+          {"Text": "{Hero.Name}不回头", "Effects": ["Other.AddRelation Hatred Hero +15"]}
+         ]}
+      ] },
+    { "Id": "Frag.GuanBao", "Kind": "Dialog", "Trigger": "TurnStart", "Category": "Friend", "Tension": -1,
+      "Summary": "{Friend.Name}替{Hero.Name}担下了一笔账",
+      "_Source": "《史记·管晏列传》管鲍之交",
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.InCity", {"Not": "Hero.IsProtagonist"}]},
+        {"Name": "Friend", "From": "Pick", "Condition": ["Friend.Civ == Own", "Friend.Care.Hero >= 50", "Hero.Care.Friend >= 30"]}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}和{Friend.Name}合伙做买卖，分钱时{Hero.Name}多拿了一份。有人说闲话，{Friend.Name}说：「他家里穷，不是贪。」"},
+        {"Text": "「生我者父母，知我者{Friend.Name}也。」{Hero.Name}后来逢人就这么说。",
+         "Options": [
+          {"Text": "（一段佳话）", "Effects": ["Hero.AddRelation Gratitude Friend +20", "Hero.AddRelation Trust Friend +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.Mountains", "Kind": "Dialog", "Trigger": "TurnStart", "Category": "Grief", "Tension": 1,
+      "Summary": "{Hero.Name}摔了琴",
+      "_Source": "《吕氏春秋·本味》伯牙绝弦",
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Mood.Grief >= 40", {"Not": "Hero.IsProtagonist"}]}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}从前弹琴，总有个人在旁边听，听得出高山，也听得出流水。那个人不在了。"},
+        {"Text": "{Hero.Name}把琴摔在地上：「世上再没有值得我弹给他听的人。」",
+         "Options": [
+          {"Text": "王把那张琴的碎片收了起来", "Effects": ["Hero.AddRelation Gratitude Protagonist +10", "Hero.AddRelation Grief Self -10"]},
+          {"Text": "由他去", "Effects": ["Hero.AddRelation Despair Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.DrumBasin", "Kind": "Dialog", "Trigger": "Event.SoulmateLost", "Category": "Grief", "Tension": -1,
+      "Summary": "{Hero.Name}在{Lost.Name}的灵前敲着瓦盆唱歌",
+      "_Source": "《庄子·至乐》庄子鼓盆而歌",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Lost", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "{Lost.Name}死了。来吊唁的人看见{Hero.Name}坐在地上，敲着瓦盆唱歌，都说这人疯了。"},
+        {"Text": "{Hero.Name}说：「她本来没有生命，没有形体，没有气。变着变着有了气，有了形，有了命，如今又变回去了，像春夏秋冬走了一轮。我哭什么呢？」",
+         "Options": [
+          {"Text": "（随他唱）", "Effects": ["Hero.AddRelation Grief Self -20"]},
+          {"Text": "王派人陪着他", "Effects": ["Hero.AddRelation Gratitude Protagonist +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.Butterfly", "Kind": "Dialog", "Trigger": "TurnStart", "Category": "Wonder", "Tension": -1,
+      "Summary": "{Hero.Name}梦见自己是一只蝴蝶",
+      "_Source": "《庄子·齐物论》庄周梦蝶",
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Intelligence >= 5", {"Not": "Hero.IsProtagonist"}]}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}梦见自己是一只蝴蝶，飞来飞去，很快活，不知道自己是{Hero.Name}。醒来，又分明是{Hero.Name}。"},
+        {"Text": "「不知道是我梦见了蝴蝶，还是蝴蝶梦见了我。」{Hero.Name}来问你：你能看见门，你知道哪一边是真的吗？",
+         "Options": [
+          {"Text": "「两边都是真的。」", "Effects": ["Hero.AddRelation Joy Self +15", "Hero.AddRelation Trust Protagonist +5"]},
+          {"Text": "「你现在是醒着的。去干活。」", "Effects": ["Hero.AddRelation Respect Protagonist +5"]}
+         ]}
+      ] },
+    { "Id": "Frag.Handan", "Kind": "Dialog", "Trigger": "Event.Promoted", "Category": "Wonder", "Tension": 0,
+      "Summary": "{Hero.Name}晋升那夜，做了一个很长的梦",
+      "_Source": "沈既济《枕中记》黄粱一梦",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}晋升了。那夜枕着一只青瓷枕睡下，梦里出将入相、儿孙满堂，活过了一辈子。"},
+        {"Text": "醒来时，店家蒸的黄粱还没熟。",
+         "Options": [
+          {"Text": "{Hero.Name}笑了，起身去做眼前的事", "Effects": ["Hero.AddRelation Joy Self +10"]},
+          {"Text": "{Hero.Name}想再睡回去", "Effects": ["Hero.AddRelation Despair Self +5"]}
+         ]}
+      ] },
+    { "Id": "Frag.Jingwei", "Kind": "Dialog", "Trigger": "Event.TrialDone", "Category": "Hardship", "Tension": 1,
+      "Summary": "{Hero.Name}的探索这一章没有进展",
+      "_Source": "《山海经·北山经》精卫填海",
+      "Condition": "World.TriggerCount == 0",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}带着人在那里耗了好几天，什么也没找到。回程的路上，看见一只小鸟衔着树枝，一趟一趟往海里扔。"},
+        {"Text": "有人说那鸟是溺死的女娃变的，要把东海填平。{Hero.Name}看了很久。",
+         "Options": [
+          {"Text": "「再去一次。」", "Effects": ["Hero.AddRelation Anger Self +5", "Hero.AddRelation Despair Self -10"]},
+          {"Text": "「海是填不平的。」", "Effects": ["Hero.AddRelation Despair Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.Saiweng", "Kind": "Dialog", "Trigger": "Event.Downed", "Category": "Hardship", "Tension": 0,
+      "Summary": "{Hero.Name}倒下了，有人说这未必是坏事",
+      "_Source": "《淮南子·人间训》塞翁失马",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}在交战里倒下了。来看他的老人讲了个故事：塞上有人丢了马，马带回一匹好马；儿子骑马摔断了腿，却因此躲过了征兵。"},
+        {"Text": "「福兮祸之所伏，祸兮福之所倚。」",
+         "Options": [
+          {"Text": "{Hero.Name}听进去了", "Effects": ["Hero.AddRelation Terror Self -10"]},
+          {"Text": "{Hero.Name}只记得是谁打倒了他", "Effects": ["Hero.AddRelation Anger Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.Yu", "Kind": "Dialog", "Trigger": "Chronicle.Disaster", "Category": "Hardship", "Tension": 1,
+      "Summary": "{Hero.Name}守在遭灾的{World.TriggerCity}，三过家门而不入",
+      "_Source": "《孟子·滕文公上》大禹治水",
+      "Condition": "World.TriggerCiv == YogCiv",
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.InCity", "Hero.Endurance >= 5", "Hero.HasSpouse", {"Not": "Hero.IsProtagonist"}]}
+      ],
+      "Pages": [
+        {"Text": "{World.TriggerCity}遭了灾。{Hero.Name}领着人堵口子、挖沟渠，好几次路过自家门口，听见孩子在里面哭，也没有进去。"},
+        {"Text": "有人报给王：{Hero.Name}已经十几天没合眼了。",
+         "Options": [
+          {"Text": "让他回家歇一夜", "Effects": ["Hero.AddRelation Gratitude Protagonist +15", "Hero.AddRelation Joy Self +10"]},
+          {"Text": "赏他，让他接着干", "Effects": ["Hero.AddRelation Respect Protagonist +10", "Hero.AddRelation Despair Self +5"]}
+         ]}
+      ] },
+    { "Id": "Frag.SnakeCatcher", "Kind": "Dialog", "Trigger": "Event.TaxYear", "Category": "Court", "Tension": 1,
+      "Summary": "{World.TriggerCity}有人说，赋税比毒蛇还毒",
+      "_Source": "柳宗元《捕蛇者说》",
+      "Condition": ["World.TriggerCiv == YogCiv", "World.TriggerId == Short"],
+      "Roles": [
+        {"Name": "Governor", "From": "Trigger", "Condition": "Governor.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "{World.TriggerCity}的账又短了。城里有个捕蛇的人说：他祖父死在蛇口，父亲死在蛇口，他宁肯捕蛇抵税，也不愿去交那份赋。"},
+        {"Text": "「孰知赋敛之毒有甚是蛇者乎！」——账上短的那一截，到底是交不上，还是被{Governor.Name}截了？",
+         "Options": [
+          {"Text": "派人去查{Governor.Name}", "Effects": ["Governor.AddRelation Fear Protagonist +15"]},
+          {"Text": "减一年的赋", "Effects": ["Governor.AddRelation Gratitude Protagonist +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.DeerHorse", "Kind": "Dialog", "Trigger": "Event.MemorialSeenThrough", "Category": "Court", "Tension": 2,
+      "Summary": "王看穿了{Liar.Name}的奏章",
+      "_Source": "《史记·秦始皇本纪》指鹿为马",
+      "Roles": [
+        {"Name": "Liar", "From": "Trigger", "Condition": "Liar.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "你听见了{Liar.Name}写奏章时的心声，和纸上写的完全是两回事。"},
+        {"Text": "从前有人牵一头鹿上殿，说是马，满朝的人有的说马，有的不说话，说鹿的后来都死了。你得让他们知道，在你这里，鹿就是鹿。",
+         "Options": [
+          {"Text": "当廷戳穿{Liar.Name}", "Effects": ["Liar.AddRelation Fear Protagonist +20", "Liar.AddRelation Resentment Protagonist +10"]},
+          {"Text": "私下敲打", "Effects": ["Liar.AddRelation Fear Protagonist +10", "Liar.AddRelation Gratitude Protagonist +5"]}
+         ]}
+      ] },
+    { "Id": "Frag.BiGan", "Kind": "Dialog", "Trigger": "Event.Defied", "Category": "Court", "Tension": 2,
+      "Summary": "{Hero.Name}抗了旨",
+      "_Source": "《史记·殷本纪》比干强谏",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}不肯办。不是怕，是觉得这道旨意错了：「为人臣者，不得不以死争。」"},
+        {"Text": "从前有个王，听了这话说：我听说圣人的心有七窍。于是剖开了那人的胸膛看。",
+         "Options": [
+          {"Text": "王收回了旨意", "Effects": ["Hero.AddRelation Respect Protagonist +15", "Hero.AddRelation Loyalty King +10"]},
+          {"Text": "王记下了这一笔", "Effects": ["Hero.AddRelation Fear Protagonist +15", "Hero.AddRelation Terror Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.Jiang", "Kind": "Dialog", "Trigger": "TurnStart", "Category": "Court", "Tension": -1,
+      "Summary": "{Hero.Name}在河边用直钩钓鱼",
+      "_Source": "《史记·齐太公世家》太公钓于渭滨",
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Age >= 50", "Hero.Intelligence >= 6", {"Not": "Hero.IsProtagonist"}, {"Not": "Hero.IsKing"}]}
+      ],
+      "Pages": [
+        {"Text": "有人报：{Hero.Name}天天坐在河边钓鱼，钩是直的，离水三尺，一条也钓不上来。"},
+        {"Text": "{Hero.Name}说：「愿者上钩。」",
+         "Options": [
+          {"Text": "王亲自去河边请他", "Effects": ["Hero.AddRelation Respect Protagonist +20", "Hero.AddRelation Loyalty King +15"]},
+          {"Text": "王笑了笑，没去", "Effects": ["Hero.AddRelation Contempt Protagonist +5"]}
+         ]}
+      ] },
+    { "Id": "Frag.YeGong", "Kind": "Dialog", "Trigger": "Event.GodGazed", "Category": "Faith", "Tension": 1,
+      "Summary": "{Hero.Name}被神看了一眼，吓坏了",
+      "_Source": "刘向《新序·杂事》叶公好龙",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}平日最爱说神，墙上画神，衣上绣神，逢人就讲神迹。"},
+        {"Text": "这一回，真有一位神朝{Hero.Name}看了一眼。{Hero.Name}抱着头跑回屋里，三天没出门。",
+         "Options": [
+          {"Text": "王去看他", "Effects": ["Hero.AddRelation Terror Self -10", "Hero.AddRelation Trust Protagonist +5"]},
+          {"Text": "让他自己缓过来", "Effects": ["Hero.AddRelation Terror Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.DongYong", "Kind": "Dialog", "Trigger": "Chronicle.Chosen", "Category": "Faith", "Tension": -1,
+      "Summary": "神选中了{Hero.Name}",
+      "_Source": "干宝《搜神记》董永与天女",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "从前有个穷人卖身葬父，路上遇见一个女子要嫁他，替他织了三百匹绢还了债，临走才说：「我是天上的织女，天帝感你孝心，叫我来帮你。」"},
+        {"Text": "现在，也有一位神看中了{Hero.Name}。神给的东西，总是要还的。",
+         "Options": [
+          {"Text": "王为{Hero.Name}高兴", "Effects": ["Hero.AddRelation Joy Self +15", "Hero.AddRelation Trust Protagonist +5"]},
+          {"Text": "王提醒{Hero.Name}：神的恩情最难还", "Effects": ["Hero.AddRelation Terror Self +5", "Hero.AddRelation Respect Protagonist +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.SkyFalling", "Kind": "Dialog", "Trigger": "TurnStart", "Category": "Faith", "Tension": 1,
+      "Summary": "{Hero.Name}整夜担心天会塌下来",
+      "_Source": "《列子·天瑞》杞人忧天",
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Mood.Terror >= 30", {"Not": "Hero.IsProtagonist"}]}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}睡不着，整夜望着天：「天会不会塌下来？」"},
+        {"Text": "从前有人这样问，别人笑他：天不过是积起来的气。可{Hero.Name}说，他看见天上有东西在动，在往下看。他说得没错——屏障外面，确实有东西。",
+         "Options": [
+          {"Text": "「天塌不下来，有我在。」", "Effects": ["Hero.AddRelation Terror Self -15", "Hero.AddRelation Trust Protagonist +10"]},
+          {"Text": "什么也没说", "Effects": ["Hero.AddRelation Terror Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.Mulan", "Kind": "Dialog", "Trigger": "CityAttacked", "Category": "War", "Tension": 1,
+      "Summary": "{Hero.Name}替年老的父亲上了城头",
+      "_Source": "《木兰辞》",
+      "Condition": "World.TriggerCiv == YogCiv",
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": ["Hero.Civ == YogCiv", "Hero.Gender == Female", "Hero.Age >= 16", "Hero.Age <= 35", {"Not": "Hero.IsProtagonist"}]},
+        {"Name": "Father", "From": "Pick", "Condition": ["Hero.Label.Father.Father", "Father.Age >= 50"]}
+      ],
+      "Pages": [
+        {"Text": "{World.TriggerCity}被围了，城里点人守城，点到了{Father.Name}。{Father.Name}已经老了。"},
+        {"Text": "{Hero.Name}说：「阿爷无大儿，木兰无长兄。」她穿上父亲的甲，上了城头。",
+         "Options": [
+          {"Text": "准她去", "Effects": ["Hero.AddRelation Gratitude Protagonist +10", "Father.AddRelation Grief Self +10"]},
+          {"Text": "不准，另点别人", "Effects": ["Hero.AddRelation Anger Self +10", "Father.AddRelation Gratitude Protagonist +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.Wuyi", "Kind": "Dialog", "Trigger": "Event.EnteredBattle", "Category": "War", "Tension": -1,
+      "Summary": "{Hero.Name}和{Comrade.Name}同袍上阵",
+      "_Source": "《诗经·秦风·无衣》",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Comrade", "From": "Pick", "Condition": ["Comrade.Civ == Own", "Comrade.OnMap", "Comrade.Rel.Trust.Hero >= 30"]}
+      ],
+      "Pages": [
+        {"Text": "开打之前，{Comrade.Name}把自己的袍子披到了{Hero.Name}身上：「岂曰无衣？与子同袍。」"},
+        {"Text": "两个人都没再说话。",
+         "Options": [
+          {"Text": "（并肩）", "Effects": ["Hero.AddRelation Trust Comrade +15", "Comrade.AddRelation Trust Hero +10", "Hero.AddRelation Terror Self -10"]}
+         ]}
+      ] },
+    { "Id": "Frag.JieCao", "Kind": "Dialog", "Trigger": "Event.Rescued", "Category": "Debt", "Tension": -1,
+      "Summary": "{Hero.Name}说要报{Rescuer.Name}的救命之恩",
+      "_Source": "《左传·宣公十五年》结草",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"},
+        {"Name": "Rescuer", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}被{Rescuer.Name}从阵前背了回来。醒来第一句话是：「这条命是你的。」"},
+        {"Text": "从前有个老人，女儿被人救下，死后在战场上把草结成绳，绊倒了恩人的敌人。",
+         "Options": [
+          {"Text": "（记下这份恩情）", "Effects": ["Hero.AddRelation Gratitude Rescuer +20", "Rescuer.AddRelation Affection Hero +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.SiGan", "Kind": "Dialog", "Trigger": "Born", "Category": "Kin", "Tension": -1,
+      "Summary": "{Parent.Name}得了孩子{Baby.Name}",
+      "_Source": "《诗经·小雅·斯干》",
+      "Roles": [
+        {"Name": "Baby", "From": "Trigger", "Condition": "Baby.Civ == YogCiv"},
+        {"Name": "Parent", "From": "Pick", "Condition": {"Any": ["Baby.Label.Father.Parent", "Baby.Label.Mother.Parent"]}}
+      ],
+      "Pages": [
+        {"Text": "{Parent.Name}得了孩子，取名{Baby.Name}。屋里点着灯，{Parent.Name}昨夜梦见了熊罴，又梦见了虺蛇，占梦的人说都是吉兆。"},
+        {"Text": "「乃生男子，载寝之床；乃生女子，载寝之地。」老人们还在念旧歌。{Parent.Name}只是抱着孩子笑。",
+         "Options": [
+          {"Text": "王送去一份贺礼", "Effects": ["Parent.AddRelation Gratitude Protagonist +10", "Parent.AddRelation Joy Self +15"]},
+          {"Text": "（不去打扰）", "Effects": ["Parent.AddRelation Joy Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.MengMu", "Kind": "Dialog", "Trigger": "TurnStart", "Category": "Kin", "Tension": -1,
+      "Summary": "{Mother.Name}为了{Kid.Name}，搬了三次家",
+      "_Source": "刘向《列女传·母仪》孟母三迁",
+      "Roles": [
+        {"Name": "Kid", "From": "Pick", "Condition": ["Kid.Civ == YogCiv", "Kid.Age <= 12"]},
+        {"Name": "Mother", "From": "Pick", "Condition": ["Kid.Label.Mother.Mother", "Mother.Civ == Own"]}
+      ],
+      "Pages": [
+        {"Text": "{Mother.Name}带着{Kid.Name}住在坟地旁边，孩子学人哭丧；搬到集市旁边，孩子学人叫卖；最后搬到学宫旁边，孩子才学起了礼数。"},
+        {"Text": "{Mother.Name}说，邻居比房子要紧。",
+         "Options": [
+          {"Text": "让{Kid.Name}进城里读书", "Effects": ["Mother.AddRelation Gratitude Protagonist +15", "Kid.ModifyAttribute Intelligence +1"]},
+          {"Text": "（夸她一句）", "Effects": ["Mother.AddRelation Joy Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.Orphan", "Kind": "Dialog", "Trigger": "Event.Adopted", "Category": "Kin", "Tension": -1,
+      "Summary": "{Parent.Name}收养了{Kid.Name}",
+      "_Source": "《史记·赵世家》赵氏孤儿",
+      "Roles": [
+        {"Name": "Kid", "From": "Trigger", "Condition": "Kid.Civ == YogCiv"},
+        {"Name": "Parent", "From": "Trigger.Other"}
+      ],
+      "Pages": [
+        {"Text": "{Kid.Name}的爹娘不在了。{Parent.Name}把孩子领回家，说：「从今往后，你就是我的。」"},
+        {"Text": "从前有人为了保住一个孤儿，把自己的孩子交了出去，又把孤儿养了十五年。孩子长大以后才知道。",
+         "Options": [
+          {"Text": "（愿这孩子平安长大）", "Effects": ["Kid.AddRelation Affection Parent +15", "Parent.AddRelation Joy Self +10"]}
+         ]}
+      ] },
+    { "Id": "Frag.PeachSpring", "Kind": "Dialog", "Trigger": "Event.Sheltered", "Category": "Hardship", "Tension": -1,
+      "Summary": "{Hero.Name}从一个不知道外面的地方来",
+      "_Source": "陶渊明《桃花源记》",
+      "Roles": [
+        {"Name": "Hero", "From": "Trigger", "Condition": "Hero.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Text": "{Hero.Name}说，他们那里的人世世代代住在山里，不知有汉，无论魏晋。山口有一片桃林，花瓣落在溪水里。"},
+        {"Text": "他出来了，就再也找不到回去的路。",
+         "Options": [
+          {"Text": "「这里也会有桃花。」", "Effects": ["Hero.AddRelation Identification Civ +15", "Hero.AddRelation Trust Protagonist +10"]},
+          {"Text": "派人去找那片桃林", "Effects": ["Hero.AddRelation Gratitude Protagonist +10"]}
+         ]}
+      ] }
+  ]
+}

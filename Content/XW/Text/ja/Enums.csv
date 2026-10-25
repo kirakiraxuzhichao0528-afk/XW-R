@@ -987,3 +987,13 @@ Enum.EOpinionSource.LoanUnpaid,借金を返さない
 Enum.EOpinionSource.Bloodline,婚姻同盟の血筋
 Enum.ETradeResult.Embargoed,両国間は禁輸中で、交易路を開けない
 Enum.EOpinionSource.SameFront,同じ陣営
+Enum.EChronicleKind.Married,結婚
+Enum.EChronicleKind.Divorced,離縁
+Enum.EChronicleKind.SwornOath,義兄弟
+Enum.EChronicleKind.Born,誕生
+Enum.EChronicleKind.Favorite,寵愛
+Enum.EChronicleKind.Scandal,醜聞
+Enum.EChronicleKind.Chosen,神選
+Enum.EChronicleKind.Offered,献上
+Enum.EChronicleKind.ElderAscended,旧神への昇格
+Enum.EChronicleKind.Cherished,衆人の哀悼

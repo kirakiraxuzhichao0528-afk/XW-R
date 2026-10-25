@@ -63,6 +63,7 @@
 #include "World/Oracles.h"
 #include "World/Church.h"
 #include "World/Factions.h"
+#include "Story/StoryEngine.h"
 #include "World/YogAbilities.h"
 
 namespace
@@ -501,6 +502,7 @@ namespace
 		V.Field(TEXT("ChildCandidates"), P.ChildCandidates);
 		V.Field(TEXT("RecommendedSites"), P.RecommendedSites);
 	}
+		V.Field(TEXT("GraceTurns"), P.GraceTurns);
 
 	void Visit(FDocumentParams& P, FXWParamVisitor& V)
 	{
@@ -1052,6 +1054,27 @@ namespace
 		V.Field(TEXT("DealPerTurnDiscount"), P.DealPerTurnDiscount);   // 交易估价（玩家介入 E-4a）
 		V.Field(TEXT("DealLuxuryNewValue"), P.DealLuxuryNewValue);
 		V.Field(TEXT("DealLuxuryOwnedValue"), P.DealLuxuryOwnedValue);
+	void Visit(FStoryParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("MaxFragmentsPerTurn"), P.MaxFragmentsPerTurn);
+		V.Field(TEXT("TensionWindow"), P.TensionWindow);
+		V.Field(TEXT("Period"), P.Period);
+		V.Field(TEXT("AmplitudeBase"), P.AmplitudeBase);
+		V.Field(TEXT("AmplitudePerCity"), P.AmplitudePerCity);
+		V.Field(TEXT("AmplitudeMax"), P.AmplitudeMax);
+		V.Field(TEXT("Deadband"), P.Deadband);
+		V.Field(TEXT("DeathTension"), P.DeathTension);
+		V.Field(TEXT("DeathTensionMax"), P.DeathTensionMax);
+		V.Field(TEXT("LostCityTension"), P.LostCityTension);
+		V.Field(TEXT("WarTension"), P.WarTension);
+		V.Field(TEXT("CalmTension"), P.CalmTension);
+		V.Field(TEXT("CategoryCooldown"), P.CategoryCooldown);
+		V.Field(TEXT("HistoryLinesPerEra"), P.HistoryLinesPerEra);
+		V.Field(TEXT("HistoryClosePeople"), P.HistoryClosePeople);
+		V.Field(TEXT("CherishedCareLine"), P.CherishedCareLine);
+		V.Field(TEXT("CherishedCount"), P.CherishedCount);
+	}
+
 		V.Field(TEXT("DealStrategicValue"), P.DealStrategicValue);
 		V.Field(TEXT("DealItemBaseValue"), P.DealItemBaseValue);
 		V.Field(TEXT("DealItemReasonValue"), P.DealItemReasonValue);
@@ -1276,6 +1299,7 @@ namespace
 				{
 					Errors.Add(FString::Printf(TEXT("%s item %d is not a number: \"%s\""), *Table.Where(Row, TEXT("Value")), Index + 1, *Items[Index]));
 					return;
+			MakeEntry<FStoryParams>(TEXT("Story")),
 				}
 				Values[Index] = FCString::Atof(*Items[Index]);
 			}
@@ -1410,3 +1434,4 @@ XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FOracleParams)
 XW_DEFINE_PARAMS(FYogAbilityParams)
 XW_DEFINE_PARAMS(FChurchParams)
+XW_DEFINE_PARAMS(FStoryParams)

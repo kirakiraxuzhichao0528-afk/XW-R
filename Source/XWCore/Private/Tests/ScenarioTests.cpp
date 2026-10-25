@@ -74,6 +74,9 @@
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
 #include "World/YogStart.h"
+#include "Story/StoryEngine.h"
+#include "Story/StoryTable.h"
+#include "World/Experience.h"
 #include "World/PlayerEvents.h"
 #include "World/Diplomacy.h"
 #include "World/Modifiers.h"
@@ -2477,6 +2480,134 @@ namespace XWScenario
 	/** 外交的盟约（第一版落地 L7a）的几步 */
 	bool RunPactStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
+	/** 战斗补充（第一版落地 L7b：心气、小队、谁指挥、俘获与囚、城破处置、刺杀）的几步 */
+	bool RunWarfareStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		auto Person = [&Run, &S](const TCHAR* Field) { FString Name; S.TryGetStringField(Field, Name); return Run.Get(Name); };
+		auto WantBool = [&S](const TCHAR* Field) { bool b = true; S.TryGetBoolField(Field, b); return b; };
+		if (Do == TEXT("Mood"))   // 心境直接写成这个数：{"Do":"Mood","Who":"甲","Kind":"Terror","Value":100}
+		{
+			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), FName(*S.GetStringField(TEXT("Kind"))), FNetNode::MakeSelf(), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
+			return true;
+		}
+		if (Do == TEXT("Personality"))   // 定十六型：{"Do":"Personality","Who":"甲","Type":"ISTJ"}（崩溃挑哪种看劣势功能）
+		{
+			if (FPerson* P = Run.Person(Who)) { P->Personality.Type = FName(*S.GetStringField(TEXT("Type"))); }
+			return true;
+		}
+		if (Do == TEXT("MoraleCheck"))   // 心气到底判一次：{"Do":"MoraleCheck","Who":"甲","Battle":true,"Expect":"Flee | Berserk | Freeze | Surrender | Inspired | None"}
+		{
+			bool bInspired = false;
+			const EMoraleBreak Got = XWMorale::CheckBottom(Run.World, Run.Get(Who), WantBool(TEXT("Battle")), &bInspired);
+			const FString GotText = bInspired ? FString(TEXT("Inspired")) : FString(GetMoraleBreakId(Got));
+			FString Want = TEXT("None");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			if (GotText != Want) { Run.Fail(Index, FString::Printf(TEXT("%s morale check expected %s, got %s (morale %.1f)"), *Who, *Want, *GotText, XWSerenity::GetPersonMorale(Run.World, Run.Get(Who)))); }
+			return true;
+		}
+		if (Do == TEXT("Down"))   // 打倒（照战斗发「倒下」）：{"Do":"Down","Who":"甲","By":"乙"}
+		{
+			FPerson* P = Run.Person(Who);
+			if (!P) { return true; }
+			XWCombat::ApplyDamage(*P, 1.0e6f, Run.World.CombatParams);
+			P->DownedTurn = Run.World.GetCurrentTurn();
+			FWorldEvent E;
+			E.Kind = EWorldEventKind::Downed;
+			E.Person = Run.Get(Who);
+			E.Other = Person(TEXT("By"));
+			XWEvents::Note(Run.World, MoveTemp(E));
+			return true;
+		}
+		if (Do == TEXT("Squad"))   // 开一桩差事当小队：{"Do":"Squad","Leader":"甲","Members":["乙"],"Kind":"Training"}
+		{
+			FErrandOrder O;
+			O.Kind = FName(*S.GetStringField(TEXT("Kind")));
+			O.Leader = Person(TEXT("Leader"));
+			const FPerson* L = Run.World.GetEntities().FindPerson(O.Leader);
+			O.Issuer = FNetNode::Of(L ? Run.World.GetRulerOf(L->Civilization) : FPersonHandle());
+			O.Beneficiary = FHolder::Treasury(L ? L->Civilization : FCivilizationHandle());
+			const TArray<TSharedPtr<FJsonValue>>* Members = nullptr;
+			if (S.TryGetArrayField(TEXT("Members"), Members)) { for (const TSharedPtr<FJsonValue>& V : *Members) { O.Members.Add(Run.Get(V->AsString())); } }
+			FString Why;
+			if (XWErrands::Start(Run.World, O, &Why) == INDEX_NONE) { Run.Fail(Index, TEXT("Squad failed: ") + Why); }
+			return true;
+		}
+		if (Do == TEXT("MoraleTurn")) { XWMorale::TickTurn(Run.World); return true; }
+		if (Do == TEXT("FollowLeaders")) { XWMorale::FollowLeaders(Run.World); return true; }
+		if (Do == TEXT("CaptivesTurn")) { XWCaptives::TickTurn(Run.World); return true; }
+		if (Do == TEXT("CaptivesYear")) { XWCaptives::TickYear(Run.World); return true; }
+		if (Do == TEXT("AssassinTurn")) { XWAssassins::TickTurn(Run.World); return true; }
+		if (Do == TEXT("Flee"))   // 被献的人逃：{"Do":"Flee","Who":"甲","Civ":2,"Expect":true}
+		{
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const bool bGot = Run.CivList.IsValidIndex(C) && XWCaptives::TryFlee(Run.World, Run.Get(Who), Run.CivList[C]);
+			if (bGot != WantBool(TEXT("Expect"))) { Run.Fail(Index, FString::Printf(TEXT("%s flee expected %s"), *Who, bGot ? TEXT("no") : TEXT("yes"))); }
+			return true;
+		}
+		if (Do == TEXT("FactionPlot"))   // 拥立派系的头领去刺杀主角：{"Do":"FactionPlot","Who":"头领","Civ":2,"Strength":2,"Expect":true}
+		{
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			const bool bGot = Run.CivList.IsValidIndex(C) && XWAssassins::TryFactionPlot(Run.World, Run.Get(Who), Run.CivList[C], (float)S.GetNumberField(TEXT("Strength")));
+			if (bGot != WantBool(TEXT("Expect"))) { Run.Fail(Index, FString::Printf(TEXT("faction plot expected %s"), bGot ? TEXT("no") : TEXT("yes"))); }
+			return true;
+		}
+		if (Check == TEXT("Break"))   // {"Check":"Break","Who":"甲","Is":"Flee"}
+		{
+			FString Want = TEXT("None");
+			S.TryGetStringField(TEXT("Is"), Want);
+			const FString Got = GetMoraleBreakId(XWMorale::GetBreak(Run.World, Run.Get(Who)));
+			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s break expected %s, got %s"), *Who, *Want, *Got)); }
+			return true;
+		}
+		if (Check == TEXT("Directed"))   // 玩家指挥不指挥：{"Check":"Directed","Who":"甲","Is":true}
+		{
+			if (XWMorale::IsPlayerDirected(Run.World, Run.Get(Who)) != WantBool(TEXT("Is"))) { Run.Fail(Index, Who + TEXT(" directed: unexpected")); }
+			return true;
+		}
+		if (Check == TEXT("DamageFactor"))   // 振奋的伤害倍数：{"Check":"DamageFactor","Who":"甲","Value":1.1}
+		{
+			const float Got = XWMorale::GetDamageFactor(Run.World, Run.Get(Who));
+			if (!FMath::IsNearlyEqual(Got, (float)S.GetNumberField(TEXT("Value")), 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("%s damage factor %.3f"), *Who, Got)); }
+			return true;
+		}
+		if (Check == TEXT("Leader"))   // 他那桩差事的队长：{"Check":"Leader","Who":"队员","Is":"队长"}
+		{
+			const FErrand* E = XWErrands::FindActiveOf(Run.World, Run.Get(Who));
+			if (!E || E->Leader != Person(TEXT("Is"))) { Run.Fail(Index, Who + TEXT(": unexpected squad leader")); }
+			return true;
+		}
+		if (Check == TEXT("SquadErrand"))   // 他在办的差事：{"Check":"SquadErrand","Who":"甲","Kind":"Assassinate","Target":"主角"}
+		{
+			const FErrand* E = XWErrands::FindActiveOf(Run.World, Run.Get(Who));
+			FString Target;
+			const bool bTarget = S.TryGetStringField(TEXT("Target"), Target);
+			if (!E || E->Kind != FName(*S.GetStringField(TEXT("Kind"))) || (bTarget && E->Target != FNetNode::Of(Run.Get(Target)))) { Run.Fail(Index, Who + TEXT(": unexpected errand")); }
+			return true;
+		}
+		if (Check == TEXT("Captive"))   // 囚：{"Check":"Captive","Who":"甲","In":"门扉"}；{"Check":"Captive","Who":"甲","Is":false}
+		{
+			FString In;
+			const FCityHandle Got = XWCaptives::GetPrison(Run.World, Run.Get(Who));
+			if (S.TryGetStringField(TEXT("In"), In)) { const FCityHandle* C = Run.Cities.Find(In); if (!C || Got != *C) { Run.Fail(Index, Who + TEXT(" not held in ") + In); } }
+			else if (Got.IsSet() != WantBool(TEXT("Is"))) { Run.Fail(Index, Who + TEXT(" captive: unexpected")); }
+			return true;
+		}
+		if (Check == TEXT("Fugitive"))
+		{
+			if (XWCaptives::IsFugitive(Run.World, Run.Get(Who)) != WantBool(TEXT("Is"))) { Run.Fail(Index, Who + TEXT(" fugitive: unexpected")); }
+			return true;
+		}
+		if (Check == TEXT("SquadNear"))   // 两人相距不超过：{"Check":"SquadNear","Who":"甲","Of":"乙","Within":1}
+		{
+			const FPerson* A = Run.World.GetEntities().FindPerson(Run.Get(Who));
+			const FPerson* B = Run.World.GetEntities().FindPerson(Person(TEXT("Of")));
+			const int32 D = A && B && A->IsOnMap() && B->IsOnMap() ? Run.World.GetGrid().GetDistance(A->TileIndex, B->TileIndex) : MAX_int32;
+			if (D > (int32)S.GetNumberField(TEXT("Within"))) { Run.Fail(Index, FString::Printf(TEXT("%s is %d tiles away"), *Who, D)); }
+			return true;
+		}
+		return false;
+	}
+
 		if (Do == TEXT("PactTurn")) { XWPacts::TickTurn(Run.World); return true; }   // 施压三段、召集到期
 		if (Do == TEXT("PactYear")) { XWPacts::TickYear(Run.World); return true; }   // 朝贡、独立、借贷还款、被威胁找盟友
 		if (Check != TEXT("Pact")) { return false; }
@@ -2949,6 +3080,7 @@ namespace XWScenario
 		if (Do == TEXT("Attack"))
 		{
 			// 一次出手：Target = 普攻打谁（不写 = 只放主动）；SkillTargets = 术式目标预填
+		if (RunStoryStep(Run, Index, S, Do, Check, Who)) { return; }
 			FString Target;
 			S.TryGetStringField(TEXT("Target"), Target);
 			XWCombat::FActOrder Order;

@@ -73,6 +73,7 @@ const TCHAR* GetOracleKindId(EOracleKind Kind)
 	case EOracleKind::Abandon:       return TEXT("Abandon");
 	case EOracleKind::Despair:       return TEXT("Despair");
 	case EOracleKind::Support:       return TEXT("Support");
+	case EOracleKind::Decipher:      return TEXT("Decipher");
 	default: return TEXT("?");
 	}
 }
@@ -509,6 +510,9 @@ namespace
 			G.Goal = 1;
 			return true;
 		case EOracleKind::Destruction:
+			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier * S));
+			return true;
+		case EOracleKind::Decipher:   // 解密（L8a）：攒几条线索
 			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier * S));
 			return true;
 		case EOracleKind::Transgression:
@@ -1293,6 +1297,14 @@ namespace
 			const float Aid = G->bIsPlayerGod ? 0.0f : FMath::Min3(Gap, Params().ChosenBattleAid, G->Divinity - 1.0f);
 			if (Aid <= 0.0f) { continue; }
 			P->BoundReason += Aid;
+				FChronicleEntry Entry;   // 编年史「神选」（L8a；他的神谕照旧不进编年史）
+				Entry.Kind = EChronicleKind::Chosen;
+				Entry.Person = Best;
+				Entry.God = God;
+				Entry.Civ = World.GetEntities().FindPerson(Best) ? World.GetEntities().FindPerson(Best)->Civilization : FCivilizationHandle();
+				Entry.SubjectName = XWNetwork::GetNodeName(World, FNetNode::Of(Best));
+				Entry.OtherName = G->Name;
+				XWChronicle::Note(World, MoveTemp(Entry));
 			G->Divinity -= Aid;
 		}
 	}
@@ -1407,6 +1419,9 @@ namespace
 					break;
 				}
 			}
+			break;
+		case EWorldEventKind::TrialDone:   // 解密（L8a）：本国的探索一章出了线索或突破
+			if (Event.Count >= 1) { ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Decipher && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } }); }
 			break;
 		default:
 			break;

@@ -17,7 +17,15 @@
 #include "World/Experience.h"
 #include "Entity/CityRegistry.h"
 #include "World/AppeasementTypes.h"
+#include "World/Bonds.h"
+#include "World/Errands.h"
+#include "World/Exploration.h"
+#include "World/Network.h"
+#include "World/Oracles.h"
+#include "World/Relations.h"
 #include "World/ResourceTypes.h"
+#include "World/Romance.h"
+#include "World/YogStart.h"
 #include "Story/StoryEngine.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -113,6 +121,18 @@ const TCHAR* GetStoryIfGoneId(EStoryIfGone IfGone)
 	}
 }
 
+const TCHAR* GetStoryLayerId(EStoryLayer Layer)
+{
+	switch (Layer)
+	{
+	case EStoryLayer::Fragment: return TEXT("Fragment");
+	case EStoryLayer::Main:     return TEXT("Main");
+	case EStoryLayer::Hint:     return TEXT("Hint");
+	case EStoryLayer::Ending:   return TEXT("Ending");
+	default:                    return TEXT("?");
+	}
+}
+
 const TCHAR* GetStoryCompareText(EStoryCompare Compare)
 {
 	switch (Compare)
@@ -163,9 +183,43 @@ namespace
 		TFunction<bool(const FXWWorld&, const FPerson*, const FString&, FValue&)> Get;
 		/** 带参数的字段：参数写得对不对（加载时查）；空 = 不查 */
 		TFunction<bool(const FString&, FString&)> CheckParam;
-		/** 触发的城 / 文明（从绑定里取，不走 Get；A-3g）：0 不是 · 1 触发城 · 2 触发城.文明 · 3 触发文明 · 4 触发对方文明 */
+		/** 触发的城 / 文明（从绑定里取，不走 Get；A-3g）：0 不是 · 1 触发城 · 2 触发城.文明 · 3 触发文明 · 4 触发对方文明 · 5 触发的 Id · 6 触发的计数（L8a） */
 		int32 TriggerSlot = 0;
+		/** 要这个人的句柄才算得出的（关系网络，L8a）：设了就用它，不用 Get */
+		TFunction<bool(const FXWWorld&, FPersonHandle, const FPerson*, const FString&, FValue&)> GetHandle;
+		/** 两个人之间的（L8a）：参数最后一段是另一个角色（`Rel.Trust.Other`、`Care.Other`），从绑定里取他 */
+		bool bToward = false;
+		TFunction<bool(const FXWWorld&, FPersonHandle, FPersonHandle, const FString&, FValue&)> GetToward;
 	};
+
+	/** 两人之间的字段的参数：`<种类>.<角色>` 或只有 `<角色>`；拆出种类与角色 */
+	void SplitTowardParam(const FString& Param, FString& OutKind, FString& OutRole)
+	{
+		if (!Param.Split(TEXT("."), &OutKind, &OutRole, ESearchCase::CaseSensitive, ESearchDir::FromEnd)) { OutKind.Reset(); OutRole = Param; }
+	}
+
+	/** 他对多少人有某种在乎 / 仇恨（关系网络里他的那本账，对人的） */
+	int32 CountTies(const FXWWorld& World, FPersonHandle H, TFunctionRef<bool(FPersonHandle)> Pred)
+	{
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H));
+		int32 N = 0;
+		if (!Book) { return 0; }
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			const FPersonHandle T = Tie.Target.AsPerson();
+			if (T.IsSet() && T != H && World.GetEntities().FindPerson(T) && Pred(T)) { ++N; }
+		}
+		return N;
+	}
+
+	/** 他对谁有这个身份（恋人、挚爱、结义……） */
+	bool HasAnyLabel(const FXWWorld& World, FPersonHandle H, const TCHAR* Label)
+	{
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H));
+		if (!Book) { return false; }
+		for (const FRelationTie& Tie : Book->Ties) { if (Tie.Target.AsPerson().IsSet() && Tie.HasLabel(Label) && World.GetEntities().FindPerson(Tie.Target.AsPerson())) { return true; } }
+		return false;
+	}
 
 	/** 剧情参数：`<Id>`（发生过没有）· `<Id>.Choice` / `<Id>.ChoiceN`（第 N 次抉择选了第几项）· `<Id>.TurnsAgo`。OutChoice：第几次抉择（1 起），0 = 不问选项 */
 	void SplitStoryParam(const FString& Param, FString& OutId, FString& OutSuffix, int32& OutChoice)
@@ -239,12 +293,7 @@ namespace
 		Person(TEXT("Divinity"), EStoryValueType::Number, TEXT("held divinity"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->GetHeldDivinity(); return true; });
 		Person(TEXT("DivinityCap"), EStoryValueType::Number, TEXT("divinity ceiling"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->GetDivinityCeiling(); return true; });
 		Person(TEXT("ReasonCapacity"), EStoryValueType::Number, TEXT("reason capacity"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->ReasonCapacity; return true; });
-		const TCHAR* Axes[(int32)EPersonalityAxis::Num] = { TEXT("Personality.Extraversion"), TEXT("Personality.Intuition"), TEXT("Personality.Feeling"), TEXT("Personality.Perceiving") };
-		for (int32 A = 0; A < (int32)EPersonalityAxis::Num; ++A)
-		{
-			Person(Axes[A], EStoryValueType::Number, TEXT("-1 ~ 1, positive end"), [A](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Personality.Get((EPersonalityAxis)A); return true; });
-		}
-		// 荣格八维（重做落地 0c）：类型、功能栈四个位置、八个功能分。上面四根轴是从类型字母推出的 +1 / -1，剧情系统重做时删（用户 2026-10-17 定）
+		// 荣格八维（重做落地 0c）：类型、功能栈四个位置、八个功能分。四根轴（+1 / −1）L8a 剧情重做时删了（用户 2026-10-17 定）
 		Person(TEXT("Personality.Type"), EStoryValueType::Text, TEXT("sixteen-type letters (INTJ ...); empty = none"), [](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Text = P->Personality.Type.IsNone() ? FString() : P->Personality.Type.ToString(); return true; });
 		{
 			const TCHAR* Positions[4] = { TEXT("Personality.Dominant"), TEXT("Personality.Auxiliary"), TEXT("Personality.Tertiary"), TEXT("Personality.Inferior") };
@@ -262,6 +311,83 @@ namespace
 		{
 			Person(*(FString(TEXT("Personality.")) + GetCognitiveFunctionId((ECognitiveFunction)F)), EStoryValueType::Number, TEXT("function score 0 ~ 100"), [F](const FXWWorld&, const FPerson* P, const FString&, FValue& V) { V.Number = P->Personality.Functions[F]; return true; });
 		}
+		// ---- 关系网络（第一版落地 L8a：选角条件读关系网络） ----
+		auto PersonH = [](const TCHAR* Name, EStoryValueType Type, const TCHAR* Note, TFunction<bool(const FXWWorld&, FPersonHandle, const FPerson*, const FString&, FValue&)> Get)
+		{
+			FField F; F.Name = Name; F.Type = Type; F.Note = Note; F.GetHandle = MoveTemp(Get);
+			F.Get = [](const FXWWorld&, const FPerson*, const FString&, FValue&) { return false; };
+			List.Add(MoveTemp(F));
+		};
+		auto Rel = [](const FXWWorld& W, FPersonHandle H, const TCHAR* Kind, FNetNode To) { return To.IsSet() ? (double)XWNetwork::Get(W, FNetNode::Of(H), Kind, To) : 0.0; };
+		PersonH(TEXT("IsProtagonist"), EStoryValueType::Bool, TEXT("the protagonist (Yog's agent)"), [](const FXWWorld&, FPersonHandle, const FPerson* P, const FString&, FValue& V) { V.Number = P->bProtagonist ? 1.0 : 0.0; return true; });
+		PersonH(TEXT("IsKing"), EStoryValueType::Bool, TEXT("the head of his civilization"), [](const FXWWorld& W, FPersonHandle H, const FPerson* P, const FString&, FValue& V) { V.Number = P->Civilization.IsSet() && W.GetRulerOf(P->Civilization) == H ? 1.0 : 0.0; return true; });
+		{
+			FField F; F.Name = TEXT("Mood"); F.bParam = true; F.Type = EStoryValueType::Number;
+			F.Note = TEXT("Mood.<Grief / Anger / Terror / Joy / Despair> = his mood 0 ~ 100");
+			F.Get = [](const FXWWorld&, const FPerson*, const FString&, FValue&) { return false; };
+			F.GetHandle = [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString& Param, FValue& V) { V.Number = XWNetwork::Get(W, FNetNode::Of(H), FName(*Param), FNetNode::Of(H)); return true; };
+			F.CheckParam = [](const FString& Param, FString& OutError)
+			{
+				const FRelationKindDef* Def = XWNetwork::FindKind(FName(*Param));
+				if (Def && Def->Target == ENetNodeKind::Self) { return true; }
+				OutError = FString::Printf(TEXT("\"%s\" is not a mood kind (Grief / Anger / Terror / Joy / Despair)"), *Param);
+				return false;
+			};
+			List.Add(MoveTemp(F));
+		}
+		PersonH(TEXT("Identification"), EStoryValueType::Number, TEXT("identification with his own civilization 0 ~ 100"), [Rel](const FXWWorld& W, FPersonHandle H, const FPerson* P, const FString&, FValue& V) { V.Number = Rel(W, H, TEXT("Identification"), FNetNode::Of(P->Civilization)); return true; });
+		PersonH(TEXT("Loyalty"), EStoryValueType::Number, TEXT("loyalty to the head of his civilization 0 ~ 100"), [Rel](const FXWWorld& W, FPersonHandle H, const FPerson* P, const FString&, FValue& V) { V.Number = Rel(W, H, TEXT("Loyalty"), FNetNode::Of(W.GetRulerOf(P->Civilization))); return true; });
+		PersonH(TEXT("TrustHero"), EStoryValueType::Number, TEXT("trust in the protagonist 0 ~ 100"), [Rel](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = Rel(W, H, TEXT("Trust"), FNetNode::Of(W.GetProtagonist())); return true; });
+		PersonH(TEXT("FaithLevel"), EStoryValueType::Number, TEXT("faith in his main god 0 ~ 100 (0 = believes in none)"), [Rel](const FXWWorld& W, FPersonHandle H, const FPerson* P, const FString&, FValue& V) { V.Number = Rel(W, H, TEXT("Faith"), FNetNode::Of(P->MainGod)); return true; });
+		PersonH(TEXT("CareCount"), EStoryValueType::Number, TEXT("how many living people he cares about (care >= 40)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V)
+		{
+			V.Number = CountTies(W, H, [&W, H](FPersonHandle T) { return XWBonds::GetCare(W, H, T) >= 40.0f; });
+			return true;
+		});
+		PersonH(TEXT("GrudgeCount"), EStoryValueType::Number, TEXT("how many living people he holds a grudge against (grudge >= 40)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V)
+		{
+			V.Number = CountTies(W, H, [&W, H](FPersonHandle T) { return XWBonds::GetGrudge(W, H, T) >= 40.0f; });
+			return true;
+		});
+		PersonH(TEXT("Orientation"), EStoryValueType::Text, TEXT("sexual orientation Id (L6)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Text = GetOrientationId(XWBonds::GetOrientation(W, H)); return true; });
+		PersonH(TEXT("HasSpouse"), EStoryValueType::Bool, TEXT("married, spouse alive"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = HasAnyLabel(W, H, TEXT("Spouse")) ? 1.0 : 0.0; return true; });
+		PersonH(TEXT("HasLover"), EStoryValueType::Bool, TEXT("has a living lover"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = HasAnyLabel(W, H, TEXT("Lover")) ? 1.0 : 0.0; return true; });
+		PersonH(TEXT("HasSoulmate"), EStoryValueType::Bool, TEXT("has a living soulmate (L6)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = HasAnyLabel(W, H, TEXT("Soulmate")) ? 1.0 : 0.0; return true; });
+		PersonH(TEXT("HasSwornSibling"), EStoryValueType::Bool, TEXT("has a living sworn sibling (L6)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = HasAnyLabel(W, H, TEXT("SwornSibling")) ? 1.0 : 0.0; return true; });
+		PersonH(TEXT("IsAdmirer"), EStoryValueType::Bool, TEXT("admires the head of his civilization (L6)"), [](const FXWWorld& W, FPersonHandle H, const FPerson* P, const FString&, FValue& V) { V.Number = XWRomance::IsAdmirer(W, H, W.GetRulerOf(P->Civilization)) ? 1.0 : 0.0; return true; });
+		PersonH(TEXT("IsChosen"), EStoryValueType::Bool, TEXT("chosen by some god (L5b)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = XWOracles::GetChosenGod(W, H).IsSet() ? 1.0 : 0.0; return true; });
+		PersonH(TEXT("Tags"), EStoryValueType::List, TEXT("tags stories put on him (Lean.Curious ...); use contains"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V)
+		{
+			TArray<FName> Tags;
+			XWStoryEngine::GetTags(W, H, Tags);
+			for (FName T : Tags) { V.List.Add(T.ToString()); }
+			V.Text = FString::Join(V.List, TEXT(", "));
+			return true;
+		});
+		auto Toward = [](const TCHAR* Name, EStoryValueType Type, bool bKind, const TCHAR* Note, TFunction<bool(const FXWWorld&, FPersonHandle, FPersonHandle, const FString&, FValue&)> Get)
+		{
+			FField F; F.Name = Name; F.bParam = true; F.bToward = true; F.Type = Type; F.Note = Note; F.GetToward = MoveTemp(Get);
+			F.Get = [](const FXWWorld&, const FPerson*, const FString&, FValue&) { return false; };
+			F.CheckParam = [bKind](const FString& Param, FString& OutError)
+			{
+				FString Kind, Role;
+				SplitTowardParam(Param, Kind, Role);
+				if (!bKind) { if (Kind.IsEmpty()) { return true; } OutError = TEXT("write <field>.<role>"); return false; }
+				const FRelationKindDef* Def = XWNetwork::FindKind(FName(*Kind));
+				if (Def && Def->Target == ENetNodeKind::Person) { return true; }
+				OutError = FString::Printf(TEXT("\"%s\" is not a relation kind toward a person (write <field>.<kind>.<role>)"), *Kind);
+				return false;
+			};
+			List.Add(MoveTemp(F));
+		};
+		Toward(TEXT("Rel"), EStoryValueType::Number, true, TEXT("Rel.<kind>.<role> = his value of that relation toward the other role (Trust, Affection, Hatred ...)"),
+			[](const FXWWorld& W, FPersonHandle H, FPersonHandle O, const FString& Kind, FValue& V) { V.Number = XWNetwork::Get(W, FNetNode::Of(H), FName(*Kind), FNetNode::Of(O)); return true; });
+		Toward(TEXT("Label"), EStoryValueType::Bool, true, TEXT("Label.<kind>.<role> = he has that bond toward the other role (Lover, Spouse, SwornSibling, Soulmate ...)"),
+			[](const FXWWorld& W, FPersonHandle H, FPersonHandle O, const FString& Kind, FValue& V) { V.Number = XWNetwork::HasLabel(W, FNetNode::Of(H), FName(*Kind), FNetNode::Of(O)) ? 1.0 : 0.0; return true; });
+		Toward(TEXT("Care"), EStoryValueType::Number, false, TEXT("Care.<role> = how much he cares about the other role (XWBonds::GetCare)"),
+			[](const FXWWorld& W, FPersonHandle H, FPersonHandle O, const FString&, FValue& V) { V.Number = XWBonds::GetCare(W, H, O); return true; });
+		Toward(TEXT("Grudge"), EStoryValueType::Number, false, TEXT("Grudge.<role> = his grudge against the other role (XWBonds::GetGrudge)"),
+			[](const FXWWorld& W, FPersonHandle H, FPersonHandle O, const FString&, FValue& V) { V.Number = XWBonds::GetGrudge(W, H, O); return true; });
 		{
 			FField F; F.Name = TEXT("Experience"); F.bParam = true; F.Type = EStoryValueType::Number;
 			F.Note = TEXT("Experience.<Id> = total count; .Segments = segments; .First = turn of the first one; .TurnsAgo = turns since the last one (the last two are unavailable when it never happened). Ids are in Experiences.csv");
@@ -314,8 +440,52 @@ namespace
 			};
 			Trigger(TEXT("TriggerCity"), EStoryValueType::Text, 1, TEXT("the city of CityAttacked / CityCaptured (name); unavailable for other triggers"));
 			Trigger(TEXT("TriggerCity.Civ"), EStoryValueType::Civilization, 2, TEXT("that city's current owner"));
-			Trigger(TEXT("TriggerCiv"), EStoryValueType::Civilization, 3, TEXT("CityAttacked = owner; CityCaptured = new owner; MetCiv = the civ that met the other"));
-			Trigger(TEXT("TriggerOtherCiv"), EStoryValueType::Civilization, 4, TEXT("CityCaptured = former owner; MetCiv = the civ that was met"));
+			Trigger(TEXT("TriggerCiv"), EStoryValueType::Civilization, 3, TEXT("CityAttacked = owner; CityCaptured = new owner; CivMet = the civ that met the other"));
+			Trigger(TEXT("TriggerOtherCiv"), EStoryValueType::Civilization, 4, TEXT("CityCaptured = former owner; CivMet = the civ that was met"));
+			Trigger(TEXT("TriggerId"), EStoryValueType::Text, 5, TEXT("Id of the world event / chronicle (edict, oracle template, explore template ...); Ending = the cause of death"));
+			Trigger(TEXT("TriggerCount"), EStoryValueType::Number, 6, TEXT("Count of the world event / chronicle"));
+		}
+		{
+			FField F; F.Name = TEXT("YogCities"); F.bPerson = false; F.Type = EStoryValueType::Number; F.Note = TEXT("cities of Yog's civilization");
+			F.Get = [](const FXWWorld& W, const FPerson*, const FString&, FValue& V) { TArray<FCityHandle> C; W.GetCities().GetCitiesOf(XWYogStart::FindYogCivilization(W), C); V.Number = C.Num(); return true; };
+			List.Add(MoveTemp(F));
+		}
+		{
+			FField F; F.Name = TEXT("Tension"); F.bPerson = false; F.Type = EStoryValueType::Number; F.Note = TEXT("storyteller tension of Yog's civilization now (L8a)");
+			F.Get = [](const FXWWorld& W, const FPerson*, const FString&, FValue& V) { V.Number = XWStoryEngine::GetTension(W, XWYogStart::FindYogCivilization(W)); return true; };
+			List.Add(MoveTemp(F));
+		}
+		{
+			FField F; F.Name = TEXT("OracleFulfilled"); F.bPerson = false; F.bParam = true; F.Type = EStoryValueType::Number;
+			F.Note = TEXT("OracleFulfilled.<template Id> = how many times Yog's civilization fulfilled that oracle (chronicle)");
+			F.Get = [](const FXWWorld& W, const FPerson*, const FString& Param, FValue& V)
+			{
+				const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(W);
+				int32 N = 0;
+				for (const FChronicleEntry& E : W.GetChronicle().GetEntries()) { if (E.Kind == EChronicleKind::OracleFulfilled && E.Civ == Yog && E.Id == FName(*Param)) { ++N; } }
+				V.Number = N;
+				return true;
+			};
+			List.Add(MoveTemp(F));
+		}
+		{
+			FField F; F.Name = TEXT("Clue"); F.bPerson = false; F.bParam = true; F.Type = EStoryValueType::Number;
+			F.Note = TEXT("Clue.<clue Id> = how many errands of Yog's civilization brought back that clue (Clue.AbyssEcho ..., L5d)");
+			F.Get = [](const FXWWorld& W, const FPerson*, const FString& Param, FValue& V)
+			{
+				const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(W);
+				const FName Clue(*(TEXT("Clue.") + Param));
+				int32 N = 0;
+				for (const FErrand& E : W.Errands.List)
+				{
+					const FPerson* Leader = W.GetEntities().FindPerson(E.Leader);
+					const bool bYog = E.Beneficiary.AsCivilization() == Yog || (Leader && Leader->Civilization == Yog);
+					if (bYog && Yog.IsSet() && E.Clues.Contains(Clue)) { ++N; }
+				}
+				V.Number = N;
+				return true;
+			};
+			List.Add(MoveTemp(F));
 		}
 		{
 			FField F; F.Name = TEXT("Turn"); F.bPerson = false; F.Type = EStoryValueType::Number; F.Note = TEXT("current turn");
@@ -374,12 +544,19 @@ namespace
 		Add(TEXT("TrialCleared"), true, true, false, TEXT("subject = the team leader"));
 		Add(TEXT("CityAttacked"), true, false, false, TEXT("city defense hit"));
 		Add(TEXT("CityCaptured"), true, false, false, TEXT("city changed owner"));
-		Add(TEXT("MetCiv"), true, false, false, TEXT("first contact with a civ"));
+		Add(TEXT("CivMet"), true, false, false, TEXT("first contact with a civ (world event CivMet; TriggerCiv met TriggerOtherCiv)"));
+		Add(TEXT("Ending"), true, true, true, TEXT("the protagonist died; subject = the protagonist, other = who killed him, TriggerId = cause (L8a)"));
+		Add(TEXT("FirstRewind"), true, true, false, TEXT("first load of a save in the middle of a game; subject = the protagonist (L8a)"));
 		Add(TEXT("GameStart"), false, false, false, TEXT("presentation: a new game, before entering the map"));
 		Add(TEXT("Manual"), false, false, false, TEXT("presentation: shown by Id from code (game over, generic chronicle notice ...)"));
 		for (int32 K = 0; K < (int32)EChronicleKind::Num; ++K)
 		{
 			Add(*(FString(TEXT("Chronicle.")) + GetChronicleKindId((EChronicleKind)K)), true, true, false, TEXT("this chronicle kind; subject = the record's person (if any)"));
+		}
+		for (int32 K = 0; K < (int32)EWorldEventKind::Num; ++K)   // 每种世界事件（L8a）：当事人 = Person，对方 = Other
+		{
+			if ((EWorldEventKind)K == EWorldEventKind::Chronicle) { continue; }
+			Add(*(FString(TEXT("Event.")) + GetWorldEventKindId((EWorldEventKind)K)), true, true, true, TEXT("this world event; subject = Person, other = Other"));
 		}
 		return List;
 	}
@@ -393,7 +570,8 @@ namespace
 	/** 后果（A-3g；改神性等 D-1 理性账本改完再加） */
 	const TArray<FString>& Effects()
 	{
-		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("GiveAppeasement"), TEXT("AddClamor"), TEXT("ModifyOpinion"), TEXT("ScheduleStory") };
+		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("GiveAppeasement"), TEXT("AddClamor"), TEXT("ModifyOpinion"), TEXT("ScheduleStory"),
+			TEXT("SetTag"), TEXT("AddRelation"), TEXT("DealOracle"), TEXT("RevealSite") };   // 后四个 L8a
 		return List;
 	}
 
@@ -501,6 +679,12 @@ namespace
 		}
 		if (Field->bParam && Param.IsEmpty()) { if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" needs a parameter (%s.<kind>)"), *Text, *Field->Name, *Field->Name)); } return false; }
 		if (FString ParamError; Field->CheckParam && !Field->CheckParam(Param, ParamError)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\": %s"), *Text, *ParamError)); } return false; }
+		if (Field->bToward)   // 两人之间（L8a）：最后一段要是这段剧情的角色
+		{
+			FString Kind, Role;
+			SplitTowardParam(Param, Kind, Role);
+			if (!Ctx.Story || !Ctx.Story->FindRole(Role)) { if (bReport) { Ctx.Error(FString::Printf(TEXT("\"%s\": \"%s\" is not a role of this story"), *Text, *Role)); } return false; }
+		}
 		Out.bField = true;
 		Out.Who = Who;
 		Out.Field = Field->Name;
@@ -643,7 +827,7 @@ namespace
 	{
 		auto Bad = [&E, &Ctx](const TCHAR* Why) { Ctx.Error(FString::Printf(TEXT("effect \"%s\": %s"), *E.Text, Why)); };
 		const bool bWorld = E.Who == WorldWho;
-		const bool bWorldEffect = E.Name == TEXT("AddClamor") || E.Name == TEXT("ScheduleStory");
+		const bool bWorldEffect = E.Name == TEXT("AddClamor") || E.Name == TEXT("ScheduleStory") || E.Name == TEXT("DealOracle") || E.Name == TEXT("RevealSite");
 		if (bWorld != bWorldEffect) { Bad(bWorldEffect ? TEXT("write it as World.<effect>") : TEXT("write it as <role>.<effect>")); return; }
 		const TArray<FString>& A = E.Args;
 		if (E.Name == TEXT("AddExperience"))
@@ -682,6 +866,25 @@ namespace
 		else if (E.Name == TEXT("ScheduleStory"))
 		{
 			if (A.Num() != 2 || A[0].IsEmpty() || !A[1].IsNumeric()) { Bad(TEXT("write World.ScheduleStory <story Id> <turns later>")); }
+		}
+		else if (E.Name == TEXT("SetTag"))
+		{
+			if (A.Num() != 1 || A[0].IsEmpty()) { Bad(TEXT("write <role>.SetTag <tag>")); }
+		}
+		else if (E.Name == TEXT("AddRelation"))
+		{
+			static const TArray<FString> Fixed = { TEXT("Self"), TEXT("Protagonist"), TEXT("King"), TEXT("Civ"), TEXT("God") };
+			const bool bTarget = A.Num() == 3 && (Fixed.Contains(A[1]) || (Ctx.Story && Ctx.Story->FindRole(A[1])));
+			if (A.Num() != 3 || !XWNetwork::FindKind(FName(*A[0])) || !bTarget || !IsSignedNumber(A[2])) { Bad(TEXT("write <role>.AddRelation <relation kind> <role / Self / Protagonist / King / Civ / God> <+-n>")); }
+		}
+		else if (E.Name == TEXT("DealOracle"))
+		{
+			if (A.Num() != 1 || !XWOracles::Find(FName(*A[0]))) { Bad(TEXT("write World.DealOracle <template Id in Oracles.csv>")); }
+		}
+		else if (E.Name == TEXT("RevealSite"))
+		{
+			EExploreSiteKind Kind;
+			if (A.Num() != 1 || !XWData::FindEnumByName(A[0], &GetExploreSiteKindId, Kind)) { Bad(TEXT("write World.RevealSite <explore site kind: Wonder / Abyss / Vision / Intel / Search>")); }
 		}
 	}
 
@@ -801,7 +1004,20 @@ namespace
 			else if (!Once.IsEmpty()) { Ctx.Error(FString::Printf(TEXT("unknown notice Once \"%s\" (PerGame; empty = no limit)"), *Once)); }
 		}
 		else if (!Once.IsEmpty()) { Ctx.Error(TEXT("stories are unique (once per game); only notices take Once")); }
-		if (Obj->HasField(TEXT("Cooldown"))) { Ctx.Error(TEXT("stories have no cooldown (they are unique); use TurnsAgo of the previous story for spacing")); }
+		if (Obj->HasField(TEXT("Cooldown"))) { Ctx.Error(TEXT("stories have no cooldown (they are unique); use Category for spacing between fragments of a kind")); }
+		// 层、类、权重、张力（L8a）：不写层时对话是碎片，别的是提示
+		const FString Layer = GetString(Obj, TEXT("Layer"));
+		Out.Layer = Out.Kind == EStoryKind::Dialog ? EStoryLayer::Fragment : EStoryLayer::Hint;
+		if (!Layer.IsEmpty() && !XWData::FindEnumByName(Layer, &GetStoryLayerId, Out.Layer)) { Ctx.Error(FString::Printf(TEXT("unknown Layer \"%s\" (Fragment / Main / Hint / Ending)"), *Layer)); }
+		Out.Category = GetString(Obj, TEXT("Category"));
+		double Number = 1.0;
+		if (Obj->TryGetNumberField(TEXT("Weight"), Number)) { Out.Weight = (float)Number; }
+		if (Out.Weight < 0.0f) { Ctx.Error(TEXT("Weight must not be negative")); }
+		if (Obj->TryGetNumberField(TEXT("Tension"), Number)) { Out.Tension = FMath::RoundToInt(Number); }
+		if (Out.Tension < -2 || Out.Tension > 2) { Ctx.Error(TEXT("Tension must be -2 ~ 2")); }
+		if (Out.Layer != EStoryLayer::Fragment && (Out.Tension != 0 || !Out.Category.IsEmpty() || Obj->HasField(TEXT("Weight")))) { Ctx.Error(TEXT("only fragments take Category / Weight / Tension")); }
+		if (Out.Layer == EStoryLayer::Fragment && Out.Kind != EStoryKind::Dialog) { Ctx.Error(TEXT("a fragment must be a Dialog")); }
+		if ((Out.Layer == EStoryLayer::Ending) != (Out.Trigger == TEXT("Ending"))) { Ctx.Error(TEXT("endings (Layer Ending) and only endings use the trigger Ending")); }
 		Out.Summary = GetString(Obj, TEXT("Summary"));
 		CheckPlaceholders(Out.Summary, Ctx);
 		// 前置（After）：并进整段的条件
@@ -936,17 +1152,31 @@ namespace
 			case 1: if (!City) { return EGet::NoValue; } Out.Text = City->Name; return EGet::Ok;
 			case 2: if (!City) { return EGet::NoValue; } Out.Civ = City->Civilization; return EGet::Ok;
 			case 3: if (!Binding.TriggerCiv.IsSet()) { return EGet::NoValue; } Out.Civ = Binding.TriggerCiv; return EGet::Ok;
+			case 5: Out.Text = Binding.TriggerId.IsNone() ? FString() : Binding.TriggerId.ToString(); return EGet::Ok;
+			case 6: Out.Number = Binding.TriggerCount; return EGet::Ok;
 			default: if (!Binding.TriggerOtherCiv.IsSet()) { return EGet::NoValue; } Out.Civ = Binding.TriggerOtherCiv; return EGet::Ok;
 			}
 		}
 		const FPerson* Person = nullptr;
+		FPersonHandle Handle;
 		if (OutField->bPerson)
 		{
 			const FPersonHandle* H = Binding.Roles.Find(Op.Who);
 			if (!H || !H->IsSet()) { return EGet::Unbound; }
+			Handle = *H;
 			Person = World.GetEntities().FindPerson(*H);
 			if (!Person) { return EGet::Gone; }
 		}
+		if (OutField->bToward)   // 两人之间（L8a）：参数最后一段是另一个角色
+		{
+			FString Kind, Role;
+			SplitTowardParam(Op.Param, Kind, Role);
+			const FPersonHandle* O = Binding.Roles.Find(Role);
+			if (!O || !O->IsSet()) { return EGet::Unbound; }
+			if (!World.GetEntities().FindPerson(*O)) { return EGet::Gone; }
+			return OutField->GetToward(World, Handle, *O, Kind, Out) ? EGet::Ok : EGet::NoValue;
+		}
+		if (OutField->GetHandle) { return OutField->GetHandle(World, Handle, Person, Op.Param, Out) ? EGet::Ok : EGet::NoValue; }
 		return OutField->Get(World, Person, Op.Param, Out) ? EGet::Ok : EGet::NoValue;
 	}
 

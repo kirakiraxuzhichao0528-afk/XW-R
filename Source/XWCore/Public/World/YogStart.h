@@ -26,6 +26,8 @@ struct FYogStartParams
 	int32 ChildCandidates = 3;
 	/** 选首都时标几个推荐城址（用户 2026-10-09 定 5） */
 	int32 RecommendedSites = 5;
+	/** 开局宽限（第一版落地 L8a，用户定乙）：前几回合别国不对犹格文明宣战、巢穴的斥候不盯犹格的城 */
+	int32 GraceTurns = 20;
 };
 
 /** 开局这几步的结果 */

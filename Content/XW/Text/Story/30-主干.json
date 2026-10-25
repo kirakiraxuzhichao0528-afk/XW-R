@@ -1,0 +1,64 @@
+{
+  "_说明": [
+    "主干（第一版落地 L8a，剧情三层的第一层）：手写的世界观大线，排成里程碑图——一段的 After 就是它的前置里程碑，Condition 写要攒够的东西（线索、神谕、回合）。不经讲故事者，满足就演。",
+    "第一版做到「海底的回声」之后两个节点（用户定甲）：Main.AbyssEcho（亚当经奈亚第一次递话，引出解密神谕 Adam.Echo）→ Main.AdamPrison（亚当被囚的海底）→ Main.NyarHint（奈亚是谁的第一个暗示）。以后照这张图往下加（亚当的秘密、犹格的目的、主角慢慢有了人性）。",
+    "Main.FirstRewind：第一次回溯（一局进行中读档，L5f 的钩子）时主角的独白。",
+    "文字都是中文占位，改写自公版作品（每段的 _Source）；AGENTS 第五节例外，定稿后统一翻。"
+  ],
+  "Version": 1,
+  "Stories": [
+    { "Id": "Main.AbyssEcho", "Kind": "Dialog", "Layer": "Main", "Trigger": "TurnStart", "Condition": "World.Turn >= 10",
+      "Summary": "亚当第一次经一个陌生的声音递话：海底的回声",
+      "_Source": "改写自《山海经·大荒东经》归墟（「东海之外大壑……其下无底」）",
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Text": "夜里，有个声音贴着你的耳朵说话。它不是任何一颗人心，也不是犹格。"},
+        {"Speaker": "Messenger", "Text": "别怕。我只是替人带句话。你的哥哥亚当，托我问你好。"},
+        {"Speaker": "Messenger", "Text": "他说：东海之外有一道大壑，底下没有底，万川的水都流进去，却从来不满。他就在那下面。他说他听见了回声——从更深的地方传上来的回声，像是有人在叫他的名字。"},
+        {"Speaker": "Messenger", "Text": "他求你替他听清那回声。去探那些古老的地方，把线索带回来。海渊你的人现在还下不去，可是线索不只在海里。",
+         "Options": [
+          {"Text": "告诉他，我会去听。", "Effects": ["World.DealOracle Adam.Echo", "World.RevealSite Abyss", "Hero.SetTag Main.AbyssEcho"]}
+         ]}
+      ] },
+    { "Id": "Main.AdamPrison", "Kind": "Dialog", "Layer": "Main", "Trigger": "TurnStart", "After": ["Main.AbyssEcho"],
+      "Condition": {"Any": ["World.OracleFulfilled.Adam.Echo >= 1", "World.Story.Main.AbyssEcho.TurnsAgo >= 20"]},
+      "Summary": "亚当说起他被囚的海底",
+      "_Source": "改写自《列子·汤问》归墟五山与巨鳌（「五山之根无所连箸」）",
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Speaker": "Messenger", "Text": "他又托我来了。这一次，他想让你知道他在什么地方。"},
+        {"Speaker": "Adam", "Text": "弟弟。海底不是黑的，是一种比黑还深的颜色。我脚下没有地，头上没有天，四面八方都是水在往下沉。"},
+        {"Speaker": "Adam", "Text": "古时候有五座山浮在这里，没有根，跟着潮水漂。后来有巨鳌把它们驮住，再后来巨鳌被人钓走了，山就沉了。我被关在沉下去的山底下。"},
+        {"Speaker": "Adam", "Text": "关我的不是山。是一道门。门的那一边，有东西在等我开门。我不开——我把理性分给了人类，就是为了让自己永远没有开门的力气。",
+         "Options": [
+          {"Text": "那道门，是犹格的门吗？", "Effects": ["Hero.SetTag Main.AskedTheDoor"]},
+          {"Text": "你等着，我会找到下去的路。", "Effects": ["Hero.SetTag Main.PromisedAdam"]}
+         ]},
+        {"Speaker": "Adam", "Text": "……别问了。替我照顾好那些孩子。"}
+      ] },
+    { "Id": "Main.NyarHint", "Kind": "Dialog", "Layer": "Main", "Trigger": "TurnStart", "After": ["Main.AdamPrison"],
+      "Condition": "World.Story.Main.AdamPrison.TurnsAgo >= 6",
+      "Summary": "那个带话的声音说漏了一句",
+      "_Source": "改写自洛夫克拉夫特《尼亚拉托提普》（1920，公有领域）",
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Speaker": "Messenger", "Text": "你哥哥最近睡得很不好。他说他梦见了一个从埃及来的人，穿着长袍，手里拿着会发光的玻璃和金属，走到哪里，哪里的人就再也睡不着。"},
+        {"Speaker": "Messenger", "Text": "……奇怪，我为什么要告诉你这个。大概因为那人走路的样子，和我很像吧。"},
+        {"Text": "声音笑了一下。那笑声里没有一点人心的温度。你忽然想不起来，第一次是谁让它来的。",
+         "Options": [
+          {"Text": "你到底是谁？", "Effects": ["Hero.SetTag Main.DoubtsMessenger"]},
+          {"Text": "（假装没听出来）", "Effects": ["Hero.SetTag Main.HidesDoubt"]}
+         ]},
+        {"Speaker": "Messenger", "Text": "我是带话的人呀。你哥哥的话，犹格的话，有时候……也是我自己的话。"}
+      ] },
+    { "Id": "Main.FirstRewind", "Kind": "Dialog", "Layer": "Main", "Trigger": "FirstRewind",
+      "Summary": "主角第一次回到了之前",
+      "_Source": "改写自《庄子·齐物论》「方生方死，方死方生」",
+      "Roles": [{"Name": "Hero", "From": "Trigger", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Text": "门开了，又合上。你站在一刻之前。刚才死去的人还活着，刚才丢掉的城还在，刚才说出口的话还没有说。"},
+        {"Text": "方生方死，方死方生。他们不记得，只有你记得。这就是犹格分给你的东西：你能开门，连时间的门也能开。"},
+        {"Text": "可每开一次，你就离他们远一点。他们只活一次，你却可以一遍遍地重来。"}
+      ] }
+  ]
+}

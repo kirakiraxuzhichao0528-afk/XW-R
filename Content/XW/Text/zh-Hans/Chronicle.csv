@@ -66,3 +66,14 @@ ChronicleText.Disaster.0,第 {Turn} 回合，「{Civ}」的城「{Subject}」发
 ChronicleText.Disaster.1,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了旱灾。
 ChronicleText.Disaster.2,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了瘟疫。
 ChronicleText.Disaster.3,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了大瘟疫。
+ChronicleText.Married,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}结为夫妻。
+ChronicleText.Married.1,第 {Turn} 回合，「{Civ}」的{Subject}奉旨与{Other}成婚。
+ChronicleText.Divorced,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}离异。
+ChronicleText.SwornOath,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}结义。
+ChronicleText.Born,第 {Turn} 回合，「{Civ}」的{Other}得了孩子{Subject}。
+ChronicleText.Favorite,第 {Turn} 回合，「{Civ}」的{Subject}得了王的宠信。
+ChronicleText.Scandal,第 {Turn} 回合，「{Civ}」的{Subject}的丑事被揭了出来。
+ChronicleText.Chosen,第 {Turn} 回合，{Other}选中了「{Civ}」的{Subject}。
+ChronicleText.Offered,第 {Turn} 回合，「{Civ}」的{Subject}被献给了神。
+ChronicleText.ElderAscended,第 {Turn} 回合，旧日{Subject}成了古神。
+ChronicleText.Cherished,第 {Turn} 回合，「{Civ}」的{Subject}死了，{Count} 个人为之伤心。

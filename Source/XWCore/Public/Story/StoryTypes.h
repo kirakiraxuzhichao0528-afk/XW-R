@@ -29,6 +29,25 @@ enum class EStoryKind : uint8
 XWCORE_API const TCHAR* GetStoryKindName(EStoryKind Kind);
 XWCORE_API const TCHAR* GetStoryKindId(EStoryKind Kind);   // 英文 Id（日语版 T-1c）：剧情表里写它
 
+/**
+ * 剧情属于哪一层（第一版落地 L8a，剧情三层）：决定讲故事者管不管它。
+ * 不写时按种类定：开场页、顾问、布告是提示；对话是碎片
+ */
+enum class EStoryLayer : uint8
+{
+	/** 碎片：讲故事者按张力、权重、冷却挑，一回合最多 `FStoryParams::MaxFragmentsPerTurn` 段 */
+	Fragment = 0,
+	/** 主干：手写的里程碑，靠 `After` 排成里程碑图；条件满足就演，不受讲故事者管 */
+	Main,
+	/** 提示：顾问、布告、开场与引导；不受讲故事者管 */
+	Hint,
+	/** 结局：主角死了按死因演（触发点 `Ending`），演完拼本朝史 */
+	Ending,
+	Num
+};
+
+XWCORE_API const TCHAR* GetStoryLayerId(EStoryLayer Layer);
+
 /** 布告弹几次（剧情都是唯一的，一局只发生一次，不用这个；只有布告写 `Once`） */
 enum class EStoryOnce : uint8
 {
@@ -224,6 +243,14 @@ struct FStoryDef
 	/** 标题（布告弹窗的标题；可空） */
 	FString Title;
 	TArray<FStoryPage> Pages;
+	/** 哪一层（L8a） */
+	EStoryLayer Layer = EStoryLayer::Fragment;
+	/** 碎片的类（同一类有冷却 `FStoryParams::CategoryCooldown`；空 = 不算冷却） */
+	FString Category;
+	/** 碎片的权重（讲故事者在满足条件、方向对的里面按它抽；默认 1） */
+	float Weight = 1.0f;
+	/** 碎片的张力 −2 ~ +2：坏事加压、好事放松（讲故事者按它和节奏曲线挑） */
+	int32 Tension = 0;
 
 	const FStoryRole* FindRole(const FString& Name) const { return Roles.FindByPredicate([&Name](const FStoryRole& R) { return R.Name == Name; }); }
 };

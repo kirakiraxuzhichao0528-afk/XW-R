@@ -1088,3 +1088,13 @@ Enum.EOpinionSource.LoanUnpaid,欠债不还
 Enum.EOpinionSource.Bloodline,联姻的血脉
 Enum.ETradeResult.Embargoed,两国之间禁运，商路开不了
 Enum.EOpinionSource.SameFront,同一阵线
+Enum.EChronicleKind.Married,结婚
+Enum.EChronicleKind.Divorced,离婚
+Enum.EChronicleKind.SwornOath,结义
+Enum.EChronicleKind.Born,出生
+Enum.EChronicleKind.Favorite,得宠
+Enum.EChronicleKind.Scandal,丑闻
+Enum.EChronicleKind.Chosen,神选
+Enum.EChronicleKind.Offered,献人
+Enum.EChronicleKind.ElderAscended,旧日变古神
+Enum.EChronicleKind.Cherished,众人哀悼

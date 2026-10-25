@@ -1,0 +1,74 @@
+{
+  "_说明": [
+    "开局与引导（第一版落地 L8a，节拍见 DevDocs/2-Systems/GODS/犹格开局.md「开局与引导」）：都是提示层（Layer 不写时顾问、布告算提示；对话要写 Layer Hint），不经讲故事者，满足就演。",
+    "第一个角色都是主角（Hero，Pick + IsProtagonist）：记录记在犹格文明名下，才会递到玩家面前。顾问是「亚当之子」（说话人 Advisor）。Tutorial = 新手指引关着时不播。",
+    "文字都是中文占位（AGENTS 第五节例外：剧情占位文字先只写中文，定稿后统一翻）。"
+  ],
+  "Version": 1,
+  "Stories": [
+    { "Id": "Tutorial.FirstBuild", "Kind": "Advisor", "Trigger": "TurnStart", "Tutorial": true, "Condition": "World.Turn >= 2",
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Speaker": "Advisor", "Text": "城立起来了，可城里什么都还没有。点开城，排第一样要建的东西吧。先有粮，人才会多起来。"}
+      ] },
+    { "Id": "Tutorial.FirstMemorial", "Kind": "Advisor", "Trigger": "Event.MemorialSubmitted", "Tutorial": true,
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"},
+        {"Name": "Memo", "From": "Trigger", "Condition": "Memo.Civ == YogCiv"}
+      ],
+      "Pages": [
+        {"Speaker": "Advisor", "Text": "{Memo.Name}递上来第一本奏章。话说得很圆，圆得不太像真的。"},
+        {"Speaker": "Advisor", "Text": "你能听见人心。打开「心声」，听听{Memo.Name}写这本奏章时心里在想什么，再决定怎么批。"}
+      ] },
+    { "Id": "Tutorial.SecondCity", "Kind": "Advisor", "Trigger": "TurnStart", "Tutorial": true, "Condition": ["World.Turn >= 6", "World.YogCities == 1"],
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Speaker": "Advisor", "Text": "一座城养不活往后的人。派个人出去，再建一座城吧——下一道敕令，挑一个信得过的人去办。"}
+      ] },
+    { "Id": "Tutorial.Bargain", "Kind": "Dialog", "Layer": "Hint", "Trigger": "Event.EdictIssued", "Condition": "World.Turn <= 20",
+      "Summary": "{Envoy.Name}领了差事，求带上{Lover.Name}一起走",
+      "Roles": [
+        {"Name": "Envoy", "From": "Trigger", "Condition": ["Envoy.Civ == YogCiv", "Envoy.HasLover", "Envoy.IsProtagonist == No"]},
+        {"Name": "Lover", "From": "Pick", "Condition": ["Envoy.Label.Lover.Lover", "Lover.Civ == Own"]},
+        {"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}
+      ],
+      "Pages": [
+        {"Speaker": "Envoy", "Text": "差事我领了。只是……让{Lover.Name}跟我一起去吧。路远，我放不下。"},
+        {"Text": "这是你第一次听见有人跟王讲条件。底下的人都在看你怎么答。",
+         "Options": [
+          {"Text": "准了。带上{Lover.Name}，把事办好。", "Effects": ["Envoy.AddRelation Gratitude Protagonist +15", "Lover.AddRelation Gratitude Protagonist +10"]},
+          {"Text": "差事就是差事，一个人去。", "Effects": ["Envoy.AddRelation Resentment Protagonist +10", "Envoy.AddRelation Respect Protagonist +5"]}
+         ]}
+      ] },
+    { "Id": "Tutorial.CivMet", "Kind": "Advisor", "Trigger": "CivMet", "Tutorial": true, "Condition": "World.TriggerCiv == YogCiv",
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Speaker": "Advisor", "Text": "我们第一次见到了别的人——{World.TriggerOtherCiv}。他们信的不是犹格。打开外交看看，是派使节，还是先戒备着。"}
+      ] },
+    { "Id": "Tutorial.ChosenHeard", "Kind": "Advisor", "Trigger": "Chronicle.Chosen", "Tutorial": true,
+      "Roles": [
+        {"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"},
+        {"Name": "Chosen", "From": "Trigger", "Condition": "Chosen.Civ != YogCiv"}
+      ],
+      "Pages": [
+        {"Speaker": "Advisor", "Text": "外面传来消息：别的神选中了{Chosen.Name}。被神选中的人，会替神做神不方便亲手做的事。离这样的人远一点，或者近一点——看你想要什么。"}
+      ] },
+    { "Id": "Tutorial.Court", "Kind": "Advisor", "Trigger": "TurnStart", "Tutorial": true, "Condition": "World.Turn >= 20",
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Speaker": "Advisor", "Text": "族里的老规矩快管不住这么多人了。点亮星位图上的部族之法，就能定政体、开朝廷：往后的事，一半要靠底下的人替你办。"}
+      ] },
+    { "Id": "Hint.Rewind.Oracle", "Kind": "Advisor", "Trigger": "Chronicle.OracleExpired", "Condition": ["World.TriggerCiv == YogCiv", {"Not": "World.Story.Hint.Rewind.City"}],
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Speaker": "Advisor", "Text": "犹格的神谕没办成。我看你的脸色，像是早就知道会这样。"},
+        {"Speaker": "Advisor", "Text": "你不是说过，你能开门吗？时间也是一扇门。回到之前那一刻（读档），这一次换个做法。"}
+      ] },
+    { "Id": "Hint.Rewind.City", "Kind": "Advisor", "Trigger": "CityCaptured", "Condition": ["World.TriggerOtherCiv == YogCiv", {"Not": "World.Story.Hint.Rewind.Oracle"}],
+      "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],
+      "Pages": [
+        {"Speaker": "Advisor", "Text": "{World.TriggerCity}丢了。城里的人还在喊你的名字。"},
+        {"Speaker": "Advisor", "Text": "你不是说过，你能开门吗？时间也是一扇门。回到之前那一刻（读档），这一次换个做法。"}
+      ] }
+  ]
+}

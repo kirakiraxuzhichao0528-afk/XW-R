@@ -57,6 +57,7 @@ enum class EOracleKind : uint8
 	Abandon,        // 抛弃：离婚、和挚友反目或背誓
 	Despair,        // 绝望：目标在乎的人死了
 	Support,        // 扶持某神（犹格要盟友，第一版落地 L5c）：目标神吸收的理性在期限内涨到参数
+	Decipher,       // 解密（第一版落地 L8a）：本国的探索每有一章出了线索或突破 +1，攒到参数（剧情引出：亚当「海底的回声」）
 	Num
 };
 XWCORE_API const TCHAR* GetOracleKindId(EOracleKind Kind);

@@ -13,6 +13,7 @@
 #include "Core/XWText.h"
 #include "Entity/Personality.h"
 #include "World/Chronicle.h"
+#include "World/Experience.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/Relations.h"
@@ -40,8 +41,9 @@ namespace
 	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
 
 	/** 关系事件的附加条件 */
-	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, Num };
-	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate") };
+	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, Num };
+	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
+		TEXT("CountIs0"), TEXT("CountAtLeast1") };   // 后两个：经历并进来时带的（第一版落地 L8a）
 	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
 
 	/** 社会规则的前提 */
@@ -62,6 +64,8 @@ namespace
 		bool bLabel = false;
 		/** Count.<计数> 时的计数 Id */
 		FName Counter;
+		/** Experience.<经历 Id> 时的经历（N18，L8a：经历表并进来；记在 From 身上，对方是 To 里的第一个人） */
+		FName Experience;
 		float Amount = 0.0f;
 		EBondCondition Condition = EBondCondition::None;
 		int32 MergeTurns = -1;
@@ -178,7 +182,12 @@ namespace
 				if (GetBondWhoNodeKind(R.From) != ENetNodeKind::Person) { OutErrors.Add(T.Where(Row, TEXT("From")) + TEXT(" must be people")); continue; }
 				const ENetNodeKind ToKind = GetBondWhoNodeKind(R.To);
 				const FString Kind = T.Get(Row, KindCol).TrimStartAndEnd();
-				if (Kind.StartsWith(TEXT("Count.")))
+				if (Kind.StartsWith(TEXT("Experience.")))   // 经历（N18，L8a）
+				{
+					R.Experience = FName(*Kind.Mid(11));
+					if (!XWExperience::FindById(R.Experience)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" unknown experience (needs a name Experiences.<Id>.Name in Data.csv): ") + Kind); continue; }
+				}
+				else if (Kind.StartsWith(TEXT("Count.")))
 				{
 					if (ToKind != ENetNodeKind::Person) { OutErrors.Add(T.Where(Row, TEXT("To")) + TEXT(" counters are between people")); continue; }
 					R.Counter = FName(*Kind.Mid(6));
@@ -537,6 +546,8 @@ namespace
 		{
 		case EBondCondition::CountIs2: return Ctx.Count == 2;
 		case EBondCondition::CountIs1: return Ctx.Count == 1;
+		case EBondCondition::CountIs0: return Ctx.Count == 0;
+		case EBondCondition::CountAtLeast1: return Ctx.Count >= 1;
 		case EBondCondition::PlayerCiv:   // 他是玩家（犹格文明）的人，对象不是他自己（重做落地 1e-3：犹格造的人）
 		{
 			const FPerson* P = World.GetEntities().FindPerson(From);
@@ -664,6 +675,16 @@ namespace
 			if (Row.Event != EventId) { continue; }
 			ResolveWhoPeople(World, Row.From, Ctx, Froms);
 			ResolveWho(World, Row.To, Ctx, Tos);
+			if (!Row.Experience.IsNone())   // 经历（N18）：同一张表里排在关系后面，关系先变（L8a）
+			{
+				const FExperienceDef* Def = XWExperience::FindById(Row.Experience);
+				const FPersonHandle Other = Tos.Num() > 0 ? Tos[0].AsPerson() : FPersonHandle();
+				for (FPersonHandle From : Froms)
+				{
+					if (Def && CheckRowCondition(World, Row, Ctx, From, Tos.Num() > 0 ? Tos[0] : FNetNode())) { XWExperience::Record(World, From, *Def, Other, Ctx.City, Ctx.Civ); }
+				}
+				continue;
+			}
 			for (FPersonHandle From : Froms)
 			{
 				for (const FNetNode& To : Tos) { ApplyRow(World, Row, Ctx, From, To); }
@@ -691,7 +712,7 @@ namespace
 	void OnBondDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
 	{
 		const FPerson* DeadPerson = World.GetEntities().FindPerson(Dead);
-		if (!DeadPerson || DeadPerson->IsMonster()) { return; }
+		if (!DeadPerson) { return; }
 		FBondContext Ctx;
 		Ctx.Subject = Dead;
 		Ctx.Other = Slayer;

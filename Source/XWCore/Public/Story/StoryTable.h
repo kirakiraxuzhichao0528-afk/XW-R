@@ -26,6 +26,9 @@ struct FStoryBinding
 	FCityHandle TriggerCity;
 	FCivilizationHandle TriggerCiv;
 	FCivilizationHandle TriggerOtherCiv;
+	/** 触发带来的 Id 与计数（世界事件、编年史的 Id / Count，结局的死因；`World.TriggerId` / `World.TriggerCount`，L8a） */
+	FName TriggerId;
+	int32 TriggerCount = 0;
 };
 
 /**

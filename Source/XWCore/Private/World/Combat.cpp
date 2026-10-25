@@ -2,7 +2,6 @@
 
 #include "World/Combat.h"
 #include "World/BattleState.h"
-#include "World/Experience.h"
 #include "World/WorldEvents.h"
 #include "World/Relations.h"
 
@@ -233,8 +232,7 @@ bool Execute(FXWWorld& World, FPersonHandle Handle, FPersonHandle Slayer)
 
 	if (Person->IsMonster())   // 倒下的怪物（D-2a）：走「怪物死了」，掉落给处决者的文明
 	{
-		XWExperience::OnMonsterSlain(World, Handle, Slayer);
-		MonsterSlain(World, Handle, Slayer);
+		MonsterSlain(World, Handle, Slayer);   // 经历「杀过怪物」听死亡通知（N18，L8a）
 		return true;
 	}
 

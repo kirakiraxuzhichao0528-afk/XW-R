@@ -35,3 +35,5 @@ Extra.Scale.Nest,Main,Guard,,Path.Scale,God,2,3,1,,,Yes
 Fake.Strike,Side,Strike,,,Fake,1,3,1,,,
 Adam.Child,Side,Guard,,,Adam,1,2,1,,,Yes
 Adam.Spare,Side,Spare,,,Adam,1,2,1,,,
+# 解密（第一版落地 L8a）：Weight 0 = 不随机抽，只由剧情引出（主干「海底的回声」的后果 World.DealOracle）
+Adam.Echo,Side,Decipher,,,Adam,2,2,0,,,

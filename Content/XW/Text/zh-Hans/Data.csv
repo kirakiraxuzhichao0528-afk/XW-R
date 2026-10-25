@@ -1450,6 +1450,8 @@ Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,拉拢第三国
 Edicts.PressureYield.Name,退让
 Oracles.Extra.Yog.Support.Name,扶持
+Oracles.Adam.Echo.Name,海底的回声
+Oracles.Adam.Echo.Words,弟弟，替我听清海底的回声。去探那些古老的地方，带回 {Goal} 条线索，{Turns} 回合。
 Oracles.Extra.Yog.Support.Words,我需要盟友，但不要太多。让{Target}吸收的理性涨到 {Goal}。
 Edicts.Shelter.Name,收留
 RelationKinds.ClanMember.Name,族人

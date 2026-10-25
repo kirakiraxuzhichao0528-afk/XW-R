@@ -6,7 +6,6 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/PersonTypes.h"
-#include "World/Experience.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
 
@@ -280,8 +279,7 @@ void Note(FXWWorld& World, FWorldEvent&& Event)
 		if (Person && Person->IsOnMap()) { Event.Tile = Person->TileIndex; }
 		else if (City) { Event.Tile = City->CenterTile; }
 	}
-	XWExperience::OnEvent(World, Event);   // 经历账本（玩家介入 A-3e）：按 Experiences.csv 给相关的人记
-	for (FEventListener Listener : EventListeners()) { Listener(World, Event); }   // 剧情引擎订阅在这里（碎片剧情的触发点，A-3f1；解耦 J2）
+	for (FEventListener Listener : EventListeners()) { Listener(World, Event); }   // 人际（关系与经历，N18：经历 L8a 起并进人际事件表）、剧情引擎等订阅在这里（解耦 J2）
 	World.RecentEvents.Add(MoveTemp(Event));
 }
 

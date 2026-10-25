@@ -25,6 +25,16 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::CityCaptured:     return XWText::Ptr(TEXT("Enum.EChronicleKind.CityCaptured"));
 	case EChronicleKind::CityHeld:         return XWText::Ptr(TEXT("Enum.EChronicleKind.CityHeld"));
 	case EChronicleKind::Disaster:         return XWText::Ptr(TEXT("Enum.EChronicleKind.Disaster"));
+	case EChronicleKind::Married:          return XWText::Ptr(TEXT("Enum.EChronicleKind.Married"));
+	case EChronicleKind::Divorced:         return XWText::Ptr(TEXT("Enum.EChronicleKind.Divorced"));
+	case EChronicleKind::SwornOath:        return XWText::Ptr(TEXT("Enum.EChronicleKind.SwornOath"));
+	case EChronicleKind::Born:             return XWText::Ptr(TEXT("Enum.EChronicleKind.Born"));
+	case EChronicleKind::Favorite:         return XWText::Ptr(TEXT("Enum.EChronicleKind.Favorite"));
+	case EChronicleKind::Scandal:          return XWText::Ptr(TEXT("Enum.EChronicleKind.Scandal"));
+	case EChronicleKind::Chosen:           return XWText::Ptr(TEXT("Enum.EChronicleKind.Chosen"));
+	case EChronicleKind::Offered:          return XWText::Ptr(TEXT("Enum.EChronicleKind.Offered"));
+	case EChronicleKind::ElderAscended:    return XWText::Ptr(TEXT("Enum.EChronicleKind.ElderAscended"));
+	case EChronicleKind::Cherished:        return XWText::Ptr(TEXT("Enum.EChronicleKind.Cherished"));
 	case EChronicleKind::CityRazed:        return XWText::Ptr(TEXT("Enum.EChronicleKind.CityRazed"));
 	case EChronicleKind::CivilizationFell: return XWText::Ptr(TEXT("Enum.EChronicleKind.CivilizationFell"));
 	case EChronicleKind::WarDeclared:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WarDeclared"));
@@ -59,6 +69,16 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::CityCaptured: return TEXT("CityCaptured");
 	case EChronicleKind::CityHeld: return TEXT("CityHeld");
 	case EChronicleKind::Disaster: return TEXT("Disaster");
+	case EChronicleKind::Married: return TEXT("Married");
+	case EChronicleKind::Divorced: return TEXT("Divorced");
+	case EChronicleKind::SwornOath: return TEXT("SwornOath");
+	case EChronicleKind::Born: return TEXT("Born");
+	case EChronicleKind::Favorite: return TEXT("Favorite");
+	case EChronicleKind::Scandal: return TEXT("Scandal");
+	case EChronicleKind::Chosen: return TEXT("Chosen");
+	case EChronicleKind::Offered: return TEXT("Offered");
+	case EChronicleKind::ElderAscended: return TEXT("ElderAscended");
+	case EChronicleKind::Cherished: return TEXT("Cherished");
 	case EChronicleKind::CityRazed: return TEXT("CityRazed");
 	case EChronicleKind::CivilizationFell: return TEXT("CivilizationFell");
 	case EChronicleKind::WarDeclared: return TEXT("WarDeclared");
@@ -390,9 +410,104 @@ void Note(FXWWorld& World, FChronicleEntry&& Entry, bool bToEvents)
 		E.OtherName = Entry.OtherName;
 		E.Amount = Entry.Amount;
 		E.Count = Entry.Count;
+		E.Id = Entry.Id;   // 神谕的模板、神迹……（剧情条件 `World.TriggerId`，L8a）
 		XWEvents::Note(World, MoveTemp(E));
 	}
 	World.GetChronicle().Record(MoveTemp(Entry));
+}
+
+bool IsNotable(const FXWWorld& World, FPersonHandle Handle)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Handle);
+	if (!P || P->IsMonster() || !P->Civilization.IsSet()) { return false; }
+	if (P->Rank >= ESequenceRank::Believer || World.GetKingOf(P->Civilization) == Handle) { return true; }
+	const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Handle));
+	return Book && Book->Ties.ContainsByPredicate([](const FRelationTie& T) { return T.HasLabel(TEXT("Governs")); });   // 城主（职守，5a）
+}
+
+namespace
+{
+	/** 人的大事（L8a）：两个人里有一个重要就记，主角取重要的那一个 */
+	void NotePair(FXWWorld& World, EChronicleKind Kind, FPersonHandle A, FPersonHandle B, int32 Count = 0)
+	{
+		const bool bA = IsNotable(World, A);
+		if (!bA && !IsNotable(World, B)) { return; }
+		const FPersonHandle Main = bA ? A : B;
+		const FPersonHandle Other = bA ? B : A;
+		const FPerson* P = World.GetEntities().FindPerson(Main);
+		FChronicleEntry Entry;
+		Entry.Kind = Kind;
+		Entry.Person = Main;
+		Entry.Civ = P->Civilization;
+		Entry.Count = Count;
+		if (World.GetEntities().FindPerson(Other)) { Entry.OtherName = PersonName(World, Other); }
+		Note(World, MoveTemp(Entry));
+	}
+
+	void NoteOne(FXWWorld& World, EChronicleKind Kind, FPersonHandle Who, int32 Count = 0)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P || P->IsMonster()) { return; }
+		FChronicleEntry Entry;
+		Entry.Kind = Kind;
+		Entry.Person = Who;
+		Entry.Civ = P->Civilization;
+		Entry.Count = Count;
+		Note(World, MoveTemp(Entry));
+	}
+
+	/** 编年史自己听的几件人的大事（L8a）：写它们的系统不回头调编年史 */
+	void OnChronicleEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		switch (Event.Kind)
+		{
+		case EWorldEventKind::Married:   NotePair(World, EChronicleKind::Married, Event.Person, Event.Other, Event.Count); break;
+		case EWorldEventKind::Divorced:  NotePair(World, EChronicleKind::Divorced, Event.Person, Event.Other); break;
+		case EWorldEventKind::SwornOath: NotePair(World, EChronicleKind::SwornOath, Event.Person, Event.Other); break;
+		case EWorldEventKind::EdictDone:
+			if (Event.Id == TEXT("Favor")) { NoteOne(World, EChronicleKind::Favorite, Event.Person); }
+			else if (Event.Id == TEXT("Scandal") && Event.Count == 1) { NoteOne(World, EChronicleKind::Scandal, Event.Person); }   // 只记揭发的；压下的没人知道
+			break;
+		default: break;
+		}
+	}
+
+	/** 出生：父母有一位是重要人物才记 */
+	void OnChronicleSignal(FXWWorld& World, const FString& Signal, FPersonHandle Subject)
+	{
+		if (Signal != TEXT("Born")) { return; }
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Subject));
+		if (!Book) { return; }
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			const FPersonHandle Parent = Tie.Target.AsPerson();
+			if (!(Tie.HasLabel(TEXT("Father")) || Tie.HasLabel(TEXT("Mother"))) || !IsNotable(World, Parent)) { continue; }
+			const FPerson* Kid = World.GetEntities().FindPerson(Subject);
+			if (!Kid) { return; }
+			FChronicleEntry Entry;
+			Entry.Kind = EChronicleKind::Born;
+			Entry.Person = Subject;
+			Entry.Civ = Kid->Civilization;
+			Entry.OtherName = PersonName(World, Parent);
+			Note(World, MoveTemp(Entry));
+			return;
+		}
+	}
+
+	/** 献人：被献上死的（死因 Sacrifice、SacrificeWilling 心甘情愿被献上），对方名是主持的人 */
+	void OnChronicleDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Dead);
+		if ((Cause != TEXT("Sacrifice") && Cause != TEXT("SacrificeWilling")) || !P || P->IsMonster()) { return; }
+		FChronicleEntry Entry;
+		Entry.Kind = EChronicleKind::Offered;
+		Entry.Person = Dead;
+		Entry.Civ = P->Civilization;
+		if (World.GetEntities().FindPerson(Slayer)) { Entry.OtherName = PersonName(World, Slayer); }
+		Note(World, MoveTemp(Entry));
+	}
+
+	FXWEventListenerRegistrar GChronicleListener(&OnChronicleEvent, &OnChronicleSignal, &OnChronicleDeath);
 }
 
 

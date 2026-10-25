@@ -369,6 +369,23 @@ AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 �
 AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）
 AI,RuleAI,Yes,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
 Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几段，满了丢最旧的、第一段永远留（玩家介入 A-3e，占位）
+Story,MaxFragmentsPerTurn,1,讲故事者：一个文明一回合最多几段碎片（第一版落地 L8a，用户定 1）
+Story,TensionWindow,8,讲故事者：现在的张力看最近几回合（碎片的张力之和 + 处境）
+Story,Period,12,讲故事者：节奏曲线的周期（回合），施压 → 放松 → 再施压
+Story,AmplitudeBase,1,讲故事者：曲线的振幅（基础）
+Story,AmplitudePerCity,0.25,讲故事者：每多一座城振幅加多少（跟着文明的实力走）
+Story,AmplitudeMax,3,讲故事者：振幅封顶
+Story,Deadband,0.5,讲故事者：现在的张力离目标多远以内算不偏（加压、放松的碎片都行）
+Story,DeathTension,1,处境：窗口里本国每死一个重要人物张力加多少
+Story,DeathTensionMax,2,处境：死人这一项最多加多少
+Story,LostCityTension,2,处境：窗口里每丢一座城张力加多少
+Story,WarTension,1,处境：正在打仗张力加多少
+Story,CalmTension,-1,处境：没死人、没丢城、没打仗时张力加多少（负 = 放松）
+Story,CategoryCooldown,6,同一类碎片隔几回合才能再来
+Story,HistoryLinesPerEra,8,本朝史：每个时代最多列几件大事
+Story,HistoryClosePeople,5,本朝史：主角身边列几个人（在乎他最深的）
+Story,CherishedCareLine,40,被很多人在乎：在乎度到这条线算一个（编年史 Cherished）
+Story,CherishedCount,3,被很多人在乎：在乎他的人数到几，死了进编年史
 Authority,AttributeStep,25,精力：那一类看的四维每这么多点 +1（内政智力、外交敏捷、军事力量；第一版落地 L3a-1 用户定）
 Authority,AttributeBonusMax,2,精力：四维、神性给的加成最多几点
 Authority,DivinityHalf,0.5,精力：神事看持有的神性，到上限的这个比例 +1、满了 +2（用户定乙）
@@ -607,6 +624,7 @@ Gaze,BoonLine,40,神注视：被注视过、且现在的注视度 ≥ 这个，�
 Gaze,FaithOnGaze,20,神注视：被注视那一刻，对这位神的信仰度加几（代价：被拉向这位神）
 YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
+YogStart,GraceTurns,20,开局宽限：前几回合别国不对犹格文明宣战、巢穴的斥候不盯犹格的城（第一版落地 L8a，用户定乙）
 Oracle,FirstTurn,10,神谕：第一条主线最早哪一回合来（第一版落地 L5b，占位）
 Oracle,MainGap,2,神谕：主线一条结束（成、败、到期）后隔几回合来下一条
 Oracle,SideGapMin,4,神谕：支线间隔最短几回合（随机，世界随机流「神谕」）
