@@ -22,7 +22,7 @@
 | [LAND.Districts](../2-Systems/ECON/区域与建筑.md) | ECON | 在跑 | 重做 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/ECON/改良.md) | ECON | 在跑 | 保留 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
 | [LAND.Posts](../2-Systems/ECON/建筑岗位.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.Production](../2-Systems/ECON/生产.md) | ECON | 在跑 | 重做 | [UI.CityPanel](UI/城市面板.md) | — |  |
+| [LAND.Production](../2-Systems/ECON/生产.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [LAND.Resources](../2-Systems/ECON/资源.md) | ECON | 在跑 | 保留 | [UI.MapOverlay](UI/地图叠加层.md) | — |  |
 | [LAND.Serenity](../2-Systems/ECON/民心.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
 | [LAND.Trade](../2-Systems/ECON/商路.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
@@ -73,7 +73,7 @@
 | [YOG.Religion](../2-Systems/GODS/宗教体制.md) | GODS | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [YOG.Wandering](../2-Systems/GODS/游荡.md) | GODS | 在跑 | 删除 | — | — | 没有界面展示 |
 | [YOG.YogStart](../2-Systems/GODS/犹格开局.md) | GODS | 在跑 | 重做 | [UI.AdamChildPicker](UI/亚当之子选人卡.md)、[UI.CapitalPicker](UI/选首都.md) | — |  |
-| [DRIVE.Commands](../2-Systems/DRIVE/指令层.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
+| [DRIVE.Commands](../2-Systems/DRIVE/指令层.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.LLM](../2-Systems/DRIVE/大模型.md) | DRIVE | 在跑 | 重做 | [UI.Settings](UI/设置.md) | — |  |
 | [DRIVE.Observation](../2-Systems/DRIVE/观察层.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
 | [DRIVE.PlayerInput](../2-Systems/DRIVE/玩家输入与开发命令.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |

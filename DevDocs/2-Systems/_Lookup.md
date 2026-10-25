@@ -336,6 +336,7 @@
 | `Data/MapDecor.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MapModels.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MemorialCauses.csv` | [DRIVE.PlayerEvents](COURT/玩家事件.md) |
+| `Data/ModelFX.json` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/ModifierEffects.csv` | [BASE.Effects](WORLD/效果.md) |
 | `Data/MonsterDrops.csv` | [LAND.Monsters](NATIONS/怪物.md) |
 | `Data/Monsters.csv` | [LAND.Monsters](NATIONS/怪物.md) |

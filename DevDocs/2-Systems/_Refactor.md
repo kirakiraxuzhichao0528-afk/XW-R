@@ -4,23 +4,21 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（23）
+## 重做（21）
 
 - [AGENT.Exploration](GROWTH/探索.md) 探索 · 未做 · 等 第一版落地 L5d
 - [BASE.Bonds](SOCIETY/人际.md) 人际 · 部分 · 等 第一版落地 L5c
 - [BASE.Kin](SOCIETY/亲属.md) 亲属 · 部分 · 等 第一版落地 L5c
 - [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 在跑 · 等 第一版落地 L8a
 - [COURT.Authority](COURT/王的精力与威望.md) 王的精力与威望 · 部分 · 等 第一版落地 L5f
-- [COURT.Edicts](COURT/敕令.md) 敕令 · 部分 · 等 第一版落地 L4
-- [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑 · 等 第一版落地 L4
+- [COURT.Edicts](COURT/敕令.md) 敕令 · 部分 · 等 第一版落地 L5b
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 部分 · 等 第一版落地 L8b
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑 · 等 第一版落地 L8c
 - [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 未排期
-- [LAND.Government](COURT/政体.md) 政体 · 部分 · 等 第一版落地 L4
+- [LAND.Government](COURT/政体.md) 政体 · 部分 · 等 第一版落地 L7b
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑 · 等 第一版落地 L5d
-- [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 第一版落地 L4
 - [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 第一版落地 L7a
 - [YOG.CivBirth](GODS/文明诞生.md) 文明诞生 · 在跑 · 等 第一版落地 L5c
 - [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
@@ -41,7 +39,7 @@
 
 （无）
 
-## 保留（62）
+## 保留（64）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -77,6 +75,7 @@
 - [BASE.Vision](NATIONS/视野与认知.md) 视野与认知 · 在跑
 - [BASE.Weights](COURT/权重与方针表.md) 权重与方针表 · 在跑
 - [BASE.World](WORLD/世界状态.md) 世界状态 · 在跑
+- [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
 - [LAND.Adjacency](ECON/区域相邻加成.md) 周边加成 · 在跑
@@ -90,6 +89,7 @@
 - [LAND.Loyalty](SOCIETY/倒戈.md) 倒戈 · 部分
 - [LAND.MapGen](WORLD/地图生成.md) 地图生成 · 在跑
 - [LAND.Posts](ECON/建筑岗位.md) 建筑岗位 · 在跑
+- [LAND.Production](ECON/生产.md) 生产 · 在跑
 - [LAND.Resources](ECON/资源.md) 资源 · 在跑
 - [LAND.Serenity](ECON/民心.md) 民心 · 在跑
 - [LAND.Tile](WORLD/地块.md) 地块 · 在跑

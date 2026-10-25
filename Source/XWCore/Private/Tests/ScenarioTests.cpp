@@ -87,6 +87,8 @@
 #include "World/Obedience.h"
 #include "World/Offices.h"
 #include "World/Policies.h"
+#include "World/Revenue.h"
+#include "World/CityPlans.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -1300,6 +1302,11 @@ namespace XWScenario
 					const FCivilization* FC = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
 					return FC ? FNetNode::Of(FC->PrimaryGod) : FNetNode();
 				}
+				if (Text.StartsWith(TEXT("City:")))   // 城（L4：欠饷、减免的计数）
+				{
+					const FCityHandle* H = Run.Cities.Find(Text.RightChop(5));
+					return H ? FNetNode::Of(*H) : FNetNode();
+				}
 				return FNetNode::Of(Run.Get(Text));
 			};
 			const FName Kind(*S.GetStringField(TEXT("Kind")));
@@ -1510,10 +1517,12 @@ namespace XWScenario
 	{
 		if (Do == TEXT("Capture"))
 		{
-			// 攻下一座城（第一版落地 L2d）：{"Do":"Capture","City":"门扉","Civ":0}——走 `XWCityDefense::Capture`（算攻下）
+			// 攻下一座城（第一版落地 L2d）：{"Do":"Capture","City":"门扉","Civ":0,"By":"甲兵"}——走 `XWCityDefense::Capture`（算攻下）；By = 第一个进城的人（战利品分他一份，L4-6，可省）
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
-			if (!City || !Run.CivList.IsValidIndex(C) || !XWCityDefense::Capture(Run.World, *City, Run.CivList[C], /*bConquest*/ true)) { Run.Fail(Index, TEXT("Capture failed")); }
+			FString By;
+			S.TryGetStringField(TEXT("By"), By);
+			if (!City || !Run.CivList.IsValidIndex(C) || !XWCityDefense::Capture(Run.World, *City, Run.CivList[C], /*bConquest*/ true, /*bLiberation*/ false, By.IsEmpty() ? FPersonHandle() : Run.Get(By))) { Run.Fail(Index, TEXT("Capture failed")); }
 			return true;
 		}
 		if (Do == TEXT("Promoted"))
@@ -1741,6 +1750,11 @@ namespace XWScenario
 					const FCivilization* FC = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
 					return FC ? FNetNode::Of(FC->PrimaryGod) : FNetNode();
 				}
+				if (Text.StartsWith(TEXT("City:")))   // 城（L4：欠饷、减免的计数）
+				{
+					const FCityHandle* H = Run.Cities.Find(Text.RightChop(5));
+					return H ? FNetNode::Of(*H) : FNetNode();
+				}
 				return FNetNode::Of(Run.Get(Text));
 			};
 			const FNetNode From = Node(S.GetStringField(TEXT("From"))), To = Node(S.GetStringField(TEXT("To")));
@@ -1783,6 +1797,95 @@ namespace XWScenario
 			FString Detail;
 			const float Gap = XWHoldings::Audit(Run.World, &Detail);
 			if (Gap > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("ledger gap %.4f: %s"), Gap, *Detail)); }
+			return true;
+		}
+		return false;
+	}
+
+	/** 三级持有（第一版落地 L4：城库、上交、俸禄、截留与贪、建城规划）的几步 */
+	bool RunRevenueStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
+	{
+		// 持有者："City:城名"、"Civ:0"（国库）、人 Id
+		auto HolderOf = [&Run](const FString& Text)
+		{
+			if (Text.StartsWith(TEXT("City:"))) { const FCityHandle* H = Run.Cities.Find(Text.RightChop(5)); return H ? FHolder::OfCity(*H) : FHolder(); }
+			if (Text.StartsWith(TEXT("Civ:"))) { const int32 C = FCString::Atoi(*Text.RightChop(4)); return Run.CivList.IsValidIndex(C) ? FHolder::Treasury(Run.CivList[C]) : FHolder(); }
+			return FHolder::OfPerson(Run.Get(Text));
+		};
+		auto YieldOf = [&S]()
+		{
+			EYieldType Y = EYieldType::Gold;
+			FString Name;
+			if (S.TryGetStringField(TEXT("Yield"), Name)) { XWData::FindEnumByName(Name, &GetYieldId, Y); }
+			return Y;
+		};
+		// 数的比较：{"Name": x}（差 0.01 以内）、{"NameAtLeast": x}、{"NameAtMost": x}
+		auto Compare = [&Run, &S, Index](const TCHAR* Name, float Got)
+		{
+			double V = 0.0;
+			if (S.TryGetNumberField(Name, V) && FMath::Abs(Got - (float)V) > 0.01f) { Run.Fail(Index, FString::Printf(TEXT("%s expected %.3f, got %.3f"), Name, V, Got)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtLeast"), V) && Got < (float)V - 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f below %.3f"), Name, Got, V)); }
+			if (S.TryGetNumberField(FString(Name) + TEXT("AtMost"), V) && Got > (float)V + 0.0001f) { Run.Fail(Index, FString::Printf(TEXT("%s %.3f above %.3f"), Name, Got, V)); }
+		};
+		auto CityAt = [&Run, &S]() { const FCityHandle* H = Run.Cities.Find(S.GetStringField(TEXT("City"))); return H ? *H : FCityHandle(); };
+		if (Do == TEXT("Hold") || Check == TEXT("Hold"))
+		{
+			// {"Do":"Hold","Holder":"City:甲二城","Yield":"Gold","Value":40}；{"Check":"Hold","Holder":"Civ:2","Is":140}
+			const FHolder H = HolderOf(S.GetStringField(TEXT("Holder")));
+			if (!H.IsSet()) { Run.Fail(Index, TEXT("bad Holder")); return true; }
+			if (!Do.IsEmpty()) { XWHoldings::Set(Run.World, H, YieldOf(), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario")); return true; }
+			Compare(TEXT("Is"), XWHoldings::Get(Run.World, H, YieldOf()));
+			return true;
+		}
+		if (Do == TEXT("Settle"))
+		{
+			// 这座城结一次账（发俸、上交、截留、贪），Gold / Faith / Divinity = 这回合的产出：{"Do":"Settle","City":"甲二城","Gold":10}
+			FYields Earned;
+			for (EYieldType Y : { EYieldType::Gold, EYieldType::Faith, EYieldType::Divinity }) { double V = 0.0; if (S.TryGetNumberField(GetYieldId(Y), V)) { Earned.Set(Y, (float)V); } }
+			XWRevenue::SettleCity(Run.World, CityAt(), Earned);
+			return true;
+		}
+		if (Do == TEXT("RevenueTurn")) { XWRevenue::TickTurn(Run.World); return true; }   // 减免倒数、规则兜底的王拨款
+		if (Do == TEXT("RevenueYear")) { XWRevenue::TickYear(Run.World); return true; }   // 年账翻页、发「年账」
+		if (Do == TEXT("PlanTick")) { XWCityPlans::TickTurn(Run.World); return true; }   // 规划：拿掉建好的、排空发事件
+		if (Do == TEXT("EnergyRefill")) { XWAuthority::TickTurn(Run.World); return true; }   // 王的精力补满（同一回合下好几道敕令；不结束回合）
+		if (Check == TEXT("Revenue"))
+		{
+			// 这座城今年的账与比例：{"Check":"Revenue","City":"甲二城","Rate":0.2,"CutOff":false,"Due":2,"PaidAtMost":1.9,"GraftAtLeast":0.01}
+			const FCityHandle City = CityAt();
+			Compare(TEXT("Rate"), XWRevenue::GetTaxRate(Run.World, City));
+			bool bWant = false;
+			if (S.TryGetBoolField(TEXT("CutOff"), bWant) && XWRevenue::IsCutOff(Run.World, City) != bWant) { Run.Fail(Index, FString::Printf(TEXT("cut off expected %d"), bWant ? 1 : 0)); }
+			const FCityRevenue* R = XWRevenue::Find(Run.World, City);
+			const FCityRevenue Empty;
+			const FCityRevenue& X = R ? *R : Empty;
+			Compare(TEXT("Due"), X.Due.Get(EYieldType::Gold));
+			Compare(TEXT("Paid"), X.Paid.Get(EYieldType::Gold));
+			Compare(TEXT("Withheld"), X.Withheld.Get(EYieldType::Gold));
+			Compare(TEXT("Graft"), X.Graft.Get(EYieldType::Gold));
+			Compare(TEXT("NegativeTurns"), (float)X.NegativeTurns);
+			return true;
+		}
+		if (Check == TEXT("Rates"))
+		{
+			// 他的截留率、贪率、俸禄：{"Check":"Rates","Who":"乙臣","WithholdAtLeast":0.01,"Graft":0,"Salary":0.25}
+			const FPersonHandle H = Run.Get(Who);
+			Compare(TEXT("Withhold"), XWRevenue::GetWithholdRate(Run.World, H));
+			Compare(TEXT("Graft"), XWRevenue::GetGraftRate(Run.World, H));
+			Compare(TEXT("Salary"), XWRevenue::GetSalary(Run.World, H));
+			Compare(TEXT("Exposed"), XWRevenue::GetExposed(Run.World, H));
+			return true;
+		}
+		if (Check == TEXT("Plan"))
+		{
+			// 建城规划：{"Check":"Plan","City":"乙二城","CountAtLeast":1,"First":"Monument","Proposed":true}
+			const FCityHandle City = CityAt();
+			const FCityPlan* P = XWCityPlans::Find(Run.World, City);
+			Compare(TEXT("Count"), P ? (float)P->Items.Num() : 0.0f);
+			FString First;
+			if (S.TryGetStringField(TEXT("First"), First) && (!P || P->Items.Num() == 0 || P->Items[0].Id != FName(*First))) { Run.Fail(Index, TEXT("plan's first item expected ") + First); }
+			bool bWant = false;
+			if (S.TryGetBoolField(TEXT("Proposed"), bWant) && (XWCityPlans::FindProposed(Run.World, City) != nullptr) != bWant) { Run.Fail(Index, FString::Printf(TEXT("proposed plan expected %d"), bWant ? 1 : 0)); }
 			return true;
 		}
 		return false;
@@ -1938,6 +2041,7 @@ namespace XWScenario
 		if (RunGearStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunLedgerStep(Run, Index, S, Do, Check, Who)) { return; }
 		if (RunCourtStep(Run, Index, S, Do, Check, Who)) { return; }
+		if (RunRevenueStep(Run, Index, S, Do, Check, Who)) { return; }
 
 		if (Do == TEXT("Attack"))
 		{

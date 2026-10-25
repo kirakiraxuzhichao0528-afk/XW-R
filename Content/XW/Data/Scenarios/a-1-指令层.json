@@ -1,5 +1,5 @@
 {
- "Name": "a-1 指令层（a1 底座）：个人的指令只有本人能下；只检查不动人、不记日志；移动成功 / 原地 / 走不到 / 在城里；城的指令归城主、城主空缺王代下（买地成交）、别人和别国的王都不行；文明的指令归王、王空缺下不了；每条都记日志（下令的人、来源、身份、结果），指令 JSON 来回一致",
+ "Name": "a-1 指令层（a1 底座）：个人的指令只有本人能下；只检查不动人、不记日志；移动成功 / 原地 / 走不到 / 在城里；城的指令归城主、城主空缺王代下（买地成交，第一版落地 L4 起花那座城的库）、别人和别国的王都不行；文明的指令归王、王空缺下不了；每条都记日志（下令的人、来源、身份、结果），指令 JSON 来回一致",
  "Systems": ["DRIVE.Commands"],
  "Civs": 2,
  "Peace": true,
@@ -36,6 +36,7 @@
   { "Do": "Cmd", "Who": "甲A", "Verb": "BuyTile", "City": "甲城", "Tile": [ 7, 5 ], "Expect": "NotYours" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "BuyTile", "City": "甲城", "Tile": [ 7, 5 ] },
   { "Check": "CmdLog", "Role": "City", "Code": "Ok" },
+  { "Do": "Hold", "Holder": "City:甲二城", "Value": 200 },
   { "Do": "Cmd", "Who": "甲王", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ] },
   { "Do": "Cmd", "Who": "甲A", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
   { "Do": "Cmd", "Who": "乙王", "Verb": "BuyTile", "City": "甲二城", "Tile": [ 7, 12 ], "Expect": "NotYours" },
