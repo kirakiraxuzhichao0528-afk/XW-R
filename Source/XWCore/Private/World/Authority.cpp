@@ -149,8 +149,6 @@ namespace
 
 	// --- 精力 -----------------------------------------------------------------
 
-	const FPerson* Protagonist(const FXWWorld& World) { return World.GetEntities().FindPerson(World.GetProtagonist()); }
-
 	/** 四维（神事看神性）给的加成 */
 	int32 AbilityBonus(const FPerson& P, const FEnergyKindDef& D)
 	{
@@ -187,22 +185,21 @@ namespace
 
 	// --- 指令的关卡 -----------------------------------------------------------
 
-	/** 只有主角下、玩家或场景来的指令才花精力（AI 的王没有精力；开发命令不花） */
-	bool Pays(const FXWWorld& World, const FXWCommand& C)
-	{
-		if (C.Source != ECommandSource::Player && C.Source != ECommandSource::Scenario) { return false; }
-		if (C.bRescripted) { return false; }   // 准了奏章的提议：精力算在批那一本上（L3c）
-		return C.Issuer.IsSet() && C.Issuer == World.GetProtagonist();
-	}
-
 	bool GateCheck(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
 	{
 		EEnergyKind Kind;
 		int32 Amount = 0;
-		if (!Pays(World, C) || !GetCost(World, C, Kind, Amount)) { return true; }
-		const int32 Left = GetLeft(World, Kind);
+		const FPersonHandle Payer = GetPayer(World, C);
+		if (!Payer.IsSet() || !GetCost(World, C, Kind, Amount)) { return true; }
+		const int32 Left = GetLeftOf(World, Payer, Kind);
 		if (Left - Amount >= 0) { return true; }
 		const FText KindName = FText::FromString(GetEnergyKindName(Kind));
+		if (Payer != World.GetProtagonist())   // 别国的王不透支（L8c5）
+		{
+			OutFail.Code = TEXT("NoEnergy");
+			OutFail.Text = XWText::Fmt(TEXT("Command.NoEnergy"), TEXT("Kind"), KindName, TEXT("Left"), XWText::Int(Left), TEXT("Need"), XWText::Int(Amount));
+			return false;
+		}
 		if (Left - Amount < -Params().OverdraftMax)
 		{
 			OutFail.Code = TEXT("OverdraftLimit");
@@ -222,7 +219,15 @@ namespace
 	{
 		EEnergyKind Kind;
 		int32 Amount = 0;
-		if (!Pays(World, C) || !GetCost(World, C, Kind, Amount)) { return; }
+		const FPersonHandle Payer = GetPayer(World, C);
+		if (!Payer.IsSet() || !GetCost(World, C, Kind, Amount)) { return; }
+		if (Payer != World.GetProtagonist())
+		{
+			TArray<int32>& Row = World.Authority.KingSpent.FindOrAdd(Payer);
+			Row.SetNum((int32)EEnergyKind::Num);
+			Row[(int32)Kind] += Amount;
+			return;
+		}
 		const int32 Before = GetLeft(World, Kind);
 		World.Authority.Spent[(int32)Kind] += Amount;
 		Overdraw(World, Amount - FMath::Max(0, Before));
@@ -317,9 +322,23 @@ namespace { TArray<FEnergyCostLookup>& EnergyCostLookups() { static TArray<FEner
 
 void AddEnergyCostLookup(FEnergyCostLookup Lookup) { EnergyCostLookups().Add(Lookup); }
 
+FPersonHandle GetPayer(const FXWWorld& World, const FXWCommand& C)
+{
+	if (C.bRescripted || !C.Issuer.IsSet()) { return FPersonHandle(); }   // 准了奏章的提议：精力算在批那一本上（L3c）
+	if (C.Issuer == World.GetProtagonist()) { return C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario ? C.Issuer : FPersonHandle(); }
+	if (C.Source != ECommandSource::Rule && C.Source != ECommandSource::Model) { return FPersonHandle(); }   // 开发命令不花
+	const FPerson* P = World.GetEntities().FindPerson(C.Issuer);
+	return P && P->Civilization.IsSet() && World.GetRulerOf(P->Civilization) == C.Issuer ? C.Issuer : FPersonHandle();   // 别国的王（L8c5）
+}
+
 int32 GetMax(const FXWWorld& World, EEnergyKind Kind)
 {
-	const FPerson* P = Protagonist(World);
+	return GetMaxOf(World, World.GetProtagonist(), Kind);
+}
+
+int32 GetMaxOf(const FXWWorld& World, FPersonHandle King, EEnergyKind Kind)
+{
+	const FPerson* P = World.GetEntities().FindPerson(King);
 	if (!P || Kind >= EEnergyKind::Num) { return 0; }
 	const FAuthorityParams& Pa = Params();
 	const TArray<FEnergyKindDef>& Defs = Kinds();
@@ -339,6 +358,14 @@ int32 GetLeft(const FXWWorld& World, EEnergyKind Kind)
 {
 	if (Kind >= EEnergyKind::Num) { return 0; }
 	return GetMax(World, Kind) - World.Authority.Spent[(int32)Kind];
+}
+
+int32 GetLeftOf(const FXWWorld& World, FPersonHandle King, EEnergyKind Kind)
+{
+	if (Kind >= EEnergyKind::Num) { return 0; }
+	if (King == World.GetProtagonist()) { return GetLeft(World, Kind); }
+	const TArray<int32>* Row = World.Authority.KingSpent.Find(King);
+	return GetMaxOf(World, King, Kind) - (Row && Row->IsValidIndex((int32)Kind) ? (*Row)[(int32)Kind] : 0);
 }
 
 bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount)
@@ -384,6 +411,7 @@ void TickTurn(FXWWorld& World)
 		}
 	}
 	for (int32& S : World.Authority.Spent) { S = 0; }
+	World.Authority.KingSpent.Reset();
 	World.Authority.bOverdrewThisTurn = false;
 
 	// 名分：领头人、王还没记过的补初值（律令前的领头人按开国算）

@@ -1150,6 +1150,11 @@ RelationKinds.Chosen.Name,神選
 RelationKinds.Displeasure.Name,神の不興
 RelationKinds.DispleasureCiv.Name,国への神の不興
 RelationKinds.Ally.Name,同盟
+RelationKinds.ApproachNeutral.Name,態度：中立
+RelationKinds.ApproachFriendly.Name,態度：友好
+RelationKinds.ApproachGuarded.Name,態度：警戒
+RelationKinds.ApproachHostile.Name,態度：敵対
+RelationKinds.ApproachAfraid.Name,態度：畏怖
 RelationKinds.VassalOf.Name,藩属
 RelationKinds.Legitimacy.Name,名分
 RelationKinds.FactionMember.Name,派閥の一員

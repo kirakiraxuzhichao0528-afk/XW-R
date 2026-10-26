@@ -705,6 +705,8 @@ ERegimeMethodResult ChooseMethod(FXWWorld& World, FCivilizationHandle Civ, FName
 	return Result;
 }
 
+namespace { FAIScoreAdjust& AIScoreAdjust() { static FAIScoreAdjust F = nullptr; return F; } }
+
 float ScoreForAI(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def)
 {
 	const FPerson* Ruler = World.GetEntities().FindPerson(World.GetRulerOf(Civ));
@@ -723,8 +725,11 @@ float ScoreForAI(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDe
 		const float W = XWAIRules::GetWeight(LeanKind, FName(*(Prefix + GetCognitiveFunctionId((ECognitiveFunction)F))), 0.0f, C);
 		if (W != 0.0f) { Score += W * Ruler->Personality.GetFunction((ECognitiveFunction)F) / 50.0f; }
 	}
+	if (AIScoreAdjust()) { Score += AIScoreAdjust()(World, Civ, Def); }   // 规则兜底登记的加减分（不能新建城的政体，B1，第一版落地 L8c5）
 	return Score;
 }
+
+void SetAIScoreAdjust(FAIScoreAdjust Adjust) { AIScoreAdjust() = Adjust; }
 
 int32 TickChoices(FXWWorld& World, FCivilizationHandle Civ)
 {

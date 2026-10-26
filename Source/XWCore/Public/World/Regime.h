@@ -91,6 +91,9 @@ namespace XWRegime
 
 	/** AI 给这个体制打的分：君主（律令前是首都的开国者）的四维、性格 × `AIRules.csv` 的 RegimeLean 权重 */
 	XWCORE_API float ScoreForAI(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def);
+	/** 规则兜底登记的加减分（第一版落地 L8c5：不能新建城的政体按王的野心、胆量扣分，B1）；政体不回头调规则兜底 */
+	using FAIScoreAdjust = float (*)(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def);
+	XWCORE_API void SetAIScoreAdjust(FAIScoreAdjust Adjust);
 
 	/**
 	 * 研究结算之后调：AI 的文明按分挑体制（方略与教义归王树，5c）；

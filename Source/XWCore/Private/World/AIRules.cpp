@@ -33,7 +33,10 @@ namespace
 		TEXT("MaxRescuers"), TEXT("RescueMaxDistance"),
 		TEXT("MaxExpeditions"), TEXT("ExpeditionMaxDistance"), TEXT("CityMonsterRange"), TEXT("ExpeditionMaxTurns"), TEXT("ExpeditionGatherDistance"), TEXT("ExpeditionHuntNestMothers"),
 		TEXT("ThoughtMaxChars"), TEXT("CandidateTileCap"), TEXT("MaxDirections"), TEXT("ElitesPerCity"), TEXT("EliteCandidatesPerKind"), TEXT("MemoriesPerPerson"), TEXT("DigestEntries"), TEXT("MemoryMaxChars"), TEXT("MaxStoryRoutes"),
-		TEXT("KeepRatio"), TEXT("InertiaBonus"), TEXT("TendencyFactorSpan"), TEXT("GripMoodLine"), TEXT("GripBoost"), TEXT("AIRecordsPerPerson") };   // 决策框架（L8c3）
+		TEXT("KeepRatio"), TEXT("InertiaBonus"), TEXT("TendencyFactorSpan"), TEXT("GripMoodLine"), TEXT("GripBoost"), TEXT("AIRecordsPerPerson"),   // 决策框架（L8c3）
+		TEXT("DirectionMinYears"), TEXT("DirectionRivalCut"), TEXT("GoalMinYears"),   // 方针、个人目标（L8c4）
+		TEXT("ThreatPowerRatio"), TEXT("ApproachWarBoost"), TEXT("ApproachAllyBoost"), TEXT("EdictRichGold"), TEXT("EdictBribeGold"), TEXT("OracleUrgentTurns"),
+		TEXT("WarPowerRatio"), TEXT("WarKingGrudge"), TEXT("VassalAskRatio"), TEXT("EdictRepeatTurns"), TEXT("EdictsPerTurnMax"), TEXT("EdictForceBoldness"), TEXT("RegimeNoNewCityPenalty"), TEXT("SubsidyReserve") };   // 王（L8c5）
 
 	void Load(TArray<FString>& OutErrors)
 	{

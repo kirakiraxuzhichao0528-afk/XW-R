@@ -1450,7 +1450,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 {
 	FCommandResult Result = Check(World, Command);
-	if (Result.bOk && Command.Source == ECommandSource::Player)   // 听令（重做落地 1e-3）：玩家给犹格文明的人下大事，他听不听
+	if (Result.bOk && XWObedience::IsJudged(World, Command))   // 听令（重做落地 1e-3）：王给本国的人下大事，他听不听（L8c5 起别国的王派人也判）
 	{
 		const FPersonHandle Actor = Command.Actor.IsSet() ? Command.Actor : Command.Issuer;
 		const FEdictDef* EdictDef = Command.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(Command.Id) : nullptr;
@@ -1468,7 +1468,21 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 		}
 		TArray<FBargainTerm> Terms;
 		FString BargainText;
-		if (Verdict.Answer == EObedience::Bargain && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))   // 讨价还价（1e-3b）：开条件，等「答复条件」
+		const bool bRuleKing = Command.Source != ECommandSource::Player;   // 别国的王：讨价还价当场由规则兜底答（L8c5）
+		if (Verdict.Answer == EObedience::Bargain && bRuleKing && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))
+		{
+			if (XWObedience::AnswerByRule(World, Actor, Command, Terms)) { XWObedience::ApplyTerms(World, Actor, Terms); }
+			else
+			{
+				FObedienceVerdict Refused = Verdict;
+				Refused.Answer = EObedience::Refuse;
+				XWObedience::NoteDisobeyed(World, Actor, Refused);
+				Result.bOk = false;
+				Result.Code = TEXT("BargainRefused");
+				Result.Text = BargainText;
+			}
+		}
+		else if (Verdict.Answer == EObedience::Bargain && XWObedience::MakeBargain(World, Actor, Verdict, Terms, BargainText))   // 讨价还价（1e-3b）：开条件，等「答复条件」
 		{
 			FPendingBargain& B = World.PendingBargains.Add(Actor);
 			B.Turn = World.GetCurrentTurn();

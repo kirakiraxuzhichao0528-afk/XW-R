@@ -994,23 +994,7 @@ void TickYear(FXWWorld& World)
 			}
 		}
 	}
-	// 规则兜底：被威胁（在打仗、打不过）的王找关系最好的国结盟
-	for (FCivilizationHandle C : Civs)
-	{
-		if (World.IsPlayerControlled(C) || GetSuzerain(World, C).IsSet() || !World.GetRulerOf(C).IsSet()) { continue; }
-		float Enemy = 0.0f;
-		for (FCivilizationHandle E : Civs) { if (XWRelations::IsAtWar(World.GetEntities(), C, E)) { Enemy = FMath::Max(Enemy, GetPower(World, E)); } }
-		if (Enemy <= 0.0f || GetPower(World, C) >= P.ThreatPowerRatio * Enemy) { continue; }
-		FCivilizationHandle Best;
-		float BestOpinion = -BIG_NUMBER;
-		for (FCivilizationHandle K : Civs)
-		{
-			if (K == C || World.IsPlayerControlled(K) || AreAllies(World, C, K) || GetSuzerain(World, K).IsSet() || XWRelations::GetState(World.GetEntities(), C, K) != EDiplomaticState::Peace) { continue; }
-			const float O = XWDiplomacy::GetOpinion(World, K, C);
-			if (O >= P.AllianceOpinion && O > BestOpinion && !AtWarWithAlliesOf(World, C, K) && AllianceScore(World, C, K) >= 0.0f) { Best = K; BestOpinion = O; }
-		}
-		if (Best.IsSet()) { XWNetwork::SetLabel(World, N(C), AllyKind, N(Best), true, TEXT("ThreatAlliance")); Note(World, C, Best, TEXT("Alliance")); }
-	}
+	// 被威胁的王找关系最好的国结盟：L8c5 起是规则兜底的敕令「结盟」（King.Edict，被威胁时进紧急档）
 }
 
 } // namespace XWPacts

@@ -37,8 +37,6 @@ struct FPactParams
 	float BetrayalOpinion = -30.0f;
 	float BreakAllianceOpinion = -10.0f;
 	int32 AllyCallTurns = 3;
-	/** 被威胁（实力比低于这个、又在打仗）的规则兜底的王找关系最好的国结盟 */
-	float ThreatPowerRatio = 0.7f;
 	/** 册封：对方实力 < 我方 × 这个、关系值 ≥ VassalOpinion；估价 = 关系值 − 线 + (1 − 2 × 实力比) × PowerWeight */
 	float VassalPowerShare = 0.5f;
 	float VassalOpinion = 20.0f;

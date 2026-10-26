@@ -569,7 +569,6 @@ namespace
 		V.Field(TEXT("CapitalLootShare"), P.CapitalLootShare);
 		V.Field(TEXT("LootGiftShare"), P.LootGiftShare);
 		V.Field(TEXT("ArrearsAnger"), P.ArrearsAnger);
-		V.Field(TEXT("SubsidyReserve"), P.SubsidyReserve);
 		V.Field(TEXT("InheritSpouseShare"), P.InheritSpouseShare);
 		V.Field(TEXT("DockPayYears"), P.DockPayYears);
 		V.Field(TEXT("DockPayResentment"), P.DockPayResentment);
@@ -601,7 +600,6 @@ namespace
 		V.Field(TEXT("ReliefRepairGold"), P.ReliefRepairGold);
 		V.Field(TEXT("ReliefFoodGold"), P.ReliefFoodGold);
 		V.Field(TEXT("ReliefDroughtGold"), P.ReliefDroughtGold);
-		V.Field(TEXT("ReliefReserve"), P.ReliefReserve);
 	}
 
 	void Visit(FFactionParams& P, FXWParamVisitor& V)
@@ -864,7 +862,6 @@ namespace
 		V.Field(TEXT("AlliancePowerWeight"), P.AlliancePowerWeight);
 		V.Field(TEXT("AllyCallOpinion"), P.AllyCallOpinion);
 		V.Field(TEXT("AllyCallTurns"), P.AllyCallTurns);
-		V.Field(TEXT("ThreatPowerRatio"), P.ThreatPowerRatio);
 		V.Field(TEXT("VassalPowerShare"), P.VassalPowerShare);
 		V.Field(TEXT("VassalOpinion"), P.VassalOpinion);
 		V.Field(TEXT("VassalPowerWeight"), P.VassalPowerWeight);

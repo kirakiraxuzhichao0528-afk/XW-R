@@ -1,0 +1,17 @@
+﻿# 国策的风味（第一版落地 L8c5，B2；卡 DevDocs/2-Systems/DRIVE/规则兜底.md「王」）：规则兜底的王立国策（敕令「立国策」）时，权 = AIWeight ×（1 + Σ 权重 ×（王的倾向 − 50）÷ 50），最少 0.05
+# 不在表里的按 AIWeight；AIWeight ≤ 0 的不立（赋税两条）。权重都是占位，按 400 回合诊断调
+Policy,Tendencies,Note
+Policy.Elders.Pilgrimage,Deference 0.5 | Compassion 0.3,朝圣
+Policy.Elders.Synoecism,Rationality 0.5 | Ambition 0.3,合居
+Policy.Elders.Rites,Deference 0.6 | Greed 0.3,祭礼
+Policy.Abdication.Siege,Boldness 0.6 | Ambition 0.4,攻城
+Policy.Abdication.Hunt,Boldness 0.5 | Curiosity 0.3,狩猎
+Policy.Abdication.Wonders,Ambition 0.6 | Curiosity 0.3,奇观
+Policy.Feudal.Grace,Warmth 0.6 | Compassion 0.3,恩典
+Policy.Classical.Civilize,Deference 0.4 | Ambition 0.4,教化
+Policy.Classical.Covenant,Extraversion 0.6 | Honor 0.3,盟誓
+Policy.Classical.Learning,Curiosity 0.7 | Rationality 0.3,治学
+Policy.Classical.Trade,Greed 0.6 | Extraversion 0.3,通商
+Policy.Classical.KnightPath,Ambition 0.5 | Boldness 0.3,骑士之道
+Policy.Integrity,Honor 0.6 | Rationality 0.3,清廉
+Policy.Classical.Summit,Ambition 0.5 | Boldness 0.3,登顶

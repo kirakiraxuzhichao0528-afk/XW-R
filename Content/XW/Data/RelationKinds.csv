@@ -156,3 +156,9 @@ AimWealth,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
 AimFamily,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
 AimFaith,Aim,Aim,Yes,God,Yes,,Yes,,,Person
 AimKnowledge,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
+# 外交态度（第一版落地 L8c5，文明 5 式）：国 → 国，五种同一时间只有一种（规则兜底每年定，代码保证互斥）；对外敕令、大模型、外交面板读它
+ApproachNeutral,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization
+ApproachFriendly,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization
+ApproachGuarded,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization
+ApproachHostile,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization
+ApproachAfraid,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization

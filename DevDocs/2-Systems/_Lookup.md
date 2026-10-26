@@ -165,6 +165,7 @@
 | `XWCore:Turn/TurnTypes` | [BASE.Turn](WORLD/回合.md) |
 | `XWCore:Vision/CivilizationKnowledge` | [BASE.Vision](NATIONS/视野与认知.md) |
 | `XWCore:Vision/VisionTypes` | [BASE.Vision](NATIONS/视野与认知.md) |
+| `XWCore:World/AICourt` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/AIDecisions` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/AIRules` | [BASE.Weights](COURT/权重与方针表.md) |
 | `XWCore:World/AITactics` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
@@ -319,6 +320,7 @@
 | `Data/AI/King.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Options.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Person.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AI/PolicyFlavors.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Prompt_System.md` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Prompt_World.md` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Tactics.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |

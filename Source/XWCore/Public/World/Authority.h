@@ -33,7 +33,7 @@ enum class EEnergyKind : uint8
 XWCORE_API const TCHAR* GetEnergyKindId(EEnergyKind Kind);
 XWCORE_API const TCHAR* GetEnergyKindName(EEnergyKind Kind);
 
-/** 王的状态（存档一段）：主角这回合每类花了多少、透支开关；各国攒的传颂点数 */
+/** 王的状态（存档一段）：主角这回合每类花了多少、透支开关；别国的王这回合花了多少（L8c5）；各国攒的传颂点数 */
 struct FWorldAuthority
 {
 	/** 这回合每类已经花了几点（剩下 = 上限 − 它，可以到负的透支上限）；回合结束清零 */
@@ -44,6 +44,8 @@ struct FWorldAuthority
 	bool bAllowOverdraft = false;
 	/** 各国攒的传颂点数（L3a-3） */
 	TMap<FCivilizationHandle, float> Acclaim;
+	/** 别国的王这回合每类已经花了几点（第一版落地 L8c5：别国的王照主角的算法有精力，不透支）；回合结束清空 */
+	TMap<FPersonHandle, TArray<int32>> KingSpent;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldAuthority& A)
 	{
@@ -51,6 +53,7 @@ struct FWorldAuthority
 		Ar << A.bOverdrewThisTurn;
 		Ar << A.bAllowOverdraft;
 		XWArchive::SerializeSorted(Ar, A.Acclaim);   // 按键排好再写：存档确定
+		XWArchive::SerializeSorted(Ar, A.KingSpent);
 		return Ar;
 	}
 };
@@ -155,6 +158,11 @@ namespace XWAuthority
 	XWCORE_API int32 GetMax(const FXWWorld& World, EEnergyKind Kind);
 	/** 这回合还剩几点（透支了是负数） */
 	XWCORE_API int32 GetLeft(const FXWWorld& World, EEnergyKind Kind);
+	/** 同上，任何一位王（第一版落地 L8c5：别国的王照主角的算法；主角就是 `GetMax` / `GetLeft`） */
+	XWCORE_API int32 GetMaxOf(const FXWWorld& World, FPersonHandle King, EEnergyKind Kind);
+	XWCORE_API int32 GetLeftOf(const FXWWorld& World, FPersonHandle King, EEnergyKind Kind);
+	/** 这条指令谁的精力来付：主角（来源玩家或场景）、别国的王（来源规则兜底或大模型、下令的就是本国的王）；不付返回空 */
+	XWCORE_API FPersonHandle GetPayer(const FXWWorld& World, const FXWCommand& Command);
 	/** 这条指令花哪一类、几点（`EnergyCosts.csv`）；不花返回 false */
 	XWCORE_API bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount);
 	/** 别的系统登记「这条指令花哪一类」（朱批按奏章的事由，第一版落地 L3c）：返回 true 就用 OutKind；精力不回头调它们 */

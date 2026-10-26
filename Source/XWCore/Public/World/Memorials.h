@@ -20,7 +20,8 @@ class FXWWorld;
  * - 上奏的人自己瞒：瞒意 = 坏处 + 恨 − 恩 + 5 × 见王赏好话（最多 4）− 20 × 王握他把柄；≥ 30 就瞒（说出口的值往好里改一半）
  * - 朱批：准（附带的提议照办）/ 驳 / 改 / 留中 / 阅；读批一本 1 点精力；急奏挡回合
  * - 代批：一组奏章交给一个人按他的心思批（规则兜底那边执行），他借机揽权
- * - 只给犹格文明（玩家）
+ * - 每一国的王都收（第一版落地 L8c5，AI 复用玩家这边的系统）：犹格文明全收；别国只收事由表 `AI` 栏为 Yes 的（要王拍板的，用户定 4 乙），
+ *   由规则兜底的王批（`King.Rescript`）；外交来书、学者献策别国的王当场自己定，不走奏章
  */
 
 enum class EMemorialForm : uint8 { Report = 0, Request, Proposal, Impeach, Petition, Memo, Confession, Num };
@@ -50,6 +51,8 @@ struct FMemorialCauseDef
 	FName Group;
 	/** 只阅不批（表、例行禀报、谢恩） */
 	bool bReadOnly = false;
+	/** 别国的王也收（L8c5，用户定 4 乙：只递要王拍板的） */
+	bool bAI = false;
 };
 
 /** 附带的提议：准了就下的那道令（指令的几栏；下的人是主角，由指令层补上） */
@@ -224,7 +227,7 @@ namespace XWMemorials
 
 	/** 朱批的检查与执行（指令层调；准的提议由指令层另下，提议过不过得了检查也由指令层判好传进来） */
 	XWCORE_API bool CanRescript(const FXWWorld& World, FCivilizationHandle Civ, int32 Id, EMemorialVerdict Verdict, FString* OutWhy = nullptr);
-	/** 准（或驳）了要下的那道令（没有返回 false）：下的人是主角、来源玩家、`bRescripted`（精力只算批这一本的） */
+	/** 准（或驳）了要下的那道令（没有返回 false）：下的人是那一国的王（犹格文明是主角、来源玩家；别国来源规则兜底，L8c5）、`bRescripted`（精力只算批这一本的） */
 	XWCORE_API bool GetProposal(const FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FXWCommand& Out);
 	/** bProposalWorks：附带的提议过得了检查（驳得没理才失恩） */
 	XWCORE_API void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle By, bool bProposalWorks);

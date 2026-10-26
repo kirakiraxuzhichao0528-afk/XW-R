@@ -450,6 +450,8 @@ Rule.Why.RescueHere,救起倒下的本国人，送回城
 Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"
 Rule.Why.Research,解锁{Unlocks}；花费 {Cost}
 Rule.Why.Direction,立方针：{Direction}
+Rule.Why.Edict,敕令：{Edict}
+Rule.Why.Rescript,朱批 {Cause}：{Verdict}
 Rule.Why.StarDirection,星位图定志向：{Constellation}
 Rule.Why.Retreat,撤
 Rule.Why.RetreatOutOfReach,交战中打不着，撤

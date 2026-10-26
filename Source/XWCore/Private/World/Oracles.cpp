@@ -1333,8 +1333,11 @@ namespace
 	// --- 规则兜底替接的人挑 ---------------------------------------------------------
 
 	/** 三条里挑：文明座挑「现在离完成最近」的；神选挑档位最高的（同档按进度） */
+	XWOracles::FRulePicker& Picker() { static XWOracles::FRulePicker P = nullptr; return P; }
+
 	int32 RulePick(const FXWWorld& World, const FOracleSeat& Seat)
 	{
+		if (Picker()) { const int32 I = Picker()(World, Seat); if (Seat.Choices.IsValidIndex(I)) { return I; } }   // 规则兜底的王按 King.Oracle 挑（L8c5）
 		int32 Best = INDEX_NONE;
 		float BestScore = -1.0f;
 		for (int32 I = 0; I < Seat.Choices.Num(); ++I)
@@ -1586,6 +1589,8 @@ const TArray<FOracleTemplate>& GetAll()
 	if (!TemplatesLoaded()) { TArray<FString> Errors; LoadTemplates(Errors); XWData::LogErrors(TEXT("Oracles"), Errors); }
 	return Templates();
 }
+
+void SetRulePicker(FRulePicker P) { Picker() = P; }
 
 const FOracleTemplate* Find(FName Id)
 {

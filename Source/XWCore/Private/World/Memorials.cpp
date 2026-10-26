@@ -89,7 +89,7 @@ namespace
 
 	void LoadCauses(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Form"), TEXT("Urgent"), TEXT("Turns"), TEXT("Badness"), TEXT("Energy"), TEXT("Group"), TEXT("ReadOnly") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Form"), TEXT("Urgent"), TEXT("Turns"), TEXT("Badness"), TEXT("Energy"), TEXT("Group"), TEXT("ReadOnly"), TEXT("AI") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("MemorialCauses.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -107,6 +107,7 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("Energy"), &GetEnergyKindId, D.Energy, OutErrors);
 			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));
 			XWData::ParseBoolCell(T, Row, C(TEXT("ReadOnly")), D.bReadOnly, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("AI")), D.bAI, OutErrors);
 			if (D.Group.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Group")) + TEXT(" must not be empty")); }
 			// 措辞模板：说出口的那一句必须有（心声缺了就不显示）
 			if (!D.Id.IsNone() && !XWText::Has(*FString::Printf(TEXT("Memo.%s.Said"), *D.Id.ToString()))) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" has no text Memo.<Id>.Said")); }
@@ -120,7 +121,7 @@ namespace
 
 	// --- 人 -----------------------------------------------------------------------
 
-	/** 玩家的文明（主角所在的那一国；只给它递奏章） */
+	/** 玩家的文明（主角所在的那一国；外交来书、学者献策只递给它） */
 	FCivilizationHandle PlayerCiv(const FXWWorld& World)
 	{
 		const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
@@ -246,9 +247,10 @@ namespace
 	int32 Submit(FXWWorld& World, const FDraft& D)
 	{
 		const FMemorialCauseDef* Cause = FindCause(D.Cause);
-		const FCivilizationHandle Civ = PlayerCiv(World);
-		const FPersonHandle King = World.GetRulerOf(Civ);
 		const FPerson* Author = Alive(World, D.Author);
+		const FCivilizationHandle Civ = Author ? Author->Civilization : FCivilizationHandle();   // 递给上奏的人自己那一国的王（L8c5）
+		if (Cause && Civ.IsSet() && !Cause->bAI && !World.IsPlayerControlled(Civ)) { return INDEX_NONE; }   // 别国只递要王拍板的（用户定 4 乙）
+		const FPersonHandle King = World.GetRulerOf(Civ);
 		if (!Cause || !Civ.IsSet() || !King.IsSet() || !Author || Author->Civilization != Civ || (D.Author == King && !D.bDirect)) { return INDEX_NONE; }
 		const FMemorialParams& P = Params();
 
@@ -373,14 +375,18 @@ namespace
 	bool SubmittedThisTurn(const FXWWorld& World, FName Cause, FPersonHandle Author, FPersonHandle Subject)
 	{
 		const int32 Turn = World.GetCurrentTurn();
-		return World.Memorials.List.ContainsByPredicate([&](const FMemorial& M) { return M.Turn == Turn && M.Cause == Cause && M.Author == Author && M.Subject == Subject; });
+		const FPerson* A = World.GetEntities().FindPerson(Author);
+		const FCivilizationHandle Civ = A ? A->Civilization : FCivilizationHandle();   // 换了国的不算（L8c5）
+		return World.Memorials.List.ContainsByPredicate([&](const FMemorial& M) { return M.Turn == Turn && M.Cause == Cause && M.Author == Author && M.Subject == Subject && M.Civ == Civ; });
 	}
 
-	/** 这个事由同一个人还有一本没批完 */
+	/** 这个事由同一个人在他现在那一国还有一本没批完（换了国的不算，L8c5：别国也收奏章） */
 	bool HasOpen(const FXWWorld& World, FName Cause, FPersonHandle Author, FPersonHandle Subject)
 	{
+		const FPerson* A = World.GetEntities().FindPerson(Author);
+		const FCivilizationHandle Civ = A ? A->Civilization : FCivilizationHandle();
 		return World.Memorials.List.ContainsByPredicate([&](const FMemorial& M)
-			{ return M.Cause == Cause && M.Author == Author && M.Subject == Subject && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held); });
+			{ return M.Cause == Cause && M.Author == Author && M.Subject == Subject && M.Civ == Civ && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held); });
 	}
 
 	void TrySubmit(FXWWorld& World, FDraft&& D)
@@ -539,10 +545,8 @@ namespace
 
 	// --- 听世界事件 -----------------------------------------------------------------
 
-	void OnEvent(FXWWorld& World, const FWorldEvent& Event)
+	void OnEventFor(FXWWorld& World, FCivilizationHandle Civ, const FWorldEvent& Event)
 	{
-		const FCivilizationHandle Civ = PlayerCiv(World);
-		if (!Civ.IsSet()) { return; }
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		auto PersonOfCiv = [&](FPersonHandle H) { const FPerson* P = Alive(World, H); return P && P->Civilization == Civ; };
 		auto CityOfCiv = [&](FCityHandle C) { const FCity* City = World.GetCities().Find(C); return City && City->Civilization == Civ; };
@@ -791,6 +795,14 @@ namespace
 		}
 	}
 
+	/** 每一国的王都收（L8c5）：有王的国各看一遍 */
+	void OnEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle Civ : Civs) { if (World.GetRulerOf(Civ).IsSet()) { OnEventFor(World, Civ, Event); } }
+	}
+
 	FXWEventListenerRegistrar GListen(&OnEvent, nullptr);
 
 	/** 研究定了（玩家点星位图或准了献策）：这片星河的献策都收起来，被采纳的那位学者感恩 */
@@ -1009,8 +1021,9 @@ bool GetProposal(const FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FXWC
 	Out.bFlag = P.bFlag;
 	Out.Amount = P.Amount;
 	Out.Slot = P.Slot;
-	Out.Issuer = World.GetProtagonist();
-	Out.Source = ECommandSource::Player;
+	const bool bPlayer = World.IsPlayerControlled(M->Civ);   // 别国的王批的：以那一国的王的名义、来源规则兜底（L8c5）
+	Out.Issuer = bPlayer ? World.GetProtagonist() : World.GetRulerOf(M->Civ);
+	Out.Source = bPlayer ? ECommandSource::Player : ECommandSource::Rule;
 	Out.bRescripted = true;
 	return true;
 }
@@ -1117,7 +1130,8 @@ FPersonHandle GetDelegateFor(const FXWWorld& World, const FMemorial& M)
 {
 	const FMemorialCauseDef* Cause = FindCause(M.Cause);
 	const FPersonHandle* D = Cause ? World.Memorials.Delegates.Find(Cause->Group) : nullptr;
-	return D && Alive(World, *D) ? *D : FPersonHandle();
+	const FPerson* P = D ? Alive(World, *D) : nullptr;
+	return P && P->Civilization == M.Civ ? *D : FPersonHandle();   // 代批只有玩家设（别国的王精力不够时由规则兜底当场交近臣，L8c5）
 }
 
 EMemorialVerdict DecideDelegated(const FXWWorld& World, const FMemorial& M, FPersonHandle Delegate, bool bProposalWorks)
@@ -1190,14 +1204,13 @@ void EnsureScholarProposals(FXWWorld& World, FCivilizationHandle Civ)
 void TickTurn(FXWWorld& World)
 {
 	const FCivilizationHandle Civ = PlayerCiv(World);
-	if (!Civ.IsSet()) { return; }
 	const FMemorialParams& P = Params();
 	const int32 Turn = World.GetCurrentTurn();
 	const int32 Year = FMath::Max(1, World.AgingParams.TurnsPerYear);
-	CollectLetters(World, Civ);
-	for (FMemorial& M : World.Memorials.List)
+	if (Civ.IsSet()) { CollectLetters(World, Civ); }
+	for (FMemorial& M : World.Memorials.List)   // 每一国的都到期、留中（L8c5）
 	{
-		if (M.Civ != Civ || (M.Status != EMemorialStatus::Pending && M.Status != EMemorialStatus::Held)) { continue; }
+		if ((M.Status != EMemorialStatus::Pending && M.Status != EMemorialStatus::Held)) { continue; }
 		if (M.Deadline > 0 && Turn >= M.Deadline)   // 过期：按「驳得没理」算一次
 		{
 			M.Status = EMemorialStatus::Expired;
@@ -1210,14 +1223,26 @@ void TickTurn(FXWWorld& World)
 		const int32 Held = Turn - Since;
 		if (Held == P.HoldTurns || (Held > P.HoldTurns && (Held - P.HoldTurns) % Year == 0)) { Disappoint(World, M, P.HoldAffection, 0.0f, TEXT("MemorialHeld")); }
 	}
-	EnsureScholarProposals(World, Civ);
+	if (Civ.IsSet()) { EnsureScholarProposals(World, Civ); }
+}
+
+namespace
+{
+	void TickYearFor(FXWWorld& World, FCivilizationHandle Civ);
 }
 
 void TickYear(FXWWorld& World)
 {
-	const FCivilizationHandle Civ = PlayerCiv(World);
 	World.Memorials.SwayThisYear.Reset();
-	if (!Civ.IsSet()) { return; }
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+	for (FCivilizationHandle Civ : Civs) { if (World.GetRulerOf(Civ).IsSet()) { TickYearFor(World, Civ); } }   // 每一国的王都收（L8c5）
+}
+
+namespace
+{
+void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
+{
 	const FMemorialParams& P = Params();
 	const FPersonHandle King = World.GetRulerOf(Civ);
 	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
@@ -1342,6 +1367,7 @@ void TickYear(FXWWorld& World)
 			TrySubmit(World, MoveTemp(D));
 		}
 	}
+}
 }
 
 } // namespace XWMemorials

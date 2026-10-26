@@ -340,13 +340,12 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 		}
 	}
 
-	// ③ 城库连着负几个回合：满了请示少交（主角的国递奏章，别国的王准了）
+	// ③ 城库连着负几个回合：满了请示少交（每一国的城主都递奏章，L8c5 起别国的王也朱批）
 	if (City->bIsCapital) { return; }
 	R.NegativeTurns = XWHoldings::Get(World, Purse, EYieldType::Gold) < 0.0f ? R.NegativeTurns + 1 : 0;
 	if (R.NegativeTurns == P.RemissionNegativeTurns && CanGrantRemission(World, Civ, CityHandle))
 	{
-		if (World.IsPlayerControlled(Civ)) { Note(World, EWorldEventKind::RemissionRequested, Civ, CityHandle, Governor); }
-		else { GrantRemission(World, Civ, CityHandle); }
+		Note(World, EWorldEventKind::RemissionRequested, Civ, CityHandle, Governor);
 	}
 }
 
@@ -361,10 +360,7 @@ void TickTurn(FXWWorld& World)
 		if (!City || !City->Civilization.IsSet()) { continue; }
 		const FNetNode CityNode = FNetNode::Of(H), CivNode = FNetNode::Of(City->Civilization);
 		if (XWNetwork::GetCount(World, CityNode, CivNode, RemissionCounter) > 0) { XWNetwork::AddCount(World, CityNode, CivNode, RemissionCounter, -1); }   // 减免倒数
-		if (City->bIsCapital || World.IsPlayerControlled(City->Civilization)) { continue; }
-		const float Gap = -XWHoldings::Get(World, FHolder::OfCity(H), EYieldType::Gold);   // 规则兜底的王：城库负了就拨款补平（国库留够底）
-		const FHolder Treasury = FHolder::Treasury(City->Civilization);
-		if (Gap > 0.0f && XWHoldings::Get(World, Treasury, EYieldType::Gold) - Gap >= P.SubsidyReserve) { XWHoldings::Transfer(World, Treasury, FHolder::OfCity(H), EYieldType::Gold, Gap, TEXT("Subsidy")); NoteSubsidy(World, H); }
+		// 城库负了：L8c5 起别国的王下敕令「拨款」（规则兜底 King.Edict），不再由这里替他补平
 	}
 }
 

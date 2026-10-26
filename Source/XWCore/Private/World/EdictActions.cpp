@@ -252,7 +252,7 @@ namespace
 		if (!Def) { return true; }
 		const FCivilizationHandle Civ = CivOfIssuer(World, C);
 		if (Def->bGateAll && !IsUnlocked(World, Civ, *Def)) { OutFail = Fail(TEXT("EdictLocked"), TEXT("Command.EdictLocked")); return false; }
-		if (!IsPlayerEdict(World, C)) { return true; }
+		if (!IsKingEdict(World, C)) { return true; }
 		const FCommandResult R = CheckCommon(World, *Def, C);
 		if (!R.bOk) { OutFail = R; return false; }
 		return true;
@@ -261,7 +261,7 @@ namespace
 	void GatePaid(FXWWorld& World, const FXWCommand& C)
 	{
 		const FEdictDef* Def = FindByVerb(C.Verb);
-		if (!Def || !IsPlayerEdict(World, C)) { return; }
+		if (!Def || !IsKingEdict(World, C)) { return; }
 		PayIssued(World, *Def, C);
 		NoteDone(World, *Def, C, 1);   // 原指令已经执行完
 	}
@@ -1102,7 +1102,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 {
 	const FEdictDef* Def = Find(C.Id);
 	if (!Def || Def->Verb != ECommandVerb::Num) { return Fail(TEXT("NoEdict"), TEXT("Command.NoEdict")); }   // 包旧指令的那几道直接下原指令
-	if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }
+	if (C.Issuer != World.GetProtagonist() && C.Issuer != World.GetRulerOf(CivOfIssuer(World, C))) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }   // 主角或别国的王（L8c5）
 	FCommandResult R = CheckCommon(World, *Def, C);
 	if (!R.bOk) { return R; }
 	R = CheckTarget(World, *Def, C);

@@ -178,7 +178,7 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 	FObedienceVerdict V;
 	V.Danger = DangerOverride >= 0.0f ? DangerOverride : GetDanger(Verb);
 	const FPerson* P = World.GetEntities().FindPerson(Actor);
-	if (V.Danger < 0.0f || !P || P->bProtagonist || P->IsMonster() || !World.IsPlayerControlled(P->Civilization)) { V.Danger = FMath::Max(0.0f, V.Danger); return V; }
+	if (V.Danger < 0.0f || !P || P->bProtagonist || P->IsMonster() || !P->Civilization.IsSet()) { V.Danger = FMath::Max(0.0f, V.Danger); return V; }   // L8c5 起别国的人一样
 
 	const FObedienceParams& Pa = Params();
 	const FCivilizationHandle Civ = P->Civilization;
@@ -232,9 +232,35 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 	return V;
 }
 
+FPersonHandle GetLordOf(const FXWWorld& World, FPersonHandle Actor)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Actor);
+	if (!P || !P->Civilization.IsSet()) { return FPersonHandle(); }
+	return World.IsPlayerControlled(P->Civilization) ? World.GetProtagonist() : World.GetRulerOf(P->Civilization);
+}
+
+bool IsJudged(const FXWWorld& World, const FXWCommand& C)
+{
+	if (C.Source == ECommandSource::Player) { return true; }
+	if (C.Source != ECommandSource::Rule && C.Source != ECommandSource::Model) { return false; }
+	const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
+	if (!Issuer || Issuer->bProtagonist || !Issuer->Civilization.IsSet() || World.GetRulerOf(Issuer->Civilization) != C.Issuer) { return false; }
+	return C.Actor.IsSet() && C.Actor != C.Issuer;   // 别国的王派本国别的人（L8c5）
+}
+
+namespace { FBargainAnswerer& Answerer() { static FBargainAnswerer A = nullptr; return A; } }
+
+void SetBargainAnswerer(FBargainAnswerer A) { Answerer() = A; }
+
+bool AnswerByRule(const FXWWorld& World, FPersonHandle Actor, const FXWCommand& Command, const TArray<FBargainTerm>& Terms)
+{
+	if (!CanPay(World, Actor, Terms) || !CanStillGive(World, Actor, Terms)) { return false; }
+	return Answerer() && Answerer()(World, Command.Issuer, Actor, Command, Terms);
+}
+
 void NoteDisobeyed(FXWWorld& World, FPersonHandle Actor, const FObedienceVerdict& Verdict)
 {
-	const FPersonHandle Protagonist = World.GetProtagonist();
+	const FPersonHandle Protagonist = GetLordOf(World, Actor);   // 他的王（犹格文明是主角，L8c5）
 	if (!Protagonist.IsSet() || Verdict.Answer == EObedience::Obey) { return; }
 	const FObedienceParams& Pa = Params();
 	FRelationWriteOptions Options;
@@ -357,7 +383,7 @@ FString GetGiftName(const FXWWorld& World, const FBargainTerm& Term)
 
 void ApplyTerms(FXWWorld& World, FPersonHandle Actor, const TArray<FBargainTerm>& Terms)
 {
-	const FPersonHandle Protagonist = World.GetProtagonist();
+	const FPersonHandle Protagonist = GetLordOf(World, Actor);   // 人情、承诺记在他的王身上（L8c5）
 	for (const FBargainTerm& T : Terms)
 	{
 		switch (T.Kind)

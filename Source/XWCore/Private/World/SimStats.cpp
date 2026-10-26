@@ -8,6 +8,8 @@
 #include "World/Chronicle.h"
 #include "World/Church.h"
 #include "World/Commands.h"
+#include "World/Diplomacy.h"
+#include "World/Relations.h"
 #include "World/Holdings.h"
 #include "World/Items.h"
 #include "World/AIDecisions.h"
@@ -170,6 +172,31 @@ namespace
 		FString GoalText;
 		for (const TPair<FName, int32>& G : Goals) { GoalText += FString::Printf(TEXT("%s%s %d"), GoalText.IsEmpty() ? TEXT("") : TEXT(", "), G.Key.IsNone() ? TEXT("none") : *G.Key.ToString(), G.Value); }
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d personal goals: %s"), Turn, *GoalText);
+		// 外交态度与关系值（L8c5）：别国的王对认识的国各定了哪种，关系值（我对他）最低、平均、最高
+		{
+			static const TCHAR* const Names[] = { TEXT("Neutral"), TEXT("Friendly"), TEXT("Guarded"), TEXT("Hostile"), TEXT("Afraid") };
+			int32 Count[(int32)EAIApproach::Num] = {};
+			float Lo = BIG_NUMBER, Hi = -BIG_NUMBER, Sum = 0.0f;
+			int32 Pairs = 0, Wars = 0;
+			TArray<FCivilizationHandle> AllCivs;
+			World.GetEntities().GetAllCivilizations(AllCivs);
+			for (FCivilizationHandle A : AllCivs)
+			{
+				if (World.IsPlayerControlled(A) || !World.GetRulerOf(A).IsSet()) { continue; }
+				TArray<FCivilizationHandle> Known;
+				XWDiplomacy::GetKnownCivilizations(World, A, Known);
+				for (FCivilizationHandle B : Known)
+				{
+					++Count[(int32)XWAIDecisions::GetApproach(World, A, B)];
+					const float O = XWDiplomacy::GetOpinion(World, A, B);
+					Lo = FMath::Min(Lo, O); Hi = FMath::Max(Hi, O); Sum += O; ++Pairs;
+					if (XWRelations::IsAtWar(World.GetEntities(), A, B)) { ++Wars; }
+				}
+			}
+			FString Text;
+			for (int32 I = 0; I < (int32)EAIApproach::Num; ++I) { Text += FString::Printf(TEXT("%s%s %d"), I ? TEXT(", ") : TEXT(""), Names[I], Count[I]); }
+			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d approaches: %s | opinion min %.0f avg %.0f max %.0f over %d pairs | at war %d"), Turn, *Text, Pairs ? Lo : 0.0f, Pairs ? Sum / Pairs : 0.0f, Pairs ? Hi : 0.0f, Pairs, Wars);
+		}
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
 			Turn, Alive, Stateless, Monsters, World.MonsterNests.Num(), World.Network.Books.Num(), Ties, GetEraId(World.Era.Current));
 	}
@@ -383,6 +410,16 @@ void PrintSummary(const FXWWorld& World)
 		Got->GetKeys(Keys);
 		Keys.Sort(FNameLexicalLess());
 		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
+	}
+	// 规则兜底的王（L8c5）：挑中了没下成的敕令（敕令.原因）、朱批（事由.朱批）
+	for (const TCHAR* Category : { TEXT("AIEdictFailed"), TEXT("AIRescript") })
+	{
+		const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Category);
+		if (!Got) { continue; }
+		TArray<FName> Keys;
+		Got->GetKeys(Keys);
+		Keys.Sort(FNameLexicalLess());
+		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %s %d"), Category, *K.ToString(), Got->FindChecked(K).Total); }
 	}
 	XWDiag::SetOn(false);
 }

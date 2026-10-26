@@ -21,3 +21,79 @@ Person.Goal,Family,0,1,Goal.Warmth | Goal.Family,Year,No,No,个人目标：护�
 Person.Goal,Faith,0,1,Goal.Faith,Year,No,No,个人目标：敬神，对象是主信的神
 Person.Goal,Knowledge,0,0.8,Goal.Curiosity,Year,No,No,个人目标：求知
 Person.Goal,Nothing,0,0.35,,Year,No,No,个人目标：没有（都不到线时多半落到这里）
+# 王（第一版落地 L8c5，2026-10-26 用户定；卡 DRIVE/规则兜底.md「王」）：别国的王用主角那一套。候选在 World/AICourt.cpp
+King.Approach,Neutral,0,0.6,,Year,No,Yes,外交态度：中立（底权）
+King.Approach,Friendly,0,1.4,A.Like | K.Warm,Year,No,Yes,外交态度：友好（结盟、联姻、通商、援助、传授）
+King.Approach,Guarded,0,1.2,A.Dislike | K.Timid,Year,No,Yes,外交态度：戒备（戒备、收买）
+King.Approach,Hostile,0,1.6,A.Dislike | A.NotWeaker | K.Bold | K.Vengeful,Year,No,Yes,外交态度：敌对（宣战、施压、禁运、密谕）；在打仗 × ApproachWarBoost
+King.Approach,Afraid,0,1,A.Weaker | K.Timid,Year,No,Yes,外交态度：畏惧（求和、施压退让）
+King.Rescript,Approve,0,1,R.Fit | R.Trust,Turn,No,Yes,朱批：准（提议办不成的不准）
+King.Rescript,Reject,0,0.6,R.Unfit | R.Distrust,Turn,No,Yes,朱批：驳
+King.Rescript,Hold,0,0.15,,Turn,No,Yes,朱批：留中
+King.Bargain,Accept,0,1,B.Cheap | K.Generous,Event,No,No,讨价还价：答应
+King.Bargain,Refuse,0,0.4,K.Bold,Event,No,No,讨价还价：不答应（按抗旨算）
+King.Oracle,Choice,0,1,O.Progress | O.TierFit,Event,No,Yes,神谕三选一：一条一个候选
+King.Edict,Nothing,0,1,,Turn,No,Yes,敕令：不下了（底权；挑中这回合就停）
+King.Edict,Reward,0,1.2,E.Worthy | E.Rich | K.Generous,Turn,No,Yes,敕令：赏赐（许诺过的进紧急档）
+King.Edict,GrantAppeasement,0,1.5,K.Generous,Turn,No,Yes,敕令：赐安抚物：首都库里补得上他需求的
+King.Edict,Favor,0,1,E.Fond | K.Warm,Turn,No,Yes,敕令：恩宠
+King.Edict,Unfavor,0,1,K.Vengeful,Turn,No,Yes,敕令：撤恩宠：宠臣王记仇或不信了
+King.Edict,Summon,0,0.6,E.Fond | K.Social,Turn,No,Yes,敕令：召见
+King.Edict,PermitMarriage,0,1,K.Kind | K.Warm,Turn,No,Yes,敕令：准婚：婚俗挡着的恋人
+King.Edict,ForbidMarriage,0,0.6,K.Cruel,Turn,No,Yes,敕令：禁婚：王记仇的、王自己爱着的
+King.Edict,Separate,0,1,E.Jealous | K.Cruel,Turn,No,Yes,敕令：拆散：王爱着恋人中的一个，流放另一个
+King.Edict,Demote,0,1,E.Bad | K.Vengeful,Turn,No,Yes,敕令：贬斥
+King.Edict,Execute,0,0.8,E.Hated | K.Cruel | K.Bold,Turn,No,Yes,敕令：处死
+King.Edict,Imprison,0,0.8,E.Bad | K.Cruel,Turn,No,Yes,敕令：下狱
+King.Edict,DockPay,0,0.8,E.Bad | K.Greedy,Turn,No,Yes,敕令：罚俸
+King.Edict,Recover,0,1.5,K.Greedy,Turn,No,Yes,敕令：追缴：巡查查出贪的（志向档）
+King.Edict,GrantSecretMemorial,0,0.5,E.Loyal | K.Rational,Turn,No,Yes,敕令：特许密折
+King.Edict,ArrangeMarriage,0,0.8,E.NotJealous | K.Warm,Turn,No,Yes,敕令：赐婚：没成婚的官员、近亲配他喜欢的人
+King.Edict,Appoint,0,1,E.Bad | K.Rational,Turn,No,Yes,敕令：任命：把不向着王的官换成最向着王的人
+King.Edict,Enfeoff,0,0.6,E.Fond | K.Warm,Turn,No,Yes,敕令：分封：喜欢的近亲
+King.Edict,Amnesty,0,1,E.Unrest | K.Kind,Turn,No,Yes,敕令：大赦
+King.Edict,ChangeEra,0,1,E.LowLegit | K.Ambitious,Turn,No,Yes,敕令：改元
+King.Edict,PrivyGrant,0,0.3,K.Greedy | E.Rich,Turn,No,Yes,敕令：拨内帑（国库一成）
+King.Edict,EnactPolicy,0,1.5,,Turn,No,Yes,敕令：立国策：权 = AIWeight × 风味（AI/PolicyFlavors.csv，B2）
+King.Edict,Subsidize,0,1,E.Poor | K.Generous,Turn,No,Yes,敕令：拨款：城库亏空的分城
+King.Edict,Remission,0,1,E.Poor | K.Kind,Turn,No,Yes,敕令：减免
+King.Edict,AdoptPlan,0,1.5,K.Rational,Turn,No,Yes,敕令：采纳营建献策
+King.Edict,Quarantine,0,2,K.Rational,Turn,No,Yes,敕令：闭城：有瘟疫（紧急档）
+King.Edict,Reopen,0,2,,Turn,No,Yes,敕令：开城：瘟疫过去（志向档）
+King.Edict,Inspect,0,0.8,K.Rational,Turn,No,Yes,敕令：巡查：王不信或恨王的城主那座城
+King.Edict,Training,0,0.6,E.Divinity | K.Ambitious,Turn,No,Yes,敕令：历练
+King.Edict,Watch,0,0.6,E.Distrust | K.Rational,Turn,No,Yes,敕令：监视：王不信的官
+King.Edict,Bribe,0,0.8,E.Wary | E.Rich | K.Sly,Turn,No,Yes,敕令：收买：敌对、戒备之国的官
+King.Edict,SowDiscord,0,0.8,E.Hostile | K.Sly,Turn,No,Yes,敕令：离间：敌对之国的官
+King.Edict,Proxy,0,0.6,E.Wary | K.Sly | K.Ambitious,Turn,No,Yes,敕令：扶植：敌对、戒备之国的官
+King.Edict,Honeytrap,0,0.7,E.Hostile | K.Sly,Turn,No,Yes,敕令：美人计：敌对之国的王或二级官，挑他会被吸引的本国人
+King.Edict,Assassinate,0,0.7,E.Hostile | K.Cruel | K.Bold,Turn,No,Yes,敕令：刺杀：交战之国的王
+King.Edict,Scandal,0,0.7,E.Hostile | K.Sly,Turn,No,Yes,敕令：丑闻：揭发敌对之国有私情的官
+King.Edict,Hostage,0,0.7,E.Hostile | K.Cruel,Turn,No,Yes,敕令：以情为质：他最在乎的人在本国
+King.Edict,Rumor,0,0.8,E.Hostile | K.Sly,Turn,No,Yes,敕令：散布谣言抹黑敌对之国
+King.Edict,Incite,0,0.6,E.Hostile | K.Sly | K.Bold,Turn,No,Yes,敕令：煽动敌对之国的分城
+King.Edict,ReleaseHostage,0,0.4,K.Kind,Turn,No,Yes,敕令：放了人质
+King.Edict,Shelter,0,0.8,K.Kind | K.Ambitious,Turn,No,Yes,敕令：收留营地里的族人
+King.Edict,PursueOracle,0,1.5,K.Devout,Turn,No,Yes,敕令：办神谕（志向档，快到期进紧急档）
+King.Edict,DeceiveOracle,0,1,K.Sly,Turn,No,Yes,敕令：欺瞒神谕：快到期又办不成（志向档；不守信的谎报，别的拖着）
+King.Edict,DeclareWar,0,2,K.Bold | K.Honest,Turn,No,Yes,敕令：宣战：敌对、实力比 ≥ WarPowerRatio、再有一条理由（方针军事 / 王记对方王的仇 / 神谕要打击它，用户定 3 甲；神谕要打击的进志向档）
+King.Edict,SurpriseWar,0,1.5,K.Bold | K.Sly,Turn,No,Yes,敕令：偷袭：同宣战
+King.Edict,HolyWar,0,1.5,K.Bold | K.Devout,Turn,No,Yes,敕令：圣战：同宣战，对方主神不同
+King.Edict,MakePeace,0,2,,Turn,No,Yes,敕令：求和：畏惧又在打（紧急档；厌战求和仍在王树「外交」叶子）
+King.Edict,Guard,0,1,E.Wary | K.Timid,Turn,No,Yes,敕令：戒备
+King.Edict,LiftGuard,0,1,K.Social,Turn,No,Yes,敕令：解除戒备：态度回到友好、中立
+King.Edict,Alliance,0,1,E.Friendly | K.Social,Turn,No,Yes,敕令：结盟（被威胁进紧急档）
+King.Edict,BreakAlliance,0,0.8,E.Hostile | K.Sly,Turn,No,Yes,敕令：背盟：对盟友敌对
+King.Edict,MarketTrade,0,0.8,K.Greedy | K.Social,Turn,No,Yes,敕令：通商：友好、中立
+King.Edict,Teach,0,0.4,E.Friendly | K.Generous,Turn,No,Yes,敕令：传授一颗对方前置齐了的星
+King.Edict,Aid,0,0.4,E.Friendly | K.Kind,Turn,No,Yes,敕令：援助（国库一成）
+King.Edict,Loan,0,0.4,E.Friendly | K.Greedy,Turn,No,Yes,敕令：借贷（国库两成）
+King.Edict,Embargo,0,0.6,K.Vengeful,Turn,No,Yes,敕令：禁运敌对之国；态度缓和了解除
+King.Edict,Vassalize,0,0.8,K.Ambitious | E.Stronger,Turn,No,Yes,敕令：册封：对方实力不到我的 VassalAskRatio
+King.Edict,ReleaseVassal,0,0.3,K.Kind,Turn,No,Yes,敕令：放藩属
+King.Edict,Pressure,0,0.8,E.Wary | K.Bold | K.Greedy,Turn,No,Yes,敕令：施压：要对方国库三成金币
+King.Edict,PressureYield,0,1.5,E.Afraid,Turn,No,Yes,敕令：施压退让：对方变得可怕
+King.Edict,MarriageAlliance,0,0.8,E.Friendly | K.Warm,Turn,No,Yes,敕令：联姻：没成婚的近亲
+King.Edict,ReleaseCaptive,0,0.5,K.Kind,Turn,No,Yes,敕令：放囚
+King.Edict,ExecuteCaptive,0,0.6,E.Hostile | K.Cruel,Turn,No,Yes,敕令：杀囚
+King.Edict,RansomCaptive,0,1,K.Warm,Turn,No,Yes,敕令：赎回被关的本国人

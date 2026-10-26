@@ -98,7 +98,7 @@ namespace
 		for (FXWCommand Order : Orders)
 		{
 			if (Order.Source != ECommandSource::Model) { Order.Source = ECommandSource::Rule; }   // 决策点照大模型的答案下的令保持「大模型」（g5）
-			const FCommandResult R = XWCommand::Issue(World, Order);
+			const FCommandResult R = Order.Issuer.IsSet() && Order.Issuer == World.GetRulerOf(Civ) ? XWAIDecisions::IssueAsKing(World, Order) : XWCommand::Issue(World, Order);   // 王下的令被过审驳了会施压、强行（L8c5）
 			if (Order.Source == ECommandSource::Model) { ++Stats.ModelIssued; if (R.bOk) { ++Stats.ModelSucceeded; } }   // g5c
 			++Stats.Issued;
 			if (R.bOk) { ++Stats.Succeeded; }
@@ -144,6 +144,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 			TArray<FXWCommand> Orders;
 			XW_TICK(DecideKing(World, CivObs, Orders, &Skip));
 			XW_TICK(Issue(World, Civ, Orders));
+			XW_TICK(XWAIDecisions::RunCourt(World, Civ));   // 外交态度、朱批、敕令（第一版落地 L8c5：别国的王用主角那一套）
 		}
 
 		TArray<FCityHandle> Cities;
@@ -586,25 +587,7 @@ namespace
 		{
 			Order(Out, *Best[I], XWText::Fmt(TEXT("Rule.Why.Method"), TEXT("Name"), FText::FromString(BestDef[I]->DisplayName), TEXT("Score"), XWText::Num(BestDef[I]->AIWeight, 1)));
 		}
-		// 国策（L3d-2）：空槽按 AIWeight 填（高的先，同分按表序；同组只取一条；≤ 0 的不立）
-		TArray<const FPolicyDef*> Picks;
-		for (const FXWCommand& C : Obs.Actions)
-		{
-			const FPolicyDef* Def = C.Verb == ECommandVerb::EnactPolicy ? XWPolicies::Find(C.Id) : nullptr;
-			if (Def && Def->AIWeight > 0.0f) { Picks.Add(Def); }
-		}
-		Algo::StableSortBy(Picks, [](const FPolicyDef* D) { return -D->AIWeight; });
-		TArray<FName> Groups;
-		int32 Free = Obs.PolicySlotsFree;
-		for (const FPolicyDef* Def : Picks)
-		{
-			if (Free <= 0) { break; }
-			if (!Def->Group.IsNone() && Groups.Contains(Def->Group)) { continue; }
-			if (!Def->Group.IsNone()) { Groups.Add(Def->Group); }
-			const FXWCommand* C = Obs.Actions.FindByPredicate([Def](const FXWCommand& X) { return X.Verb == ECommandVerb::EnactPolicy && X.Id == Def->Id; });
-			Order(Out, *C, XWText::Fmt(TEXT("Rule.Why.Method"), TEXT("Name"), FText::FromString(Def->DisplayName), TEXT("Score"), XWText::Num(Def->AIWeight, 1)));
-			--Free;
-		}
+		// 国策 L8c5 起走敕令「立国策」（King.Edict，分按王的倾向拉开，B2）
 	}
 }
 

@@ -108,8 +108,6 @@ struct FRevenueParams
 	float LootGiftShare = 0.5f;
 	/** 欠饷让心气下降（L7b）：每欠一回合愤怒 +，补发了把这些退回去 */
 	float ArrearsAnger = 5.0f;
-	/** 规则兜底的王给欠着的城拨款：国库至少留这么多 */
-	float SubsidyReserve = 50.0f;
 	/** 继承：配偶拿几成 */
 	float InheritSpouseShare = 0.5f;
 	/** 罚俸几年、怨恨 +；追缴怨恨 +；巡查查出贪污的轻蔑 + */

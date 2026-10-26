@@ -278,6 +278,9 @@ namespace XWOracles
 {
 	XWCORE_API const TArray<FOracleTemplate>& GetAll();
 	XWCORE_API const FOracleTemplate* Find(FName Id);
+	/** 规则兜底的三选一（第一版落地 L8c5，由规则兜底登记 `King.Oracle`；没登记就挑离完成最近的）：返回 Choices 的下标 */
+	using FRulePicker = int32 (*)(const FXWWorld& World, const FOracleSeat& Seat);
+	XWCORE_API void SetRulePicker(FRulePicker Picker);
 	/** 这位神偏好哪类（`OracleGods.csv`；表里没有按 1） */
 	XWCORE_API float GetGodWeight(FName Pathway, EOracleKind Kind);
 

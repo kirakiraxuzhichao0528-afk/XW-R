@@ -716,7 +716,6 @@ Revenue,LootTreasuryShare,0.7,攻下一座城：城库几成进攻方国库，�
 Revenue,CapitalLootShare,0.5,首都被攻下：国库分出去几成（照上一行分）
 Revenue,LootGiftShare,0.5,战利品先归他（第一版落地 L7b，用户定 6 甲，占位）：第一个进城的人意愿 ≥ 0 就把他那一份的这么多献给王（王的个人持有），意愿 < 0 全留、记成他的贪
 Revenue,ArrearsAnger,5.0,欠饷让心气下降（L7b）：每欠一回合愤怒 +，补发了退回去
-Revenue,SubsidyReserve,50,规则兜底的王给负了的城拨款补平，国库至少留这么多
 Revenue,InheritSpouseShare,0.5,人死了个人持有：配偶拿几成（有成年子女时；没有子女配偶全拿）（L4-3）
 Revenue,DockPayYears,2,罚俸几年
 Revenue,DockPayResentment,5,罚俸：他怨恨王 +
@@ -764,7 +763,6 @@ Disaster,QuarantineAnger,10,闭城：城里的人心境「愤怒」+
 Disaster,ReliefRepairGold,1,估赈济：洪水毁的改良每件按修理费 × 它折金
 Disaster,ReliefFoodGold,1,估赈济：洪水冲掉的存粮每点折金
 Disaster,ReliefDroughtGold,2,估赈济：旱灾每格每回合缺的粮折金
-Disaster,ReliefReserve,50,规则兜底的王给受灾的分城拨款、减免：国库至少留这么多
 Romance,LustPerYear,15.0,情爱与羁绊（第一版落地 L6）：情欲 —— 同城、被吸引、合拍度到 LustNeedAffinity 的两人之间每年涨这个 × 性格「贪」
 Romance,LustNeedAffinity,0.2,情欲：合拍度要到这个
 Romance,FlingLine,60.0,情欲到这个、对方也被他吸引、两人不是恋人：有一次露水情缘（情欲清零；每人每年最多一次）；配偶同城就被发现
@@ -812,7 +810,6 @@ Pacts,AllianceCommonEnemy,20.0,见上
 Pacts,AlliancePowerWeight,20.0,见上
 Pacts,AllyCallOpinion,30.0,召集（用户定 2 甲）：盟友被宣战，被召集的规则兜底的王对盟友关系值到这个就参战，不然背盟
 Pacts,AllyCallTurns,3,召集：玩家几回合内不出兵（不准请示）算背盟
-Pacts,ThreatPowerRatio,0.7,规则兜底：在打仗、实力比最强的敌人 × 这个还低，年头找关系最好的国结盟（只在规则兜底的国之间）
 Pacts,VassalPowerShare,0.5,册封：对方实力 < 我方 × 这个才能下
 Pacts,VassalOpinion,20.0,册封：对方对我关系值到这个；对方的王估价 = 关系值 − 这个 + (1 − 2 × 实力比) × VassalPowerWeight
 Pacts,VassalPowerWeight,40.0,见上

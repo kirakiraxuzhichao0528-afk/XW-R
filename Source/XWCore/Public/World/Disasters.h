@@ -144,8 +144,6 @@ struct FDisasterParams
 	float ReliefRepairGold = 1.0f;
 	float ReliefFoodGold = 1.0f;
 	float ReliefDroughtGold = 2.0f;
-	/** 规则兜底的王拨款、减免：国库至少留这么多 */
-	float ReliefReserve = 50.0f;
 };
 
 namespace XWDisasters

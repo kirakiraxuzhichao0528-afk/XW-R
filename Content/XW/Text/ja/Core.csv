@@ -439,6 +439,8 @@ Rule.Why.RescueHere,倒れた自国の人を救い起こし、都市へ送り返
 Rule.Why.RescueWalk,"[{Col}, {Row}] へ救助に行く"
 Rule.Why.Research,{Unlocks}を解放、費用 {Cost}
 Rule.Why.Direction,方針を定める：{Direction}
+Rule.Why.Edict,勅令：{Edict}
+Rule.Why.Rescript,朱批 {Cause}：{Verdict}
 Rule.Why.StarDirection,星図の志向を定める：{Constellation}
 Rule.Why.Retreat,退く
 Rule.Why.RetreatOutOfReach,交戦中で届かないので退く

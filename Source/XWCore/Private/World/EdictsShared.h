@@ -24,10 +24,17 @@ namespace Shared
 		return P ? P->Civilization : FCivilizationHandle();
 	}
 
-	/** 只有主角下、来源是玩家或场景的才走敕令（别国 AI 照旧直接下原指令，L8c 再接） */
-	inline bool IsPlayerEdict(const FXWWorld& World, const FXWCommand& C)
+	/**
+	 * 王下的令走敕令：主角（来源玩家或场景）；别国的王（来源规则兜底或大模型，下令的就是本国的王；第一版落地 L8c5：AI 复用玩家这边的系统）。
+	 * 开发命令、本国别的人下的不走
+	 */
+	inline bool IsKingEdict(const FXWWorld& World, const FXWCommand& C)
 	{
-		return (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario) && C.Issuer.IsSet() && C.Issuer == World.GetProtagonist();
+		if (!C.Issuer.IsSet()) { return false; }
+		if (C.Issuer == World.GetProtagonist()) { return C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario; }
+		if (C.Source != ECommandSource::Rule && C.Source != ECommandSource::Model) { return false; }
+		const FCivilizationHandle Civ = CivOfIssuer(World, C);
+		return Civ.IsSet() && World.GetRulerOf(Civ) == C.Issuer;
 	}
 
 	inline FCommandResult Make(bool bOk, const TCHAR* Code, const FString& Text)

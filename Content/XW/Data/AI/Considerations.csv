@@ -16,3 +16,55 @@ Goal.Family,Input.FamilySize,0,1,Linear,,个人目标·护家：家里的人（�
 Goal.Faith,Net.Faith,40,100,Linear,,个人目标·敬神：对主信的神的信仰度，40 以下不想
 Goal.Curiosity,Tendency.Curiosity,0,100,Linear,,个人目标·求知：好奇
 Research.Curiosity,Tendency.Curiosity,0,100,Linear,,研究：王越好奇，各颗星的权越平（只当一项轻的考量）
+# 王（第一版落地 L8c5）：王的倾向当软乘数（0.5 ~ 1，不把权压成 0）
+K.Bold,Tendency.Boldness,-100,100,Linear,,王：越大胆越想（0.5 ~ 1）
+K.Timid,Tendency.Boldness,0,200,Inverse,,王：越胆小越想（0.5 ~ 1）
+K.Kind,Tendency.Compassion,-100,100,Linear,,王：慈悲
+K.Cruel,Tendency.Compassion,0,200,Inverse,,王：不慈悲
+K.Greedy,Tendency.Greed,-100,100,Linear,,王：贪
+K.Generous,Tendency.Greed,0,200,Inverse,,王：不贪
+K.Honest,Tendency.Honor,-100,100,Linear,,王：守信
+K.Sly,Tendency.Honor,0,200,Inverse,,王：不守信（密谕、偷袭、谎报）
+K.Rational,Tendency.Rationality,-100,100,Linear,,王：理智
+K.Vengeful,Tendency.Vengeance,-100,100,Linear,,王：记仇
+K.Ambitious,Tendency.Ambition,-100,100,Linear,,王：野心
+K.Devout,Tendency.Deference,-100,100,Linear,,王：顺从（敬神、听神谕）
+K.Warm,Tendency.Warmth,-100,100,Linear,,王：念旧情
+K.Social,Tendency.Extraversion,-100,100,Linear,,王：外向
+# 敕令的对象（人）：候选带的数，Min 以下不想
+E.Fond,Input.Fond,20,100,Linear,,王喜欢他（好感、爱慕取大）
+E.Worthy,Input.Worthy,20,100,Linear,,赏：喜欢的、当官的、心里不向着王的官（拉拢）
+E.Bad,Input.Bad,30,100,Linear,,罚：他恨王、王记他的仇、抗旨没罚（算 80）取大
+E.Hated,Input.Grudge,60,100,Linear,,处死：王记他的仇
+E.Grudge,Input.Grudge,40,100,Linear,,王记他的仇
+E.Distrust,Input.Distrust,50,100,Linear,,王不信他（(50 − 信任) × 2）
+E.Loyal,Input.Grace,40,100,Linear,,他心里向着王（恩）
+E.Jealous,Input.Jealous,40,100,Linear,,王自己爱着恋人中的一个（爱慕、情欲取大）
+E.NotJealous,Input.Jealous,0,60,Inverse,,王没爱着要成婚的那两人
+# 敕令的局面
+E.Rich,Input.Rich,0,300,Linear,,国库金币（300 满，同阈值 EdictRichGold）
+E.Poor,Input.Poor,0,1,Linear,,城库亏空（亏 50 满）
+E.Unrest,Input.Unrest,0,1,Linear,,民心不安的城占比
+E.LowLegit,Input.Legitimacy,30,70,Inverse,,名分低
+E.Divinity,Input.Divinity,0,60,Linear,,国库神性
+# 敕令的对象（国）：看王对那一国的态度（King.Approach）
+E.Friendly,Input.Friendly,0,1,Step,1,态度友好
+E.Hostile,Input.Hostile,0,1,Step,1,态度敌对
+E.Wary,Input.Wary,0,1,Step,1,态度敌对或戒备
+E.Afraid,Input.Afraid,0,1,Step,1,态度畏惧
+E.Stronger,Input.Power,0.8,2,Linear,,实力比（我 ÷ 他）
+# 外交态度（King.Approach）
+A.Like,Input.Opinion,0,60,Linear,,关系值好（我对他）
+A.Dislike,Input.Opinion,-60,0,Inverse,,关系值坏（我对他）
+A.NotWeaker,Input.Power,0.6,1.4,Linear,,打得过（实力比 我 ÷ 他）
+A.Weaker,Input.Power,0.3,0.8,Inverse,,打不过（实力比低于 0.8 起算）
+# 朱批（King.Rescript）
+R.Fit,Input.Fit,0,1,Linear,,合不合王的心思（按事由，见规则兜底卡）
+R.Unfit,Input.Fit,0,1,Inverse,,不合王的心思
+R.Distrust,Input.Distrust,0,100,Linear,,不信上奏的人
+R.Trust,Input.Distrust,0,200,Inverse,,信上奏的人（0.5 ~ 1）
+# 讨价还价（King.Bargain）
+B.Cheap,Input.Cost,0,1.5,Inverse,,条件不贵（报酬占国库神性的比例、保的是王记仇的人、人情与承诺）
+# 神谕三选一（King.Oracle）
+O.Progress,Input.Progress,-1,1,Linear,,离完成近（0.5 ~ 1）
+O.TierFit,Input.TierFit,0,1,Linear,,档位合不合王的野心

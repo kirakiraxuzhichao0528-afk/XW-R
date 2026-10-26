@@ -163,21 +163,6 @@ namespace
 		XWAuthority::AddLegitimacy(World, Civ, -Amount, TEXT("Disaster"));
 	}
 
-	/** 规则兜底的王：国库够（留底）就给受灾的分城拨款、减免上交（玩家的国走奏章的请示） */
-	void RuleRelief(FXWWorld& World, FCityHandle City, float Relief)
-	{
-		const FCity* C = World.GetCities().Find(City);
-		if (!C || !C->Civilization.IsSet() || C->bIsCapital || World.IsPlayerControlled(C->Civilization)) { return; }
-		const FHolder Treasury = FHolder::Treasury(C->Civilization);
-		const float Reserve = Params().ReliefReserve;
-		if (Relief > 0.0f && XWHoldings::Get(World, Treasury, EYieldType::Gold) - Relief >= Reserve)
-		{
-			XWHoldings::Transfer(World, Treasury, FHolder::OfCity(City), EYieldType::Gold, Relief, TEXT("Relief"));
-			XWRevenue::NoteSubsidy(World, City);
-		}
-		if (XWHoldings::Get(World, Treasury, EYieldType::Gold) >= Reserve && XWRevenue::CanGrantRemission(World, C->Civilization, City)) { XWRevenue::GrantRemission(World, C->Civilization, City); }
-	}
-
 	void Struck(FXWWorld& World, FCityHandle City, EDisasterKind Kind, int32 Level, float Relief)
 	{
 		const FCity* C = World.GetCities().Find(City);
@@ -191,7 +176,6 @@ namespace
 		Entry.Amount = Relief;
 		Entry.Tile = C->CenterTile;
 		XWChronicle::Note(World, MoveTemp(Entry));
-		RuleRelief(World, City, Relief);
 		UE_LOG(LogTemp, Log, TEXT("[XW] Disaster %s (level %d) struck %s, relief %.1f"), GetDisasterKindId(Kind), Level, C ? *C->Name : TEXT("?"), Relief);
 		XWDiag::Count(TEXT("Disaster"), FName(GetDisasterKindId(Kind)), C ? C->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表（L8c1-4）
 	}
