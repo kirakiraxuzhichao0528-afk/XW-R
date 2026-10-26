@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Dom/JsonObject.h"
 #include "Core/XWText.h"
+#include "World/AIUtility.h"
 
 const TCHAR* GetAITreeKindName(EAITreeKind Kind)
 {
@@ -56,6 +57,7 @@ const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type)
 	case EAITreeNodeType::Action:    return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Action"));
 	case EAITreeNodeType::Condition: return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Condition"));
 	case EAITreeNodeType::Decision:  return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Decision"));
+	case EAITreeNodeType::Utility:   return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Utility"));
 	default: return TEXT("?");
 	}
 }
@@ -71,6 +73,7 @@ const TCHAR* GetAITreeNodeTypeId(EAITreeNodeType Value)
 	case EAITreeNodeType::Action: return TEXT("Action");
 	case EAITreeNodeType::Condition: return TEXT("Condition");
 	case EAITreeNodeType::Decision: return TEXT("Decision");
+	case EAITreeNodeType::Utility: return TEXT("Utility");
 	default: return TEXT("?");
 	}
 }
@@ -96,6 +99,13 @@ namespace
 
 	/** 种类 → 决策点答案处理（g5） */
 	FAITreeDecisionFn& DecisionHandler(EAITreeKind Kind)
+	{
+		static FAITreeDecisionFn All[(int32)EAITreeKind::Num];
+		return All[(int32)Kind];
+	}
+
+	/** 种类 → 效用选择处理（L8c3） */
+	FAITreeDecisionFn& UtilityHandler(EAITreeKind Kind)
 	{
 		static FAITreeDecisionFn All[(int32)EAITreeKind::Num];
 		return All[(int32)Kind];
@@ -225,7 +235,7 @@ namespace
 		Json->TryGetStringField(TEXT("Type"), TypeName);
 		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeId, Node.Type))
 		{
-			Sink.Add(Path, FString::Printf(TEXT("%s %s unknown node type \"%s\" (Selector / Sequence / All / Action / Condition / Decision)"), *File, *Path, *TypeName));
+			Sink.Add(Path, FString::Printf(TEXT("%s %s unknown node type \"%s\" (Selector / Sequence / All / Action / Condition / Decision / Utility)"), *File, *Path, *TypeName));
 			return INDEX_NONE;
 		}
 		Json->TryGetStringField(TEXT("Name"), Node.Name);
@@ -261,6 +271,16 @@ namespace
 			{
 				Out.Nodes[Index].Fn = Leaf->Fn;
 			}
+			return Index;
+		}
+		if (Node.Type == EAITreeNodeType::Utility)   // 效用选择（L8c3）：决策点在 AI/Options.csv，没有子节点
+		{
+			FString Decision;
+			Json->TryGetStringField(TEXT("Decision"), Decision);
+			Out.Nodes[Index].DecisionName = Decision;
+			if (Decision.IsEmpty()) { Sink.Add(Path, FString::Printf(TEXT("%s %s missing Decision (decision point Id in AI/Options.csv)"), *File, *Path)); }
+			else if (!XWAIUtility::HasDecision(FName(*Decision))) { Sink.Add(Path, FString::Printf(TEXT("%s %s no decision point \"%s\" in AI/Options.csv"), *File, *Path, *Decision)); }
+			if (bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s utility node \"%s\" cannot have children"), *File, *Path, *Decision)); }
 			return Index;
 		}
 		if (Node.Type == EAITreeNodeType::Decision)
@@ -376,6 +396,11 @@ namespace
 			if (Handler && Handler(Context, Node.DecisionName)) { return true; }
 			return Node.Children.Num() > 0 ? RunNode(T, Node.Children[0], Context) : false;
 		}
+		case EAITreeNodeType::Utility:
+		{
+			const FAITreeDecisionFn& Handler = UtilityHandler(T.Kind);
+			return Handler ? Handler(Context, Node.DecisionName) : false;
+		}
 		default:
 			return false;
 		}
@@ -406,6 +431,12 @@ void RegisterDecisionHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
 {
 	check(!DecisionHandler(Kind));
 	DecisionHandler(Kind) = MoveTemp(Fn);
+}
+
+void RegisterUtilityHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
+{
+	check(!UtilityHandler(Kind));
+	UtilityHandler(Kind) = MoveTemp(Fn);
 }
 
 const TArray<FString>& GetDecisionWhenValues()

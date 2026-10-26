@@ -108,6 +108,7 @@ void FXWWorld::Reset()
 	PersonJobs.Reset();
 	PendingBargains.Reset();
 	Network.Reset();
+	AIRecords.ByPerson.Reset();   // 规则兜底的决策记录（L8c3）
 	PenetrationLedger.Reset();
 	Entities.Reset();
 	Cities.Reset();

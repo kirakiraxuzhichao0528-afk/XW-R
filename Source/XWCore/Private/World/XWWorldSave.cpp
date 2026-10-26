@@ -244,6 +244,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("GodGiving"));   // 神今年给出去的神性（2026-10-26）
 	XWArchive::SerializeSorted(Ar, GodGiving.Given);
 	Ar << GodGiving.Year;
+	Mark(TEXT("AIRecords"));   // 规则兜底的决策记录（第一版落地 L8c3）
+	XWArchive::SerializeSorted(Ar, AIRecords.ByPerson);
 
 	if (Ar.IsLoading())
 	{

@@ -1,0 +1,8 @@
+﻿# 决策点与做法（第一版落地 L8c3）：一行一种做法。候选由各系统用登记方 FXWAIOptionRegistrar 给；同一个决策点的这些做法就是 L8b 给大模型挑的清单、L9a 献策栏的选项
+# Rank：档（双效用先只留最高档；0 日常 · 1 志向要的 · 2 紧急 · 3 必须）· Weight：底权 · Considers：考量 Id，用 | 隔开，分数相乘
+# Cadence：Turn 每回合 · Every:N 每 N 回合（按人的编号错开）· Year 每年年头 · Event 有事才想（同一个决策点的做法要一样）· Social：Yes = 人际类，外向的想得勤 · AskModel：Yes = 开着大模型时可问
+# L8c3 只放一个样例决策点 Sample（开发命令 XW.AI.Try 试挑用，不接进任何树）；真正的决策点 L8c4 起按游戏设计总纲加
+Decision,Option,Rank,Weight,Considers,Cadence,Social,AskModel,Note
+Sample,Bold,0,1,Sample.Bold,Turn,No,No,样例：冒险
+Sample,Careful,0,1,Sample.Careful,Turn,No,No,样例：稳妥
+Sample,Social,0,1,Sample.Social,Turn,No,No,样例：交际

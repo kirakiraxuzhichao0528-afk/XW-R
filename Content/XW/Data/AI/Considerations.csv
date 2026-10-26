@@ -1,0 +1,7 @@
+﻿# 考量（第一版落地 L8c3）：一个输入 → 按 Min ~ Max 归一到 0 ~ 1 → 过曲线 → 0 ~ 1，乘在做法的权上（IAUS）
+# Input：Tendency.<倾向 Id>（这个人的倾向 0 ~ 100）· Function.<Ni 等>（这个人的八维分）· Net.<关系种类>（他对候选对象的值）· NetIn.<关系种类>（候选对象对他的值）· Mood.<心境>（他自己的心境）· Input.<名字>（候选自己带的数）
+# Curve：Linear 线性 · Inverse 反向 · Step 阶梯（归一后 ≥ Param 才是 1）· Logistic S 形（Param = 陡度，默认 10）
+Id,Input,Min,Max,Curve,Param,Note
+Sample.Bold,Tendency.Boldness,0,100,Linear,,样例：越大胆越想
+Sample.Careful,Tendency.Boldness,0,100,Inverse,,样例：越胆小越想
+Sample.Social,Tendency.Extraversion,0,100,Linear,,样例：越外向越想

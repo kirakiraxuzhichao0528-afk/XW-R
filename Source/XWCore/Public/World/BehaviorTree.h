@@ -54,11 +54,12 @@ enum class EAITreeNodeType : uint8
 	Action,         // 动作：叶子，做一步规则
 	Condition,      // 条件：叶子，只判断不动手
 	Decision,       // 决策：问大模型的地方（g5）；有答案照答案下令，没有就跑下面那一个子节点
+	Utility,        // 效用选择（第一版落地 L8c3）：决策点（`AI/Options.csv`）的做法打分、双效用挑一个去做；没有子节点
 
 	Num
 };
 
-/** 中文名：选择 / 依次 / 全做 / 动作 / 条件 / 决策 */
+/** 显示名：选择 / 依次 / 全做 / 动作 / 条件 / 决策 / 效用选择 */
 XWCORE_API const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type);
 XWCORE_API const TCHAR* GetAITreeNodeTypeId(EAITreeNodeType Type);   // 英文 Id（日语版 T-1a）
 
@@ -100,6 +101,10 @@ namespace XWAITree
 
 	/** 登记这种树的决策点答案处理（静态初始化时调；一种树一个） */
 	XWCORE_API void RegisterDecisionHandler(EAITreeKind Kind, FAITreeDecisionFn Fn);
+
+	// 保留：L8c4 起各棵树用 Utility 节点时登记（L8c3 只建框架）
+	/** 登记这种树的「效用选择」处理（L8c3）：`Decision` = 节点写的决策点 Id；挑了一种做法、下了令就返回 true（静态初始化时调；一种树一个） */
+	XWCORE_API void RegisterUtilityHandler(EAITreeKind Kind, FAITreeDecisionFn Fn);
 
 	/** 决策表里登记的一个决策点 */
 	struct FDecisionInfo

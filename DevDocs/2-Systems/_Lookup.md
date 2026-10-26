@@ -167,6 +167,7 @@
 | `XWCore:Vision/VisionTypes` | [BASE.Vision](NATIONS/视野与认知.md) |
 | `XWCore:World/AIRules` | [BASE.Weights](COURT/权重与方针表.md) |
 | `XWCore:World/AITactics` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `XWCore:World/AIUtility` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/Aging` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:World/AppeasementKinds` | [AGENT.Appeasement](GROWTH/安抚物.md) |
 | `XWCore:World/AppeasementRoll` | [AGENT.Appeasement](GROWTH/安抚物.md) |
@@ -298,9 +299,6 @@
 | `XWCore:World/YogAbilities` | [COURT.Authority](COURT/王的精力与威望.md) |
 | `XWCore:World/YogStart` | [YOG.YogStart](GODS/犹格开局.md) |
 | `XWCore:XWCoreModule` | [BASE.World](WORLD/世界状态.md) |
-| `XWEditorTools:AITree/SXWAITreePanel` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
-| `XWEditorTools:AITree/XWAITreeGraph` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
-| `XWEditorTools:AITree/XWAITreeGraphIO` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWEditorTools:ArtTest/XWArtTestLevelCommandlet` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XWEditorTools:XWEditorToolsModule` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 
@@ -309,6 +307,7 @@
 | 文件 | 卡片 |
 | --- | --- |
 | `Data/AI/Battle.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AI/Considerations.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Coverage.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Decisions.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Dispatch.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
@@ -316,10 +315,12 @@
 | `Data/AI/Gods.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Governor.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/King.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AI/Options.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Person.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Prompt_System.md` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Prompt_World.md` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Tactics.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AI/Tendencies.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AIRules.csv` | [BASE.Weights](COURT/权重与方针表.md) |
 | `Data/AppeasementKinds.csv` | [AGENT.Appeasement](GROWTH/安抚物.md) |
 | `Data/AppeasementTiers.csv` | [AGENT.Appeasement](GROWTH/安抚物.md)、[AGENT.Exploration](GROWTH/探索.md) |

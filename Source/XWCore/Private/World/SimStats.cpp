@@ -364,6 +364,14 @@ void PrintSummary(const FXWWorld& World)
 	CountRecords(World);
 	PrintCoverage(World);
 	PrintBranches(World);
+	// 决策框架（L8c3）：每个决策点、每种做法被挑了几次
+	if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(TEXT("AIDecision")))
+	{
+		TArray<FName> Keys;
+		Got->GetKeys(Keys);
+		Keys.Sort(FNameLexicalLess());
+		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
+	}
 	XWDiag::SetOn(false);
 }
 

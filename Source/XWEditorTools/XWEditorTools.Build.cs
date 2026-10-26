@@ -4,7 +4,7 @@ using UnrealBuildTool;
 
 /**
  * 只在编辑器里加载的工具模块（AI 第 g4 步，2026-10-06）。打包游戏不带。
- * 第一个工具：规则兜底的可视化行为树（菜单「工具 → 虚无之前：AI 行为树」），读写 Content/XW/Data/AI/*.json。
+ * 现在只有美术测试关卡的命令行工具；行为树面板 2026-10-26 删了（第一版落地 L8c3，用户定）。
  */
 public class XWEditorTools : ModuleRules
 {
@@ -21,10 +21,7 @@ public class XWEditorTools : ModuleRules
 			"Slate",
 			"SlateCore",
 			"UnrealEd",
-			"GraphEditor",
-			"ToolMenus",
 			"Json",
-			"ApplicationCore",   // 剪贴板（g4c 复制粘贴）
 			"XWCore",
 			"XW"                 // 美术测试关卡的命令行工具要摆 AXWArtTestHex（2026-10-14）
 		});

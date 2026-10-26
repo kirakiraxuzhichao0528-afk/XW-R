@@ -94,6 +94,7 @@
 #include "World/WorldMap.h"
 #include "Hex/HexGrid.h"
 #include "Algo/Find.h"
+#include "World/AIUtility.h"
 
 /**
  * 时代推进（ER）已落地功能的测试命令（2026-09-26，ER-6-7 5-e）。
@@ -3832,11 +3833,52 @@ namespace
 		XW_DEV_LOG(TEXT("Memo: %s | %s"), *Result.Code, *Result.Text);
 	}
 
+	/** 规则兜底的决策框架（L8c3）：这个人最近的决策记录 */
+	void AIWhy(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.AI.Why <person> [decision]")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle P = ParsePerson(World, Args, 0);
+		TArray<FString> Lines;
+		XWAIUtility::Describe(World, P, Args.Num() > 1 ? FName(*Args[1]) : NAME_None, Lines);
+		if (Lines.Num() == 0) { XW_DEV_LOG(TEXT("AI.Why: no decision records")); }
+		for (const FString& L : Lines) { XW_DEV_LOG(TEXT("AI.Why %s"), *L); }
+	}
+
+	/** 决策框架（L8c3）：这个人的 11 项倾向，并对一个决策点试挑一次（不改世界，不记录；默认样例决策点 Sample） */
+	void AITry(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.AI.Try <person> [decision]")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		const FPersonHandle P = ParsePerson(World, Args, 0);
+		FString Line;
+		for (int32 K = 0; K < (int32)ETendency::Num; ++K)
+		{
+			Line += FString::Printf(TEXT("%s%s %.0f"), Line.IsEmpty() ? TEXT("") : TEXT(", "), GetTendencyId((ETendency)K), XWAIUtility::GetTendency(World, P, (ETendency)K));
+		}
+		XW_DEV_LOG(TEXT("AI.Try tendencies%s: %s"), XWAIUtility::IsInGrip(World, P) ? TEXT(" (in the grip of the inferior function)") : TEXT(""), *Line);
+		const FName Decision = Args.Num() > 1 ? FName(*Args[1]) : FName(TEXT("Sample"));
+		FAIScored Picked;
+		TArray<FAIScored> All;
+		const bool bOk = XWAIUtility::PickDry(World, P, Decision, Picked, All);
+		for (const FAIScored& S : All)
+		{
+			FString Parts;
+			for (const TPair<FName, float>& Part : S.Parts) { Parts += FString::Printf(TEXT(" %s %.2f"), *Part.Key.ToString(), Part.Value); }
+			XW_DEV_LOG(TEXT("AI.Try   %s rank %d weight %.3f |%s"), *S.Candidate.Option.ToString(), S.Rank, S.Weight, *Parts);
+		}
+		XW_DEV_LOG(TEXT("AI.Try %s -> %s"), *Decision.ToString(), bOk ? *Picked.Candidate.Option.ToString() : TEXT("nothing to pick"));
+	}
+
 	#undef XW_DEV_LOG
 
 	#define XW_DEV_COMMAND(Var, Name, Help, Fn) \
 		static FAutoConsoleCommand Var(TEXT(Name), TEXT(Help), FConsoleCommandWithArgsDelegate::CreateStatic(&Fn));
 
+	XW_DEV_COMMAND(GXWDevAIWhy, "XW.AI.Why", "Rule AI decision framework (L8c3): the last decision records of a person (top 3 options, weights, consideration scores; * = picked). Usage: XW.AI.Why <person> [decision]", AIWhy)
+	XW_DEV_COMMAND(GXWDevAITry, "XW.AI.Try", "Rule AI decision framework (L8c3): a person's 11 tendencies, then a dry pick at a decision point (default Sample; no world change). Usage: XW.AI.Try <person> [decision]", AITry)
 	XW_DEV_COMMAND(GXWDevMemo, "XW.Memo", "Memorials (L3c): no args = the king's pending memorials (inner = with inner voice, all = every memorial); <Id> approve|reject|amend|hold|read [target=] [amount=]; inner <Id>; delegate <Group> [person]", Memo)
 	XW_DEV_COMMAND(GXWDevEdict, "XW.Edict", "Edicts (L3b): no args = list; <Id> [key=value...] issues it as the player; review <Id> [key=value...] shows the votes. Keys: target actor member city civ amount slot flag review(pressure|force) promise scheme item", Edict)
 	XW_DEV_COMMAND(GXWDevScheme, "XW.Scheme", "Schemes (L3b-7): no args = list; open <goal> civ=<i>|target=<person>; close <id>", Scheme)
