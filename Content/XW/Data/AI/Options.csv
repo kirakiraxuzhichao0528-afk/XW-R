@@ -73,6 +73,7 @@ King.Edict,Hostage,0,0.7,E.Hostile | K.Cruel,Turn,No,Yes,敕令：以情为质�
 King.Edict,Rumor,0,0.8,E.Hostile | K.Sly,Turn,No,Yes,敕令：散布谣言抹黑敌对之国
 King.Edict,Incite,0,0.6,E.Hostile | K.Sly | K.Bold,Turn,No,Yes,敕令：煽动敌对之国的分城
 King.Edict,ReleaseHostage,0,0.4,K.Kind,Turn,No,Yes,敕令：放了人质
+King.Edict,Mediate,0,0.8,K.Kind | K.Warm,Turn,No,Yes,敕令：调解（L8c5t）：本国两个互相有仇怨的人（神谕「节制」要的）
 King.Edict,Shelter,0,0.8,K.Kind | K.Ambitious,Turn,No,Yes,敕令：收留营地里的族人
 King.Edict,PursueOracle,0,1.5,K.Devout,Turn,No,Yes,敕令：办神谕（志向档，快到期进紧急档）
 King.Edict,DeceiveOracle,0,1,K.Sly,Turn,No,Yes,敕令：欺瞒神谕：快到期又办不成（志向档；不守信的谎报，别的拖着）

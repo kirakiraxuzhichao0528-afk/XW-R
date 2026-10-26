@@ -239,7 +239,7 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << AdamChildrenBorn;
 	Mark(TEXT("GroundLoot"));   // 玩家介入 D-2a
 	Ar << GroundLoot;
-	Mark(TEXT("Oracles"));   // 第一版落地 L5b
+	Mark(TEXT("Oracles"));   // 第一版落地 L5b；L8c5t 神谕记小阿卡纳的点数 —— 161 → 162
 	XWOracles::Serialize(Ar, Oracles);
 	Mark(TEXT("GodGiving"));   // 神今年给出去的神性（2026-10-26）
 	XWArchive::SerializeSorted(Ar, GodGiving.Given);

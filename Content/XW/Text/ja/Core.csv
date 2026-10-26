@@ -576,6 +576,10 @@ Oracle.RewardEquipment,装備「{Name}」
 Oracle.RewardYield,{Yield} +{Amount}
 Oracle.Task,{Opener}{Text}（{Tier} 段、第 {Turn} ターンまで）
 Oracle.TaskLine,「{Name}」{Words}（{Now} / {Goal}）
+Oracle.Arcana,【{Arcana}】{Wants} 
+Oracle.ArcanaWants,{Suits}を求む（{Pips} / {Need}）
+Oracle.ArcanaWantsNone,何もするな
+Command.EdictNoFeud,この二人の間に調停すべき恨みはない
 Command.OfferNeedHolySite,自国の者は聖堂区のある自国の都市でなければ捧げられない
 Command.OfferNoGod,その神はいないか、すでに隕落している
 Command.OfferNobodyBeside,そばに自国の者がいない

@@ -50,7 +50,7 @@
 #include "World/Tastes.h"
 #include "World/XWWorld.h"
 
-namespace
+namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别的 .cpp 的同名小工具（Threshold……）不撞
 {
 	const FName EdictDecision(TEXT("King.Edict"));
 	const FName RescriptDecision(TEXT("King.Rescript"));
@@ -101,6 +101,8 @@ namespace
 		bool bThreatened = false;
 		bool bMilitary = false;
 		float Power = 1.0f;
+		/** 手上的神谕要哪几种花色（第一版落地 L8c5t；点数够了的不列） */
+		TArray<FOracleSuitWant> SuitWants;
 	};
 
 	FCourt*& Court() { static FCourt* P = nullptr; return P; }
@@ -158,6 +160,7 @@ namespace
 			Out.People.Add(X);
 		}
 
+		XWOracles::GetSuitWants(World, Civ, Out.SuitWants);
 		XWDiplomacy::GetKnownCivilizations(World, Civ, Out.Known);
 		Out.Known.RemoveAll([&World](FCivilizationHandle K) { return !World.GetEntities().FindCivilization(K) || !World.GetRulerOf(K).IsSet(); });
 		for (FCivilizationHandle K : Out.Known)
@@ -432,7 +435,7 @@ namespace
 			if (V.Answer != EObedience::Obey && V.Answer != EObedience::Bargain) { continue; }
 			const float Will = V.Score;
 			const FPerson* Who = World.GetEntities().FindPerson(P.H);
-			const float Score = Who->GetEffectiveAttribute(Attr) + Will;
+			const float Score = Who->GetEffectiveAttribute(Attr) + Will + (V.Answer == EObedience::Obey ? 100.0f : 0.0f);   // 照做的先挑（讨价还价常开不出条件，按拖延算）
 			if (Score > BestScore) { Best = P.H; BestScore = Score; }
 		}
 		return Best;
@@ -565,6 +568,27 @@ namespace
 				I.Add(TEXT("Jealous"), Jealous);
 				I.Add(TEXT("Grudge"), Grudge);
 				Add(Out, FNetNode::Of(Cmd.Target), Cmd, 1.0f, MoveTemp(I));
+			}
+		}
+	}
+
+	/** 调解（L8c5t）：本国两个互相有仇怨的人（一边到 MediateFeud） */
+	void FillMediate(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
+	{
+		const float Line = XWParams::Get<FEdictParams>().MediateFeud;
+		for (const FCourtPerson& A : C.People)
+		{
+			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(A.H));
+			if (!Book) { continue; }
+			for (const FRelationTie& T : Book->Ties)
+			{
+				const FPersonHandle B = T.Target.AsPerson();
+				const FPerson* BP = World.GetEntities().FindPerson(B);
+				if (!BP || BP->Civilization != C.Civ || B == C.King || FMath::Max(T.Get(TEXT("Hatred")), T.Get(TEXT("Resentment"))) < Line) { continue; }
+				FXWCommand Cmd = EdictCommand(C, Def);
+				Cmd.Target = A.H;
+				Cmd.People.Add(B);
+				Add(Out, FNetNode::Of(A.H), Cmd, 1.0f, PersonInputs(A));
 			}
 		}
 	}
@@ -960,7 +984,7 @@ namespace
 	{
 		static const TMap<FName, FEdictFill> Map = {
 			{ TEXT("Reward"), &FillReward }, { TEXT("GrantAppeasement"), &FillGrantAppeasement }, { TEXT("Favor"), &FillFavor }, { TEXT("Unfavor"), &FillUnfavor },
-			{ TEXT("Summon"), &FillSummon }, { TEXT("PermitMarriage"), &FillPairs }, { TEXT("ForbidMarriage"), &FillPairs }, { TEXT("Separate"), &FillPairs },
+			{ TEXT("Summon"), &FillSummon }, { TEXT("PermitMarriage"), &FillPairs }, { TEXT("Mediate"), &FillMediate }, { TEXT("ForbidMarriage"), &FillPairs }, { TEXT("Separate"), &FillPairs },
 			{ TEXT("Demote"), &FillDemote }, { TEXT("Execute"), &FillExecute }, { TEXT("Imprison"), &FillImprison }, { TEXT("DockPay"), &FillDockPay },
 			{ TEXT("Recover"), &FillRecover }, { TEXT("GrantSecretMemorial"), &FillSecretMemorial }, { TEXT("ArrangeMarriage"), &FillArrangeMarriage },
 			{ TEXT("Appoint"), &FillAppoint }, { TEXT("Enfeoff"), &FillEnfeoff },
@@ -999,10 +1023,20 @@ namespace
 		if (Fresh <= 0.0f) { return; }
 		const int32 Before = Out.Num();
 		(*Fill)(World, *C, *Def, Out);
+		const ETarotSuit Suit = XWEdicts::GetSuit(World, *Def);
 		for (int32 I = Before; I < Out.Num(); ++I)
 		{
 			FAICandidate& Cand = Out[I];
 			Cand.Weight *= Fresh;
+			for (const FOracleSuitWant& W : C->SuitWants)   // 手上的神谕认这个花色（L8c5t）：权 × OracleSuitBoost，对象对得上再 × OracleTargetBoost
+			{
+				if (!W.Suits.Contains(Suit)) { continue; }
+				Cand.Weight *= Threshold(TEXT("OracleSuitBoost"));
+				const FXWCommand* Cmd = Cand.Commands.Num() > 0 ? &Cand.Commands[0] : nullptr;
+				const bool bOnTarget = W.Target.IsSet() && (Cand.Target == W.Target || (Cmd && (FNetNode::Of(Cmd->Target) == W.Target || FNetNode::Of(Cmd->TargetCiv) == W.Target || FNetNode::Of(Cmd->TargetCity) == W.Target)));
+				if (bOnTarget) { Cand.Weight *= Threshold(TEXT("OracleTargetBoost")); }
+				break;
+			}
 			if (Cand.Id.IsNone()) { Cand.Id = Def->Id; }
 			for (FXWCommand& Cmd : Cand.Commands)
 			{
@@ -1158,14 +1192,14 @@ namespace
 			for (const TPair<FName, FEdictFill>& P : Fills()) { FXWAIOptionRegistrar(*EdictDecision.ToString(), *P.Key.ToString(), &GenerateEdict); }
 		}
 	} GRegisterAll;
-}
+} // namespace XWAICourtImpl
 
 namespace XWAIDecisions
 {
 
 EAIApproach GetApproach(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To)
 {
-	for (int32 I = 1; I < (int32)EAIApproach::Num; ++I) { if (XWNetwork::HasLabel(World, N(From), ApproachKinds[I], N(To))) { return (EAIApproach)I; } }
+	for (int32 I = 1; I < (int32)EAIApproach::Num; ++I) { if (XWNetwork::HasLabel(World, XWAICourtImpl::N(From), XWAICourtImpl::ApproachKinds[I], XWAICourtImpl::N(To))) { return (EAIApproach)I; } }
 	return EAIApproach::Neutral;
 }
 
@@ -1176,7 +1210,7 @@ FCommandResult IssueAsKing(FXWWorld& World, const FXWCommand& Command)
 	FXWCommand Again = Command;   // 被驳：施压再审；还不过、王又大胆就强行颁布
 	Again.Review = (uint8)EEdictReviewMode::Pressure;
 	R = XWCommand::Issue(World, Again);
-	if (R.bOk || R.Code != TEXT("EdictRejected") || Tend(World, Command.Issuer, ETendency::Boldness) < Threshold(TEXT("EdictForceBoldness"))) { return R; }
+	if (R.bOk || R.Code != TEXT("EdictRejected") || XWAICourtImpl::Tend(World, Command.Issuer, ETendency::Boldness) < XWAICourtImpl::Threshold(TEXT("EdictForceBoldness"))) { return R; }
 	Again.Review = (uint8)EEdictReviewMode::Force;
 	return XWCommand::Issue(World, Again);
 }
@@ -1184,15 +1218,15 @@ FCommandResult IssueAsKing(FXWWorld& World, const FXWCommand& Command)
 void RunCourt(FXWWorld& World, FCivilizationHandle Civ)
 {
 	if (World.IsPlayerControlled(Civ)) { return; }
-	FCourt C;
-	BuildCourt(World, Civ, C);
+	XWAICourtImpl::FCourt C;
+	XWAICourtImpl::BuildCourt(World, Civ, C);
 	if (!C.King.IsSet() || !C.Data) { return; }
-	Court() = &C;
-	UpdateApproaches(World, C);
-	RunRescripts(World, C);
-	BuildCourt(World, Civ, C);
-	RunEdicts(World, C);
-	Court() = nullptr;
+	XWAICourtImpl::Court() = &C;
+	XWAICourtImpl::UpdateApproaches(World, C);
+	XWAICourtImpl::RunRescripts(World, C);
+	XWAICourtImpl::BuildCourt(World, Civ, C);
+	XWAICourtImpl::RunEdicts(World, C);
+	XWAICourtImpl::Court() = nullptr;
 }
 
 } // namespace XWAIDecisions

@@ -465,6 +465,13 @@ Edicts,ExposedRelation,20,密谕泄露：目标国对我们关系值 −；散�
 Edicts,ExposedRespect,3,密谕泄露：本国二级职位的人对王尊敬 −
 Edicts,BribeMinGold,30,收买：至少授权多少金币
 Edicts,TrainingDivinityStep,10,历练：授权每这么多神性，进度 +10%
+Edicts,PagePips,2,小阿卡纳（L8c5t）：侍从记几点（王牌 ~ 十就是 1 ~ 10；神谕在手时下认的花色的敕令记点，办成时够了评价 +1 档）
+Edicts,KnightPips,6,小阿卡纳：骑士（差事）记几点
+Edicts,QueenPips,7,小阿卡纳：王后（近臣与宠臣的事）记几点
+Edicts,KingPips,9,小阿卡纳：国王（王亲自的大事）记几点
+Edicts,MediateFeud,40,调解（L8c5t）：两人之间有一边的仇恨或怨恨到这么多才能调解
+Edicts,MediateRelief,15,调解：双方对对方仇恨、怨恨各减多少
+Edicts,MediateGratitude,3,调解：双方对王感恩加多少
 Memorials,ConcealLine,30,奏章：上奏的人瞒意到这条线就瞒（瞒意 = 坏处 + 恨 − 恩 + 见王赏好话 − 王握把柄；第一版落地 L3c-3，不掷骰）
 Memorials,FlatteryStep,5,瞒意：每一次「见王赏好话」+
 Memorials,FlatteryMax,4,瞒意：「见王赏好话」最多算几次
@@ -645,6 +652,9 @@ Oracle,RollsCommon,1,神谕奖励：普通评价抽几次
 Oracle,RollsMedium,1,神谕奖励：中等评价抽几次
 Oracle,RollsHigh,2,神谕奖励：上等评价抽几次
 Oracle,RollsPerfect,3,神谕奖励：完美评价抽几次
+Oracle,SuitPipsPerTier,6,小阿卡纳（L8c5t）：神谕在手时这一国下认的花色的敕令记点，办成时点数 ≥ 档位 × 它评价 +1 档（到完美为止）
+Oracle,ReconcileFeud,40,调和（节制，L8c5t）：挑对象时一对人互相的仇恨或怨恨都到这么多
+Oracle,ReconcileLine,20,调和：办成要两边对对方的仇恨、怨恨都降到这么多以下
 Oracle,DivinityPerTier,50,神谕奖励的神性：档位 × 这个，从这位神身上扣（每年给出去的不超过它一年的恢复量）
 Oracle,ResearchPerTier,0.1,神谕奖励的研究：在研的星推进 档位 × 这个（占花费）
 Oracle,SquadGazePerTier,5,神谕办成：小队的人对这位神的注视度 + 档位 × 这个

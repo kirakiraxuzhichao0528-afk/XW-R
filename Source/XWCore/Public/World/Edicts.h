@@ -8,6 +8,7 @@
 #include "Core/XWArchive.h"
 #include "World/Network.h"
 #include "World/Commands.h"
+#include "World/Tarot.h"
 
 class FXWWorld;
 
@@ -71,6 +72,8 @@ struct FEdictDef
 	bool bHarms = false;
 	/** 还没做：去向的步号（L7a……）；空 = 这一步做了 */
 	FName Status;
+	/** 是哪张小阿卡纳的点数（第一版落地 L8c5t）：王牌 ~ 十 = 力度，骑士 = 差事，王后 = 近臣与宠臣，国王 = 王亲自的大事；花色按精力推（`GetSuit`） */
+	ETarotRank Rank = ETarotRank::Num;
 	FString DisplayName;
 };
 
@@ -268,6 +271,17 @@ struct FEdictParams
 	float BribeMinGold = 30.0f;
 	/** 历练：授权每这么多神性进度 +10% */
 	float TrainingDivinityStep = 10.0f;
+	// --- 小阿卡纳（L8c5t）---
+	/** 宫廷牌记几点（王牌 ~ 十就是 1 ~ 10）：侍从、骑士、王后、国王 */
+	float PagePips = 2.0f;
+	float KnightPips = 6.0f;
+	float QueenPips = 7.0f;
+	float KingPips = 9.0f;
+	// --- 调解（L8c5t）---
+	/** 两人之间有一边的仇恨或怨恨到这么多才能调解；双方对对方仇恨、怨恨各 − 它；对王感恩 + */
+	float MediateFeud = 40.0f;
+	float MediateRelief = 15.0f;
+	float MediateGratitude = 3.0f;
 };
 
 namespace XWEdicts
@@ -276,6 +290,10 @@ namespace XWEdicts
 	XWCORE_API const FEdictDef* Find(FName Id);
 	/** 包这条旧指令的敕令（没有返回空） */
 	XWCORE_API const FEdictDef* FindByVerb(ECommandVerb Verb);
+	/** 这道敕令的花色（第一版落地 L8c5t，用户定 A）：它花的那类精力——内政星币、外交宝剑、军事权杖、神事圣杯；不花精力的按类（国策、赏罚、任免、差遣星币，对外、密谕宝剑，礼仪圣杯） */
+	XWCORE_API ETarotSuit GetSuit(const FXWWorld& World, const FEdictDef& Def);
+	/** 这道敕令记几点（王牌 ~ 十 = 1 ~ 10，宫廷牌看参数） */
+	XWCORE_API float GetPips(const FEdictDef& Def);
 	/** 承办人听令时这道敕令的危险度（不是敕令返回 −1） */
 	XWCORE_API float GetDanger(FName Id);
 

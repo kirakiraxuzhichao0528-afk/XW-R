@@ -695,6 +695,10 @@ Oracle.RewardEquipment,装备「{Name}」
 Oracle.RewardYield,{Yield} +{Amount}
 Oracle.Task,{Opener}{Text}（{Tier} 档，到第 {Turn} 回合）
 Oracle.TaskLine,「{Name}」{Words}（{Now} / {Goal}）
+Oracle.Arcana,【{Arcana}】{Wants} 
+Oracle.ArcanaWants,认{Suits}（{Pips} / {Need} 点）
+Oracle.ArcanaWantsNone,什么都别做
+Command.EdictNoFeud,这两人之间没有要调解的仇怨
 Command.OfferNeedHolySite,本国的人要在有圣堂区的本国城里才能献
 Command.OfferNoGod,没有这位神，或它已陨落
 Command.OfferNobodyBeside,旁边没有本国的人

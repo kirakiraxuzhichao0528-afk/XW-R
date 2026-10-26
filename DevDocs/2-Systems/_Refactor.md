@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（7）
+## 重做（6）
 
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L8b
@@ -12,7 +12,6 @@
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑 · 等 第一版落地 L8c
 - [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 未排期
 - [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
-- [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑 · 等 第一版落地 L8c5t
 
 ## 删除（0）
 
@@ -22,7 +21,7 @@
 
 （无）
 
-## 保留（80）
+## 保留（81）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -100,6 +99,7 @@
 - [YOG.Faith](GODS/信仰与传教.md) 信仰与传教 · 在跑
 - [YOG.Gaze](GODS/神注视.md) 神注视 · 部分
 - [YOG.Gods](GODS/神.md) 神 · 在跑
+- [YOG.Oracles](GODS/神谕.md) 神谕 · 在跑
 - [YOG.OuterGods](GODS/外神.md) 外神 · 在跑
 - [YOG.Reason](GODS/理性池.md) 理性池 · 在跑
 - [YOG.Religion](GODS/宗教体制.md) 教会 · 部分

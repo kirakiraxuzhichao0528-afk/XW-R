@@ -715,6 +715,10 @@
 				},
 				{
 					"type": "Edict",
+					"id": "Mediate"
+				},
+				{
+					"type": "Edict",
 					"id": "AdoptPlan"
 				},
 				{

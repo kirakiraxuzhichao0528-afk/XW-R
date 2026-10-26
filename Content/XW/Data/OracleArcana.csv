@@ -1,0 +1,25 @@
+﻿# 大阿卡纳（第一版落地 L8c5t，2026-10-27 用户定；方案 DevDocs/5-Flow/Plans/方案草稿/神谕-塔罗.md）：神谕的类。号是 Waite 序（力量 VIII、正义 XI）；Suits 认哪几种花色（Wands 权杖 · Cups 圣杯 · Swords 宝剑 · Pentacles 星币，| 隔开，空 = 不认），神谕在手时下认的花色的敕令记点
+# 名字、神的口气在文字表 Data.csv 的 OracleArcana.<Id>.Name / Words；Upright 正位、Reversed 逆位只是备注（逆位第一版不抽，以后随犹格变疯）
+Id,Number,Suits,Upright,Reversed
+Fool,0,Pentacles | Wands,开始、天真、冒险,鲁莽、裹足不前
+Magician,1,Cups,显化、手段,欺骗、虚耗
+HighPriestess,2,Cups | Swords,秘密、直觉,隐瞒、闭塞
+Empress,3,Pentacles | Wands,孕育、养育,依赖、枯竭
+Emperor,4,Pentacles,权威、秩序,专横、失序
+Hierophant,5,Cups,宗教、传统,离经、叛道
+Lovers,6,Pentacles | Swords,爱、结合,失和、错配
+Chariot,7,Wands,意志、征伐,失控、无向
+Strength,8,Wands | Swords,勇气、坚忍,怯懦、动摇
+Hermit,9,Pentacles | Swords,独行、寻找,孤立、迷途
+WheelOfFortune,10,Swords,转折、天命,厄运、逆转
+Justice,11,Pentacles,因果、律法,不公、失衡
+HangedMan,12,,停顿、放下,拖延、执拗
+Death,13,Pentacles | Swords,终结、转变,抗拒、停滞
+Temperance,14,Pentacles | Cups,调和、节度,失衡、过度
+Devil,15,Pentacles | Swords,执着、束缚,挣脱、看破
+Tower,16,Wands | Swords,骤变、崩塌,惧变、侥幸
+Star,17,Cups,希望、信仰,失望、断念
+Moon,18,Swords | Wands,幻象、恐惧,惊醒、迷乱
+Sun,19,Pentacles,荣光、成功,虚荣、黯淡
+Judgement,20,Pentacles,召唤、重生,迟疑、充耳不闻
+World,21,Swords | Pentacles,圆满、远行,未竟、半途

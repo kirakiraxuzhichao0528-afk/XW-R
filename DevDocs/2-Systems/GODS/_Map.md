@@ -44,5 +44,4 @@ flowchart LR
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class YOG_Clamor redo
-  class YOG_Oracles redo
 ```

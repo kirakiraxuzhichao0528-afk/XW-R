@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/Tarot.h"
 #include "World/Network.h"
 
 class FXWWorld;
@@ -61,6 +62,7 @@ enum class EOracleKind : uint8
 	Rage,           // 狂怒（第一版落地 L7b）：本国（或神选）的人在战斗里心气崩溃成「发狂」几次
 	Madness,        // 疯狂（L7b）：目标心气崩溃（哪一种都算）
 	Obsession,      // 执念（L7b）：目标执迷于一个人——暗恋着谁（爱慕到恋人线、对方不回应），或嫉妒到线
+	Reconcile,      // 调和（节制，第一版落地 L8c5t）：本国两个互相仇恨或怨恨的人，双方对对方都降到线下
 	Num
 };
 XWCORE_API const TCHAR* GetOracleKindId(EOracleKind Kind);
@@ -91,6 +93,26 @@ struct FOracleTemplate
 	bool bPeople = false;
 	FString Name;
 	FString Words;
+	/** 是哪张大阿卡纳（`OracleArcana.csv`，第一版落地 L8c5t）；类（Kind）是完成条件 */
+	FName Arcana;
+};
+
+/** 一张大阿卡纳（`OracleArcana.csv`）：号、认哪几种花色；名字与神的口气在文字表 `OracleArcana.<Id>.Name / Words` */
+struct FOracleArcanaDef
+{
+	FName Id;
+	int32 Number = 0;
+	TArray<ETarotSuit> Suits;
+	FString Name;
+	FString Words;
+};
+
+/** 规则兜底读：一条手上的神谕要哪几种花色、目标是谁、还差几点（第一版落地 L8c5t） */
+struct FOracleSuitWant
+{
+	TArray<ETarotSuit> Suits;
+	FNetNode Target;
+	float PipsLeft = 0.0f;
 };
 
 /** 一条神谕（手上的或摆着待挑的）。双神神谕的第二位神的那一半在 `Second` 里 */
@@ -141,6 +163,8 @@ struct FOracleTask
 	/** 谎报换来的奖励（败露了收回） */
 	TArray<FItemHandle> RewardItems;
 	float RewardDivinity = 0.0f;
+	/** 小阿卡纳记的点数（L8c5t）：这期间这一国下的认的花色的敕令，办成时 ≥ 档位 × `SuitPipsPerTier` 评价 +1 档 */
+	float SuitPips = 0.0f;
 
 	bool IsSet() const { return !First.Template.IsNone(); }
 	bool IsDual() const { return !Second.Template.IsNone(); }
@@ -149,7 +173,7 @@ struct FOracleTask
 	{
 		uint8 Line = (uint8)T.Line, Source = (uint8)T.Source;
 		Ar << T.First << T.Second << Line << Source << T.Tier << T.DealtTurn << T.Deadline << T.Errand;
-		Ar << T.Deceit << T.DeceitFrom << T.DeceitUntil << T.RewardItems << T.RewardDivinity;
+		Ar << T.Deceit << T.DeceitFrom << T.DeceitUntil << T.RewardItems << T.RewardDivinity << T.SuitPips;
 		T.Line = (EOracleLine)Line;
 		T.Source = (EOracleSource)Source;
 		return Ar;
@@ -235,6 +259,11 @@ struct FOracleParams
 	int32 RollsMedium = 1;
 	int32 RollsHigh = 2;
 	int32 RollsPerfect = 3;
+	/** 小阿卡纳（L8c5t）：办成时记的点数 ≥ 档位 × 它，评价 +1 档 */
+	float SuitPipsPerTier = 6.0f;
+	/** 调和（L8c5t）：挑对象时两边对对方的仇恨或怨恨都到这么多；办成要两边都降到 ReconcileLine 以下 */
+	float ReconcileFeud = 40.0f;
+	float ReconcileLine = 20.0f;
 	/** 奖励的神性：档位 × 这个，从这位神身上扣 */
 	float DivinityPerTier = 50.0f;
 	/** 奖励的研究：在研的星推进 档位 × 这个（占花费） */
@@ -278,6 +307,10 @@ namespace XWOracles
 {
 	XWCORE_API const TArray<FOracleTemplate>& GetAll();
 	XWCORE_API const FOracleTemplate* Find(FName Id);
+	/** 大阿卡纳（L8c5t） */
+	XWCORE_API const FOracleArcanaDef* FindArcana(FName Id);
+	/** 这一国手上的神谕要哪几种花色（主线、支线各一条；点数够了的不列） */
+	XWCORE_API void GetSuitWants(const FXWWorld& World, FCivilizationHandle Civ, TArray<FOracleSuitWant>& Out);
 	/** 规则兜底的三选一（第一版落地 L8c5，由规则兜底登记 `King.Oracle`；没登记就挑离完成最近的）：返回 Choices 的下标 */
 	using FRulePicker = int32 (*)(const FXWWorld& World, const FOracleSeat& Seat);
 	XWCORE_API void SetRulePicker(FRulePicker Picker);

@@ -285,6 +285,7 @@
 | `XWCore:World/SkillSlots` | [OUTER.Skills](GROWTH/术式.md) |
 | `XWCore:World/Spatial` | [BASE.Spatial](WORLD/空间查询.md) |
 | `XWCore:World/Stances` | [BASE.Stances](SOCIETY/立场.md) |
+| `XWCore:World/Tarot` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/Tastes` | [BASE.Tastes](SOCIETY/爱好与需求.md) |
 | `XWCore:World/Territory` | [BASE.Network](SOCIETY/关系网络.md) |
 | `XWCore:World/ThresholdAccumulator` | [BASE.Util](WORLD/通用组件.md) |
@@ -369,6 +370,7 @@
 | `Data/NestTiers.csv` | [LAND.Monsters](NATIONS/怪物.md) |
 | `Data/NeutralSkills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Data/Obedience.csv` | [AGENT.Obedience](COURT/听令.md) |
+| `Data/OracleArcana.csv` | [YOG.Oracles](GODS/神谕.md) |
 | `Data/OracleGods.csv` | [OUTER.Pantheon](GODS/神谱与神的内容.md)、[YOG.Oracles](GODS/神谕.md) |
 | `Data/Oracles.csv` | [YOG.Oracles](GODS/神谕.md) |
 | `Data/Palettes.csv` | [BASE.Person](SOCIETY/人.md) |

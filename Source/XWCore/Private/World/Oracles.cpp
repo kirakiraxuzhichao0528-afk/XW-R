@@ -79,6 +79,7 @@ const TCHAR* GetOracleKindId(EOracleKind Kind)
 	case EOracleKind::Rage:          return TEXT("Rage");
 	case EOracleKind::Madness:       return TEXT("Madness");
 	case EOracleKind::Obsession:     return TEXT("Obsession");
+	case EOracleKind::Reconcile:     return TEXT("Reconcile");
 	default: return TEXT("?");
 	}
 }
@@ -119,12 +120,48 @@ namespace
 	TArray<FOracleTemplate>& Templates() { static TArray<FOracleTemplate> T; return T; }
 	bool& TemplatesLoaded() { static bool b = false; return b; }
 	TMap<FName, TArray<float>>& GodWeights() { static TMap<FName, TArray<float>> T; return T; }
+	TArray<FOracleArcanaDef>& Arcana() { static TArray<FOracleArcanaDef> T; return T; }
+	bool& ArcanaLoaded() { static bool b = false; return b; }
+
+	/** 大阿卡纳（L8c5t）：Id、号、认的花色（| 隔开，可以空：倒吊人什么都别做） */
+	void LoadArcana(TArray<FString>& OutErrors)
+	{
+		TArray<FOracleArcanaDef> Out;
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("OracleArcana.csv"), { TEXT("Id"), TEXT("Number"), TEXT("Suits") }, T, OutErrors);
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			FOracleArcanaDef D;
+			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
+			if (D.Id.IsNone() || Out.ContainsByPredicate([&D](const FOracleArcanaDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
+			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Number")), D.Number, OutErrors);
+			TArray<FName> Suits;
+			XWData::ParseIdList(T, Row, TEXT("Suits"), Suits);
+			for (FName S : Suits)
+			{
+				ETarotSuit Suit = ETarotSuit::Num;
+				if (!XWData::FindEnumByName(S.ToString(), &GetTarotSuitId, Suit)) { OutErrors.Add(T.Where(Row, TEXT("Suits")) + TEXT(" unknown suit: ") + S.ToString()); continue; }
+				D.Suits.Add(Suit);
+			}
+			D.Name = XWData::Text(TEXT("OracleArcana"), D.Id.ToString(), TEXT("Name"), &OutErrors);
+			D.Words = XWData::Text(TEXT("OracleArcana"), D.Id.ToString(), TEXT("Words"), &OutErrors);
+			Out.Add(MoveTemp(D));
+		}
+		Arcana() = MoveTemp(Out);
+		ArcanaLoaded() = true;
+	}
+
+	const TArray<FOracleArcanaDef>& GetArcana()
+	{
+		if (!ArcanaLoaded()) { TArray<FString> Errors; LoadArcana(Errors); XWData::LogErrors(TEXT("OracleArcana"), Errors); }
+		return Arcana();
+	}
 	bool& GodWeightsLoaded() { static bool b = false; return b; }
 
 	void LoadTemplates(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Line"), TEXT("Kind"), TEXT("Desire"), TEXT("Gods"), TEXT("Source"),
-			TEXT("TierMin"), TEXT("TierMax"), TEXT("Weight"), TEXT("Scale"), TEXT("Foreign"), TEXT("People") };
+			TEXT("TierMin"), TEXT("TierMax"), TEXT("Weight"), TEXT("Scale"), TEXT("Foreign"), TEXT("People"), TEXT("Arcana") };
 		TArray<FOracleTemplate> Out;
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Oracles.csv"), Required, T, OutErrors);
@@ -145,6 +182,8 @@ namespace
 			if (!T.Get(Row, C(TEXT("Scale"))).TrimStartAndEnd().IsEmpty()) { XWData::ParseFloat(T, Row, C(TEXT("Scale")), D.Scale, OutErrors); }
 			D.bForeign = T.Get(Row, C(TEXT("Foreign"))).TrimStartAndEnd() == TEXT("Yes");
 			D.bPeople = T.Get(Row, C(TEXT("People"))).TrimStartAndEnd() == TEXT("Yes");
+			D.Arcana = XWData::ParseIdCell(T, Row, TEXT("Arcana"));   // 大阿卡纳（L8c5t）
+			if (!GetArcana().ContainsByPredicate([&D](const FOracleArcanaDef& X) { return X.Id == D.Arcana; })) { OutErrors.Add(T.Where(Row, TEXT("Arcana")) + TEXT(" not in OracleArcana.csv: ") + D.Arcana.ToString()); }
 			D.Name = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			D.Words = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Words"), &OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
@@ -181,7 +220,12 @@ namespace
 
 	FXWDataTableRegistrar GTemplates(TEXT("Oracles"), [](TArray<FString>& OutErrors) { LoadTemplates(OutErrors); });
 	FXWDataTableRegistrar GGods(TEXT("OracleGods"), [](TArray<FString>& OutErrors) { LoadGodWeights(OutErrors); });
-	FXWTextRefreshRegistrar GText([]() { for (FOracleTemplate& D : Templates()) { D.Name = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Name")); D.Words = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Words")); } });
+	FXWDataTableRegistrar GArcana(TEXT("OracleArcana"), [](TArray<FString>& OutErrors) { LoadArcana(OutErrors); });
+	FXWTextRefreshRegistrar GText([]()
+	{
+		for (FOracleTemplate& D : Templates()) { D.Name = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Name")); D.Words = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Words")); }
+		for (FOracleArcanaDef& D : Arcana()) { D.Name = XWData::Text(TEXT("OracleArcana"), D.Id.ToString(), TEXT("Name")); D.Words = XWData::Text(TEXT("OracleArcana"), D.Id.ToString(), TEXT("Words")); }
+	});
 
 	// --- 小工具 -----------------------------------------------------------------
 
@@ -593,6 +637,31 @@ namespace
 			G.Goal = Target->Reason + 50.0f * Tier * S;
 			return true;
 		}
+		case EOracleKind::Reconcile:   // 调和（节制，L8c5t）：本国互相仇恨或怨恨最深的一对（两边取小的那个最大），都到 ReconcileFeud
+		{
+			const FOracleParams& P = Params();
+			FPersonHandle A, B;
+			float Best = P.ReconcileFeud - 1.0f;
+			for (FPersonHandle H : Civ->People)
+			{
+				const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H));
+				if (!Book) { continue; }
+				for (const FRelationTie& T : Book->Ties)
+				{
+					const FPersonHandle O = T.Target.AsPerson();
+					const FPerson* OP = World.GetEntities().FindPerson(O);
+					if (!OP || OP->IsMonster() || OP->Civilization != CivH || !(H < O)) { continue; }
+					const float Mine = FMath::Max(T.Get(HatredKind), T.Get(ResentmentKind));
+					const float Theirs = FMath::Max(XWNetwork::Get(World, FNetNode::Of(O), HatredKind, FNetNode::Of(H)), XWNetwork::Get(World, FNetNode::Of(O), ResentmentKind, FNetNode::Of(H)));
+					if (FMath::Min(Mine, Theirs) > Best) { Best = FMath::Min(Mine, Theirs); A = H; B = O; }
+				}
+			}
+			if (!A.IsSet()) { return false; }
+			G.Target = FNetNode::Of(A);
+			G.People.Add(B);
+			G.Goal = 1;
+			return true;
+		}
 		case EOracleKind::Spare:
 		{
 			FPersonHandle Pick;
@@ -645,6 +714,14 @@ namespace
 		case EOracleKind::Dread: return CountTowardAtLeast(World, G.Target.AsPerson(), FearKind, 40.0f);
 		case EOracleKind::Transgression: return G.Seen.Num();
 		case EOracleKind::Support: { const FGod* Gd = World.GetGods().Find(G.Target.AsGod()); return Gd ? Gd->Reason : 0.0f; }
+		case EOracleKind::Reconcile:   // 两边对对方的仇恨、怨恨都降到 ReconcileLine 以下
+		{
+			if (G.People.Num() == 0) { return 0.0f; }
+			const FNetNode A = G.Target, B = FNetNode::Of(G.People[0]);
+			const float Line = Params().ReconcileLine;
+			const float Worst = FMath::Max(FMath::Max(XWNetwork::Get(World, A, HatredKind, B), XWNetwork::Get(World, A, ResentmentKind, B)), FMath::Max(XWNetwork::Get(World, B, HatredKind, A), XWNetwork::Get(World, B, ResentmentKind, A)));
+			return Worst < Line ? 1.0f : 0.0f;
+		}
 		case EOracleKind::Obsession:   // 执念（L7b）：他暗恋着谁、嫉妒到线，或对谁的情欲到 60（L6-8）
 		{
 			constexpr float ObsessionLust = 60.0f;
@@ -691,6 +768,7 @@ namespace
 			return !City || City->Civilization != CivOfSeat(World, Seat);
 		}
 		case EOracleKind::Diplomacy: return !World.GetEntities().FindCivilization(G.Target.AsCivilization());
+		case EOracleKind::Reconcile: return !World.GetEntities().FindPerson(G.Target.AsPerson()) || G.People.Num() == 0 || !World.GetEntities().FindPerson(G.People[0]);
 		default: return false;
 		}
 	}
@@ -975,6 +1053,15 @@ namespace
 	}
 
 	/** 评价：派了差事照差事骨架（剩余期限、没人倒下、没败露）；没派的只看剩余期限（神选自己办的再看他没倒下） */
+	const FOracleArcanaDef* ArcanaOf(const FOracleGoal& G) { const FOracleTemplate* D = XWOracles::Find(G.Template); return D ? XWOracles::FindArcana(D->Arcana) : nullptr; }
+
+	/** 认的花色的点数够了（档位 × SuitPipsPerTier；不认花色的牌不算） */
+	bool SuitPipsFull(const FOracleTask& Task)
+	{
+		const FOracleArcanaDef* A = ArcanaOf(Task.First);
+		return A && A->Suits.Num() > 0 && Task.SuitPips >= Task.Tier * Params().SuitPipsPerTier;
+	}
+
 	EErrandGrade GradeOf(FXWWorld& World, const FOracleSeat& Seat, FOracleTask& Task)
 	{
 		if (Task.Errand != INDEX_NONE)
@@ -984,7 +1071,10 @@ namespace
 				E->Deadline = FMath::Max(E->Deadline, Task.Deadline);
 				XWErrands::Finish(World, Task.Errand, true);
 			}
-			if (const FErrand* E = XWErrands::Find(World, Task.Errand); E && E->Status == EErrandStatus::Succeeded) { return E->Grade; }
+			if (const FErrand* E = XWErrands::Find(World, Task.Errand); E && E->Status == EErrandStatus::Succeeded)   // 差事的评价；用对了花色再 +1 档（L8c5t）
+			{
+				return (EErrandGrade)FMath::Clamp((int32)E->Grade + (SuitPipsFull(Task) ? 1 : 0), 0, (int32)EErrandGrade::Num - 1);
+			}
 		}
 		const int32 Total = FMath::Max(1, Task.Deadline - Task.DealtTurn);
 		const float Left = (float)(Task.Deadline - World.GetCurrentTurn()) / Total;
@@ -994,6 +1084,7 @@ namespace
 			const FPerson* Me = World.GetEntities().FindPerson(Seat.Receiver.AsPerson());
 			if (Me && !Me->IsIncapacitated()) { ++Score; }
 		}
+		if (SuitPipsFull(Task)) { ++Score; }   // 用对了花色（L8c5t）
 		return (EErrandGrade)FMath::Clamp(Score, 0, (int32)EErrandGrade::Num - 1);
 	}
 
@@ -1444,6 +1535,22 @@ namespace
 		case EWorldEventKind::Attacked:   // 静守：本国的人出手打人
 			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Still && IsSeatPerson(World, S, Event.Other)) { G.bBroken = true; } });
 			break;
+		case EWorldEventKind::EdictIssued:   // 小阿卡纳（L8c5t）：这一国下了认的花色的敕令，手上的神谕记点（神选的座第一版不记）
+		{
+			if (!Event.Civ.IsSet() || Event.Count < 0 || Event.Count >= (int32)ETarotSuit::Num) { break; }
+			const ETarotSuit Suit = (ETarotSuit)Event.Count;   // 敕令那边把花色、点数写在事件里（神谕不回头调敕令）
+			const float Pips = Event.Amount;
+			for (FOracleSeat& S : World.Oracles.Seats)
+			{
+				if (S.bClosed || S.IsPerson() || S.Receiver.AsCivilization() != Event.Civ) { continue; }
+				for (FOracleTask* T : { &S.Main, &S.Side })
+				{
+					const FOracleArcanaDef* A = T->IsSet() ? ArcanaOf(T->First) : nullptr;
+					if (A && A->Suits.Contains(Suit)) { T->SuitPips += Pips; }
+				}
+			}
+			break;
+		}
 		case EWorldEventKind::ErrandStarted:   // 敕令「办神谕」派的差事：挂到主角手上的主线
 			if (Event.Id == OracleErrandKind)
 			{
@@ -1591,6 +1698,27 @@ const TArray<FOracleTemplate>& GetAll()
 }
 
 void SetRulePicker(FRulePicker P) { Picker() = P; }
+
+const FOracleArcanaDef* FindArcana(FName Id)
+{
+	return GetArcana().FindByPredicate([Id](const FOracleArcanaDef& D) { return D.Id == Id; });
+}
+
+void GetSuitWants(const FXWWorld& World, FCivilizationHandle Civ, TArray<FOracleSuitWant>& Out)
+{
+	const FOracleSeat* S = FindCivSeat(World, Civ);
+	if (!S) { return; }
+	for (const FOracleTask* T : { &S->Main, &S->Side })
+	{
+		const FOracleArcanaDef* A = T->IsSet() ? ArcanaOf(T->First) : nullptr;
+		const float Left = T->Tier * Params().SuitPipsPerTier - T->SuitPips;
+		if (!A || A->Suits.Num() == 0 || Left <= 0.0f) { continue; }
+		FOracleSuitWant& W = Out.AddDefaulted_GetRef();
+		W.Suits = A->Suits;
+		W.Target = T->First.Target;
+		W.PipsLeft = Left;
+	}
+}
 
 const FOracleTemplate* Find(FName Id)
 {
@@ -1989,6 +2117,13 @@ FString DescribeTask(const FXWWorld& World, const FOracleSeat& Seat, const FOrac
 	};
 	FString S = One(Task.First);
 	if (Task.IsDual()) { S += XWText::Str(TEXT("Common.ListSep")) + One(Task.Second); }
+	if (const FOracleArcanaDef* A = ArcanaOf(Task.First))   // 【牌】认的花色（L8c5t）
+	{
+		TArray<FText> Suits;
+		for (ETarotSuit Suit : A->Suits) { Suits.Add(XWText::Get(*(FString(TEXT("Tarot.Suit.")) + GetTarotSuitId(Suit)))); }
+		const FString Wants = Suits.Num() > 0 ? XWText::Fmt(TEXT("Oracle.ArcanaWants"), TEXT("Suits"), FText::Join(XWText::Get(TEXT("Common.ListSep")), Suits), TEXT("Pips"), XWText::Num(Task.SuitPips), TEXT("Need"), XWText::Num(Task.Tier * Params().SuitPipsPerTier)) : XWText::Str(TEXT("Oracle.ArcanaWantsNone"));
+		S = XWText::Fmt(TEXT("Oracle.Arcana"), TEXT("Arcana"), FText::FromString(A->Name), TEXT("Wants"), FText::FromString(Wants)) + S;
+	}
 	const FString Opener = Task.Source == EOracleSource::Adam ? XWText::Str(TEXT("Oracle.Opener.Adam")) : XWText::Str(*(FString(TEXT("Oracle.Opener.")) + PathwayOf(World, Task.First.God).ToString()));
 	return XWText::Fmt(TEXT("Oracle.Task"), TEXT("Opener"), FText::FromString(Opener), TEXT("Text"), FText::FromString(S), TEXT("Tier"), XWText::Int(Task.Tier),
 		TEXT("Turn"), XWText::Int(Task.Deadline == INDEX_NONE ? TurnsForTier(Task.Tier) : Task.Deadline));

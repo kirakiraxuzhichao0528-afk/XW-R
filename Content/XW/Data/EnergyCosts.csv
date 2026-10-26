@@ -65,6 +65,7 @@ IssueEdict,Separate,Admin,1
 IssueEdict,Honeytrap,Diplomacy,2
 IssueEdict,Hostage,Admin,2
 IssueEdict,ReleaseHostage,Admin,1
+IssueEdict,Mediate,Admin,1
 IssueEdict,PursueOracle,Divine,1
 IssueEdict,DeceiveOracle,Divine,2
 IssueEdict,Shelter,Admin,1

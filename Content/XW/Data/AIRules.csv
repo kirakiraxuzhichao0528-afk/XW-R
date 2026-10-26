@@ -122,6 +122,8 @@ Threshold,EdictsPerTurnMax,6,敕令：别国的王一回合最多下几道（精
 Threshold,EdictForceBoldness,60,敕令被过审驳了、施压也不过：王的胆量到这么多就强行颁布
 Threshold,RegimeNoNewCityPenalty,3,挑政体（B1，L8c5）：不能新建城的政体扣分 = 它 ×（野心 + 胆量）÷ 200 ×（城不到 4 座 1，否则 0.5）
 Threshold,SubsidyReserve,50,敕令「拨款」（L8c5）：别国的王给城库亏空的分城拨款，国库至少留这么多（原 Revenue.SubsidyReserve、Disaster.ReliefReserve）
+Threshold,OracleSuitBoost,1.5,敕令（L8c5t，用户定：不进志向档）：手上的神谕认这道敕令的花色、点数还不够，权 ×
+Threshold,OracleTargetBoost,1.5,敕令：对象也对得上神谕的目标（某国、某城、某人），权再 ×
 RegimeLean,Polity.Elders.Intelligence,1,王挑政体：长老议事制偏信仰与众议（智力、外倾情感 Fe）
 RegimeLean,Polity.Elders.Fe,1,同上
 RegimeLean,Polity.Abdication.Strength,1,王挑政体：禅让制偏军事与强王（力量、外倾思考 Te）

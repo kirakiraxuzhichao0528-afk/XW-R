@@ -474,6 +474,9 @@ namespace
 		V.Field(TEXT("RollsMedium"), P.RollsMedium);
 		V.Field(TEXT("RollsHigh"), P.RollsHigh);
 		V.Field(TEXT("RollsPerfect"), P.RollsPerfect);
+		V.Field(TEXT("SuitPipsPerTier"), P.SuitPipsPerTier);
+		V.Field(TEXT("ReconcileFeud"), P.ReconcileFeud);
+		V.Field(TEXT("ReconcileLine"), P.ReconcileLine);
 		V.Field(TEXT("DivinityPerTier"), P.DivinityPerTier);
 		V.Field(TEXT("ResearchPerTier"), P.ResearchPerTier);
 		V.Field(TEXT("SquadGazePerTier"), P.SquadGazePerTier);
@@ -684,6 +687,13 @@ namespace
 		V.Field(TEXT("ExposedRespect"), P.ExposedRespect);
 		V.Field(TEXT("BribeMinGold"), P.BribeMinGold);
 		V.Field(TEXT("TrainingDivinityStep"), P.TrainingDivinityStep);
+		V.Field(TEXT("PagePips"), P.PagePips);
+		V.Field(TEXT("KnightPips"), P.KnightPips);
+		V.Field(TEXT("QueenPips"), P.QueenPips);
+		V.Field(TEXT("KingPips"), P.KingPips);
+		V.Field(TEXT("MediateFeud"), P.MediateFeud);
+		V.Field(TEXT("MediateRelief"), P.MediateRelief);
+		V.Field(TEXT("MediateGratitude"), P.MediateGratitude);
 	}
 
 	void Visit(FAuthorityParams& P, FXWParamVisitor& V)

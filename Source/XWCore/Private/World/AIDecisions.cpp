@@ -34,7 +34,7 @@ namespace
 	const FName ResearchDecision(TEXT("King.Research"));
 	const FName GoalDecision(TEXT("Person.Goal"));
 
-	float Threshold(const TCHAR* Key) { return XWAIRules::GetThreshold(Key); }
+	float DecisionThreshold(const TCHAR* Key) { return XWAIRules::GetThreshold(Key); }
 	int32 TurnsPerYear(const FXWWorld& World) { return FMath::Max(1, World.AgingParams.TurnsPerYear); }
 
 	/** 王树跑到效用选择节点时的局面：King.* 的候选从这里读（单线程，进出各设一次） */
@@ -202,7 +202,7 @@ namespace
 			{
 				TArray<FName> Theirs;
 				XWPolicies::GetDirections(World, O.Handle, Theirs);
-				if (Theirs.Contains(DirectionId) && World.ComputeCivilizationYields(O.Handle).Get(F->Yield) > Mine) { Score *= 1.0f - Threshold(TEXT("DirectionRivalCut")); }
+				if (Theirs.Contains(DirectionId) && World.ComputeCivilizationYields(O.Handle).Get(F->Yield) > Mine) { Score *= 1.0f - DecisionThreshold(TEXT("DirectionRivalCut")); }
 			}
 		}
 		C.Weight = FMath::Max(0.01f, Score);
@@ -228,7 +228,7 @@ namespace
 			if (!Obs.Directions.Contains(H.Id)) { continue; }
 			const FCivEdictState* E = World.Edicts.Civs.Find(Obs.Civ);
 			const bool bNewKing = E && E->ReignStartTurn > H.Turn;
-			if (!bNewKing && World.GetCurrentTurn() - H.Turn < FMath::RoundToInt(Threshold(TEXT("DirectionMinYears")) * TurnsPerYear(World))) { return false; }
+			if (!bNewKing && World.GetCurrentTurn() - H.Turn < FMath::RoundToInt(DecisionThreshold(TEXT("DirectionMinYears")) * TurnsPerYear(World))) { return false; }
 		}
 		FAIScored Picked;
 		if (!XWAIUtility::PickBest(World, Obs.Issuer, DirectionDecision, Picked) || Picked.Candidate.bCurrent) { return false; }   // 不抽签取最高（用户定 1 甲：几年的大方向不靠运气换）
@@ -326,7 +326,7 @@ namespace
 					{
 						if (N.Constellation == K.Id && !Civ.Progress.HasResearched(N.Id)) { Sum += StarScore(World, Obs.Civ, Civ, N); }
 					}
-					if (K.Id == Civ.Progress.Direction[Tree]) { Sum *= Threshold(TEXT("InertiaBonus")); }
+					if (K.Id == Civ.Progress.Direction[Tree]) { Sum *= DecisionThreshold(TEXT("InertiaBonus")); }
 					if (Sum > BestSum) { Best = K.Id; BestSum = Sum; }
 				}
 				if (!Best.IsNone() && Best != Civ.Progress.Direction[Tree])
@@ -518,7 +518,7 @@ FName GetGoal(const FXWWorld& World, FPersonHandle Person, FNetNode* OutTarget)
 void RunGoals(FXWWorld& World, FCivilizationHandle Civ)
 {
 	const bool bYear = XWAging::IsNewYear(World);
-	const int32 Hold = FMath::RoundToInt(Threshold(TEXT("GoalMinYears")) * TurnsPerYear(World));
+	const int32 Hold = FMath::RoundToInt(DecisionThreshold(TEXT("GoalMinYears")) * TurnsPerYear(World));
 	TArray<FPersonHandle> People;
 	World.GetEntities().GetAllPeople(People);   // 注册表序：确定
 	for (FPersonHandle H : People)

@@ -107,7 +107,7 @@ namespace
 	}
 
 	/** 对两个人下的敕令（成全与拆散，第一版落地 L6）：Target 是一个，People[0] 是另一个 */
-	bool IsPairEdict(FName Id) { return Id == TEXT("PermitMarriage") || Id == TEXT("ForbidMarriage") || Id == TEXT("Separate"); }
+	bool IsPairEdict(FName Id) { return Id == TEXT("PermitMarriage") || Id == TEXT("ForbidMarriage") || Id == TEXT("Separate") || Id == TEXT("Mediate"); }   // 调解（L8c5t）也是两个人
 
 	/** 拆散的流放地（2026-10-26 用户定：拆散改成流放或贬斥其中一方）：本国离另一方最远的城（不是他现在住的、也不是另一方住的） */
 	FCityHandle ExileCity(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Who, FPersonHandle Partner)
@@ -205,7 +205,7 @@ namespace
 		FCivilizationHandle OtherCiv;
 		FCityHandle City;
 		Subjects(World, Def, C, Person, Other, OtherCiv, City);
-		Note(World, EWorldEventKind::EdictIssued, Civ, Def.Id, C.Actor.IsSet() ? C.Actor : Person, Other, OtherCiv, City);
+		Note(World, EWorldEventKind::EdictIssued, Civ, Def.Id, C.Actor.IsSet() ? C.Actor : Person, Other, OtherCiv, City, (int32)GetSuit(World, Def), GetPips(Def));   // 是哪张小阿卡纳（神谕记点读它，L8c5t）
 	}
 
 	/** 办成：发「敕令办成」（人际按 `EdictDone.<敕令>` 写情感） */
@@ -396,6 +396,11 @@ namespace
 				if (!XWFamily::CanMarry(World, C.Target, B, &Why, /*bIgnoreCustom*/ true)) { return FailText(TEXT("CannotMarry"), XWText::Str(*(FString(TEXT("Command.Marry")) + Why.ToString()))); }
 			}
 			if (Id == TEXT("ForbidMarriage") && XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("MarriageBanned"), FNetNode::Of(B))) { return Fail(TEXT("AlreadyBanned"), TEXT("Command.EdictAlreadyBanned")); }
+			if (Id == TEXT("Mediate"))   // 调解（L8c5t）：两人之间有一边的仇恨或怨恨到线
+			{
+				auto Feud = [&World](FPersonHandle X, FPersonHandle Y) { return FMath::Max(XWNetwork::Get(World, FNetNode::Of(X), TEXT("Hatred"), FNetNode::Of(Y)), XWNetwork::Get(World, FNetNode::Of(X), TEXT("Resentment"), FNetNode::Of(Y))); };
+				if (FMath::Max(Feud(C.Target, B), Feud(B, C.Target)) < P.MediateFeud) { return Fail(TEXT("NoFeud"), TEXT("Command.EdictNoFeud")); }
+			}
 			if (Id == TEXT("Separate"))   // 拆散：Slot 0 流放、1 贬斥对象（另一方不动）
 			{
 				if (!bLovers) { return Fail(TEXT("NotLovers"), TEXT("Command.EdictNotLovers")); }
@@ -543,6 +548,20 @@ namespace
 			TArray<FPersonHandle> Peers;
 			Officials(World, Civ, C.Target, Peers);
 			AddFrom(World, Peers, TEXT("Resentment"), C.Target, P.FavorEnvy, TEXT("FavorEnvy"));   // 同僚嫉妒宠臣
+		}
+		else if (Id == TEXT("Mediate"))   // 调解（L8c5t）：双方对对方仇恨、怨恨各 −MediateRelief，对王感恩 +MediateGratitude
+		{
+			const FPersonHandle B = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
+			for (const TPair<FPersonHandle, FPersonHandle>& Pair : { TPair<FPersonHandle, FPersonHandle>(C.Target, B), TPair<FPersonHandle, FPersonHandle>(B, C.Target) })
+			{
+				const FNetNode From = FNetNode::Of(Pair.Key), To = FNetNode::Of(Pair.Value);
+				for (const TCHAR* Kind : { TEXT("Hatred"), TEXT("Resentment") })
+				{
+					const float Now = XWNetwork::Get(World, From, Kind, To);
+					if (Now > 0.0f) { XWNetwork::Add(World, From, Kind, To, -FMath::Min(Now, P.MediateRelief), TEXT("Mediated")); }
+				}
+				XWNetwork::Add(World, From, TEXT("Gratitude"), FNetNode::Of(King), P.MediateGratitude, TEXT("Mediated"));
+			}
 		}
 		else if (Id == TEXT("Enfeoff"))   // 分封：他当诸侯王、建诸侯国，迁进去当城主（L3d-2）
 		{
