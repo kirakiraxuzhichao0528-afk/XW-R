@@ -90,6 +90,9 @@ struct FCityGrowthParams
 
 	/** 每个市民每回合消耗多少食物 */
 	float FoodPerCitizen;
+
+	/** 自动派人种地时先留够的余粮：净食物不到这么多只看食物，够了才按综合评分（含方针的倾向）挑（第一版落地 L8c4，用户定：先保证不缺粮） */
+	float AssignFoodSurplus = 2.0f;
 };
 
 

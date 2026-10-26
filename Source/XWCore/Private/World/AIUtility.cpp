@@ -449,13 +449,18 @@ bool Pick(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored&
 	return PickAmong(World, Actor, Decision, [](const FAICandidate&) { return true; }, 0, Out, bRecord);
 }
 
-bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord)
+bool PickBest(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord)
+{
+	return PickAmong(World, Actor, Decision, [](const FAICandidate&) { return true; }, 0, Out, bRecord, true);
+}
+
+bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord, bool bBestOnly)
 {
 	TArray<FAIScored> All;
 	ScoreAll(World, Actor, Decision, All);
 	All.RemoveAll([&Filter](const FAIScored& S) { return !Filter(S.Candidate); });
 	FRandomStream Stream = StreamFor(World, Actor, Decision, SubKey);
-	const int32 PickedIndex = DualUtility(All, Stream);
+	const int32 PickedIndex = bBestOnly ? All.IndexOfByPredicate([](const FAIScored& S) { return S.Weight > 0.0f; }) : DualUtility(All, Stream);   // All 已按档、权从高到低排好
 	const bool bOk = PickedIndex != INDEX_NONE;
 	if (bOk) { Out = All[PickedIndex]; }
 	const FPerson* P = World.GetEntities().FindPerson(Actor);

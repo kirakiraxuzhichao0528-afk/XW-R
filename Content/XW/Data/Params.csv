@@ -72,6 +72,7 @@ CityGrowth,GrowthAtOneHeadroom,0.5,住房只剩 1 格时的增长速度（文明
 CityGrowth,GrowthAtHousingCap,0.25,住房满了时的增长速度（文明6 住房阶梯）
 CityGrowth,bHardStopAtHousing,Yes,住房满了是否完全停止增长（否 = 按 GrowthAtHousingCap 的速度继续爬）
 CityGrowth,FoodPerCitizen,2,每个市民每回合消耗多少食物
+CityGrowth,AssignFoodSurplus,2,自动派人种地时先留够的余粮：净食物不到这么多只看食物，够了才按综合评分（含方针的倾向）挑（第一版落地 L8c4，用户定：先保证不缺粮）
 CivBirth,bAllowWildlandBirth,Yes,开国者能否建城（调试用；关掉之后世界上不会再诞生文明）
 CivBirth,FounderSearchExtraRings,4,开国者在呓语圈边缘往外几格以内找城址（XY-7，用户定 4）
 CivBirth,FounderWaitTurns,5,城址被外人占着时开国者最多等几回合再重选（占位；同一边的人会让路，用户 2026-09-27 定）

@@ -182,6 +182,7 @@ namespace
 		V.Field(TEXT("GrowthAtHousingCap"), P.GrowthAtHousingCap);
 		V.Field(TEXT("bHardStopAtHousing"), P.bHardStopAtHousing);
 		V.Field(TEXT("FoodPerCitizen"), P.FoodPerCitizen);
+		V.Field(TEXT("AssignFoodSurplus"), P.AssignFoodSurplus);
 	}
 
 	void Visit(FCampParams& P, FXWParamVisitor& V)

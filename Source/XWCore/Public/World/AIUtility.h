@@ -181,7 +181,9 @@ namespace XWAIUtility
 	 */
 	XWCORE_API bool Pick(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord = true);
 	/** 同上，只在过了 `Filter` 的候选里挑；`SubKey` 进子流的种子（同一个决策点一回合要挑几次时用，比如每片星河一次） */
-	XWCORE_API bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord = true);
+	XWCORE_API bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord = true, bool bBestOnly = false);
+	/** 不抽签、直接取最高档里权最大的（同样记录）：几年一次的大方向用（王立方针，L8c4 用户定 1 甲：文明 5 大战略的取法） */
+	XWCORE_API bool PickBest(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord = true);
 	/** 同上，不改世界（开发命令试挑用） */
 	XWCORE_API bool PickDry(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, TArray<FAIScored>& OutCandidates);
 

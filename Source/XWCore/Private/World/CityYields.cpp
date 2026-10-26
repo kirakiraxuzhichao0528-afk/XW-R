@@ -290,7 +290,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	}
 
 	// ---------------------------------------------------------------
-	// 逐个派人：⭐ 净食物为负时只看食物，转正之后才按综合评分挑
+	// 逐个派人：⭐ 净食物不到 AssignFoodSurplus 时只看食物，够了才按综合评分挑（L8c4：原来是「为负时」，立了非粮食的方针就只剩 0 余粮、人长不起来）
 	// ---------------------------------------------------------------
 	// 遍历市民按 Citizens 数组顺序，同样是为了确定性。
 	for (FPersonHandle Citizen : City->Citizens)
@@ -300,7 +300,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 			continue;
 		}
 
-		const bool bStarving = FoodBalance < 0.0f;
+		const bool bStarving = FoodBalance < GrowthParams.AssignFoodSurplus;
 
 		int32 BestIndex = INDEX_NONE;
 		for (int32 Index = 0; Index < Candidates.Num(); ++Index)

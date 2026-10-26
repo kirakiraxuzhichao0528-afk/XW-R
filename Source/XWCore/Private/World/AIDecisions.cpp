@@ -231,7 +231,7 @@ namespace
 			if (!bNewKing && World.GetCurrentTurn() - H.Turn < FMath::RoundToInt(Threshold(TEXT("DirectionMinYears")) * TurnsPerYear(World))) { return false; }
 		}
 		FAIScored Picked;
-		if (!XWAIUtility::Pick(World, Obs.Issuer, DirectionDecision, Picked) || Picked.Candidate.bCurrent) { return false; }
+		if (!XWAIUtility::PickBest(World, Obs.Issuer, DirectionDecision, Picked) || Picked.Candidate.bCurrent) { return false; }   // 不抽签取最高（用户定 1 甲：几年的大方向不靠运气换）
 		for (FXWCommand C : Picked.Candidate.Commands)
 		{
 			C.Reason = XWText::Fmt(TEXT("Rule.Why.Direction"), TEXT("Direction"), FText::FromString(Picked.Candidate.Label));
