@@ -9,6 +9,9 @@
 #include "World/Church.h"
 #include "World/Commands.h"
 #include "World/Holdings.h"
+#include "World/Items.h"
+#include "World/ItemTypes.h"
+#include "World/Sequence.h"
 #include "World/RegimeTypes.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
@@ -95,6 +98,46 @@ namespace
 			{
 				if (Ranks[R] > 0) { RankText += FString::Printf(TEXT("%s%s %d"), RankText.IsEmpty() ? TEXT("") : TEXT(" "), GetSequenceRankId((ESequenceRank)R), Ranks[R]); }
 			}
+			// 晋升卡在哪：本国市民升下一阶（到主教为止）不带安抚物问一遍 CanPromote，按结果数；另数神性、理性够不够门槛（L8c2 诊断）
+			TMap<FString, int32> Blocks;
+			int32 DivOk = 0, ReasonOk = 0, Asked = 0, CapOk = 0, Ready = 0;
+			for (FCityHandle H : Cities)
+			{
+				const FCity* City = World.GetCities().Find(H);
+				if (!City) { continue; }
+				for (FPersonHandle P : City->Citizens)
+				{
+					const FPerson* Who = World.GetEntities().FindPerson(P);
+					if (!Who || Who->Rank >= ESequenceRank::Bishop) { continue; }
+					const ESequenceRank Next = (ESequenceRank)((int32)Who->Rank + 1);
+					++Asked;
+					const float Thr = GetDivinityThreshold(Next);
+					DivOk += Who->GetHeldDivinity() >= Thr ? 1 : 0;
+					CapOk += Who->DivinityCap >= Thr ? 1 : 0;
+					ReasonOk += Who->ReasonCapacity >= Thr ? 1 : 0;
+					const EBreakthroughResult R = XWSequence::CanPromote(World, P, H, NAME_None, TArray<FItemHandle>());
+					Ready += R == EBreakthroughResult::WrongAppeasementCount && Who->GetHeldDivinity() >= Thr && Who->ReasonCapacity >= Thr ? 1 : 0;   // 只差安抚物
+					++Blocks.FindOrAdd(FString::Printf(TEXT("%s>%s %s"), GetSequenceRankId(Who->Rank), GetSequenceRankId(Next), GetBreakthroughResultName(XWSequence::CanPromote(World, P, H, NAME_None, TArray<FItemHandle>()))));
+				}
+			}
+			Blocks.KeySort([](const FString& A, const FString& B) { return A < B; });
+			FString BlockText;
+			for (const TPair<FString, int32>& B : Blocks) { BlockText += FString::Printf(TEXT("%s%s %d"), BlockText.IsEmpty() ? TEXT("") : TEXT(", "), *B.Key, B.Value); }
+			// 首都库里对得上本国途径属性的安抚物，各档几件
+			int32 Fit[8] = {};
+			if (Capital.IsSet())
+			{
+				TArray<FItemHandle> CapitalItems;
+				XWItems::GetAt(World, FItemLocation::InCity(Capital), CapitalItems);
+				for (FItemHandle I : CapitalItems)
+				{
+					const FItemInstance* It = World.Items.Find(I);
+					const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+					if (Def && Def->Category == XWItems::GetAppeasementCategory() && XWSequence::FitsPathway(C->Pathway, It->DefId)) { ++Fit[FMath::Clamp((int32)It->Tier, 0, 7)]; }
+				}
+			}
+			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s promotion: asked %d | divinity cap >= next %d, held >= next %d, reason >= next %d, ready except appeasements %d | capital appeasements fitting the pathway 0..2: %d %d %d | %s"),
+				Turn, *C->Name, Asked, CapOk, DivOk, ReasonOk, Ready, Fit[0], Fit[1], Fit[2], *BlockText);
 			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s: cities %d | people %d (citizens %d) | food yield %.0f, stockpile %.0f | districts %d | %s | treasury gold %.0f | ranks: %s"),
 				Turn, *C->Name, Cities.Num(), People, Pop, Food, Stock, Districts, *Yields, Gold, RankText.IsEmpty() ? TEXT("none") : *RankText);
 		}
@@ -107,6 +150,14 @@ namespace
 		});
 		int32 Ties = 0;
 		for (const TPair<FNetNode, FRelationBook>& B : World.Network.Books) { Ties += B.Value.Ties.Num(); }
+		// 安抚物各档有几件（全世界；晋升要吃，L8c2 诊断）
+		int32 Tiers[8] = {};
+		XWItems::ForEach(World, [&Tiers](FItemHandle, const FItemInstance& It)
+		{
+			const FItemDef* Def = XWItems::FindDef(It.DefId);
+			if (Def && Def->Category == XWItems::GetAppeasementCategory()) { ++Tiers[FMath::Clamp((int32)It.Tier, 0, 7)]; }
+		});
+		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements by tier 0..5: %d %d %d %d %d %d"), Turn, Tiers[0], Tiers[1], Tiers[2], Tiers[3], Tiers[4], Tiers[5]);
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
 			Turn, Alive, Stateless, Monsters, World.MonsterNests.Num(), World.Network.Books.Num(), Ties, GetEraId(World.Era.Current));
 	}
@@ -167,8 +218,20 @@ namespace
 		}
 		const TMap<FName, TMap<FName, XWDiag::FCount>>& Counts = XWDiag::GetCounts();
 		const int32 CCat = T.FindColumn(TEXT("Category")), CId = T.FindColumn(TEXT("Id")), CCatalog = T.FindColumn(TEXT("Catalog")), CCore = T.FindColumn(TEXT("Core")),
-			CMin = T.FindColumn(TEXT("Min")), CShare = T.FindColumn(TEXT("MaxShare")), CNote = T.FindColumn(TEXT("Note"));
+			CMin = T.FindColumn(TEXT("Min")), CShare = T.FindColumn(TEXT("MaxShare")), CNote = T.FindColumn(TEXT("Note")), CScope = T.FindColumn(TEXT("Scope"));
 		int32 Items = 0, Happened = 0, CoreBelow = 0, OverShare = 0;
+		// Scope = Player（只给玩家）/ Model（只由大模型定）/ Later（不在第一版）的项不算「没发生」，也不进总数（用户定 L8c2 前 1 甲）
+		TSet<FString> Excluded;
+		TArray<FString> ExcludedList;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const FString Scope = T.Get(Row, CScope);
+			if ((Scope == TEXT("Player") || Scope == TEXT("Later") || Scope == TEXT("Model")) && T.Get(Row, CId) != TEXT("*"))
+			{
+				Excluded.Add(T.Get(Row, CCat) + TEXT(".") + T.Get(Row, CId));
+				ExcludedList.Add(FString::Printf(TEXT("%s.%s (%s)"), *T.Get(Row, CCat), *T.Get(Row, CId), *Scope));
+			}
+		}
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FName Category(*T.Get(Row, CCat));
@@ -177,6 +240,7 @@ namespace
 			const float MaxShare = FCString::Atof(*T.Get(Row, CShare));
 			const bool bCore = T.Get(Row, CCore) == TEXT("Yes");
 			const TMap<FName, XWDiag::FCount>* Got = Counts.Find(Category);
+			if (Excluded.Contains(Category.ToString() + TEXT(".") + Id)) { continue; }
 			if (Id != TEXT("*"))   // 单独一项：核心玩法的下限
 			{
 				const XWDiag::FCount* C = Got ? Got->Find(FName(*Id)) : nullptr;
@@ -189,6 +253,7 @@ namespace
 			}
 			TArray<FName> Ids;
 			CatalogIds(T.Get(Row, CCatalog), Ids);
+			Ids.RemoveAll([&Excluded, &Category](const FName& I) { return Excluded.Contains(Category.ToString() + TEXT(".") + I.ToString()); });
 			int32 Total = 0, Seen = 0;
 			for (const FName& I : Ids) { if (const XWDiag::FCount* C = Got ? Got->Find(I) : nullptr) { Total += C->Total; ++Seen; } }
 			Items += Ids.Num();
@@ -215,7 +280,11 @@ namespace
 				UE_LOG(LogTemp, Display, TEXT("[XW.Coverage]   never: %s"), *FString::Join(TArray<FString>(Never.GetData() + I, FMath::Min(12, Never.Num() - I)), TEXT(", ")));
 			}
 		}
-		UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] total: %d / %d items happened | core below min %d | over share %d"), Happened, Items, CoreBelow, OverShare);
+		for (int32 I = 0; I < ExcludedList.Num(); I += 8)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] not counted: %s"), *FString::Join(TArray<FString>(ExcludedList.GetData() + I, FMath::Min(8, ExcludedList.Num() - I)), TEXT(", ")));
+		}
+		UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] total: %d / %d items happened | core below min %d | over share %d | not counted (player only / model only / later) %d"), Happened, Items, CoreBelow, OverShare, ExcludedList.Num());
 	}
 
 	// --- 分叉量尺 ---------------------------------------------------------------
