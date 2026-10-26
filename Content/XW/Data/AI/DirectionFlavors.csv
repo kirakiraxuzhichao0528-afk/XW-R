@@ -1,0 +1,11 @@
+﻿# 方针的风味（第一版落地 L8c4，2026-10-26 用户定；卡 DevDocs/2-Systems/DRIVE/规则兜底.md「决策框架」）：规则兜底的王立哪条方针
+# 分 = Base + Σ 权重 × 王的倾向（0 ~ 1）+ Σ 权重 × 主神所爱这种欲望的权重（0 ~ 1）+ Σ 权重 × 局面（0 ~ 1）；认识的国里有人立了同一条、Yield 那一项又比我高，每有一国 × (1 − DirectionRivalCut)
+# 局面：FewCities 城少 · ScienceLow 科技占产出低 · Faithless 国里没有主信的人多 · TreasuryLow 国库少 · Threat 在打仗或城附近有怪物巢 · Unrest 民心不安的城多 · KingFaith 王对主神的信仰度
+# 权重都是占位（用户 2026-10-26 照方案的对照表定），开工后按 400 回合诊断调
+Direction,Base,Tendencies,Desires,Situations,Yield,Note
+Direction.Food,0.3,Ambition 0.6 | Extraversion 0.4,Desire.Lust 0.5,FewCities 0.8,Food,粮食：人口长得快、多建城
+Direction.Science,0.3,Curiosity 0.6 | Rationality 0.4,Desire.Transgression 0.5 | Desire.Obsession 0.4,ScienceLow 0.6,Science,科研
+Direction.Faith,0.3,Deference 0.4,Desire.Worship 0.5 | Desire.Madness 0.4,Faithless 0.6 | KingFaith 0.5,Faith,信仰
+Direction.Gold,0.3,Greed 0.8,Desire.Abandon 0.5,TreasuryLow 0.8,Gold,金币
+Direction.Military,0.3,Boldness 0.6 | Vengeance 0.4,Desire.Slaughter 0.5 | Desire.Destruction 0.4 | Desire.Rage 0.4 | Desire.Dread 0.3 | Desire.Pain 0.3,Threat 0.8,Production,军事
+Direction.Culture,0.3,Compassion 0.5 | Warmth 0.4,Desire.Despair 0.5,Unrest 0.8,Culture,文化

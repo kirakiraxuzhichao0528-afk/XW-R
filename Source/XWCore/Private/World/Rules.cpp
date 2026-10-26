@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rules.h"
+#include "World/AIDecisions.h"
 #include "Core/XWDiag.h"
 #include "World/Governor.h"
 #include "World/Era.h"
@@ -163,6 +164,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		// 普通人最后：看得到王和城主这回合下的令（AI 第 d 步）
 		const double PeopleStart = FPlatformTime::Seconds();
 		XW_TICK(RunPeople(World, Civ, Skip));
+		XW_TICK(XWAIDecisions::RunGoals(World, Civ));   // 个人目标（第一版落地 L8c4）
 		World.RuleObserveSeconds += FPlatformTime::Seconds() - PeopleStart;
 	}
 
@@ -210,70 +212,6 @@ namespace
 		if (Pick) { Order(Out, *Pick, XWText::Str(TEXT("Rule.Why.ForOracle"))); }
 	}
 
-	/** 研究：每棵空着的树挑分最高的节点。分 = 解锁物分之和 ÷ 实际花费（同分花费低的先，再按候选顺序） */
-	void DecideResearch(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
-	{
-		for (int32 Tree = 0; Tree < Obs.Research.Num(); ++Tree)
-		{
-			if (!Obs.Research[Tree].IsNone()) { continue; }   // 正在研究的不换
-			const FXWCommand* Best = nullptr;
-			float BestScore = -1.0f, BestCost = 0.0f;
-			FString BestWhy;
-			for (const FXWCommand& C : Obs.Actions)
-			{
-				if (C.Verb != ECommandVerb::SetResearch) { continue; }
-				const FProgressNode* Node = World.GetTrees().FindNode(C.Id);
-				if (!Node || (int32)Node->Tree != Tree) { continue; }
-				float Value = 0.0f;
-				FString Why;
-				// 解锁标签展开成带这个标签的区域、建筑、改良，各按自己的种类估分；别的神的特色、别的途径的构筑神迹本国用不上，不算（L2a）
-				auto ForThisCiv = [&World, &Obs, &Civ](const FProgressUnlock& U)
-				{
-					switch (U.Type)
-					{
-					case EUnlockType::Building:    return XWGodSpecials::IsBuildingAvailable(World, Obs.Civ, U.Id);
-					case EUnlockType::Improvement: return XWImprovements::IsAvailableTo(U.Id, Civ.Pathway);
-					case EUnlockType::Wonder:      { const FWonderDef* W = XWWonder::Find(U.Id); return W && W->Pathway == Civ.Pathway; }
-					default:                       return true;
-					}
-				};
-				TArray<FProgressUnlock> Unlocks;
-				for (const FProgressUnlock& U : Node->Unlocks)
-				{
-					if (U.Type != EUnlockType::Tag) { if (ForThisCiv(U)) { Unlocks.Add(U); } continue; }
-					TArray<FProgressUnlock> Tagged;
-					XWProgress::GetTaggedContent(U.Id, Tagged);
-					for (const FProgressUnlock& T : Tagged) { if (ForThisCiv(T)) { Unlocks.Add(T); } }
-				}
-				for (const FProgressUnlock& U : Unlocks)
-				{
-					const float W = XWAIRules::GetWeight(TEXT("ResearchUnlock"), FName(GetUnlockTypeId(U.Type)), 0.0f, &Civ)
-						+ XWAIRules::GetWeight(TEXT("ResearchBonus"), U.Id, 0.0f, &Civ);
-					Value += W;
-					if (W > 0.0f) { Why += FString::Printf(TEXT(" %s %s"), GetUnlockTypeName(U.Type), *U.Id.ToString()); }
-				}
-				for (const FModifierEntry& E : Node->Effects)   // 星的效果（L2a-3）：每条按 ResearchEffect 估分，没写的用 Default
-				{
-					const float W = XWAIRules::GetWeight(TEXT("ResearchEffect"), E.Effect, XWAIRules::GetWeight(TEXT("ResearchEffect"), TEXT("Default"), 0.0f, &Civ), &Civ);
-					Value += W;
-					if (W > 0.0f) { Why += FString::Printf(TEXT(" %s"), *E.Effect.ToString()); }
-				}
-				const float Cost = FMath::Max(1.0f, XWStarDraw::GetCost(World, Obs.Civ, *Node));
-				const float Score = Value / Cost;
-				if (!Best || Score > BestScore || (Score == BestScore && Cost < BestCost))
-				{
-					Best = &C;
-					BestScore = Score;
-					BestCost = Cost;
-					BestWhy = Why;
-				}
-			}
-			if (Best)
-			{
-				Order(Out, *Best, XWText::Fmt(TEXT("Rule.Why.Research"), TEXT("Unlocks"), FText::FromString(BestWhy.IsEmpty() ? XWText::Str(TEXT("Rule.Why.NothingUnlocked")) : BestWhy), TEXT("Cost"), XWText::Num(BestCost)));
-			}
-		}
-	}
 
 	/**
 	 * 外交第一版（用户 2026-10-04 定）：不宣战、不戒备；交战中厌战过线就提议和；
@@ -743,7 +681,7 @@ namespace
 		Out.Add(C);
 	}
 
-	/** 王树的叶子：研究、外交、信条是原来那一段原样调用，保持方针什么都不做（g5d）；「做成」= 这一步多出了要下的令 */
+	/** 王树的叶子：外交、信条是原来那一段原样调用；方针、研究 L8c4 起走效用选择节点（`XWAIDecisions`）；「做成」= 这一步多出了要下的令 */
 	struct FKingLeaves
 	{
 		FKingLeaves()
@@ -758,10 +696,8 @@ namespace
 					return X.Out.Num() > Before;
 				}, Note);
 			};
-			Add(TEXT("Research"), [](FKingTreeContext& X) { DecideResearch(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.King.Research"));
 			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("AITree.King.Diplomacy"));
 			Add(TEXT("Methods"), [](FKingTreeContext& X) { DecideMethods(X.Obs, X.Out); }, TEXT("AITree.King.Methods"));
-			Add(TEXT("KeepDirections"), [](FKingTreeContext&) {}, TEXT("AITree.King.KeepDirections"));
 			Add(TEXT("Sacrifice"), [](FKingTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Sacrifice"));
 			Add(TEXT("Gift"), [](FKingTreeContext& X) { DecideGift(X.World, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Gift"));
 		}
@@ -781,6 +717,20 @@ namespace
 		}
 	};
 	FKingDecisions GKingDecisions;
+
+	/** 王树的效用选择节点（第一版落地 L8c4）：方针、研究按游戏设计总纲重做，在 `XWAIDecisions` */
+	struct FKingUtility
+	{
+		FKingUtility()
+		{
+			XWAITree::RegisterUtilityHandler(EAITreeKind::King, [](void* C, const FString& Decision)
+			{
+				FKingTreeContext& X = *static_cast<FKingTreeContext*>(C);
+				return XWAIDecisions::RunKing(X.World, X.Obs, X.Civ, Decision, X.Out);
+			});
+		}
+	};
+	FKingUtility GKingUtility;
 }
 
 void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip)

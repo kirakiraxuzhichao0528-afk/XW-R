@@ -342,9 +342,9 @@ namespace
 		return Pool.Num() > 0 ? Pool.Last() : INDEX_NONE;
 	}
 
-	FRandomStream StreamFor(const FXWWorld& World, FPersonHandle Actor, FName Decision)
+	FRandomStream StreamFor(const FXWWorld& World, FPersonHandle Actor, FName Decision, uint32 SubKey = 0)
 	{
-		return FRandomStream(XWRandom::Seed(World.GetWorldSeed(), (uint32)World.GetCurrentTurn(), (uint32)Actor.Index, GetTypeHash(Decision.ToString())));
+		return FRandomStream(XWRandom::Seed(World.GetWorldSeed(), (uint32)World.GetCurrentTurn(), (uint32)Actor.Index, HashCombine(GetTypeHash(Decision.ToString()), SubKey)));
 	}
 
 	FAIRecordEntry ToEntry(const FAIScored& S)
@@ -444,10 +444,20 @@ bool PickDry(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScor
 	return true;
 }
 
-bool Pick(FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord)
+bool Pick(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord)
+{
+	return PickAmong(World, Actor, Decision, [](const FAICandidate&) { return true; }, 0, Out, bRecord);
+}
+
+bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord)
 {
 	TArray<FAIScored> All;
-	const bool bOk = PickDry(World, Actor, Decision, Out, All);
+	ScoreAll(World, Actor, Decision, All);
+	All.RemoveAll([&Filter](const FAIScored& S) { return !Filter(S.Candidate); });
+	FRandomStream Stream = StreamFor(World, Actor, Decision, SubKey);
+	const int32 PickedIndex = DualUtility(All, Stream);
+	const bool bOk = PickedIndex != INDEX_NONE;
+	if (bOk) { Out = All[PickedIndex]; }
 	const FPerson* P = World.GetEntities().FindPerson(Actor);
 	XWDiag::Count(TEXT("AIDecision"), FName(*(Decision.ToString() + TEXT(".") + (bOk ? Out.Candidate.Option.ToString() : FString(TEXT("None"))))),
 		P && P->Civilization.IsSet() ? P->Civilization.Index : INDEX_NONE);   // 长跑 [XW.AI]
@@ -462,7 +472,7 @@ bool Pick(FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, 
 		if (bOk && R.Chosen == INDEX_NONE && S.Candidate.Option == Out.Candidate.Option && S.Candidate.Target == Out.Candidate.Target && S.Candidate.Id == Out.Candidate.Id) { R.Chosen = R.Top.Num() - 1; }
 	}
 	if (bOk && R.Chosen == INDEX_NONE) { R.Top.Add(ToEntry(Out)); R.Chosen = R.Top.Num() - 1; }   // 抽到的不在前 3：也记上
-	TArray<FAIRecord>& List = World.AIRecords.ByPerson.FindOrAdd(Actor);
+	TArray<FAIRecord>& List = World.AIRecords.ByPerson.FindOrAdd(Actor);   // 记录是日志，常量世界里也写（`mutable`）
 	List.Add(MoveTemp(R));
 	const int32 Keep = FMath::Max(1, FMath::RoundToInt(Threshold(TEXT("AIRecordsPerPerson"))));
 	if (List.Num() > Keep) { List.RemoveAt(0, List.Num() - Keep); }

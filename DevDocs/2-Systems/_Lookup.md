@@ -165,6 +165,7 @@
 | `XWCore:Turn/TurnTypes` | [BASE.Turn](WORLD/回合.md) |
 | `XWCore:Vision/CivilizationKnowledge` | [BASE.Vision](NATIONS/视野与认知.md) |
 | `XWCore:Vision/VisionTypes` | [BASE.Vision](NATIONS/视野与认知.md) |
+| `XWCore:World/AIDecisions` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/AIRules` | [BASE.Weights](COURT/权重与方针表.md) |
 | `XWCore:World/AITactics` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/AIUtility` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
@@ -310,6 +311,7 @@
 | `Data/AI/Considerations.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Coverage.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Decisions.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
+| `Data/AI/DirectionFlavors.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Dispatch.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/DoctrineLeans.csv` | [YOG.Religion](GODS/宗教体制.md) |
 | `Data/AI/Gods.csv` | [DRIVE.LLM](DRIVE/大模型.md) |

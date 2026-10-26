@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "World/Commands.h"
 #include "World/Network.h"
 
 class FXWWorld;
@@ -92,6 +93,8 @@ struct FAICandidate
 	TMap<FName, float> Inputs;
 	/** 记录里显示的一句（可以空） */
 	FString Label;
+	/** 挑中以后要下的令（由生成这个候选的系统填；不下令的决策点可以空） */
+	TArray<FXWCommand> Commands;
 };
 
 /** 打完分的候选 */
@@ -129,10 +132,14 @@ struct FAIRecord
 	friend FArchive& operator<<(FArchive& Ar, FAIRecord& R);
 };
 
-/** 世界一段：每人最近几次的决策记录（进存档，用户定 3 丙） */
+/** 世界一段：每人最近几次的决策记录（进存档，用户定 3 丙）；个人目标的记账（L8c4） */
 struct FWorldAIRecords
 {
 	TMap<FPersonHandle, TArray<FAIRecord>> ByPerson;
+	/** 个人目标是哪一回合定的（至少保持 `GoalMinYears`） */
+	TMap<FPersonHandle, int32> GoalTurn;
+	/** 出了大事、下一次规则兜底当场重想个人目标的人（结仇、丧偶、被注视、恋爱） */
+	TSet<FPersonHandle> GoalDirty;
 };
 
 /** 登记方给候选：这位（人；王、城主也是人）在这个决策点、这种做法下有哪些候选 */
@@ -172,7 +179,9 @@ namespace XWAIUtility
 	 * 双效用挑一个，并记进这个人的决策记录（`bRecord`）。没有可挑的返回 false。
 	 * 随机按（世界种子、回合、人、决策点）开子流，不碰世界的随机流
 	 */
-	XWCORE_API bool Pick(FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord = true);
+	XWCORE_API bool Pick(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord = true);
+	/** 同上，只在过了 `Filter` 的候选里挑；`SubKey` 进子流的种子（同一个决策点一回合要挑几次时用，比如每片星河一次） */
+	XWCORE_API bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord = true);
 	/** 同上，不改世界（开发命令试挑用） */
 	XWCORE_API bool PickDry(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, TArray<FAIScored>& OutCandidates);
 

@@ -1,5 +1,5 @@
 {
- "Name": "c-2 王的规则（c2）：打开规则兜底，过一回合——甲王给空着的树选研究（知识选采矿：解锁两种改良一条能力、花费低；社会这一手只有炉边之誓（第一版落地 L3 收尾：派代表团要点亮商旅之路，它的前置部族之法已经亮了，社会那一手换成下一层的星）；甲探在乙城旁边、和平、国库 45，派代表团（派完还剩 35，不低于 30）；丙不是甲宣的仗、丙提议和，甲同意；不宣战、不戒备",
+ "Name": "c-2 王的规则（c2）：打开规则兜底，过一回合——甲王给空着的树选研究（知识那一手按分双效用抽签（第一版落地 L8c4：不再一定是分最高的采矿，只验选了研究；社会那一手只有一颗，照样验到）；社会这一手只有炉边之誓（第一版落地 L3 收尾：派代表团要点亮商旅之路，它的前置部族之法已经亮了，社会那一手换成下一层的星）；甲探在乙城旁边、和平、国库 45，派代表团（派完还剩 35，不低于 30）；丙不是甲宣的仗、丙提议和，甲同意；不宣战、不戒备",
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TradeRoad", "Star.BorderStone" ] } ],
  "Systems": ["DRIVE.RuleAI", "LAND.Diplomacy"],
  "Civs": 3,
@@ -27,7 +27,7 @@
 
   { "Do": "Offer", "Civ": 0, "Stars": [ "Star.Stonebreaker", "Star.FirstFurrow", "Star.BeastTamer", "Star.HearthOath" ] },
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stonebreaker", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.HearthOath", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "SendDelegation", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "AcceptPeace", "Source": "Rule", "Ok": true },

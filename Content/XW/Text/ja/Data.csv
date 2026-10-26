@@ -778,6 +778,13 @@ RelationReason.Whisper,外なる神の囁き
 RelationReason.Dev,開発コマンド
 RelationKinds.Gaze.Name,注視度
 RelationKinds.Gazed.Name,注視された
+RelationKinds.AimLove.Name,目標：求愛
+RelationKinds.AimRevenge.Name,目標：復讐
+RelationKinds.AimRise.Name,目標：出世
+RelationKinds.AimWealth.Name,目標：蓄財
+RelationKinds.AimFamily.Name,目標：家族を守る
+RelationKinds.AimFaith.Name,目標：信仰
+RelationKinds.AimKnowledge.Name,目標：探求
 RelationKinds.Desire.Name,好むもの
 RelationKinds.Ordained.Name,叙任
 RelationKinds.Controls.Name,支配

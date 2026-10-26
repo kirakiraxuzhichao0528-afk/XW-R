@@ -28,8 +28,6 @@ AITree.Governor.TradeRoute,开商路（c3、H-159）
 AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
 AITree.King.Methods,按方略表的 AIWeight 选方略与圣训（5c，取代信条）
 AITree.King.Diplomacy,议和、代表团、答复交易（c2）
-AITree.King.KeepDirections,规则兜底不定方针，什么都不做（g5d：方针只由大模型定）
-AITree.King.Research,选研究：解锁 ÷ 花费（c2）
 AITree.King.Sacrifice,手上的主线神谕要献上时，献倒下的敌人、怪物或首都库里的东西（第一版落地 L5b）
 AITree.King.Gift,每年给对王忠诚最低（低于 40）的城主或有职位的人送一件礼（补完 C3b-1）
 AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
@@ -451,6 +449,8 @@ Rule.Why.RescueGo,"去 [{Col}, {Row}] 救倒下的「{Name}」"
 Rule.Why.RescueHere,救起倒下的本国人，送回城
 Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"
 Rule.Why.Research,解锁{Unlocks}；花费 {Cost}
+Rule.Why.Direction,立方针：{Direction}
+Rule.Why.StarDirection,星位图定志向：{Constellation}
 Rule.Why.Retreat,撤
 Rule.Why.RetreatOutOfReach,交战中打不着，撤
 Rule.Why.RouteDomestic,国内路线

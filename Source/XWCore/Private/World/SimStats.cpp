@@ -10,6 +10,7 @@
 #include "World/Commands.h"
 #include "World/Holdings.h"
 #include "World/Items.h"
+#include "World/AIDecisions.h"
 #include "World/ItemTypes.h"
 #include "World/Sequence.h"
 #include "World/RegimeTypes.h"
@@ -158,6 +159,17 @@ namespace
 			if (Def && Def->Category == XWItems::GetAppeasementCategory()) { ++Tiers[FMath::Clamp((int32)It.Tier, 0, 7)]; }
 		});
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements by tier 0..5: %d %d %d %d %d %d"), Turn, Tiers[0], Tiers[1], Tiers[2], Tiers[3], Tiers[4], Tiers[5]);
+		// 个人目标的分布（L8c4）：有国籍的成年人各定了哪种
+		TMap<FName, int32> Goals;
+		World.GetEntities().ForEachPerson([&World, &Goals](FPersonHandle H, const FPerson& P)
+		{
+			if (P.IsMonster() || !P.Civilization.IsSet()) { return; }
+			++Goals.FindOrAdd(XWAIDecisions::GetGoal(World, H));
+		});
+		Goals.KeySort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+		FString GoalText;
+		for (const TPair<FName, int32>& G : Goals) { GoalText += FString::Printf(TEXT("%s%s %d"), GoalText.IsEmpty() ? TEXT("") : TEXT(", "), G.Key.IsNone() ? TEXT("none") : *G.Key.ToString(), G.Value); }
+		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d personal goals: %s"), Turn, *GoalText);
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
 			Turn, Alive, Stateless, Monsters, World.MonsterNests.Num(), World.Network.Books.Num(), Ties, GetEraId(World.Era.Current));
 	}

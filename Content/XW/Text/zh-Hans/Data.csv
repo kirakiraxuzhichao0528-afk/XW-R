@@ -830,6 +830,13 @@ RelationReason.Whisper,外神低语
 RelationReason.Dev,开发命令
 RelationKinds.Gaze.Name,注视度
 RelationKinds.Gazed.Name,被注视
+RelationKinds.AimLove.Name,个人目标：求爱
+RelationKinds.AimRevenge.Name,个人目标：复仇
+RelationKinds.AimRise.Name,个人目标：往上爬
+RelationKinds.AimWealth.Name,个人目标：敛财
+RelationKinds.AimFamily.Name,个人目标：护家
+RelationKinds.AimFaith.Name,个人目标：敬神
+RelationKinds.AimKnowledge.Name,个人目标：求知
 RelationKinds.Desire.Name,所爱
 RelationKinds.Ordained.Name,受封
 RelationKinds.Controls.Name,控制

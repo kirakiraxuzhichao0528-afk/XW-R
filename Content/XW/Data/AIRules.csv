@@ -105,6 +105,9 @@ Threshold,TendencyFactorSpan,0.25,决策框架：倾向换成乘数的幅度：1
 Threshold,GripMoodLine,60,决策框架：心境绝望 / 恐惧 / 愤怒任一到这么多，劣势功能失控（劣势功能分加 GripBoost 再算倾向）
 Threshold,GripBoost,30,决策框架：劣势功能失控时劣势功能分加多少（不超过 100）
 Threshold,AIRecordsPerPerson,5,决策框架：每人留最近几次决策记录（进存档，用户定 3 丙；XW.AI.Why 看）
+Threshold,DirectionMinYears,3,王立方针（L8c4，用户定志向甲）：立了至少几年才重想（王换人当场重想）
+Threshold,DirectionRivalCut,0.33,王立方针：认识的国里有人立了同一条、那一项产出又比我高，每有一国分 × (1 − 它)（文明 5 大战略的错开）
+Threshold,GoalMinYears,2,个人目标（L8c4，用户定 5 甲）：定了至少几年才重想（结仇、丧偶、被注视、恋爱当场重想）
 RegimeLean,Polity.Elders.Intelligence,1,王挑政体：长老议事制偏信仰与众议（智力、外倾情感 Fe）
 RegimeLean,Polity.Elders.Fe,1,同上
 RegimeLean,Polity.Abdication.Strength,1,王挑政体：禅让制偏军事与强王（力量、外倾思考 Te）

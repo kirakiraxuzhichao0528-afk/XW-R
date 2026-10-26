@@ -63,7 +63,7 @@
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) | 读写 | 读写 |  | 读·旧 | 读写 | 读 | 读写·旧 | 读 |  |  |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 读写 | 读写 | 读 | 读写 | 读写·旧 | 读 | 读 | 读·例外 |
 | [DRIVE.Replay](DRIVE/重放.md) |  | 旧 |  |  |  |  |  |  |  |  |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 | 旧 |  | 读写·旧 | 读 | 读 | 读 | 读 | 读 | 读·旧 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 | 旧 |  | 读写·旧 | 读 | 读 | 读⚠️读写 | 读 | 读 | 读·旧 |
 | [LAND.Adjacency](ECON/区域相邻加成.md) |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.City](ECON/城市.md) |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.CityGrowth](ECON/城市成长与领土.md) |  |  | 读 |  |  | 读写 |  |  |  | 旧 |

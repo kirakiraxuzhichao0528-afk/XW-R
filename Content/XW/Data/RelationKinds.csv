@@ -1,5 +1,5 @@
 ﻿# 关系网络的种类（重做落地 1a，2026-10-17 用户定）。一种一行；名字在文字表 Data.csv，键 RelationKinds.<Id>.Name
-# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）/ Kin 血缘、Marriage 婚姻（人对人的标签，第 2 步 2a）/ Organization 组织关系（人对组织的标签，2d）/ Divine 神对人、Interest 兴趣（3c-2a）
+# Module：Emotion 情感（人对人，数值）/ Bond 身份（人对人，标签）/ Stance 立场（对文明、人、神，数值）/ Mood 心境（对象是自己）/ Nation 国际关系（文明对文明，重做落地 1g）/ Kin 血缘、Marriage 婚姻（人对人的标签，第 2 步 2a）/ Organization 组织关系（人对组织的标签，2d）/ Divine 神对人、Interest 兴趣（3c-2a） / Aim 个人目标（人 → 对象 / 自己 / 神，身份、排他；第一版落地 L8c4：求爱、复仇、往上爬、敛财、护家、敬神、求知，规则兜底每年想）
 # Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self / Organization / Interest / City（Asset 组织的资产：组织对城的标签，骨架-领地 5-0；组织对文明的「隶属」，体制的组织属于哪国，5b）；Office 职守：人对城 / 文明的标签，一个对象只有一位（城主、君主，5a）；Subject：主体（Person / Civilization / God；3c-2a 起写进数据）
 # Exclusive：同一时间只能对一个对象有；Symmetric：写一边两边都有（只给人对人的身份）；KeepOnDeath：对象死后保留（第一版全部保留，「记住所有」）
 # DecayPerYear：每年往 0 回落百分之几（1b 淡忘；空 = 不回落）
@@ -149,3 +149,10 @@ BloodOf,Stance,Origin,Yes,Civilization,,,Yes,,,Person
 # 俘获（第一版落地 L7b，Q-047）：囚（人 → 关他的城，一个人只关一处；不算市民、不进人口）；逃犯（被献上的本国人逃了：人 → 本国，出了国境就脱籍）
 Captive,Stance,Custody,Yes,City,Yes,,,,,Person
 Fugitive,Stance,Custody,Yes,Civilization,Yes,,,,,Person
+AimLove,Aim,Aim,Yes,Person,Yes,,Yes,,,Person
+AimRevenge,Aim,Aim,Yes,Person,Yes,,Yes,,,Person
+AimRise,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
+AimWealth,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
+AimFamily,Aim,Aim,Yes,Self,Yes,,Yes,,,Person
+AimFaith,Aim,Aim,Yes,God,Yes,,Yes,,,Person
+AimKnowledge,Aim,Aim,Yes,Self,Yes,,Yes,,,Person

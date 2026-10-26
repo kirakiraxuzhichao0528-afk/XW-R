@@ -15,7 +15,7 @@
 
 namespace
 {
-	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization"), TEXT("Divine"), TEXT("Interest"), TEXT("Asset"), TEXT("Office") };
+	const TCHAR* NetModuleIds[(int32)ERelationModule::Num] = { TEXT("Emotion"), TEXT("Bond"), TEXT("Stance"), TEXT("Mood"), TEXT("Nation"), TEXT("Kin"), TEXT("Marriage"), TEXT("Organization"), TEXT("Divine"), TEXT("Interest"), TEXT("Asset"), TEXT("Office"), TEXT("Aim") };
 	const TCHAR* NetNodeKindIds[(int32)ENetNodeKind::Num] = { TEXT("None"), TEXT("Person"), TEXT("Civilization"), TEXT("God"), TEXT("Self"), TEXT("Organization"), TEXT("Interest"), TEXT("City") };
 
 	TArray<FRelationKindDef>& NetKinds() { static TArray<FRelationKindDef> T; return T; }
@@ -101,7 +101,7 @@ namespace
 			if (Def.Target == ENetNodeKind::None) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" must not be None")); continue; }
 			if (Def.Module == ERelationModule::Bond && (!Def.bLabel || !bPersonTarget)) { OutErrors.Add(T.Where(Row) + TEXT(" Bond kinds are labels toward a Person")); continue; }
 			// 身份只给人对人（Bond）；例外是立场里对文明的身份「国民」（重做落地 1e-2c-2）
-			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && Def.Module != ERelationModule::Asset && Def.Module != ERelationModule::Office && !(Def.Module == ERelationModule::Stance && (Def.Target == ENetNodeKind::Civilization || Def.Target == ENetNodeKind::God || Def.Target == ENetNodeKind::City))) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
+			if (Def.bLabel && Def.Module != ERelationModule::Bond && Def.Module != ERelationModule::Nation && Def.Module != ERelationModule::Kin && Def.Module != ERelationModule::Marriage && Def.Module != ERelationModule::Organization && Def.Module != ERelationModule::Divine && Def.Module != ERelationModule::Asset && Def.Module != ERelationModule::Office && Def.Module != ERelationModule::Aim && !(Def.Module == ERelationModule::Stance && (Def.Target == ENetNodeKind::Civilization || Def.Target == ENetNodeKind::God || Def.Target == ENetNodeKind::City))) { OutErrors.Add(T.Where(Row, TEXT("Label")) + TEXT(" only Bond, Kin, Marriage, Nation kinds (and Stance kinds toward a Civilization) are labels")); continue; }
 			// 组织关系（2d）：人对组织的标签
 			if (Def.Module == ERelationModule::Organization && (!Def.bLabel || Def.Target != ENetNodeKind::Organization)) { OutErrors.Add(T.Where(Row) + TEXT(" Organization kinds are labels toward an Organization")); continue; }
 			// 血缘、婚姻（2a）：人对人的标签
@@ -119,7 +119,8 @@ namespace
 			// 神对人（3c-2a）：对象是人；兴趣：对象是兴趣、是数值
 			if (Def.Module == ERelationModule::Divine && !bPersonTarget && Def.Target != ENetNodeKind::Civilization) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Divine kinds target a Person or a Civilization")); continue; }   // 神对国：神的不满（L1d）
 			if (Def.Module == ERelationModule::Interest && (Def.bLabel || Def.Target != ENetNodeKind::Interest)) { OutErrors.Add(T.Where(Row) + TEXT(" Interest kinds are numbers toward an Interest")); continue; }
-			if ((Def.Module == ERelationModule::Mood) != (Def.Target == ENetNodeKind::Self)) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Mood kinds (and only they) target Self")); continue; }
+			if (Def.Module == ERelationModule::Mood && Def.Target != ENetNodeKind::Self) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" Mood kinds target Self")); continue; }
+			if (Def.Target == ENetNodeKind::Self && Def.Module != ERelationModule::Mood && Def.Module != ERelationModule::Aim) { OutErrors.Add(T.Where(Row, TEXT("Target")) + TEXT(" only Mood and Aim kinds target Self")); continue; }   // 个人目标里对着自己的（往上爬、敛财……，L8c4）
 			if (Def.bSymmetric && !(Def.bLabel && (bPersonTarget || Def.Module == ERelationModule::Nation))) { OutErrors.Add(T.Where(Row, TEXT("Symmetric")) + TEXT(" only labels between people or between civilizations can be symmetric")); continue; }   // 国与国：同盟（L1d）
 
 			Def.Name = XWData::Text(TEXT("RelationKinds"), Id, TEXT("Name"), &OutErrors);

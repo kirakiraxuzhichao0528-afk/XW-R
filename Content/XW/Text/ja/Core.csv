@@ -29,8 +29,6 @@ AITree.Governor.TradeRoute,交易路を開く（c3、H-159）
 AITree.Governor.UnrestOrders,信仰の動揺の際に皆殺し / 移住（c3）
 AITree.King.Methods,方略表の AIWeight で方略と聖訓を選ぶ（5c、信条に代わる）
 AITree.King.Diplomacy,和平、使節団、取引への返答（c2）
-AITree.King.KeepDirections,ルールでの代行では方針を定めず、何もしない（g5d：方針はモデルだけが定める）
-AITree.King.Research,研究を選ぶ：解放 ÷ 費用（c2）
 AITree.King.Sacrifice,手元の本線の神託が献上を求めるとき、倒れた敵や怪物、首都の蔵の品を捧げる（第一版 L5b）
 AITree.King.Gift,毎年、王への忠誠が最も低い（40 未満）城主か役職者に贈り物をひとつ贈る（補完 C3b-1）
 AITree.Person.CaptureCity,交戦国の守りが空になった都市に隣接していれば入城して占領する（f5）
@@ -440,6 +438,8 @@ Rule.Why.RescueGo,"[{Col}, {Row}] で倒れた「{Name}」を救いに行く"
 Rule.Why.RescueHere,倒れた自国の人を救い起こし、都市へ送り返す
 Rule.Why.RescueWalk,"[{Col}, {Row}] へ救助に行く"
 Rule.Why.Research,{Unlocks}を解放、費用 {Cost}
+Rule.Why.Direction,方針を定める：{Direction}
+Rule.Why.StarDirection,星図の志向を定める：{Constellation}
 Rule.Why.Retreat,退く
 Rule.Why.RetreatOutOfReach,交戦中で届かないので退く
 Rule.Why.RouteDomestic,国内の交易路
