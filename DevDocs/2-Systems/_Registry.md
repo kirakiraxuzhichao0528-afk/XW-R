@@ -96,7 +96,7 @@
 | [YOG.Faith](GODS/信仰与传教.md) | 信仰与传教 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 在跑 |
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 保留 | 部分 |
 | [YOG.Gods](GODS/神.md) | 神 | L1 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry |  | 保留 | 在跑 |
-| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>OracleGods.csv<br>RewardPools.csv<br>Params.csv#Oracle | 保留 | 在跑 |
+| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>OracleGods.csv<br>RewardPools.csv<br>Params.csv#Oracle | 重做 | 在跑 |
 | [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 保留 | 在跑 |
 | [YOG.Reason](GODS/理性池.md) | 理性池 | L2 |  | XWCore: World/ReasonPool |  | 保留 | 在跑 |
 | [YOG.Religion](GODS/宗教体制.md) | 教会 | L3 |  | XWCore: World/Church | Doctrines.csv<br>DoctrineAffinity.csv<br>AI/DoctrineLeans.csv<br>Params.csv#Church | 保留 | 部分 |
