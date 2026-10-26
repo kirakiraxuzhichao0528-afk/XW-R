@@ -2,7 +2,7 @@
 # Category：计数的类别——WorldEvent（世界事件的种类）、带 Id 的世界事件按种类名（EdictIssued、ErrandStarted、PolicyEnacted、ProjectDelivered、SchemeEnded……）、Command（成功的指令）、Chronicle（编年史）、RelationEvent（关系事件表的行）、Disaster、OracleAccepted、OracleFulfilled、RegimeAdopted、PromotedTo（晋升到哪一阶）
 # Id：* = 整类，清单从 Catalog 来（csv:<文件> 取 Id 栏；enum:WorldEvent / Command / Chronicle / Rank）；写了具体 Id = 单独看这一项
 # Core：Yes = 核心玩法，至少 Min 次（用户定 4 乙；L8c2 前 3 甲：建城 15、结婚 100、国策 15、换王 10、办成神谕 50，宣战、议和、城易主、灭国、晋升、敕令、交易各 3）；次要的至少 1 次；MaxShare：这一项最多占整类的百分之几，超了标 OVER（0 = 不限）
-# Scope：空 = 规则兜底该做到的；Player = 只给玩家（主角）、Model = 只由大模型定、Later = 不在第一版——这三种不算「没发生」，也不进总数（L8c2 前 1 甲）
+# Scope：空 = 规则兜底该做到的；Player = 只给玩家（主角）、Model = 只由大模型定、Later = 不在第一版——这三种不算「没发生」，也不进总数（L8c2 前 1 甲）。2026-10-26 用户定：AI 复用玩家这边的系统（奏章、听令、讨价还价、谋划、敕令……），只有犹格的能力与犹格 / 亚当的神谕只给主角；Player 只标这些，加上只为界面输入设的指令（AI 走自动的那一条，不下这个指令）
 Category,Id,Catalog,Core,Min,MaxShare,Scope,Note
 WorldEvent,*,enum:WorldEvent,No,1,0,,世界事件
 Chronicle,*,enum:Chronicle,No,1,0,,编年史
@@ -30,24 +30,20 @@ Chronicle,PeaceMade,,Yes,3,0,,议和
 Chronicle,CivilizationFell,,Yes,3,0,,灭国
 Chronicle,KingChanged,,Yes,10,0,,换王
 Chronicle,OracleFulfilled,,Yes,50,0,,办成神谕
-Command,ChooseStory,,No,0,0,Player,只有玩家下
-Command,SetInnerVoice,,No,0,0,Player,只有玩家下
-Command,ReadInner,,No,0,0,Player,只有玩家下
-Command,YogPanel,,No,0,0,Player,只有玩家下
-Command,YogPresence,,No,0,0,Player,只有玩家下
-Command,YogFate,,No,0,0,Player,只有玩家下
-Command,Delegate,,No,0,0,Player,只有玩家下
-Command,DelegateRescript,,No,0,0,Player,只有玩家下
-Command,Rescript,,No,0,0,Player,只有玩家下
-Command,AnswerBargain,,No,0,0,Player,只有玩家下
-Command,CityPass,,No,0,0,Player,只有玩家下
-Command,PutOff,,No,0,0,Player,只有玩家下
-Command,SetOverdraft,,No,0,0,Player,只有玩家下
-Command,Standby,,No,0,0,Player,只有玩家下
-Command,GoTo,,No,0,0,Player,只有玩家下
-Command,WorkTile,,No,0,0,Player,只有玩家下
-Command,Starve,,No,0,0,Player,只有玩家下
-Command,Dequeue,,No,0,0,Player,只有玩家下
+Command,ChooseStory,,No,0,0,Player,选剧情（AI 自动选）
+Command,SetInnerVoice,,No,0,0,Player,心声开关（犹格的能力）
+Command,ReadInner,,No,0,0,Player,读心声（犹格的能力）
+Command,YogPanel,,No,0,0,Player,看面板（犹格的能力）
+Command,YogPresence,,No,0,0,Player,亲临（犹格的能力）
+Command,YogFate,,No,0,0,Player,拨动命运（犹格的能力）
+Command,Delegate,,No,0,0,Player,托管（界面输入）
+Command,CityPass,,No,0,0,Player,城空过（界面输入）
+Command,PutOff,,No,0,0,Player,先不管（界面输入）
+Command,Standby,,No,0,0,Player,待命（界面输入）
+Command,GoTo,,No,0,0,Player,前往（界面输入）
+Command,WorkTile,,No,0,0,Player,耕这一格（界面输入）
+Command,Starve,,No,0,0,Player,饿肚子选谁（AI 自动选）
+Command,Dequeue,,No,0,0,Player,撤下队列（界面输入）
 Command,SetDirection,,No,0,0,Model,方针只由大模型定
 PolicyEnacted,Direction.Food,,No,0,0,Model,方针只由大模型定
 PolicyEnacted,Direction.Science,,No,0,0,Model,方针只由大模型定
