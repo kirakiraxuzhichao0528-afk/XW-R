@@ -35,6 +35,7 @@
 #include "World/Items.h"
 #include "World/Kin.h"
 #include "World/Memorials.h"
+#include "World/Authority.h"
 #include "World/Network.h"
 #include "World/Obedience.h"
 #include "World/Offices.h"
@@ -103,6 +104,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		float Power = 1.0f;
 		/** 手上的神谕要哪几种花色（第一版落地 L8c5t；点数够了的不列） */
 		TArray<FOracleSuitWant> SuitWants;
+		/** 以玩家的身份跑（主角托管长跑，L8c5b）：令以主角的名义、来源玩家下，花主角的精力，急事可透支 */
+		bool bAsPlayer = false;
 	};
 
 	FCourt*& Court() { static FCourt* P = nullptr; return P; }
@@ -116,9 +119,11 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	void BuildCourt(const FXWWorld& World, FCivilizationHandle Civ, FCourt& Out)
 	{
+		const bool bAsPlayer = Out.bAsPlayer;
 		Out = FCourt();
+		Out.bAsPlayer = bAsPlayer;
 		Out.Civ = Civ;
-		Out.King = World.GetRulerOf(Civ);
+		Out.King = bAsPlayer ? World.GetProtagonist() : World.GetRulerOf(Civ);
 		Out.Data = World.GetEntities().FindCivilization(Civ);
 		if (!Out.Data || !Out.King.IsSet()) { return; }
 		Out.Gold = XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Gold);
@@ -310,6 +315,12 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		if (Cause == TEXT("RemissionRequest") || Cause == TEXT("ReliefRequest")) { return T(ETendency::Compassion) * (C.Gold >= Threshold(TEXT("EdictRichGold")) * 0.3f ? 1.0f : 0.3f); }
 		if (Cause == TEXT("BuildPlan")) { return 0.5f + 0.5f * T(ETendency::Rationality); }
 		if (Cause == TEXT("Retire")) { return 0.8f; }
+		if (Cause == TEXT("ForeignDeal"))   // 外交来书（只有犹格文明收，L8c5b）：照估价答
+		{
+			FDealOffer Offer;
+			return XWDiplomacy::FindDealOffer(World, M.Proposal.TargetCiv, C.Civ, Offer) && XWDiplomacy::EvaluateDeal(World, C.Civ, M.Proposal.TargetCiv, Offer.Gives, Offer.Wants, Offer.bDemand).bAccept ? 1.0f : 0.0f;
+		}
+		if (Cause == TEXT("ForeignPeace")) { return XWDiplomacy::GetWarWeariness(World, C.Civ) >= Threshold(TEXT("PeaceWarWeariness")) ? 1.0f : 0.3f; }
 		return 0.7f;   // 探索的请示等：照他的
 	}
 
@@ -322,6 +333,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		EMemorialVerdict V = EMemorialVerdict::Num;
 		if (!XWData::FindEnumByName(Option.ToString(), &GetMemorialVerdictId, V) || !XWMemorials::CanRescript(World, C->Civ, M.Id, V)) { return; }
 		if ((V == EMemorialVerdict::Approve) && M.Proposal.IsSet() && !X->bWorks) { return; }   // 准了也办不成
+		const FMemorialCauseDef* Cause = XWMemorials::FindCause(M.Cause);
+		if ((Cause && Cause->bReadOnly) != (V == EMemorialVerdict::Read) && V != EMemorialVerdict::Hold) { return; }   // 只阅的只有「阅」（犹格文明的禀报、表，L8c5b）
 		FAICandidate Cand;
 		Cand.Target = FNetNode::Of(M.Author);
 		Cand.Id = M.Cause;
@@ -331,7 +344,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		FXWCommand Cmd;
 		Cmd.Verb = ECommandVerb::Rescript;
 		Cmd.Issuer = C->King;
-		Cmd.Source = ECommandSource::Rule;
+		Cmd.Source = C->bAsPlayer ? ECommandSource::Player : ECommandSource::Rule;
 		Cmd.Id = Option;
 		Cmd.Slot = M.Id;
 		Cmd.Reason = XWText::Fmt(TEXT("Rule.Why.Rescript"), TEXT("Cause"), FText::FromName(M.Cause), TEXT("Verdict"), FText::FromName(Option));
@@ -362,20 +375,42 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		{
 			const FMemorial* M = XWMemorials::Find(World, Id);
 			if (!M || (M->Status != EMemorialStatus::Pending && M->Status != EMemorialStatus::Held)) { continue; }
+			if (C.bAsPlayer && XWMemorials::GetDelegateFor(World, *M).IsSet()) { continue; }   // 玩家交了代批的那一组：回合结束由代批的人批
+			if (C.bAsPlayer && !M->bInnerRead)   // 不信上奏的人：先读心声（犹格的能力，免费）
+			{
+				const FCourtPerson* A = FindPerson(C, M->Author);
+				if (A && A->Distrust >= Threshold(TEXT("AutoReadInnerDistrust")))
+				{
+					FXWCommand Read;
+					Read.Verb = ECommandVerb::ReadInner;
+					Read.Issuer = C.King;
+					Read.Source = ECommandSource::Player;
+					Read.Slot = Id;
+					XWCommand::Issue(World, Read);
+				}
+			}
 			FXWCommand Proposal;
 			const bool bWorks = !XWMemorials::GetProposal(World, Id, EMemorialVerdict::Approve, Proposal) || XWCommand::Check(World, Proposal).bOk;
 			const EEnergyKind Kind = XWMemorials::GetEnergyKind(World, Id);
-			if (XWAuthority::GetLeftOf(World, C.King, Kind) >= 1)   // 精力够：王自己批
+			const bool bOverdraw = C.bAsPlayer && M->bUrgent && XWAuthority::GetLeftOf(World, C.King, Kind) - 1 >= -XWParams::Get<FAuthorityParams>().OverdraftMax;   // 玩家的急奏：精力不够就透支（用户定 2 乙）
+			if (XWAuthority::GetLeftOf(World, C.King, Kind) >= 1 || bOverdraw)   // 精力够：王自己批
 			{
 				FRescriptCtx X{ M, bWorks };
 				RescriptCtx() = &X;
 				FAIScored Picked;
 				const bool bOk = XWAIUtility::PickAmong(World, C.King, RescriptDecision, [](const FAICandidate&) { return true; }, (uint32)Id, Picked);
 				RescriptCtx() = nullptr;
-				if (bOk && Picked.Candidate.Commands.Num() > 0) { XWCommand::Issue(World, Picked.Candidate.Commands[0]); }
+				if (bOk && Picked.Candidate.Commands.Num() > 0)
+				{
+					const bool bWasAllowed = World.Authority.bAllowOverdraft;
+					if (bOverdraw) { World.Authority.bAllowOverdraft = true; }
+					XWCommand::Issue(World, Picked.Candidate.Commands[0]);
+					World.Authority.bAllowOverdraft = bWasAllowed;
+				}
 				if (bOk) { XWDiag::Count(TEXT("AIRescript"), FName(*(M->Cause.ToString() + TEXT(".") + Picked.Candidate.Option.ToString())), C.Civ.Index); }   // 长跑诊断：事由.朱批
 				continue;
 			}
+			if (C.bAsPlayer) { continue; }   // 玩家：精力不够的留着（代批要先交，见 XWAutopilot）
 			const FPersonHandle Delegate = PickIntimate(World, C);   // 精力不够：交最信任的近臣代批（他照自己的心思批）
 			if (!Delegate.IsSet() || M->Status != EMemorialStatus::Pending) { continue; }
 			const EMemorialVerdict V = XWMemorials::DecideDelegated(World, *M, Delegate, bWorks);
@@ -394,7 +429,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Cmd.Verb = Def.Verb != ECommandVerb::Num ? Def.Verb : ECommandVerb::IssueEdict;
 		if (Def.Verb == ECommandVerb::Num) { Cmd.Id = Def.Id; }
 		Cmd.Issuer = C.King;
-		Cmd.Source = ECommandSource::Rule;
+		Cmd.Source = C.bAsPlayer ? ECommandSource::Player : ECommandSource::Rule;
 		return Cmd;
 	}
 
@@ -633,6 +668,26 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			Cmd.People.Add(P.H);
 			Cmd.Target = Loyal;
 			Add(Out, FNetNode::Of(P.H), Cmd, 1.0f, PersonInputs(P));
+		}
+	}
+
+	/** 点名近臣、监察（只给玩家这边：别国的王每年由职位系统补，L8c5b）：没职位的人里最向着王的 */
+	void FillAppointOffice(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
+	{
+		if (!C.bAsPlayer) { return; }
+		for (const TCHAR* Office : { TEXT("Intimate"), TEXT("Censor") })
+		{
+			const FCourtPerson* Best = nullptr;
+			for (const FCourtPerson& P : C.People)
+			{
+				if (P.Tier != 0 || P.bDefied || XWOffices::CanAppointOffice(World, C.Civ, P.H, Office) != EAppointOfficeResult::Ok) { continue; }
+				if (!Best || P.Grace - P.Hate > Best->Grace - Best->Hate) { Best = &P; }
+			}
+			if (!Best) { continue; }
+			FXWCommand Cmd = EdictCommand(C, Def);
+			Cmd.Target = Best->H;
+			Cmd.Id = Office;
+			Add(Out, FNetNode::Of(Best->H), Cmd, 1.0f, PersonInputs(*Best));
 		}
 	}
 
@@ -987,7 +1042,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{ TEXT("Summon"), &FillSummon }, { TEXT("PermitMarriage"), &FillPairs }, { TEXT("Mediate"), &FillMediate }, { TEXT("ForbidMarriage"), &FillPairs }, { TEXT("Separate"), &FillPairs },
 			{ TEXT("Demote"), &FillDemote }, { TEXT("Execute"), &FillExecute }, { TEXT("Imprison"), &FillImprison }, { TEXT("DockPay"), &FillDockPay },
 			{ TEXT("Recover"), &FillRecover }, { TEXT("GrantSecretMemorial"), &FillSecretMemorial }, { TEXT("ArrangeMarriage"), &FillArrangeMarriage },
-			{ TEXT("Appoint"), &FillAppoint }, { TEXT("Enfeoff"), &FillEnfeoff },
+			{ TEXT("Appoint"), &FillAppoint }, { TEXT("AppointOffice"), &FillAppointOffice }, { TEXT("Enfeoff"), &FillEnfeoff },
 			{ TEXT("Amnesty"), &FillNone }, { TEXT("ChangeEra"), &FillNone }, { TEXT("PrivyGrant"), &FillNone }, { TEXT("EnactPolicy"), &FillEnactPolicy },
 			{ TEXT("Subsidize"), &FillCity }, { TEXT("Remission"), &FillCity }, { TEXT("AdoptPlan"), &FillCity }, { TEXT("Quarantine"), &FillCity }, { TEXT("Reopen"), &FillCity }, { TEXT("Inspect"), &FillCity },
 			{ TEXT("Training"), &FillTraining }, { TEXT("Watch"), &FillWatch },
@@ -1046,13 +1101,15 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	}
 
 	/** 这条令付得起精力吗（别国的王不透支） */
-	bool Affordable(const FXWWorld& World, FPersonHandle King, const FAICandidate& Cand)
+	/** 这条令付得起精力吗（别国的王不透支；玩家的紧急档可以透支到上限，用户定 2 乙） */
+	bool Affordable(const FXWWorld& World, FPersonHandle King, const FAICandidate& Cand, bool bMayOverdraw = false)
 	{
+		const int32 Floor = bMayOverdraw ? -XWParams::Get<FAuthorityParams>().OverdraftMax : 0;
 		for (const FXWCommand& Cmd : Cand.Commands)
 		{
 			EEnergyKind Kind;
 			int32 Amount = 0;
-			if (XWAuthority::GetCost(World, Cmd, Kind, Amount) && XWAuthority::GetLeftOf(World, King, Kind) < Amount) { return false; }
+			if (XWAuthority::GetCost(World, Cmd, Kind, Amount) && XWAuthority::GetLeftOf(World, King, Kind) - Amount < Floor) { return false; }
 		}
 		return true;
 	}
@@ -1070,11 +1127,15 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			FAIScored Picked;
 			const bool bOk = XWAIUtility::PickAmong(World, C.King, EdictDecision, [&](const FAICandidate& Cand)
 			{
-				return Cand.Option == NothingOption || (!Tried.Contains(KeyOf(Cand)) && Affordable(World, C.King, Cand));
+				return Cand.Option == NothingOption || (!Tried.Contains(KeyOf(Cand)) && Affordable(World, C.King, Cand, C.bAsPlayer && Cand.Rank >= 2));
 			}, (uint32)Try, Picked);
 			if (!bOk || Picked.Candidate.Option == NothingOption || Picked.Candidate.Commands.Num() == 0) { break; }
 			Tried.Add(KeyOf(Picked.Candidate));
+			const bool bWasAllowed = World.Authority.bAllowOverdraft;
+			if (C.bAsPlayer && Picked.Rank >= 2) { World.Authority.bAllowOverdraft = true; }   // 玩家的紧急档：精力不够就透支（2 乙）
 			const FCommandResult R = XWAIDecisions::IssueAsKing(World, Picked.Candidate.Commands[0]);
+			World.Authority.bAllowOverdraft = bWasAllowed;
+			if (C.bAsPlayer && R.Code == TEXT("Bargain")) { XWAIDecisions::AnswerBargainsAsPlayer(World); }   // 玩家这边讨价还价进「待答复」：当场答
 			if (!R.bOk) { XWDiag::Count(TEXT("AIEdictFailed"), FName(*(Picked.Candidate.Option.ToString() + TEXT(".") + R.Code)), C.Civ.Index); }   // 长跑诊断：挑中了没下成
 			if (R.bOk)
 			{
@@ -1186,7 +1247,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		{
 			for (const TCHAR* O : ApproachOptions) { FXWAIOptionRegistrar(*ApproachDecision.ToString(), O, &GenerateApproach); }
 			for (const TCHAR* O : { TEXT("Accept"), TEXT("Refuse") }) { FXWAIOptionRegistrar(*BargainDecision.ToString(), O, &GenerateBargain); }
-			for (const TCHAR* O : { TEXT("Approve"), TEXT("Reject"), TEXT("Hold") }) { FXWAIOptionRegistrar(*RescriptDecision.ToString(), O, &GenerateRescript); }
+			for (const TCHAR* O : { TEXT("Approve"), TEXT("Reject"), TEXT("Hold"), TEXT("Read") }) { FXWAIOptionRegistrar(*RescriptDecision.ToString(), O, &GenerateRescript); }
 			FXWAIOptionRegistrar(*OracleDecision.ToString(), TEXT("Choice"), &GenerateOracle);
 			FXWAIOptionRegistrar(*EdictDecision.ToString(), TEXT("Nothing"), &GenerateEdict);
 			for (const TPair<FName, FEdictFill>& P : Fills()) { FXWAIOptionRegistrar(*EdictDecision.ToString(), *P.Key.ToString(), &GenerateEdict); }
@@ -1215,10 +1276,11 @@ FCommandResult IssueAsKing(FXWWorld& World, const FXWCommand& Command)
 	return XWCommand::Issue(World, Again);
 }
 
-void RunCourt(FXWWorld& World, FCivilizationHandle Civ)
+void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 {
-	if (World.IsPlayerControlled(Civ)) { return; }
+	if (World.IsPlayerControlled(Civ) != bAsPlayer) { return; }
 	XWAICourtImpl::FCourt C;
+	C.bAsPlayer = bAsPlayer;
 	XWAICourtImpl::BuildCourt(World, Civ, C);
 	if (!C.King.IsSet() || !C.Data) { return; }
 	XWAICourtImpl::Court() = &C;
@@ -1227,6 +1289,35 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ)
 	XWAICourtImpl::BuildCourt(World, Civ, C);
 	XWAICourtImpl::RunEdicts(World, C);
 	XWAICourtImpl::Court() = nullptr;
+}
+
+int32 PickOracle(const FXWWorld& World, const FOracleSeat& Seat)
+{
+	return XWAICourtImpl::PickOracle(World, Seat);
+}
+
+void AnswerBargainsAsPlayer(FXWWorld& World)
+{
+	const FPersonHandle Hero = World.GetProtagonist();
+	TArray<FPersonHandle> Actors;
+	for (const TPair<FPersonHandle, FPendingBargain>& B : World.PendingBargains) { if (B.Value.Turn == World.GetCurrentTurn()) { Actors.Add(B.Key); } }
+	Actors.Sort();
+	for (FPersonHandle Actor : Actors)
+	{
+		const FPendingBargain* B = World.PendingBargains.Find(Actor);
+		if (!B) { continue; }
+		FXWCommand Original;
+		FString Error;
+		XWCommand::FromJson(World, B->Command, Original, Error);
+		FXWCommand A;
+		A.Verb = ECommandVerb::AnswerBargain;
+		A.Issuer = Hero;
+		A.Source = ECommandSource::Player;
+		A.Target = Actor;
+		A.bFlag = XWObedience::CanPay(World, Actor, B->Terms) && XWObedience::CanStillGive(World, Actor, B->Terms) && XWAICourtImpl::AnswerBargain(World, Hero, Actor, Original, B->Terms);
+		const FCommandResult R = XWCommand::Issue(World, A);
+		XWDiag::Count(TEXT("Autopilot"), FName(*(FString(TEXT("Bargain.")) + (A.bFlag ? TEXT("Accept") : TEXT("Refuse")) + (R.bOk ? TEXT("") : TEXT(".Failed")))), INDEX_NONE);
+	}
 }
 
 } // namespace XWAIDecisions

@@ -1036,6 +1036,12 @@ public:
 	/** 这回合的规则兜底还没跑（`bHoldRuleAI` 时回合开始记上，`RunHeldRules` 清掉；不进存档，有它时不让存档） */
 	bool bRuleAIPending = false;
 
+	/**
+	 * 主角托管长跑（第一版落地 L8c5b，只给开发命令 `XW.Sim.Run` 的 `XW.Sim.Autopilot 1`；不进存档）：
+	 * 犹格文明的人、首都的城主、交战照规则兜底跑（同别国），主角下的令由 `XWAutopilot` 以玩家的身份下
+	 */
+	bool bAutopilot = false;
+
 	/** 碎片剧情引擎开着（玩家介入 A-3g2；不进存档）：场景测试默认关（剧情表是游戏内容，会改场景里的人） */
 	bool bStoryEngine = true;
 

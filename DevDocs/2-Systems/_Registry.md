@@ -111,7 +111,7 @@
 | [DRIVE.Observation](DRIVE/观察层.md) | 观察层 | L5 |  | XWCore: World/Observation |  | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 玩家输入与开发命令 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands |  | 保留 | 在跑 |
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 保留 | 在跑 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions<br>XWCore: World/AICourt<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/DirectionFlavors.csv<br>AI/PolicyFlavors.csv<br>Params.csv#AI | 重做 | 在跑 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions<br>XWCore: World/AICourt<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/DirectionFlavors.csv<br>AI/PolicyFlavors.csv<br>Params.csv#AI | 重做 | 在跑 |
 
 ## WORLD · 底座 · 世界（15）
 

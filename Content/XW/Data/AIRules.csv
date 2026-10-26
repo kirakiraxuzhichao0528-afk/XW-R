@@ -124,6 +124,7 @@ Threshold,RegimeNoNewCityPenalty,3,挑政体（B1，L8c5）：不能新建城的
 Threshold,SubsidyReserve,50,敕令「拨款」（L8c5）：别国的王给城库亏空的分城拨款，国库至少留这么多（原 Revenue.SubsidyReserve、Disaster.ReliefReserve）
 Threshold,OracleSuitBoost,1.5,敕令（L8c5t，用户定：不进志向档）：手上的神谕认这道敕令的花色、点数还不够，权 ×
 Threshold,OracleTargetBoost,1.5,敕令：对象也对得上神谕的目标（某国、某城、某人），权再 ×
+Threshold,AutoReadInnerDistrust,60,主角托管长跑（L8c5b）：主角不信上奏的人到这么多（(50 − 信任) × 2），批之前先读心声
 RegimeLean,Polity.Elders.Intelligence,1,王挑政体：长老议事制偏信仰与众议（智力、外倾情感 Fe）
 RegimeLean,Polity.Elders.Fe,1,同上
 RegimeLean,Polity.Abdication.Strength,1,王挑政体：禅让制偏军事与强王（力量、外倾思考 Te）

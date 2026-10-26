@@ -11,6 +11,7 @@ struct FCivObservation;
 struct FXWCommand;
 struct FNetNode;
 struct FCommandResult;
+struct FOracleSeat;
 
 /** 外交态度（第一版落地 L8c5，文明 5 式；关系网络 国 → 国 的身份「态度」，一年一定） */
 enum class EAIApproach : uint8 { Neutral = 0, Friendly, Guarded, Hostile, Afraid, Num };
@@ -47,8 +48,12 @@ namespace XWAIDecisions
 	/** 这个人现在的个人目标（模块 Aim 的身份种类，没有返回 NAME_None）；对象写进 `OutTarget` */
 	XWCORE_API FName GetGoal(const FXWWorld& World, FPersonHandle Person, FNetNode* OutTarget = nullptr);
 
-	/** 别国的王这一回合：定外交态度（年头）、批奏章、下敕令（规则兜底每回合跑，玩家的国不跑） */
-	XWCORE_API void RunCourt(FXWWorld& World, FCivilizationHandle Civ);
+	/** 别国的王这一回合：定外交态度（年头）、批奏章、下敕令（规则兜底每回合跑，玩家的国不跑）；bAsPlayer = 主角托管长跑里替主角跑（来源玩家，L8c5b） */
+	XWCORE_API void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer = false);
+	/** 主角托管长跑（L8c5b）：这回合玩家这边开出的讨价还价条件（待答复的）照 `King.Bargain` 答 */
+	XWCORE_API void AnswerBargainsAsPlayer(FXWWorld& World);
+	/** 神谕三选一照 `King.Oracle` 挑哪一条（Choices 的下标） */
+	XWCORE_API int32 PickOracle(const FXWWorld& World, const FOracleSeat& Seat);
 	/** From 对 To 的外交态度（没定过 = 中立） */
 	XWCORE_API EAIApproach GetApproach(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To);
 	/** 王下令：被过审驳了就施压再审，还不过、王又大胆（`EdictForceBoldness`）就强行颁布 */

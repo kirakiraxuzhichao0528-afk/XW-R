@@ -35,6 +35,7 @@
 #include "World/Governor.h"
 #include "World/Diplomacy.h"
 #include "World/Rules.h"
+#include "World/Autopilot.h"
 #include "UI/SXWDiploPanel.h"
 #include "UI/SXWDealTable.h"
 #include "UI/XWLeaderLines.h"
@@ -157,6 +158,9 @@ TAutoConsoleVariable<int32> CVarSimPersonalityProbe(TEXT("XW.Sim.PersonalityProb
 TAutoConsoleVariable<int32> CVarSimNetworkProbe(TEXT("XW.Sim.NetworkProbe"), 0,
 	TEXT("After XW.Sim.Run, print the relation network summary (books, ties, bonds, average values) and the relation books of the first N living people; read-only"));
 
+TAutoConsoleVariable<int32> CVarSimAutopilot(TEXT("XW.Sim.Autopilot"), 0,
+	TEXT("1 = the next XW.Sim.Run founds the Yog civilization like a real start and plays it as the player through the rule AI (protagonist autopilot, L8c5b); not for the regression baseline"));
+
 TAutoConsoleVariable<FString> CVarSimStoryWhy(TEXT("XW.Sim.StoryWhy"), TEXT(""),
 	TEXT("After XW.Sim.Run, print XW.Story.Why for these stories (comma-separated Ids, All = every story) and XW.Story.Check for the first person"));
 
@@ -228,6 +232,7 @@ void RunSimulation(const TArray<FString>& Args)
 	World.InitializeNewGame(Context);
 	World.StartGame();
 	XWSimStats::Begin(World);   // 长跑统计：计时、经济快照、覆盖表、分叉量尺（第一版落地 L8c1）
+	const bool bAutopilot = CVarSimAutopilot.GetValueOnGameThread() != 0 && XWAutopilot::Begin(World);   // 主角托管长跑（第一版落地 L8c5b）：建首都、生亚当之子，之后每回合替玩家走一遍
 
 	// --- ⭐ 跑回合 ---
 	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑平常不真的问大模型；XW.Sim.LLMTurns > 0 时最后几回合真问（g5c）
@@ -266,6 +271,7 @@ void RunSimulation(const TArray<FString>& Args)
 		const int32 Before = World.GetEntities().GetPersonCount();
 		const bool bAsk = ReplayPath.IsEmpty() && Turn >= Turns - LLMTurns;
 		World.bHoldRuleAI = bHoldRules || bAsk || !ReplayPath.IsEmpty();
+		if (bAutopilot) { XWAutopilot::RunTurn(World); }
 		World.AdvanceTurn();
 		if (World.bRuleAIPending && !ReplayPath.IsEmpty())   // 重放：答案从回放日志读，不问大模型
 		{
@@ -664,6 +670,7 @@ void RunSimulation(const TArray<FString>& Args)
 			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Church] %s"), *Line); }
 		}
 		XWSimStats::PrintSummary(World);   // 放在「商路」那行之前：长跑脚本看到那行就收（L8c1）
+		XWAutopilot::Report(World);   // 主角托管长跑（L8c5b）：[XW.Auto] 一段
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Trade routes %d"), World.TradeRoutes.Num());
 
 		// 干跑问一次大模型（g5b）：放在「商路」那行之后，不影响长跑读数

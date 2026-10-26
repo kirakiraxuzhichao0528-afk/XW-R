@@ -303,7 +303,7 @@ namespace XWMorale
 bool IsPlayerDirected(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || !P->Civilization.IsSet() || !World.IsPlayerControlled(P->Civilization)) { return false; }
+	if (!P || !P->Civilization.IsSet() || !World.IsPlayerControlled(P->Civilization) || World.bAutopilot) { return false; }   // 托管长跑（L8c5b）：交战照规则兜底
 	if (P->bProtagonist) { return true; }
 	const FPersonHandle Hero = World.GetProtagonist();
 	const FPerson* H = World.GetEntities().FindPerson(Hero);

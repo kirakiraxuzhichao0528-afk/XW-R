@@ -176,6 +176,7 @@
 | `XWCore:World/AppeasementTypes` | [AGENT.Appeasement](GROWTH/安抚物.md) |
 | `XWCore:World/Assassination` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/Authority` | [COURT.Authority](COURT/王的精力与威望.md) |
+| `XWCore:World/Autopilot` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/BattleEffects` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/BattleState` | [BASE.CombatState](NATIONS/交战状态与数值.md) |
 | `XWCore:World/BattleZones` | [BASE.Combat](NATIONS/战斗.md) |

@@ -152,7 +152,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		for (FCityHandle City : Cities)
 		{
 			if (!World.GetCities().Find(City)) { continue; }   // 前面的指令可能让城没了（摧毁、迁徙易主）
-			if (Skip.Governors.Contains(City) || (bPlayer && World.GetCities().Find(City)->bIsCapital)) { continue; }   // 大模型管了的城主（g2）、主角的城（就是首都，玩家排产；犹格别的城城主排，第一版落地 L4-7）
+			if (Skip.Governors.Contains(City) || (bPlayer && !World.bAutopilot && World.GetCities().Find(City)->bIsCapital)) { continue; }   // 托管长跑（L8c5b）：首都也照城主树排   // 大模型管了的城主（g2）、主角的城（就是首都，玩家排产；犹格别的城城主排，第一版落地 L4-7）
 			Start = FPlatformTime::Seconds();
 			const FCityObservation CityObs = XWObserve::ObserveCity(World, City);
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
@@ -1670,7 +1670,7 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { return; }
-		if (World.IsPlayerControlled(CivHandle)) { return; }   // 犹格派谁去建城由玩家下令（建城的个人指令）
+		if (World.IsPlayerControlled(CivHandle) && !World.bAutopilot) { return; }   // 犹格派谁去建城由玩家下令（建城的个人指令）；托管长跑照别国派（L8c5b，用户定 4 甲）
 		if (XWRegime::ForbidsNewCity(World, CivHandle)) { return; }   // 禅让制只能攻占（5d-1）
 		int32 Settlers = 0;
 		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
@@ -3877,7 +3877,7 @@ namespace
 				}
 			}
 			// 建城
-			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees()) && !World.IsPlayerControlled(CivHandle)   // 犹格建城由玩家下令
+			if (XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees()) && (!World.IsPlayerControlled(CivHandle) || World.bAutopilot)   // 犹格建城由玩家下令（托管长跑照别国，L8c5b）
 				&& !XWRegime::ForbidsNewCity(World, CivHandle) && !CivJobFull(World, *Civ, CivHandle, EPersonJobKind::FoundCity))
 			{
 				for (const FSiteChoice& S : CitySites(World, CivHandle, Origin, Ring, Taken, Elite, K))
@@ -4177,7 +4177,7 @@ namespace
 
 		// 先派工作（出城的人这回合接着按工作行动），再管城里的人：跑派人那棵树（g3b，Content/XW/Data/AI/Dispatch.json）
 		// 玩家操控的犹格文明（A-2）：只派精英（照大模型的答案），其余的人等玩家下令
-		const bool bPlayer = World.IsPlayerControlled(CivHandle);
+		const bool bPlayer = World.IsPlayerControlled(CivHandle) && !World.bAutopilot;   // 托管长跑（L8c5b，用户定 4 甲）：犹格文明的人照别国派、照别国做
 		TSet<FPersonHandle> PlayerElites;
 		if (bPlayer)
 		{
@@ -4190,6 +4190,7 @@ namespace
 			FDispatchTreeContext Dispatch{ World, CivHandle, Stats, &Skip };
 			XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
 			World.RuleReserved.Reset();
+			if (World.bAutopilot) { World.PersonJobs.Remove(World.GetProtagonist()); }   // 托管长跑：主角坐镇首都，不派他出去
 			StaffGarrisons(World, CivHandle, Stats);   // 驻守（1e-2c-2）：城边的本国人进城补足驻军
 		}
 
@@ -4201,6 +4202,7 @@ namespace
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (Skip.People.Contains(H)) { continue; }   // 大模型管了的人（g2）
+			if (World.bAutopilot && P->bProtagonist) { continue; }   // 托管长跑：主角的个人行动不替他做（他的令由 XWAutopilot 下）
 			if (bPlayer && !PlayerElites.Contains(H))   // 玩家操控的普通人（A-2）：托管了的照工作做（A-7d），其余等玩家
 			{
 				if (World.PersonJobs.Contains(H))

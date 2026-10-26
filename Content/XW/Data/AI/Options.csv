@@ -30,6 +30,7 @@ King.Approach,Afraid,0,1,A.Weaker | K.Timid,Year,No,Yes,外交态度：畏惧（
 King.Rescript,Approve,0,1,R.Fit | R.Trust,Turn,No,Yes,朱批：准（提议办不成的不准）
 King.Rescript,Reject,0,0.6,R.Unfit | R.Distrust,Turn,No,Yes,朱批：驳
 King.Rescript,Hold,0,0.15,,Turn,No,Yes,朱批：留中
+King.Rescript,Read,0,1,,Turn,No,Yes,朱批：阅（只阅的禀报、表；只有犹格文明收，主角托管长跑 L8c5b）
 King.Bargain,Accept,0,1,B.Cheap | K.Generous,Event,No,No,讨价还价：答应
 King.Bargain,Refuse,0,0.4,K.Bold,Event,No,No,讨价还价：不答应（按抗旨算）
 King.Oracle,Choice,0,1,O.Progress | O.TierFit,Event,No,Yes,神谕三选一：一条一个候选
@@ -50,6 +51,7 @@ King.Edict,Recover,0,1.5,K.Greedy,Turn,No,Yes,敕令：追缴：巡查查出贪�
 King.Edict,GrantSecretMemorial,0,0.5,E.Loyal | K.Rational,Turn,No,Yes,敕令：特许密折
 King.Edict,ArrangeMarriage,0,0.8,E.NotJealous | K.Warm,Turn,No,Yes,敕令：赐婚：没成婚的官员、近亲配他喜欢的人
 King.Edict,Appoint,0,1,E.Bad | K.Rational,Turn,No,Yes,敕令：任命：把不向着王的官换成最向着王的人
+King.Edict,AppointOffice,0,2,K.Rational,Turn,No,Yes,敕令：点名近臣、监察（只给玩家这边，主角托管长跑 L8c5b；别国的王每年由职位系统补）
 King.Edict,Enfeoff,0,0.6,E.Fond | K.Warm,Turn,No,Yes,敕令：分封：喜欢的近亲
 King.Edict,Amnesty,0,1,E.Unrest | K.Kind,Turn,No,Yes,敕令：大赦
 King.Edict,ChangeEra,0,1,E.LowLegit | K.Ambitious,Turn,No,Yes,敕令：改元
