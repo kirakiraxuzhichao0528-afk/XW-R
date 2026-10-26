@@ -3,6 +3,7 @@
 // 灾害：洪水、旱灾、瘟疫（第一版落地 L7c；规则见 Disasters.h）
 
 #include "World/Disasters.h"
+#include "Core/XWDiag.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -192,6 +193,7 @@ namespace
 		XWChronicle::Note(World, MoveTemp(Entry));
 		RuleRelief(World, City, Relief);
 		UE_LOG(LogTemp, Log, TEXT("[XW] Disaster %s (level %d) struck %s, relief %.1f"), GetDisasterKindId(Kind), Level, C ? *C->Name : TEXT("?"), Relief);
+		XWDiag::Count(TEXT("Disaster"), FName(GetDisasterKindId(Kind)), C ? C->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表（L8c1-4）
 	}
 
 	// --- 效果骨架 -------------------------------------------------------------------

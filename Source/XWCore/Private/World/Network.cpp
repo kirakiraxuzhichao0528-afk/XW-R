@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Network.h"
+#include "Core/XWDiag.h"
 
 #include "Core/XWArchive.h"
 #include "Core/XWData.h"
@@ -185,6 +186,7 @@ namespace
 		{
 			Tie = &Book.Ties.AddDefaulted_GetRef();
 			Tie->Target = Target;
+			World.Network.Inbound.FindOrAdd(Target).Add(Subject);   // 反查（L8c1-1）
 			Tie->FirstTurn = Turn;
 			Tie->LastTurn = Turn;
 		}
@@ -260,6 +262,7 @@ namespace
 				{
 					if (Other.Target != Target && Other.Labels.Remove(Def.Id) > 0)
 					{
+						if (TMap<FNetNode, TArray<FNetNode>>* ByTarget = World.Network.LabelIn.Find(Def.Id)) { if (TArray<FNetNode>* L = ByTarget->Find(Other.Target)) { L->Remove(Subject); } }
 						NetPushSource(World, Subject, Other, NetMakeSource(World, Def.Id, Reason, -1.0f, By));
 					}
 				}
@@ -280,8 +283,12 @@ namespace
 		}
 		FRelationTie& Tie = NetTouchTie(World, Subject, Target);
 		const bool bHad = Tie.Labels.Contains(Def.Id);
-		if (bOn && !bHad) { Tie.Labels.Add(Def.Id); }
-		if (!bOn && bHad) { Tie.Labels.Remove(Def.Id); }
+		if (bOn && !bHad) { Tie.Labels.Add(Def.Id); World.Network.LabelIn.FindOrAdd(Def.Id).FindOrAdd(Target).Add(Subject); }
+		if (!bOn && bHad)
+		{
+			Tie.Labels.Remove(Def.Id);
+			if (TMap<FNetNode, TArray<FNetNode>>* ByTarget = World.Network.LabelIn.Find(Def.Id)) { if (TArray<FNetNode>* L = ByTarget->Find(Target)) { L->Remove(Subject); } }
+		}
 		if (bOn != bHad) { NetPushSource(World, Subject, Tie, NetMakeSource(World, Def.Id, Reason, bOn ? 1.0f : -1.0f, By)); }
 	}
 }
@@ -449,12 +456,24 @@ bool Cares(const FXWWorld& World, FPersonHandle Who, FPersonHandle Other, float 
 
 void FindSubjectsToward(const FXWWorld& World, FNetNode Target, FName Kind, TArray<FNetNode>& Out)
 {
-	// 现扫（第一版人少）；读的地方多起来再加反查索引
+	XW_DIAG_SCOPE("Network::FindSubjectsToward");   // 长跑的分阶段计时（L8c1-3）
+	// 只看反查里对它有关系的主体（第一版落地 L8c1-1，2026-10-26：原来现扫全部关系簿，长跑越跑越慢）
 	Out.Reset();
-	for (const TPair<FNetNode, FRelationBook>& Pair : World.Network.Books)
+	if (const FRelationKindDef* Def = FindKind(Kind); Def && Def->bLabel)   // 身份：直接读身份的反查（L8c1-1 补）
 	{
-		const FRelationTie* Tie = Pair.Value.FindTie(Target);
-		if (Tie && (Tie->HasLabel(Kind) || Tie->Get(Kind) > 0.0f)) { Out.Add(Pair.Key); }
+		const TMap<FNetNode, TArray<FNetNode>>* ByTarget = World.Network.LabelIn.Find(Kind);
+		if (const TArray<FNetNode>* Subjects = ByTarget ? ByTarget->Find(Target) : nullptr) { Out = *Subjects; }
+		Out.Sort();
+		return;
+	}
+	if (const TArray<FNetNode>* Subjects = World.Network.Inbound.Find(Target))
+	{
+		for (const FNetNode& Subject : *Subjects)
+		{
+			const FRelationBook* Book = World.Network.Books.Find(Subject);
+			const FRelationTie* Tie = Book ? Book->FindTie(Target) : nullptr;
+			if (Tie && (Tie->HasLabel(Kind) || Tie->Get(Kind) > 0.0f)) { Out.Add(Subject); }
+		}
 	}
 	Out.Sort();
 }
@@ -524,6 +543,8 @@ FNetNode FindHolder(const FXWWorld& World, FName Kind, FNetNode Target)
 void RebuildHolders(FRelationNetwork& Network)
 {
 	Network.Holders.Reset();
+	Network.Inbound.Reset();
+	Network.LabelIn.Reset();
 	TArray<FNetNode> Subjects;
 	Network.Books.GetKeys(Subjects);
 	Subjects.Sort();   // 确定性
@@ -531,8 +552,10 @@ void RebuildHolders(FRelationNetwork& Network)
 	{
 		for (const FRelationTie& Tie : Network.Books[Subject].Ties)
 		{
+			Network.Inbound.FindOrAdd(Tie.Target).Add(Subject);
 			for (const FName& Label : Tie.Labels)
 			{
+				Network.LabelIn.FindOrAdd(Label).FindOrAdd(Tie.Target).Add(Subject);
 				const FRelationKindDef* Def = FindKind(Label);
 				if (Def && Def->Module == ERelationModule::Office) { Network.Holders.FindOrAdd(Label).Add(Tie.Target, Subject); }
 			}

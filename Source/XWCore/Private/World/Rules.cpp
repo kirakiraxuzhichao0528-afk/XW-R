@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rules.h"
+#include "Core/XWDiag.h"
 #include "World/Governor.h"
 #include "World/Era.h"
 #include "Entity/LifeStage.h"
@@ -140,8 +141,8 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 		if (CivObs.Issuer.IsSet() && !Skip.Kings.Contains(Civ) && !bPlayer)   // 大模型管了的王不再替他下（g2）
 		{
 			TArray<FXWCommand> Orders;
-			DecideKing(World, CivObs, Orders, &Skip);
-			Issue(World, Civ, Orders);
+			XW_TICK(DecideKing(World, CivObs, Orders, &Skip));
+			XW_TICK(Issue(World, Civ, Orders));
 		}
 
 		TArray<FCityHandle> Cities;
@@ -155,19 +156,19 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 			World.RuleObserveSeconds += FPlatformTime::Seconds() - Start;
 			if (!CityObs.Issuer.IsSet()) { continue; }
 			TArray<FXWCommand> Orders;
-			DecideGovernor(World, CityObs, World.GetRandom(EXWRandom::Rules), Orders, &Skip);
-			Issue(World, Civ, Orders);
+			XW_TICK(DecideGovernor(World, CityObs, World.GetRandom(EXWRandom::Rules), Orders, &Skip));
+			XW_TICK(Issue(World, Civ, Orders));
 		}
 
 		// 普通人最后：看得到王和城主这回合下的令（AI 第 d 步）
 		const double PeopleStart = FPlatformTime::Seconds();
-		RunPeople(World, Civ, Skip);
+		XW_TICK(RunPeople(World, Civ, Skip));
 		World.RuleObserveSeconds += FPlatformTime::Seconds() - PeopleStart;
 	}
 
 	// 交战区域里轮到本文明的人：替他出手或撤（f1）；所有文明的普通人都动完以后统一跑
 	const double BattleStart = FPlatformTime::Seconds();
-	RunBattles(World, Skip);
+	XW_TICK(RunBattles(World, Skip));
 	World.RuleObserveSeconds += FPlatformTime::Seconds() - BattleStart;
 	++World.RuleTurns;
 }

@@ -49,6 +49,7 @@
 #include "World/Bonds.h"
 #include "World/Stances.h"
 #include "World/Network.h"
+#include "World/SimStats.h"
 
 /**
  * ============================================================================
@@ -226,6 +227,7 @@ void RunSimulation(const TArray<FString>& Args)
 
 	World.InitializeNewGame(Context);
 	World.StartGame();
+	XWSimStats::Begin(World);   // 长跑统计：计时、经济快照、覆盖表、分叉量尺（第一版落地 L8c1）
 
 	// --- ⭐ 跑回合 ---
 	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑平常不真的问大模型；XW.Sim.LLMTurns > 0 时最后几回合真问（g5c）
@@ -285,6 +287,7 @@ void RunSimulation(const TArray<FString>& Args)
 			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Turn %d schedule did not finish; rules not caught up"), World.GetCurrentTurn()); }
 		}
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
+		XWSimStats::OnTurnEnd(World);
 		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the protagonist died, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）
 	}
 
@@ -660,6 +663,7 @@ void RunSimulation(const TArray<FString>& Args)
 			XWDoctrineSites::DescribePlaceStats(World, Lines);
 			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Church] %s"), *Line); }
 		}
+		XWSimStats::PrintSummary(World);   // 放在「商路」那行之前：长跑脚本看到那行就收（L8c1）
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Trade routes %d"), World.TradeRoutes.Num());
 
 		// 干跑问一次大模型（g5b）：放在「商路」那行之后，不影响长跑读数

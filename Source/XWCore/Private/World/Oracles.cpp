@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Oracles.h"
+#include "Core/XWDiag.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -858,6 +859,14 @@ namespace
 		}
 	}
 
+	/** 这一座属于哪国（长跑的覆盖表按国分，L8c1-4） */
+	int32 DiagCivOf(const FXWWorld& World, const FOracleSeat& Seat)
+	{
+		if (!Seat.IsPerson()) { return Seat.Receiver.AsCivilization().IsSet() ? Seat.Receiver.AsCivilization().Index : INDEX_NONE; }
+		const FPerson* P = World.GetEntities().FindPerson(Seat.Receiver.AsPerson());
+		return P && P->Civilization.IsSet() ? P->Civilization.Index : INDEX_NONE;
+	}
+
 	/** 这一座落在哪座城：文明座是首都，神选座是他所在的城 */
 	FCityHandle CityOfSeat(const FXWWorld& World, const FOracleSeat& Seat)
 	{
@@ -1154,6 +1163,7 @@ namespace
 			AddDispleasure(World, Seat, Task.First.God, Params().DispleasureSideFail, TEXT("FakeOracle"));
 		}
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s fulfilled %s (%s): %s"), *XWNetwork::GetNodeName(World, Seat.Receiver), *TemplateName(Task.First), GetErrandGradeId(Grade), *Rewards);
+		XWDiag::Count(TEXT("OracleFulfilled"), Task.First.Template, DiagCivOf(World, Seat));   // 长跑的覆盖表（L8c1-4）
 		Note(World, EChronicleKind::OracleFulfilled, Seat, Task, XWText::Fmt(TEXT("Oracle.Fulfilled"), TEXT("Card"), FText::FromString(TemplateName(Task.First)),
 			TEXT("Grade"), XWText::Get(*(FString(TEXT("Enum.EErrandGrade.")) + GetErrandGradeId(Grade))), TEXT("Rewards"), FText::FromString(Rewards)));
 		if (Line == EOracleLine::Main) { Seat.Defiance = FMath::Max(0, Seat.Defiance - 1); }
@@ -1346,6 +1356,7 @@ namespace
 		Task.Deadline = Task.DealtTurn + TurnsForTier(Task.Tier) - 1;
 		const FString Words = DescribeTask(World, Seat, Task);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s accepts %s from %s"), *XWNetwork::GetNodeName(World, Seat.Receiver), *TemplateName(Task.First), *GodName(World, Seat.God));
+		XWDiag::Count(TEXT("OracleAccepted"), Task.First.Template, DiagCivOf(World, Seat));   // 长跑的覆盖表（L8c1-4）
 		Note(World, EChronicleKind::OracleDealt, Seat, Task, Words);
 		TaskOf(Seat, Line) = MoveTemp(Task);
 	}

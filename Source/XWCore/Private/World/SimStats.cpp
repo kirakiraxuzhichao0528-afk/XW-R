@@ -1,0 +1,301 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/SimStats.h"
+
+#include "Core/XWData.h"
+#include "Core/XWDiag.h"
+#include "Entity/SequenceTable.h"
+#include "World/Chronicle.h"
+#include "World/Church.h"
+#include "World/Commands.h"
+#include "World/Holdings.h"
+#include "World/RegimeTypes.h"
+#include "World/WorldEvents.h"
+#include "World/XWWorld.h"
+#include "World/YieldTypes.h"
+
+namespace
+{
+	const int32 Interval = 50;   // 每 50 回合打一截计时与经济快照
+
+	int32 CivIndexOf(const FXWWorld& World, const FWorldEvent& E)
+	{
+		if (E.Civ.IsSet()) { return E.Civ.Index; }
+		if (const FCity* C = World.GetCities().Find(E.City)) { return C->Civilization.Index; }
+		if (const FPerson* P = World.GetEntities().FindPerson(E.Person); P && P->Civilization.IsSet()) { return P->Civilization.Index; }
+		return INDEX_NONE;
+	}
+
+	/** 世界事件：按种类数；带 Id 的（敕令、国策、差事、项目、谋划……）再按「种类 → Id」数；晋升按到了哪一阶数 */
+	void OnSimEvent(FXWWorld& World, const FWorldEvent& E)
+	{
+		if (!XWDiag::IsOn()) { return; }
+		const int32 Civ = CivIndexOf(World, E);
+		const FName Kind(GetWorldEventKindId(E.Kind));
+		XWDiag::Count(TEXT("WorldEvent"), Kind, Civ);
+		if (E.Kind == EWorldEventKind::Promoted) { XWDiag::Count(TEXT("PromotedTo"), FName(GetSequenceRankId((ESequenceRank)E.Count)), Civ); }
+		else if (E.Kind != EWorldEventKind::Chronicle && !E.Id.IsNone()) { XWDiag::Count(Kind, E.Id, Civ); }
+	}
+
+	FXWEventListenerRegistrar GSimListen(&OnSimEvent, nullptr);
+
+	FString CivName(const FXWWorld& World, int32 Index)
+	{
+		if (Index == INDEX_NONE) { return TEXT("-"); }
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle H : Civs) { if (H.Index == Index) { if (const FCivilization* C = World.GetEntities().FindCivilization(H)) { return C->Name; } } }
+		return FString::Printf(TEXT("civ%d"), Index);
+	}
+
+	// --- 经济快照 ---------------------------------------------------------------
+
+	void PrintEcon(const FXWWorld& World)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle Civ : Civs)
+		{
+			const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+			if (!C) { continue; }
+			TArray<FCityHandle> Cities;
+			World.GetCities().GetCitiesOf(Civ, Cities);
+			int32 Pop = 0, Districts = 0;
+			float Food = 0.0f, Stock = 0.0f;
+			for (FCityHandle H : Cities)
+			{
+				const FCity* City = World.GetCities().Find(H);
+				if (!City) { continue; }
+				Pop += City->GetPopulation();
+				Stock += City->FoodStockpile;
+				Food += World.ComputeCityYields(H).Get(EYieldType::Food);
+				TArray<FDistrictHandle> D;
+				World.GetDistricts().GetDistrictsOf(H, D);
+				Districts += D.Num();
+			}
+			const FYields Y = World.ComputeCivilizationYields(Civ);
+			FString Yields;
+			for (int32 I = 0; I < (int32)EYieldType::Num; ++I)
+			{
+				Yields += FString::Printf(TEXT("%s%s %.0f"), Yields.IsEmpty() ? TEXT("") : TEXT(" "), GetYieldId((EYieldType)I), Y.Values[I]);
+			}
+			const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
+			const float Gold = Capital.IsSet() ? XWHoldings::Get(World, XWHoldings::OfCity(World, Capital), EYieldType::Gold) : 0.0f;
+			int32 Ranks[(int32)ESequenceRank::Num] = {};
+			int32 People = 0;
+			World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P)
+			{
+				if (P.IsMonster() || P.Civilization != Civ) { return; }
+				++People;
+				++Ranks[(int32)P.Rank];
+			});
+			FString RankText;
+			for (int32 R = 1; R < (int32)ESequenceRank::Num; ++R)
+			{
+				if (Ranks[R] > 0) { RankText += FString::Printf(TEXT("%s%s %d"), RankText.IsEmpty() ? TEXT("") : TEXT(" "), GetSequenceRankId((ESequenceRank)R), Ranks[R]); }
+			}
+			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s: cities %d | people %d (citizens %d) | food yield %.0f, stockpile %.0f | districts %d | %s | treasury gold %.0f | ranks: %s"),
+				Turn, *C->Name, Cities.Num(), People, Pop, Food, Stock, Districts, *Yields, Gold, RankText.IsEmpty() ? TEXT("none") : *RankText);
+		}
+		int32 Alive = 0, Stateless = 0, Monsters = 0;
+		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P)
+		{
+			if (P.IsMonster()) { ++Monsters; return; }
+			++Alive;
+			if (!P.Civilization.IsSet()) { ++Stateless; }
+		});
+		int32 Ties = 0;
+		for (const TPair<FNetNode, FRelationBook>& B : World.Network.Books) { Ties += B.Value.Ties.Num(); }
+		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
+			Turn, Alive, Stateless, Monsters, World.MonsterNests.Num(), World.Network.Books.Num(), Ties, GetEraId(World.Era.Current));
+	}
+
+	// --- 覆盖表 -----------------------------------------------------------------
+
+	/** 一类的清单：csv:<文件>（Id 栏）或 enum:WorldEvent / Command / Chronicle / Rank */
+	void CatalogIds(const FString& Catalog, TArray<FName>& Out)
+	{
+		Out.Reset();
+		if (Catalog.StartsWith(TEXT("csv:")))
+		{
+			FXWCsvTable T;
+			TArray<FString> Errors;
+			if (!XWData::LoadCsv(Catalog.Mid(4), { TEXT("Id") }, T, Errors)) { return; }
+			const int32 Col = T.FindColumn(TEXT("Id"));
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row) { const FString& Id = T.Get(Row, Col); if (!Id.IsEmpty()) { Out.AddUnique(FName(*Id)); } }
+		}
+		else if (Catalog == TEXT("enum:WorldEvent")) { for (int32 I = 0; I < (int32)EWorldEventKind::Num; ++I) { Out.Add(FName(GetWorldEventKindId((EWorldEventKind)I))); } }
+		else if (Catalog == TEXT("enum:Command")) { for (int32 I = 0; I < (int32)ECommandVerb::Num; ++I) { Out.Add(FName(GetCommandVerbId((ECommandVerb)I))); } }
+		else if (Catalog == TEXT("enum:Chronicle")) { for (int32 I = 0; I < (int32)EChronicleKind::Num; ++I) { Out.Add(FName(GetChronicleKindId((EChronicleKind)I))); } }
+		else if (Catalog == TEXT("enum:Rank")) { for (int32 I = 1; I < (int32)ESequenceRank::Num; ++I) { Out.Add(FName(GetSequenceRankId((ESequenceRank)I))); } }
+	}
+
+	/** 跑完才数的：指令日志里成功的指令、编年史的每一条 */
+	void CountRecords(const FXWWorld& World)
+	{
+		for (const FCommandLogEntry& E : World.CommandLog)
+		{
+			if (!E.Result.bOk || E.Verb == ECommandVerb::Num) { continue; }
+			const FPerson* P = World.GetEntities().FindPerson(E.Issuer);
+			XWDiag::Count(TEXT("Command"), FName(GetCommandVerbId(E.Verb)), P && P->Civilization.IsSet() ? P->Civilization.Index : INDEX_NONE);
+		}
+		for (const FChronicleEntry& E : World.GetChronicle().GetEntries())
+		{
+			XWDiag::Count(TEXT("Chronicle"), FName(GetChronicleKindId(E.Kind)), E.Civ.IsSet() ? E.Civ.Index : INDEX_NONE);
+		}
+	}
+
+	FString ByCivText(const FXWWorld& World, const XWDiag::FCount& C)
+	{
+		TArray<TPair<int32, int32>> List;
+		for (const TPair<int32, int32>& P : C.ByCiv) { List.Emplace(P.Key, P.Value); }
+		List.Sort([](const TPair<int32, int32>& A, const TPair<int32, int32>& B) { return A.Value != B.Value ? A.Value > B.Value : A.Key < B.Key; });
+		FString Out;
+		for (const TPair<int32, int32>& P : List) { Out += FString::Printf(TEXT("%s%s %d"), Out.IsEmpty() ? TEXT("") : TEXT(", "), *CivName(World, P.Key), P.Value); }
+		return Out;
+	}
+
+	void PrintCoverage(const FXWWorld& World)
+	{
+		FXWCsvTable T;
+		TArray<FString> Errors;
+		if (!XWData::LoadCsv(TEXT("AI/Coverage.csv"), { TEXT("Category"), TEXT("Id"), TEXT("Catalog"), TEXT("Core"), TEXT("Min"), TEXT("MaxShare") }, T, Errors))
+		{
+			XWData::LogErrors(TEXT("Coverage"), Errors);
+			return;
+		}
+		const TMap<FName, TMap<FName, XWDiag::FCount>>& Counts = XWDiag::GetCounts();
+		const int32 CCat = T.FindColumn(TEXT("Category")), CId = T.FindColumn(TEXT("Id")), CCatalog = T.FindColumn(TEXT("Catalog")), CCore = T.FindColumn(TEXT("Core")),
+			CMin = T.FindColumn(TEXT("Min")), CShare = T.FindColumn(TEXT("MaxShare")), CNote = T.FindColumn(TEXT("Note"));
+		int32 Items = 0, Happened = 0, CoreBelow = 0, OverShare = 0;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const FName Category(*T.Get(Row, CCat));
+			const FString Id = T.Get(Row, CId);
+			const int32 Min = FCString::Atoi(*T.Get(Row, CMin));
+			const float MaxShare = FCString::Atof(*T.Get(Row, CShare));
+			const bool bCore = T.Get(Row, CCore) == TEXT("Yes");
+			const TMap<FName, XWDiag::FCount>* Got = Counts.Find(Category);
+			if (Id != TEXT("*"))   // 单独一项：核心玩法的下限
+			{
+				const XWDiag::FCount* C = Got ? Got->Find(FName(*Id)) : nullptr;
+				const int32 N = C ? C->Total : 0;
+				const bool bBelow = N < Min;
+				CoreBelow += bBelow && bCore ? 1 : 0;
+				UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] %s %s.%s: %d (min %d)%s | %s"), bCore ? TEXT("core") : TEXT("item"), *Category.ToString(), *Id, N, Min,
+					bBelow ? TEXT(" BELOW") : TEXT(""), C ? *ByCivText(World, *C) : TEXT("-"));
+				continue;
+			}
+			TArray<FName> Ids;
+			CatalogIds(T.Get(Row, CCatalog), Ids);
+			int32 Total = 0, Seen = 0;
+			for (const FName& I : Ids) { if (const XWDiag::FCount* C = Got ? Got->Find(I) : nullptr) { Total += C->Total; ++Seen; } }
+			Items += Ids.Num();
+			Happened += Seen;
+			UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] %s (%s): %d / %d happened, %d times"), *Category.ToString(), *T.Get(Row, CNote), Seen, Ids.Num(), Total);
+			TArray<TPair<FName, int32>> Hit;
+			TArray<FString> Never;
+			for (const FName& I : Ids)
+			{
+				const XWDiag::FCount* C = Got ? Got->Find(I) : nullptr;
+				if (C) { Hit.Emplace(I, C->Total); }
+				else { Never.Add(I.ToString()); }
+			}
+			Hit.Sort([](const TPair<FName, int32>& A, const TPair<FName, int32>& B) { return A.Value != B.Value ? A.Value > B.Value : A.Key.LexicalLess(B.Key); });
+			for (const TPair<FName, int32>& H : Hit)
+			{
+				const float Share = Total > 0 ? 100.0f * H.Value / Total : 0.0f;
+				const bool bOver = MaxShare > 0.0f && Share > MaxShare;
+				OverShare += bOver ? 1 : 0;
+				UE_LOG(LogTemp, Display, TEXT("[XW.Coverage]   %s %d (%.0f%%)%s | %s"), *H.Key.ToString(), H.Value, Share, bOver ? TEXT(" OVER") : TEXT(""), *ByCivText(World, Got->FindChecked(H.Key)));
+			}
+			for (int32 I = 0; I < Never.Num(); I += 12)
+			{
+				UE_LOG(LogTemp, Display, TEXT("[XW.Coverage]   never: %s"), *FString::Join(TArray<FString>(Never.GetData() + I, FMath::Min(12, Never.Num() - I)), TEXT(", ")));
+			}
+		}
+		UE_LOG(LogTemp, Display, TEXT("[XW.Coverage] total: %d / %d items happened | core below min %d | over share %d"), Happened, Items, CoreBelow, OverShare);
+	}
+
+	// --- 分叉量尺 ---------------------------------------------------------------
+
+	void PrintBranches(const FXWWorld& World)
+	{
+		static const TCHAR* Categories[] = { TEXT("Command"), TEXT("EdictIssued"), TEXT("ErrandStarted"), TEXT("PolicyEnacted"), TEXT("WorldEvent"), TEXT("Chronicle") };
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		TArray<TMap<FString, float>> Vectors;
+		TArray<FString> Names;
+		for (FCivilizationHandle Civ : Civs)
+		{
+			const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+			if (!C) { continue; }
+			TMap<FString, float> V;
+			for (const TCHAR* Cat : Categories)
+			{
+				if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Cat))
+				{
+					for (const TPair<FName, XWDiag::FCount>& P : *Got)
+					{
+						if (const int32* N = P.Value.ByCiv.Find(Civ.Index)) { V.Add(FString(Cat) + TEXT(".") + P.Key.ToString(), FMath::Loge(1.0f + (float)*N)); }   // 取对数：怪物攻击这种高频事件不主导相似度
+					}
+				}
+			}
+			FString Regimes;
+			for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)
+			{
+				Regimes += FString::Printf(TEXT("%s%s %s"), Regimes.IsEmpty() ? TEXT("") : TEXT(", "), GetRegimeKindId((ERegimeKind)K), *C->Regimes.Current[K].ToString());
+			}
+			FString Policies;
+			if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(TEXT("PolicyEnacted")))
+			{
+				for (const TPair<FName, XWDiag::FCount>& P : *Got) { if (P.Value.ByCiv.Contains(Civ.Index)) { Policies += (Policies.IsEmpty() ? FString() : FString(TEXT(" "))) + P.Key.ToString(); } }
+			}
+			int32 Total = 0;
+			for (const TCHAR* Cat : Categories) { if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Cat)) { for (const TPair<FName, XWDiag::FCount>& P : *Got) { Total += P.Value.ByCiv.FindRef(Civ.Index); } } }
+			UE_LOG(LogTemp, Display, TEXT("[XW.Branch] %s: %s | doctrine %s | policies %s | %d kinds of things done, %d times"),
+				*C->Name, *Regimes, *XWChurch::GetStateDoctrine(World, Civ).ToString(), Policies.IsEmpty() ? TEXT("none") : *Policies, V.Num(), Total);
+			Vectors.Add(MoveTemp(V));
+			Names.Add(C->Name);
+		}
+		// 两两比做过的事的分布（各项次数取对数后的余弦相似度）；> 0.8 的标出来
+		for (int32 A = 0; A < Vectors.Num(); ++A)
+		{
+			for (int32 B = A + 1; B < Vectors.Num(); ++B)
+			{
+				double Dot = 0.0, NA = 0.0, NB = 0.0;
+				for (const TPair<FString, float>& P : Vectors[A]) { NA += P.Value * P.Value; if (const float* Q = Vectors[B].Find(P.Key)) { Dot += P.Value * *Q; } }
+				for (const TPair<FString, float>& P : Vectors[B]) { NB += P.Value * P.Value; }
+				const double Sim = NA > 0.0 && NB > 0.0 ? Dot / FMath::Sqrt(NA * NB) : 0.0;
+				UE_LOG(LogTemp, Display, TEXT("[XW.Branch] %s ~ %s: %.2f%s"), *Names[A], *Names[B], Sim, Sim > 0.8 ? TEXT(" TOO ALIKE") : TEXT(""));
+			}
+		}
+	}
+}
+
+namespace XWSimStats
+{
+
+void Begin(const FXWWorld& World)
+{
+	XWDiag::SetOn(true);
+}
+
+void OnTurnEnd(const FXWWorld& World)
+{
+	const int32 Turn = World.GetCurrentTurn();
+	if (Turn <= 0 || Turn % Interval != 0) { return; }
+	XWDiag::DumpTimes(Turn, Interval);
+	PrintEcon(World);
+}
+
+void PrintSummary(const FXWWorld& World)
+{
+	CountRecords(World);
+	PrintCoverage(World);
+	PrintBranches(World);
+	XWDiag::SetOn(false);
+}
+
+} // namespace XWSimStats

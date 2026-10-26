@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Bonds.h"
+#include "Core/XWDiag.h"
 #include "World/Interests.h"
 #include "World/Kin.h"
 #include "Entity/LifeStage.h"
@@ -643,6 +644,7 @@ namespace
 			if (!ToPerson || ToPerson->IsMonster()) { return; }
 		}
 		if (!CheckRowCondition(World, Row, Ctx, From, B)) { return; }
+		XWDiag::Count(TEXT("RelationEvent"), Row.Id, FromPerson->Civilization.IsSet() ? FromPerson->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表（L8c1-4）
 
 		if (!Row.Counter.IsNone()) { XWNetwork::AddCount(World, A, B, Row.Counter, FMath::RoundToInt(Row.Amount), Row.MergeTurns); return; }
 
@@ -680,7 +682,12 @@ namespace
 				const FPersonHandle Other = Tos.Num() > 0 ? Tos[0].AsPerson() : FPersonHandle();
 				for (FPersonHandle From : Froms)
 				{
-					if (Def && CheckRowCondition(World, Row, Ctx, From, Tos.Num() > 0 ? Tos[0] : FNetNode())) { XWExperience::Record(World, From, *Def, Other, Ctx.City, Ctx.Civ); }
+					if (Def && CheckRowCondition(World, Row, Ctx, From, Tos.Num() > 0 ? Tos[0] : FNetNode()))
+					{
+						XWExperience::Record(World, From, *Def, Other, Ctx.City, Ctx.Civ);
+						const FPerson* FP = World.GetEntities().FindPerson(From);
+						XWDiag::Count(TEXT("RelationEvent"), Row.Id, FP && FP->Civilization.IsSet() ? FP->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表（L8c1-4）
+					}
 				}
 				continue;
 			}

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Regime.h"
+#include "Core/XWDiag.h"
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
@@ -615,6 +616,7 @@ ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 		XWNetwork::SetLabel(World, Org, OrganOfKind, FNetNode::Of(Civ), true, TEXT("RegimeAdopted"));
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s adopts %s %s"), *CivName, GetRegimeKindId(Def->Kind), *Id.ToString());
+	XWDiag::Count(TEXT("RegimeAdopted"), Id, Civ.Index);   // 长跑的覆盖表（L8c1-4）
 	World.RefreshAttributeBonuses();   // 整体效果里的四维加值（禅让制）当场生效
 	return ERegimeChangeResult::Ok;
 }

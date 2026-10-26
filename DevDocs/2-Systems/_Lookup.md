@@ -91,6 +91,7 @@
 | `XW:UI/XWWidgets` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XWCore:Core/XWArchive` | [BASE.Data](WORLD/数据与参数.md) |
 | `XWCore:Core/XWData` | [BASE.Data](WORLD/数据与参数.md) |
+| `XWCore:Core/XWDiag` | [BASE.Util](WORLD/通用组件.md) |
 | `XWCore:Core/XWId` | [BASE.Data](WORLD/数据与参数.md) |
 | `XWCore:Core/XWParams` | [BASE.Data](WORLD/数据与参数.md) |
 | `XWCore:Core/XWRandom` | [BASE.Util](WORLD/通用组件.md) |
@@ -275,6 +276,7 @@
 | `XWCore:World/SequencePromotion` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `XWCore:World/Serenity` | [LAND.Serenity](ECON/民心.md) |
 | `XWCore:World/SignatureSkills` | [OUTER.Skills](GROWTH/术式.md) |
+| `XWCore:World/SimStats` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `XWCore:World/SkillEffects` | [OUTER.Skills](GROWTH/术式.md) |
 | `XWCore:World/SkillResearch` | [OUTER.Skills](GROWTH/术式.md) |
 | `XWCore:World/SkillSlots` | [OUTER.Skills](GROWTH/术式.md) |
@@ -307,6 +309,7 @@
 | 文件 | 卡片 |
 | --- | --- |
 | `Data/AI/Battle.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AI/Coverage.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Decisions.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/AI/Dispatch.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/DoctrineLeans.csv` | [YOG.Religion](GODS/宗教体制.md) |

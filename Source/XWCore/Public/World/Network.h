@@ -326,6 +326,10 @@ struct FRelationNetwork
 	TArray<FNetOrganization> Organizations;
 	/** 职守的反查（5a）：种类 → 对象 → 谁担任；不进存档，读档时从关系簿重建（`RebuildHolders`） */
 	TMap<FName, TMap<FNetNode, FNetNode>> Holders;
+	/** 反查（第一版落地 L8c1-1，2026-10-26）：对象 → 对它有关系的主体（关系只建不删，开关系时记）；不进存档，读档时从关系簿重建（`RebuildHolders`） */
+	TMap<FNetNode, TArray<FNetNode>> Inbound;
+	/** 身份的反查（L8c1-1 补）：种类 → 对象 → 带这个身份的主体；写身份时增删，不进存档，读档时重建 */
+	TMap<FName, TMap<FNetNode, TArray<FNetNode>>> LabelIn;
 
 	void Reset()
 	{
@@ -334,6 +338,8 @@ struct FRelationNetwork
 		Names.Reset();
 		Organizations.Reset();
 		Holders.Reset();
+		Inbound.Reset();
+		LabelIn.Reset();
 	}
 };
 

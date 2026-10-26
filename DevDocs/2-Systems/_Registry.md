@@ -111,7 +111,7 @@
 | [DRIVE.Observation](DRIVE/观察层.md) | 观察层 | L5 |  | XWCore: World/Observation |  | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 玩家输入与开发命令 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands |  | 保留 | 在跑 |
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 保留 | 在跑 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWEditorTools: AITree/*<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>Params.csv#AI | 重做 | 在跑 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWEditorTools: AITree/*<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>AI/Coverage.csv<br>Params.csv#AI | 重做 | 在跑 |
 
 ## WORLD · 底座 · 世界（15）
 
@@ -127,7 +127,7 @@
 | [BASE.Spatial](WORLD/空间查询.md) | 空间查询 | L2 |  | XWCore: World/Spatial | Ranges.csv | 保留 | 部分 |
 | [BASE.Text](WORLD/文本.md) | 文本 | L0 |  | XWCore: Core/XWText | Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
 | [BASE.Turn](WORLD/回合.md) | 回合 | L0 |  | XWCore: Turn/* |  | 保留 | 在跑 |
-| [BASE.Util](WORLD/通用组件.md) | 通用组件 | L0 |  | XWCore: World/ThresholdAccumulator<br>XWCore: Core/XWRandom |  | 保留 | 在跑 |
+| [BASE.Util](WORLD/通用组件.md) | 通用组件 | L0 |  | XWCore: World/ThresholdAccumulator<br>XWCore: Core/XWRandom<br>XWCore: Core/XWDiag |  | 保留 | 在跑 |
 | [BASE.World](WORLD/世界状态.md) | 世界状态 | L5 |  | XWCore: World/XWWorld<br>XWCore: XWCoreModule |  | 保留 | 在跑 |
 | [LAND.Disasters](WORLD/灾害.md) | 灾害 | L3 | LAND.Tile | XWCore: World/Disasters | Disasters.csv<br>Params.csv#Disaster<br>Data.csv#Disasters.* | 保留 | 在跑 |
 | [LAND.MapGen](WORLD/地图生成.md) | 地图生成 | L4 |  | XWCore: MapGen/*<br>XWCore: MapGen/Passes/* | MapGenParams.csv | 保留 | 在跑 |

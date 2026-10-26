@@ -1,0 +1,31 @@
+﻿# 覆盖表（第一版落地 L8c1-4，2026-10-26 用户定；卡 DevDocs/2-Systems/DRIVE/规则兜底.md「长跑统计」）：长跑末尾按这张表数各类玩法发生了几次，打 [XW.Coverage]
+# Category：计数的类别——WorldEvent（世界事件的种类）、带 Id 的世界事件按种类名（EdictIssued、ErrandStarted、PolicyEnacted、ProjectDelivered、SchemeEnded……）、Command（成功的指令）、Chronicle（编年史）、RelationEvent（关系事件表的行）、Disaster、OracleAccepted、OracleFulfilled、RegimeAdopted、PromotedTo（晋升到哪一阶）
+# Id：* = 整类，清单从 Catalog 来（csv:<文件> 取 Id 栏；enum:WorldEvent / Command / Chronicle / Rank）；写了具体 Id = 单独看这一项的下限
+# Core：Yes = 核心玩法（用户定 4 乙：核心至少 Min 次，次要的至少 1 次；Min 先按 1 占位，第一次 400 回合诊断后定 N）；MaxShare：这一项最多占整类的百分之几，超了标 OVER（0 = 不限）
+Category,Id,Catalog,Core,Min,MaxShare,Note
+WorldEvent,*,enum:WorldEvent,No,1,0,世界事件
+Chronicle,*,enum:Chronicle,No,1,0,编年史
+Command,*,enum:Command,No,1,0,指令层的动词（成功的）
+EdictIssued,*,csv:Edicts.csv,No,1,20,敕令
+ErrandStarted,*,csv:ErrandKinds.csv,No,1,0,差事
+PolicyEnacted,*,csv:Policies.csv,No,1,0,国策
+RegimeAdopted,*,csv:Regimes.csv,No,1,0,政体与体制
+SchemeEnded,*,csv:SchemeGoals.csv,No,1,0,谋划
+ProjectDelivered,*,csv:Projects.csv,No,1,0,城的项目
+OracleAccepted,*,csv:Oracles.csv,No,1,0,神谕（接下）
+OracleFulfilled,*,csv:Oracles.csv,No,1,0,神谕（办成）
+RelationEvent,*,csv:RelationEvents.csv,No,1,0,关系事件表的行
+Disaster,*,csv:Disasters.csv,No,1,0,灾害
+PromotedTo,*,enum:Rank,No,1,0,晋升到每一阶
+WorldEvent,CityFounded,,Yes,1,0,建城
+WorldEvent,CityChangedHands,,Yes,1,0,城易主
+WorldEvent,Promoted,,Yes,1,0,晋升
+WorldEvent,Married,,Yes,1,0,结婚
+WorldEvent,EdictIssued,,Yes,1,0,下敕令
+WorldEvent,DealAccepted,,Yes,1,0,交易谈成
+WorldEvent,PolicyEnacted,,Yes,1,0,立国策
+Chronicle,WarDeclared,,Yes,1,0,宣战
+Chronicle,PeaceMade,,Yes,1,0,议和
+Chronicle,CivilizationFell,,Yes,1,0,灭国
+Chronicle,KingChanged,,Yes,1,0,换王
+Chronicle,OracleFulfilled,,Yes,1,0,办成神谕

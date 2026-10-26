@@ -1,6 +1,8 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+
+#include "Core/XWDiag.h"
 #include "World/Errands.h"
 #include "World/Interests.h"
 #include "World/Domains.h"
@@ -2205,9 +2207,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	Cities.GetAllCities(AllCities);
 
 	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
-	XWErrands::GetOccupied(*this, Away);
+	XW_TICK(XWErrands::GetOccupied(*this, Away));
 	for (FCityHandle CityHandle : AllCities)
 	{
+		XW_DIAG_SCOPE("Cities: each city");   // 长跑的分阶段计时（L8c1-3）
 		// ① 先给闲置市民派工，否则新长出来的人白站着
 		XWCityYields::AutoAssignCitizens(CityHandle, Cities, Entities, GetMap(),
 			GetGrid(), CityParams, Table, GrowthParams, &Districts, &Away);
@@ -2253,11 +2256,11 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		// ⭐ 构筑神迹投满了：交回世界层落地（全世界唯一、撤别城在建的、扩边）—— 2026-09-26，ER-6-9
 		for (const FProductionItem& Wonder : BuildResult.FinishedWonders)
 		{
-			XWWonder::OnProductionFinished(*this, CityHandle, Wonder);
+			XW_TICK(XWWonder::OnProductionFinished(*this, CityHandle, Wonder));
 		}
 		for (const FProductionItem& Repair : BuildResult.FinishedRepairs)   // 修复改良（d4-c2）
 		{
-			XWImprove::OnRepairFinished(*this, CityHandle, Repair);
+			XW_TICK(XWImprove::OnRepairFinished(*this, CityHandle, Repair));
 		}
 
 		// --- ⭐⭐ 产能总账：投产那一侧（M8.3-8）---
@@ -2275,7 +2278,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 				Done.Kind = EWorldEventKind::Built;
 				Done.City = CityHandle;
 				Done.Id = Note.Id;
-				XWEvents::Note(*this, MoveTemp(Done));
+				XW_TICK(XWEvents::Note(*this, MoveTemp(Done)));
 
 				// ⏳ 没盖过戳的（测试直接塞进队列的项）当 0 算 —— ⚠️ 别记成负数
 				const int32 Wait = (Note.EnqueuedTurn == INDEX_NONE)
@@ -2294,7 +2297,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			FWorldEvent Grew;   // 最近发生的事（AI b5）
 			Grew.Kind = EWorldEventKind::BorderGrew;
 			Grew.City = CityHandle;
-			XWEvents::Note(*this, MoveTemp(Grew));
+			XW_TICK(XWEvents::Note(*this, MoveTemp(Grew)));
 		}
 
 		// ⑥ 增长（可能诞生新的人，并从全局池取理性）：夫妻生孩子 → 排队的信徒 → 随机外来者（重做落地 2c）
@@ -2304,7 +2307,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		auto BearChild = [this, CityHandle, &BirthFather, &BirthMother](FPerson& OutChild) -> bool
 		{
 			if (!XWFamily::PickParents(*this, CityHandle, BirthFather, BirthMother)) { return false; }
-			XWFamily::MakeChild(*this, BirthFather, BirthMother, GetRandom(EXWRandom::Birth), OutChild);
+			XW_TICK(XWFamily::MakeChild(*this, BirthFather, BirthMother, GetRandom(EXWRandom::Birth), OutChild));
 			return true;
 		};
 
@@ -2350,7 +2353,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			Pop.Kind = EWorldEventKind::PopulationChanged;
 			Pop.City = CityHandle;
 			Pop.Count = Grown->GetPopulation() - PopBefore;
-			XWEvents::Note(*this, MoveTemp(Pop));
+			XW_TICK(XWEvents::Note(*this, MoveTemp(Pop)));
 		}
 
 		if (bImmigrant && Newborn.IsSet())
@@ -2365,7 +2368,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		// 孩子落地（2c）：记父母、继承信仰度、混外观
 		if (bBorn && Newborn.IsSet())
 		{
-			XWFamily::OnChildBorn(*this, Newborn, BirthFather, BirthMother, GetRandom(EXWRandom::Birth));
+			XW_TICK(XWFamily::OnChildBorn(*this, Newborn, BirthFather, BirthMother, GetRandom(EXWRandom::Birth)));
 			const FPerson* Kid = Entities.FindPerson(Newborn);
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
 		}
@@ -2376,47 +2379,47 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的每回合结算（守军上位、城墙修复）随 `CityDefense` 删除。
 
 	// 这一轮各战斗区域里没轮到的人走完（失控者自动行动，其他人空过），再结算战斗（ER-6-11d d2-a）
-	XWBattle::FinishRound(*this);
-	XWCombat::TickCombat(*this);
-	XWCombat::TickPeriodic(*this);   // 持续效果跳一次：动摇掉神性、休整回兵（d2-d）
-	XWCombat::DispatchRoundEnd(*this);   // 回合结束：交战中的人身上监听它的触发器跑（ER-6-11g c6，雪刃近身）
-	XWCombat::ExpireDisengaged(*this);   // 维持到脱离交战的效果：脱离了就移除（ER-6-11g c3c）
-	Effects.TickRounds();   // 术式状态过一个世界回合（ER-6-11d d2-c）
-	XWMonsters::TickNests(*this);   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
-	XWSequence::TickServe(*this);   // 侍奉：圣地的专家对主信的神 +1（司祭的晋升条件，3c-2c）
-	XWBuildingPosts::TickTurn(*this);   // 建筑岗位：在岗的人加熟练、拜师、静修（3d-4）
-	XWSequence::TickCondense(*this);   // 凝聚：人的神性上限慢慢往上提，花他那座城的库里的神性（第一版落地 L5a-3）
-	XWDivinityFlow::TickGods(*this);   // 神自己恢复神性、信徒供奉；神性 0 的陨落（第一版落地 L5a-2）
-	XWGaze::TickTurn(*this);   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
-	XWMissionary::TickPreaching(*this);   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
-	XWMissionary::TickPassiveSpread(*this);   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
-	XWMissionary::TickUnrest(*this);   // 主流信仰变了 → 信仰动荡 → 杀光 / 迁徙 / 到期易主（ER-6-11e d）
-	XWCityDefense::TickSieges(*this);   // 城里的人脱战了、城还在手里 → 守住了城（补完 C3c）
+	XW_TICK(XWBattle::FinishRound(*this));
+	XW_TICK(XWCombat::TickCombat(*this));
+	XW_TICK(XWCombat::TickPeriodic(*this));   // 持续效果跳一次：动摇掉神性、休整回兵（d2-d）
+	XW_TICK(XWCombat::DispatchRoundEnd(*this));   // 回合结束：交战中的人身上监听它的触发器跑（ER-6-11g c6，雪刃近身）
+	XW_TICK(XWCombat::ExpireDisengaged(*this));   // 维持到脱离交战的效果：脱离了就移除（ER-6-11g c3c）
+	XW_TICK(Effects.TickRounds());   // 术式状态过一个世界回合（ER-6-11d d2-c）
+	XW_TICK(XWMonsters::TickNests(*this));   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
+	XW_TICK(XWSequence::TickServe(*this));   // 侍奉：圣地的专家对主信的神 +1（司祭的晋升条件，3c-2c）
+	XW_TICK(XWBuildingPosts::TickTurn(*this));   // 建筑岗位：在岗的人加熟练、拜师、静修（3d-4）
+	XW_TICK(XWSequence::TickCondense(*this));   // 凝聚：人的神性上限慢慢往上提，花他那座城的库里的神性（第一版落地 L5a-3）
+	XW_TICK(XWDivinityFlow::TickGods(*this));   // 神自己恢复神性、信徒供奉；神性 0 的陨落（第一版落地 L5a-2）
+	XW_TICK(XWGaze::TickTurn(*this));   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
+	XW_TICK(XWMissionary::TickPreaching(*this));   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
+	XW_TICK(XWMissionary::TickPassiveSpread(*this));   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
+	XW_TICK(XWMissionary::TickUnrest(*this));   // 主流信仰变了 → 信仰动荡 → 杀光 / 迁徙 / 到期易主（ER-6-11e d）
+	XW_TICK(XWCityDefense::TickSieges(*this));   // 城里的人脱战了、城还在手里 → 守住了城（补完 C3c）
 
 	// ⭐⭐ AI 去打外神（M7.5）——
 	//   ⚠️⚠️ 接上的是「`Expel` 没有任何生产调用方」那个洞：
 	//      ⭐ 杀神的唯一路径就是它，⚠️ 不接的话「神死 ≥ 3」永远到不了。
 	//   ⚠️ 放在战斗**之后**：⭐ 这一回合刚被打倒的人不该被拉去打神。
-	XWOuterGods::TickGodHunt(*this);
+	XW_TICK(XWOuterGods::TickGodHunt(*this));
 
-	XWClamor::TickClamor(*this);
-	XWDisasters::TickTurn(*this);   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
-	XWGodSpecials::TickTurn(*this);   // 神的特色：焚炉烧改良、祭潮渔场交战加信仰、静眠林静养、格赫罗斯像吓敌人（第一版落地 L9b）
+	XW_TICK(XWClamor::TickClamor(*this));
+	XW_TICK(XWDisasters::TickTurn(*this));   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
+	XW_TICK(XWGodSpecials::TickTurn(*this));   // 神的特色：焚炉烧改良、祭潮渔场交战加信仰、静眠林静养、格赫罗斯像吓敌人（第一版落地 L9b）
 
 	// ⭐⭐ 外神逼近（M6.6）——
 	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。
 	//    ⭐ 「世界越吵，外神来得越快」在这里是一条乘法，不是一句设定。
-	XWOuterGods::TickApproach(*this);
+	XW_TICK(XWOuterGods::TickApproach(*this));
 
 	// 族群与营地（第一版落地 L5c，取代游荡）：队散了的放回地图、开国者走向城址、信徒与认同够了的人排进入城队列、营地吃饭
-	XWCamps::TickCamps(*this);
+	XW_TICK(XWCamps::TickCamps(*this));
 
 	// ⭐⭐ 呓语（XY-5）—— ⚠️ 放在逼近**之后**：
 	//    ⭐ 这一回合刚降临、刚投影的神，当回合就开始发呓语。
 	//    ⚠️ 放在前面的话，每位神都会白白少影响一回合 ——
 	//       ⭐⭐ 而那点差别**看不出来**，只会让"满 10 回合"变成 11。
 	//    ⚠️ 也在文明诞生**之前**：满 10 回合的人这一回合就该能去建城（XY-7）。
-	XWOuterGods::TickWhisper(*this);
+	XW_TICK(XWOuterGods::TickWhisper(*this));
 
 	// ⭐⭐ 文明的生与灭（M6.6-4，L1-0）——
 	//    ⚠️ 放在外神逼近**之后**：这一回合刚降临的神有可能立刻被信奉。
@@ -2426,38 +2429,38 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⚠️ 在此之前 `AddCivilization` 只在世界初始化时被调过，
 	//       那条循环一直是断的，⭐ 而断得**不报错**。
 	// 年龄与寿命（玩家介入 A-3h）：长岁、老死。放在文明的生与灭之前：老死空了的文明这回合就解散
-	XWAging::Tick(*this);
+	XW_TICK(XWAging::Tick(*this));
 	if (XWAging::IsNewYear(*this))   // 每年结算的唯一入口（关系网络卡「模块分工」）；放在衰老之后，老死的人已经送走
 	{
-		XWBonds::TickYearTogether(*this);   // 人际：相处、爱慕
-		XWLoyalty::TickYearPressure(*this);  // 倒戈：驻军压服（畏惧在立场算忠诚之前写进去，1e-2c）
-		XWAuthority::TickYear(*this);        // 名分：本国人对王的尊敬或轻蔑（L3a-2；同样在立场算忠诚之前）
-		XWMissionary::TickKinFaith(*this);   // 人传人：同城、同族群里在乎的人的信仰（第一版落地 L5c；立场的年度结算之前）
-		XWDivineState::TickYearSameFront(*this);   // 同一阵线：主信古神的人对犹格文明认同 +（L5c）
-		XWStances::TickYear(*this);          // 立场：信仰、认同、忠诚的漂移
-		XWSerenity::TickYear(*this);         // 民心：设施来源给市民喜悦、民心档对认同的加减（1e-1）
-		XWLoyalty::TickYearJudge(*this);     // 倒戈：邻国吸引、本国照料写进认同，再抵抗、投票、倒戈、散伙（1e-2）
-		XWNetwork::TickFade(*this);          // 关系网络：淡忘（所有种类）
-		XWGaze::RefreshBoons(*this);         // 神注视：注视度回落了的收回恩赐（3c-2b）
-		XWGaze::TickGifts(*this);            // 神的恩赐：被注视的人神性上限 +（第一版落地 L5a-3）
-		XWPacts::TickYear(*this);           // 盟约：朝贡、藩属的人心与独立、借贷还款、被威胁的王找盟友（第一版落地 L7a）
-		XWCaptives::TickYear(*this);        // 囚：原国关系值、规则兜底招降（第一版落地 L7b）
-		XWRomance::TickYear(*this);         // 情爱：恋人同伴的年数、仰慕、情欲、结义、被冷落、嫉妒、殉情、禁忌之恋、收养（第一版落地 L6；身份线之前：挚爱读恋人的年数）
-		XWBonds::TickYearBonds(*this);      // 人际：身份线
-		XWFamily::TickYear(*this);          // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
-		XWBuildingPosts::TickYear(*this);   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
-		XWChurch::TickYear(*this);          // 教会：立国教、入会、教派与两级、最强的派（5j；职位之前：神授选王读各派一级）
-		XWOffices::TickYear(*this);         // 政体职位：储君与禅让、三级补满（5g）
-		XWFactions::TickYear(*this);        // 派系：谁入、头领、空了的散（L3d-5；职位之后）
-		XWDoctrineSites::TickYear(*this);   // 教义场所：建筑、改良引导城里信国教主神的人（5j）
-		XWGodSpecials::TickYear(*this);     // 神的特色：恐惧、绝望、信仰度、迁走的人的认同（第一版落地 L9b）
-		XWLoyalty::TickYearPacify(*this);   // 攻下的城：怀柔、教化在管的结算（5k）
-		XWRevenue::TickYear(*this);         // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
-		XWMemorials::TickYear(*this);       // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）
-		XWOracles::TickYear(*this);         // 神谕：神的不满回落、满了反噬（第一版落地 L5b）
+		XW_TICK(XWBonds::TickYearTogether(*this));   // 人际：相处、爱慕
+		XW_TICK(XWLoyalty::TickYearPressure(*this));   // 倒戈：驻军压服（畏惧在立场算忠诚之前写进去，1e-2c）
+		XW_TICK(XWAuthority::TickYear(*this));   // 名分：本国人对王的尊敬或轻蔑（L3a-2；同样在立场算忠诚之前）
+		XW_TICK(XWMissionary::TickKinFaith(*this));   // 人传人：同城、同族群里在乎的人的信仰（第一版落地 L5c；立场的年度结算之前）
+		XW_TICK(XWDivineState::TickYearSameFront(*this));   // 同一阵线：主信古神的人对犹格文明认同 +（L5c）
+		XW_TICK(XWStances::TickYear(*this));   // 立场：信仰、认同、忠诚的漂移
+		XW_TICK(XWSerenity::TickYear(*this));   // 民心：设施来源给市民喜悦、民心档对认同的加减（1e-1）
+		XW_TICK(XWLoyalty::TickYearJudge(*this));   // 倒戈：邻国吸引、本国照料写进认同，再抵抗、投票、倒戈、散伙（1e-2）
+		XW_TICK(XWNetwork::TickFade(*this));   // 关系网络：淡忘（所有种类）
+		XW_TICK(XWGaze::RefreshBoons(*this));   // 神注视：注视度回落了的收回恩赐（3c-2b）
+		XW_TICK(XWGaze::TickGifts(*this));   // 神的恩赐：被注视的人神性上限 +（第一版落地 L5a-3）
+		XW_TICK(XWPacts::TickYear(*this));   // 盟约：朝贡、藩属的人心与独立、借贷还款、被威胁的王找盟友（第一版落地 L7a）
+		XW_TICK(XWCaptives::TickYear(*this));   // 囚：原国关系值、规则兜底招降（第一版落地 L7b）
+		XW_TICK(XWRomance::TickYear(*this));   // 情爱：恋人同伴的年数、仰慕、情欲、结义、被冷落、嫉妒、殉情、禁忌之恋、收养（第一版落地 L6；身份线之前：挚爱读恋人的年数）
+		XW_TICK(XWBonds::TickYearBonds(*this));   // 人际：身份线
+		XW_TICK(XWFamily::TickYear(*this));   // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
+		XW_TICK(XWBuildingPosts::TickYear(*this));   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
+		XW_TICK(XWChurch::TickYear(*this));   // 教会：立国教、入会、教派与两级、最强的派（5j；职位之前：神授选王读各派一级）
+		XW_TICK(XWOffices::TickYear(*this));   // 政体职位：储君与禅让、三级补满（5g）
+		XW_TICK(XWFactions::TickYear(*this));   // 派系：谁入、头领、空了的散（L3d-5；职位之后）
+		XW_TICK(XWDoctrineSites::TickYear(*this));   // 教义场所：建筑、改良引导城里信国教主神的人（5j）
+		XW_TICK(XWGodSpecials::TickYear(*this));   // 神的特色：恐惧、绝望、信仰度、迁走的人的认同（第一版落地 L9b）
+		XW_TICK(XWLoyalty::TickYearPacify(*this));   // 攻下的城：怀柔、教化在管的结算（5k）
+		XW_TICK(XWRevenue::TickYear(*this));   // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
+		XW_TICK(XWMemorials::TickYear(*this));   // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）
+		XW_TICK(XWOracles::TickYear(*this));   // 神谕：神的不满回落、满了反噬（第一版落地 L5b）
 	}
 
-	XWCivBirth::TickCivilizationBirth(*this);
+	XW_TICK(XWCivBirth::TickCivilizationBirth(*this));
 
 	// ⭐⭐ AI 建城（M6.8）——
 	//    ⚠️⚠️ 在此之前**没有任何东西让已有的文明去建城**，
@@ -2483,70 +2486,70 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⭐ 贸易路线（M5.3）：商人走路、停留产出、踩出道路、渗透、回家
 	if (bAITradePlanning && !AIParams.bRuleAI)   // 规则兜底开着时由城主下令开商路（AI c3）
 	{
-		XWTrade::TickTradePlanning(*this);
+		XW_TICK(XWTrade::TickTradePlanning(*this));
 	}
-	XWTrade::TickTradeRoutes(*this);
+	XW_TICK(XWTrade::TickTradeRoutes(*this));
 
 	// ⭐ 补城主（2026-09-26 接上 —— 在此之前 `TickSuccession` 从来没被调用过，
 	//    城主死了就一直空着）。⚠️ 放在忠诚度之前：忠诚度要读城主。
-	XWGovernor::TickSuccession(*this);
-	XWOffices::TickTurn(*this);   // 城主的职位对上（5g：长老补职位、禅让制君王派武将谋臣）
-	XWDoctrineSites::TickTurn(*this);   // 教义建筑改建到点换好，AI 的城自动改建（5j）
-	XWLoyalty::TickTurnPacify(*this);   // 攻下的城：AI 按城主性格下令怀柔 / 镇压 / 教化（5k）
+	XW_TICK(XWGovernor::TickSuccession(*this));
+	XW_TICK(XWOffices::TickTurn(*this));   // 城主的职位对上（5g：长老补职位、禅让制君王派武将谋臣）
+	XW_TICK(XWDoctrineSites::TickTurn(*this));   // 教义建筑改建到点换好，AI 的城自动改建（5j）
+	XW_TICK(XWLoyalty::TickTurnPacify(*this));   // 攻下的城：AI 按城主性格下令怀柔 / 镇压 / 教化（5k）
 
 	// ⭐ 区域项目与皈依（2026-09-26，ER-6-6）：祭祀换神性、有结果型项目走一回合；
 	//    祭坛上没有信仰的专家每回合对本文明的神信仰度 +，到 50 改信（重做落地 1h 挪进传教）
-	XWProject::TickProjects(*this);
-	XWMissionary::TickConversion(*this);
+	XW_TICK(XWProject::TickProjects(*this));
+	XW_TICK(XWMissionary::TickConversion(*this));
 
 	// 术式槽（ER-6-11a d）：升了初阶、换了文明、表里删了的术式统一卸下
-	XWSkillSlots::TickValidate(*this);
+	XW_TICK(XWSkillSlots::TickValidate(*this));
 
 	// 地上的东西（死者掉的装备等）：有文明的人站上去就捡，传回他文明最近的城（ER-6-11c d）
-	XWEquip::TickPickup(*this);
-	XWResources::TickGroundLoot(*this);   // 地上的资源堆（D-2a；L5b 从献祭挪来）
-	XWOracles::Tick(*this);               // 神谕：神选、判完成与到期、三选一（第一版落地 L5b）
+	XW_TICK(XWEquip::TickPickup(*this));
+	XW_TICK(XWResources::TickGroundLoot(*this));   // 地上的资源堆（D-2a；L5b 从献祭挪来）
+	XW_TICK(XWOracles::Tick(*this));   // 神谕：神选、判完成与到期、三选一（第一版落地 L5b）
 
 	// 探索（第一版落地 L5d，合并原挖宝与神迹闯关）：开局放探索点、走近发现、落叶之地探查与再落、各队的章节
-	XWExploration::TickTurn(*this);
+	XW_TICK(XWExploration::TickTurn(*this));
 
 	// 外交（w2）：议和提议过期、停战期到点回和平、厌战涨落
-	XWDiplomacy::TickDiplomacy(*this);
-	XWPacts::TickTurn(*this);   // 盟约：施压三段、召集到期、议和条款跟着提议（第一版落地 L7a）
-	XWMorale::TickTurn(*this);   // 心气：崩溃到期、战斗加的恐惧退一截、振奋到期（第一版落地 L7b）
-	XWCaptives::TickTurn(*this);   // 城破处置（规则兜底挑劫掠、屠城）、逃犯往国境外走（L7b）
-	XWAssassins::TickTurn(*this);   // 刺客走向目标、到了动手（L7b；在差事推进之前）
+	XW_TICK(XWDiplomacy::TickDiplomacy(*this));
+	XW_TICK(XWPacts::TickTurn(*this));   // 盟约：施压三段、召集到期、议和条款跟着提议（第一版落地 L7a）
+	XW_TICK(XWMorale::TickTurn(*this));   // 心气：崩溃到期、战斗加的恐惧退一截、振奋到期（第一版落地 L7b）
+	XW_TICK(XWCaptives::TickTurn(*this));   // 城破处置（规则兜底挑劫掠、屠城）、逃犯往国境外走（L7b）
+	XW_TICK(XWAssassins::TickTurn(*this));   // 刺客走向目标、到了动手（L7b；在差事推进之前）
 
 	// ⭐⭐ 犹格的理性 = 池子余额 —— ⚠️ **必须在状态推进之前**：
 	//    ⭐ 下一行读的就是清醒度，而清醒度的分子正是这一栏。
 	//    ⭐⭐ 人生出来 / 死掉都会动池子，所以这一栏**每回合都在变**。
-	SyncPlayerGodReason();
+	XW_TICK(SyncPlayerGodReason());
 
 	// ⭐⭐ 神的状态推进（M6.2）—— 旧日 → 有限理性 → 古神，
 	//    ⚠️ 而**特质在成为古神那一刻分化出来**。
-	XWDivineState::TickGodStates(*this);
+	XW_TICK(XWDivineState::TickGodStates(*this));
 
 	// ⭐⭐ 屏障（M6.6-R）——
 	//    ⚠️ 紧跟在神的状态推进**之后**：首位古神就是在上一行诞生的。
 	//    ⭐ 措辞是**撤去**不是破碎 —— 犹格的主动决策，堵不如疏。
-	XWOuterGods::TickBarrier(*this);
+	XW_TICK(XWOuterGods::TickBarrier(*this));
 
 	// ⑥ 国库累积与维护费 —— ⚠️ 金币/信仰/科技/文化/神性是文明级的，
 	//    食物与生产力是城市级的，不进国库。
-	TickTreasuries();
-	XWRevenue::TickTurn(*this);   // 减免倒数、规则兜底的王给负了的城拨款（第一版落地 L4）
-	XWCityPlans::TickTurn(*this);   // 建城规划：建好的拿掉、排空了发事件（营建献策，L4-8）
-	XWImprove::TickTileWorks(*this);   // 修改良、砍伐的人离开那一格就放弃（L2a-5b）
-	XWErrands::TickTurn(*this);   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
-	XWRomance::TickTurn(*this);   // 美人计派去的人弄假成真（第一版落地 L6）
-	XWRules::TickJobErrands(*this);   // 传教、出征的差事跟外派工作对一遍（L3b-6）
-	XWEdicts::TickTurn(*this);   // 敕令：许诺到期、谋划判定、年号（第一版落地 L3b）
-	XWPolicies::TickTurn(*this);   // 国策：分阶段推的那一条重算票、换政体作废（L3d-2）
-	XWFactions::TickTurn(*this);   // 派系：攒不满、递联名上书、反扑到期（L3d-5）
-	XWRules::TickDelegatedRescripts(*this);   // 代批的人批他那几组奏章（L3c-7）
-	XWMemorials::TickTurn(*this);   // 奏章：外交来书、留中失望、过期、学者献策（L3c）
-	XWAuthority::TickTurn(*this);   // 王：劳累与累死、精力补满、名分初值、传颂点数入账（第一版落地 L3a）
-	XWYogAbilities::TickTurn(*this);   // 犹格·索托斯的能力：这一回合的面板、预兆、亲临清掉（第一版落地 L5f）
+	XW_TICK(TickTreasuries());
+	XW_TICK(XWRevenue::TickTurn(*this));   // 减免倒数、规则兜底的王给负了的城拨款（第一版落地 L4）
+	XW_TICK(XWCityPlans::TickTurn(*this));   // 建城规划：建好的拿掉、排空了发事件（营建献策，L4-8）
+	XW_TICK(XWImprove::TickTileWorks(*this));   // 修改良、砍伐的人离开那一格就放弃（L2a-5b）
+	XW_TICK(XWErrands::TickTurn(*this));   // 差事往前推一截：进度、败露、到期（第一版落地 L1b；回合卡「各文明结算」）
+	XW_TICK(XWRomance::TickTurn(*this));   // 美人计派去的人弄假成真（第一版落地 L6）
+	XW_TICK(XWRules::TickJobErrands(*this));   // 传教、出征的差事跟外派工作对一遍（L3b-6）
+	XW_TICK(XWEdicts::TickTurn(*this));   // 敕令：许诺到期、谋划判定、年号（第一版落地 L3b）
+	XW_TICK(XWPolicies::TickTurn(*this));   // 国策：分阶段推的那一条重算票、换政体作废（L3d-2）
+	XW_TICK(XWFactions::TickTurn(*this));   // 派系：攒不满、递联名上书、反扑到期（L3d-5）
+	XW_TICK(XWRules::TickDelegatedRescripts(*this));   // 代批的人批他那几组奏章（L3c-7）
+	XW_TICK(XWMemorials::TickTurn(*this));   // 奏章：外交来书、留中失望、过期、学者献策（L3c）
+	XW_TICK(XWAuthority::TickTurn(*this));   // 王：劳累与累死、精力补满、名分初值、传颂点数入账（第一版落地 L3a）
+	XW_TICK(XWYogAbilities::TickTurn(*this));   // 犹格·索托斯的能力：这一回合的面板、预兆、亲临清掉（第一版落地 L5f）
 
 	// ⑦ 🗑️ **「每回合恢复理性」这一步已摘除**（2026-09-19 语义反转）。
 	//
@@ -2590,10 +2593,10 @@ void FXWWorld::RefreshAttributeBonuses()
 void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 {
 	ReseedRandom(Turn);   // 每条随机流按「世界种子 + 用途 + 回合」重新播种：上一回合谁多掷少掷，影响不到这一回合
-	RefreshAttributeBonuses();   // 效果骨架给的四维加值（5d-1）：一回合定一次
+	XW_TICK(RefreshAttributeBonuses());   // 效果骨架给的四维加值（5d-1）：一回合定一次
 	PendingBargains.Reset();   // 讨价还价只在开条件的那一回合有效（1e-3b）
 
-	XWEvents::Prune(*this, AIParams.EventKeepTurns);   // 最近发生的事只留几回合（AI b5）
+	XW_TICK(XWEvents::Prune(*this, AIParams.EventKeepTurns));   // 最近发生的事只留几回合（AI b5）
 
 	// 星位图：空着的星河抽这一手献策（L2a-4），在王和玩家下令之前
 	{
@@ -2648,9 +2651,9 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 
 	// 重置之后分战斗区域、排出手队列：玩家在「回合开始」之后、结算之前行动（`RunTurns` 停在下一回合的回合开始）；
 	// 队首的失控者与自由的失控者这时就动手（ER-6-11d d2-a）
-	XWDomains::BeginRound(*this);   // 领域：到回合数的收起、常驻效果按站位重算（第 4 步 4e-2a）
-	XWCombat::DispatchRoundBegin(*this);   // 每回合开始的触发器跑（4e-2a）
-	XWBattle::BeginRound(*this);
+	XW_TICK(XWDomains::BeginRound(*this));   // 领域：到回合数的收起、常驻效果按站位重算（第 4 步 4e-2a）
+	XW_TICK(XWCombat::DispatchRoundBegin(*this));   // 每回合开始的触发器跑（4e-2a）
+	XW_TICK(XWBattle::BeginRound(*this));
 
 	// 回合开始统一刷新一次视野。
 	// 移动时也会即时刷新，这里是兜底 —— 地形被改变、有人死亡等
@@ -2658,16 +2661,16 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 	RefreshAllKnowledge();
 
 	// 「前往」的人接着走（玩家介入 A-6a）：移动力已重置、视野已刷新，在规则之前（玩家下令的那个时间点）
-	XWMoveOrders::TickGoals(*this);
-	XWMorale::FollowLeaders(*this);   // 小队的队员跟到队长身边（第一版落地 L7b）
+	XW_TICK(XWMoveOrders::TickGoals(*this));
+	XW_TICK(XWMorale::FollowLeaders(*this));   // 小队的队员跟到队长身边（第一版落地 L7b）
 
 	// 规则兜底（AI 第 c 步）：和玩家行动同一个窗口——移动力重置、交战排好、视野刷新之后，结算之前。
 	// 开着大模型时先停在这里，等大模型下完令由表现层调 `RunHeldRules` 补跑（g2）
 	if (bHoldRuleAI) { bRuleAIPending = true; }
 	else
 	{
-		XWRules::RunTurn(*this);
-		XWStoryEngine::Resolve(*this, /*bTurnStart*/ true);   // 碎片剧情：规则兜底跑完那一刻结算（A-3f1）
+		XW_TICK(XWRules::RunTurn(*this));
+		XW_TICK(XWStoryEngine::Resolve(*this, /*bTurnStart*/ true));   // 碎片剧情：规则兜底跑完那一刻结算（A-3f1）
 	}
 }
 

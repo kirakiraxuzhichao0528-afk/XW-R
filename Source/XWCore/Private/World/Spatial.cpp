@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Spatial.h"
+#include "Core/XWDiag.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -220,6 +221,7 @@ int32 GetDistance(const FXWWorld& World, int32 From, int32 To, ESpatialDistance 
 
 void GetTilesWithin(const FXWWorld& World, int32 Center, int32 Radius, ESpatialDistance Kind, TArray<FSpatialTileHit>& Out)
 {
+	XW_DIAG_SCOPE("Spatial::GetTilesWithin");   // 长跑的分阶段计时（L8c1-3）
 	Out.Reset();
 	if (Center == INDEX_NONE || Radius < 0) { return; }
 	const FHexGrid& Grid = World.GetGrid();
@@ -263,6 +265,7 @@ void GetTilesWithin(const FXWWorld& World, int32 Center, int32 Radius, ESpatialD
 
 void GetPeopleWithin(const FXWWorld& World, int32 Center, int32 Radius, ESpatialDistance Kind, TArray<FSpatialPersonHit>& Out, TFunctionRef<bool(FPersonHandle)> Filter)
 {
+	XW_DIAG_SCOPE("Spatial::GetPeopleWithin");   // 长跑的分阶段计时（L8c1-3）
 	Out.Reset();
 	TArray<FSpatialTileHit> Tiles;
 	GetTilesWithin(World, Center, Radius, Kind, Tiles);

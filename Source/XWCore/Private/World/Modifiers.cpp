@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Modifiers.h"
+#include "Core/XWDiag.h"
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
@@ -53,6 +54,8 @@ namespace
 
 	TArray<FModifierEffectDef>& EffectRows() { static TArray<FModifierEffectDef> Rows; return Rows; }
 	bool& EffectsLoaded() { static bool b = false; return b; }
+	/** 效果 Id → 在表里的下标（读表时建；同一个 Id 写了两行时取第一行，和原来的线性查一致；第一版落地 L8c1-2） */
+	TMap<FName, int32>& EffectIndex() { static TMap<FName, int32> M; return M; }
 
 	void LoadEffects(TArray<FString>& OutErrors)
 	{
@@ -73,6 +76,8 @@ namespace
 			Out.Add(MoveTemp(D));
 		}
 		EffectRows() = MoveTemp(Out);
+		EffectIndex().Reset();
+		for (int32 I = 0; I < EffectRows().Num(); ++I) { if (!EffectIndex().Contains(EffectRows()[I].Id)) { EffectIndex().Add(EffectRows()[I].Id, I); } }
 		EffectsLoaded() = true;
 	}
 
@@ -319,7 +324,9 @@ const TArray<FModifierEffectDef>& GetEffects()
 
 const FModifierEffectDef* FindEffect(FName Id)
 {
-	return GetEffects().FindByPredicate([Id](const FModifierEffectDef& D) { return D.Id == Id; });
+	const TArray<FModifierEffectDef>& Rows = GetEffects();
+	const int32* I = EffectIndex().Find(Id);
+	return I ? &Rows[*I] : nullptr;
 }
 
 void SetTerritoryLookup(FTerritoryLookup Lookup)
@@ -468,30 +475,40 @@ bool CheckCondition(const FXWWorld& World, const FModifierTarget& Target, const 
 	return Condition.bNegate ? !bHolds : bHolds;
 }
 
+namespace
+{
+	/** 收好的条目里属于这个效果、条件都成立的加起来（`Get` 与 `GetYields` 共用；第一版落地 L8c1-2 拆出来） */
+	FModifierSum SumHits(const FXWWorld& World, const FModifierTarget& Target, FName Effect, const FModifierEffectDef* Def, const TArray<FModifierHit>& Hits)
+	{
+		FModifierSum Sum;
+		for (const FModifierHit& H : Hits)
+		{
+			if (H.Entry.Effect != Effect) { continue; }
+			bool bAll = true;
+			for (const FModifierCondition& C : H.Entry.Conditions) { bAll &= CheckCondition(World, Target, C); }
+			if (!bAll) { continue; }
+			switch (Def->Stack)
+			{
+			case EModifierStack::Flat:       Sum.Flat += H.Entry.Value; break;
+			case EModifierStack::Percent:    Sum.Percent += H.Entry.Value; break;
+			case EModifierStack::Multiplier: Sum.Multiplier *= 1.0f + H.Entry.Value / 100.0f; break;
+			case EModifierStack::Flag:       Sum.bFlag |= H.Entry.Value > 0.0f; break;
+			case EModifierStack::Max:        Sum.Best = Sum.bHasBest ? FMath::Max(Sum.Best, H.Entry.Value) : H.Entry.Value; Sum.bHasBest = true; break;
+			default: break;
+			}
+		}
+		return Sum;
+	}
+}
+
 FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Effect)
 {
-	FModifierSum Sum;
+	XW_DIAG_SCOPE("Modifiers::Get");   // 长跑的分阶段计时（L8c1-3）
 	const FModifierEffectDef* Def = FindEffect(Effect);
-	if (!Def || Def->Scope != Target.Scope) { return Sum; }
+	if (!Def || Def->Scope != Target.Scope) { return FModifierSum(); }
 	TArray<FModifierHit> Hits;
 	Collect(World, Target, Hits);
-	for (const FModifierHit& H : Hits)
-	{
-		if (H.Entry.Effect != Effect) { continue; }
-		bool bAll = true;
-		for (const FModifierCondition& C : H.Entry.Conditions) { bAll &= CheckCondition(World, Target, C); }
-		if (!bAll) { continue; }
-		switch (Def->Stack)
-		{
-		case EModifierStack::Flat:       Sum.Flat += H.Entry.Value; break;
-		case EModifierStack::Percent:    Sum.Percent += H.Entry.Value; break;
-		case EModifierStack::Multiplier: Sum.Multiplier *= 1.0f + H.Entry.Value / 100.0f; break;
-		case EModifierStack::Flag:       Sum.bFlag |= H.Entry.Value > 0.0f; break;
-		case EModifierStack::Max:        Sum.Best = Sum.bHasBest ? FMath::Max(Sum.Best, H.Entry.Value) : H.Entry.Value; Sum.bHasBest = true; break;
-		default: break;
-		}
-	}
-	return Sum;
+	return SumHits(World, Target, Effect, Def, Hits);
 }
 
 float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, float Base)
@@ -501,10 +518,18 @@ float Apply(const FXWWorld& World, const FModifierTarget& Target, FName Effect, 
 
 FYields GetYields(const FXWWorld& World, const FModifierTarget& Target)
 {
+	XW_DIAG_SCOPE("Modifiers::GetYields");   // 长跑的分阶段计时（L8c1-3）
+	// 同一个目标只收一遍来源，再按每种产出分（第一版落地 L8c1-2：原来每种产出各收一遍，一次 8 遍）
 	FYields Out;
+	TArray<FModifierHit> Hits;
+	bool bCollected = false;
 	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
 	{
-		Out.Values[Y] = Apply(World, Target, FName(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y))), 0.0f);
+		const FName Effect(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y)));
+		const FModifierEffectDef* Def = FindEffect(Effect);
+		if (!Def || Def->Scope != Target.Scope) { Out.Values[Y] = FModifierSum().Apply(0.0f); continue; }
+		if (!bCollected) { Collect(World, Target, Hits); bCollected = true; }
+		Out.Values[Y] = SumHits(World, Target, Effect, Def, Hits).Apply(0.0f);
 	}
 	return Out;
 }

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Observation.h"
+#include "Core/XWDiag.h"
 #include "World/Modifiers.h"
 #include "World/Era.h"
 #include "World/BattleState.h"
@@ -1298,6 +1299,7 @@ namespace
 
 FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 {
+	XW_DIAG_SCOPE("Observe::Person");   // 长跑的分阶段计时（L8c1-3）
 	FPersonObservation Out;
 	Out.Turn = World.GetCurrentTurn();
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -1358,6 +1360,7 @@ FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 
 FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 {
+	XW_DIAG_SCOPE("Observe::City");   // 长跑的分阶段计时（L8c1-3）
 	FCityObservation Out;
 	Out.Turn = World.GetCurrentTurn();
 	Out.City = CityHandle;
@@ -1451,6 +1454,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 
 FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle CivHandle)
 {
+	XW_DIAG_SCOPE("Observe::Civ");   // 长跑的分阶段计时（L8c1-3）
 	FCivObservation Out;
 	Out.Turn = World.GetCurrentTurn();
 	Out.Civ = CivHandle;
