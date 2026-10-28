@@ -34,7 +34,7 @@
 | [BASE.Civilization](NATIONS/文明.md) |  |  |  |  |  |  | 旧 |  |  |  |
 | [BASE.Combat](NATIONS/战斗.md) |  |  | 读写 | 读写·旧 | 读写 | 读写 | 读写 |  | 读 | 读·旧 |
 | [BASE.CombatState](NATIONS/交战状态与数值.md) |  |  |  |  |  |  |  |  | 读 |  |
-| [BASE.Documents](WORLD/文书.md) |  | 本身·读写 |  |  |  |  | 读 |  |  |  |
+| [BASE.Documents](WORLD/文书.md) |  | 本身·读写 |  |  |  |  | 读⚠️读写 |  |  |  |
 | [BASE.Effects](WORLD/效果.md) |  |  | 本身·读写 |  |  |  | 写 |  |  | 读·旧 |
 | [BASE.Entity](WORLD/实体表.md) |  |  |  |  |  |  |  |  | 读 |  |
 | [BASE.Era](GROWTH/时代.md) |  |  |  |  | 读写 |  |  |  | 读 |  |
@@ -58,7 +58,7 @@
 | [COURT.Authority](COURT/王的精力与威望.md) | 读写 | 读 | 读 | 读写 | 读 |  | 读写 |  | 读 | 读·旧 |
 | [COURT.Edicts](COURT/敕令.md) | 读写 | 写 | 读写 | 读写·旧 | 读写 | 读写 | 读写 |  |  | 旧 |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身·读写 |  | 读 | 读·旧 | 写 | 读写 |  |  |  | 旧 |
-| [DRIVE.LLM](DRIVE/大模型.md) | 读 | ⚠️读写·旧 |  |  | 读 | ⚠️读 | ⚠️读 | 读 |  | 旧 |
+| [DRIVE.LLM](DRIVE/大模型.md) | 读⚠️读写 | ⚠️读写·旧 |  |  | 读 | ⚠️读 | ⚠️读 | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 |  | 读 |  | 读 | 读 | 旧 | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) | 读写 | 读写 |  | 读·旧 | 读写 | 读 | 读写·旧 | 读 |  |  |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 读写 | 读写 | 读 | 读写 | 读写·旧 | 读 | 读 | 读·例外 |

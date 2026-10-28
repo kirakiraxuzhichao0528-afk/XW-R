@@ -901,6 +901,12 @@ Captives,AIMassacreGrudge,1.1,规则兜底挑屠城：王「记仇」性格系�
 Captives,AIPillageGreed,1.1,规则兜底挑劫掠：王「贪」性格系数 ≥ 这个
 Assassins,MaxGuards,3,刺杀（第一版落地 L7b，数是占位）：目标身边的护卫至多几个
 Assassins,Rounds,2,刺杀那一场小仗打几回合
+Dialogue,MaxGuests,4,对话（第一版落地 L8b-5，Q-075）：一场至多几人（含主角，用户定 3 甲）
+Dialogue,Rounds,6,一场主角最多说几句
+Dialogue,GoodLine,20,他对王的 恩 − 恨 + 倾向 × TendencyWeight 到这么多：好的一档
+Dialogue,BadLine,-20,不到这么多：坏的一档
+Dialogue,TendencyWeight,0.4,意图看的那一项倾向（偏离 50 的部分）乘这个
+Dialogue,KeepClosed,20,关了的对话留最近几场（每句的文书一直在）
 Market,Markup,0.2,集市（三级交易，第一版落地 L8c6b，数是占位）：卖价 = 估价（外交交易的物价）×（1 + 这个）× 供需
 Market,Buyback,0.5,卖给城：估价 × 这个
 Market,ForeignMarkup,0.3,外国人在集市买：再加这么多（关系值 0 时）

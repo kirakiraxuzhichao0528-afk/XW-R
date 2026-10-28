@@ -728,7 +728,9 @@ FCommandResult AXWDemoGameMode::IssuePlayerCommand(FXWCommand Command, FCiviliza
 	if (!World.IsValid()) { FCommandResult R; R.Code = TEXT("NoWorld"); R.Text = XWText::Str(TEXT("Demo.NoWorld")); return R; }
 	Command.Source = ECommandSource::Player;
 	if (!Command.Issuer.IsSet()) { Command.Issuer = World->GetKingOf(Civ); }
+	if (Command.Verb == ECommandVerb::Speak) { Command.bFlag = XWLLM::IsEnabled(); }   // 对话（L8b-5）：开着大模型就等它演
 	const FCommandResult Result = XWCommand::Issue(*World, Command);
+	if (Result.bOk && Command.Verb == ECommandVerb::Speak && Command.bFlag) { ModelDesk.ReplyDialogues(*World); }
 	UE_LOG(LogTemp, Log, TEXT("[XWDemo] Player command %s: %s"), GetCommandVerbId(Command.Verb), *Result.Code);
 	return Result;
 }

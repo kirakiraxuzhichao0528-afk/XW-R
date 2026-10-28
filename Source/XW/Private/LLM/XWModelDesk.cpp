@@ -12,6 +12,8 @@
 #include "Misc/FileHelper.h"
 #include "World/AIRules.h"
 #include "World/ModelDesk.h"
+#include "World/Dialogue.h"
+#include "World/Commands.h"
 #include "World/Documents.h"
 #include "World/Memorials.h"
 #include "World/Errands.h"
@@ -122,6 +124,44 @@ void FXWModelDesk::WriteMemorials(FXWWorld& World)
 			if (Args.IsEmpty() || !XWModelDesk::ParseWrite(Args, Said, Inner)) { return; }   // 写不出就照模板句
 			XWDocs::SetModelText(*W, Doc, false, Said);
 			XWDocs::SetModelText(*W, Doc, true, Inner);
+		});
+	}
+}
+
+void FXWModelDesk::ReplyDialogues(FXWWorld& World)
+{
+	for (const FDialogue& D : World.Dialogues.List)
+	{
+		if (!D.bOpen || !D.Waiting.IsSet()) { continue; }
+		FDeskWrite Write;
+		int32 Low = 0, High = 2;
+		if (!XWModelDesk::BuildDialogueReply(World, D.Id, Write, Low, High)) { continue; }
+		const int32 Gen = Generation, Id = D.Id, RuleTier = D.RuleTier;
+		const FPersonHandle Host = D.Host, Guest = D.Waiting;
+		FXWWorld* W = &World;
+		auto Answer = [this, Gen, Id, Host, Guest, W](int32 Tier, const FString& Text)
+		{
+			if (Gen != Generation) { return; }
+			FXWCommand C;
+			C.Verb = ECommandVerb::DialogueReply;
+			C.Issuer = Host;
+			C.Source = ECommandSource::Model;
+			C.Slot = Id;
+			C.Target = Guest;
+			C.Amount = (float)Tier;
+			C.Reason = Text;
+			XWCommand::Issue(*W, C);   // 进指令日志：重放照它
+		};
+		if (!XWLLM::IsEnabled() || !XWLLM::IsBackendAvailable(EXWModelBackend::Local) && !XWLLM::IsBackendAvailable(EXWModelBackend::Online)) { Answer(RuleTier, FString()); continue; }
+		TArray<TSharedPtr<FJsonValue>> Messages = { XWLLM::MakeMessage(TEXT("system"), Write.System), XWLLM::MakeMessage(TEXT("user"), Write.User) };
+		TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetWriteToolName(), XWModelDesk::GetToolDescription(), XWModelDesk::GetWriteToolParameters()) };
+		XWLLM::SendChatVia(EXWModelBackend::Local, /*bUrgent*/ true, Messages, Tools, [Answer, RuleTier, Low, High](const FXWLLMReply& Reply)
+		{
+			FString Said, Inner;
+			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetWriteToolName(), TEXT("said")) : FString();
+			if (Args.IsEmpty() || !XWModelDesk::ParseWrite(Args, Said, Inner)) { Answer(RuleTier, FString()); return; }   // 演不出：照规则那一档、模板句
+			const int32 Tier = XWModelDesk::ParseTier(Args);
+			Answer(Tier >= Low && Tier <= High ? Tier : RuleTier, Said + TEXT("\n---\n") + Inner);
 		});
 	}
 }

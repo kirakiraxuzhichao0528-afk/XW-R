@@ -14,6 +14,7 @@ flowchart LR
   UI_CityPanel["城市面板<br/>UI.CityPanel"]
   UI_CraftPanel["打造弹窗<br/>UI.CraftPanel"]
   UI_DealTable["谈判桌<br/>UI.DealTable"]
+  UI_Dialogue["召见对话框<br/>UI.Dialogue"]
   UI_DiploPanel["外交面板<br/>UI.DiploPanel"]
   UI_GameOver["失败画面<br/>UI.GameOver"]
   UI_GameUI["局内界面<br/>UI.GameUI"]
@@ -53,6 +54,7 @@ flowchart LR
   class UI_CityPanel tbd
   class UI_CraftPanel tbd
   class UI_DealTable tbd
+  class UI_Dialogue tbd
   class UI_DiploPanel tbd
   class UI_GameOver tbd
   class UI_GameUI tbd

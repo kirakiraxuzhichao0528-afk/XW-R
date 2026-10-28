@@ -119,7 +119,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.Data](WORLD/数据与参数.md) | 数据与参数 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive | Params.csv | 保留 | 在跑 |
-| [BASE.Documents](WORLD/文书.md) | 文书 | L2 |  | XWCore: World/Documents | Params.csv#Documents | 保留 | 部分 |
+| [BASE.Documents](WORLD/文书.md) | 文书 | L2 |  | XWCore: World/Documents<br>XWCore: World/Dialogue | Params.csv#Documents<br>DialogueIntents.csv<br>Params.csv#Dialogue | 保留 | 部分 |
 | [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers<br>XWCore: World/LandmarkModifiers | ModifierEffects.csv<br>Statuses.csv | 保留 | 在跑 |
 | [BASE.Entity](WORLD/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle |  | 保留 | 在跑 |
 | [BASE.Errands](WORLD/差事.md) | 差事 | L2 |  | XWCore: World/Errands<br>XWCore: World/ErrandPlans | ErrandKinds.csv<br>ErrandPlans.json<br>RewardPools.csv<br>Params.csv#Errands | 保留 | 部分 |

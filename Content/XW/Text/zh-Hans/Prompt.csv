@@ -27,6 +27,14 @@ Prompt.Memo.Draft,草稿（规则写的）——说出口的话：{Said}\n心声
 Prompt.Memo.Honest,句句属实
 Prompt.Memo.Lying,有不实之处（说出口的话照草稿，心声里他知道真相）
 Prompt.Memo.Answer,用工具 write 回答：said 写说出口的话，inner 写心声。
+Prompt.Talk.Role,王召见了这个人，正当面和他说话。你演他：按他的人设、他心里对王的恩畏恨、这场对话前面说过的，回王一句话（说出口的，不超过 80 字），再写他心里的一两句（心声，不超过 40 字）。这一轮你只能在给出的几档结果里挑一档：0 坏（他抵触）、1 中（敷衍）、2 好（他被说动）。
+Prompt.Talk.State,这场对话到现在：\n{History}王这句是在「{Intent}」。这一轮你能挑的档：{Low} ~ {High}（规则估的是 {Rule}）。
+Prompt.Talk.Answer,用工具 write 回答：said 写他说出口的话，inner 写心声，tier 写挑的档。
+Prompt.Intent.Persuade,劝
+Prompt.Intent.Promise,许诺
+Prompt.Intent.Threaten,威胁
+Prompt.Intent.Probe,试探
+Prompt.Intent.Soothe,安抚
 Prompt.Tendency.Extraversion,外向
 Prompt.Tendency.Boldness,胆大
 Prompt.Tendency.Compassion,慈悲

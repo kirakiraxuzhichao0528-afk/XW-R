@@ -28,6 +28,8 @@ public:
 	void AskAhead(const FXWWorld& World);
 	/** 犹格文明这回合收的奏章（L8b-4）：本地模型按上奏的人的口吻重写两层话，回来直接填进文书（大模型关着时什么都不做） */
 	void WriteMemorials(FXWWorld& World);
+	/** 对话（L8b-5）：在等回答的交本地模型演，回来下「回答」（来源大模型；模型失败照规则那一档） */
+	void ReplyDialogues(FXWWorld& World);
 	/** 这一回合的答案放进 Skip（`Turn` = 规则这次跑的回合） */
 	void Fill(FRuleSkip& Skip, int32 Turn) const;
 	/** 路上还有没回来的 */

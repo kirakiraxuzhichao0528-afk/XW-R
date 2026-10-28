@@ -143,6 +143,8 @@ enum class ECommandVerb : uint8
 	CaptureFallen,   // 俘获：Target（同一格倒下的敌人、身边投降的敌人或本国的逃犯）；押进本国离那一格最近的城，成了囚（个人的指令；第一版落地 L7b，Q-047）
 	MarketBuy,       // 在集市买：Item（他所在或身边那座城的城库里挂着的）；用自己的金币（个人的指令；第一版落地 L8c6b，`XWMarket`）
 	MarketSell,      // 卖给城：Item（身上带着的）；卖给本国他所在或身边那座城，城库出钱（个人的指令；L8c6b）
+	Speak,           // 说（对话，第一版落地 L8b-5）：Slot（对话 Id）· Target（对谁说，在场的人）· Id（意图：Persuade 劝 / Promise 许诺 / Threaten 威胁 / Probe 试探 / Soothe 安抚）· Reason（自己补的一句，可空）· bFlag（等大模型回答）；只有主角下
+	DialogueReply,   // 回答（对话，L8b-5）：Slot · Target（回答的人）· Amount（档 0 坏 · 1 中 · 2 好，只能在规则那一档上下一档）· Reason（说出口的话与心声，用「\n---\n」隔开）；大模型的回答走这一条（来源大模型），进指令日志、重放照它
 	TradeItem,       // 私下买卖：Target（卖方）· Item（卖方身上带着的）· Amount（出价，0 = 照卖方开价）；卖方当场按估价与好感答（个人的指令；L8c6b）
 
 	Num

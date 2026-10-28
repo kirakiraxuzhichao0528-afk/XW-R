@@ -10,6 +10,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "World/AIDecisions.h"
+#include "World/Dialogue.h"
 #include "World/Authority.h"
 #include "World/Documents.h"
 #include "World/Memorials.h"
@@ -115,6 +116,39 @@ bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out)
 	return true;
 }
 
+bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out, int32& OutLow, int32& OutHigh)
+{
+	Out = FDeskWrite();
+	const FDialogue* D = XWDialogue::Find(World, DialogueId);
+	if (!D || !D->bOpen || !D->Waiting.IsSet()) { return false; }
+	OutLow = FMath::Max(0, D->RuleTier - 1);
+	OutHigh = FMath::Min(2, D->RuleTier + 1);
+	const FKingRegard Regard = XWAuthority::GetRegard(World, D->Waiting, D->Host);
+	FString History;
+	for (const FDialogueLine& L : D->Lines)   // 这场说过的（最近 8 句）
+	{
+		if (&L - D->Lines.GetData() < D->Lines.Num() - 8) { continue; }
+		const FDocument* Doc = XWDocs::Find(World, L.Document);
+		const FPerson* P = World.GetEntities().FindPerson(L.Speaker);
+		if (Doc && P) { History += P->Name + TEXT(": ") + XWDocs::RenderSaid(World, *Doc) + TEXT("\n"); }
+	}
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Talk.Role"));
+	Out.User = Persona(World, D->Waiting) + TEXT("\n")
+		+ XWText::StrF(TEXT("Prompt.Memo.Regard"), FFormatNamedArguments{ { TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)) }, { TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)) }, { TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)) } }) + TEXT("\n")
+		+ XWText::StrF(TEXT("Prompt.Talk.State"), FFormatNamedArguments{ { TEXT("History"), FText::FromString(History) }, { TEXT("Intent"), FText::FromString(XWText::Str(*(FString(TEXT("Prompt.Intent.")) + D->WaitingIntent.ToString()))) },
+			{ TEXT("Low"), XWText::Int(OutLow) }, { TEXT("High"), XWText::Int(OutHigh) }, { TEXT("Rule"), XWText::Int(D->RuleTier) } }) + TEXT("\n\n")
+		+ XWText::Str(TEXT("Prompt.Talk.Answer"));
+	return true;
+}
+
+int32 ParseTier(const FString& ArgumentsJson)
+{
+	TSharedPtr<FJsonObject> Root;
+	int32 Tier = -1;
+	if (FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ArgumentsJson), Root) && Root.IsValid()) { Root->TryGetNumberField(TEXT("tier"), Tier); }
+	return Tier;
+}
+
 const TCHAR* GetWriteToolName() { return TEXT("write"); }
 
 TSharedRef<FJsonObject> GetWriteToolParameters()
@@ -123,6 +157,7 @@ TSharedRef<FJsonObject> GetWriteToolParameters()
 	const TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
 	Props->SetObjectField(TEXT("said"), Str(TEXT("string")));
 	Props->SetObjectField(TEXT("inner"), Str(TEXT("string")));
+	Props->SetObjectField(TEXT("tier"), Str(TEXT("integer")));   // 对话用（L8b-5），奏章不填
 	const TSharedRef<FJsonObject> Root = Str(TEXT("object"));
 	Root->SetObjectField(TEXT("properties"), Props);
 	Root->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("said")), MakeShared<FJsonValueString>(TEXT("inner")) });

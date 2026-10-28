@@ -2545,6 +2545,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWRomance::TickTurn(*this));   // 美人计派去的人弄假成真（第一版落地 L6）
 	XW_TICK(XWRules::TickJobErrands(*this));   // 传教、出征的差事跟外派工作对一遍（L3b-6）
 	XW_TICK(XWEdicts::TickTurn(*this));   // 敕令：许诺到期、谋划判定、年号（第一版落地 L3b）
+	XW_TICK(XWDialogue::TickTurn(*this));   // 对话：这回合开的关掉，还在等回答的照规则那一档（L8b-5）
 	XW_TICK(XWPolicies::TickTurn(*this));   // 国策：分阶段推的那一条重算票、换政体作废（L3d-2）
 	XW_TICK(XWFactions::TickTurn(*this));   // 派系：攒不满、递联名上书、反扑到期（L3d-5）
 	XW_TICK(XWRules::TickDelegatedRescripts(*this));   // 代批的人批他那几组奏章（L3c-7）

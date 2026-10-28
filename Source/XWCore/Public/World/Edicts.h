@@ -318,6 +318,8 @@ namespace XWEdicts
 		bool (*Run)(FXWWorld& World, const FXWCommand& Command) = nullptr;
 	};
 	XWCORE_API void SetDispatch(FName EdictId, const FEdictDispatch& Dispatch);
+	/** 这道敕令执行完以后再叫（第一版落地 L8b-5：召见开对话）；敕令不回头调登记方 */
+	XWCORE_API void SetAfterExecute(FName EdictId, void (*Fn)(FXWWorld& World, const FXWCommand& Command));
 
 	/** `IssueEdict` 的检查与执行（指令层调） */
 	XWCORE_API FCommandResult Check(const FXWWorld& World, const FXWCommand& Command);

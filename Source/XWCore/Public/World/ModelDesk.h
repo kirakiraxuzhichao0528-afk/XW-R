@@ -68,11 +68,15 @@ namespace XWModelDesk
 {
 	/** 奏章（L8b-4）：这本奏章的文书还是模板句才写；不写返回 false */
 	XWCORE_API bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out);
-	/** 写的工具（`write`：said 说出口的话、inner 心声） */
+	/** 对话的回答（L8b-5）：这场对话在等的那个人；不在等返回 false。`OutLow` / `OutHigh` 是模型能挑的档 */
+	XWCORE_API bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out, int32& OutLow, int32& OutHigh);
+	/** 写的工具（`write`：said 说出口的话、inner 心声；对话再加 tier 档） */
 	XWCORE_API const TCHAR* GetWriteToolName();
 	XWCORE_API TSharedRef<FJsonObject> GetWriteToolParameters();
 	/** 读回答：两段都不空才算 */
 	XWCORE_API bool ParseWrite(const FString& ArgumentsJson, FString& OutSaid, FString& OutInner);
+	/** 对话的回答多一个档（没写 = −1） */
+	XWCORE_API int32 ParseTier(const FString& ArgumentsJson);
 
 	/** 别国的王这一题：`King.*` 里有两个以上候选的决策点；没有可问的返回 false */
 	XWCORE_API bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAsk& Out);

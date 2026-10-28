@@ -201,6 +201,7 @@
 | `XWCore:World/CombatStats` | [BASE.CombatState](NATIONS/交战状态与数值.md) |
 | `XWCore:World/Commands` | [DRIVE.Commands](DRIVE/指令层.md) |
 | `XWCore:World/Crafting` | [AGENT.Equipment](GROWTH/装备与打造.md) |
+| `XWCore:World/Dialogue` | [BASE.Documents](WORLD/文书.md) |
 | `XWCore:World/Diplomacy` | [LAND.Diplomacy](NATIONS/外交.md) |
 | `XWCore:World/Disasters` | [LAND.Disasters](WORLD/灾害.md) |
 | `XWCore:World/DistrictAdjacency` | [LAND.Adjacency](ECON/区域相邻加成.md) |
@@ -338,6 +339,7 @@
 | `Data/BondRules.csv` | [BASE.Bonds](SOCIETY/人际.md) |
 | `Data/Buildings.csv` | [LAND.Districts](ECON/区域与建筑.md)、[LAND.GodSpecials](ECON/神的特色.md) |
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
+| `Data/DialogueIntents.csv` | [BASE.Documents](WORLD/文书.md) |
 | `Data/Disasters.csv` | [LAND.Disasters](WORLD/灾害.md) |
 | `Data/DistrictAdjacency.csv` | [LAND.Adjacency](ECON/区域相邻加成.md) |
 | `Data/Districts.csv` | [LAND.Districts](ECON/区域与建筑.md) |

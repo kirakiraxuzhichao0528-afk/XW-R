@@ -1142,6 +1142,10 @@ namespace
 
 void SetDispatch(FName EdictId, const FEdictDispatch& Dispatch) { Dispatches().Add(EdictId, Dispatch); }
 
+namespace { TMap<FName, void (*)(FXWWorld&, const FXWCommand&)>& AfterExecute() { static TMap<FName, void (*)(FXWWorld&, const FXWCommand&)> M; return M; } }
+
+void SetAfterExecute(FName EdictId, void (*Fn)(FXWWorld& World, const FXWCommand& Command)) { AfterExecute().Add(EdictId, Fn); }
+
 // --- 新敕令（IssueEdict）---------------------------------------------------------
 
 FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
@@ -1187,6 +1191,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 		return Ok();
 	}
 	ExecuteInstant(World, *Def, C);
+	if (auto* const* After = AfterExecute().Find(Def->Id)) { (*After)(World, C); }   // 召见开对话（L8b-5）
 	return Ok();
 }
 

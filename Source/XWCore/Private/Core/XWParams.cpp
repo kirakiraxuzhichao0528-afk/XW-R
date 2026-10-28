@@ -50,6 +50,7 @@
 #include "World/Morale.h"
 #include "World/Captives.h"
 #include "World/Market.h"
+#include "World/Dialogue.h"
 #include "World/Assassination.h"
 #include "World/Disasters.h"
 #include "World/DivinityFlow.h"
@@ -865,6 +866,16 @@ namespace
 		V.Field(TEXT("AIPillageGreed"), P.AIPillageGreed);
 	}
 
+	void Visit(FDialogueParams& P, FXWParamVisitor& V)   // 对话与说服（L8b-5）
+	{
+		V.Field(TEXT("MaxGuests"), P.MaxGuests);
+		V.Field(TEXT("Rounds"), P.Rounds);
+		V.Field(TEXT("GoodLine"), P.GoodLine);
+		V.Field(TEXT("BadLine"), P.BadLine);
+		V.Field(TEXT("TendencyWeight"), P.TendencyWeight);
+		V.Field(TEXT("KeepClosed"), P.KeepClosed);
+	}
+
 	void Visit(FMarketParams& P, FXWParamVisitor& V)   // 集市与私下买卖（L8c6b）
 	{
 		V.Field(TEXT("Markup"), P.Markup);
@@ -1327,6 +1338,7 @@ namespace
 			MakeEntry<FCaptiveParams>(TEXT("Captives")),
 			MakeEntry<FAssassinParams>(TEXT("Assassins")),
 			MakeEntry<FMarketParams>(TEXT("Market")),
+			MakeEntry<FDialogueParams>(TEXT("Dialogue")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
 			MakeEntry<FGazeParams>(TEXT("Gaze")),
@@ -1531,6 +1543,7 @@ XW_DEFINE_PARAMS(FMoraleParams)
 XW_DEFINE_PARAMS(FCaptiveParams)
 XW_DEFINE_PARAMS(FAssassinParams)
 XW_DEFINE_PARAMS(FMarketParams)
+XW_DEFINE_PARAMS(FDialogueParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
 XW_DEFINE_PARAMS(FGazeParams)

@@ -49,6 +49,7 @@
 #include "World/Pacts.h"
 #include "World/Captives.h"
 #include "World/Market.h"
+#include "World/Dialogue.h"
 #include "World/Diplomacy.h"
 #include "World/Equipping.h"
 #include "World/Improving.h"
@@ -132,6 +133,8 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::MarketBuy:           return XWText::Ptr(TEXT("Enum.ECommandVerb.MarketBuy"));
 	case ECommandVerb::MarketSell:          return XWText::Ptr(TEXT("Enum.ECommandVerb.MarketSell"));
 	case ECommandVerb::TradeItem:           return XWText::Ptr(TEXT("Enum.ECommandVerb.TradeItem"));
+	case ECommandVerb::Speak:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Speak"));
+	case ECommandVerb::DialogueReply:       return XWText::Ptr(TEXT("Enum.ECommandVerb.DialogueReply"));
 	case ECommandVerb::RescueFallen:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RescueFallen"));
 	case ECommandVerb::Improve:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Improve"));
 	case ECommandVerb::TileAction:          return XWText::Ptr(TEXT("Enum.ECommandVerb.TileAction"));
@@ -231,6 +234,8 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::MarketBuy: return TEXT("MarketBuy");
 	case ECommandVerb::MarketSell: return TEXT("MarketSell");
 	case ECommandVerb::TradeItem: return TEXT("TradeItem");
+	case ECommandVerb::Speak: return TEXT("Speak");
+	case ECommandVerb::DialogueReply: return TEXT("DialogueReply");
 	case ECommandVerb::RescueFallen: return TEXT("RescueFallen");
 	case ECommandVerb::Improve: return TEXT("Improve");
 	case ECommandVerb::TileAction: return TEXT("TileAction");
@@ -872,6 +877,8 @@ namespace
 		case ECommandVerb::MarketBuy:  return XWMarket::CheckBuy(World, A, C.Item);   // 三级交易（L8c6b）
 		case ECommandVerb::MarketSell: return XWMarket::CheckSell(World, A, C.Item);
 		case ECommandVerb::TradeItem:  return XWMarket::CheckTrade(World, A, C.Target, C.Item, C.Amount);
+		case ECommandVerb::Speak:      return XWDialogue::CheckSpeak(World, C);   // 对话（L8b-5）
+		case ECommandVerb::DialogueReply: return XWDialogue::CheckReply(World, C);
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::CanStart(A, C.Id, World));
 		case ECommandVerb::TileAction:
@@ -1130,6 +1137,8 @@ namespace
 		case ECommandVerb::MarketBuy:  return XWMarket::Buy(World, A, C.Item);
 		case ECommandVerb::MarketSell: return XWMarket::Sell(World, A, C.Item);
 		case ECommandVerb::TradeItem:  return XWMarket::Trade(World, A, C.Target, C.Item, C.Amount);
+		case ECommandVerb::Speak:      return XWDialogue::Speak(World, C);
+		case ECommandVerb::DialogueReply: return XWDialogue::Reply(World, C);
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));
 		case ECommandVerb::Improve:    return FromImprove(XWImprove::Start(A, C.Id, World));
 		case ECommandVerb::TileAction:

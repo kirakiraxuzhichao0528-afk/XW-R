@@ -1012,6 +1012,8 @@ Enum.ECommandVerb.CaptureFallen,捕縛
 Enum.ECommandVerb.MarketBuy,市場で買う
 Enum.ECommandVerb.MarketSell,都市に売る
 Enum.ECommandVerb.TradeItem,内々の売買
+Enum.ECommandVerb.Speak,話す
+Enum.ECommandVerb.DialogueReply,答える
 Enum.EWorldEventKind.ItemBought,市場で買い物
 Enum.EWorldEventKind.ItemSold,都市への売却
 Enum.EWorldEventKind.ItemTraded,内々の売買
