@@ -85,6 +85,7 @@ Threshold,GoalRisePromoteWish,10,普通人：个人目标「往上爬」的人�
 Threshold,CherishedStayDistance,3,交战：在乎的人（好感到心气的「在乎」线）倒在这么多格以内，这一场不撤（L8c7-1，L7b 待审 h28）
 Threshold,ModelPeoplePerAsk,4,大模型（L8b-2）：个人目标一个请求问几个人（本地模型）
 Threshold,ModelCandidatesShown,5,大模型（第一版落地 L8b-2）：每个决策点给它看按档与权排好的前几个候选
+Threshold,ModelRecentShown,8,大模型（L8b-7）：给王的「最近和你有关的变化」列几件最近发生的事（新的在前）
 Threshold,MaxTrialTeams,1,普通人：每个文明同时最多几队在外面探索神迹（在探的差事也算）
 Threshold,TrialMaxDistance,15,普通人：要探索的神迹离派出城最多几格
 Threshold,TrialMinSuccessRate,0.5,普通人：这一章拿到线索的估计几率（按派出的队伍算）到这么多才派

@@ -42,6 +42,9 @@ public:
 	void WaitBlocking(double MaxSeconds);
 	void Cancel();
 	void SetLogPath(const FString& Path) { LogPath = Path; }
+	/** 最近第 Back 次（0 = 最近一次）请求的提示与回答（开发命令 `XW.LLM.Last`，L8b-8）；没有返回空 */
+	FString DescribeTrace(int32 Back) const;
+	int32 NumTraces() const { return Traces.Num(); }
 
 private:
 	struct FEntry
@@ -50,6 +53,20 @@ private:
 		TArray<FString> Keys;
 	};
 	void Send(const struct FDeskAsk& Ask);
+	/** 一次请求的记录（只在内存里留最近 20 次，不进存档） */
+	struct FTrace
+	{
+		FString Kind;
+		int32 Turn = 0;
+		FString System;
+		FString User;
+		FString Answer;
+		FString Error;
+		FString Backend;
+		double Seconds = 0.0;
+	};
+	void Trace(const TCHAR* Kind, int32 Turn, const FString& System, const FString& User, const struct FXWLLMReply& Reply, const FString& Answer);
+	TArray<FTrace> Traces;
 
 	TMap<FString, FEntry> Book;
 	int32 Pending = 0;

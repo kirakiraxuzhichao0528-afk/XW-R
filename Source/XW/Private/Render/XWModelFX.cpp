@@ -7,7 +7,7 @@
 
 namespace
 {
-	TMap<FName, FXWModelFX>& Storage() { static TMap<FName, FXWModelFX> Map; return Map; }
+	TMap<FName, FXWModelFX>& ModelFXStorage() { static TMap<FName, FXWModelFX> Map; return Map; }
 
 	FLinearColor ParseColor(const TSharedPtr<FJsonObject>& O, const TCHAR* Key, const FLinearColor& Default)
 	{
@@ -89,7 +89,7 @@ namespace
 		{
 			const TSharedPtr<FJsonObject> M = Pair.Value->AsObject();
 			if (!M.IsValid()) { continue; }
-			FXWModelFX& FX = Storage().Add(FName(*Pair.Key));
+			FXWModelFX& FX = ModelFXStorage().Add(FName(*Pair.Key));
 			M->TryGetStringField(TEXT("react"), FX.React);
 			M->TryGetStringField(TEXT("whisper"), FX.Whisper);
 			const TArray<TSharedPtr<FJsonValue>>* Items = nullptr;
@@ -185,7 +185,7 @@ namespace
 				}
 			}
 		}
-		UE_LOG(LogTemp, Log, TEXT("[XW.Render] ModelFX: %d models"), Storage().Num());
+		UE_LOG(LogTemp, Log, TEXT("[XW.Render] ModelFX: %d models"), ModelFXStorage().Num());
 	}
 }
 
@@ -193,5 +193,5 @@ const FXWModelFX* XWModelFX::Find(FName MeshName)
 {
 	static bool bLoaded = false;
 	if (!bLoaded) { bLoaded = true; Load(); }
-	return Storage().Find(MeshName);
+	return ModelFXStorage().Find(MeshName);
 }

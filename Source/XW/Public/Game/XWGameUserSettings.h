@@ -64,6 +64,11 @@ public:
 	/** 大模型开没开（E-8a）：存进设置文件；生效靠 `XWLLM::SetEnabled`（进关卡时、设置面板「应用」时） */
 	bool IsLLMEnabled() const { return bLLMEnabled; }
 	void SetLLMEnabled(bool bOn) { bLLMEnabled = bOn; }
+	/** 大模型的另几项（L8b-8）：用哪边、没有本地模型时个人的事走哪、地址；生效靠 `ApplyLLM` */
+	struct FXWLLMUserOptions GetLLMOptions() const;
+	void SetLLMOptions(const struct FXWLLMUserOptions& Options);
+	/** 开关与另几项一起交给大模型调用骨架（进关卡、点「应用」时） */
+	void ApplyLLM() const;
 	/** 不在可选范围内的值落回默认 */
 	void SetLanguage(const FString& Value);
 
@@ -99,6 +104,19 @@ private:
 
 	UPROPERTY(config)
 	bool bLLMEnabled = false;
+
+	/** `EXWModelUse`：0 两边都用 · 1 只用联网 · 2 只用本地 */
+	UPROPERTY(config)
+	int32 LLMUse = 0;
+
+	UPROPERTY(config)
+	bool bLLMLocalToOnline = false;
+
+	UPROPERTY(config)
+	FString LLMOnlineEndpoint;
+
+	UPROPERTY(config)
+	FString LLMLocalEndpoint;
 
 	void SetXWDefaults();
 	void SanitizeXW();

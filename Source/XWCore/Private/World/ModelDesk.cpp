@@ -17,6 +17,8 @@
 #include "World/Memorials.h"
 #include "World/AIUtility.h"
 #include "World/AIRules.h"
+#include "World/Diplomacy.h"
+#include "World/Observation.h"
 #include "World/Edicts.h"
 #include "World/Holdings.h"
 #include "World/Network.h"
@@ -52,13 +54,13 @@ namespace
 			{ TEXT("Parts"), FText::FromString(Parts) } });
 	}
 
-	const TCHAR* const QueryRoles[] = { TEXT("Prompt.Desk.KingRole"), TEXT("Prompt.Desk.GoalRole"), TEXT("Prompt.Desk.MethodRole"), TEXT("Prompt.Memo.Role"), TEXT("Prompt.Talk.Role") };
-	TMap<FName, TArray<float>>& Queries() { static TMap<FName, TArray<float>> M; return M; }
+	const TCHAR* const DeskQueryRoles[] = { TEXT("Prompt.Desk.KingRole"), TEXT("Prompt.Desk.GoalRole"), TEXT("Prompt.Desk.MethodRole"), TEXT("Prompt.Memo.Role"), TEXT("Prompt.Talk.Role") };
+	TMap<FName, TArray<float>>& DeskQueries() { static TMap<FName, TArray<float>> M; return M; }
 
 	/** 角色档案挑出来的几条（L8b-6）；一条都没有返回空 */
 	FString DossierLines(const FXWWorld& World, FPersonHandle H, const TCHAR* RoleKey)
 	{
-		const TArray<float>* Query = Queries().Find(FName(RoleKey));
+		const TArray<float>* Query = DeskQueries().Find(FName(RoleKey));
 		TArray<const FDossierEntry*> Picked;
 		XWDossier::Select(World, H, Query ? *Query : TArray<float>(), Picked);
 		if (Picked.Num() == 0) { return FString(); }
@@ -166,13 +168,13 @@ int32 ParseTier(const FString& ArgumentsJson)
 	return Tier;
 }
 
-void SetQueryVector(FName RoleKey, const TArray<float>& Vector) { Queries().Add(RoleKey, Vector); }
+void SetQueryVector(FName RoleKey, const TArray<float>& Vector) { DeskQueries().Add(RoleKey, Vector); }
 
 void GetMissingQueries(TArray<FName>& OutKeys, TArray<FString>& OutTexts)
 {
-	for (const TCHAR* Key : QueryRoles)
+	for (const TCHAR* Key : DeskQueryRoles)
 	{
-		if (Queries().Contains(FName(Key))) { continue; }
+		if (DeskQueries().Contains(FName(Key))) { continue; }
 		OutKeys.Add(FName(Key));
 		OutTexts.Add(XWText::Str(Key));
 	}
@@ -204,6 +206,43 @@ bool ParseWrite(const FString& ArgumentsJson, FString& OutSaid, FString& OutInne
 	return !OutSaid.IsEmpty() && !OutInner.IsEmpty();
 }
 
+namespace
+{
+	/**
+	 * 最近和你有关的变化（L8b-7）：王的局面（观察层，规则兜底读的同一份）里的最近发生的事（新的在前，至多 `ModelRecentShown` 条）、
+	 * 别国递来的交易提议、与认识的各国现在的关系
+	 */
+	FString DeskRecent(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FCivObservation Obs = XWObserve::ObserveCivilization(World, Civ);
+		const int32 Shown = FMath::Max(0, FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("ModelRecentShown"))));
+		auto CivName = [&World](FCivilizationHandle H) { const FCivilization* C = World.GetEntities().FindCivilization(H); return FText::FromString(C ? C->Name : FString()); };
+		const FString Sep = XWText::Str(TEXT("Prompt.Desk.ListSep"));
+		FString Out;
+		for (int32 I = Obs.Events.Num() - 1, N = 0; I >= 0 && N < Shown; --I, ++N)
+		{
+			const FWorldEvent& E = Obs.Events[I];
+			const FString Other = E.OtherName.IsEmpty() ? FString() : XWText::StrF(TEXT("Prompt.Desk.RecentOther"), FFormatNamedArguments{ { TEXT("Other"), FText::FromString(E.OtherName) } });
+			Out += XWText::StrF(TEXT("Prompt.Desk.RecentEvent"), FFormatNamedArguments{ { TEXT("Turn"), XWText::Int(E.Turn) },
+				{ TEXT("Kind"), FText::FromString(GetWorldEventKindName(E.Kind)) }, { TEXT("Subject"), FText::FromString(E.SubjectName) }, { TEXT("Other"), FText::FromString(Other) } }) + TEXT("\n");
+		}
+		for (const TPair<FCivilizationHandle, FDealOffer>& Offer : Obs.OffersToMe)
+		{
+			FString Gives, Wants;
+			for (const FDealItem& It : Offer.Value.Gives) { Gives += (Gives.IsEmpty() ? FString() : Sep) + XWObserve::DescribeDealItem(World, It); }
+			for (const FDealItem& It : Offer.Value.Wants) { Wants += (Wants.IsEmpty() ? FString() : Sep) + XWObserve::DescribeDealItem(World, It); }
+			Out += XWText::StrF(Offer.Value.bDemand ? TEXT("Prompt.Desk.RecentDemand") : TEXT("Prompt.Desk.RecentOffer"), FFormatNamedArguments{ { TEXT("Civ"), CivName(Offer.Key) },
+				{ TEXT("Gives"), FText::FromString(Gives.IsEmpty() ? FString(TEXT("-")) : Gives) }, { TEXT("Wants"), FText::FromString(Wants.IsEmpty() ? FString(TEXT("-")) : Wants) } }) + TEXT("\n");
+		}
+		for (const FObservedCiv& O : Obs.Others)
+		{
+			Out += XWText::StrF(TEXT("Prompt.Desk.RecentCiv"), FFormatNamedArguments{ { TEXT("Civ"), CivName(O.Handle) },
+				{ TEXT("State"), FText::FromString(GetDiplomaticStateName((EDiplomaticState)O.State)) }, { TEXT("Mine"), XWText::Int(FMath::RoundToInt(O.MyOpinion.Total)) } }) + TEXT("\n");
+		}
+		return Out.IsEmpty() ? FString() : XWText::Str(TEXT("Prompt.Desk.Recent")) + TEXT("\n") + Out;
+	}
+}
+
 bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAsk& Out)
 {
 	Out = FDeskAsk();
@@ -216,7 +255,8 @@ bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAs
 	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Desk.KingRole"));
 	Out.User = Persona(World, King, TEXT("Prompt.Desk.KingRole")) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Desk.KingState"), FFormatNamedArguments{ { TEXT("Gold"), XWText::Int(FMath::RoundToInt(XWHoldings::Get(World, FHolder::Treasury(P->Civilization), EYieldType::Gold))) }, { TEXT("Turn"), XWText::Int(World.GetCurrentTurn()) } })
-		+ TEXT("\n\n") + Questions + TEXT("\n") + XWText::Str(TEXT("Prompt.Desk.Answer"));
+		+ TEXT("\n\n") + DeskRecent(World, P->Civilization)
+		+ TEXT("\n") + Questions + TEXT("\n") + XWText::Str(TEXT("Prompt.Desk.Answer"));
 	return true;
 }
 

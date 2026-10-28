@@ -26,6 +26,16 @@ namespace
 
 	FXWLLMConfig& Storage() { static FXWLLMConfig Config; return Config; }
 	bool& Loaded() { static bool b = false; return b; }
+	FXWLLMUserOptions& UserOptions() { static FXWLLMUserOptions O; return O; }
+	/** 表里的地址（玩家设置的地址空着时用它） */
+	FString& CsvEndpoint() { static FString S; return S; }
+	FString& CsvLocalEndpoint() { static FString S; return S; }
+
+	void ApplyEndpoints()
+	{
+		Storage().Endpoint = UserOptions().OnlineEndpoint.IsEmpty() ? CsvEndpoint() : UserOptions().OnlineEndpoint;
+		Storage().LocalEndpoint = UserOptions().LocalEndpoint.IsEmpty() ? CsvLocalEndpoint() : UserOptions().LocalEndpoint;
+	}
 
 	void Load(TArray<FString>& OutErrors)
 	{
@@ -86,6 +96,9 @@ namespace
 		if (Out.LocalMaxConcurrent < 1 || Out.LocalTimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s LocalMaxConcurrent must be >= 1 and LocalTimeoutSeconds > 0"), File)); }
 		Out.bValid = OutErrors.Num() == ErrorsBefore;
 		Storage() = MoveTemp(Out);
+		CsvEndpoint() = Storage().Endpoint;
+		CsvLocalEndpoint() = Storage().LocalEndpoint;
+		ApplyEndpoints();
 		Loaded() = true;
 	}
 
@@ -268,7 +281,12 @@ namespace
 	bool Route(EXWModelBackend Preferred, EXWModelBackend& Out)
 	{
 		const EXWModelBackend Alt = Other(Preferred);
-		if (!IsBackendAvailable(Preferred)) { Out = Alt; return IsBackendAvailable(Alt); }
+		if (!IsBackendAvailable(Preferred))
+		{
+			if (Preferred == EXWModelBackend::Local && !UserOptions().bLocalToOnline) { return false; }   // 没有本地模型：个人的事交给规则兜底（L8b-8 玩家设置）
+			Out = Alt;
+			return IsBackendAvailable(Alt);
+		}
 		Out = Preferred;
 		const int32 Mine = QueueOf(Preferred).Num() + InFlightOf(Preferred) - MaxConcurrentOf(Preferred);
 		const int32 Theirs = QueueOf(Alt).Num() + InFlightOf(Alt) - MaxConcurrentOf(Alt);
@@ -376,10 +394,21 @@ void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TShar
 	SendChatVia(EXWModelBackend::Online, /*bUrgent*/ false, Messages, Tools, MoveTemp(OnDone));
 }
 
+void SetUserOptions(const FXWLLMUserOptions& Options)
+{
+	GetConfig();   // 先读表，表里的地址才在
+	UserOptions() = Options;
+	ApplyEndpoints();
+}
+
+const FXWLLMUserOptions& GetUserOptions() { return UserOptions(); }
+
 bool IsBackendAvailable(EXWModelBackend Backend)
 {
 	const FXWLLMConfig& Config = GetConfig();
 	if (!Config.bValid) { return false; }
+	if (Backend == EXWModelBackend::Local && UserOptions().Use == EXWModelUse::OnlineOnly) { return false; }
+	if (Backend == EXWModelBackend::Online && UserOptions().Use == EXWModelUse::LocalOnly) { return false; }
 	if (Backend == EXWModelBackend::Local) { return !Config.LocalEndpoint.IsEmpty() && !Config.LocalModel.IsEmpty(); }
 	FString Where;
 	return !Config.Endpoint.IsEmpty() && !FindApiKey(Where).IsEmpty();

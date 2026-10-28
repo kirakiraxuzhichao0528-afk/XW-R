@@ -124,7 +124,7 @@ void AXWDemoPlayerController::BeginPlay()
 	{
 		Settings->ApplyUIScale();
 		Settings->ApplyLanguage();
-		XWLLM::SetEnabled(Settings->IsLLMEnabled());   // E-8a：大模型照设置开关（控制台 XW.LLM.On 照旧能临时切）
+		Settings->ApplyLLM();   // E-8a：大模型照设置开关（控制台 XW.LLM.On 照旧能临时切）；L8b-8 起连同用哪边、地址
 	}
 
 	// ⚠️ 挂哪套界面等 GameMode 通知（EnterSetup / EnterGame）。

@@ -27,6 +27,20 @@
 /** 走哪种模型（L8b-1） */
 enum class EXWModelBackend : uint8 { Online = 0, Local, Num };
 
+/** 用哪边（L8b-8，玩家设置）：两边都用（默认）/ 只用联网 / 只用本地 */
+enum class EXWModelUse : uint8 { Both = 0, OnlineOnly, LocalOnly, Num };
+
+/** 玩家设置里关于大模型的几项（L8b-8；存在 `UXWGameUserSettings`，进关卡、点「应用」时交给这里） */
+struct FXWLLMUserOptions
+{
+	EXWModelUse Use = EXWModelUse::Both;
+	/** 没有本地模型时，本该交本地的（个人目标、差事做法、奏章、对话）改走联网；默认不（交给规则兜底，用户定） */
+	bool bLocalToOnline = false;
+	/** 地址（空 = 照 `LLM.csv`） */
+	FString OnlineEndpoint;
+	FString LocalEndpoint;
+};
+
 /** `LLM.csv` 读出来的设置 */
 struct FXWLLMConfig
 {
@@ -165,6 +179,10 @@ namespace XWLLM
 	/** 大模型开没开（AI 第 g2 步）：默认关，不进存档，每次开游戏都是关的；`XW.LLM.On 1/0` 切换。长跑和场景永远只走规则 */
 	bool IsEnabled();
 	void SetEnabled(bool bEnabled);
+
+	/** 玩家设置（L8b-8）：当场生效（地址换了的，排着的照旧发到新地址） */
+	void SetUserOptions(const FXWLLMUserOptions& Options);
+	const FXWLLMUserOptions& GetUserOptions();
 
 	/** 正在路上的请求数（两边合计） */
 	int32 NumInFlight();

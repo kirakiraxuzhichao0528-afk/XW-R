@@ -668,7 +668,7 @@ void SXWSettingsPanel::Apply()
 	Settings->SetAutosaveIntervalTurns(Pending.AutosaveInterval);
 	Settings->SetLanguage(Pending.Language);   // 下面的 Apply*Settings 里生效
 	Settings->SetLLMEnabled(Pending.bLLM);
-	XWLLM::SetEnabled(Pending.bLLM);   // 当场生效（E-8a）
+	Settings->ApplyLLM();   // 当场生效（E-8a；L8b-8 起连同用哪边、地址）
 	if (TutorialSetter) { TutorialSetter(Pending.bTutorial); }   // 这一局的新手指引
 
 	if (GIsEditor)

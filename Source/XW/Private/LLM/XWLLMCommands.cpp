@@ -4,6 +4,7 @@
 
 #include "Engine/World.h"
 #include "Game/XWDemoGameMode.h"
+#include "Game/XWGameUserSettings.h"
 #include "LLM/XWLLMAsk.h"
 
 #include "Dom/JsonObject.h"
@@ -38,6 +39,60 @@ namespace
 		if (XWLLM::FindApiKey(Where).IsEmpty()) { PrintKeyHelp(); }
 		else { XW_LLM_LOG(TEXT("API key from: %s"), *Where); }
 		XW_LLM_LOG(TEXT("Model %s | in flight %d, queued %d"), XWLLM::IsEnabled() ? TEXT("on") : TEXT("off"), XWLLM::NumInFlight(), XWLLM::NumQueued());
+		// L8b-8：两边各自的队列与玩家设置
+		const FXWLLMUserOptions& O = XWLLM::GetUserOptions();
+		static const TCHAR* const Uses[] = { TEXT("both"), TEXT("online only"), TEXT("local only") };
+		XW_LLM_LOG(TEXT("Use %s | without a local model, personal requests go to %s"), Uses[FMath::Clamp((int32)O.Use, 0, 2)], O.bLocalToOnline ? TEXT("online") : TEXT("rules"));
+		XW_LLM_LOG(TEXT("Online: %s | %s | in flight %d, queued %d"), *Config.Endpoint, XWLLM::IsBackendAvailable(EXWModelBackend::Online) ? TEXT("available") : TEXT("unavailable"),
+			XWLLM::NumInFlightOf(EXWModelBackend::Online), XWLLM::NumQueuedOf(EXWModelBackend::Online));
+		XW_LLM_LOG(TEXT("Local: %s (%s, embed %s) | %s | in flight %d, queued %d"), *Config.LocalEndpoint, *Config.LocalModel, *Config.EmbedModel,
+			XWLLM::IsBackendAvailable(EXWModelBackend::Local) ? TEXT("available") : TEXT("unavailable"), XWLLM::NumInFlightOf(EXWModelBackend::Local), XWLLM::NumQueuedOf(EXWModelBackend::Local));
+	}
+
+	/** 玩家设置的几项（L8b-8；存进设置文件、当场生效）：用哪边 both / online / local，没有本地模型时个人的事走 rules / online，地址（- = 照 LLM.csv） */
+	void Use(const TArray<FString>& Args)
+	{
+		UXWGameUserSettings* Settings = UXWGameUserSettings::Get();
+		if (!Settings) { return; }
+		FXWLLMUserOptions O = Settings->GetLLMOptions();
+		if (Args.Num() >= 1 && Args[0] == TEXT("both")) { O.Use = EXWModelUse::Both; }
+		else if (Args.Num() >= 1 && Args[0] == TEXT("online")) { O.Use = EXWModelUse::OnlineOnly; }
+		else if (Args.Num() >= 1 && Args[0] == TEXT("local")) { O.Use = EXWModelUse::LocalOnly; }
+		else if (Args.Num() >= 2 && Args[0] == TEXT("fallback")) { O.bLocalToOnline = Args[1] == TEXT("online"); }
+		else if (Args.Num() >= 3 && Args[0] == TEXT("endpoint")) { (Args[1] == TEXT("local") ? O.LocalEndpoint : O.OnlineEndpoint) = Args[2] == TEXT("-") ? FString() : Args[2]; }
+		else if (Args.Num() > 0) { XW_LLM_LOG(TEXT("Usage: XW.LLM.Use [both | online | local] | fallback <rules | online> | endpoint <online | local> <url | ->")); return; }
+		Settings->SetLLMOptions(O);
+		Settings->SaveSettings();
+		Settings->ApplyLLM();
+		Status(TArray<FString>());
+	}
+
+	AXWDemoGameMode* FindMode()
+	{
+		UWorld* LevelWorld = GWorld;
+		return LevelWorld ? LevelWorld->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
+	}
+
+	/** 最近第 n 次请求（0 = 最近一次）的提示与回答（L8b-8；只在内存里留最近 20 次） */
+	void Last(const TArray<FString>& Args)
+	{
+		const AXWDemoGameMode* Mode = FindMode();
+		if (!Mode) { XW_LLM_LOG(TEXT("Not in a game")); return; }
+		const int32 Back = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 0;
+		const FString Text = Mode->DescribeModelTrace(Back);
+		if (Text.IsEmpty()) { XW_LLM_LOG(TEXT("No request #%d (%d kept)"), Back, Mode->NumModelTraces()); return; }
+		TArray<FString> Lines;
+		Text.ParseIntoArrayLines(Lines, /*bCullEmpty*/ false);
+		for (const FString& Line : Lines) { XW_LLM_LOG(TEXT("%s"), *Line); }
+	}
+
+	/** 作废这回合提前问的，按现在的局面重问（L8b-8） */
+	void Reask(const TArray<FString>&)
+	{
+		AXWDemoGameMode* Mode = FindMode();
+		if (!Mode) { XW_LLM_LOG(TEXT("Not in a game")); return; }
+		Mode->ReaskModel();
+		XW_LLM_LOG(TEXT("Asked again | in flight %d, queued %d"), XWLLM::NumInFlight(), XWLLM::NumQueued());
 	}
 
 	void On(const TArray<FString>& Args)
@@ -138,6 +193,12 @@ namespace
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Ask));
 	FAutoConsoleCommand GXWLLMOn(TEXT("XW.LLM.On"), TEXT("Turns the model on / off (default off, not saved). Usage: XW.LLM.On [1/0]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&On));
-	FAutoConsoleCommand GXWLLMStatus(TEXT("XW.LLM.Status"), TEXT("Shows model settings, where the key comes from, and in-flight / queued requests (the key is not printed)"),
+	FAutoConsoleCommand GXWLLMStatus(TEXT("XW.LLM.Status"), TEXT("Shows model settings, where the key comes from, and in-flight / queued requests per backend (the key is not printed)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Status));
+	FAutoConsoleCommand GXWLLMUse(TEXT("XW.LLM.Use"), TEXT("Player settings for the model (saved): which backends to use, where personal requests go without a local model, endpoints. Usage: XW.LLM.Use [both | online | local] | fallback <rules | online> | endpoint <online | local> <url | ->"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&Use));
+	FAutoConsoleCommand GXWLLMLast(TEXT("XW.LLM.Last"), TEXT("Prints the prompt and answer of a recent request (0 = latest; the last 20 are kept). Usage: XW.LLM.Last [n]"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&Last));
+	FAutoConsoleCommand GXWLLMReask(TEXT("XW.LLM.Reask"), TEXT("Drops this turn's early answers and asks again from the current state"),
+		FConsoleCommandWithArgsDelegate::CreateStatic(&Reask));
 }

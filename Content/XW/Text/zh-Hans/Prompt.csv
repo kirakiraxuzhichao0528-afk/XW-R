@@ -6,6 +6,12 @@ Prompt.Desk.KingRole,你是一国的王。下面几题是你这回合要拿的�
 Prompt.Desk.GoalRole,下面是几个人，每人一题：他这几年最想要的是什么（个人目标）。按他的性格、恩怨、身份挑一个。
 Prompt.Desk.Persona,【{Name}】{Civ}的人。{Personality} 明显偏高的倾向：{High}；明显偏低的：{Low}。
 Prompt.Desk.KingState,现在是第 {Turn} 回合，国库 {Gold} 金币。
+Prompt.Desk.Recent,最近和你有关的变化：
+Prompt.Desk.RecentEvent,- 第 {Turn} 回合，{Kind}：{Subject}{Other}
+Prompt.Desk.RecentOther,（对方 {Other}）
+Prompt.Desk.RecentOffer,- {Civ} 递来交易提议：给你 {Gives}；要你 {Wants}
+Prompt.Desk.RecentDemand,- {Civ} 向你索要：{Wants}
+Prompt.Desk.RecentCiv,- 与 {Civ}：{State}，你对它的看法 {Mine}
 Prompt.Desk.Question,第 {Q} 题 · {Decision}（{Picks}）：
 Prompt.Desk.PicksOne,挑一个
 Prompt.Desk.PicksMany,按先后挑几个，不挑的就不做

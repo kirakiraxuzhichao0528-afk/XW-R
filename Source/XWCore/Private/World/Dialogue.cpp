@@ -148,13 +148,13 @@ namespace
 
 namespace
 {
-	XWDialogue::FTendencyReader TendencyReader = nullptr;
+	XWDialogue::FTendencyReader DialogueTendencyReader = nullptr;
 }
 
 namespace XWDialogue
 {
 
-void SetTendencyReader(FTendencyReader Reader) { TendencyReader = Reader; }
+void SetTendencyReader(FTendencyReader Reader) { DialogueTendencyReader = Reader; }
 
 const FDialogue* Find(const FXWWorld& World, int32 Id) { return World.Dialogues.List.FindByPredicate([Id](const FDialogue& D) { return D.Id == Id; }); }
 
@@ -174,7 +174,7 @@ int32 GetRuleTier(const FXWWorld& World, FPersonHandle Guest, FPersonHandle Host
 {
 	const FIntentDef* Def = FindIntent(Intent);
 	const FKingRegard R = XWAuthority::GetRegard(World, Guest, Host);
-	const float Lean = Def && TendencyReader ? Def->Sign * (TendencyReader(World, Guest, Def->Tendency) - 50.0f) : 0.0f;
+	const float Lean = Def && DialogueTendencyReader ? Def->Sign * (DialogueTendencyReader(World, Guest, Def->Tendency) - 50.0f) : 0.0f;
 	const float Score = R.Grace - R.Hate + DP().TendencyWeight * Lean;
 	return Score >= DP().GoodLine ? 2 : Score <= DP().BadLine ? 0 : 1;
 }

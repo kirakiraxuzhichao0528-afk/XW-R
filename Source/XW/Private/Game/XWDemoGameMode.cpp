@@ -523,6 +523,15 @@ void AXWDemoGameMode::WriteReplayLine(int32 Turn, const FRuleSkip& Skip)
 		&IFileManager::Get(), FILEWRITE_Append);
 }
 
+void AXWDemoGameMode::ReaskModel()
+{
+	if (!World || World->bRuleAIPending) { return; }   // 规则正在等答案：别动
+	ModelDesk.Cancel();   // 在路上的回来也不认
+	ModelDesk.EmbedDossiers(*World);
+	ModelDesk.AskAhead(*World);
+	ModelDesk.WriteMemorials(*World);
+}
+
 bool AXWDemoGameMode::StartReplay(const FString& SlotName, FString& OutError)
 {
 	if (IsModelThinking()) { OutError = TEXT("The model is thinking; replay after this turn finishes"); return false; }

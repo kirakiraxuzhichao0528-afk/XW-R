@@ -232,6 +232,10 @@ private:
 	void FinishReplay();
 
 public:
+	/** 大模型调度（L8b-8 开发命令）：最近第 Back 次请求的提示与回答；作废这回合提前问的、按现在的局面重问 */
+	FString DescribeModelTrace(int32 Back) const { return ModelDesk.DescribeTrace(Back); }
+	int32 NumModelTraces() const { return ModelDesk.NumTraces(); }
+	void ReaskModel();
 	/** `XW.Replay <存档名>`：读档，照存档时那份指令日志和回放日志往下走到日志末尾，然后停下（用户 2026-10-06 定甲）。出错返回 false 并写原因 */
 	bool StartReplay(const FString& SlotName, FString& OutError);
 	bool IsReplaying() const { return bReplaying; }
