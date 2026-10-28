@@ -4207,8 +4207,6 @@ namespace XWScenario
 			const int32 Want = (int32)S.GetNumberField(TEXT("Turns"));
 			const int32 Got = P && P->PreachCity.IsSet() ? P->PreachTurns : -1;
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("%s preach progress expected %d, got %d"), *Who, Want, Got)); }
-			bool bPaused = false;   // 暂停（信条 · 注视，ER-6-11f b3）
-			if (S.TryGetBoolField(TEXT("Paused"), bPaused) && (!P || P->bPreachPaused != bPaused)) { Run.Fail(Index, FString::Printf(TEXT("%s preaching expected %sto be paused"), *Who, bPaused ? TEXT("") : TEXT("not "))); }
 		}
 		else if (Check == TEXT("Resist") || Check == TEXT("Preach"))
 		{

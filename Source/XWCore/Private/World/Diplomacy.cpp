@@ -824,7 +824,7 @@ void TickDiplomacy(FXWWorld& World)
 		for (FPersonHandle PersonHandle : Civ->People)
 		{
 			const FPerson* Person = Entities.FindPerson(PersonHandle);
-			const FCity* Target = Person && Person->PreachCity.IsSet() && !Person->bPreachPaused ? World.GetCities().Find(Person->PreachCity) : nullptr;
+			const FCity* Target = Person && Person->PreachCity.IsSet() ? World.GetCities().Find(Person->PreachCity) : nullptr;
 			if (Target) { AddGain(Target->Civilization, H, P.FrictionPerPreacher, GainPreachers); }
 		}
 	}
@@ -1595,7 +1595,7 @@ namespace
 		for (FPersonHandle H : C->People)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			const FCity* City = P && P->PreachCity.IsSet() && !P->bPreachPaused ? World.GetCities().Find(P->PreachCity) : nullptr;
+			const FCity* City = P && P->PreachCity.IsSet() ? World.GetCities().Find(P->PreachCity) : nullptr;
 			if (City && City->Civilization == Target) { ++Count; }
 		}
 		return Count;

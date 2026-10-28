@@ -2439,7 +2439,7 @@ namespace
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(P.Civilization);
 		if (!Civ || !CanPreachFor(World, Handle, P, *Civ)) { OutWhyEnd.Set(TEXT("FaithChanged")); return false; }
-		if (P.PreachCity == Job.TargetCity && !P.bPreachPaused) { return true; }   // 在传：站着等判定
+		if (P.PreachCity == Job.TargetCity) { return true; }   // 在传：站着等判定
 
 		// 上一次判定的结果（从下令那回合起的「传教完成」）：记统计；一个都没转过来就换城
 		bool bSwitch = false;

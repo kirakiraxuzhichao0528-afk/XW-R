@@ -348,18 +348,15 @@ PersonPanel.Crafts,技艺：{List}
 PersonPanel.Adept,熟手
 PersonPanel.Mentor,师父 {Name}
 PersonPanel.PreachAllBelieve,城里的人都已信你的神，转不了人。
-PersonPanel.PreachCard,「{Name}」对「{City}」（{Owner}）传教。\n布道 {Preach} · 要 {Turns} 回合{Resume}，到期按那时的布道判定。\n
+PersonPanel.PreachCard,「{Name}」对「{City}」（{Owner}）传教。\n布道 {Preach} · 要 {Turns} 回合，到期按那时的布道判定。\n
 PersonPanel.PreachEstimate,预计转 {Converted} 人（城里不信的共 {Unbelievers} 人）
 PersonPanel.PreachInterrupt,开始后这一回合的行动用完。离开城边、倒下、进入战斗都会打断
 PersonPanel.PreachNextGap,；再多转一个，布道还差 {Gap}。
-PersonPanel.PreachPaused,传教暂停：对「{City}」 已 {Done} / {Turns} 回合 · 站回城边点「继续传教」
 PersonPanel.PreachReset,（进度清零）。
-PersonPanel.PreachResume,（已传 {Turns} 回合，接着算）
 PersonPanel.PreachTo,传教：{City}…
 PersonPanel.Preaching,传教中：对「{City}」 已 {Done} / {Turns} 回合
 PersonPanel.Promote,晋升…
 PersonPanel.Acclaim,传颂（{Cost} 点）
-PersonPanel.ResumePreachTo,继续传教：{City}…
 PersonPanel.SentenceEnd,。
 PersonPanel.SkillGrade,{Skill}（{Grade}）
 PersonPanel.SkillSlot,槽 {Slot} {Skill}

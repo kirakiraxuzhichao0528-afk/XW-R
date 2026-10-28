@@ -243,7 +243,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	// 别国来传教（B-d）：别国的人正对本国的城传教（暂停的不算）
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
 	{
-		if (!P.PreachCity.IsSet() || P.bPreachPaused || P.Civilization == Civ) { return; }
+		if (!P.PreachCity.IsSet() || P.Civilization == Civ) { return; }
 		const FCity* Target = World.GetCities().Find(P.PreachCity);
 		if (!Target || Target->Civilization != Civ) { return; }
 		const FCivilization* From = World.GetEntities().FindCivilization(P.Civilization);

@@ -194,7 +194,6 @@ GameOver.TitleAwakening,アザトースの目覚め
 GameOver.TitleDemise,滅亡の結末
 GameOver.TurnLine,第 {Turn} ターン
 GameOver.TurnLineFounded,第 {Founded} ターンに「{City}」を築き、第 {Turn} ターンまで
-GameUI.TurnHintEvents,Enter / → 次のイベント　·　Esc メニュー
 Lens.Believers,{God}の信者 {Count}
 Lens.CityFaith,「{City}」{Faith}
 Lens.DistrictHere,区域がこのマスを使っているため、改良を建てられない
@@ -242,7 +241,6 @@ TopBar.Luxuries,珍品 {Count} 種
 TopBar.ResearchNone,{Tree}：研究なし
 TopBar.ResearchStalled,{Tree}：{Node} · 進展なし
 TopBar.ResearchTurns,{Tree}：{Node} · {Turns} ターン
-TopBar.StarChart,星位図
 TopBar.Privy,内帑 {Gold} 金
 TopBar.Treasury,金貨 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科学 {Science} · 文化 {Culture}
 TopBar.Energy,気力 内 {Admin} · 外 {Diplomacy} · 軍 {Military} · 神 {Divine} · 疲労 {Strain}{Tier}

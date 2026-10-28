@@ -2201,8 +2201,7 @@ namespace
 				XWMissionary::GetFaithResist(World, People[Index], FGodHandle()), XWMissionary::GetPreach(World, People[Index]));   // 传教（ER-6-11e a；5c 守信换成对外神的抵御）
 			if (const FCity* Preaching = World.GetCities().Find(P->PreachCity))
 			{
-				Fight += FString::Printf(TEXT(" | preaching to %s %d/%d turns%s"), *Preaching->Name, P->PreachTurns, XWMissionary::GetMissionTurns(World, People[Index]),
-					P->bPreachPaused ? TEXT(" (paused; order again next to the city to continue)") : TEXT(""));
+				Fight += FString::Printf(TEXT(" | preaching to %s %d/%d turns"), *Preaching->Name, P->PreachTurns, XWMissionary::GetMissionTurns(World, People[Index]));
 			}
 			if (P->IsIncapacitated() && P->DownedTurn != INDEX_NONE)
 			{

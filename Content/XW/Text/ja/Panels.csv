@@ -342,18 +342,15 @@ PersonPanel.Crafts,技芸：{List}
 PersonPanel.Adept,熟練
 PersonPanel.Mentor,師匠 {Name}
 PersonPanel.PreachAllBelieve,都市の人はみな既にあなたの神を信じており、改宗させる相手がいない。
-PersonPanel.PreachCard,「{Name}」が「{City}」（{Owner}）で布教する。\n説法 {Preach} · {Turns} ターン必要{Resume}。期限の時点の説法で判定する。\n
+PersonPanel.PreachCard,「{Name}」が「{City}」（{Owner}）で布教する。\n説法 {Preach} · {Turns} ターン必要。期限の時点の説法で判定する。\n
 PersonPanel.PreachEstimate,{Converted} 人が改宗する見込み（都市の不信者は計 {Unbelievers} 人）
 PersonPanel.PreachInterrupt,始めるとこのターンの行動は終わる。都市のそばを離れる、倒れる、戦闘に入るといずれも中断される
 PersonPanel.PreachNextGap,。もう一人改宗させるには説法があと {Gap} 足りない。
-PersonPanel.PreachPaused,布教中断：「{City}」へ {Done} / {Turns} ターン済み · 都市のそばに戻って「布教を続ける」を押す
 PersonPanel.PreachReset,（進捗は消える）。
-PersonPanel.PreachResume,（{Turns} ターン分済み。続きから）
 PersonPanel.PreachTo,布教：{City}…
 PersonPanel.Preaching,布教中：「{City}」へ {Done} / {Turns} ターン済み
 PersonPanel.Promote,昇格…
 PersonPanel.Acclaim,頌える（{Cost} 点）
-PersonPanel.ResumePreachTo,布教を続ける：{City}…
 PersonPanel.SentenceEnd,。
 PersonPanel.SkillGrade,{Skill}（{Grade}）
 PersonPanel.SkillSlot,枠 {Slot} {Skill}

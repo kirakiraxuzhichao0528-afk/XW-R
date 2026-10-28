@@ -185,10 +185,8 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 	const EPreachResult Result = CanStart(World, Handle, CityHandle);
 	if (Result != EPreachResult::Ok) { return Result; }
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	const bool bResume = Person->bPreachPaused && Person->PreachCity == CityHandle;   // 信条 · 注视：同一座城接着算（ER-6-11f b3）
 	Person->PreachCity = CityHandle;
-	Person->PreachTurns = bResume ? Person->PreachTurns : 0;
-	Person->bPreachPaused = false;
+	Person->PreachTurns = 0;
 	Person->AttacksLeft = 0;          // 这一回合的行动用完
 	Person->MovementLeft = 0.0f;
 	const FCity* City = World.GetCities().Find(CityHandle);
@@ -209,7 +207,7 @@ EPreachResult Start(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandl
 bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 {
 	FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person || !Person->PreachCity.IsSet() || Person->bPreachPaused) { return false; }
+	if (!Person || !Person->PreachCity.IsSet()) { return false; }
 	{
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::PreachInterrupted;
@@ -264,7 +262,7 @@ void TickPreaching(FXWWorld& World)
 	TArray<FPersonHandle> Preachers;
 	World.GetEntities().ForEachPerson([&Preachers](FPersonHandle H, const FPerson& P)
 	{
-		if (P.PreachCity.IsSet() && !P.bPreachPaused) { Preachers.Add(H); }   // 暂停的不推进
+		if (P.PreachCity.IsSet()) { Preachers.Add(H); }
 	});
 	for (FPersonHandle H : Preachers)   // ⚠️ 注册表序 —— 确定性
 	{

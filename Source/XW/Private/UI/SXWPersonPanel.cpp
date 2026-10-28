@@ -148,7 +148,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	}
 	else if (const FCity* Target = P->PreachCity.IsSet() ? World.GetCities().Find(P->PreachCity) : nullptr)   // 传教（E-6c1）
 	{
-		Out.Status = XWText::Fmt(P->bPreachPaused ? TEXT("PersonPanel.PreachPaused") : TEXT("PersonPanel.Preaching"), TEXT("City"), FText::FromString(Target->Name),
+		Out.Status = XWText::Fmt(TEXT("PersonPanel.Preaching"), TEXT("City"), FText::FromString(Target->Name),
 			TEXT("Done"), XWText::Int(P->PreachTurns), TEXT("Turns"), XWText::Int(XWMissionary::GetMissionTurns(World, Handle)));
 	}
 	else if (P->MoveGoal != INDEX_NONE)
@@ -447,7 +447,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 		Attack.Reason = !P->IsOnMap() ? XWText::Str(TEXT("PersonPanel.NotOnMap")) : !P->IsStanding() ? XWText::Str(TEXT("PersonPanel.IsDowned")) : XWText::Str(TEXT("PersonPanel.NoAttackLeft"));
 	}
 	// 传教（E-6c1）：传着的只给「中止传教」；否则城周围一格的别国城每座一个「传教：城名…」（暂停着的那座写「继续传教」），点了先弹确认卡
-	if (P->PreachCity.IsSet() && !P->bPreachPaused) { AddCheck(XWText::Str(TEXT("PersonPanel.StopPreach")), MakeCommand(ECommandVerb::StopPreach)); }
+	if (P->PreachCity.IsSet()) { AddCheck(XWText::Str(TEXT("PersonPanel.StopPreach")), MakeCommand(ECommandVerb::StopPreach)); }
 	else if (P->IsOnMap())
 	{
 		TArray<FCityHandle> Cities;
@@ -458,7 +458,7 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			if (!City || City->Civilization == P->Civilization || World.GetGrid().GetDistance(P->TileIndex, City->CenterTile) != 1) { continue; }
 			FXWCommand Preach = MakeCommand(ECommandVerb::Preach);
 			Preach.City = C;
-			AddCheck(XWText::Fmt(P->bPreachPaused && P->PreachCity == C ? TEXT("PersonPanel.ResumePreachTo") : TEXT("PersonPanel.PreachTo"), TEXT("City"), FText::FromString(City->Name)), MoveTemp(Preach));
+			AddCheck(XWText::Fmt(TEXT("PersonPanel.PreachTo"), TEXT("City"), FText::FromString(City->Name)), MoveTemp(Preach));
 			Out.Actions.Last().bPreach = true;
 		}
 	}
@@ -511,10 +511,8 @@ FString XWPersonPanel::DescribePreach(const FXWWorld& World, FPersonHandle Perso
 	if (!P || !City) { return FString(); }
 	const FCivilization* Owner = World.GetEntities().FindCivilization(City->Civilization);
 	const FPreachPreview V = XWMissionary::Preview(World, Person, CityHandle);
-	const bool bResume = P->bPreachPaused && P->PreachCity == CityHandle;
 	FString S = XWText::Fmt(TEXT("PersonPanel.PreachCard"),
-		TEXT("Name"), FText::FromString(P->Name), TEXT("City"), FText::FromString(City->Name), TEXT("Owner"), FText::FromString(Owner ? Owner->Name : FString(TEXT("?"))), TEXT("Preach"), XWText::Num(V.Preach, 1), TEXT("Turns"), XWText::Int(XWMissionary::GetMissionTurns(World, Person)),
-		TEXT("Resume"), FText::FromString(bResume ? XWText::Fmt(TEXT("PersonPanel.PreachResume"), TEXT("Turns"), XWText::Int(P->PreachTurns)) : FString()));
+		TEXT("Name"), FText::FromString(P->Name), TEXT("City"), FText::FromString(City->Name), TEXT("Owner"), FText::FromString(Owner ? Owner->Name : FString(TEXT("?"))), TEXT("Preach"), XWText::Num(V.Preach, 1), TEXT("Turns"), XWText::Int(XWMissionary::GetMissionTurns(World, Person)));
 	S += V.Unbelievers == 0 ? XWText::Str(TEXT("PersonPanel.PreachAllBelieve"))
 		: XWText::Fmt(TEXT("PersonPanel.PreachEstimate"), TEXT("Converted"), XWText::Int(V.Converted), TEXT("Unbelievers"), XWText::Int(V.Unbelievers));
 	if (V.NextGap >= 0.0f) { S += XWText::Fmt(TEXT("PersonPanel.PreachNextGap"), TEXT("Gap"), XWText::Num(V.NextGap, 1)); }

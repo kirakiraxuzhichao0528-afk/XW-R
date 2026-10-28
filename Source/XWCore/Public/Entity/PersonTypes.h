@@ -317,9 +317,6 @@ struct FPerson
 	/** 已投入几回合（满 `Faith.MissionTurns` 判定；移动、出手、进入战斗清零） */
 	int32 PreachTurns = 0;
 
-	/** 传教被打断但进度保留（信条 · 注视，ER-6-11f b3）：对同一座城重新下令就接着算 */
-	bool bPreachPaused = false;
-
 	/** 这次交战从哪个世界回合开始（ER-6-11g c5b）：交战第 N 回合 = 当前回合 − 它 + 1；INDEX_NONE = 没在交战 */
 	int32 EngagedSinceTurn = INDEX_NONE;
 
@@ -754,7 +751,6 @@ struct FPerson
 		Ar << Person.MonsterMaxBlood;
 		Ar << Person.PreachCity;   // ⭐ 2026-09-30（ER-6-11e b）—— 45 → 46
 		Ar << Person.PreachTurns;
-		Ar << Person.bPreachPaused;   // ⭐ 2026-10-01（ER-6-11f b3）—— 48 → 49
 		Ar << Person.EngagedSinceTurn;   // ER-6-11g c5b —— 53 → 54
 		Ar << Person.bLandmarkRecovery;  // 远古收尾盘点 R3 —— 56 → 57
 		Ar << Person.Experiences;        // 经历账本（玩家介入 A-3e）—— 70 → 71
