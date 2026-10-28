@@ -7,6 +7,7 @@
 #include "Game/XWNoticeLog.h"
 #include "Game/XWSessionSubsystem.h"
 #include "LLM/XWModelTurn.h"
+#include "LLM/XWModelDesk.h"
 #include "MapGen/MapGenContext.h"
 #include "World/XWWorld.h"
 #include "XWDemoGameMode.generated.h"
@@ -241,6 +242,8 @@ private:
 
 	/** 这一回合的大模型调度（g2；g5c 起真问） */
 	FXWModelTurn ModelTurn;
+	/** 决策框架的大模型调度（第一版落地 L8b-2）：玩家这一回合开始时提前问，规则跑之前把答案放进 Skip */
+	FXWModelDesk ModelDesk;
 
 	/** `StepTurns` 还剩几回合要走 */
 	int32 QueuedTurns = 0;

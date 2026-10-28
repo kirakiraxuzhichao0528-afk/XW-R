@@ -128,6 +128,8 @@ struct FAIRecord
 	TArray<FAIRecordEntry> Top;
 	/** 抽到的是 Top 里第几个；INDEX_NONE = 没有可挑的 */
 	int32 Chosen = INDEX_NONE;
+	/** 是大模型挑的（第一版落地 L8b-2；规则兜底抽签挑的是 false） */
+	bool bModel = false;
 
 	friend FArchive& operator<<(FArchive& Ar, FAIRecord& R);
 };
@@ -186,6 +188,19 @@ namespace XWAIUtility
 	XWCORE_API bool PickBest(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, bool bRecord = true);
 	/** 同上，不改世界（开发命令试挑用） */
 	XWCORE_API bool PickDry(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAIScored& Out, TArray<FAIScored>& OutCandidates);
+
+	// --- 大模型（第一版落地 L8b-2，用户定 2 丙、3 甲）---
+
+	/** 这个决策点开着大模型时可问（`AI/Options.csv` 的 `AskModel`，有一种做法是 Yes 就算） */
+	XWCORE_API bool IsAskModel(FName Decision);
+	/** 一个候选的键（做法 | 对象 | Id | 格）：大模型的答案按它对回这回合的候选，对不上就当没答 */
+	XWCORE_API FString CandidateKey(const FAICandidate& Candidate);
+	/**
+	 * 大模型挑的（规则兜底登记，读这回合的 `FRuleSkip::Picks`）：给过了 `Filter`、按档与权排好的候选，返回挑第几个；INDEX_NONE = 没有答案或对不上，照双效用抽。
+	 * 只问 `IsAskModel` 的决策点；挑中的照规则兜底的路下令（同一套关卡）
+	 */
+	using FAIModelPicker = int32 (*)(const FXWWorld& World, FPersonHandle Actor, FName Decision, const TArray<FAIScored>& Candidates);
+	XWCORE_API void SetModelPicker(FAIModelPicker Picker);
 
 	// --- 记录 ---
 

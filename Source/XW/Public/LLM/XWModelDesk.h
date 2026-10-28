@@ -1,0 +1,53 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Containers/Ticker.h"
+#include "World/Rules.h"
+
+class FXWWorld;
+
+/**
+ * 决策框架的大模型调度（第一版落地 L8b-2；出题与读答案在 XWCore `World/ModelDesk`）。
+ *
+ * | 项 | 做法 |
+ * | --- | --- |
+ * | 提前问 | 玩家这一回合开始时（`AskAhead`）：每个别国的王一个请求（联网、插队），年头前一回合另问各国成年人的个人目标（本地，`PeoplePerAsk` 人一个请求）；答案记给「下一次规则兜底」（现在 + 1 回合） |
+ * | 点下一回合 | 只等已经在路上的（`WhenIdle`，最多等 `WaitBudgetSeconds`），不开新的；没回来的这回合照规则兜底 |
+ * | 用 | 规则跑之前 `Fill` 把这一回合的答案放进 `FRuleSkip::Picks`（回放日志照记，重放时照用、不再问） |
+ * | 作废 | 换世界（读档、重开）`Cancel`：路上的回答回来了丢掉 |
+ * | 日志 | 一次调用一行写进调用日志（jsonl，同 `FXWModelTurn`） |
+ */
+class FXWModelDesk
+{
+public:
+	~FXWModelDesk();
+
+	/** 玩家这一回合开始：给下一次规则兜底提前问（大模型关着时什么都不做） */
+	void AskAhead(const FXWWorld& World);
+	/** 这一回合的答案放进 Skip（`Turn` = 规则这次跑的回合） */
+	void Fill(FRuleSkip& Skip, int32 Turn) const;
+	/** 路上还有没回来的 */
+	bool HasPending() const { return Pending > 0; }
+	/** 等路上的回来（最多等 `MaxSeconds`）再回调；没有在路上的当场回调 */
+	void WhenIdle(double MaxSeconds, TFunction<void()> Then);
+	/** 无头：当场推 HTTP 等路上的回来 */
+	void WaitBlocking(double MaxSeconds);
+	void Cancel();
+	void SetLogPath(const FString& Path) { LogPath = Path; }
+
+private:
+	struct FEntry
+	{
+		int32 TurnFor = 0;
+		TArray<FString> Keys;
+	};
+	void Send(const struct FDeskAsk& Ask);
+
+	TMap<FString, FEntry> Book;
+	int32 Pending = 0;
+	int32 Generation = 0;
+	FString LogPath;
+	FTSTicker::FDelegateHandle IdleTicker;
+};

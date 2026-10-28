@@ -198,6 +198,12 @@ struct FRuleSkip
 
 	/** 这回合开着大模型（玩家介入 A-3i）：这一轮新发生的剧情等它下回合选。「先停再补」不问时为 false，长跑不变 */
 	bool bModelStories = false;
+
+	/**
+	 * 大模型在决策框架的决策点上挑的（第一版落地 L8b-2）：键 = `XWRules::ModelPickKey`（人 + 决策点），值 = 候选键（`XWAIUtility::CandidateKey`）按先后。
+	 * 一个决策点一回合挑几次的（下敕令）按顺序一个一个用；用完了挑「不下了」（有的话）。对不上这回合候选的跳过；都对不上照规则兜底抽
+	 */
+	TMap<FString, TArray<FString>> Picks;
 };
 
 
@@ -209,6 +215,9 @@ namespace XWRules
 	 * OutValuation = 估价明细；没有这份提议返回 NoOffer
 	 */
 	XWCORE_API FCommandResult AnswerDealNow(FXWWorld& World, FCivilizationHandle Answerer, FCivilizationHandle Proposer, FDealValuation& OutValuation);
+
+	/** 大模型在决策框架上挑的答案的键（L8b-2）：人 + 决策点 */
+	inline FString ModelPickKey(FPersonHandle Who, FName Decision) { return FString::Printf(TEXT("%d.%d|%s"), Who.Index, Who.Generation, *Decision.ToString()); }
 
 	/** 决策点答案的键：树种类 + 身份（王 = 文明、城主 = 城、人 = 人）+ 决策点名，例如「王#2.1/研究」 */
 	template <typename THandle>

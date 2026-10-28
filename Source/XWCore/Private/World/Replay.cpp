@@ -99,6 +99,20 @@ FString SkipToJson(const FXWWorld& World, int32 Turn, const FRuleSkip& Skip)
 	S->SetArrayField(TEXT("people"), HandlesJson(Skip.People.Array()));
 	S->SetArrayField(TEXT("reserved"), HandlesJson(Skip.Reserved.Array()));
 	if (Skip.bModelStories) { S->SetBoolField(TEXT("modelStories"), true); }   // A-3i：这回合新发生的剧情等大模型选
+	if (Skip.Picks.Num() > 0)   // 大模型在决策点上挑的（L8b-2）：键 → 候选键按先后
+	{
+		const TSharedRef<FJsonObject> Picks = MakeShared<FJsonObject>();
+		TArray<FString> Keys;
+		Skip.Picks.GetKeys(Keys);
+		Keys.Sort();
+		for (const FString& K : Keys)
+		{
+			TArray<TSharedPtr<FJsonValue>> Arr;
+			for (const FString& V : Skip.Picks[K]) { Arr.Add(MakeShared<FJsonValueString>(V)); }
+			Picks->SetArrayField(K, Arr);
+		}
+		S->SetObjectField(TEXT("picks"), Picks);
+	}
 
 	TArray<TSharedPtr<FJsonValue>> Answers;
 	for (const TPair<FString, FModelAnswer>& A : Skip.Answers)   // 插入的先后
@@ -187,6 +201,15 @@ bool SkipFromJson(const FXWWorld& World, const FString& Line, int32& OutTurn, FR
 	ReadSet(TEXT("people"), Out.People);
 	ReadSet(TEXT("reserved"), Out.Reserved);
 	S->TryGetBoolField(TEXT("modelStories"), Out.bModelStories);
+	const TSharedPtr<FJsonObject>* Picks = nullptr;
+	if (S->TryGetObjectField(TEXT("picks"), Picks))   // 大模型在决策点上挑的（L8b-2）
+	{
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : (*Picks)->Values)
+		{
+			TArray<FString>& List = Out.Picks.Add(P.Key);
+			for (const TSharedPtr<FJsonValue>& V : P.Value->AsArray()) { List.Add(V->AsString()); }
+		}
+	}
 
 	const TArray<TSharedPtr<FJsonValue>>* Answers = nullptr;
 	if (S->TryGetArrayField(TEXT("answers"), Answers))

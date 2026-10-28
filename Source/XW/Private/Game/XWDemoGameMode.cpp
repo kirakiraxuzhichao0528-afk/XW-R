@@ -241,6 +241,7 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 	const double T0 = FPlatformTime::Seconds();
 
 	ModelTurn.Cancel();   // 换世界：路上的大模型回复作废（g5c）
+	ModelDesk.Cancel();
 	QueuedTurns = 0;
 	World = MakeUnique<FXWWorld>();
 	ChronicleNotified = 0;
@@ -305,6 +306,7 @@ void AXWDemoGameMode::BeginCommandLogFile(int32 Seed)
 	CommandLogFlushed = World.IsValid() ? World->CommandLog.Num() : 0;
 	CommandLogFileStart = CommandLogFlushed;
 	ModelTurn.SetLogPath(FPaths::ChangeExtension(CommandLogPath, TEXT("llm.jsonl")));   // 大模型调用日志放在指令日志旁边（g5c）
+	ModelDesk.SetLogPath(FPaths::ChangeExtension(CommandLogPath, TEXT("llm.jsonl")));
 }
 
 void AXWDemoGameMode::FlushCommandLog()
@@ -396,6 +398,7 @@ void AXWDemoGameMode::StepTurn()
 	{
 		WriteReplayLine(World->GetCurrentTurn(), FRuleSkip());   // 规则当场跑完：这回合没有大模型的答案（g7 回放日志照样一行）
 		FinishTurn(T0);
+		ModelDesk.AskAhead(*World);   // 玩家这一回合开始：给下一次规则兜底提前问（L8b-2；关着大模型时什么都不做）
 		return;
 	}
 	TWeakObjectPtr<AXWDemoGameMode> WeakThis(this);
@@ -404,10 +407,19 @@ void AXWDemoGameMode::StepTurn()
 	{
 		AXWDemoGameMode* Mode = WeakThis.Get();
 		if (!Mode || Mode->World.Get() != WorldAtStart) { return; }   // 等的时候关卡没了或世界被换掉（读档、重开）
-		Mode->WriteReplayLine(Mode->World->GetCurrentTurn(), Skip);   // g7：这回合交给规则的那份进回放日志
-		Mode->World->RunHeldRules(Skip);
-		Mode->FinishTurn(T0);
-		Mode->PumpTurns();
+		// 决策框架提前问的（L8b-2）：只等已经在路上的，再放进 Skip
+		Mode->ModelDesk.WhenIdle(XWLLM::GetConfig().WaitBudgetSeconds, [WeakThis, WorldAtStart, T0, Skip]()
+		{
+			AXWDemoGameMode* Mode = WeakThis.Get();
+			if (!Mode || Mode->World.Get() != WorldAtStart) { return; }
+			FRuleSkip Full = Skip;
+			Mode->ModelDesk.Fill(Full, Mode->World->GetCurrentTurn());
+			Mode->WriteReplayLine(Mode->World->GetCurrentTurn(), Full);   // g7：这回合交给规则的那份进回放日志
+			Mode->World->RunHeldRules(Full);
+			Mode->FinishTurn(T0);
+			Mode->ModelDesk.AskAhead(*Mode->World);
+			Mode->PumpTurns();
+		});
 	});
 	if (ModelTurn.IsRunning())   // 真在等：只在开始时提示一次（用户 2026-10-06 定乙）
 	{

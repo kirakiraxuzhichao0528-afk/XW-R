@@ -22,6 +22,8 @@
 #include "HAL/IConsoleManager.h"
 #include "LLM/XWLLMAsk.h"
 #include "LLM/XWModelTurn.h"
+#include "LLM/XWModelDesk.h"
+#include "LLM/XWLLMClient.h"
 #include "MapGen/MapGenerator.h"
 #include "MapGen/MapGenContext.h"
 #include "Misc/DateTime.h"
@@ -239,6 +241,7 @@ void RunSimulation(const TArray<FString>& Args)
 	const bool bHoldRules = CVarSimHoldRules.GetValueOnGameThread() != 0;
 	const int32 LLMTurns = FMath::Clamp(CVarSimLLMTurns.GetValueOnGameThread(), 0, Turns);
 	FXWModelTurn ModelTurn;
+	FXWModelDesk ModelDesk;   // 决策框架的大模型调度（L8b-2）
 	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Rules held, then caught up (g2)")); }
 	// 重放（g7）：真问的那局把每回合交给规则的那份写进回放日志、指令全写进指令日志；XW.Sim.Replay 照回放日志离线重跑
 	FString RecordBase;   // 不带扩展名
@@ -247,6 +250,7 @@ void RunSimulation(const TArray<FString>& Args)
 		RecordBase = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("LLMLogs"), FString::Printf(TEXT("sim_%s"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S"))));
 		const FString ModelLogPath = RecordBase + TEXT(".llm.jsonl");
 		ModelTurn.SetLogPath(ModelLogPath);
+		ModelDesk.SetLogPath(ModelLogPath);
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] The last %d turns ask the model for real (g5c), call log %s, replay log %s.replay.jsonl"), LLMTurns, *FPaths::ConvertRelativePathToFull(ModelLogPath), *FPaths::ConvertRelativePathToFull(RecordBase));
 	}
 	const FString ReplayPath = CVarSimReplay.GetValueOnGameThread();
@@ -284,14 +288,18 @@ void RunSimulation(const TArray<FString>& Args)
 		}
 		else if (World.bRuleAIPending)
 		{
-			ModelTurn.Begin(World, bAsk, [&World, &ReplayRecord, bAsk](const FRuleSkip& Skip)
+			if (bAsk) { ModelDesk.WaitBlocking(XWLLM::GetConfig().WaitBudgetSeconds); }   // 上回合末提前问的（L8b-2）
+			ModelTurn.Begin(World, bAsk, [&World, &ReplayRecord, &ModelDesk, bAsk](const FRuleSkip& Skip)
 			{
-				if (bAsk) { ReplayRecord += XWReplay::SkipToJson(World, World.GetCurrentTurn(), Skip) + TEXT("\n"); }
-				World.RunHeldRules(Skip);
+				FRuleSkip Full = Skip;
+				if (bAsk) { ModelDesk.Fill(Full, World.GetCurrentTurn()); }
+				if (bAsk) { ReplayRecord += XWReplay::SkipToJson(World, World.GetCurrentTurn(), Full) + TEXT("\n"); }
+				World.RunHeldRules(Full);
 			});
 			ModelTurn.WaitBlocking();   // 不问的时候当场就结束了
 			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Turn %d schedule did not finish; rules not caught up"), World.GetCurrentTurn()); }
 		}
+		if (ReplayPath.IsEmpty() && Turn + 1 >= Turns - LLMTurns && LLMTurns > 0) { ModelDesk.AskAhead(World); }   // 下一回合要真问：提前问（L8b-2）
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 		XWSimStats::OnTurnEnd(World);
 		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the protagonist died, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）

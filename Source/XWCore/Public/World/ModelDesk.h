@@ -1,0 +1,73 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
+#include "Dom/JsonObject.h"
+
+class FXWWorld;
+
+/**
+ * ============================================================================
+ * 大模型在决策框架上挑（第一版落地 L8b-2，2026-10-28 用户定 2 丙、3 甲；方案 Plans/方案草稿/L8b-大模型.md 第七节）
+ * ============================================================================
+ *
+ * 规则兜底的决策点（`AI/Options.csv` 的 `AskModel = Yes`）都有一张候选清单；大模型就在**同一张清单**里挑：
+ *
+ * | 项 | 规则 |
+ * | --- | --- |
+ * | 问谁 | 别国的王：`King.*` 六种决策点合成一个请求（联网、插队）；本国以外各国的成年人：个人目标 `Person.Goal`（本地，年头前一回合问，一个请求最多 `PeoplePerAsk` 人） |
+ * | 什么时候问 | 玩家这一回合开始时提前问「下一次规则兜底」要用的（`TurnFor` = 现在 + 1）；回来的答案记成候选键 |
+ * | 每个决策点给什么 | 按档、权排好的前 `CandidatesShown` 个候选：编号、做法、对象、一句说明、档与权、各条考量的分 |
+ * | 回什么 | 每题挑几个编号（外交态度一国一个、下敕令按先后几个、别的一个）+ 一句心声 |
+ * | 怎么用 | 规则跑之前放进 `FRuleSkip::Picks`；决策框架先照它挑（对不上这回合候选的跳过，都对不上照双效用抽），挑中的照规则兜底的路下令 |
+ * | 提示的句子 | 文字表 `Prompt.csv`（中文；日文版也用中文提示、要求用日文答，用户定 4 丙） |
+ * ============================================================================
+ */
+
+/** 一题：一个决策点 */
+struct FDeskQuestion
+{
+	FName Decision;
+	/** 第几个编号对应哪个候选（`XWAIUtility::CandidateKey`），从 1 数 */
+	TArray<FString> Keys;
+	/** 能挑几个（0 = 不限，按先后） */
+	int32 MaxPicks = 1;
+};
+
+/** 一个请求：给一个人（王）或几个人（个人目标） */
+struct FDeskAsk
+{
+	/** 一题一个人；王的几题都是他 */
+	TArray<FPersonHandle> Actors;
+	TArray<FDeskQuestion> Questions;
+	int32 TurnFor = 0;
+	/** 本地模型（个人行动）还是联网（职责决策） */
+	bool bLocal = false;
+	FString System;
+	FString User;
+};
+
+/** 回来的答案：键 = `XWRules::ModelPickKey`，值 = 候选键按先后 */
+struct FDeskAnswer
+{
+	TMap<FString, TArray<FString>> Picks;
+	FString Thought;
+};
+
+namespace XWModelDesk
+{
+	/** 别国的王这一题：`King.*` 里有两个以上候选的决策点；没有可问的返回 false */
+	XWCORE_API bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAsk& Out);
+	/** 个人目标：这几个人各一题（候选少于两个的跳过）；一个都没有返回 false */
+	XWCORE_API bool BuildGoals(const FXWWorld& World, const TArray<FPersonHandle>& People, int32 TurnFor, FDeskAsk& Out);
+
+	/** 工具（`pick`）的名字、说明与参数 */
+	XWCORE_API const TCHAR* GetToolName();
+	XWCORE_API FString GetToolDescription();
+	XWCORE_API TSharedRef<FJsonObject> GetToolParameters();
+
+	/** 读回答（工具参数的 JSON）；编号越界、题号不对的丢掉。全丢了返回 false */
+	XWCORE_API bool Parse(const FDeskAsk& Ask, const FString& ArgumentsJson, FDeskAnswer& Out);
+}

@@ -66,6 +66,7 @@ FArchive& operator<<(FArchive& Ar, FAIRecordEntry& E)
 FArchive& operator<<(FArchive& Ar, FAIRecord& R)
 {
 	Ar << R.Turn << R.Decision << R.Top << R.Chosen;
+	Ar << R.bModel;   // 第一版落地 L8b-2 —— SaveStateVersion 163 → 164
 	return Ar;
 }
 
@@ -454,13 +455,30 @@ bool PickBest(const FXWWorld& World, FPersonHandle Actor, FName Decision, FAISco
 	return PickAmong(World, Actor, Decision, [](const FAICandidate&) { return true; }, 0, Out, bRecord, true);
 }
 
+namespace { FAIModelPicker& ModelPicker() { static FAIModelPicker P = nullptr; return P; } }
+
+void SetModelPicker(FAIModelPicker Picker) { ModelPicker() = Picker; }
+
+bool IsAskModel(FName Decision)
+{
+	const TArray<FOptionDef>* Options = Get().Decisions.Find(Decision);
+	return Options && Options->ContainsByPredicate([](const FOptionDef& D) { return D.bAskModel; });
+}
+
+FString CandidateKey(const FAICandidate& C)
+{
+	return FString::Printf(TEXT("%s|%d.%d.%d|%s|%d"), *C.Option.ToString(), (int32)C.Target.Kind, C.Target.Index, C.Target.Generation, *C.Id.ToString(), C.Tile);
+}
+
 bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord, bool bBestOnly)
 {
 	TArray<FAIScored> All;
 	ScoreAll(World, Actor, Decision, All);
 	All.RemoveAll([&Filter](const FAIScored& S) { return !Filter(S.Candidate); });
 	FRandomStream Stream = StreamFor(World, Actor, Decision, SubKey);
-	const int32 PickedIndex = bBestOnly ? All.IndexOfByPredicate([](const FAIScored& S) { return S.Weight > 0.0f; }) : DualUtility(All, Stream);   // All 已按档、权从高到低排好
+	int32 PickedIndex = ModelPicker() && IsAskModel(Decision) ? ModelPicker()(World, Actor, Decision, All) : INDEX_NONE;   // 大模型挑过的先照它（L8b-2）
+	const bool bModel = All.IsValidIndex(PickedIndex);
+	if (!bModel) { PickedIndex = bBestOnly ? All.IndexOfByPredicate([](const FAIScored& S) { return S.Weight > 0.0f; }) : DualUtility(All, Stream); }   // All 已按档、权从高到低排好
 	const bool bOk = PickedIndex != INDEX_NONE;
 	if (bOk) { Out = All[PickedIndex]; }
 	const FPerson* P = World.GetEntities().FindPerson(Actor);
@@ -470,6 +488,8 @@ bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunc
 	FAIRecord R;
 	R.Turn = World.GetCurrentTurn();
 	R.Decision = Decision;
+	R.bModel = bModel;
+	if (bModel) { XWDiag::Count(TEXT("AIDecisionModel"), Decision, P && P->Civilization.IsSet() ? P->Civilization.Index : INDEX_NONE); }
 	for (const FAIScored& S : All)   // All 已按档、权排好：前 3 名
 	{
 		if (R.Top.Num() >= 3) { break; }
@@ -491,7 +511,7 @@ void Describe(const FXWWorld& World, FPersonHandle Person, FName Decision, TArra
 	for (const FAIRecord& R : *List)
 	{
 		if (!Decision.IsNone() && R.Decision != Decision) { continue; }
-		OutLines.Add(FString::Printf(TEXT("turn %d %s:"), R.Turn, *R.Decision.ToString()));
+		OutLines.Add(FString::Printf(TEXT("turn %d %s%s:"), R.Turn, *R.Decision.ToString(), R.bModel ? TEXT(" (model)") : TEXT("")));
 		for (int32 I = 0; I < R.Top.Num(); ++I)
 		{
 			const FAIRecordEntry& E = R.Top[I];

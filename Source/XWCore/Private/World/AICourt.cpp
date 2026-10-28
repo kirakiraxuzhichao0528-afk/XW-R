@@ -1294,6 +1294,27 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 	XWAICourtImpl::Court() = nullptr;
 }
 
+void PreviewDecision(const FXWWorld& World, FPersonHandle Actor, FName Decision, TArray<FAIScored>& Out)
+{
+	Out.Reset();
+	const FPerson* P = World.GetEntities().FindPerson(Actor);
+	if (!P) { return; }
+	if (!Decision.ToString().StartsWith(TEXT("King.")))
+	{
+		XWAIUtility::Score(World, Actor, Decision, Out);
+		return;
+	}
+	if (!P->Civilization.IsSet() || World.GetRulerOf(P->Civilization) != Actor) { return; }
+	XWAICourtImpl::FCourt C;
+	C.bAsPlayer = World.IsPlayerControlled(P->Civilization);
+	XWAICourtImpl::BuildCourt(World, P->Civilization, C);
+	if (!C.King.IsSet() || !C.Data) { return; }
+	XWAICourtImpl::FCourt* Before = XWAICourtImpl::Court();
+	XWAICourtImpl::Court() = &C;
+	XWAIUtility::Score(World, Actor, Decision, Out);
+	XWAICourtImpl::Court() = Before;
+}
+
 int32 PickOracle(const FXWWorld& World, const FOracleSeat& Seat)
 {
 	return XWAICourtImpl::PickOracle(World, Seat);

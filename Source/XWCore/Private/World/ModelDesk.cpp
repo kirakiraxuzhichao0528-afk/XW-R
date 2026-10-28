@@ -1,0 +1,186 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+// 大模型在决策框架上挑：出题与读答案（第一版落地 L8b-2；规则见 ModelDesk.h）
+
+#include "World/ModelDesk.h"
+
+#include "Core/XWText.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/Personality.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "World/AIDecisions.h"
+#include "World/AIUtility.h"
+#include "World/AIRules.h"
+#include "World/Edicts.h"
+#include "World/Holdings.h"
+#include "World/Network.h"
+#include "World/Rules.h"
+#include "World/XWWorld.h"
+
+namespace
+{
+	const TCHAR* const KingDecisions[] = { TEXT("King.Approach"), TEXT("King.Direction"), TEXT("King.Research"), TEXT("King.Edict"), TEXT("King.Rescript"), TEXT("King.Oracle") };
+	const FName GoalDecision(TEXT("Person.Goal"));
+
+	int32 Shown() { return FMath::Max(2, FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("ModelCandidatesShown")))); }
+
+	/** 这个决策点一次能挑几个：外交态度一国一个、下敕令按先后几个、朱批一本一个（都不限），别的一个 */
+	int32 MaxPicksOf(FName Decision)
+	{
+		const FString D = Decision.ToString();
+		return D == TEXT("King.Approach") || D == TEXT("King.Edict") || D == TEXT("King.Rescript") ? 0 : 1;
+	}
+
+	/** 候选的一行：编号、做法、对象、说明、档与权、考量 */
+	FString CandidateLine(const FXWWorld& World, int32 Number, const FAIScored& S)
+	{
+		const FAICandidate& C = S.Candidate;
+		FString Option = C.Option.ToString();
+		if (const FEdictDef* Edict = XWEdicts::Find(C.Option)) { Option = Edict->DisplayName; }   // 敕令用名字
+		FString Parts;
+		for (const TPair<FName, float>& P : S.Parts) { Parts += FString::Printf(TEXT(" %s=%.2f"), *P.Key.ToString(), P.Value); }
+		return XWText::StrF(TEXT("Prompt.Desk.Candidate"), FFormatNamedArguments{
+			{ TEXT("N"), XWText::Int(Number) }, { TEXT("Option"), FText::FromString(Option) },
+			{ TEXT("Target"), FText::FromString(C.Target.IsSet() ? XWNetwork::GetNodeName(World, C.Target) : FString(TEXT("-"))) },
+			{ TEXT("Label"), FText::FromString(C.Label) }, { TEXT("Rank"), XWText::Int(S.Rank) }, { TEXT("Weight"), XWText::Num(S.Weight, 2) },
+			{ TEXT("Parts"), FText::FromString(Parts) } });
+	}
+
+	/** 一个人的人设：名字、性格、倾向分档（高 ≥ 65、低 ≤ 35）；L8b-6 换成角色档案 */
+	FString Persona(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { return FString(); }
+		const FCivilization* Civ = World.GetEntities().FindCivilization(P->Civilization);
+		FString High, Low;
+		const FString Sep = XWText::Str(TEXT("Prompt.Desk.ListSep"));
+		for (int32 T = 0; T < (int32)ETendency::Num; ++T)
+		{
+			const float V = XWAIUtility::GetTendency(World, H, (ETendency)T);
+			const FString Name = XWText::Str(*(FString(TEXT("Prompt.Tendency.")) + GetTendencyId((ETendency)T)));
+			if (V >= 65.0f) { High += (High.IsEmpty() ? FString() : Sep) + Name; }
+			else if (V <= 35.0f) { Low += (Low.IsEmpty() ? FString() : Sep) + Name; }
+		}
+		return XWText::StrF(TEXT("Prompt.Desk.Persona"), FFormatNamedArguments{
+			{ TEXT("Name"), FText::FromString(P->Name) }, { TEXT("Civ"), FText::FromString(Civ ? Civ->Name : FString()) },
+			{ TEXT("Personality"), FText::FromString(XWPersonality::DescribeForPrompt(P->Personality)) },
+			{ TEXT("High"), FText::FromString(High.IsEmpty() ? FString(TEXT("-")) : High) }, { TEXT("Low"), FText::FromString(Low.IsEmpty() ? FString(TEXT("-")) : Low) } });
+	}
+
+	/** 一题：决策点的候选（两个以上才问）；加进 Out，题目的文字加进 Text */
+	bool AddQuestion(const FXWWorld& World, FPersonHandle Actor, FName Decision, FDeskAsk& Out, FString& Text)
+	{
+		TArray<FAIScored> All;
+		XWAIDecisions::PreviewDecision(World, Actor, Decision, All);
+		All.RemoveAll([](const FAIScored& S) { return S.Weight <= 0.0f; });
+		if (All.Num() < 2) { return false; }
+		FDeskQuestion& Q = Out.Questions.AddDefaulted_GetRef();
+		Q.Decision = Decision;
+		Q.MaxPicks = MaxPicksOf(Decision);
+		Text += XWText::StrF(TEXT("Prompt.Desk.Question"), FFormatNamedArguments{
+			{ TEXT("Q"), XWText::Int(Out.Questions.Num()) }, { TEXT("Decision"), FText::FromString(XWText::Str(*(FString(TEXT("Prompt.Decision.")) + Decision.ToString().Replace(TEXT("."), TEXT("_"))))) },
+			{ TEXT("Picks"), FText::FromString(Q.MaxPicks == 0 ? XWText::Str(TEXT("Prompt.Desk.PicksMany")) : XWText::Str(TEXT("Prompt.Desk.PicksOne"))) } }) + TEXT("\n");
+		for (int32 I = 0; I < FMath::Min(All.Num(), Shown()); ++I)
+		{
+			Q.Keys.Add(XWAIUtility::CandidateKey(All[I].Candidate));
+			Text += CandidateLine(World, I + 1, All[I]) + TEXT("\n");
+		}
+		Out.Actors.Add(Actor);
+		return true;
+	}
+}
+
+namespace XWModelDesk
+{
+
+bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAsk& Out)
+{
+	Out = FDeskAsk();
+	Out.TurnFor = TurnFor;
+	const FPerson* P = World.GetEntities().FindPerson(King);
+	if (!P || !P->Civilization.IsSet()) { return false; }
+	FString Questions;
+	for (const TCHAR* D : KingDecisions) { AddQuestion(World, King, D, Out, Questions); }
+	if (Out.Questions.Num() == 0) { return false; }
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Desk.KingRole"));
+	Out.User = Persona(World, King) + TEXT("\n")
+		+ XWText::StrF(TEXT("Prompt.Desk.KingState"), FFormatNamedArguments{ { TEXT("Gold"), XWText::Int(FMath::RoundToInt(XWHoldings::Get(World, FHolder::Treasury(P->Civilization), EYieldType::Gold))) }, { TEXT("Turn"), XWText::Int(World.GetCurrentTurn()) } })
+		+ TEXT("\n\n") + Questions + TEXT("\n") + XWText::Str(TEXT("Prompt.Desk.Answer"));
+	return true;
+}
+
+bool BuildGoals(const FXWWorld& World, const TArray<FPersonHandle>& People, int32 TurnFor, FDeskAsk& Out)
+{
+	Out = FDeskAsk();
+	Out.TurnFor = TurnFor;
+	Out.bLocal = true;
+	FString Text;
+	for (FPersonHandle H : People)
+	{
+		FString One;
+		if (!AddQuestion(World, H, GoalDecision, Out, One)) { continue; }
+		Text += Persona(World, H) + TEXT("\n") + One + TEXT("\n");
+	}
+	if (Out.Questions.Num() == 0) { return false; }
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Desk.GoalRole"));
+	Out.User = Text + XWText::Str(TEXT("Prompt.Desk.Answer"));
+	return true;
+}
+
+const TCHAR* GetToolName() { return TEXT("pick"); }
+
+FString GetToolDescription() { return XWText::Str(TEXT("Prompt.Desk.Tool")); }
+
+TSharedRef<FJsonObject> GetToolParameters()
+{
+	// {"thought": string, "picks": [{"q": int, "choices": [int]}]}
+	auto Str = [](const FString& Type) { TSharedRef<FJsonObject> O = MakeShared<FJsonObject>(); O->SetStringField(TEXT("type"), Type); return O; };
+	const TSharedRef<FJsonObject> Choices = Str(TEXT("array"));
+	Choices->SetObjectField(TEXT("items"), Str(TEXT("integer")));
+	const TSharedRef<FJsonObject> ItemProps = MakeShared<FJsonObject>();
+	ItemProps->SetObjectField(TEXT("q"), Str(TEXT("integer")));
+	ItemProps->SetObjectField(TEXT("choices"), Choices);
+	const TSharedRef<FJsonObject> Item = Str(TEXT("object"));
+	Item->SetObjectField(TEXT("properties"), ItemProps);
+	Item->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("q")), MakeShared<FJsonValueString>(TEXT("choices")) });
+	const TSharedRef<FJsonObject> Picks = Str(TEXT("array"));
+	Picks->SetObjectField(TEXT("items"), Item);
+	const TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
+	Props->SetObjectField(TEXT("thought"), Str(TEXT("string")));
+	Props->SetObjectField(TEXT("picks"), Picks);
+	const TSharedRef<FJsonObject> Root = Str(TEXT("object"));
+	Root->SetObjectField(TEXT("properties"), Props);
+	Root->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("picks")) });
+	return Root;
+}
+
+bool Parse(const FDeskAsk& Ask, const FString& ArgumentsJson, FDeskAnswer& Out)
+{
+	Out = FDeskAnswer();
+	TSharedPtr<FJsonObject> Root;
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ArgumentsJson), Root) || !Root.IsValid()) { return false; }
+	Root->TryGetStringField(TEXT("thought"), Out.Thought);
+	const TArray<TSharedPtr<FJsonValue>>* Picks = nullptr;
+	if (!Root->TryGetArrayField(TEXT("picks"), Picks)) { return false; }
+	for (const TSharedPtr<FJsonValue>& V : *Picks)
+	{
+		const TSharedPtr<FJsonObject> O = V->AsObject();
+		int32 Q = 0;
+		const TArray<TSharedPtr<FJsonValue>>* Choices = nullptr;
+		if (!O.IsValid() || !O->TryGetNumberField(TEXT("q"), Q) || !Ask.Questions.IsValidIndex(Q - 1) || !O->TryGetArrayField(TEXT("choices"), Choices)) { continue; }
+		const FDeskQuestion& Question = Ask.Questions[Q - 1];
+		TArray<FString>& List = Out.Picks.FindOrAdd(XWRules::ModelPickKey(Ask.Actors[Q - 1], Question.Decision));
+		for (const TSharedPtr<FJsonValue>& C : *Choices)
+		{
+			const int32 N = (int32)C->AsNumber();
+			if (!Question.Keys.IsValidIndex(N - 1) || List.Contains(Question.Keys[N - 1])) { continue; }
+			if (Question.MaxPicks > 0 && List.Num() >= Question.MaxPicks) { break; }
+			List.Add(Question.Keys[N - 1]);
+		}
+		if (List.Num() == 0) { Out.Picks.Remove(XWRules::ModelPickKey(Ask.Actors[Q - 1], Question.Decision)); }
+	}
+	return Out.Picks.Num() > 0;
+}
+
+} // namespace XWModelDesk

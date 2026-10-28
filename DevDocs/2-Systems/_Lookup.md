@@ -32,6 +32,7 @@
 | `XW:LLM/XWLLMAsk` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWLLMClient` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWLLMCommands` | [DRIVE.LLM](DRIVE/大模型.md) |
+| `XW:LLM/XWModelDesk` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:LLM/XWModelTurn` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:Look/XWLookSubsystem` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWArtTestHex` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
@@ -242,6 +243,7 @@
 | `XWCore:World/Market` | [LAND.Market](ECON/集市与私下买卖.md) |
 | `XWCore:World/Memorials` | [DRIVE.PlayerEvents](COURT/玩家事件.md) |
 | `XWCore:World/Missionary` | [YOG.Faith](GODS/信仰与传教.md) |
+| `XWCore:World/ModelDesk` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XWCore:World/ModelMemory` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XWCore:World/ModelPrompt` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XWCore:World/Modifiers` | [BASE.Effects](WORLD/效果.md) |
@@ -433,6 +435,7 @@
 | `Text/zh-Hans/Menu.csv` | [BASE.Shell](META/游戏流程.md) |
 | `Text/zh-Hans/Names.csv` | [BASE.Person](SOCIETY/人.md) |
 | `Text/zh-Hans/Panels.csv` | [UI.BargainCard](../3-Art/UI/讨价还价卡.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
+| `Text/zh-Hans/Prompt.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Text/zh-Hans/RenderParams.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Text/zh-Hans/Settings.csv` | [BASE.Shell](META/游戏流程.md) |
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |

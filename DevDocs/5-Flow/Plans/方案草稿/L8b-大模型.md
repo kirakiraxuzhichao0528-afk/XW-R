@@ -225,4 +225,5 @@
 | # | 状态 | 落地 / 和方案不一样的地方 |
 | --- | --- | --- |
 | L8b-1 调用骨架 | 进行中 | 已做（2026-10-28）：`XWLLMClient` 两种后端（联网、本地 OpenAI 兼容口）各一条队，排队超出 `OverflowQueue` 挪到更空的一边，联网没密钥或连不上交给本地，职责决策插队（`SendChatVia`），嵌入向量 `Embed`（本地 `/embeddings`）；`LLM.csv` 加六行。没做：后台提前问、过期丢、回放——放进 L8b-2 的新调度一起做 |
-| L8b-2 ~ L8b-9 | 未开始 | — |
+| L8b-2 决策点接大模型 | 完成（2026-10-28） | XWCore `World/ModelDesk`（出题：王的六种决策点合成一个请求、个人目标几人一个请求；读答案：工具 `pick`）；决策框架登记「大模型挑的」（`XWAIUtility::SetModelPicker`，规则兜底读 `FRuleSkip::Picks`：先后里第一个对得上这回合候选的，下敕令用完了挑「不下了」）；决策记录记 `bModel`（存档 164）；回放日志记 `picks`；XW `FXWModelDesk`：玩家这一回合开始提前问（王走联网插队、个人目标走本地），点下一回合只等在路上的（`WhenIdle`），规则跑前 `Fill`；提示词进文字表 `Prompt.csv`（中文，日文回退到它）；`Person.Goal` 的 `AskModel` 改 Yes；阈值 `ModelCandidatesShown` 5、`ModelPeoplePerAsk` 4。g5 的王、城主决策节点**不再问**（`XWModelTurn` 不出这两类题）；节点本身、`AI/Decisions.csv`、`FModelAnswer` 的删除放 L8b-9 清理。大模型关着：22 项测试过、两局 100 回合与基线逐行一致。没跑真模型 |
+| L8b-3 ~ L8b-9 | 未开始 | — |

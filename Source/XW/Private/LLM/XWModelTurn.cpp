@@ -134,12 +134,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			const int32 DirectionPeriod = FMath::Max(1, Config.DirectionPeriod);
 			const bool bDirection = (Turn + I) % DirectionPeriod == ((Config.DirectionOffset % DirectionPeriod) + DirectionPeriod) % DirectionPeriod;
 			const bool bPlayer = World.IsPlayerControlled(Civ);   // 玩家操控的犹格文明（A-2）：王、城主是玩家，不问；交战、精英照问
-			TSet<FString> King;
-			for (const XWAITree::FDecisionInfo& D : KingDecisions)
-			{
-				if (bPlayer) { break; }
-				if (D.When == TEXT("HasCandidates") || (D.When == TEXT("DiplomacyEventOrPeriodic") && bDiplomacy) || (D.When == TEXT("Periodic") && bDirection)) { King.Add(D.Name); }
-			}
+			const TSet<FString> King;   // g5 的王、城主的决策节点不再问：由决策框架接替（第一版落地 L8b-2，用户定 3 甲；`FXWModelDesk`）
 
 			// 城主：排产在队列空了或城出事时问；打造、项目、开商路（隔回合问）同一座城隔几回合问一次（2026-10-07）。
 			// 最久没问过的城先；一个请求最多带几个城主，只算真有题目的（Build 里截）
@@ -157,10 +152,6 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				const bool bPeriodic = !LastPeriodic || Turn - *LastPeriodic >= FMath::Max(1, Config.GovernorInterval);
 				FModelGovernorAsk Ask;
 				Ask.City = CityHandle;
-				for (const XWAITree::FDecisionInfo& D : GovernorDecisions)
-				{
-					if (D.When == TEXT("HasCandidates") || (D.When == TEXT("QueueEmptyOrCityEvent") && bBusy) || (D.When == TEXT("EveryFewTurns") && bPeriodic)) { Ask.Decisions.Add(D.Name); }
-				}
 				if (Ask.Decisions.Num() > 0) { Governors.Add(MoveTemp(Ask)); }
 			}
 			// 战场（g6a）：和上次问过的一模一样就沿用上次的意图，否则问

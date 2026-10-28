@@ -13,14 +13,14 @@ King.Direction,Gold,0,1,,Year,No,Yes,王立方针：金币
 King.Direction,Military,0,1,,Year,No,Yes,王立方针：军事
 King.Direction,Culture,0,1,,Year,No,Yes,王立方针：文化
 King.Research,Star,0,1,,Turn,No,Yes,研究（L8c4）：这一手里的星，权 = 解锁物分 ÷ 实际花费（方针的倾向已乘在权重里）
-Person.Goal,Love,0,1,Goal.Love,Year,No,No,个人目标（L8c4）：求爱，对象是那个人
-Person.Goal,Revenge,0,1,Goal.Hatred | Goal.Vengeance,Year,No,No,个人目标：复仇，对象是那个人
-Person.Goal,Rise,0,1,Goal.Ambition | Goal.RankLow,Year,No,No,个人目标：往上爬
-Person.Goal,Wealth,0,0.8,Goal.Greed,Year,No,No,个人目标：敛财
-Person.Goal,Family,0,1,Goal.Warmth | Goal.Family,Year,No,No,个人目标：护家
-Person.Goal,Faith,0,1,Goal.Faith,Year,No,No,个人目标：敬神，对象是主信的神
-Person.Goal,Knowledge,0,0.8,Goal.Curiosity,Year,No,No,个人目标：求知
-Person.Goal,Nothing,0,0.35,,Year,No,No,个人目标：没有（都不到线时多半落到这里）
+Person.Goal,Love,0,1,Goal.Love,Year,No,Yes,个人目标（L8c4）：求爱，对象是那个人
+Person.Goal,Revenge,0,1,Goal.Hatred | Goal.Vengeance,Year,No,Yes,个人目标：复仇，对象是那个人
+Person.Goal,Rise,0,1,Goal.Ambition | Goal.RankLow,Year,No,Yes,个人目标：往上爬
+Person.Goal,Wealth,0,0.8,Goal.Greed,Year,No,Yes,个人目标：敛财
+Person.Goal,Family,0,1,Goal.Warmth | Goal.Family,Year,No,Yes,个人目标：护家
+Person.Goal,Faith,0,1,Goal.Faith,Year,No,Yes,个人目标：敬神，对象是主信的神
+Person.Goal,Knowledge,0,0.8,Goal.Curiosity,Year,No,Yes,个人目标：求知
+Person.Goal,Nothing,0,0.35,,Year,No,Yes,个人目标：没有（都不到线时多半落到这里）
 # 王（第一版落地 L8c5，2026-10-26 用户定；卡 DRIVE/规则兜底.md「王」）：别国的王用主角那一套。候选在 World/AICourt.cpp
 King.Approach,Neutral,0,0.6,,Year,No,Yes,外交态度：中立（底权）
 King.Approach,Friendly,0,1.4,A.Like | K.Warm,Year,No,Yes,外交态度：友好（结盟、联姻、通商、援助、传授）
