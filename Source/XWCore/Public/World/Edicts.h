@@ -307,6 +307,18 @@ namespace XWEdicts
 	/** 这道令要不要过审（处死看对象的职位） */
 	XWCORE_API bool NeedsReview(const FXWWorld& World, const FEdictDef& Def, const FXWCommand& Command);
 
+	/**
+	 * 差遣外派（第一版落地 L8c6-1）：派人出城做外派工作的敕令（出征、建城、闯神迹、救人、探查、传教）。
+	 * 外派工作在规则兜底那一层，敕令只管关卡（精力、听令）：检查与执行交给那边登记的派人。
+	 * 命令：Actor 领头的人、People 同去的人、Tiles 每人的目标格（按 Actor、People 的顺序）、TargetCity、Ids[0] 工作的 Id、City 从哪座城派
+	 */
+	struct FEdictDispatch
+	{
+		bool (*Check)(const FXWWorld& World, const FXWCommand& Command, FCommandResult& OutFail) = nullptr;
+		bool (*Run)(FXWWorld& World, const FXWCommand& Command) = nullptr;
+	};
+	XWCORE_API void SetDispatch(FName EdictId, const FEdictDispatch& Dispatch);
+
 	/** `IssueEdict` 的检查与执行（指令层调） */
 	XWCORE_API FCommandResult Check(const FXWWorld& World, const FXWCommand& Command);
 	XWCORE_API FCommandResult Execute(FXWWorld& World, const FXWCommand& Command);

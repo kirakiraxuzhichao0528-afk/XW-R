@@ -648,7 +648,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				Cmd.People.Add(B);
 				TMap<FName, float> I = PersonInputs(A);
 				I.Add(TEXT("Jealous"), FMath::Max(A.Desire, FindPerson(C, B) ? FindPerson(C, B)->Desire : 0.0f));
-				Add(Out, FNetNode::Of(A.H), Cmd, 1.0f, MoveTemp(I));
+				const bool bWooing = XWNetwork::HasLabel(World, FNetNode::Of(A.H), TEXT("AimLove"), FNetNode::Of(B)) || XWNetwork::HasLabel(World, FNetNode::Of(B), TEXT("AimLove"), FNetNode::Of(A.H));   // 求爱对着他爱的人（L8c6-7）
+				Add(Out, FNetNode::Of(A.H), Cmd, bWooing ? Threshold(TEXT("GoalCourtBoost")) : 1.0f, MoveTemp(I));
 				break;
 			}
 		}
@@ -681,7 +682,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			for (const FCourtPerson& P : C.People)
 			{
 				if (P.Tier != 0 || P.bDefied || XWOffices::CanAppointOffice(World, C.Civ, P.H, Office) != EAppointOfficeResult::Ok) { continue; }
-				if (!Best || P.Grace - P.Hate > Best->Grace - Best->Hate) { Best = &P; }
+				auto Score = [&World](const FCourtPerson& X) { return X.Grace - X.Hate + (XWNetwork::HasLabelAny(World, FNetNode::Of(X.H), TEXT("AimRise")) ? Threshold(TEXT("GoalRiseAppoint")) : 0.0f); };   // 往上爬的加分（L8c6-7）
+				if (!Best || Score(P) > Score(*Best)) { Best = &P; }
 			}
 			if (!Best) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);

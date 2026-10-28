@@ -13,9 +13,12 @@
 #include "World/Errands.h"
 #include "World/MoveOrders.h"
 #include "World/Network.h"
+#include "World/Holdings.h"
+#include "World/Aging.h"
 #include "World/Offices.h"
 #include "World/RegimeTypes.h"
 #include "World/WorldEvents.h"
+#include "World/Disasters.h"
 #include "World/XWWorld.h"
 
 namespace
@@ -73,6 +76,22 @@ namespace
 	}
 
 	FXWEventListenerRegistrar GAssassinListener(&OnFactionEvent, nullptr);
+
+	const FName PrivatePlotGoal(TEXT("PrivatePlot"));
+
+	/** 私下暗害败露（L8c6-8）：差事结束时露过（动手失手也算露了），被暗害的一方恨他，他的王不再信他；只结一次 */
+	void OnPlotExposed(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::ErrandEnded || Event.Id != AssassinateKind) { return; }
+		const FErrand* E = XWErrands::Find(World, Event.Count);
+		const FPerson* Plotter = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
+		if (!E || E->Goal != PrivatePlotGoal || E->Exposures <= 0 || !Plotter) { return; }
+		XWNetwork::Add(World, E->Target, TEXT("Hatred"), FNetNode::Of(E->Leader), AP().PrivatePlotExposedHatred, TEXT("PrivatePlot"));
+		const FPersonHandle King = Plotter->Civilization.IsSet() ? World.GetRulerOf(Plotter->Civilization) : FPersonHandle();
+		if (King.IsSet() && King != E->Leader) { XWNetwork::Add(World, FNetNode::Of(King), TEXT("Trust"), FNetNode::Of(E->Leader), -AP().PrivatePlotExposedTrust, TEXT("PrivatePlot")); }
+	}
+
+	FXWEventListenerRegistrar GPlotListener(&OnPlotExposed, nullptr);
 }
 
 namespace XWAssassins
@@ -139,7 +158,11 @@ void TickTurn(FXWWorld& World)
 		const int32 Goal = TargetTile(World, E->Target.AsPerson());
 		if (Goal == INDEX_NONE) { XWErrands::Finish(World, Id, false); continue; }   // 目标死了或不见了
 		const FPersonHandle Leader = E->Leader;
-		if (World.GetCities().GetCityOf(Leader).IsSet()) { World.LeaveCity(Leader); }
+		if (const FCityHandle In = World.GetCities().GetCityOf(Leader); In.IsSet())   // 闭着的城不出人（L8c6-2，L7c 待审 f11）：等开城
+		{
+			if (XWDisasters::IsQuarantined(World, In)) { continue; }
+			World.LeaveCity(Leader);
+		}
 		const FPerson* L = World.GetEntities().FindPerson(Leader);
 		if (!L || !L->IsOnMap() || !L->IsStanding() || XWCaptives::IsCaptive(World, Leader)) { continue; }
 		if (World.GetGrid().GetDistance(L->TileIndex, Goal) <= 1) { Strike(World, Id); continue; }
@@ -172,6 +195,40 @@ bool TryFactionPlot(FXWWorld& World, FPersonHandle Leader, FCivilizationHandle C
 	const bool bOk = XWErrands::Start(World, Order) != INDEX_NONE;
 	if (bOk) { UE_LOG(LogTemp, Log, TEXT("[XW] %s plots against the protagonist"), *L->Name); }
 	return bOk;
+}
+
+bool TryPrivatePlot(FXWWorld& World, FPersonHandle Plotter, FPersonHandle Victim)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Plotter);
+	const FPerson* V = World.GetEntities().FindPerson(Victim);
+	if (!P || !V || P->bProtagonist || P->IsMonster() || !P->IsStanding() || Plotter == Victim || XWErrands::IsBusy(World, Plotter)) { return false; }
+	const FHolder Purse = FHolder::OfPerson(Plotter);
+	if (XWHoldings::Get(World, Purse, EYieldType::Gold) < AP().PrivatePlotGold) { return false; }
+	FErrandOrder Order;
+	Order.Kind = AssassinateKind;
+	Order.Issuer = FNetNode::Of(Plotter);
+	Order.Beneficiary = Purse;
+	Order.Leader = Plotter;
+	Order.Target = FNetNode::Of(Victim);
+	Order.Goal = PrivatePlotGoal;
+	if (XWErrands::Start(World, Order) == INDEX_NONE) { return false; }
+	XWHoldings::Spend(World, Purse, EYieldType::Gold, AP().PrivatePlotGold, TEXT("PrivatePlot"));   // 雇人的钱
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s plots privately against %s"), *P->Name, *V->Name);
+	return true;
+}
+
+void RunPrivatePlots(FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	if (!C || !XWAging::IsNewYear(World)) { return; }
+	const TArray<FPersonHandle> People = C->People;   // 注册表序
+	for (FPersonHandle H : People)
+	{
+		FNetNode Target;
+		if (!XWNetwork::HasLabelAny(World, FNetNode::Of(H), TEXT("AimRevenge"), &Target) || !Target.AsPerson().IsSet()) { continue; }
+		if (XWNetwork::Get(World, FNetNode::Of(H), TEXT("Hatred"), Target) < AP().PrivatePlotHatred) { continue; }
+		TryPrivatePlot(World, H, Target.AsPerson());
+	}
 }
 
 } // namespace XWAssassins

@@ -369,6 +369,8 @@ namespace
 		V.Field(TEXT("CherishedPenalty"), P.CherishedPenalty);
 		V.Field(TEXT("CherishedAffection"), P.CherishedAffection);
 		V.Field(TEXT("CentralizationWill"), P.CentralizationWill);
+		V.Field(TEXT("GoalRiseWill"), P.GoalRiseWill);   // L8c6-7
+		V.Field(TEXT("GoalFamilyDanger"), P.GoalFamilyDanger);
 		V.Field(TEXT("HeroCityDanger"), P.HeroCityDanger);
 		V.Field(TEXT("HeroCityDelayLine"), P.HeroCityDelayLine);
 		V.Field(TEXT("DefianceTurns"), P.DefianceTurns);
@@ -557,6 +559,8 @@ namespace
 		V.Field(TEXT("RemissionNegativeTurns"), P.RemissionNegativeTurns);
 		V.Field(TEXT("RemissionYears"), P.RemissionYears);
 		V.Field(TEXT("WithholdDivisor"), P.WithholdDivisor);
+		V.Field(TEXT("GoalWealthWill"), P.GoalWealthWill);   // L8c6-7
+		V.Field(TEXT("GoalWealthGreed"), P.GoalWealthGreed);
 		V.Field(TEXT("WithholdMax"), P.WithholdMax);
 		V.Field(TEXT("GraftBase"), P.GraftBase);
 		V.Field(TEXT("GraftMax"), P.GraftMax);
@@ -643,6 +647,7 @@ namespace
 		V.Field(TEXT("SwayPerYear"), P.SwayPerYear);
 		V.Field(TEXT("YearChangeShare"), P.YearChangeShare);
 		V.Field(TEXT("ImpeachGrudge"), P.ImpeachGrudge);
+		V.Field(TEXT("GoalRevengeImpeach"), P.GoalRevengeImpeach);   // L8c6-7
 		V.Field(TEXT("RetireShare"), P.RetireShare);
 		V.Field(TEXT("GreetingGraceBelow"), P.GreetingGraceBelow);
 		V.Field(TEXT("ScholarGratitude"), P.ScholarGratitude);
@@ -739,6 +744,7 @@ namespace
 		V.Field(TEXT("WillArrears"), P.WillArrears);
 		V.Field(TEXT("WillArrearsMax"), P.WillArrearsMax);
 		V.Field(TEXT("WillHostage"), P.WillHostage);   // L6
+		V.Field(TEXT("WillChurch"), P.WillChurch);   // L8c6-9
 	}
 
 	void Visit(FEraParams& P, FXWParamVisitor& V)
@@ -863,6 +869,10 @@ namespace
 		V.Field(TEXT("MaxGuards"), P.MaxGuards);
 		V.Field(TEXT("Rounds"), P.Rounds);
 		V.Field(TEXT("FactionPlotStrength"), P.FactionPlotStrength);
+		V.Field(TEXT("PrivatePlotHatred"), P.PrivatePlotHatred);   // L8c6-8
+		V.Field(TEXT("PrivatePlotGold"), P.PrivatePlotGold);
+		V.Field(TEXT("PrivatePlotExposedHatred"), P.PrivatePlotExposedHatred);
+		V.Field(TEXT("PrivatePlotExposedTrust"), P.PrivatePlotExposedTrust);
 	}
 
 	void Visit(FPactParams& P, FXWParamVisitor& V)   // 外交的盟约（第一版落地 L7a）

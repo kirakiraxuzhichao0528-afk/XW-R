@@ -134,6 +134,8 @@ struct FAuthorityParams
 	float WillArrearsMax = 10.0f;
 	/** 以情为质（第一版落地 L6）：王扣着他最在乎的人，意愿 + */
 	float WillHostage = 30.0f;
+	/** 教会（第一版落地 L8c6-9）：所在教派首领对王的（恩 − 恨）乘这个进意愿 */
+	float WillChurch = 0.2f;
 };
 
 /** 一个人心里的王：恩、威、恨（0~100） */
@@ -148,7 +150,9 @@ struct FKingRegard
 struct FWillParts
 {
 	float Grace = 0.0f, Dread = 0.0f, Hate = 0.0f, Legitimacy = 0.0f, Loyalty = 0.0f, Faith = 0.0f, Leverage = 0.0f, Favor = 0.0f, Arrears = 0.0f, Hostage = 0.0f;
-	float Sum() const { return Grace + Dread - Hate + Legitimacy + Loyalty + Faith + Leverage - Favor - Arrears + Hostage; }
+	/** 教会（第一版落地 L8c6-9）：他所在教派的首领对王的看法（恩 − 恨）× WillChurch；信首领胜过信王时 × 2 */
+	float Church = 0.0f;
+	float Sum() const { return Grace + Dread - Hate + Legitimacy + Loyalty + Faith + Leverage - Favor - Arrears + Hostage + Church; }
 };
 
 namespace XWAuthority

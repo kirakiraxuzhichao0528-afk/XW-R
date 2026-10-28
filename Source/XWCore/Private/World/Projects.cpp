@@ -270,6 +270,7 @@ EProjectResult Start(FXWWorld& World, FCityHandle CityHandle, FName ProjectId, c
 		Active.Items = Order->Appeasements;
 		Active.Luxury = Order->Luxury;
 		Active.Strategics = Order->Strategics;
+		Active.Patron = Order->Patron;
 	}
 	City->Projects.Add(Active);
 	return EProjectResult::Ok;
@@ -308,7 +309,8 @@ void TickProjects(FXWWorld& World)
 				continue;
 			}
 
-			const FHolder Treasury = FHolder::OfCity(CityHandle);   // 本城的库（首都 = 国库，L4-1）
+			const FPerson* Patron = World.GetEntities().FindPerson(Active.Patron);
+			const FHolder Treasury = Patron && Patron->Civilization == City->Civilization ? FHolder::OfPerson(Active.Patron) : FHolder::OfCity(CityHandle);   // 本城的库（首都 = 国库，L4-1）；个人出钱的打造扣他自己的（L8c6-6）
 			const float Stock = XWHoldings::Get(World, Treasury, Def->CostYield);
 
 			if (Def->Kind == EProjectKind::Continuous)

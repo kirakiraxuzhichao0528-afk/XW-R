@@ -205,6 +205,11 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 	{
 		Base += Pa.CentralizationWill * (XWRegime::GetCentralization(World, Civ) - 0.5f);   // 城主：集权高更肯听
 	}
+	if (Verb == ECommandVerb::IssueEdict)   // 个人目标（L8c6-7）：往上爬的抢着接，护家的不想出远门
+	{
+		if (XWNetwork::HasLabelAny(World, FNetNode::Of(Actor), TEXT("AimRise"))) { Base += Pa.GoalRiseWill; }
+		if (XWNetwork::HasLabelAny(World, FNetNode::Of(Actor), TEXT("AimFamily"))) { V.Danger += Pa.GoalFamilyDanger; }
+	}
 	V.Score = Base - V.Danger - (bCherished ? Pa.CherishedPenalty : 0.0f);
 	if (bCherished) { V.Cherished = HarmTarget; }
 	if (bHeroCity) { V.Answer = V.Score >= Pa.HeroCityDelayLine ? EObedience::Obey : EObedience::Delay; }
@@ -221,6 +226,7 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 			{ TEXT("Illegitimate"), Parts.Legitimacy },
 			{ TEXT("Disloyal"), Parts.Loyalty },
 			{ TEXT("NoFaith"), Parts.Faith },
+			{ TEXT("ChurchForbids"), Parts.Church },   // 教会不许（L8c6-9）
 			{ TEXT("Unpaid"), -Parts.Arrears } };
 		V.Reason = TEXT("Ungrateful");   // 都不拖后腿：王给他的恩不够
 		float Worst = 0.0f;

@@ -9,6 +9,7 @@
 #include "Entity/Personality.h"
 #include "Entity/SequenceTable.h"
 #include "World/Bonds.h"
+#include "World/Church.h"
 #include "World/Chronicle.h"
 #include "World/Commands.h"
 #include "World/Kin.h"
@@ -469,6 +470,12 @@ FWillParts GetWillParts(const FXWWorld& World, FPersonHandle Who, FCivilizationH
 		int32 Owed = 0;
 		for (FCityHandle H : Mine) { Owed += XWNetwork::GetCount(World, Me, FNetNode::Of(H), TEXT("Arrears")); }
 		W.Arrears = FMath::Min(Pa.WillArrearsMax, Pa.WillArrears * Owed);
+	}
+	if (const FPersonHandle Head = XWChurch::GetSectHead(World, XWChurch::GetSect(World, Who)); Head.IsSet() && Head != Who && Head != King)   // 教会（L8c6-9）
+	{
+		const FKingRegard HR = GetRegard(World, Head, King);
+		const bool bTrustsHead = XWNetwork::Get(World, Me, TEXT("Trust"), FNetNode::Of(Head)) > XWNetwork::Get(World, Me, TEXT("Trust"), FNetNode::Of(King));
+		W.Church = Pa.WillChurch * (HR.Grace - HR.Hate) * (bTrustsHead ? 2.0f : 1.0f);
 	}
 	return W;
 }

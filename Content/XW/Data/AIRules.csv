@@ -37,6 +37,7 @@ DistrictPriority,EnvoyQuarter,1,同上（使节区，第一版落地 L3b-8；AI 
 Threshold,PlanSuggestItems,6,营建献策：城主一份规划排几项（第一版落地 L4-8）
 Threshold,RepairScore,10,城主：被破坏的改良排修复的分（不除花费，比别的都高）
 Threshold,WonderScore,1,城主：构筑神迹的基础分（÷ 生产力花费）
+Threshold,UnrestSerenityWeight,4,城主：城不安（民心缺安宁）时，建筑每点安宁值多少（L8c6-3）
 Threshold,HousingTightWeight,2,城主：人口 ≥ 住房 − 1 时，每点住房值多少
 Threshold,HousingLooseWeight,0.5,城主：住房不紧张时，每点住房值多少
 Threshold,WallBonus,20,城主：6 格内看得见敌人时，城墙类建筑另加的价值
@@ -67,12 +68,20 @@ Threshold,SpecialistMinNetGain,0.5,城里的人：专家产出比他的机会（
 Threshold,GuardPostValue,6,城里的人：城受威胁（步行 5 步内有交战国的人）时，城墙守卫岗位当作值这么多来派人（建筑岗位，3d-4）
 Threshold,HermitPostValue,3,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）
 Threshold,SmithPostValue,8,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；方案给 5，实测一格草原耕地值 6，派不出人，改 8）
+Threshold,PromoteNeedExtraExplorers,1,普通人：本国有人晋升只差安抚物时，探查落叶之地多派几个（晋升补给，L8c6-5）
 Threshold,MaxExplorers,2,普通人：每个文明同时最多几个人在外面探查落叶之地
 Threshold,ExploreMaxDistance,15,普通人：落叶之地离派出城最多几格
+Threshold,PromoteNeedExtraMaps,2,城主：本国有人晋升只差安抚物时，「秘藏神启」多挂到几张（晋升补给，L8c6-5）
 Threshold,TreasureMapStockCap,10,城主：本文明手里没探的图 + 正在做的「秘藏神启」项目到这么多就不再挂这个项目
 Threshold,HillExploreMinDivinity,10,普通人：没过要掉神性的落叶之地（雪原冰隙、崖巢落叶）不派神性不超过这个数的人
 Threshold,MaxPreachers,1,普通人：每个文明同时最多几个人在外面传教
 Threshold,PreachMaxDistance,15,普通人：目标城离派出城（换城时离传教的人）最多几格
+Threshold,MaxExploreTeams,1,普通人：每个文明同时最多几队在外面探索神迹以外的探索点（L8c6-4）
+Threshold,ExploreSiteMaxDistance,12,普通人：探索点离本国最近的城这么多格以内才派（L8c6-4）
+Threshold,ExploreSiteMinChance,0.4,普通人：探索点这一章拿到线索的估计几率到这么多才派（L8c6-4）
+Threshold,ExploreClueWeight,0.25,普通人：探索点这一章每攒一条线索，挑它的分 × (1 + 这么多)（按已知的线索找，L8c6-4）
+Threshold,GoalJobLean,1.5,普通人：个人目标对得上这类工作（求知 → 探索、闯神迹；敬神 → 传教）时挑他的分 × 这么多（L8c6-7）
+Threshold,GoalRisePromoteWish,10,普通人：个人目标「往上爬」的人晋升的意愿 + 这么多（同级里排前，L8c6-7）
 Threshold,MaxTrialTeams,1,普通人：每个文明同时最多几队在外面探索神迹（在探的差事也算）
 Threshold,TrialMaxDistance,15,普通人：要探索的神迹离派出城最多几格
 Threshold,TrialMinSuccessRate,0.5,普通人：这一章拿到线索的估计几率（按派出的队伍算）到这么多才派
@@ -89,6 +98,7 @@ Threshold,ExpeditionMaxDistance,15,普通人：巢母、守墓者离派出城最
 Threshold,CityMonsterRange,3,普通人：本国城中心这么多格内站着的怪物算「城边的怪」，出征去迎击
 Threshold,ExpeditionMaxTurns,15,普通人：从派出起这么多回合还没打掉目标就收队
 Threshold,ExpeditionGatherDistance,4,普通人：出征的人走到离目标这么多格内停下集合，人到齐（或等满「工作最多等」）再压上去打
+Threshold,NestClearCityDistance,4,普通人：巢母离本国最近的城这么多格以内就出征清巢（晋升补给，L8c6-5；远处的巢仍看 ExpeditionHuntNestMothers）
 Threshold,ExpeditionHuntNestMothers,0,普通人：1 = 出征也去打见过的巢母、古冢守墓者；0 = 只迎击城边的怪（用户 2026-10-05 定甲：凡人远征死得太多，先关）
 Threshold,ThoughtMaxChars,60,大模型（g5b）：每人每个决策点的心理活动最多几个字，写进提示词（用户 2026-10-06 定 60）
 Threshold,CandidateTileCap,6,大模型（g5b）：排区域 / 排构筑神迹时每种区域、每个神迹最多列几个格子当候选（按相邻加成从高到低）
@@ -119,6 +129,8 @@ Threshold,WarKingGrudge,50,宣战的理由之一：王对那一国的王记仇�
 Threshold,VassalAskRatio,0.5,敕令「册封」：对方实力不到我的这么多才提
 Threshold,EdictRepeatTurns,6,敕令：同一道下了以后权按隔了几回合 ÷ 它打折（满了不打折）
 Threshold,EdictsPerTurnMax,6,敕令：别国的王一回合最多下几道（精力才是真正的限制，这只是保险）
+Threshold,GoalCourtBoost,1.5,王：赐婚的两人里有一方个人目标「求爱」对着另一方，这一道的权 × 这么多（L8c6-7）
+Threshold,GoalRiseAppoint,10,王：点名近臣、监察时个人目标「往上爬」的人加这么多分（L8c6-7）
 Threshold,EdictForceBoldness,60,敕令被过审驳了、施压也不过：王的胆量到这么多就强行颁布
 Threshold,RegimeNoNewCityPenalty,3,挑政体（B1，L8c5）：不能新建城的政体扣分 = 它 ×（野心 + 胆量）÷ 200 ×（城不到 4 座 1，否则 0.5）
 Threshold,SubsidyReserve,50,敕令「拨款」（L8c5）：别国的王给城库亏空的分城拨款，国库至少留这么多（原 Revenue.SubsidyReserve、Disaster.ReliefReserve）

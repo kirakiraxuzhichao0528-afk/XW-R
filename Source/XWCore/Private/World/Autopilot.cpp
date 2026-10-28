@@ -29,9 +29,9 @@
 
 namespace
 {
-	const FName Category(TEXT("Autopilot"));
+	const FName AutoCategory(TEXT("Autopilot"));
 
-	void Note(const FString& Key) { XWDiag::Count(Category, FName(*Key), INDEX_NONE); }
+	void Note(const FString& Key) { XWDiag::Count(AutoCategory, FName(*Key), INDEX_NONE); }
 
 	/** 托管长跑的读数（不进存档；只在这一局里用） */
 	struct FAutopilotStats
@@ -364,7 +364,7 @@ void Report(const FXWWorld& World)
 	for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K) { Energy += FString::Printf(TEXT("%s%s %.2f"), K ? TEXT(", ") : TEXT(""), GetEnergyKindId((EEnergyKind)K), S.Turns ? (float)S.Spent[K] / S.Turns : 0.0f); }
 	UE_LOG(LogTemp, Display, TEXT("[XW.Auto] turns %d | protagonist %s | energy spent per turn: %s | worst strain tier %d | game over %s"),
 		S.Turns, Hero ? *FString::Printf(TEXT("alive, rank %s, strain %.0f"), GetSequenceRankId(Hero->Rank), Hero->Strain) : TEXT("dead"), *Energy, S.MaxStrainTier, World.bGameOver ? TEXT("yes") : TEXT("no"));
-	if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Category))
+	if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(AutoCategory))
 	{
 		TArray<FName> Keys;
 		Got->GetKeys(Keys);

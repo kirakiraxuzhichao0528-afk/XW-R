@@ -412,7 +412,7 @@ void PrintSummary(const FXWWorld& World)
 		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
 	}
 	// 规则兜底的王（L8c5）：挑中了没下成的敕令（敕令.原因）、朱批（事由.朱批）
-	for (const TCHAR* Category : { TEXT("AIEdictFailed"), TEXT("AIRescript") })
+	for (const TCHAR* Category : { TEXT("AIEdictFailed"), TEXT("AIRescript"), TEXT("SendEdict"), TEXT("ExploreInitiative") })   // L8c6：差遣外派、探索主动找
 	{
 		const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Category);
 		if (!Got) { continue; }

@@ -84,6 +84,8 @@ namespace XWChurch
 
 	/** 教会首领：最强那一派的一级；神授君主制下国教的首领是君王（集权，用户定）。没有返回空 */
 	XWCORE_API FPersonHandle GetChurchHead(const FXWWorld& World, int32 Church);
+	/** 一个教派的一级（首领；第一版落地 L8c6-9）；没有返回空 */
+	XWCORE_API FPersonHandle GetSectHead(const FXWWorld& World, int32 Sect);
 
 	/** 这个人能不能传教（5j 用户定）：看他所在教派的教义——守眠不传、迎归全派都传、窥星与蜕变只有一级二级传；不在派里的不传 */
 	XWCORE_API bool MayPreach(const FXWWorld& World, FPersonHandle Person);

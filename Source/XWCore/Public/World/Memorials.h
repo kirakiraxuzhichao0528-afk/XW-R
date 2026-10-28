@@ -201,6 +201,8 @@ struct FMemorialParams
 	float YearChangeShare = 0.1f;
 	/** 弹劾：对同僚怨恨或仇恨到这么多 */
 	float ImpeachGrudge = 40.0f;
+	/** 个人目标「复仇」对着他（L8c6-7）：弹劾线降这么多 */
+	float GoalRevengeImpeach = 20.0f;
 	/** 告老：年纪过了寿命的这个比例 */
 	float RetireShare = 0.8f;
 	/** 请安：心里的王「恩」低于这个的官员年头递表 */

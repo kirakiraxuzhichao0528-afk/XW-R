@@ -36,6 +36,7 @@ namespace
 		O.Appeasements = P.Items;
 		O.Luxury = P.Luxury;
 		O.Strategics = P.Strategics;
+		O.Patron = P.Patron;
 		return O;
 	}
 
@@ -255,7 +256,8 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	FRandomStream& Stream = World.GetRandom(EXWRandom::Crafting);
 	if (Tier >= EGearTier::Perfect && Def->AffixPool2.Num() > 0) { Made.Affixes.Add(Def->AffixPool2[Stream.RandRange(0, Def->AffixPool2.Num() - 1)]); }
 	if (Tier >= EGearTier::Mythic && Def->AffixPool3.Num() > 0) { Made.Affixes.Add(Def->AffixPool3[Stream.RandRange(0, Def->AffixPool3.Num() - 1)]); }
-	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), FItemLocation::InCity(Capital));
+	const FPerson* Patron = World.GetEntities().FindPerson(Order.Patron);   // 个人出钱的：带在他身上（L8c6-6）
+	OutMade = XWItems::PlaceInstance(World, MoveTemp(Made), Patron && Patron->Civilization == City->Civilization ? FItemLocation::HeldBy(Order.Patron) : FItemLocation::InCity(Capital));
 
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s crafted %s (%s)"), *City->Name, *Def->Name, GetGearTierId(Tier));
 	return true;

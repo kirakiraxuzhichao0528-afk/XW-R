@@ -410,6 +410,8 @@ namespace XWNetwork
 	/** 一项数值；没有 = 0 */
 	XWCORE_API float Get(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target);
 	XWCORE_API bool HasLabel(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target);
+	/** Subject 对任何一方有这种身份吗（个人目标这类，第一版落地 L8c6-7）；有就把对象写进 OutTarget（按关系簿的顺序取第一个） */
+	XWCORE_API bool HasLabelAny(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode* OutTarget = nullptr);
 
 	/** Who 在乎 Other 吗（第一版落地 L3d）：好感到 AffectionLine、恋人、挚友、结义、配偶、亲生父母子女；L6 起加挚爱、养父母子女、情欲到 AffectionLine（听令、派系的黏合剂读） */
 	XWCORE_API bool Cares(const FXWWorld& World, FPersonHandle Who, FPersonHandle Other, float AffectionLine);

@@ -26,6 +26,7 @@
 #include "World/Offices.h"
 #include "World/Relations.h"
 #include "World/WorldEvents.h"
+#include "World/Disasters.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetCaptureResultId(ECaptureResult R)
@@ -284,6 +285,7 @@ bool TryFlee(FXWWorld& World, FPersonHandle Person, FCivilizationHandle Civ)
 	if (!P || P->bProtagonist || IsCaptive(World, Person)) { return false; }
 	const float Roll = World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : CaptiveHash(Person.Index, World.GetCurrentTurn(), 7);   // 场景可固定（`OpRoll`）
 	if (Roll * 100.0f >= CP().FleeChance) { return false; }
+	if (XWDisasters::IsQuarantined(World, World.GetCities().GetCityOf(Person))) { return false; }   // 闭着的城不出人（L8c6-2）
 	if (World.GetCities().GetCityOf(Person).IsSet() && World.LeaveCity(Person) != ECityPassResult::Ok) { return false; }
 	P = World.GetEntities().FindPerson(Person);
 	if (!P || !P->IsOnMap()) { return false; }

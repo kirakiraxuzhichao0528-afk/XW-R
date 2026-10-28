@@ -13,6 +13,7 @@
    {"Type": "Action", "Leaf": "Explore"},
    {"Type": "Action", "Leaf": "Preach"},
    {"Type": "Action", "Leaf": "Trial"},
+   {"Type": "Action", "Leaf": "ExploreSites"},
    {"Type": "Action", "Leaf": "Specialist"},
    {"Type": "Action", "Leaf": "Promote"},
    {"Type": "Action", "Leaf": "SlotSkills"},

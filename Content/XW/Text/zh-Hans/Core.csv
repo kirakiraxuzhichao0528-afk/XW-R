@@ -18,6 +18,7 @@ AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认�
 AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
 AITree.Dispatch.Specialist,城里的人当专家 / 离岗（d4）
 AITree.Dispatch.Trial,派一队探索神迹（d7）
+AITree.Dispatch.ExploreSites,主动找探索点：王下差遣·探索派一队去本国发现了的探索点，一处都没有时从首都派人去没见过的地方（L8c6-4）
 AITree.Governor.BuyTile,用金币买地块（c3、c4）
 AITree.Governor.CityAttack,有城墙、射程内有敌人就打（f3）
 AITree.Governor.Craft,打造装备（e4）
@@ -152,6 +153,8 @@ Command.EdictBadMember,小队里有人不能去（不是本国的人、在办别
 Command.EdictWontJoin,小队里有人和承办人结了仇，不肯同去
 Command.EdictBribeGold,收买至少要授权 {Gold} 金
 Command.EdictErrandFailed,差事没派出去
+Command.EdictNoRoute,派不出去：走不到那里，或他手上已有外派的工作
+Command.EdictDispatchFailed,人没派出去
 Command.SchemesFull,能同时开的谋划已经满了
 Command.NoMemorial,没有这本奏章，或者已经批过了
 Command.MemorialReadOnly,这一本只阅不批（或留中）
@@ -378,6 +381,9 @@ Rule.JobEnd.TriedFailed,闯了一次：没过
 Rule.JobEnd.TriedPassedStage,闯了一次：过了一关
 Rule.Why.Advance,打不着，往敌人那边走
 Rule.Why.AutoScout,自动探索
+Rule.Why.Serve,晋升只差侍奉，来圣地当专家
+Rule.Why.ScoutUnknown,本国还没发现可探的地方，去没见过的地方看看
+Rule.Why.ExploreSite,去探索「{Site}」：{Team} 人一队，这一章预计拿到线索的几率 {Chance}%，已有线索 {Clues} 条
 Rule.Why.BuildingValue,{Building}：产出与住房值 {Value}
 Rule.Why.BuyTile,地块价值 {Value}，花 {Cost} 金币，还剩 {Left}
 Rule.Why.BuyUnderThreat,附近有敌人，金币买{Item}
@@ -387,6 +393,8 @@ Rule.Why.CityShoots,射程内有敌人，城出手
 Rule.Why.CityTurnShoots,交战中轮到城，射程内有敌人，城出手
 Rule.Why.ClearNest,清巢
 Rule.Why.Craft,打造「{Item}」：加值总和 {Value}，{Tier}
+Rule.Why.CraftPatron,；{Name} 自己出钱，打成了归他
+Rule.Why.EquipOwn,穿上自己的「{Item}」（加值 {Value}）
 Rule.Why.Method,选「{Name}」（分 {Score}）
 Rule.Why.Delegation,和平、认识，派完还剩 {Gold} 金币
 Rule.Why.District,{District}：基础分 {Base}，这格相邻加成值 {Adjacency}
@@ -422,6 +430,7 @@ Rule.Why.Free,不花钱
 Rule.Why.GoHome,{Why}，回「{City}」
 Rule.Why.GuessUnknown,看不出是什么
 Rule.Why.HousingTight,；人口 {Population} 住房 {Housing}，住房紧
+Rule.Why.CityUneasy,；城里{Level}，先添安宁
 Rule.Why.ImproveGo,"去 [{Col}, {Row}] 建{Improvement}：收益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"去 [{Col}, {Row}] 建{Improvement}{Worked}"
 Rule.Why.ImproveHere,建{Improvement}
@@ -528,6 +537,7 @@ Obedience.Reason.TooDangerous,这事太危险了
 Obedience.Reason.Cherished,那是我在乎的人
 Obedience.Reason.Resentful,我心里恨着王
 Obedience.Reason.Illegitimate,这个王名不正
+Obedience.Reason.ChurchForbids,教会不许
 Obedience.Reason.Ungrateful,王待我不厚
 Obedience.Reason.Unpaid,欠我的俸禄还没发
 Obedience.Reason.Backlash,王驳了我们的联名上书

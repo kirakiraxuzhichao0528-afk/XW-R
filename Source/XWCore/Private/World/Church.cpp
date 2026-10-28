@@ -453,6 +453,14 @@ FPersonHandle GetChurchHead(const FXWWorld& World, int32 Church)
 	return Heads.Num() > 0 ? Heads[0] : FPersonHandle();
 }
 
+FPersonHandle GetSectHead(const FXWWorld& World, int32 Sect)
+{
+	if (Sect == INDEX_NONE) { return FPersonHandle(); }
+	TArray<FPersonHandle> Heads;
+	Holders(World, Sect, SectHeadKind, Heads);
+	return Heads.Num() > 0 ? Heads[0] : FPersonHandle();
+}
+
 bool MayPreach(const FXWWorld& World, FPersonHandle Person)
 {
 	const int32 Sect = GetSect(World, Person);

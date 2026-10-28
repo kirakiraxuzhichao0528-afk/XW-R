@@ -82,6 +82,8 @@ struct FActiveProject
 	TArray<FItemHandle> Items;
 	FName Luxury;
 	TArray<FName> Strategics;
+	/** 打造的出钱方「个人」（第一版落地 L8c6-6）：空 = 城的库 */
+	FPersonHandle Patron;
 
 	friend FArchive& operator<<(FArchive& Ar, FActiveProject& P)
 	{
@@ -92,6 +94,7 @@ struct FActiveProject
 		Ar << P.Items;
 		Ar << P.Luxury;
 		Ar << P.Strategics;
+		Ar << P.Patron;   // 第一版落地 L8c6-6 —— SaveStateVersion 162 → 163
 		return Ar;
 	}
 };

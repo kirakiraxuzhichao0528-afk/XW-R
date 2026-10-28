@@ -1318,7 +1318,8 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 		{
 			if (A == B) { continue; }
 			const float Grudge = FMath::Max(XWNetwork::Get(World, FNetNode::Of(A), TEXT("Resentment"), FNetNode::Of(B)), XWNetwork::Get(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B)));
-			if (Grudge < P.ImpeachGrudge && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B)) && !XWRomance::IsJealousEnough(World, A, B)) { continue; }
+			const float Line = P.ImpeachGrudge - (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("AimRevenge"), FNetNode::Of(B)) ? P.GoalRevengeImpeach : 0.0f);   // 复仇对着他：线降一截（L8c6-7）
+			if (Grudge < Line && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B)) && !XWRomance::IsJealousEnough(World, A, B)) { continue; }
 			if (HasOpen(World, TEXT("Impeach"), A, B)) { continue; }
 			FDraft D;
 			D.Cause = TEXT("Impeach");

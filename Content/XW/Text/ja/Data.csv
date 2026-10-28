@@ -1419,6 +1419,12 @@ Tarot.Rank.King,キング
 Oracles.Main.Temperance.Name,調和
 Oracles.Main.Temperance.Words,{Target} と彼を憎む者に恨みを捨てさせよ。二振りの刃、どちらも鞘に収めよ。
 Edicts.Mediate.Name,調停
+Edicts.SendExpedition.Name,差遣・出征
+Edicts.SendFoundCity.Name,差遣・築城
+Edicts.SendTrial.Name,差遣・神跡挑戦
+Edicts.SendRescue.Name,差遣・救助
+Edicts.SendExplore.Name,差遣・宝探し
+Edicts.SendPreach.Name,差遣・布教
 Oracles.Main.Preach.Name,布教
 Oracles.Main.Preach.Words,「{Target}」で我を信じる者を {Goal} 人にせよ。
 Oracles.Main.Cultivate.Name,育成

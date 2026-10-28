@@ -1471,6 +1471,12 @@ Tarot.Rank.King,国王
 Oracles.Main.Temperance.Name,调和
 Oracles.Main.Temperance.Words,让 {Target} 和那个恨着他的人放下仇怨。两把刀，我只要它们都入鞘。
 Edicts.Mediate.Name,调解
+Edicts.SendExpedition.Name,差遣·出征
+Edicts.SendFoundCity.Name,差遣·建城
+Edicts.SendTrial.Name,差遣·闯神迹
+Edicts.SendRescue.Name,差遣·救人
+Edicts.SendExplore.Name,差遣·探宝
+Edicts.SendPreach.Name,差遣·传教
 Oracles.Main.Preach.Name,传教
 Oracles.Main.Preach.Words,让「{Target}」信我的人到 {Goal} 个。
 Oracles.Main.Cultivate.Name,栽培

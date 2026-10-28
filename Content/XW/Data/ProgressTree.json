@@ -52,6 +52,26 @@
 			"unlocks": [
 				{
 					"type": "Edict",
+					"id": "SendExpedition"
+				},
+				{
+					"type": "Edict",
+					"id": "SendTrial"
+				},
+				{
+					"type": "Edict",
+					"id": "SendRescue"
+				},
+				{
+					"type": "Edict",
+					"id": "SendExplore"
+				},
+				{
+					"type": "Edict",
+					"id": "SendPreach"
+				},
+				{
+					"type": "Edict",
 					"id": "Shelter"
 				},
 				{
@@ -657,6 +677,10 @@
 				"Star.First"
 			],
 			"unlocks": [
+				{
+					"type": "Edict",
+					"id": "SendFoundCity"
+				},
 				{
 					"type": "Regime",
 					"id": "Polity.Elders"

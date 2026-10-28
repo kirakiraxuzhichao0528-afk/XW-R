@@ -834,6 +834,10 @@ namespace
 		{
 			for (FPersonHandle H : Team)
 			{
+				if (const FCityHandle In = World.GetCities().GetCityOf(H); In.IsSet())   // 还在城里：出城（闭着的城不出人，L8c6-2）
+				{
+					if (XWDisasters::IsQuarantined(World, In) || World.LeaveCity(H) != ECityPassResult::Ok) { continue; }
+				}
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || !P->IsOnMap() || !P->IsStanding() || P->MoveGoal != INDEX_NONE || XWExploration::IsAt(World, Site, P->TileIndex)) { continue; }
 				const int32 Goal = ApproachTile(World, Site, H);
@@ -1214,13 +1218,14 @@ EExploreSiteResult CanStart(const FXWWorld& World, int32 SiteId, FPersonHandle L
 	if (S->Kind == EExploreSiteKind::Abyss) { return EExploreSiteResult::Unreachable; }   // 海底：第一版靠神谕的小队与剧情（L8a），派人走不到
 	if (Members.Num() + 1 > FMath::Max(1, GetParams().MaxTeam)) { return EExploreSiteResult::NoPeople; }
 	const FPerson* L = World.GetEntities().FindPerson(Leader);
-	if (!L || L->IsMonster() || !L->IsOnMap() || !L->IsStanding() || XWErrands::IsBusy(World, Leader)) { return EExploreSiteResult::InvalidPerson; }
+	auto Placed = [&World](FPersonHandle H, const FPerson& P) { return P.IsOnMap() || World.GetCities().GetCityOf(H).IsSet(); };   // 地图上或城里（L8c6-4：从城里派，探索带着出城）
+	if (!L || L->IsMonster() || !Placed(Leader, *L) || !L->IsStanding() || XWErrands::IsBusy(World, Leader)) { return EExploreSiteResult::InvalidPerson; }
 	if (!L->Civilization.IsSet()) { return EExploreSiteResult::NotSameCivilization; }
 	if (!IsKnownBy(*S, L->Civilization)) { return EExploreSiteResult::Unknown; }
 	for (FPersonHandle M : Members)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(M);
-		if (!P || P->IsMonster() || !P->IsOnMap() || !P->IsStanding() || M == Leader || XWErrands::IsBusy(World, M)) { return EExploreSiteResult::InvalidPerson; }
+		if (!P || P->IsMonster() || !Placed(M, *P) || !P->IsStanding() || M == Leader || XWErrands::IsBusy(World, M)) { return EExploreSiteResult::InvalidPerson; }
 		if (P->Civilization != L->Civilization) { return EExploreSiteResult::NotSameCivilization; }
 	}
 	return EExploreSiteResult::Ok;

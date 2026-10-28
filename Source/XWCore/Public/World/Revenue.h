@@ -87,6 +87,9 @@ struct FRevenueParams
 	float RemissionYears = 2.0f;
 	/** 截留率 = min(上限, −意愿 ÷ 它) */
 	float WithholdDivisor = 60.0f;
+	/** 个人目标「敛财」（L8c6-7）：截留时意愿 −、贪心 ×（1 + ） */
+	float GoalWealthWill = 10.0f;
+	float GoalWealthGreed = 0.5f;
 	float WithholdMax = 0.5f;
 	/** 贪率 = 底 × 贪心 ×（1.5 − 集权），夹在 0 ~ 上限；监察、把柄各 ×(1 − 它)，每养一个人 ×(1 + 它) */
 	float GraftBase = 0.2f;

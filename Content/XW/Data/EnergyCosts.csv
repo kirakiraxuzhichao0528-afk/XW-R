@@ -47,6 +47,12 @@ IssueEdict,GrantSecretMemorial,Admin,1
 IssueEdict,Enfeoff,Admin,2
 IssueEdict,Inspect,Admin,1
 IssueEdict,Explore,Admin,1
+IssueEdict,SendExpedition,Admin,1
+IssueEdict,SendFoundCity,Admin,1
+IssueEdict,SendTrial,Admin,1
+IssueEdict,SendRescue,Admin,1
+IssueEdict,SendExplore,Admin,1
+IssueEdict,SendPreach,Admin,1
 IssueEdict,Watch,Admin,1
 IssueEdict,Proxy,Diplomacy,2
 IssueEdict,DockPay,Admin,1

@@ -19,6 +19,7 @@ AITree.Dispatch.Rescue,倒れた自国の人を救いに人を送る（f2。人�
 AITree.Dispatch.SlotSkills,凡人の枠 1 に術式を装着する（e3）
 AITree.Dispatch.Specialist,都市の人を専門家にする / 持ち場を離れさせる（d4）
 AITree.Dispatch.Trial,神跡を探索する隊を送る（d7）
+AITree.Dispatch.ExploreSites,探索地点を自ら探す：王が差遣・探索で自国の見つけた探索地点へ隊を送り、一つもなければ首都から未踏の地へ人を出す（L8c6-4）
 AITree.Governor.BuyTile,金貨でマスを買う（c3、c4）
 AITree.Governor.CityAttack,城壁があり射程内に敵がいれば攻撃する（f3）
 AITree.Governor.Craft,装備を鍛造する（e4）
@@ -149,6 +150,8 @@ Command.EdictBadMember,隊に行けない者がいる（自国の者でない、
 Command.EdictWontJoin,隊に任せる者と仇敵の者がいて、同行を拒む
 Command.EdictBribeGold,買収には少なくとも {Gold} 金を託す
 Command.EdictErrandFailed,用を出せなかった
+Command.EdictNoRoute,派遣できない：そこへ辿り着けないか、すでに外での仕事を抱えている
+Command.EdictDispatchFailed,人を送り出せなかった
 Command.SchemesFull,同時に立てられる謀はもういっぱいだ
 Command.NoMemorial,その上奏はない、またはもう批した
 Command.MemorialReadOnly,これは閲するだけ（または留め置く）
@@ -367,6 +370,9 @@ Rule.JobEnd.TriedFailed,一度挑んだ：越えられなかった
 Rule.JobEnd.TriedPassedStage,一度挑んだ：一関を越えた
 Rule.Why.Advance,届かないので敵の方へ進む
 Rule.Why.AutoScout,自動探索
+Rule.Why.Serve,昇格に足りないのは奉仕だけ、聖地の専門家に就く
+Rule.Why.ScoutUnknown,自国にまだ探れる場所がない、未踏の地を見に行く
+Rule.Why.ExploreSite,「{Site}」を探索しに行く：{Team} 人の隊、この章で手がかりを得る見込み {Chance}%、手がかり {Clues} 件
 Rule.Why.BuildingValue,{Building}：産出と住居の価値 {Value}
 Rule.Why.BuyTile,マスの価値 {Value}、金貨 {Cost} を払い、残り {Left}
 Rule.Why.BuyUnderThreat,近くに敵がいるので金貨で{Item}を買う
@@ -376,6 +382,8 @@ Rule.Why.CityShoots,射程内に敵がいるので都市が攻撃する
 Rule.Why.CityTurnShoots,交戦中に都市の手番が来て、射程内に敵がいるので都市が攻撃する
 Rule.Why.ClearNest,巣を掃討する
 Rule.Why.Craft,「{Item}」を鍛造：加算値の合計 {Value}、{Tier}
+Rule.Why.CraftPatron,。{Name} が自腹で出し、出来上がりは本人のもの
+Rule.Why.EquipOwn,自分の「{Item}」を身につける（加算値 {Value}）
 Rule.Why.Method,「{Name}」を選ぶ（評価 {Score}）
 Rule.Why.Delegation,平和で既知の相手。送った後も金貨 {Gold} が残る
 Rule.Why.District,{District}：基本評価 {Base}、このマスの隣接ボーナス {Adjacency}
@@ -411,6 +419,7 @@ Rule.Why.Free,無料
 Rule.Why.GoHome,{Why}、「{City}」へ戻る
 Rule.Why.GuessUnknown,何かわからない
 Rule.Why.HousingTight,。人口 {Population} に住居 {Housing}、住居が手狭
+Rule.Why.CityUneasy,。都市は{Level}、まず安寧を足す
 Rule.Why.ImproveGo,"[{Col}, {Row}] に{Improvement}を建てに行く：収益 +{Gain}{Worked}"
 Rule.Why.ImproveGoNoGain,"[{Col}, {Row}] に{Improvement}を建てに行く{Worked}"
 Rule.Why.ImproveHere,{Improvement}を建てる
@@ -508,6 +517,7 @@ Obedience.Reason.TooDangerous,危険すぎる
 Obedience.Reason.Cherished,あの人は私の大切な人だ
 Obedience.Reason.Resentful,王を恨んでいる
 Obedience.Reason.Illegitimate,この王には正統性がない
+Obedience.Reason.ChurchForbids,教会が許さない
 Obedience.Reason.Ungrateful,王からの恩が足りない
 Obedience.Reason.Unpaid,俸給がまだ払われていない
 Obedience.Reason.Backlash,王は我らの連名上書を退けた

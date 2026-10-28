@@ -256,6 +256,8 @@ Obedience,DelayLine,-30,到这个推脱（这回合不办）；更低就抗旨
 Obedience,CherishedPenalty,40,敕令的对象是他在乎的人又是坏事（敕令表 Harms）：意愿 −；讨价还价「保他」补这么多
 Obedience,CherishedAffection,40,对那人好感到这个算在乎（另外恋人、挚友、结义、配偶、亲生父母子女都算）
 Obedience,CentralizationWill,10,城主：意愿 + 这个 ×（政体集权 − 0.5）
+Obedience,GoalRiseWill,10,个人目标（第一版落地 L8c6-7，题 3 甲）：个人目标「往上爬」的人接敕令，意愿 +
+Obedience,GoalFamilyDanger,10,个人目标「护家」的人接敕令（出远门的差遣、密谕），危险度 +
 Obedience,HeroCityDanger,20,主角城里的人直接指挥：危险度到这个才判听不听（攻击、闯神迹），只有照做与推脱两档
 Obedience,HeroCityDelayLine,-15,主角城里的人：低于这个推脱
 Obedience,DefianceTurns,4,抗旨的人几回合内王没罚他（贬斥、处死、撤恩宠），本国二级职位对王畏惧降（威掉）
@@ -491,6 +493,7 @@ Memorials,EyesLeakResentment,5,密折被上级知道了：上级对他怨恨 +
 Memorials,SwayRespect,1,代批揽权：上奏的人对代批的人尊敬 +（L3c-7）
 Memorials,SwayPerYear,3,代批揽权：同一个上奏的人一年最多涨几次
 Memorials,YearChangeShare,0.1,年终奏报：人口变化不到这个比例的不写（民心档、城主换人照写；L3c-5）
+Memorials,GoalRevengeImpeach,20,个人目标「复仇」对着那个同僚（第一版落地 L8c6-7）：弹劾他的线降这么多
 Memorials,ImpeachGrudge,40,弹劾：官员对同僚怨恨或仇恨到这么多（或握着他的把柄）年头递弹劾
 Memorials,RetireShare,0.8,告老：年纪过了寿命的这个比例，年头请示卸任
 Memorials,GreetingGraceBelow,30,请安：心里的王「恩」低于这个的官员年头递表讨好
@@ -710,6 +713,8 @@ Revenue,LightGovernorAffection,3,轻 → 城主对王好感 +
 Revenue,LightPeopleAffection,1,轻 → 城里的人对王好感 +
 Revenue,RemissionNegativeTurns,4,城库连着几回合是负的就请示少交（主角的国递奏章，别国的王准）
 Revenue,RemissionYears,2,准了这座城降一档几年
+Revenue,GoalWealthWill,10,个人目标「敛财」的城主（第一版落地 L8c6-7）：算截留率时意愿 − 这么多
+Revenue,GoalWealthGreed,0.5,个人目标「敛财」的城主：贪率里的贪心 ×（1 + 这么多）
 Revenue,WithholdDivisor,60,截留率 = min(上限，−意愿 ÷ 它)（L4-4）
 Revenue,WithholdMax,0.5,截留率上限
 Revenue,GraftBase,0.2,贪率 = 它 × 贪心 ×（1.5 − 集权）
@@ -813,6 +818,7 @@ Romance,BattleSwornGuardPct,10.0,战场：结义兄弟在身边，受到的伤�
 Romance,BattleFuryPct,30.0,战场：爱的人（恋人、挚爱）在身边倒下，这一回合伤害 +%
 Family,DowryOfficial,50,聘礼与嫁妆（第一版落地 L6，用户定 5 乙）：两人里身份高的那一档 —— 二级职位以上；自配的由两家族长各给自家的新人（出不起出到 0），赐婚由国库给两人各一份
 Family,DowryRoyal,200,聘礼与嫁妆：王族（王、王的子女、兄弟姐妹）
+Authority,WillChurch,0.2,教会（第一版落地 L8c6-9，Q-103）：意愿加一项 = 这个 × 他所在教派首领对王的（恩 − 恨）；他信首领胜过信王时 × 2；过审投票同一套
 Authority,WillHostage,30,以情为质（第一版落地 L6）：王扣着他最在乎的人（人质），他的意愿 +
 Romance,HostageFear,20,以情为质：被扣住在乎的人，他对王畏惧 +（放了退回去；事件表 EdictHostageFear 同一个数）
 Pacts,AllianceOpinion,40.0,外交的盟约（第一版落地 L7a，数是占位）：结盟要对方对我关系值到这个；对方的王估价 = 关系值 − 这个 + 共同的敌人 × AllianceCommonEnemy + (我实力 ÷ 它 − 1) × AlliancePowerWeight，≥ 0 答应
@@ -895,3 +901,7 @@ Captives,AIPillageGreed,1.1,规则兜底挑劫掠：王「贪」性格系数 ≥
 Assassins,MaxGuards,3,刺杀（第一版落地 L7b，数是占位）：目标身边的护卫至多几个
 Assassins,Rounds,2,刺杀那一场小仗打几回合
 Assassins,FactionPlotStrength,1.0,拥立派系反扑时头领去刺杀主角：派系实力 ≥ 这个（王 = 1）
+Assassins,PrivatePlotHatred,70,私下暗害（第一版落地 L8c6-8，用户定 4 甲）：个人目标「复仇」对着那个人、仇恨到这么多，年头自己雇人刺杀
+Assassins,PrivatePlotGold,30,私下暗害：自己出这么多金币（个人持有不够就不做）
+Assassins,PrivatePlotExposedHatred,30,私下暗害败露：被暗害的一方对他仇恨 +
+Assassins,PrivatePlotExposedTrust,20,私下暗害败露：他的王对他信任 −

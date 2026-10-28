@@ -451,7 +451,7 @@ namespace
 		if (!Leader || Leader->bProtagonist || !XWLifeStage::IsAdult(*Leader)) { return Fail(TEXT("NoLeader"), TEXT("Command.EdictNoLeader")); }
 		if (XWErrands::IsBusy(World, C.Actor)) { return Fail(TEXT("LeaderBusy"), TEXT("Command.EdictLeaderBusy")); }
 		const FErrandKindDef* Kind = XWErrands::FindKind(Def.ErrandKind);
-		if (Kind && Kind->bWalks && Def.ErrandKind != TEXT("Oracle") && (!Leader->IsOnMap() || !Leader->IsStanding())) { return Fail(TEXT("NotOnMap"), TEXT("Command.EdictLeaderNotOnMap")); }   // 要走路的（传教）：先站到地图上；神谕的小队在城里也能派
+		if (Kind && Kind->bWalks && Def.ErrandKind != TEXT("Oracle") && Def.ErrandKind != TEXT("Explore") && (!Leader->IsOnMap() || !Leader->IsStanding())) { return Fail(TEXT("NotOnMap"), TEXT("Command.EdictLeaderNotOnMap")); }   // 要走路的（传教）：先站到地图上；神谕的小队在城里也能派
 		for (FPersonHandle M : C.People)
 		{
 			const FPerson* Member = OwnPerson(World, Civ, M);
@@ -1115,6 +1115,33 @@ namespace
 	}
 }
 
+// --- 差遣外派（L8c6-1）--------------------------------------------------------------
+
+namespace
+{
+	TMap<FName, FEdictDispatch>& Dispatches() { static TMap<FName, FEdictDispatch> M; return M; }
+
+	/** 派出去的人：本国在城里站着的成年人，不是主角、手上没有差事 */
+	FCommandResult CheckSend(const FXWWorld& World, const FEdictDispatch& D, const FXWCommand& C)
+	{
+		const FCivilizationHandle Civ = CivOfIssuer(World, C);
+		TArray<FPersonHandle> Team = { C.Actor };
+		Team.Append(C.People);
+		for (FPersonHandle H : Team)
+		{
+			const FPerson* P = OwnPerson(World, Civ, H);
+			if (!P || P->bProtagonist || !XWLifeStage::IsAdult(*P) || !P->IsStanding()) { return Fail(TEXT("NoLeader"), TEXT("Command.EdictNoLeader")); }
+			if (XWErrands::IsBusy(World, H)) { return Fail(TEXT("LeaderBusy"), TEXT("Command.EdictLeaderBusy")); }
+		}
+		if (C.Tiles.Num() == 0) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
+		FCommandResult Out;
+		if (D.Check && !D.Check(World, C, Out)) { Out.bOk = false; return Out; }
+		return Ok();
+	}
+}
+
+void SetDispatch(FName EdictId, const FEdictDispatch& Dispatch) { Dispatches().Add(EdictId, Dispatch); }
+
 // --- 新敕令（IssueEdict）---------------------------------------------------------
 
 FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
@@ -1126,6 +1153,11 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 	if (!R.bOk) { return R; }
 	R = CheckTarget(World, *Def, C);
 	if (!R.bOk) { return R; }
+	if (const FEdictDispatch* D = Dispatches().Find(Def->Id))   // 差遣外派（L8c6-1）
+	{
+		R = CheckSend(World, *D, C);
+		if (!R.bOk) { return R; }
+	}
 	if (Def->Settle == EEdictSettle::Errand)
 	{
 		R = CheckTeam(World, *Def, C);
@@ -1143,6 +1175,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 {
 	const FEdictDef* Def = Find(C.Id);
 	if (!Def) { return Fail(TEXT("NoEdict"), TEXT("Command.NoEdict")); }
+	if (const FEdictDispatch* D = Dispatches().Find(Def->Id); D && (!D->Run || !D->Run(World, C))) { return Fail(TEXT("DispatchFailed"), TEXT("Command.EdictDispatchFailed")); }   // 差遣外派（L8c6-1）：人先派出去，派不出去不记账
 	PayIssued(World, *Def, C);
 	if (C.Scheme != INDEX_NONE)
 	{

@@ -548,6 +548,7 @@ namespace
 		Order.Luxury = C.Ids.IsValidIndex(1) ? C.Ids[1] : NAME_None;
 		for (int32 I = 2; I < C.Ids.Num(); ++I) { Order.Strategics.Add(C.Ids[I]); }
 		Order.Appeasements = C.Items;
+		Order.Patron = C.Target;   // 个人出钱（L8c6-6）
 		return Order;
 	}
 

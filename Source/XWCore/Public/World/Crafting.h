@@ -42,6 +42,8 @@ struct FCraftOrder
 	FName Luxury;
 	/** 空 = 从存量最多的依次扣 */
 	TArray<FName> Strategics;
+	/** 出钱的人（个人持有，第一版落地 L8c6-6）：空 = 城的库；打成的装备带在他身上 */
+	FPersonHandle Patron;
 };
 
 enum class ECraftCheck : uint8

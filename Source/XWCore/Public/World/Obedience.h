@@ -39,6 +39,9 @@ struct FObedienceParams
 	float CherishedAffection = 40.0f;
 	/** 城主：意愿 + 它 ×（集权 − 0.5） */
 	float CentralizationWill = 10.0f;
+	/** 个人目标（第一版落地 L8c6-7）：「往上爬」接敕令的意愿 +；「护家」敕令的危险度 + */
+	float GoalRiseWill = 10.0f;
+	float GoalFamilyDanger = 10.0f;
 	/** 主角城里的人：危险度到这个才判、推脱线 */
 	float HeroCityDanger = 20.0f;
 	float HeroCityDelayLine = -15.0f;

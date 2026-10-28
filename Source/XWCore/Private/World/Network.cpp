@@ -444,6 +444,17 @@ bool HasLabel(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Targ
 	return Tie && Tie->HasLabel(Kind);
 }
 
+bool HasLabelAny(const FXWWorld& World, FNetNode Subject, FName Kind, FNetNode* OutTarget)
+{
+	const FRelationBook* Book = FindBook(World, Subject);
+	if (!Book) { return false; }
+	for (const FRelationTie& T : Book->Ties)
+	{
+		if (T.HasLabel(Kind)) { if (OutTarget) { *OutTarget = T.Target; } return true; }
+	}
+	return false;
+}
+
 bool Cares(const FXWWorld& World, FPersonHandle Who, FPersonHandle Other, float AffectionLine)
 {
 	if (!Who.IsSet() || !Other.IsSet() || Who == Other) { return false; }

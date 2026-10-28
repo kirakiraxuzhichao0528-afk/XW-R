@@ -231,7 +231,8 @@ float GetWithholdRate(const FXWWorld& World, FPersonHandle Governor)
 	if (!G || !G->Civilization.IsSet() || Governor == World.GetRulerOf(G->Civilization)) { return 0.0f; }
 	const FRevenueParams& P = Params();
 	const float Will = XWAuthority::GetWill(World, Governor, G->Civilization)
-		+ XWParams::Get<FObedienceParams>().CentralizationWill * (XWRegime::GetCentralization(World, G->Civilization) - 0.5f);   // 城主的意愿含集权项（同听令）
+		+ XWParams::Get<FObedienceParams>().CentralizationWill * (XWRegime::GetCentralization(World, G->Civilization) - 0.5f)   // 城主的意愿含集权项（同听令）
+		- (XWNetwork::HasLabelAny(World, FNetNode::Of(Governor), TEXT("AimWealth")) ? P.GoalWealthWill : 0.0f);   // 敛财（L8c6-7）
 	return Will >= 0.0f ? 0.0f : FMath::Min(P.WithholdMax, -Will / FMath::Max(1.0f, P.WithholdDivisor));
 }
 
@@ -251,6 +252,7 @@ float GetGraftRate(const FXWWorld& World, FPersonHandle Governor)
 	const bool bLeverage = King.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Leverage"), FNetNode::Of(Governor));
 	const float Grace = King.IsSet() ? XWAuthority::GetRegard(World, Governor, King).Grace : 0.0f;
 	const float Greed = XWPersonality::GetTrait(G->Personality, EPersonalityTrait::Greed) * FMath::Max(0.0f, 1.0f - Grace / 100.0f)
+		* (XWNetwork::HasLabelAny(World, FNetNode::Of(Governor), TEXT("AimWealth")) ? 1.0f + P.GoalWealthGreed : 1.0f)   // 敛财（L8c6-7）
 		* (1.0f - (bCensor ? P.GraftCensor : 0.0f)) * (1.0f - (bLeverage ? P.GraftLeverage : 0.0f)) * (1.0f + P.GraftDependents * Dependents(World, Governor));
 	const float Pct = XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("GraftPct")).Percent;   // 养廉 −50%
 	const float Rate = P.GraftBase * Greed * (1.5f - XWRegime::GetCentralization(World, Civ)) * FMath::Max(0.0f, 1.0f + Pct / 100.0f);
