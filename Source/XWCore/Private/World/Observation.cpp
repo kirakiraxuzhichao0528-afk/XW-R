@@ -2468,11 +2468,6 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	return Write(Root, bPretty);
 }
 
-FString DescribeCommand(const FXWWorld& World, const FXWCommand& Command)
-{
-	return Describe(World, Command);
-}
-
 FString DescribeDealItem(const FXWWorld& World, const FDealItem& Item)
 {
 	const TSharedRef<FJsonObject> O = DealItemJson(World, Item);

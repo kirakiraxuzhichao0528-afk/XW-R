@@ -48,26 +48,8 @@ struct FXWLLMConfig
 	FString Model;
 	float TimeoutSeconds = 60.0f;
 	int32 MaxConcurrent = 10;
-	/** 每回合全世界最多发几个请求（一个文明一个）的硬上限；实际按等待预算算（g6a） */
-	int32 RequestsPerTurn = 8;
-	/** 一回合最多等多久（秒）：请求数 = 预算 × 并发 ÷ 平均每次秒数；到了预算还没回来的交给规则（g6a，用户 2026-10-06 定 30） */
+	/** 玩家点下一回合时最多等还在路上的回答多久（秒）；到了还没回来的交给规则兜底（g6a，用户 2026-10-06 定 30） */
 	float WaitBudgetSeconds = 30.0f;
-	/** 还没实测过时按每次多少秒估 */
-	float EstimatedSeconds = 6.0f;
-	/** 一个请求里最多问几个战场的战术（g6a） */
-	int32 BattlesPerRequest = 3;
-	/** 精英（g6b）：一直闲着时离上次问满几回合再问 */
-	int32 EliteIdlePeriod = 10;
-	/** 一个请求里最多问几个精英 */
-	int32 ElitesPerRequest = 4;
-	/** 一个文明一回合最多问几段剧情（玩家介入 A-3i；多出来的结算时替选第一项） */
-	int32 StoriesPerRequest = 2;
-	/** 一个请求最多几个决策点；超出的拆进同一文明的下一个请求（2026-10-07：大请求更容易被服务器回空） */
-	int32 QuestionsPerRequest = 5;
-	/** 一个文明一回合最多拆成几个请求 */
-	int32 RequestsPerCiv = 3;
-	/** 服务器回空（没调用工具、正文也取不到答案）时，预算里还够等就重问一次（2026-10-07） */
-	bool bRetryEmpty = true;
 	/** 本地模型（L8b-1）：OpenAI 兼容口（Ollama 是 http://localhost:11434/v1）、模型名、同时几个、超时；地址空 = 没有本地模型 */
 	FString LocalEndpoint;
 	FString LocalModel;

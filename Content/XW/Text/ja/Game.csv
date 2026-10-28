@@ -126,7 +126,6 @@ Demo.OfferAccepted,「{Civ}」の提案を受け入れた
 Demo.OfferEdit,元の提案は断った。直してから出し直す
 Demo.OfferRejected,「{Civ}」の提案を断った
 Demo.OthersActing,他の文明が行動中
-Demo.OthersActingProgress,他の文明が行動中（{Done} / {Total}）
 Demo.OthersActingWait,他の文明が行動中。しばらく待つ
 Demo.PlaceAim,都市攻撃：朱色のマスの敵を選ぶ（左か右クリック）· Esc で取消
 Demo.PlaceConfirmOk,配置する

@@ -7,7 +7,6 @@ AITree.Battle.Execute,倒れた敵に隣接していれば処刑する（f2）�
 AITree.Battle.Fight,射程内に敵がいれば攻撃し、いなければ届く場所まで歩いてから攻撃する（f1）。攻撃しても歩いても成功扱いだが、手を出したことになるのは攻撃したときだけ。戦術の意図があれば集中攻撃の対象を先に狙い、「籠城」は都市のそばの敵だけ、「撤退」は攻撃せず、「進攻」は届かなければ敵の方へ進む（g6a）
 AITree.Battle.Pass,このラウンドまだ手を出しておらず手番が来ていればパスし、行動順が詰まるのを防ぐ
 AITree.Battle.Retreat,立っている敵が見えていて、出征中でもない：最寄りの自国の都市へ退く（隣接していれば入城）。戦術「進攻」では退かず、「撤退」では出征中でも退く（g6a）
-AITree.Dispatch.Elites,モデルが精鋭に選んだ仕事のとおりに送り出し、昇格させる（g6b）。答えがなければ何もしない
 AITree.Dispatch.Equip,首都の蔵の装備を都市の人に配る（e5）
 AITree.Dispatch.Expedition,都市のそばの怪物、領土に入った敵を迎え撃つ隊を送る（f4、f5）
 AITree.Dispatch.Explore,落ち葉の地の探索に人を送る（d5）
@@ -389,7 +388,6 @@ Rule.JobEnd.TooLong,出征が長引き、隊を引き上げる
 Rule.JobEnd.TriedCleared,一度挑んだ：踏破した
 Rule.JobEnd.TriedFailed,一度挑んだ：越えられなかった
 Rule.JobEnd.TriedPassedStage,一度挑んだ：一関を越えた
-Rule.Why.Advance,届かないので敵の方へ進む
 Rule.Why.AutoScout,自動探索
 Rule.Why.Serve,昇格に足りないのは奉仕だけ、聖地の専門家に就く
 Rule.Why.ScoutUnknown,自国にまだ探れる場所がない、未踏の地を見に行く
@@ -410,17 +408,6 @@ Rule.Why.EquipOwn,自分の「{Item}」を身につける（加算値 {Value}）
 Rule.Why.Method,「{Name}」を選ぶ（評価 {Score}）
 Rule.Why.Delegation,平和で既知の相手。送った後も金貨 {Gold} が残る
 Rule.Why.District,{District}：基本評価 {Base}、このマスの隣接ボーナス {Adjacency}
-Rule.Why.EliteChose,精鋭（モデル）：{Choice}
-Rule.Why.EliteChoseWhy,精鋭（モデル）：{Choice}——{Reason}
-Rule.Why.EliteExplore,{Tile} の落ち葉の地を探りに行く（都市から {Distance} マス、{Guess}、あなたの判定能力 {Score}）
-Rule.Why.EliteFoundCity,{Tile} に都市を築きに行く（候補地の評価 {Raw}、都市から {Distance} マス）
-Rule.Why.EliteJoinExpedition,出征中の隊に加わる（{What}「{Target}」、現在 {Team} 人）
-Rule.Why.EliteLeadExpedition,隊を率いて{What}「{Target}」（{Tile}、その群れには {Need} 人必要、仲間はルールで決める）
-Rule.Why.ElitePreach,「{City}」へ布教に行く（都市から {Distance} マス、あなたの説法 {Preach}）
-Rule.Why.ElitePromote,「{City}」で昇格する（鎮め物 {Items} 個を取り込む）
-Rule.Why.EliteRescue,{Tile} で倒れた「{Name}」を救いに行く（都市から {Distance} マス）
-Rule.Why.EliteStay,都市に残る（市民や専門家はそのまま。次に問われるまで送り出されない）
-Rule.Why.EliteTrial,神跡「{Landmark}」を探索しに行く（難度 {Tier}、第 {Stage} 章。ルールで決めた仲間と {Team} 人の隊、この章で手がかりを得る見込み {Chance}%）
 Rule.Why.EnemyNearGoHome,近くに敵がいるので都市へ戻る
 Rule.Why.Equip,「{Item}」を装備する（加算値 {Value}）{Old}
 Rule.Why.EquipEmptySlot,、この枠はもともと空
@@ -433,7 +420,6 @@ Rule.Why.ExploreGo,"[{Col}, {Row}] の落ち葉の地を探りに行く：送り
 Rule.Why.ExploreHere,着いたので落ち葉の地を探る
 Rule.Why.ExploreScore,、判定能力 {Score}
 Rule.Why.ExploreWalk,"[{Col}, {Row}] の落ち葉の地を探りに行く"
-Rule.Why.Focus,、{Name}を集中攻撃
 Rule.Why.ForOracle,手元の神託が献上を求めている
 Rule.Why.FoundCityGo,"[{Col}, {Row}] に都市を築きに行く：候補地の評価 {Raw}、送り出した都市から {Distance} マス、割引後 {Score}"
 Rule.Why.FoundCityHere,着いたので都市を築く
@@ -486,9 +472,6 @@ Rule.Why.SlotSkill,枠 {Slot} が空いているので、解いた「{Skill}」�
 Rule.Why.Specialist,{District}で{Specialist}になる：{Why}
 Rule.Why.SpecialistBetter,専門家としての価値 {Value}、耕しているマスや空いている最良のマス（{Best}）より高い
 Rule.Why.SpecialistNoTile,専門家としての価値 {Value}、割り当てられたマスがない（空いている最良のマス {Best}）
-Rule.Why.Tactic,戦術「{Tactic}」
-Rule.Why.TacticDefault,規定通り
-Rule.Why.TacticLine,{Head}：{Why}
 Rule.Why.TileBetter,空いているマス（{Free}）の方が専門家（{Value}）より高い
 Rule.Why.TrialGo,神跡「{Landmark}」を探索しに行く（難度 {Tier}、第 {Stage} 章）：{Team} 人の隊、この章で手がかりを得る見込み {Chance}%
 Rule.Why.TrialHere,神跡「{Landmark}」第 {Stage} 章を探索する、{Team} 人

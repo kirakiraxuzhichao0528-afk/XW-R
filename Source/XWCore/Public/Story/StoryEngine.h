@@ -259,7 +259,7 @@ namespace XWStoryEngine
 	XWCORE_API void GetAwaitingModel(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FStoryRecord*>& Out);
 
 	/**
-	 * 大模型答回来的剧情选择（`FRuleSkip::Answers` 里 `bStory` 的）生效（A-3i）：补跑规则时、结算新剧情之前调。
+	 * 大模型答回来的剧情选择（`FRuleSkip::StoryPicks`，决策框架问的）生效（A-3i）：补跑规则时、结算新剧情之前调。
 	 * 路线走不通（局面变了）就替选第一项；记录标「大模型选的」、存理由
 	 */
 	XWCORE_API void ApplyModelAnswers(FXWWorld& World, const FRuleSkip& Skip);

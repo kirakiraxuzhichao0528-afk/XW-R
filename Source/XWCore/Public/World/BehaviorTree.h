@@ -19,7 +19,6 @@
  * | 树放哪 | `Content/XW/Data/AI/<文件>.json`，一种身份一棵（见 `EAITreeKind`） |
  * | 格式 | 字段名英文、值中文：`{"Name": "普通人", "Root": {"Type": "选择", "Name": "…", "Children": [{"Type": "动作", "Leaf": "处决"}, …]}}` |
  * | 节点 | 选择：第一个做成的就停；依次：有一个没做成就停；全做：每个都做，有一个做成就算做成；动作 / 条件：注册好的叶子；效用选择：决策点（`AI/Options.csv`）的做法打分挑一个（L8c3） |
- * | 决策表 | `Content/XW/Data/AI/Decisions.csv` 只给旧的一文明一请求（交战战术、精英、剧情）出题用，不是树里的节点；g5 包在王与城主树外面的决策节点第一版落地 L8b-9 删了（用户定 3 甲） |
  * | 叶子 | C++ 里注册（`RegisterLeaf`），按树的种类分组：一种树的叶子不能放进别的树 |
  * | 写错了 | 照数据表规矩硬失败：逐条报 Error（文件 · 节点路径），这棵树不跑，不退回代码里的老逻辑 |
  * | 改完 | `XW.Data.Reload` 热重载；`XW.AI.Tree` 打印 |
@@ -97,28 +96,6 @@ namespace XWAITree
 
 	/** 登记这种树的「效用选择」处理（L8c3）：`Decision` = 节点写的决策点 Id；挑了一种做法、下了令就返回 true（静态初始化时调；一种树一个） */
 	XWCORE_API void RegisterUtilityHandler(EAITreeKind Kind, FAITreeDecisionFn Fn);
-
-	/** 决策表里登记的一个决策点 */
-	struct FDecisionInfo
-	{
-		FString Name;
-		/** 允许大模型用的动词 */
-		TArray<ECommandVerb> Verbs;
-		/** 给大模型的说明 */
-		FString Note;
-		/**
-		 * 什么时候问（g5c 补）：不问（交给规则）/ 有候选就问 / 外交大事或定期 / 队列空或城出事 / 定期（g5d 方针）/ 交战变化（g6a 战术）/ 闲下来（g6b 精英）/ 隔回合问（同一座城隔 LLM.csv「城主隔几回合问」回合问一次，有候选才问）
-		 * / 新政令（政体、槽、解锁的政令卡和上次问的时候不一样才问，2026-10-07）。
-		 * 后七种由大模型调度（`XW` 的 `FXWModelTurn`）判断；「有候选就问」由出题时有没有候选决定
-		 */
-		FString When;
-	};
-
-	/** 「什么时候问」能填的值 */
-	XWCORE_API const TArray<FString>& GetDecisionWhenValues();
-
-	/** 这种树有哪些决策点（`AI/Decisions.csv`，按文件里的顺序） */
-	XWCORE_API void GetDecisions(EAITreeKind Kind, TArray<FDecisionInfo>& Out);
 
 	/** 这种树注册了哪些叶子：名字、类型、说明（编辑器和文档用） */
 	struct FLeafInfo

@@ -102,78 +102,6 @@ namespace
 		return All[(int32)Kind];
 	}
 
-	// ---- 决策表（AI/Decisions.csv，g5a） ----
-
-	const TCHAR* DecisionFile = TEXT("AI/Decisions.csv");
-
-	/** 种类 → 决策点（按文件顺序） */
-	TArray<FDecisionInfo>& DecisionTable(EAITreeKind Kind)
-	{
-		static TArray<FDecisionInfo> All[(int32)EAITreeKind::Num];
-		return All[(int32)Kind];
-	}
-	bool& DecisionsLoaded() { static bool b = false; return b; }
-
-	void LoadDecisions(TArray<FString>& OutErrors)
-	{
-		for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K) { DecisionTable((EAITreeKind)K).Reset(); }
-		DecisionsLoaded() = true;
-		static const TArray<FString> Required = { TEXT("Tree"), TEXT("Id"), TEXT("Verbs"), TEXT("Note"), TEXT("When") };
-		FXWCsvTable T;
-		if (!XWData::LoadCsv(DecisionFile, Required, T, OutErrors)) { return; }
-		const int32 TreeCol = T.FindColumn(TEXT("Tree"));
-		const int32 IdCol = T.FindColumn(TEXT("Id"));
-		const int32 VerbsCol = T.FindColumn(TEXT("Verbs"));
-		const int32 NoteCol = T.FindColumn(TEXT("Note"));
-		const int32 WhenCol = T.FindColumn(TEXT("When"));
-		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-		{
-			EAITreeKind Kind;
-			if (!XWData::FindEnumByName(T.Get(Row, TreeCol), &GetAITreeKindId, Kind))
-			{
-				OutErrors.Add(T.Where(Row, TEXT("Tree")) + TEXT(" unknown tree: ") + T.Get(Row, TreeCol));
-				continue;
-			}
-			FDecisionInfo Info;
-			Info.Name = T.Get(Row, IdCol).TrimStartAndEnd();
-			Info.Note = T.Get(Row, NoteCol);
-			Info.When = T.Get(Row, WhenCol).TrimStartAndEnd();
-			if (!GetDecisionWhenValues().Contains(Info.When))
-			{
-				OutErrors.Add(T.Where(Row, TEXT("When")) + TEXT(" unknown: ") + Info.When + TEXT(" (") + FString::Join(GetDecisionWhenValues(), TEXT(" / ")) + TEXT(")"));
-				continue;
-			}
-			if (Info.Name.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" is empty")); continue; }
-			if (DecisionTable(Kind).ContainsByPredicate([&Info](const FDecisionInfo& D) { return D.Name == Info.Name; }))
-			{
-				OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate in this tree: ") + Info.Name);
-				continue;
-			}
-			TArray<FString> Verbs;
-			XWData::SplitList(T.Get(Row, VerbsCol), Verbs);
-			for (const FString& V : Verbs)
-			{
-				ECommandVerb Verb;
-				if (XWData::FindEnumByName(V, &GetCommandVerbId, Verb)) { Info.Verbs.Add(Verb); }
-				else { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" unknown verb: ") + V); }
-			}
-			if (Info.Verbs.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Verbs")) + TEXT(" has no verbs")); continue; }
-			DecisionTable(Kind).Add(MoveTemp(Info));
-		}
-	}
-
-	/** 决策表（第一次用时读） */
-	const TArray<FDecisionInfo>& Decisions(EAITreeKind Kind)
-	{
-		if (!DecisionsLoaded())
-		{
-			TArray<FString> Errors;
-			LoadDecisions(Errors);
-			XWData::LogErrors(TEXT("AITree"), Errors);
-		}
-		return DecisionTable(Kind);
-	}
-
 	/** 读进来的一个节点（整棵树摊平成数组，0 号是根） */
 	struct FNode
 	{
@@ -311,7 +239,6 @@ namespace
 
 	void LoadAll(TArray<FString>& OutErrors)
 	{
-		LoadDecisions(OutErrors);   // 树要按决策表查决策点，先读它
 		for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K) { Load((EAITreeKind)K, OutErrors); }
 	}
 
@@ -367,12 +294,7 @@ namespace
 			Line += TEXT(" ") + Node.LeafName;
 			if (const FLeaf* Leaf = Leaves(Kind).Find(Node.LeafName)) { if (!Leaf->Note.IsEmpty()) { Line += TEXT(" —— ") + XWText::Str(*Leaf->Note); } }
 		}
-		if (!Node.DecisionName.IsEmpty())
-		{
-			Line += TEXT(" ") + Node.DecisionName;
-			const FDecisionInfo* Info = Decisions(Kind).FindByPredicate([&Node](const FDecisionInfo& D) { return D.Name == Node.DecisionName; });
-			if (Info && !Info->Note.IsEmpty()) { Line += TEXT(" —— ") + Info->Note; }
-		}
+		if (!Node.DecisionName.IsEmpty()) { Line += TEXT(" ") + Node.DecisionName; }
 		if (!Node.Name.IsEmpty()) { Line += FString::Printf(TEXT(" \"%s\""), *Node.Name); }
 		Out.Add(Line);
 		for (int32 C : Node.Children) { DescribeNode(Kind, T, C, Depth + 1, Out); }
@@ -383,17 +305,6 @@ void RegisterUtilityHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
 {
 	check(!UtilityHandler(Kind));
 	UtilityHandler(Kind) = MoveTemp(Fn);
-}
-
-const TArray<FString>& GetDecisionWhenValues()
-{
-	static const TArray<FString> Values = { TEXT("BattleChanged"), TEXT("Idle"), TEXT("HasStory") };   // 王与城主那几种（Never / HasCandidates / 定期……）L8b-9 随决策点删了
-	return Values;
-}
-
-void GetDecisions(EAITreeKind Kind, TArray<FDecisionInfo>& Out)
-{
-	Out.Append(Decisions(Kind));
 }
 
 void RegisterLeaf(EAITreeKind Kind, const FString& Name, EAITreeNodeType Type, FAITreeLeafFn Fn, const FString& Note)

@@ -370,10 +370,6 @@ Experiences.TrialFailed.Name,探索で一章進めなかったことがある
 Experiences.FoundedCity.Name,都市を築いたことがある
 Experiences.Deported.Name,追放されたことがある
 Experiences.LostHome.Name,故郷を失ったことがある
-Tactics.Rule.Name,規定通り
-Tactics.Attack.Name,進攻
-Tactics.Retreat.Name,撤退
-Tactics.Defend.Name,籠城
 Policies.Direction.Food.Name,食料増産
 Policies.Direction.Science.Name,研究重視
 Policies.Direction.Faith.Name,信仰重視

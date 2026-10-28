@@ -1,7 +1,6 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoGameMode.h"
-#include "World/ModelPrompt.h"
 #include "World/Replay.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
@@ -240,8 +239,7 @@ void AXWDemoGameMode::StartWithContext(TSharedPtr<FMapGenContext> Context)
 
 	const double T0 = FPlatformTime::Seconds();
 
-	ModelTurn.Cancel();   // 换世界：路上的大模型回复作废（g5c）
-	ModelDesk.Cancel();
+	ModelDesk.Cancel();   // 换世界：路上的大模型回复作废（g5c）
 	QueuedTurns = 0;
 	World = MakeUnique<FXWWorld>();
 	ChronicleNotified = 0;
@@ -305,8 +303,7 @@ void AXWDemoGameMode::BeginCommandLogFile(int32 Seed)
 		FString::Printf(TEXT("%s_%d.jsonl"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S")), Seed));
 	CommandLogFlushed = World.IsValid() ? World->CommandLog.Num() : 0;
 	CommandLogFileStart = CommandLogFlushed;
-	ModelTurn.SetLogPath(FPaths::ChangeExtension(CommandLogPath, TEXT("llm.jsonl")));   // 大模型调用日志放在指令日志旁边（g5c）
-	ModelDesk.SetLogPath(FPaths::ChangeExtension(CommandLogPath, TEXT("llm.jsonl")));
+	ModelDesk.SetLogPath(FPaths::ChangeExtension(CommandLogPath, TEXT("llm.jsonl")));   // 大模型调用日志放在指令日志旁边（g5c）
 }
 
 void AXWDemoGameMode::FlushCommandLog()
@@ -352,7 +349,7 @@ void AXWDemoGameMode::FocusCameraOnMap()
 
 bool AXWDemoGameMode::IsModelThinking() const
 {
-	return ModelTurn.IsRunning() || (World.IsValid() && World->bRuleAIPending);
+	return World.IsValid() && World->bRuleAIPending;
 }
 
 void AXWDemoGameMode::StepTurn()
@@ -405,27 +402,22 @@ void AXWDemoGameMode::StepTurn()
 	}
 	TWeakObjectPtr<AXWDemoGameMode> WeakThis(this);
 	const FXWWorld* WorldAtStart = World.Get();
-	ModelTurn.Begin(*World, /*bAsk*/ true, [WeakThis, WorldAtStart, T0](const FRuleSkip& Skip)
+	// 决策框架提前问的（L8b-2）：只等已经在路上的，再放进 Skip（旧的一文明一请求 2026-10-29 删了）
+	ModelDesk.WhenIdle(XWLLM::GetConfig().WaitBudgetSeconds, [WeakThis, WorldAtStart, T0]()
 	{
 		AXWDemoGameMode* Mode = WeakThis.Get();
 		if (!Mode || Mode->World.Get() != WorldAtStart) { return; }   // 等的时候关卡没了或世界被换掉（读档、重开）
-		// 决策框架提前问的（L8b-2）：只等已经在路上的，再放进 Skip
-		Mode->ModelDesk.WhenIdle(XWLLM::GetConfig().WaitBudgetSeconds, [WeakThis, WorldAtStart, T0, Skip]()
-		{
-			AXWDemoGameMode* Mode = WeakThis.Get();
-			if (!Mode || Mode->World.Get() != WorldAtStart) { return; }
-			FRuleSkip Full = Skip;
-			Mode->ModelDesk.Fill(Full, Mode->World->GetCurrentTurn());
-			Mode->WriteReplayLine(Mode->World->GetCurrentTurn(), Full);   // g7：这回合交给规则的那份进回放日志
-			Mode->World->RunHeldRules(Full);
-			Mode->FinishTurn(T0);
-			Mode->ModelDesk.EmbedDossiers(*Mode->World);
-			Mode->ModelDesk.AskAhead(*Mode->World);
-			Mode->ModelDesk.WriteMemorials(*Mode->World);   // 这回合收的奏章换成上奏的人的口吻（L8b-4）
-			Mode->PumpTurns();
-		});
+		FRuleSkip Full;
+		Mode->ModelDesk.Fill(Full, Mode->World->GetCurrentTurn());
+		Mode->WriteReplayLine(Mode->World->GetCurrentTurn(), Full);   // g7：这回合交给规则的那份进回放日志
+		Mode->World->RunHeldRules(Full);
+		Mode->FinishTurn(T0);
+		Mode->ModelDesk.EmbedDossiers(*Mode->World);
+		Mode->ModelDesk.AskAhead(*Mode->World);
+		Mode->ModelDesk.WriteMemorials(*Mode->World);   // 这回合收的奏章换成上奏的人的口吻（L8b-4）
+		Mode->PumpTurns();
 	});
-	if (ModelTurn.IsRunning())   // 真在等：只在开始时提示一次（用户 2026-10-06 定乙）
+	if (IsModelThinking())   // 真在等：只在开始时提示一次（用户 2026-10-06 定乙）
 	{
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
@@ -602,7 +594,6 @@ void AXWDemoGameMode::StepReplayTurn()
 			Skip = FRuleSkip();
 		}
 	}
-	XWModelPrompt::ApplyMemory(*World, Skip.MemoryWrites);   // 原来记忆是在补跑规则之前写的
 	WriteReplayLine(Turn, Skip);
 	if (World->bRuleAIPending) { World->RunHeldRules(Skip); }
 	IssueReplayCommands(Turn);
@@ -809,7 +800,7 @@ bool AXWDemoGameMode::LoadWorldFromBytes(const TArray<uint8>& Bytes, const FStri
 	const FMapGenerator Generator;
 	Generator.Generate(RunningConfig.MapGen, *Context);
 
-	ModelTurn.Cancel();   // 读档：路上的大模型回复作废（g5c）
+	ModelDesk.Cancel();   // 读档：路上的大模型回复作废（g5c）
 	QueuedTurns = 0;
 	World = MoveTemp(Loaded);
 	ChronicleNotified = World->GetChronicle().Num();   // 读档：存档里的旧事不再弹（C2）

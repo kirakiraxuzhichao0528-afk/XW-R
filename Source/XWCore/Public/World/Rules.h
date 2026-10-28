@@ -3,7 +3,6 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "World/ModelMemory.h"
 #include "Entity/EntityHandles.h"
 #include "World/Commands.h"
 #include "World/BehaviorTree.h"
@@ -96,108 +95,28 @@ struct FRuleStats
 	int32 ExpeditionAborts = 0;
 	/** 占城（f5）：进城占下交战国城防空了的城几次 */
 	int32 Captures = 0;
-	/**
-	 * 大模型（g5c）：问了几次、失败几次（超时、出错、没调用工具）、问了几个决策点、答了几个、下了几条令、成了几条、总耗时。
-	 * 下令、成没成在规则补跑时按指令来源数；其余由 XW 那边的调度记
-	 */
-	int32 ModelAsked = 0;
-	int32 ModelFailed = 0;
-	int32 ModelQuestions = 0;
-	int32 ModelAnswered = 0;
+	/** 来源大模型的令（g5c）：下了几条、成了几条（规则补跑时按指令来源数） */
 	int32 ModelIssued = 0;
 	int32 ModelSucceeded = 0;
-	double ModelSeconds = 0.0;
-	/** 精英照大模型的选择派出去 / 晋升了几次（g6b） */
-	int32 EliteSent = 0;
-	/** 交战中照大模型的战术意图下成的令（g6a） */
-	int32 TacticOrders = 0;
 	/** 工作为什么结束：原因 → 次数 */
 	TMap<FString, int32> JobEnds;
 	/** 按动词数下了几条（下标 = ECommandVerb） */
 	TArray<int32> ByVerb;
 };
 
-/** 大模型在一个决策点的答案（g5） */
-/** 精英能选的一件事（g6b，`XWRules::ListEliteOptions`） */
-struct FEliteOption
-{
-	enum class EKind : uint8
-	{
-		Job,       // 出去做一份工作（`Job`；闯神迹、新开出征时队友由规则配）
-		Promote,   // 在城里晋升（安抚物、神赐术式照规则配）
-		Stay       // 留在城里：到下次问他之前规则不派他出去
-	};
-	EKind Kind = EKind::Stay;
-	FPersonJob Job;
-	/** 给大模型看的一行 */
-	FString Text;
-};
-
-struct FModelAnswer
-{
-	/** 要下的令（从候选里取出来的） */
-	TArray<FXWCommand> Commands;
-	/** 为什么这么做（写进每条令的理由） */
-	FString Reason;
-	/** 心理活动（符合人设、世界观；写日志） */
-	FString Monologue;
-	/** 交战的战术意图（g6a）：姿态（`AI/Tactics.csv` 的 Id，空 = 不是战术答案）、集火目标（可空） */
-	FName Tactic;
-	FPersonHandle Focus;
-	/** 精英接下来做什么（g6b）：`bElite` 时有效，派人树的「精英」叶子照它派 */
-	bool bElite = false;
-	FPersonHandle Elite;
-	FEliteOption EliteChoice;
-	/** 剧情选了哪条路线（玩家介入 A-3i）：`bStory` 时有效，补跑规则时由 `XWStoryEngine::ApplyModelAnswers` 生效 */
-	bool bStory = false;
-	FString StoryId;
-	TArray<int32> StoryPath;
-};
-
-/**
- * 一个战场上本国这回合怎么打（AI g6a）：大模型给的战术意图，交战树的「打」「撤」照它改；
- * 轮到某人时按 `Members` 找他所在的那条。不进存档（交战区域每回合重排）
- */
-struct FBattleIntent
-{
-	FCivilizationHandle Civ;
-	/** 这个战场上本国站着的人 */
-	TArray<FPersonHandle> Members;
-	/** 姿态（`AI/Tactics.csv` 的 Id） */
-	FName Tactic;
-	/** 集火目标（可空） */
-	FPersonHandle Focus;
-	/** 理由（写进下的令） */
-	FString Reason;
-};
-
-/**
- * 这回合大模型已经管了的身份（AI 第 g2 步）：规则兜底跳过它们，只补其余的。
- * 王按文明、城主按城、普通人按人（只跳过「地图上的人这回合做什么」，派工作、城里的人那几样照旧）
- */
+/** 大模型这回合给规则兜底的答案（不进存档；回放日志照它记，`XWReplay`） */
 struct FRuleSkip
 {
-	TSet<FCivilizationHandle> Kings;
-	TSet<FCityHandle> Governors;
-	TSet<FPersonHandle> People;
-
-	/**
-	 * 大模型在决策点给的答案（g5）：键 = `XWRules::ModelAnswerKey`（树种类 + 身份 + 决策点）。
-	 * 树跑到决策点时有答案就照答案下令（来源「大模型」），不跑决策点下面的规则；答案里一条令都没有 = 这回合这件事不做
-	 */
-	TMap<FString, FModelAnswer> Answers;
-
-	/** 交战的战术意图（g6a；没有 = 照规则打） */
-	TArray<FBattleIntent> BattleIntents;
-
-	/** 精英选了「留在城里」（g6b）：派人树的各个叶子这回合不派他们出去 */
-	TSet<FPersonHandle> Reserved;
-
-	/** 这回合写进的记忆（g6c；g7 重放时照原样写回，提示词才对得上）。规则不读它 */
-	TArray<TPair<FPersonHandle, FModelMemory>> MemoryWrites;
-
 	/** 这回合开着大模型（玩家介入 A-3i）：这一轮新发生的剧情等它下回合选。「先停再补」不问时为 false，长跑不变 */
 	bool bModelStories = false;
+
+	/** 大模型给别国剧情挑的路线（2026-10-29 并进决策框架）：剧情 Id → 每次抉择选第几项（从 1 数）与它的一句话 */
+	struct FStoryPick
+	{
+		TArray<int32> Path;
+		FString Reason;
+	};
+	TMap<FString, FStoryPick> StoryPicks;
 
 	/**
 	 * 大模型在决策框架的决策点上挑的（第一版落地 L8b-2）：键 = `XWRules::ModelPickKey`（人 + 决策点），值 = 候选键（`XWAIUtility::CandidateKey`）按先后。
@@ -218,13 +137,6 @@ namespace XWRules
 
 	/** 大模型在决策框架上挑的答案的键（L8b-2）：人 + 决策点 */
 	inline FString ModelPickKey(FPersonHandle Who, FName Decision) { return FString::Printf(TEXT("%d.%d|%s"), Who.Index, Who.Generation, *Decision.ToString()); }
-
-	/** 决策点答案的键：树种类 + 身份（王 = 文明、城主 = 城、人 = 人）+ 决策点名，例如「王#2.1/研究」 */
-	template <typename THandle>
-	FString ModelAnswerKey(EAITreeKind Kind, THandle Who, const FString& Decision)
-	{
-		return FString::Printf(TEXT("%s%s/%s"), GetAITreeKindName(Kind), *Who.ToString(), *Decision);
-	}
 
 	/** 回合开始的结尾调：开关关着什么都不做 */
 	XWCORE_API void RunTurn(FXWWorld& World);
@@ -254,19 +166,13 @@ namespace XWRules
 	/** 刚托管时立刻做这一回合的那一段（下令那一刻，像文明6 的自动探索） */
 	XWCORE_API void RunDelegatedNow(FXWWorld& World, FPersonHandle Person);
 
-	/** 精英闲着：在城里当市民、没有工作、站着、没罢工 */
-	XWCORE_API bool IsEliteIdle(const FXWWorld& World, FPersonHandle Person);
-
-	/** 这个精英这回合能选的事：每种工作最多「精英每种候选数」个具体目标（近的先），加晋升（能升才有）、留在城里 */
-	XWCORE_API void ListEliteOptions(const FXWWorld& World, FPersonHandle Elite, TArray<FEliteOption>& Out);
-
 	/** 同上，但跳过大模型已经管了的身份（名单空 = 和上面一样） */
 	XWCORE_API void RunTurn(FXWWorld& World, const FRuleSkip& Skip);
 
 	/**
 	 * 交战接着推（玩家介入 A-5）：玩家（犹格文明）的人在交战里下完令，AI 的人照规则接着出手，
 	 * 推到下一个玩家的人（或城）或推完为止。`XWCommand::Issue` 在玩家这边的令成功后调；规则兜底关着、或这回合的规则还没补跑时不推。
-	 * 用的是空的 `FRuleSkip`：这回合大模型给的战术意图不带（照规则打）
+	 * 用的是空的 `FRuleSkip`
 	 */
 	XWCORE_API void ContinueBattles(FXWWorld& World);
 

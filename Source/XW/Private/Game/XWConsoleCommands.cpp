@@ -6,7 +6,6 @@
 #include "World/BuildingPosts.h"
 #include "World/Camps.h"
 #include "World/Gaze.h"
-#include "World/ModelPrompt.h"
 #include "World/Replay.h"
 #include "Entity/AppearanceTypes.h"
 #include "Entity/AuthoredCharacter.h"
@@ -20,8 +19,6 @@
 #include "World/EquipmentTypes.h"
 #include "Entity/PersonTemplate.h"
 #include "HAL/IConsoleManager.h"
-#include "LLM/XWLLMAsk.h"
-#include "LLM/XWModelTurn.h"
 #include "LLM/XWModelDesk.h"
 #include "LLM/XWLLMClient.h"
 #include "MapGen/MapGenerator.h"
@@ -174,10 +171,6 @@ TAutoConsoleVariable<int32> CVarSimUseLastConfig(TEXT("XW.Sim.UseLastConfig"), 0
 TAutoConsoleVariable<FString> CVarSimReplay(TEXT("XW.Sim.Replay"), TEXT(""),
 	TEXT("XW.Sim.Run does not ask the model but replays this log (*.replay.jsonl written by an XW.Sim.LLMTurns run), then compares with the command log next to it (AI g7)"));
 
-TAutoConsoleVariable<int32> CVarSimAskCiv(TEXT("XW.Sim.AskCiv"), -1,
-	TEXT(">= 0: after XW.Sim.Run, build a request for this civilization index, ask the model once and print the answer (no orders); -1 = do not ask"));
-TAutoConsoleVariable<int32> CVarSimAskGovernors(TEXT("XW.Sim.AskGovernors"), 2,
-	TEXT("how many governors XW.Sim.AskCiv includes"));
 TAutoConsoleVariable<int32> CVarSimDiploProbe(TEXT("XW.Sim.DiploProbe"), 0,
 	TEXT("1 = after XW.Sim.Run, print the leader strip and diplomacy panel from the first civilization that met another ([XW.Diplo], E-4c diagnostics)"));
 TAutoConsoleVariable<int32> CVarSimPostsProbe(TEXT("XW.Sim.PostsProbe"), 0,
@@ -240,7 +233,6 @@ void RunSimulation(const TArray<FString>& Args)
 	// 开局那一回合照常跑完；之后按开关走「先停、再补」（g2）。长跑平常不真的问大模型；XW.Sim.LLMTurns > 0 时最后几回合真问（g5c）
 	const bool bHoldRules = CVarSimHoldRules.GetValueOnGameThread() != 0;
 	const int32 LLMTurns = FMath::Clamp(CVarSimLLMTurns.GetValueOnGameThread(), 0, Turns);
-	FXWModelTurn ModelTurn;
 	FXWModelDesk ModelDesk;   // 决策框架的大模型调度（L8b-2）
 	if (bHoldRules) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Rules held, then caught up (g2)")); }
 	// 重放（g7）：真问的那局把每回合交给规则的那份写进回放日志、指令全写进指令日志；XW.Sim.Replay 照回放日志离线重跑
@@ -249,7 +241,6 @@ void RunSimulation(const TArray<FString>& Args)
 	{
 		RecordBase = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("LLMLogs"), FString::Printf(TEXT("sim_%s"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S"))));
 		const FString ModelLogPath = RecordBase + TEXT(".llm.jsonl");
-		ModelTurn.SetLogPath(ModelLogPath);
 		ModelDesk.SetLogPath(ModelLogPath);
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] The last %d turns ask the model for real (g5c), call log %s, replay log %s.replay.jsonl"), LLMTurns, *FPaths::ConvertRelativePathToFull(ModelLogPath), *FPaths::ConvertRelativePathToFull(RecordBase));
 	}
@@ -283,21 +274,18 @@ void RunSimulation(const TArray<FString>& Args)
 			int32 LineTurn = 0;
 			FString Error;
 			if (const FString* Line = ReplaySkips.Find(World.GetCurrentTurn())) { XWReplay::SkipFromJson(World, *Line, LineTurn, Skip, Error); }
-			XWModelPrompt::ApplyMemory(World, Skip.MemoryWrites);
 			World.RunHeldRules(Skip);
 		}
 		else if (World.bRuleAIPending)
 		{
-			if (bAsk) { ModelDesk.WaitBlocking(XWLLM::GetConfig().WaitBudgetSeconds); }   // 上回合末提前问的（L8b-2）
-			ModelTurn.Begin(World, bAsk, [&World, &ReplayRecord, &ModelDesk, bAsk](const FRuleSkip& Skip)
+			FRuleSkip Full;   // 「先停再补」不问时是空的：长跑不变
+			if (bAsk)
 			{
-				FRuleSkip Full = Skip;
-				if (bAsk) { ModelDesk.Fill(Full, World.GetCurrentTurn()); }
-				if (bAsk) { ReplayRecord += XWReplay::SkipToJson(World, World.GetCurrentTurn(), Full) + TEXT("\n"); }
-				World.RunHeldRules(Full);
-			});
-			ModelTurn.WaitBlocking();   // 不问的时候当场就结束了
-			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Turn %d schedule did not finish; rules not caught up"), World.GetCurrentTurn()); }
+				ModelDesk.WaitBlocking(XWLLM::GetConfig().WaitBudgetSeconds);   // 上回合末提前问的（L8b-2）
+				ModelDesk.Fill(Full, World.GetCurrentTurn());
+				ReplayRecord += XWReplay::SkipToJson(World, World.GetCurrentTurn(), Full) + TEXT("\n");
+			}
+			World.RunHeldRules(Full);
 		}
 		if (ReplayPath.IsEmpty() && Turn + 1 >= Turns - LLMTurns && LLMTurns > 0) { ModelDesk.EmbedDossiers(World); ModelDesk.AskAhead(World); }   // 下一回合要真问：提前问（L8b-2）
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
@@ -680,12 +668,6 @@ void RunSimulation(const TArray<FString>& Args)
 		XWSimStats::PrintSummary(World);   // 放在「商路」那行之前：长跑脚本看到那行就收（L8c1）
 		XWAutopilot::Report(World);   // 主角托管长跑（L8c5b）：[XW.Auto] 一段
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Trade routes %d"), World.TradeRoutes.Num());
-
-		// 干跑问一次大模型（g5b）：放在「商路」那行之后，不影响长跑读数
-		if (const int32 AskCiv = CVarSimAskCiv.GetValueOnGameThread(); AskCiv >= 0)
-		{
-			XWLLMAsk::Run(World, AskCiv, CVarSimAskGovernors.GetValueOnGameThread(), /*bBlocking*/ true, [&World]() -> const FXWWorld* { return &World; });
-		}
 
 		// 性格诊断（重做落地 0c）：前 N 个活人的类型、功能栈、八维与给大模型的那段性格；只读，不联网
 		if (const int32 ProbeCount = CVarSimPersonalityProbe.GetValueOnGameThread(); ProbeCount > 0)

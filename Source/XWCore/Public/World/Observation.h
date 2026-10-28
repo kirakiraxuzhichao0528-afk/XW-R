@@ -415,9 +415,6 @@ namespace XWObserve
 	/** 文明的局面 → JSON（同上的写法） */
 	XWCORE_API FString ToJson(const FXWWorld& World, const FCivObservation& Observation, bool bPretty = false);
 
-	/** 一条指令写成一句中文（候选行动的「desc」同一个写法；g5b 给大模型列候选用） */
-	XWCORE_API FString DescribeCommand(const FXWWorld& World, const FXWCommand& Command);
-
 	/** 一样可交易的东西写成一句中文（种类、数量、名字） */
 	XWCORE_API FString DescribeDealItem(const FXWWorld& World, const FDealItem& Item);
 

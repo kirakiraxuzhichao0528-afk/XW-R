@@ -109,11 +109,11 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [DRIVE.Commands](DRIVE/指令层.md) | 指令层 | L5 |  | XWCore: World/Commands |  | 保留 | 在跑 |
-| [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelPrompt<br>XWCore: World/ModelMemory<br>XWCore: World/ModelDesk<br>XW: LLM/* | LLM.csv<br>AI/Decisions.csv<br>AI/Gods.csv<br>AI/Prompt_*.md<br>zh-Hans/Prompt.csv | 保留 | 在跑 |
+| [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelDesk<br>XW: LLM/* | LLM.csv<br>zh-Hans/Prompt.csv | 保留 | 在跑 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 观察层 | L5 |  | XWCore: World/Observation |  | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 玩家输入与开发命令 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands |  | 保留 | 在跑 |
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 保留 | 在跑 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions<br>XWCore: World/AICourt<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/DirectionFlavors.csv<br>AI/PolicyFlavors.csv<br>Params.csv#AI | 保留 | 在跑 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions<br>XWCore: World/AICourt<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/DirectionFlavors.csv<br>AI/PolicyFlavors.csv<br>Params.csv#AI | 保留 | 在跑 |
 
 ## WORLD · 底座 · 世界（15）
 

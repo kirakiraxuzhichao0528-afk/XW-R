@@ -50,7 +50,6 @@ Threshold,OutworkPopulationRatio,4,普通人：每城同时在外面工作的人
 Threshold,MinStayInCity,2,普通人：派工作时城里至少留几个市民
 Threshold,GarrisonStrengthPerLeaning,0.3,驻守（重做落地 1e-2c-2）：城里心向别国的人每人要 0.3 的驻军强度（畏惧每年淡忘 10%，稳态畏惧约 100 × 强度 ÷ 人数，到压服线 30 要 0.3）；不够时城边的本国人进城补，也不派驻守要留的人出城
 Threshold,GrudgeTargetLine,30,战斗看关系（重做落地 1e-4）：仇恨度（XWBonds::GetGrudge）到这个就算仇人 —— 打得着先打最恨的，往前冲也先冲仇人
-Threshold,GrudgeDetour,2,仇人只比最近的敌人远这么多格以内，才先冲仇人
 Threshold,RetreatEnemyDistance,2,普通人：这么近看得见站着的敌人、又没在交战，就放下工作回城（玩家托管的人：放下工作原地停下，A-7d）
 Threshold,AutoScoutMaxDistance,12,玩家托管「自动探索」：只在这么远（格）以内找挨着没探索过的地方的格（玩家介入 A-7d1）
 Threshold,ImproveMinGain,1,普通人：建好后多出来的产出（按产出权重）够这个分才派人去建
@@ -104,14 +103,7 @@ Threshold,ExpeditionMaxTurns,15,普通人：从派出起这么多回合还没打
 Threshold,ExpeditionGatherDistance,4,普通人：出征的人走到离目标这么多格内停下集合，人到齐（或等满「工作最多等」）再压上去打
 Threshold,NestClearCityDistance,4,普通人：巢母离本国最近的城这么多格以内就出征清巢（晋升补给，L8c6-5；远处的巢仍看 ExpeditionHuntNestMothers）
 Threshold,ExpeditionHuntNestMothers,0,普通人：1 = 出征也去打见过的巢母、古冢守墓者；0 = 只迎击城边的怪（用户 2026-10-05 定甲：凡人远征死得太多，先关）
-Threshold,ThoughtMaxChars,60,大模型（g5b）：每人每个决策点的心理活动最多几个字，写进提示词（用户 2026-10-06 定 60）
-Threshold,CandidateTileCap,6,大模型（g5b）：排区域 / 排构筑神迹时每种区域、每个神迹最多列几个格子当候选（按相邻加成从高到低）
-Threshold,MaxDirections,2,大模型（g5d）：王同时最多定几条方针（用户 2026-10-06 定 2，几条的系数相乘、加数相加）
 Threshold,ElitesPerCity,2,大模型（g6b）：每座城有几个精英（城里的市民和从这座城派出去做事的人里神性上限最高的几个，不含王、城主；用户 2026-10-06 定 2）
-Threshold,EliteCandidatesPerKind,3,大模型（g6b）：问精英接下来做什么时，每种工作最多列几个具体目标（近的先）
-Threshold,MemoriesPerPerson,3,大模型（g6c / 编年史 C3）：每个人留最近几条答过的事（做了什么、理由、心理活动），出题时附在人设后面（用户 2026-10-06 定 3）
-Threshold,DigestEntries,5,大模型（g6c / 编年史 C3）：本国局面后面附编年史里本国当事或全世界都知道的、标了进大事记的最近几条（用户 2026-10-06 定 5）
-Threshold,MemoryMaxChars,40,大模型（g6c / 编年史 C3）：记忆里做了什么、理由、心理活动各截到几个字（用户 2026-10-06 定 40）
 Threshold,MaxStoryRoutes,6,大模型（玩家介入 A-3i）：问剧情选哪条路线时最多列几条（沿跳页展开的每次抉择的组合，按表里的先后）；只有一条路线的剧情不问，当场选
 Threshold,KeepRatio,0.5,决策框架（第一版落地 L8c3）：双效用挑法里，权低于同档最好那个的这么多倍就不进抽签（Dill：去掉远不如最好的，免得挑出蠢选项）
 Threshold,InertiaBonus,1.3,决策框架：正在做的那一项权乘这个（惯性，防来回切；文明 5 大战略现任 +50 的意思）

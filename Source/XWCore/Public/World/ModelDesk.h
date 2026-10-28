@@ -91,6 +91,13 @@ namespace XWModelDesk
 	XWCORE_API bool BuildGoals(const FXWWorld& World, const TArray<FPersonHandle>& People, int32 TurnFor, FDeskAsk& Out);
 	/** 办敕令挑做法（L8b-3）：这几个承办人各一题 */
 	XWCORE_API bool BuildMethods(const FXWWorld& World, const TArray<FPersonHandle>& Leaders, int32 TurnFor, FDeskAsk& Out);
+	/**
+	 * 别国剧情的抉择（2026-10-29，用户定 3 甲）：这几段等大模型选的剧情各一题，由主角色本人答（本地模型），
+	 * 候选是整条路线（`XWStoryEngine::ListRoutes`，至多 `MaxStoryRoutes` 条，不到两条不问）；一个都没有返回 false
+	 */
+	XWCORE_API bool BuildStories(const FXWWorld& World, const TArray<FString>& StoryIds, int32 TurnFor, FDeskAsk& Out);
+	/** 答案键是不是剧情的：是就取出剧情 Id 与路线（答案值是路线写成的「1.2.1」） */
+	XWCORE_API bool ParseStoryPick(const FString& PickKey, const TArray<FString>& Values, FString& OutId, TArray<int32>& OutPath);
 
 	/** 工具（`pick`）的名字、说明与参数 */
 	/**

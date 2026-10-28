@@ -1434,15 +1434,7 @@ FText AXWDemoPlayerController::GetTurnButtonText() const
 {
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	if (!Mode) { return FText::GetEmpty(); }
-	if (Mode->IsModelThinking())   // 等别的文明：发了几个请求、回来了几个
-	{
-		int32 Done = 0, Total = 0;
-		if (Mode->GetModelProgress(Done, Total) && Total > 0)
-		{
-			return FText::FormatNamed(XWText::Get(TEXT("Demo.OthersActingProgress")), TEXT("Done"), Done, TEXT("Total"), Total);
-		}
-		return XWText::Get(TEXT("Demo.OthersActing"));
-	}
+	if (Mode->IsModelThinking()) { return XWText::Get(TEXT("Demo.OthersActing")); }   // 等别的文明（大模型还在答）
 	const double Now = FPlatformTime::Seconds();
 	if (CachedEventsAt < 0.0 || Now - CachedEventsAt > 0.25)   // 每帧都算太贵（要观察每个人），隔一会儿算一次
 	{

@@ -24,6 +24,8 @@
 #include "World/Network.h"
 #include "World/Rules.h"
 #include "World/XWWorld.h"
+#include "Story/StoryEngine.h"
+#include "Story/StoryTable.h"
 
 namespace
 {
@@ -54,7 +56,7 @@ namespace
 			{ TEXT("Parts"), FText::FromString(Parts) } });
 	}
 
-	const TCHAR* const DeskQueryRoles[] = { TEXT("Prompt.Desk.KingRole"), TEXT("Prompt.Desk.GoalRole"), TEXT("Prompt.Desk.MethodRole"), TEXT("Prompt.Memo.Role"), TEXT("Prompt.Talk.Role") };
+	const TCHAR* const DeskQueryRoles[] = { TEXT("Prompt.Desk.KingRole"), TEXT("Prompt.Desk.GoalRole"), TEXT("Prompt.Desk.MethodRole"), TEXT("Prompt.Memo.Role"), TEXT("Prompt.Talk.Role"), TEXT("Prompt.Desk.StoryRole") };
 	TMap<FName, TArray<float>>& DeskQueries() { static TMap<FName, TArray<float>> M; return M; }
 
 	/** 角色档案挑出来的几条（L8b-6）；一条都没有返回空 */
@@ -296,6 +298,70 @@ bool BuildGoals(const FXWWorld& World, const TArray<FPersonHandle>& People, int3
 bool BuildMethods(const FXWWorld& World, const TArray<FPersonHandle>& Leaders, int32 TurnFor, FDeskAsk& Out)
 {
 	return BuildPeople(World, Leaders, TEXT("Errand.Method"), TEXT("Prompt.Desk.MethodRole"), TurnFor, Out);
+}
+
+namespace
+{
+	/** 剧情那一题的决策点名：`Story.<剧情 Id>`（答案键 = 人 + 它） */
+	const TCHAR* StoryDecisionPrefix = TEXT("Story.");
+}
+
+bool BuildStories(const FXWWorld& World, const TArray<FString>& StoryIds, int32 TurnFor, FDeskAsk& Out)
+{
+	Out = FDeskAsk();
+	Out.TurnFor = TurnFor;
+	Out.bLocal = true;
+	const int32 Max = FMath::Max(2, FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("MaxStoryRoutes"))));
+	FString Text;
+	for (const FString& Id : StoryIds)
+	{
+		const FStoryRecord* Record = XWStoryEngine::FindRecord(World, Id);
+		const FStoryDef* Story = XWStory::FindStory(Id);
+		const FPersonHandle Main = Record && Record->Roles.Num() > 0 ? Record->Roles[0].Person : FPersonHandle();
+		if (!Record || !Story || !Record->bAwaitingModel || !World.GetEntities().FindPerson(Main)) { continue; }
+		const FStoryBinding Binding = XWStoryEngine::MakeBinding(World, *Record);
+		TArray<FStoryRoute> Routes;
+		XWStoryEngine::ListRoutes(World, *Story, Binding, Max, Routes);
+		if (Routes.Num() < 2) { continue; }
+		FString Pages;
+		for (const FStoryPage& Page : Story->Pages)
+		{
+			const FString Speaker = XWStory::GetSpeakerName(World, *Story, Page, Binding);
+			const FString Line = XWStory::FormatText(World, Page.Text, Binding);
+			if (!Line.IsEmpty()) { Pages += TEXT("> ") + (Speaker.IsEmpty() ? Line : Speaker + XWText::Str(TEXT("Prompt.Desk.Colon")) + Line) + TEXT("\n"); }
+		}
+		FDeskQuestion& Q = Out.Questions.AddDefaulted_GetRef();
+		Q.Decision = FName(*(FString(StoryDecisionPrefix) + Id));
+		Q.MaxPicks = 1;
+		Out.Actors.Add(Main);
+		Text += Persona(World, Main, TEXT("Prompt.Desk.StoryRole")) + TEXT("\n")
+			+ XWText::StrF(TEXT("Prompt.Desk.Story"), FFormatNamedArguments{ { TEXT("Q"), XWText::Int(Out.Questions.Num()) }, { TEXT("Turn"), XWText::Int(Record->Turn) },
+				{ TEXT("Summary"), FText::FromString(Record->Summary) }, { TEXT("Pages"), FText::FromString(Pages) } }) + TEXT("\n");
+		for (int32 I = 0; I < Routes.Num(); ++I)
+		{
+			TArray<FString> Steps;
+			for (int32 S : Routes[I].Path) { Steps.Add(FString::FromInt(S)); }
+			Q.Keys.Add(FString::Join(Steps, TEXT(".")));
+			Text += XWText::StrF(TEXT("Prompt.Desk.Route"), FFormatNamedArguments{ { TEXT("N"), XWText::Int(I + 1) }, { TEXT("Text"), FText::FromString(Routes[I].Text) } }) + TEXT("\n");
+		}
+	}
+	if (Out.Questions.Num() == 0) { return false; }
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Desk.StoryRole")) + AnswerLanguageLine();
+	Out.User = Text + XWText::Str(TEXT("Prompt.Desk.Answer"));
+	return true;
+}
+
+bool ParseStoryPick(const FString& PickKey, const TArray<FString>& Values, FString& OutId, TArray<int32>& OutPath)
+{
+	const FString Marker = FString(TEXT("|")) + StoryDecisionPrefix;
+	const int32 At = PickKey.Find(Marker);
+	if (At == INDEX_NONE || Values.Num() == 0) { return false; }
+	OutId = PickKey.Mid(At + Marker.Len());
+	OutPath.Reset();
+	TArray<FString> Steps;
+	Values[0].ParseIntoArray(Steps, TEXT("."));
+	for (const FString& S : Steps) { OutPath.Add(FCString::Atoi(*S)); }
+	return !OutId.IsEmpty() && OutPath.Num() > 0;
 }
 
 const TCHAR* GetToolName() { return TEXT("pick"); }

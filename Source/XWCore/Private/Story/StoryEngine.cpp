@@ -743,18 +743,17 @@ void GetAwaitingModel(const FXWWorld& World, FCivilizationHandle Civ, TArray<con
 
 void ApplyModelAnswers(FXWWorld& World, const FRuleSkip& Skip)
 {
-	for (const TPair<FString, FModelAnswer>& A : Skip.Answers)   // 插入的先后：确定
+	for (const TPair<FString, FRuleSkip::FStoryPick>& A : Skip.StoryPicks)   // 插入的先后：确定
 	{
-		if (!A.Value.bStory) { continue; }
-		const FString Id = A.Value.StoryId;
+		const FString Id = A.Key;
 		FStoryRecord* Record = FindMutable(World, Id);
 		const FStoryDef* Story = XWStory::FindStory(Id);
 		if (!Record || !Story || !Record->bAwaitingModel) { continue; }
 		Record->bAwaitingModel = false;
 		const FStoryBinding Binding = MakeBinding(World, *Record);
 		TArray<int32> Choices;
-		const bool bOk = Walk(World, *Story, Binding, &A.Value.StoryPath, Choices);   // 先干走一遍：局面变了走不通就替选第一项
-		if (bOk) { Walk(World, *Story, Binding, &A.Value.StoryPath, Choices, &World); }   // 后果
+		const bool bOk = Walk(World, *Story, Binding, &A.Value.Path, Choices);   // 先干走一遍：局面变了走不通就替选第一项
+		if (bOk) { Walk(World, *Story, Binding, &A.Value.Path, Choices, &World); }   // 后果
 		else
 		{
 			Choices = PlayAsAI(World, *Story, Binding);

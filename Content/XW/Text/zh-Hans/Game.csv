@@ -84,7 +84,6 @@ Demo.OfferAccepted,同意了「{Civ}」的提议
 Demo.OfferEdit,原来那份已经拒掉；改好了再提交
 Demo.OfferRejected,拒绝了「{Civ}」的提议
 Demo.OthersActing,其他文明正在行动
-Demo.OthersActingProgress,其他文明正在行动（{Done} / {Total}）
 Demo.OthersActingWait,其他文明正在行动，稍等
 Demo.PlaceAim,城出手：点朱砂格上的敌人（左键或右键）· Esc 取消
 Demo.PlaceConfirmOk,排下

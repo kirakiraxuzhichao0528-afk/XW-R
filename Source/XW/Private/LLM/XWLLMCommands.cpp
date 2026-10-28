@@ -5,7 +5,6 @@
 #include "Engine/World.h"
 #include "Game/XWDemoGameMode.h"
 #include "Game/XWGameUserSettings.h"
-#include "LLM/XWLLMAsk.h"
 
 #include "Dom/JsonObject.h"
 #include "HAL/IConsoleManager.h"
@@ -18,8 +17,7 @@
  * | `XW.LLM.Ping [一句话]` | 发一个小请求（带一个假工具 report），打印回复、工具调用、耗时、token 用量；测连通和延迟 |
  * | `XW.LLM.Status` | 打印设置（不含密钥）、密钥从哪来、路上和排队的请求数 |
  * | `XW.LLM.On [1/0]` | 开 / 关大模型（g2 起；默认关，不进存档）；不带参数只打印现在开没开 |
- * | `XW.LLM.Mind [文明名] [条数=20]` | 最近的心理活动（g5c）：哪回合、谁、哪个决策点、选了什么、理由、心理活动、下了哪些令 |
- * | `XW.LLM.Ask <文明序号> [城主数=2]` | 干跑（g5b）：用当前局面给这个文明组请求、真问一次、打印读回来的答案，不下令；提示词和回复写进 `Saved/XW/LLMLogs/` |
+ * | `XW.LLM.Use`、`XW.LLM.Last [n]`、`XW.LLM.Reask` | 玩家设置；最近一次请求的提示与回答；作废提前问的重问（L8b-8） |
  */
 namespace
 {
@@ -142,55 +140,10 @@ namespace
 		});
 	}
 
-	void Ask(const TArray<FString>& Args)
-	{
-		UWorld* LevelWorld = GWorld;
-		AXWDemoGameMode* Mode = LevelWorld ? LevelWorld->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
-		const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-		if (!World) { XW_LLM_LOG(TEXT("No game running. Headless: XW.Sim.AskCiv <civ index>, then XW.Sim.Run <turns>; asks once after the run")); return; }
-		const int32 Civ = Args.Num() > 0 ? FCString::Atoi(*Args[0]) : 0;
-		const int32 Governors = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : 2;
-		TWeakObjectPtr<AXWDemoGameMode> WeakMode(Mode);
-		XWLLMAsk::Run(*World, Civ, Governors, /*bBlocking*/ false, [WeakMode]() -> const FXWWorld* { return WeakMode.IsValid() ? WeakMode->GetSimWorld() : nullptr; });
-	}
-
-	void MindCmd(const TArray<FString>& Args)
-	{
-		UWorld* LevelWorld = GWorld;
-		AXWDemoGameMode* Mode = LevelWorld ? LevelWorld->GetAuthGameMode<AXWDemoGameMode>() : nullptr;
-		if (!Mode) { XW_LLM_LOG(TEXT("No game running")); return; }
-		const FString CivFilter = Args.Num() > 0 && !Args[0].IsNumeric() ? Args[0] : FString();
-		const int32 Count = Args.Num() > 0 && Args.Last().IsNumeric() ? FCString::Atoi(*Args.Last()) : 20;
-		const TArray<FXWModelTurn::FMindEntry>& Mind = Mode->GetModelTurn().GetMind();
-		TArray<const FXWModelTurn::FMindEntry*> Picked;
-		for (int32 I = Mind.Num() - 1; I >= 0 && Picked.Num() < Count; --I)
-		{
-			if (CivFilter.IsEmpty() || Mind[I].Civ == CivFilter) { Picked.Insert(&Mind[I], 0); }
-		}
-		if (Picked.Num() == 0) { XW_LLM_LOG(TEXT("No thoughts yet (only after the model is on and was asked: XW.LLM.On 1, then advance turns)")); return; }
-		const FXWModelTurn::FMindEntry* Prev = nullptr;
-		for (const FXWModelTurn::FMindEntry* M : Picked)
-		{
-			// 心理活动按人写一段（g5c 补）：同一回合同一个人只打一次
-			if (!Prev || Prev->Turn != M->Turn || Prev->Civ != M->Civ || Prev->Who != M->Who)
-			{
-				XW_LLM_LOG(TEXT("turn %d, %s, %s"), M->Turn, *M->Civ, *M->Who);
-				XW_LLM_LOG(TEXT("  thought: %s"), *M->Monologue);
-			}
-			Prev = M;
-			XW_LLM_LOG(TEXT("  %s chose %s: %s"), *M->Decision, M->Choices.Num() > 0 ? *FString::Join(M->Choices, TEXT(", ")) : TEXT("(nothing)"), *M->Reason);
-			for (const FString& C : M->Commands) { XW_LLM_LOG(TEXT("    order: %s"), *C); }
-		}
-	}
-
 	#undef XW_LLM_LOG
 
 	FAutoConsoleCommand GXWLLMPing(TEXT("XW.LLM.Ping"), TEXT("Tests model connectivity and latency with a small request (with a dummy report tool). Usage: XW.LLM.Ping [sentence]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Ping));
-	FAutoConsoleCommand GXWLLMMind(TEXT("XW.LLM.Mind"), TEXT("Shows recent thoughts and reasons. Usage: XW.LLM.Mind [civ name] [count=20]"),
-		FConsoleCommandWithArgsDelegate::CreateStatic(&MindCmd));
-	FAutoConsoleCommand GXWLLMAsk(TEXT("XW.LLM.Ask"), TEXT("Model dry run: builds a request for one civilization, asks once and prints the answer without orders. Usage: XW.LLM.Ask <civ index> [governors=2]"),
-		FConsoleCommandWithArgsDelegate::CreateStatic(&Ask));
 	FAutoConsoleCommand GXWLLMOn(TEXT("XW.LLM.On"), TEXT("Turns the model on / off (default off, not saved). Usage: XW.LLM.On [1/0]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&On));
 	FAutoConsoleCommand GXWLLMStatus(TEXT("XW.LLM.Status"), TEXT("Shows model settings, where the key comes from, and in-flight / queued requests per backend (the key is not printed)"),

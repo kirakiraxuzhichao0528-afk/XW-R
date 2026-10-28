@@ -17,7 +17,7 @@ class FXWWorld;
  * | 点下一回合 | 只等已经在路上的（`WhenIdle`，最多等 `WaitBudgetSeconds`），不开新的；没回来的这回合照规则兜底 |
  * | 用 | 规则跑之前 `Fill` 把这一回合的答案放进 `FRuleSkip::Picks`（回放日志照记，重放时照用、不再问） |
  * | 作废 | 换世界（读档、重开）`Cancel`：路上的回答回来了丢掉 |
- * | 日志 | 一次调用一行写进调用日志（jsonl，同 `FXWModelTurn`） |
+ * | 日志 | 一次调用一行写进调用日志（jsonl，放在指令日志旁边） |
  */
 class FXWModelDesk
 {
@@ -51,6 +51,8 @@ private:
 	{
 		int32 TurnFor = 0;
 		TArray<FString> Keys;
+		/** 那一请求里模型写的一句话（剧情的抉择当理由记下） */
+		FString Thought;
 	};
 	void Send(const struct FDeskAsk& Ask);
 	/** 一次请求的记录（只在内存里留最近 20 次，不进存档） */

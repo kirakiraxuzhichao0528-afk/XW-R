@@ -19,6 +19,7 @@
 #include "World/Memorials.h"
 #include "World/Errands.h"
 #include "World/XWWorld.h"
+#include "Story/StoryEngine.h"
 
 FXWModelDesk::~FXWModelDesk()
 {
@@ -46,6 +47,18 @@ void FXWModelDesk::AskAhead(const FXWWorld& World)
 		if (World.IsPlayerControlled(Civ)) { continue; }   // 犹格文明的王是玩家
 		FDeskAsk Ask;
 		if (XWModelDesk::BuildKing(World, World.GetRulerOf(Civ), TurnFor, Ask)) { Send(Ask); }
+		// 别国剧情的抉择（2026-10-29，用户定 3 甲）：上回合发生、等大模型选的，主角色本人答（本地）
+		TArray<const FStoryRecord*> Awaiting;
+		XWStoryEngine::GetAwaitingModel(World, Civ, Awaiting);
+		TArray<FString> Stories;
+		for (const FStoryRecord* R : Awaiting)
+		{
+			Stories.Add(R->Id);
+			if (Stories.Num() < PerAsk) { continue; }
+			if (XWModelDesk::BuildStories(World, Stories, TurnFor, Ask)) { Send(Ask); }
+			Stories.Reset();
+		}
+		if (Stories.Num() > 0 && XWModelDesk::BuildStories(World, Stories, TurnFor, Ask)) { Send(Ask); }
 		if (!bGoalYear) { continue; }
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		TArray<FPersonHandle> Batch;
@@ -92,7 +105,7 @@ void FXWModelDesk::Send(const FDeskAsk& Ask)
 			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetToolName(), TEXT("picks")) : FString();
 			const bool bOk = !Args.IsEmpty() && XWModelDesk::Parse(*Copy, Args, Answer);
 			Trace(TEXT("pick"), Copy->TurnFor, Copy->System, Copy->User, Reply, Args);
-			for (const TPair<FString, TArray<FString>>& P : Answer.Picks) { Book.Add(P.Key, { Copy->TurnFor, P.Value }); }
+			for (const TPair<FString, TArray<FString>>& P : Answer.Picks) { Book.Add(P.Key, { Copy->TurnFor, P.Value, Answer.Thought }); }
 			if (!LogPath.IsEmpty())   // 一次调用一行（不含密钥）
 			{
 				const FString Line = FString::Printf(TEXT("{\"kind\":\"desk\",\"turnFor\":%d,\"backend\":\"%s\",\"ok\":%s,\"seconds\":%.1f,\"error\":\"%s\",\"thought\":\"%s\",\"picks\":%d}\n"),
@@ -227,8 +240,15 @@ void FXWModelDesk::Fill(FRuleSkip& Skip, int32 Turn) const
 	for (const FString& K : Keys)
 	{
 		const FEntry& E = Book[K];
-		if (E.TurnFor == Turn) { Skip.Picks.Add(K, E.Keys); }
+		if (E.TurnFor != Turn) { continue; }
+		FString StoryId;
+		TArray<int32> Path;
+		if (XWModelDesk::ParseStoryPick(K, E.Keys, StoryId, Path)) { Skip.StoryPicks.Add(StoryId, { Path, E.Thought }); }   // 别国剧情的抉择
+		else { Skip.Picks.Add(K, E.Keys); }
 	}
+	// 开着大模型、个人的事有地方问：这一轮新发生的别国剧情等它下回合选（A-3i）；问不了就当场照规则走第一条
+	const FXWLLMUserOptions& O = XWLLM::GetUserOptions();
+	Skip.bModelStories = XWLLM::IsEnabled() && (XWLLM::IsBackendAvailable(EXWModelBackend::Local) || (O.bLocalToOnline && XWLLM::IsBackendAvailable(EXWModelBackend::Online)));
 }
 
 void FXWModelDesk::WhenIdle(double MaxSeconds, TFunction<void()> Then)

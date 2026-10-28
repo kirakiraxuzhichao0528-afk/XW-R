@@ -6,7 +6,6 @@ AITree.Battle.Execute,挨着倒下的敌人就处决（f2），算出过手
 AITree.Battle.Fight,射程内有敌人就打，否则走到能打的地方再打（f1）；打到了或走过去了都算做成，只有打到才算出过手。有战术意图时先打集火目标，「守城」只打城边的，「撤退」不打，「进攻」打不着就往敌人那边走（g6a）
 AITree.Battle.Pass,这回合没出过手、还轮到他就空过，免得出手队列卡住
 AITree.Battle.Retreat,看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）。战术「进攻」不撤，「撤退」出征的也撤（g6a）
-AITree.Dispatch.Elites,照大模型给精英选的事派出去、晋升（g6b）；没有答案什么都不做
 AITree.Dispatch.Equip,首都库里的装备发给城里的人（e5）
 AITree.Dispatch.Expedition,派一队迎击城边的怪、进了领土的敌人（f4、f5）
 AITree.Dispatch.Explore,派人探查落叶之地（d5）
@@ -400,7 +399,6 @@ Rule.JobEnd.TooLong,出征太久，收队
 Rule.JobEnd.TriedCleared,闯了一次：通关了
 Rule.JobEnd.TriedFailed,闯了一次：没过
 Rule.JobEnd.TriedPassedStage,闯了一次：过了一关
-Rule.Why.Advance,打不着，往敌人那边走
 Rule.Why.AutoScout,自动探索
 Rule.Why.Serve,晋升只差侍奉，来圣地当专家
 Rule.Why.ScoutUnknown,本国还没发现可探的地方，去没见过的地方看看
@@ -421,17 +419,6 @@ Rule.Why.EquipOwn,穿上自己的「{Item}」（加值 {Value}）
 Rule.Why.Method,选「{Name}」（分 {Score}）
 Rule.Why.Delegation,和平、认识，派完还剩 {Gold} 金币
 Rule.Why.District,{District}：基础分 {Base}，这格相邻加成值 {Adjacency}
-Rule.Why.EliteChose,精英（大模型）：{Choice}
-Rule.Why.EliteChoseWhy,精英（大模型）：{Choice}——{Reason}
-Rule.Why.EliteExplore,去 {Tile} 探查落叶之地（离城 {Distance} 格，{Guess}，你的判定属性 {Score}）
-Rule.Why.EliteFoundCity,去 {Tile} 建城（城址分 {Raw}，离城 {Distance} 格）
-Rule.Why.EliteJoinExpedition,加入正在出征的队（{What}「{Target}」，现在 {Team} 人）
-Rule.Why.EliteLeadExpedition,带队{What}「{Target}」（{Tile}，那一群要 {Need} 人，队友照规则配）
-Rule.Why.ElitePreach,去「{City}」传教（离城 {Distance} 格，你的布道 {Preach}）
-Rule.Why.ElitePromote,在「{City}」晋升（吃 {Items} 件安抚物）
-Rule.Why.EliteRescue,去 {Tile} 救倒下的「{Name}」（离城 {Distance} 格）
-Rule.Why.EliteStay,留在城里（当市民、专家照旧；到下次问你之前不派你出去）
-Rule.Why.EliteTrial,去探索神迹「{Landmark}」（难度 {Tier}，第 {Stage} 章；和规则配的队友 {Team} 人一队，这一章预计拿到线索的几率 {Chance}%）
 Rule.Why.EnemyNearGoHome,附近有敌人，回城
 Rule.Why.Equip,穿「{Item}」（加值 {Value}）{Old}
 Rule.Why.EquipEmptySlot,，这个槽原来空着
@@ -444,7 +431,6 @@ Rule.Why.ExploreGo,"去 [{Col}, {Row}] 探查落叶之地：离派出城 {Distan
 Rule.Why.ExploreHere,到了，探查落叶之地
 Rule.Why.ExploreScore,，判定属性 {Score}
 Rule.Why.ExploreWalk,"去 [{Col}, {Row}] 探查落叶之地"
-Rule.Why.Focus,，集火{Name}
 Rule.Why.ForOracle,手上的神谕要献上
 Rule.Why.FoundCityGo,"去 [{Col}, {Row}] 建城：城址分 {Raw}，离派出城 {Distance} 格，折后 {Score}"
 Rule.Why.FoundCityHere,到了，建城
@@ -497,9 +483,6 @@ Rule.Why.SlotSkill,槽 {Slot} 空着，装已解开的「{Skill}」（术式表�
 Rule.Why.Specialist,到{District}当{Specialist}：{Why}
 Rule.Why.SpecialistBetter,当专家值 {Value}，比耕的那格与空着的最好一格（{Best}）强
 Rule.Why.SpecialistNoTile,当专家值 {Value}，没分到地（空着的最好一格 {Best}）
-Rule.Why.Tactic,战术「{Tactic}」
-Rule.Why.TacticDefault,照规则
-Rule.Why.TacticLine,{Head}：{Why}
 Rule.Why.TileBetter,空着的地（{Free}）比当专家（{Value}）强
 Rule.Why.TrialGo,去探索神迹「{Landmark}」（难度 {Tier}，第 {Stage} 章）：{Team} 人一队，这一章预计拿到线索的几率 {Chance}%
 Rule.Why.TrialHere,探索神迹「{Landmark}」第 {Stage} 章，{Team} 人

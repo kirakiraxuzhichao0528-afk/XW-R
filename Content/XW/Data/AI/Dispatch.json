@@ -5,7 +5,6 @@
   "Type": "All",
   "Name": "这回合派人",
   "Children": [
-   {"Type": "Action", "Leaf": "Elites"},
    {"Type": "Action", "Leaf": "Rescue"},
    {"Type": "Action", "Leaf": "Expedition"},
    {"Type": "Action", "Leaf": "FoundCity"},

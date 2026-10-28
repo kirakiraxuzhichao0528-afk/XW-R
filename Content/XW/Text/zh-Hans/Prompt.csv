@@ -93,49 +93,6 @@ Prompt.Dossier.FamilyHeadChanged,接替{Other}当了族长
 Prompt.Dossier.MoraleBroke,在战场上心气崩溃
 Prompt.Dossier.MoraleInspired,在战场上振奋起来
 Prompt.Dossier.Header,他记得的几件事：
-Prompt.Old.Yes,是
-Prompt.Old.No,否
-Prompt.Old.Colon,：
-Prompt.Old.Semi,；
-Prompt.Old.Unreadable,（局面读不出来）
-Prompt.Old.Gone,（这个人不在了）
-Prompt.Old.Persona,{Name}，{Gender}，{Age} 岁，{Rank}，信奉{God}。{Personality}
-Prompt.Old.MemorySeeAbove,你最近的决定：见上面这个人的那一段
-Prompt.Old.MemoryHeader,你最近的决定（旧的在前）：
-Prompt.Old.MemoryLine,- 第 {Turn} 回合：{Did}；理由：{Reason}；当时在想：{Monologue}
-Prompt.Old.Decision,#### 决策点「{Name}」：{Note}
-Prompt.Old.BattleOwn,{Name}（{Rank}，神性 {Divinity} / 上限 {Ceiling}，{Tile}）
-Prompt.Old.EnemyMonster,怪物
-Prompt.Old.EnemyCiv,「{Civ}」
-Prompt.Old.EnemyRank,，{Rank}
-Prompt.Old.EnemyDivinity,，神性 {Divinity}
-Prompt.Old.Enemy,{Name}（{Side}{Rank}{Divinity}，{Tile}，离领头的 {Distance} 格）
-Prompt.Old.None,没有
-Prompt.Old.NearestCity,{City}（离领头的 {Distance} 格）
-Prompt.Old.Tactic,姿态「{Name}」：{Note}
-Prompt.Old.Focus,集火：{Name}
-Prompt.Old.Unseen,看不见
-Prompt.Old.Battle,"### {Who}（回答时 who 写「{Who}」）\n人设：{Persona}\n\n战场：本国在场 {Count} 人：{Own}。\n看得见的敌人：{Enemies}。\n最近的本国城：{Nearest}。\n\n{Block}"
-Prompt.Old.Elite,"### {Who}（回答时 who 写「{Who}」）\n人设：{Persona}\n\n现在：在「{City}」，{Rank}，神性 {Divinity} / 上限 {Ceiling}，{Attributes}。\n\n{Block}"
-Prompt.Old.Route,路线：{Text}
-Prompt.Old.Story,"### {Who}（回答时 who 写「{Who}」）\n人设：{Persona}\n\n第 {Turn} 回合发生的事：{Summary}\n{Pages}\n\n{Block}"
-Prompt.Old.NoGod,（没有主神）
-Prompt.Old.Murmur,「{Line}」
-Prompt.Old.WhoLeader,领头·{Name}
-Prompt.Old.WhoElite,精英·{Name}
-Prompt.Old.WhoStory,剧情·{Name}
-Prompt.Old.WhoNumbered,{Label}（{N}）
-Prompt.Old.Digest,## 本国最近的大事
-Prompt.Old.User,"# 第 {Turn} 回合 · {Civ}\n\n## 本国局面\n{State}{Digest}\n## 这回合要你决定的\n\n{People}"
-Prompt.Old.MemoryTactic,姿态「{Name}」{Focus}
-Prompt.Old.MemoryFocus,，集火{Name}
-Prompt.Old.MemoryNothing,这回合不做
-Prompt.Old.Tool,一次答完所有人的所有决策点：每个人一条，写清是谁、这个人此刻的心理活动、他每个决策点选了哪些候选编号（可以不选）和理由
-Prompt.Old.ToolChoices,"选的候选编号，例如 [""A3"", ""A7""]；不选 = 交给规则"
-Prompt.Old.ToolDecision,决策点名，照题目里写的，例如「战术」
-Prompt.Old.ToolReason,一句话：为什么这么做
-Prompt.Old.ToolWho,谁：照题目标题里写的称呼，「领头·人名」「精英·人名」或「剧情·人名」
-Prompt.Old.ToolMonologue,这个人此刻的心理活动，第一人称，一段，符合人设和世界观
 Prompt.Obs.Paren,{Name}（{Id}）
 Prompt.Obs.Sacrifice,献上 {Victim}（当场完成，理性归神）
 Prompt.Obs.Slot," 槽 {N}"
@@ -150,3 +107,7 @@ Prompt.Obs.Unlocked,（已解开）
 Prompt.Obs.Given,我给出
 Prompt.Obs.Received,给我的
 Prompt.Desk.AnswerIn.ja,玩家用的是日文版：工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用日语写；候选编号、决策点名照题目原样写。
+Prompt.Desk.StoryRole,下面是几个人，各自刚经历了一段事。每段事有几条走法（每条是这段事里每次抉择的选择，从头到尾连起来）。按他的性格、恩怨、处境，替他挑一条。
+Prompt.Desk.Story,"第 {Q} 题 · 第 {Turn} 回合发生的事：{Summary}\n{Pages}走法（挑一条）："
+Prompt.Desk.Route,{N}. {Text}
+Prompt.Desk.Colon,：

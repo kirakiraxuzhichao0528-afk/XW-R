@@ -396,11 +396,6 @@ Experiences.FoundedCity.Name,建过城
 Experiences.Deported.Name,被驱逐过
 Experiences.LostHome.Name,失去过家园
 
-# AI/Tactics.csv
-Tactics.Rule.Name,照规则
-Tactics.Attack.Name,进攻
-Tactics.Retreat.Name,撤退
-Tactics.Defend.Name,守城
 
 # Policies.csv 的方针（原 AI/Directions.csv）
 Policies.Direction.Food.Name,多产粮食

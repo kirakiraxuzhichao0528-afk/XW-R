@@ -133,8 +133,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, PersonJobs);
 	Mark(TEXT("PendingBargains"));   // 听令的讨价还价（重做落地 1e-3b）—— 105 → 106
 	XWArchive::SerializeSorted(Ar, PendingBargains);
-	Mark(TEXT("ModelMemory"));   // 编年史重构 C3 —— 68 → 69
-	XWArchive::SerializeSorted(Ar, ModelMemory);
 	Mark(TEXT("Network"));   // 关系网络（重做落地 1a）—— 102 → 103
 	XWNetwork::SerializeBooks(Ar, Network);
 	Mark(TEXT("NetworkArchive"));   // 旧账单独一段（用户定）

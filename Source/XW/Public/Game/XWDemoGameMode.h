@@ -6,7 +6,6 @@
 #include "GameFramework/GameModeBase.h"
 #include "Game/XWNoticeLog.h"
 #include "Game/XWSessionSubsystem.h"
-#include "LLM/XWModelTurn.h"
 #include "LLM/XWModelDesk.h"
 #include "MapGen/MapGenContext.h"
 #include "World/XWWorld.h"
@@ -73,14 +72,10 @@ public:
 	/** 大模型这回合还没下完（规则还没补跑）：这时不让存档、不推进回合 */
 	bool IsModelThinking() const;
 
-	/** 等大模型时：发了几个请求、回来了几个（A-5 回合条显示「其他文明正在行动」） */
-	bool GetModelProgress(int32& OutDone, int32& OutTotal) const { return ModelTurn.GetProgress(OutDone, OutTotal); }
 
 	/** 连走 N 回合（`XW.Turn N`）：开着大模型时等每回合的回复回来再走下一回合（g5c） */
 	void StepTurns(int32 Count);
 
-	/** 大模型的调度（`XW.LLM.Mind` 看心理活动） */
-	const FXWModelTurn& GetModelTurn() const { return ModelTurn; }
 
 	int32 GetCurrentTurn() const;
 
@@ -244,8 +239,6 @@ private:
 
 	TUniquePtr<FXWWorld> World;
 
-	/** 这一回合的大模型调度（g2；g5c 起真问） */
-	FXWModelTurn ModelTurn;
 	/** 决策框架的大模型调度（第一版落地 L8b-2）：玩家这一回合开始时提前问，规则跑之前把答案放进 Skip */
 	FXWModelDesk ModelDesk;
 
