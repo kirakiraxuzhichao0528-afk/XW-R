@@ -22,7 +22,7 @@ namespace
 	bool& Loaded() { static bool b = false; return b; }
 
 	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("ResearchEffect"), TEXT("YieldWeight"), TEXT("DistrictPriority"), TEXT("Threshold"), TEXT("RegimeLean") };
-	const TCHAR* const Thresholds[] = { TEXT("PeaceWarWeariness"), TEXT("DelegationGoldReserve"), TEXT("RepairScore"), TEXT("WonderScore"), TEXT("HousingTightWeight"), TEXT("UnrestSerenityWeight"), TEXT("ExploreSiteMaxDistance"), TEXT("ExploreSiteMinChance"), TEXT("ExploreClueWeight"), TEXT("MaxExploreTeams"), TEXT("PromoteNeedExtraExplorers"), TEXT("PromoteNeedExtraMaps"), TEXT("NestClearCityDistance"), TEXT("GoalJobLean"), TEXT("GoalRisePromoteWish"),
+	const TCHAR* const Thresholds[] = { TEXT("PeaceWarWeariness"), TEXT("DelegationGoldReserve"), TEXT("RepairScore"), TEXT("WonderScore"), TEXT("HousingTightWeight"), TEXT("UnrestSerenityWeight"), TEXT("ExploreSiteMaxDistance"), TEXT("ExploreSiteMinChance"), TEXT("ExploreClueWeight"), TEXT("MaxExploreTeams"), TEXT("PromoteNeedExtraExplorers"), TEXT("PromoteNeedExtraMaps"), TEXT("NestClearCityDistance"), TEXT("GoalJobLean"), TEXT("GoalRisePromoteWish"), TEXT("CherishedStayDistance"),
 		TEXT("HousingLooseWeight"), TEXT("WallBonus"), TEXT("ProjectReserveMultiple"), TEXT("BuyTileGoldReserve"), TEXT("BuyTileMinScore"), TEXT("ResourceBonus"), TEXT("PurgeMaxRatio"),
 		TEXT("OutworkPopulationRatio"), TEXT("MinStayInCity"), TEXT("RetreatEnemyDistance"), TEXT("ImproveMinGain"), TEXT("WorkedTileBonus"), TEXT("BuildersPerCity"), TEXT("JobMaxWait"),
 		TEXT("SettleMinPopulation"), TEXT("SettleMaxDistance"), TEXT("SettleDistanceDiscount"), TEXT("SettleMinScore"), TEXT("MaxSettlers"), TEXT("SpecialistMinNetGain"),

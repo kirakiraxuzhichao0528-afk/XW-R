@@ -1009,6 +1009,12 @@ Enum.EOpinionSource.HeldCaptives,我が民を捕らえている
 Enum.EOpinionSource.Pillaged,我が都市を略奪した
 Enum.EOpinionSource.Massacred,虐殺
 Enum.ECommandVerb.CaptureFallen,捕縛
+Enum.ECommandVerb.MarketBuy,市場で買う
+Enum.ECommandVerb.MarketSell,都市に売る
+Enum.ECommandVerb.TradeItem,内々の売買
+Enum.EWorldEventKind.ItemBought,市場で買い物
+Enum.EWorldEventKind.ItemSold,都市への売却
+Enum.EWorldEventKind.ItemTraded,内々の売買
 Enum.ECaptureResult.Ok,可能
 Enum.ECaptureResult.NoPerson,その人物はいない
 Enum.ECaptureResult.NotStanding,実行者は地図上で立っている必要がある

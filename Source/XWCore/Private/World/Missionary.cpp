@@ -218,16 +218,8 @@ bool Interrupt(FXWWorld& World, FPersonHandle Handle, const TCHAR* Why)
 		XWEvents::Note(World, MoveTemp(E));
 		Person = World.GetEntities().FindPerson(Handle);
 	}
-	const bool bKeep = XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("PreachKeepProgress")).bFlag;   // 教义 · 注视（5c）
-	NotePreachChronicle(World, Handle, Person->PreachCity, -1, bKeep ? FString(Why) + TEXT(".Kept") : FString(Why));
+	NotePreachChronicle(World, Handle, Person->PreachCity, -1, FString(Why));
 	Person = World.GetEntities().FindPerson(Handle);
-	if (bKeep)
-	{
-		// 教义 · 注视：进度暂停，不清零
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s preaching interrupted (%s), progress of %d turns kept"), *Person->Name, Why, Person->PreachTurns);
-		Person->bPreachPaused = true;
-		return true;
-	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s preaching interrupted (%s), progress reset"), *Person->Name, Why);
 	Person->PreachCity = FCityHandle();
 	Person->PreachTurns = 0;
@@ -307,7 +299,6 @@ float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
 		if (District && District->Type == EDistrictType::HolySite) { Weight = FMath::Max(Weight, P.PassiveWeightHolySite); break; }
 	}
 	if (City->bIsCapital) { Weight = FMath::Max(Weight, P.PassiveWeightHolyCity); }   // 圣城 = 首都
-	Weight += XWModifiers::Apply(World, FModifierTarget::OfCity(From), TEXT("PassiveWeight"), 0.0f);   // 教义 · 一个名字、随波（5c）
 	for (const FTradeRoute& Route : World.TradeRoutes)
 	{
 		if ((Route.HomeCity == From && Route.TargetCity == To) || (Route.HomeCity == To && Route.TargetCity == From)) { Weight += P.PassiveWeightPerTradeRoute; }
@@ -317,8 +308,7 @@ float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
 
 int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From)
 {
-	const float Bonus = World.GetCities().Find(From) ? XWModifiers::Apply(World, FModifierTarget::OfCity(From), TEXT("PassiveRadius"), 0.0f) : 0.0f;   // 教义 · 捎信、涨潮（5c）
-	return FMath::Max(0, World.FaithParams.PassiveRadius + FMath::RoundToInt(Bonus));
+	return FMath::Max(0, World.FaithParams.PassiveRadius);
 }
 
 /** 一年几回合（信仰的力量按年写，按回合摊；第一版落地 L2a-7） */
@@ -340,21 +330,12 @@ int32 GetUnrestTurns(const FXWWorld& World)
 
 float GetPassiveGain(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight)
 {
-	float Gain = Weight * World.FaithParams.PassiveFaithPerYear / MissionTurnsPerYear(World);
-	const FCity* City = World.GetCities().Find(Target);
-	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
-	if (Civ && Civ->PrimaryGod == God)   // 教义 · 蜕：本国城里本国神涨得快（5c）
-	{
-		Gain *= FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(City->Civilization), TEXT("OwnGodPassivePct")).Percent / 100.0f);
-	}
-	return Gain;
+	return Weight * World.FaithParams.PassiveFaithPerYear / MissionTurnsPerYear(World);
 }
 
 int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person)
 {
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	const float Delta = P ? XWModifiers::Apply(World, FModifierTarget::OfCiv(P->Civilization), TEXT("MissionTurns"), 0.0f) : 0.0f;   // 教义 · 火种（5c）
-	return FMath::Max(1, MissionYearsToTurns(World, World.FaithParams.MissionYears) + FMath::RoundToInt(Delta));
+	return FMath::Max(1, MissionYearsToTurns(World, World.FaithParams.MissionYears));
 }
 
 int32 TickKinFaith(FXWWorld& World)

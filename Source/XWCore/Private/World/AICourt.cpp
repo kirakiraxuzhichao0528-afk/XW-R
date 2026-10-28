@@ -321,6 +321,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			return XWDiplomacy::FindDealOffer(World, M.Proposal.TargetCiv, C.Civ, Offer) && XWDiplomacy::EvaluateDeal(World, C.Civ, M.Proposal.TargetCiv, Offer.Gives, Offer.Wants, Offer.bDemand).bAccept ? 1.0f : 0.0f;
 		}
 		if (Cause == TEXT("ForeignPeace")) { return XWDiplomacy::GetWarWeariness(World, C.Civ) >= Threshold(TEXT("PeaceWarWeariness")) ? 1.0f : 0.3f; }
+		if (Cause == TEXT("ForeignAlliance")) { return XWAIDecisions::GetApproach(World, C.Civ, M.Proposal.TargetCiv) == EAIApproach::Friendly ? 1.0f : 0.3f; }   // 别国来请结盟（托管长跑，L8c7-2）：友好就准
 		return 0.7f;   // 探索的请示等：照他的
 	}
 

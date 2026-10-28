@@ -22,7 +22,7 @@
 | [BASE.Chronicle](STORY/编年史与世界事件.md) | 编年史与世界事件 | L2 |  | XWCore: World/Chronicle<br>XWCore: World/WorldEvents | ChronicleKinds.csv<br>Chronicle.csv | 保留 | 在跑 |
 | [BASE.Story](STORY/剧情引擎.md) | 剧情引擎 | L4 |  | XWCore: Story/* | Story/*.json<br>Story.csv<br>Params.csv#Story | 保留 | 在跑 |
 
-## ECON · 支撑 · 经济（14）
+## ECON · 支撑 · 经济（15）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,6 +33,7 @@
 | [LAND.Districts](ECON/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry | Buildings.csv<br>Districts.csv<br>Params.csv#District<br>Params.csv#Specialist | 重做 | 在跑 |
 | [LAND.GodSpecials](ECON/神的特色.md) | 神的特色 | L3 | LAND.Districts | XWCore: World/GodSpecials | Buildings.csv#Effects<br>Improvements.csv#Specials | 保留 | 在跑 |
 | [LAND.Improvements](ECON/改良.md) | 地块经营 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving<br>XWCore: World/UnitActions<br>XWCore: World/Placement | Improvements.csv<br>ErrandKinds.csv<br>Params.csv#District<br>Params.csv#UnitAction | 保留 | 在跑 |
+| [LAND.Market](ECON/集市与私下买卖.md) | 集市与私下买卖 | L3 | LAND.Yields | XWCore: World/Market | Params.csv#Market | 保留 | 在跑 |
 | [LAND.Posts](ECON/建筑岗位.md) | 建筑岗位 | L3 |  | XWCore: World/BuildingPosts | Params.csv#Posts | 保留 | 在跑 |
 | [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger<br>XWCore: World/Projects<br>XWCore: World/ProjectTypes<br>XWCore: World/CityPlans | Projects.csv | 保留 | 在跑 |
 | [LAND.Resources](ECON/资源.md) | 资源 | L1 |  | XWCore: World/ResourceTypes<br>XWCore: World/ResourceContent | Resources.csv | 保留 | 在跑 |
@@ -111,7 +112,7 @@
 | [DRIVE.Observation](DRIVE/观察层.md) | 观察层 | L5 |  | XWCore: World/Observation |  | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 玩家输入与开发命令 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands |  | 保留 | 在跑 |
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 保留 | 在跑 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions<br>XWCore: World/AICourt<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/DirectionFlavors.csv<br>AI/PolicyFlavors.csv<br>Params.csv#AI | 重做 | 在跑 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/AITactics<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions<br>XWCore: World/AICourt<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Tactics.csv<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/DirectionFlavors.csv<br>AI/PolicyFlavors.csv<br>Params.csv#AI | 保留 | 在跑 |
 
 ## WORLD · 底座 · 世界（15）
 

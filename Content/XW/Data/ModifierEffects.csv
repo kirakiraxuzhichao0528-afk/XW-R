@@ -16,13 +16,6 @@ YieldPct.Science,City,Percent
 YieldPct.Culture,City,Percent
 YieldPct.Faith,City,Percent
 YieldPct.Divinity,City,Percent
-YieldMult.Food,City,Multiplier
-YieldMult.Production,City,Multiplier
-YieldMult.Gold,City,Multiplier
-YieldMult.Science,City,Multiplier
-YieldMult.Culture,City,Multiplier
-YieldMult.Faith,City,Multiplier
-YieldMult.Divinity,City,Multiplier
 TileYield.Food,Tile,Flat
 WonderProductionPct,City,Percent
 AdjacencyPct,City,Percent
@@ -31,7 +24,6 @@ TileYield.Gold,Tile,Flat
 TileYield.Science,Tile,Flat
 TileYield.Culture,Tile,Flat
 TileYield.Faith,Tile,Flat
-TileYield.Divinity,Tile,Flat
 SpecialistYield.Food,City,Flat
 SpecialistYield.Production,City,Flat
 SpecialistYield.Gold,City,Flat
@@ -48,9 +40,7 @@ GrowthFoodPct,City,Percent
 GrowthFoodKeepPct,City,Percent
 BorderCulturePct,City,Percent
 BuildingCostPct,City,Percent
-BuyCostPct,City,Percent
 RepairCostPct,City,Percent
-TilePurchasePct,City,Percent
 WallReduction,City,Max
 WallReductionBonus,City,Flat
 EngagedRecovery,City,Flat
@@ -66,16 +56,8 @@ SkillResearchPoints,City,Flat
 Craft,City,Flag
 CraftBonus,City,Flat
 VisionRadius,City,Flat
-OutputWastePct,City,Percent
-UpkeepPct,Civ,Percent
-UpkeepFree,Civ,Flat
 PreachPct,Civ,Percent
-MissionTurns,Civ,Flat
-PassiveWeight,City,Flat
-PassiveRadius,City,Flat
 FaithResistPct,Civ,Percent
-OwnGodPassivePct,Civ,Percent
-PreachKeepProgress,Civ,Flag
 PromotionFaith,Civ,Flat
 PromotionDespair,Civ,Flat
 SlayerHatred,Civ,Flat
@@ -87,8 +69,6 @@ OracleRewardPct,Civ,Percent
 Movement,Person,Flat
 FirstBattleDamagePct,Person,Percent
 DivinityCondense,Person,Flat
-ExperiencePct,Person,Percent
-PersonVision,Person,Flat
 LoyaltyTarget,Person,Flat
 OwnGodGazePct,Person,Percent
 Attr.Strength,Person,Flat

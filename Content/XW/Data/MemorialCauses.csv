@@ -37,3 +37,4 @@ DisasterOmen,Report,No,0,0,Divine,Divine,Yes,No
 SacrificePlea,Request,Yes,2,0,Divine,Divine,No,Yes
 ExploreChoice,Request,No,6,0,Admin,Errand,No,Yes
 AllyCall,Request,Yes,3,0,Diplomacy,Foreign,No,No
+ForeignAlliance,Request,No,5,0,Diplomacy,Foreign,No,No

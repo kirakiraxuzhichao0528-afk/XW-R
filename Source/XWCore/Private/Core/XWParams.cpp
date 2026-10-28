@@ -49,6 +49,7 @@
 #include "World/Pacts.h"
 #include "World/Morale.h"
 #include "World/Captives.h"
+#include "World/Market.h"
 #include "World/Assassination.h"
 #include "World/Disasters.h"
 #include "World/DivinityFlow.h"
@@ -864,6 +865,16 @@ namespace
 		V.Field(TEXT("AIPillageGreed"), P.AIPillageGreed);
 	}
 
+	void Visit(FMarketParams& P, FXWParamVisitor& V)   // 集市与私下买卖（L8c6b）
+	{
+		V.Field(TEXT("Markup"), P.Markup);
+		V.Field(TEXT("Buyback"), P.Buyback);
+		V.Field(TEXT("ForeignMarkup"), P.ForeignMarkup);
+		V.Field(TEXT("ForeignMarkupPer50"), P.ForeignMarkupPer50);
+		V.Field(TEXT("PrivateAffectionDivisor"), P.PrivateAffectionDivisor);
+		V.Field(TEXT("PrivateHateLimit"), P.PrivateHateLimit);
+	}
+
 	void Visit(FAssassinParams& P, FXWParamVisitor& V)   // 刺杀（L7b）
 	{
 		V.Field(TEXT("MaxGuards"), P.MaxGuards);
@@ -882,6 +893,7 @@ namespace
 		V.Field(TEXT("AlliancePowerWeight"), P.AlliancePowerWeight);
 		V.Field(TEXT("AllyCallOpinion"), P.AllyCallOpinion);
 		V.Field(TEXT("AllyCallTurns"), P.AllyCallTurns);
+		V.Field(TEXT("AllianceOfferTurns"), P.AllianceOfferTurns);   // L8c7-2
 		V.Field(TEXT("VassalPowerShare"), P.VassalPowerShare);
 		V.Field(TEXT("VassalOpinion"), P.VassalOpinion);
 		V.Field(TEXT("VassalPowerWeight"), P.VassalPowerWeight);
@@ -1314,6 +1326,7 @@ namespace
 			MakeEntry<FMoraleParams>(TEXT("Morale")),
 			MakeEntry<FCaptiveParams>(TEXT("Captives")),
 			MakeEntry<FAssassinParams>(TEXT("Assassins")),
+			MakeEntry<FMarketParams>(TEXT("Market")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
 			MakeEntry<FGazeParams>(TEXT("Gaze")),
@@ -1517,6 +1530,7 @@ XW_DEFINE_PARAMS(FPactParams)
 XW_DEFINE_PARAMS(FMoraleParams)
 XW_DEFINE_PARAMS(FCaptiveParams)
 XW_DEFINE_PARAMS(FAssassinParams)
+XW_DEFINE_PARAMS(FMarketParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
 XW_DEFINE_PARAMS(FGazeParams)

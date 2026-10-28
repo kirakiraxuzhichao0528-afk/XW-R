@@ -22,6 +22,7 @@
 | [LAND.Districts](../2-Systems/ECON/区域与建筑.md) | ECON | 在跑 | 重做 | [UI.NotifyBar](UI/通知栏.md) | [ART.MapModels](Visual/地图模型.md) |  |
 | [LAND.GodSpecials](../2-Systems/ECON/神的特色.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/ECON/改良.md) | ECON | 在跑 | 保留 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
+| [LAND.Market](../2-Systems/ECON/集市与私下买卖.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Posts](../2-Systems/ECON/建筑岗位.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Production](../2-Systems/ECON/生产.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [LAND.Resources](../2-Systems/ECON/资源.md) | ECON | 在跑 | 保留 | [UI.MapOverlay](UI/地图叠加层.md) | — |  |
@@ -75,7 +76,7 @@
 | [DRIVE.Observation](../2-Systems/DRIVE/观察层.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
 | [DRIVE.PlayerInput](../2-Systems/DRIVE/玩家输入与开发命令.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.Replay](../2-Systems/DRIVE/重放.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
-| [DRIVE.RuleAI](../2-Systems/DRIVE/规则兜底.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
+| [DRIVE.RuleAI](../2-Systems/DRIVE/规则兜底.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Data](../2-Systems/WORLD/数据与参数.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Documents](../2-Systems/WORLD/文书.md) | WORLD | 部分 | 保留 | — | — |  |
 | [BASE.Effects](../2-Systems/WORLD/效果.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |

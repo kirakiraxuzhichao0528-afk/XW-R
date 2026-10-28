@@ -643,9 +643,14 @@ FCommandResult Check(const FXWWorld& World, FName Id, const FXWCommand& C, FCivi
 	{
 		if (State != EDiplomaticState::Peace || AreAllies(World, Civ, T)) { return Fail(TEXT("WrongState"), TEXT("Command.PactWrongState")); }
 		if (bVassal || GetSuzerain(World, T).IsSet()) { return Fail(TEXT("Vassal"), TEXT("Command.PactVassal")); }
-		if (XWDiplomacy::GetOpinion(World, T, Civ) < P.AllianceOpinion) { return Fail(TEXT("LowOpinion"), TEXT("Command.PactLowOpinion")); }
+		const bool bOffered = XWNetwork::GetCount(World, N(T), N(Civ), TEXT("PactAllianceOffer")) > World.GetCurrentTurn();   // 对方先来请的（L8c7-2）：照答应
+		if (!bOffered && XWDiplomacy::GetOpinion(World, T, Civ) < P.AllianceOpinion) { return Fail(TEXT("LowOpinion"), TEXT("Command.PactLowOpinion")); }
 		if (AtWarWithAlliesOf(World, Civ, T)) { return Fail(TEXT("AlliesAtWar"), TEXT("Command.PactAlliesAtWar")); }
-		return AllianceScore(World, Civ, T) >= 0.0f ? PactOk() : Refused(World, T);
+		if (World.IsPlayerControlled(T) && !World.IsPlayerControlled(Civ))   // 别国向玩家提：递来书，玩家朱批（L8c7-2）
+		{
+			return XWNetwork::GetCount(World, N(Civ), N(T), TEXT("PactAllianceOffer")) > World.GetCurrentTurn() ? Fail(TEXT("Already"), TEXT("Command.PactAlready")) : PactOk();
+		}
+		return bOffered || AllianceScore(World, Civ, T) >= 0.0f ? PactOk() : Refused(World, T);
 	}
 	if (Id == TEXT("BreakAlliance")) { return AreAllies(World, Civ, T) ? PactOk() : Fail(TEXT("NotAlly"), TEXT("Command.PactNotAlly")); }
 	if (Id == TEXT("AidAlly"))
@@ -752,7 +757,18 @@ int32 Execute(FXWWorld& World, FName Id, const FXWCommand& C, FCivilizationHandl
 	const FPactParams& P = PP();
 	const FCivilizationHandle T = C.TargetCiv;
 	const int32 Turn = World.GetCurrentTurn();
-	if (Id == TEXT("Alliance")) { XWNetwork::SetLabel(World, N(Civ), AllyKind, N(T), true, TEXT("Alliance")); Note(World, Civ, T, TEXT("Alliance")); }
+	if (Id == TEXT("Alliance") && World.IsPlayerControlled(T) && !World.IsPlayerControlled(Civ))   // 别国向玩家提结盟：记来书的期限，奏章递给主角（L8c7-2）
+	{
+		const int32 Now = XWNetwork::GetCount(World, N(Civ), N(T), TEXT("PactAllianceOffer"));
+		XWNetwork::AddCount(World, N(Civ), N(T), TEXT("PactAllianceOffer"), Turn + P.AllianceOfferTurns - Now);
+		Note(World, Civ, T, TEXT("AllianceOffered"));
+	}
+	else if (Id == TEXT("Alliance"))
+	{
+		XWNetwork::SetLabel(World, N(Civ), AllyKind, N(T), true, TEXT("Alliance"));
+		XWNetwork::AddCount(World, N(T), N(Civ), TEXT("PactAllianceOffer"), -XWNetwork::GetCount(World, N(T), N(Civ), TEXT("PactAllianceOffer")));   // 来书了结
+		Note(World, Civ, T, TEXT("Alliance"));
+	}
 	else if (Id == TEXT("BreakAlliance"))
 	{
 		XWNetwork::SetLabel(World, N(Civ), AllyKind, N(T), false, TEXT("BreakAlliance"));

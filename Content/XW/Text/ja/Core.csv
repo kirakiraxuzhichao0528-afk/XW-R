@@ -150,6 +150,21 @@ Command.EdictBadMember,隊に行けない者がいる（自国の者でない、
 Command.EdictWontJoin,隊に任せる者と仇敵の者がいて、同行を拒む
 Command.EdictBribeGold,買収には少なくとも {Gold} 金を託す
 Command.EdictErrandFailed,用を出せなかった
+Command.MarketBadPerson,売買する者は立っていて、虜囚でないこと
+Command.MarketNoMarket,都市の中にも都市の隣にもいない（都市に売れるのは自国の都市だけ）
+Command.MarketNotListed,この品はこの都市の市場にない
+Command.MarketHostile,両国は交戦中か禁輸中で、売らない
+Command.MarketQuarantined,都市は閉ざされている、中の者にしか売らない
+Command.MarketNoValue,この品は値が付けられない
+Command.MarketNoGold,金貨が足りない
+Command.MarketCannotCarry,この品を持てない
+Command.MarketNotCarried,この品は身に着けていない（装備中なら先に外す）
+Command.MarketCityNoGold,都市の蔵に買い取る金貨がない
+Command.MarketCannotStore,都市の蔵に入りきらない
+Command.MarketUseDiplomacy,両国の王の間は外交の取引で
+Command.MarketTooFar,二人は同じ都市にいるか隣り合っていること
+Command.MarketRefused,相手を憎んでいて、売らない
+Command.MarketTooLow,言い値より安い
 Command.EdictNoRoute,派遣できない：そこへ辿り着けないか、すでに外での仕事を抱えている
 Command.EdictDispatchFailed,人を送り出せなかった
 Command.SchemesFull,同時に立てられる謀はもういっぱいだ
@@ -383,6 +398,8 @@ Rule.Why.CityTurnShoots,交戦中に都市の手番が来て、射程内に敵�
 Rule.Why.ClearNest,巣を掃討する
 Rule.Why.Craft,「{Item}」を鍛造：加算値の合計 {Value}、{Tier}
 Rule.Why.CraftPatron,。{Name} が自腹で出し、出来上がりは本人のもの
+Rule.Why.MarketBuy,市場で「{Item}」を買う（金貨 {Gold}、自腹）
+Rule.Why.MarketSell,使わない「{Item}」を都市に売る（金貨 {Gold}）
 Rule.Why.EquipOwn,自分の「{Item}」を身につける（加算値 {Value}）
 Rule.Why.Method,「{Name}」を選ぶ（評価 {Score}）
 Rule.Why.Delegation,平和で既知の相手。送った後も金貨 {Gold} が残る

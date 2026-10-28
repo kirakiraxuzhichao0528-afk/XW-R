@@ -33,6 +33,7 @@ PactGoldAmount,Civilization,Civilization
 PactNoPreach,Civilization,Civilization
 PactOpenBorders,Civilization,Civilization
 PactMarket,Civilization,Civilization
+PactAllianceOffer,Civilization,Civilization
 LoanPrincipal,Civilization,Civilization
 LoanOwed,Civilization,Civilization
 LoanArrears,Civilization,Civilization

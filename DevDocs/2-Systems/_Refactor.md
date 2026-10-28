@@ -4,12 +4,11 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（6）
+## 重做（5）
 
 - [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 部分 · 等 第一版落地 L8b
-- [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑 · 等 第一版落地 L8c
 - [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 未排期
 - [YOG.Clamor](GODS/响动.md) 响动 · 在跑 · 等 未排期
 
@@ -21,7 +20,7 @@
 
 （无）
 
-## 保留（81）
+## 保留（83）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -66,6 +65,7 @@
 - [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
+- [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑
 - [LAND.Adjacency](ECON/区域相邻加成.md) 周边加成 · 在跑
 - [LAND.City](ECON/城市.md) 城市 · 在跑
 - [LAND.CityGrowth](ECON/城市成长与领土.md) 城市成长与领土 · 在跑
@@ -79,6 +79,7 @@
 - [LAND.Landmarks](GODS/神迹.md) 神迹 · 在跑
 - [LAND.Loyalty](SOCIETY/倒戈.md) 倒戈 · 部分
 - [LAND.MapGen](WORLD/地图生成.md) 地图生成 · 在跑
+- [LAND.Market](ECON/集市与私下买卖.md) 集市与私下买卖 · 在跑
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑
 - [LAND.Posts](ECON/建筑岗位.md) 建筑岗位 · 在跑
 - [LAND.Production](ECON/生产.md) 生产 · 在跑

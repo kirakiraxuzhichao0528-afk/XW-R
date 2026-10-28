@@ -37,6 +37,8 @@ struct FPactParams
 	float BetrayalOpinion = -30.0f;
 	float BreakAllianceOpinion = -10.0f;
 	int32 AllyCallTurns = 3;
+	/** 别国向玩家提结盟（L8c7-2）：来书摆几回合 */
+	int32 AllianceOfferTurns = 5;
 	/** 册封：对方实力 < 我方 × 这个、关系值 ≥ VassalOpinion；估价 = 关系值 − 线 + (1 − 2 × 实力比) × PowerWeight */
 	float VassalPowerShare = 0.5f;
 	float VassalOpinion = 20.0f;

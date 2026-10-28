@@ -141,6 +141,9 @@ enum class ECommandVerb : uint8
 	YogPresence,     // 亲临：Tile（这一回合那一片全开视野与情报，正在那里探索的队伍由玩家亲自选）（L5f）
 	YogFate,         // 拨动命运：Slot（差事 Id；神谕、探索的差事也是）——下一次判定往好的一边推一档（L5f）
 	CaptureFallen,   // 俘获：Target（同一格倒下的敌人、身边投降的敌人或本国的逃犯）；押进本国离那一格最近的城，成了囚（个人的指令；第一版落地 L7b，Q-047）
+	MarketBuy,       // 在集市买：Item（他所在或身边那座城的城库里挂着的）；用自己的金币（个人的指令；第一版落地 L8c6b，`XWMarket`）
+	MarketSell,      // 卖给城：Item（身上带着的）；卖给本国他所在或身边那座城，城库出钱（个人的指令；L8c6b）
+	TradeItem,       // 私下买卖：Target（卖方）· Item（卖方身上带着的）· Amount（出价，0 = 照卖方开价）；卖方当场按估价与好感答（个人的指令；L8c6b）
 
 	Num
 };

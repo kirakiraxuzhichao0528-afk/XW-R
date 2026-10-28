@@ -153,6 +153,21 @@ Command.EdictBadMember,小队里有人不能去（不是本国的人、在办别
 Command.EdictWontJoin,小队里有人和承办人结了仇，不肯同去
 Command.EdictBribeGold,收买至少要授权 {Gold} 金
 Command.EdictErrandFailed,差事没派出去
+Command.MarketBadPerson,买卖的人要站得起来，不是囚
+Command.MarketNoMarket,不在城里，也不在城边一格（卖给城只能卖给本国的城）
+Command.MarketNotListed,这件不在这座城的集市上
+Command.MarketHostile,两国在打仗或禁运，不卖给他
+Command.MarketQuarantined,城闭着，只卖给城里的人
+Command.MarketNoValue,这件估不出价
+Command.MarketNoGold,金币不够
+Command.MarketCannotCarry,带不了这件
+Command.MarketNotCarried,这件不在他身上（穿着的先脱下）
+Command.MarketCityNoGold,城库的金币不够收这件
+Command.MarketCannotStore,城库放不下
+Command.MarketUseDiplomacy,两国的王之间请走外交交易
+Command.MarketTooFar,两人要在同一座城里或相邻
+Command.MarketRefused,他恨对方，不卖
+Command.MarketTooLow,出价低于他的开价
 Command.EdictNoRoute,派不出去：走不到那里，或他手上已有外派的工作
 Command.EdictDispatchFailed,人没派出去
 Command.SchemesFull,能同时开的谋划已经满了
@@ -394,6 +409,8 @@ Rule.Why.CityTurnShoots,交战中轮到城，射程内有敌人，城出手
 Rule.Why.ClearNest,清巢
 Rule.Why.Craft,打造「{Item}」：加值总和 {Value}，{Tier}
 Rule.Why.CraftPatron,；{Name} 自己出钱，打成了归他
+Rule.Why.MarketBuy,在集市买「{Item}」（{Gold} 金币，自己的钱）
+Rule.Why.MarketSell,把用不上的「{Item}」卖给城（{Gold} 金币）
 Rule.Why.EquipOwn,穿上自己的「{Item}」（加值 {Value}）
 Rule.Why.Method,选「{Name}」（分 {Score}）
 Rule.Why.Delegation,和平、认识，派完还剩 {Gold} 金币
@@ -755,6 +772,8 @@ Deal.OfferSaid,提议做一笔交易。
 Deal.DemandSaid,索要东西。
 Memo.AllyCall.Said,{Speaker}禀报：{Enemy}对盟友{Civ}宣战，{Civ}召集我们出兵，请王示下。
 Memo.AllyCall.Inner.True,盟约是盟约，可这一仗要死人。
+Memo.ForeignAlliance.Said,{Speaker}禀报：{Civ}遣使来请结盟，请王示下。
+Memo.ForeignAlliance.Inner.True,他们是怕了谁，才想拉上我们。
 Command.EdictNotInCamp,要点营地里的族人
 Clan.Name,{Name}一族
 Command.SackNotJustCaptured,这座城不是本国这一回合刚攻下的，或已经处置过了

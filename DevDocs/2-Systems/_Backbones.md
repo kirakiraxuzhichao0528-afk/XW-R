@@ -8,16 +8,16 @@
 
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 11 | 0 | — |
+| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 12 | 0 | — |
 | [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 6 | 4 | — |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 38 | 1 | — |
 | [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 12 | 7 | — |
-| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 48 | 0 | — |
-| [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 35 | 0 | — |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 38 | 8 | — |
+| [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 49 | 0 | — |
+| [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 36 | 0 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 39 | 8 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 13 | 0 | — |
-| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 9 | 33 | 7 |
+| [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 9 | 34 | 7 |
 
 ## 交叉表
 
@@ -78,6 +78,7 @@
 | [LAND.Landmarks](GODS/神迹.md) |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Loyalty](SOCIETY/倒戈.md) |  |  | 读写 |  | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](WORLD/地图生成.md) |  |  |  |  |  |  |  |  |  | 例外 |
+| [LAND.Market](ECON/集市与私下买卖.md) | 读写 |  |  |  | 写 | 读写 | 读 |  |  | 旧 |
 | [LAND.Monsters](NATIONS/怪物.md) |  |  |  |  | 写 | 写 |  |  |  | 旧 |
 | [LAND.Posts](ECON/建筑岗位.md) |  |  | 写 |  |  |  | 读写 |  |  |  |
 | [LAND.Production](ECON/生产.md) |  |  |  |  | 写 | 读写 |  |  |  |  |

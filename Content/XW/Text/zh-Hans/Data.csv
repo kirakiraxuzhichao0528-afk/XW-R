@@ -1454,6 +1454,7 @@ Tarot.Suit.Wands,权杖
 Tarot.Suit.Cups,圣杯
 Tarot.Suit.Swords,宝剑
 Tarot.Suit.Pentacles,星币
+# 保留：小阿卡纳点数的显示名，L9a 敕令面板与神谕面板用（第一版落地 L8c5t）
 Tarot.Rank.Ace,王牌
 Tarot.Rank.Two,二
 Tarot.Rank.Three,三
@@ -1559,6 +1560,7 @@ RelationCounters.PactGoldAmount.Name,每回合金币数额
 RelationCounters.PactNoPreach.Name,不传教承诺到期
 RelationCounters.PactOpenBorders.Name,开放边界到期
 RelationCounters.PactMarket.Name,互市到期
+RelationCounters.PactAllianceOffer.Name,请结盟的来书到期
 RelationCounters.LoanPrincipal.Name,借款本金
 RelationCounters.LoanOwed.Name,还欠多少
 RelationCounters.LoanArrears.Name,欠了几年

@@ -13,11 +13,12 @@ flowchart LR
   DRIVE_Replay["重放<br/>DRIVE.Replay"]
   DRIVE_RuleAI["规则兜底<br/>DRIVE.RuleAI"]
   X_GODS -.-> DRIVE_RuleAI
+  X_ECON -.-> DRIVE_RuleAI
+  X_ECON(("ECON"))
   X_GODS(("GODS"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class DRIVE_LLM redo
   class DRIVE_Observation redo
-  class DRIVE_RuleAI redo
 ```

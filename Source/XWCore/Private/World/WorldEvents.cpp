@@ -100,6 +100,9 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::FledSacrifice:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.FledSacrifice"));
 	case EWorldEventKind::CitySacked:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.CitySacked"));
 	case EWorldEventKind::FactionBacklash:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.FactionBacklash"));
+	case EWorldEventKind::ItemBought:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.ItemBought"));
+	case EWorldEventKind::ItemSold:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.ItemSold"));
+	case EWorldEventKind::ItemTraded:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.ItemTraded"));
 	case EWorldEventKind::BecameLovers:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.BecameLovers"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
@@ -203,6 +206,9 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::FledSacrifice: return TEXT("FledSacrifice");
 	case EWorldEventKind::CitySacked: return TEXT("CitySacked");
 	case EWorldEventKind::FactionBacklash: return TEXT("FactionBacklash");
+	case EWorldEventKind::ItemBought: return TEXT("ItemBought");
+	case EWorldEventKind::ItemSold: return TEXT("ItemSold");
+	case EWorldEventKind::ItemTraded: return TEXT("ItemTraded");
 	case EWorldEventKind::BecameLovers: return TEXT("BecameLovers");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");

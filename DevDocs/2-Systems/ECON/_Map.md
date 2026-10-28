@@ -23,7 +23,10 @@ flowchart LR
   LAND_Resources["资源<br/>LAND.Resources"]
   LAND_Trade["商路<br/>LAND.Trade"]
   LAND_Wonders["构筑神迹<br/>LAND.Wonders"]
-  LAND_Yields["产出<br/>LAND.Yields"]
+  subgraph G_LAND_Yields["产出"]
+    LAND_Yields["产出<br/>LAND.Yields"]
+    LAND_Market["集市与私下买卖<br/>LAND.Market"]
+  end
   X_GODS -.-> LAND_Wonders
   X_GODS(("GODS"))
   classDef redo fill:#fde2c8,stroke:#d9822b

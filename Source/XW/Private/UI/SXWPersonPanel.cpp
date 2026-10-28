@@ -520,7 +520,7 @@ FString XWPersonPanel::DescribePreach(const FXWWorld& World, FPersonHandle Perso
 	if (V.NextGap >= 0.0f) { S += XWText::Fmt(TEXT("PersonPanel.PreachNextGap"), TEXT("Gap"), XWText::Num(V.NextGap, 1)); }
 	else if (V.Unbelievers > 0) { S += XWText::Str(TEXT("PersonPanel.SentenceEnd")); }
 	S += (TEXT("\n") + XWText::Str(TEXT("PersonPanel.PreachInterrupt")));
-	S += XWModifiers::Get(World, FModifierTarget::OfCiv(P->Civilization), TEXT("PreachKeepProgress")).bFlag ? XWText::Str(TEXT("PersonPanel.PreachKeep")) : XWText::Str(TEXT("PersonPanel.PreachReset"));
+	S += XWText::Str(TEXT("PersonPanel.PreachReset"));
 	return S;
 }
 

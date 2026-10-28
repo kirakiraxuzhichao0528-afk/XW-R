@@ -879,6 +879,21 @@ namespace
 				if (D.Author.IsSet() && Submit(World, D) != INDEX_NONE) { World.Memorials.Letters.Add(Key); }
 			}
 		}
+		// 别国来请结盟（第一版落地 L8c7-2）：首辅递请示，准 = 下敕令「结盟」（对方先请的照答应），驳 = 不理
+		for (FCivilizationHandle Other : Civs)
+		{
+			if (Other == Civ || XWNetwork::GetCount(World, FNetNode::Of(Other), FNetNode::Of(Civ), TEXT("PactAllianceOffer")) <= World.GetCurrentTurn() || XWPacts::AreAllies(World, Civ, Other)) { continue; }
+			const FString Key = FString::Printf(TEXT("Alliance:%d.%d"), Other.Index, Other.Generation);
+			Live.Add(Key);
+			if (World.Memorials.Letters.Contains(Key)) { continue; }
+			FDraft D;
+			D.Cause = TEXT("ForeignAlliance");
+			ForeignCourier(World, Civ, D);
+			D.Args.Add(NodeArg(TEXT("Civ"), FNetNode::Of(Other)));
+			D.Proposal = EdictProposal(TEXT("Alliance"), FPersonHandle());
+			D.Proposal.TargetCiv = Other;
+			if (D.Author.IsSet() && Submit(World, D) != INDEX_NONE) { World.Memorials.Letters.Add(Key); }
+		}
 		// 盟友被宣战、召集我们出兵（第一版落地 L7a-2）：首辅递请示，准 = 出兵援盟，驳 = 不去（背盟）
 		for (const FAllyCall& Call : World.Pacts.Calls)
 		{
@@ -901,11 +916,13 @@ namespace
 		for (auto It = World.Memorials.Letters.CreateIterator(); It; ++It)
 		{
 			if (Live.Contains(*It)) { continue; }
-			if (It->StartsWith(TEXT("AllyCall")))
+			if (It->StartsWith(TEXT("AllyCall")) || It->StartsWith(TEXT("Alliance:")))
 			{
+				const bool bAlliance = It->StartsWith(TEXT("Alliance:"));
 				for (FMemorial& M : World.Memorials.List)
 				{
-					if ((M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held) && M.Cause == FName(TEXT("AllyCall")) && *It == FString::Printf(TEXT("AllyCall:%d.%d"), M.Proposal.TargetCiv.Index, M.Proposal.TargetCiv.Generation))
+					if ((M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held) && M.Cause == FName(bAlliance ? TEXT("ForeignAlliance") : TEXT("AllyCall"))
+						&& *It == (bAlliance ? FString::Printf(TEXT("Alliance:%d.%d"), M.Proposal.TargetCiv.Index, M.Proposal.TargetCiv.Generation) : FString::Printf(TEXT("AllyCall:%d.%d"), M.Proposal.TargetCiv.Index, M.Proposal.TargetCiv.Generation)))
 					{
 						M.Status = EMemorialStatus::Expired;
 						M.DecidedTurn = World.GetCurrentTurn();

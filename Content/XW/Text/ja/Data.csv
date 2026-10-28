@@ -1402,6 +1402,7 @@ Tarot.Suit.Wands,杖
 Tarot.Suit.Cups,聖杯
 Tarot.Suit.Swords,剣
 Tarot.Suit.Pentacles,金貨
+# 保留：小アルカナの数の表示名、L9a の勅令パネルと神託パネルで使う（第一版落地 L8c5t）
 Tarot.Rank.Ace,エース
 Tarot.Rank.Two,2
 Tarot.Rank.Three,3
@@ -1506,6 +1507,7 @@ RelationCounters.PactGoldAmount.Name,毎ターン金貨の額
 RelationCounters.PactNoPreach.Name,不布教の約束の期限
 RelationCounters.PactOpenBorders.Name,国境開放の期限
 RelationCounters.PactMarket.Name,互市の期限
+RelationCounters.PactAllianceOffer.Name,同盟要請の書簡の期限
 RelationCounters.LoanPrincipal.Name,貸付の元金
 RelationCounters.LoanOwed.Name,残りの借金
 RelationCounters.LoanArrears.Name,滞納の年数

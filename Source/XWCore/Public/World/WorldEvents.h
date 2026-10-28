@@ -118,6 +118,9 @@ enum class EWorldEventKind : uint8
 	BecameLovers,       // 成了恋人：Person 与 Other（神谕「色欲」听它，L6 待审 f1，2026-10-26）
 	FactionBacklash,    // 派系反扑：Civ，Person 头领，Count 派系组织 Id，Amount 实力，Id Throne = 拥立派系（L7b 刺杀主角听它）
 
+	ItemBought,         // 在集市买了：Person 买的人，City 哪座城的集市，Id 道具种类，Amount 金币（第一版落地 L8c6b）
+	ItemSold,           // 卖给城：Person 卖的人，City，Id，Amount（L8c6b）
+	ItemTraded,         // 私下买卖：Person 买方，Other 卖方，Id，Amount（L8c6b）
 	Num
 };
 

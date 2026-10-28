@@ -1110,6 +1110,12 @@ Enum.EOpinionSource.HeldCaptives,扣着我的人
 Enum.EOpinionSource.Pillaged,劫掠了我的城
 Enum.EOpinionSource.Massacred,屠城
 Enum.ECommandVerb.CaptureFallen,俘获
+Enum.ECommandVerb.MarketBuy,在集市买
+Enum.ECommandVerb.MarketSell,卖给城
+Enum.ECommandVerb.TradeItem,私下买卖
+Enum.EWorldEventKind.ItemBought,在集市买了东西
+Enum.EWorldEventKind.ItemSold,把东西卖给城
+Enum.EWorldEventKind.ItemTraded,私下买卖
 Enum.ECaptureResult.Ok,可以
 Enum.ECaptureResult.NoPerson,没有这个人
 Enum.ECaptureResult.NotStanding,动手的人要站在地图上、没倒下
