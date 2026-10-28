@@ -63,6 +63,9 @@ namespace XWAIDecisions
 	XWCORE_API void PreviewDecision(const FXWWorld& World, FPersonHandle Actor, FName Decision, TArray<FAIScored>& Out);
 	/** From 对 To 的外交态度（没定过 = 中立） */
 	XWCORE_API EAIApproach GetApproach(const FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To);
+
+	/** 进攻倾向（第一版落地 L8c8-3）：1 + 政体 + 国教的教义（AI/AttackLeans.csv）+ 王的性格（胆量、记仇、野心减理智、慈悲），夹在 AggressionMin ~ AggressionMax */
+	XWCORE_API float GetAggression(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 王下令：被过审驳了就施压再审，还不过、王又大胆（`EdictForceBoldness`）就强行颁布 */
 	XWCORE_API FCommandResult IssueAsKing(FXWWorld& World, const FXWCommand& Command);
 }

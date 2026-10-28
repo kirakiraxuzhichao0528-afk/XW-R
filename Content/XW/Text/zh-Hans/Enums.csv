@@ -1088,6 +1088,8 @@ Enum.EOpinionSource.LoanUnpaid,欠债不还
 Enum.EOpinionSource.Bloodline,联姻的血脉
 Enum.ETradeResult.Embargoed,两国之间禁运，商路开不了
 Enum.EOpinionSource.SameFront,同一阵线
+Enum.EOpinionSource.BorderTension,边境摩擦
+Enum.EOpinionSource.RegimeClash,政体不同
 Enum.EChronicleKind.Married,结婚
 Enum.EChronicleKind.Divorced,离婚
 Enum.EChronicleKind.SwornOath,结义

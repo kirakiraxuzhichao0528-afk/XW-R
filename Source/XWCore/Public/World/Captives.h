@@ -98,6 +98,10 @@ XWCORE_API const TCHAR* GetCaptureResultName(ECaptureResult R);
 
 namespace XWCaptives
 {
+	/** 规则兜底挑劫掠、屠城时读这一国的进攻倾向（L8c8-3，规则兜底登记；没登记时为 1） */
+	using FAggressionReader = float (*)(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API void SetAggressionReader(FAggressionReader Reader);
+
 	/** 他是囚：关在哪座城（不是返回空） */
 	XWCORE_API FCityHandle GetPrison(const FXWWorld& World, FPersonHandle Person);
 	XWCORE_API bool IsCaptive(const FXWWorld& World, FPersonHandle Person);

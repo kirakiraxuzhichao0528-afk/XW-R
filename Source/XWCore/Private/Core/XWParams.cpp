@@ -1182,6 +1182,10 @@ namespace
 		V.Field(TEXT("OpinionTradeRouteMax"), P.OpinionTradeRouteMax);
 		V.Field(TEXT("OpinionPerFriction"), P.OpinionPerFriction);
 		V.Field(TEXT("OpinionSameFront"), P.OpinionSameFront);
+		V.Field(TEXT("OpinionBorderTiles"), P.OpinionBorderTiles);
+		V.Field(TEXT("OpinionBorderPerPair"), P.OpinionBorderPerPair);
+		V.Field(TEXT("OpinionBorderMax"), P.OpinionBorderMax);
+		V.Field(TEXT("OpinionRegimeClash"), P.OpinionRegimeClash);
 		V.Field(TEXT("SameFrontIdentityPerYear"), P.SameFrontIdentityPerYear);
 		V.Field(TEXT("OpinionLimit"), P.OpinionLimit);
 		V.Field(TEXT("OpinionFriendlyLine"), P.OpinionFriendlyLine);

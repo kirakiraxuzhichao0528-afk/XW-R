@@ -53,6 +53,8 @@ enum class EOpinionSource : uint8
 	FaithFriction,   // 我对它的信仰摩擦
 	Covenant,        // 它的方略让别国对它更有好感（效果 OpinionOfUs，方略 · 歃血为盟，第 5 步 5i）
 	SameFront,       // 同一阵线：我主信的神已是古神，对犹格文明（第一版落地 L5c）
+	BorderTension,   // 边境摩擦：它的城离我的城很近（第一版落地 L8c8，用户定 2 甲）
+	RegimeClash,     // 政体不同：两国政体不在同一脉（L8c8）
 
 	Num
 };

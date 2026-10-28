@@ -58,3 +58,8 @@ EdictIssued,DeceiveOracle,,No,0,0,Player,欺瞒神谕只有主角
 PromotedTo,Angel,,No,0,0,Later,第一版只到主教
 PromotedTo,QuasiGod,,No,0,0,Later,第一版只到主教
 PromotedTo,God,,No,0,0,Later,第一版只到主教
+EdictIssued,AppointOffice,,No,0,0,Player,点名近臣与监察只给玩家这边（别国每年由职位系统补；L8c8）
+EdictIssued,AdoptPlan,,No,0,0,Player,采纳规划只给玩家（别国城主照规则排产；L8c8 用户定 4 乙）
+EdictIssued,Construct,,No,0,0,Player,营建只给玩家（L8c8 用户定 4 乙）
+EdictIssued,Preach,,No,0,0,Via:SendPreach,差事版传教：别国走派人树 + 差遣敕令（L8c8 用户定 5 甲）
+EdictIssued,Explore,,No,0,0,Via:SendExplore,差事版探宝：别国走派人树 + 差遣敕令（L8c8 用户定 5 甲）

@@ -207,6 +207,12 @@ struct FDiplomacyParams
 	float OpinionPerFriction = -0.5f;
 	/** 同一阵线（第一版落地 L5c）：主信古神的文明对犹格文明 + */
 	float OpinionSameFront = 20.0f;
+	/** 边境摩擦（L8c8-2）：两国的城相距不超过几格（格距）算一对；每对加多少（负）、最多加到多少（负） */
+	int32 OpinionBorderTiles = 6;
+	float OpinionBorderPerPair = -4.0f;
+	float OpinionBorderMax = -20.0f;
+	/** 政体不同（L8c8-2）：两国政体不在同一脉 */
+	float OpinionRegimeClash = -5.0f;
 	/** 同一阵线：主信古神的人对犹格文明认同每年 + */
 	float SameFrontIdentityPerYear = 2.0f;
 	/** 关系值总数夹在 ± 这个数 */

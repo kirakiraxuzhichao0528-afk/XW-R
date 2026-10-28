@@ -31,6 +31,8 @@
 #include "Entity/DistrictRegistry.h"
 #include "World/TradeRoutes.h"
 #include "World/XWWorld.h"
+#include "World/Regime.h"
+#include "World/RegimeTypes.h"
 #include "Progress/StarDraw.h"
 #include "Core/XWText.h"
 
@@ -154,6 +156,8 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::FaithFriction: return XWText::Ptr(TEXT("Enum.EOpinionSource.FaithFriction"));
 	case EOpinionSource::Covenant: return XWText::Ptr(TEXT("Enum.EOpinionSource.Covenant"));
 	case EOpinionSource::SameFront: return XWText::Ptr(TEXT("Enum.EOpinionSource.SameFront"));
+	case EOpinionSource::BorderTension: return XWText::Ptr(TEXT("Enum.EOpinionSource.BorderTension"));
+	case EOpinionSource::RegimeClash: return XWText::Ptr(TEXT("Enum.EOpinionSource.RegimeClash"));
 	default:                            return TEXT("?");
 	}
 }
@@ -192,6 +196,8 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::FaithFriction: return TEXT("FaithFriction");
 	case EOpinionSource::Covenant: return TEXT("Covenant");
 	case EOpinionSource::SameFront: return TEXT("SameFront");
+	case EOpinionSource::BorderTension: return TEXT("BorderTension");
+	case EOpinionSource::RegimeClash: return TEXT("RegimeClash");
 	default: return TEXT("?");
 	}
 }
@@ -1023,6 +1029,28 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 	{
 		const FGod* Mine = World.GetGods().Find(World.FindGodOf(From));   // 同一阵线（L5c）：我主信的神已是古神，对犹格文明
 		Out.Contributions[(int32)EOpinionSource::SameFront] = Mine && Mine->State == EGodState::Elder && World.IsPlayerControlled(Toward) ? P.OpinionSameFront : 0.0f;
+	}
+	{
+		// 边境摩擦（L8c8-2）：它的城离我的城不超过 OpinionBorderTiles 格（格距）的每一对
+		TArray<FCityHandle> MyCities, TheirCities;
+		World.GetCities().GetCitiesOf(From, MyCities);
+		World.GetCities().GetCitiesOf(Toward, TheirCities);
+		int32 Pairs = 0;
+		for (FCityHandle A : MyCities)
+		{
+			const FCity* CA = World.GetCities().Find(A);
+			if (!CA || CA->CenterTile == INDEX_NONE) { continue; }
+			for (FCityHandle B : TheirCities)
+			{
+				const FCity* CB = World.GetCities().Find(B);
+				if (CB && CB->CenterTile != INDEX_NONE && World.GetGrid().GetDistance(CA->CenterTile, CB->CenterTile) <= P.OpinionBorderTiles) { ++Pairs; }
+			}
+		}
+		Out.Contributions[(int32)EOpinionSource::BorderTension] = FMath::Max(Pairs * P.OpinionBorderPerPair, P.OpinionBorderMax);
+		// 政体不同（L8c8-2）：两国现在的政体不在同一脉
+		const FRegimeDef* MyPolity = XWRegime::GetActive(World, From, ERegimeKind::Polity);
+		const FRegimeDef* TheirPolity = XWRegime::GetActive(World, Toward, ERegimeKind::Polity);
+		Out.Contributions[(int32)EOpinionSource::RegimeClash] = MyPolity && TheirPolity && MyPolity->Line != TheirPolity->Line ? P.OpinionRegimeClash : 0.0f;
 	}
 
 	float Sum = 0.0f;

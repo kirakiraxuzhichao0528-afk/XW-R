@@ -259,13 +259,13 @@ namespace
 		const int32 CCat = T.FindColumn(TEXT("Category")), CId = T.FindColumn(TEXT("Id")), CCatalog = T.FindColumn(TEXT("Catalog")), CCore = T.FindColumn(TEXT("Core")),
 			CMin = T.FindColumn(TEXT("Min")), CShare = T.FindColumn(TEXT("MaxShare")), CNote = T.FindColumn(TEXT("Note")), CScope = T.FindColumn(TEXT("Scope"));
 		int32 Items = 0, Happened = 0, CoreBelow = 0, OverShare = 0;
-		// Scope = Player（只给玩家）/ Model（只由大模型定）/ Later（不在第一版）的项不算「没发生」，也不进总数（用户定 L8c2 前 1 甲）
+		// Scope = Player（只给玩家）/ Model（只由大模型定）/ Later（不在第一版）/ Via:<同类的另一项>（别国走那一条，L8c8）的项不算「没发生」，也不进总数（用户定 L8c2 前 1 甲）
 		TSet<FString> Excluded;
 		TArray<FString> ExcludedList;
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FString Scope = T.Get(Row, CScope);
-			if (((Scope == TEXT("Player") && !World.bAutopilot) || Scope == TEXT("Later") || Scope == TEXT("Model")) && T.Get(Row, CId) != TEXT("*"))   // 托管长跑（L8c5b）里 Player 项也算
+			if (((Scope == TEXT("Player") && !World.bAutopilot) || Scope == TEXT("Later") || Scope == TEXT("Model") || Scope.StartsWith(TEXT("Via:"))) && T.Get(Row, CId) != TEXT("*"))   // 托管长跑（L8c5b）里 Player 项也算；Via:<Id> = 别国走另一条路（L8c8）
 			{
 				Excluded.Add(T.Get(Row, CCat) + TEXT(".") + T.Get(Row, CId));
 				ExcludedList.Add(FString::Printf(TEXT("%s.%s (%s)"), *T.Get(Row, CCat), *T.Get(Row, CId), *Scope));

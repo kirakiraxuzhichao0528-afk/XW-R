@@ -57,7 +57,7 @@ E.Afraid,Input.Afraid,0,1,Step,1,态度畏惧
 E.Stronger,Input.Power,0.8,2,Linear,,实力比（我 ÷ 他）
 # 外交态度（King.Approach）
 A.Like,Input.Opinion,0,60,Linear,,关系值好（我对他）
-A.Dislike,Input.Opinion,-60,0,Inverse,,关系值坏（我对他）
+A.Dislike,Input.Enmity,0,60,Linear,,敌意（第一版落地 L8c8-1，用户定 1 甲）：边境摩擦 + 0.5 × 两个王之间的仇 + 神谕要打击（20）− 关系值
 A.NotWeaker,Input.Power,0.6,1.4,Linear,,打得过（实力比 我 ÷ 他）
 A.Weaker,Input.Power,0.3,0.8,Inverse,,打不过（实力比低于 0.8 起算）
 # 朱批（King.Rescript）

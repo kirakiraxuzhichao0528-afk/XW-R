@@ -43,6 +43,7 @@ const TCHAR* GetCaptureResultName(ECaptureResult R)
 namespace
 {
 	const FCaptiveParams& CP() { return XWParams::Get<FCaptiveParams>(); }
+	XWCaptives::FAggressionReader CaptiveAggressionReader = nullptr;
 
 	const FName CaptiveKind(TEXT("Captive"));
 	const FName FugitiveKind(TEXT("Fugitive"));
@@ -165,6 +166,8 @@ namespace
 
 namespace XWCaptives
 {
+
+void SetAggressionReader(FAggressionReader Reader) { CaptiveAggressionReader = Reader; }
 
 FCityHandle GetPrison(const FXWWorld& World, FPersonHandle Person)
 {
@@ -546,8 +549,9 @@ void TickTurn(FXWWorld& World)
 		if (!King) { continue; }
 		const FPersonHandle By = World.Captives.Entrants.FindRef(H);
 		const FGodHandle God = World.FindGodOf(Civ);
-		if (XWPersonality::GetTrait(King->Personality, EPersonalityTrait::Grudge) >= CP().AIMassacreGrudge && God.IsSet() && LovesSlaughter(World, God)) { Massacre(World, H, By); }
-		else if (XWPersonality::GetTrait(King->Personality, EPersonalityTrait::Greed) >= CP().AIPillageGreed) { Pillage(World, H, By); }
+		const float Agg = CaptiveAggressionReader ? FMath::Max(0.1f, CaptiveAggressionReader(World, Civ)) : 1.0f;   // 好战的国门槛低（L8c8-3）
+		if (XWPersonality::GetTrait(King->Personality, EPersonalityTrait::Grudge) >= CP().AIMassacreGrudge / Agg && God.IsSet() && LovesSlaughter(World, God)) { Massacre(World, H, By); }
+		else if (XWPersonality::GetTrait(King->Personality, EPersonalityTrait::Greed) >= CP().AIPillageGreed / Agg) { Pillage(World, H, By); }
 	}
 	// 逃犯：出了本国国境就脱籍；不然接着往外走
 	TArray<FPersonHandle> Runners;

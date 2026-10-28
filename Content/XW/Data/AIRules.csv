@@ -144,3 +144,11 @@ RegimeLean,Polity.Assembly.Intelligence,1,王挑政体：选举议会制偏众�
 RegimeLean,Polity.Assembly.Fe,1,同上
 RegimeLean,Polity.Nobility.Si,1,王挑政体：世袭贵族制偏家族与传统（内倾实感 Si、内倾情感 Fi）
 RegimeLean,Polity.Nobility.Fi,1,同上
+Threshold,AggressionMin,0.5,进攻倾向（第一版落地 L8c8-3，用户加）：最低（1 = 一般；政体与教义的加减在 AI/AttackLeans.csv）
+Threshold,AggressionMax,1.5,进攻倾向：最高
+Threshold,AggressionTendencyScale,0.3,进攻倾向：王的性格那一项 = 这个数 ×（胆量 + 记仇 + 野心 − 理智 − 慈悲，各取倾向 − 50）÷ 250
+Threshold,AggressionWarReason,1.3,进攻倾向到这么多本身算宣战的一条理由（另三条：方针军事、王记仇、神谕要打击）
+Threshold,EnmityKingGrudge,0.5,敌意（L8c8-1）：两个王之间的仇算几成
+Threshold,EnmityOracleStrike,20,敌意：神谕要打击它加多少
+Threshold,RevokePolicyRatio,2,撤国策（L8c8）：没立的最好那条的分到立着的最差那条的几倍才撤
+Threshold,PressureCounterRatio,0.8,提反要求（L8c8）：被施压的一方实力比（我 ÷ 发起方）到这么多才提

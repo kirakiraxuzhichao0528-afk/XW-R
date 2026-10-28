@@ -457,6 +457,26 @@ namespace
 			XWEvents::Note(World, MoveTemp(E));
 			if (bLied) { Liars.AddUnique(M.Author); }
 		}
+		if (!World.IsPlayerControlled(Civ))   // 别国不收年账奏章（只阅的不递，L8c5）：巡查直接对这座城去年的年账，查出的贪污记进能追缴的数（L8c8-4）
+		{
+			const FCityRevenue* Ledger = XWRevenue::Find(World, City);
+			const float Graft = Ledger ? Ledger->LastGraft.Get(EYieldType::Gold) : 0.0f;
+			if (Ledger && Ledger->LastGrafter.IsSet() && Graft > 0.0f && XWRevenue::GetExposed(World, Ledger->LastGrafter) <= 0.0f)
+			{
+				XWRevenue::NoteExposed(World, Ledger->LastGrafter, Graft);
+				Grafters.AddUnique(Ledger->LastGrafter);
+				Liars.AddUnique(Ledger->LastGrafter);
+				FWorldEvent E;
+				E.Kind = EWorldEventKind::InspectFound;
+				E.Civ = Civ;
+				E.City = City;
+				E.Person = Ledger->LastGrafter;
+				E.Other = Inspector;
+				E.Count = INDEX_NONE;
+				E.Amount = 1.0f;
+				XWEvents::Note(World, MoveTemp(E));
+			}
+		}
 		Report.Said.Args.Add(NumArg(TEXT("Count"), (float)Report.Facts.Num()));
 		XWDocs::Write(World, MoveTemp(Report));
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);

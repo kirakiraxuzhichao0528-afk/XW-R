@@ -336,6 +336,10 @@ Diplomacy,OpinionTradeRouteMax,6,关系值现状：商路那一项最多加几
 Diplomacy,OpinionPerFriction,-0.5,关系值现状：我对它的信仰摩擦每 1 点
 Diplomacy,SameFrontIdentityPerYear,2,同一阵线：主信古神的人对犹格文明认同每年 +（L5c）
 Diplomacy,OpinionSameFront,20,关系值现状：同一阵线——我主信的神已是古神，对犹格文明 +（第一版落地 L5c）
+Diplomacy,OpinionBorderTiles,6,关系值现状：边境摩擦——两国的城相距不超过几格（格距）算一对（第一版落地 L8c8，用户定 2 甲；文明6「城建得离我太近」）
+Diplomacy,OpinionBorderPerPair,-4,关系值现状：边境摩擦每对加多少（占位，L9c 调）
+Diplomacy,OpinionBorderMax,-20,关系值现状：边境摩擦最多加到多少
+Diplomacy,OpinionRegimeClash,-5,关系值现状：政体不同——两国政体不在同一脉（禅让脉 / 长老脉；文明6「政体不同」，占位）
 Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
 Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）
 Diplomacy,OpinionHostileLine,-30,关系值档位：到这个数算敌视（只用于显示）

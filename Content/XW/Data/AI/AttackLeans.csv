@@ -1,0 +1,13 @@
+﻿# 进攻倾向（第一版落地 L8c8-3，2026-10-29 用户定的数）：加在 1 上；王的性格那一项在 AIRules.csv 的 AggressionTendencyScale。规则见 DevDocs/2-Systems/DRIVE/规则兜底.md
+# Kind：Polity 政体（Regimes.csv 的 Id）· Doctrine 国教现在的教义（Doctrines.csv 的 Id）。数是占位，L9c 调
+Kind,Id,Lean
+Polity,Polity.Feudal,0.2
+Polity,Polity.Nobility,0.2
+Polity,Polity.DivineRight,0.1
+Polity,Polity.Abdication,0
+Polity,Polity.Elders,-0.1
+Polity,Polity.Assembly,-0.2
+Doctrine,Metamorphosis,0.2
+Doctrine,Return,0.1
+Doctrine,Stargazing,0
+Doctrine,Watch,-0.1

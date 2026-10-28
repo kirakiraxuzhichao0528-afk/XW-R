@@ -453,8 +453,6 @@ namespace
 	{
 		const FPactParams& P = PP();
 		const int32 Turn = World.GetCurrentTurn();
-		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
 		for (FPressurePlay& Play : World.Pacts.Plays)
 		{
 			if (Play.Stage >= (uint8)EPressureStage::War) { continue; }
@@ -466,24 +464,7 @@ namespace
 				EndPlay(World, Play, TEXT("Complied"));
 				continue;
 			}
-			if (Play.Stage == (uint8)EPressureStage::Proposed && bAITarget && Play.CounterDemand >= (uint8)EPressureDemand::Num)   // 规则兜底的对象不照办就提反要求：要发起方的钱
-			{
-				Play.CounterDemand = (uint8)EPressureDemand::Gold;
-				Play.CounterAmount = FMath::Max(P.PressureCounterMinGold, FMath::RoundToFloat(XWHoldings::Get(World, FHolder::Treasury(Play.Initiator), EYieldType::Gold) * P.PressureCounterGoldShare));
-				Note(World, Play.Initiator, Play.Target, TEXT("Pressure.Counter"), (int32)Play.CounterAmount);
-			}
-			if (Play.Stage == (uint8)EPressureStage::Gathering && bAITarget)   // 规则兜底的对象每回合拉一国
-			{
-				FCivilizationHandle Best;
-				float BestGap = -BIG_NUMBER;
-				for (FCivilizationHandle X : Civs)
-				{
-					if (X == Play.Initiator || X == Play.Target || Play.InitiatorSide.Contains(X) || Play.TargetSide.Contains(X) || World.IsPlayerControlled(X)) { continue; }
-					const float Gap = XWDiplomacy::GetOpinion(World, X, Play.Target) - XWDiplomacy::GetOpinion(World, X, Play.Initiator);
-					if (Gap > BestGap) { Best = X; BestGap = Gap; }
-				}
-				if (Best.IsSet() && WillSide(World, Best, Play.Target, Play.Initiator)) { Play.TargetSide.Add(Best); }
-			}
+			// 规则兜底的对象提反要求、拉第三国：L8c8-4 起走敕令「提反要求」「拉第三国」（规则兜底的王下，`AICourt`），这里不再自动做
 			const int32 Len = Play.Stage == (uint8)EPressureStage::Proposed ? P.PressureProposeTurns : Play.Stage == (uint8)EPressureStage::Gathering ? P.PressureGatherTurns : P.PressureCountdownTurns;
 			if (Turn - Play.StageTurn < Len) { continue; }
 			if (Play.Stage < (uint8)EPressureStage::Countdown) { ++Play.Stage; Play.StageTurn = Turn; Note(World, Play.Initiator, Play.Target, TEXT("Pressure.Stage"), Play.Stage); continue; }

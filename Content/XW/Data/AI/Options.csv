@@ -101,3 +101,10 @@ King.Edict,MarriageAlliance,0,0.8,E.Friendly | K.Warm,Turn,No,Yes,敕令：联�
 King.Edict,ReleaseCaptive,0,0.5,K.Kind,Turn,No,Yes,敕令：放囚
 King.Edict,ExecuteCaptive,0,0.6,E.Hostile | K.Cruel,Turn,No,Yes,敕令：杀囚
 King.Edict,RansomCaptive,0,1,K.Warm,Turn,No,Yes,敕令：赎回被关的本国人
+King.Edict,RecruitCaptive,0,0.8,K.Ambitious,Turn,No,Yes,敕令：招降（L8c8）：关着的别国人里肯降的（对本国认同 ≥ 30 或对原国王忠诚 < 20）
+King.Edict,RevokePolicy,0,1,K.Rational,Turn,No,Yes,敕令：撤国策（L8c8）：槽满了、立着的最差那条不到没立的最好那条的一半
+King.Edict,Trade,0,0.8,K.Greedy | K.Social,Turn,No,Yes,敕令：交易（L8c8）：和有商路、关系值不为负的国拿多的资源换缺的
+King.Edict,PressureCounter,0,1,K.Bold,Turn,No,Yes,敕令：提反要求（L8c8，紧急档）：被施压、实力比 ≥ PressureCounterRatio
+King.Edict,PressureRecruit,0,1,K.Social,Turn,No,Yes,敕令：施压里拉第三国（L8c8，紧急档）
+King.Edict,AidAlly,0,1.5,K.Honest | E.Friendly,Turn,No,Yes,敕令：援助盟友（L8c8，紧急档）：盟友被宣战召集我们；守信、对盟友关系值不为负的去
+King.Edict,RefuseAlly,0,0.6,K.Timid,Turn,No,Yes,敕令：拒绝援助（L8c8，紧急档）：胆小的不去（不答到期也算背盟）
