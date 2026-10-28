@@ -1,59 +1,17 @@
 {
  "Name": "城主",
- "Note": "一座城这回合下什么令（城主空缺时王代下）。叶子是 C++ 里注册的规则步骤（Rules.cpp），数值在 AIRules.csv。AI g3c 从原来的 DecideGovernor 原样搬来，顺序不能随手改：长跑基线靠它。g5a 起大部分步骤包在决策点里（问大模型的地方），没有大模型的答案就跑下面的规则；城出手（交战，归 g6）不问；2026-10-07 起动荡下令也包进决策点「信仰动荡」",
+ "Note": "一座城这回合下什么令（城主空缺时王代下）。叶子是 C++ 里注册的规则步骤（Rules.cpp），数值在 AIRules.csv。AI g3c 从原来的 DecideGovernor 原样搬来，顺序不能随手改：长跑基线靠它。g5a 包在大部分步骤外面的决策点（问大模型的地方）第一版落地 L8b-9 删了：城主的事大模型不再问（用户定 3 甲）",
  "Root": {
   "Type": "All",
   "Name": "这座城这回合",
   "Children": [
-   {
-    "Type": "Decision",
-    "Decision": "Production",
-    "Children": [
-     {"Type": "Action", "Leaf": "Production"}
-    ]
-   },
-   {
-    "Type": "Decision",
-    "Decision": "Purchase",
-    "Children": [
-     {"Type": "Action", "Leaf": "Purchase"}
-    ]
-   },
-   {
-    "Type": "Decision",
-    "Decision": "Projects",
-    "Children": [
-     {"Type": "Action", "Leaf": "Projects"}
-    ]
-   },
-   {
-    "Type": "Decision",
-    "Decision": "BuyTile",
-    "Children": [
-     {"Type": "Action", "Leaf": "BuyTile"}
-    ]
-   },
-   {
-    "Type": "Decision",
-    "Decision": "Unrest",
-    "Children": [
-     {"Type": "Action", "Leaf": "UnrestOrders"}
-    ]
-   },
-   {
-    "Type": "Decision",
-    "Decision": "TradeRoute",
-    "Children": [
-     {"Type": "Action", "Leaf": "TradeRoute"}
-    ]
-   },
-   {
-    "Type": "Decision",
-    "Decision": "Craft",
-    "Children": [
-     {"Type": "Action", "Leaf": "Craft"}
-    ]
-   },
+   {"Type": "Action", "Leaf": "Production"},
+   {"Type": "Action", "Leaf": "Purchase"},
+   {"Type": "Action", "Leaf": "Projects"},
+   {"Type": "Action", "Leaf": "BuyTile"},
+   {"Type": "Action", "Leaf": "UnrestOrders"},
+   {"Type": "Action", "Leaf": "TradeRoute"},
+   {"Type": "Action", "Leaf": "Craft"},
    {"Type": "Action", "Leaf": "CityAttack"}
   ]
  }

@@ -62,25 +62,12 @@ struct FXWLLMConfig
 	int32 ElitesPerRequest = 4;
 	/** 一个文明一回合最多问几段剧情（玩家介入 A-3i；多出来的结算时替选第一项） */
 	int32 StoriesPerRequest = 2;
-	/** 一个请求里最多带几个城主：只算这回合真有题目的城，最久没问过的城先 */
-	int32 GovernorsPerRequest = 10;
-	/** 决策表「隔回合问」的那几项：同一座城隔几回合问一次 */
-	int32 GovernorInterval = 3;
-	/** 一个请求最多几个决策点（王那一段不拆）；超出的拆进同一文明的下一个请求（2026-10-07：大请求更容易被服务器回空） */
+	/** 一个请求最多几个决策点；超出的拆进同一文明的下一个请求（2026-10-07：大请求更容易被服务器回空） */
 	int32 QuestionsPerRequest = 5;
 	/** 一个文明一回合最多拆成几个请求 */
 	int32 RequestsPerCiv = 3;
 	/** 服务器回空（没调用工具、正文也取不到答案）时，预算里还够等就重问一次（2026-10-07） */
 	bool bRetryEmpty = true;
-	/** 外交定期：文明 i 在 (回合 + i) % 这个数 == 0 时问一次 */
-	int32 DiplomacyPeriod = 10;
-	/** 上回合以来牵涉本国的这些事 → 问王的外交（事件种类的中文名） */
-	TArray<FString> DiplomacyEvents;
-	/** 上回合以来这座城的这些事 → 问城主的排产（即使队列没空） */
-	TArray<FString> CityEvents;
-	/** 王的方针（g5d）定期问：文明 i 在 (回合 + i) % 这个数 == 「方针错开回合」时问 */
-	int32 DirectionPeriod = 20;
-	int32 DirectionOffset = 5;
 	/** 本地模型（L8b-1）：OpenAI 兼容口（Ollama 是 http://localhost:11434/v1）、模型名、同时几个、超时；地址空 = 没有本地模型 */
 	FString LocalEndpoint;
 	FString LocalModel;

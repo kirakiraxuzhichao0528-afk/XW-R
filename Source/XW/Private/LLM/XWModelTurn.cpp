@@ -73,10 +73,6 @@ namespace
 	}
 
 	/** 事件种类的中文名（大事按编年史种类） */
-	FString EventName(const FWorldEvent& E)
-	{
-		return E.Kind == EWorldEventKind::Chronicle ? FString(GetChronicleKindId((EChronicleKind)E.ChronicleKind)) : FString(GetWorldEventKindId(E.Kind));   // LLM.csv 里写英文 Id
-	}
 }
 
 void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleSkip&)> OnDone)
@@ -93,25 +89,12 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 	{
 		State->Skip.bModelStories = true;   // 这一轮新发生的剧情等大模型下回合选（A-3i）
 		const int32 Turn = World.GetCurrentTurn();
-		TArray<XWAITree::FDecisionInfo> KingDecisions, GovernorDecisions;
-		XWAITree::GetDecisions(EAITreeKind::King, KingDecisions);
-		XWAITree::GetDecisions(EAITreeKind::Governor, GovernorDecisions);
-		const float WearinessLine = XWAIRules::GetThreshold(TEXT("PeaceWarWeariness"));
-		auto Happened = [&World, Turn](const TArray<FString>& Kinds, TFunctionRef<bool(const FWorldEvent&)> About)
-		{
-			for (const FWorldEvent& E : World.RecentEvents) { if (E.Turn >= Turn - 1 && Kinds.Contains(EventName(E)) && About(E)) { return true; } }
-			return false;
-		};
-
 		// 每个文明这回合有选择的决策点 → 一个请求（还没发）
 		struct FPending
 		{
 			FCivilizationHandle Civ;
 			FString Name;
 			TSharedRef<FModelRequest> Request;
-			TArray<FCityHandle> Governors;
-			/** 这回合问不问方针（g5d 补：限量时优先排上，否则要再等一整轮） */
-			bool bDirection = false;
 			/** 这回合问不问战术（g6a：限量时最先排上） */
 			bool bBattle = false;
 			/** 同一文明拆出来的第几个请求（2026-10-07：限量时各文明的第一个先） */
@@ -126,34 +109,7 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
 			if (!CivData) { continue; }
 
-			// 王：有候选就问的照列（没候选出题时自然不问）；外交看大事或定期
-			const bool bDiplomacy = (Turn + I) % FMath::Max(1, Config.DiplomacyPeriod) == 0
-				|| (WearinessLine > 0.0f && XWDiplomacy::GetWarWeariness(World, Civ) >= WearinessLine)
-				|| Happened(Config.DiplomacyEvents, [Civ](const FWorldEvent& E) { return E.Civ == Civ || E.OtherCiv == Civ; });
-			// 方针（g5d）：自己的周期，和外交的定期错开
-			const int32 DirectionPeriod = FMath::Max(1, Config.DirectionPeriod);
-			const bool bDirection = (Turn + I) % DirectionPeriod == ((Config.DirectionOffset % DirectionPeriod) + DirectionPeriod) % DirectionPeriod;
-			const bool bPlayer = World.IsPlayerControlled(Civ);   // 玩家操控的犹格文明（A-2）：王、城主是玩家，不问；交战、精英照问
-			const TSet<FString> King;   // g5 的王、城主的决策节点不再问：由决策框架接替（第一版落地 L8b-2，用户定 3 甲；`FXWModelDesk`）
-
-			// 城主：排产在队列空了或城出事时问；打造、项目、开商路（隔回合问）同一座城隔几回合问一次（2026-10-07）。
-			// 最久没问过的城先；一个请求最多带几个城主，只算真有题目的（Build 里截）
-			TArray<FCityHandle> Cities;
-			World.GetCities().GetCitiesOf(Civ, Cities);
-			Algo::StableSortBy(Cities, [this](FCityHandle C) { const int32* T = LastAsked.Find(C); return T ? *T : MIN_int32; });
-			TArray<FModelGovernorAsk> Governors;
-			for (FCityHandle CityHandle : Cities)
-			{
-				const FCity* City = World.GetCities().Find(CityHandle);
-				if (!City || bPlayer) { continue; }
-				const bool bBusy = City->ProductionQueue.Num() == 0
-					|| Happened(Config.CityEvents, [CityHandle](const FWorldEvent& E) { return E.City == CityHandle; });
-				const int32* LastPeriodic = LastAskedPeriodic.Find(CityHandle);
-				const bool bPeriodic = !LastPeriodic || Turn - *LastPeriodic >= FMath::Max(1, Config.GovernorInterval);
-				FModelGovernorAsk Ask;
-				Ask.City = CityHandle;
-				if (Ask.Decisions.Num() > 0) { Governors.Add(MoveTemp(Ask)); }
-			}
+			const bool bPlayer = World.IsPlayerControlled(Civ);   // 玩家操控的犹格文明（A-2）：只问精英的交战；王与城主的事第一版落地 L8b-9 起由决策框架问（`FXWModelDesk`）
 			// 战场（g6a）：和上次问过的一模一样就沿用上次的意图，否则问
 			TArray<FModelBattleAsk> AllBattles, Battles;
 			XWModelPrompt::FindBattles(World, Civ, AllBattles);
@@ -214,34 +170,26 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 				for (const FStoryRecord* R : Awaiting) { if (Stories.Num() < Config.StoriesPerRequest) { Stories.Add(R->Id); } }
 			}
 
-			if (King.Num() == 0 && Governors.Num() == 0 && Battles.Num() == 0 && Elites.Num() == 0 && Stories.Num() == 0) { continue; }
-			// 一个请求最多几个决策点，剩下的拆进同一文明的下一个请求（2026-10-07）；城主一回合总共最多带几个
-			const bool bDirectionDue = KingDecisions.ContainsByPredicate([&King](const XWAITree::FDecisionInfo& D) { return D.When == TEXT("Periodic") && King.Contains(D.Name); });
-			TSet<FString> KingPart = King;
-			int32 GovernorsLeft = Config.GovernorsPerRequest;
+			if (Battles.Num() == 0 && Elites.Num() == 0 && Stories.Num() == 0) { continue; }
+			// 一个请求最多几个决策点，剩下的拆进同一文明的下一个请求（2026-10-07）
 			for (int32 Part = 0; Part < FMath::Max(1, Config.RequestsPerCiv); ++Part)
 			{
-				const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, KingPart, Governors, Battles, Elites,
-					FMath::Max(0, GovernorsLeft), FMath::Max(1, Config.QuestionsPerRequest), Stories));
+				const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, Battles, Elites,
+					FMath::Max(1, Config.QuestionsPerRequest), Stories));
 				if (Request->Questions.Num() == 0) { break; }   // 都没候选：这回合没得选
-				const TArray<FCityHandle> Asked = Request->GovernorsAsked;
-				Pending.Add({ Civ, CivData->Name, Request, Asked, Part == 0 && bDirectionDue, Request->Battles.Num() > 0, Part });
+				Pending.Add({ Civ, CivData->Name, Request, Request->Battles.Num() > 0, Part });
 				// 这个请求带上了的，下一个请求不再带
-				GovernorsLeft -= Asked.Num();
-				Governors.RemoveAll([&Asked](const FModelGovernorAsk& G) { return Asked.Contains(G.City); });
 				Battles.RemoveAll([&Request](const FModelBattleAsk& B) { for (const TPair<FString, FModelBattleAsk>& X : Request->Battles) { if (X.Value.Zone == B.Zone) { return true; } } return false; });
 				Elites.RemoveAll([&Request](FPersonHandle E) { for (const TPair<FString, FPersonHandle>& X : Request->Elites) { if (X.Value == E) { return true; } } return false; });
 				Stories.RemoveAll([&Request](const FString& Id) { for (const TPair<FString, FString>& X : Request->Stories) { if (X.Value == Id) { return true; } } return false; });
-				KingPart.Reset();   // 王只在第一个请求里
-				if ((Governors.Num() == 0 || GovernorsLeft <= 0) && Battles.Num() == 0 && Elites.Num() == 0 && Stories.Num() == 0) { break; }
+				if (Battles.Num() == 0 && Elites.Num() == 0 && Stories.Num() == 0) { break; }
 			}
 		}
 
-		// 每回合限量：有交战要问的先（g6a），再带方针的（g5d 补；同一回合最多一个文明轮到方针），再按最久没问过的文明先，其余这回合走规则
+		// 每回合限量：有交战要问的先（g6a），再按最久没问过的文明先，其余这回合走规则
 		Algo::StableSort(Pending, [this](const FPending& A, const FPending& Bb)
 		{
 			if (A.bBattle != Bb.bBattle) { return A.bBattle; }
-			if (A.bDirection != Bb.bDirection) { return A.bDirection; }
 			if (A.Part != Bb.Part) { return A.Part < Bb.Part; }   // 各文明的第一个请求先（2026-10-07）
 			const int32* TA = LastAskedCiv.Find(A.Civ);
 			const int32* TB = LastAskedCiv.Find(Bb.Civ);
@@ -265,11 +213,6 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 			const FCivilizationHandle Civ = P.Civ;
 			const TSharedRef<FModelRequest> Request = P.Request;
 			LastAskedCiv.Add(Civ, Turn);
-			for (FCityHandle C : P.Governors)
-			{
-				LastAsked.Add(C, Turn);
-				LastAskedPeriodic.Add(C, Turn);   // 隔回合问的那几项：从这回合起再隔几回合（带上了就算问过，没候选的那项也一样）
-			}
 			for (const TPair<FString, FModelBattleAsk>& B : Request->Battles) { State->AskedBattles.Add(B.Key, TPair<FCivilizationHandle, FModelBattleAsk>(Civ, B.Value)); }
 			for (const TPair<FString, FPersonHandle>& E : Request->Elites) { State->AskedElites.Add(E.Key, E.Value); EliteMemory.FindOrAdd(E.Value).LastAsked = Turn; }
 			++State->Outstanding;
@@ -345,17 +288,17 @@ void FXWModelTurn::Begin(FXWWorld& World, bool bAsk, TFunction<void(const FRuleS
 					M.Choices = A.Choices;
 					M.Reason = A.Reason;
 					M.Monologue = A.Monologue;
-					if (!A.Action.IsEmpty()) { M.Commands.Add((A.Who.StartsWith(TEXT("剧情·")) ? TEXT("剧情：") : TEXT("精英：")) + A.Action); }   // 精英要做的事（g6b）、剧情的路线（A-3i）
+					if (!A.Action.IsEmpty()) { M.Commands.Add((A.bStory ? TEXT("Story: ") : TEXT("Elite: ")) + A.Action); }      // 精英要做的事（g6b）、剧情的路线（A-3i）
 					if (!A.Tactic.IsNone())   // 战术（g6a）不是令，写成一句给人看
 					{
 						const XWAITactics::FTacticDef* Tactic = XWAITactics::FindTactic(A.Tactic);
 						const FPerson* Focus = A.Focus.IsSet() ? W.GetEntities().FindPerson(A.Focus) : nullptr;
-						M.Commands.Add(FString::Printf(TEXT("战术「%s」%s"), Tactic ? *Tactic->Name : *A.Tactic.ToString(), Focus ? *(TEXT("，集火") + Focus->Name) : TEXT("")));
+						M.Commands.Add(FString::Printf(TEXT("Tactic %s%s"), Tactic ? *Tactic->Name : *A.Tactic.ToString(), Focus ? *(TEXT(", focus ") + Focus->Name) : TEXT("")));
 					}
 					for (const FXWCommand& C : A.Commands)
 					{
 						const FCommandResult Check = XWCommand::Check(W, C);
-						M.Commands.Add(XWObserve::DescribeCommand(W, C) + (Check.bOk ? FString() : FString::Printf(TEXT("（检查：下不了 %s）"), *Check.Code)));
+						M.Commands.Add(XWObserve::DescribeCommand(W, C) + (Check.bOk ? FString() : FString::Printf(TEXT(" (check: cannot issue %s)"), *Check.Code)));
 					}
 					TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 					O->SetStringField(TEXT("who"), A.Who);

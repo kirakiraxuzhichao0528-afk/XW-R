@@ -84,6 +84,7 @@ namespace XWDialogue
 	XWCORE_API void SetTendencyReader(FTendencyReader Reader);
 
 	XWCORE_API const FDialogue* Find(const FXWWorld& World, int32 Id);
+	// 保留：L9a 召见对话框用（打开时找主角开着的那一场）
 	/** 主角现在开着的对话（最新的一场）；没有返回空 */
 	XWCORE_API const FDialogue* FindOpenOf(const FXWWorld& World, FPersonHandle Host);
 	/** 规则算的那一档（0 坏 · 1 中 · 2 好）：他对王的恩 − 恨 + 意图看的倾向 */

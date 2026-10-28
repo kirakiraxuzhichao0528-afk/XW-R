@@ -1593,6 +1593,15 @@ namespace
 {
 	FString HandleText(int32 Index, int32 Generation) { return FString::Printf(TEXT("%d.%d"), Index, Generation); }
 
+	/** 「名字（Id）」（文字表 `Prompt.Obs.Paren`，L8b-9） */
+	FString ObsParen(const FString& Name, const FString& Id)
+	{
+		return XWText::StrF(TEXT("Prompt.Obs.Paren"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(Name) }, { TEXT("Id"), FText::FromString(Id) } });
+	}
+
+	/** 「名字（Id）× 数量」 */
+	FString ObsParenCount(const FString& Name, const FString& Id, float Count) { return ObsParen(Name, Id) + FString::Printf(TEXT("\xD7 %.0f"), Count); }
+
 	TSharedRef<FJsonValue> TileValue(const FXWWorld& World, int32 Tile)
 	{
 		const FHexOffset O = World.GetGrid().ToOffset(Tile);
@@ -1665,7 +1674,7 @@ namespace
 	FString IdText(const FXWWorld& World, const FXWCommand& C, FName Id)
 	{
 		const FString Name = IdDisplayName(World, C, Id);
-		return Name.IsEmpty() ? Id.ToString() : FString::Printf(TEXT("%s（%s）"), *Name, *Id.ToString());
+		return Name.IsEmpty() ? Id.ToString() : ObsParen(*Name, *Id.ToString());
 	}
 
 	/** 献上（第一版落地 L5b）：献谁 / 献什么，当场完成，理性全额归神 */
@@ -1677,7 +1686,7 @@ namespace
 			const FItemDef* ItemDef = XWItems::FindDef(Item->DefId);
 			VictimText = ItemDef ? ItemDef->DisplayName : Item->DefId.ToString();
 		}
-		return FString::Printf(TEXT("献上 %s（当场完成，理性归神）"), *VictimText);
+		return XWText::StrF(TEXT("Prompt.Obs.Sacrifice"), FFormatNamedArguments{ { TEXT("Victim"), FText::FromString(VictimText) } });
 	}
 
 	FString Describe(const FXWWorld& World, const FXWCommand& C)
@@ -1694,9 +1703,9 @@ namespace
 		if (C.Item.IsSet()) { S += TEXT(" ") + ItemName(World, C.Item); }
 		if (!C.Id.IsNone()) { S += TEXT(" ") + IdText(World, C, C.Id); }
 		for (FName Extra : C.Ids) { if (!Extra.IsNone()) { S += TEXT(" ") + IdText(World, C, Extra); } }   // 打造：装备、奇珍
-		if (C.Slot != INDEX_NONE) { S += FString::Printf(TEXT(" 槽 %d"), C.Slot + 1); }
+		if (C.Slot != INDEX_NONE) { S += XWText::StrF(TEXT("Prompt.Obs.Slot"), FFormatNamedArguments{ { TEXT("N"), XWText::Int(C.Slot + 1) } }); }
 		if (C.TargetCity.IsSet()) { S += TEXT(" → ") + CityName(World, C.TargetCity); }   // 开商路、传教等：去哪座城
-		if (C.TargetCiv.IsSet()) { S += TEXT(" 对 ") + CivName(World, C.TargetCiv); }   // 外交：对哪国
+		if (C.TargetCiv.IsSet()) { S += XWText::StrF(TEXT("Prompt.Obs.ToCiv"), FFormatNamedArguments{ { TEXT("Civ"), FText::FromString(CivName(World, C.TargetCiv)) } }); }   // 外交：对哪国
 		return S;
 	}
 
@@ -1710,7 +1719,7 @@ namespace
 		{
 			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 			O->SetField(TEXT("tile"), TileValue(World, T.Tile));
-			O->SetStringField(TEXT("seen"), T.bVisible ? TEXT("正看着") : TEXT("记忆中"));
+			O->SetStringField(TEXT("seen"), XWText::Str(T.bVisible ? TEXT("Prompt.Obs.Visible") : TEXT("Prompt.Obs.Remembered")));
 			O->SetStringField(TEXT("terrain"), GetTerrainName(T.Seen.Terrain));
 			if (!T.Seen.IsWater())
 			{
@@ -1748,7 +1757,7 @@ namespace
 			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 			O->SetStringField(TEXT("name"), Seen.Name);
 			O->SetStringField(TEXT("handle"), HandleText(Seen.Handle.Index, Seen.Handle.Generation));
-			O->SetStringField(TEXT("civilization"), Seen.bMonster ? FString(TEXT("怪物")) : CivName(World, Seen.Civilization));
+			O->SetStringField(TEXT("civilization"), Seen.bMonster ? XWText::Str(TEXT("Prompt.Obs.Monster")) : CivName(World, Seen.Civilization));
 			O->SetField(TEXT("tile"), TileValue(World, Seen.Tile));
 			if (From != INDEX_NONE) { O->SetNumberField(TEXT("distance"), World.GetGrid().GetDistance(From, Seen.Tile)); }
 			O->SetBoolField(TEXT("hostile"), Seen.bHostile);
@@ -1829,7 +1838,7 @@ namespace
 		return A;
 	}
 
-	FString NameAndId(const FString& Name, FName Id) { return FString::Printf(TEXT("%s（%s）"), *Name, *Id.ToString()); }
+	FString NameAndId(const FString& Name, FName Id) { return ObsParen(Name, Id.ToString()); }
 
 	/** 最近发生的事：结构化参数原样给，种类写中文名 */
 	TArray<TSharedPtr<FJsonValue>> EventsJson(const FXWWorld& World, const TArray<FWorldEvent>& Events)
@@ -1927,10 +1936,10 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 		for (FCityHandle C : Obs.Promote.Cities) { A.Add(MakeShared<FJsonValueString>(CityName(World, C))); }
 		O->SetArrayField(TEXT("cities"), A);
 		A.Reset();
-		for (FName S : Obs.Promote.GodSkills) { A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）"), *SkillName(S), *S.ToString()))); }
+		for (FName S : Obs.Promote.GodSkills) { A.Add(MakeShared<FJsonValueString>(ObsParen(*SkillName(S), *S.ToString()))); }
 		O->SetArrayField(TEXT("godSkills"), A);
 		A.Reset();
-		for (FItemHandle H : Obs.Promote.Appeasements) { A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）"), *ItemName(World, H), *HandleText(H.Index, H.Generation)))); }
+		for (FItemHandle H : Obs.Promote.Appeasements) { A.Add(MakeShared<FJsonValueString>(ObsParen(*ItemName(World, H), *HandleText(H.Index, H.Generation)))); }
 		O->SetArrayField(TEXT("appeasements"), A);
 		O->SetNumberField(TEXT("appeasementCount"), Obs.Promote.AppeasementCount);
 		Root->SetObjectField(TEXT("promote"), O);
@@ -1943,7 +1952,7 @@ FString ToJson(const FXWWorld& World, const FPersonObservation& Obs, bool bPrett
 			TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 			O->SetNumberField(TEXT("slot"), Parts.Slot);
 			TArray<TSharedPtr<FJsonValue>> A;
-			for (FName S : Parts.Skills) { A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）"), *SkillName(S), *S.ToString()))); }
+			for (FName S : Parts.Skills) { A.Add(MakeShared<FJsonValueString>(ObsParen(*SkillName(S), *S.ToString()))); }
 			O->SetArrayField(TEXT("skills"), A);
 			Slots.Add(MakeShared<FJsonValueObject>(O));
 		}
@@ -2061,7 +2070,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		Me->SetObjectField(TEXT("unrest"), O);
 	}
 	TArray<TSharedPtr<FJsonValue>> Vault;
-	for (FItemHandle H : Obs.Vault) { Vault.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）"), *XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
+	for (FItemHandle H : Obs.Vault) { Vault.Add(MakeShared<FJsonValueString>(ObsParen(*XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
 	Me->SetArrayField(TEXT("vault"), Vault);
 	Root->SetObjectField(TEXT("city"), Me);
 
@@ -2140,7 +2149,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		}
 		O->SetArrayField(TEXT("equipment"), A);
 		A.Reset();
-		for (FItemHandle H : Parts.Appeasements) { A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）"), *XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
+		for (FItemHandle H : Parts.Appeasements) { A.Add(MakeShared<FJsonValueString>(ObsParen(*XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
 		O->SetArrayField(TEXT("appeasements"), A);
 		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
 		for (const TPair<const TCHAR*, const TArray<FName>*>& Side : { TPair<const TCHAR*, const TArray<FName>*>(TEXT("luxuries"), &Parts.Luxuries), TPair<const TCHAR*, const TArray<FName>*>(TEXT("strategics"), &Parts.Strategics) })
@@ -2149,7 +2158,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 			for (FName Id : *Side.Value)
 			{
 				const FResourceDefinition* Def = XWResources::Find(Id);
-				A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）× %.0f"), Def ? *Def->DisplayName : *Id.ToString(), *Id.ToString(), Civ ? Civ->GetStockpile(Id) : 0.0f)));
+				A.Add(MakeShared<FJsonValueString>(ObsParenCount(Def ? *Def->DisplayName : *Id.ToString(), *Id.ToString(), Civ ? Civ->GetStockpile(Id) : 0.0f)));
 			}
 			O->SetArrayField(Side.Key, A);
 		}
@@ -2207,14 +2216,14 @@ namespace
 		for (const TPair<FName, float>& S : Stock)
 		{
 			const FResourceDefinition* Def = XWResources::Find(S.Key);
-			A.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s（%s）× %.0f"), Def ? *Def->DisplayName : *S.Key.ToString(), *S.Key.ToString(), S.Value)));
+			A.Add(MakeShared<FJsonValueString>(ObsParenCount(Def ? *Def->DisplayName : *S.Key.ToString(), *S.Key.ToString(), S.Value)));
 		}
 		return A;
 	}
 
 	FString ItemText(const FXWWorld& World, FItemHandle H)
 	{
-		return FString::Printf(TEXT("%s（%s）"), *XWItems::Describe(World, H), *HandleText(H.Index, H.Generation));
+		return ObsParen(*XWItems::Describe(World, H), *HandleText(H.Index, H.Generation));
 	}
 
 	TSharedRef<FJsonObject> DealItemJson(const FXWWorld& World, const FDealItem& D)
@@ -2224,7 +2233,7 @@ namespace
 		O->SetStringField(TEXT("kind"), GetDealItemKindId(Kind));
 		if (Kind == EDealItemKind::Gold || Kind == EDealItemKind::GoldPerTurn || Kind == EDealItemKind::Resource)
 		{
-			if (D.Amount < 0.0f) { O->SetStringField(TEXT("amount"), TEXT("不知道")); }
+			if (D.Amount < 0.0f) { O->SetStringField(TEXT("amount"), XWText::Str(TEXT("Prompt.Obs.Unknown"))); }
 			else { O->SetNumberField(TEXT("amount"), D.Amount); }
 		}
 		if (!D.Id.IsNone())
@@ -2320,12 +2329,13 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 			Names.Add(Def ? NameAndId(Def->Name, Id) : Id.ToString());
 		}
 		Me->SetStringField(TEXT("directions"), Names.Num() > 0
-			? FString::Printf(TEXT("%s（第 %d 回合定）"), *FString::Join(Names, TEXT("、")), Obs.DirectionTurn) : FString(TEXT("还没定")));
+			? XWText::StrF(TEXT("Prompt.Obs.Directions"), FFormatNamedArguments{ { TEXT("Names"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Prompt.Desk.ListSep")))) }, { TEXT("Turn"), XWText::Int(Obs.DirectionTurn) } })
+			: XWText::Str(TEXT("Prompt.Obs.NoDirection")));
 	}
 	TArray<TSharedPtr<FJsonValue>> Blueprints;
 	for (const FSkillBlueprint& B : Obs.Blueprints)
 	{
-		Blueprints.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s%s"), *NameAndId(SkillName(B.Skill), B.Skill), B.bUnlocked ? TEXT("（已解开）") : TEXT(""))));
+		Blueprints.Add(MakeShared<FJsonValueString>(FString::Printf(TEXT("%s%s"), *NameAndId(SkillName(B.Skill), B.Skill), B.bUnlocked ? *XWText::Str(TEXT("Prompt.Obs.Unlocked")) : TEXT(""))));
 	}
 	Me->SetArrayField(TEXT("blueprints"), Blueprints);
 	Me->SetArrayField(TEXT("stockpile"), StockJson(Obs.Stockpile));
@@ -2427,13 +2437,13 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	for (const FDealAgreement& A : Obs.AgreementsGiven)
 	{
 		TSharedRef<FJsonObject> O = AgreementJson(World, A.Receiver, A);
-		O->SetStringField(TEXT("direction"), TEXT("我给出"));
+		O->SetStringField(TEXT("direction"), XWText::Str(TEXT("Prompt.Obs.Given")));
 		Agreements.Add(MakeShared<FJsonValueObject>(O));
 	}
 	for (const TPair<FCivilizationHandle, FDealAgreement>& P : Obs.AgreementsReceived)
 	{
 		TSharedRef<FJsonObject> O = AgreementJson(World, P.Key, P.Value);
-		O->SetStringField(TEXT("direction"), TEXT("给我的"));
+		O->SetStringField(TEXT("direction"), XWText::Str(TEXT("Prompt.Obs.Received")));
 		Agreements.Add(MakeShared<FJsonValueObject>(O));
 	}
 	Root->SetArrayField(TEXT("agreements"), Agreements);
@@ -2476,11 +2486,6 @@ FString DescribeDealItem(const FXWWorld& World, const FDealItem& Item)
 		if (O->TryGetStringField(Key, Text)) { Out += TEXT(" ") + Text; }
 	}
 	return Out;
-}
-
-FString DescribeItem(const FXWWorld& World, FItemHandle Item)
-{
-	return ItemText(World, Item);
 }
 
 } // namespace XWObserve

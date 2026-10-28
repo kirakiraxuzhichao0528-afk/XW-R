@@ -73,7 +73,7 @@
 | [YOG.Religion](../2-Systems/GODS/宗教体制.md) | GODS | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [YOG.YogStart](../2-Systems/GODS/犹格开局.md) | GODS | 在跑 | 保留 | [UI.AdamChildPicker](UI/亚当之子选人卡.md)、[UI.CapitalPicker](UI/选首都.md) | — |  |
 | [DRIVE.Commands](../2-Systems/DRIVE/指令层.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
-| [DRIVE.LLM](../2-Systems/DRIVE/大模型.md) | DRIVE | 在跑 | 重做 | [UI.Settings](UI/设置.md) | — |  |
+| [DRIVE.LLM](../2-Systems/DRIVE/大模型.md) | DRIVE | 在跑 | 保留 | [UI.Settings](UI/设置.md) | — |  |
 | [DRIVE.Observation](../2-Systems/DRIVE/观察层.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
 | [DRIVE.PlayerInput](../2-Systems/DRIVE/玩家输入与开发命令.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.Replay](../2-Systems/DRIVE/重放.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |

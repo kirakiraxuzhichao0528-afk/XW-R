@@ -9,7 +9,6 @@ Enum.EAITreeKind.Person,一般の人
 Enum.EAITreeNodeType.Action,行動
 Enum.EAITreeNodeType.All,すべて実行
 Enum.EAITreeNodeType.Condition,条件
-Enum.EAITreeNodeType.Decision,決定
 Enum.EAITreeNodeType.Utility,効用選択
 Enum.EAITreeNodeType.Selector,選択
 Enum.EAITreeNodeType.Sequence,順次

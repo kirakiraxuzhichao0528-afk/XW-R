@@ -421,6 +421,4 @@ namespace XWObserve
 	/** 一样可交易的东西写成一句中文（种类、数量、名字） */
 	XWCORE_API FString DescribeDealItem(const FXWWorld& World, const FDealItem& Item);
 
-	/** 一件物品（安抚物、装备……）写成一句中文 */
-	XWCORE_API FString DescribeItem(const FXWWorld& World, FItemHandle Item);
 }

@@ -56,7 +56,6 @@ const TCHAR* GetAITreeNodeTypeName(EAITreeNodeType Type)
 	case EAITreeNodeType::All:       return XWText::Ptr(TEXT("Enum.EAITreeNodeType.All"));
 	case EAITreeNodeType::Action:    return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Action"));
 	case EAITreeNodeType::Condition: return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Condition"));
-	case EAITreeNodeType::Decision:  return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Decision"));
 	case EAITreeNodeType::Utility:   return XWText::Ptr(TEXT("Enum.EAITreeNodeType.Utility"));
 	default: return TEXT("?");
 	}
@@ -72,7 +71,6 @@ const TCHAR* GetAITreeNodeTypeId(EAITreeNodeType Value)
 	case EAITreeNodeType::All: return TEXT("All");
 	case EAITreeNodeType::Action: return TEXT("Action");
 	case EAITreeNodeType::Condition: return TEXT("Condition");
-	case EAITreeNodeType::Decision: return TEXT("Decision");
 	case EAITreeNodeType::Utility: return TEXT("Utility");
 	default: return TEXT("?");
 	}
@@ -94,13 +92,6 @@ namespace
 	TMap<FString, FLeaf>& Leaves(EAITreeKind Kind)
 	{
 		static TMap<FString, FLeaf> All[(int32)EAITreeKind::Num];
-		return All[(int32)Kind];
-	}
-
-	/** 种类 → 决策点答案处理（g5） */
-	FAITreeDecisionFn& DecisionHandler(EAITreeKind Kind)
-	{
-		static FAITreeDecisionFn All[(int32)EAITreeKind::Num];
 		return All[(int32)Kind];
 	}
 
@@ -198,8 +189,6 @@ namespace
 	{
 		EAITreeKind Kind = EAITreeKind::Person;
 		FString Name;
-		/** 这棵树里已经出现过的决策点（读的时候查重） */
-		TSet<FString> UsedDecisions;
 		TArray<FNode> Nodes;
 		bool bLoaded = false;
 		bool bValid = false;
@@ -235,7 +224,7 @@ namespace
 		Json->TryGetStringField(TEXT("Type"), TypeName);
 		if (!XWData::FindEnumByName(TypeName, &GetAITreeNodeTypeId, Node.Type))
 		{
-			Sink.Add(Path, FString::Printf(TEXT("%s %s unknown node type \"%s\" (Selector / Sequence / All / Action / Condition / Decision / Utility)"), *File, *Path, *TypeName));
+			Sink.Add(Path, FString::Printf(TEXT("%s %s unknown node type \"%s\" (Selector / Sequence / All / Action / Condition / Utility)"), *File, *Path, *TypeName));
 			return INDEX_NONE;
 		}
 		Json->TryGetStringField(TEXT("Name"), Node.Name);
@@ -283,37 +272,7 @@ namespace
 			if (bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s utility node \"%s\" cannot have children"), *File, *Path, *Decision)); }
 			return Index;
 		}
-		if (Node.Type == EAITreeNodeType::Decision)
-		{
-			FString Decision;
-			Json->TryGetStringField(TEXT("Decision"), Decision);
-			Out.Nodes[Index].DecisionName = Decision;
-			if (Decision.IsEmpty()) { Sink.Add(Path, FString::Printf(TEXT("%s %s missing Decision (decision point Id)"), *File, *Path)); }
-			else if (!Decisions(Kind).ContainsByPredicate([&Decision](const FDecisionInfo& D) { return D.Name == Decision; }))
-			{
-				FString Elsewhere;
-				for (int32 K = 0; K < (int32)EAITreeKind::Num; ++K)
-				{
-					if (K != (int32)Kind && Decisions((EAITreeKind)K).ContainsByPredicate([&Decision](const FDecisionInfo& D) { return D.Name == Decision; }))
-					{
-						Elsewhere = FString::Printf(TEXT(" (it is a decision point of the %s tree)"), GetAITreeKindId((EAITreeKind)K));
-					}
-				}
-				Sink.Add(Path, FString::Printf(TEXT("%s %s tree \"%s\" has no decision point \"%s\"%s (decision points are registered in %s)"), *File, *Path, GetAITreeKindName(Kind), *Decision, *Elsewhere, DecisionFile));
-			}
-			else if (Out.UsedDecisions.Contains(Decision))
-			{
-				Sink.Add(Path, FString::Printf(TEXT("%s %s decision point \"%s\" appears more than once in this tree"), *File, *Path, *Decision));
-			}
-			Out.UsedDecisions.Add(Decision);
-			const int32 ChildCount = bHasChildren ? Children->Num() : 0;
-			if (ChildCount != 1)
-			{
-				Sink.Add(Path, FString::Printf(TEXT("%s %s decision point \"%s\" needs exactly one child (the default answer), has %d"), *File, *Path, *Decision, ChildCount));
-			}
-			if (!bHasChildren) { return Index; }
-		}
-		else if (!bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s \"%s\" has no children"), *File, *Path, *TypeName)); return Index; }
+		if (!bHasChildren) { Sink.Add(Path, FString::Printf(TEXT("%s %s \"%s\" has no children"), *File, *Path, *TypeName)); return Index; }
 		for (int32 C = 0; C < Children->Num(); ++C)
 		{
 			const TSharedPtr<FJsonObject>* Child = nullptr;
@@ -389,13 +348,6 @@ namespace
 		case EAITreeNodeType::Action:
 		case EAITreeNodeType::Condition:
 			return Node.Fn ? Node.Fn(Context) : false;
-		case EAITreeNodeType::Decision:
-		{
-			// 有大模型的答案：照答案下令，算做成；没有：跑下面那一个子节点（规则的默认答案）
-			const FAITreeDecisionFn& Handler = DecisionHandler(T.Kind);
-			if (Handler && Handler(Context, Node.DecisionName)) { return true; }
-			return Node.Children.Num() > 0 ? RunNode(T, Node.Children[0], Context) : false;
-		}
 		case EAITreeNodeType::Utility:
 		{
 			const FAITreeDecisionFn& Handler = UtilityHandler(T.Kind);
@@ -427,12 +379,6 @@ namespace
 	}
 }
 
-void RegisterDecisionHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
-{
-	check(!DecisionHandler(Kind));
-	DecisionHandler(Kind) = MoveTemp(Fn);
-}
-
 void RegisterUtilityHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
 {
 	check(!UtilityHandler(Kind));
@@ -441,7 +387,7 @@ void RegisterUtilityHandler(EAITreeKind Kind, FAITreeDecisionFn Fn)
 
 const TArray<FString>& GetDecisionWhenValues()
 {
-	static const TArray<FString> Values = { TEXT("Never"), TEXT("HasCandidates"), TEXT("DiplomacyEventOrPeriodic"), TEXT("QueueEmptyOrCityEvent"), TEXT("Periodic"), TEXT("BattleChanged"), TEXT("Idle"), TEXT("EveryFewTurns"), TEXT("HasStory") };
+	static const TArray<FString> Values = { TEXT("BattleChanged"), TEXT("Idle"), TEXT("HasStory") };   // 王与城主那几种（Never / HasCandidates / 定期……）L8b-9 随决策点删了
 	return Values;
 }
 

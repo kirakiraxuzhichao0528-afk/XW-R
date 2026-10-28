@@ -4,9 +4,8 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（5）
+## 重做（4）
 
-- [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.Observation](DRIVE/观察层.md) 观察层 · 在跑 · 等 第一版落地 L8b
 - [DRIVE.PlayerEvents](COURT/玩家事件.md) 玩家事件 · 部分 · 等 第一版落地 L8b
 - [LAND.Districts](ECON/区域与建筑.md) 区域与建筑 · 在跑 · 等 未排期
@@ -20,7 +19,7 @@
 
 （无）
 
-## 保留（84）
+## 保留（85）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -64,6 +63,7 @@
 - [COURT.Dialogue](COURT/对话.md) 对话 · 部分
 - [COURT.Edicts](COURT/敕令.md) 敕令 · 部分
 - [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑
+- [DRIVE.LLM](DRIVE/大模型.md) 大模型 · 在跑
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
 - [DRIVE.Replay](DRIVE/重放.md) 重放 · 在跑
 - [DRIVE.RuleAI](DRIVE/规则兜底.md) 规则兜底 · 在跑

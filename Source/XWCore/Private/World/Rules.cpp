@@ -689,20 +689,6 @@ namespace
 {
 	// ---- 王那棵树的叶子（AI g3d：原来 DecideKing 依次调的 3 段，顺序由 Content/XW/Data/AI/King.json 定） ----
 
-	/** 决策点有大模型的答案就照答案下令（来源「大模型」，理由没写的补上答案的理由），返回 true；没有返回 false（g5a） */
-	bool ApplyModelAnswer(const FRuleSkip* Skip, const FString& Key, TArray<FXWCommand>& Out)
-	{
-		const FModelAnswer* Answer = Skip ? Skip->Answers.Find(Key) : nullptr;
-		if (!Answer) { return false; }
-		for (FXWCommand Command : Answer->Commands)
-		{
-			Command.Source = ECommandSource::Model;
-			if (Command.Reason.IsEmpty()) { Command.Reason = Answer->Reason; }
-			Out.Add(MoveTemp(Command));
-		}
-		return true;
-	}
-
 	/** 王树的上下文：一个文明这回合 */
 	struct FKingTreeContext
 	{
@@ -780,20 +766,6 @@ namespace
 		}
 	};
 	FKingLeaves GKingLeaves;
-
-	/** 王树的决策点：按「王 + 文明 + 决策点」找大模型的答案（g5a） */
-	struct FKingDecisions
-	{
-		FKingDecisions()
-		{
-			XWAITree::RegisterDecisionHandler(EAITreeKind::King, [](void* C, const FString& Decision)
-			{
-				const FKingTreeContext& X = *static_cast<FKingTreeContext*>(C);
-				return ApplyModelAnswer(X.Skip, XWRules::ModelAnswerKey(EAITreeKind::King, X.Obs.Civ, Decision), X.Out);
-			});
-		}
-	};
-	FKingDecisions GKingDecisions;
 
 	/** 王树的效用选择节点（第一版落地 L8c4）：方针、研究按游戏设计总纲重做，在 `XWAIDecisions` */
 	struct FKingUtility
@@ -1092,19 +1064,6 @@ namespace
 	};
 	FGovernorLeaves GGovernorLeaves;
 
-	/** 城主树的决策点：按「城主 + 城 + 决策点」找大模型的答案（g5a） */
-	struct FGovernorDecisions
-	{
-		FGovernorDecisions()
-		{
-			XWAITree::RegisterDecisionHandler(EAITreeKind::Governor, [](void* C, const FString& Decision)
-			{
-				FGovernorTreeContext& X = *static_cast<FGovernorTreeContext*>(C);
-				return ApplyModelAnswer(X.Skip, XWRules::ModelAnswerKey(EAITreeKind::Governor, X.Obs.City, Decision), X.Out);
-			});
-		}
-	};
-	FGovernorDecisions GGovernorDecisions;
 }
 
 void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomStream& Rand, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip)

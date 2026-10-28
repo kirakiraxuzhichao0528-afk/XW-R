@@ -19,9 +19,8 @@ class FXWWorld;
  * | 项 | 定案 |
  * | --- | --- |
  * | 系统提示 | `AI/Prompt_System.md` 模板：世界观（`AI/Prompt_World.md`）、主神和呓语（`AI/Gods.csv`）、回答规矩 |
- * | 用户消息 | Markdown：本国局面摘要 → 每个要问的人（人设 + 城主的本城局面 + 每个决策点的候选编号） |
- * | 候选 | 决策表（`AI/Decisions.csv`）的动词从局面的候选行动里筛；排区域、排构筑神迹按格子拆（每种挑相邻加成高的几格）；打造拆成装备 / 安抚物 / 奇珍三种部件；提交易按对象国拆成「给 / 要」部件（用户 2026-10-06 定：格子、配料、交易物都让大模型选） |
- * | 问哪些 | 调度（`XW` 的 `FXWModelTurn`）按决策表的「什么时候问」挑好王和各城主这回合问哪些决策点；没候选的不问（研究只列空着的那棵树） |
+ * | 用户消息 | Markdown：本国局面摘要 → 每个要问的人（人设 + 每个决策点的候选编号） |
+ * | 问哪些 | 调度（`XW` 的 `FXWModelTurn`）：交战战术（g6a）、闲下来的精英（g6b）、等大模型选的剧情（A-3i）。王与城主的决策点第一版落地 L8b-9 删了，王的事改由决策框架问（`XWModelDesk`，用户定 3 甲） |
  * | 回答 | 只有一个工具 `issue_orders`：每个人一条「谁、心理活动、各决策点（编号、理由）」（g5c 补：心理活动按人写一段）；编号对不上的丢掉并记下 |
  * | 人设 | 名字、性别、年龄、序列、信奉；性格先给由四根轴推出的四个字母（临时，人格模拟等用户按荣格八维重定） |
  * | 剧情（玩家介入 A-3i） | 上回合发生、等大模型选的剧情由主角色本人答（称呼「剧情·人名」）：摘要、各页文字，候选是整条路线（沿跳页展开的每次抉择的组合） |
@@ -31,17 +30,10 @@ class FXWWorld;
 /** 一个候选（g5b） */
 struct FModelCandidate
 {
-	/** 部件种类：整条指令，或打造 / 提交易的一个部件 */
+	/** 部件种类：整条指令，或战术 / 精英 / 剧情的一个部件 */
 	enum class EPart : uint8
 	{
 		Whole,
-		CraftEquipment,
-		CraftAppeasement,
-		CraftLuxury,
-		DealGive,
-		DealWant,
-		/** 一条方针（g5d）：选中的几条拼成一条「定方针」 */
-		Direction,
 		/** 交战的姿态（g6a，`PartId` = 姿态 Id） */
 		Tactic,
 		/** 交战的集火目标（g6a，`PartPerson`） */
@@ -54,19 +46,17 @@ struct FModelCandidate
 
 	/** 编号（一个请求里唯一：A1、A2……） */
 	FString Id;
-	/** 谁（「王」或「城主·城名」） */
+	/** 谁（「领头·人名」「精英·人名」「剧情·人名」） */
 	FString Who;
 	FString Decision;
 	EPart Part = EPart::Whole;
 	/** 整条：完整指令；部件：拼指令的模板（下令人、城、项目、对象国） */
 	FXWCommand Command;
 	FName PartId;
-	FItemHandle PartItem;
 	FPersonHandle PartPerson;
 	FEliteOption PartElite;
 	FString PartStory;
 	TArray<int32> PartPath;
-	FDealItem DealItem;
 	/** 给大模型看的一行（不含编号） */
 	FString Text;
 };
@@ -102,8 +92,6 @@ struct FModelRequest
 	TMap<FString, FPersonHandle> Elites;
 	/** 问了哪些剧情（A-3i）：答案键 → 剧情 Id */
 	TMap<FString, FString> Stories;
-	/** 真带上了题目的城主（按传进来的先后，最多 MaxGovernors 个；2026-10-07） */
-	TArray<FCityHandle> GovernorsAsked;
 	/** 称呼 → 是哪个人（g6c：答完把记忆写到这个人身上） */
 	TMap<FString, FPersonHandle> WhoPerson;
 };
@@ -121,25 +109,19 @@ struct FModelParsedAnswer
 	/** 战术意图（g6a；不是战术答案时为空） */
 	FName Tactic;
 	FPersonHandle Focus;
-	/** 不是令的那种答案写成一句（精英要做的事，g6b） */
+	/** 不是令的那种答案写成一句（精英要做的事，g6b；剧情的路线，A-3i） */
 	FString Action;
-};
-
-/** 一座城的城主这回合问哪些决策点 */
-struct FModelGovernorAsk
-{
-	FCityHandle City;
-	TSet<FString> Decisions;
+	/** 是剧情的路线（不是精英的事） */
+	bool bStory = false;
 };
 
 namespace XWModelPrompt
 {
 	/**
-	 * 组一个文明的请求：王问 `KingDecisions` 里的决策点（空 = 不问王），`Governors` 各城主问各自的，`Stories` 是等大模型选的剧情 Id（A-3i）。
-	 * 没候选的决策点不问；什么都没得问时 `Questions` 是空的
+	 * 组一个文明的请求：交战（g6a）、精英（g6b）、`Stories` 是等大模型选的剧情 Id（A-3i）。
+	 * 没候选的不问；什么都没得问时 `Questions` 是空的
 	 */
-	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-		const TArray<FModelBattleAsk>& Battles = {}, const TArray<FPersonHandle>& Elites = {}, int32 MaxGovernors = MAX_int32,
+	XWCORE_API FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FModelBattleAsk>& Battles = {}, const TArray<FPersonHandle>& Elites = {},
 		int32 MaxQuestions = MAX_int32, const TArray<FString>& Stories = {});
 
 	/** 本国有人在里面、又有敌人的交战区域（g6a；按区域顺序） */
@@ -162,7 +144,7 @@ namespace XWModelPrompt
 
 	/**
 	 * 读回答：工具参数（JSON 字符串）→ 答案放进 `OutAnswers.Answers`；`OutParsed` 逐条记下（打印用）；
-	 * 对不上的（没问过的人或决策点、不存在的编号、打造缺装备、交易混了几个对象国）记进 `OutIssues`
+	 * 对不上的（没问过的人或决策点、不存在的编号、一种部件选了不止一个）记进 `OutIssues`
 	 */
 	XWCORE_API void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& ArgumentsJson,
 		FRuleSkip& OutAnswers, TArray<FModelParsedAnswer>& OutParsed, TArray<FString>& OutIssues);

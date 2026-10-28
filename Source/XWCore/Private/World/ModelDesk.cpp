@@ -126,7 +126,7 @@ bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out)
 	Out.Document = M->Document;
 	const FPersonHandle King = World.GetRulerOf(M->Civ);
 	const FKingRegard Regard = King.IsSet() ? XWAuthority::GetRegard(World, M->Author, King) : FKingRegard();
-	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Memo.Role"));
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Memo.Role")) + AnswerLanguageLine();
 	Out.User = Persona(World, M->Author, TEXT("Prompt.Memo.Role")) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Memo.Regard"), FFormatNamedArguments{ { TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)) }, { TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)) }, { TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)) } }) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Memo.Draft"), FFormatNamedArguments{ { TEXT("Said"), FText::FromString(XWDocs::RenderSaid(World, *Doc)) }, { TEXT("Inner"), FText::FromString(XWDocs::RenderInner(World, *Doc)) },
@@ -151,7 +151,7 @@ bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out
 		const FPerson* P = World.GetEntities().FindPerson(L.Speaker);
 		if (Doc && P) { History += P->Name + TEXT(": ") + XWDocs::RenderSaid(World, *Doc) + TEXT("\n"); }
 	}
-	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Talk.Role"));
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Talk.Role")) + AnswerLanguageLine();
 	Out.User = Persona(World, D->Waiting, TEXT("Prompt.Talk.Role")) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Memo.Regard"), FFormatNamedArguments{ { TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)) }, { TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)) }, { TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)) } }) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Talk.State"), FFormatNamedArguments{ { TEXT("History"), FText::FromString(History) }, { TEXT("Intent"), FText::FromString(XWText::Str(*(FString(TEXT("Prompt.Intent.")) + D->WaitingIntent.ToString()))) },
@@ -178,6 +178,12 @@ void GetMissingQueries(TArray<FName>& OutKeys, TArray<FString>& OutTexts)
 		OutKeys.Add(FName(Key));
 		OutTexts.Add(XWText::Str(Key));
 	}
+}
+
+FString AnswerLanguageLine()
+{
+	const FString Key = FString(TEXT("Prompt.Desk.AnswerIn.")) + XWText::GetLanguage();
+	return XWText::Has(*Key) ? TEXT("\n\n") + XWText::Str(*Key) : FString();
 }
 
 const TCHAR* GetWriteToolName() { return TEXT("write"); }
@@ -252,7 +258,7 @@ bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAs
 	FString Questions;
 	for (const TCHAR* D : KingDecisions) { AddQuestion(World, King, D, Out, Questions); }
 	if (Out.Questions.Num() == 0) { return false; }
-	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Desk.KingRole"));
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Desk.KingRole")) + AnswerLanguageLine();
 	Out.User = Persona(World, King, TEXT("Prompt.Desk.KingRole")) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Desk.KingState"), FFormatNamedArguments{ { TEXT("Gold"), XWText::Int(FMath::RoundToInt(XWHoldings::Get(World, FHolder::Treasury(P->Civilization), EYieldType::Gold))) }, { TEXT("Turn"), XWText::Int(World.GetCurrentTurn()) } })
 		+ TEXT("\n\n") + DeskRecent(World, P->Civilization)
@@ -276,7 +282,7 @@ namespace
 			Text += Persona(World, H, RoleKey) + TEXT("\n") + One + TEXT("\n");
 		}
 		if (Out.Questions.Num() == 0) { return false; }
-		Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(RoleKey);
+		Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(RoleKey) + AnswerLanguageLine();
 		Out.User = Text + XWText::Str(TEXT("Prompt.Desk.Answer"));
 		return true;
 	}

@@ -30,15 +30,14 @@
 #include "World/ResourceTypes.h"
 #include "World/Wonders.h"
 #include "World/XWWorld.h"
+#include "World/ModelDesk.h"
+#include "Core/XWText.h"
 
 namespace XWModelPrompt
 {
 
 namespace
 {
-	/** 「打造」这个决策点按部件拆（装备 / 安抚物 / 奇珍），别的含「挂项目」的决策点不列打造项目 */
-	const TCHAR* CraftDecision = TEXT("Craft");
-
 	// ---- 提示词数据（AI/Prompt_System.md、AI/Prompt_World.md、AI/Gods.csv） ----
 
 	struct FPromptData
@@ -110,7 +109,7 @@ namespace
 		switch (V->Type)
 		{
 		case EJson::String: return V->AsString();
-		case EJson::Boolean: return V->AsBool() ? TEXT("是") : TEXT("否");
+		case EJson::Boolean: return XWText::Str(V->AsBool() ? TEXT("Prompt.Old.Yes") : TEXT("Prompt.Old.No"));
 		case EJson::Number:
 		{
 			const double D = V->AsNumber();
@@ -129,25 +128,26 @@ namespace
 	FString InlineObject(const TSharedPtr<FJsonObject>& O)
 	{
 		TArray<FString> Parts;
-		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : O->Values) { Parts.Add(P.Key + TEXT("：") + Scalar(P.Value)); }
-		return FString::Join(Parts, TEXT("；"));
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : O->Values) { Parts.Add(P.Key + XWText::Str(TEXT("Prompt.Old.Colon")) + Scalar(P.Value)); }
+		return FString::Join(Parts, *XWText::Str(TEXT("Prompt.Old.Semi")));
 	}
 
 	/** 对象逐字段写成缩进的列表；全是标量的小对象写成一行；`Skip` 里的字段不写（候选、格子等另外列或太长） */
 	void RenderObject(const TSharedPtr<FJsonObject>& O, int32 Depth, const TSet<FString>& Skip, FString& Out)
 	{
 		const FString Indent = FString::ChrN(Depth * 2, TEXT(' '));
+		const FString Colon = XWText::Str(TEXT("Prompt.Old.Colon"));
 		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : O->Values)
 		{
 			const TSharedPtr<FJsonValue>& V = P.Value;
 			if (Skip.Contains(P.Key) || !V.IsValid() || V->Type == EJson::Null) { continue; }
-			if (IsScalar(V)) { Out += Indent + TEXT("- ") + P.Key + TEXT("：") + Scalar(V) + TEXT("\n"); continue; }
+			if (IsScalar(V)) { Out += Indent + TEXT("- ") + P.Key + Colon + Scalar(V) + TEXT("\n"); continue; }
 			if (V->Type == EJson::Object)
 			{
 				const TSharedPtr<FJsonObject> Child = V->AsObject();
 				if (!Child.IsValid() || Child->Values.Num() == 0) { continue; }
-				if (AllScalarFields(Child)) { Out += Indent + TEXT("- ") + P.Key + TEXT("：") + InlineObject(Child) + TEXT("\n"); }
-				else { Out += Indent + TEXT("- ") + P.Key + TEXT("：\n"); RenderObject(Child, Depth + 1, Skip, Out); }
+				if (AllScalarFields(Child)) { Out += Indent + TEXT("- ") + P.Key + Colon + InlineObject(Child) + TEXT("\n"); }
+				else { Out += Indent + TEXT("- ") + P.Key + Colon + TEXT("\n"); RenderObject(Child, Depth + 1, Skip, Out); }
 				continue;
 			}
 			if (V->Type != EJson::Array) { continue; }
@@ -159,10 +159,10 @@ namespace
 			{
 				TArray<FString> Items;
 				for (const TSharedPtr<FJsonValue>& E : Arr) { Items.Add(Scalar(E)); }
-				Out += Indent + TEXT("- ") + P.Key + TEXT("：") + FString::Join(Items, TEXT("、")) + TEXT("\n");
+				Out += Indent + TEXT("- ") + P.Key + Colon + FString::Join(Items, *XWText::Str(TEXT("Prompt.Desk.ListSep"))) + TEXT("\n");
 				continue;
 			}
-			Out += Indent + TEXT("- ") + P.Key + TEXT("：\n");
+			Out += Indent + TEXT("- ") + P.Key + Colon + TEXT("\n");
 			for (const TSharedPtr<FJsonValue>& E : Arr)
 			{
 				if (IsScalar(E)) { Out += Indent + TEXT("  - ") + Scalar(E) + TEXT("\n"); continue; }
@@ -178,7 +178,7 @@ namespace
 	{
 		TSharedPtr<FJsonObject> Root;
 		const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Json);
-		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { return TEXT("（局面读不出来）\n"); }
+		if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { return XWText::Str(TEXT("Prompt.Old.Unreadable")) + TEXT("\n"); }
 		FString Out;
 		RenderObject(Root, 0, Skip, Out);
 		return Out;
@@ -190,17 +190,19 @@ namespace
 	FString Persona(const FXWWorld& World, FPersonHandle H, const FString& GodName, TSet<FPersonHandle>* Shown = nullptr)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P) { return TEXT("（这个人不在了）"); }
-		FString Out = FString::Printf(TEXT("%s，%s，%d 岁，%s，信奉%s。%s"),
-			*P->Name, GetGenderName(P->Gender), P->Age, GetSequenceRankName(P->Rank), *GodName, *XWPersonality::DescribeForPrompt(P->Personality));   // 性格：十六型、功能栈与两句描述（重做落地 0c）
+		if (!P) { return XWText::Str(TEXT("Prompt.Old.Gone")); }
+		FString Out = XWText::StrF(TEXT("Prompt.Old.Persona"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(P->Name) }, { TEXT("Gender"), FText::FromString(GetGenderName(P->Gender)) },
+			{ TEXT("Age"), XWText::Int(P->Age) }, { TEXT("Rank"), FText::FromString(GetSequenceRankName(P->Rank)) }, { TEXT("God"), FText::FromString(GodName) },
+			{ TEXT("Personality"), FText::FromString(XWPersonality::DescribeForPrompt(P->Personality)) } });   // 性格：十六型、功能栈与两句描述（重做落地 0c）
 		if (const TArray<FModelMemory>* Memory = World.ModelMemory.Find(H); Memory && Memory->Num() > 0)   // 记忆（g6c）
 		{
-			if (Shown && Shown->Contains(H)) { return Out + TEXT("\n你最近的决定：见上面这个人的那一段"); }
+			if (Shown && Shown->Contains(H)) { return Out + TEXT("\n") + XWText::Str(TEXT("Prompt.Old.MemorySeeAbove")); }
 			if (Shown) { Shown->Add(H); }
-			Out += TEXT("\n你最近的决定（旧的在前）：");
+			Out += TEXT("\n") + XWText::Str(TEXT("Prompt.Old.MemoryHeader"));
 			for (const FModelMemory& M : *Memory)
 			{
-				Out += FString::Printf(TEXT("\n- 第 %d 回合：%s；理由：%s；当时在想：%s"), M.Turn, *M.Did, *M.Reason, *M.Monologue);
+				Out += TEXT("\n") + XWText::StrF(TEXT("Prompt.Old.MemoryLine"), FFormatNamedArguments{ { TEXT("Turn"), XWText::Int(M.Turn) },
+					{ TEXT("Did"), FText::FromString(M.Did) }, { TEXT("Reason"), FText::FromString(M.Reason) }, { TEXT("Monologue"), FText::FromString(M.Monologue) } });
 			}
 		}
 		return Out;
@@ -210,6 +212,13 @@ namespace
 	{
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		return C ? C->Name : TEXT("?");
+	}
+
+	/** 称呼：「领头·人名」这类，同名的第二个起加序号 */
+	FString WhoLabel(const TCHAR* Key, const FString& Name, int32 Count)
+	{
+		const FString Label = XWText::StrF(Key, FFormatNamedArguments{ { TEXT("Name"), FText::FromString(Name) } });
+		return Count == 1 ? Label : XWText::StrF(TEXT("Prompt.Old.WhoNumbered"), FFormatNamedArguments{ { TEXT("Label"), FText::FromString(Label) }, { TEXT("N"), XWText::Int(Count) } });
 	}
 
 	// ---- 候选 ----
@@ -254,221 +263,9 @@ namespace
 	FString DecisionBlock(const XWAITree::FDecisionInfo& D, const TArray<FString>& Lines)
 	{
 		if (Lines.Num() == 0) { return FString(); }
-		FString Out = FString::Printf(TEXT("#### 决策点「%s」：%s\n"), *D.Name, *D.Note);
+		FString Out = XWText::StrF(TEXT("Prompt.Old.Decision"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(D.Name) }, { TEXT("Note"), FText::FromString(D.Note) } }) + TEXT("\n");
 		for (const FString& L : Lines) { Out += L + TEXT("\n"); }
 		return Out + TEXT("\n");
-	}
-
-	/** 王：研究、外交、信条（决策表里王的决策点） */
-	FString KingSection(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& Asked, const FString& GodName, FBuilder& B)
-	{
-		const FCivObservation Obs = XWObserve::ObserveCivilization(World, Civ);
-		if (!Obs.Issuer.IsSet()) { return FString(); }
-		const FString Who = TEXT("王");
-		TArray<XWAITree::FDecisionInfo> Decisions;
-		XWAITree::GetDecisions(EAITreeKind::King, Decisions);
-		// 方针候选按「文明 + 回合」打乱（g5d 补，用户 2026-10-06 定甲：模型总挑排在前面的）；用自己的随机数，不动世界的随机流
-		TArray<const FXWCommand*> Actions, DirectionActions;
-		for (const FXWCommand& C : Obs.Actions) { (C.Verb == ECommandVerb::SetDirection ? DirectionActions : Actions).Add(&C); }
-		FRandomStream Shuffle((int32)HashCombine(GetTypeHash(Civ.Index), GetTypeHash(World.GetCurrentTurn())));
-		for (int32 I = DirectionActions.Num() - 1; I > 0; --I) { DirectionActions.Swap(I, Shuffle.RandRange(0, I)); }
-		Actions.Append(DirectionActions);
-
-		FString Body;
-		for (const XWAITree::FDecisionInfo& D : Decisions)
-		{
-			if (!Asked.Contains(D.Name)) { continue; }
-			TArray<FString> Lines;
-			for (const FXWCommand* Action : Actions)
-			{
-				const FXWCommand& C = *Action;
-				if (!D.Verbs.Contains(C.Verb) || C.Verb == ECommandVerb::ProposeDeal) { continue; }
-				if (C.Verb == ECommandVerb::SetDirection)   // 方针（g5d）：每条一个部件，写清调什么；现在定着的标出来
-				{
-					const FName Id = C.Ids.IsValidIndex(0) ? C.Ids[0] : NAME_None;
-					const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(Id);
-					if (!Def) { continue; }
-					FModelCandidate P = PartOf(Who, D.Name, FModelCandidate::EPart::Direction, C, FString::Printf(TEXT("%s（%s）：%s。调整：%s%s"),
-						*Def->Name, *Id.ToString(), *Def->Note, *Def->AdjustText, Obs.Directions.Contains(Id) ? TEXT("【现在定着】") : TEXT("")));
-					P.PartId = Id;
-					Lines.Add(TEXT("- ") + B.Add(MoveTemp(P)));
-					continue;
-				}
-				if (C.Verb == ECommandVerb::SetResearch)   // 研究只列空着的那棵树（g5c 补：有选择才问）
-				{
-					const FProgressNode* Node = World.GetTrees().FindNode(C.Id);
-					if (Node && Obs.Research.IsValidIndex((int32)Node->Tree) && !Obs.Research[(int32)Node->Tree].IsNone()) { continue; }
-				}
-				Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, XWObserve::DescribeCommand(World, C))));
-			}
-			if (D.Verbs.Contains(ECommandVerb::ProposeDeal))
-			{
-				for (const FDealParts& Parts : Obs.DealParts)
-				{
-					if (Parts.CanGive.Num() == 0 && Parts.CanAsk.Num() == 0) { continue; }
-					const FString Partner = CivName(World, Parts.Partner);
-					FXWCommand T;
-					T.Verb = ECommandVerb::ProposeDeal;
-					T.Issuer = Obs.Issuer;
-					T.TargetCiv = Parts.Partner;
-					Lines.Add(FString::Printf(TEXT("- 对「%s」提交易（给什么、要什么都从这一组里选）："), *Partner));
-					for (const FDealItem& Item : Parts.CanGive)
-					{
-						FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::DealGive, T, TEXT("给：") + XWObserve::DescribeDealItem(World, Item));
-						C.DealItem = Item;
-						Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
-					}
-					for (const FDealItem& Item : Parts.CanAsk)
-					{
-						FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::DealWant, T, TEXT("要：") + XWObserve::DescribeDealItem(World, Item));
-						C.DealItem = Item;
-						Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
-					}
-				}
-			}
-			const FString Block = DecisionBlock(D, Lines);
-			if (Block.IsEmpty()) { continue; }
-			B.Request.Questions.Add(Who + TEXT("|") + D.Name, XWRules::ModelAnswerKey(EAITreeKind::King, Civ, D.Name));
-			Body += Block;
-		}
-		if (Body.IsEmpty()) { return FString(); }
-		const FPerson* King = World.GetEntities().FindPerson(Obs.Issuer);
-		if (King) { B.Request.WhoAliases.FindOrAdd(King->Name).AddUnique(Who); }
-		B.Request.WhoPerson.Add(Who, Obs.Issuer);
-		return FString::Printf(TEXT("### %s · %s（回答时 who 写「%s」）\n人设：%s\n\n%s"), *Who, King ? *King->Name : TEXT("?"), *Who, *Persona(World, Obs.Issuer, GodName, &B.MemoryShown), *Body);
-	}
-
-	/** 城主：排产、购买、项目、买地、开商路、打造（决策表里城主的决策点） */
-	FString GovernorSection(const FXWWorld& World, FCityHandle CityHandle, const TSet<FString>& Asked, const FString& Who, const FString& GodName, FBuilder& B)
-	{
-		const FCityObservation Obs = XWObserve::ObserveCity(World, CityHandle);
-		const FCity* City = World.GetCities().Find(CityHandle);
-		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
-		if (!City || !Civ || !Obs.Issuer.IsSet()) { return FString(); }
-		const int32 MaxTiles = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("CandidateTileCap")));
-		const bool bCraft = Obs.Craft.bListed;
-
-		TArray<XWAITree::FDecisionInfo> Decisions;
-		XWAITree::GetDecisions(EAITreeKind::Governor, Decisions);
-		FString Body;
-		for (const XWAITree::FDecisionInfo& D : Decisions)
-		{
-			if (!Asked.Contains(D.Name)) { continue; }
-			TArray<FString> Lines;
-			const bool bCraftDecision = D.Name == CraftDecision;
-			if (!bCraftDecision)
-			{
-				for (int32 I = 0; I < Obs.Actions.Num(); ++I)
-				{
-					const FXWCommand& C = Obs.Actions[I];
-					if (!D.Verbs.Contains(C.Verb)) { continue; }
-					if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::EnqueueWonder) { continue; }   // 按格子另外列
-					if (C.Verb == ECommandVerb::StartProject && bCraft && C.Id == Obs.Craft.Project) { continue; }   // 打造另外列
-					FString Text = XWObserve::DescribeCommand(World, C);
-					if (const float* Cost = Obs.ActionCosts.Find(I)) { Text += FString::Printf(TEXT("（要 %g）"), *Cost); }
-					Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, Text)));
-				}
-			}
-			// 排区域：每种区域挑相邻加成高的几格
-			if (D.Verbs.Contains(ECommandVerb::EnqueueDistrict))
-			{
-				for (const FPlacementParts& Parts : Obs.DistrictSites)
-				{
-					struct FSite { int32 Tile; FYields Adj; float Value; };
-					TArray<FSite> Sites;
-					for (int32 Tile : Parts.Tiles)
-					{
-						FDistrict Probe;
-						Probe.Type = Parts.DistrictType;
-						Probe.TileIndex = Tile;
-						Probe.City = CityHandle;
-						const FYields Adj = XWAdjacency::Compute(Probe, World.GetMap(), World.GetGrid(), World.GetDistricts());
-						Sites.Add({ Tile, Adj, XWAIRules::WeightedYield(Adj, World.GetEntities().FindCivilization(City->Civilization)) });
-					}
-					Sites.Sort([](const FSite& A, const FSite& Bb) { return A.Value != Bb.Value ? A.Value > Bb.Value : A.Tile < Bb.Tile; });
-					for (int32 S = 0; S < Sites.Num() && S < MaxTiles; ++S)
-					{
-						FXWCommand C;
-						C.Verb = ECommandVerb::EnqueueDistrict;
-						C.Issuer = Obs.Issuer;
-						C.City = CityHandle;
-						C.Id = FName(GetDistrictTypeId(Parts.DistrictType));
-						C.Tile = Sites[S].Tile;
-						const FString AdjText = XWData::FormatYields(Sites[S].Adj);
-						Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, FString::Printf(TEXT("%s %s，相邻加成：%s"), *XWObserve::DescribeCommand(World, C),
-							GetDistrictTypeName(Parts.DistrictType), AdjText.IsEmpty() ? TEXT("无") : *AdjText))));
-					}
-				}
-			}
-			// 排构筑神迹：每个神迹列几格
-			if (D.Verbs.Contains(ECommandVerb::EnqueueWonder))
-			{
-				for (const FPlacementParts& Parts : Obs.WonderSites)
-				{
-					TArray<int32> Tiles = Parts.Tiles;
-					Tiles.Sort();
-					const FWonderDef* Def = XWWonder::Find(Parts.Wonder);
-					for (int32 S = 0; S < Tiles.Num() && S < MaxTiles; ++S)
-					{
-						FXWCommand C;
-						C.Verb = ECommandVerb::EnqueueWonder;
-						C.Issuer = Obs.Issuer;
-						C.City = CityHandle;
-						C.Id = Parts.Wonder;
-						C.Tile = Tiles[S];
-						Lines.Add(TEXT("- ") + B.Add(Whole(Who, D.Name, C, FString::Printf(TEXT("%s %s"), *XWObserve::DescribeCommand(World, C), Def ? *Def->DisplayName : *Parts.Wonder.ToString()))));
-					}
-				}
-			}
-			// 打造：装备 / 安抚物 / 奇珍三种部件
-			if (bCraftDecision && bCraft && Obs.Craft.Equipment.Num() > 0)
-			{
-				FXWCommand T;
-				T.Verb = ECommandVerb::StartProject;
-				T.Issuer = Obs.Issuer;
-				T.City = CityHandle;
-				T.Id = Obs.Craft.Project;
-				Lines.Add(TEXT("- 装备（选 1 个）："));
-				for (FName Id : Obs.Craft.Equipment)
-				{
-					const FEquipmentDef* Def = XWEquipment::Find(Id);
-					if (!Def) { continue; }
-					FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::CraftEquipment, T, FString::Printf(TEXT("%s：要安抚物「%s」共 %d 件，奇珍 %d 份，金币 %g"),
-						*Def->Name, *XWEquipment::DescribePieces(*Def, TEXT("、")), Def->Appeasements, Def->LuxuryUnits, Def->GoldCost));
-					C.PartId = Id;
-					Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
-				}
-				Lines.Add(TEXT("- 安抚物（按装备要的种类和件数选，几件要同一档：普通/优秀、无暇/完美、传说/神话）："));
-				for (FItemHandle H : Obs.Craft.Appeasements)
-				{
-					FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::CraftAppeasement, T, XWObserve::DescribeItem(World, H));
-					C.PartItem = H;
-					Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
-				}
-				Lines.Add(TEXT("- 奇珍（选 1 个）："));
-				for (FName L : Obs.Craft.Luxuries)
-				{
-					const FResourceDefinition* Res = XWResources::Find(L);
-					FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::CraftLuxury, T, FString::Printf(TEXT("%s（存 %g 份）"), Res ? *Res->DisplayName : *L.ToString(), Civ->GetStockpile(L)));
-					C.PartId = L;
-					Lines.Add(TEXT("  - ") + B.Add(MoveTemp(C)));
-				}
-			}
-			const FString Block = DecisionBlock(D, Lines);
-			if (Block.IsEmpty()) { continue; }
-			B.Request.Questions.Add(Who + TEXT("|") + D.Name, XWRules::ModelAnswerKey(EAITreeKind::Governor, CityHandle, D.Name));
-			Body += Block;
-		}
-		if (Body.IsEmpty()) { return FString(); }
-		static const TSet<FString> CitySkip = { TEXT("tiles"), TEXT("people"), TEXT("cities"), TEXT("actions"), TEXT("unavailable"), TEXT("districtSites"),
-			TEXT("wonderSites"), TEXT("craft"), TEXT("citizens") };
-		const FString CityText = JsonToMarkdown(XWObserve::ToJson(World, Obs), CitySkip);
-		const FPerson* Governor = World.GetEntities().FindPerson(Obs.Issuer);
-		if (Governor) { B.Request.WhoAliases.FindOrAdd(Governor->Name).AddUnique(Who); }
-		B.Request.WhoPerson.Add(Who, Obs.Issuer);
-		B.Request.WhoAliases.FindOrAdd(City->Name).AddUnique(Who);
-		return FString::Printf(TEXT("### %s · %s%s（回答时 who 写「%s」）\n人设：%s\n\n本城局面：\n%s\n%s"), *Who, Governor ? *Governor->Name : TEXT("?"),
-			Obs.bIssuerIsKing ? TEXT("，没有城主，王代管") : TEXT(""), *Who, *Persona(World, Obs.Issuer, GodName, &B.MemoryShown), *CityText, *Body);
 	}
 }
 
@@ -496,7 +293,8 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P) { continue; }
-			Own.Add(FString::Printf(TEXT("%s（%s，神性 %.0f / 上限 %.0f，%s）"), *P->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling(), *TileText(World, P->TileIndex)));
+			Own.Add(XWText::StrF(TEXT("Prompt.Old.BattleOwn"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(P->Name) }, { TEXT("Rank"), FText::FromString(GetSequenceRankName(P->Rank)) },
+				{ TEXT("Divinity"), XWText::Num(P->GetHeldDivinity()) }, { TEXT("Ceiling"), XWText::Num(P->GetDivinityCeiling()) }, { TEXT("Tile"), FText::FromString(TileText(World, P->TileIndex)) } }));
 		}
 		// 看得见的敌人（按领头的眼睛：情报不够的序列、神性不写）
 		const FPersonObservation Obs = XWObserve::ObservePerson(World, Ask.Leader);
@@ -505,14 +303,15 @@ namespace
 		TArray<FString> EnemyText;
 		for (const FObservedPerson* O : Enemies)
 		{
-			FString T = O->Name + TEXT("（") + (O->bMonster ? FString(TEXT("怪物")) : TEXT("「") + CivName(World, O->Civilization) + TEXT("」"));
-			if (O->bRankKnown) { T += TEXT("，") + FString(GetSequenceRankName(O->Rank)); }
-			if (O->bDivinityKnown) { T += FString::Printf(TEXT("，神性 %.0f"), O->Divinity); }
-			T += FString::Printf(TEXT("，%s，离领头的 %d 格）"), *TileText(World, O->Tile), World.GetGrid().GetDistance(Leader->TileIndex, O->Tile));
-			EnemyText.Add(T);
+			const FString Side = O->bMonster ? XWText::Str(TEXT("Prompt.Old.EnemyMonster")) : XWText::StrF(TEXT("Prompt.Old.EnemyCiv"), FFormatNamedArguments{ { TEXT("Civ"), FText::FromString(CivName(World, O->Civilization)) } });
+			const FString Rank = O->bRankKnown ? XWText::StrF(TEXT("Prompt.Old.EnemyRank"), FFormatNamedArguments{ { TEXT("Rank"), FText::FromString(GetSequenceRankName(O->Rank)) } }) : FString();
+			const FString Divinity = O->bDivinityKnown ? XWText::StrF(TEXT("Prompt.Old.EnemyDivinity"), FFormatNamedArguments{ { TEXT("Divinity"), XWText::Num(O->Divinity) } }) : FString();
+			EnemyText.Add(XWText::StrF(TEXT("Prompt.Old.Enemy"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(O->Name) }, { TEXT("Side"), FText::FromString(Side) },
+				{ TEXT("Rank"), FText::FromString(Rank) }, { TEXT("Divinity"), FText::FromString(Divinity) }, { TEXT("Tile"), FText::FromString(TileText(World, O->Tile)) },
+				{ TEXT("Distance"), XWText::Int(World.GetGrid().GetDistance(Leader->TileIndex, O->Tile)) } }));
 		}
 		// 最近的本国城
-		FString Nearest = TEXT("没有");
+		FString Nearest = XWText::Str(TEXT("Prompt.Old.None"));
 		int32 NearestDist = MAX_int32;
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(Civ, Cities);
@@ -521,7 +320,7 @@ namespace
 			const FCity* City = World.GetCities().Find(H);
 			if (!City || City->CenterTile == INDEX_NONE) { continue; }
 			const int32 Dist = World.GetGrid().GetDistance(Leader->TileIndex, City->CenterTile);
-			if (Dist < NearestDist) { NearestDist = Dist; Nearest = FString::Printf(TEXT("%s（离领头的 %d 格）"), *City->Name, Dist); }
+			if (Dist < NearestDist) { NearestDist = Dist; Nearest = XWText::StrF(TEXT("Prompt.Old.NearestCity"), FFormatNamedArguments{ { TEXT("City"), FText::FromString(City->Name) }, { TEXT("Distance"), XWText::Int(Dist) } }); }
 		}
 
 		TArray<FString> Lines;
@@ -529,13 +328,13 @@ namespace
 		Template.Issuer = Ask.Leader;
 		for (const XWAITactics::FTacticDef& T : XWAITactics::GetTactics())
 		{
-			FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::Tactic, Template, FString::Printf(TEXT("姿态「%s」：%s"), *T.Name, *T.Note));
+			FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::Tactic, Template, XWText::StrF(TEXT("Prompt.Old.Tactic"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(T.Name) }, { TEXT("Note"), FText::FromString(T.Note) } }));
 			C.PartId = T.Id;
 			Lines.Add(TEXT("- ") + B.Add(MoveTemp(C)));
 		}
 		for (const FObservedPerson* O : Enemies)
 		{
-			FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::Focus, Template, TEXT("集火：") + O->Name);
+			FModelCandidate C = PartOf(Who, D.Name, FModelCandidate::EPart::Focus, Template, XWText::StrF(TEXT("Prompt.Old.Focus"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(O->Name) } }));
 			C.PartPerson = O->Handle;
 			Lines.Add(TEXT("- ") + B.Add(MoveTemp(C)));
 		}
@@ -544,9 +343,11 @@ namespace
 		B.Request.Battles.Add(Key, Ask);
 		B.Request.WhoAliases.FindOrAdd(Leader->Name).AddUnique(Who);
 		B.Request.WhoPerson.Add(Who, Ask.Leader);
-		return FString::Printf(TEXT("### %s（回答时 who 写「%s」）\n人设：%s\n\n战场：本国在场 %d 人：%s。\n看得见的敌人：%s。\n最近的本国城：%s。\n\n%s"),
-			*Who, *Who, *Persona(World, Ask.Leader, GodName, &B.MemoryShown), Own.Num(), *FString::Join(Own, TEXT("、")),
-			EnemyText.Num() > 0 ? *FString::Join(EnemyText, TEXT("、")) : TEXT("看不见"), *Nearest, *DecisionBlock(D, Lines));
+		const FString Sep = XWText::Str(TEXT("Prompt.Desk.ListSep"));
+		return XWText::StrF(TEXT("Prompt.Old.Battle"), FFormatNamedArguments{ { TEXT("Who"), FText::FromString(Who) }, { TEXT("Persona"), FText::FromString(Persona(World, Ask.Leader, GodName, &B.MemoryShown)) },
+			{ TEXT("Count"), XWText::Int(Own.Num()) }, { TEXT("Own"), FText::FromString(FString::Join(Own, *Sep)) },
+			{ TEXT("Enemies"), FText::FromString(EnemyText.Num() > 0 ? FString::Join(EnemyText, *Sep) : XWText::Str(TEXT("Prompt.Old.Unseen"))) },
+			{ TEXT("Nearest"), FText::FromString(Nearest) }, { TEXT("Block"), FText::FromString(DecisionBlock(D, Lines)) } });
 	}
 }
 
@@ -582,9 +383,10 @@ namespace
 		B.Request.Elites.Add(Key, Elite);
 		B.Request.WhoAliases.FindOrAdd(P->Name).AddUnique(Who);
 		B.Request.WhoPerson.Add(Who, Elite);
-		return FString::Printf(TEXT("### %s（回答时 who 写「%s」）\n人设：%s\n\n现在：在「%s」，%s，神性 %.0f / 上限 %.0f，%s。\n\n%s"),
-			*Who, *Who, *Persona(World, Elite, GodName, &B.MemoryShown), *City->Name, GetSequenceRankName(P->Rank), P->GetHeldDivinity(), P->GetDivinityCeiling(),
-			*FString::Join(Attrs, TEXT("、")), *DecisionBlock(*D, Lines));
+		return XWText::StrF(TEXT("Prompt.Old.Elite"), FFormatNamedArguments{ { TEXT("Who"), FText::FromString(Who) }, { TEXT("Persona"), FText::FromString(Persona(World, Elite, GodName, &B.MemoryShown)) },
+			{ TEXT("City"), FText::FromString(City->Name) }, { TEXT("Rank"), FText::FromString(GetSequenceRankName(P->Rank)) }, { TEXT("Divinity"), XWText::Num(P->GetHeldDivinity()) },
+			{ TEXT("Ceiling"), XWText::Num(P->GetDivinityCeiling()) }, { TEXT("Attributes"), FText::FromString(FString::Join(Attrs, *XWText::Str(TEXT("Prompt.Desk.ListSep")))) },
+			{ TEXT("Block"), FText::FromString(DecisionBlock(*D, Lines)) } });
 	}
 
 	/**
@@ -610,14 +412,14 @@ namespace
 		{
 			const FString Speaker = XWStory::GetSpeakerName(World, *Story, Page, Binding);
 			const FString Text = XWStory::FormatText(World, Page.Text, Binding);
-			if (!Text.IsEmpty()) { Pages.Add(TEXT("> ") + (Speaker.IsEmpty() ? Text : Speaker + TEXT("：") + Text)); }
+			if (!Text.IsEmpty()) { Pages.Add(TEXT("> ") + (Speaker.IsEmpty() ? Text : Speaker + XWText::Str(TEXT("Prompt.Old.Colon")) + Text)); }
 		}
 		TArray<FString> Lines;
 		FXWCommand Template;
 		Template.Issuer = Main;
 		for (const FStoryRoute& R : Routes)
 		{
-			FModelCandidate C = PartOf(Who, D->Name, FModelCandidate::EPart::StoryRoute, Template, TEXT("路线：") + R.Text);
+			FModelCandidate C = PartOf(Who, D->Name, FModelCandidate::EPart::StoryRoute, Template, XWText::StrF(TEXT("Prompt.Old.Route"), FFormatNamedArguments{ { TEXT("Text"), FText::FromString(R.Text) } }));
 			C.PartPerson = Main;
 			C.PartStory = Record.Id;
 			C.PartPath = R.Path;
@@ -628,8 +430,9 @@ namespace
 		B.Request.Stories.Add(Key, Record.Id);
 		B.Request.WhoAliases.FindOrAdd(P->Name).AddUnique(Who);
 		B.Request.WhoPerson.Add(Who, Main);
-		return FString::Printf(TEXT("### %s（回答时 who 写「%s」）\n人设：%s\n\n第 %d 回合发生的事：%s\n%s\n\n%s"),
-			*Who, *Who, *Persona(World, Main, GodName, &B.MemoryShown), Record.Turn, *Record.Summary, *FString::Join(Pages, TEXT("\n")), *DecisionBlock(*D, Lines));
+		return XWText::StrF(TEXT("Prompt.Old.Story"), FFormatNamedArguments{ { TEXT("Who"), FText::FromString(Who) }, { TEXT("Persona"), FText::FromString(Persona(World, Main, GodName, &B.MemoryShown)) },
+			{ TEXT("Turn"), XWText::Int(Record.Turn) }, { TEXT("Summary"), FText::FromString(Record.Summary) }, { TEXT("Pages"), FText::FromString(FString::Join(Pages, TEXT("\n"))) },
+			{ TEXT("Block"), FText::FromString(DecisionBlock(*D, Lines)) } });
 	}
 }
 
@@ -652,7 +455,7 @@ void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBa
 			}
 			const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
 			if (!P) { continue; }
-			Parts.Add(Zone.Order[I].ToString() + (P->IsStanding() ? TEXT("") : TEXT("倒")));
+			Parts.Add(Zone.Order[I].ToString() + (P->IsStanding() ? TEXT("") : TEXT("x")));   // 倒下的记个 x（只拿来比对在场名单）
 			if (P->Civilization == Civ && !P->IsMonster())
 			{
 				if (!P->IsStanding() || !P->IsOnMap()) { continue; }
@@ -673,8 +476,8 @@ void FindBattles(const FXWWorld& World, FCivilizationHandle Civ, TArray<FModelBa
 	}
 }
 
-FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<FString>& KingDecisions, const TArray<FModelGovernorAsk>& Governors,
-	const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites, int32 MaxGovernors, int32 MaxQuestions, const TArray<FString>& Stories)
+FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FModelBattleAsk>& Battles, const TArray<FPersonHandle>& Elites,
+	int32 MaxQuestions, const TArray<FString>& Stories)
 {
 	FModelRequest R;
 	R.Civ = Civ;
@@ -684,50 +487,33 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 	const FPromptData& P = Get();
 
 	// 主神：名字、呓语
-	FString GodName = TEXT("（没有主神）");
+	FString GodName = XWText::Str(TEXT("Prompt.Old.NoGod"));
 	FString Murmurs;
 	if (const FGod* God = World.GetGods().Find(C->PrimaryGod))
 	{
 		GodName = God->Name;
-		if (const TArray<FString>* Lines = P.Murmurs.Find(God->Pathway)) { for (const FString& L : *Lines) { Murmurs += TEXT("「") + L + TEXT("」\n"); } }
+		if (const TArray<FString>* Lines = P.Murmurs.Find(God->Pathway)) { for (const FString& L : *Lines) { Murmurs += XWText::StrF(TEXT("Prompt.Old.Murmur"), FFormatNamedArguments{ { TEXT("Line"), FText::FromString(L) } }) + TEXT("\n"); } }
 	}
 
-	R.System = P.SystemTemplate;
-	R.System.ReplaceInline(TEXT("{文明}"), *C->Name);
-	R.System.ReplaceInline(TEXT("{世界观}"), *P.World);
-	R.System.ReplaceInline(TEXT("{神名}"), *GodName);
-	R.System.ReplaceInline(TEXT("{呓语}"), *Murmurs.TrimEnd());
-	R.System.ReplaceInline(TEXT("{独白字数}"), *FString::FromInt((int32)XWAIRules::GetThreshold(TEXT("ThoughtMaxChars"))));
+	R.System = P.SystemTemplate + XWModelDesk::AnswerLanguageLine();
+	R.System.ReplaceInline(TEXT("{Civ}"), *C->Name);
+	R.System.ReplaceInline(TEXT("{World}"), *P.World);
+	R.System.ReplaceInline(TEXT("{God}"), *GodName);
+	R.System.ReplaceInline(TEXT("{Murmurs}"), *Murmurs.TrimEnd());
+	R.System.ReplaceInline(TEXT("{MonologueChars}"), *FString::FromInt((int32)XWAIRules::GetThreshold(TEXT("ThoughtMaxChars"))));
 
 	FBuilder B{ R };
 	FString People;
-	if (KingDecisions.Num() > 0) { People += KingSection(World, Civ, KingDecisions, GodName, B); }
-	// 城主的称呼：「城主·城名」，同名城加序号
-	TMap<FString, int32> SeenNames;
-	for (const FModelGovernorAsk& Ask : Governors)
-	{
-		if (R.GovernorsAsked.Num() >= MaxGovernors || R.Questions.Num() >= MaxQuestions) { break; }   // 只算真有题目的城；决策点到上限就留给下一个请求（2026-10-07）
-		const FCityHandle CityHandle = Ask.City;
-		const FCity* City = World.GetCities().Find(CityHandle);
-		if (!City) { continue; }
-		const FString Name = City->Name;
-		const int32 Seen = SeenNames.FindRef(Name) + 1;
-		const FString Who = Seen == 1 ? FString::Printf(TEXT("城主·%s"), *Name) : FString::Printf(TEXT("城主·%s（%d）"), *Name, Seen);
-		const FString Section = GovernorSection(World, CityHandle, Ask.Decisions, Who, GodName, B);
-		if (Section.IsEmpty()) { continue; }   // 这座城这回合没候选：不占名额
-		SeenNames.Add(Name, Seen);
-		People += Section;
-		R.GovernorsAsked.Add(CityHandle);
-	}
+	TMap<FString, int32> SeenNames;   // 称呼同名的加序号
 	// 战场（g6a）：领头的称呼「领头·人名」，同名加序号
 	for (const FModelBattleAsk& Ask : Battles)
 	{
 		if (R.Questions.Num() >= MaxQuestions) { break; }
 		const FPerson* Leader = World.GetEntities().FindPerson(Ask.Leader);
 		if (!Leader) { continue; }
-		int32& Count = SeenNames.FindOrAdd(TEXT("领头·") + Leader->Name);
+		int32& Count = SeenNames.FindOrAdd(TEXT("Leader|") + Leader->Name);
 		++Count;
-		const FString Who = Count == 1 ? TEXT("领头·") + Leader->Name : FString::Printf(TEXT("领头·%s（%d）"), *Leader->Name, Count);
+		const FString Who = WhoLabel(TEXT("Prompt.Old.WhoLeader"), Leader->Name, Count);
 		People += BattleSection(World, Civ, Ask, Who, GodName, B);
 	}
 	// 精英（g6b）：称呼「精英·人名」，同名加序号
@@ -736,9 +522,9 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 		if (R.Questions.Num() >= MaxQuestions) { break; }
 		const FPerson* Person = World.GetEntities().FindPerson(Elite);
 		if (!Person) { continue; }
-		int32& Count = SeenNames.FindOrAdd(TEXT("精英·") + Person->Name);
+		int32& Count = SeenNames.FindOrAdd(TEXT("Elite|") + Person->Name);
 		++Count;
-		const FString Who = Count == 1 ? TEXT("精英·") + Person->Name : FString::Printf(TEXT("精英·%s（%d）"), *Person->Name, Count);
+		const FString Who = WhoLabel(TEXT("Prompt.Old.WhoElite"), Person->Name, Count);
 		People += EliteSection(World, Elite, Who, GodName, B);
 	}
 	// 剧情（A-3i）：主角色本人答，称呼「剧情·人名」，同名加序号（同一个人两段剧情也分开）
@@ -748,9 +534,9 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 		const FStoryRecord* Record = XWStoryEngine::FindRecord(World, Id);
 		const FPerson* Person = Record && Record->Roles.Num() > 0 ? World.GetEntities().FindPerson(Record->Roles[0].Person) : nullptr;
 		if (!Person || !Record->bAwaitingModel) { continue; }
-		int32& Count = SeenNames.FindOrAdd(TEXT("剧情·") + Person->Name);
+		int32& Count = SeenNames.FindOrAdd(TEXT("Story|") + Person->Name);
 		++Count;
-		const FString Who = Count == 1 ? TEXT("剧情·") + Person->Name : FString::Printf(TEXT("剧情·%s（%d）"), *Person->Name, Count);
+		const FString Who = WhoLabel(TEXT("Prompt.Old.WhoStory"), Person->Name, Count);
 		People += StorySection(World, *Record, Who, GodName, B);
 	}
 
@@ -769,9 +555,10 @@ FModelRequest Build(const FXWWorld& World, FCivilizationHandle Civ, const TSet<F
 			if (!Info.bDigest || !(Info.bWorldWide || E.Civ == Civ || E.OtherCiv == Civ)) { continue; }
 			Lines.Insert(TEXT("- ") + XWChronicle::Describe(E), 0);
 		}
-		if (Lines.Num() > 0) { Digest = TEXT("\n## 本国最近的大事\n") + FString::Join(Lines, TEXT("\n")) + TEXT("\n"); }
+		if (Lines.Num() > 0) { Digest = TEXT("\n") + XWText::Str(TEXT("Prompt.Old.Digest")) + TEXT("\n") + FString::Join(Lines, TEXT("\n")) + TEXT("\n"); }
 	}
-	R.User = FString::Printf(TEXT("# 第 %d 回合 · %s\n\n## 本国局面\n%s%s\n## 这回合要你决定的\n\n%s"), R.Turn, *C->Name, *CivText, *Digest, *People);
+	R.User = XWText::StrF(TEXT("Prompt.Old.User"), FFormatNamedArguments{ { TEXT("Turn"), XWText::Int(R.Turn) }, { TEXT("Civ"), FText::FromString(C->Name) },
+		{ TEXT("State"), FText::FromString(CivText) }, { TEXT("Digest"), FText::FromString(Digest) }, { TEXT("People"), FText::FromString(People) } });
 	return R;
 }
 
@@ -810,19 +597,21 @@ void Remember(FXWWorld& World, const FModelRequest& Request, const TArray<FModel
 		{
 			const XWAITactics::FTacticDef* T = XWAITactics::FindTactic(A.Tactic);
 			const FPerson* F = A.Focus.IsSet() ? World.GetEntities().FindPerson(A.Focus) : nullptr;
-			What = FString::Printf(TEXT("姿态「%s」%s"), T ? *T->Name : *A.Tactic.ToString(), F ? *(TEXT("，集火") + F->Name) : TEXT(""));
+			What = XWText::StrF(TEXT("Prompt.Old.MemoryTactic"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(T ? T->Name : A.Tactic.ToString()) },
+				{ TEXT("Focus"), FText::FromString(F ? XWText::StrF(TEXT("Prompt.Old.MemoryFocus"), FFormatNamedArguments{ { TEXT("Name"), FText::FromString(F->Name) } }) : FString()) } });
 		}
 		else if (A.Commands.Num() > 0)
 		{
 			TArray<FString> Parts;
 			for (const FXWCommand& C : A.Commands) { Parts.Add(XWObserve::DescribeCommand(World, C)); }
-			What = FString::Join(Parts, TEXT("、"));
+			What = FString::Join(Parts, *XWText::Str(TEXT("Prompt.Desk.ListSep")));
 		}
-		else { What = TEXT("这回合不做"); }
-		M.Did += (M.Did.IsEmpty() ? TEXT("") : TEXT("；")) + A.Decision + TEXT("：") + What;
+		else { What = XWText::Str(TEXT("Prompt.Old.MemoryNothing")); }
+		const FString Semi = XWText::Str(TEXT("Prompt.Old.Semi"));
+		M.Did += (M.Did.IsEmpty() ? FString() : Semi) + A.Decision + XWText::Str(TEXT("Prompt.Old.Colon")) + What;
 		FString Reason = A.Reason.TrimStartAndEnd();
-		while (Reason.EndsWith(TEXT("。")) || Reason.EndsWith(TEXT("."))) { Reason.LeftChopInline(1); }   // 句号去掉，免得和分隔的「；」挤在一起
-		if (!Reason.IsEmpty()) { M.Reason += (M.Reason.IsEmpty() ? TEXT("") : TEXT("；")) + Reason; }
+		while (Reason.EndsWith(TEXT("\x3002")) || Reason.EndsWith(TEXT("."))) { Reason.LeftChopInline(1); }   // 句号（全角、半角）去掉，免得和分隔的分号挤在一起
+		if (!Reason.IsEmpty()) { M.Reason += (M.Reason.IsEmpty() ? FString() : Semi) + Reason; }
 	}
 	TArray<TPair<FPersonHandle, FModelMemory>> Writes;
 	for (FPersonHandle H : Order)
@@ -844,13 +633,14 @@ const TCHAR* GetToolName()
 
 FString GetToolDescription()
 {
-	return TEXT("一次答完所有人的所有决策点：每个人一条，写清是谁、这个人此刻的心理活动、他每个决策点选了哪些候选编号（可以不选）和理由");
+	return XWText::Str(TEXT("Prompt.Old.Tool"));
 }
 
 TSharedRef<FJsonObject> GetToolParameters()
 {
-	auto Str = [](const TCHAR* Desc)
+	auto Str = [](const TCHAR* Key)
 	{
+		const FString Desc = XWText::Str(Key);
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetStringField(TEXT("type"), TEXT("string"));
 		O->SetStringField(TEXT("description"), Desc);
@@ -861,13 +651,13 @@ TSharedRef<FJsonObject> GetToolParameters()
 	TSharedRef<FJsonObject> Choices = MakeShared<FJsonObject>();
 	Choices->SetStringField(TEXT("type"), TEXT("array"));
 	Choices->SetObjectField(TEXT("items"), ChoiceItem);
-	Choices->SetStringField(TEXT("description"), TEXT("选的候选编号，例如 [\"A3\", \"A7\"]；不选 = 这回合这件事不做"));
+	Choices->SetStringField(TEXT("description"), XWText::Str(TEXT("Prompt.Old.ToolChoices")));
 
 	// 一个决策点：决策点名、选的编号、理由
 	TSharedRef<FJsonObject> DecisionProps = MakeShared<FJsonObject>();
-	DecisionProps->SetObjectField(TEXT("decision"), Str(TEXT("决策点名，照题目里写的，例如「研究」")));
+	DecisionProps->SetObjectField(TEXT("decision"), Str(TEXT("Prompt.Old.ToolDecision")));
 	DecisionProps->SetObjectField(TEXT("choices"), Choices);
-	DecisionProps->SetObjectField(TEXT("reason"), Str(TEXT("一句话：为什么这么做")));
+	DecisionProps->SetObjectField(TEXT("reason"), Str(TEXT("Prompt.Old.ToolReason")));
 	TSharedRef<FJsonObject> DecisionItem = MakeShared<FJsonObject>();
 	DecisionItem->SetStringField(TEXT("type"), TEXT("object"));
 	DecisionItem->SetObjectField(TEXT("properties"), DecisionProps);
@@ -878,8 +668,8 @@ TSharedRef<FJsonObject> GetToolParameters()
 
 	// 一个人：谁、心理活动（每人一段，g5c 补）、各决策点
 	TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
-	Props->SetObjectField(TEXT("who"), Str(TEXT("谁：照题目标题里写的称呼，「王」或「城主·城名」，不要写人名")));
-	Props->SetObjectField(TEXT("monologue"), Str(TEXT("这个人此刻的心理活动，第一人称，一段，符合人设和世界观")));
+	Props->SetObjectField(TEXT("who"), Str(TEXT("Prompt.Old.ToolWho")));
+	Props->SetObjectField(TEXT("monologue"), Str(TEXT("Prompt.Old.ToolMonologue")));
 	Props->SetObjectField(TEXT("decisions"), DecisionsArr);
 	TSharedRef<FJsonObject> Answer = MakeShared<FJsonObject>();
 	Answer->SetStringField(TEXT("type"), TEXT("object"));
@@ -902,14 +692,14 @@ namespace
 {
 	/**
 	 * 把回答里的 who 认回称呼：原样对得上就用；去掉括号说明再对；是人名 / 城名就按别名找，取这个决策点被问过的那个称呼
-	 * （王和首都城主常是同一个人，靠决策点分开）
+	 * （同一个人可能有几种称呼，靠决策点分开）
 	 */
 	FString ResolveWho(const FModelRequest& Request, const FString& Who, const FString& Decision)
 	{
 		auto Asked = [&Request, &Decision](const FString& Label) { return Request.Questions.Contains(Label + TEXT("|") + Decision); };
 		if (Asked(Who)) { return Who; }
 		FString Clean = Who;
-		for (const TCHAR* Open : { TEXT("（"), TEXT("("), TEXT(" ") })
+		for (const TCHAR* Open : { TEXT("\xFF08"), TEXT("("), TEXT(" ") })   // 全角括号、半角括号、空格
 		{
 			const int32 At = Clean.Find(Open);
 			if (At > 0) { Clean = Clean.Left(At); }
@@ -930,9 +720,9 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 {
 	TSharedPtr<FJsonObject> Root;
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(ArgumentsJson);
-	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { OutIssues.Add(TEXT("回答不是 JSON")); return; }
+	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid()) { OutIssues.Add(TEXT("The answer is not JSON")); return; }
 	const TArray<TSharedPtr<FJsonValue>>* Answers = nullptr;
-	if (!Root->TryGetArrayField(TEXT("answers"), Answers)) { OutIssues.Add(TEXT("回答里没有 answers")); return; }
+	if (!Root->TryGetArrayField(TEXT("answers"), Answers)) { OutIssues.Add(TEXT("The answer has no answers field")); return; }
 
 	// 每个人一条 {who, monologue, decisions: [{decision, choices, reason}]}（g5c 补）；也认旧的平铺写法 {who, decision, choices, reason, monologue}
 	struct FFlat
@@ -945,7 +735,7 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 	for (const TSharedPtr<FJsonValue>& V : *Answers)
 	{
 		const TSharedPtr<FJsonObject> A = V.IsValid() ? V->AsObject() : nullptr;
-		if (!A.IsValid()) { OutIssues.Add(TEXT("有一条回答不是对象")); continue; }
+		if (!A.IsValid()) { OutIssues.Add(TEXT("An answer entry is not an object")); continue; }
 		FString Who, Monologue;
 		A->TryGetStringField(TEXT("who"), Who);
 		A->TryGetStringField(TEXT("monologue"), Monologue);
@@ -1006,20 +796,12 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 
 		const FString* Key = Request.Questions.Find(Parsed.Who + TEXT("|") + Parsed.Decision);
 		if (!Key && Parsed.Choices.Num() == 0) { continue; }   // 自己多编的决策点、什么都没选：不算对不上，直接忽略
-		if (!Key) { OutIssues.Add(FString::Printf(TEXT("没问过「%s」的「%s」"), *Parsed.Who, *Parsed.Decision)); continue; }
-		if (OutAnswers.Answers.Contains(*Key)) { OutIssues.Add(FString::Printf(TEXT("「%s」的「%s」答了不止一次，用第一次的"), *Parsed.Who, *Parsed.Decision)); continue; }
+		if (!Key) { OutIssues.Add(FString::Printf(TEXT("Not asked: %s / %s"), *Parsed.Who, *Parsed.Decision)); continue; }
+		if (OutAnswers.Answers.Contains(*Key)) { OutIssues.Add(FString::Printf(TEXT("%s / %s answered more than once; using the first"), *Parsed.Who, *Parsed.Decision)); continue; }
 
 		FModelAnswer Answer;
 		Answer.Reason = Parsed.Reason;
 		Answer.Monologue = Parsed.Monologue;
-		// 打造、提交易的部件先攒起来，最后各拼成一条令
-		const FModelCandidate* CraftTemplate = nullptr;
-		FName Equipment, Luxury;
-		TArray<FItemHandle> Appeasements;
-		const FModelCandidate* DealTemplate = nullptr;
-		TArray<FDealItem> Gives, Wants;
-		const FModelCandidate* DirectionTemplate = nullptr;
-		TArray<FName> Directions;
 		bool bBattle = false;
 		FName Tactic;
 		FPersonHandle Focus;
@@ -1030,7 +812,7 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 			const FModelCandidate* C = Request.Candidates.FindByPredicate([&Id](const FModelCandidate& X) { return X.Id == Id; });
 			if (!C || C->Who != Parsed.Who || C->Decision != Parsed.Decision)
 			{
-				OutIssues.Add(FString::Printf(TEXT("「%s」不是「%s」的「%s」的候选"), *Id, *Parsed.Who, *Parsed.Decision));
+				OutIssues.Add(FString::Printf(TEXT("%s is not a candidate of %s / %s"), *Id, *Parsed.Who, *Parsed.Decision));
 				continue;
 			}
 			switch (C->Part)
@@ -1038,53 +820,24 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 			case FModelCandidate::EPart::Whole:
 				Answer.Commands.Add(C->Command);
 				break;
-			case FModelCandidate::EPart::CraftEquipment:
-				if (!Equipment.IsNone()) { OutIssues.Add(TEXT("打造选了不止一个装备，用第一个")); break; }
-				Equipment = C->PartId; CraftTemplate = C; break;
-			case FModelCandidate::EPart::CraftLuxury:
-				if (!Luxury.IsNone()) { OutIssues.Add(TEXT("打造选了不止一个奇珍，用第一个")); break; }
-				Luxury = C->PartId; CraftTemplate = C; break;
-			case FModelCandidate::EPart::CraftAppeasement: Appeasements.Add(C->PartItem); CraftTemplate = C; break;
-			case FModelCandidate::EPart::DealGive:
-			case FModelCandidate::EPart::DealWant:
-				if (DealTemplate && DealTemplate->Command.TargetCiv != C->Command.TargetCiv) { OutIssues.Add(FString::Printf(TEXT("「%s」和前面的不是同一个对象国，丢掉"), *Id)); break; }
-				DealTemplate = C;
-				(C->Part == FModelCandidate::EPart::DealGive ? Gives : Wants).Add(C->DealItem);
-				break;
-			case FModelCandidate::EPart::Direction:
-				if (Directions.Num() >= (int32)XWAIRules::GetThreshold(TEXT("MaxDirections"))) { OutIssues.Add(FString::Printf(TEXT("方针选多了，只取前面的，「%s」丢掉"), *Id)); break; }   // 用户 2026-10-06 定：选超了取前几条
-				DirectionTemplate = C;
-				Directions.AddUnique(C->PartId);
-				break;
 			case FModelCandidate::EPart::Tactic:   // 姿态选 1 个，选多了取第一个（g6a）
 				bBattle = true;
-				if (!Tactic.IsNone()) { OutIssues.Add(FString::Printf(TEXT("姿态选了不止一个，取第一个，「%s」丢掉"), *Id)); break; }
+				if (!Tactic.IsNone()) { OutIssues.Add(FString::Printf(TEXT("More than one stance chosen; keeping the first, dropping %s"), *Id)); break; }
 				Tactic = C->PartId;
 				break;
 			case FModelCandidate::EPart::Elite:    // 精英选 1 件，选多了取第一件（g6b）
-				if (EliteChoice) { OutIssues.Add(FString::Printf(TEXT("精英选了不止一件事，取第一件，「%s」丢掉"), *Id)); break; }
+				if (EliteChoice) { OutIssues.Add(FString::Printf(TEXT("More than one elite job chosen; keeping the first, dropping %s"), *Id)); break; }
 				EliteChoice = C;
 				break;
 			case FModelCandidate::EPart::StoryRoute:   // 剧情路线选 1 条，选多了取第一条（A-3i）
-				if (StoryChoice) { OutIssues.Add(FString::Printf(TEXT("剧情选了不止一条路线，取第一条，「%s」丢掉"), *Id)); break; }
+				if (StoryChoice) { OutIssues.Add(FString::Printf(TEXT("More than one story route chosen; keeping the first, dropping %s"), *Id)); break; }
 				StoryChoice = C;
 				break;
 			case FModelCandidate::EPart::Focus:    // 集火目标 0~1 个
 				bBattle = true;
-				if (Focus.IsSet()) { OutIssues.Add(FString::Printf(TEXT("集火目标选了不止一个，取第一个，「%s」丢掉"), *Id)); break; }
+				if (Focus.IsSet()) { OutIssues.Add(FString::Printf(TEXT("More than one focus target chosen; keeping the first, dropping %s"), *Id)); break; }
 				Focus = C->PartPerson;
 				break;
-			}
-		}
-		if (CraftTemplate)
-		{
-			if (Equipment.IsNone()) { OutIssues.Add(FString::Printf(TEXT("「%s」打造没选装备，不打"), *Parsed.Who)); }
-			else
-			{
-				FXWCommand Craft = CraftTemplate->Command;
-				Craft.Ids = { Equipment, Luxury };
-				Craft.Items = Appeasements;
-				Answer.Commands.Add(Craft);
 			}
 		}
 		if (EliteChoice)
@@ -1100,6 +853,7 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 			Answer.StoryId = StoryChoice->PartStory;
 			Answer.StoryPath = StoryChoice->PartPath;
 			Parsed.Action = StoryChoice->Text;
+			Parsed.bStory = true;
 		}
 		if (bBattle)
 		{
@@ -1107,19 +861,6 @@ void Parse(const FXWWorld& World, const FModelRequest& Request, const FString& A
 			Answer.Focus = Focus;
 			Parsed.Tactic = Answer.Tactic;
 			Parsed.Focus = Focus;
-		}
-		if (DirectionTemplate)
-		{
-			FXWCommand Direction = DirectionTemplate->Command;
-			Direction.Ids = Directions;
-			Answer.Commands.Add(Direction);
-		}
-		if (DealTemplate)
-		{
-			FXWCommand Deal = DealTemplate->Command;
-			Deal.Gives = Gives;
-			Deal.Wants = Wants;
-			Answer.Commands.Add(Deal);
 		}
 		Parsed.Commands = Answer.Commands;
 		OutAnswers.Answers.Add(*Key, MoveTemp(Answer));

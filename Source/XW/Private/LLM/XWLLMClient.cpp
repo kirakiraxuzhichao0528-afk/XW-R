@@ -58,16 +58,9 @@ namespace
 			else if (Key == TEXT("TimeoutSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.TimeoutSeconds, OutErrors); }
 			else if (Key == TEXT("MaxConcurrent")) { XWData::ParseInt(T, Row, ValueCol, Out.MaxConcurrent, OutErrors); }
 			else if (Key == TEXT("RequestsPerTurn")) { XWData::ParseInt(T, Row, ValueCol, Out.RequestsPerTurn, OutErrors); }
-			else if (Key == TEXT("GovernorsPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorsPerRequest, OutErrors); }
-			else if (Key == TEXT("GovernorInterval")) { XWData::ParseInt(T, Row, ValueCol, Out.GovernorInterval, OutErrors); }
 			else if (Key == TEXT("QuestionsPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.QuestionsPerRequest, OutErrors); }
 			else if (Key == TEXT("RequestsPerCiv")) { XWData::ParseInt(T, Row, ValueCol, Out.RequestsPerCiv, OutErrors); }
 			else if (Key == TEXT("RetryEmpty")) { int32 V = 1; XWData::ParseInt(T, Row, ValueCol, V, OutErrors); Out.bRetryEmpty = V != 0; }
-			else if (Key == TEXT("DiplomacyPeriod")) { XWData::ParseInt(T, Row, ValueCol, Out.DiplomacyPeriod, OutErrors); }
-			else if (Key == TEXT("DiplomacyEvents")) { XWData::SplitList(Value, Out.DiplomacyEvents); }
-			else if (Key == TEXT("CityEvents")) { XWData::SplitList(Value, Out.CityEvents); }
-			else if (Key == TEXT("DirectionPeriod")) { XWData::ParseInt(T, Row, ValueCol, Out.DirectionPeriod, OutErrors); }
-			else if (Key == TEXT("DirectionOffset")) { XWData::ParseInt(T, Row, ValueCol, Out.DirectionOffset, OutErrors); }
 			else if (Key == TEXT("WaitBudgetSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.WaitBudgetSeconds, OutErrors); }
 			else if (Key == TEXT("EstimatedSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.EstimatedSeconds, OutErrors); }
 			else if (Key == TEXT("BattlesPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.BattlesPerRequest, OutErrors); }
@@ -82,15 +75,13 @@ namespace
 			else if (Key == TEXT("OverflowQueue")) { XWData::ParseInt(T, Row, ValueCol, Out.OverflowQueue, OutErrors); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown setting: ") + Key); }
 		}
-		for (const TCHAR* Key : { TEXT("Endpoint"), TEXT("Model"), TEXT("TimeoutSeconds"), TEXT("MaxConcurrent"), TEXT("RequestsPerTurn"), TEXT("GovernorsPerRequest"), TEXT("DiplomacyPeriod"), TEXT("DiplomacyEvents"), TEXT("CityEvents"), TEXT("DirectionPeriod"), TEXT("DirectionOffset"), TEXT("WaitBudgetSeconds"), TEXT("EstimatedSeconds"), TEXT("BattlesPerRequest"), TEXT("EliteIdlePeriod"), TEXT("ElitesPerRequest"), TEXT("GovernorInterval"), TEXT("QuestionsPerRequest"), TEXT("RequestsPerCiv"), TEXT("RetryEmpty"),
+		for (const TCHAR* Key : { TEXT("Endpoint"), TEXT("Model"), TEXT("TimeoutSeconds"), TEXT("MaxConcurrent"), TEXT("RequestsPerTurn"), TEXT("WaitBudgetSeconds"), TEXT("EstimatedSeconds"), TEXT("BattlesPerRequest"), TEXT("EliteIdlePeriod"), TEXT("ElitesPerRequest"), TEXT("QuestionsPerRequest"), TEXT("RequestsPerCiv"), TEXT("RetryEmpty"),
 			TEXT("LocalEndpoint"), TEXT("LocalModel"), TEXT("LocalMaxConcurrent"), TEXT("LocalTimeoutSeconds"), TEXT("EmbedModel"), TEXT("OverflowQueue") })
 		{
 			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s missing setting %s"), File, Key)); }
 		}
 		if (Out.TimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s TimeoutSeconds must be > 0"), File)); }
 		if (Out.MaxConcurrent < 1) { OutErrors.Add(FString::Printf(TEXT("%s MaxConcurrent must be >= 1"), File)); }
-		if (Out.DiplomacyPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s DiplomacyPeriod must be >= 1"), File)); }
-		if (Out.DirectionPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s DirectionPeriod must be >= 1"), File)); }
 		if (Out.WaitBudgetSeconds <= 0.0f || Out.EstimatedSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s WaitBudgetSeconds and EstimatedSeconds must be > 0"), File)); }
 		if (Out.RequestsPerTurn < 1) { OutErrors.Add(FString::Printf(TEXT("%s RequestsPerTurn must be >= 1"), File)); }
 		if (Out.LocalMaxConcurrent < 1 || Out.LocalTimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s LocalMaxConcurrent must be >= 1 and LocalTimeoutSeconds > 0"), File)); }

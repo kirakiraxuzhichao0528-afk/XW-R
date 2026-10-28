@@ -14,7 +14,6 @@
 #include "Misc/Paths.h"
 #include "Misc/ScopeExit.h"
 #include "Story/StoryEngine.h"
-#include "World/BehaviorTree.h"
 #include "World/Commands.h"
 #include "World/ModelPrompt.h"
 #include "World/Observation.h"
@@ -55,17 +54,7 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 	World.GetCities().GetCitiesOf(Civ, Cities);
 	if (Cities.Num() > GovernorCount) { Cities.SetNum(FMath::Max(0, GovernorCount)); }
 
-	// 干跑：不看「有没有选择」，把决策表里所有要问的（不是「不问」的）都列出来
-	TSet<FString> King;
-	TSet<FString> GovernorSet;
-	TArray<XWAITree::FDecisionInfo> Decisions;
-	XWAITree::GetDecisions(EAITreeKind::King, Decisions);
-	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("Never")) { King.Add(D.Name); } }
-	Decisions.Reset();
-	XWAITree::GetDecisions(EAITreeKind::Governor, Decisions);
-	for (const XWAITree::FDecisionInfo& D : Decisions) { if (D.When != TEXT("Never")) { GovernorSet.Add(D.Name); } }
-	TArray<FModelGovernorAsk> Governors;
-	for (FCityHandle C : Cities) { Governors.Add({ C, GovernorSet }); }
+	// 干跑：交战、精英、剧情不看上次问没问过，全列（王与城主第一版落地 L8b-9 起由决策框架问，看 `XW.LLM.Last`）
 	TArray<FModelBattleAsk> Battles;   // 战场（g6a）：本国有人在里面的全列，不看上次问没问过
 	XWModelPrompt::FindBattles(World, Civ, Battles);
 	if (Battles.Num() > XWLLM::GetConfig().BattlesPerRequest) { Battles.SetNum(XWLLM::GetConfig().BattlesPerRequest); }
@@ -82,9 +71,9 @@ void Run(const FXWWorld& World, int32 CivIndex, int32 GovernorCount, bool bBlock
 		XWStoryEngine::GetAwaitingModel(World, Civ, Awaiting);
 		for (const FStoryRecord* R : Awaiting) { if (Stories.Num() < XWLLM::GetConfig().StoriesPerRequest) { Stories.Add(R->Id); } }
 	}
-	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, King, Governors, Battles, Elites, MAX_int32, MAX_int32, Stories));
+	const TSharedRef<FModelRequest> Request = MakeShared<FModelRequest>(XWModelPrompt::Build(World, Civ, Battles, Elites, MAX_int32, Stories));
 	if (Request->Questions.Num() == 0) { XW_ASK_LOG(TEXT("%s has no decision points to ask this turn"), *CivName); return; }
-	XW_ASK_LOG(TEXT("Asking %s, turn %d: king + %d governors, %d decision points, %d candidates; system prompt %d chars, user message %d chars"),
+	XW_ASK_LOG(TEXT("Asking %s, turn %d: elites of %d cities, %d decision points, %d candidates; system prompt %d chars, user message %d chars"),
 		*CivName, Request->Turn, Cities.Num(), Request->Questions.Num(), Request->Candidates.Num(), Request->System.Len(), Request->User.Len());
 
 	TArray<TSharedPtr<FJsonValue>> Messages;
