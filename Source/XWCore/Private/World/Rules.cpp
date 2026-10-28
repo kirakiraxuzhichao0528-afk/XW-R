@@ -3,6 +3,7 @@
 #include "World/Rules.h"
 #include "World/AIDecisions.h"
 #include "World/Edicts.h"
+#include "World/ErrandPlans.h"
 #include "World/Disasters.h"
 #include "World/Assassination.h"
 #include "World/Market.h"
@@ -155,11 +156,60 @@ namespace
 	struct FModelPickerHook { FModelPickerHook() { XWAIUtility::SetModelPicker(&PickFromModel); } } GModelPickerHook;
 }
 
+namespace
+{
+	const FName MethodDecision(TEXT("Errand.Method"));
+
+	/** 办敕令挑做法的候选（L8b-3）：承办人在办、等挑做法的那桩差事，这个子目标里没败露过、钱够的做法 */
+	void MethodCandidates(const FXWWorld& World, FPersonHandle Actor, FName, TArray<FAICandidate>& Out)
+	{
+		const FErrand* E = XWErrands::FindActiveOf(World, Actor);
+		const FPerson* P = World.GetEntities().FindPerson(Actor);
+		if (!E || !P || E->Leader != Actor || !XWErrands::NeedsMethod(World, E->Id)) { return; }
+		const FErrandPlanDef* Plan = XWErrandPlans::Find(E->Kind);
+		const FErrandNodeDef* Node = Plan ? XWErrandPlans::FindNode(*Plan, E->PlanNode) : nullptr;
+		const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
+		if (!Node || !Kind) { return; }
+		const float Bold = XWAIUtility::GetTendency(World, Actor, ETendency::Boldness) / 100.0f;
+		for (const FErrandMethodDef& M : Node->Methods)
+		{
+			if (!XWErrands::CanUseMethod(World, E->Id, M.Id)) { continue; }
+			const TArray<EAttribute>& Attrs = M.Attributes.Num() > 0 ? M.Attributes : Kind->Attributes;
+			float Sum = 0.0f;
+			for (EAttribute A : Attrs) { Sum += P->GetEffectiveAttribute(A); }
+			FAICandidate C;
+			C.Option = TEXT("Method");
+			C.Id = M.Id;
+			C.Label = M.DisplayName;
+			C.Inputs.Add(TEXT("Power"), FMath::Clamp(Attrs.Num() > 0 ? Sum / Attrs.Num() / 20.0f : 0.5f, 0.0f, 1.0f));
+			C.Inputs.Add(TEXT("Fit"), FMath::Clamp(0.5f + 0.5f * M.Bold * (2.0f * Bold - 1.0f), 0.0f, 1.0f));
+			Out.Add(MoveTemp(C));
+		}
+	}
+
+	FXWAIOptionRegistrar GMethodOption(TEXT("Errand.Method"), TEXT("Method"), &MethodCandidates);
+
+	/** 每回合：等挑做法的差事，承办人挑一种（所有国的，犹格文明的人也是自己挑；L8b-3） */
+	void PickErrandMethods(FXWWorld& World)
+	{
+		TArray<int32> Ids;
+		for (const FErrand& E : World.Errands.List) { if (XWErrands::NeedsMethod(World, E.Id)) { Ids.Add(E.Id); } }
+		for (int32 Id : Ids)
+		{
+			const FErrand* E = XWErrands::Find(World, Id);
+			if (!E || !World.GetEntities().FindPerson(E->Leader)) { continue; }
+			FAIScored Picked;
+			if (XWAIUtility::PickAmong(World, E->Leader, MethodDecision, [](const FAICandidate&) { return true; }, (uint32)Id, Picked)) { XWErrands::SetMethod(World, Id, Picked.Candidate.Id); }
+		}
+	}
+}
+
 void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 {
 	if (!World.AIParams.bRuleAI) { return; }
 	TGuardValue<const FRuleSkip*> SkipGuard(ActiveSkip(), Skip.Picks.Num() > 0 ? &Skip : nullptr);   // 大模型挑的（L8b-2）
 	PicksUsed().Reset();
+	PickErrandMethods(World);   // 办敕令挑做法（L8b-3）
 
 	TArray<FCivilizationHandle> Civs;
 	World.GetEntities().GetAllCivilizations(Civs);   // 注册表序：确定

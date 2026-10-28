@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Errands.h"
+#include "World/ErrandPlans.h"
+#include "World/Holdings.h"
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Core/XWRandom.h"
@@ -141,12 +143,17 @@ namespace
 			{ return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)); });
 	}
 
-	float ErrandPersonPower(const FPerson& P, const FErrandKindDef& Kind)
+	float ErrandPersonPower(const FPerson& P, const TArray<EAttribute>& Attributes)
 	{
 		float Sum = 0.0f;
-		for (EAttribute A : Kind.Attributes) { Sum += P.GetEffectiveAttribute(A); }
-		return Kind.Attributes.Num() > 0 ? Sum / Kind.Attributes.Num() : 0.0f;
+		for (EAttribute A : Attributes) { Sum += P.GetEffectiveAttribute(A); }
+		return Attributes.Num() > 0 ? Sum / Attributes.Num() : 0.0f;
 	}
+
+	float ErrandPersonPower(const FPerson& P, const FErrandKindDef& Kind) { return ErrandPersonPower(P, Kind.Attributes); }
+
+	/** 这桩差事这个子目标挑的做法（L8b-3；没挑返回空） */
+	const FErrandMethodDef* ErrandMethod(const FErrand& E) { return E.PlanMethod.IsNone() ? nullptr : XWErrandPlans::FindMethod(E.Kind, E.PlanNode, E.PlanMethod); }
 
 	/** 小队里还活着的人（队长在前） */
 	void ErrandGetAlive(const FXWWorld& World, const FErrand& E, TArray<FPersonHandle>& Out)
@@ -246,6 +253,11 @@ namespace
 		if (NewStage > E.Stage && E.Progress < 100.0f)
 		{
 			E.Stage = NewStage;
+			if (const FErrandPlanDef* Plan = XWErrandPlans::Find(E.Kind); Plan && !E.PlanNode.IsNone())   // 规划网（L8b-3）：进下一个子目标，等承办人挑做法
+			{
+				const FName Next = XWErrandPlans::GetNext(*Plan, E.PlanNode, E.PlanMethod);
+				if (!Next.IsNone()) { E.PlanNode = Next; E.PlanMethod = NAME_None; E.PlanTried.Reset(); }
+			}
 			ErrandNote(World, EWorldEventKind::ErrandAdvanced, E, E.Progress);
 		}
 		if (E.Progress >= 100.0f) { E.Progress = 100.0f; ErrandSucceed(World, E); }
@@ -311,6 +323,7 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	E.GrantDivinity = FMath::Max(0.0f, Order.GrantDivinity);
 	E.StartTurn = World.GetCurrentTurn();
 	E.Deadline = E.StartTurn + (Order.Turns > 0 ? Order.Turns : Kind->DefaultTurns);
+	if (const FErrandPlanDef* Plan = XWErrandPlans::Find(E.Kind); Plan && Plan->Nodes.Num() > 0) { E.PlanNode = Plan->Nodes[0].Id; }   // 规划网的第一个子目标（L8b-3）
 
 	// 关系网络：差事是一个组织，小队对它有「差事队长」「差事成员」（`C0-13`）
 	const FString OrgName = XWText::Fmt(TEXT("Errand.OrgName"), TEXT("Kind"), FText::FromString(Kind->DisplayName), TEXT("Leader"), FText::FromString(Leader->Name));
@@ -424,6 +437,34 @@ void GetOccupied(const FXWWorld& World, TSet<FPersonHandle>& Out)
 	}
 }
 
+bool NeedsMethod(const FXWWorld& World, int32 Id)
+{
+	const FErrand* E = Find(World, Id);
+	return E && E->Status == EErrandStatus::Active && !E->PlanNode.IsNone() && E->PlanMethod.IsNone() && XWErrandPlans::Find(E->Kind);
+}
+
+bool CanUseMethod(const FXWWorld& World, int32 Id, FName Method)
+{
+	const FErrand* E = Find(World, Id);
+	const FErrandMethodDef* M = E ? XWErrandPlans::FindMethod(E->Kind, E->PlanNode, Method) : nullptr;
+	if (!M || E->PlanTried.Contains(Method)) { return false; }
+	return M->Gold <= 0.0f || XWHoldings::Get(World, FHolder::OfPerson(E->Leader), EYieldType::Gold) >= M->Gold;
+}
+
+bool SetMethod(FXWWorld& World, int32 Id, FName Method)
+{
+	if (!NeedsMethod(World, Id) || !CanUseMethod(World, Id, Method)) { return false; }
+	FErrand* E = ErrandFindMutable(World, Id);
+	const FErrandMethodDef* M = XWErrandPlans::FindMethod(E->Kind, E->PlanNode, Method);
+	if (M->Gold > 0.0f)   // 这条路要花的钱：从队长身上出（授权就记在那里）
+	{
+		XWHoldings::Spend(World, FHolder::OfPerson(E->Leader), EYieldType::Gold, M->Gold, TEXT("ErrandMethod"));
+		E->GrantGold = FMath::Max(0.0f, E->GrantGold - M->Gold);
+	}
+	E->PlanMethod = Method;
+	return true;
+}
+
 const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person)
 {
 	return World.Errands.List.FindByPredicate([Person](const FErrand& E) { return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)); });
@@ -437,13 +478,15 @@ float GetProgressPerTurn(const FXWWorld& World, const FErrand& Errand)
 	TArray<FPersonHandle> Alive;
 	ErrandGetAlive(World, Errand, Alive);
 	float Power = 0.0f;
+	const FErrandMethodDef* Method = ErrandMethod(Errand);   // 规划网的做法（L8b-3）：改看哪几项四维、快慢
+	const TArray<EAttribute>& Attributes = Method && Method->Attributes.Num() > 0 ? Method->Attributes : Kind->Attributes;
 	for (int32 I = 0; I < Alive.Num(); ++I)
 	{
 		const FPerson* Who = World.GetEntities().FindPerson(Alive[I]);
 		if (!Who || Who->IsIncapacitated()) { continue; }
-		Power += ErrandPersonPower(*Who, *Kind) * (I == 0 && Alive[I] == Errand.Leader ? 1.0f : P.MemberShare);
+		Power += ErrandPersonPower(*Who, Attributes) * (I == 0 && Alive[I] == Errand.Leader ? 1.0f : P.MemberShare);
 	}
-	const float Base = 100.0f / Kind->DefaultTurns * Power / FMath::Max(1.0f, P.ReferencePower);
+	const float Base = 100.0f / Kind->DefaultTurns * Power / FMath::Max(1.0f, P.ReferencePower) * FMath::Max(0.0f, 1.0f + (Method ? Method->ProgressPct : 0.0f) / 100.0f);
 	return XWModifiers::Apply(World, FModifierTarget::OfPerson(Errand.Leader), TEXT("ErrandProgress"), Base);
 }
 
@@ -455,7 +498,8 @@ float GetExposureChance(const FXWWorld& World, const FErrand& Errand)
 	TArray<FPersonHandle> Alive;
 	ErrandGetAlive(World, Errand, Alive);
 	const float Knowing = 1.0f + P.ExposurePerMember * FMath::Max(0, Alive.Num() - 1);
-	return FMath::Max(0.0f, P.ExposureBase * Knowing * (1.0f - FMath::Clamp(Kind->Secrecy, 0.0f, 100.0f) / 100.0f));
+	const FErrandMethodDef* Method = ErrandMethod(Errand);   // 规划网的做法改保密度（L8b-3）
+	return FMath::Max(0.0f, P.ExposureBase * Knowing * (1.0f - FMath::Clamp(Kind->Secrecy + (Method ? Method->Secrecy : 0.0f), 0.0f, 100.0f) / 100.0f));
 }
 
 void TickTurn(FXWWorld& World)
@@ -487,6 +531,7 @@ void TickTurn(FXWWorld& World)
 		if (Chance > 0.0f && World.GetRandom(EXWRandom::Errands).FRandRange(0.0f, 100.0f) < Chance)
 		{
 			++E.Exposures;
+			if (!E.PlanMethod.IsNone()) { E.PlanTried.AddUnique(E.PlanMethod); E.PlanMethod = NAME_None; }   // 规划网（L8b-3）：这条路露了，换一条
 			ErrandNote(World, EWorldEventKind::ErrandExposed, E, (float)E.Exposures);
 			if (E.Exposures >= FMath::Max(1, ErrandParams().ExposureLimit)) { ErrandFinish(World, E, EErrandStatus::Failed); continue; }
 		}

@@ -218,6 +218,7 @@
 | `XWCore:World/EquipmentTypes` | [AGENT.Equipment](GROWTH/装备与打造.md) |
 | `XWCore:World/Equipping` | [AGENT.Equipment](GROWTH/装备与打造.md) |
 | `XWCore:World/Era` | [BASE.Era](GROWTH/时代.md) |
+| `XWCore:World/ErrandPlans` | [BASE.Errands](WORLD/差事.md) |
 | `XWCore:World/Errands` | [BASE.Errands](WORLD/差事.md) |
 | `XWCore:World/Experience` | [BASE.Experience](SOCIETY/经历.md) |
 | `XWCore:World/Exploration` | [AGENT.Exploration](GROWTH/探索.md) |
@@ -347,6 +348,7 @@
 | `Data/EnergyKinds.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 | `Data/Equipment.csv` | [AGENT.Equipment](GROWTH/装备与打造.md) |
 | `Data/ErrandKinds.csv` | [BASE.Errands](WORLD/差事.md)、[LAND.Improvements](ECON/改良.md) |
+| `Data/ErrandPlans.json` | [BASE.Errands](WORLD/差事.md) |
 | `Data/ExploreChapters.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/ExploreChoices.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/ExploreTemplates.csv` | [AGENT.Exploration](GROWTH/探索.md) |

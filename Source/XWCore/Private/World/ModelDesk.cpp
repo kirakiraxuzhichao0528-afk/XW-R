@@ -10,6 +10,9 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "World/AIDecisions.h"
+#include "World/Authority.h"
+#include "World/Documents.h"
+#include "World/Memorials.h"
 #include "World/AIUtility.h"
 #include "World/AIRules.h"
 #include "World/Edicts.h"
@@ -94,6 +97,49 @@ namespace
 namespace XWModelDesk
 {
 
+bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out)
+{
+	Out = FDeskWrite();
+	const FMemorial* M = World.Memorials.List.FindByPredicate([MemorialId](const FMemorial& X) { return X.Id == MemorialId; });
+	const FDocument* Doc = M ? XWDocs::Find(World, M->Document) : nullptr;
+	if (!M || !Doc || Doc->Said.Source != EWordingSource::Template || !World.GetEntities().FindPerson(M->Author)) { return false; }
+	Out.Document = M->Document;
+	const FPersonHandle King = World.GetRulerOf(M->Civ);
+	const FKingRegard Regard = King.IsSet() ? XWAuthority::GetRegard(World, M->Author, King) : FKingRegard();
+	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Memo.Role"));
+	Out.User = Persona(World, M->Author) + TEXT("\n")
+		+ XWText::StrF(TEXT("Prompt.Memo.Regard"), FFormatNamedArguments{ { TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)) }, { TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)) }, { TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)) } }) + TEXT("\n")
+		+ XWText::StrF(TEXT("Prompt.Memo.Draft"), FFormatNamedArguments{ { TEXT("Said"), FText::FromString(XWDocs::RenderSaid(World, *Doc)) }, { TEXT("Inner"), FText::FromString(XWDocs::RenderInner(World, *Doc)) },
+			{ TEXT("Truthful"), FText::FromString(XWText::Str(XWDocs::IsTruthful(*Doc) ? TEXT("Prompt.Memo.Honest") : TEXT("Prompt.Memo.Lying"))) } }) + TEXT("\n\n")
+		+ XWText::Str(TEXT("Prompt.Memo.Answer"));
+	return true;
+}
+
+const TCHAR* GetWriteToolName() { return TEXT("write"); }
+
+TSharedRef<FJsonObject> GetWriteToolParameters()
+{
+	auto Str = [](const FString& Type) { TSharedRef<FJsonObject> O = MakeShared<FJsonObject>(); O->SetStringField(TEXT("type"), Type); return O; };
+	const TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
+	Props->SetObjectField(TEXT("said"), Str(TEXT("string")));
+	Props->SetObjectField(TEXT("inner"), Str(TEXT("string")));
+	const TSharedRef<FJsonObject> Root = Str(TEXT("object"));
+	Root->SetObjectField(TEXT("properties"), Props);
+	Root->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("said")), MakeShared<FJsonValueString>(TEXT("inner")) });
+	return Root;
+}
+
+bool ParseWrite(const FString& ArgumentsJson, FString& OutSaid, FString& OutInner)
+{
+	TSharedPtr<FJsonObject> Root;
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ArgumentsJson), Root) || !Root.IsValid()) { return false; }
+	Root->TryGetStringField(TEXT("said"), OutSaid);
+	Root->TryGetStringField(TEXT("inner"), OutInner);
+	OutSaid.TrimStartAndEndInline();
+	OutInner.TrimStartAndEndInline();
+	return !OutSaid.IsEmpty() && !OutInner.IsEmpty();
+}
+
 bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAsk& Out)
 {
 	Out = FDeskAsk();
@@ -110,22 +156,36 @@ bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAs
 	return true;
 }
 
+namespace
+{
+	/** 几个人各一题（本地模型）：人设 + 这一题的候选 */
+	bool BuildPeople(const FXWWorld& World, const TArray<FPersonHandle>& People, FName Decision, const TCHAR* RoleKey, int32 TurnFor, FDeskAsk& Out)
+	{
+		Out = FDeskAsk();
+		Out.TurnFor = TurnFor;
+		Out.bLocal = true;
+		FString Text;
+		for (FPersonHandle H : People)
+		{
+			FString One;
+			if (!AddQuestion(World, H, Decision, Out, One)) { continue; }
+			Text += Persona(World, H) + TEXT("\n") + One + TEXT("\n");
+		}
+		if (Out.Questions.Num() == 0) { return false; }
+		Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(RoleKey);
+		Out.User = Text + XWText::Str(TEXT("Prompt.Desk.Answer"));
+		return true;
+	}
+}
+
 bool BuildGoals(const FXWWorld& World, const TArray<FPersonHandle>& People, int32 TurnFor, FDeskAsk& Out)
 {
-	Out = FDeskAsk();
-	Out.TurnFor = TurnFor;
-	Out.bLocal = true;
-	FString Text;
-	for (FPersonHandle H : People)
-	{
-		FString One;
-		if (!AddQuestion(World, H, GoalDecision, Out, One)) { continue; }
-		Text += Persona(World, H) + TEXT("\n") + One + TEXT("\n");
-	}
-	if (Out.Questions.Num() == 0) { return false; }
-	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Desk.GoalRole"));
-	Out.User = Text + XWText::Str(TEXT("Prompt.Desk.Answer"));
-	return true;
+	return BuildPeople(World, People, GoalDecision, TEXT("Prompt.Desk.GoalRole"), TurnFor, Out);
+}
+
+bool BuildMethods(const FXWWorld& World, const TArray<FPersonHandle>& Leaders, int32 TurnFor, FDeskAsk& Out)
+{
+	return BuildPeople(World, Leaders, TEXT("Errand.Method"), TEXT("Prompt.Desk.MethodRole"), TurnFor, Out);
 }
 
 const TCHAR* GetToolName() { return TEXT("pick"); }

@@ -56,12 +56,30 @@ struct FDeskAnswer
 	FString Thought;
 };
 
+/** 一份要大模型写的文书（L8b-4）：规则定的事实与模板句照给，模型按上奏的人的口吻重写两层话 */
+struct FDeskWrite
+{
+	int32 Document = INDEX_NONE;
+	FString System;
+	FString User;
+};
+
 namespace XWModelDesk
 {
+	/** 奏章（L8b-4）：这本奏章的文书还是模板句才写；不写返回 false */
+	XWCORE_API bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out);
+	/** 写的工具（`write`：said 说出口的话、inner 心声） */
+	XWCORE_API const TCHAR* GetWriteToolName();
+	XWCORE_API TSharedRef<FJsonObject> GetWriteToolParameters();
+	/** 读回答：两段都不空才算 */
+	XWCORE_API bool ParseWrite(const FString& ArgumentsJson, FString& OutSaid, FString& OutInner);
+
 	/** 别国的王这一题：`King.*` 里有两个以上候选的决策点；没有可问的返回 false */
 	XWCORE_API bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAsk& Out);
 	/** 个人目标：这几个人各一题（候选少于两个的跳过）；一个都没有返回 false */
 	XWCORE_API bool BuildGoals(const FXWWorld& World, const TArray<FPersonHandle>& People, int32 TurnFor, FDeskAsk& Out);
+	/** 办敕令挑做法（L8b-3）：这几个承办人各一题 */
+	XWCORE_API bool BuildMethods(const FXWWorld& World, const TArray<FPersonHandle>& Leaders, int32 TurnFor, FDeskAsk& Out);
 
 	/** 工具（`pick`）的名字、说明与参数 */
 	XWCORE_API const TCHAR* GetToolName();

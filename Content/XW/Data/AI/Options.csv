@@ -13,6 +13,7 @@ King.Direction,Gold,0,1,,Year,No,Yes,王立方针：金币
 King.Direction,Military,0,1,,Year,No,Yes,王立方针：军事
 King.Direction,Culture,0,1,,Year,No,Yes,王立方针：文化
 King.Research,Star,0,1,,Turn,No,Yes,研究（L8c4）：这一手里的星，权 = 解锁物分 ÷ 实际花费（方针的倾向已乘在权重里）
+Errand.Method,Method,0,1,Method.Power | Method.Fit,Event,No,Yes,办敕令挑做法（第一版落地 L8b-3）：承办人每到规划网的一个子目标挑一种；考量是他自己这几项四维的高低、合不合他的胆量
 Person.Goal,Love,0,1,Goal.Love,Year,No,Yes,个人目标（L8c4）：求爱，对象是那个人
 Person.Goal,Revenge,0,1,Goal.Hatred | Goal.Vengeance,Year,No,Yes,个人目标：复仇，对象是那个人
 Person.Goal,Rise,0,1,Goal.Ambition | Goal.RankLow,Year,No,Yes,个人目标：往上爬

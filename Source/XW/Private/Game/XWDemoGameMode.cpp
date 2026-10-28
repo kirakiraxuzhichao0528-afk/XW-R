@@ -399,6 +399,7 @@ void AXWDemoGameMode::StepTurn()
 		WriteReplayLine(World->GetCurrentTurn(), FRuleSkip());   // 规则当场跑完：这回合没有大模型的答案（g7 回放日志照样一行）
 		FinishTurn(T0);
 		ModelDesk.AskAhead(*World);   // 玩家这一回合开始：给下一次规则兜底提前问（L8b-2；关着大模型时什么都不做）
+		ModelDesk.WriteMemorials(*World);   // 这回合收的奏章换成上奏的人的口吻（L8b-4）
 		return;
 	}
 	TWeakObjectPtr<AXWDemoGameMode> WeakThis(this);
@@ -418,6 +419,7 @@ void AXWDemoGameMode::StepTurn()
 			Mode->World->RunHeldRules(Full);
 			Mode->FinishTurn(T0);
 			Mode->ModelDesk.AskAhead(*Mode->World);
+			Mode->ModelDesk.WriteMemorials(*Mode->World);   // 这回合收的奏章换成上奏的人的口吻（L8b-4）
 			Mode->PumpTurns();
 		});
 	});

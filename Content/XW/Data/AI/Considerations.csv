@@ -5,6 +5,8 @@ Id,Input,Min,Max,Curve,Param,Note
 Sample.Bold,Tendency.Boldness,0,100,Linear,,样例：越大胆越想
 Sample.Careful,Tendency.Boldness,0,100,Inverse,,样例：越胆小越想
 Sample.Social,Tendency.Extraversion,0,100,Linear,,样例：越外向越想
+Method.Power,Input.Power,0,1,Linear,,办敕令挑做法（L8b-3）：这种做法看的四维他有多高（平均 ÷ 20）
+Method.Fit,Input.Fit,0,1,Linear,,办敕令挑做法：合不合他的胆量（胆大配冒险的、谨慎配稳的；0.5 = 不偏）
 Goal.Love,Input.Love,40,100,Linear,,个人目标·求爱：对他的爱慕或情欲，40 以下不想
 Goal.Hatred,Input.Hatred,40,100,Linear,,个人目标·复仇：对他的仇恨（宿敌、血仇算 100），40 以下不想
 Goal.Vengeance,Tendency.Vengeance,0,100,Linear,,个人目标·复仇：越记仇越想

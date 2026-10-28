@@ -108,7 +108,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [DRIVE.Commands](DRIVE/指令层.md) | 指令层 | L5 |  | XWCore: World/Commands |  | 保留 | 在跑 |
-| [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelPrompt<br>XWCore: World/ModelMemory<br>XW: LLM/* | LLM.csv<br>AI/Decisions.csv<br>AI/Gods.csv<br>AI/Prompt_*.md | 重做 | 在跑 |
+| [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelPrompt<br>XWCore: World/ModelMemory<br>XWCore: World/ModelDesk<br>XW: LLM/* | LLM.csv<br>AI/Decisions.csv<br>AI/Gods.csv<br>AI/Prompt_*.md<br>zh-Hans/Prompt.csv | 重做 | 在跑 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 观察层 | L5 |  | XWCore: World/Observation |  | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 玩家输入与开发命令 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands |  | 保留 | 在跑 |
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 保留 | 在跑 |
@@ -122,7 +122,7 @@
 | [BASE.Documents](WORLD/文书.md) | 文书 | L2 |  | XWCore: World/Documents | Params.csv#Documents | 保留 | 部分 |
 | [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers<br>XWCore: World/LandmarkModifiers | ModifierEffects.csv<br>Statuses.csv | 保留 | 在跑 |
 | [BASE.Entity](WORLD/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle |  | 保留 | 在跑 |
-| [BASE.Errands](WORLD/差事.md) | 差事 | L2 |  | XWCore: World/Errands | ErrandKinds.csv<br>RewardPools.csv<br>Params.csv#Errands | 保留 | 部分 |
+| [BASE.Errands](WORLD/差事.md) | 差事 | L2 |  | XWCore: World/Errands<br>XWCore: World/ErrandPlans | ErrandKinds.csv<br>ErrandPlans.json<br>RewardPools.csv<br>Params.csv#Errands | 保留 | 部分 |
 | [BASE.Hex](WORLD/六边形网格.md) | 六边形网格 | L0 |  | XWCore: Hex/*<br>XWCore: Render/HexRaster |  | 保留 | 在跑 |
 | [BASE.Movement](WORLD/移动.md) | 移动 | L2 |  | XWCore: Movement/*<br>XWCore: World/MoveOrders | Params.csv#Movement<br>Params.csv#PersonMovement | 保留 | 在跑 |
 | [BASE.Spatial](WORLD/空间查询.md) | 空间查询 | L2 |  | XWCore: World/Spatial | Ranges.csv | 保留 | 部分 |

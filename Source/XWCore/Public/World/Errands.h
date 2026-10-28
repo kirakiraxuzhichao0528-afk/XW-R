@@ -109,6 +109,10 @@ struct FErrand
 	int32 EndTurn = 0;
 	/** 办成后抽到的奖池条目 */
 	TArray<FName> Rewards;
+	/** 规划网（第一版落地 L8b-3，`ErrandPlans.json`）：走到哪个子目标、这个子目标挑的做法（空 = 等承办人挑）、这个子目标试过败露了的做法 */
+	FName PlanNode;
+	FName PlanMethod;
+	TArray<FName> PlanTried;
 
 	friend FArchive& operator<<(FArchive& Ar, FErrand& E)
 	{
@@ -117,6 +121,7 @@ struct FErrand
 		Ar << E.Target << E.TargetTile << E.Goal << E.Organization;
 		Ar << E.GrantGold << E.GrantDivinity << E.StartTurn << E.Deadline << E.Progress << E.Exposures << E.Stage << E.Clues;
 		Ar << Status << Grade << E.EndTurn << E.Rewards;
+		Ar << E.PlanNode << E.PlanMethod << E.PlanTried;   // 第一版落地 L8b-3（同 164）
 		E.Status = (EErrandStatus)Status;
 		E.Grade = (EErrandGrade)Grade;
 		return Ar;
@@ -201,6 +206,11 @@ namespace XWErrands
 	XWCORE_API bool AddMember(FXWWorld& World, int32 Id, FPersonHandle Person);
 	/** 这个人正在办的那桩差事（队长或队员；没有返回空） */
 	XWCORE_API const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person);
+	/** 规划网（L8b-3）：这桩差事在等承办人挑做法 */
+	XWCORE_API bool NeedsMethod(const FXWWorld& World, int32 Id);
+	/** 挑做法：这个子目标里有、没败露过、金币够（队长的个人持有，授权就记在那里）；成了扣钱返回 true */
+	XWCORE_API bool CanUseMethod(const FXWWorld& World, int32 Id, FName Method);
+	XWCORE_API bool SetMethod(FXWWorld& World, int32 Id, FName Method);
 
 	/** 每回合（各文明结算那一段）：进度、败露、到期 */
 	XWCORE_API void TickTurn(FXWWorld& World);

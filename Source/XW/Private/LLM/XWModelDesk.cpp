@@ -12,6 +12,9 @@
 #include "Misc/FileHelper.h"
 #include "World/AIRules.h"
 #include "World/ModelDesk.h"
+#include "World/Documents.h"
+#include "World/Memorials.h"
+#include "World/Errands.h"
 #include "World/XWWorld.h"
 
 FXWModelDesk::~FXWModelDesk()
@@ -54,6 +57,20 @@ void FXWModelDesk::AskAhead(const FXWWorld& World)
 		}
 		if (Batch.Num() > 0 && XWModelDesk::BuildGoals(World, Batch, TurnFor, Ask)) { Send(Ask); }
 	}
+	// 办敕令挑做法（L8b-3，本地）：等挑做法的差事的承办人，各国的都问（犹格文明的承办人也是自己挑）
+	TArray<FPersonHandle> Leaders;
+	for (const FErrand& E : World.Errands.List)
+	{
+		const FPerson* L = World.GetEntities().FindPerson(E.Leader);
+		if (!L || L->bProtagonist || !XWErrands::NeedsMethod(World, E.Id)) { continue; }
+		Leaders.AddUnique(E.Leader);
+		if (Leaders.Num() < PerAsk) { continue; }
+		FDeskAsk Ask;
+		if (XWModelDesk::BuildMethods(World, Leaders, TurnFor, Ask)) { Send(Ask); }
+		Leaders.Reset();
+	}
+	FDeskAsk Ask;
+	if (Leaders.Num() > 0 && XWModelDesk::BuildMethods(World, Leaders, TurnFor, Ask)) { Send(Ask); }
 }
 
 void FXWModelDesk::Send(const FDeskAsk& Ask)
@@ -81,6 +98,32 @@ void FXWModelDesk::Send(const FDeskAsk& Ask)
 			}
 			if (!bOk) { UE_LOG(LogTemp, Display, TEXT("[XW.LLM] desk ask failed (%s): rules decide"), *Reply.Error); }
 		});
+}
+
+void FXWModelDesk::WriteMemorials(FXWWorld& World)
+{
+	if (!XWLLM::IsEnabled() || !XWLLM::GetConfig().bValid) { return; }
+	const int32 Turn = World.GetCurrentTurn();
+	for (const FMemorial& M : World.Memorials.List)
+	{
+		if (M.Turn != Turn || M.Status != EMemorialStatus::Pending || !World.IsPlayerControlled(M.Civ)) { continue; }   // 只写玩家这回合要读的
+		FDeskWrite Write;
+		if (!XWModelDesk::BuildMemorial(World, M.Id, Write)) { continue; }
+		TArray<TSharedPtr<FJsonValue>> Messages = { XWLLM::MakeMessage(TEXT("system"), Write.System), XWLLM::MakeMessage(TEXT("user"), Write.User) };
+		TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetWriteToolName(), XWModelDesk::GetToolDescription(), XWModelDesk::GetWriteToolParameters()) };
+		const int32 Gen = Generation;
+		const int32 Doc = Write.Document;
+		FXWWorld* W = &World;
+		XWLLM::SendChatVia(EXWModelBackend::Local, /*bUrgent*/ false, Messages, Tools, [this, Gen, Doc, W](const FXWLLMReply& Reply)
+		{
+			if (Gen != Generation) { return; }   // 换过世界：W 已经不在了
+			FString Said, Inner;
+			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetWriteToolName(), TEXT("said")) : FString();
+			if (Args.IsEmpty() || !XWModelDesk::ParseWrite(Args, Said, Inner)) { return; }   // 写不出就照模板句
+			XWDocs::SetModelText(*W, Doc, false, Said);
+			XWDocs::SetModelText(*W, Doc, true, Inner);
+		});
+	}
 }
 
 void FXWModelDesk::Fill(FRuleSkip& Skip, int32 Turn) const
