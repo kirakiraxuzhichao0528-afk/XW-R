@@ -116,7 +116,7 @@
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
-  {"Check": "Pact", "From": 4, "To": 2, "Stage": "Gathering", "CounterAtLeast": 10},
+  {"Check": "Pact", "From": 4, "To": 2, "Stage": "Gathering"},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
   {"Do": "EndTurn"},
