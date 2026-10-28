@@ -146,15 +146,6 @@ namespace XWRules
 	XWCORE_API void TickDelegatedRescripts(FXWWorld& World);
 
 	/**
-	 * 这座城的精英（AI g6b，用户 2026-10-06 定）：城里的市民和从这座城派出去做事的人里，神性上限最高的「每城精英数」个；
-	 * 不含王、城主、倒下的、失控者。同分按句柄序。每回合现算
-	 */
-	XWCORE_API void GetElites(const FXWWorld& World, FCityHandle City, TArray<FPersonHandle>& Out);
-
-	/** 这个文明各城的精英合在一起（玩家介入 A-2：玩家操控的犹格文明只有精英还由大模型 / 规则行动） */
-	XWCORE_API void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSet<FPersonHandle>& Out);
-
-	/**
 	 * 托管（玩家介入 A-7d）：玩家文明的普通人交给规则做一种工作。工作照样记在 `World.PersonJobs`（玩家文明的普通人只有托管才有工作）；
 	 * 每回合规则那一步由 `RunDelegated` 做；做完一件或遇险（「遇敌回撤距离」内看得见站着的敌人）就放下工作、原地停下、变回待办，不回城、不打。
 	 * 接了五种：自动探索（新，没地方可探才停）· 挖宝（探完一处）· 传教（判定一次）· 闯神迹（只他一个人，闯一次；同一个神迹只托管一个人）· 救人（救回一个）。

@@ -1509,7 +1509,7 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		const FPerson* P = Entities.FindPerson(H);
 		if (!P) { continue; }
 		++Out.RankCounts[(int32)P->Rank];
-		if (P->Rank != ESequenceRank::Mortal) { Out.Elites.Add(H); }
+		if (P->Rank != ESequenceRank::Mortal) { Out.NonMortals.Add(H); }
 	}
 
 	// --- 外交：只列认识的国家，按情报层裁剪 ---
@@ -2362,8 +2362,8 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	TSharedRef<FJsonObject> Ranks = MakeShared<FJsonObject>();
 	for (int32 R = 0; R < Obs.RankCounts.Num(); ++R) { if (Obs.RankCounts[R] > 0) { Ranks->SetNumberField(GetSequenceRankName((ESequenceRank)R), Obs.RankCounts[R]); } }
 	Me->SetObjectField(TEXT("people"), Ranks);
-	TArray<TSharedPtr<FJsonValue>> Elites;
-	for (FPersonHandle H : Obs.Elites)
+	TArray<TSharedPtr<FJsonValue>> NonMortals;
+	for (FPersonHandle H : Obs.NonMortals)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { continue; }
@@ -2372,9 +2372,9 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		O->SetStringField(TEXT("rank"), GetSequenceRankName(P->Rank));
 		if (P->IsOnMap()) { O->SetField(TEXT("tile"), TileValue(World, P->TileIndex)); }
 		else { O->SetStringField(TEXT("inCity"), CityName(World, World.GetCities().GetCityOf(H))); }
-		Elites.Add(MakeShared<FJsonValueObject>(O));
+		NonMortals.Add(MakeShared<FJsonValueObject>(O));
 	}
-	Me->SetArrayField(TEXT("elites"), Elites);
+	Me->SetArrayField(TEXT("nonMortals"), NonMortals);
 	Root->SetObjectField(TEXT("civilization"), Me);
 
 	// 别国

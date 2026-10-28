@@ -58,7 +58,6 @@ Command.CannotPlace,建不起来
 Command.DealFailed,交易下不了（见规格 13）
 Command.DiploFailed,外交指令下不了（见规格 13）
 Command.Duplicate,方针重复：
-Command.Elite,精英自己行动，不用托管
 Command.InBattle,交战中不能待命，轮到他时用空过
 Command.InBattle2,交战中不能托管
 Command.InTerritory,城的领土里不能建城（自己的也不行）

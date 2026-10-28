@@ -863,9 +863,6 @@ namespace
 			const FCommandResult R = CheckOnMapStanding(P);
 			if (!R.bOk) { return R; }
 			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle2"))); }
-			TSet<FPersonHandle> Elites;
-			XWRules::GetElitesOfCivilization(World, P.Civilization, Elites);
-			if (Elites.Contains(A)) { return Fail(TEXT("Elite"), XWText::Str(TEXT("Command.Elite"))); }
 			EPersonJobKind Kind = EPersonJobKind::Num;
 			if (!XWData::FindEnumByName(C.Id.ToString(), &GetPersonJobKindId, Kind)) { return Fail(TEXT("UnknownJob"), XWText::Str(TEXT("Command.UnknownJob"))); }
 			if (C.Item.IsSet() && Kind != EPersonJobKind::Explore) { return Fail(TEXT("MapOnlyForExplore"), XWText::Str(TEXT("Command.MapOnlyForExplore"))); }

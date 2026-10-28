@@ -127,9 +127,6 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 	Out.Person = Handle;
 	Out.Name = XWFamily::GetDisplayName(World, Handle);   // 重名加括号（重做落地 2f）
 	Out.Rank = GetSequenceRankName(P->Rank);
-	TSet<FPersonHandle> Elites;
-	if (P->Civilization.IsSet()) { XWRules::GetElitesOfCivilization(World, P->Civilization, Elites); }
-	Out.bElite = Elites.Contains(Handle);
 	Out.bAdamChild = P->bAdamChild;
 	Out.bProtagonist = P->bProtagonist;
 	BuildRelations(World, Handle, Out);   // 关系页（重做落地 1f-1）
@@ -525,8 +522,8 @@ FString XWPersonPanel::DescribePreach(const FXWWorld& World, FPersonHandle Perso
 FString XWPersonPanel::Describe(const FXWPersonPanelData& D)
 {
 	if (!D.bValid) { return TEXT("no person selected"); }
-	FString S = FString::Printf(TEXT("%s%s | %s%s | %s\n  divinity %.0f wounded %.0f | movement %.1f / %.1f | attacks %d | range %d\n  %s\n  %s\n  %s"),
-		*D.Name, D.bProtagonist ? TEXT(" (Key of the Gate)") : D.bAdamChild ? TEXT(" (Child of Adam)") : TEXT(""), *D.Rank, D.bElite ? TEXT(" | elite (acts on its own)") : TEXT(""), D.Status.IsEmpty() ? TEXT("—") : *D.Status,
+	FString S = FString::Printf(TEXT("%s%s | %s | %s\n  divinity %.0f wounded %.0f | movement %.1f / %.1f | attacks %d | range %d\n  %s\n  %s\n  %s"),
+		*D.Name, D.bProtagonist ? TEXT(" (Key of the Gate)") : D.bAdamChild ? TEXT(" (Child of Adam)") : TEXT(""), *D.Rank, D.Status.IsEmpty() ? TEXT("—") : *D.Status,
 		D.Health, D.Wounded, D.MoveLeft, D.MoveMax, D.AttacksLeft, D.Range, *D.Attributes, *D.Gear, *D.Skills);
 	if (!D.Personality.IsEmpty()) { S += TEXT("\n  ") + D.Personality + TEXT(" | ") + D.PersonalityTip.Replace(TEXT("\n"), TEXT(" | ")); }   // 性格一行与悬停内容（0d）
 	auto Rows = [&S](const TArray<FXWPanelSlotRow>& List)   // 装备、术式槽（E-6a）
@@ -665,10 +662,6 @@ void SXWPersonPanel::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(10.0f, 0.0f, 0.0f, 3.0f)
 					[
 						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.bProtagonist ? D.Rank + TEXT(" · ") + XWText::Str(TEXT("PersonPanel.KeyOfGate")) : D.bAdamChild ? D.Rank + TEXT(" · ") + XWText::Str(TEXT("PersonPanel.AdamChild")) : D.Rank; }), EXWFontSize::Caption, XWColors::PaperDim)
-					]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(10.0f, 0.0f, 0.0f, 3.0f)
-					[
-						PersonPanelLine(Field([](const FXWPersonPanelData& D) { return D.bElite ? XWText::Str(TEXT("PersonPanel.Elite")) : FString(); }), EXWFontSize::Caption, XWColors::CinnabarHi)
 					]
 				]
 				// 页签：概况 · 关系 · 家族（重做落地 1f-1、2f；只有本国的人有关系页、家族页）

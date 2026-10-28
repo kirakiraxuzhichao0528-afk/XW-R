@@ -82,7 +82,6 @@ struct FXWPersonPanelData
 	FPersonHandle Person;
 	FString Name;
 	FString Rank;
-	bool bElite = false;
 	/** 亚当孕育的第一人（A-8f） */
 	bool bAdamChild = false;
 	/** 主角（犹格·索托斯，C-1a） */
@@ -146,7 +145,7 @@ struct FXWPersonPanelData
 
 namespace XWPersonPanel
 {
-	/** 按世界现算一个人的面板（精英看他所在文明的精英名单）；ChooserKind / ChooserSlot = 展开着的「换…」列表（E-6a） */
+	/** 按世界现算一个人的面板；ChooserKind / ChooserSlot = 展开着的「换…」列表（E-6a） */
 	XW_API void Build(const FXWWorld& World, FPersonHandle Person, FXWPersonPanelData& Out, int32 ChooserKind = 0, int32 ChooserSlot = INDEX_NONE);
 
 	/** 关系页（重做落地 1f-1，`UI/XWPersonRelations.cpp`）：不是本国的人不填 */
@@ -173,7 +172,7 @@ DECLARE_DELEGATE_OneParam(FOnXWPanelSelectPerson, FPersonHandle);
  *
  * | 区 | 内容 |
  * | --- | --- |
- * | 头部 | 名字、序列、「精英（自己行动）」 |
+ * | 头部 | 名字、序列 |
  * | 状态 | 一行：倒下 / 交战中 / 前往 |
  * | 条 | 神性与伤兵池、移动力、攻击次数 |
  * | 属性 | 四维（有效值）、射程、装备三槽、术式槽（只显示） |

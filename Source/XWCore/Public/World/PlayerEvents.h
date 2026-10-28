@@ -57,7 +57,7 @@ namespace XWPlayerEvents
 	XWCORE_API FPlayerEvent Make(FName Kind, const FString& Subject, int32 Count = 0);
 
 	/**
-	 * 这个文明现在的事件：剧情待选 · 研究空了（有能研究的才算）· 生产队列空了 · 交战里轮到本国的人（精英除外，他们照大模型 / 规则行动）或城 ·
+	 * 这个文明现在的事件：剧情待选 · 研究空了（有能研究的才算）· 生产队列空了 · 交战里轮到本国的人或城 ·
 	 * 别国的交易提议 / 议和提议待答复 · 信仰动荡 · 能晋升 · 信条可选 · 能免费换政令卡。挡的在前，同类按对象的先后
 	 */
 	XWCORE_API void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent>& Out);

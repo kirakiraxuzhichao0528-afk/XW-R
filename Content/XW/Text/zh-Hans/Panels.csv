@@ -320,7 +320,6 @@ PersonPanel.ChooseSkill,装进{Slot}：本国解开过的术式
 PersonPanel.Delegate,托管：{Job}
 PersonPanel.Delegated,托管中：{Job}
 PersonPanel.Downed,倒下
-PersonPanel.Elite,精英（自己行动）
 PersonPanel.EnterCity,进城
 PersonPanel.GodSkillFixed,神赐术式，不能换
 PersonPanel.DomainFixed,神赐领域，不能换

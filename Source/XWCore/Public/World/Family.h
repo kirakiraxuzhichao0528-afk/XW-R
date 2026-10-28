@@ -21,7 +21,7 @@ struct FRandomStream;
  *   没有恋人的、双方好感都到 MarryAffectionLine 也配（搭伙过日子）；同性可婚（不生孩子，2c）。主角不参加自动配对。
  *   再看已婚的：任一方对另一方好感低于 DivorceAffectionBelow，并且厌恶到 DivorceDislikeLine 或仇恨到 DivorceHatredLine，就离婚。
  *   赐婚（指令 `ArrangeMarriage`）：王指定本国两人结婚，走听令（按被赐婚的第一个人判），算政治联姻。
- * 结婚、离婚发世界事件（Married / Divorced），喜悦、好感走人际的事件表。精英由大模型定婚事在第 7 步。
+ * 结婚、离婚发世界事件（Married / Divorced），喜悦、好感走人际的事件表。大模型定婚事见大模型卡「新设计」（没排进第一版）。
  * ============================================================================
  */
 

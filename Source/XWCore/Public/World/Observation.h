@@ -375,7 +375,7 @@ struct FCivObservation
 	/** 按序列数人数（下标 = ESequenceRank） */
 	TArray<int32> RankCounts;
 	/** 非凡者名单 */
-	TArray<FPersonHandle> Elites;
+	TArray<FPersonHandle> NonMortals;
 
 	// --- 外交 ---
 	TArray<FObservedCiv> Others;

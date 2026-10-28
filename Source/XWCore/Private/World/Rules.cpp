@@ -2574,7 +2574,7 @@ namespace
 
 	/**
 	 * 闯神迹配队（d7）：最多 Room 人，第 i 个挑「第 Stage + i 关（剩下几关里轮着）考的属性」最高的（城主、王、专家、倒下的、
-	 * 神性不多于 档 × 10 的、选了留在城里的精英不挑）；落脚格按人分（带上本人从 Ring 查走得到）。Forced（大模型选的精英，g6b）排第一个
+	 * 神性不多于 档 × 10 的）；落脚格按人分（带上本人从 Ring 查走得到）。Forced（指定的人）排第一个
 	 */
 	void BuildTrialTeam(const FXWWorld& World, FCivilizationHandle CivHandle, const FCity* City, FPersonHandle King, const FSeenLandmark& Inst, int32 Room,
 		int32 Origin, const TArray<int32>& Ring, FPersonHandle Forced, TArray<FPersonHandle>& Team, TArray<int32>& Spots)
@@ -4301,14 +4301,9 @@ namespace
 		}
 
 		// 先派工作（出城的人这回合接着按工作行动），再管城里的人：跑派人那棵树（g3b，Content/XW/Data/AI/Dispatch.json）
-		// 玩家操控的犹格文明（A-2）：精英照规则行动，其余的人等玩家下令
+		// 玩家操控的犹格文明（A-2）：人等玩家下令（托管了的照工作做）；「精英照规则行动」2026-10-29 用户定删了
 		const bool bPlayer = World.IsPlayerControlled(CivHandle) && !World.bAutopilot;   // 托管长跑（L8c5b，用户定 4 甲）：犹格文明的人照别国派、照别国做
-		TSet<FPersonHandle> PlayerElites;
-		if (bPlayer)
-		{
-			GetElitesOfCivilization(World, CivHandle, PlayerElites);
-		}
-		else
+		if (!bPlayer)
 		{
 			FDispatchTreeContext Dispatch{ World, CivHandle, Stats };
 			XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
@@ -4324,7 +4319,7 @@ namespace
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (World.bAutopilot && P->bProtagonist) { continue; }   // 托管长跑：主角的个人行动不替他做（他的令由 XWAutopilot 下）
-			if (bPlayer && !PlayerElites.Contains(H))   // 玩家操控的普通人（A-2）：托管了的照工作做（A-7d），其余等玩家
+			if (bPlayer)   // 玩家操控的人（A-2）：托管了的照工作做（A-7d），其余等玩家
 			{
 				if (World.PersonJobs.Contains(H))
 				{
@@ -4401,37 +4396,6 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			for (const FString& K : Keys) { Ends += FString::Printf(TEXT(" %s %d"), *K, Stats->JobEnds[K]); }
 			OutLines.Add(FString::Printf(TEXT("Rule AI %s jobs ended: %s"), C ? *C->Name : TEXT("?"), *Ends));
 		}
-	}
-}
-
-void GetElites(const FXWWorld& World, FCityHandle CityHandle, TArray<FPersonHandle>& Out)
-{
-	Out.Reset();
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City) { return; }
-	const FPersonHandle King = World.GetKingOf(City->Civilization);
-	TArray<FPersonHandle> Pool = City->Citizens;
-	for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs) { if (J.Value.Home == CityHandle) { Pool.AddUnique(J.Key); } }
-	Pool.RemoveAll([&World, City, King](FPersonHandle H)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		return !P || H == XWGovernor::GetGovernor(World, *City) || H == King || !P->IsStanding() || P->IsMonster() || P->Civilization != City->Civilization || !XWLifeStage::IsAdult(*P);   // 未成年不算精英（2c）
-	});
-	Pool.Sort();
-	Algo::StableSortBy(Pool, [&World](FPersonHandle H) { return -World.GetEntities().FindPerson(H)->GetDivinityCeiling(); });
-	const int32 N = FMath::Max(0, (int32)XWAIRules::GetThreshold(TEXT("ElitesPerCity")));
-	for (int32 I = 0; I < N && I < Pool.Num(); ++I) { Out.Add(Pool[I]); }
-}
-
-void GetElitesOfCivilization(const FXWWorld& World, FCivilizationHandle Civ, TSet<FPersonHandle>& Out)
-{
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetCitiesOf(Civ, Cities);
-	for (FCityHandle City : Cities)
-	{
-		TArray<FPersonHandle> CityElites;
-		GetElites(World, City, CityElites);
-		Out.Append(CityElites);
 	}
 }
 

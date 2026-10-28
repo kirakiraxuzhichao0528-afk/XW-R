@@ -55,7 +55,6 @@ Command.CannotPlace,建てられない
 Command.DealFailed,取引の命令を出せない（仕様 13 を参照）
 Command.DiploFailed,外交の命令を出せない（仕様 13 を参照）
 Command.Duplicate,方針が重複している：
-Command.Elite,精鋭は自分で動くので、委任は不要
 Command.InBattle,交戦中は待機できない。手番が来たらパスを使う
 Command.InBattle2,交戦中は委任できない
 Command.InTerritory,都市の領土内には都市を築けない（自国のものでも不可）

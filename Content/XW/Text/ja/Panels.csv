@@ -314,7 +314,6 @@ PersonPanel.ChooseSkill,{Slot}に入れる：自国で解いた術式
 PersonPanel.Delegate,委任：{Job}
 PersonPanel.Delegated,委任中：{Job}
 PersonPanel.Downed,倒れている
-PersonPanel.Elite,精鋭（自分で行動）
 PersonPanel.EnterCity,都市に入る
 PersonPanel.GodSkillFixed,神賜術式。替えられない
 PersonPanel.DomainFixed,神賜領域。替えられない

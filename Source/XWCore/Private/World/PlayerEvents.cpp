@@ -156,9 +156,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		Out.Add(MoveTemp(E));
 	}
 
-	// 交战里轮到本国的人（精英除外）或城
-	TSet<FPersonHandle> Elites;
-	XWRules::GetElitesOfCivilization(World, Civ, Elites);
+	// 交战里轮到本国的人或城
 	for (int32 Z = 0; Z < World.BattleZones.Num(); ++Z)
 	{
 		const FBattleZone& Zone = World.BattleZones[Z];
@@ -171,17 +169,17 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		}
 		const FPersonHandle Actor = XWBattle::GetCurrentActor(World, Z);
 		const FPerson* P = World.GetEntities().FindPerson(Actor);
-		if (P && P->Civilization == Civ && P->IsOnMap() && P->IsStanding() && !Elites.Contains(Actor))
+		if (P && P->Civilization == Civ && P->IsOnMap() && P->IsStanding())
 		{
 			Out.Add(ForPerson(World, TEXT("BattleTurn"), Actor));
 		}
 	}
 
-	// 有人没命令（A-7c）：普通人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合还没被下过移动 / 攻击；精英自己行动，商人走商路，都不算
+	// 有人没命令（A-7c）：普通人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合还没被下过移动 / 攻击；商人走商路，不算
 	for (FPersonHandle H : CivData->People)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || !P->IsOnMap() || !P->IsStanding() || Elites.Contains(H)) { continue; }
+		if (!P || !P->IsOnMap() || !P->IsStanding()) { continue; }
 		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.PersonJobs.Contains(H)) { continue; }   // 托管中（A-7d）也不算
 		if (XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }
