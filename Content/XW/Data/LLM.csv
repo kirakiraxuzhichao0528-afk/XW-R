@@ -20,4 +20,10 @@ StoriesPerRequest,2,玩家介入 A-3i：上回合发生、等大模型选的剧�
 GovernorInterval,3,决策表里「隔回合问」的那几项（打造、项目、开商路）：同一座城隔这么多回合问一次，中间几回合照规则做（2026-10-07 用户定 3）
 QuestionsPerRequest,5,一个请求里决策点到这个数就不再加人（王那一段不拆），剩下的城主、战场、精英拆进同一文明的下一个请求（2026-10-07 用户定甲：大请求更容易被服务器回空）
 RequestsPerCiv,3,一个文明一回合最多发几个请求；拆不完的这回合交给规则
+LocalEndpoint,http://localhost:11434/v1,本地模型（第一版落地 L8b-1，用户定 N8 乙）：本机 Ollama / llama.cpp 的 OpenAI 兼容口；空 = 没有本地模型（个人行动照设置走联网或规则兜底）
+LocalModel,qwen3:4b,本地对话模型：开发机 RTX 3060 Laptop 6 GB 显存，游戏也占显存，8B 放不下，先用 4B（2026-10-28 查，装好后实测再换）
+LocalMaxConcurrent,1,本地模型同时几个请求
+LocalTimeoutSeconds,120,本地一次调用最长多久（本地慢，比联网长）
+EmbedModel,qwen3-embedding:0.6b,嵌入模型（L8b-6，用户定 4 乙）：走本地口 /embeddings，给角色档案算相关；空 = 不算向量（按最近与重要挑）
+OverflowQueue,4,一边排队超出并发这么多、另一边更空就挪过去（N8 乙）
 RetryEmpty,1,1 = 服务器回空（没调用工具、正文也取不到答案）时，30 秒预算里还够等一次就重问一次（2026-10-07 用户定乙）；0 = 不重问

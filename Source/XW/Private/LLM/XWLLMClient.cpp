@@ -64,9 +64,16 @@ namespace
 			else if (Key == TEXT("EliteIdlePeriod")) { XWData::ParseInt(T, Row, ValueCol, Out.EliteIdlePeriod, OutErrors); }
 			else if (Key == TEXT("ElitesPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.ElitesPerRequest, OutErrors); }
 			else if (Key == TEXT("StoriesPerRequest")) { XWData::ParseInt(T, Row, ValueCol, Out.StoriesPerRequest, OutErrors); }
+			else if (Key == TEXT("LocalEndpoint")) { Out.LocalEndpoint = Value; }
+			else if (Key == TEXT("LocalModel")) { Out.LocalModel = Value; }
+			else if (Key == TEXT("LocalMaxConcurrent")) { XWData::ParseInt(T, Row, ValueCol, Out.LocalMaxConcurrent, OutErrors); }
+			else if (Key == TEXT("LocalTimeoutSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.LocalTimeoutSeconds, OutErrors); }
+			else if (Key == TEXT("EmbedModel")) { Out.EmbedModel = Value; }
+			else if (Key == TEXT("OverflowQueue")) { XWData::ParseInt(T, Row, ValueCol, Out.OverflowQueue, OutErrors); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown setting: ") + Key); }
 		}
-		for (const TCHAR* Key : { TEXT("Endpoint"), TEXT("Model"), TEXT("TimeoutSeconds"), TEXT("MaxConcurrent"), TEXT("RequestsPerTurn"), TEXT("GovernorsPerRequest"), TEXT("DiplomacyPeriod"), TEXT("DiplomacyEvents"), TEXT("CityEvents"), TEXT("DirectionPeriod"), TEXT("DirectionOffset"), TEXT("WaitBudgetSeconds"), TEXT("EstimatedSeconds"), TEXT("BattlesPerRequest"), TEXT("EliteIdlePeriod"), TEXT("ElitesPerRequest"), TEXT("GovernorInterval"), TEXT("QuestionsPerRequest"), TEXT("RequestsPerCiv"), TEXT("RetryEmpty") })
+		for (const TCHAR* Key : { TEXT("Endpoint"), TEXT("Model"), TEXT("TimeoutSeconds"), TEXT("MaxConcurrent"), TEXT("RequestsPerTurn"), TEXT("GovernorsPerRequest"), TEXT("DiplomacyPeriod"), TEXT("DiplomacyEvents"), TEXT("CityEvents"), TEXT("DirectionPeriod"), TEXT("DirectionOffset"), TEXT("WaitBudgetSeconds"), TEXT("EstimatedSeconds"), TEXT("BattlesPerRequest"), TEXT("EliteIdlePeriod"), TEXT("ElitesPerRequest"), TEXT("GovernorInterval"), TEXT("QuestionsPerRequest"), TEXT("RequestsPerCiv"), TEXT("RetryEmpty"),
+			TEXT("LocalEndpoint"), TEXT("LocalModel"), TEXT("LocalMaxConcurrent"), TEXT("LocalTimeoutSeconds"), TEXT("EmbedModel"), TEXT("OverflowQueue") })
 		{
 			if (!Seen.Contains(Key)) { OutErrors.Add(FString::Printf(TEXT("%s missing setting %s"), File, Key)); }
 		}
@@ -76,6 +83,7 @@ namespace
 		if (Out.DirectionPeriod < 1) { OutErrors.Add(FString::Printf(TEXT("%s DirectionPeriod must be >= 1"), File)); }
 		if (Out.WaitBudgetSeconds <= 0.0f || Out.EstimatedSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s WaitBudgetSeconds and EstimatedSeconds must be > 0"), File)); }
 		if (Out.RequestsPerTurn < 1) { OutErrors.Add(FString::Printf(TEXT("%s RequestsPerTurn must be >= 1"), File)); }
+		if (Out.LocalMaxConcurrent < 1 || Out.LocalTimeoutSeconds <= 0.0f) { OutErrors.Add(FString::Printf(TEXT("%s LocalMaxConcurrent must be >= 1 and LocalTimeoutSeconds > 0"), File)); }
 		Out.bValid = OutErrors.Num() == ErrorsBefore;
 		Storage() = MoveTemp(Out);
 		Loaded() = true;
@@ -83,16 +91,22 @@ namespace
 
 	FXWDataTableRegistrar GTable(TEXT("LLM"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
 
-	/** 排队中的一次调用 */
+	/** 排队中的一次调用：Body 里的 model 发出时按实际走的那边填（L8b-1） */
 	struct FPending
 	{
-		FString Body;
+		TSharedPtr<FJsonObject> Body;
+		/** `/chat/completions` 或 `/embeddings` */
+		FString Path = TEXT("/chat/completions");
+		EXWModelBackend Backend = EXWModelBackend::Online;
+		/** 联网连不上时还能不能交给本地（交过一次就不再交） */
+		bool bMayFallBack = true;
 		TFunction<void(const FXWLLMReply&)> OnDone;
 		double EnqueuedAt = 0.0;
 	};
 
-	TArray<FPending>& Queue() { static TArray<FPending> Q; return Q; }
-	int32& InFlight() { static int32 N = 0; return N; }
+	TArray<FPending>& QueueOf(EXWModelBackend B) { static TArray<FPending> Q[(int32)EXWModelBackend::Num]; return Q[(int32)B]; }
+	int32& InFlightOf(EXWModelBackend B) { static int32 N[(int32)EXWModelBackend::Num] = {}; return N[(int32)B]; }
+	EXWModelBackend Other(EXWModelBackend B) { return B == EXWModelBackend::Online ? EXWModelBackend::Local : EXWModelBackend::Online; }
 
 	FString ToJsonString(const TSharedRef<FJsonObject>& Object)
 	{
@@ -159,37 +173,57 @@ namespace
 	}
 
 	void Pump();
+	void Enqueue(FPending&& Pending, bool bUrgent);
+
+	/** 这边的地址、模型、并发、超时 */
+	FString EndpointOf(EXWModelBackend B) { return B == EXWModelBackend::Local ? GetConfig().LocalEndpoint : GetConfig().Endpoint; }
+	int32 MaxConcurrentOf(EXWModelBackend B) { return FMath::Max(1, B == EXWModelBackend::Local ? GetConfig().LocalMaxConcurrent : GetConfig().MaxConcurrent); }
 
 	/** 真正发出一次（已经出队） */
 	void Start(FPending Pending)
 	{
 		const FXWLLMConfig& Config = GetConfig();
+		const EXWModelBackend B = Pending.Backend;
 		FString Where;
-		const FString Key = FindApiKey(Where);
+		const FString Key = B == EXWModelBackend::Online ? FindApiKey(Where) : FString();
 		const double Now = FPlatformTime::Seconds();
-		if (Key.IsEmpty())   // 排队期间密钥被删了
+		if (B == EXWModelBackend::Online && Key.IsEmpty())   // 排队期间密钥被删了
 		{
 			FXWLLMReply Reply;
 			Reply.Error = TEXT("no API key configured");
 			Reply.QueuedSeconds = Now - Pending.EnqueuedAt;
+			Reply.Backend = B;
 			Pending.OnDone(Reply);
 			return;
 		}
-		++InFlight();
+		if (Pending.Path == TEXT("/chat/completions")) { Pending.Body->SetStringField(TEXT("model"), B == EXWModelBackend::Local ? Config.LocalModel : Config.Model); }
+		++InFlightOf(B);
 		const TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Request = FHttpModule::Get().CreateRequest();
-		FString Url = Config.Endpoint;
+		FString Url = EndpointOf(B);
 		Url.RemoveFromEnd(TEXT("/"));
-		Request->SetURL(Url + TEXT("/chat/completions"));
+		Request->SetURL(Url + Pending.Path);
 		Request->SetVerb(TEXT("POST"));
 		Request->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
-		Request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Key);
-		Request->SetContentAsString(Pending.Body);
-		Request->SetTimeout(Config.TimeoutSeconds);
+		if (!Key.IsEmpty()) { Request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Key); }
+		Request->SetContentAsString(ToJsonString(Pending.Body.ToSharedRef()));
+		Request->SetTimeout(B == EXWModelBackend::Local ? Config.LocalTimeoutSeconds : Config.TimeoutSeconds);
 		const double QueuedSeconds = Now - Pending.EnqueuedAt;
 		Request->OnProcessRequestComplete().BindLambda(
-			[OnDone = MoveTemp(Pending.OnDone), Now, QueuedSeconds](FHttpRequestPtr Req, FHttpResponsePtr Response, bool bConnected)
+			[Pending = MoveTemp(Pending), Now, QueuedSeconds](FHttpRequestPtr Req, FHttpResponsePtr Response, bool bConnected) mutable
 			{
+				const EXWModelBackend B = Pending.Backend;
+				--InFlightOf(B);
+				if ((!bConnected || !Response.IsValid()) && B == EXWModelBackend::Online && Pending.bMayFallBack && IsBackendAvailable(EXWModelBackend::Local))
+				{
+					UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] online backend unreachable, handing the request to the local model"));   // 联网断了交给本地（N8 乙）
+					Pending.Backend = EXWModelBackend::Local;
+					Pending.bMayFallBack = false;
+					Enqueue(MoveTemp(Pending), /*bUrgent*/ true);
+					Pump();
+					return;
+				}
 				FXWLLMReply Reply;
+				Reply.Backend = B;
 				Reply.Seconds = FPlatformTime::Seconds() - Now;
 				Reply.QueuedSeconds = QueuedSeconds;
 				if (!bConnected || !Response.IsValid())
@@ -200,24 +234,46 @@ namespace
 				{
 					Reply.HttpCode = Response->GetResponseCode();
 					if (Reply.HttpCode != 200) { Reply.Error = FString::Printf(TEXT("HTTP %d: %s"), Reply.HttpCode, *Clip(Response->GetContentAsString())); }
-					else { ParseBody(Response->GetContentAsString(), Reply); }
+					else if (Pending.Path == TEXT("/chat/completions")) { ParseBody(Response->GetContentAsString(), Reply); }
+					else { Reply.RawBody = Response->GetContentAsString(); Reply.bOk = true; }   // 嵌入：调用方自己解析
 				}
-				--InFlight();
 				Pump();
-				OnDone(Reply);
+				Pending.OnDone(Reply);
 			});
 		Request->ProcessRequest();
 	}
 
-	/** 有空位就从队头发 */
+	void Enqueue(FPending&& Pending, bool bUrgent)
+	{
+		TArray<FPending>& Q = QueueOf(Pending.Backend);
+		if (bUrgent) { Q.Insert(MoveTemp(Pending), 0); } else { Q.Add(MoveTemp(Pending)); }
+	}
+
+	/** 有空位就从队头发（两边各自） */
 	void Pump()
 	{
-		while (Queue().Num() > 0 && InFlight() < FMath::Max(1, GetConfig().MaxConcurrent))
+		for (int32 I = 0; I < (int32)EXWModelBackend::Num; ++I)
 		{
-			FPending Next = MoveTemp(Queue()[0]);
-			Queue().RemoveAt(0);
-			Start(MoveTemp(Next));
+			const EXWModelBackend B = (EXWModelBackend)I;
+			while (QueueOf(B).Num() > 0 && InFlightOf(B) < MaxConcurrentOf(B))
+			{
+				FPending Next = MoveTemp(QueueOf(B)[0]);
+				QueueOf(B).RemoveAt(0);
+				Start(MoveTemp(Next));
+			}
 		}
+	}
+
+	/** 实际走哪边：想走的那边不能用就换；排队到 OverflowQueue、另一边更空就挪（N8 乙） */
+	bool Route(EXWModelBackend Preferred, EXWModelBackend& Out)
+	{
+		const EXWModelBackend Alt = Other(Preferred);
+		if (!IsBackendAvailable(Preferred)) { Out = Alt; return IsBackendAvailable(Alt); }
+		Out = Preferred;
+		const int32 Mine = QueueOf(Preferred).Num() + InFlightOf(Preferred) - MaxConcurrentOf(Preferred);
+		const int32 Theirs = QueueOf(Alt).Num() + InFlightOf(Alt) - MaxConcurrentOf(Alt);
+		if (Mine >= GetConfig().OverflowQueue && Theirs < Mine && IsBackendAvailable(Alt)) { Out = Alt; }
+		return true;
 	}
 }
 
@@ -317,22 +373,76 @@ TSharedPtr<FJsonValue> MakeTool(const FString& Name, const FString& Description,
 
 void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TSharedPtr<FJsonValue>>& Tools, TFunction<void(const FXWLLMReply&)> OnDone)
 {
+	SendChatVia(EXWModelBackend::Online, /*bUrgent*/ false, Messages, Tools, MoveTemp(OnDone));
+}
+
+bool IsBackendAvailable(EXWModelBackend Backend)
+{
+	const FXWLLMConfig& Config = GetConfig();
+	if (!Config.bValid) { return false; }
+	if (Backend == EXWModelBackend::Local) { return !Config.LocalEndpoint.IsEmpty() && !Config.LocalModel.IsEmpty(); }
+	FString Where;
+	return !Config.Endpoint.IsEmpty() && !FindApiKey(Where).IsEmpty();
+}
+
+void SendChatVia(EXWModelBackend Preferred, bool bUrgent, const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TSharedPtr<FJsonValue>>& Tools, TFunction<void(const FXWLLMReply&)> OnDone)
+{
 	const FXWLLMConfig& Config = GetConfig();
 	FXWLLMReply Fail;
-	FString Where;
 	if (!Config.bValid) { Fail.Error = FString::Printf(TEXT("%s has errors; see the Error lines in the log"), File); OnDone(Fail); return; }
-	if (FindApiKey(Where).IsEmpty()) { Fail.Error = TEXT("No API key configured"); OnDone(Fail); return; }
+	EXWModelBackend B;
+	if (!Route(Preferred, B)) { Fail.Error = TEXT("No model backend available (no API key and no local endpoint)"); OnDone(Fail); return; }
 
 	const TSharedRef<FJsonObject> Body = MakeShared<FJsonObject>();
-	Body->SetStringField(TEXT("model"), Config.Model);
 	Body->SetArrayField(TEXT("messages"), Messages);
 	if (Tools.Num() > 0) { Body->SetArrayField(TEXT("tools"), Tools); }
 
 	FPending Pending;
-	Pending.Body = ToJsonString(Body);
+	Pending.Body = Body;
+	Pending.Backend = B;
 	Pending.OnDone = MoveTemp(OnDone);
 	Pending.EnqueuedAt = FPlatformTime::Seconds();
-	Queue().Add(MoveTemp(Pending));
+	Enqueue(MoveTemp(Pending), bUrgent);
+	Pump();
+}
+
+void Embed(const TArray<FString>& Texts, TFunction<void(bool bOk, const TArray<TArray<float>>& Vectors)> OnDone)
+{
+	const FXWLLMConfig& Config = GetConfig();
+	if (!Config.bValid || Config.EmbedModel.IsEmpty() || Config.LocalEndpoint.IsEmpty() || Texts.Num() == 0) { OnDone(false, {}); return; }
+	const TSharedRef<FJsonObject> Body = MakeShared<FJsonObject>();
+	Body->SetStringField(TEXT("model"), Config.EmbedModel);
+	TArray<TSharedPtr<FJsonValue>> Input;
+	for (const FString& T : Texts) { Input.Add(MakeShared<FJsonValueString>(T)); }
+	Body->SetArrayField(TEXT("input"), Input);
+	FPending Pending;
+	Pending.Body = Body;
+	Pending.Path = TEXT("/embeddings");
+	Pending.Backend = EXWModelBackend::Local;
+	Pending.bMayFallBack = false;
+	Pending.EnqueuedAt = FPlatformTime::Seconds();
+	const int32 Count = Texts.Num();
+	Pending.OnDone = [OnDone = MoveTemp(OnDone), Count](const FXWLLMReply& Reply)
+	{
+		TArray<TArray<float>> Vectors;
+		TSharedPtr<FJsonObject> Root;
+		const TArray<TSharedPtr<FJsonValue>>* Data = nullptr;
+		if (Reply.bOk && FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Reply.RawBody), Root) && Root.IsValid() && Root->TryGetArrayField(TEXT("data"), Data))
+		{
+			for (const TSharedPtr<FJsonValue>& D : *Data)
+			{
+				const TSharedPtr<FJsonObject> O = D->AsObject();
+				const TArray<TSharedPtr<FJsonValue>>* E = nullptr;
+				if (!O.IsValid() || !O->TryGetArrayField(TEXT("embedding"), E)) { continue; }
+				TArray<float>& V = Vectors.AddDefaulted_GetRef();
+				for (const TSharedPtr<FJsonValue>& X : *E) { V.Add((float)X->AsNumber()); }
+			}
+		}
+		const bool bOk = Vectors.Num() == Count;
+		if (!bOk && Reply.bOk) { UE_LOG(LogTemp, Warning, TEXT("[XW.LLM] embeddings reply had %d vectors for %d texts"), Vectors.Num(), Count); }
+		OnDone(bOk, bOk ? Vectors : TArray<TArray<float>>());
+	};
+	Enqueue(MoveTemp(Pending), /*bUrgent*/ false);
 	Pump();
 }
 
@@ -362,8 +472,12 @@ bool IsEnabled() { return Enabled(); }
 
 void SetEnabled(bool bEnabled) { Enabled() = bEnabled; }
 
-int32 NumInFlight() { return InFlight(); }
+int32 NumInFlight() { return InFlightOf(EXWModelBackend::Online) + InFlightOf(EXWModelBackend::Local); }
 
-int32 NumQueued() { return Queue().Num(); }
+int32 NumQueued() { return QueueOf(EXWModelBackend::Online).Num() + QueueOf(EXWModelBackend::Local).Num(); }
+
+int32 NumInFlightOf(EXWModelBackend Backend) { return InFlightOf(Backend); }
+
+int32 NumQueuedOf(EXWModelBackend Backend) { return QueueOf(Backend).Num(); }
 
 } // namespace XWLLM
