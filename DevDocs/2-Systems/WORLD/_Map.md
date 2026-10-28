@@ -23,7 +23,9 @@ flowchart LR
     LAND_Tile["地块<br/>LAND.Tile"]
     LAND_Disasters["灾害<br/>LAND.Disasters"]
   end
+  BASE_Documents -.-> X_COURT
   BASE_Effects -.-> X_GODS
+  X_COURT(("COURT"))
   X_GODS(("GODS"))
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777

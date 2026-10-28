@@ -8,13 +8,13 @@
 
 | 骨架 | 准则 | 状态 | 重叠的系统卡 | 声明读写的卡 | 还在用旧数的卡 | 例外 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 12 | 0 | — |
-| [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 6 | 4 | — |
+| [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 13 | 0 | — |
+| [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 8 | 4 | — |
 | [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 38 | 1 | — |
 | [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 12 | 7 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 49 | 0 | — |
-| [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 36 | 0 | — |
-| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 39 | 8 | — |
+| [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 37 | 0 | — |
+| [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 41 | 8 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
 | [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 13 | 0 | — |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 9 | 34 | 7 |
@@ -34,7 +34,7 @@
 | [BASE.Civilization](NATIONS/文明.md) |  |  |  |  |  |  | 旧 |  |  |  |
 | [BASE.Combat](NATIONS/战斗.md) |  |  | 读写 | 读写·旧 | 读写 | 读写 | 读写 |  | 读 | 读·旧 |
 | [BASE.CombatState](NATIONS/交战状态与数值.md) |  |  |  |  |  |  |  |  | 读 |  |
-| [BASE.Documents](WORLD/文书.md) |  | 本身·读写 |  |  |  |  | 读⚠️读写 |  |  |  |
+| [BASE.Documents](WORLD/文书.md) |  | 本身·读写 |  |  |  |  | 读 |  |  |  |
 | [BASE.Effects](WORLD/效果.md) |  |  | 本身·读写 |  |  |  | 写 |  |  | 读·旧 |
 | [BASE.Entity](WORLD/实体表.md) |  |  |  |  |  |  |  |  | 读 |  |
 | [BASE.Era](GROWTH/时代.md) |  |  |  |  | 读写 |  |  |  | 读 |  |
@@ -56,9 +56,10 @@
 | [BASE.Vision](NATIONS/视野与认知.md) |  |  |  |  |  |  |  |  |  | 例外 |
 | [BASE.World](WORLD/世界状态.md) |  | 旧 | 读 | 旧 | 写 | 读写 | 读 |  | 读 | 例外 |
 | [COURT.Authority](COURT/王的精力与威望.md) | 读写 | 读 | 读 | 读写 | 读 |  | 读写 |  | 读 | 读·旧 |
+| [COURT.Dialogue](COURT/对话.md) | 读写 | 读写 |  |  |  |  | 读写 |  |  |  |
 | [COURT.Edicts](COURT/敕令.md) | 读写 | 写 | 读写 | 读写·旧 | 读写 | 读写 | 读写 |  |  | 旧 |
 | [DRIVE.Commands](DRIVE/指令层.md) | 本身·读写 |  | 读 | 读·旧 | 写 | 读写 |  |  |  | 旧 |
-| [DRIVE.LLM](DRIVE/大模型.md) | 读⚠️读写 | ⚠️读写·旧 |  |  | 读 | ⚠️读 | ⚠️读 | 读 |  | 旧 |
+| [DRIVE.LLM](DRIVE/大模型.md) | 读写 | 读写·旧 |  |  | 读 | 读 | 读 | 读 |  | 旧 |
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 |  | 读 |  | 读 | 读 | 旧 | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) | 读写 | 读写 |  | 读·旧 | 读写 | 读 | 读写·旧 | 读 |  |  |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 读写 | 读写 | 读 | 读写 | 读写·旧 | 读 | 读 | 读·例外 |

@@ -9,7 +9,7 @@
 flowchart TB
   subgraph T0["核心"]
     direction LR
-    COURT["核心 · 朝廷<br/>7 个系统"]
+    COURT["核心 · 朝廷<br/>8 个系统"]
     STORY["核心 · 剧情与记录<br/>2 个系统"]
   end
   subgraph T1["支撑"]

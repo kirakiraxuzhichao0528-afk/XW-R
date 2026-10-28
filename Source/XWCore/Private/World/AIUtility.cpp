@@ -7,6 +7,7 @@
 #include "Core/XWRandom.h"
 #include "Entity/Personality.h"
 #include "World/AIRules.h"
+#include "World/Dialogue.h"
 #include "World/Aging.h"
 #include "World/XWWorld.h"
 
@@ -536,4 +537,7 @@ namespace
 	FXWAIOptionRegistrar GSampleBold(TEXT("Sample"), TEXT("Bold"), &SampleCandidate);
 	FXWAIOptionRegistrar GSampleCareful(TEXT("Sample"), TEXT("Careful"), &SampleCandidate);
 	FXWAIOptionRegistrar GSampleSocial(TEXT("Sample"), TEXT("Social"), &SampleCandidate);
+
+	/** 对话按意图看的那项倾向给档（L8b-5）：对话在 L3，倾向在这里算，登记给它 */
+	struct FDialogueTendency { FDialogueTendency() { XWDialogue::SetTendencyReader(&XWAIUtility::GetTendency); } } GDialogueTendency;
 }

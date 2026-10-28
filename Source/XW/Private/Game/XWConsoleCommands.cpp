@@ -299,7 +299,7 @@ void RunSimulation(const TArray<FString>& Args)
 			ModelTurn.WaitBlocking();   // 不问的时候当场就结束了
 			if (World.bRuleAIPending) { UE_LOG(LogTemp, Error, TEXT("[XW.Sim] Turn %d schedule did not finish; rules not caught up"), World.GetCurrentTurn()); }
 		}
-		if (ReplayPath.IsEmpty() && Turn + 1 >= Turns - LLMTurns && LLMTurns > 0) { ModelDesk.AskAhead(World); }   // 下一回合要真问：提前问（L8b-2）
+		if (ReplayPath.IsEmpty() && Turn + 1 >= Turns - LLMTurns && LLMTurns > 0) { ModelDesk.EmbedDossiers(World); ModelDesk.AskAhead(World); }   // 下一回合要真问：提前问（L8b-2）
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 		XWSimStats::OnTurnEnd(World);
 		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the protagonist died, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）

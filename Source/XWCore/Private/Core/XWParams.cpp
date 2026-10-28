@@ -68,6 +68,7 @@
 #include "Story/StoryEngine.h"
 #include "World/Oracles.h"
 #include "World/Church.h"
+#include "World/Dossier.h"
 #include "World/Factions.h"
 #include "World/YogAbilities.h"
 
@@ -440,6 +441,17 @@ namespace
 		V.Field(TEXT("FeudLine"), P.FeudLine);
 		V.Field(TEXT("FeudDanger"), P.FeudDanger);
 		V.Field(TEXT("EmbezzleScale"), P.EmbezzleScale);
+	}
+
+	void Visit(FDossierParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("MaxEntries"), P.MaxEntries);
+		V.Field(TEXT("Shown"), P.Shown);
+		V.Field(TEXT("RelevanceWeight"), P.RelevanceWeight);
+		V.Field(TEXT("ImportanceWeight"), P.ImportanceWeight);
+		V.Field(TEXT("RecencyWeight"), P.RecencyWeight);
+		V.Field(TEXT("RecencyDecay"), P.RecencyDecay);
+		V.Field(TEXT("DefaultImportance"), P.DefaultImportance);
 	}
 
 	void Visit(FChurchParams& P, FXWParamVisitor& V)
@@ -1349,6 +1361,7 @@ namespace
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
 			MakeEntry<FYogAbilityParams>(TEXT("YogAbilities")),
 			MakeEntry<FChurchParams>(TEXT("Church")),
+			MakeEntry<FDossierParams>(TEXT("Dossier")),
 		};
 		return List;
 	}
@@ -1554,3 +1567,4 @@ XW_DEFINE_PARAMS(FStoryParams)
 XW_DEFINE_PARAMS(FOracleParams)
 XW_DEFINE_PARAMS(FYogAbilityParams)
 XW_DEFINE_PARAMS(FChurchParams)
+XW_DEFINE_PARAMS(FDossierParams)

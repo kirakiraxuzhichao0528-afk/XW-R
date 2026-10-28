@@ -3,13 +3,14 @@
 # 系统注册表
 每个系统一行。改卡片头部，不改这里。
 
-## COURT · 核心 · 朝廷（7）
+## COURT · 核心 · 朝廷（8）
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Obedience](COURT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 保留 | 在跑 |
 | [BASE.Weights](COURT/权重与方针表.md) | 权重与方针表 | L1 |  | XWCore: World/AIRules | AIRules.csv | 保留 | 在跑 |
 | [COURT.Authority](COURT/王的精力与威望.md) | 王的精力与威望 | L3 |  | XWCore: World/Authority<br>XWCore: World/YogAbilities | EnergyKinds.csv<br>EnergyCosts.csv<br>Params.csv#Authority<br>Sequences.csv<br>YogAbilities.csv<br>Params.csv#YogAbilities<br>zh-Hans/YogAbilities.csv | 保留 | 部分 |
+| [COURT.Dialogue](COURT/对话.md) | 对话 | L3 |  | XWCore: World/Dialogue | DialogueIntents.csv<br>Params.csv#Dialogue | 保留 | 部分 |
 | [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  | XWCore: World/Edicts<br>XWCore: World/EdictActions<br>XWCore: World/EdictsShared<br>XWCore: World/Tarot | Edicts.csv<br>SchemeGoals.csv<br>ReignNames.csv<br>Params.csv#Edicts | 保留 | 部分 |
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) | 玩家事件 | L5 |  | XWCore: World/PlayerEvents<br>XWCore: World/Memorials | PlayerEvents.csv<br>MemorialCauses.csv<br>Params.csv#Memorials | 重做 | 部分 |
 | [LAND.Government](COURT/政体.md) | 政体 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes<br>XWCore: World/Policies | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Policies.csv<br>Params.csv#Regime | 保留 | 部分 |
@@ -60,7 +61,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.Bonds](SOCIETY/人际.md) | 人际 | L3 |  | XWCore: World/Bonds<br>XWCore: World/Romance | MarriageCustoms.csv<br>RelationEvents.csv<br>SocialRules.csv<br>BondRules.csv<br>TypeRelations.csv<br>TypeRelationKinds.csv<br>Params.csv#Bonds<br>Params.csv#Romance | 保留 | 部分 |
-| [BASE.Experience](SOCIETY/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes | RelationEvents.csv<br>Params.csv#Experience | 保留 | 在跑 |
+| [BASE.Experience](SOCIETY/经历.md) | 经历 | L2 |  | XWCore: World/Experience<br>XWCore: Entity/ExperienceTypes<br>XWCore: World/Dossier | RelationEvents.csv<br>Params.csv#Experience<br>DossierEvents.csv<br>Params.csv#Dossier | 保留 | 在跑 |
 | [BASE.Kin](SOCIETY/亲属.md) | 亲属 | L3 | BASE.Network | XWCore: World/Kin |  | 保留 | 部分 |
 | [BASE.Network](SOCIETY/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>RelationCounters.csv<br>Interests.csv<br>Params.csv#Network | 保留 | 部分 |
 | [BASE.Person](SOCIETY/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: Entity/LifeStage<br>XWCore: World/Aging | Params.csv#LifeStage<br>PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Params.csv#Aging<br>Params.csv#Appearance<br>zh-Hans/Names.csv | 保留 | 在跑 |
@@ -119,7 +120,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.Data](WORLD/数据与参数.md) | 数据与参数 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive | Params.csv | 保留 | 在跑 |
-| [BASE.Documents](WORLD/文书.md) | 文书 | L2 |  | XWCore: World/Documents<br>XWCore: World/Dialogue | Params.csv#Documents<br>DialogueIntents.csv<br>Params.csv#Dialogue | 保留 | 部分 |
+| [BASE.Documents](WORLD/文书.md) | 文书 | L2 |  | XWCore: World/Documents | Params.csv#Documents | 保留 | 部分 |
 | [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers<br>XWCore: World/LandmarkModifiers | ModifierEffects.csv<br>Statuses.csv | 保留 | 在跑 |
 | [BASE.Entity](WORLD/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle |  | 保留 | 在跑 |
 | [BASE.Errands](WORLD/差事.md) | 差事 | L2 |  | XWCore: World/Errands<br>XWCore: World/ErrandPlans | ErrandKinds.csv<br>ErrandPlans.json<br>RewardPools.csv<br>Params.csv#Errands | 保留 | 部分 |

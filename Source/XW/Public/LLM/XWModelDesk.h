@@ -30,6 +30,8 @@ public:
 	void WriteMemorials(FXWWorld& World);
 	/** 对话（L8b-5）：在等回答的交本地模型演，回来下「回答」（来源大模型；模型失败照规则那一档） */
 	void ReplyDialogues(FXWWorld& World);
+	/** 角色档案（L8b-6）：还没算的条目与「这次问什么」交嵌入模型算向量，回来填回去（不等；关着大模型、本地口不在时什么都不做） */
+	void EmbedDossiers(FXWWorld& World);
 	/** 这一回合的答案放进 Skip（`Turn` = 规则这次跑的回合） */
 	void Fill(FRuleSkip& Skip, int32 Turn) const;
 	/** 路上还有没回来的 */

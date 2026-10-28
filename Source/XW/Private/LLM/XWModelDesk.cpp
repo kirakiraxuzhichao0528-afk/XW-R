@@ -13,6 +13,7 @@
 #include "World/AIRules.h"
 #include "World/ModelDesk.h"
 #include "World/Dialogue.h"
+#include "World/Dossier.h"
 #include "World/Commands.h"
 #include "World/Documents.h"
 #include "World/Memorials.h"
@@ -164,6 +165,33 @@ void FXWModelDesk::ReplyDialogues(FXWWorld& World)
 			Answer(Tier >= Low && Tier <= High ? Tier : RuleTier, Said + TEXT("\n---\n") + Inner);
 		});
 	}
+}
+
+void FXWModelDesk::EmbedDossiers(FXWWorld& World)
+{
+	if (!XWLLM::IsEnabled() || !XWLLM::IsBackendAvailable(EXWModelBackend::Local) || XWLLM::GetConfig().EmbedModel.IsEmpty()) { return; }
+	const int32 Gen = Generation;
+	TArray<FName> Keys;
+	TArray<FString> QueryTexts;
+	XWModelDesk::GetMissingQueries(Keys, QueryTexts);
+	if (Keys.Num() > 0)
+	{
+		XWLLM::Embed(QueryTexts, [Keys](bool bOk, const TArray<TArray<float>>& Vectors)
+		{
+			for (int32 I = 0; bOk && I < Keys.Num() && I < Vectors.Num(); ++I) { XWModelDesk::SetQueryVector(Keys[I], Vectors[I]); }
+		});
+	}
+	TArray<FPersonHandle> People;
+	TArray<int32> Indices;
+	TArray<FString> Texts;
+	XWDossier::GetUnembedded(World, /*Max*/ 64, People, Indices, Texts);
+	if (Texts.Num() == 0) { return; }
+	FXWWorld* W = &World;
+	XWLLM::Embed(Texts, [this, Gen, W, People, Indices, Texts](bool bOk, const TArray<TArray<float>>& Vectors)
+	{
+		if (!bOk || Gen != Generation) { return; }   // 换了局：不填
+		for (int32 I = 0; I < People.Num() && I < Vectors.Num(); ++I) { XWDossier::SetVector(*W, People[I], Indices[I], Texts[I], Vectors[I]); }
+	});
 }
 
 void FXWModelDesk::Fill(FRuleSkip& Skip, int32 Turn) const

@@ -124,6 +124,7 @@ void Record(FXWWorld& World, FPersonHandle PersonHandle, const FExperienceDef& D
 		if (++Kept == 2) { SecondOldest = I; }
 	}
 	if (Kept > Max && SecondOldest != INDEX_NONE) { Log.Segments.RemoveAt(SecondOldest); }
+	XWDossier::OnExperience(World, PersonHandle, Def, Other, City);   // 新的一段也进角色档案（L8b-6）
 }
 
 void Describe(const FXWWorld& World, FPersonHandle PersonHandle, TArray<FString>& OutLines)

@@ -2,6 +2,8 @@
 
 #include "Engine/World.h"
 #include "World/BuildingPosts.h"
+#include "World/Dossier.h"
+#include "Misc/FileHelper.h"
 #include "World/Era.h"
 #include "World/Gaze.h"
 #include "World/Modifiers.h"
@@ -2783,6 +2785,29 @@ namespace
 		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("%s"), *Line); }
 	}
 
+	/** 角色档案（第一版落地 L8b-6）：一个人的全部条目；export 写整局的 JSON 到 Saved/XW/Dossiers/ */
+	void DossierShow(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Dossier <person> | XW.Dossier export")); return; }
+		const FXWWorld& World = *Mode->GetSimWorldForDev();
+		if (Args[0] == TEXT("export"))
+		{
+			const FString Path = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("Dossiers"), FString::Printf(TEXT("dossiers_%s_t%d.json"), *FDateTime::Now().ToString(TEXT("%Y%m%d-%H%M%S")), World.GetCurrentTurn()));
+			const bool bOk = FFileHelper::SaveStringToFile(XWDossier::ExportJson(World), *Path, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+			XW_DEV_LOG(TEXT("%s %s"), bOk ? TEXT("Exported") : TEXT("Failed to write"), *Path);
+			return;
+		}
+		const FPersonHandle Person = ParsePerson(World, Args, 0);
+		if (!Person.IsSet()) { return; }
+		const TArray<FDossierEntry>* List = World.Dossiers.ByPerson.Find(Person);
+		XW_DEV_LOG(TEXT("%d entries"), List ? List->Num() : 0);
+		for (const FDossierEntry& E : List ? *List : TArray<FDossierEntry>())
+		{
+			XW_DEV_LOG(TEXT("  [%s %.2f%s] %s"), *E.Kind.ToString(), E.Importance, E.Vector.Num() > 0 ? TEXT(" vec") : TEXT(""), *E.Text);
+		}
+	}
+
 	/** 关系网络（重做落地 1a）：对象写法 —— self（心境）· civ:<序号> · god:<序号> · 人（名字或 #序号） */
 	FNetNode ParseNetTarget(const FXWWorld& World, const TArray<FString>& Args, int32 At)
 	{
@@ -3976,6 +4001,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevNetShow, "XW.Net.Show", "Relation network (redo 1a): a person's relation book, one line per tie with recent sources and the archived count. Usage: XW.Net.Show <person>", NetShow)
 	XW_DEV_COMMAND(GXWDevNetRules, "XW.Net.Rules", "Relation network (redo 1b): between two people, the type relation and affinity, the first person's personality factors, and the social rules in effect. Usage: XW.Net.Rules <person> <person>", NetRules)
 	XW_DEV_COMMAND(GXWDevNetAdd, "XW.Net.Add", "Relation network (redo 1a): writes one relation (reason Dev). Numbers add the amount (clamped 0~100); labels set when amount > 0, clear otherwise. Usage: XW.Net.Add <person> <kind Id> <self | civ:<index> | god:<index> | person> <amount>", NetAdd)
+	XW_DEV_COMMAND(GXWDevDossier, "XW.Dossier", "Character dossier (fed to the language model): lists a person's entries, or writes the whole game's dossiers as JSON. Usage: XW.Dossier <person> | XW.Dossier export", DossierShow)
 	XW_DEV_COMMAND(GXWDevPersonExp, "XW.Person.Exp", "Shows a person's experience log: count and spans per kind, with turn, other party and city. Usage: XW.Person.Exp <person>", PersonExp)
 	XW_DEV_COMMAND(GXWDevStoryTutorial, "XW.Story.Tutorial", "Shows / sets this game's tutorial switch (tutorial stories play only when on). Usage: XW.Story.Tutorial [0 | 1]", StoryTutorial)
 	XW_DEV_COMMAND(GXWDevStoryLog, "XW.Story.Log", "Lists recent story fragments: turn, Id, civ, roles, choice, summary. Usage: XW.Story.Log [count=20]", StoryLog)

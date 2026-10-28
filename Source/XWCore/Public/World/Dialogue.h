@@ -75,8 +75,14 @@ struct FWorldDialogues
 	int32 NextId = 1;
 };
 
+enum class ETendency : uint8;
+
 namespace XWDialogue
 {
+	/** 倾向怎么读：规则兜底（L5）登记它的八维倾向，对话（L3）不往上层调（C1-07）；没登记时一律 50 */
+	using FTendencyReader = float (*)(const FXWWorld& World, FPersonHandle Person, ETendency Tendency);
+	XWCORE_API void SetTendencyReader(FTendencyReader Reader);
+
 	XWCORE_API const FDialogue* Find(const FXWWorld& World, int32 Id);
 	/** 主角现在开着的对话（最新的一场）；没有返回空 */
 	XWCORE_API const FDialogue* FindOpenOf(const FXWWorld& World, FPersonHandle Host);

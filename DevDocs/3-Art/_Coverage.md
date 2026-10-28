@@ -9,6 +9,7 @@
 | [AGENT.Obedience](../2-Systems/COURT/听令.md) | COURT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md) | — |  |
 | [BASE.Weights](../2-Systems/COURT/权重与方针表.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
 | [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 保留 | [UI.GameUI](UI/局内界面.md)、[UI.TopBar](UI/顶栏.md) | — |  |
+| [COURT.Dialogue](../2-Systems/COURT/对话.md) | COURT | 部分 | 保留 | [UI.Dialogue](UI/召见对话框.md) | — |  |
 | [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [DRIVE.PlayerEvents](../2-Systems/COURT/玩家事件.md) | COURT | 部分 | 重做 | [UI.GameUI](UI/局内界面.md)、[UI.NotifyBar](UI/通知栏.md) | — |  |
 | [LAND.Government](../2-Systems/COURT/政体.md) | COURT | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
@@ -78,7 +79,7 @@
 | [DRIVE.Replay](../2-Systems/DRIVE/重放.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.RuleAI](../2-Systems/DRIVE/规则兜底.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Data](../2-Systems/WORLD/数据与参数.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Documents](../2-Systems/WORLD/文书.md) | WORLD | 部分 | 保留 | [UI.Dialogue](UI/召见对话框.md) | — |  |
+| [BASE.Documents](../2-Systems/WORLD/文书.md) | WORLD | 部分 | 保留 | — | — |  |
 | [BASE.Effects](../2-Systems/WORLD/效果.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/WORLD/实体表.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | — | — |  |

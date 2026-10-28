@@ -11,6 +11,7 @@
 #include "Serialization/JsonSerializer.h"
 #include "World/AIDecisions.h"
 #include "World/Dialogue.h"
+#include "World/Dossier.h"
 #include "World/Authority.h"
 #include "World/Documents.h"
 #include "World/Memorials.h"
@@ -51,8 +52,23 @@ namespace
 			{ TEXT("Parts"), FText::FromString(Parts) } });
 	}
 
-	/** 一个人的人设：名字、性格、倾向分档（高 ≥ 65、低 ≤ 35）；L8b-6 换成角色档案 */
-	FString Persona(const FXWWorld& World, FPersonHandle H)
+	const TCHAR* const QueryRoles[] = { TEXT("Prompt.Desk.KingRole"), TEXT("Prompt.Desk.GoalRole"), TEXT("Prompt.Desk.MethodRole"), TEXT("Prompt.Memo.Role"), TEXT("Prompt.Talk.Role") };
+	TMap<FName, TArray<float>>& Queries() { static TMap<FName, TArray<float>> M; return M; }
+
+	/** 角色档案挑出来的几条（L8b-6）；一条都没有返回空 */
+	FString DossierLines(const FXWWorld& World, FPersonHandle H, const TCHAR* RoleKey)
+	{
+		const TArray<float>* Query = Queries().Find(FName(RoleKey));
+		TArray<const FDossierEntry*> Picked;
+		XWDossier::Select(World, H, Query ? *Query : TArray<float>(), Picked);
+		if (Picked.Num() == 0) { return FString(); }
+		FString Out = TEXT("\n") + XWText::Str(TEXT("Prompt.Dossier.Header"));
+		for (const FDossierEntry* E : Picked) { Out += TEXT("\n- ") + E->Text; }
+		return Out;
+	}
+
+	/** 一个人的人设：名字、性格、倾向分档（高 ≥ 65、低 ≤ 35），再加角色档案里和这次问的事最相关的几条（L8b-6） */
+	FString Persona(const FXWWorld& World, FPersonHandle H, const TCHAR* RoleKey)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { return FString(); }
@@ -69,7 +85,8 @@ namespace
 		return XWText::StrF(TEXT("Prompt.Desk.Persona"), FFormatNamedArguments{
 			{ TEXT("Name"), FText::FromString(P->Name) }, { TEXT("Civ"), FText::FromString(Civ ? Civ->Name : FString()) },
 			{ TEXT("Personality"), FText::FromString(XWPersonality::DescribeForPrompt(P->Personality)) },
-			{ TEXT("High"), FText::FromString(High.IsEmpty() ? FString(TEXT("-")) : High) }, { TEXT("Low"), FText::FromString(Low.IsEmpty() ? FString(TEXT("-")) : Low) } });
+			{ TEXT("High"), FText::FromString(High.IsEmpty() ? FString(TEXT("-")) : High) }, { TEXT("Low"), FText::FromString(Low.IsEmpty() ? FString(TEXT("-")) : Low) } })
+			+ DossierLines(World, H, RoleKey);
 	}
 
 	/** 一题：决策点的候选（两个以上才问）；加进 Out，题目的文字加进 Text */
@@ -108,7 +125,7 @@ bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out)
 	const FPersonHandle King = World.GetRulerOf(M->Civ);
 	const FKingRegard Regard = King.IsSet() ? XWAuthority::GetRegard(World, M->Author, King) : FKingRegard();
 	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Memo.Role"));
-	Out.User = Persona(World, M->Author) + TEXT("\n")
+	Out.User = Persona(World, M->Author, TEXT("Prompt.Memo.Role")) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Memo.Regard"), FFormatNamedArguments{ { TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)) }, { TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)) }, { TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)) } }) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Memo.Draft"), FFormatNamedArguments{ { TEXT("Said"), FText::FromString(XWDocs::RenderSaid(World, *Doc)) }, { TEXT("Inner"), FText::FromString(XWDocs::RenderInner(World, *Doc)) },
 			{ TEXT("Truthful"), FText::FromString(XWText::Str(XWDocs::IsTruthful(*Doc) ? TEXT("Prompt.Memo.Honest") : TEXT("Prompt.Memo.Lying"))) } }) + TEXT("\n\n")
@@ -133,7 +150,7 @@ bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out
 		if (Doc && P) { History += P->Name + TEXT(": ") + XWDocs::RenderSaid(World, *Doc) + TEXT("\n"); }
 	}
 	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Talk.Role"));
-	Out.User = Persona(World, D->Waiting) + TEXT("\n")
+	Out.User = Persona(World, D->Waiting, TEXT("Prompt.Talk.Role")) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Memo.Regard"), FFormatNamedArguments{ { TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)) }, { TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)) }, { TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)) } }) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Talk.State"), FFormatNamedArguments{ { TEXT("History"), FText::FromString(History) }, { TEXT("Intent"), FText::FromString(XWText::Str(*(FString(TEXT("Prompt.Intent.")) + D->WaitingIntent.ToString()))) },
 			{ TEXT("Low"), XWText::Int(OutLow) }, { TEXT("High"), XWText::Int(OutHigh) }, { TEXT("Rule"), XWText::Int(D->RuleTier) } }) + TEXT("\n\n")
@@ -147,6 +164,18 @@ int32 ParseTier(const FString& ArgumentsJson)
 	int32 Tier = -1;
 	if (FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ArgumentsJson), Root) && Root.IsValid()) { Root->TryGetNumberField(TEXT("tier"), Tier); }
 	return Tier;
+}
+
+void SetQueryVector(FName RoleKey, const TArray<float>& Vector) { Queries().Add(RoleKey, Vector); }
+
+void GetMissingQueries(TArray<FName>& OutKeys, TArray<FString>& OutTexts)
+{
+	for (const TCHAR* Key : QueryRoles)
+	{
+		if (Queries().Contains(FName(Key))) { continue; }
+		OutKeys.Add(FName(Key));
+		OutTexts.Add(XWText::Str(Key));
+	}
 }
 
 const TCHAR* GetWriteToolName() { return TEXT("write"); }
@@ -185,7 +214,7 @@ bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAs
 	for (const TCHAR* D : KingDecisions) { AddQuestion(World, King, D, Out, Questions); }
 	if (Out.Questions.Num() == 0) { return false; }
 	Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(TEXT("Prompt.Desk.KingRole"));
-	Out.User = Persona(World, King) + TEXT("\n")
+	Out.User = Persona(World, King, TEXT("Prompt.Desk.KingRole")) + TEXT("\n")
 		+ XWText::StrF(TEXT("Prompt.Desk.KingState"), FFormatNamedArguments{ { TEXT("Gold"), XWText::Int(FMath::RoundToInt(XWHoldings::Get(World, FHolder::Treasury(P->Civilization), EYieldType::Gold))) }, { TEXT("Turn"), XWText::Int(World.GetCurrentTurn()) } })
 		+ TEXT("\n\n") + Questions + TEXT("\n") + XWText::Str(TEXT("Prompt.Desk.Answer"));
 	return true;
@@ -204,7 +233,7 @@ namespace
 		{
 			FString One;
 			if (!AddQuestion(World, H, Decision, Out, One)) { continue; }
-			Text += Persona(World, H) + TEXT("\n") + One + TEXT("\n");
+			Text += Persona(World, H, RoleKey) + TEXT("\n") + One + TEXT("\n");
 		}
 		if (Out.Questions.Num() == 0) { return false; }
 		Out.System = XWText::Str(TEXT("Prompt.Desk.System")) + TEXT("\n\n") + XWText::Str(RoleKey);

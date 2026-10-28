@@ -379,7 +379,7 @@ namespace XWCombat
 	//
 	//   倒下满 `DownedDeathTurns`（5）回合直接死；期间伤兵池每回合衰减。
 	//   两件事都要**站在同一格**（倒下的人不占格），各花一次攻击次数、清空剩余移动力。
-	//   俘获挂起（Q-047）。
+	//   俘获见 `Captives.h`（第一版落地 L7b）。
 
 	/** 处决：同一格的**敌对者**就地斩杀；装备掉在原地，处决者就站在那格，回合结算时捡走 */
 	XWCORE_API EFallenActionResult ExecuteFallen(FXWWorld& World, FPersonHandle Executioner, FPersonHandle Fallen);

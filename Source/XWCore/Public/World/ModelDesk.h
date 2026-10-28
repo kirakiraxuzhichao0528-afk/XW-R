@@ -79,6 +79,13 @@ namespace XWModelDesk
 	XWCORE_API int32 ParseTier(const FString& ArgumentsJson);
 
 	/** 别国的王这一题：`King.*` 里有两个以上候选的决策点；没有可问的返回 false */
+	/**
+	 * 角色档案挑哪几条（L8b-6）：按「这次问的是什么」（各用处的角色说明，键 `Prompt.Desk.KingRole` 这类）的嵌入向量算相关。
+	 * 向量由调度算好填进来（不进存档，只是提示的缓存）；还没有的那一处只看重要与最近
+	 */
+	XWCORE_API void SetQueryVector(FName RoleKey, const TArray<float>& Vector);
+	/** 还没有向量的用处与它的文字 */
+	XWCORE_API void GetMissingQueries(TArray<FName>& OutKeys, TArray<FString>& OutTexts);
 	XWCORE_API bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAsk& Out);
 	/** 个人目标：这几个人各一题（候选少于两个的跳过）；一个都没有返回 false */
 	XWCORE_API bool BuildGoals(const FXWWorld& World, const TArray<FPersonHandle>& People, int32 TurnFor, FDeskAsk& Out);

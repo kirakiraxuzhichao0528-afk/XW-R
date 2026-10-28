@@ -250,6 +250,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, AIRecords.GoalDirty);
 	Mark(TEXT("Dialogues"));   // 对话（第一版落地 L8b-5）
 	Ar << Dialogues.List << Dialogues.NextId;
+	Mark(TEXT("Dossiers"));   // 角色档案（第一版落地 L8b-6）
+	XWArchive::SerializeSorted(Ar, Dossiers.ByPerson);
 
 	if (Ar.IsLoading())
 	{

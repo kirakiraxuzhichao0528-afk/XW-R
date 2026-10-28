@@ -20,7 +20,7 @@
 
 （无）
 
-## 保留（83）
+## 保留（84）
 
 - [AGENT.Appeasement](GROWTH/安抚物.md) 安抚物 · 在跑
 - [AGENT.Equipment](GROWTH/装备与打造.md) 装备与打造 · 在跑
@@ -61,6 +61,7 @@
 - [BASE.Weights](COURT/权重与方针表.md) 权重与方针表 · 在跑
 - [BASE.World](WORLD/世界状态.md) 世界状态 · 在跑
 - [COURT.Authority](COURT/王的精力与威望.md) 王的精力与威望 · 部分
+- [COURT.Dialogue](COURT/对话.md) 对话 · 部分
 - [COURT.Edicts](COURT/敕令.md) 敕令 · 部分
 - [DRIVE.Commands](DRIVE/指令层.md) 指令层 · 在跑
 - [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) 玩家输入与开发命令 · 在跑
