@@ -307,3 +307,21 @@ BattleBar.Break.Surrender,投降
 BattleBar.Inspired,振奋
 BattleBar.Auto,{Name}（兜底）
 MapLabel.Capture,俘获
+MapLabel.Mark.Flood,洪
+MapLabel.Mark.Drought,旱
+MapLabel.Mark.Plague,疫
+MapLabel.Mark.Closed,闭
+MapLabel.Mark.Sick,病
+MapLabel.Work,{Item} · 在建 {Stage} / 3
+MapLabel.Site.Difficulty,难度 {Level}
+MapLabel.Site.Chapter,第 {Chapter} / {Total} 章
+MapLabel.Site.Team,{Name}在探
+MapLabel.Site.OtherTeam,别国的人在探
+MapLabel.Site.Idle,没人在探
+MapLabel.Site.Done,探完了
+MapLabel.Site.Leaf,落叶之地
+MapMenu.Title,这一格
+MapMenu.Presence,亲临
+MapMenu.Cost,{Kind} {Amount}
+MapMenu.PresenceHint,亲临：这一片这回合亮起、看得清；会被在这里低语的神注视
+Demo.WatchAlert,哨石场：{Name}走近了（{Steps} 步）

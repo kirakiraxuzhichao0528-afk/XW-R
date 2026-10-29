@@ -24,6 +24,8 @@ namespace XWHighlightColors
 	inline const FLinearColor Unusable = FLinearColor::FromSRGBColor(FColor(0x8A, 0x86, 0x80, 0xFF));
 	/** 交战区域 = 米白细轮廓（A-6b，用户 2026-10-09 定甲） */
 	inline const FLinearColor Zone     = FLinearColor::FromSRGBColor(FColor(0xE8, 0xDF, 0xCC, 0xD0));
+	/** 亲临的那一片 = 淡紫（第一版落地 L9a-14，照批三样张） */
+	inline const FLinearColor Presence = FLinearColor::FromSRGBColor(FColor(0xC9, 0xB8, 0xFF, 0xFF));
 }
 
 /** 一个标记（玩家介入 A-4c）：这一格描一圈，格心画一个小牌子写字（推荐城址的名次） */

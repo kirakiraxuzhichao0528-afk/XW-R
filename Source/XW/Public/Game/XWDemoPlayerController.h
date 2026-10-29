@@ -195,6 +195,8 @@ public:
 	FString DescribeCityPanel();
 	/** 星位图：打开 / 当作点了某个节点 / 打出内容（开发命令 `XW.Star.*`，A-9b） */
 	void OpenStarChartForDev() { OpenStarChart(3); }
+	/** 地图右键菜单（L9a-14）：开发命令 `XW.Map.Menu` 在这一格开菜单（画在视口中间偏右下），Pick 就当作点了第一项 */
+	bool OpenMapMenuForDev(int32 Tile, bool bPick);
 	/** 献祭与神谕面板（玩家介入 D-6b）：开发命令 `XW.Oracle 开` 用 */
 	void OpenOraclePanel();
 	/** 体制面板（玩家介入 E-3b；5b 起）：Page 0 政体 · 1 宗教体制 · 2 信条（E-3c）；开发命令 `XW.Policy open` 也用 */
@@ -456,6 +458,21 @@ private:
 	/** 鼠标下是哪块城市横幅 */
 	FCityHandle FindBannerAtMouse() const;
 
+	// 地图右键菜单与亲临（第一版落地 L9a-14，用户定 C4 甲）
+	/** 菜单开在第几回合（过了回合就收） */
+	int32 MapMenuTurn = INDEX_NONE;
+	/** 亲临那一片现在亮着的中心格（跟世界里的不一样就重设高亮） */
+	int32 PresenceLitTile = INDEX_NONE;
+	/** 没选人时右键单击一格：开菜单（亲临）；开不了返回 false */
+	bool OpenMapMenu(int32 Tile, const FVector2f* At = nullptr);
+	void CloseMapMenu();
+	/** 菜单开着时这一下左键归菜单：点中能用的一项就执行；不管点没点中都收菜单、吃掉这一下 */
+	bool HandleMapMenuClick();
+	/** 执行菜单的一项（点中了或开发命令） */
+	void RunMapMenuItem(FName Id, int32 Tile);
+	/** 亲临的那一片（`IsPresentAt`）这一回合亮起 */
+	void TickPresenceHighlight();
+
 	// 交战（A-6b）
 	TSharedPtr<SWidget> BattleQueueRoot;
 	FString BattleQueueSignature;
@@ -490,6 +507,8 @@ private:
 	TSet<FPersonHandle> NotifyKnownPeople;
 	TSet<FName> NotifyKnownBoosts;
 	TSet<FString> NotifySeenWonders;
+	/** 哨石场报信（L9a-14）：上一次在本国哨石场几步内的敌人（新出现的才发一条） */
+	TSet<FPersonHandle> NotifyWatchedEnemies;
 	const class FXWWorld* LastNotifyWorld = nullptr;
 	double NotifyAt = -1.0;
 	void AddHappening(FXWHappening Happening);

@@ -8,8 +8,16 @@
 #include "Entity/EntityRegistry.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "World/CityYields.h"
+#include "World/Disasters.h"
+#include "World/Errands.h"
+#include "World/Exploration.h"
+#include "World/Family.h"
+#include "World/ImprovementTypes.h"
+#include "World/Improving.h"
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
+
+#include "Brushes/SlateRoundedBoxBrush.h"
 
 #include "Engine/GameViewportClient.h"
 #include "Engine/LocalPlayer.h"
@@ -61,6 +69,58 @@ namespace
 	FVector2f LabelMeasure(const FString& S, const FSlateFontInfo& Font)
 	{
 		return FVector2f(FSlateApplication::Get().GetRenderer()->GetFontMeasureService()->Measure(S, Font));
+	}
+
+	/** 受灾、染病的小圆标（L9a-14，照批三样张）：直径 20 的色圆，中间一个字；重的外面再套一圈亮色 */
+	constexpr float MarkSize = 20.0f;
+	const FLinearColor MarkFlood    = FLinearColor::FromSRGBColor(FColor(0x2F, 0x6F, 0xA8));
+	const FLinearColor MarkDrought  = FLinearColor::FromSRGBColor(FColor(0xB0, 0x82, 0x2F));
+	const FLinearColor MarkPlague   = FLinearColor::FromSRGBColor(FColor(0x5F, 0x8A, 0x3A));
+	const FLinearColor MarkPlague2  = FLinearColor::FromSRGBColor(FColor(0x3F, 0x6A, 0x1A));
+	const FLinearColor MarkPlagueRing = FLinearColor::FromSRGBColor(FColor(0xA0, 0xD0, 0x60));
+	const FLinearColor MarkClosed   = FLinearColor::FromSRGBColor(FColor(0x5A, 0x4A, 0x52));
+	/** 亲临、右键菜单的淡紫（样张 #c9b8ff） */
+	const FLinearColor MenuViolet   = FLinearColor::FromSRGBColor(FColor(0xC9, 0xB8, 0xFF));
+
+	void LabelMark(FSlateWindowElementList& Out, int32 Layer, const FGeometry& G, const FVector2f& TopLeft, const FLinearColor& Color, const TCHAR* GlyphKey, bool bRing)
+	{
+		static const FSlateRoundedBoxBrush Circle(FLinearColor::White, MarkSize * 0.5f);
+		static const FSlateRoundedBoxBrush Ring(FLinearColor::White, MarkSize * 0.5f + 2.0f);
+		if (bRing) { FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(FVector2f(MarkSize + 4.0f, MarkSize + 4.0f), FSlateLayoutTransform(TopLeft - FVector2f(2.0f, 2.0f))), &Ring, ESlateDrawEffect::None, MarkPlagueRing); }
+		FSlateDrawElement::MakeBox(Out, Layer + 1, G.ToPaintGeometry(FVector2f(MarkSize, MarkSize), FSlateLayoutTransform(TopLeft)), &Circle, ESlateDrawEffect::None, Color);
+		const FSlateFontInfo Font = FXWStyle::Font(EXWFontSize::Caption, true);
+		const FString Glyph = XWText::Str(GlyphKey);
+		const FVector2f Size = LabelMeasure(Glyph, Font);
+		LabelText(Out, Layer + 2, G, TopLeft + FVector2f((MarkSize - Size.X) * 0.5f, (MarkSize - Size.Y) * 0.5f), Glyph, Font, XWColors::Paper);
+	}
+
+	/** 虚线框（工地） */
+	void LabelDashedRect(FSlateWindowElementList& Out, int32 Layer, const FGeometry& G, const FVector2f& Pos, const FVector2f& Size, const FLinearColor& Color)
+	{
+		const FVector2f Corners[5] = { Pos, Pos + FVector2f(Size.X, 0.0f), Pos + Size, Pos + FVector2f(0.0f, Size.Y), Pos };
+		for (int32 E = 0; E < 4; ++E)
+		{
+			const FVector2f A = Corners[E], B = Corners[E + 1];
+			const float Len = FVector2f::Distance(A, B);
+			const FVector2f Dir = (B - A) / FMath::Max(1.0f, Len);
+			for (float T = 0.0f; T < Len; T += 8.0f)
+			{
+				TArray<FVector2f> Seg = { A + Dir * T, A + Dir * FMath::Min(Len, T + 5.0f) };
+				FSlateDrawElement::MakeLines(Out, Layer, G.ToPaintGeometry(), MoveTemp(Seg), ESlateDrawEffect::None, Color, true, 2.0f);
+			}
+		}
+	}
+
+	/** 菱形（探索点）：转 45 度的方块，外面一圈描边色、里面一层底色 */
+	void LabelDiamond(FSlateWindowElementList& Out, int32 Layer, const FGeometry& G, const FVector2f& Center, float Side, const FLinearColor& Edge, const FLinearColor& Fill)
+	{
+		const FSlateBrush* White = FCoreStyle::Get().GetBrush(TEXT("WhiteBrush"));
+		const FSlateRenderTransform Rotate(FQuat2f(FMath::DegreesToRadians(45.0f)));
+		FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(FVector2f(Side, Side), FSlateLayoutTransform(Center - FVector2f(Side, Side) * 0.5f), Rotate, FVector2f(0.5f, 0.5f)), White, ESlateDrawEffect::None, Edge);
+		const float Inner = Side - 4.0f;
+		FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(FVector2f(Inner, Inner), FSlateLayoutTransform(Center - FVector2f(Inner, Inner) * 0.5f), Rotate, FVector2f(0.5f, 0.5f)), White, ESlateDrawEffect::None, Fill);
+		const float Dot = 6.0f;
+		FSlateDrawElement::MakeBox(Out, Layer, G.ToPaintGeometry(FVector2f(Dot, Dot), FSlateLayoutTransform(Center - FVector2f(Dot, Dot) * 0.5f), Rotate, FVector2f(0.5f, 0.5f)), White, ESlateDrawEffect::None, Edge);
 	}
 }
 
@@ -176,10 +236,25 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 				LabelBox(OutDrawElements, TextLayer + 1, AllottedGeometry, BarPos, FVector2f(BarW * Progress, 3.0f), XWColors::Gold);
 			}
 			L.BannerRects.Emplace(H, FSlateRect(Pos.X, Pos.Y, Pos.X + Width, Pos.Y + Height));
+
+			// 受灾小圆标（L9a-14）：横幅右边一排；记忆中的别国城不挂（现在闹不闹灾玩家不该知道）
+			if (bRemembered) { continue; }
+			float MarkX = Pos.X + Width + 4.0f;
+			const float MarkY = Pos.Y + (Height - MarkSize) * 0.5f;
+			auto Mark = [&](const FLinearColor& Color, const TCHAR* Key, bool bRing)
+			{
+				LabelMark(OutDrawElements, BoxLayer + 1, AllottedGeometry, FVector2f(MarkX, MarkY), Color, Key, bRing);
+				MarkX += MarkSize + 4.0f;
+			};
+			const FCityDisaster* D = XWDisasters::Find(*World, H);
+			if (D && D->LastFlood != INDEX_NONE && World->GetCurrentTurn() - D->LastFlood <= 1) { Mark(MarkFlood, TEXT("MapLabel.Mark.Flood"), false); }   // 洪水当回合结算：这一回合与上一回合泡过的都挂
+			if (XWDisasters::IsDrought(*World, H)) { Mark(MarkDrought, TEXT("MapLabel.Mark.Drought"), false); }
+			if (const int32 Plague = XWDisasters::GetPlagueLevel(*World, H); Plague > 0) { Mark(Plague >= 2 ? MarkPlague2 : MarkPlague, TEXT("MapLabel.Mark.Plague"), Plague >= 2); }
+			if (XWDisasters::IsQuarantined(*World, H)) { Mark(MarkClosed, TEXT("MapLabel.Mark.Closed"), false); }
 		}
 	}
 
-	if (Part == EXWMapLabelPart::Banners) { return TextLayer + 2; }
+	if (Part == EXWMapLabelPart::Banners) { return TextLayer + 3; }
 
 	// --- 倒下的人头顶倒计时（犹格文明正看得见的格上） ---
 	if (Knowledge)
@@ -196,6 +271,92 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, At - FVector2f(Size.X * 0.5f + 6.0f, Size.Y + 4.0f), FVector2f(Size.X + 12.0f, Size.Y + 4.0f), XWColors::InkPanel);
 			LabelText(OutDrawElements, TextLayer, AllottedGeometry, At - FVector2f(Size.X * 0.5f, Size.Y + 2.0f), S, SmallFont, XWColors::CinnabarHi);
 		});
+	}
+
+	// --- 染病（L9a-14）：看得见的格上、在城外的染病的人，头顶右边一个「病」 ---
+	if (Knowledge)
+	{
+		for (const TPair<FPersonHandle, int32>& I : World->Disasters.Infected)
+		{
+			const FPerson* Person = World->GetEntities().FindPerson(I.Key);
+			if (!Person || !Person->IsOnMap() || !Knowledge->IsVisible(Person->TileIndex) || !XWDisasters::IsInfected(*World, I.Key)) { continue; }
+			FVector2f At;
+			if (!P.Project(Renderer->GetTileIconAnchor(Person->TileIndex) + FVector(0.0f, 0.0f, LabelWorldZ), At)) { continue; }
+			LabelMark(OutDrawElements, BoxLayer, AllottedGeometry, At + FVector2f(14.0f, -MarkSize - 6.0f), MarkPlague, TEXT("MapLabel.Mark.Sick"), false);
+		}
+	}
+
+	// --- 工地（L9a-14）：看得见的格上正在修改良的（`TileWork1~3`），虚线框 + 「改良名 · 在建 n / 3」 ---
+	if (bBanners && Knowledge)
+	{
+		const FName Quick = XWImprove::GetQuickWorkKind();
+		for (const FErrand& E : World->Errands.List)
+		{
+			if (E.Status != EErrandStatus::Active || E.Kind == Quick || !XWImprove::IsTileWorkKind(E.Kind) || !Knowledge->IsVisible(E.TargetTile)) { continue; }
+			FVector2f At;
+			if (!P.Project(Renderer->GetTileIconAnchor(E.TargetTile), At)) { continue; }
+			const FImprovementDef* Def = XWImprovements::Find(E.Goal);
+			const int32 Stage = FMath::Clamp(FMath::FloorToInt(E.Progress / 100.0f * 3.0f) + 1, 1, 3);
+			const FString S = XWText::Fmt(TEXT("MapLabel.Work"), TEXT("Item"), FText::FromString(Def ? Def->DisplayName : E.Goal.ToString()), TEXT("Stage"), XWText::Int(Stage));
+			const FVector2f Box(44.0f, 30.0f);
+			LabelDashedRect(OutDrawElements, BoxLayer, AllottedGeometry, At - Box * 0.5f, Box, XWColors::Gold);
+			const FVector2f Size = LabelMeasure(S, SmallFont);
+			const FVector2f TextPos = At + FVector2f(-Size.X * 0.5f, Box.Y * 0.5f + 3.0f);
+			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, TextPos - FVector2f(6.0f, 1.0f), Size + FVector2f(12.0f, 2.0f), XWColors::InkPanel);
+			LabelText(OutDrawElements, TextLayer, AllottedGeometry, TextPos, S, SmallFont, XWColors::GoldHi);
+		}
+	}
+
+	// --- 探索点（L9a-14）：本国发现了的，青色菱形 + 种类、难度、第几章、谁在探；探完的变灰。落叶之地只在本国城里有宝图时标 ---
+	if (bBanners && L.Viewer.IsSet())
+	{
+		const FString Sep(TEXT(" · "));
+		auto DrawSite = [&](int32 Tile, const FString& Text, bool bDone)
+		{
+			FVector2f At;
+			if (!P.Project(Renderer->GetTileIconAnchor(Tile) + FVector(0.0f, 0.0f, LabelWorldZ * 0.5f), At)) { return; }
+			const FLinearColor Edge = bDone ? XWColors::PaperDim : XWColors::Teal;
+			LabelDiamond(OutDrawElements, BoxLayer, AllottedGeometry, At, 24.0f, Edge, bDone ? XWColors::InkPanel : FLinearColor(0.004f, 0.012f, 0.011f, 0.8f));
+			const FVector2f Size = LabelMeasure(Text, SmallFont);
+			const FVector2f TextPos = At + FVector2f(-Size.X * 0.5f, 22.0f);
+			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, TextPos - FVector2f(8.0f, 1.0f), Size + FVector2f(16.0f, 2.0f), XWColors::InkPanel);
+			LabelText(OutDrawElements, TextLayer, AllottedGeometry, TextPos, Text, SmallFont, bDone ? XWColors::PaperDim : XWColors::Paper);
+		};
+		auto TeamOf = [&](FPersonHandle Leader) -> FString
+		{
+			const FPerson* Who = World->GetEntities().FindPerson(Leader);
+			if (!Who) { return XWText::Str(TEXT("MapLabel.Site.Idle")); }
+			if (Who->Civilization != L.Viewer) { return XWText::Str(TEXT("MapLabel.Site.OtherTeam")); }
+			return XWText::Fmt(TEXT("MapLabel.Site.Team"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(*World, Leader)));
+		};
+		for (const FExploreSite& Site : World->Exploration.Sites)
+		{
+			if (!XWExploration::IsKnownBy(Site, L.Viewer)) { continue; }
+			FString S = GetExploreSiteKindName(Site.Kind);
+			if (Site.bDone) { DrawSite(Site.Tile, S + Sep + XWText::Str(TEXT("MapLabel.Site.Done")), true); continue; }
+			S += Sep + XWText::Fmt(TEXT("MapLabel.Site.Difficulty"), TEXT("Level"), XWText::Int(Site.Difficulty));
+			const FErrand* Team = Site.Errand != INDEX_NONE ? XWErrands::Find(*World, Site.Errand) : nullptr;
+			const int32 Chapter = XWExploration::GetProgress(Site, L.Viewer).Chapter;
+			const int32 Total = XWExploration::GetChapterCount(Site);
+			if (Chapter > 0 || (Team && Team->Status == EErrandStatus::Active))
+			{
+				S += Sep + XWText::Fmt(TEXT("MapLabel.Site.Chapter"), TEXT("Chapter"), XWText::Int(FMath::Min(Chapter + 1, Total)), TEXT("Total"), XWText::Int(Total));
+			}
+			S += Sep + (Team && Team->Status == EErrandStatus::Active ? TeamOf(Team->Leader) : XWText::Str(TEXT("MapLabel.Site.Idle")));
+			DrawSite(Site.Tile, S, false);
+		}
+		for (const FLeafSite& Leaf : World->Exploration.Leaves)
+		{
+			const FItemInstance* MapItem = Leaf.Map.IsSet() ? World->Items.Find(Leaf.Map) : nullptr;
+			const FCity* Holder = MapItem && MapItem->Where.Place == EItemPlace::City ? World->GetCities().Find(MapItem->Where.City) : nullptr;
+			if (!Holder || Holder->Civilization != L.Viewer) { continue; }   // 落叶之地只在本国城里有宝图时标
+			const FFallenLeafKindDef* Kind = XWExploration::FindLeafKind(Leaf.Kind);
+			FString S = XWText::Str(TEXT("MapLabel.Site.Leaf"));
+			if (Kind) { S += Sep + Kind->DisplayName; }
+			S += Sep + XWText::Fmt(TEXT("MapLabel.Site.Difficulty"), TEXT("Level"), XWText::Int(Leaf.Difficulty));
+			S += Sep + (Leaf.Explorer.IsSet() ? TeamOf(Leaf.Explorer) : XWText::Str(TEXT("MapLabel.Site.Idle")));
+			DrawSite(Leaf.Tile, S, false);
+		}
 	}
 
 	// --- 俘获：选中的人能俘获的敌人头上一个金框按钮（第一版落地 L9a-12），位置记下来给宿主判点击 ---
@@ -227,6 +388,62 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 		C.A = 1.0f - Age / (float)FloatSeconds;
 		const FVector2f Size = LabelMeasure(F.Text, FloatFont);
 		LabelText(OutDrawElements, TextLayer + 2, AllottedGeometry, At - FVector2f(Size.X * 0.5f, Size.Y + 40.0f * Age / (float)FloatSeconds), F.Text, FloatFont, C);
+	}
+
+	// --- 右键菜单（L9a-14，照批三样张）：标题一行、每项一行（右边小字是花费，点不了的灰掉、下面一行原因）、底下一行说明 ---
+	L.MenuItemRects.Reset();
+	L.MenuRect = FSlateRect();
+	if (L.MenuItems.Num() > 0)
+	{
+		const int32 MenuLayer = TextLayer + 3;
+		const FSlateFontInfo ItemFont = FXWStyle::Font(EXWFontSize::Body);
+		const FString Title = XWText::Str(TEXT("MapMenu.Title"));
+		const FVector2f TitleSize = LabelMeasure(Title, SmallFont);
+		const FVector2f HintSize = L.MenuHint.IsEmpty() ? FVector2f::ZeroVector : LabelMeasure(L.MenuHint, SmallFont);
+		const float RowH = 34.0f, WhyH = 18.0f, PadX = 14.0f;
+		float Width = FMath::Max(250.0f, HintSize.X + PadX * 2.0f);
+		float Height = 6.0f + TitleSize.Y + 6.0f;
+		for (const FXWMapMenuItem& It : L.MenuItems)
+		{
+			Width = FMath::Max(Width, LabelMeasure(It.Label, ItemFont).X + LabelMeasure(It.Note, SmallFont).X + PadX * 2.0f + 24.0f);
+			Height += RowH + (!It.bEnabled && !It.Why.IsEmpty() ? WhyH : 0.0f);
+		}
+		Height += L.MenuHint.IsEmpty() ? 6.0f : HintSize.Y + 12.0f;
+		FVector2f Pos = L.MenuAt + FVector2f(6.0f, 6.0f);   // 贴着鼠标右下，出了屏就翻到左上
+		if (Pos.X + Width > LocalSize.X) { Pos.X = L.MenuAt.X - 6.0f - Width; }
+		if (Pos.Y + Height > LocalSize.Y) { Pos.Y = L.MenuAt.Y - 6.0f - Height; }
+		LabelBox(OutDrawElements, MenuLayer, AllottedGeometry, Pos, FVector2f(Width, Height), XWColors::InkDeep * FLinearColor(1.0f, 1.0f, 1.0f, 0.92f));
+		LabelBox(OutDrawElements, MenuLayer, AllottedGeometry, Pos, FVector2f(Width, 2.0f), MenuViolet);
+		L.MenuRect = FSlateRect(Pos.X, Pos.Y, Pos.X + Width, Pos.Y + Height);
+		LabelText(OutDrawElements, MenuLayer + 1, AllottedGeometry, Pos + FVector2f(PadX, 6.0f), Title, SmallFont, XWColors::PaperDim);
+		const FVector2f Mouse = FVector2f(AllottedGeometry.AbsoluteToLocal(FSlateApplication::Get().GetCursorPos()));
+		float Y = Pos.Y + 6.0f + TitleSize.Y + 6.0f;
+		for (const FXWMapMenuItem& It : L.MenuItems)
+		{
+			const FSlateRect Row(Pos.X, Y, Pos.X + Width, Y + RowH);
+			L.MenuItemRects.Add(Row);
+			if (It.bEnabled && Row.ContainsPoint(FVector2D(Mouse))) { LabelBox(OutDrawElements, MenuLayer + 1, AllottedGeometry, FVector2f(Row.Left, Row.Top), FVector2f(Width, RowH), FLinearColor(MenuViolet.R, MenuViolet.G, MenuViolet.B, 0.15f)); }
+			const FVector2f LabelSize = LabelMeasure(It.Label, ItemFont);
+			LabelBox(OutDrawElements, MenuLayer + 1, AllottedGeometry, FVector2f(Pos.X + PadX, Y + RowH * 0.5f - 3.0f), FVector2f(6.0f, 6.0f), It.bEnabled ? MenuViolet : XWColors::PaperFaint);
+			LabelText(OutDrawElements, MenuLayer + 2, AllottedGeometry, FVector2f(Pos.X + PadX + 16.0f, Y + (RowH - LabelSize.Y) * 0.5f), It.Label, ItemFont, It.bEnabled ? XWColors::Paper : XWColors::PaperDim);
+			if (!It.Note.IsEmpty())
+			{
+				const FVector2f NoteSize = LabelMeasure(It.Note, SmallFont);
+				LabelText(OutDrawElements, MenuLayer + 2, AllottedGeometry, FVector2f(Pos.X + Width - PadX - NoteSize.X, Y + (RowH - NoteSize.Y) * 0.5f), It.Note, SmallFont, XWColors::PaperDim);
+			}
+			Y += RowH;
+			if (!It.bEnabled && !It.Why.IsEmpty())
+			{
+				LabelText(OutDrawElements, MenuLayer + 2, AllottedGeometry, FVector2f(Pos.X + PadX + 16.0f, Y - 4.0f), It.Why, SmallFont, XWColors::CinnabarHi);
+				Y += WhyH;
+			}
+		}
+		if (!L.MenuHint.IsEmpty())
+		{
+			LabelBox(OutDrawElements, MenuLayer + 1, AllottedGeometry, FVector2f(Pos.X + PadX, Y + 3.0f), FVector2f(Width - PadX * 2.0f, 1.0f), XWColors::PaperFaint);
+			LabelText(OutDrawElements, MenuLayer + 2, AllottedGeometry, FVector2f(Pos.X + PadX, Y + 7.0f), L.MenuHint, SmallFont, XWColors::PaperDim);
+		}
+		return MenuLayer + 3;
 	}
 	return TextLayer + 3;
 }

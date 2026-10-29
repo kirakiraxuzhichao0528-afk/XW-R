@@ -7,6 +7,8 @@
 
 #include "World/Chronicle.h"
 #include "World/Exploration.h"
+#include "World/Authority.h"
+#include "World/GodSpecials.h"
 #include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
 #include "UI/XWPortraitStudio.h"
@@ -2433,6 +2435,7 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 {
 	if (bCapitalPicking) { return; }   // 选首都时左键归选首都（A-4c）
+	if (HandleMapMenuClick()) { return; }   // 右键菜单开着：这一下归菜单（L9a-14）
 	if (bPlacing) { OnPlacementClick(Tile); return; }   // 放置区域、构筑神迹时左键归放置（A-8b）
 	// 点到的格子动一下（地图美术重做 R-8：枝叶沙沙、窗亮起来、水起涟漪、神迹醒过来），神迹浮出低语
 	if (AXWDemoGameMode* FxMode = GetDemoMode())
@@ -2530,6 +2533,8 @@ void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
 		else if (RightDrag < 3.0f && bPlacing) { EndPlacement(); }   // 放置模式：右键单击取消（A-8b）
 		else if (RightDrag < 3.0f && PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); }   // 「移动」「攻击」选目标：右键单击取消
 		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && SelectedPerson.IsSet() && !bCapitalPicking) { OrderSelectedTo(RightPressTile); }
+		else if (RightDrag < 3.0f && RightPressTile != INDEX_NONE && !bCapitalPicking) { OpenMapMenu(RightPressTile); }   // 没选人：右键菜单（亲临，L9a-14 用户定 C4 甲）
+		else if (RightDrag < 3.0f) { CloseMapMenu(); }
 		RightPressTile = INDEX_NONE;
 	}
 	if (SelectedPerson.IsSet() && FPlatformTime::Seconds() - SelectionRefreshedAt > 0.5)   // 人走了、回合过了：范围跟着变
@@ -3953,6 +3958,24 @@ void AXWDemoPlayerController::TickNotifications()
 			AddHappening(MoveTemp(Hp));
 		}
 	}
+	// 哨石场报信（神的特色 · 格赫罗斯，L9a-14）：本国哨石场几步内新出现的敌人发一条，点了镜头移过去；一直在范围里不重复
+	{
+		TArray<XWGodSpecials::FWatchAlert> Alerts;
+		XWGodSpecials::GetWatchAlerts(*World, CivHandle, Alerts);
+		TSet<FPersonHandle> Near;
+		for (const XWGodSpecials::FWatchAlert& A : Alerts)
+		{
+			Near.Add(A.Enemy);
+			if (bNewWorld || NotifyWatchedEnemies.Contains(A.Enemy)) { continue; }
+			FXWHappening Hp;
+			Hp.Key = FString::Printf(TEXT("S|%s|%d"), *A.Enemy.ToString(), Turn);
+			Hp.Text = XWText::Fmt(TEXT("Demo.WatchAlert"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(*World, A.Enemy)), TEXT("Steps"), XWText::Int(A.Steps));
+			Hp.Turn = Turn;
+			if (const FPerson* Enemy = World->GetEntities().FindPerson(A.Enemy)) { Hp.Tile = Enemy->TileIndex; }
+			AddHappening(MoveTemp(Hp));
+		}
+		NotifyWatchedEnemies = MoveTemp(Near);
+	}
 	Happenings.RemoveAll([Turn](const FXWHappening& H) { return H.Turn < Turn - 2; });   // 3 回合后自动消失
 
 	// 拼条目：先事件（挡的在前），再大事（新的在上）；最多 8 条
@@ -4064,6 +4087,119 @@ FCityHandle AXWDemoPlayerController::FindBannerAtMouse() const
 	return FCityHandle();
 }
 
+bool AXWDemoPlayerController::OpenMapMenu(int32 Tile, const FVector2f* At)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !MapLabels.IsValid() || !World->GetGrid().IsValidIndex(Tile) || !World->GetProtagonist().IsSet()) { return false; }
+	float MouseX = 0.0f, MouseY = 0.0f;
+	int32 SizeX = 0, SizeY = 0;
+	GetViewportSize(SizeX, SizeY);
+	if (SizeX <= 0) { return false; }
+	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
+	if (At) { MouseX = At->X * Dpi; MouseY = At->Y * Dpi; }
+	else if (!GetMousePosition(MouseX, MouseY)) { return false; }
+	// 亲临（神事 3）：能不能下照指令的检查（没到那一阶、冷却、这回合已经亲临过、精力不够），点不了的灰掉写原因
+	FXWCommand C;
+	C.Verb = ECommandVerb::YogPresence;
+	C.Source = ECommandSource::Player;
+	C.Issuer = World->GetProtagonist();
+	C.Tile = Tile;
+	FXWMapMenuItem Item;
+	Item.Id = TEXT("Presence");
+	Item.Label = XWText::Str(TEXT("MapMenu.Presence"));
+	EEnergyKind Kind = EEnergyKind::Num;
+	int32 Amount = 0;
+	if (XWYogAbilities::GetCost(*World, C, Kind, Amount)) { Item.Note = XWText::Fmt(TEXT("MapMenu.Cost"), TEXT("Kind"), FText::FromString(GetEnergyKindName(Kind)), TEXT("Amount"), XWText::Int(Amount)); }
+	const FCommandResult Check = XWCommand::Check(*World, C);
+	Item.bEnabled = Check.bOk;
+	Item.Why = Check.bOk ? FString() : Check.Text;
+	MapLabels->MenuItems = { Item };
+	MapLabels->MenuHint = XWText::Str(TEXT("MapMenu.PresenceHint"));
+	MapLabels->MenuTile = Tile;
+	MapLabels->MenuAt = FVector2f(MouseX / Dpi, MouseY / Dpi);
+	MapMenuTurn = World->GetCurrentTurn();
+	return true;
+}
+
+void AXWDemoPlayerController::CloseMapMenu()
+{
+	if (!MapLabels.IsValid()) { return; }
+	MapLabels->MenuItems.Reset();
+	MapLabels->MenuItemRects.Reset();
+	MapLabels->MenuTile = INDEX_NONE;
+	MapMenuTurn = INDEX_NONE;
+}
+
+bool AXWDemoPlayerController::HandleMapMenuClick()
+{
+	if (!MapLabels.IsValid() || MapLabels->MenuItems.Num() == 0) { return false; }
+	float MouseX = 0.0f, MouseY = 0.0f;
+	int32 SizeX = 0, SizeY = 0;
+	GetViewportSize(SizeX, SizeY);
+	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, SizeX), FMath::Max(1, SizeY))));
+	FName Picked;
+	if (SizeX > 0 && GetMousePosition(MouseX, MouseY))
+	{
+		const FVector2D Local(MouseX / Dpi, MouseY / Dpi);
+		for (int32 I = 0; I < MapLabels->MenuItemRects.Num() && I < MapLabels->MenuItems.Num(); ++I)
+		{
+			if (MapLabels->MenuItemRects[I].ContainsPoint(Local) && MapLabels->MenuItems[I].bEnabled) { Picked = MapLabels->MenuItems[I].Id; }
+		}
+	}
+	const int32 Tile = MapLabels->MenuTile;
+	CloseMapMenu();
+	if (!Picked.IsNone()) { RunMapMenuItem(Picked, Tile); }
+	return true;
+}
+
+void AXWDemoPlayerController::RunMapMenuItem(FName Id, int32 Tile)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || Id != TEXT("Presence")) { return; }
+	FXWCommand C;
+	C.Verb = ECommandVerb::YogPresence;
+	C.Source = ECommandSource::Player;
+	C.Issuer = World->GetProtagonist();
+	C.Tile = Tile;
+	const FCommandResult Result = Mode->IssuePlayerCommand(C, XWYogStart::FindYogCivilization(*World));
+	ShowToast(FText::FromString(Result.Text), !Result.bOk);
+	Mode->RefreshViewForDev();
+}
+
+bool AXWDemoPlayerController::OpenMapMenuForDev(int32 Tile, bool bPick)
+{
+	int32 SizeX = 0, SizeY = 0;
+	GetViewportSize(SizeX, SizeY);
+	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, SizeX), FMath::Max(1, SizeY))));
+	const FVector2f At(SizeX * 0.55f / Dpi, SizeY * 0.55f / Dpi);
+	if (!OpenMapMenu(Tile, &At)) { return false; }
+	if (bPick && MapLabels->MenuItems.Num() > 0 && MapLabels->MenuItems[0].bEnabled)
+	{
+		const FName Id = MapLabels->MenuItems[0].Id;
+		CloseMapMenu();
+		RunMapMenuItem(Id, Tile);
+	}
+	return true;
+}
+
+void AXWDemoPlayerController::TickPresenceHighlight()
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !MapHighlights.IsValid()) { return; }
+	const int32 Center = World->YogAbilities.PresenceTile;
+	if (Center == PresenceLitTile) { return; }
+	PresenceLitTile = Center;
+	static const FName PresenceId(TEXT("Presence"));
+	if (Center == INDEX_NONE) { MapHighlights->ClearRange(PresenceId); return; }
+	TArray<int32> Disk, Lit;
+	World->GetGrid().GetSpiral(Center, 8, Disk);   // 亲临半径在能力表（现在 3），这里多取一圈再按 `IsPresentAt` 筛
+	for (int32 T : Disk) { if (World->GetGrid().IsValidIndex(T) && XWYogAbilities::IsPresentAt(*World, T)) { Lit.Add(T); } }
+	MapHighlights->SetRange(PresenceId, Lit, XWHighlightColors::Presence, /*bFill*/ true, 2.4f);
+}
+
 void AXWDemoPlayerController::TickMapLabels()
 {
 	if (!MapLabels.IsValid()) { return; }
@@ -4083,6 +4219,10 @@ void AXWDemoPlayerController::TickMapLabels()
 	}
 	const double Now = FPlatformTime::Seconds();
 	MapLabels->Floats.RemoveAll([Now](const FXWFloatText& F) { return Now - F.Start > SXWMapLabelLayer::FloatSeconds; });
+	// 右键菜单过了回合、换了世界就收；亲临那一片跟着世界亮、灭（L9a-14）
+	if (MapLabels->MenuItems.Num() > 0 && (World != LastLabelWorld || World->GetCurrentTurn() != MapMenuTurn)) { CloseMapMenu(); }
+	if (World != LastLabelWorld) { PresenceLitTile = INDEX_NONE - 1; }   // 读档后重设一次
+	TickPresenceHighlight();
 
 	// 世界换了（读档、重开）：现有的事件都当看过，不一下子飘一大片
 	const bool bNewWorld = World != LastLabelWorld;
@@ -4198,6 +4338,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
 		if (!WebPage.IsEmpty() && WebUI.IsValid()) { WebUI->Call(TEXT("close"), TEXT("\"\"")); return; }   // 网页的整页面板（L9a-3 起）先关
+		if (MapLabels.IsValid() && MapLabels->MenuItems.Num() > 0) { CloseMapMenu(); return; }   // 右键菜单（L9a-14）
 		if (bPlacing) { EndPlacement(); return; }   // 先退出放置模式（A-8b）
 		if (PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); return; }   // 再退出「移动」「攻击」选目标
 		if (SelectedPerson.IsSet() || ViewedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a；网页上看的别国的人一起，L9a-6）

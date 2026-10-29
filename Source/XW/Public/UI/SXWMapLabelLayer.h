@@ -26,6 +26,16 @@ enum class EXWMapLabelPart : uint8
 	Overlay,
 };
 
+/** 地图右键菜单的一项（第一版落地 L9a-14）：名字、右边的小字（花费）、点不了时为什么 */
+struct FXWMapMenuItem
+{
+	FName Id;
+	FString Label;
+	FString Note;
+	bool bEnabled = true;
+	FString Why;
+};
+
 /** 地图上的字要画什么（由 PlayerController 持有） */
 struct FXWMapLabels
 {
@@ -38,6 +48,14 @@ struct FXWMapLabels
 	/** 选中的人能俘获的（倒下、投降的敌人）：头上画「俘获」，画的时候记下位置（点了俘获，第一版落地 L9a-12） */
 	TArray<TPair<FPersonHandle, int32>> Captures;
 	mutable TArray<TPair<FPersonHandle, FSlateRect>> CaptureRects;
+	/** 地图右键菜单（第一版落地 L9a-14，用户定 C4 甲）：开在哪一格、画在哪（本地坐标，右键松开时的鼠标处）；Items 空 = 没开 */
+	int32 MenuTile = INDEX_NONE;
+	FVector2f MenuAt = FVector2f::ZeroVector;
+	TArray<FXWMapMenuItem> MenuItems;
+	/** 菜单底下一行说明（亲临会被注视） */
+	FString MenuHint;
+	mutable TArray<FSlateRect> MenuItemRects;
+	mutable FSlateRect MenuRect;
 };
 
 /**
@@ -48,6 +66,10 @@ struct FXWMapLabels
  * | 横幅 | 本国的城，加看见过市中心的别国城（用户 2026-10-09 定甲）。本国写人口、城名、在建项目和还要几回合、进度条；别国写人口、城名，左边一条文明色。选中的城描金边。拉得太远不画 |
  * | 倒计时 | 倒下的人（犹格文明正看得见的格上）头顶「倒下 · 还剩 n 回合」 |
  * | 飘字 | 宿主塞进来的每一条：往上飘 40 像素、1.5 秒淡出 |
+ * | 受灾、染病（L9a-14） | 横幅右边挂小圆标：洪水（这一回合或上一回合泡过）、旱、疫轻 / 疫重、闭城（记忆中的别国城不挂）；看得见的格上在城外染病的人头上一个「病」 |
+ * | 工地（L9a-14） | 看得见的格上正在修改良（`TileWork1~3` 差事）：金色虚线框 + 「改良名 · 在建 n / 3」，n 按差事进度三等分 |
+ * | 探索点（L9a-14） | 本国发现了的：青色菱形 + 种类、难度、第几章、谁在探；探完的变灰。落叶之地只在本国城里有宝图时标 |
+ * | 右键菜单（L9a-14） | 宿主开、宿主判点击（`MenuItemRects`）；画在最上层，鼠标停着的那一项亮一层 |
  */
 class XW_API SXWMapLabelLayer : public SLeafWidget
 {

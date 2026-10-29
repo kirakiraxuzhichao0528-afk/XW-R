@@ -300,3 +300,21 @@ BattleBar.Break.Surrender,降伏
 BattleBar.Inspired,奮起
 BattleBar.Auto,{Name}（自動）
 MapLabel.Capture,捕らえる
+MapLabel.Mark.Flood,洪
+MapLabel.Mark.Drought,旱
+MapLabel.Mark.Plague,疫
+MapLabel.Mark.Closed,閉
+MapLabel.Mark.Sick,病
+MapLabel.Work,{Item} · 建設中 {Stage} / 3
+MapLabel.Site.Difficulty,難度 {Level}
+MapLabel.Site.Chapter,第 {Chapter} / {Total} 章
+MapLabel.Site.Team,{Name}が探索中
+MapLabel.Site.OtherTeam,他国の者が探索中
+MapLabel.Site.Idle,誰も探索していない
+MapLabel.Site.Done,探索済み
+MapLabel.Site.Leaf,落ち葉の地
+MapMenu.Title,このマス
+MapMenu.Presence,臨在
+MapMenu.Cost,{Kind} {Amount}
+MapMenu.PresenceHint,臨在：この一帯がこのターン明るくなり、よく見える。ここで囁く神に見つめられる
+Demo.WatchAlert,哨石場：{Name}が近づいた（{Steps} 歩）
