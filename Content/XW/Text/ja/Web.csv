@@ -407,3 +407,17 @@ Web.Sack.Massacre,皆殺し
 Web.Sack.MassacreNote,人は死に街は空になる。天下が震え、各国の恐れが大きく増し関係は大きく下がる
 Web.Sack.Raze,焼き払う
 Web.Sack.RazeNote,この街を丸ごと壊す
+Web.Deal.Title,交渉の卓
+Web.Deal.En,NEGOTIATION · ESC TO RETURN
+Web.Deal.Give,こちらが出す
+Web.Deal.Take,向こうが出す
+Web.Deal.Pool,まだ載せられるもの（押すと載せる）
+Web.Deal.Attitude,相手の態度
+Web.Deal.Propose,提案
+Web.Deal.Fairer,もっと公平に
+Web.Deal.Clear,片付ける
+Web.Deal.Accept,受ける
+Web.Deal.Reject,断る
+Web.Deal.Edit,直して出し直す
+Web.Deal.Empty,まだ何も載っていない
+Web.Deal.Demand,要求

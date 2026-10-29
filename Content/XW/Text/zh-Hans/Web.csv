@@ -407,3 +407,17 @@ Web.Sack.Massacre,屠城
 Web.Sack.MassacreNote,人死城空。天下震恐：各国对你畏惧大涨，关系大降
 Web.Sack.Raze,焚城
 Web.Sack.RazeNote,把这座城整个毁掉
+Web.Deal.Title,谈判桌
+Web.Deal.En,NEGOTIATION · ESC TO RETURN
+Web.Deal.Give,我方给
+Web.Deal.Take,对方给
+Web.Deal.Pool,还能放上去的（点一下放）
+Web.Deal.Attitude,对方的态度
+Web.Deal.Propose,提出
+Web.Deal.Fairer,让它更公平
+Web.Deal.Clear,清空
+Web.Deal.Accept,答应
+Web.Deal.Reject,拒绝
+Web.Deal.Edit,改一改再提
+Web.Deal.Empty,还没放东西
+Web.Deal.Demand,索要

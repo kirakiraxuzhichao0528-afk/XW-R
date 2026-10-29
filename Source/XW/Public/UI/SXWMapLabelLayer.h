@@ -35,6 +35,9 @@ struct FXWMapLabels
 	FCityHandle SelectedCity;
 	/** 画的时候记下每块横幅在本地坐标里的位置（点横幅选城用） */
 	mutable TArray<TPair<FCityHandle, FSlateRect>> BannerRects;
+	/** 选中的人能俘获的（倒下、投降的敌人）：头上画「俘获」，画的时候记下位置（点了俘获，第一版落地 L9a-12） */
+	TArray<TPair<FPersonHandle, int32>> Captures;
+	mutable TArray<TPair<FPersonHandle, FSlateRect>> CaptureRects;
 };
 
 /**

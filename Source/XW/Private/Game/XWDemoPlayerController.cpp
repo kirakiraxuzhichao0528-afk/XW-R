@@ -84,6 +84,8 @@
 #include "UI/XWWebTopicsCity.h"
 #include "UI/XWWebTopicsRegime.h"
 #include "UI/XWWebTopicsDiplo.h"
+#include "UI/XWWebTopicsDeal.h"
+#include "World/Captives.h"
 #include "World/Serenity.h"
 #include "World/Morale.h"
 #include "UI/SXWVoiceBubbles.h"
@@ -922,6 +924,12 @@ void AXWDemoPlayerController::BuildGameHud()
 			if (!W) { return nullptr; }
 			WeakThis->RefreshDiploPanel(false);
 			return XWWebDiploTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->DiploCiv, WeakThis->DiploData);
+		});
+		WebUI->SetLocalTopic(TEXT("deal"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 谈判桌（L9a-9 补）：桌上的状态在控制器
+		{
+			if (!WeakThis.IsValid()) { return nullptr; }
+			if (WeakThis->bDealOpen) { WeakThis->RefreshDealTable(false); }
+			return XWWebDealTopic::Build(WeakThis->DealData, WeakThis->bDealOpen);
 		});
 		WebUI->Start(ZOrderWebLayer);
 	}
@@ -2369,6 +2377,34 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 		return;
 	}
 	PersonAim = 0;
+	// 点了敌人头上的「俘获」（第一版落地 L9a-12）：选中的人下「俘获」
+	if (SelectedPerson.IsSet() && MapLabels.IsValid())
+	{
+		float MouseX = 0.0f, MouseY = 0.0f;
+		int32 SizeX = 0, SizeY = 0;
+		GetViewportSize(SizeX, SizeY);
+		const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
+		if (SizeX > 0 && GetMousePosition(MouseX, MouseY))
+		{
+			for (const TPair<FPersonHandle, FSlateRect>& R : MapLabels->CaptureRects)
+			{
+				if (!R.Value.ContainsPoint(FVector2D(MouseX / Dpi, MouseY / Dpi))) { continue; }
+				AXWDemoGameMode* Mode = GetDemoMode();
+				const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+				const FPerson* Me = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
+				if (!Me) { break; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::CaptureFallen;
+				C.Source = ECommandSource::Player;
+				C.Issuer = SelectedPerson;
+				C.Target = R.Key;
+				const FCommandResult Result = Mode->IssuePlayerCommand(C, Me->Civilization);
+				ShowToast(FText::FromString(Result.Text), !Result.bOk);
+				Mode->RefreshViewForDev();
+				return;
+			}
+		}
+	}
 	// 点横幅或市中心格：选城（A-6c）
 	FCityHandle City = FindBannerAtMouse();
 	if (!City.IsSet())
@@ -3523,6 +3559,7 @@ void AXWDemoPlayerController::ShowDealTable()
 	if (!GEngine || !GEngine->GameViewport) { return; }
 	RefreshDealTable(true);
 	if (!DealData.bValid) { return; }
+	if (WebUI.IsValid()) { bDealOpen = true; WebUI->Call(TEXT("open"), TEXT("\"deal\"")); WebUI->RefreshSoon(); return; }   // 网页谈判桌（L9a-9 补，用户定现在做）
 	if (!bDealOpen)
 	{
 		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
@@ -3954,6 +3991,16 @@ void AXWDemoPlayerController::TickMapLabels()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World) { return; }
 	MapLabels->Viewer = XWYogStart::FindYogCivilization(*World);
+	// 选中的人能俘获的：同一格倒下的、身边投降的敌人（`XWCaptives::CanCapture`，第一版落地 L9a-12）
+	MapLabels->Captures.Reset();
+	if (const FPerson* Me = SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr; Me && Me->IsOnMap())
+	{
+		World->GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+		{
+			if (H == SelectedPerson || !P.IsOnMap() || P.Civilization == Me->Civilization || World->GetGrid().GetDistance(P.TileIndex, Me->TileIndex) > 1) { return; }
+			if (XWCaptives::CanCapture(*World, SelectedPerson, H) == ECaptureResult::Ok) { MapLabels->Captures.Emplace(H, P.TileIndex); }
+		});
+	}
 	const double Now = FPlatformTime::Seconds();
 	MapLabels->Floats.RemoveAll([Now](const FXWFloatText& F) { return Now - F.Start > SXWMapLabelLayer::FloatSeconds; });
 
@@ -4911,6 +4958,16 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 	else if (Name == TEXT("city.close")) { SelectCity(FCityHandle()); }
 	// 外交页（L9a-9）：按钮照 Slate 外交面板的序号（0 起指令、100 起答议和、200 起看交易）；点左列换国
 	else if (Name == TEXT("diplo.act")) { OnDiploAction(FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
+	// 谈判桌（L9a-9 补）：参数「代码 序号」，和 Slate 谈判桌同一套代码
+	else if (Name == TEXT("deal.act"))
+	{
+		FString A, B;
+		if (!Arg.Split(TEXT(" "), &A, &B)) { A = Arg; B = TEXT("0"); }
+		RefreshDealTable(true);
+		OnDealAction(FCString::Atoi(*A), FCString::Atoi(*B));
+		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
+	}
+	else if (Name == TEXT("deal.close")) { CloseDealTable(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
 	else if (Name == TEXT("diplo.pick"))
 	{
 		FString A, B;

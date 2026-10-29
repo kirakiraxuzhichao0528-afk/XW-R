@@ -299,3 +299,4 @@ BattleBar.Break.Freeze,硬直
 BattleBar.Break.Surrender,降伏
 BattleBar.Inspired,奮起
 BattleBar.Auto,{Name}（自動）
+MapLabel.Capture,捕らえる
