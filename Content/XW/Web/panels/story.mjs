@@ -4,7 +4,7 @@
 // 键盘：回车 / 空格继续（没有选项时），数字键选第几项。
 import { t, needText, subscribe, action, ico, onOpen, reportRects, isGame, ready } from '../xw.mjs';
 
-const KEYS = ['Web.Story.Main', 'Web.Story.Skip', 'Web.Story.Narrator', 'Web.Story.Page'];
+const KEYS = ['Web.Story.Main', 'Web.Story.Ending', 'Web.Story.Skip', 'Web.Story.Narrator', 'Web.Story.Page'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const imgUrl = p => !p ? '' : isGame() ? p : '../Text/Story/' + p.replace(/^story\//, '');   // 游戏里 /story/ 映射到 Content/XW/Text/Story
 
@@ -28,7 +28,7 @@ export function mountStory(root) {
     const buttons = opts.length
       ? `<div class="opts">${opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="k num">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div>`
       : `<button class="jb red next" data-i="-1"><span class="jd">${ico('foot')}</span><span class="jt"><b>${esc(d.cont)}</b><small>CONTINUE</small></span></button>`;
-    const tags = `${d.main ? `<span class="pill g">${esc(t('Web.Story.Main'))}</span>` : ''}${d.title ? `<span class="pill">${esc(d.title)}</span>` : ''}${d.total > 1 ? `<span class="pg num">${esc(t('Web.Story.Page', { Now: d.page, All: d.total }))}</span>` : ''}`;
+    const tags = `${d.main ? `<span class="pill g">${esc(t('Web.Story.Main'))}</span>` : ''}${d.ending ? `<span class="pill r">${esc(t('Web.Story.Ending'))}</span>` : ''}${d.title ? `<span class="pill">${esc(d.title)}</span>` : ''}${d.total > 1 ? `<span class="pg num">${esc(t('Web.Story.Page', { Now: d.page, All: d.total }))}</span>` : ''}`;
     if (d.kind === 'Opening') {
       page.innerHTML = `<div class="art">${d.image ? `<img src="${esc(imgUrl(d.image))}" alt="">` : ''}</div>
         <button class="skip" data-skip>${ico('hand')}${esc(t('Web.Story.Skip'))}</button>
@@ -103,6 +103,7 @@ const CSS = `
 .story-page .tags { display: flex; gap: 8px; align-items: center; }
 .story-page .pill { padding: 1px 10px; border: 1px solid var(--bone-faint); font-size: 12px; color: var(--bone-dim); }
 .story-page .pill.g { border-color: rgba(233,185,73,.6); color: var(--gold); }
+.story-page .pill.r { border-color: rgba(201,74,90,.7); color: var(--rose); }
 .story-page .pg { font-size: 12px; color: var(--bone-dim); margin-left: auto; }
 .story-page .body { margin: 0; max-width: 1100px; font-family: var(--f-display); font-size: 21px; line-height: 1.9; color: #efe4cc; white-space: pre-wrap; }
 .story-page .opts { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }

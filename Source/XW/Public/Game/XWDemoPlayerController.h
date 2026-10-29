@@ -340,6 +340,8 @@ private:
 	/** 网页剧情页（L9a-13）：当前这一页，给本局话题 story；空 = 没有在播 */
 	TSharedPtr<class FJsonObject> WebStory;
 	int32 WebStorySerial = 0;
+	/** 网页结局（L9a-13）：每开一次失败画面加一，网页按它决定要不要从本朝史翻起 */
+	int32 GameOverSerial = 0;
 
 	TSharedPtr<SWidget> WizardRoot;
 	TSharedPtr<SWidget> TurnBarRoot;

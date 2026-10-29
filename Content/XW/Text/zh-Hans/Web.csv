@@ -435,3 +435,27 @@ Web.Opening.En,OPENING
 Web.Opening.Step1,STEP 1 / 2
 Web.Opening.Step2,STEP 2 / 2
 Web.Opening.ChildEn,ADAM'S CHILD
+Web.Log.Title,日志
+Web.Log.En,LOG · NOTICES · CHRONICLE · STORY · BATTLES
+Web.Log.Battle,战报
+Web.Log.MainOnly,只看主线
+Web.Log.EmptyBattle,还没有打过仗。
+Web.Story.Ending,结局
+Web.Ending.History,本朝史
+Web.Ending.HistoryEn,REIGN HISTORY
+Web.Ending.HistoryOf,{Who}一朝
+Web.Ending.Page,第 {Now} 页 / {All}
+Web.Ending.Prev,上一页
+Web.Ending.Next,下一页
+Web.Ending.CloseBook,合上
+Web.Ending.Skip,跳到最后
+Web.Ending.GameOver,GAME OVER · 第 {Turn} 回合
+Web.Ending.Again,从头再看
+Web.Ending.Cause.OldAge,寿终正寝
+Web.Ending.Cause.Sacrifice,献身于神
+Web.Ending.Cause.Overwork,积劳而亡
+Web.Ending.Cause.Assassinated,遇刺身亡
+Web.Ending.Cause.Usurped,王位被夺
+Web.Ending.Cause.Battle,战死沙场
+Web.Ending.Cause.Slain,死于非命
+Web.Ending.Cause.Other,王已逝去

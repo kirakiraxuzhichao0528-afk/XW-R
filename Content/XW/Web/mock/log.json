@@ -1,0 +1,105 @@
+{
+ "valid": true,
+ "notices": [
+  {
+   "turn": 31,
+   "title": "宣战",
+   "text": "阿卡德向你宣战。"
+  },
+  {
+   "turn": 28,
+   "title": "瘟疫",
+   "text": "瘟疫在石门蔓延。"
+  }
+ ],
+ "chronicle": [
+  {
+   "turn": 30,
+   "text": "第 30 回合，「犹格之城」建起了圣堂区",
+   "group": "Civ",
+   "groupName": "文明",
+   "kind": "WonderBuilt",
+   "major": false,
+   "mine": true
+  },
+  {
+   "turn": 24,
+   "text": "第 24 回合，奥斯瓦尔德晋升为主教",
+   "group": "Person",
+   "groupName": "人物",
+   "kind": "Promoted",
+   "major": true,
+   "mine": true
+  },
+  {
+   "turn": 31,
+   "text": "第 31 回合，阿卡德向犹格之城宣战",
+   "group": "Civ",
+   "groupName": "文明",
+   "kind": "WarDeclared",
+   "major": false,
+   "mine": true
+  }
+ ],
+ "battles": [
+  {
+   "turn": 32,
+   "text": "第 32 回合，石门被犹格之城攻下",
+   "group": "Civ",
+   "groupName": "文明",
+   "kind": "CityCaptured",
+   "major": true,
+   "mine": true
+  },
+  {
+   "turn": 32,
+   "text": "第 32 回合，阿卡德的灰尾城守住了",
+   "group": "Civ",
+   "groupName": "文明",
+   "kind": "CityHeld",
+   "major": false,
+   "mine": false
+  },
+  {
+   "turn": 31,
+   "text": "第 31 回合，阿卡德向犹格之城宣战",
+   "group": "Civ",
+   "groupName": "文明",
+   "kind": "WarDeclared",
+   "major": false,
+   "mine": true
+  }
+ ],
+ "stories": [
+  {
+   "turn": 12,
+   "text": "海底的回声",
+   "civ": "犹格之城",
+   "yog": true,
+   "main": true,
+   "ending": false,
+   "awaiting": false,
+   "body": "你选了：「去看看」"
+  },
+  {
+   "turn": 9,
+   "text": "麦生的婚事",
+   "civ": "阿卡德",
+   "yog": false,
+   "main": false,
+   "ending": false,
+   "awaiting": false,
+   "body": "选了：「答应」"
+  },
+  {
+   "turn": 1,
+   "text": "门扉前的蛇",
+   "civ": "犹格之城",
+   "yog": true,
+   "main": true,
+   "ending": false,
+   "awaiting": false,
+   "body": ""
+  }
+ ]
+}

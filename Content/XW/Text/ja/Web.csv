@@ -435,3 +435,27 @@ Web.Opening.En,OPENING
 Web.Opening.Step1,STEP 1 / 2
 Web.Opening.Step2,STEP 2 / 2
 Web.Opening.ChildEn,ADAM'S CHILD
+Web.Log.Title,記録
+Web.Log.En,LOG · NOTICES · CHRONICLE · STORY · BATTLES
+Web.Log.Battle,戦報
+Web.Log.MainOnly,本筋だけ
+Web.Log.EmptyBattle,まだ戦は起きていない。
+Web.Story.Ending,結末
+Web.Ending.History,本朝史
+Web.Ending.HistoryEn,REIGN HISTORY
+Web.Ending.HistoryOf,{Who}の治世
+Web.Ending.Page,{Now} / {All} ページ
+Web.Ending.Prev,前へ
+Web.Ending.Next,次へ
+Web.Ending.CloseBook,閉じる
+Web.Ending.Skip,最後まで飛ばす
+Web.Ending.GameOver,GAME OVER · 第 {Turn} ターン
+Web.Ending.Again,もう一度読む
+Web.Ending.Cause.OldAge,天寿を全う
+Web.Ending.Cause.Sacrifice,神に捧げられた
+Web.Ending.Cause.Overwork,過労に斃れる
+Web.Ending.Cause.Assassinated,暗殺される
+Web.Ending.Cause.Usurped,王位を奪われる
+Web.Ending.Cause.Battle,戦場に散る
+Web.Ending.Cause.Slain,非業の死
+Web.Ending.Cause.Other,王は逝った

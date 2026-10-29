@@ -14,6 +14,8 @@ import { mountSack } from './panels/sack.mjs';
 import { mountDeal } from './panels/deal.mjs';
 import { mountStory } from './panels/story.mjs';
 import { mountEra } from './panels/era.mjs';
+import { mountLog } from './panels/log.mjs';
+import { mountEnding } from './panels/ending.mjs';
 import { mountPromote } from './panels/promote.mjs';
 import { mountOpening } from './panels/opening.mjs';
 
@@ -38,10 +40,13 @@ const talk = mountTalk(root);             // L9a-11：召见对话（开了新�
 onDev('talk', on => talk.show(on));
 const deal = mountDeal(root);             // L9a-9 补：谈判桌（外交页点「交易」时打开，压在外交页上）
 onDev('deal', on => deal.show(on));
-mountSack(root);
+mountSack(root);                          // L9a-12：城破处置（刚攻下的城自己弹，选完才能做别的）
 const story = mountStory(root);           // L9a-13：剧情全屏（C1 乙）
 onDev('story', on => story.show(on));
-mountEra(root);                           // L9a-13：时代全屏布告（进新时代那一回合弹一次）                          // L9a-12：城破处置（刚攻下的城自己弹，选完才能做别的）
+mountEra(root);                           // L9a-13：时代全屏布告（进新时代那一回合弹一次）
+const logPage = mountLog(root);           // L9a-13：日志页（L 键；布告、编年史、剧情、战报）
+onDev('log', on => logPage.show(on));
+mountEnding(root);                        // L9a-13：结局（本朝史一段一页 → 结束画面，失败画面开了自己打开）
 
 const forge = mountPromote(root);         // L9a-15：晋升与打造弹窗（游戏打开时自己弹）
 onDev('promote', on => forge.promote.show(on));
@@ -60,4 +65,5 @@ ready.then(mode => {
   if (mode === 'preview' && location.hash === '#explore') explore.show(true);
   if (mode === 'preview' && location.hash === '#deal') deal.show(true);
   if (mode === 'preview' && location.hash === '#story') story.show(true);
+  if (mode === 'preview' && location.hash === '#log') logPage.show(true);
 });

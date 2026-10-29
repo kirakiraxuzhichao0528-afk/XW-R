@@ -85,6 +85,7 @@
 #include "UI/XWWebTopicsRegime.h"
 #include "UI/XWWebTopicsDiplo.h"
 #include "UI/XWWebTopicsDeal.h"
+#include "UI/XWWebTopicsLog.h"
 #include "World/Captives.h"
 #include "World/Serenity.h"
 #include "World/Morale.h"
@@ -939,6 +940,24 @@ void AXWDemoPlayerController::BuildGameHud()
 			return Off;
 		}, true);   // 开场剧情在犹格文明建起来之前（L9a-15 补）
 		RegisterShellWebTopics();   // 晋升、打造、选首都、选人卡（L9a-15）
+		WebUI->SetLocalTopic(TEXT("log"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 日志页（L9a-13）：开着才拼，布告记录在游戏模式手里
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() && WeakThis->WebPage == TEXT("log") ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			if (W) { return XWWebLogTopic::Build(*W, M->GetNoticeLog()); }
+			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
+			Off->SetBoolField(TEXT("valid"), false);
+			return Off;
+		});
+		WebUI->SetLocalTopic(TEXT("ending"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 结局（L9a-13，用户定 C3）：本朝史 → 结束画面
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			if (W) { return XWWebEndingTopic::Build(*W, WeakThis->GameOverData, WeakThis->bGameOverOpen, WeakThis->bStoryOpen, WeakThis->GameOverSerial); }
+			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
+			Off->SetBoolField(TEXT("valid"), false);
+			return Off;
+		});
 		WebUI->Start(ZOrderWebLayer);
 	}
 
@@ -1878,6 +1897,15 @@ void AXWDemoPlayerController::OpenGameOver(bool bAwakening)
 	const FCivilizationHandle Viewer = XWYogStart::FindYogCivilization(*World).IsSet() ? XWYogStart::FindYogCivilization(*World) : KnownYogCiv;
 	XWGameOver::Build(*World, Viewer, bAwakening, GameOverData);
 	CloseGameOver();
+	if (WebUI.IsValid())   // 网页结局（L9a-13，用户定 C3）：结局那段剧情演完 → 本朝史一段一页 → 结束画面；按钮回 ending.*
+	{
+		bGameOverOpen = true;
+		++GameOverSerial;
+		WebUI->RefreshSoon();
+		SetCameraLocked(true);
+		RestoreInputAfterNotice();
+		return;
+	}
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	GameOverRoot = SNew(SXWGameOverPanel)
 		.Data(GameOverData)
@@ -4214,6 +4242,12 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	//    ⚠️ 面板开着时键盘走 Slate，再按 L 关掉由面板自己处理
 	if (WasInputKeyJustPressed(EKeys::L))
 	{
+		if (WebUI.IsValid())   // 网页日志页（L9a-13）：开着再按 L 关（网页那边收到 L 也只会关）；别的整页开着时不开
+		{
+			if (WebPage == TEXT("log")) { WebUI->Call(TEXT("close"), TEXT("\"\"")); }
+			else if (WebPage.IsEmpty()) { WebUI->Call(TEXT("open"), TEXT("\"log\"")); }
+			return;
+		}
 		ToggleNoticeLog();
 		return;
 	}
@@ -4800,6 +4834,7 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 		WebStory->SetStringField(TEXT("id"), Story->Id);
 		WebStory->SetStringField(TEXT("kind"), Story->Kind == EStoryKind::Opening ? TEXT("Opening") : TEXT("Dialog"));
 		WebStory->SetBoolField(TEXT("main"), Story->Layer == EStoryLayer::Main);
+		WebStory->SetBoolField(TEXT("ending"), Story->Layer == EStoryLayer::Ending);
 		WebStory->SetStringField(TEXT("title"), Story->Title);
 		WebStory->SetStringField(TEXT("speaker"), XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding));
 		WebStory->SetStringField(TEXT("body"), XWStory::FormatText(*World, Page.Text, Session.Binding));
@@ -5045,6 +5080,9 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 	}
 	else if (Name == TEXT("story.choose")) { OnStoryChoose(false, FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 剧情页（L9a-13）：-1 = 继续
+	else if (Name == TEXT("ending.load")) { CloseGameOver(); OpenLoadPage(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 结束画面（L9a-13）
+	else if (Name == TEXT("ending.menu")) { if (Mode) { Mode->ReturnToFrontEnd(); } }
+	else if (Name == TEXT("ending.stay")) { CloseGameOver(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 留下来看地图：回合已经不能再过
 	else if (Name == TEXT("story.skip")) { EndStory(false); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
 	else if (Name == TEXT("deal.close")) { CloseDealTable(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
 	else if (Name == TEXT("diplo.pick"))
