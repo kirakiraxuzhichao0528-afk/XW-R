@@ -126,3 +126,13 @@ Web.Oracle.NoTeam,派遣できる者がいない
 Web.Oracle.Voice,心の声
 Web.Edict.Leader,責任者
 Web.Edict.Members,隊員
+Web.Edict.SchemeEn,SCHEMES
+Web.Edict.SchemeHint,謀略は王が定める大目標：気力を使わず、勅令はその下に分類・記録されるだけ。期限に成功すれば名分が増え、失敗しても罰はない。
+Web.Edict.SchemeActive,進行中
+Web.Edict.SchemeOpen,謀略を始める
+Web.Edict.SchemeClose,放棄
+Web.Edict.SchemeNone,進行中の謀略はない
+Web.Edict.SchemeYears,{Years} 年
+Web.Edict.SchemeEdicts,勅令 {Count} 件
+Web.Edict.SchemeAttach,謀略に紐づける
+Web.Edict.SchemeNoAttach,紐づけない

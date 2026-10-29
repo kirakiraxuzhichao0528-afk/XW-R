@@ -75,6 +75,10 @@
 					"id": "Shelter"
 				},
 				{
+					"type": "Edict",
+					"id": "PursueOracle"
+				},
+				{
 					"type": "Policy",
 					"id": "Direction.Food"
 				},
@@ -1339,10 +1343,6 @@
 				{
 					"type": "Edict",
 					"id": "Sacrifice"
-				},
-				{
-					"type": "Edict",
-					"id": "PursueOracle"
 				}
 			],
 			"boost": {

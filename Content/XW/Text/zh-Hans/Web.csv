@@ -126,3 +126,13 @@ Web.Oracle.NoTeam,本国没有能派的人
 Web.Oracle.Voice,心声
 Web.Edict.Leader,承办人
 Web.Edict.Members,队员
+Web.Edict.SchemeEn,SCHEMES
+Web.Edict.SchemeHint,谋划是王定的大目标：不花精力，敕令挂在它下面只做归类与记账；期满时成了加名分，没成不罚。
+Web.Edict.SchemeActive,在谋的
+Web.Edict.SchemeOpen,开谋划
+Web.Edict.SchemeClose,放弃
+Web.Edict.SchemeNone,没有在谋的
+Web.Edict.SchemeYears,{Years} 年
+Web.Edict.SchemeEdicts,挂了 {Count} 道敕令
+Web.Edict.SchemeAttach,挂在谋划下
+Web.Edict.SchemeNoAttach,不挂

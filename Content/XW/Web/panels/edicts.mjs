@@ -16,7 +16,7 @@ const SUIT_SVG = {
 const KEYS = ['Web.Nav.Edicts', 'Web.Edict.En', 'Web.Edict.Errands', 'Web.Edict.Draft', 'Web.Edict.Target', 'Web.Edict.Issue', 'Web.Edict.IssueEn',
   'Web.Edict.Force', 'Web.Edict.ForceEn', 'Web.Edict.ForceCost', 'Web.Edict.Pressure', 'Web.Edict.Promise', 'Web.Edict.Review', 'Web.Edict.Yes', 'Web.Edict.No',
   'Web.Edict.Locked', 'Web.Edict.Cooldown', 'Web.Edict.Schemes', 'Web.Edict.Fate', 'Web.Edict.Nudged', 'Web.Edict.NoErrand', 'Web.Edict.Pick', 'Web.Edict.Will',
-  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Edict.Leader', 'Web.Edict.Members', 'Web.Memo.Close',
+  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Edict.Leader', 'Web.Edict.Members', ...['SchemeEn', 'SchemeHint', 'SchemeActive', 'SchemeOpen', 'SchemeClose', 'SchemeNone', 'SchemeYears', 'SchemeEdicts', 'SchemeAttach', 'SchemeNoAttach'].map(k => 'Web.Edict.' + k), 'Web.Memo.Close',
   ...CLASSES.map(c => 'Web.Edict.Class.' + c), ...['Instant', 'Errand', 'Play'].map(s => 'Web.Edict.Settle.' + s),
   ...['Wands', 'Cups', 'Swords', 'Pentacles'].map(s => 'Web.Tarot.' + s),
   ...['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'].map(r => 'Web.Tarot.Rank.' + r)];
@@ -35,7 +35,9 @@ export function mountEdicts(root) {
 
   let data = { list: [], energy: [], people: [], cities: [], civs: [], schemes: { list: [] }, errands: [] };
   let draftInfo = {}, cls = 'Foreign', sel = null, unsub = [], result = '', busy = false;
-  const draft = { target: '', review: 0, promises: new Set(), leader: '', members: new Set() };
+  const draft = { target: '', review: 0, promises: new Set(), leader: '', members: new Set(), scheme: -1 };
+  let view = 'draft';                                   // 右栏：拟令 / 谋划（L9a-5 补谋划开关）
+  const plan = { goal: '', target: '' };              // 拟着的新谋划
 
   const edict = id => data.list.find(e => e.id === id);
   const lockWhy = e => !e.unlocked ? t('Web.Edict.Locked') : e.cooldown > 0 ? t('Web.Edict.Cooldown', { Turns: e.cooldown }) : '';
@@ -57,6 +59,7 @@ export function mountEdicts(root) {
     if (draft.target) { const [kind, h] = draft.target.split('|'); c[kind] = h; }
     if (draft.review) c.Review = draft.review;
     if (draft.promises.size) c.Promises = [...draft.promises];
+    if (draft.scheme >= 0) c.Scheme = draft.scheme;   // 挂在哪个谋划下
     if (e.settle === 'Errand' && draft.leader) { c.Actor = draft.leader; if (draft.members.size) c.People = [...draft.members]; }   // 派人去办：承办人与队员
     return c;
   }
@@ -75,6 +78,26 @@ export function mountEdicts(root) {
       <div class="sec"><b>${esc(t('Web.Edict.Members'))}</b><span class="dots"></span></div><div class="tg">${list.map(x => chip(x, 'member')).join('')}</div>`;
   }
 
+  // 谋划：在谋的（放弃）与开新的（挑目标种类、对象）。谋划不花精力，敕令挂在它下面只做归类与记账
+  function schemeHtml() {
+    const sch = data.schemes || { list: [], goals: [] };
+    const rows = (sch.list || []).map(s => `<div class="srow">${ico('flag')}<div><b>${esc(s.goal)} · ${esc(s.target)}</b><small>${esc(t('Web.Edict.Deadline', { Turn: s.deadline }))} · ${esc(t('Web.Edict.SchemeEdicts', { Count: s.edicts }))}</small></div>
+      <button data-close-scheme="${s.id}">${ico('hand')}${esc(t('Web.Edict.SchemeClose'))}</button></div>`).join('') || `<p class="none">${esc(t('Web.Edict.SchemeNone'))}</p>`;
+    const goal = (sch.goals || []).find(g => g.id === plan.goal);
+    const targets = goal ? (goal.target === 'Person' ? (data.people || []).map(x => ['Target', x]) : (data.civs || []).map(x => ['TargetCiv', x])) : [];
+    const full = (sch.active || 0) >= (sch.limit || 0);
+    return `<span class="big">${ico('flag')}</span><span class="ghost">SCHEMES</span><div class="ruler"></div>
+      <div class="dh"><div><span class="en">${esc(t('Web.Edict.SchemeEn'))}</span><h2>${esc(t('Web.Edict.Schemes', { Active: sch.active || 0, Limit: sch.limit || 0 }))}</h2></div></div>
+      <p class="ddesc">${esc(t('Web.Edict.SchemeHint'))}</p>
+      <div class="sec"><b>${esc(t('Web.Edict.SchemeActive'))}</b><span class="dots"></span></div>${rows}
+      <div class="sec"><b>${esc(t('Web.Edict.SchemeOpen'))}</b><span class="dots"></span></div>
+      <div class="tg">${(sch.goals || []).map(g => `<button aria-pressed="${plan.goal === g.id}" data-goal="${g.id}">${esc(g.name)} · ${esc(t('Web.Edict.SchemeYears', { Years: g.years }))}</button>`).join('')}</div>
+      ${goal ? `<div class="sec"><b>${esc(t('Web.Edict.Target'))}</b><span class="dots"></span></div><div class="tg">${targets.map(([k, x]) => `<button aria-pressed="${plan.target === k + '|' + x.h}" data-plan-t="${k}|${x.h}">${esc(x.name)}</button>`).join('') || `<span class="none">${esc(t('Web.Edict.NoTarget'))}</span>`}</div>` : ''}
+      <div class="issue"><button class="jb red" id="doScheme" ${plan.goal && plan.target && !full ? '' : 'disabled'}><span class="jd">${ico('flag')}</span><span class="jt"><b>${esc(t('Web.Edict.SchemeOpen'))}</b><small>SCHEME</small></span></button>
+        <button class="jb blk" id="toDraft"><span class="jd">${ico('quill')}</span><span class="jt"><b>${esc(t('Web.Edict.Draft'))}</b><small>DRAFT</small></span></button>
+        <small class="res">${esc(result)}</small></div>`;
+  }
+
   function render() {
     const counts = Object.fromEntries(CLASSES.map(c => [c, data.list.filter(e => e.cls === c).length]));
     const cards = data.list.filter(e => e.cls === cls);
@@ -85,7 +108,7 @@ export function mountEdicts(root) {
     const cardHtml = cards.map(x => {
       const why = lockWhy(x);
       return `<button class="ecard glass ${x.id === sel ? 'sel' : ''} ${why ? 'lock' : ''}" data-id="${esc(x.id)}"><span class="hatch"></span>${arc(x)}
-        <span class="tx"><span class="en">${esc(x.id.replace(/([a-z])([A-Z])/g, '$1 $2'))}</span><b>${esc(x.name)}</b>
+        <span class="tx"><span class="en">${esc(x.id.replace(/([a-z])([A-Z])/g, '$1 $2'))}</span><b>${esc(x.name)}</b>${x.desc ? `<span class="desc">${esc(x.desc)}</span>` : ''}
         <span class="meta"><span class="pill">${esc(t('Web.Edict.Settle.' + x.settle))}</span>${x.energy ? `<span class="pill">${esc(x.energy)} ${x.cost}</span>` : ''}${x.gold ? `<span class="pill">${esc(t('Web.Edict.Gold', { Gold: x.gold }))}</span>` : ''}${x.review ? `<span class="pill rv">${esc(t('Web.Edict.Review'))}</span>` : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</span></span></button>`;
     }).join('');
     const errands = (data.errands || []).map(r => {
@@ -104,10 +127,11 @@ export function mountEdicts(root) {
           <span class="vote ${v.yes ? 'y' : 'n'}">${esc(t(v.yes ? 'Web.Edict.Yes' : 'Web.Edict.No'))}</span></div>`).join('') : '';
       const n = rv ? rv.yes + rv.no : 0;
       draftHtml = `<span class="big">${ico(CLASS_ICON[e.cls])}</span><span class="ghost">DRAFT</span><div class="ruler"></div>
-        <div class="dh">${arc(e)}<div><span class="en">${esc(t('Web.Edict.Class.' + e.cls))} · ${esc(t('Web.Tarot.' + e.suit))} ${e.rank ? esc(t('Web.Tarot.Rank.' + e.rank)) : ''}</span><h2>${esc(e.name)}</h2></div></div>
+        <div class="dh">${arc(e)}<div><span class="en">${esc(t('Web.Edict.Class.' + e.cls))} · ${esc(t('Web.Tarot.' + e.suit))} ${e.rank ? esc(t('Web.Tarot.Rank.' + e.rank)) : ''}</span><h2>${esc(e.name)}</h2></div></div>${e.desc ? `<p class="ddesc">${esc(e.desc)}</p>` : ''}
         ${opts.length ? `<div class="sec"><b>${esc(t('Web.Edict.Target'))}</b><span class="dots"></span></div><div class="tg">${opts.map(o => `<button aria-pressed="${draft.target === o.kind + '|' + o.h}" data-t="${o.kind}|${o.h}">${esc(o.name)}</button>`).join('')}</div>`
           : e.target !== 'None' ? `<p class="none">${esc(t('Web.Edict.NoTarget'))}</p>` : ''}
         ${e.settle === 'Errand' ? teamHtml() : ''}
+        ${(sch.list || []).length ? `<div class="sec"><b>${esc(t('Web.Edict.SchemeAttach'))}</b><span class="dots"></span></div><div class="tg"><button aria-pressed="${draft.scheme < 0}" data-attach="-1">${esc(t('Web.Edict.SchemeNoAttach'))}</button>${sch.list.map(s => `<button aria-pressed="${draft.scheme === s.id}" data-attach="${s.id}">${esc(s.goal)} · ${esc(s.target)}</button>`).join('')}</div>` : ''}
         ${rv ? `<div class="sec"><b>${esc(t('Web.Edict.Review'))}</b><span class="dots"></span><span class="num ${rv.passed ? 'ok' : 'bad'}">${esc(t('Web.Edict.Yes'))} ${rv.yes} · ${esc(t('Web.Edict.No'))} ${rv.no}</span></div>
           <div class="tally"><i style="width:${n ? rv.yes / n * 100 : 0}%;background:#2d6b5e"></i><i style="width:${n ? rv.no / n * 100 : 0}%;background:var(--blood)"></i></div>
           <div class="votes">${votes}</div>
@@ -123,15 +147,15 @@ export function mountEdicts(root) {
         <span class="hico">${ico('quill')}</span><span><h1>${esc(t('Web.Nav.Edicts'))}</h1><span class="en">${esc(t('Web.Edict.En'))}</span></span>
         <span class="ghost">ROYAL EDICTS</span><span class="grow"></span>
         <span class="cost">${(data.energy || []).map(x => `${esc(x.kind)} ${x.left}/${x.max}`).join(' · ')}</span>
-        <span class="chip">${esc(t('Web.Edict.Schemes', { Active: sch.active || 0, Limit: sch.limit || 0 }))}${(sch.list || []).map(s => ` · ${esc(s.goal)}${esc(s.target)}`).join('')}</span></header>
+        <button class="chip schip ${view === 'schemes' ? 'on' : ''}" id="toSchemes">${ico('flag')}${esc(t('Web.Edict.Schemes', { Active: sch.active || 0, Limit: sch.limit || 0 }))}${(sch.list || []).map(s => ` · ${esc(s.goal)}${esc(s.target)}`).join('')}</button></header>
       <aside class="ecls glass cut-br">${classes}</aside>
       <div class="emid"><div class="ecards">${cardHtml}</div>
         <section class="errands glass cut-br"><div class="sec">${ico('hourglass')}<b>${esc(t('Web.Edict.Errands'))}</b><span class="en">ERRANDS</span><span class="dots"></span></div>${errands}</section></div>
-      <aside class="edraft glass">${draftHtml}</aside>`;
+      <aside class="edraft glass">${view === 'schemes' ? schemeHtml() : draftHtml}</aside>`;
 
     page.querySelector('.back').onclick = () => show(false);
     page.querySelectorAll('.crow').forEach(b => b.onclick = () => { cls = b.dataset.cls; render(); });
-    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { sel = b.dataset.id; draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); result = ''; draftInfo = {}; sendDraft(); render(); });
+    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { view = 'draft'; sel = b.dataset.id; draft.scheme = -1; draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); result = ''; draftInfo = {}; sendDraft(); render(); });
     page.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { draft.target = b.dataset.t; sendDraft(); render(); });
     page.querySelectorAll('[data-promise]').forEach(b => b.onclick = () => { const h = b.dataset.promise; draft.promises.has(h) ? draft.promises.delete(h) : draft.promises.add(h); sendDraft(); render(); });
     page.querySelectorAll('[data-leader]').forEach(b => b.onclick = () => { draft.leader = b.dataset.leader; draft.members.delete(draft.leader); sendDraft(); render(); });
@@ -148,6 +172,23 @@ export function mountEdicts(root) {
       busy = false;
       result = r.text || r.code;
       if (r.ok) { draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); sendDraft(); }
+      render();
+    };
+    page.querySelector('#toSchemes').onclick = () => { view = view === 'schemes' ? 'draft' : 'schemes'; result = ''; render(); };
+    const td = page.querySelector('#toDraft'); if (td) td.onclick = () => { view = 'draft'; result = ''; render(); };
+    page.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { plan.goal = b.dataset.goal; plan.target = ''; render(); });
+    page.querySelectorAll('[data-plan-t]').forEach(b => b.onclick = () => { plan.target = b.dataset.planT; render(); });
+    page.querySelectorAll('[data-attach]').forEach(b => b.onclick = () => { draft.scheme = +b.dataset.attach; sendDraft(); render(); });
+    page.querySelectorAll('[data-close-scheme]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'CloseScheme', Slot: +b.dataset.closeScheme }); result = r.text || r.code; render(); });
+    const ds = page.querySelector('#doScheme');
+    if (ds) ds.onclick = async () => {
+      if (busy) return;
+      busy = true;
+      const [kind, h] = plan.target.split('|');
+      const r = await command({ Verb: 'OpenScheme', Id: plan.goal, [kind]: h });
+      busy = false;
+      result = r.text || r.code;
+      if (r.ok) { plan.goal = ''; plan.target = ''; }
       render();
     };
     const di = page.querySelector('#doIssue'); if (di) di.onclick = () => issue(false);
@@ -188,6 +229,13 @@ const CSS = `
 .edict-page .back { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--bone-line); clip-path: polygon(30% 0,100% 0,100% 100%,30% 100%,0 50%); cursor: pointer; font-size: 18px; color: var(--bone); }
 .edict-page .cost { position: relative; font-size: 13px; color: var(--bone-dim); }
 .edict-page .phead .chip { position: relative; font-size: 12px; }
+.edict-page .schip { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; background: transparent; }
+.edict-page .schip .ico { color: var(--gold); }
+.edict-page .schip:hover, .edict-page .schip.on { border-color: var(--gold); color: var(--gold); background: rgba(233,185,73,.1); }
+.edict-page .srow { display: grid; grid-template-columns: 24px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--bone-faint); }
+.edict-page .srow > .ico { color: var(--gold); font-size: 18px; }
+.edict-page .srow b { font-family: var(--f-display); font-size: 15px; } .edict-page .srow small { display: block; font-size: 12px; color: var(--bone-dim); }
+.edict-page .srow button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; background: transparent; border: 1px solid rgba(239,228,204,.35); font-size: 12px; cursor: pointer; }
 .edict-page .ecls { width: 196px; flex: none; display: flex; flex-direction: column; padding: 12px 0; }
 .edict-page .crow { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 18px; border: 0; background: transparent; text-align: left; cursor: pointer; }
 .edict-page .crow:hover { background: rgba(239,228,204,.08); }
@@ -215,6 +263,7 @@ const CSS = `
 .edict-page .ecard .tx { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .edict-page .ecard .en { font-size: 9px; letter-spacing: 2px; }
 .edict-page .ecard b { font-family: var(--f-display); font-weight: 900; font-size: 19px; letter-spacing: 2px; }
+.edict-page .ecard .desc { font-size: 12px; line-height: 1.45; color: var(--bone-dim); }
 .edict-page .meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; }
 .edict-page .pill { padding: 1px 8px; border: 1px solid var(--bone-faint); color: var(--bone-dim); }
 .edict-page .pill.rv { border-color: rgba(233,185,73,.6); color: var(--gold); }
@@ -240,6 +289,7 @@ const CSS = `
 .edict-page .edraft .big .ico { width: 100%; height: 100%; }
 .edict-page .edraft .ghost { top: 8px; bottom: auto; font-size: 64px; }
 .edict-page .dh { display: flex; gap: 14px; align-items: center; }
+.edict-page .ddesc { margin: 0; font-size: 13px; line-height: 1.55; color: var(--bone-dim); }
 .edict-page .edraft h2 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 26px; letter-spacing: 3px; }
 .edict-page .tg { display: flex; gap: 6px; flex-wrap: wrap; max-height: 120px; overflow: auto; }
 .edict-page .tg button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: transparent; border: 1px solid var(--bone-faint); font-size: 13px; cursor: pointer; }

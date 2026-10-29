@@ -14,6 +14,9 @@
 
 #include "UI/XWWebUI.h"
 
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+
 #include "Core/XWText.h"
 #include "World/Commands.h"
 #include "World/Authority.h"
@@ -116,6 +119,28 @@ namespace
 
 	FString WebHandle(int32 Index, int32 Generation) { return FString::Printf(TEXT("%d.%d"), Index, Generation); }
 
+	/** 谋划的目标种类（`SchemeGoals.csv`：Id、对象是国还是人、几年）。规则层没公开列表，界面读一次表 */
+	struct FWebSchemeGoal { FString Id; FString Target; int32 Years = 0; };
+	const TArray<FWebSchemeGoal>& WebSchemeGoals()
+	{
+		static TArray<FWebSchemeGoal> Goals;
+		static bool bLoaded = false;
+		if (!bLoaded)
+		{
+			bLoaded = true;
+			TArray<FString> Lines;
+			FFileHelper::LoadFileToStringArray(Lines, *(FPaths::ProjectContentDir() / TEXT("XW/Data/SchemeGoals.csv")));
+			for (const FString& L : Lines)
+			{
+				TArray<FString> Cells;
+				L.ParseIntoArray(Cells, TEXT(","), false);
+				if (Cells.Num() < 3 || Cells[0].IsEmpty() || Cells[0].StartsWith(TEXT("#")) || Cells[0].Contains(TEXT("#")) || Cells[0] == TEXT("Id")) { continue; }
+				Goals.Add({ Cells[0].TrimStartAndEnd(), Cells[1].TrimStartAndEnd(), FCString::Atoi(*Cells[2]) });
+			}
+		}
+		return Goals;
+	}
+
 	/** 敕令面板（L9a-4）：敕令表、各道现在能不能下、对象候选、谋划、办着的差事 */
 	TSharedPtr<FJsonObject> BuildWebEdicts(const FXWWorld& World, FCivilizationHandle Civ)
 	{
@@ -138,6 +163,8 @@ namespace
 			const TSharedRef<FJsonObject> V = MakeShared<FJsonObject>();
 			V->SetStringField(TEXT("id"), D.Id.ToString());
 			V->SetStringField(TEXT("name"), D.DisplayName);
+			const FString DescKey = FString::Printf(TEXT("Edicts.%s.Desc"), *D.Id.ToString());   // 一句说明（占位文字，2026-10-29）
+			V->SetStringField(TEXT("desc"), XWText::Has(*DescKey) ? XWText::Str(*DescKey) : FString());
 			V->SetStringField(TEXT("cls"), GetEdictClassId(D.Class));
 			V->SetStringField(TEXT("settle"), GetEdictSettleId(D.Settle));
 			V->SetStringField(TEXT("verb"), D.Verb != ECommandVerb::Num ? GetCommandVerbId(D.Verb) : TEXT("IssueEdict"));
@@ -212,6 +239,17 @@ namespace
 			SchList.Add(MakeShared<FJsonValueObject>(E));
 		}
 		Sch->SetArrayField(TEXT("list"), SchList);
+		TArray<TSharedPtr<FJsonValue>> Goals;   // 能开的目标种类（L9a-5 补谋划开关）
+		for (const FWebSchemeGoal& G : WebSchemeGoals())
+		{
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("id"), G.Id);
+			E->SetStringField(TEXT("name"), XWText::Str(*FString::Printf(TEXT("SchemeGoals.%s.Name"), *G.Id)));
+			E->SetStringField(TEXT("target"), G.Target);
+			E->SetNumberField(TEXT("years"), G.Years);
+			Goals.Add(MakeShared<FJsonValueObject>(E));
+		}
+		Sch->SetArrayField(TEXT("goals"), Goals);
 		O->SetObjectField(TEXT("schemes"), Sch);
 		// 办着的差事（本国派的）
 		TArray<TSharedPtr<FJsonValue>> Errands;
