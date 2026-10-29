@@ -117,7 +117,7 @@ Prompt.Obs.Unlocked,（已解开）
 Prompt.Obs.Given,我给出
 Prompt.Obs.Received,给我的
 Prompt.Desk.AnswerIn.ja,玩家用的是日文版：工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用日语写；候选编号、决策点名照题目原样写。
-Prompt.Desk.AnswerIn.zh-Hans,工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用简体中文写；候选编号、决策点名照题目原样写。
+Prompt.Desk.AnswerIn.zh_Hans,工具里所有给人看的文字（说出口的话、心声、想法、理由、心理活动）都用简体中文写；候选编号、决策点名照题目原样写。
 Prompt.Desk.StoryRole,下面是几个人，各自刚经历了一段事。每段事有几条走法（每条是这段事里每次抉择的选择，从头到尾连起来）。按他的性格、恩怨、处境，替他挑一条。
 Prompt.Desk.Story,"第 {Q} 题 · 第 {Turn} 回合发生的事：{Summary}\n{Pages}走法（挑一条）："
 Prompt.Desk.Route,{N}. {Text}

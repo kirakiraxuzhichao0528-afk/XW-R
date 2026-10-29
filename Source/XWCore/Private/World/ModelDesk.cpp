@@ -216,7 +216,8 @@ void SetAnswerLanguage(const FString& Language) { AnswerLanguageSetting() = Lang
 
 FString AnswerLanguageLine()
 {
-	const FString Key = FString(TEXT("Prompt.Desk.AnswerIn.")) + (AnswerLanguageSetting().IsEmpty() ? XWText::GetLanguage() : AnswerLanguageSetting());
+	// 文字表的键只许字母、数字、点、下划线：zh-Hans 写成 zh_Hans
+	const FString Key = FString(TEXT("Prompt.Desk.AnswerIn.")) + (AnswerLanguageSetting().IsEmpty() ? XWText::GetLanguage() : AnswerLanguageSetting()).Replace(TEXT("-"), TEXT("_"));
 	return XWText::Has(*Key) ? TEXT("\n\n") + XWText::Str(*Key) : FString();
 }
 
