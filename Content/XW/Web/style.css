@@ -3,8 +3,8 @@
    进游戏时整页透明叠在地图上：毛玻璃由游戏在面板位置垫（网页报 data-blur 的矩形），这里只画半透明底。
    静止时不重画：不写无限循环的动画（颗粒、飘散光点留给游戏材质）。 */
 
-@font-face { font-family: 'XW Serif'; src: url(fonts/NotoSerifSC.ttf) format('truetype'); font-weight: 200 900; font-display: block; }
-@font-face { font-family: 'XW Sans'; src: url(fonts/NotoSansSC.ttf) format('truetype'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'XW Serif'; src: url(fonts/NotoSerifSC.ttf) format('truetype'); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: 'XW Sans'; src: url(fonts/NotoSansSC.ttf) format('truetype'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: 'XW Tech'; src: url(fonts/ChakraPetch-Medium.ttf) format('truetype'); font-weight: 500; }
 @font-face { font-family: 'XW Tech'; src: url(fonts/ChakraPetch-SemiBold.ttf) format('truetype'); font-weight: 600; }
 @font-face { font-family: 'XW Hand'; src: url(fonts/MaShanZheng-Regular.ttf) format('truetype'); }

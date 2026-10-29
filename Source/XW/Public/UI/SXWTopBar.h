@@ -44,6 +44,8 @@ struct FXWTopBarData
 	/** 第一行：有年号写年号，没有写时代；第二行：时代 · 回合 */
 	FString EraTitle;
 	FString EraSub;
+	/** 悬停时代：「下一个时代：古典 · 还差 2 人升到司祭（1 / 3）」；已是最后一个时代写空（L9a-2，补完 C8） */
+	FString EraNext;
 	int32 EnergyLeft[(int32)EEnergyKind::Num] = {};
 	int32 EnergyMax[(int32)EEnergyKind::Num] = {};
 	/** 「劳累 12（疲惫）」；没劳累写空 */

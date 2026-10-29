@@ -38,6 +38,7 @@ void UXWWebBridge::Unsubscribe(const FString& Topic) { WebOnGameThread([this, To
 void UXWWebBridge::Text(const FString& Keys) { WebOnGameThread([this, Keys]() { if (OnText) { OnText(Keys); } }); }
 void UXWWebBridge::Command(const FString& Json, const FString& Tag) { WebOnGameThread([this, Json, Tag]() { if (OnCommand) { OnCommand(Json, Tag); } }); }
 void UXWWebBridge::Rects(const FString& Json) { WebOnGameThread([this, Json]() { if (OnRects) { OnRects(Json); } }); }
+void UXWWebBridge::Action(const FString& Name, const FString& Arg) { WebOnGameThread([this, Name, Arg]() { if (OnAction) { OnAction(Name, Arg); } }); }
 void UXWWebBridge::Log(const FString& Text) { UE_LOG(LogTemp, Display, TEXT("[XW.Web] page: %s"), *Text); }
 void UXWWebBridge::SetHover(bool bOverUI) { WebOnGameThread([this, bOverUI]() { if (OnHover) { OnHover(bOverUI); } }); }
 
@@ -229,7 +230,7 @@ SXWWebLayer::~SXWWebLayer()
 	if (Bridge.IsValid())
 	{
 		Bridge->OnHello = nullptr; Bridge->OnSubscribe = nullptr; Bridge->OnText = nullptr;
-		Bridge->OnCommand = nullptr; Bridge->OnRects = nullptr; Bridge->OnHover = nullptr;
+		Bridge->OnCommand = nullptr; Bridge->OnRects = nullptr; Bridge->OnHover = nullptr; Bridge->OnAction = nullptr;
 	}
 	if (MoveForwarder.IsValid() && FSlateApplication::IsInitialized()) { FSlateApplication::Get().UnregisterInputPreProcessor(MoveForwarder); }
 }

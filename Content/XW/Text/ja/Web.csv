@@ -6,3 +6,17 @@ Web.Trial.Note,ウェブ UI レイヤーの試作：データの橋渡し・ク�
 Web.Trial.Close,閉じる
 Web.Btn.ApproveEn,APPROVE
 Web.Btn.ReadEn,READ
+Web.Nav.Edicts,勅令
+Web.Nav.EdictsEn,EDICTS
+Web.Nav.EdictsLater,勅令パネルはまだない（L9a-4）。いまは開発コマンド XW.Edict を使う
+Web.Nav.Diplo,外交
+Web.Nav.DiploEn,DIPLOMACY
+Web.Nav.People,人物
+Web.Nav.PeopleEn,PEOPLE
+Web.Feed.Title,世界の動き
+Web.Feed.En,WORLD FEED
+Web.Feed.Todo,対応すること
+Web.Feed.News,出来事
+Web.Turn.En,END TURN · ENTER
+Web.Voice.Label,心の声 V
+Web.Voice.Hint,心の声オン · 画面内の外にいる人の本音が聞こえる；城内の人・用事中の人は聞こえない

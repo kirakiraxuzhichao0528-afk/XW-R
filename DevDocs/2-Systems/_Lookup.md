@@ -76,6 +76,7 @@
 | `XW:UI/SXWTopBar` | [UI.TopBar](../3-Art/UI/顶栏.md) |
 | `XW:UI/SXWTrialPanel` | [UI.TrialPanel](../3-Art/UI/闯关弹窗.md) |
 | `XW:UI/SXWViewpointBar` | [UI.ViewpointBar](../3-Art/UI/视角条.md) |
+| `XW:UI/SXWVoiceBubbles` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/SXWWebLayer` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/SXWWorkshopPage` | [UI.Workshop](../3-Art/UI/工坊.md) |
 | `XW:UI/XWLeaderLines` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |
@@ -439,6 +440,7 @@
 | `Text/zh-Hans/Settings.csv` | [BASE.Shell](META/游戏流程.md) |
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Text/zh-Hans/Story.csv` | [BASE.Story](STORY/剧情引擎.md) |
+| `Text/zh-Hans/Voice.csv` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `Text/zh-Hans/Web.csv` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `Text/zh-Hans/YogAbilities.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 

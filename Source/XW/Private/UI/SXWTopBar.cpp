@@ -12,6 +12,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Era.h"
+#include "Entity/SequenceTable.h"
 #include "World/Authority.h"
 #include "World/Edicts.h"
 #include "World/Memorials.h"
@@ -132,6 +133,16 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	const FString EraName = GetEraName(XWEra::GetEra(World));
 	Out.EraTitle = Reign.IsEmpty() ? EraName : Reign;
 	Out.EraSub = XWText::Fmt(TEXT("TopBar.EraSub"), TEXT("Era"), FText::FromString(EraName), TEXT("Turn"), XWText::Int(Out.Turn));
+	{
+		EEra Next = EEra::Num;
+		int32 Have = 0, Need = 0;
+		if (XWEra::GetNextProgress(World, Next, Have, Need))
+		{
+			Out.EraNext = XWText::Fmt(TEXT("TopBar.EraNext"), TEXT("Era"), FText::FromString(GetEraName(Next)),
+				TEXT("Left"), XWText::Int(FMath::Max(0, Need - Have)), TEXT("Rank"), FText::FromString(GetSequenceRankName(XWEra::GetEntryRank(Next))),
+				TEXT("Have"), XWText::Int(Have), TEXT("Need"), XWText::Int(Need));
+		}
+	}
 	for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K)
 	{
 		Out.EnergyLeft[K] = XWAuthority::GetLeft(World, (EEnergyKind)K);
@@ -284,6 +295,7 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(14.0f, 0.0f, 18.0f, 0.0f)
 					[
 						SNew(SVerticalBox)
+						.ToolTipText_Lambda([Get]() { const FXWTopBarData* D = Get ? Get() : nullptr; return D ? FText::FromString(D->EraNext) : FText::GetEmpty(); })
 						+ SVerticalBox::Slot().AutoHeight() [ Label(Text([](const FXWTopBarData& D) { return D.EraTitle; }), EXWFontSize::Title, true, XWColors::Paper) ]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f) [ Label(Text([](const FXWTopBarData& D) { return D.EraSub; }), EXWFontSize::Caption, false, XWColors::PaperDim) ]
 					]

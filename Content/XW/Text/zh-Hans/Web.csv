@@ -6,3 +6,17 @@ Web.Trial.Note,网页界面层的试样：验收数据桥、穿透、键盘、�
 Web.Trial.Close,关闭
 Web.Btn.ApproveEn,APPROVE
 Web.Btn.ReadEn,READ
+Web.Nav.Edicts,敕令
+Web.Nav.EdictsEn,EDICTS
+Web.Nav.EdictsLater,敕令面板还没做（L9a-4），现在用开发命令 XW.Edict
+Web.Nav.Diplo,外交
+Web.Nav.DiploEn,DIPLOMACY
+Web.Nav.People,人物
+Web.Nav.PeopleEn,PEOPLE
+Web.Feed.Title,世界动向
+Web.Feed.En,WORLD FEED
+Web.Feed.Todo,要处理的
+Web.Feed.News,大事
+Web.Turn.En,END TURN · ENTER
+Web.Voice.Label,心声 V
+Web.Voice.Hint,心声已开 · 镜头里出城的人在想什么；城里的、办差的听不到

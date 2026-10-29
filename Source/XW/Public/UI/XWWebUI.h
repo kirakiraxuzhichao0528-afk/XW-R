@@ -38,6 +38,8 @@ struct FXWWebUIHooks
 	TFunction<FCivilizationHandle()> GetCiv;
 	/** 下一条玩家指令（控制器负责提示条、刷新 Slate 界面） */
 	TFunction<FCommandResult(const FXWCommand&)> Issue;
+	/** 只改界面的动作（开 Slate 面板、点通知、结束回合按钮……，L9a-2 起） */
+	TFunction<void(const FString& Name, const FString& Arg)> Action;
 };
 
 class XW_API FXWWebUI : public TSharedFromThis<FXWWebUI>
@@ -50,6 +52,9 @@ public:
 	static TSharedPtr<FXWWebUI> GetActive();
 
 	explicit FXWWebUI(FXWWebUIHooks InHooks) : Hooks(MoveTemp(InHooks)) {}
+
+	/** 只这一局界面有的话题（数据在控制器手里，如通知栏、回合按钮的字；L9a-2 起） */
+	void SetLocalTopic(FName Name, TFunction<TSharedPtr<FJsonObject>()> Topic) { LocalTopics.Add(Name, MoveTemp(Topic)); }
 
 	/** 加到游戏视口；`ZOrder` 要压在 Slate 界面之上、布告与暂停菜单之下 */
 	void Start(int32 ZOrder);
@@ -80,6 +85,7 @@ private:
 	TSharedPtr<SXWWebLayer> Layer;
 	TSet<FName> Subscribed;
 	TMap<FName, FString> LastSent;
+	TMap<FName, TFunction<TSharedPtr<FJsonObject>()>> LocalTopics;
 	float Countdown = 0.0f;
 };
 

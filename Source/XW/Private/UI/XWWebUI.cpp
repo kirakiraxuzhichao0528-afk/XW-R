@@ -80,6 +80,11 @@ void FXWWebUI::Start(int32 ZOrder)
 		B->OnText = [Weak](const FString& K) { if (TSharedPtr<FXWWebUI> S = Weak.Pin()) { S->HandleText(K); } };
 		B->OnCommand = [Weak](const FString& J, const FString& Tag) { if (TSharedPtr<FXWWebUI> S = Weak.Pin()) { S->HandleCommand(J, Tag); } };
 		B->OnRects = [Weak](const FString& J) { if (TSharedPtr<FXWWebUI> S = Weak.Pin()) { S->HandleRects(J); } };
+		B->OnAction = [Weak](const FString& N, const FString& A)
+		{
+			TSharedPtr<FXWWebUI> S = Weak.Pin();
+			if (S.IsValid() && S->Hooks.Action) { S->Hooks.Action(N, A); S->RefreshSoon(); }
+		};
 	}
 	GEngine->GameViewport->AddViewportWidgetContent(Layer.ToSharedRef(), ZOrder);
 	GActive = AsShared();
@@ -126,7 +131,7 @@ void FXWWebUI::HandleHello()
 void FXWWebUI::HandleSubscribe(const FString& Topic, bool bOn)
 {
 	const FName Name(*Topic);
-	if (!WebTopics().Contains(Name)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Web] unknown topic %s"), *Topic); return; }
+	if (!WebTopics().Contains(Name) && !LocalTopics.Contains(Name)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Web] unknown topic %s"), *Topic); return; }
 	if (bOn) { Subscribed.Add(Name); LastSent.Remove(Name); RefreshSoon(); }
 	else { Subscribed.Remove(Name); LastSent.Remove(Name); }
 }
@@ -139,7 +144,8 @@ void FXWWebUI::PushTopics(bool bForce)
 	for (const FName& Name : Subscribed)
 	{
 		const FXWWebTopic* Fn = WebTopics().Find(Name);
-		const TSharedPtr<FJsonObject> Obj = Fn ? (*Fn)(*World, Civ) : nullptr;
+		const TFunction<TSharedPtr<FJsonObject>()>* Local = LocalTopics.Find(Name);
+		const TSharedPtr<FJsonObject> Obj = Local ? (*Local)() : Fn ? (*Fn)(*World, Civ) : nullptr;
 		if (!Obj.IsValid()) { continue; }
 		const FString Json = WebToJson(Obj.ToSharedRef());
 		FString& Last = LastSent.FindOrAdd(Name);

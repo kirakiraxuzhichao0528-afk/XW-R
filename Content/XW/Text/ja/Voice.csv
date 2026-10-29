@@ -1,0 +1,9 @@
+﻿# 地図の心の声の吹き出し（第一版落地 L9a-2）：G1（V を押したときに大規模言語モデルに聞く）ができるまでの仮の台詞
+Key,Text
+Voice.Love,{Name}……どうしても忘れられない。
+Voice.Grudge,{Name}への借りは、いつか返してもらう。
+Voice.Envy,なぜ{Name}なんだ？
+Voice.KingWarm,王はよくしてくれる。
+Voice.KingCold,この王は……頼りにならない。
+Voice.Faith,{God}が見ている。
+Voice.Plain,今日もこんなものか。

@@ -299,3 +299,4 @@ CourtNav.Church,教会
 CourtNav.ChurchEn,Church
 CourtNav.King,王
 CourtNav.KingEn,The King
+TopBar.EraNext,下一个时代：{Era} · 还差 {Left} 人升到{Rank}（{Have} / {Need}）

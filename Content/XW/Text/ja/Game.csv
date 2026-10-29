@@ -292,3 +292,4 @@ CourtNav.Church,教会
 CourtNav.ChurchEn,Church
 CourtNav.King,王
 CourtNav.KingEn,The King
+TopBar.EraNext,次の時代：{Era} · あと {Left} 人が{Rank}に昇れば到達（{Have} / {Need}）

@@ -80,6 +80,9 @@
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
 #include "UI/XWWebUI.h"
+#include "UI/SXWVoiceBubbles.h"
+#include "World/YogAbilities.h"
+#include "Dom/JsonObject.h"
 #include "HAL/IConsoleManager.h"
 #include "World/Family.h"
 
@@ -94,7 +97,8 @@ namespace
 	constexpr int32 ZOrderCapitalConfirm = 130;
 	constexpr int32 ZOrderChildPicker = 130;   // 亚当之子选人卡（A-4d），同确认卡一层
 	constexpr int32 ZOrderHud = 10;
-	constexpr int32 ZOrderWebLayer = 60;        // 网页界面层（L9a-1）：Slate 界面、顾问之上，暂停菜单、布告之下
+	constexpr int32 ZOrderWebLayer = 60;
+	constexpr int32 ZOrderVoiceBubbles = 8;     // 地图心声气泡（L9a-2）：城市横幅、产出图标之上，Slate 界面之下        // 网页界面层（L9a-1）：Slate 界面、顾问之上，暂停菜单、布告之下
 
 	TAutoConsoleVariable<int32> CVarXWWebLayer(
 		TEXT("xw.WebLayer"),
@@ -483,7 +487,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		.Padding_Lambda([WeakThis]() { return FMargin(0.0f, WeakThis.IsValid() && WeakThis->LeaderBarData.Entries.Num() > 0 ? 150.0f : 84.0f, 24.0f, 0.0f); })
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || !WeakThis->TopBarData.bValid || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bBargainOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->WebUI.IsValid() || !WeakThis->TopBarData.bValid || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bBargainOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen) { return EVisibility::Collapsed; }
 			const bool bCityPanel = WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bCityPanel ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible;
 		})
@@ -530,7 +534,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		.HAlign(HAlign_Left)   // R-9：挪到左边视角条下面（世界动向），右边让给朝政入口
 		.Visibility_Lambda([WeakThis]()
 		{
-			if (!WeakThis.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bBargainOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen) { return EVisibility::Collapsed; }
+			if (!WeakThis.IsValid() || WeakThis->WebUI.IsValid() || WeakThis->NotifyEntries.Num() == 0 || WeakThis->bCapitalPicking || WeakThis->bStarChartOpen || WeakThis->bOracleOpen || WeakThis->bPolicyOpen || WeakThis->bDiploOpen || WeakThis->bDealOpen || WeakThis->bBargainOpen || WeakThis->bPromoteOpen || WeakThis->bTrialOpen || WeakThis->bCraftOpen) { return EVisibility::Collapsed; }
 			return EVisibility::SelfHitTestInvisible;
 		})
 		[
@@ -652,6 +656,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		.HAlign(HAlign_Right)
 		.VAlign(VAlign_Bottom)
 		.Padding(FMargin(0.0f, 0.0f, 32.0f, 32.0f))
+		.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->WebUI.IsValid() ? EVisibility::Collapsed : EVisibility::SelfHitTestInvisible; })   // 网页层开着时换成网页的缎带（L9a-2）
 		[
 			SNew(SXWTurnBar)
 			.Turn_Lambda([WeakThis]()
@@ -879,9 +884,34 @@ void AXWDemoPlayerController::BuildGameHud()
 			WeakThis->RefreshPolicyPanel(true);
 			return Result;
 		};
+		Hooks.Action = [WeakThis](const FString& Name, const FString& Arg) { if (WeakThis.IsValid()) { WeakThis->HandleWebAction(Name, Arg); } };
 		WebUI = MakeShared<FXWWebUI>(MoveTemp(Hooks));
+		WebUI->SetLocalTopic(TEXT("hud"), [WeakThis]() -> TSharedPtr<FJsonObject> { return WeakThis.IsValid() ? WeakThis->BuildWebHud() : nullptr; });
 		WebUI->Start(ZOrderWebLayer);
 	}
+
+	// --- 地图心声气泡（L9a-2）：地图标记之上、Slate 界面之下；跟着镜头每帧挪 ---
+	VoiceRoot = SAssignNew(VoiceBubbles, SXWVoiceBubbles)
+		.RendererGetter([WeakThis]() -> const AXWMapRenderer*
+		{
+			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetMapRenderer() : nullptr;
+		})
+		.WorldGetter([WeakThis]() -> const FXWWorld*
+		{
+			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetSimWorld() : nullptr;
+		})
+		.CivGetter([WeakThis]() -> FCivilizationHandle
+		{
+			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = Mode ? Mode->GetSimWorld() : nullptr;
+			return W ? XWYogStart::FindYogCivilization(*W) : FCivilizationHandle();
+		})
+		.OnPick([WeakThis](FPersonHandle Person) { if (WeakThis.IsValid()) { WeakThis->SelectPerson(Person); } });
+	GEngine->GameViewport->AddViewportWidgetContent(VoiceRoot.ToSharedRef(), ZOrderVoiceBubbles);
+	bVoiceWasOn = false;
+	VoiceBurstTurn = -1;
 
 	BuiltTextRevision = XWText::GetRevision();
 }
@@ -889,6 +919,8 @@ void AXWDemoPlayerController::BuildGameHud()
 void AXWDemoPlayerController::RemoveGameHud()
 {
 	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
+	RemoveWidget(VoiceRoot);
+	VoiceBubbles.Reset();
 	RemoveWidget(YieldLayerRoot);
 	RemoveWidget(ResourceLayerRoot);
 	RemoveWidget(HighlightLayerRoot);
@@ -3906,6 +3938,17 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
 	if (WebUI.IsValid()) { WebUI->Tick(DeltaTime); }
+	// 地图心声气泡（L9a-2）：心声打开那一下飘一阵，开着时每回合开始再飘一次；大面板开着时收掉
+	if (VoiceBubbles.IsValid())
+	{
+		const AXWDemoGameMode* Mode = GetDemoMode();
+		const FXWWorld* W = Mode ? Mode->GetSimWorld() : nullptr;
+		const bool bOn = W && XWYogAbilities::IsInnerVoiceOn(*W);
+		const int32 Turn = W ? W->GetCurrentTurn() : -1;
+		if (bOn && (!bVoiceWasOn || Turn != VoiceBurstTurn) && !IsHotkeyBlocked()) { VoiceBubbles->Burst(); VoiceBurstTurn = Turn; }
+		else if ((!bOn && bVoiceWasOn) || (IsHotkeyBlocked() && VoiceBubbles->IsActive())) { VoiceBubbles->Clear(); }
+		bVoiceWasOn = bOn;
+	}
 
 	// 切语言或重读文字表后重建界面（日语版 T-3）：放在 Tick 里，避开设置面板自己的按钮回调
 	if (!bInSetup && TurnBarRoot.IsValid() && BuiltTextRevision != XWText::GetRevision()) { RebuildForLanguage(); }
@@ -4015,6 +4058,13 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		{
 			ResourceLayer->ToggleShowing();
 		}
+		return;
+	}
+
+	// V：心声开关（L5f 规则、L9a-2 接上；免费）。有面板或选格模式开着时不触发
+	if (WasInputKeyJustPressed(EKeys::V))
+	{
+		if (!IsHotkeyBlocked()) { HandleWebAction(TEXT("voice"), FString()); }
 		return;
 	}
 
@@ -4706,4 +4756,84 @@ void AXWDemoPlayerController::ShowAwaitingStories()
 		QueuedWorldStories.Add(Id);
 		PlayStory(Id, XWStoryEngine::MakeBinding(*World, *Record), /*bPreview*/ false, /*bWorldChoice*/ true);
 	}
+}
+
+// ---------------------------------------------------------------------------
+// 网页主界面（第一版落地 L9a-2）：右侧朝政入口、世界动向（通知栏）、结束回合缎带、心声圆钮走网页；
+// 这里给网页局内界面的状态（话题 hud），收网页的「界面动作」
+// ---------------------------------------------------------------------------
+
+TSharedPtr<FJsonObject> AXWDemoPlayerController::BuildWebHud() const
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+	// 大面板、选首都、选格开着时网页主界面收起（同原来的朝政入口、通知栏）
+	O->SetBoolField(TEXT("hidden"), !TopBarData.bValid || IsHotkeyBlocked() || bBargainOpen || bStoryOpen);
+	O->SetBoolField(TEXT("cityPanel"), CityPanelData.bValid && !SelectedPerson.IsSet() && MapLabels.IsValid() && MapLabels->SelectedCity.IsSet());
+	O->SetBoolField(TEXT("personPanel"), SelectedPerson.IsSet());
+	O->SetBoolField(TEXT("leaderBar"), LeaderBarData.Entries.Num() > 0);
+	O->SetNumberField(TEXT("memoPending"), TopBarData.MemorialsPending);
+	O->SetNumberField(TEXT("memoUrgent"), TopBarData.MemorialsUrgent);
+	O->SetStringField(TEXT("oracle"), TopBarData.Oracle);
+	O->SetStringField(TEXT("policy"), TopBarData.Policy);
+	O->SetStringField(TEXT("turnButton"), GetTurnButtonText().ToString());
+	O->SetStringField(TEXT("warn"), TopBarData.MemorialsUrgent > 0
+		? FText::FormatNamed(XWText::Get(TEXT("GameUI.UrgentWarn")), TEXT("Count"), FText::AsNumber(TopBarData.MemorialsUrgent)).ToString() : FString());
+	O->SetBoolField(TEXT("voice"), World && XWYogAbilities::IsInnerVoiceOn(*World));
+	TArray<TSharedPtr<FJsonValue>> Events;
+	for (const FXWNotifyEntry& E : NotifyEntries)
+	{
+		const TSharedRef<FJsonObject> V = MakeShared<FJsonObject>();
+		V->SetNumberField(TEXT("kind"), E.Kind);
+		V->SetStringField(TEXT("text"), E.Text);
+		V->SetStringField(TEXT("key"), E.Key);
+		V->SetBoolField(TEXT("dismissable"), E.bDismissable);
+		V->SetBoolField(TEXT("putOff"), E.bPutOff);
+		Events.Add(MakeShared<FJsonValueObject>(V));
+	}
+	O->SetArrayField(TEXT("events"), Events);
+	return O;
+}
+
+void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString& Arg)
+{
+	AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (Name == TEXT("memorials")) { OpenPolicyPanel(3); }
+	else if (Name == TEXT("regime")) { OpenPolicyPanel(0); }
+	else if (Name == TEXT("oracle")) { OpenOraclePanel(); }
+	else if (Name == TEXT("stars")) { OpenStarChart((int32)EProgressTree::Num); }
+	else if (Name == TEXT("diplo"))
+	{
+		bool bOk = false;
+		const FString Note = HandleHotkey(FName(TEXT("K")), bOk);
+		if (!bOk && !Note.IsEmpty()) { ShowToast(FText::FromString(Note), true); }
+	}
+	else if (Name == TEXT("king"))
+	{
+		if (World && World->GetProtagonist().IsSet()) { SelectPerson(World->GetProtagonist()); }
+	}
+	else if (Name == TEXT("edicts")) { ShowToast(XWText::Get(TEXT("Web.Nav.EdictsLater")), false); }   // 敕令面板 L9a-4
+	else if (Name == TEXT("endturn")) { PressTurnButton(); }
+	else if (Name == TEXT("voice"))
+	{
+		// 心声开关（免费，L5f）：和 V 键同一条路
+		IssueKingCommand(ECommandVerb::SetInnerVoice, !(World && XWYogAbilities::IsInnerVoiceOn(*World)));
+	}
+	else if (Name == TEXT("notify") || Name == TEXT("dismiss"))
+	{
+		const int32 I = NotifyEntries.IndexOfByPredicate([&Arg](const FXWNotifyEntry& E) { return E.Key == Arg; });
+		if (I == INDEX_NONE) { return; }
+		if (Name == TEXT("notify"))
+		{
+			if (NotifyActions.IsValidIndex(I)) { TFunction<void()> A = NotifyActions[I]; A(); }
+			return;
+		}
+		if (const FString* PutOffKey = NotifyPutOffKeys.Find(Arg)) { PutOffEvent(*PutOffKey); return; }   // 先不管（B-d）
+		NotifyDismissed.Add(Arg, World ? World->GetCurrentTurn() : 0);
+		NotifyAt = -1.0;
+		TickNotifications();
+	}
+	else { UE_LOG(LogTemp, Warning, TEXT("[XW.Web] unknown action %s"), *Name); }
 }

@@ -79,6 +79,9 @@ export function command(cmd) {
 /** 开发命令 XW.Web demo <名字> 打开 / 关掉的东西 */
 export function onDev(name, fn) { devHandlers.set(name, fn); }
 
+/** 只改界面的动作（开 Slate 面板、点通知、结束回合按钮……）；预览时打到控制台 */
+export function action(name, arg = '') { if (mode === 'game') bridge().action(name, String(arg)); else console.log('action', name, arg); }
+
 export function log(text) { if (mode === 'game') bridge().log(String(text)); else console.log(text); }
 
 /* ---------- 可点区域与模糊区域：标了 data-hit / data-blur 的元素，按视口比例报给游戏 ---------- */
@@ -131,7 +134,7 @@ async function previewTopic(topic) {
 let textLoaded = null;
 function previewText() {
   const lang = new URLSearchParams(location.search).get('lang') || 'zh-Hans';
-  textLoaded ||= Promise.all(['Panels', 'Web'].map(f => fetch(`../Text/${lang}/${f}.csv`).then(r => r.ok ? r.text() : '').catch(() => ''))).then(list => {
+  textLoaded ||= Promise.all(['Panels', 'Web', 'Game'].map(f => fetch(`../Text/${lang}/${f}.csv`).then(r => r.ok ? r.text() : '').catch(() => ''))).then(list => {
     for (const csv of list) for (const line of csv.split(/\r?\n/)) {
       if (!line || line[0] === '#' || line.startsWith('Key,')) continue;
       const i = line.indexOf(',');

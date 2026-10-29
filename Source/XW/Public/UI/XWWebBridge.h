@@ -20,6 +20,7 @@
  * | Text | 模块要用的文字键 | 按当前语言查文字表推回去 |
  * | Command | 点了按钮 | JSON → 指令（`XWCommand::FromJson`），走指令层，结果推回去 |
  * | Rects | 布局变了 | 可点区域（同步判断鼠标在不在界面上）、要垫模糊的面板矩形 |
+ * | Action | 点了只改界面、不改世界的东西（开某个 Slate 面板、点通知、结束回合按钮） | 交给控制器 |
  * | Log | 调试 | 写游戏日志 |
  * | SetHover | 只有试验页（`index.html?ingame`）还在用 | 旧的异步穿透判断 |
  */
@@ -50,6 +51,10 @@ public:
 	UFUNCTION()
 	void Rects(const FString& Json);
 
+	/** Name：动作名；Arg：参数（字符串，没有就空） */
+	UFUNCTION()
+	void Action(const FString& Name, const FString& Arg);
+
 	UFUNCTION()
 	void Log(const FString& Text);
 
@@ -62,5 +67,6 @@ public:
 	TFunction<void(const FString&)> OnText;
 	TFunction<void(const FString&, const FString&)> OnCommand;
 	TFunction<void(const FString&)> OnRects;
+	TFunction<void(const FString&, const FString&)> OnAction;
 	TFunction<void(bool)> OnHover;
 };

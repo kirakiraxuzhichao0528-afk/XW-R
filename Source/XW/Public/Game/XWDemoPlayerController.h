@@ -344,6 +344,15 @@ private:
 	TSharedPtr<SWidget> TurnBannerRoot;
 	/** 网页界面层与数据桥（第一版落地 L9a-1）：随局内界面建、拆；控制台变量 `xw.WebLayer 0` 不建 */
 	TSharedPtr<class FXWWebUI> WebUI;
+	/** 地图心声气泡（L9a-2）：心声打开那一下、开着时每回合开始飘一阵 */
+	TSharedPtr<class SXWVoiceBubbles> VoiceBubbles;
+	TSharedPtr<SWidget> VoiceRoot;
+	bool bVoiceWasOn = false;
+	int32 VoiceBurstTurn = -1;
+	/** 网页界面层的「界面动作」（L9a-2）：开 Slate 面板、点通知、结束回合按钮 */
+	void HandleWebAction(const FString& Name, const FString& Arg);
+	/** 网页主界面要的局内界面状态（话题 hud） */
+	TSharedPtr<class FJsonObject> BuildWebHud() const;
 	/** 神迹的低语（R-8）：点了带低语的格，字浮在模型头顶，淡入、停一会、淡出（同 Scripts/three/showcase.html 的 #whisper） */
 	TSharedPtr<SWidget> WhisperRoot;
 	FText WhisperText;
