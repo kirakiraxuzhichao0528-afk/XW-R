@@ -97,6 +97,7 @@
 | `XW:UI/XWWebTopicsOracle` | [UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md) |
 | `XW:UI/XWWebTopicsPerson` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/XWWebTopicsRegime` | [UI.PolicyPanel](../3-Art/UI/政令面板.md) |
+| `XW:UI/XWWebTopicsSack` | [UI.SackChoice](../3-Art/UI/城破处置.md) |
 | `XW:UI/XWWebUI` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/XWWidgets` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XWCore:Core/XWArchive` | [BASE.Data](WORLD/数据与参数.md) |
@@ -440,7 +441,7 @@
 | `Text/zh-Hans/Data.csv` | [BASE.Text](WORLD/文本.md)、[LAND.Disasters](WORLD/灾害.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `Text/zh-Hans/Enums.csv` | [BASE.Text](WORLD/文本.md) |
 | `Text/zh-Hans/Explore.csv` | [AGENT.Exploration](GROWTH/探索.md) |
-| `Text/zh-Hans/Game.csv` | [UI.GameUI](../3-Art/UI/局内界面.md) |
+| `Text/zh-Hans/Game.csv` | [UI.BattleBar](../3-Art/UI/出手顺序条.md)、[UI.GameUI](../3-Art/UI/局内界面.md) |
 | `Text/zh-Hans/MapGenParams.csv` | [LAND.MapGen](WORLD/地图生成.md) |
 | `Text/zh-Hans/Menu.csv` | [BASE.Shell](META/游戏流程.md) |
 | `Text/zh-Hans/Names.csv` | [BASE.Person](SOCIETY/人.md) |
@@ -451,7 +452,7 @@
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Text/zh-Hans/Story.csv` | [BASE.Story](STORY/剧情引擎.md) |
 | `Text/zh-Hans/Voice.csv` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
-| `Text/zh-Hans/Web.csv` | [UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.Dialogue](../3-Art/UI/召见对话框.md)、[UI.DiploPanel](../3-Art/UI/外交面板.md)、[UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PolicyPanel](../3-Art/UI/政令面板.md)、[UI.TrialPanel](../3-Art/UI/闯关弹窗.md)、[UI.WebLayer](../3-Art/UI/网页界面层.md) |
+| `Text/zh-Hans/Web.csv` | [UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.Dialogue](../3-Art/UI/召见对话框.md)、[UI.DiploPanel](../3-Art/UI/外交面板.md)、[UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PolicyPanel](../3-Art/UI/政令面板.md)、[UI.SackChoice](../3-Art/UI/城破处置.md)、[UI.TrialPanel](../3-Art/UI/闯关弹窗.md)、[UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `Text/zh-Hans/YogAbilities.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 
 ## 资产目录

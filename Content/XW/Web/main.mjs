@@ -10,6 +10,7 @@ import { mountRegime } from './panels/regime.mjs';
 import { mountDiplo } from './panels/diplo.mjs';
 import { mountExplore } from './panels/explore.mjs';
 import { mountTalk } from './panels/talk.mjs';
+import { mountSack } from './panels/sack.mjs';
 
 const root = document.getElementById('ui');
 const memorials = mountMemorials(root);   // L9a-3：奏章全屏页（游戏里所有打开奏章的入口都转到这里）
@@ -30,6 +31,7 @@ const explore = mountExplore(root);       // L9a-11：探索页
 onDev('explore', on => explore.show(on));
 const talk = mountTalk(root);             // L9a-11：召见对话（开了新的一场自己打开）
 onDev('talk', on => talk.show(on));
+mountSack(root);                          // L9a-12：城破处置（刚攻下的城自己弹，选完才能做别的）
 
 ready.then(mode => {
   log('web ui ready: ' + mode);

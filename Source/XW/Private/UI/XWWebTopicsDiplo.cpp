@@ -79,7 +79,7 @@ TSharedPtr<FJsonObject> XWWebDiploTopic::Build(const FXWWorld& World, FCivilizat
 		const float Op = XWDiplomacy::ComputeOpinion(World, Ob.Handle, Civ).Total;
 		FDealOffer Pending;
 		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-		E->SetStringField(TEXT("h"), WebHandle(Ob.Handle.Index, Ob.Handle.Generation));
+		E->SetStringField(TEXT("h"), XWWebDiploTopicImpl::WebHandle(Ob.Handle.Index, Ob.Handle.Generation));
 		E->SetStringField(TEXT("name"), C->Name);
 		E->SetStringField(TEXT("king"), King.IsSet() ? XWFamily::GetDisplayName(World, King) : FString());
 		E->SetNumberField(TEXT("opinion"), Op);
@@ -94,7 +94,7 @@ TSharedPtr<FJsonObject> XWWebDiploTopic::Build(const FXWWorld& World, FCivilizat
 	O->SetBoolField(TEXT("valid"), Data.bValid);
 	if (!Data.bValid) { return O; }
 	// 选中的那国
-	O->SetStringField(TEXT("h"), WebHandle(Target.Index, Target.Generation));
+	O->SetStringField(TEXT("h"), XWWebDiploTopicImpl::WebHandle(Target.Index, Target.Generation));
 	O->SetStringField(TEXT("title"), Data.Title);
 	O->SetStringField(TEXT("subtitle"), Data.Subtitle);
 	O->SetStringField(TEXT("initial"), Data.Initial);

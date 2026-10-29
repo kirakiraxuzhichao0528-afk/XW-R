@@ -8,6 +8,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Core/XWText.h"
 
@@ -38,9 +39,42 @@ void SXWBattleQueueBar::Construct(const FArguments& InArgs)
 				SNew(STextBlock).Text(FText::FromString(TEXT("›"))).Font(FXWStyle::Font(EXWFontSize::Caption)).ColorAndOpacity(XWColors::PaperDim)
 			];
 		}
+		// 名字下一条心气（到底线变红），头上崩溃或振奋的标，兜底在打的名字后写「兜底」（第一版落地 L9a-12）
+		const FText Name = E.bCity ? FText::FormatNamed(XWText::Get(TEXT("BattleBar.City")), TEXT("Name"), FText::FromString(E.Name))
+			: E.bAuto ? FText::FormatNamed(XWText::Get(TEXT("BattleBar.Auto")), TEXT("Name"), FText::FromString(E.Name)) : FText::FromString(E.Name);
+		TSharedRef<SVerticalBox> Cell = SNew(SVerticalBox);
+		if (!E.Mark.IsEmpty())
+		{
+			Cell->AddSlot().AutoHeight().HAlign(HAlign_Center)
+			[
+				SNew(STextBlock).Text(FText::FromString(E.Mark)).Font(FXWStyle::Font(EXWFontSize::Caption, true)).ColorAndOpacity(E.bInspired ? XWColors::Mint : XWColors::CinnabarHi)
+			];
+		}
+		Cell->AddSlot().AutoHeight()
+		[
+			SNew(STextBlock).Text(Name).Font(FXWStyle::Font(EXWFontSize::Caption, E.bCurrent)).ColorAndOpacity(E.bAuto ? Color * FLinearColor(1.0f, 1.0f, 1.0f, 0.6f) : Color)
+		];
+		if (E.Morale >= 0.0f)
+		{
+			const FLinearColor Bar = E.Morale < 0.25f ? XWColors::CinnabarHi : XWColors::Mint;
+			Cell->AddSlot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f)
+			[
+				SNew(SBox).HeightOverride(3.0f)
+				[
+					SNew(SOverlay)
+					+ SOverlay::Slot() [ SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite)).BorderBackgroundColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.12f)) ]
+					+ SOverlay::Slot().HAlign(HAlign_Fill)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(FMath::Max(0.001f, E.Morale)) [ SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite)).BorderBackgroundColor(Bar) ]
+						+ SHorizontalBox::Slot().FillWidth(FMath::Max(0.001f, 1.0f - E.Morale)) [ SNullWidget::NullWidget ]
+					]
+				]
+			];
+		}
 		Row->AddSlot()
 		.AutoWidth()
-		.VAlign(VAlign_Center)
+		.VAlign(VAlign_Bottom)
 		[
 			SNew(SBorder)
 			.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite))
@@ -51,10 +85,7 @@ void SXWBattleQueueBar::Construct(const FArguments& InArgs)
 				.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel))
 				.Padding(FMargin(8.0f, 3.0f))
 				[
-					SNew(STextBlock)
-					.Text(E.bCity ? FText::FormatNamed(XWText::Get(TEXT("BattleBar.City")), TEXT("Name"), FText::FromString(E.Name)) : FText::FromString(E.Name))
-					.Font(FXWStyle::Font(EXWFontSize::Caption, E.bCurrent))
-					.ColorAndOpacity(Color)
+					Cell
 				]
 			]
 		];

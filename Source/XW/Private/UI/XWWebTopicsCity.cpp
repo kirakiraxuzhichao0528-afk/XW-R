@@ -56,7 +56,7 @@ TSharedPtr<FJsonObject> XWWebCityTopic::Build(const FXWWorld& World, FCivilizati
 	O->SetBoolField(TEXT("valid"), Data.bValid);
 	if (!Data.bValid) { return O; }
 	const FCity* City = World.GetCities().Find(Data.City);
-	O->SetStringField(TEXT("h"), WebHandle(Data.City.Index, Data.City.Generation));
+	O->SetStringField(TEXT("h"), XWWebCityTopicImpl::WebHandle(Data.City.Index, Data.City.Generation));
 	O->SetStringField(TEXT("name"), Data.Name);
 	O->SetNumberField(TEXT("pop"), Data.Population);
 	O->SetBoolField(TEXT("capital"), Data.bCapital);
@@ -111,7 +111,7 @@ TSharedPtr<FJsonObject> XWWebCityTopic::Build(const FXWWorld& World, FCivilizati
 	for (FPersonHandle H : Captives)
 	{
 		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-		E->SetStringField(TEXT("h"), WebHandle(H.Index, H.Generation));
+		E->SetStringField(TEXT("h"), XWWebCityTopicImpl::WebHandle(H.Index, H.Generation));
 		E->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, H));
 		E->SetNumberField(TEXT("ransom"), XWCaptives::GetRansom(World, H));
 		CapList.Add(MakeShared<FJsonValueObject>(E));

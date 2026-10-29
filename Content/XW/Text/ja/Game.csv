@@ -293,3 +293,9 @@ CourtNav.ChurchEn,Church
 CourtNav.King,王
 CourtNav.KingEn,The King
 TopBar.EraNext,次の時代：{Era} · あと {Left} 人が{Rank}に昇れば到達（{Have} / {Need}）
+BattleBar.Break.Flee,逃走
+BattleBar.Break.Berserk,狂乱
+BattleBar.Break.Freeze,硬直
+BattleBar.Break.Surrender,降伏
+BattleBar.Inspired,奮起
+BattleBar.Auto,{Name}（自動）

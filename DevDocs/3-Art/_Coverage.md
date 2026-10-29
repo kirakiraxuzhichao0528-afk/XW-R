@@ -49,7 +49,7 @@
 | [BASE.Tastes](../2-Systems/SOCIETY/爱好与需求.md) | SOCIETY | 部分 | 保留 | — | — |  |
 | [LAND.Family](../2-Systems/SOCIETY/家族.md) | SOCIETY | 部分 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
 | [LAND.Loyalty](../2-Systems/SOCIETY/倒戈.md) | SOCIETY | 部分 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
-| [BASE.CityDefense](../2-Systems/NATIONS/城市攻防.md) | NATIONS | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
+| [BASE.CityDefense](../2-Systems/NATIONS/城市攻防.md) | NATIONS | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.SackChoice](UI/城破处置.md) | — |  |
 | [BASE.Civilization](../2-Systems/NATIONS/文明.md) | NATIONS | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [BASE.Combat](../2-Systems/NATIONS/战斗.md) | NATIONS | 在跑 | 保留 | [UI.BattleBar](UI/出手顺序条.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.CombatState](../2-Systems/NATIONS/交战状态与数值.md) | NATIONS | 在跑 | 保留 | [UI.BattleBar](UI/出手顺序条.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |

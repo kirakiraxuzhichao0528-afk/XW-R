@@ -300,3 +300,9 @@ CourtNav.ChurchEn,Church
 CourtNav.King,王
 CourtNav.KingEn,The King
 TopBar.EraNext,下一个时代：{Era} · 还差 {Left} 人升到{Rank}（{Have} / {Need}）
+BattleBar.Break.Flee,逃离
+BattleBar.Break.Berserk,发狂
+BattleBar.Break.Freeze,呆住
+BattleBar.Break.Surrender,投降
+BattleBar.Inspired,振奋
+BattleBar.Auto,{Name}（兜底）

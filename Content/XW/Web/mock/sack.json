@@ -1,0 +1,12 @@
+{
+ "cities": [
+  {
+   "h": "7.0",
+   "name": "石门",
+   "pop": 6,
+   "canRaze": true,
+   "razeWhy": "",
+   "turn": 31
+  }
+ ]
+}

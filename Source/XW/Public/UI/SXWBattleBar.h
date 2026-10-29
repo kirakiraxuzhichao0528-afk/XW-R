@@ -18,6 +18,13 @@ struct FXWQueueEntry
 	bool bDone = false;
 	/** 是城 */
 	bool bCity = false;
+	/** 心气 0~1（城、读不到的为负，不画条；第一版落地 L9a-12） */
+	float Morale = -1.0f;
+	/** 头上的标：崩溃那一种或振奋（空 = 没有） */
+	FString Mark;
+	bool bInspired = false;
+	/** 自己人里规则兜底在打的（只能看，不能点） */
+	bool bAuto = false;
 };
 
 /**

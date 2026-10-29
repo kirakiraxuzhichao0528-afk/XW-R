@@ -31,6 +31,7 @@ flowchart LR
   UI_PolicyPanel["政令面板<br/>UI.PolicyPanel"]
   UI_PromotePanel["晋升弹窗<br/>UI.PromotePanel"]
   UI_RewardShatter["碎瓶结算<br/>UI.RewardShatter"]
+  UI_SackChoice["城破处置<br/>UI.SackChoice"]
   UI_SavePage["存档页<br/>UI.SavePage"]
   UI_Settings["设置<br/>UI.Settings"]
   UI_StarChart["星位图<br/>UI.StarChart"]
@@ -72,6 +73,7 @@ flowchart LR
   class UI_PolicyPanel tbd
   class UI_PromotePanel tbd
   class UI_RewardShatter tbd
+  class UI_SackChoice tbd
   class UI_SavePage tbd
   class UI_Settings tbd
   class UI_StarChart tbd
