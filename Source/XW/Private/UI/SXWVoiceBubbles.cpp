@@ -187,7 +187,8 @@ int32 SXWVoiceBubbles::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 	for (int32 I : Order)
 	{
 		FBubble& B = Bubbles[I];
-		const float T = (float)(Now - B.Start);
+		// 一直挂着（设置「心声气泡：一直」，L9a-15）：飘到三成处停住、不淡去，下一阵来了才换
+		const float T = bPersistent ? FMath::Min((float)(Now - B.Start), LifeSeconds * 0.3f) : (float)(Now - B.Start);
 		if (T < 0.0f || T > LifeSeconds) { B.Rect = FSlateRect(); continue; }
 		float W = VoiceMeasure(B.Who, WhoFont).X;
 		for (const FString& L : B.Lines) { W = FMath::Max(W, (float)VoiceMeasure(L, TextFont).X); }
@@ -205,7 +206,7 @@ int32 SXWVoiceBubbles::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		B.Rect = FSlateRect(Pos, Pos + Size);
 		Placed.Add(B.Rect);
 
-		float Alpha = FMath::Min(1.0f, T / 0.4f) * FMath::Clamp((LifeSeconds - T) / 1.0f, 0.0f, 1.0f);
+		float Alpha = FMath::Min(1.0f, T / 0.4f) * (bPersistent ? 1.0f : FMath::Clamp((LifeSeconds - T) / 1.0f, 0.0f, 1.0f));
 		if (B.Rect.ContainsPoint(Cursor)) { Alpha *= 0.25f; }   // 移上去变淡，看得到下面
 		const FLinearColor Tone = ToneColors[(int32)B.Tone];
 		FSlateDrawElement::MakeBox(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(FVector2f(Size), FSlateLayoutTransform(FVector2f(Pos))),
@@ -228,7 +229,7 @@ void SXWVoiceBubbles::Tick(const FGeometry& AllottedGeometry, const double InCur
 {
 	SLeafWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
 	const double Now = FPlatformTime::Seconds();
-	Bubbles.RemoveAll([Now](const FBubble& B) { return Now - B.Start > LifeSeconds; });
+	if (!bPersistent) { Bubbles.RemoveAll([Now](const FBubble& B) { return Now - B.Start > LifeSeconds; }); }
 	// 在气泡上才接鼠标（点了选人）；别处整层不接，地图照常点
 	bool bOver = false;
 	if (Bubbles.Num() > 0 && FSlateApplication::IsInitialized())

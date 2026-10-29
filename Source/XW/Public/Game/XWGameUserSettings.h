@@ -72,6 +72,19 @@ public:
 	/** 不在可选范围内的值落回默认 */
 	void SetLanguage(const FString& Value);
 
+	/**
+	 * 设置新三项（第一版落地 L9a-15，批三样张、用户定 3b 乙）：
+	 * 减少动态（网页界面不放动效）、心声气泡（0 = 按 V 时飘一阵；1 = 一直挂着，每回合换一次）、
+	 * 大模型说话用哪种语言（空 = 跟界面；`zh-Hans` / `ja`）。前两项界面自己读；第三项要规则侧的提示词读（交给主线，见设置卡）
+	 */
+	bool IsReduceMotion() const { return bReduceMotion; }
+	void SetReduceMotion(bool bOn) { bReduceMotion = bOn; }
+	int32 GetVoiceBubbleMode() const { return VoiceBubbleMode; }
+	void SetVoiceBubbleMode(int32 Mode) { VoiceBubbleMode = FMath::Clamp(Mode, 0, 1); }
+	const FString& GetLLMAnswerLanguage() const { return LLMAnswerLanguage; }
+	/** 不是空、也不在语言选项里的落回空（跟界面） */
+	void SetLLMAnswerLanguage(const FString& Value);
+
 	/** 把界面缩放写进 UUserInterfaceSettings（进入关卡时由 PlayerController 调） */
 	void ApplyUIScale() const;
 
@@ -107,6 +120,15 @@ private:
 
 	UPROPERTY(config)
 	FString LLMOnlineEndpoint;
+
+	UPROPERTY(config)
+	bool bReduceMotion = false;
+
+	UPROPERTY(config)
+	int32 VoiceBubbleMode = 0;
+
+	UPROPERTY(config)
+	FString LLMAnswerLanguage;
 
 	void SetXWDefaults();
 	void SanitizeXW();

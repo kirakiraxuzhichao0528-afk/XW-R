@@ -75,10 +75,10 @@ FString FXWWebUI::GetParam(FName Name)
 	return V ? *V : FString();
 }
 
-void FXWWebUI::Start(int32 ZOrder)
+void FXWWebUI::Start(int32 ZOrder, const FString& Page)
 {
 	if (Layer.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
-	Layer = SNew(SXWWebLayer).Url(SXWWebLayer::MakeUrl(TEXT("index.html?ingame")));
+	Layer = SNew(SXWWebLayer).Url(SXWWebLayer::MakeUrl(Page));
 	TWeakPtr<FXWWebUI> Weak = AsShared();
 	if (UXWWebBridge* B = Layer->GetBridge())
 	{

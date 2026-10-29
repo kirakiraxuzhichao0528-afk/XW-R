@@ -19,6 +19,9 @@ class SWidget;
  * 【界面】右下角版本号（MF.1）+ 底部主菜单（MF.2，SXWMainMenu）。
  * 【读档】MF.8：读档请求放进会话，切到 L_XWGame 后由游戏模式读；读失败退回这里并在主菜单下方提示原因。
  * 【没有 Pawn】前端不需要任何可操控的东西。
+ * 【网页主菜单】第一版落地 L9a-15（用户定 1 甲）：这里也建网页层（`index.html?ingame&front`，话题 `shell` / `prefs`，`FXWWebShell`）；
+ *    网页第一次起来要一两秒，这段时间 Slate 主菜单先顶着，网页报 `shell.ready` 后收起；「工坊」还是 Slate（不重做），回到主页时网页接回去。
+ *    控制台变量 `xw.WebLayer 0` 时不建，照旧 Slate。
  * ============================================================================
  */
 UCLASS()
@@ -84,6 +87,16 @@ private:
 
 	TSharedPtr<SWidget> RootWidget;
 	TSharedPtr<class SXWMainMenu> MainMenu;
+
+	/** 网页主菜单（L9a-15） */
+	void StartWeb();
+	void HandleWebAction(const FString& Name, const FString& Arg);
+	/** 网页起来了且不在工坊：收起 Slate 主菜单、键盘给网页 */
+	void ShowWebMenu();
+	TSharedPtr<class FXWWebUI> WebUI;
+	TSharedPtr<class FXWWebShell> WebShell;
+	bool bWebReady = false;
+	bool bInWorkshop = false;
 	bool bStarting = false;
 	/** 建主菜单时文字表的修订号：变了（切语言、重读表）就重建（日语版 T-3） */
 	uint32 BuiltTextRevision = 0;

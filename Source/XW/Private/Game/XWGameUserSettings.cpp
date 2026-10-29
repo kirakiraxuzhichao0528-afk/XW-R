@@ -84,6 +84,15 @@ void UXWGameUserSettings::SetLanguage(const FString& Value)
 	Language = LanguageOptions[0];
 }
 
+void UXWGameUserSettings::SetLLMAnswerLanguage(const FString& Value)
+{
+	LLMAnswerLanguage.Reset();
+	for (const TCHAR* Option : LanguageOptions)
+	{
+		if (Value == Option) { LLMAnswerLanguage = Option; }
+	}
+}
+
 void UXWGameUserSettings::ApplyUIScale() const
 {
 	if (UUserInterfaceSettings* UISettings = GetMutableDefault<UUserInterfaceSettings>())
@@ -149,6 +158,9 @@ void UXWGameUserSettings::SetXWDefaults()
 	Language = LanguageOptions[0];
 	bLLMEnabled = false;
 	LLMOnlineEndpoint.Reset();
+	bReduceMotion = false;
+	VoiceBubbleMode = 0;
+	LLMAnswerLanguage.Reset();
 }
 
 FXWLLMUserOptions UXWGameUserSettings::GetLLMOptions() const
@@ -175,4 +187,6 @@ void UXWGameUserSettings::SanitizeXW()
 	SetAutosaveIntervalTurns(AutosaveIntervalTurns);
 	AutosaveKeepCount = FMath::Clamp(AutosaveKeepCount, 1, 50);
 	SetLanguage(Language);
+	SetVoiceBubbleMode(VoiceBubbleMode);
+	SetLLMAnswerLanguage(LLMAnswerLanguage);
 }

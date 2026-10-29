@@ -62,8 +62,8 @@ public:
 	 */
 	void SetLocalTopic(FName Name, TFunction<TSharedPtr<FJsonObject>()> Topic, bool bAlways = false) { LocalTopics.Add(Name, MoveTemp(Topic)); if (bAlways) { AlwaysTopics.Add(Name); } }
 
-	/** 加到游戏视口；`ZOrder` 要压在 Slate 界面之上、布告与暂停菜单之下 */
-	void Start(int32 ZOrder);
+	/** 加到游戏视口；`ZOrder` 要压在 Slate 界面之上、布告与暂停菜单之下。Page：前台主菜单用 `front.html?ingame`、开局向导用 `setup.html?ingame`（L9a-15） */
+	void Start(int32 ZOrder, const FString& Page = TEXT("index.html?ingame"));
 	void Shutdown();
 	void Tick(float DeltaTime);
 

@@ -21,6 +21,11 @@
 #include "UI/SXWMainMenu.h"
 #include "UI/XWWidgets.h"
 #include "Core/XWText.h"
+#include "HAL/IConsoleManager.h"
+#include "UI/SXWWebLayer.h"
+#include "UI/XWWebBridge.h"
+#include "UI/XWWebShell.h"
+#include "UI/XWWebUI.h"
 
 // ============================================================================
 // AXWFrontGameMode
@@ -91,11 +96,18 @@ void AXWFrontPlayerController::BeginPlay()
 		UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr;
 		if (Session && MainMenu.IsValid())
 		{
-			MainMenu->ShowNotice(Session->ConsumeFrontEndNotice());
+			const FText Notice = Session->ConsumeFrontEndNotice();
+			MainMenu->ShowNotice(Notice);
 
 			// ER-6-10D D-0：从游戏关卡带回来的数据表错误（编辑器里直接运行关卡时查出的）
 			const TArray<FString> DataErrors = Session->ConsumeFrontEndDataErrors();
 			if (DataErrors.Num() > 0) { MainMenu->ShowDataErrors(DataErrors); }
+			StartWeb();
+			if (WebShell.IsValid())
+			{
+				WebShell->ShowNotice(Notice);
+				if (DataErrors.Num() > 0) { WebShell->ShowDataErrors(DataErrors); }
+			}
 		}
 	}
 
@@ -151,18 +163,86 @@ void AXWFrontPlayerController::BuildMenu()
 }
 
 /** ER-6-10D D-0：开局前统一检查数据表；有错就弹错误列表，返回 false（不开局） */
-static bool PassDataCheck(const TSharedPtr<SXWMainMenu>& MainMenu)
+static bool PassDataCheck(const TSharedPtr<SXWMainMenu>& MainMenu, const TSharedPtr<FXWWebShell>& WebShell)
 {
 	TArray<FString> Errors;
 	if (XWData::CheckAll(Errors) == 0) { return true; }
 	if (MainMenu.IsValid()) { MainMenu->ShowDataErrors(Errors); }
+	if (WebShell.IsValid()) { WebShell->ShowDataErrors(Errors); }
 	return false;
+}
+
+// ---------------------------------------------------------------------------
+// 网页主菜单（第一版落地 L9a-15）
+// ---------------------------------------------------------------------------
+
+void AXWFrontPlayerController::StartWeb()
+{
+	const IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("xw.WebLayer"));
+	if ((CVar && CVar->GetInt() == 0) || WebUI.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
+	TWeakObjectPtr<AXWFrontPlayerController> WeakThis(this);
+	FXWWebShellHost Host;
+	Host.NewGame = [WeakThis]() { if (WeakThis.IsValid()) { WeakThis->StartNewGame(); } };
+	Host.Load = [WeakThis](const FString& Path) { if (WeakThis.IsValid()) { WeakThis->LoadGame(Path); } };
+	Host.Workshop = [WeakThis]()
+	{
+		if (!WeakThis.IsValid() || !WeakThis->MainMenu.IsValid()) { return; }
+		// 工坊不重做（O5）：翻到 Slate 工坊页，网页收起；回到主页时 Tick 里接回去
+		WeakThis->bInWorkshop = true;
+		WeakThis->WebShell->Close();
+		WeakThis->MainMenu->SetVisibility(EVisibility::Visible);
+		WeakThis->MainMenu->ShowWorkshopPage();
+		FInputModeUIOnly Mode;
+		Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+		Mode.SetWidgetToFocus(WeakThis->MainMenu);
+		WeakThis->SetInputMode(Mode);
+	};
+	Host.Quit = [WeakThis]() { if (WeakThis.IsValid()) { UKismetSystemLibrary::QuitGame(WeakThis.Get(), WeakThis.Get(), EQuitPreference::Quit, false); } };
+	WebShell = MakeShared<FXWWebShell>(MoveTemp(Host));
+	WebShell->Open();
+	FXWWebUIHooks Hooks;   // 前台没有世界：只推不等文明的话题、不下指令
+	Hooks.GetWorld = []() -> const FXWWorld* { return nullptr; };
+	Hooks.Action = [WeakThis](const FString& Name, const FString& Arg) { if (WeakThis.IsValid()) { WeakThis->HandleWebAction(Name, Arg); } };
+	WebUI = MakeShared<FXWWebUI>(MoveTemp(Hooks));
+	WebUI->SetLocalTopic(TEXT("shell"), [WeakThis]() -> TSharedPtr<FJsonObject> { return WeakThis.IsValid() && WeakThis->WebShell.IsValid() ? WeakThis->WebShell->BuildTopic() : nullptr; }, true);
+	WebUI->SetLocalTopic(TEXT("prefs"), []() -> TSharedPtr<FJsonObject> { return FXWWebShell::BuildPrefs(); }, true);
+	WebUI->Start(60, TEXT("front.html?ingame"));   // Slate 主菜单（10）之上
+}
+
+void AXWFrontPlayerController::HandleWebAction(const FString& Name, const FString& Arg)
+{
+	UE_LOG(LogTemp, Display, TEXT("[XW.Web] front action %s %s"), *Name, Name == TEXT("shell.key") ? TEXT("(hidden)") : *Arg);   // 密钥不进日志
+	if (Name == TEXT("shell.ready")) { bWebReady = true; ShowWebMenu(); return; }
+	if (Name == TEXT("page") || !WebShell.IsValid()) { return; }
+	// 开局、读档会切关卡：放到下一帧（不在网页的回调里拆网页层）
+	if (Name == TEXT("shell.new") || Name == TEXT("shell.load") || Name == TEXT("shell.continue"))
+	{
+		TWeakObjectPtr<AXWFrontPlayerController> WeakThis(this);
+		GetWorldTimerManager().SetTimerForNextTick([WeakThis, Name, Arg]() { if (WeakThis.IsValid() && WeakThis->WebShell.IsValid()) { WeakThis->WebShell->HandleAction(Name, Arg); } });
+		return;
+	}
+	if (!WebShell->HandleAction(Name, Arg)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Web] unknown front action %s"), *Name); }
+	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
+}
+
+void AXWFrontPlayerController::ShowWebMenu()
+{
+	if (!bWebReady || bInWorkshop || !WebUI.IsValid() || !MainMenu.IsValid()) { return; }
+	MainMenu->SetVisibility(EVisibility::Collapsed);
+	if (WebShell.IsValid() && !WebShell->IsOpen()) { WebShell->Open(); }
+	FInputModeUIOnly Mode;
+	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	if (WebUI->GetLayer().IsValid()) { Mode.SetWidgetToFocus(WebUI->GetLayer()); }
+	SetInputMode(Mode);
+	if (WebUI->GetLayer().IsValid()) { WebUI->GetLayer()->FocusView(); }
+	WebUI->RefreshSoon();
 }
 
 void AXWFrontPlayerController::StartNewGame()
 {
-	if (bStarting || !PassDataCheck(MainMenu))
+	if (bStarting || !PassDataCheck(MainMenu, WebShell))
 	{
+		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 		return;
 	}
 	bStarting = true;
@@ -182,8 +262,9 @@ void AXWFrontPlayerController::StartNewGame()
 
 void AXWFrontPlayerController::LoadGame(const FString& SavePath)
 {
-	if (bStarting || SavePath.IsEmpty() || !PassDataCheck(MainMenu))
+	if (bStarting || SavePath.IsEmpty() || !PassDataCheck(MainMenu, WebShell))
 	{
+		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 		return;
 	}
 	bStarting = true;
@@ -221,6 +302,12 @@ void AXWFrontPlayerController::OpenLevelDeferred(const TCHAR* LevelName, const F
 	{
 		MainMenu->ShowLoading(LoadingText);
 	}
+	if (WebShell.IsValid() && WebUI.IsValid())   // 网页主菜单也换成「正在进入……」
+	{
+		WebShell->ShowLoading(LoadingText.IsEmpty() ? XWText::Get(TEXT("MainMenu.Loading")) : LoadingText);
+		WebUI->RefreshSoon();
+		WebUI->Tick(0.0f);
+	}
 
 	TWeakObjectPtr<AXWFrontPlayerController> WeakThis(this);
 	const FName Target(LevelName);
@@ -246,6 +333,8 @@ void AXWFrontPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	RootWidget.Reset();
 	MainMenu.Reset();
+	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
+	WebShell.Reset();
 
 	// ⚠️ 界面缩放写在 CDO 上，编辑器内退出游戏要还原，否则留在编辑器进程里
 	UXWGameUserSettings::RestoreEditorUIScale();
@@ -259,6 +348,10 @@ void AXWFrontPlayerController::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	// 切语言或重读文字表后重建主菜单（日语版 T-3）：放在 Tick 里，避开设置页自己的按钮回调；正在切关卡时不动
+	if (WebUI.IsValid()) { WebUI->Tick(DeltaSeconds); }
+	if (WebShell.IsValid()) { WebShell->Tick(); }   // 显示模式确认倒数
+	if (bInWorkshop && MainMenu.IsValid() && MainMenu->IsOnMainPage()) { bInWorkshop = false; ShowWebMenu(); }   // 从 Slate 工坊回来：网页接回去
+
 	if (RootWidget.IsValid() && !bStarting && BuiltTextRevision != XWText::GetRevision() && GEngine && GEngine->GameViewport)
 	{
 		const bool bSettings = MainMenu.IsValid() && MainMenu->IsOnSettingsPage();
@@ -274,6 +367,8 @@ void AXWFrontPlayerController::Tick(float DeltaSeconds)
 			Mode.SetWidgetToFocus(MainMenu);
 			SetInputMode(Mode);
 		}
+		// 网页的文字是按语言拉过去的：重载一遍，起来以后再报 shell.ready
+		if (WebUI.IsValid()) { bWebReady = false; WebUI->Reload(); }
 	}
 
 	if (BackgroundCamera)

@@ -459,3 +459,26 @@ Web.Ending.Cause.Usurped,王位被夺
 Web.Ending.Cause.Battle,战死沙场
 Web.Ending.Cause.Slain,死于非命
 Web.Ending.Cause.Other,王已逝去
+Web.Shell.Subtitle,BEFORE THE VOID
+Web.Settings.ReduceMotion,减少动态
+Web.Settings.Bubbles,心声气泡
+Web.Settings.BubblesOnV,按 V 时飘一阵
+Web.Settings.BubblesAlways,一直挂着
+Web.Settings.LLMLanguage,大模型说话用
+Web.Settings.FollowUI,跟界面
+Web.Settings.LLMLanguageNote,规则侧接上之前，大模型仍照界面语言说话
+Web.Settings.Endpoint,联网地址
+Web.Settings.EndpointHint,空着就照 LLM.csv
+Web.Settings.EndpointUsed,现在用的：{Endpoint} · 模型 {Model}
+Web.Settings.Status,状态
+Web.Settings.StatusLine,在路上 {InFlight} · 排着 {Queued}
+Web.Settings.StatusOk,能用
+Web.Settings.StatusNo,用不了（没密钥或没地址）
+Web.Settings.StatusOff,关着（照规则兜底）
+Web.Wizard.Common,常用
+Web.Wizard.Fine,细调
+Web.Wizard.Hidden,红字的是平时藏起来的参数（开发调的、过期的；控制台变量 xw.WizardAllParams 1 才列出来）
+Web.Wizard.Looks,光照与天空
+Web.Wizard.Render,美术参数
+Web.Wizard.TabMap,地图
+Web.Wizard.TabLook,美术

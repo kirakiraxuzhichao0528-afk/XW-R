@@ -459,3 +459,26 @@ Web.Ending.Cause.Usurped,王位を奪われる
 Web.Ending.Cause.Battle,戦場に散る
 Web.Ending.Cause.Slain,非業の死
 Web.Ending.Cause.Other,王は逝った
+Web.Shell.Subtitle,BEFORE THE VOID
+Web.Settings.ReduceMotion,動きを減らす
+Web.Settings.Bubbles,心の声の吹き出し
+Web.Settings.BubblesOnV,V を押したときだけ
+Web.Settings.BubblesAlways,常に表示
+Web.Settings.LLMLanguage,大規模言語モデルの言語
+Web.Settings.FollowUI,画面と同じ
+Web.Settings.LLMLanguageNote,ルール側の対応までは、画面の言語で話します
+Web.Settings.Endpoint,接続先
+Web.Settings.EndpointHint,空欄なら LLM.csv の設定
+Web.Settings.EndpointUsed,現在：{Endpoint} · モデル {Model}
+Web.Settings.Status,状態
+Web.Settings.StatusLine,送信中 {InFlight} · 待機 {Queued}
+Web.Settings.StatusOk,利用可能
+Web.Settings.StatusNo,利用できません（キーか接続先がありません）
+Web.Settings.StatusOff,オフ（ルールで代行）
+Web.Wizard.Common,よく使う設定
+Web.Wizard.Fine,細かい調整
+Web.Wizard.Hidden,赤字はふだん隠している項目（開発用・廃止予定。コンソール変数 xw.WizardAllParams 1 で表示）
+Web.Wizard.Looks,光と空
+Web.Wizard.Render,見た目の設定
+Web.Wizard.TabMap,マップ
+Web.Wizard.TabLook,見た目

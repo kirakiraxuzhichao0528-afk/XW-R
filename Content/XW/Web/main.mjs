@@ -18,6 +18,7 @@ import { mountLog } from './panels/log.mjs';
 import { mountEnding } from './panels/ending.mjs';
 import { mountPromote } from './panels/promote.mjs';
 import { mountOpening } from './panels/opening.mjs';
+import { mountShell, mountPrefs } from './panels/shell.mjs';
 
 const root = document.getElementById('ui');
 const memorials = mountMemorials(root);   // L9a-3：奏章全屏页（游戏里所有打开奏章的入口都转到这里）
@@ -52,6 +53,8 @@ const forge = mountPromote(root);         // L9a-15：晋升与打造弹窗（�
 onDev('promote', on => forge.promote.show(on));
 onDev('craft', on => forge.craft.show(on));
 mountOpening(root);                       // L9a-15：选首都的说明与确认卡、亚当之子选人卡（开局两步，有就自己打开）
+mountShell(root, 'game');                 // L9a-15：暂停菜单（存读档、设置、光照与天空；Esc 打开时自己弹）
+mountPrefs();                             // L9a-15：减少动态
 
 ready.then(mode => {
   log('web ui ready: ' + mode);

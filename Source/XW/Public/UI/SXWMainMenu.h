@@ -56,6 +56,9 @@ public:
 	/** 切语言后重建界面时用：重建前在不在设置页、重建后翻回去（日语版 T-3） */
 	bool IsOnSettingsPage() const { return CurrentPage == EPage::Settings; }
 	void ShowSettingsPage() { ShowPage(EPage::Settings); }
+	/** 网页主菜单（L9a-15）点了「工坊」：工坊不重做，翻到 Slate 工坊页；回到主页时网页接回去 */
+	void ShowWorkshopPage() { ShowPage(EPage::Workshop); }
+	bool IsOnMainPage() const { return CurrentPage == EPage::Main; }
 
 	virtual bool SupportsKeyboardFocus() const override { return true; }
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;

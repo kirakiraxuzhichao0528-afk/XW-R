@@ -82,6 +82,8 @@
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
 #include "UI/XWWebUI.h"
+#include "UI/XWWebShell.h"
+#include "UI/XWWebWizard.h"
 #include "UI/XWWebTopicsPerson.h"
 #include "UI/XWWebTopicsCity.h"
 #include "UI/XWWebTopicsRegime.h"
@@ -292,6 +294,7 @@ void AXWDemoPlayerController::EnterSetup()
 
 	SetCameraLocked(true);
 	SetGameInputMode();
+	StartSetupWeb();   // 网页开局向导（L9a-15）：起来了撤掉上面的 Slate 向导
 }
 
 // ---------------------------------------------------------------------------
@@ -941,7 +944,6 @@ void AXWDemoPlayerController::BuildGameHud()
 			Off->SetBoolField(TEXT("valid"), false);
 			return Off;
 		}, true);   // 开场剧情在犹格文明建起来之前（L9a-15 补）
-		RegisterShellWebTopics();   // 晋升、打造、选首都、选人卡（L9a-15）
 		WebUI->SetLocalTopic(TEXT("log"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 日志页（L9a-13）：开着才拼，布告记录在游戏模式手里
 		{
 			const AXWDemoGameMode* M = WeakThis.IsValid() && WeakThis->WebPage == TEXT("log") ? WeakThis->GetDemoMode() : nullptr;
@@ -960,6 +962,7 @@ void AXWDemoPlayerController::BuildGameHud()
 			Off->SetBoolField(TEXT("valid"), false);
 			return Off;
 		});
+		RegisterShellWebTopics();   // 晋升、打造、选首都、选人卡（L9a-15）
 		WebUI->Start(ZOrderWebLayer);
 	}
 
@@ -1057,6 +1060,8 @@ void AXWDemoPlayerController::EnterGame()
 
 	bInSetup = false;
 	RemoveWidget(WizardRoot);
+	WebWizard.Reset();   // 开局向导的网页层拆掉，局内界面另建一层（L9a-15）
+	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
 
 	BuildGameHud();
 
@@ -1930,6 +1935,7 @@ void AXWDemoPlayerController::CloseGameOver()
 
 void AXWDemoPlayerController::OpenLoadPage()
 {
+	if (OpenWebPause(TEXT("load"))) { return; }   // 网页暂停菜单直接翻到读档（L9a-15）
 	OpenPauseMenu();
 	if (bPauseMenuOpen && PauseMenu.IsValid()) { PauseMenu->ShowLoadPage(); }
 }
@@ -4276,6 +4282,8 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
 	if (WebUI.IsValid()) { WebUI->Tick(DeltaTime); }
+	if (WebShell.IsValid()) { WebShell->Tick(); }   // 显示模式确认倒数（L9a-15）
+	if (WebWizard.IsValid()) { WebWizard->Tick(); }   // 网页开局向导：发起生成、重建 3D 预览
 	// 地图心声气泡（L9a-2）：心声打开那一下飘一阵，开着时每回合开始再飘一次；大面板开着时收掉
 	if (VoiceBubbles.IsValid())
 	{
@@ -4283,6 +4291,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		const FXWWorld* W = Mode ? Mode->GetSimWorld() : nullptr;
 		const bool bOn = W && XWYogAbilities::IsInnerVoiceOn(*W);
 		const int32 Turn = W ? W->GetCurrentTurn() : -1;
+		if (const UXWGameUserSettings* Settings = UXWGameUserSettings::Get()) { VoiceBubbles->SetPersistent(Settings->GetVoiceBubbleMode() == 1); }   // 设置「心声气泡：一直」（L9a-15）
 		if (bOn && (!bVoiceWasOn || Turn != VoiceBurstTurn) && !IsHotkeyBlocked()) { VoiceBubbles->Burst(); VoiceBurstTurn = Turn; }
 		else if ((!bOn && bVoiceWasOn) || (IsHotkeyBlocked() && VoiceBubbles->IsActive())) { VoiceBubbles->Clear(); }
 		bVoiceWasOn = bOn;
@@ -4497,6 +4506,7 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 
 void AXWDemoPlayerController::OpenPauseMenu()
 {
+	if (OpenWebPause()) { return; }   // 网页暂停菜单（L9a-15）
 	if (bPauseMenuOpen || !PauseMenuRoot.IsValid() || !GEngine || !GEngine->GameViewport)
 	{
 		return;
@@ -4517,6 +4527,7 @@ void AXWDemoPlayerController::OpenPauseMenu()
 
 void AXWDemoPlayerController::ClosePauseMenu()
 {
+	if (CloseWebPause()) { return; }
 	if (!bPauseMenuOpen)
 	{
 		return;
@@ -5172,7 +5183,7 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	UE_LOG(LogTemp, Display, TEXT("[XW.Web] action %s %s"), *Name, *Arg);
+	UE_LOG(LogTemp, Display, TEXT("[XW.Web] action %s %s"), *Name, Name == TEXT("shell.key") ? TEXT("(hidden)") : *Arg);   // 密钥不进日志
 	if (Name == TEXT("memorials")) { OpenPolicyPanel(3); }
 	else if (Name == TEXT("regime")) { OpenPolicyPanel(0); }
 	else if (Name == TEXT("oracle")) { OpenOraclePanel(); }

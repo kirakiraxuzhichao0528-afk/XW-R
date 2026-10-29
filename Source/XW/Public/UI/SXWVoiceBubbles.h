@@ -44,6 +44,8 @@ public:
 	void Burst() { bPendingBurst = true; }
 	void Clear();
 	bool IsActive() const { return Bubbles.Num() > 0 || bPendingBurst; }
+	/** 设置「心声气泡：一直」（L9a-15）：气泡停在头上不淡去，直到下一阵（每回合开始）或心声关掉 */
+	void SetPersistent(bool bOn) { bPersistent = bOn; }
 
 	static constexpr int32 MaxBubbles = 5;
 	static constexpr float LifeSeconds = 6.5f;
@@ -79,6 +81,7 @@ private:
 	TFunction<void(FPersonHandle)> OnPick;
 	mutable TArray<FBubble> Bubbles;
 	mutable bool bPendingBurst = false;
+	bool bPersistent = false;
 	/** 圆角框的底色取画框时传的颜色、不取笔刷自己的（L9a-2 游戏里验收查出：传白色时底成了白的） */
 	TArray<FSlateBrush> ToneBrushes;
 	FVector2D LastLocalSize = FVector2D::ZeroVector;
