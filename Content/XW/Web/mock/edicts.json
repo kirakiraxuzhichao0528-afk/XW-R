@@ -1,0 +1,174 @@
+{
+ "energy": [
+  {
+   "kind": "内政",
+   "left": 3,
+   "max": 4
+  },
+  {
+   "kind": "外交",
+   "left": 2,
+   "max": 3
+  },
+  {
+   "kind": "军事",
+   "left": 3,
+   "max": 3
+  },
+  {
+   "kind": "神事",
+   "left": 1,
+   "max": 3
+  }
+ ],
+ "list": [
+  {
+   "id": "Alliance",
+   "name": "结盟",
+   "cls": "Foreign",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Civ",
+   "review": true,
+   "suit": "Swords",
+   "rank": "Eight",
+   "pips": 8,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "外交",
+   "cost": 1
+  },
+  {
+   "id": "Envoy",
+   "name": "遣使",
+   "cls": "Foreign",
+   "settle": "Instant",
+   "verb": "SendDelegation",
+   "target": "Civ",
+   "review": false,
+   "suit": "Swords",
+   "rank": "Ace",
+   "pips": 1,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "外交",
+   "cost": 1
+  },
+  {
+   "id": "DeclareWar",
+   "name": "宣战",
+   "cls": "Foreign",
+   "settle": "Instant",
+   "verb": "FormalWar",
+   "target": "Civ",
+   "review": true,
+   "suit": "Wands",
+   "rank": "King",
+   "pips": 9,
+   "unlocked": false,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "军事",
+   "cost": 2
+  },
+  {
+   "id": "Inspect",
+   "name": "巡查",
+   "cls": "Dispatch",
+   "settle": "Errand",
+   "verb": "IssueEdict",
+   "target": "City",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Knight",
+   "pips": 6,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1
+  },
+  {
+   "id": "Amnesty",
+   "name": "大赦",
+   "cls": "Rite",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "None",
+   "review": true,
+   "suit": "Cups",
+   "rank": "King",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 3,
+   "gold": 0,
+   "energy": "神事",
+   "cost": 1
+  }
+ ],
+ "people": [
+  {
+   "h": "3.0",
+   "name": "斯诺里"
+  },
+  {
+   "h": "4.0",
+   "name": "芦"
+  }
+ ],
+ "cities": [
+  {
+   "h": "0.0",
+   "name": "犹格之城"
+  }
+ ],
+ "civs": [
+  {
+   "h": "1.0",
+   "name": "阿卡德"
+  }
+ ],
+ "schemes": {
+  "active": 1,
+  "limit": 2,
+  "list": [
+   {
+    "id": 1,
+    "goal": "拉拢",
+    "target": "阿卡德",
+    "deadline": 20,
+    "edicts": 2
+   }
+  ]
+ },
+ "errands": [
+  {
+   "id": 4,
+   "kind": "巡查",
+   "leader": "铁颚",
+   "members": 1,
+   "target": "石门",
+   "progress": 0.3,
+   "deadline": 10,
+   "exposures": 0,
+   "secret": false,
+   "canNudge": false,
+   "nudged": false
+  },
+  {
+   "id": 5,
+   "kind": "办神谕",
+   "leader": "白鸦",
+   "members": 2,
+   "target": "",
+   "progress": 0.33,
+   "deadline": 12,
+   "exposures": 1,
+   "secret": true,
+   "canNudge": true,
+   "nudged": false
+  }
+ ]
+}

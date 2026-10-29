@@ -4819,7 +4819,7 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 	{
 		if (World && World->GetProtagonist().IsSet()) { SelectPerson(World->GetProtagonist()); }
 	}
-	else if (Name == TEXT("edicts")) { ShowToast(XWText::Get(TEXT("Web.Nav.EdictsLater")), false); }   // 敕令面板 L9a-4
+	else if (Name == TEXT("edicts")) { if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"edicts\"")); } }   // 敕令全屏页（网页，L9a-4）
 	else if (Name == TEXT("endturn")) { PressTurnButton(); }
 	else if (Name == TEXT("page")) { WebPage = Arg; }   // 网页的整页面板开了 / 关了（L9a-3）：开着时挡快捷键、主界面收起
 	else if (Name == TEXT("voice"))

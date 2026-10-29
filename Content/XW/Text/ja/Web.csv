@@ -4,7 +4,6 @@ Web.Btn.ApproveEn,APPROVE
 Web.Btn.ReadEn,READ
 Web.Nav.Edicts,勅令
 Web.Nav.EdictsEn,EDICTS
-Web.Nav.EdictsLater,勅令パネルはまだない（L9a-4）。いまは開発コマンド XW.Edict を使う
 Web.Nav.Diplo,外交
 Web.Nav.DiploEn,DIPLOMACY
 Web.Nav.People,人物
@@ -29,3 +28,58 @@ Web.Memo.Deadline,期限 · 第 {Turn} ターン
 Web.Memo.Close,戻る
 Web.Btn.RejectEn,REJECT
 Web.Btn.HoldEn,HOLD
+Web.Edict.En,ROYAL EDICTS · ESC TO RETURN
+Web.Edict.Errands,進行中の任務
+Web.Edict.Draft,起草
+Web.Edict.Target,対象
+Web.Edict.Issue,発布
+Web.Edict.IssueEn,ISSUE
+Web.Edict.Force,強行
+Web.Edict.ForceEn,FORCE
+Web.Edict.ForceCost,強行発布 · 名分 -{Cost}
+Web.Edict.Pressure,圧力
+Web.Edict.Promise,約束
+Web.Edict.Review,審議あり
+Web.Edict.Yes,賛成
+Web.Edict.No,反対
+Web.Edict.Locked,未解放（必要な星がある）
+Web.Edict.Cooldown,待機 · あと {Turns} ターン
+Web.Edict.Schemes,謀略 {Active} / {Limit}
+Web.Edict.Fate,運命を弾く · 神事 3
+Web.Edict.Nudged,運命を弾いた
+Web.Edict.NoErrand,進行中の任務はない
+Web.Edict.Pick,勅令を選ぶ
+Web.Edict.Will,意欲 {Will}
+Web.Edict.Deadline,期限 · 第 {Turn} ターン
+Web.Edict.Exposed,露見 {Count} 回
+Web.Edict.NoTarget,選べる対象がない
+Web.Edict.Gold,金貨 {Gold}
+Web.Edict.Class.Policy,国策
+Web.Edict.Class.Appoint,任免
+Web.Edict.Class.Dispatch,派遣
+Web.Edict.Class.Rescript,朱批
+Web.Edict.Class.Reward,賞罰
+Web.Edict.Class.Rite,礼儀
+Web.Edict.Class.Foreign,対外
+Web.Edict.Class.Secret,密詔
+Web.Edict.Settle.Instant,即時
+Web.Edict.Settle.Errand,人を派遣
+Web.Edict.Settle.Play,駆け引き
+Web.Tarot.Wands,ワンド
+Web.Tarot.Cups,カップ
+Web.Tarot.Swords,ソード
+Web.Tarot.Pentacles,ペンタクル
+Web.Tarot.Rank.Ace,エース
+Web.Tarot.Rank.Two,2
+Web.Tarot.Rank.Three,3
+Web.Tarot.Rank.Four,4
+Web.Tarot.Rank.Five,5
+Web.Tarot.Rank.Six,6
+Web.Tarot.Rank.Seven,7
+Web.Tarot.Rank.Eight,8
+Web.Tarot.Rank.Nine,9
+Web.Tarot.Rank.Ten,10
+Web.Tarot.Rank.Page,ペイジ
+Web.Tarot.Rank.Knight,ナイト
+Web.Tarot.Rank.Queen,クイーン
+Web.Tarot.Rank.King,キング

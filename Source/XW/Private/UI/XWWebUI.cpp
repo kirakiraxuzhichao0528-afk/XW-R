@@ -68,6 +68,13 @@ TSharedPtr<FXWWebUI> FXWWebUI::GetActive()
 	return GActive.Pin();
 }
 
+FString FXWWebUI::GetParam(FName Name)
+{
+	const TSharedPtr<FXWWebUI> UI = GActive.Pin();
+	const FString* V = UI.IsValid() ? UI->Params.Find(Name) : nullptr;
+	return V ? *V : FString();
+}
+
 void FXWWebUI::Start(int32 ZOrder)
 {
 	if (Layer.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
@@ -83,7 +90,14 @@ void FXWWebUI::Start(int32 ZOrder)
 		B->OnAction = [Weak](const FString& N, const FString& A)
 		{
 			TSharedPtr<FXWWebUI> S = Weak.Pin();
-			if (S.IsValid() && S->Hooks.Action) { S->Hooks.Action(N, A); S->RefreshSoon(); }
+			if (!S.IsValid()) { return; }
+			if (N == TEXT("param"))   // 参数归数据桥自己管，话题按它算
+			{
+				FString Key, Value;
+				if (A.Split(TEXT("|"), &Key, &Value)) { S->Params.Add(FName(*Key), Value); S->RefreshSoon(); }
+				return;
+			}
+			if (S->Hooks.Action) { S->Hooks.Action(N, A); S->RefreshSoon(); }
 		};
 	}
 	GEngine->GameViewport->AddViewportWidgetContent(Layer.ToSharedRef(), ZOrder);

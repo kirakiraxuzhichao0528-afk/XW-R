@@ -7,6 +7,8 @@
  * | 话题 | 内容 | 谁用 |
  * | --- | --- | --- |
  * | meta | 回合、语言、心声开关 | 所有面板 |
+ * | edicts | 敕令表（类、塔罗花色点数、要不要过审、解锁、冷却、花哪类精力几点）、对象候选（本国成年人、本国城、认识的文明）、谋划、本国办着的差事（能不能拨动命运） | L9a-4 敕令页 |
+ * | edictDraft | 网页报的拟令（参数 edictDraft）：能不能下、为什么，过审怎么投（每票谁、赞成反对、意愿） | L9a-4 敕令页 |
  * | memorials | 王手里没批完的奏章（照政令面板奏章页的口径）；L9a-3 加批法能不能下、形态、期限、精力、层层上递的一串、实不实 | L9a-1 试样面板；L9a-3 奏章全屏页 |
  */
 
@@ -15,6 +17,18 @@
 #include "Core/XWText.h"
 #include "World/Commands.h"
 #include "World/Authority.h"
+#include "World/Diplomacy.h"
+#include "World/Edicts.h"
+#include "World/Errands.h"
+#include "World/Network.h"
+#include "World/Tarot.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/CityTypes.h"
+#include "Entity/CivilizationTypes.h"
+#include "Entity/EntityRegistry.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Serialization/JsonWriter.h"
 #include "World/Documents.h"
 #include "World/Family.h"
 #include "World/Memorials.h"
@@ -100,6 +114,176 @@ namespace
 		return O;
 	}
 
+	FString WebHandle(int32 Index, int32 Generation) { return FString::Printf(TEXT("%d.%d"), Index, Generation); }
+
+	/** 敕令面板（L9a-4）：敕令表、各道现在能不能下、对象候选、谋划、办着的差事 */
+	TSharedPtr<FJsonObject> BuildWebEdicts(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		// 各类精力还剩几点
+		TArray<TSharedPtr<FJsonValue>> Energy;
+		for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K)
+		{
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("kind"), GetEnergyKindName((EEnergyKind)K));
+			E->SetNumberField(TEXT("left"), XWAuthority::GetLeft(World, (EEnergyKind)K));
+			E->SetNumberField(TEXT("max"), XWAuthority::GetMax(World, (EEnergyKind)K));
+			Energy.Add(MakeShared<FJsonValueObject>(E));
+		}
+		O->SetArrayField(TEXT("energy"), Energy);
+		TArray<TSharedPtr<FJsonValue>> List;
+		for (const FEdictDef& D : XWEdicts::GetAll())
+		{
+			const TSharedRef<FJsonObject> V = MakeShared<FJsonObject>();
+			V->SetStringField(TEXT("id"), D.Id.ToString());
+			V->SetStringField(TEXT("name"), D.DisplayName);
+			V->SetStringField(TEXT("cls"), GetEdictClassId(D.Class));
+			V->SetStringField(TEXT("settle"), GetEdictSettleId(D.Settle));
+			V->SetStringField(TEXT("verb"), D.Verb != ECommandVerb::Num ? GetCommandVerbId(D.Verb) : TEXT("IssueEdict"));
+			V->SetStringField(TEXT("target"), GetEdictTargetId(D.Target));
+			V->SetBoolField(TEXT("review"), D.Review != EEdictReview::No);
+			V->SetStringField(TEXT("suit"), GetTarotSuitId(XWEdicts::GetSuit(World, D)));
+			V->SetStringField(TEXT("rank"), D.Rank != ETarotRank::Num ? GetTarotRankId(D.Rank) : TEXT(""));
+			V->SetNumberField(TEXT("pips"), XWEdicts::GetPips(D));
+			V->SetBoolField(TEXT("unlocked"), XWEdicts::IsUnlocked(World, Civ, D));
+			V->SetNumberField(TEXT("cooldown"), XWEdicts::GetCooldownLeft(World, Civ, D));
+			V->SetNumberField(TEXT("gold"), D.Gold);
+			FXWCommand Probe;
+			Probe.Verb = D.Verb != ECommandVerb::Num ? D.Verb : ECommandVerb::IssueEdict;
+			Probe.Id = D.Verb != ECommandVerb::Num ? FName() : D.Id;
+			Probe.Issuer = King;
+			EEnergyKind Kind = EEnergyKind::Num;
+			int32 Cost = 0;
+			if (XWAuthority::GetCost(World, Probe, Kind, Cost) && Kind != EEnergyKind::Num) { V->SetStringField(TEXT("energy"), GetEnergyKindName(Kind)); V->SetNumberField(TEXT("cost"), Cost); }
+			List.Add(MakeShared<FJsonValueObject>(V));
+		}
+		O->SetArrayField(TEXT("list"), List);
+		// 对象候选：本国成年的人、本国的城、认识的文明
+		TArray<TSharedPtr<FJsonValue>> People, Cities, Civs;
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+		{
+			if (P.Civilization != Civ || P.Age < 16 || People.Num() >= 60) { return; }
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("h"), WebHandle(H.Index, H.Generation));
+			E->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, H));
+			People.Add(MakeShared<FJsonValueObject>(E));
+		});
+		TArray<FCityHandle> Own;
+		World.GetCities().GetCitiesOf(Civ, Own);
+		for (FCityHandle H : Own)
+		{
+			const FCity* C = World.GetCities().Find(H);
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("h"), WebHandle(H.Index, H.Generation));
+			E->SetStringField(TEXT("name"), C ? C->Name : FString());
+			Cities.Add(MakeShared<FJsonValueObject>(E));
+		}
+		TArray<FCivilizationHandle> Known;
+		XWDiplomacy::GetKnownCivilizations(World, Civ, Known);
+		for (FCivilizationHandle H : Known)
+		{
+			if (H == Civ) { continue; }
+			const FCivilization* C = World.GetEntities().FindCivilization(H);
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("h"), WebHandle(H.Index, H.Generation));
+			E->SetStringField(TEXT("name"), C ? C->Name : FString());
+			Civs.Add(MakeShared<FJsonValueObject>(E));
+		}
+		O->SetArrayField(TEXT("people"), People);
+		O->SetArrayField(TEXT("cities"), Cities);
+		O->SetArrayField(TEXT("civs"), Civs);
+		// 谋划
+		const TSharedRef<FJsonObject> Sch = MakeShared<FJsonObject>();
+		Sch->SetNumberField(TEXT("active"), XWEdicts::CountActiveSchemes(World, Civ));
+		Sch->SetNumberField(TEXT("limit"), XWEdicts::GetSchemeLimit(World, Civ));
+		TArray<TSharedPtr<FJsonValue>> SchList;
+		for (const FScheme& S : World.Edicts.Schemes)
+		{
+			if (S.Civ != Civ || S.Status != ESchemeStatus::Active) { continue; }
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetNumberField(TEXT("id"), S.Id);
+			E->SetStringField(TEXT("goal"), XWText::Str(*FString::Printf(TEXT("SchemeGoals.%s.Name"), *S.Goal.ToString())));
+			E->SetStringField(TEXT("target"), XWNetwork::GetNodeName(World, S.Target));
+			E->SetNumberField(TEXT("deadline"), S.Deadline);
+			E->SetNumberField(TEXT("edicts"), S.EdictCount);
+			SchList.Add(MakeShared<FJsonValueObject>(E));
+		}
+		Sch->SetArrayField(TEXT("list"), SchList);
+		O->SetObjectField(TEXT("schemes"), Sch);
+		// 办着的差事（本国派的）
+		TArray<TSharedPtr<FJsonValue>> Errands;
+		for (const FErrand& E : World.Errands.List)
+		{
+			if (E.Status != EErrandStatus::Active || E.Issuer != FNetNode::Of(Civ)) { continue; }
+			const FErrandKindDef* K = XWErrands::FindKind(E.Kind);
+			const TSharedRef<FJsonObject> V = MakeShared<FJsonObject>();
+			V->SetNumberField(TEXT("id"), E.Id);
+			V->SetStringField(TEXT("kind"), K ? K->DisplayName : E.Kind.ToString());
+			V->SetStringField(TEXT("leader"), E.Leader.IsSet() ? XWFamily::GetDisplayName(World, E.Leader) : FString());
+			V->SetNumberField(TEXT("members"), E.Members.Num());
+			V->SetStringField(TEXT("target"), E.Target.IsSet() ? XWNetwork::GetNodeName(World, E.Target) : FString());
+			V->SetNumberField(TEXT("progress"), E.Progress);
+			V->SetNumberField(TEXT("deadline"), E.Deadline);
+			V->SetNumberField(TEXT("exposures"), E.Exposures);
+			V->SetBoolField(TEXT("secret"), K && K->bSecret);
+			V->SetBoolField(TEXT("canNudge"), XWErrands::CanNudge(World, E.Id));
+			V->SetBoolField(TEXT("nudged"), XWErrands::IsNudged(World, E.Id));
+			Errands.Add(MakeShared<FJsonValueObject>(V));
+		}
+		O->SetArrayField(TEXT("errands"), Errands);
+		return O;
+	}
+
+	/** 拟着的那道敕令（网页报的参数 edictDraft）：现在能不能下、过审怎么投 */
+	TSharedPtr<FJsonObject> BuildWebEdictDraft(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		const FString Json = FXWWebUI::GetParam(TEXT("edictDraft"));
+		TSharedPtr<FJsonObject> Draft;
+		const TSharedRef<TJsonReader<>> R = TJsonReaderFactory<>::Create(Json);
+		if (Json.IsEmpty() || !FJsonSerializer::Deserialize(R, Draft) || !Draft.IsValid()) { return O; }
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		Draft->SetStringField(TEXT("Issuer"), WebHandle(King.Index, King.Generation));
+		FString Text;
+		const TSharedRef<TJsonWriter<>> W = TJsonWriterFactory<>::Create(&Text);
+		FJsonSerializer::Serialize(Draft.ToSharedRef(), W);
+		FXWCommand C;
+		FString Error;
+		O->SetStringField(TEXT("key"), Json);
+		if (!XWCommand::FromJson(World, Text, C, Error)) { O->SetBoolField(TEXT("ok"), false); O->SetStringField(TEXT("why"), Error); return O; }
+		C.Source = ECommandSource::Player;
+		const FEdictDef* Def = C.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(C.Id) : XWEdicts::FindByVerb(C.Verb);
+		const FCommandResult Res = XWCommand::Check(World, C);
+		O->SetBoolField(TEXT("ok"), Res.bOk);
+		O->SetStringField(TEXT("why"), Res.bOk ? FString() : Res.Text);
+		if (Def && XWEdicts::NeedsReview(World, *Def, C))
+		{
+			const FEdictReviewResult Rv = XWEdicts::Review(World, Civ, *Def, C);
+			const TSharedRef<FJsonObject> Vo = MakeShared<FJsonObject>();
+			Vo->SetStringField(TEXT("kind"), GetRegimeReviewId(Rv.Kind));
+			Vo->SetNumberField(TEXT("yes"), Rv.Yes);
+			Vo->SetNumberField(TEXT("no"), Rv.No);
+			Vo->SetBoolField(TEXT("passed"), Rv.bPassed);
+			Vo->SetNumberField(TEXT("force"), Rv.ForcePenalty);
+			TArray<TSharedPtr<FJsonValue>> Votes;
+			for (const FEdictVote& V : Rv.Votes)
+			{
+				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+				E->SetStringField(TEXT("h"), WebHandle(V.Person.Index, V.Person.Generation));
+				E->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, V.Person));
+				E->SetBoolField(TEXT("yes"), V.bYes);
+				E->SetNumberField(TEXT("will"), V.Will);
+				Votes.Add(MakeShared<FJsonValueObject>(E));
+			}
+			Vo->SetArrayField(TEXT("votes"), Votes);
+			O->SetObjectField(TEXT("review"), Vo);
+		}
+		return O;
+	}
+
 	FXWWebTopicRegistrar GMetaTopic(TEXT("meta"), &BuildWebMeta);
+	FXWWebTopicRegistrar GEdictsTopic(TEXT("edicts"), &BuildWebEdicts);
+	FXWWebTopicRegistrar GEdictDraftTopic(TEXT("edictDraft"), &BuildWebEdictDraft);
 	FXWWebTopicRegistrar GMemorialsTopic(TEXT("memorials"), &BuildWebMemorials);
 }

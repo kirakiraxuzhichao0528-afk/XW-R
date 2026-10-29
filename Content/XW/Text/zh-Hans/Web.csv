@@ -4,7 +4,6 @@ Web.Btn.ApproveEn,APPROVE
 Web.Btn.ReadEn,READ
 Web.Nav.Edicts,敕令
 Web.Nav.EdictsEn,EDICTS
-Web.Nav.EdictsLater,敕令面板还没做（L9a-4），现在用开发命令 XW.Edict
 Web.Nav.Diplo,外交
 Web.Nav.DiploEn,DIPLOMACY
 Web.Nav.People,人物
@@ -29,3 +28,58 @@ Web.Memo.Deadline,期限 · 第 {Turn} 回合
 Web.Memo.Close,返回
 Web.Btn.RejectEn,REJECT
 Web.Btn.HoldEn,HOLD
+Web.Edict.En,ROYAL EDICTS · ESC TO RETURN
+Web.Edict.Errands,办着的差事
+Web.Edict.Draft,拟令
+Web.Edict.Target,对象
+Web.Edict.Issue,颁布
+Web.Edict.IssueEn,ISSUE
+Web.Edict.Force,强行
+Web.Edict.ForceEn,FORCE
+Web.Edict.ForceCost,强行颁布 · 名分 -{Cost}
+Web.Edict.Pressure,施压
+Web.Edict.Promise,许诺
+Web.Edict.Review,要过审
+Web.Edict.Yes,赞成
+Web.Edict.No,反对
+Web.Edict.Locked,还没解锁（要点亮的星）
+Web.Edict.Cooldown,冷却 · 还剩 {Turns} 回合
+Web.Edict.Schemes,谋划 {Active} / {Limit}
+Web.Edict.Fate,拨动命运 · 神事 3
+Web.Edict.Nudged,命运已拨
+Web.Edict.NoErrand,没有办着的差事
+Web.Edict.Pick,挑一道敕令
+Web.Edict.Will,意愿 {Will}
+Web.Edict.Deadline,期限 · 第 {Turn} 回合
+Web.Edict.Exposed,败露 {Count} 次
+Web.Edict.NoTarget,没有能选的对象
+Web.Edict.Gold,金币 {Gold}
+Web.Edict.Class.Policy,国策
+Web.Edict.Class.Appoint,任免
+Web.Edict.Class.Dispatch,差遣
+Web.Edict.Class.Rescript,朱批
+Web.Edict.Class.Reward,赏罚
+Web.Edict.Class.Rite,礼仪
+Web.Edict.Class.Foreign,对外
+Web.Edict.Class.Secret,密谕
+Web.Edict.Settle.Instant,立刻
+Web.Edict.Settle.Errand,派人去办
+Web.Edict.Settle.Play,一来一回
+Web.Tarot.Wands,权杖
+Web.Tarot.Cups,圣杯
+Web.Tarot.Swords,宝剑
+Web.Tarot.Pentacles,星币
+Web.Tarot.Rank.Ace,王牌
+Web.Tarot.Rank.Two,二
+Web.Tarot.Rank.Three,三
+Web.Tarot.Rank.Four,四
+Web.Tarot.Rank.Five,五
+Web.Tarot.Rank.Six,六
+Web.Tarot.Rank.Seven,七
+Web.Tarot.Rank.Eight,八
+Web.Tarot.Rank.Nine,九
+Web.Tarot.Rank.Ten,十
+Web.Tarot.Rank.Page,侍从
+Web.Tarot.Rank.Knight,骑士
+Web.Tarot.Rank.Queen,王后
+Web.Tarot.Rank.King,国王

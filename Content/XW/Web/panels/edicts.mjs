@@ -1,0 +1,255 @@
+// 敕令全屏页（第一版落地 L9a-4）：照批一样张（RawAssets/UIProto/batch1.html 的 #edict）——左边八类、中间敕令牌（小阿卡纳：花色 = 花哪类精力、
+// 点数；要不要过审；锁着的写原因）与办着的差事（拨动命运）、右边拟令（对象、过审投票卡、许诺 / 施压 / 强行颁布、颁布）。
+// 数据：话题 edicts（敕令表、候选、谋划、差事）与 edictDraft（拟着的那道能不能下、过审怎么投；网页用 action('param', 'edictDraft|…') 报拟令）。
+// 下令走指令：没包旧指令的是 IssueEdict（Id = 敕令 Id），包了的照原指令；拨动命运是 YogFate（Slot = 差事 Id）。
+// 规则侧还没给每一票的理由（需求总表 G2）：先只写赞成 / 反对与意愿。
+import { t, needText, subscribe, command, action, ico, onOpen, reportRects } from '../xw.mjs';
+
+const CLASSES = ['Policy', 'Appoint', 'Dispatch', 'Rescript', 'Reward', 'Rite', 'Foreign', 'Secret'];
+const CLASS_ICON = { Policy: 'columns', Appoint: 'idcard', Dispatch: 'foot', Rescript: 'waxseal', Reward: 'scales', Rite: 'sunpriest', Foreign: 'hands', Secret: 'hooded' };
+const SUIT_SVG = {
+  Pentacles: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5 L19.2 25 L4.6 12.6 H27.4 L12.8 25 Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
+  Swords: '<svg viewBox="0 0 32 32"><path d="M16 2 L18 6 V22 H14 V6 Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 22 H23 M16 22 V30" stroke="currentColor" stroke-width="1.8"/></svg>',
+  Wands: '<svg viewBox="0 0 32 32"><path d="M10 29 L22 3" stroke="currentColor" stroke-width="2.2"/><path d="M19 9 l4 1 M15 17 l-4 -1 M21 5 l3 -2" stroke="currentColor" stroke-width="1.5"/></svg>',
+  Cups: '<svg viewBox="0 0 32 32"><path d="M8 5 H24 C24 14 20 18 16 18 C12 18 8 14 8 5 Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 18 V26 M10 28 H22" stroke="currentColor" stroke-width="1.8"/></svg>'
+};
+const KEYS = ['Web.Nav.Edicts', 'Web.Edict.En', 'Web.Edict.Errands', 'Web.Edict.Draft', 'Web.Edict.Target', 'Web.Edict.Issue', 'Web.Edict.IssueEn',
+  'Web.Edict.Force', 'Web.Edict.ForceEn', 'Web.Edict.ForceCost', 'Web.Edict.Pressure', 'Web.Edict.Promise', 'Web.Edict.Review', 'Web.Edict.Yes', 'Web.Edict.No',
+  'Web.Edict.Locked', 'Web.Edict.Cooldown', 'Web.Edict.Schemes', 'Web.Edict.Fate', 'Web.Edict.Nudged', 'Web.Edict.NoErrand', 'Web.Edict.Pick', 'Web.Edict.Will',
+  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Memo.Close',
+  ...CLASSES.map(c => 'Web.Edict.Class.' + c), ...['Instant', 'Errand', 'Play'].map(s => 'Web.Edict.Settle.' + s),
+  ...['Wands', 'Cups', 'Swords', 'Pentacles'].map(s => 'Web.Tarot.' + s),
+  ...['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'].map(r => 'Web.Tarot.Rank.' + r)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+export function mountEdicts(root) {
+  const page = document.createElement('section');
+  page.className = 'edict-page';
+  page.hidden = true;
+  page.setAttribute('data-hit', '');
+  page.setAttribute('data-blur', '');
+  root.appendChild(page);
+  const style = document.createElement('style');
+  style.textContent = CSS;
+  document.head.appendChild(style);
+
+  let data = { list: [], energy: [], people: [], cities: [], civs: [], schemes: { list: [] }, errands: [] };
+  let draftInfo = {}, cls = 'Foreign', sel = null, unsub = [], result = '', busy = false;
+  const draft = { target: '', review: 0, promises: new Set() };
+
+  const edict = id => data.list.find(e => e.id === id);
+  const lockWhy = e => !e.unlocked ? t('Web.Edict.Locked') : e.cooldown > 0 ? t('Web.Edict.Cooldown', { Turns: e.cooldown }) : '';
+  const arc = e => `<span class="arc">${SUIT_SVG[e.suit] || ''}<span>${esc(t('Web.Tarot.' + e.suit))}</span><em>${e.rank ? esc(t('Web.Tarot.Rank.' + e.rank)) : ''}</em></span>`;
+
+  function targetOptions(e) {
+    const opt = (kind, list) => list.map(x => ({ kind, h: x.h, name: x.name }));
+    switch (e.target) {
+      case 'Person': return opt('Target', data.people);
+      case 'City': return opt('TargetCity', data.cities);
+      case 'Civ': return opt('TargetCiv', data.civs);
+      case 'PersonOrCiv': return [...opt('TargetCiv', data.civs), ...opt('Target', data.people)];
+      default: return [];
+    }
+  }
+
+  function buildCommand(e) {
+    const c = e.verb === 'IssueEdict' ? { Verb: 'IssueEdict', Id: e.id } : { Verb: e.verb };
+    if (draft.target) { const [kind, h] = draft.target.split('|'); c[kind] = h; }
+    if (draft.review) c.Review = draft.review;
+    if (draft.promises.size) c.Promises = [...draft.promises];
+    return c;
+  }
+
+  // 拟令一变就报给游戏（话题 edictDraft 按它算能不能下、过审怎么投）
+  function sendDraft() {
+    const e = sel && edict(sel);
+    action('param', 'edictDraft|' + (e ? JSON.stringify(buildCommand(e)) : ''));
+  }
+
+  function render() {
+    const counts = Object.fromEntries(CLASSES.map(c => [c, data.list.filter(e => e.cls === c).length]));
+    const cards = data.list.filter(e => e.cls === cls);
+    const e = sel && edict(sel);
+    const sch = data.schemes || { list: [] };
+
+    const classes = CLASSES.map(c => `<button class="crow ${c === cls ? 'cur' : ''}" data-cls="${c}">${ico(CLASS_ICON[c])}<span class="cn"><b>${esc(t('Web.Edict.Class.' + c))}</b><span class="en">${c}</span></span><small class="num">${counts[c] || 0}</small></button>`).join('');
+    const cardHtml = cards.map(x => {
+      const why = lockWhy(x);
+      return `<button class="ecard glass ${x.id === sel ? 'sel' : ''} ${why ? 'lock' : ''}" data-id="${esc(x.id)}"><span class="hatch"></span>${arc(x)}
+        <span class="tx"><span class="en">${esc(x.id.replace(/([a-z])([A-Z])/g, '$1 $2'))}</span><b>${esc(x.name)}</b>
+        <span class="meta"><span class="pill">${esc(t('Web.Edict.Settle.' + x.settle))}</span>${x.energy ? `<span class="pill">${esc(x.energy)} ${x.cost}</span>` : ''}${x.gold ? `<span class="pill">${esc(t('Web.Edict.Gold', { Gold: x.gold }))}</span>` : ''}${x.review ? `<span class="pill rv">${esc(t('Web.Edict.Review'))}</span>` : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</span></span></button>`;
+    }).join('');
+    const errands = (data.errands || []).map(r => {
+      const p = r.progress <= 1 ? Math.round(r.progress * 100) : Math.round(r.progress);
+      return `<div class="erow">${ico('hourglass')}<div><b>${esc(r.kind)}</b><small>${esc(r.leader)}${r.members ? ` +${r.members}` : ''}${r.target ? ' · ' + esc(r.target) : ''}</small></div>
+        <div><div class="row"><span class="num">${p}%</span><span>${esc(t('Web.Edict.Deadline', { Turn: r.deadline }))}${r.secret ? ' · ' + esc(t('Web.Edict.Exposed', { Count: r.exposures })) : ''}</span></div><div class="segbar"><i style="width:${Math.min(100, p)}%"></i></div></div>
+        <button class="fate" data-fate="${r.id}" ${r.canNudge && !r.nudged ? '' : 'disabled'}>${ico('hourglass')}<span>${esc(t(r.nudged ? 'Web.Edict.Nudged' : 'Web.Edict.Fate'))}</span></button></div>`;
+    }).join('') || `<p class="none">${esc(t('Web.Edict.NoErrand'))}</p>`;
+
+    let draftHtml = `<p class="none">${esc(t('Web.Edict.Pick'))}</p>`;
+    if (e) {
+      const opts = targetOptions(e);
+      const rv = draftInfo.review;
+      const votes = rv ? rv.votes.map(v => `<div class="vrow"><span class="dia"><b>${esc((v.name || '?')[0])}</b></span><div><div class="nm">${esc(v.name)}</div><div class="rs">${esc(t('Web.Edict.Will', { Will: Math.round(v.will) }))}</div>
+          ${!v.yes ? `<div class="vact"><button data-promise="${v.h}" class="${draft.promises.has(v.h) ? 'on' : ''}">${ico('hands')}${esc(t('Web.Edict.Promise'))}</button></div>` : ''}</div>
+          <span class="vote ${v.yes ? 'y' : 'n'}">${esc(t(v.yes ? 'Web.Edict.Yes' : 'Web.Edict.No'))}</span></div>`).join('') : '';
+      const n = rv ? rv.yes + rv.no : 0;
+      draftHtml = `<span class="big">${ico(CLASS_ICON[e.cls])}</span><span class="ghost">DRAFT</span><div class="ruler"></div>
+        <div class="dh">${arc(e)}<div><span class="en">${esc(t('Web.Edict.Class.' + e.cls))} · ${esc(t('Web.Tarot.' + e.suit))} ${e.rank ? esc(t('Web.Tarot.Rank.' + e.rank)) : ''}</span><h2>${esc(e.name)}</h2></div></div>
+        ${opts.length ? `<div class="sec"><b>${esc(t('Web.Edict.Target'))}</b><span class="dots"></span></div><div class="tg">${opts.map(o => `<button aria-pressed="${draft.target === o.kind + '|' + o.h}" data-t="${o.kind}|${o.h}">${esc(o.name)}</button>`).join('')}</div>`
+          : e.target !== 'None' ? `<p class="none">${esc(t('Web.Edict.NoTarget'))}</p>` : ''}
+        ${rv ? `<div class="sec"><b>${esc(t('Web.Edict.Review'))}</b><span class="dots"></span><span class="num ${rv.passed ? 'ok' : 'bad'}">${esc(t('Web.Edict.Yes'))} ${rv.yes} · ${esc(t('Web.Edict.No'))} ${rv.no}</span></div>
+          <div class="tally"><i style="width:${n ? rv.yes / n * 100 : 0}%;background:#2d6b5e"></i><i style="width:${n ? rv.no / n * 100 : 0}%;background:var(--blood)"></i></div>
+          <div class="votes">${votes}</div>
+          <div class="tg"><button aria-pressed="${draft.review === 1}" data-review="1">${ico('fist')}${esc(t('Web.Edict.Pressure'))}</button></div>` : ''}
+        <div class="issue">${draftInfo.ok === false && draftInfo.why ? `<small class="why">${esc(draftInfo.why)}</small>` : ''}
+          <button class="jb red" id="doIssue" ${draftInfo.ok ? '' : 'disabled'}><span class="jd">${ico('waxseal')}</span><span class="jt"><b>${esc(t('Web.Edict.Issue'))}</b><small>${esc(t('Web.Edict.IssueEn'))}</small></span></button>
+          ${rv && !rv.passed ? `<button class="jb blk" id="doForce"><span class="jd">${ico('fist')}</span><span class="jt"><b>${esc(t('Web.Edict.Force'))}</b><small>${esc(t('Web.Edict.ForceEn'))}</small></span></button><small>${esc(t('Web.Edict.ForceCost', { Cost: Math.round(rv.force) }))}</small>` : ''}
+          <small class="res">${esc(result)}</small></div>`;
+    }
+
+    page.innerHTML = `
+      <header class="phead glass"><button class="back" aria-label="${esc(t('Web.Memo.Close'))}">${ico('hand')}</button>
+        <span class="hico">${ico('quill')}</span><span><h1>${esc(t('Web.Nav.Edicts'))}</h1><span class="en">${esc(t('Web.Edict.En'))}</span></span>
+        <span class="ghost">ROYAL EDICTS</span><span class="grow"></span>
+        <span class="cost">${(data.energy || []).map(x => `${esc(x.kind)} ${x.left}/${x.max}`).join(' · ')}</span>
+        <span class="chip">${esc(t('Web.Edict.Schemes', { Active: sch.active || 0, Limit: sch.limit || 0 }))}${(sch.list || []).map(s => ` · ${esc(s.goal)}${esc(s.target)}`).join('')}</span></header>
+      <aside class="ecls glass cut-br">${classes}</aside>
+      <div class="emid"><div class="ecards">${cardHtml}</div>
+        <section class="errands glass cut-br"><div class="sec">${ico('hourglass')}<b>${esc(t('Web.Edict.Errands'))}</b><span class="en">ERRANDS</span><span class="dots"></span></div>${errands}</section></div>
+      <aside class="edraft glass">${draftHtml}</aside>`;
+
+    page.querySelector('.back').onclick = () => show(false);
+    page.querySelectorAll('.crow').forEach(b => b.onclick = () => { cls = b.dataset.cls; render(); });
+    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { sel = b.dataset.id; draft.target = ''; draft.review = 0; draft.promises.clear(); result = ''; draftInfo = {}; sendDraft(); render(); });
+    page.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { draft.target = b.dataset.t; sendDraft(); render(); });
+    page.querySelectorAll('[data-promise]').forEach(b => b.onclick = () => { const h = b.dataset.promise; draft.promises.has(h) ? draft.promises.delete(h) : draft.promises.add(h); sendDraft(); render(); });
+    page.querySelectorAll('[data-review]').forEach(b => b.onclick = () => { draft.review = draft.review === 1 ? 0 : 1; sendDraft(); render(); });
+    page.querySelectorAll('[data-fate]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'YogFate', Slot: +b.dataset.fate }); result = r.text || r.code; render(); });
+    const issue = async force => {
+      const x = sel && edict(sel);
+      if (!x || busy) return;
+      busy = true;
+      const c = buildCommand(x);
+      if (force) c.Review = 2;
+      const r = await command(c);
+      busy = false;
+      result = r.text || r.code;
+      if (r.ok) { draft.target = ''; draft.review = 0; draft.promises.clear(); sendDraft(); }
+      render();
+    };
+    const di = page.querySelector('#doIssue'); if (di) di.onclick = () => issue(false);
+    const df = page.querySelector('#doForce'); if (df) df.onclick = () => issue(true);
+    reportRects();
+  }
+
+  function onKey(e) {
+    if (page.hidden || (e.target.closest && e.target.closest('input,textarea'))) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); show(false); }
+  }
+
+  async function show(on) {
+    if (on === !page.hidden) return;
+    unsub.splice(0).forEach(f => f());
+    if (on) {
+      await needText(KEYS);
+      unsub.push(subscribe('edicts', d => { data = d; render(); }));
+      unsub.push(subscribe('edictDraft', d => { if (!d.key || (sel && d.key === JSON.stringify(buildCommand(edict(sel) || {})))) { draftInfo = d; render(); } }));
+      addEventListener('keydown', onKey, true);
+    } else removeEventListener('keydown', onKey, true);
+    page.hidden = !on;
+    if (on) document.body.dataset.page = 'edicts'; else delete document.body.dataset.page;
+    action('page', on ? 'edicts' : '');
+    if (on) render(); else reportRects();
+  }
+
+  onOpen('edicts', show);
+  return { show };
+}
+
+const CSS = `
+.edict-page { position: absolute; inset: 0; display: flex; gap: 20px; padding: 96px 28px 28px; box-sizing: border-box; background: rgba(11,7,9,.45); animation: edIn .35s ease; }
+@keyframes edIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+.edict-page .phead { position: absolute; left: 0; top: 0; right: 0; height: 72px; padding: 0 28px; }
+.edict-page .phead .grow { flex: 1; }
+.edict-page .phead .ghost { left: 300px; right: auto; bottom: 6px; font-size: 60px; }
+.edict-page .back { width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--bone-line); clip-path: polygon(30% 0,100% 0,100% 100%,30% 100%,0 50%); cursor: pointer; font-size: 18px; color: var(--bone); }
+.edict-page .cost { position: relative; font-size: 13px; color: var(--bone-dim); }
+.edict-page .phead .chip { position: relative; font-size: 12px; }
+.edict-page .ecls { width: 196px; flex: none; display: flex; flex-direction: column; padding: 12px 0; }
+.edict-page .crow { position: relative; display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 18px; border: 0; background: transparent; text-align: left; cursor: pointer; }
+.edict-page .crow:hover { background: rgba(239,228,204,.08); }
+.edict-page .crow.cur { background: rgba(239,228,204,.14); }
+.edict-page .crow.cur::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; background: var(--crimson); }
+.edict-page .crow > .ico { font-size: 22px; color: var(--bone-dim); }
+.edict-page .crow.cur > .ico { color: var(--gold); }
+.edict-page .crow .cn { display: flex; flex-direction: column; line-height: 1.2; }
+.edict-page .crow b { font-family: var(--f-display); font-weight: 900; font-size: 19px; letter-spacing: 3px; }
+.edict-page .crow.cur b { color: var(--gold); }
+.edict-page .crow .en { font-size: 9px; letter-spacing: 2px; }
+.edict-page .crow small { margin-left: auto; font-size: 12px; color: var(--bone-dim); }
+.edict-page .emid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.edict-page .ecards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; align-content: start; overflow: auto; max-height: 470px; }
+.edict-page .ecard { position: relative; display: flex; gap: 14px; min-height: 104px; padding: 14px 16px; box-sizing: border-box; border: 0; text-align: left; cursor: pointer; overflow: hidden; transition: transform .2s, background .2s; }
+.edict-page .ecard:hover { transform: translateY(-2px); background-color: rgba(48,34,40,.8); }
+.edict-page .ecard.sel { box-shadow: inset 0 0 0 1px var(--gold); }
+.edict-page .ecard.sel::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gold); }
+.edict-page .ecard.lock .arc, .edict-page .ecard.lock b { opacity: .45; }
+.edict-page .ecard .hatch { right: 0; top: 0; }
+.edict-page .arc { flex: none; width: 52px; height: 80px; border: 1px solid rgba(233,185,73,.7); background: #1a1015; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 0; box-sizing: border-box; color: var(--gold); }
+.edict-page .arc svg { width: 26px; height: 26px; }
+.edict-page .arc span { font-family: var(--f-display); font-size: 11px; color: var(--bone); }
+.edict-page .arc em { font-style: normal; font-family: var(--f-display); font-size: 10px; color: var(--bone-dim); }
+.edict-page .ecard .tx { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.edict-page .ecard .en { font-size: 9px; letter-spacing: 2px; }
+.edict-page .ecard b { font-family: var(--f-display); font-weight: 900; font-size: 19px; letter-spacing: 2px; }
+.edict-page .meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+.edict-page .pill { padding: 1px 8px; border: 1px solid var(--bone-faint); color: var(--bone-dim); }
+.edict-page .pill.rv { border-color: rgba(233,185,73,.6); color: var(--gold); }
+.edict-page .why { font-size: 12px; color: var(--rose); }
+.edict-page .errands { padding: 14px 18px; overflow: auto; }
+.edict-page .sec { display: flex; align-items: baseline; gap: 10px; font-family: var(--f-display); font-size: 15px; margin-bottom: 6px; }
+.edict-page .sec .ico { color: var(--gold); align-self: center; }
+.edict-page .sec .dots { flex: 1; align-self: center; height: 1px; background-image: linear-gradient(90deg, var(--bone-faint) 50%, transparent 0); background-size: 6px 1px; }
+.edict-page .sec .ok { color: var(--mint); } .edict-page .sec .bad { color: var(--rose); }
+.edict-page .erow { display: grid; grid-template-columns: 28px minmax(0,1.4fr) minmax(0,1fr) 150px; gap: 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--bone-faint); font-size: 13px; }
+.edict-page .erow > .ico { font-size: 22px; color: var(--bone-dim); }
+.edict-page .erow b { font-family: var(--f-display); font-size: 15px; }
+.edict-page .erow small { display: block; color: var(--bone-dim); font-size: 12px; }
+.edict-page .erow .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--bone-dim); margin-bottom: 5px; }
+.edict-page .segbar { position: relative; height: 6px; background: rgba(239,228,204,.12); overflow: hidden; }
+.edict-page .segbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), #f3d27c); }
+.edict-page .segbar::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(11,7,9,.9) 9px 11px); }
+.edict-page .fate { display: flex; align-items: center; justify-content: center; gap: 6px; height: 34px; border: 1px solid rgba(143,115,230,.7); background: rgba(143,115,230,.12); color: #c9b8ff; font-size: 12px; cursor: pointer; }
+.edict-page .fate:disabled { cursor: not-allowed; opacity: .5; }
+.edict-page .none { color: var(--bone-dim); font-size: 13px; }
+.edict-page .edraft { position: relative; width: 460px; flex: none; display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; box-sizing: border-box; border-top: 2px solid var(--gold); overflow: hidden; }
+.edict-page .edraft .big { position: absolute; right: -30px; top: 30px; width: 200px; height: 200px; color: rgba(233,185,73,.06); transform: rotate(-12deg); pointer-events: none; }
+.edict-page .edraft .big .ico { width: 100%; height: 100%; }
+.edict-page .edraft .ghost { top: 8px; bottom: auto; font-size: 64px; }
+.edict-page .dh { display: flex; gap: 14px; align-items: center; }
+.edict-page .edraft h2 { margin: 0; font-family: var(--f-display); font-weight: 900; font-size: 26px; letter-spacing: 3px; }
+.edict-page .tg { display: flex; gap: 6px; flex-wrap: wrap; max-height: 120px; overflow: auto; }
+.edict-page .tg button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: transparent; border: 1px solid var(--bone-faint); font-size: 13px; cursor: pointer; }
+.edict-page .tg button::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid currentColor; }
+.edict-page .tg button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(233,185,73,.1); }
+.edict-page .tg button[aria-pressed="true"]::before { background: var(--gold); }
+.edict-page .tg .ico { font-size: 14px; color: var(--gold); }
+.edict-page .tally { display: flex; height: 6px; background: var(--bone-faint); }
+.edict-page .tally i { display: block; height: 6px; }
+.edict-page .votes { overflow: auto; max-height: 220px; }
+.edict-page .vrow { display: grid; grid-template-columns: 40px minmax(0,1fr) auto; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--bone-faint); }
+.edict-page .dia { width: 28px; height: 28px; margin: 5px; transform: rotate(45deg); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; }
+.edict-page .dia b { transform: rotate(-45deg); font-family: var(--f-display); font-size: 13px; color: var(--gold); }
+.edict-page .vrow .nm { font-size: 14px; } .edict-page .vrow .rs { font-size: 12px; color: var(--bone-dim); }
+.edict-page .vote { font-size: 12px; padding: 2px 8px; white-space: nowrap; }
+.edict-page .vote.y { background: #2d6b5e; color: #e6fff6; } .edict-page .vote.n { background: var(--blood); color: #ffdfe3; }
+.edict-page .vact { display: flex; gap: 6px; margin-top: 6px; }
+.edict-page .vact button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; background: transparent; border: 1px solid rgba(239,228,204,.35); font-size: 12px; cursor: pointer; }
+.edict-page .vact button.on { border-color: var(--gold); color: var(--gold); }
+.edict-page .vact .ico { font-size: 14px; color: var(--gold); }
+.edict-page .issue { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: auto; }
+.edict-page .issue small { font-size: 12px; color: var(--bone-dim); }
+.edict-page .issue .why { width: 100%; color: var(--rose); }
+.edict-page .issue .res { width: 100%; }
+`;

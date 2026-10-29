@@ -51,6 +51,9 @@ public:
 	/** 现在开着的那一个（开发命令用） */
 	static TSharedPtr<FXWWebUI> GetActive();
 
+	/** 网页报来的参数（如拟着的敕令；`action('param', '名字|JSON')`），话题按它算（L9a-4 起） */
+	static FString GetParam(FName Name);
+
 	explicit FXWWebUI(FXWWebUIHooks InHooks) : Hooks(MoveTemp(InHooks)) {}
 
 	/** 只这一局界面有的话题（数据在控制器手里，如通知栏、回合按钮的字；L9a-2 起） */
@@ -86,6 +89,7 @@ private:
 	TSet<FName> Subscribed;
 	TMap<FName, FString> LastSent;
 	TMap<FName, TFunction<TSharedPtr<FJsonObject>()>> LocalTopics;
+	TMap<FName, FString> Params;
 	float Countdown = 0.0f;
 };
 
