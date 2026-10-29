@@ -3688,7 +3688,7 @@ namespace
 	{
 		AXWDemoGameMode* Mode = GetMode();
 		AXWDemoPlayerController* PC = GetPC(Mode);
-		if (!Mode || !PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Map.Menu <col> <row> [pick | lit] | XW.Map.Menu #<tile> [pick | lit]")); return; }
+		if (!Mode || !PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Map.Menu <col> <row> [pick | lit | <item>] | XW.Map.Menu #<tile> [pick | lit | <item>]")); return; }
 		const bool bIndex = Args[0].StartsWith(TEXT("#"));
 		if (!bIndex && Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Map.Menu <col> <row> [pick | lit] | XW.Map.Menu #<tile> [pick | lit]")); return; }
 		const int32 Tile = bIndex ? FCString::Atoi(*Args[0].Mid(1)) : Mode->GetSimWorldForDev()->GetGrid().ToIndex(FHexOffset(FCString::Atoi(*Args[0]), FCString::Atoi(*Args[1])));
@@ -3698,8 +3698,11 @@ namespace
 			XW_DEV_LOG(TEXT("Presence tile set to %d (state only)"), Tile);
 			return;
 		}
-		const bool bOk = PC->OpenMapMenuForDev(Tile, Args.Last() == TEXT("pick"));
+		const int32 Plain = bIndex ? 1 : 2;   // 后面还有一个不是 pick 的词：点名点那一项（L9a-14 补：Look、Send、Send.<敕令>）
+		const FName Item = Args.Num() > Plain && Args.Last() != TEXT("pick") ? FName(*Args.Last()) : NAME_None;
+		const bool bOk = PC->OpenMapMenuForDev(Tile, Args.Last() == TEXT("pick"), Item);
 		XW_DEV_LOG(TEXT("Map menu at tile %d: %s"), Tile, bOk ? TEXT("opened") : TEXT("not opened (no protagonist or bad tile)"));
+		for (const FXWMapMenuItem& It : PC->GetMapMenuItemsForDev()) { XW_DEV_LOG(TEXT("  %s  %s  %s%s"), *It.Id.ToString(), *It.Label, *It.Note, It.bEnabled ? TEXT("") : *(TEXT("  (") + It.Why + TEXT(")"))); }
 	}
 
 	/** 建改良（看工地用，L9a-14）：照玩家指令「建改良」下（`XW.Cmd` 的 JSON 带逗号，-ExecCmds 里写不进去） */
@@ -4092,7 +4095,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevSave, "XW.Dev.Save", "Saves to a named slot (not the quick save slot). Usage: XW.Dev.Save <slot name>", DevSave)
 	XW_DEV_COMMAND(GXWDevLoad, "XW.Dev.Load", "Loads a named slot. Usage: XW.Dev.Load <slot name>", DevLoad)
 	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance] | NW (list wonders) | NW.<Id> [distance] | City [#n] [distance] | D (list districts) | D.<district Id> [#n] [distance]", LookFind)
-	XW_DEV_COMMAND(GXWDevMapMenu, "XW.Map.Menu", "Opens the map right-click menu on a tile (L9a-14); pick = as if the first item (Presence) was clicked; lit = only sets the presence tile (state only). Usage: XW.Map.Menu <col> <row> [pick | lit] | XW.Map.Menu #<tile> [pick | lit]", MapMenuCmd)
+	XW_DEV_COMMAND(GXWDevMapMenu, "XW.Map.Menu", "Opens the map right-click menu on a tile (L9a-14); pick = as if the first item (Presence) was clicked; lit = only sets the presence tile (state only). Any other last word clicks that item: Look, Send, Send.<edict> (prints the listed items). Usage: XW.Map.Menu <col> <row> [pick | lit] | XW.Map.Menu #<tile> [pick | lit]", MapMenuCmd)
 	XW_DEV_COMMAND(GXWDevMapImprove, "XW.Map.Improve", "Builds an improvement under a person's feet through the player command (to look at the work site mark, L9a-14). Usage: XW.Map.Improve <person> <improvement Id>", MapImproveCmd)
 	XW_DEV_COMMAND(GXWDevDisaster, "XW.Disaster", "Sets disaster state only, no rules (to look at map marks, L9a-14). Usage: XW.Disaster <city index> <flood | drought | plague | plague2 | close | clear> | XW.Disaster infect <person>", DisasterCmd)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "Runs a console command after some seconds (for screenshots). Usage: XW.Dev.Later <seconds> <command...>", DevLater)

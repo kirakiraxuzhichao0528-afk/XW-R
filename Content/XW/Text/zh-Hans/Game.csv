@@ -325,3 +325,14 @@ MapMenu.Presence,亲临
 MapMenu.Cost,{Kind} {Amount}
 MapMenu.PresenceHint,亲临：这一片这回合亮起、看得清；会被在这里低语的神注视
 Demo.WatchAlert,哨石场：{Name}走近了（{Steps} 步）
+MapMenu.Look,看这一格
+MapMenu.Send,派人去
+MapMenu.SendNote,差遣
+MapMenu.SendHint,差遣敕令：点了在敕令页挑领头的人和同去的人
+MapMenu.SendNoEnergy,{Kind}不够（要 {Amount}）
+MapMenu.TileName,第 {Col} 列 第 {Row} 行
+MapMenu.SendExploreSite,去探索这一处
+MapMenu.SendEnemy,这里的敌人
+MapMenu.SendDowned,倒在这里的本国人
+MapMenu.SendLand,这块空地
+MapMenu.SendNothing,这一格没有能派人去做的事

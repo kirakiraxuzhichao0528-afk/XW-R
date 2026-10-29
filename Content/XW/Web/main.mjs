@@ -16,6 +16,7 @@ import { mountStory } from './panels/story.mjs';
 import { mountEra } from './panels/era.mjs';
 import { mountLog } from './panels/log.mjs';
 import { mountEnding } from './panels/ending.mjs';
+import { mountTile } from './panels/tile.mjs';
 import { mountPromote } from './panels/promote.mjs';
 import { mountOpening } from './panels/opening.mjs';
 import { mountShell, mountPrefs } from './panels/shell.mjs';
@@ -48,6 +49,8 @@ mountEra(root);                           // L9a-13：时代全屏布告（进�
 const logPage = mountLog(root);           // L9a-13：日志页（L 键；布告、编年史、剧情、战报）
 onDev('log', on => logPage.show(on));
 mountEnding(root);                        // L9a-13：结局（本朝史一段一页 → 结束画面，失败画面开了自己打开）
+const tileCard = mountTile(root);         // L9a-14 补：地图右键「看这一格」小卡
+onDev('tile', on => tileCard.show(on));
 
 const forge = mountPromote(root);         // L9a-15：晋升与打造弹窗（游戏打开时自己弹）
 onDev('promote', on => forge.promote.show(on));

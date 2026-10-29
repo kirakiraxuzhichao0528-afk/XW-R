@@ -16,7 +16,7 @@ const SUIT_SVG = {
 const KEYS = ['Web.Nav.Edicts', 'Web.Edict.En', 'Web.Edict.Errands', 'Web.Edict.Draft', 'Web.Edict.Target', 'Web.Edict.Issue', 'Web.Edict.IssueEn',
   'Web.Edict.Force', 'Web.Edict.ForceEn', 'Web.Edict.ForceCost', 'Web.Edict.Pressure', 'Web.Edict.Promise', 'Web.Edict.Review', 'Web.Edict.Yes', 'Web.Edict.No',
   'Web.Edict.Locked', 'Web.Edict.Cooldown', 'Web.Edict.Schemes', 'Web.Edict.Fate', 'Web.Edict.Nudged', 'Web.Edict.NoErrand', 'Web.Edict.Pick', 'Web.Edict.Will',
-  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Edict.Leader', 'Web.Edict.Members', 'Web.Explore.Open', ...['SchemeEn', 'SchemeHint', 'SchemeActive', 'SchemeOpen', 'SchemeClose', 'SchemeNone', 'SchemeYears', 'SchemeEdicts', 'SchemeAttach', 'SchemeNoAttach'].map(k => 'Web.Edict.' + k), 'Web.Memo.Close',
+  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Edict.Leader', 'Web.Edict.Where', 'Web.Edict.Members', 'Web.Explore.Open', ...['SchemeEn', 'SchemeHint', 'SchemeActive', 'SchemeOpen', 'SchemeClose', 'SchemeNone', 'SchemeYears', 'SchemeEdicts', 'SchemeAttach', 'SchemeNoAttach'].map(k => 'Web.Edict.' + k), 'Web.Memo.Close',
   ...CLASSES.map(c => 'Web.Edict.Class.' + c), ...['Instant', 'Errand', 'Play'].map(s => 'Web.Edict.Settle.' + s),
   ...['Wands', 'Cups', 'Swords', 'Pentacles'].map(s => 'Web.Tarot.' + s),
   ...['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'].map(r => 'Web.Tarot.Rank.' + r)];
@@ -35,7 +35,7 @@ export function mountEdicts(root) {
 
   let data = { list: [], energy: [], people: [], cities: [], civs: [], schemes: { list: [] }, errands: [] };
   let draftInfo = {}, cls = 'Foreign', sel = null, unsub = [], result = '', busy = false;
-  const draft = { target: '', review: 0, promises: new Set(), leader: '', members: new Set(), scheme: -1 };
+  const draft = { target: '', review: 0, promises: new Set(), leader: '', members: new Set(), scheme: -1, fixed: null, where: '' };   // fixed：地图右键「派人去」带来的格与 Id（L9a-14 补）
   let view = 'draft';                                   // 右栏：拟令 / 谋划（L9a-5 补谋划开关）
   const plan = { goal: '', target: '' };              // 拟着的新谋划
 
@@ -60,7 +60,8 @@ export function mountEdicts(root) {
     if (draft.review) c.Review = draft.review;
     if (draft.promises.size) c.Promises = [...draft.promises];
     if (draft.scheme >= 0) c.Scheme = draft.scheme;   // 挂在哪个谋划下
-    if (e.settle === 'Errand' && draft.leader) { c.Actor = draft.leader; if (draft.members.size) c.People = [...draft.members]; }   // 派人去办：承办人与队员
+    if (draft.fixed) Object.assign(c, draft.fixed);   // 差遣敕令的目标格、神迹 Id、目标城（地图右键「派人去」）
+    if ((e.settle === 'Errand' || draft.fixed) && draft.leader) { c.Actor = draft.leader; if (draft.members.size) c.People = [...draft.members]; }   // 派人去办：承办人与队员
     return c;
   }
 
@@ -130,7 +131,8 @@ export function mountEdicts(root) {
         <div class="dh">${arc(e)}<div><span class="en">${esc(t('Web.Edict.Class.' + e.cls))} · ${esc(t('Web.Tarot.' + e.suit))} ${e.rank ? esc(t('Web.Tarot.Rank.' + e.rank)) : ''}</span><h2>${esc(e.name)}</h2></div></div>${e.desc ? `<p class="ddesc">${esc(e.desc)}</p>` : ''}
         ${opts.length ? `<div class="sec"><b>${esc(t('Web.Edict.Target'))}</b><span class="dots"></span></div><div class="tg">${opts.map(o => `<button aria-pressed="${draft.target === o.kind + '|' + o.h}" data-t="${o.kind}|${o.h}">${esc(o.name)}</button>`).join('')}</div>`
           : e.target !== 'None' ? `<p class="none">${esc(t('Web.Edict.NoTarget'))}</p>` : ''}
-        ${e.settle === 'Errand' ? teamHtml() : ''}
+        ${draft.fixed ? `<div class="sec"><b>${esc(t('Web.Edict.Where', { Where: draft.where }))}</b><span class="dots"></span></div>` : ''}
+        ${e.settle === 'Errand' || draft.fixed ? teamHtml() : ''}
         ${(sch.list || []).length ? `<div class="sec"><b>${esc(t('Web.Edict.SchemeAttach'))}</b><span class="dots"></span></div><div class="tg"><button aria-pressed="${draft.scheme < 0}" data-attach="-1">${esc(t('Web.Edict.SchemeNoAttach'))}</button>${sch.list.map(s => `<button aria-pressed="${draft.scheme === s.id}" data-attach="${s.id}">${esc(s.goal)} · ${esc(s.target)}</button>`).join('')}</div>` : ''}
         ${rv ? `<div class="sec"><b>${esc(t('Web.Edict.Review'))}</b><span class="dots"></span><span class="num ${rv.passed ? 'ok' : 'bad'}">${esc(t('Web.Edict.Yes'))} ${rv.yes} · ${esc(t('Web.Edict.No'))} ${rv.no}</span></div>
           <div class="tally"><i style="width:${n ? rv.yes / n * 100 : 0}%;background:#2d6b5e"></i><i style="width:${n ? rv.no / n * 100 : 0}%;background:var(--blood)"></i></div>
@@ -155,7 +157,7 @@ export function mountEdicts(root) {
 
     page.querySelector('.back').onclick = () => show(false);
     page.querySelectorAll('.crow').forEach(b => b.onclick = () => { cls = b.dataset.cls; render(); });
-    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { view = 'draft'; sel = b.dataset.id; draft.scheme = -1; draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); result = ''; draftInfo = {}; sendDraft(); render(); });
+    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { view = 'draft'; sel = b.dataset.id; draft.scheme = -1; draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); draft.fixed = null; draft.where = ''; result = ''; draftInfo = {}; sendDraft(); render(); });
     page.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { draft.target = b.dataset.t; sendDraft(); render(); });
     page.querySelectorAll('[data-promise]').forEach(b => b.onclick = () => { const h = b.dataset.promise; draft.promises.has(h) ? draft.promises.delete(h) : draft.promises.add(h); sendDraft(); render(); });
     page.querySelectorAll('[data-leader]').forEach(b => b.onclick = () => { draft.leader = b.dataset.leader; draft.members.delete(draft.leader); sendDraft(); render(); });
@@ -172,7 +174,7 @@ export function mountEdicts(root) {
       const r = await command(c);
       busy = false;
       result = r.text || r.code;
-      if (r.ok) { draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); sendDraft(); }
+      if (r.ok) { draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); draft.fixed = null; draft.where = ''; sendDraft(); }
       render();
     };
     page.querySelector('#toSchemes').onclick = () => { view = view === 'schemes' ? 'draft' : 'schemes'; result = ''; render(); };
@@ -202,12 +204,22 @@ export function mountEdicts(root) {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); show(false); }
   }
 
-  async function show(on) {
+  // 地图右键「派人去」打开时带一道差遣：{ id, where, fixed: { Tiles, Ids, TargetCity } }
+  function preset(a) {
+    sel = a.id; view = 'draft'; result = ''; draftInfo = {};
+    Object.assign(draft, { target: '', review: 0, leader: '', scheme: -1, fixed: a.fixed || null, where: a.where || '' });
+    draft.promises.clear(); draft.members.clear();
+    const e = edict(sel); if (e) cls = e.cls;
+    sendDraft();
+  }
+
+  async function show(on, arg) {
+    if (on && arg && typeof arg === 'object' && arg.id) { preset(arg); if (!page.hidden) { render(); return; } }
     if (on === !page.hidden) return;
     unsub.splice(0).forEach(f => f());
     if (on) {
       await needText(KEYS);
-      unsub.push(subscribe('edicts', d => { data = d; render(); }));
+      unsub.push(subscribe('edicts', d => { data = d; const e = draft.fixed && edict(sel); if (e) cls = e.cls; render(); }));
       unsub.push(subscribe('edictDraft', d => { if (!d.key || (sel && d.key === JSON.stringify(buildCommand(edict(sel) || {})))) { draftInfo = d; render(); } }));
       addEventListener('keydown', onKey, true);
     } else removeEventListener('keydown', onKey, true);

@@ -90,6 +90,7 @@
 #include "UI/XWWebTopicsDiplo.h"
 #include "UI/XWWebTopicsDeal.h"
 #include "UI/XWWebTopicsLog.h"
+#include "UI/XWWebTopicsTile.h"
 #include "World/Captives.h"
 #include "World/Serenity.h"
 #include "World/Morale.h"
@@ -949,6 +950,15 @@ void AXWDemoPlayerController::BuildGameHud()
 			const AXWDemoGameMode* M = WeakThis.IsValid() && WeakThis->WebPage == TEXT("log") ? WeakThis->GetDemoMode() : nullptr;
 			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
 			if (W) { return XWWebLogTopic::Build(*W, M->GetNoticeLog()); }
+			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
+			Off->SetBoolField(TEXT("valid"), false);
+			return Off;
+		});
+		WebUI->SetLocalTopic(TEXT("tile"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 「看这一格」小卡（L9a-14 补，用户定 1 甲）
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() && WeakThis->LookTile != INDEX_NONE ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			if (W) { return XWWebTileTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->LookTile, WeakThis->LookAt); }
 			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
 			Off->SetBoolField(TEXT("valid"), false);
 			return Off;
@@ -4093,7 +4103,7 @@ FCityHandle AXWDemoPlayerController::FindBannerAtMouse() const
 	return FCityHandle();
 }
 
-bool AXWDemoPlayerController::OpenMapMenu(int32 Tile, const FVector2f* At)
+bool AXWDemoPlayerController::OpenMapMenu(int32 Tile, const FVector2f* At, bool bSend)
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
@@ -4105,6 +4115,15 @@ bool AXWDemoPlayerController::OpenMapMenu(int32 Tile, const FVector2f* At)
 	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
 	if (At) { MouseX = At->X * Dpi; MouseY = At->Y * Dpi; }
 	else if (!GetMousePosition(MouseX, MouseY)) { return false; }
+	if (bSend)   // 「派人去」那一层（L9a-14 补，用户定 2 甲）
+	{
+		BuildSendMenu(*World, Tile, MapLabels->MenuItems);
+		MapLabels->MenuHint = XWText::Str(TEXT("MapMenu.SendHint"));
+		MapLabels->MenuTile = Tile;
+		MapLabels->MenuAt = FVector2f(MouseX / Dpi, MouseY / Dpi);
+		MapMenuTurn = World->GetCurrentTurn();
+		return true;
+	}
 	// 亲临（神事 3）：能不能下照指令的检查（没到那一阶、冷却、这回合已经亲临过、精力不够），点不了的灰掉写原因
 	FXWCommand C;
 	C.Verb = ECommandVerb::YogPresence;
@@ -4120,7 +4139,14 @@ bool AXWDemoPlayerController::OpenMapMenu(int32 Tile, const FVector2f* At)
 	const FCommandResult Check = XWCommand::Check(*World, C);
 	Item.bEnabled = Check.bOk;
 	Item.Why = Check.bOk ? FString() : Check.Text;
-	MapLabels->MenuItems = { Item };
+	FXWMapMenuItem Look;   // 看这一格（L9a-14 补，用户定 1 甲）：网页小卡
+	Look.Id = TEXT("Look");
+	Look.Label = XWText::Str(TEXT("MapMenu.Look"));
+	FXWMapMenuItem Send;   // 派人去：同一处再开一层，列这一格合适的差遣敕令
+	Send.Id = TEXT("Send");
+	Send.Label = XWText::Str(TEXT("MapMenu.Send"));
+	Send.Note = XWText::Str(TEXT("MapMenu.SendNote"));
+	MapLabels->MenuItems = { Item, Look, Send };
 	MapLabels->MenuHint = XWText::Str(TEXT("MapMenu.PresenceHint"));
 	MapLabels->MenuTile = Tile;
 	MapLabels->MenuAt = FVector2f(MouseX / Dpi, MouseY / Dpi);
@@ -4154,15 +4180,37 @@ bool AXWDemoPlayerController::HandleMapMenuClick()
 		}
 	}
 	const int32 Tile = MapLabels->MenuTile;
+	const FVector2f At = MapLabels->MenuAt;
 	CloseMapMenu();
-	if (!Picked.IsNone()) { RunMapMenuItem(Picked, Tile); }
+	if (!Picked.IsNone()) { PickMapMenuItem(Picked, Tile, At); }
 	return true;
+}
+
+void AXWDemoPlayerController::PickMapMenuItem(FName Id, int32 Tile, FVector2f At)
+{
+	if (Id == TEXT("Send")) { OpenMapMenu(Tile, &At, true); return; }   // 派人去：同一处再开一层
+	if (Id == TEXT("Look"))   // 看这一格：网页小卡开在菜单那里
+	{
+		int32 SizeX = 0, SizeY = 0;
+		GetViewportSize(SizeX, SizeY);
+		const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, SizeX), FMath::Max(1, SizeY))));
+		LookTile = Tile;
+		LookAt = SizeX > 0 && SizeY > 0 ? FVector2f(At.X * Dpi / SizeX, At.Y * Dpi / SizeY) : FVector2f(0.5f, 0.5f);
+		if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"tile\"")); WebUI->RefreshSoon(); }
+		return;
+	}
+	RunMapMenuItem(Id, Tile);
 }
 
 void AXWDemoPlayerController::RunMapMenuItem(FName Id, int32 Tile)
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (const FString* Draft = MapMenuDispatch.Find(Id))   // 派人去的一项：开敕令页 / 探索页，那道差遣和这一格已经填好，挑人在页里（L9a-14 补）
+	{
+		if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), *Draft); }
+		return;
+	}
 	if (!World || Id != TEXT("Presence")) { return; }
 	FXWCommand C;
 	C.Verb = ECommandVerb::YogPresence;
@@ -4174,13 +4222,140 @@ void AXWDemoPlayerController::RunMapMenuItem(FName Id, int32 Tile)
 	Mode->RefreshViewForDev();
 }
 
-bool AXWDemoPlayerController::OpenMapMenuForDev(int32 Tile, bool bPick)
+void AXWDemoPlayerController::BuildSendMenu(const FXWWorld& World, int32 Tile, TArray<FXWMapMenuItem>& OutItems)
+{
+	// 这一格上有什么，对应哪道差遣敕令（规则兜底的 `SendEdictDefs`）、拟令里要带什么。能不能下最后照敕令自己的检查（敕令页挑了人才算得出）；
+	// 这里先按星点没点亮、冷却、精力把下不了的灰掉写原因
+	OutItems.Reset();
+	MapMenuDispatch.Reset();
+	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
+	const FPersonHandle King = World.GetRulerOf(Civ);
+	if (!Civ.IsSet() || !King.IsSet()) { return; }
+	const FHexGrid& Grid = World.GetGrid();
+	const FHexOffset At = Grid.ToOffset(Tile);
+	const FString TileName = XWText::Fmt(TEXT("MapMenu.TileName"), TEXT("Col"), XWText::Int(At.Col), TEXT("Row"), XWText::Int(At.Row));
+	auto TileJson = [&Grid](int32 X) { const FHexOffset O = Grid.ToOffset(X); return FString::Printf(TEXT("[%d,%d]"), O.Col, O.Row); };
+	auto JsonText = [](const FString& S) { return S.Replace(TEXT("\\"), TEXT("\\\\")).Replace(TEXT("\""), TEXT("\\\"")); };
+	// 落脚格：这一格站不了（水、神迹本身、别国的城心）时挑挨着的一格陆地
+	auto Foothold = [&World, &Grid](int32 X, TFunctionRef<bool(int32)> Bad)
+	{
+		if (!World.GetMap().GetTile(X).IsWater() && !Bad(X)) { return X; }
+		TArray<int32> Near;
+		Grid.GetNeighbors(X, Near);
+		for (int32 N : Near) { if (!World.GetMap().GetTile(N).IsWater() && !Bad(N)) { return N; } }
+		return X;
+	};
+	auto Add = [&](const TCHAR* EdictId, const FString& Fixed, const FString& What)
+	{
+		const FEdictDef* Def = XWEdicts::Find(FName(EdictId));
+		if (!Def) { return; }
+		FXWMapMenuItem Item;
+		Item.Id = FName(*(FString(TEXT("Send.")) + EdictId));
+		Item.Label = Def->DisplayName;
+		Item.Note = What;
+		FXWCommand Probe;
+		Probe.Verb = ECommandVerb::IssueEdict;
+		Probe.Id = Def->Id;
+		Probe.Issuer = King;
+		EEnergyKind Kind = EEnergyKind::Num;
+		int32 Cost = 0;
+		const int32 Cooldown = XWEdicts::GetCooldownLeft(World, Civ, *Def);
+		if (!XWEdicts::IsUnlocked(World, Civ, *Def)) { Item.Why = XWText::Str(TEXT("Web.Edict.Locked")); }
+		else if (Cooldown > 0) { Item.Why = XWText::Fmt(TEXT("Web.Edict.Cooldown"), TEXT("Turns"), XWText::Int(Cooldown)); }
+		else if (XWAuthority::GetCost(World, Probe, Kind, Cost) && Kind != EEnergyKind::Num && XWAuthority::GetLeft(World, Kind) < Cost)
+		{
+			Item.Why = XWText::Fmt(TEXT("MapMenu.SendNoEnergy"), TEXT("Kind"), FText::FromString(GetEnergyKindName(Kind)), TEXT("Amount"), XWText::Int(Cost));
+		}
+		Item.bEnabled = Item.Why.IsEmpty();
+		MapMenuDispatch.Add(Item.Id, FString::Printf(TEXT("\"edicts\",{\"id\":\"%s\",\"where\":\"%s\",\"fixed\":{%s}}"), EdictId, *JsonText(What + TEXT(" · ") + TileName), *Fixed));
+		OutItems.Add(Item);
+	};
+
+	// 探索点：神迹是「闯神迹」，带神迹 Id；别的探索点走探索页（探索敕令在那里挑队）
+	const FExploreSite* Site = XWExploration::FindSiteAt(World, Tile);
+	if (Site && XWExploration::IsKnownBy(*Site, Civ) && !Site->bDone)
+	{
+		if (Site->Kind == EExploreSiteKind::Wonder && !Site->Landmark.IsNone())
+		{
+			const int32 Foot = Foothold(Tile, [&World, Site](int32 X) { return XWExploration::IsAt(World, *Site, X); });
+			Add(TEXT("SendTrial"), FString::Printf(TEXT("\"Tiles\":[%s],\"Ids\":[\"%s\"]"), *TileJson(Foot), *Site->Landmark.ToString()), GetExploreSiteKindName(Site->Kind));
+		}
+		else
+		{
+			FXWMapMenuItem Item;
+			Item.Id = TEXT("Send.ExploreSite");
+			Item.Label = XWText::Str(TEXT("MapMenu.SendExploreSite"));
+			Item.Note = GetExploreSiteKindName(Site->Kind);
+			MapMenuDispatch.Add(Item.Id, FString::Printf(TEXT("\"explore\",%d"), Site->Id));
+			OutItems.Add(Item);
+		}
+	}
+	// 落叶之地：宝图在本国城里才派得了（探宝）
+	for (const FLeafSite& Leaf : World.Exploration.Leaves)
+	{
+		if (Leaf.Tile != Tile || !Leaf.Map.IsSet()) { continue; }
+		const FItemInstance* MapItem = World.Items.Find(Leaf.Map);
+		const FCity* Holder = MapItem && MapItem->Where.Place == EItemPlace::City ? World.GetCities().Find(MapItem->Where.City) : nullptr;
+		if (Holder && Holder->Civilization == Civ) { Add(TEXT("SendExplore"), FString::Printf(TEXT("\"Tiles\":[%s]"), *TileJson(Tile)), XWText::Str(TEXT("MapLabel.Site.Leaf"))); }
+	}
+	// 城：交战中的城出征，别的别国城传教
+	const FCityHandle CityHandle = World.GetCities().GetTileOwner(Tile);
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const bool bForeignCity = City && City->Civilization.IsSet() && City->Civilization != Civ;
+	if (bForeignCity)
+	{
+		if (XWRelations::IsAtWar(World.GetEntities(), Civ, City->Civilization))
+		{
+			Add(TEXT("SendExpedition"), FString::Printf(TEXT("\"Tiles\":[%s],\"Ids\":[\"Expedition_%d_%d\"]"), *TileJson(City->CenterTile), World.GetCurrentTurn(), City->CenterTile), City->Name);
+		}
+		else
+		{
+			const int32 Center = City->CenterTile;
+			const int32 Foot = Foothold(Center, [Center](int32 X) { return X == Center; });
+			Add(TEXT("SendPreach"), FString::Printf(TEXT("\"Tiles\":[%s],\"TargetCity\":\"%d.%d\""), *TileJson(Foot), CityHandle.Index, CityHandle.Generation), City->Name);
+		}
+	}
+	// 人：交战中的别国人站在这里出征；倒下的本国人救人
+	bool bEnemy = false, bDowned = false;
+	for (FPersonHandle H : World.GetOccupancy().GetPeopleAt(Tile))
+	{
+		const FPerson* O = World.GetEntities().FindPerson(H);
+		if (!O) { continue; }
+		if (O->Civilization == Civ && O->IsIncapacitated()) { bDowned = true; }
+		else if (O->Civilization.IsSet() && O->Civilization != Civ && O->IsStanding() && XWRelations::IsAtWar(World.GetEntities(), Civ, O->Civilization)) { bEnemy = true; }
+	}
+	if (bEnemy && !bForeignCity) { Add(TEXT("SendExpedition"), FString::Printf(TEXT("\"Tiles\":[%s],\"Ids\":[\"Expedition_%d_%d\"]"), *TileJson(Tile), World.GetCurrentTurn(), Tile), XWText::Str(TEXT("MapMenu.SendEnemy"))); }
+	if (bDowned) { Add(TEXT("SendRescue"), FString::Printf(TEXT("\"Tiles\":[%s]"), *TileJson(Tile)), XWText::Str(TEXT("MapMenu.SendDowned"))); }
+	// 空地：没有城占着的陆地建城（到了地方建不了，规则兜底会就近再挑）
+	if (!World.GetMap().GetTile(Tile).IsWater() && !CityHandle.IsSet() && !Site) { Add(TEXT("SendFoundCity"), FString::Printf(TEXT("\"Tiles\":[%s]"), *TileJson(Tile)), XWText::Str(TEXT("MapMenu.SendLand"))); }
+
+	if (OutItems.Num() == 0)
+	{
+		FXWMapMenuItem None;
+		None.Id = TEXT("Send.None");
+		None.Label = XWText::Str(TEXT("MapMenu.Send"));
+		None.bEnabled = false;
+		None.Why = XWText::Str(TEXT("MapMenu.SendNothing"));
+		OutItems.Add(None);
+	}
+}
+
+bool AXWDemoPlayerController::OpenMapMenuForDev(int32 Tile, bool bPick, FName Item)
 {
 	int32 SizeX = 0, SizeY = 0;
 	GetViewportSize(SizeX, SizeY);
 	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, SizeX), FMath::Max(1, SizeY))));
 	const FVector2f At(SizeX * 0.55f / Dpi, SizeY * 0.55f / Dpi);
-	if (!OpenMapMenu(Tile, &At)) { return false; }
+	const bool bSendItem = Item.ToString().StartsWith(TEXT("Send."));
+	if (!OpenMapMenu(Tile, &At, bSendItem)) { return false; }
+	if (!Item.IsNone())   // 点名点哪一项（L9a-14 补：Look、Send、Send.<敕令>）；点不了的照样不点
+	{
+		const FXWMapMenuItem* Found = MapLabels->MenuItems.FindByPredicate([Item](const FXWMapMenuItem& X) { return X.Id == Item; });
+		if (!Found || !Found->bEnabled) { return true; }
+		CloseMapMenu();
+		PickMapMenuItem(Item, Tile, At);
+		return true;
+	}
 	if (bPick && MapLabels->MenuItems.Num() > 0 && MapLabels->MenuItems[0].bEnabled)
 	{
 		const FName Id = MapLabels->MenuItems[0].Id;
@@ -5232,6 +5407,7 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 	}
 	else if (Name == TEXT("story.choose")) { OnStoryChoose(false, FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 剧情页（L9a-13）：-1 = 继续
+	else if (Name == TEXT("tile.close")) { LookTile = INDEX_NONE; if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 「看这一格」小卡关了（L9a-14 补）
 	else if (Name == TEXT("ending.load")) { CloseGameOver(); OpenLoadPage(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 结束画面（L9a-13）
 	else if (Name == TEXT("ending.menu")) { if (Mode) { Mode->ReturnToFrontEnd(); } }
 	else if (Name == TEXT("ending.stay")) { CloseGameOver(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 留下来看地图：回合已经不能再过

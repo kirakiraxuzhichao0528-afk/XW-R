@@ -1,0 +1,30 @@
+{
+ "valid": true,
+ "tile": 1234,
+ "atX": 0.42,
+ "atY": 0.38,
+ "title": "第 31 列 第 22 行",
+ "explored": true,
+ "terrain": "草原 · 丘陵 · 森林",
+ "yields": "食物 2 · 生产 2",
+ "resource": "鹿",
+ "water": "临淡水",
+ "improvement": "伐木场",
+ "work": "果园 · 在建 2 / 3",
+ "owner": "犹格之城 · 犹格文明",
+ "mine": true,
+ "people": [
+  {
+   "name": "斯诺里",
+   "mine": true,
+   "down": false
+  },
+  {
+   "name": "灰尾",
+   "mine": false,
+   "down": true
+  }
+ ],
+ "site": "神迹 · 难度 2 · 第 1 / 3 章",
+ "siteDone": false
+}
