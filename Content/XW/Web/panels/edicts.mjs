@@ -16,7 +16,7 @@ const SUIT_SVG = {
 const KEYS = ['Web.Nav.Edicts', 'Web.Edict.En', 'Web.Edict.Errands', 'Web.Edict.Draft', 'Web.Edict.Target', 'Web.Edict.Issue', 'Web.Edict.IssueEn',
   'Web.Edict.Force', 'Web.Edict.ForceEn', 'Web.Edict.ForceCost', 'Web.Edict.Pressure', 'Web.Edict.Promise', 'Web.Edict.Review', 'Web.Edict.Yes', 'Web.Edict.No',
   'Web.Edict.Locked', 'Web.Edict.Cooldown', 'Web.Edict.Schemes', 'Web.Edict.Fate', 'Web.Edict.Nudged', 'Web.Edict.NoErrand', 'Web.Edict.Pick', 'Web.Edict.Will',
-  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Memo.Close',
+  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Edict.Leader', 'Web.Edict.Members', 'Web.Memo.Close',
   ...CLASSES.map(c => 'Web.Edict.Class.' + c), ...['Instant', 'Errand', 'Play'].map(s => 'Web.Edict.Settle.' + s),
   ...['Wands', 'Cups', 'Swords', 'Pentacles'].map(s => 'Web.Tarot.' + s),
   ...['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'].map(r => 'Web.Tarot.Rank.' + r)];
@@ -35,7 +35,7 @@ export function mountEdicts(root) {
 
   let data = { list: [], energy: [], people: [], cities: [], civs: [], schemes: { list: [] }, errands: [] };
   let draftInfo = {}, cls = 'Foreign', sel = null, unsub = [], result = '', busy = false;
-  const draft = { target: '', review: 0, promises: new Set() };
+  const draft = { target: '', review: 0, promises: new Set(), leader: '', members: new Set() };
 
   const edict = id => data.list.find(e => e.id === id);
   const lockWhy = e => !e.unlocked ? t('Web.Edict.Locked') : e.cooldown > 0 ? t('Web.Edict.Cooldown', { Turns: e.cooldown }) : '';
@@ -57,6 +57,7 @@ export function mountEdicts(root) {
     if (draft.target) { const [kind, h] = draft.target.split('|'); c[kind] = h; }
     if (draft.review) c.Review = draft.review;
     if (draft.promises.size) c.Promises = [...draft.promises];
+    if (e.settle === 'Errand' && draft.leader) { c.Actor = draft.leader; if (draft.members.size) c.People = [...draft.members]; }   // 派人去办：承办人与队员
     return c;
   }
 
@@ -64,6 +65,14 @@ export function mountEdicts(root) {
   function sendDraft() {
     const e = sel && edict(sel);
     action('param', 'edictDraft|' + (e ? JSON.stringify(buildCommand(e)) : ''));
+  }
+
+  // 派人去办的敕令：挑承办人（一个）与队员（几个）；在办别的差事的、主角不能挑
+  function teamHtml() {
+    const list = (data.people || []).filter(x => !x.hero).sort((a, b) => a.busy - b.busy);
+    const chip = (x, role) => `<button data-${role}="${x.h}" aria-pressed="${role === 'leader' ? draft.leader === x.h : draft.members.has(x.h)}" ${x.busy || (role === 'member' && draft.leader === x.h) ? 'disabled' : ''}>${esc(x.name)}</button>`;
+    return `<div class="sec"><b>${esc(t('Web.Edict.Leader'))}</b><span class="dots"></span></div><div class="tg">${list.map(x => chip(x, 'leader')).join('')}</div>
+      <div class="sec"><b>${esc(t('Web.Edict.Members'))}</b><span class="dots"></span></div><div class="tg">${list.map(x => chip(x, 'member')).join('')}</div>`;
   }
 
   function render() {
@@ -98,6 +107,7 @@ export function mountEdicts(root) {
         <div class="dh">${arc(e)}<div><span class="en">${esc(t('Web.Edict.Class.' + e.cls))} · ${esc(t('Web.Tarot.' + e.suit))} ${e.rank ? esc(t('Web.Tarot.Rank.' + e.rank)) : ''}</span><h2>${esc(e.name)}</h2></div></div>
         ${opts.length ? `<div class="sec"><b>${esc(t('Web.Edict.Target'))}</b><span class="dots"></span></div><div class="tg">${opts.map(o => `<button aria-pressed="${draft.target === o.kind + '|' + o.h}" data-t="${o.kind}|${o.h}">${esc(o.name)}</button>`).join('')}</div>`
           : e.target !== 'None' ? `<p class="none">${esc(t('Web.Edict.NoTarget'))}</p>` : ''}
+        ${e.settle === 'Errand' ? teamHtml() : ''}
         ${rv ? `<div class="sec"><b>${esc(t('Web.Edict.Review'))}</b><span class="dots"></span><span class="num ${rv.passed ? 'ok' : 'bad'}">${esc(t('Web.Edict.Yes'))} ${rv.yes} · ${esc(t('Web.Edict.No'))} ${rv.no}</span></div>
           <div class="tally"><i style="width:${n ? rv.yes / n * 100 : 0}%;background:#2d6b5e"></i><i style="width:${n ? rv.no / n * 100 : 0}%;background:var(--blood)"></i></div>
           <div class="votes">${votes}</div>
@@ -121,9 +131,11 @@ export function mountEdicts(root) {
 
     page.querySelector('.back').onclick = () => show(false);
     page.querySelectorAll('.crow').forEach(b => b.onclick = () => { cls = b.dataset.cls; render(); });
-    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { sel = b.dataset.id; draft.target = ''; draft.review = 0; draft.promises.clear(); result = ''; draftInfo = {}; sendDraft(); render(); });
+    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { sel = b.dataset.id; draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); result = ''; draftInfo = {}; sendDraft(); render(); });
     page.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { draft.target = b.dataset.t; sendDraft(); render(); });
     page.querySelectorAll('[data-promise]').forEach(b => b.onclick = () => { const h = b.dataset.promise; draft.promises.has(h) ? draft.promises.delete(h) : draft.promises.add(h); sendDraft(); render(); });
+    page.querySelectorAll('[data-leader]').forEach(b => b.onclick = () => { draft.leader = b.dataset.leader; draft.members.delete(draft.leader); sendDraft(); render(); });
+    page.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { const h = b.dataset.member; draft.members.has(h) ? draft.members.delete(h) : draft.members.add(h); sendDraft(); render(); });
     page.querySelectorAll('[data-review]').forEach(b => b.onclick = () => { draft.review = draft.review === 1 ? 0 : 1; sendDraft(); render(); });
     page.querySelectorAll('[data-fate]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'YogFate', Slot: +b.dataset.fate }); result = r.text || r.code; render(); });
     const issue = async force => {
@@ -135,7 +147,7 @@ export function mountEdicts(root) {
       const r = await command(c);
       busy = false;
       result = r.text || r.code;
-      if (r.ok) { draft.target = ''; draft.review = 0; draft.promises.clear(); sendDraft(); }
+      if (r.ok) { draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); sendDraft(); }
       render();
     };
     const di = page.querySelector('#doIssue'); if (di) di.onclick = () => issue(false);
@@ -234,6 +246,7 @@ const CSS = `
 .edict-page .tg button::before { content: ""; width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid currentColor; }
 .edict-page .tg button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: rgba(233,185,73,.1); }
 .edict-page .tg button[aria-pressed="true"]::before { background: var(--gold); }
+.edict-page .tg button:disabled { opacity: .4; cursor: not-allowed; }
 .edict-page .tg .ico { font-size: 14px; color: var(--gold); }
 .edict-page .tally { display: flex; height: 6px; background: var(--bone-faint); }
 .edict-page .tally i { display: block; height: 6px; }

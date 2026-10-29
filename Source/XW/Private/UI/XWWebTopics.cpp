@@ -167,6 +167,8 @@ namespace
 			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 			E->SetStringField(TEXT("h"), WebHandle(H.Index, H.Generation));
 			E->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, H));
+			E->SetBoolField(TEXT("busy"), XWErrands::IsBusy(World, H));   // 差事的承办人与队员挑不了在办别的差事的、主角
+			E->SetBoolField(TEXT("hero"), P.bProtagonist);
 			People.Add(MakeShared<FJsonValueObject>(E));
 		});
 		TArray<FCityHandle> Own;

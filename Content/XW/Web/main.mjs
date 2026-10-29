@@ -3,16 +3,20 @@ import { ready, onDev, log } from './xw.mjs';
 import { mountMainHud } from './panels/main-hud.mjs';
 import { mountMemorials } from './panels/memorials.mjs';
 import { mountEdicts } from './panels/edicts.mjs';
+import { mountOracle } from './panels/oracle.mjs';
 
 const root = document.getElementById('ui');
 const memorials = mountMemorials(root);   // L9a-3：奏章全屏页（游戏里所有打开奏章的入口都转到这里）
 onDev('memo', on => memorials.show(on));  // 开发命令 XW.Web demo memo [off]
 const edicts = mountEdicts(root);         // L9a-4：敕令全屏页
 onDev('edicts', on => edicts.show(on));
+const oracle = mountOracle(root);         // L9a-5：神谕全屏页（三选一是闪卡）
+onDev('oracle', on => oracle.show(on));
 
 ready.then(mode => {
   log('web ui ready: ' + mode);
   mountMainHud(root);   // L9a-2：右侧朝政入口、世界动向、结束回合缎带、心声圆钮
   if (mode === 'preview' && location.hash === '#memo') memorials.show(true);   // 浏览器预览：index.html#memo
   if (mode === 'preview' && location.hash === '#edicts') edicts.show(true);
+  if (mode === 'preview' && location.hash === '#oracle') oracle.show(true);
 });

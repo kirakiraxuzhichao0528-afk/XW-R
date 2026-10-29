@@ -83,3 +83,46 @@ Web.Tarot.Rank.Page,ペイジ
 Web.Tarot.Rank.Knight,ナイト
 Web.Tarot.Rank.Queen,クイーン
 Web.Tarot.Rank.King,キング
+Web.Oracle.En,ORACLE · ESC TO RETURN
+Web.Oracle.MustChoose,本筋は必ず選ぶ · 残り {Turns} ターン
+Web.Oracle.SideChoose,脇筋 · どれも受けなくてよい · 残り {Turns} ターン
+Web.Oracle.Skip,どれも受けない
+Web.Oracle.Chosen,「{Name}」を拝受した
+Web.Oracle.None,選ぶ神託はない · 次の本筋は第 {Turn} ターンごろ
+Web.Oracle.Main,本筋
+Web.Oracle.Side,脇筋
+Web.Oracle.MainEn,MAIN
+Web.Oracle.SideEn,SIDE
+Web.Oracle.Tier,段階
+Web.Oracle.Due,期限
+Web.Oracle.Goal,目標
+Web.Oracle.Suits,認めるスート
+Web.Oracle.TierN,{Tier} 段
+Web.Oracle.DueTurns,残り {Turns} ターン
+Web.Oracle.Progress,進捗 {Pct}%
+Web.Oracle.Pips,スート {Pips} / {Need} 点
+Web.Oracle.Pursue,神託を果たす（人を派遣）
+Web.Oracle.Leader,隊長
+Web.Oracle.Members,隊員
+Web.Oracle.Send,派遣する
+Web.Oracle.Busy,別の任務中
+Web.Oracle.NoErrand,まだ誰も派遣していない
+Web.Oracle.Squad,{Leader} 隊 {Count} 人 · 露見 {Exposed} 回
+Web.Oracle.Drag,引き延ばす
+Web.Oracle.Lie,完了と偽る
+Web.Oracle.Dragging,引き延ばし中（期限延長済み）
+Web.Oracle.Lied,偽った
+Web.Oracle.DeceitNote,引き延ばし：期限が半分延びる；偽り：その場で普通の評価で清算、数ターンはヨグに見られ、露見すれば報酬没収・神の不満が大きく増す
+Web.Oracle.LieMark,「{Name}」を偽った · ヨグは第 {Turn} ターンまで見ている
+Web.Oracle.Offer,捧げる
+Web.Oracle.OfferEn,OFFER
+Web.Oracle.OfferNone,今捧げられるものはない（街の人は街のパネルで捧げる）
+Web.Oracle.OfferNote,自国の人は街のパネルで捧げる；不本意な者は嘆願の奏章を出す
+Web.Oracle.Laugh,そ れ が 笑 う
+Web.Oracle.Chaos,THE CRAWLING CHAOS
+Web.Oracle.Dual,二柱 · {God}
+Web.Oracle.Cancel,やめる
+Web.Oracle.NoTeam,派遣できる者がいない
+Web.Oracle.Voice,心の声
+Web.Edict.Leader,責任者
+Web.Edict.Members,隊員

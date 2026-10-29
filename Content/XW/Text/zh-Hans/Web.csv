@@ -83,3 +83,46 @@ Web.Tarot.Rank.Page,侍从
 Web.Tarot.Rank.Knight,骑士
 Web.Tarot.Rank.Queen,王后
 Web.Tarot.Rank.King,国王
+Web.Oracle.En,ORACLE · ESC TO RETURN
+Web.Oracle.MustChoose,主线必须挑 · 还剩 {Turns} 回合
+Web.Oracle.SideChoose,支线 · 可以都不接 · 还剩 {Turns} 回合
+Web.Oracle.Skip,都不接
+Web.Oracle.Chosen,已领受「{Name}」
+Web.Oracle.None,现在没有摆着待挑的神谕 · 下一条主线约在第 {Turn} 回合
+Web.Oracle.Main,主线
+Web.Oracle.Side,支线
+Web.Oracle.MainEn,MAIN
+Web.Oracle.SideEn,SIDE
+Web.Oracle.Tier,档位
+Web.Oracle.Due,期限
+Web.Oracle.Goal,要做到
+Web.Oracle.Suits,认的花色
+Web.Oracle.TierN,{Tier} 档
+Web.Oracle.DueTurns,还剩 {Turns} 回合
+Web.Oracle.Progress,进度 {Pct}%
+Web.Oracle.Pips,花色 {Pips} / {Need} 点
+Web.Oracle.Pursue,办神谕（派人）
+Web.Oracle.Leader,队长
+Web.Oracle.Members,队员
+Web.Oracle.Send,派去办
+Web.Oracle.Busy,在办别的差事
+Web.Oracle.NoErrand,还没派人
+Web.Oracle.Squad,{Leader} 小队 {Count} 人 · 败露 {Exposed} 次
+Web.Oracle.Drag,拖着
+Web.Oracle.Lie,谎报完成
+Web.Oracle.Dragging,正拖着（期限已延长）
+Web.Oracle.Lied,已谎报
+Web.Oracle.DeceitNote,拖着：期限延长一半；谎报：当场按普通结算，之后几回合犹格在看，败露了收回奖励、神的不满大涨
+Web.Oracle.LieMark,谎报了「{Name}」· 犹格看到第 {Turn} 回合
+Web.Oracle.Offer,献上
+Web.Oracle.OfferEn,OFFER
+Web.Oracle.OfferNone,现在没有能献的（城里的人在城的面板里献）
+Web.Oracle.OfferNote,献本国的人在城的面板；不甘心的人会递求情奏章
+Web.Oracle.Laugh,它 在 笑
+Web.Oracle.Chaos,THE CRAWLING CHAOS
+Web.Oracle.Dual,双神 · {God}
+Web.Oracle.Cancel,取消
+Web.Oracle.NoTeam,本国没有能派的人
+Web.Oracle.Voice,心声
+Web.Edict.Leader,承办人
+Web.Edict.Members,队员

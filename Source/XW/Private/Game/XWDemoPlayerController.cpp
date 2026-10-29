@@ -3012,6 +3012,7 @@ FString AXWDemoPlayerController::DescribeLensForDev()
 void AXWDemoPlayerController::OpenOraclePanel()
 {
 	if (!GEngine || !GEngine->GameViewport) { return; }
+	if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"oracle\"")); return; }   // 神谕全屏页（网页，L9a-5）；网页层关着才用旧面板
 	RefreshOraclePanel(true);
 	if (!OracleData.bValid) { return; }
 	if (!bOracleOpen)
