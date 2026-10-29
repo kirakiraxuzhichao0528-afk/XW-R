@@ -116,8 +116,60 @@ namespace
 	}
 }
 
+namespace
+{
+	FString QuestionField(int32 Index) { return FString::Printf(TEXT("q%d"), Index + 1); }
+
+	TSharedRef<FJsonObject> SchemaOf(const TCHAR* Type)
+	{
+		const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("type"), Type);
+		return O;
+	}
+
+	/** 对象的格式：字段全列出、不许多写（本地的格式约束要它） */
+	TSharedRef<FJsonObject> ObjectSchema(const TSharedRef<FJsonObject>& Props, const TArray<TSharedPtr<FJsonValue>>& Required)
+	{
+		const TSharedRef<FJsonObject> Root = SchemaOf(TEXT("object"));
+		Root->SetObjectField(TEXT("properties"), Props);
+		Root->SetArrayField(TEXT("required"), Required);
+		Root->SetBoolField(TEXT("additionalProperties"), false);
+		return Root;
+	}
+
+	/** 字段名比对用：小写、只留字母数字，纯数字前面补 q（`Q1`、`q_1`、`1` 都是 `q1`） */
+	FString FieldId(const FString& Key)
+	{
+		FString Out;
+		for (TCHAR C : Key.ToLower()) { if (FChar::IsAlnum(C)) { Out.AppendChar(C); } }
+		return Out.IsNumeric() ? TEXT("q") + Out : Out;
+	}
+
+	void FixError(TArray<FString>& Out, const TCHAR* Key, const FString& Field, const FString& A = FString(), const FString& B = FString(), const FString& C = FString())
+	{
+		Out.Add(XWText::StrF(Key, FFormatNamedArguments{ { TEXT("Field"), FText::FromString(Field) }, { TEXT("A"), FText::FromString(A) }, { TEXT("B"), FText::FromString(B) }, { TEXT("C"), FText::FromString(C) } }));
+	}
+}
+
 namespace XWModelDesk
 {
+
+namespace
+{
+	/** 读成 JSON 再照格式规整；不是一个 JSON 对象返回空 */
+	TSharedPtr<FJsonObject> ConformJson(const FJsonObject& Schema, const FString& Json, TArray<FString>& OutErrors)
+	{
+		TSharedPtr<FJsonObject> Root;
+		if (Json.IsEmpty() || !FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Root) || !Root.IsValid())
+		{
+			OutErrors.Add(XWText::Str(TEXT("Prompt.Fix.NotJson")));
+			return nullptr;
+		}
+		TSharedPtr<FJsonValue> V = MakeShared<FJsonValueObject>(Root);
+		Conform(Schema, V, FString(), OutErrors);
+		return V->AsObject();
+	}
+}
 
 bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out)
 {
@@ -162,14 +214,6 @@ bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out
 	return true;
 }
 
-int32 ParseTier(const FString& ArgumentsJson)
-{
-	TSharedPtr<FJsonObject> Root;
-	int32 Tier = -1;
-	if (FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ArgumentsJson), Root) && Root.IsValid()) { Root->TryGetNumberField(TEXT("tier"), Tier); }
-	return Tier;
-}
-
 void SetQueryVector(FName RoleKey, const TArray<float>& Vector) { DeskQueries().Add(RoleKey, Vector); }
 
 void GetMissingQueries(TArray<FName>& OutKeys, TArray<FString>& OutTexts)
@@ -190,27 +234,36 @@ FString AnswerLanguageLine()
 
 const TCHAR* GetWriteToolName() { return TEXT("write"); }
 
-TSharedRef<FJsonObject> GetWriteToolParameters()
+TSharedRef<FJsonObject> GetWriteToolParameters(int32 Low, int32 High)
 {
-	auto Str = [](const FString& Type) { TSharedRef<FJsonObject> O = MakeShared<FJsonObject>(); O->SetStringField(TEXT("type"), Type); return O; };
 	const TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
-	Props->SetObjectField(TEXT("said"), Str(TEXT("string")));
-	Props->SetObjectField(TEXT("inner"), Str(TEXT("string")));
-	Props->SetObjectField(TEXT("tier"), Str(TEXT("integer")));   // 对话用（L8b-5），奏章不填
-	const TSharedRef<FJsonObject> Root = Str(TEXT("object"));
-	Root->SetObjectField(TEXT("properties"), Props);
-	Root->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("said")), MakeShared<FJsonValueString>(TEXT("inner")) });
-	return Root;
+	TArray<TSharedPtr<FJsonValue>> Required;
+	for (const TCHAR* Name : { TEXT("said"), TEXT("inner") })
+	{
+		const TSharedRef<FJsonObject> S = SchemaOf(TEXT("string"));
+		S->SetNumberField(TEXT("minLength"), 1);
+		Props->SetObjectField(Name, S);
+		Required.Add(MakeShared<FJsonValueString>(Name));
+	}
+	if (Low >= 0)   // 对话用（L8b-5），奏章不填
+	{
+		const TSharedRef<FJsonObject> Tier = SchemaOf(TEXT("integer"));
+		Tier->SetNumberField(TEXT("minimum"), Low);
+		Tier->SetNumberField(TEXT("maximum"), FMath::Max(Low, High));
+		Props->SetObjectField(TEXT("tier"), Tier);
+		Required.Add(MakeShared<FJsonValueString>(TEXT("tier")));
+	}
+	return ObjectSchema(Props, Required);
 }
 
-bool ParseWrite(const FString& ArgumentsJson, FString& OutSaid, FString& OutInner)
+bool ParseWrite(const FString& ArgumentsJson, const TSharedRef<FJsonObject>& Schema, FString& OutSaid, FString& OutInner, int32& OutTier, TArray<FString>& OutErrors)
 {
-	TSharedPtr<FJsonObject> Root;
-	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ArgumentsJson), Root) || !Root.IsValid()) { return false; }
+	OutTier = -1;
+	const TSharedPtr<FJsonObject> Root = ConformJson(*Schema, ArgumentsJson, OutErrors);
+	if (!Root.IsValid()) { return false; }
 	Root->TryGetStringField(TEXT("said"), OutSaid);
 	Root->TryGetStringField(TEXT("inner"), OutInner);
-	OutSaid.TrimStartAndEndInline();
-	OutInner.TrimStartAndEndInline();
+	Root->TryGetNumberField(TEXT("tier"), OutTier);   // 越界的已被规整层去掉
 	return !OutSaid.IsEmpty() && !OutInner.IsEmpty();
 }
 
@@ -368,53 +421,159 @@ const TCHAR* GetToolName() { return TEXT("pick"); }
 
 FString GetToolDescription() { return XWText::Str(TEXT("Prompt.Desk.Tool")); }
 
-TSharedRef<FJsonObject> GetToolParameters()
+TSharedRef<FJsonObject> GetToolParameters(const FDeskAsk& Ask)
 {
-	// {"thought": string, "picks": [{"q": int, "choices": [int]}]}
-	auto Str = [](const FString& Type) { TSharedRef<FJsonObject> O = MakeShared<FJsonObject>(); O->SetStringField(TEXT("type"), Type); return O; };
-	const TSharedRef<FJsonObject> Choices = Str(TEXT("array"));
-	Choices->SetObjectField(TEXT("items"), Str(TEXT("integer")));
-	const TSharedRef<FJsonObject> ItemProps = MakeShared<FJsonObject>();
-	ItemProps->SetObjectField(TEXT("q"), Str(TEXT("integer")));
-	ItemProps->SetObjectField(TEXT("choices"), Choices);
-	const TSharedRef<FJsonObject> Item = Str(TEXT("object"));
-	Item->SetObjectField(TEXT("properties"), ItemProps);
-	Item->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("q")), MakeShared<FJsonValueString>(TEXT("choices")) });
-	const TSharedRef<FJsonObject> Picks = Str(TEXT("array"));
-	Picks->SetObjectField(TEXT("items"), Item);
+	// {"thought": string, "q1": [1 ~ K1 的编号], "q2": [...]}：每题一个字段，题号不用模型写（L8b 手工测：模型把一题的几个选项当成几题）
 	const TSharedRef<FJsonObject> Props = MakeShared<FJsonObject>();
-	Props->SetObjectField(TEXT("thought"), Str(TEXT("string")));
-	Props->SetObjectField(TEXT("picks"), Picks);
-	const TSharedRef<FJsonObject> Root = Str(TEXT("object"));
-	Root->SetObjectField(TEXT("properties"), Props);
-	Root->SetArrayField(TEXT("required"), { MakeShared<FJsonValueString>(TEXT("picks")) });
-	return Root;
+	TArray<TSharedPtr<FJsonValue>> Required;
+	const TSharedRef<FJsonObject> Thought = SchemaOf(TEXT("string"));
+	Thought->SetStringField(TEXT("description"), XWText::Str(TEXT("Prompt.Desk.ToolThought")));
+	Props->SetObjectField(TEXT("thought"), Thought);
+	Required.Add(MakeShared<FJsonValueString>(TEXT("thought")));
+	for (int32 I = 0; I < Ask.Questions.Num(); ++I)
+	{
+		const FDeskQuestion& Q = Ask.Questions[I];
+		const TSharedRef<FJsonObject> Item = SchemaOf(TEXT("integer"));
+		Item->SetNumberField(TEXT("minimum"), 1);
+		Item->SetNumberField(TEXT("maximum"), FMath::Max(1, Q.Keys.Num()));
+		const TSharedRef<FJsonObject> List = SchemaOf(TEXT("array"));
+		List->SetStringField(TEXT("description"), XWText::StrF(TEXT("Prompt.Desk.ToolQ"), FFormatNamedArguments{ { TEXT("Q"), XWText::Int(I + 1) }, { TEXT("Max"), XWText::Int(Q.Keys.Num()) } }));
+		List->SetObjectField(TEXT("items"), Item);
+		List->SetNumberField(TEXT("minItems"), 1);
+		if (Q.MaxPicks > 0) { List->SetNumberField(TEXT("maxItems"), Q.MaxPicks); }
+		Props->SetObjectField(QuestionField(I), List);
+		Required.Add(MakeShared<FJsonValueString>(QuestionField(I)));
+	}
+	return ObjectSchema(Props, Required);
 }
 
-bool Parse(const FDeskAsk& Ask, const FString& ArgumentsJson, FDeskAnswer& Out)
+bool Conform(const FJsonObject& Schema, TSharedPtr<FJsonValue>& Value, const FString& Field, TArray<FString>& OutErrors)
+{
+	const int32 Before = OutErrors.Num();
+	FString Type;
+	Schema.TryGetStringField(TEXT("type"), Type);
+	const FString Name = Field.IsEmpty() ? FString(TEXT("-")) : Field;
+	if (Type != TEXT("array") && Value.IsValid() && Value->Type == EJson::Array && Value->AsArray().Num() == 1) { Value = Value->AsArray()[0]; }   // 只有一项的列表当那个值
+	if (Type == TEXT("object"))
+	{
+		const TSharedPtr<FJsonObject>* In = nullptr;
+		if (!Value.IsValid() || !Value->TryGetObject(In)) { FixError(OutErrors, TEXT("Prompt.Fix.Type"), Name, Type); return false; }
+		const TSharedPtr<FJsonObject>* Props = nullptr;
+		const TArray<TSharedPtr<FJsonValue>>* Required = nullptr;
+		Schema.TryGetObjectField(TEXT("properties"), Props);
+		Schema.TryGetArrayField(TEXT("required"), Required);
+		auto HasAny = [Props](const FJsonObject& O)
+		{
+			for (const TPair<FString, TSharedPtr<FJsonValue>>& Given : O.Values)
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& P : Props ? (*Props)->Values : TMap<FString, TSharedPtr<FJsonValue>>()) { if (FieldId(Given.Key) == FieldId(P.Key)) { return true; } }
+			}
+			return false;
+		};
+		const TSharedPtr<FJsonObject>* Inner = nullptr;
+		for (int32 Depth = 0; Depth < 2 && !HasAny(**In) && (*In)->Values.Num() == 1; ++Depth)   // 整份回答包在一个字段里（{"pick": {...}}、{"arguments": {...}}）：往里读
+		{
+			if (!(*In)->Values.CreateConstIterator().Value()->TryGetObject(Inner)) { break; }
+			In = Inner;
+		}
+		const TSharedRef<FJsonObject> Out = MakeShared<FJsonObject>();   // 只留格式里有的字段
+		for (const TPair<FString, TSharedPtr<FJsonValue>>& P : Props ? (*Props)->Values : TMap<FString, TSharedPtr<FJsonValue>>())
+		{
+			TSharedPtr<FJsonValue> V = (*In)->TryGetField(P.Key);
+			if (!V.IsValid())
+			{
+				for (const TPair<FString, TSharedPtr<FJsonValue>>& Given : (*In)->Values)
+				{
+					if (FieldId(Given.Key) == FieldId(P.Key)) { V = Given.Value; break; }
+				}
+			}
+			const TSharedPtr<FJsonObject> Sub = P.Value.IsValid() ? P.Value->AsObject() : nullptr;
+			if (!V.IsValid() || V->IsNull() || !Sub.IsValid()) { continue; }
+			Conform(*Sub, V, P.Key, OutErrors);
+			Out->SetField(P.Key, V);
+		}
+		for (const TSharedPtr<FJsonValue>& R : Required ? *Required : TArray<TSharedPtr<FJsonValue>>())
+		{
+			if (!Out->HasField(R->AsString())) { FixError(OutErrors, TEXT("Prompt.Fix.Missing"), R->AsString()); }
+		}
+		Value = MakeShared<FJsonValueObject>(Out);
+	}
+	else if (Type == TEXT("array"))
+	{
+		TArray<TSharedPtr<FJsonValue>> Items;
+		if (Value.IsValid() && Value->Type == EJson::Array) { Items = Value->AsArray(); }
+		else if (Value.IsValid() && !Value->IsNull()) { Items.Add(Value); }   // 一个值当一项的列表
+		const TSharedPtr<FJsonObject>* ItemSchema = nullptr;
+		Schema.TryGetObjectField(TEXT("items"), ItemSchema);
+		TArray<TSharedPtr<FJsonValue>> Kept;
+		for (TSharedPtr<FJsonValue>& Item : Items)
+		{
+			if (!ItemSchema || Conform(**ItemSchema, Item, Name, OutErrors)) { Kept.Add(Item); }   // 不合格的项丢掉
+		}
+		int32 Min = 0, Max = INT32_MAX;
+		Schema.TryGetNumberField(TEXT("minItems"), Min);
+		Schema.TryGetNumberField(TEXT("maxItems"), Max);
+		if (Kept.Num() < Min || Kept.Num() > Max)
+		{
+			FixError(OutErrors, TEXT("Prompt.Fix.Count"), Name, FString::FromInt(Min), Max == INT32_MAX ? FString(TEXT("-")) : FString::FromInt(Max));
+			if (Kept.Num() > Max) { Kept.SetNum(Max); }
+		}
+		Value = MakeShared<FJsonValueArray>(Kept);
+	}
+	else if (Type == TEXT("integer") || Type == TEXT("number"))
+	{
+		double N = 0.0;
+		FString S;
+		if (Value.IsValid() && Value->Type == EJson::Number) { N = Value->AsNumber(); }
+		else if (Value.IsValid() && Value->TryGetString(S) && S.TrimStartAndEnd().IsNumeric()) { N = FCString::Atod(*S.TrimStartAndEnd()); }   // 数字写成字符串
+		else { FixError(OutErrors, TEXT("Prompt.Fix.Type"), Name, Type); return false; }
+		if (Type == TEXT("integer")) { N = FMath::RoundToDouble(N); }
+		double Min = -DBL_MAX, Max = DBL_MAX;
+		Schema.TryGetNumberField(TEXT("minimum"), Min);
+		Schema.TryGetNumberField(TEXT("maximum"), Max);
+		if (N < Min || N > Max)
+		{
+			FixError(OutErrors, TEXT("Prompt.Fix.Range"), Name, FString::SanitizeFloat(N, 0), FString::SanitizeFloat(Min, 0), FString::SanitizeFloat(Max, 0));
+			return false;
+		}
+		Value = MakeShared<FJsonValueNumber>(N);
+	}
+	else if (Type == TEXT("string"))
+	{
+		FString S;
+		if (!Value.IsValid() || !Value->TryGetString(S)) { FixError(OutErrors, TEXT("Prompt.Fix.Type"), Name, Type); return false; }   // 数字、真假也能当字符串读
+		S.TrimStartAndEndInline();
+		int32 MinLength = 0;
+		Schema.TryGetNumberField(TEXT("minLength"), MinLength);
+		if (S.Len() < MinLength) { FixError(OutErrors, TEXT("Prompt.Fix.Empty"), Name); }
+		Value = MakeShared<FJsonValueString>(S);
+	}
+	return OutErrors.Num() == Before;
+}
+
+FString GetFixMessage(const TArray<FString>& Errors)
+{
+	return XWText::StrF(TEXT("Prompt.Fix.Message"), FFormatNamedArguments{ { TEXT("Errors"), FText::FromString(FString::Join(Errors, *XWText::Str(TEXT("Prompt.Fix.Sep")))) } });
+}
+
+bool Parse(const FDeskAsk& Ask, const FString& ArgumentsJson, FDeskAnswer& Out, TArray<FString>& OutErrors)
 {
 	Out = FDeskAnswer();
-	TSharedPtr<FJsonObject> Root;
-	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(ArgumentsJson), Root) || !Root.IsValid()) { return false; }
+	const TSharedPtr<FJsonObject> Root = ConformJson(*GetToolParameters(Ask), ArgumentsJson, OutErrors);
+	if (!Root.IsValid()) { return false; }
 	Root->TryGetStringField(TEXT("thought"), Out.Thought);
-	const TArray<TSharedPtr<FJsonValue>>* Picks = nullptr;
-	if (!Root->TryGetArrayField(TEXT("picks"), Picks)) { return false; }
-	for (const TSharedPtr<FJsonValue>& V : *Picks)
+	for (int32 I = 0; I < Ask.Questions.Num(); ++I)
 	{
-		const TSharedPtr<FJsonObject> O = V->AsObject();
-		int32 Q = 0;
+		const FDeskQuestion& Question = Ask.Questions[I];
 		const TArray<TSharedPtr<FJsonValue>>* Choices = nullptr;
-		if (!O.IsValid() || !O->TryGetNumberField(TEXT("q"), Q) || !Ask.Questions.IsValidIndex(Q - 1) || !O->TryGetArrayField(TEXT("choices"), Choices)) { continue; }
-		const FDeskQuestion& Question = Ask.Questions[Q - 1];
-		TArray<FString>& List = Out.Picks.FindOrAdd(XWRules::ModelPickKey(Ask.Actors[Q - 1], Question.Decision));
-		for (const TSharedPtr<FJsonValue>& C : *Choices)
+		if (!Root->TryGetArrayField(QuestionField(I), Choices)) { continue; }
+		TArray<FString> List;
+		for (const TSharedPtr<FJsonValue>& C : *Choices)   // 规整层已去掉越界的、截到上限
 		{
 			const int32 N = (int32)C->AsNumber();
-			if (!Question.Keys.IsValidIndex(N - 1) || List.Contains(Question.Keys[N - 1])) { continue; }
-			if (Question.MaxPicks > 0 && List.Num() >= Question.MaxPicks) { break; }
-			List.Add(Question.Keys[N - 1]);
+			if (Question.Keys.IsValidIndex(N - 1)) { List.AddUnique(Question.Keys[N - 1]); }
 		}
-		if (List.Num() == 0) { Out.Picks.Remove(XWRules::ModelPickKey(Ask.Actors[Q - 1], Question.Decision)); }
+		if (List.Num() > 0) { Out.Picks.Add(XWRules::ModelPickKey(Ask.Actors[I], Question.Decision), MoveTemp(List)); }
 	}
 	return Out.Picks.Num() > 0;
 }

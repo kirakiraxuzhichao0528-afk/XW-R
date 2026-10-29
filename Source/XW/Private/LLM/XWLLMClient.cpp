@@ -63,6 +63,7 @@ namespace
 			else if (Key == TEXT("LocalMaxConcurrent")) { XWData::ParseInt(T, Row, ValueCol, Out.LocalMaxConcurrent, OutErrors); }
 			else if (Key == TEXT("LocalTimeoutSeconds")) { XWData::ParseFloat(T, Row, ValueCol, Out.LocalTimeoutSeconds, OutErrors); }
 			else if (Key == TEXT("EmbedModel")) { Out.EmbedModel = Value; }
+			else if (Key == TEXT("LocalUserSuffix")) { Out.LocalUserSuffix = Value; }
 			else if (Key == TEXT("OverflowQueue")) { XWData::ParseInt(T, Row, ValueCol, Out.OverflowQueue, OutErrors); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown setting: ") + Key); }
 		}
@@ -199,11 +200,52 @@ namespace
 		Request->SetVerb(TEXT("POST"));
 		Request->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
 		if (!Key.IsEmpty()) { Request->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + Key); }
-		Request->SetContentAsString(ToJsonString(Pending.Body.ToSharedRef()));
-		Request->SetTimeout(B == EXWModelBackend::Local ? Config.LocalTimeoutSeconds : Config.TimeoutSeconds);
+		TSharedRef<FJsonObject> SendBody = Pending.Body.ToSharedRef();
+		if (B == EXWModelBackend::Local && Pending.Path == TEXT("/chat/completions") && !Config.LocalUserSuffix.IsEmpty())   // 本地模型：最后一条用户消息末尾加一句（qwen3 的 /no_think 关掉长思考）
+		{
+			TArray<TSharedPtr<FJsonValue>> Messages = Pending.Body->GetArrayField(TEXT("messages"));
+			for (int32 I = Messages.Num() - 1; I >= 0; --I)
+			{
+				const TSharedPtr<FJsonObject> M = Messages[I].IsValid() ? Messages[I]->AsObject() : nullptr;
+				if (!M.IsValid() || M->GetStringField(TEXT("role")) != TEXT("user")) { continue; }
+				const TSharedRef<FJsonObject> Copy = MakeShared<FJsonObject>(*M);
+				Copy->SetStringField(TEXT("content"), M->GetStringField(TEXT("content")) + TEXT("\n") + Config.LocalUserSuffix);
+				Messages[I] = MakeShared<FJsonValueObject>(Copy);
+				break;
+			}
+			SendBody = MakeShared<FJsonObject>(*Pending.Body);
+			SendBody->SetArrayField(TEXT("messages"), Messages);
+		}
+		FString Constrained;   // 换成了格式约束的那个工具名
+		const TArray<TSharedPtr<FJsonValue>>* Tools = nullptr;
+		if (B == EXWModelBackend::Local && Pending.Path == TEXT("/chat/completions") && SendBody->TryGetArrayField(TEXT("tools"), Tools) && Tools->Num() == 1)
+		{
+			// 本地模型：不让它选调不调工具，直接照工具参数的格式约束生成（Ollama 的 json_schema；L8b 手工测：qwen3 常写成散文或别的形状）
+			const TSharedPtr<FJsonObject> Tool = (*Tools)[0]->AsObject();
+			const TSharedPtr<FJsonObject>* Fn = nullptr;
+			const TSharedPtr<FJsonObject>* Params = nullptr;
+			if (Tool.IsValid() && Tool->TryGetObjectField(TEXT("function"), Fn) && (*Fn)->TryGetObjectField(TEXT("parameters"), Params))
+			{
+				Constrained = (*Fn)->GetStringField(TEXT("name"));
+				const TSharedRef<FJsonObject> Schema = MakeShared<FJsonObject>();
+				Schema->SetStringField(TEXT("name"), Constrained);
+				Schema->SetObjectField(TEXT("schema"), *Params);
+				Schema->SetBoolField(TEXT("strict"), true);
+				const TSharedRef<FJsonObject> Format = MakeShared<FJsonObject>();
+				Format->SetStringField(TEXT("type"), TEXT("json_schema"));
+				Format->SetObjectField(TEXT("json_schema"), Schema);
+				if (SendBody == Pending.Body.ToSharedRef()) { SendBody = MakeShared<FJsonObject>(*Pending.Body); }
+				SendBody->RemoveField(TEXT("tools"));
+				SendBody->SetObjectField(TEXT("response_format"), Format);
+			}
+		}
+		Request->SetContentAsString(ToJsonString(SendBody));
+		const float Timeout = B == EXWModelBackend::Local ? Config.LocalTimeoutSeconds : Config.TimeoutSeconds;
+		Request->SetTimeout(Timeout);
+		Request->SetActivityTimeout(Timeout);   // UE 默认 30 秒没收到字节就断（BaseEngine.ini HttpActivityTimeout）：模型不流式、想得久时会被当成连接错误（L8b 手工测）
 		const double QueuedSeconds = Now - Pending.EnqueuedAt;
 		Request->OnProcessRequestComplete().BindLambda(
-			[Pending = MoveTemp(Pending), Now, QueuedSeconds](FHttpRequestPtr Req, FHttpResponsePtr Response, bool bConnected) mutable
+			[Pending = MoveTemp(Pending), Now, QueuedSeconds, Constrained](FHttpRequestPtr Req, FHttpResponsePtr Response, bool bConnected) mutable
 			{
 				const EXWModelBackend B = Pending.Backend;
 				--InFlightOf(B);
@@ -228,7 +270,16 @@ namespace
 				{
 					Reply.HttpCode = Response->GetResponseCode();
 					if (Reply.HttpCode != 200) { Reply.Error = FString::Printf(TEXT("HTTP %d: %s"), Reply.HttpCode, *Clip(Response->GetContentAsString())); }
-					else if (Pending.Path == TEXT("/chat/completions")) { ParseBody(Response->GetContentAsString(), Reply); }
+					else if (Pending.Path == TEXT("/chat/completions"))
+					{
+						ParseBody(Response->GetContentAsString(), Reply);
+						if (Reply.bOk && !Constrained.IsEmpty() && Reply.ToolCalls.Num() == 0 && !Reply.Content.IsEmpty())   // 格式约束的回答在正文里：当成那个工具的调用
+						{
+							FXWLLMToolCall& Call = Reply.ToolCalls.AddDefaulted_GetRef();
+							Call.Name = Constrained;
+							Call.Arguments = Reply.Content;
+						}
+					}
 					else { Reply.RawBody = Response->GetContentAsString(); Reply.bOk = true; }   // 嵌入：调用方自己解析
 				}
 				Pump();
@@ -469,7 +520,7 @@ FString FindToolArguments(const FXWLLMReply& Reply, const FString& ToolName, con
 	const FString Text = Reply.Content.Mid(First, Last - First + 1);
 	TSharedPtr<FJsonObject> Root;
 	const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Text);
-	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid() || !Root->HasField(RequiredField)) { return FString(); }
+	if (!FJsonSerializer::Deserialize(Reader, Root) || !Root.IsValid() || (!RequiredField.IsEmpty() && !Root->HasField(RequiredField))) { return FString(); }
 	return Text;
 }
 

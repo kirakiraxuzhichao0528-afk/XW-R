@@ -12,12 +12,22 @@ Prompt.Desk.RecentOther,（对方 {Other}）
 Prompt.Desk.RecentOffer,- {Civ} 递来交易提议：给你 {Gives}；要你 {Wants}
 Prompt.Desk.RecentDemand,- {Civ} 向你索要：{Wants}
 Prompt.Desk.RecentCiv,- 与 {Civ}：{State}，你对它的看法 {Mine}
-Prompt.Desk.Question,第 {Q} 题 · {Decision}（{Picks}）：
+Prompt.Desk.Question,【第 {Q} 题】{Decision}（{Picks}）。这一题的选项：
 Prompt.Desk.PicksOne,挑一个
 Prompt.Desk.PicksMany,按先后挑几个，不挑的就不做
-Prompt.Desk.Candidate,{N}. {Option} → {Target} {Label}（档 {Rank}，权 {Weight}；{Parts}）
-Prompt.Desk.Answer,用工具 pick 回答：picks 里每题写题号 q 和挑的编号 choices；thought 写这个人心里的一句话（不超过 40 字）。
-Prompt.Desk.Tool,回答每一题挑了哪几个编号，和这个人心里的一句话
+Prompt.Desk.Candidate,  选项 {N}：{Option} → {Target} {Label}（档 {Rank}，权 {Weight}；{Parts}）
+Prompt.Desk.Answer,用工具 pick 回答（或直接写成同样字段的 JSON）：thought 写这个人心里的一句话（不超过 40 字）；q1、q2……依次写第 1、2……题挑的选项编号的列表（第 1 题挑选项 2 就写 q1: [2]），每一题都要写。
+Prompt.Desk.Tool,回答每一题挑了这一题里的哪几个选项，和这个人心里的一句话
+Prompt.Desk.ToolQ,第 {Q} 题挑的选项编号（1 到 {Max}）
+Prompt.Desk.ToolThought,这个人心里的一句话（不超过 40 字）
+Prompt.Fix.Message,你上一次的回答不合格式：{Errors}。照工具的参数格式把整份回答重新写一次。
+Prompt.Fix.Sep,；
+Prompt.Fix.NotJson,没有写成一个 JSON 对象
+Prompt.Fix.Missing,缺了 {Field}
+Prompt.Fix.Type,{Field} 的写法不对（应该是 {A}）
+Prompt.Fix.Range,{Field} 里的 {A} 不在 {B} 到 {C} 之间
+Prompt.Fix.Count,{Field} 要写 {A} 到 {B} 项（- 表示不限）
+Prompt.Fix.Empty,{Field} 不能空着
 Prompt.Decision.King_Approach,对各国的态度（一国挑一个）
 Prompt.Decision.King_Direction,国家这几年的方针
 Prompt.Decision.King_Research,下一步研究什么

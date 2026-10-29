@@ -287,7 +287,7 @@ void RunSimulation(const TArray<FString>& Args)
 			}
 			World.RunHeldRules(Full);
 		}
-		if (ReplayPath.IsEmpty() && Turn + 1 >= Turns - LLMTurns && LLMTurns > 0) { ModelDesk.EmbedDossiers(World); ModelDesk.AskAhead(World); }   // 下一回合要真问：提前问（L8b-2）
+		if (ReplayPath.IsEmpty() && Turn + 1 >= Turns - LLMTurns && LLMTurns > 0) { ModelDesk.EmbedDossiers(World); ModelDesk.AskAhead(World); ModelDesk.WriteMemorials(World); }   // 下一回合要真问：提前问（L8b-2）；托管长跑的犹格文明有奏章，交模型改写（L8b-4）
 		TotalBorn += FMath::Max(0, World.GetEntities().GetPersonCount() - Before);
 		XWSimStats::OnTurnEnd(World);
 		if (World.bGameOver) { UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Turn %d: the protagonist died, game over"), World.GetCurrentTurn()); break; }   // 无头没有犹格文明，走不到（A-2b）

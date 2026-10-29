@@ -91,29 +91,46 @@ void FXWModelDesk::AskAhead(const FXWWorld& World)
 
 void FXWModelDesk::Send(const FDeskAsk& Ask)
 {
-	TArray<TSharedPtr<FJsonValue>> Messages = { XWLLM::MakeMessage(TEXT("system"), Ask.System), XWLLM::MakeMessage(TEXT("user"), Ask.User) };
-	TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetToolName(), XWModelDesk::GetToolDescription(), XWModelDesk::GetToolParameters()) };
 	++Pending;
+	SendPick(MakeShared<FDeskAsk>(Ask), { XWLLM::MakeMessage(TEXT("system"), Ask.System), XWLLM::MakeMessage(TEXT("user"), Ask.User) }, 0, FDeskAnswer());
+}
+
+void FXWModelDesk::SendPick(const TSharedRef<FDeskAsk>& Ask, const TArray<TSharedPtr<FJsonValue>>& Messages, int32 Attempt, const FDeskAnswer& Earlier)
+{
+	TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetToolName(), XWModelDesk::GetToolDescription(), XWModelDesk::GetToolParameters(*Ask)) };
 	const int32 Gen = Generation;
-	const TSharedRef<FDeskAsk> Copy = MakeShared<FDeskAsk>(Ask);
-	XWLLM::SendChatVia(Ask.bLocal ? EXWModelBackend::Local : EXWModelBackend::Online, /*bUrgent*/ !Ask.bLocal, Messages, Tools,
-		[this, Gen, Copy](const FXWLLMReply& Reply)
+	XWLLM::SendChatVia(Ask->bLocal ? EXWModelBackend::Local : EXWModelBackend::Online, /*bUrgent*/ !Ask->bLocal || Attempt > 0, Messages, Tools,
+		[this, Gen, Ask, Messages, Attempt, Earlier](const FXWLLMReply& Reply)
 		{
 			if (Gen != Generation) { return; }   // 换过世界
-			--Pending;
 			FDeskAnswer Answer;
-			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetToolName(), TEXT("picks")) : FString();
-			const bool bOk = !Args.IsEmpty() && XWModelDesk::Parse(*Copy, Args, Answer);
-			Trace(TEXT("pick"), Copy->TurnFor, Copy->System, Copy->User, Reply, Args);
-			for (const TPair<FString, TArray<FString>>& P : Answer.Picks) { Book.Add(P.Key, { Copy->TurnFor, P.Value, Answer.Thought }); }
+			TArray<FString> Errors;
+			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetToolName(), FString()) : FString();
+			const bool bOk = Reply.bOk && XWModelDesk::Parse(*Ask, Args, Answer, Errors);
+			Trace(TEXT("pick"), Ask->TurnFor, Ask->System, Ask->User, Reply, Args);
 			if (!LogPath.IsEmpty())   // 一次调用一行（不含密钥）
 			{
-				const FString Line = FString::Printf(TEXT("{\"kind\":\"desk\",\"turnFor\":%d,\"backend\":\"%s\",\"ok\":%s,\"seconds\":%.1f,\"error\":\"%s\",\"thought\":\"%s\",\"picks\":%d}\n"),
-					Copy->TurnFor, Reply.Backend == EXWModelBackend::Local ? TEXT("local") : TEXT("online"), bOk ? TEXT("true") : TEXT("false"), Reply.Seconds,
-					*Reply.Error.ReplaceCharWithEscapedChar(), *Answer.Thought.ReplaceCharWithEscapedChar(), Answer.Picks.Num());
+				const FString Line = FString::Printf(TEXT("{\"kind\":\"desk\",\"decision\":\"%s\",\"questions\":%d,\"turnFor\":%d,\"backend\":\"%s\",\"ok\":%s,\"seconds\":%.1f,\"error\":\"%s\",\"thought\":\"%s\",\"picks\":%d,\"queued\":%.1f,\"finish\":\"%s\",\"attempt\":%d,\"fix\":\"%s\",\"raw\":\"%s\"}\n"),
+					Ask->Questions.Num() > 0 ? *Ask->Questions[0].Decision.ToString() : TEXT(""), Ask->Questions.Num(),
+					Ask->TurnFor, Reply.Backend == EXWModelBackend::Local ? TEXT("local") : TEXT("online"), bOk ? TEXT("true") : TEXT("false"), Reply.Seconds,
+					*Reply.Error.ReplaceCharWithEscapedChar(), *Answer.Thought.ReplaceCharWithEscapedChar(), Answer.Picks.Num(),
+					Reply.QueuedSeconds, *Reply.FinishReason, Attempt, *FString::Join(Errors, TEXT(" | ")).ReplaceCharWithEscapedChar(),
+					Errors.Num() == 0 ? TEXT("") : *(Args.IsEmpty() ? Reply.Content : Args).Left(600).ReplaceCharWithEscapedChar());   // 不合格式时记回来的原文
 				FFileHelper::SaveStringToFile(Line, *LogPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
 			}
-			if (!bOk) { UE_LOG(LogTemp, Display, TEXT("[XW.LLM] desk ask failed (%s): rules decide"), *Reply.Error); }
+			if (Reply.bOk && Errors.Num() > 0 && Attempt == 0 && Reply.Backend == EXWModelBackend::Online)   // 联网：发回去改一次
+			{
+				TArray<TSharedPtr<FJsonValue>> Next = Messages;
+				const FString Said = Args.IsEmpty() ? Reply.Content : Args;
+				Next.Add(XWLLM::MakeMessage(TEXT("assistant"), Said.IsEmpty() ? FString(TEXT("-")) : Said));
+				Next.Add(XWLLM::MakeMessage(TEXT("user"), XWModelDesk::GetFixMessage(Errors)));
+				SendPick(Ask, Next, 1, bOk ? Answer : FDeskAnswer());
+				return;
+			}
+			--Pending;
+			const FDeskAnswer& Final = bOk ? Answer : Earlier;
+			for (const TPair<FString, TArray<FString>>& P : Final.Picks) { Book.Add(P.Key, { Ask->TurnFor, P.Value, Final.Thought }); }
+			if (Final.Picks.Num() == 0) { UE_LOG(LogTemp, Display, TEXT("[XW.LLM] desk ask failed (%s): rules decide"), Reply.Error.IsEmpty() ? *FString::Join(Errors, TEXT(" | ")) : *Reply.Error); }
 		});
 }
 
@@ -127,17 +144,20 @@ void FXWModelDesk::WriteMemorials(FXWWorld& World)
 		FDeskWrite Write;
 		if (!XWModelDesk::BuildMemorial(World, M.Id, Write)) { continue; }
 		TArray<TSharedPtr<FJsonValue>> Messages = { XWLLM::MakeMessage(TEXT("system"), Write.System), XWLLM::MakeMessage(TEXT("user"), Write.User) };
-		TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetWriteToolName(), XWModelDesk::GetToolDescription(), XWModelDesk::GetWriteToolParameters()) };
+		const TSharedRef<FJsonObject> Schema = XWModelDesk::GetWriteToolParameters();
+		TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetWriteToolName(), XWModelDesk::GetToolDescription(), Schema) };
 		const int32 Gen = Generation;
 		const int32 Doc = Write.Document;
 		FXWWorld* W = &World;
-		XWLLM::SendChatVia(EXWModelBackend::Local, /*bUrgent*/ false, Messages, Tools, [this, Gen, Doc, W, Write, Turn](const FXWLLMReply& Reply)
+		XWLLM::SendChatVia(EXWModelBackend::Local, /*bUrgent*/ false, Messages, Tools, [this, Gen, Doc, W, Write, Turn, Schema](const FXWLLMReply& Reply)
 		{
 			if (Gen != Generation) { return; }   // 换过世界：W 已经不在了
 			FString Said, Inner;
-			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetWriteToolName(), TEXT("said")) : FString();
+			int32 Tier = -1;
+			TArray<FString> Errors;
+			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetWriteToolName(), FString()) : FString();
 			Trace(TEXT("memorial"), Turn, Write.System, Write.User, Reply, Args);
-			if (Args.IsEmpty() || !XWModelDesk::ParseWrite(Args, Said, Inner)) { return; }   // 写不出就照模板句
+			if (!Reply.bOk || !XWModelDesk::ParseWrite(Args, Schema, Said, Inner, Tier, Errors)) { return; }   // 写不出就照模板句
 			XWDocs::SetModelText(*W, Doc, false, Said);
 			XWDocs::SetModelText(*W, Doc, true, Inner);
 		});
@@ -170,15 +190,17 @@ void FXWModelDesk::ReplyDialogues(FXWWorld& World)
 		};
 		if (!XWLLM::IsEnabled() || !XWLLM::IsBackendAvailable(EXWModelBackend::Local) && !XWLLM::IsBackendAvailable(EXWModelBackend::Online)) { Answer(RuleTier, FString()); continue; }
 		TArray<TSharedPtr<FJsonValue>> Messages = { XWLLM::MakeMessage(TEXT("system"), Write.System), XWLLM::MakeMessage(TEXT("user"), Write.User) };
-		TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetWriteToolName(), XWModelDesk::GetToolDescription(), XWModelDesk::GetWriteToolParameters()) };
-		XWLLM::SendChatVia(EXWModelBackend::Local, /*bUrgent*/ true, Messages, Tools, [this, Gen, Answer, RuleTier, Low, High, Write, Turn = World.GetCurrentTurn()](const FXWLLMReply& Reply)
+		const TSharedRef<FJsonObject> Schema = XWModelDesk::GetWriteToolParameters(Low, High);
+		TArray<TSharedPtr<FJsonValue>> Tools = { XWLLM::MakeTool(XWModelDesk::GetWriteToolName(), XWModelDesk::GetToolDescription(), Schema) };
+		XWLLM::SendChatVia(EXWModelBackend::Local, /*bUrgent*/ true, Messages, Tools, [this, Gen, Answer, RuleTier, Write, Schema, Turn = World.GetCurrentTurn()](const FXWLLMReply& Reply)
 		{
 			FString Said, Inner;
-			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetWriteToolName(), TEXT("said")) : FString();
+			int32 Tier = -1;
+			TArray<FString> Errors;
+			const FString Args = Reply.bOk ? XWLLM::FindToolArguments(Reply, XWModelDesk::GetWriteToolName(), FString()) : FString();
 			if (Gen == Generation) { Trace(TEXT("dialogue"), Turn, Write.System, Write.User, Reply, Args); }
-			if (Args.IsEmpty() || !XWModelDesk::ParseWrite(Args, Said, Inner)) { Answer(RuleTier, FString()); return; }   // 演不出：照规则那一档、模板句
-			const int32 Tier = XWModelDesk::ParseTier(Args);
-			Answer(Tier >= Low && Tier <= High ? Tier : RuleTier, Said + TEXT("\n---\n") + Inner);
+			if (!Reply.bOk || !XWModelDesk::ParseWrite(Args, Schema, Said, Inner, Tier, Errors)) { Answer(RuleTier, FString()); return; }   // 演不出：照规则那一档、模板句
+			Answer(Tier >= 0 ? Tier : RuleTier, Said + TEXT("\n---\n") + Inner);   // 档越界的已被规整层去掉
 		});
 	}
 }
@@ -222,6 +244,12 @@ void FXWModelDesk::Trace(const TCHAR* Kind, int32 Turn, const FString& System, c
 	T.Backend = Reply.Backend == EXWModelBackend::Local ? TEXT("local") : TEXT("online");
 	T.Seconds = Reply.Seconds;
 	if (Traces.Num() > 20) { Traces.RemoveAt(0); }
+	if (!LogPath.IsEmpty() && FCString::Strcmp(Kind, TEXT("pick")) != 0)   // 奏章、对话也记一行（决策点那一行在上面，L8b 手工测）
+	{
+		const FString Line = FString::Printf(TEXT("{\"kind\":\"%s\",\"turn\":%d,\"backend\":\"%s\",\"ok\":%s,\"seconds\":%.1f,\"error\":\"%s\",\"answer\":\"%s\"}\n"),
+			Kind, Turn, *T.Backend, Reply.bOk && !Answer.IsEmpty() ? TEXT("true") : TEXT("false"), Reply.Seconds, *Reply.Error.ReplaceCharWithEscapedChar(), *T.Answer.Left(400).ReplaceCharWithEscapedChar());
+		FFileHelper::SaveStringToFile(Line, *LogPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
+	}
 }
 
 FString FXWModelDesk::DescribeTrace(int32 Back) const

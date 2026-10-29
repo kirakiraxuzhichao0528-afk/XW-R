@@ -70,13 +70,11 @@ namespace XWModelDesk
 	XWCORE_API bool BuildMemorial(const FXWWorld& World, int32 MemorialId, FDeskWrite& Out);
 	/** 对话的回答（L8b-5）：这场对话在等的那个人；不在等返回 false。`OutLow` / `OutHigh` 是模型能挑的档 */
 	XWCORE_API bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out, int32& OutLow, int32& OutHigh);
-	/** 写的工具（`write`：said 说出口的话、inner 心声；对话再加 tier 档） */
+	/** 写的工具（`write`：said 说出口的话、inner 心声；对话再加 tier 档，`Low` ~ `High`；`Low` < 0 不要档） */
 	XWCORE_API const TCHAR* GetWriteToolName();
-	XWCORE_API TSharedRef<FJsonObject> GetWriteToolParameters();
-	/** 读回答：两段都不空才算 */
-	XWCORE_API bool ParseWrite(const FString& ArgumentsJson, FString& OutSaid, FString& OutInner);
-	/** 对话的回答多一个档（没写 = −1） */
-	XWCORE_API int32 ParseTier(const FString& ArgumentsJson);
+	XWCORE_API TSharedRef<FJsonObject> GetWriteToolParameters(int32 Low = -1, int32 High = -1);
+	/** 读回答（先照 `Schema` 规整）：两段都不空才算；档没写或不在范围 = −1。不合格式的地方写进 `OutErrors` */
+	XWCORE_API bool ParseWrite(const FString& ArgumentsJson, const TSharedRef<FJsonObject>& Schema, FString& OutSaid, FString& OutInner, int32& OutTier, TArray<FString>& OutErrors);
 
 	/** 别国的王这一题：`King.*` 里有两个以上候选的决策点；没有可问的返回 false */
 	/**
@@ -107,8 +105,21 @@ namespace XWModelDesk
 	XWCORE_API FString AnswerLanguageLine();
 	XWCORE_API const TCHAR* GetToolName();
 	XWCORE_API FString GetToolDescription();
-	XWCORE_API TSharedRef<FJsonObject> GetToolParameters();
+	/**
+	 * 这一次请求的回答格式（L8b 手工测后标准化）：`thought` 加每题一个字段 `q1`、`q2`……，是选项编号的列表，
+	 * 编号范围（1 ~ 候选数）与挑几个（至少 1，限挑的写上限）写进格式。本地照它约束生成，联网当工具参数、回来照它校验
+	 */
+	XWCORE_API TSharedRef<FJsonObject> GetToolParameters(const FDeskAsk& Ask);
 
-	/** 读回答（工具参数的 JSON）；编号越界、题号不对的丢掉。全丢了返回 false */
-	XWCORE_API bool Parse(const FDeskAsk& Ask, const FString& ArgumentsJson, FDeskAnswer& Out);
+	/**
+	 * 照格式规整一个回答值（各模型写法不一时的通用一层，不按模型打补丁）：一个值当一项的列表、只有一项的列表当那个值、
+	 * 数字写成字符串的当数字、数字当字符串、字段名大小写与符号不同（`Q1`、`q_1`、纯数字 `1`）认作同一个；
+	 * 规整不了、越出范围、个数不对的写进 `OutErrors`（给模型看的话，文字表 `Prompt.Fix.*`），越界的项丢掉。全合格返回 true
+	 */
+	XWCORE_API bool Conform(const FJsonObject& Schema, TSharedPtr<FJsonValue>& Value, const FString& Field, TArray<FString>& OutErrors);
+	/** 发回去让模型改的一句话（列出不合格的地方） */
+	XWCORE_API FString GetFixMessage(const TArray<FString>& Errors);
+
+	/** 读回答（工具参数的 JSON，先照 `GetToolParameters(Ask)` 规整）；越界的编号丢掉，不合格式的地方写进 `OutErrors`。一题都没读到返回 false */
+	XWCORE_API bool Parse(const FDeskAsk& Ask, const FString& ArgumentsJson, FDeskAnswer& Out, TArray<FString>& OutErrors);
 }

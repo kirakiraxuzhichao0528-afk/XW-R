@@ -57,6 +57,8 @@ struct FXWLLMConfig
 	float LocalTimeoutSeconds = 120.0f;
 	/** 嵌入模型（L8b-6）：走本地口；空 = 不算向量 */
 	FString EmbedModel;
+	/** 本地请求在最后一条用户消息末尾加的一句（qwen3 的 /no_think 关掉长思考；空 = 不加） */
+	FString LocalUserSuffix;
 	/** 一边排队到这么多、另一边更空就挪过去（N8 乙） */
 	int32 OverflowQueue = 4;
 	/** 读表时有没有出错（出错就不发请求） */
@@ -141,7 +143,7 @@ namespace XWLLM
 
 	/**
 	 * 取工具 `ToolName` 的参数（JSON 字符串）。模型没调用工具、而是把 JSON 写进正文（常包着 ```json 代码块）时，
-	 * 从正文里取第一个 `{` 到最后一个 `}`，能解析、且含 `RequiredField` 才算。都取不到时返回空串
+	 * 从正文里取第一个 `{` 到最后一个 `}`，能解析、且含 `RequiredField`（空 = 不查，交给调用方的规整层）才算。都取不到时返回空串
 	 */
 	FString FindToolArguments(const FXWLLMReply& Reply, const FString& ToolName, const FString& RequiredField);
 

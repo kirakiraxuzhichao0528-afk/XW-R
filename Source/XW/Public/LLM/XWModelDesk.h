@@ -55,6 +55,11 @@ private:
 		FString Thought;
 	};
 	void Send(const struct FDeskAsk& Ask);
+	/**
+	 * 发一次挑选的请求。回答不合格式时：联网的把回答和哪里不合（`XWModelDesk::GetFixMessage`）发回去改一次（`Attempt` 1），
+	 * 改完还读不出就用第一次读到的部分（`Earlier`）；本地已照格式约束生成，不再问
+	 */
+	void SendPick(const TSharedRef<struct FDeskAsk>& Ask, const TArray<TSharedPtr<class FJsonValue>>& Messages, int32 Attempt, const struct FDeskAnswer& Earlier);
 	/** 一次请求的记录（只在内存里留最近 20 次，不进存档） */
 	struct FTrace
 	{
