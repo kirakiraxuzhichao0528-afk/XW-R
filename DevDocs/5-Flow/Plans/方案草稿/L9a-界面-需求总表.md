@@ -48,6 +48,7 @@
 | C4 | 谋划 | 能开几个、开着的、开 / 关 | 敕令 | 有：`GetSchemeLimit`、`CountActiveSchemes`、`CheckOpenScheme`、`OpenScheme`、`CloseScheme` | 网页 |
 | C5 | 差事列表 | 敕令派的、办神谕、探索、刺杀：承办人、目标、进度、期限、败露；刺杀写潜近到哪 | [差事](../../../2-Systems/WORLD/差事.md)、[战斗](../../../2-Systems/NATIONS/战斗.md) | 有：`XWErrands::Find`、`FindActiveOf`、`GetProgressPerTurn`、`GetExposureChance` | 网页 |
 | C6 | 拨动命运 | 每桩差事一个「拨动命运（神事 3）」，冷却、没有能拨的判定时灰着写原因；拨过的标「命运已拨」 | 王的精力与威望 | 有：指令 `YogFate`、`XWErrands::CanNudge`、`IsNudged`、`XWYogAbilities::GetCooldownLeft` | 网页 |
+| C7 | 瓶架 | 差事（巡查、监视）办成抽到的奖励一抽一个瓶，攒在屏幕一角（最多 12，满了最早那瓶静默开掉）；一起敲时连锁碎、牌排成一排、最后一条合计（2026-10-29 用户定，[碎瓶结算](../../../3-Art/UI/碎瓶结算.md)） | [差事](../../../2-Systems/WORLD/差事.md) | 有：`FErrand::Rewards`、评价 | 网页 |
 
 ## 四、神谕（L9a-5）
 
@@ -59,7 +60,7 @@
 | D4 | 献上 | 献人、献物入口（城面板圣堂区的城的人旁、地图上倒下的人旁、首都库的物品旁）；献本国人先确认 | 神谕、[献祭与神谕面板](../../../3-Art/UI/献祭与神谕面板.md) | 有：`GatherOfferCandidates`、`CheckOffer`、`Offer` | 网页 |
 | D5 | 反噬、不满 | 不显示数字，用神的话的语气暗示；反噬落下时全屏布告 | 神谕 | 有：`GetBlightPercent` | 网页 |
 | D6 | 看穿假神谕 | 心声开着时神的话旁显示心底那句 | 神谕、王的精力与威望 | 有：`XWYogAbilities::GetOracleInner` | 网页 |
-| D7 | 结算牌 | 评价、抽了几次、各抽到什么 | 神谕 | 有：`FErrand::Rewards`、评价 | 网页 |
+| D7 | 结算牌 | 评价、抽了几次、各抽到什么；打碎瓶子揭晓，一抽一个瓶，玻璃 = 品级、瓶里 = 种类；假神谕一个空瓶一团黑在笑（2026-10-29 用户定，[碎瓶结算](../../../3-Art/UI/碎瓶结算.md)） | 神谕 | 有：`FErrand::Rewards`、评价 | 网页 |
 
 ## 五、人物面板（L9a-6）
 
@@ -126,7 +127,7 @@
 | J1 | 派队 | 敕令「差遣·探索」：挑探索点、队长、同伴；不肯同队写理由；四维平均、这一章拿到线索的几率 | [探索](../../../2-Systems/GROWTH/探索.md)、[闯关弹窗](../../../3-Art/UI/闯关弹窗.md) | 有：`XWExploration::CanStart`、`EstimateChance`、`GetCheckChance` | 网页 |
 | J2 | 章节与选项 | 这一章的文字、可怕程度；选项（打的、特殊的分开标，特殊写满足的是谁）；判定的期望 | 探索 | 有：`GetChoices`、`Describe` | 网页 |
 | J3 | 等玩家选 | 主角在队里或亲临时弹出这一章的选项 | 探索 | 有：`FExploreSite::bAwaitPlayer`、指令 `ExploreChoose`；**缺 G4**（玩家事件） | 网页 |
-| J4 | 收获 | 评价、抽到的东西、解开的术式；撤回的进度 | 探索 | 有 | 网页 |
+| J4 | 收获 | 评价、抽到的东西、解开的术式；撤回的进度。抽到的东西走碎瓶（[碎瓶结算](../../../3-Art/UI/碎瓶结算.md)），私吞的那件不摆瓶 | 探索 | 有 | 网页 |
 | K1 | 召见对话框 | 像聊天群：头像、名字、一句一行；心声开着时每句下一行灰字心声；挑对谁说、意图、补一句；还剩几句 | [召见对话框](../../../3-Art/UI/召见对话框.md)、[对话](../../../2-Systems/COURT/对话.md) | 有：`XWDialogue::Find`、`FindOpenOf`、`CheckSpeak`、指令 `Speak`；文书两层话 | 网页 |
 | K2 | 等模型 | 「……」，回来了再填；等不到照模板句 | 召见对话框、[大模型](../../../2-Systems/DRIVE/大模型.md) | 有：`FDialogue::Waiting` | 网页 |
 | K3 | 每句的结果 | 好 / 中 / 坏标记，悬停看这一句改了他对王的哪几项、多少 | 召见对话框 | **缺 G3**（只存了整场的 `RuleTier`，没存每句的档和改动） | 网页 |

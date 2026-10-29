@@ -33,7 +33,7 @@
 | [LAND.Yields](../2-Systems/ECON/产出.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md) | — |  |
 | [AGENT.Appeasement](../2-Systems/GROWTH/安抚物.md) | GROWTH | 在跑 | 保留 | — | — | 没有界面展示 |
 | [AGENT.Equipment](../2-Systems/GROWTH/装备与打造.md) | GROWTH | 在跑 | 保留 | [UI.CraftPanel](UI/打造弹窗.md) | — |  |
-| [AGENT.Exploration](../2-Systems/GROWTH/探索.md) | GROWTH | 在跑 | 保留 | [UI.TrialPanel](UI/闯关弹窗.md) | — |  |
+| [AGENT.Exploration](../2-Systems/GROWTH/探索.md) | GROWTH | 在跑 | 保留 | [UI.RewardShatter](UI/碎瓶结算.md)、[UI.TrialPanel](UI/闯关弹窗.md) | — |  |
 | [AGENT.Sequence](../2-Systems/GROWTH/序列与晋升.md) | GROWTH | 在跑 | 保留 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
 | [BASE.Era](../2-Systems/GROWTH/时代.md) | GROWTH | 部分 | 保留 | [UI.NoticeCard](UI/布告.md)、[UI.TopBar](UI/顶栏.md) | — |  |
 | [LAND.Progress](../2-Systems/GROWTH/星位图.md) | GROWTH | 在跑 | 保留 | [UI.StarChart](UI/星位图.md) | — |  |
@@ -67,7 +67,7 @@
 | [YOG.Faith](../2-Systems/GODS/信仰与传教.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [YOG.Gaze](../2-Systems/GODS/神注视.md) | GODS | 部分 | 保留 | — | — |  |
 | [YOG.Gods](../2-Systems/GODS/神.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
-| [YOG.Oracles](../2-Systems/GODS/神谕.md) | GODS | 在跑 | 保留 | [UI.OraclePanel](UI/献祭与神谕面板.md) | — |  |
+| [YOG.Oracles](../2-Systems/GODS/神谕.md) | GODS | 在跑 | 保留 | [UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | — |  |
 | [YOG.OuterGods](../2-Systems/GODS/外神.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [YOG.Reason](../2-Systems/GODS/理性池.md) | GODS | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [YOG.Religion](../2-Systems/GODS/宗教体制.md) | GODS | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
@@ -82,7 +82,7 @@
 | [BASE.Documents](../2-Systems/WORLD/文书.md) | WORLD | 部分 | 保留 | — | — |  |
 | [BASE.Effects](../2-Systems/WORLD/效果.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/WORLD/实体表.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | — | — |  |
+| [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | [UI.RewardShatter](UI/碎瓶结算.md) | — |  |
 | [BASE.Hex](../2-Systems/WORLD/六边形网格.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Movement](../2-Systems/WORLD/移动.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Spatial](../2-Systems/WORLD/空间查询.md) | WORLD | 部分 | 保留 | — | — |  |
