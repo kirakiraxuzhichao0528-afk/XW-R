@@ -210,9 +210,13 @@ bool BuildDialogueReply(const FXWWorld& World, int32 DialogueId, FDeskWrite& Out
 	return true;
 }
 
+static FString& AnswerLanguageSetting() { static FString Language; return Language; }
+
+void SetAnswerLanguage(const FString& Language) { AnswerLanguageSetting() = Language; }
+
 FString AnswerLanguageLine()
 {
-	const FString Key = FString(TEXT("Prompt.Desk.AnswerIn.")) + XWText::GetLanguage();
+	const FString Key = FString(TEXT("Prompt.Desk.AnswerIn.")) + (AnswerLanguageSetting().IsEmpty() ? XWText::GetLanguage() : AnswerLanguageSetting());
 	return XWText::Has(*Key) ? TEXT("\n\n") + XWText::Str(*Key) : FString();
 }
 

@@ -90,10 +90,12 @@ namespace XWModelDesk
 
 	/** 工具（`pick`）的名字、说明与参数 */
 	/**
-	 * 系统提示的尾巴：现在的语言不是中文时要模型用那种语言答（文字表 `Prompt.Desk.AnswerIn.<语言>`，没有这一行就不加；
+	 * 系统提示的尾巴：要模型用设置的回答语言答（没设就跟界面语言；文字表 `Prompt.Desk.AnswerIn.<语言>`，没有这一行就不加；
 	 * 提示只有中文一份，用户定补充 4 丙）。旧的一文明一请求也用它
 	 */
 	XWCORE_API FString AnswerLanguageLine();
+	/** 设置里「大模型说话用」（L9a-15 设置 3b 乙）：zh-Hans / ja；空 = 跟界面语言（XWText::GetLanguage）。外壳点「应用」时设 */
+	XWCORE_API void SetAnswerLanguage(const FString& Language);
 	XWCORE_API const TCHAR* GetToolName();
 	XWCORE_API FString GetToolDescription();
 	/**
