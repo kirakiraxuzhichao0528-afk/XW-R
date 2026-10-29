@@ -22,6 +22,9 @@ struct FSequencePromotionDef
 
 	/** 要几件 */
 	int32 Count = 0;
+
+	/** 不看首项属性（第一版落地 L9c-1d：凡人 → 信徒填 Yes，任何种类都行，还要各不相同） */
+	bool bAnyAttribute = false;
 };
 
 namespace XWSequencePromotion

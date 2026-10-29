@@ -30,6 +30,8 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("From"), &GetSequenceRankId, D.From, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Tier"), &GetAppeasementTierId, D.Tier, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("Count")), D.Count, OutErrors);
+			const int32 AnyCol = T.FindColumn(TEXT("AnyAttribute"));   // 可选列（L9c-1d）
+			if (AnyCol != INDEX_NONE) { D.bAnyAttribute = T.Get(Row, AnyCol).TrimStartAndEnd() == TEXT("Yes"); }
 			if (OutErrors.Num() != Before) { continue; }
 
 			if (Seen.Contains(D.From)) { OutErrors.Add(T.Where(Row, TEXT("From")) + TEXT(" duplicate")); continue; }

@@ -268,19 +268,20 @@ void GetNeeds(const FXWWorld& World, FPersonHandle Person, FPersonNeeds& Out)
 		if (Out.Luxuries.Num() >= Params.NeedLuxuryMax) { break; }
 	}
 
-	// 晋升缺的安抚物：照晋升检查（件数、品级正好或高一档、首项属性是本途径的主属性、种类各不相同、在首都库里）
+	// 晋升缺的安抚物：照晋升检查（件数、品级不低于要的、配方看属性时首项属性是本途径的主属性、种类各不相同、在首都库里；L9c-1c / 1d）
 	const FName Pathway = World.GetPathwayOf(Person);
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P->Rank);
 	if (!Pathway.IsNone() && Cost && (int32)P->Rank < (int32)ESequenceRank::Angel)
 	{
 		FAppeasementNeed& N = Out.Promotion;
 		N.MinTier = Cost->Tier;
-		N.MaxTier = (EAppeasementTier)FMath::Min((int32)Cost->Tier + 1, (int32)EAppeasementTier::Mythic);
+		N.MaxTier = EAppeasementTier::Mythic;
 		TArray<EAttribute> Primary;
-		XWSequence::GetPathwayPrimaryAttributes(Pathway, Primary);
+		if (!Cost->bAnyAttribute) { XWSequence::GetPathwayPrimaryAttributes(Pathway, Primary); }
 		N.Attributes.Init(EAttribute::Num, Cost->Count);
 		if (Primary.Num() == 1) { N.Attributes.Init(Primary[0], Cost->Count); }
-		N.Missing = CountMissing(World, Person, N.MinTier, N.MaxTier, N.Attributes, true, [Pathway](FName Kind) { return XWSequence::FitsPathway(Pathway, Kind); });
+		const bool bAny = Cost->bAnyAttribute;
+		N.Missing = CountMissing(World, Person, N.MinTier, N.MaxTier, N.Attributes, true, [Pathway, bAny](FName Kind) { return bAny || XWSequence::FitsPathway(Pathway, Kind); });
 		if (N.Missing == 0) { N = FAppeasementNeed(); }
 		else if (Primary.Num() > 1) { N.Attributes = Primary; }   // 双修：两项主属性哪项都行，显示两项
 	}
@@ -363,7 +364,9 @@ namespace
 			return N.Attributes.Contains(EAttribute::Num) || N.Attributes.Contains(Lead);
 		};
 		const FName Pathway = World.GetPathwayOf(Recipient);
-		return (Fits(Needs.Promotion) && !Pathway.IsNone() && XWSequence::FitsPathway(Pathway, It.DefId)) || Fits(Needs.Gear);
+		const FPerson* P = World.GetEntities().FindPerson(Recipient);
+		const FSequencePromotionDef* Cost = P ? XWSequencePromotion::FindFor(P->Rank) : nullptr;
+		return (Fits(Needs.Promotion) && !Pathway.IsNone() && Cost && XWSequence::FitsPromotion(Pathway, *Cost, It)) || Fits(Needs.Gear);
 	}
 
 	/** 这一对最近 GiftDecayTurns 回合里送过几次（收礼人对送礼人那条关系上事由 Gift 的好感 / 厌恶来源） */

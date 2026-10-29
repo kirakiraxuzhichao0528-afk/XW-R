@@ -91,7 +91,9 @@
 | `XW:UI/XWWebBridge` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/XWWebTopics` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/XWWebTopicsCity` | [UI.CityPanel](../3-Art/UI/城市面板.md) |
+| `XW:UI/XWWebTopicsDialogue` | [UI.Dialogue](../3-Art/UI/召见对话框.md) |
 | `XW:UI/XWWebTopicsDiplo` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |
+| `XW:UI/XWWebTopicsExplore` | [UI.TrialPanel](../3-Art/UI/闯关弹窗.md) |
 | `XW:UI/XWWebTopicsOracle` | [UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md) |
 | `XW:UI/XWWebTopicsPerson` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/XWWebTopicsRegime` | [UI.PolicyPanel](../3-Art/UI/政令面板.md) |
@@ -449,7 +451,7 @@
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Text/zh-Hans/Story.csv` | [BASE.Story](STORY/剧情引擎.md) |
 | `Text/zh-Hans/Voice.csv` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
-| `Text/zh-Hans/Web.csv` | [UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.DiploPanel](../3-Art/UI/外交面板.md)、[UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PolicyPanel](../3-Art/UI/政令面板.md)、[UI.WebLayer](../3-Art/UI/网页界面层.md) |
+| `Text/zh-Hans/Web.csv` | [UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.Dialogue](../3-Art/UI/召见对话框.md)、[UI.DiploPanel](../3-Art/UI/外交面板.md)、[UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PolicyPanel](../3-Art/UI/政令面板.md)、[UI.TrialPanel](../3-Art/UI/闯关弹窗.md)、[UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `Text/zh-Hans/YogAbilities.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 
 ## 资产目录

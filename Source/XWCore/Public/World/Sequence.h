@@ -9,6 +9,8 @@
 #include "Entity/AttributeTypes.h"
 
 class FXWWorld;
+struct FSequencePromotionDef;
+struct FItemInstance;
 
 /**
  * ============================================================================
@@ -206,6 +208,8 @@ namespace XWSequence
 
 	/** 这种安抚物配不配这条途径晋升（重做落地 3c，按标签 C0-12）：它的首项属性是途径主属性之一 */
 	XWCORE_API bool FitsPathway(FName Pathway, FName AppeasementKind);
+	/** 这件安抚物能不能用来晋升这一阶（第一版落地 L9c-1c / 1d）：品级不低于配方要的；配方不看属性时任何种类都行，否则首项属性要是途径的主属性 */
+	XWCORE_API bool FitsPromotion(FName Pathway, const FSequencePromotionDef& Cost, const FItemInstance& Item);
 
 	/** 侍奉了多少回合：对每位神的「侍奉」计数加起来（关系网络：人 → 神，在圣地当专家时按当时主信的神每回合 +1；3c-2c） */
 	XWCORE_API int32 GetServedTurns(const FXWWorld& World, FPersonHandle Person);

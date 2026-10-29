@@ -1,5 +1,5 @@
 {
- "Name": "g-b-1 完美晋升：一件优秀成功率 87.5%（掷 0.8 过，加值 ×1.125、优秀那件多给第二项）；两件优秀 75%（掷 0.8 失败：人不升、四维容量不变、神性照扣到 50、安抚物没了、守恒；掷 0.5 过，加值 ×1.25）；高两档报品级不对；全是配方品级必成不看掷点（3c-2c：晋升信徒看有没有信仰，人都信本国的神）",
+ "Name": "g-b-1 完美晋升：一件优秀成功率 87.5%（掷 0.8 过，加值 ×1.125、优秀那件多给第二项）；两件优秀 75%（掷 0.8 失败：人不升、四维容量不变、神性照扣到 50、安抚物没了、守恒；掷 0.5 过，加值 ×1.25）；高两档也认、算完美晋升的一件（L9c-1c，掷 0.8 过）；全是配方品级必成不看掷点（3c-2c：晋升信徒看有没有信仰，人都信本国的神）",
  "Systems": [
   "AGENT.Sequence",
   "AGENT.Appeasement"
@@ -352,14 +352,24 @@
    "Value": 420
   },
   {
+   "Do": "PromotionRoll",
+   "Value": 0.8
+  },
+  {
    "Do": "Promote",
    "Who": "丁",
    "City": "沉城",
+   "GodSkill": "Skill.200805",
    "Appeasements": [
     "梦无",
     "珊2"
    ],
-   "Expect": "WrongAppeasementTier"
+   "Expect": "Ok"
+  },
+  {
+   "Check": "Rank",
+   "Who": "丁",
+   "Rank": "Believer"
   },
   {
    "Do": "PromotionRoll",
@@ -385,7 +395,7 @@
   {
    "Check": "VaultAppeasements",
    "Civ": 0,
-   "Is": 2
+   "Is": 0
   },
   {
    "Check": "Conservation"

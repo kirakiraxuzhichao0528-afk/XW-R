@@ -794,8 +794,12 @@ void DecideKing(const FXWWorld& World, const FCivObservation& Observation, TArra
 
 namespace
 {
-	/** 首都库里给下一次晋升留的安抚物（e4，用户定甲；重做落地 3c 按标签）：凡人 → 信徒那一份——配本文明主神途径（首项属性是主属性）、各不相同、品级正好的（句柄序） */
+	/**
+	 * 首都库里给晋升留的安抚物（e4，用户定甲；L9c-1c 起 2026-10-29 用户定甲：只给现在就能升的人留）：本国的人里除了安抚物都够了的，
+	 * 照规则兜底的挑法挑出这几件、拿着它们一升就成的，留下这几件；没人能升就不占，打造、集市照常
+	 */
 	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock);
+	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock);
 
 	/** 集市不挂给晋升留的安抚物（三级交易，L8c6b） */
 	void HoldBackForPromotion(const FXWWorld& World, FCityHandle CityHandle, TArray<FItemHandle>& InOut)
@@ -807,22 +811,33 @@ namespace
 	}
 	struct FMarketHoldBackHook { FMarketHoldBackHook() { XWMarket::SetHoldBack(&HoldBackForPromotion); } } GMarketHoldBackHook;
 
+	/** 按品级从低到高排（同档保持原来的先后） */
+	TArray<FItemHandle> LowestTierFirst(const FXWWorld& World, const TArray<FItemHandle>& Stock)
+	{
+		TArray<FItemHandle> Sorted = Stock;
+		Algo::StableSortBy(Sorted, [&World](FItemHandle H) { const FItemInstance* It = World.Items.Find(H); return It ? (int32)It->Tier : 99; });
+		return Sorted;
+	}
+
 	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock)
 	{
 		TSet<FItemHandle> Out;
-		const FName Pathway = XWRegime::GetGodPathwayOf(World, Civ);
-		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Mortal);
-		if (Pathway.IsNone() || !Cost) { return Out; }
-		TSet<FName> Used;
-		for (FItemHandle H : Stock)
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C) { return Out; }
+		TArray<FItemHandle> Left = Stock;   // 前一个人留下的，后面的人不再算
+		for (FPersonHandle H : C->People)
 		{
-			if (Out.Num() >= Cost->Count) { break; }
-			const FItemInstance* It = World.Items.Find(H);
-			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || It->Tier != (uint8)Cost->Tier) { continue; }
-			if (!XWSequence::FitsPathway(Pathway, It->DefId) || Used.Contains(It->DefId)) { continue; }
-			Used.Add(It->DefId);
-			Out.Add(H);
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			const FCityHandle City = World.GetCities().GetCityOf(H);
+			if (!P || P->IsMonster() || !City.IsSet() || World.GetPathwayOf(H).IsNone()) { continue; }
+			if (XWSequence::CanPromote(World, H, City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }   // 安抚物之前的几关还没过
+			const TArray<FItemHandle> Items = PickPromotionItems(World, H, *P, Left);
+			if (Items.Num() == 0 || XWSequence::CanPromote(World, H, City, NAME_None, Items) != EBreakthroughResult::Ok) { continue; }   // 神性、理性还不够也不留
+			for (FItemHandle I : Items)
+			{
+				if (Stock.Contains(I)) { Out.Add(I); }
+				Left.Remove(I);
+			}
 		}
 		return Out;
 	}
@@ -3805,13 +3820,12 @@ namespace
 		const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P.Rank);
 		if (Pathway.IsNone() || !Cost) { return Out; }
 		TSet<FName> Used;
-		for (FItemHandle I : Stock)
+		for (FItemHandle I : LowestTierFirst(World, Stock))   // 先挑低档，省着高档（L9c-1c）；同一档里照旧先用自己身上带的
 		{
 			if (Out.Num() >= Cost->Count) { break; }
 			const FItemInstance* It = World.Items.Find(I);
 			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || It->Tier != (uint8)Cost->Tier) { continue; }
-			if (!XWSequence::FitsPathway(Pathway, It->DefId) || Used.Contains(It->DefId)) { continue; }
+			if (!Def || Def->Category != XWItems::GetAppeasementCategory() || !XWSequence::FitsPromotion(Pathway, *Cost, *It) || Used.Contains(It->DefId)) { continue; }
 			Used.Add(It->DefId);
 			Out.Add(I);
 		}

@@ -70,3 +70,4 @@ B.Cheap,Input.Cost,0,1.5,Inverse,,条件不贵（报酬占国库神性的比例�
 # 神谕三选一（King.Oracle）
 O.Progress,Input.Progress,-1,1,Linear,,离完成近（0.5 ~ 1）
 O.TierFit,Input.TierFit,0,1,Linear,,档位合不合王的野心
+O.Feasible,Input.Feasible,-0.333,1,Linear,,办得到（第一版落地 L9c-1a）：AI/OracleEdicts.csv 列的敕令此刻有一道下得出 = 1，都下不出 = 0（分 × 0.25，主线三张都办不到时照旧挑）

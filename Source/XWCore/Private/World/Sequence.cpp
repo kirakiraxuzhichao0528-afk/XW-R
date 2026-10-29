@@ -293,6 +293,11 @@ void GetPathwayPrimaryAttributes(FName Pathway, TArray<EAttribute>& Out)
 	for (int32 I = 0; I < FMath::Min(Def->PrimaryAttributeCount, Order.Num()); ++I) { Out.Add((EAttribute)Order[I]); }
 }
 
+bool FitsPromotion(FName Pathway, const FSequencePromotionDef& Cost, const FItemInstance& Item)
+{
+	return (int32)Item.Tier >= (int32)Cost.Tier && (Cost.bAnyAttribute || FitsPathway(Pathway, Item.DefId));
+}
+
 bool FitsPathway(FName Pathway, FName AppeasementKind)
 {
 	const FAppeasementKindDef* Kind = XWAppeasementKinds::Find(AppeasementKind);
@@ -569,10 +574,10 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 			return EBreakthroughResult::BadAppeasement;
 		}
 		Seen.Add(H);
-		const int32 Over = (int32)It->Tier - (int32)Cost->Tier;   // 正好，或高一档（完美晋升）
-		if (Over < 0 || Over > 1) { return EBreakthroughResult::WrongAppeasementTier; }
-		Overtier += Over;
-		if (!FitsPathway(Pathway, It->DefId) || Kinds.Contains(It->DefId)) { return EBreakthroughResult::WrongAppeasementKind; }
+		const int32 Over = (int32)It->Tier - (int32)Cost->Tier;   // 不低于要的都能顶（L9c-1c）；高于的算完美晋升的一件
+		if (Over < 0) { return EBreakthroughResult::WrongAppeasementTier; }
+		Overtier += Over > 0 ? 1 : 0;
+		if ((!Cost->bAnyAttribute && !FitsPathway(Pathway, It->DefId)) || Kinds.Contains(It->DefId)) { return EBreakthroughResult::WrongAppeasementKind; }
 		Kinds.Add(It->DefId);
 		Stored += It->StoredReason;
 	}
