@@ -8,10 +8,10 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Obedience](../2-Systems/COURT/听令.md) | COURT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md) | — |  |
 | [BASE.Weights](../2-Systems/COURT/权重与方针表.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
-| [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 保留 | [UI.GameUI](UI/局内界面.md)、[UI.TopBar](UI/顶栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
+| [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 保留 | [UI.GameUI](UI/局内界面.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.TopBar](UI/顶栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
 | [COURT.Dialogue](../2-Systems/COURT/对话.md) | COURT | 部分 | 保留 | [UI.Dialogue](UI/召见对话框.md) | — |  |
 | [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
-| [DRIVE.PlayerEvents](../2-Systems/COURT/玩家事件.md) | COURT | 部分 | 重做 | [UI.GameUI](UI/局内界面.md)、[UI.NotifyBar](UI/通知栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
+| [DRIVE.PlayerEvents](../2-Systems/COURT/玩家事件.md) | COURT | 部分 | 保留 | [UI.GameUI](UI/局内界面.md)、[UI.NotifyBar](UI/通知栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
 | [LAND.Government](../2-Systems/COURT/政体.md) | COURT | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [LAND.Governor](../2-Systems/COURT/王与城主.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Chronicle](../2-Systems/STORY/编年史与世界事件.md) | STORY | 在跑 | 保留 | [UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.NotifyBar](UI/通知栏.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
@@ -68,13 +68,13 @@
 | [YOG.Gaze](../2-Systems/GODS/神注视.md) | GODS | 部分 | 保留 | — | — |  |
 | [YOG.Gods](../2-Systems/GODS/神.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [YOG.Oracles](../2-Systems/GODS/神谕.md) | GODS | 在跑 | 保留 | [UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | — |  |
-| [YOG.OuterGods](../2-Systems/GODS/外神.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |
-| [YOG.Reason](../2-Systems/GODS/理性池.md) | GODS | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
+| [YOG.OuterGods](../2-Systems/GODS/外神.md) | GODS | 在跑 | 保留 | — | [ART.MapRenderer](Visual/地图渲染器.md) | 没有界面展示 |
+| [YOG.Reason](../2-Systems/GODS/理性池.md) | GODS | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [YOG.Religion](../2-Systems/GODS/宗教体制.md) | GODS | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [YOG.YogStart](../2-Systems/GODS/犹格开局.md) | GODS | 在跑 | 保留 | [UI.AdamChildPicker](UI/亚当之子选人卡.md)、[UI.CapitalPicker](UI/选首都.md) | — |  |
 | [DRIVE.Commands](../2-Systems/DRIVE/指令层.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.LLM](../2-Systems/DRIVE/大模型.md) | DRIVE | 在跑 | 保留 | [UI.Settings](UI/设置.md) | — |  |
-| [DRIVE.Observation](../2-Systems/DRIVE/观察层.md) | DRIVE | 在跑 | 重做 | — | — | 没有界面展示 |
+| [DRIVE.Observation](../2-Systems/DRIVE/观察层.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.PlayerInput](../2-Systems/DRIVE/玩家输入与开发命令.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.Replay](../2-Systems/DRIVE/重放.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
 | [DRIVE.RuleAI](../2-Systems/DRIVE/规则兜底.md) | DRIVE | 在跑 | 保留 | — | — | 没有界面展示 |
@@ -82,7 +82,7 @@
 | [BASE.Documents](../2-Systems/WORLD/文书.md) | WORLD | 部分 | 保留 | — | — |  |
 | [BASE.Effects](../2-Systems/WORLD/效果.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/WORLD/实体表.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | [UI.RewardShatter](UI/碎瓶结算.md) | — |  |
+| [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | [UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | — |  |
 | [BASE.Hex](../2-Systems/WORLD/六边形网格.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Movement](../2-Systems/WORLD/移动.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Spatial](../2-Systems/WORLD/空间查询.md) | WORLD | 部分 | 保留 | — | — |  |

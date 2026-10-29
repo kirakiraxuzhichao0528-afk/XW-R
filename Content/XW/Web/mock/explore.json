@@ -1,0 +1,91 @@
+{
+ "sites": [
+  {
+   "id": 3,
+   "name": "沉没的石门",
+   "kind": "海渊",
+   "chapter": 1,
+   "chapters": 4,
+   "await": true
+  }
+ ],
+ "site": {
+  "id": 3,
+  "name": "沉没的石门",
+  "kind": "海渊",
+  "kindId": "Abyss",
+  "difficulty": 3,
+  "chapter": 1,
+  "chapters": 4,
+  "clues": 1,
+  "chapterTurns": 2,
+  "turnsPerChapter": 2,
+  "await": true,
+  "memorial": false,
+  "fighting": false,
+  "suggested": "C2",
+  "text": "退潮以后，石门露出了一半。门楣上的字不是任何一种你认得的字，可盯得久了，它们像是在慢慢换位置。",
+  "dread": 2,
+  "key": false,
+  "choices": [
+   {
+    "id": "C1",
+    "text": "沿着石阶下到门边",
+    "combat": false,
+    "special": false,
+    "expected": 9.5,
+    "attrs": [
+     "敏捷",
+     "智力"
+    ],
+    "modifier": 0
+   },
+   {
+    "id": "C2",
+    "text": "把门砸开",
+    "combat": true,
+    "special": false,
+    "expected": 0,
+    "attrs": [],
+    "modifier": 0
+   },
+   {
+    "id": "C3",
+    "text": "让白鸦读出门楣上的字",
+    "combat": false,
+    "special": true,
+    "expected": 12.1,
+    "attrs": [
+     "智力"
+    ],
+    "modifier": 2
+   }
+  ],
+  "team": [
+   {
+    "h": "5.0",
+    "name": "白鸦",
+    "leader": true,
+    "attrs": [
+     {
+      "name": "力量",
+      "value": 9
+     },
+     {
+      "name": "耐力",
+      "value": 11
+     },
+     {
+      "name": "智力",
+      "value": 15
+     },
+     {
+      "name": "敏捷",
+      "value": 12
+     }
+    ]
+   }
+  ],
+  "chance": 0.62
+ }
+}

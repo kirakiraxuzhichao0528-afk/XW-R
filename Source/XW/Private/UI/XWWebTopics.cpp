@@ -260,6 +260,7 @@ namespace
 			const TSharedRef<FJsonObject> V = MakeShared<FJsonObject>();
 			V->SetNumberField(TEXT("id"), E.Id);
 			V->SetStringField(TEXT("kind"), K ? K->DisplayName : E.Kind.ToString());
+			V->SetStringField(TEXT("kindId"), E.Kind.ToString());   // 探索的差事在敕令页给「看探索」（L9a-11）
 			V->SetStringField(TEXT("leader"), E.Leader.IsSet() ? XWFamily::GetDisplayName(World, E.Leader) : FString());
 			V->SetNumberField(TEXT("members"), E.Members.Num());
 			V->SetStringField(TEXT("target"), E.Target.IsSet() ? XWNetwork::GetNodeName(World, E.Target) : FString());

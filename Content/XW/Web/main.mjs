@@ -8,6 +8,8 @@ import { mountPerson } from './panels/person.mjs';
 import { mountCity } from './panels/city.mjs';
 import { mountRegime } from './panels/regime.mjs';
 import { mountDiplo } from './panels/diplo.mjs';
+import { mountExplore } from './panels/explore.mjs';
+import { mountTalk } from './panels/talk.mjs';
 
 const root = document.getElementById('ui');
 const memorials = mountMemorials(root);   // L9a-3：奏章全屏页（游戏里所有打开奏章的入口都转到这里）
@@ -24,6 +26,10 @@ const regime = mountRegime(root);         // L9a-8：体制与朝廷页（一页
 onDev('regime', on => regime.show(on));
 const diplo = mountDiplo(root);           // L9a-9：外交页（谈判桌点「交易」才打开）
 onDev('diplo', on => diplo.show(on));
+const explore = mountExplore(root);       // L9a-11：探索页
+onDev('explore', on => explore.show(on));
+const talk = mountTalk(root);             // L9a-11：召见对话（开了新的一场自己打开）
+onDev('talk', on => talk.show(on));
 
 ready.then(mode => {
   log('web ui ready: ' + mode);
@@ -34,4 +40,5 @@ ready.then(mode => {
   if (mode === 'preview' && location.hash === '#city') city.show(true);
   if (mode === 'preview' && location.hash === '#regime') regime.show(true);
   if (mode === 'preview' && location.hash === '#diplo') diplo.show(true);
+  if (mode === 'preview' && location.hash === '#explore') explore.show(true);
 });

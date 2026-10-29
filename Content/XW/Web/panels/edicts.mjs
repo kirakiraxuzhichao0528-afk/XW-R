@@ -16,7 +16,7 @@ const SUIT_SVG = {
 const KEYS = ['Web.Nav.Edicts', 'Web.Edict.En', 'Web.Edict.Errands', 'Web.Edict.Draft', 'Web.Edict.Target', 'Web.Edict.Issue', 'Web.Edict.IssueEn',
   'Web.Edict.Force', 'Web.Edict.ForceEn', 'Web.Edict.ForceCost', 'Web.Edict.Pressure', 'Web.Edict.Promise', 'Web.Edict.Review', 'Web.Edict.Yes', 'Web.Edict.No',
   'Web.Edict.Locked', 'Web.Edict.Cooldown', 'Web.Edict.Schemes', 'Web.Edict.Fate', 'Web.Edict.Nudged', 'Web.Edict.NoErrand', 'Web.Edict.Pick', 'Web.Edict.Will',
-  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Edict.Leader', 'Web.Edict.Members', ...['SchemeEn', 'SchemeHint', 'SchemeActive', 'SchemeOpen', 'SchemeClose', 'SchemeNone', 'SchemeYears', 'SchemeEdicts', 'SchemeAttach', 'SchemeNoAttach'].map(k => 'Web.Edict.' + k), 'Web.Memo.Close',
+  'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Edict.Leader', 'Web.Edict.Members', 'Web.Explore.Open', ...['SchemeEn', 'SchemeHint', 'SchemeActive', 'SchemeOpen', 'SchemeClose', 'SchemeNone', 'SchemeYears', 'SchemeEdicts', 'SchemeAttach', 'SchemeNoAttach'].map(k => 'Web.Edict.' + k), 'Web.Memo.Close',
   ...CLASSES.map(c => 'Web.Edict.Class.' + c), ...['Instant', 'Errand', 'Play'].map(s => 'Web.Edict.Settle.' + s),
   ...['Wands', 'Cups', 'Swords', 'Pentacles'].map(s => 'Web.Tarot.' + s),
   ...['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Page', 'Knight', 'Queen', 'King'].map(r => 'Web.Tarot.Rank.' + r)];
@@ -115,7 +115,7 @@ export function mountEdicts(root) {
       const p = r.progress <= 1 ? Math.round(r.progress * 100) : Math.round(r.progress);
       return `<div class="erow">${ico('hourglass')}<div><b>${esc(r.kind)}</b><small>${esc(r.leader)}${r.members ? ` +${r.members}` : ''}${r.target ? ' · ' + esc(r.target) : ''}</small></div>
         <div><div class="row"><span class="num">${p}%</span><span>${esc(t('Web.Edict.Deadline', { Turn: r.deadline }))}${r.secret ? ' · ' + esc(t('Web.Edict.Exposed', { Count: r.exposures })) : ''}</span></div><div class="segbar"><i style="width:${Math.min(100, p)}%"></i></div></div>
-        <button class="fate" data-fate="${r.id}" ${r.canNudge && !r.nudged ? '' : 'disabled'}>${ico('hourglass')}<span>${esc(t(r.nudged ? 'Web.Edict.Nudged' : 'Web.Edict.Fate'))}</span></button></div>`;
+        ${r.kindId === 'Explore' ? `<button class="fate" data-explore>${ico('ancient_ruins')}<span>${esc(t('Web.Explore.Open'))}</span></button>` : ''}<button class="fate" data-fate="${r.id}" ${r.canNudge && !r.nudged ? '' : 'disabled'}>${ico('hourglass')}<span>${esc(t(r.nudged ? 'Web.Edict.Nudged' : 'Web.Edict.Fate'))}</span></button></div>`;
     }).join('') || `<p class="none">${esc(t('Web.Edict.NoErrand'))}</p>`;
 
     let draftHtml = `<p class="none">${esc(t('Web.Edict.Pick'))}</p>`;
@@ -161,6 +161,7 @@ export function mountEdicts(root) {
     page.querySelectorAll('[data-leader]').forEach(b => b.onclick = () => { draft.leader = b.dataset.leader; draft.members.delete(draft.leader); sendDraft(); render(); });
     page.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { const h = b.dataset.member; draft.members.has(h) ? draft.members.delete(h) : draft.members.add(h); sendDraft(); render(); });
     page.querySelectorAll('[data-review]').forEach(b => b.onclick = () => { draft.review = draft.review === 1 ? 0 : 1; sendDraft(); render(); });
+    page.querySelectorAll('[data-explore]').forEach(b => b.onclick = () => { show(false); window.__xw.open('explore'); });   // 看探索（L9a-11）
     page.querySelectorAll('[data-fate]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'YogFate', Slot: +b.dataset.fate }); result = r.text || r.code; render(); });
     const issue = async force => {
       const x = sel && edict(sel);
@@ -273,7 +274,7 @@ const CSS = `
 .edict-page .sec .ico { color: var(--gold); align-self: center; }
 .edict-page .sec .dots { flex: 1; align-self: center; height: 1px; background-image: linear-gradient(90deg, var(--bone-faint) 50%, transparent 0); background-size: 6px 1px; }
 .edict-page .sec .ok { color: var(--mint); } .edict-page .sec .bad { color: var(--rose); }
-.edict-page .erow { display: grid; grid-template-columns: 28px minmax(0,1.4fr) minmax(0,1fr) 150px; gap: 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--bone-faint); font-size: 13px; }
+.edict-page .erow { display: grid; grid-template-columns: 28px minmax(0,1.4fr) minmax(0,1fr) auto auto; gap: 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--bone-faint); font-size: 13px; }
 .edict-page .erow > .ico { font-size: 22px; color: var(--bone-dim); }
 .edict-page .erow b { font-family: var(--f-display); font-size: 15px; }
 .edict-page .erow small { display: block; color: var(--bone-dim); font-size: 12px; }

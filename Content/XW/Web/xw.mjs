@@ -36,7 +36,7 @@ window.__xw.probe = s => { const [x, y] = String(s).split(' ').map(Number); cons
   log('probe ' + s + ' -> ' + (e ? e.tagName + '.' + e.className + ' act=' + (e.closest('[data-act]')?.dataset.act || '') : 'none') + ' vw=' + innerWidth); };
 // 整页面板（L9a-3 起）：游戏调 __xw.open('memorials') 打开、__xw.close('') 全关（Esc 落在游戏那边时）
 const openHandlers = new Map();
-window.__xw.open = name => { const f = openHandlers.get(name); if (f) f(true); };
+window.__xw.open = (name, arg) => { const f = openHandlers.get(name); if (f) f(true, arg); };   // arg：页自己认的参数（如探索页看哪一处）
 window.__xw.close = () => { openHandlers.forEach(f => f(false)); };
 /** 登记一个整页面板的开关 */
 export function onOpen(name, fn) { openHandlers.set(name, fn); }   // 调试：最近一次收到的各话题（XW.Web js 里看）
