@@ -72,6 +72,9 @@ body.preview .glass { backdrop-filter: blur(14px) saturate(1.2); }
 .chip.urgent { border-color: var(--rose); color: var(--rose); }
 .chip.secret { border-color: rgba(143,115,230,.7); color: #c9b8ff; }
 
+/* 整页面板开着时（body[data-page]）主界面收起 */
+body[data-page] .hud-nav, body[data-page] .hud-feed, body[data-page] .hud-act, body[data-page] .hud-hint { display: none !important; }
+
 /* 提示条（指令结果） */
 .toast { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); padding: 10px 22px; background: rgba(11,7,9,.9); border-left: 3px solid var(--gold); font-size: 14px; white-space: nowrap; }
 .toast.bad { border-left-color: var(--rose); color: #ffd0d6; }

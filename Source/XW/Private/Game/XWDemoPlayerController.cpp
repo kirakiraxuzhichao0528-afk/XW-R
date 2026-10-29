@@ -919,6 +919,7 @@ void AXWDemoPlayerController::BuildGameHud()
 void AXWDemoPlayerController::RemoveGameHud()
 {
 	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
+	WebPage.Empty();
 	RemoveWidget(VoiceRoot);
 	VoiceBubbles.Reset();
 	RemoveWidget(YieldLayerRoot);
@@ -3126,6 +3127,8 @@ void AXWDemoPlayerController::IssueOracleCommand(const FXWCommand& Command, cons
 void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 {
 	if (!GEngine || !GEngine->GameViewport) { return; }
+	// 奏章页换成网页的全屏奏章（L9a-3）：所有入口（朝政入口、通知、下一个事件、开发命令）都走这里
+	if (Page == 3 && WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"memorials\"")); return; }
 	PolicySel.Page = FMath::Clamp(Page, 0, 3);
 	PolicySel.ReplaceHolder = FPersonHandle();
 	RefreshPolicyPanel(true);
@@ -3999,6 +4002,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 	if (WasInputKeyJustPressed(EKeys::Escape))
 	{
+		if (!WebPage.IsEmpty() && WebUI.IsValid()) { WebUI->Call(TEXT("close"), TEXT("\"\"")); return; }   // 网页的整页面板（L9a-3 起）先关
 		if (bPlacing) { EndPlacement(); return; }   // 先退出放置模式（A-8b）
 		if (PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); return; }   // 再退出「移动」「攻击」选目标
 		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a）
@@ -4087,7 +4091,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 bool AXWDemoPlayerController::IsHotkeyBlocked() const
 {
-	return bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen || bGameOverOpen
+	return !WebPage.IsEmpty() || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen || bGameOverOpen
 		|| bCapitalPicking || bChildPickOpen || bCapitalConfirmOpen || bPlacing || PendingConfirm != nullptr;
 }
 
@@ -4817,6 +4821,7 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 	}
 	else if (Name == TEXT("edicts")) { ShowToast(XWText::Get(TEXT("Web.Nav.EdictsLater")), false); }   // 敕令面板 L9a-4
 	else if (Name == TEXT("endturn")) { PressTurnButton(); }
+	else if (Name == TEXT("page")) { WebPage = Arg; }   // 网页的整页面板开了 / 关了（L9a-3）：开着时挡快捷键、主界面收起
 	else if (Name == TEXT("voice"))
 	{
 		// 心声开关（免费，L5f）：和 V 键同一条路

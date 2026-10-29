@@ -1,5 +1,14 @@
 { "list": [
-  { "id": 3, "form": "禀报", "author": "铁颚", "urgent": true, "secret": false, "held": false, "delegate": "", "said": "臣急奏：北境林中见兽群踪迹，约二十余头，夜里已叼走羊三只。", "innerRead": true, "inner": "其实只看见了脚印，数没数清我也不知道。", "readOnly": false, "canApprove": true, "why": "" },
-  { "id": 4, "form": "请示", "author": "芦", "urgent": true, "secret": false, "held": false, "delegate": "", "said": "臣伏请：湖畔今春涝，稻田淹了三成，伏乞吾王开恩，今年减交一档。", "innerRead": false, "inner": "", "readOnly": false, "canApprove": false, "why": "内政精力不够（还剩 0，要 1）" },
-  { "id": 7, "form": "密折", "author": "白鸦", "urgent": false, "secret": true, "held": false, "delegate": "", "said": "臣密奏：使节黑羽此番出使阿卡德，私受其王金一袋。", "innerRead": false, "inner": "", "readOnly": true, "canApprove": true, "why": "" }
+  { "id": 3, "form": "禀报", "formId": "Report", "author": "铁颚", "urgent": true, "secret": false, "held": false, "delegate": "", "turn": 7, "deadline": 9, "energy": "内政",
+    "chain": ["灰耳", "铁颚"], "said": "臣急奏：北境林中见兽群踪迹，约二十余头，夜里已叼走羊三只。北哨城墙低矮，守者不过五人。伏乞吾王遣人清剿，以安边民。",
+    "innerRead": true, "inner": "其实只看见了脚印，数没数清我也不知道。多报一点，王才会派人来。", "truth": "false", "readOnly": false,
+    "canApprove": true, "why": "", "canReject": true, "whyReject": "", "canHold": true, "whyHold": "" },
+  { "id": 4, "form": "请示", "formId": "Request", "author": "芦", "urgent": true, "secret": false, "held": false, "delegate": "", "turn": 7, "deadline": 8, "energy": "内政",
+    "chain": ["芦"], "said": "臣伏请：湖畔今春涝，稻田淹了三成。若照旧上交，城中存粮不足以度夏。伏乞吾王开恩，今年减交一档。",
+    "innerRead": false, "inner": "", "truth": "", "readOnly": false,
+    "canApprove": false, "why": "内政精力不够（还剩 0，要 1）", "canReject": true, "whyReject": "", "canHold": true, "whyHold": "" },
+  { "id": 7, "form": "密折", "formId": "Memo", "author": "白鸦", "urgent": false, "secret": true, "held": false, "delegate": "", "turn": 6, "deadline": 0, "energy": "内政",
+    "chain": ["白鸦"], "said": "臣密奏：使节黑羽此番出使阿卡德，私受其王金一袋。结盟之议，恐有人从中渔利，伏乞圣察。",
+    "innerRead": false, "inner": "", "truth": "", "readOnly": true,
+    "canApprove": true, "why": "", "canReject": false, "whyReject": "只阅的奏章不能驳", "canHold": true, "whyHold": "" }
 ] }

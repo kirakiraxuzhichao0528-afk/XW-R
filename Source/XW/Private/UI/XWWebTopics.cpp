@@ -7,13 +7,16 @@
  * | 话题 | 内容 | 谁用 |
  * | --- | --- | --- |
  * | meta | 回合、语言、心声开关 | 所有面板 |
- * | memorials | 王手里没批完的奏章（照政令面板奏章页的口径） | L9a-1 试样面板；L9a-3 奏章匣 |
+ * | memorials | 王手里没批完的奏章（照政令面板奏章页的口径）；L9a-3 加批法能不能下、形态、期限、精力、层层上递的一串、实不实 | L9a-1 试样面板；L9a-3 奏章全屏页 |
  */
 
 #include "UI/XWWebUI.h"
 
 #include "Core/XWText.h"
 #include "World/Commands.h"
+#include "World/Authority.h"
+#include "World/Documents.h"
+#include "World/Family.h"
 #include "World/Memorials.h"
 #include "World/XWWorld.h"
 #include "World/YogAbilities.h"
@@ -54,15 +57,42 @@ namespace
 			// 心声：开着、读过才给（读一本心声走指令 ReadInner）
 			V->SetStringField(TEXT("inner"), bVoice && M->bInnerRead ? XWMemorials::RenderInner(World, *M) : FString());
 			V->SetBoolField(TEXT("readOnly"), bReadOnly);
-			FXWCommand C;
-			C.Verb = ECommandVerb::Rescript;
-			C.Issuer = World.GetRulerOf(Civ);
-			C.Source = ECommandSource::Player;
-			C.Slot = M->Id;
-			C.Id = bReadOnly ? FName(TEXT("Read")) : FName(TEXT("Approve"));
-			const FCommandResult R = XWCommand::Check(World, C);
-			V->SetBoolField(TEXT("canApprove"), R.bOk);
-			V->SetStringField(TEXT("why"), R.bOk ? FString() : R.Text);
+			// 每种批法现在能不能下（不能的写原因）：准 / 阅、驳、留中
+			auto CheckVerdict = [&](const TCHAR* Verdict, const TCHAR* OkField, const TCHAR* WhyField)
+			{
+				FXWCommand C;
+				C.Verb = ECommandVerb::Rescript;
+				C.Issuer = World.GetRulerOf(Civ);
+				C.Source = ECommandSource::Player;
+				C.Slot = M->Id;
+				C.Id = FName(Verdict);
+				const FCommandResult R = XWCommand::Check(World, C);
+				V->SetBoolField(OkField, R.bOk);
+				V->SetStringField(WhyField, R.bOk ? FString() : R.Text);
+			};
+			CheckVerdict(bReadOnly ? TEXT("Read") : TEXT("Approve"), TEXT("canApprove"), TEXT("why"));
+			CheckVerdict(TEXT("Reject"), TEXT("canReject"), TEXT("whyReject"));
+			CheckVerdict(TEXT("Hold"), TEXT("canHold"), TEXT("whyHold"));
+			// 全屏奏章页（L9a-3）：形态 Id（选图标）、回合与期限、读批花哪类精力、层层上递的那一串（最初写的人 → 改过它的人）
+			V->SetStringField(TEXT("formId"), GetMemorialFormId(M->Form));
+			V->SetNumberField(TEXT("turn"), M->Turn);
+			V->SetNumberField(TEXT("deadline"), M->Deadline);
+			V->SetStringField(TEXT("energy"), GetEnergyKindName(XWMemorials::GetEnergyKind(World, M->Id)));
+			TArray<TSharedPtr<FJsonValue>> Chain;
+			{
+				TArray<FString> Names;
+				const FDocument* D = XWDocs::Find(World, M->Document);
+				for (int32 Guard = 0; D && Guard < 8; ++Guard)
+				{
+					if (D->Parent == INDEX_NONE) { Names.Insert(XWFamily::GetDisplayName(World, D->Speaker.AsPerson()), 0); break; }
+					Names.Insert(XWFamily::GetDisplayName(World, D->Editor), 0);
+					D = XWDocs::Find(World, D->Parent);
+				}
+				for (const FString& N : Names) { if (!N.IsEmpty()) { Chain.Add(MakeShared<FJsonValueString>(N)); } }
+			}
+			V->SetArrayField(TEXT("chain"), Chain);
+			// 心声开着、读过了才说实不实
+			V->SetStringField(TEXT("truth"), bVoice && M->bInnerRead ? (XWMemorials::IsTruthful(World, *M) ? TEXT("true") : TEXT("false")) : TEXT(""));
 			List.Add(MakeShared<FJsonValueObject>(V));
 		}
 		const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();

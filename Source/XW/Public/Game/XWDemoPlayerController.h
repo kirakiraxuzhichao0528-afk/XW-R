@@ -351,6 +351,8 @@ private:
 	int32 VoiceBurstTurn = -1;
 	/** 网页界面层的「界面动作」（L9a-2）：开 Slate 面板、点通知、结束回合按钮 */
 	void HandleWebAction(const FString& Name, const FString& Arg);
+	/** 网页现在开着哪个整页面板（空 = 没有；L9a-3 起奏章） */
+	FString WebPage;
 	/** 网页主界面要的局内界面状态（话题 hud） */
 	TSharedPtr<class FJsonObject> BuildWebHud() const;
 	/** 神迹的低语（R-8）：点了带低语的格，字浮在模型头顶，淡入、停一会、淡出（同 Scripts/three/showcase.html 的 #whisper） */

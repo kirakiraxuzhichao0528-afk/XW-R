@@ -1,9 +1,5 @@
 ﻿# ウェブ UI レイヤー（第一版落地 L9a-1）の文字。英語の装飾文字はそのまま
 Key,Text
-Web.Trial.Title,上奏箱 · ウェブ層の試作
-Web.Trial.En,MEMORIALS
-Web.Trial.Note,ウェブ UI レイヤーの試作：データの橋渡し・クリック透過・キー入力・ぼかしの確認用。正式な上奏画面は L9a-3 で作る
-Web.Trial.Close,閉じる
 Web.Btn.ApproveEn,APPROVE
 Web.Btn.ReadEn,READ
 Web.Nav.Edicts,勅令
@@ -20,3 +16,16 @@ Web.Feed.News,出来事
 Web.Turn.En,END TURN · ENTER
 Web.Voice.Label,心の声 V
 Web.Voice.Hint,心の声オン · 画面内の外にいる人の本音が聞こえる；城内の人・用事中の人は聞こえない
+Web.Memo.En,MEMORIALS · ESC TO RETURN
+Web.Memo.Pending,未裁可
+Web.Memo.Cost,一件の裁可 · {Energy} 1
+Web.Memo.VoiceOn,心の声オン
+Web.Memo.VoiceOff,心の声を聞く
+Web.Memo.VoiceIdle,心の声で上奏した者の本音を見る（無料）
+Web.Memo.True,偽りなし
+Web.Memo.False,偽りあり
+Web.Memo.King,王
+Web.Memo.Deadline,期限 · 第 {Turn} ターン
+Web.Memo.Close,戻る
+Web.Btn.RejectEn,REJECT
+Web.Btn.HoldEn,HOLD

@@ -29,7 +29,16 @@ window.__xw = {
   result(tag, r) { const f = pending.get(tag); pending.delete(tag); if (f) f(r); },
   dev(name, on) { const f = devHandlers.get(name); if (f) f(on); }
 };
-window.__xw.last = lastData;   // 调试：最近一次收到的各话题（XW.Web js 里看）
+window.__xw.last = lastData;
+// 调试：报出视口某点上是哪个元素（XW.Web js window.__xw.probe('1420 127')；-ExecCmds 里不能有逗号，所以收一个字符串）
+window.__xw.probe = s => { const [x, y] = String(s).split(' ').map(Number); const e = document.elementFromPoint(x, y);
+  log('probe ' + s + ' -> ' + (e ? e.tagName + '.' + e.className + ' act=' + (e.closest('[data-act]')?.dataset.act || '') : 'none') + ' vw=' + innerWidth); };
+// 整页面板（L9a-3 起）：游戏调 __xw.open('memorials') 打开、__xw.close('') 全关（Esc 落在游戏那边时）
+const openHandlers = new Map();
+window.__xw.open = name => { const f = openHandlers.get(name); if (f) f(true); };
+window.__xw.close = () => { openHandlers.forEach(f => f(false)); };
+/** 登记一个整页面板的开关 */
+export function onOpen(name, fn) { openHandlers.set(name, fn); }   // 调试：最近一次收到的各话题（XW.Web js 里看）
 
 export const isGame = () => mode === 'game';
 
