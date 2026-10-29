@@ -12,6 +12,7 @@
 #include "World/Kin.h"
 #include "World/Network.h"
 #include "World/XWWorld.h"
+#include "World/YogAbilities.h"
 #include "Core/XWText.h"
 
 namespace
@@ -56,7 +57,7 @@ namespace
 void XWPersonPanel::BuildFamily(const FXWWorld& World, FPersonHandle Handle, FXWPersonPanelData& Out)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
-	if (!P || P->IsMonster() || !P->Civilization.IsSet() || !World.IsPlayerControlled(P->Civilization)) { return; }   // 只给本国的人
+	if (!P || P->IsMonster() || !P->Civilization.IsSet() || (!World.IsPlayerControlled(P->Civilization) && !XWYogAbilities::IsRevealed(World, Handle))) { return; }   // 只给本国的人；别国的人看了面板这一回合也给（L9a-6）
 	Out.bHasFamily = true;
 
 	// 家族与族长

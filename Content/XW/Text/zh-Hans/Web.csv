@@ -136,3 +136,134 @@ Web.Edict.SchemeYears,{Years} 年
 Web.Edict.SchemeEdicts,挂了 {Count} 道敕令
 Web.Edict.SchemeAttach,挂在谋划下
 Web.Edict.SchemeNoAttach,不挂
+# 人物卡与人物页（第一版落地 L9a-6）
+Web.Person.Title,人物
+Web.Person.En,PERSON · ESC TO RETURN
+Web.Person.Open,人物页
+Web.Person.Own,本国
+Web.Person.Foreign,别国 · {Civ}
+Web.Person.OnMap,出城
+Web.Person.InCity,在城里
+Web.Person.Busy,办差中
+Web.Person.Sick,染病
+Web.Person.Protagonist,主角
+Web.Person.Divinity,神性
+Web.Person.Age,年龄
+Web.Person.MainGod,主信
+Web.Person.Tab.over,概况
+Web.Person.Tab.overEn,OVERVIEW
+Web.Person.Tab.bond,关系
+Web.Person.Tab.bondEn,BONDS
+Web.Person.Tab.inner,他心里
+Web.Person.Tab.innerEn,INNER VOICE
+Web.Person.Tab.life,人生
+Web.Person.Tab.lifeEn,LIFE
+Web.Person.Tab.kin,家族
+Web.Person.Tab.kinEn,KIN
+Web.Person.Tab.gear,装备与术式
+Web.Person.Tab.gearEn,GEAR · SKILLS
+Web.Person.Attrs,四维与性格
+Web.Person.AttrsEn,ATTRIBUTES
+Web.Person.Mbti,性格 {Type} 型 · 主导 {Dom}
+Web.Person.MbtiNone,性格还没定
+Web.Person.Stack1,主导
+Web.Person.Stack2,辅助
+Web.Person.Stack3,第三
+Web.Person.Stack4,劣势
+Web.Person.Usual,平时：{Text}
+Web.Person.Stress,压力大时：{Text}
+Web.Person.Body,心气与神性
+Web.Person.BodyEn,MORALE · DIVINITY
+Web.Person.Wounded,伤兵池
+Web.Person.Seq,序列
+Web.Person.Gaze,神注视
+Web.Person.GazeLine,注视 {V}{Gazed}
+Web.Person.Gazed,（已被注视）
+Web.Person.Boon,恩赐：四维
+Web.Person.BoonMark,恩赐：四维与特色
+Web.Person.NoGaze,还没有神注视他
+Web.Person.Chosen,神选
+Web.Person.NotChosen,不是哪位神的神选
+Web.Person.Doing,正在做与技艺
+Web.Person.DoingEn,DOING · CRAFTS
+Web.Person.Errand,{Kind} · 进度 {Pct}% · 约 {Eta} 回合 · 期限第 {Turn} 回合
+Web.Person.ErrandNoEta,{Kind} · 进度 {Pct}% · 期限第 {Turn} 回合
+Web.Person.ErrandTarget,对象：{Target}
+Web.Person.LeaveWarn,离开这一格就放弃，钱不退；下令走开前会再提醒一次
+Web.Person.NoErrand,没有在办的差事
+Web.Person.Move,移动力 {Left} / {Max} · 攻击 {Attacks} 次 · 射程 {Range}
+Web.Person.Crafts,技艺
+Web.Person.Adept,熟手
+Web.Person.Mentor,师父：{Name}
+Web.Person.NoCraft,还没有学过技艺
+Web.Person.Hidden,别国的人：要「看面板」才看得到
+Web.Person.Rank,状态
+Web.Person.Morale,心气
+Web.Person.MoraleSub,立场 {Stances} · 心境 {Moods}
+Web.Person.Tastes,爱好与需求
+Web.Person.Stances,立场
+Web.Person.Cared,最在乎的人
+Web.Person.Grudges,仇人
+Web.Person.Others,另有 {Count} 人
+Web.Person.Why,为什么（最近几笔，新的在前）
+Web.Person.NoRel,还没有和谁打过交道
+Web.Person.Legend,线越粗越重
+Web.Person.LegendGrudge,仇人（虚线）
+Web.Person.Legend.Love,爱慕
+Web.Person.Legend.Affection,亲近
+Web.Person.Legend.Trust,信任
+Web.Person.Legend.Respect,尊敬
+Web.Person.Legend.Fear,恐惧
+Web.Person.Affection,对王的真实好感
+Web.Person.Grace,恩
+Web.Person.Dread,威
+Web.Person.Hate,恨
+Web.Person.GraceEn,GRACE
+Web.Person.DreadEn,DREAD
+Web.Person.HateEn,HATE
+Web.Person.GrudgeOf,恩怨最强：对「{Name}」{V}
+Web.Person.Love,藏着的爱慕：「{Name}」{V}
+Web.Person.Envy,藏着的较劲（嫉妒）：「{Name}」{V}
+Web.Person.NoSecret,没有藏着的爱慕与嫉妒
+Web.Person.Secret,藏着的
+Web.Person.Faith,信仰的把握
+Web.Person.FaithLine,主信「{God}」{V} · 比第二位领先 {Lead}；领先越少越容易被传教转走
+Web.Person.InnerNote,心声看到的全是关系网络的读数；心声开着才有这一页
+Web.Person.CardInner,对王 {V} · 恩 {Grace} · 威 {Dread} · 恨 {Hate}
+Web.Person.VoiceLock,开心声，听他心里怎么想
+Web.Person.VoiceLockNote,心声免费，按 V 或右下角的圆钮。开着时这里给出他对王的真实好感、恩威恨、藏着的爱慕与嫉妒、信仰的把握。
+Web.Person.VoiceOn,开心声
+Web.Person.ForeignLock,别国的人 · 情报看不到
+Web.Person.ForeignLockNote,「{Name}」是{Civ}的人。关系、人生、家族、装备只给本国的人看；用犹格的能力「看面板」，这一回合他的面板全开。
+Web.Person.Reveal,看面板 · 神事 1
+Web.Person.Revealed,这一回合已经看过面板
+Web.Person.LifeExp,经历
+Web.Person.LifeChr,编年史
+Web.Person.LifeTimes,{Count} 次
+Web.Person.LifeRange,第 {From} ~ {To} 回合
+Web.Person.LifeWith,和「{Name}」
+Web.Person.NoLife,还没有记下什么
+Web.Person.LifeNote,按回合排，新的在上：经历是他经过的事（种类、对方、几次），编年史是史书里写到他的条目。剧情给他贴的标签不显示。
+Web.Person.Adam,亚当之子
+Web.Person.AdamNote,父母是亚当
+Web.Person.AdamSibs,同为亚当之子
+Web.Person.Gen0,父母一辈
+Web.Person.Gen1,这一辈
+Web.Person.Gen2,子女一辈
+Web.Person.Gen3,孙辈
+Web.Person.NoKids,子女：无
+Web.Person.KinTip,活着的本国人点了选中他 · 灰的已故
+Web.Person.Political,政治联姻
+Web.Person.Dead,（已故）
+Web.Person.Gear,装备与身上带的
+Web.Person.Skills,术式槽
+Web.Person.Change,换…
+Web.Person.Combat,战斗
+Web.Person.Attacks,攻击次数
+Web.Person.Range,射程
+Web.Person.Acts,能做的事
+Web.Person.ActsEn,ACTIONS
+Web.Person.Cannot,不能：{Why}
+Web.Person.Gift,送礼…
+Web.Person.GiftEn,GIFT
+Web.Person.Chooser,选一个

@@ -102,6 +102,74 @@ function tarotBack(img) {
 // 假神谕底下那只眼（game-icons.net，CC BY 3.0）
 const EYE = ICONS2.eye;
 
+/* ---------- 人物牌（L9a-6，照闪卡样张的人物立绘）：流光按序列六档递增，凡人哑光 → 准神全彩、猩红描边 ---------- */
+const RANKS = [
+  { rk: 'MORTAL', foil: 0, edge: 0, star: 0, rain: 0, tint: [.94, .89, .8], sheen: .45, line: '#efe4cc' },
+  { rk: 'BELIEVER', foil: .3, edge: .12, star: 0, rain: .12, tint: [.82, .85, .9], sheen: .7, line: '#d8dde6' },
+  { rk: 'PRIEST', foil: .45, edge: .25, star: .3, rain: .32, tint: [.7, .9, .88], sheen: .8, line: '#bff3e7' },
+  { rk: 'BISHOP', foil: .62, edge: .45, star: .55, rain: .5, tint: [.91, .73, .29], sheen: .9, line: '#e9b949' },
+  { rk: 'ANGEL', foil: .82, edge: .72, star: .85, rain: .78, tint: [.95, .8, .4], sheen: 1, line: '#f3d27c' },
+  { rk: 'QUASIGOD', foil: 1, edge: 1, star: 1, rain: 1, tint: [.92, .3, .36], sheen: 1, line: '#ff8a96' }
+];
+export const rankLook = r => RANKS[Math.max(0, Math.min(5, r | 0))];
+function ruler(x, x0, y, w, col) { x.fillStyle = col; x.fillRect(x0, y, 46, 2); x.fillStyle = 'rgba(239,228,204,.3)'; for (let i = 0; i < w; i += 9) x.fillRect(x0 + i, y + 4, 1, 3); }
+const P = { cx: 260, cy: 250 };
+/** o：{ kind: 'person', rank, rankName, glyph, name, role, foreign（别国的文明名，本国空）, div, cap, hideDiv, age, god, inner, model } */
+function personLayers(o, img, portrait) {
+  const R = rankLook(o.rank), L = {}, r = o.rank | 0;
+  const tintCss = a => `rgba(${R.tint.map(v => Math.round(v * 255)).join(',')},${a})`;
+  { const c = canvas(), x = c.getContext('2d'); velvet(x, img, r >= 5 ? '#2c141b' : o.foreign ? '#1d1824' : '#241820');
+    glow(x, P.cx, P.cy + 80, 330, tintCss('A'), .1 + r * .05);
+    if (r >= 3) { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .05 + r * .015; x.fillStyle = tintCss(1); for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .19; x.beginPath(); x.moveTo(P.cx, -40); x.lineTo(P.cx + Math.cos(a - .04) * 1100, -40 + Math.sin(a - .04) * -1100); x.lineTo(P.cx + Math.cos(a + .04) * 1100, -40 + Math.sin(a + .04) * -1100); x.fill(); } x.restore(); }
+    if (r === 0) { x.save(); x.globalAlpha = .1; x.strokeStyle = C.bone; for (let yy = 60; yy < H; yy += 7) { x.beginPath(); x.moveTo(30, yy); x.lineTo(W - 30, yy); x.stroke(); } x.restore(); }
+    L.bg = c; }
+  { const c = canvas(W / 2, H / 2), x = c.getContext('2d'); x.scale(.5, .5); x.strokeStyle = '#fff'; const hy = 214;
+    if (r >= 1) ring(x, P.cx, hy, 120, 2);
+    if (r >= 2) { rays(x, P.cx, hy, 128, 160, 8, 2); ring(x, P.cx, hy, 140, 1.2, [3, 6]); }
+    if (r >= 3) { ring(x, P.cx, hy, 176, 2); rays(x, P.cx, hy, 176, 185, 60, 1.2); rays(x, P.cx, hy, 196, 250, 12, 1.6, Math.PI / 12); }
+    if (r >= 4) { x.lineWidth = 2; for (const sd of [-1, 1]) for (let k = 0; k < 6; k++) { x.beginPath(); const bx = P.cx + sd * (90 + k * 26), by = 300 + k * 18; x.moveTo(P.cx + sd * 70, 330); x.quadraticCurveTo(bx, by - 150 + k * 14, bx + sd * 60, by - 40); x.stroke(); } }
+    if (r >= 5) { ring(x, P.cx, hy, 232, 2.6); ring(x, P.cx, hy, 244, 1.2); rays(x, P.cx, hy, 244, 250, 120, 1.2); rays(x, P.cx, hy, 260, 380, 24, 1.2); }
+    if (r === 0) { x.globalAlpha = .4; ring(x, P.cx, hy, 120, 1, [2, 8]); }
+    L.line = c; }
+  L.sub = portrait || canvas();
+  const tc = canvas(), x = tc.getContext('2d'); plate(x, 560, 650);
+  const fc = r >= 5 ? 'rgba(255,138,150,.85)' : r >= 3 ? 'rgba(233,185,73,.8)' : r >= 1 ? 'rgba(216,221,230,.7)' : 'rgba(239,228,204,.45)';
+  frame(x, fc, fc.replace(/[\d.]+\)$/, '.32)'));
+  x.save(); x.translate(66, 70); x.rotate(Math.PI / 4); x.fillStyle = 'rgba(11,7,9,.75)'; x.fillRect(-22, -22, 44, 44); x.strokeStyle = fc; x.lineWidth = 2; x.strokeRect(-22, -22, 44, 44); x.restore();
+  txt(x, o.glyph || '', 66, 79, `900 24px ${F.disp}`, R.line, 'center');
+  txt(x, `SEQ · ${R.rk}`, 108, 62, `600 13px ${F.tech}`, C.dim, 'left', 3);
+  txt(x, o.rankName || '', 108, 90, `900 22px ${F.disp}`, C.bone, 'left', 4);
+  for (let i = 0; i < 6; i++) { x.save(); x.translate(W - 50 - (5 - i) * 18, 66); x.rotate(Math.PI / 4); x.strokeStyle = 'rgba(239,228,204,.5)'; x.lineWidth = 1.2; x.strokeRect(-5, -5, 10, 10); if (i <= r) { x.fillStyle = R.line; x.fillRect(-5, -5, 10, 10); } x.restore(); }
+  if (o.foreign) { x.font = `500 15px ${F.body}`; const w = x.measureText(o.foreign).width + 24; x.fillStyle = 'rgba(215,38,58,.85)'; x.fillRect(W - 40 - w, 92, w, 26); txt(x, o.foreign, W - 40 - w / 2, 111, `500 15px ${F.body}`, '#fff', 'center'); }
+  txt(x, R.rk, W - 36, 724, `600 62px ${F.tech}`, 'rgba(239,228,204,.06)', 'right', 4);
+  txt(x, o.name, 42, 690, `900 ${o.name.length > 5 ? 32 : 40}px ${F.disp}`, C.bone, 'left', 3);
+  x.font = `400 17px ${F.body}`; txt(x, wrap(x, o.role || '', W - 88)[0] || '', 44, 722, `400 17px ${F.body}`, C.dim);
+  ruler(x, 44, 738, W - 88, R.line === '#efe4cc' ? C.gold : R.line);
+  const cap = o.hideDiv || !o.cap ? 0 : Math.min(1, o.div / o.cap);
+  txt(x, t('Web.Person.Divinity'), 44, 774, `400 16px ${F.body}`, C.dim);
+  x.fillStyle = 'rgba(239,228,204,.12)'; x.fillRect(92, 764, 230, 7);
+  const gg = x.createLinearGradient(92, 0, 322, 0); gg.addColorStop(0, C.gold); gg.addColorStop(1, R.line); x.fillStyle = gg; x.fillRect(92, 764, 230 * cap, 7);
+  x.fillStyle = 'rgba(11,7,9,.9)'; for (let i = 103; i < 322; i += 12) x.fillRect(i, 764, 2, 7);
+  txt(x, o.hideDiv ? '?' : o.cap ? `${o.div} / ${o.cap}` : String(o.div || 0), W - 44, 775, `500 17px ${F.tech}`, C.bone, 'right');
+  txt(x, t('Web.Person.Age'), 44, 802, `400 16px ${F.body}`, C.dim); txt(x, String(o.age ?? ''), 92, 802, `500 17px ${F.tech}`, C.bone);
+  txt(x, t('Web.Person.MainGod'), 210, 802, `400 16px ${F.body}`, C.dim); txt(x, o.god || '—', 258, 802, `500 17px ${F.body}`, C.bone);
+  L.txt = tc;
+  { const c = canvas(W, 84), v = c.getContext('2d'); v.font = `26px ${F.hand}`; const ls = wrap(v, o.inner || '', 430).slice(0, 2);
+    if (ls.length) { v.fillStyle = 'rgba(11,7,9,.6)'; v.fillRect(30, 6, W - 60, ls.length * 32 + 12); v.fillStyle = '#4fd8bd'; v.fillRect(30, 6, 3, ls.length * 32 + 12); }
+    ls.forEach((l, i) => txt(v, l, 46, 34 + i * 32, `26px ${F.hand}`, C.tin));
+    L.voice = c; L.vrect = [0, 1 - (564 + 84) / H, 1, 84 / H]; }
+  L.look = R;
+  return L;
+}
+function personBack(img) {
+  const c = canvas(), x = c.getContext('2d'); velvet(x, img, '#201419'); glow(x, W / 2, H / 2, 300, 'rgba(233,185,73,A)', .16);
+  x.strokeStyle = 'rgba(233,185,73,.6)';
+  for (let i = 0; i < 6; i++) { x.save(); x.translate(W / 2, H / 2); x.rotate(Math.PI / 4); x.lineWidth = 1.2 + (i === 2 ? 1 : 0); const s = 70 + i * 34; x.strokeRect(-s / 2, -s / 2, s, s); x.restore(); }
+  frame(x, 'rgba(233,185,73,.7)', 'rgba(233,185,73,.3)');
+  txt(x, 'DOSSIER · SEQUENCE', W / 2, 126, `600 15px ${F.tech}`, C.gold, 'center', 5);
+  return c;
+}
+
 /* ---------- 着色器（照样张） ---------- */
 const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`;
 const FRAG = `
@@ -200,6 +268,7 @@ class Sp { constructor(x, k = 90, d = 14) { this.x = this.t = x; this.v = 0; thi
   set(v) { this.x = this.t = v; this.v = 0; } }
 
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+const toCanvas = img => { const c = canvas(); c.getContext('2d').drawImage(img, 0, 0, W, H); return c; };
 async function fontsReady(sample) {
   const specs = [`600 20px ${F.disp}`, `900 20px ${F.disp}`, `400 20px ${F.body}`, `500 20px ${F.body}`, `600 20px ${F.tech}`, `20px ${F.hand}`];
   await Promise.race([Promise.all(specs.map(s => document.fonts.load(s, sample).catch(() => {}))), new Promise(r => setTimeout(r, 4000))]);
@@ -225,7 +294,7 @@ export function createHolo(host) {
   const GEO = new THREE.PlaneGeometry(1, 1.6);
   const owned = [GEO, EMPTY];
   const tex = c => { const x = new THREE.CanvasTexture(c); x.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy()); owned.push(x); return x; };
-  let cards = [], velvetImg = null, backTex = null, running = false, last = 0, idleTimer = 0, dead = false;
+  let cards = [], velvetImg = null, backTex = null, personBackTex = null, running = false, last = 0, idleTimer = 0, dead = false;
   const voice = new Sp(0, 30, 11);
   const want = [];   // 每张牌要的状态（变暗、选中、露馅）：贴图还在画时先记着
   const fx = { t: -1, card: null };
@@ -248,9 +317,10 @@ export function createHolo(host) {
   const ro = new ResizeObserver(resize); ro.observe(glc);
 
   function makeCard(L) {
-    const U = { ...G, tBg: { value: tex(L.bg) }, tLine: { value: tex(L.line) }, tSub: { value: tex(L.sub) }, tTxt: { value: tex(L.txt) }, tVoice: { value: tex(L.voice) }, tHid: { value: L.hid ? tex(L.hid) : EMPTY }, tBack: { value: backTex },
-      uView: { value: new THREE.Vector3(0, 0, 1) }, uTint: { value: new THREE.Vector3(.91, .73, .29) }, uVoiceRect: { value: new THREE.Vector4(...L.vrect) }, uBack: { value: 0 },
-      uRank: { value: 1 }, uRainbow: { value: .82 }, uEdge: { value: .8 }, uStarR: { value: .9 }, uSheen: { value: 1 }, uFake: { value: 0 }, uSel: { value: 0 }, uSweep: { value: 0 }, uDim: { value: 0 } };
+    const K = L.look || { foil: 1, rain: .82, edge: .8, star: .9, sheen: 1, tint: [.91, .73, .29] };   // 人物牌按序列（L9a-6），塔罗照原来
+    const U = { ...G, tBg: { value: tex(L.bg) }, tLine: { value: tex(L.line) }, tSub: { value: tex(L.sub) }, tTxt: { value: tex(L.txt) }, tVoice: { value: tex(L.voice) }, tHid: { value: L.hid ? tex(L.hid) : EMPTY }, tBack: { value: L.back || backTex },
+      uView: { value: new THREE.Vector3(0, 0, 1) }, uTint: { value: new THREE.Vector3(...K.tint) }, uVoiceRect: { value: new THREE.Vector4(...L.vrect) }, uBack: { value: 0 },
+      uRank: { value: K.foil }, uRainbow: { value: K.rain }, uEdge: { value: K.edge }, uStarR: { value: K.star }, uSheen: { value: K.sheen }, uFake: { value: 0 }, uSel: { value: 0 }, uSweep: { value: 0 }, uDim: { value: 0 } };
     const UB = { ...U, uView: { value: new THREE.Vector3(0, 0, 1) }, uBack: { value: 1 } };
     const fm = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true });
     const bm = new THREE.ShaderMaterial({ uniforms: UB, vertexShader: VERT, fragmentShader: FRAG, transparent: true });
@@ -273,9 +343,11 @@ export function createHolo(host) {
     cards = [];
   }
 
+  const elOf = c => typeof c.el === 'function' ? c.el() : c.el;   // 人物页每次重画都换新占位格：传函数现取（L9a-6）
   function onMove(ev) {
     for (const c of cards) {
-      const r = c.el.getBoundingClientRect();
+      const e = elOf(c); if (!e) continue;
+      const r = e.getBoundingClientRect();
       const inside = ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
       c.sp.hy.t = inside ? ((ev.clientX - r.left) / r.width - .5) * .5 : 0;
       c.sp.hx.t = inside ? ((ev.clientY - r.top) / r.height - .5) * .36 : 0;
@@ -290,12 +362,13 @@ export function createHolo(host) {
   function idle() {
     clearTimeout(idleTimer);
     if (dead || running || !cards.length) return;
+    if (!cards.some(c => c.U.uStarR.value > 0)) return;   // 没有会闪星光的牌（凡人、信徒）：停稳就一帧不画
     idleTimer = setTimeout(() => { if (running || dead) return; G.uTime.value += 1 / IDLE_FPS; draw(); idle(); }, 1000 / IDLE_FPS);
   }
   function place() {
     const s = size();
     for (const c of cards) {
-      const r = c.el.getBoundingClientRect(), sp = c.sp;
+      const e = elOf(c), r = e ? e.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }, sp = c.sp;
       const cx = r.left + r.width / 2 - s.x, cy = r.top + r.height / 2 - s.y;
       c.group.position.set(cx - s.w / 2, s.h / 2 - cy + sp.py.x * s.h + sp.lift.x * 10, sp.lift.x * 20);
       c.group.scale.setScalar(r.width);
@@ -335,9 +408,14 @@ export function createHolo(host) {
     async setCards(list) {
       if (!velvetImg) { [velvetImg] = await Promise.all([loadImg('tex/velvet.jpg'), fontsReady(JSON.stringify(list.map(x => x.card)) + '0123456789·「」')]); backTex = tex(tarotBack(velvetImg)); }
       if (dead) return;
+      const portraits = await Promise.all(list.map(x => x.card.kind === 'person' ? loadImg(`portraits/${x.card.model || 'Warrior'}.png`) : null));
+      if (dead) return;
+      if (list.some(x => x.card.kind === 'person') && !personBackTex) personBackTex = tex(personBack(velvetImg));
       clearCards();
       cards = list.map((x, i) => {
-        const c = makeCard(tarotLayers(x.card, velvetImg));
+        const L = x.card.kind === 'person' ? personLayers(x.card, velvetImg, portraits[i] && toCanvas(portraits[i])) : tarotLayers(x.card, velvetImg);
+        if (x.card.kind === 'person') L.back = personBackTex;
+        const c = makeCard(L);
         c.el = x.el;
         if (!reduce()) { c.sp.py.set(-.9); c.sp.yaw.set(Math.PI); setTimeout(() => { c.sp.py.t = 0; c.sp.yaw.t = 0; kick(); }, 120 + i * 130); }
         return c;

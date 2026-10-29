@@ -136,3 +136,134 @@ Web.Edict.SchemeYears,{Years} 年
 Web.Edict.SchemeEdicts,勅令 {Count} 件
 Web.Edict.SchemeAttach,謀略に紐づける
 Web.Edict.SchemeNoAttach,紐づけない
+# 人物卡与人物页（第一版落地 L9a-6）
+Web.Person.Title,人物
+Web.Person.En,PERSON · ESC TO RETURN
+Web.Person.Open,人物ページ
+Web.Person.Own,自国
+Web.Person.Foreign,他国 · {Civ}
+Web.Person.OnMap,城外
+Web.Person.InCity,城内
+Web.Person.Busy,用事中
+Web.Person.Sick,感染
+Web.Person.Protagonist,主人公
+Web.Person.Divinity,神性
+Web.Person.Age,年齢
+Web.Person.MainGod,主に信じる神
+Web.Person.Tab.over,概要
+Web.Person.Tab.overEn,OVERVIEW
+Web.Person.Tab.bond,関係
+Web.Person.Tab.bondEn,BONDS
+Web.Person.Tab.inner,心の内
+Web.Person.Tab.innerEn,INNER VOICE
+Web.Person.Tab.life,人生
+Web.Person.Tab.lifeEn,LIFE
+Web.Person.Tab.kin,家族
+Web.Person.Tab.kinEn,KIN
+Web.Person.Tab.gear,装備と術式
+Web.Person.Tab.gearEn,GEAR · SKILLS
+Web.Person.Attrs,四能力と性格
+Web.Person.AttrsEn,ATTRIBUTES
+Web.Person.Mbti,性格 {Type} 型 · 主機能 {Dom}
+Web.Person.MbtiNone,性格はまだ定まっていない
+Web.Person.Stack1,主機能
+Web.Person.Stack2,補助
+Web.Person.Stack3,第三
+Web.Person.Stack4,劣等
+Web.Person.Usual,ふだん：{Text}
+Web.Person.Stress,追い詰められると：{Text}
+Web.Person.Body,士気と神性
+Web.Person.BodyEn,MORALE · DIVINITY
+Web.Person.Wounded,負傷兵
+Web.Person.Seq,序列
+Web.Person.Gaze,神の注視
+Web.Person.GazeLine,注視 {V}{Gazed}
+Web.Person.Gazed,（注視済み）
+Web.Person.Boon,恩寵：四能力
+Web.Person.BoonMark,恩寵：四能力と特色
+Web.Person.NoGaze,まだどの神にも注視されていない
+Web.Person.Chosen,神選
+Web.Person.NotChosen,どの神の神選でもない
+Web.Person.Doing,いまの用事と技芸
+Web.Person.DoingEn,DOING · CRAFTS
+Web.Person.Errand,{Kind} · 進捗 {Pct}% · あと約 {Eta} ターン · 期限 第 {Turn} ターン
+Web.Person.ErrandNoEta,{Kind} · 進捗 {Pct}% · 期限 第 {Turn} ターン
+Web.Person.ErrandTarget,対象：{Target}
+Web.Person.LeaveWarn,このマスを離れると放棄になり、費用は戻らない；動かす前にもう一度確認が出る
+Web.Person.NoErrand,いま請け負っている用事はない
+Web.Person.Move,移動力 {Left} / {Max} · 攻撃 {Attacks} 回 · 射程 {Range}
+Web.Person.Crafts,技芸
+Web.Person.Adept,熟練
+Web.Person.Mentor,師匠：{Name}
+Web.Person.NoCraft,まだ技芸を身につけていない
+Web.Person.Hidden,他国の人：「素性を見る」まで見えない
+Web.Person.Rank,状態
+Web.Person.Morale,士気
+Web.Person.MoraleSub,立場 {Stances} · 心境 {Moods}
+Web.Person.Tastes,好みと望み
+Web.Person.Stances,立場
+Web.Person.Cared,最も大切な人
+Web.Person.Grudges,仇敵
+Web.Person.Others,ほか {Count} 人
+Web.Person.Why,なぜ（最近の出来事、新しい順）
+Web.Person.NoRel,まだ誰とも関わっていない
+Web.Person.Legend,線が太いほど強い
+Web.Person.LegendGrudge,仇敵（破線）
+Web.Person.Legend.Love,恋慕
+Web.Person.Legend.Affection,親しみ
+Web.Person.Legend.Trust,信頼
+Web.Person.Legend.Respect,尊敬
+Web.Person.Legend.Fear,恐れ
+Web.Person.Affection,王への本当の好感
+Web.Person.Grace,恩
+Web.Person.Dread,威
+Web.Person.Hate,恨
+Web.Person.GraceEn,GRACE
+Web.Person.DreadEn,DREAD
+Web.Person.HateEn,HATE
+Web.Person.GrudgeOf,いちばん強い因縁：「{Name}」へ {V}
+Web.Person.Love,秘めた恋慕：「{Name}」{V}
+Web.Person.Envy,秘めた対抗心（嫉妬）：「{Name}」{V}
+Web.Person.NoSecret,秘めた恋慕も嫉妬もない
+Web.Person.Secret,秘めているもの
+Web.Person.Faith,信仰の確かさ
+Web.Person.FaithLine,主に信じる「{God}」{V} · 二番目より {Lead} 上；差が小さいほど布教で転びやすい
+Web.Person.InnerNote,心の声で見えるのはすべて関係網の読み値；心の声がオンのときだけこのページがある
+Web.Person.CardInner,王へ {V} · 恩 {Grace} · 威 {Dread} · 恨 {Hate}
+Web.Person.VoiceLock,心の声をオンにして、彼の本音を聞く
+Web.Person.VoiceLockNote,心の声は無料。V キーか右下の丸ボタンで切り替え。オンのとき、王への本当の好感、恩・威・恨、秘めた恋慕と嫉妬、信仰の確かさがここに出る。
+Web.Person.VoiceOn,心の声をオン
+Web.Person.ForeignLock,他国の人 · 情報が見えない
+Web.Person.ForeignLockNote,「{Name}」は{Civ}の人。関係・人生・家族・装備は自国の人にしか見えない；ヨグの力「素性を見る」を使えば、このターンは彼のすべてが見える。
+Web.Person.Reveal,素性を見る · 神事 1
+Web.Person.Revealed,このターンはもう素性を見た
+Web.Person.LifeExp,経歴
+Web.Person.LifeChr,年代記
+Web.Person.LifeTimes,{Count} 回
+Web.Person.LifeRange,第 {From} ~ {To} ターン
+Web.Person.LifeWith,「{Name}」と
+Web.Person.NoLife,まだ何も記されていない
+Web.Person.LifeNote,ターン順、新しいものが上：経歴は彼が経てきた出来事（種類・相手・回数）、年代記は史書に彼が書かれた項目。物語が付けた内部の札は出さない。
+Web.Person.Adam,アダムの子
+Web.Person.AdamNote,親はアダム
+Web.Person.AdamSibs,同じくアダムの子
+Web.Person.Gen0,親の代
+Web.Person.Gen1,この代
+Web.Person.Gen2,子の代
+Web.Person.Gen3,孫の代
+Web.Person.NoKids,子：なし
+Web.Person.KinTip,生きている自国の人はクリックで選択 · 灰色は故人
+Web.Person.Political,政略結婚
+Web.Person.Dead,（故人）
+Web.Person.Gear,装備と所持品
+Web.Person.Skills,術式枠
+Web.Person.Change,替える…
+Web.Person.Combat,戦闘
+Web.Person.Attacks,攻撃回数
+Web.Person.Range,射程
+Web.Person.Acts,できること
+Web.Person.ActsEn,ACTIONS
+Web.Person.Cannot,不可：{Why}
+Web.Person.Gift,贈り物…
+Web.Person.GiftEn,GIFT
+Web.Person.Chooser,ひとつ選ぶ

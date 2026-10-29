@@ -355,6 +355,11 @@ private:
 	FString WebPage;
 	/** 网页主界面要的局内界面状态（话题 hud） */
 	TSharedPtr<class FJsonObject> BuildWebHud() const;
+	/** 网页人物卡与人物页看的那个人（L9a-6）：选中的本国人；没选人时是点到的别国的人（只看、看面板、送礼，不能下令） */
+	FPersonHandle ViewedPerson;
+	FPersonHandle GetWebPerson() const { return SelectedPerson.IsSet() ? SelectedPerson : ViewedPerson; }
+	/** 点到的格上看得见的别国的人（网页层开着时用；没有返回空） */
+	FPersonHandle FindVisibleOtherAt(int32 Tile) const;
 	/** 神迹的低语（R-8）：点了带低语的格，字浮在模型头顶，淡入、停一会、淡出（同 Scripts/three/showcase.html 的 #whisper） */
 	TSharedPtr<SWidget> WhisperRoot;
 	FText WhisperText;

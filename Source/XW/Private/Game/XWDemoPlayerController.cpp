@@ -80,6 +80,7 @@
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
 #include "UI/XWWebUI.h"
+#include "UI/XWWebTopicsPerson.h"
 #include "UI/SXWVoiceBubbles.h"
 #include "World/YogAbilities.h"
 #include "Dom/JsonObject.h"
@@ -407,7 +408,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		.Padding(FMargin(24.0f, 0.0f, 0.0f, 24.0f))
 		.Visibility_Lambda([WeakThis]()
 		{
-			const bool bShow = WeakThis.IsValid() && WeakThis->SelectedPerson.IsSet() && WeakThis->PersonPanelData.bValid && !WeakThis->bCapitalPicking;
+			const bool bShow = WeakThis.IsValid() && !WeakThis->WebUI.IsValid() && WeakThis->SelectedPerson.IsSet() && WeakThis->PersonPanelData.bValid && !WeakThis->bCapitalPicking;   // 网页层开着时换成网页人物卡（L9a-6）
 			return bShow ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
 		})
 		[
@@ -887,6 +888,14 @@ void AXWDemoPlayerController::BuildGameHud()
 		Hooks.Action = [WeakThis](const FString& Name, const FString& Arg) { if (WeakThis.IsValid()) { WeakThis->HandleWebAction(Name, Arg); } };
 		WebUI = MakeShared<FXWWebUI>(MoveTemp(Hooks));
 		WebUI->SetLocalTopic(TEXT("hud"), [WeakThis]() -> TSharedPtr<FJsonObject> { return WeakThis.IsValid() ? WeakThis->BuildWebHud() : nullptr; });
+		WebUI->SetLocalTopic(TEXT("person"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 人物卡与人物页（L9a-6）
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			if (!W) { return nullptr; }
+			WeakThis->RefreshPersonPanel(false);
+			return XWWebPersonTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->GetWebPerson(), WeakThis->PersonPanelData);
+		});
 		WebUI->Start(ZOrderWebLayer);
 	}
 
@@ -1628,10 +1637,27 @@ FPersonHandle AXWDemoPlayerController::FindOwnPersonAt(int32 Tile) const
 	return FPersonHandle();
 }
 
+FPersonHandle AXWDemoPlayerController::FindVisibleOtherAt(int32 Tile) const
+{
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	if (!World || !World->GetGrid().IsValidIndex(Tile)) { return FPersonHandle(); }
+	const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(*World);
+	const FCivilizationKnowledge* Knowledge = Yog.IsSet() ? World->GetKnowledge(Yog) : nullptr;
+	if (!Knowledge || !Knowledge->IsVisible(Tile)) { return FPersonHandle(); }   // 迷雾里的不给看（看面板也要先看得见）
+	for (FPersonHandle H : World->GetOccupancy().GetPeopleAt(Tile))
+	{
+		const FPerson* P = World->GetEntities().FindPerson(H);
+		if (P && P->Civilization != Yog && P->IsOnMap() && !P->IsMonster()) { return H; }
+	}
+	return FPersonHandle();
+}
+
 void AXWDemoPlayerController::SelectPerson(FPersonHandle Person)
 {
 	if (Person != SelectedPerson) { PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; PersonAim = 0; }   // 换了人，「换…」列表收起（E-6a）、选目标取消
 	SelectedPerson = Person;
+	ViewedPerson = FPersonHandle();
 	PathPreviewTile = INDEX_NONE;
 	RefreshSelectionHighlights();
 	RefreshPersonPanel(true);
@@ -1648,8 +1674,9 @@ void AXWDemoPlayerController::RefreshPersonPanel(bool bForce)
 	PersonPanelAt = Now;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !SelectedPerson.IsSet()) { PersonPanelData = FXWPersonPanelData(); return; }
-	XWPersonPanel::Build(*World, SelectedPerson, PersonPanelData, PersonChooserKind, PersonChooserSlot);
+	const FPersonHandle Who = GetWebPerson();   // 没选人时是网页上看的别国的人（L9a-6）
+	if (!World || !Who.IsSet()) { PersonPanelData = FXWPersonPanelData(); return; }
+	XWPersonPanel::Build(*World, Who, PersonPanelData, PersonChooserKind, PersonChooserSlot);
 }
 
 // ---------------------------------------------------------------------------
@@ -2041,7 +2068,7 @@ void AXWDemoPlayerController::OnPersonPanelSlot(int32 Code, int32 Index)
 	if (!Do->bEnabled) { ShowToast(FText::FromString(Do->Reason), true); return; }
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FPerson* P = World ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
+	const FPerson* P = World ? World->GetEntities().FindPerson(GetWebPerson()) : nullptr;   // 网页上看的别国的人只能送礼（指令层会拒绝别的，L9a-6）
 	if (!P) { return; }
 	const FXWPanelAction Copy = *Do;
 	const FPerson* Issuer = World->GetEntities().FindPerson(Copy.Command.Issuer);   // 送礼的令是王下的，算王的文明（补完 C3b-1）
@@ -2337,6 +2364,7 @@ void AXWDemoPlayerController::OnMapTileClicked(int32 Tile)
 	SelectCity(FCityHandle());
 	const FPersonHandle Who = FindOwnPersonAt(Tile);
 	SelectPerson(Who);   // 点到自己人就选他；点别处取消
+	if (!Who.IsSet() && WebUI.IsValid()) { ViewedPerson = FindVisibleOtherAt(Tile); PersonChooserKind = 0; PersonChooserSlot = INDEX_NONE; RefreshPersonPanel(true); }   // 网页人物卡能看别国的人（L9a-6）
 }
 
 void AXWDemoPlayerController::TickUnitControl(float DeltaTime)
@@ -4006,7 +4034,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		if (!WebPage.IsEmpty() && WebUI.IsValid()) { WebUI->Call(TEXT("close"), TEXT("\"\"")); return; }   // 网页的整页面板（L9a-3 起）先关
 		if (bPlacing) { EndPlacement(); return; }   // 先退出放置模式（A-8b）
 		if (PersonAim != 0) { PersonAim = 0; ShowToast(XWText::Get(TEXT("Demo.AimCancelled")), false); return; }   // 再退出「移动」「攻击」选目标
-		if (SelectedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a）
+		if (SelectedPerson.IsSet() || ViewedPerson.IsSet()) { SelectPerson(FPersonHandle()); return; }   // 先取消选中（A-6a；网页上看的别国的人一起，L9a-6）
 		if (MapLabels.IsValid() && MapLabels->SelectedCity.IsSet()) { SelectCity(FCityHandle()); if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; } return; }   // 选中的城也先取消（A-6c）
 		OpenPauseMenu();
 		return;
@@ -4776,7 +4804,7 @@ TSharedPtr<FJsonObject> AXWDemoPlayerController::BuildWebHud() const
 	// 大面板、选首都、选格开着时网页主界面收起（同原来的朝政入口、通知栏）
 	O->SetBoolField(TEXT("hidden"), !TopBarData.bValid || IsHotkeyBlocked() || bBargainOpen || bStoryOpen);
 	O->SetBoolField(TEXT("cityPanel"), CityPanelData.bValid && !SelectedPerson.IsSet() && MapLabels.IsValid() && MapLabels->SelectedCity.IsSet());
-	O->SetBoolField(TEXT("personPanel"), SelectedPerson.IsSet());
+	O->SetBoolField(TEXT("personPanel"), GetWebPerson().IsSet());   // 网页人物卡在左下（含看的别国的人，L9a-6）
 	O->SetBoolField(TEXT("leaderBar"), LeaderBarData.Entries.Num() > 0);
 	O->SetNumberField(TEXT("memoPending"), TopBarData.MemorialsPending);
 	O->SetNumberField(TEXT("memoUrgent"), TopBarData.MemorialsUrgent);
@@ -4823,6 +4851,22 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 	else if (Name == TEXT("edicts")) { if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"edicts\"")); } }   // 敕令全屏页（网页，L9a-4）
 	else if (Name == TEXT("endturn")) { PressTurnButton(); }
 	else if (Name == TEXT("page")) { WebPage = Arg; }   // 网页的整页面板开了 / 关了（L9a-3）：开着时挡快捷键、主界面收起
+	// 人物卡与人物页（L9a-6）：按钮、槽照 Slate 人物面板的序号走同一条路（选目标、弹窗、确认卡都在那里）
+	else if (Name == TEXT("person.act")) { if (SelectedPerson.IsSet()) { OnPersonPanelAction(FCString::Atoi(*Arg)); } }
+	else if (Name == TEXT("person.slot"))
+	{
+		FString A, B;
+		if (GetWebPerson().IsSet() && Arg.Split(TEXT(" "), &A, &B)) { OnPersonPanelSlot(FCString::Atoi(*A), FCString::Atoi(*B)); }
+	}
+	else if (Name == TEXT("person.pick"))   // 族谱、关系图点人：本国活着的人选中他；别的只看
+	{
+		FString A, B;
+		const FPersonHandle H = Arg.Split(TEXT("."), &A, &B) ? FPersonHandle(FCString::Atoi(*A), FCString::Atoi(*B)) : FPersonHandle();
+		const FPerson* P = World ? World->GetEntities().FindPerson(H) : nullptr;
+		if (P && P->Civilization == XWYogStart::FindYogCivilization(*World)) { SelectPerson(H); }
+		else if (P) { SelectPerson(FPersonHandle()); ViewedPerson = H; RefreshPersonPanel(true); }
+	}
+	else if (Name == TEXT("person.close")) { SelectPerson(FPersonHandle()); }
 	else if (Name == TEXT("voice"))
 	{
 		// 心声开关（免费，L5f）：和 V 键同一条路
