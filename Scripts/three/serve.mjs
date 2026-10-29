@@ -4,13 +4,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = import.meta.dirname;
+const ARTGEN = path.resolve(ROOT, '..', '..', 'ArtGen');   // /artgen/… 读仓库的 ArtGen（迷雾样张用同一张云贴图）
 const PORT = Number(process.env.PORT || process.env.XW_THREE_PORT || 5196);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.glb': 'model/gltf-binary' };
 
 http.createServer((req, res) => {
 	const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'preview.html';
-	const file = path.resolve(ROOT, rel);
-	if (!file.startsWith(ROOT + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+	const base = rel.startsWith('artgen/') ? ARTGEN : ROOT;
+	const file = path.resolve(base, base === ARTGEN ? rel.slice('artgen/'.length) : rel);
+	if (!file.startsWith(base + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
 		res.writeHead(404); res.end('not found'); return;
 	}
 	res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });

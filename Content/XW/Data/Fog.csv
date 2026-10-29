@@ -1,4 +1,4 @@
-﻿# 战争迷雾（玩家介入 E-5，2026-10-11；迷雾 F-1 / F-2b 起见 DevDocs/5-Flow/Plans/迷雾.md）。Key 只认下面这几个；改完 XW.Data.Reload 后下一次视野变化时生效
+﻿# 战争迷雾（玩家介入 E-5，2026-10-11；迷雾 F-1 / F-2b / F-4 起见 DevDocs/5-Flow/Plans/迷雾.md，样张 Scripts/three/fog_thin.html）。Key 只认下面这几个；改完 XW.Data.Reload 后下一次视野变化时生效（云片高度、遮罩改了要重建地图）
 Key,Value,Note
 FadeSeconds,0.6,每格从看不见到看得见（或反过来）、从没见过到见过的过渡秒数；0 = 直接跳
 SeenSaturation,0.35,见过但现在看不见的地方：饱和度（0 全灰 ~ 1 不变）
@@ -6,15 +6,30 @@ SeenBrightness,0.78,见过但现在看不见的地方：亮度倍数
 SeenTintR,0.93,见过的地方再乘的色调（R）：略偏冷
 SeenTintG,0.97,见过的地方再乘的色调（G）
 SeenTintB,1.07,见过的地方再乘的色调（B）
-VoidR,0.557,没见过的地面压成的云底色（sRGB 0 ~ 1，R）
+VoidR,0.557,没见过的一切压成的蓝灰云底色（sRGB 0 ~ 1，R）
 VoidG,0.596,云底色（G）
 VoidB,0.698,云底色（B）
 EdgeWarp,46,迷雾边缘按噪声扭动的幅度（厘米）；0 = 边缘顺着格子
-CloudLift,90,云顶离附近（约一格内）最高的地块顶面多高（厘米），云跟着本地地形走；也是后处理不压色的高度线（全图最高地块 + 这个数）
-CloudAmp,60,云海顶面的起伏（厘米）：大起伏 + 一格大小的鼓包
-CloudFloorDrop,60,云边卷到的最低处在附近最低的地块顶面以下多少厘米（被地块挡住）
-CloudRollWidth,360,云边从交界卷到顶面的宽度（厘米，云遮罩模糊半径）
+CloudBaseTex,0.3,云底上很淡的云纹：亮暗起伏的幅度（0 = 平涂）
+CloudLift,250,下层云片离全图最高的地块顶面多高（厘米）：薄云在后处理里按视线和这个水平面的交点画
+CloudLayerGap,150,上层薄云比下层高多少（厘米）：两层错开，镜头一动有视差
+CloudRollWidth,360,云遮罩的模糊半径（厘米）：交界处云从稀到满的宽度
 CloudMaskStep,50,云遮罩每多少厘米一个点（小 = 边缘细、重算慢）
-CloudGrid,50,云海网格的顶点间距（厘米）
-CloudMargin,4,云海在地图四周多盖几格（图外也是云）
-CloudBrightness,2.8,云的亮度倍数（不受场景光照，按画面调）
+CloudMargin,4,云遮罩在地图四周多算几格（图外照样是云）
+CloudBrightness,3.3,云的亮度倍数（不受场景光照，按画面调）
+CloudTileA,3200,下层云贴图第一张盖多大（厘米）；做法照 MarxZYWang《SLG 大地图迷雾实现思路》：一张云贴图取两次、平铺大小不同、反向流动
+CloudTileB,1300,下层云贴图第二张盖多大（厘米）
+CloudLayer2Scale,1.6,上层的两张贴图比下层大多少倍：上层云团大而疏
+CloudFlow,25,云的流速（厘米 / 秒）；第二张按 1.4 倍往另一个方向流
+CloudCover,0.5,薄云盖住多少（0 ~ 1，用户 2026-10-29 定一半左右）；其余透出蓝灰云底
+CloudOpacity,0.7,薄云浓淡（0 ~ 1）：抖动透空的比例，越小越透
+CloudEdgeWarp,140,遮罩取样位置按云贴图扭动的幅度（厘米）：边缘跟着云的形状走
+CloudEdgeMin,0.3,遮罩值多少起开始有云（遮罩 0.5 = 见过与没见过的交界）：小于 0.5 = 几缕云飘到看得见的格子边上
+CloudEdgeMax,0.9,遮罩值多少起云到最浓
+CloudLitR,0.97,薄云亮部的颜色（线性，乘 CloudBrightness，R）
+CloudLitG,0.975,薄云亮部（G）
+CloudLitB,0.99,薄云亮部（B）
+CloudShadeR,0.6,薄云暗部、薄处的颜色（线性，乘 CloudBrightness，R）：往蓝灰云底靠
+CloudShadeG,0.65,薄云暗部（G）
+CloudShadeB,0.78,薄云暗部（B）
+CloudShadowStrength,0.3,云影把看得见的地面压暗多少（0 ~ 1）：朝太阳那边有下层薄云的地方；0 = 没有云影

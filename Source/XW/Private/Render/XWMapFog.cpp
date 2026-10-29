@@ -6,7 +6,6 @@
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
-#include "ProceduralMeshComponent.h"
 #include "RenderingThread.h"
 #include "Vision/CivilizationKnowledge.h"
 
@@ -27,6 +26,7 @@ namespace
 		const int32 KeyCol = T.FindColumn(TEXT("Key")), ValueCol = T.FindColumn(TEXT("Value"));
 		FVector3f Tint(C.SeenTint.R, C.SeenTint.G, C.SeenTint.B);
 		FVector3f Void(0.557f, 0.596f, 0.698f);   // sRGB 0 ~ 1
+		FVector3f Lit(C.CloudLit.R, C.CloudLit.G, C.CloudLit.B), Shade(C.CloudShade.R, C.CloudShade.G, C.CloudShade.B);
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			const FString Key = T.Get(Row, KeyCol);
@@ -42,16 +42,34 @@ namespace
 			else if (Key == TEXT("VoidG")) { Void.Y = FMath::Clamp(V, 0.0f, 1.0f); }
 			else if (Key == TEXT("VoidB")) { Void.Z = FMath::Clamp(V, 0.0f, 1.0f); }
 			else if (Key == TEXT("EdgeWarp")) { C.EdgeWarp = FMath::Max(V, 0.0f); }
-			else if (Key == TEXT("CloudLift")) { C.CloudLift = V; }
-			else if (Key == TEXT("CloudAmp")) { C.CloudAmp = FMath::Max(V, 0.0f); }
-			else if (Key == TEXT("CloudFloorDrop")) { C.CloudFloorDrop = V; }
+			else if (Key == TEXT("CloudLift")) { C.CloudLift = FMath::Max(V, 0.0f); }
+			else if (Key == TEXT("CloudLayerGap")) { C.CloudLayerGap = FMath::Max(V, 0.0f); }
 			else if (Key == TEXT("CloudRollWidth")) { C.CloudRollWidth = FMath::Max(V, 0.0f); }
 			else if (Key == TEXT("CloudMaskStep")) { C.CloudMaskStep = FMath::Clamp(V, 20.0f, 400.0f); }
-			else if (Key == TEXT("CloudGrid")) { C.CloudGrid = FMath::Clamp(V, 20.0f, 400.0f); }
 			else if (Key == TEXT("CloudMargin")) { C.CloudMargin = FMath::Clamp(FMath::RoundToInt(V), 0, 32); }
 			else if (Key == TEXT("CloudBrightness")) { C.CloudBrightness = FMath::Max(V, 0.0f); }
+			else if (Key == TEXT("CloudTileA")) { C.CloudTileA = FMath::Max(V, 100.0f); }
+			else if (Key == TEXT("CloudTileB")) { C.CloudTileB = FMath::Max(V, 100.0f); }
+			else if (Key == TEXT("CloudLayer2Scale")) { C.CloudLayer2Scale = FMath::Clamp(V, 0.2f, 5.0f); }
+			else if (Key == TEXT("CloudFlow")) { C.CloudFlow = V; }
+			else if (Key == TEXT("CloudCover")) { C.CloudCover = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("CloudOpacity")) { C.CloudOpacity = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("CloudEdgeWarp")) { C.CloudEdgeWarp = FMath::Max(V, 0.0f); }
+			else if (Key == TEXT("CloudEdgeMin")) { C.CloudEdgeMin = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("CloudEdgeMax")) { C.CloudEdgeMax = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("CloudBaseTex")) { C.CloudBaseTex = FMath::Clamp(V, 0.0f, 1.0f); }
+			else if (Key == TEXT("CloudLitR")) { Lit.X = FMath::Clamp(V, 0.0f, 2.0f); }
+			else if (Key == TEXT("CloudLitG")) { Lit.Y = FMath::Clamp(V, 0.0f, 2.0f); }
+			else if (Key == TEXT("CloudLitB")) { Lit.Z = FMath::Clamp(V, 0.0f, 2.0f); }
+			else if (Key == TEXT("CloudShadeR")) { Shade.X = FMath::Clamp(V, 0.0f, 2.0f); }
+			else if (Key == TEXT("CloudShadeG")) { Shade.Y = FMath::Clamp(V, 0.0f, 2.0f); }
+			else if (Key == TEXT("CloudShadeB")) { Shade.Z = FMath::Clamp(V, 0.0f, 2.0f); }
+			else if (Key == TEXT("CloudShadowStrength")) { C.CloudShadowStrength = FMath::Clamp(V, 0.0f, 1.0f); }
 			else { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" unknown: ") + Key); }
 		}
+		if (C.CloudEdgeMax < C.CloudEdgeMin + 0.01f) { C.CloudEdgeMax = FMath::Min(C.CloudEdgeMin + 0.01f, 1.0f); }
+		C.CloudLit = FLinearColor(Lit.X, Lit.Y, Lit.Z);
+		C.CloudShade = FLinearColor(Shade.X, Shade.Y, Shade.Z);
 		C.SeenTint = FLinearColor(Tint.X, Tint.Y, Tint.Z);
 		C.VoidColor = FLinearColor::FromSRGBColor(FLinearColor(Void.X, Void.Y, Void.Z).ToFColor(false));
 		ConfigStorage() = C;
@@ -61,9 +79,12 @@ namespace
 	FXWDataTableRegistrar GFogTable(TEXT("Fog"), [](TArray<FString>& OutErrors) { LoadConfig(OutErrors); });
 
 	const TCHAR* PostMaterialPath = TEXT("/Game/XW/Materials/M_XWFogPost.M_XWFogPost");
-	const TCHAR* CloudMaterialPath = TEXT("/Game/XW/Materials/M_XWFogCloud.M_XWFogCloud");
 
-	constexpr int32 CloudChunkTiles = 16;   // 云海一段盖 16 × 16 格
+	constexpr int32 CloudLayers = 2;        // 用户 2026-10-29 定两层
+
+	/** 每层固定的样子（同样张 Scripts/three/fog_thin.html 的 LAYERS）：流向角（弧度）、贴图错开、透明度系数、亮度系数 */
+	struct FXWCloudLayerLook { float Angle, Seed, Alpha, Lit; };
+	const FXWCloudLayerLook CloudLayerLook[CloudLayers] = { { 0.55f, 0.0f, 0.85f, 0.92f }, { 3.7f, 0.41f, 0.7f, 1.0f } };
 	const float FogBinomial[7] = { 1.0f, 6.0f, 15.0f, 20.0f, 15.0f, 6.0f, 1.0f };   // 同 0 A.D. 的视野模糊
 }
 
@@ -96,11 +117,8 @@ void UXWMapFogComponent::SetMapGeometry(int32 MapWidth, int32 MapHeight, float H
 	if (bRebuildCloud)
 	{
 		TileTop = TileTopZ;
-		TopZ = TNumericLimits<float>::Lowest();
-		BottomZ = TNumericLimits<float>::Max();
-		for (float Z : TileTop) { TopZ = FMath::Max(TopZ, Z); BottomZ = FMath::Min(BottomZ, Z); }
-		if (TopZ < BottomZ) { TopZ = BottomZ = 0.0f; }
-		if (TopZ - BottomZ < 1.0f) { TopZ = BottomZ + 1.0f; }
+		TopZ = TileTop.Num() > 0 ? TNumericLimits<float>::Lowest() : 0.0f;
+		for (float Z : TileTop) { TopZ = FMath::Max(TopZ, Z); }
 	}
 	if (MapWidth != MapW || MapHeight != MapH || !FogTexture)
 	{
@@ -119,7 +137,7 @@ void UXWMapFogComponent::SetMapGeometry(int32 MapWidth, int32 MapHeight, float H
 			Upload();
 		}
 	}
-	if (bRebuildCloud && FogTexture) { BuildCloud(); }
+	if (bRebuildCloud && FogTexture) { BuildMask(); }
 	ApplyParams();
 }
 
@@ -146,7 +164,6 @@ void UXWMapFogComponent::SetKnowledge(const FCivilizationKnowledge* Knowledge, b
 			SetComponentTickEnabled(true);
 		}
 	}
-	UpdateCloudVisibility();
 	ApplyParams();
 }
 
@@ -156,7 +173,6 @@ void UXWMapFogComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	if (!Step(DeltaTime))
 	{
 		SetComponentTickEnabled(false);
-		UpdateCloudVisibility();   // 插值走完：全部见过的段藏起来
 	}
 }
 
@@ -202,7 +218,7 @@ void UXWMapFogComponent::Upload()
 }
 
 // ---------------------------------------------------------------------------
-// 云海（F-2b）
+// 云遮罩（F-2b、F-4）
 // ---------------------------------------------------------------------------
 
 float UXWMapFogComponent::SeenAtLocal(float X, float Y) const
@@ -239,31 +255,10 @@ float UXWMapFogComponent::SeenAtLocal(float X, float Y) const
 	return Acc / FMath::Max(WSum, 1e-4f);
 }
 
-void UXWMapFogComponent::GroundAtLocal(float X, float Y, float& OutHigh, float& OutLow) const
+float UXWMapFogComponent::LayerZ(int32 Layer) const
 {
-	// 所在格 + 6 邻格里最高 / 最低的地块顶面；图外的行按最近的那一行算，东西环绕
-	const float Qf = (0.57735027f * X - Y / 3.0f) / Radius;
-	const float Rf = (0.66666667f * Y) / Radius;
-	const float Sf = -Qf - Rf;
-	int32 Q = FMath::RoundToInt(Qf), R = FMath::RoundToInt(Rf);
-	const int32 S = FMath::RoundToInt(Sf);
-	const float DQ = FMath::Abs(Q - Qf), DR = FMath::Abs(R - Rf), DS = FMath::Abs(S - Sf);
-	if (DQ > DR && DQ > DS) { Q = -R - S; }
-	else if (DR > DS) { R = -Q - S; }
-
-	static const int32 NQ[7] = { 0, 1, 1, 0, -1, -1, 0 };
-	static const int32 NR[7] = { 0, 0, -1, -1, 0, 1, 1 };
-	OutHigh = TNumericLimits<float>::Lowest();
-	OutLow = TNumericLimits<float>::Max();
-	for (int32 K = 0; K < 7; ++K)
-	{
-		const int32 AQ = Q + NQ[K], AR = R + NR[K];
-		const int32 Row = FMath::Clamp(AR, 0, MapH - 1);
-		const int32 C = ((AQ + (AR - (AR & 1)) / 2) % MapW + MapW) % MapW;
-		const float Z = TileTop.IsValidIndex(Row * MapW + C) ? TileTop[Row * MapW + C] : BottomZ;
-		OutHigh = FMath::Max(OutHigh, Z);
-		OutLow = FMath::Min(OutLow, Z);
-	}
+	const FXWFogConfig& C = XWMapFog::GetConfig();
+	return TopZ + C.CloudLift + Layer * C.CloudLayerGap;
 }
 
 void UXWMapFogComponent::RecomputeMask(int32 X0, int32 Y0, int32 X1, int32 Y1)
@@ -296,8 +291,7 @@ void UXWMapFogComponent::RecomputeMask(int32 X0, int32 Y0, int32 X1, int32 Y1)
 		{
 			float Sum = 0.0f;
 			for (int32 K = 0; K < 7; ++K) { Sum += FogBinomial[K] * MaskTmp[FMath::Clamp(J + (K - 3) * Stride, 0, MaskH - 1) * MaskW + I]; }
-			const int32 Idx = J * MaskW + I;
-			Region[(J - Y0) * (X1 - X0) + (I - X0)] = FFloat16Color(FLinearColor(FMath::Clamp(Sum / 64.0f, 0.0f, 1.0f), MaskHigh[Idx], MaskLow[Idx], 1.0f));
+			Region[(J - Y0) * (X1 - X0) + (I - X0)] = FFloat16Color(FLinearColor(FMath::Clamp(Sum / 64.0f, 0.0f, 1.0f), 0.0f, 0.0f, 1.0f));
 		}
 	}
 	FUpdateTextureRegion2D* Rect = new FUpdateTextureRegion2D(X0, Y0, 0, 0, X1 - X0, Y1 - Y0);
@@ -318,7 +312,7 @@ void UXWMapFogComponent::RecomputeMaskForTiles(int32 Col0, int32 Row0, int32 Col
 	RecomputeMask(X0, Y0, X1, Y1);
 }
 
-void UXWMapFogComponent::BuildCloud()
+void UXWMapFogComponent::BuildMask()
 {
 	AActor* Owner = GetOwner();
 	if (!Owner || MapW <= 0 || MapH <= 0) { return; }
@@ -338,48 +332,7 @@ void UXWMapFogComponent::BuildCloud()
 	MaskRaw.Init(1.0f, MaskW * MaskH);
 	MaskTmp.Init(1.0f, MaskW * MaskH);
 
-	// 附近最高 / 最低地面：地块高度不变，建图时算一次、同样模糊（云顶、卷边的底跟着本地地形走）
-	{
-		const int32 Num = MaskW * MaskH, Stride = MaskBlurStride;
-		TArray<float> High, Low, Tmp;
-		High.SetNumUninitialized(Num); Low.SetNumUninitialized(Num); Tmp.SetNumUninitialized(Num);
-		for (int32 J = 0; J < MaskH; ++J)
-		{
-			for (int32 I = 0; I < MaskW; ++I) { GroundAtLocal(MaskMinX + I * MaskStep, MaskMinY + J * MaskStep, High[J * MaskW + I], Low[J * MaskW + I]); }
-		}
-		auto Blur = [this, Stride, &Tmp](TArray<float>& Data)
-		{
-			for (int32 J = 0; J < MaskH; ++J)
-			{
-				for (int32 I = 0; I < MaskW; ++I)
-				{
-					float Sum = 0.0f;
-					for (int32 K = 0; K < 7; ++K) { Sum += FogBinomial[K] * Data[J * MaskW + FMath::Clamp(I + (K - 3) * Stride, 0, MaskW - 1)]; }
-					Tmp[J * MaskW + I] = Sum / 64.0f;
-				}
-			}
-			for (int32 J = 0; J < MaskH; ++J)
-			{
-				for (int32 I = 0; I < MaskW; ++I)
-				{
-					float Sum = 0.0f;
-					for (int32 K = 0; K < 7; ++K) { Sum += FogBinomial[K] * Tmp[FMath::Clamp(J + (K - 3) * Stride, 0, MaskH - 1) * MaskW + I]; }
-					Data[J * MaskW + I] = Sum / 64.0f;
-				}
-			}
-		};
-		Blur(High);
-		Blur(Low);
-		MaskHigh.SetNumUninitialized(Num);
-		MaskLow.SetNumUninitialized(Num);
-		const float Range = TopZ - BottomZ;
-		for (int32 K = 0; K < Num; ++K)
-		{
-			MaskHigh[K] = FMath::Clamp((High[K] - BottomZ) / Range, 0.0f, 1.0f);
-			MaskLow[K] = FMath::Clamp((Low[K] - BottomZ) / Range, 0.0f, 1.0f);
-		}
-	}
-	MaskTexture = UTexture2D::CreateTransient(MaskW, MaskH, PF_FloatRGBA);   // 半精度：高度存 8 位会成台阶，云面算法线时满是点状条纹
+	MaskTexture = UTexture2D::CreateTransient(MaskW, MaskH, PF_FloatRGBA);   // 半精度：8 位的遮罩在交界处成一圈圈台阶
 	if (MaskTexture)
 	{
 		MaskTexture->Filter = TF_Bilinear;
@@ -390,89 +343,8 @@ void UXWMapFogComponent::BuildCloud()
 	}
 	RecomputeMask(0, 0, MaskW, MaskH);
 
-	// 云海网格：顶点平铺在云底，材质按遮罩抬起；每段第一个顶点放在最高处撑开包围盒（材质按目标高度算偏移，和顶点原高无关）
-	if (!CloudMesh)
-	{
-		CloudMesh = NewObject<UProceduralMeshComponent>(Owner, TEXT("FogCloud"));
-		CloudMesh->SetupAttachment(Owner->GetRootComponent());
-		CloudMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		CloudMesh->SetCastShadow(false);
-		CloudMesh->bUseAsyncCooking = false;
-		CloudMesh->SetRenderCustomDepth(true);   // 后处理靠自定义深度认出云，不给云压云底色
-		CloudMesh->RegisterComponent();
-	}
-	if (!CloudMaterial)
-	{
-		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, CloudMaterialPath)) { CloudMaterial = UMaterialInstanceDynamic::Create(Base, this); }
-		else { UE_LOG(LogTemp, Warning, TEXT("[XWFog] M_XWFogCloud missing (run Scripts/create_xw_fog_cloud.py)")); }
-	}
-	CloudMesh->ClearAllMeshSections();
-	CloudSectionTiles.Reset();
-	const float LowZ = BottomZ - C.CloudFloorDrop, HighZ = TopZ + C.CloudLift + C.CloudAmp + 50.0f;
-	const float ChunkX = ColStep * CloudChunkTiles, ChunkY = RowStep * CloudChunkTiles;
-	int32 Section = 0, VertexCount = 0;
-	TArray<FVector> V;
-	TArray<int32> Tri;
-	TArray<FVector> N;
-	TArray<FVector2D> UV;
-	for (float Y0 = MinY; Y0 < MaxY - 1.0f; Y0 += ChunkY)
-	{
-		for (float X0 = MinX; X0 < MaxX - 1.0f; X0 += ChunkX)
-		{
-			const float X1 = FMath::Min(X0 + ChunkX, MaxX), Y1 = FMath::Min(Y0 + ChunkY, MaxY);
-			const int32 NX = FMath::Max(1, FMath::CeilToInt((X1 - X0) / C.CloudGrid)), NY = FMath::Max(1, FMath::CeilToInt((Y1 - Y0) / C.CloudGrid));
-			V.Reset(); Tri.Reset(); N.Reset(); UV.Reset();
-			for (int32 J = 0; J <= NY; ++J)
-			{
-				for (int32 I = 0; I <= NX; ++I)
-				{
-					V.Add(FVector(X0 + (X1 - X0) * I / NX, Y0 + (Y1 - Y0) * J / NY, LowZ));
-					N.Add(FVector::UpVector);
-					UV.Add(FVector2D::ZeroVector);
-				}
-			}
-			V[0].Z = HighZ;
-			for (int32 J = 0; J < NY; ++J)
-			{
-				for (int32 I = 0; I < NX; ++I)
-				{
-					const int32 A = J * (NX + 1) + I, B = A + 1, Cc = A + NX + 1, D = Cc + 1;
-					Tri.Append({ A, Cc, B, B, Cc, D });
-				}
-			}
-			CloudMesh->CreateMeshSection(Section, V, Tri, N, UV, TArray<FColor>(), TArray<FProcMeshTangent>(), false);
-			if (CloudMaterial) { CloudMesh->SetMaterial(Section, CloudMaterial); }
-			CloudSectionTiles.Add(FIntRect(FMath::FloorToInt(X0 / ColStep) - 1, FMath::FloorToInt(Y0 / RowStep) - 1,
-				FMath::CeilToInt(X1 / ColStep) + 1, FMath::CeilToInt(Y1 / RowStep) + 1));
-			VertexCount += V.Num();
-			++Section;
-		}
-	}
-	UE_LOG(LogTemp, Display, TEXT("[XWFog] Cloud built: mask %d x %d (blur stride %d), %d sections, %d vertices, %.1f ms"),
-		MaskW, MaskH, MaskBlurStride, Section, VertexCount, (FPlatformTime::Seconds() - T0) * 1000.0);
-	UpdateCloudVisibility();
-}
-
-void UXWMapFogComponent::UpdateCloudVisibility()
-{
-	if (!CloudMesh) { return; }
-	CloudMesh->SetVisibility(bShown && CloudMaterial != nullptr);
-	if (!bShown) { return; }
-	for (int32 S = 0; S < CloudSectionTiles.Num(); ++S)
-	{
-		// 这一段（外扩一格）全部见过、插值也走完了才藏
-		const FIntRect& Tiles = CloudSectionTiles[S];
-		bool bAllSeen = Tiles.Min.Y >= 0 && Tiles.Max.Y < MapH;
-		for (int32 R = Tiles.Min.Y; bAllSeen && R <= Tiles.Max.Y; ++R)
-		{
-			for (int32 Cc = Tiles.Min.X; Cc <= Tiles.Max.X; ++Cc)
-			{
-				const int32 I = R * MapW + ((Cc % MapW) + MapW) % MapW;
-				if (TargetSeen[I] < 1.0f || Seen[I] < 1.0f) { bAllSeen = false; break; }
-			}
-		}
-		CloudMesh->SetMeshSectionVisible(S, !bAllSeen);
-	}
+	UE_LOG(LogTemp, Display, TEXT("[XWFog] Cloud mask built: %d x %d (blur stride %d), %.1f ms"),
+		MaskW, MaskH, MaskBlurStride, (FPlatformTime::Seconds() - T0) * 1000.0);
 }
 
 // ---------------------------------------------------------------------------
@@ -507,24 +379,6 @@ void UXWMapFogComponent::ApplyParams()
 	const FLinearColor Origin(Owner->GetActorLocation());
 	const float Scale = FMath::Max(Owner->GetActorScale3D().X, KINDA_SMALL_NUMBER);
 
-	if (CloudMaterial && MaskTexture)
-	{
-		CloudMaterial->SetTextureParameterValue(TEXT("Mask"), MaskTexture);
-		CloudMaterial->SetScalarParameterValue(TEXT("MaskMinX"), MaskMinX);
-		CloudMaterial->SetScalarParameterValue(TEXT("MaskMinY"), MaskMinY);
-		CloudMaterial->SetScalarParameterValue(TEXT("MaskStep"), MaskStep);
-		CloudMaterial->SetScalarParameterValue(TEXT("MaskW"), MaskW);
-		CloudMaterial->SetScalarParameterValue(TEXT("MaskH"), MaskH);
-		CloudMaterial->SetScalarParameterValue(TEXT("HeightLo"), BottomZ);   // 遮罩 G / B 通道 0 ~ 1 对应的高度
-		CloudMaterial->SetScalarParameterValue(TEXT("HeightHi"), TopZ);
-		CloudMaterial->SetScalarParameterValue(TEXT("Lift"), C.CloudLift);
-		CloudMaterial->SetScalarParameterValue(TEXT("Amp"), C.CloudAmp);
-		CloudMaterial->SetScalarParameterValue(TEXT("Drop"), C.CloudFloorDrop);
-		CloudMaterial->SetScalarParameterValue(TEXT("Brightness"), C.CloudBrightness);
-		CloudMaterial->SetVectorParameterValue(TEXT("MapOrigin"), Origin);
-		CloudMaterial->SetScalarParameterValue(TEXT("MapScale"), Scale);
-	}
-
 	if (bShown) { EnsurePost(); }
 	if (!PostComponent || !PostMaterial) { return; }
 	PostComponent->bEnabled = bShown;
@@ -540,5 +394,35 @@ void UXWMapFogComponent::ApplyParams()
 	PostMaterial->SetVectorParameterValue(TEXT("SeenTint"), C.SeenTint);
 	PostMaterial->SetVectorParameterValue(TEXT("VoidColor"), C.VoidColor);
 	PostMaterial->SetScalarParameterValue(TEXT("EdgeWarp"), C.EdgeWarp);
-	PostMaterial->SetScalarParameterValue(TEXT("CloudFloorZ"), TopZ + C.CloudLift);
+	PostMaterial->SetScalarParameterValue(TEXT("BaseTex"), C.CloudBaseTex);
+	// 薄云与云影（F-4）：两层云片的高度与样子，后处理按视线交点算
+	if (MaskTexture) { PostMaterial->SetTextureParameterValue(TEXT("CloudMask"), MaskTexture); }
+	PostMaterial->SetScalarParameterValue(TEXT("MaskMinX"), MaskMinX);
+	PostMaterial->SetScalarParameterValue(TEXT("MaskMinY"), MaskMinY);
+	PostMaterial->SetScalarParameterValue(TEXT("MaskStep"), MaskStep);
+	PostMaterial->SetScalarParameterValue(TEXT("MaskW"), MaskW);
+	PostMaterial->SetScalarParameterValue(TEXT("MaskH"), MaskH);
+	for (int32 L = 0; L < CloudLayers; ++L)
+	{
+		const FXWCloudLayerLook& Look = CloudLayerLook[L];
+		const float TileScale = L == 0 ? 1.0f : C.CloudLayer2Scale;
+		auto Name = [L](const TCHAR* Base) { return FName(*FString::Printf(TEXT("%s%d"), Base, L)); };
+		PostMaterial->SetScalarParameterValue(Name(TEXT("LayerZ")), LayerZ(L));
+		PostMaterial->SetScalarParameterValue(Name(TEXT("TileA")), C.CloudTileA * TileScale);
+		PostMaterial->SetScalarParameterValue(Name(TEXT("TileB")), C.CloudTileB * TileScale);
+		PostMaterial->SetScalarParameterValue(Name(TEXT("Angle")), Look.Angle);
+		PostMaterial->SetScalarParameterValue(Name(TEXT("Seed")), Look.Seed);
+		PostMaterial->SetScalarParameterValue(Name(TEXT("Alpha")), MaskTexture ? Look.Alpha : 0.0f);
+		PostMaterial->SetScalarParameterValue(Name(TEXT("Lit")), Look.Lit);
+	}
+	PostMaterial->SetScalarParameterValue(TEXT("Flow"), C.CloudFlow);
+	PostMaterial->SetScalarParameterValue(TEXT("Cover"), C.CloudCover);
+	PostMaterial->SetScalarParameterValue(TEXT("Opacity"), C.CloudOpacity);
+	PostMaterial->SetScalarParameterValue(TEXT("EdgeMin"), C.CloudEdgeMin);
+	PostMaterial->SetScalarParameterValue(TEXT("EdgeMax"), C.CloudEdgeMax);
+	PostMaterial->SetScalarParameterValue(TEXT("CloudWarp"), C.CloudEdgeWarp);
+	PostMaterial->SetScalarParameterValue(TEXT("Brightness"), C.CloudBrightness);
+	PostMaterial->SetVectorParameterValue(TEXT("LitColor"), C.CloudLit);
+	PostMaterial->SetVectorParameterValue(TEXT("ShadeColor"), C.CloudShade);
+	PostMaterial->SetScalarParameterValue(TEXT("ShadowStrength"), MaskTexture ? C.CloudShadowStrength : 0.0f);
 }
