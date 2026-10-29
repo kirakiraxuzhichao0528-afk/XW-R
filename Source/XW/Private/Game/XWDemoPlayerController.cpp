@@ -937,7 +937,8 @@ void AXWDemoPlayerController::BuildGameHud()
 			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
 			Off->SetBoolField(TEXT("valid"), false);
 			return Off;
-		});
+		}, true);   // 开场剧情在犹格文明建起来之前（L9a-15 补）
+		RegisterShellWebTopics();   // 晋升、打造、选首都、选人卡（L9a-15）
 		WebUI->Start(ZOrderWebLayer);
 	}
 
@@ -1259,21 +1260,24 @@ void AXWDemoPlayerController::BeginCapitalPick()
 	FocusNextCapitalSite();   // 镜头先对到第 1 处
 
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	CapitalBannerRoot = SNew(SBox)
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Top)
-		.Padding(FMargin(0.0f, 96.0f, 0.0f, 0.0f))   // 让出顶上提示条的位置
-		[
-			SNew(SXWCapitalBanner)
-			.NextText_Lambda([WeakThis]()
-			{
-				const int32 Total = WeakThis.IsValid() ? WeakThis->CapitalSites.Num() : 0;
-				const int32 Next = WeakThis.IsValid() && Total > 0 ? WeakThis->CapitalSiteCursor % Total + 1 : 0;
-				return FText::FormatNamed(XWText::Get(TEXT("Demo.CapitalNext")), TEXT("Index"), Next, TEXT("Total"), Total);
-			})
-			.OnNext_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->FocusNextCapitalSite(); } })
-		];
-	GEngine->GameViewport->AddViewportWidgetContent(CapitalBannerRoot.ToSharedRef(), ZOrderCapitalBanner);
+	if (!WebUI.IsValid())   // 网页层在时左上的说明与「下一个推荐」是网页画的（话题 capital，L9a-15）
+	{
+		CapitalBannerRoot = SNew(SBox)
+			.HAlign(HAlign_Center)
+			.VAlign(VAlign_Top)
+			.Padding(FMargin(0.0f, 96.0f, 0.0f, 0.0f))   // 让出顶上提示条的位置
+			[
+				SNew(SXWCapitalBanner)
+				.NextText_Lambda([WeakThis]()
+				{
+					const int32 Total = WeakThis.IsValid() ? WeakThis->CapitalSites.Num() : 0;
+					const int32 Next = WeakThis.IsValid() && Total > 0 ? WeakThis->CapitalSiteCursor % Total + 1 : 0;
+					return FText::FormatNamed(XWText::Get(TEXT("Demo.CapitalNext")), TEXT("Index"), Next, TEXT("Total"), Total);
+				})
+				.OnNext_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->FocusNextCapitalSite(); } })
+			];
+		GEngine->GameViewport->AddViewportWidgetContent(CapitalBannerRoot.ToSharedRef(), ZOrderCapitalBanner);
+	}
 
 	// 悬停卡片：跟着鼠标（位置每帧在 TickCapitalPick 里摆）
 	CapitalCardRoot = SNew(SBox)
@@ -1325,6 +1329,18 @@ void AXWDemoPlayerController::OnCapitalTileClicked(int32 Tile)
 		return;
 	}
 	const AXWDemoGameMode* Mode = GetDemoMode();
+	if (WebUI.IsValid())   // 网页确认卡（L9a-15）：摆在点的那一处，城名、建城、换一块回 capital.*
+	{
+		float MouseX = 0.0f, MouseY = 0.0f;
+		int32 SizeX = 0, SizeY = 0;
+		GetViewportSize(SizeX, SizeY);
+		const FVector2D Px = bSimulatedPointer ? SimulatedCardAnchor : GetMousePosition(MouseX, MouseY) ? FVector2D(MouseX, MouseY) : FVector2D(SizeX * 0.5, SizeY * 0.5);
+		WebCapitalAt = SizeX > 0 && SizeY > 0 ? FVector2D(Px.X / SizeX, Px.Y / SizeY) : FVector2D(0.5, 0.5);
+		bCapitalConfirmOpen = true;
+		SetCameraLocked(true);
+		WebUI->RefreshSoon();
+		return;
+	}
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	CapitalConfirmRoot = SAssignNew(CapitalConfirm, SXWCapitalConfirm)
 		.Info(ConfirmInfo)
@@ -1469,6 +1485,15 @@ void AXWDemoPlayerController::OpenChildPicker(bool bLater)
 
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	bLaterChildPick = bLater;
+	if (WebUI.IsValid())   // 网页选人卡（L9a-15）：候选给话题 child，选了回 child.confirm
+	{
+		WebChildCandidates = MoveTemp(Candidates);
+		WebChildPick = -1;
+		bChildPickOpen = true;
+		SetCameraLocked(true);
+		WebUI->RefreshSoon();
+		return;
+	}
 	FSimpleDelegate Cancel;
 	if (bLater) { Cancel.BindLambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseChildPicker(); } }); }   // 以后再说（C-4）
 	ChildPickerRoot = SAssignNew(ChildPicker, SXWAdamChildPicker)
@@ -1518,6 +1543,7 @@ void AXWDemoPlayerController::OnChildConfirmed(int32 Index, const FString& Name)
 
 bool AXWDemoPlayerController::PickChildForDev(int32 Index)
 {
+	if (bChildPickOpen && WebUI.IsValid() && WebChildCandidates.IsValidIndex(Index)) { WebChildPick = Index; WebUI->RefreshSoon(); return true; }   // 网页选人卡跟着换（L9a-15）
 	if (!bChildPickOpen || !ChildPicker.IsValid()) { return false; }
 	ChildPicker->Select(Index);
 	return true;
@@ -1525,6 +1551,13 @@ bool AXWDemoPlayerController::PickChildForDev(int32 Index)
 
 bool AXWDemoPlayerController::ConfirmChildForDev(const FString& Name)
 {
+	if (bChildPickOpen && WebUI.IsValid())   // 网页选人卡（L9a-15）：没挑过就是第一个，没给名字就用他自己的
+	{
+		const int32 Index = WebChildCandidates.IsValidIndex(WebChildPick) ? WebChildPick : 0;
+		if (!WebChildCandidates.IsValidIndex(Index)) { return false; }
+		OnChildConfirmed(Index, Name.IsEmpty() ? WebChildCandidates[Index].Name : Name.Left(SXWAdamChildPicker::MaxNameLength));
+		return true;
+	}
 	if (!bChildPickOpen || !ChildPicker.IsValid()) { return false; }
 	ChildPicker->Confirm(Name);
 	return true;
@@ -1738,6 +1771,12 @@ void AXWDemoPlayerController::OpenPromote(FPersonHandle Person)
 	XWPromotePanel::AutoPick(*World, PromoteState);   // 按配方先挑好品级正好的（用户定）
 	RefreshPromote();
 	if (!PromoteData.bValid) { return; }
+	if (!bPromoteOpen && WebUI.IsValid())   // 网页晋升弹窗（L9a-15）：数据给话题 promote，网页自己打开
+	{
+		bPromoteOpen = true;
+		SetCameraLocked(true);
+		WebUI->RefreshSoon();
+	}
 	if (!bPromoteOpen)
 	{
 		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
@@ -1883,6 +1922,12 @@ void AXWDemoPlayerController::OpenCraft(FCityHandle City)
 	const FXWCraftCard* First = CraftData.Cards.FindByPredicate([](const FXWCraftCard& C) { return C.bReady; });   // 先选第一件凑得出单子的
 	if (!First && CraftData.Cards.Num() > 0) { First = &CraftData.Cards[0]; }
 	if (First) { XWCraftPanel::SelectEquipment(*World, CraftState, First->Id); RefreshCraft(); }
+	if (!bCraftOpen && WebUI.IsValid())   // 网页打造弹窗（L9a-15）：数据给话题 craft，网页自己打开
+	{
+		bCraftOpen = true;
+		SetCameraLocked(true);
+		WebUI->RefreshSoon();
+	}
 	if (!bCraftOpen)
 	{
 		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
@@ -5040,5 +5085,6 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		NotifyAt = -1.0;
 		TickNotifications();
 	}
+	else if (HandleShellWebAction(Name, Arg)) {}   // 外壳与弹窗（L9a-15）
 	else { UE_LOG(LogTemp, Warning, TEXT("[XW.Web] unknown action %s"), *Name); }
 }

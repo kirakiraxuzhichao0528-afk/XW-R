@@ -51,6 +51,8 @@ public:
 	UXWWebBridge* GetBridge() const { return Bridge.Get(); }
 	void ExecuteJavascript(const FString& Script);
 	void Reload();
+	/** 键盘焦点给网页（网页开了带输入框的卡、要直接打字时：`action('focus')`，L9a-15） */
+	void FocusView();
 
 	/** 鼠标在地图上时由输入预处理调：同步判断在不在界面上、把移动转给网页 */
 	void HandleMouseMove(const FPointerEvent& MouseEvent);

@@ -1,0 +1,3 @@
+{"valid":true,"title":"打造 · 「门扉」的铸炉区 · 5 回合","cards":[{"title":"匕首 · 武器","detail":"底值（一主一副）力量 2.4 敏捷 3.0 · 要安抚物 2 件（敏捷、力量）· 奇珍 2 份 · 金币 40","selected":true,"ready":true,"why":""},{"title":"法杖 · 武器","detail":"底值（一主一副）智力 4.6 · 要安抚物 2 件（智力、智力）· 奇珍 2 份 · 战略资源 6 份 · 金币 40","selected":false,"ready":false,"why":"凑不出：首都库里凑不齐同一档的「首项属性为智力的安抚物」"}],
+"need":"要 2 件：敏捷、力量（几件要同一档）","picks":[{"label":"梦脂（普通，打凡品）","filled":true},{"label":"（空）首都库里没有和另一件同档的「首项属性为力量的安抚物」","filled":false}],"openSlot":-1,"options":[],
+"luxuries":[{"label":"香料 · 存量 4","selected":true},{"label":"丝绸 · 存量 2","selected":false}],"strategic":"战略资源：不要","preview":"品级「凡品」· 四维 力量 2.4 敏捷 3.0（主属性含铁匠加成 +0）· 结算时扣金币 40（不够就等着）","canStart":false,"why":"安抚物还没挑齐"}

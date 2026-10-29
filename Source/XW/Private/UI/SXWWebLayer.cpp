@@ -315,3 +315,8 @@ void SXWWebLayer::Reload()
 {
 	if (View.IsValid()) { View->Reload(); }
 }
+
+void SXWWebLayer::FocusView()
+{
+	if (View.IsValid()) { FSlateApplication::Get().SetKeyboardFocus(View, EFocusCause::SetDirectly); }
+}

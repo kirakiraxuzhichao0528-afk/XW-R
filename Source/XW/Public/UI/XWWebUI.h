@@ -56,8 +56,11 @@ public:
 
 	explicit FXWWebUI(FXWWebUIHooks InHooks) : Hooks(MoveTemp(InHooks)) {}
 
-	/** 只这一局界面有的话题（数据在控制器手里，如通知栏、回合按钮的字；L9a-2 起） */
-	void SetLocalTopic(FName Name, TFunction<TSharedPtr<FJsonObject>()> Topic) { LocalTopics.Add(Name, MoveTemp(Topic)); }
+	/**
+	 * 只这一局界面有的话题（数据在控制器手里，如通知栏、回合按钮的字；L9a-2 起）。
+	 * bAlways：没有世界、没有玩家文明时也推（开局的剧情、选首都、亚当之子在犹格文明建起来之前；L9a-15）；其余的等玩家文明有了才推。
+	 */
+	void SetLocalTopic(FName Name, TFunction<TSharedPtr<FJsonObject>()> Topic, bool bAlways = false) { LocalTopics.Add(Name, MoveTemp(Topic)); if (bAlways) { AlwaysTopics.Add(Name); } }
 
 	/** 加到游戏视口；`ZOrder` 要压在 Slate 界面之上、布告与暂停菜单之下 */
 	void Start(int32 ZOrder);
@@ -89,6 +92,7 @@ private:
 	TSet<FName> Subscribed;
 	TMap<FName, FString> LastSent;
 	TMap<FName, TFunction<TSharedPtr<FJsonObject>()>> LocalTopics;
+	TSet<FName> AlwaysTopics;
 	TMap<FName, FString> Params;
 	float Countdown = 0.0f;
 };

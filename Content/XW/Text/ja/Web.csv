@@ -429,3 +429,9 @@ Web.Era.En,A NEW AGE
 Web.Era.Turn,第 {Turn} ターン
 Web.Era.Heralds,世界は新しい時代に入った：最初に{Rank}へ昇った者たち
 Web.Era.Continue,続ける
+Web.Promote.En,PROMOTION
+Web.Craft.En,CRAFTING
+Web.Opening.En,OPENING
+Web.Opening.Step1,STEP 1 / 2
+Web.Opening.Step2,STEP 2 / 2
+Web.Opening.ChildEn,ADAM'S CHILD

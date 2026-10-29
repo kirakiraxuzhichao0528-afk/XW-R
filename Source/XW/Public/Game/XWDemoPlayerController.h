@@ -24,6 +24,7 @@
 #include "UI/SXWPromotePanel.h"
 #include "UI/SXWTrialPanel.h"
 #include "UI/SXWCraftPanel.h"
+#include "UI/SXWAdamChildPicker.h"
 #include "UI/SXWGameOverPanel.h"
 #include "UI/XWLens.h"
 #include "UI/SXWNotifyBar.h"
@@ -363,6 +364,14 @@ private:
 	FPersonHandle GetWebPerson() const { return SelectedPerson.IsSet() ? SelectedPerson : ViewedPerson; }
 	/** 点到的格上看得见的别国的人（网页层开着时用；没有返回空） */
 	FPersonHandle FindVisibleOtherAt(int32 Tile) const;
+	/** 外壳与弹窗的网页话题与动作（L9a-15，`XWDemoPlayerControllerShell.cpp`）：晋升、打造、选首都、选人卡 */
+	void RegisterShellWebTopics();
+	bool HandleShellWebAction(const FString& Name, const FString& Arg);
+	/** 网页选人卡的候选（Slate 选人卡自己存一份）与开发命令挑的第几个 */
+	TArray<FXWChildCandidate> WebChildCandidates;
+	int32 WebChildPick = -1;
+	/** 网页选首都的确认卡摆在哪（点那一下鼠标的位置，视口比例） */
+	FVector2D WebCapitalAt = FVector2D(0.5, 0.5);
 	/** 神迹的低语（R-8）：点了带低语的格，字浮在模型头顶，淡入、停一会、淡出（同 Scripts/three/showcase.html 的 #whisper） */
 	TSharedPtr<SWidget> WhisperRoot;
 	FText WhisperText;

@@ -14,6 +14,8 @@ import { mountSack } from './panels/sack.mjs';
 import { mountDeal } from './panels/deal.mjs';
 import { mountStory } from './panels/story.mjs';
 import { mountEra } from './panels/era.mjs';
+import { mountPromote } from './panels/promote.mjs';
+import { mountOpening } from './panels/opening.mjs';
 
 const root = document.getElementById('ui');
 const memorials = mountMemorials(root);   // L9a-3：奏章全屏页（游戏里所有打开奏章的入口都转到这里）
@@ -40,6 +42,11 @@ mountSack(root);
 const story = mountStory(root);           // L9a-13：剧情全屏（C1 乙）
 onDev('story', on => story.show(on));
 mountEra(root);                           // L9a-13：时代全屏布告（进新时代那一回合弹一次）                          // L9a-12：城破处置（刚攻下的城自己弹，选完才能做别的）
+
+const forge = mountPromote(root);         // L9a-15：晋升与打造弹窗（游戏打开时自己弹）
+onDev('promote', on => forge.promote.show(on));
+onDev('craft', on => forge.craft.show(on));
+mountOpening(root);                       // L9a-15：选首都的说明与确认卡、亚当之子选人卡（开局两步，有就自己打开）
 
 ready.then(mode => {
   log('web ui ready: ' + mode);

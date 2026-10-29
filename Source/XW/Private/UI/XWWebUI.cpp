@@ -97,6 +97,7 @@ void FXWWebUI::Start(int32 ZOrder)
 				if (A.Split(TEXT("|"), &Key, &Value)) { S->Params.Add(FName(*Key), Value); S->RefreshSoon(); }
 				return;
 			}
+			if (N == TEXT("focus")) { if (S->Layer.IsValid()) { S->Layer->FocusView(); } return; }   // 带输入框的卡打开了：键盘给网页（L9a-15）
 			if (S->Hooks.Action) { S->Hooks.Action(N, A); S->RefreshSoon(); }
 		};
 	}
@@ -154,9 +155,10 @@ void FXWWebUI::PushTopics(bool bForce)
 {
 	const FXWWorld* World = Hooks.GetWorld ? Hooks.GetWorld() : nullptr;
 	const FCivilizationHandle Civ = Hooks.GetCiv ? Hooks.GetCiv() : FCivilizationHandle();
-	if (!World || !Civ.IsSet()) { return; }
+	const bool bHaveCiv = World && Civ.IsSet();
 	for (const FName& Name : Subscribed)
 	{
+		if (!bHaveCiv && !AlwaysTopics.Contains(Name)) { continue; }   // 玩家文明建起来之前只推不等文明的（L9a-15）
 		const FXWWebTopic* Fn = WebTopics().Find(Name);
 		const TFunction<TSharedPtr<FJsonObject>()>* Local = LocalTopics.Find(Name);
 		const TSharedPtr<FJsonObject> Obj = Local ? (*Local)() : Fn ? (*Fn)(*World, Civ) : nullptr;
