@@ -161,6 +161,109 @@ namespace
 			if (Def && Def->Category == XWItems::GetAppeasementCategory()) { ++Tiers[FMath::Clamp((int32)It.Tier, 0, 7)]; }
 		});
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements by tier 0..5: %d %d %d %d %d %d"), Turn, Tiers[0], Tiers[1], Tiers[2], Tiers[3], Tiers[4], Tiers[5]);
+		// 安抚物在哪、信徒的侍奉（第一版落地 L9c-2a 诊断）：各国首都库 / 别的城库 / 本国的人身上（普通 · 优秀 · 更高）；无国籍的人、怪物身上与地上另数；
+		// 信徒：侍奉 0 · 1 ~ 4 · 5 ~ 9 · 满 10 回合各几人，圣地的专家位上有几个信徒 / 别的人
+		{
+			struct FWhere { int32 N[3][3] = {}; };   // [首都 / 别的城 / 人身上][普通 / 优秀 / 更高]
+			TMap<FCivilizationHandle, FWhere> ByCiv;
+			int32 StatelessHeld = 0, MonsterHeld = 0, Ground = 0;
+			XWItems::ForEach(World, [&](FItemHandle, const FItemInstance& It)
+			{
+				const FItemDef* Def = XWItems::FindDef(It.DefId);
+				if (!Def || Def->Category != XWItems::GetAppeasementCategory()) { return; }
+				const int32 T = FMath::Min((int32)It.Tier, 2);
+				if (It.Where.Place == EItemPlace::City)
+				{
+					const FCity* City = World.GetCities().Find(It.Where.City);
+					if (!City || !City->Civilization.IsSet()) { ++Ground; return; }
+					const bool bCapital = World.GetCities().GetCapitalOf(City->Civilization) == It.Where.City;
+					++ByCiv.FindOrAdd(City->Civilization).N[bCapital ? 0 : 1][T];
+					return;
+				}
+				if (It.Where.Place == EItemPlace::Held || It.Where.Place == EItemPlace::Contained || It.Where.Place == EItemPlace::Equipped)
+				{
+					const FPerson* P = World.GetEntities().FindPerson(It.Where.Person);
+					if (!P) { ++Ground; return; }
+					if (P->IsMonster()) { ++MonsterHeld; return; }
+					if (!P->Civilization.IsSet()) { ++StatelessHeld; return; }
+					++ByCiv.FindOrAdd(P->Civilization).N[2][T];
+					return;
+				}
+				++Ground;
+			});
+			for (FCivilizationHandle Civ : Civs)
+			{
+				const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+				if (!C) { continue; }
+				const FWhere W = ByCiv.FindRef(Civ);
+				int32 Served[4] = {}, Believers = 0;
+				for (FPersonHandle H : C->People)
+				{
+					const FPerson* P = World.GetEntities().FindPerson(H);
+					if (!P || P->IsMonster() || P->Rank != ESequenceRank::Believer) { continue; }
+					++Believers;
+					const int32 S = XWSequence::GetServedTurns(World, H);
+					++Served[S <= 0 ? 0 : S < 5 ? 1 : S < 10 ? 2 : 3];
+				}
+				int32 SlotBelievers = 0, SlotOthers = 0;
+				TArray<FCityHandle> CivCities;
+				World.GetCities().GetCitiesOf(Civ, CivCities);
+				for (FCityHandle CH : CivCities)
+				{
+					TArray<FDistrictHandle> Ds;
+					World.GetDistricts().GetDistrictsOf(CH, Ds);
+					for (FDistrictHandle DH : Ds)
+					{
+						const FDistrict* D = World.GetDistricts().Find(DH);
+						if (!D || D->Type != EDistrictType::HolySite) { continue; }
+						for (FPersonHandle S : D->Specialists)
+						{
+							const FPerson* P = World.GetEntities().FindPerson(S);
+							++(P && P->Rank == ESequenceRank::Believer ? SlotBelievers : SlotOthers);
+						}
+					}
+				}
+				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s appeasements where (common fine higher): capital %d %d %d | other cities %d %d %d | carried %d %d %d | believers %d served 0/1-4/5-9/10+: %d %d %d %d | holy-site specialists: believers %d, others %d"),
+					Turn, *C->Name, W.N[0][0], W.N[0][1], W.N[0][2], W.N[1][0], W.N[1][1], W.N[1][2], W.N[2][0], W.N[2][1], W.N[2][2],
+					Believers, Served[0], Served[1], Served[2], Served[3], SlotBelievers, SlotOthers);
+			}
+			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements elsewhere: stateless people %d, monsters %d, ground or unclaimed %d"), Turn, StatelessHeld, MonsterHeld, Ground);
+		}
+		// 关系网络盘点（第一版落地 L9c-3a 诊断）：每种数值关系 条数 / 平均 / ≥ 40 / ≥ 60 / 和上一次快照比平均涨落；身份（标签）只数条数
+		{
+			struct FKindStat { int32 N = 0; double Sum = 0.0; int32 Over40 = 0; int32 Over60 = 0; };
+			TMap<FName, FKindStat> Values;
+			TMap<FName, int32> Labels;
+			for (const TPair<FNetNode, FRelationBook>& Book : World.Network.Books)
+			{
+				for (const FRelationTie& Tie : Book.Value.Ties)
+				{
+					for (const FRelationValue& V : Tie.Values)
+					{
+						FKindStat& S = Values.FindOrAdd(V.Kind);
+						++S.N;
+						S.Sum += V.Value;
+						S.Over40 += V.Value >= 40.0f ? 1 : 0;
+						S.Over60 += V.Value >= 60.0f ? 1 : 0;
+					}
+					for (FName L : Tie.Labels) { ++Labels.FindOrAdd(L); }
+				}
+			}
+			static TMap<FName, double> LastAvg;   // 上一次快照的平均（只给诊断看，不进存档）
+			Values.KeySort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+			Labels.KeySort([](const FName& A, const FName& B) { return A.LexicalLess(B); });
+			FString ValueText, LabelText;
+			for (const TPair<FName, FKindStat>& V : Values)
+			{
+				const double Avg = V.Value.N > 0 ? V.Value.Sum / V.Value.N : 0.0;
+				const double* Prev = LastAvg.Find(V.Key);
+				ValueText += FString::Printf(TEXT("%s%s n=%d avg=%.1f >=40:%d >=60:%d d=%+.1f"), ValueText.IsEmpty() ? TEXT("") : TEXT(" | "), *V.Key.ToString(), V.Value.N, Avg, V.Value.Over40, V.Value.Over60, Prev ? Avg - *Prev : 0.0);
+				LastAvg.Add(V.Key, Avg);
+			}
+			for (const TPair<FName, int32>& L : Labels) { LabelText += FString::Printf(TEXT("%s%s %d"), LabelText.IsEmpty() ? TEXT("") : TEXT(", "), *L.Key.ToString(), L.Value); }
+			UE_LOG(LogTemp, Display, TEXT("[XW.Net] turn %d values: %s"), Turn, *ValueText);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Net] turn %d labels: %s"), Turn, *LabelText);
+		}
 		// 个人目标的分布（L8c4）：有国籍的成年人各定了哪种
 		TMap<FName, int32> Goals;
 		World.GetEntities().ForEachPerson([&World, &Goals](FPersonHandle H, const FPerson& P)

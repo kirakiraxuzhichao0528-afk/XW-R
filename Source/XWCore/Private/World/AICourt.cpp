@@ -105,8 +105,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		float Power = 1.0f;
 		/** 手上的神谕要哪几种花色（第一版落地 L8c5t；点数够了的不列） */
 		TArray<FOracleSuitWant> SuitWants;
-		/** 手上的神谕（主线、支线）要的敕令（第一版落地 L9c-1b，`AI/OracleEdicts.csv`）：这几道的候选档至少 1 */
-		TArray<FName> OracleEdicts;
 		/** 以玩家的身份跑（主角托管长跑，L8c5b）：令以主角的名义、来源玩家下，花主角的精力，急事可透支 */
 		bool bAsPlayer = false;
 	};
@@ -210,13 +208,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 
 		XWOracles::GetSuitWants(World, Civ, Out.SuitWants);
-		if (const FOracleSeat* Seat = XWOracles::FindCivSeat(World, Civ))   // 手上的神谕要的敕令（L9c-1b）
-		{
-			for (const FOracleTask* Task : { &Seat->Main, &Seat->Side })
-			{
-				if (const TArray<FName>* Ids = EdictsFor(*Task)) { for (FName Id : *Ids) { Out.OracleEdicts.AddUnique(Id); } }
-			}
-		}
 		XWDiplomacy::GetKnownCivilizations(World, Civ, Out.Known);
 		Out.Known.RemoveAll([&World](FCivilizationHandle K) { return !World.GetEntities().FindCivilization(K) || !World.GetRulerOf(K).IsSet(); });
 		for (FCivilizationHandle K : Out.Known)
@@ -1360,7 +1351,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		{
 			FAICandidate& Cand = Out[I];
 			Cand.Weight *= Fresh;
-			if (C->OracleEdicts.Contains(Def->Id)) { Cand.Rank = FMath::Max(Cand.Rank, 1); }   // 手上的神谕要它（L9c-1b）：档至少 1（志向要的）   // 手上的神谕要它（L9c-1b）：档至少 1（志向要的）   // 手上的神谕要它（L9c-1b）：档至少 1（志向要的）
 			for (const FOracleSuitWant& W : C->SuitWants)   // 手上的神谕认这个花色（L8c5t）：权 × OracleSuitBoost，对象对得上再 × OracleTargetBoost
 			{
 				if (!W.Suits.Contains(Suit)) { continue; }

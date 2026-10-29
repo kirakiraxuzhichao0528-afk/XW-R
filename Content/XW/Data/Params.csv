@@ -643,14 +643,14 @@ YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选�
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 YogStart,GraceTurns,20,开局宽限：前几回合别国不对犹格文明宣战、巢穴的斥候不盯犹格的城（第一版落地 L8a，用户定乙）
 Oracle,FirstTurn,10,神谕：第一条主线最早哪一回合来（第一版落地 L5b，占位）
-Oracle,MainGap,2,神谕：主线一条结束（成、败、到期）后隔几回合来下一条
+Oracle,MainGap,6,神谕：主线一条结束（成、败、到期）后隔几回合来下一条（L9c-2 用户定 2 → 6：两条之间留经营的空档）
 Oracle,SideGapMin,4,神谕：支线间隔最短几回合（随机，世界随机流「神谕」）
 Oracle,SideGapMax,20,神谕：支线间隔最长几回合
 Oracle,ChooseTurns,2,神谕：支线三条摆着几回合，玩家到时候没挑就作罢（玩家的主线不挑就挡回合，用户 2026-10-26 定）
-Oracle,TierTurns1,8,神谕期限：一档几回合
-Oracle,TierTurns2,12,神谕期限：二档几回合
-Oracle,TierTurns3,16,神谕期限：三档几回合
-Oracle,TierTurns4,24,神谕期限：四档几回合
+Oracle,TierTurns1,12,神谕期限：一档几回合（L9c-2 用户定 × 1.5，原 8）
+Oracle,TierTurns2,18,神谕期限：二档几回合（原 12）
+Oracle,TierTurns3,24,神谕期限：三档几回合（原 16）
+Oracle,TierTurns4,36,神谕期限：四档几回合（原 24）
 Oracle,ChosenGazeMin,20,神选：这位神对他的注视度最高、且至少这么多
 Oracle,DualChance,10,双神神谕：被两位非死敌的神都注视到神选线的神选，支线有百分之几出双神的
 Oracle,FakeChance,10,支线换成奈亚假神谕的几率（百分数）
