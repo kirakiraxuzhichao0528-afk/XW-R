@@ -8,8 +8,9 @@
 
 import { ICONS } from './icons.mjs';
 import { ICONS2 } from './icons2.mjs';
+import { ICONS3 } from './icons3.mjs';   // 批二样张用的（L9a-7 起）
 
-const ALL_ICONS = { ...ICONS, ...ICONS2 };
+const ALL_ICONS = { ...ICONS, ...ICONS2, ...ICONS3 };
 export const ico = name => `<i class="ico"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="${ALL_ICONS[name] || ''}"/></svg></i>`;
 
 const listeners = new Map();   // 话题 → Set(回调)

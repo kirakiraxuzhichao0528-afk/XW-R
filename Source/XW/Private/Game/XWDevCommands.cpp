@@ -3191,6 +3191,17 @@ namespace
 		XW_DEV_LOG(TEXT("City panel switched to page %s"), *Args[0]);
 	}
 
+	/** 选中一座城（和点地图上的城一样；网页层在时打开网页城市页，L9a-7 验收用） */
+	void CitySelect(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		AXWDemoPlayerController* PC = GetPC(Mode);
+		if (!Mode || !PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.Select <city index | ->")); return; }
+		if (Args[0] == TEXT("-")) { PC->SelectCity(FCityHandle()); return; }
+		const FCityHandle City = ParseCity(*Mode->GetSimWorldForDev(), Args, 0);
+		if (City.IsSet()) { PC->SelectCity(City); XW_DEV_LOG(TEXT("Selected city %s"), *Args[0]); }
+	}
+
 	void CityPlaceAt(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -4023,6 +4034,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevPolicyPanel, "XW.Policy", "Regime panel (E-3b; regimes since step 5b): without args prints the panel; open = open it; page polity / methods / church (5l) / memorials (L3c); adopt <regime Id or name>; pick <method Id or name> (5c); confirm = click the open confirm dialog. Usage: XW.Policy [open | page polity/methods/church/memorials | adopt X | pick X | confirm]", PolicyPanel)
 	XW_DEV_COMMAND(GXWDevOracle, "XW.Oracle", "Oracles (L5b): without args lists each civ's oracles, chosen ones and all templates; deal <template Id> [tier] / fulfill [side] / expire [side] act on the Yog civ at once. Usage: XW.Oracle [open | click <row> <button> | confirm | deal <Id> [tier] | fulfill [side] | expire [side]] (open = open the oracle panel; click picks one of the three or offers; rows and buttons from 0)", Oracle)
 	XW_DEV_COMMAND(GXWDevStarChart, "XW.Star", "Star chart: without args prints every node state; open = open the star chart; a node Id = click it (research if possible, otherwise queue a route). Usage: XW.Star [open | node Id]", StarChart)
+	XW_DEV_COMMAND(GXWDevCitySelect, "XW.City.Select", "Selects a city like clicking it on the map (opens the web city page when the web layer is on). Usage: XW.City.Select <city index | ->", CitySelect)
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
 	XW_DEV_COMMAND(GXWDevEra, "XW.Era", "Shows the world era (redo 3a); with an era Id, enters it (only forward). Usage: XW.Era [Ancient | Classical | Steam | Gods]", EraCmd)
 	XW_DEV_COMMAND(GXWDevCityPacify, "XW.City.Pacify", "Orders a captured city (step 5k): Conciliate / Suppress / Edify, once, within the window after capture. Usage: XW.City.Pacify <city> <kind>", CityPacify)

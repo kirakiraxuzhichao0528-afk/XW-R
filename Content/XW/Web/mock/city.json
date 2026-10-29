@@ -1,0 +1,167 @@
+{
+ "valid": true,
+ "h": "0.0",
+ "name": "门扉",
+ "pop": 7,
+ "capital": true,
+ "growth": "食物 18 / 30 · 约 3 回合长一人",
+ "housing": "住房 7 / 9",
+ "current": "学士塔 · 5 / 12 回合",
+ "progress": 0.42,
+ "treasury": "国库 金币 182 · 信仰 40",
+ "yields": [
+  {
+   "id": "Food",
+   "name": "食物",
+   "value": 8
+  },
+  {
+   "id": "Production",
+   "name": "生产",
+   "value": 6
+  },
+  {
+   "id": "Gold",
+   "name": "金币",
+   "value": 5
+  },
+  {
+   "id": "Science",
+   "name": "科研",
+   "value": 3
+  },
+  {
+   "id": "Culture",
+   "name": "文化",
+   "value": 2
+  },
+  {
+   "id": "Faith",
+   "name": "信仰",
+   "value": 4
+  },
+  {
+   "id": "Divinity",
+   "name": "神性",
+   "value": 2
+  }
+ ],
+ "entries": [
+  {
+   "i": 0,
+   "page": 0,
+   "group": "区域",
+   "label": "圣堂区（60 · 8 回合）",
+   "enabled": true,
+   "reason": "",
+   "hint": "维护 1 金 · 专家 2",
+   "mode": "map"
+  },
+  {
+   "i": 1,
+   "page": 0,
+   "group": "建筑",
+   "label": "谷仓（40 · 5 回合）",
+   "enabled": true,
+   "reason": "",
+   "hint": "食物 +2 · 住房 +2",
+   "mode": "cmd"
+  },
+  {
+   "i": 2,
+   "page": 0,
+   "group": "建筑",
+   "label": "先祖石碑",
+   "enabled": false,
+   "reason": "要点亮「部族之法」",
+   "hint": "",
+   "mode": "cmd"
+  },
+  {
+   "i": 3,
+   "page": 4,
+   "group": "圣堂区",
+   "label": "相邻 +2（主堡、长老之树）",
+   "enabled": true,
+   "reason": "",
+   "hint": "",
+   "mode": "info"
+  }
+ ],
+ "notes": [],
+ "defense": [
+  "城墙：挡伤害 20%",
+  "守军 3 人"
+ ],
+ "morale": [
+  "民心 62（安宁）· 立场 本国",
+  "这一档：全部产出 ×1.05"
+ ],
+ "captives": [
+  {
+   "h": "9.0",
+   "name": "灰尾",
+   "ransom": 30
+  }
+ ],
+ "disaster": {
+  "plague": 1,
+  "plagueLeft": 3,
+  "droughtLeft": 0,
+  "immuneLeft": 0,
+  "fertileLeft": 0,
+  "fertileTiles": 0,
+  "quarantined": false
+ },
+ "plan": [
+  {
+   "name": "学士塔（格 123）",
+   "kind": "District",
+   "done": false
+  },
+  {
+   "name": "谷仓",
+   "kind": "Building",
+   "done": false
+  }
+ ],
+ "proposed": [
+  "石垒",
+  "书库"
+ ],
+ "market": [
+  {
+   "name": "铜铃（优秀）",
+   "price": 60
+  }
+ ],
+ "ledger": {
+  "due": {
+   "Gold": 20
+  },
+  "paid": {
+   "Gold": 18
+  },
+  "withheld": {
+   "Gold": 2
+  },
+  "graft": {
+   "Gold": 0
+  },
+  "lastDue": {
+   "Gold": 41
+  },
+  "lastPaid": {
+   "Gold": 38
+  },
+  "lastWithheld": {
+   "Gold": 3
+  },
+  "lastGraft": {
+   "Gold": 1
+  }
+ },
+ "own": true,
+ "openTab": -1,
+ "openSerial": 0
+}

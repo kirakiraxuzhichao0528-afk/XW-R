@@ -1,0 +1,222 @@
+{
+ "valid": true,
+ "header": "长老议事制 · 名分 34",
+ "priceLine": "换政体后冷却 10 回合，冷却里政体加成停掉",
+ "notice": "",
+ "regimes": [
+  {
+   "id": "Elders",
+   "title": "长老议事制",
+   "lines": [
+    "长老议事，王与长老共决",
+    "国策槽 2"
+   ],
+   "button": "现行",
+   "enabled": true,
+   "why": "",
+   "confirm": false,
+   "current": true
+  },
+  {
+   "id": "Abdication",
+   "title": "禅让制",
+   "lines": [
+    "王位传贤"
+   ],
+   "button": "换成这个",
+   "enabled": true,
+   "why": "",
+   "confirm": false,
+   "current": false
+  },
+  {
+   "id": "Feudal",
+   "title": "世袭封建君主制",
+   "lines": [],
+   "button": "换成这个",
+   "enabled": false,
+   "why": "要点亮「血盟之约」",
+   "confirm": false,
+   "current": false
+  },
+  {
+   "id": "DivineRight",
+   "title": "神授君主制",
+   "lines": [],
+   "button": "",
+   "enabled": false,
+   "why": "古典",
+   "confirm": false,
+   "current": false
+  },
+  {
+   "id": "Assembly",
+   "title": "选举议会制",
+   "lines": [],
+   "button": "",
+   "enabled": false,
+   "why": "古典",
+   "confirm": false,
+   "current": false
+  },
+  {
+   "id": "Nobility",
+   "title": "世袭贵族制",
+   "lines": [],
+   "button": "",
+   "enabled": false,
+   "why": "古典",
+   "confirm": false,
+   "current": false
+  }
+ ],
+ "officers": [
+  {
+   "id": "ChiefElder",
+   "title": "首席长老",
+   "lines": [
+    "奥斯瓦尔德"
+   ],
+   "button": "换人",
+   "enabled": true,
+   "why": "",
+   "confirm": false,
+   "current": false
+  },
+  {
+   "id": "Elder",
+   "title": "长老",
+   "lines": [
+    "贝恩"
+   ],
+   "button": "换人",
+   "enabled": true,
+   "why": "",
+   "confirm": false,
+   "current": false
+  },
+  {
+   "id": "Steward",
+   "title": "执事",
+   "lines": [
+    "斯诺里"
+   ],
+   "button": "换人",
+   "enabled": true,
+   "why": "",
+   "confirm": false,
+   "current": false
+  }
+ ],
+ "replaceTitle": "",
+ "candidates": [],
+ "methods": [
+  {
+   "title": "圣训 · 本神 · 远古 · 已选：惠特利家的旧书",
+   "unlocked": true,
+   "choices": [
+    {
+     "id": "A",
+     "title": "惠特利家的旧书",
+     "lines": [],
+     "button": "",
+     "enabled": true,
+     "why": "",
+     "confirm": false,
+     "current": true
+    },
+    {
+     "id": "B",
+     "title": "过去与未来皆为一",
+     "lines": [],
+     "button": "",
+     "enabled": false,
+     "why": "古典",
+     "confirm": false,
+     "current": false
+    }
+   ]
+  }
+ ],
+ "church": {
+  "notice": "",
+  "lines": [
+   "国教 犹格·索托斯 · 首领 奥斯瓦尔德",
+   "信徒 18 人"
+  ],
+  "regimes": [],
+  "sects": [
+   {
+    "title": "守门派",
+    "lines": [
+     "12 人"
+    ],
+    "strongest": true
+   }
+  ]
+ },
+ "policies": {
+  "slots": 3,
+  "used": 2,
+  "enacted": [
+   {
+    "id": "P1",
+    "name": "按时献祭",
+    "desc": "信仰 +2",
+    "canRevoke": false,
+    "why": "还没满最短年限"
+   }
+  ],
+  "pushing": {
+   "id": "P2",
+   "name": "轻徭薄赋",
+   "stage": 2,
+   "blocked": 1
+  },
+  "available": [
+   {
+    "id": "P3",
+    "name": "循着神迹朝圣",
+    "desc": "",
+    "ok": true,
+    "why": ""
+   },
+   {
+    "id": "P4",
+    "name": "重敛",
+    "desc": "",
+    "ok": false,
+    "why": "同组立了别的"
+   }
+  ]
+ },
+ "factions": [
+  {
+   "head": "铁颚",
+   "members": [
+    "芦",
+    "麦生"
+   ],
+   "power": 0.86,
+   "discontent": 44,
+   "backlash": 2,
+   "petition": false,
+   "claimant": ""
+  }
+ ],
+ "powerLine": 0.8,
+ "holdings": {
+  "king": 36,
+  "treasury": 182,
+  "cities": [
+   {
+    "name": "石门",
+    "gold": 58,
+    "governor": "白鸦",
+    "withhold": 0.08,
+    "graft": 0.02,
+    "exposed": 0
+   }
+  ]
+ }
+}

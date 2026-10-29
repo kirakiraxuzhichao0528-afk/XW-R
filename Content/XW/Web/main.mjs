@@ -4,6 +4,10 @@ import { mountMainHud } from './panels/main-hud.mjs';
 import { mountMemorials } from './panels/memorials.mjs';
 import { mountEdicts } from './panels/edicts.mjs';
 import { mountOracle } from './panels/oracle.mjs';
+import { mountPerson } from './panels/person.mjs';
+import { mountCity } from './panels/city.mjs';
+import { mountRegime } from './panels/regime.mjs';
+import { mountDiplo } from './panels/diplo.mjs';
 
 const root = document.getElementById('ui');
 const memorials = mountMemorials(root);   // L9a-3：奏章全屏页（游戏里所有打开奏章的入口都转到这里）
@@ -12,6 +16,14 @@ const edicts = mountEdicts(root);         // L9a-4：敕令全屏页
 onDev('edicts', on => edicts.show(on));
 const oracle = mountOracle(root);         // L9a-5：神谕全屏页（三选一是闪卡）
 onDev('oracle', on => oracle.show(on));
+const person = mountPerson(root);         // L9a-6：左下人物卡与人物页（选中一个人时出卡，点「人物页」开整页）
+onDev('person', on => person.show(on));
+const city = mountCity(root);             // L9a-7：城市页（选中本国的城时游戏打开）
+onDev('city', on => city.show(on));
+const regime = mountRegime(root);         // L9a-8：体制与朝廷页（一页看全）
+onDev('regime', on => regime.show(on));
+const diplo = mountDiplo(root);           // L9a-9：外交页（谈判桌点「交易」才打开）
+onDev('diplo', on => diplo.show(on));
 
 ready.then(mode => {
   log('web ui ready: ' + mode);
@@ -19,4 +31,7 @@ ready.then(mode => {
   if (mode === 'preview' && location.hash === '#memo') memorials.show(true);   // 浏览器预览：index.html#memo
   if (mode === 'preview' && location.hash === '#edicts') edicts.show(true);
   if (mode === 'preview' && location.hash === '#oracle') oracle.show(true);
+  if (mode === 'preview' && location.hash === '#city') city.show(true);
+  if (mode === 'preview' && location.hash === '#regime') regime.show(true);
+  if (mode === 'preview' && location.hash === '#diplo') diplo.show(true);
 });
