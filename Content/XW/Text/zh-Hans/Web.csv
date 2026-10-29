@@ -1,0 +1,8 @@
+﻿# 网页界面层（第一版落地 L9a-1）的文字：网页面板用的键（网页里只写键，取文字走数据桥）。英文装饰字照用户定（界面待定问题 7）中日两表都写英文原样
+Key,Text
+Web.Trial.Title,奏章匣 · 网页层试样
+Web.Trial.En,MEMORIALS
+Web.Trial.Note,网页界面层的试样：验收数据桥、穿透、键盘、模糊。正式的奏章页在 L9a-3 照样张做
+Web.Trial.Close,关闭
+Web.Btn.ApproveEn,APPROVE
+Web.Btn.ReadEn,READ

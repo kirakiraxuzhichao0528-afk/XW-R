@@ -1,0 +1,5 @@
+{ "list": [
+  { "id": 3, "form": "禀报", "author": "铁颚", "urgent": true, "secret": false, "held": false, "delegate": "", "said": "臣急奏：北境林中见兽群踪迹，约二十余头，夜里已叼走羊三只。", "innerRead": true, "inner": "其实只看见了脚印，数没数清我也不知道。", "readOnly": false, "canApprove": true, "why": "" },
+  { "id": 4, "form": "请示", "author": "芦", "urgent": true, "secret": false, "held": false, "delegate": "", "said": "臣伏请：湖畔今春涝，稻田淹了三成，伏乞吾王开恩，今年减交一档。", "innerRead": false, "inner": "", "readOnly": false, "canApprove": false, "why": "内政精力不够（还剩 0，要 1）" },
+  { "id": 7, "form": "密折", "author": "白鸦", "urgent": false, "secret": true, "held": false, "delegate": "", "said": "臣密奏：使节黑羽此番出使阿卡德，私受其王金一袋。", "innerRead": false, "inner": "", "readOnly": true, "canApprove": true, "why": "" }
+] }

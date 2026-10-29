@@ -87,6 +87,8 @@
 | `XW:UI/XWPortraitStudio` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:UI/XWStyle` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XW:UI/XWWebBridge` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
+| `XW:UI/XWWebTopics` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
+| `XW:UI/XWWebUI` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/XWWidgets` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XWCore:Core/XWArchive` | [BASE.Data](WORLD/数据与参数.md) |
 | `XWCore:Core/XWData` | [BASE.Data](WORLD/数据与参数.md) |
@@ -437,6 +439,7 @@
 | `Text/zh-Hans/Settings.csv` | [BASE.Shell](META/游戏流程.md) |
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Text/zh-Hans/Story.csv` | [BASE.Story](STORY/剧情引擎.md) |
+| `Text/zh-Hans/Web.csv` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `Text/zh-Hans/YogAbilities.csv` | [COURT.Authority](COURT/王的精力与威望.md) |
 
 ## 资产目录
@@ -467,11 +470,12 @@
 
 （无）
 
-### 资产目录（7）
+### 资产目录（8）
 
 - `/Game/XW/ArtAssets`
 - `/Game/XW/Maps`
 - `/Game/XW/UI`
+- `/Game/XW/Web`
 - `/Game/ANIME_SKYBOX_V3`
 - `/Game/Collections`
 - `/Game/Developers`

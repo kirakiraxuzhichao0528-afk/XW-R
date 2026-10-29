@@ -79,6 +79,8 @@
 #include "UI/SXWViewpointBar.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
+#include "UI/XWWebUI.h"
+#include "HAL/IConsoleManager.h"
 #include "World/Family.h"
 
 namespace
@@ -92,6 +94,12 @@ namespace
 	constexpr int32 ZOrderCapitalConfirm = 130;
 	constexpr int32 ZOrderChildPicker = 130;   // 亚当之子选人卡（A-4d），同确认卡一层
 	constexpr int32 ZOrderHud = 10;
+	constexpr int32 ZOrderWebLayer = 60;        // 网页界面层（L9a-1）：Slate 界面、顾问之上，暂停菜单、布告之下
+
+	TAutoConsoleVariable<int32> CVarXWWebLayer(
+		TEXT("xw.WebLayer"),
+		1,
+		TEXT("Web UI layer (L9a-1): 1 = build it with the in-game HUD, 0 = Slate only. Takes effect when the HUD is rebuilt."));
 	constexpr int32 ZOrderPauseMenu = 100;
 	// ⭐ 布告压在暂停菜单之上（NB.1）—— ⚠️ 当前唯一触发点是开局，两者碰不到一起
 	constexpr int32 ZOrderNotice = 150;
@@ -845,11 +853,42 @@ void AXWDemoPlayerController::BuildGameHud()
 			}
 		});
 
+	// --- 网页界面层（L9a-1）：整层透明叠在 Slate 界面之上、布告与暂停菜单之下；面板逐块从 Slate 搬过来（L9a-2 起） ---
+	if (CVarXWWebLayer.GetValueOnGameThread() != 0)
+	{
+		FXWWebUIHooks Hooks;
+		Hooks.GetWorld = [WeakThis]() -> const FXWWorld*
+		{
+			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			return Mode ? Mode->GetSimWorld() : nullptr;
+		};
+		Hooks.GetCiv = [Hooks]() -> FCivilizationHandle
+		{
+			const FXWWorld* W = Hooks.GetWorld();
+			return W ? XWYogStart::FindYogCivilization(*W) : FCivilizationHandle();
+		};
+		Hooks.Issue = [WeakThis](const FXWCommand& Command) -> FCommandResult
+		{
+			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+			const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+			if (!Civ.IsSet()) { return FCommandResult(); }
+			const FCommandResult Result = Mode->IssuePlayerCommand(Command, Civ);
+			// 网页面板自己显示结果；Slate 那边照旧刷新（顶栏的精力、政令面板）
+			WeakThis->TopBarAt = -1.0;
+			WeakThis->RefreshPolicyPanel(true);
+			return Result;
+		};
+		WebUI = MakeShared<FXWWebUI>(MoveTemp(Hooks));
+		WebUI->Start(ZOrderWebLayer);
+	}
+
 	BuiltTextRevision = XWText::GetRevision();
 }
 
 void AXWDemoPlayerController::RemoveGameHud()
 {
+	if (WebUI.IsValid()) { WebUI->Shutdown(); WebUI.Reset(); }
 	RemoveWidget(YieldLayerRoot);
 	RemoveWidget(ResourceLayerRoot);
 	RemoveWidget(HighlightLayerRoot);
@@ -3866,6 +3905,7 @@ void AXWDemoPlayerController::TickMapLabels()
 void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 {
 	Super::PlayerTick(DeltaTime);
+	if (WebUI.IsValid()) { WebUI->Tick(DeltaTime); }
 
 	// 切语言或重读文字表后重建界面（日语版 T-3）：放在 Tick 里，避开设置面板自己的按钮回调
 	if (!bInSetup && TurnBarRoot.IsValid() && BuiltTextRevision != XWText::GetRevision()) { RebuildForLanguage(); }

@@ -4,47 +4,54 @@
 #include "UI/XWWebBridge.h"
 
 #include "Async/Async.h"
-#include "Containers/Ticker.h"
 #include "Engine/Engine.h"
 #include "Engine/GameViewportClient.h"
 #include "Framework/Application/IInputProcessor.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GenericPlatform/GenericPlatformHttp.h"
-#include "HAL/FileManager.h"
 #include "IWebBrowserSchemeHandler.h"
 #include "IWebBrowserSingleton.h"
 #include "IWebBrowserWindow.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
-#include "RHI.h"
 #include "SWebBrowserView.h"
-#include "Widgets/SViewport.h"
-#include "Widgets/SWindow.h"
 #include "WebBrowserModule.h"
+#include "Widgets/Layout/SBackgroundBlur.h"
+#include "Widgets/SCanvas.h"
+#include "Widgets/SOverlay.h"
 
 // ---------------------------------------------------------------------------
-// JS 桥
+// JS 桥：只转给拥有者（`XWWebUI`）；网页从别的线程调进来时挪回游戏线程
 // ---------------------------------------------------------------------------
 
-void UXWWebBridge::SetHover(bool bOverUI)
+namespace
 {
-	if (OnHover) { OnHover(bOverUI); }
+	void WebOnGameThread(TFunction<void()>&& Fn)
+	{
+		if (IsInGameThread()) { Fn(); } else { AsyncTask(ENamedThreads::GameThread, MoveTemp(Fn)); }
+	}
 }
 
-void UXWWebBridge::Log(const FString& Text)
-{
-	UE_LOG(LogTemp, Display, TEXT("[XW.Web] page: %s"), *Text);
-}
+void UXWWebBridge::Hello() { WebOnGameThread([this]() { if (OnHello) { OnHello(); } }); }
+void UXWWebBridge::Subscribe(const FString& Topic) { WebOnGameThread([this, Topic]() { if (OnSubscribe) { OnSubscribe(Topic, true); } }); }
+void UXWWebBridge::Unsubscribe(const FString& Topic) { WebOnGameThread([this, Topic]() { if (OnSubscribe) { OnSubscribe(Topic, false); } }); }
+void UXWWebBridge::Text(const FString& Keys) { WebOnGameThread([this, Keys]() { if (OnText) { OnText(Keys); } }); }
+void UXWWebBridge::Command(const FString& Json, const FString& Tag) { WebOnGameThread([this, Json, Tag]() { if (OnCommand) { OnCommand(Json, Tag); } }); }
+void UXWWebBridge::Rects(const FString& Json) { WebOnGameThread([this, Json]() { if (OnRects) { OnRects(Json); } }); }
+void UXWWebBridge::Log(const FString& Text) { UE_LOG(LogTemp, Display, TEXT("[XW.Web] page: %s"), *Text); }
+void UXWWebBridge::SetHover(bool bOverUI) { WebOnGameThread([this, bOverUI]() { if (OnHover) { OnHover(bOverUI); } }); }
 
 // ---------------------------------------------------------------------------
-// https://xwui.local/<路径> → RawAssets/UIProto/<路径>
+// https://xwui.local/<路径> → Content/XW/Web/<路径>；/proto/<路径> → RawAssets/UIProto/<路径>
 // ---------------------------------------------------------------------------
 
 namespace
 {
 	const TCHAR* XWWebDomain = TEXT("xwui.local");
+	const TCHAR* XWProtoPrefix = TEXT("proto/");
 
-	FString GetWebRoot() { return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("RawAssets/UIProto")); }
+	FString GetWebRoot() { return FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("XW/Web")); }
+	FString GetProtoRoot() { return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("RawAssets/UIProto")); }
 
 	// 只能给纯类型（CEF 的 SetMimeType 不认「; charset=」，带了就当纯文本）；网页的编码靠 <meta charset>，ES 模块按规范一律 UTF-8
 	const TCHAR* GetMimeType(const FString& Path)
@@ -64,6 +71,7 @@ namespace
 		if (Ext == TEXT("wav")) { return TEXT("audio/wav"); }
 		if (Ext == TEXT("woff2")) { return TEXT("font/woff2"); }
 		if (Ext == TEXT("ttf")) { return TEXT("font/ttf"); }
+		if (Ext == TEXT("otf")) { return TEXT("font/otf"); }
 		return TEXT("application/octet-stream");
 	}
 
@@ -72,7 +80,7 @@ namespace
 	public:
 		virtual bool ProcessRequest(const FString& Verb, const FString& Url, const FSimpleDelegate& OnHeadersReady) override
 		{
-			// https://xwui.local/index.html?ingame#x → index.html；不许出根目录
+			// https://xwui.local/index.html?x#y → index.html；不许出根目录
 			FString Path = Url;
 			int32 Cut = INDEX_NONE;
 			if (Path.FindChar(TEXT('?'), Cut)) { Path.LeftInline(Cut); }
@@ -80,13 +88,15 @@ namespace
 			const FString Prefix = FString::Printf(TEXT("https://%s/"), XWWebDomain);
 			Path = Path.StartsWith(Prefix) ? Path.RightChop(Prefix.Len()) : FString();
 			Path = FGenericPlatformHttp::UrlDecode(Path);
+			FString Root = GetWebRoot();
+			if (Path.StartsWith(XWProtoPrefix)) { Root = GetProtoRoot(); Path.RightChopInline(FCString::Strlen(XWProtoPrefix)); }
 			if (Path.IsEmpty()) { Path = TEXT("index.html"); }
-			File = GetWebRoot() / Path;
+			File = Root / Path;
 			FPaths::CollapseRelativeDirectories(File);
-			bOk = !Path.Contains(TEXT("..")) && File.StartsWith(GetWebRoot()) && FFileHelper::LoadFileToArray(Data, *File, FILEREAD_Silent);
+			bOk = !Path.Contains(TEXT("..")) && File.StartsWith(Root) && FFileHelper::LoadFileToArray(Data, *File, FILEREAD_Silent);
 			if (bOk && File.EndsWith(TEXT(".html")))
 			{
-				// 样张 index.html 是 Artifact 的写法（没有文档头），补上，免得进怪异模式、中文乱码
+				// 样张是 Artifact 的写法（没有文档头），补上，免得进怪异模式、中文乱码
 				const FUTF8ToTCHAR Head(reinterpret_cast<const ANSICHAR*>(Data.GetData()), FMath::Min(Data.Num(), 64));
 				if (!FString(Head.Length(), Head.Get()).TrimStart().StartsWith(TEXT("<!doctype"), ESearchCase::IgnoreCase))
 				{
@@ -135,9 +145,8 @@ namespace
 	};
 
 	FXWWebFileHandlerFactory GXWWebFactory;
-	TSharedPtr<SXWWebLayer> GXWWebLayer;
 
-	/** 鼠标在地图上时网页层不在命中路径里，收不到移动：在这里截一份转给它（不吃掉） */
+	/** 鼠标移动先过这里（不吃掉）：网页层按可点区域同步切换接不接鼠标，并把地图上的移动转给网页 */
 	class FXWWebMoveForwarder : public IInputProcessor
 	{
 	public:
@@ -145,7 +154,7 @@ namespace
 		virtual void Tick(const float DeltaTime, FSlateApplication& SlateApp, TSharedRef<ICursor> Cursor) override {}
 		virtual bool HandleMouseMoveEvent(FSlateApplication& SlateApp, const FPointerEvent& MouseEvent) override
 		{
-			if (TSharedPtr<SXWWebLayer> L = Layer.Pin()) { if (!L->IsOverUI()) { L->ForwardMouseMove(MouseEvent); } }
+			if (TSharedPtr<SXWWebLayer> L = Layer.Pin()) { L->HandleMouseMove(MouseEvent); }
 			return false;
 		}
 		virtual const TCHAR* GetDebugName() const override { return TEXT("XWWebMoveForwarder"); }
@@ -158,36 +167,54 @@ namespace
 // 网页层
 // ---------------------------------------------------------------------------
 
+bool SXWWebLayer::RegisterScheme()
+{
+	static bool bRegistered = false;
+	if (!bRegistered)
+	{
+		bRegistered = IWebBrowserModule::Get().GetSingleton()->RegisterSchemeHandlerFactory(TEXT("https"), XWWebDomain, &GXWWebFactory);
+		UE_LOG(LogTemp, Display, TEXT("[XW.Web] scheme %s (root %s)"), bRegistered ? TEXT("ok") : TEXT("FAILED"), *GetWebRoot());
+	}
+	return bRegistered;
+}
+
+FString SXWWebLayer::MakeUrl(const FString& Page)
+{
+	return FString::Printf(TEXT("https://%s/%s"), XWWebDomain, *Page);
+}
+
 void SXWWebLayer::Construct(const FArguments& InArgs)
 {
+	RegisterScheme();
+	bLegacyHover = InArgs._LegacyHover;
 	TWeakPtr<SXWWebLayer> WeakSelf = SharedThis(this);
 	Bridge.Reset(NewObject<UXWWebBridge>());
-	Bridge->OnHover = [WeakSelf](bool bOver)
+	if (bLegacyHover)
 	{
-		auto Apply = [WeakSelf, bOver]()
-		{
-			TSharedPtr<SXWWebLayer> Self = WeakSelf.Pin();
-			if (!Self.IsValid() || !Self->View.IsValid()) { return; }
-			Self->bOverUI = bOver;
-			// 在界面上网页自己接鼠标；在地图上不接，这一层把移动转给网页、其余冒泡给游戏
-			Self->View->SetVisibility(bOver ? EVisibility::Visible : EVisibility::HitTestInvisible);
-		};
-		if (IsInGameThread()) { Apply(); } else { AsyncTask(ENamedThreads::GameThread, MoveTemp(Apply)); }
-	};
+		Bridge->OnHover = [WeakSelf](bool bOver) { if (TSharedPtr<SXWWebLayer> Self = WeakSelf.Pin()) { Self->SetOverUI(bOver); } };
+	}
 
 	ChildSlot
 	[
-		SAssignNew(View, SWebBrowserView)
-		.ParentWindow(GEngine && GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr)
-		.InitialURL(InArgs._Url)
-		.ShowErrorMessage(true)
-		.SupportsTransparency(true)
-		.BackgroundColor(FColor(0, 0, 0, 0))
-		.BrowserFrameRate(60)
-		.OnConsoleMessage_Lambda([](const FString& Message, const FString& Source, int32 Line, EWebBrowserConsoleLogSeverity Severity)
-		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] console: %s (%s:%d)"), *Message, *FPaths::GetCleanFilename(Source), Line);
-		})
+		SNew(SOverlay)
+		+ SOverlay::Slot()
+		[
+			SAssignNew(BlurCanvas, SCanvas).Visibility(EVisibility::HitTestInvisible)
+		]
+		+ SOverlay::Slot()
+		[
+			SAssignNew(View, SWebBrowserView)
+			.ParentWindow(GEngine && GEngine->GameViewport ? GEngine->GameViewport->GetWindow() : nullptr)
+			.InitialURL(InArgs._Url)
+			.ShowErrorMessage(true)
+			.SupportsTransparency(true)
+			.BackgroundColor(FColor(0, 0, 0, 0))
+			.BrowserFrameRate(60)
+			.OnConsoleMessage_Lambda([](const FString& Message, const FString& Source, int32 Line, EWebBrowserConsoleLogSeverity Severity)
+			{
+				UE_LOG(LogTemp, Display, TEXT("[XW.Web] console: %s (%s:%d)"), *Message, *FPaths::GetCleanFilename(Source), Line);
+			})
+		]
 	];
 	SetVisibility(EVisibility::SelfHitTestInvisible);
 	View->SetVisibility(EVisibility::HitTestInvisible);
@@ -198,15 +225,73 @@ void SXWWebLayer::Construct(const FArguments& InArgs)
 
 SXWWebLayer::~SXWWebLayer()
 {
-	if (Bridge.IsValid()) { Bridge->OnHover = nullptr; }
+	if (Bridge.IsValid())
+	{
+		Bridge->OnHello = nullptr; Bridge->OnSubscribe = nullptr; Bridge->OnText = nullptr;
+		Bridge->OnCommand = nullptr; Bridge->OnRects = nullptr; Bridge->OnHover = nullptr;
+	}
 	if (MoveForwarder.IsValid() && FSlateApplication::IsInitialized()) { FSlateApplication::Get().UnregisterInputPreProcessor(MoveForwarder); }
 }
 
-void SXWWebLayer::ForwardMouseMove(const FPointerEvent& MouseEvent)
+void SXWWebLayer::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
 {
-	if (View.IsValid() && View->GetBrowserWindow().IsValid())
+	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	const FVector2D Size = AllottedGeometry.GetLocalSize();
+	if (bBlurDirty || !Size.Equals(BlurBuiltFor, 0.5)) { RebuildBlur(Size); }
+}
+
+void SXWWebLayer::SetOverUI(bool bOver)
+{
+	if (bOver == bOverUI || !View.IsValid()) { return; }
+	bOverUI = bOver;
+	// 在界面上网页自己接鼠标；在地图上不接（命中路径里没有它，下面的地图与 Slate 界面照常收）
+	View->SetVisibility(bOver ? EVisibility::Visible : EVisibility::HitTestInvisible);
+}
+
+void SXWWebLayer::HandleMouseMove(const FPointerEvent& MouseEvent)
+{
+	if (!View.IsValid()) { return; }
+	if (!bLegacyHover)
+	{
+		const FGeometry& Geo = GetTickSpaceGeometry();
+		const FVector2D Size = Geo.GetLocalSize();
+		bool bOver = false;
+		if (Size.X > 1.0 && Size.Y > 1.0)
+		{
+			const FVector2D Local = Geo.AbsoluteToLocal(MouseEvent.GetScreenSpacePosition()) / Size;
+			for (const FSlateRect& R : HitRects) { if (R.ContainsPoint(Local)) { bOver = true; break; } }
+		}
+		SetOverUI(bOver);
+	}
+	// 在界面上时网页控件自己收移动；在地图上时转一份（悬停效果、离开界面的判断要用）
+	if (!bOverUI && View->GetBrowserWindow().IsValid())
 	{
 		View->GetBrowserWindow()->OnMouseMove(View->GetTickSpaceGeometry(), MouseEvent, false);
+	}
+}
+
+void SXWWebLayer::SetRects(const TArray<FSlateRect>& InHit, const TArray<FSlateRect>& InBlur)
+{
+	HitRects = InHit;
+	if (InBlur != BlurRects) { BlurRects = InBlur; bBlurDirty = true; }
+	if (HitRects.Num() == 0) { SetOverUI(false); }
+}
+
+void SXWWebLayer::RebuildBlur(const FVector2D& Size)
+{
+	bBlurDirty = false;
+	BlurBuiltFor = Size;
+	if (!BlurCanvas.IsValid()) { return; }
+	BlurCanvas->ClearChildren();
+	for (const FSlateRect& R : BlurRects)
+	{
+		BlurCanvas->AddSlot()
+			.Position(FVector2D(R.Left * Size.X, R.Top * Size.Y))
+			.Size(FVector2D((R.Right - R.Left) * Size.X, (R.Bottom - R.Top) * Size.Y))
+			[
+				// 网页样张的 backdrop-filter: blur(14px)；面板自己的墨紫半透明底仍由网页画
+				SNew(SBackgroundBlur).BlurStrength(10.0f)
+			];
 	}
 }
 
@@ -215,153 +300,7 @@ void SXWWebLayer::ExecuteJavascript(const FString& Script)
 	if (View.IsValid()) { View->ExecuteJavascript(Script); }
 }
 
-// ---------------------------------------------------------------------------
-// 开发命令 XW.Web（试验用）
-// ---------------------------------------------------------------------------
-
-namespace
+void SXWWebLayer::Reload()
 {
-	/** 视口像素 → 桌面坐标（Slate 的绝对坐标就是桌面像素） */
-	bool ViewportToScreen(float X, float Y, FVector2D& Out)
-	{
-		if (!GEngine || !GEngine->GameViewport || !GEngine->GameViewport->GetGameViewportWidget().IsValid()) { return false; }
-		Out = GEngine->GameViewport->GetGameViewportWidget()->GetTickSpaceGeometry().GetAbsolutePosition() + FVector2D(X, Y);
-		return true;
-	}
-
-	FVector2D GLastSynthPos = FVector2D::ZeroVector;
-
-	void SynthMove(const FVector2D& Pos)
-	{
-		FSlateApplication& App = FSlateApplication::Get();
-		FPointerEvent Ev(App.GetUserIndexForMouse(), FSlateApplicationBase::CursorPointerIndex, Pos, GLastSynthPos, App.GetPressedMouseButtons(), EKeys::Invalid, 0, App.GetModifierKeys());
-		App.ProcessMouseMoveEvent(Ev);
-		GLastSynthPos = Pos;
-	}
-
-	void SynthButton(const FVector2D& Pos, const FKey& Button, bool bDown)
-	{
-		FSlateApplication& App = FSlateApplication::Get();
-		TSet<FKey> Pressed;
-		if (bDown) { Pressed.Add(Button); }
-		FPointerEvent Ev(App.GetUserIndexForMouse(), FSlateApplicationBase::CursorPointerIndex, Pos, Pos, Pressed, Button, 0, App.GetModifierKeys());
-		if (bDown) { App.ProcessMouseButtonDownEvent(nullptr, Ev); } else { App.ProcessMouseButtonUpEvent(Ev); }
-	}
-
-	FString DescribeFocus()
-	{
-		TSharedPtr<SWidget> Focus = FSlateApplication::Get().GetKeyboardFocusedWidget();
-		return Focus.IsValid() ? Focus->GetTypeAsString() : FString(TEXT("none"));
-	}
-
-	void StartFrameStats(float Seconds)
-	{
-		struct FStats { TArray<float> Frame; double Game = 0, Render = 0, Gpu = 0; double Until = 0; };
-		TSharedRef<FStats> S = MakeShared<FStats>();
-		S->Until = FPlatformTime::Seconds() + Seconds;
-		FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([S](float Dt)
-		{
-			S->Frame.Add(Dt * 1000.0f);
-			S->Game += FPlatformTime::ToMilliseconds(GGameThreadTime);
-			S->Render += FPlatformTime::ToMilliseconds(GRenderThreadTime);
-			S->Gpu += FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles());
-			if (FPlatformTime::Seconds() < S->Until) { return true; }
-			TArray<float> Sorted = S->Frame;
-			Sorted.Sort();
-			const int32 N = Sorted.Num();
-			double Sum = 0; for (float F : Sorted) { Sum += F; }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] frames %d | frame ms avg %.2f p50 %.2f p95 %.2f max %.2f | fps %.1f | game %.2f render %.2f gpu %.2f | web layer %s"),
-				N, Sum / N, Sorted[N / 2], Sorted[FMath::Min(N - 1, N * 95 / 100)], Sorted.Last(), 1000.0 / (Sum / N),
-				S->Game / N, S->Render / N, S->Gpu / N, GXWWebLayer.IsValid() ? TEXT("on") : TEXT("off"));
-			return false;
-		}));
-	}
-
-	void WebCommand(const TArray<FString>& Args)
-	{
-		const FString Sub = Args.Num() > 0 ? Args[0].ToLower() : FString();
-		if (Sub == TEXT("on"))
-		{
-			if (!GEngine || !GEngine->GameViewport) { return; }
-			static bool bRegistered = false;
-			if (!bRegistered)
-			{
-				bRegistered = IWebBrowserModule::Get().GetSingleton()->RegisterSchemeHandlerFactory(TEXT("https"), XWWebDomain, &GXWWebFactory);
-			}
-			const FString Page = Args.Num() > 1 ? Args[1] : FString(TEXT("index.html?ingame"));
-			// 同级的 Slate 控件收不到冒泡的点击，撤掉游戏原来的界面（地图上的城名牌、产出图标一起）
-			GEngine->GameViewport->RemoveAllViewportWidgets();
-			GXWWebLayer = SNew(SXWWebLayer).Url(FString::Printf(TEXT("https://%s/%s"), XWWebDomain, *Page));
-			GEngine->GameViewport->AddViewportWidgetContent(GXWWebLayer.ToSharedRef(), 95);
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] on: %s (scheme %s, root %s)"), *Page, bRegistered ? TEXT("ok") : TEXT("FAILED"), *GetWebRoot());
-		}
-		else if (Sub == TEXT("off"))
-		{
-			if (GXWWebLayer.IsValid() && GEngine && GEngine->GameViewport) { GEngine->GameViewport->RemoveViewportWidgetContent(GXWWebLayer.ToSharedRef()); }
-			GXWWebLayer.Reset();
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] off (the Slate HUD stays removed until the game restarts)"));
-		}
-		else if (Sub == TEXT("js") && Args.Num() > 1 && GXWWebLayer.IsValid())
-		{
-			GXWWebLayer->ExecuteJavascript(FString::Join(TArray<FString>(Args.GetData() + 1, Args.Num() - 1), TEXT(" ")));
-		}
-		else if (Sub == TEXT("fps"))
-		{
-			StartFrameStats(Args.Num() > 1 ? FCString::Atof(*Args[1]) : 5.0f);
-		}
-		else if ((Sub == TEXT("move") || Sub == TEXT("click") || Sub == TEXT("rclick")) && Args.Num() >= 3)
-		{
-			FVector2D Pos;
-			if (!ViewportToScreen(FCString::Atof(*Args[1]), FCString::Atof(*Args[2]), Pos)) { return; }
-			// 游戏判断「光标在不在地图上」读的是真实光标：试验时把真实鼠标也挪过去
-			FSlateApplication::Get().SetCursorPos(Pos);
-			SynthMove(Pos);
-			if (Sub != TEXT("move"))
-			{
-				const FKey Button = Sub == TEXT("click") ? EKeys::LeftMouseButton : EKeys::RightMouseButton;
-				SynthButton(Pos, Button, true);
-				SynthButton(Pos, Button, false);
-			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] %s %s %s -> over UI %s, focus %s"), *Sub, *Args[1], *Args[2],
-				GXWWebLayer.IsValid() && GXWWebLayer->IsOverUI() ? TEXT("yes") : TEXT("no"), *DescribeFocus());
-		}
-		else if (Sub == TEXT("wheel") && Args.Num() >= 4)
-		{
-			FVector2D Pos;
-			if (!ViewportToScreen(FCString::Atof(*Args[1]), FCString::Atof(*Args[2]), Pos)) { return; }
-			SynthMove(Pos);
-			FSlateApplication& App = FSlateApplication::Get();
-			FPointerEvent Ev(App.GetUserIndexForMouse(), FSlateApplicationBase::CursorPointerIndex, Pos, Pos, TSet<FKey>(), EKeys::MouseWheelAxis, FCString::Atof(*Args[3]), App.GetModifierKeys());
-			App.ProcessMouseWheelOrGestureEvent(Ev, nullptr);
-		}
-		else if (Sub == TEXT("type") && Args.Num() > 1)
-		{
-			// 直接送字符（不经过输入法的组字）：测网页能不能收中日文字符
-			FSlateApplication& App = FSlateApplication::Get();
-			const FString Text = FString::Join(TArray<FString>(Args.GetData() + 1, Args.Num() - 1), TEXT(" "));
-			for (TCHAR Ch : Text) { App.ProcessKeyCharEvent(FCharacterEvent(Ch, App.GetModifierKeys(), App.GetUserIndexForKeyboard(), false)); }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] typed %d chars, focus %s"), Text.Len(), *DescribeFocus());
-		}
-		else if (Sub == TEXT("key") && Args.Num() > 1)
-		{
-			FSlateApplication& App = FSlateApplication::Get();
-			const FKey Key(*Args[1]);
-			const uint32* CharCode = nullptr; const uint32* KeyCode = nullptr;
-			FInputKeyManager::Get().GetCodesFromKey(Key, KeyCode, CharCode);
-			const FKeyEvent Ev(Key, App.GetModifierKeys(), App.GetUserIndexForKeyboard(), false, CharCode ? *CharCode : 0, KeyCode ? *KeyCode : 0);
-			App.ProcessKeyDownEvent(Ev);
-			App.ProcessKeyUpEvent(Ev);
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] key %s, focus %s"), *Args[1], *DescribeFocus());
-		}
-		else
-		{
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] layer %s, over UI %s, focus %s"), GXWWebLayer.IsValid() ? TEXT("on") : TEXT("off"),
-				GXWWebLayer.IsValid() && GXWWebLayer->IsOverUI() ? TEXT("yes") : TEXT("no"), *DescribeFocus());
-		}
-	}
+	if (View.IsValid()) { View->Reload(); }
 }
-
-static FAutoConsoleCommand GXWWebCommand(
-	TEXT("XW.Web"),
-	TEXT("Web UI layer (L9a trial): on [page=index.html?ingame] (removes the Slate HUD) | off | js <script> | fps <seconds> | move/click/rclick <x> <y> | wheel <x> <y> <delta> | type <text> | key <Key> | no args = state"),
-	FConsoleCommandWithArgsDelegate::CreateStatic(&WebCommand));

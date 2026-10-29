@@ -1,0 +1,8 @@
+﻿# ウェブ UI レイヤー（第一版落地 L9a-1）の文字。英語の装飾文字はそのまま
+Key,Text
+Web.Trial.Title,上奏箱 · ウェブ層の試作
+Web.Trial.En,MEMORIALS
+Web.Trial.Note,ウェブ UI レイヤーの試作：データの橋渡し・クリック透過・キー入力・ぼかしの確認用。正式な上奏画面は L9a-3 で作る
+Web.Trial.Close,閉じる
+Web.Btn.ApproveEn,APPROVE
+Web.Btn.ReadEn,READ

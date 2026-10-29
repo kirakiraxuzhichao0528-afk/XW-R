@@ -342,6 +342,8 @@ private:
 	/** 右侧朝政入口、回合横幅（地图美术重做 R-9） */
 	TSharedPtr<SWidget> CourtNavRoot;
 	TSharedPtr<SWidget> TurnBannerRoot;
+	/** 网页界面层与数据桥（第一版落地 L9a-1）：随局内界面建、拆；控制台变量 `xw.WebLayer 0` 不建 */
+	TSharedPtr<class FXWWebUI> WebUI;
 	/** 神迹的低语（R-8）：点了带低语的格，字浮在模型头顶，淡入、停一会、淡出（同 Scripts/three/showcase.html 的 #whisper） */
 	TSharedPtr<SWidget> WhisperRoot;
 	FText WhisperText;
