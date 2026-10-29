@@ -81,6 +81,11 @@
 #include "UI/XWWidgets.h"
 #include "UI/XWWebUI.h"
 #include "UI/XWWebTopicsPerson.h"
+#include "UI/XWWebTopicsCity.h"
+#include "UI/XWWebTopicsRegime.h"
+#include "UI/XWWebTopicsDiplo.h"
+#include "World/Serenity.h"
+#include "World/Morale.h"
 #include "UI/SXWVoiceBubbles.h"
 #include "World/YogAbilities.h"
 #include "Dom/JsonObject.h"
@@ -427,7 +432,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		.Padding(FMargin(0.0f, 0.0f, 24.0f, 148.0f))   // 让出右下的结束回合缎带（R-9）
 		.Visibility_Lambda([WeakThis]()
 		{
-			const bool bShow = WeakThis.IsValid() && WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && !WeakThis->bCapitalPicking
+			const bool bShow = WeakThis.IsValid() && !WeakThis->WebUI.IsValid() && WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && !WeakThis->bCapitalPicking   // 网页层在时换成网页城市页（L9a-7）
 				&& WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
 			return bShow ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
 		})
@@ -895,6 +900,28 @@ void AXWDemoPlayerController::BuildGameHud()
 			if (!W) { return nullptr; }
 			WeakThis->RefreshPersonPanel(false);
 			return XWWebPersonTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->GetWebPerson(), WeakThis->PersonPanelData);
+		});
+		WebUI->SetLocalTopic(TEXT("city"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 城市面板（L9a-7）：选中的城
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			if (!W) { return nullptr; }
+			WeakThis->RefreshCityPanel(false);
+			return XWWebCityTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->CityPanelData);
+		});
+		WebUI->SetLocalTopic(TEXT("regime"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 体制与朝廷页（L9a-8）：换人的选择在控制器
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			return W ? XWWebRegimeTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->PolicySel) : nullptr;
+		});
+		WebUI->SetLocalTopic(TEXT("diplo"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 外交页（L9a-9）：看哪一国在控制器
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			if (!W) { return nullptr; }
+			WeakThis->RefreshDiploPanel(false);
+			return XWWebDiploTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->DiploCiv, WeakThis->DiploData);
 		});
 		WebUI->Start(ZOrderWebLayer);
 	}
@@ -2480,6 +2507,15 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 			const FPerson* P = World.GetEntities().FindPerson(Zone.Order[I]);
 			E.Name = P ? XWFamily::GetDisplayName(World, Zone.Order[I]) : TEXT("?");
 			E.Side = P && P->Civilization == Me.Civilization ? 0 : P && XWRelations::AreHostile(World, Me, *P) ? 1 : 2;
+			if (P)   // 心气、崩溃与振奋、兜底在打的（第一版落地 L9a-12）
+			{
+				E.Morale = FMath::Clamp(XWSerenity::GetPersonMorale(World, Zone.Order[I]) / 100.0f, 0.0f, 1.0f);
+				const EMoraleBreak Break = XWMorale::GetBreak(World, Zone.Order[I]);
+				const int32* Inspired = World.Morale.Inspired.Find(Zone.Order[I]);
+				E.bInspired = Break == EMoraleBreak::None && Inspired && *Inspired >= World.GetCurrentTurn();
+				E.Mark = Break != EMoraleBreak::None ? XWText::Str(*(FString(TEXT("BattleBar.Break.")) + GetMoraleBreakId(Break))) : E.bInspired ? XWText::Str(TEXT("BattleBar.Inspired")) : FString();
+				E.bAuto = E.Side == 0 && !XWMorale::IsPlayerDirected(World, Zone.Order[I]);
+			}
 			if (P && P->IsOnMap()) { ZoneTiles.AddUnique(P->TileIndex); }
 		}
 		MapHighlights->SetRange(BattleZoneId, ZoneTiles, XWHighlightColors::Zone, /*bFill*/ false, 1.4f);
@@ -2491,7 +2527,7 @@ void AXWDemoPlayerController::RefreshBattleHighlights(const FXWWorld& World, con
 void AXWDemoPlayerController::ShowBattleQueue(const TArray<FXWQueueEntry>& Entries)
 {
 	FString Signature;
-	for (const FXWQueueEntry& E : Entries) { Signature += FString::Printf(TEXT("%s%d%d%d|"), *E.Name, E.Side, E.bCurrent, E.bDone); }
+	for (const FXWQueueEntry& E : Entries) { Signature += FString::Printf(TEXT("%s%d%d%d%d%s%d|"), *E.Name, E.Side, E.bCurrent, E.bDone, FMath::RoundToInt(E.Morale * 20.0f), *E.Mark, E.bAuto); }
 	if (Signature == BattleQueueSignature) { return; }
 	BattleQueueSignature = Signature;
 	RemoveWidget(BattleQueueRoot);
@@ -2600,6 +2636,7 @@ void AXWDemoPlayerController::SelectCity(FCityHandle City)
 	MapHighlights->Selected = C->CenterTile;
 	MapHighlights->SetRange(CityTerritoryId, C->OwnedTiles, XWHighlightColors::Selected, /*bFill*/ false, 1.4f);
 	RefreshCityPanel(true);   // 城市面板（A-8a）
+	if (WebUI.IsValid() && CityPanelData.bValid) { WebUI->Call(TEXT("open"), TEXT("\"city\"")); }   // 网页城市页（L9a-7）：本国的城
 }
 
 // ---------------------------------------------------------------------------
@@ -3158,6 +3195,7 @@ void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 	if (!GEngine || !GEngine->GameViewport) { return; }
 	// 奏章页换成网页的全屏奏章（L9a-3）：所有入口（朝政入口、通知、下一个事件、开发命令）都走这里
 	if (Page == 3 && WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"memorials\"")); return; }
+	if (WebUI.IsValid()) { PolicySel.Page = 0; PolicySel.ReplaceHolder = FPersonHandle(); WebUI->Call(TEXT("open"), TEXT("\"regime\"")); return; }   // 体制与朝廷页（网页，L9a-8，一页看全）
 	PolicySel.Page = FMath::Clamp(Page, 0, 3);
 	PolicySel.ReplaceHolder = FPersonHandle();
 	RefreshPolicyPanel(true);
@@ -3367,6 +3405,7 @@ void AXWDemoPlayerController::OpenDiploPanel(FCivilizationHandle Target, const F
 	}
 	RefreshDiploPanel(true);
 	if (!DiploData.bValid) { return; }
+	if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"diplo\"")); WebUI->RefreshSoon(); return; }   // 外交页（网页，L9a-9）
 	if (!bDiploOpen)
 	{
 		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
@@ -4867,6 +4906,30 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		else if (P) { SelectPerson(FPersonHandle()); ViewedPerson = H; RefreshPersonPanel(true); }
 	}
 	else if (Name == TEXT("person.close")) { SelectPerson(FPersonHandle()); }
+	// 城市页（L9a-7）：按钮照 Slate 城市面板的序号走同一条路（放置、瞄准、确认框、打造弹窗都在那里）
+	else if (Name == TEXT("city.entry")) { OnCityPanelEntry(FCString::Atoi(*Arg)); }
+	else if (Name == TEXT("city.close")) { SelectCity(FCityHandle()); }
+	// 外交页（L9a-9）：按钮照 Slate 外交面板的序号（0 起指令、100 起答议和、200 起看交易）；点左列换国
+	else if (Name == TEXT("diplo.act")) { OnDiploAction(FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
+	else if (Name == TEXT("diplo.pick"))
+	{
+		FString A, B;
+		if (Arg.Split(TEXT("."), &A, &B)) { OpenDiploPanel(FCivilizationHandle(FCString::Atoi(*A), FCString::Atoi(*B))); }
+	}
+	// 体制与朝廷页（L9a-8）：参数「页 序号」，先切到 Slate 体制面板的那一页再走原来的处理（确认框、换人都在那里）
+	else if (Name.StartsWith(TEXT("regime.")))
+	{
+		TArray<FString> P;
+		Arg.ParseIntoArray(P, TEXT(" "));
+		const int32 Page = P.Num() > 0 ? FCString::Atoi(*P[0]) : 0, A = P.Num() > 1 ? FCString::Atoi(*P[1]) : -1, B = P.Num() > 2 ? FCString::Atoi(*P[2]) : -1;
+		if (PolicySel.Page != Page) { PolicySel.Page = Page; if (Page != 0) { PolicySel.ReplaceHolder = FPersonHandle(); } }
+		RefreshPolicyPanel(true);
+		if (Name == TEXT("regime.regime")) { OnPolicyRegime(A); }
+		else if (Name == TEXT("regime.method")) { OnPolicyMethod(A, B); }
+		else if (Name == TEXT("regime.officer")) { OnPolicyOfficer(A); }
+		else if (Name == TEXT("regime.candidate")) { OnPolicyCandidate(A); }
+		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
+	}
 	else if (Name == TEXT("voice"))
 	{
 		// 心声开关（免费，L5f）：和 V 键同一条路

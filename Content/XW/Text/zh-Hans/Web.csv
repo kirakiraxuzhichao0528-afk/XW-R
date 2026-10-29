@@ -136,6 +136,51 @@ Web.Edict.SchemeYears,{Years} 年
 Web.Edict.SchemeEdicts,挂了 {Count} 道敕令
 Web.Edict.SchemeAttach,挂在谋划下
 Web.Edict.SchemeNoAttach,不挂
+Web.City.Tab.yield,产出
+Web.City.Tab.districts,区域
+Web.City.Tab.plan,规划
+Web.City.Tab.buy,购买
+Web.City.Tab.people,人
+Web.City.Tab.vault,库与年账
+Web.City.Tab.morale,民心
+Web.City.Tab.defense,城防与囚
+Web.City.Tab.disaster,灾害
+Web.City.En,CITY · ESC TO RETURN
+Web.City.Capital,首都
+Web.City.Pop,人口 {Pop}
+Web.City.Current,正在建
+Web.City.NoEntries,这一页没有能做的
+Web.City.Morale,民心
+Web.City.Disaster,灾害
+Web.City.Captives,关着的人
+Web.City.Defense,城防
+Web.City.NoCaptive,没有关着的人
+Web.City.NoDisaster,没有灾
+Web.City.Plague,瘟疫（{Level} 级）· 还剩 {Turns} 回合
+Web.City.Drought,旱灾 · 还剩 {Turns} 回合
+Web.City.Immune,疫后免疫 · 还剩 {Turns} 回合
+Web.City.Fertile,洪水留下的沃土 {Count} 格 · 还剩 {Turns} 回合
+Web.City.Quarantined,闭城中（进出断绝）
+Web.City.PlanHead,建城规划
+Web.City.NoPlan,还没有规划（城主照自己的意思建）
+Web.City.Proposed,城主递的营建献策
+Web.City.Adopt,采纳献策
+Web.City.PlanNote,规划由城主照着建（照不照办看他听不听令）；要插一项用敕令「营建」
+Web.City.Market,集市挂着的
+Web.City.NoMarket,集市上没有挂着的东西
+Web.City.Ledger,年账
+Web.City.ThisYear,今年
+Web.City.LastYear,去年
+Web.City.Due,应交
+Web.City.Paid,实交
+Web.City.Withheld,截留
+Web.City.Graft,贪
+Web.City.Release,释放
+Web.City.Ransom,赎回
+Web.City.Recruit,招降
+Web.City.Execute,处死
+Web.City.Done,已建
+Web.City.Gold,{Gold} 金
 # 人物卡与人物页（第一版落地 L9a-6）
 Web.Person.Title,人物
 Web.Person.En,PERSON · ESC TO RETURN
@@ -267,3 +312,98 @@ Web.Person.Cannot,不能：{Why}
 Web.Person.Gift,送礼…
 Web.Person.GiftEn,GIFT
 Web.Person.Chooser,选一个
+Web.City.Available,能建的
+Web.Regime.En,REGIME · COURT · ESC TO RETURN
+Web.Regime.Title,体制与朝廷
+Web.Regime.Regimes,政体
+Web.Regime.Offices,职位
+Web.Regime.Replace,换人
+Web.Regime.Cancel,不换了
+Web.Regime.Policies,国策
+Web.Regime.Slots,国策槽 {Used} / {Slots}
+Web.Regime.Pushing,在推
+Web.Regime.PushStage,推到第 {Stage} 格 · 被挡 {Blocked} 次
+Web.Regime.Enact,立
+Web.Regime.Revoke,撤
+Web.Regime.NoPolicy,空着
+Web.Regime.Factions,派系
+Web.Regime.NoFaction,没有结派的
+Web.Regime.Power,实力 {Power}（{Line} 线）
+Web.Regime.Discontent,不满 {Value}
+Web.Regime.Backlash,反扑 · 还剩 {Turns} 回合
+Web.Regime.Petition,联名上书待批
+Web.Regime.Methods,方略与圣训
+Web.Regime.Church,教会
+Web.Regime.Holdings,三级持有
+Web.Regime.King,王的内帑
+Web.Regime.Treasury,国库
+Web.Regime.CityPurse,城库
+Web.Regime.Withhold,截留
+Web.Regime.Graft,贪
+Web.Regime.Exposed,查出
+Web.Regime.NoCity,还没有分城
+Web.Diplo.Title,外交
+Web.Diplo.En,DIPLOMACY · ESC TO RETURN
+Web.Diplo.Known,认识的国
+Web.Diplo.Theirs,它对我们
+Web.Diplo.Ours,我们对它
+Web.Diplo.Sources,关系值从哪来
+Web.Diplo.Info,往来与情报
+Web.Diplo.Recent,最近的事
+Web.Diplo.Actions,能下的
+Web.Diplo.Peace,对方提议和
+Web.Diplo.Deal,对方提交易
+Web.Diplo.NoCiv,还不认识别的国
+Web.Diplo.DealNote,点「交易」打开谈判桌；宣战先确认
+Web.Explore.Title,探索
+Web.Explore.En,EXPEDITION · ESC TO RETURN
+Web.Explore.Open,看探索
+Web.Explore.Sites,正在探的
+Web.Explore.NoSite,本国没有在探的地方（派人去探用敕令「差遣·探宝」）
+Web.Explore.Chapter,第 {Now} 章 / {All}
+Web.Explore.Difficulty,难度 {Value}
+Web.Explore.Dread,可怕程度
+Web.Explore.Clues,线索 {Count}
+Web.Explore.Choices,怎么做
+Web.Explore.Fight,打：门后的东西会出来
+Web.Explore.Special,特殊
+Web.Explore.Checks,考 {Attrs}
+Web.Explore.Expected,期望 {Value}
+Web.Explore.Team,队伍
+Web.Explore.Leader,队长
+Web.Explore.Chance,这一章拿到线索的几率
+Web.Explore.Await,这一章等你选
+Web.Explore.AwaitHint,队长递了请示，去奏章里批
+Web.Explore.Watching,队长自己挑（主角在队里或关键处才等你选）
+Web.Explore.Choose,选这个
+Web.Explore.Withdraw,撤回
+Web.Explore.Key,关键处
+Web.Explore.Fighting,正在和守卫打
+Web.Explore.Suggested,队长想选这个
+Web.Explore.Turns,这一章待了 {Now} / {All} 回合
+Web.Talk.Title,召见
+Web.Talk.En,AUDIENCE · ESC TO RETURN
+Web.Talk.Present,在场的人
+Web.Talk.Respect,敬
+Web.Talk.Resentment,怨
+Web.Talk.To,对谁说
+Web.Talk.Intent,怎么说
+Web.Talk.Extra,补一句（可不填）
+Web.Talk.Say,说
+Web.Talk.SayEn,SPEAK
+Web.Talk.Left,还能说 {Count} 句
+Web.Talk.Waiting,在想怎么回（等不到就照规则那一档回）
+Web.Talk.Closed,这一场召见已经结束了
+Web.Talk.VoiceHint,心声开着
+Web.Sack.Title,攻下了{City}
+Web.Sack.En,CITY FALLEN
+Web.Sack.Hint,这一回合要定怎么处置
+Web.Sack.Pop,人口 {Pop}
+Web.Sack.Occupy,占领
+Web.Sack.OccupyNote,城归你。刚攻下的城民心低、倒戈的票多；有几回合能下令怀柔、镇压或教化
+Web.Sack.Pillage,劫掠
+Web.Sack.PillageNote,抢走城库与城里人的钱。城里的人愤怒，原主人恨你
+Web.Sack.Massacre,屠城
+Web.Sack.MassacreNote,人死城空。天下震恐：各国对你畏惧大涨，关系大降
+Web.Sack.Raze,焚城
+Web.Sack.RazeNote,把这座城整个毁掉

@@ -136,6 +136,51 @@ Web.Edict.SchemeYears,{Years} 年
 Web.Edict.SchemeEdicts,勅令 {Count} 件
 Web.Edict.SchemeAttach,謀略に紐づける
 Web.Edict.SchemeNoAttach,紐づけない
+Web.City.Tab.yield,産出
+Web.City.Tab.districts,区域
+Web.City.Tab.plan,計画
+Web.City.Tab.buy,購入
+Web.City.Tab.people,人
+Web.City.Tab.vault,蔵と年次帳簿
+Web.City.Tab.morale,民心
+Web.City.Tab.defense,城防と囚人
+Web.City.Tab.disaster,災害
+Web.City.En,CITY · ESC TO RETURN
+Web.City.Capital,首都
+Web.City.Pop,人口 {Pop}
+Web.City.Current,建設中
+Web.City.NoEntries,このページでできることはない
+Web.City.Morale,民心
+Web.City.Disaster,災害
+Web.City.Captives,囚われている者
+Web.City.Defense,城防
+Web.City.NoCaptive,囚われている者はいない
+Web.City.NoDisaster,災害はない
+Web.City.Plague,疫病（{Level} 級）· 残り {Turns} ターン
+Web.City.Drought,干ばつ · 残り {Turns} ターン
+Web.City.Immune,疫病後の免疫 · 残り {Turns} ターン
+Web.City.Fertile,洪水の残した沃土 {Count} マス · 残り {Turns} ターン
+Web.City.Quarantined,閉鎖中（出入り禁止）
+Web.City.PlanHead,建設計画
+Web.City.NoPlan,計画はまだない（城主が自分の考えで建てる）
+Web.City.Proposed,城主の造営献策
+Web.City.Adopt,献策を採用
+Web.City.PlanNote,計画は城主が建てる（従うかは命令への服従次第）；一つ割り込ませるなら勅令「造営」
+Web.City.Market,市場に出ている物
+Web.City.NoMarket,市場には何も出ていない
+Web.City.Ledger,年次帳簿
+Web.City.ThisYear,今年
+Web.City.LastYear,去年
+Web.City.Due,納めるべき額
+Web.City.Paid,納めた額
+Web.City.Withheld,留め置き
+Web.City.Graft,着服
+Web.City.Release,解放
+Web.City.Ransom,身代金
+Web.City.Recruit,降伏させる
+Web.City.Execute,処刑
+Web.City.Done,建設済み
+Web.City.Gold,{Gold} 金
 # 人物卡与人物页（第一版落地 L9a-6）
 Web.Person.Title,人物
 Web.Person.En,PERSON · ESC TO RETURN
@@ -267,3 +312,98 @@ Web.Person.Cannot,不可：{Why}
 Web.Person.Gift,贈り物…
 Web.Person.GiftEn,GIFT
 Web.Person.Chooser,ひとつ選ぶ
+Web.City.Available,建てられるもの
+Web.Regime.En,REGIME · COURT · ESC TO RETURN
+Web.Regime.Title,体制と朝廷
+Web.Regime.Regimes,政体
+Web.Regime.Offices,役職
+Web.Regime.Replace,交代
+Web.Regime.Cancel,交代しない
+Web.Regime.Policies,国策
+Web.Regime.Slots,国策枠 {Used} / {Slots}
+Web.Regime.Pushing,推進中
+Web.Regime.PushStage,第 {Stage} 段まで · 阻まれた {Blocked} 回
+Web.Regime.Enact,立てる
+Web.Regime.Revoke,撤回
+Web.Regime.NoPolicy,空き
+Web.Regime.Factions,派閥
+Web.Regime.NoFaction,派閥はない
+Web.Regime.Power,勢力 {Power}（{Line} 線）
+Web.Regime.Discontent,不満 {Value}
+Web.Regime.Backlash,反動 · 残り {Turns} ターン
+Web.Regime.Petition,連名上書が審議待ち
+Web.Regime.Methods,方略と聖訓
+Web.Regime.Church,教会
+Web.Regime.Holdings,三段の持ち分
+Web.Regime.King,王の内帑
+Web.Regime.Treasury,国庫
+Web.Regime.CityPurse,街の蔵
+Web.Regime.Withhold,留め置き
+Web.Regime.Graft,着服
+Web.Regime.Exposed,摘発
+Web.Regime.NoCity,分街はまだない
+Web.Diplo.Title,外交
+Web.Diplo.En,DIPLOMACY · ESC TO RETURN
+Web.Diplo.Known,知っている国
+Web.Diplo.Theirs,向こうから
+Web.Diplo.Ours,こちらから
+Web.Diplo.Sources,関係値の内訳
+Web.Diplo.Info,往来と情報
+Web.Diplo.Recent,最近の出来事
+Web.Diplo.Actions,下せること
+Web.Diplo.Peace,相手からの和議
+Web.Diplo.Deal,相手からの取引
+Web.Diplo.NoCiv,まだ他の国を知らない
+Web.Diplo.DealNote,「取引」で交渉の卓を開く；宣戦は確認してから
+Web.Explore.Title,探索
+Web.Explore.En,EXPEDITION · ESC TO RETURN
+Web.Explore.Open,探索を見る
+Web.Explore.Sites,探索中の場所
+Web.Explore.NoSite,自国が探索中の場所はない（勅令「派遣·宝探し」で人を送る）
+Web.Explore.Chapter,第 {Now} 章 / {All}
+Web.Explore.Difficulty,難度 {Value}
+Web.Explore.Dread,恐ろしさ
+Web.Explore.Clues,手がかり {Count}
+Web.Explore.Choices,どうするか
+Web.Explore.Fight,戦う：扉の向こうのものが出てくる
+Web.Explore.Special,特別
+Web.Explore.Checks,判定 {Attrs}
+Web.Explore.Expected,期待値 {Value}
+Web.Explore.Team,隊
+Web.Explore.Leader,隊長
+Web.Explore.Chance,この章で手がかりを得る確率
+Web.Explore.Await,この章はあなたの選択待ち
+Web.Explore.AwaitHint,隊長が伺いを出した、奏章で裁可を
+Web.Explore.Watching,隊長が自分で選ぶ（主人公が隊にいるか要所のときだけ選択待ち）
+Web.Explore.Choose,これを選ぶ
+Web.Explore.Withdraw,撤退
+Web.Explore.Key,要所
+Web.Explore.Fighting,守り手と交戦中
+Web.Explore.Suggested,隊長はこれを選びたい
+Web.Explore.Turns,この章に {Now} / {All} ターン
+Web.Talk.Title,召見
+Web.Talk.En,AUDIENCE · ESC TO RETURN
+Web.Talk.Present,その場にいる者
+Web.Talk.Respect,敬
+Web.Talk.Resentment,怨
+Web.Talk.To,誰に
+Web.Talk.Intent,どう話すか
+Web.Talk.Extra,一言添える（なくてもよい）
+Web.Talk.Say,話す
+Web.Talk.SayEn,SPEAK
+Web.Talk.Left,あと {Count} 回話せる
+Web.Talk.Waiting,返事を考えている（間に合わなければ規則の段で答える）
+Web.Talk.Closed,この召見はもう終わった
+Web.Talk.VoiceHint,心の声オン
+Web.Sack.Title,{City}を攻め落とした
+Web.Sack.En,CITY FALLEN
+Web.Sack.Hint,このターンのうちに処置を決める
+Web.Sack.Pop,人口 {Pop}
+Web.Sack.Occupy,占領
+Web.Sack.OccupyNote,街はあなたのもの。攻め落とした直後は民心が低く寝返りの票が多い；数ターンのうちに懐柔・鎮圧・教化を命じられる
+Web.Sack.Pillage,略奪
+Web.Sack.PillageNote,街の蔵と住民の金を奪う。住民は怒り、元の持ち主はあなたを恨む
+Web.Sack.Massacre,皆殺し
+Web.Sack.MassacreNote,人は死に街は空になる。天下が震え、各国の恐れが大きく増し関係は大きく下がる
+Web.Sack.Raze,焼き払う
+Web.Sack.RazeNote,この街を丸ごと壊す
