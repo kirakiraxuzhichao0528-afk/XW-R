@@ -456,7 +456,7 @@ namespace
 		{
 			const FPerson* Member = OwnPerson(World, Civ, M);
 			if (!Member || Member->bProtagonist || M == C.Actor || XWErrands::IsBusy(World, M)) { return Fail(TEXT("BadMember"), TEXT("Command.EdictBadMember")); }
-			if (XWNetwork::Get(World, FNetNode::Of(M), TEXT("Resentment"), FNetNode::Of(C.Actor)) >= 40.0f || XWNetwork::Get(World, FNetNode::Of(M), TEXT("Hatred"), FNetNode::Of(C.Actor)) >= 40.0f)
+			if (XWNetwork::Get(World, FNetNode::Of(M), TEXT("Resentment"), FNetNode::Of(C.Actor)) >= XWParams::Get<FEdictParams>().TeamRefuseLine || XWNetwork::Get(World, FNetNode::Of(M), TEXT("Hatred"), FNetNode::Of(C.Actor)) >= XWParams::Get<FEdictParams>().TeamRefuseLine)
 			{
 				return Fail(TEXT("WontJoin"), TEXT("Command.EdictWontJoin"));
 			}
@@ -1061,7 +1061,7 @@ namespace
 		if (G == TEXT("Befriend"))
 		{
 			if (!World.GetEntities().FindCivilization(TargetCiv)) { return -1; }
-			return XWDiplomacy::GetOpinion(World, TargetCiv, S.Civ) >= 60.0f ? 1 : 0;
+			return XWDiplomacy::GetOpinion(World, TargetCiv, S.Civ) >= XWParams::Get<FEdictParams>().BefriendOpinionLine ? 1 : 0;
 		}
 		if (G == TEXT("Convert"))
 		{

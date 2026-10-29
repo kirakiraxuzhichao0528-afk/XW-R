@@ -152,3 +152,71 @@ Threshold,EnmityKingGrudge,0.5,敌意（L8c8-1）：两个王之间的仇算几�
 Threshold,EnmityOracleStrike,20,敌意：神谕要打击它加多少
 Threshold,RevokePolicyRatio,2,撤国策（L8c8）：没立的最好那条的分到立着的最差那条的几倍才撤
 Threshold,PressureCounterRatio,0.8,提反要求（L8c8）：被施压的一方实力比（我 ÷ 发起方）到这么多才提
+# 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变
+Threshold,BargainGiftCost,0.3,讨价还价（L8c5，E1 从代码挪来）：「送礼」这一条件王心里值多少（0 ~ 1）
+Threshold,BargainPromiseCost,0.2,讨价还价：「人情」「承诺」值多少
+Threshold,BargainOtherCost,0.1,讨价还价：别的条件值多少
+Threshold,RescriptDistrustWeight,0.5,朱批「问罪」类：王不信他的那一份打几折算进去（取记仇、不信 × 这个、他恨王里最大的）
+Threshold,RescriptJealousLine,60,朱批「请婚」：王对其中一个的情欲到这么多就不准
+Threshold,RescriptMarriageBase,0.4,朱批「请婚」：准的意愿 = 这个 + RescriptMarriageWarmth × 温情
+Threshold,RescriptMarriageWarmth,0.6,朱批「请婚」：温情的权
+Threshold,ReliefRichShare,0.3,朱批「请赈济 / 请蠲免」：国库有 EdictRichGold × 这个才全按慈悲准
+Threshold,ReliefPoorWill,0.3,朱批「请赈济 / 请蠲免」：国库不够时慈悲再 × 这个
+Threshold,RescriptPlanBase,0.5,朱批「建城规划」：准的意愿 = 这个 + RescriptPlanRationality × 理智
+Threshold,RescriptPlanRationality,0.5,朱批「建城规划」：理智的权
+Threshold,RescriptRetireWill,0.8,朱批「告老」：准的意愿
+Threshold,RescriptForeignNoWill,0.3,朱批「别国求和 / 求结盟」：不厌战、不友好时准的意愿
+Threshold,RescriptDefaultWill,0.7,朱批：别的事由（探索的请示等）准的意愿
+Threshold,DefiedBadness,80,敕令的考量「坏」：抗过旨的人至少算这么坏
+Threshold,RewardFondLine,40,敕令「赏赐」：不是官、没许过诺的，王的喜爱到这么多才赏
+Threshold,RewardLargeFondLine,70,敕令「赏赐」：国库富、喜爱到这么多就重赏
+Threshold,WorthyOfficialValue,50,敕令「赏赐」考量「值得」：当官的至少算这么多
+Threshold,WorthyColdGraceLine,30,敕令「赏赐」：当官的心里对王的恩低于这么多（拉拢）
+Threshold,WorthyColdValue,70,敕令「赏赐」：要拉拢的官算这么值得
+Threshold,FavorFondLine,60,敕令「宠信」：喜爱到这么多
+Threshold,UnfavorGrudgeLine,40,敕令「失宠」：宠臣王记他的仇到这么多
+Threshold,UnfavorDistrustLine,70,敕令「失宠」：或不信他到这么多
+Threshold,SummonFondLine,40,敕令「召见」：喜爱到这么多
+Threshold,SummonDesireLine,40,敕令「召见」：或情欲到这么多
+Threshold,DemoteHateLine,40,敕令「贬斥」：二级以上的官，他恨王到这么多
+Threshold,DemoteGrudgeLine,50,敕令「贬斥」：或王记他的仇到这么多
+Threshold,ExecuteGrudgeLine,80,敕令「处死」：王记他的仇到这么多
+Threshold,ExecuteDefiedGrudgeLine,50,敕令「处死」：抗过旨的，记仇到这么多
+Threshold,ImprisonGrudgeLine,60,敕令「下狱」：记仇到这么多（或抗过旨）
+Threshold,DockPayHateLine,40,敕令「罚俸」：他恨王到这么多（或抗过旨）
+Threshold,SecretMemorialGraceLine,60,敕令「赐密折」：他心里对王的恩到这么多
+Threshold,PermitJealousLine,40,敕令「准婚」：王对其中一个的情欲低于这么多才准
+Threshold,ForbidGrudgeLine,60,敕令「禁婚」：王记其中一个的仇到这么多
+Threshold,ForbidJealousLine,60,敕令「禁婚」：或王对其中一个的情欲到这么多
+Threshold,SeparateJealousLine,60,敕令「拆散」：王对其中一个的情欲到这么多
+Threshold,ArrangeAffectionLine,40,敕令「指婚」：两人之间的喜爱到这么多
+Threshold,ReplaceHateLine,40,敕令「撤换」：他恨王到这么多
+Threshold,ReplaceGrudgeLine,50,敕令「撤换」：或王记他的仇到这么多
+Threshold,EnfeoffFondLine,50,敕令「分封」：王族里王喜爱到这么多的
+Threshold,PrivyGrantShare,0.1,敕令「内帑赏赐」：拿国库金币的几成
+Threshold,InspectDistrustLine,60,敕令「巡查」：王不信那城的城主到这么多
+Threshold,InspectHateLine,30,敕令「巡查」：或城主恨王到这么多
+Threshold,TrainingDivinityShare,0.3,敕令「操练」：拿国库神性的几成
+Threshold,TrainingDivinityMax,20,敕令「操练」：最多给这么多神性
+Threshold,WatchDistrustLine,70,敕令「监视大臣」：二级以上的官，王不信他到这么多
+Threshold,BribeGoldMargin,2,敕令「收买」：国库至少是收买金币的这么多倍
+Threshold,DeceiveTurnsLeft,2,敕令「欺瞒神谕」：主线离到期不超过这么多回合
+Threshold,DeceiveProgressLine,0.5,敕令「欺瞒神谕」：进度不到这么多
+Threshold,DeceiveHonorLine,40,敕令「欺瞒神谕」：王的守信低于这么多就谎报完成，否则拖着
+Threshold,LoanGoldShare,0.2,敕令「借款」：拿国库金币的几成
+Threshold,AidGoldShare,0.1,敕令「援助」：拿国库金币的几成
+Threshold,ForeignGoldMin,10,敕令「借款 / 援助 / 施压」：金额不到这么多就不下
+Threshold,PressureGoldShare,0.3,敕令「施压」：向对方要它国库金币的几成
+Threshold,MarriageAllianceDesireLine,40,敕令「联姻」：王对这位王族的情欲到这么多就不拿他去联姻
+Threshold,RansomGoldMargin,2,敕令「赎回俘虏」：国库至少是赎金的这么多倍
+Threshold,TradeSurplusLine,2,敕令「交易」：一种战略资源存到这么多份才拿出去换
+Threshold,RegimeFewCities,4,政体「禅让制」不能新建城：城不到这么多座扣满分
+Threshold,RegimeManyCitiesFactor,0.5,政体「禅让制」：城够多时扣分 × 这个
+# 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变
+Threshold,AimFewCitiesTwo,0.6,志向的局面分「城少」（L8c4，E1 从代码挪来）：两座城时
+Threshold,AimFewCitiesUpTo,4,志向的局面分「城少」：到这么多座还算少
+Threshold,AimFewCitiesSome,0.3,志向的局面分「城少」：三座到 AimFewCitiesUpTo 座时
+Threshold,AimScienceShareScale,8,志向的局面分「科技偏低」：科技占产出 × 这个到 1 就不算低（不到 1/8 才算偏低）
+Threshold,AimTreasuryLowGold,300,志向的局面分「国库空」：国库这么多金币算不空
+Threshold,AimThreatPerWar,0.5,志向的局面分「受威胁」：每场战争加这么多
+Threshold,AimThreatPerNest,0.25,志向的局面分「受威胁」：附近每个巢穴加这么多

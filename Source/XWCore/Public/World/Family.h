@@ -46,6 +46,8 @@ struct FFamilyParams
 	/** 聘礼与嫁妆（第一版落地 L6，用户定 5 乙：只有王族、二级职位以上）：两人里身份高的那一档，两家族长各给自家的新人这么多金币；赐婚由国库出 */
 	float DowryOfficial = 50.0f;
 	float DowryRoyal = 200.0f;
+	/** 孩子从父母那里继承的信仰度不到这么多就不记（第一版落地 L9c-E1 从代码挪来） */
+	float ChildFaithMin = 0.5f;
 };
 
 namespace XWFamily

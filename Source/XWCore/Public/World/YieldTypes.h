@@ -126,6 +126,9 @@ struct XWCORE_API FYields
  */
 struct XWCORE_API FYieldTable
 {
+	/** 泛滥平原按底下的地形另加（`TerrainYields.csv` 的 Floodplain 行；没写的不加） */
+	FYields FloodplainYields[(int32)ETerrainType::Num];
+
 	/** 基础地形的产出 */
 	FYields TerrainYields[(int32)ETerrainType::Num];
 

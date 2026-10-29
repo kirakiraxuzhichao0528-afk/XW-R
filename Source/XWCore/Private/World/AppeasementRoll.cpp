@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/AppeasementRoll.h"
+#include "World/Sequence.h"
+#include "Core/XWParams.h"
 #include "Core/XWData.h"
 
 #include "Math/RandomStream.h"
@@ -177,18 +179,8 @@ FItemInstance MakeAtTier(FName SourceId, EAppeasementTier Tier)
 	//
 	//   ⚠️ 神话档**唯一**（一位死去的外神对应一件），所以它不能被量产 ——
 	//      ⭐ 它真正的分量在那两条独有层词条上，不在这个数上。
-	static const float TierStoredReason[(int32)EAppeasementTier::Num] =
-	{
-		5.0f,     // 普通
-		10.0f,    // 优秀
-		20.0f,    // 无暇
-		40.0f,    // 完美
-		80.0f,    // 传说
-		160.0f,   // 神话
-	};
-
-	// ⚠️⚠️ 这个数组按 `EAppeasementTier::Num` 定长 —— ⭐ 漏一行不会编译错
-	Item.StoredReason = TierStoredReason[(int32)Tier];
+	// 各品级凝固的理性在 Params.csv 的 Promotion.TierStoredReason（L9c-E1 从这里挪走；6 档按 EAppeasementTier 的顺序）
+	Item.StoredReason = XWParams::Get<FPromotionParams>().TierStoredReason[FMath::Clamp((int32)Tier, 0, 5)];
 
 	// ⚠️⚠️ 2026-09-22：**整个词条掷点删除**（用户定）。
 	//

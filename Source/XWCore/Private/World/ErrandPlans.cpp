@@ -9,10 +9,10 @@
 
 namespace
 {
-	TArray<FErrandPlanDef>& Storage() { static TArray<FErrandPlanDef> P; return P; }
-	bool& Loaded() { static bool b = false; return b; }
+	TArray<FErrandPlanDef>& PlanStorage() { static TArray<FErrandPlanDef> P; return P; }
+	bool& PlansLoaded() { static bool b = false; return b; }
 
-	void Load(TArray<FString>& OutErrors)
+	void LoadPlans(TArray<FString>& OutErrors)
 	{
 		TArray<FErrandPlanDef> Out;
 		TSharedPtr<FJsonObject> Root;
@@ -74,16 +74,16 @@ namespace
 				}
 			}
 		}
-		Storage() = MoveTemp(Out);
-		Loaded() = true;
+		PlanStorage() = MoveTemp(Out);
+		PlansLoaded() = true;
 	}
 
-	FXWDataTableRegistrar GTable(TEXT("ErrandPlans"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
+	FXWDataTableRegistrar GErrandPlansTable(TEXT("ErrandPlans"), [](TArray<FString>& OutErrors) { LoadPlans(OutErrors); });
 
 	const TArray<FErrandPlanDef>& Get()
 	{
-		if (!Loaded()) { TArray<FString> Errors; Load(Errors); XWData::LogErrors(TEXT("ErrandPlans"), Errors); }
-		return Storage();
+		if (!PlansLoaded()) { TArray<FString> Errors; LoadPlans(Errors); XWData::LogErrors(TEXT("ErrandPlans"), Errors); }
+		return PlanStorage();
 	}
 }
 

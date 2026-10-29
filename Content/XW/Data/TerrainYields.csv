@@ -1,0 +1,19 @@
+﻿# 地块的基础产出（第一版落地 L9c-E1，2026-10-30 从 YieldTypes.cpp 挪来，数不变；原注释：占位数值，按文明6 的量级摆，食物比文明6 高一档，只加宜居地形）。规则见 DevDocs/2-Systems/ECON/产出.md
+# Kind：Terrain 地形 · Feature 地貌（叠在地形上）· Elevation 起伏（叠加）· Floodplain 泛滥平原按底下的地形另加（civilopedia：沙漠 +2 食物，草原 / 平原不加）；Id 是英文 Id；产出列按产出种类的 Id，空 = 0
+Kind,Id,Food,Production,Gold,Science
+Terrain,Grassland,3,0,0,
+Terrain,Plains,2,1,0,
+Terrain,Desert,0,0,0,
+Terrain,Tundra,1,0,0,
+Terrain,Snow,0,0,0,
+Terrain,Coast,2,0,1,
+Terrain,Ocean,1,0,0,
+Terrain,Lake,2,0,1,
+Feature,Forest,,1,,
+Feature,Rainforest,1,,,
+Feature,Marsh,1,,,
+Feature,Oasis,3,,1,
+Feature,Reef,1,1,,
+Feature,GeothermalFissure,,,,1
+Elevation,Hills,,1,,
+Floodplain,Desert,2,,,

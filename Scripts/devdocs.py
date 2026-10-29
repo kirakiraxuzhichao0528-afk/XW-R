@@ -574,6 +574,28 @@ def check_redo_flags(cards, rep):
                 break
 
 
+def check_code_flows(rep):
+    """资源链守门（第一版落地 L9c-E3）：代码里往关系网络、持有的账、信仰写入的地方，没进 Scripts/econ/code_flows.csv 的报警告"""
+    import importlib.util
+    path = ROOT / 'Scripts' / 'econ' / 'build_db.py'
+    snap = ROOT / 'Scripts' / 'econ' / 'code_flows.csv'
+    if not path.exists() or not snap.exists():
+        return
+    spec = importlib.util.spec_from_file_location('xw_econ_build_db', path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    import csv as _csv
+    known = set()
+    with open(snap, encoding='utf-8-sig') as fh:
+        for r in _csv.DictReader(fh):
+            known.add((r['File'], r['Write'], r['Pool'], r['Reason']))
+    new = sorted(set((f, w, p, r) for f, _, w, p, r, _ in mod.scan_code_writes()) - known)
+    for f, w, p, r in new[:20]:
+        rep.warn(f, f'资源链：新的写入 {w} 写 {p}（原因 {r or "-"}）没进 Scripts/econ/code_flows.csv：跑 py -3 Scripts/econ/build_db.py --snapshot')
+    if len(new) > 20:
+        rep.warn('Scripts/econ/code_flows.csv', f'另有 {len(new) - 20} 处新的写入没进快照')
+
+
 def check_redo_steps(cards, rep):
     """卡头 refactor 和计划表对上（2026-10-23 用户定：重做做完了卡头还写「重做」的有 30 张）：
     refactor 是「重做 / 删除」的要写 redo（计划表的哪一步，如「补完 C5」，或「未排期」）；那一步在计划表里标了「完成」就报错——
@@ -1257,6 +1279,7 @@ def main():
     check_backbones(cards, usage, rep)
     check_redo_flags(cards, rep)
     check_redo_steps(cards, rep)
+    check_code_flows(rep)
     check_body_refs(cards, rep)
 
     outputs = generated(cards, claims, unclaimed, units, issues, cp, usage)

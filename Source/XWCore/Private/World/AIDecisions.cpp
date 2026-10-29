@@ -132,12 +132,12 @@ namespace
 
 	float Situation(const FXWWorld& World, const FCivObservation& Obs, const FCivilization& Civ, FName Id)
 	{
-		if (Id == TEXT("FewCities")) { const int32 N = Obs.Cities.Num(); return N <= 1 ? 1.0f : N == 2 ? 0.6f : N <= 4 ? 0.3f : 0.0f; }
+		if (Id == TEXT("FewCities")) { const int32 N = Obs.Cities.Num(); return N <= 1 ? 1.0f : N == 2 ? DecisionThreshold(TEXT("AimFewCitiesTwo")) : N <= DecisionThreshold(TEXT("AimFewCitiesUpTo")) ? DecisionThreshold(TEXT("AimFewCitiesSome")) : 0.0f; }
 		if (Id == TEXT("ScienceLow"))
 		{
 			float Total = 0.0f;
 			for (float V : Obs.Yields.Values) { Total += FMath::Max(0.0f, V); }
-			return Total > 0.0f ? FMath::Clamp(1.0f - Obs.Yields.Get(EYieldType::Science) / Total * 8.0f, 0.0f, 1.0f) : 0.0f;   // 科技占产出不到 1/8 才算偏低
+			return Total > 0.0f ? FMath::Clamp(1.0f - Obs.Yields.Get(EYieldType::Science) / Total * DecisionThreshold(TEXT("AimScienceShareScale")), 0.0f, 1.0f) : 0.0f;   // 科技占产出不到 1/8 才算偏低
 		}
 		if (Id == TEXT("Faithless"))
 		{
@@ -145,7 +145,7 @@ namespace
 			World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P) { if (!P.IsMonster() && P.Civilization == Obs.Civ) { ++All; Without += P.MainGod.IsSet() ? 0 : 1; } });
 			return All > 0 ? (float)Without / All : 0.0f;
 		}
-		if (Id == TEXT("TreasuryLow")) { return FMath::Clamp(1.0f - Obs.Treasury.Get(EYieldType::Gold) / 300.0f, 0.0f, 1.0f); }
+		if (Id == TEXT("TreasuryLow")) { return FMath::Clamp(1.0f - Obs.Treasury.Get(EYieldType::Gold) / DecisionThreshold(TEXT("AimTreasuryLowGold")), 0.0f, 1.0f); }
 		if (Id == TEXT("Threat"))
 		{
 			int32 Wars = 0;
@@ -158,7 +158,7 @@ namespace
 					if (const FCity* City = World.GetCities().Find(C.Handle); City && World.GetGrid().GetDistance(N.Tile, City->CenterTile) <= 8) { ++Nests; break; }
 				}
 			}
-			return FMath::Clamp(Wars * 0.5f + Nests * 0.25f, 0.0f, 1.0f);
+			return FMath::Clamp(Wars * DecisionThreshold(TEXT("AimThreatPerWar")) + Nests * DecisionThreshold(TEXT("AimThreatPerNest")), 0.0f, 1.0f);
 		}
 		if (Id == TEXT("Unrest"))
 		{

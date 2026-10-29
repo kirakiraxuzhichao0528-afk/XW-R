@@ -165,6 +165,8 @@ Loyalty,SuppressFear,15,镇压：其余人对新王恐惧 +
 Loyalty,SuppressTerror,10,镇压：其余人恐惧心境 +
 Loyalty,SuppressHatred,30,镇压：死者的亲属与好友对城主、新王仇恨 +
 Loyalty,EdifyFaith,10,教化：这几年城里的人每年对本国主神信仰度 +
+Loyalty,EdifyPickBase,0.8,城主平乱挑「教化」的权 = 这个 + EdifyPickFaith × 信仰度 ÷ 100（L9c-E1 从代码挪来，数不变）
+Loyalty,EdifyPickFaith,0.45,城主平乱「教化」：信仰度的权（L9c-E1 从代码挪来，数不变）
 Serenity,bEffectsEnabled,Yes,安宁度七档的奖惩是否生效（玩家介入 B-a 打开，全部文明）
 Serenity,MoraleBase,50,民心（重做落地 1e-1，2026-10-18 用户定）：每个市民的心气 = 这个 + 下面几项，夹在 0~100；城的民心 = 市民心气的平均
 Serenity,MoraleIdentity,0.3,对本国认同：+ 这个 ×（认同 − MoraleIdentityPivot）
@@ -245,6 +247,7 @@ Faith,UnrestYears,1.5,信仰动荡几年没下令就按迁徙（主流信仰变�
 Faith,YogUnrestYieldMultiplier,0.5,犹格文明的城信仰动荡期间全部产出乘多少（拖着受罚；玩家介入 B-b，占位）
 Faith,YogUnrestIdentityPerYear,10,犹格文明的城信仰动荡期间，本城的人对本国认同每年再扣多少（B-b；重做落地 1e-2b 由每回合忠诚度 5 改来）
 Promotion,TierCoverage,1 | 2 | 3 | 4 | 4 | 4,吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（资源表 §三）
+Promotion,TierStoredReason,5 | 10 | 20 | 40 | 80 | 160,安抚物各品级凝固的理性：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（掷出来时从犹格池划，吃掉全额进理性容量；L9c-E1 从代码挪来，数不变）
 Promotion,TierHeadBonus,20 | 20 | 20 | 20 | 24 | 28,吃一件安抚物给首项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话
 Promotion,TierOtherBonus,10 | 10 | 10 | 10 | 12 | 14,吃一件安抚物给其余每项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话
 Promotion,OvertierFailPerPiece,0.125,完美晋升：每用一件高一档的安抚物，成功率降多少（用户定 12.5%；失败：安抚物没了、神性照扣、人不升）
@@ -306,6 +309,10 @@ Exploration,CareAffection,40,探索：好感到这么多算在乎他
 Exploration,FeudLine,50,不肯同队：两人互相仇恨到这么多、或为同一个人竞争到这么多（情敌），派他们一起探索要讨价还价
 Exploration,FeudDanger,30,不肯同队：差遣的危险度加这么多（听令照常判，理由「不和他一起去」）
 Exploration,EmbezzleScale,1,探索私吞：队长按贪率（L4）× 这个数的几率把抽到的一件道具留给自己，禀报里不写
+Exploration,CheckAttrBase,8,探索的判定：成功率 = (四维 − 这个) ÷ CheckAttrSpan，夹在 CheckChanceMin ~ CheckChanceMax（L9c-E1 从代码挪来，数不变）
+Exploration,CheckAttrSpan,10,探索的判定：四维每多这么多成功率 + 100%（L9c-E1 从代码挪来，数不变）
+Exploration,CheckChanceMin,0.10,探索的判定：成功率最低（L9c-E1 从代码挪来，数不变）
+Exploration,CheckChanceMax,0.95,探索的判定：成功率最高（L9c-E1 从代码挪来，数不变）
 Diplomacy,GuardTurnsBeforeWar,5,正式宣战前要先戒备满几回合（文明6 谴责后 5 回合；外交 w2）
 Diplomacy,PeaceOfferTurns,5,议和提议几回合没人答复就作废
 Diplomacy,TruceTurns,10,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平
@@ -394,6 +401,8 @@ Story,HistoryLinesPerEra,8,本朝史：每个时代最多列几件大事
 Story,HistoryClosePeople,5,本朝史：主角身边列几个人（在乎他最深的）
 Story,CherishedCareLine,40,被很多人在乎：在乎度到这条线算一个（编年史 Cherished）
 Story,CherishedCount,3,被很多人在乎：在乎他的人数到几，死了进编年史
+Story,CountCareLine,40,剧情条件「在乎的人数」：在乎到这么多才数（L9c-E1 从代码挪来，数不变）
+Story,CountGrudgeLine,40,剧情条件「记恨的人数」：记恨到这么多才数（L9c-E1 从代码挪来，数不变）
 Authority,AttributeStep,25,精力：那一类看的四维每这么多点 +1（内政智力、外交敏捷、军事力量；第一版落地 L3a-1 用户定）
 Authority,AttributeBonusMax,2,精力：四维、神性给的加成最多几点
 Authority,DivinityHalf,0.5,精力：神事看持有的神性，到上限的这个比例 +1、满了 +2（用户定乙）
@@ -478,6 +487,8 @@ Edicts,KingPips,9,小阿卡纳：国王（王亲自的大事）记几点
 Edicts,MediateFeud,40,调解（L8c5t）：两人之间有一边的仇恨或怨恨到这么多才能调解
 Edicts,MediateRelief,15,调解：双方对对方仇恨、怨恨各减多少
 Edicts,MediateGratitude,3,调解：双方对王感恩加多少
+Edicts,TeamRefuseLine,40,派队的敕令：同伴对领队的怨恨或仇恨到这么多就不肯同队（规则兜底挑同伴读同一条）（L9c-E1 从代码挪来，数不变）
+Edicts,BefriendOpinionLine,60,谋划「交好」：目标国对本国的关系值到这么多算成（L9c-E1 从代码挪来，数不变）
 Memorials,ConcealLine,30,奏章：上奏的人瞒意到这条线就瞒（瞒意 = 坏处 + 恨 − 恩 + 见王赏好话 − 王握把柄；第一版落地 L3c-3，不掷骰）
 Memorials,FlatteryStep,5,瞒意：每一次「见王赏好话」+
 Memorials,FlatteryMax,4,瞒意：「见王赏好话」最多算几次
@@ -502,6 +513,10 @@ Memorials,ImpeachGrudge,40,弹劾：官员对同僚怨恨或仇恨到这么多�
 Memorials,RetireShare,0.8,告老：年纪过了寿命的这个比例，年头请示卸任
 Memorials,GreetingGraceBelow,30,请安：心里的王「恩」低于这个的官员年头递表讨好
 Memorials,ScholarGratitude,3,学者献策被采纳：那位学者对王感恩 +（L3c-6）
+Memorials,WillDreadWeight,0.5,他心里的王（意愿，同过审）= 恩 + 这个 × 威 − 恨 + WillLegitimacyWeight × (名分 − WillLegitimacyMid)（L9c-E1 从代码挪来，数不变）
+Memorials,WillLegitimacyWeight,0.3,他心里的王：名分的权（L9c-E1 从代码挪来，数不变）
+Memorials,WillLegitimacyMid,50,他心里的王：名分以这个为中（L9c-E1 从代码挪来，数不变）
+Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（L9c-E1 从代码挪来，数不变）
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
 Aging,TurnsPerYear,4,几回合长一岁：一回合是一季的朝政，四季一岁（2026-10-24 用户定「三个时钟」；10-17 定的 2，原 10）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）
@@ -515,6 +530,7 @@ Errands,ExposureLimit,3,差事：败露满这么多次就失败（照 CK3 密谋
 Errands,EvalTurnsLeftShare,0.3,差事：剩下的期限占总期限至少这么多，评价才加这一档（占位）
 Errands,NudgeProgress,1.5,差事：拨动命运（第一版落地 L5f）——自己涨进度的差事下一回合进度 × 这个数（推一档，占位）
 Errands,NudgeDie,4,差事：拨动命运——探索的下一掷骰子 + 这个数（推一档，占位）
+Errands,StageProgress,25,差事：每过这么多进度进下一个子目标（规划网）（L9c-E1 从代码挪来，数不变）
 Documents,KeepYears,5,文书：留几年，更早的删掉；钉住的（挂在进行中的奏章、对话上的）留着（第一版落地 L1c，2026-10-24 用户定，占位）
 Personality,DominantBase,80,随机造人时主导功能的基准分（0~100，重做落地 0a，2026-10-17）
 Personality,AuxiliaryBase,65,辅助功能的基准分
@@ -612,6 +628,8 @@ Stances,LoyaltyFear,0.2,畏惧的权重
 Stances,LoyaltyResentment,-0.4,怨恨的权重
 Stances,LoyaltyHatred,-0.6,仇恨的权重
 Stances,LoyaltyApproach,0.2,忠诚每年往目标靠近这个比例；第一次对这位君主直接取目标值
+Stances,FaithLine,50,信仰：对一位神到这么多（且最高）才算信它（L9c-E1 从代码挪来，数不变）
+Stances,FaithDropTo,40,信仰：不再信任何神时，过线的压到这么多（L9c-E1 从代码挪来，数不变）
 LifeStage,AdultAge,12,人生阶段（第 2 步 2c）：多少岁成年（2026-10-18 用户定 12；2 回合 1 岁，即 24 回合）；未成年算人口（吃粮、占住房），不派地耕、不当专家、不当城主或王、不守城、不出城、不接个人指令
 Family,FertileMotherMax,45,生孩子（2c）：母亲到多少岁为止还能生（下限是成年）
 Family,FertileFatherMax,60,生孩子：父亲到多少岁为止
@@ -687,6 +705,10 @@ Oracle,OfferCityFear,5,献上一个人：同城的人对王畏惧 +
 Oracle,OfferBelieverRespect,3,献上一个人：信这位神的本国人对王尊敬 +
 Oracle,OfferOtherResentment,5,献上一个人：信别的神的本国人对王怨恨 +
 Oracle,OfferWillingResentment,10,献上心甘情愿的人：在乎他的人对王怨恨 +（不心甘情愿的照关系事件表「献祭」）
+Oracle,WorshipLine,60,神谕「被膜拜」：对他的尊敬到这么多的人才算（L9c-E1 从代码挪来，数不变）
+Oracle,DreadLine,40,神谕「恐惧」：对他的恐惧到这么多的人才算（L9c-E1 从代码挪来，数不变）
+Oracle,ObsessionLustLine,60,神谕「执念」：对谁的情欲到这么多算执念（L9c-E1 从代码挪来，数不变）
+Oracle,CareLine,40,神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（L9c-E1 从代码挪来，数不变）
 YogAbilities,PresenceRadius,3,犹格·索托斯的能力：亲临那一片的半径（格；第一版落地 L5f，占位）
 YogAbilities,PresenceGaze,10,犹格·索托斯的能力：亲临时那一片主流信仰的神（不是本国的神）对主角的注视度 +（占位）
 Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）
@@ -708,6 +730,7 @@ Factions,ConcessionFear,3,准了：王向派系让步，本国人对王畏惧 �
 Factions,BacklashYears,2,驳了或过期：反扑，成员这么多年内对王的敕令一律抗旨（用户定问题 5；起兵、篡位刺杀挂 L7b）
 Factions,PetitionWaitTurns,6,联名上书递上去这么多回合还没批（被中间层压下、奏章没了）就当驳了，派系反扑
 Factions,ProxyGratitude,15,扶植代理人办成：他对下令的王感恩 +（L3d-6）
+Factions,CentralizationBase,1.5,派系不满：势力过线时每回合 + DiscontentStep × (这个 − 中央集权度)（L9c-E1 从代码挪来，数不变）
 Revenue,TaxLight,0.15,上交比例（第一版落地 L4-2，按 100 回合长跑实测定：分城一回合进 2 金上下）：国策「轻徭」
 Revenue,TaxMedium,0.2,上交比例：没立上交的国策
 Revenue,TaxHeavy,0.3,上交比例：国策「重敛」
@@ -740,6 +763,7 @@ Revenue,DockPayYears,2,罚俸几年
 Revenue,DockPayResentment,5,罚俸：他怨恨王 +
 Revenue,RecoverResentment,10,追缴：他怨恨王 +
 Revenue,GraftContempt,15,巡查查出贪污：本国人对他轻蔑 +
+Revenue,GraftCentralizationBase,1.5,贪污：比例 × (这个 − 中央集权度)（L9c-E1 从代码挪来，数不变）
 DivinityFlow,GodReasonToCap,0.4,神吸收的理性每 1 点让神性上限涨多少（第一版落地 L5a-3，用户定反推：古神约到蒸汽时代才出现）
 DivinityFlow,GodRegenPct,0.005,神每回合自己恢复上限的这个比例（L5a-4）
 DivinityFlow,GodOfferingPerBeliever,0.1,每个主信它的活人每回合给它供奉多少神性（L5a-4）
@@ -822,6 +846,7 @@ Romance,BattleSwornGuardPct,10.0,战场：结义兄弟在身边，受到的伤�
 Romance,BattleFuryPct,30.0,战场：爱的人（恋人、挚爱）在身边倒下，这一回合伤害 +%
 Family,DowryOfficial,50,聘礼与嫁妆（第一版落地 L6，用户定 5 乙）：两人里身份高的那一档 —— 二级职位以上；自配的由两家族长各给自家的新人（出不起出到 0），赐婚由国库给两人各一份
 Family,DowryRoyal,200,聘礼与嫁妆：王族（王、王的子女、兄弟姐妹）
+Family,ChildFaithMin,0.5,孩子从父母那里继承的信仰度不到这么多就不记（L9c-E1 从代码挪来，数不变）
 Authority,WillChurch,0.2,教会（第一版落地 L8c6-9，Q-103）：意愿加一项 = 这个 × 他所在教派首领对王的（恩 − 恨）；他信首领胜过信王时 × 2；过审投票同一套
 Authority,WillHostage,30,以情为质（第一版落地 L6）：王扣着他最在乎的人（人质），他的意愿 +
 Romance,HostageFear,20,以情为质：被扣住在乎的人，他对王畏惧 +（放了退回去；事件表 EdictHostageFear 同一个数）
@@ -858,6 +883,7 @@ Pacts,PressureSideMargin,10.0,施压：第三国对一边的关系值比对另�
 Pacts,PowerPerCity,30.0,实力 = 本国活着的人的神性上限之和 + 每座城这么多
 Pacts,PressureCounterGoldShare,0.2,反要求（2026-10-26 用户定补上，占位）：规则兜底的对象在提出那一段不照办，要发起方国库金币的这么多；发起方退让或求和时照付
 Pacts,PressureCounterMinGold,10.0,反要求至少这么多金币
+Pacts,ArrearsYieldBonus,0.2,施压：对方欠着我的债，让步的实力比再 + 这个（L9c-E1 从代码挪来，数不变）
 Morale,BreakLine,20.0,战斗里的心气（第一版落地 L7b，数是占位）：心气 ≤ 这个判一次崩溃或振奋（每场仗每人最多一次）
 Morale,InspireBase,25.0,振奋几率（百分数，用户定 2 丙）= 底数 + (本国对王的恩的平均 − 支点) × 每点，夹在上下限
 Morale,InspireGracePivot,20.0,见上：恩的支点

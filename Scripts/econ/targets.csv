@@ -1,0 +1,9 @@
+Metric,Op,Value,Note
+econ:ranked:150,>=,3,第 150 回合全世界信徒及以上至少 3 人（L9c 第一组）
+econ:era,!=,Ancient,第 400 回合不再是远古（进古典要 3 人到主教）
+ratio:Chronicle:OracleExpired/OracleDealt,<,0.5,神谕过期率低于一半
+net:Respect:share40,>=,0.10,对人的尊敬到 40 的至少一成（被膜拜神谕要它）
+net:Fear:share40,>=,0.05,恐惧到 40 的至少 5%（恐惧神谕要它）
+net:Trust:share40,>=,0.05,信任到 40 的至少 5%
+coverage:WorldEvent:Promoted,>=,3,400 回合里晋升至少 3 次
+coverage:Chronicle:WarDeclared,>=,3,400 回合里宣战至少 3 次（第二组）

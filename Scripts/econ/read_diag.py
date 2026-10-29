@@ -1,0 +1,108 @@
+# -*- coding: utf-8 -*-
+"""
+把一局无头长跑的诊断读进链条库（第一版落地 L9c-E4）。
+
+    py -3 Scripts/econ/read_diag.py Saved/tools/sim/sim_d400xxx.log [--tag d400xxx]
+
+读进的表（每行带 run = 标签，同一标签重读会先删旧的）
+    m_coverage   覆盖表：每个分组（WorldEvent、RelationEvent、EdictIssued……）里每一项发生的次数
+    m_net        [XW.Net]：每 50 回合，每种数值关系的条数、平均、≥ 40、≥ 60；身份只有条数
+    m_ledger     [XW.Ledger]：每 50 回合，从开局起按产出与原因的累计 进 / 出
+    m_econ       [XW.Econ]：各国的产出、人口、晋升卡点、安抚物在哪（原文一行一条，另抽几个数）
+    m_runs       这一局：回合数、理性守恒误差
+"""
+import os, re, sqlite3, sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DB = os.path.join(ROOT, 'Saved', 'econ', 'chains.db')
+
+
+def parse(path):
+	cov, net, ledger, econ = [], [], [], []
+	group = None
+	turns = 0
+	conservation = None
+	for raw in open(path, encoding='utf-8', errors='replace'):
+		i = raw.find('[XW.')
+		if i < 0:
+			continue
+		line = raw[i:].rstrip('\n')
+		if line.startswith('[XW.Coverage]'):
+			s = line[len('[XW.Coverage]'):]
+			m = re.match(r'^ ([A-Za-z]+) \(.*\): (\d+) / (\d+) happened', s)
+			if m:
+				group = m.group(1)
+				continue
+			if group and s.startswith('   never:'):
+				for k in s.split('never:')[1].split(','):
+					if k.strip():
+						cov.append((group, k.strip(), 0))
+				continue
+			m = re.match(r'^\s{3}([A-Za-z0-9.]+) (\d+) \(', s)
+			if group and m:
+				cov.append((group, m.group(1), int(m.group(2))))
+			continue
+		m = re.match(r'\[XW\.Net\] turn (\d+) values: (.*)', line)
+		if m:
+			t = int(m.group(1))
+			for part in m.group(2).split(' | '):
+				q = re.match(r'(\S+) n=(\d+) avg=([\d.]+) >=40:(\d+) >=60:(\d+)', part.strip())
+				if q:
+					net.append((t, q.group(1), 'value', int(q.group(2)), float(q.group(3)), int(q.group(4)), int(q.group(5))))
+			continue
+		m = re.match(r'\[XW\.Net\] turn (\d+) labels: (.*)', line)
+		if m:
+			t = int(m.group(1))
+			for part in m.group(2).split(', '):
+				q = re.match(r'(\S+) (\d+)$', part.strip())
+				if q:
+					net.append((t, q.group(1), 'label', int(q.group(2)), None, None, None))
+			continue
+		m = re.match(r'\[XW\.Ledger\] turn (\d+) (.*)', line)
+		if m:
+			t = int(m.group(1))
+			for part in m.group(2).split(' | '):
+				q = re.match(r'([A-Za-z]+)/(\S+) in=([-\d.]+) out=([-\d.]+)', part.strip())
+				if q:
+					ledger.append((t, q.group(1), q.group(2), float(q.group(3)), float(q.group(4))))
+			continue
+		m = re.match(r'\[XW\.Econ\] turn (\d+) (.*)', line)
+		if m:
+			econ.append((int(m.group(1)), m.group(2)))
+			continue
+		m = re.match(r'\[XW\.Sim\] Turn (\d+)', line)
+		if m:
+			turns = max(turns, int(m.group(1)))
+		m = re.search(r'conservation holds: error ([\d.]+)', line)
+		if m:
+			conservation = float(m.group(1))
+	return cov, net, ledger, econ, turns, conservation
+
+
+def main():
+	if len(sys.argv) < 2:
+		print(__doc__)
+		return
+	path = sys.argv[1]
+	tag = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else os.path.splitext(os.path.basename(path))[0].replace('sim_', '')
+	cov, net, ledger, econ, turns, cons = parse(path)
+	con = sqlite3.connect(DB)
+	cur = con.cursor()
+	cur.execute('CREATE TABLE IF NOT EXISTS m_runs (run TEXT, log TEXT, turns INTEGER, conservation REAL)')
+	cur.execute('CREATE TABLE IF NOT EXISTS m_coverage (run TEXT, grp TEXT, item TEXT, count INTEGER)')
+	cur.execute('CREATE TABLE IF NOT EXISTS m_net (run TEXT, turn INTEGER, kind TEXT, type TEXT, n INTEGER, avg REAL, over40 INTEGER, over60 INTEGER)')
+	cur.execute('CREATE TABLE IF NOT EXISTS m_ledger (run TEXT, turn INTEGER, yield TEXT, reason TEXT, total_in REAL, total_out REAL)')
+	cur.execute('CREATE TABLE IF NOT EXISTS m_econ (run TEXT, turn INTEGER, line TEXT)')
+	for t in ['m_runs', 'm_coverage', 'm_net', 'm_ledger', 'm_econ']:
+		cur.execute('DELETE FROM %s WHERE run = ?' % t, (tag,))
+	cur.execute('INSERT INTO m_runs VALUES (?, ?, ?, ?)', (tag, path, turns or 400, cons))
+	cur.executemany('INSERT INTO m_coverage VALUES (?, ?, ?, ?)', [(tag,) + c for c in cov])
+	cur.executemany('INSERT INTO m_net VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + n for n in net])
+	cur.executemany('INSERT INTO m_ledger VALUES (?, ?, ?, ?, ?, ?)', [(tag,) + l for l in ledger])
+	cur.executemany('INSERT INTO m_econ VALUES (?, ?, ?)', [(tag,) + e for e in econ])
+	con.commit()
+	print('%s: coverage %d, net %d, ledger %d, econ %d, turns %s, conservation %s' % (tag, len(cov), len(net), len(ledger), len(econ), turns, cons))
+
+
+if __name__ == '__main__':
+	main()

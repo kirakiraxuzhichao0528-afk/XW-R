@@ -1,0 +1,266 @@
+# -*- coding: utf-8 -*-
+"""
+资源链与关系网络的数值模型（第一版落地 L9c-E5 ~ E7）。读 chains.db（build_db.py 建、read_diag.py 读进一局诊断）。
+
+    py -3 Scripts/econ/model.py --run d400xxx                       校准表：每种关系、每种产出 模型 vs 实测
+    py -3 Scripts/econ/model.py --run d400xxx --set Respect.decay=3 --set DemoteRespect=-3
+                                                                    改参数后的预测（关系事件表一行的量、关系的年衰减 %、账上一个原因的倍数）
+    py -3 Scripts/econ/model.py --run d400xxx --sweep DemoteRespect=-5:0:1 --show Respect
+                                                                    扫一个参数
+    py -3 Scripts/econ/model.py --run d400xxx --calibrate           校准：第 400 回合拟合、倒推中途，和中途实测比
+    py -3 Scripts/econ/model.py --run d400xxx --check               照 targets.csv 报过不过（实测；关系的线另报模型值）
+
+参数写法
+    <关系事件表的 Id>=<量>            如 PromotedRespect=8
+    <关系种类>.decay=<年衰减 %>       如 Respect.decay=3
+    ledger:<产出>/<原因>=<倍数>        如 ledger:Gold/Tax=1.2
+
+模型（第一版，故意简单，回游戏验）
+    数值关系：每条关系每年 流入 I − 衰减 d × 值；长期值 = I ÷ d，第 T 年 = I ÷ d × (1 − (1 − d)^T)。
+      I = 关系事件表的行（量 × 这一局实测发生次数）÷ 条数 ÷ 年数 + 残差（代码里直接写的、表外的流入；校准时按实测平均反推，改参数时不动）
+      到线的比例：用实测 ≥ 40、≥ 60 的比例定分布的形状，平均变了按比例缩放
+    产出：账上每个原因的净额 ÷ 回合数 = 每回合的净流量；改倍数后按比例加减
+    会改 AI 行为的改动（赐给谁、交不交回、挑哪道敕令）这一层算不到，最后回 400 回合验
+"""
+import csv, io, math, os, re, sqlite3, sys
+
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')   # Windows 控制台按 UTF-8 输出中文
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+DB = os.path.join(ROOT, 'Saved', 'econ', 'chains.db')
+TARGETS = os.path.join(os.path.dirname(__file__), 'targets.csv')
+
+
+def arg(name, default=None, many=False):
+	vals = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == name and i + 1 < len(sys.argv)]
+	return vals if many else (vals[-1] if vals else default)
+
+
+class Model:
+	def __init__(self, con, run):
+		self.cur = con.cursor()
+		self.run = run
+		r = self.cur.execute('SELECT turns FROM m_runs WHERE run = ?', (run,)).fetchone()
+		if not r:
+			raise SystemExit('no run %s in chains.db: read_diag.py first' % run)
+		self.turns = r[0] or 400
+		tpy = self.cur.execute("SELECT value FROM params WHERE section = 'Aging' AND key = 'TurnsPerYear'").fetchone()
+		self.turns_per_year = float(tpy[0]) if tpy else 4.0
+		self.years = self.turns / self.turns_per_year
+		self.decay = {k: (d or 0.0) for k, d in self.cur.execute("SELECT id, decay_per_year FROM pools WHERE kind = 'relation'")}
+		self.fired = {i: c for g, i, c in self.cur.execute('SELECT grp, item, count FROM m_coverage WHERE run = ? AND grp = ?', (run, 'RelationEvent'))}
+		self.rows = [r for r in self.cur.execute("SELECT reason, pool, amount, event FROM flows WHERE origin = 'RelationEvents' AND amount IS NOT NULL")]
+		last = self.cur.execute('SELECT MAX(turn) FROM m_net WHERE run = ?', (run,)).fetchone()[0]
+		self.net = {k: (n, a, o40, o60) for k, n, a, o40, o60 in self.cur.execute("SELECT kind, n, avg, over40, over60 FROM m_net WHERE run = ? AND turn = ? AND type = 'value'", (run, last))}
+		lt = self.cur.execute('SELECT MAX(turn) FROM m_ledger WHERE run = ?', (run,)).fetchone()[0]
+		self.ledger = {(y, r): (i, o) for y, r, i, o in self.cur.execute('SELECT yield, reason, total_in, total_out FROM m_ledger WHERE run = ? AND turn = ?', (run, lt))} if lt else {}
+		self.ledger_turn = lt
+
+	# --- 关系
+	def table_inflow(self, kind, overrides):
+		total = 0.0
+		for rid, pool, amount, event in self.rows:
+			if pool != kind:
+				continue
+			a = float(overrides.get(rid, amount))
+			total += a * self.fired.get(rid, 0)
+		n = self.net.get(kind, (0,))[0]
+		return total / max(1, n) / max(1e-9, self.years)
+
+	def relation(self, kind, overrides):
+		n, avg, o40, o60 = self.net.get(kind, (0, 0.0, 0, 0))
+		d0 = self.decay.get(kind, 0.0) / 100.0
+		d = float(overrides.get(kind + '.decay', self.decay.get(kind, 0.0))) / 100.0
+		I0 = self.table_inflow(kind, {})
+		resid = self.solve_resid(avg, I0, d0)
+		I = self.table_inflow(kind, overrides) + resid
+		pred = self.value_at(I, d)
+		base = self.value_at(I0 + resid, d0)
+		s40, s60 = (o40 / n, o60 / n) if n else (0.0, 0.0)
+		k = pred / base if base > 1e-9 else 1.0
+		return {'n': n, 'avg': avg, 'decay': d * 100, 'table_in': I0, 'resid_in': resid, 'pred': pred, 'share40': s40, 'share60': s60,
+			'pred40': self.survive(40, k, s40, s60), 'pred60': self.survive(60, k, s40, s60)}
+
+	def value_at(self, I, d):
+		if d <= 0:
+			return I * self.years
+		return I / d * (1 - (1 - d) ** self.years)
+
+	def solve_resid(self, avg, I0, d):
+		# 实测平均 = value_at(I0 + 残差, d) → 残差
+		if d <= 0:
+			return avg / max(1e-9, self.years) - I0
+		f = (1 - (1 - d) ** self.years) / d
+		return avg / f - I0
+
+	def survive(self, line, k, s40, s60):
+		# 比例的形状：(0, 1) (40, s40) (60, s60) 之间按对数插值；平均 × k → 线 ÷ k 处的比例
+		x = line / max(1e-9, k)
+		pts = [(0.0, 1.0), (40.0, max(s40, 1e-6)), (60.0, max(s60, 1e-7))]
+		if x <= 0:
+			return 1.0
+		for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+			if x <= x1:
+				t = (x - x0) / (x1 - x0)
+				return math.exp(math.log(y0) + t * (math.log(y1) - math.log(y0)))
+		slope = (math.log(pts[2][1]) - math.log(pts[1][1])) / 20.0
+		return min(1.0, math.exp(math.log(pts[2][1]) + slope * (x - 60.0)))
+
+	# --- 产出
+	def yields(self, overrides):
+		out = {}
+		for (y, r), (i, o) in self.ledger.items():
+			f = float(overrides.get('ledger:%s/%s' % (y, r), 1.0))
+			v = out.setdefault(y, {'in': 0.0, 'out': 0.0, 'net': 0.0, 'top': []})
+			v['in'] += i * f
+			v['out'] += o * f
+			v['net'] += (i - o) * f
+			v['top'].append((abs(i - o) * f, r, (i - o) * f))
+		for v in out.values():
+			v['top'].sort(reverse=True)
+		return out
+
+
+def parse_overrides():
+	o = {}
+	for s in arg('--set', many=True):
+		k, v = s.split('=', 1)
+		o[k] = v
+	return o
+
+
+def report(m, overrides, show):
+	print('run %s: %d turns (%.0f years)' % (m.run, m.turns, m.years))
+	print('\n关系（第 %d 回合）' % m.turns)
+	print('%-16s %6s %7s %6s %8s %8s %7s | %6s %6s %6s %6s' % ('kind', 'n', 'avg', 'decay', 'tableIn', 'residIn', 'model', '>=40', 'pred', '>=60', 'pred'))
+	kinds = show or sorted(m.net)
+	for k in kinds:
+		if k not in m.net:
+			continue
+		r = m.relation(k, overrides)
+		print('%-16s %6d %7.1f %5.1f%% %8.2f %8.2f %7.1f | %5.1f%% %5.1f%% %5.1f%% %5.1f%%' % (k, r['n'], r['avg'], r['decay'], r['table_in'], r['resid_in'], r['pred'],
+			100 * r['share40'], 100 * r['pred40'], 100 * r['share60'], 100 * r['pred60']))
+	if m.ledger:
+		print('\n产出（账上从开局到第 %d 回合）' % m.ledger_turn)
+		for y, v in sorted(m.yields(overrides).items()):
+			top = ', '.join('%s %+.0f' % (r, n) for _, r, n in v['top'][:6])
+			print('%-11s 进 %10.0f  出 %10.0f  净 %+10.0f  | %s' % (y, v['in'], v['out'], v['net'], top))
+	else:
+		print('\n产出：这一局没有 [XW.Ledger]（E4 之前的诊断）')
+
+
+def calibrate(m):
+	"""E6：用第 400 回合拟合的流入（表内 + 残差）倒推中途（第 200 回合）的平均，和中途的实测比；误差 > 30% 的列原因"""
+	mid = m.turns // 2
+	rows = {k: (n, a) for k, n, a in m.cur.execute("SELECT kind, n, avg FROM m_net WHERE run = ? AND turn = ? AND type = 'value'", (m.run, mid))}
+	print('校准（衰减的种类：第 %d 回合的稳态 vs 第 %d 回合实测）' % (m.turns, mid))
+	print('%-16s %8s %8s %8s  %s' % ('kind', 'measured', 'model', 'error', 'note'))
+	bad = 0
+	for k in sorted(m.net):
+		if k not in rows:
+			continue
+		n, a = rows[k]
+		d = m.decay.get(k, 0.0) / 100.0
+		if d <= 0:   # 不衰减的种类：值是设定或一次性累积，人来人往，平均基本是平的；模型不推时间
+			print('%-16s %8.1f %8s %8s  电平型（不衰减）：模型只算改参数后的相对变化' % (k, a, '-', '-'))
+			continue
+		pred = m.net[k][1]   # 衰减的种类几十年内到稳态：中途也按稳态比，误差 = 流入随时间变了多少
+		err = (pred - a) / a if a > 1e-6 else 0.0
+		note = ''
+		if abs(err) > 0.3 and a >= 1:
+			bad += 1
+			note = '流入随时间变（人口、时代、打仗多了）：这一种的绝对值看 400 回合实测，模型只信相对变化'
+		print('%-16s %8.1f %8.1f %+7.0f%%  %s' % (k, a, pred, 100 * err, note))
+	print('\n误差超过 30%% 的 %d 种' % bad)
+
+
+def sweep(m, spec, show):
+	k, rng = spec.split('=', 1)
+	a, b, step = [float(x) for x in rng.split(':')]
+	n = int(round((b - a) / step)) + 1
+	print('sweep %s: %s' % (k, ', '.join('%g' % (a + i * step) for i in range(n))))
+	for kind in show:
+		line = []
+		for i in range(n):
+			r = m.relation(kind, {k: a + i * step})
+			line.append('%g→avg %.1f ≥40 %.1f%% ≥60 %.1f%%' % (a + i * step, r['pred'], 100 * r['pred40'], 100 * r['pred60']))
+		print('%-12s %s' % (kind, ' | '.join(line)))
+
+
+def measured(m, metric):
+	"""targets.csv 的量：coverage:<组>:<项> · net:<种类>:<avg|share40|share60> · ratio:<组>:<项>/<项> · econ:era · econ:ranked:<回合>"""
+	p = metric.split(':')
+	cur = m.cur
+	if p[0] == 'coverage':
+		r = cur.execute('SELECT count FROM m_coverage WHERE run = ? AND grp = ? AND item = ?', (m.run, p[1], p[2])).fetchone()
+		return r[0] if r else 0
+	if p[0] == 'ratio':
+		a, b = p[2].split('/')
+		va = cur.execute('SELECT count FROM m_coverage WHERE run = ? AND grp = ? AND item = ?', (m.run, p[1], a)).fetchone()
+		vb = cur.execute('SELECT count FROM m_coverage WHERE run = ? AND grp = ? AND item = ?', (m.run, p[1], b)).fetchone()
+		return (va[0] if va else 0) / max(1, vb[0] if vb else 0)
+	if p[0] == 'net':
+		n, avg, o40, o60 = m.net.get(p[1], (0, 0.0, 0, 0))
+		return {'avg': avg, 'share40': o40 / max(1, n), 'share60': o60 / max(1, n), 'n': n}[p[2]]
+	if p[0] == 'econ' and p[1] == 'era':
+		for t, line in cur.execute('SELECT turn, line FROM m_econ WHERE run = ? ORDER BY turn DESC', (m.run,)):
+			q = re.search(r'\| era (\w+)', line)
+			if q:
+				return q.group(1)
+		return '?'
+	if p[0] == 'econ' and p[1] == 'ranked':
+		turn = int(p[2])
+		total = 0
+		for (line,) in cur.execute('SELECT line FROM m_econ WHERE run = ? AND turn = ?', (m.run, turn)):
+			q = re.search(r'ranks: (.*)$', line)
+			if q and q.group(1) != 'none':
+				total += sum(int(x) for x in re.findall(r'\b[A-Za-z]+ (\d+)', q.group(1)))
+		return total
+	raise SystemExit('unknown metric ' + metric)
+
+
+def check(m, overrides):
+	ok_all = True
+	print('%-44s %-4s %10s %10s %10s  %s' % ('metric', 'op', 'target', 'measured', 'model', 'result'))
+	for t in csv.DictReader(open(TARGETS, encoding='utf-8-sig')):
+		v = measured(m, t['Metric'])
+		model = ''
+		if t['Metric'].startswith('net:') and t['Metric'].split(':')[2] in ('avg', 'share40', 'share60'):
+			r = m.relation(t['Metric'].split(':')[1], overrides)
+			model = {'avg': r['pred'], 'share40': r['pred40'], 'share60': r['pred60']}[t['Metric'].split(':')[2]]
+		target = t['Value']
+		judge = model if (overrides and model != '') else v
+
+		def cmp(x):
+			if isinstance(x, str):
+				return (x != target) if t['Op'] == '!=' else (x == target)
+			tv = float(target)
+			return {'>=': x >= tv, '<=': x <= tv, '>': x > tv, '<': x < tv, '==': x == tv, '!=': x != tv}[t['Op']]
+		good = cmp(judge)
+		ok_all &= good
+		fmt = lambda x: ('%.3f' % x) if isinstance(x, float) else str(x)
+		print('%-44s %-4s %10s %10s %10s  %s  %s' % (t['Metric'], t['Op'], target, fmt(v), fmt(model) if model != '' else '-', 'PASS' if good else 'FAIL', t.get('Note', '')))
+	print('\n%s' % ('all pass' if ok_all else 'some fail'))
+
+
+def main():
+	run = arg('--run')
+	if not run:
+		print(__doc__)
+		return
+	con = sqlite3.connect(DB)
+	m = Model(con, run)
+	overrides = parse_overrides()
+	show = arg('--show', many=True)
+	if '--calibrate' in sys.argv:
+		calibrate(m)
+	elif '--check' in sys.argv:
+		check(m, overrides)
+	elif arg('--sweep'):
+		sweep(m, arg('--sweep'), show or ['Respect'])
+	else:
+		report(m, overrides, show)
+
+
+if __name__ == '__main__':
+	main()

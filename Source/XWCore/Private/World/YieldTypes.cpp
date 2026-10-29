@@ -82,9 +82,9 @@ FYields FYieldTable::ComputeTileYields(const FTile& Tile,
 	// ⭐ 泛滥平原按底下的地形给（2026-09-24，ER-1-4，civilopedia 三个泛滥平原页）：
 	//    沙漠泛滥平原 +2 食物；草原 / 平原泛滥平原与底地形相同，不加。
 	//    ⚠️ 本作只有一种泛滥平原地貌，所以不能走 FeatureYields 这张定长表。
-	if (Tile.Feature == EFeatureType::Floodplains && Tile.Terrain == ETerrainType::Desert)
+	if (Tile.Feature == EFeatureType::Floodplains && (int32)Tile.Terrain < (int32)ETerrainType::Num)
 	{
-		Result.Add(EYieldType::Food, 2.0f);
+		Result += FloodplainYields[(int32)Tile.Terrain];   // L9c-E1：沙漠 + 2 食物原来写死在这里，挪进 TerrainYields.csv 的 Floodplain 行
 	}
 
 	// ⭐ 资源的产出（M5.1）。
@@ -204,85 +204,49 @@ FYields FYieldTable::ComputeSameNeighborYields(const FWorldMap& Map, int32 TileI
 	return Times > 0 ? Def->SameNeighborYields * (float)Times : FYields();
 }
 
+namespace
+{
+	// 地块的基础产出（第一版落地 L9c-E1 从这里挪进 TerrainYields.csv，数不变）：地形、地貌、起伏各一行，泛滥平原按底下的地形另加
+	FYieldTable& TerrainTable() { static FYieldTable T; return T; }
+	bool& TerrainTableLoaded() { static bool b = false; return b; }
+
+	void LoadTerrainYields(TArray<FString>& OutErrors)
+	{
+		FYieldTable Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("TerrainYields.csv"), { TEXT("Kind"), TEXT("Id") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				const FString Kind = T.Get(Row, T.FindColumn(TEXT("Kind")));
+				const FString Id = T.Get(Row, T.FindColumn(TEXT("Id")));
+				FYields* Y = nullptr;
+				ETerrainType Terrain = ETerrainType::Num;
+				EFeatureType Feature = EFeatureType::Num;
+				EElevationType Elevation = EElevationType::Num;
+				if ((Kind == TEXT("Terrain") || Kind == TEXT("Floodplain")) && XWData::FindEnumByName(Id, &GetTerrainId, Terrain)) { Y = Kind == TEXT("Terrain") ? &Out.TerrainYields[(int32)Terrain] : &Out.FloodplainYields[(int32)Terrain]; }
+				else if (Kind == TEXT("Feature") && XWData::FindEnumByName(Id, &GetFeatureId, Feature)) { Y = &Out.FeatureYields[(int32)Feature]; }
+				else if (Kind == TEXT("Elevation") && XWData::FindEnumByName(Id, &GetElevationId, Elevation)) { Y = &Out.ElevationYields[(int32)Elevation]; }
+				if (!Y) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown ") + Kind + TEXT(": ") + Id); continue; }
+				for (int32 K = 0; K < (int32)EYieldType::Num; ++K)
+				{
+					const int32 Col = T.FindColumn(GetYieldId((EYieldType)K));
+					if (Col == INDEX_NONE || T.Get(Row, Col).TrimStartAndEnd().IsEmpty()) { continue; }
+					float V = 0.0f;
+					XWData::ParseFloat(T, Row, Col, V, OutErrors);
+					Y->Set((EYieldType)K, V);
+				}
+			}
+		}
+		TerrainTable() = MoveTemp(Out);
+		TerrainTableLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GTerrainYields(TEXT("TerrainYields"), [](TArray<FString>& OutErrors) { LoadTerrainYields(OutErrors); });
+}
+
 const FYieldTable& FYieldTable::GetPlaceholder()
 {
-	// ⚠️⚠️ 占位数值。按文明6 的量级摆的，真实平衡待设计。
-	static const FYieldTable Table = []()
-	{
-		FYieldTable T;
-
-		auto SetTerrain = [&T](ETerrainType Terrain, float Food, float Production, float Gold)
-		{
-			FYields& Y = T.TerrainYields[(int32)Terrain];
-			Y.Set(EYieldType::Food, Food);
-			Y.Set(EYieldType::Production, Production);
-			Y.Set(EYieldType::Gold, Gold);
-		};
-
-		// ⭐⭐ 食物比文明6 高一档 —— 这是**建城规则改动的连锁后果**，不是随手调的。
-		//
-		//   我们三人建城、且单城人口注定比文明6 高（玩家全程只有一座城），
-		//   所以每块地的食物必须更厚，否则城市从出生起就在温饱线下挣扎。
-		//   照搬文明6 的数值实测：全平原地区产出 5 食物、消耗 6，新城直接饿死。
-		//
-		//   ⚠️ 只加**宜居地形**（草原/平原/海岸/湖泊 各 +1），
-		//      沙漠/雪原/苔原一格不动 —— 好地与坏地的差距因此反而拉大了，
-		//      选址依然是关键决策。这条不要"雨露均沾"地一起加回去。
-		//
-		//                             食物  生产力  金币
-		SetTerrain(ETerrainType::Grassland, 3.0f, 0.0f, 0.0f);
-		SetTerrain(ETerrainType::Plains,    2.0f, 1.0f, 0.0f);
-		SetTerrain(ETerrainType::Desert,    0.0f, 0.0f, 0.0f);
-		SetTerrain(ETerrainType::Tundra,    1.0f, 0.0f, 0.0f);
-		SetTerrain(ETerrainType::Snow,      0.0f, 0.0f, 0.0f);
-		SetTerrain(ETerrainType::Coast,     2.0f, 0.0f, 1.0f);
-		SetTerrain(ETerrainType::Ocean,     1.0f, 0.0f, 0.0f);
-		// ⚠️ 文明6 的湖泊是 **1 食物 1 金币**，我早先写成 2 食物（错），
-		//    后来那次"宜居地形整体 +1"又加到 3。现在按 文明6真值+1 = 2 修正。
-		SetTerrain(ETerrainType::Lake,      2.0f, 0.0f, 1.0f);
-
-		// --- 地貌：叠加在地形之上 ---
-		{
-			FYields& Forest = T.FeatureYields[(int32)EFeatureType::Forest];
-			Forest.Set(EYieldType::Production, 1.0f);
-
-			FYields& Rainforest = T.FeatureYields[(int32)EFeatureType::Rainforest];
-			Rainforest.Set(EYieldType::Food, 1.0f);
-
-			FYields& Marsh = T.FeatureYields[(int32)EFeatureType::Marsh];
-			Marsh.Set(EYieldType::Food, 1.0f);
-
-			// 绿洲：沙漠里的生命线
-			FYields& Oasis = T.FeatureYields[(int32)EFeatureType::Oasis];
-			Oasis.Set(EYieldType::Food, 3.0f);
-			Oasis.Set(EYieldType::Gold, 1.0f);
-
-			// 泛滥平原：这张表里不给，按底地形在 ComputeTileYields 里算（沙漠 +2 食物，草原 / 平原 +0）。
-			//   ⚠️ 2026-09-24 以 civilopedia 为准改：原先一律 +1 食物。
-
-			// 礁石：⚠️ 2026-09-24 以 civilopedia 为准改为食物 1 · 生产力 1（原先写成食物 1 · 金币 1）
-			FYields& Reef = T.FeatureYields[(int32)EFeatureType::Reef];
-			Reef.Set(EYieldType::Food, 1.0f);
-			Reef.Set(EYieldType::Production, 1.0f);
-
-			// 地热裂缝：科技 +1（civilopedia）。火山、火山土无固定产出。
-			FYields& Geothermal = T.FeatureYields[(int32)EFeatureType::GeothermalFissure];
-			Geothermal.Set(EYieldType::Science, 1.0f);
-
-			// 冰：什么都产不出
-		}
-
-		// --- 起伏 ---
-		{
-			FYields& Hills = T.ElevationYields[(int32)EElevationType::Hills];
-			Hills.Set(EYieldType::Production, 1.0f);
-
-			// 山脉不可工作，产出为零。
-			// ⚠️ 这不代表山没用 —— 它给相邻加成（M3 的区域系统会用到）。
-		}
-
-		return T;
-	}();
-
-	return Table;
+	if (!TerrainTableLoaded()) { TArray<FString> Errors; LoadTerrainYields(Errors); XWData::LogErrors(TEXT("TerrainYields"), Errors); }
+	return TerrainTable();
 }

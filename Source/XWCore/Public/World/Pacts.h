@@ -88,6 +88,8 @@ struct FPactParams
 	/** 反要求（2026-10-26 用户定补上）：规则兜底的对象在提出那一段不照办时，要发起方国库金币的这么多（至少 PressureCounterMinGold） */
 	float PressureCounterGoldShare = 0.2f;
 	float PressureCounterMinGold = 10.0f;
+	/** 施压：对方欠着我的债，让步的实力比再 + 这个（第一版落地 L9c-E1 从代码挪来） */
+	float ArrearsYieldBonus = 0.2f;
 };
 
 /** 施压的要求（用户定 3 丙：多一种「王位」） */

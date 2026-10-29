@@ -289,7 +289,7 @@ void TickTurn(FXWWorld& World)
 		if (S->Petition != INDEX_NONE && Turn - S->Petition > P.PetitionWaitTurns) { OnPetitionAnswered(World, Org, false); continue; }   // 压下了、没人批：当驳了
 		if (S->Petition != INDEX_NONE || S->BacklashUntil != INDEX_NONE) { continue; }   // 上书没批、反扑里都不攒
 		const float Power = GetPower(World, Org);
-		const float Step = Power > P.PowerLine ? P.DiscontentStep * (1.5f - XWRegime::GetCentralization(World, S->Civ)) : -P.DiscontentStep;
+		const float Step = Power > P.PowerLine ? P.DiscontentStep * (P.CentralizationBase - XWRegime::GetCentralization(World, S->Civ)) : -P.DiscontentStep;
 		XWNetwork::Add(World, FNetNode::OfOrganization(Org), DiscontentKind, FNetNode::Of(S->Civ), Step, TEXT("FactionPower"));
 		if (GetDiscontent(World, Org) >= 100.0f) { Petition(World, *S); }
 	}

@@ -352,7 +352,7 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 	for (FGodHandle God : Gods)
 	{
 		const float Faith = 0.5f * (XWStances::GetFaith(World, Father, God) + XWStances::GetFaith(World, Mother, God)) * FamParams().ChildFaithShare;
-		if (Faith >= 0.5f) { XWStances::AddFaith(World, Child, God, Faith, TEXT("Inherited")); }
+		if (Faith >= FamParams().ChildFaithMin) { XWStances::AddFaith(World, Child, God, Faith, TEXT("Inherited")); }
 	}
 
 	// 外观：先随机一套（随性别），肤色、发色、眼色逐项随机取父或母（血统）

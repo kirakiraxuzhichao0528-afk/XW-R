@@ -364,10 +364,10 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{
 			case EBargainTerm::Reward:    Cost += Divinity > 0.0f ? T.Divinity / Divinity : 1.0f; break;
 			case EBargainTerm::Spare:     Cost += XWBonds::GetGrudge(World, Actor, T.Spared) / 100.0f; break;
-			case EBargainTerm::Gift:      Cost += 0.3f; break;
+			case EBargainTerm::Gift:      Cost += Threshold(TEXT("BargainGiftCost")); break;
 			case EBargainTerm::Favor:
-			case EBargainTerm::Promise:   Cost += 0.2f; break;
-			default:                      Cost += 0.1f; break;
+			case EBargainTerm::Promise:   Cost += Threshold(TEXT("BargainPromiseCost")); break;
+			default:                      Cost += Threshold(TEXT("BargainOtherCost")); break;
 			}
 		}
 		FAICandidate Cand;
@@ -401,28 +401,28 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		if (Cause == TEXT("Impeach"))
 		{
 			const FCourtPerson* S = FindPerson(C, M.Subject);
-			return FMath::Clamp((S ? FMath::Max3(S->Grudge, S->Distrust * 0.5f, S->Hate) : 0.0f) / 100.0f, 0.0f, 1.0f);   // 王本来就记他的仇、不信他、他恨王才准
+			return FMath::Clamp((S ? FMath::Max3(S->Grudge, S->Distrust * Threshold(TEXT("RescriptDistrustWeight")), S->Hate) : 0.0f) / 100.0f, 0.0f, 1.0f);   // 王本来就记他的仇、不信他、他恨王才准
 		}
 		if (Cause == TEXT("Marriage"))
 		{
 			const FCourtPerson* A = FindPerson(C, M.Author);
 			const FCourtPerson* B = FindPerson(C, M.Subject);
-			if ((A && A->Desire >= 60.0f) || (B && B->Desire >= 60.0f)) { return 0.0f; }   // 王自己爱着其中一个：不准
-			return 0.4f + 0.6f * T(ETendency::Warmth);
+			if ((A && A->Desire >= Threshold(TEXT("RescriptJealousLine"))) || (B && B->Desire >= Threshold(TEXT("RescriptJealousLine")))) { return 0.0f; }   // 王自己爱着其中一个：不准
+			return Threshold(TEXT("RescriptMarriageBase")) + Threshold(TEXT("RescriptMarriageWarmth")) * T(ETendency::Warmth);
 		}
 		if (Cause == TEXT("Petition") || Cause == TEXT("SacrificePlea")) { return T(ETendency::Compassion); }
 		if (Cause == TEXT("FactionPetition")) { return 1.0f - T(ETendency::Boldness); }
-		if (Cause == TEXT("RemissionRequest") || Cause == TEXT("ReliefRequest")) { return T(ETendency::Compassion) * (C.Gold >= Threshold(TEXT("EdictRichGold")) * 0.3f ? 1.0f : 0.3f); }
-		if (Cause == TEXT("BuildPlan")) { return 0.5f + 0.5f * T(ETendency::Rationality); }
-		if (Cause == TEXT("Retire")) { return 0.8f; }
+		if (Cause == TEXT("RemissionRequest") || Cause == TEXT("ReliefRequest")) { return T(ETendency::Compassion) * (C.Gold >= Threshold(TEXT("EdictRichGold")) * Threshold(TEXT("ReliefRichShare")) ? 1.0f : Threshold(TEXT("ReliefPoorWill"))); }
+		if (Cause == TEXT("BuildPlan")) { return Threshold(TEXT("RescriptPlanBase")) + Threshold(TEXT("RescriptPlanRationality")) * T(ETendency::Rationality); }
+		if (Cause == TEXT("Retire")) { return Threshold(TEXT("RescriptRetireWill")); }
 		if (Cause == TEXT("ForeignDeal"))   // 外交来书（只有犹格文明收，L8c5b）：照估价答
 		{
 			FDealOffer Offer;
 			return XWDiplomacy::FindDealOffer(World, M.Proposal.TargetCiv, C.Civ, Offer) && XWDiplomacy::EvaluateDeal(World, C.Civ, M.Proposal.TargetCiv, Offer.Gives, Offer.Wants, Offer.bDemand).bAccept ? 1.0f : 0.0f;
 		}
-		if (Cause == TEXT("ForeignPeace")) { return XWDiplomacy::GetWarWeariness(World, C.Civ) >= Threshold(TEXT("PeaceWarWeariness")) ? 1.0f : 0.3f; }
-		if (Cause == TEXT("ForeignAlliance")) { return XWAIDecisions::GetApproach(World, C.Civ, M.Proposal.TargetCiv) == EAIApproach::Friendly ? 1.0f : 0.3f; }   // 别国来请结盟（托管长跑，L8c7-2）：友好就准
-		return 0.7f;   // 探索的请示等：照他的
+		if (Cause == TEXT("ForeignPeace")) { return XWDiplomacy::GetWarWeariness(World, C.Civ) >= Threshold(TEXT("PeaceWarWeariness")) ? 1.0f : Threshold(TEXT("RescriptForeignNoWill")); }
+		if (Cause == TEXT("ForeignAlliance")) { return XWAIDecisions::GetApproach(World, C.Civ, M.Proposal.TargetCiv) == EAIApproach::Friendly ? 1.0f : Threshold(TEXT("RescriptForeignNoWill")); }   // 别国来请结盟（托管长跑，L8c7-2）：友好就准
+		return Threshold(TEXT("RescriptDefaultWill"));   // 探索的请示等：照他的
 	}
 
 	void GenerateRescript(const FXWWorld& World, FPersonHandle Actor, FName Option, TArray<FAICandidate>& Out)
@@ -554,7 +554,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		I.Add(TEXT("Distrust"), P.Distrust);
 		I.Add(TEXT("Grace"), P.Grace);
 		I.Add(TEXT("Hate"), P.Hate);
-		I.Add(TEXT("Bad"), FMath::Max3(P.Hate, P.Grudge, P.bDefied ? 80.0f : 0.0f));
+		I.Add(TEXT("Bad"), FMath::Max3(P.Hate, P.Grudge, P.bDefied ? Threshold(TEXT("DefiedBadness")) : 0.0f));
 		I.Add(TEXT("Defied"), P.bDefied ? 1.0f : 0.0f);
 		return I;
 	}
@@ -615,12 +615,12 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		for (const FCourtPerson& P : C.People)
 		{
 			const bool bPromised = World.Edicts.Promises.ContainsByPredicate([&](const FEdictPromise& X) { return X.Civ == C.Civ && X.Person == P.H && !X.Spared.IsSet(); });
-			if (!bPromised && P.Tier == 0 && P.Fond < 40.0f) { continue; }
+			if (!bPromised && P.Tier == 0 && P.Fond < Threshold(TEXT("RewardFondLine"))) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.Target = P.H;
-			Cmd.Slot = C.Gold >= Threshold(TEXT("EdictRichGold")) && P.Fond >= 70.0f ? 1 : 0;
+			Cmd.Slot = C.Gold >= Threshold(TEXT("EdictRichGold")) && P.Fond >= Threshold(TEXT("RewardLargeFondLine")) ? 1 : 0;
 			TMap<FName, float> I = PersonInputs(P);
-			I.Add(TEXT("Worthy"), FMath::Max3(P.Fond, P.Tier > 0 ? 50.0f : 0.0f, P.Tier > 0 && P.Grace < 30.0f ? 70.0f : 0.0f));   // 喜欢的、当官的、心里不向着王的官（拉拢）
+			I.Add(TEXT("Worthy"), FMath::Max3(P.Fond, P.Tier > 0 ? Threshold(TEXT("WorthyOfficialValue")) : 0.0f, P.Tier > 0 && P.Grace < Threshold(TEXT("WorthyColdGraceLine")) ? Threshold(TEXT("WorthyColdValue")) : 0.0f));   // 喜欢的、当官的、心里不向着王的官（拉拢）
 			I.Add(TEXT("Rich"), C.Gold);
 			Add(Out, FNetNode::Of(P.H), Cmd, 1.0f, MoveTemp(I), bPromised ? 2 : INDEX_NONE);   // 许诺过的先兑现
 		}
@@ -663,17 +663,17 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 	}
 
-	void FillFavor(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return !P.bFavorite && P.Fond >= 60.0f; }); }
-	void FillUnfavor(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.bFavorite && (P.Grudge >= 40.0f || P.Distrust >= 70.0f); }); }
-	void FillSummon(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.Fond >= 40.0f || P.Desire >= 40.0f; }); }
-	void FillDemote(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.Tier >= 2 && (P.Hate >= 40.0f || P.Grudge >= 50.0f || P.bDefied); }); }
-	void FillExecute(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.Grudge >= 80.0f || (P.bDefied && P.Grudge >= 50.0f); }); }
-	void FillImprison(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.bDefied || P.Grudge >= 60.0f; }); }
-	void FillDockPay(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [&World](const FCourtPerson& P) { return (P.bDefied || P.Hate >= 40.0f) && XWRevenue::GetSalary(World, P.H) > 0.0f; }); }
+	void FillFavor(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return !P.bFavorite && P.Fond >= Threshold(TEXT("FavorFondLine")); }); }
+	void FillUnfavor(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.bFavorite && (P.Grudge >= Threshold(TEXT("UnfavorGrudgeLine")) || P.Distrust >= Threshold(TEXT("UnfavorDistrustLine"))); }); }
+	void FillSummon(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.Fond >= Threshold(TEXT("SummonFondLine")) || P.Desire >= Threshold(TEXT("SummonDesireLine")); }); }
+	void FillDemote(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.Tier >= 2 && (P.Hate >= Threshold(TEXT("DemoteHateLine")) || P.Grudge >= Threshold(TEXT("DemoteGrudgeLine")) || P.bDefied); }); }
+	void FillExecute(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.Grudge >= Threshold(TEXT("ExecuteGrudgeLine")) || (P.bDefied && P.Grudge >= Threshold(TEXT("ExecuteDefiedGrudgeLine"))); }); }
+	void FillImprison(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [](const FCourtPerson& P) { return P.bDefied || P.Grudge >= Threshold(TEXT("ImprisonGrudgeLine")); }); }
+	void FillDockPay(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [&World](const FCourtPerson& P) { return (P.bDefied || P.Hate >= Threshold(TEXT("DockPayHateLine"))) && XWRevenue::GetSalary(World, P.H) > 0.0f; }); }
 	void FillRecover(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out) { FillByPerson(World, C, Def, Out, [&World](const FCourtPerson& P) { return XWRevenue::GetExposed(World, P.H) > 0.0f; }, 1); }
 	void FillSecretMemorial(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
-		FillByPerson(World, C, Def, Out, [&World, &C](const FCourtPerson& P) { return P.Grace >= 60.0f && !XWNetwork::HasLabel(World, FNetNode::Of(C.King), TEXT("Eyes"), FNetNode::Of(P.H)); });
+		FillByPerson(World, C, Def, Out, [&World, &C](const FCourtPerson& P) { return P.Grace >= Threshold(TEXT("SecretMemorialGraceLine")) && !XWNetwork::HasLabel(World, FNetNode::Of(C.King), TEXT("Eyes"), FNetNode::Of(P.H)); });
 	}
 
 	/** 成全与拆散：本国的恋人（Target 一个、People[0] 另一个） */
@@ -692,9 +692,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				const FCourtPerson* BC = FindPerson(C, B);
 				const float Jealous = FMath::Max(A.Desire, BC ? BC->Desire : 0.0f);   // 王自己爱着其中一个
 				const float Grudge = FMath::Max(A.Grudge, BC ? BC->Grudge : 0.0f);
-				const bool bWant = Id == TEXT("PermitMarriage") ? !XWRomance::CustomAllows(World, A.H, B) && Jealous < 40.0f && XWFamily::CanMarry(World, A.H, B, nullptr, /*bIgnoreCustom*/ true)
-					: Id == TEXT("ForbidMarriage") ? Grudge >= 60.0f || Jealous >= 60.0f
-					: Jealous >= 60.0f;   // 拆散
+				const bool bWant = Id == TEXT("PermitMarriage") ? !XWRomance::CustomAllows(World, A.H, B) && Jealous < Threshold(TEXT("PermitJealousLine")) && XWFamily::CanMarry(World, A.H, B, nullptr, /*bIgnoreCustom*/ true)
+					: Id == TEXT("ForbidMarriage") ? Grudge >= Threshold(TEXT("ForbidGrudgeLine")) || Jealous >= Threshold(TEXT("ForbidJealousLine"))
+					: Jealous >= Threshold(TEXT("SeparateJealousLine"));   // 拆散
 				if (!bWant) { continue; }
 				FXWCommand Cmd = EdictCommand(C, Def);
 				Cmd.Target = BC && BC->Desire > A.Desire ? A.H : B;   // 拆散：流放情敌那一个
@@ -742,7 +742,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{
 				const FPersonHandle B = T.Target.AsPerson();
 				const FPerson* BP = World.GetEntities().FindPerson(B);
-				if (!BP || BP->Civilization != C.Civ || B == C.King || T.Get(TEXT("Affection")) < 40.0f || XWKin::GetSpouse(World, B).IsSet() || !XWFamily::CanMarry(World, A.H, B)) { continue; }
+				if (!BP || BP->Civilization != C.Civ || B == C.King || T.Get(TEXT("Affection")) < Threshold(TEXT("ArrangeAffectionLine")) || XWKin::GetSpouse(World, B).IsSet() || !XWFamily::CanMarry(World, A.H, B)) { continue; }
 				FXWCommand Cmd = EdictCommand(C, Def);
 				Cmd.Target = A.H;
 				Cmd.Actor = A.H;
@@ -765,7 +765,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		if (!Loyal.IsSet()) { return; }
 		for (const FCourtPerson& P : C.People)
 		{
-			if (P.Tier < 2 || !(P.Hate >= 40.0f || P.Grudge >= 50.0f || P.bDefied) || XWOffices::CanReplace(World, P.H, Loyal) != EReplaceOfficerResult::Ok) { continue; }
+			if (P.Tier < 2 || !(P.Hate >= Threshold(TEXT("ReplaceHateLine")) || P.Grudge >= Threshold(TEXT("ReplaceGrudgeLine")) || P.bDefied) || XWOffices::CanReplace(World, P.H, Loyal) != EReplaceOfficerResult::Ok) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.People.Add(P.H);
 			Cmd.Target = Loyal;
@@ -799,7 +799,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	{
 		for (const FCourtPerson& P : C.People)
 		{
-			if (!P.bKin || P.Fond < 50.0f) { continue; }
+			if (!P.bKin || P.Fond < Threshold(TEXT("EnfeoffFondLine"))) { continue; }
 			for (FCityHandle City : C.Cities)
 			{
 				if (!XWOffices::CanEnfeoffTo(World, City, P.H)) { continue; }
@@ -821,7 +821,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		I.Add(TEXT("Legitimacy"), C.Legitimacy);
 		I.Add(TEXT("Rich"), C.Gold);
 		FXWCommand Cmd = EdictCommand(C, Def);
-		if (Def.Id == TEXT("PrivyGrant")) { Cmd.Amount = FMath::RoundToFloat(C.Gold * 0.1f); if (Cmd.Amount < 1.0f) { return; } }
+		if (Def.Id == TEXT("PrivyGrant")) { Cmd.Amount = FMath::RoundToFloat(C.Gold * Threshold(TEXT("PrivyGrantShare"))); if (Cmd.Amount < 1.0f) { return; } }
 		Add(Out, FNetNode::Of(C.Civ), Cmd, 1.0f, MoveTemp(I));
 	}
 
@@ -865,7 +865,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			else if (Id == TEXT("Inspect"))
 			{
 				const FCourtPerson* Gov = FindPerson(C, XWGovernor::GetGovernor(World, *City));
-				if (!Gov || (Gov->Distrust < 60.0f && Gov->Hate < 30.0f)) { continue; }
+				if (!Gov || (Gov->Distrust < Threshold(TEXT("InspectDistrustLine")) && Gov->Hate < Threshold(TEXT("InspectHateLine")))) { continue; }
 				Cmd.Actor = PickLeader(World, C, EAttribute::Intelligence, Gov->H, false, Def.Id);
 				if (!Cmd.Actor.IsSet()) { continue; }
 			}
@@ -882,7 +882,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	void FillTraining(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
-		const float Amount = FMath::RoundToFloat(FMath::Min(C.Divinity * 0.3f, 20.0f));
+		const float Amount = FMath::RoundToFloat(FMath::Min(C.Divinity * Threshold(TEXT("TrainingDivinityShare")), Threshold(TEXT("TrainingDivinityMax"))));
 		const FPersonHandle Leader = PickLeader(World, C, EAttribute::Strength, FPersonHandle(), false, Def.Id);
 		if (!Leader.IsSet()) { return; }
 		FXWCommand Cmd = EdictCommand(C, Def);
@@ -897,7 +897,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	{
 		for (const FCourtPerson& P : C.People)
 		{
-			if (P.Tier < 2 || P.Distrust < 70.0f) { continue; }
+			if (P.Tier < 2 || P.Distrust < Threshold(TEXT("WatchDistrustLine"))) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.Target = P.H;
 			Cmd.Actor = PickLeader(World, C, EAttribute::Agility, P.H, false, Def.Id);
@@ -922,7 +922,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (Id == TEXT("SowDiscord") || Id == TEXT("Proxy") || Id == TEXT("Bribe")) { if (bKing) { continue; } }
 			if (Id == TEXT("Assassinate") && !(bKing && XWRelations::IsAtWar(World.GetEntities(), C.Civ, T->Civilization))) { continue; }
 			if (Id == TEXT("Scandal")) { if (!XWRomance::HasSecretRomance(World, H)) { continue; } Cmd.bFlag = true; }
-			if (Id == TEXT("Bribe")) { Cmd.Amount = FMath::RoundToFloat(FMath::Max(Threshold(TEXT("EdictBribeGold")), 0.0f)); if (C.Gold < Cmd.Amount * 2.0f) { continue; } }
+			if (Id == TEXT("Bribe")) { Cmd.Amount = FMath::RoundToFloat(FMath::Max(Threshold(TEXT("EdictBribeGold")), 0.0f)); if (C.Gold < Cmd.Amount * Threshold(TEXT("BribeGoldMargin"))) { continue; } }
 			if (Id == TEXT("Hostage"))
 			{
 				const FPersonHandle Held = XWRomance::GetMostCherished(World, H);
@@ -1008,9 +1008,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	{
 		const FOracleSeat* S = XWOracles::FindCivSeat(World, C.Civ);
 		if (!S || !S->Main.IsSet() || S->Main.Deceit != 0) { return; }
-		if (S->Main.Deadline - World.GetCurrentTurn() > 2 || XWOracles::GetProgress(World, *S, S->Main) >= 0.5f) { return; }
+		if (S->Main.Deadline - World.GetCurrentTurn() > Threshold(TEXT("DeceiveTurnsLeft")) || XWOracles::GetProgress(World, *S, S->Main) >= Threshold(TEXT("DeceiveProgressLine"))) { return; }
 		FXWCommand Cmd = EdictCommand(C, Def);
-		Cmd.bFlag = Tend(World, C.King, ETendency::Honor) < 40.0f;   // 不守信的谎报完成，别的拖着
+		Cmd.bFlag = Tend(World, C.King, ETendency::Honor) < Threshold(TEXT("DeceiveHonorLine"));   // 不守信的谎报完成，别的拖着
 		Add(Out, FNetNode::Of(C.Civ), Cmd, 1.0f, TMap<FName, float>(), 1);
 	}
 
@@ -1072,7 +1072,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				if (State != EDiplomaticState::Peace || (A != EAIApproach::Friendly && !(Id == TEXT("MarketTrade") && A == EAIApproach::Neutral))) { continue; }
 				if (Id == TEXT("MarketTrade") && (XWNetwork::GetCount(World, N(C.Civ), N(K), TEXT("PactMarket")) > World.GetCurrentTurn() || XWPacts::IsEmbargoed(World, C.Civ, K) || XWDiplomacy::GetOpinion(World, K, C.Civ) < Pacts.MarketOpinionLine)) { continue; }   // 已经在通商、对方不肯
 				if (Id == TEXT("Loan") && (XWNetwork::GetCount(World, N(C.Civ), N(K), TEXT("LoanOwed")) > 0 || XWDiplomacy::GetOpinion(World, K, C.Civ) < Pacts.LoanOpinionLine)) { continue; }
-				if (Id == TEXT("Loan") || Id == TEXT("Aid")) { Cmd.Amount = FMath::RoundToFloat(C.Gold * (Id == TEXT("Loan") ? 0.2f : 0.1f)); if (Cmd.Amount < 10.0f) { continue; } }
+				if (Id == TEXT("Loan") || Id == TEXT("Aid")) { Cmd.Amount = FMath::RoundToFloat(C.Gold * (Id == TEXT("Loan") ? Threshold(TEXT("LoanGoldShare")) : Threshold(TEXT("AidGoldShare")))); if (Cmd.Amount < Threshold(TEXT("ForeignGoldMin"))) { continue; } }
 				if (Id == TEXT("Teach"))
 				{
 					const FCivilization* Theirs = World.GetEntities().FindCivilization(K);
@@ -1102,8 +1102,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{
 				if (State == EDiplomaticState::War || bAlly || (A != EAIApproach::Hostile && A != EAIApproach::Guarded) || RatioTo(World, C, K) < Threshold(TEXT("WarPowerRatio")) / Aggression(World, C.Civ)) { continue; }
 				Cmd.Ids.Add(TEXT("Gold"));
-				Cmd.Amount = FMath::RoundToFloat(XWHoldings::Get(World, FHolder::Treasury(K), EYieldType::Gold) * 0.3f);
-				if (Cmd.Amount < 10.0f) { continue; }
+				Cmd.Amount = FMath::RoundToFloat(XWHoldings::Get(World, FHolder::Treasury(K), EYieldType::Gold) * Threshold(TEXT("PressureGoldShare")));
+				if (Cmd.Amount < Threshold(TEXT("ForeignGoldMin"))) { continue; }
 			}
 			else if (Id == TEXT("PressureYield"))
 			{
@@ -1116,7 +1116,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				if (XWDiplomacy::GetOpinion(World, K, C.Civ) < Pacts.MarriageOpinionLine) { continue; }
 				for (const FCourtPerson& P : C.People)   // 先过敕令自己的检查：对方有没有可配的王族（L8c8-4：原来挑中了次次「对方没人可配」）
 				{
-					if (!P.bKin || XWKin::GetSpouse(World, P.H).IsSet() || P.Desire >= 40.0f) { continue; }
+					if (!P.bKin || XWKin::GetSpouse(World, P.H).IsSet() || P.Desire >= Threshold(TEXT("MarriageAllianceDesireLine"))) { continue; }
 					Cmd.Target = P.H;
 					if (XWPacts::Check(World, Id, Cmd, C.Civ).bOk) { break; }
 					Cmd.Target = FPersonHandle();
@@ -1142,7 +1142,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				if (!XWCommand::Check(World, Probe).bOk) { continue; }
 			}
 			const FCivilizationHandle Other = bRansom ? XWCaptives::GetCaptor(World, H) : (P ? P->Civilization : FCivilizationHandle());
-			if (bRansom && C.Gold < XWCaptives::GetRansom(World, H) * 2.0f) { continue; }
+			if (bRansom && C.Gold < XWCaptives::GetRansom(World, H) * Threshold(TEXT("RansomGoldMargin"))) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.Target = H;
 			TMap<FName, float> I = Other.IsSet() ? CivInputs(World, C, Other) : TMap<FName, float>();
@@ -1199,7 +1199,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (!bRoute || !Theirs) { continue; }
 			auto Spare = [](const FCivilization& Has, const FCivilization& Lacks, TArray<FName>& OutIds)
 			{
-				for (const TPair<FName, float>& S : Has.ResourceStockpile) { if (S.Value >= 2.0f && Lacks.GetStockpile(S.Key) < 1.0f) { OutIds.Add(S.Key); } }
+				for (const TPair<FName, float>& S : Has.ResourceStockpile) { if (S.Value >= Threshold(TEXT("TradeSurplusLine")) && Lacks.GetStockpile(S.Key) < 1.0f) { OutIds.Add(S.Key); } }
 				OutIds.Sort(FNameLexicalLess());
 			};
 			TArray<FName> GiveIds, WantIds;
@@ -1509,7 +1509,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(Civ, Cities);
 		const float Drive = (Tend(World, King, ETendency::Ambition) + Tend(World, King, ETendency::Boldness)) / 200.0f;
-		return -Threshold(TEXT("RegimeNoNewCityPenalty")) * Drive * (Cities.Num() < 4 ? 1.0f : 0.5f);
+		return -Threshold(TEXT("RegimeNoNewCityPenalty")) * Drive * (Cities.Num() < Threshold(TEXT("RegimeFewCities")) ? 1.0f : Threshold(TEXT("RegimeManyCitiesFactor")));
 	}
 
 	struct FRegimeHook { FRegimeHook() { XWRegime::SetAIScoreAdjust(&AdjustRegime); } } GRegimeHook;

@@ -249,7 +249,7 @@ namespace
 	void ErrandCheckDone(FXWWorld& World, FErrand& E)
 	{
 		if (E.Status != EErrandStatus::Active) { return; }
-		const int32 NewStage = FMath::Clamp(FMath::FloorToInt(E.Progress / 25.0f), 0, 3);
+		const int32 NewStage = FMath::Clamp(FMath::FloorToInt(E.Progress / XWParams::Get<FErrandParams>().StageProgress), 0, 3);
 		if (NewStage > E.Stage && E.Progress < 100.0f)
 		{
 			E.Stage = NewStage;

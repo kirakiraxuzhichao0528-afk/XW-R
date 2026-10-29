@@ -341,12 +341,12 @@ namespace
 		PersonH(TEXT("FaithLevel"), EStoryValueType::Number, TEXT("faith in his main god 0 ~ 100 (0 = believes in none)"), [Rel](const FXWWorld& W, FPersonHandle H, const FPerson* P, const FString&, FValue& V) { V.Number = Rel(W, H, TEXT("Faith"), FNetNode::Of(P->MainGod)); return true; });
 		PersonH(TEXT("CareCount"), EStoryValueType::Number, TEXT("how many living people he cares about (care >= 40)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V)
 		{
-			V.Number = CountTies(W, H, [&W, H](FPersonHandle T) { return XWBonds::GetCare(W, H, T) >= 40.0f; });
+			V.Number = CountTies(W, H, [&W, H](FPersonHandle T) { return XWBonds::GetCare(W, H, T) >= XWParams::Get<FStoryParams>().CountCareLine; });
 			return true;
 		});
 		PersonH(TEXT("GrudgeCount"), EStoryValueType::Number, TEXT("how many living people he holds a grudge against (grudge >= 40)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V)
 		{
-			V.Number = CountTies(W, H, [&W, H](FPersonHandle T) { return XWBonds::GetGrudge(W, H, T) >= 40.0f; });
+			V.Number = CountTies(W, H, [&W, H](FPersonHandle T) { return XWBonds::GetGrudge(W, H, T) >= XWParams::Get<FStoryParams>().CountGrudgeLine; });
 			return true;
 		});
 		PersonH(TEXT("Orientation"), EStoryValueType::Text, TEXT("sexual orientation Id (L6)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Text = GetOrientationId(XWBonds::GetOrientation(W, H)); return true; });

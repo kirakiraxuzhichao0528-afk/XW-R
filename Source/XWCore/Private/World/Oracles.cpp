@@ -579,7 +579,7 @@ namespace
 			const FPersonHandle Head = HeadOfSeat(World, Seat);
 			if (!World.GetEntities().FindPerson(Head)) { return false; }
 			G.Target = FNetNode::Of(Head);
-			G.Base = CountTowardAtLeast(World, Head, Def.Kind == EOracleKind::Worship ? RespectKind : FearKind, Def.Kind == EOracleKind::Worship ? 60.0f : 40.0f);
+			G.Base = CountTowardAtLeast(World, Head, Def.Kind == EOracleKind::Worship ? RespectKind : FearKind, Def.Kind == EOracleKind::Worship ? XWParams::Get<FOracleParams>().WorshipLine : XWParams::Get<FOracleParams>().DreadLine);
 			G.Goal = G.Base + FMath::Max(1, FMath::RoundToInt(2 * Tier * S));
 			return true;
 		}
@@ -710,8 +710,8 @@ namespace
 			const FCivilizationKnowledge* Know = World.GetKnowledge(CivH);
 			return Know && Know->IsExplored(G.TargetTile) ? 1.0f : 0.0f;
 		}
-		case EOracleKind::Worship: return CountTowardAtLeast(World, G.Target.AsPerson(), RespectKind, 60.0f);
-		case EOracleKind::Dread: return CountTowardAtLeast(World, G.Target.AsPerson(), FearKind, 40.0f);
+		case EOracleKind::Worship: return CountTowardAtLeast(World, G.Target.AsPerson(), RespectKind, XWParams::Get<FOracleParams>().WorshipLine);
+		case EOracleKind::Dread: return CountTowardAtLeast(World, G.Target.AsPerson(), FearKind, XWParams::Get<FOracleParams>().DreadLine);
 		case EOracleKind::Transgression: return G.Seen.Num();
 		case EOracleKind::Support: { const FGod* Gd = World.GetGods().Find(G.Target.AsGod()); return Gd ? Gd->Reason : 0.0f; }
 		case EOracleKind::Reconcile:   // 两边对对方的仇恨、怨恨都降到 ReconcileLine 以下
@@ -724,7 +724,7 @@ namespace
 		}
 		case EOracleKind::Obsession:   // 执念（L7b）：他暗恋着谁、嫉妒到线，或对谁的情欲到 60（L6-8）
 		{
-			constexpr float ObsessionLust = 60.0f;
+			const float ObsessionLust = XWParams::Get<FOracleParams>().ObsessionLustLine;
 			const FPersonHandle T = G.Target.AsPerson();
 			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(T));
 			if (!Book) { return 0.0f; }
@@ -1485,7 +1485,7 @@ namespace
 			case EOracleKind::Strike: if (IsSeatPerson(World, S, Slayer) && DeadGod.IsSet() && FNetNode::Of(DeadGod) == G.Target) { ++G.Count; } break;
 			case EOracleKind::Pain: if (G.Target.AsPerson() == Dead || XWKin::IsCloseKin(World, Dead, G.Target.AsPerson())) { ++G.Count; } break;   // 他死了，或他的近亲死了
 			case EOracleKind::Guard: if (G.People.Contains(Dead)) { G.bBroken = true; } break;
-			case EOracleKind::Despair: if (Dead != G.Target.AsPerson() && World.GetEntities().FindPerson(G.Target.AsPerson()) && XWNetwork::Cares(World, G.Target.AsPerson(), Dead, 40.0f)) { ++G.Count; } break;   // 他在乎的人死了
+			case EOracleKind::Despair: if (Dead != G.Target.AsPerson() && World.GetEntities().FindPerson(G.Target.AsPerson()) && XWNetwork::Cares(World, G.Target.AsPerson(), Dead, XWParams::Get<FOracleParams>().CareLine)) { ++G.Count; } break;   // 他在乎的人死了
 			default: break;
 			}
 		});
@@ -2020,7 +2020,7 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 				if (In.IsSet() && World.GetCities().GetCityOf(H) == In) { XWNetwork::Add(World, FNetNode::Of(H), FearKind, FNetNode::Of(King), P.OfferCityFear, TEXT("Sacrifice")); }
 				if (Q->MainGod == God) { XWNetwork::Add(World, FNetNode::Of(H), RespectKind, FNetNode::Of(King), P.OfferBelieverRespect, TEXT("Sacrifice")); }
 				else if (Q->MainGod.IsSet()) { XWNetwork::Add(World, FNetNode::Of(H), ResentmentKind, FNetNode::Of(King), P.OfferOtherResentment, TEXT("Sacrifice")); }
-				if (bWilling && XWNetwork::Cares(World, H, C.Target, 40.0f)) { XWNetwork::Add(World, FNetNode::Of(H), ResentmentKind, FNetNode::Of(King), P.OfferWillingResentment, TEXT("Sacrifice")); }
+				if (bWilling && XWNetwork::Cares(World, H, C.Target, XWParams::Get<FOracleParams>().CareLine)) { XWNetwork::Add(World, FNetNode::Of(H), ResentmentKind, FNetNode::Of(King), P.OfferWillingResentment, TEXT("Sacrifice")); }
 			}
 		}
 		// 理性全额进那位神（犹格：回池），神性消散；再按死因走死亡

@@ -282,6 +282,10 @@ struct FEdictParams
 	float MediateFeud = 40.0f;
 	float MediateRelief = 15.0f;
 	float MediateGratitude = 3.0f;
+	/** 派队的敕令：同伴对领队的怨恨或仇恨到这么多就不肯同队（规则兜底挑同伴读同一条）（第一版落地 L9c-E1 从代码挪来） */
+	float TeamRefuseLine = 40.0f;
+	/** 谋划「交好」：目标国对本国的关系值到这么多算成（第一版落地 L9c-E1 从代码挪来） */
+	float BefriendOpinionLine = 60.0f;
 };
 
 namespace XWEdicts

@@ -1,0 +1,503 @@
+﻿Ref,Value,Category,Note,Code
+XWData.cpp:251,100.0,content,内容加载 / 表解析 / 生成分布,Out = FCString::Atof(*Cell) / (bPercent ? 100.0f : 1.0f);
+XWData.cpp:351,9,content,内容加载 / 表解析 / 生成分布,for (int32 Digits = 0; Digits <= 9; ++Digits)
+XWDiag.cpp:49,1000.0,algorithm,归一化、取整、容差,"const double Per = 1000.0 / FMath::Max(1, Turns);"
+XWText.cpp:32,128,rule,待人工看,if (!(FChar::IsAlnum(C) && C < 128) && C != TEXT('.') && C != TEXT('_')) { return false; }
+AppearanceRoll.cpp:237,16,rule,待人工看,"TArray<FColor, TInlineAllocator<16>> Dark;"
+AuthoredCharacter.cpp:41,50.0,rule,待人工看,Person.BoundReason = 50.0f;
+DistrictTypes.cpp:119,2026,rule,待人工看,* ⚠️⚠️ **2026-09-08 重建**：⭐ 这个函数被我一次 awk 批量替换误删了
+DistrictTypes.cpp:185,2.0,rule,待人工看,"case EDistrictType::CityCenter:           Result.Set(EYieldType::Gold, 2.0f); break;"
+GodContent.cpp:196,6300.0,content,内容加载 / 表解析 / 生成分布,return 6300.0f;
+NameContent.cpp:20,533,content,内容加载 / 表解析 / 生成分布,* ⭐ 共 **533** 个，来自 23 组神话（2026-09-20 由约 144 个扩充而来）。
+PersonFactory.cpp:48,0.34,content,内容加载 / 表解析 / 生成分布,if (Stream.FRand() < 0.34f)
+PersonTemplate.cpp:313,100.0,algorithm,归一化、取整、容差,const float HeightM = Person.Height / 100.0f;
+Personality.cpp:51,4,content,内容加载 / 表解析 / 生成分布,"for (int32 I = 0; bOk && I < 4; ++I) { bOk = ParseFunction(Parts[I], Def.Stack[I]); }"
+Personality.cpp:52,4,content,内容加载 / 表解析 / 生成分布,for (int32 I = 0; bOk && I < 4; ++I) { for (int32 J = I + 1; J < 4; ++J) { bOk &= Def.Stack[I] != Def.Stack[J]; } }
+Personality.cpp:52,4,content,内容加载 / 表解析 / 生成分布,for (int32 I = 0; bOk && I < 4; ++I) { for (int32 J = I + 1; J < 4; ++J) { bOk &= Def.Stack[I] != Def.Stack[J]; } }
+Personality.cpp:190,4,content,内容加载 / 表解析 / 生成分布,if (Index < 0 || Index >= 4) { return 0.0f; }
+Personality.cpp:230,0.5,content,内容加载 / 表解析 / 生成分布,float Score = 0.5f;
+Personality.cpp:233,100.0,content,内容加载 / 表解析 / 生成分布,case EPersonalityTrait::Grudge: Score = P.GetFunction(ECognitiveFunction::Fi) / 100.0f; break;
+Personality.cpp:234,100.0,content,内容加载 / 表解析 / 生成分布,case EPersonalityTrait::Warmth: Score = P.GetFunction(ECognitiveFunction::Fe) / 100.0f; break;
+Personality.cpp:235,100.0,content,内容加载 / 表解析 / 生成分布,case EPersonalityTrait::Deference: Score = P.GetFunction(ECognitiveFunction::Si) / 100.0f; break;
+Personality.cpp:236,100.0,content,内容加载 / 表解析 / 生成分布,case EPersonalityTrait::Greed: Score = (P.GetFunction(ECognitiveFunction::Se) + 100.0f - P.GetFunction(ECognitiveFunction::Fe)) / 200.0f; break;
+Personality.cpp:236,200.0,content,内容加载 / 表解析 / 生成分布,case EPersonalityTrait::Greed: Score = (P.GetFunction(ECognitiveFunction::Se) + 100.0f - P.GetFunction(ECognitiveFunction::Fe)) / 200.0f; break;
+Personality.cpp:239,4.0,content,内容加载 / 表解析 / 生成分布,const float Outward = (P.GetFunction(ECognitiveFunction::Ne) + P.GetFunction(ECognitiveFunction::Se) + P.GetFunction(ECognitiveFunction::Te) + P.GetFu
+Personality.cpp:240,4.0,content,内容加载 / 表解析 / 生成分布,const float Inward = (P.GetFunction(ECognitiveFunction::Ni) + P.GetFunction(ECognitiveFunction::Si) + P.GetFunction(ECognitiveFunction::Ti) + P.GetFun
+Personality.cpp:241,100.0,content,内容加载 / 表解析 / 生成分布,Score = (Outward - Inward + 100.0f) / 200.0f;
+Personality.cpp:241,200.0,content,内容加载 / 表解析 / 生成分布,Score = (Outward - Inward + 100.0f) / 200.0f;
+Personality.cpp:255,4,content,内容加载 / 表解析 / 生成分布,for (int32 I = 0; I < 4; ++I)
+Personality.cpp:275,4,content,内容加载 / 表解析 / 生成分布,for (int32 I = 0; I < 4; ++I) { Out[(int32)Type.Stack[I]] = Base[I]; }
+Personality.cpp:283,4,content,内容加载 / 表解析 / 生成分布,for (int32 I = 0; I < 4; ++I)
+Personality.cpp:301,2.0,content,内容加载 / 表解析 / 生成分布,float BestScore = -2.0f;
+Personality.cpp:333,4.0,content,内容加载 / 表解析 / 生成分布,case EPersonalityQuestionKind::Grip: GripSum[(int32)Q.Function] += 4.0f - V; ++GripCount[(int32)Q.Function]; break;
+Personality.cpp:334,2.0,content,内容加载 / 表解析 / 生成分布,case EPersonalityQuestionKind::Attitude: Lean += Q.bExtravert ? (V - 2.0f) : (2.0f - V); break;
+Personality.cpp:334,2.0,content,内容加载 / 表解析 / 生成分布,case EPersonalityQuestionKind::Attitude: Lean += Q.bExtravert ? (V - 2.0f) : (2.0f - V); break;
+Personality.cpp:341,2.0,content,内容加载 / 表解析 / 生成分布,const float Normal = NormalCount[F] > 0 ? NormalSum[F] / NormalCount[F] : 2.0f;
+Personality.cpp:342,0.7,content,内容加载 / 表解析 / 生成分布,const float Value = GripCount[F] > 0 ? Normal * 0.7f + (GripSum[F] / GripCount[F]) * 0.3f : Normal;
+Personality.cpp:342,0.3,content,内容加载 / 表解析 / 生成分布,const float Value = GripCount[F] > 0 ? Normal * 0.7f + (GripSum[F] / GripCount[F]) * 0.3f : Normal;
+Personality.cpp:343,4.0,content,内容加载 / 表解析 / 生成分布,"Out.Functions[F] = FMath::Clamp(Value / 4.0f * 100.0f, 0.0f, 100.0f);"
+Personality.cpp:343,100.0,content,内容加载 / 表解析 / 生成分布,"Out.Functions[F] = FMath::Clamp(Value / 4.0f * 100.0f, 0.0f, 100.0f);"
+Personality.cpp:343,100.0,content,内容加载 / 表解析 / 生成分布,"Out.Functions[F] = FMath::Clamp(Value / 4.0f * 100.0f, 0.0f, 100.0f);"
+Personality.cpp:372,100.0,content,内容加载 / 表解析 / 生成分布,"V = FMath::Clamp(V + Stream.FRandRange(-Noise, Noise), 0.0f, 100.0f);"
+RollDistribution.cpp:41,2.0,content,内容加载 / 表解析 / 生成分布,return FMath::Sqrt(-2.0f * FMath::Loge(U1)) * FMath::Cos(2.0f * PI * U2);
+RollDistribution.cpp:41,2.0,content,内容加载 / 表解析 / 生成分布,return FMath::Sqrt(-2.0f * FMath::Loge(U1)) * FMath::Cos(2.0f * PI * U2);
+RollDistribution.cpp:240,2.0,content,内容加载 / 表解析 / 生成分布,const float Z = FMath::Abs(X) / FMath::Sqrt(2.0f);
+RollDistribution.cpp:242,0.3275911,content,内容加载 / 表解析 / 生成分布,const float T = 1.0f / (1.0f + 0.3275911f * Z);
+RollDistribution.cpp:243,0.254829592,content,内容加载 / 表解析 / 生成分布,const float Poly = T * (0.254829592f
+RollDistribution.cpp:244,0.284496736,content,内容加载 / 表解析 / 生成分布,+ T * (-0.284496736f
+RollDistribution.cpp:245,1.421413741,content,内容加载 / 表解析 / 生成分布,+ T * (1.421413741f
+RollDistribution.cpp:246,1.453152027,content,内容加载 / 表解析 / 生成分布,+ T * (-1.453152027f
+RollDistribution.cpp:247,1.061405429,content,内容加载 / 表解析 / 生成分布,+ T * 1.061405429f))));
+RollDistribution.cpp:250,0.5,content,内容加载 / 表解析 / 生成分布,return 0.5f * (1.0f + Sign * Erf);
+HexVertexTopology.cpp:66,2,content,内容加载 / 表解析 / 生成分布,VertexCount = Grid.GetTileCount() * 2;
+ProgressContent.cpp:23,2,content,内容加载 / 表解析 / 生成分布,* 内容照 `DevDocs/2-Systems/GROWTH/星位图-附表-远古古典.md`：第一颗星 1 · 远古 30 · 古典 27，
+StarDraw.cpp:140,100.0,algorithm,归一化、取整、容差,"return XWProgress::GetEffectiveCost(Node, Civ->Progress, P) * FMath::Clamp(1.0f - Spread / 100.0f, 0.0f, 1.0f);"
+StoryEngine.cpp:272,64,rule,待人工看,for (int32 Guard = 0; Guard < 64 && Story.Pages.IsValidIndex(Page); ++Guard)
+StoryEngine.cpp:342,2,rule,待人工看,if (Routes.Num() >= 2)
+StoryEngine.cpp:708,64,rule,待人工看,for (int32 Guard = 0; Guard < 64 && Story.Pages.IsValidIndex(Page); ++Guard)
+StoryEngine.cpp:714,64,rule,待人工看,if (!Story.Pages.IsValidIndex(Page) || Visible.Num() == 0 || Step.Path.Num() >= 64)
+StoryEngine.cpp:779,64,rule,待人工看,for (int32 Guard = 0; Guard < 64 && Story->Pages.IsValidIndex(Page) && Texts.Num() < Record.Choices.Num(); ++Guard)
+StoryEngine.cpp:868,2.0,rule,待人工看,"return Amplitude * FMath::Sin(2.0f * PI * World.GetCurrentTurn() / (float)FMath::Max(1, P.Period));"
+StoryEngine.cpp:968,2,rule,待人工看,if (XWChronicle::GetImportance(E) >= 2 || E.Civ == Civ) { Lines.Add(I); }
+StoryTable.cpp:300,4,rule,待人工看,for (int32 I = 0; I < 4; ++I)
+StoryTable.cpp:855,2,rule,待人工看,"if (A.Num() < 1 || A.Num() > 2 || (A[0] != TEXT(""Roll"") && !XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier))) { Bad(TEXT(""write <role>.GiveA"
+StoryTable.cpp:1020,2,rule,待人工看,"if (Out.Tension < -2 || Out.Tension > 2) { Ctx.Error(TEXT(""Tension must be -2 ~ 2"")); }"
+StoryTable.cpp:1020,2,rule,待人工看,"if (Out.Tension < -2 || Out.Tension > 2) { Ctx.Error(TEXT(""Tension must be -2 ~ 2"")); }"
+StoryTable.cpp:1298,2,rule,待人工看,"const FString Indent = FString::ChrN(Depth * 2, TEXT(' '));"
+StoryTable.cpp:1757,5,rule,待人工看,"if (++Count <= 5) { Names.Add(NameOf(World, H)); }"
+TurnManager.cpp:213,2,rule,待人工看,const int32 MaxPhases = TurnCount * (int32)ETurnPhase::Num * 2 + 16;
+AICourt.cpp:102,50.0,default,缺省值,"float Gold = 0.0f, Divinity = 0.0f, Legitimacy = 50.0f, Unrest = 0.0f;"
+AICourt.cpp:197,50.0,algorithm,归一化、取整、容差,"X.Distrust = FMath::Clamp(50.0f - XWBonds::GetEffective(World, Out.King, TEXT(""Trust""), H), 0.0f, 50.0f) * 2.0f;"
+AICourt.cpp:197,50.0,algorithm,归一化、取整、容差,"X.Distrust = FMath::Clamp(50.0f - XWBonds::GetEffective(World, Out.King, TEXT(""Trust""), H), 0.0f, 50.0f) * 2.0f;"
+AICourt.cpp:197,2.0,algorithm,归一化、取整、容差,"X.Distrust = FMath::Clamp(50.0f - XWBonds::GetEffective(World, Out.King, TEXT(""Trust""), H), 0.0f, 50.0f) * 2.0f;"
+AICourt.cpp:222,2,rule,待人工看,if (O && O->Tier <= 2) { Out.Foreign.Add(H); }
+AICourt.cpp:287,50.0,algorithm,归一化、取整、容差,"auto D = [&](ETendency K) { return Tend(World, King, K) - 50.0f; };"
+AICourt.cpp:288,250.0,rule,待人工看,"V += Threshold(TEXT(""AggressionTendencyScale"")) * (D(ETendency::Boldness) + D(ETendency::Vengeance) + D(ETendency::Ambition) - D(ETendency::Rationalit"
+AICourt.cpp:317,100.0,algorithm,归一化、取整、容差,"Cand.Inputs.Add(TEXT(""Enmity""), FMath::Clamp(Enmity, 0.0f, 100.0f));"
+AICourt.cpp:321,2.0,algorithm,归一化、取整、容差,"if (Approach == EAIApproach::Guarded) { Cand.Weight *= FMath::Max(0.0f, 2.0f - Agg); }"
+AICourt.cpp:366,100.0,algorithm,归一化、取整、容差,"case EBargainTerm::Spare:     Cost += XWBonds::GetGrudge(World, Actor, T.Spared) / 100.0f; break;"
+AICourt.cpp:400,100.0,algorithm,归一化、取整、容差,"auto T = [&](ETendency K) { return Tend(World, C.King, K) / 100.0f; };"
+AICourt.cpp:404,100.0,algorithm,归一化、取整、容差,"return FMath::Clamp((S ? FMath::Max3(S->Grudge, S->Distrust * Threshold(TEXT(""RescriptDistrustWeight"")), S->Hate) : 0.0f) / 100.0f, 0.0f, 1.0f);"
+AICourt.cpp:444,50.0,default,缺省值,"Cand.Inputs.Add(TEXT(""Distrust""), A ? A->Distrust : 50.0f);"
+AICourt.cpp:574,100.0,rule,待人工看,const float Score = Who->GetEffectiveAttribute(Attr) + Will + (V.Answer == EObedience::Obey ? 100.0f : 0.0f);
+AICourt.cpp:768,2,rule,待人工看,"if (P.Tier < 2 || !(P.Hate >= Threshold(TEXT(""ReplaceHateLine"")) || P.Grudge >= Threshold(TEXT(""ReplaceGrudgeLine"")) || P.bDefied) || XWOffices::CanRe"
+AICourt.cpp:840,0.05,algorithm,归一化、取整、容差,"Cand.Weight = FMath::Max(0.05f, P.AIWeight * PolicyFlavor(World, C.King, P.Id));"
+AICourt.cpp:874,50.0,algorithm,归一化、取整、容差,"I.Add(TEXT(""Poor""), FMath::Clamp(-CityGold / 50.0f, 0.0f, 1.0f));"
+AICourt.cpp:900,2,rule,待人工看,"if (P.Tier < 2 || P.Distrust < Threshold(TEXT(""WatchDistrustLine""))) { continue; }"
+AICourt.cpp:988,3,rule,待人工看,if (Out.Num() >= 3) { return; }
+AICourt.cpp:1097,0.01,rule,待人工看,"if (State == EDiplomaticState::War || XWPacts::GetSuzerain(World, C.Civ).IsSet() || XWPacts::GetSuzerain(World, K).IsSet() || RatioTo(World, C, K) < 1"
+AICourt.cpp:1391,3,rule,待人工看,const int32 MaxTries = MaxEdicts * 3;
+AICourt.cpp:1398,2,rule,待人工看,"return Cand.Option == NothingOption || (!Tried.Contains(KeyOf(Cand)) && Affordable(World, C.King, Cand, C.bAsPlayer && Cand.Rank >= 2));"
+AICourt.cpp:1403,2,rule,待人工看,if (C.bAsPlayer && Picked.Rank >= 2) { World.Authority.bAllowOverdraft = true; }
+AICourt.cpp:1454,50.0,algorithm,归一化、取整、容差,"if (List) { for (const TPair<ETendency, float>& P : *List) { V += P.Value * (Tend(World, King, P.Key) - 50.0f) / 50.0f; } }"
+AICourt.cpp:1454,50.0,algorithm,归一化、取整、容差,"if (List) { for (const TPair<ETendency, float>& P : *List) { V += P.Value * (Tend(World, King, P.Key) - 50.0f) / 50.0f; } }"
+AICourt.cpp:1467,100.0,algorithm,归一化、取整、容差,"const float Ambition = Tend(World, Actor, ETendency::Ambition) / 100.0f;"
+AICourt.cpp:1476,3.0,algorithm,归一化、取整、容差,"Cand.Inputs.Add(TEXT(""TierFit""), 1.0f - FMath::Abs((T.Tier - 1) / 3.0f - Ambition));"
+AICourt.cpp:1504,0.5,rule,待人工看,/** 不能新建城的政体（禅让制）：王有野心、胆量、城又少就扣分 = RegimeNoNewCityPenalty ×（野心 + 胆量）÷ 200 ×（城不到 4 座 1，否则 0.5） */
+AICourt.cpp:1511,200.0,algorithm,归一化、取整、容差,"const float Drive = (Tend(World, King, ETendency::Ambition) + Tend(World, King, ETendency::Boldness)) / 200.0f;"
+AIDecisions.cpp:158,8,rule,待人工看,"if (const FCity* City = World.GetCities().Find(C.Handle); City && World.GetGrid().GetDistance(N.Tile, City->CenterTile) <= 8) { ++Nests; break; }"
+AIDecisions.cpp:169,100.0,rule,待人工看,"if (Id == TEXT(""KingFaith"")) { return Civ.PrimaryGod.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Obs.Issuer), TEXT(""Faith""), FNetNode::Of(Civ.Primary"
+AIDecisions.cpp:177,100.0,rule,待人工看,"return Civ.PrimaryGod.IsSet() && Index != INDEX_NONE ? XWNetwork::Get(World, FNetNode::Of(Civ.PrimaryGod), TEXT(""Desire""), FNetNode::OfInterest(Index)"
+AIDecisions.cpp:194,100.0,algorithm,归一化、取整、容差,"for (const TPair<ETendency, float>& T : F->Tendencies) { const float V = XWAIUtility::GetTendency(World, King, T.Key) / 100.0f; Score += T.Value * V; "
+AIDecisions.cpp:208,0.01,algorithm,归一化、取整、容差,"C.Weight = FMath::Max(0.01f, Score);"
+AIDecisions.cpp:392,100.0,rule,待人工看,"const float V = FMath::Max(T.Get(TEXT(""Hatred"")), T.HasLabel(TEXT(""Nemesis"")) || T.HasLabel(TEXT(""BloodFeud"")) ? 100.0f : 0.0f);"
+AIDecisions.cpp:408,3.0,algorithm,归一化、取整、容差,"C.Inputs.Add(TEXT(""RankLow""), 1.0f - FMath::Clamp((float)P->Rank / 3.0f, 0.0f, 1.0f));"
+AIDecisions.cpp:425,6.0,algorithm,归一化、取整、容差,"C.Inputs.Add(TEXT(""FamilySize""), FMath::Clamp(Kin / 6.0f, 0.0f, 1.0f));"
+AIRules.cpp:114,1.3,content,内容加载 / 表解析 / 生成分布,/** 「产出权重 食物 ×1.3」→ 一项调整；不对返回 false 并写原因 */
+AIRules.cpp:119,1.3,content,内容加载 / 表解析 / 生成分布,"if (Parts.Num() != 3) { OutWhy = TEXT(""write it as \""Kind Key ×1.3\"" or \""Threshold Key +1\"", three parts separated by spaces""); return false; }"
+AIUtility.cpp:91,100.0,default,缺省值,float Max = 100.0f;
+AIUtility.cpp:264,10.0,rule,待人工看,case EAICurve::Logistic: { const float K = D.Param > 0.0f ? D.Param : 10.0f; return 1.0f / (1.0f + FMath::Exp(-K * (X - 0.5f))); }
+AIUtility.cpp:264,0.5,rule,待人工看,case EAICurve::Logistic: { const float K = D.Param > 0.0f ? D.Param : 10.0f; return 1.0f / (1.0f + FMath::Exp(-K * (X - 0.5f))); }
+AIUtility.cpp:274,50.0,rule,待人工看,return 50.0f;
+AIUtility.cpp:280,50.0,rule,待人工看,return 50.0f;
+AIUtility.cpp:382,50.0,rule,待人工看,if (!P || Tendency == ETendency::Num) { return 50.0f; }
+AIUtility.cpp:385,50.0,default,缺省值,float V = 50.0f;
+AIUtility.cpp:389,100.0,rule,待人工看,"if (F == (int32)Inferior) { Score = FMath::Min(100.0f, Score + Threshold(TEXT(""GripBoost""))); }"
+AIUtility.cpp:390,50.0,algorithm,归一化、取整、容差,V += Row.Weights[F] * (Score - 50.0f);
+AIUtility.cpp:395,100.0,algorithm,归一化、取整、容差,"return FMath::Clamp(V, 0.0f, 100.0f);"
+AIUtility.cpp:400,100.0,algorithm,归一化、取整、容差,"return 1.0f + (GetTendency(World, Person, Tendency) / 100.0f - 0.5f) * 2.0f * Threshold(TEXT(""TendencyFactorSpan""));"
+AIUtility.cpp:400,0.5,algorithm,归一化、取整、容差,"return 1.0f + (GetTendency(World, Person, Tendency) / 100.0f - 0.5f) * 2.0f * Threshold(TEXT(""TendencyFactorSpan""));"
+AIUtility.cpp:400,2.0,algorithm,归一化、取整、容差,"return 1.0f + (GetTendency(World, Person, Tendency) / 100.0f - 0.5f) * 2.0f * Threshold(TEXT(""TendencyFactorSpan""));"
+AIUtility.cpp:496,3,rule,待人工看,if (R.Top.Num() >= 3) { break; }
+Aging.cpp:17,1000000.0,algorithm,归一化、取整、容差,return (H % 1000000u) / 1000000.0f;
+AppeasementRoll.cpp:87,1.45,content,内容加载 / 表解析 / 生成分布,*   一刀切（我最初的写法）量出来只有 1.45 倍：
+AppeasementRoll.cpp:92,0.2,content,内容加载 / 表解析 / 生成分布,*      普通 ×1，优秀 ×boost^0.2，…，神话 ×boost。
+Assassination.cpp:60,2,rule,待人工看,if ((Office && Office->Tier <= 2) || bBond) { Out.Add(H); }
+Authority.cpp:175,100.0,algorithm,归一化、取整、容差,"P->Strain = FMath::Clamp(P->Strain + Points * Pa.StrainPerOverdraft, 0.0f, 100.0f);"
+Authority.cpp:184,1000000.0,algorithm,归一化、取整、容差,return (H % 1000000u) / 1000000.0f;
+Authority.cpp:407,2,rule,待人工看,if (Tier >= 2) { P->LifespanLost += Pa.SickLifePerTurn; }
+Authority.cpp:408,3,rule,待人工看,"if (Tier >= 3 && HashUnit(Hero, World.GetCurrentTurn()) < Pa.OverworkDeathChance)"
+Authority.cpp:443,100.0,algorithm,归一化、取整、容差,"R.Grace = FMath::Clamp(FMath::Max(Pa.GraceRespect * Feel(TEXT(""Respect"")) + Pa.GraceAffection * Feel(TEXT(""Affection"")) + Pa.GraceGratitude * Feel(TEX"
+Authority.cpp:444,100.0,algorithm,归一化、取整、容差,"R.Dread = FMath::Clamp(Feel(TEXT(""Fear"")) - Pa.DreadContempt * Feel(TEXT(""Contempt"")), 0.0f, 100.0f);"
+Authority.cpp:445,100.0,algorithm,归一化、取整、容差,"R.Hate = FMath::Clamp(FMath::Max(Feel(TEXT(""Hatred"")), Pa.HateResentment * Feel(TEXT(""Resentment""))), 0.0f, 100.0f);"
+Authority.cpp:461,50.0,algorithm,归一化、取整、容差,"W.Legitimacy = Pa.WillLegitimacy * (GetLegitimacy(World, Civ) - 50.0f);"
+Authority.cpp:478,2.0,rule,待人工看,W.Church = Pa.WillChurch * (HR.Grace - HR.Hate) * (bTrustsHead ? 2.0f : 1.0f);
+Authority.cpp:534,50.0,algorithm,归一化、取整、容差,"const float Off = GetLegitimacy(World, Civ) - 50.0f;"
+Autopilot.cpp:286,3,rule,待人工看,for (int32 Round = 0; Round < 3; ++Round)
+BattleEffects.cpp:331,3.0,rule,待人工看,const int32 N = *Branches >= 3.0f ? (int32)*Branches : 2;
+BattleEffects.cpp:628,0.0001,algorithm,归一化、取整、容差,if (Next <= 0.0001f) { Effects.RemoveAt(I); continue; }
+BattleEffects.cpp:728,0.9,algorithm,归一化、取整、容差,"return FMath::Clamp(Best, 0.0f, 0.9f);"
+BehaviorTree.cpp:132,2,rule,待人工看,/** 收错误：文字照旧，另外按需记下每条对应的节点路径（`Root/2/1`；g4c 编辑器拿它标红节点） */
+BehaviorTree.cpp:291,2,rule,待人工看,"FString Line = FString::ChrN(Depth * 2, TEXT(' ')) + GetAITreeNodeTypeName(Node.Type);"
+Bonds.cpp:175,10,rule,待人工看,"|| (R.Event.StartsWith(TEXT(""EdictDone."")) && R.Event.Len() > 10);"
+Bonds.cpp:234,50,rule,待人工看,/** 「Affection>=50 | Rescues>=1」→ 几条 */
+Bonds.cpp:757,1000000.0,algorithm,归一化、取整、容差,return (H % 1000000u) / 1000000.0f;
+Bonds.cpp:783,2,rule,待人工看,if (Parents.Num() < 2) { return false; }
+Bonds.cpp:857,20,rule,待人工看,constexpr int32 MergeAlways = 1 << 20;
+Bonds.cpp:935,100.0,default,缺省值,"const float Unwed = bUnwed ? XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT(""UnwedTogetherPct"")).Percent / 100.0f : 0.0f;"
+Bonds.cpp:1122,100.0,algorithm,归一化、取整、容差,"return FMath::Clamp(Value, 0.0f, 100.0f);"
+Bonds.cpp:1175,100.0,rule,待人工看,"XWNetwork::SetValue(World, FNetNode::Of(Person), TEXT(""Attraction""), AttractNode(EGender::Male), (bMale ? bLikesSame : bLikesOther) ? 100.0f : 0.0f, R"
+Bonds.cpp:1176,100.0,rule,待人工看,"XWNetwork::SetValue(World, FNetNode::Of(Person), TEXT(""Attraction""), AttractNode(EGender::Female), (bMale ? bLikesOther : bLikesSame) ? 100.0f : 0.0f,"
+BuildingPosts.cpp:332,2,rule,待人工看,if (Fighters.Num() >= 2)
+BuildingPosts.cpp:346,100.0,algorithm,归一化、取整、容差,"if (Love > 0.0f) { XWNetwork::Add(World, FNetNode::Of(G), GazeKind, FNetNode::Of(Winner), P.ArenaGaze * Love / 100.0f, TEXT(""Tourney"")); }"
+Camps.cpp:191,10000,rule,待人工看,while (Born < Wanted && Candidates.Num() > 0 && Tries++ < 10000)
+Captives.cpp:55,1000000.0,algorithm,归一化、取整、容差,return (H % 1000000u) / 1000000.0f;
+Captives.cpp:290,100.0,rule,待人工看,if (Roll * 100.0f >= CP().FleeChance) { return false; }
+Captives.cpp:552,0.1,default,缺省值,"const float Agg = CaptiveAggressionReader ? FMath::Max(0.1f, CaptiveAggressionReader(World, Civ)) : 1.0f;"
+Chronicle.cpp:186,3,rule,待人工看,"if (Info.Importance < 1 || Info.Importance > 3) { OutErrors.Add(T.Where(Row, TEXT(""Importance"")) + TEXT("" must be 1~3"")); continue; }"
+Chronicle.cpp:311,3,rule,待人工看,return GetKindInfo(Entry.Kind).bNotice || (Entry.Kind == EChronicleKind::Promoted && GetImportance(Entry) >= 3);
+Church.cpp:489,0.5,default,缺省值,const float W = Faith + Loyalty > 0.0f ? Faith / (Faith + Loyalty) : 0.5f;
+Church.cpp:490,0.01,algorithm,归一化、取整、容差,"return FMath::Pow(FMath::Max(0.01f, Row->Mult), W);"
+CityBorders.cpp:187,100.0,algorithm,归一化、取整、容差,"return (P.CultureBase + P.CultureCoefficient * FMath::Pow(N, P.CultureExponent)) * FMath::Max(0.0f, 1.0f + Percent / 100.0f);"
+CityBorders.cpp:316,2,rule,待人工看,const float Base = (Distance <= 2) ? P.GoldBaseRing2 : P.GoldBaseRing3;
+CityDefense.cpp:121,100.0,algorithm,归一化、取整、容差,"return FMath::Clamp(Percent / 100.0f, 0.0f, 1.0f);"
+CityDefense.cpp:153,100.0,algorithm,归一化、取整、容差,"return FMath::Clamp(Best / 100.0f, 0.0f, 1.0f);"
+CityDefense.cpp:170,100.0,algorithm,归一化、取整、容差,"return FMath::Clamp(Percent / 100.0f, 0.0f, 1.0f);"
+CityGrowth.cpp:29,100.0,algorithm,归一化、取整、容差,"+ Params.FoodPerPopStep * FMath::Pow(Steps, Params.FoodGrowthExponent)) * FMath::Max(0.0f, 1.0f + FoodPercent / 100.0f);"
+CityGrowth.cpp:54,2.0,rule,待人工看,if (Headroom < 2.0f)
+CityGrowth.cpp:128,100.0,algorithm,归一化、取整、容差,"City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);"
+CityGrowth.cpp:128,100.0,algorithm,归一化、取整、容差,"City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);"
+CivilizationBirth.cpp:352,0.5,rule,待人工看,"Sum += 0.5f * (XWNetwork::Get(World, Me, TEXT(""Identification""), FNetNode::Of(NewOwner))"
+Combat.cpp:128,100.0,algorithm,归一化、取整、容差,"Stats.MaxHealth *= FMath::Max(0.0f, 1.0f + Pct / 100.0f);"
+Combat.cpp:486,0.01,algorithm,归一化、取整、容差,"const float RecruitRate = GetRecruitRate(World, City) * 0.01f * Stats.MaxHealth;"
+Combat.cpp:544,0.01,algorithm,归一化、取整、容差,"if (P && GetOwnCityOf(World, H, *P) == CityHandle) { RecoverOne(H, *P, CityHandle, GetStatsIn(World, H, *P).MaxHealth * Pct * 0.01f); }"
+Combat.cpp:572,0.01,algorithm,归一化、取整、容差,"const float Gain = FMath::Min(Missing, Stats.MaxHealth * Params.FieldRecoveryPct * 0.01f);"
+CombatAction.cpp:336,0.5,rule,待人工看,"return ComputeHit(World, A, B, Rate, bStrategy, (P.BaseDamageRollMin + P.BaseDamageRollMax) * 0.5f, Source);"
+CombatAction.cpp:423,100.0,algorithm,归一化、取整、容差,"Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT(""FirstBattleDamagePct"")).Percent / 100.0f;"
+CombatAction.cpp:429,100.0,algorithm,归一化、取整、容差,"if (Versus) { Damage *= FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), Versus).Percent / 100.0f); }"
+CombatAction.cpp:445,100.0,algorithm,归一化、取整、容差,"if (Points != 0.0f) { Damage *= FMath::Max(0.0f, 1.0f - Points * World.LandmarkParams.DefensePercentPerPoint / 100.0f); }"
+CombatAction.cpp:450,100.0,algorithm,归一化、取整、容差,"if (Imp->DamageTakenPct != 0.0f) { Damage *= FMath::Max(0.0f, 1.0f + Imp->DamageTakenPct / 100.0f); }"
+CombatAction.cpp:744,0.5,rule,待人工看,/** 以某人为施法者当场发动一条术式，数值 × Scale（CastSkillAs 是 1，回响万门廊重放 0.5；4e-2b2） */
+CombatStats.cpp:143,0.345,rule,待人工看,* (BaseDamageRoll / 0.345f);
+Commands.cpp:681,10,rule,待人工看,if (N < 10) { return XWText::Str(Digits[N]); }
+Commands.cpp:682,10,rule,待人工看,"const int32 Tens = N / 10, Ones = N % 10;"
+Commands.cpp:682,10,rule,待人工看,"const int32 Tens = N / 10, Ones = N % 10;"
+Commands.cpp:691,100,rule,待人工看,for (int32 N = Mine.Num() + 1; N < 100; ++N)
+Crafting.cpp:196,10.0,rule,待人工看,Out[A] = FMath::RoundToFloat(V * 10.0f) / 10.0f;
+Crafting.cpp:196,10.0,rule,待人工看,Out[A] = FMath::RoundToFloat(V * 10.0f) / 10.0f;
+Crafting.cpp:283,2.0,rule,待人工看,Made.StoredReason = World.GetReasonPool().Withdraw(2.0f * XWAppeasement::GetTierStoredReason(Tier));
+Crafting.cpp:284,10.0,rule,待人工看,for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = FMath::RoundToFloat(Def->Bonus[A] * Mult * 10.0f) / 10.0f; }
+Crafting.cpp:284,10.0,rule,待人工看,for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = FMath::RoundToFloat(Def->Bonus[A] * Mult * 10.0f) / 10.0f; }
+Dialogue.cpp:177,50.0,default,缺省值,"const float Lean = Def && DialogueTendencyReader ? Def->Sign * (DialogueTendencyReader(World, Guest, Def->Tendency) - 50.0f) : 0.0f;"
+Diplomacy.cpp:123,100.0,algorithm,归一化、取整、容差,"return World.DiplomacyParams.DelegationGold * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT(""DelegationCostPct""))."
+Diplomacy.cpp:277,20,rule,待人工看,constexpr int32 NationMergeAlways = 1 << 20;
+Diplomacy.cpp:283,100.0,algorithm,归一化、取整、容差,"const float Delta = FMath::Clamp(Value, 0.0f, 100.0f) - XWNetwork::Get(World, Me, Kind, Other);"
+Diplomacy.cpp:354,100.0,rule,待人工看,"if (Counter == PactGoldTurn) { SetCount(World, FNetNode::Of(Giver), FNetNode::Of(Ag.Receiver), PactGoldAmount, FMath::RoundToInt(Ag.Amount * 100.0f));"
+Diplomacy.cpp:469,100.0,algorithm,归一化、取整、容差,if (Kind == (uint8)EDealItemKind::GoldPerTurn) { Ag.Amount = T->GetCount(PactGoldAmount) / 100.0f; }
+Diplomacy.cpp:847,0.01,algorithm,归一化、取整、容差,if (Value < 0.01f) { Value = 0.0f; }
+Diplomacy.cpp:958,0.01,algorithm,归一化、取整、容差,"Cools.Add({ Toward, V.Kind, Kept < 0.01f ? 0.0f : Kept });"
+Diplomacy.cpp:1717,100.0,algorithm,归一化、取整、容差,"const float Scale = 1.0f + FMath::Clamp(Taste, -100.0f, 100.0f) / 100.0f * XWParams::Get<FTasteParams>().DealTasteSpan;"
+Diplomacy.cpp:1717,100.0,algorithm,归一化、取整、容差,"const float Scale = 1.0f + FMath::Clamp(Taste, -100.0f, 100.0f) / 100.0f * XWParams::Get<FTasteParams>().DealTasteSpan;"
+Diplomacy.cpp:1717,100.0,algorithm,归一化、取整、容差,"const float Scale = 1.0f + FMath::Clamp(Taste, -100.0f, 100.0f) / 100.0f * XWParams::Get<FTasteParams>().DealTasteSpan;"
+Diplomacy.cpp:1752,2.0,rule,待人工看,"return P.DealOpenBordersCost * (CountPreachersInto(World, Other, Evaluator) > 0 ? 2.0f : 1.0f);"
+Diplomacy.cpp:1813,100.0,algorithm,归一化、取整、容差,else if (Opinion <= P.OpinionHostileLine) { V.Required = V.Given * P.DealMarginHostilePercent / 100.0f + P.DealMarginHostileFlat; }
+Diplomacy.cpp:1814,100.0,algorithm,归一化、取整、容差,else { V.Required = V.Given * P.DealMarginNeutralPercent / 100.0f + P.DealMarginNeutralFlat; }
+Disasters.cpp:130,2,rule,待人工看,const float Loss = Level >= 2 ? P.PlagueCapHeavy : P.PlagueCapLight;
+Disasters.cpp:151,2,rule,待人工看,"int32 ChronicleCount(EDisasterKind Kind, int32 Level) { return Kind == EDisasterKind::Plague ? (Level >= 2 ? 3 : 2) : (int32)Kind; }"
+Disasters.cpp:151,2,rule,待人工看,"int32 ChronicleCount(EDisasterKind Kind, int32 Level) { return Kind == EDisasterKind::Plague ? (Level >= 2 ? 3 : 2) : (int32)Kind; }"
+Disasters.cpp:162,2,rule,待人工看,const float Amount = Level >= 2 ? Def->HeavyOmen : Def->Omen;
+Disasters.cpp:301,2,rule,待人工看,if (Land == 0 || Dry * 2 < Land || !World.GetGrid().IsValidIndex(City->CenterTile)) { return false; }
+Disasters.cpp:318,100.0,algorithm,归一化、取整、容差,"return FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Person), CapEffect).Percent / 100.0f);"
+Disasters.cpp:323,3,rule,待人工看,OutLevel = Count >= 3 ? 2 : (Count == 2 ? 1 : 0);
+Disasters.cpp:324,2,rule,待人工看,return Count >= 2 ? EDisasterKind::Plague : (Count == 1 ? EDisasterKind::Drought : EDisasterKind::Flood);
+Disasters.cpp:384,2,rule,待人工看,"if (Level >= 2 && !HasWard(World, CityHandle))"
+Disasters.cpp:450,2,rule,待人工看,for (int32 Side = 0; Side < 2; ++Side)
+Disasters.cpp:456,2,rule,待人工看,"if (Roll(World, Level >= 2 ? P.RouteSpreadHeavy : P.RouteSpread)) { Strike(World, To, EDisasterKind::Plague, Level); }"
+DistrictAdjacency.cpp:160,2,rule,待人工看,if (FMath::Abs((int32)Map.GetTerrace(Near).Tier - (int32)Map.GetTerrace(DistrictTile).Tier) >= 2)
+Domains.cpp:63,100,rule,待人工看,if (C.Kind == EOpCondition::RoundBetween && (Round < (int32)C.Value / 100 || Round > (int32)C.Value % 100)) { return false; }
+Domains.cpp:63,100,rule,待人工看,if (C.Kind == EOpCondition::RoundBetween && (Round < (int32)C.Value / 100 || Round > (int32)C.Value % 100)) { return false; }
+EdictActions.cpp:373,2,rule,待人工看,"if (!Office || Office->Tier < 2) { return Fail(TEXT(""NoOffice""), TEXT(""Command.EdictNoOffice"")); }"
+EdictActions.cpp:798,0.5,rule,待人工看,"XWRelations::AddOpinion(World, Other, TargetCiv, EOpinionSource::Slandered, -P.ExposedRelation * 0.5f);"
+EdictActions.cpp:853,100.0,rule,待人工看,"if (!FMath::IsNearlyEqual(Eager, 1.0f)) { Add(TEXT(""Eagerness""), TEXT(""Eagerness""), (Eager - 1.0f) * 100.0f); }"
+EdictActions.cpp:856,10.0,rule,待人工看,"if (E->GrantDivinity > 0.0f && Pa.TrainingDivinityStep > 0.0f) { Add(TEXT(""Grant""), TEXT(""Divinity""), 10.0f * E->GrantDivinity / Pa.TrainingDivinitySt"
+EdictActions.cpp:998,5.0,default,缺省值,float Years = 5.0f;
+EdictActions.cpp:999,2.0,default,缺省值,float Legitimacy = 2.0f;
+EdictActions.cpp:1079,2,rule,待人工看,return All > 0 && Ours2 * 2 >= All ? 1 : 0;
+Edicts.cpp:315,2,rule,待人工看,return Office && Office->Tier <= 2;
+Edicts.cpp:341,2,rule,待人工看,R.bPassed = R.Kind == ERegimeReview::ChurchVeto ? R.No * 2 <= R.Votes.Num() : R.Yes * 2 > R.Votes.Num();
+Edicts.cpp:341,2,rule,待人工看,R.bPassed = R.Kind == ERegimeReview::ChurchVeto ? R.No * 2 <= R.Votes.Num() : R.Yes * 2 > R.Votes.Num();
+EffectExecutor.cpp:284,2,rule,待人工看,else { for (int32 I = 0; I < Pool.Num() && I < 2; ++I) { Out.Add(Pool[I]); } }
+EffectExecutor.cpp:445,50.0,rule,待人工看,"float MoraleOf(const FXWWorld& World, FPersonHandle H) { return MoraleReader() ? MoraleReader()(World, H) : 50.0f; }"
+EffectExecutor.cpp:479,100,rule,待人工看,bPass = Ctx.Round >= (int32)C.Value / 100 && Ctx.Round <= (int32)C.Value % 100;
+EffectExecutor.cpp:479,100,rule,待人工看,bPass = Ctx.Round >= (int32)C.Value / 100 && Ctx.Round <= (int32)C.Value % 100;
+EffectExecutor.cpp:1354,3,rule,待人工看,"if (Op.Flags & EOpFlags::TwoBranches) { E.Snapshot.Add(TEXT(""TwoBranches""), Op.AddStacks >= 3 ? (float)Op.AddStacks : 1.0f); }"
+EquipmentTypes.cpp:46,2,content,内容加载 / 表解析 / 生成分布,"return (EGearTier)FMath::Clamp((int32)Tier / 2, 0, (int32)EGearTier::Num - 1);"
+EquipmentTypes.cpp:59,1.9,content,内容加载 / 表解析 / 生成分布,/** 「敏捷 1.9 · 力量 0.9」→ Bonus[]；可为负 */
+EquipmentTypes.cpp:59,0.9,content,内容加载 / 表解析 / 生成分布,/** 「敏捷 1.9 · 力量 0.9」→ Bonus[]；可为负 */
+EquipmentTypes.cpp:114,3,content,内容加载 / 表解析 / 生成分布,"else if (bWeapon && XWData::ParseInt(T, Row, C(TEXT(""Range"")), D.Range, OutErrors) && (D.Range < 1 || D.Range > 3))"
+EquipmentTypes.cpp:121,2,content,内容加载 / 表解析 / 生成分布,"if (D.Tags.Num() < 1 || D.Tags.Num() > 2) { OutErrors.Add(T.Where(Row, TEXT(""Tags"")) + TEXT("" needs 1 or 2 attribute tags"")); }"
+Errands.cpp:253,100.0,rule,待人工看,if (NewStage > E.Stage && E.Progress < 100.0f)
+Errands.cpp:263,100.0,rule,待人工看,"if (E.Progress >= 100.0f) { E.Progress = 100.0f; ErrandSucceed(World, E); }"
+Errands.cpp:263,100.0,rule,待人工看,"if (E.Progress >= 100.0f) { E.Progress = 100.0f; ErrandSucceed(World, E); }"
+Errands.cpp:392,100.0,rule,待人工看,"if (bSucceeded) { E->Progress = FMath::Max(E->Progress, 100.0f); ErrandSucceed(World, *E); }"
+Errands.cpp:489,100.0,algorithm,归一化、取整、容差,"const float Base = 100.0f / Kind->DefaultTurns * Power / FMath::Max(1.0f, P.ReferencePower) * FMath::Max(0.0f, 1.0f + (Method ? Method->ProgressPct : "
+Errands.cpp:489,100.0,algorithm,归一化、取整、容差,"const float Base = 100.0f / Kind->DefaultTurns * Power / FMath::Max(1.0f, P.ReferencePower) * FMath::Max(0.0f, 1.0f + (Method ? Method->ProgressPct : "
+Errands.cpp:502,100.0,default,缺省值,"return FMath::Max(0.0f, P.ExposureBase * Knowing * (1.0f - FMath::Clamp(Kind->Secrecy + (Method ? Method->Secrecy : 0.0f), 0.0f, 100.0f) / 100.0f));"
+Errands.cpp:502,100.0,default,缺省值,"return FMath::Max(0.0f, P.ExposureBase * Knowing * (1.0f - FMath::Clamp(Kind->Secrecy + (Method ? Method->Secrecy : 0.0f), 0.0f, 100.0f) / 100.0f));"
+Errands.cpp:531,100.0,rule,待人工看,"if (Chance > 0.0f && World.GetRandom(EXWRandom::Errands).FRandRange(0.0f, 100.0f) < Chance)"
+Exploration.cpp:542,100.0,algorithm,归一化、取整、容差,const float Want = Draws * (1.0f + Pct / 100.0f);
+Exploration.cpp:567,2,rule,待人工看,"XWNeutralSkills::GetConverted(Site.Difficulty <= 2 ? ESkillGrade::D : ESkillGrade::C, Skills);"
+Exploration.cpp:636,99.0,rule,待人工看,"XWErrands::AddProgress(World, Site.Errand, 99.0f / FMath::Max(1, XWExploration::GetChapterCount(Site)));"
+Exploration.cpp:657,2,rule,待人工看,"const int32 Count = FMath::Max(1, (Site.Difficulty + 1) / 2);"
+Exploration.cpp:911,20,rule,待人工看,for (int32 Try = 0; Try < 20 && Land.Num() > 0; ++Try)
+Exploration.cpp:929,3,rule,待人工看,"if (NearestDistance(World, T, Settled) < 3) { continue; }"
+Exploration.cpp:936,20,rule,待人工看,for (int32 Try = 0; Try < 20 && LeafTiles.Num() > 0; ++Try)
+Exploration.cpp:1002,100.0,rule,待人工看,"TEXT(""Percent""), XWText::Num(Chance * 100.0f), TEXT(""Result""), XWText::Get(bGot ? TEXT(""Explore.Leaf.Passed"") : TEXT(""Explore.Leaf.Failed"")));"
+Exploration.cpp:1026,100.0,rule,待人工看,"if (Kind->PlagueChance > 0.0f && World.GetRandom(EXWRandom::Exploration).FRandRange(0.0f, 100.0f) < Kind->PlagueChance)"
+Exploration.cpp:1320,2,rule,待人工看,"const float AvgDie = (1.0f + FMath::Max(2, GetParams().DieSides)) / 2.0f;"
+Exploration.cpp:1320,2.0,rule,待人工看,"const float AvgDie = (1.0f + FMath::Max(2, GetParams().DieSides)) / 2.0f;"
+Exploration.cpp:1501,100.0,rule,待人工看,"Site.ExtraTurns = Kind && Kind->LostChance > 0.0f && World.GetRandom(EXWRandom::Exploration).FRandRange(0.0f, 100.0f) < Kind->LostChance ? 1 : 0;"
+ExplorationContent.cpp:64,4,content,内容加载 / 表解析 / 生成分布,"if (D.Difficulty < 1 || D.Difficulty > 4) { OutErrors.Add(T.Where(Row, TEXT(""Difficulty"")) + TEXT("" must be 1~4"")); }"
+ExplorationContent.cpp:93,4,content,内容加载 / 表解析 / 生成分布,"if (D.Chapter < 1 || D.Chapter > 4 || Seen.Contains(Key)) { OutErrors.Add(T.Where(Row, TEXT(""Chapter"")) + TEXT("" must be 1~4 and unique per template"")"
+ExplorationContent.cpp:94,3,content,内容加载 / 表解析 / 生成分布,"if (D.Dread < 0 || D.Dread > 3) { OutErrors.Add(T.Where(Row, TEXT(""Dread"")) + TEXT("" must be 0~3"")); }"
+Factions.cpp:64,2.0,rule,待人工看,"const float Courage = Pa.CourageBase * (2.0f - XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Deference));"
+Factions.cpp:294,100.0,rule,待人工看,"if (GetDiscontent(World, Org) >= 100.0f) { Petition(World, *S); }"
+Family.cpp:42,0.8,rule,待人工看,/** 一个人自己的结婚线：基准 ÷ 他的「顺从」（0.8 ~ 1.25；2026-10-19 用户定） */
+Family.cpp:42,1.25,rule,待人工看,/** 一个人自己的结婚线：基准 ÷ 他的「顺从」（0.8 ~ 1.25；2026-10-19 用户定） */
+Family.cpp:47,0.01,algorithm,归一化、取整、容差,"return Base / FMath::Max(Deference, 0.01f);"
+Family.cpp:324,0.5,rule,待人工看,const float Mean = 0.5f * (F->Attributes.Values[A] + M->Attributes.Values[A]);
+Family.cpp:354,0.5,rule,待人工看,"const float Faith = 0.5f * (XWStances::GetFaith(World, Father, God) + XWStances::GetFaith(World, Mother, God)) * FamParams().ChildFaithShare;"
+Family.cpp:364,0.5,rule,待人工看,Look.Colors[(int32)Color] = (Stream.FRand() < 0.5f ? FatherLook : MotherLook).GetColor(Color);
+Family.cpp:526,4,rule,待人工看,for (int32 Pass = 0; Pass < 4; ++Pass)
+Gaze.cpp:213,100.0,rule,待人工看,"XWNetwork::SetValue(World, FNetNode::Of(G), DesireKind, Interest, R.Weight * 100.0f, TEXT(""Nature""));"
+Gaze.cpp:238,100.0,algorithm,归一化、取整、容差,D.Weight = V / 100.0f;
+Gaze.cpp:271,0.5,rule,待人工看,"const float Esteem = 0.5f * (Tie.Get(TEXT(""Respect"")) + Tie.Get(TEXT(""Remembrance""))) * EsteemShare(World, P, Tie.Target.AsPerson());"
+Gaze.cpp:280,100.0,algorithm,归一化、取整、容差,"float CrowdReading(float Sum) { return FMath::Clamp(Sum / FMath::Max(GazeParams().CrowdDivisor, 1.0f), 0.0f, 100.0f); }"
+Gaze.cpp:319,0.5,rule,待人工看,"Local.Esteem += 0.5f * (XWNetwork::Get(World, S, TEXT(""Respect""), Me) + XWNetwork::Get(World, S, TEXT(""Remembrance""), Me)) * EsteemShare(World, *From,"
+Gaze.cpp:329,100.0,default,缺省值,"return Below > 0.0f && Morale < Below ? FMath::Clamp((Below - Morale) / Below * 100.0f, 0.0f, 100.0f) : 0.0f;"
+Gaze.cpp:329,100.0,default,缺省值,"return Below > 0.0f && Morale < Below ? FMath::Clamp((Below - Morale) / Below * 100.0f, 0.0f, 100.0f) : 0.0f;"
+Gaze.cpp:388,100.0,algorithm,归一化、取整、容差,Delta *= 1.0f + Pct / 100.0f;
+Gaze.cpp:391,100.0,algorithm,归一化、取整、容差,"Delta *= 1.0f + FMath::Clamp(XWInterests::GetTaste(World, Person, Interest), -100.0f, 100.0f) / 100.0f * GazeTasteSpan();"
+Gaze.cpp:391,100.0,algorithm,归一化、取整、容差,"Delta *= 1.0f + FMath::Clamp(XWInterests::GetTaste(World, Person, Interest), -100.0f, 100.0f) / 100.0f * GazeTasteSpan();"
+Gaze.cpp:391,100.0,algorithm,归一化、取整、容差,"Delta *= 1.0f + FMath::Clamp(XWInterests::GetTaste(World, Person, Interest), -100.0f, 100.0f) / 100.0f * GazeTasteSpan();"
+GodSpecials.cpp:123,20,rule,待人工看,"const int32 Seed = XWRandom::Seed(World.GetWorldSeed(), Purpose, (uint32)World.GetCurrentTurn(), (uint32)Tile ^ (Salt << 20));"
+GodSpecials.cpp:124,1000000.0,algorithm,归一化、取整、容差,return (float)((uint32)Seed % 1000000u) / 1000000.0f;
+GodSpecials.cpp:143,100.0,algorithm,归一化、取整、容差,"if (Chance <= 0.0f || HashRoll(World, 0x46495245u /*FIRE*/, D.TileIndex) >= Chance / 100.0f) { return; }"
+GodSpecials.cpp:220,100.0,algorithm,归一化、取整、容差,"const float Gain = FMath::Min(FMath::Max(0.0f, Max - P->GetHeldDivinity()), Max * Best[H] / 100.0f);"
+ImprovementContent.cpp:68,3,content,内容加载 / 表解析 / 生成分布,"if (D.Tier < 1 || D.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT(""Tier"")) + TEXT("" must be 1, 2 or 3"")); }"
+Improving.cpp:304,3,rule,待人工看,const float Cost = !Def ? 0.0f : Def->Tier >= 3 ? P.ImprovementGoldTier3 : Def->Tier == 2 ? P.ImprovementGoldTier2 : P.ImprovementGoldTier1;
+Improving.cpp:440,100.0,algorithm,归一化、取整、容差,"return FMath::Max(0.0f, World.DistrictParams.ImprovementRepairCost * (1.0f + Percent / 100.0f));"
+Interests.cpp:163,100.0,algorithm,归一化、取整、容差,"if (Value != 0.0f || XWNetwork::Get(World, Me, Keep, It) > 0.0f) { XWNetwork::SetValue(World, Me, Keep, It, FMath::Clamp(FMath::Abs(Value), 0.0f, 100."
+LandmarkContent.cpp:285,3.0,content,内容加载 / 表解析 / 生成分布,if (Def.HasEffect(ELandmarkEffect::DefensePlus3)) { Points += 3.0f; }
+LandmarkContent.cpp:286,2.0,content,内容加载 / 表解析 / 生成分布,if (Def.HasEffect(ELandmarkEffect::DefenseMinus2)) { Points -= 2.0f; }
+LandmarkContent.cpp:287,15.0,content,内容加载 / 表解析 / 生成分布,if (Def.HasEffect(ELandmarkEffect::DefensePlus15)) { Points += 15.0f; }
+LandmarkModifiers.cpp:45,4,rule,待人工看,"TArray<const FLandmarkDef*, TInlineAllocator<4>> Seen;"
+Loyalty.cpp:51,20,rule,待人工看,constexpr int32 MergeAlways = 1 << 20;
+Loyalty.cpp:658,100.0,algorithm,归一化、取整、容差,"{ EdifyKind, World.LoyaltyParams.EdifyPickBase + World.LoyaltyParams.EdifyPickFaith * Faith / 100.0f } };"
+Market.cpp:121,50.0,algorithm,归一化、取整、容差,"Markup += FMath::Max(MP().ForeignMarkup, MP().ForeignMarkup + MP().ForeignMarkupPer50 * (-Opinion / 50.0f));"
+Market.cpp:141,0.5,algorithm,归一化、取整、容差,"const float Discount = FMath::Clamp(Fond / FMath::Max(1.0f, MP().PrivateAffectionDivisor), 0.0f, 0.5f);"
+Memorials.cpp:166,3,rule,待人工看,if (O->Tier >= 3)
+Memorials.cpp:179,0.5,rule,待人工看,/** 他心里的王：意愿（同过审：恩 + 0.5 威 − 恨 + 0.3 × (名分 − 50)） */
+Memorials.cpp:179,0.3,rule,待人工看,/** 他心里的王：意愿（同过审：恩 + 0.5 威 − 恨 + 0.3 × (名分 − 50)） */
+Memorials.cpp:324,100.0,algorithm,归一化、取整、容差,"if (Leak > 0.0f && Up != King && (Hash % 10000u) / 100.0f < Leak) { XWNetwork::Add(World, FNetNode::Of(Up), TEXT(""Resentment""), FNetNode::Of(D.Author)"
+Memorials.cpp:330,6,rule,待人工看,for (int32 Guard = 0; Guard < 6 && H.IsSet() && H != King; ++Guard)
+Memorials.cpp:501,2,rule,待人工看,"const FString KindId = Kind == EDisasterKind::Plague && Level >= 2 ? TEXT(""PlagueHeavy"") : GetDisasterKindId(Kind);"
+Memorials.cpp:637,0.01,algorithm,归一化、取整、容差,if (Graft > 0.01f) { D.bForceLie = true; D.Stated = R->Paid.Get(EYieldType::Gold); D.Hidden = Graft; }
+Memorials.cpp:638,0.01,algorithm,归一化、取整、容差,else if (R->Withheld.Get(EYieldType::Gold) <= 0.01f) { D.bNoLie = true; }
+Memorials.cpp:716,100.0,rule,待人工看,D.Amount = 100.0f;
+Memorials.cpp:732,100.0,rule,待人工看,D.Amount = 100.0f;
+Memorials.cpp:880,2,rule,待人工看,for (int32 Kind = 0; Kind < 2; ++Kind)
+Memorials.cpp:1342,2,rule,待人工看,if (O && O->Tier >= 2) { Officials.Add(H); }
+Missionary.cpp:87,50.0,rule,待人工看,"const float Want = FMath::Max(50.0f, BestOther + KINDA_SMALL_NUMBER);"
+Missionary.cpp:152,100.0,rule,待人工看,"Resist *= FMath::Max(KINDA_SMALL_NUMBER, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT(""FaithResistPct"")).Percent "
+Missionary.cpp:162,100.0,algorithm,归一化、取整、容差,"return Person->GetEffectiveAttribute(EAttribute::Intelligence) * World.FaithParams.PreachMultiplier * FMath::Max(0.0f, 1.0f + Percent / 100.0f);"
+Missionary.cpp:371,100.0,algorithm,归一化、取整、容差,Sum.FindOrAdd(Other->MainGod) += Care / 100.0f * P.KinFaithPerYear * (bLover ? P.KinLoverMultiplier : 1.0f);
+Missionary.cpp:449,100.0,algorithm,归一化、取整、容差,"const float Pull = 1.0f + P.PassiveIdentityPull * XWStances::GetIdentity(World, H, GodCiv) / 100.0f;"
+ModelDesk.cpp:82,65.0,rule,待人工看,if (V >= 65.0f) { High += (High.IsEmpty() ? FString() : Sep) + Name; }
+ModelDesk.cpp:83,35.0,rule,待人工看,else if (V <= 35.0f) { Low += (Low.IsEmpty() ? FString() : Sep) + Name; }
+ModelDesk.cpp:98,2,rule,待人工看,if (All.Num() < 2) { return false; }
+ModelDesk.cpp:360,2,rule,待人工看,if (Routes.Num() < 2) { continue; }
+ModelDesk.cpp:456,2,rule,待人工看,for (int32 Depth = 0; Depth < 2 && !HasAny(**In) && (*In)->Values.Num() == 1; ++Depth)
+Modifiers.cpp:494,100.0,algorithm,归一化、取整、容差,case EModifierStack::Multiplier: Sum.Multiplier *= 1.0f + H.Entry.Value / 100.0f; break;
+Monsters.cpp:90,4,rule,待人工看,"for (int32 A = 0; A < 4; ++A) { XWData::ParseFloat(T, Row, T.FindColumn(AttrColumns[A]), D.Attributes[A], OutErrors); }"
+Monsters.cpp:99,4,rule,待人工看,"if (D.Tier < 1 || D.Tier > 4) { OutErrors.Add(T.Where(Row, TEXT(""Tier"")) + TEXT("" must be 1~4"")); continue; }"
+Monsters.cpp:137,4,rule,待人工看,"if (D.Tier < 1 || D.Tier > 4 || Seen.Contains(D.Tier)) { OutErrors.Add(T.Where(Row, TEXT(""Tier"")) + TEXT("" must be 1~4 and unique"")); continue; }"
+Monsters.cpp:139,100.0,rule,待人工看,if (D.LuxuryChance < 0.0f || D.LuxuryChance > 100.0f || D.StrategicChance < 0.0f || D.StrategicChance > 100.0f)
+Monsters.cpp:139,100.0,rule,待人工看,if (D.LuxuryChance < 0.0f || D.LuxuryChance > 100.0f || D.StrategicChance < 0.0f || D.StrategicChance > 100.0f)
+Monsters.cpp:144,100.0,rule,待人工看,D.LuxuryChance /= 100.0f;
+Monsters.cpp:145,100.0,rule,待人工看,D.StrategicChance /= 100.0f;
+Monsters.cpp:149,4,rule,待人工看,for (int32 Tier = 1; Tier <= 4; ++Tier)
+Monsters.cpp:306,100.0,algorithm,归一化、取整、容差,"const float Percent = FMath::Max(0.0f, World.CombatParams.MonsterRecoverPercent) / 100.0f;"
+Monsters.cpp:643,2,default,缺省值,"const float W2 = MaxTier >= 2 && W.IsValidIndex(1) ? FMath::Max(0.0f, W[1]) : 0.0f;"
+Monsters.cpp:644,3,default,缺省值,"const float W3 = MaxTier >= 3 && W.IsValidIndex(2) ? FMath::Max(0.0f, W[2]) : 0.0f;"
+Morale.cpp:43,1000000.0,algorithm,归一化、取整、容差,return (H % 1000000u) / 1000000.0f;
+Morale.cpp:286,2,rule,待人工看,const bool bHalf = Side > 1 && Down * 2 >= Side && (Down - 1) * 2 < Side;
+Morale.cpp:286,2,rule,待人工看,const bool bHalf = Side > 1 && Down * 2 >= Side && (Down - 1) * 2 < Side;
+Morale.cpp:375,100.0,rule,待人工看,"const float Roll = (World.DebugOpRoll >= 0.0f ? World.DebugOpRoll : MoraleHash(Person.Index, Turn, bInBattle ? 1 : 2)) * 100.0f;"
+Morale.cpp:401,100.0,default,缺省值,return Until && *Until >= World.GetCurrentTurn() ? 1.0f + MP().InspireDamagePct / 100.0f : 1.0f;
+Morale.cpp:480,0.01,algorithm,归一化、取整、容差,if (Left <= 0.01f) { World.Morale.BattleTerror.Remove(H); }
+MoveOrders.cpp:48,2,rule,待人工看,"if (!Path.bSuccess || Path.Tiles.Num() < 2) { Out.WhyNot = XWText::Str(TEXT(""Move.NoPath"")); return Out; }"
+Network.cpp:89,100.0,rule,待人工看,"if (Def.DecayPerYear < 0.0f || Def.DecayPerYear > 100.0f) { OutErrors.Add(T.Where(Row, TEXT(""DecayPerYear"")) + TEXT("" must be a percent 0~100"")); cont"
+Network.cpp:90,100.0,rule,待人工看,Def.DecayPerYear /= 100.0f;
+Network.cpp:346,100.0,algorithm,归一化、取整、容差,"Value->Value = FMath::Clamp(Before + Delta, 0.0f, 100.0f);"
+Network.cpp:358,2,rule,待人工看,if (!C) { C = &Tie.Counters.AddDefaulted_GetRef(); C->Id = Counter; C->LastTurn = INT32_MIN / 2; }
+Network.cpp:376,20,rule,待人工看,Options.MergeTurns = 1 << 20;
+Network.cpp:397,0.01,algorithm,归一化、取整、容差,"if (Delta <= -0.01f) { Fades.Add({ Tie.Target, V.Kind, Delta }); }"
+Network.cpp:412,100.0,algorithm,归一化、取整、容差,"return Add(World, Subject, Kind, Target, FMath::Clamp(Value, 0.0f, 100.0f) - Get(World, Subject, Kind, Target), Reason, By, OutWhy);"
+Obedience.cpp:206,0.5,rule,待人工看,"Base += Pa.CentralizationWill * (XWRegime::GetCentralization(World, Civ) - 0.5f);"
+Observation.cpp:1317,3,rule,待人工看,for (int32 I = 0; I < 3; ++I) { Me.Equipment[I] = P->EquipSlots[I]; }
+Observation.cpp:1318,4,rule,待人工看,for (int32 I = 0; I < 4; ++I) { Me.Skills[I] = P->SkillSlots[I]; }
+Observation.cpp:1712,10.0,rule,待人工看,float Round1(float V) { return FMath::RoundToFloat(V * 10.0f) / 10.0f; }
+Observation.cpp:1712,10.0,rule,待人工看,float Round1(float V) { return FMath::RoundToFloat(V * 10.0f) / 10.0f; }
+Observation.cpp:1881,10.0,rule,待人工看,"for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Attr->SetNumberField(GetAttributeName((EAttribute)A), FMath::RoundToFloat(Me.Attributes[A] * 10.0"
+Observation.cpp:1881,10.0,rule,待人工看,"for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Attr->SetNumberField(GetAttributeName((EAttribute)A), FMath::RoundToFloat(Me.Attributes[A] * 10.0"
+Observation.cpp:2005,100.0,rule,待人工看,"Me->SetNumberField(TEXT(""defectShare""), Round1(Obs.DefectShare * 100.0f));"
+Observation.cpp:2007,100.0,rule,待人工看,"if (Obs.ResistShare > 0.0f) { Me->SetNumberField(TEXT(""resistShare""), Round1(Obs.ResistShare * 100.0f)); }"
+Observation.cpp:2353,100.0,rule,待人工看,"O->SetNumberField(TEXT(""defectShare""), Round1(S.DefectShare * 100.0f));"
+Offices.cpp:104,100.0,algorithm,归一化、取整、容差,"Hit.Entry.Value *= FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Holder.Civilization), TEXT(""OfficeEffectPct"")).Percent / 100"
+Offices.cpp:207,2,rule,待人工看,if (!Def || Def->Tier < 2 || !Org.IsSet()) { return false; }
+Offices.cpp:344,3,rule,待人工看,"return (O && O->Tier < 3) || GovernedCity(World, H, Civ).IsSet();"
+Offices.cpp:1027,8,rule,待人工看,for (int32 Guard = 0; Guard < 8; ++Guard)
+Offices.cpp:1217,2,rule,待人工看,if (!Office || Office->Tier < 2) { return EReplaceOfficerResult::NoOffice; }
+Oracles.cpp:191,4,rule,待人工看,"if (D.TierMin < 1 || D.TierMax > 4 || D.TierMin > D.TierMax) { OutErrors.Add(T.Where(Row, TEXT(""TierMin"")) + TEXT("" tiers must be 1..4 and Min <= Max"""
+Oracles.cpp:392,0.1,rule,待人工看,"const float S = FMath::Max(0.1f, Def.Scale);"
+Oracles.cpp:402,2.0,rule,待人工看,"G.Goal = G.Base + FMath::Max(1, FMath::RoundToInt(Tier / 2.0f * S));"
+Oracles.cpp:407,2.0,default,缺省值,float BestShare = 2.0f;
+Oracles.cpp:411,3,rule,待人工看,if (!City || City->GetPopulation() < 3) { continue; }
+Oracles.cpp:506,1000.0,default,缺省值,float Best = -1000.0f;
+Oracles.cpp:507,10.0,rule,待人工看,const float Step = 10.0f * Tier * S;
+Oracles.cpp:512,100.0,rule,待人工看,if (Op + Step <= 100.0f && Op > Best) { Best = Op; Pick = O; }
+Oracles.cpp:557,2.0,rule,待人工看,"G.Goal = FMath::Max(1, FMath::RoundToInt(Tier / 2.0f * S));"
+Oracles.cpp:608,1000.0,default,缺省值,float Worst = 1000.0f;
+Oracles.cpp:630,100.0,rule,待人工看,const float Score = Gd.GetLucidity() * 100.0f + Opinion;
+Oracles.cpp:637,50.0,rule,待人工看,G.Goal = Target->Reason + 50.0f * Tier * S;
+Oracles.cpp:784,0.5,rule,待人工看,if (Kind == EOracleKind::Seek) { return G.Count > 0 ? 1.0f : G.Finder.IsSet() ? 0.5f : 0.0f; }
+Oracles.cpp:867,3,rule,待人工看,while (Seat.Choices.Num() < 3 && Pool.Num() > 0 && Tries++ < 20)
+Oracles.cpp:867,20,rule,待人工看,while (Seat.Choices.Num() < 3 && Pool.Num() > 0 && Tries++ < 20)
+Oracles.cpp:877,100.0,rule,待人工看,"if (const FGodHandle Second = SecondGodFor(World, Seat); Second.IsSet() && R.FRand() * 100.0f < P.DualChance)"
+Oracles.cpp:889,100.0,rule,待人工看,const float Roll = R.FRand() * 100.0f;
+Oracles.cpp:978,100.0,algorithm,归一化、取整、容差,"const float Extra = XWModifiers::Get(World, FModifierTarget::OfCiv(CivH), TEXT(""OracleRewardPct"")).Percent / 100.0f;"
+Oracles.cpp:1023,100.0,rule,待人工看,"Parts.Add(XWText::Fmt(TEXT(""Oracle.RewardResearch""), TEXT(""Percent""), XWText::Num(Push * 100.0f)));"
+Oracles.cpp:1437,10.0,rule,待人工看,"const float Score = (Seat.IsPerson() ? T.Tier * 10.0f : 0.0f) + GetProgress(World, Seat, T);"
+Oracles.cpp:1615,100.0,rule,待人工看,"if (Rand(World).FRand() * 100.0f < DeceiveChance(World, Civ))"
+Oracles.cpp:1627,100.0,rule,待人工看,"if (Rand(World).FRand() * 100.0f < DeceiveChance(World, Civ))"
+Oracles.cpp:1673,3,rule,待人工看,if (Tier >= 3) { return bPerson; }
+Oracles.cpp:1755,0.5,rule,待人工看,"return Task.IsDual() ? 0.5f * (A + GoalProgress(World, Seat, Task, Task.Second)) : A;"
+Oracles.cpp:1904,2,rule,待人工看,"S->Main.Deadline += FMath::Max(1, Total / 2);"
+Oracles.cpp:2068,3,rule,待人工看,if (bOutPerson) { *bOutPerson = S->Main.Tier >= 3; }
+Oracles.cpp:2115,2.0,rule,待人工看,"const float Now = KindOf(G) == EOracleKind::Seek ? (G.Count > 0 ? 2.0f : G.Finder.IsSet() ? 1.0f : 0.0f) : Measure(World, Seat, G);"
+OuterGods.cpp:115,0.5,rule,待人工看,if (!Newcomer) { return 0.5f; }
+OuterGods.cpp:137,0.5,default,缺省值,return (Count > 0) ? (Sum / (float)Count) : 0.5f;
+OuterGods.cpp:160,0.5,rule,待人工看,+ Params.NegotiateCouplingWeight * (Coupling - 0.5f)
+OuterGods.cpp:174,100.0,rule,待人工看,"Lucidity, Coupling, ClamorRatio, Outcome.Chance * 100.0f, Outcome.Roll);"
+OuterGods.cpp:361,2,rule,待人工看,const int32 Cap = Closest == MAX_int32 ? Scaled : (Closest - 1) / 2;
+Pacts.cpp:58,1000000.0,algorithm,归一化、取整、容差,return (H % 1000000u) / 1000000.0f;
+Pacts.cpp:211,2.0,rule,待人工看,case EPressureDemand::Throne:      return D.DealCityBase * 2.0f;
+Pacts.cpp:432,0.5,rule,待人工看,"if (Now > 0.0f) { XWNetwork::Add(World, N(Pair.Key), TEXT(""MarriageTie""), N(Pair.Value), -Now * 0.5f, TEXT(""SpouseDied"")); }"
+Pacts.cpp:657,2.0,rule,待人工看,"return Opinion - P.VassalOpinion + (1.0f - 2.0f * Ratio) * P.VassalPowerWeight >= 0.0f ? PactOk() : Refused(World, T);"
+Pacts.cpp:814,0.01,algorithm,归一化、取整、容差,"const float Years = 1.0f / FMath::Max(0.01f, P.LoanRepayShare);"
+Pantheon.cpp:66,2,rule,待人工看,if (Count < 2)
+Pantheon.cpp:106,2.5,default,缺省值,float Desired = Params.MinSeparation * 2.5f;
+Pantheon.cpp:115,0.5,rule,待人工看,const float Push = (Distance - Desired) * 0.5f;
+ProductionQueue.cpp:111,60.0,rule,待人工看,Item.ProductionCost = 60.0f;
+ProductionQueue.cpp:290,100.0,algorithm,归一化、取整、容差,"Added.ProductionCost *= FMath::Max(0.0f, 1.0f + BuildingCostPercent / 100.0f);"
+ProductionQueue.cpp:338,32,rule,待人工看,while (Remaining > 0.0f && City->ProductionQueue.Num() > 0 && Guard < 32)
+ProductionQueue.cpp:348,100.0,algorithm,归一化、取整、容差,? 1.0f + XWParams::Get<FLandmarkParams>().AdjacentDistrictProductionPercent / 100.0f
+ProductionQueue.cpp:349,0.01,default,缺省值,": Head.Type == EProductionItemType::Wonder ? FMath::Max(0.01f, 1.0f + WonderProductionPercent / 100.0f) : 1.0f;"
+ProductionQueue.cpp:349,100.0,default,缺省值,": Head.Type == EProductionItemType::Wonder ? FMath::Max(0.01f, 1.0f + WonderProductionPercent / 100.0f) : 1.0f;"
+ReasonPool.cpp:154,0.01,algorithm,归一化、取整、容差,"const float Roll = FMath::Pow(Stream.FRand(), FMath::Max(0.01f, Params.CapacitySkew));"
+Regime.cpp:303,3,rule,待人工看,"if (O.Tier < 1 || O.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT(""Tier"")) + TEXT("" must be 1~3"")); }"
+Regime.cpp:721,12.0,algorithm,归一化、取整、容差,if (W != 0.0f) { Score += W * Ruler->GetEffectiveAttribute((EAttribute)A) / 12.0f; }
+Regime.cpp:726,50.0,algorithm,归一化、取整、容差,if (W != 0.0f) { Score += W * Ruler->Personality.GetFunction((ECognitiveFunction)F) / 50.0f; }
+Revenue.cpp:234,0.5,rule,待人工看,"+ XWParams::Get<FObedienceParams>().CentralizationWill * (XWRegime::GetCentralization(World, G->Civilization) - 0.5f)"
+Revenue.cpp:254,100.0,algorithm,归一化、取整、容差,"const float Greed = XWPersonality::GetTrait(G->Personality, EPersonalityTrait::Greed) * FMath::Max(0.0f, 1.0f - Grace / 100.0f)"
+Revenue.cpp:258,100.0,algorithm,归一化、取整、容差,"const float Rate = P.GraftBase * Greed * (P.GraftCentralizationBase - XWRegime::GetCentralization(World, Civ)) * FMath::Max(0.0f, 1.0f + Pct / 100.0f)"
+Revenue.cpp:273,100.0,algorithm,归一化、取整、容差,"return Base * FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(P->Civilization), TEXT(""SalaryPct"")).Percent / 100.0f);"
+Revenue.cpp:393,0.01,algorithm,归一化、取整、容差,const bool bShort = R.Withheld.Get(EYieldType::Gold) + R.Graft.Get(EYieldType::Gold) > 0.01f;
+Romance.cpp:37,1000000.0,algorithm,归一化、取整、容差,return (H % 1000000u) / 1000000.0f;
+Romance.cpp:213,20,rule,待人工看,Options.MergeTurns = 1 << 20;
+Romance.cpp:220,2,rule,待人工看,"TArray<FPersonHandle, TInlineAllocator<2>> Highs;"
+Romance.cpp:280,20,rule,待人工看,Options.MergeTurns = 1 << 20;
+Romance.cpp:365,20,rule,待人工看,Envy.MergeTurns = 1 << 20;
+Romance.cpp:408,20,rule,待人工看,Options.MergeTurns = 1 << 20;
+Romance.cpp:440,7,rule,待人工看,"if (RomHash(H, Turn * 7 + Tie.Target.Index) < Chance) { Dying.Add(H); break; }"
+Romance.cpp:495,13,rule,待人工看,"if (RomHash(A, Turn * 13 + B.Index) >= RP().AdoptChance) { continue; }"
+Romance.cpp:609,3,rule,待人工看,"if (RomHash(F, World.GetCurrentTurn() * 3 + 1) < RP().PurgeFavoriteChance)"
+Romance.cpp:710,2,default,缺省值,return Office && Office->Tier <= 2 ? XWParams::Get<FFamilyParams>().DowryOfficial : 0.0f;
+Romance.cpp:801,100.0,algorithm,归一化、取整、容差,return 1.0f + Pct / 100.0f;
+Romance.cpp:821,100.0,algorithm,归一化、取整、容差,"return FMath::Max(0.0f, 1.0f - Pct / 100.0f);"
+Romance.cpp:845,31,rule,待人工看,"if (!RomAlive(World, E.Leader) || !RomAlive(World, Target) || RomHash(E.Leader, Turn * 31 + E.Id) >= Pa.SeducedChance) { continue; }"
+Rules.cpp:172,100.0,algorithm,归一化、取整、容差,"const float Bold = XWAIUtility::GetTendency(World, Actor, ETendency::Boldness) / 100.0f;"
+Rules.cpp:183,20.0,algorithm,归一化、取整、容差,"C.Inputs.Add(TEXT(""Power""), FMath::Clamp(Attrs.Num() > 0 ? Sum / Attrs.Num() / 20.0f : 0.5f, 0.0f, 1.0f));"
+Rules.cpp:183,0.5,algorithm,归一化、取整、容差,"C.Inputs.Add(TEXT(""Power""), FMath::Clamp(Attrs.Num() > 0 ? Sum / Attrs.Num() / 20.0f : 0.5f, 0.0f, 1.0f));"
+Rules.cpp:184,0.5,algorithm,归一化、取整、容差,"C.Inputs.Add(TEXT(""Fit""), FMath::Clamp(0.5f + 0.5f * M.Bold * (2.0f * Bold - 1.0f), 0.0f, 1.0f));"
+Rules.cpp:184,0.5,algorithm,归一化、取整、容差,"C.Inputs.Add(TEXT(""Fit""), FMath::Clamp(0.5f + 0.5f * M.Bold * (2.0f * Bold - 1.0f), 0.0f, 1.0f));"
+Rules.cpp:184,2.0,algorithm,归一化、取整、容差,"C.Inputs.Add(TEXT(""Fit""), FMath::Clamp(0.5f + 0.5f * M.Bold * (2.0f * Bold - 1.0f), 0.0f, 1.0f));"
+Rules.cpp:451,0.5,rule,待人工看,"const float Will = XWAuthority::GetWill(World, Governor, City.Civilization) + Pa.CentralizationWill * (XWRegime::GetCentralization(World, City.Civiliz"
+Rules.cpp:1357,16,rule,待人工看,for (int32 R = 1; R <= Radius && Out.Num() < 16; ++R)
+Rules.cpp:1362,16,rule,待人工看,"for (int32 Tile : Ring) { if (Tile != Exclude && IsScoutFrontier(World, *Known, Tile) && Out.Num() < 16) { Out.Add(Tile); } }"
+Rules.cpp:2696,100.0,rule,待人工看,"TEXT(""Landmark""), FText::FromString(Def ? Def->DisplayName : Inst.Id.ToString()), TEXT(""Tier""), XWText::Int(Tier), TEXT(""Stage""), XWText::Int(Stage + "
+Rules.cpp:2815,3,rule,待人工看,bOutNeedExtraordinary = Tier >= 3;
+Rules.cpp:2821,3,rule,待人工看,if (Tier >= 3) { bOutNeedExtraordinary = true; }
+Rules.cpp:2836,2,rule,待人工看,"if (World.GetGrid().GetDistance(O.TileIndex, EnemyTile) > 2) { return; }"
+Rules.cpp:3024,1000,rule,待人工看,for (int32 Guard = 0; Guard < 1000; ++Guard)
+Rules.cpp:3844,3.0,rule,待人工看,"const float Plus = (XWBonds::GetEffective(World, King, TEXT(""Trust""), H) + XWBonds::GetEffective(World, King, TEXT(""Respect""), H) + XWBonds::GetCare(W"
+Rules.cpp:4137,10.0,rule,待人工看,"const float Score = Chance * (1.0f + ClueWeight * (float)XWExploration::GetProgress(S, CivHandle).Clues) / (1.0f + (float)Dist / 10.0f);"
+Rules.cpp:4151,100.0,rule,待人工看,"TEXT(""Chance""), XWText::Num(BestChance * 100.0f), TEXT(""Clues""), XWText::Int(XWExploration::GetProgress(*Best, CivHandle).Clues));"
+Rules.cpp:4169,2,rule,待人工看,"if (!Capital || !Known || DispatchRoom(World, CapitalHandle, *Capital) < 2) { return; }"
+Rules.cpp:4361,1000.0,algorithm,归一化、取整、容差,"World.RuleTurns, World.RuleTurns > 0 ? World.RuleObserveSeconds * 1000.0 / World.RuleTurns : 0.0));"
+Sequence.cpp:339,100.0,algorithm,归一化、取整、容差,"const float Rate = 1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT(""ServeRatePct"")).Percent / 100.0f;"
+Sequence.cpp:638,100.0,algorithm,归一化、取整、容差,"* FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT(""PromotionBonusPct"")).Percent / 100.0f);"
+Sequence.cpp:663,100.0,rule,待人工看,"*Person->Name, Chance * 100.0f, Person->GetHeldDivinity());"
+Serenity.cpp:132,0.5,rule,待人工看,"return FMath::CeilToFloat(FMath::Max(0, Population) * 0.5f);"
+Serenity.cpp:232,100.0,algorithm,归一化、取整、容差,"* (1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT(""MoodSwingPct"")).Percent / 100.0f);"
+Serenity.cpp:235,100.0,algorithm,归一化、取整、容差,"return FMath::Clamp(P.MoraleBase + Stances + Moods, 0.0f, 100.0f);"
+Serenity.cpp:287,20,rule,待人工看,Options.MergeTurns = 1 << 20;
+Serenity.cpp:290,20,rule,待人工看,IdentityOptions.MergeTurns = 1 << 20;
+Serenity.cpp:293,20,rule,待人工看,TasteOptions.MergeTurns = 1 << 20;
+SignatureSkills.cpp:330,2,rule,待人工看,return PlaystyleIndex(GetGodSkillPlaystyle(S->Id)) * 2 + (S->Kind == ESkillKind::Domain ? 1 : 0);
+SimStats.cpp:246,40.0,rule,待人工看,S.Over40 += V.Value >= 40.0f ? 1 : 0;
+SimStats.cpp:247,60.0,rule,待人工看,S.Over60 += V.Value >= 60.0f ? 1 : 0;
+SimStats.cpp:415,100.0,default,缺省值,const float Share = Total > 0 ? 100.0f * H.Value / Total : 0.0f;
+SkillEffects.cpp:302,3.0,content,内容加载 / 表解析 / 生成分布,"if (Number < 3.0) { OutErrors.Add(Where + TEXT("" Branches must be at least 3 (use TwoBranches for 2)"")); }"
+SkillEffects.cpp:345,100,content,内容加载 / 表解析 / 生成分布,else { C->Kind = EOpCondition::RoundBetween; C->Value = (float)(FMath::RoundToInt(FromRound) * 100 + FMath::RoundToInt(UntilRound)); }
+SkillEffects.cpp:515,100.0,content,内容加载 / 表解析 / 生成分布,"return FMath::Clamp(FCString::Atof(*Text) / 100.0f, 0.0f, 1.0f);"
+Spatial.cpp:90,2,rule,待人工看,"bool SpatialIsCliff(const FXWWorld& World, int32 A, int32 B) { return FMath::Abs(SpatialTier(World, A) - SpatialTier(World, B)) >= 2; }"
+Spatial.cpp:96,2,rule,待人工看,"return World.GetGrid().GetDistance(A, B) + (Diff >= 2 ? Diff - 1 : 0);"
+Stances.cpp:20,20,rule,待人工看,constexpr int32 StanceMergeAlways = 1 << 20;
+Stances.cpp:50,100.0,algorithm,归一化、取整、容差,"XWNetwork::Add(World, Me, FaithKind, God, FMath::Clamp(Value, 0.0f, 100.0f) - XWNetwork::Get(World, Me, FaithKind, God), Options);"
+Stances.cpp:64,100.0,algorithm,归一化、取整、容差,const float Delta = -F.Value * P.FaithCoolingPercent / 100.0f;
+Stances.cpp:65,0.01,algorithm,归一化、取整、容差,"if (Delta <= -0.01f) { SetFaith(World, Me, F.Key, F.Value + Delta, TEXT(""Cooling""), StanceMergeAlways); }"
+Stances.cpp:163,0.01,algorithm,归一化、取整、容差,if (FMath::Abs(Delta) >= 0.01f)
+Stances.cpp:208,10.0,rule,待人工看,"if (F.Key != New && F.Value >= NewFaith) { SetFaith(World, Me, F.Key, NewFaith - 10.0f, Reason); }"
+Stances.cpp:287,50.0,default,缺省值,float BestValue = 50.0f - KINDA_SMALL_NUMBER;
+Stances.cpp:303,5,rule,待人工看,if (++Bad <= 5)
+Stances.cpp:324,100.0,algorithm,归一化、取整、容差,"return FMath::Clamp(Target + Bonus, 0.0f, 100.0f);"
+Tastes.cpp:152,2,rule,待人工看,OutMin = (EAppeasementTier)((int32)Tier * 2);
+Tastes.cpp:153,2,rule,待人工看,OutMax = (EAppeasementTier)((int32)Tier * 2 + 1);
+Tastes.cpp:176,4,rule,待人工看,for (int32 I = 0; I < 4; ++I)
+Tastes.cpp:204,100.0,algorithm,归一化、取整、容差,if (Love > 0.0f) { Values.FindOrAdd(Index) += Params.GodLove * Love / 100.0f; }
+Tastes.cpp:244,100.0,algorithm,归一化、取整、容差,"const float Value = FMath::Clamp(Values[Index], -100.0f, 100.0f);"
+Tastes.cpp:244,100.0,algorithm,归一化、取整、容差,"const float Value = FMath::Clamp(Values[Index], -100.0f, 100.0f);"
+Tastes.cpp:245,0.5,rule,待人工看,"if (FMath::Abs(Value) >= 0.5f) { XWInterests::SetTaste(World, Person, Index, Value, TEXT(""Birth"")); }"
+Tastes.cpp:410,0.5,rule,待人工看,"Opt.Affection = Base * FMath::Pow(0.5f, (float)RecentGifts(World, Giver, Recipient));"
+TradeRoutes.cpp:280,2,rule,待人工看,if (!Path.bSuccess || Path.Tiles.Num() < 2)
+TradeRoutes.cpp:316,100.0,algorithm,归一化、取整、容差,"return FMath::Max(0.0f, 1.0f + Percent / 100.0f) * (World.TradeParams.GoldPerTurn * Multiplier"
+UnitActions.cpp:101,3,rule,待人工看,"static bool GetHarvestTargets(EUnitAction Action, TArray<FName, TInlineAllocator<3>>& Out)"
+UnitActions.cpp:202,3,rule,待人工看,"TArray<FName, TInlineAllocator<3>> Targets;"
+UnitActions.cpp:293,100.0,algorithm,归一化、取整、容差,"* (1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(Receiver), TEXT(""ClearYieldPct"")).Percent / 100.0f);"
+XWWorld.cpp:430,2,rule,待人工看,const int32 Center = (Grid.GetHeight() / 2) * Grid.GetWidth() + Grid.GetWidth() / 2;
+XWWorld.cpp:430,2,rule,待人工看,const int32 Center = (Grid.GetHeight() / 2) * Grid.GetWidth() + Grid.GetWidth() / 2;
+XWWorld.cpp:543,2,rule,待人工看,const int32 Center = (Grid.GetHeight() / 2) * Grid.GetWidth() + Grid.GetWidth() / 2;
+XWWorld.cpp:543,2,rule,待人工看,const int32 Center = (Grid.GetHeight() / 2) * Grid.GetWidth() + Grid.GetWidth() / 2;
+XWWorld.cpp:1051,2,rule,待人工看,"if (Path.Tiles.Num() >= 2 && XWMovement::IsClimbStep(GetMap(), Path.Tiles[Path.Tiles.Num() - 2], GoalTile, GetMovementParamsFor(PersonHandle)))"
+XWWorld.cpp:1088,0.1,rule,待人工看,"Out.RoadCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT(""RoadCost""), MovementParams.RoadCost));"
+XWWorld.cpp:1089,0.1,rule,待人工看,"Out.RoadRiverCrossingCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT(""RoadRiverCrossingCost""), MovementParams.RoadRiverCrossingCost));"
+XWWorld.cpp:1159,60.0,default,缺省值,float Cost = 60.0f;
+XWWorld.cpp:1165,0.5,rule,待人工看,if (GetUniqueDistrictTypeOf(Civilization) == Type) { Cost *= 0.5f; }
+XWWorld.cpp:1719,64,rule,待人工看,while (TurnManager.GetCurrentTurn() == StartTurn && Guard < 64)
+XWWorld.cpp:1818,100.0,algorithm,归一化、取整、容差,"const float AdjacencyScale = FMath::Max(0.0f, 1.0f + XWModifiers::Get(*this, FModifierTarget::OfCity(City), TEXT(""AdjacencyPct"")).Percent / 100.0f);"
+YieldTypes.cpp:143,6,rule,待人工看,"TArray<FLandmarkId, TInlineAllocator<6>> Seen;"
+YieldTypes.cpp:203,2,rule,待人工看,"const int32 Times = FMath::Min(Same / 2, FMath::Max(0, XWParams::Get<FDistrictParams>().SameNeighborMaxTimes));"
+YogAbilities.cpp:144,100.0,algorithm,归一化、取整、容差,"if (D.Strain > 0.0f) { P->Strain = FMath::Clamp(P->Strain + D.Strain, 0.0f, 100.0f); }"
+YogStart.cpp:125,2,rule,待人工看,for (int32 Radius = 1; Radius <= 2; ++Radius)

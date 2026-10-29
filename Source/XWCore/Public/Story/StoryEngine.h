@@ -160,6 +160,10 @@ struct FStoryParams
 	/** 「被很多人在乎」：在乎他（`XWBonds::GetCare` ≥ 这条线）的人数到几，死了进编年史 */
 	float CherishedCareLine = 40.0f;
 	int32 CherishedCount = 3;
+	/** 剧情条件「在乎的人数」：在乎到这么多才数（第一版落地 L9c-E1 从代码挪来） */
+	float CountCareLine = 40.0f;
+	/** 剧情条件「记恨的人数」：记恨到这么多才数（第一版落地 L9c-E1 从代码挪来） */
+	float CountGrudgeLine = 40.0f;
 };
 
 /** 世界里剧情的状态（进存档） */

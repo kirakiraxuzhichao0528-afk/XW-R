@@ -50,6 +50,10 @@ struct FStancesParams
 	float LoyaltyHatred = -0.6f;
 	/** 每年往目标靠近多少（0~1） */
 	float LoyaltyApproach = 0.2f;
+	/** 信仰：对一位神到这么多（且最高）才算信它（第一版落地 L9c-E1 从代码挪来） */
+	float FaithLine = 50.0f;
+	/** 信仰：不再信任何神时，过线的压到这么多（第一版落地 L9c-E1 从代码挪来） */
+	float FaithDropTo = 40.0f;
 };
 
 namespace XWStances

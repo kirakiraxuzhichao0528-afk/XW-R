@@ -78,6 +78,8 @@ struct FFactionParams
 	int32 PetitionWaitTurns = 6;
 	/** 扶植代理人办成：他对犹格（下令的王）感恩 + */
 	float ProxyGratitude = 15.0f;
+	/** 派系不满：势力过线时每回合 + DiscontentStep × (这个 − 中央集权度)（第一版落地 L9c-E1 从代码挪来） */
+	float CentralizationBase = 1.5f;
 };
 
 namespace XWFactions

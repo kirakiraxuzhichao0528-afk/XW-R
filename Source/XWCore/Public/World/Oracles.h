@@ -301,6 +301,14 @@ struct FOracleParams
 	float OfferBelieverRespect = 3.0f;
 	float OfferOtherResentment = 5.0f;
 	float OfferWillingResentment = 10.0f;
+	/** 神谕「被膜拜」：对他的尊敬到这么多的人才算（第一版落地 L9c-E1 从代码挪来） */
+	float WorshipLine = 60.0f;
+	/** 神谕「恐惧」：对他的恐惧到这么多的人才算（第一版落地 L9c-E1 从代码挪来） */
+	float DreadLine = 40.0f;
+	/** 神谕「执念」：对谁的情欲到这么多算执念（第一版落地 L9c-E1 从代码挪来） */
+	float ObsessionLustLine = 60.0f;
+	/** 神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（第一版落地 L9c-E1 从代码挪来） */
+	float CareLine = 40.0f;
 };
 
 namespace XWOracles

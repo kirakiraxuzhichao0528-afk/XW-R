@@ -163,44 +163,10 @@ const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type)
 	return Found ? *Found : Default;
 }
 
-/** ⭐ 区域自带的基础产出（⏳ 占位数值） */
+/** 区域自带的基础产出：`Districts.csv` 的 BaseYields 列（第一版落地 L9c-E1 从这里的 switch 挪过去，数不变；城市中心的 2 金币是税基，偏离文明6，原注释搬进表头） */
 FYields GetBaseYields(EDistrictType Type)
 {
-	FYields Result;
-
-	switch (Type)
-	{
-	// --- ⏳⏳ **城市中心的基础税基**（M8.7-R，2026-09-09 用户要求：「加产出」）---
-	//
-	//   ⚠️⚠️ 这一条**偏离文明6** —— ⭐ 文明6 的城市中心不产金币，
-	//      那里的金币来自**地块 + 商业中心 + 商路**，⚠️ 而亏损由**玩家**去管。
-	//
-	//   ⭐ 本作的实测问题：金币只从 海岸/湖泊地块 + 商业中心 + 市场 + 商路 来，
-	//      ⚠️ 而 600 回合里**市场只建成过 1 座** —— ⭐⭐ 内陆城基本零收入，
-	//      每栋楼却要 1–2 金币维护。⚠️ 于是每个文明都稳定欠债。
-	//
-	//   ⭐⭐ **文明6 的正解是把商业中心那条线开起来**（那是 AI 的问题，不是数值），
-	//      ⏳ 这里先给一个税基把账面拉平，🔗 M8.8 真算经济模型时再回来。
-	//   ⚠️ 记在这里，别让它变成"一直就是这样"。
-	case EDistrictType::CityCenter:           Result.Set(EYieldType::Gold, 2.0f); break;
-
-	case EDistrictType::HolySite:             Result.Set(EYieldType::Faith, 1.0f); break;
-	case EDistrictType::Campus:               Result.Set(EYieldType::Science, 1.0f); break;
-	case EDistrictType::Encampment:           Result.Set(EYieldType::Production, 1.0f); break;
-	case EDistrictType::Workshop:             Result.Set(EYieldType::Production, 1.0f); break;   // 工匠区（4d，占位）
-	// ⚠️ 2026-09-26：神性回廊（40 神性 / 回合）删除（旧 H-101）。
-	//    神性改由王庭 +2、旧日方尖碑 +3 起步（建筑核定表 B1）。
-	default:
-		// 保护区、政府广场没有区域基础产出
-		break;
-	}
-
-	// ⚠️ 2026-09-22：原先这里有「神迹轨产出 ×1.5 且额外渗神性」那一段 ——
-	//    ⭐ 轨道已整个删除（用户：「现在不要神迹轨了」）。
-
-
-
-	return Result;
+	return XWDistrict::GetTableBaseYields(Type);
 }
 
 float GetDistrictHousing(EDistrictType Type, const FTile& Tile)
@@ -306,6 +272,8 @@ namespace
 		TArray<FName> Tags;
 		float GoldMaintenance = 0.0f;
 		FYields SpecialistYields;
+		/** 区域自带的基础产出（L9c-E1） */
+		FYields BaseYields;
 		FName Constellation;   // 学者专长（2026-10-26）
 	};
 
@@ -314,7 +282,7 @@ namespace
 
 	void LoadDistrictTable(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("GoldMaintenance"), TEXT("SpecialistYields") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("GoldMaintenance"), TEXT("SpecialistYields"), TEXT("BaseYields") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Districts.csv"), Required, T, OutErrors);
 		TArray<FDistrictRow> Out;
@@ -332,6 +300,7 @@ namespace
 			XWData::ParseIdList(T, Row, TEXT("Tags"), Out[Index].Tags);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("GoldMaintenance")), Out[Index].GoldMaintenance, OutErrors);
 			XWData::ParseYieldsCell(T, Row, T.FindColumn(TEXT("SpecialistYields")), Out[Index].SpecialistYields, OutErrors);
+			XWData::ParseYieldsCell(T, Row, T.FindColumn(TEXT("BaseYields")), Out[Index].BaseYields, OutErrors);
 			Out[Index].Constellation = XWData::ParseIdCell(T, Row, TEXT("Constellation"));
 		}
 		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
@@ -377,6 +346,12 @@ FYields GetSpecialistYields(EDistrictType Type)
 {
 	const FDistrictRow* Row = DistrictRowOf(Type);
 	return Row ? Row->SpecialistYields : FYields();
+}
+
+FYields GetTableBaseYields(EDistrictType Type)
+{
+	const FDistrictRow* Row = DistrictRowOf(Type);
+	return Row ? Row->BaseYields : FYields();
 }
 
 FName GetConstellation(EDistrictType Type)

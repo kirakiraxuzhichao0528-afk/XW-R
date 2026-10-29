@@ -229,6 +229,31 @@ namespace
 			}
 			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements elsewhere: stateless people %d, monsters %d, ground or unclaimed %d"), Turn, StatelessHeld, MonsterHeld, Ground);
 		}
+		// 持有的账按产出与原因的合计（第一版落地 L9c-E4，数值模型读）：从开局起的累计，进（落到持有者手里）、出（从持有者手里走）；
+		// 同一笔转账在给的人记出、收的人记进，所以「进 − 出」是这一原因凭空生出（正）或消掉（负）的量
+		{
+			TMap<FString, TPair<double, double>> Sum;
+			auto Key = [](EYieldType Y, FName Reason) { return FString::Printf(TEXT("%s/%s"), GetYieldId(Y), Reason.IsNone() ? TEXT("-") : *Reason.ToString()); };
+			for (const FLedgerYearSum& S : World.Holdings.Sums)
+			{
+				TPair<double, double>& V = Sum.FindOrAdd(Key(S.Yield, S.Reason));
+				V.Key += S.In;
+				V.Value += S.Out;
+			}
+			XWHoldings::ForEachEntry(World, [&Sum, &Key](const FLedgerEntry& E)
+			{
+				TPair<double, double>& V = Sum.FindOrAdd(Key(E.Yield, E.Reason));
+				if (E.To.IsSet() && E.To.Kind != EHolderKind::World) { V.Key += E.Amount; }
+				if (E.From.IsSet() && E.From.Kind != EHolderKind::World) { V.Value += E.Amount; }
+			});
+			Sum.KeySort([](const FString& A, const FString& B) { return A < B; });
+			FString Text;
+			for (const TPair<FString, TPair<double, double>>& V : Sum)
+			{
+				Text += FString::Printf(TEXT("%s%s in=%.1f out=%.1f"), Text.IsEmpty() ? TEXT("") : TEXT(" | "), *V.Key, V.Value.Key, V.Value.Value);
+			}
+			UE_LOG(LogTemp, Display, TEXT("[XW.Ledger] turn %d %s"), Turn, *Text);
+		}
 		// 关系网络盘点（第一版落地 L9c-3a 诊断）：每种数值关系 条数 / 平均 / ≥ 40 / ≥ 60 / 和上一次快照比平均涨落；身份（标签）只数条数
 		{
 			struct FKindStat { int32 N = 0; double Sum = 0.0; int32 Over40 = 0; int32 Over60 = 0; };

@@ -118,6 +118,8 @@ struct FRevenueParams
 	float DockPayResentment = 5.0f;
 	float RecoverResentment = 10.0f;
 	float GraftContempt = 15.0f;
+	/** 贪污：比例 × (这个 − 中央集权度)（第一版落地 L9c-E1 从代码挪来） */
+	float GraftCentralizationBase = 1.5f;
 };
 
 namespace XWRevenue

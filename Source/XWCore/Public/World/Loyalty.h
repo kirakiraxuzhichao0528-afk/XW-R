@@ -89,6 +89,10 @@ struct FLoyaltyParams
 
 	/** 城的全部产出 ×（1 − 这个 × 抵抗者占比） */
 	float ResistYieldPenalty;
+	/** 城主平乱挑「教化」的权 = 这个 + EdifyPickFaith × 信仰度 ÷ 100（第一版落地 L9c-E1 从代码挪来） */
+	float EdifyPickBase = 0.8f;
+	/** 城主平乱「教化」：信仰度的权（第一版落地 L9c-E1 从代码挪来） */
+	float EdifyPickFaith = 0.45f;
 };
 
 /** 本国对一座城的照料：本城的人对本国的认同每年 + 几（负数是扣） */

@@ -28,6 +28,8 @@ struct FErrandParams
 	/** 拨动命运（第一版落地 L5f）：下一次判定往好的一边推一档——进度 × 它一回合；探索的骰子 + NudgeDie；这一回合不判败露 */
 	float NudgeProgress = 1.5f;
 	int32 NudgeDie = 4;
+	/** 差事：每过这么多进度进下一个子目标（规划网）（第一版落地 L9c-E1 从代码挪来） */
+	float StageProgress = 25.0f;
 };
 
 /** 差事的状态 */

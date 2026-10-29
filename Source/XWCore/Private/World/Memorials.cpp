@@ -180,7 +180,7 @@ namespace
 	float WillToward(const FXWWorld& World, FPersonHandle Who, FCivilizationHandle Civ)
 	{
 		const FKingRegard R = XWAuthority::GetRegard(World, Who, World.GetRulerOf(Civ));
-		return R.Grace + 0.5f * R.Dread - R.Hate + 0.3f * (XWAuthority::GetLegitimacy(World, Civ) - 50.0f);
+		return R.Grace + XWParams::Get<FMemorialParams>().WillDreadWeight * R.Dread - R.Hate + XWParams::Get<FMemorialParams>().WillLegitimacyWeight * (XWAuthority::GetLegitimacy(World, Civ) - XWParams::Get<FMemorialParams>().WillLegitimacyMid);
 	}
 
 	/** 他自己的瞒意（C0-04：不掷骰） */
@@ -1178,7 +1178,7 @@ EMemorialVerdict DecideDelegated(const FXWWorld& World, const FMemorial& M, FPer
 		if (!H.IsSet()) { return false; }
 		if (H == Delegate) { return true; }
 		const FRelationTie* T = XWNetwork::FindTie(World, FNetNode::Of(Delegate), FNetNode::Of(H));
-		return T && (T->Get(TEXT("Affection")) >= 40.0f || T->HasLabel(TEXT("Lover")) || T->HasLabel(TEXT("Spouse")) || T->HasLabel(TEXT("SwornSibling")));
+		return T && (T->Get(TEXT("Affection")) >= XWParams::Get<FMemorialParams>().DelegateCloseAffection || T->HasLabel(TEXT("Lover")) || T->HasLabel(TEXT("Spouse")) || T->HasLabel(TEXT("SwornSibling")));
 	};
 	if ((M.Form == EMemorialForm::Impeach || M.Form == EMemorialForm::Confession) && Close(M.Subject)) { return EMemorialVerdict::Hold; }   // 揭他或他亲友的事：压下
 	const FMemorialCauseDef* Cause = FindCause(M.Cause);

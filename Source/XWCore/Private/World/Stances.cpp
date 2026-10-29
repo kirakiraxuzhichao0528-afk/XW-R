@@ -197,7 +197,7 @@ void SetBelief(FXWWorld& World, FPersonHandle Person, FGodHandle God, FName Reas
 		// 不再信任何神：过线的都压到线下
 		for (const TPair<FNetNode, float>& F : Faiths)
 		{
-			if (F.Value >= 50.0f) { SetFaith(World, Me, F.Key, 40.0f, Reason); }
+			if (F.Value >= XWParams::Get<FStancesParams>().FaithLine) { SetFaith(World, Me, F.Key, XWParams::Get<FStancesParams>().FaithDropTo, Reason); }
 		}
 		return;
 	}

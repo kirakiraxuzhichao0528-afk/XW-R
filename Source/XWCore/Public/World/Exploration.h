@@ -225,6 +225,14 @@ struct FExplorationParams
 	float FeudDanger = 30.0f;
 	/** 私吞：队长按贪率留下一件道具的几率倍数（贪率 × 这个数） */
 	float EmbezzleScale = 1.0f;
+	/** 探索的判定：成功率 = (四维 − 这个) ÷ CheckAttrSpan，夹在 CheckChanceMin ~ CheckChanceMax（第一版落地 L9c-E1 从代码挪来） */
+	float CheckAttrBase = 8.0f;
+	/** 探索的判定：四维每多这么多成功率 + 100%（第一版落地 L9c-E1 从代码挪来） */
+	float CheckAttrSpan = 10.0f;
+	/** 探索的判定：成功率最低（第一版落地 L9c-E1 从代码挪来） */
+	float CheckChanceMin = 0.10f;
+	/** 探索的判定：成功率最高（第一版落地 L9c-E1 从代码挪来） */
+	float CheckChanceMax = 0.95f;
 };
 
 /** 落叶之地的数（`Params.csv` 的 FallenLeaf 段；照原来挖宝的数） */

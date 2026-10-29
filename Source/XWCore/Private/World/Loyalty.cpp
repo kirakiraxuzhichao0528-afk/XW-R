@@ -655,7 +655,7 @@ void TickTurnPacify(FXWWorld& World)
 		const TPair<FName, float> Options[] = {
 			{ ConciliateKind, XWPersonality::GetTrait(Gov->Personality, EPersonalityTrait::Warmth) },
 			{ SuppressKind, XWPersonality::GetTrait(Gov->Personality, EPersonalityTrait::Grudge) },
-			{ EdifyKind, 0.8f + 0.45f * Faith / 100.0f } };
+			{ EdifyKind, World.LoyaltyParams.EdifyPickBase + World.LoyaltyParams.EdifyPickFaith * Faith / 100.0f } };
 		FName Pick;
 		float Best = -1.0f;
 		for (const TPair<FName, float>& O : Options)   // 同分取靠前的

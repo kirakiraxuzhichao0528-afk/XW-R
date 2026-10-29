@@ -251,7 +251,7 @@ namespace
 		const float Mine = SidePower(World, P.Target, P.TargetSide);
 		const float Theirs = SidePower(World, P.Initiator, P.InitiatorSide);
 		float Ratio = PP().PressureYieldRatio;
-		if (XWNetwork::GetCount(World, N(P.Initiator), N(P.Target), TEXT("LoanArrears")) > 0) { Ratio += 0.2f; }   // 欠着我的债（国与国的把柄）
+		if (XWNetwork::GetCount(World, N(P.Initiator), N(P.Target), TEXT("LoanArrears")) > 0) { Ratio += PP().ArrearsYieldBonus; }   // 欠着我的债（国与国的把柄）
 		return Mine < Theirs * Ratio;
 	}
 

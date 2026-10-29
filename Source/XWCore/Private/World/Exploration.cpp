@@ -1389,7 +1389,7 @@ float GetFeudDanger(const FXWWorld& World, FPersonHandle Leader, const TArray<FP
 
 FName GetMapDefId() { return FName(TEXT("TreasureMap")); }
 
-float GetCheckChance(float Attribute) { return FMath::Clamp((Attribute - 8.0f) / 10.0f, 0.10f, 0.95f); }
+float GetCheckChance(float Attribute) { const FExplorationParams& P = XWParams::Get<FExplorationParams>(); return FMath::Clamp((Attribute - P.CheckAttrBase) / P.CheckAttrSpan, P.CheckChanceMin, P.CheckChanceMax); }
 
 const FFallenLeafKindDef* FindLeafKind(FName Id)
 {

@@ -209,6 +209,14 @@ struct FMemorialParams
 	float GreetingGraceBelow = 30.0f;
 	/** 学者献策：准了那位学者感恩 + */
 	float ScholarGratitude = 3.0f;
+	/** 他心里的王（意愿，同过审）= 恩 + 这个 × 威 − 恨 + WillLegitimacyWeight × (名分 − WillLegitimacyMid)（第一版落地 L9c-E1 从代码挪来） */
+	float WillDreadWeight = 0.5f;
+	/** 他心里的王：名分的权（第一版落地 L9c-E1 从代码挪来） */
+	float WillLegitimacyWeight = 0.3f;
+	/** 他心里的王：名分以这个为中（第一版落地 L9c-E1 从代码挪来） */
+	float WillLegitimacyMid = 50.0f;
+	/** 代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（第一版落地 L9c-E1 从代码挪来） */
+	float DelegateCloseAffection = 40.0f;
 };
 
 namespace XWMemorials

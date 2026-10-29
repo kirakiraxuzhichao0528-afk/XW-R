@@ -255,7 +255,7 @@ float GetGraftRate(const FXWWorld& World, FPersonHandle Governor)
 		* (XWNetwork::HasLabelAny(World, FNetNode::Of(Governor), TEXT("AimWealth")) ? 1.0f + P.GoalWealthGreed : 1.0f)   // 敛财（L8c6-7）
 		* (1.0f - (bCensor ? P.GraftCensor : 0.0f)) * (1.0f - (bLeverage ? P.GraftLeverage : 0.0f)) * (1.0f + P.GraftDependents * Dependents(World, Governor));
 	const float Pct = XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("GraftPct")).Percent;   // 养廉 −50%
-	const float Rate = P.GraftBase * Greed * (1.5f - XWRegime::GetCentralization(World, Civ)) * FMath::Max(0.0f, 1.0f + Pct / 100.0f);
+	const float Rate = P.GraftBase * Greed * (P.GraftCentralizationBase - XWRegime::GetCentralization(World, Civ)) * FMath::Max(0.0f, 1.0f + Pct / 100.0f);
 	return FMath::Clamp(Rate, 0.0f, P.GraftMax);
 }
 

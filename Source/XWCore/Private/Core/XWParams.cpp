@@ -294,6 +294,8 @@ namespace
 		V.Field(TEXT("SuppressHatred"), P.SuppressHatred);
 		V.Field(TEXT("EdifyFaith"), P.EdifyFaith);
 		V.Field(TEXT("ResistYieldPenalty"), P.ResistYieldPenalty);
+		V.Field(TEXT("EdifyPickBase"), P.EdifyPickBase);
+		V.Field(TEXT("EdifyPickFaith"), P.EdifyPickFaith);
 	}
 
 	void Visit(FSerenityParams& P, FXWParamVisitor& V)
@@ -394,6 +396,7 @@ namespace
 	void Visit(FPromotionParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TierCoverage"), P.TierCoverage);
+		V.Field(TEXT("TierStoredReason"), P.TierStoredReason);
 		V.Field(TEXT("TierHeadBonus"), P.TierHeadBonus);
 		V.Field(TEXT("TierOtherBonus"), P.TierOtherBonus);
 		V.Field(TEXT("OvertierFailPerPiece"), P.OvertierFailPerPiece);
@@ -441,6 +444,10 @@ namespace
 		V.Field(TEXT("FeudLine"), P.FeudLine);
 		V.Field(TEXT("FeudDanger"), P.FeudDanger);
 		V.Field(TEXT("EmbezzleScale"), P.EmbezzleScale);
+		V.Field(TEXT("CheckAttrBase"), P.CheckAttrBase);
+		V.Field(TEXT("CheckAttrSpan"), P.CheckAttrSpan);
+		V.Field(TEXT("CheckChanceMin"), P.CheckChanceMin);
+		V.Field(TEXT("CheckChanceMax"), P.CheckChanceMax);
 	}
 
 	void Visit(FDossierParams& P, FXWParamVisitor& V)
@@ -517,6 +524,10 @@ namespace
 		V.Field(TEXT("OfferBelieverRespect"), P.OfferBelieverRespect);
 		V.Field(TEXT("OfferOtherResentment"), P.OfferOtherResentment);
 		V.Field(TEXT("OfferWillingResentment"), P.OfferWillingResentment);
+		V.Field(TEXT("WorshipLine"), P.WorshipLine);
+		V.Field(TEXT("DreadLine"), P.DreadLine);
+		V.Field(TEXT("ObsessionLustLine"), P.ObsessionLustLine);
+		V.Field(TEXT("CareLine"), P.CareLine);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)
@@ -541,6 +552,7 @@ namespace
 		V.Field(TEXT("EvalTurnsLeftShare"), P.EvalTurnsLeftShare);
 		V.Field(TEXT("NudgeProgress"), P.NudgeProgress);
 		V.Field(TEXT("NudgeDie"), P.NudgeDie);
+		V.Field(TEXT("StageProgress"), P.StageProgress);
 	}
 
 	void Visit(FHoldingsParams& P, FXWParamVisitor& V)
@@ -594,6 +606,7 @@ namespace
 		V.Field(TEXT("DockPayResentment"), P.DockPayResentment);
 		V.Field(TEXT("RecoverResentment"), P.RecoverResentment);
 		V.Field(TEXT("GraftContempt"), P.GraftContempt);
+		V.Field(TEXT("GraftCentralizationBase"), P.GraftCentralizationBase);
 	}
 
 	void Visit(FDisasterParams& P, FXWParamVisitor& V)
@@ -636,6 +649,7 @@ namespace
 		V.Field(TEXT("BacklashYears"), P.BacklashYears);
 		V.Field(TEXT("PetitionWaitTurns"), P.PetitionWaitTurns);
 		V.Field(TEXT("ProxyGratitude"), P.ProxyGratitude);
+		V.Field(TEXT("CentralizationBase"), P.CentralizationBase);
 	}
 
 	void Visit(FMemorialParams& P, FXWParamVisitor& V)
@@ -664,6 +678,10 @@ namespace
 		V.Field(TEXT("RetireShare"), P.RetireShare);
 		V.Field(TEXT("GreetingGraceBelow"), P.GreetingGraceBelow);
 		V.Field(TEXT("ScholarGratitude"), P.ScholarGratitude);
+		V.Field(TEXT("WillDreadWeight"), P.WillDreadWeight);
+		V.Field(TEXT("WillLegitimacyWeight"), P.WillLegitimacyWeight);
+		V.Field(TEXT("WillLegitimacyMid"), P.WillLegitimacyMid);
+		V.Field(TEXT("DelegateCloseAffection"), P.DelegateCloseAffection);
 	}
 
 	void Visit(FEdictParams& P, FXWParamVisitor& V)
@@ -712,6 +730,8 @@ namespace
 		V.Field(TEXT("MediateFeud"), P.MediateFeud);
 		V.Field(TEXT("MediateRelief"), P.MediateRelief);
 		V.Field(TEXT("MediateGratitude"), P.MediateGratitude);
+		V.Field(TEXT("TeamRefuseLine"), P.TeamRefuseLine);
+		V.Field(TEXT("BefriendOpinionLine"), P.BefriendOpinionLine);
 	}
 
 	void Visit(FAuthorityParams& P, FXWParamVisitor& V)
@@ -943,6 +963,7 @@ namespace
 		V.Field(TEXT("PowerPerCity"), P.PowerPerCity);
 		V.Field(TEXT("PressureCounterGoldShare"), P.PressureCounterGoldShare);
 		V.Field(TEXT("PressureCounterMinGold"), P.PressureCounterMinGold);
+		V.Field(TEXT("ArrearsYieldBonus"), P.ArrearsYieldBonus);
 	}
 
 	void Visit(FRomanceParams& P, FXWParamVisitor& V)   // 情爱与羁绊（第一版落地 L6）
@@ -1038,6 +1059,7 @@ namespace
 		V.Field(TEXT("DivorceHatredLine"), P.DivorceHatredLine);
 		V.Field(TEXT("DowryOfficial"), P.DowryOfficial);   // L6
 		V.Field(TEXT("DowryRoyal"), P.DowryRoyal);
+		V.Field(TEXT("ChildFaithMin"), P.ChildFaithMin);
 	}
 
 	void Visit(FPostsParams& P, FXWParamVisitor& V)
@@ -1107,6 +1129,8 @@ namespace
 		V.Field(TEXT("LoyaltyResentment"), P.LoyaltyResentment);
 		V.Field(TEXT("LoyaltyHatred"), P.LoyaltyHatred);
 		V.Field(TEXT("LoyaltyApproach"), P.LoyaltyApproach);
+		V.Field(TEXT("FaithLine"), P.FaithLine);
+		V.Field(TEXT("FaithDropTo"), P.FaithDropTo);
 	}
 
 	void Visit(FStoryParams& P, FXWParamVisitor& V)
@@ -1128,6 +1152,8 @@ namespace
 		V.Field(TEXT("HistoryClosePeople"), P.HistoryClosePeople);
 		V.Field(TEXT("CherishedCareLine"), P.CherishedCareLine);
 		V.Field(TEXT("CherishedCount"), P.CherishedCount);
+		V.Field(TEXT("CountCareLine"), P.CountCareLine);
+		V.Field(TEXT("CountGrudgeLine"), P.CountGrudgeLine);
 	}
 
 	void Visit(FExperienceParams& P, FXWParamVisitor& V)
