@@ -28,6 +28,7 @@
 #include "Core/XWData.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Render/XWMapFog.h"
+#include "Render/XWReasonTree.h"
 #include "EngineUtils.h"
 // 天空与灯光全部由关卡负责；这里只需要读关卡那盏日光的朝向，
 // 转给 Stylized Water 的全局材质参数集合。
@@ -168,6 +169,10 @@ AXWMapRenderer::AXWMapRenderer()
 
 	// 战争迷雾（E-5；迷雾 F-1 / F-2b 起：迷雾图、后处理、云海都在这个组件）
 	FogComponent =CreateDefaultSubobject<UXWMapFogComponent>(TEXT("Fog"));
+
+	// 理性之树与天空屏障（第一版落地 L9d）：建图后摆在地图正中
+	ReasonTreeComponent = CreateDefaultSubobject<UXWReasonTreeComponent>(TEXT("ReasonTree"));
+	ReasonTreeComponent->SetupAttachment(RootComponent);
 
 	LandmarkMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LandmarkMesh"));
 	LandmarkMeshComponent->SetupAttachment(RootComponent);
@@ -388,6 +393,15 @@ FVector AXWMapRenderer::GetTileIconAnchor(int32 TileIndex) const
 	return GetActorTransform().TransformPosition(Local);
 }
 
+float AXWMapRenderer::GetGroundWorldZ(const FVector& WorldPoint) const
+{
+	const FTransform Xf = GetActorTransform();
+	const FVector Local = Xf.InverseTransformPosition(WorldPoint);
+	const int32 TileIndex = LocalPointToTile(Local.X, Local.Y);
+	const float Z = TileTopZCache.IsValidIndex(TileIndex) ? TileTopZCache[TileIndex] : WaterDepth + GetGeometryZLift();
+	return Xf.TransformPosition(FVector(Local.X, Local.Y, Z)).Z;
+}
+
 int32 AXWMapRenderer::LocalPointToTile(float X, float Y) const
 {
 	if (LastMapWidth <= 0 || LastMapHeight <= 0 || HexRadius <= 0.0f) { return INDEX_NONE; }
@@ -585,6 +599,18 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		HideLevelSkyActors();
 		UpdateWaterSunDirection();
 		RebuildLandmarkOverlay(Result);
+		if (ReasonTreeComponent && TileTopZCache.Num() == LastMapWidth * LastMapHeight)
+		{
+			// 树不占格：底座在地图几何中心，树根顺着地块顶面走
+			const float CX = GetMapWorldWidth(LastMapWidth) * 0.5f;
+			const float CY = LastMapHeight * 1.5f * HexRadius * 0.5f;
+			auto GroundAt = [this](float X, float Y)
+			{
+				const int32 T = LocalPointToTile(X, Y);
+				return T != INDEX_NONE ? TileTopZCache[T] : WaterDepth + GetGeometryZLift();
+			};
+			ReasonTreeComponent->Build(FVector(CX, CY, GroundAt(CX, CY)), GroundAt);
+		}
 		return;
 	}
 
@@ -916,6 +942,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 {
 	// ⚠️ 地图还没建起来就别画 —— ⭐ 坐标算不出来
 	if (LastMapWidth <= 0 || !InWorld.IsValid()) { return; }
+	if (ReasonTreeComponent) { ReasonTreeComponent->RefreshState(InWorld); }   // 屏障、犹格清醒度、外神的星（L9d）
 
 	auto Reset = [](UInstancedStaticMeshComponent* Layer)
 	{

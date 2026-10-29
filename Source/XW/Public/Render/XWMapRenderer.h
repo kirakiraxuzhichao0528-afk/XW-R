@@ -512,6 +512,9 @@ public:
 	 */
 	int32 PickTile(const FVector& WorldOrigin, const FVector& WorldDirection) const;
 
+	/** 世界坐标那一点的地块顶面（世界 Z）；图外按水面。镜头仰望时离地兜底用（第一版落地 L9d） */
+	float GetGroundWorldZ(const FVector& WorldPoint) const;
+
 	/**
 	 * 点一格（地图美术重做 R-8）：这格上的模型按类别动一下（枝叶沙沙、窗一圈圈亮起来、水起涟漪、岩浆翻涌，房子不弹，见 M_XWPrimVC）、
 	 * 常驻粒子与特殊着色面跟着翻涌、灯亮一下、只在点击时出现的粒子（落叶、钟声的金光）冒一阵。
@@ -630,6 +633,10 @@ private:
 	/** 迷雾图、后处理、云海（迷雾 F-1 / F-2b，`Render/XWMapFog`） */
 	UPROPERTY()
 	TObjectPtr<class UXWMapFogComponent> FogComponent;
+
+	/** 理性之树与天空屏障（第一版落地 L9d，`Render/XWReasonTree`） */
+	UPROPERTY(VisibleAnywhere, Category = "XW|理性之树")
+	TObjectPtr<class UXWReasonTreeComponent> ReasonTreeComponent;
 	/** 上一次的观察文明；换了、或刚建完图，迷雾直接到位不插值 */
 	FCivilizationHandle LastFogViewer;
 	bool bFogSnapNext = true;

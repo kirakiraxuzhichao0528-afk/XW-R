@@ -88,6 +88,24 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|Camera")
 	float MaxCameraPitch = -8.0f;
 
+	/**
+	 * 仰望（第一版落地 L9d，地图渲染器卡「理性之树与天空屏障」）：俯仰一根拖动量连着。
+	 * 拖到 MaxCameraPitch 后继续往上拖 LookDescendDegrees 度是「下落段」：俯仰停住，臂长从当时的值收到 GroundViewArm；
+	 * 再往上是「抬头段」：镜头原地不动、镜头组件自己往上转，到 LookUpMaxPitch。往下拖原路回去；滚轮回到开始拖之前的俯角与臂长
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera", meta = (DisplayName = "仰望：下落段（度）", ClampMin = "1.0"))
+	float LookDescendDegrees = 20.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|Camera", meta = (DisplayName = "仰望：最高仰角（度）", ClampMin = "0.0", ClampMax = "80.0"))
+	float LookUpMaxPitch = 60.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|Camera", meta = (DisplayName = "仰望：臂长（厘米）"))
+	float GroundViewArm = 4000.0f;
+
+	/** 仰望时镜头离脚下地块顶面至少多高（样张 2.4 米） */
+	UPROPERTY(EditAnywhere, Category = "XW|Camera", meta = (DisplayName = "仰望：离地至少（厘米）"))
+	float GroundViewMinHeight = 240.0f;
+
 	/** 平移速度（每秒厘米），会随拉远而放大 */
 	UPROPERTY(EditAnywhere, Category = "XW|Camera")
 	float PanSpeed = 1600.0f;
@@ -149,6 +167,14 @@ public:
 	/** 开发命令 `XW.Look.Goto` 用：直接设缩放距离（夹在缩放范围内） */
 	void SetZoomDistance(float Distance);
 
+	/** 退出仰望：俯仰回到 MaxCameraPitch 以下、臂长回到开始拖之前（开发命令对格时用，直接到位） */
+	void ExitLookUp();
+
+	bool IsLookingUp() const { return LookDrag > 0.0f; }
+
+	/** 开发命令 `XW.Look.Tree` 用：直接设朝向与俯仰拖动量（拖动量过了 MaxCameraPitch 就是仰望，同右键往上拖） */
+	void SetView(float Yaw, float PitchDrag);
+
 	float GetMapWorldWidth() const { return MapWorldWidth; }
 	float GetMapWorldHeight() const { return MapWorldHeight; }
 
@@ -174,4 +200,17 @@ private:
 
 	/** 上一帧是否正在右键拖动 —— 用来在按下/松开的那一帧切换光标捕获 */
 	bool bWasRotating = false;
+
+	/** 仰望：拖过 MaxCameraPitch 的度数（0 = 平时；0 ~ LookDescendDegrees 下落段，再往上抬头段） */
+	float LookDrag = 0.0f;
+	/** 开始右键拖动时的俯仰与臂长：滚轮从仰望回到这里 */
+	float SavedPitch = -55.0f;
+	float SavedZoom = 5100.0f;
+	/** 滚轮按下后正在回到 SavedPitch */
+	bool bReturning = false;
+
+	/** 把「俯仰 + 拖过的度数」拆回 CurrentPitch 与 LookDrag */
+	void SetLookTotal(float Total);
+	/** 仰望时：臂长、镜头抬头、离地兜底 */
+	void ApplyLook(float DeltaSeconds);
 };
