@@ -924,7 +924,6 @@ Assassins,PrivatePlotExposedHatred,30,私下暗害败露：被暗害的一方对
 Assassins,PrivatePlotExposedTrust,20,私下暗害败露：他的王对他信任 −
 Dossier,MaxEntries,30,角色档案：每人最多留几条，满了丢「重要 × 最近」最低的（第一版落地 L8b-6，占位）
 Dossier,Shown,5,发给大模型时挑几条
-Dossier,RelevanceWeight,3,挑的分：与这次要问的事相关（嵌入向量的余弦）的权重（Generative Agents 三项）
 Dossier,ImportanceWeight,2,挑的分：重要（DossierEvents.csv）的权重
 Dossier,RecencyWeight,0.5,挑的分：最近的权重
 Dossier,RecencyDecay,0.99,最近每过一回合乘多少

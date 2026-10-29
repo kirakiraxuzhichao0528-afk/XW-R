@@ -2803,7 +2803,7 @@ namespace
 		XW_DEV_LOG(TEXT("%d entries"), List ? List->Num() : 0);
 		for (const FDossierEntry& E : List ? *List : TArray<FDossierEntry>())
 		{
-			XW_DEV_LOG(TEXT("  [%s %.2f%s] %s"), *E.Kind.ToString(), E.Importance, E.Vector.Num() > 0 ? TEXT(" vec") : TEXT(""), *E.Text);
+			XW_DEV_LOG(TEXT("  [%s %.2f] %s"), *E.Kind.ToString(), E.Importance, *E.Text);
 		}
 	}
 

@@ -5,10 +5,3 @@ Model,glm-4-flash-250414,模型名；智谱免费的 Flash 模型（2026-10-05 �
 TimeoutSeconds,60,一次调用从发出到收完的最长时间，超过算失败（之后退回规则）
 MaxConcurrent,2,同时在路上的请求最多几个，多出来的排队；glm-4-flash-250414 实测同时 2 个能过、3 个报 1302「账户已达到速率限制」（2026-10-06）
 WaitBudgetSeconds,30,一回合最多等大模型多久（用户 2026-10-06 定 30）：每回合发几个请求 = 预算 × 最多并发 ÷ 最近实测的平均每次秒数（不超过「每回合最多请求」）；到了预算还没回来的请求这回合交给规则
-LocalEndpoint,http://localhost:11434/v1,本地模型（第一版落地 L8b-1，用户定 N8 乙）：本机 Ollama / llama.cpp 的 OpenAI 兼容口；空 = 没有本地模型（个人行动照设置走联网或规则兜底）
-LocalModel,qwen3:4b,本地对话模型：开发机 RTX 3060 Laptop 6 GB 显存，游戏也占显存，8B 放不下，先用 4B（2026-10-28 查，装好后实测再换）
-LocalMaxConcurrent,3,本地模型同时几个请求（2026-10-29 用户定 3；Ollama 要用 OLLAMA_NUM_PARALLEL=3 启动才真的并行）
-LocalTimeoutSeconds,120,本地一次调用最长多久（本地慢，比联网长）
-EmbedModel,qwen3-embedding:0.6b,嵌入模型（L8b-6，用户定 4 乙）：走本地口 /embeddings，给角色档案算相关；空 = 不算向量（按最近与重要挑）
-LocalUserSuffix,/no_think,本地请求在最后一条用户消息末尾加的一句：qwen3 的 /no_think 关掉长思考（4B 想一次要几十秒；2026-10-29 手工测加）；空 = 不加
-OverflowQueue,1,一边排队超出并发这么多、另一边更空就挪过去（N8 乙）

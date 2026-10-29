@@ -148,28 +148,19 @@ void UXWGameUserSettings::SetXWDefaults()
 	AutosaveKeepCount = DefaultAutosaveKeep;
 	Language = LanguageOptions[0];
 	bLLMEnabled = false;
-	LLMUse = 0;
-	bLLMLocalToOnline = false;
 	LLMOnlineEndpoint.Reset();
-	LLMLocalEndpoint.Reset();
 }
 
 FXWLLMUserOptions UXWGameUserSettings::GetLLMOptions() const
 {
 	FXWLLMUserOptions O;
-	O.Use = (EXWModelUse)FMath::Clamp(LLMUse, 0, (int32)EXWModelUse::Num - 1);
-	O.bLocalToOnline = bLLMLocalToOnline;
-	O.OnlineEndpoint = LLMOnlineEndpoint.TrimStartAndEnd();
-	O.LocalEndpoint = LLMLocalEndpoint.TrimStartAndEnd();
+	O.Endpoint = LLMOnlineEndpoint.TrimStartAndEnd();
 	return O;
 }
 
 void UXWGameUserSettings::SetLLMOptions(const FXWLLMUserOptions& Options)
 {
-	LLMUse = (int32)Options.Use;
-	bLLMLocalToOnline = Options.bLocalToOnline;
-	LLMOnlineEndpoint = Options.OnlineEndpoint.TrimStartAndEnd();
-	LLMLocalEndpoint = Options.LocalEndpoint.TrimStartAndEnd();
+	LLMOnlineEndpoint = Options.Endpoint.TrimStartAndEnd();
 }
 
 void UXWGameUserSettings::ApplyLLM() const

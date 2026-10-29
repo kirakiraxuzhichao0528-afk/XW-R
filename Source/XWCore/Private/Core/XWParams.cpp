@@ -447,7 +447,6 @@ namespace
 	{
 		V.Field(TEXT("MaxEntries"), P.MaxEntries);
 		V.Field(TEXT("Shown"), P.Shown);
-		V.Field(TEXT("RelevanceWeight"), P.RelevanceWeight);
 		V.Field(TEXT("ImportanceWeight"), P.ImportanceWeight);
 		V.Field(TEXT("RecencyWeight"), P.RecencyWeight);
 		V.Field(TEXT("RecencyDecay"), P.RecencyDecay);

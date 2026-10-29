@@ -105,18 +105,8 @@ private:
 	UPROPERTY(config)
 	bool bLLMEnabled = false;
 
-	/** `EXWModelUse`：0 两边都用 · 1 只用联网 · 2 只用本地 */
-	UPROPERTY(config)
-	int32 LLMUse = 0;
-
-	UPROPERTY(config)
-	bool bLLMLocalToOnline = false;
-
 	UPROPERTY(config)
 	FString LLMOnlineEndpoint;
-
-	UPROPERTY(config)
-	FString LLMLocalEndpoint;
 
 	void SetXWDefaults();
 	void SanitizeXW();

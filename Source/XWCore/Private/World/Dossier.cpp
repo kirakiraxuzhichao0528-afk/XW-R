@@ -86,13 +86,6 @@ namespace
 
 	FXWEventListenerRegistrar GDossierListen(&OnDossierEvent, nullptr);
 
-	float DossierCosine(const TArray<float>& A, const TArray<float>& B)
-	{
-		if (A.Num() == 0 || A.Num() != B.Num()) { return 0.0f; }
-		double Dot = 0.0, NA = 0.0, NB = 0.0;
-		for (int32 I = 0; I < A.Num(); ++I) { Dot += A[I] * B[I]; NA += A[I] * A[I]; NB += B[I] * B[I]; }
-		return NA > 0.0 && NB > 0.0 ? (float)(Dot / FMath::Sqrt(NA * NB)) : 0.0f;
-	}
 }
 
 namespace XWDossier
@@ -131,31 +124,7 @@ void OnExperience(FXWWorld& World, FPersonHandle Person, const FExperienceDef& D
 	Add(World, Person, Kind, Text, D ? D->Importance : DossierParams().DefaultImportance);
 }
 
-void SetVector(FXWWorld& World, FPersonHandle Person, int32 Index, const FString& Text, const TArray<float>& Vector)
-{
-	TArray<FDossierEntry>* List = World.Dossiers.ByPerson.Find(Person);
-	if (List && List->IsValidIndex(Index) && (*List)[Index].Text == Text) { (*List)[Index].Vector = Vector; }
-}
-
-void GetUnembedded(const FXWWorld& World, int32 Max, TArray<FPersonHandle>& OutPeople, TArray<int32>& OutIndices, TArray<FString>& OutTexts)
-{
-	TArray<FPersonHandle> People;
-	World.Dossiers.ByPerson.GetKeys(People);
-	People.Sort();
-	for (FPersonHandle H : People)
-	{
-		const TArray<FDossierEntry>& List = World.Dossiers.ByPerson[H];
-		for (int32 I = 0; I < List.Num() && OutTexts.Num() < Max; ++I)
-		{
-			if (List[I].Vector.Num() > 0) { continue; }
-			OutPeople.Add(H);
-			OutIndices.Add(I);
-			OutTexts.Add(List[I].Text);
-		}
-	}
-}
-
-void Select(const FXWWorld& World, FPersonHandle Person, const TArray<float>& Query, TArray<const FDossierEntry*>& Out)
+void Select(const FXWWorld& World, FPersonHandle Person, TArray<const FDossierEntry*>& Out)
 {
 	Out.Reset();
 	const TArray<FDossierEntry>* List = World.Dossiers.ByPerson.Find(Person);
@@ -163,7 +132,7 @@ void Select(const FXWWorld& World, FPersonHandle Person, const TArray<float>& Qu
 	TArray<TPair<float, const FDossierEntry*>> Scored;
 	for (const FDossierEntry& E : *List)
 	{
-		const float S = DossierParams().RelevanceWeight * DossierCosine(E.Vector, Query) + DossierParams().ImportanceWeight * E.Importance + DossierParams().RecencyWeight * DossierRecency(World, E);
+		const float S = DossierParams().ImportanceWeight * E.Importance + DossierParams().RecencyWeight * DossierRecency(World, E);
 		Scored.Add({ S, &E });
 	}
 	Algo::StableSortBy(Scored, [](const TPair<float, const FDossierEntry*>& X) { return -X.Key; });
@@ -186,7 +155,6 @@ FString ExportJson(const FXWWorld& World)
 			O->SetStringField(TEXT("kind"), E.Kind.ToString());
 			O->SetStringField(TEXT("text"), E.Text);
 			O->SetNumberField(TEXT("importance"), E.Importance);
-			O->SetBoolField(TEXT("embedded"), E.Vector.Num() > 0);
 			Entries.Add(MakeShared<FJsonValueObject>(O));
 		}
 		Root->SetArrayField(FString::Printf(TEXT("%s#%d.%d"), *DossierNameOf(World, H), H.Index, H.Generation), Entries);

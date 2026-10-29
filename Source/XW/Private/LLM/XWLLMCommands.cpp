@@ -17,7 +17,7 @@
  * | `XW.LLM.Ping [一句话]` | 发一个小请求（带一个假工具 report），打印回复、工具调用、耗时、token 用量；测连通和延迟 |
  * | `XW.LLM.Status` | 打印设置（不含密钥）、密钥从哪来、路上和排队的请求数 |
  * | `XW.LLM.On [1/0]` | 开 / 关大模型（g2 起；默认关，不进存档）；不带参数只打印现在开没开 |
- * | `XW.LLM.Use`、`XW.LLM.Last [n]`、`XW.LLM.Reask` | 玩家设置；最近一次请求的提示与回答；作废提前问的重问（L8b-8） |
+ * | `XW.LLM.Use`、`XW.LLM.Last [n]`、`XW.LLM.Reask` | 玩家设置（地址）；最近一次请求的提示与回答；作废提前问的重问（L8b-8） |
  */
 namespace
 {
@@ -36,29 +36,18 @@ namespace
 		FString Where;
 		if (XWLLM::FindApiKey(Where).IsEmpty()) { PrintKeyHelp(); }
 		else { XW_LLM_LOG(TEXT("API key from: %s"), *Where); }
-		XW_LLM_LOG(TEXT("Model %s | in flight %d, queued %d"), XWLLM::IsEnabled() ? TEXT("on") : TEXT("off"), XWLLM::NumInFlight(), XWLLM::NumQueued());
-		// L8b-8：两边各自的队列与玩家设置
-		const FXWLLMUserOptions& O = XWLLM::GetUserOptions();
-		static const TCHAR* const Uses[] = { TEXT("both"), TEXT("online only"), TEXT("local only") };
-		XW_LLM_LOG(TEXT("Use %s | without a local model, personal requests go to %s"), Uses[FMath::Clamp((int32)O.Use, 0, 2)], O.bLocalToOnline ? TEXT("online") : TEXT("rules"));
-		XW_LLM_LOG(TEXT("Online: %s | %s | in flight %d, queued %d"), *Config.Endpoint, XWLLM::IsBackendAvailable(EXWModelBackend::Online) ? TEXT("available") : TEXT("unavailable"),
-			XWLLM::NumInFlightOf(EXWModelBackend::Online), XWLLM::NumQueuedOf(EXWModelBackend::Online));
-		XW_LLM_LOG(TEXT("Local: %s (%s, embed %s) | %s | in flight %d, queued %d"), *Config.LocalEndpoint, *Config.LocalModel, *Config.EmbedModel,
-			XWLLM::IsBackendAvailable(EXWModelBackend::Local) ? TEXT("available") : TEXT("unavailable"), XWLLM::NumInFlightOf(EXWModelBackend::Local), XWLLM::NumQueuedOf(EXWModelBackend::Local));
+		XW_LLM_LOG(TEXT("Model %s | %s | in flight %d, queued %d"), XWLLM::IsEnabled() ? TEXT("on") : TEXT("off"), XWLLM::IsAvailable() ? TEXT("available") : TEXT("unavailable"),
+			XWLLM::NumInFlight(), XWLLM::NumQueued());
 	}
 
-	/** 玩家设置的几项（L8b-8；存进设置文件、当场生效）：用哪边 both / online / local，没有本地模型时个人的事走 rules / online，地址（- = 照 LLM.csv） */
+	/** 玩家设置（L8b-8；存进设置文件、当场生效）：地址（- = 照 LLM.csv） */
 	void Use(const TArray<FString>& Args)
 	{
 		UXWGameUserSettings* Settings = UXWGameUserSettings::Get();
 		if (!Settings) { return; }
 		FXWLLMUserOptions O = Settings->GetLLMOptions();
-		if (Args.Num() >= 1 && Args[0] == TEXT("both")) { O.Use = EXWModelUse::Both; }
-		else if (Args.Num() >= 1 && Args[0] == TEXT("online")) { O.Use = EXWModelUse::OnlineOnly; }
-		else if (Args.Num() >= 1 && Args[0] == TEXT("local")) { O.Use = EXWModelUse::LocalOnly; }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("fallback")) { O.bLocalToOnline = Args[1] == TEXT("online"); }
-		else if (Args.Num() >= 3 && Args[0] == TEXT("endpoint")) { (Args[1] == TEXT("local") ? O.LocalEndpoint : O.OnlineEndpoint) = Args[2] == TEXT("-") ? FString() : Args[2]; }
-		else if (Args.Num() > 0) { XW_LLM_LOG(TEXT("Usage: XW.LLM.Use [both | online | local] | fallback <rules | online> | endpoint <online | local> <url | ->")); return; }
+		if (Args.Num() >= 2 && Args[0] == TEXT("endpoint")) { O.Endpoint = Args[1] == TEXT("-") ? FString() : Args[1]; }
+		else if (Args.Num() > 0) { XW_LLM_LOG(TEXT("Usage: XW.LLM.Use [endpoint <url | ->]")); return; }
 		Settings->SetLLMOptions(O);
 		Settings->SaveSettings();
 		Settings->ApplyLLM();
@@ -146,9 +135,9 @@ namespace
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Ping));
 	FAutoConsoleCommand GXWLLMOn(TEXT("XW.LLM.On"), TEXT("Turns the model on / off (default off, not saved). Usage: XW.LLM.On [1/0]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&On));
-	FAutoConsoleCommand GXWLLMStatus(TEXT("XW.LLM.Status"), TEXT("Shows model settings, where the key comes from, and in-flight / queued requests per backend (the key is not printed)"),
+	FAutoConsoleCommand GXWLLMStatus(TEXT("XW.LLM.Status"), TEXT("Shows model settings, where the key comes from, and in-flight / queued requests (the key is not printed)"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Status));
-	FAutoConsoleCommand GXWLLMUse(TEXT("XW.LLM.Use"), TEXT("Player settings for the model (saved): which backends to use, where personal requests go without a local model, endpoints. Usage: XW.LLM.Use [both | online | local] | fallback <rules | online> | endpoint <online | local> <url | ->"),
+	FAutoConsoleCommand GXWLLMUse(TEXT("XW.LLM.Use"), TEXT("Player settings for the model (saved): the endpoint. Usage: XW.LLM.Use [endpoint <url | ->]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Use));
 	FAutoConsoleCommand GXWLLMLast(TEXT("XW.LLM.Last"), TEXT("Prints the prompt and answer of a recent request (0 = latest; the last 20 are kept). Usage: XW.LLM.Last [n]"),
 		FConsoleCommandWithArgsDelegate::CreateStatic(&Last));

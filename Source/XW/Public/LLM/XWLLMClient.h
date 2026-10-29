@@ -18,27 +18,16 @@
  * | 模块 | 放 `XW`：网络要 HTTP 模块，`XWCore` 不依赖 `Engine` |
  * | 并发 | 同时在路上的请求不超过「最多并发」，多出来的排队 |
  * | 回调 | 在游戏线程；成功失败都回调一次（超时、连不上、HTTP 不是 200、回复解析不了都算失败） |
- * | 两种后端（第一版落地 L8b-1，用户定 N8 乙） | 联网（`Endpoint` / `Model`，要密钥）与本地（`LocalEndpoint` / `LocalModel`，本机 Ollama / llama.cpp 的 OpenAI 兼容口，不要密钥）各一条队；调用方说想走哪边，一边排队到 `OverflowQueue` 而另一边更空就挪过去；联网没配密钥、或连不上（没有回复）就交给本地（本地也连不上就失败，调用方落规则兜底） |
- * | 插队 | 职责决策（城主、王）`bUrgent` 排到这条队的最前面 |
- * | 嵌入向量 | `Embed`：本地口 `/embeddings`（`EmbedModel`），给角色档案算相关（L8b-6，用户定 4 乙） |
+ * | 只有联网（2026-10-29 用户定） | 本地模型去掉了（6 GB 显存的开发机上慢、常超时，还和游戏抢显卡）；没密钥、连不上一律失败，调用方落规则兜底 |
+ * | 插队 | 王的决策 `bUrgent` 排到队的最前面 |
  * ============================================================================
  */
-
-/** 走哪种模型（L8b-1） */
-enum class EXWModelBackend : uint8 { Online = 0, Local, Num };
-
-/** 用哪边（L8b-8，玩家设置）：两边都用（默认）/ 只用联网 / 只用本地 */
-enum class EXWModelUse : uint8 { Both = 0, OnlineOnly, LocalOnly, Num };
 
 /** 玩家设置里关于大模型的几项（L8b-8；存在 `UXWGameUserSettings`，进关卡、点「应用」时交给这里） */
 struct FXWLLMUserOptions
 {
-	EXWModelUse Use = EXWModelUse::Both;
-	/** 没有本地模型时，本该交本地的（个人目标、差事做法、奏章、对话）改走联网；默认不（交给规则兜底，用户定） */
-	bool bLocalToOnline = false;
 	/** 地址（空 = 照 `LLM.csv`） */
-	FString OnlineEndpoint;
-	FString LocalEndpoint;
+	FString Endpoint;
 };
 
 /** `LLM.csv` 读出来的设置 */
@@ -50,17 +39,6 @@ struct FXWLLMConfig
 	int32 MaxConcurrent = 10;
 	/** 玩家点下一回合时最多等还在路上的回答多久（秒）；到了还没回来的交给规则兜底（g6a，用户 2026-10-06 定 30） */
 	float WaitBudgetSeconds = 30.0f;
-	/** 本地模型（L8b-1）：OpenAI 兼容口（Ollama 是 http://localhost:11434/v1）、模型名、同时几个、超时；地址空 = 没有本地模型 */
-	FString LocalEndpoint;
-	FString LocalModel;
-	int32 LocalMaxConcurrent = 1;
-	float LocalTimeoutSeconds = 120.0f;
-	/** 嵌入模型（L8b-6）：走本地口；空 = 不算向量 */
-	FString EmbedModel;
-	/** 本地请求在最后一条用户消息末尾加的一句（qwen3 的 /no_think 关掉长思考；空 = 不加） */
-	FString LocalUserSuffix;
-	/** 一边排队到这么多、另一边更空就挪过去（N8 乙） */
-	int32 OverflowQueue = 4;
 	/** 读表时有没有出错（出错就不发请求） */
 	bool bValid = false;
 };
@@ -90,8 +68,6 @@ struct FXWLLMReply
 	FString RawBody;
 	int32 PromptTokens = 0;
 	int32 CompletionTokens = 0;
-	/** 实际走的是哪边（挪过、退过的照实写） */
-	EXWModelBackend Backend = EXWModelBackend::Online;
 	/** 从真正发出到收完 */
 	double Seconds = 0.0;
 	/** 在队列里等了多久 */
@@ -127,19 +103,13 @@ namespace XWLLM
 	TSharedPtr<FJsonValue> MakeTool(const FString& Name, const FString& Description, const TSharedRef<FJsonObject>& Parameters);
 
 	/**
-	 * 发一次对话。`Tools` 空就不带 `tools`。回调在游戏线程，成功失败都回一次；
+	 * 发一次对话。`Tools` 空就不带 `tools`；`bUrgent` 排到队的最前面。回调在游戏线程，成功失败都回一次；
 	 * 设置有错或没密钥时不发请求，当场回调失败
 	 */
-	void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TSharedPtr<FJsonValue>>& Tools, TFunction<void(const FXWLLMReply&)> OnDone);
+	void SendChat(const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TSharedPtr<FJsonValue>>& Tools, TFunction<void(const FXWLLMReply&)> OnDone, bool bUrgent = false);
 
-	/** 同上，说想走哪边、插不插队（L8b-1）；排队长了、联网不通时会挪到另一边（回复里 `Backend` 写实际走的） */
-	void SendChatVia(EXWModelBackend Preferred, bool bUrgent, const TArray<TSharedPtr<FJsonValue>>& Messages, const TArray<TSharedPtr<FJsonValue>>& Tools, TFunction<void(const FXWLLMReply&)> OnDone);
-
-	/** 这边能不能用：联网要设置没错、有密钥；本地要配了地址 */
-	bool IsBackendAvailable(EXWModelBackend Backend);
-
-	/** 嵌入向量（L8b-6）：一次算几段话，回调里按顺序给向量；没配嵌入模型、连不上都回 bOk = false */
-	void Embed(const TArray<FString>& Texts, TFunction<void(bool bOk, const TArray<TArray<float>>& Vectors)> OnDone);
+	/** 能不能用：设置没错、有地址、有密钥 */
+	bool IsAvailable();
 
 	/**
 	 * 取工具 `ToolName` 的参数（JSON 字符串）。模型没调用工具、而是把 JSON 写进正文（常包着 ```json 代码块）时，
@@ -155,13 +125,9 @@ namespace XWLLM
 	void SetUserOptions(const FXWLLMUserOptions& Options);
 	const FXWLLMUserOptions& GetUserOptions();
 
-	/** 正在路上的请求数（两边合计） */
+	/** 正在路上的请求数 */
 	int32 NumInFlight();
 
-	/** 排队等发的请求数（两边合计） */
+	/** 排队等发的请求数 */
 	int32 NumQueued();
-
-	/** 一边的（L8b-1） */
-	int32 NumInFlightOf(EXWModelBackend Backend);
-	int32 NumQueuedOf(EXWModelBackend Backend);
 }

@@ -17,7 +17,7 @@ class FXWWorld;
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 问谁 | 别国的王：`King.*` 六种决策点合成一个请求（联网、插队）；本国以外各国的成年人：个人目标 `Person.Goal`（本地，年头前一回合问，一个请求最多 `PeoplePerAsk` 人） |
+ * | 问谁 | 别国的王：`King.*` 六种决策点合成一个请求（联网、插队）；本国以外各国的成年人：个人目标 `Person.Goal`（年头前一回合问，一个请求最多 `PeoplePerAsk` 人） |
  * | 什么时候问 | 玩家这一回合开始时提前问「下一次规则兜底」要用的（`TurnFor` = 现在 + 1）；回来的答案记成候选键 |
  * | 每个决策点给什么 | 按档、权排好的前 `CandidatesShown` 个候选：编号、做法、对象、一句说明、档与权、各条考量的分 |
  * | 回什么 | 每题挑几个编号（外交态度一国一个、下敕令按先后几个、别的一个）+ 一句心声 |
@@ -43,8 +43,6 @@ struct FDeskAsk
 	TArray<FPersonHandle> Actors;
 	TArray<FDeskQuestion> Questions;
 	int32 TurnFor = 0;
-	/** 本地模型（个人行动）还是联网（职责决策） */
-	bool bLocal = false;
 	FString System;
 	FString User;
 };
@@ -77,20 +75,13 @@ namespace XWModelDesk
 	XWCORE_API bool ParseWrite(const FString& ArgumentsJson, const TSharedRef<FJsonObject>& Schema, FString& OutSaid, FString& OutInner, int32& OutTier, TArray<FString>& OutErrors);
 
 	/** 别国的王这一题：`King.*` 里有两个以上候选的决策点；没有可问的返回 false */
-	/**
-	 * 角色档案挑哪几条（L8b-6）：按「这次问的是什么」（各用处的角色说明，键 `Prompt.Desk.KingRole` 这类）的嵌入向量算相关。
-	 * 向量由调度算好填进来（不进存档，只是提示的缓存）；还没有的那一处只看重要与最近
-	 */
-	XWCORE_API void SetQueryVector(FName RoleKey, const TArray<float>& Vector);
-	/** 还没有向量的用处与它的文字 */
-	XWCORE_API void GetMissingQueries(TArray<FName>& OutKeys, TArray<FString>& OutTexts);
 	XWCORE_API bool BuildKing(const FXWWorld& World, FPersonHandle King, int32 TurnFor, FDeskAsk& Out);
 	/** 个人目标：这几个人各一题（候选少于两个的跳过）；一个都没有返回 false */
 	XWCORE_API bool BuildGoals(const FXWWorld& World, const TArray<FPersonHandle>& People, int32 TurnFor, FDeskAsk& Out);
 	/** 办敕令挑做法（L8b-3）：这几个承办人各一题 */
 	XWCORE_API bool BuildMethods(const FXWWorld& World, const TArray<FPersonHandle>& Leaders, int32 TurnFor, FDeskAsk& Out);
 	/**
-	 * 别国剧情的抉择（2026-10-29，用户定 3 甲）：这几段等大模型选的剧情各一题，由主角色本人答（本地模型），
+	 * 别国剧情的抉择（2026-10-29，用户定 3 甲）：这几段等大模型选的剧情各一题，由主角色本人答，
 	 * 候选是整条路线（`XWStoryEngine::ListRoutes`，至多 `MaxStoryRoutes` 条，不到两条不问）；一个都没有返回 false
 	 */
 	XWCORE_API bool BuildStories(const FXWWorld& World, const TArray<FString>& StoryIds, int32 TurnFor, FDeskAsk& Out);
@@ -107,7 +98,7 @@ namespace XWModelDesk
 	XWCORE_API FString GetToolDescription();
 	/**
 	 * 这一次请求的回答格式（L8b 手工测后标准化）：`thought` 加每题一个字段 `q1`、`q2`……，是选项编号的列表，
-	 * 编号范围（1 ~ 候选数）与挑几个（至少 1，限挑的写上限）写进格式。本地照它约束生成，联网当工具参数、回来照它校验
+	 * 编号范围（1 ~ 候选数）与挑几个（至少 1，限挑的写上限）写进格式：当工具参数发出去，回来照它校验
 	 */
 	XWCORE_API TSharedRef<FJsonObject> GetToolParameters(const FDeskAsk& Ask);
 
