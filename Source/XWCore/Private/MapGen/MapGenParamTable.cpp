@@ -77,7 +77,6 @@ namespace
 			XW_FLOAT(G, "BoundaryFalloff", BoundaryFalloff, 0.005f, 0.2f);
 			XW_FLOAT(G, "BoundaryJitter", BoundaryJitter, 0.0f, 0.3f);
 			XW_INT(G, "PlateBlurPasses", PlateBlurPasses, 0.0f, 6.0f);
-			XW_FLOAT(G, "PolarCap", PolarCapRatio, 0.0f, 0.25f);
 		}
 	
 		{
@@ -149,7 +148,6 @@ namespace
 	
 		{
 			FMapGenParamGroup& G = AddGroup(XWText::Get(TEXT("MapGenDebug.GroupCoast")), false);
-			XW_INT(G, "CoastDist", CoastDistance, 1.0f, 5.0f);
 			XW_FLOAT(G, "Shelf", ShelfDepthRatio, 0.5f, 1.0f);
 			XW_FLOAT(G, "Oasis", OasisChance, 0.0f, 0.15f);
 			XW_FLOAT(G, "Reef", ReefChance, 0.0f, 0.5f);
@@ -190,9 +188,7 @@ namespace
 		{
 			// ⏳ 神迹内容设计未做，这几项目前只影响投放位置，不影响任何已实现的玩法
 			FMapGenParamGroup& G = AddGroup(XWText::Get(TEXT("MapGenDebug.GroupLandmark")), false);
-			XW_INT(G, "LandmarkCount", LandmarkCount, 0.0f, 40.0f);
 			XW_INT(G, "LandmarkDist", LandmarkMinDistance, 1.0f, 25.0f);
-			XW_INT(G, "LandmarkPerCont", LandmarkMinPerContinent, 0.0f, 5.0f);
 			XW_INT(G, "LandmarkContSize", LandmarkContinentMinSize, 1.0f, 400.0f);
 			XW_INT(G, "LandmarkAttempts", LandmarkPlacementAttempts, 10.0f, 2000.0f);
 		}

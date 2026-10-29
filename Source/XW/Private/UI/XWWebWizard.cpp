@@ -30,12 +30,12 @@ namespace XWWebWizardImpl
 	const TCHAR* const CommonKeys[] = { TEXT("Seed"), TEXT("HexWidth"), TEXT("HexHeight"), TEXT("LandRatio"), TEXT("MountainRatio"), TEXT("HillRatio"),
 		TEXT("RiverPercentile"), TEXT("BonusDensity"), TEXT("LuxuryDensity"), TEXT("VesselDensity") };
 
-	/** 过期：生成器已经不读（PolarCap、CoastDist）、只有批量统计读（LandmarkCount、LandmarkPerCont）、放出来的起始点真开局不用（StartDist 与细调组 StartFine） */
-	const TCHAR* const ObsoleteMapKeys[] = { TEXT("PolarCap"), TEXT("CoastDist"), TEXT("LandmarkCount"), TEXT("LandmarkPerCont"), TEXT("StartDist") };
+	/** 过期：放出来的起始点真开局不用（StartDist 与细调组 StartFine；删要连生成器放起始点那一步一起删，地图会变）。生成器不读的四项与美术 FoliageMin 已删（2026-10-30 用户定） */
+	const TCHAR* const ObsoleteMapKeys[] = { TEXT("StartDist") };
 	/** 开发调的：生成精度（只影响速度与细节）——其余开发参数是默认折叠的那几组（板块、噪声、风、雨、群系、海岸、神迹、起始点的细调） */
 	const TCHAR* const DevMapKeys[] = { TEXT("Resolution") };
-	/** 美术：过期（FoliageMin 渲染器不读）、开发调的（世界环绕的副本、海床深度、水面高度——水体预设会覆盖后两项） */
-	const TCHAR* const HiddenRenderKeys[] = { TEXT("FoliageMin"), TEXT("WrapCopies"), TEXT("SeaBedDepth"), TEXT("WaterSurface") };
+	/** 美术：开发调的（世界环绕的副本、海床深度、水面高度——水体预设会覆盖后两项） */
+	const TCHAR* const HiddenRenderKeys[] = { TEXT("WrapCopies"), TEXT("SeaBedDepth"), TEXT("WaterSurface") };
 
 	bool InList(FName Key, TConstArrayView<const TCHAR*> List)
 	{

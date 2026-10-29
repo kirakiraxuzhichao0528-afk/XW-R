@@ -88,13 +88,13 @@ void Accumulate(const FMapGenContext& Context, double ElapsedMs,
 	S.LandRatioMin = FMath::Min(S.LandRatioMin, LandRatio);
 	S.LandRatioMax = FMath::Max(S.LandRatioMax, LandRatio);
 
-	// --- 神迹硬约束：总数达标 + 每块够大的大陆至少 LandmarkMinPerContinent 个 ---
+	// --- 神迹约束：每块够大的大陆至少一处（数量由神迹表定，2026-10-30 删了「每图几个」「每块大陆至少几个」两个参数）---
 	S.LandmarkTotal += Context.LandmarkTiles.Num();
 	S.LandmarkRetryTotal += Context.LandmarkPlacementRetries;
 	S.LandmarkRetryMax = FMath::Max(S.LandmarkRetryMax, Context.LandmarkPlacementRetries);
 
 	{
-		bool bOk = Context.LandmarkTiles.Num() >= Params.LandmarkCount;
+		bool bOk = Context.LandmarkTiles.Num() > 0;
 
 		if (bOk)
 		{
@@ -119,7 +119,7 @@ void Accumulate(const FMapGenContext& Context, double ElapsedMs,
 					continue;   // 太小的岛不在约束内
 				}
 				const int32* Count = PerContinent.Find(ContinentId);
-				if (!Count || *Count < Params.LandmarkMinPerContinent)
+				if (!Count || *Count < 1)
 				{
 					bOk = false;
 				}

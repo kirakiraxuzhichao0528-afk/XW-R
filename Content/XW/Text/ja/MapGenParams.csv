@@ -4,7 +4,6 @@ MapGenDebug.BaseRain,陸地の基礎降雨
 MapGenDebug.BonusDensity,ボーナス資源の密度
 MapGenDebug.BoundaryFalloff,境界の影響の減衰
 MapGenDebug.BoundaryJitter,境界の揺らぎ
-MapGenDebug.CoastDist,海岸判定の距離（マス）
 MapGenDebug.ContHeight,大陸プレートの基礎高さ
 MapGenDebug.ContinentalRatio,大陸プレートの割合
 MapGenDebug.Convective,対流性降雨
@@ -37,9 +36,7 @@ MapGenDebug.LakeDepth,湖になる閾値
 MapGenDebug.LandRatio,陸地の割合
 MapGenDebug.LandmarkAttempts,配置の再試行上限
 MapGenDebug.LandmarkContSize,制約対象となる大陸の最小マス数
-MapGenDebug.LandmarkCount,神跡の数
 MapGenDebug.LandmarkDist,神跡の最小間隔
-MapGenDebug.LandmarkPerCont,大陸ごとの最少神跡数
 MapGenDebug.Laps,湿度輸送の周回数
 MapGenDebug.Lapse,標高による気温減率
 MapGenDebug.LatExp,緯度気温カーブ
@@ -55,7 +52,6 @@ MapGenDebug.Orographic,地形性降雨（雨陰）
 MapGenDebug.PlateBlur,プレート縁のぼかし半径
 MapGenDebug.PlateBlurPasses,プレートのぼかし回数
 MapGenDebug.PlateCount,プレート数
-MapGenDebug.PolarCap,極冠の割合
 MapGenDebug.PolarStr,高緯度の極東風の強さ（西向き）
 MapGenDebug.RainArid,乾燥の上限
 MapGenDebug.RainCurve,降水カーブ補正

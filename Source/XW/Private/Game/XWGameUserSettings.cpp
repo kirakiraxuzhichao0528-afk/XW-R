@@ -3,6 +3,7 @@
 #include "Game/XWGameUserSettings.h"
 
 #include "LLM/XWLLMClient.h"
+#include "World/ModelDesk.h"
 #include "Core/XWText.h"
 
 #include "Engine/Engine.h"
@@ -179,6 +180,7 @@ void UXWGameUserSettings::ApplyLLM() const
 {
 	XWLLM::SetEnabled(bLLMEnabled);
 	XWLLM::SetUserOptions(GetLLMOptions());
+	XWModelDesk::SetAnswerLanguage(LLMAnswerLanguage);   // 大模型说话用哪种语言（L9a-15 设置 3b 乙；空 = 跟界面）
 }
 
 void UXWGameUserSettings::SanitizeXW()

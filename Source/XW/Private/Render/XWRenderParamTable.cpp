@@ -17,7 +17,6 @@ void FXWRenderSettings::ApplyTo(AXWMapRenderer& R) const
 	R.WaterDepth = WaterSurfaceHeight;
 
 	R.bKayKitDecorations = bDecorations;
-	R.KayKitFoliageMin = FoliageMin;
 	R.KayKitFoliageMax = FoliageMax;
 	R.KayKitCloudSparsity = CloudSparsity;
 
@@ -38,7 +37,6 @@ FXWRenderSettings FXWRenderSettings::FromRenderer(const AXWMapRenderer& R)
 	S.bWaterUseRiverVariant = R.bXWWaterUseRiverVariant;
 
 	S.bDecorations = R.bKayKitDecorations;
-	S.FoliageMin = R.KayKitFoliageMin;
 	S.FoliageMax = R.KayKitFoliageMax;
 	S.CloudSparsity = R.KayKitCloudSparsity;
 
@@ -51,7 +49,7 @@ bool FXWRenderSettings::operator==(const FXWRenderSettings& O) const
 	return WaterPreset == O.WaterPreset && FMath::IsNearlyEqual(SeaBedDepth, O.SeaBedDepth)
 		&& FMath::IsNearlyEqual(WaterSurfaceHeight, O.WaterSurfaceHeight)
 		&& bWaterUseRiverVariant == O.bWaterUseRiverVariant
-		&& bDecorations == O.bDecorations && FoliageMin == O.FoliageMin && FoliageMax == O.FoliageMax
+		&& bDecorations == O.bDecorations && FoliageMax == O.FoliageMax
 		&& CloudSparsity == O.CloudSparsity
 		&& bDrawWrapCopies == O.bDrawWrapCopies;
 }
@@ -118,7 +116,6 @@ namespace
 		{
 			FXWRenderParamGroup& G = AddGroup(XWText::Get(TEXT("RenderParams.GroupDecor")));
 			XW_R_BOOL(G, "Decorations", bDecorations);
-			XW_R_INT(G, "FoliageMin", FoliageMin, 0.0f, 8.0f);
 			XW_R_INT(G, "FoliageMax", FoliageMax, 0.0f, 8.0f);
 			XW_R_INT(G, "Clouds", CloudSparsity, 0.0f, 200.0f);
 		}

@@ -37,7 +37,6 @@ struct XW_API FXWRenderSettings
 
 	// --- 装饰 ---
 	bool bDecorations = true;
-	int32 FoliageMin = 2;
 	int32 FoliageMax = 4;
 	int32 CloudSparsity = 0;
 

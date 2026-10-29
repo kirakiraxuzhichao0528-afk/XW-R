@@ -260,9 +260,6 @@ struct FMapGenParams
 	 */
 	float TargetLandRatio = 0.30f;
 
-	/** 极地强制结冰的纬度比例（上下各占多少） */
-	float PolarCapRatio = 0.06f;
-
 	// --- Pass 3 温度 --------------------------------------------------
 	/**
 	 * 纬度温度曲线的指数。
@@ -394,9 +391,6 @@ struct FMapGenParams
 	float RainSemiAridMax = 0.42f;    // 半干
 	float RainHumidMax = 0.68f;       // 湿润；以上为多雨
 
-	/** 水域：距陆地多少格以内算海岸 */
-	int32 CoastDistance = 1;
-
 	/** 水域：深度在海平面的这个比例以上也算海岸（大陆架） */
 	float ShelfDepthRatio = 0.86f;
 
@@ -488,17 +482,8 @@ struct FMapGenParams
 	int32 GeothermalMinDistance = 3;
 
 	// --- Pass 11 神迹 -------------------------------------------------
-	/**
-	 * 每张图的神迹数。⭐ 2026-09-25 起由神迹表决定：各类抽池子的一半，32 → 16。
-	 * ⚠️ 投放不读这个数；它只给批量统计与校验当「应有多少」。
-	 */
-	int32 LandmarkCount = 16;
-
 	/** 神迹之间的最小间距 */
 	int32 LandmarkMinDistance = 8;
-
-	/** ★ 硬约束：每块够大的大陆至少放几个 */
-	int32 LandmarkMinPerContinent = 1;
 
 	/** 大陆要多大才被纳入"每大陆至少一个"的约束 */
 	int32 LandmarkContinentMinSize = 40;

@@ -466,7 +466,6 @@ Web.Settings.BubblesOnV,按 V 时飘一阵
 Web.Settings.BubblesAlways,一直挂着
 Web.Settings.LLMLanguage,大模型说话用
 Web.Settings.FollowUI,跟界面
-Web.Settings.LLMLanguageNote,规则侧接上之前，大模型仍照界面语言说话
 Web.Settings.Endpoint,联网地址
 Web.Settings.EndpointHint,空着就照 LLM.csv
 Web.Settings.EndpointUsed,现在用的：{Endpoint} · 模型 {Model}
@@ -482,3 +481,17 @@ Web.Wizard.Looks,光照与天空
 Web.Wizard.Render,美术参数
 Web.Wizard.TabMap,地图
 Web.Wizard.TabLook,美术
+Web.Edict.Where,目标：{Where}
+Web.Tile.Unexplored,还没探明这一格。
+Web.Tile.Terrain,地形
+Web.Tile.Yields,产出
+Web.Tile.Resource,资源
+Web.Tile.Water,水
+Web.Tile.Improvement,改良
+Web.Tile.Work,工地
+Web.Tile.Owner,归属
+Web.Tile.People,站着
+Web.Tile.Site,探索点
+Web.Tile.Down,倒下
+Web.Tile.None,没有
+Web.Tile.Pillaged,{Item}（已破坏）

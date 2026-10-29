@@ -320,11 +320,6 @@ public:
 		meta = (DisplayName = "启用装饰层"))
 	bool bKayKitDecorations = true;
 
-	/** 每格植被数量的下限 */
-	UPROPERTY(EditAnywhere, Category = "XW|KayKit 装饰",
-		meta = (DisplayName = "每格植被下限", ClampMin = "0", ClampMax = "8"))
-	int32 KayKitFoliageMin = 2;
-
 	/** 每格植被数量的上限 */
 	UPROPERTY(EditAnywhere, Category = "XW|KayKit 装饰",
 		meta = (DisplayName = "每格植被上限", ClampMin = "0", ClampMax = "8"))

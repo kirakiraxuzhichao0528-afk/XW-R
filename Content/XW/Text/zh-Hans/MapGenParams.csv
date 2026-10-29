@@ -4,7 +4,6 @@ MapGenDebug.BaseRain,陆地基础降雨
 MapGenDebug.BonusDensity,奖励资源密度
 MapGenDebug.BoundaryFalloff,边界影响衰减
 MapGenDebug.BoundaryJitter,边界抖动
-MapGenDebug.CoastDist,海岸判定距离（格）
 MapGenDebug.ContHeight,大陆板块基础高度
 MapGenDebug.ContinentalRatio,大陆板块占比
 MapGenDebug.Convective,对流降雨
@@ -38,9 +37,7 @@ MapGenDebug.LakeDepth,成湖阈值
 MapGenDebug.LandRatio,陆地占比
 MapGenDebug.LandmarkAttempts,投放重试上限
 MapGenDebug.LandmarkContSize,纳入约束的大陆最小格数
-MapGenDebug.LandmarkCount,神迹数量
 MapGenDebug.LandmarkDist,神迹最小间距
-MapGenDebug.LandmarkPerCont,每大陆最少神迹
 MapGenDebug.Laps,湿度输送圈数
 MapGenDebug.Lapse,海拔递减率
 MapGenDebug.LatExp,纬度温度曲线
@@ -57,7 +54,6 @@ MapGenDebug.Orographic,抬升降雨（雨影）
 MapGenDebug.PlateBlur,板块边缘模糊半径
 MapGenDebug.PlateBlurPasses,板块模糊遍数
 MapGenDebug.PlateCount,板块数量
-MapGenDebug.PolarCap,极冠比例
 MapGenDebug.PolarStr,高纬东风强度（吹向西）
 MapGenDebug.RainArid,干旱上限
 MapGenDebug.RainCurve,降水曲线校正

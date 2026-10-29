@@ -3,7 +3,6 @@
 RenderParams.Clouds,云稀疏度（每 N 格一朵，0=不放）
 RenderParams.Decorations,启用装饰层
 RenderParams.FoliageMax,每格植被上限
-RenderParams.FoliageMin,每格植被下限
 RenderParams.GroupDecor,装饰
 RenderParams.GroupTiles,地块
 RenderParams.GroupWater,水域
