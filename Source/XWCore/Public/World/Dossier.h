@@ -39,10 +39,8 @@ struct FDossierEntry
 	FName Kind;
 	FString Text;
 	float Importance = 0.0f;
-	/** 保留：嵌入向量，2026-10-29 起不再算、一直空着；删不删（存档 167 → 168）等用户定 */
-	TArray<float> Vector;
 
-	friend FArchive& operator<<(FArchive& Ar, FDossierEntry& E) { Ar << E.Turn << E.Kind << E.Text << E.Importance << E.Vector; return Ar; }
+	friend FArchive& operator<<(FArchive& Ar, FDossierEntry& E) { Ar << E.Turn << E.Kind << E.Text << E.Importance; return Ar; }   // 168 删了嵌入向量
 };
 
 struct FWorldDossiers
