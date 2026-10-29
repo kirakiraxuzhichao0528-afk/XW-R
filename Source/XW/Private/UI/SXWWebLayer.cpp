@@ -220,7 +220,8 @@ void SXWWebLayer::Construct(const FArguments& InArgs)
 	View->SetVisibility(EVisibility::HitTestInvisible);
 	View->BindUObject(TEXT("xw"), Bridge.Get(), /*bIsPermanent=*/true);
 	MoveForwarder = MakeShared<FXWWebMoveForwarder>(WeakSelf);
-	FSlateApplication::Get().RegisterInputPreProcessor(MoveForwarder);
+	// 排在最前：别的预处理吃掉移动时这里也要先看到（L9a-1 游戏里验收时鼠标在面板上仍判成地图）
+	FSlateApplication::Get().RegisterInputPreProcessor(MoveForwarder, 0);
 }
 
 SXWWebLayer::~SXWWebLayer()
@@ -236,8 +237,11 @@ SXWWebLayer::~SXWWebLayer()
 void SXWWebLayer::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
 {
 	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
+	LastGeometry = AllottedGeometry;
 	const FVector2D Size = AllottedGeometry.GetLocalSize();
 	if (bBlurDirty || !Size.Equals(BlurBuiltFor, 0.5)) { RebuildBlur(Size); }
+	// 每帧再按真实光标判一次（预处理漏掉移动、布局变了光标没动时也对）
+	if (!bLegacyHover && FSlateApplication::IsInitialized()) { UpdateHover(AllottedGeometry, FSlateApplication::Get().GetCursorPos()); }
 }
 
 void SXWWebLayer::SetOverUI(bool bOver)
@@ -251,23 +255,25 @@ void SXWWebLayer::SetOverUI(bool bOver)
 void SXWWebLayer::HandleMouseMove(const FPointerEvent& MouseEvent)
 {
 	if (!View.IsValid()) { return; }
-	if (!bLegacyHover)
-	{
-		const FGeometry& Geo = GetTickSpaceGeometry();
-		const FVector2D Size = Geo.GetLocalSize();
-		bool bOver = false;
-		if (Size.X > 1.0 && Size.Y > 1.0)
-		{
-			const FVector2D Local = Geo.AbsoluteToLocal(MouseEvent.GetScreenSpacePosition()) / Size;
-			for (const FSlateRect& R : HitRects) { if (R.ContainsPoint(Local)) { bOver = true; break; } }
-		}
-		SetOverUI(bOver);
-	}
+	if (!bLegacyHover) { UpdateHover(LastGeometry, MouseEvent.GetScreenSpacePosition()); }
 	// 在界面上时网页控件自己收移动；在地图上时转一份（悬停效果、离开界面的判断要用）
 	if (!bOverUI && View->GetBrowserWindow().IsValid())
 	{
 		View->GetBrowserWindow()->OnMouseMove(View->GetTickSpaceGeometry(), MouseEvent, false);
 	}
+}
+
+void SXWWebLayer::UpdateHover(const FGeometry& Geo, const FVector2D& ScreenPos)
+{
+	const FVector2D Size = Geo.GetLocalSize();
+	if (Size.X <= 1.0 || Size.Y <= 1.0) { return; }
+	LastCursor = Geo.AbsoluteToLocal(ScreenPos) / Size;
+	bool bOver = false;
+	for (const FSlateRect& R : HitRects)
+	{
+		if (LastCursor.X >= R.Left && LastCursor.X <= R.Right && LastCursor.Y >= R.Top && LastCursor.Y <= R.Bottom) { bOver = true; break; }
+	}
+	SetOverUI(bOver);
 }
 
 void SXWWebLayer::SetRects(const TArray<FSlateRect>& InHit, const TArray<FSlateRect>& InBlur)

@@ -14,6 +14,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
+#include "Widgets/SViewport.h"
 #include "World/Commands.h"
 #include "World/XWWorld.h"
 
@@ -170,7 +171,7 @@ void FXWWebUI::HandleCommand(const FString& Json, const FString& Tag)
 	FXWCommand Command;
 	FString Error;
 	if (!World || !Hooks.Issue) { Error = TEXT("NoWorld"); }
-	else if (XWCommand::FromJson(*World, Json, Command, Error))
+	else if (XWCommand::FromJson(*World, WithIssuer(*World, Json), Command, Error))
 	{
 		Command.Source = ECommandSource::Player;
 		if (!Command.Issuer.IsSet() && Hooks.GetCiv) { Command.Issuer = World->GetRulerOf(Hooks.GetCiv()); }
@@ -188,6 +189,18 @@ void FXWWebUI::HandleCommand(const FString& Json, const FString& Tag)
 	}
 	Call(TEXT("result"), WebQuote(Tag) + TEXT(",") + WebToJson(Res));
 	RefreshSoon();
+}
+
+FString FXWWebUI::WithIssuer(const FXWWorld& World, const FString& Json) const
+{
+	// 网页不写下令的人：默认是王（指令层的 JSON 必须带 Issuer）
+	TSharedPtr<FJsonObject> Obj;
+	const TSharedRef<TJsonReader<>> R = TJsonReaderFactory<>::Create(Json);
+	if (!FJsonSerializer::Deserialize(R, Obj) || !Obj.IsValid() || Obj->HasField(TEXT("Issuer")) || !Hooks.GetCiv) { return Json; }
+	const FPersonHandle Ruler = World.GetRulerOf(Hooks.GetCiv());
+	if (!Ruler.IsSet()) { return Json; }
+	Obj->SetStringField(TEXT("Issuer"), FString::Printf(TEXT("%d.%d"), Ruler.Index, Ruler.Generation));
+	return WebToJson(Obj.ToSharedRef());
 }
 
 void FXWWebUI::HandleRects(const FString& Json)
@@ -318,7 +331,9 @@ namespace
 				WebSynthButton(Pos, Button, false);
 			}
 			SXWWebLayer* L = CurrentWebLayer();
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] %s %s %s -> over UI %s, focus %s"), *Sub, *Args[1], *Args[2], L && L->IsOverUI() ? TEXT("yes") : TEXT("no"), *DescribeWebFocus());
+			const FVector2D Cur = L ? L->GetLastCursor() : FVector2D(-1.0, -1.0);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Web] %s %s %s -> over UI %s (cursor %.3f, %.3f of the layer), focus %s"), *Sub, *Args[1], *Args[2],
+				L && L->IsOverUI() ? TEXT("yes") : TEXT("no"), Cur.X, Cur.Y, *DescribeWebFocus());
 		}
 		else if (Sub == TEXT("wheel") && Args.Num() >= 4)
 		{
@@ -353,9 +368,10 @@ namespace
 			SXWWebLayer* L = CurrentWebLayer();
 			FString Subs;
 			if (UI.IsValid()) { for (const FName& N : UI->GetSubscribed()) { Subs += N.ToString() + TEXT(" "); } }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Web] layer %s%s, hit rects %d, over UI %s, topics [%s], focus %s"),
+			const FVector2D Cur = L ? L->GetLastCursor() : FVector2D(-1.0, -1.0);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Web] layer %s%s, hit rects %d, over UI %s (cursor %.3f, %.3f of the layer), topics [%s], focus %s"),
 				L ? TEXT("on") : TEXT("off"), GProtoLayer.IsValid() ? TEXT(" (proto)") : TEXT(""), L ? L->CountHitRects() : 0,
-				L && L->IsOverUI() ? TEXT("yes") : TEXT("no"), *Subs.TrimEnd(), *DescribeWebFocus());
+				L && L->IsOverUI() ? TEXT("yes") : TEXT("no"), Cur.X, Cur.Y, *Subs.TrimEnd(), *DescribeWebFocus());
 		}
 	}
 }

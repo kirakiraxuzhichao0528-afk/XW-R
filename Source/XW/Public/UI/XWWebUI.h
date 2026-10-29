@@ -73,6 +73,7 @@ private:
 	void HandleText(const FString& KeysJson);
 	void HandleCommand(const FString& Json, const FString& Tag);
 	void HandleRects(const FString& Json);
+	FString WithIssuer(const FXWWorld& World, const FString& Json) const;
 	void PushTopics(bool bForce);
 
 	FXWWebUIHooks Hooks;

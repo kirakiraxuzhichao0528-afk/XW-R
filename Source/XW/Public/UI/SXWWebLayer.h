@@ -34,7 +34,7 @@ class UXWWebBridge;
 class XW_API SXWWebLayer : public SCompoundWidget
 {
 public:
-	SLATE_BEGIN_ARGS(SXWWebLayer) {}
+	SLATE_BEGIN_ARGS(SXWWebLayer) : _LegacyHover(false) {}
 		SLATE_ARGUMENT(FString, Url)
 		/** 试验页（旧的异步穿透判断）：网页自己报鼠标在不在界面上 */
 		SLATE_ARGUMENT(bool, LegacyHover)
@@ -55,6 +55,8 @@ public:
 	/** 鼠标在地图上时由输入预处理调：同步判断在不在界面上、把移动转给网页 */
 	void HandleMouseMove(const FPointerEvent& MouseEvent);
 	bool IsOverUI() const { return bOverUI; }
+	/** 最近一次判断时光标在这一层里的位置（按比例；开发命令看） */
+	FVector2D GetLastCursor() const { return LastCursor; }
 
 	/** 网页报来的可点区域与模糊区域（按视口比例） */
 	void SetRects(const TArray<FSlateRect>& InHit, const TArray<FSlateRect>& InBlur);
@@ -62,6 +64,8 @@ public:
 
 private:
 	void SetOverUI(bool bOver);
+	/** 按可点区域判断这个桌面坐标在不在界面上 */
+	void UpdateHover(const FGeometry& Geo, const FVector2D& ScreenPos);
 	void RebuildBlur(const FVector2D& Size);
 
 	TSharedPtr<SWebBrowserView> View;
@@ -74,4 +78,7 @@ private:
 	bool bBlurDirty = false;
 	bool bLegacyHover = false;
 	bool bOverUI = false;
+	FVector2D LastCursor = FVector2D(-1.0, -1.0);
+	/** 上一帧 Tick 给的几何（GetTickSpaceGeometry 在这一层上是空的，L9a-1 游戏里验收查出） */
+	FGeometry LastGeometry;
 };
