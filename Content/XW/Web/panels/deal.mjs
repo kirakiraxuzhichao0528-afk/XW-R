@@ -25,10 +25,10 @@ export function mountDeal(root) {
     if (page.hidden || !data.valid) return;
     const d = data;
     const buttons = d.incoming
-      ? `<button class="jb" data-a="20 0"><span class="jd">${ico('shaking_hands')}</span><span class="jt"><b>${esc(t('Web.Deal.Accept'))}</b><small>ACCEPT</small></span></button>
+      ? `<button class="jb red" data-a="20 0"><span class="jd">${ico('shaking_hands')}</span><span class="jt"><b>${esc(t('Web.Deal.Accept'))}</b><small>ACCEPT</small></span></button>
          <button class="jb blk" data-a="21 0"><span class="jd">${ico('hand')}</span><span class="jt"><b>${esc(t('Web.Deal.Reject'))}</b><small>REJECT</small></span></button>
          <button class="btn" data-a="22 0">${ico('quill')}${esc(t('Web.Deal.Edit'))}</button>`
-      : `<button class="jb" data-a="10 0" ${d.canSubmit ? '' : 'disabled'}><span class="jd">${ico('envelope')}</span><span class="jt"><b>${esc(t('Web.Deal.Propose'))}</b><small>PROPOSE</small></span></button>
+      : `<button class="jb red" data-a="10 0" ${d.canSubmit ? '' : 'disabled'}><span class="jd">${ico('envelope')}</span><span class="jt"><b>${esc(t('Web.Deal.Propose'))}</b><small>PROPOSE</small></span></button>
          <button class="btn" data-a="11 0">${ico('scales')}${esc(t('Web.Deal.Fairer'))}</button><button class="btn" data-a="12 0">${ico('hand')}${esc(t('Web.Deal.Clear'))}</button>`;
     page.innerHTML = `
       <header class="phead glass"><button class="back" aria-label="${esc(t('Web.Memo.Close'))}">${ico('hand')}</button>

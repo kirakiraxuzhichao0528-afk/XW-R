@@ -421,3 +421,11 @@ Web.Deal.Reject,断る
 Web.Deal.Edit,直して出し直す
 Web.Deal.Empty,まだ何も載っていない
 Web.Deal.Demand,要求
+Web.Story.Main,本筋
+Web.Story.Skip,飛ばす
+Web.Story.Narrator,語り
+Web.Story.Page,{Now} / {All}
+Web.Era.En,A NEW AGE
+Web.Era.Turn,第 {Turn} ターン
+Web.Era.Heralds,世界は新しい時代に入った：最初に{Rank}へ昇った者たち
+Web.Era.Continue,続ける

@@ -931,6 +931,13 @@ void AXWDemoPlayerController::BuildGameHud()
 			if (WeakThis->bDealOpen) { WeakThis->RefreshDealTable(false); }
 			return XWWebDealTopic::Build(WeakThis->DealData, WeakThis->bDealOpen);
 		});
+		WebUI->SetLocalTopic(TEXT("story"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 剧情页（L9a-13，用户定 C1 乙全屏）：当前这一页
+		{
+			if (WeakThis.IsValid() && WeakThis->bStoryOpen && WeakThis->WebStory.IsValid()) { return WeakThis->WebStory; }
+			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
+			Off->SetBoolField(TEXT("valid"), false);
+			return Off;
+		});
 		WebUI->Start(ZOrderWebLayer);
 	}
 
@@ -4741,6 +4748,31 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	default:                  Continue = bLast ? XWText::Get(TEXT("Demo.StoryClose")) : XWText::Get(TEXT("Demo.StoryContinue")); break;
 	}
 
+	if (!bAdvisor && WebUI.IsValid())   // 网页剧情页（L9a-13，用户定 C1 乙全屏视觉小说）：页面数据给话题 story，选了回 story.choose
+	{
+		WebStory = MakeShared<FJsonObject>();
+		WebStory->SetBoolField(TEXT("valid"), true);
+		WebStory->SetStringField(TEXT("id"), Story->Id);
+		WebStory->SetStringField(TEXT("kind"), Story->Kind == EStoryKind::Opening ? TEXT("Opening") : TEXT("Dialog"));
+		WebStory->SetBoolField(TEXT("main"), Story->Layer == EStoryLayer::Main);
+		WebStory->SetStringField(TEXT("title"), Story->Title);
+		WebStory->SetStringField(TEXT("speaker"), XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding));
+		WebStory->SetStringField(TEXT("body"), XWStory::FormatText(*World, Page.Text, Session.Binding));
+		TArray<TSharedPtr<FJsonValue>> Opts;
+		for (const FText& O : Options) { Opts.Add(MakeShared<FJsonValueString>(O.ToString())); }
+		WebStory->SetArrayField(TEXT("options"), Opts);
+		WebStory->SetStringField(TEXT("cont"), Continue.ToString());
+		const FString Image = Story->Kind == EStoryKind::Opening ? Page.Image : XWStory::GetSpeakerPortrait(Page);
+		WebStory->SetStringField(TEXT("image"), Image.IsEmpty() ? FString() : TEXT("story/") + Image);
+		WebStory->SetNumberField(TEXT("page"), Session.Page + 1);
+		WebStory->SetNumberField(TEXT("total"), Story->Pages.Num());
+		WebStory->SetNumberField(TEXT("serial"), ++WebStorySerial);
+		bStoryOpen = true;
+		SetCameraLocked(true);
+		WebUI->Call(TEXT("open"), TEXT("\"story\""));
+		WebUI->RefreshSoon();
+		return;
+	}
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	Root = SNew(SXWStoryView)
 		.Kind(Story->Kind)
@@ -4967,6 +4999,8 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		OnDealAction(FCString::Atoi(*A), FCString::Atoi(*B));
 		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 	}
+	else if (Name == TEXT("story.choose")) { OnStoryChoose(false, FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 剧情页（L9a-13）：-1 = 继续
+	else if (Name == TEXT("story.skip")) { EndStory(false); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
 	else if (Name == TEXT("deal.close")) { CloseDealTable(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
 	else if (Name == TEXT("diplo.pick"))
 	{

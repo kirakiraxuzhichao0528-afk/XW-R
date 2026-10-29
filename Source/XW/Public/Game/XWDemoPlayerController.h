@@ -336,6 +336,9 @@ private:
 	/** 已经排进队列、还没提交的世界剧情 */
 	TSet<FString> QueuedWorldStories;
 	bool bStoryOpen = false;
+	/** 网页剧情页（L9a-13）：当前这一页，给本局话题 story；空 = 没有在播 */
+	TSharedPtr<class FJsonObject> WebStory;
+	int32 WebStorySerial = 0;
 
 	TSharedPtr<SWidget> WizardRoot;
 	TSharedPtr<SWidget> TurnBarRoot;

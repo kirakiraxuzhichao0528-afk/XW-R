@@ -53,6 +53,9 @@ namespace
 
 	FString GetWebRoot() { return FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("XW/Web")); }
 	FString GetProtoRoot() { return FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("RawAssets/UIProto")); }
+	/** /story/<路径> → Content/XW/Text/Story/<路径>：剧情的图与立绘（L9a-13） */
+	const TCHAR* XWStoryPrefix = TEXT("story/");
+	FString GetStoryRoot() { return FPaths::ConvertRelativePathToFull(FPaths::ProjectContentDir() / TEXT("XW/Text/Story")); }
 
 	// 只能给纯类型（CEF 的 SetMimeType 不认「; charset=」，带了就当纯文本）；网页的编码靠 <meta charset>，ES 模块按规范一律 UTF-8
 	const TCHAR* GetMimeType(const FString& Path)
@@ -91,6 +94,7 @@ namespace
 			Path = FGenericPlatformHttp::UrlDecode(Path);
 			FString Root = GetWebRoot();
 			if (Path.StartsWith(XWProtoPrefix)) { Root = GetProtoRoot(); Path.RightChopInline(FCString::Strlen(XWProtoPrefix)); }
+			else if (Path.StartsWith(XWStoryPrefix)) { Root = GetStoryRoot(); Path.RightChopInline(FCString::Strlen(XWStoryPrefix)); }
 			if (Path.IsEmpty()) { Path = TEXT("index.html"); }
 			File = Root / Path;
 			FPaths::CollapseRelativeDirectories(File);

@@ -421,3 +421,11 @@ Web.Deal.Reject,拒绝
 Web.Deal.Edit,改一改再提
 Web.Deal.Empty,还没放东西
 Web.Deal.Demand,索要
+Web.Story.Main,主线
+Web.Story.Skip,跳过
+Web.Story.Narrator,旁白
+Web.Story.Page,{Now} / {All}
+Web.Era.En,A NEW AGE
+Web.Era.Turn,第 {Turn} 回合
+Web.Era.Heralds,世界走进了新的时代：最先升到{Rank}的人
+Web.Era.Continue,继续

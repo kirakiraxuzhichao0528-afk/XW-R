@@ -12,6 +12,8 @@ import { mountExplore } from './panels/explore.mjs';
 import { mountTalk } from './panels/talk.mjs';
 import { mountSack } from './panels/sack.mjs';
 import { mountDeal } from './panels/deal.mjs';
+import { mountStory } from './panels/story.mjs';
+import { mountEra } from './panels/era.mjs';
 
 const root = document.getElementById('ui');
 const memorials = mountMemorials(root);   // L9a-3：奏章全屏页（游戏里所有打开奏章的入口都转到这里）
@@ -34,7 +36,10 @@ const talk = mountTalk(root);             // L9a-11：召见对话（开了新�
 onDev('talk', on => talk.show(on));
 const deal = mountDeal(root);             // L9a-9 补：谈判桌（外交页点「交易」时打开，压在外交页上）
 onDev('deal', on => deal.show(on));
-mountSack(root);                          // L9a-12：城破处置（刚攻下的城自己弹，选完才能做别的）
+mountSack(root);
+const story = mountStory(root);           // L9a-13：剧情全屏（C1 乙）
+onDev('story', on => story.show(on));
+mountEra(root);                           // L9a-13：时代全屏布告（进新时代那一回合弹一次）                          // L9a-12：城破处置（刚攻下的城自己弹，选完才能做别的）
 
 ready.then(mode => {
   log('web ui ready: ' + mode);
@@ -47,4 +52,5 @@ ready.then(mode => {
   if (mode === 'preview' && location.hash === '#diplo') diplo.show(true);
   if (mode === 'preview' && location.hash === '#explore') explore.show(true);
   if (mode === 'preview' && location.hash === '#deal') deal.show(true);
+  if (mode === 'preview' && location.hash === '#story') story.show(true);
 });

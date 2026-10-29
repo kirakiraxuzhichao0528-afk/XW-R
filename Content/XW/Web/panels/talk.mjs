@@ -45,7 +45,7 @@ export function mountTalk(root) {
           <div class="row"><span class="lbl">${esc(t('Web.Talk.To'))}</span><span class="tg">${guests.map(g => `<button aria-pressed="${g.h === to}" data-to="${g.h}">${esc(g.name)}</button>`).join('')}</span></div>
           <div class="row"><span class="lbl">${esc(t('Web.Talk.Intent'))}</span><span class="tg">${(data.intents || []).map(i => `<button aria-pressed="${i.id === intent}" data-intent="${i.id}">${esc(i.name)}</button>`).join('')}</span></div>
           <div class="row"><input id="talkExtra" maxlength="80" placeholder="${esc(t('Web.Talk.Extra'))}" value="${esc(extra)}">
-            <button class="jb" id="say" ${left > 0 && !data.waiting && to ? '' : 'disabled'}><span class="jd">${ico('bubble')}</span><span class="jt"><b>${esc(t('Web.Talk.Say'))}</b><small>${esc(t('Web.Talk.SayEn'))}</small></span></button></div>
+            <button class="jb red" id="say" ${left > 0 && !data.waiting && to ? '' : 'disabled'}><span class="jd">${ico('bubble')}</span><span class="jt"><b>${esc(t('Web.Talk.Say'))}</b><small>${esc(t('Web.Talk.SayEn'))}</small></span></button></div>
           <small class="res">${esc(result)}</small></div></div>
       <aside class="tside glass cut-br">${sec('people', t('Web.Talk.Present'), 'PRESENT')}${guests.map(g => `<div class="g"><span class="dia"><b>${esc((g.name || '?')[0])}</b></span><span><b>${esc(g.name)}</b><small>${esc(t('Web.Talk.Respect'))} ${Math.round(g.respect)} · ${esc(t('Web.Talk.Resentment'))} ${Math.round(g.resentment)}</small></span></div>`).join('')}</aside>`;
     const box = page.querySelector('.msgs'); box.scrollTop = box.scrollHeight;

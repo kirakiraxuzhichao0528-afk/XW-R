@@ -1,0 +1,19 @@
+{
+ "valid": true,
+ "id": "Prologue.FirstHeart",
+ "kind": "Dialog",
+ "main": true,
+ "title": "门扉前的蛇",
+ "speaker": "伊格",
+ "body": "「门那边的王，你终于醒了。你的子民在等你开口——先说说看，你打算让他们信什么？」",
+ "options": [
+  "「先告诉我，你是谁。」",
+  "「让他们信我。」",
+  "「让他们自己选。」"
+ ],
+ "cont": "继续",
+ "image": "",
+ "page": 1,
+ "total": 2,
+ "serial": 1
+}
