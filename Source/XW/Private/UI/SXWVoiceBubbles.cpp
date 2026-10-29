@@ -62,7 +62,8 @@ void SXWVoiceBubbles::Construct(const FArguments& InArgs)
 	OnPick = InArgs._OnPick;
 	// 爱慕粉、怨恨玫瑰、嫉妒紫、对王金、神青（界面风格的点缀色）
 	const FLinearColor Tones[(int32)ETone::Num] = { XWColors::Pink, XWColors::Rose, XWColors::Violet, XWColors::Gold, XWColors::Teal };
-	for (const FLinearColor& C : Tones) { ToneBrushes.Add(FSlateRoundedBoxBrush(VoiceFill, 14.0f, C, 1.0f)); }
+	// 圆角框：底色取画框时传的颜色（笔刷自己的底色不管用），细边取笔刷的边色
+	for (const FLinearColor& C : Tones) { ToneBrushes.Add(FSlateRoundedBoxBrush(FLinearColor::White, 14.0f, C, 1.0f)); }
 	SetVisibility(EVisibility::HitTestInvisible);
 }
 
@@ -208,7 +209,7 @@ int32 SXWVoiceBubbles::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 		if (B.Rect.ContainsPoint(Cursor)) { Alpha *= 0.25f; }   // 移上去变淡，看得到下面
 		const FLinearColor Tone = ToneColors[(int32)B.Tone];
 		FSlateDrawElement::MakeBox(OutDrawElements, LayerId, AllottedGeometry.ToPaintGeometry(FVector2f(Size), FSlateLayoutTransform(FVector2f(Pos))),
-			&ToneBrushes[(int32)B.Tone], ESlateDrawEffect::None, FLinearColor(1.0f, 1.0f, 1.0f, Alpha));
+			&ToneBrushes[(int32)B.Tone], ESlateDrawEffect::None, VoiceFill.CopyWithNewOpacity(VoiceFill.A * Alpha));
 		FVector2f Cur((float)Pos.X + VoicePadX, (float)Pos.Y + VoicePadY);
 		FSlateDrawElement::MakeText(OutDrawElements, LayerId + 1, AllottedGeometry.ToPaintGeometry(FVector2f(W, WhoH), FSlateLayoutTransform(Cur)),
 			B.Who, WhoFont, ESlateDrawEffect::None, Tone.CopyWithNewOpacity(Alpha));

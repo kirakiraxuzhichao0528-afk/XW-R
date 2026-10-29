@@ -4800,6 +4800,7 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 {
 	AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	UE_LOG(LogTemp, Display, TEXT("[XW.Web] action %s %s"), *Name, *Arg);
 	if (Name == TEXT("memorials")) { OpenPolicyPanel(3); }
 	else if (Name == TEXT("regime")) { OpenPolicyPanel(0); }
 	else if (Name == TEXT("oracle")) { OpenOraclePanel(); }

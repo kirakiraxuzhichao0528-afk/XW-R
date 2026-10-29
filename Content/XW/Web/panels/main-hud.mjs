@@ -52,9 +52,11 @@ export async function mountMainHud(root) {
         <button class="go" data-note="${esc(e.key)}"><span class="tag" style="background:${TAG[e.kind][1]}"><i>${TAG[e.kind][0]}</i></span><p>${esc(e.text)}</p></button>
         ${e.putOff ? `<button class="x put" data-dismiss="${esc(e.key)}" title="${esc(t('NotifyBar.PutOffTip'))}">${esc(t('NotifyBar.PutOff'))}</button>`
           : e.dismissable ? `<button class="x" data-dismiss="${esc(e.key)}" aria-label="${esc(t('NotifyBar.Dismiss'))}">×</button>` : ''}</div>`;
-    feed.innerHTML = `<div class="head"><b>${esc(t('Web.Feed.Title'))}</b><span class="en">${esc(t('Web.Feed.En'))}</span><span class="dots"></span></div>`
-      + (todo.length ? `<div class="grp">${esc(t('Web.Feed.Todo'))}</div>${todo.slice(0, 6).map(row).join('')}` : '')
-      + (news.length ? `<div class="grp">${esc(t('Web.Feed.News'))}</div>${news.slice(0, 4).map(row).join('')}` : '');
+    // 选中人时左下是人物面板（Slate，L9a-6 前还很高）：世界动向只留第一条，免得压上去
+    const short = !!h.personPanel;
+    feed.innerHTML = `<div class="head"><b>${esc(t('Web.Feed.Title'))}</b><span class="en">${esc(t('Web.Feed.En'))}</span><span class="dots"></span>${short && evs.length > 1 ? `<span class="more num">+${evs.length - 1}</span>` : ''}</div>`
+      + (todo.length ? `${short ? '' : `<div class="grp">${esc(t('Web.Feed.Todo'))}</div>`}${todo.slice(0, short ? 1 : 6).map(row).join('')}` : '')
+      + (news.length && !(short && todo.length) ? `<div class="grp">${esc(t('Web.Feed.News'))}</div>${news.slice(0, short ? 1 : 4).map(row).join('')}` : '');
 
     act.innerHTML = `<button class="ring ${h.voice ? 'on' : ''}" data-act="voice" data-hit aria-pressed="${!!h.voice}">${ico('voice')}<small>${esc(t('Web.Voice.Label'))}</small></button>
       <div class="endw">${h.warn ? `<span class="warn" data-hit>${esc(h.warn)}</span>` : ''}
@@ -100,6 +102,7 @@ const CSS = `
 .hud-feed .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
 .hud-feed .head b { font-family: var(--f-display); font-weight: 600; font-size: 16px; }
 .hud-feed .head .dots { flex: 1; align-self: center; height: 1px; background-image: linear-gradient(90deg, var(--bone-faint) 50%, transparent 0); background-size: 6px 1px; }
+.hud-feed .more { padding: 0 8px; background: var(--crimson); font-size: 12px; color: #fff; }
 .hud-feed .grp { margin: 6px 0 4px; font-size: 11px; letter-spacing: 2px; color: var(--bone-dim); }
 .hud-feed .slip { display: flex; align-items: stretch; margin-bottom: 6px; background: rgba(11,7,9,.84); clip-path: polygon(0 3px,6% 0,21% 2px,44% 0,70% 3px,93% 0,100% 4px,99% 52%,100% 96%,82% 100%,56% 98%,31% 100%,9% 97%,0 100%,1px 50%); }
 .hud-feed .slip .go { flex: 1; display: flex; gap: 12px; align-items: center; padding: 9px 12px; border: 0; background: transparent; text-align: left; cursor: pointer; }

@@ -79,6 +79,7 @@ private:
 	TFunction<void(FPersonHandle)> OnPick;
 	mutable TArray<FBubble> Bubbles;
 	mutable bool bPendingBurst = false;
+	/** 圆角框的底色取画框时传的颜色、不取笔刷自己的（L9a-2 游戏里验收查出：传白色时底成了白的） */
 	TArray<FSlateBrush> ToneBrushes;
 	FVector2D LastLocalSize = FVector2D::ZeroVector;
 };

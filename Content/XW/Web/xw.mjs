@@ -29,6 +29,7 @@ window.__xw = {
   result(tag, r) { const f = pending.get(tag); pending.delete(tag); if (f) f(r); },
   dev(name, on) { const f = devHandlers.get(name); if (f) f(on); }
 };
+window.__xw.last = lastData;   // 调试：最近一次收到的各话题（XW.Web js 里看）
 
 export const isGame = () => mode === 'game';
 
