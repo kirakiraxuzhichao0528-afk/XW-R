@@ -319,6 +319,15 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 		}
 	}
 
+	// ①b 工钱（L9c 交易第二轮，用户定 5）：城里每个成年市民拿 `CitizenWage`，在岗专家另拿 `SpecialistWage`；凭空进个人持有（新钱）
+	for (FPersonHandle H : City->Citizens)   // 市民名单序：确定
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(H);
+		if (!Person || Person->IsMonster() || !XWLifeStage::IsAdult(*Person)) { continue; }
+		if (P.CitizenWage > 0.0f) { XWHoldings::Earn(World, FHolder::OfPerson(H), EYieldType::Gold, P.CitizenWage, TEXT("Wage")); }
+		if (P.SpecialistWage > 0.0f && World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { XWHoldings::Earn(World, FHolder::OfPerson(H), EYieldType::Gold, P.SpecialistWage, TEXT("SpecialistWage")); }
+	}
+
 	// ② 上交（首都以外，交得上的时候）：比例 × 本回合产出；城主截留一份、贪一份（L4-2、L4-4）
 	FCityRevenue& R = Ledger(World, CityHandle);
 	if (!City->bIsCapital && !IsCutOff(World, CityHandle))

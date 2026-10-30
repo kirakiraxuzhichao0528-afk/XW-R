@@ -884,6 +884,10 @@ namespace
 	struct FMarketHoldBackHook { FMarketHoldBackHook() { XWMarket::SetHoldBack(&HoldBackForPromotion); } } GMarketHoldBackHook;
 
 	/** 按品级从低到高排（同档保持原来的先后） */
+	/** 拍卖会买来送人照送礼算（L9c 交易第二轮）：规则兜底同时管交易与送礼，在这里登记，交易不回头调爱好与需求 */
+	void AuctionGift(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FItemHandle Item) { XWTastes::Give(World, Giver, Recipient, NAME_None, Item); }
+	struct FAuctionGiftHook { FAuctionGiftHook() { XWCommerce::SetGiftHook(&AuctionGift); } } GAuctionGiftHook;
+
 	TArray<FItemHandle> LowestTierFirst(const FXWWorld& World, const TArray<FItemHandle>& Stock)
 	{
 		TArray<FItemHandle> Sorted = Stock;
@@ -933,23 +937,27 @@ namespace
 	FItemHandle BestBuyable(const FXWWorld& World, FPersonHandle H, EEquipSlot Slot, float* OutPrice = nullptr)
 	{
 		const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold);
-		const FCityHandle City = Gold > 0.0f ? XWMarket::GetMarketOf(World, H) : FCityHandle();   // 没钱的不看集市
-		if (!City.IsSet()) { return FItemHandle(); }
+		if (Gold <= 0.0f) { return FItemHandle(); }   // 没钱的不看集市
+		TArray<FCityHandle> Markets;   // 全国集市（L9c 交易第二轮）：本国、同盟、开放边界的都看
+		XWMarket::GetMarketsFor(World, H, Markets);
 		const float Times = XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple"));
-		TArray<FItemHandle> Listed;
-		XWMarket::GetListed(World, City, Listed);
 		FItemHandle Best;
 		float BestValue = 0.0f;
-		for (FItemHandle Item : Listed)
+		for (FCityHandle City : Markets)
 		{
-			const FItemInstance* It = World.Items.Find(Item);
-			const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
-			if (!Def || Def->Slot != Slot || EquipValue(World, Item) <= BestValue) { continue; }
-			const float Price = XWMarket::GetPrice(World, City, Item, H);
-			if (Price < 0.0f || Gold < Price * Times || !XWMarket::CheckBuy(World, H, Item).bOk) { continue; }
-			Best = Item;
-			BestValue = EquipValue(World, Item);
-			if (OutPrice) { *OutPrice = Price; }
+			TArray<FItemHandle> Listed;
+			XWMarket::GetListed(World, City, Listed);
+			for (FItemHandle Item : Listed)
+			{
+				const FItemInstance* It = World.Items.Find(Item);
+				const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
+				if (!Def || Def->Slot != Slot || EquipValue(World, Item) <= BestValue) { continue; }
+				const float Price = XWMarket::GetPrice(World, City, Item, H);
+				if (Price < 0.0f || Gold < Price * Times || !XWMarket::CheckBuy(World, H, Item).bOk) { continue; }
+				Best = Item;
+				BestValue = EquipValue(World, Item);
+				if (OutPrice) { *OutPrice = Price; }
+			}
 		}
 		return Best;
 	}
@@ -1054,6 +1062,11 @@ namespace
 			if (XWCrafting::Check(World, Obs.City, District, Craft) != ECraftCheck::Ok) { continue; }
 			BestDef = Def;
 			BestOrder = Craft;
+			if (Craft.Patron.IsSet() && XWHoldings::Get(World, FHolder::OfPerson(Craft.Patron), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) + XWCrafting::GetPatronPurchaseCost(World, Obs.City, Craft))   // 料要照集市价买（L9c 交易第二轮）：买不起就国库出
+			{
+				Craft.Patron = FPersonHandle();
+				if (XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { continue; }
+			}
 			BestValue = Value;
 		}
 		if (!BestDef) { return; }
@@ -3966,7 +3979,9 @@ namespace
 				if (Best.IsSet() && (Wish < BestWish || (Wish == BestWish && P->ReasonCapacity <= BestCapacity))) { continue; }
 				const TArray<FItemHandle> Items = PickPromotionItems(World, H, *P, Stock);
 				if (Items.Num() == 0) { continue; }
-				if (XWSequence::CanPromote(World, H, CityHandle, NAME_None, Items) != EBreakthroughResult::Ok) { continue; }
+				const bool bAllHeld = !Items.ContainsByPredicate([&World, H](FItemHandle I) { return !XWItems::IsAvailableTo(World, I, H); });
+				if (bAllHeld ? XWSequence::CanPromote(World, H, CityHandle, NAME_None, Items) != EBreakthroughResult::Ok   // 首都库里的件还没赐到他身上：先只看安抚物之前的几关（L9c 交易第二轮）
+					: XWSequence::CanPromote(World, H, CityHandle, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
 				if (P->Rank == ESequenceRank::Priest && XWSequence::PickGodSkillFor(World, H, World.GetPathwayOf(H)).IsNone()) { continue; }   // 主教要有神赐术式可选
 				Best = H;
 				BestCity = CityHandle;
@@ -3979,6 +3994,18 @@ namespace
 		FXWCommand C;
 		C.Verb = ECommandVerb::Promote;
 		C.Issuer = Best;
+		TArray<FItemHandle> Granted;
+		for (FItemHandle Item : BestItems)   // 首都库里的那几件王先赐到他身上（L9c 交易第二轮：国库的不再人人能用）；不走敕令「赐安抚物」——那道敕令要星解锁，前期就升不了人
+		{
+			const FItemInstance* It = World.Items.Find(Item);
+			if (!It || It->Where.Place != EItemPlace::City) { continue; }
+			if (XWItems::MoveTo(World, Item, FItemLocation::HeldBy(Best))) { Granted.Add(Item); }
+		}
+		if (XWSequence::CanPromote(World, Best, BestCity, NAME_None, BestItems) != EBreakthroughResult::Ok)   // 赐了还升不了（别的关）：退回首都库
+		{
+			for (FItemHandle Item : Granted) { XWItems::MoveTo(World, Item, FItemLocation::InCity(Capital)); }
+			return;
+		}
 		C.City = BestCity;
 		C.Items = BestItems;
 		if (const FPerson* BP = World.GetEntities().FindPerson(Best); BP && BP->Rank == ESequenceRank::Priest) { C.Id = XWSequence::PickGodSkillFor(World, Best, World.GetPathwayOf(Best)); }   // 按四维挑（用户定乙，3c-2c）
@@ -3989,7 +4016,7 @@ namespace
 
 	/**
 	 * 交回用不上的安抚物（L9c 第三轮 3-2，2026-10-30 用户定）：每年年头，本国的人（主角除外）身上的安抚物，
-	 * 下一阶用得上的留着（安抚物之前的几关都过了、照晋升的挑法挑得出来的那几件），其余交回本国首都库，谁晋升都能用
+	 * 下一阶用得上的留着（安抚物之前的几关都过了、照晋升的挑法挑得出来的那几件），其余挂到他所在那座本国城的集市寄卖（L9c 交易第二轮；原来交回首都库）
 	 */
 	void ReturnAppeasement(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -4021,9 +4048,17 @@ namespace
 			{
 				Keep = PickPromotionItems(World, H, *P, Stock);
 			}
-			for (FItemHandle I : Held)
+			const FCityHandle Market = City.IsSet() && World.GetCities().Find(City) && World.GetCities().Find(City)->Civilization == CivHandle ? City : Capital;
+			for (FItemHandle I : Held)   // L9c 交易第二轮：用不上的挂集市寄卖（原来交回首都库）；已经挂着的不动
 			{
-				if (!Keep.Contains(I)) { XWItems::MoveTo(World, I, FItemLocation::InCity(Capital)); }
+				if (Keep.Contains(I) || XWMarket::IsConsigned(World, I) || XWCommerce::IsOnAuction(World, I) || !XWMarket::CheckConsign(World, H, I, Market, false).bOk) { continue; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::MarketConsign;
+				C.Issuer = H;
+				C.Item = I;
+				C.City = Market;
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.Consign"), TEXT("Item"), FText::FromString(XWItems::Describe(World, I)));
+				IssueOne(World, Stats, C);
 			}
 		}
 	}
@@ -4083,8 +4118,7 @@ namespace
 	}
 
 	/**
-	 * 首都库里没人穿的装备，按加值总和从高到低（同分按句柄序）一件件发：给本文明的人，序列高的先、同序列神性高的先、再按文明名单序；
-	 * 只给比他这个槽身上那件更好（加值总和更高，空槽算 0）、过 `XWEquip::CanEquip`（在本文明城里、品级上限、搭配）的人。换下来的系统放回首都库
+	 * 穿装备（L9c 交易第二轮起不再从首都库白发）：在集市买比穿着的好的；身上带着、比穿着的好就换上；身上带着、比穿着的差的挂集市寄卖或卖给城
 	 */
 	void EquipFromVault(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -4146,7 +4180,21 @@ namespace
 				P = World.GetEntities().FindPerson(H);
 				if (!Def || !P) { continue; }
 				const FItemHandle Worn = P->EquipSlots[(int32)Def->Slot];
-				if (!Worn.IsSet() || EquipValue(World, Item) > EquipValue(World, Worn) || !XWMarket::CheckSell(World, H, Item).bOk) { continue; }
+				if (!Worn.IsSet() || EquipValue(World, Item) > EquipValue(World, Worn) || XWMarket::IsConsigned(World, Item)) { continue; }
+				const FCityHandle Here = World.GetCities().GetCityOf(H);
+				const FCityHandle Market = Here.IsSet() && World.GetCities().Find(Here)->Civilization == CivHandle ? Here : Capital;
+				if (XWMarket::CheckConsign(World, H, Item, Market, false).bOk)   // 寄卖（九成归自己），比卖给城（五成）划算（L9c 交易第二轮）
+				{
+					FXWCommand K;
+					K.Verb = ECommandVerb::MarketConsign;
+					K.Issuer = H;
+					K.Item = Item;
+					K.City = Market;
+					K.Reason = XWText::Fmt(TEXT("Rule.Why.Consign"), TEXT("Item"), FText::FromString(Def->Name));
+					IssueOne(World, Stats, K);
+					continue;
+				}
+				if (!XWMarket::CheckSell(World, H, Item).bOk) { continue; }
 				FXWCommand C;
 				C.Verb = ECommandVerb::MarketSell;
 				C.Issuer = H;
@@ -4155,41 +4203,7 @@ namespace
 				IssueOne(World, Stats, C);
 			}
 		}
-		TArray<FItemHandle> Stock;
-		XWItems::GetStoredIn(World, Capital, Stock);
-		Stock.RemoveAll([&World](FItemHandle H) { const FItemInstance* It = World.Items.Find(H); return !It || !XWEquipment::Find(It->DefId); });
-		if (Stock.Num() == 0) { return; }
-		Stock.Sort();
-		Algo::StableSortBy(Stock, [&World](FItemHandle H) { return -EquipValue(World, H); });
-
-		TArray<FPersonHandle> People = Civ->People;   // 文明名单序，再按序列、神性排
-		Algo::StableSortBy(People, [&World](FPersonHandle H)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			return P ? -((double)(int32)P->Rank * 1.0e6 + P->GetHeldDivinity()) : 0.0;
-		});
-		for (FItemHandle Item : Stock)
-		{
-			const FEquipmentDef* Def = XWEquipment::Find(World.Items.Find(Item)->DefId);
-			const float Value = EquipValue(World, Item);
-			for (FPersonHandle H : People)
-			{
-				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || P->Civilization != CivHandle) { continue; }
-				const FItemHandle Worn = P->EquipSlots[(int32)Def->Slot];
-				const float WornValue = Worn.IsSet() ? EquipValue(World, Worn) : 0.0f;
-				if (Value <= WornValue || XWEquip::CanEquip(World, H, Item) != EEquipResult::Ok) { continue; }
-				FXWCommand C;
-				C.Verb = ECommandVerb::Equip;
-				C.Issuer = H;
-				C.Item = Item;
-				const FItemInstance* Old = Worn.IsSet() ? World.Items.Find(Worn) : nullptr;
-				const FEquipmentDef* OldDef = Old ? XWEquipment::Find(Old->DefId) : nullptr;
-				C.Reason = XWText::Fmt(TEXT("Rule.Why.Equip"), TEXT("Item"), FText::FromString(Def->Name), TEXT("Value"), XWText::Num(Value, 1), TEXT("Old"), FText::FromString(
-					OldDef ? XWText::Fmt(TEXT("Rule.Why.EquipReplace"), TEXT("Item"), FText::FromString(OldDef->Name), TEXT("Value"), XWText::Num(WornValue, 1)) : XWText::Str(TEXT("Rule.Why.EquipEmptySlot"))));
-				if (IssueOne(World, Stats, C)) { break; }
-			}
-		}
+		// 首都库里的装备不再白发给人（L9c 交易第二轮，用户定 2：装备走人与人之间的买卖；玩家要集中赏一批照样能下赐物敕令）：全挂集市
 	}
 
 	// ---- 派人那棵树的叶子（AI g3b：原来 RunPeople 开头依次调的 11 个函数，顺序由 Content/XW/Data/AI/Dispatch.json 定） ----
@@ -4618,9 +4632,15 @@ namespace
 		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			const FCityHandle Market = P && !P->IsMonster() && !P->bProtagonist ? XWMarket::GetMarketOf(World, H) : FCityHandle();
 			const FCityHandle Here = World.GetCities().GetCityOf(H);
-			if (!Market.IsSet() || !Here.IsSet() || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			if (!P || P->IsMonster() || P->bProtagonist || !Here.IsSet() || XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold) <= 0.0f
+				|| XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			TArray<FCityHandle> Markets;   // 全国集市（L9c 交易第二轮）
+			XWMarket::GetMarketsFor(World, H, Markets);
+			bool bBought = false;
+			for (FCityHandle Market : Markets)
+			{
+			if (bBought) { break; }
 			TArray<FItemHandle> Listed;
 			XWMarket::GetListed(World, Market, Listed);
 			const FCity* M = World.GetCities().Find(Market);
@@ -4640,12 +4660,13 @@ namespace
 				C.Issuer = H;
 				C.Item = Item;
 				C.Reason = XWText::Fmt(TEXT("Rule.Why.MarketBuyPromote"), TEXT("Item"), FText::FromString(XWItems::Describe(World, Item)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Price)));
-				IssueOne(World, Stats, C);
+				bBought = IssueOne(World, Stats, C);
 				break;
 			}
 		}
 	}
 
+			}
 	/** 派人树的叶子「交易」（L9c T4、T5）：集市买晋升用的；年头交拍品；开拍那回合出价 */
 	void TradeTurn(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -4819,8 +4840,7 @@ bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
 	TArray<FItemHandle> Stock;
 	XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
 	Stock.Sort();
-	const TArray<FItemHandle> Items = PickPromotionItems(World, Person, *P, Stock);
-	return Items.Contains(Item) && XWSequence::CanPromote(World, Person, City, NAME_None, Items) == EBreakthroughResult::Ok;
+	return PickPromotionItems(World, Person, *P, Stock).Contains(Item);   // 首都库里的要赐到他身上才算数（L9c 交易第二轮），这里只问「赐了能不能凑齐」
 }
 
 void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)

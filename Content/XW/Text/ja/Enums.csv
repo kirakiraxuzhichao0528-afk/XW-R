@@ -426,7 +426,7 @@ Enum.EEquipResult.NoItem,その品はない / この枠は空
 Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
 Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の主城のマスの上）にいる必要がある
-Enum.EEquipResult.NotInVault,装備は自文明の首都の蔵にある必要がある
+Enum.EEquipResult.NotInVault,装備は自分で身につけて持っている必要がある（国庫のものは王の下賜か市場で買う）
 Enum.EEquipResult.Ok,可能
 Enum.EEquipSlot.Armor,防具
 Enum.EEquipSlot.Weapon,武器
@@ -1017,6 +1017,7 @@ Enum.ECommandVerb.MarketSell,都市に売る
 Enum.ECommandVerb.TradeItem,内々の売買
 Enum.ECommandVerb.AuctionSubmit,出品する
 Enum.ECommandVerb.AuctionBid,競売に入札する
+Enum.ECommandVerb.MarketConsign,委託販売
 Enum.ECommandVerb.Speak,話す
 Enum.ECommandVerb.DialogueReply,答える
 Enum.EWorldEventKind.ItemBought,市場で買い物

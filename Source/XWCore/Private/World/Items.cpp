@@ -189,23 +189,13 @@ void GetHeldBy(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Ou
 void GetAvailableTo(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
 {
 	Out.Reset();
-	GetHeldBy(World, Who, Out);
-	const FPerson* Person = World.GetEntities().FindPerson(Who);
-	const FCityHandle Vault = Person && Person->Civilization.IsSet() ? World.GetCities().GetCapitalOf(Person->Civilization) : FCityHandle();
-	if (!Vault.IsSet()) { return; }
-	TArray<FItemHandle> Stored;
-	GetStoredIn(World, Vault, Stored);
-	Out.Append(Stored);
+	GetHeldBy(World, Who, Out);   // 只有自己身上带的（L9c 交易第二轮，用户定 1 甲）：首都国库的要王赐或在集市买
 }
 
 bool IsAvailableTo(const FXWWorld& World, FItemHandle Item, FPersonHandle Who)
 {
 	const FItemInstance* It = World.Items.Find(Item);
-	if (!It) { return false; }
-	if (It->Where.Place == EItemPlace::Held) { return It->Where.Person == Who; }
-	const FPerson* Person = World.GetEntities().FindPerson(Who);
-	return Person && Person->Civilization.IsSet() && It->Where.Place == EItemPlace::City
-		&& It->Where.City == World.GetCities().GetCapitalOf(Person->Civilization);
+	return It && It->Where.Place == EItemPlace::Held && It->Where.Person == Who;
 }
 
 // ---------------------------------------------------------------------------

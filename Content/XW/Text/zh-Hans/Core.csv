@@ -168,6 +168,7 @@ Command.MarketUseDiplomacy,两国的王之间请走外交交易
 Command.MarketTooFar,两人要在同一座城里或相邻
 Command.MarketRefused,他恨对方，不卖
 Command.MarketTooLow,出价低于他的开价
+Command.MarketNotConsigned,这件没有寄卖，或不是你寄卖的
 Command.AuctionNotJoiner,只有王与城主能参加拍卖会；用城的钱要他管着那座城
 Command.AuctionTooManyLots,这一场你交的拍品够多了
 Command.AuctionBadLot,这样东西不能拍（安抚物、装备、图纸抄本、宝图、奇珍、A 级起的图纸原件才行）
@@ -431,6 +432,7 @@ Rule.Why.CraftPatron,；{Name} 自己出钱，打成了归他
 Rule.Why.MarketBuy,在集市买「{Item}」（{Gold} 金币，自己的钱）
 Rule.Why.MarketSell,把用不上的「{Item}」卖给城（{Gold} 金币）
 Rule.Why.MarketBuyPromote,在集市买「{Item}」（{Gold} 金币，自己的钱）：加上它这一次晋升就凑齐了
+Rule.Why.Consign,把用不上的「{Item}」挂到集市寄卖
 Rule.Why.AuctionSubmit,把用不上的「{Item}」交给拍卖会
 Rule.Why.AuctionBid,拍卖会上给「{Item}」出价 {Gold} 金币（{Why}，估价 × {Times}）
 Rule.Why.TradeNeed.SelfPromote,自己晋升用得上

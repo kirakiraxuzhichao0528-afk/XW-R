@@ -110,6 +110,16 @@ struct FLedgerYearSum
 };
 
 /** 持有的账（骨架「理性、道具与持有」的「持有」那一半）：余额 + 流水 + 早年合计 */
+/** 个人身上的奇珍份数（L9c 交易第二轮，用户定 4 乙）：一人一种一行。奇珍原来只在国库（文明的资源存量），这是个人那一级 */
+struct FPersonalLuxury
+{
+	FPersonHandle Person;
+	FName Resource;
+	int32 Units = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FPersonalLuxury& L) { Ar << L.Person << L.Resource << L.Units; return Ar; }
+};
+
 struct FXWHoldings
 {
 	/** 人、城、国库的余额。人的神性不在这里：个人持有的神性就是他身上的当前神性 */
@@ -121,6 +131,8 @@ struct FXWHoldings
 	/** 从开局起，钱包（人、城、国库；人的神性除外）从外面进来、出到外面的合计：对账用 */
 	FYields WalletIn;
 	FYields WalletOut;
+	/** 个人身上的奇珍（登记序；L9c 交易第二轮） */
+	TArray<FPersonalLuxury> Luxuries;
 
 	/** 不进存档：细账的合并索引，读档后第一次记账时重建 */
 	TMap<uint32, TArray<int32>> MergeIndex;
@@ -169,4 +181,13 @@ namespace XWHoldings
 	XWCORE_API float Audit(const FXWWorld& World, FString* OutDetail = nullptr);
 
 	XWCORE_API void Serialize(FArchive& Ar, FXWHoldings& Holdings);
+
+	// --- 个人身上的奇珍（L9c 交易第二轮）---
+	XWCORE_API int32 GetOwnLuxury(const FXWWorld& World, FPersonHandle Person, FName Resource);
+	/** 加减（减到 0 删掉这一行）；不会减成负数 */
+	XWCORE_API void AddOwnLuxury(FXWWorld& World, FPersonHandle Person, FName Resource, int32 Units);
+	/** 他身上的全部（资源 Id → 份数，登记序） */
+	XWCORE_API void GetOwnLuxuries(const FXWWorld& World, FPersonHandle Person, TArray<TPair<FName, int32>>& Out);
+	/** 全部（诊断用） */
+	XWCORE_API const TArray<FPersonalLuxury>& GetAllOwnLuxuries(const FXWWorld& World);
 }

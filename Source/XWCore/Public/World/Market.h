@@ -26,7 +26,10 @@ struct FCommandResult;
  * | 卖给城 | 本国的城，按估价 × 供需系数 × `Buyback`，城库不够不收；卖进一份系数 × 0.9 |
  * | 拍卖会 | 挂在拍卖会上的（`XWCommerce::IsOnAuction`）不上集市、不能卖给城 |
  * | 私下买卖 | 同一座城里或地图上相邻；卖方开价 = 估价 ×（1 − 他对买方的好感 ÷ `PrivateAffectionDivisor`，最多让一半）；他恨买方到 `PrivateHateLimit` 不卖；两国的王之间走外交 |
- * 只换道具的位置与主人、金币的持有方，理性不进不出。
+ * | 全国集市（L9c 交易第二轮，用户定 3） | 本国的人在哪都能买本国任何一座城集市上的东西（东西当场到他身上）；同盟、对方给我们开放了边界的外国人也一样；别的外国人照旧要站在城里或城边一格 |
+ * | 寄卖（用户定 A） | 人把身上带的安抚物、装备、图纸抄本挂到本国一座城的集市，价同上，卖出后他拿 `ConsignSellerShare`，其余进城库；挂着随时能撤，东西离开他身上就作废 |
+ * | 奇珍（用户定 4 乙） | 首都集市挂国库每种超过 `LuxuryKeep` 份的份数；人按份买，存在他身上（`XWHoldings::GetOwnLuxury`） |
+ * 只换道具的位置与主人、金币与奇珍的持有方，理性不进不出。
  * ============================================================================
  */
 
@@ -38,6 +41,10 @@ struct FMarketParams
 	float ForeignMarkupPer50 = 0.3f;
 	float PrivateAffectionDivisor = 200.0f;
 	float PrivateHateLimit = 40.0f;
+	/** 寄卖：卖出后卖方拿这么多，其余进那座城的库（L9c 交易第二轮，用户定 A） */
+	float ConsignSellerShare = 0.9f;
+	/** 首都集市上挂的奇珍：每种留这么多份不卖（L9c 交易第二轮，同拍卖会的留几份） */
+	int32 LuxuryKeep = 2;
 };
 
 namespace XWMarket
@@ -50,6 +57,29 @@ namespace XWMarket
 
 	/** 这个人在哪座城的集市上：在城里就是那座，站在城中心一格内就是那座；都不是返回空 */
 	XWCORE_API FCityHandle GetMarketOf(const FXWWorld& World, FPersonHandle Person);
+	/** 他能不能在这座城的集市买（全国集市：本国、同盟、对方开放了边界的不用走过去；别的外国人要站在那里） */
+	XWCORE_API bool CanReach(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City);
+	/** 他能买的集市（城登记序：本国的、同盟与开放边界那几国的、他站着的那一座） */
+	XWCORE_API void GetMarketsFor(const FXWWorld& World, FPersonHandle Buyer, TArray<FCityHandle>& Out);
+	/** 这件挂在哪座城的集市（城库里的就是那座；寄卖的是寄卖的那座）；没挂返回空 */
+	XWCORE_API FCityHandle GetListingCity(const FXWWorld& World, FItemHandle Item);
+	/** 是不是寄卖着（还有效：东西还在卖方身上） */
+	XWCORE_API bool IsConsigned(const FXWWorld& World, FItemHandle Item);
+
+	/** 寄卖 `MarketConsign`（Issuer、Item、City；bFlag = 撤回）的检查与执行 */
+	XWCORE_API FCommandResult CheckConsign(const FXWWorld& World, FPersonHandle Seller, FItemHandle Item, FCityHandle City, bool bWithdraw);
+	XWCORE_API FCommandResult Consign(FXWWorld& World, FPersonHandle Seller, FItemHandle Item, FCityHandle City, bool bWithdraw);
+
+	/** 奇珍：这座城的集市上这种挂着几份（只有首都：国库超过留几份的，去掉挂在拍卖会上的）；一份卖他多少 */
+	XWCORE_API int32 GetLuxuryOnSale(const FXWWorld& World, FCityHandle City, FName Resource);
+	XWCORE_API float GetLuxuryPrice(const FXWWorld& World, FCityHandle City, FName Resource, FPersonHandle Buyer);
+	/** 战略资源一份的价（个人打造照这个付给城库） */
+	XWCORE_API float GetStrategicPrice(const FXWWorld& World, FCityHandle City, FName Resource, FPersonHandle Buyer);
+	/** 买奇珍（指令 `MarketBuy` 带 Id = 奇珍、City、Amount = 份数） */
+	XWCORE_API FCommandResult CheckBuyLuxury(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City, FName Resource, int32 Units);
+	XWCORE_API FCommandResult BuyLuxury(FXWWorld& World, FPersonHandle Buyer, FCityHandle City, FName Resource, int32 Units);
+	/** 当场从集市买来用（个人打造：安抚物、奇珍、战略资源），钱进那座城的库、动供需系数；不检查，调用方先算好钱 */
+	XWCORE_API void PayCity(FXWWorld& World, FPersonHandle Buyer, FCityHandle City, float Gold, FName GoodsKey, FName Reason);
 	/** 这座城集市上挂着的（城库里的道具，句柄序） */
 	XWCORE_API void GetListed(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out);
 	/** 这件在这座城的集市卖给他多少金币（不能卖返回 −1） */

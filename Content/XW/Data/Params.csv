@@ -190,6 +190,7 @@ Trade,InternationalMultiplier,2,国际路线（去别人的城）的倍率 —�
 Trade,MaxTravelTurns,40,走了这么多回合还没到就放弃 —— 与派工人同一个坑
 Trade,PenetrationPerTurn,1.5,信仰渗透每回合削多少对方城市的忠诚度
 Trade,PenetrationTendency,0,AI 有多大倾向去做渗透（0~1）
+Trade,MerchantShare,0.2,商路给起点城的金币，这么多分给跑这条路的人（L9c 交易第二轮，用户定 5 丙；模型算 400 回合约 1.1 万）
 UnitAction,ClearBaseYield,20,砍伐 / 清除地貌的一次性产出基数
 UnitAction,RainforestFoodShare,0.5,雨林同时给食物与生产力（文明6 真行为），森林只给生产力
 UnitAction,MarshFoodScale,1,排干沼泽只给食物
@@ -750,8 +751,11 @@ Revenue,GraftMax,0.3,贪率上限
 Revenue,GraftCensor,0.3,本国有监察：贪心 ×(1 − 它)
 Revenue,GraftLeverage,0.3,王握他把柄：贪心 ×(1 − 它)
 Revenue,GraftDependents,0.1,每养一个人（配偶、未成年子女、情人）：贪心 ×(1 + 它)
-Revenue,SalaryOfficial,0.25,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察
-Revenue,SalaryRetainer,0.2,俸禄：三级职位
+Revenue,SalaryOfficial,0.5,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察（L9c 交易第二轮由 0.25 翻倍，用户定 5 甲；模型 model.py --money）
+Revenue,SalaryRetainer,0.4,俸禄：三级职位（L9c 交易第二轮由 0.2 翻倍）
+Revenue,CitizenWage,0.07,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万
+Revenue,SpecialistWage,0.2,专家工钱（用户定 5 丁）：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成）
+Revenue,GoldYieldScale,1.12,城的金币产出 × 这个（用户定 5：保住国库）；模型算俸禄翻倍与商路分成让国库少收约 1.5 万，× 1.12 补回约 1.46 万
 Revenue,ArrearsResentment,1,欠饷：每回合对城主（首都是王）怨恨 +
 Revenue,ArrearsResentmentTurns,4,欠饷：连着欠满这么多回合以后不再加怨恨
 Revenue,ArrearsUpkeepMin,0.5,维护费至少这么多的人（信徒以上的超凡者）：城库负了也算欠饷
@@ -949,6 +953,8 @@ Market,ForeignMarkupPer50,0.3,外国人：关系值每低 50 再加这么多（�
 Market,PrivateAffectionDivisor,200,私下买卖：卖方开价 = 估价 ×（1 − 他对买方的好感 ÷ 这个，最多让一半）
 Market,PrivateHateLimit,40,私下买卖：卖方对买方仇恨到这么多就不卖
 Commerce,BuyFactor,1.1,供需涨落（第一版落地 L9c T2，2026-10-30 用户定）：每座城每类货一个系数，基准 1；在这座城的集市买走一份 × 这个
+Market,ConsignSellerShare,0.9,寄卖（L9c 交易第二轮，用户定 A）：卖出后卖方拿这么多，其余进那座城的库
+Market,LuxuryKeep,2,首都集市挂奇珍：国库每种留这么多份不卖，多出来的按份卖给人（用户定 4 乙）
 Commerce,SellFactor,0.9,供需涨落：卖进这座城一份 × 这个
 Commerce,YearlyReturn,0.5,供需涨落：每年年头往 1 回落这么多（0.5 = 一半）
 Commerce,FactorMin,0.25,供需涨落：系数最低
@@ -959,6 +965,10 @@ Commerce,AuctionReserve,0.5,拍卖会：起拍价 = 估价 × 这个；只有一
 Commerce,AuctionStep,0.05,拍卖会：第二高价再加一档，一档 = 估价 × 这个，至少 1 金币（占位）
 Commerce,AuctionLotsPerSeller,3,拍卖会：每个人一场最多交几件拍品（占位）
 Assassins,FactionPlotStrength,1.0,拥立派系反扑时头领去刺杀主角：派系实力 ≥ 这个（王 = 1）
+Commerce,HeldLuxuryJoy,1,个人身上的奇珍（L9c 交易第二轮，用户定 B：不算国里有，给个人额外加）：年头每种给他喜悦 + 这么多
+Commerce,HeldLuxuryJoyLike,2,个人身上的奇珍：他喜欢的那种再 + 这么多
+Commerce,HeldLuxuryJoyLove,4,个人身上的奇珍：他最爱的那种再 + 这么多
+Commerce,HeldLuxuryJoyMax,6,个人身上的奇珍：这一项每年最多 + 这么多（对照：本国有他喜爱的奇珍那一项最多 +10）
 Assassins,PrivatePlotHatred,70,私下暗害（第一版落地 L8c6-8，用户定 4 甲）：个人目标「复仇」对着那个人、仇恨到这么多，年头自己雇人刺杀
 Assassins,PrivatePlotGold,30,私下暗害：自己出这么多金币（个人持有不够就不做）
 Assassins,PrivatePlotExposedHatred,30,私下暗害败露：被暗害的一方对他仇恨 +

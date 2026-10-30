@@ -406,7 +406,9 @@ int32 TickTradeRoutes(FXWWorld& World)
 				const float Gold = GetRouteGold(World, Route.HomeCity, Route.TargetCity);   // 含政令、信条（ER-6-11f b1）
 				const float Faith = World.TradeParams.FaithPerTurn * Multiplier;
 
-				XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Gold, Gold, TEXT("TradeRoute"));   // 进出发的那座城（L4-1）
+				const float ToMerchant = World.GetEntities().FindPerson(Route.Merchant) ? Gold * FMath::Clamp(World.TradeParams.MerchantShare, 0.0f, 1.0f) : 0.0f;   // 跑商路的人分一份（L9c 交易第二轮）
+				XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Gold, Gold - ToMerchant, TEXT("TradeRoute"));   // 进出发的那座城（L4-1）
+				if (ToMerchant > 0.0f) { XWHoldings::Earn(World, FHolder::OfPerson(Route.Merchant), EYieldType::Gold, ToMerchant, TEXT("MerchantShare")); }
 				XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Faith, Faith, TEXT("TradeRoute"));
 
 				Route.TotalYielded.Values[(int32)EYieldType::Gold] += Gold;

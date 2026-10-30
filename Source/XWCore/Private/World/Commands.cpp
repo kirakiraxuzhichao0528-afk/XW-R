@@ -136,6 +136,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::TradeItem:           return XWText::Ptr(TEXT("Enum.ECommandVerb.TradeItem"));
 	case ECommandVerb::AuctionSubmit:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AuctionSubmit"));
 	case ECommandVerb::AuctionBid:          return XWText::Ptr(TEXT("Enum.ECommandVerb.AuctionBid"));
+	case ECommandVerb::MarketConsign:       return XWText::Ptr(TEXT("Enum.ECommandVerb.MarketConsign"));
 	case ECommandVerb::Speak:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Speak"));
 	case ECommandVerb::DialogueReply:       return XWText::Ptr(TEXT("Enum.ECommandVerb.DialogueReply"));
 	case ECommandVerb::RescueFallen:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RescueFallen"));
@@ -239,6 +240,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::TradeItem: return TEXT("TradeItem");
 	case ECommandVerb::AuctionSubmit: return TEXT("AuctionSubmit");
 	case ECommandVerb::AuctionBid: return TEXT("AuctionBid");
+	case ECommandVerb::MarketConsign: return TEXT("MarketConsign");
 	case ECommandVerb::Speak: return TEXT("Speak");
 	case ECommandVerb::DialogueReply: return TEXT("DialogueReply");
 	case ECommandVerb::RescueFallen: return TEXT("RescueFallen");
@@ -329,7 +331,7 @@ ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
 		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell || Verb == ECommandVerb::TradeItem
-		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
+		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
@@ -881,7 +883,8 @@ namespace
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::CanExecuteFallen(World, A, C.Target));
 		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::CanCapture(World, A, C.Target));
-		case ECommandVerb::MarketBuy:  return XWMarket::CheckBuy(World, A, C.Item);   // 三级交易（L8c6b）
+		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::CheckBuy(World, A, C.Item) : XWMarket::CheckBuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount));   // 三级交易（L8c6b）；奇珍按份（L9c 交易第二轮）
+		case ECommandVerb::MarketConsign: return XWMarket::CheckConsign(World, A, C.Item, C.City, C.bFlag);
 		case ECommandVerb::MarketSell: return XWMarket::CheckSell(World, A, C.Item);
 		case ECommandVerb::TradeItem:  return XWMarket::CheckTrade(World, A, C.Target, C.Item, C.Amount);
 		case ECommandVerb::AuctionSubmit: return XWCommerce::CheckSubmit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));   // 拍卖会（L9c T5）
@@ -1143,7 +1146,8 @@ namespace
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
 		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::Capture(World, A, C.Target));
-		case ECommandVerb::MarketBuy:  return XWMarket::Buy(World, A, C.Item);
+		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::Buy(World, A, C.Item) : XWMarket::BuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount));
+		case ECommandVerb::MarketConsign: return XWMarket::Consign(World, A, C.Item, C.City, C.bFlag);
 		case ECommandVerb::MarketSell: return XWMarket::Sell(World, A, C.Item);
 		case ECommandVerb::TradeItem:  return XWMarket::Trade(World, A, C.Target, C.Item, C.Amount);
 		case ECommandVerb::AuctionSubmit: return XWCommerce::Submit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));

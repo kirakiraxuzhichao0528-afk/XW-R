@@ -1908,6 +1908,9 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
+	// --- 金币产出 × `Revenue.GoldYieldScale`（L9c 交易第二轮：个人收入分走一部分，补回国库；在安宁度修正之前）---
+	Total.Values[(int32)EYieldType::Gold] *= XWParams::Get<FRevenueParams>().GoldYieldScale;
+
 	// --- ⭐⭐ 安宁度的产出修正（旧 H-98 步骤 2b）---
 	//
 	//   ⚠️⚠️ **必须放在最后** —— ⭐ 它是个**百分比**，乘的是上面所有来源的总和。

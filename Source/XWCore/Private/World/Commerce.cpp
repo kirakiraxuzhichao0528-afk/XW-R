@@ -15,17 +15,23 @@
 #include "World/EquipmentTypes.h"
 #include "World/Governor.h"
 #include "World/Holdings.h"
+#include "World/Interests.h"
+#include "World/Kin.h"
+#include "World/Market.h"
+#include "World/Network.h"
+#include "Entity/LifeStage.h"
 #include "World/Items.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ResourceTypes.h"
 #include "World/SkillResearch.h"
-#include "World/Tastes.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
 namespace
 {
 	const FCommerceParams& CommerceP() { return XWParams::Get<FCommerceParams>(); }
+
+	XWCommerce::FGiftFn& GiftHook() { static XWCommerce::FGiftFn Fn = nullptr; return Fn; }
 
 	FCommandResult CommerceResult(bool bOk, const TCHAR* Code, const TCHAR* Key)
 	{
@@ -112,8 +118,65 @@ namespace
 		}
 	}
 
-	/** 拍卖会的名字：商路最多的那座城（作出发地或目的地都算；一样多按城登记序）；没有商路取登记序第一座 */
-	FString PickVenue(const FXWWorld& World)
+	/** 年头：个人身上的奇珍给他自己的喜悦（用户定 B：不算国里有，给个人额外加）——每种 + HeldLuxuryJoy，喜欢的 + Like、最爱的 + Love，合计最多 Max */
+	void HeldLuxuryJoy(FXWWorld& World)
+	{
+		const FCommerceParams& P = CommerceP();
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("HeldLuxury");
+		Options.MergeTurns = 1 << 20;
+		TMap<FPersonHandle, float> Joy;
+		TArray<FPersonHandle> Order;
+		for (const FPersonalLuxury& L : XWHoldings::GetAllOwnLuxuries(World))   // 登记序：确定
+		{
+			if (L.Units <= 0 || !World.GetEntities().FindPerson(L.Person)) { continue; }
+			const ETasteTier Tier = XWInterests::GetTasteTier(XWInterests::GetTaste(World, L.Person, XWInterests::Find(L.Resource)));
+			float& J = Joy.FindOrAdd(L.Person);
+			if (J == 0.0f) { Order.Add(L.Person); }
+			J += P.HeldLuxuryJoy + (Tier == ETasteTier::Love ? P.HeldLuxuryJoyLove : Tier == ETasteTier::Like ? P.HeldLuxuryJoyLike : 0.0f);
+		}
+		for (FPersonHandle H : Order)
+		{
+			const float J = FMath::Min(Joy.FindRef(H), P.HeldLuxuryJoyMax);
+			if (J > 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), J, Options); }
+		}
+	}
+
+	/** 人死了：身上的奇珍照金币那样继承——配偶一半（向下取整）、其余成年子女轮流分；都没有进他那一国的国库（没国就没了） */
+	void OnCommerceDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle, FName)
+	{
+		TArray<TPair<FName, int32>> Have;
+		XWHoldings::GetOwnLuxuries(World, Dead, Have);
+		World.Commerce.Consignments.RemoveAll([Dead](const FConsignment& C) { return C.Seller == Dead; });
+		if (Have.Num() == 0) { return; }
+		const FPerson* D = World.GetEntities().FindPerson(Dead);
+		const FPersonHandle Spouse = XWKin::GetSpouse(World, Dead);
+		TArray<FPersonHandle> Kids, Heirs;
+		XWKin::GetChildren(World, Dead, Kids);
+		for (FPersonHandle K : Kids) { const FPerson* P = World.GetEntities().FindPerson(K); if (P && XWLifeStage::IsAdult(*P)) { Heirs.Add(K); } }
+		const bool bSpouse = Spouse.IsSet() && World.GetEntities().FindPerson(Spouse);
+		for (const TPair<FName, int32>& L : Have)
+		{
+			int32 Left = L.Value;
+			if (bSpouse)
+			{
+				const int32 Share = Heirs.Num() > 0 ? L.Value / 2 : L.Value;
+				XWHoldings::AddOwnLuxury(World, Spouse, L.Key, Share);
+				Left -= Share;
+			}
+			for (int32 I = 0; I < Left && Heirs.Num() > 0; ++I) { XWHoldings::AddOwnLuxury(World, Heirs[I % Heirs.Num()], L.Key, 1); }
+			if (Heirs.Num() == 0 && Left > 0 && D && D->Civilization.IsSet())
+			{
+				if (FCivilization* Civ = World.GetEntities().FindCivilization(D->Civilization)) { Civ->ResourceStockpile.FindOrAdd(L.Key) += Left; }
+			}
+		}
+		for (const TPair<FName, int32>& L : Have) { XWHoldings::AddOwnLuxury(World, Dead, L.Key, -L.Value); }   // 分完了，他身上的清掉
+	}
+
+	FXWEventListenerRegistrar GCommerceDeath(nullptr, nullptr, &OnCommerceDeath);
+
+	/** 拍卖会的那座城：商路最多的那座城（作出发地或目的地都算；一样多按城登记序）；没有商路取登记序第一座 */
+	FCityHandle PickVenue(const FXWWorld& World)
 	{
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetAllCities(Cities);
@@ -125,8 +188,7 @@ namespace
 			for (const FTradeRoute& R : World.TradeRoutes) { if (R.HomeCity == H || R.TargetCity == H) { ++Routes; } }
 			if (Routes > BestRoutes) { Best = H; BestRoutes = Routes; }
 		}
-		const FCity* City = World.GetCities().Find(Best);
-		return City ? City->Name : FString();
+		return Best;
 	}
 
 	/** 拍到的东西交给买方 */
@@ -140,9 +202,9 @@ namespace
 		{
 			const FItemLocation To = Bid.Purse == EAuctionPurse::Own ? FItemLocation::HeldBy(Bid.Bidder) : FItemLocation::InCity(Bid.City);
 			if (!XWItems::MoveTo(World, Lot.Item, To)) { XWItems::MoveTo(World, Lot.Item, FItemLocation::InCity(World.GetCities().GetCapitalOf(BuyerCiv))); }
-			if (Bid.Recipient.IsSet() && Bid.Recipient != Bid.Bidder && Bid.Purse == EAuctionPurse::Own)   // 买来送人：照送礼算（好感、补上需求的感恩）
+			if (Bid.Recipient.IsSet() && Bid.Recipient != Bid.Bidder && Bid.Purse == EAuctionPurse::Own && GiftHook())   // 买来送人：照送礼算（好感、补上需求的感恩；爱好与需求登记的）
 			{
-				XWTastes::Give(World, Bid.Bidder, Bid.Recipient, NAME_None, Lot.Item);
+				GiftHook()(World, Bid.Bidder, Bid.Recipient, Lot.Item);
 			}
 			break;
 		}
@@ -169,7 +231,13 @@ namespace
 	void RunAuction(FXWWorld& World)
 	{
 		FWorldCommerce& C = World.Commerce;
-		if (C.Venue.IsEmpty()) { C.Venue = PickVenue(World); }
+		if (C.Venue.IsEmpty())
+		{
+			C.VenueCity = PickVenue(World);
+			const FCity* V = World.GetCities().Find(C.VenueCity);
+			C.Venue = V ? V->Name : FString();
+		}
+		const FPersonHandle FeeTo = World.GetCities().Find(C.VenueCity) ? XWGovernor::GetGovernor(World, C.VenueCity) : FPersonHandle();   // 抽成给拍卖会所在城的城主（L9c 交易第二轮）
 		++C.Held;
 		int32 Sold = 0;
 		float Total = 0.0f, Top = 0.0f;
@@ -202,7 +270,8 @@ namespace
 			const FString What = XWCommerce::DescribeLot(World, Lot);
 			DeliverLot(World, Lot, Win);
 			XWHoldings::Transfer(World, Payer, Payee, EYieldType::Gold, ToSeller, TEXT("Auction"), Win.Bidder);
-			XWHoldings::Spend(World, Payer, EYieldType::Gold, Price - ToSeller, TEXT("AuctionFee"));   // 抽成消失
+			if (FeeTo.IsSet()) { XWHoldings::Transfer(World, Payer, FHolder::OfPerson(FeeTo), EYieldType::Gold, Price - ToSeller, TEXT("AuctionFee"), FeeTo); }   // 抽成给城主
+			else { XWHoldings::Spend(World, Payer, EYieldType::Gold, Price - ToSeller, TEXT("AuctionFee")); }   // 没城主：消失
 			++Sold;
 			Total += Price;
 			const FPerson* BuyerP = World.GetEntities().FindPerson(Win.Bidder);
@@ -243,6 +312,8 @@ namespace XWCommerce
 {
 
 const FCommerceParams& GetParams() { return CommerceP(); }
+
+void SetGiftHook(FGiftFn Fn) { GiftHook() = Fn; }
 
 FName GetLuxuryKey(FName Resource) { return FName(*(TEXT("L.") + Resource.ToString())); }
 
@@ -451,7 +522,12 @@ FCommandResult Bid(FXWWorld& World, FPersonHandle Bidder, int32 LotId, EAuctionP
 
 void TickTurn(FXWWorld& World)
 {
-	if (XWAging::IsNewYear(World)) { ReturnFactors(World); }
+	{
+		TArray<FItemHandle> Gone;   // 东西离开卖方身上的寄卖作废（L9c 交易第二轮）；先找出来再删，别边找边删
+		for (const FConsignment& C : World.Commerce.Consignments) { if (!XWMarket::IsConsigned(World, C.Item)) { Gone.Add(C.Item); } }
+		World.Commerce.Consignments.RemoveAll([&Gone](const FConsignment& C) { return Gone.Contains(C.Item); });
+	}
+	if (XWAging::IsNewYear(World)) { ReturnFactors(World); HeldLuxuryJoy(World); }
 	FWorldCommerce& C = World.Commerce;
 	const int32 Turn = World.GetCurrentTurn();
 	const int32 Every = FMath::Max(1, CommerceP().AuctionYears) * FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);

@@ -329,6 +329,7 @@ namespace
 		V.Field(TEXT("MaxTravelTurns"), P.MaxTravelTurns);
 		V.Field(TEXT("PenetrationPerTurn"), P.PenetrationPerTurn);
 		V.Field(TEXT("PenetrationTendency"), P.PenetrationTendency);
+		V.Field(TEXT("MerchantShare"), P.MerchantShare);   // L9c 交易第二轮
 	}
 
 	void Visit(FUnitActionParams& P, FXWParamVisitor& V)
@@ -606,6 +607,9 @@ namespace
 		V.Field(TEXT("GraftDependents"), P.GraftDependents);
 		V.Field(TEXT("SalaryOfficial"), P.SalaryOfficial);
 		V.Field(TEXT("SalaryRetainer"), P.SalaryRetainer);
+		V.Field(TEXT("CitizenWage"), P.CitizenWage);   // L9c 交易第二轮
+		V.Field(TEXT("SpecialistWage"), P.SpecialistWage);
+		V.Field(TEXT("GoldYieldScale"), P.GoldYieldScale);
 		V.Field(TEXT("ArrearsResentment"), P.ArrearsResentment);
 		V.Field(TEXT("ArrearsResentmentTurns"), P.ArrearsResentmentTurns);
 		V.Field(TEXT("ArrearsUpkeepMin"), P.ArrearsUpkeepMin);
@@ -927,6 +931,8 @@ namespace
 		V.Field(TEXT("ForeignMarkupPer50"), P.ForeignMarkupPer50);
 		V.Field(TEXT("PrivateAffectionDivisor"), P.PrivateAffectionDivisor);
 		V.Field(TEXT("PrivateHateLimit"), P.PrivateHateLimit);
+		V.Field(TEXT("ConsignSellerShare"), P.ConsignSellerShare);   // L9c 交易第二轮
+		V.Field(TEXT("LuxuryKeep"), P.LuxuryKeep);
 	}
 
 	void Visit(FCommerceParams& P, FXWParamVisitor& V)   // 供需涨落与拍卖会（L9c T2、T5）
@@ -941,6 +947,10 @@ namespace
 		V.Field(TEXT("AuctionReserve"), P.AuctionReserve);
 		V.Field(TEXT("AuctionStep"), P.AuctionStep);
 		V.Field(TEXT("AuctionLotsPerSeller"), P.AuctionLotsPerSeller);
+		V.Field(TEXT("HeldLuxuryJoy"), P.HeldLuxuryJoy);   // L9c 交易第二轮
+		V.Field(TEXT("HeldLuxuryJoyLike"), P.HeldLuxuryJoyLike);
+		V.Field(TEXT("HeldLuxuryJoyLove"), P.HeldLuxuryJoyLove);
+		V.Field(TEXT("HeldLuxuryJoyMax"), P.HeldLuxuryJoyMax);
 	}
 
 	void Visit(FAssassinParams& P, FXWParamVisitor& V)   // 刺杀（L7b）

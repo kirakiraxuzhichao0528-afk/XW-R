@@ -218,8 +218,32 @@ namespace
 				}
 			}
 			const int32 NF = World.Commerce.Factors.Num();
-			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d unlocked %d | lots %d bids %d | auctions %d"),
-				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, Unlocked, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held);
+			// 个人的钱（L9c 交易第二轮）：活人的金币合计、中位数、≥ 100 的人数；在岗专家；寄卖；个人身上的奇珍份数
+			TArray<float> Purses;
+			World.GetEntities().ForEachPerson([&World, &Purses](FPersonHandle H, const FPerson& P)
+			{
+				if (!P.IsMonster()) { Purses.Add(XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold)); }
+			});
+			Purses.Sort();
+			float PurseSum = 0.0f;
+			int32 Rich = 0;
+			for (float G : Purses) { PurseSum += G; Rich += G >= 100.0f ? 1 : 0; }
+			int32 Specialists = 0;
+			{
+				TArray<FCityHandle> AllCities;
+				World.GetCities().GetAllCities(AllCities);
+				for (FCityHandle C : AllCities)
+				{
+					TArray<FDistrictHandle> Ds;
+					World.GetDistricts().GetDistrictsOf(C, Ds);
+					for (FDistrictHandle D : Ds) { if (const FDistrict* Dist = World.GetDistricts().Find(D)) { Specialists += Dist->Specialists.Num(); } }
+				}
+			}
+			int32 OwnLux = 0;
+			for (const FPersonalLuxury& L : XWHoldings::GetAllOwnLuxuries(World)) { OwnLux += L.Units; }
+			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d unlocked %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d"),
+				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, Unlocked, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held,
+				PurseSum, Purses.Num() > 0 ? Purses[Purses.Num() / 2] : 0.0f, Rich, Purses.Num(), Specialists, World.Commerce.Consignments.Num(), OwnLux);
 		}
 		// 安抚物在哪、信徒的侍奉（第一版落地 L9c-2a 诊断）：各国首都库 / 别的城库 / 本国的人身上（普通 · 优秀 · 更高）；无国籍的人、怪物身上与地上另数；
 		// 信徒：侍奉 0 · 1 ~ 4 · 5 ~ 9 · 满 10 回合各几人，圣地的专家位上有几个信徒 / 别的人

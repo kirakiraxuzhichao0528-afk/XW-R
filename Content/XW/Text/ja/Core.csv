@@ -165,6 +165,7 @@ Command.MarketUseDiplomacy,両国の王の間は外交の取引で
 Command.MarketTooFar,二人は同じ都市にいるか隣り合っていること
 Command.MarketRefused,相手を憎んでいて、売らない
 Command.MarketTooLow,言い値より安い
+Command.MarketNotConsigned,これは委託販売されていない、またはあなたの委託ではない
 Command.AuctionNotJoiner,競売会に出られるのは王と城主だけ。都市の金を使うにはその都市を治めていること
 Command.AuctionTooManyLots,今回の出品はもう十分
 Command.AuctionBadLot,これは出品できない（慰撫物、装備、図面の写し、宝図、奇珍、A 級以上の図面原本のみ）
@@ -420,6 +421,7 @@ Rule.Why.CraftPatron,。{Name} が自腹で出し、出来上がりは本人の�
 Rule.Why.MarketBuy,市場で「{Item}」を買う（金貨 {Gold}、自腹）
 Rule.Why.MarketSell,使わない「{Item}」を都市に売る（金貨 {Gold}）
 Rule.Why.MarketBuyPromote,市場で「{Item}」を買う（金貨 {Gold}、自腹）。これで今回の昇格がそろう
+Rule.Why.Consign,使わない「{Item}」を市場に委託販売する
 Rule.Why.AuctionSubmit,使わない「{Item}」を競売会に出品する
 Rule.Why.AuctionBid,競売会で「{Item}」に金貨 {Gold} を入札（{Why}、見積り × {Times}）
 Rule.Why.TradeNeed.SelfPromote,自分の昇格に要る

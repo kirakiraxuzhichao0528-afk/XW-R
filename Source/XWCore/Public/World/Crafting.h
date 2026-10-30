@@ -93,6 +93,17 @@ namespace XWCrafting
 	 * 结算：材料不够返回 false（等着，不扣）；够了就扣材料、造装备，返回 true（金币由项目系统扣）。
 	 * @param OutMade 新装备的句柄
 	 */
+	/**
+	 * 个人出钱打造照首都集市当场买料（L9c 交易第二轮）：集市登记价钱与付钱，打造不回头调集市（拆环）。
+	 * Item 有 = 那件道具；没有 = 资源 Resource 一份
+	 */
+	using FPatronPriceFn = float (*)(const FXWWorld& World, FCityHandle Market, FPersonHandle Buyer, FItemHandle Item, FName Resource);
+	using FPatronPayFn = void (*)(FXWWorld& World, FPersonHandle Buyer, FCityHandle Market, float Gold, FItemHandle Item, FName Resource);
+	XWCORE_API void SetPatronMarket(FPatronPriceFn Price, FPatronPayFn Pay);
+
+	/** 个人出钱打造（L9c 交易第二轮）：首都库里的安抚物、自己身上不够的奇珍、战略资源照首都集市当场买，要花多少（不含打造的金币） */
+	XWCORE_API float GetPatronPurchaseCost(const FXWWorld& World, FCityHandle City, const FCraftOrder& Order);
+
 	XWCORE_API bool Settle(FXWWorld& World, FCityHandle City, const FActiveProject& Project, FItemHandle& OutMade);
 
 	/**

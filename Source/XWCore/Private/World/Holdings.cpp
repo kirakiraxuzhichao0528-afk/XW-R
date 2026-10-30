@@ -300,5 +300,37 @@ void Serialize(FArchive& Ar, FXWHoldings& Holdings)
 		Holdings.MergeIndex.Reset();
 		Holdings.bMergeIndexValid = false;
 	}
+	Ar << Holdings.Luxuries;   // 个人身上的奇珍（L9c 交易第二轮）—— 170
 }
+
+
+int32 GetOwnLuxury(const FXWWorld& World, FPersonHandle Person, FName Resource)
+{
+	const FPersonalLuxury* L = World.Holdings.Luxuries.FindByPredicate([Person, Resource](const FPersonalLuxury& X) { return X.Person == Person && X.Resource == Resource; });
+	return L ? L->Units : 0;
+}
+
+void AddOwnLuxury(FXWWorld& World, FPersonHandle Person, FName Resource, int32 Units)
+{
+	if (!Person.IsSet() || Resource.IsNone() || Units == 0) { return; }
+	TArray<FPersonalLuxury>& All = World.Holdings.Luxuries;
+	FPersonalLuxury* L = All.FindByPredicate([Person, Resource](const FPersonalLuxury& X) { return X.Person == Person && X.Resource == Resource; });
+	if (!L)
+	{
+		if (Units < 0) { return; }
+		L = &All.AddDefaulted_GetRef();
+		L->Person = Person;
+		L->Resource = Resource;
+	}
+	L->Units = FMath::Max(0, L->Units + Units);
+	All.RemoveAll([](const FPersonalLuxury& X) { return X.Units <= 0; });
+}
+
+void GetOwnLuxuries(const FXWWorld& World, FPersonHandle Person, TArray<TPair<FName, int32>>& Out)
+{
+	Out.Reset();
+	for (const FPersonalLuxury& L : World.Holdings.Luxuries) { if (L.Person == Person && L.Units > 0) { Out.Add({ L.Resource, L.Units }); } }
+}
+
+const TArray<FPersonalLuxury>& GetAllOwnLuxuries(const FXWWorld& World) { return World.Holdings.Luxuries; }
 }

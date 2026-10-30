@@ -29,7 +29,7 @@ struct FCommandResult;
  *     挂着的不上集市。出价也随时能交、能改（0 = 撤回），开拍时一次算完：
  *         第二高价：出价最高的得，付「第二高的价 + 一档」（一档 = 估价 × `AuctionStep`，至少 1），不超过他自己的出价；
  *         只有一个人出价付起拍价（估价 × `AuctionReserve`）；出价低于起拍价、开拍时钱不够的不算；本国的人不能买本国的
- *         卖方拿 `AuctionSellerShare`（90%），其余 10% 消失（不进谁的库）
+ *         卖方拿 `AuctionSellerShare`（90%），其余 10% 给拍卖会所在城的城主（L9c 交易第二轮；城没了、没城主就消失）
  *     一场记一条编年史（`EChronicleKind::Auction`）；每件成交记一条世界事件 `ItemAuctioned`
  * 只换道具的位置与主人、金币与奇珍的持有方，理性不进不出（抄本、装备不凝固理性；安抚物照搬）。
  * ============================================================================
@@ -37,6 +37,11 @@ struct FCommandResult;
 
 struct FCommerceParams
 {
+	/** 个人身上的奇珍给他自己的喜悦（L9c 交易第二轮，用户定 B：不算国里有，给个人额外加）：每年每种 + 这么多，喜欢的那种 + Like、最爱的 + Love，合计最多 Max */
+	float HeldLuxuryJoy = 1.0f;
+	float HeldLuxuryJoyLike = 2.0f;
+	float HeldLuxuryJoyLove = 4.0f;
+	float HeldLuxuryJoyMax = 6.0f;
 	float BuyFactor = 1.1f;
 	float SellFactor = 0.9f;
 	float YearlyReturn = 0.5f;
@@ -124,6 +129,17 @@ struct FCommerceFactor
 	friend FArchive& operator<<(FArchive& Ar, FCommerceFactor& F) { Ar << F.City << F.Key << F.Value; return Ar; }
 };
 
+/** 寄卖（L9c 交易第二轮，用户定 A）：人把身上带的挂到本国一座城的集市；东西还在他身上，卖出时才交给买方 */
+struct FConsignment
+{
+	FItemHandle Item;
+	FPersonHandle Seller;
+	FCityHandle City;
+	int32 Turn = 0;
+
+	friend FArchive& operator<<(FArchive& Ar, FConsignment& C) { Ar << C.Item << C.Seller << C.City << C.Turn; return Ar; }
+};
+
 /** 世界上交易这一块的状态（进存档） */
 struct FWorldCommerce
 {
@@ -137,10 +153,15 @@ struct FWorldCommerce
 	/** 拍卖会的名字（第一场开拍时定下的那座城的名字）与第几场 */
 	FString Venue;
 	int32 Held = 0;
+	/** 拍卖会所在的那座城（抽成给它的城主，L9c 交易第二轮；城没了抽成照旧消失） */
+	FCityHandle VenueCity;
+	/** 寄卖（挂的先后，L9c 交易第二轮；个人身上的奇珍在持有的账里，`XWHoldings::GetOwnLuxury`） */
+	TArray<FConsignment> Consignments;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldCommerce& T)
 	{
 		Ar << T.Factors << T.Lots << T.Bids << T.NextLot << T.AuctionTurn << T.Venue << T.Held;
+		Ar << T.VenueCity << T.Consignments;   // 170（L9c 交易第二轮）
 		return Ar;
 	}
 };
@@ -190,6 +211,10 @@ namespace XWCommerce
 	XWCORE_API FCommandResult CheckBid(const FXWWorld& World, FPersonHandle Bidder, int32 LotId, EAuctionPurse Purse, float Amount, FPersonHandle Recipient);
 	XWCORE_API FCommandResult Bid(FXWWorld& World, FPersonHandle Bidder, int32 LotId, EAuctionPurse Purse, float Amount, FPersonHandle Recipient);
 
-	/** 每回合结算：年头系数回落；到了开拍的回合开拍，定下一场 */
+	/** 每回合结算：年头系数回落、个人奇珍的喜悦；清掉失效的寄卖；到了回合开拍，定下一场 */
 	XWCORE_API void TickTurn(FXWWorld& World);
+
+	/** 拍卖会：自己的钱买来送人，拍到了照送礼算（爱好与需求登记，交易不回头调它；L9c 交易第二轮拆环） */
+	using FGiftFn = void (*)(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, FItemHandle Item);
+	XWCORE_API void SetGiftHook(FGiftFn Fn);
 }

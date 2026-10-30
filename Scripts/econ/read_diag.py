@@ -74,9 +74,9 @@ def parse(path):
 			g = m.groups()
 			reason.append((int(g[0]), float(g[1]), float(g[2]), float(g[3]), int(g[4]), float(g[5]), int(g[6]), float(g[7]), g[8], float(g[9])))
 			continue
-		m = re.match(r'\[XW\.Trade\] turn (\d+) factors n=(\d+) min=([\d.]+) max=([\d.]+) avg=([\d.]+) \| copies stored (\d+) held (\d+) \| blueprints (\d+) from copy (\d+) unlocked (\d+) \| lots (\d+) bids (\d+) \| auctions (\d+)', line)
+		m = re.match(r'\[XW\.Trade\] turn (\d+) factors n=(\d+) min=([\d.]+) max=([\d.]+) avg=([\d.]+) \| copies stored (\d+) held (\d+) \| blueprints (\d+) from copy (\d+) unlocked (\d+) \| lots (\d+) bids (\d+) \| auctions (\d+)(?: \| purses sum ([-\d.]+) median ([-\d.]+) rich (\d+) of (\d+) \| specialists (\d+) \| consigned (\d+) \| own luxury (\d+))?', line)
 		if m:
-			g = m.groups()
+			g = [x if x is not None else '0' for x in m.groups()]   # 交易第二轮之前的日志没有后面几项
 			trade.append(tuple(float(x) if '.' in x else int(x) for x in g))
 			continue
 		m = re.match(r'\[XW\.Trade\] auction (\d+) lot (\d+) (.*) sold (\d+) \(value (\d+), (\d+) bids\)', line)
@@ -112,7 +112,10 @@ def main():
 	cur.execute('CREATE TABLE IF NOT EXISTS m_ledger (run TEXT, turn INTEGER, yield TEXT, reason TEXT, total_in REAL, total_out REAL)')
 	cur.execute('CREATE TABLE IF NOT EXISTS m_econ (run TEXT, turn INTEGER, line TEXT)')
 	cur.execute('CREATE TABLE IF NOT EXISTS m_reason (run TEXT, turn INTEGER, pool REAL, total REAL, people REAL, n INTEGER, avg REAL, under100 INTEGER, gods REAL, god_list TEXT, items REAL)')
-	cur.execute('CREATE TABLE IF NOT EXISTS m_trade (run TEXT, turn INTEGER, factors INTEGER, fmin REAL, fmax REAL, favg REAL, copies_stored INTEGER, copies_held INTEGER, blueprints INTEGER, from_copy INTEGER, unlocked INTEGER, lots INTEGER, bids INTEGER, auctions INTEGER)')
+	cur.execute('CREATE TABLE IF NOT EXISTS m_trade (run TEXT, turn INTEGER, factors INTEGER, fmin REAL, fmax REAL, favg REAL, copies_stored INTEGER, copies_held INTEGER, blueprints INTEGER, from_copy INTEGER, unlocked INTEGER, lots INTEGER, bids INTEGER, auctions INTEGER, purses REAL, purse_median REAL, rich INTEGER, people INTEGER, specialists INTEGER, consigned INTEGER, own_luxury INTEGER)')
+	if 'purses' not in [r[1] for r in cur.execute('PRAGMA table_info(m_trade)')]:   # 交易第二轮加的几栏：旧库补上
+		for col, t in [('purses', 'REAL'), ('purse_median', 'REAL'), ('rich', 'INTEGER'), ('people', 'INTEGER'), ('specialists', 'INTEGER'), ('consigned', 'INTEGER'), ('own_luxury', 'INTEGER')]:
+			cur.execute('ALTER TABLE m_trade ADD COLUMN %s %s' % (col, t))
 	cur.execute('CREATE TABLE IF NOT EXISTS m_auction (run TEXT, auction INTEGER, lot INTEGER, item TEXT, price REAL, value REAL, bids INTEGER)')
 	for t in ['m_runs', 'm_coverage', 'm_net', 'm_ledger', 'm_econ', 'm_reason', 'm_trade', 'm_auction']:
 		cur.execute('DELETE FROM %s WHERE run = ?' % t, (tag,))
@@ -122,7 +125,7 @@ def main():
 	cur.executemany('INSERT INTO m_ledger VALUES (?, ?, ?, ?, ?, ?)', [(tag,) + l for l in ledger])
 	cur.executemany('INSERT INTO m_econ VALUES (?, ?, ?)', [(tag,) + e for e in econ])
 	cur.executemany('INSERT INTO m_reason VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in reason])
-	cur.executemany('INSERT INTO m_trade VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in trade])
+	cur.executemany('INSERT INTO m_trade VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in trade])
 	cur.executemany('INSERT INTO m_auction VALUES (?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in auction])
 	con.commit()
 	print('%s: coverage %d, net %d, ledger %d, econ %d, reason %d, trade %d, auction %d, turns %s, conservation %s' % (tag, len(cov), len(net), len(ledger), len(econ), len(reason), len(trade), len(auction), turns, cons))

@@ -912,7 +912,17 @@ namespace XWScenario
 			});
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Has"), bWant);
-			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("command log: expected %s '%s' %s"), bWant ? TEXT("to have") : TEXT("not to have"), *Verb, *IdText)); }
+			if (bGot != bWant)
+			{
+				FString Seen;   // 对不上时列出日志里有哪些（动词:成没成:原因，去重），好查是哪一步拦下的
+				TSet<FString> Uniq;
+				for (const FCommandLogEntry& E : Run.World.CommandLog)
+				{
+					const FString K = FString::Printf(TEXT("%s:%s:%s"), GetCommandVerbId(E.Verb), E.Result.bOk ? TEXT("ok") : TEXT("no"), *E.Result.Code);
+					if (!Uniq.Contains(K)) { Uniq.Add(K); Seen += K + TEXT(" "); }
+				}
+				Run.Fail(Index, FString::Printf(TEXT("command log: expected %s '%s' %s | log has: %s"), bWant ? TEXT("to have") : TEXT("not to have"), *Verb, *IdText, *Seen));
+			}
 		}
 		else if (Check == TEXT("CmdLog"))
 		{
@@ -1187,7 +1197,7 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("GiveItem"))
 		{
-			// 往首都库放一件装备 / 特质（外交 w4）：{"Do":"GiveItem","Civ":0,"Category":"装备" | "特质","Def":"Bow"（不写取这一类第一个）,"Id":"甲剑"}，可选 "Bonus":{"敏捷":2}
+			// 往首都库放一件装备 / 特质（外交 w4）：{"Do":"GiveItem","Civ":0,"Category":"装备" | "特质","Def":"Bow"（不写取这一类第一个）,"Id":"甲剑"}，可选 "Bonus":{"敏捷":2}；"Holder":"甲民" = 放在他身上（L9c 交易第二轮）
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			const FCityHandle Capital = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetCities().GetCapitalOf(Run.CivList[CivIndex]) : FCityHandle();
 			const FString Category = S.GetStringField(TEXT("Category"));
@@ -1200,7 +1210,9 @@ namespace XWScenario
 				XWItems::GetDefsByCategory(CategoryId, Defs);
 				if (Defs.Num() > 0) { Def = Defs[0]; }
 			}
-			const FItemHandle H = Capital.IsSet() && !Def.IsNone() ? XWItems::Create(Run.World, Def, FItemLocation::InCity(Capital)) : FItemHandle();
+			FString HolderText;
+			const FItemLocation Where = S.TryGetStringField(TEXT("Holder"), HolderText) ? FItemLocation::HeldBy(Run.Get(HolderText)) : FItemLocation::InCity(Capital);
+			const FItemHandle H = Capital.IsSet() && !Def.IsNone() ? XWItems::Create(Run.World, Def, Where) : FItemHandle();
 			if (!H.IsSet()) { Run.Fail(Index, TEXT("bad civ or kind in GiveItem")); return true; }
 			const TSharedPtr<FJsonObject>* Bonus = nullptr;   // 装备加值直接写（AI e5）：{"Bonus":{"敏捷":2}}
 			if (S.TryGetObjectField(TEXT("Bonus"), Bonus))
@@ -3353,8 +3365,18 @@ namespace XWScenario
 			if (Want != ResultNames[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s promote: expected %s, got %s"), *Who, *Want, ResultNames[(int32)Got])); }
 		}
 		else if (Do == TEXT("Wear"))
+			// L9c 交易第二轮起国库的安抚物不再人人能用：照规则兜底升人那一步，列着的件在他首都库里的先赐到他身上，晋升不成就退回国库
+			TArray<FItemHandle> Granted;
+			const FPerson* Promoted = Run.Person(Who);
+			const FCityHandle Vault = Promoted ? Run.World.GetCities().GetCapitalOf(Promoted->Civilization) : FCityHandle();
+			for (FItemHandle H : Pieces)
+			{
+				const FItemInstance* It = Run.World.Items.Find(H);
+				if (It && Vault.IsSet() && It->Where == FItemLocation::InCity(Vault) && XWItems::MoveTo(Run.World, H, FItemLocation::HeldBy(Run.Get(Who)))) { Granted.Add(H); }
+			}
 		{
-			// 造一件普通品级的装备放进本文明首都库并穿上（ER-6-11g c1）：{"Do":"Wear","Who":"甲","Equipment":"Bow"}；人要在本文明城里
+			if (Got != EBreakthroughResult::Ok) { for (FItemHandle H : Granted) { if (Run.World.Items.Find(H)) { XWItems::MoveTo(Run.World, H, FItemLocation::InCity(Vault)); } } }
+			// 造一件普通品级的装备给他并穿上（ER-6-11g c1；L9c 交易第二轮起放在他身上再穿——国库的不再人人能穿）：{"Do":"Wear","Who":"甲","Equipment":"Bow"}
 			const FPerson* P = Run.Person(Who);
 			const FCityHandle Capital = P ? Run.World.GetCities().GetCapitalOf(P->Civilization) : FCityHandle();
 			const FEquipmentDef* Def = XWEquipment::Find(FName(*S.GetStringField(TEXT("Equipment"))));
@@ -3362,7 +3384,7 @@ namespace XWScenario
 			FItemInstance Item;
 			Item.DefId = Def->Id;
 			Item.Tier = 0;
-			const FItemHandle H = XWItems::PlaceInstance(Run.World, MoveTemp(Item), FItemLocation::InCity(Capital));
+			const FItemHandle H = XWItems::PlaceInstance(Run.World, MoveTemp(Item), FItemLocation::HeldBy(Run.Get(Who)));
 			const EEquipResult Got = XWEquip::Equip(Run.World, Run.Get(Who), H);
 			if (Got != EEquipResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("%s cannot wear: %s"), *Who, XWEquip::GetResultName(Got))); }
 		}

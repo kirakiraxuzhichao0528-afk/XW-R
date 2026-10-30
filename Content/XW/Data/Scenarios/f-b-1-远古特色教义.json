@@ -448,7 +448,7 @@
    "Check": "CityYieldGain",
    "City": "潮城",
    "Yield": "Gold",
-   "Gain": 1
+   "Gain": 1.12
   },
   {
    "Check": "RouteGoldGain",
@@ -466,7 +466,7 @@
    "Check": "CityYieldGain",
    "City": "风城",
    "Yield": "Gold",
-   "Gain": -1
+   "Gain": -1.12
   },
   {
    "Check": "Effect",

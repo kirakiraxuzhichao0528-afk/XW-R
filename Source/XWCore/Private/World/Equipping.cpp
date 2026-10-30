@@ -101,13 +101,7 @@ EEquipResult CanEquip(const FXWWorld& World, FPersonHandle Handle, FItemHandle I
 	const FEquipmentDef* Def = XWEquipment::Find(It->DefId);
 	if (!Def) { return EEquipResult::NotEquipment; }
 	const bool bOwn = It->Where.Place == EItemPlace::Held && It->Where.Person == Handle;   // 自己身上带的：在哪都能穿（补完 C3b-0）
-	if (!bOwn)
-	{
-		if (!Person->Civilization.IsSet()) { return EEquipResult::NoCivilization; }
-		if (!IsInOwnCity(World, Handle, *Person)) { return EEquipResult::NotInOwnCity; }
-		const FCityHandle Vault = World.GetCities().GetCapitalOf(Person->Civilization);
-		if (It->Where.Place != EItemPlace::City || It->Where.City != Vault) { return EEquipResult::NotInVault; }
-	}
+	if (!bOwn) { return EEquipResult::NotInVault; }   // 只穿身上带的（L9c 交易第二轮，用户定 1 甲）：国库的要王赐或在集市买
 
 	if ((int32)Def->Slot >= (int32)EEquipSlot::Num) { return EEquipResult::NotEquipment; }
 	return EEquipResult::Ok;   // 任何武器都能穿任何防具（第 4 步 4c）

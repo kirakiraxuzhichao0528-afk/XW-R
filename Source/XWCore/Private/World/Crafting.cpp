@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Crafting.h"
+#include "World/Holdings.h"
 #include "World/AppeasementKinds.h"
 #include "World/AppeasementRoll.h"
 #include "World/Interests.h"
@@ -119,16 +120,23 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 	// 打造要有铁匠在岗（第 4 步 4d-2，用户定乙）：挂项目、做满结算都查，中途走了就等有人回来再结算
 	if (const FDistrict* D = World.GetDistricts().Find(District); !D || D->Specialists.Num() == 0) { return ECraftCheck::NoSmith; }
 
-	// --- 安抚物：本文明首都库里的、不重复、同在一档（装备重核 6g-1，不能跨档） ---
+	// --- 安抚物：本文明首都库里的、不重复、同在一档（装备重核 6g-1，不能跨档）；个人出钱的：自己身上带的，或首都集市上挂着的（当场买，L9c 交易第二轮） ---
 	if (Order.Appeasements.Num() != Def->Appeasements) { return ECraftCheck::WrongAppeasementCount; }
 	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
+	const FPerson* Patron = World.GetEntities().FindPerson(Order.Patron);
+	if (Patron && Patron->Civilization == City->Civilization && XWHoldings::Get(World, FHolder::OfPerson(Order.Patron), EYieldType::Gold) < GetPatronPurchaseCost(World, CityHandle, Order) + XWCrafting::GetGoldCost(Order.Equipment))
+	{
+		return ECraftCheck::NotEnoughLuxury;   // 自己的钱买不齐料（沿用奇珍不够的原因）
+	}
 	TSet<FItemHandle> Seen;
 	for (FItemHandle H : Order.Appeasements)
 	{
 		const FItemInstance* It = World.Items.Find(H);
 		const FItemDef* ItemDef = It ? XWItems::FindDef(It->DefId) : nullptr;
-		if (!It || !ItemDef || ItemDef->Category != XWItems::GetAppeasementCategory() || Seen.Contains(H)
-			|| It->Where.Place != EItemPlace::City || It->Where.City != Capital)
+		const bool bWhere = Patron
+			? ((It && It->Where.Place == EItemPlace::Held && It->Where.Person == Order.Patron) || (It && It->Where.Place == EItemPlace::City && It->Where.City == Capital))
+			: (It && It->Where.Place == EItemPlace::City && It->Where.City == Capital);
+		if (!It || !ItemDef || ItemDef->Category != XWItems::GetAppeasementCategory() || Seen.Contains(H) || !bWhere)
 		{
 			return ECraftCheck::BadAppeasement;
 		}
@@ -149,7 +157,7 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 	// --- 奇珍 ---
 	const FResourceDefinition* Lux = XWResources::Find(Order.Luxury);
 	if (!Lux || Lux->Class != EResourceClass::Luxury) { return ECraftCheck::BadLuxury; }
-	if (Civ->GetStockpile(Order.Luxury) < Def->LuxuryUnits) { return ECraftCheck::NotEnoughLuxury; }
+	if (Civ->GetStockpile(Order.Luxury) + (Patron ? XWHoldings::GetOwnLuxury(World, Order.Patron, Order.Luxury) : 0) < Def->LuxuryUnits) { return ECraftCheck::NotEnoughLuxury; }   // 个人出钱的先用自己身上的
 
 	// --- 战略资源 ---
 	for (FName S : Order.Strategics)
@@ -203,6 +211,37 @@ float GetGoldCost(FName Equipment)
 	return Def ? Def->GoldCost : 0.0f;
 }
 
+namespace
+{
+	FPatronPriceFn& PriceHook() { static FPatronPriceFn Fn = nullptr; return Fn; }
+	FPatronPayFn& PayHook() { static FPatronPayFn Fn = nullptr; return Fn; }
+	float PatronPrice(const FXWWorld& World, FCityHandle Market, FPersonHandle Buyer, FItemHandle Item, FName Resource) { return PriceHook() ? PriceHook()(World, Market, Buyer, Item, Resource) : 0.0f; }
+	void PatronPay(FXWWorld& World, FPersonHandle Buyer, FCityHandle Market, float Gold, FItemHandle Item, FName Resource) { if (PayHook()) { PayHook()(World, Buyer, Market, Gold, Item, Resource); } }
+}
+
+void SetPatronMarket(FPatronPriceFn Price, FPatronPayFn Pay) { PriceHook() = Price; PayHook() = Pay; }
+
+float GetPatronPurchaseCost(const FXWWorld& World, FCityHandle CityHandle, const FCraftOrder& Order)
+{
+	const FEquipmentDef* Def = XWEquipment::Find(Order.Equipment);
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!Def || !City || !Order.Patron.IsSet()) { return 0.0f; }
+	const FCityHandle Capital = World.GetCities().GetCapitalOf(City->Civilization);
+	float Cost = 0.0f;
+	for (FItemHandle H : Order.Appeasements)
+	{
+		const FItemInstance* It = World.Items.Find(H);
+		if (It && It->Where.Place == EItemPlace::City) { Cost += FMath::Max(0.0f, PatronPrice(World, Capital, Order.Patron, H, NAME_None)); }
+	}
+	const int32 MissingLux = FMath::Max(0, Def->LuxuryUnits - XWHoldings::GetOwnLuxury(World, Order.Patron, Order.Luxury));
+	Cost += MissingLux * FMath::Max(0.0f, PatronPrice(World, Capital, Order.Patron, FItemHandle(), Order.Luxury));
+	const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+	TArray<FName> Use;
+	if (Civ) { StrategicOrder(*Civ, Order, Use); }
+	if (Use.Num() > 0) { Cost += Def->StrategicUnits * FMath::Max(0.0f, PatronPrice(World, Capital, Order.Patron, FItemHandle(), Use[0])); }
+	return Cost;
+}
+
 bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Project, FItemHandle& OutMade)
 {
 	OutMade = FItemHandle();
@@ -217,8 +256,31 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	float Bonus[(int32)EAttribute::Num];
 	ComputeBonus(World, Project.District, Order, Bonus);   // 安抚物销毁之前算
 
+	// --- 个人出钱的：首都库里的安抚物、不够的奇珍、战略资源照首都集市的价当场买（L9c 交易第二轮）---
+	const FPerson* PatronP = World.GetEntities().FindPerson(Order.Patron);
+	const bool bPatron = PatronP && PatronP->Civilization == City->Civilization;
+	int32 OwnLux = 0;
+	if (bPatron)
+	{
+		for (FItemHandle H : Order.Appeasements)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			if (It && It->Where.Place == EItemPlace::City) { PatronPay(World, Order.Patron, Capital, PatronPrice(World, Capital, Order.Patron, H, NAME_None), H, NAME_None); }
+		}
+		OwnLux = FMath::Min(Def->LuxuryUnits, XWHoldings::GetOwnLuxury(World, Order.Patron, Order.Luxury));
+		XWHoldings::AddOwnLuxury(World, Order.Patron, Order.Luxury, -OwnLux);
+		for (int32 I = OwnLux; I < Def->LuxuryUnits; ++I) { PatronPay(World, Order.Patron, Capital, PatronPrice(World, Capital, Order.Patron, FItemHandle(), Order.Luxury), FItemHandle(), Order.Luxury); }
+		for (int32 I = 0; I < Def->StrategicUnits; ++I)
+		{
+			TArray<FName> Use;
+			StrategicOrder(*Civ, Order, Use);
+			const FName S = Use.Num() > 0 ? Use[0] : NAME_None;
+			PatronPay(World, Order.Patron, Capital, PatronPrice(World, Capital, Order.Patron, FItemHandle(), S), FItemHandle(), S);
+		}
+	}
+
 	// --- 扣奇珍与战略资源 ---
-	Civ->ResourceStockpile.FindOrAdd(Order.Luxury) -= Def->LuxuryUnits;
+	Civ->ResourceStockpile.FindOrAdd(Order.Luxury) -= Def->LuxuryUnits - OwnLux;
 	{
 		TArray<FName> Use;
 		StrategicOrder(*Civ, Order, Use);

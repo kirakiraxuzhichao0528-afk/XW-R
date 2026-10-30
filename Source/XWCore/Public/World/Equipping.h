@@ -31,7 +31,7 @@ enum class EEquipResult : uint8
 	NotInOwnCity,      // 要在本文明的城里（或站在本文明的市中心格上）
 	NoItem,
 	NotEquipment,
-	NotInVault,        // 装备要在本文明首都库里
+	NotInVault,        // 装备要带在自己身上（L9c 交易第二轮起；名字沿用，原来是「要在本文明首都库里」）
 
 	Num
 };

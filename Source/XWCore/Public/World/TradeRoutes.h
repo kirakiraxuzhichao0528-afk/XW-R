@@ -158,6 +158,9 @@ struct FTradeParams
 	 */
 	float PenetrationPerTurn;
 
+	/** 商路给起点城的金币，这么多分给跑这条路的人（个人持有；L9c 交易第二轮，用户定 5，骑砍 2 的商队） */
+	float MerchantShare = 0.2f;
+
 	/**
 	 * ⭐ AI 有多大倾向去做渗透（0~1）。
 	 * ⚠️ 玩家能改的就是这个数（架构原则 7）—— **不是**"这一趟给我渗透"。

@@ -58,6 +58,8 @@ XWCore/Private/World/Combat.cpp,XWHoldings::Spend,FieldRecruit,FieldRecruit
 XWCore/Private/World/Commands.cpp,XWHoldings::Spend,Purchase,Purchase
 XWCore/Private/World/Commerce.cpp,XWHoldings::Spend,AuctionFee,AuctionFee
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,Auction,Auction
+XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,AuctionFee,AuctionFee
+XWCore/Private/World/Commerce.cpp,XWNetwork::Add,Joy,Joy
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Dialogue,Dialogue
 XWCore/Private/World/Dialogue.cpp,XWNetwork::AddCount,FavorOwed,FavorOwed
 XWCore/Private/World/Diplomacy.cpp,XWHoldings::Transfer,Deal,Deal
@@ -168,6 +170,9 @@ XWCore/Private/World/Loyalty.cpp,XWNetwork::Add,Hatred,Suppressed
 XWCore/Private/World/Loyalty.cpp,XWNetwork::Add,Suppressed,Suppressed
 XWCore/Private/World/Loyalty.cpp,XWNetwork::Add,Trust,Conciliate
 XWCore/Private/World/Loyalty.cpp,XWStances::AddFaith,Edify,Edify
+XWCore/Private/World/Market.cpp,XWHoldings::Transfer,?,
+XWCore/Private/World/Market.cpp,XWHoldings::Transfer,Consign,Consign
+XWCore/Private/World/Market.cpp,XWHoldings::Transfer,ConsignFee,ConsignFee
 XWCore/Private/World/Market.cpp,XWHoldings::Transfer,MarketBuy,MarketBuy
 XWCore/Private/World/Market.cpp,XWHoldings::Transfer,MarketSell,MarketSell
 XWCore/Private/World/Market.cpp,XWHoldings::Transfer,PrivateTrade,PrivateTrade

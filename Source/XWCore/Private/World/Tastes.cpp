@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Tastes.h"
+#include "World/Holdings.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -430,6 +431,7 @@ EGiftResult CanGive(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Re
 	const bool bRuler = World.GetRulerOf(G->Civilization) == Giver;
 	if (!Luxury.IsNone())
 	{
+		if (XWHoldings::GetOwnLuxury(World, Giver, Luxury) > 0) { return EGiftResult::Ok; }   // 送自己身上的（L9c 交易第二轮）
 		if (!bRuler) { return EGiftResult::NotRuler; }
 		const FResourceDefinition* Res = XWResources::Find(Luxury);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(G->Civilization);
@@ -463,7 +465,8 @@ EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, 
 	// 东西：奇珍送出即用掉；安抚物、装备进收礼的人身上，装备那一格空着就穿上
 	if (!Luxury.IsNone())
 	{
-		World.GetEntities().FindCivilization(GiverCiv)->ResourceStockpile.FindOrAdd(Luxury) -= 1.0f;
+		if (XWHoldings::GetOwnLuxury(World, Giver, Luxury) > 0) { XWHoldings::AddOwnLuxury(World, Giver, Luxury, -1); }   // 先送自己身上的（L9c 交易第二轮）
+		else { World.GetEntities().FindCivilization(GiverCiv)->ResourceStockpile.FindOrAdd(Luxury) -= 1.0f; }
 		XWInterests::AddTaste(World, Recipient, XWInterests::Find(Luxury), P.GiftTasteGain, GiftReason);   // 收到这种奇珍，更喜欢它
 	}
 	else

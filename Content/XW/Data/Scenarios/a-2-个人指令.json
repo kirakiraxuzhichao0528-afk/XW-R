@@ -301,7 +301,8 @@
    "Civ": 0,
    "Category": "Equipment",
    "Def": "Bow",
-   "Id": "甲弓"
+   "Id": "甲弓",
+   "Holder": "甲民"
   },
   {
    "Do": "Cmd",

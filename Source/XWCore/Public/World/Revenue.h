@@ -100,6 +100,12 @@ struct FRevenueParams
 	/** 俸禄（每回合）：二级职位、城主、近臣、监察 · 三级 */
 	float SalaryOfficial = 0.25f;
 	float SalaryRetainer = 0.2f;
+	/** 市民工钱（L9c 交易第二轮，用户定 5）：城里每个成年市民每回合拿这么多金币，凭空进他的个人持有（新钱，不从城库扣） */
+	float CitizenWage = 0.07f;
+	/** 专家工钱：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成算） */
+	float SpecialistWage = 0.2f;
+	/** 城的金币产出（地块、建筑、专家……合计）× 这个（L9c 交易第二轮：个人收入分走一部分，补回国库） */
+	float GoldYieldScale = 1.12f;
 	/** 欠饷：每回合对城主（首都是王）怨恨 +，连着欠满这么多回合以后不再加（意愿那一项在 Authority 段）；维护费至少这么多的人城库负了也算欠饷 */
 	float ArrearsResentment = 1.0f;
 	int32 ArrearsResentmentTurns = 4;

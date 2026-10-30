@@ -141,12 +141,13 @@ enum class ECommandVerb : uint8
 	YogPresence,     // 亲临：Tile（这一回合那一片全开视野与情报，正在那里探索的队伍由玩家亲自选）（L5f）
 	YogFate,         // 拨动命运：Slot（差事 Id；神谕、探索的差事也是）——下一次判定往好的一边推一档（L5f）
 	CaptureFallen,   // 俘获：Target（同一格倒下的敌人、身边投降的敌人或本国的逃犯）；押进本国离那一格最近的城，成了囚（个人的指令；第一版落地 L7b）
-	MarketBuy,       // 在集市买：Item（他所在或身边那座城的城库里挂着的）；用自己的金币（个人的指令；第一版落地 L8c6b，`XWMarket`）
+	MarketBuy,       // 在集市买：Item（挂在集市上的：城库里的、寄卖的；L9c 交易第二轮起本国、同盟、开放边界的集市不用走过去）；或 Id（奇珍）+ City + Amount（份数）；用自己的金币（个人的指令；第一版落地 L8c6b，`XWMarket`）
 	MarketSell,      // 卖给城：Item（身上带着的）；卖给本国他所在或身边那座城，城库出钱（个人的指令；L8c6b）
 	Speak,           // 说（对话，第一版落地 L8b-5）：Slot（对话 Id）· Target（对谁说，在场的人）· Id（意图：Persuade 劝 / Promise 许诺 / Threaten 威胁 / Probe 试探 / Soothe 安抚）· Reason（自己补的一句，可空）· bFlag（等大模型回答）；只有主角下
 	DialogueReply,   // 回答（对话，L8b-5）：Slot · Target（回答的人）· Amount（档 0 坏 · 1 中 · 2 好，只能在规则那一档上下一档）· Reason（说出口的话与心声，用「\n---\n」隔开）；大模型的回答走这一条（来源大模型），进指令日志、重放照它
 	TradeItem,       // 私下买卖：Target（卖方）· Item（卖方身上带着的）· Amount（出价，0 = 照卖方开价）；卖方当场按估价与好感答（个人的指令；L8c6b）
 	AuctionSubmit,   // 交拍品（拍卖会，第一版落地 L9c T5，`XWCommerce`）：Slot（拿什么卖：0 自己身上的 · 1 他管的那座城的库）· Item（道具），或 Id（奇珍 + Amount 份数 / 全局唯一那几级的图纸原件，只有王）；只有王与城主（个人的指令）
+	MarketConsign,   // 寄卖（L9c 交易第二轮）：Item（身上带着的）· City（本国的一座城）；bFlag = 撤回；卖出后卖方拿九成（个人的指令）
 	AuctionBid,      // 出价（拍卖会，L9c T5）：Slot（拍品 Id）· Amount（出价，0 = 撤回）· Tile（拿什么付：0 自己的钱 · 1 他管的那座城的库）· Target（拍到了送给谁，可空，只能用自己的钱）；开拍时第二高价成交（个人的指令）
 
 	Num
