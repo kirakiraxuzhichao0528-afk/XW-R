@@ -25,9 +25,9 @@
 
 namespace
 {
-	const FCommerceParams& CP() { return XWParams::Get<FCommerceParams>(); }
+	const FCommerceParams& CommerceP() { return XWParams::Get<FCommerceParams>(); }
 
-	FCommandResult Result(bool bOk, const TCHAR* Code, const TCHAR* Key)
+	FCommandResult CommerceResult(bool bOk, const TCHAR* Code, const TCHAR* Key)
 	{
 		FCommandResult R;
 		R.bOk = bOk;
@@ -36,10 +36,10 @@ namespace
 		return R;
 	}
 
-	FCommandResult Ok() { return Result(true, TEXT("Ok"), TEXT("Command.Ok")); }
+	FCommandResult CommerceOk() { return CommerceResult(true, TEXT("Ok"), TEXT("Command.Ok")); }
 
 	/** 能参加的人：活着、站着、不是怪物 */
-	const FPerson* Joiner(const FXWWorld& World, FPersonHandle H)
+	const FPerson* AuctionJoiner(const FXWWorld& World, FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		return P && !P->IsMonster() && P->IsStanding() ? P : nullptr;
@@ -51,28 +51,28 @@ namespace
 		return Purse == EAuctionPurse::Own ? FHolder::OfPerson(Person) : FHolder::OfCity(City);
 	}
 
-	FCommerceFactor* FindFactor(FXWWorld& World, FCityHandle City, FName Key)
+	FCommerceFactor* FindCommerceFactor(FXWWorld& World, FCityHandle City, FName Key)
 	{
 		return World.Commerce.Factors.FindByPredicate([City, Key](const FCommerceFactor& F) { return F.City == City && F.Key == Key; });
 	}
 
-	void Scale(FXWWorld& World, FCityHandle City, FName Key, float By)
+	void ScaleFactor(FXWWorld& World, FCityHandle City, FName Key, float By)
 	{
 		if (Key.IsNone() || !City.IsSet()) { return; }
-		FCommerceFactor* F = FindFactor(World, City, Key);
+		FCommerceFactor* F = FindCommerceFactor(World, City, Key);
 		if (!F)
 		{
 			F = &World.Commerce.Factors.AddDefaulted_GetRef();
 			F->City = City;
 			F->Key = Key;
 		}
-		F->Value = FMath::Clamp(F->Value * By, CP().FactorMin, CP().FactorMax);
+		F->Value = FMath::Clamp(F->Value * By, CommerceP().FactorMin, CommerceP().FactorMax);
 	}
 
 	/** 年头：往 1 回落一半；城没了、离 1 不到 0.01 的删掉 */
 	void ReturnFactors(FXWWorld& World)
 	{
-		for (FCommerceFactor& F : World.Commerce.Factors) { F.Value = 1.0f + (F.Value - 1.0f) * (1.0f - CP().YearlyReturn); }
+		for (FCommerceFactor& F : World.Commerce.Factors) { F.Value = 1.0f + (F.Value - 1.0f) * (1.0f - CommerceP().YearlyReturn); }
 		World.Commerce.Factors.RemoveAll([&World](const FCommerceFactor& F)
 		{
 			return !World.GetCities().Find(F.City) || FMath::Abs(F.Value - 1.0f) < 0.01f;
@@ -82,7 +82,7 @@ namespace
 	/** 这件拍品此刻还在不在卖方手上（交的时候与开拍时都查） */
 	bool LotStillThere(const FXWWorld& World, const FAuctionLot& Lot)
 	{
-		const FPerson* Seller = Joiner(World, Lot.Seller);
+		const FPerson* Seller = AuctionJoiner(World, Lot.Seller);
 		if (!Seller || Seller->Civilization != Lot.Civ) { return false; }
 		if (Lot.Purse == EAuctionPurse::City && XWCommerce::GetGovernedCity(World, Lot.Seller) != Lot.City) { return false; }   // 不管那座城了
 		const FCity* City = World.GetCities().Find(Lot.City);
@@ -130,7 +130,7 @@ namespace
 	}
 
 	/** 拍到的东西交给买方 */
-	void Deliver(FXWWorld& World, const FAuctionLot& Lot, const FAuctionBid& Bid)
+	void DeliverLot(FXWWorld& World, const FAuctionLot& Lot, const FAuctionBid& Bid)
 	{
 		const FPerson* Buyer = World.GetEntities().FindPerson(Bid.Bidder);
 		const FCivilizationHandle BuyerCiv = Buyer ? Buyer->Civilization : FCivilizationHandle();
@@ -185,7 +185,7 @@ namespace
 			for (const FAuctionBid& B : C.Bids)
 			{
 				if (B.Lot != Lot.Id || B.Amount < Reserve) { continue; }
-				const FPerson* P = Joiner(World, B.Bidder);
+				const FPerson* P = AuctionJoiner(World, B.Bidder);
 				FCityHandle City;
 				if (!P || P->Civilization == Lot.Civ || !XWCommerce::CanJoin(World, B.Bidder, B.Purse, &City) || (B.Purse == EAuctionPurse::City && City != B.City)) { continue; }
 				if (XWHoldings::Get(World, PurseHolder(B.Bidder, B.Purse, B.City), EYieldType::Gold) < B.Amount) { continue; }   // 开拍时钱不够的不算
@@ -194,13 +194,13 @@ namespace
 			if (Valid.Num() == 0) { continue; }
 			Algo::StableSortBy(Valid, [](const FAuctionBid& B) { return -B.Amount; });   // 一样高先交的先
 			const FAuctionBid& Win = Valid[0];
-			const float Step = FMath::Max(1.0f, FMath::CeilToFloat(Value * CP().AuctionStep));
+			const float Step = FMath::Max(1.0f, FMath::CeilToFloat(Value * CommerceP().AuctionStep));
 			const float Price = Valid.Num() == 1 ? FMath::CeilToFloat(Reserve) : FMath::Min(Win.Amount, Valid[1].Amount + Step);
 			const FHolder Payer = PurseHolder(Win.Bidder, Win.Purse, Win.City);
 			const FHolder Payee = Lot.Purse == EAuctionPurse::Own ? FHolder::OfPerson(Lot.Seller) : FHolder::OfCity(Lot.City);
-			const float ToSeller = FMath::FloorToFloat(Price * CP().AuctionSellerShare);
+			const float ToSeller = FMath::FloorToFloat(Price * CommerceP().AuctionSellerShare);
 			const FString What = XWCommerce::DescribeLot(World, Lot);
-			Deliver(World, Lot, Win);
+			DeliverLot(World, Lot, Win);
 			XWHoldings::Transfer(World, Payer, Payee, EYieldType::Gold, ToSeller, TEXT("Auction"), Win.Bidder);
 			XWHoldings::Spend(World, Payer, EYieldType::Gold, Price - ToSeller, TEXT("AuctionFee"));   // 抽成消失
 			++Sold;
@@ -242,7 +242,7 @@ namespace
 namespace XWCommerce
 {
 
-const FCommerceParams& GetParams() { return CP(); }
+const FCommerceParams& GetParams() { return CommerceP(); }
 
 FName GetLuxuryKey(FName Resource) { return FName(*(TEXT("L.") + Resource.ToString())); }
 
@@ -269,8 +269,8 @@ float GetFactor(const FXWWorld& World, FCityHandle City, FName Key)
 	return F ? F->Value : 1.0f;
 }
 
-void NoteBought(FXWWorld& World, FCityHandle City, FName Key) { Scale(World, City, Key, CP().BuyFactor); }
-void NoteSold(FXWWorld& World, FCityHandle City, FName Key) { Scale(World, City, Key, CP().SellFactor); }
+void NoteBought(FXWWorld& World, FCityHandle City, FName Key) { ScaleFactor(World, City, Key, CommerceP().BuyFactor); }
+void NoteSold(FXWWorld& World, FCityHandle City, FName Key) { ScaleFactor(World, City, Key, CommerceP().SellFactor); }
 
 FCityHandle GetGovernedCity(const FXWWorld& World, FPersonHandle Person)
 {
@@ -285,7 +285,7 @@ FCityHandle GetGovernedCity(const FXWWorld& World, FPersonHandle Person)
 
 bool CanJoin(const FXWWorld& World, FPersonHandle Person, EAuctionPurse Purse, FCityHandle* OutCity)
 {
-	if (!Joiner(World, Person)) { return false; }
+	if (!AuctionJoiner(World, Person)) { return false; }
 	const FCityHandle City = GetGovernedCity(World, Person);   // 只有王与城主
 	if (!City.IsSet()) { return false; }
 	if (OutCity) { *OutCity = Purse == EAuctionPurse::City ? City : FCityHandle(); }
@@ -307,7 +307,7 @@ float GetLotValue(const FXWWorld& World, const FAuctionLot& Lot)
 
 float GetReserve(const FXWWorld& World, const FAuctionLot& Lot)
 {
-	return FMath::Max(1.0f, FMath::CeilToFloat(GetLotValue(World, Lot) * CP().AuctionReserve));
+	return FMath::Max(1.0f, FMath::CeilToFloat(GetLotValue(World, Lot) * CommerceP().AuctionReserve));
 }
 
 const FAuctionLot* FindLot(const FXWWorld& World, int32 LotId)
@@ -345,11 +345,11 @@ FString DescribeLot(const FXWWorld& World, const FAuctionLot& Lot)
 
 FCommandResult CheckSubmit(const FXWWorld& World, FPersonHandle Seller, EAuctionPurse Purse, FItemHandle Item, FName Thing, int32 Units)
 {
-	const FPerson* P = Joiner(World, Seller);
+	const FPerson* P = AuctionJoiner(World, Seller);
 	FCityHandle City;
-	if (!P || !CanJoin(World, Seller, Purse, &City)) { return Result(false, TEXT("NotJoiner"), TEXT("Command.AuctionNotJoiner")); }
+	if (!P || !CanJoin(World, Seller, Purse, &City)) { return CommerceResult(false, TEXT("NotJoiner"), TEXT("Command.AuctionNotJoiner")); }
 	const int32 Mine = World.Commerce.Lots.FilterByPredicate([Seller](const FAuctionLot& L) { return L.Seller == Seller; }).Num();
-	if (Mine >= CP().AuctionLotsPerSeller) { return Result(false, TEXT("TooManyLots"), TEXT("Command.AuctionTooManyLots")); }
+	if (Mine >= CommerceP().AuctionLotsPerSeller) { return CommerceResult(false, TEXT("TooManyLots"), TEXT("Command.AuctionTooManyLots")); }
 	FAuctionLot Lot;
 	Lot.Seller = Seller;
 	Lot.Purse = Purse;
@@ -358,15 +358,15 @@ FCommandResult CheckSubmit(const FXWWorld& World, FPersonHandle Seller, EAuction
 	if (Item.IsSet())
 	{
 		const FItemInstance* It = World.Items.Find(Item);
-		if (!It || GetGoodsKey(World, Item).IsNone()) { return Result(false, TEXT("BadLot"), TEXT("Command.AuctionBadLot")); }   // 安抚物、装备、抄本、宝图才能拍
-		if (IsOnAuction(World, Item)) { return Result(false, TEXT("AlreadyListed"), TEXT("Command.AuctionAlreadyListed")); }
+		if (!It || GetGoodsKey(World, Item).IsNone()) { return CommerceResult(false, TEXT("BadLot"), TEXT("Command.AuctionBadLot")); }   // 安抚物、装备、抄本、宝图才能拍
+		if (IsOnAuction(World, Item)) { return CommerceResult(false, TEXT("AlreadyListed"), TEXT("Command.AuctionAlreadyListed")); }
 		Lot.Kind = EAuctionLotKind::Item;
 		Lot.Item = Item;
 	}
 	else
 	{
 		const FCity* C = World.GetCities().Find(City);
-		if (Purse != EAuctionPurse::City || !C || !C->bIsCapital) { return Result(false, TEXT("KingOnly"), TEXT("Command.AuctionKingOnly")); }   // 奇珍、原件只有王从国库拿
+		if (Purse != EAuctionPurse::City || !C || !C->bIsCapital) { return CommerceResult(false, TEXT("KingOnly"), TEXT("Command.AuctionKingOnly")); }   // 奇珍、原件只有王从国库拿
 		const FResourceDefinition* Res = XWResources::Find(Thing);
 		if (Res && Res->Class == EResourceClass::Luxury)
 		{
@@ -376,22 +376,22 @@ FCommandResult CheckSubmit(const FXWWorld& World, FPersonHandle Seller, EAuction
 		}
 		else if (XWNeutralSkills::Find(Thing))
 		{
-			if (!XWSkillResearch::IsUniqueGrade(World, Thing)) { return Result(false, TEXT("CopyInstead"), TEXT("Command.AuctionCopyInstead")); }   // 不唯一的抄了卖抄本
-			if (World.Commerce.Lots.ContainsByPredicate([Thing](const FAuctionLot& L) { return L.Kind == EAuctionLotKind::Original && L.Thing == Thing; })) { return Result(false, TEXT("AlreadyListed"), TEXT("Command.AuctionAlreadyListed")); }
+			if (!XWSkillResearch::IsUniqueGrade(World, Thing)) { return CommerceResult(false, TEXT("CopyInstead"), TEXT("Command.AuctionCopyInstead")); }   // 不唯一的抄了卖抄本
+			if (World.Commerce.Lots.ContainsByPredicate([Thing](const FAuctionLot& L) { return L.Kind == EAuctionLotKind::Original && L.Thing == Thing; })) { return CommerceResult(false, TEXT("AlreadyListed"), TEXT("Command.AuctionAlreadyListed")); }
 			Lot.Kind = EAuctionLotKind::Original;
 			Lot.Thing = Thing;
 		}
-		else { return Result(false, TEXT("BadLot"), TEXT("Command.AuctionBadLot")); }
+		else { return CommerceResult(false, TEXT("BadLot"), TEXT("Command.AuctionBadLot")); }
 	}
-	if (!LotStillThere(World, Lot)) { return Result(false, TEXT("NotYours"), TEXT("Command.AuctionNotYours")); }
+	if (!LotStillThere(World, Lot)) { return CommerceResult(false, TEXT("NotYours"), TEXT("Command.AuctionNotYours")); }
 	if (Lot.Kind == EAuctionLotKind::Luxury)   // 已经挂着的份数也算上
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(Lot.Civ);
 		int32 Listed = Units;
 		for (const FAuctionLot& L : World.Commerce.Lots) { if (L.Kind == EAuctionLotKind::Luxury && L.Civ == Lot.Civ && L.Thing == Thing) { Listed += L.Units; } }
-		if (!Civ || Civ->GetStockpile(Thing) < Listed) { return Result(false, TEXT("NotYours"), TEXT("Command.AuctionNotYours")); }
+		if (!Civ || Civ->GetStockpile(Thing) < Listed) { return CommerceResult(false, TEXT("NotYours"), TEXT("Command.AuctionNotYours")); }
 	}
-	return Ok();
+	return CommerceOk();
 }
 
 FCommandResult Submit(FXWWorld& World, FPersonHandle Seller, EAuctionPurse Purse, FItemHandle Item, FName Thing, int32 Units)
@@ -419,18 +419,18 @@ FCommandResult Submit(FXWWorld& World, FPersonHandle Seller, EAuctionPurse Purse
 
 FCommandResult CheckBid(const FXWWorld& World, FPersonHandle Bidder, int32 LotId, EAuctionPurse Purse, float Amount, FPersonHandle Recipient)
 {
-	const FPerson* P = Joiner(World, Bidder);
+	const FPerson* P = AuctionJoiner(World, Bidder);
 	FCityHandle City;
-	if (!P || !CanJoin(World, Bidder, Purse, &City)) { return Result(false, TEXT("NotJoiner"), TEXT("Command.AuctionNotJoiner")); }
+	if (!P || !CanJoin(World, Bidder, Purse, &City)) { return CommerceResult(false, TEXT("NotJoiner"), TEXT("Command.AuctionNotJoiner")); }
 	const FAuctionLot* Lot = FindLot(World, LotId);
-	if (!Lot) { return Result(false, TEXT("NoLot"), TEXT("Command.AuctionNoLot")); }
-	if (Amount <= 0.0f) { return Ok(); }   // 撤回
-	if (Lot->Civ == P->Civilization) { return Result(false, TEXT("OwnCountry"), TEXT("Command.AuctionOwnCountry")); }
-	if (Amount < GetReserve(World, *Lot)) { return Result(false, TEXT("BelowReserve"), TEXT("Command.AuctionBelowReserve")); }
-	if (XWHoldings::Get(World, PurseHolder(Bidder, Purse, City), EYieldType::Gold) < Amount) { return Result(false, TEXT("NotEnoughGold"), TEXT("Command.MarketNoGold")); }
-	if (Lot->Kind != EAuctionLotKind::Item && Purse == EAuctionPurse::Own) { return Result(false, TEXT("NeedCityPurse"), TEXT("Command.AuctionNeedCityPurse")); }   // 奇珍、原件归国，不能自己掏钱买
-	if (Recipient.IsSet() && (Purse != EAuctionPurse::Own || !World.GetEntities().FindPerson(Recipient))) { return Result(false, TEXT("BadRecipient"), TEXT("Command.AuctionBadRecipient")); }
-	return Ok();
+	if (!Lot) { return CommerceResult(false, TEXT("NoLot"), TEXT("Command.AuctionNoLot")); }
+	if (Amount <= 0.0f) { return CommerceOk(); }   // 撤回
+	if (Lot->Civ == P->Civilization) { return CommerceResult(false, TEXT("OwnCountry"), TEXT("Command.AuctionOwnCountry")); }
+	if (Amount < GetReserve(World, *Lot)) { return CommerceResult(false, TEXT("BelowReserve"), TEXT("Command.AuctionBelowReserve")); }
+	if (XWHoldings::Get(World, PurseHolder(Bidder, Purse, City), EYieldType::Gold) < Amount) { return CommerceResult(false, TEXT("NotEnoughGold"), TEXT("Command.MarketNoGold")); }
+	if (Lot->Kind != EAuctionLotKind::Item && Purse == EAuctionPurse::Own) { return CommerceResult(false, TEXT("NeedCityPurse"), TEXT("Command.AuctionNeedCityPurse")); }   // 奇珍、原件归国，不能自己掏钱买
+	if (Recipient.IsSet() && (Purse != EAuctionPurse::Own || !World.GetEntities().FindPerson(Recipient))) { return CommerceResult(false, TEXT("BadRecipient"), TEXT("Command.AuctionBadRecipient")); }
+	return CommerceOk();
 }
 
 FCommandResult Bid(FXWWorld& World, FPersonHandle Bidder, int32 LotId, EAuctionPurse Purse, float Amount, FPersonHandle Recipient)
@@ -454,7 +454,7 @@ void TickTurn(FXWWorld& World)
 	if (XWAging::IsNewYear(World)) { ReturnFactors(World); }
 	FWorldCommerce& C = World.Commerce;
 	const int32 Turn = World.GetCurrentTurn();
-	const int32 Every = FMath::Max(1, CP().AuctionYears) * FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
+	const int32 Every = FMath::Max(1, CommerceP().AuctionYears) * FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
 	if (C.AuctionTurn <= 0) { C.AuctionTurn = (Turn / Every + 1) * Every; }   // 第一场：下一个「年数是 3 的倍数」的年头
 	if (Turn < C.AuctionTurn) { return; }
 	RunAuction(World);
