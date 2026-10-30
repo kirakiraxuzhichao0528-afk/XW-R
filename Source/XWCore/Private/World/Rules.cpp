@@ -3953,8 +3953,9 @@ namespace
 	}
 
 	/**
-	 * 晋升（e2；重做落地 3c）：本文明的城里市民就地晋升，每个文明每回合最多 1 人。候选 = 有途径、没倒下、首都库里凑得齐安抚物、过 `CanPromote` 的人；
-	 * 挑王最想升的（`PromoteWish`），一样再挑理性容量高的（同分按城登记序、市民名单序）
+	 * 晋升（e2；重做落地 3c）：本文明的城里市民就地晋升，每个文明每回合最多 1 人。候选 = 有途径、没倒下、首都库里凑得齐安抚物的人，
+	 * 按王有多想升他（`PromoteWish`）从高到低排，一样再按理性容量从高到低（同分按城登记序、市民名单序）；
+	 * 挨个试：首都库里的件赐到他身上，带着件过 `CanPromote` 就下令，不过（理性、神性等别的关）就退回首都库、试下一个（L9c 信徒过半 b50d 查出：原来只试排第一的，卡住就整国不升）
 	 */
 	void PromoteOne(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -3964,10 +3965,8 @@ namespace
 		TArray<FItemHandle> Stock;
 		XWItems::GetStoredIn(World, Capital, Stock);
 		Stock.Sort();
-		FPersonHandle Best;
-		FCityHandle BestCity;
-		TArray<FItemHandle> BestItems;
-		float BestWish = 0.0f, BestCapacity = 0.0f;
+		struct FCandidate { FPersonHandle Person; FCityHandle City; float Wish = 0.0f; float Capacity = 0.0f; };
+		TArray<FCandidate> Candidates;
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)
@@ -3979,42 +3978,43 @@ namespace
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || P->IsIncapacitated()) { continue; }
 				const float Wish = PromoteWish(World, CivHandle, King, H) + (XWAIDecisions::GetGoal(World, H) == TEXT("AimRise") ? XWAIRules::GetThreshold(TEXT("GoalRisePromoteWish")) : 0.0f);   // 往上爬的排在前面（L8c6-7）
-				if (Best.IsSet() && (Wish < BestWish || (Wish == BestWish && P->ReasonCapacity <= BestCapacity))) { continue; }
-				const TArray<FItemHandle> Items = PickPromotionItems(World, H, *P, Stock);
-				if (Items.Num() == 0) { continue; }
-				const bool bAllHeld = !Items.ContainsByPredicate([&World, H](FItemHandle I) { return !XWItems::IsAvailableTo(World, I, H); });
-				if (bAllHeld ? XWSequence::CanPromote(World, H, CityHandle, NAME_None, Items) != EBreakthroughResult::Ok   // 首都库里的件还没赐到他身上：先只看安抚物之前的几关（L9c 交易第二轮）
-					: XWSequence::CanPromote(World, H, CityHandle, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
-				if (P->Rank == ESequenceRank::Priest && XWSequence::PickGodSkillFor(World, H, World.GetPathwayOf(H)).IsNone()) { continue; }   // 主教要有神赐术式可选
-				Best = H;
-				BestCity = CityHandle;
-				BestItems = Items;
-				BestWish = Wish;
-				BestCapacity = P->ReasonCapacity;
+				Candidates.Add({ H, CityHandle, Wish, P->ReasonCapacity });
 			}
 		}
-		if (!Best.IsSet()) { return; }
-		FXWCommand C;
-		C.Verb = ECommandVerb::Promote;
-		C.Issuer = Best;
-		TArray<FItemHandle> Granted;
-		for (FItemHandle Item : BestItems)   // 首都库里的那几件王先赐到他身上（L9c 交易第二轮：国库的不再人人能用）；不走敕令「赐安抚物」——那道敕令要星解锁，前期就升不了人
+		Candidates.StableSort([](const FCandidate& A, const FCandidate& B) { return A.Wish > B.Wish || (A.Wish == B.Wish && A.Capacity > B.Capacity); });
+		for (const FCandidate& Cand : Candidates)
 		{
-			const FItemInstance* It = World.Items.Find(Item);
-			if (!It || It->Where.Place != EItemPlace::City) { continue; }
-			if (XWItems::MoveTo(World, Item, FItemLocation::HeldBy(Best))) { Granted.Add(Item); }
-		}
-		if (XWSequence::CanPromote(World, Best, BestCity, NAME_None, BestItems) != EBreakthroughResult::Ok)   // 赐了还升不了（别的关）：退回首都库
-		{
-			for (FItemHandle Item : Granted) { XWItems::MoveTo(World, Item, FItemLocation::InCity(Capital)); }
+			const FPerson* P = World.GetEntities().FindPerson(Cand.Person);
+			if (!P) { continue; }
+			const TArray<FItemHandle> Items = PickPromotionItems(World, Cand.Person, *P, Stock);
+			if (Items.Num() == 0) { continue; }
+			const bool bAllHeld = !Items.ContainsByPredicate([&World, &Cand](FItemHandle I) { return !XWItems::IsAvailableTo(World, I, Cand.Person); });
+			if (bAllHeld ? XWSequence::CanPromote(World, Cand.Person, Cand.City, NAME_None, Items) != EBreakthroughResult::Ok   // 首都库里的件还没赐到他身上：先只看安抚物之前的几关（L9c 交易第二轮）
+				: XWSequence::CanPromote(World, Cand.Person, Cand.City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			if (P->Rank == ESequenceRank::Priest && XWSequence::PickGodSkillFor(World, Cand.Person, World.GetPathwayOf(Cand.Person)).IsNone()) { continue; }   // 主教要有神赐术式可选
+			TArray<FItemHandle> Granted;
+			for (FItemHandle Item : Items)   // 首都库里的那几件王先赐到他身上（L9c 交易第二轮：国库的不再人人能用）；不走敕令「赐安抚物」——那道敕令要星解锁，前期就升不了人
+			{
+				const FItemInstance* It = World.Items.Find(Item);
+				if (!It || It->Where.Place != EItemPlace::City) { continue; }
+				if (XWItems::MoveTo(World, Item, FItemLocation::HeldBy(Cand.Person))) { Granted.Add(Item); }
+			}
+			if (XWSequence::CanPromote(World, Cand.Person, Cand.City, NAME_None, Items) != EBreakthroughResult::Ok)   // 赐了还升不了（别的关）：退回首都库，试下一个
+			{
+				for (FItemHandle Item : Granted) { XWItems::MoveTo(World, Item, FItemLocation::InCity(Capital)); }
+				continue;
+			}
+			FXWCommand C;
+			C.Verb = ECommandVerb::Promote;
+			C.Issuer = Cand.Person;
+			C.City = Cand.City;
+			C.Items = Items;
+			if (P->Rank == ESequenceRank::Priest) { C.Id = XWSequence::PickGodSkillFor(World, Cand.Person, World.GetPathwayOf(Cand.Person)); }   // 按四维挑（用户定乙，3c-2c）
+			const FCity* City = World.GetCities().Find(Cand.City);
+			C.Reason = XWText::Fmt(TEXT("Rule.Why.Promote"), TEXT("Wish"), XWText::Num(Cand.Wish), TEXT("City"), FText::FromString(City ? City->Name : FString()), TEXT("Items"), XWText::Int(Items.Num()));
+			IssueOne(World, Stats, C);
 			return;
 		}
-		C.City = BestCity;
-		C.Items = BestItems;
-		if (const FPerson* BP = World.GetEntities().FindPerson(Best); BP && BP->Rank == ESequenceRank::Priest) { C.Id = XWSequence::PickGodSkillFor(World, Best, World.GetPathwayOf(Best)); }   // 按四维挑（用户定乙，3c-2c）
-		const FCity* City = World.GetCities().Find(BestCity);
-		C.Reason = XWText::Fmt(TEXT("Rule.Why.Promote"), TEXT("Wish"), XWText::Num(BestWish), TEXT("City"), FText::FromString(City ? City->Name : FString()), TEXT("Items"), XWText::Int(BestItems.Num()));
-		IssueOne(World, Stats, C);
 	}
 
 	/**
