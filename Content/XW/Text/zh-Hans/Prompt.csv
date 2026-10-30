@@ -9,7 +9,7 @@ Prompt.Desk.KingState,现在是第 {Turn} 回合，国库 {Gold} 金币。
 Prompt.Desk.Recent,最近和你有关的变化：
 Prompt.Desk.RecentEvent,- 第 {Turn} 回合，{Kind}：{Subject}{Other}
 Prompt.Desk.RecentOther,（对方 {Other}）
-Prompt.Desk.RecentOffer,- {Civ} 递来交易提议：给你 {Gives}；要你 {Wants}
+Prompt.Desk.RecentOffer,- {Civ} 递来外交提议：给你 {Gives}；要你 {Wants}
 Prompt.Desk.RecentDemand,- {Civ} 向你索要：{Wants}
 Prompt.Desk.RecentCiv,- 与 {Civ}：{State}，你对它的看法 {Mine}
 Prompt.Desk.Question,【第 {Q} 题】{Decision}（{Picks}）。这一题的选项：

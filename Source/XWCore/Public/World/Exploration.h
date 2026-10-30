@@ -172,6 +172,8 @@ struct FWorldExploration
 /** 探索的数（`Params.csv` 的 Exploration 段；第一版落地 L5d，全部占位，开工后按长跑调） */
 struct FExplorationParams
 {
+	/** 圣地项目「凝固理性」一次交几件安抚物（L9c 货物流通收拢 G11，用户定：更快加凝两件；以后挂到星、政体、教义的加成上） */
+	int32 CondensePieces = 2;
 	/** 一章在探索点上待几回合 */
 	int32 ChapterTurns = 2;
 	/** 差事的期限：章数 × 这么多回合 */

@@ -80,7 +80,7 @@
 - [LAND.Landmarks](GODS/神迹.md) 神迹 · 在跑
 - [LAND.Loyalty](SOCIETY/倒戈.md) 倒戈 · 部分
 - [LAND.MapGen](WORLD/地图生成.md) 地图生成 · 在跑
-- [LAND.Market](ECON/集市与私下买卖.md) 集市与私下买卖 · 在跑
+- [LAND.Market](ECON/集市与私下买卖.md) 集市与拍卖会 · 在跑
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑
 - [LAND.Posts](ECON/建筑岗位.md) 建筑岗位 · 在跑
 - [LAND.Production](ECON/生产.md) 生产 · 在跑

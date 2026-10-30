@@ -199,9 +199,11 @@ namespace
 		{
 			return XWExploration::CreateMap(World, City).IsSet();
 		}
-		if (Def.ResultId == XWExploration::GetAppeasementResultId())   // 凝固理性（L9c 信徒过半）：一件安抚物进首都库
+		if (Def.ResultId == XWExploration::GetAppeasementResultId())   // 凝固理性（L9c 信徒过半）：安抚物进首都库，一次 CondensePieces 件（G11）；第一件放不下就等着，后面的放不下就少交
 		{
-			return XWExploration::CondenseAppeasement(World, City).IsSet();
+			if (!XWExploration::CondenseAppeasement(World, City).IsSet()) { return false; }
+			for (int32 I = 1; I < XWParams::Get<FExplorationParams>().CondensePieces; ++I) { XWExploration::CondenseAppeasement(World, City); }
+			return true;
 		}
 		if (Def.ResultId == XWCrafting::EquipmentResultId)
 		{
@@ -352,6 +354,13 @@ void TickProjects(FXWWorld& World)
 				if (!HasSomethingToDraw(World, City->Civilization, *Def, Active.District))
 				{
 					UE_LOG(LogTemp, Log, TEXT("[XW] %s project %s has nothing left to draw; removed (no cost)"), *City->Name, *Def->DisplayName);
+					City->Projects.RemoveAt(Index);
+					continue;
+				}
+
+				// 打造：挂着的时候料被用掉了（安抚物赐给要晋升的人、卖掉了）—— 撤下，不扣钱，城主下回合照现有的料重挑（L9c 货物流通收拢 G7：原来一直挂着等，整座城再也打不了别的）
+				if (Def->ResultId == XWCrafting::EquipmentResultId && !XWCrafting::CanSettle(World, CityHandle, Active))
+				{
 					City->Projects.RemoveAt(Index);
 					continue;
 				}

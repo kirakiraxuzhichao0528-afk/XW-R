@@ -193,7 +193,7 @@ DealTable.Clear,清空
 DealTable.Close,关闭（Esc）
 DealTable.DemandUnlikely,他们多半不会答应索要
 DealTable.Empty,（空）
-DealTable.Fairer,让这一交易更公平
+DealTable.Fairer,让这份提议更公平
 DealTable.GoldHave,金币（有 {Amount}）
 DealTable.GoldPerTurnHave,每回合金币（每回合进账 {Amount}）
 DealTable.GoldPerTurnUnknown,每回合金币（数量不知道）
@@ -211,9 +211,9 @@ DealTable.StepUnit,+1 份
 DealTable.Submit,提交
 DealTable.TableEmpty,桌上还是空的
 DealTable.TheirPool,对方能拿出来的
-DealTable.TitleDeal,和「{Civ}」交易
+DealTable.TitleDeal,和「{Civ}」谈外交
 DealTable.TitleDemand,和「{Civ}」索要
-DealTable.TitleIncomingDeal,「{Civ}」提来的交易
+DealTable.TitleIncomingDeal,「{Civ}」提来的外交
 DealTable.TitleIncomingDemand,「{Civ}」向我们索要
 DealTable.WeGive,我们给
 DealTable.WeWant,我们要
@@ -224,16 +224,16 @@ DealTable.WhyHasBlueprint,对方已经有这张图纸
 DealTable.WhyNoKing,首都没有城主，没有王来谈
 DealTable.WhyNoOffer,没有这份提议（或已过期）
 DealTable.WhyNoRoom,收的一方首都库放不下
-DealTable.WhyNoRoute,两国之间没有商路，交易不了
+DealTable.WhyNoRoute,两国之间没有商路，谈不了外交
 DealTable.WhyNotHostile,关系值到敌视（≤ −30）才能索要
 DealTable.WhyOk,可以
-DealTable.WhyOther,交易不了
+DealTable.WhyOther,谈不了外交
 DealTable.WillAccept,他们会接受
 
 DiploPanel.AcceptPeace,同意议和
 DiploPanel.Close,关闭（Esc）
-DiploPanel.Deal,交易
-DiploPanel.DealOffer,它的交易提议
+DiploPanel.Deal,外交
+DiploPanel.DealOffer,它的外交提议
 DiploPanel.DeclareHolyWar,宣圣战
 DiploPanel.Delegations,代表团：我们{Sent} · 它{Received} · 商路：{Route}
 DiploPanel.Demand,索要
@@ -252,9 +252,9 @@ DiploPanel.LiftGuard,解除戒备
 DiploPanel.NoGod,（没有主神）
 DiploPanel.NoItems,（无）
 DiploPanel.NoRecent,（两国之间还没有记下什么事）
-DiploPanel.NoRoute,两国之间没有商路，交易不了
+DiploPanel.NoRoute,两国之间没有商路，谈不了外交
 DiploPanel.NotSent,没派了
-DiploPanel.OfferDeal,它提了一份交易（第 {Turn} 回合提的）
+DiploPanel.OfferDeal,它提了一份外交提议（第 {Turn} 回合提的）
 DiploPanel.OfferDemand,它向我们索要（第 {Turn} 回合提的）
 DiploPanel.Opinion,关系
 DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
@@ -278,7 +278,7 @@ DiploPanel.UsToThem,我们对它
 DiploPanel.Vacant,空缺
 DiploPanel.ValueGain,按估价：我们收到值 {Received}、给出值 {Given}，赚 {Diff}
 DiploPanel.ValueLoss,按估价：我们收到值 {Received}、给出值 {Given}，亏 {Diff}
-DiploPanel.ViewDeal,看交易
+DiploPanel.ViewDeal,看外交提议
 DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国的人绝望 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，绝望压低心气与民心）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、代表团撤回。
 DiploPanel.WhyAlreadySent,已经派过代表团
 DiploPanel.WhyDemand,我们对它的关系值 {Opinion}，到 {Line}（敌视）才能索要

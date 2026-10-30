@@ -23,5 +23,5 @@ Direction.Food,,,,Yes,0,0,,YieldWeight Food ×1.3 | YieldWeight Production ×1.1
 Direction.Science,,,,Yes,0,0,,YieldWeight Science ×1.3 | DistrictPriority Campus ×1.3 | ResearchUnlock District ×1.15 | ResearchUnlock Building ×1.15,多出科技、多建学院
 Direction.Faith,,,,Yes,0,0,,YieldWeight Faith ×1.3 | YieldWeight Divinity ×1.3 | DistrictPriority HolySite ×1.3 | Threshold MaxPreachers +1,多出信仰和神性、多建圣地、多派人传教
 Direction.Gold,,,,Yes,0,0,,YieldWeight Gold ×1.3 | YieldWeight Production ×1.15 | Threshold BuyTileGoldReserve ×1.5,多出金币、买地时多留钱
-Direction.Military,,,,Yes,0,0,,YieldWeight Production ×1.3 | DistrictPriority Encampment ×1.3 | ResearchUnlock Equipment ×1.3 | ResearchUnlock SequenceRank ×1.3 | Threshold MaxExpeditions +1 | Threshold EquipmentStockCap +5 | Threshold WallBonus ×1.3,多出生产力、多建英灵场、多打装备、多派出征队、受威胁时更想建城墙
+Direction.Military,,,,Yes,0,0,,YieldWeight Production ×1.3 | DistrictPriority Encampment ×1.3 | ResearchUnlock Equipment ×1.3 | ResearchUnlock SequenceRank ×1.3 | Threshold MaxExpeditions +1 | Threshold EquipmentStockSurplus +0.2 | Threshold WallBonus ×1.3,多出生产力、多建英灵场、多打装备、多派出征队、受威胁时更想建城墙
 Direction.Culture,,,,Yes,0,0,,YieldWeight Culture ×1.3 | DistrictPriority Preserve ×1.3 | DistrictPriority GovernmentPlaza ×1.3 | ResearchUnlock Regime ×1.3,多出文化、多建保护区和政府广场、研究偏向体制

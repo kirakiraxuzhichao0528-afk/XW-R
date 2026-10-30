@@ -448,13 +448,13 @@
    "Check": "CityYieldGain",
    "City": "潮城",
    "Yield": "Gold",
-   "Gain": 1.12
+   "Gain": 2.016
   },
   {
    "Check": "RouteGoldGain",
    "From": "潮城",
    "To": "黄城",
-   "Gain": -0.6
+   "Gain": -1.08
   },
   {
    "Check": "CityYieldGain",
@@ -466,7 +466,7 @@
    "Check": "CityYieldGain",
    "City": "风城",
    "Yield": "Gold",
-   "Gain": -1.12
+   "Gain": -2.016
   },
   {
    "Check": "Effect",

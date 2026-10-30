@@ -66,7 +66,7 @@ Threshold,MaxSettlers,2,普通人：每个文明同时最多几个人在外面�
 Threshold,SpecialistMinNetGain,0.5,城里的人：专家产出比他的机会（耕的那格与空着的最好一格取高）多出这么多才上岗；空着的最好一格比专家产出多出这么多就离岗（都按产出权重）
 Threshold,GuardPostValue,6,城里的人：城受威胁（步行 5 步内有交战国的人）时，城墙守卫岗位当作值这么多来派人（建筑岗位，3d-4）
 Threshold,HermitPostValue,3,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）
-Threshold,SmithPostValue,10,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；比一格没修的草原高、比修了麦田的低。L9c-M3 地块粮 +1 后草原值 8，由 8 改 10）
+Threshold,SmithPostValue,16,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；比一格没修的草原高、比修了麦田的低。L9c-M3 地块粮 +1 后草原值 8，由 8 改 10）（L9c 货物流通收拢由 10 提：城的金币 × 1.8 以后地块更值钱，铁匠岗派不出人）
 Threshold,PromoteNeedExtraExplorers,1,普通人：本国有人晋升只差安抚物时，探查落叶之地多派几个（晋升补给，L8c6-5）
 Threshold,MaxExplorers,4,普通人：每个文明同时最多几个人在外面探查落叶之地（L9c 信徒过半由 2 改：图常常比去探的人多）
 Threshold,ExploreMaxDistance,15,普通人：落叶之地离派出城最多几格
@@ -97,6 +97,7 @@ Threshold,ExploreSiteMinChance,0.4,普通人：探索点这一章拿到线索的
 Threshold,ExploreClueWeight,0.25,普通人：探索点这一章每攒一条线索，挑它的分 × (1 + 这么多)（按已知的线索找，L8c6-4）
 Threshold,GoalJobLean,1.5,普通人：个人目标对得上这类工作（求知 → 探索、闯神迹；敬神 → 传教）时挑他的分 × 这么多（L8c6-7）
 Threshold,GoalRisePromoteWish,10,普通人：个人目标「往上爬」的人晋升的意愿 + 这么多（同级里排前，L8c6-7）
+Threshold,PromotePairLook,6,普通人：集市买晋升件缺两件时（L9c 货不够 ③），只在他买得起、对得上配方的最便宜的这么多件里两两配对
 Threshold,ConfidenceLine,40,普通人：对自己晋升的信心到这么多，每年年头交回安抚物时，卡在理性或神性的人也把下一阶的件留在身上（L9c 晋升信心，2026-10-30 用户定甲、线 40；信心 = 喜悦 − max(绝望，恐惧) + 下面几项；模型 Scripts/econ/model_confidence.py）
 Threshold,ConfidenceOffice,20,普通人：晋升信心——有职位（关系网络 Office 组，教派的职位不算）或是王的宠臣 + 这么多（被王看重）
 Threshold,ConfidencePeer,15,普通人：晋升信心——朋友、挚友、战友、结义、师父里有人比他高一阶 + 这么多（身边的人升上去了）
@@ -110,7 +111,11 @@ Threshold,MaxTrialTeams,1,普通人：每个文明同时最多几队在外面探
 Threshold,TrialMaxDistance,15,普通人：要探索的神迹离派出城最多几格
 Threshold,TrialMinSuccessRate,0.5,普通人：这一章拿到线索的估计几率（按派出的队伍算）到这么多才派
 Threshold,TrialMaxLossStreak,3,普通人：连续没过几次就整队回城
-Threshold,EquipmentStockCap,10,城主：首都库里没人穿的装备到这么多件就不打造
+Threshold,EquipmentStockSurplus,0.2,城主：首都库里没人穿的装备到「本国信徒及以上的空槽数 + 信徒及以上人数 × 这个」就不打造（L9c 货物流通收拢 G9 用户定按信徒人数算；多出来的是盈余：拿去刷更好的、卖给换装的人）
+Threshold,EquipmentStockFloor,4,城主：上面那条算出来再少，首都库没人穿的装备也能存到这么多件（还没信徒的时候也打，凡人打仗也穿）
+Threshold,ImproveStrategicBonus,6,城主派人建改良：这一格有看得见的战略资源、这种改良正好开它，分数另加这么多（进的是存量不是产出；L9c 货物流通收拢：领土里的战略资源格大多没开）
+Threshold,ImproveLuxuryBonus,3,城主派人建改良：这一格有看得见的奇珍、这种改良正好开它，分数另加这么多
+Threshold,GearEmptySlotReserve,1,普通人：这一格还没穿装备时，在集市买装备只要金币 ≥ 价钱 × 这个（穿着了想换更好的照项目留钱倍数）
 Threshold,ExpeditionSizeTier1,2,普通人：打一档敌人（一档怪、凡人）要几个本国人；一群敌人按每个的档加总（见「敌群范围」）；外派的人遇敌时附近本国人够数就不撤（f1），出征队按它配人（f4）
 Threshold,ExpeditionSizeTier2,4,同上，二档怪
 Threshold,ExpeditionSizeTier3,4,同上，三档怪、初阶及以上的人；另要至少 1 个初阶以上
@@ -231,7 +236,6 @@ Threshold,ForeignGoldMin,10,敕令「借款 / 援助 / 施压」：金额不到�
 Threshold,PressureGoldShare,0.3,敕令「施压」：向对方要它国库金币的几成
 Threshold,MarriageAllianceDesireLine,40,敕令「联姻」：王对这位王族的情欲到这么多就不拿他去联姻
 Threshold,RansomGoldMargin,2,敕令「赎回俘虏」：国库至少是赎金的这么多倍
-Threshold,TradeSurplusLine,2,敕令「交易」：一种战略资源存到这么多份才拿出去换
 Threshold,RegimeFewCities,4,政体「禅让制」不能新建城：城不到这么多座扣满分
 Threshold,RegimeManyCitiesFactor,0.5,政体「禅让制」：城够多时扣分 × 这个
 # 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变

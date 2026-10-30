@@ -25,10 +25,10 @@ struct FCommandResult;
  * | 谁能买 | 在城里或站在城边一格的人；外国人：交战、禁运不卖；闭着的城只卖城里的人；给晋升留的不挂（规则兜底登记） |
  * | 卖给城 | 本国的城，按估价 × 供需系数 × `Buyback`，城库不够不收；卖进一份系数 × 0.9 |
  * | 拍卖会 | 挂在拍卖会上的（`XWCommerce::IsOnAuction`）不上集市、不能卖给城 |
- * | 私下买卖 | 同一座城里或地图上相邻；卖方开价 = 估价 ×（1 − 他对买方的好感 ÷ `PrivateAffectionDivisor`，最多让一半）；他恨买方到 `PrivateHateLimit` 不卖；两国的王之间走外交 |
- * | 全国集市（L9c 交易第二轮，用户定 3） | 本国的人在哪都能买本国任何一座城集市上的东西（东西当场到他身上）；同盟、对方给我们开放了边界的外国人也一样；别的外国人照旧要站在城里或城边一格 |
+ * | 全国集市（L9c 交易第二轮，用户定 3） | 本国的人在哪都能买本国任何一座城集市上的东西（东西当场到他身上）；同盟、对方给我们开放了边界的外国人也一样；别的外国人买不了（L9c 货物流通收拢 G3，用户定：国与国看同盟与开放边界）；没有国籍的人要站在城里或城边一格 |
  * | 寄卖（用户定 A） | 人把身上带的安抚物、装备、图纸抄本挂到本国一座城的集市，价同上，卖出后他拿 `ConsignSellerShare`，其余进城库；挂着随时能撤，东西离开他身上就作废 |
  * | 奇珍（用户定 4 乙） | 首都集市挂国库每种超过 `LuxuryKeep` 份的份数；人按份买，存在他身上（`XWHoldings::GetOwnLuxury`） |
+ * | 战略资源（L9c 货物流通收拢 G3，用户定） | 首都集市挂国库每种超过 `StrategicKeep` 份的份数；按份买，进买家本国的库存（替本国打造用，不进个人）；没有国籍的人不能买 |
  * 只换道具的位置与主人、金币与奇珍的持有方，理性不进不出。
  * ============================================================================
  */
@@ -39,12 +39,12 @@ struct FMarketParams
 	float Buyback = 0.5f;
 	float ForeignMarkup = 0.3f;
 	float ForeignMarkupPer50 = 0.3f;
-	float PrivateAffectionDivisor = 200.0f;
-	float PrivateHateLimit = 40.0f;
 	/** 寄卖：卖出后卖方拿这么多，其余进那座城的库（L9c 交易第二轮，用户定 A） */
 	float ConsignSellerShare = 0.9f;
 	/** 首都集市上挂的奇珍：每种留这么多份不卖（L9c 交易第二轮，同拍卖会的留几份） */
 	int32 LuxuryKeep = 2;
+	/** 首都集市挂战略资源：国库每种留这么多份不卖（够本国两次打造，一件 6 份；L9c 货物流通收拢 G3） */
+	int32 StrategicKeep = 12;
 };
 
 namespace XWMarket
@@ -76,8 +76,9 @@ namespace XWMarket
 	/** 战略资源一份的价（个人打造照这个付给城库） */
 	XWCORE_API float GetStrategicPrice(const FXWWorld& World, FCityHandle City, FName Resource, FPersonHandle Buyer);
 	/** 买奇珍（指令 `MarketBuy` 带 Id = 奇珍、City、Amount = 份数） */
-	XWCORE_API FCommandResult CheckBuyLuxury(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City, FName Resource, int32 Units);
-	XWCORE_API FCommandResult BuyLuxury(FXWWorld& World, FPersonHandle Buyer, FCityHandle City, FName Resource, int32 Units);
+	/** bCityFunds（指令 `MarketBuy` 的 Slot = 1）：拿他管的那座城的库付（王 = 国库），只有王与城主；战略资源进本国库存，奇珍进国库（L9c 货物流通收拢 G4，打造缺料去集市买） */
+	XWCORE_API FCommandResult CheckBuyLuxury(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City, FName Resource, int32 Units, bool bCityFunds = false);
+	XWCORE_API FCommandResult BuyLuxury(FXWWorld& World, FPersonHandle Buyer, FCityHandle City, FName Resource, int32 Units, bool bCityFunds = false);
 	/** 当场从集市买来用（个人打造：安抚物、奇珍、战略资源），钱进那座城的库、动供需系数；不检查，调用方先算好钱 */
 	XWCORE_API void PayCity(FXWWorld& World, FPersonHandle Buyer, FCityHandle City, float Gold, FName GoodsKey, FName Reason);
 	/** 这座城集市上挂着的（城库里的道具，句柄序） */
@@ -97,18 +98,17 @@ namespace XWMarket
 		bool bOwner = false;
 	};
 	XWCORE_API void InvalidateListedCache();
+	/** 只作废这一城的（在集市买只动挂着那件的城与买家本国的首都：首都库的件、给晋升留件看买家身上带的；L9c 货物流通收拢的性能修） */
+	XWCORE_API void InvalidateListedCacheOf(FCityHandle City);
 	/** 这件在这座城的集市卖给他多少金币（不能卖返回 −1） */
 	XWCORE_API float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPersonHandle Buyer);
 	/** 他身上这件卖给这座城得多少金币 */
 	XWCORE_API float GetBuyback(const FXWWorld& World, FCityHandle City, FItemHandle Item);
-	/** 私下买卖：卖方开价 */
-	XWCORE_API float GetAsk(const FXWWorld& World, FPersonHandle Seller, FPersonHandle Buyer, FItemHandle Item);
 
-	/** 指令「买」`MarketBuy`（Issuer 买、Item）、「卖」`MarketSell`（Issuer 卖、Item）、「私下买卖」`TradeItem`（Issuer 买、Target 卖方、Item、Amount 出价，0 = 照开价）的检查与执行 */
-	XWCORE_API FCommandResult CheckBuy(const FXWWorld& World, FPersonHandle Buyer, FItemHandle Item);
-	XWCORE_API FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item);
+	/** 指令「买」`MarketBuy`（Issuer 买、Item）、「卖」`MarketSell`（Issuer 卖、Item）的检查与执行（私下买卖 L9c 货物流通收拢 G2 删了，寄卖接替） */
+	/** bCityFunds：同 CheckBuyLuxury，买到的进首都的库（国库，全国打造从这里挑料） */
+	XWCORE_API FCommandResult CheckBuy(const FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool bCityFunds = false);
+	XWCORE_API FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool bCityFunds = false);
 	XWCORE_API FCommandResult CheckSell(const FXWWorld& World, FPersonHandle Seller, FItemHandle Item);
 	XWCORE_API FCommandResult Sell(FXWWorld& World, FPersonHandle Seller, FItemHandle Item);
-	XWCORE_API FCommandResult CheckTrade(const FXWWorld& World, FPersonHandle Buyer, FPersonHandle Seller, FItemHandle Item, float Offer);
-	XWCORE_API FCommandResult Trade(FXWWorld& World, FPersonHandle Buyer, FPersonHandle Seller, FItemHandle Item, float Offer);
 }

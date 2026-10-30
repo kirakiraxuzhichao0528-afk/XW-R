@@ -100,4 +100,19 @@ namespace XWTastes
 
 	/** 这个文明里有没有人用得上它（有一个人 `FillsNeed` 就算；交易估价用，补完 C3e） */
 	XWCORE_API bool IsNeededInCiv(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item);
+	/**
+	 * 在这个作用域里 IsNeededInCiv 每（国, 件）只算一次（性能，L9c 货物流通收拢：集市估价每次都要扫全世界的人查需求，交易、装备、打造每回合估价几千次）。
+	 * 任何一条令执行完（XWCommand::Issue）就作废，所以结果和不缓存一样；只在只靠下令改世界的地方开
+	 */
+	struct XWCORE_API FNeedCacheScope
+	{
+		FNeedCacheScope();
+		~FNeedCacheScope();
+		FNeedCacheScope(const FNeedCacheScope&) = delete;
+		FNeedCacheScope& operator=(const FNeedCacheScope&) = delete;
+	private:
+		TMap<TPair<FCivilizationHandle, FItemHandle>, bool> Cache;
+		bool bOwner = false;
+	};
+	XWCORE_API void InvalidateNeedCache();
 }

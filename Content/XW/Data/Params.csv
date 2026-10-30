@@ -190,7 +190,7 @@ Trade,InternationalMultiplier,2,国际路线（去别人的城）的倍率 —�
 Trade,MaxTravelTurns,40,走了这么多回合还没到就放弃 —— 与派工人同一个坑
 Trade,PenetrationPerTurn,1.5,信仰渗透每回合削多少对方城市的忠诚度
 Trade,PenetrationTendency,0,AI 有多大倾向去做渗透（0~1）
-Trade,MerchantShare,0.2,商路给起点城的金币，这么多分给跑这条路的人（L9c 交易第二轮，用户定 5 丙；模型算 400 回合约 1.1 万）
+Trade,MerchantShare,0.4,商路给起点城的金币，这么多分给跑这条路的人（L9c 交易第二轮，用户定 5 丙；模型算 400 回合约 1.1 万）（G10：0.2 → 0.4）
 UnitAction,ClearBaseYield,20,砍伐 / 清除地貌的一次性产出基数
 UnitAction,RainforestFoodShare,0.5,雨林同时给食物与生产力（文明6 真行为），森林只给生产力
 UnitAction,MarshFoodScale,1,排干沼泽只给食物
@@ -205,6 +205,9 @@ SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任�
 SkillResearch,CopyGoldPerGrade,30,学院项目「抄录图纸」：金币 = 这个 ×（品级序号 + 1），D 30 · C 60 · B 90；A 级起不能抄（第一版落地 L9c T1，2026-10-30 用户定）
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备四维按安抚物品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话；打造时两件取平均（装备重核 6g-1）
 Crafting,AdeptSmithBonus,1,熟手铁匠：打造所在的工匠区岗位上有熟手铁匠时，打出来的装备主属性 +几点（装备重核 6g-1，用户定固定数值；几位熟手不叠加）
+Crafting,CommonAppeasements,1,凡品（普通、优秀档的安抚物打）要几件安抚物（L9c 货物流通收拢 G8 用户定：凡品减料；给 2 件也认）
+Crafting,CommonStrategicUnits,3,凡品要几份战略资源（原装备表 6）
+Crafting,CommonLuxuryUnits,1,凡品要几份奇珍（原装备表 2）
 Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
 Appearance,LeftHandEmptyChance,0.7,左手（盾 / 副手物件）空着的概率；右手必有（用户 2026-09-19 定）
 Monster,InitialNests,4,开局放几个巢穴（照文明6 蛮族哨站；数值 civilopedia 没写，占位）
@@ -281,6 +284,7 @@ Obedience,GiftLikeCovers,10,要一件东西：他喜欢的补几点；无所谓�
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
 Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
+Exploration,CondensePieces,2,圣地项目「凝固理性」一次交几件安抚物（L9c 货物流通收拢 G11 用户定更快加凝两件：3 回合、信仰 80、两件；以后挂到星、政体、教义的加成上）
 Exploration,ChapterTurns,2,探索：一章在探索点上待几回合（第一版落地 L5d，数是占位）
 Exploration,DeadlinePerChapter,6,探索：差事的期限 = 剩下的章数 × 这么多回合（一章最少 2 回合，判定常要两三次）
 Exploration,MaxTeam,4,探索：一队最多几人
@@ -373,7 +377,7 @@ Diplomacy,DealNeedScale,1.5,交易估价（补完 C3e）：安抚物、装备本
 Diplomacy,DealBlueprintValues,45 | 68 | 100 | 150 | 225,交易估价：术式图纸按品级 D | C | B | A | S（相邻 1.5 倍）；收方已有的值 0（L9c T1 由 20 | 30 | 45 | 68 | 100 抬：图纸抄本也按它估、集市与拍卖照它定价，抄一张 D 30 · C 60 · B 90 金币，原数比抄的价还低、抄了只亏）
 Diplomacy,DealCityBase,300,交易估价：城的底价
 Diplomacy,DealCityPerPop,50,交易估价：城每个人口再值多少
-Diplomacy,DealOpenBordersGain,10,交易估价：别人对我开放边界值多少
+Diplomacy,DealOpenBordersGain,20,交易估价：别人对我开放边界值多少（L9c 货物流通收拢 G1 由 10 改：外交只剩互开边界这一种常用的谈法，开了还能买对方集市；20 > 代价 15，关系友好的两国才会互开）
 Diplomacy,DealOpenBordersCost,15,交易估价：我对别人开放边界的成本（对方的人正在我的城传教时翻倍）
 Diplomacy,DealNoPreachGain,10,交易估价：对方承诺不对我传教值多少（再加我对它的信仰摩擦）
 Diplomacy,DealNoPreachCost,10,交易估价：我承诺不对对方传教的成本
@@ -762,8 +766,9 @@ Revenue,GraftLeverage,0.3,王握他把柄：贪心 ×(1 − 它)
 Revenue,GraftDependents,0.1,每养一个人（配偶、未成年子女、情人）：贪心 ×(1 + 它)
 Revenue,SalaryOfficial,0.5,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察（L9c 交易第二轮由 0.25 翻倍，用户定 5 甲；模型 model.py --money）
 Revenue,SalaryRetainer,0.4,俸禄：三级职位（L9c 交易第二轮由 0.2 翻倍）
-Revenue,CitizenWage,0.105,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）
-Revenue,SpecialistWage,0.3,专家工钱（用户定 5 丁）：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成）（L9c 金币三头用户定丙：个人 × 1.5）
+Revenue,CitizenWage,0.37,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）（L9c 货物流通收拢 G10 用户定全面提收入：0.105 × 3.5）
+Revenue,SpecialistWage,1.05,专家工钱（用户定 5 丁）：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成）（L9c 金币三头用户定丙：个人 × 1.5）（G10：0.3 × 3.5）
+Revenue,ErrandWage,1.05,差事工钱（L9c 货物流通收拢 G10 用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage；同专家工钱）
 Revenue,GoldYieldScale,2.016,城的金币产出 × 这个（用户定 5：保住国库）；模型算俸禄翻倍与商路分成让国库少收约 1.5 万，× 1.12 补回约 1.46 万（L9c 金币三头用户定丙：1.12 × 1.8）
 Revenue,ArrearsResentment,1,欠饷：每回合对城主（首都是王）怨恨 +
 Revenue,ArrearsResentmentTurns,4,欠饷：连着欠满这么多回合以后不再加怨恨
@@ -959,10 +964,9 @@ Market,Markup,0.2,集市（三级交易，第一版落地 L8c6b，数是占位�
 Market,Buyback,0.5,卖给城：估价 × 这个
 Market,ForeignMarkup,0.3,外国人在集市买：再加这么多（关系值 0 时）
 Market,ForeignMarkupPer50,0.3,外国人：关系值每低 50 再加这么多（不低于 ForeignMarkup）
-Market,PrivateAffectionDivisor,200,私下买卖：卖方开价 = 估价 ×（1 − 他对买方的好感 ÷ 这个，最多让一半）
-Market,PrivateHateLimit,40,私下买卖：卖方对买方仇恨到这么多就不卖
 Market,ConsignSellerShare,0.9,寄卖（L9c 交易第二轮，用户定 A）：卖出后卖方拿这么多，其余进那座城的库
 Market,LuxuryKeep,2,首都集市挂奇珍：国库每种留这么多份不卖，多出来的按份卖给人（用户定 4 乙）
+Market,StrategicKeep,12,首都集市挂战略资源：国库每种留这么多份不卖（够本国两次打造，一件 6 份；L9c 货物流通收拢 G3，用户定战略资源上集市）
 Commerce,BuyFactor,1.1,供需涨落（第一版落地 L9c T2，2026-10-30 用户定）：每座城每类货一个系数，基准 1；在这座城的集市买走一份 × 这个
 Commerce,SellFactor,0.9,供需涨落：卖进这座城一份 × 这个
 Commerce,YearlyReturn,0.5,供需涨落：每年年头往 1 回落这么多（0.5 = 一半）

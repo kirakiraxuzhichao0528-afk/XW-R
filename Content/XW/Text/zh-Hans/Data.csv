@@ -1241,7 +1241,7 @@ Edicts.SurpriseWar.Name,突袭宣战
 Edicts.HolyWar.Name,圣战
 Edicts.MakePeace.Name,议和
 Edicts.Envoy.Name,遣使
-Edicts.Trade.Name,交易
+Edicts.Trade.Name,外交
 Edicts.Guard.Name,戒备
 Edicts.LiftGuard.Name,解除戒备
 Edicts.Preach.Name,传教
@@ -1668,7 +1668,7 @@ Edicts.SurpriseWar.Desc,不打招呼就开战，名声受损。
 Edicts.HolyWar.Desc,以神的名义开战，信徒更肯出力。
 Edicts.MakePeace.Desc,向交战国提出议和。
 Edicts.Envoy.Desc,派使节去这一国，拉近关系。
-Edicts.Trade.Desc,和这一国谈一笔交易。
+Edicts.Trade.Desc,和这一国谈外交：金币、每回合金币、城、不传教、开放边界（货走集市）。
 Edicts.Guard.Desc,对这一国起戒备，边境加防。
 Edicts.LiftGuard.Desc,解除对这一国的戒备。
 Edicts.Preach.Desc,派人去一座城传教。

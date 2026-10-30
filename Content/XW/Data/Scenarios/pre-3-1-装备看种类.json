@@ -1,5 +1,5 @@
 {
- "Name": "pre-3-1 装备打造看标签（第 4 步 4c）：匕首标签敏捷 · 力量，要一件首项属性敏捷（风絮）、一件首项属性力量（土心）；两件风絮报「种类不对」，风絮 + 土心不论顺序都过了这一关（下一关是奇珍）；件数不对照旧；打造在工匠区（第 4 步 4d-1），甲先上铁匠岗位（4d-2：打造要有铁匠在岗），进古典建精工坊后打造主属性 +1（装备重核 6g-1，原「保底品级 2」）",
+ "Name": "pre-3-1 装备打造看标签（第 4 步 4c）：匕首标签敏捷 · 力量，要一件首项属性敏捷（风絮）、一件首项属性力量（土心）；两件风絮报「种类不对」，风絮 + 土心不论顺序都过了这一关（下一关是奇珍）；只给一件风絮也过了这一关（L9c 货物流通收拢 G8：凡品只要一件安抚物）；打造在工匠区（第 4 步 4d-1），甲先上铁匠岗位（4d-2：打造要有铁匠在岗），进古典建精工坊后打造主属性 +1（装备重核 6g-1，原「保底品级 2」）",
  "Systems": ["AGENT.Equipment"],
  "Civs": 2,
  "CivSetup": [
@@ -63,7 +63,7 @@
   { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Common", "Id": "风2" },
   { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风", "风2" ], "Expect": "WrongAppeasementKind" },
   { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风", "土" ], "Expect": "BadLuxury" },
-  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风" ], "Expect": "WrongAppeasementCount" },
+  { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风" ], "Expect": "BadLuxury" },
   { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "土", "风" ], "Expect": "BadLuxury" },
   { "Do": "Era", "Era": "Classical" },
   { "Do": "Building", "City": "甲城", "Building": "Forgeworks" },

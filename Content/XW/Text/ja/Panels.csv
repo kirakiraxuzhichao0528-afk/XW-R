@@ -190,7 +190,7 @@ DealTable.Clear,空にする
 DealTable.Close,閉じる（Esc）
 DealTable.DemandUnlikely,要求はおそらく受け入れられない
 DealTable.Empty,（空）
-DealTable.Fairer,この取引をもっと公平に
+DealTable.Fairer,この提案をもっと公平に
 DealTable.GoldHave,金貨（{Amount} 所持）
 DealTable.GoldPerTurnHave,毎ターン金貨（毎ターン収入 {Amount}）
 DealTable.GoldPerTurnUnknown,毎ターン金貨（量は不明）
@@ -208,9 +208,9 @@ DealTable.StepUnit,+1 個
 DealTable.Submit,提出する
 DealTable.TableEmpty,卓上はまだ空
 DealTable.TheirPool,相手が出せるもの
-DealTable.TitleDeal,「{Civ}」と取引
+DealTable.TitleDeal,「{Civ}」と外交
 DealTable.TitleDemand,「{Civ}」に要求
-DealTable.TitleIncomingDeal,「{Civ}」からの取引
+DealTable.TitleIncomingDeal,「{Civ}」からの外交
 DealTable.TitleIncomingDemand,「{Civ}」からの要求
 DealTable.WeGive,こちらが渡す
 DealTable.WeWant,こちらが求める
@@ -221,15 +221,15 @@ DealTable.WhyHasBlueprint,相手はすでにこの図面を持っている
 DealTable.WhyNoKing,首都に城主がおらず、交渉する王がいない
 DealTable.WhyNoOffer,この提案はない（または期限切れ）
 DealTable.WhyNoRoom,受け取る側の首都の蔵に入りきらない
-DealTable.WhyNoRoute,両国の間に交易路がなく、取引できない
+DealTable.WhyNoRoute,両国の間に交易路がなく、外交ができない
 DealTable.WhyNotHostile,関係値が敵視（≤ −30）でないと要求できない
 DealTable.WhyOk,可能
-DealTable.WhyOther,取引できない
+DealTable.WhyOther,外交ができない
 DealTable.WillAccept,受け入れるだろう
 DiploPanel.AcceptPeace,和平を受け入れる
 DiploPanel.Close,閉じる（Esc）
-DiploPanel.Deal,取引
-DiploPanel.DealOffer,相手からの取引の提案
+DiploPanel.Deal,外交
+DiploPanel.DealOffer,相手からの外交の提案
 DiploPanel.DeclareHolyWar,聖戦を宣言
 DiploPanel.Delegations,使節団：こちら{Sent} · 相手{Received} · 交易路：{Route}
 DiploPanel.Demand,要求
@@ -248,9 +248,9 @@ DiploPanel.LiftGuard,警戒を解く
 DiploPanel.NoGod,（主神なし）
 DiploPanel.NoItems,（なし）
 DiploPanel.NoRecent,（両国の間にまだ記録された出来事はない）
-DiploPanel.NoRoute,両国の間に交易路がなく、取引できない
+DiploPanel.NoRoute,両国の間に交易路がなく、外交ができない
 DiploPanel.NotSent,派遣していない
-DiploPanel.OfferDeal,相手から取引の提案（第 {Turn} ターン）
+DiploPanel.OfferDeal,相手から外交の提案（第 {Turn} ターン）
 DiploPanel.OfferDemand,相手からこちらへの要求（第 {Turn} ターン）
 DiploPanel.Opinion,関係
 DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
@@ -274,7 +274,7 @@ DiploPanel.UsToThem,こちらから相手へ
 DiploPanel.Vacant,空位
 DiploPanel.ValueGain,評価額では：受け取る価値 {Received}、渡す価値 {Given}、{Diff} の得
 DiploPanel.ValueLoss,評価額では：受け取る価値 {Received}、渡す価値 {Given}、{Diff} の損
-DiploPanel.ViewDeal,取引を見る
+DiploPanel.ViewDeal,外交を見る
 DiploPanel.WarConfirm,「{Civ}」に{Kind}する？\n自国の人々の絶望 +{Weariness}（以後この戦争が 1 ターン続くごとに +{PerTurn}。絶望は士気と民心を下げる）。「{Civ}」からこちらへの関係値 {OnUs}、他の文明からこちらへ {OnOthers}。両国間の取引の取り決めはすべて破棄され、使節団は引き上げる。
 DiploPanel.WhyAlreadySent,すでに使節団を送っている
 DiploPanel.WhyDemand,こちらから相手への関係値は {Opinion}。{Line}（敵視）に達しないと要求できない

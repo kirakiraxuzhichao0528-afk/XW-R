@@ -187,7 +187,7 @@ Enum.ECommandSource.Player,プレイヤー
 Enum.ECommandSource.Rule,ルール
 Enum.ECommandSource.Scenario,シナリオ
 Enum.ECommandVerb.AcceptPeace,和平を受け入れる
-Enum.ECommandVerb.AnswerDeal,取引に返答
+Enum.ECommandVerb.AnswerDeal,外交に返答
 Enum.ECommandVerb.Attack,攻撃
 Enum.ECommandVerb.BuyTile,マスを買う
 Enum.ECommandVerb.ChooseMethod,方略か聖訓を選ぶ
@@ -221,7 +221,7 @@ Enum.ECommandVerb.Pass,パス
 Enum.ECommandVerb.Preach,布教
 Enum.ECommandVerb.PrioritizeBlueprint,図面を先にする
 Enum.ECommandVerb.Promote,昇格
-Enum.ECommandVerb.ProposeDeal,取引を提案
+Enum.ECommandVerb.ProposeDeal,外交を提案
 Enum.ECommandVerb.ProposePeace,和平を提案
 Enum.ECommandVerb.Purchase,購入
 Enum.ECommandVerb.Purge,皆殺し
@@ -810,9 +810,9 @@ Enum.EWorldEventKind.Built,完成
 Enum.EWorldEventKind.Chronicle,出来事
 Enum.EWorldEventKind.CityAttacked,都市の守りが攻撃された
 Enum.EWorldEventKind.CityFounded,都市の建設
-Enum.EWorldEventKind.DealAccepted,取引成立
+Enum.EWorldEventKind.DealAccepted,外交成立
 Enum.EWorldEventKind.DealBroken,約束違反
-Enum.EWorldEventKind.DealOffered,取引の提案
+Enum.EWorldEventKind.DealOffered,外交の提案
 Enum.EWorldEventKind.DelegationArrived,使節団の到着
 Enum.EWorldEventKind.Deported,国外へ送られた
 Enum.EWorldEventKind.Downed,倒れた
@@ -1024,7 +1024,6 @@ Enum.EOpinionSource.Massacred,虐殺
 Enum.ECommandVerb.CaptureFallen,捕縛
 Enum.ECommandVerb.MarketBuy,市場で買う
 Enum.ECommandVerb.MarketSell,都市に売る
-Enum.ECommandVerb.TradeItem,内々の売買
 Enum.ECommandVerb.AuctionSubmit,出品する
 Enum.ECommandVerb.AuctionBid,競売に入札する
 Enum.ECommandVerb.MarketConsign,委託販売
@@ -1032,7 +1031,6 @@ Enum.ECommandVerb.Speak,話す
 Enum.ECommandVerb.DialogueReply,答える
 Enum.EWorldEventKind.ItemBought,市場で買い物
 Enum.EWorldEventKind.ItemSold,都市への売却
-Enum.EWorldEventKind.ItemTraded,内々の売買
 Enum.EWorldEventKind.ItemAuctioned,競売の落札
 Enum.ECaptureResult.Ok,可能
 Enum.ECaptureResult.NoPerson,その人物はいない

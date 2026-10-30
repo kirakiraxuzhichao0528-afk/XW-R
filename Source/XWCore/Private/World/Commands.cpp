@@ -133,7 +133,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::CaptureFallen:       return XWText::Ptr(TEXT("Enum.ECommandVerb.CaptureFallen"));
 	case ECommandVerb::MarketBuy:           return XWText::Ptr(TEXT("Enum.ECommandVerb.MarketBuy"));
 	case ECommandVerb::MarketSell:          return XWText::Ptr(TEXT("Enum.ECommandVerb.MarketSell"));
-	case ECommandVerb::TradeItem:           return XWText::Ptr(TEXT("Enum.ECommandVerb.TradeItem"));
 	case ECommandVerb::AuctionSubmit:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AuctionSubmit"));
 	case ECommandVerb::AuctionBid:          return XWText::Ptr(TEXT("Enum.ECommandVerb.AuctionBid"));
 	case ECommandVerb::MarketConsign:       return XWText::Ptr(TEXT("Enum.ECommandVerb.MarketConsign"));
@@ -237,7 +236,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::CaptureFallen: return TEXT("CaptureFallen");
 	case ECommandVerb::MarketBuy: return TEXT("MarketBuy");
 	case ECommandVerb::MarketSell: return TEXT("MarketSell");
-	case ECommandVerb::TradeItem: return TEXT("TradeItem");
 	case ECommandVerb::AuctionSubmit: return TEXT("AuctionSubmit");
 	case ECommandVerb::AuctionBid: return TEXT("AuctionBid");
 	case ECommandVerb::MarketConsign: return TEXT("MarketConsign");
@@ -330,7 +328,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
-		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell || Verb == ECommandVerb::TradeItem
+		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell
 		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
@@ -883,10 +881,9 @@ namespace
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::CanExecuteFallen(World, A, C.Target));
 		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::CanCapture(World, A, C.Target));
-		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::CheckBuy(World, A, C.Item) : XWMarket::CheckBuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount));   // 三级交易（L8c6b）；奇珍按份（L9c 交易第二轮）
+		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::CheckBuy(World, A, C.Item, C.Slot == 1) : XWMarket::CheckBuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount), C.Slot == 1);   // 三级交易（L8c6b）；奇珍按份（L9c 交易第二轮）
 		case ECommandVerb::MarketConsign: return XWMarket::CheckConsign(World, A, C.Item, C.City, C.bFlag);
 		case ECommandVerb::MarketSell: return XWMarket::CheckSell(World, A, C.Item);
-		case ECommandVerb::TradeItem:  return XWMarket::CheckTrade(World, A, C.Target, C.Item, C.Amount);
 		case ECommandVerb::AuctionSubmit: return XWCommerce::CheckSubmit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));   // 拍卖会（L9c T5）
 		case ECommandVerb::AuctionBid:    return XWCommerce::CheckBid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
 		case ECommandVerb::Speak:      return XWDialogue::CheckSpeak(World, C);   // 对话（L8b-5）
@@ -1146,10 +1143,9 @@ namespace
 		}
 		case ECommandVerb::ExecuteFallen: return FromFallen(XWCombat::ExecuteFallen(World, A, C.Target));
 		case ECommandVerb::CaptureFallen: return FromCapture(XWCaptives::Capture(World, A, C.Target));
-		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::Buy(World, A, C.Item) : XWMarket::BuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount));
+		case ECommandVerb::MarketBuy:  return C.Id.IsNone() ? XWMarket::Buy(World, A, C.Item, C.Slot == 1) : XWMarket::BuyLuxury(World, A, C.City, C.Id, FMath::RoundToInt(C.Amount), C.Slot == 1);
 		case ECommandVerb::MarketConsign: return XWMarket::Consign(World, A, C.Item, C.City, C.bFlag);
 		case ECommandVerb::MarketSell: return XWMarket::Sell(World, A, C.Item);
-		case ECommandVerb::TradeItem:  return XWMarket::Trade(World, A, C.Target, C.Item, C.Amount);
 		case ECommandVerb::AuctionSubmit: return XWCommerce::Submit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));
 		case ECommandVerb::AuctionBid:    return XWCommerce::Bid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
 		case ECommandVerb::Speak:      return XWDialogue::Speak(World, C);
@@ -1488,7 +1484,26 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 
 FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 {
-	struct FListedStale { ~FListedStale() { XWMarket::InvalidateListedCache(); } } ListedStale;   // 令执行完集市清单可能变了（L9c 地图 M4 的缓存）
+	// 令执行完集市清单可能变了（L9c 地图 M4 的缓存）：在集市买只作废挂着那件的城与买家本国的首都，出价什么都不动，别的令全部作废（性能：b50l 每买一件就全国重算）
+	struct FListedStale
+	{
+		bool bAll = true;
+		FCityHandle Cities[2];
+		~FListedStale()
+		{
+			if (bAll || Cities[0].IsSet() || Cities[1].IsSet()) { XWTastes::InvalidateNeedCache(); XWModifiers::InvalidateGetCache(); }   // 谁需要什么、加成跟着买卖、穿戴变（出价不变）
+			if (bAll) { XWMarket::InvalidateListedCache(); return; }
+			for (FCityHandle C : Cities) { if (C.IsSet()) { XWMarket::InvalidateListedCacheOf(C); } }
+		}
+	} ListedStale;
+	if (Command.Verb == ECommandVerb::AuctionBid) { ListedStale.bAll = false; }
+	else if (Command.Verb == ECommandVerb::MarketBuy)
+	{
+		ListedStale.bAll = false;
+		ListedStale.Cities[0] = Command.Item.IsSet() ? XWMarket::GetListingCity(World, Command.Item) : Command.City;
+		const FPerson* Buyer = World.GetEntities().FindPerson(Command.Issuer);
+		ListedStale.Cities[1] = Buyer && Buyer->Civilization.IsSet() ? World.GetCities().GetCapitalOf(Buyer->Civilization) : FCityHandle();
+	}
 	FCommandResult Result = Check(World, Command);
 	if (Result.bOk && XWObedience::IsJudged(World, Command))   // 听令（重做落地 1e-3）：王给本国的人下大事，他听不听（L8c5 起别国的王派人也判）
 	{

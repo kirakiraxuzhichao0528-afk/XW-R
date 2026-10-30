@@ -7,6 +7,7 @@
 #include "World/Disasters.h"
 #include "World/Assassination.h"
 #include "World/Market.h"
+#include "World/Modifiers.h"
 #include "World/Commerce.h"
 #include "World/Aptitude.h"
 #include "World/Interests.h"
@@ -960,16 +961,23 @@ namespace
 	float EquipValue(const FXWWorld& World, FItemHandle Item);
 	float EquipValueFor(const FXWWorld& World, FPersonHandle H, FItemHandle Item);
 
-	/** 他在集市上买得起的、这一格最好的那件（三级交易，L8c6b）：金币 ≥ 价钱 ×「项目留钱倍数」；没有返回空 */
-	FItemHandle BestBuyable(const FXWWorld& World, FPersonHandle H, EEquipSlot Slot, float* OutPrice = nullptr)
+	/**
+	 * 他在集市上买得起的、这一格最好的那件（三级交易，L8c6b）：金币 ≥ 价钱 ×「项目留钱倍数」；没有返回空。
+	 * 性能（L9c 货物流通收拢，用户叫停 b50l 后改）：适性倍数按装备种类每人只算一次（同一种装备倍数一样），先按「加值 × 倍数」从高往低排，
+	 * 价钱与买得成买不成只从最好的往下查到第一件成的——挑出来的和原来逐件比一样（同值取先挂的）
+	 */
+	FItemHandle BestBuyable(const FXWWorld& World, FPersonHandle H, EEquipSlot Slot, float* OutPrice = nullptr, float TimesOverride = -1.0f)
 	{
+		XW_DIAG_SCOPE("BestBuyable");   // 性能取样（L9c 货物流通收拢）
+		const XWModifiers::FGetCacheScope ModifierCache;   // 只挑不改世界（性能）
 		const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold);
 		if (Gold <= 0.0f) { return FItemHandle(); }   // 没钱的不看集市
 		TArray<FCityHandle> Markets;   // 全国集市（L9c 交易第二轮）：本国、同盟、开放边界的都看
 		XWMarket::GetMarketsFor(World, H, Markets);
-		const float Times = XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple"));
-		FItemHandle Best;
-		float BestValue = 0.0f;
+		const float Times = TimesOverride >= 0.0f ? TimesOverride : XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple"));
+		struct FCand { FItemHandle Item; FCityHandle City; float Value; };
+		TArray<FCand> Cands;
+		TMap<FName, float> MultByDef;
 		for (FCityHandle City : Markets)
 		{
 			TArray<FItemHandle> Listed;
@@ -978,15 +986,22 @@ namespace
 			{
 				const FItemInstance* It = World.Items.Find(Item);
 				const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
-				if (!Def || Def->Slot != Slot || EquipValueFor(World, H, Item) <= BestValue) { continue; }
-				const float Price = XWMarket::GetPrice(World, City, Item, H);
-				if (Price < 0.0f || Gold < Price * Times || !XWMarket::CheckBuy(World, H, Item).bOk) { continue; }
-				Best = Item;
-				BestValue = EquipValueFor(World, H, Item);
-				if (OutPrice) { *OutPrice = Price; }
+				if (!Def || Def->Slot != Slot) { continue; }
+				float* M = MultByDef.Find(It->DefId);
+				if (!M) { M = &MultByDef.Add(It->DefId, XWAptitude::GetGearMultiplier(World, H, *It)); }
+				const float Value = EquipValue(World, Item) * *M;
+				if (Value > 0.0f) { Cands.Add({ Item, City, Value }); }
 			}
 		}
-		return Best;
+		Cands.StableSort([](const FCand& A, const FCand& B) { return A.Value > B.Value; });
+		for (const FCand& C : Cands)
+		{
+			const float Price = XWMarket::GetPrice(World, C.City, C.Item, H);
+			if (Price < 0.0f || Gold < Price * Times || !XWMarket::CheckBuy(World, H, C.Item).bOk) { continue; }
+			if (OutPrice) { *OutPrice = Price; }
+			return C.Item;
+		}
+		return FItemHandle();
 	}
 
 	/** 自己出钱打造的人（个人持有，第一版落地 L8c6-6，题 5 甲）：这座城里自己的金币够、这一格没穿或穿的比这件差的人里最有钱的；个人目标「敛财」的不出 */
@@ -1013,14 +1028,108 @@ namespace
 	}
 
 	/**
+	 * 打造缺料去集市买（L9c 货不够 ②，用户定都做；货一律走集市）：这座城最想打的那件卡在安抚物或战略资源上，就这一回合先买缺的，下一回合再打。
+	 * 谁付：个人出钱的那个人用自己的钱；国库出钱的由城主用他管的那座城的库（`MarketBuy` Slot = 1，买到的进国库）。
+	 * 安抚物：缺的那一件按主属性找普通档、最便宜的一件；战略资源：别国集市上最便宜的一种，买够差的份数（本国首都的就是本国库存，不算）。价 × 留钱倍数要付得起
+	 */
+	bool BuyForCraft(const FXWWorld& World, const FCityObservation& Obs, FCivilizationHandle CivHandle, const FCivilization& Civ, const FEquipmentDef& Def, FPersonHandle Patron, bool bStrategic,
+		const TArray<FItemHandle>& Have, const TSet<FItemHandle>& Reserved, TArray<FXWCommand>& Out)
+	{
+		const FPersonHandle Buyer = Patron.IsSet() ? Patron : Obs.Issuer;
+		if (!Buyer.IsSet()) { return false; }
+		const bool bCityFunds = !Patron.IsSet();
+		FHolder Payer = FHolder::OfPerson(Buyer);
+		if (bCityFunds)
+		{
+			const FCityHandle Home = XWCommerce::GetGovernedCity(World, Buyer);
+			if (!Home.IsSet()) { return false; }
+			Payer = FHolder::OfCity(Home);
+		}
+		const float Funds = XWHoldings::Get(World, Payer, EYieldType::Gold);
+		const float Times = FMath::Max(1.0f, XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple")));
+		TArray<FCityHandle> Markets;
+		XWMarket::GetMarketsFor(World, Buyer, Markets);
+		FXWCommand C;
+		C.Verb = ECommandVerb::MarketBuy;
+		C.Issuer = Buyer;
+		C.Slot = bCityFunds ? 1 : 0;
+		if (bStrategic)
+		{
+			float Owned = 0.0f;
+			for (const FResourceDefinition& Res : XWResources::GetAll()) { if (Res.Class == EResourceClass::Strategic) { Owned += Civ.GetStockpile(Res.Name); } }
+			const int32 Missing = FMath::CeilToInt(XWCrafting::GetRecipe(World, Def, EGearTier::Common).StrategicUnits - Owned);   // 照凡品的料单补（多数打的是凡品）
+			if (Missing <= 0) { return false; }
+			float BestPrice = MAX_flt;
+			for (FCityHandle Market : Markets)
+			{
+				const FCity* M = World.GetCities().Find(Market);
+				if (!M || M->Civilization == CivHandle) { continue; }
+				for (const FResourceDefinition& Res : XWResources::GetAll())
+				{
+					if (Res.Class != EResourceClass::Strategic || XWMarket::GetLuxuryOnSale(World, Market, Res.Name) < Missing) { continue; }
+					const float Price = XWMarket::GetStrategicPrice(World, Market, Res.Name, Buyer);
+					if (Price < 0.0f || Price >= BestPrice || Price * Missing * Times > Funds || !XWMarket::CheckBuyLuxury(World, Buyer, Market, Res.Name, Missing, bCityFunds).bOk) { continue; }
+					BestPrice = Price;
+					C.City = Market;
+					C.Id = Res.Name;
+					C.Amount = (float)Missing;
+				}
+			}
+			if (C.Id.IsNone()) { return false; }
+			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.CraftBuyStrategic"), TEXT("Item"), FText::FromString(Def.Name), TEXT("Units"), XWText::Int(Missing), TEXT("Gold"), XWText::Int(FMath::RoundToInt(BestPrice * Missing))));
+			return true;
+		}
+		// 安抚物：缺的第一件（照打造挑料的顺序，普通档）
+		EAttribute Want = EAttribute::Num;
+		TArray<FItemHandle> Used;
+		for (int32 Piece = 0; Piece < XWCrafting::GetRecipe(World, Def, EGearTier::Common).Appeasements; ++Piece)
+		{
+			const EAttribute A = XWEquipment::GetPieceAttribute(Def, Piece);
+			bool bFound = false;
+			for (FItemHandle H : Have)
+			{
+				if (Reserved.Contains(H) || Used.Contains(H)) { continue; }
+				const FItemInstance* It = World.Items.Find(H);
+				if (It && XWEquipment::GetLeadAttribute(It->DefId) == A && (int32)It->Tier == (int32)EAppeasementTier::Common) { Used.Add(H); bFound = true; break; }
+			}
+			if (!bFound) { Want = A; break; }
+		}
+		if (Want == EAttribute::Num) { return false; }
+		float BestPrice = MAX_flt;
+		for (FCityHandle Market : Markets)
+		{
+			TArray<FItemHandle> Listed;
+			XWMarket::GetListed(World, Market, Listed);
+			for (FItemHandle H : Listed)
+			{
+				const FItemInstance* It = World.Items.Find(H);
+				const FItemDef* ItemDef = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (!ItemDef || ItemDef->Category != XWItems::GetAppeasementCategory() || (int32)It->Tier != (int32)EAppeasementTier::Common || XWEquipment::GetLeadAttribute(It->DefId) != Want) { continue; }
+				if (Have.Contains(H)) { continue; }   // 本来就在国库里的
+				const float Price = XWMarket::GetPrice(World, Market, H, Buyer);
+				if (Price < 0.0f || Price >= BestPrice || Price * Times > Funds || !XWMarket::CheckBuy(World, Buyer, H, bCityFunds).bOk) { continue; }
+				BestPrice = Price;
+				C.Item = H;
+			}
+		}
+		if (!C.Item.IsSet()) { return false; }
+		Order(Out, C, XWText::Fmt(TEXT("Rule.Why.CraftBuyAppeasement"), TEXT("Item"), FText::FromString(Def.Name), TEXT("Piece"), FText::FromString(XWItems::Describe(World, C.Item)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(BestPrice))));
+		return true;
+	}
+
+	/**
 	 * 打造（e4）：观察层给了打造部件（有闲着的打造楼）才考虑；首都库没人穿的装备 ≥「装备存量上限」就不打。
 	 * 解锁的装备里材料凑得齐（安抚物先扣掉给晋升留的；几件同一档、从高往低挑，无暇以上本国有人晋升要的留着，L8c6-6）、
 	 * 出钱的人（城里自己出得起的人，否则国库）金币 ≥ 装备价 ×「项目留钱倍数」、过打造检查的，挑底值四维加值总和最高的（同分按装备表顺序）。奇珍：存量最多的
 	 */
 	void DecideCraft(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
+		XW_DIAG_SCOPE("DecideCraft");   // 性能取样（L9c 货物流通收拢）
+		const XWModifiers::FGetCacheScope ModifierCache;   // 只出单子不改世界（性能）
 		const FCraftParts& Parts = Obs.Craft;
 		if (!Parts.bListed) { return; }
+		const XWMarket::FListedCacheScope ListedCache;   // 这里只出单子、不改世界：挑出钱的人时每人每种装备都看集市，清单每城只算一次（性能，b50l 后加）
+		const XWTastes::FNeedCacheScope NeedCache;
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(City.Civilization);
 		TArray<FItemHandle> Stock;
 		if (Capital.IsSet()) { XWItems::GetStoredIn(World, Capital, Stock); }
@@ -1031,7 +1140,19 @@ namespace
 			const FItemInstance* It = World.Items.Find(H);
 			if (It && XWEquipment::Find(It->DefId)) { ++Unworn; }
 		}
-		if (Unworn >= (int32)XWAIRules::GetThreshold(TEXT("EquipmentStockCap"), &Civ)) { XWDiag::Count(TEXT("CraftSkipped"), TEXT("GearStockFull"), City.Civilization.Index); return; }
+		// 库存上限按信徒数（L9c 货物流通收拢 G9，用户定）：本国信徒及以上的空槽（武器、防具）+ 信徒及以上人数 × 盈余比例；首都库没人穿的装备到这么多才不打
+		{
+			int32 Ranked = 0, Empty = 0;
+			for (FPersonHandle H : Civ.People)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || P->IsMonster() || P->Rank < ESequenceRank::Believer) { continue; }
+				++Ranked;
+				Empty += (P->EquipSlots[(int32)EEquipSlot::Weapon].IsSet() ? 0 : 1) + (P->EquipSlots[(int32)EEquipSlot::Armor].IsSet() ? 0 : 1);
+			}
+			const int32 Cap = FMath::Max((int32)XWAIRules::GetThreshold(TEXT("EquipmentStockFloor")), Empty + FMath::CeilToInt(Ranked * XWAIRules::GetThreshold(TEXT("EquipmentStockSurplus"), &Civ)));   // 还没信徒时也留几件（凡人打仗也穿）
+			if (Unworn >= Cap) { XWDiag::Count(TEXT("CraftSkipped"), TEXT("GearStockFull"), City.Civilization.Index); return; }
+		}
 		const TSet<FItemHandle> Reserved = ReservedForPromotion(World, City.Civilization, Stock, (int32)XWAIRules::GetThreshold(TEXT("CraftPromoteReserve")));   // 只给接下来要升的几个人留（L9c 信徒过半）
 		FDistrictHandle District;
 		XWProject::CanStart(World, Obs.City, Parts.Project, &District);
@@ -1044,6 +1165,9 @@ namespace
 		int32 Deepest = 0;
 		FName SkipWhy = TEXT("NoEquipment");
 		auto Skip = [&Deepest, &SkipWhy](int32 Stage, FName Why) { if (Stage > Deepest) { Deepest = Stage; SkipWhy = Why; } };
+		const FEquipmentDef* BlockedDef = nullptr;   // 最想打、卡在安抚物或战略资源上的那件：没打成就去集市买缺的（L9c 货不够 ②）
+		FPersonHandle BlockedPatron;
+		bool bBlockedStrategic = false;
 		static const TCHAR* const CheckIds[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("MixedTiers"),
 			TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic"), TEXT("NoSmith") };
 		static_assert(UE_ARRAY_COUNT(CheckIds) == (int32)ECraftCheck::Num, "ECraftCheck id table must change together with the enum");
@@ -1055,7 +1179,7 @@ namespace
 			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Value += Def->Bonus[A]; }
 			if (Value <= BestValue) { continue; }
 			// 谁出钱：城里有人自己出得起就他出（个人持有，L8c6-6），否则国库
-			const FPersonHandle Patron = PickPatron(World, City, *Def, XWCrafting::GetGoldCost(Id) * Times, Value);
+			const FPersonHandle Patron = PickPatron(World, City, *Def, XWCrafting::GetGoldCost(Id), Value);   // 个人出钱的门槛是装备价，当场要买的料下面再加（L9c 货不够 ④，原来是装备价 × 留钱倍数）
 			if (!Patron.IsSet() && XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { Skip(1, TEXT("NoMoney")); continue; }
 
 			// 安抚物（第一版落地 L8c6-6）：按标签，几件同一档，从高档往低挑；无暇以上本国有人晋升要这一档的留给晋升；给晋升留的那几件不动（第 4 步 4c）
@@ -1068,7 +1192,8 @@ namespace
 				if (Tier >= (int32)EAppeasementTier::Flawless && TierWantedForPromotion(World, Civ, (EAppeasementTier)Tier)) { continue; }
 				Craft.Appeasements.Reset();
 				bOk = true;
-				for (int32 Piece = 0; Piece < Def->Appeasements && bOk; ++Piece)
+				const int32 Pieces = XWCrafting::GetRecipe(World, *Def, GetGearTierOf((EAppeasementTier)Tier)).Appeasements;   // 凡品减料（L9c 货物流通收拢 G8）
+				for (int32 Piece = 0; Piece < Pieces && bOk; ++Piece)
 				{
 					const EAttribute Want = XWEquipment::GetPieceAttribute(*Def, Piece);
 					FItemHandle Pick;
@@ -1081,7 +1206,7 @@ namespace
 					if (Pick.IsSet()) { Craft.Appeasements.Add(Pick); } else { bOk = false; }
 				}
 			}
-			if (!bOk) { Skip(2, TEXT("NoAppeasement")); continue; }
+			if (!bOk) { Skip(2, TEXT("NoAppeasement")); if (!BlockedDef) { BlockedDef = Def; BlockedPatron = Patron; bBlockedStrategic = false; } continue; }
 
 			// 奇珍：存量最多的（同量按部件顺序；套 6g-1 删了）
 			FName Lux;
@@ -1089,7 +1214,7 @@ namespace
 			for (FName L : Parts.Luxuries)
 			{
 				const float Have = Civ.GetStockpile(L);
-				if (Have < Def->LuxuryUnits) { continue; }
+				if (Have < XWCrafting::GetRecipe(World, *Def, XWCrafting::GetGearTier(World, Craft)).LuxuryUnits) { continue; }
 				if (Lux.IsNone() || Have > LuxStock) { Lux = L; LuxStock = Have; }
 			}
 			if (Lux.IsNone()) { Skip(3, TEXT("NoLuxury")); continue; }
@@ -1099,12 +1224,25 @@ namespace
 				Craft.Patron = FPersonHandle();
 				if (XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { Skip(4, TEXT("NoMoneyForMaterials")); continue; }
 			}
-			if (const ECraftCheck R = XWCrafting::Check(World, Obs.City, District, Craft); R != ECraftCheck::Ok) { Skip(5, FName(*(FString(TEXT("Check.")) + CheckIds[(int32)R]))); continue; }
+			if (const ECraftCheck R = XWCrafting::Check(World, Obs.City, District, Craft); R != ECraftCheck::Ok)
+			{
+				Skip(5, FName(*(FString(TEXT("Check.")) + CheckIds[(int32)R])));
+				if (R == ECraftCheck::NotEnoughStrategic && (!BlockedDef || !bBlockedStrategic)) { BlockedDef = Def; BlockedPatron = Craft.Patron; bBlockedStrategic = true; }
+				continue;
+			}
 			BestDef = Def;
 			BestOrder = Craft;
 			BestValue = Value;
 		}
-		if (!BestDef) { XWDiag::Count(TEXT("CraftSkipped"), SkipWhy, City.Civilization.Index); return; }
+		if (!BestDef)
+		{
+			XWDiag::Count(TEXT("CraftSkipped"), SkipWhy, City.Civilization.Index);
+			if (BlockedDef && BuyForCraft(World, Obs, City.Civilization, Civ, *BlockedDef, BlockedPatron, bBlockedStrategic, Parts.Appeasements, Reserved, Out))
+			{
+				XWDiag::Count(TEXT("CraftBuy"), bBlockedStrategic ? TEXT("Strategic") : TEXT("Appeasement"), City.Civilization.Index);
+			}
+			return;
+		}
 		FXWCommand C;
 		C.Verb = ECommandVerb::StartProject;
 		C.Issuer = Obs.Issuer;
@@ -1953,6 +2091,11 @@ namespace
 				const float Gain = XWAIRules::WeightedYield(AfterYields, Civ) - Before;
 				const bool bWorked = Worked.Contains(Tile);
 				float Score = Gain * (bWorked ? WorkedBonus : 1.0f);
+				if (const FResourceDefinition* Res = Seen.Resource.IsValid() ? XWResources::Find(Seen.Resource) : nullptr;   // 开战略资源、奇珍：进的是存量不是产出，另加分（L9c 货物流通收拢：b50l 各国领土里的战略资源格大多没开，打造卡在战略资源）
+					Res && (Res->Class == EResourceClass::Strategic || Res->Class == EResourceClass::Luxury) && Def.Improves(Res->Name) && XWResources::IsVisibleTo(*Res, &Civ->Progress))
+				{
+					Score += XWAIRules::GetThreshold(Res->Class == EResourceClass::Strategic ? TEXT("ImproveStrategicBonus") : TEXT("ImproveLuxuryBonus"));
+				}
 				if (!Def.Doctrine.IsNone())   // 教义的特色改良（5j）：产出之外还引导全城；改建别种教义的另加
 				{
 					Score += XWAIRules::GetThreshold(XWImprove::IsDoctrineConversion(World, Tile, Def.Id) ? TEXT("DoctrineConvertBonus") : TEXT("DoctrineSiteBonus"));
@@ -4318,6 +4461,7 @@ namespace
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
 		if (!Civ || !Capital.IsSet()) { return; }
 		const XWMarket::FListedCacheScope ListedCache;   // 集市清单每城只算一次（L9c 地图 M4）
+		const XWTastes::FNeedCacheScope NeedCache;   // 估价时「本国有没有人用得上」每件只算一次（性能，L9c 货物流通收拢）
 		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))   // 在集市买（三级交易，L8c6b）：这一格没穿或穿的比集市上买得起的差，个人目标不是敛财
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
@@ -4325,8 +4469,9 @@ namespace
 			for (EEquipSlot Slot : { EEquipSlot::Weapon, EEquipSlot::Armor })
 			{
 				float Price = 0.0f;
-				const FItemHandle Item = BestBuyable(World, H, Slot, &Price);
 				const FItemHandle Worn = P->EquipSlots[(int32)Slot];
+				// 这一格还空着：钱 ≥ 价钱 × `GearEmptySlotReserve`（1）就买；穿着了想换更好的照「项目留钱倍数」（L9c 货物流通收拢：b50l 国库堆着装备没人买得起）
+				const FItemHandle Item = BestBuyable(World, H, Slot, &Price, Worn.IsSet() ? -1.0f : XWAIRules::GetThreshold(TEXT("GearEmptySlotReserve")));
 				if (!Item.IsSet() || EquipValueFor(World, H, Item) <= (Worn.IsSet() ? EquipValueFor(World, H, Worn) : 0.0f)) { continue; }
 				FXWCommand C;
 				C.Verb = ECommandVerb::MarketBuy;
@@ -4553,6 +4698,20 @@ namespace
 		if (PickPromotionItems(World, Person, *P, Stock).Num() > 0) { return false; }   // 已经凑得齐
 		Stock.Add(Item);
 		return PickPromotionItems(World, Person, *P, Stock).Contains(Item);
+	}
+
+	/** 缺两件时（L9c 货不够 ③）：加上 Item 和 Other 两件就凑得齐，而且两件都用得上 */
+	bool PromotesIfAddedPair(const FXWWorld& World, FPersonHandle Person, FItemHandle Item, FItemHandle Other)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Person);
+		if (!P || Item == Other) { return false; }
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
+		Stock.Sort();
+		Stock.Add(Item);
+		Stock.Add(Other);
+		const TArray<FItemHandle> Picked = PickPromotionItems(World, Person, *P, Stock);
+		return Picked.Contains(Item) && Picked.Contains(Other);
 	}
 
 	/** 这个文明有没有这种奇珍（领土里改良了的，或国库里至少一份；同安宁的读法） */
@@ -4820,6 +4979,7 @@ namespace
 	 */
 	void BuyForPromotion(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
+		XW_DIAG_SCOPE("Trade: BuyForPromotion");   // 性能取样（L9c 货物流通收拢）
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ || Civ->People.Num() == 0) { return; }
 		const float Times = XWAIRules::GetThreshold(TEXT("TradeNeedSelfPromote"));
@@ -4867,18 +5027,95 @@ namespace
 				if (It && O.Price <= Gold && XWSequence::FitsPromotion(Pathway, *Cost, *It)) { bAny = true; break; }
 			}
 			if (!bAny || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			TArray<const FOffer*> Fits;   // 对得上他这一阶配方、他买得起的
 			for (const FOffer& O : Offers)
 			{
 				const FItemInstance* It = World.Items.Find(O.Item);
 				if (!It || O.Price > Gold || !XWSequence::FitsPromotion(Pathway, *Cost, *It) || XWItems::IsAvailableTo(World, O.Item, H)) { continue; }
-				if (!XWMarket::CheckBuy(World, H, O.Item).bOk || !PromotesIfAdded(World, H, O.Item)) { continue; }
+				if (!XWMarket::CheckBuy(World, H, O.Item).bOk) { continue; }
+				Fits.Add(&O);
+			}
+			auto BuyOne = [&](const FOffer& O, const TCHAR* Key)
+			{
 				FXWCommand C;
 				C.Verb = ECommandVerb::MarketBuy;
 				C.Issuer = H;
 				C.Item = O.Item;
-				C.Reason = XWText::Fmt(TEXT("Rule.Why.MarketBuyPromote"), TEXT("Item"), FText::FromString(XWItems::Describe(World, O.Item)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(O.Price)));
+				C.Reason = XWText::Fmt(Key, TEXT("Item"), FText::FromString(XWItems::Describe(World, O.Item)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(O.Price)));
 				IssueOne(World, Stats, C);
+			};
+			bool bBought = false;
+			for (const FOffer* O : Fits)   // 加上这一件就凑齐
+			{
+				if (!PromotesIfAdded(World, H, O->Item)) { continue; }
+				BuyOne(*O, TEXT("Rule.Why.MarketBuyPromote"));
+				bBought = true;
 				break;   // 一人一回合买一件
+			}
+			if (bBought || !XWAging::IsNewYear(World)) { continue; }
+			// 缺两件也先买一件（L9c 货不够 ③，用户定都做）：集市上有另一件和它一起就凑得齐、两件的钱都出得起才买；只看最便宜的前几件，免得两两配对太多；
+			// 只在年头配（性能：每次配对都要重算一遍晋升挑法，b50l 每回合配让「交易」到 3.6 秒）
+			Fits.StableSort([](const FOffer& A, const FOffer& B) { return A.Price < B.Price; });
+			const int32 Look = FMath::Min(Fits.Num(), (int32)XWAIRules::GetThreshold(TEXT("PromotePairLook")));
+			for (int32 A = 0; A < Look && !bBought; ++A)
+			{
+				for (int32 B = 0; B < Look; ++B)
+				{
+					if (A == B || Fits[A]->Price + Fits[B]->Price > Gold || !PromotesIfAddedPair(World, H, Fits[A]->Item, Fits[B]->Item)) { continue; }
+					BuyOne(*Fits[A], TEXT("Rule.Why.MarketBuyPromoteFirst"));
+					bBought = true;
+					break;
+				}
+			}
+		}
+	}
+
+	/**
+	 * 个人买喜欢的奇珍（L9c 货不够 ①，用户定「直接开始」）：每年年头，本国成年的人（主角、个人目标敛财的除外）对某种奇珍是最爱或喜欢、
+	 * 身上还没有这一种，就在他去得了的集市（本国、同盟、开放边界那几国的首都）里买 1 份，单价 ≤ 身上金币 ÷「项目留钱倍数」；
+	 * 最爱的先，同档按资源表顺序；每人每年最多一份。买到以后年头照「个人身上的奇珍」给喜悦，钱进卖方首都
+	 */
+	void BuyLovedLuxury(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		XW_DIAG_SCOPE("Trade: BuyLovedLuxury");   // 性能取样（L9c 货物流通收拢）
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		const float Times = FMath::Max(1.0f, XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple")));
+		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || P->bProtagonist || !XWLifeStage::IsAdult(*P) || XWAIDecisions::GetGoal(World, H) == TEXT("AimWealth")) { continue; }
+			const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold);
+			if (Gold <= 0.0f) { continue; }
+			TArray<FCityHandle> Markets;
+			XWMarket::GetMarketsFor(World, H, Markets);
+			if (Markets.Num() == 0) { continue; }
+			bool bBought = false;
+			for (ETasteTier Want : { ETasteTier::Love, ETasteTier::Like })
+			{
+				for (const FResourceDefinition& Res : XWResources::GetAll())   // 资源表顺序
+				{
+					if (bBought) { break; }
+					if (Res.Class != EResourceClass::Luxury || XWHoldings::GetOwnLuxury(World, H, Res.Name) > 0) { continue; }
+					const int32 Interest = XWInterests::Find(Res.Name);
+					if (Interest == INDEX_NONE || XWInterests::GetTasteTier(XWInterests::GetTaste(World, H, Interest)) != Want) { continue; }
+					for (FCityHandle Market : Markets)
+					{
+						if (XWMarket::GetLuxuryOnSale(World, Market, Res.Name) < 1) { continue; }
+						const float Price = XWMarket::GetLuxuryPrice(World, Market, Res.Name, H);
+						if (Price < 0.0f || Price * Times > Gold || !XWMarket::CheckBuyLuxury(World, H, Market, Res.Name, 1).bOk) { continue; }
+						FXWCommand C;
+						C.Verb = ECommandVerb::MarketBuy;
+						C.Issuer = H;
+						C.City = Market;
+						C.Id = Res.Name;
+						C.Amount = 1.0f;
+						C.Reason = XWText::Fmt(TEXT("Rule.Why.MarketBuyLovedLuxury"), TEXT("Luxury"), FText::FromString(Res.DisplayName), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Price)));
+						bBought = IssueOne(World, Stats, C);
+						if (bBought) { break; }
+					}
+				}
+				if (bBought) { break; }
 			}
 		}
 	}
@@ -4887,7 +5124,9 @@ namespace
 	void TradeTurn(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		const XWMarket::FListedCacheScope ListedCache;   // 集市清单每城只算一次（L9c 地图 M4）
+		const XWTastes::FNeedCacheScope NeedCache;   // 估价时「本国有没有人用得上」每件只算一次（性能，L9c 货物流通收拢）
 		BuyForPromotion(World, CivHandle, Stats);
+		if (XWAging::IsNewYear(World)) { BuyLovedLuxury(World, CivHandle, Stats); }
 		TArray<FPersonHandle> Joiners;
 		GetAuctionJoiners(World, CivHandle, Joiners);
 		if (Joiners.Num() == 0) { return; }
@@ -5210,7 +5449,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT(" |"), *Verbs,
 			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
 		// 长跑诊断按这一国列，多的在前，最多 12 种：被拒的令按「指令.拒绝码」（RuleRejected，L9c 信徒过半 b50f）；有打造楼却没打成卡在哪一关（CraftSkipped，L9c 年龄链条）
-		for (const TCHAR* Cat : { TEXT("RuleRejected"), TEXT("CraftSkipped") })
+		for (const TCHAR* Cat : { TEXT("RuleRejected"), TEXT("CraftSkipped"), TEXT("CraftBuy") })
 		{
 			TArray<TPair<FName, int32>> Rows;
 			if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Cat))
@@ -5220,7 +5459,7 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 			Rows.Sort([](const TPair<FName, int32>& A, const TPair<FName, int32>& B) { return A.Value > B.Value || (A.Value == B.Value && A.Key.LexicalLess(B.Key)); });
 			FString List;
 			for (int32 I = 0; I < FMath::Min(12, Rows.Num()); ++I) { List += FString::Printf(TEXT("%s%s %d"), I > 0 ? TEXT(", ") : TEXT(" "), *Rows[I].Key.ToString(), Rows[I].Value); }
-			if (!List.IsEmpty()) { OutLines.Add(FString::Printf(TEXT("Rule AI %s %s:%s"), C ? *C->Name : TEXT("?"), FCString::Strcmp(Cat, TEXT("RuleRejected")) == 0 ? TEXT("rejected") : TEXT("craft skipped"), *List)); }
+			if (!List.IsEmpty()) { OutLines.Add(FString::Printf(TEXT("Rule AI %s %s:%s"), C ? *C->Name : TEXT("?"), FCString::Strcmp(Cat, TEXT("RuleRejected")) == 0 ? TEXT("rejected") : FCString::Strcmp(Cat, TEXT("CraftSkipped")) == 0 ? TEXT("craft skipped") : TEXT("craft buy"), *List)); }
 		}
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s explore: %d resolved, %d items found | %d unexplored maps in hand (incl. hidden oracles in progress)"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Explored : 0, Stats ? Stats->ExploreGot : 0, HeldMapCount(World, Civ)));

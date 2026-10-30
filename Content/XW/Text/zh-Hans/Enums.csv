@@ -207,7 +207,7 @@ Enum.ECommandSource.Rule,规则
 Enum.ECommandSource.Scenario,场景
 
 Enum.ECommandVerb.AcceptPeace,同意议和
-Enum.ECommandVerb.AnswerDeal,答复交易
+Enum.ECommandVerb.AnswerDeal,答复外交
 Enum.ECommandVerb.Attack,攻击
 Enum.ECommandVerb.BuyTile,买地
 Enum.ECommandVerb.ChooseMethod,选方略或圣训
@@ -241,7 +241,7 @@ Enum.ECommandVerb.Pass,空过
 Enum.ECommandVerb.Preach,传教
 Enum.ECommandVerb.PrioritizeBlueprint,图纸提前
 Enum.ECommandVerb.Promote,晋升
-Enum.ECommandVerb.ProposeDeal,提交易
+Enum.ECommandVerb.ProposeDeal,提外交
 Enum.ECommandVerb.ProposePeace,提议议和
 Enum.ECommandVerb.Purchase,购买
 Enum.ECommandVerb.Purge,杀光
@@ -907,9 +907,9 @@ Enum.EWorldEventKind.Built,建成
 Enum.EWorldEventKind.Chronicle,大事
 Enum.EWorldEventKind.CityAttacked,城防挨打
 Enum.EWorldEventKind.CityFounded,建城
-Enum.EWorldEventKind.DealAccepted,交易成交
+Enum.EWorldEventKind.DealAccepted,外交谈成
 Enum.EWorldEventKind.DealBroken,违约
-Enum.EWorldEventKind.DealOffered,交易提议
+Enum.EWorldEventKind.DealOffered,外交提议
 Enum.EWorldEventKind.DelegationArrived,代表团到达
 Enum.EWorldEventKind.Deported,被送出境
 Enum.EWorldEventKind.Downed,倒下
@@ -1125,7 +1125,6 @@ Enum.EOpinionSource.Massacred,屠城
 Enum.ECommandVerb.CaptureFallen,俘获
 Enum.ECommandVerb.MarketBuy,在集市买
 Enum.ECommandVerb.MarketSell,卖给城
-Enum.ECommandVerb.TradeItem,私下买卖
 Enum.ECommandVerb.AuctionSubmit,交拍品
 Enum.ECommandVerb.AuctionBid,拍卖出价
 Enum.ECommandVerb.MarketConsign,寄卖
@@ -1133,7 +1132,6 @@ Enum.ECommandVerb.Speak,说
 Enum.ECommandVerb.DialogueReply,回答
 Enum.EWorldEventKind.ItemBought,在集市买了东西
 Enum.EWorldEventKind.ItemSold,把东西卖给城
-Enum.EWorldEventKind.ItemTraded,私下买卖
 Enum.EWorldEventKind.ItemAuctioned,拍卖成交
 Enum.ECaptureResult.Ok,可以
 Enum.ECaptureResult.NoPerson,没有这个人

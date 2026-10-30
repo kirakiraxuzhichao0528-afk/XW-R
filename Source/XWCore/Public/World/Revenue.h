@@ -104,6 +104,8 @@ struct FRevenueParams
 	float CitizenWage = 0.07f;
 	/** 专家工钱：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成算） */
 	float SpecialistWage = 0.2f;
+	/** 差事工钱（L9c 货物流通收拢 G10，用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage） */
+	float ErrandWage = 1.05f;
 	/** 城的金币产出（地块、建筑、专家……合计）× 这个（L9c 交易第二轮：个人收入分走一部分，补回国库） */
 	float GoldYieldScale = 1.12f;
 	/** 欠饷：每回合对城主（首都是王）怨恨 +，连着欠满这么多回合以后不再加（意愿那一项在 Authority 段）；维护费至少这么多的人城库负了也算欠饷 */

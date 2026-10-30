@@ -370,6 +370,9 @@ namespace
 	void Visit(FCraftingParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("AdeptSmithBonus"), P.AdeptSmithBonus);
+		V.Field(TEXT("CommonAppeasements"), P.CommonAppeasements);
+		V.Field(TEXT("CommonStrategicUnits"), P.CommonStrategicUnits);
+		V.Field(TEXT("CommonLuxuryUnits"), P.CommonLuxuryUnits);
 	}
 
 	void Visit(FObedienceParams& P, FXWParamVisitor& V)
@@ -419,6 +422,7 @@ namespace
 
 	void Visit(FExplorationParams& P, FXWParamVisitor& V)
 	{
+		V.Field(TEXT("CondensePieces"), P.CondensePieces);
 		V.Field(TEXT("ChapterTurns"), P.ChapterTurns);
 		V.Field(TEXT("DeadlinePerChapter"), P.DeadlinePerChapter);
 		V.Field(TEXT("MaxTeam"), P.MaxTeam);
@@ -616,6 +620,7 @@ namespace
 		V.Field(TEXT("SalaryRetainer"), P.SalaryRetainer);
 		V.Field(TEXT("CitizenWage"), P.CitizenWage);   // L9c 交易第二轮
 		V.Field(TEXT("SpecialistWage"), P.SpecialistWage);
+		V.Field(TEXT("ErrandWage"), P.ErrandWage);
 		V.Field(TEXT("GoldYieldScale"), P.GoldYieldScale);
 		V.Field(TEXT("ArrearsResentment"), P.ArrearsResentment);
 		V.Field(TEXT("ArrearsResentmentTurns"), P.ArrearsResentmentTurns);
@@ -935,10 +940,9 @@ namespace
 		V.Field(TEXT("Buyback"), P.Buyback);
 		V.Field(TEXT("ForeignMarkup"), P.ForeignMarkup);
 		V.Field(TEXT("ForeignMarkupPer50"), P.ForeignMarkupPer50);
-		V.Field(TEXT("PrivateAffectionDivisor"), P.PrivateAffectionDivisor);
-		V.Field(TEXT("PrivateHateLimit"), P.PrivateHateLimit);
 		V.Field(TEXT("ConsignSellerShare"), P.ConsignSellerShare);   // L9c 交易第二轮
 		V.Field(TEXT("LuxuryKeep"), P.LuxuryKeep);
+		V.Field(TEXT("StrategicKeep"), P.StrategicKeep);
 	}
 
 	void Visit(FAptitudeParams& P, FXWParamVisitor& V)   // 装备适性（L9c 装备适性 G1）

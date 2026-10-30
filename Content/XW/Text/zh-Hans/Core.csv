@@ -30,7 +30,7 @@ AITree.Governor.Purchase,用金币 / 信仰买（c3）
 AITree.Governor.TradeRoute,开商路（c3、H-159）
 AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
 AITree.King.Methods,按方略表的 AIWeight 选方略与圣训（5c，取代信条）
-AITree.King.Diplomacy,议和、代表团、答复交易（c2）
+AITree.King.Diplomacy,议和、代表团、答复外交（c2）
 AITree.King.Sacrifice,手上的主线神谕要献上时，献倒下的敌人、怪物或首都库里的东西（第一版落地 L5b）
 AITree.King.Gift,每年给对王忠诚最低（低于 40）的城主或有职位的人送一件礼（补完 C3b-1）
 AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
@@ -58,7 +58,7 @@ Command.BadTile,没有这一格
 Command.BadVerb,不认识的动词
 Command.Blocked,那一格站不了（被占、别国领土不让进或地形不行）
 Command.CannotPlace,建不起来
-Command.DealFailed,交易下不了（见规格 13）
+Command.DealFailed,外交提议下不了（见规格 13）
 Command.DiploFailed,外交指令下不了（见规格 13）
 Command.Duplicate,方针重复：
 Command.InBattle,交战中不能待命，轮到他时用空过
@@ -165,10 +165,6 @@ Command.MarketCannotCarry,带不了这件
 Command.MarketNotCarried,这件不在他身上（穿着的先脱下）
 Command.MarketCityNoGold,城库的金币不够收这件
 Command.MarketCannotStore,城库放不下
-Command.MarketUseDiplomacy,两国的王之间请走外交交易
-Command.MarketTooFar,两人要在同一座城里或相邻
-Command.MarketRefused,他恨对方，不卖
-Command.MarketTooLow,出价低于他的开价
 Command.MarketNotConsigned,这件没有寄卖，或不是你寄卖的
 Command.AuctionNotJoiner,只有王与城主能参加拍卖会；用城的钱要他管着那座城
 Command.AuctionTooManyLots,这一场你交的拍品够多了
@@ -208,7 +204,6 @@ Command.Unreachable,这回合走不到
 Command.Unreachable2,走不到
 
 Deal.AddGold,再给 {Gold} 金币就成交
-Deal.AddItems,再加上 {Items} 就成交
 Deal.AlreadyOk,这样已经能接受
 Deal.Blueprint,图纸 {Name}
 Deal.CannotMeet,这样凑不出来（还差 {Gap}）
@@ -271,7 +266,7 @@ Obs.Incapacitated,倒下了，什么都做不了
 Obs.NoDistrict,这座城没有能放专家的区域
 Obs.NoMovementLeft,这回合移动力用完了
 Obs.NoTargetInRange,射程 {Range} 格内没有能打的目标
-Obs.NoTradeRoute,和认识的国家都没有商路，交易不了
+Obs.NoTradeRoute,和认识的国家都没有商路，谈不了外交
 Obs.NothingToBuild,这一格现在没有能建的改良
 Obs.NothingToBuild2,没有能排的建筑
 Obs.NothingToChoose,没有能选的信条
@@ -435,6 +430,10 @@ Rule.Why.CraftPatron,；{Name} 自己出钱，打成了归他
 Rule.Why.MarketBuy,在集市买「{Item}」（{Gold} 金币，自己的钱）
 Rule.Why.MarketSell,把用不上的「{Item}」卖给城（{Gold} 金币）
 Rule.Why.MarketBuyPromote,在集市买「{Item}」（{Gold} 金币，自己的钱）：加上它这一次晋升就凑齐了
+Rule.Why.MarketBuyPromoteFirst,在集市先买「{Item}」（{Gold} 金币，自己的钱）：他晋升还缺两件，集市上另一件也有、两件都买得起
+Rule.Why.CraftBuyStrategic,为打造「{Item}」去别国集市买 {Units} 份战略资源（{Gold} 金币）：本国的不够
+Rule.Why.CraftBuyAppeasement,为打造「{Item}」在集市买「{Piece}」（{Gold} 金币）：国库里缺这一件
+Rule.Why.MarketBuyLovedLuxury,在集市买一份「{Luxury}」（{Gold} 金币，自己的钱）：他喜欢这种奇珍、身上还没有
 Rule.Why.Consign,把用不上的「{Item}」挂到集市寄卖
 Rule.Why.AuctionSubmit,把用不上的「{Item}」交给拍卖会
 Rule.Why.AuctionBid,拍卖会上给「{Item}」出价 {Gold} 金币（{Why}，估价 × {Times}）
@@ -659,7 +658,7 @@ Memo.Thanks.Said,{Speaker}上表谢恩，愿为王效死。
 Memo.Thanks.Inner.True,这份恩情我记下了。
 Memo.Promoted.Said,{Speaker}上表：蒙神眷顾，我又进了一步。
 Memo.Promoted.Inner.True,往后王该多倚重我了。
-Memo.ForeignDeal.Said,{Speaker}禀报：{Civ}派人来谈一笔交易，请王示下。
+Memo.ForeignDeal.Said,{Speaker}禀报：{Civ}派人来谈外交，请王示下。
 Memo.ForeignDeal.Inner.True,这笔买卖，我看可以做。
 Memo.ForeignPeace.Said,{Speaker}禀报：{Civ}提议议和，请王示下。
 Memo.ForeignPeace.Inner.True,打了这么久，大家都累了。
@@ -798,7 +797,7 @@ Command.PactAlready,已经这样了
 Command.PactCannotTeach,传不了：我们没点亮、对方已点亮，或它的前置对方还没点
 Command.PactBadDemand,这条要求现在提不出来
 Command.PactNoPlay,没有进行中的施压（或已经锁定）
-Deal.OfferSaid,提议做一笔交易。
+Deal.OfferSaid,提出一份外交提议。
 Deal.DemandSaid,索要东西。
 Memo.AllyCall.Said,{Speaker}禀报：{Enemy}对盟友{Civ}宣战，{Civ}召集我们出兵，请王示下。
 Memo.AllyCall.Inner.True,盟约是盟约，可这一仗要死人。

@@ -1190,7 +1190,7 @@ Edicts.SurpriseWar.Name,奇襲宣戦
 Edicts.HolyWar.Name,聖戦
 Edicts.MakePeace.Name,講和
 Edicts.Envoy.Name,遣使
-Edicts.Trade.Name,交易
+Edicts.Trade.Name,外交
 Edicts.Guard.Name,警戒
 Edicts.LiftGuard.Name,警戒解除
 Edicts.Preach.Name,布教
@@ -1616,7 +1616,7 @@ Edicts.SurpriseWar.Desc,予告なく開戦する。名声が傷つく。
 Edicts.HolyWar.Desc,神の名で開戦し、信徒が奮い立つ。
 Edicts.MakePeace.Desc,交戦国に和議を申し入れる。
 Edicts.Envoy.Desc,使節を送り、関係を近づける。
-Edicts.Trade.Desc,この国と取引を交渉する。
+Edicts.Trade.Desc,この国と外交を交渉する：金貨、毎ターンの金貨、都市、布教しない約束、国境開放（品物は市場で）。
 Edicts.Guard.Desc,この国を警戒し、国境の守りを固める。
 Edicts.LiftGuard.Desc,この国への警戒を解く。
 Edicts.Preach.Desc,街に人を送り布教させる。

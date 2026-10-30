@@ -352,9 +352,9 @@ Web.Diplo.Info,往来と情報
 Web.Diplo.Recent,最近の出来事
 Web.Diplo.Actions,下せること
 Web.Diplo.Peace,相手からの和議
-Web.Diplo.Deal,相手からの取引
+Web.Diplo.Deal,相手からの外交
 Web.Diplo.NoCiv,まだ他の国を知らない
-Web.Diplo.DealNote,「取引」で交渉の卓を開く；宣戦は確認してから
+Web.Diplo.DealNote,「外交」で交渉の卓を開く；宣戦は確認してから
 Web.Explore.Title,探索
 Web.Explore.En,EXPEDITION · ESC TO RETURN
 Web.Explore.Open,探索を見る

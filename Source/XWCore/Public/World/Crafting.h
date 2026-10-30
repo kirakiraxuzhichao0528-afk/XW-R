@@ -32,6 +32,18 @@ struct FCraftingParams
 {
 	/** 工匠区岗位上有熟手铁匠时，主属性加几点（装备重核 6g-1，几位熟手不叠加） */
 	float AdeptSmithBonus;
+	/** 凡品（普通、优秀档的安抚物打的）的料单（L9c 货物流通收拢 G8，用户定）：几件安抚物、几份战略资源、几份奇珍；完美、神话照装备表 */
+	int32 CommonAppeasements = 1;
+	int32 CommonStrategicUnits = 3;
+	int32 CommonLuxuryUnits = 1;
+};
+
+/** 一件装备照这一档要的料 */
+struct FCraftRecipe
+{
+	int32 Appeasements = 0;
+	int32 StrategicUnits = 0;
+	int32 LuxuryUnits = 0;
 };
 
 /** 挂「打造」时给的单子（存在 `FActiveProject` 上） */
@@ -78,6 +90,8 @@ namespace XWCrafting
 	/** 铁匠加成：打出来的装备主属性加几点（城的效果 CraftBonus + 岗位上有熟手铁匠时 AdeptSmithBonus） */
 	XWCORE_API float GetSmithBonus(const FXWWorld& World, FDistrictHandle District);
 
+	/** 这一档的料单：凡品照 `Crafting.Common*`，别的照装备表 */
+	XWCORE_API FCraftRecipe GetRecipe(const FXWWorld& World, const FEquipmentDef& Def, EGearTier Tier);
 	XWCORE_API ECraftCheck Check(const FXWWorld& World, FCityHandle City, FDistrictHandle District, const FCraftOrder& Order);
 
 	/** 这张单子打出来是哪一档（按第一件安抚物；两件不同档时 `Check` 会拒）；没有安抚物返回 Num */
@@ -105,6 +119,8 @@ namespace XWCrafting
 	XWCORE_API float GetPatronPurchaseCost(const FXWWorld& World, FCityHandle City, const FCraftOrder& Order);
 
 	XWCORE_API bool Settle(FXWWorld& World, FCityHandle City, const FActiveProject& Project, FItemHandle& OutMade);
+	/** 挂着的这件打造现在料还齐不齐（结算前看；不齐就撤，L9c 货物流通收拢 G7） */
+	XWCORE_API bool CanSettle(const FXWWorld& World, FCityHandle City, const FActiveProject& Project);
 
 	/**
 	 * 神谕的奖励（第一版落地 L5b）：不打造，直接从本国已解锁的图纸里抽一件，按「两件这一档安抚物」造出来（加值照打造算、没有铁匠加成，

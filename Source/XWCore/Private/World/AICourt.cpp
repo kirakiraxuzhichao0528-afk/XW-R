@@ -1259,7 +1259,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Out.Add(MoveTemp(Cand));
 	}
 
-	/** 交易（L8c8-4）：和平、我对它关系值 ≥ 0、两国之间有商路：拿我有两份以上、它没有的资源换它有两份以上、我没有的，各一份；两边估价都肯才提 */
+	/** 外交（L8c8-4 的交易；L9c 货物流通收拢 G1 起货走集市，这里只提互开边界）：和平、我对它关系值 ≥ 0、两国之间有商路、还没互相开放：提「我对你开放、你对我开放」；两边估价都肯才提 */
 	void FillTrade(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
 		for (FCivilizationHandle K : C.Known)
@@ -1271,22 +1271,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				const FCity* B = World.GetCities().Find(R.TargetCity);
 				return A && B && ((A->Civilization == C.Civ && B->Civilization == K) || (A->Civilization == K && B->Civilization == C.Civ));
 			});
-			const FCivilization* Theirs = World.GetEntities().FindCivilization(K);
-			if (!bRoute || !Theirs) { continue; }
-			auto Spare = [](const FCivilization& Has, const FCivilization& Lacks, TArray<FName>& OutIds)
-			{
-				for (const TPair<FName, float>& S : Has.ResourceStockpile) { if (S.Value >= Threshold(TEXT("TradeSurplusLine")) && Lacks.GetStockpile(S.Key) < 1.0f) { OutIds.Add(S.Key); } }
-				OutIds.Sort(FNameLexicalLess());
-			};
-			TArray<FName> GiveIds, WantIds;
-			Spare(*C.Data, *Theirs, GiveIds);
-			Spare(*Theirs, *C.Data, WantIds);
-			if (GiveIds.Num() == 0 || WantIds.Num() == 0) { continue; }
+			if (!bRoute || (XWDiplomacy::HasAgreement(World, C.Civ, K, EDealItemKind::OpenBorders) && XWDiplomacy::HasAgreement(World, K, C.Civ, EDealItemKind::OpenBorders))) { continue; }
 			FDealItem Give, Want;
-			Give.Kind = Want.Kind = (uint8)EDealItemKind::Resource;
-			Give.Amount = Want.Amount = 1.0f;
-			Give.Id = GiveIds[0];
-			Want.Id = WantIds[0];
+			Give.Kind = Want.Kind = (uint8)EDealItemKind::OpenBorders;
 			const TArray<FDealItem> Gives = { Give }, Wants = { Want };
 			if (XWDiplomacy::CanProposeDeal(World, C.Civ, K, Gives, Wants, false) != EDealResult::Ok) { continue; }
 			if (!XWDiplomacy::EvaluateDeal(World, K, C.Civ, Gives, Wants, false).bAccept || !XWDiplomacy::EvaluateDeal(World, C.Civ, K, Wants, Gives, false).bAccept) { continue; }

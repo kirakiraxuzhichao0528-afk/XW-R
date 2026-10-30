@@ -501,8 +501,74 @@ namespace
 	}
 }
 
+namespace
+{
+	struct FGetKey
+	{
+		uint8 Scope = 0;
+		int32 Index = INDEX_NONE;
+		int32 Generation = 0;
+		FName Effect;
+		bool operator==(const FGetKey& O) const { return Scope == O.Scope && Index == O.Index && Generation == O.Generation && Effect == O.Effect; }
+		friend uint32 GetTypeHash(const FGetKey& K) { return HashCombine(HashCombine(::GetTypeHash(K.Scope), ::GetTypeHash(K.Index)), HashCombine(::GetTypeHash(K.Generation), GetTypeHash(K.Effect))); }
+	};
+
+	FGetKey MakeKey(const FModifierTarget& T, FName Effect)
+	{
+		FGetKey K;
+		K.Scope = (uint8)T.Scope;
+		K.Effect = Effect;
+		switch (T.Scope)
+		{
+		case EModifierScope::Tile:   K.Index = T.Tile; break;
+		case EModifierScope::City:   K.Index = T.City.Index; K.Generation = T.City.Generation; break;
+		case EModifierScope::Civ:    K.Index = T.Civ.Index; K.Generation = T.Civ.Generation; break;
+		case EModifierScope::Person: K.Index = T.Person.Index; K.Generation = T.Person.Generation; break;
+		default: break;
+		}
+		return K;
+	}
+
+	TMap<FGetKey, FModifierSum>*& GetCache() { static TMap<FGetKey, FModifierSum>* Cache = nullptr; return Cache; }
+	TMap<FGetKey, FModifierSum>& GetCacheStorage() { static TMap<FGetKey, FModifierSum> Storage; return Storage; }
+}
+
+FGetCacheScope::FGetCacheScope()
+{
+	if (!GetCache()) { GetCacheStorage().Reset(); GetCache() = &GetCacheStorage(); bOwner = true; }   // 套着开只认最外层
+}
+
+FGetCacheScope::~FGetCacheScope()
+{
+	if (bOwner) { GetCache() = nullptr; GetCacheStorage().Reset(); }
+}
+
+void InvalidateGetCache()
+{
+	if (GetCache()) { GetCache()->Reset(); }
+}
+
 FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Effect)
 {
+	if (GetCache())
+	{
+		const FGetKey Key = MakeKey(Target, Effect);
+		if (const FModifierSum* Hit = GetCache()->Find(Key)) { return *Hit; }
+		const FModifierSum Sum = [&]() -> FModifierSum
+		{
+			XWDiag::CountCaller(TEXT("Modifiers::Get"));
+			XW_DIAG_SCOPE("Modifiers::Get");
+			const FModifierEffectDef* Def = FindEffect(Effect);
+			if (!Def || Def->Scope != Target.Scope) { return FModifierSum(); }
+			TArray<FModifierHit> Hits;
+			Collect(World, Target, Hits);
+			return SumHits(World, Target, Effect, Def, Hits);
+		}();
+		if (GetCache()) { GetCache()->Add(Key, Sum); }
+		return Sum;
+	}
+
+	XWDiag::CountCaller(TEXT("Modifiers::Get"));   // 谁在调（性能取样，L9c）
 	XW_DIAG_SCOPE("Modifiers::Get");   // 长跑的分阶段计时（L8c1-3）
 	const FModifierEffectDef* Def = FindEffect(Effect);
 	if (!Def || Def->Scope != Target.Scope) { return FModifierSum(); }

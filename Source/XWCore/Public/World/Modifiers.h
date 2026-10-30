@@ -159,6 +159,21 @@ namespace XWModifiers
 	using FProvider = void (*)(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out);
 	XWCORE_API void AddProvider(FProvider Provider);
 
+	/**
+	 * 在这个作用域里 `Get` 同一个对象、同一项加成只算一次（性能，L9c：后期每回合十万次级）。只在不改世界的地方开（看局面、挑东西）；
+	 * 任何一条令执行完（XWCommand::Issue）就作废，结果和不缓存一样
+	 */
+	struct XWCORE_API FGetCacheScope
+	{
+		FGetCacheScope();
+		~FGetCacheScope();
+		FGetCacheScope(const FGetCacheScope&) = delete;
+		FGetCacheScope& operator=(const FGetCacheScope&) = delete;
+	private:
+		bool bOwner = false;
+	};
+	XWCORE_API void InvalidateGetCache();
+
 	/** 条件种类：在 Subject（已按范围换好的对象）身上判断；ValidateName 读表时查名字（可空） */
 	using FConditionFn = bool (*)(const FXWWorld& World, const FModifierTarget& Subject, FName Name);
 	using FConditionNameCheck = bool (*)(FName Name);

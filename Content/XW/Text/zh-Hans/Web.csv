@@ -352,9 +352,9 @@ Web.Diplo.Info,往来与情报
 Web.Diplo.Recent,最近的事
 Web.Diplo.Actions,能下的
 Web.Diplo.Peace,对方提议和
-Web.Diplo.Deal,对方提交易
+Web.Diplo.Deal,对方提外交
 Web.Diplo.NoCiv,还不认识别的国
-Web.Diplo.DealNote,点「交易」打开谈判桌；宣战先确认
+Web.Diplo.DealNote,点「外交」打开谈判桌；宣战先确认
 Web.Explore.Title,探索
 Web.Explore.En,EXPEDITION · ESC TO RETURN
 Web.Explore.Open,看探索

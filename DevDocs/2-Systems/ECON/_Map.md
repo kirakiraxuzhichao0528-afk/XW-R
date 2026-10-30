@@ -25,7 +25,7 @@ flowchart LR
   LAND_Wonders["构筑神迹<br/>LAND.Wonders"]
   subgraph G_LAND_Yields["产出"]
     LAND_Yields["产出<br/>LAND.Yields"]
-    LAND_Market["集市与私下买卖<br/>LAND.Market"]
+    LAND_Market["集市与拍卖会<br/>LAND.Market"]
   end
   X_GODS -.-> LAND_Wonders
   X_GODS(("GODS"))

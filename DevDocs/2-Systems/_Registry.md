@@ -34,7 +34,7 @@
 | [LAND.Districts](ECON/区域与建筑.md) | 区域与建筑 | L1 |  | XWCore: Entity/DistrictTypes<br>XWCore: Entity/BuildingTypes<br>XWCore: Entity/DistrictRegistry | Buildings.csv<br>Districts.csv<br>Params.csv#District<br>Params.csv#Specialist | 重做 | 在跑 |
 | [LAND.GodSpecials](ECON/神的特色.md) | 神的特色 | L3 | LAND.Districts | XWCore: World/GodSpecials | Buildings.csv#Effects<br>Improvements.csv#Specials | 保留 | 在跑 |
 | [LAND.Improvements](ECON/改良.md) | 地块经营 | L3 |  | XWCore: World/ImprovementTypes<br>XWCore: World/ImprovementContent<br>XWCore: World/Improving<br>XWCore: World/UnitActions<br>XWCore: World/Placement | Improvements.csv<br>ErrandKinds.csv<br>Params.csv#District<br>Params.csv#UnitAction | 保留 | 在跑 |
-| [LAND.Market](ECON/集市与私下买卖.md) | 集市与私下买卖 | L3 | LAND.Yields | XWCore: World/Market<br>XWCore: World/Commerce | Params.csv#Market<br>Params.csv#Commerce | 保留 | 在跑 |
+| [LAND.Market](ECON/集市与私下买卖.md) | 集市与拍卖会 | L3 | LAND.Yields | XWCore: World/Market<br>XWCore: World/Commerce | Params.csv#Market<br>Params.csv#Commerce | 保留 | 在跑 |
 | [LAND.Posts](ECON/建筑岗位.md) | 建筑岗位 | L3 |  | XWCore: World/BuildingPosts | Params.csv#Posts | 保留 | 在跑 |
 | [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger<br>XWCore: World/Projects<br>XWCore: World/ProjectTypes<br>XWCore: World/CityPlans | Projects.csv | 保留 | 在跑 |
 | [LAND.Resources](ECON/资源.md) | 资源 | L1 |  | XWCore: World/ResourceTypes<br>XWCore: World/ResourceContent | Resources.csv | 保留 | 在跑 |

@@ -1288,26 +1288,7 @@ namespace
 				if (Giver != Out.Civ && (!Knowledge || !Knowledge->IsExplored(City->CenterTile))) { continue; }
 				Add(EDealItemKind::City, 0.0f, NAME_None, FItemHandle(), H);
 			}
-			if (!bKnowAll) { return; }
-			TArray<TPair<FName, float>> Stock;
-			SortedStockpile(G, Stock);
-			for (const TPair<FName, float>& S : Stock) { Add(EDealItemKind::Resource, FMath::FloorToFloat(S.Value), S.Key); }
-			for (FCityHandle H : Cities)
-			{
-				TArray<FItemHandle> Stored;
-				XWItems::GetStoredIn(World, H, Stored);
-				for (FItemHandle Item : Stored) { if (XWDiplomacy::CanTradeItem(World, Item, Giver)) { Add(EDealItemKind::Item, 1.0f, NAME_None, Item); } }
-			}
-			TSet<FName> CopySkills;   // 图纸（L9c T1）：有抄本的每种一条；全局唯一那几级交原件（解开了的）
-			{
-				TArray<FItemHandle> Copies;
-				XWSkillResearch::GetStoredCopies(World, Giver, Copies);
-				for (FItemHandle Item : Copies) { FName S; if (XWSkillResearch::IsCopy(World, Item, &S)) { CopySkills.Add(S); } }
-			}
-			for (const FSkillBlueprint& B : G.SkillBlueprints)
-			{
-				if (CopySkills.Contains(B.Skill) || (B.bUnlocked && XWSkillResearch::IsUniqueGrade(World, B.Skill))) { Add(EDealItemKind::Blueprint, 0.0f, B.Skill); }
-			}
+			// 奇珍与战略资源、物品、图纸不再列：货一律走集市与拍卖会（L9c 货物流通收拢 G1，用户定）
 		}
 	};
 }
@@ -1315,6 +1296,7 @@ namespace
 FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 {
 	XW_DIAG_SCOPE("Observe::Person");   // 长跑的分阶段计时（L8c1-3）
+	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能，L9c）
 	FPersonObservation Out;
 	Out.Turn = World.GetCurrentTurn();
 	const FPerson* P = World.GetEntities().FindPerson(Handle);
@@ -1376,6 +1358,7 @@ FPersonObservation ObservePerson(const FXWWorld& World, FPersonHandle Handle)
 FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 {
 	XW_DIAG_SCOPE("Observe::City");   // 长跑的分阶段计时（L8c1-3）
+	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能，L9c）
 	FCityObservation Out;
 	Out.Turn = World.GetCurrentTurn();
 	Out.City = CityHandle;
@@ -1470,6 +1453,7 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle CivHandle)
 {
 	XW_DIAG_SCOPE("Observe::Civ");   // 长跑的分阶段计时（L8c1-3）
+	const XWModifiers::FGetCacheScope ModifierCache;   // 看局面不改世界：同一对象同一项加成只算一次（性能，L9c）
 	FCivObservation Out;
 	Out.Turn = World.GetCurrentTurn();
 	Out.Civ = CivHandle;

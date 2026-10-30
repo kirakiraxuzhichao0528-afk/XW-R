@@ -31,7 +31,7 @@ Demo.MethodOk,选定
 Demo.MethodTitle,选这一条？
 Demo.MethodWhat,「{Name}」
 Demo.DealDone,和「{Civ}」成交
-Demo.DealRejected,对方拒绝了这份交易；可以点「让这一交易更公平」看看他们要什么
+Demo.DealRejected,对方拒绝了这份外交提议；可以点「让这份提议更公平」看看他们要什么
 Demo.DefaultCapitalName,犹格之城
 Demo.DefenseEmpty,城防已空
 Demo.DemandRejected,对方拒绝了索要
@@ -172,7 +172,6 @@ GameUI.Resume,继续
 GameUI.Save,保存游戏
 GameUI.Settings,设置
 GameUI.ToFront,回主菜单
-GameUI.TurnFmt,第 {Turn} 回合
 GameUI.YearFmt,第 {Year} 年
 
 Lens.Believers,信{God} {Count}

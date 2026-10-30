@@ -19,6 +19,7 @@
 #include "World/Items.h"
 #include "World/Projects.h"
 #include "World/ResourceTypes.h"
+#include "World/ImprovementTypes.h"
 #include "World/AIDecisions.h"
 #include "World/Bonds.h"
 #include "World/Network.h"
@@ -426,13 +427,30 @@ namespace
 					else if (R == EProjectResult::DistrictBusy) { ++CraftBusy; }
 					else { ++CraftNoPlace; }
 				}
+				float Strategic = 0.0f;   // 战略资源存量合计（L9c 货物流通收拢：打造卡在战略资源时看是没矿还是没开）
 				for (const TPair<FName, float>& S : C->ResourceStockpile)
 				{
 					const FResourceDefinition* Def = XWResources::Find(S.Key);
 					if (Def && Def->Class == EResourceClass::Luxury && S.Value >= 2.0f) { ++LuxKinds; }
+					if (Def && Def->Class == EResourceClass::Strategic) { Strategic += S.Value; }
 				}
-				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s equipment: worn %d, stored %d, carried %d | ranked %d, ranked wearing %d | craft cities open %d, busy %d, locked %d, no smithy %d | luxury kinds >= 2: %d"),
-					Turn, *C->Name, G.Worn, G.Stored, G.Carried, Ranked, RankedWearing, CraftOpen, CraftBusy, CraftLocked, CraftNoPlace, LuxKinds);
+				int32 StrategicTiles = 0, StrategicWorked = 0;   // 领土里的战略资源格、其中改良了并看得见的（进存量的）
+				for (FCityHandle CH : CivCities)
+				{
+					const FCity* City = World.GetCities().Find(CH);
+					if (!City) { continue; }
+					for (int32 T : City->OwnedTiles)
+					{
+						const FTile& Tile = World.GetMap().GetTile(T);
+						const FResourceDefinition* Res = Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
+						if (!Res || Res->Class != EResourceClass::Strategic) { continue; }
+						++StrategicTiles;
+						const FImprovementDef* Imp = Tile.GetWorkingImprovement().IsValid() ? XWImprovements::Find(Tile.Improvement) : nullptr;
+						if (Imp && Imp->Improves(Res->Name) && XWResources::IsVisibleTo(*Res, &C->Progress)) { ++StrategicWorked; }
+					}
+				}
+				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s equipment: worn %d, stored %d, carried %d | ranked %d, ranked wearing %d | craft cities open %d, busy %d, locked %d, no smithy %d | luxury kinds >= 2: %d | strategic stock %.0f, tiles %d, worked %d"),
+					Turn, *C->Name, G.Worn, G.Stored, G.Carried, Ranked, RankedWearing, CraftOpen, CraftBusy, CraftLocked, CraftNoPlace, LuxKinds, Strategic, StrategicTiles, StrategicWorked);
 			}
 		}
 		// 持有的账按产出与原因的合计（第一版落地 L9c-E4，数值模型读）：从开局起的累计，进（落到持有者手里）、出（从持有者手里走）；
@@ -838,7 +856,7 @@ void PrintSummary(const FXWWorld& World)
 		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
 	}
 	// 规则兜底的王（L8c5）：挑中了没下成的敕令（敕令.原因）、朱批（事由.朱批）
-	for (const TCHAR* Category : { TEXT("OracleDone"), TEXT("OracleFailed"), TEXT("OracleWar") })   // 神谕逐条（L9c 神谕过期 O1）：办成用了几回合、没办成做到几成与派没派人；神谕带来的宣战
+	for (const TCHAR* Category : { TEXT("OracleDone"), TEXT("OracleFailed"), TEXT("OracleWar") })   // 神谕逐条（L9c 神谕过期 O1）：办成用了几回合、没办成做到几成与派没派人
 	{
 		const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Category);
 		if (!Got) { continue; }

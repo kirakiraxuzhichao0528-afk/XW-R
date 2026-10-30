@@ -87,7 +87,7 @@ namespace
 	}
 
 	/** 某人当某职位交出的条目：只交这一种作用对象的，按他那一项四维乘好 */
-	void Emit(const FXWWorld& World, const FRegimeOfficeDef& Office, const FPerson& Holder, EModifierScope Scope, FName PolityId, TArray<FModifierHit>& Out)
+	void Emit(const FXWWorld& World, const FRegimeOfficeDef& Office, const FPerson& Holder, EModifierScope Scope, FName PolityId, TArray<FModifierHit>& Out, TOptional<float>& OfficePct)
 	{
 		for (const FModifierEntry& E : Office.Effects)
 		{
@@ -101,7 +101,9 @@ namespace
 			Hit.Entry.Value *= XWCombatStats::GetAttributeScale(Holder.Attributes, E.ScaleBy, World.CombatParams);
 			if (Office.Tier > 1)   // 长老会堂、王者大帐：本国二、三级职位给的加成 +（5h）
 			{
-				Hit.Entry.Value *= FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCiv(Holder.Civilization), TEXT("OfficeEffectPct")).Percent / 100.0f);
+				// 本国的「职位效果加成」一次收集里只查一次（性能：原来每条职位加成都查一遍，套着查加成，b50l 起每回合四万次；结果不变）
+				if (!OfficePct.IsSet()) { OfficePct = XWModifiers::Get(World, FModifierTarget::OfCiv(Holder.Civilization), TEXT("OfficeEffectPct")).Percent; }
+				Hit.Entry.Value *= FMath::Max(0.0f, 1.0f + OfficePct.GetValue() / 100.0f);
 			}
 		}
 	}
@@ -118,14 +120,16 @@ namespace
 			const FPerson* G = World.GetEntities().FindPerson(Governor);
 			const FRegimeOfficeDef* Office = G ? GovernorOffice(World, *City, Governor) : nullptr;
 			if (!Office) { return; }
-			Emit(World, *Office, *G, EModifierScope::City, Polity->Id, Out);
+			TOptional<float> OfficePct;   // 同一国（城主和他的下属都是本国的人）
+			Emit(World, *Office, *G, EModifierScope::City, Polity->Id, Out, OfficePct);
 			TArray<FPersonHandle> Subs;
 			GetSubordinates(World, Governor, Subs);
 			for (FPersonHandle S : Subs)
 			{
 				const FPerson* SP = World.GetEntities().FindPerson(S);
 				const FRegimeOfficeDef* SO = GetOffice(World, S);
-				if (SP && SO) { Emit(World, *SO, *SP, EModifierScope::City, Polity->Id, Out); }
+				if (SP && SO && SP->Civilization == G->Civilization) { Emit(World, *SO, *SP, EModifierScope::City, Polity->Id, Out, OfficePct); }
+				else if (SP && SO) { TOptional<float> Other; Emit(World, *SO, *SP, EModifierScope::City, Polity->Id, Out, Other); }
 			}
 		}
 		else if (Target.Scope == EModifierScope::Person)
@@ -133,7 +137,8 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(Target.Person);
 			const FRegimeDef* Polity = P && !P->IsMonster() ? XWRegime::GetActive(World, P->Civilization, ERegimeKind::Polity) : nullptr;
 			const FRegimeOfficeDef* Office = Polity ? GetOffice(World, Target.Person) : nullptr;
-			if (Office) { Emit(World, *Office, *P, EModifierScope::Person, Polity->Id, Out); }
+			TOptional<float> OfficePct;
+			if (Office) { Emit(World, *Office, *P, EModifierScope::Person, Polity->Id, Out, OfficePct); }
 		}
 	}
 

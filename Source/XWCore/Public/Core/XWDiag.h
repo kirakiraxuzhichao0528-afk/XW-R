@@ -26,13 +26,20 @@ namespace XWDiag
 
 	XWCORE_API void AddTime(const TCHAR* Name, double Seconds);
 
+	/** 现在在哪一段计时里（最里层的 `XW_DIAG_SCOPE` 名字；不在任何一段里是空） */
+	XWCORE_API const TCHAR*& CurrentScopeRef();
+
 	struct FScope
 	{
 		const TCHAR* Name;
+		const TCHAR* Parent;
 		double Start;
-		explicit FScope(const TCHAR* InName) : Name(InName), Start(IsOn() ? FPlatformTime::Seconds() : -1.0) {}
-		~FScope() { if (Start >= 0.0) { AddTime(Name, FPlatformTime::Seconds() - Start); } }
+		explicit FScope(const TCHAR* InName) : Name(InName), Parent(CurrentScopeRef()), Start(IsOn() ? FPlatformTime::Seconds() : -1.0) { CurrentScopeRef() = InName; }
+		~FScope() { CurrentScopeRef() = Parent; if (Start >= 0.0) { AddTime(Name, FPlatformTime::Seconds() - Start); } }
 	};
+
+	/** 记一次「Callee 是在哪一段计时里被调的」（`[XW.Perf]` 里列调它最多的几段；性能取样用，L9c） */
+	XWCORE_API void CountCaller(const TCHAR* Callee);
 
 	/** 打一截 `[XW.Perf]`：这 `Turns` 回合里每回合平均花多少毫秒、调几次，最贵的 `Top` 项；打完清零 */
 	XWCORE_API void DumpTimes(int32 Turn, int32 Turns, int32 Top = 30);

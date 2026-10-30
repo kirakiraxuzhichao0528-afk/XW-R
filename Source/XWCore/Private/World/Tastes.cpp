@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Tastes.h"
+#include "Core/XWDiag.h"
 #include "World/Holdings.h"
 
 #include "Core/XWData.h"
@@ -501,8 +502,42 @@ bool FillsNeed(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
 	return GiftFillsNeed(World, Person, *It, Needs);
 }
 
+namespace
+{
+	TMap<TPair<FCivilizationHandle, FItemHandle>, bool>*& NeedCache() { static TMap<TPair<FCivilizationHandle, FItemHandle>, bool>* Cache = nullptr; return Cache; }
+	bool IsNeededInCivUncached(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item);
+}
+
+FNeedCacheScope::FNeedCacheScope()
+{
+	if (!NeedCache()) { NeedCache() = &Cache; bOwner = true; }   // 套着开只认最外层
+}
+
+FNeedCacheScope::~FNeedCacheScope()
+{
+	if (bOwner) { NeedCache() = nullptr; }
+}
+
+void InvalidateNeedCache()
+{
+	if (NeedCache()) { NeedCache()->Reset(); }
+}
+
 bool IsNeededInCiv(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item)
 {
+	if (!NeedCache()) { return IsNeededInCivUncached(World, Civ, Item); }
+	const TPair<FCivilizationHandle, FItemHandle> Key(Civ, Item);
+	if (const bool* Hit = NeedCache()->Find(Key)) { return *Hit; }
+	const bool bNeeded = IsNeededInCivUncached(World, Civ, Item);
+	NeedCache()->Add(Key, bNeeded);
+	return bNeeded;
+}
+
+namespace
+{
+bool IsNeededInCivUncached(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle Item)
+{
+	XW_DIAG_SCOPE("IsNeededInCiv (uncached)");   // 性能取样
 	const FItemInstance* It = World.Items.Find(Item);
 	const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
 	if (!Def || (Def->Category != XWItems::GetAppeasementCategory() && Def->Category != XWItems::GetEquipmentCategory())) { return false; }
@@ -515,6 +550,7 @@ bool IsNeededInCiv(const FXWWorld& World, FCivilizationHandle Civ, FItemHandle I
 		if (FillsNeed(World, H, Item)) { return true; }
 	}
 	return false;
+}
 }
 
 void GetGiftOptions(const FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, TArray<FGiftOption>& Out)

@@ -3,6 +3,7 @@
 // 装备适性（第一版落地 L9c 装备适性与术式搭配 G1、G2；规则见 Aptitude.h）
 
 #include "World/Aptitude.h"
+#include "Core/XWDiag.h"
 
 #include "Core/XWParams.h"
 #include "Entity/EntityRegistry.h"
@@ -148,6 +149,7 @@ bool IsFrozen(const FXWWorld& World, FPersonHandle Person) { return FindFrozen(W
 
 float GetGearMultiplier(const FXWWorld& World, FPersonHandle Person, const FItemInstance& Item)
 {
+	XW_DIAG_SCOPE("GetGearMultiplier");   // 性能取样
 	const FEquipmentDef* Def = XWEquipment::Find(Item.DefId);
 	if (!Def) { return 1.0f; }
 	const FAptitudeParams& P = AptP();
