@@ -9,6 +9,7 @@
 #include "World/Church.h"
 #include "World/Commands.h"
 #include "World/Commerce.h"
+#include "World/Rules.h"
 #include "World/Aptitude.h"
 #include "World/EquipmentTypes.h"
 #include "World/SkillResearch.h"
@@ -263,6 +264,12 @@ namespace
 					}
 				});
 				for (const FConsignment& C : World.Commerce.Consignments) { const FItemInstance* It = World.Items.Find(C.Item); if (It && XWEquipment::Find(It->DefId)) { ++ConsignedGear; } }
+				{   // 按人的晋升信心（L9c 晋升信心）：每人每一阶第一次判定有没有信心；有信心卡着的，结束的按原因、卡了几年，还卡着的几人、几年
+					const XWRules::FConfidenceDiag D = XWRules::GetConfidenceDiag(World);
+					const int32 Ended = D.Promoted + D.GaveUp + D.Died;
+					UE_LOG(LogTemp, Display, TEXT("[XW.Confidence] turn %d judged confident %d unsure %d | ended %d promoted %d gave up %d died %d years %.1f | still holding %d years %.1f"),
+						Turn, D.Confident, D.Unsure, Ended, D.Promoted, D.GaveUp, D.Died, D.EndedYears, D.Open, D.OpenYears);
+				}
 				UE_LOG(LogTemp, Display, TEXT("[XW.Gear] turn %d people %d frozen %d | best weapon S %d A %d B %d C %d | worn %d fit %d | consigned gear %d"),
 					Turn, People, World.Aptitudes.Frozen.Num(), Best[0], Best[1], Best[2], Best[3], Worn, Fit, ConsignedGear);
 			}

@@ -4084,9 +4084,55 @@ namespace
 	 * 下一阶用得上的那几件（安抚物之前的几关都过了、照晋升的挑法挑得出来的）：带着它们马上能升就留着；卡在理性、神性的，对自己晋升有信心才留（`IsConfidentToPromote`，L9c 晋升信心）；
 	 * 其余挂到他所在那座本国城的集市寄卖（L9c 交易第二轮；原来交回首都库）。长跑诊断 `AppeasementReturn`：每件 KeptReady / KeptConfident / ConsignedUnsure / Consigned
 	 */
+	// 按人的晋升信心诊断（L9c 晋升信心，用户定加）：只记不存档、不影响规则；世界回合倒退（新开一局）时清空
+	struct FConfidenceWatch { int32 JudgedRank = -1; int32 StartTurn = 0; bool bOpen = false; };
+	TMap<FPersonHandle, FConfidenceWatch> GConfidenceWatch;
+	XWRules::FConfidenceDiag GConfidenceDiag;
+	int32 GConfidenceTurn = -1;
+
+	float YearsSince(const FXWWorld& World, int32 Turn) { return (World.GetCurrentTurn() - Turn) / (float)FMath::Max(1, World.AgingParams.TurnsPerYear); }
+
+	void CloseConfidence(const FXWWorld& World, FConfidenceWatch& W, int32 XWRules::FConfidenceDiag::* Reason)
+	{
+		if (!W.bOpen) { return; }
+		W.bOpen = false;
+		++(GConfidenceDiag.*Reason);
+		GConfidenceDiag.EndedYears += YearsSince(World, W.StartTurn);
+	}
+
+	/** 每个年头一次：升了一阶的、死了的结掉 */
+	void TickConfidenceWatch(const FXWWorld& World)
+	{
+		const int32 Turn = World.GetCurrentTurn();
+		if (Turn < GConfidenceTurn) { GConfidenceWatch.Reset(); GConfidenceDiag = XWRules::FConfidenceDiag(); }
+		if (Turn == GConfidenceTurn) { return; }
+		GConfidenceTurn = Turn;
+		for (TPair<FPersonHandle, FConfidenceWatch>& E : GConfidenceWatch)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(E.Key);
+			if (!P) { CloseConfidence(World, E.Value, &XWRules::FConfidenceDiag::Died); }
+			else if ((int32)P->Rank > E.Value.JudgedRank) { CloseConfidence(World, E.Value, &XWRules::FConfidenceDiag::Promoted); }
+		}
+	}
+
+	/** 交回安抚物时判了一次信心：这一阶第一次判的记一笔；卡着的人这一年判成没信心 = 交出件 */
+	void NoteConfidence(const FXWWorld& World, FPersonHandle H, const FPerson& P, bool bConfident)
+	{
+		FConfidenceWatch& W = GConfidenceWatch.FindOrAdd(H);
+		if ((int32)P.Rank != W.JudgedRank)
+		{
+			CloseConfidence(World, W, &XWRules::FConfidenceDiag::Promoted);
+			W.JudgedRank = (int32)P.Rank;
+			++(bConfident ? GConfidenceDiag.Confident : GConfidenceDiag.Unsure);
+			if (bConfident) { W.bOpen = true; W.StartTurn = World.GetCurrentTurn(); }
+		}
+		else if (!bConfident) { CloseConfidence(World, W, &XWRules::FConfidenceDiag::GaveUp); }
+	}
+
 	void ReturnAppeasement(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		if (!XWAging::IsNewYear(World)) { return; }
+		TickConfidenceWatch(World);
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Capital.IsSet() || !Civ) { return; }
@@ -4118,7 +4164,9 @@ namespace
 				if (Keep.Num() > 0 && !(bAllHeld && XWSequence::CanPromote(World, H, City, NAME_None, Keep) == EBreakthroughResult::Ok))   // 带着这几件还升不了（理性、神性等）：看信心
 				{
 					Kept = TEXT("KeptConfident");
-					if (!IsConfidentToPromote(World, CivHandle, H, *P)) { Unsure = MoveTemp(Keep); Keep.Reset(); }
+					const bool bConfident = IsConfidentToPromote(World, CivHandle, H, *P);
+					NoteConfidence(World, H, *P, bConfident);
+					if (!bConfident) { Unsure = MoveTemp(Keep); Keep.Reset(); }
 				}
 			}
 			const FCityHandle Market = City.IsSet() && World.GetCities().Find(City) && World.GetCities().Find(City)->Civilization == CivHandle ? City : Capital;
@@ -4979,6 +5027,19 @@ bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
 	XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
 	Stock.Sort();
 	return PickPromotionItems(World, Person, *P, Stock).Contains(Item);   // 首都库里的要赐到他身上才算数（L9c 交易第二轮），这里只问「赐了能不能凑齐」
+}
+
+FConfidenceDiag GetConfidenceDiag(const FXWWorld& World)
+{
+	FConfidenceDiag D = World.GetCurrentTurn() < GConfidenceTurn ? FConfidenceDiag() : GConfidenceDiag;
+	if (World.GetCurrentTurn() >= GConfidenceTurn)
+	{
+		for (const TPair<FPersonHandle, FConfidenceWatch>& E : GConfidenceWatch)
+		{
+			if (E.Value.bOpen) { ++D.Open; D.OpenYears += YearsSince(World, E.Value.StartTurn); }
+		}
+	}
+	return D;
 }
 
 void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)

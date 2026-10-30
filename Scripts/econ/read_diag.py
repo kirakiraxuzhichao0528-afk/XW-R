@@ -12,6 +12,7 @@
     m_reason     [XW.Reason]：每 50 回合，理性池余额、活人的理性容量（人数、平均、不到 100 的）、各神吸收的、道具凝固的（Q-131）
     m_trade      [XW.Trade] turn：每 50 回合，供需系数（条数、最低、最高、平均）、图纸抄本、图纸、挂着的拍品与出价、开过几场（L9c T6）
     m_auction    [XW.Trade] auction … lot：拍卖会每件成交（第几场、拍品、成交价、估价、几个出价）
+    m_confidence [XW.Confidence]：每 50 回合，按人的晋升信心（每人每一阶第一次判定有信心 / 没信心几人；有信心卡着的结束了几段：升成、交出件、死了，一共几年；还卡着几人、到现在几年；L9c 晋升信心）
     m_gear       [XW.Gear]：每 50 回合，人数、定型了几人、最合身那类武器的档（S A B C 各几人）、穿着几件、合身（≥ A）几件、寄卖着几件装备（L9c 装备适性）
     m_runs       这一局：回合数、理性守恒误差
 """
@@ -22,7 +23,7 @@ DB = os.path.join(ROOT, 'Saved', 'econ', 'chains.db')
 
 
 def parse(path):
-	cov, net, ledger, econ, reason, trade, auction, gear = [], [], [], [], [], [], [], []
+	cov, net, ledger, econ, reason, trade, auction, gear, conf = [], [], [], [], [], [], [], [], []
 	group = None
 	turns = 0
 	conservation = None
@@ -85,6 +86,10 @@ def parse(path):
 			g = m.groups()
 			auction.append((int(g[0]), int(g[1]), g[2], float(g[3]), float(g[4]), int(g[5])))
 			continue
+		m = re.match(r'\[XW\.Confidence\] turn (\d+) judged confident (\d+) unsure (\d+) \| ended (\d+) promoted (\d+) gave up (\d+) died (\d+) years ([\d.]+) \| still holding (\d+) years ([\d.]+)', line)
+		if m:
+			conf.append(tuple(float(x) if '.' in x else int(x) for x in m.groups()))
+			continue
 		m = re.match(r'\[XW\.Gear\] turn (\d+) people (\d+) frozen (\d+) \| best weapon S (\d+) A (\d+) B (\d+) C (\d+) \| worn (\d+) fit (\d+) \| consigned gear (\d+)', line)
 		if m:
 			gear.append(tuple(int(x) for x in m.groups()))
@@ -99,7 +104,7 @@ def parse(path):
 		m = re.search(r'conservation holds: error ([\d.]+)', line)
 		if m:
 			conservation = float(m.group(1))
-	return cov, net, ledger, econ, reason, trade, auction, gear, turns, conservation
+	return cov, net, ledger, econ, reason, trade, auction, gear, conf, turns, conservation
 
 
 def main():
@@ -108,7 +113,7 @@ def main():
 		return
 	path = sys.argv[1]
 	tag = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else os.path.splitext(os.path.basename(path))[0].replace('sim_', '')
-	cov, net, ledger, econ, reason, trade, auction, gear, turns, cons = parse(path)
+	cov, net, ledger, econ, reason, trade, auction, gear, conf, turns, cons = parse(path)
 	con = sqlite3.connect(DB)
 	cur = con.cursor()
 	cur.execute('CREATE TABLE IF NOT EXISTS m_runs (run TEXT, log TEXT, turns INTEGER, conservation REAL)')
@@ -125,8 +130,9 @@ def main():
 		for col in ['app_ready', 'app_confident', 'app_unsure', 'app_consigned']:
 			cur.execute('ALTER TABLE m_trade ADD COLUMN %s INTEGER' % col)
 	cur.execute('CREATE TABLE IF NOT EXISTS m_auction (run TEXT, auction INTEGER, lot INTEGER, item TEXT, price REAL, value REAL, bids INTEGER)')
+	cur.execute('CREATE TABLE IF NOT EXISTS m_confidence (run TEXT, turn INTEGER, confident INTEGER, unsure INTEGER, ended INTEGER, promoted INTEGER, gave_up INTEGER, died INTEGER, ended_years REAL, open INTEGER, open_years REAL)')
 	cur.execute('CREATE TABLE IF NOT EXISTS m_gear (run TEXT, turn INTEGER, people INTEGER, frozen INTEGER, s INTEGER, a INTEGER, b INTEGER, c INTEGER, worn INTEGER, fit INTEGER, consigned INTEGER)')
-	for t in ['m_runs', 'm_coverage', 'm_net', 'm_ledger', 'm_econ', 'm_reason', 'm_trade', 'm_auction', 'm_gear']:
+	for t in ['m_runs', 'm_coverage', 'm_net', 'm_ledger', 'm_econ', 'm_reason', 'm_trade', 'm_auction', 'm_gear', 'm_confidence']:
 		cur.execute('DELETE FROM %s WHERE run = ?' % t, (tag,))
 	cur.execute('INSERT INTO m_runs VALUES (?, ?, ?, ?)', (tag, path, turns or 400, cons))
 	cur.executemany('INSERT INTO m_coverage VALUES (?, ?, ?, ?)', [(tag,) + c for c in cov])
@@ -136,6 +142,7 @@ def main():
 	cur.executemany('INSERT INTO m_reason VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in reason])
 	cur.executemany('INSERT INTO m_trade VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in trade])
 	cur.executemany('INSERT INTO m_auction VALUES (?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in auction])
+	cur.executemany('INSERT INTO m_confidence VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in conf])
 	cur.executemany('INSERT INTO m_gear VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in gear])
 	con.commit()
 	print('%s: coverage %d, net %d, ledger %d, econ %d, reason %d, trade %d, auction %d, turns %s, conservation %s' % (tag, len(cov), len(net), len(ledger), len(econ), len(reason), len(trade), len(auction), turns, cons))
