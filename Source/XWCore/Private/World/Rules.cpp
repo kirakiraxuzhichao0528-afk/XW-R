@@ -29,6 +29,7 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/SpecialistTypes.h"
 #include "World/CityYields.h"
+#include "Algo/BinarySearch.h"
 #include "Algo/StableSort.h"
 #include "Vision/CivilizationKnowledge.h"
 #include "Movement/HexPathfinder.h"
@@ -4771,14 +4772,12 @@ namespace
 		return PickPromotionItems(World, Person, *P, Stock).Contains(Item);
 	}
 
-	/** 缺两件时（L9c 货不够 ③）：加上 Item 和 Other 两件就凑得齐，而且两件都用得上 */
-	bool PromotesIfAddedPair(const FXWWorld& World, FPersonHandle Person, FItemHandle Item, FItemHandle Other)
+	/** 缺两件时（L9c 货不够 ③）：加上 Item 和 Other 两件就凑得齐，而且两件都用得上。Base 是首都国库排好序的库存（调用方整理一次，性能） */
+	bool PromotesIfAddedPair(const FXWWorld& World, FPersonHandle Person, FItemHandle Item, FItemHandle Other, const TArray<FItemHandle>& Base)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Person);
 		if (!P || Item == Other) { return false; }
-		TArray<FItemHandle> Stock;
-		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
-		Stock.Sort();
+		TArray<FItemHandle> Stock = Base;
 		Stock.Add(Item);
 		Stock.Add(Other);
 		const TArray<FItemHandle> Picked = PickPromotionItems(World, Person, *P, Stock);
@@ -5116,9 +5115,30 @@ namespace
 				IssueOne(World, Stats, C);
 			};
 			bool bBought = false;
+			// 首都国库每人只整理一次；「已经凑得齐」也只判一次（PromotesIfAdded 前面那几关调用方都查过了，性能，L9c b50m 第 400 回合这片 4.7 秒）
+			TArray<FItemHandle> Base;
+			XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Base);
+			Base.Sort();
+			const bool bAlready = Fits.Num() > 0 && PickPromotionItems(World, H, *P, Base).Num() > 0;
+			// 加上一件凑不凑得齐只看它的种类与档（挑法按档排、同种只用一件、新加的排在同档最后），同种同档只算一次
+			TMap<TPair<FName, int32>, bool> AddedFits;
+			auto CompletesWith = [&](FItemHandle Item) -> bool
+			{
+				if (bAlready) { return false; }
+				const FItemInstance* It = World.Items.Find(Item);
+				if (!It) { return false; }
+				const bool bInBase = Algo::BinarySearch(Base, Item) != INDEX_NONE;   // 挂在首都、本来就在库里的那件位置不同，不进缓存
+				const TPair<FName, int32> Key(It->DefId, (int32)It->Tier);
+				if (const bool* Hit = bInBase ? nullptr : AddedFits.Find(Key)) { return *Hit; }
+				TArray<FItemHandle> Stock = Base;
+				Stock.Add(Item);
+				const bool bFits = PickPromotionItems(World, H, *P, Stock).Contains(Item);
+				if (!bInBase) { AddedFits.Add(Key, bFits); }
+				return bFits;
+			};
 			for (const FOffer* O : Fits)   // 加上这一件就凑齐
 			{
-				if (!PromotesIfAdded(World, H, O->Item)) { continue; }
+				if (!CompletesWith(O->Item)) { continue; }
 				BuyOne(*O, TEXT("Rule.Why.MarketBuyPromote"));
 				bBought = true;
 				break;   // 一人一回合买一件
@@ -5132,7 +5152,7 @@ namespace
 			{
 				for (int32 B = 0; B < Look; ++B)
 				{
-					if (A == B || Fits[A]->Price + Fits[B]->Price > Gold || !PromotesIfAddedPair(World, H, Fits[A]->Item, Fits[B]->Item)) { continue; }
+					if (A == B || Fits[A]->Price + Fits[B]->Price > Gold || !PromotesIfAddedPair(World, H, Fits[A]->Item, Fits[B]->Item, Base)) { continue; }
 					BuyOne(*Fits[A], TEXT("Rule.Why.MarketBuyPromoteFirst"));
 					bBought = true;
 					break;
@@ -5470,14 +5490,22 @@ namespace
 
 bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
 {
+	TArray<FItemHandle> Picks;
+	GetPromotionPicks(World, Person, Picks);
+	return Picks.Contains(Item);
+}
+
+void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>& Out)
+{
+	Out.Reset();
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	const FCityHandle City = World.GetCities().GetCityOf(Person);
-	if (!P || P->IsMonster() || !City.IsSet() || World.GetPathwayOf(Person).IsNone()) { return false; }
-	if (XWSequence::CanPromote(World, Person, City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { return false; }   // 安抚物之前的几关还没过
+	if (!P || P->IsMonster() || !City.IsSet() || World.GetPathwayOf(Person).IsNone()) { return; }
+	if (XWSequence::CanPromote(World, Person, City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { return; }   // 安抚物之前的几关还没过
 	TArray<FItemHandle> Stock;
 	XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
 	Stock.Sort();
-	return PickPromotionItems(World, Person, *P, Stock).Contains(Item);   // 首都库里的要赐到他身上才算数（L9c 交易第二轮），这里只问「赐了能不能凑齐」
+	Out = PickPromotionItems(World, Person, *P, Stock);   // 首都库里的要赐到他身上才算数（L9c 交易第二轮），这里只问「赐了能不能凑齐」
 }
 
 FConfidenceDiag GetConfidenceDiag(const FXWWorld& World)

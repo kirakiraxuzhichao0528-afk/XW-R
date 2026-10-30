@@ -675,11 +675,13 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		for (const FCourtPerson& P : C.People)
 		{
 			if (P.Tier == 0 && !P.bFavorite) { continue; }
+			TOptional<TArray<FItemHandle>> Picks;   // 赐了能凑齐的那几件：每人只判一次（性能，L9c b50m 第 400 回合这道 1.3 秒）
 			for (FItemHandle It : Stored)
 			{
 				const FItemInstance* I = World.Items.Find(It);
 				const bool bAppeasement = I && XWItems::FindDef(I->DefId) && XWItems::FindDef(I->DefId)->Category == XWItems::GetAppeasementCategory();
-				if (bAppeasement ? !XWRules::PromotesWith(World, P.H, It) : !XWTastes::FillsNeed(World, P.H, It)) { continue; }   // 安抚物只赐拿着就能升的（L9c 第三轮 3-1）；装备照旧
+				if (bAppeasement && !Picks.IsSet()) { XWRules::GetPromotionPicks(World, P.H, Picks.Emplace()); }
+				if (bAppeasement ? !Picks->Contains(It) : !XWTastes::FillsNeed(World, P.H, It)) { continue; }   // 安抚物只赐拿着就能升的（L9c 第三轮 3-1）；装备照旧
 				FXWCommand Cmd = EdictCommand(C, Def);
 				Cmd.Target = P.H;
 				Cmd.Item = It;

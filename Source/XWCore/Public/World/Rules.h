@@ -179,6 +179,8 @@ namespace XWRules
 	 * 照晋升的挑法从他身上的、首都库里的挑出这一次的几件，里面有这件、拿着它们晋升检查过得去
 	 */
 	XWCORE_API bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item);
+	/** 同 PromotesWith，一次给出首都库里赐了能凑齐的那几件（不在里面的件 PromotesWith 都是 false；性能：朝廷赐安抚物逐件问会每件重判一遍） */
+	XWCORE_API void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>& Out);
 
 	/** 统计汇总成几行中文（长跑末尾、开发命令用） */
 	XWCORE_API void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines);
