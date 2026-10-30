@@ -78,13 +78,13 @@ namespace
 		return false;
 	}
 
-	/** 加完 Gain 点之后会不会改信：对这位神到 50 而且比他对别的神都高（同立场 `AddFaith` 的判定） */
+	/** 加完 Gain 点之后会不会改信：对这位神到信仰线（`Stances.FaithLine`）而且比他对别的神都高（同立场 `AddFaith` 的判定） */
 	bool WouldConvert(const FXWWorld& World, FPersonHandle H, FGodHandle God, float Gain, float* OutNeed = nullptr)
 	{
 		const float Now = XWStances::GetFaith(World, H, God);
 		float BestOther = 0.0f;
 		World.GetGods().ForEachGod([&](FGodHandle G, const FGod&) { if (G != God) { BestOther = FMath::Max(BestOther, XWStances::GetFaith(World, H, G)); } });
-		const float Want = FMath::Max(50.0f, BestOther + KINDA_SMALL_NUMBER);   // 50 同立场 GetMainGodByFaith
+		const float Want = FMath::Max(XWParams::Get<FStancesParams>().FaithLine, BestOther + KINDA_SMALL_NUMBER);   // 同立场 GetMainGodByFaith
 		if (OutNeed) { *OutNeed = FMath::Max(0.0f, Want - Now); }
 		return FMath::Min(Now + Gain, XWParams::Get<FStancesParams>().FaithMax) >= Want;
 	}
@@ -235,7 +235,7 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	int32 Converted = 0;
 	for (const TPair<FPersonHandle, float>& G : Gains)
 	{
-		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"));   // 立场入口：到 50 而且最高由立场改信（5c）
+		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"));   // 立场入口：到信仰线而且最高由立场改信（5c）
 		if (const FPerson* P = World.GetEntities().FindPerson(G.Key); P && P->MainGod == God) { ++Converted; }
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s finished preaching to %s (preach %.1f, %d unbelievers): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Plan.Unbelievers, Converted);
@@ -450,7 +450,7 @@ int32 TickPassiveSpread(FXWWorld& World)
 				const float Room = World.FaithParams.PassiveFaithCap - XWStances::GetFaith(World, H, Pr.Key);   // 只推到这里（L5c：背景压力推不过 50）
 				if (Room <= 0.0f) { continue; }
 				const float Gain = FMath::Min(Room, Base * Pull / FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, Pr.Key)));
-				XWStances::AddFaith(World, H, Pr.Key, Gain, TEXT("PassiveSpread"));   // 立场入口：到 50 而且最高由立场改信
+				XWStances::AddFaith(World, H, Pr.Key, Gain, TEXT("PassiveSpread"));   // 立场入口：到信仰线而且最高由立场改信
 				if (const FPerson* After = World.GetEntities().FindPerson(H); After && After->MainGod == Pr.Key)
 				{
 					++Converted;
@@ -491,7 +491,7 @@ int32 TickConversion(FXWWorld& World)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(Specialist);
 			if (!Person || Person->IsMonster() || Person->MainGod.IsSet()) { continue; }
-			const float Faith = XWStances::AddFaith(World, Specialist, Civ->PrimaryGod, PerTurn, TEXT("Converted"));   // 立场入口：到 50 由立场改信
+			const float Faith = XWStances::AddFaith(World, Specialist, Civ->PrimaryGod, PerTurn, TEXT("Converted"));   // 立场入口：到信仰线由立场改信
 			if (World.GetEntities().FindPerson(Specialist)->MainGod != Civ->PrimaryGod) { continue; }
 			++Converted;
 			const FGod* God = World.GetGods().Find(Civ->PrimaryGod);

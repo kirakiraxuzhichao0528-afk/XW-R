@@ -284,7 +284,7 @@ FGodHandle GetMainGodByFaith(const FXWWorld& World, FPersonHandle Person)
 	TArray<TPair<FNetNode, float>> Faiths;
 	CollectFaith(World, FNetNode::Of(Person), Faiths);   // 按神排序：打平时取排在前面的（SetBelief 保证不会打平）
 	FGodHandle Best;
-	float BestValue = 50.0f - KINDA_SMALL_NUMBER;
+	float BestValue = XWParams::Get<FStancesParams>().FaithLine - KINDA_SMALL_NUMBER;   // 信仰线（L9c 第三轮 3-3 从写死的 50 改读参数）
 	for (const TPair<FNetNode, float>& F : Faiths)
 	{
 		if (F.Value > BestValue) { BestValue = F.Value; Best = F.Key.AsGod(); }

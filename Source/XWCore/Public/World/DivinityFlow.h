@@ -39,6 +39,10 @@ struct FDivinityFlowParams
 	float ServeCondense = 2.0f;
 	/** 凝聚：在带「修行」标签的楼所在区域当专家（大圣堂、林中隐所）每回合 */
 	float CultivateCondense = 4.0f;
+	/** 凝聚：城里的神性浓度，城里每个市民每回合另加 本城神性产出 ÷ 市民数 × 这个（不要求有主信的神；L9c 第三轮） */
+	float CityAuraCondense = 0.5f;
+	/** 凝聚：城里的神性浓度每人每回合最多加这么多 */
+	float CityAuraCondenseMax = 1.0f;
 	/** 凝聚：上限每涨 1 点从他那座城的库（首都 = 国库）扣多少神性（用户定：凝聚花国库，恢复不花） */
 	float CondenseCost = 1.0f;
 	/** 神的恩赐：被这位神注视过、注视度到恩赐线的人，每年神从自己身上给他的神性上限 */

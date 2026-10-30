@@ -130,7 +130,7 @@ Enum.EBreakthroughResult.Default,未知原因
 Enum.EBreakthroughResult.InvalidPerson,没有这个人
 Enum.EBreakthroughResult.NeedsTrait,准神必须容纳一份特质
 Enum.EBreakthroughResult.NoPathway,他没有途径（文明无主）
-Enum.EBreakthroughResult.NoFaith,没有主信的神（要有一位神的信仰度最高且 ≥ 50）
+Enum.EBreakthroughResult.NoFaith,没有主信的神（要有一位神的信仰度最高且到信仰线）
 Enum.EBreakthroughResult.NoTraitAvailable,没有可容纳的特质（没有古神就没有特质）
 Enum.EBreakthroughResult.NotAtShrine,人不是本国这座城的市民
 Enum.EBreakthroughResult.NotEnoughDivinity,体内神性不够

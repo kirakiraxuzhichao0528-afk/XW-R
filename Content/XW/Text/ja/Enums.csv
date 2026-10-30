@@ -118,7 +118,7 @@ Enum.EBreakthroughResult.Default,不明な理由
 Enum.EBreakthroughResult.InvalidPerson,その人はいない
 Enum.EBreakthroughResult.NeedsTrait,準神は特質を一つ宿さなければならない
 Enum.EBreakthroughResult.NoPathway,途径がない（文明に主神がいない）
-Enum.EBreakthroughResult.NoFaith,主に信じる神がいない（最も高い信仰度が 50 以上の神が必要）
+Enum.EBreakthroughResult.NoFaith,主に信じる神がいない（最も高い信仰度が信仰ラインに届く神が必要）
 Enum.EBreakthroughResult.NoTraitAvailable,宿せる特質がない（旧神がいなければ特質もない）
 Enum.EBreakthroughResult.NotAtShrine,その人は自国のこの都市の住民ではない
 Enum.EBreakthroughResult.NotEnoughDivinity,体内の神性が足りない

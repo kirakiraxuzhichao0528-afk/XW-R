@@ -3726,6 +3726,24 @@ namespace
 				const float Value = PostValues[DH];
 				const bool bConvertHere = bConvert && Type == EDistrictType::HolySite;   // 皈依神启：圣地先给没有信仰的人
 
+				// 每个圣地留 1 个位给没主信的人（L9c 第三轮 3-3 乙）：专家里没有没主信的、位子全被等侍奉的人占着、城里又有没主信的人能来，最后一个等侍奉的让出来
+				auto HasFaithlessStaff = [&World](FDistrictHandle D)
+				{
+					return World.GetDistricts().Find(D)->Specialists.ContainsByPredicate([&World](FPersonHandle S) { const FPerson* X = World.GetEntities().FindPerson(S); return X && !X->MainGod.IsSet(); });
+				};
+				FPersonHandle YieldToFaithless;
+				if (bConvertHere && !HasFaithlessStaff(DH) && World.GetDistricts().GetFreeSpecialistSlots(DH) == 0)
+				{
+					const TArray<FPersonHandle>& Now = World.GetDistricts().Find(DH)->Specialists;
+					const FCity* City = World.GetCities().Find(CityHandle);
+					FString Unused;
+					if (City && Now.Num() > 0 && !Now.ContainsByPredicate([&World](FPersonHandle S) { return !NeedsService(World, S); })
+						&& FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Unused).IsSet())
+					{
+						YieldToFaithless = Now.Last();
+					}
+				}
+
 				// 离岗：空着的好地比当专家强；或圣地的专家已经有信仰、又有没信仰的人能接替
 				const TArray<FPersonHandle> Staff = World.GetDistricts().Find(DH)->Specialists;
 				for (FPersonHandle H : Staff)
@@ -3733,7 +3751,7 @@ namespace
 					const FCity* City = World.GetCities().Find(CityHandle);
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (!City || !P) { continue; }
-					if (Type == EDistrictType::HolySite && NeedsService(World, H)) { continue; }   // 侍奉还没满：不离岗（L8c6-5）
+					if (Type == EDistrictType::HolySite && NeedsService(World, H) && H != YieldToFaithless) { continue; }   // 侍奉还没满：不离岗（L8c6-5），留给没主信的那一位除外
 					FString Why;
 					const float Free = BestFreeTileValue(World, CityHandle, *City, *Civ);
 					if (Free - Value >= MinGain)
@@ -3761,8 +3779,8 @@ namespace
 					const FCity* City = World.GetCities().Find(CityHandle);
 					if (!City) { break; }
 					FString Why;
-					FPersonHandle Pick = Type == EDistrictType::HolySite ? FindServant(World, *City, King, LeftThisTurn) : FPersonHandle();   // 只差侍奉的人先（L8c6-5）
-					if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Serve")); }
+					FPersonHandle Pick = bConvertHere && !HasFaithlessStaff(DH) ? FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why) : FPersonHandle();   // 留给没主信的那一位先（L9c 第三轮 3-3 乙）
+					if (!Pick.IsSet() && Type == EDistrictType::HolySite) { Pick = FindServant(World, *City, King, LeftThisTurn); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Serve")); } }   // 只差侍奉的人先（L8c6-5）
 					if (!Pick.IsSet() && bConvertHere) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why); }
 					if (!Pick.IsSet()) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, false, LeftThisTurn, Why); }
 					if (!Pick.IsSet()) { break; }

@@ -375,13 +375,38 @@ namespace
 	}
 }
 
+namespace
+{
+	/**
+	 * 城里的神性浓度（L9c 第三轮，参照修仙的灵气浓度）：城里的市民每回合另凝 本城神性产出 ÷ 市民数 × `CityAuraCondense`，
+	 * 最多 `CityAuraCondenseMax`；不要求有主信的神。Cache：一回合里同一座城只算一次产出
+	 */
+	float GetCityAuraCondense(const FXWWorld& World, FPersonHandle Handle, TMap<FCityHandle, float>* Cache)
+	{
+		const FDivinityFlowParams& Params = XWDivinityFlow::GetParams();
+		const FCityHandle CityHandle = World.GetCities().GetCityOf(Handle);
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || Params.CityAuraCondense <= 0.0f || !City->Citizens.Contains(Handle)) { return 0.0f; }
+		const float* Known = Cache ? Cache->Find(CityHandle) : nullptr;
+		const float Yield = Known ? *Known : World.ComputeCityYields(CityHandle).Get(EYieldType::Divinity);
+		if (Cache && !Known) { Cache->Add(CityHandle, Yield); }
+		return FMath::Clamp(Yield / FMath::Max(1, City->Citizens.Num()) * Params.CityAuraCondense, 0.0f, Params.CityAuraCondenseMax);
+	}
+
+	float CondenseRate(const FXWWorld& World, FPersonHandle Handle, TMap<FCityHandle, float>* AuraCache)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Handle);
+		if (!P || P->IsMonster()) { return 0.0f; }
+		const FDivinityFlowParams& Params = XWDivinityFlow::GetParams();
+		const float Pray = P->MainGod.IsSet() ? Params.PrayCondense : 0.0f;   // 有主信的神：祈祷
+		return FMath::Max(0.0f, Pray + GetPostCondense(World, Handle) + GetCityAuraCondense(World, Handle, AuraCache)
+			+ XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondense"), 0.0f));
+	}
+}
+
 float GetCondenseRate(const FXWWorld& World, FPersonHandle Handle)
 {
-	const FPerson* P = World.GetEntities().FindPerson(Handle);
-	if (!P || P->IsMonster()) { return 0.0f; }
-	const FDivinityFlowParams& Params = XWDivinityFlow::GetParams();
-	const float Pray = P->MainGod.IsSet() ? Params.PrayCondense : 0.0f;   // 有主信的神：祈祷
-	return FMath::Max(0.0f, Pray + GetPostCondense(World, Handle) + XWModifiers::Apply(World, FModifierTarget::OfPerson(Handle), TEXT("DivinityCondense"), 0.0f));
+	return CondenseRate(World, Handle, nullptr);
 }
 
 void TickCondense(FXWWorld& World)
@@ -389,13 +414,14 @@ void TickCondense(FXWWorld& World)
 	const float Cost = FMath::Max(0.0f, XWDivinityFlow::GetParams().CondenseCost);
 	TArray<FPersonHandle> People;
 	World.GetEntities().ForEachPerson([&People](FPersonHandle H, const FPerson& P) { if (!P.IsMonster() && P.Civilization.IsSet()) { People.Add(H); } });
+	TMap<FCityHandle, float> AuraCache;   // 城的神性产出：凝聚只扣库存、不改产出，一回合算一次
 	for (FPersonHandle H : People)   // 注册表序：确定
 	{
 		FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P) { continue; }
 		const float Room = P->GetCondenseLimit() - P->DivinityCap;
 		if (Room <= 0.0f) { continue; }
-		float Gain = FMath::Min(Room, GetCondenseRate(World, H));
+		float Gain = FMath::Min(Room, CondenseRate(World, H, &AuraCache));
 		if (Gain <= 0.0f) { continue; }
 		const FCityHandle Home = World.GetCities().GetCityOf(H).IsSet() ? World.GetCities().GetCityOf(H) : P->FromCity;
 		const FCity* HomeCity = World.GetCities().Find(Home);

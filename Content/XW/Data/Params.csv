@@ -228,10 +228,10 @@ Faith,PassiveWeightHolySite,2,被动传播权重：有圣地的城
 Faith,PassiveWeightHolyCity,4,被动传播权重：圣城（= 首都）
 Faith,PassiveWeightPerTradeRoute,0.5,被动传播：两城之间每条商路再加多少
 Faith,PassiveFaithPerYear,0.5,被动传播（本国的城也施压，首都拉回本国神）：每年每点压力给城里不信这位神的人加多少信仰度，按回合摊（第一版落地 L5c 由 2 降到 0.5，用户定：城的压力只当背景）
-Faith,PassiveFaithCap,40,被动传播只推到这么多为止（L5c：背景压力推不过 50，改信靠人传人或传教，Q-100）
+Faith,PassiveFaithCap,30,被动传播只推到这么多为止（L9c 第三轮 3-3 由 40 降：要低于信仰线 Stances.FaithLine；L5c：背景压力推不过信仰线，改信靠人传人或传教，Q-100）
 Faith,WhisperFaithPerTurn,0.5,呓语（L5c）：圈里无归属的凡人每回合对这位外神信仰度 +（不改信、不引人走）
 Faith,WhisperFaithCap,30,呓语加的信仰度封顶
-Faith,KinFaithPerYear,8,人传人（L5c，每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个），只算同城或同族群
+Faith,KinFaithPerYear,12,人传人（L5c，每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个），只算同城或同族群
 Faith,KinLoverMultiplier,2,人传人：爱人（恋人、挚爱）、配偶那一份再 × 这个
 Faith,ClanCare,60,人传人：同一族群的人彼此在乎度不到这个时按这个算（族群 = 一个家）
 Faith,OwnFaithShield,200,人传人：已经主信别的神的，推的那份 ×（1 − 对主信的神的信仰度 ÷ 这个）
@@ -242,7 +242,7 @@ Faith,ChosenCityAwe,2,神选在城里：每年同城的人对他的神敬畏 +
 Faith,BacklashDread,10,神谕反噬落下：那座城的人对那位神恐惧 +
 Faith,OfferDread,5,目睹献上：同城的人对受献的神恐惧 +
 Faith,PassiveIdentityPull,0.5,被动传播的认同牵引：加的信仰度 ×（1 + 这个 × 对那位神所在文明的认同 ÷ 100）（重做落地 1h，5c 改成乘在加的点数上）
-Faith,ConversionFaithPerYear,18,皈依神启：没信仰的圣地专家每年对本国主神的信仰度加多少，按回合摊，到 50 改信（约 3 年；L2a-7 由「每回合 9」改成按年写）
+Faith,ConversionFaithPerYear,24,皈依神启：没信仰的圣地专家每年对本国主神的信仰度加多少，按回合摊，到信仰线改信（L9c 第三轮 3-3 由 18 改，约 1.7 年；L2a-7 由「每回合 9」改成按年写）
 Faith,UnrestYears,1.5,信仰动荡几年没下令就按迁徙（主流信仰变成别的神之后；按一年几回合换成回合、向上取整，一年 4 回合 = 6 回合；L2a-7 由「3 回合」改成按年写）；犹格文明的城不到期
 Faith,YogUnrestYieldMultiplier,0.5,犹格文明的城信仰动荡期间全部产出乘多少（拖着受罚；玩家介入 B-b，占位）
 Faith,YogUnrestIdentityPerYear,10,犹格文明的城信仰动荡期间，本城的人对本国认同每年再扣多少（B-b；重做落地 1e-2b 由每回合忠诚度 5 改来）
@@ -628,8 +628,8 @@ Stances,LoyaltyFear,0.2,畏惧的权重
 Stances,LoyaltyResentment,-0.4,怨恨的权重
 Stances,LoyaltyHatred,-0.6,仇恨的权重
 Stances,LoyaltyApproach,0.2,忠诚每年往目标靠近这个比例；第一次对这位君主直接取目标值
-Stances,FaithLine,50,信仰：对一位神到这么多（且最高）才算信它（L9c-E1 从代码挪来，数不变）
-Stances,FaithDropTo,40,信仰：不再信任何神时，过线的压到这么多（L9c-E1 从代码挪来，数不变）
+Stances,FaithLine,40,信仰：对一位神到这么多（且最高）才算信它（L9c-E1 从代码挪来；L9c 第三轮 3-3 由 50 降）
+Stances,FaithDropTo,30,信仰：不再信任何神时，过线的压到这么多（要低于 FaithLine；L9c 第三轮 3-3 由 40 降）
 LifeStage,AdultAge,12,人生阶段（第 2 步 2c）：多少岁成年（2026-10-18 用户定 12；2 回合 1 岁，即 24 回合）；未成年算人口（吃粮、占住房），不派地耕、不当专家、不当城主或王、不守城、不出城、不接个人指令
 Family,FertileMotherMax,45,生孩子（2c）：母亲到多少岁为止还能生（下限是成年）
 Family,FertileFatherMax,60,生孩子：父亲到多少岁为止
@@ -767,9 +767,11 @@ Revenue,GraftCentralizationBase,1.5,贪污：比例 × (这个 − 中央集权�
 DivinityFlow,GodReasonToCap,0.4,神吸收的理性每 1 点让神性上限涨多少（第一版落地 L5a-3，用户定反推：古神约到蒸汽时代才出现）
 DivinityFlow,GodRegenPct,0.005,神每回合自己恢复上限的这个比例（L5a-4）
 DivinityFlow,GodOfferingPerBeliever,0.1,每个主信它的活人每回合给它供奉多少神性（L5a-4）
-DivinityFlow,PrayCondense,0.5,凝聚（L5a-2 用户定甲）：有主信的人（祈祷）每回合神性上限 +
-DivinityFlow,ServeCondense,2,凝聚：在圣堂区当专家（侍奉）每回合 +
-DivinityFlow,CultivateCondense,4,凝聚：在带「修行」标签的楼所在区域当专家（大圣堂、林中隐所）每回合 +（和侍奉取高）
+DivinityFlow,PrayCondense,0.75,凝聚（L5a-2 用户定甲；L9c 第三轮由 0.5 改）：有主信的人（祈祷）每回合神性上限 +
+DivinityFlow,ServeCondense,3,凝聚（L9c 第三轮由 2 改）：在圣堂区当专家（侍奉）每回合 +
+DivinityFlow,CultivateCondense,6,凝聚（L9c 第三轮由 4 改）：在带「修行」标签的楼所在区域当专家（大圣堂、林中隐所）每回合 +（和侍奉取高）
+DivinityFlow,CityAuraCondense,0.5,凝聚：城里的神性浓度（L9c 第三轮，参照修仙的灵气浓度）：城里每个市民每回合另加 本城神性产出 ÷ 市民数 × 这个（不要求有主信的神）
+DivinityFlow,CityAuraCondenseMax,1,凝聚：城里的神性浓度每人每回合最多加这么多
 DivinityFlow,CondenseCost,1,凝聚：上限每涨 1 点从他那座城的库（首都 = 国库）扣多少神性（用户定：凝聚花国库，恢复不花；占位）
 DivinityFlow,GazeGiftPerYear,20,神的恩赐：被注视、注视度到恩赐线的人每年神给他神性上限 +（从神身上扣）
 Bonds,OrientHetero,60,性向（第一版落地 L6，用户定 1 乙）：成年那一刻定的底数（百分比）异性

@@ -219,7 +219,7 @@ namespace XWSequence
 	/** 每回合：圣地的专家对自己主信的神侍奉 +1（没有主信的不计） */
 	XWCORE_API void TickServe(FXWWorld& World);
 
-	/** 这个人这回合凝聚多快（还没扣花费、还没管上限）：祈祷 + 岗位（侍奉 / 修行取高）+ 人的效果 `DivinityCondense`（第一版落地 L5a-3） */
+	/** 这个人这回合凝聚多快（还没扣花费、还没管上限）：祈祷 + 岗位（侍奉 / 修行取高）+ 城里的神性浓度（L9c 第三轮）+ 人的效果 `DivinityCondense`（第一版落地 L5a-3） */
 	XWCORE_API float GetCondenseRate(const FXWWorld& World, FPersonHandle Person);
 
 	/**

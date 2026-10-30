@@ -568,6 +568,8 @@ namespace
 		V.Field(TEXT("PrayCondense"), P.PrayCondense);
 		V.Field(TEXT("ServeCondense"), P.ServeCondense);
 		V.Field(TEXT("CultivateCondense"), P.CultivateCondense);
+		V.Field(TEXT("CityAuraCondense"), P.CityAuraCondense);
+		V.Field(TEXT("CityAuraCondenseMax"), P.CityAuraCondenseMax);
 		V.Field(TEXT("CondenseCost"), P.CondenseCost);
 		V.Field(TEXT("GazeGiftPerYear"), P.GazeGiftPerYear);
 	}

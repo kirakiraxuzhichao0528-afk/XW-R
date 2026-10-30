@@ -124,7 +124,11 @@ namespace
 					ReasonOk += Who->ReasonCapacity >= Thr ? 1 : 0;
 					const EBreakthroughResult R = XWSequence::CanPromote(World, P, H, NAME_None, TArray<FItemHandle>());
 					Ready += R == EBreakthroughResult::WrongAppeasementCount && Who->GetHeldDivinity() >= Thr && Who->ReasonCapacity >= Thr ? 1 : 0;   // 只差安抚物
-					++Blocks.FindOrAdd(FString::Printf(TEXT("%s>%s %s"), GetSequenceRankId(Who->Rank), GetSequenceRankId(Next), GetBreakthroughResultName(XWSequence::CanPromote(World, P, H, NAME_None, TArray<FItemHandle>()))));
+					// 空手问时安抚物件数排在理性、神性之前：只差安抚物的才记安抚物，理性、神性不够的照实记（Q-130，L9c 第三轮；理性没算安抚物凝固的那一点）
+					const EBreakthroughResult Shown = R != EBreakthroughResult::WrongAppeasementCount ? R
+						: Who->ReasonCapacity < Thr ? EBreakthroughResult::NotEnoughReason
+						: Who->GetHeldDivinity() < Thr ? EBreakthroughResult::NotEnoughDivinity : R;
+					++Blocks.FindOrAdd(FString::Printf(TEXT("%s>%s %s"), GetSequenceRankId(Who->Rank), GetSequenceRankId(Next), GetBreakthroughResultName(Shown)));
 					if (R == EBreakthroughResult::NoFaith)   // 卡在没有主信的神（L9c 第三轮 3-3）：对本国主神信多少、信得最多的是哪边的神、在不在圣地当专家
 					{
 						++NoFaith.N;
