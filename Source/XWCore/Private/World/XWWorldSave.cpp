@@ -252,6 +252,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, Dossiers.ByPerson);
 	Mark(TEXT("Commerce"));   // 供需涨落与拍卖会（第一版落地 L9c）
 	Ar << Commerce;
+	Mark(TEXT("Aptitudes"));   // 装备适性（L9c）
+	Ar << Aptitudes;
 
 	if (Ar.IsLoading())
 	{

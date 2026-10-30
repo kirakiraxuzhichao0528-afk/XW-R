@@ -427,6 +427,14 @@ Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
 Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の主城のマスの上）にいる必要がある
 Enum.EEquipResult.NotInVault,装備は自分で身につけて持っている必要がある（国庫のものは王の下賜か市場で買う）
+Enum.EGearClass.Blade,刀剣
+Enum.EGearClass.Shield,盾
+Enum.EGearClass.Polearm,長柄
+Enum.EGearClass.Bow,弓弩
+Enum.EGearClass.Focus,法具
+Enum.EGearClass.Heavy,重鎧
+Enum.EGearClass.Medium,中鎧
+Enum.EGearClass.Light,軽鎧
 Enum.EEquipResult.Ok,可能
 Enum.EEquipSlot.Armor,防具
 Enum.EEquipSlot.Weapon,武器

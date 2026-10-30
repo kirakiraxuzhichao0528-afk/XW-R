@@ -192,16 +192,38 @@ int32 GetMaxRounds(const FXWWorld& World, const FNeutralSkillDef& Domain)
 	return MaxRounds(World, Domain);
 }
 
+namespace
+{
+	/** 不看队友的：他自己能不能展开这个领域；Grade 给出这个领域的等级 */
+	bool DeployedSelf(const FXWWorld& World, FPersonHandle Person, FName DomainId, int32* OutGrade = nullptr)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Person);
+		if (!P || !P->IsOnMap() || !P->IsStanding() || !IsEngaged(World, *P)) { return false; }
+		TArray<const FNeutralSkillDef*> Domains;
+		GetDomainsOf(World, Person, Domains);
+		const FNeutralSkillDef* const* Domain = Domains.FindByPredicate([DomainId](const FNeutralSkillDef* D) { return D->Id == DomainId; });
+		if (!Domain) { return false; }
+		if (OutGrade) { *OutGrade = (int32)(*Domain)->Grade; }
+		const int32 Rounds = MaxRounds(World, **Domain);
+		return Rounds == INDEX_NONE || XWBattleState::GetEngagedRound(World, Person) <= Rounds;
+	}
+}
+
 bool IsDeployed(const FXWWorld& World, FPersonHandle Person, FName DomainId)
 {
+	int32 Grade = 0;
+	if (!DeployedSelf(World, Person, DomainId, &Grade)) { return false; }
+	// 同一个领域同一队只有一个生效（L9c 术式搭配，用户改）：本国别的人也展开着这一个、等级更高（品级序号小）或一样高而登记在前的，让给他；不同的领域照样同时生效
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	if (!P || !P->IsOnMap() || !P->IsStanding() || !IsEngaged(World, *P)) { return false; }
-	TArray<const FNeutralSkillDef*> Domains;
-	GetDomainsOf(World, Person, Domains);
-	const FNeutralSkillDef* const* Domain = Domains.FindByPredicate([DomainId](const FNeutralSkillDef* D) { return D->Id == DomainId; });
-	if (!Domain) { return false; }
-	const int32 Rounds = MaxRounds(World, **Domain);
-	return Rounds == INDEX_NONE || XWBattleState::GetEngagedRound(World, Person) <= Rounds;
+	bool bShadowed = false;
+	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& Other)
+	{
+		if (bShadowed || H == Person || !P || !P->Civilization.IsSet() || Other.Civilization != P->Civilization) { return; }
+		int32 OtherGrade = 0;
+		if (!DeployedSelf(World, H, DomainId, &OtherGrade)) { return; }
+		if (OtherGrade < Grade || (OtherGrade == Grade && H < Person)) { bShadowed = true; }
+	});
+	return !bShadowed;
 }
 
 void BeginRound(FXWWorld& World)

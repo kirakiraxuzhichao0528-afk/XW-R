@@ -29,6 +29,27 @@ const TCHAR* GetEquipSlotId(EEquipSlot Value)
 	}
 }
 
+const TCHAR* GetGearClassId(EGearClass Class)
+{
+	switch (Class)
+	{
+	case EGearClass::Blade:   return TEXT("Blade");
+	case EGearClass::Shield:  return TEXT("Shield");
+	case EGearClass::Polearm: return TEXT("Polearm");
+	case EGearClass::Bow:     return TEXT("Bow");
+	case EGearClass::Focus:   return TEXT("Focus");
+	case EGearClass::Heavy:   return TEXT("Heavy");
+	case EGearClass::Medium:  return TEXT("Medium");
+	case EGearClass::Light:   return TEXT("Light");
+	default:                  return TEXT("?");
+	}
+}
+
+const TCHAR* GetGearClassName(EGearClass Class)
+{
+	return Class < EGearClass::Num ? XWText::Ptr(*(FString(TEXT("Enum.EGearClass.")) + GetGearClassId(Class))) : TEXT("?");
+}
+
 const TCHAR* GetGearTierName(EGearTier Tier)
 {
 	static const TCHAR* Names[] = { TEXT("Enum.EGearTier.Common"), TEXT("Enum.EGearTier.Perfect"), TEXT("Enum.EGearTier.Mythic") };
@@ -83,7 +104,7 @@ namespace
 
 	void LoadEquipment(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Slot"), TEXT("Range"), TEXT("Tags"), TEXT("Bonus"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Slot"), TEXT("Class"), TEXT("Range"), TEXT("Tags"), TEXT("Bonus"),
 			TEXT("Appeasements"), TEXT("StrategicUnits"), TEXT("LuxuryUnits"), TEXT("GoldCost"), TEXT("Affixes2"), TEXT("Affixes3") };
 
 		TArray<FEquipmentDef> Out;
@@ -104,6 +125,8 @@ namespace
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); }
 
 			XWData::ParseEnumCell(T, Row, TEXT("Slot"), &GetEquipSlotId, D.Slot, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Class"), &GetGearClassId, D.GearClass, OutErrors);   // L9c 装备适性
+			if (IsArmorClass(D.GearClass) != (D.Slot == EEquipSlot::Armor)) { OutErrors.Add(T.Where(Row, TEXT("Class")) + TEXT(" weapon classes are for weapons, armor classes for armor")); }
 
 			// 距离档只给武器，1 ~ 3（第 4 步 4b / 4c）
 			const bool bWeapon = D.Slot == EEquipSlot::Weapon;

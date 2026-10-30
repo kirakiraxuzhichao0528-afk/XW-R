@@ -824,6 +824,7 @@ namespace
 
 		if (!Op.Tag.IsNone()) { E.Tags.Add(Op.Tag); }
 		if (Op.Flags & EOpFlags::Undispellable) { E.Snapshot.Add(TEXT("Undispellable"), 1.0f); }   // 净化、驱散清不掉（威压咆哮；L5e）
+		E.Snapshot.Add(TEXT("AppliedTurn"), (float)Ctx.World->GetCurrentTurn());   // 哪一回合挂上的：同一回合队友重复施加算冲突（L9c 术式搭配）
 
 		// ⭐ 持续：`PersistToEnd` 覆盖 `Count`
 		if (Op.Flags & EOpFlags::PersistToEnd)

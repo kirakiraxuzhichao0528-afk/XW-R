@@ -8,6 +8,7 @@
 #include "World/Assassination.h"
 #include "World/Market.h"
 #include "World/Commerce.h"
+#include "World/Aptitude.h"
 #include "World/Interests.h"
 #include "Core/XWDiag.h"
 #include "World/Governor.h"
@@ -935,6 +936,7 @@ namespace
 
 	/** 他在集市上买得起的、这一格最好的那件（三级交易，L8c6b）：金币 ≥ 价钱 ×「项目留钱倍数」；没有返回空 */
 	FItemHandle BestBuyable(const FXWWorld& World, FPersonHandle H, EEquipSlot Slot, float* OutPrice = nullptr)
+	float EquipValueFor(const FXWWorld& World, FPersonHandle H, FItemHandle Item);
 	{
 		const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold);
 		if (Gold <= 0.0f) { return FItemHandle(); }   // 没钱的不看集市
@@ -951,11 +953,11 @@ namespace
 			{
 				const FItemInstance* It = World.Items.Find(Item);
 				const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
-				if (!Def || Def->Slot != Slot || EquipValue(World, Item) <= BestValue) { continue; }
+				if (!Def || Def->Slot != Slot || EquipValueFor(World, H, Item) <= BestValue) { continue; }
 				const float Price = XWMarket::GetPrice(World, City, Item, H);
 				if (Price < 0.0f || Gold < Price * Times || !XWMarket::CheckBuy(World, H, Item).bOk) { continue; }
 				Best = Item;
-				BestValue = EquipValue(World, Item);
+				BestValue = EquipValueFor(World, H, Item);
 				if (OutPrice) { *OutPrice = Price; }
 			}
 		}
@@ -974,11 +976,12 @@ namespace
 			const float Have = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold);
 			if (Have < BestGold) { continue; }
 			const FItemHandle Worn = P->EquipSlots[(int32)Def.Slot];
-			const FItemInstance* It = Worn.IsSet() ? World.Items.Find(Worn) : nullptr;
-			float WornValue = 0.0f;
-			if (It) { for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { WornValue += It->EquipmentBonus[A]; } }
-			if (WornValue >= Value) { continue; }
-			if (const FItemHandle Ready = BestBuyable(World, H, Def.Slot); Ready.IsSet() && EquipValue(World, Ready) >= Value) { continue; }   // 集市上有现成的就去买，不打（L8c6b）
+			FItemInstance Probe;   // 打出来穿在他身上值多少（L9c 装备适性：照他这一类的适性折算）
+			Probe.DefId = Def.Id;
+			const float Mine = Value * XWAptitude::GetGearMultiplier(World, H, Probe);
+			if ((Worn.IsSet() ? EquipValueFor(World, H, Worn) : 0.0f) >= Mine) { continue; }
+			if (XWAptitude::GetGrade(World, H, Def.GearClass) > EAptitudeGrade::A) { continue; }   // 不合身（B、C）的不自己出钱打这一类
+			if (const FItemHandle Ready = BestBuyable(World, H, Def.Slot); Ready.IsSet() && EquipValueFor(World, H, Ready) >= Mine) { continue; }   // 集市上有现成的就去买，不打（L8c6b）
 			if (Have > BestGold || !Best.IsSet()) { Best = H; BestGold = Have; }
 		}
 		return Best;
@@ -4066,8 +4069,8 @@ namespace
 	// ---- 装术式（e3） ----
 
 	/**
-	 * 构筑术式槽空着的（重做落地 3c：凡人没有槽，信徒 1 · 司祭 2；在城里、在地图上都算）：本文明已解开的构筑术式里，
-	 * 按术式表顺序取第一条他还没装、过 `XWSkillSlots::CanEquip` 的（等级 ≤ 上限、主手兵种对得上），装进第一个空槽；每人每回合一条
+	 * 构筑术式槽空着的（重做落地 3c：凡人没有槽，信徒 1 · 司祭 2；在城里、在地图上都算）：本文明已解开、他还没装、过 `XWSkillSlots::CanEquip` 的构筑术式里，
+	 * 按搭配打分挑一条装进第一个空槽（L9c 术式搭配；同分照术式表顺序）；每人每回合一条
 	 */
 	void SlotMortalSkills(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -4090,17 +4093,46 @@ namespace
 			for (FName Skill : Known)
 			{
 				bool bHave = false;
+			// 按搭配打分（L9c 术式搭配）：对上他穿着的、适性 ≥ A 的武器那一类术式 +2（弓弩、刀剑 → 追击；法器、长兵 → 主动；盾 → 被动）；
+			// 和他已装的同一类 −1（同类别重复）；同城的本国人已装着同一条 −1（同一回合重复施加会冲突）；同分照术式表顺序
+			const FItemInstance* Weapon = World.Items.Find(P->EquipSlots[(int32)EEquipSlot::Weapon]);
+			const FEquipmentDef* WDef = Weapon ? XWEquipment::Find(Weapon->DefId) : nullptr;
+			const bool bFit = WDef && XWAptitude::GetGrade(World, H, WDef->GearClass) <= EAptitudeGrade::A;
+			const ESkillKind Want = !bFit ? ESkillKind::Num : (WDef->GearClass == EGearClass::Bow || WDef->GearClass == EGearClass::Blade) ? ESkillKind::Pursuit
+				: (WDef->GearClass == EGearClass::Focus || WDef->GearClass == EGearClass::Polearm) ? ESkillKind::Active : WDef->GearClass == EGearClass::Shield ? ESkillKind::Passive : ESkillKind::Num;
+			const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(H));
+			FName Best;
+			int32 BestScore = MIN_int32;
 				for (int32 S = 0; S < FPerson::SkillSlotCount; ++S) { bHave |= P->SkillSlots[S] == Skill; }
 				if (bHave || XWSkillSlots::CanEquip(World, H, Slot, Skill) != ESkillSlotResult::Ok) { continue; }
 				const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
 				FXWCommand C;
 				C.Verb = ECommandVerb::SlotSkill;
+				const FNeutralSkillDef* D = XWNeutralSkills::Find(Skill);
+				if (!D) { continue; }
+				int32 Score = D->Kind == Want ? 2 : 0;
+				for (int32 S = 0; S < FPerson::SkillSlotCount; ++S)
+				{
+					const FNeutralSkillDef* Mine = P->SkillSlots[S].IsNone() ? nullptr : XWNeutralSkills::FindAny(P->SkillSlots[S]);
+					if (Mine && Mine->Kind == D->Kind) { --Score; break; }
+				}
+				for (FPersonHandle Mate : Home ? Home->Citizens : TArray<FPersonHandle>())
+				{
+					const FPerson* M = Mate != H ? World.GetEntities().FindPerson(Mate) : nullptr;
+					bool bSame = false;
+					for (int32 S = 0; M && S < FPerson::SkillSlotCount; ++S) { bSame |= M->SkillSlots[S] == Skill; }
+					if (bSame) { --Score; break; }
+				}
+				if (Score > BestScore) { Best = Skill; BestScore = Score; }
+			}
+			if (!Best.IsNone())
+			{
+				const FName Skill = Best;
 				C.Issuer = H;
 				C.Slot = Slot;
 				C.Id = Skill;
 				C.Reason = XWText::Fmt(TEXT("Rule.Why.SlotSkill"), TEXT("Slot"), XWText::Int(Slot + 1), TEXT("Skill"), FText::FromString(Def ? Def->Name : Skill.ToString()));
 				IssueOne(World, Stats, C);
-				break;
 			}
 		}
 	}
@@ -4120,6 +4152,13 @@ namespace
 	/**
 	 * 穿装备（L9c 交易第二轮起不再从首都库白发）：在集市买比穿着的好的；身上带着、比穿着的好就换上；身上带着、比穿着的差的挂集市寄卖或卖给城
 	 */
+	/** 穿在他身上实际加多少（L9c 装备适性：加值 × 他那一类的适性倍数）；换装、买、寄卖、拍卖出价都按它比 */
+	float EquipValueFor(const FXWWorld& World, FPersonHandle H, FItemHandle Item)
+	{
+		const FItemInstance* It = World.Items.Find(Item);
+		return It ? EquipValue(World, Item) * XWAptitude::GetGearMultiplier(World, H, *It) : 0.0f;
+	}
+
 	void EquipFromVault(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -4134,7 +4173,7 @@ namespace
 				float Price = 0.0f;
 				const FItemHandle Item = BestBuyable(World, H, Slot, &Price);
 				const FItemHandle Worn = P->EquipSlots[(int32)Slot];
-				if (!Item.IsSet() || EquipValue(World, Item) <= (Worn.IsSet() ? EquipValue(World, Worn) : 0.0f)) { continue; }
+				if (!Item.IsSet() || EquipValueFor(World, H, Item) <= (Worn.IsSet() ? EquipValueFor(World, H, Worn) : 0.0f)) { continue; }
 				FXWCommand C;
 				C.Verb = ECommandVerb::MarketBuy;
 				C.Issuer = H;
@@ -4157,12 +4196,12 @@ namespace
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!Def || !P) { continue; }
 				const FItemHandle Worn = P->EquipSlots[(int32)Def->Slot];
-				if (EquipValue(World, Item) <= (Worn.IsSet() ? EquipValue(World, Worn) : 0.0f) || XWEquip::CanEquip(World, H, Item) != EEquipResult::Ok) { continue; }
+				if (EquipValueFor(World, H, Item) <= (Worn.IsSet() ? EquipValueFor(World, H, Worn) : 0.0f) || XWEquip::CanEquip(World, H, Item) != EEquipResult::Ok) { continue; }
 				FXWCommand C;
 				C.Verb = ECommandVerb::Equip;
 				C.Issuer = H;
 				C.Item = Item;
-				C.Reason = XWText::Fmt(TEXT("Rule.Why.EquipOwn"), TEXT("Item"), FText::FromString(Def->Name), TEXT("Value"), XWText::Num(EquipValue(World, Item), 1));
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.EquipOwn"), TEXT("Item"), FText::FromString(Def->Name), TEXT("Value"), XWText::Num(EquipValueFor(World, H, Item), 1));
 				IssueOne(World, Stats, C);
 			}
 		}
@@ -4180,7 +4219,7 @@ namespace
 				P = World.GetEntities().FindPerson(H);
 				if (!Def || !P) { continue; }
 				const FItemHandle Worn = P->EquipSlots[(int32)Def->Slot];
-				if (!Worn.IsSet() || EquipValue(World, Item) > EquipValue(World, Worn) || XWMarket::IsConsigned(World, Item)) { continue; }
+				if (!Worn.IsSet() || EquipValueFor(World, H, Item) > EquipValueFor(World, H, Worn) || XWMarket::IsConsigned(World, Item)) { continue; }   // 穿着的更好（按适性折算）：这件不合身就寄卖
 				const FCityHandle Here = World.GetCities().GetCityOf(H);
 				const FCityHandle Market = Here.IsSet() && World.GetCities().Find(Here)->Civilization == CivHandle ? Here : Capital;
 				if (XWMarket::CheckConsign(World, H, Item, Market, false).bOk)   // 寄卖（九成归自己），比卖给城（五成）划算（L9c 交易第二轮）
@@ -4431,7 +4470,7 @@ namespace
 			else if (const FEquipmentDef* Gear = XWEquipment::Find(It->DefId))
 			{
 				const FItemHandle Worn = P->EquipSlots[(int32)Gear->Slot];
-				const float Old = Worn.IsSet() ? EquipValue(World, Worn) : 0.0f, New = EquipValue(World, Lot.Item);
+				const float Old = Worn.IsSet() ? EquipValueFor(World, H, Worn) : 0.0f, New = EquipValueFor(World, H, Lot.Item);   // 按适性折算（L9c 装备适性）
 				if (New > Old) { TakeNeed(Best, FMath::Min(XWAIRules::GetThreshold(TEXT("TradeNeedGearMax")), 1.0f + (New - Old) / FMath::Max(1.0f, Old)), EAuctionPurse::Own, TEXT("Gear")); }
 			}
 			else if (FName Skill; XWSkillResearch::IsCopy(World, Lot.Item, &Skill))
@@ -4569,7 +4608,7 @@ namespace
 				const FEquipmentDef* Gear = It ? XWEquipment::Find(It->DefId) : nullptr;
 				if (Count() >= Cap || !Gear || !P) { continue; }
 				const FItemHandle Worn = P->EquipSlots[(int32)Gear->Slot];
-				if (Worn.IsSet() && EquipValue(World, Item) <= EquipValue(World, Worn)) { Try(EAuctionPurse::Own, Item, NAME_None, 0); }
+				if (Worn.IsSet() && EquipValueFor(World, H, Item) <= EquipValueFor(World, H, Worn)) { Try(EAuctionPurse::Own, Item, NAME_None, 0); }
 			}
 		}
 	}
@@ -4627,46 +4666,68 @@ namespace
 	void BuyForPromotion(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-		if (!Civ) { return; }
+		if (!Civ || Civ->People.Num() == 0) { return; }
 		const float Times = XWAIRules::GetThreshold(TEXT("TradeNeedSelfPromote"));
 		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			const FCityHandle Here = World.GetCities().GetCityOf(H);
-			if (!P || P->IsMonster() || P->bProtagonist || !Here.IsSet() || XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold) <= 0.0f
-				|| XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
-			TArray<FCityHandle> Markets;   // 全国集市（L9c 交易第二轮）
-			XWMarket::GetMarketsFor(World, H, Markets);
-			bool bBought = false;
+		// 一国只整理一次（L9c 地图 M4 性能）：本国能远程买的集市（全国集市：本国、同盟、开放边界）上的安抚物、价钱、估价；外国加价对一国的人都一样
+		struct FOffer { FItemHandle Item; float Price; };
+		TArray<FOffer> Offers;
+		{
+			const FPersonHandle Probe = Civ->People[0];
+			TArray<FCityHandle> Markets;
+			XWMarket::GetMarketsFor(World, Probe, Markets);
 			for (FCityHandle Market : Markets)
 			{
-			if (bBought) { break; }
-			TArray<FItemHandle> Listed;
-			XWMarket::GetListed(World, Market, Listed);
-			const FCity* M = World.GetCities().Find(Market);
-			for (FItemHandle Item : Listed)
+				const FCity* M = World.GetCities().Find(Market);
+				if (!M) { continue; }
+				TArray<FItemHandle> Listed;
+				XWMarket::GetListed(World, Market, Listed);
+				for (FItemHandle Item : Listed)
+				{
+					const FItemInstance* It = World.Items.Find(Item);
+					const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+					if (!Def || Def->Category != XWItems::GetAppeasementCategory()) { continue; }
+					const float Price = XWMarket::GetPrice(World, Market, Item, Probe);
+					FDealItem D;
+					D.Kind = (uint8)EDealItemKind::Item;
+					D.Item = Item;
+					if (Price < 0.0f || Price > XWDiplomacy::ValueDealItem(World, M->Civilization, CivHandle, D, false) * Times) { continue; }
+					Offers.Add({ Item, Price });
+				}
+			}
+		}
+		if (Offers.Num() == 0) { return; }
+			const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold);
+			if (!P || P->IsMonster() || P->bProtagonist || !Here.IsSet() || Gold <= 0.0f) { continue; }
+			const FName Pathway = World.GetPathwayOf(H);
+			const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P->Rank);
+			if (Pathway.IsNone() || !Cost) { continue; }
+			bool bAny = false;   // 先用便宜的检查筛：买得起、对得上他这一阶的配方
+			for (const FOffer& O : Offers)
 			{
-				const FItemInstance* It = World.Items.Find(Item);
-				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
-				if (!Def || !M || Def->Category != XWItems::GetAppeasementCategory() || XWItems::IsAvailableTo(World, Item, H)) { continue; }   // 本国首都库里的不用买
-				const float Price = XWMarket::GetPrice(World, Market, Item, H);
-				FDealItem D;
-				D.Kind = (uint8)EDealItemKind::Item;
-				D.Item = Item;
-				const float Value = XWDiplomacy::ValueDealItem(World, M->Civilization, P->Civilization, D, false);
-				if (Price < 0.0f || Price > Value * Times || !XWMarket::CheckBuy(World, H, Item).bOk || !PromotesIfAdded(World, H, Item)) { continue; }
+				const FItemInstance* It = World.Items.Find(O.Item);
+				if (It && O.Price <= Gold && XWSequence::FitsPromotion(Pathway, *Cost, *It)) { bAny = true; break; }
+			}
+			if (!bAny || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			for (const FOffer& O : Offers)
+			{
+				const FItemInstance* It = World.Items.Find(O.Item);
+				if (!It || O.Price > Gold || !XWSequence::FitsPromotion(Pathway, *Cost, *It) || XWItems::IsAvailableTo(World, O.Item, H)) { continue; }
+				if (!XWMarket::CheckBuy(World, H, O.Item).bOk || !PromotesIfAdded(World, H, O.Item)) { continue; }
 				FXWCommand C;
 				C.Verb = ECommandVerb::MarketBuy;
 				C.Issuer = H;
-				C.Item = Item;
-				C.Reason = XWText::Fmt(TEXT("Rule.Why.MarketBuyPromote"), TEXT("Item"), FText::FromString(XWItems::Describe(World, Item)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Price)));
-				bBought = IssueOne(World, Stats, C);
-				break;
+				C.Item = O.Item;
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.MarketBuyPromote"), TEXT("Item"), FText::FromString(XWItems::Describe(World, O.Item)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(O.Price)));
+				IssueOne(World, Stats, C);
+				break;   // 一人一回合买一件
 			}
 		}
 	}
 
-			}
 	/** 派人树的叶子「交易」（L9c T4、T5）：集市买晋升用的；年头交拍品；开拍那回合出价 */
 	void TradeTurn(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{

@@ -2,7 +2,7 @@
 """
 装备适性的模型（L9c 装备适性、配装与术式搭配；C0-20：先用模型算个差不多的数，再进长跑）。
 
-    py -3 Scripts/econ/model_gear.py [--th 1.2,1.05,0.9] [--god 0.25] [--skill 0.05]
+    py -3 Scripts/econ/model_gear.py [--th 1.45,1.15,0.95] [--god 0.25] [--run d400xxx]
 
 读出生池 Saved/XW/Characters.json 的四维成长（力量、耐力、智力、敏捷）与装备表 Content/XW/Data/Equipment.csv 的属性标签，
 按方案草稿 L9c-装备适性与术式搭配.md 的算法算每人对每类武器、每种甲的适性分与档（S / A / B / C）：
@@ -53,7 +53,7 @@ def grade(s, th):
 
 
 def main():
-	th = [float(x) for x in arg('--th', '1.2,1.05,0.9').split(',')]
+	th = [float(x) for x in arg('--th', '1.45,1.15,0.95').split(',')]   # 落地的分数线（Params.csv Aptitude.GradeS / A / B）
 	god = float(arg('--god', '0.25'))
 	people = json.load(open(os.path.join(ROOT, 'Saved', 'XW', 'Characters.json'), encoding='utf-8-sig'))['characters']
 	w = class_weights(tags())
@@ -91,6 +91,17 @@ def main():
 	mult = {'S': 1.15, 'A': 1.0, 'B': 0.9, 'C': 0.8}
 	avg = sum(sum(mult[grade(sc[c], th)] for c in weapons) / len(weapons) for sc in scores_all) / n
 	print('average multiplier of a random weapon: %.3f' % avg)
+	run = arg('--run', None)   # 对实测：长跑的 [XW.Gear]（read_diag.py 读进 m_gear）
+	if run:
+		import sqlite3
+		con = sqlite3.connect(os.path.join(ROOT, 'Saved', 'econ', 'chains.db'))
+		rows = con.execute('SELECT turn, people, frozen, s, a, b, c, worn, fit, consigned FROM m_gear WHERE run = ? ORDER BY turn', (run,)).fetchall()
+		print('\nmeasured (%s): turn | people frozen | best weapon S A B C | worn fit | consigned gear' % run)
+		for r in rows:
+			print('  %3d | %4d %3d | %3d %3d %3d %3d | %3d %3d | %3d' % r)
+		if rows:
+			t, n = rows[-1][0], rows[-1][1] or 1
+			print('model says his best weapon class fits (S or A) for %.0f%%; measured at turn %d: %.0f%%' % (fit_best * 100 / len(people), t, (rows[-1][3] + rows[-1][4]) * 100 / n))
 
 
 if __name__ == '__main__':

@@ -51,6 +51,7 @@
 #include "World/Captives.h"
 #include "World/Market.h"
 #include "World/Commerce.h"
+#include "World/Aptitude.h"
 #include "World/Dialogue.h"
 #include "World/Assassination.h"
 #include "World/Disasters.h"
@@ -935,6 +936,26 @@ namespace
 		V.Field(TEXT("LuxuryKeep"), P.LuxuryKeep);
 	}
 
+	void Visit(FAptitudeParams& P, FXWParamVisitor& V)   // 装备适性（L9c 装备适性 G1）
+	{
+		V.Field(TEXT("TagLead"), P.TagLead);
+		V.Field(TEXT("SkillBonus"), P.SkillBonus);
+		V.Field(TEXT("GodBonus"), P.GodBonus);
+		V.Field(TEXT("GradeS"), P.GradeS);
+		V.Field(TEXT("GradeA"), P.GradeA);
+		V.Field(TEXT("GradeB"), P.GradeB);
+		V.Field(TEXT("MultS"), P.MultS);
+		V.Field(TEXT("MultA"), P.MultA);
+		V.Field(TEXT("MultB"), P.MultB);
+		V.Field(TEXT("MultC"), P.MultC);
+		V.Field(TEXT("PathwayMismatch"), P.PathwayMismatch);
+		V.Field(TEXT("SynergyBowPursuit"), P.SynergyBowPursuit);   // 配装（L9c）
+		V.Field(TEXT("SynergyFocusActive"), P.SynergyFocusActive);
+		V.Field(TEXT("SynergyBladeChance"), P.SynergyBladeChance);
+		V.Field(TEXT("SynergyPolearmChance"), P.SynergyPolearmChance);
+		V.Field(TEXT("SynergyShieldTaken"), P.SynergyShieldTaken);
+	}
+
 	void Visit(FCommerceParams& P, FXWParamVisitor& V)   // 供需涨落与拍卖会（L9c T2、T5）
 	{
 		V.Field(TEXT("BuyFactor"), P.BuyFactor);
@@ -1417,6 +1438,7 @@ namespace
 			MakeEntry<FAssassinParams>(TEXT("Assassins")),
 			MakeEntry<FMarketParams>(TEXT("Market")),
 			MakeEntry<FCommerceParams>(TEXT("Commerce")),
+			MakeEntry<FAptitudeParams>(TEXT("Aptitude")),
 			MakeEntry<FDialogueParams>(TEXT("Dialogue")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
@@ -1625,6 +1647,7 @@ XW_DEFINE_PARAMS(FCaptiveParams)
 XW_DEFINE_PARAMS(FAssassinParams)
 XW_DEFINE_PARAMS(FMarketParams)
 XW_DEFINE_PARAMS(FCommerceParams)
+XW_DEFINE_PARAMS(FAptitudeParams)
 XW_DEFINE_PARAMS(FDialogueParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)

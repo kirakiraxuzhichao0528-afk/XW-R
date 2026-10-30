@@ -48,7 +48,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Appeasement](GROWTH/安抚物.md) | 安抚物 | L2 |  | XWCore: World/AppeasementTypes<br>XWCore: World/AppeasementKinds<br>XWCore: World/AppeasementRoll | AppeasementKinds.csv<br>AppeasementTiers.csv | 保留 | 在跑 |
-| [AGENT.Equipment](GROWTH/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting | Equipment.csv<br>Params.csv#Equipment<br>Params.csv#Crafting | 保留 | 在跑 |
+| [AGENT.Equipment](GROWTH/装备与打造.md) | 装备与打造 | L3 |  | XWCore: World/EquipmentTypes<br>XWCore: World/Equipping<br>XWCore: World/Crafting<br>XWCore: World/Aptitude | Equipment.csv<br>Params.csv#Equipment<br>Params.csv#Crafting<br>Params.csv#Aptitude | 保留 | 在跑 |
 | [AGENT.Exploration](GROWTH/探索.md) | 探索 | L3 |  | XWCore: World/Exploration<br>XWCore: World/ExplorationContent | ExploreTemplates.csv<br>ExploreChapters.csv<br>ExploreChoices.csv<br>FallenLeafKinds.csv<br>AppeasementTiers.csv<br>Params.csv#Exploration<br>Params.csv#FallenLeaf<br>zh-Hans/Explore.csv | 保留 | 在跑 |
 | [AGENT.Sequence](GROWTH/序列与晋升.md) | 序列与晋升 | L3 |  | XWCore: World/Sequence<br>XWCore: World/SequencePromotion<br>XWCore: Entity/SequenceTable<br>XWCore: World/Mutations | SequencePromotion.csv<br>Params.csv#Promotion<br>Sequences.csv<br>Mutations.csv | 保留 | 在跑 |
 | [BASE.Era](GROWTH/时代.md) | 时代 | L2 |  | XWCore: World/Era | Params.csv#Era<br>Sequences.csv | 保留 | 部分 |

@@ -460,6 +460,14 @@ Enum.EEquipResult.NoPerson,没有这个人
 Enum.EEquipResult.NotEquipment,不是装备
 Enum.EEquipResult.NotInOwnCity,要在本文明的城里（或站在本文明的主堡格上）
 Enum.EEquipResult.NotInVault,装备要带在自己身上（国库的要王赐或在集市买）
+Enum.EGearClass.Blade,刀剑
+Enum.EGearClass.Shield,盾
+Enum.EGearClass.Polearm,长兵
+Enum.EGearClass.Bow,弓弩
+Enum.EGearClass.Focus,法器
+Enum.EGearClass.Heavy,重甲
+Enum.EGearClass.Medium,中甲
+Enum.EGearClass.Light,轻甲
 Enum.EEquipResult.Ok,可以
 
 Enum.EEquipSlot.Armor,防具

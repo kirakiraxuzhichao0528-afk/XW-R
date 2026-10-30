@@ -3,6 +3,7 @@
 // 出手（ER-6-11d d2-d，规格 07「出手」）：主动术式 → 普攻 → 追击，挨打的一方当场援护 / 反击，普攻完成派发触发器；
 // 伤害统一走 ComputeHit / ApplyHit（术式伤害也一样），持续效果每回合跳一次。
 
+#include "World/Aptitude.h"
 #include "World/Combat.h"
 #include "World/EffectHost.h"
 #include "World/Domains.h"
@@ -418,6 +419,8 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); });   // 天使的异化（6d）
 	Damage *= XWRomance::GetDamageDealtFactor(World, A, B) * XWRomance::GetDamageTakenFactor(World, B);   // 战场上的感情（第一版落地 L6）：为爱人出气、狂怒；朋友结义挡伤
 	Damage *= XWMorale::GetDamageFactor(World, A);   // 振奋（第一版落地 L7b）：身边有人振奋，加伤几回合
+	Damage *= XWAptitude::GetSynergyDealt(World, A, Source == EDamageFilter::PursuitSkill, Source == EDamageFilter::ActiveSkill)   // 武器 × 术式类别（L9c 配装）
+		* XWAptitude::GetSynergyTaken(World, B);
 	if (World.Effects.HasStatus(A, TagFirstBattle))   // 第一场战斗（第 4 步 4d-2）：出发城骑士团驻所 + 熟手教官
 	{
 		Damage *= 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(A), TEXT("FirstBattleDamagePct")).Percent / 100.0f;
@@ -852,7 +855,7 @@ float GetFireChance(FXWWorld& World, FPersonHandle Person, const FNeutralSkillDe
 	{
 		for (const FEffectOp& Op : FX->Ops) { if (Op.Verb == EEffectVerb::Damage || Op.Verb == EEffectVerb::BasicAttack || Op.Verb == EEffectVerb::PickRandom) { bHasDamage = true; } }
 	}
-	return FMath::Min(1.0f, Base + World.Effects.GetSkillChanceBonus(Person, Skill.Id, Skill.Kind, bHasDamage, bConsume));
+	return FMath::Min(1.0f, Base + World.Effects.GetSkillChanceBonus(Person, Skill.Id, Skill.Kind, bHasDamage, bConsume) + XWAptitude::GetSynergyChance(World, Person, Skill.Kind));   // 武器 × 术式类别（L9c 配装）
 }
 
 float PerformBasicAttack(FXWWorld& World, FPersonHandle Attacker, FPersonHandle Target)

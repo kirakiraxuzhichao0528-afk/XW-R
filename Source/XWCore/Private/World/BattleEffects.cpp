@@ -87,6 +87,33 @@ int32 FBattleEffects::Apply(FEffectInstance Effect)
 	// --- ⭐ ① 免疫 —— ⚠️ 它**阻止新状态**，不清除已有的 ---
 	if (IsImmuneTo(Effect.Owner, Effect.ImmunityTags)) { return INDEX_NONE; }
 
+	// --- ②a 刷新与冲突（L9c 术式搭配，用户定 5 甲；率土「刷新、冲突、消失」）---
+	//   同一个人身上、同一条术式打出的同一种修正（属性、伤害、治疗；类别、伤害类型、增减益、层、标签都一样），不管是谁施加的：
+	//   同一回合别人又施加一次 = 冲突，后到的作废；不同回合 = 刷新，强的留下（一样强只重置回合数），不再叠成两份。
+	//   不管：领域的常驻效果（领域自己按站位增删）、写了叠层的、写了分组的（走下面的分组规则）
+	if (Effect.StackGroup.IsNone() && !Effect.SourceSkill.IsNone() && !Effect.Snapshot.Contains(TEXT("MaxStacks")) && !Effect.Tags.Contains(FName(TEXT("Domain.Aura")))
+		&& (Effect.Category == EEffectCategory::AttributeModifier || Effect.Category == EEffectCategory::DamageModifier || Effect.Category == EEffectCategory::HealingModifier))
+	{
+		for (FEffectInstance& Existing : Effects)
+		{
+			if (Existing.Owner != Effect.Owner || Existing.SourceSkill != Effect.SourceSkill || Existing.Category != Effect.Category || Existing.Filter != Effect.Filter
+				|| Existing.bBeneficial != Effect.bBeneficial || Existing.Layer != Effect.Layer || Existing.Tags != Effect.Tags || Existing.Snapshot.Contains(TEXT("MaxStacks"))) { continue; }
+			const float* Then = Existing.Snapshot.Find(TEXT("AppliedTurn"));
+			const float* Now = Effect.Snapshot.Find(TEXT("AppliedTurn"));
+			if (Existing.Source != Effect.Source && Then && Now && *Then == *Now) { return INDEX_NONE; }   // 冲突：先到的算
+			if (FMath::Abs(Effect.Magnitude) > FMath::Abs(Existing.Magnitude))   // 刷新：新的更强就换上
+			{
+				const int32 KeptId = Existing.Id;
+				Effect.Id = KeptId;
+				Existing = MoveTemp(Effect);
+				return KeptId;
+			}
+			Existing.RemainingRounds = FMath::Max(Existing.RemainingRounds, Effect.RemainingRounds);   // 一样强或更弱：只重置回合数
+			if (Then && Now) { Existing.Snapshot.Add(TEXT("AppliedTurn"), *Now); }
+			return Existing.Id;
+		}
+	}
+
 	// --- ⭐⭐ ② 冲突（②号表）---
 	//
 	//   ⚠️⚠️ 「同类效果冲突」**不能是一句全局规则** —— ⭐ 至少要看

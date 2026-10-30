@@ -193,6 +193,7 @@
 | `XWCore:World/AppeasementKinds` | [AGENT.Appeasement](GROWTH/安抚物.md) |
 | `XWCore:World/AppeasementRoll` | [AGENT.Appeasement](GROWTH/安抚物.md) |
 | `XWCore:World/AppeasementTypes` | [AGENT.Appeasement](GROWTH/安抚物.md) |
+| `XWCore:World/Aptitude` | [AGENT.Equipment](GROWTH/装备与打造.md) |
 | `XWCore:World/Assassination` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/Authority` | [COURT.Authority](COURT/王的精力与威望.md) |
 | `XWCore:World/Autopilot` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |

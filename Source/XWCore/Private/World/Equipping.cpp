@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Equipping.h"
+#include "World/Aptitude.h"
 #include "World/WorldEvents.h"
 #include "World/Monsters.h"
 
@@ -152,8 +153,9 @@ void RecomputeBonus(FXWWorld& World, FPersonHandle Handle)
 	{
 		if (const FItemInstance* It = World.Items.Find(H))
 		{
-			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Person->EquipBonus[A] += It->EquipmentBonus[A]; }
-			Person->GearAffixes.Append(It->Affixes);   // 词条（6g-2）
+			const float Fit = XWAptitude::GetGearMultiplier(World, Handle, *It);   // 适性（L9c）：合身的多、不合身的少
+			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Person->EquipBonus[A] += It->EquipmentBonus[A] * Fit; }
+			for (FName Affix : It->Affixes) { Person->GearAffixes.AddUnique(Affix); }   // 词条（6g-2）；同名的只算一次（L9c 配装，用户定 3）
 		}
 	}
 }

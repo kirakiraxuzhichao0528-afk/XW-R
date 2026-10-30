@@ -969,6 +969,23 @@ Commerce,HeldLuxuryJoy,1,个人身上的奇珍（L9c 交易第二轮，用户定
 Commerce,HeldLuxuryJoyLike,2,个人身上的奇珍：他喜欢的那种再 + 这么多
 Commerce,HeldLuxuryJoyLove,4,个人身上的奇珍：他最爱的那种再 + 这么多
 Commerce,HeldLuxuryJoyMax,6,个人身上的奇珍：这一项每年最多 + 这么多（对照：本国有他喜爱的奇珍那一项最多 +10）
+Aptitude,TagLead,0.6,装备适性（L9c，2026-10-30 用户定五问全甲）：底分 = Σ 这一类的属性标签权重 × 他这一维的成长 ÷ 四维成长的平均；第一个标签的权重（第二个 = 1 − 它）
+Aptitude,SkillBonus,0.05,装备适性：神赐之前，装着的每条构筑术式给对上的武器类加这么多（追击 → 刀剑、弓弩；主动 → 法器、长兵；被动 → 盾、重甲；领域 → 法器、中甲）
+Aptitude,GodBonus,0.25,装备适性：升到主教有了神赐，神赐术式对上的那一类加这么多，然后定型（模型：38% 的人最合身的那类升到 S）
+Aptitude,GradeS,1.45,装备适性：分 ≥ 这个是 S（模型 model_gear.py：每类约 13%）
+Aptitude,GradeA,1.15,装备适性：分 ≥ 这个是 A（约 22%）
+Aptitude,GradeB,0.95,装备适性：分 ≥ 这个是 B（约 25%），再低是 C（约 40%）
+Aptitude,MultS,1.15,装备适性：S 档穿着的装备四维加值 × 这个（用户暂定；三国志战略版 1.2）
+Aptitude,MultA,1.0,装备适性：A 档 × 这个
+Aptitude,MultB,0.9,装备适性：B 档 × 这个（三国志战略版 0.85）
+Aptitude,MultC,0.8,装备适性：C 档 × 这个（三国志战略版 0.7）
+Aptitude,PathwayMismatch,0.9,装备适性：装备主属性对不上他途径主属性的再 × 这个（凡人没有途径，不打）
+Aptitude,SynergyBowPursuit,0.1,配装（L9c，用户定 4 甲；只在这把武器适性 ≥ A 时）：弓弩 × 追击，追击伤害 × (1 + 这个)
+Aptitude,SynergyFocusActive,0.1,配装：法器 × 主动，主动伤害 × (1 + 这个)
+Aptitude,SynergyBladeChance,0.05,配装：刀剑 × 追击，追击发动率 + 这个
+Aptitude,SynergyPolearmChance,0.05,配装：长兵 × 主动，主动发动率 + 这个
+Aptitude,SynergyShieldTaken,0.05,配装：盾 × 被动（他装着被动术式），受到的伤害 × (1 − 这个)
+Assassins,FactionPlotStrength,1.0,拥立派系反扑时头领去刺杀主角：派系实力 ≥ 这个（王 = 1）
 Assassins,PrivatePlotHatred,70,私下暗害（第一版落地 L8c6-8，用户定 4 甲）：个人目标「复仇」对着那个人、仇恨到这么多，年头自己雇人刺杀
 Assassins,PrivatePlotGold,30,私下暗害：自己出这么多金币（个人持有不够就不做）
 Assassins,PrivatePlotExposedHatred,30,私下暗害败露：被暗害的一方对他仇恨 +
