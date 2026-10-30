@@ -87,6 +87,15 @@ def main():
 	print('\nconfidence = joy - max(despair, terror) + %.0f office + %.0f peer + %.0f aim rise + %.0f aim faith; confident at >= %.0f' % (w['office'], w['peer'], w['rise'], w['faith'], line))
 	print('score  <0 %.0f%% | 0-20 %.0f%% | 20-40 %.0f%% | 40-60 %.0f%% | 60-80 %.0f%% | 80+ %.0f%%' % tuple(d * 100.0 / N for d in dist))
 	print('A (four sources, line %.0f): %.0f%% keep | B (aim rise or faith only): %.0f%% | C (joy >= 40 only, minus fear): %.0f%%' % (line, cnt['a'] * 100.0 / N, cnt['b'] * 100.0 / N, cnt['c'] * 100.0 / N))
+	# 对实测（b50f 对模型时查出）：[XW.Trade] 的 confident / unsure 是「件 × 年」的开局累计——有信心的人卡着不升，每年年头都留、每年都记一次；
+	# 没信心的挂出去一次就没了。按人算的比例 p 换成按件年算：p·Y ÷ (p·Y + 1 − p)，Y = 有信心的人平均卡几年
+	pa = cnt['a'] / float(N)
+	print('as item-years (each confident holder counted once a year while stuck, unsure ones once): ' + ', '.join('stuck %d yr %.0f%%' % (y, 100.0 * pa * y / (pa * y + 1 - pa)) for y in [1, 3, 5, 7, 10]))
+	row = con.execute('SELECT app_confident, app_unsure FROM m_trade WHERE run = ? AND turn = ?', (run, turn)).fetchone() if 'app_confident' in [r[1] for r in con.execute('PRAGMA table_info(m_trade)')] else None
+	if row and row[0] is not None and (row[0] + row[1]) > 0:
+		share = row[0] / float(row[0] + row[1])
+		y = share * (1 - pa) / max(1e-6, (1 - share) * pa)
+		print('measured confident / (confident + unsure) = %.1f%% -> matches if a confident holder stays stuck about %.1f years (or the holders are not like the average citizen)' % (share * 100, y))
 
 
 if __name__ == '__main__':
