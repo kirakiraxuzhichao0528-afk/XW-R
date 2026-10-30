@@ -34,6 +34,7 @@
 #include "Movement/MovementRules.h"
 #include "Movement/MapOccupancy.h"
 #include "World/AIRules.h"
+#include "World/Network.h"
 #include "World/Bonds.h"
 #include "World/Loyalty.h"
 #include "Entity/SequenceTable.h"
@@ -4019,7 +4020,48 @@ namespace
 
 	/**
 	 * 交回用不上的安抚物（L9c 第三轮 3-2，2026-10-30 用户定）：每年年头，本国的人（主角除外）身上的安抚物，
-	 * 下一阶用得上的留着（安抚物之前的几关都过了、照晋升的挑法挑得出来的那几件），其余挂到他所在那座本国城的集市寄卖（L9c 交易第二轮；原来交回首都库）
+	 * 下一阶用得上的那几件（安抚物之前的几关都过了、照晋升的挑法挑得出来的）：带着它们马上能升就留着；卡在理性、神性的，对自己晋升有信心才留（`IsConfidentToPromote`，L9c 晋升信心）；
+	 * 其余挂到他所在那座本国城的集市寄卖（L9c 交易第二轮；原来交回首都库）。长跑诊断 `AppeasementReturn`：每件 KeptReady / KeptConfident / ConsignedUnsure / Consigned
+	/**
+	 * 他对自己晋升有没有信心（L9c 晋升信心，2026-10-30 用户定甲、线 40；Bandura 自我效能的来源，只读关系网络与他自己的目标，C0-13）：
+	 *   喜悦 − max(绝望, 恐惧)（情绪）+ `ConfidenceOffice` 有职位（Office 组，教派的不算）或是王的宠臣（被看重）
+	 *   + `ConfidencePeer` 朋友、挚友、战友、结义、师父里有人比他高一阶（身边的人升上去了）+ `ConfidenceRise` 目标「往上爬」/ `ConfidenceFaith`「敬神」；
+	 *   ≥ `ConfidenceLine` 算有信心
+	 */
+	bool IsConfidentToPromote(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle H, const FPerson& P)
+	{
+		const FNetNode Me = FNetNode::Of(H), Self = FNetNode::MakeSelf();
+		float Score = XWNetwork::Get(World, Me, TEXT("Joy"), Self) - FMath::Max(XWNetwork::Get(World, Me, TEXT("Despair"), Self), XWNetwork::Get(World, Me, TEXT("Terror"), Self));
+		const FPersonHandle King = World.GetRulerOf(Civ);
+		bool bOffice = King.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), Me);
+		bool bPeer = false;
+		static const FName OfficeGroup(TEXT("Office")), SectHead(TEXT("SectHead")), SectAide(TEXT("SectAide"));
+		static const TArray<FName> Peers = { FName(TEXT("Friend")), FName(TEXT("BestFriend")), FName(TEXT("Comrade")), FName(TEXT("SwornSibling")), FName(TEXT("Mentor")) };
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))
+		{
+			for (const FRelationTie& T : Book->Ties)
+			{
+				for (FName L : T.Labels)
+				{
+					if (!bOffice && L != SectHead && L != SectAide)
+					{
+						const FRelationKindDef* K = XWNetwork::FindKind(L);
+						bOffice = K && K->Group == OfficeGroup;
+					}
+					if (!bPeer && Peers.Contains(L))
+					{
+						const FPerson* O = World.GetEntities().FindPerson(T.Target.AsPerson());
+						bPeer = O && O->Rank > P.Rank;
+					}
+				}
+			}
+		}
+		const FName Goal = XWAIDecisions::GetGoal(World, H);
+		Score += (bOffice ? XWAIRules::GetThreshold(TEXT("ConfidenceOffice")) : 0.0f) + (bPeer ? XWAIRules::GetThreshold(TEXT("ConfidencePeer")) : 0.0f)
+			+ (Goal == TEXT("AimRise") ? XWAIRules::GetThreshold(TEXT("ConfidenceRise")) : Goal == TEXT("AimFaith") ? XWAIRules::GetThreshold(TEXT("ConfidenceFaith")) : 0.0f);
+		return Score >= XWAIRules::GetThreshold(TEXT("ConfidenceLine"));
+	}
+
 	 */
 	void ReturnAppeasement(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
@@ -4046,15 +4088,24 @@ namespace
 			});
 			if (Held.Num() == 0) { continue; }
 			const FCityHandle City = World.GetCities().GetCityOf(H);
-			TArray<FItemHandle> Keep;
+			TArray<FItemHandle> Keep, Unsure;
+			FName Kept = TEXT("KeptReady");
 			if (City.IsSet() && !World.GetPathwayOf(H).IsNone() && XWSequence::CanPromote(World, H, City, NAME_None, {}) == EBreakthroughResult::WrongAppeasementCount)
 			{
 				Keep = PickPromotionItems(World, H, *P, Stock);
 			}
 			const FCityHandle Market = City.IsSet() && World.GetCities().Find(City) && World.GetCities().Find(City)->Civilization == CivHandle ? City : Capital;
 			for (FItemHandle I : Held)   // L9c 交易第二轮：用不上的挂集市寄卖（原来交回首都库）；已经挂着的不动
+				const bool bAllHeld = !Keep.ContainsByPredicate([&World, H](FItemHandle I) { return !XWItems::IsAvailableTo(World, I, H); });
+				if (Keep.Num() > 0 && !(bAllHeld && XWSequence::CanPromote(World, H, City, NAME_None, Keep) == EBreakthroughResult::Ok))   // 带着这几件还升不了（理性、神性等）：看信心
+				{
+					Kept = TEXT("KeptConfident");
+					if (!IsConfidentToPromote(World, CivHandle, H, *P)) { Unsure = MoveTemp(Keep); Keep.Reset(); }
+				}
 			{
-				if (Keep.Contains(I) || XWMarket::IsConsigned(World, I) || XWCommerce::IsOnAuction(World, I) || !XWMarket::CheckConsign(World, H, I, Market, false).bOk) { continue; }
+				if (Keep.Contains(I)) { XWDiag::Count(TEXT("AppeasementReturn"), Kept, CivHandle.Index); continue; }
+				if (XWMarket::IsConsigned(World, I) || XWCommerce::IsOnAuction(World, I) || !XWMarket::CheckConsign(World, H, I, Market, false).bOk) { continue; }
+				XWDiag::Count(TEXT("AppeasementReturn"), Unsure.Contains(I) ? TEXT("ConsignedUnsure") : TEXT("Consigned"), CivHandle.Index);
 				FXWCommand C;
 				C.Verb = ECommandVerb::MarketConsign;
 				C.Issuer = H;

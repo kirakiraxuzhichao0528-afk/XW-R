@@ -243,8 +243,6 @@ namespace
 			}
 			int32 OwnLux = 0;
 			for (const FPersonalLuxury& L : XWHoldings::GetAllOwnLuxuries(World)) { OwnLux += L.Units; }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d unlocked %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d"),
-				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, Unlocked, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held,
 			{   // 装备适性（L9c 装备适性 G7）：每人最合身那类武器的档、穿着装备的件数与合身（≥ A）的件数、定型了几人、寄卖着的装备
 				int32 People = 0, Best[4] = {}, Worn = 0, Fit = 0, ConsignedGear = 0;
 				World.GetEntities().ForEachPerson([&World, &People, &Best, &Worn, &Fit](FPersonHandle H, const FPerson& P)
@@ -266,7 +264,13 @@ namespace
 				UE_LOG(LogTemp, Display, TEXT("[XW.Gear] turn %d people %d frozen %d | best weapon S %d A %d B %d C %d | worn %d fit %d | consigned gear %d"),
 					Turn, People, World.Aptitudes.Frozen.Num(), Best[0], Best[1], Best[2], Best[3], Worn, Fit, ConsignedGear);
 			}
-				PurseSum, Purses.Num() > 0 ? Purses[Purses.Num() / 2] : 0.0f, Rich, Purses.Num(), Specialists, World.Commerce.Consignments.Num(), OwnLux);
+			// 每年年头交回安抚物（L9c 晋升信心）：开局到现在，留在身上的（马上能升 / 有信心）、没信心挂出去的、用不上挂出去的，各几件
+			const TMap<FName, XWDiag::FCount>* Returned = XWDiag::GetCounts().Find(TEXT("AppeasementReturn"));
+			auto ReturnCount = [Returned](const TCHAR* Id) { const XWDiag::FCount* C = Returned ? Returned->Find(FName(Id)) : nullptr; return C ? C->Total : 0; };
+			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d unlocked %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d | appeasement kept ready %d confident %d consigned unsure %d other %d"),
+				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, Unlocked, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held,
+				PurseSum, Purses.Num() > 0 ? Purses[Purses.Num() / 2] : 0.0f, Rich, Purses.Num(), Specialists, World.Commerce.Consignments.Num(), OwnLux,
+				ReturnCount(TEXT("KeptReady")), ReturnCount(TEXT("KeptConfident")), ReturnCount(TEXT("ConsignedUnsure")), ReturnCount(TEXT("Consigned")));
 		}
 		// 安抚物在哪、信徒的侍奉（第一版落地 L9c-2a 诊断）：各国首都库 / 别的城库 / 本国的人身上（普通 · 优秀 · 更高）；无国籍的人、怪物身上与地上另数；
 		// 信徒：侍奉 0 · 1 ~ 4 · 5 ~ 9 · 满 10 回合各几人，圣地的专家位上有几个信徒 / 别的人
