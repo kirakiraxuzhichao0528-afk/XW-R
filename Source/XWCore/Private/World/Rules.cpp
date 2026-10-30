@@ -1575,7 +1575,7 @@ namespace
 		XWAITree::Run(EAITreeKind::Person, &Context);
 	}
 
-	/** 普通人下一条令：来源记「规则」，记统计；返回成没成 */
+	/** 普通人下一条令：来源记「规则」，记统计；返回成没成。被拒的按「指令.拒绝码」记进长跑诊断 `RuleRejected`（L9c 信徒过半 b50f） */
 	bool IssueOne(FXWWorld& World, FRuleStats& Stats, FXWCommand Order)
 	{
 		Order.Source = ECommandSource::Rule;
@@ -1587,6 +1587,11 @@ namespace
 		if (Stats.ByVerb.IsValidIndex((int32)Order.Verb)) { ++Stats.ByVerb[(int32)Order.Verb]; }
 		if (R.bOk && Order.Verb == ECommandVerb::EnterCity) { ++(bCapture ? Stats.Captures : Stats.Returned); }
 		return R.bOk;
+		else
+		{
+			const FPerson* Issuer = World.GetEntities().FindPerson(Order.Issuer);
+			XWDiag::Count(TEXT("RuleRejected"), FName(*FString::Printf(TEXT("%s.%s"), GetCommandVerbId(Order.Verb), R.Code.IsEmpty() ? TEXT("Unknown") : *R.Code)), Issuer ? Issuer->Civilization.Index : INDEX_NONE);
+		}
 	}
 
 	/** 别人的工作已经占了哪些目标格（同一格不派两个人） */
@@ -3977,7 +3982,7 @@ namespace
 			for (FPersonHandle H : City->Citizens)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || P->IsIncapacitated()) { continue; }
+				if (!P || P->IsIncapacitated() || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不接个人指令（L9c 信徒过半 b50f：王在乎自己的孩子，原来常挑中孩子、令被拒）
 				const float Wish = PromoteWish(World, CivHandle, King, H) + (XWAIDecisions::GetGoal(World, H) == TEXT("AimRise") ? XWAIRules::GetThreshold(TEXT("GoalRisePromoteWish")) : 0.0f);   // 往上爬的排在前面（L8c6-7）
 				Candidates.Add({ H, CityHandle, Wish, P->ReasonCapacity });
 			}
@@ -4013,8 +4018,12 @@ namespace
 			if (P->Rank == ESequenceRank::Priest) { C.Id = XWSequence::PickGodSkillFor(World, Cand.Person, World.GetPathwayOf(Cand.Person)); }   // 按四维挑（用户定乙，3c-2c）
 			const FCity* City = World.GetCities().Find(Cand.City);
 			C.Reason = XWText::Fmt(TEXT("Rule.Why.Promote"), TEXT("Wish"), XWText::Num(Cand.Wish), TEXT("City"), FText::FromString(City ? City->Name : FString()), TEXT("Items"), XWText::Int(Items.Num()));
-			IssueOne(World, Stats, C);
-			return;
+			if (IssueOne(World, Stats, C)) { return; }
+			for (FItemHandle Item : Granted)   // 令被拒（指令层的权限等）：赐的件退回首都库，试下一个（L9c 信徒过半 b50f）
+			{
+				const FItemInstance* It = World.Items.Find(Item);
+				if (It && It->Where.Place == EItemPlace::Held && It->Where.Person == Cand.Person) { XWItems::MoveTo(World, Item, FItemLocation::InCity(Capital)); }
+			}
 		}
 	}
 
@@ -4988,6 +4997,17 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s explore: %d resolved, %d items found | %d unexplored maps in hand (incl. hidden oracles in progress)"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Explored : 0, Stats ? Stats->ExploreGot : 0, HeldMapCount(World, Civ)));
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s preach: %d checks, %d converted | trials: %d stages tried, %d passed, %d cleared"), C ? *C->Name : TEXT("?"),
+		{   // 被拒的令按「指令.拒绝码」（长跑诊断 RuleRejected，L9c 信徒过半 b50f），多的在前，最多 12 种
+			TArray<TPair<FName, int32>> Rejected;
+			if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(TEXT("RuleRejected")))
+			{
+				for (const TPair<FName, XWDiag::FCount>& P : *Got) { if (const int32 N = P.Value.ByCiv.FindRef(Civ.Index)) { Rejected.Add({ P.Key, N }); } }
+			}
+			Rejected.Sort([](const TPair<FName, int32>& A, const TPair<FName, int32>& B) { return A.Value > B.Value || (A.Value == B.Value && A.Key.LexicalLess(B.Key)); });
+			FString List;
+			for (int32 I = 0; I < FMath::Min(12, Rejected.Num()); ++I) { List += FString::Printf(TEXT("%s%s %d"), I > 0 ? TEXT(", ") : TEXT(" "), *Rejected[I].Key.ToString(), Rejected[I].Value); }
+			if (!List.IsEmpty()) { OutLines.Add(FString::Printf(TEXT("Rule AI %s rejected:%s"), C ? *C->Name : TEXT("?"), *List)); }
+		}
 			Stats ? Stats->Preached : 0, Stats ? Stats->Converted : 0,
 			Stats ? Stats->TrialTries : 0, Stats ? Stats->TrialPassed : 0, Stats ? Stats->TrialCleared : 0));
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s battle: acted %d, passed %d, retreated %d | outworkers held with enough allies %d"), C ? *C->Name : TEXT("?"),
