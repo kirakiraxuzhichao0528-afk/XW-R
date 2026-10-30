@@ -1100,6 +1100,7 @@ Enum.ETradeResult.Embargoed,两国之间禁运，商路开不了
 Enum.EOpinionSource.SameFront,同一阵线
 Enum.EOpinionSource.BorderTension,边境摩擦
 Enum.EOpinionSource.RegimeClash,政体不同
+Enum.EOpinionSource.GodFeud,神谱宿怨
 Enum.EChronicleKind.Married,结婚
 Enum.EChronicleKind.Divorced,离婚
 Enum.EChronicleKind.SwornOath,结义

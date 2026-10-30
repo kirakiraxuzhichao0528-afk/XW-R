@@ -999,6 +999,7 @@ Enum.ETradeResult.Embargoed,両国間は禁輸中で、交易路を開けない
 Enum.EOpinionSource.SameFront,同じ陣営
 Enum.EOpinionSource.BorderTension,国境の摩擦
 Enum.EOpinionSource.RegimeClash,政体の違い
+Enum.EOpinionSource.GodFeud,神々の宿怨
 Enum.EChronicleKind.Married,結婚
 Enum.EChronicleKind.Divorced,離縁
 Enum.EChronicleKind.SwornOath,義兄弟

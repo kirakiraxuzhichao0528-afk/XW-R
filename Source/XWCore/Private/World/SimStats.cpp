@@ -20,6 +20,11 @@
 #include "World/Projects.h"
 #include "World/ResourceTypes.h"
 #include "World/AIDecisions.h"
+#include "World/Bonds.h"
+#include "World/Network.h"
+#include "World/Oracles.h"
+#include "World/Pacts.h"
+#include "Core/XWParams.h"
 #include "World/ItemTypes.h"
 #include "World/Sequence.h"
 #include "World/Stances.h"
@@ -525,6 +530,67 @@ namespace
 			FString Text;
 			for (int32 I = 0; I < (int32)EAIApproach::Num; ++I) { Text += FString::Printf(TEXT("%s%s %d"), I ? TEXT(", ") : TEXT(""), Names[I], Count[I]); }
 			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d approaches: %s | opinion min %.0f avg %.0f max %.0f over %d pairs | at war %d"), Turn, *Text, Pairs ? Lo : 0.0f, Pairs ? Sum / Pairs : 0.0f, Pairs ? Hi : 0.0f, Pairs, Wars);
+			// 逐对外交（L9c 相遇与打仗，model_war.py 校准用）：关系值的记账合计与现状各项、两个王之间的仇、实力比、态度、三档关系
+			for (FCivilizationHandle A : AllCivs)
+			{
+				const FCivilization* CA = World.GetEntities().FindCivilization(A);
+				if (!CA || World.IsPlayerControlled(A) || !World.GetRulerOf(A).IsSet()) { continue; }
+				TArray<FCivilizationHandle> Known;
+				XWDiplomacy::GetKnownCivilizations(World, A, Known);
+				for (FCivilizationHandle B : Known)
+				{
+					const FCivilization* CB = World.GetEntities().FindCivilization(B);
+					if (!CB) { continue; }
+					const FOpinionBreakdown O = XWDiplomacy::ComputeOpinion(World, A, B);
+					float Records = 0.0f;
+					for (int32 I = 0; I < (int32)EOpinionSource::AtWar; ++I) { Records += O.Contributions[I]; }
+					auto C = [&O](EOpinionSource S) { return O.Contributions[(int32)S]; };
+					const FPersonHandle KA = World.GetRulerOf(A), KB = World.GetRulerOf(B);
+					const float Grudge = KA.IsSet() && KB.IsSet() ? XWBonds::GetGrudge(World, KA, KB) : 0.0f;
+					const float Ratio = XWPacts::GetPower(World, A) / FMath::Max(1.0f, XWPacts::GetPower(World, B));
+					UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d pair %s > %s: opinion %.0f | records %.0f (traded %.0f) | border %.0f | god %.0f | routes %.0f | delegation %.0f | war %.0f | friction %.1f | grudge %.0f | power %.2f | %s | %s"),
+						Turn, *CA->Name, *CB->Name, O.Total, Records, C(EOpinionSource::TradedWithUs), C(EOpinionSource::BorderTension), C(EOpinionSource::GodFeud), C(EOpinionSource::TradeRoutes),
+						C(EOpinionSource::Delegation), C(EOpinionSource::AtWar), C(EOpinionSource::FaithFriction), Grudge, Ratio, Names[(int32)XWAIDecisions::GetApproach(World, A, B)],
+						GetDiplomaticStateName(XWRelations::GetState(World.GetEntities(), A, B)));
+				}
+			}
+			// 厌战底数与对王的人数（L9c 相遇与打仗）：厌战 = 本国活着的人悲痛 + 绝望的平均；对王尊敬 / 恐惧 / 信任到线的有几个人（神谕「被膜拜」「恐惧」读的就是这个）
+			const FOracleParams& OP = XWParams::Get<FOracleParams>();
+			for (FCivilizationHandle A : AllCivs)
+			{
+				const FCivilization* CA = World.GetEntities().FindCivilization(A);
+				if (!CA || CA->People.Num() == 0) { continue; }
+				float Grief = 0.0f, Despair = 0.0f;
+				int32 Living = 0, AtWar = 0;
+				for (FPersonHandle H : CA->People)
+				{
+					const FPerson* P = World.GetEntities().FindPerson(H);
+					if (!P || P->IsMonster()) { continue; }
+					Grief += XWNetwork::Get(World, FNetNode::Of(H), TEXT("Grief"), FNetNode::MakeSelf());
+					Despair += XWNetwork::Get(World, FNetNode::Of(H), TEXT("Despair"), FNetNode::MakeSelf());
+					++Living;
+				}
+				for (FCivilizationHandle B : AllCivs) { if (B != A && XWRelations::IsAtWar(World.GetEntities(), A, B)) { ++AtWar; } }
+				int32 Respect = 0, Fear = 0, Trust = 0;
+				const FPersonHandle King = World.GetRulerOf(A);
+				if (King.IsSet())
+				{
+					auto Toward = [&World, King](const TCHAR* Kind, float Line)
+					{
+						TArray<FNetNode> Subjects;
+						XWNetwork::FindSubjectsToward(World, FNetNode::Of(King), Kind, Subjects);
+						int32 N = 0;
+						for (const FNetNode& S : Subjects) { if (XWNetwork::Get(World, S, Kind, FNetNode::Of(King)) >= Line) { ++N; } }
+						return N;
+					};
+					Respect = Toward(TEXT("Respect"), OP.WorshipLine);
+					Fear = Toward(TEXT("Fear"), OP.DreadLine);
+					Trust = Toward(TEXT("Trust"), 40.0f);
+				}
+				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s weariness %.1f (grief %.1f, despair %.1f) | at war %d | toward king: respect>=%.0f %d, fear>=%.0f %d, trust>=40 %d | people %d"),
+					Turn, *CA->Name, Living ? (Grief + Despair) / Living : 0.0f, Living ? Grief / Living : 0.0f, Living ? Despair / Living : 0.0f, AtWar,
+					OP.WorshipLine, Respect, OP.DreadLine, Fear, Trust, Living);
+			}
 		}
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
 			Turn, Alive, Stateless, Monsters, World.MonsterNests.Num(), World.Network.Books.Num(), Ties, GetEraId(World.Era.Current));

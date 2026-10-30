@@ -1243,6 +1243,8 @@ namespace
 		V.Field(TEXT("GuardTurnsBeforeWar"), P.GuardTurnsBeforeWar);
 		V.Field(TEXT("PeaceOfferTurns"), P.PeaceOfferTurns);
 		V.Field(TEXT("TruceTurns"), P.TruceTurns);
+		V.Field(TEXT("PeaceMinTurns"), P.PeaceMinTurns);
+		V.Field(TEXT("HearsayYears"), P.HearsayYears);
 		V.Field(TEXT("WearinessDespairFormalWar"), P.WearinessDespairFormalWar);
 		V.Field(TEXT("WearinessDespairSurpriseWar"), P.WearinessDespairSurpriseWar);
 		V.Field(TEXT("WearinessDespairPerWarTurn"), P.WearinessDespairPerWarTurn);
@@ -1273,6 +1275,7 @@ namespace
 		V.Field(TEXT("OpinionBorderPerPair"), P.OpinionBorderPerPair);
 		V.Field(TEXT("OpinionBorderMax"), P.OpinionBorderMax);
 		V.Field(TEXT("OpinionRegimeClash"), P.OpinionRegimeClash);
+		V.Field(TEXT("OpinionGodFeud"), P.OpinionGodFeud);
 		V.Field(TEXT("SameFrontIdentityPerYear"), P.SameFrontIdentityPerYear);
 		V.Field(TEXT("OpinionLimit"), P.OpinionLimit);
 		V.Field(TEXT("OpinionFriendlyLine"), P.OpinionFriendlyLine);

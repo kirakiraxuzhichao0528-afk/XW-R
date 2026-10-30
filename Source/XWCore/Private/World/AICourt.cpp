@@ -323,11 +323,11 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Cand.Inputs.Add(TEXT("Power"), RatioTo(World, *C, X->Other));
 		Cand.Inputs.Add(TEXT("KingGrudge"), TheirKing.IsSet() ? XWBonds::GetGrudge(World, C->King, TheirKing) : 0.0f);
 		{
-			// 敌意（L8c8-1，用户定 1 甲）：边境摩擦 + 半份两个王之间的仇 + 神谕要打击它 − 关系值；考量 A.Dislike 读它
+			// 敌意（L8c8-1，用户定 1 甲）：边境摩擦 + 半份两个王之间的仇 + 神谕要打击它 − 关系值（L9c 相遇与打仗：只算 EnmityOpinionShare 成）；考量 A.Dislike 读它
 			const FOpinionBreakdown Opinion = XWDiplomacy::ComputeOpinion(World, C->Civ, X->Other);
 			const float Border = -Opinion.Contributions[(int32)EOpinionSource::BorderTension];
 			const float Enmity = Border + Threshold(TEXT("EnmityKingGrudge")) * Cand.Inputs.FindRef(TEXT("KingGrudge"))
-				+ (OracleStrikes(World, *C, X->Other) ? Threshold(TEXT("EnmityOracleStrike")) : 0.0f) - Opinion.Total;
+				+ (OracleStrikes(World, *C, X->Other) ? Threshold(TEXT("EnmityOracleStrike")) : 0.0f) - Threshold(TEXT("EnmityOpinionShare")) * Opinion.Total;
 			Cand.Inputs.Add(TEXT("Enmity"), FMath::Clamp(Enmity, 0.0f, 100.0f));
 		}
 		const float Agg = Aggression(World, C->Civ);   // 进攻倾向（L8c8-3）：好战的国更容易敌对、不容易只戒备

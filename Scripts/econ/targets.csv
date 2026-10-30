@@ -3,11 +3,12 @@ econ:ranked_share:400,>=,0.5,第 400 回合信徒及以上占全部人口至少�
 econ:ranked:150,>=,3,第 150 回合全世界信徒及以上至少 3 人（L9c 第一组）
 econ:era,!=,Ancient,第 400 回合不再是远古（进古典要 3 人到主教）
 ratio:OracleCiv:Expired/Dealt,<,0.2,神谕过期率低于两成（用户 2026-10-30 定：至少八成办成；文明座、假神谕与作罢不算，诊断 OracleCiv，L9c 神谕过期）
-net:Respect:share40,>=,0.10,对人的尊敬到 40 的至少一成（被膜拜神谕要它）
-net:Fear:share40,>=,0.05,恐惧到 40 的至少 5%（恐惧神谕要它）
-net:Trust:share40,>=,0.05,信任到 40 的至少 5%
+head:respect:400,info,-,各国的头被几个人尊敬到被膜拜线（60）：各国平均；L9c 相遇与打仗用户定换掉「全部条数里到 40 的比例」（被晋升、同城相处的小条摊薄），读下一局再定线
+head:fear:400,info,-,各国的头被几个人恐惧到恐惧线（40）：同上
+head:trust:400,info,-,各国的头被几个人信任到 40：同上
 coverage:WorldEvent:Promoted,>=,3,400 回合里晋升至少 3 次
 coverage:Chronicle:WarDeclared,>=,3,400 回合里宣战至少 3 次（第二组）
+coverage:Chronicle:WarDeclared,<=,12,400 回合里宣战至多 12 次（L9c 相遇与打仗用户定区间 3 ~ 12：太多会把小国打没）
 city:400:cities_per_civ,>=,5,第 400 回合每国至少 5 座城（L9c-M3 用户定每国 5 ~ 6 座）
 city:400:citizens_per_city,>=,18,第 400 回合每城平均至少 18 人（L9c-M3 用户定单城二三十人）
 reason:pool_min,>=,9000,理性池全程不跌破 9000（犹格到众神时代才开始疯，Q-131）

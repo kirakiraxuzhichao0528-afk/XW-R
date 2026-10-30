@@ -318,7 +318,9 @@ Exploration,CheckChanceMin,0.10,探索的判定：成功率最低（L9c-E1 从�
 Exploration,CheckChanceMax,0.95,探索的判定：成功率最高（L9c-E1 从代码挪来，数不变）
 Diplomacy,GuardTurnsBeforeWar,5,正式宣战前要先戒备满几回合（文明6 谴责后 5 回合；外交 w2）
 Diplomacy,PeaceOfferTurns,5,议和提议几回合没人答复就作废
-Diplomacy,TruceTurns,10,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平
+Diplomacy,TruceTurns,20,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平（L9c 相遇与打仗 用户定 10 → 20 = 5 年；EU4 白和、CK3 战后停战都是 5 年）
+Diplomacy,PeaceMinTurns,8,开战后至少几回合才能提议和（两边都不能提；L9c 相遇与打仗 用户定：原来宣战方厌战底数早就过线、仗两回合就和）
+Diplomacy,HearsayYears,10,听闻：我认识的国认识的国，两段都在之后满这么多年我也认识它（L9c 相遇与打仗 用户定；文明4 交换联系的意思）
 Diplomacy,WearinessDespairFormalWar,10,厌战由心境推出（重做落地 1g-2）：正式宣战时宣战方本国的人绝望一次性加多少（突袭见下一行，圣战按 HolyWarWearinessScale）
 Diplomacy,WearinessDespairSurpriseWar,15,突袭宣战：宣战方本国的人绝望一次性加多少（文明6 突袭是正式的 150%）
 Diplomacy,WearinessDespairPerWarTurn,1,自己宣的仗每打一回合，本国的人绝望加多少（几场仗叠加；回落靠心境的淡忘）
@@ -347,9 +349,10 @@ Diplomacy,OpinionPerFriction,-0.5,关系值现状：我对它的信仰摩擦每 
 Diplomacy,SameFrontIdentityPerYear,2,同一阵线：主信古神的人对犹格文明认同每年 +（L5c）
 Diplomacy,OpinionSameFront,20,关系值现状：同一阵线——我主信的神已是古神，对犹格文明 +（第一版落地 L5c）
 Diplomacy,OpinionBorderTiles,6,关系值现状：边境摩擦——两国的城相距不超过几格（格距）算一对（第一版落地 L8c8，用户定 2 甲；文明6「城建得离我太近」）
-Diplomacy,OpinionBorderPerPair,-4,关系值现状：边境摩擦每对加多少（占位，L9c 调）
-Diplomacy,OpinionBorderMax,-20,关系值现状：边境摩擦最多加到多少
+Diplomacy,OpinionBorderPerPair,-6,关系值现状：边境摩擦每对加多少（L9c 相遇与打仗 用户定甲：-4 → -6）
+Diplomacy,OpinionBorderMax,-30,关系值现状：边境摩擦最多加到多少（L9c 相遇与打仗：-20 → -30）
 Diplomacy,OpinionRegimeClash,-5,关系值现状：政体不同——两国政体不在同一脉（禅让脉 / 长老脉；文明6「政体不同」，占位）
+Diplomacy,OpinionGodFeud,-15,关系值现状：神谱宿怨——两国主信的神的途径在 PantheonRelations.csv 里刻意拉远（Near 0）（L9c 相遇与打仗 用户定；CK3 信仰敌意）
 Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
 Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）
 Diplomacy,OpinionHostileLine,-30,关系值档位：到这个数算敌视（只用于显示）
