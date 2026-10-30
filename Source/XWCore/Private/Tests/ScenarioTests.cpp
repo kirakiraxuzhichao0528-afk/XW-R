@@ -3365,10 +3365,6 @@ namespace XWScenario
 				TEXT("NoFaith"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind"),
 				TEXT("PromotionFailed"), TEXT("WrongGodSkill"), TEXT("NotServed"), TEXT("NotGazed"), TEXT("GazerNotBelieved"), TEXT("GodSkillTaken"), TEXT("NoWonder") };
 			static_assert(UE_ARRAY_COUNT(ResultNames) == (int32)EBreakthroughResult::Num, "EBreakthroughResult name table must change together with the enum");
-			const EBreakthroughResult Got = XWSequence::Promote(Run.World, Run.Get(Who), City ? *City : FCityHandle(), GodSkill ? GodSkill->Id : FName(), Pieces);
-			if (Want != ResultNames[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s promote: expected %s, got %s"), *Who, *Want, ResultNames[(int32)Got])); }
-		}
-		else if (Do == TEXT("Wear"))
 			// L9c 交易第二轮起国库的安抚物不再人人能用：照规则兜底升人那一步，列着的件在他首都库里的先赐到他身上，晋升不成就退回国库
 			TArray<FItemHandle> Granted;
 			const FPerson* Promoted = Run.Person(Who);
@@ -3378,8 +3374,12 @@ namespace XWScenario
 				const FItemInstance* It = Run.World.Items.Find(H);
 				if (It && Vault.IsSet() && It->Where == FItemLocation::InCity(Vault) && XWItems::MoveTo(Run.World, H, FItemLocation::HeldBy(Run.Get(Who)))) { Granted.Add(H); }
 			}
-		{
+			const EBreakthroughResult Got = XWSequence::Promote(Run.World, Run.Get(Who), City ? *City : FCityHandle(), GodSkill ? GodSkill->Id : FName(), Pieces);
 			if (Got != EBreakthroughResult::Ok) { for (FItemHandle H : Granted) { if (Run.World.Items.Find(H)) { XWItems::MoveTo(Run.World, H, FItemLocation::InCity(Vault)); } } }
+			if (Want != ResultNames[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s promote: expected %s, got %s"), *Who, *Want, ResultNames[(int32)Got])); }
+		}
+		else if (Do == TEXT("Wear"))
+		{
 			// 造一件普通品级的装备给他并穿上（ER-6-11g c1；L9c 交易第二轮起放在他身上再穿——国库的不再人人能穿）：{"Do":"Wear","Who":"甲","Equipment":"Bow"}
 			const FPerson* P = Run.Person(Who);
 			const FCityHandle Capital = P ? Run.World.GetCities().GetCapitalOf(P->Civilization) : FCityHandle();
