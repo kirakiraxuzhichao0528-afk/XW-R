@@ -205,9 +205,9 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 		XWHoldings::Set(*this, FHolder::Treasury(CivHandle), EYieldType::Gold, InitialTreasuryGold, TEXT("Start"));
 		Knowledge.InitializeCivilization(CivHandle, Width, Height);
 
-		// 在起始点周围找可站的格子放人
+		// 在起始点周围找可站的格子放人：由内向外一圈圈找，前两圈顺序不变；山湖多、两圈放不下时再往外，最远 8 圈（L9c 地图 M2 起场景小图上出生点会挤在小块陆地上）
 		TArray<int32> Spiral;
-		Grid.GetSpiral(StartTile, 2, Spiral);
+		Grid.GetSpiral(StartTile, 8, Spiral);
 
 		int32 Placed = 0;
 		for (int32 TileIndex : Spiral)
