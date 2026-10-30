@@ -231,8 +231,8 @@ namespace
 			});
 			Purses.Sort();
 			float PurseSum = 0.0f;
-			int32 Rich = 0;
-			for (float G : Purses) { PurseSum += G; Rich += G >= 100.0f ? 1 : 0; }
+			int32 Rich = 0, Purse40 = 0, Purse80 = 0;   // ≥ 40、≥ 80：个人出钱打造的门槛（装备价、装备价 × 2；L9c 货不够）
+			for (float G : Purses) { PurseSum += G; Rich += G >= 100.0f ? 1 : 0; Purse40 += G >= 40.0f ? 1 : 0; Purse80 += G >= 80.0f ? 1 : 0; }
 			int32 Specialists = 0;
 			{
 				TArray<FCityHandle> AllCities;
@@ -267,8 +267,9 @@ namespace
 				{   // 按人的晋升信心（L9c 晋升信心）：每人每一阶第一次判定有没有信心；有信心卡着的，结束的按原因、卡了几年，还卡着的几人、几年
 					const XWRules::FConfidenceDiag D = XWRules::GetConfidenceDiag(World);
 					const int32 Ended = D.Promoted + D.GaveUp + D.Died;
-					UE_LOG(LogTemp, Display, TEXT("[XW.Confidence] turn %d judged confident %d unsure %d | ended %d promoted %d gave up %d died %d years %.1f | still holding %d years %.1f"),
-						Turn, D.Confident, D.Unsure, Ended, D.Promoted, D.GaveUp, D.Died, D.EndedYears, D.Open, D.OpenYears);
+					UE_LOG(LogTemp, Display, TEXT("[XW.Confidence] turn %d judged confident %d unsure %d | ended %d promoted %d gave up %d died %d years %.1f | still holding %d years %.1f | by rank (mortal believer priest higher) confident %d %d %d %d unsure %d %d %d %d"),
+						Turn, D.Confident, D.Unsure, Ended, D.Promoted, D.GaveUp, D.Died, D.EndedYears, D.Open, D.OpenYears,
+						D.ConfidentByRank[0], D.ConfidentByRank[1], D.ConfidentByRank[2], D.ConfidentByRank[3], D.UnsureByRank[0], D.UnsureByRank[1], D.UnsureByRank[2], D.UnsureByRank[3]);
 				}
 				UE_LOG(LogTemp, Display, TEXT("[XW.Gear] turn %d people %d frozen %d | best weapon S %d A %d B %d C %d | worn %d fit %d | consigned gear %d"),
 					Turn, People, World.Aptitudes.Frozen.Num(), Best[0], Best[1], Best[2], Best[3], Worn, Fit, ConsignedGear);
@@ -276,10 +277,36 @@ namespace
 			// 每年年头交回安抚物（L9c 晋升信心）：开局到现在，留在身上的（马上能升 / 有信心）、没信心挂出去的、用不上挂出去的，各几件
 			const TMap<FName, XWDiag::FCount>* Returned = XWDiag::GetCounts().Find(TEXT("AppeasementReturn"));
 			auto ReturnCount = [Returned](const TCHAR* Id) { const XWDiag::FCount* C = Returned ? Returned->Find(FName(Id)) : nullptr; return C ? C->Total : 0; };
-			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d unlocked %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d | appeasement kept ready %d confident %d consigned unsure %d other %d"),
+			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d unlocked %d | lots %d bids %d | auctions %d | purses sum %.0f median %.1f rich %d of %d | specialists %d | consigned %d | own luxury %d | appeasement kept ready %d confident %d consigned unsure %d other %d | purses >= 40 %d >= 80 %d"),
 				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, Unlocked, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held,
 				PurseSum, Purses.Num() > 0 ? Purses[Purses.Num() / 2] : 0.0f, Rich, Purses.Num(), Specialists, World.Commerce.Consignments.Num(), OwnLux,
-				ReturnCount(TEXT("KeptReady")), ReturnCount(TEXT("KeptConfident")), ReturnCount(TEXT("ConsignedUnsure")), ReturnCount(TEXT("Consigned")));
+				ReturnCount(TEXT("KeptReady")), ReturnCount(TEXT("KeptConfident")), ReturnCount(TEXT("ConsignedUnsure")), ReturnCount(TEXT("Consigned")), Purse40, Purse80);
+		}
+		// 集市上挂着寄卖的（L9c 货不够，用户定补）：各国、挂在首都 / 别的城，安抚物按 普通 · 优秀 · 更高，另数装备。城库里的件见下面「安抚物在哪」
+		{
+			struct FListed { int32 N[2][3] = {}; int32 Gear = 0; };
+			TMap<FCivilizationHandle, FListed> ByCiv;
+			for (const FConsignment& C : World.Commerce.Consignments)
+			{
+				const FCity* City = World.GetCities().Find(C.City);
+				const FItemInstance* It = World.Items.Find(C.Item);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (!City || !City->Civilization.IsSet() || !Def) { continue; }
+				FListed& L = ByCiv.FindOrAdd(City->Civilization);
+				if (Def->Category == XWItems::GetAppeasementCategory())
+				{
+					++L.N[World.GetCities().GetCapitalOf(City->Civilization) == C.City ? 0 : 1][FMath::Min((int32)It->Tier, 2)];
+				}
+				else if (XWEquipment::Find(It->DefId)) { ++L.Gear; }
+			}
+			for (FCivilizationHandle Civ : Civs)
+			{
+				const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+				if (!C) { continue; }
+				const FListed L = ByCiv.FindRef(Civ);
+				UE_LOG(LogTemp, Display, TEXT("[XW.Market] turn %d %s consigned appeasements (common fine higher): capital %d %d %d | other cities %d %d %d | gear %d"),
+					Turn, *C->Name, L.N[0][0], L.N[0][1], L.N[0][2], L.N[1][0], L.N[1][1], L.N[1][2], L.Gear);
+			}
 		}
 		// 安抚物在哪、信徒的侍奉（第一版落地 L9c-2a 诊断）：各国首都库 / 别的城库 / 本国的人身上（普通 · 优秀 · 更高）；无国籍的人、怪物身上与地上另数；
 		// 信徒：侍奉 0 · 1 ~ 4 · 5 ~ 9 · 满 10 回合各几人，圣地的专家位上有几个信徒 / 别的人

@@ -198,6 +198,9 @@ namespace XWRules
 		/** 还卡着的人数、到现在一共几年 */
 		int32 Open = 0;
 		float OpenYears = 0.0f;
+		/** 按判定时在哪一阶（凡人 · 信徒 · 司祭 · 更高）分开的有信心 / 没信心人数（L9c 货不够，用户定补） */
+		int32 ConfidentByRank[4] = {};
+		int32 UnsureByRank[4] = {};
 	};
 	XWCORE_API FConfidenceDiag GetConfidenceDiag(const FXWWorld& World);
 }

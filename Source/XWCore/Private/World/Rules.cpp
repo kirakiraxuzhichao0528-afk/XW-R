@@ -4144,6 +4144,7 @@ namespace
 			CloseConfidence(World, W, &XWRules::FConfidenceDiag::Promoted);
 			W.JudgedRank = (int32)P.Rank;
 			++(bConfident ? GConfidenceDiag.Confident : GConfidenceDiag.Unsure);
+			++(bConfident ? GConfidenceDiag.ConfidentByRank : GConfidenceDiag.UnsureByRank)[FMath::Min(W.JudgedRank, 3)];
 			if (bConfident) { W.bOpen = true; W.StartTurn = World.GetCurrentTurn(); }
 		}
 		else if (!bConfident) { CloseConfidence(World, W, &XWRules::FConfidenceDiag::GaveUp); }
