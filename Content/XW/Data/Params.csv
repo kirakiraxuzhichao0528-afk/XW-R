@@ -953,9 +953,9 @@ Market,ForeignMarkup,0.3,外国人在集市买：再加这么多（关系值 0 �
 Market,ForeignMarkupPer50,0.3,外国人：关系值每低 50 再加这么多（不低于 ForeignMarkup）
 Market,PrivateAffectionDivisor,200,私下买卖：卖方开价 = 估价 ×（1 − 他对买方的好感 ÷ 这个，最多让一半）
 Market,PrivateHateLimit,40,私下买卖：卖方对买方仇恨到这么多就不卖
-Commerce,BuyFactor,1.1,供需涨落（第一版落地 L9c T2，2026-10-30 用户定）：每座城每类货一个系数，基准 1；在这座城的集市买走一份 × 这个
 Market,ConsignSellerShare,0.9,寄卖（L9c 交易第二轮，用户定 A）：卖出后卖方拿这么多，其余进那座城的库
 Market,LuxuryKeep,2,首都集市挂奇珍：国库每种留这么多份不卖，多出来的按份卖给人（用户定 4 乙）
+Commerce,BuyFactor,1.1,供需涨落（第一版落地 L9c T2，2026-10-30 用户定）：每座城每类货一个系数，基准 1；在这座城的集市买走一份 × 这个
 Commerce,SellFactor,0.9,供需涨落：卖进这座城一份 × 这个
 Commerce,YearlyReturn,0.5,供需涨落：每年年头往 1 回落这么多（0.5 = 一半）
 Commerce,FactorMin,0.25,供需涨落：系数最低
@@ -965,7 +965,6 @@ Commerce,AuctionSellerShare,0.9,拍卖会：卖方拿成交价的这么多，其
 Commerce,AuctionReserve,0.5,拍卖会：起拍价 = 估价 × 这个；只有一个人出价付起拍价（占位）
 Commerce,AuctionStep,0.05,拍卖会：第二高价再加一档，一档 = 估价 × 这个，至少 1 金币（占位）
 Commerce,AuctionLotsPerSeller,3,拍卖会：每个人一场最多交几件拍品（占位）
-Assassins,FactionPlotStrength,1.0,拥立派系反扑时头领去刺杀主角：派系实力 ≥ 这个（王 = 1）
 Commerce,HeldLuxuryJoy,1,个人身上的奇珍（L9c 交易第二轮，用户定 B：不算国里有，给个人额外加）：年头每种给他喜悦 + 这么多
 Commerce,HeldLuxuryJoyLike,2,个人身上的奇珍：他喜欢的那种再 + 这么多
 Commerce,HeldLuxuryJoyLove,4,个人身上的奇珍：他最爱的那种再 + 这么多
