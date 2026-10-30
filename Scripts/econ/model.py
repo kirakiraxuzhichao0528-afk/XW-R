@@ -350,6 +350,15 @@ def main():
 	elif '--rank' in sys.argv:
 		from model_rank import rank_projection   # 信徒及以上的占比（L9c 信徒过半，Scripts/econ/model_rank.py）
 		rank_projection(m, sys.argv)
+	elif '--relweights' in sys.argv:
+		from model_bishop import relweights_report   # 神看他在关系网络里造成的变化（L9c 神性与理性）
+		relweights_report(m, sys.argv)
+	elif '--routes' in sys.argv:
+		from model_bishop import routes_report   # 求注视的路（L9c 神性与理性）
+		routes_report(m, sys.argv)
+	elif '--bishop' in sys.argv:
+		from model_bishop import bishop_report   # 主教这一关（L9c 神性与理性，Scripts/econ/model_bishop.py）
+		bishop_report(m, sys.argv)
 	elif '--money' in sys.argv:
 		from model_trade import money_model
 		money_model(m, overrides)
