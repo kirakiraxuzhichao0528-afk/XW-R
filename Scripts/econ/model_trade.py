@@ -85,16 +85,20 @@ def money_model(m, overrides):
 	def led(r, side=0):
 		return L.get(('Gold', r), (0.0, 0.0))[side]
 	city_yield = led('CityYield'); trade = led('TradeRoute'); salary = led('Salary'); fee = led('AuctionFee', 1)
+	# 这一局已经有工钱（交易第二轮之后的局）就是按翻倍的俸禄跑的：先折回原来的再算「多出来的」（b50d 对模型时查出的重复计算）
+	measured_wage = led('Wage')
+	if measured_wage > 0 and p['salary_mult'] > 1.0:
+		salary /= p['salary_mult']
 	base_personal = salary + led('Reward') + led('Graft') + led('LootGift')   # 原来从外面进个人的
 	gold_rate = [at(t, 3) for t in range(1, m.turns + 1)]
 	gold_sum = sum(gold_rate) or 1.0
 	cit = [at(t, 2) * p['adult_share'] for t in range(1, m.turns + 1)]
 	cities = [at(t, 0) for t in range(1, m.turns + 1)]
 	spec = cur.execute('SELECT turn, specialists, cities FROM (SELECT t.turn, t.specialists, 0 AS cities FROM m_trade t WHERE t.run = ?) ORDER BY turn', (m.run,)).fetchall()
-	if spec and any(s for _, s, _ in spec) and 'money.specialists_per_city' not in overrides:   # 有实测的专家数就用实测（交易第二轮的诊断）
-		last_t, last_s, _ = spec[-1]
-		p['specialists_per_city'] = last_s / max(1.0, at(last_t, 0))
-		print('specialists measured: %d at turn %d -> %.2f per city' % (last_s, last_t, p['specialists_per_city']))
+	if spec and any(s for _, s, _ in spec) and 'money.specialists_per_city' not in overrides:   # 有实测的专家数就用实测（交易第二轮的诊断）：每 50 回合的专家数 ÷ 城数取平均（只用第 400 回合会高估前期）
+		ratios = [sp / max(1.0, at(t, 0)) for t, sp, _ in spec if at(t, 0) > 0]
+		p['specialists_per_city'] = sum(ratios) / len(ratios) if ratios else p['specialists_per_city']
+		print('specialists measured: avg %.2f per city over %d snapshots' % (p['specialists_per_city'], len(ratios)))
 	cit_sum = sum(cit) or 1.0
 	demand = p['gear_bought'] * p['gear_price'] + p['appeasement_bought'] * p['appeasement_price'] + p['other_spend']
 	rows = []
