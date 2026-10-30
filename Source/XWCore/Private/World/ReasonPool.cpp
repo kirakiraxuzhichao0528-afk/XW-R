@@ -54,6 +54,15 @@ void FReasonPool::Deposit(float Amount)
 	Available = FMath::Min(TotalReason, Available + static_cast<double>(Amount));
 }
 
+void FReasonPool::DepositExact(double Amount)
+{
+	if (Amount <= 0.0)
+	{
+		return;
+	}
+	Available = FMath::Min(TotalReason, Available + Amount);
+}
+
 void FReasonPool::MoveIntoField(float& Field, double Amount)
 {
 	const double Exact = static_cast<double>(Field) + Amount;
@@ -166,11 +175,15 @@ void RollReasonTraits(FPerson& Person, FRandomStream& Stream,
 	Person.BoundReason = 0.0f;
 }
 
-void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason)
+void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason, float ToGodShare)
 {
-	if (ToGodReason)   // 有主信的神：理性全额进那位神（第一版落地 L5a-1）；舍入差额退回池子
+	if (ToGodReason)   // 有主信的神：理性按比例进那位神（第一版落地 L5a-1 全额；Q-131 起灵魂上天给 ToGodShare，其余回池）；舍入差额退回池子
 	{
-		Pool.MoveIntoField(*ToGodReason, Person.ReasonCapacity);
+		// 给神的那份先定成一个 float，回池的 = 盒子 − 它（double 精确）；只算一次再用，免得 /fp:fast 下两处各算一遍末位不同、守恒差一点
+		const double Box = static_cast<double>(Person.ReasonCapacity);
+		const double ToGod = static_cast<double>(static_cast<float>(Box * FMath::Clamp(static_cast<double>(ToGodShare), 0.0, 1.0)));
+		Pool.MoveIntoField(*ToGodReason, ToGod);
+		Pool.DepositExact(Box - ToGod);
 		Person.ReasonCapacity = 0.0f;
 		Person.BoundReason = 0.0f;
 		return;

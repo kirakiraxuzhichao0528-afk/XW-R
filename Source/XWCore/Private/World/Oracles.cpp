@@ -1975,7 +1975,7 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 	{
 		FItemInstance* It = World.Items.Find(C.Item);
 		const int32 Tier = It->Tier;
-		if (!G->bIsPlayerGod) { G->Reason += It->StoredReason; if (World.IsPlayerControlled(Civ)) { G->ReasonFromYog += It->StoredReason; } It->StoredReason = 0.0f; }
+		if (!G->bIsPlayerGod) { World.GetReasonPool().MoveIntoField(G->Reason, It->StoredReason); if (World.IsPlayerControlled(Civ)) { G->ReasonFromYog += It->StoredReason; } It->StoredReason = 0.0f; }   // 走唯一入口：float 直接 += 会丢末位（C1-06；Q-131 池子不空以后才碰得到）
 		XWItems::Destroy(World, C.Item);
 		NoteOffered(World, God, Civ, FPersonHandle(), false, false, Tier);
 	}

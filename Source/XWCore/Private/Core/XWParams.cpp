@@ -54,6 +54,7 @@
 #include "World/Assassination.h"
 #include "World/Disasters.h"
 #include "World/DivinityFlow.h"
+#include "World/ReasonPool.h"
 #include "World/Errands.h"
 #include "World/Documents.h"
 #include "Entity/Personality.h"
@@ -558,6 +559,12 @@ namespace
 	void Visit(FHoldingsParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("DetailYears"), P.DetailYears);
+	}
+
+	void Visit(FReasonPoolParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("Total"), P.Total);
+		V.Field(TEXT("SoulToGodShare"), P.SoulToGodShare);
 	}
 
 	void Visit(FDivinityFlowParams& P, FXWParamVisitor& V)
@@ -1368,6 +1375,7 @@ namespace
 			MakeEntry<FRevenueParams>(TEXT("Revenue")),
 			MakeEntry<FDisasterParams>(TEXT("Disaster")),
 			MakeEntry<FDivinityFlowParams>(TEXT("DivinityFlow")),
+			MakeEntry<FReasonPoolParams>(TEXT("Reason")),
 			MakeEntry<FHoldingsParams>(TEXT("Holdings")),
 			MakeEntry<FErrandParams>(TEXT("Errands")),
 			MakeEntry<FDocumentParams>(TEXT("Documents")),
@@ -1574,6 +1582,7 @@ XW_DEFINE_PARAMS(FFactionParams)
 XW_DEFINE_PARAMS(FRevenueParams)
 XW_DEFINE_PARAMS(FDisasterParams)
 XW_DEFINE_PARAMS(FDivinityFlowParams)
+XW_DEFINE_PARAMS(FReasonPoolParams)
 XW_DEFINE_PARAMS(FHoldingsParams)
 XW_DEFINE_PARAMS(FErrandParams)
 XW_DEFINE_PARAMS(FDocumentParams)

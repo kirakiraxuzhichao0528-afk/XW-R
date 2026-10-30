@@ -67,6 +67,9 @@ public:
 	/** 把理性还给犹格（人死、失控外泄、献祭） */
 	void Deposit(float Amount);
 
+	/** 同上，按 double 还（拆开的两份里回池的那份，Q-131：盒子 − 给神的，float 装不下零头） */
+	void DepositExact(double Amount);
+
 	/**
 	 * 往一个存理性的 float 字段（人的理性容量、道具凝固的理性）里加 Amount（负数 = 扣）。
 	 * 字段取不超过精确结果的最大 float，舍入差额（≥ 0）退回池子——float 加减会丢末位，直接 `+=` 那一点就从账上消失了（2026-10-05）。
@@ -139,6 +142,15 @@ private:
 	double Available = 0.0;
 };
 
+
+/** 理性池（参数表 Reason 段；Q-131，2026-10-30 用户定） */
+struct FReasonPoolParams
+{
+	/** 理性总量（开局全在犹格池里） */
+	float Total = 300000.0f;
+	/** 人死了理性进主信的神的比例（灵魂上天，其余回犹格池）；主信犹格、没有主信、神已陨落的全额回池；献上不打折 */
+	float SoulToGodShare = 0.3f;
+};
 
 /**
  * 理性天赋的生成参数。
@@ -245,5 +257,5 @@ namespace XWReason
 	 * ⚠️ 必须在把人从注册表里移除**之前**调用，否则那份理性就永远丢了，
 	 *    守恒会悄悄破掉。
 	 */
-	XWCORE_API void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason = nullptr);   // ToGodReason：有主信的神时交给那位神的理性（第一版落地 L5a-1），空 = 回池
+	XWCORE_API void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason = nullptr, float ToGodShare = 1.0f);   // ToGodReason：有主信的神时交给那位神的理性（第一版落地 L5a-1），空 = 回池；ToGodShare：交给神的比例，其余回池（灵魂上天，Q-131；献上传 1）
 }
