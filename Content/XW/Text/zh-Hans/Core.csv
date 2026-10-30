@@ -669,8 +669,6 @@ Memo.Greeting.Said,{Speaker}上表请安，恭祝王万寿无疆。
 Memo.Greeting.Inner.True,多递几本表，王总会记得我。
 Memo.Impeach.Said,{Speaker}弹劾{Target}，请王革他的职。
 Memo.Impeach.Inner.True,我早就看他不顺眼了。
-Memo.Retire.Said,{Speaker}请示：年事已高，恳请告老还乡。
-Memo.Retire.Inner.True,是时候把位子让出来了。
 Memo.Petition.Said,{Speaker}代{City}的百姓请愿：民心不安，求王大赦。
 Memo.Petition.Said.Concealed,{Speaker}请愿：{City}的人日子不太好过。
 Memo.Petition.Inner.True,再这样下去要出乱子。

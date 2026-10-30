@@ -15,6 +15,7 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/LifeStage.h"
+#include "Entity/SequenceTable.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
 #include "World/AIRules.h"
@@ -60,6 +61,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	const FName BargainDecision(TEXT("King.Bargain"));
 	const FName ApproachDecision(TEXT("King.Approach"));
 	const FName OracleDecision(TEXT("King.Oracle"));
+	const FName SchemeDecision(TEXT("King.Scheme"));
 	const FName NothingOption(TEXT("Nothing"));
 
 	float Threshold(const TCHAR* Key) { return XWAIRules::GetThreshold(Key); }
@@ -415,7 +417,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		if (Cause == TEXT("FactionPetition")) { return 1.0f - T(ETendency::Boldness); }
 		if (Cause == TEXT("RemissionRequest") || Cause == TEXT("ReliefRequest")) { return T(ETendency::Compassion) * (C.Gold >= Threshold(TEXT("EdictRichGold")) * Threshold(TEXT("ReliefRichShare")) ? 1.0f : Threshold(TEXT("ReliefPoorWill"))); }
 		if (Cause == TEXT("BuildPlan")) { return Threshold(TEXT("RescriptPlanBase")) + Threshold(TEXT("RescriptPlanRationality")) * T(ETendency::Rationality); }
-		if (Cause == TEXT("Retire")) { return Threshold(TEXT("RescriptRetireWill")); }
 		if (Cause == TEXT("ForeignDeal"))   // 外交来书（只有犹格文明收，L8c5b）：照估价答
 		{
 			FDealOffer Offer;
@@ -1416,6 +1417,125 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 	}
 
+	// --- 谋划（L9c 朝政节奏，2026-10-30 用户定 4 甲）：年头开，目标从关系网络挑，名额照政体；不主动放弃，到期自然结束 ----------
+
+	/** 这一国已经在谋这个目标、这个对象了 */
+	bool HasScheme(const FXWWorld& World, FCivilizationHandle Civ, FName Goal, FNetNode Target)
+	{
+		return World.Edicts.Schemes.ContainsByPredicate([&](const FScheme& S) { return S.Civ == Civ && S.Status == ESchemeStatus::Active && S.Goal == Goal && S.Target == Target; });
+	}
+
+	/** K 在跟谁打仗 */
+	bool AtWarWithAnyone(const FXWWorld& World, FCivilizationHandle K)
+	{
+		bool bWar = false;
+		World.GetEntities().ForEachCivilization([&](FCivilizationHandle O, const FCivilization&) { bWar |= O != K && XWRelations::IsAtWar(World.GetEntities(), K, O); });
+		return bWar;
+	}
+
+	/** K 国里主信 God 的人占几成 */
+	float FaithShare(const FXWWorld& World, FCivilizationHandle K, FGodHandle God)
+	{
+		const FCivilization* KC = World.GetEntities().FindCivilization(K);
+		int32 All = 0, Ours = 0;
+		for (FPersonHandle H : KC ? KC->People : TArray<FPersonHandle>())
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster()) { continue; }
+			++All;
+			Ours += P->MainGod == God;
+		}
+		return All > 0 ? (float)Ours / All : 0.0f;
+	}
+
+	void GenerateScheme(const FXWWorld& World, FPersonHandle Actor, FName Option, TArray<FAICandidate>& Out)
+	{
+		const FCourt* C = Court();
+		if (!C || C->King != Actor) { return; }
+		if (Option == NothingOption) { Out.AddDefaulted(); return; }   // 不开了
+		auto Factor = [&](ETendency T) { return XWAIUtility::GetTendencyFactor(World, Actor, T); };
+		auto AddCand = [&](FNetNode Target, float Weight, FName Input, float Value)
+		{
+			if (HasScheme(World, C->Civ, Option, Target)) { return; }
+			FAICandidate Cand;
+			Cand.Target = Target;
+			Cand.Weight = FMath::Max(0.01f, Weight);
+			Cand.Inputs.Add(Input, Value);
+			FXWCommand Cmd;
+			Cmd.Verb = ECommandVerb::OpenScheme;
+			Cmd.Issuer = C->King;
+			Cmd.Source = C->bAsPlayer ? ECommandSource::Player : ECommandSource::Rule;
+			Cmd.Id = Option;
+			if (Target.Kind == ENetNodeKind::Civilization) { Cmd.TargetCiv = Target.AsCivilization(); } else { Cmd.Target = Target.AsPerson(); }
+			Cand.Commands.Add(Cmd);
+			Out.Add(MoveTemp(Cand));
+		};
+		if (Option == TEXT("Cultivate") || Option == TEXT("Install"))   // 王的宠臣、近亲
+		{
+			for (const FCourtPerson& X : C->People)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(X.H);
+				if (!P || P->bProtagonist || !(X.bFavorite || X.bKin)) { continue; }
+				if (Option == TEXT("Cultivate"))   // 栽培：离下一阶的神性越近越想（天使以上不急）
+				{
+					if (P->Rank >= ESequenceRank::Angel) { continue; }
+					const float Need = GetDivinityThreshold((ESequenceRank)((uint8)P->Rank + 1));
+					const float Near = Need > 0.0f ? FMath::Clamp(P->GetHeldDivinity() / Need, 0.1f, 1.0f) : 0.1f;
+					AddCand(FNetNode::Of(X.H), Near * Factor(ETendency::Warmth), TEXT("Near"), Near);
+				}
+				else if (X.Tier < 2 && !XWOffices::GetOffice(World, X.H))   // 扶植：还没有职位的，想让他当上城主
+				{
+					AddCand(FNetNode::Of(X.H), Factor(ETendency::Ambition), TEXT("Fond"), X.Fond);
+				}
+			}
+			return;
+		}
+		for (FCivilizationHandle K : C->Known)
+		{
+			const bool bWar = XWRelations::IsAtWar(World.GetEntities(), C->Civ, K);
+			const EAIApproach A = XWAIDecisions::GetApproach(World, C->Civ, K);
+			if (Option == TEXT("Befriend") && A == EAIApproach::Friendly && !bWar)   // 拉拢：友好、它对我们还没到线
+			{
+				const float Opinion = XWDiplomacy::GetOpinion(World, K, C->Civ);
+				if (Opinion < XWParams::Get<FEdictParams>().BefriendOpinionLine) { AddCand(N(K), Factor(ETendency::Extraversion), TEXT("Opinion"), Opinion); }
+			}
+			else if (Option == TEXT("Weaken") && (bWar || A == EAIApproach::Hostile))   // 削弱：在打或敌对
+			{
+				AddCand(N(K), Factor(ETendency::Boldness) * Aggression(World, C->Civ), TEXT("War"), bWar ? 1.0f : 0.0f);
+			}
+			else if (Option == TEXT("Protect") && XWPacts::AreAllies(World, C->Civ, K) && AtWarWithAnyone(World, K))   // 保住：盟国在挨打
+			{
+				AddCand(N(K), Factor(ETendency::Honor), TEXT("Ally"), 1.0f);
+			}
+			else if (Option == TEXT("Convert") && C->Data->PrimaryGod.IsSet())   // 改宗：本国主神的信徒在那国占到一成、还没过半
+			{
+				const float Share = FaithShare(World, K, C->Data->PrimaryGod);
+				if (Share >= Threshold(TEXT("SchemeConvertShare")) && Share < 0.5f) { AddCand(N(K), Share * 2.0f * Factor(ETendency::Ambition), TEXT("Share"), Share); }
+			}
+		}
+	}
+
+	FXWAIOptionRegistrar GSchemeProtect(TEXT("King.Scheme"), TEXT("Protect"), &GenerateScheme);
+	FXWAIOptionRegistrar GSchemeWeaken(TEXT("King.Scheme"), TEXT("Weaken"), &GenerateScheme);
+	FXWAIOptionRegistrar GSchemeBefriend(TEXT("King.Scheme"), TEXT("Befriend"), &GenerateScheme);
+	FXWAIOptionRegistrar GSchemeConvert(TEXT("King.Scheme"), TEXT("Convert"), &GenerateScheme);
+	FXWAIOptionRegistrar GSchemeInstall(TEXT("King.Scheme"), TEXT("Install"), &GenerateScheme);
+	FXWAIOptionRegistrar GSchemeCultivate(TEXT("King.Scheme"), TEXT("Cultivate"), &GenerateScheme);
+	FXWAIOptionRegistrar GSchemeNothing(TEXT("King.Scheme"), TEXT("Nothing"), &GenerateScheme);
+
+	/** 年头：名额没满就挑一桩开（挑中「不开」就停） */
+	void RunSchemes(FXWWorld& World, FCourt& C)
+	{
+		if (!XWAging::IsNewYear(World)) { return; }
+		for (int32 Try = 0; Try < 4 && XWEdicts::CountActiveSchemes(World, C.Civ) < XWEdicts::GetSchemeLimit(World, C.Civ); ++Try)
+		{
+			FAIScored Picked;
+			if (!XWAIUtility::PickAmong(World, C.King, SchemeDecision, [](const FAICandidate&) { return true; }, (uint32)Try, Picked) || Picked.Candidate.Commands.Num() == 0) { break; }
+			const FCommandResult R = XWCommand::Issue(World, Picked.Candidate.Commands[0]);
+			if (!R.bOk) { XWDiag::Count(TEXT("AIEdictFailed"), FName(*(TEXT("Scheme.") + Picked.Candidate.Option.ToString() + TEXT(".") + R.Code)), C.Civ.Index); break; }
+		}
+	}
+
 	// --- 国策的风味（B2） ---------------------------------------------------------------
 
 	TMap<FName, TArray<TPair<ETendency, float>>>& PolicyFlavors() { static TMap<FName, TArray<TPair<ETendency, float>>> M; return M; }
@@ -1568,6 +1688,7 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 	XWAICourtImpl::RunRescripts(World, C);
 	XWAICourtImpl::BuildCourt(World, Civ, C);
 	XWAICourtImpl::RunEdicts(World, C);
+	XWAICourtImpl::RunSchemes(World, C);   // 谋划（L9c 朝政节奏）
 	XWAICourtImpl::Court() = nullptr;
 }
 

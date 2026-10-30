@@ -647,7 +647,7 @@ namespace
 		}
 		else if (Id == TEXT("Demote"))
 		{
-			XWOffices::Dismiss(World, C.Target, TEXT("Demoted"));
+			XWOffices::Demote(World, C.Target, TEXT("Demoted"));
 			TArray<FPersonHandle> Peers;
 			Officials(World, Civ, C.Target, Peers);
 			AddFrom(World, Peers, TEXT("Fear"), King, P.DemoteFear, TEXT("Demoted"));   // 同僚怕王
@@ -1185,6 +1185,12 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	{
 		if (FScheme* S = World.Edicts.Schemes.FindByPredicate([&](const FScheme& X) { return X.Id == C.Scheme; })) { ++S->EdictCount; }
 	}
+	else if (C.Source == ECommandSource::Rule)   // 规则兜底的王下的令对象正好是在谋的对象：记到那一桩下（只归类，L9c 朝政节奏）
+	{
+		const FCivilizationHandle Civ = CivOfIssuer(World, C);
+		const FNetNode Person = FNetNode::Of(C.Target), Other = FNetNode::Of(C.TargetCiv);
+		if (FScheme* S = World.Edicts.Schemes.FindByPredicate([&](const FScheme& X) { return X.Civ == Civ && X.Status == ESchemeStatus::Active && ((C.Target.IsSet() && X.Target == Person) || (C.TargetCiv.IsSet() && X.Target == Other)); })) { ++S->EdictCount; }
+	}
 	if (Def->Settle == EEdictSettle::Errand)
 	{
 		if (StartErrand(World, *Def, C) == INDEX_NONE) { return Fail(TEXT("ErrandFailed"), TEXT("Command.EdictErrandFailed")); }
@@ -1226,8 +1232,8 @@ FCommandResult CheckOpenScheme(const FXWWorld& World, const FXWCommand& C)
 {
 	const FSchemeGoalDef* Goal = FindGoal(C.Id);
 	if (!Goal) { return Fail(TEXT("NoScheme"), TEXT("Command.NoScheme")); }
-	if (C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }
 	const FCivilizationHandle Civ = CivOfIssuer(World, C);
+	if (C.Issuer != World.GetProtagonist() && C.Issuer != World.GetRulerOf(Civ)) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }   // 主角或别国的王（L9c 朝政节奏）
 	if (CountActiveSchemes(World, Civ) >= GetSchemeLimit(World, Civ)) { return Fail(TEXT("SchemesFull"), TEXT("Command.SchemesFull")); }
 	if (Goal->Target == TEXT("Civ") && !World.GetEntities().FindCivilization(C.TargetCiv)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
 	if (Goal->Target == TEXT("Person") && !World.GetEntities().FindPerson(C.Target)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }

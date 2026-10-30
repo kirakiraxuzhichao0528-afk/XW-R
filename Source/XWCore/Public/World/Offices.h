@@ -103,6 +103,8 @@ namespace XWOffices
 
 	/** 撤掉他的二、三级职位（含侍奉关系） */
 	XWCORE_API void Dismiss(FXWWorld& World, FPersonHandle Person, FName Reason);
+	/** 贬斥（敕令「贬斥」、准了的弹劾）：撤职位；长老、元老、家主这几种管城的一并撤城主之位，城里按政体重新挑（L9c 朝政节奏） */
+	XWCORE_API void Demote(FXWWorld& World, FPersonHandle Person, FName Reason);
 
 	/** 一座城的某个效果里，职位给的那一份（点数；只给照料里「政体」一项分开显示，合计照常读骨架） */
 	XWCORE_API float GetSeatEffect(FCityHandle City, FName Effect, const FXWWorld& World);

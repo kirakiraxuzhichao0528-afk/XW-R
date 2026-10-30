@@ -24,7 +24,6 @@ Scholar,Proposal,No,0,0,Admin,Scholar,No,No
 YearReport,Report,No,0,20,Admin,Routine,Yes,No
 Greeting,Memo,No,0,0,Admin,Memo,Yes,No
 Impeach,Impeach,No,8,0,Admin,Impeach,No,Yes
-Retire,Request,No,8,0,Admin,Routine,No,Yes
 Petition,Petition,No,8,20,Admin,Petition,No,Yes
 Marriage,Request,No,8,0,Admin,Routine,No,Yes
 FactionPetition,Petition,Yes,4,40,Admin,Petition,No,Yes

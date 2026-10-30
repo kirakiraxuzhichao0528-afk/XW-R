@@ -1334,7 +1334,7 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 		}
 	}
 
-	// 官员：请安、弹劾、告老
+	// 官员：请安、弹劾（告老 L9c 删了：本作求突破延寿，2026-10-30 用户定）
 	TArray<FPersonHandle> Officials;
 	for (FPersonHandle H : CivData->People)
 	{
@@ -1366,17 +1366,6 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 			D.Proposal = EdictProposal(TEXT("Demote"), B);
 			TrySubmit(World, MoveTemp(D));
 			break;   // 一年弹劾一个
-		}
-		const FPerson* AP = Alive(World, A);
-		const float Life = AP ? XWAging::GetLifespan(World, A, *AP) : -1.0f;
-		if (AP && Life > 0.0f && AP->Age >= P.RetireShare * Life && !HasOpen(World, TEXT("Retire"), A, A))   // 告老：准他卸任
-		{
-			FDraft D;
-			D.Cause = TEXT("Retire");
-			D.Author = A;
-			D.Subject = A;
-			D.Proposal = EdictProposal(TEXT("Demote"), A);
-			TrySubmit(World, MoveTemp(D));
 		}
 	}
 

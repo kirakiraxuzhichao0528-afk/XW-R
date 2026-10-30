@@ -911,6 +911,25 @@ namespace
 	}
 }
 
+void Demote(FXWWorld& World, FPersonHandle Person, FName Reason)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || !P->Civilization.IsSet()) { return; }
+	const FCivilizationHandle Civ = P->Civilization;
+	Dismiss(World, Person, Reason);
+	// 长老、元老、家主（城主之位跟着职位走的几种）：不撤城主的话 TickTurn 下一回合又给在任城主补上职位，贬了等于没贬（L9c 朝政节奏）
+	const FCityHandle Seat = GovernedCity(World, Person, Civ);
+	const FCity* City = Seat.IsSet() ? World.GetCities().Find(Seat) : nullptr;
+	const FRegimeDef* Polity = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
+	if (!City || City->bIsCapital || !Polity) { return; }
+	TArray<const FRegimeOfficeDef*> Gov;
+	GoverningOffices(Polity->Id, Gov);
+	if (Gov.ContainsByPredicate([](const FRegimeOfficeDef* O) { return O->Pick == EOfficePick::Election || O->Pick == EOfficePick::Legacy || O->Pick == EOfficePick::Lineage; }))
+	{
+		XWGovernor::SetGovernor(World, Seat, FPersonHandle(), Reason);   // 空出来：继任按政体挑（城里选、家主世袭）
+	}
+}
+
 void TickTurn(FXWWorld& World)
 {
 	TArray<FCityHandle> Cities;

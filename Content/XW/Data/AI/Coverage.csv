@@ -39,6 +39,7 @@ Command,YogFate,,No,0,0,Player,拨动命运（犹格的能力）
 Command,Delegate,,No,0,0,Player,托管（界面输入）
 Command,CityPass,,No,0,0,Player,城空过（界面输入）
 Command,PutOff,,No,0,0,Player,先不管（界面输入）
+Command,CloseScheme,,No,0,0,Player,放弃谋划（别国的王不放弃、到期自然结束；L9c 朝政节奏）
 Command,Standby,,No,0,0,Player,待命（界面输入）
 Command,GoTo,,No,0,0,Player,前往（界面输入）
 Command,WorkTile,,No,0,0,Player,耕这一格（界面输入）

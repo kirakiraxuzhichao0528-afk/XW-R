@@ -513,7 +513,6 @@ Memorials,SwayPerYear,3,代批揽权：同一个上奏的人一年最多涨几�
 Memorials,YearChangeShare,0.1,年终奏报：人口变化不到这个比例的不写（民心档、城主换人照写；L3c-5）
 Memorials,GoalRevengeImpeach,20,个人目标「复仇」对着那个同僚（第一版落地 L8c6-7）：弹劾他的线降这么多
 Memorials,ImpeachGrudge,40,弹劾：官员对同僚怨恨或仇恨到这么多（或握着他的把柄）年头递弹劾
-Memorials,RetireShare,0.8,告老：年纪过了寿命的这个比例，年头请示卸任
 Memorials,GreetingGraceBelow,30,请安：心里的王「恩」低于这个的官员年头递表讨好
 Memorials,ScholarGratitude,3,学者献策被采纳：那位学者对王感恩 +（L3c-6）
 Memorials,WillDreadWeight,0.5,他心里的王（意愿，同过审）= 恩 + 这个 × 威 − 恨 + WillLegitimacyWeight × (名分 − WillLegitimacyMid)（L9c-E1 从代码挪来，数不变）

@@ -203,8 +203,6 @@ struct FMemorialParams
 	float ImpeachGrudge = 40.0f;
 	/** 个人目标「复仇」对着他（L8c6-7）：弹劾线降这么多 */
 	float GoalRevengeImpeach = 20.0f;
-	/** 告老：年纪过了寿命的这个比例 */
-	float RetireShare = 0.8f;
 	/** 请安：心里的王「恩」低于这个的官员年头递表 */
 	float GreetingGraceBelow = 30.0f;
 	/** 学者献策：准了那位学者感恩 + */
@@ -259,6 +257,6 @@ namespace XWMemorials
 
 	/** 回合结束：外交来书、留中失望、过期、学者献策 */
 	XWCORE_API void TickTurn(FXWWorld& World);
-	/** 年头：年终奏报、请安、弹劾、告老、请愿、情爱 */
+	/** 年头：年终奏报、请安、弹劾、请愿、情爱 */
 	XWCORE_API void TickYear(FXWWorld& World);
 }

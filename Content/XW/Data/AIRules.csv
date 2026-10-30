@@ -185,7 +185,7 @@ Threshold,ReliefRichShare,0.3,朱批「请赈济 / 请蠲免」：国库有 Edic
 Threshold,ReliefPoorWill,0.3,朱批「请赈济 / 请蠲免」：国库不够时慈悲再 × 这个
 Threshold,RescriptPlanBase,0.5,朱批「建城规划」：准的意愿 = 这个 + RescriptPlanRationality × 理智
 Threshold,RescriptPlanRationality,0.5,朱批「建城规划」：理智的权
-Threshold,RescriptRetireWill,0.8,朱批「告老」：准的意愿
+Threshold,SchemeConvertShare,0.1,谋划「改宗」（规则兜底的王，L9c 朝政节奏）：本国主神的信徒在那国占到这个比例才想
 Threshold,RescriptForeignNoWill,0.3,朱批「别国求和 / 求结盟」：不厌战、不友好时准的意愿
 Threshold,RescriptDefaultWill,0.7,朱批：别的事由（探索的请示等）准的意愿
 Threshold,DefiedBadness,80,敕令的考量「坏」：抗过旨的人至少算这么坏

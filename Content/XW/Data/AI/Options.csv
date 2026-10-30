@@ -35,6 +35,13 @@ King.Rescript,Read,0,1,,Turn,No,Yes,朱批：阅（只阅的禀报、表；只�
 King.Bargain,Accept,0,1,B.Cheap | K.Generous,Event,No,No,讨价还价：答应
 King.Bargain,Refuse,0,0.4,K.Bold,Event,No,No,讨价还价：不答应（按抗旨算）
 King.Oracle,Choice,0,1,O.Progress | O.TierFit | O.Feasible,Event,No,Yes,神谕三选一：一条一个候选
+King.Scheme,Protect,0,1,,Year,No,No,谋划（L9c 朝政节奏）：保住盟国（它在挨打）；权 × 守信
+King.Scheme,Weaken,0,1,,Year,No,No,谋划：削弱在打或敌对的国；权 × 胆量 × 进攻倾向
+King.Scheme,Befriend,0,1,,Year,No,No,谋划：拉拢态度友好、关系值还没到线的国；权 × 外向
+King.Scheme,Convert,0,1,,Year,No,No,谋划：改宗本国主神信徒占到 SchemeConvertShare 的国；权 × 占比 × 野心
+King.Scheme,Install,0,1,,Year,No,No,谋划：扶植王的宠臣或近亲（还没职位）当上城主；权 × 野心
+King.Scheme,Cultivate,0,1,,Year,No,No,谋划：栽培王的宠臣或近亲升一阶；权 × 离下一阶的神性 × 念旧情
+King.Scheme,Nothing,0,0.5,,Year,No,No,谋划：不开了（底权；挑中就停）
 King.Edict,Nothing,0,1,,Turn,No,Yes,敕令：不下了（底权；挑中这回合就停）
 King.Edict,Reward,0,1.2,E.Worthy | E.Rich | K.Generous,Turn,No,Yes,敕令：赏赐（许诺过的进紧急档）
 King.Edict,GrantAppeasement,0,1.5,K.Generous,Turn,No,Yes,敕令：赐安抚物：首都库里补得上他需求的

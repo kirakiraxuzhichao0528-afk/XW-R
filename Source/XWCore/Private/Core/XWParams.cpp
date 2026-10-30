@@ -692,7 +692,6 @@ namespace
 		V.Field(TEXT("YearChangeShare"), P.YearChangeShare);
 		V.Field(TEXT("ImpeachGrudge"), P.ImpeachGrudge);
 		V.Field(TEXT("GoalRevengeImpeach"), P.GoalRevengeImpeach);   // L8c6-7
-		V.Field(TEXT("RetireShare"), P.RetireShare);
 		V.Field(TEXT("GreetingGraceBelow"), P.GreetingGraceBelow);
 		V.Field(TEXT("ScholarGratitude"), P.ScholarGratitude);
 		V.Field(TEXT("WillDreadWeight"), P.WillDreadWeight);
