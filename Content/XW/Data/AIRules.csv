@@ -94,6 +94,8 @@ Threshold,ExploreSiteMinChance,0.4,普通人：探索点这一章拿到线索的
 Threshold,ExploreClueWeight,0.25,普通人：探索点这一章每攒一条线索，挑它的分 × (1 + 这么多)（按已知的线索找，L8c6-4）
 Threshold,GoalJobLean,1.5,普通人：个人目标对得上这类工作（求知 → 探索、闯神迹；敬神 → 传教）时挑他的分 × 这么多（L8c6-7）
 Threshold,GoalRisePromoteWish,10,普通人：个人目标「往上爬」的人晋升的意愿 + 这么多（同级里排前，L8c6-7）
+Threshold,CherishedStayDistance,3,交战：在乎的人（好感到心气的「在乎」线）倒在这么多格以内，这一场不撤（L8c7-1，L7b 待审 h28）
+Threshold,ModelPeoplePerAsk,4,大模型（L8b-2）：个人目标一个请求问几个人（本地模型）
 Threshold,ConfidenceLine,40,普通人：对自己晋升的信心到这么多，每年年头交回安抚物时，卡在理性或神性的人也把下一阶的件留在身上（L9c 晋升信心，2026-10-30 用户定甲、线 40；信心 = 喜悦 − max(绝望，恐惧) + 下面几项；模型 Scripts/econ/model_confidence.py）
 Threshold,ConfidenceOffice,20,普通人：晋升信心——有职位（关系网络 Office 组，教派的职位不算）或是王的宠臣 + 这么多（被王看重）
 Threshold,ConfidencePeer,15,普通人：晋升信心——朋友、挚友、战友、结义、师父里有人比他高一阶 + 这么多（身边的人升上去了）
