@@ -4167,6 +4167,7 @@ namespace
 		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))   // 在集市买（三级交易，L8c6b）：这一格没穿或穿的比集市上买得起的差，个人目标不是敛财
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
+		const XWMarket::FListedCacheScope ListedCache;   // 集市清单每城只算一次（L9c 地图 M4）
 			if (!P || P->IsMonster() || P->bProtagonist || !XWLifeStage::IsAdult(*P) || XWAIDecisions::GetGoal(World, H) == TEXT("AimWealth")) { continue; }
 			for (EEquipSlot Slot : { EEquipSlot::Weapon, EEquipSlot::Armor })
 			{
@@ -4734,6 +4735,7 @@ namespace
 		BuyForPromotion(World, CivHandle, Stats);
 		TArray<FPersonHandle> Joiners;
 		GetAuctionJoiners(World, CivHandle, Joiners);
+		const XWMarket::FListedCacheScope ListedCache;   // 集市清单每城只算一次（L9c 地图 M4）
 		if (Joiners.Num() == 0) { return; }
 		if (XWAging::IsNewYear(World)) { SubmitLots(World, CivHandle, Joiners, Stats); }
 		if (World.GetCurrentTurn() == XWCommerce::GetAuctionTurn(World)) { PlaceBids(World, CivHandle, Joiners, Stats); }
@@ -4746,13 +4748,14 @@ namespace
 		{
 			auto Add = [](const TCHAR* Name, void (*Fn)(FXWWorld&, FCivilizationHandle, FRuleStats&), const TCHAR* Note)
 			{
-				XWAITree::RegisterLeaf(EAITreeKind::Dispatch, Name, EAITreeNodeType::Action, [Fn](void* C)
+				XWAITree::RegisterLeaf(EAITreeKind::Dispatch, Name, EAITreeNodeType::Action, [Fn, Name](void* C)
 				{
 					FDispatchTreeContext& X = *static_cast<FDispatchTreeContext*>(C);
 					const int32 Before = X.Stats.Issued;
 					Fn(X.World, X.Civ, X.Stats);
 					return X.Stats.Issued > Before;
 				}, Note);
+					XWDiag::FScope Scope(Name);   // 每片叶子单独计时（L9c 地图 M4：查 RunPeople 为什么比人口涨得快）
 			};
 			Add(TEXT("Rescue"), &DispatchRescuers, TEXT("AITree.Dispatch.Rescue"));
 			Add(TEXT("Expedition"), &DispatchExpedition, TEXT("AITree.Dispatch.Expedition"));
@@ -4864,7 +4867,7 @@ namespace
 			FDispatchTreeContext Dispatch{ World, CivHandle, Stats };
 			XWAITree::Run(EAITreeKind::Dispatch, &Dispatch);
 			if (World.bAutopilot) { World.PersonJobs.Remove(World.GetProtagonist()); }   // 托管长跑：主角坐镇首都，不派他出去
-			StaffGarrisons(World, CivHandle, Stats);   // 驻守（1e-2c-2）：城边的本国人进城补足驻军
+			XW_TICK(StaffGarrisons(World, CivHandle, Stats));   // 驻守（1e-2c-2）：城边的本国人进城补足驻军
 		}
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
@@ -4888,6 +4891,7 @@ namespace
 			TArray<FXWCommand> Orders;
 			DecidePerson(World, H, *P, Stats, Orders);
 			for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
+			XW_DIAG_SCOPE("RunPeople: each person");
 		}
 	}
 }

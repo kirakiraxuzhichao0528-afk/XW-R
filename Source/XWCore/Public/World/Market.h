@@ -82,6 +82,21 @@ namespace XWMarket
 	XWCORE_API void PayCity(FXWWorld& World, FPersonHandle Buyer, FCityHandle City, float Gold, FName GoodsKey, FName Reason);
 	/** 这座城集市上挂着的（城库里的道具，句柄序） */
 	XWCORE_API void GetListed(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out);
+	/**
+	 * 在这个作用域里 GetListed 每座城只算一次（L9c 地图 M4：派人树「交易」「装备」每人每城都重算一遍，城库要扫全部道具、给晋升留件要扫全国的人）。
+	 * 任何一条令执行完（XWCommand::Issue）就作废重算，所以结果和不缓存逐条一致；只在只靠下令改世界的地方开
+	 */
+	struct XWCORE_API FListedCacheScope
+	{
+		FListedCacheScope();
+		~FListedCacheScope();
+		FListedCacheScope(const FListedCacheScope&) = delete;
+		FListedCacheScope& operator=(const FListedCacheScope&) = delete;
+	private:
+		TMap<FCityHandle, TArray<FItemHandle>> Cache;
+		bool bOwner = false;
+	};
+	XWCORE_API void InvalidateListedCache();
 	/** 这件在这座城的集市卖给他多少金币（不能卖返回 −1） */
 	XWCORE_API float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPersonHandle Buyer);
 	/** 他身上这件卖给这座城得多少金币 */

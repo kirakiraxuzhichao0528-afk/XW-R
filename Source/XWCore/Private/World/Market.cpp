@@ -86,6 +86,26 @@ const FMarketParams& GetParams() { return MP(); }
 
 void SetHoldBack(FHoldBack Fn) { HoldBack() = Fn; }
 
+namespace
+{
+	TMap<FCityHandle, TArray<FItemHandle>>*& ListedCache() { static TMap<FCityHandle, TArray<FItemHandle>>* Cache = nullptr; return Cache; }
+}
+
+FListedCacheScope::FListedCacheScope()
+{
+	if (!ListedCache()) { ListedCache() = &Cache; bOwner = true; }   // 套着开只认最外层
+}
+
+FListedCacheScope::~FListedCacheScope()
+{
+	if (bOwner) { ListedCache() = nullptr; }
+}
+
+void InvalidateListedCache()
+{
+	if (ListedCache()) { ListedCache()->Reset(); }
+}
+
 FCityHandle GetMarketOf(const FXWWorld& World, FPersonHandle Person)
 {
 	const FCityHandle In = World.GetCities().GetCityOf(Person);
@@ -102,6 +122,10 @@ FCityHandle GetMarketOf(const FXWWorld& World, FPersonHandle Person)
 
 void GetListed(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out)
 {
+	if (ListedCache())
+	{
+		if (const TArray<FItemHandle>* Hit = ListedCache()->Find(City)) { Out = *Hit; return; }
+	}
 	Out.Reset();
 	TArray<FItemHandle> Stock;
 	XWItems::GetStoredIn(World, City, Stock);
@@ -113,6 +137,7 @@ void GetListed(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out
 	{
 		if (C.City == City && IsConsigned(World, C.Item)) { Out.Add(C.Item); }
 	}
+	if (ListedCache()) { ListedCache()->Add(City, Out); }
 }
 
 bool CanReach(const FXWWorld& World, FPersonHandle Buyer, FCityHandle City)

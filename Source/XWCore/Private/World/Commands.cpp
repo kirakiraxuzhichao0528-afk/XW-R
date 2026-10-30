@@ -1488,6 +1488,7 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& Command)
 
 FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 {
+	struct FListedStale { ~FListedStale() { XWMarket::InvalidateListedCache(); } } ListedStale;   // 令执行完集市清单可能变了（L9c 地图 M4 的缓存）
 	FCommandResult Result = Check(World, Command);
 	if (Result.bOk && XWObedience::IsJudged(World, Command))   // 听令（重做落地 1e-3）：王给本国的人下大事，他听不听（L8c5 起别国的王派人也判）
 	{

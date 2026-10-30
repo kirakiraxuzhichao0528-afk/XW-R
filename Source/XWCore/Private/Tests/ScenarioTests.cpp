@@ -291,6 +291,10 @@ namespace XWScenario
 		Params.HexHeight = 26;
 		Params.ResolutionMultiplier = 3;
 		Params.CivilizationCount = FMath::Max(CivCount, 2);
+		// 场景生成完会把整张图铺平、清掉神迹，地形与神迹只影响开局放人：小图上少放神迹、不撒孤山台地，免得出生点被挤没（L9c 地图 M2 起神迹全放、间距 4）
+		Params.LandmarkLandPerWonder = 1000;
+		Params.MountainLoneShare = 0.0f;
+		Params.MesaPerLand = 0.0f;
 		const FMapGenerator Generator;
 		FMapGenContext Context;
 		Generator.Generate(Params, Context);
