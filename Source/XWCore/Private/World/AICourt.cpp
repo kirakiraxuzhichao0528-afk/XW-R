@@ -590,6 +590,33 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		return Best;
 	}
 
+	/**
+	 * 同 PickLeader，一次挑出最好的两个（不排除谁）：要排除的那个正好是第一个时用第二个，和逐个 PickLeader(Except) 挑出来的一样（同分取先列的）。
+	 * 性能（L9c）：PickLeader 每个朝中人都要判一次听令，原来每个对象各挑一遍，敌对、戒备的国多了以后密谕几道每回合一百多毫秒
+	 */
+	struct FLeaderPair
+	{
+		FPersonHandle First;
+		FPersonHandle Second;
+		FPersonHandle Except(FPersonHandle X) const { return First == X ? Second : First; }
+	};
+	FLeaderPair PickTwoLeaders(const FXWWorld& World, const FCourt& C, EAttribute Attr, bool bOnMap, FName Edict)
+	{
+		FLeaderPair Out;
+		float BestScore = -BIG_NUMBER, SecondScore = -BIG_NUMBER;
+		for (const FCourtPerson& P : C.People)
+		{
+			if (P.bBusy || (bOnMap && !P.bOnMap) || P.bDefied) { continue; }
+			const FObedienceVerdict V = XWObedience::Judge(World, P.H, ECommandVerb::IssueEdict, FMath::Max(0.0f, XWEdicts::GetDanger(Edict)));
+			if (V.Answer != EObedience::Obey && V.Answer != EObedience::Bargain) { continue; }
+			const FPerson* Who = World.GetEntities().FindPerson(P.H);
+			const float Score = Who->GetEffectiveAttribute(Attr) + V.Score + (V.Answer == EObedience::Obey ? 100.0f : 0.0f);
+			if (Score > BestScore) { Out.Second = Out.First; SecondScore = BestScore; Out.First = P.H; BestScore = Score; }
+			else if (Score > SecondScore) { Out.Second = P.H; SecondScore = Score; }
+		}
+		return Out;
+	}
+
 	EAIApproach ApproachTo(const FXWWorld& World, const FCourt& C, FCivilizationHandle Other) { return XWAIDecisions::GetApproach(World, C.Civ, Other); }
 
 	TMap<FName, float> CivInputs(const FXWWorld& World, const FCourt& C, FCivilizationHandle Other)
@@ -856,6 +883,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	/** 城：拨款、减免、采纳营建献策、闭城、开城 */
 	void FillCity(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
+		TOptional<FLeaderPair> InspectLeaders;
 		const FName Id = Def.Id;
 		for (FCityHandle H : C.Cities)
 		{
@@ -876,7 +904,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{
 				const FCourtPerson* Gov = FindPerson(C, XWGovernor::GetGovernor(World, *City));
 				if (!Gov || (Gov->Distrust < Threshold(TEXT("InspectDistrustLine")) && Gov->Hate < Threshold(TEXT("InspectHateLine")))) { continue; }
-				Cmd.Actor = PickLeader(World, C, EAttribute::Intelligence, Gov->H, false, Def.Id);
+				if (!InspectLeaders.IsSet()) { InspectLeaders = PickTwoLeaders(World, C, EAttribute::Intelligence, false, Def.Id); }   // 一次挑两个（性能）
+				Cmd.Actor = InspectLeaders->Except(Gov->H);
 				if (!Cmd.Actor.IsSet()) { continue; }
 			}
 			else { continue; }
@@ -905,12 +934,14 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	void FillWatch(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
+		TOptional<FLeaderPair> Leaders;   // 用到才挑，一次挑两个（性能）
 		for (const FCourtPerson& P : C.People)
 		{
 			if (P.Tier < 2 || P.Distrust < Threshold(TEXT("WatchDistrustLine"))) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.Target = P.H;
-			Cmd.Actor = PickLeader(World, C, EAttribute::Agility, P.H, false, Def.Id);
+			if (!Leaders.IsSet()) { Leaders = PickTwoLeaders(World, C, EAttribute::Agility, false, Def.Id); }
+			Cmd.Actor = Leaders->Except(P.H);
 			if (!Cmd.Actor.IsSet()) { return; }
 			Add(Out, FNetNode::Of(P.H), Cmd, 1.0f, PersonInputs(P));
 		}
@@ -920,6 +951,8 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	void FillForeignPerson(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
 		const FName Id = Def.Id;
+		TOptional<FPersonHandle> Leader;   // 谁去不看对象：用到才挑、只挑一次（性能）
+		TMap<FCivilizationHandle, TMap<FName, float>> InputsByCiv;   // 对象那一国的局面：每国只算一次（性能）
 		for (FPersonHandle H : C.Foreign)
 		{
 			const FPerson* T = World.GetEntities().FindPerson(H);
@@ -939,14 +972,16 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				const FCity* Where = World.GetCities().Find(World.GetCities().GetCityOf(Held));
 				if (!Held.IsSet() || !Where || Where->Civilization != C.Civ) { continue; }
 			}
-			Cmd.Actor = PickLeader(World, C, EAttribute::Agility, FPersonHandle(), false, Def.Id);
+			if (!Leader.IsSet()) { Leader = PickLeader(World, C, EAttribute::Agility, FPersonHandle(), false, Def.Id); }
+			Cmd.Actor = Leader.GetValue();
 			if (Id == TEXT("Honeytrap"))   // 美人计：挑他会被吸引的本国人
 			{
 				Cmd.Actor = FPersonHandle();
 				for (const FCourtPerson& P : C.People) { if (!P.bBusy && XWBonds::IsAttracted(World, H, P.H)) { Cmd.Actor = P.H; break; } }
 			}
 			if (!Cmd.Actor.IsSet()) { continue; }
-			TMap<FName, float> I = CivInputs(World, C, T->Civilization);
+			if (!InputsByCiv.Contains(T->Civilization)) { InputsByCiv.Add(T->Civilization, CivInputs(World, C, T->Civilization)); }
+			TMap<FName, float> I = InputsByCiv.FindChecked(T->Civilization);
 			Add(Out, FNetNode::Of(H), Cmd, 1.0f, MoveTemp(I));
 		}
 	}
@@ -1412,7 +1447,13 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 		if (Fresh <= 0.0f) { return; }
 		const int32 Before = Out.Num();
-		(*Fill)(World, *C, *Def, Out);
+		{
+			static TMap<FName, FString> ScopeNames;   // 每道敕令的候选生成单独计时（性能取样，L9c：RunEdicts 每回合一秒多）；键是字串的地址，FString 搬家不换缓冲区
+			FString& ScopeName = ScopeNames.FindOrAdd(Option);
+			if (ScopeName.IsEmpty()) { ScopeName = TEXT("Edict fill: ") + Option.ToString(); }
+			XWDiag::FScope Scope(*ScopeName);
+			(*Fill)(World, *C, *Def, Out);
+		}
 		const ETarotSuit Suit = XWEdicts::GetSuit(World, *Def);
 		for (int32 I = Before; I < Out.Num(); ++I)
 		{
@@ -1460,6 +1501,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		for (int32 Try = 0; Try < MaxTries && Issued < MaxEdicts; ++Try)
 		{
 			FAIScored Picked;
+			XW_DIAG_SCOPE("Court: PickEdict");   // 性能取样
 			const bool bOk = XWAIUtility::PickAmong(World, C.King, EdictDecision, [&](const FAICandidate& Cand)
 			{
 				return Cand.Option == NothingOption || (!Tried.Contains(KeyOf(Cand)) && Affordable(World, C.King, Cand, C.bAsPlayer && Cand.Rank >= 2));
