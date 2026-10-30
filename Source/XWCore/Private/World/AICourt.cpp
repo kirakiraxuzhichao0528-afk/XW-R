@@ -1456,7 +1456,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			XWDiag::FScope Scope(*ScopeName);
 			(*Fill)(World, *C, *Def, Out);
 		}
+		XW_DIAG_SCOPE("Edict: after fill");   // 性能取样（L9c）
 		const ETarotSuit Suit = XWEdicts::GetSuit(World, *Def);
+		const FString Reason = Out.Num() > Before ? XWText::Fmt(TEXT("Rule.Why.Edict"), TEXT("Edict"), FText::FromString(Def->DisplayName)) : FString();   // 同一道的理由都一样：只拼一次（性能）
 		for (int32 I = Before; I < Out.Num(); ++I)
 		{
 			FAICandidate& Cand = Out[I];
@@ -1473,7 +1475,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (Cand.Id.IsNone()) { Cand.Id = Def->Id; }
 			for (FXWCommand& Cmd : Cand.Commands)
 			{
-				Cmd.Reason = XWText::Fmt(TEXT("Rule.Why.Edict"), TEXT("Edict"), FText::FromString(Def->DisplayName));
+				Cmd.Reason = Reason;
 			}
 		}
 	}

@@ -9,6 +9,8 @@
 #include "World/AIRules.h"
 #include "World/Dialogue.h"
 #include "World/Aging.h"
+#include "World/Modifiers.h"
+#include "World/Tastes.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetTendencyId(ETendency Tendency)
@@ -296,12 +298,19 @@ namespace
 		const TMap<FName, FAIOptionGenerator>* Gens = Generators().Find(Decision);
 		if (!Options || !Gens) { return; }
 		const float Inertia = Threshold(TEXT("InertiaBonus"));
+		static TMap<FName, TPair<FString, FString>> ScopeNames;   // 性能取样（L9c）：每个决策点「出候选」「打分」分开计时；键对应的字串不搬家
+		TPair<FString, FString>& Names = ScopeNames.FindOrAdd(Decision);
+		if (Names.Key.IsEmpty()) { Names.Key = TEXT("AI generate: ") + Decision.ToString(); Names.Value = TEXT("AI consider: ") + Decision.ToString(); }
 		for (const FOptionDef& O : *Options)
 		{
 			const FAIOptionGenerator* Gen = Gens->Find(O.Id);
 			if (!Gen || !*Gen) { continue; }
 			TArray<FAICandidate> Candidates;
-			(*Gen)(World, Actor, O.Id, Candidates);
+			{
+				XWDiag::FScope Scope(*Names.Key);
+				(*Gen)(World, Actor, O.Id, Candidates);
+			}
+			XWDiag::FScope Scope(*Names.Value);
 			for (FAICandidate& C : Candidates)
 			{
 				C.Option = O.Id;
@@ -479,8 +488,14 @@ FString CandidateKey(const FAICandidate& C)
 bool PickAmong(const FXWWorld& World, FPersonHandle Actor, FName Decision, TFunctionRef<bool(const FAICandidate&)> Filter, uint32 SubKey, FAIScored& Out, bool bRecord, bool bBestOnly)
 {
 	TArray<FAIScored> All;
-	ScoreAll(World, Actor, Decision, All);
-	All.RemoveAll([&Filter](const FAIScored& S) { return !Filter(S.Candidate); });
+	{
+		// 出候选、打分、筛都只读世界（世界是 const，只写决策记录）：同一对象同一项加成、「本国有没有人用得上」各只算一次；下令（XWCommand::Issue）照常作废（性能，L9c：朝廷挑令每回合 0.9 秒）
+		const XWModifiers::FGetCacheScope ModifierCache;
+		const XWTastes::FNeedCacheScope NeedCache;
+		ScoreAll(World, Actor, Decision, All);
+		XW_DIAG_SCOPE("AI: PickAmong filter");   // 性能取样（L9c）
+		All.RemoveAll([&Filter](const FAIScored& S) { return !Filter(S.Candidate); });
+	}
 	FRandomStream Stream = StreamFor(World, Actor, Decision, SubKey);
 	int32 PickedIndex = ModelPicker() && IsAskModel(Decision) ? ModelPicker()(World, Actor, Decision, All) : INDEX_NONE;   // 大模型挑过的先照它（L8b-2）
 	const bool bModel = All.IsValidIndex(PickedIndex);
