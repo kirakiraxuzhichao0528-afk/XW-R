@@ -9,6 +9,8 @@
                                                                     扫一个参数
     py -3 Scripts/econ/model.py --run d400xxx --calibrate           校准：第 400 回合拟合、倒推中途，和中途实测比
     py -3 Scripts/econ/model.py --run d400xxx --check               照 targets.csv 报过不过（实测；关系的线另报模型值）
+    py -3 Scripts/econ/model.py --run d400xxx --reason [--totals 100000,200000] [--shares 1,0.3] [--capacity 532]
+                                                                    理性池（Q-131）：池子总额 × 灵魂上天时交给主信的神的比例，推每 50 回合的池余额、各神、古神
 
 参数写法
     <关系事件表的 Id>=<量>            如 PromotedRespect=8
@@ -243,6 +245,52 @@ def check(m, overrides):
 	print('\n%s' % ('all pass' if ok_all else 'some fail'))
 
 
+def reason_projection(m):
+	"""
+	理性池的账（Q-131）：池 = 总额 − 活人要的容量 − 各神吸收的 − 道具凝固的。
+	活人数照实测；每人出生要的容量照出生池平均（Characters.json，--capacity）；
+	神每回合吸收 = 灵魂上天的比例 × 实测「池子还够时」每人每回合进神的量 × 活人数（池子干了以后的实测被压低了，不能用）；
+	灵魂上天没给神的那份回池。古神：最大的那位神的理性 ≥ 古神线（--elder，默认 10500，GodReasonToCap 的注释）
+	"""
+	rows = m.cur.execute('SELECT turn, pool, total, people, n, avg, gods, items, god_list FROM m_reason WHERE run = ? ORDER BY turn', (m.run,)).fetchall()
+	if not rows:
+		raise SystemExit('no [XW.Reason] lines for %s: rerun the 400-turn coverage with the Q-131 diagnostics' % m.run)
+	cap = float(arg('--capacity', 532))
+	elder = float(arg('--elder', 10500))
+	print('measured (%s):' % m.run)
+	print('  turn   pool   people(n, avg)        gods   items')
+	for t, pool, total, people, n, avg, gods, items, _ in rows:
+		print('  %4d %7.0f %7.0f (%3d, %4.0f) %8.0f %6.0f' % (t, pool, people, n, avg, gods, items))
+	healthy = [r for r in rows if r[1] > 0]   # 池子还没干的几段
+	if len(healthy) < 2:
+		healthy = rows[:2]
+	(t0, g0, n0), (t1, g1, n1) = (healthy[0][0], healthy[0][6], healthy[0][4]), (healthy[-1][0], healthy[-1][6], healthy[-1][4])
+	if t1 == t0:
+		t0, g0, n0 = 0, 0.0, n1
+	rate = float(arg('--rate')) if arg('--rate') else (g1 - g0) / max(1.0, (t1 - t0) * (n0 + n1) / 2.0)
+	top = max(float(x.rsplit(' ', 2)[1]) if x.endswith('elder') else float(x.rsplit(' ', 1)[1]) for x in rows[-1][8].split(', ')) / max(1.0, rows[-1][6]) if rows[-1][8] != 'none' else 0.25
+	items = rows[-1][7]
+	print('\nper person per turn into gods while the pool lasted (turn %d-%d): %.2f; biggest god holds %.0f%% of all gods\' reason' % (t0, t1, rate, top * 100))
+	totals = [float(x) for x in arg('--totals', '100000,150000,200000,250000,300000').split(',')]
+	shares = [float(x) for x in arg('--shares', '1,0.5,0.3,0.2').split(',')]
+	print('\n  total  share | pool@150 pool@250 pool@400 | pool<9000 from | gods@400 biggest@400 elder?')
+	for total in totals:
+		for s in shares:
+			gods = 0.0
+			pools = {}
+			first_low = None
+			prev_t, prev_n = 0, rows[0][4]
+			for t, _, _, _, n, _, _, _, _ in rows:
+				gods += s * rate * (t - prev_t) * (prev_n + n) / 2.0
+				pool = total - n * cap - gods - items * t / rows[-1][0]
+				pools[t] = pool
+				if first_low is None and pool < 9000:
+					first_low = t
+				prev_t, prev_n = t, n
+			big = gods * top
+			print('%7.0f %6.2f | %8.0f %8.0f %8.0f | %14s | %8.0f %11.0f %s' % (total, s, pools.get(150, 0), pools.get(250, 0), pools.get(400, 0), first_low if first_low is not None else '-', gods, big, 'yes' if big >= elder else 'no'))
+
+
 def main():
 	run = arg('--run')
 	if not run:
@@ -252,7 +300,9 @@ def main():
 	m = Model(con, run)
 	overrides = parse_overrides()
 	show = arg('--show', many=True)
-	if '--calibrate' in sys.argv:
+	if '--reason' in sys.argv:
+		reason_projection(m)
+	elif '--calibrate' in sys.argv:
 		calibrate(m)
 	elif '--check' in sys.argv:
 		check(m, overrides)

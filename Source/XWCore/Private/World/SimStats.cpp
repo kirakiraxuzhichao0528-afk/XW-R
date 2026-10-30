@@ -361,6 +361,31 @@ namespace
 		}
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
 			Turn, Alive, Stateless, Monsters, World.MonsterNests.Num(), World.Network.Books.Num(), Ties, GetEraId(World.Era.Current));
+		// 理性的去处（Q-131）：池余额、活人的理性容量（平均、不到信徒门槛 100 的人数）、各神吸收的、道具凝固的
+		{
+			double PeopleReason = 0.0;
+			int32 Low = 0, Counted = 0;
+			World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P)
+			{
+				if (P.IsMonster()) { return; }
+				PeopleReason += P.ReasonCapacity;
+				++Counted;
+				Low += P.ReasonCapacity < 100.0f ? 1 : 0;
+			});
+			double ItemReason = 0.0;
+			XWItems::ForEach(World, [&ItemReason](FItemHandle, const FItemInstance& It) { ItemReason += It.StoredReason; });
+			FString GodText;
+			double GodReason = 0.0;
+			World.GetGods().ForEachGod([&](FGodHandle, const FGod& G)
+			{
+				if (G.bIsPlayerGod) { return; }
+				GodReason += G.Reason;
+				if (G.Reason >= 1.0f) { GodText += FString::Printf(TEXT("%s%s %.0f%s"), GodText.IsEmpty() ? TEXT("") : TEXT(", "), *G.Name, G.Reason, G.State == EGodState::Elder ? TEXT(" elder") : TEXT("")); }
+			});
+			const FReasonPool& Pool = World.GetReasonPool();
+			UE_LOG(LogTemp, Display, TEXT("[XW.Reason] turn %d pool %.0f of %.0f | people %.0f (n %d, avg %.0f, under 100: %d) | gods %.0f (%s) | items %.0f"),
+				Turn, Pool.GetAvailable(), Pool.GetTotalReason(), PeopleReason, Counted, Counted ? PeopleReason / Counted : 0.0, Low, GodReason, GodText.IsEmpty() ? TEXT("none") : *GodText, ItemReason);
+		}
 	}
 
 	// --- 覆盖表 -----------------------------------------------------------------

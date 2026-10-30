@@ -9,6 +9,7 @@
     m_net        [XW.Net]：每 50 回合，每种数值关系的条数、平均、≥ 40、≥ 60；身份只有条数
     m_ledger     [XW.Ledger]：每 50 回合，从开局起按产出与原因的累计 进 / 出
     m_econ       [XW.Econ]：各国的产出、人口、晋升卡点、安抚物在哪（原文一行一条，另抽几个数）
+    m_reason     [XW.Reason]：每 50 回合，理性池余额、活人的理性容量（人数、平均、不到 100 的）、各神吸收的、道具凝固的（Q-131）
     m_runs       这一局：回合数、理性守恒误差
 """
 import os, re, sqlite3, sys
@@ -18,7 +19,7 @@ DB = os.path.join(ROOT, 'Saved', 'econ', 'chains.db')
 
 
 def parse(path):
-	cov, net, ledger, econ = [], [], [], []
+	cov, net, ledger, econ, reason = [], [], [], [], []
 	group = None
 	turns = 0
 	conservation = None
@@ -66,6 +67,11 @@ def parse(path):
 				if q:
 					ledger.append((t, q.group(1), q.group(2), float(q.group(3)), float(q.group(4))))
 			continue
+		m = re.match(r'\[XW\.Reason\] turn (\d+) pool ([\d.]+) of ([\d.]+) \| people ([\d.]+) \(n (\d+), avg ([\d.]+), under 100: (\d+)\) \| gods ([\d.]+) \((.*)\) \| items ([\d.]+)', line)
+		if m:
+			g = m.groups()
+			reason.append((int(g[0]), float(g[1]), float(g[2]), float(g[3]), int(g[4]), float(g[5]), int(g[6]), float(g[7]), g[8], float(g[9])))
+			continue
 		m = re.match(r'\[XW\.Econ\] turn (\d+) (.*)', line)
 		if m:
 			econ.append((int(m.group(1)), m.group(2)))
@@ -76,7 +82,7 @@ def parse(path):
 		m = re.search(r'conservation holds: error ([\d.]+)', line)
 		if m:
 			conservation = float(m.group(1))
-	return cov, net, ledger, econ, turns, conservation
+	return cov, net, ledger, econ, reason, turns, conservation
 
 
 def main():
@@ -85,7 +91,7 @@ def main():
 		return
 	path = sys.argv[1]
 	tag = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else os.path.splitext(os.path.basename(path))[0].replace('sim_', '')
-	cov, net, ledger, econ, turns, cons = parse(path)
+	cov, net, ledger, econ, reason, turns, cons = parse(path)
 	con = sqlite3.connect(DB)
 	cur = con.cursor()
 	cur.execute('CREATE TABLE IF NOT EXISTS m_runs (run TEXT, log TEXT, turns INTEGER, conservation REAL)')
@@ -93,15 +99,17 @@ def main():
 	cur.execute('CREATE TABLE IF NOT EXISTS m_net (run TEXT, turn INTEGER, kind TEXT, type TEXT, n INTEGER, avg REAL, over40 INTEGER, over60 INTEGER)')
 	cur.execute('CREATE TABLE IF NOT EXISTS m_ledger (run TEXT, turn INTEGER, yield TEXT, reason TEXT, total_in REAL, total_out REAL)')
 	cur.execute('CREATE TABLE IF NOT EXISTS m_econ (run TEXT, turn INTEGER, line TEXT)')
-	for t in ['m_runs', 'm_coverage', 'm_net', 'm_ledger', 'm_econ']:
+	cur.execute('CREATE TABLE IF NOT EXISTS m_reason (run TEXT, turn INTEGER, pool REAL, total REAL, people REAL, n INTEGER, avg REAL, under100 INTEGER, gods REAL, god_list TEXT, items REAL)')
+	for t in ['m_runs', 'm_coverage', 'm_net', 'm_ledger', 'm_econ', 'm_reason']:
 		cur.execute('DELETE FROM %s WHERE run = ?' % t, (tag,))
 	cur.execute('INSERT INTO m_runs VALUES (?, ?, ?, ?)', (tag, path, turns or 400, cons))
 	cur.executemany('INSERT INTO m_coverage VALUES (?, ?, ?, ?)', [(tag,) + c for c in cov])
 	cur.executemany('INSERT INTO m_net VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + n for n in net])
 	cur.executemany('INSERT INTO m_ledger VALUES (?, ?, ?, ?, ?, ?)', [(tag,) + l for l in ledger])
 	cur.executemany('INSERT INTO m_econ VALUES (?, ?, ?)', [(tag,) + e for e in econ])
+	cur.executemany('INSERT INTO m_reason VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in reason])
 	con.commit()
-	print('%s: coverage %d, net %d, ledger %d, econ %d, turns %s, conservation %s' % (tag, len(cov), len(net), len(ledger), len(econ), turns, cons))
+	print('%s: coverage %d, net %d, ledger %d, econ %d, reason %d, turns %s, conservation %s' % (tag, len(cov), len(net), len(ledger), len(econ), len(reason), turns, cons))
 
 
 if __name__ == '__main__':
