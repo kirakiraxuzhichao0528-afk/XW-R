@@ -4,7 +4,7 @@
 
     py -3 Scripts/econ/model.py --run m3d --pop [--set FoodPerCitizen=1 --set FoodPerPopStep=1.5] [--sites 7] [--believers 0.5]
 
-拿 m3a、m3d 校准每个市民的粮 g(n) 与离开率 d，先推 --run 那一局（对实测），再推改了数以后每 50 回合的城数、每城人口、首都。
+拿 b50b（80 × 52）校准每个市民的粮 g(n) 与离开率 d，先推 --run 那一局（对实测），再推改了数以后每 50 回合的城数、每城人口、首都。
 --set 写 Params.csv 的 CityGrowth / CityFounding 或 AIRules.csv 的 Threshold 里的键；TileFood = 地块加粮摊到每个市民多出的粮
 """
 import csv, os, re
@@ -14,13 +14,14 @@ from model import ROOT, arg
 
 # --- 人口与粮（L9c-M3；C0-20：改数先在这里算完再进长跑）
 # 长跑日志里没有参数，校准用的几局当时的数照 Saved/tools/sim/runs.md 记在这里；没列的项照现在的 Params.csv / AIRules.csv
+PRE_M3_FOOD = {'TileFood': 0.0, 'CenterFood': 3.0, 'CapitalFood': 0.0, 'CapitalHousing': 0.0}   # 0a716812 以前：地块与产粮来源没 +1、王座没加粮和住房
 POP_RUNS = {
-	'm3a': {'FoodPerCitizen': 1.5, 'FoodPerPopStep': 3},
-	'm3b': {'FoodPerCitizen': 1.5, 'FoodPerPopStep': 1, 'AssignFoodSurplus': 8},
-	'm3d': {'FoodPerCitizen': 1.25, 'FoodPerPopStep': 2, 'TileFood': 0.1},
-	'b50b': {'FoodPerCitizen': 1, 'FoodPerPopStep': 1.5},   # 80 × 52 新图（M2）、信徒寿命 160；规则兜底余粮够 2 就挑别的，吃粮降了 g 也跟着降
+	'm3a': dict(PRE_M3_FOOD, FoodPerCitizen=1.5, FoodPerPopStep=3),
+	'm3b': dict(PRE_M3_FOOD, FoodPerCitizen=1.5, FoodPerPopStep=1, AssignFoodSurplus=8),
+	'm3d': dict(PRE_M3_FOOD, FoodPerCitizen=1.25, FoodPerPopStep=2, TileFood=0.1),
+	'b50b': dict(PRE_M3_FOOD, FoodPerCitizen=1, FoodPerPopStep=1.5),   # 80 × 52 新图（M2）、信徒寿命 160；规则兜底余粮够 2 就挑别的，吃粮降了 g 也跟着降
 }
-POP_CALIBRATE = ['m3a', 'm3d']   # m3b 种地先留 8、饿死多一倍，死亡率不能代表照常的局
+POP_CALIBRATE = ['b50b']   # 80 × 52 的图；60 × 40 那几局（m3a、m3d）g 掉得慢，用 --calib m3a,m3d
 
 
 def read_table_numbers(path, key_col, val_col, prefix):
@@ -42,10 +43,11 @@ def pop_params(overrides):
 		p.update(read_table_numbers(params, 1, 2, sec))
 	p.update(read_table_numbers(os.path.join(data, 'AIRules.csv'), 1, 2, 'Threshold'))
 	p['TurnsPerYear'] = read_table_numbers(params, 1, 2, 'Aging').get('TurnsPerYear', 4.0)
-	p.setdefault('CapitalFood', 0.0)      # 首都另加的粮（王座）
-	p.setdefault('CapitalHousing', 0.0)   # 首都另加的住房（王座，在 1 之外）
-	p.setdefault('CenterFood', 3.0)       # 城中心那一格的粮
-	p.setdefault('TileFood', 0.0)   # 乙（地块加粮）每个市民平均多出的粮；m3d 那一版实测约 +0.1（麦田少）
+	# 下面四项是模型的量、表里没有：照现在的表（L9c-M3 0a716812）；以前的局在 POP_RUNS 里写回 PRE_M3_FOOD
+	p.setdefault('CapitalFood', 8.0)      # 首都另加的粮（王座）
+	p.setdefault('CapitalHousing', 8.0)   # 首都另加的住房（王座，在 1 之外）
+	p.setdefault('CenterFood', 4.0)       # 城中心那一格的粮
+	p.setdefault('TileFood', 1.0)   # 地块与产粮来源加粮，摊到每个市民多出的粮（相对 PRE_M3_FOOD；m3d 那一版实测约 +0.1，麦田少）
 	for k, v in overrides.items():
 		p[k] = float(v)
 	return p

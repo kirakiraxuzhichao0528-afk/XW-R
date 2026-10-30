@@ -66,7 +66,7 @@ Threshold,MaxSettlers,2,普通人：每个文明同时最多几个人在外面�
 Threshold,SpecialistMinNetGain,0.5,城里的人：专家产出比他的机会（耕的那格与空着的最好一格取高）多出这么多才上岗；空着的最好一格比专家产出多出这么多就离岗（都按产出权重）
 Threshold,GuardPostValue,6,城里的人：城受威胁（步行 5 步内有交战国的人）时，城墙守卫岗位当作值这么多来派人（建筑岗位，3d-4）
 Threshold,HermitPostValue,3,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）
-Threshold,SmithPostValue,8,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；方案给 5，实测一格草原耕地值 6，派不出人，改 8）
+Threshold,SmithPostValue,10,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；比一格没修的草原高、比修了麦田的低。L9c-M3 地块粮 +1 后草原值 8，由 8 改 10）
 Threshold,PromoteNeedExtraExplorers,1,普通人：本国有人晋升只差安抚物时，探查落叶之地多派几个（晋升补给，L8c6-5）
 Threshold,MaxExplorers,2,普通人：每个文明同时最多几个人在外面探查落叶之地
 Threshold,ExploreMaxDistance,15,普通人：落叶之地离派出城最多几格
