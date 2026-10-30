@@ -51,6 +51,8 @@ God.Yog.Trait,无始无终·万门同枢
 Item.Appeasement.Generic,安抚物
 
 Item.TreasureMap,秘藏神启
+Item.BlueprintCopy,图纸抄本
+Item.BlueprintCopy.Of,图纸抄本·{Grade} 级「{Name}」
 
 Name.Adam,亚当
 

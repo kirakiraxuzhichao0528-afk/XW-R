@@ -62,7 +62,7 @@ namespace XWItems
 	/**
 	 * 内容登记（解耦 J4）：别的系统的道具种类在自己的 cpp 里用 `FXWItemKindRegistrar` 登记，道具不回头调它们。
 	 * 建表时按 Order 从小到大接上，同号按登记顺序。Order 就是内容表的顺序（`GetDefsByTag` 跨类别遍历会用到），别随便改。
-	 * 现有：0 通用安抚物 · 1 安抚物种类（安抚物） · 2 装备（装备） · 3 特质 · 4 藏宝图
+	 * 现有：0 通用安抚物 · 1 安抚物种类（安抚物） · 2 装备（装备） · 3 特质 · 4 藏宝图 · 5 图纸抄本（术式研究，L9c T1）
 	 */
 	using FItemDefsAppender = void (*)(TArray<FItemDef>& Out);
 	/** 这一件归你描述就写进 Out 并返回 true；都不认领就走通用写法 */

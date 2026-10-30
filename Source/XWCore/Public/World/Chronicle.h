@@ -86,6 +86,7 @@ enum class EChronicleKind : uint8
 	Offered,           // 献人（被献给神）：Person、Civ、对方名 = 主持的人
 	ElderAscended,     // 旧日变古神：God、主角名 = 神名
 	Cherished,         // 被很多人在乎的人死了：Person、Civ、Count = 在乎他的人数、对方名 = 凶手
+	Auction,           // 拍卖会开拍（第一版落地 L9c T5）：主角名 = 拍卖会的名字、Count = 成交几件、Amount = 成交总价、对方名 = 最贵的那一件（谁、多少钱）
 
 	Num
 };

@@ -592,6 +592,10 @@
 					"id": "SkillResearch"
 				},
 				{
+					"type": "Project",
+					"id": "CopyBlueprint"
+				},
+				{
 					"type": "SkillGrade",
 					"id": "D"
 				},

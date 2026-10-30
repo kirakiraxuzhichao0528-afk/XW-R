@@ -11,6 +11,7 @@
     py -3 Scripts/econ/model.py --run d400xxx --check               照 targets.csv 报过不过（实测；关系的线另报模型值）
     py -3 Scripts/econ/model.py --run d400xxx --reason [--totals 100000,200000] [--shares 1,0.3] [--capacity 532]
                                                                     理性池（Q-131）：池子总额 × 灵魂上天时交给主信的神的比例，推每 50 回合的池余额、各神、古神
+    py -3 Scripts/econ/model.py --run d400xxx --trade               交易与拍卖（L9c T6）：各渠道成交几次、拍卖会每场与各类拍品的成交价 ÷ 估价、供需系数与图纸抄本的走势
 
 参数写法
     <关系事件表的 Id>=<量>            如 PromotedRespect=8
@@ -190,7 +191,7 @@ def sweep(m, spec, show):
 
 
 def measured(m, metric):
-	"""targets.csv 的量：coverage:<组>:<项> · net:<种类>:<avg|share40|share60> · ratio:<组>:<项>/<项> · econ:era · econ:ranked:<回合>
+	"""targets.csv 的量：coverage:<组>:<项> · net:<种类>:<avg|share40|share60> · ratio:<组>:<项>/<项> · econ:era · econ:ranked:<回合> · econ:ranked_share:<回合>
 	· city:<回合>:<cities_per_civ|citizens_per_city|max_citizens>（各国 [XW.Econ] 那一行；max = 人最多的那一国的每城平均，首都另无读数） · reason:pool_min"""
 	p = metric.split(':')
 	cur = m.cur
@@ -219,6 +220,14 @@ def measured(m, metric):
 			if q and q.group(1) != 'none':
 				total += sum(int(x) for x in re.findall(r'\b[A-Za-z]+ (\d+)', q.group(1)))
 		return total
+	if p[0] == 'econ' and p[1] == 'ranked_share':   # 信徒及以上 ÷ 全世界的人（world: people 那一行，含无国籍）
+		turn = int(p[2])
+		ranked = measured(m, 'econ:ranked:%d' % turn)
+		for (line,) in cur.execute('SELECT line FROM m_econ WHERE run = ? AND turn = ?', (m.run, turn)):
+			q = re.search(r'world: people (\d+)', line)
+			if q:
+				return ranked / max(1, int(q.group(1)))
+		return 0.0
 	if p[0] == 'city':
 		turn = int(p[1])
 		civs, cities, citizens, best = 0, 0, 0, 0.0
@@ -306,6 +315,34 @@ def reason_projection(m):
 			print('%7.0f %6.2f | %8.0f %8.0f %8.0f | %14s | %8.0f %11.0f %s' % (total, s, pools.get(150, 0), pools.get(250, 0), pools.get(400, 0), first_low if first_low is not None else '-', gods, big, 'yes' if big >= elder else 'no'))
 
 
+def trade_report(m):
+	"""交易与拍卖的读数（L9c T6）：实测，不推模型"""
+	cur = m.cur
+	cov = dict(cur.execute("SELECT grp || '.' || item, count FROM m_coverage WHERE run = ?", (m.run,)).fetchall())
+	print('channels (whole run):')
+	for k in ['WorldEvent.ItemBought', 'WorldEvent.ItemSold', 'WorldEvent.ItemTraded', 'WorldEvent.ItemAuctioned', 'Command.MarketBuy', 'Command.MarketSell', 'Command.AuctionSubmit', 'Command.AuctionBid', 'ProjectDelivered.CopyBlueprint', 'ProjectDelivered.SkillResearch', 'Chronicle.Auction']:
+		print('  %-32s %s' % (k, cov.get(k, '-')))
+	rows = cur.execute('SELECT auction, item, price, value, bids FROM m_auction WHERE run = ? ORDER BY auction, lot', (m.run,)).fetchall()
+	print('\nauctions: %d lots sold' % len(rows))
+	by_auction = {}
+	for a, item, price, value, bids in rows:
+		s = by_auction.setdefault(a, [0, 0.0, 0.0, 0])
+		s[0] += 1; s[1] += price; s[2] += value; s[3] += bids
+	for a in sorted(by_auction):
+		n, p, v, b = by_auction[a]
+		print('  #%-3d sold %3d  gold %7.0f  price/value %.2f  bids per lot %.1f' % (a, n, p, p / v if v else 0, b / n))
+	kinds = {}
+	for a, item, price, value, bids in rows:
+		k = 'copy' if ('图纸抄本' in item or '図面の写し' in item) else 'luxury' if ('奇珍' in item) else 'original' if ('原件' in item or '原本' in item) else 'other item'
+		s = kinds.setdefault(k, [0, 0.0, 0.0])
+		s[0] += 1; s[1] += price; s[2] += value
+	for k, (n, p, v) in sorted(kinds.items()):
+		print('  %-10s %3d lots  avg price %6.1f  price/value %.2f' % (k, n, p / n, p / v if v else 0))
+	print('\nper 50 turns: factors n / min / max / avg | copies stored held | blueprints from-copy unlocked | lots bids | auctions')
+	for r in cur.execute('SELECT turn, factors, fmin, fmax, favg, copies_stored, copies_held, blueprints, from_copy, unlocked, lots, bids, auctions FROM m_trade WHERE run = ? ORDER BY turn', (m.run,)):
+		print('  %3d  %3d %.2f %.2f %.2f | %3d %3d | %4d %4d %4d | %3d %3d | %d' % r)
+
+
 def main():
 	run = arg('--run')
 	if not run:
@@ -317,6 +354,8 @@ def main():
 	show = arg('--show', many=True)
 	if '--reason' in sys.argv:
 		reason_projection(m)
+	elif '--trade' in sys.argv:
+		trade_report(m)
 	elif '--calibrate' in sys.argv:
 		calibrate(m)
 	elif '--check' in sys.argv:

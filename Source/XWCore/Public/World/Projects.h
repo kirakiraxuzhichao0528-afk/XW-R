@@ -37,4 +37,7 @@ namespace XWProject
 
 	/** 这个文明挂这个项目实际要付多少（2026-09-26，ER-6-9 · 用户定） */
 	XWCORE_API float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def);
+
+	/** 抄录图纸（L9c T1）：这座城能不能抄这一张（本国解开了、不是全局唯一那几级）；挂上与结算都查 */
+	XWCORE_API EProjectResult CheckCopy(const FXWWorld& World, FCityHandle City, FName Skill);
 }

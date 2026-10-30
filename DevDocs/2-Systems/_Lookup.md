@@ -218,6 +218,7 @@
 | `XWCore:World/CombatAction` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/CombatStats` | [BASE.CombatState](NATIONS/交战状态与数值.md) |
 | `XWCore:World/Commands` | [DRIVE.Commands](DRIVE/指令层.md) |
+| `XWCore:World/Commerce` | [LAND.Market](ECON/集市与私下买卖.md) |
 | `XWCore:World/Crafting` | [AGENT.Equipment](GROWTH/装备与打造.md) |
 | `XWCore:World/Dialogue` | [COURT.Dialogue](COURT/对话.md) |
 | `XWCore:World/Diplomacy` | [LAND.Diplomacy](NATIONS/外交.md) |

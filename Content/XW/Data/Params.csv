@@ -200,6 +200,7 @@ FallenLeaf,DifficultyPerTiles,6,落叶之地的难度：离最近的城（开局
 Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
 SkillResearch,GlobalUniqueFrom,A,从这一级起术式图纸全局唯一（任何文明抽到了别人就抽不到）；填 D / C / B / A / S
+SkillResearch,CopyGoldPerGrade,30,学院项目「抄录图纸」：金币 = 这个 ×（品级序号 + 1），D 30 · C 60 · B 90；A 级起不能抄（第一版落地 L9c T1，2026-10-30 用户定）
 Equipment,TierMultiplier,1 | 1.3 | 1.69 | 2.2 | 2.86 | 3.71,装备四维按安抚物品级乘的倍率：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话；打造时两件取平均（装备重核 6g-1）
 Crafting,AdeptSmithBonus,1,熟手铁匠：打造所在的工匠区岗位上有熟手铁匠时，打出来的装备主属性 +几点（装备重核 6g-1，用户定固定数值；几位熟手不叠加）
 Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
@@ -364,7 +365,7 @@ Diplomacy,DealStrategicValue,10,交易估价：战略资源每份
 Diplomacy,DealItemBaseValue,10,交易估价：物品（安抚物、装备、宝图、特质）每件底价
 Diplomacy,DealItemReasonValue,0.1,交易估价：物品每 1 点凝固的理性再值多少（理性就是价值尺度）；装备不凝固理性，按打一件要的料算（金币 + 战略资源 × DealStrategicValue + 奇珍 × DealLuxuryOwnedValue + 安抚物按装备档对应的品级：凡品按优秀、完美按完美、神话按神话；补完 C3e）
 Diplomacy,DealNeedScale,1.5,交易估价（补完 C3e）：安抚物、装备本国有人用得上（补上谁的晋升或装备需求），估价乘这个；收进来、交出去都乘
-Diplomacy,DealBlueprintValues,20 | 30 | 45 | 68 | 100,交易估价：术式图纸按品级 D | C | B | A | S（相邻 1.5 倍）；收方已有的值 0
+Diplomacy,DealBlueprintValues,45 | 68 | 100 | 150 | 225,交易估价：术式图纸按品级 D | C | B | A | S（相邻 1.5 倍）；收方已有的值 0（L9c T1 由 20 | 30 | 45 | 68 | 100 抬：图纸抄本也按它估、集市与拍卖照它定价，抄一张 D 30 · C 60 · B 90 金币，原数比抄的价还低、抄了只亏）
 Diplomacy,DealCityBase,300,交易估价：城的底价
 Diplomacy,DealCityPerPop,50,交易估价：城每个人口再值多少
 Diplomacy,DealOpenBordersGain,10,交易估价：别人对我开放边界值多少
@@ -947,6 +948,16 @@ Market,ForeignMarkup,0.3,外国人在集市买：再加这么多（关系值 0 �
 Market,ForeignMarkupPer50,0.3,外国人：关系值每低 50 再加这么多（不低于 ForeignMarkup）
 Market,PrivateAffectionDivisor,200,私下买卖：卖方开价 = 估价 ×（1 − 他对买方的好感 ÷ 这个，最多让一半）
 Market,PrivateHateLimit,40,私下买卖：卖方对买方仇恨到这么多就不卖
+Commerce,BuyFactor,1.1,供需涨落（第一版落地 L9c T2，2026-10-30 用户定）：每座城每类货一个系数，基准 1；在这座城的集市买走一份 × 这个
+Commerce,SellFactor,0.9,供需涨落：卖进这座城一份 × 这个
+Commerce,YearlyReturn,0.5,供需涨落：每年年头往 1 回落这么多（0.5 = 一半）
+Commerce,FactorMin,0.25,供需涨落：系数最低
+Commerce,FactorMax,4,供需涨落：系数最高
+Commerce,AuctionYears,3,拍卖会（第一版落地 L9c T5，用户定）：全世界一场，几年一次，在年头开拍
+Commerce,AuctionSellerShare,0.9,拍卖会：卖方拿成交价的这么多，其余消失（用户定 90%）
+Commerce,AuctionReserve,0.5,拍卖会：起拍价 = 估价 × 这个；只有一个人出价付起拍价（占位）
+Commerce,AuctionStep,0.05,拍卖会：第二高价再加一档，一档 = 估价 × 这个，至少 1 金币（占位）
+Commerce,AuctionLotsPerSeller,3,拍卖会：每个人一场最多交几件拍品（占位）
 Assassins,FactionPlotStrength,1.0,拥立派系反扑时头领去刺杀主角：派系实力 ≥ 这个（王 = 1）
 Assassins,PrivatePlotHatred,70,私下暗害（第一版落地 L8c6-8，用户定 4 甲）：个人目标「复仇」对着那个人、仇恨到这么多，年头自己雇人刺杀
 Assassins,PrivatePlotGold,30,私下暗害：自己出这么多金币（个人持有不够就不做）

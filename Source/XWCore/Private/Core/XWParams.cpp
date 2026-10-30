@@ -50,6 +50,7 @@
 #include "World/Morale.h"
 #include "World/Captives.h"
 #include "World/Market.h"
+#include "World/Commerce.h"
 #include "World/Dialogue.h"
 #include "World/Assassination.h"
 #include "World/Disasters.h"
@@ -344,6 +345,7 @@ namespace
 		V.Field(TEXT("ExploreTurnsNeeded"), P.ExploreTurnsNeeded);
 		V.Field(TEXT("ThresholdPerDifficulty"), P.ThresholdPerDifficulty);
 		V.Field(TEXT("DifficultyPerTiles"), P.DifficultyPerTiles);
+		V.Field(TEXT("AppeasementsPerSite"), P.AppeasementsPerSite);
 	}
 
 	void Visit(FWonderParams& P, FXWParamVisitor& V)
@@ -355,6 +357,7 @@ namespace
 	{
 		V.Field(TEXT("UnlockCost"), P.UnlockCost);
 		V.Field(TEXT("GlobalUniqueFrom"), P.GlobalUniqueFrom);
+		V.Field(TEXT("CopyGoldPerGrade"), P.CopyGoldPerGrade);   // 抄录图纸（L9c T1）
 	}
 
 	void Visit(FEquipmentParams& P, FXWParamVisitor& V)
@@ -926,6 +929,20 @@ namespace
 		V.Field(TEXT("PrivateHateLimit"), P.PrivateHateLimit);
 	}
 
+	void Visit(FCommerceParams& P, FXWParamVisitor& V)   // 供需涨落与拍卖会（L9c T2、T5）
+	{
+		V.Field(TEXT("BuyFactor"), P.BuyFactor);
+		V.Field(TEXT("SellFactor"), P.SellFactor);
+		V.Field(TEXT("YearlyReturn"), P.YearlyReturn);
+		V.Field(TEXT("FactorMin"), P.FactorMin);
+		V.Field(TEXT("FactorMax"), P.FactorMax);
+		V.Field(TEXT("AuctionYears"), P.AuctionYears);
+		V.Field(TEXT("AuctionSellerShare"), P.AuctionSellerShare);
+		V.Field(TEXT("AuctionReserve"), P.AuctionReserve);
+		V.Field(TEXT("AuctionStep"), P.AuctionStep);
+		V.Field(TEXT("AuctionLotsPerSeller"), P.AuctionLotsPerSeller);
+	}
+
 	void Visit(FAssassinParams& P, FXWParamVisitor& V)   // 刺杀（L7b）
 	{
 		V.Field(TEXT("MaxGuards"), P.MaxGuards);
@@ -1389,6 +1406,7 @@ namespace
 			MakeEntry<FCaptiveParams>(TEXT("Captives")),
 			MakeEntry<FAssassinParams>(TEXT("Assassins")),
 			MakeEntry<FMarketParams>(TEXT("Market")),
+			MakeEntry<FCommerceParams>(TEXT("Commerce")),
 			MakeEntry<FDialogueParams>(TEXT("Dialogue")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
 			MakeEntry<FFamilyParams>(TEXT("Family")),
@@ -1596,6 +1614,7 @@ XW_DEFINE_PARAMS(FMoraleParams)
 XW_DEFINE_PARAMS(FCaptiveParams)
 XW_DEFINE_PARAMS(FAssassinParams)
 XW_DEFINE_PARAMS(FMarketParams)
+XW_DEFINE_PARAMS(FCommerceParams)
 XW_DEFINE_PARAMS(FDialogueParams)
 XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)

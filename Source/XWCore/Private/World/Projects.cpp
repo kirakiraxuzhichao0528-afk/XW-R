@@ -108,8 +108,8 @@ namespace
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s project %s required building \"%s\" is not in the building table"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
 					}
-					if (!D.ResultId.IsNone() && D.ResultId != XWExploration::GetMapDefId() && D.ResultId != XWSkillResearch::BlueprintResultId
-						&& D.ResultId != XWCrafting::EquipmentResultId)
+					if (!D.ResultId.IsNone() && D.ResultId != XWExploration::GetMapDefId() && D.ResultId != XWExploration::GetAppeasementResultId() && D.ResultId != XWSkillResearch::BlueprintResultId
+						&& D.ResultId != XWCrafting::EquipmentResultId && D.ResultId != XWSkillResearch::CopyResultId)
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s project %s result \"%s\" is not handled by any system"), ProjectFile, *D.Id.ToString(), *D.ResultId.ToString()));
 					}
@@ -152,6 +152,7 @@ const TCHAR* GetResultName(EProjectResult Result)
 	case EProjectResult::DistrictBusy:    return XWText::Ptr(TEXT("Enum.EProjectResult.DistrictBusy"));
 	case EProjectResult::PoolExhausted:   return XWText::Ptr(TEXT("Enum.EProjectResult.PoolExhausted"));
 	case EProjectResult::BadCraftOrder:   return XWText::Ptr(TEXT("Enum.EProjectResult.BadCraftOrder"));
+	case EProjectResult::BadCopyOrder:    return XWText::Ptr(TEXT("Enum.EProjectResult.BadCopyOrder"));
 	default:                              return XWText::Ptr(TEXT("Enum.EProjectResult.Default"));
 	}
 }
@@ -198,6 +199,10 @@ namespace
 		{
 			return XWExploration::CreateMap(World, City).IsSet();
 		}
+		if (Def.ResultId == XWExploration::GetAppeasementResultId())   // 凝固理性（L9c 信徒过半）：一件安抚物进首都库
+		{
+			return XWExploration::CondenseAppeasement(World, City).IsSet();
+		}
 		if (Def.ResultId == XWCrafting::EquipmentResultId)
 		{
 			FItemHandle Made;
@@ -207,6 +212,10 @@ namespace
 		{
 			const FCity* CityData = World.GetCities().Find(City);
 			return CityData && !XWSkillResearch::DrawBlueprint(World, CityData->Civilization, District).IsNone();
+		}
+		if (Def.ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸（L9c T1）：抄本进这座城的库
+		{
+			return Active && XWSkillResearch::MakeCopy(World, City, Active->Target).IsSet();
 		}
 
 		UE_LOG(LogTemp, Warning, TEXT("[XW] Project %s produced \"%s\" but no system handles it yet"),
@@ -259,6 +268,11 @@ EProjectResult Start(FXWWorld& World, FCityHandle CityHandle, FName ProjectId, c
 	{
 		return EProjectResult::BadCraftOrder;
 	}
+	const bool bCopy = Def->ResultId == XWSkillResearch::CopyResultId;   // 抄录图纸：单子的 Equipment 栏写抄哪一张（L9c T1）
+	if (bCopy && (!Order || CheckCopy(World, CityHandle, Order->Equipment) != EProjectResult::Ok))
+	{
+		return EProjectResult::BadCopyOrder;
+	}
 
 	FCity* City = World.GetCities().Find(CityHandle);
 	FActiveProject Active;
@@ -272,6 +286,7 @@ EProjectResult Start(FXWWorld& World, FCityHandle CityHandle, FName ProjectId, c
 		Active.Strategics = Order->Strategics;
 		Active.Patron = Order->Patron;
 	}
+	if (bCopy) { Active.Target = Order->Equipment; }
 	City->Projects.Add(Active);
 	return EProjectResult::Ok;
 }
@@ -341,9 +356,16 @@ void TickProjects(FXWWorld& World)
 					continue;
 				}
 
+				// 抄录图纸：挂着的时候这张不能抄了（原件交出去了）—— 撤下，不扣钱（L9c T1）
+				if (Def->ResultId == XWSkillResearch::CopyResultId && CheckCopy(World, CityHandle, Active.Target) != EProjectResult::Ok)
+				{
+					City->Projects.RemoveAt(Index);
+					continue;
+				}
+
 				// 挂满了：做完才结算，国库不够或结果交不出去就等着
-				const float CostAmount = Def->ResultId == XWCrafting::EquipmentResultId
-					? XWCrafting::GetGoldCost(Active.Target) : GetCostAmount(World, City->Civilization, *Def);
+				const float CostAmount = Def->ResultId == XWCrafting::EquipmentResultId ? XWCrafting::GetGoldCost(Active.Target)
+					: Def->ResultId == XWSkillResearch::CopyResultId ? XWSkillResearch::GetCopyCost(World, Active.Target) : GetCostAmount(World, City->Civilization, *Def);
 				if (CostAmount > 0.0f && Stock < CostAmount) { continue; }
 				if (!ApplyResult(World, CityHandle, *Def, Active.District, &Active)) { continue; }
 				{
@@ -375,6 +397,13 @@ int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def)
 float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)
 {
 	return Def.CostAmount;
+}
+
+EProjectResult CheckCopy(const FXWWorld& World, FCityHandle CityHandle, FName Skill)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City) { return EProjectResult::InvalidCity; }
+	return XWSkillResearch::CanCopy(World, City->Civilization, Skill) ? EProjectResult::Ok : EProjectResult::BadCopyOrder;
 }
 
 } // namespace XWProject

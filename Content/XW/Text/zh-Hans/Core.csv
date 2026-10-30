@@ -7,6 +7,7 @@ AITree.Battle.Fight,射程内有敌人就打，否则走到能打的地方再打
 AITree.Battle.Pass,这回合没出过手、还轮到他就空过，免得出手队列卡住
 AITree.Battle.Retreat,看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）。战术「进攻」不撤，「撤退」出征的也撤（g6a）
 AITree.Dispatch.Equip,首都库里的装备发给城里的人（e5）
+AITree.Dispatch.Trade,交易：集市买自己晋升用得上的安抚物；年头交拍品；开拍那回合出价（L9c）
 AITree.Dispatch.Expedition,派一队迎击城边的怪、进了领土的敌人（f4、f5）
 AITree.Dispatch.Explore,派人探查落叶之地（d5）
 AITree.Dispatch.FoundCity,派人出城建新城（d3）
@@ -167,6 +168,20 @@ Command.MarketUseDiplomacy,两国的王之间请走外交交易
 Command.MarketTooFar,两人要在同一座城里或相邻
 Command.MarketRefused,他恨对方，不卖
 Command.MarketTooLow,出价低于他的开价
+Command.AuctionNotJoiner,只有王与城主能参加拍卖会；用城的钱要他管着那座城
+Command.AuctionTooManyLots,这一场你交的拍品够多了
+Command.AuctionBadLot,这样东西不能拍（安抚物、装备、图纸抄本、宝图、奇珍、A 级起的图纸原件才行）
+Command.AuctionAlreadyListed,这样东西已经挂在拍卖会上了
+Command.AuctionKingOnly,奇珍与图纸原件只有王能从国库拿出来拍
+Command.AuctionCopyInstead,这一级的图纸不卖原件：抄一份抄本去拍
+Command.AuctionNotYours,东西不在你手上（身上带着的、城库里的、国库的份数不够）
+Command.AuctionNoLot,没有这件拍品
+Command.AuctionOwnCountry,不能买本国的拍品
+Command.AuctionBelowReserve,出价低于起拍价
+Command.AuctionNeedCityPurse,奇珍与图纸原件归国，要用城的钱买
+Command.AuctionBadRecipient,送人只能用自己的钱，而且要有这个人
+Auction.Lot.Luxury,奇珍「{Name}」× {Units}
+Auction.Lot.Original,图纸原件「{Name}」
 Command.DialogueNone,没有这场对话，或不是你开的
 Command.DialogueWaiting,还在等他回答
 Command.DialogueDone,这场对话说得够多了
@@ -415,6 +430,18 @@ Rule.Why.Craft,打造「{Item}」：加值总和 {Value}，{Tier}
 Rule.Why.CraftPatron,；{Name} 自己出钱，打成了归他
 Rule.Why.MarketBuy,在集市买「{Item}」（{Gold} 金币，自己的钱）
 Rule.Why.MarketSell,把用不上的「{Item}」卖给城（{Gold} 金币）
+Rule.Why.MarketBuyPromote,在集市买「{Item}」（{Gold} 金币，自己的钱）：加上它这一次晋升就凑齐了
+Rule.Why.AuctionSubmit,把用不上的「{Item}」交给拍卖会
+Rule.Why.AuctionBid,拍卖会上给「{Item}」出价 {Gold} 金币（{Why}，估价 × {Times}）
+Rule.Why.TradeNeed.SelfPromote,自己晋升用得上
+Rule.Why.TradeNeed.CarePromote,在乎的人晋升用得上，买了送他
+Rule.Why.TradeNeed.CivPromote,本国有人能升
+Rule.Why.TradeNeed.Gear,比身上穿的好
+Rule.Why.TradeNeed.CraftLack,打造缺这种奇珍
+Rule.Why.TradeNeed.LuxuryKind,国里没有这种奇珍
+Rule.Why.TradeNeed.LuxuryLiked,城里有人喜欢、国里没有
+Rule.Why.TradeNeed.Blueprint,本国没有这张图纸
+Rule.Why.TradeNeed.Hoard,敛财：便宜就收
 Rule.Why.EquipOwn,穿上自己的「{Item}」（加值 {Value}）
 Rule.Why.Method,选「{Name}」（分 {Score}）
 Rule.Why.Delegation,和平、认识，派完还剩 {Gold} 金币
@@ -459,6 +486,7 @@ Rule.Why.PreachHere,对「{City}」传教
 Rule.Why.PreachScore,，布道 {Preach}
 Rule.Why.PreachWalk,去「{City}」传教
 Rule.Why.Project,{Project}：{Yield} {Have} ≥ 花费 {Cost} × {Times}
+Rule.Why.CopyBlueprint,抄录图纸「{Skill}」（{Cost} 金币；别国还没有这张，抄本能拿去卖）
 Rule.Why.Promote,王最想先升他（{Wish}，候选里最高），在「{City}」吃 {Items} 件安抚物
 Rule.Why.Gift,他对王的忠诚只有 {Loyalty}，送礼拉拢
 Rule.Why.Purge,不过半，杀光保城

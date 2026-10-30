@@ -10,6 +10,8 @@
     m_ledger     [XW.Ledger]：每 50 回合，从开局起按产出与原因的累计 进 / 出
     m_econ       [XW.Econ]：各国的产出、人口、晋升卡点、安抚物在哪（原文一行一条，另抽几个数）
     m_reason     [XW.Reason]：每 50 回合，理性池余额、活人的理性容量（人数、平均、不到 100 的）、各神吸收的、道具凝固的（Q-131）
+    m_trade      [XW.Trade] turn：每 50 回合，供需系数（条数、最低、最高、平均）、图纸抄本、图纸、挂着的拍品与出价、开过几场（L9c T6）
+    m_auction    [XW.Trade] auction … lot：拍卖会每件成交（第几场、拍品、成交价、估价、几个出价）
     m_runs       这一局：回合数、理性守恒误差
 """
 import os, re, sqlite3, sys
@@ -19,7 +21,7 @@ DB = os.path.join(ROOT, 'Saved', 'econ', 'chains.db')
 
 
 def parse(path):
-	cov, net, ledger, econ, reason = [], [], [], [], []
+	cov, net, ledger, econ, reason, trade, auction = [], [], [], [], [], [], []
 	group = None
 	turns = 0
 	conservation = None
@@ -72,6 +74,16 @@ def parse(path):
 			g = m.groups()
 			reason.append((int(g[0]), float(g[1]), float(g[2]), float(g[3]), int(g[4]), float(g[5]), int(g[6]), float(g[7]), g[8], float(g[9])))
 			continue
+		m = re.match(r'\[XW\.Trade\] turn (\d+) factors n=(\d+) min=([\d.]+) max=([\d.]+) avg=([\d.]+) \| copies stored (\d+) held (\d+) \| blueprints (\d+) from copy (\d+) unlocked (\d+) \| lots (\d+) bids (\d+) \| auctions (\d+)', line)
+		if m:
+			g = m.groups()
+			trade.append(tuple(float(x) if '.' in x else int(x) for x in g))
+			continue
+		m = re.match(r'\[XW\.Trade\] auction (\d+) lot (\d+) (.*) sold (\d+) \(value (\d+), (\d+) bids\)', line)
+		if m:
+			g = m.groups()
+			auction.append((int(g[0]), int(g[1]), g[2], float(g[3]), float(g[4]), int(g[5])))
+			continue
 		m = re.match(r'\[XW\.Econ\] turn (\d+) (.*)', line)
 		if m:
 			econ.append((int(m.group(1)), m.group(2)))
@@ -82,7 +94,7 @@ def parse(path):
 		m = re.search(r'conservation holds: error ([\d.]+)', line)
 		if m:
 			conservation = float(m.group(1))
-	return cov, net, ledger, econ, reason, turns, conservation
+	return cov, net, ledger, econ, reason, trade, auction, turns, conservation
 
 
 def main():
@@ -91,7 +103,7 @@ def main():
 		return
 	path = sys.argv[1]
 	tag = sys.argv[sys.argv.index('--tag') + 1] if '--tag' in sys.argv else os.path.splitext(os.path.basename(path))[0].replace('sim_', '')
-	cov, net, ledger, econ, reason, turns, cons = parse(path)
+	cov, net, ledger, econ, reason, trade, auction, turns, cons = parse(path)
 	con = sqlite3.connect(DB)
 	cur = con.cursor()
 	cur.execute('CREATE TABLE IF NOT EXISTS m_runs (run TEXT, log TEXT, turns INTEGER, conservation REAL)')
@@ -100,7 +112,9 @@ def main():
 	cur.execute('CREATE TABLE IF NOT EXISTS m_ledger (run TEXT, turn INTEGER, yield TEXT, reason TEXT, total_in REAL, total_out REAL)')
 	cur.execute('CREATE TABLE IF NOT EXISTS m_econ (run TEXT, turn INTEGER, line TEXT)')
 	cur.execute('CREATE TABLE IF NOT EXISTS m_reason (run TEXT, turn INTEGER, pool REAL, total REAL, people REAL, n INTEGER, avg REAL, under100 INTEGER, gods REAL, god_list TEXT, items REAL)')
-	for t in ['m_runs', 'm_coverage', 'm_net', 'm_ledger', 'm_econ', 'm_reason']:
+	cur.execute('CREATE TABLE IF NOT EXISTS m_trade (run TEXT, turn INTEGER, factors INTEGER, fmin REAL, fmax REAL, favg REAL, copies_stored INTEGER, copies_held INTEGER, blueprints INTEGER, from_copy INTEGER, unlocked INTEGER, lots INTEGER, bids INTEGER, auctions INTEGER)')
+	cur.execute('CREATE TABLE IF NOT EXISTS m_auction (run TEXT, auction INTEGER, lot INTEGER, item TEXT, price REAL, value REAL, bids INTEGER)')
+	for t in ['m_runs', 'm_coverage', 'm_net', 'm_ledger', 'm_econ', 'm_reason', 'm_trade', 'm_auction']:
 		cur.execute('DELETE FROM %s WHERE run = ?' % t, (tag,))
 	cur.execute('INSERT INTO m_runs VALUES (?, ?, ?, ?)', (tag, path, turns or 400, cons))
 	cur.executemany('INSERT INTO m_coverage VALUES (?, ?, ?, ?)', [(tag,) + c for c in cov])
@@ -108,8 +122,10 @@ def main():
 	cur.executemany('INSERT INTO m_ledger VALUES (?, ?, ?, ?, ?, ?)', [(tag,) + l for l in ledger])
 	cur.executemany('INSERT INTO m_econ VALUES (?, ?, ?)', [(tag,) + e for e in econ])
 	cur.executemany('INSERT INTO m_reason VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in reason])
+	cur.executemany('INSERT INTO m_trade VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in trade])
+	cur.executemany('INSERT INTO m_auction VALUES (?, ?, ?, ?, ?, ?, ?)', [(tag,) + r for r in auction])
 	con.commit()
-	print('%s: coverage %d, net %d, ledger %d, econ %d, reason %d, turns %s, conservation %s' % (tag, len(cov), len(net), len(ledger), len(econ), len(reason), turns, cons))
+	print('%s: coverage %d, net %d, ledger %d, econ %d, reason %d, trade %d, auction %d, turns %s, conservation %s' % (tag, len(cov), len(net), len(ledger), len(econ), len(reason), len(trade), len(auction), turns, cons))
 
 
 if __name__ == '__main__':

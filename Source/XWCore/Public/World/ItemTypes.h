@@ -249,6 +249,9 @@ struct FItemInstance
 	 */
 	FPersonHandle Owner;
 
+	/** 指向的内容 Id（第一版落地 L9c T1）：图纸抄本写抄的是哪条术式（`NeutralSkills.csv` 的 Id）；别的道具空着 */
+	FName Subject;
+
 	/** 装备的二级、三级词条（`SkillEffects.json` 的 `Affix.*`；打造时从这件装备的池子里抽，装备重核 6g-2） */
 	TArray<FName> Affixes;
 
@@ -289,6 +292,7 @@ struct FItemInstance
 		Ar << It.bBearerMaddened;
 		for (float& V : It.EquipmentBonus) { Ar << V; }   // 装备的套、越级件数 2026-10-22 删了（装备重核 6g-1）—— 127 → 128
 		Ar << It.Owner;   // 个人持有（补完 C3b-0）—— 132 → 133
+		Ar << It.Subject;   // 图纸抄本抄的术式（L9c T1）—— 168 → 169
 		return Ar;
 	}
 };

@@ -703,6 +703,7 @@ Enum.EProjectKind.Continuous,持续
 Enum.EProjectKind.Timed,有结果
 
 Enum.EProjectResult.BadCraftOrder,打造的单子不对
+Enum.EProjectResult.BadCopyOrder,抄录图纸的单子不对：没说抄哪张，或这张不能抄（没解开、A 级起不能抄）
 Enum.EProjectResult.Default,未知原因
 Enum.EProjectResult.DistrictBusy,这个区域已经挂着别的项目
 Enum.EProjectResult.InvalidCity,城市无效
@@ -1100,6 +1101,7 @@ Enum.EChronicleKind.Chosen,神选
 Enum.EChronicleKind.Offered,献人
 Enum.EChronicleKind.ElderAscended,旧日变古神
 Enum.EChronicleKind.Cherished,众人哀悼
+Enum.EChronicleKind.Auction,拍卖会
 Enum.EWorldEventKind.MoraleBroke,心气崩溃
 Enum.EWorldEventKind.MoraleInspired,振奋
 Enum.EWorldEventKind.Captured,成了囚
@@ -1114,11 +1116,14 @@ Enum.ECommandVerb.CaptureFallen,俘获
 Enum.ECommandVerb.MarketBuy,在集市买
 Enum.ECommandVerb.MarketSell,卖给城
 Enum.ECommandVerb.TradeItem,私下买卖
+Enum.ECommandVerb.AuctionSubmit,交拍品
+Enum.ECommandVerb.AuctionBid,拍卖出价
 Enum.ECommandVerb.Speak,说
 Enum.ECommandVerb.DialogueReply,回答
 Enum.EWorldEventKind.ItemBought,在集市买了东西
 Enum.EWorldEventKind.ItemSold,把东西卖给城
 Enum.EWorldEventKind.ItemTraded,私下买卖
+Enum.EWorldEventKind.ItemAuctioned,拍卖成交
 Enum.ECaptureResult.Ok,可以
 Enum.ECaptureResult.NoPerson,没有这个人
 Enum.ECaptureResult.NotStanding,动手的人要站在地图上、没倒下

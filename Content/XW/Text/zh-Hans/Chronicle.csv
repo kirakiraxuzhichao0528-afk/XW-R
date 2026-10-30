@@ -77,3 +77,6 @@ ChronicleText.Chosen,第 {Turn} 回合，{Other}选中了「{Civ}」的{Subject}
 ChronicleText.Offered,第 {Turn} 回合，「{Civ}」的{Subject}被献给了神。
 ChronicleText.ElderAscended,第 {Turn} 回合，旧日{Subject}成了古神。
 ChronicleText.Cherished,第 {Turn} 回合，「{Civ}」的{Subject}死了，{Count} 个人为之伤心。
+ChronicleText.Auction,第 {Turn} 回合，「{Subject}」拍卖会开拍，成交 {Count} 件；{Other}
+ChronicleText.Auction.0,第 {Turn} 回合，「{Subject}」拍卖会开拍，一件也没有成交。
+Chronicle.AuctionTop,最贵的是「{Item}」，{Buyer}以 {Gold} 金币买下。

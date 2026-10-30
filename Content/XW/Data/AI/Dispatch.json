@@ -17,7 +17,8 @@
    {"Type": "Action", "Leaf": "ReturnAppeasement"},
    {"Type": "Action", "Leaf": "Promote"},
    {"Type": "Action", "Leaf": "SlotSkills"},
-   {"Type": "Action", "Leaf": "Equip"}
+   {"Type": "Action", "Leaf": "Equip"},
+   {"Type": "Action", "Leaf": "Trade"}
   ]
  }
 }

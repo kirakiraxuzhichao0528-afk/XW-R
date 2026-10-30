@@ -34,6 +34,7 @@
 #include "World/DoctrineSites.h"
 #include "World/Offices.h"
 #include "World/SkillResearch.h"
+#include "World/Commerce.h"
 #include "Entity/DistrictTypes.h"
 #include "World/BattleZones.h"
 #include "World/CityBorders.h"
@@ -133,6 +134,8 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::MarketBuy:           return XWText::Ptr(TEXT("Enum.ECommandVerb.MarketBuy"));
 	case ECommandVerb::MarketSell:          return XWText::Ptr(TEXT("Enum.ECommandVerb.MarketSell"));
 	case ECommandVerb::TradeItem:           return XWText::Ptr(TEXT("Enum.ECommandVerb.TradeItem"));
+	case ECommandVerb::AuctionSubmit:       return XWText::Ptr(TEXT("Enum.ECommandVerb.AuctionSubmit"));
+	case ECommandVerb::AuctionBid:          return XWText::Ptr(TEXT("Enum.ECommandVerb.AuctionBid"));
 	case ECommandVerb::Speak:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Speak"));
 	case ECommandVerb::DialogueReply:       return XWText::Ptr(TEXT("Enum.ECommandVerb.DialogueReply"));
 	case ECommandVerb::RescueFallen:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RescueFallen"));
@@ -234,6 +237,8 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::MarketBuy: return TEXT("MarketBuy");
 	case ECommandVerb::MarketSell: return TEXT("MarketSell");
 	case ECommandVerb::TradeItem: return TEXT("TradeItem");
+	case ECommandVerb::AuctionSubmit: return TEXT("AuctionSubmit");
+	case ECommandVerb::AuctionBid: return TEXT("AuctionBid");
 	case ECommandVerb::Speak: return TEXT("Speak");
 	case ECommandVerb::DialogueReply: return TEXT("DialogueReply");
 	case ECommandVerb::RescueFallen: return TEXT("RescueFallen");
@@ -323,7 +328,8 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
-		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell || Verb == ECommandVerb::TradeItem) { return ECommandRole::Person; }   // 买卖（L8c6b）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
+		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell || Verb == ECommandVerb::TradeItem
+		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、改建教义建筑（5j）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
@@ -468,7 +474,7 @@ namespace
 	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented"), TEXT("TileReserved") };
 	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("WrongPathway"), TEXT("NotUnlocked"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
 	const TCHAR* const RepairCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
-	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder") };
+	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder"), TEXT("BadCopyOrder") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
 	const TCHAR* const StoryChoiceCodes[] = { TEXT("Ok"), TEXT("NoStory"), TEXT("NotAwaiting"), TEXT("NotYourStory"), TEXT("BadPath") };
 	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NoOriginalOwner") };
@@ -624,6 +630,10 @@ namespace
 		FDistrictHandle District;
 		const FCommandResult R = FromProject(XWProject::CanStart(World, C.City, C.Id, &District));
 		const FProjectDef* Def = XWProject::Find(C.Id);
+		if (R.bOk && Def && Def->ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸：Ids[0] 写抄哪一张（L9c T1）
+		{
+			return FromProject(XWProject::CheckCopy(World, C.City, C.Ids.IsValidIndex(0) ? C.Ids[0] : NAME_None));
+		}
 		if (!R.bOk || !Def || Def->ResultId != XWCrafting::EquipmentResultId) { return R; }
 		if (C.Ids.Num() == 0) { return FromProject(EProjectResult::BadCraftOrder); }   // 打造要带单子（同 `XWProject::Start`）
 		return FromCraft(XWCrafting::Check(World, C.City, District, MakeCraftOrder(C)));   // 打造：单子也要合规
@@ -874,6 +884,8 @@ namespace
 		case ECommandVerb::MarketBuy:  return XWMarket::CheckBuy(World, A, C.Item);   // 三级交易（L8c6b）
 		case ECommandVerb::MarketSell: return XWMarket::CheckSell(World, A, C.Item);
 		case ECommandVerb::TradeItem:  return XWMarket::CheckTrade(World, A, C.Target, C.Item, C.Amount);
+		case ECommandVerb::AuctionSubmit: return XWCommerce::CheckSubmit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));   // 拍卖会（L9c T5）
+		case ECommandVerb::AuctionBid:    return XWCommerce::CheckBid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
 		case ECommandVerb::Speak:      return XWDialogue::CheckSpeak(World, C);   // 对话（L8b-5）
 		case ECommandVerb::DialogueReply: return XWDialogue::CheckReply(World, C);
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::CanRescueFallen(World, A, C.Target));
@@ -1134,6 +1146,8 @@ namespace
 		case ECommandVerb::MarketBuy:  return XWMarket::Buy(World, A, C.Item);
 		case ECommandVerb::MarketSell: return XWMarket::Sell(World, A, C.Item);
 		case ECommandVerb::TradeItem:  return XWMarket::Trade(World, A, C.Target, C.Item, C.Amount);
+		case ECommandVerb::AuctionSubmit: return XWCommerce::Submit(World, A, (EAuctionPurse)FMath::Clamp(C.Slot, 0, 1), C.Item, C.Id, FMath::RoundToInt(C.Amount));
+		case ECommandVerb::AuctionBid:    return XWCommerce::Bid(World, A, C.Slot, (EAuctionPurse)FMath::Clamp(C.Tile, 0, 1), C.Amount, C.Target);
 		case ECommandVerb::Speak:      return XWDialogue::Speak(World, C);
 		case ECommandVerb::DialogueReply: return XWDialogue::Reply(World, C);
 		case ECommandVerb::RescueFallen:  return FromFallen(XWCombat::RescueFallen(World, A, C.Target));

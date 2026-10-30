@@ -26,6 +26,7 @@
 #include "World/Items.h"
 #include "World/ItemTypes.h"
 #include "World/NeutralSkillPool.h"
+#include "World/SkillResearch.h"
 #include "World/ResourceTypes.h"
 #include "Movement/MovementRules.h"
 #include "Entity/DistrictRegistry.h"
@@ -1299,6 +1300,15 @@ namespace
 		return Civ.SkillBlueprints.ContainsByPredicate([Skill](const FSkillBlueprint& B) { return B.Skill == Skill; });
 	}
 
+	/** 交图纸（L9c T1 起不再白抄一份）：全局唯一那几级交原件；别的交一份本国城库里的抄本（第一份，城登记序） */
+	FItemHandle FindCopyFor(const FXWWorld& World, FCivilizationHandle Giver, FName Skill)
+	{
+		TArray<FItemHandle> Copies;
+		XWSkillResearch::GetStoredCopies(World, Giver, Copies);
+		for (FItemHandle H : Copies) { FName S; if (XWSkillResearch::IsCopy(World, H, &S) && S == Skill) { return H; } }
+		return FItemHandle();
+	}
+
 	/** Giver 给 Receiver 的这一边合不合规；OutItems = 要搬进收方首都库的件数 */
 	EDealResult CheckSide(const FXWWorld& World, FCivilizationHandle Giver, FCivilizationHandle Receiver, const TArray<FDealItem>& Items, int32& OutItems)
 	{
@@ -1335,9 +1345,9 @@ namespace
 				SeenItems.Add(D.Item);
 				++OutItems;
 				break;
-			case EDealItemKind::Blueprint:
-				if (SeenBlueprints.Contains(D.Id) || !HasBlueprint(*G, D.Id)) { return EDealResult::BadItem; }
-				if (HasBlueprint(*R, D.Id)) { return EDealResult::HasBlueprint; }
+			case EDealItemKind::Blueprint:   // L9c T1：全局唯一那几级交原件，别的要有抄本
+				if (HasBlueprint(*R, D.Id)) { return EDealResult::HasBlueprint; }   // 对方已有先报
+				if (SeenBlueprints.Contains(D.Id) || (XWSkillResearch::IsUniqueGrade(World, D.Id) ? !HasBlueprint(*G, D.Id) : !FindCopyFor(World, Giver, D.Id).IsSet())) { return EDealResult::BadItem; }
 				SeenBlueprints.Add(D.Id);
 				break;
 			case EDealItemKind::City:
@@ -1457,11 +1467,10 @@ namespace
 			case EDealItemKind::Item:
 				XWItems::MoveTo(World, D.Item, FItemLocation::InCity(Vault));
 				break;
-			case EDealItemKind::Blueprint:
+			case EDealItemKind::Blueprint:   // L9c T1：原件整张交过去（自己就没了）；别的交一份抄本，进对方首都库、当场用掉
 			{
-				FSkillBlueprint Copy;   // 抄一份：对方要自己研究解开
-				Copy.Skill = D.Id;
-				R->SkillBlueprints.Add(Copy);
+				if (XWSkillResearch::IsUniqueGrade(World, D.Id)) { XWSkillResearch::TransferOriginal(World, Giver, Receiver, D.Id); }
+				else if (const FItemHandle Copy = FindCopyFor(World, Giver, D.Id); Copy.IsSet()) { XWItems::MoveTo(World, Copy, FItemLocation::InCity(Vault)); XWSkillResearch::UseCopy(World, Receiver, Copy); }
 				break;
 			}
 			default:
@@ -1671,12 +1680,17 @@ namespace
 				Out.Add(D);
 			}
 		}
-		for (const FSkillBlueprint& B : G->SkillBlueprints)
+		TArray<FItemHandle> Copies;   // 图纸：有抄本的每种一条（L9c T1；原件 AI 不拿出来交）
+		XWSkillResearch::GetStoredCopies(World, Giver, Copies);
+		TSet<FName> Listed;
+		for (FItemHandle H : Copies)
 		{
-			if (!B.bUnlocked || R->SkillBlueprints.ContainsByPredicate([&B](const FSkillBlueprint& X) { return X.Skill == B.Skill; })) { continue; }
+			FName Skill;
+			if (!XWSkillResearch::IsCopy(World, H, &Skill) || Listed.Contains(Skill) || R->SkillBlueprints.ContainsByPredicate([Skill](const FSkillBlueprint& X) { return X.Skill == Skill; })) { continue; }
+			Listed.Add(Skill);
 			FDealItem D;
 			D.Kind = (uint8)EDealItemKind::Blueprint;
-			D.Id = B.Skill;
+			D.Id = Skill;
 			Out.Add(D);
 		}
 	}
@@ -1725,6 +1739,11 @@ float ValueDealItem(const FXWWorld& World, FCivilizationHandle Evaluator, FCivil
 	{
 		const FItemInstance* It = World.Items.Find(D.Item);
 		if (!It) { return 0.0f; }
+		if (FName Skill; XWSkillResearch::IsCopy(World, D.Item, &Skill))   // 图纸抄本按图纸的价（L9c T1）；收的那国已有这张就不值钱
+		{
+			if (bReceives && E->SkillBlueprints.ContainsByPredicate([Skill](const FSkillBlueprint& B) { return B.Skill == Skill; })) { return 0.0f; }
+			return P.DealBlueprintValues[FMath::Clamp((int32)It->Tier, 0, 4)];
+		}
 		float Value = P.DealItemBaseValue + It->StoredReason * P.DealItemReasonValue;
 		if (const FEquipmentDef* Gear = XWEquipment::Find(It->DefId))   // 装备不凝固理性，按打一件要的料算（补完 C3e）
 		{

@@ -51,11 +51,14 @@ struct FSkillBlueprint
 	/** 中立构筑池的术式 Id（`NeutralSkills.csv`） */
 	FName Skill;
 	bool bUnlocked = false;
+	/** 用抄本得来的（第一版落地 L9c T1）：不能再抄 */
+	bool bFromCopy = false;
 
 	friend FArchive& operator<<(FArchive& Ar, FSkillBlueprint& Blueprint)
 	{
 		Ar << Blueprint.Skill;
 		Ar << Blueprint.bUnlocked;
+		Ar << Blueprint.bFromCopy;   // L9c T1 —— 168 → 169
 		return Ar;
 	}
 };

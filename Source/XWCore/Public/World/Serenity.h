@@ -185,7 +185,7 @@ namespace XWSerenity
 	 * ⭐⭐ 这个文明靠奇珍拿到多少安宁度。
 	 *
 	 * ⚠️ 按**种类**去重 —— ⭐ 同一种资源有八块也只算一次（文明6 同规则）。
-	 * ⚠️ 只看**城市领土内**、**已改良**、看得见的地块（`FCity::OwnedTiles`）。
+	 * 算哪些：**城市领土内**、**已改良**、看得见的地块（`FCity::OwnedTiles`），加上国库里至少一份的（第一版落地 L9c：买来的也算）。
 	 */
 	XWCORE_API float GetCivilizationLuxurySerenity(FCivilizationHandle Civ,
 		const FXWWorld& World);

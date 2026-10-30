@@ -105,6 +105,7 @@
 #include "World/Captives.h"
 #include "World/Assassination.h"
 #include "World/Bonds.h"
+#include "World/SkillResearch.h"
 #include "Serialization/MemoryReader.h"
 #include "Serialization/MemoryWriter.h"
 
@@ -1215,7 +1216,7 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("GiveBlueprint"))
 		{
-			// 给文明一张术式图纸（外交 w4）：{"Do":"GiveBlueprint","Civ":0,"Skill":"Skill.200097","Unlocked":false（不写 = 已解开）}
+			// 给文明一张术式图纸（外交 w4）：{"Do":"GiveBlueprint","Civ":0,"Skill":"Skill.200097","Unlocked":false（不写 = 已解开）,"Copy":true（再在首都库放一份抄本，L9c T1）}
 			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
 			FCivilization* Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
 			if (!Civ) { Run.Fail(Index, TEXT("bad civ in GiveBlueprint")); return true; }
@@ -1224,6 +1225,8 @@ namespace XWScenario
 			B.bUnlocked = true;
 			S.TryGetBoolField(TEXT("Unlocked"), B.bUnlocked);
 			Civ->SkillBlueprints.Add(B);
+			bool bCopy = false;
+			if (S.TryGetBoolField(TEXT("Copy"), bCopy) && bCopy) { XWSkillResearch::MakeCopy(Run.World, Run.World.GetCities().GetCapitalOf(Run.CivList[CivIndex]), B.Skill); }
 		}
 		else if (Do == TEXT("SetStock"))
 		{

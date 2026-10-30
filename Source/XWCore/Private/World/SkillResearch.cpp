@@ -11,14 +11,17 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "World/Items.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
+#include "Core/XWText.h"
 
 namespace XWSkillResearch
 {
 
 const FName ResearchPointId(TEXT("SkillResearch"));
 const FName BlueprintResultId(TEXT("SkillBlueprint"));
+const FName CopyResultId(TEXT("BlueprintCopy"));
 
 namespace
 {
@@ -48,6 +51,38 @@ namespace
 	/** 星解锁的术式研究品级要认得（第一版落地 L2a，原在时代表） */
 	bool SkillGradeExistsForProgress(FName Id) { ESkillGrade Grade = ESkillGrade::D; return XWData::FindEnumByName(Id.ToString(), &GetSkillGradeId, Grade); }
 	FXWUnlockTargetRegistrar GSkillGradeUnlockTarget(EUnlockType::SkillGrade, &SkillGradeExistsForProgress);
+
+	// --- 图纸抄本这一类道具（序号 5，第一版落地 L9c T1）：一种，抄的是哪条记在实例的 Subject ---
+	void AppendCopies(TArray<FItemDef>& Out)
+	{
+		FItemDef& Def = Out.AddDefaulted_GetRef();
+		Def.Id = CopyResultId;
+		Def.DisplayName = XWText::Str(TEXT("Item.BlueprintCopy"));
+		Def.Category = CopyResultId;
+		Def.bStorable = true;
+		Def.bDroppable = true;
+		Def.SlotCost = 1;
+	}
+
+	bool DescribeCopy(const FXWWorld& World, const FItemInstance& Item, const FItemDef& Def, FString& Out)
+	{
+		if (Def.Id != CopyResultId) { return false; }
+		const FNeutralSkillDef* Skill = XWNeutralSkills::Find(Item.Subject);
+		Out = XWText::Fmt(TEXT("Item.BlueprintCopy.Of"), TEXT("Grade"), FText::FromString(Skill ? GetSkillGradeName(Skill->Grade) : TEXT("?")),
+			TEXT("Name"), FText::FromString(Skill ? Skill->Name : Item.Subject.ToString()));
+		return true;
+	}
+
+	FXWItemKindRegistrar GCopyItems(5, &AppendCopies, &DescribeCopy);
+
+	/** 这个人身上带着的抄本 */
+	void GetHeldCopies(const FXWWorld& World, FPersonHandle Who, TArray<FItemHandle>& Out)
+	{
+		TArray<FItemHandle> Held;
+		XWItems::GetHeldBy(World, Who, Held);
+		Held.Sort();
+		for (FItemHandle H : Held) { if (IsCopy(World, H)) { Out.Add(H); } }
+	}
 }
 
 void GetDrawCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FDistrictHandle Campus, TArray<FName>& Out)
@@ -71,10 +106,18 @@ void GetDrawCandidates(const FXWWorld& World, FCivilizationHandle CivHandle, FDi
 	TSet<FName> WonderSkills;   // 建图时分给神迹的只能探神迹拿到，研究抽不到（第一版落地 L5d）
 	for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks) { WonderSkills.Append(Inst.RewardSkills); }
 
+	TSet<FName> CopiesHere;   // 本国库里、身上已经有抄本的（下一次结算就用掉）不再抽（L9c T1）
+	{
+		TArray<FItemHandle> Copies;
+		GetStoredCopies(World, CivHandle, Copies);
+		for (FPersonHandle H : Civ->People) { GetHeldCopies(World, H, Copies); }
+		for (FItemHandle H : Copies) { FName S; if (IsCopy(World, H, &S)) { CopiesHere.Add(S); } }
+	}
+
 	for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())
 	{
 		if (!Def.IsConverted() || !bGrade[(int32)Def.Grade]) { continue; }
-		if (HasBlueprint(*Civ, Def.Id) || WonderSkills.Contains(Def.Id)) { continue; }
+		if (HasBlueprint(*Civ, Def.Id) || WonderSkills.Contains(Def.Id) || CopiesHere.Contains(Def.Id)) { continue; }
 
 		if ((int32)Def.Grade >= (int32)UniqueFrom)
 		{
@@ -179,6 +222,107 @@ bool Knows(const FCivilization& Civ, FName Skill)
 {
 	return Civ.SkillBlueprints.ContainsByPredicate(
 		[Skill](const FSkillBlueprint& B) { return B.Skill == Skill && B.bUnlocked; });
+}
+
+int32 GetGradeIndex(FName Skill)
+{
+	const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
+	return Def ? (int32)Def->Grade : INDEX_NONE;
+}
+
+bool IsUniqueGrade(const FXWWorld& World, FName Skill)
+{
+	const int32 Grade = GetGradeIndex(Skill);
+	return Grade != INDEX_NONE && Grade >= (int32)GlobalUniqueFrom(World.SkillResearchParams);
+}
+
+float GetCopyCost(const FXWWorld& World, FName Skill)
+{
+	return World.SkillResearchParams.CopyGoldPerGrade * (FMath::Max(0, GetGradeIndex(Skill)) + 1);
+}
+
+bool CanCopy(const FXWWorld& World, FCivilizationHandle CivHandle, FName Skill)
+{
+	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	return Civ && GetGradeIndex(Skill) != INDEX_NONE && !IsUniqueGrade(World, Skill) && Knows(*Civ, Skill)
+		&& !Civ->SkillBlueprints.ContainsByPredicate([Skill](const FSkillBlueprint& B) { return B.Skill == Skill && B.bFromCopy; });   // 抄本得来的不能再抄
+}
+
+void GetCopyable(const FXWWorld& World, FCivilizationHandle CivHandle, TArray<FName>& Out)
+{
+	Out.Reset();
+	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	if (!Civ) { return; }
+	for (const FSkillBlueprint& B : Civ->SkillBlueprints) { if (CanCopy(World, CivHandle, B.Skill)) { Out.Add(B.Skill); } }
+}
+
+FItemHandle MakeCopy(FXWWorld& World, FCityHandle City, FName Skill)
+{
+	const int32 Grade = GetGradeIndex(Skill);
+	if (Grade == INDEX_NONE || !World.GetCities().Find(City)) { return FItemHandle(); }
+	FItemInstance It;
+	It.DefId = CopyResultId;
+	It.Subject = Skill;
+	It.Tier = (uint8)Grade;
+	return XWItems::PlaceInstance(World, MoveTemp(It), FItemLocation::InCity(City));
+}
+
+bool IsCopy(const FXWWorld& World, FItemHandle Item, FName* OutSkill)
+{
+	const FItemInstance* It = World.Items.Find(Item);
+	if (!It || It->DefId != CopyResultId) { return false; }
+	if (OutSkill) { *OutSkill = It->Subject; }
+	return true;
+}
+
+void GetStoredCopies(const FXWWorld& World, FCivilizationHandle Civ, TArray<FItemHandle>& Out)
+{
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	for (FCityHandle City : Cities)
+	{
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, City, Stock);
+		Stock.Sort();
+		for (FItemHandle H : Stock) { if (IsCopy(World, H)) { Out.Add(H); } }
+	}
+}
+
+void TickCopies(FXWWorld& World)
+{
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().GetAllCivilizations(Civs);
+	for (FCivilizationHandle CivHandle : Civs)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { continue; }
+		TArray<FItemHandle> Copies;
+		GetStoredCopies(World, CivHandle, Copies);
+		for (FPersonHandle H : Civ->People) { GetHeldCopies(World, H, Copies); }
+		for (FItemHandle Item : Copies) { UseCopy(World, CivHandle, Item); }
+	}
+}
+
+bool UseCopy(FXWWorld& World, FCivilizationHandle CivHandle, FItemHandle Item)
+{
+	FName Skill;
+	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+	if (!Civ || !IsCopy(World, Item, &Skill) || HasBlueprint(*Civ, Skill)) { return false; }   // 本国已有：留着卖
+	AddBlueprint(*Civ, Skill);
+	Civ->SkillBlueprints.Last().bFromCopy = true;
+	XWItems::Destroy(World, Item);   // 抄本不凝固理性，销毁不动池子
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s used a blueprint copy of %s"), *Civ->Name, *Skill.ToString());
+	return true;
+}
+
+bool TransferOriginal(FXWWorld& World, FCivilizationHandle From, FCivilizationHandle To, FName Skill)
+{
+	FCivilization* G = World.GetEntities().FindCivilization(From);
+	FCivilization* R = World.GetEntities().FindCivilization(To);
+	if (!G || !R || G == R || !HasBlueprint(*G, Skill) || HasBlueprint(*R, Skill)) { return false; }
+	G->SkillBlueprints.RemoveAll([Skill](const FSkillBlueprint& B) { return B.Skill == Skill; });
+	AddBlueprint(*R, Skill);
+	return true;
 }
 
 } // namespace XWSkillResearch

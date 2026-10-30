@@ -7,6 +7,8 @@
 #include "World/Disasters.h"
 #include "World/Assassination.h"
 #include "World/Market.h"
+#include "World/Commerce.h"
+#include "World/Interests.h"
 #include "Core/XWDiag.h"
 #include "World/Governor.h"
 #include "World/Era.h"
@@ -572,19 +574,89 @@ namespace
 		return Count;
 	}
 
-	/** 项目（打造除外）：要花的那种货币 ≥ 花费 × 留钱倍数才挂；「秘藏神启」手里的图够了就不挂 */
+	/** 本国首都库里的安抚物 + 各城正在做的「凝固理性」（L9c 信徒过半：城主挂这个项目的限量） */
+	int32 AppeasementStockCount(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		int32 Count = 0;
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(Civ), Stock);
+		for (FItemHandle H : Stock)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+			if (Def && Def->Category == XWItems::GetAppeasementCategory()) { ++Count; }
+		}
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		for (FCityHandle H : Cities)
+		{
+			if (const FCity* C = World.GetCities().Find(H))
+			{
+				for (const FActiveProject& P : C->Projects) { if (P.ProjectId == TEXT("CondenseReason")) { ++Count; } }
+			}
+		}
+		return Count;
+	}
+
+	/** 项目（打造除外）：要花的那种货币 ≥ 花费 × 留钱倍数才挂；「秘藏神启」手里的图够了就不挂；「凝固理性」首都库够了、又没人差就不挂 */
 	bool WantsAppeasement(const FXWWorld& World, FCivilizationHandle CivHandle);
+
+	/**
+	 * 抄录图纸（第一版落地 L9c T1）：本国库里的抄本少于「抄本存几张」、城库的金币 ≥ 花费 × 留钱倍数，挑一张抄——
+	 * 分 = 没有这张图纸的别国数 ×（品级序号 + 1），库里已有这张抄本的不抄、没有别国缺的不抄；同分照候选顺序（图纸表序）
+	 */
+	const FXWCommand* PickCopy(const FXWWorld& World, const FCityObservation& Obs, float Times, float& OutCost)
+	{
+		const FCivilizationHandle CivHandle = Obs_Civ(World, Obs);
+		TArray<FItemHandle> Copies;
+		XWSkillResearch::GetStoredCopies(World, CivHandle, Copies);
+		if (Copies.Num() >= (int32)XWAIRules::GetThreshold(TEXT("BlueprintCopyStock"))) { return nullptr; }
+		TSet<FName> InStock;
+		for (FItemHandle H : Copies) { FName S; if (XWSkillResearch::IsCopy(World, H, &S)) { InStock.Add(S); } }
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		const float Gold = XWHoldings::Get(World, FHolder::OfCity(Obs.City), EYieldType::Gold);
+		const FXWCommand* Best = nullptr;
+		int32 BestScore = 0;
+		for (const FXWCommand& C : Obs.Actions)
+		{
+			if (C.Verb != ECommandVerb::StartProject || C.Id != TEXT("CopyBlueprint") || !C.Ids.IsValidIndex(0) || InStock.Contains(C.Ids[0])) { continue; }
+			const FName Skill = C.Ids[0];
+			const float Cost = XWSkillResearch::GetCopyCost(World, Skill);
+			if (Gold < Cost * Times) { continue; }
+			int32 Missing = 0;
+			for (FCivilizationHandle H : Civs)
+			{
+				const FCivilization* Other = World.GetEntities().FindCivilization(H);
+				if (H != CivHandle && Other && !XWSkillResearch::HasBlueprint(*Other, Skill)) { ++Missing; }
+			}
+			const int32 Score = Missing * (XWSkillResearch::GetGradeIndex(Skill) + 1);
+			if (Score > BestScore) { Best = &C; BestScore = Score; OutCost = Cost; }
+		}
+		return Best;
+	}
 
 	void DecideProjects(const FXWWorld& World, const FCityObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
 	{
 		const float Times = XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple"));
+		float CopyCost = 0.0f;
+		const FXWCommand* Copy = PickCopy(World, Obs, Times, CopyCost);
+		if (Copy)   // 学院只能挂一个：抄了这回合就不挂术式研究
+		{
+			const FNeutralSkillDef* Skill = XWNeutralSkills::Find(Copy->Ids[0]);
+			Order(Out, *Copy, XWText::Fmt(TEXT("Rule.Why.CopyBlueprint"), TEXT("Skill"), FText::FromString(Skill ? Skill->Name : Copy->Ids[0].ToString()), TEXT("Cost"), XWText::Num(CopyCost)));
+		}
 		for (const FXWCommand& C : Obs.Actions)
 		{
 			if (C.Verb != ECommandVerb::StartProject) { continue; }
+			if (C.Id == TEXT("CopyBlueprint") || (Copy && C.Id == TEXT("SkillResearch"))) { continue; }
 			const FProjectDef* Def = XWProject::Find(C.Id);
 			if (!Def) { continue; }
 			if (C.Id == TEXT("HiddenOracle") && HeldMapCount(World, Obs_Civ(World, Obs)) >= (int32)XWAIRules::GetThreshold(TEXT("TreasureMapStockCap"))   // 图够了先探（d5）
 				&& (HeldMapCount(World, Obs_Civ(World, Obs)) >= (int32)(XWAIRules::GetThreshold(TEXT("TreasureMapStockCap")) + XWAIRules::GetThreshold(TEXT("PromoteNeedExtraMaps"))) || !WantsAppeasement(World, Obs_Civ(World, Obs)))) { continue; }   // 有人晋升差安抚物：多挂几张（L8c6-5）
+			if (C.Id == TEXT("CondenseReason") && AppeasementStockCount(World, Obs_Civ(World, Obs)) >= (int32)XWAIRules::GetThreshold(TEXT("AppeasementStockCap"))
+				&& !WantsAppeasement(World, Obs_Civ(World, Obs))) { continue; }   // 首都库够了、没人只差安抚物：不凝（L9c 信徒过半）
+			if (C.Id == TEXT("CondenseReason") && Out.ContainsByPredicate([&C](const FXWCommand& O) { return O.Verb == ECommandVerb::StartProject && O.City == C.City && O.Id == TEXT("HiddenOracle"); })) { continue; }   // 圣地一次只挂一个：这回合挂了秘藏神启就不凝
 			const float Cost = Def->CostYield == EYieldType::Num ? 0.0f : XWProject::GetCostAmount(World, Obs_Civ(World, Obs), *Def);
 			const float Have = Def->CostYield == EYieldType::Num ? 0.0f : XWHoldings::Get(World, FHolder::OfCity(Obs.City), Def->CostYield);   // 本城的库（L4-1）
 			if (Def->CostYield != EYieldType::Num && Have < Cost * Times) { continue; }
@@ -4258,6 +4330,333 @@ namespace
 		FRuleStats& Stats;
 	};
 
+	// ---- 交易与拍卖（第一版落地 L9c T3 ~ T5，2026-10-30 用户定；需求表的数在 AIRules.csv 的 Trade* 行）----
+
+	/** 加上这件安抚物，他这一次晋升就凑得齐（安抚物之前的几关都过了；没加之前凑不齐）。东西不在他手上也能问 */
+	bool PromotesIfAdded(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Person);
+		const FCityHandle City = World.GetCities().GetCityOf(Person);
+		if (!P || P->IsMonster() || !City.IsSet() || World.GetPathwayOf(Person).IsNone()) { return false; }
+		if (XWSequence::CanPromote(World, Person, City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { return false; }
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
+		Stock.Sort();
+		if (PickPromotionItems(World, Person, *P, Stock).Num() > 0) { return false; }   // 已经凑得齐
+		Stock.Add(Item);
+		return PickPromotionItems(World, Person, *P, Stock).Contains(Item);
+	}
+
+	/** 这个文明有没有这种奇珍（领土里改良了的，或国库里至少一份；同安宁的读法） */
+	bool HasLuxuryKind(const FXWWorld& World, FCivilizationHandle Civ, FName Lux)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (C && C->GetStockpile(Lux) >= 1.0f) { return true; }
+		TSet<FName> Kinds;
+		XWSerenity::GetCivilizationLuxuries(Civ, World, Kinds);
+		return Kinds.Contains(Lux);
+	}
+
+	/** 打一件装备最多要几份奇珍（装备表 LuxuryUnits 的最大值） */
+	int32 CraftLuxuryUnits()
+	{
+		int32 Most = 0;
+		for (const FEquipmentDef& D : XWEquipment::GetAll()) { Most = FMath::Max(Most, D.LuxuryUnits); }
+		return Most;
+	}
+
+	/** 需求表的一条：出价上限 = 估价 × Mult；拿什么付；买来送谁 */
+	struct FTradeNeed
+	{
+		float Mult = 0.0f;
+		EAuctionPurse Purse = EAuctionPurse::Own;
+		FPersonHandle Recipient;
+		FName Why;
+	};
+
+	void TakeNeed(FTradeNeed& Best, float Mult, EAuctionPurse Purse, FName Why, FPersonHandle Recipient = FPersonHandle())
+	{
+		if (Mult > Best.Mult) { Best.Mult = Mult; Best.Purse = Purse; Best.Why = Why; Best.Recipient = Recipient; }
+	}
+
+	/**
+	 * 需求表（L9c T3，用户定）：这个王或城主对这件拍品要到什么程度，取最高的一条——
+	 * 自己晋升 2.0 · 在乎的人晋升 1 + 在乎度 ÷ 100（自己的钱，买了送他）· 王：本国有人能升 1.5（城的钱）· 自己换装 1 + 好多少（封顶）·
+	 * 打造缺料 1.3（奇珍有一些、不够打一件）· 王：国里没有的奇珍种类 1 + 安宁 × 0.2 · 城主：城里有人喜欢、国里没有的奇珍 1 + 喜欢的人数 × 0.05 ·
+	 * 国：没有的图纸 D 1.0 ~ A 2.0（城的钱）· 敛财：低于估价 × 0.8 的都要（自己的钱）
+	 */
+	FTradeNeed GetLotNeed(const FXWWorld& World, FPersonHandle H, const FAuctionLot& Lot, const TArray<FPersonHandle>& Cared)
+	{
+		FTradeNeed Best;
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P) { return Best; }
+		const FCivilizationHandle Civ = P->Civilization;
+		const bool bKing = World.GetRulerOf(Civ) == H;
+		const FCityHandle Mine = XWCommerce::GetGovernedCity(World, H);
+		if (Lot.Kind == EAuctionLotKind::Item)
+		{
+			const FItemInstance* It = World.Items.Find(Lot.Item);
+			const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+			if (!Def) { return Best; }
+			if (Def->Category == XWItems::GetAppeasementCategory())
+			{
+				if (PromotesIfAdded(World, H, Lot.Item)) { TakeNeed(Best, XWAIRules::GetThreshold(TEXT("TradeNeedSelfPromote")), EAuctionPurse::Own, TEXT("SelfPromote")); }
+				for (FPersonHandle C : Cared)
+				{
+					if (PromotesIfAdded(World, C, Lot.Item)) { TakeNeed(Best, 1.0f + XWBonds::GetCare(World, H, C) * XWAIRules::GetThreshold(TEXT("TradeNeedCarePerPoint")), EAuctionPurse::Own, TEXT("CarePromote"), C); }
+				}
+				if (bKing && Best.Mult < XWAIRules::GetThreshold(TEXT("TradeNeedCivPromote")))
+				{
+					const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+					for (FPersonHandle X : C ? C->People : TArray<FPersonHandle>())
+					{
+						if (PromotesIfAdded(World, X, Lot.Item)) { TakeNeed(Best, XWAIRules::GetThreshold(TEXT("TradeNeedCivPromote")), EAuctionPurse::City, TEXT("CivPromote")); break; }
+					}
+				}
+			}
+			else if (const FEquipmentDef* Gear = XWEquipment::Find(It->DefId))
+			{
+				const FItemHandle Worn = P->EquipSlots[(int32)Gear->Slot];
+				const float Old = Worn.IsSet() ? EquipValue(World, Worn) : 0.0f, New = EquipValue(World, Lot.Item);
+				if (New > Old) { TakeNeed(Best, FMath::Min(XWAIRules::GetThreshold(TEXT("TradeNeedGearMax")), 1.0f + (New - Old) / FMath::Max(1.0f, Old)), EAuctionPurse::Own, TEXT("Gear")); }
+			}
+			else if (FName Skill; XWSkillResearch::IsCopy(World, Lot.Item, &Skill))
+			{
+				const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+				TArray<FItemHandle> Have;
+				XWSkillResearch::GetStoredCopies(World, Civ, Have);
+				const bool bHaveCopy = Have.ContainsByPredicate([&World, Skill](FItemHandle X) { FName S; return XWSkillResearch::IsCopy(World, X, &S) && S == Skill; });
+				if (C && !XWSkillResearch::HasBlueprint(*C, Skill) && !bHaveCopy)
+				{
+					TakeNeed(Best, 1.0f + XWSkillResearch::GetGradeIndex(Skill) * XWAIRules::GetThreshold(TEXT("TradeNeedBlueprintPerGrade")), EAuctionPurse::City, TEXT("Blueprint"));
+				}
+			}
+			if (Best.Mult <= 0.0f && XWAIDecisions::GetGoal(World, H) == TEXT("AimWealth") && XWItems::CanMoveTo(World, Lot.Item, FItemLocation::HeldBy(H)))   // 敛财：便宜就收
+			{
+				TakeNeed(Best, XWAIRules::GetThreshold(TEXT("TradeNeedHoard")), EAuctionPurse::Own, TEXT("Hoard"));
+			}
+		}
+		else if (Lot.Kind == EAuctionLotKind::Luxury)
+		{
+			if (!HasLuxuryKind(World, Civ, Lot.Thing))
+			{
+				if (bKing)
+				{
+					const FResourceDefinition* Res = XWResources::Find(Lot.Thing);
+					TakeNeed(Best, 1.0f + (Res ? Res->Serenity : 0.0f) * XWAIRules::GetThreshold(TEXT("TradeNeedLuxuryPerSerenity")), EAuctionPurse::City, TEXT("LuxuryKind"));
+				}
+				const FCity* City = World.GetCities().Find(Mine);
+				int32 Likers = 0;
+				for (FPersonHandle X : City ? City->Citizens : TArray<FPersonHandle>()) { if (XWInterests::GetTaste(World, X, XWInterests::Find(Lot.Thing)) > 0.0f) { ++Likers; } }
+				if (Likers > 0) { TakeNeed(Best, 1.0f + Likers * XWAIRules::GetThreshold(TEXT("TradeNeedLikerShare")), EAuctionPurse::City, TEXT("LuxuryLiked")); }
+			}
+			else
+			{
+				const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+				if (bKing && C && C->GetStockpile(Lot.Thing) < CraftLuxuryUnits()) { TakeNeed(Best, XWAIRules::GetThreshold(TEXT("TradeNeedCraftLack")), EAuctionPurse::City, TEXT("CraftLack")); }
+			}
+		}
+		else if (Lot.Kind == EAuctionLotKind::Original && bKing)
+		{
+			const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+			if (C && !XWSkillResearch::HasBlueprint(*C, Lot.Thing))
+			{
+				TakeNeed(Best, 1.0f + XWSkillResearch::GetGradeIndex(Lot.Thing) * XWAIRules::GetThreshold(TEXT("TradeNeedBlueprintPerGrade")), EAuctionPurse::City, TEXT("Blueprint"));
+			}
+		}
+		return Best;
+	}
+
+	/** 这个文明能参加拍卖会的人：王，再是各城城主（城登记序；主角不算，他自己下令） */
+	void GetAuctionJoiners(const FXWWorld& World, FCivilizationHandle CivHandle, TArray<FPersonHandle>& Out)
+	{
+		const FPersonHandle King = World.GetRulerOf(CivHandle);
+		if (King.IsSet()) { Out.Add(King); }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle City : Cities)
+		{
+			const FPersonHandle G = XWGovernor::GetGovernor(World, City);
+			if (G.IsSet()) { Out.AddUnique(G); }
+		}
+		Out.RemoveAll([&World](FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return !P || P->bProtagonist || !XWCommerce::CanJoin(World, H, EAuctionPurse::Own); });
+	}
+
+	/**
+	 * 交拍品（L9c T5，供给）：年头那一回合，每人照「用不上的」交，交满一场的件数为止——
+	 * 城库里的图纸抄本（在本国库里的都是本国已有的）；王：国库里奇珍超过「留几份」的那几份（一种一件）；
+	 * 城库里的安抚物、装备：不留给晋升（`ReservedForPromotion`）、本国没人用得上（`IsNeededInCiv`）；身上带着、比穿着的差的装备（自己的）
+	 */
+	void SubmitLots(FXWWorld& World, FCivilizationHandle CivHandle, const TArray<FPersonHandle>& Joiners, FRuleStats& Stats)
+	{
+		const int32 Cap = XWCommerce::GetParams().AuctionLotsPerSeller;
+		const int32 Keep = FMath::Max(1, (int32)XWAIRules::GetThreshold(TEXT("TradeLuxuryKeep")));
+		for (FPersonHandle H : Joiners)
+		{
+			auto Count = [&World, H]() { return World.Commerce.Lots.FilterByPredicate([H](const FAuctionLot& L) { return L.Seller == H; }).Num(); };
+			auto Try = [&World, &Stats, H](EAuctionPurse Purse, FItemHandle Item, FName Thing, int32 Units)
+			{
+				if (!XWCommerce::CheckSubmit(World, H, Purse, Item, Thing, Units).bOk) { return; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::AuctionSubmit;
+				C.Issuer = H;
+				C.Slot = (int32)Purse;
+				C.Item = Item;
+				C.Id = Thing;
+				C.Amount = (float)Units;
+				FAuctionLot Probe;
+				Probe.Kind = Item.IsSet() ? EAuctionLotKind::Item : EAuctionLotKind::Luxury;
+				Probe.Item = Item;
+				Probe.Thing = Thing;
+				Probe.Units = Units;
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.AuctionSubmit"), TEXT("Item"), FText::FromString(XWCommerce::DescribeLot(World, Probe)));
+				IssueOne(World, Stats, C);
+			};
+			const FCityHandle City = XWCommerce::GetGovernedCity(World, H);
+			const FCity* CityData = World.GetCities().Find(City);
+			if (!CityData) { continue; }
+			TArray<FItemHandle> Stock;
+			XWItems::GetStoredIn(World, City, Stock);
+			Stock.Sort();
+			for (FItemHandle Item : Stock) { if (Count() < Cap && XWSkillResearch::IsCopy(World, Item)) { Try(EAuctionPurse::City, Item, NAME_None, 0); } }
+			if (CityData->bIsCapital)
+			{
+				const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+				TArray<TPair<FName, float>> Lux;
+				for (const TPair<FName, float>& S : Civ ? Civ->ResourceStockpile : TMap<FName, float>())
+				{
+					const FResourceDefinition* Res = XWResources::Find(S.Key);
+					if (Res && Res->Class == EResourceClass::Luxury && S.Value >= Keep + 1) { Lux.Add(S); }
+				}
+				Lux.Sort([](const TPair<FName, float>& A, const TPair<FName, float>& B) { return A.Value != B.Value ? A.Value > B.Value : A.Key.LexicalLess(B.Key); });
+				for (const TPair<FName, float>& S : Lux)
+				{
+					const bool bListed = World.Commerce.Lots.ContainsByPredicate([&S, CivHandle](const FAuctionLot& L) { return L.Kind == EAuctionLotKind::Luxury && L.Civ == CivHandle && L.Thing == S.Key; });
+					if (Count() < Cap && !bListed) { Try(EAuctionPurse::City, FItemHandle(), S.Key, FMath::FloorToInt(S.Value) - Keep); }
+				}
+			}
+			const TSet<FItemHandle> Reserved = ReservedForPromotion(World, CivHandle, Stock);
+			for (FItemHandle Item : Stock)
+			{
+				const FItemInstance* It = World.Items.Find(Item);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (Count() >= Cap || !Def || Reserved.Contains(Item) || XWCommerce::IsOnAuction(World, Item)) { continue; }
+				if (Def->Category != XWItems::GetAppeasementCategory() && Def->Category != XWItems::GetEquipmentCategory()) { continue; }
+				if (XWTastes::IsNeededInCiv(World, CivHandle, Item)) { continue; }
+				Try(EAuctionPurse::City, Item, NAME_None, 0);
+			}
+			TArray<FItemHandle> Held;
+			XWItems::GetHeldBy(World, H, Held);
+			Held.Sort();
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			for (FItemHandle Item : Held)
+			{
+				const FItemInstance* It = World.Items.Find(Item);
+				const FEquipmentDef* Gear = It ? XWEquipment::Find(It->DefId) : nullptr;
+				if (Count() >= Cap || !Gear || !P) { continue; }
+				const FItemHandle Worn = P->EquipSlots[(int32)Gear->Slot];
+				if (Worn.IsSet() && EquipValue(World, Item) <= EquipValue(World, Worn)) { Try(EAuctionPurse::Own, Item, NAME_None, 0); }
+			}
+		}
+	}
+
+	/**
+	 * 出价（L9c T5）：开拍那一回合，每件别国的拍品，本国能参加的人里需要最高的那一个出价（一国只出一个价，自家人不抬价）：
+	 * 出价 = min(估价 × 需要倍数, 那种钱 × 「出价最多用几成」)，够起拍价才出
+	 */
+	void PlaceBids(FXWWorld& World, FCivilizationHandle CivHandle, const TArray<FPersonHandle>& Joiners, FRuleStats& Stats)
+	{
+		const float Share = XWAIRules::GetThreshold(TEXT("TradeBidGoldShare"));
+		const float CareLine = XWAIRules::GetThreshold(TEXT("TradeCareLine"));
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		TMap<FPersonHandle, TArray<FPersonHandle>> CaredBy;   // 每人在乎的本国人（在乎度够线）
+		for (FPersonHandle H : Joiners)
+		{
+			TArray<FPersonHandle>& List = CaredBy.Add(H);
+			for (FPersonHandle X : Civ->People) { if (X != H && XWBonds::GetCare(World, H, X) >= CareLine) { List.Add(X); } }
+		}
+		const TArray<FAuctionLot> Lots = World.Commerce.Lots;
+		for (const FAuctionLot& Lot : Lots)
+		{
+			if (Lot.Civ == CivHandle) { continue; }
+			const float Value = XWCommerce::GetLotValue(World, Lot);
+			FPersonHandle BestWho;
+			FTradeNeed Best;
+			for (FPersonHandle H : Joiners)
+			{
+				const FTradeNeed N = GetLotNeed(World, H, Lot, CaredBy.FindRef(H));
+				if (N.Mult > Best.Mult) { Best = N; BestWho = H; }
+			}
+			if (!BestWho.IsSet()) { continue; }
+			const FCityHandle City = XWCommerce::GetGovernedCity(World, BestWho);
+			const float Gold = XWHoldings::Get(World, Best.Purse == EAuctionPurse::Own ? FHolder::OfPerson(BestWho) : FHolder::OfCity(City), EYieldType::Gold);
+			const float Amount = FMath::FloorToFloat(FMath::Min(Value * Best.Mult, Gold * Share));
+			if (Amount < XWCommerce::GetReserve(World, Lot)) { continue; }
+			FXWCommand C;
+			C.Verb = ECommandVerb::AuctionBid;
+			C.Issuer = BestWho;
+			C.Slot = Lot.Id;
+			C.Tile = (int32)Best.Purse;
+			C.Amount = Amount;
+			C.Target = Best.Recipient;
+			C.Reason = XWText::Fmt(TEXT("Rule.Why.AuctionBid"), TEXT("Item"), FText::FromString(XWCommerce::DescribeLot(World, Lot)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Amount)),
+				TEXT("Why"), FText::FromString(XWText::Str(*(TEXT("Rule.Why.TradeNeed.") + Best.Why.ToString()))), TEXT("Times"), XWText::Num(Best.Mult, 2));
+			IssueOne(World, Stats, C);
+		}
+	}
+
+	/**
+	 * 集市接需求（L9c T4）：自己晋升用得上的安抚物（加上就凑得齐），集市上的价 ≤ 估价 × 「自己晋升」倍数、自己的钱够就买；
+	 * 换装那一条照旧在「穿装备」那片叶子里
+	 */
+	void BuyForPromotion(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return; }
+		const float Times = XWAIRules::GetThreshold(TEXT("TradeNeedSelfPromote"));
+		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			const FCityHandle Market = P && !P->IsMonster() && !P->bProtagonist ? XWMarket::GetMarketOf(World, H) : FCityHandle();
+			const FCityHandle Here = World.GetCities().GetCityOf(H);
+			if (!Market.IsSet() || !Here.IsSet() || XWSequence::CanPromote(World, H, Here, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { continue; }
+			TArray<FItemHandle> Listed;
+			XWMarket::GetListed(World, Market, Listed);
+			const FCity* M = World.GetCities().Find(Market);
+			for (FItemHandle Item : Listed)
+			{
+				const FItemInstance* It = World.Items.Find(Item);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				if (!Def || !M || Def->Category != XWItems::GetAppeasementCategory() || XWItems::IsAvailableTo(World, Item, H)) { continue; }   // 本国首都库里的不用买
+				const float Price = XWMarket::GetPrice(World, Market, Item, H);
+				FDealItem D;
+				D.Kind = (uint8)EDealItemKind::Item;
+				D.Item = Item;
+				const float Value = XWDiplomacy::ValueDealItem(World, M->Civilization, P->Civilization, D, false);
+				if (Price < 0.0f || Price > Value * Times || !XWMarket::CheckBuy(World, H, Item).bOk || !PromotesIfAdded(World, H, Item)) { continue; }
+				FXWCommand C;
+				C.Verb = ECommandVerb::MarketBuy;
+				C.Issuer = H;
+				C.Item = Item;
+				C.Reason = XWText::Fmt(TEXT("Rule.Why.MarketBuyPromote"), TEXT("Item"), FText::FromString(XWItems::Describe(World, Item)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Price)));
+				IssueOne(World, Stats, C);
+				break;
+			}
+		}
+	}
+
+	/** 派人树的叶子「交易」（L9c T4、T5）：集市买晋升用的；年头交拍品；开拍那回合出价 */
+	void TradeTurn(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		BuyForPromotion(World, CivHandle, Stats);
+		TArray<FPersonHandle> Joiners;
+		GetAuctionJoiners(World, CivHandle, Joiners);
+		if (Joiners.Num() == 0) { return; }
+		if (XWAging::IsNewYear(World)) { SubmitLots(World, CivHandle, Joiners, Stats); }
+		if (World.GetCurrentTurn() == XWCommerce::GetAuctionTurn(World)) { PlaceBids(World, CivHandle, Joiners, Stats); }
+	}
+
 	/** 派人树的叶子：原来的函数原样调用；「做成」= 这一步下了至少一条令（g6b 的「精英照大模型的答案派」2026-10-29 删了） */
 	struct FDispatchLeaves
 	{
@@ -4286,6 +4685,7 @@ namespace
 			Add(TEXT("Promote"), &PromoteOne, TEXT("AITree.Dispatch.Promote"));
 			Add(TEXT("SlotSkills"), &SlotMortalSkills, TEXT("AITree.Dispatch.SlotSkills"));
 			Add(TEXT("Equip"), &EquipFromVault, TEXT("AITree.Dispatch.Equip"));
+			Add(TEXT("Trade"), &TradeTurn, TEXT("AITree.Dispatch.Trade"));   // 交易与拍卖（L9c）
 		}
 	};
 	FDispatchLeaves GDispatchLeaves;

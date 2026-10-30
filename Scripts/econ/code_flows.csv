@@ -56,6 +56,8 @@ XWCore/Private/World/Church.cpp,XWNetwork::SetLabel,SectHead,SectHead
 XWCore/Private/World/CityBorders.cpp,XWHoldings::Spend,BuyTile,BuyTile
 XWCore/Private/World/Combat.cpp,XWHoldings::Spend,FieldRecruit,FieldRecruit
 XWCore/Private/World/Commands.cpp,XWHoldings::Spend,Purchase,Purchase
+XWCore/Private/World/Commerce.cpp,XWHoldings::Spend,AuctionFee,AuctionFee
+XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,Auction,Auction
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Dialogue,Dialogue
 XWCore/Private/World/Dialogue.cpp,XWNetwork::AddCount,FavorOwed,FavorOwed
 XWCore/Private/World/Diplomacy.cpp,XWHoldings::Transfer,Deal,Deal

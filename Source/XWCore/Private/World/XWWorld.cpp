@@ -2501,6 +2501,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// ⭐ 区域项目与皈依（2026-09-26，ER-6-6）：祭祀换神性、有结果型项目走一回合；
 	//    祭坛上没有信仰的专家每回合对本文明的神信仰度 +，到 50 改信（重做落地 1h 挪进传教）
 	XW_TICK(XWProject::TickProjects(*this));
+	XW_TICK(XWSkillResearch::TickCopies(*this));   // 图纸抄本：进了没有这张图纸的国就用掉（第一版落地 L9c T1；项目之后：这回合抄出来的、上一回合买进来的都算）
+	XW_TICK(XWCommerce::TickTurn(*this));   // 供需系数年头回落；到了回合开拍卖会（L9c T2、T5；规则兜底这回合开头出的价算数）
 	XW_TICK(XWMissionary::TickConversion(*this));
 
 	// 术式槽（ER-6-11a d）：升了初阶、换了文明、表里删了的术式统一卸下

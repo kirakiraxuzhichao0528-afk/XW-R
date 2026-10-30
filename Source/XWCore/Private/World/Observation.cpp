@@ -842,6 +842,12 @@ namespace
 				FXWCommand C = MakeCity(ECommandVerb::StartProject);
 				C.Id = Def.Id;
 				if (Def.ResultId == XWCrafting::EquipmentResultId) { ListCraft(C, T); }
+				else if (Def.ResultId == XWSkillResearch::CopyResultId)   // 抄录图纸：能抄的每张一条（L9c T1）
+				{
+					TArray<FName> Skills;
+					XWSkillResearch::GetCopyable(World, City.Civilization, Skills);
+					for (FName Skill : Skills) { FXWCommand Copy = C; Copy.Ids = { Skill }; Try(Copy, T); }
+				}
 				else { Try(C, T); }
 			}
 			if (!Out.Craft.bListed) { CloseMostCommon(ECommandVerb::StartProject, T, TEXT("NothingToStart"), XWText::Str(TEXT("Obs.NothingToStart"))); }
@@ -1292,7 +1298,16 @@ namespace
 				XWItems::GetStoredIn(World, H, Stored);
 				for (FItemHandle Item : Stored) { if (XWDiplomacy::CanTradeItem(World, Item, Giver)) { Add(EDealItemKind::Item, 1.0f, NAME_None, Item); } }
 			}
-			for (const FSkillBlueprint& B : G.SkillBlueprints) { if (B.bUnlocked) { Add(EDealItemKind::Blueprint, 0.0f, B.Skill); } }
+			TSet<FName> CopySkills;   // 图纸（L9c T1）：有抄本的每种一条；全局唯一那几级交原件（解开了的）
+			{
+				TArray<FItemHandle> Copies;
+				XWSkillResearch::GetStoredCopies(World, Giver, Copies);
+				for (FItemHandle Item : Copies) { FName S; if (XWSkillResearch::IsCopy(World, Item, &S)) { CopySkills.Add(S); } }
+			}
+			for (const FSkillBlueprint& B : G.SkillBlueprints)
+			{
+				if (CopySkills.Contains(B.Skill) || (B.bUnlocked && XWSkillResearch::IsUniqueGrade(World, B.Skill))) { Add(EDealItemKind::Blueprint, 0.0f, B.Skill); }
+			}
 		}
 	};
 }

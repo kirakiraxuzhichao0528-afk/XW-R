@@ -21,9 +21,10 @@ struct FCommandResult;
  * | 项 | 规则 |
  * | --- | --- |
  * | 估价 | 外交交易的物价（`XWDiplomacy::ValueDealItem`，按卖方那一国估） |
- * | 集市卖价 | 估价 ×（1 + `Markup`），不涨不落（2026-10-28 用户定先不做供需涨落）；外国人再 +（`ForeignMarkup` + `ForeignMarkupPer50` × −关系值 ÷ 50，不低于 `ForeignMarkup`） |
+ * | 集市卖价 | 估价 × 供需系数（`XWCommerce::GetFactor`，L9c T2）×（1 + `Markup`）；外国人再 +（`ForeignMarkup` + `ForeignMarkupPer50` × −关系值 ÷ 50，不低于 `ForeignMarkup`）；买走一份系数 × 1.1 |
  * | 谁能买 | 在城里或站在城边一格的人；外国人：交战、禁运不卖；闭着的城只卖城里的人；给晋升留的不挂（规则兜底登记） |
- * | 卖给城 | 本国的城，按估价 × `Buyback`，城库不够不收 |
+ * | 卖给城 | 本国的城，按估价 × 供需系数 × `Buyback`，城库不够不收；卖进一份系数 × 0.9 |
+ * | 拍卖会 | 挂在拍卖会上的（`XWCommerce::IsOnAuction`）不上集市、不能卖给城 |
  * | 私下买卖 | 同一座城里或地图上相邻；卖方开价 = 估价 ×（1 − 他对买方的好感 ÷ `PrivateAffectionDivisor`，最多让一半）；他恨买方到 `PrivateHateLimit` 不卖；两国的王之间走外交 |
  * 只换道具的位置与主人、金币的持有方，理性不进不出。
  * ============================================================================

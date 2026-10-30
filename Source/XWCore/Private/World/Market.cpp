@@ -10,6 +10,7 @@
 #include "World/Captives.h"
 #include "World/CityDefense.h"
 #include "World/Commands.h"
+#include "World/Commerce.h"
 #include "World/Diplomacy.h"
 #include "World/Disasters.h"
 #include "World/Holdings.h"
@@ -103,6 +104,7 @@ void GetListed(const FXWWorld& World, FCityHandle City, TArray<FItemHandle>& Out
 	TArray<FItemHandle> Stock;
 	XWItems::GetStoredIn(World, City, Stock);
 	Stock.Sort();
+	Stock.RemoveAll([&World](FItemHandle H) { return XWCommerce::IsOnAuction(World, H); });   // 挂在拍卖会上的不上集市（L9c T5）
 	if (HoldBack()) { HoldBack()(World, City, Stock); }
 	Out = MoveTemp(Stock);
 }
@@ -120,14 +122,14 @@ float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPerso
 		const float Opinion = B->Civilization.IsSet() ? XWDiplomacy::GetOpinion(World, C->Civilization, B->Civilization) : 0.0f;
 		Markup += FMath::Max(MP().ForeignMarkup, MP().ForeignMarkup + MP().ForeignMarkupPer50 * (-Opinion / 50.0f));
 	}
-	return FMath::CeilToFloat(Value * (1.0f + Markup));
+	return FMath::CeilToFloat(Value * XWCommerce::GetFactor(World, City, XWCommerce::GetGoodsKey(World, Item)) * (1.0f + Markup));   // 供需涨落（L9c T2）
 }
 
 float GetBuyback(const FXWWorld& World, FCityHandle City, FItemHandle Item)
 {
 	const FCity* C = World.GetCities().Find(City);
 	if (!C) { return 0.0f; }
-	return FMath::FloorToFloat(ValueOf(World, C->Civilization, C->Civilization, Item) * MP().Buyback);
+	return FMath::FloorToFloat(ValueOf(World, C->Civilization, C->Civilization, Item) * XWCommerce::GetFactor(World, City, XWCommerce::GetGoodsKey(World, Item)) * MP().Buyback);
 }
 
 float GetAsk(const FXWWorld& World, FPersonHandle Seller, FPersonHandle Buyer, FItemHandle Item)
@@ -175,6 +177,7 @@ FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item)
 	const float Price = GetPrice(World, City, Item, Buyer);
 	if (!XWItems::MoveTo(World, Item, FItemLocation::HeldBy(Buyer))) { return Result(false, TEXT("CannotCarry"), TEXT("Command.MarketCannotCarry")); }
 	XWHoldings::Transfer(World, FHolder::OfPerson(Buyer), FHolder::OfCity(City), EYieldType::Gold, Price, TEXT("MarketBuy"), Buyer);
+	XWCommerce::NoteBought(World, City, XWCommerce::GetGoodsKey(World, Item));   // 买走 × 1.1（L9c T2）
 	NoteTrade(World, EWorldEventKind::ItemBought, Buyer, FPersonHandle(), City, Item, Price);
 	return R;
 }
@@ -184,6 +187,7 @@ FCommandResult CheckSell(const FXWWorld& World, FPersonHandle Seller, FItemHandl
 	const FPerson* S = Trader(World, Seller);
 	if (!S) { return Result(false, TEXT("BadPerson"), TEXT("Command.MarketBadPerson")); }
 	if (!Carries(World, Seller, Item)) { return Result(false, TEXT("NotCarried"), TEXT("Command.MarketNotCarried")); }
+	if (XWCommerce::IsOnAuction(World, Item)) { return Result(false, TEXT("OnAuction"), TEXT("Command.AuctionAlreadyListed")); }
 	const FCityHandle City = GetMarketOf(World, Seller);
 	const FCity* C = World.GetCities().Find(City);
 	if (!C || C->Civilization != S->Civilization) { return Result(false, TEXT("NoMarket"), TEXT("Command.MarketNoMarket")); }
@@ -202,6 +206,7 @@ FCommandResult Sell(FXWWorld& World, FPersonHandle Seller, FItemHandle Item)
 	const float Gold = GetBuyback(World, City, Item);
 	if (!XWItems::MoveTo(World, Item, FItemLocation::InCity(City))) { return Result(false, TEXT("CannotStore"), TEXT("Command.MarketCannotStore")); }
 	XWHoldings::Transfer(World, FHolder::OfCity(City), FHolder::OfPerson(Seller), EYieldType::Gold, Gold, TEXT("MarketSell"), Seller);
+	XWCommerce::NoteSold(World, City, XWCommerce::GetGoodsKey(World, Item));   // 卖进 × 0.9（L9c T2）
 	NoteTrade(World, EWorldEventKind::ItemSold, Seller, FPersonHandle(), City, Item, Gold);
 	return R;
 }

@@ -117,8 +117,8 @@ bool CanMoveTo(const FXWWorld& World, FItemHandle Handle, const FItemLocation& T
 		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
 		break;
 
-	case EItemPlace::Held:   // 个人持有（补完 C3b-0）：只有安抚物、装备
-		if (Def->Category != GetEquipmentCategory() && Def->Category != GetAppeasementCategory()) { return false; }
+	case EItemPlace::Held:   // 个人持有（补完 C3b-0）：只有安抚物、装备；图纸抄本也能（L9c T1：拍卖、集市用自己的钱买）
+		if (Def->Category != GetEquipmentCategory() && Def->Category != GetAppeasementCategory() && Def->Category != FName(TEXT("BlueprintCopy"))) { return false; }
 		if (!World.GetEntities().FindPerson(To.Person)) { return false; }
 		break;
 

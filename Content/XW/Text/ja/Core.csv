@@ -8,6 +8,7 @@ AITree.Battle.Fight,射程内に敵がいれば攻撃し、いなければ届く
 AITree.Battle.Pass,このラウンドまだ手を出しておらず手番が来ていればパスし、行動順が詰まるのを防ぐ
 AITree.Battle.Retreat,立っている敵が見えていて、出征中でもない：最寄りの自国の都市へ退く（隣接していれば入城）。戦術「進攻」では退かず、「撤退」では出征中でも退く（g6a）
 AITree.Dispatch.Equip,首都の蔵の装備を都市の人に配る（e5）
+AITree.Dispatch.Trade,交易：自分の昇格に要る慰撫物を市場で買う。年頭に出品し、開催ターンに入札する（L9c）
 AITree.Dispatch.Expedition,都市のそばの怪物、領土に入った敵を迎え撃つ隊を送る（f4、f5）
 AITree.Dispatch.Explore,落ち葉の地の探索に人を送る（d5）
 AITree.Dispatch.FoundCity,新しい都市を築きに人を送り出す（d3）
@@ -164,6 +165,20 @@ Command.MarketUseDiplomacy,両国の王の間は外交の取引で
 Command.MarketTooFar,二人は同じ都市にいるか隣り合っていること
 Command.MarketRefused,相手を憎んでいて、売らない
 Command.MarketTooLow,言い値より安い
+Command.AuctionNotJoiner,競売会に出られるのは王と城主だけ。都市の金を使うにはその都市を治めていること
+Command.AuctionTooManyLots,今回の出品はもう十分
+Command.AuctionBadLot,これは出品できない（慰撫物、装備、図面の写し、宝図、奇珍、A 級以上の図面原本のみ）
+Command.AuctionAlreadyListed,これはもう競売会に出ている
+Command.AuctionKingOnly,奇珍と図面原本は王だけが国庫から出品できる
+Command.AuctionCopyInstead,この等級の図面は原本を売らない。写しを作って出品する
+Command.AuctionNotYours,手元にない（身につけているもの、都市の蔵、国庫の数が足りない）
+Command.AuctionNoLot,その出品はない
+Command.AuctionOwnCountry,自国の出品は買えない
+Command.AuctionBelowReserve,入札額が最低価格より低い
+Command.AuctionNeedCityPurse,奇珍と図面原本は国のもの。都市の金で買うこと
+Command.AuctionBadRecipient,贈り物にできるのは自分の金で買う場合だけで、相手が実在すること
+Auction.Lot.Luxury,奇珍「{Name}」× {Units}
+Auction.Lot.Original,図面原本「{Name}」
 Command.DialogueNone,その対話はない、またはあなたが開いたものではない
 Command.DialogueWaiting,まだ返事を待っている
 Command.DialogueDone,この対話はもう十分話した
@@ -404,6 +419,18 @@ Rule.Why.Craft,「{Item}」を鍛造：加算値の合計 {Value}、{Tier}
 Rule.Why.CraftPatron,。{Name} が自腹で出し、出来上がりは本人のもの
 Rule.Why.MarketBuy,市場で「{Item}」を買う（金貨 {Gold}、自腹）
 Rule.Why.MarketSell,使わない「{Item}」を都市に売る（金貨 {Gold}）
+Rule.Why.MarketBuyPromote,市場で「{Item}」を買う（金貨 {Gold}、自腹）。これで今回の昇格がそろう
+Rule.Why.AuctionSubmit,使わない「{Item}」を競売会に出品する
+Rule.Why.AuctionBid,競売会で「{Item}」に金貨 {Gold} を入札（{Why}、見積り × {Times}）
+Rule.Why.TradeNeed.SelfPromote,自分の昇格に要る
+Rule.Why.TradeNeed.CarePromote,大切な人の昇格に要る。買って贈る
+Rule.Why.TradeNeed.CivPromote,自国に昇格できる者がいる
+Rule.Why.TradeNeed.Gear,身につけているものより良い
+Rule.Why.TradeNeed.CraftLack,鍛造にこの奇珍が足りない
+Rule.Why.TradeNeed.LuxuryKind,国にこの奇珍がない
+Rule.Why.TradeNeed.LuxuryLiked,都市に好む者がいて、国にない
+Rule.Why.TradeNeed.Blueprint,自国にこの図面がない
+Rule.Why.TradeNeed.Hoard,蓄財：安ければ買う
 Rule.Why.EquipOwn,自分の「{Item}」を身につける（加算値 {Value}）
 Rule.Why.Method,「{Name}」を選ぶ（評価 {Score}）
 Rule.Why.Delegation,平和で既知の相手。送った後も金貨 {Gold} が残る
@@ -448,6 +475,7 @@ Rule.Why.PreachHere,「{City}」に布教する
 Rule.Why.PreachScore,、説法 {Preach}
 Rule.Why.PreachWalk,「{City}」へ布教に行く
 Rule.Why.Project,{Project}：{Yield} {Have} ≥ 費用 {Cost} × {Times}
+Rule.Why.CopyBlueprint,図面「{Skill}」を写す（金貨 {Cost}。他国はまだ持っておらず、写しは売れる）
 Rule.Why.Promote,王が最も先に昇格させたい者（{Wish}、候補の中で最高）、「{City}」で鎮め物 {Items} 個を取り込む
 Rule.Why.Gift,王への忠誠が {Loyalty} しかないので、贈り物で引き寄せる
 Rule.Why.Purge,過半数に届かないので、皆殺しにして都市を守る

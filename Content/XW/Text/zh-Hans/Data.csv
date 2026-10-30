@@ -179,7 +179,9 @@ Improvements.YellowFlowerField.Name,黄花田
 # Projects.csv
 Projects.Sacrifice.Name,祭祀
 Projects.HiddenOracle.Name,秘藏神启
+Projects.CondenseReason.Name,凝固理性
 Projects.SkillResearch.Name,术式研究
+Projects.CopyBlueprint.Name,抄录图纸
 Projects.Craft.Name,打造
 
 # Wonders.csv

@@ -111,6 +111,7 @@ enum class EProjectResult : uint8
 	DistrictBusy,      // 这个区域已经挂着别的项目
 	PoolExhausted,     // 术式研究：这个学院能抽的都抽过了（ER-6-11a）
 	BadCraftOrder,     // 打造：单子不对（原因见 `XWCrafting::Check`；ER-6-11c）
+	BadCopyOrder,      // 抄录图纸：没说抄哪张，或这张不能抄（没解开、A 级起全局唯一；L9c T1）
 
 	Num
 };

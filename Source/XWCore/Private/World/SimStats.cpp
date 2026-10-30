@@ -8,6 +8,8 @@
 #include "World/Chronicle.h"
 #include "World/Church.h"
 #include "World/Commands.h"
+#include "World/Commerce.h"
+#include "World/SkillResearch.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "World/Holdings.h"
@@ -195,6 +197,30 @@ namespace
 			if (Def && Def->Category == XWItems::GetAppeasementCategory()) { ++Tiers[FMath::Clamp((int32)It.Tier, 0, 7)]; }
 		});
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements by tier 0..5: %d %d %d %d %d %d"), Turn, Tiers[0], Tiers[1], Tiers[2], Tiers[3], Tiers[4], Tiers[5]);
+		// 交易（第一版落地 L9c T6 诊断）：供需系数（条数、最低、最高、平均）、图纸抄本（库里 / 身上）、图纸（全部 / 抄本得来的 / 解开的）、挂着的拍品与出价、开过几场
+		{
+			float FMin = 1.0f, FMax = 1.0f, FSum = 0.0f;
+			for (const FCommerceFactor& F : World.Commerce.Factors) { FMin = FMath::Min(FMin, F.Value); FMax = FMath::Max(FMax, F.Value); FSum += F.Value; }
+			int32 CopiesStored = 0, CopiesHeld = 0;
+			XWItems::ForEach(World, [&](FItemHandle, const FItemInstance& It)
+			{
+				if (It.DefId != XWSkillResearch::CopyResultId) { return; }
+				if (It.Where.Place == EItemPlace::City) { ++CopiesStored; } else if (It.Where.Place == EItemPlace::Held) { ++CopiesHeld; }
+			});
+			int32 Prints = 0, FromCopy = 0, Unlocked = 0;
+			TArray<FCivilizationHandle> AllCivs;
+			World.GetEntities().GetAllCivilizations(AllCivs);
+			for (FCivilizationHandle H : AllCivs)
+			{
+				if (const FCivilization* C = World.GetEntities().FindCivilization(H))
+				{
+					for (const FSkillBlueprint& B : C->SkillBlueprints) { ++Prints; FromCopy += B.bFromCopy ? 1 : 0; Unlocked += B.bUnlocked ? 1 : 0; }
+				}
+			}
+			const int32 NF = World.Commerce.Factors.Num();
+			UE_LOG(LogTemp, Display, TEXT("[XW.Trade] turn %d factors n=%d min=%.2f max=%.2f avg=%.2f | copies stored %d held %d | blueprints %d from copy %d unlocked %d | lots %d bids %d | auctions %d"),
+				Turn, NF, FMin, FMax, NF > 0 ? FSum / NF : 1.0f, CopiesStored, CopiesHeld, Prints, FromCopy, Unlocked, World.Commerce.Lots.Num(), World.Commerce.Bids.Num(), World.Commerce.Held);
+		}
 		// 安抚物在哪、信徒的侍奉（第一版落地 L9c-2a 诊断）：各国首都库 / 别的城库 / 本国的人身上（普通 · 优秀 · 更高）；无国籍的人、怪物身上与地上另数；
 		// 信徒：侍奉 0 · 1 ~ 4 · 5 ~ 9 · 满 10 回合各几人，圣地的专家位上有几个信徒 / 别的人
 		{
@@ -262,6 +288,42 @@ namespace
 					Believers, Served[0], Served[1], Served[2], Served[3], SlotBelievers, SlotOthers);
 			}
 			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d appeasements elsewhere: stateless people %d, monsters %d, ground or unclaimed %d"), Turn, StatelessHeld, MonsterHeld, Ground);
+		}
+		// 装备（L9c 信徒过半）：各国穿着的、城库里的、带着的件数；信徒及以上几人、其中穿着至少一件的几人
+		{
+			struct FGear { int32 Worn = 0, Stored = 0, Carried = 0; };
+			TMap<FCivilizationHandle, FGear> ByCiv;
+			TSet<FPersonHandle> Wearing;
+			XWItems::ForEach(World, [&](FItemHandle, const FItemInstance& It)
+			{
+				const FItemDef* Def = XWItems::FindDef(It.DefId);
+				if (!Def || Def->Category != XWItems::GetEquipmentCategory()) { return; }
+				if (It.Where.Place == EItemPlace::City)
+				{
+					const FCity* City = World.GetCities().Find(It.Where.City);
+					if (City && City->Civilization.IsSet()) { ++ByCiv.FindOrAdd(City->Civilization).Stored; }
+					return;
+				}
+				const FPerson* P = It.Where.Place == EItemPlace::Equipped || It.Where.Place == EItemPlace::Held ? World.GetEntities().FindPerson(It.Where.Person) : nullptr;
+				if (!P || !P->Civilization.IsSet()) { return; }
+				if (It.Where.Place == EItemPlace::Equipped) { ++ByCiv.FindOrAdd(P->Civilization).Worn; Wearing.Add(It.Where.Person); }
+				else { ++ByCiv.FindOrAdd(P->Civilization).Carried; }
+			});
+			for (FCivilizationHandle Civ : Civs)
+			{
+				const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+				if (!C) { continue; }
+				int32 Ranked = 0, RankedWearing = 0;
+				for (FPersonHandle H : C->People)
+				{
+					const FPerson* P = World.GetEntities().FindPerson(H);
+					if (!P || P->IsMonster() || P->Rank == ESequenceRank::Mortal) { continue; }
+					++Ranked;
+					if (Wearing.Contains(H)) { ++RankedWearing; }
+				}
+				const FGear G = ByCiv.FindRef(Civ);
+				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s equipment: worn %d, stored %d, carried %d | ranked %d, ranked wearing %d"), Turn, *C->Name, G.Worn, G.Stored, G.Carried, Ranked, RankedWearing);
+			}
 		}
 		// 持有的账按产出与原因的合计（第一版落地 L9c-E4，数值模型读）：从开局起的累计，进（落到持有者手里）、出（从持有者手里走）；
 		// 同一笔转账在给的人记出、收的人记进，所以「进 − 出」是这一原因凭空生出（正）或消掉（负）的量

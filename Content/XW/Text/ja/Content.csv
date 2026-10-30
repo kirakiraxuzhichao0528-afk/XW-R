@@ -40,6 +40,8 @@ God.Yog.Name,ヨグ＝ソトース
 God.Yog.Trait,無始無終・万門同枢
 Item.Appeasement.Generic,鎮め物
 Item.TreasureMap,秘蔵の神啓
+Item.BlueprintCopy,図面の写し
+Item.BlueprintCopy.Of,図面の写し・{Grade} 級「{Name}」
 Name.Adam,アダム
 Name.CityNew,{Civ}新都市
 Name.CityNumbered,{Civ}第{Number}都市

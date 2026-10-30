@@ -635,6 +635,7 @@ Enum.EProgressTree.Technology,賢者の星河
 Enum.EProjectKind.Continuous,継続
 Enum.EProjectKind.Timed,成果あり
 Enum.EProjectResult.BadCraftOrder,鍛造の注文が正しくない
+Enum.EProjectResult.BadCopyOrder,図面の写しの注文が正しくない：どの図面か未指定、または写せない（未解読、A 級以上は写せない）
 Enum.EProjectResult.Default,不明な理由
 Enum.EProjectResult.DistrictBusy,この区域ではすでに別のプロジェクトが進行中
 Enum.EProjectResult.InvalidCity,都市が無効
@@ -999,6 +1000,7 @@ Enum.EChronicleKind.Chosen,神選
 Enum.EChronicleKind.Offered,献上
 Enum.EChronicleKind.ElderAscended,旧神への昇格
 Enum.EChronicleKind.Cherished,衆人の哀悼
+Enum.EChronicleKind.Auction,競売会
 Enum.EWorldEventKind.MoraleBroke,士気崩壊
 Enum.EWorldEventKind.MoraleInspired,奮起
 Enum.EWorldEventKind.Captured,捕虜になる
@@ -1013,11 +1015,14 @@ Enum.ECommandVerb.CaptureFallen,捕縛
 Enum.ECommandVerb.MarketBuy,市場で買う
 Enum.ECommandVerb.MarketSell,都市に売る
 Enum.ECommandVerb.TradeItem,内々の売買
+Enum.ECommandVerb.AuctionSubmit,出品する
+Enum.ECommandVerb.AuctionBid,競売に入札する
 Enum.ECommandVerb.Speak,話す
 Enum.ECommandVerb.DialogueReply,答える
 Enum.EWorldEventKind.ItemBought,市場で買い物
 Enum.EWorldEventKind.ItemSold,都市への売却
 Enum.EWorldEventKind.ItemTraded,内々の売買
+Enum.EWorldEventKind.ItemAuctioned,競売の落札
 Enum.ECaptureResult.Ok,可能
 Enum.ECaptureResult.NoPerson,その人物はいない
 Enum.ECaptureResult.NotStanding,実行者は地図上で立っている必要がある

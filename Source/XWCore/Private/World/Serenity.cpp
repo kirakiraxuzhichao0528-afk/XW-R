@@ -164,6 +164,14 @@ void GetCivilizationLuxuries(FCivilizationHandle Civ, const FXWWorld& World, TSe
 		}
 	}
 
+	// 国库里至少一份的也算（第一版落地 L9c，2026-10-30 用户定「国里有 1 份就给全国各城加那一种的安宁」）：交易、拍卖买来的奇珍才有用；按资源表顺序
+	for (const FResourceDefinition& Res : XWResources::GetAll())
+	{
+		if (Res.Class != EResourceClass::Luxury || Seen.Contains(Res.Name) || CivData->GetStockpile(Res.Name) < 1.0f) { continue; }
+		if (!XWResources::IsVisibleTo(Res, &CivData->Progress)) { continue; }
+		Seen.Add(Res.Name);
+	}
+
 }
 
 float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& World)

@@ -72,6 +72,19 @@ Threshold,MaxExplorers,2,普通人：每个文明同时最多几个人在外面�
 Threshold,ExploreMaxDistance,15,普通人：落叶之地离派出城最多几格
 Threshold,PromoteNeedExtraMaps,2,城主：本国有人晋升只差安抚物时，「秘藏神启」多挂到几张（晋升补给，L8c6-5）
 Threshold,TreasureMapStockCap,10,城主：本文明手里没探的图 + 正在做的「秘藏神启」项目到这么多就不再挂这个项目
+Threshold,BlueprintCopyStock,1,城主：本国各城库里的图纸抄本少于这么多张才挂「抄录图纸」（挂了这回合学院不做术式研究；第一版落地 L9c T1，占位）
+Threshold,TradeNeedSelfPromote,2,交易需求表（第一版落地 L9c T3，2026-10-30 用户定，数是起点）：自己晋升用得上的安抚物，出价上限 = 估价 × 这个；集市上的价不超过它也买
+Threshold,TradeNeedCarePerPoint,0.01,交易需求表：在乎的人晋升用得上，倍数 = 1 + 在乎度 × 这个（用户定 ÷ 100）；自己的钱买了送他
+Threshold,TradeCareLine,30,交易需求表：在乎度到这么多才替他留意（占位）
+Threshold,TradeNeedCivPromote,1.5,交易需求表：王，本国有人加上这件就能升，城的钱（国库）
+Threshold,TradeNeedGearMax,2,交易需求表：换装倍数 = 1 + 好多少（加值总和多出的 ÷ 穿着那件的），最多这么多
+Threshold,TradeNeedCraftLack,1.3,交易需求表：王，国库里这种奇珍有、但不够打一件装备（装备表 LuxuryUnits 的最大值）
+Threshold,TradeNeedLuxuryPerSerenity,0.2,交易需求表：王，国里没有的奇珍种类，倍数 = 1 + 这种奇珍给的安宁 × 这个
+Threshold,TradeNeedLikerShare,0.05,交易需求表：城主，城里有人喜欢、国里没有的奇珍，倍数 = 1 + 喜欢的人数 × 这个
+Threshold,TradeNeedBlueprintPerGrade,0.333,交易需求表：国里没有的图纸（抄本、原件），倍数 = 1 + 品级序号 × 这个（D 1.0 ~ A 2.0）
+Threshold,TradeNeedHoard,0.8,交易需求表：个人目标敛财的，别的都不要时，按估价 × 这个出价（低于它的都要）
+Threshold,TradeLuxuryKeep,2,交易供给：王把国库里每种奇珍超过这么多份的部分交给拍卖会（一种一件）
+Threshold,TradeBidGoldShare,0.5,拍卖会出价：最多用那种钱（自己的、城的）的这么多成
 Threshold,HillExploreMinDivinity,10,普通人：没过要掉神性的落叶之地（雪原冰隙、崖巢落叶）不派神性不超过这个数的人
 Threshold,MaxPreachers,1,普通人：每个文明同时最多几个人在外面传教
 Threshold,PreachMaxDistance,15,普通人：目标城离派出城（换城时离传教的人）最多几格
