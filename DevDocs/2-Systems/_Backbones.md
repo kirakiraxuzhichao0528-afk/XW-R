@@ -78,7 +78,7 @@
 | [LAND.Landmarks](GODS/神迹.md) |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.Loyalty](SOCIETY/倒戈.md) |  |  | 读写 |  | 写 |  | 读写 |  | 读 | 旧 |
 | [LAND.MapGen](WORLD/地图生成.md) |  |  |  |  |  |  |  |  |  | 例外 |
-| [LAND.Market](ECON/集市与私下买卖.md) | 读写 |  |  |  | 写 | 读写 | 读 |  |  | 旧 |
+| [LAND.Market](ECON/集市与私下买卖.md) | 读写 |  |  |  | 写⚠️读写 | 读写 | 读⚠️读写 |  |  | 旧 |
 | [LAND.Monsters](NATIONS/怪物.md) |  |  |  |  | 写 | 写 |  |  |  | 旧 |
 | [LAND.Posts](ECON/建筑岗位.md) |  |  | 写 |  |  |  | 读写 |  |  |  |
 | [LAND.Production](ECON/生产.md) |  |  |  |  | 写 | 读写 |  |  |  |  |
