@@ -1,5 +1,5 @@
 {
- "Name": "l2a5-2 哨堡与同类相邻（第一版落地 L2a-5b）：甲城北边的哨堡挡人——交战的乙兵走进它相邻的格当回合停下（控制区），甲自己的人不挡，隔两格不挡，被破坏了不挡；站在东边哨堡上的人挨同一个人打，伤害是平地上的 85%。三块麦田连成一排，中间那块 +1 食物（每 2 个同类相邻加一次），两头不加；被破坏的不算；神的特色（火耕田替换麦田）算同类",
+ "Name": "l2a5-2 哨堡与同类相邻（第一版落地 L2a-5b）：甲城北边的哨堡挡人——交战的乙兵走进它相邻的格当回合停下（控制区），甲自己的人不挡，隔两格不挡，被破坏了不挡；站在东边哨堡上的人挨同一个人打，伤害是平地上的 85%。三块麦田连成一排，中间那块 +1 食物（L9c-M3 起草原 4、麦田 +2：单块 6、中间 7）（每 2 个同类相邻加一次），两头不加；被破坏的不算；神的特色（火耕田替换麦田）算同类",
  "Systems": ["LAND.Improvements", "BASE.Movement", "BASE.Combat", "LAND.Yields"],
  "Civs": 2,
  "Cities": [
@@ -40,14 +40,14 @@
   { "Do": "Terrain", "Tile": [ 22, 5 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None" },
   { "Do": "Improve", "Tile": [ 20, 5 ], "Improvement": "Farm" },
   { "Do": "Improve", "Tile": [ 21, 5 ], "Improvement": "Farm" },
-  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 4 },
+  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 6 },
   { "Do": "Improve", "Tile": [ 22, 5 ], "Improvement": "Farm" },
-  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 5 },
-  { "Check": "TileYield", "Tile": [ 20, 5 ], "Yield": "Food", "Is": 4 },
+  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 7 },
+  { "Check": "TileYield", "Tile": [ 20, 5 ], "Yield": "Food", "Is": 6 },
   { "Do": "Pillage", "Tile": [ 22, 5 ] },
-  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 4 },
+  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 6 },
   { "Do": "Improve", "Tile": [ 22, 5 ], "Improvement": "BurnField" },
-  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 5 },
+  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 7 },
   { "Check": "Conservation" }
  ]
 }

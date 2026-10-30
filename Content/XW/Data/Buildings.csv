@@ -2,9 +2,9 @@
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；NeighborYields 是低语林的楼给相邻没有改良、有人在耕的格的产出（L2a-5a：魅力删了，原来按魅力两档，现在一档）
 # Nudge（第 5 步 5j 教义场所）：每年年头给这座城里信国教主神的人加的关系网络数值（引导他们往这种教义倾向走），写法见 World/DoctrineSites：Stance:<立场> 对主神 · Mood:<心境> · Faith 信仰度 · Gaze 被主神注视度 · Craft:<技艺> 熟练，数值带正负，多条用 ; 隔开
 Id,District,Prerequisite,Effects,SpecialistSlots,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,NeighborYields,Tags,Slot,SlotFor,UniqueTo,Replaces,Nudge
-Palace,CityCenter,,Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 3 ; Housing 1 ; Serenity 1 ; StorageSlots 80,,,,,,,Capital | Government | Unlock.First,,,,,
+Palace,CityCenter,,Yield.Food 8 ; Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 3 ; Housing 9 ; Serenity 1 ; StorageSlots 80,,,,,,,Capital | Government | Unlock.First,,,,,
 Monument,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 4 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided,,,60,,,,Faith | Worship | Unlock.First,,,,,
-Granary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,Growth | Unlock.FirstFurrow,,,,,
+Granary,CityCenter,,Yield.Food 2 ; Housing 4 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,,Growth | Unlock.FirstFurrow,,,,,
 AncientWalls,CityCenter,,WallReduction 20,2,Craft.Guard,80,,Yes,,Defense | Wall | Unlock.StoneWall,,,,,
 Shrine,HolySite,,Yield.Faith 2 ; Yield.Divinity 2,1,Craft.Rite,70,1,,,Faith | Worship | Serve | Unlock.Stargazer,,,,,
 Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,2,Craft.Scholarship,90,1,,,Research | Unlock.ClayAndReed,,,,,
@@ -12,10 +12,10 @@ Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 20,1,Craf
 Smithy,Workshop,,Yield.Production 1 ; Craft 1 ; StrategicCapacity 10,1,Craft.Smithing,120,1,,,Craft | Unlock.BronzeFire,,,,,
 Grove,Preserve,,,2,Craft.Contemplation,150,,,Food 1 · Faith 1,Nature | Unlock.GroveWhisper,,,,,
 GateWalls,CityCenter,,WallReduction 15 ; OpenGates 1 ; TransgressionGazePct 100,2,Craft.Guard,80,,Yes,,Defense | Wall | Unlock.StoneWall,,,Path.Yog,AncientWalls,
-TideBaths,CityCenter,,Yield.Food 1 ; Housing 3 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical ; UnwedTogetherPct 50 ; MoodSwingPct 50 ; FlingGaze 5,,,65,,,,Growth | Unlock.FirstFurrow,,,Path.Deep,Granary,
+TideBaths,CityCenter,,Yield.Food 2 ; Housing 5 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical ; UnwedTogetherPct 50 ; MoodSwingPct 50 ; FlingGaze 5,,,65,,,,Growth | Unlock.FirstFurrow,,,Path.Deep,Granary,
 EmberForge,Workshop,,Yield.Production 2 ; Craft 1 ; StrategicCapacity 10 ; ClearYieldPct 100 ; NeighborFireChance 2,1,Craft.Smithing,120,1,,,Craft | Unlock.BronzeFire,,,Path.Ember,Smithy,
 StoneEye,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 4 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided ; VisionRadius 2 ; SightTerror 10 ; YearlyTerror 5,,,60,,,,Faith | Worship | Unlock.First,,,Path.Gaze,Monument,
-SerpentGranary,CityCenter,,Yield.Food 1 ; Housing 2 ; GrowthFoodPct -10 ; GrowthFoodKeepPct 50 ; Housing 2 | EraAtLeast:Classical ; LeaverFaith 5 ; LeaverIdentityLoss 2,,,65,,,,Growth | Unlock.FirstFurrow,,,Path.Scale,Granary,
+SerpentGranary,CityCenter,,Yield.Food 2 ; Housing 4 ; GrowthFoodPct -10 ; GrowthFoodKeepPct 50 ; Housing 2 | EraAtLeast:Classical ; LeaverFaith 5 ; LeaverIdentityLoss 2,,,65,,,,Growth | Unlock.FirstFurrow,,,Path.Scale,Granary,
 DreamHall,HolySite,,Yield.Faith 2 ; ServeRatePct 50 ; ServeDespair 5,1,Craft.Rite,70,1,,,Faith | Worship | Serve | Unlock.Stargazer,,,Path.Slumber,Shrine,
 SlumberGrove,Preserve,,Yield.Production -1 ; StillRecoveryPct 5,2,Craft.Contemplation,150,,,Food 2 · Faith 2,Nature | Unlock.GroveWhisper,,,Path.Torpor,Grove,
 WindLodge,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 15 ; Movement 1,1,Craft.Drill,120,1,,,Military | Recovery | Unlock.WarriorsHall,,,Path.Wind,Barracks,
@@ -27,7 +27,7 @@ KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 40 ; First
 Forgeworks,Workshop,Smithy,Yield.Production 2 ; Craft 1 ; CraftBonus 1,1,Craft.Smithing,195,2,,,Craft | Unlock.BlackIronForge,,,,,
 TourneyGround,Arena,,Yield.Culture 1,,,150,1,,,Contest | Unlock.FeastAndGames,,,,,
 GuildHall,Commercial,Market,Yield.Gold 3 ; TradeRouteCapacity 1,1,Craft.Trade,120,1,,,Trade | Unlock.GoldScale,,,,,
-Dockyard,Harbor,,Yield.Food 1,1,Craft.Seafaring,120,1,,,Water | WaterWork | Unlock.StarCompass,,,,,
+Dockyard,Harbor,,Yield.Food 2,1,Craft.Seafaring,120,1,,,Water | WaterWork | Unlock.StarCompass,,,,,
 ElderHall,GovernmentPlaza,,,,,120,,,,Polity | Unlock.ThroneHall,Polity,Polity.Elders,,,
 KingsTent,GovernmentPlaza,,,,,120,,,,Polity | Unlock.ThroneHall,Polity,Polity.Abdication,,,
 FealtyHall,GovernmentPlaza,,,,,120,,,,Polity | Unlock.ThroneHall,Polity,Polity.Feudal,,,

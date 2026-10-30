@@ -10,7 +10,7 @@ Encampment,Military | Unlock.WarriorsHall,1,Production 1 · Gold 2,Oath,Producti
 Preserve,Nature | Unlock.GroveWhisper,1,Faith 1 · Divinity 1,Prophet,
 GovernmentPlaza,Government | Unlock.ThroneHall,,,Crown,
 Commercial,Trade | Unlock.TradeRoad,1,Gold 2,Scales,
-Harbor,Water | Trade | Unlock.StarCompass,1,Food 2,Voyager,
+Harbor,Water | Trade | Unlock.StarCompass,1,Food 3,Voyager,
 Workshop,Industry | Unlock.BronzeFire,1,Production 2,Anvil,Production 1
 Arena,Entertainment | Unlock.FeastAndGames,1,Culture 2,,
 BardPlaza,Culture | Unlock.EpicAndSong,1,Culture 2,,

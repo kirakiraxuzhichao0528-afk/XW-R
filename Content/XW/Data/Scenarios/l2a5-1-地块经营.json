@@ -1,5 +1,5 @@
 {
- "Name": "l2a5-1 地块经营（第一版落地 L2a-5b）：修改良是一桩差事——工1 在草原下令修麦田，开工扣一档 40 金、当回合还没有改良；他再下令报 Busy；四维 22 的人两回合修好（食物 3 → 4）。工3 砍树一回合办成才拿掉森林。工4 开工后第二回合走开，同一回合工2 走上那一格下令报 TileBeingWorked（放弃要到回合结算才算）；回合结算后工4 的差事放弃、钱不退、那一格没有改良",
+ "Name": "l2a5-1 地块经营（第一版落地 L2a-5b）：修改良是一桩差事——工1 在草原下令修麦田，开工扣一档 40 金、当回合还没有改良；他再下令报 Busy；四维 22 的人两回合修好（食物 4 → 6（L9c-M3 起草原 4、麦田 +2））。工3 砍树一回合办成才拿掉森林。工4 开工后第二回合走开，同一回合工2 走上那一格下令报 TileBeingWorked（放弃要到回合结算才算）；回合结算后工4 的差事放弃、钱不退、那一格没有改良",
  "Systems": ["LAND.Improvements", "BASE.Errands", "DRIVE.Commands"],
  "Civs": 2,
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stonebreaker" ] } ],
@@ -25,11 +25,11 @@
   { "Do": "Terrain", "Tile": [ 9, 10 ], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "Forest" },
   { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 100 },
   { "Do": "Mark" },
-  { "Check": "TileYield", "Tile": [ 11, 10 ], "Yield": "Food", "Is": 3 },
+  { "Check": "TileYield", "Tile": [ 11, 10 ], "Yield": "Food", "Is": 4 },
 
   { "Do": "Cmd", "Who": "工1", "Verb": "Improve", "Id": "Farm" },
   { "Check": "Treasury", "Civ": 0, "Yield": "Gold", "Gain": -40 },
-  { "Check": "TileYield", "Tile": [ 11, 10 ], "Yield": "Food", "Is": 3 },
+  { "Check": "TileYield", "Tile": [ 11, 10 ], "Yield": "Food", "Is": 4 },
   { "Check": "Errand", "Leader": "工1", "Kind": "TileWork1", "Status": "Active" },
   { "Do": "Cmd", "Who": "工1", "Verb": "Improve", "Id": "Farm", "Expect": "Busy" },
   { "Do": "Cmd", "Who": "工3", "Verb": "TileAction", "Id": "ClearWoods" },
@@ -39,7 +39,7 @@
   { "Check": "Treasury", "Civ": 0, "Yield": "Gold", "Gain": -80 },
 
   { "Do": "EndTurn" },
-  { "Check": "TileYield", "Tile": [ 11, 10 ], "Yield": "Food", "Is": 3 },
+  { "Check": "TileYield", "Tile": [ 11, 10 ], "Yield": "Food", "Is": 4 },
   { "Check": "Errand", "Leader": "工1", "Kind": "TileWork1", "Status": "Active", "MinProgress": 49 },
   { "Check": "Errand", "Leader": "工3", "Kind": "TileWorkQuick", "Status": "Succeeded" },
   { "Check": "TileYield", "Tile": [ 9, 10 ], "Yield": "Production", "Is": 0 },
@@ -48,10 +48,10 @@
   { "Do": "Cmd", "Who": "工2", "Verb": "Improve", "Id": "Farm", "Expect": "TileBeingWorked" },
 
   { "Do": "EndTurn" },
-  { "Check": "TileYield", "Tile": [ 11, 10 ], "Yield": "Food", "Is": 4 },
+  { "Check": "TileYield", "Tile": [ 11, 10 ], "Yield": "Food", "Is": 6 },
   { "Check": "Errand", "Leader": "工1", "Kind": "TileWork1", "Status": "Succeeded" },
   { "Check": "Errand", "Leader": "工4", "Kind": "TileWork1", "Status": "Abandoned" },
-  { "Check": "TileYield", "Tile": [ 10, 11 ], "Yield": "Food", "Is": 3 },
+  { "Check": "TileYield", "Tile": [ 10, 11 ], "Yield": "Food", "Is": 4 },
   { "Check": "Conservation" }
  ]
 }

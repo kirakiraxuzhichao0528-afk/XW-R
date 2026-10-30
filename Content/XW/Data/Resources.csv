@@ -1,14 +1,14 @@
 ﻿# 资源（一种一行）。规则见 docs/基地/1-规格/01-世界与地图.md 与 附表/资源表.md；Class 填 Bonus / Appeasement / Strategic / Luxury；Terrains / Features / Elevations 是旧式投放条件（空 = 不限）；Placements 是文明6 式投放规则，每一项写成「地形+起伏+地貌」（都写英文 Id，如 Plains+Hills）——地形、起伏不写 = 不限，地貌不写 = 必须没有地貌；RevealedBy 填星的 Id（点亮了才看得见；空 = 开局就看得见；Later = 后面时代的资源，还没有星，谁都看不见——硝石、煤、石油、铝、铀，文明6 分别在军事工程、工业化、炼油、无线电、合成兵种；除 Later 以外写的必须是存在的星，读表校验，第一版落地 L2c）；AppeasementRarityBoost 富矿倍率现在没有读方，保留：L5d 改给探索的「落叶之地」（在某些资源的格子上或旁边落下的安抚物更容易是高档的，2026-10-24 用户定）
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 Id,Class,Weight,Yields,StockpilePerTurn,RevealedBy,Serenity,AppeasementRarityBoost,Terrains,Features,Elevations,Placements
-Wheat,Bonus,1,Food 1,,,,1,,,,Plains+Flat | Plains+Floodplains | Desert+Floodplains
-Rice,Bonus,1,Food 1,,,,1,,,,Marsh | Grassland+Flat | Grassland+Floodplains
+Wheat,Bonus,1,Food 2,,,,1,,,,Plains+Flat | Plains+Floodplains | Desert+Floodplains
+Rice,Bonus,1,Food 2,,,,1,,,,Marsh | Grassland+Flat | Grassland+Floodplains
 Maize,Bonus,0.8,Gold 2,,,,1,,,,Plains+Flat | Plains+Floodplains | Grassland+Flat | Grassland+Floodplains
-Bananas,Bonus,0.8,Food 1,,,,1,,,,Rainforest
-Cattle,Bonus,1,Food 1,,,,1,,,,Grassland+Flat
-Sheep,Bonus,1,Food 1,,,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
+Bananas,Bonus,0.8,Food 2,,,,1,,,,Rainforest
+Cattle,Bonus,1,Food 2,,,,1,,,,Grassland+Flat
+Sheep,Bonus,1,Food 2,,,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
 Deer,Bonus,0.9,Production 1,,,,1,,,,Tundra+Flat | Tundra+Hills | Forest
-Fish,Bonus,1.2,Food 1,,,,1,,,,Coast | Reef
+Fish,Bonus,1.2,Food 2,,,,1,,,,Coast | Reef
 Crabs,Bonus,1,Gold 2,,,,1,,,,Coast
 Stone,Bonus,1,Production 1,,,,1,,,,Grassland+Flat | Grassland+Hills
 Copper,Bonus,0.9,Gold 2,,,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Snow+Hills

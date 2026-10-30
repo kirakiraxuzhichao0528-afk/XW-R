@@ -18,6 +18,7 @@ POP_RUNS = {
 	'm3a': {'FoodPerCitizen': 1.5, 'FoodPerPopStep': 3},
 	'm3b': {'FoodPerCitizen': 1.5, 'FoodPerPopStep': 1, 'AssignFoodSurplus': 8},
 	'm3d': {'FoodPerCitizen': 1.25, 'FoodPerPopStep': 2, 'TileFood': 0.1},
+	'b50b': {'FoodPerCitizen': 1, 'FoodPerPopStep': 1.5},   # 80 × 52 新图（M2）、信徒寿命 160；规则兜底余粮够 2 就挑别的，吃粮降了 g 也跟着降
 }
 POP_CALIBRATE = ['m3a', 'm3d']   # m3b 种地先留 8、饿死多一倍，死亡率不能代表照常的局
 
@@ -41,6 +42,9 @@ def pop_params(overrides):
 		p.update(read_table_numbers(params, 1, 2, sec))
 	p.update(read_table_numbers(os.path.join(data, 'AIRules.csv'), 1, 2, 'Threshold'))
 	p['TurnsPerYear'] = read_table_numbers(params, 1, 2, 'Aging').get('TurnsPerYear', 4.0)
+	p.setdefault('CapitalFood', 0.0)      # 首都另加的粮（王座）
+	p.setdefault('CapitalHousing', 0.0)   # 首都另加的住房（王座，在 1 之外）
+	p.setdefault('CenterFood', 3.0)       # 城中心那一格的粮
 	p.setdefault('TileFood', 0.0)   # 乙（地块加粮）每个市民平均多出的粮；m3d 那一版实测约 +0.1（麦田少）
 	for k, v in overrides.items():
 		p[k] = float(v)
@@ -77,7 +81,7 @@ def pop_calibrate(cur):
 	d：每人每回合离开城的率（老死为主，含饿死、战死、出城），由第 300 → 400 回合「长出来的 − 实际涨的」反推：d = (S ÷ C(n) − dn/dt) ÷ n
 	"""
 	pts, ds = [], []
-	for run in POP_CALIBRATE:
+	for run in (arg('--calib').split(',') if arg('--calib') else POP_CALIBRATE):
 		rp = dict(pop_params({}), **POP_RUNS[run])
 		s = pop_series(cur, run)
 		if 400 not in s:
@@ -122,8 +126,8 @@ def pop_simulate(p, cal, turns=400, sites=None, civ_births=None, believer_share=
 		for c in civs:
 			for i, n in enumerate(c['cities']):
 				g = cal['a'] - cal['b'] * n + p['TileFood'] + CITY_QUALITY[i % len(CITY_QUALITY)]
-				S = 3.0 + (g - p['FoodPerCitizen']) * n
-				room = housing - n
+				S = p['CenterFood'] + (g - p['FoodPerCitizen']) * n + (p['CapitalFood'] if i == 0 else 0.0)
+				room = housing + (p['CapitalHousing'] if i == 0 else 0.0) - n
 				hs = 0.0 if room <= 0 else 0.5 if room <= 1 else 1.0
 				grow = max(0.0, S) / grow_cost(n, p) * hs
 				starve = -S / max(1.0, n) if S < 0 else 0.0
@@ -148,7 +152,7 @@ def pop_simulate(p, cal, turns=400, sites=None, civ_births=None, believer_share=
 def pop_report(m, overrides):
 	cal = pop_calibrate(m.cur)
 	print('calibration (%s): g(n) = %.2f - %.3f n per citizen outside the center; leave rate d = %.4f per person per turn (%s)' % (
-		', '.join(POP_CALIBRATE), cal['a'], cal['b'], cal['d'], ', '.join('%.4f' % x for x in cal['ds'])))
+		arg('--calib') or ', '.join(POP_CALIBRATE), cal['a'], cal['b'], cal['d'], ', '.join('%.4f' % x for x in cal['ds'])))
 	s = pop_series(m.cur, m.run)
 	last = s[max(s)]
 	run_p = dict(pop_params({}), **POP_RUNS.get(m.run, {}))
