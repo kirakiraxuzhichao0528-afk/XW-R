@@ -68,9 +68,11 @@ Threshold,GuardPostValue,6,城里的人：城受威胁（步行 5 步内有交�
 Threshold,HermitPostValue,3,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）
 Threshold,SmithPostValue,10,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；比一格没修的草原高、比修了麦田的低。L9c-M3 地块粮 +1 后草原值 8，由 8 改 10）
 Threshold,PromoteNeedExtraExplorers,1,普通人：本国有人晋升只差安抚物时，探查落叶之地多派几个（晋升补给，L8c6-5）
-Threshold,MaxExplorers,2,普通人：每个文明同时最多几个人在外面探查落叶之地
+Threshold,MaxExplorers,4,普通人：每个文明同时最多几个人在外面探查落叶之地（L9c 信徒过半由 2 改：图常常比去探的人多）
 Threshold,ExploreMaxDistance,15,普通人：落叶之地离派出城最多几格
 Threshold,PromoteNeedExtraMaps,2,城主：本国有人晋升只差安抚物时，「秘藏神启」多挂到几张（晋升补给，L8c6-5）
+Threshold,CraftPromoteReserve,2,城主：打造挑安抚物时只给本国名单上前这么多个「拿上就能升」的人留件，其余的能拿去打造（L9c 信徒过半用户定甲；每国每回合只升 1 人。集市、拍卖照旧给所有能升的人留）
+Threshold,AppeasementStockCap,6,城主：本国首都库里的安抚物 + 各城正在做的「凝固理性」少于这么多件、或本国有人晋升只差安抚物，才挂「凝固理性」（L9c 信徒过半，占位）
 Threshold,TreasureMapStockCap,10,城主：本文明手里没探的图 + 正在做的「秘藏神启」项目到这么多就不再挂这个项目
 Threshold,BlueprintCopyStock,1,城主：本国各城库里的图纸抄本少于这么多张才挂「抄录图纸」（挂了这回合学院不做术式研究；第一版落地 L9c T1，占位）
 Threshold,TradeNeedSelfPromote,2,交易需求表（第一版落地 L9c T3，2026-10-30 用户定，数是起点）：自己晋升用得上的安抚物，出价上限 = 估价 × 这个；集市上的价不超过它也买

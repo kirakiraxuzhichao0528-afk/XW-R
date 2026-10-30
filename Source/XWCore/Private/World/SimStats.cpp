@@ -16,6 +16,8 @@
 #include "World/Relations.h"
 #include "World/Holdings.h"
 #include "World/Items.h"
+#include "World/Projects.h"
+#include "World/ResourceTypes.h"
 #include "World/AIDecisions.h"
 #include "World/ItemTypes.h"
 #include "World/Sequence.h"
@@ -373,7 +375,25 @@ namespace
 					if (Wearing.Contains(H)) { ++RankedWearing; }
 				}
 				const FGear G = ByCiv.FindRef(Civ);
-				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s equipment: worn %d, stored %d, carried %d | ranked %d, ranked wearing %d"), Turn, *C->Name, G.Worn, G.Stored, G.Carried, Ranked, RankedWearing);
+				// 打造卡在哪（L9c 信徒过半）：各城挂「打造」的检查结果（不带单子，过了区域与楼就报单子不对 = 能挂）；奇珍够打一件（2 份）的种数
+				int32 CraftOpen = 0, CraftLocked = 0, CraftNoPlace = 0, CraftBusy = 0, LuxKinds = 0;
+				TArray<FCityHandle> CivCities;
+				World.GetCities().GetCitiesOf(Civ, CivCities);
+				for (FCityHandle CH : CivCities)
+				{
+					const EProjectResult R = XWProject::CanStart(World, CH, TEXT("Craft"));
+					if (R == EProjectResult::Ok || R == EProjectResult::BadCraftOrder) { ++CraftOpen; }
+					else if (R == EProjectResult::NotUnlocked) { ++CraftLocked; }
+					else if (R == EProjectResult::DistrictBusy) { ++CraftBusy; }
+					else { ++CraftNoPlace; }
+				}
+				for (const TPair<FName, float>& S : C->ResourceStockpile)
+				{
+					const FResourceDefinition* Def = XWResources::Find(S.Key);
+					if (Def && Def->Class == EResourceClass::Luxury && S.Value >= 2.0f) { ++LuxKinds; }
+				}
+				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s equipment: worn %d, stored %d, carried %d | ranked %d, ranked wearing %d | craft cities open %d, busy %d, locked %d, no smithy %d | luxury kinds >= 2: %d"),
+					Turn, *C->Name, G.Worn, G.Stored, G.Carried, Ranked, RankedWearing, CraftOpen, CraftBusy, CraftLocked, CraftNoPlace, LuxKinds);
 			}
 		}
 		// 持有的账按产出与原因的合计（第一版落地 L9c-E4，数值模型读）：从开局起的累计，进（落到持有者手里）、出（从持有者手里走）；

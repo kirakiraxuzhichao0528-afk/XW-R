@@ -336,6 +336,9 @@ def main():
 	elif '--pop' in sys.argv:
 		from model_pop import pop_report   # 人口与粮（L9c-M3，Scripts/econ/model_pop.py）
 		pop_report(m, overrides)
+	elif '--rank' in sys.argv:
+		from model_rank import rank_projection   # 信徒及以上的占比（L9c 信徒过半，Scripts/econ/model_rank.py）
+		rank_projection(m, sys.argv)
 	elif '--money' in sys.argv:
 		from model_trade import money_model
 		money_model(m, overrides)

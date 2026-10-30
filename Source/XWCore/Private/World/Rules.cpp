@@ -870,9 +870,10 @@ namespace
 {
 	/**
 	 * 首都库里给晋升留的安抚物（e4，用户定甲；L9c-1c 起 2026-10-29 用户定甲：只给现在就能升的人留）：本国的人里除了安抚物都够了的，
-	 * 照规则兜底的挑法挑出这几件、拿着它们一升就成的，留下这几件；没人能升就不占，打造、集市照常
+	 * 照规则兜底的挑法挑出这几件、拿着它们一升就成的，留下这几件；没人能升就不占，打造、集市照常。
+	 * MaxPeople：只给本国名单上前几个能升的人留（打造用，L9c 信徒过半用户定甲：每国每回合只升 1 人，给几百人同时留件会让打造永远拿不到料）
 	 */
-	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock);
+	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople = MAX_int32);
 	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock);
 
 	/** 集市不挂给晋升留的安抚物（三级交易，L8c6b） */
@@ -897,9 +898,10 @@ namespace
 		return Sorted;
 	}
 
-	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock)
+	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople)
 	{
 		TSet<FItemHandle> Out;
+		int32 People = 0;
 		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
 		if (!C) { return Out; }
 		TArray<FItemHandle> Left = Stock;   // 前一个人留下的，后面的人不再算
@@ -916,6 +918,7 @@ namespace
 				if (Stock.Contains(I)) { Out.Add(I); }
 				Left.Remove(I);
 			}
+			if (++People >= MaxPeople) { break; }
 		}
 		return Out;
 	}
@@ -1008,7 +1011,7 @@ namespace
 			if (It && XWEquipment::Find(It->DefId)) { ++Unworn; }
 		}
 		if (Unworn >= (int32)XWAIRules::GetThreshold(TEXT("EquipmentStockCap"), &Civ)) { return; }
-		const TSet<FItemHandle> Reserved = ReservedForPromotion(World, City.Civilization, Stock);
+		const TSet<FItemHandle> Reserved = ReservedForPromotion(World, City.Civilization, Stock, (int32)XWAIRules::GetThreshold(TEXT("CraftPromoteReserve")));   // 只给接下来要升的几个人留（L9c 信徒过半）
 		FDistrictHandle District;
 		XWProject::CanStart(World, Obs.City, Parts.Project, &District);
 		const float Times = XWAIRules::GetThreshold(TEXT("ProjectReserveMultiple"));

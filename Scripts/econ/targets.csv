@@ -1,4 +1,5 @@
 Metric,Op,Value,Note
+econ:ranked_share:400,>=,0.5,第 400 回合信徒及以上占全部人口至少一半（L9c 信徒过半，2026-10-30 用户定）
 econ:ranked:150,>=,3,第 150 回合全世界信徒及以上至少 3 人（L9c 第一组）
 econ:era,!=,Ancient,第 400 回合不再是远古（进古典要 3 人到主教）
 ratio:Chronicle:OracleExpired/OracleDealt,<,0.5,神谕过期率低于一半

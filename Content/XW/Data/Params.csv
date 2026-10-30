@@ -197,6 +197,7 @@ UnitAction,MarshFoodScale,1,排干沼泽只给食物
 FallenLeaf,SearchRadius,12,秘藏神启：挂项目那座城几格内找还没人有图的落叶之地，没有就在那里落一处新的（第一版落地 L5d，挖宝并进落叶之地）
 FallenLeaf,ExploreTurnsNeeded,2,落叶之地：带图的人要站满几回合（沙海迷路再多一回合）
 FallenLeaf,ThresholdPerDifficulty,4,落叶之地：每高一级难度，判定时属性先扣几（成功率 = (属性 − 8 − 扣的) ÷ 10，夹在 10%~95%）
+FallenLeaf,AppeasementsPerSite,2,落叶之地：探查成功开几件安抚物（第二件起换一种，挑首都库里最少的那种；L9c 信徒过半由 1 改）
 FallenLeaf,DifficultyPerTiles,6,落叶之地的难度：离最近的城（开局看起始点）每这么多格 +1，1 ~ 4
 Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）

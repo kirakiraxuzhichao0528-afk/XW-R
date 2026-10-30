@@ -246,6 +246,8 @@ struct FFallenLeafParams
 	float ThresholdPerDifficulty = 4.0f;
 	/** 难度按离最近的城（或起始点）的距离：每这么多格 +1，1 ~ 4 */
 	int32 DifficultyPerTiles = 6;
+	/** 探查成功开几件安抚物（第二件起换一种：首都库里最少的那种；L9c 信徒过半） */
+	int32 AppeasementsPerSite = 2;
 };
 
 /** 落叶之地的一种（`FallenLeafKinds.csv` 一行） */
@@ -372,6 +374,10 @@ namespace XWExploration
 
 	/** 秘藏神启的道具 Id */
 	XWCORE_API FName GetMapDefId();
+	/** 区域项目「凝固理性」的结果 Id（L9c 信徒过半） */
+	XWCORE_API FName GetAppeasementResultId();
+	/** 凝固理性交一件：品级照 `AppeasementTiers.csv` 第 1 行掷，种类挑首都库里最少的（同样少按表序），凝固的理性从犹格池划，进首都库；首都库放不下返回空（下回合再交） */
+	XWCORE_API FItemHandle CondenseAppeasement(FXWWorld& World, FCityHandle City);
 	/** 判定成功率 = (属性 − 8 − 门槛) ÷ 10，夹在 10%~95% */
 	XWCORE_API float GetCheckChance(float Attribute);
 	XWCORE_API const FFallenLeafKindDef* FindLeafKind(FName Id);

@@ -26,7 +26,7 @@ namespace
 		TEXT("HousingLooseWeight"), TEXT("WallBonus"), TEXT("ProjectReserveMultiple"), TEXT("BuyTileGoldReserve"), TEXT("BuyTileMinScore"), TEXT("ResourceBonus"), TEXT("PurgeMaxRatio"),
 		TEXT("OutworkPopulationRatio"), TEXT("MinStayInCity"), TEXT("RetreatEnemyDistance"), TEXT("ImproveMinGain"), TEXT("WorkedTileBonus"), TEXT("BuildersPerCity"), TEXT("JobMaxWait"),
 		TEXT("SettleMinPopulation"), TEXT("SettleMaxDistance"), TEXT("SettleDistanceDiscount"), TEXT("SettleMinScore"), TEXT("MaxSettlers"), TEXT("SpecialistMinNetGain"),
-		TEXT("MaxExplorers"), TEXT("ExploreMaxDistance"), TEXT("TreasureMapStockCap"), TEXT("AppeasementStockCap"), TEXT("HillExploreMinDivinity"), TEXT("BlueprintCopyStock"),
+		TEXT("MaxExplorers"), TEXT("ExploreMaxDistance"), TEXT("TreasureMapStockCap"), TEXT("AppeasementStockCap"), TEXT("CraftPromoteReserve"), TEXT("HillExploreMinDivinity"), TEXT("BlueprintCopyStock"),
 		TEXT("TradeNeedSelfPromote"), TEXT("TradeNeedCarePerPoint"), TEXT("TradeCareLine"), TEXT("TradeNeedCivPromote"), TEXT("TradeNeedGearMax"), TEXT("TradeNeedCraftLack"), TEXT("TradeNeedLuxuryPerSerenity"), TEXT("TradeNeedLikerShare"), TEXT("TradeNeedBlueprintPerGrade"), TEXT("TradeNeedHoard"), TEXT("TradeLuxuryKeep"), TEXT("TradeBidGoldShare"),   // 交易与拍卖（L9c）
 		TEXT("MaxPreachers"), TEXT("PreachMaxDistance"),
 		TEXT("MaxTrialTeams"), TEXT("TrialMaxDistance"), TEXT("TrialMinSuccessRate"), TEXT("TrialMaxLossStreak"), TEXT("EquipmentStockCap"),

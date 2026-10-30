@@ -218,10 +218,31 @@ namespace
 		return Capacity < 0 || XWItems::GetUsedSlots(World, Where) < Capacity;
 	}
 
-	/** 一件安抚物：凝固的理性从犹格池划走（守恒），进首都库，放不下就留在那一格 */
-	FItemHandle GiveAppeasement(FXWWorld& World, FCivilizationHandle Civ, int32 Tile, EAppeasementTier Tier)
+	/** 首都库里最少的那种安抚物（同样少按表序），跳过 Exclude 里的；种类表空时返回 NAME_None（L9c 信徒过半） */
+	FName PickScarceKind(const FXWWorld& World, FCityHandle Capital, const TArray<FName>& Exclude)
 	{
-		FName Kind = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Tile));
+		TMap<FName, int32> Have;
+		if (Capital.IsSet())
+		{
+			TArray<FItemHandle> Stock;
+			XWItems::GetStoredIn(World, Capital, Stock);
+			for (FItemHandle H : Stock) { if (const FItemInstance* It = World.Items.Find(H)) { ++Have.FindOrAdd(It->DefId); } }
+		}
+		FName Best;
+		int32 BestCount = MAX_int32;
+		for (const FAppeasementKindDef& D : XWAppeasementKinds::GetAll())
+		{
+			if (Exclude.Contains(D.Id)) { continue; }
+			const int32 N = Have.FindRef(D.Id);
+			if (N < BestCount) { Best = D.Id; BestCount = N; }
+		}
+		return Best;
+	}
+
+	/** 一件安抚物：凝固的理性从犹格池划走（守恒），进首都库，放不下就留在那一格；Kind 空 = 看那一格的地形 */
+	FItemHandle GiveAppeasement(FXWWorld& World, FCivilizationHandle Civ, int32 Tile, EAppeasementTier Tier, FName Kind = NAME_None)
+	{
+		if (Kind.IsNone()) { Kind = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Tile)); }
 		if (Kind.IsNone()) { Kind = FName(TEXT("Appeasement.Generic")); }
 		FItemInstance Item = XWAppeasement::MakeAtTier(Kind, Tier);
 		Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);
@@ -1034,10 +1055,24 @@ namespace
 			return;
 		}
 
-		const EAppeasementTier Tier = XWExploration::PickLeafTier(World, Site.Tile, Site.Kind, Site.Difficulty, RollFraction(World));
-		const FItemHandle Placed = GiveAppeasement(World, Person->Civilization, Site.Tile, Tier);
-		UE_LOG(LogTemp, Log, TEXT("[XW] %s searched a fallen leaf place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *XWItems::Describe(World, Placed), *Detail);
-		NoteLeaf(World, Site.Explorer, Site.Tile, 1, XWItems::Describe(World, Placed));
+		// 开几件（L9c 信徒过半）：第一件看那一格的地形，第二件起换一种（首都库里最少的那种），各掷各的品级
+		const int32 Pieces = FMath::Max(1, LP.AppeasementsPerSite);
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(Person->Civilization);
+		TArray<FName> Kinds;
+		TArray<FString> Found;
+		for (int32 I = 0; I < Pieces; ++I)
+		{
+			FName Piece;
+			if (I > 0) { Piece = PickScarceKind(World, Capital, Kinds); }
+			if (Piece.IsNone()) { Piece = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Site.Tile)); }
+			if (Piece.IsNone()) { Piece = FName(TEXT("Appeasement.Generic")); }
+			Kinds.Add(Piece);
+			const EAppeasementTier Tier = XWExploration::PickLeafTier(World, Site.Tile, Site.Kind, Site.Difficulty, RollFraction(World));
+			Found.Add(XWItems::Describe(World, GiveAppeasement(World, Person->Civilization, Site.Tile, Tier, Piece)));
+		}
+		const FString What = FString::Join(Found, TEXT(", "));
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s searched a fallen leaf place (%s): found %s. %s"), *Person->Name, *Site.Kind.ToString(), *What, *Detail);
+		NoteLeaf(World, Site.Explorer, Site.Tile, Found.Num(), What);
 		Finish();
 	}
 
@@ -1388,6 +1423,20 @@ float GetFeudDanger(const FXWWorld& World, FPersonHandle Leader, const TArray<FP
 // --- 落叶之地 -------------------------------------------------------------------
 
 FName GetMapDefId() { return FName(TEXT("TreasureMap")); }
+
+FName GetAppeasementResultId() { return FName(TEXT("Appeasement")); }
+
+FItemHandle CondenseAppeasement(FXWWorld& World, FCityHandle CityHandle)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	const FCityHandle Capital = City ? World.GetCities().GetCapitalOf(City->Civilization) : FCityHandle();
+	if (!HasRoom(World, Capital)) { return FItemHandle(); }
+	FName Kind = PickScarceKind(World, Capital, {});
+	if (Kind.IsNone()) { Kind = FName(TEXT("Appeasement.Generic")); }
+	FItemInstance Item = XWAppeasement::MakeAtTier(Kind, XWAppeasement::RollTier(1, World.GetRandom(EXWRandom::Exploration)));
+	Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);   // 守恒：从犹格池划
+	return XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
+}
 
 float GetCheckChance(float Attribute) { const FExplorationParams& P = XWParams::Get<FExplorationParams>(); return FMath::Clamp((Attribute - P.CheckAttrBase) / P.CheckAttrSpan, P.CheckChanceMin, P.CheckChanceMax); }
 
