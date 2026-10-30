@@ -600,7 +600,23 @@ namespace
 		return Count;
 	}
 
-	/** 项目（打造除外）：要花的那种货币 ≥ 花费 × 留钱倍数才挂；「秘藏神启」手里的图够了就不挂；「凝固理性」首都库够了、又没人差就不挂 */
+	/** 本国有没有信徒及以上的人一件装备都没穿（L9c 多加安抚物获取甲4：凝固理性也给打造备料） */
+	bool WantsGear(const FXWWorld& World, FCivilizationHandle CivHandle)
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return false; }
+		for (FPersonHandle H : Civ->People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || P->Rank == ESequenceRank::Mortal || !XWLifeStage::IsAdult(*P)) { continue; }
+			bool bWorn = false;
+			for (const FItemHandle& Slot : P->EquipSlots) { bWorn |= Slot.IsSet(); }
+			if (!bWorn) { return true; }
+		}
+		return false;
+	}
+
+	/** 项目（打造除外）：要花的那种货币 ≥ 花费 × 留钱倍数才挂；「秘藏神启」手里的图够了就不挂；「凝固理性」首都库够了、又没人差、也没人缺装备（或库已到装备备料线）就不挂 */
 	bool WantsAppeasement(const FXWWorld& World, FCivilizationHandle CivHandle);
 
 	/**
@@ -656,8 +672,12 @@ namespace
 			if (!Def) { continue; }
 			if (C.Id == TEXT("HiddenOracle") && HeldMapCount(World, Obs_Civ(World, Obs)) >= (int32)XWAIRules::GetThreshold(TEXT("TreasureMapStockCap"))   // 图够了先探（d5）
 				&& (HeldMapCount(World, Obs_Civ(World, Obs)) >= (int32)(XWAIRules::GetThreshold(TEXT("TreasureMapStockCap")) + XWAIRules::GetThreshold(TEXT("PromoteNeedExtraMaps"))) || !WantsAppeasement(World, Obs_Civ(World, Obs)))) { continue; }   // 有人晋升差安抚物：多挂几张（L8c6-5）
-			if (C.Id == TEXT("CondenseReason") && AppeasementStockCount(World, Obs_Civ(World, Obs)) >= (int32)XWAIRules::GetThreshold(TEXT("AppeasementStockCap"))
-				&& !WantsAppeasement(World, Obs_Civ(World, Obs))) { continue; }   // 首都库够了、没人只差安抚物：不凝（L9c 信徒过半）
+			if (C.Id == TEXT("CondenseReason"))
+			{
+				const int32 Stock = AppeasementStockCount(World, Obs_Civ(World, Obs));
+				if (Stock >= (int32)XWAIRules::GetThreshold(TEXT("AppeasementStockCap")) && !WantsAppeasement(World, Obs_Civ(World, Obs))
+					&& (Stock >= (int32)XWAIRules::GetThreshold(TEXT("AppeasementGearCap")) || !WantsGear(World, Obs_Civ(World, Obs)))) { continue; }   // 首都库够了、没人只差安抚物、也没人缺装备：不凝（L9c 信徒过半；缺装备那条 L9c 多加安抚物获取甲4）
+			}
 			if (C.Id == TEXT("CondenseReason") && Out.ContainsByPredicate([&C](const FXWCommand& O) { return O.Verb == ECommandVerb::StartProject && O.City == C.City && O.Id == TEXT("HiddenOracle"); })) { continue; }   // 圣地一次只挂一个：这回合挂了秘藏神启就不凝
 			const float Cost = Def->CostYield == EYieldType::Num ? 0.0f : XWProject::GetCostAmount(World, Obs_Civ(World, Obs), *Def);
 			const float Have = Def->CostYield == EYieldType::Num ? 0.0f : XWHoldings::Get(World, FHolder::OfCity(Obs.City), Def->CostYield);   // 本城的库（L4-1）

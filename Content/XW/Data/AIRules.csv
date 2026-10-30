@@ -72,7 +72,8 @@ Threshold,MaxExplorers,4,普通人：每个文明同时最多几个人在外面�
 Threshold,ExploreMaxDistance,15,普通人：落叶之地离派出城最多几格
 Threshold,PromoteNeedExtraMaps,2,城主：本国有人晋升只差安抚物时，「秘藏神启」多挂到几张（晋升补给，L8c6-5）
 Threshold,CraftPromoteReserve,2,城主：打造挑安抚物时只给本国名单上前这么多个「拿上就能升」的人留件，其余的能拿去打造（L9c 信徒过半用户定甲；每国每回合只升 1 人。集市、拍卖照旧给所有能升的人留）
-Threshold,AppeasementStockCap,6,城主：本国首都库里的安抚物 + 各城正在做的「凝固理性」少于这么多件、或本国有人晋升只差安抚物，才挂「凝固理性」（L9c 信徒过半，占位）
+Threshold,AppeasementStockCap,12,城主：本国首都库里的安抚物 + 各城正在做的「凝固理性」少于这么多件、或本国有人晋升只差安抚物，才挂「凝固理性」（L9c 信徒过半，占位）；L9c 多加安抚物获取 6 → 12，用户定甲4
+Threshold,AppeasementGearCap,24,城主：本国有信徒及以上的人一件装备都没穿时，首都库的安抚物 + 正在凝的少于这么多件也挂「凝固理性」（给打造备料，L9c 多加安抚物获取甲4；上限免得料对不上属性时一直凝）
 Threshold,TreasureMapStockCap,10,城主：本文明手里没探的图 + 正在做的「秘藏神启」项目到这么多就不再挂这个项目
 Threshold,BlueprintCopyStock,1,城主：本国各城库里的图纸抄本少于这么多张才挂「抄录图纸」（挂了这回合学院不做术式研究；第一版落地 L9c T1，占位）
 Threshold,TradeNeedSelfPromote,2,交易需求表（第一版落地 L9c T3，2026-10-30 用户定，数是起点）：自己晋升用得上的安抚物，出价上限 = 估价 × 这个；集市上的价不超过它也买
