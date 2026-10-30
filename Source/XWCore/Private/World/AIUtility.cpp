@@ -104,6 +104,8 @@ namespace
 		int32 Every = 1;
 		bool bSocial = false;
 		bool bAskModel = false;
+		/** 考量连乘加补偿（IAUS，L9c 相遇与打仗）：每项按 v + (1 − v) × (1 − 1/n) × v 抬，n 项连乘不再一项小就整体归零 */
+		bool bCompensate = false;
 	};
 
 	struct FTables
@@ -206,6 +208,7 @@ namespace
 			if (!XWData::FindEnumByName(Cadence, &GetAICadenceId, D.Cadence)) { OutErrors.Add(T.Where(Row, TEXT("Cadence")) + TEXT(" must be Turn / Every:N / Year / Event")); continue; }
 			D.bSocial = T.Get(Row, T.FindColumn(TEXT("Social"))) == TEXT("Yes");
 			D.bAskModel = T.Get(Row, T.FindColumn(TEXT("AskModel"))) == TEXT("Yes");
+			D.bCompensate = T.Get(Row, T.FindColumn(TEXT("Compensate"))) == TEXT("Yes");   // 可选列
 			TArray<FOptionDef>& List = Out.Decisions.FindOrAdd(D.Decision);
 			if (List.ContainsByPredicate([&D](const FOptionDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Option")) + TEXT(" duplicate: ") + D.Id.ToString()); continue; }
 			if (List.Num() > 0 && (List[0].Cadence != D.Cadence || List[0].Every != D.Every)) { OutErrors.Add(T.Where(Row, TEXT("Cadence")) + TEXT(" must be the same for every option of a decision point")); continue; }
@@ -305,9 +308,11 @@ namespace
 				FAIScored S;
 				S.Rank = C.Rank >= 0 ? C.Rank : O.Rank;
 				S.Weight = O.Weight * C.Weight;
+				const float Makeup = O.bCompensate && O.Considers.Num() > 1 ? 1.0f - 1.0f / O.Considers.Num() : 0.0f;
 				for (const FName& Id : O.Considers)
 				{
-					const float V = XWAIUtility::Consider(World, Actor, C, Id);
+					float V = XWAIUtility::Consider(World, Actor, C, Id);
+					V += (1.0f - V) * Makeup * V;
 					S.Parts.Emplace(Id, V);
 					S.Weight *= V;
 				}

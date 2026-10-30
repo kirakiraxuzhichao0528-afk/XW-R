@@ -534,6 +534,12 @@ namespace
 		V.Field(TEXT("DreadLine"), P.DreadLine);
 		V.Field(TEXT("ObsessionLustLine"), P.ObsessionLustLine);
 		V.Field(TEXT("CareLine"), P.CareLine);
+		V.Field(TEXT("ArmRatio"), P.ArmRatio);   // 阶梯（L9c 神谕过期）
+		V.Field(TEXT("EngagedRecentTurns"), P.EngagedRecentTurns);
+		V.Field(TEXT("NearLineGap"), P.NearLineGap);
+		V.Field(TEXT("WalkSlack"), P.WalkSlack);
+		V.Field(TEXT("WalkTilesPerTurn"), P.WalkTilesPerTurn);
+		V.Field(TEXT("PartialShare"), P.PartialShare);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)

@@ -596,6 +596,7 @@ Enum.EPersonJobKind.Preach,布教
 Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,自動探索
 Enum.EPersonJobKind.Garrison,駐留
+Enum.EPersonJobKind.Oracle,神託の遂行
 Enum.EPersonJobKind.Trial,神跡の探索
 Enum.EPersonalityAxis.Default,不明
 Enum.ECognitiveFunction.Ni,内向的直観

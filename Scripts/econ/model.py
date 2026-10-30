@@ -196,7 +196,8 @@ def sweep(m, spec, show):
 
 def measured(m, metric):
 	"""targets.csv 的量：coverage:<组>:<项> · net:<种类>:<avg|share40|share60> · ratio:<组>:<项>/<项> · econ:era · econ:ranked:<回合> · econ:ranked_share:<回合>
-	· city:<回合>:<cities_per_civ|citizens_per_city|max_citizens>（各国 [XW.Econ] 那一行；max = 人最多的那一国的每城平均，首都另无读数） · reason:pool_min"""
+	· city:<回合>:<cities_per_civ|citizens_per_city|max_citizens>（各国 [XW.Econ] 那一行；max = 人最多的那一国的每城平均，首都另无读数） · reason:pool_min
+	· head:<respect|fear|trust>:<回合>（各国的头被几个人到线，各国平均）；Op 写 info 的只报数不判"""
 	p = metric.split(':')
 	cur = m.cur
 	if p[0] == 'coverage':
@@ -246,6 +247,14 @@ def measured(m, metric):
 	if p[0] == 'reason' and p[1] == 'pool_min':
 		r = cur.execute('SELECT MIN(pool) FROM m_reason WHERE run = ?', (m.run,)).fetchone()
 		return r[0] if r and r[0] is not None else 0
+	if p[0] == 'head':   # head:<respect|fear|trust>:<回合>：各国的头被几个人尊敬 / 恐惧 / 信任到线，各国平均（L9c 相遇与打仗，[XW.Econ] 的 toward king 一行）
+		rows = cur.execute("SELECT line FROM m_econ WHERE run = ? AND turn = ? AND line LIKE '%toward king%'", (m.run, int(p[2]))).fetchall()
+		vals = []
+		for (line,) in rows:
+			q = re.search(r'%s>=\d+ (\d+)' % p[1], line)
+			if q:
+				vals.append(int(q.group(1)))
+		return sum(vals) / len(vals) if vals else 0.0
 	raise SystemExit('unknown metric ' + metric)
 
 
@@ -262,6 +271,8 @@ def check(m, overrides):
 		judge = model if (overrides and model != '') else v
 
 		def cmp(x):
+			if t['Op'] == 'info':   # 只报数、线还没定
+				return True
 			if isinstance(x, str):
 				return (x != target) if t['Op'] == '!=' else (x == target)
 			tv = float(target)
@@ -269,7 +280,7 @@ def check(m, overrides):
 		good = cmp(judge)
 		ok_all &= good
 		fmt = lambda x: ('%.3f' % x) if isinstance(x, float) else str(x)
-		print('%-44s %-4s %10s %10s %10s  %s  %s' % (t['Metric'], t['Op'], target, fmt(v), fmt(model) if model != '' else '-', 'PASS' if good else 'FAIL', t.get('Note', '')))
+		print('%-44s %-4s %10s %10s %10s  %s  %s' % (t['Metric'], t['Op'], target, fmt(v), fmt(model) if model != '' else '-', 'INFO' if t['Op'] == 'info' else 'PASS' if good else 'FAIL', t.get('Note', '')))
 	print('\n%s' % ('all pass' if ok_all else 'some fail'))
 
 

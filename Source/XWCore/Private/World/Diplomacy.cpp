@@ -34,6 +34,7 @@
 #include "World/XWWorld.h"
 #include "World/Regime.h"
 #include "World/RegimeTypes.h"
+#include "World/Aging.h"
 #include "Progress/StarDraw.h"
 #include "Core/XWText.h"
 
@@ -114,6 +115,7 @@ const TCHAR* GetDiploOrderResultName(EDiploOrderResult Result)
 	case EDiploOrderResult::Allied:          return TEXT("Allied");
 	case EDiploOrderResult::IsVassal:        return TEXT("IsVassal");
 	case EDiploOrderResult::AlreadySent:     return TEXT("AlreadySent");
+	case EDiploOrderResult::PeaceTooSoon:    return TEXT("PeaceTooSoon");
 	default:                                 return TEXT("?");
 	}
 }
@@ -159,6 +161,7 @@ const TCHAR* GetOpinionSourceName(EOpinionSource Source)
 	case EOpinionSource::SameFront: return XWText::Ptr(TEXT("Enum.EOpinionSource.SameFront"));
 	case EOpinionSource::BorderTension: return XWText::Ptr(TEXT("Enum.EOpinionSource.BorderTension"));
 	case EOpinionSource::RegimeClash: return XWText::Ptr(TEXT("Enum.EOpinionSource.RegimeClash"));
+	case EOpinionSource::GodFeud: return XWText::Ptr(TEXT("Enum.EOpinionSource.GodFeud"));
 	default:                            return TEXT("?");
 	}
 }
@@ -199,6 +202,7 @@ const TCHAR* GetOpinionSourceId(EOpinionSource Value)
 	case EOpinionSource::SameFront: return TEXT("SameFront");
 	case EOpinionSource::BorderTension: return TEXT("BorderTension");
 	case EOpinionSource::RegimeClash: return TEXT("RegimeClash");
+	case EOpinionSource::GodFeud: return TEXT("GodFeud");
 	default: return TEXT("?");
 	}
 }
@@ -630,7 +634,8 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 		return GetFaithFriction(World, By, Target) >= World.DiplomacyParams.FrictionHolyWarLine ? EDiploOrderResult::Ok : EDiploOrderResult::FaithTooLow;
 
 	case EDiploOrder::ProposePeace:
-		return State == EDiplomaticState::War ? EDiploOrderResult::Ok : EDiploOrderResult::WrongState;
+		if (State != EDiplomaticState::War) { return EDiploOrderResult::WrongState; }
+		return Tie && World.GetCurrentTurn() - Tie->SinceTurn < World.DiplomacyParams.PeaceMinTurns ? EDiploOrderResult::PeaceTooSoon : EDiploOrderResult::Ok;   // 开战满几回合才能谈（L9c 相遇与打仗）
 
 	case EDiploOrder::AcceptPeace:
 	case EDiploOrder::RejectPeace:
@@ -679,6 +684,8 @@ namespace
 			XWRelations::AddOpinion(World, Other, By, EOpinionSource::WarOnOthers, bSurprise ? P.OpinionWarOnOthersSurprise : bHoly ? P.OpinionWarOnOthersHoly : P.OpinionWarOnOthersFormal);
 		}
 		NoteChronicle(World, EChronicleKind::WarDeclared, By, Target, bSurprise ? 1 : bHoly ? 2 : 0);
+		UE_LOG(LogTemp, Log, TEXT("[XW.Diplo] turn %d war %s > %s (%s) | weariness %.1f / %.1f"), World.GetCurrentTurn(), *Entities.FindCivilization(By)->Name, *Entities.FindCivilization(Target)->Name,
+			bSurprise ? TEXT("surprise") : bHoly ? TEXT("holy") : TEXT("formal"), GetWarWeariness(World, By), GetWarWeariness(World, Target));   // 长跑诊断（L9c 相遇与打仗）
 	}
 }
 
@@ -727,6 +734,13 @@ EDiploOrderResult Issue(FXWWorld& World, FCivilizationHandle By, FCivilizationHa
 		break;
 
 	case EDiploOrder::AcceptPeace:
+		// 长跑诊断（L9c 相遇与打仗）：打了几回合、谁宣的、谁提的和、双方当时的厌战
+		if (const FDiplomaticTie* War = XWRelations::FindTie(Entities, By, Target))
+		{
+			UE_LOG(LogTemp, Log, TEXT("[XW.Diplo] turn %d peace %s ~ %s after %d turns | declared by %s | proposed by %s | weariness %.1f / %.1f"), Turn, *Entities.FindCivilization(By)->Name, *Entities.FindCivilization(Target)->Name,
+				Turn - War->SinceTurn, War->bDeclaredByUs ? *Entities.FindCivilization(By)->Name : XWRelations::FindTie(Entities, Target, By) && XWRelations::FindTie(Entities, Target, By)->bDeclaredByUs ? *Entities.FindCivilization(Target)->Name : TEXT("-"),
+				*Entities.FindCivilization(Target)->Name, GetWarWeariness(World, By), GetWarWeariness(World, Target));
+		}
 		// 停战：戒备 N 回合，期间谁都不能宣战，到了自动回和平
 		SetState(Entities, By, Target, EDiplomaticState::Guarded, Turn);
 		FindTieMutable(Entities, By, Target)->TruceUntil = Turn + P.TruceTurns;
@@ -1053,6 +1067,18 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 		const FRegimeDef* TheirPolity = XWRegime::GetActive(World, Toward, ERegimeKind::Polity);
 		Out.Contributions[(int32)EOpinionSource::RegimeClash] = MyPolity && TheirPolity && MyPolity->Line != TheirPolity->Line ? P.OpinionRegimeClash : 0.0f;
 	}
+	{
+		// 神谱宿怨（L9c 相遇与打仗）：两国主信的神的途径在神谱上刻意拉远
+		const FGod* Mine = World.GetGods().Find(World.FindGodOf(From));
+		const FGod* Theirs = World.GetGods().Find(World.FindGodOf(Toward));
+		bool bFeud = false;
+		if (Mine && Theirs && Mine->Pathway != Theirs->Pathway)
+		{
+			const FString A = Mine->Pathway.ToString(), B = Theirs->Pathway.ToString();
+			for (const FPantheonRelation& R : XWPantheonContent::GetRelations()) { bFeud |= !R.bNear && ((R.A == A && R.B == B) || (R.A == B && R.B == A)); }
+		}
+		Out.Contributions[(int32)EOpinionSource::GodFeud] = bFeud ? P.OpinionGodFeud : 0.0f;
+	}
 
 	float Sum = 0.0f;
 	for (float V : Out.Contributions) { Sum += V; }
@@ -1222,7 +1248,22 @@ namespace
 		return NAME_None;
 	}
 
-	/** 每回合（结算开头）：还不认识的那几对查一遍，认识了就记身份「认识」、发世界事件（1g-3） */
+	const FName HeardFromKind(TEXT("HeardFrom"));
+
+	/** 记身份「认识」、发世界事件（1g-3） */
+	void Meet(FXWWorld& World, FCivilizationHandle Me, FCivilizationHandle Other, FName Reason)
+	{
+		XWNetwork::SetLabel(World, FNetNode::Of(Me), MetKind, FNetNode::Of(Other), true, Reason);
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::CivMet;
+		E.Civ = Me;
+		E.OtherCiv = Other;
+		XWEvents::Note(World, MoveTemp(E));
+		UE_LOG(LogTemp, Log, TEXT("[XW.Diplo] turn %d met %s > %s (%s)"), World.GetCurrentTurn(), *World.GetEntities().FindCivilization(Me)->Name,
+			*World.GetEntities().FindCivilization(Other)->Name, *Reason.ToString());   // 长跑诊断（L9c 相遇与打仗）
+	}
+
+	/** 每回合（结算开头）：还不认识的那几对查一遍，认识了就记身份「认识」、发世界事件（1g-3）；年头再算听闻 */
 	void TickAcquaintance(FXWWorld& World, const TArray<FCivilizationHandle>& Civs)
 	{
 		for (FCivilizationHandle Me : Civs)
@@ -1236,12 +1277,32 @@ namespace
 				if (!bScanned) { CollectRemembered(World, Me, Remembered); bScanned = true; }
 				const FName Reason = MeetReason(World, Me, Other, Remembered);
 				if (Reason.IsNone()) { continue; }
-				XWNetwork::SetLabel(World, FNetNode::Of(Me), MetKind, FNetNode::Of(Other), true, Reason);
-				FWorldEvent E;
-				E.Kind = EWorldEventKind::CivMet;
-				E.Civ = Me;
-				E.OtherCiv = Other;
-				XWEvents::Note(World, MoveTemp(E));
+				Meet(World, Me, Other, Reason);
+			}
+		}
+
+		// 听闻（L9c 相遇与打仗）：我认识 B、B 认识 C，两段都在之后满 HearsayYears 年，我也认识 C（事由 Heard）。
+		// 「从哪一回合起两段都在」记进关系网络计数 HeardFrom（我 → C，值 = 回合 + 1，0 = 还没有）；年头查一次
+		if (!XWAging::IsNewYear(World)) { return; }
+		const int32 Turn = World.GetCurrentTurn();
+		const int32 Need = World.DiplomacyParams.HearsayYears * FMath::Max(1, World.AgingParams.TurnsPerYear);
+		for (FCivilizationHandle Me : Civs)
+		{
+			if (!World.GetEntities().FindCivilization(Me)) { continue; }
+			const FNetNode MeNode = FNetNode::Of(Me);
+			for (FCivilizationHandle Other : Civs)
+			{
+				if (Other == Me || !CivStillAround(World, Other) || XWNetwork::HasLabel(World, MeNode, MetKind, FNetNode::Of(Other))) { continue; }
+				const bool bChain = Civs.ContainsByPredicate([&World, Me, Other, MeNode](FCivilizationHandle Mid)
+				{
+					return Mid != Me && Mid != Other && CivStillAround(World, Mid) && XWNetwork::HasLabel(World, MeNode, MetKind, FNetNode::Of(Mid)) && XWNetwork::HasLabel(World, FNetNode::Of(Mid), MetKind, FNetNode::Of(Other));
+				});
+				if (!bChain) { continue; }
+				const int32 Since = XWNetwork::GetCount(World, MeNode, FNetNode::Of(Other), HeardFromKind);
+				if (Since == 0) { XWNetwork::AddCount(World, MeNode, FNetNode::Of(Other), HeardFromKind, Turn + 1); continue; }
+				if (Turn + 1 - Since < Need) { continue; }
+				XWNetwork::AddCount(World, MeNode, FNetNode::Of(Other), HeardFromKind, -Since);
+				Meet(World, Me, Other, TEXT("Heard"));
 			}
 		}
 	}
@@ -1604,7 +1665,13 @@ namespace
 		const FDiplomacyParams& P = World.DiplomacyParams;
 		if (Event.Kind == EWorldEventKind::CityChangedHands)
 		{
-			if (Event.Count == 1) { XWRelations::AddOpinion(World, Event.OtherCiv, Event.Civ, EOpinionSource::TookOurCities, P.OpinionCityTaken); }          // 攻下：原主记「占了我的城」
+			if (Event.Count == 1)   // 攻下：原主记「占了我的城」
+			{
+				XWRelations::AddOpinion(World, Event.OtherCiv, Event.Civ, EOpinionSource::TookOurCities, P.OpinionCityTaken);
+				const FCivilization* Taker = World.GetEntities().FindCivilization(Event.Civ);
+				const FCivilization* Loser = World.GetEntities().FindCivilization(Event.OtherCiv);
+				UE_LOG(LogTemp, Log, TEXT("[XW.Diplo] turn %d city %s < %s"), World.GetCurrentTurn(), Taker ? *Taker->Name : TEXT("-"), Loser ? *Loser->Name : TEXT("-"));   // 长跑诊断（L9c 相遇与打仗）
+			}
 			else if (Event.Count == 2) { XWRelations::AddOpinion(World, Event.Civ, Event.OtherCiv, EOpinionSource::LiberatedOurCity, P.OpinionCityLiberated); }   // 解放：原主（新主人）对解放者记一笔
 		}
 		else if (Event.Kind == EWorldEventKind::PreachStarted)

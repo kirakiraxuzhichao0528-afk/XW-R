@@ -38,6 +38,8 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "LiftGuard", "TargetCiv": 1 },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SurpriseWar", "TargetCiv": 1 },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "War" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "ProposePeace", "TargetCiv": 1, "Expect": "PeaceTooSoon" },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "War", "TurnsAgo": 8 },
   { "Do": "Cmd", "Who": "甲王", "Verb": "ProposePeace", "TargetCiv": 1 },
   { "Do": "Cmd", "Who": "乙王", "Verb": "AcceptPeace", "TargetCiv": 0 },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },

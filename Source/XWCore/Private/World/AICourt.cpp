@@ -110,6 +110,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		TArray<FOracleSuitWant> SuitWants;
 		/** 以玩家的身份跑（主角托管长跑，L8c5b）：令以主角的名义、来源玩家下，花主角的精力，急事可透支 */
 		bool bAsPlayer = false;
+		/** 「办神谕」的候选（L9c 神谕过期）：一个朝廷只试一遍（挑敕令一回合最多试 18 次，每次都重新生成候选；下成一道敕令重建朝廷时清空） */
+		mutable bool bOracleProbed = false;
+		mutable TArray<FAICandidate> OracleProbe;
 	};
 
 	FCourt*& Court() { static FCourt* P = nullptr; return P; }
@@ -123,23 +126,29 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	// --- 神谕要的敕令（第一版落地 L9c-1a）：完成条件 → 规则兜底能下的哪几道敕令（AI/OracleEdicts.csv；没列的 = 守着局面就成） ----------
 
-	TMap<EOracleKind, TArray<FName>>& OracleEdictMap() { static TMap<EOracleKind, TArray<FName>> M; return M; }
+	/** 键：种类（原条件）或「种类.阶」（阶梯的一阶，L9c 神谕过期） */
+	TMap<FName, TArray<FName>>& OracleEdictMap() { static TMap<FName, TArray<FName>> M; return M; }
 	bool& OracleEdictsLoaded() { static bool b = false; return b; }
 
 	void LoadOracleEdicts(TArray<FString>& OutErrors)
 	{
-		TMap<EOracleKind, TArray<FName>> Out;
+		TMap<FName, TArray<FName>> Out;
 		FXWCsvTable T;
 		if (XWData::LoadCsv(TEXT("AI/OracleEdicts.csv"), { TEXT("Kind"), TEXT("Edicts") }, T, OutErrors))
 		{
 			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 			{
-				const FString KindText = T.Get(Row, T.FindColumn(TEXT("Kind")));
+				const FString Key = T.Get(Row, T.FindColumn(TEXT("Kind")));
+				FString KindText = Key, StageText;
+				Key.Split(TEXT("."), &KindText, &StageText);
+				if (StageText.IsEmpty()) { KindText = Key; }
 				EOracleKind Kind = EOracleKind::Num;
+				EOracleStage Stage = EOracleStage::Own;
 				if (!XWData::FindEnumByName(KindText, &GetOracleKindId, Kind)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" unknown oracle kind: ") + KindText); continue; }
+				if (!StageText.IsEmpty() && !XWData::FindEnumByName(StageText, &GetOracleStageId, Stage)) { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" unknown oracle stage: ") + StageText); continue; }
 				TArray<FString> Parts;
 				T.Get(Row, T.FindColumn(TEXT("Edicts"))).ParseIntoArray(Parts, TEXT("|"));
-				TArray<FName>& List = Out.FindOrAdd(Kind);
+				TArray<FName>& List = Out.FindOrAdd(FName(*Key));
 				for (FString& Part : Parts)
 				{
 					Part.TrimStartAndEndInline();
@@ -154,12 +163,14 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	FXWDataTableRegistrar GOracleEdicts(TEXT("AIOracleEdicts"), [](TArray<FString>& OutErrors) { LoadOracleEdicts(OutErrors); });
 
-	/** 这条神谕的完成条件规则兜底能用哪几道敕令办；空 = 守着局面就成 */
+	/** 这条神谕此刻这一阶规则兜底能用哪几道敕令办（「种类.阶」，原条件按「种类」）；空 = 守着局面就成或派人去走 */
 	const TArray<FName>* EdictsFor(const FOracleTask& T)
 	{
 		if (!OracleEdictsLoaded()) { TArray<FString> Errors; LoadOracleEdicts(Errors); XWData::LogErrors(TEXT("AIOracleEdicts"), Errors); }
-		const FOracleTemplate* Def = T.IsSet() ? XWOracles::Find(T.First.Template) : nullptr;
-		return Def ? OracleEdictMap().Find(Def->Kind) : nullptr;
+		if (!T.IsSet()) { return nullptr; }
+		const EOracleStage Stage = XWOracles::GetStage(T);
+		const FString Kind = GetOracleKindId(XWOracles::GetKind(T));
+		return OracleEdictMap().Find(FName(*(Stage == EOracleStage::Own ? Kind : Kind + TEXT(".") + GetOracleStageId(Stage))));
 	}
 
 	void BuildCourt(const FXWWorld& World, FCivilizationHandle Civ, FCourt& Out)
@@ -595,17 +606,12 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		return I;
 	}
 
-	/** 神谕要打击的国（宣战的理由之一） */
+	/** 神谕要打的国（宣战的理由之一）：打仗那一族神谕的交战对象（L9c 神谕过期：原来只认打击，而且拿神去比国，一直对不上） */
 	bool OracleStrikes(const FXWWorld& World, const FCourt& C, FCivilizationHandle Other)
 	{
-		const FOracleSeat* S = XWOracles::FindCivSeat(World, C.Civ);
-		if (!S) { return false; }
-		for (const FOracleTask* T : { &S->Main, &S->Side })
-		{
-			const FOracleTemplate* Tpl = T->IsSet() ? XWOracles::Find(T->First.Template) : nullptr;
-			if (Tpl && Tpl->Kind == EOracleKind::Strike && T->First.Target == N(Other)) { return true; }
-		}
-		return false;
+		TArray<FCivilizationHandle> Foes;
+		XWOracles::GetWarFoes(World, C.Civ, Foes);
+		return Foes.Contains(Other);
 	}
 
 	using FEdictFill = void (*)(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out);
@@ -995,17 +1001,83 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	// 神谕
 
+	bool EdictOpen(const FXWWorld& World, const FCourt& C, const FEdictDef& Def);
+	const TMap<FName, FEdictFill>& Fills();
+
+	/** 这道敕令的候选对不对得上神谕这一阶的对象（交战对象国、目标的人 / 城 / 国；绝望是目标在乎的人；没有对象的都算） */
+	bool HitsOracleTarget(const FXWWorld& World, const FOracleEdictWant& W, const FXWCommand& Cmd)
+	{
+		const bool bWarStage = W.Stage == EOracleStage::Arm || W.Stage == EOracleStage::Declare;
+		if (bWarStage && W.Foe.IsSet()) { return Cmd.TargetCiv == W.Foe; }
+		const EOracleKind K = XWOracles::Find(W.Template) ? XWOracles::Find(W.Template)->Kind : EOracleKind::Num;
+		switch (W.Target.Kind)
+		{
+		case ENetNodeKind::Person:
+			if (K == EOracleKind::Despair && W.Stage == EOracleStage::Own) { return Cmd.Target.IsSet() && Cmd.Target != W.Target.AsPerson() && XWNetwork::Cares(World, W.Target.AsPerson(), Cmd.Target, XWParams::Get<FOracleParams>().CareLine); }
+			return Cmd.Target == W.Target.AsPerson();
+		case ENetNodeKind::City: return Cmd.TargetCity == W.Target.AsCity() || !Cmd.TargetCity.IsSet();
+		case ENetNodeKind::Civilization: return Cmd.TargetCiv == W.Target.AsCivilization();
+		default: return true;
+		}
+	}
+
+	/**
+	 * 办神谕（L9c 神谕过期，2026-10-30 用户定）：这一阶要下敕令的（宣战、历练、处决、派使节、调解、刺杀、离间、美人计……，`AI/OracleEdicts.csv`）
+	 * 「办神谕」就下那一道，对着神谕的对象；要走路的（探索、寻人、越界、出战、剿怪、开拓）派一队人去（差事种类 Oracle，小队带外派工作走）；
+	 * 主线什么都不用下的也派一队（差事的评价）。主线、支线都办；不新增敕令、不抬别的敕令的档（第二轮去掉的 1b 不回来）
+	 */
+	void ProbePursueOracle(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out);
+
 	void FillPursueOracle(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
+		if (!C.bOracleProbed)
+		{
+			XW_DIAG_SCOPE("Court: PursueOracle");   // 性能（规则兜底的性能.md）：试跑那几道敕令的候选填法
+			C.bOracleProbed = true;
+			ProbePursueOracle(World, C, Def, C.OracleProbe);
+		}
+		Out.Append(C.OracleProbe);
+	}
+
+	void ProbePursueOracle(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
+	{
 		const FOracleSeat* S = XWOracles::FindCivSeat(World, C.Civ);
-		if (!S || !S->Main.IsSet()) { return; }
-		const FErrand* E = S->Main.Errand != INDEX_NONE ? XWErrands::Find(World, S->Main.Errand) : nullptr;
-		if (E && E->Status == EErrandStatus::Active) { return; }
-		FXWCommand Cmd = EdictCommand(C, Def);
-		Cmd.Actor = PickLeader(World, C, EAttribute::Intelligence, FPersonHandle(), false, Def.Id);
-		if (!Cmd.Actor.IsSet()) { return; }
-		const int32 Left = S->Main.Deadline - World.GetCurrentTurn();
-		Add(Out, FNetNode::Of(C.Civ), Cmd, 1.0f, TMap<FName, float>(), Left <= Threshold(TEXT("OracleUrgentTurns")) ? 2 : 1);   // 神谕要的：快到期就急
+		if (!S) { return; }
+		TArray<FOracleEdictWant> Wants;
+		XWOracles::GetEdictWants(World, C.Civ, Wants);
+		for (const FOracleEdictWant& W : Wants)
+		{
+			const FOracleTask& T = W.Line == EOracleLine::Main ? S->Main : S->Side;
+			const FErrand* E = T.Errand != INDEX_NONE ? XWErrands::Find(World, T.Errand) : nullptr;
+			if (E && E->Status == EErrandStatus::Active) { continue; }
+			const int32 Left = T.Deadline - World.GetCurrentTurn();
+			const int32 Rank = Left <= Threshold(TEXT("OracleUrgentTurns")) ? 2 : 1;   // 神谕要的：快到期就急
+			if (const TArray<FName>* Ids = EdictsFor(T); Ids && Ids->Num() > 0)
+			{
+				for (FName Id : *Ids)
+				{
+					const FEdictDef* D = XWEdicts::Find(Id);
+					const FEdictFill* Fill = Fills().Find(Id);
+					if (!D || !Fill || Id == Def.Id || !EdictOpen(World, C, *D)) { continue; }
+					TArray<FAICandidate> Probe;
+					(*Fill)(World, C, *D, Probe);
+					for (FAICandidate& P : Probe)
+					{
+						if (P.Commands.Num() == 0 || !HitsOracleTarget(World, W, P.Commands[0])) { continue; }
+						Add(Out, P.Target, P.Commands[0], 1.0f, MoveTemp(P.Inputs), Rank);
+						return;
+					}
+				}
+				continue;
+			}
+			if (!XWOracles::NeedsWalkers(World, *S, T) && W.Line != EOracleLine::Main) { continue; }
+			FXWCommand Cmd = EdictCommand(C, Def);
+			Cmd.bFlag = W.Line == EOracleLine::Side;
+			Cmd.Actor = PickLeader(World, C, EAttribute::Intelligence, FPersonHandle(), false, Def.Id);
+			if (!Cmd.Actor.IsSet()) { return; }
+			Add(Out, FNetNode::Of(C.Civ), Cmd, 1.0f, TMap<FName, float>(), Rank);
+			return;
+		}
 	}
 
 	void FillDeceiveOracle(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
@@ -1307,6 +1379,10 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	/** 这道敕令此刻能不能下：不是挂着的状态、解锁了、不在冷却、钱够（下敕令与神谕的「办得到」共用） */
 	bool EdictOpen(const FXWWorld& World, const FCourt& C, const FEdictDef& Def)
 	{
+		if (XWOracles::IsHoldingStill(World, C.Civ) && (Def.Id == TEXT("DeclareWar") || Def.Id == TEXT("SurpriseWar") || Def.Id == TEXT("HolyWar") || Def.Id == TEXT("Construct") || Def.Id == TEXT("AdoptPlan") || Def.Id == TEXT("Massacre")))
+		{
+			return false;   // 手上有静守（撒托古亚）：不宣战、不营建（L9c 神谕过期戊）
+		}
 		return Def.Status.IsNone() && XWEdicts::IsUnlocked(World, C.Civ, Def) && XWEdicts::GetCooldownLeft(World, C.Civ, Def) <= 0 && !(Def.Gold > 0.0f && C.Gold < Def.Gold);
 	}
 

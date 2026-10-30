@@ -1610,6 +1610,7 @@ RelationCounters.PactNoPreach.Name,不传教承诺到期
 RelationCounters.PactOpenBorders.Name,开放边界到期
 RelationCounters.PactMarket.Name,互市到期
 RelationCounters.PactAllianceOffer.Name,请结盟的来书到期
+RelationCounters.HeardFrom.Name,从哪一回合起听说过这一国
 RelationCounters.LoanPrincipal.Name,借款本金
 RelationCounters.LoanOwed.Name,还欠多少
 RelationCounters.LoanArrears.Name,欠了几年

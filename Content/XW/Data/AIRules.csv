@@ -171,6 +171,7 @@ Threshold,AggressionTendencyScale,0.3,进攻倾向：王的性格那一项 = 这
 Threshold,AggressionWarReason,1.3,进攻倾向到这么多本身算宣战的一条理由（另三条：方针军事、王记仇、神谕要打击）
 Threshold,EnmityKingGrudge,0.5,敌意（L8c8-1）：两个王之间的仇算几成
 Threshold,EnmityOracleStrike,20,敌意：神谕要打击它加多少
+Threshold,EnmityOpinionShare,0.5,敌意：关系值算几成（L9c 相遇与打仗 用户定甲：1 → 0.5；关系值里已含一份边境摩擦）
 Threshold,RevokePolicyRatio,2,撤国策（L8c8）：没立的最好那条的分到立着的最差那条的几倍才撤
 Threshold,PressureCounterRatio,0.8,提反要求（L8c8）：被施压的一方实力比（我 ÷ 发起方）到这么多才提
 # 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变

@@ -86,6 +86,7 @@ enum class EDiploOrderResult : uint8
 	AlreadySent,       // 已经派过代表团（w3）
 	Allied,            // 同盟之间不能宣战、戒备（L7a）
 	IsVassal,          // 藩属不能单独宣战（对宗主宣战就是求独立，L7a）
+	PeaceTooSoon,      // 开战还没满几回合，不能提议和（L9c 相遇与打仗）
 
 	Num
 };
@@ -166,7 +167,11 @@ struct FDiplomacyParams
 	/** 议和提议几回合没人答复就作废 */
 	int32 PeaceOfferTurns = 5;
 	/** 议和后停战几回合 */
-	int32 TruceTurns = 10;
+	int32 TruceTurns = 20;
+	/** 开战后至少几回合才能提议和（L9c 相遇与打仗） */
+	int32 PeaceMinTurns = 8;
+	/** 听闻（L9c 相遇与打仗）：我认识 B、B 认识 C，两段都在之后满这么多年，我也认识 C */
+	int32 HearsayYears = 10;
 	/** 厌战由心境推出（重做落地 1g-2）：宣战时宣战方本国的人绝望一次性加多少：正式 / 突袭（圣战按 HolyWarWearinessScale） */
 	float WearinessDespairFormalWar = 10.0f;
 	float WearinessDespairSurpriseWar = 15.0f;
@@ -209,10 +214,12 @@ struct FDiplomacyParams
 	float OpinionSameFront = 20.0f;
 	/** 边境摩擦（L8c8-2）：两国的城相距不超过几格（格距）算一对；每对加多少（负）、最多加到多少（负） */
 	int32 OpinionBorderTiles = 6;
-	float OpinionBorderPerPair = -4.0f;
-	float OpinionBorderMax = -20.0f;
+	float OpinionBorderPerPair = -6.0f;
+	float OpinionBorderMax = -30.0f;
 	/** 政体不同（L8c8-2）：两国政体不在同一脉 */
 	float OpinionRegimeClash = -5.0f;
+	/** 神谱宿怨（L9c 相遇与打仗）：两国主信的神在神谱上刻意拉远（`PantheonRelations.csv` Near 0） */
+	float OpinionGodFeud = -15.0f;
 	/** 同一阵线：主信古神的人对犹格文明认同每年 + */
 	float SameFrontIdentityPerYear = 2.0f;
 	/** 关系值总数夹在 ± 这个数 */

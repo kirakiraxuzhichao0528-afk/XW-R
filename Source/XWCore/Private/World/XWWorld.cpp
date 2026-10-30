@@ -2282,6 +2282,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 				Done.Kind = EWorldEventKind::Built;
 				Done.City = CityHandle;
 				Done.Id = Note.Id;
+				Done.Count = Note.EnqueuedTurn;   // 哪回合排进队列的（静守神谕只算接下以后开工的，L9c 神谕过期）
 				XW_TICK(XWEvents::Note(*this, MoveTemp(Done)));
 
 				// ⏳ 没盖过戳的（测试直接塞进队列的项）当 0 算 —— ⚠️ 别记成负数

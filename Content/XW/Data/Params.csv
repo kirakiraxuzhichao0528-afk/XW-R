@@ -711,6 +711,12 @@ Oracle,WorshipLine,60,神谕「被膜拜」：对他的尊敬到这么多的人�
 Oracle,DreadLine,40,神谕「恐惧」：对他的恐惧到这么多的人才算（L9c-E1 从代码挪来，数不变）
 Oracle,ObsessionLustLine,60,神谕「执念」：对谁的情欲到这么多算执念（L9c-E1 从代码挪来，数不变）
 Oracle,CareLine,40,神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（L9c-E1 从代码挪来，数不变）
+Oracle,ArmRatio,1.3,神谕阶梯「备战」（L9c 神谕过期）：对交战对象的实力比（我 ÷ 它）到这么多算办成；和规则兜底的宣战线 WarPowerRatio 同数
+Oracle,EngagedRecentTurns,8,神谕阶梯：本国（或神选）的人最近这么多回合里交过手就不再出「出战」那一阶
+Oracle,NearLineGap,10,神谕阶梯：被膜拜、恐惧离线不到这么多的人不够数时先出「显赫」「立威」那一阶
+Oracle,WalkSlack,1.5,要走路的神谕（探索、远行、寻人、越界）：期限 = 档位期限与「走过去所需回合 × 这个」取大（用户 2026-10-30 定庚）
+Oracle,WalkTilesPerTurn,1.4,要走路的神谕：一回合按走这么多格算（人每回合 2 点移动、丘陵森林 2 点）
+Oracle,PartialShare,0.5,计数类神谕到期做到这么多（占要做到的）也算办成、评价只给普通（用户 2026-10-30 定辛）
 YogAbilities,PresenceRadius,3,犹格·索托斯的能力：亲临那一片的半径（格；第一版落地 L5f，占位）
 YogAbilities,PresenceGaze,10,犹格·索托斯的能力：亲临时那一片主流信仰的神（不是本国的神）对主角的注视度 +（占位）
 Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）

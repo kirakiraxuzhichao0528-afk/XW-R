@@ -2,7 +2,8 @@
 # Rank：档（双效用先只留最高档；0 日常 · 1 志向要的 · 2 紧急 · 3 必须）· Weight：底权 · Considers：考量 Id，用 | 隔开，分数相乘
 # Cadence：Turn 每回合 · Every:N 每 N 回合（按人的编号错开）· Year 每年年头 · Event 有事才想（同一个决策点的做法要一样）· Social：Yes = 人际类，外向的想得勤 · AskModel：Yes = 开着大模型时可问
 # L8c3 只放一个样例决策点 Sample（开发命令 XW.AI.Try 试挑用，不接进任何树）；真正的决策点 L8c4 起按游戏设计总纲加
-Decision,Option,Rank,Weight,Considers,Cadence,Social,AskModel,Note
+# Compensate：Yes = 考量连乘加补偿（IAUS：每项按 v + (1 − v) × (1 − 1/n) × v 抬，免得一项小就整体归零；L9c 相遇与打仗只开给外交态度 King.Approach）
+Decision,Option,Rank,Weight,Considers,Cadence,Social,AskModel,Note,Compensate
 Sample,Bold,0,1,Sample.Bold,Turn,No,No,样例：冒险
 Sample,Careful,0,1,Sample.Careful,Turn,No,No,样例：稳妥
 Sample,Social,0,1,Sample.Social,Turn,No,No,样例：交际
@@ -23,11 +24,11 @@ Person.Goal,Faith,0,1,Goal.Faith,Year,No,Yes,个人目标：敬神，对象是�
 Person.Goal,Knowledge,0,0.8,Goal.Curiosity,Year,No,Yes,个人目标：求知
 Person.Goal,Nothing,0,0.35,,Year,No,Yes,个人目标：没有（都不到线时多半落到这里）
 # 王（第一版落地 L8c5，2026-10-26 用户定；卡 DRIVE/规则兜底.md「王」）：别国的王用主角那一套。候选在 World/AICourt.cpp
-King.Approach,Neutral,0,0.6,,Year,No,Yes,外交态度：中立（底权）
-King.Approach,Friendly,0,1.4,A.Like | K.Warm,Year,No,Yes,外交态度：友好（结盟、联姻、通商、援助、传授）
-King.Approach,Guarded,0,1.2,A.Dislike | K.Timid,Year,No,Yes,外交态度：戒备（戒备、收买）
-King.Approach,Hostile,0,1.6,A.Dislike | A.NotWeaker | K.Bold | K.Vengeful,Year,No,Yes,外交态度：敌对（宣战、施压、禁运、密谕）；在打仗 × ApproachWarBoost
-King.Approach,Afraid,0,1,A.Weaker | K.Timid,Year,No,Yes,外交态度：畏惧（求和、施压退让）
+King.Approach,Neutral,0,0.6,,Year,No,Yes,外交态度：中立（底权）,Yes
+King.Approach,Friendly,0,1.4,A.Like | K.Warm,Year,No,Yes,外交态度：友好（结盟、联姻、通商、援助、传授）,Yes
+King.Approach,Guarded,0,1.2,A.Dislike | K.Timid,Year,No,Yes,外交态度：戒备（戒备、收买）,Yes
+King.Approach,Hostile,0,1.6,A.Dislike | A.NotWeaker | K.Bold | K.Vengeful,Year,No,Yes,外交态度：敌对（宣战、施压、禁运、密谕）；在打仗 × ApproachWarBoost,Yes
+King.Approach,Afraid,0,1,A.Weaker | K.Timid,Year,No,Yes,外交态度：畏惧（求和、施压退让）,Yes
 King.Rescript,Approve,0,1,R.Fit | R.Trust,Turn,No,Yes,朱批：准（提议办不成的不准）
 King.Rescript,Reject,0,0.6,R.Unfit | R.Distrust,Turn,No,Yes,朱批：驳
 King.Rescript,Hold,0,0.15,,Turn,No,Yes,朱批：留中

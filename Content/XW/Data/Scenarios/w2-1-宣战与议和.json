@@ -1,5 +1,5 @@
 {
- "Name": "w2-1 宣战与议和：王在城外照样能下令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方本国的人绝望 +10（厌战 = 本国的人悲痛 + 绝望的平均，重做落地 1g-2；不再扣认同）；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；到期自动回和平，厌战回落（交战每回合绝望 +1，只在年头淡忘 20%；一年 4 回合起宣战后第一回合是 11，停战 10 回合里过两个年头，议和时约 9、到期时低于 9 × 0.8）；突袭宣战厌战 +1.5；停战期里能单方面解除戒备；L9c-M3 起每人吃粮 1.5、城里提前长人，新生的人会拉低厌战平均，宣战后那一回合前把存粮清零",
+ "Name": "w2-1 宣战与议和：王在城外照样能下令；和平不能正式宣战；戒备不满 5 回合、没解开拓疆都不能正式宣战；满了能打，宣战方本国的人绝望 +10（厌战 = 本国的人悲痛 + 绝望的平均，重做落地 1g-2；不再扣认同）；议和要对方同意、拒绝和过期都作废；同意后停战（戒备），停战期里两种宣战都不行、存档读回还在；开战满 8 回合以前两边都不能提议和（L9c 相遇与打仗，这里用 Diplo 的 TurnsAgo 把开战拨到 8 回合前，免得多走回合）；到期自动回和平，厌战回落（交战每回合绝望 +1，只在年头淡忘 20%；一年 4 回合起宣战后第一回合是 11，停战 20 回合里过五个年头，到期时低于 9 × 0.8；这些年里乙国有人老死，第二次宣战前乙国厌战约 0.72，突袭再 +15）；突袭宣战厌战 +1.5；停战期里能单方面解除戒备；L9c-M3 起每人吃粮 1.5、城里提前长人，新生的人会拉低厌战平均，宣战后那一回合前把存粮清零",
  "Systems": ["LAND.Diplomacy"],
  "Civs": 2,
  "Peace": true,
@@ -44,6 +44,8 @@
   { "Do": "Food", "City": "甲城", "Value": 0 },
   { "Do": "EndTurn" },
   { "Check": "Weariness", "Civ": 0, "Above": 10.99, "Below": 11.01 },
+  { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace", "Expect": "PeaceTooSoon" },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "War", "TurnsAgo": 8 },
 
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "AcceptPeace", "Expect": "NoOffer" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "ProposePeace" },
@@ -64,17 +66,19 @@
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar", "Expect": "InTruce" },
 
-  { "Do": "EndTurn", "Times": 9 },
+  { "Do": "EndTurn", "Times": 19 },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Guarded" },
   { "Do": "EndTurn" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "Peace" },
   { "Check": "Weariness", "Civ": 0, "Above": 0.5, "Below": 7.2 },
 
+  { "Check": "Weariness", "Civ": 1, "Above": 0.71, "Below": 0.73 },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar" },
   { "Check": "Diplo", "A": 0, "B": 1, "State": "War" },
-  { "Check": "Weariness", "Civ": 1, "Above": 14.99, "Below": 15.01 },
+  { "Check": "Weariness", "Civ": 1, "Above": 15.71, "Below": 15.73 },
   { "Check": "Chronicle", "Kind": "WarDeclared", "Count": 2 },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "SurpriseWar", "Expect": "WrongState" },
+  { "Do": "Diplo", "A": 0, "B": 1, "State": "War", "TurnsAgo": 8 },
   { "Do": "DiploOrder", "By": 1, "Target": 0, "Order": "ProposePeace" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "AcceptPeace" },
   { "Do": "DiploOrder", "By": 0, "Target": 1, "Order": "LiftGuard" },

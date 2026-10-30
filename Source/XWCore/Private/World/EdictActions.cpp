@@ -421,11 +421,12 @@ namespace
 		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免（L4-2）
 		if (Id == TEXT("DeceiveOracle")) { return XWOracles::CheckDeceive(World, Civ, C.bFlag); }
 		if (Id == TEXT("Shelter") && (!Target || Target->Civilization.IsSet() || !XWCamps::GetClan(World, C.Target).IsSet())) { return Fail(TEXT("NotInCamp"), TEXT("Command.EdictNotInCamp")); }   // 收留（L5c）：点营地里的族人   // 欺瞒神谕（L5b）：bFlag true = 谎报完成，false = 拖着
-		if (Id == TEXT("PursueOracle"))   // 办神谕（L5b）：手上有犹格的主线、还没派人
+		if (Id == TEXT("PursueOracle"))   // 办神谕（L5b）：手上有这一条、还没派人；bFlag = 办支线（L9c 神谕过期）
 		{
 			const FOracleSeat* S = XWOracles::FindCivSeat(World, Civ);
-			if (!S || !S->Main.IsSet()) { return Fail(TEXT("NoOracle"), TEXT("Command.OracleNoMain")); }
-			if (S->Main.Errand != INDEX_NONE && XWErrands::Find(World, S->Main.Errand) && XWErrands::Find(World, S->Main.Errand)->Status == EErrandStatus::Active) { return Fail(TEXT("AlreadySent"), TEXT("Command.OracleAlreadySent")); }
+			const FOracleTask* T = S ? (C.bFlag ? &S->Side : &S->Main) : nullptr;
+			if (!T || !T->IsSet()) { return Fail(TEXT("NoOracle"), TEXT("Command.OracleNoMain")); }
+			if (T->Errand != INDEX_NONE && XWErrands::Find(World, T->Errand) && XWErrands::Find(World, T->Errand)->Status == EErrandStatus::Active) { return Fail(TEXT("AlreadySent"), TEXT("Command.OracleAlreadySent")); }
 		}
 		if (Id == TEXT("Quarantine") || Id == TEXT("Reopen"))   // 闭城、开城（灾害，L7c）：本国的城；闭着的不能再闭、开着的不能再开
 		{
@@ -702,6 +703,7 @@ namespace
 		Order.Members = C.People;
 		Order.Goal = Def.Id;
 		if (Def.Id == TEXT("Scandal")) { Order.Goal = C.bFlag ? FName(TEXT("Scandal.Expose")) : FName(TEXT("Scandal.Suppress")); }
+		if (Def.Id == TEXT("PursueOracle") && C.bFlag) { Order.Goal = TEXT("Side"); }   // 办支线的小队（L9c 神谕过期）：神谕按 Goal 挂到支线
 		if (C.TargetCity.IsSet())
 		{
 			Order.Target = FNetNode::Of(C.TargetCity);

@@ -67,6 +67,28 @@ enum class EOracleKind : uint8
 };
 XWCORE_API const TCHAR* GetOracleKindId(EOracleKind Kind);
 
+/**
+ * 阶梯的一阶（L9c 神谕过期，2026-10-30 用户定「按文明的实际状态来，先让宣战、再让打架」）：一阶就是一条完整的神谕。
+ * 出牌时按 `Oracles.csv` 的 Stages 一栏依次判「这一阶还缺不缺」，挑第一个缺的；都不缺就是原条件（Own）。
+ * ⚠️ 存档里存的是下标：只能往后加
+ */
+enum class EOracleStage : uint8
+{
+	Own = 0,     // 原条件（模板的 Kind）
+	Arm,         // 备战：对交战对象的实力比到 ArmRatio
+	Declare,     // 宣战：和交战对象进入战争
+	Engage,      // 出战：本国（或神选）的人交战 档位 次
+	Hunt,        // 剿怪：同出战，去打怪物（杀戮、狂怒打不过别国时）
+	Renown,      // 显赫：建成神迹、攻下城、办成别的神谕（神选：晋升、探索突破）档位 次
+	Intimidate,  // 立威：处决、献祭、扣人质 档位 次
+	Parts,       // 备件：栽培的目标凑得齐晋升要的安抚物
+	Pioneer,     // 开拓：有能建城的空地
+	Gift,        // 备礼：首都库有档位以上的物
+	Victim,      // 备祭：有能献的人（关着的囚、倒下的敌人、心甘情愿的信徒）
+	Num
+};
+XWCORE_API const TCHAR* GetOracleStageId(EOracleStage Stage);
+
 /** 是谁下的：神 / 奈亚冒充的（假神谕）/ 亚当经奈亚递的请求 */
 enum class EOracleSource : uint8 { God = 0, Fake, Adam, Num };
 XWCORE_API const TCHAR* GetOracleSourceId(EOracleSource Source);
@@ -95,6 +117,8 @@ struct FOracleTemplate
 	FString Words;
 	/** 是哪张大阿卡纳（`OracleArcana.csv`，第一版落地 L8c5t）；类（Kind）是完成条件 */
 	FName Arcana;
+	/** 阶梯（L9c 神谕过期）：出牌时依次判的几阶（空 = 只有原条件） */
+	TArray<EOracleStage> Stages;
 };
 
 /** 一张大阿卡纳（`OracleArcana.csv`）：号、认哪几种花色；名字与神的口气在文字表 `OracleArcana.<Id>.Name / Words` */
@@ -135,10 +159,19 @@ struct FOracleGoal
 	FPersonHandle Finder;
 	/** 守护、静守、别献他：期间被破了 */
 	bool bBroken = false;
+	/** 阶梯的这一阶（L9c 神谕过期；Own = 原条件） */
+	EOracleStage Stage = EOracleStage::Own;
+	/** 打仗那一族的交战对象（备战、宣战、出战按它判） */
+	FCivilizationHandle Foe;
+	/** 目标不是死在本国手里：作罢（不罚、不计进过期率） */
+	bool bVoid = false;
 
 	friend FArchive& operator<<(FArchive& Ar, FOracleGoal& G)
 	{
+		uint8 Stage = (uint8)G.Stage;
 		Ar << G.Template << G.God << G.Target << G.People << G.TargetTile << G.Base << G.Goal << G.Count << G.Seen << G.Finder << G.bBroken;
+		Ar << Stage << G.Foe << G.bVoid;   // 存档 173（L9c 神谕过期）
+		G.Stage = (EOracleStage)Stage;
 		return Ar;
 	}
 };
@@ -309,6 +342,33 @@ struct FOracleParams
 	float ObsessionLustLine = 60.0f;
 	/** 神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（第一版落地 L9c-E1 从代码挪来） */
 	float CareLine = 40.0f;
+	/** 阶梯（L9c 神谕过期）：备战要的实力比（我 ÷ 交战对象）；出战看本国的人最近几回合交过手；显赫、立威看离线不到几点的人 */
+	float ArmRatio = 1.3f;
+	int32 EngagedRecentTurns = 8;
+	float NearLineGap = 10.0f;
+	/** 要走路的几种：期限 = 档位期限与「走过去所需 × WalkSlack」取大；一回合按 WalkTilesPerTurn 格算 */
+	float WalkSlack = 1.5f;
+	float WalkTilesPerTurn = 1.4f;
+	/** 计数类到期做到这么多（占要做到的）也算办成，评价只给普通（用户 2026-10-30 定辛） */
+	float PartialShare = 0.5f;
+};
+
+/** 规则兜底读：手上的神谕这一阶要王下哪道敕令、对着谁（「办神谕」就下那一道，L9c 神谕过期） */
+struct FOracleEdictWant
+{
+	EOracleLine Line = EOracleLine::Main;
+	FName Template;
+	EOracleStage Stage = EOracleStage::Own;
+	FNetNode Target;
+	FCivilizationHandle Foe;
+};
+
+/** 小队或神选这回合往哪走（L9c 神谕过期）：Walk 走到那一格；Fight 去打那一格的人（出征那套）；Scout 往没探过的地方走 */
+enum class EOracleWalk : uint8 { None = 0, Walk, Fight, Scout };
+struct FOracleWalkGoal
+{
+	EOracleWalk Mode = EOracleWalk::None;
+	int32 Tile = INDEX_NONE;
 };
 
 namespace XWOracles
@@ -361,6 +421,25 @@ namespace XWOracles
 	XWCORE_API void GatherOfferCandidates(const FXWWorld& World, FCivilizationHandle Civ, TArray<FXWCommand>& Out);
 	/** 这一国手上的主线要不要献上（规则兜底开口子） */
 	XWCORE_API bool WantsOffer(const FXWWorld& World, FCivilizationHandle Civ, bool* bOutPerson = nullptr);
+
+	/** 阶梯（L9c 神谕过期）：这一国手上的神谕要的交战对象（打仗那一族；规则兜底按它加敌意、算宣战理由、进志向档） */
+	XWCORE_API void GetWarFoes(const FXWWorld& World, FCivilizationHandle Civ, TArray<FCivilizationHandle>& Out);
+	/** 这一国手上的神谕（主线、支线）此刻的阶与对象 */
+	XWCORE_API void GetEdictWants(const FXWWorld& World, FCivilizationHandle Civ, TArray<FOracleEdictWant>& Out);
+	/** 这一条此刻是哪一阶、哪一种（规则兜底判办不办得到、挑敕令） */
+	XWCORE_API EOracleStage GetStage(const FOracleTask& Task);
+	XWCORE_API EOracleKind GetKind(const FOracleTask& Task);
+	/** 这一条要不要派人走（探索、远行、寻人、越界、出战、剿怪、开拓） */
+	XWCORE_API bool NeedsWalkers(const FXWWorld& World, const FOracleSeat& Seat, const FOracleTask& Task);
+	/** 这个人（办神谕的小队、神选）这回合往哪走；没有返回 Mode = None */
+	XWCORE_API FOracleWalkGoal GetWalkGoal(const FXWWorld& World, FPersonHandle Person);
+	/** 本国手上有静守（撒托古亚）：规则兜底不宣战、不营建、不出手 */
+	XWCORE_API bool IsHoldingStill(const FXWWorld& World, FCivilizationHandle Civ);
+	/** 规则兜底登记：这一国此刻有没有能建城的空地（开拓那一阶读；神谕不往上调规则兜底） */
+	using FSiteProbe = bool (*)(const FXWWorld& World, FCivilizationHandle Civ);
+	XWCORE_API void SetSiteProbe(FSiteProbe Probe);
+	/** 潮汐祭这类要献人的：本国心甘情愿的信徒（在有圣堂区的城里、信这位神 ≥ WillingFaith；规则兜底为它可以献） */
+	XWCORE_API void GatherWillingVictims(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPersonHandle>& Out);
 
 	/** 首都减产（反噬）：这座城现在被压几成 */
 	XWCORE_API float GetBlightPercent(const FXWWorld& World, FCityHandle City);

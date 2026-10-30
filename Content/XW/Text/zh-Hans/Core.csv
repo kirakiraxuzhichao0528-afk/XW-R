@@ -16,6 +16,7 @@ AITree.Dispatch.Preach,派人去别国城传教（d6）
 AITree.Dispatch.ReturnAppeasement,年头：身上用不上的安抚物交回首都库（L9c 第三轮 3-2）
 AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
 AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
+AITree.Dispatch.Oracle,办神谕的小队与神选出门
 AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
 AITree.Dispatch.Specialist,城里的人当专家 / 离岗（d4）
 AITree.Dispatch.Trial,派一队探索神迹（d7）
@@ -396,6 +397,7 @@ Rule.JobEnd.NoGold,国库金币不够
 Rule.JobEnd.NoKnowledge,没有认知
 Rule.JobEnd.NoOtherCity,转不动了，附近没有别的城
 Rule.JobEnd.NoPath,找不到路
+Rule.JobEnd.OracleDone,神谕办完了或不用再走
 Rule.JobEnd.NoPathToSite,走不到城址（{Why}）
 Rule.JobEnd.NoPathToTarget,走不到目标格（{Why}）
 Rule.JobEnd.NoSiteNearby,附近没有能建城的格了
@@ -418,6 +420,7 @@ Rule.JobEnd.TriedPassedStage,闯了一次：过了一关
 Rule.Why.AutoScout,自动探索
 Rule.Why.Serve,晋升只差侍奉，来圣地当专家
 Rule.Why.ScoutUnknown,本国还没发现可探的地方，去没见过的地方看看
+Rule.Why.Oracle,去办神谕
 Rule.Why.ExploreSite,去探索「{Site}」：{Team} 人一队，这一章预计拿到线索的几率 {Chance}%，已有线索 {Clues} 条
 Rule.Why.BuildingValue,{Building}：产出与住房值 {Value}
 Rule.Why.BuyTile,地块价值 {Value}，花 {Cost} 金币，还剩 {Left}
@@ -742,6 +745,16 @@ Oracle.TaskLine,「{Name}」{Words}（{Now} / {Goal}）
 Oracle.Arcana,【{Arcana}】{Wants} 
 Oracle.ArcanaWants,认{Suits}（{Pips} / {Need} 点）
 Oracle.ArcanaWantsNone,什么都别做
+Oracle.Stage.Arm,——先【备战】：对{Foe}的实力要压得过它
+Oracle.Stage.Declare,——先【宣战】：向{Foe}宣战
+Oracle.Stage.Engage,——先【出战】：和{Foe}的人交手{Goal}次
+Oracle.Stage.Hunt,——先【剿怪】：和怪物交手{Goal}次
+Oracle.Stage.Renown,——先【显赫】：建成神迹、攻下城或办成别的神谕（神选：晋升或探索出突破）合计{Goal}次
+Oracle.Stage.Intimidate,——先【立威】：处决、献祭或扣下人质合计{Goal}次
+Oracle.Stage.Parts,——先【备件】：给{Target}凑齐晋升要的安抚物
+Oracle.Stage.Pioneer,——先【开拓】：找到一处能建城的空地
+Oracle.Stage.Gift,——先【备礼】：首都库里要有{Goal}档以上的物
+Oracle.Stage.Victim,——先【备祭】：关着的囚、倒下的敌人或心甘情愿的信徒
 Command.EdictNoFeud,这两人之间没有要调解的仇怨
 Command.OfferNeedHolySite,本国的人要在有圣堂区的本国城里才能献
 Command.OfferNoGod,没有这位神，或它已陨落

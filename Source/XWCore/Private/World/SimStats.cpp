@@ -572,6 +572,12 @@ namespace
 		else if (Catalog == TEXT("enum:WorldEvent")) { for (int32 I = 0; I < (int32)EWorldEventKind::Num; ++I) { Out.Add(FName(GetWorldEventKindId((EWorldEventKind)I))); } }
 		else if (Catalog == TEXT("enum:Command")) { for (int32 I = 0; I < (int32)ECommandVerb::Num; ++I) { Out.Add(FName(GetCommandVerbId((ECommandVerb)I))); } }
 		else if (Catalog == TEXT("enum:Chronicle")) { for (int32 I = 0; I < (int32)EChronicleKind::Num; ++I) { Out.Add(FName(GetChronicleKindId((EChronicleKind)I))); } }
+		else if (Catalog.StartsWith(TEXT("list:")))   // 直接列（| 隔开；L9c 神谕过期的 OracleCiv）
+		{
+			TArray<FString> Parts;
+			Catalog.Mid(5).ParseIntoArray(Parts, TEXT("|"));
+			for (FString& P : Parts) { P.TrimStartAndEndInline(); if (!P.IsEmpty()) { Out.AddUnique(FName(*P)); } }
+		}
 		else if (Catalog == TEXT("enum:Rank")) { for (int32 I = 1; I < (int32)ESequenceRank::Num; ++I) { Out.Add(FName(GetSequenceRankId((ESequenceRank)I))); } }
 	}
 
@@ -766,6 +772,15 @@ void PrintSummary(const FXWWorld& World)
 		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
 	}
 	// 规则兜底的王（L8c5）：挑中了没下成的敕令（敕令.原因）、朱批（事由.朱批）
+	for (const TCHAR* Category : { TEXT("OracleDone"), TEXT("OracleFailed"), TEXT("OracleWar") })   // 神谕逐条（L9c 神谕过期 O1）：办成用了几回合、没办成做到几成与派没派人；神谕带来的宣战
+	{
+		const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Category);
+		if (!Got) { continue; }
+		TArray<FName> Keys;
+		Got->GetKeys(Keys);
+		Keys.Sort(FNameLexicalLess());
+		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.Oracle] %s %s %d"), Category, *K.ToString(), Got->FindChecked(K).Total); }
+	}
 	for (const TCHAR* Category : { TEXT("AIEdictFailed"), TEXT("AIRescript"), TEXT("SendEdict"), TEXT("ExploreInitiative") })   // L8c6：差遣外派、探索主动找
 	{
 		const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Category);

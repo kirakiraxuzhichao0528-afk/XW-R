@@ -343,6 +343,13 @@
    "Below": 5.51
   },
   {
+   "Do": "Diplo",
+   "A": 0,
+   "B": 1,
+   "State": "War",
+   "TurnsAgo": 8
+  },
+  {
    "Do": "DiploOrder",
    "By": 0,
    "Target": 1,

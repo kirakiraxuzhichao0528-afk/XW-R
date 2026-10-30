@@ -1024,14 +1024,16 @@ namespace XWScenario
 		}
 		if (Do == TEXT("Diplo"))
 		{
-			// 直接设两个文明的关系（外交 w1）：{"Do":"Diplo","A":0,"B":1,"State":"和平" | "戒备" | "交战"}
+			// 直接设两个文明的关系（外交 w1）：{"Do":"Diplo","A":0,"B":1,"State":"和平" | "戒备" | "交战","TurnsAgo":8}；TurnsAgo（可选）= 这个关系从几回合前起算（L9c 相遇与打仗：开战满 8 回合才能议和）
 			const int32 A = (int32)S.GetNumberField(TEXT("A")), B = (int32)S.GetNumberField(TEXT("B"));
 			EDiplomaticState State = EDiplomaticState::Num;
 			if (!Run.CivList.IsValidIndex(A) || !Run.CivList.IsValidIndex(B) || !XWData::FindEnumByName(S.GetStringField(TEXT("State")), &GetDiplomaticStateId, State))
 			{
 				Run.Fail(Index, TEXT("bad civ index or relation in Diplo")); return true;
 			}
-			XWDiplomacy::SetState(Run.World, Run.CivList[A], Run.CivList[B], State, Run.World.GetCurrentTurn());
+			int32 TurnsAgo = 0;
+			S.TryGetNumberField(TEXT("TurnsAgo"), TurnsAgo);
+			XWDiplomacy::SetState(Run.World, Run.CivList[A], Run.CivList[B], State, Run.World.GetCurrentTurn() - TurnsAgo);
 		}
 		else if (Do == TEXT("DiploOrder"))
 		{

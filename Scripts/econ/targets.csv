@@ -2,7 +2,7 @@ Metric,Op,Value,Note
 econ:ranked_share:400,>=,0.5,第 400 回合信徒及以上占全部人口至少一半（L9c 信徒过半，2026-10-30 用户定）
 econ:ranked:150,>=,3,第 150 回合全世界信徒及以上至少 3 人（L9c 第一组）
 econ:era,!=,Ancient,第 400 回合不再是远古（进古典要 3 人到主教）
-ratio:Chronicle:OracleExpired/OracleDealt,<,0.5,神谕过期率低于一半
+ratio:OracleCiv:Expired/Dealt,<,0.2,神谕过期率低于两成（用户 2026-10-30 定：至少八成办成；文明座、假神谕与作罢不算，诊断 OracleCiv，L9c 神谕过期）
 net:Respect:share40,>=,0.10,对人的尊敬到 40 的至少一成（被膜拜神谕要它）
 net:Fear:share40,>=,0.05,恐惧到 40 的至少 5%（恐惧神谕要它）
 net:Trust:share40,>=,0.05,信任到 40 的至少 5%

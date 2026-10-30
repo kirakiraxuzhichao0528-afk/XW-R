@@ -55,6 +55,7 @@ enum class EOpinionSource : uint8
 	SameFront,       // 同一阵线：我主信的神已是古神，对犹格文明（第一版落地 L5c）
 	BorderTension,   // 边境摩擦：它的城离我的城很近（第一版落地 L8c8，用户定 2 甲）
 	RegimeClash,     // 政体不同：两国政体不在同一脉（L8c8）
+	GodFeud,         // 神谱宿怨：两国主信的神在神谱上是死敌（L9c 相遇与打仗）
 
 	Num
 };
