@@ -1206,8 +1206,6 @@ RelationKinds.VassalOf.Name,藩属
 RelationKinds.Legitimacy.Name,名分
 RelationKinds.FactionMember.Name,派系成员
 RelationKinds.FactionHead.Name,派系头领
-RelationKinds.SocietyMember.Name,结社成员
-RelationKinds.SocietyHead.Name,结社头领
 RelationCounters.Rescues.Name,救过几次
 RelationCounters.Battles.Name,一起打过几仗
 RelationCounters.WentTogether.Name,同行几次

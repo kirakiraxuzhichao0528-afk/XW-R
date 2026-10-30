@@ -15,6 +15,9 @@
 #include "World/AIDecisions.h"
 #include "World/ItemTypes.h"
 #include "World/Sequence.h"
+#include "World/Stances.h"
+#include "Entity/GodRegistry.h"
+#include "Entity/DistrictTypes.h"
 #include "World/RegimeTypes.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
@@ -104,6 +107,7 @@ namespace
 			// 晋升卡在哪：本国市民升下一阶（到主教为止）不带安抚物问一遍 CanPromote，按结果数；另数神性、理性够不够门槛（L8c2 诊断）
 			TMap<FString, int32> Blocks;
 			int32 DivOk = 0, ReasonOk = 0, Asked = 0, CapOk = 0, Ready = 0;
+			struct { int32 N = 0, Own25 = 0, HolySite = 0; float OwnSum = 0.0f; int32 Best[4] = {}; } NoFaith;   // Best：本国的神 · 别国的神 · 外神 · 谁都不信
 			for (FCityHandle H : Cities)
 			{
 				const FCity* City = World.GetCities().Find(H);
@@ -121,6 +125,27 @@ namespace
 					const EBreakthroughResult R = XWSequence::CanPromote(World, P, H, NAME_None, TArray<FItemHandle>());
 					Ready += R == EBreakthroughResult::WrongAppeasementCount && Who->GetHeldDivinity() >= Thr && Who->ReasonCapacity >= Thr ? 1 : 0;   // 只差安抚物
 					++Blocks.FindOrAdd(FString::Printf(TEXT("%s>%s %s"), GetSequenceRankId(Who->Rank), GetSequenceRankId(Next), GetBreakthroughResultName(XWSequence::CanPromote(World, P, H, NAME_None, TArray<FItemHandle>()))));
+					if (R == EBreakthroughResult::NoFaith)   // 卡在没有主信的神（L9c 第三轮 3-3）：对本国主神信多少、信得最多的是哪边的神、在不在圣地当专家
+					{
+						++NoFaith.N;
+						const float Own = C->PrimaryGod.IsSet() ? XWStances::GetFaith(World, P, C->PrimaryGod) : 0.0f;
+						NoFaith.OwnSum += Own;
+						NoFaith.Own25 += Own >= 25.0f ? 1 : 0;
+						FGodHandle Best;
+						float BestFaith = 0.0f;
+						TArray<FGodHandle> Gods;
+						World.GetGods().GetAllGods(Gods);
+						for (FGodHandle G : Gods)
+						{
+							const float F = XWStances::GetFaith(World, P, G);
+							if (F > BestFaith) { Best = G; BestFaith = F; }
+						}
+						const FGod* BG = Best.IsSet() ? World.GetGods().Find(Best) : nullptr;
+						++NoFaith.Best[!BG ? 3 : Best == C->PrimaryGod ? 0 : BG->PrimaryBeliever.IsSet() ? 1 : 2];
+						TArray<FDistrictHandle> D;
+						World.GetDistricts().GetDistrictsOf(H, D);
+						NoFaith.HolySite += D.ContainsByPredicate([&World, P](FDistrictHandle DH) { const FDistrict* X = World.GetDistricts().Find(DH); return X && X->Type == EDistrictType::HolySite && X->Specialists.Contains(P); }) ? 1 : 0;
+					}
 				}
 			}
 			Blocks.KeySort([](const FString& A, const FString& B) { return A < B; });
@@ -141,6 +166,11 @@ namespace
 			}
 			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s promotion: asked %d | divinity cap >= next %d, held >= next %d, reason >= next %d, ready except appeasements %d | capital appeasements fitting the pathway 0..2: %d %d %d | %s"),
 				Turn, *C->Name, Asked, CapOk, DivOk, ReasonOk, Ready, Fit[0], Fit[1], Fit[2], *BlockText);
+			if (NoFaith.N > 0)
+			{
+				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s no main god: %d | faith in own god avg %.1f, >= 25 %d | highest faith: own god %d, other civ's god %d, outer god %d, none %d | holy site specialists %d"),
+					Turn, *C->Name, NoFaith.N, NoFaith.OwnSum / NoFaith.N, NoFaith.Own25, NoFaith.Best[0], NoFaith.Best[1], NoFaith.Best[2], NoFaith.Best[3], NoFaith.HolySite);
+			}
 			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s: cities %d | people %d (citizens %d) | food yield %.0f, stockpile %.0f | districts %d | %s | treasury gold %.0f | ranks: %s"),
 				Turn, *C->Name, Cities.Num(), People, Pop, Food, Stock, Districts, *Yields, Gold, RankText.IsEmpty() ? TEXT("none") : *RankText);
 		}

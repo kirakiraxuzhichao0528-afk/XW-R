@@ -48,6 +48,7 @@
 #include "World/Relations.h"
 #include "World/Revenue.h"
 #include "World/Romance.h"
+#include "World/Rules.h"
 #include "World/Serenity.h"
 #include "World/Tastes.h"
 #include "World/XWWorld.h"
@@ -642,7 +643,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (P.Tier == 0 && !P.bFavorite) { continue; }
 			for (FItemHandle It : Stored)
 			{
-				if (!XWTastes::FillsNeed(World, P.H, It)) { continue; }
+				const FItemInstance* I = World.Items.Find(It);
+				const bool bAppeasement = I && XWItems::FindDef(I->DefId) && XWItems::FindDef(I->DefId)->Category == XWItems::GetAppeasementCategory();
+				if (bAppeasement ? !XWRules::PromotesWith(World, P.H, It) : !XWTastes::FillsNeed(World, P.H, It)) { continue; }   // 安抚物只赐拿着就能升的（L9c 第三轮 3-1）；装备照旧
 				FXWCommand Cmd = EdictCommand(C, Def);
 				Cmd.Target = P.H;
 				Cmd.Item = It;

@@ -1155,8 +1155,6 @@ RelationKinds.VassalOf.Name,藩属
 RelationKinds.Legitimacy.Name,名分
 RelationKinds.FactionMember.Name,派閥の一員
 RelationKinds.FactionHead.Name,派閥の頭目
-RelationKinds.SocietyMember.Name,結社の一員
-RelationKinds.SocietyHead.Name,結社の頭目
 RelationCounters.Rescues.Name,救った回数
 RelationCounters.Battles.Name,共に戦った回数
 RelationCounters.WentTogether.Name,同行した回数

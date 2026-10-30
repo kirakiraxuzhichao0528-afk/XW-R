@@ -3897,6 +3897,47 @@ namespace
 		IssueOne(World, Stats, C);
 	}
 
+	/**
+	 * 交回用不上的安抚物（L9c 第三轮 3-2，2026-10-30 用户定）：每年年头，本国的人（主角除外）身上的安抚物，
+	 * 下一阶用得上的留着（安抚物之前的几关都过了、照晋升的挑法挑得出来的那几件），其余交回本国首都库，谁晋升都能用
+	 */
+	void ReturnAppeasement(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
+	{
+		if (!XWAging::IsNewYear(World)) { return; }
+		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivHandle);
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Capital.IsSet() || !Civ) { return; }
+		TArray<FItemHandle> Stock;
+		XWItems::GetStoredIn(World, Capital, Stock);
+		Stock.Sort();
+		const TArray<FPersonHandle> People = Civ->People;   // 注册表序：确定
+		for (FPersonHandle H : People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || P->bProtagonist) { continue; }
+			TArray<FItemHandle> Held;
+			XWItems::GetHeldBy(World, H, Held);
+			Held.Sort();
+			Held.RemoveAll([&World](FItemHandle I)
+			{
+				const FItemInstance* It = World.Items.Find(I);
+				const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
+				return !Def || Def->Category != XWItems::GetAppeasementCategory();
+			});
+			if (Held.Num() == 0) { continue; }
+			const FCityHandle City = World.GetCities().GetCityOf(H);
+			TArray<FItemHandle> Keep;
+			if (City.IsSet() && !World.GetPathwayOf(H).IsNone() && XWSequence::CanPromote(World, H, City, NAME_None, {}) == EBreakthroughResult::WrongAppeasementCount)
+			{
+				Keep = PickPromotionItems(World, H, *P, Stock);
+			}
+			for (FItemHandle I : Held)
+			{
+				if (!Keep.Contains(I)) { XWItems::MoveTo(World, I, FItemLocation::InCity(Capital)); }
+			}
+		}
+	}
+
 	// ---- 装术式（e3） ----
 
 	/**
@@ -4223,6 +4264,7 @@ namespace
 			Add(TEXT("Trial"), &DispatchTrialTeam, TEXT("AITree.Dispatch.Trial"));
 			Add(TEXT("ExploreSites"), &ExploreInitiative, TEXT("AITree.Dispatch.ExploreSites"));
 			Add(TEXT("Specialist"), &StaffSpecialists, TEXT("AITree.Dispatch.Specialist"));
+			Add(TEXT("ReturnAppeasement"), &ReturnAppeasement, TEXT("AITree.Dispatch.ReturnAppeasement"));
 			Add(TEXT("Promote"), &PromoteOne, TEXT("AITree.Dispatch.Promote"));
 			Add(TEXT("SlotSkills"), &SlotMortalSkills, TEXT("AITree.Dispatch.SlotSkills"));
 			Add(TEXT("Equip"), &EquipFromVault, TEXT("AITree.Dispatch.Equip"));
@@ -4348,6 +4390,19 @@ namespace
 			for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
 		}
 	}
+}
+
+bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	const FCityHandle City = World.GetCities().GetCityOf(Person);
+	if (!P || P->IsMonster() || !City.IsSet() || World.GetPathwayOf(Person).IsNone()) { return false; }
+	if (XWSequence::CanPromote(World, Person, City, NAME_None, {}) != EBreakthroughResult::WrongAppeasementCount) { return false; }   // 安抚物之前的几关还没过
+	TArray<FItemHandle> Stock;
+	XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
+	Stock.Sort();
+	const TArray<FItemHandle> Items = PickPromotionItems(World, Person, *P, Stock);
+	return Items.Contains(Item) && XWSequence::CanPromote(World, Person, City, NAME_None, Items) == EBreakthroughResult::Ok;
 }
 
 void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)

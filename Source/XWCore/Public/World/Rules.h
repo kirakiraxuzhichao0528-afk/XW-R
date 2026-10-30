@@ -173,6 +173,12 @@ namespace XWRules
 	/** 城主的决定：拿本城局面，给出要下的指令。Rand = 模拟随机流（开商路要不要渗透） */
 	XWCORE_API void DecideGovernor(const FXWWorld& World, const FCityObservation& Observation, FRandomStream& Rand, TArray<FXWCommand>& OutOrders, const FRuleSkip* Skip = nullptr);
 
+	/**
+	 * 这件安抚物拿到手他能不能一升就成（L9c 第三轮 3-1，规则兜底赐安抚物用）：安抚物之前的几关都过了，
+	 * 照晋升的挑法从他身上的、首都库里的挑出这一次的几件，里面有这件、拿着它们晋升检查过得去
+	 */
+	XWCORE_API bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item);
+
 	/** 统计汇总成几行中文（长跑末尾、开发命令用） */
 	XWCORE_API void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines);
 }
