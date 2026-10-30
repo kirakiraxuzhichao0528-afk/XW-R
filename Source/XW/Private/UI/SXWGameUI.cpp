@@ -18,6 +18,8 @@
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Core/XWText.h"
+#include "Core/XWParams.h"
+#include "World/Aging.h"
 
 
 namespace
@@ -235,10 +237,11 @@ void SXWTurnBanner::Tick(const FGeometry& AllottedGeometry, const double InCurre
 	const int32 T = Turn.Get(0);
 	if (T != LastTurn)
 	{
-		if (LastTurn >= 0 && T > LastTurn)   // 第一次拿到（开局、读档）不放；读到更早的回合也不放
+		const int32 TurnsPerYear = FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
+		if (LastTurn >= 0 && T > LastTurn && T % TurnsPerYear == 0)   // 只在新年那一回合放（同 XWAging::IsNewYear；2026-10-30 用户定：每回合放太频繁）；第一次拿到（开局、读档）不放；读到更早的回合也不放
 		{
 			StartTime = InCurrentTime;
-			ShownBig = FText::FormatNamed(XWText::Get(TEXT("GameUI.TurnFmt")), TEXT("Turn"), FText::AsNumber(T));
+			ShownBig = FText::FormatNamed(XWText::Get(TEXT("GameUI.YearFmt")), TEXT("Year"), FText::AsNumber(T / TurnsPerYear));
 			ShownSub = SubText.Get(FText::GetEmpty());
 			ShownEn = FText::FormatNamed(XWText::Get(TEXT("GameUI.TurnEnFmt")), TEXT("Turn"), FText::FromString(FString::Printf(TEXT("%02d"), T)));
 		}

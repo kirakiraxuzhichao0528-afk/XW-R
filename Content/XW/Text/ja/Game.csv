@@ -27,6 +27,7 @@ GameUI.Save,ゲームを保存
 GameUI.Settings,設定
 GameUI.ToFront,メインメニューへ
 GameUI.TurnFmt,ターン {Turn}
+GameUI.YearFmt,{Year} 年目
 
 NoticeCard.Dismiss,了解
 NoticeCard.Progress,{Index} / {Total}

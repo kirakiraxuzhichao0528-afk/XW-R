@@ -190,7 +190,8 @@ def sweep(m, spec, show):
 
 
 def measured(m, metric):
-	"""targets.csv 的量：coverage:<组>:<项> · net:<种类>:<avg|share40|share60> · ratio:<组>:<项>/<项> · econ:era · econ:ranked:<回合>"""
+	"""targets.csv 的量：coverage:<组>:<项> · net:<种类>:<avg|share40|share60> · ratio:<组>:<项>/<项> · econ:era · econ:ranked:<回合>
+	· city:<回合>:<cities_per_civ|citizens_per_city|max_citizens>（各国 [XW.Econ] 那一行；max = 人最多的那一国的每城平均，首都另无读数） · reason:pool_min"""
 	p = metric.split(':')
 	cur = m.cur
 	if p[0] == 'coverage':
@@ -218,6 +219,20 @@ def measured(m, metric):
 			if q and q.group(1) != 'none':
 				total += sum(int(x) for x in re.findall(r'\b[A-Za-z]+ (\d+)', q.group(1)))
 		return total
+	if p[0] == 'city':
+		turn = int(p[1])
+		civs, cities, citizens, best = 0, 0, 0, 0.0
+		for (line,) in cur.execute('SELECT line FROM m_econ WHERE run = ? AND turn = ?', (m.run, turn)):
+			q = re.search(r': cities (\d+) \| people \d+ \(citizens (\d+)\)', line)
+			if q and int(q.group(1)) > 0:
+				civs += 1
+				cities += int(q.group(1))
+				citizens += int(q.group(2))
+				best = max(best, int(q.group(2)) / int(q.group(1)))
+		return {'cities_per_civ': cities / max(1, civs), 'citizens_per_city': citizens / max(1, cities), 'max_citizens': best}[p[2]]
+	if p[0] == 'reason' and p[1] == 'pool_min':
+		r = cur.execute('SELECT MIN(pool) FROM m_reason WHERE run = ?', (m.run,)).fetchone()
+		return r[0] if r and r[0] is not None else 0
 	raise SystemExit('unknown metric ' + metric)
 
 

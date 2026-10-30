@@ -173,6 +173,7 @@ GameUI.Save,保存游戏
 GameUI.Settings,设置
 GameUI.ToFront,回主菜单
 GameUI.TurnFmt,第 {Turn} 回合
+GameUI.YearFmt,第 {Year} 年
 
 Lens.Believers,信{God} {Count}
 Lens.CityFaith,「{City}」{Faith}
