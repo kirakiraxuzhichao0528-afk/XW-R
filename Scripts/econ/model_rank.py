@@ -100,6 +100,13 @@ def rank_projection(m, argv):
 		model = min(cap, d['ranked'] + extra)
 		print('%5d %7d %7d %5.1f%% | %17d %9.1f%% | %9.0f %13.0f %11.1f%%' % (
 			t, d['people'], d['ranked'], 100.0 * d['ranked'] / max(1, d['people']), cap, 100.0 * cap / max(1, d['people']), cum, model, 100.0 * model / max(1, d['people'])))
+	extra = _arg(argv, '--extra', 0.0)   # 另外多进来的件数（加新来路、提高现有来路，L9c 多加安抚物获取）：先补只差安抚物的人，剩下的给打造
+	if extra:
+		promo_pieces = min(extra, 2.0 * end['ready'] / max(0.01, survive))
+		ranked = min(end['ranked'] + end['ready'], end['ranked'] + promo_pieces / 2.0 * survive)
+		gear = (extra - promo_pieces) / 2.0
+		print('\nextra %.0f pieces at %d: %.0f to promotion -> ranked %.0f (%.1f%%), %.0f left for crafting -> about %.0f more equipment (crafting needs a free smithy, 2 luxury units and gold each)' % (
+			extra, turns[-1], promo_pieces, ranked, 100.0 * ranked / max(1, end['people']), extra - promo_pieces, gear))
 	need = 0.5 * end['people'] - end['ranked']
 	print('\nto reach 50%% at %d: %.0f more alive ranked -> %.0f more promotions -> %.0f more appeasements for promotion (%.0f with crafting share %.0f%%)' % (
 		turns[-1], need, need / survive, 2 * need / survive, 2 * need / survive / max(0.01, 1.0 - craft), craft * 100))
