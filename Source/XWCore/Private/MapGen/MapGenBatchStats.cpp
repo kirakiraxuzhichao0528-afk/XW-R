@@ -169,6 +169,89 @@ void Accumulate(const FMapGenContext& Context, double ElapsedMs,
 	{
 		++S.SemanticTagPresentMaps;
 	}
+
+	// --- 地形混合与起伏（L9c 地图 M1）---
+	{
+		auto IsLandTile = [&Context](int32 I) { return I != INDEX_NONE && Context.IsHexLand(I); };
+		const bool bTiers = Context.HexTerrace.Num() == HexCount;
+		TArray<int32> Disk;
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			const FHexOffset O = Grid.ToOffset(Index);
+			if (O.Row % 4 != 0 || O.Col % 4 != 0 || !IsLandTile(Index) || Context.HexElevation[Index] == EElevationType::Mountains) { continue; }
+			Disk.Reset();
+			Grid.GetSpiral(Index, 2, Disk);
+			TSet<int32> Terrains, Combos, Full, Tiers;
+			for (int32 T : Disk)
+			{
+				if (!IsLandTile(T)) { continue; }
+				Terrains.Add((int32)Context.HexTerrain[T]);
+				Combos.Add((int32)Context.HexTerrain[T] * 8 + (int32)Context.HexElevation[T]);
+				Full.Add(((int32)Context.HexTerrain[T] * 8 + (int32)Context.HexElevation[T]) * 64 + (Context.HexFeature.IsValidIndex(T) ? (int32)Context.HexFeature[T] : 0));
+				if (bTiers && Context.HexElevation[T] != EElevationType::Mountains) { Tiers.Add(Context.HexTerrace[T].Tier); }
+			}
+			++S.SiteCount;
+			S.SiteTerrainKinds += Terrains.Num();
+			S.SiteComboKinds += Combos.Num();
+			S.SiteFullKinds += Full.Num();
+			S.SiteMultiTier += Tiers.Num() >= 2 ? 1 : 0;
+		}
+
+		// 连片：同一判据的相邻陆地连成一块，取最大的那块
+		auto Largest = [&](TFunctionRef<int32(int32)> KeyOf)   // 键 < 0 = 不算
+		{
+			TArray<uint8> Seen;
+			Seen.Init(0, HexCount);
+			int32 Best = 0;
+			TArray<int32> Stack;
+			for (int32 Start = 0; Start < HexCount; ++Start)
+			{
+				if (Seen[Start] || !IsLandTile(Start) || KeyOf(Start) < 0) { continue; }
+				const int32 Key = KeyOf(Start);
+				int32 Size = 0;
+				Stack.Reset();
+				Stack.Add(Start);
+				Seen[Start] = 1;
+				while (Stack.Num() > 0)
+				{
+					const int32 Cur = Stack.Pop(EAllowShrinking::No);
+					++Size;
+					for (int32 D = 0; D < HexDirectionCount; ++D)
+					{
+						const int32 Nb = Grid.GetNeighbor(Cur, static_cast<EHexDirection>(D));
+						if (IsLandTile(Nb) && !Seen[Nb] && KeyOf(Nb) == Key) { Seen[Nb] = 1; Stack.Add(Nb); }
+					}
+				}
+				Best = FMath::Max(Best, Size);
+			}
+			return Best;
+		};
+		if (LandThisMap > 0)
+		{
+			S.LargestTerrainPatchShare += (double)Largest([&Context](int32 I) { return (int32)Context.HexTerrain[I]; }) / LandThisMap;
+		}
+		S.LargestHillPatch += Largest([&Context](int32 I) { return Context.HexElevation[I] == EElevationType::Hills ? 1 : -1; });
+		S.LargestMountainPatch += Largest([&Context](int32 I) { return Context.HexElevation[I] == EElevationType::Mountains ? 1 : -1; });
+		S.LargestPlain += Largest([&Context](int32 I)
+		{
+			const ETerrainType T = Context.HexTerrain[I];
+			const EFeatureType F = Context.HexFeature.IsValidIndex(I) ? Context.HexFeature[I] : EFeatureType::None;
+			const bool bOpen = F != EFeatureType::Forest && F != EFeatureType::Rainforest && F != EFeatureType::Marsh;
+			return Context.HexElevation[I] == EElevationType::Flat && bOpen && (T == ETerrainType::Grassland || T == ETerrainType::Plains) ? 1 : -1;
+		});
+
+		TArray<float> Heights;
+		for (int32 Index = 0; Index < HexCount; ++Index) { if (IsLandTile(Index)) { Heights.Add(Context.HexHeight.IsValidIndex(Index) ? Context.HexHeight[Index] : 0.0f); } }
+		if (Heights.Num() > 0 && Context.HexHeight.Num() == HexCount)
+		{
+			Heights.Sort();
+			const float Median = Heights[Heights.Num() / 2];
+			for (int32 Index = 0; Index < HexCount; ++Index)
+			{
+				if (IsLandTile(Index) && Context.HexElevation[Index] == EElevationType::Mountains && Context.HexHeight[Index] < Median) { ++S.LowlandMountains; }
+			}
+		}
+	}
 }
 
 } // namespace XWMapGenBatch
@@ -211,6 +294,20 @@ FString FMapGenBatchStats::ToReport() const
 	Out += FString::Printf(
 		TEXT("Relief       hills %.1f%% of land   mountains %.1f%% of land\n"),
 		Pct((double)HillCells, Land), Pct((double)MountainCells, Land));
+
+	if (SiteCount > 0)
+	{
+		Out += TEXT("\n--- Terrain mix (city sites, radius 2) ---\n");
+		Out += FString::Printf(
+			TEXT("Per site     terrains %.2f   terrain+relief %.2f   terrain+relief+feature %.2f   sites with 2+ tiers %.1f%%   (%lld sites)\n"),
+			(double)SiteTerrainKinds / SiteCount, (double)SiteComboKinds / SiteCount, (double)SiteFullKinds / SiteCount, Pct((double)SiteMultiTier, (double)SiteCount), SiteCount);
+		Out += FString::Printf(
+			TEXT("Largest      one terrain %.1f%% of land   hills %.0f tiles   mountains %.0f tiles   open plain %.0f tiles (per map)\n"),
+			100.0 * LargestTerrainPatchShare / Maps, (double)LargestHillPatch / Maps, (double)LargestMountainPatch / Maps, (double)LargestPlain / Maps);
+		Out += FString::Printf(
+			TEXT("Lowland mountains %.1f per map (%.1f%% of mountains)\n"),
+			(double)LowlandMountains / Maps, Pct((double)LowlandMountains, (double)MountainCells));
+	}
 
 	Out += TEXT("\n--- Terrain (of all tiles) ---\n");
 	for (int32 i = 0; i < (int32)ETerrainType::Num; ++i)

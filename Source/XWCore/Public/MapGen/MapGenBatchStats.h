@@ -78,6 +78,18 @@ struct XWCORE_API FMapGenBatchStats
 	int32 SemanticTagPresentMaps = 0;
 	int64 SemanticTagTotal = 0;
 
+	// --- 地形混合与起伏（L9c 地图 M1）：城址 = 每隔 4 行 4 列取一格能建城的陆地，看它半径 2（19 格）---
+	int64 SiteCount = 0;
+	int64 SiteTerrainKinds = 0;      // 累计：城址里有几种陆地地形
+	int64 SiteComboKinds = 0;        // 累计：几种「地形 + 起伏」
+	int64 SiteFullKinds = 0;         // 累计：几种「地形 + 起伏 + 地貌」（林子、雨林、沼泽……也算）
+	int64 SiteMultiTier = 0;         // 有 ≥ 2 个高度层的城址数
+	double LargestTerrainPatchShare = 0.0;   // 累计每张图：同一种地形最大连片 ÷ 陆地
+	int64 LargestHillPatch = 0;      // 累计每张图：丘陵最大连片格数
+	int64 LargestMountainPatch = 0;  // 累计每张图：山最大连片格数
+	int64 LargestPlain = 0;          // 累计每张图：最大一片「平地、草原或平原、没有林子沼泽」
+	int64 LowlandMountains = 0;      // 累计：高度低于陆地中位数的山格
+
 	// --- 资源与耗时 -------------------------------------------------------
 	int64 ResourceCells = 0;
 	double TotalMs = 0.0;

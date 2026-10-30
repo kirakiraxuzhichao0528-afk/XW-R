@@ -111,8 +111,11 @@ public:
 	TArray<float> HexTemperature;
 	TArray<float> HexRainfall;
 
-	/** 由 HexHeight 与分位阈值推出的起伏（平地 / 丘陵 / 山脉） */
+	/** 起伏（平地 / 丘陵 / 山脉）：丘陵按丘陵度、山按脊线 / 高地山群 / 平原孤山三种来源挑（L9c 地图 M1） */
 	TArray<EElevationType> HexElevation;
+
+	/** 大平原（盆地）：1 = 这格在低频噪声圈出的大平原里，不撒孤山与台地、丘陵少放（L9c 地图 M1） */
+	TArray<uint8> HexBasin;
 
 	/** Pass 7 产出：基础地形 */
 	TArray<ETerrainType> HexTerrain;

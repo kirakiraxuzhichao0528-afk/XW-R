@@ -124,6 +124,48 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		if (Changed == 0) { break; }
 	}
 
+	// 1c'. 低地台地（方山、孤丘，L9c 地图 M1，2026-10-30 用户定：平原里也要高低错落）：在低层、不在大平原里、没有河的平地上，
+	//      互相隔开地挑几处，把 3 ~ MesaMaxTiles 格抬高一层（后面的落差限制、坡与补坡照常处理，走得上去）
+	if (Params.MesaPerLand > 0.0f && Context.HexBasin.Num() == HexCount)
+	{
+		auto Hash = [](int32 Index) { return (static_cast<uint32>(Index) * 2654435761u) ^ 0x6D2B79F5u; };
+		auto Candidate = [&](int32 Index)
+		{
+			return IsLand(Index) && Context.HexElevation[Index] != EElevationType::Mountains && !Context.HexBasin[Index] && !HasRiver(Index)
+				&& Out[Index].Tier >= 0 && Out[Index].Tier <= 1 && Out[Index].Tier < MaxTiers;
+		};
+		int32 LandTiles = 0;
+		TArray<int32> Order;
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			if (!IsLand(Index)) { continue; }
+			++LandTiles;
+			if (!Candidate(Index)) { continue; }
+			bool bInland = true;
+			for (int32 D = 0; D < HexDirectionCount && bInland; ++D) { const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D)); bInland = Nb != INDEX_NONE && IsLand(Nb); }
+			if (bInland) { Order.Add(Index); }
+		}
+		Order.Sort([&Hash](int32 A, int32 B) { return Hash(A) != Hash(B) ? Hash(A) < Hash(B) : A < B; });
+		const int32 Want = FMath::RoundToInt(Params.MesaPerLand * LandTiles);
+		TArray<int32> Placed, Disk;
+		for (int32 Index : Order)
+		{
+			if (Placed.Num() >= Want) { break; }
+			bool bFar = true;
+			for (int32 P : Placed) { if (Grid.GetDistance(P, Index) < Params.MesaSpacing) { bFar = false; break; } }
+			if (!bFar) { continue; }
+			const int32 Size = 3 + static_cast<int32>((Hash(Index) >> 8) % static_cast<uint32>(FMath::Max(1, Params.MesaMaxTiles - 2)));
+			const int8 Tier = Out[Index].Tier;
+			Disk.Reset();
+			Grid.GetSpiral(Index, 1, Disk);
+			TArray<int32> Body;
+			for (int32 T : Disk) { if (Body.Num() < Size && Candidate(T) && Out[T].Tier == Tier) { Body.Add(T); } }
+			if (Body.Num() < 3) { continue; }
+			for (int32 T : Body) { Out[T].Tier = static_cast<int8>(Tier + 1); }
+			Placed.Add(Index);
+		}
+	}
+
 	// 1d. 限制相邻落差：两格都是能走的陆地（不是山）时最多差 TerraceMaxStep 层，高的往下削，直到不再变。挨着山、挨着水的断崖不管
 	if (Params.TerraceMaxStep > 0)
 	{

@@ -367,6 +367,30 @@ struct FMapGenParams
 	float MountainLandRatio = 0.10f;   // 山脉占陆地的比例
 	float HillLandRatio = 0.28f;       // 丘陵占陆地的比例（不含山脉）
 
+	// --- 地形混合与山（L9c 地图 M1，2026-10-30 用户定：地形要混着长、有渐变；山不只靠高度，平原里也有孤山与台地；大平原还要有）---
+	float TempNoiseAmp = 0.30f;        // 温度的大块噪声幅度：温度带边缘弯进弯出
+	float TempNoiseFreq = 4.0f;
+	float TempDetailAmp = 0.10f;       // 温度的细噪声
+	float TempDetailFreq = 14.0f;
+	float RainNoiseAmp = 0.60f;        // 降水乘 (1 ± 这个) 的噪声
+	float RainNoiseFreq = 6.0f;
+	float BandJitterTemp = 0.14f;      // 分档前给温度加的斑块抖动：档的交界处两边的地形混成小块
+	float BandJitterRain = 0.16f;
+	float BandPatchTiles = 4.0f;       // 过渡斑块大概几格一块
+	float HillHeightWeight = 0.4f;     // 丘陵度 = 高度排名 × 这个 + 和邻格的落差排名 × 下一个 + 斑块噪声 × 再下一个
+	float HillReliefWeight = 0.4f;
+	float HillNoiseWeight = 0.2f;
+	float MountainRidgeShare = 0.6f;   // 山里脊线的份额（沿板块碰撞与陡处）
+	float MountainLoneShare = 0.15f;   // 山里平原孤山的份额；其余是高地山群
+	int32 LonePeakSpacing = 6;         // 孤山之间至少隔几格
+	int32 MountainBlobNeighbors = 6;   // 山的六个邻格里有这么多也是山，中间这格改成丘陵（防一大团）
+	float BasinLandShare = 0.25f;      // 大平原（盆地）占陆地的比例：不撒孤山台地、丘陵少放
+	float BasinFreq = 3.0f;
+	float BasinHillFactor = 0.5f;      // 盆地里的丘陵度乘这个
+	float MesaPerLand = 0.008f;        // 低地台地（方山孤丘）：每格陆地几个
+	int32 MesaSpacing = 8;
+	int32 MesaMaxTiles = 7;
+
 	// --- Pass 7 生物群系 ----------------------------------------------
 	/**
 	 * 温度分档 —— ⚠️ 这里用**固定阈值**，不用分位数。

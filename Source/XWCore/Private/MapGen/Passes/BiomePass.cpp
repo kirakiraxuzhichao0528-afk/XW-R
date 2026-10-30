@@ -180,6 +180,9 @@ void FBiomePass::Execute(FMapGenContext& Context)
 	// ---------------------------------------------------------------
 	TArray<int32> BandGroup;
 	BandGroup.Init(INDEX_NONE, HexCount);
+	// 分档前的斑块抖动（L9c 地图 M1）：离档的边界远的格子不受影响，靠近边界的按小块噪声落到两边，形成 3 ~ 6 格的过渡斑块（文明5 TerrainGenerator 的颗粒度）
+	const uint32 JitterSeed = static_cast<uint32>(Params.Seed) * 0x27D4EB2Fu ^ 0xB10Bu;
+	const float JitterFreq = FMath::Max(1.0f, static_cast<float>(Params.HexWidth) / FMath::Max(1.0f, Params.BandPatchTiles));
 
 	for (int32 Index = 0; Index < HexCount; ++Index)
 	{
@@ -211,8 +214,12 @@ void FBiomePass::Execute(FMapGenContext& Context)
 		}
 
 		// --- 陆地：查 Whittaker 表 ---
-		const ETempBand Temp = ClassifyTemperature(Context.HexTemperature[Index], Params);
-		const ERainBand Rain = ClassifyRainfall(Context.HexRainfall[Index], Params);
+		const float Jx = (static_cast<float>(Offset.Col) + ((Offset.Row & 1) ? 0.5f : 0.0f)) / FMath::Max(1, Params.HexWidth);
+		const float Jy = static_cast<float>(Offset.Row) / FMath::Max(1, Params.HexHeight);
+		const float TempJitter = Params.BandJitterTemp * XWNoise::SampleCylindrical(Jx, Jy, JitterSeed, JitterFreq, 2, 0.5f, 2.0f);
+		const float RainJitter = Params.BandJitterRain * XWNoise::SampleCylindrical(Jx, Jy, JitterSeed ^ 0x9A55u, JitterFreq, 2, 0.5f, 2.0f);
+		const ETempBand Temp = ClassifyTemperature(Context.HexTemperature[Index] + TempJitter, Params);
+		const ERainBand Rain = ClassifyRainfall(Context.HexRainfall[Index] + RainJitter, Params);
 
 		Context.HexTerrain[Index] = LookupTerrain(Temp, Rain);
 

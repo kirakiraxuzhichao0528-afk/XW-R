@@ -3,6 +3,8 @@
 #include "MapGen/Passes/ClimatePasses.h"
 
 #include "MapGen/MapGenContext.h"
+#include "MapGen/MapGenNoise.h"
+#include "Hex/HexGrid.h"
 
 // ===========================================================================
 // Pass 3 —— 温度
@@ -13,6 +15,8 @@ void FTemperaturePass::Execute(FMapGenContext& Context)
 	const FMapGenParams& Params = Context.GetParams();
 	const int32 FieldWidth = Context.GetFieldWidth();
 	const int32 FieldHeight = Context.GetFieldHeight();
+	// 温度噪声（L9c 地图 M1）：只看纬度时温度带是一条条横线，地形跟着成片；加一层大块、一层细的，带的边弯进弯出、互相穿插（Red Blob Games：多频叠加、独立种子）
+	const uint32 TempSeed = static_cast<uint32>(Params.Seed) * 0x85EBCA6Bu ^ 0x7E3Au;
 
 	for (int32 Y = 0; Y < FieldHeight; ++Y)
 	{
@@ -30,8 +34,11 @@ void FTemperaturePass::Execute(FMapGenContext& Context)
 			const float AltitudeAboveSea =
 				FMath::Max(0.0f, Context.Height[CellIndex] - Context.SeaLevel);
 
+			const float Nx = Context.NormalizedX(X), Ny = Context.NormalizedY(Y);
+			const float Noise = Params.TempNoiseAmp * XWNoise::SampleCylindrical(Nx, Ny, TempSeed, Params.TempNoiseFreq, 2, 0.5f, 2.0f)
+				+ Params.TempDetailAmp * XWNoise::SampleCylindrical(Nx, Ny, TempSeed ^ 0x51ED27u, Params.TempDetailFreq, 2, 0.5f, 2.0f);
 			Context.Temperature[CellIndex] = FMath::Clamp(
-				LatitudeTemperature - AltitudeAboveSea * Params.AltitudeLapseRate,
+				LatitudeTemperature - AltitudeAboveSea * Params.AltitudeLapseRate + Noise,
 				0.0f, 1.0f);
 		}
 	}
@@ -223,12 +230,18 @@ void FRainfallPass::Execute(FMapGenContext& Context)
 	{
 		const float InvReference = 1.0f / Reference;
 		const float Exponent = FMath::Max(Params.RainfallCurveExponent, KINDA_SMALL_NUMBER);
+		const uint32 RainSeed = static_cast<uint32>(Params.Seed) * 0xC2B2AE35u ^ 0x2A1Bu;   // 降水噪声（L9c 地图 M1）：风向雨影之外的局部干湿
 
-		for (float& Value : Context.Rainfall.Data)
+		for (int32 CellIndex = 0; CellIndex < Context.Rainfall.Num(); ++CellIndex)
 		{
+			float& Value = Context.Rainfall[CellIndex];
 			const float Linear = FMath::Clamp(Value * InvReference, 0.0f, 1.0f);
 			// 曲线校正：压平右偏的长尾，让生物群系的四个降水档位都有足够的格子
-			Value = FMath::Pow(Linear, Exponent);
+			const int32 X = CellIndex % FieldWidth, Y = CellIndex / FieldWidth;
+			const float Noise = XWNoise::SampleCylindrical(Context.NormalizedX(X), Context.NormalizedY(Y), RainSeed, Params.RainNoiseFreq, 2, 0.5f, 2.0f);
+			const float Patch = XWNoise::SampleCylindrical(Context.NormalizedX(X), Context.NormalizedY(Y), RainSeed ^ 0x7F4Au, Params.RainNoiseFreq * 2.0f, 2, 0.5f, 2.0f);
+			// 乘的一项管湿的地方，加的一项把干旱带打碎（只乘的话本来就干的地方乘完还是干）
+			Value = FMath::Clamp(FMath::Pow(Linear, Exponent) * (1.0f + Params.RainNoiseAmp * Noise) + Params.RainNoiseAmp * 0.25f * Patch, 0.0f, 1.0f);
 		}
 	}
 	else
@@ -258,6 +271,9 @@ void FDownsampleToHexPass::Execute(FMapGenContext& Context)
 	Context.HexTemperature.SetNumUninitialized(HexCount);
 	Context.HexRainfall.SetNumUninitialized(HexCount);
 	Context.HexElevation.SetNumUninitialized(HexCount);
+	TArray<float> HexRidge;   // 板块碰撞的强度（碰撞 × 离边界多近），挑脊线用（L9c 地图 M1）
+	HexRidge.Init(0.0f, HexCount);
+	const bool bHasPlates = Context.Convergence.IsValid() && Context.BoundaryProximity.IsValid();
 
 	const float HalfMultiplier = Multiplier * 0.5f;
 
@@ -278,6 +294,7 @@ void FDownsampleToHexPass::Execute(FMapGenContext& Context)
 			float HeightMax = TNumericLimits<float>::Lowest();
 			float TemperatureSum = 0.0f;
 			float RainfallSum = 0.0f;
+			float RidgeSum = 0.0f;
 			int32 SampleCount = 0;
 
 			for (int32 Dy = 0; Dy < Multiplier; ++Dy)
@@ -296,6 +313,7 @@ void FDownsampleToHexPass::Execute(FMapGenContext& Context)
 					HeightMax = FMath::Max(HeightMax, H);
 					TemperatureSum += Context.Temperature.At(StartX + Dx, SampleY);
 					RainfallSum += Context.Rainfall.At(StartX + Dx, SampleY);
+					if (bHasPlates) { RidgeSum += FMath::Max(0.0f, Context.Convergence.At(StartX + Dx, SampleY)) * Context.BoundaryProximity.At(StartX + Dx, SampleY); }
 					++SampleCount;
 				}
 			}
@@ -320,6 +338,7 @@ void FDownsampleToHexPass::Execute(FMapGenContext& Context)
 			Context.HexHeight[HexIndex] = FinalHeight;
 			Context.HexTemperature[HexIndex] = TemperatureSum * InvCount;
 			Context.HexRainfall[HexIndex] = RainfallSum * InvCount;
+			HexRidge[HexIndex] = RidgeSum * InvCount;
 		}
 	}
 
@@ -348,60 +367,152 @@ void FDownsampleToHexPass::Execute(FMapGenContext& Context)
 	}
 
 	// ---------------------------------------------------------------
-	// 起伏：按占陆地的比例定阈值，不用绝对高度
+	// 起伏（L9c 地图 M1，2026-10-30 用户定）：原来丘陵 = 陆地最高的 28%、山 = 最高的 10%，按绝对高度一刀切，
+	// 高地连成一大片、平原里没有山。现在照文明5（山画成脊线、丘陵单独挑）与现实（孤山、火山锥）：
+	//   山（总量仍是 MountainLandRatio）= 脊线（板块碰撞 + 高度 + 脊状噪声，MountainRidgeShare）+ 高地山群 + 平原孤山（MountainLoneShare，四周一圈丘陵）；
+	//   丘陵（总量仍是 HillLandRatio）按丘陵度挑 = 高度排名 × 权 + 和邻格落差的排名 × 权 + 斑块噪声 × 权；
+	//   低频噪声圈出大平原（BasinLandShare）：不放山，丘陵度打折。占比按陆地格数定，总量和原来一样
 	// ---------------------------------------------------------------
-	// 陆地高度分布是右偏的，绝大多数陆地只比海平面高一点点。
-	// 用绝对阈值的话几乎没有格子够得着，山脉会在降采样后整个消失。
-	// ---------------------------------------------------------------
-	TArray<float> LandHeights;
-	LandHeights.Reserve(HexCount / 3);
+	const FHexGrid Grid(HexWidth, HexHeight);
+	Context.HexBasin.Init(0, HexCount);
+	for (int32 Index = 0; Index < HexCount; ++Index) { Context.HexElevation[Index] = EElevationType::Flat; }
+
+	TArray<int32> Land;
+	Land.Reserve(HexCount / 3);
 	for (int32 Index = 0; Index < HexCount; ++Index)
 	{
-		if (Context.HexHeight[Index] > Context.HexSeaLevel)
+		if (Context.HexHeight[Index] > Context.HexSeaLevel) { Land.Add(Index); }
+	}
+	const int32 LandCount = Land.Num();
+	if (LandCount == 0) { return; }
+
+	// 排名：值从小到大排，名次 ÷ (n − 1)；同值按下标（确定性）
+	auto RankOf = [&Land, LandCount](TFunctionRef<float(int32)> Value, TArray<float>& OutRank)
+	{
+		TArray<int32> Order = Land;
+		Order.Sort([&Value](int32 A, int32 B) { const float VA = Value(A), VB = Value(B); return VA != VB ? VA < VB : A < B; });
+		for (int32 R = 0; R < Order.Num(); ++R) { OutRank[Order[R]] = LandCount > 1 ? static_cast<float>(R) / (LandCount - 1) : 0.0f; }
+	};
+	auto HexNoise = [&](int32 Index, uint32 NoiseSeed, float Freq)
+	{
+		const FHexOffset O = Grid.ToOffset(Index);
+		const float Nx = (static_cast<float>(O.Col) + ((O.Row & 1) ? 0.5f : 0.0f)) / FMath::Max(1, HexWidth);
+		const float Ny = static_cast<float>(O.Row) / FMath::Max(1, HexHeight);
+		return XWNoise::SampleCylindrical(Nx, Ny, NoiseSeed, Freq, 2, 0.5f, 2.0f);   // 约 [-1, 1]
+	};
+	const uint32 ReliefSeed = static_cast<uint32>(Params.Seed) * 0x165667B1u ^ 0xE1E7u;
+	TArray<float> HeightRank, ReliefRank, RidgeRank, BasinRank, BasinValue, PatchNoise, RidgeNoise, Relief;
+	for (TArray<float>* A : { &HeightRank, &ReliefRank, &RidgeRank, &BasinRank, &BasinValue, &PatchNoise, &RidgeNoise, &Relief }) { A->Init(0.0f, HexCount); }
+	const float PatchFreq = FMath::Max(1.0f, static_cast<float>(HexWidth) / FMath::Max(1.0f, Params.BandPatchTiles));
+	const float RidgeFreq = FMath::Max(1.0f, static_cast<float>(HexWidth) / 10.0f);
+	for (int32 Index : Land)
+	{
+		float MaxDiff = 0.0f;
+		for (int32 D = 0; D < HexDirectionCount; ++D)
 		{
-			LandHeights.Add(Context.HexHeight[Index]);
+			const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+			if (Nb != INDEX_NONE) { MaxDiff = FMath::Max(MaxDiff, FMath::Abs(Context.HexHeight[Index] - FMath::Max(Context.HexHeight[Nb], Context.HexSeaLevel))); }
 		}
+		Relief[Index] = MaxDiff;
+		PatchNoise[Index] = HexNoise(Index, ReliefSeed, PatchFreq) * 0.5f + 0.5f;
+		RidgeNoise[Index] = 1.0f - FMath::Abs(HexNoise(Index, ReliefSeed ^ 0x4D1Du, RidgeFreq));   // 脊状噪声：|n| 小的地方连成细线
+		BasinValue[Index] = HexNoise(Index, ReliefSeed ^ 0xBA51u, Params.BasinFreq);
+	}
+	RankOf([&](int32 I) { return Context.HexHeight[I]; }, HeightRank);
+	RankOf([&](int32 I) { return Relief[I]; }, ReliefRank);
+	RankOf([&](int32 I) { return HexRidge[I]; }, RidgeRank);
+	RankOf([&](int32 I) { return BasinValue[I]; }, BasinRank);
+	for (int32 Index : Land) { Context.HexBasin[Index] = BasinRank[Index] < Params.BasinLandShare ? 1 : 0; }   // 大平原：低频噪声最低的那一份陆地
+
+	auto IsLandHex = [&Context](int32 Index) { return Index != INDEX_NONE && Context.HexHeight[Index] > Context.HexSeaLevel; };
+	auto IsMountain = [&Context](int32 Index) { return Context.HexElevation[Index] == EElevationType::Mountains; };
+	auto TakeTop = [&](TFunctionRef<float(int32)> Score, TFunctionRef<bool(int32)> Allowed, int32 Count, EElevationType As)
+	{
+		if (Count <= 0) { return 0; }
+		TArray<int32> Order;
+		for (int32 Index : Land) { if (Context.HexElevation[Index] == EElevationType::Flat && Allowed(Index)) { Order.Add(Index); } }
+		Order.Sort([&Score](int32 A, int32 B) { const float SA = Score(A), SB = Score(B); return SA != SB ? SA > SB : A < B; });
+		int32 Taken = 0;
+		for (int32 Index : Order) { if (Taken >= Count) { break; } Context.HexElevation[Index] = As; ++Taken; }
+		return Taken;
+	};
+	auto NotBasin = [&Context](int32 Index) { return Context.HexBasin[Index] == 0; };
+
+	const int32 MountainTotal = FMath::RoundToInt(FMath::Clamp(Params.MountainLandRatio, 0.0f, 1.0f) * LandCount);
+	const int32 RidgeCount = FMath::RoundToInt(MountainTotal * FMath::Clamp(Params.MountainRidgeShare, 0.0f, 1.0f));
+	int32 LoneCount = FMath::Min(MountainTotal - RidgeCount, FMath::RoundToInt(MountainTotal * FMath::Clamp(Params.MountainLoneShare, 0.0f, 1.0f)));
+	const int32 ClusterCount = FMath::Max(0, MountainTotal - RidgeCount - LoneCount);
+
+	// 1. 脊线：板块碰撞 + 高度 + 脊状噪声
+	TakeTop([&](int32 I) { return 0.4f * RidgeRank[I] + 0.35f * HeightRank[I] + 0.25f * RidgeNoise[I]; }, NotBasin, RidgeCount, EElevationType::Mountains);
+	// 2. 高地山群：剩下最高的
+	TakeTop([&](int32 I) { return HeightRank[I]; }, NotBasin, ClusterCount, EElevationType::Mountains);
+	// 3. 防一大团：六个邻格里山太多的，中间改丘陵，省下的份额给孤山
+	{
+		TArray<int32> Thin;
+		for (int32 Index : Land)
+		{
+			if (!IsMountain(Index)) { continue; }
+			int32 Around = 0;
+			for (int32 D = 0; D < HexDirectionCount; ++D) { const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D)); Around += (Nb != INDEX_NONE && IsMountain(Nb)) ? 1 : 0; }
+			if (Around >= Params.MountainBlobNeighbors) { Thin.Add(Index); }
+		}
+		for (int32 Index : Thin) { Context.HexElevation[Index] = EElevationType::Hills; }
+		LoneCount += Thin.Num();
+	}
+	// 4. 平原孤山：低地里互相隔开地撒 1 ~ 3 格小山，四周一圈丘陵当山脚（不在海边、不在大平原里、两格内没有别的山）
+	{
+		TArray<int32> Order;
+		for (int32 Index : Land)
+		{
+			if (Context.HexElevation[Index] != EElevationType::Flat || Context.HexBasin[Index] || HeightRank[Index] > 0.6f) { continue; }
+			bool bInland = true;
+			for (int32 D = 0; D < HexDirectionCount && bInland; ++D) { bInland = IsLandHex(Grid.GetNeighbor(Index, static_cast<EHexDirection>(D))); }
+			if (bInland) { Order.Add(Index); }
+		}
+		Order.Sort([&](int32 A, int32 B) { return PatchNoise[A] != PatchNoise[B] ? PatchNoise[A] > PatchNoise[B] : A < B; });
+		TArray<int32> Peaks, Disk;
+		for (int32 Index : Order)
+		{
+			if (LoneCount <= 0) { break; }
+			if (Context.HexElevation[Index] != EElevationType::Flat) { continue; }
+			bool bFar = true;
+			for (int32 P : Peaks) { if (Grid.GetDistance(P, Index) < Params.LonePeakSpacing) { bFar = false; break; } }
+			Disk.Reset();
+			Grid.GetSpiral(Index, 2, Disk);
+			for (int32 T : Disk) { if (bFar && IsMountain(T)) { bFar = false; } }
+			if (!bFar) { continue; }
+			Peaks.Add(Index);
+			TArray<int32> Body = { Index };
+			const int32 Extra = static_cast<int32>(((static_cast<uint32>(Index) * 2654435761u) >> 16) % 3u);   // 再长 0 ~ 2 格（确定性）
+			for (int32 D = 0; D < HexDirectionCount && Body.Num() <= Extra; ++D)
+			{
+				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>((D + Index) % HexDirectionCount));
+				if (IsLandHex(Nb) && Context.HexElevation[Nb] == EElevationType::Flat) { Body.Add(Nb); }
+			}
+			for (int32 T : Body) { if (LoneCount > 0) { Context.HexElevation[T] = EElevationType::Mountains; --LoneCount; } }
+			for (int32 T : Body)   // 山脚：一圈丘陵
+			{
+				for (int32 D = 0; D < HexDirectionCount; ++D)
+				{
+					const int32 Nb = Grid.GetNeighbor(T, static_cast<EHexDirection>(D));
+					if (IsLandHex(Nb) && Context.HexElevation[Nb] == EElevationType::Flat) { Context.HexElevation[Nb] = EElevationType::Hills; }
+				}
+			}
+		}
+		// 低地放不下的份额：照高度补回高地，总量不变
+		TakeTop([&](int32 I) { return HeightRank[I]; }, NotBasin, LoneCount, EElevationType::Mountains);
 	}
 
-	float MountainThreshold = TNumericLimits<float>::Max();
-	float HillThreshold = TNumericLimits<float>::Max();
-
-	if (LandHeights.Num() > 0)
+	// 5. 丘陵：按丘陵度补到总量（孤山的山脚、山团中间改的都已经算在里面）
 	{
-		LandHeights.Sort();
-
-		const float MountainRatio = FMath::Clamp(Params.MountainLandRatio, 0.0f, 1.0f);
-		const float HillRatio = FMath::Clamp(Params.HillLandRatio, 0.0f, 1.0f - MountainRatio);
-
-		const int32 MountainIndex = FMath::Clamp(
-			FMath::FloorToInt((1.0f - MountainRatio) * LandHeights.Num()),
-			0, LandHeights.Num() - 1);
-		const int32 HillIndex = FMath::Clamp(
-			FMath::FloorToInt((1.0f - MountainRatio - HillRatio) * LandHeights.Num()),
-			0, LandHeights.Num() - 1);
-
-		MountainThreshold = LandHeights[MountainIndex];
-		HillThreshold = LandHeights[HillIndex];
-	}
-
-	for (int32 Index = 0; Index < HexCount; ++Index)
-	{
-		const float H = Context.HexHeight[Index];
-		if (H <= Context.HexSeaLevel)
+		int32 HillsNow = 0;
+		for (int32 Index : Land) { HillsNow += Context.HexElevation[Index] == EElevationType::Hills ? 1 : 0; }
+		const int32 HillTotal = FMath::RoundToInt(FMath::Clamp(Params.HillLandRatio, 0.0f, 1.0f) * LandCount);
+		TakeTop([&](int32 I)
 		{
-			Context.HexElevation[Index] = EElevationType::Flat;
-		}
-		else if (H >= MountainThreshold)
-		{
-			Context.HexElevation[Index] = EElevationType::Mountains;
-		}
-		else if (H >= HillThreshold)
-		{
-			Context.HexElevation[Index] = EElevationType::Hills;
-		}
-		else
-		{
-			Context.HexElevation[Index] = EElevationType::Flat;
-		}
+			const float Score = Params.HillHeightWeight * HeightRank[I] + Params.HillReliefWeight * ReliefRank[I] + Params.HillNoiseWeight * PatchNoise[I];
+			return Context.HexBasin[I] ? Score * Params.BasinHillFactor : Score;
+		}, [](int32) { return true; }, HillTotal - HillsNow, EElevationType::Hills);
 	}
 }

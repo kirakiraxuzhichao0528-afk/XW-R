@@ -80,7 +80,7 @@ namespace
 
 	FXWDataTableRegistrar GErrandPlansTable(TEXT("ErrandPlans"), [](TArray<FString>& OutErrors) { LoadPlans(OutErrors); });
 
-	const TArray<FErrandPlanDef>& Get()
+	const TArray<FErrandPlanDef>& GetPlans()   // 名字避开别的 cpp 匿名命名空间里的 Get（合并编译撞名，2026-10-30）
 	{
 		if (!PlansLoaded()) { TArray<FString> Errors; LoadPlans(Errors); XWData::LogErrors(TEXT("ErrandPlans"), Errors); }
 		return PlanStorage();
@@ -90,7 +90,7 @@ namespace
 namespace XWErrandPlans
 {
 
-const FErrandPlanDef* Find(FName ErrandKind) { return Get().FindByPredicate([ErrandKind](const FErrandPlanDef& P) { return P.Errand == ErrandKind; }); }
+const FErrandPlanDef* Find(FName ErrandKind) { return GetPlans().FindByPredicate([ErrandKind](const FErrandPlanDef& P) { return P.Errand == ErrandKind; }); }
 
 const FErrandNodeDef* FindNode(const FErrandPlanDef& Plan, FName Node) { return Plan.Nodes.FindByPredicate([Node](const FErrandNodeDef& N) { return N.Id == Node; }); }
 

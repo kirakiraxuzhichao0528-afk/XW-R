@@ -87,6 +87,33 @@ namespace
 			XW_FLOAT(G, "MountainRatio", MountainLandRatio, 0.0f, 0.35f);
 			XW_FLOAT(G, "HillRatio", HillLandRatio, 0.0f, 0.6f);
 		}
+
+		{
+			// 地形混合与山（L9c 地图 M1）
+			FMapGenParamGroup& G = AddGroup(XWText::Get(TEXT("MapGenDebug.GroupRelief")), true);
+			XW_FLOAT(G, "TempNoiseAmp", TempNoiseAmp, 0.0f, 0.4f);
+			XW_FLOAT(G, "TempNoiseFreq", TempNoiseFreq, 0.5f, 16.0f);
+			XW_FLOAT(G, "TempDetailAmp", TempDetailAmp, 0.0f, 0.2f);
+			XW_FLOAT(G, "TempDetailFreq", TempDetailFreq, 2.0f, 40.0f);
+			XW_FLOAT(G, "RainNoiseAmp", RainNoiseAmp, 0.0f, 0.8f);
+			XW_FLOAT(G, "RainNoiseFreq", RainNoiseFreq, 0.5f, 24.0f);
+			XW_FLOAT(G, "BandJitterTemp", BandJitterTemp, 0.0f, 0.2f);
+			XW_FLOAT(G, "BandJitterRain", BandJitterRain, 0.0f, 0.2f);
+			XW_FLOAT(G, "BandPatchTiles", BandPatchTiles, 1.0f, 20.0f);
+			XW_FLOAT(G, "HillHeightWeight", HillHeightWeight, 0.0f, 1.0f);
+			XW_FLOAT(G, "HillReliefWeight", HillReliefWeight, 0.0f, 1.0f);
+			XW_FLOAT(G, "HillNoiseWeight", HillNoiseWeight, 0.0f, 1.0f);
+			XW_FLOAT(G, "MountainRidgeShare", MountainRidgeShare, 0.0f, 1.0f);
+			XW_FLOAT(G, "MountainLoneShare", MountainLoneShare, 0.0f, 0.5f);
+			XW_INT(G, "LonePeakSpacing", LonePeakSpacing, 2.0f, 20.0f);
+			XW_INT(G, "MountainBlobNeighbors", MountainBlobNeighbors, 3.0f, 7.0f);
+			XW_FLOAT(G, "BasinLandShare", BasinLandShare, 0.0f, 0.6f);
+			XW_FLOAT(G, "BasinFreq", BasinFreq, 0.5f, 10.0f);
+			XW_FLOAT(G, "BasinHillFactor", BasinHillFactor, 0.0f, 1.0f);
+			XW_FLOAT(G, "MesaPerLand", MesaPerLand, 0.0f, 0.05f);
+			XW_INT(G, "MesaSpacing", MesaSpacing, 2.0f, 30.0f);
+			XW_INT(G, "MesaMaxTiles", MesaMaxTiles, 1.0f, 19.0f);
+		}
 	
 		{
 			FMapGenParamGroup& G = AddGroup(XWText::Get(TEXT("MapGenDebug.GroupNoiseFine")), false);

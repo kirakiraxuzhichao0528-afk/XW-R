@@ -23,6 +23,8 @@
 #include "LLM/XWLLMClient.h"
 #include "MapGen/MapGenerator.h"
 #include "MapGen/MapGenContext.h"
+#include "MapGen/MapGenBatchStats.h"
+#include "MapGen/MapGenDebugImage.h"
 #include "Misc/DateTime.h"
 #include "Misc/Paths.h"
 #include "UI/XWNoticeText.h"
@@ -1000,6 +1002,53 @@ static void ListEquipment(const TArray<FString>& Args)
 	}
 	UE_LOG(LogTemp, Display, TEXT("[XW.Equip] Equipment %d, showing %d"), XWEquipment::GetAll().Num(), Shown);
 }
+
+/**
+ * 地图生成批量统计（L9c 地图 M1）：XW.MapGen.Batch [张数=50] [宽=80] [高=52] [起始种子=1] [old]
+ * old = 关掉地形混合与山的新参数（温度降水噪声、分档抖动、丘陵度、脊线与孤山、大平原、台地），近似原来的做法，拿来对比；第一张图的调试图写进 Saved/XW/MapGenBatch/
+ */
+static void RunMapGenBatch(const TArray<FString>& Args)
+{
+	const int32 Count = FMath::Clamp(ArgInt(Args, 0, 50), 1, 1000);
+	const int32 Width = FMath::Clamp(ArgInt(Args, 1, 80), 8, 400);
+	const int32 Height = FMath::Clamp(ArgInt(Args, 2, 52), 8, 400);
+	const int32 FirstSeed = ArgInt(Args, 3, 1);
+	const bool bOld = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("old"), ESearchCase::IgnoreCase); });
+	FMapGenBatchStats Stats;
+	for (int32 I = 0; I < Count; ++I)
+	{
+		FMapGenParams Params;
+		Params.Seed = FirstSeed + I;
+		Params.HexWidth = Width;
+		Params.HexHeight = Height;
+		if (bOld)
+		{
+			Params.TempNoiseAmp = Params.TempDetailAmp = Params.RainNoiseAmp = 0.0f;
+			Params.BandJitterTemp = Params.BandJitterRain = 0.0f;
+			Params.HillHeightWeight = 1.0f; Params.HillReliefWeight = Params.HillNoiseWeight = 0.0f;
+			Params.MountainRidgeShare = Params.MountainLoneShare = 0.0f;
+			Params.MountainBlobNeighbors = 7;
+			Params.BasinLandShare = 0.0f;
+			Params.MesaPerLand = 0.0f;
+		}
+		FMapGenContext Context;
+		const double Start = FPlatformTime::Seconds();
+		FMapGenerator().Generate(Params, Context);
+		XWMapGenBatch::Accumulate(Context, (FPlatformTime::Seconds() - Start) * 1000.0, Stats);
+		if (I == 0)
+		{
+			XWMapGenDebug::DumpAll(Context, FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("XW"), TEXT("MapGenBatch"), FString::Printf(TEXT("%dx%d_seed%d%s"), Width, Height, Params.Seed, bOld ? TEXT("_old") : TEXT(""))));
+		}
+	}
+	TArray<FString> Lines;
+	Stats.ToReport().ParseIntoArrayLines(Lines, false);
+	for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.MapGenBatch] %s"), *Line); }
+}
+
+static FAutoConsoleCommand GXWMapGenBatch(
+	TEXT("XW.MapGen.Batch"),
+	TEXT("Generates maps in a batch and prints statistics. Usage: XW.MapGen.Batch [count=50] [width=80] [height=52] [first seed=1] [old]"),
+	FConsoleCommandWithArgsDelegate::CreateStatic(&RunMapGenBatch));
 
 static FAutoConsoleCommand GXWListEquipment(
 	TEXT("XW.Equip.List"),
