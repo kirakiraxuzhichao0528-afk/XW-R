@@ -783,6 +783,7 @@ namespace
 		const FPersonHandle King = World.GetRulerOf(CivHandle);
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!King.IsSet() || !Civ) { return; }
+		if (const FPerson* K = World.GetEntities().FindPerson(King); !K || !XWLifeStage::IsAdult(*K)) { return; }   // 年幼的王不能亲手赠礼（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 		const FTasteParams& P = XWParams::Get<FTasteParams>();
 		TArray<FPersonHandle> Candidates;
 		TArray<FCityHandle> Cities;
@@ -1010,7 +1011,7 @@ namespace
 			const FItemInstance* It = World.Items.Find(H);
 			if (It && XWEquipment::Find(It->DefId)) { ++Unworn; }
 		}
-		if (Unworn >= (int32)XWAIRules::GetThreshold(TEXT("EquipmentStockCap"), &Civ)) { return; }
+		if (Unworn >= (int32)XWAIRules::GetThreshold(TEXT("EquipmentStockCap"), &Civ)) { XWDiag::Count(TEXT("CraftSkipped"), TEXT("GearStockFull"), City.Civilization.Index); return; }
 		const TSet<FItemHandle> Reserved = ReservedForPromotion(World, City.Civilization, Stock, (int32)XWAIRules::GetThreshold(TEXT("CraftPromoteReserve")));   // 只给接下来要升的几个人留（L9c 信徒过半）
 		FDistrictHandle District;
 		XWProject::CanStart(World, Obs.City, Parts.Project, &District);
@@ -1019,6 +1020,13 @@ namespace
 		const FEquipmentDef* BestDef = nullptr;
 		FCraftOrder BestOrder;
 		float BestValue = -1.0f;
+		// 长跑诊断 CraftSkipped（L9c 年龄链条一起加，用户定）：这座城有闲着的打造楼却没打成时，记各件装备里走得最远的那一关卡在哪
+		int32 Deepest = 0;
+		FName SkipWhy = TEXT("NoEquipment");
+		auto Skip = [&Deepest, &SkipWhy](int32 Stage, FName Why) { if (Stage > Deepest) { Deepest = Stage; SkipWhy = Why; } };
+		static const TCHAR* const CheckIds[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("MixedTiers"),
+			TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic"), TEXT("NoSmith") };
+		static_assert(UE_ARRAY_COUNT(CheckIds) == (int32)ECraftCheck::Num, "ECraftCheck id table must change together with the enum");
 		for (FName Id : Parts.Equipment)   // 装备表顺序
 		{
 			const FEquipmentDef* Def = XWEquipment::Find(Id);
@@ -1028,7 +1036,7 @@ namespace
 			if (Value <= BestValue) { continue; }
 			// 谁出钱：城里有人自己出得起就他出（个人持有，L8c6-6），否则国库
 			const FPersonHandle Patron = PickPatron(World, City, *Def, XWCrafting::GetGoldCost(Id) * Times, Value);
-			if (!Patron.IsSet() && XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { continue; }
+			if (!Patron.IsSet() && XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { Skip(1, TEXT("NoMoney")); continue; }
 
 			// 安抚物（第一版落地 L8c6-6）：按标签，几件同一档，从高档往低挑；无暇以上本国有人晋升要这一档的留给晋升；给晋升留的那几件不动（第 4 步 4c）
 			FCraftOrder Craft;
@@ -1053,7 +1061,7 @@ namespace
 					if (Pick.IsSet()) { Craft.Appeasements.Add(Pick); } else { bOk = false; }
 				}
 			}
-			if (!bOk) { continue; }
+			if (!bOk) { Skip(2, TEXT("NoAppeasement")); continue; }
 
 			// 奇珍：存量最多的（同量按部件顺序；套 6g-1 删了）
 			FName Lux;
@@ -1064,19 +1072,19 @@ namespace
 				if (Have < Def->LuxuryUnits) { continue; }
 				if (Lux.IsNone() || Have > LuxStock) { Lux = L; LuxStock = Have; }
 			}
-			if (Lux.IsNone()) { continue; }
+			if (Lux.IsNone()) { Skip(3, TEXT("NoLuxury")); continue; }
 			Craft.Luxury = Lux;
 			if (Craft.Patron.IsSet() && XWHoldings::Get(World, FHolder::OfPerson(Craft.Patron), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) + XWCrafting::GetPatronPurchaseCost(World, Obs.City, Craft))   // 料要照集市价买（L9c 交易第二轮）：买不起就国库出
 			{
 				Craft.Patron = FPersonHandle();
-				if (XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { continue; }
+				if (XWHoldings::Get(World, FHolder::Treasury(Obs_Civ(World, Obs)), EYieldType::Gold) < XWCrafting::GetGoldCost(Id) * Times) { Skip(4, TEXT("NoMoneyForMaterials")); continue; }
 			}
-			if (XWCrafting::Check(World, Obs.City, District, Craft) != ECraftCheck::Ok) { continue; }
+			if (const ECraftCheck R = XWCrafting::Check(World, Obs.City, District, Craft); R != ECraftCheck::Ok) { Skip(5, FName(*(FString(TEXT("Check.")) + CheckIds[(int32)R]))); continue; }
 			BestDef = Def;
 			BestOrder = Craft;
 			BestValue = Value;
 		}
-		if (!BestDef) { return; }
+		if (!BestDef) { XWDiag::Count(TEXT("CraftSkipped"), SkipWhy, City.Civilization.Index); return; }
 		FXWCommand C;
 		C.Verb = ECommandVerb::StartProject;
 		C.Issuer = Obs.Issuer;
@@ -3707,6 +3715,7 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || H == XWGovernor::GetGovernor(World, City) || H == King || P->IsIncapacitated() || Skip.Contains(H)) { continue; }
+			if (!XWLifeStage::IsAdult(*P) || XWErrands::IsOccupied(World, H)) { continue; }   // 未成年、在办历练的不接这条令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || (bFaithlessOnly && P->MainGod.IsSet())) { continue; }
 			const int32* Work = City.WorkAssignments.Find(H);
 			const float V = Work ? TileValue(World, *Work, Civ) : -1.0f;
@@ -3791,7 +3800,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || Skip.Contains(H) || !P->IsStanding() || H == King || H == XWGovernor::GetGovernor(World, City)) { continue; }
+			if (!P || Skip.Contains(H) || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == King || H == XWGovernor::GetGovernor(World, City)) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || World.PersonJobs.Contains(H) || XWErrands::IsBusy(World, H) || !NeedsService(World, H)) { continue; }
 			if (XWAIDecisions::GetGoal(World, H) == TEXT("AimFaith") || PickPromotionItems(World, H, *P, Stock).Num() > 0) { return H; }   // 敬神的先（L8c6-7）
 			if (!Fallback.IsSet()) { Fallback = H; }
@@ -3887,7 +3896,7 @@ namespace
 					C.City = CityHandle;
 					C.Tile = World.GetDistricts().Find(DH)->TileIndex;
 					C.Reason = XWText::Fmt(TEXT("Rule.Why.Specialist"), TEXT("District"), FText::FromString(GetDistrictTypeName(Type)), TEXT("Specialist"), FText::FromString(XWSpecialist::GetSpecialistName(Type)), TEXT("Why"), FText::FromString(Why));
-					if (!IssueOne(World, Stats, C)) { break; }
+					if (!IssueOne(World, Stats, C)) { LeftThisTurn.Add(Pick); }   // 被拒：这回合跳过他、试下一个，不再整个区域停下（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 				}
 			}
 		}
@@ -4088,7 +4097,7 @@ namespace
 		for (FPersonHandle H : People)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->IsMonster() || P->bProtagonist) { continue; }
+			if (!P || P->IsMonster() || P->bProtagonist || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不寄卖，件先留在身上（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			TArray<FItemHandle> Held;
 			XWItems::GetHeldBy(World, H, Held);
 			Held.Sort();
@@ -4149,7 +4158,7 @@ namespace
 		for (FPersonHandle H : People)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->Civilization != CivHandle) { continue; }
+			if (!P || P->Civilization != CivHandle || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			int32 Slot = INDEX_NONE;
 			for (int32 S = 0; S < FMath::Min(GetSequenceConstructSlots(P->Rank), FPerson::SkillSlotCount); ++S) { if (P->SkillSlots[S].IsNone()) { Slot = S; break; } }
 			if (Slot == INDEX_NONE) { continue; }
@@ -4250,6 +4259,7 @@ namespace
 		}
 		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))   // 身上带的装备（自己出钱打的，L8c6-6）：比穿着的好就换上
 		{
+			if (const FPerson* Who = World.GetEntities().FindPerson(H); !Who || !XWLifeStage::IsAdult(*Who)) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			TArray<FItemHandle> Held;
 			XWItems::GetHeldBy(World, H, Held);
 			Held.Sort();
@@ -4272,7 +4282,7 @@ namespace
 		for (FPersonHandle H : TArray<FPersonHandle>(Civ->People))   // 身上带着、比穿着的差的装备卖给城（L8c6b）
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || P->IsMonster() || P->bProtagonist) { continue; }
+			if (!P || P->IsMonster() || P->bProtagonist || !XWLifeStage::IsAdult(*P)) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			TArray<FItemHandle> Held;
 			XWItems::GetHeldBy(World, H, Held);
 			Held.Sort();
@@ -4596,7 +4606,7 @@ namespace
 			const FPersonHandle G = XWGovernor::GetGovernor(World, City);
 			if (G.IsSet()) { Out.AddUnique(G); }
 		}
-		Out.RemoveAll([&World](FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return !P || P->bProtagonist || !XWCommerce::CanJoin(World, H, EAuctionPurse::Own); });
+		Out.RemoveAll([&World](FPersonHandle H) { const FPerson* P = World.GetEntities().FindPerson(H); return !P || P->bProtagonist || !XWLifeStage::IsAdult(*P) || !XWCommerce::CanJoin(World, H, EAuctionPurse::Own); });   // 年幼的王、城主不交拍品、不出价（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 	}
 
 	/**
@@ -4765,7 +4775,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			const FCityHandle Here = World.GetCities().GetCityOf(H);
 			const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold);
-			if (!P || P->IsMonster() || P->bProtagonist || !Here.IsSet() || Gold <= 0.0f) { continue; }
+			if (!P || P->IsMonster() || P->bProtagonist || !XWLifeStage::IsAdult(*P) || !Here.IsSet() || Gold <= 0.0f) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			const FName Pathway = World.GetPathwayOf(H);
 			const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(P->Rank);
 			if (Pathway.IsNone() || !Cost) { continue; }
@@ -4997,16 +5007,18 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s: orders %d, succeeded %d%s%s | sent out %d, returned %d, retreated %d"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Issued : 0, Stats ? Stats->Succeeded : 0, Verbs.IsEmpty() ? TEXT("") : TEXT(" |"), *Verbs,
 			Stats ? Stats->Dispatched : 0, Stats ? Stats->Returned : 0, Stats ? Stats->Retreated : 0));
-		{   // 被拒的令按「指令.拒绝码」（长跑诊断 RuleRejected，L9c 信徒过半 b50f），多的在前，最多 12 种
-			TArray<TPair<FName, int32>> Rejected;
-			if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(TEXT("RuleRejected")))
+		// 长跑诊断按这一国列，多的在前，最多 12 种：被拒的令按「指令.拒绝码」（RuleRejected，L9c 信徒过半 b50f）；有打造楼却没打成卡在哪一关（CraftSkipped，L9c 年龄链条）
+		for (const TCHAR* Cat : { TEXT("RuleRejected"), TEXT("CraftSkipped") })
+		{
+			TArray<TPair<FName, int32>> Rows;
+			if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Cat))
 			{
-				for (const TPair<FName, XWDiag::FCount>& P : *Got) { if (const int32 N = P.Value.ByCiv.FindRef(Civ.Index)) { Rejected.Add({ P.Key, N }); } }
+				for (const TPair<FName, XWDiag::FCount>& P : *Got) { if (const int32 N = P.Value.ByCiv.FindRef(Civ.Index)) { Rows.Add({ P.Key, N }); } }
 			}
-			Rejected.Sort([](const TPair<FName, int32>& A, const TPair<FName, int32>& B) { return A.Value > B.Value || (A.Value == B.Value && A.Key.LexicalLess(B.Key)); });
+			Rows.Sort([](const TPair<FName, int32>& A, const TPair<FName, int32>& B) { return A.Value > B.Value || (A.Value == B.Value && A.Key.LexicalLess(B.Key)); });
 			FString List;
-			for (int32 I = 0; I < FMath::Min(12, Rejected.Num()); ++I) { List += FString::Printf(TEXT("%s%s %d"), I > 0 ? TEXT(", ") : TEXT(" "), *Rejected[I].Key.ToString(), Rejected[I].Value); }
-			if (!List.IsEmpty()) { OutLines.Add(FString::Printf(TEXT("Rule AI %s rejected:%s"), C ? *C->Name : TEXT("?"), *List)); }
+			for (int32 I = 0; I < FMath::Min(12, Rows.Num()); ++I) { List += FString::Printf(TEXT("%s%s %d"), I > 0 ? TEXT(", ") : TEXT(" "), *Rows[I].Key.ToString(), Rows[I].Value); }
+			if (!List.IsEmpty()) { OutLines.Add(FString::Printf(TEXT("Rule AI %s %s:%s"), C ? *C->Name : TEXT("?"), FCString::Strcmp(Cat, TEXT("RuleRejected")) == 0 ? TEXT("rejected") : TEXT("craft skipped"), *List)); }
 		}
 		OutLines.Add(FString::Printf(TEXT("Rule AI %s explore: %d resolved, %d items found | %d unexplored maps in hand (incl. hidden oracles in progress)"), C ? *C->Name : TEXT("?"),
 			Stats ? Stats->Explored : 0, Stats ? Stats->ExploreGot : 0, HeldMapCount(World, Civ)));
