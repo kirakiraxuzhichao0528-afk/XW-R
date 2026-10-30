@@ -35,6 +35,7 @@ FMapGenerator::FMapGenerator()
 	Passes.Add(MakeUnique<FContinentLabelPass>());
 	Passes.Add(MakeUnique<FResourcePass>());
 	Passes.Add(MakeUnique<FLandmarkPass>());
+	Passes.Add(MakeUnique<FContentGuaranteePass>());   // L9c 地图 M2：资源每种至少几处；随机流编号 16 不挤别人
 	Passes.Add(MakeUnique<FStartPositionPass>());
 	Passes.Add(MakeUnique<FSemanticTagPass>());
 }

@@ -186,8 +186,8 @@ void RunSimulation(const TArray<FString>& Args)
 {
 	const int32 Turns  = FMath::Clamp(ArgInt(Args, 0, 60), 1, 2000);
 	const int32 Seed   = ArgInt(Args, 1, 20260920);
-	const int32 Width  = FMath::Clamp(ArgInt(Args, 2, 60), 8, 200);
-	const int32 Height = FMath::Clamp(ArgInt(Args, 3, 40), 8, 200);
+	const int32 Width  = FMath::Clamp(ArgInt(Args, 2, 80), 8, 200);   // L9c 地图 M2：长跑图和正式开局同一个尺寸（原 60 × 40）
+	const int32 Height = FMath::Clamp(ArgInt(Args, 3, 52), 8, 200);
 
 	// --- ⭐ 造地图 ---
 	FMapGenParams Params;
@@ -1030,6 +1030,7 @@ static void RunMapGenBatch(const TArray<FString>& Args)
 			Params.MountainBlobNeighbors = 7;
 			Params.BasinLandShare = 0.0f;
 			Params.MesaPerLand = 0.0f;
+			Params.ContinentalityStrength = 0.0f;
 		}
 		FMapGenContext Context;
 		const double Start = FPlatformTime::Seconds();

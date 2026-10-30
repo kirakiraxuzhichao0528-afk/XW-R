@@ -100,6 +100,8 @@ namespace
 			XW_FLOAT(G, "BandJitterTemp", BandJitterTemp, 0.0f, 0.2f);
 			XW_FLOAT(G, "BandJitterRain", BandJitterRain, 0.0f, 0.2f);
 			XW_FLOAT(G, "BandPatchTiles", BandPatchTiles, 1.0f, 20.0f);
+			XW_FLOAT(G, "ContinentalityStrength", ContinentalityStrength, 0.0f, 0.9f);
+			XW_FLOAT(G, "ContinentalityRange", ContinentalityRange, 1.0f, 40.0f);
 			XW_FLOAT(G, "HillHeightWeight", HillHeightWeight, 0.0f, 1.0f);
 			XW_FLOAT(G, "HillReliefWeight", HillReliefWeight, 0.0f, 1.0f);
 			XW_FLOAT(G, "HillNoiseWeight", HillNoiseWeight, 0.0f, 1.0f);
@@ -216,6 +218,10 @@ namespace
 			// ⏳ 神迹内容设计未做，这几项目前只影响投放位置，不影响任何已实现的玩法
 			FMapGenParamGroup& G = AddGroup(XWText::Get(TEXT("MapGenDebug.GroupLandmark")), false);
 			XW_INT(G, "LandmarkDist", LandmarkMinDistance, 1.0f, 25.0f);
+			XW_INT(G, "LandmarkLandPerWonder", LandmarkLandPerWonder, 1.0f, 200.0f);
+			XW_INT(G, "GuaranteeLuxuryMin", GuaranteeLuxuryMin, 0.0f, 10.0f);
+			XW_INT(G, "GuaranteeStrategicMin", GuaranteeStrategicMin, 0.0f, 10.0f);
+			XW_INT(G, "GuaranteeBonusMin", GuaranteeBonusMin, 0.0f, 10.0f);
 			XW_INT(G, "LandmarkContSize", LandmarkContinentMinSize, 1.0f, 400.0f);
 			XW_INT(G, "LandmarkAttempts", LandmarkPlacementAttempts, 10.0f, 2000.0f);
 		}

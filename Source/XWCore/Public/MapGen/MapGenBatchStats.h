@@ -90,6 +90,14 @@ struct XWCORE_API FMapGenBatchStats
 	int64 LargestPlain = 0;          // 累计每张图：最大一片「平地、草原或平原、没有林子沼泽」
 	int64 LowlandMountains = 0;      // 累计：高度低于陆地中位数的山格
 
+	// --- 内容兜底（L9c 地图 M2）---
+	int32 MapsAllLandmarks = 0;      // 神迹表里的全放下了的图数
+	int32 MapsAllResources = 0;      // 每种资源都够下限的图数
+	int64 LandmarkCarvedTotal = 0;   // 就地改出来的神迹座数
+	int64 LandmarkCarvedTileTotal = 0;
+	int64 ResourceTopUpTotal = 0;    // 补放的资源处数
+	int64 ResourceCarvedTileTotal = 0;
+
 	// --- 资源与耗时 -------------------------------------------------------
 	int64 ResourceCells = 0;
 	double TotalMs = 0.0;

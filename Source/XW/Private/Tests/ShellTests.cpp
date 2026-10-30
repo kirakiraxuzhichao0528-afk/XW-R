@@ -91,8 +91,8 @@ bool FXWShellNewGameDefaultsTest::RunTest(const FString& Parameters)
 	const FXWNewGameConfig Config;
 
 	// ⭐ 「照抄默认值」：地图就是生成器的默认尺寸（用户 2026-09-16 定）
-	TestEqual(TEXT("default map width 168"), Config.MapGen.HexWidth, 168);
-	TestEqual(TEXT("default map height 108"), Config.MapGen.HexHeight, 108);
+	TestEqual(TEXT("default map width 80"), Config.MapGen.HexWidth, 80);
+	TestEqual(TEXT("default map height 52"), Config.MapGen.HexHeight, 52);
 	TestTrue(TEXT("demo uses KayKit assets"), Config.bUseKayKitMeshes);
 	TestTrue(TEXT("default look = XWLooks::Default"), Config.Look == XWLooks::Default);
 

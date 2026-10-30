@@ -4,6 +4,8 @@
 
 #include "Hex/HexGrid.h"
 #include "MapGen/MapGenContext.h"
+#include "World/LandmarkTypes.h"
+#include "World/ResourceTypes.h"
 
 namespace XWMapGenBatch
 {
@@ -168,6 +170,26 @@ void Accumulate(const FMapGenContext& Context, double ElapsedMs,
 	if (Context.SemanticTags.Num() > 0)
 	{
 		++S.SemanticTagPresentMaps;
+	}
+
+	// --- 内容兜底（L9c 地图 M2）---
+	{
+		S.MapsAllLandmarks += Context.LandmarkTiles.Num() >= FMath::Min(XWLandmarks::GetAll().Num(), FMath::Max(1, LandThisMap / FMath::Max(1, Params.LandmarkLandPerWonder))) ? 1 : 0;   // 小图按陆地少放，满了就算全放
+		const TArray<FResourceDefinition>& Defs = XWPlaceholderResources::Get();
+		TArray<int32> Have;
+		Have.Init(0, Defs.Num());
+		for (int32 Index = 0; Index < HexCount; ++Index) { if (Context.HexResource.IsValidIndex(Index) && Defs.IsValidIndex(Context.HexResource[Index])) { ++Have[Context.HexResource[Index]]; } }
+		bool bAll = true;
+		for (int32 D = 0; D < Defs.Num() && bAll; ++D)
+		{
+			const int32 Min = Defs[D].Class == EResourceClass::Luxury ? Params.GuaranteeLuxuryMin : Defs[D].Class == EResourceClass::Strategic ? Params.GuaranteeStrategicMin : Defs[D].Class == EResourceClass::Bonus ? Params.GuaranteeBonusMin : 0;
+			bAll = Have[D] >= Min;
+		}
+		S.MapsAllResources += bAll ? 1 : 0;
+		S.LandmarkCarvedTotal += Context.LandmarkCarved;
+		S.LandmarkCarvedTileTotal += Context.LandmarkCarvedTiles;
+		S.ResourceTopUpTotal += Context.ResourceTopUps;
+		S.ResourceCarvedTileTotal += Context.ResourceCarvedTiles;
 	}
 
 	// --- 地形混合与起伏（L9c 地图 M1）---
@@ -346,6 +368,11 @@ FString FMapGenBatchStats::ToReport() const
 	Out += FString::Printf(
 		TEXT("             average %.1f per map   retries average %.0f, max %d\n"),
 		(double)LandmarkTotal / Maps, (double)LandmarkRetryTotal / Maps, LandmarkRetryMax);
+
+	Out += FString::Printf(
+		TEXT("Guarantee    all landmarks %d / %d maps, carved %.1f per map (%.1f tiles changed)   all resources at minimum %d / %d maps, topped up %.1f per map (%.1f tiles changed)\n"),
+		MapsAllLandmarks, MapCount, (double)LandmarkCarvedTotal / Maps, (double)LandmarkCarvedTileTotal / Maps,
+		MapsAllResources, MapCount, (double)ResourceTopUpTotal / Maps, (double)ResourceCarvedTileTotal / Maps);
 
 	const double StartRate = 100.0 * StartConstraintOkMaps / Maps;
 	Out += FString::Printf(

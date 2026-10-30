@@ -42,7 +42,7 @@ namespace
 			// 干旱                  半干                   湿润                   多雨
 			{ ETerrainType::Snow,      ETerrainType::Snow,      ETerrainType::Snow,      ETerrainType::Snow      }, // 极寒
 			{ ETerrainType::Tundra,    ETerrainType::Tundra,    ETerrainType::Tundra,    ETerrainType::Tundra    }, // 寒冷
-			{ ETerrainType::Plains,    ETerrainType::Plains,    ETerrainType::Grassland, ETerrainType::Grassland }, // 温和
+			{ ETerrainType::Desert,    ETerrainType::Plains,    ETerrainType::Grassland, ETerrainType::Grassland }, // 温和（干旱 = 温带荒漠：戈壁、塔克拉玛干，离海远、山挡住水汽；L9c 地图 M2 用户指出，原来是平原）
 			{ ETerrainType::Desert,    ETerrainType::Plains,    ETerrainType::Grassland, ETerrainType::Grassland }, // 温暖
 			{ ETerrainType::Desert,    ETerrainType::Desert,    ETerrainType::Plains,    ETerrainType::Grassland }, // 炎热
 		};
@@ -183,6 +183,24 @@ void FBiomePass::Execute(FMapGenContext& Context)
 	// 分档前的斑块抖动（L9c 地图 M1）：离档的边界远的格子不受影响，靠近边界的按小块噪声落到两边，形成 3 ~ 6 格的过渡斑块（文明5 TerrainGenerator 的颗粒度）
 	const uint32 JitterSeed = static_cast<uint32>(Params.Seed) * 0x27D4EB2Fu ^ 0xB10Bu;
 	const float JitterFreq = FMath::Max(1.0f, static_cast<float>(Params.HexWidth) / FMath::Max(1.0f, Params.BandPatchTiles));
+	// 大陆性（L9c 地图 M2）：离海越远越干。风向与雨影只沿纬线走，内陆深处还会偏湿；按离海（海岸、大洋，不算湖）的格距给降水打折，
+	// 到 ContinentalityRange 格打满 ContinentalityStrength（温带荒漠：戈壁、塔克拉玛干）
+	TArray<int32> SeaDistance;
+	SeaDistance.Init(MAX_int32, HexCount);
+	{
+		TArray<int32> Queue;
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			if (!Context.IsHexLand(Index)) { SeaDistance[Index] = 0; Queue.Add(Index); }
+		}
+		TArray<int32> Near;
+		for (int32 Head = 0; Head < Queue.Num(); ++Head)
+		{
+			const int32 Cur = Queue[Head];
+			Grid.GetNeighbors(Cur, Near);
+			for (int32 N : Near) { if (SeaDistance[N] == MAX_int32) { SeaDistance[N] = SeaDistance[Cur] + 1; Queue.Add(N); } }
+		}
+	}
 
 	for (int32 Index = 0; Index < HexCount; ++Index)
 	{
@@ -219,6 +237,8 @@ void FBiomePass::Execute(FMapGenContext& Context)
 		const float TempJitter = Params.BandJitterTemp * XWNoise::SampleCylindrical(Jx, Jy, JitterSeed, JitterFreq, 2, 0.5f, 2.0f);
 		const float RainJitter = Params.BandJitterRain * XWNoise::SampleCylindrical(Jx, Jy, JitterSeed ^ 0x9A55u, JitterFreq, 2, 0.5f, 2.0f);
 		const ETempBand Temp = ClassifyTemperature(Context.HexTemperature[Index] + TempJitter, Params);
+		const float Inland = FMath::Clamp(static_cast<float>(SeaDistance[Index] - 1) / FMath::Max(1.0f, Params.ContinentalityRange), 0.0f, 1.0f);
+		Context.HexRainfall[Index] *= 1.0f - Params.ContinentalityStrength * Inland;
 		const ERainBand Rain = ClassifyRainfall(Context.HexRainfall[Index] + RainJitter, Params);
 
 		Context.HexTerrain[Index] = LookupTerrain(Temp, Rain);

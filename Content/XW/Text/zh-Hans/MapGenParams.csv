@@ -132,3 +132,9 @@ MapGenDebug.BasinHillFactor,大平原丘陵系数
 MapGenDebug.MesaPerLand,台地（每格陆地）
 MapGenDebug.MesaSpacing,台地间距
 MapGenDebug.MesaMaxTiles,台地最大格数
+MapGenDebug.GuaranteeLuxuryMin,每种奇珍至少几处
+MapGenDebug.GuaranteeStrategicMin,每种战略资源至少几处
+MapGenDebug.GuaranteeBonusMin,每种加成资源至少几处
+MapGenDebug.ContinentalityStrength,大陆性·内陆变干
+MapGenDebug.ContinentalityRange,大陆性·离海格数
+MapGenDebug.LandmarkLandPerWonder,每座神迹至少几格陆地

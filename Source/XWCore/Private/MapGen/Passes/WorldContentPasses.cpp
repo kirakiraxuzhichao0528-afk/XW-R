@@ -338,6 +338,8 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 	Context.LandmarkDefIndices.Reset();
 	Context.LandmarkShapes.Reset();
 	Context.LandmarkPlacementRetries = 0;
+	Context.LandmarkCarved = 0;
+	Context.LandmarkCarvedTiles = 0;
 
 	// ⭐⭐ 2026-09-25（ER-4-4）重写：原先是 10 个单格随机占位。
 	//    现在从神迹表 32 个里按类抽池子的一半（丰饶 4 · 余辉 4 · 启示 3 · 庇护 3 · 灾厄 2 = 16），
@@ -432,10 +434,104 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 		return false;
 	};
 
+	// 就地改出来（L9c 地图 M2）：陆地上的神迹找不到合条件的一片时，在离别的神迹够远的陆地上长一片，把不合条件的格改成合条件的
+	// （只改地形、起伏、地貌，不动高度层与河；水上的神迹——海岸、大洋、湖泊——不改，放不下就算了，日志里看得到）
+	auto TryCarve = [&](int32 DefIndex) -> bool
+	{
+		const FLandmarkDef& Def = Defs[DefIndex];
+		if (Def.Site == ELandmarkSite::Coast || Def.Site == ELandmarkSite::Ocean) { return false; }
+		const bool bLake = Def.Site == ELandmarkSite::Lake;   // 湖：在内陆平地上挖一个小湖（四周都是陆地、没有河、不是山）
+		auto LandFree = [&](int32 I)
+		{
+			if (Used[I] || !Context.IsHexLand(I) || Context.HexTerrain[I] == ETerrainType::Lake || (Context.HexRiverEdges.IsValidIndex(I) && Context.HexRiverEdges[I] != 0)) { return false; }
+			if (!bLake) { return true; }
+			if (Context.HexElevation[I] == EElevationType::Mountains) { return false; }
+			TArray<int32> Around;
+			Grid.GetNeighbors(I, Around);
+			for (int32 N : Around) { if (!Context.IsHexLand(N)) { return false; } }
+			return true;
+		};
+		TArray<int32> Anchors;
+		for (int32 Index = 0; Index < HexCount; ++Index) { if (LandFree(Index)) { Anchors.Add(Index); } }
+		for (int32 i = Anchors.Num() - 1; i > 0; --i) { Swap(Anchors[i], Anchors[Stream.RandRange(0, i)]); }
+		TArray<int32> Shape, Best;
+		int32 BestCost = MAX_int32;
+		const int32 Tries = FMath::Min(Anchors.Num(), Params.LandmarkPlacementAttempts);
+		for (int32 t = 0; t < Tries; ++t)
+		{
+			Shape.Reset();
+			Shape.Add(Anchors[t]);
+			for (int32 Cursor = 0; Cursor < Shape.Num() && Shape.Num() < Def.TileCount; ++Cursor)
+			{
+				Grid.GetNeighbors(Shape[Cursor], Neighbors);
+				for (int32 Near : Neighbors) { if (Shape.Num() < Def.TileCount && LandFree(Near) && !Shape.Contains(Near)) { Shape.Add(Near); } }
+			}
+			if (Shape.Num() != Def.TileCount || !IsFarEnough(Shape)) { continue; }
+			if ((Def.Site == ELandmarkSite::CoastalLand || Def.Site == ELandmarkSite::WaterfrontLand) && !GroupFitsSite(Context, Grid, Shape, Def.Site)) { continue; }   // 临水改不出来
+			int32 Cost = 0;
+			for (int32 i = 0; i < Shape.Num(); ++i) { Cost += TileFitsSite(Context, Shape[i], Def.Site, i == 0) ? 0 : 1; }
+			if (Cost < BestCost) { BestCost = Cost; Best = Shape; if (Cost == 0) { break; } }
+		}
+		if (Best.Num() == 0) { return false; }
+		for (int32 i = 0; i < Best.Num(); ++i)
+		{
+			const int32 I = Best[i];
+			if (TileFitsSite(Context, I, Def.Site, i == 0)) { continue; }
+			switch (Def.Site)
+			{
+			case ELandmarkSite::FlatGrassland: Context.HexTerrain[I] = ETerrainType::Grassland; Context.HexElevation[I] = EElevationType::Flat; Context.HexFeature[I] = EFeatureType::None; break;
+			case ELandmarkSite::FlatDesert:    Context.HexTerrain[I] = ETerrainType::Desert; Context.HexElevation[I] = EElevationType::Flat; Context.HexFeature[I] = EFeatureType::None; break;
+			case ELandmarkSite::Desert:        Context.HexTerrain[I] = ETerrainType::Desert; if (Context.HexElevation[I] == EElevationType::Mountains) { Context.HexElevation[I] = EElevationType::Hills; } Context.HexFeature[I] = EFeatureType::None; break;
+			case ELandmarkSite::Hills:         Context.HexElevation[I] = EElevationType::Hills; break;
+			case ELandmarkSite::Flat:          Context.HexElevation[I] = EElevationType::Flat; break;
+			case ELandmarkSite::FlatDesertOrPlains: Context.HexTerrain[I] = ETerrainType::Plains; Context.HexElevation[I] = EElevationType::Flat; Context.HexFeature[I] = EFeatureType::None; break;
+			case ELandmarkSite::PlainsOrGrassland:  Context.HexTerrain[I] = ETerrainType::Plains; if (Context.HexElevation[I] == EElevationType::Mountains) { Context.HexElevation[I] = EElevationType::Hills; } break;
+			case ELandmarkSite::Rainforest:    if (Context.HexTerrain[I] != ETerrainType::Plains) { Context.HexTerrain[I] = ETerrainType::Grassland; } if (Context.HexElevation[I] == EElevationType::Mountains) { Context.HexElevation[I] = EElevationType::Hills; } Context.HexFeature[I] = EFeatureType::Rainforest; break;
+			case ELandmarkSite::Mountains:     Context.HexElevation[I] = EElevationType::Mountains; Context.HexFeature[I] = EFeatureType::None; break;
+			case ELandmarkSite::Volcano:       Context.HexElevation[I] = EElevationType::Mountains; Context.HexFeature[I] = i == 0 ? EFeatureType::Volcano : EFeatureType::None; break;
+			case ELandmarkSite::Lake:
+				Context.HexTerrain[I] = ETerrainType::Lake; Context.HexElevation[I] = EElevationType::Flat; Context.HexFeature[I] = EFeatureType::None;
+				if (Context.HexTerrace.IsValidIndex(I)) { Context.HexTerrace[I].Tier = -1; Context.HexTerrace[I].SlopeDir = FTileTerrace::NoSlope; }
+				break;
+			default:                           if (Context.HexElevation[I] == EElevationType::Mountains) { Context.HexElevation[I] = EElevationType::Hills; } break;   // 任意陆地、临森林 / 山脉：只要不是山
+			}
+		}
+		if (!GroupFitsSite(Context, Grid, Best, Def.Site))   // 临森林 / 临山脉：把一个邻格改成森林 / 山
+		{
+			for (int32 Index : Best)
+			{
+				Grid.GetNeighbors(Index, Neighbors);
+				const int32* Near = Neighbors.FindByPredicate([&](int32 N) { return LandFree(N) && !Best.Contains(N); });
+				if (!Near) { continue; }
+				if (Def.Site == ELandmarkSite::NearForest) { Context.HexFeature[*Near] = EFeatureType::Forest; if (Context.HexElevation[*Near] == EElevationType::Mountains) { Context.HexElevation[*Near] = EElevationType::Hills; } }
+				if (Def.Site == ELandmarkSite::NearMountain) { Context.HexElevation[*Near] = EElevationType::Mountains; Context.HexFeature[*Near] = EFeatureType::None; }
+				break;
+			}
+		}
+		for (int32 Index : Best)
+		{
+			Used[Index] = true;
+			Context.HexResource[Index] = INDEX_NONE;
+			const int32 C = Context.HexContinentId[Index];
+			if (C != INDEX_NONE && ContinentCovered.IsValidIndex(C)) { ContinentCovered[C] = true; }
+		}
+		Context.LandmarkTiles.Add(Best[0]);
+		Context.LandmarkDefIndices.Add(DefIndex);
+		Context.LandmarkShapes.Add(Best);
+		++Context.LandmarkCarved;
+		Context.LandmarkCarvedTiles += BestCost;
+		return true;
+	};
+
 	// ⭐ 放置要求最苛刻的类先放（火山 / 大洋 / 湖泊），免得好位置先被要求宽松的占掉
 	const ELandmarkClass Order[] = {
 		ELandmarkClass::Calamity, ELandmarkClass::Sanctuary, ELandmarkClass::Revelation,
 		ELandmarkClass::Afterglow, ELandmarkClass::Bounty };
+
+	// 每座神迹至少分 LandmarkLandPerWonder 格陆地：默认图（80 × 52，约 1250 格陆地）够全放；更小的图（场景测试 40 × 26）按比例少放，免得把出生点挤没
+	int32 LandTiles = 0;
+	for (int32 Index = 0; Index < HexCount; ++Index) { LandTiles += Context.IsHexLand(Index) ? 1 : 0; }
+	const float WonderShare = Defs.Num() > 0 ? FMath::Clamp(static_cast<float>(LandTiles) / FMath::Max(1, Params.LandmarkLandPerWonder) / Defs.Num(), 0.0f, 1.0f) : 0.0f;
 
 	for (ELandmarkClass Class : Order)
 	{
@@ -448,12 +544,14 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 		{
 			Swap(Pool[i], Pool[Stream.RandRange(0, i)]);
 		}
-		const int32 Quota = Pool.Num() / 2;   // ⭐ 每张图抽池子的一半
+		// L9c 地图 M2（2026-10-30 用户定）：每张图神迹全放（原来抽池子的一半；陆地不够的小图按 WonderShare 少放）；按条件找不到地方的就地改出来
+		const int32 Quota = WonderShare >= 1.0f ? Pool.Num() : FMath::Max(1, FMath::RoundToInt(Pool.Num() * WonderShare));
 		int32 Placed = 0;
 		for (int32 DefIndex : Pool)
 		{
 			if (Placed >= Quota) { break; }
-			if (TryPlace(DefIndex)) { ++Placed; }
+			if (TryPlace(DefIndex) || TryCarve(DefIndex)) { ++Placed; }
+			else { UE_LOG(LogTemp, Log, TEXT("[MapGen] Landmark not placed: %s"), *Defs[DefIndex].Id.ToString()); }
 		}
 	}
 
@@ -483,6 +581,96 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 	}
 }
 
+
+// ===========================================================================
+// Pass 11b —— 内容兜底：资源每种至少几处（L9c 地图 M2）
+// ===========================================================================
+
+void FContentGuaranteePass::Execute(FMapGenContext& Context)
+{
+	const FMapGenParams& Params = Context.GetParams();
+	const int32 HexCount = Context.GetHexTileCount();
+	Context.ResourceTopUps = 0;
+	Context.ResourceCarvedTiles = 0;
+	if (Context.HexTerrain.Num() != HexCount || Context.HexResource.Num() != HexCount) { return; }
+	const TArray<FResourceDefinition>& Definitions = XWPlaceholderResources::Get();
+	FRandomStream Stream = Context.MakeStream(GetPassIndex());
+
+	TArray<bool> Landmark;
+	Landmark.Init(false, HexCount);
+	for (const TArray<int32>& Shape : Context.LandmarkShapes) { for (int32 I : Shape) { if (Landmark.IsValidIndex(I)) { Landmark[I] = true; } } }
+	auto Blocked = [&Context](int32 I)
+	{
+		const EFeatureType F = Context.HexFeature[I];   // 同资源投放：冰、火山、火山土、地热裂缝上不放
+		return F == EFeatureType::Ice || F == EFeatureType::Volcano || F == EFeatureType::VolcanicSoil || F == EFeatureType::GeothermalFissure;
+	};
+	auto Free = [&](int32 I) { return Context.HexResource[I] == INDEX_NONE && !Landmark[I] && !Blocked(I); };
+
+	TArray<int32> Count;
+	Count.Init(0, Definitions.Num());
+	for (int32 I = 0; I < HexCount; ++I) { if (Definitions.IsValidIndex(Context.HexResource[I])) { ++Count[Context.HexResource[I]]; } }
+
+	TArray<int32> Candidates;
+	for (int32 DefIndex = 0; DefIndex < Definitions.Num(); ++DefIndex)
+	{
+		const FResourceDefinition& Def = Definitions[DefIndex];
+		const int32 Min = Def.Class == EResourceClass::Luxury ? Params.GuaranteeLuxuryMin
+			: Def.Class == EResourceClass::Strategic ? Params.GuaranteeStrategicMin
+			: Def.Class == EResourceClass::Bonus ? Params.GuaranteeBonusMin : 0;   // 安抚物不上地图
+		if (Count[DefIndex] >= Min) { continue; }
+
+		// 先在合条件的空格上补（水陆分流同资源投放）
+		Candidates.Reset();
+		for (int32 I = 0; I < HexCount; ++I)
+		{
+			const bool bWater = !Context.IsHexLand(I);
+			if (!Free(I) || (bWater && !Def.AllowsWater())) { continue; }
+			if (Def.Matches(Context.HexTerrain[I], Context.HexFeature[I], Context.HexElevation[I])) { Candidates.Add(I); }
+		}
+		for (int32 i = Candidates.Num() - 1; i > 0; --i) { Swap(Candidates[i], Candidates[Stream.RandRange(0, i)]); }
+		for (int32 I : Candidates)
+		{
+			if (Count[DefIndex] >= Min) { break; }
+			Context.HexResource[I] = DefIndex;
+			++Count[DefIndex];
+			++Context.ResourceTopUps;
+		}
+		if (Count[DefIndex] >= Min) { continue; }
+
+		// 还不够：在陆地上挑空格，改成它的第一条放置条件（只改地形、起伏、地貌；水上的资源不改）
+		const FResourcePlacement* Want = Def.Placements.Num() > 0 ? &Def.Placements[0] : nullptr;
+		if (Want && (Want->Terrain == ETerrainType::Coast || Want->Terrain == ETerrainType::Ocean || Want->Terrain == ETerrainType::Lake || Want->Feature == EFeatureType::Reef)) { continue; }
+		Candidates.Reset();
+		for (int32 I = 0; I < HexCount; ++I)
+		{
+			if (Free(I) && Context.IsHexLand(I) && Context.HexTerrain[I] != ETerrainType::Lake && Context.HexElevation[I] != EElevationType::Mountains) { Candidates.Add(I); }
+		}
+		for (int32 i = Candidates.Num() - 1; i > 0; --i) { Swap(Candidates[i], Candidates[Stream.RandRange(0, i)]); }
+		for (int32 I : Candidates)
+		{
+			if (Count[DefIndex] >= Min) { break; }
+			if (Want)
+			{
+				if (Want->Terrain != ETerrainType::Num) { Context.HexTerrain[I] = Want->Terrain; }
+				if (Want->Elevation != EElevationType::Num) { Context.HexElevation[I] = Want->Elevation; }
+				Context.HexFeature[I] = Want->Feature;
+			}
+			else
+			{
+				if (Def.AllowedTerrains.Num() > 0) { Context.HexTerrain[I] = Def.AllowedTerrains[0]; }
+				if (Def.AllowedElevations.Num() > 0) { Context.HexElevation[I] = Def.AllowedElevations[0]; }
+				if (Def.AllowedFeatures.Num() > 0) { Context.HexFeature[I] = Def.AllowedFeatures[0]; }
+			}
+			if (!Def.Matches(Context.HexTerrain[I], Context.HexFeature[I], Context.HexElevation[I])) { continue; }
+			Context.HexResource[I] = DefIndex;
+			++Count[DefIndex];
+			++Context.ResourceTopUps;
+			++Context.ResourceCarvedTiles;
+		}
+	}
+	UE_LOG(LogTemp, Log, TEXT("[MapGen] Content guarantee: landmarks %d placed (%d carved, %d tiles changed) | resources topped up %d (%d tiles changed)"),
+		Context.LandmarkTiles.Num(), Context.LandmarkCarved, Context.LandmarkCarvedTiles, Context.ResourceTopUps, Context.ResourceCarvedTiles);
+}
 
 // ===========================================================================
 // Pass 12 —— 起始点

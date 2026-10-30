@@ -70,6 +70,23 @@ public:
 
 
 /**
+ * Pass 11b —— 内容兜底（L9c 地图 M2，2026-10-30 用户定：缩图以后所有资源与神迹都要出现）
+ *
+ * 神迹放完以后（神迹会清掉它格上的资源）：每种奇珍、战略、加成资源不够 GuaranteeLuxuryMin / StrategicMin / BonusMin 处的，
+ * 先在合条件的空格上补，还不够就在陆地空格上改成它的第一条放置条件再补（水上的资源不改）。神迹的就地改在神迹那道工序里。
+ *
+ * 【产出】Context.HexResource、Context.ResourceTopUps / ResourceCarvedTiles
+ */
+class XWCORE_API FContentGuaranteePass : public IMapGenPass
+{
+public:
+	virtual const TCHAR* GetName() const override { return TEXT("11b_ContentGuarantee"); }
+	virtual int32 GetPassIndex() const override { return 16; }
+	virtual void Execute(FMapGenContext& Context) override;
+};
+
+
+/**
  * Pass 12 —— 起始点评分与分配
  *
  * 设计文档 L0-6 定了**纯公平分配**（文明本身没有任何差异，

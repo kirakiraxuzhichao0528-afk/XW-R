@@ -452,11 +452,11 @@ public:
 	// 2026-09-14 与 FMapGenParams 同步，每边 ×2。
 	UPROPERTY(EditAnywhere, Category = "XW|生成参数",
 		meta = (DisplayName = "地图宽（格）"))
-	int32 MapWidth = 168;
+	int32 MapWidth = 80;    // L9c 地图 M2 由 168 缩
 
 	UPROPERTY(EditAnywhere, Category = "XW|生成参数",
 		meta = (DisplayName = "地图高（格）"))
-	int32 MapHeight = 108;
+	int32 MapHeight = 52;   // L9c 地图 M2 由 108 缩
 
 	UPROPERTY(EditAnywhere, Category = "XW|生成参数",
 		meta = (DisplayName = "陆地占比"))

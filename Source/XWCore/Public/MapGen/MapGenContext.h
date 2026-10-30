@@ -114,6 +114,12 @@ public:
 	/** 起伏（平地 / 丘陵 / 山脉）：丘陵按丘陵度、山按脊线 / 高地山群 / 平原孤山三种来源挑（L9c 地图 M1） */
 	TArray<EElevationType> HexElevation;
 
+	/** 内容兜底（L9c 地图 M2）：就地改出来的神迹几座、改了几格；补放的资源几处、为它改了几格 */
+	int32 LandmarkCarved = 0;
+	int32 LandmarkCarvedTiles = 0;
+	int32 ResourceTopUps = 0;
+	int32 ResourceCarvedTiles = 0;
+
 	/** 大平原（盆地）：1 = 这格在低频噪声圈出的大平原里，不撒孤山与台地、丘陵少放（L9c 地图 M1） */
 	TArray<uint8> HexBasin;
 

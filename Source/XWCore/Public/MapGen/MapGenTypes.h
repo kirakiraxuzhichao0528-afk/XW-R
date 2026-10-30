@@ -181,8 +181,8 @@ struct FMapGenParams
 	int32 Seed = 0;
 
 	/** 六边形地图尺寸。2026-09-14 由 84×54（≈4500 格）每边 ×2 改为 168×108（≈18000 格）。 */
-	int32 HexWidth = 168;
-	int32 HexHeight = 108;
+	int32 HexWidth = 80;    // L9c 地图 M2（2026-10-30 用户定丙：全世界约 700 人）由 168 × 108 缩成 80 × 52
+	int32 HexHeight = 52;
 
 	/**
 	 * 高分辨率栅格 = hex 尺寸 × 这个倍数。
@@ -376,7 +376,9 @@ struct FMapGenParams
 	float RainNoiseFreq = 6.0f;
 	float BandJitterTemp = 0.14f;      // 分档前给温度加的斑块抖动：档的交界处两边的地形混成小块
 	float BandJitterRain = 0.16f;
-	float BandPatchTiles = 4.0f;       // 过渡斑块大概几格一块
+	float BandPatchTiles = 4.0f;
+	float ContinentalityStrength = 0.15f;   // 大陆性：离海最远处的降水打几折（1 − 这个）
+	float ContinentalityRange = 10.0f;     // 离海多少格打满       // 过渡斑块大概几格一块
 	float HillHeightWeight = 0.4f;     // 丘陵度 = 高度排名 × 这个 + 和邻格的落差排名 × 下一个 + 斑块噪声 × 再下一个
 	float HillReliefWeight = 0.4f;
 	float HillNoiseWeight = 0.2f;
@@ -506,8 +508,16 @@ struct FMapGenParams
 	int32 GeothermalMinDistance = 3;
 
 	// --- Pass 11 神迹 -------------------------------------------------
-	/** 神迹之间的最小间距 */
-	int32 LandmarkMinDistance = 8;
+	/** 神迹之间的最小间距（L9c 地图 M2：地图缩到 80 × 52、神迹全放，8 → 4） */
+	int32 LandmarkMinDistance = 4;
+
+	/** 每座神迹至少分几格陆地：陆地不够的小图按比例少放（默认图全放） */
+	int32 LandmarkLandPerWonder = 30;
+
+	// --- 内容兜底（L9c 地图 M2，2026-10-30 用户定：缩图以后所有资源与神迹都要出现）---
+	int32 GuaranteeLuxuryMin = 2;      // 每种奇珍至少几处
+	int32 GuaranteeStrategicMin = 2;   // 每种战略资源至少几处
+	int32 GuaranteeBonusMin = 3;       // 每种加成资源至少几处
 
 	/** 大陆要多大才被纳入"每大陆至少一个"的约束 */
 	int32 LandmarkContinentMinSize = 40;

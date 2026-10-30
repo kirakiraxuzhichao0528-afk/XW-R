@@ -133,3 +133,9 @@ MapGenDebug.BasinHillFactor,大平原の丘陵係数
 MapGenDebug.MesaPerLand,台地（陸地1マスあたり）
 MapGenDebug.MesaSpacing,台地の間隔
 MapGenDebug.MesaMaxTiles,台地の最大マス数
+MapGenDebug.GuaranteeLuxuryMin,奇珍ごとの最低箇所数
+MapGenDebug.GuaranteeStrategicMin,戦略資源ごとの最低箇所数
+MapGenDebug.GuaranteeBonusMin,ボーナス資源ごとの最低箇所数
+MapGenDebug.ContinentalityStrength,大陸性・内陸の乾燥
+MapGenDebug.ContinentalityRange,大陸性・海からのマス数
+MapGenDebug.LandmarkLandPerWonder,神跡ひとつあたりの最低陸地マス数
