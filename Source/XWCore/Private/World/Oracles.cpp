@@ -2359,7 +2359,20 @@ namespace
 	}
 }
 
+namespace
+{
+	FCommandResult CheckOfferImpl(const FXWWorld& World, const FXWCommand& C, bool bNeedOracle);
+}
+
 FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
+{
+	return CheckOfferImpl(World, C, true);
+}
+
+namespace
+{
+/** bNeedOracle = false：只判「能不能献这个人 / 这件东西」，不看手上有没有献上神谕（神谕「备祭」那一阶找心甘情愿的信徒用；真献走 CheckOffer） */
+FCommandResult CheckOfferImpl(const FXWWorld& World, const FXWCommand& C, bool bNeedOracle)
 {
 	const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
 	if (!Issuer) { return Make(false, TEXT("NoIssuer"), TEXT("Command.NoIssuer")); }
@@ -2373,7 +2386,7 @@ FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 	if (!bKing && !Own) { return Make(false, TEXT("NotKing"), TEXT("Command.NotKing")); }
 	const FItemInstance* OfferedItem = C.Item.IsSet() ? World.Items.Find(C.Item) : nullptr;
 	const FPerson* OfferedPerson = C.Item.IsSet() ? nullptr : World.GetEntities().FindPerson(C.Target);
-	if (!HeldOfferWants(World, bKing ? nullptr : Own, God, Civ, OfferedPerson != nullptr && !OfferedPerson->IsMonster(), OfferedPerson && OfferedPerson->IsMonster(), OfferedItem ? (int32)OfferedItem->Tier : -1))
+	if (bNeedOracle && !HeldOfferWants(World, bKing ? nullptr : Own, God, Civ, OfferedPerson != nullptr && !OfferedPerson->IsMonster(), OfferedPerson && OfferedPerson->IsMonster(), OfferedItem ? (int32)OfferedItem->Tier : -1))
 	{
 		return Make(false, TEXT("NoOfferOracle"), TEXT("Command.OfferNoOracle"));
 	}
@@ -2412,6 +2425,7 @@ FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 	if (!V->IsOnMap() || !V->IsIncapacitated()) { return Make(false, TEXT("NotDowned"), TEXT("Command.OfferNotDowned")); }   // 别国的人、怪物：倒下的，本国的人在旁边
 	if (!OwnPersonBeside(World, Civ, V->TileIndex)) { return Make(false, TEXT("NobodyBeside"), TEXT("Command.OfferNobodyBeside")); }
 	return Make(true, TEXT("Ok"), TEXT("Command.Ok"));
+}
 }
 
 FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
@@ -2573,7 +2587,7 @@ void GatherWillingVictims(const FXWWorld& World, FCivilizationHandle Civ, TArray
 		Probe.Issuer = King;
 		Probe.Target = H;
 		Probe.bFlag = true;
-		if (King.IsSet() && CheckOffer(World, Probe).bOk) { Out.Add(H); }
+		if (King.IsSet() && CheckOfferImpl(World, Probe, false).bOk) { Out.Add(H); }   // 只试能不能献，不看手上的神谕在哪一阶（备祭阶也要找得到人；L9c 神性与理性）
 	}
 }
 

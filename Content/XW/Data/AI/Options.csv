@@ -21,7 +21,7 @@ Person.Goal,Rise,0,1,Goal.Ambition | Goal.RankLow,Year,No,Yes,个人目标：往
 Person.Goal,Wealth,0,0.8,Goal.Greed,Year,No,Yes,个人目标：敛财
 Person.Goal,Family,0,1,Goal.Warmth | Goal.Family,Year,No,Yes,个人目标：护家
 Person.Goal,Faith,0,1,Goal.Faith,Year,No,Yes,个人目标：敬神，对象是主信的神
-Person.Goal,Gaze,0,1,Goal.Faith | Goal.Ambition | Goal.BishopFit,Year,No,Yes,个人目标：求注视（L9c 神性与理性）——司祭、主信的神还没注视过他，对象是主信的神；理性够主教的权 × 2
+Person.Goal,Gaze,0,3,Goal.Faith | Goal.Ambition | Goal.BishopFit,Year,No,Yes,个人目标：求注视（L9c 神性与理性）——司祭、主信的神还没注视过他，对象是主信的神；理性够主教的权 × 2；底权 3（b50m 底权 1 时乘上野心总比敬神低一半以上、被双效用筛掉，一个都没立）
 Person.Goal,Knowledge,0,0.8,Goal.Curiosity,Year,No,Yes,个人目标：求知
 Person.Goal,Nothing,0,0.35,,Year,No,Yes,个人目标：没有（都不到线时多半落到这里）
 # 王（第一版落地 L8c5，2026-10-26 用户定；卡 DRIVE/规则兜底.md「王」）：别国的王用主角那一套。候选在 World/AICourt.cpp

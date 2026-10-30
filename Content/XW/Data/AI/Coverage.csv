@@ -65,3 +65,22 @@ EdictIssued,AdoptPlan,,No,0,0,Player,采纳规划只给玩家（别国城主照�
 EdictIssued,Construct,,No,0,0,Player,营建只给玩家（L8c8 用户定 4 乙）
 EdictIssued,Preach,,No,0,0,Via:SendPreach,差事版传教：别国走派人树 + 差遣敕令（L8c8 用户定 5 甲）
 EdictIssued,Explore,,No,0,0,Via:SendExplore,差事版探宝：别国走派人树 + 差遣敕令（L8c8 用户定 5 甲）
+GazeChange,Change.Faith,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Fear,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.FearForeign,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.TrustForeign,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.AffectionForeign,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Respect,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Gratitude,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.RivalHatred,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Grief,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.GriefForeign,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Terror,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Anger,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.OwnDespair,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Spouse,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Parent,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.TiesCut,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Served,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.Offered,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
+GazeChange,Change.ForeignPromoted,,No,0,0,,神注视（L9c 神性与理性）：这种关系变化给了几次注视
