@@ -999,6 +999,10 @@ void AXWDemoPlayerController::BuildGameHud()
 	bVoiceWasOn = false;
 	VoiceBurstTurn = -1;
 
+	// 搭界面之前排着的剧情（主菜单读档）现在出；换语言重搭时网页层是新的，也重出一遍
+	if (StoryQueue.Num() > 0) { ShowStoryPage(false); }
+	else if (AdvisorQueue.Num() > 0 && !AdvisorRoot.IsValid()) { ShowStoryPage(true); }
+
 	BuiltTextRevision = XWText::GetRevision();
 }
 
@@ -5125,6 +5129,7 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	if (Queue.Num() == 0 || !GEngine || !GEngine->GameViewport) { return; }
 
 	if (bAdvisor && (bStoryOpen || StoryQueue.Num() > 0)) { return; }   // 顾问等开场页、对话播完再出（A-3d：新手指引开关还没定）
+	if (!TurnBarRoot.IsValid()) { return; }   // 局内界面还没搭（主菜单读档时等玩家选的剧情先于 EnterGame 弹）：排着，BuildGameHud 搭完再出，免得落到 Slate 页上
 
 	FStorySession& Session = Queue[0];
 	const FStoryDef* Story = XWStory::FindStory(Session.Id);
