@@ -12,13 +12,13 @@ Fish,Bonus,1.2,Food 2,,,,1,,,,Coast | Reef
 Crabs,Bonus,1,Gold 2,,,,1,,,,Coast
 Stone,Bonus,1,Production 1,,,,1,,,,Grassland+Flat | Grassland+Hills
 Copper,Bonus,0.9,Gold 2,,,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Snow+Hills
-Horses,Strategic,1,Food 1 · Production 1,2,Star.BeastTamer,,1,,,,Plains+Flat | Grassland+Flat
-Iron,Strategic,1,Science 1,2,Star.BronzeFire,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
-Niter,Strategic,0.8,Food 1 · Production 1,2,Later,,1,,,,Tundra+Flat | Plains+Flat | Plains+Floodplains | Desert+Flat | Grassland+Flat | Grassland+Floodplains
-Coal,Strategic,0.8,Production 2,3,Later,,1,,,,Plains+Hills | Forest | Grassland+Hills
-Oil,Strategic,0.7,Production 3,3,Later,,1,,,,Tundra+Flat | Desert+Flat | Desert+Floodplains | Marsh | Coast | Snow+Flat
-Aluminum,Strategic,0.7,Science 1,2,Later,,1,,,,Plains+Flat | Desert+Flat | Desert+Hills | Rainforest
-Uranium,Strategic,0.5,Production 2,3,Later,,1,,,,Tundra+Flat | Tundra+Hills | Plains+Flat | Plains+Hills | Forest | Desert+Flat | Desert+Hills | Grassland+Flat | Grassland+Hills | Rainforest | Snow+Flat | Snow+Hills
+Horses,Strategic,1,Food 1 · Production 1,3,Star.BeastTamer,,1,,,,Plains+Flat | Grassland+Flat
+Iron,Strategic,1,Science 1,3,Star.BronzeFire,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills
+Niter,Strategic,0.8,Food 1 · Production 1,3,Later,,1,,,,Tundra+Flat | Plains+Flat | Plains+Floodplains | Desert+Flat | Grassland+Flat | Grassland+Floodplains
+Coal,Strategic,0.8,Production 2,4.5,Later,,1,,,,Plains+Hills | Forest | Grassland+Hills
+Oil,Strategic,0.7,Production 3,4.5,Later,,1,,,,Tundra+Flat | Desert+Flat | Desert+Floodplains | Marsh | Coast | Snow+Flat
+Aluminum,Strategic,0.7,Science 1,3,Later,,1,,,,Plains+Flat | Desert+Flat | Desert+Hills | Rainforest
+Uranium,Strategic,0.5,Production 2,4.5,Later,,1,,,,Tundra+Flat | Tundra+Hills | Plains+Flat | Plains+Hills | Forest | Desert+Flat | Desert+Hills | Grassland+Flat | Grassland+Hills | Rainforest | Snow+Flat | Snow+Hills
 Lux.Citrus,Luxury,1,Food 2,1,,1,1,,,,Plains+Flat | Grassland+Flat
 Lux.Cocoa,Luxury,1,Gold 3,1,,1,1,,,,Rainforest
 Lux.Coffee,Luxury,1,Culture 1,1,,1,1,,,,Grassland+Flat | Rainforest

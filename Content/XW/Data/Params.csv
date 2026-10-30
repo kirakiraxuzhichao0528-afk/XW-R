@@ -184,7 +184,7 @@ Trade,TradeUnlock,TradeRoute,「对外贸易」的解锁 id（市政树）
 Trade,MaxRoutesPerCity,1,每座城最多同时有几条发出去的路线
 Trade,MinPopulationToSend,6,人口低于这个数就不派商人 —— 与派工人同一个理由
 Trade,StayTurns,10,在目的城停留几回合
-Trade,GoldPerTurn,3,商人停留期间每回合给起点城的金币
+Trade,GoldPerTurn,5.4,商人停留期间每回合给起点城的金币（L9c 金币三头用户定丙：× 1.8）
 Trade,FaithPerTurn,1,商人停留期间每回合给起点城的信仰
 Trade,InternationalMultiplier,2,国际路线（去别人的城）的倍率 —— 照文明6，国际更赚
 Trade,MaxTravelTurns,40,走了这么多回合还没到就放弃 —— 与派工人同一个坑
@@ -754,9 +754,9 @@ Revenue,GraftLeverage,0.3,王握他把柄：贪心 ×(1 − 它)
 Revenue,GraftDependents,0.1,每养一个人（配偶、未成年子女、情人）：贪心 ×(1 + 它)
 Revenue,SalaryOfficial,0.5,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察（L9c 交易第二轮由 0.25 翻倍，用户定 5 甲；模型 model.py --money）
 Revenue,SalaryRetainer,0.4,俸禄：三级职位（L9c 交易第二轮由 0.2 翻倍）
-Revenue,CitizenWage,0.07,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万
-Revenue,SpecialistWage,0.2,专家工钱（用户定 5 丁）：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成）
-Revenue,GoldYieldScale,1.12,城的金币产出 × 这个（用户定 5：保住国库）；模型算俸禄翻倍与商路分成让国库少收约 1.5 万，× 1.12 补回约 1.46 万
+Revenue,CitizenWage,0.105,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）
+Revenue,SpecialistWage,0.3,专家工钱（用户定 5 丁）：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成）（L9c 金币三头用户定丙：个人 × 1.5）
+Revenue,GoldYieldScale,2.016,城的金币产出 × 这个（用户定 5：保住国库）；模型算俸禄翻倍与商路分成让国库少收约 1.5 万，× 1.12 补回约 1.46 万（L9c 金币三头用户定丙：1.12 × 1.8）
 Revenue,ArrearsResentment,1,欠饷：每回合对城主（首都是王）怨恨 +
 Revenue,ArrearsResentmentTurns,4,欠饷：连着欠满这么多回合以后不再加怨恨
 Revenue,ArrearsUpkeepMin,0.5,维护费至少这么多的人（信徒以上的超凡者）：城库负了也算欠饷
