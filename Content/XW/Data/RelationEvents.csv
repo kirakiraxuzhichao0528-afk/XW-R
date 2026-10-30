@@ -6,7 +6,8 @@
 # From 还可以是 Parents（当事人与对方的父母，第 2 步 2b）；Cherished 也算配偶、亡配偶与父母子女（2b）
 # Condition：CountIs2（事件 Count = 2，通关）· SamePathwayNotHigher（同途径、序列不比他高）· Cherished（死者是他的恋人或挚友）· ToAffection（怀念设成当时的好感）· IfNone（这一种还没有过才写）· PlayerCiv（From 是玩家犹格文明的人、对象不是他自己，1e-3）· CountIs1（事件 Count = 1，如攻下城）· Soulmate（From 和当事人或对方是挚爱，第一版落地 L6）
 # MergeTurns：空 = 每次一笔；数字 = 同一种、同一事由、同一人造成，这么多回合内并成一笔（计数则不再加）
-Id,Event,From,To,Kind,Amount,Condition,MergeTurns
+# Causer：谁造成的（L9c 神性与理性，神看他在关系网络里造成的变化）：Subject / Other；空 = 照旧（感情冲着谁就是谁，心情不记）
+Id,Event,From,To,Kind,Amount,Condition,MergeTurns,Causer
 AttackedResent,Attacked,Subject,Other,Resentment,3,,0
 DownedResent,Downed,Subject,Other,Resentment,15,,
 DownedFear,Downed,Subject,Other,Fear,5,,
@@ -25,7 +26,7 @@ BattleCountBack,EnteredBattle,Comrades,Subject,Count.Battles,1,,5
 PromotedRespect,Promoted,Acquaintances,Subject,Respect,5,,
 PromotedRivalry,Promoted,Acquaintances,Subject,Rivalry,8,SamePathwayNotHigher,
 TrialRespect,TrialDone,Acquaintances,Subject,Respect,10,CountIs2,
-ExecutedFear,Executed,ZonePeople,Other,Fear,10,,
+ExecutedFear,Executed,ZonePeople,Other,Fear,25,,
 ExecutedHatred,Executed,Mourners,Other,Hatred,40,,
 ExecutedFeud,Executed,Mourners,Other,BloodFeud,1,Cherished,
 DeathRemembrance,Death,Mourners,Subject,Remembrance,0,ToAffection,
@@ -45,17 +46,17 @@ LostRespectKing,Chronicle.CityCaptured,OtherCivPeople,OtherCivKing,Respect,-5,,
 LostFearKing,Chronicle.CityCaptured,OtherCivPeople,OtherCivKing,Fear,-5,,
 YogBornTrust,Signal.Born,Subject,Protagonist,Trust,50,PlayerCiv,
 YogBornLoyalty,Signal.Born,Subject,CivKing,Loyalty,40,PlayerCiv,
-DeathGrief,Death,Mourners,Self,Grief,40,,
-DeathGriefCherished,Death,Mourners,Self,Grief,20,Cherished,
-SacrificeAnger,Sacrifice,Mourners,Self,Anger,20,,
-SacrificeDespair,Sacrifice,Mourners,Self,Despair,10,,
-DownedTerror,Downed,Subject,Self,Terror,20,,
-DownedAnger,Downed,Subject,Self,Anger,10,,
+DeathGrief,Death,Mourners,Self,Grief,40,,,Other
+DeathGriefCherished,Death,Mourners,Self,Grief,20,Cherished,,Other
+SacrificeAnger,Sacrifice,Mourners,Self,Anger,20,,,Other
+SacrificeDespair,Sacrifice,Mourners,Self,Despair,10,,,Other
+DownedTerror,Downed,Subject,Self,Terror,20,,,Other
+DownedAnger,Downed,Subject,Self,Anger,10,,,Other
 RescuedJoy,Rescued,Subject,Self,Joy,15,,
 PromotedJoy,Promoted,Subject,Self,Joy,30,,
 TrialJoy,TrialDone,Subject,Self,Joy,20,CountIs2,
 FoundedJoy,CityFounded,Subject,Self,Joy,20,,
-ExecutedTerror,Executed,ZonePeople,Self,Terror,15,,
+ExecutedTerror,Executed,ZonePeople,Self,Terror,15,,,Other
 CapturedDespair,Chronicle.CityCaptured,CityPeople,Self,Despair,25,,
 CapturedTerror,Chronicle.CityCaptured,CityPeople,Self,Terror,15,,
 CapturedAnger,Chronicle.CityCaptured,CityPeople,Self,Anger,10,,
@@ -71,9 +72,9 @@ CheatedTrust,Cheated,Subject,Other,Trust,-30,,
 CheatedAffectionChild,Cheated,Subject,Other,Affection,-25,CountIs2,
 CheatedDislikeChild,Cheated,Subject,Other,Dislike,30,CountIs2,
 CheatedTrustChild,Cheated,Subject,Other,Trust,-30,CountIs2,
-CheatedAnger,Cheated,Subject,Self,Anger,20,,
-CheatedGrief,Cheated,Subject,Self,Grief,10,,
-CheatedGuilt,Cheated,Other,Self,Grief,10,,
+CheatedAnger,Cheated,Subject,Self,Anger,20,,,Other
+CheatedGrief,Cheated,Subject,Self,Grief,10,,,Other
+CheatedGuilt,Cheated,Other,Self,Grief,10,,,Other
 RivalHatred,RivalFound,Subject,Other,Hatred,20,,
 RivalHatredChild,RivalFound,Subject,Other,Hatred,20,CountIs2,
 # 更多好感的渠道（2026-10-19 用户定）：孩子出生、一起打下城（原「一起闯神迹通关」那 6 行 2026-10-26 用户定删了，只留探索的羁绊）（Victors = 城中心附近在交战的新主人的人；CountIs1 = 攻下）、被任命为城主
@@ -118,7 +119,9 @@ EdictScandalExposeRespect,EdictDone.Scandal,OtherCivPeople,Subject,Respect,-10,C
 EdictScandalLeverage,EdictDone.Scandal,CivKing,Subject,Leverage,1,CountIs2,
 
 # 情爱与羁绊（第一版落地 L6）：Cherished 也算结义、挚爱；Soulmate = From 和当事人（或对方）是挚爱
-SoulmateGrief,Death,Mourners,Self,Grief,50,Soulmate,
+SoulmateGrief,Death,Mourners,Self,Grief,50,Soulmate,,Other
+KinSlayerGrief,Death,Other,Self,Grief,30,KinSlayer,,Other
+KinSlayerDespair,Death,Other,Self,Despair,60,KinSlayer,,Other
 DeathHatredCherished,Death,Mourners,Other,Hatred,20,Cherished,
 ExecutedHatredCherished,Executed,Mourners,Other,Hatred,20,Cherished,
 SacrificeResentSoulmate,Sacrifice,Mourners,King,Resentment,20,Soulmate,

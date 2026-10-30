@@ -41,9 +41,9 @@ namespace
 	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
 
 	/** 关系事件的附加条件 */
-	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, Num };
+	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, KinSlayer, Num };
 	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
-		TEXT("CountIs0"), TEXT("CountAtLeast1") };   // 后两个：经历并进来时带的（第一版落地 L8a）
+		TEXT("CountIs0"), TEXT("CountAtLeast1"), TEXT("KinSlayer") };   // CountIs0、CountAtLeast1：经历并进来时带的（第一版落地 L8a）；KinSlayer：他是死者的「在乎他的人」（杀了自己的亲人，L9c）
 	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
 
 	/** 社会规则的前提 */
@@ -69,6 +69,8 @@ namespace
 		float Amount = 0.0f;
 		EBondCondition Condition = EBondCondition::None;
 		int32 MergeTurns = -1;
+		/** 谁造成的（`Causer` 列，L9c 神性与理性：神看他在关系网络里造成的变化）；Num = 照旧（感情冲着谁就是谁） */
+		EBondWho Causer = EBondWho::Num;
 	};
 
 	/** `SocialRules.csv` 的一行 */
@@ -179,6 +181,8 @@ namespace
 				if (!XWData::ParseEnumCell(T, Row, TEXT("From"), &GetBondWhoId, R.From, OutErrors)) { continue; }
 				if (!XWData::ParseEnumCell(T, Row, TEXT("To"), &GetBondWhoId, R.To, OutErrors)) { continue; }
 				if (!XWData::ParseEnumCell(T, Row, TEXT("Condition"), &GetBondConditionId, R.Condition, OutErrors, /*bAllowEmpty*/ true, EBondCondition::None)) { continue; }
+				if (T.FindColumn(TEXT("Causer")) != INDEX_NONE && !XWData::ParseEnumCell(T, Row, TEXT("Causer"), &GetBondWhoId, R.Causer, OutErrors, /*bAllowEmpty*/ true, EBondWho::Num)) { continue; }
+				if (R.Causer != EBondWho::Num && R.Causer != EBondWho::Subject && R.Causer != EBondWho::Other) { OutErrors.Add(T.Where(Row, TEXT("Causer")) + TEXT(" must be Subject or Other")); continue; }
 				if (GetBondWhoNodeKind(R.From) != ENetNodeKind::Person) { OutErrors.Add(T.Where(Row, TEXT("From")) + TEXT(" must be people")); continue; }
 				const ENetNodeKind ToKind = GetBondWhoNodeKind(R.To);
 				const FString Kind = T.Get(Row, KindCol).TrimStartAndEnd();
@@ -544,6 +548,13 @@ namespace
 	{
 		switch (Row.Condition)
 		{
+		case EBondCondition::KinSlayer:   // 他（凶手）是死者的「在乎他的人」：杀了自己的亲人（L9c 神性与理性）
+		{
+			if (!Ctx.Subject.IsSet() || From != Ctx.Other) { return false; }
+			TArray<FPersonHandle> Mourners;
+			FindMourners(World, Ctx.Subject, Mourners);
+			return Mourners.Contains(From);
+		}
 		case EBondCondition::CountIs2: return Ctx.Count == 2;
 		case EBondCondition::CountIs1: return Ctx.Count == 1;
 		case EBondCondition::CountIs0: return Ctx.Count == 0;
@@ -648,7 +659,8 @@ namespace
 
 		if (!Row.Counter.IsNone()) { XWNetwork::AddCount(World, A, B, Row.Counter, FMath::RoundToInt(Row.Amount), Row.MergeTurns); return; }
 
-		const FNetNode By = Row.To == EBondWho::King ? FNetNode::Of(Ctx.Other) : (B.Kind == ENetNodeKind::Person ? B : FNetNode());
+		const FNetNode By = Row.Causer == EBondWho::Subject ? FNetNode::Of(Ctx.Subject) : Row.Causer == EBondWho::Other ? FNetNode::Of(Ctx.Other)
+			: Row.To == EBondWho::King ? FNetNode::Of(Ctx.Other) : (B.Kind == ENetNodeKind::Person ? B : FNetNode());
 		if (Row.bLabel) { XWNetwork::SetLabel(World, A, Row.Kind, B, Row.Amount > 0.0f, Row.Id, By); return; }
 
 		FRelationWriteOptions Options;

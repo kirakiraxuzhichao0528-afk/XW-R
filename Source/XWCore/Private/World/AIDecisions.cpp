@@ -1,6 +1,9 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/AIDecisions.h"
+#include "Entity/SequenceTable.h"
+#include "World/Items.h"
+#include "World/Gaze.h"
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
@@ -170,11 +173,11 @@ namespace
 		return 0.0f;
 	}
 
-	/** 主神所爱这种欲望的权重（0 ~ 1：神 → 兴趣「所爱」的值 ÷ 100） */
+	/** 主神爱不爱这种关系变化（1 / 0；神 → 兴趣「所爱」；L9c 起神所爱是关系变化，权重按变化量定、不在 0 ~ 1，这里只看爱不爱） */
 	float GodDesire(const FXWWorld& World, const FCivilization& Civ, FName Desire)
 	{
 		const int32 Index = XWInterests::Find(Desire);
-		return Civ.PrimaryGod.IsSet() && Index != INDEX_NONE ? XWNetwork::Get(World, FNetNode::Of(Civ.PrimaryGod), TEXT("Desire"), FNetNode::OfInterest(Index)) / 100.0f : 0.0f;
+		return Civ.PrimaryGod.IsSet() && Index != INDEX_NONE && XWNetwork::Get(World, FNetNode::Of(Civ.PrimaryGod), TEXT("Desire"), FNetNode::OfInterest(Index)) > 0.0f ? 1.0f : 0.0f;
 	}
 
 	// --- King.Direction：每条方针一个候选 -------------------------------------------
@@ -354,7 +357,7 @@ namespace
 
 	// --- Person.Goal：个人目标 ---------------------------------------------------------
 
-	const TCHAR* const GoalKinds[] = { TEXT("AimLove"), TEXT("AimRevenge"), TEXT("AimRise"), TEXT("AimWealth"), TEXT("AimFamily"), TEXT("AimFaith"), TEXT("AimKnowledge") };
+	const TCHAR* const GoalKinds[] = { TEXT("AimLove"), TEXT("AimRevenge"), TEXT("AimRise"), TEXT("AimWealth"), TEXT("AimFamily"), TEXT("AimFaith"), TEXT("AimKnowledge"), TEXT("AimGaze") };
 
 	FName GoalKindOf(FName Option)
 	{
@@ -426,6 +429,24 @@ namespace
 		Out.Add(MoveTemp(C));
 	}
 
+	/**
+	 * 求注视（L9c 神性与理性，用户定）：司祭、主信的神还没注视过他，对象是主信的神；理性容量 + 身上凝固的理性够主教门槛的 BishopFit = 1，不够 0.5。
+	 * 立了以后规则兜底照这位神爱的关系变化去做现有的事（传教、侍奉、主持献上、私下暗害……，见规则兜底卡）
+	 */
+	void GazeCandidate(const FXWWorld& World, FPersonHandle Actor, FName, TArray<FAICandidate>& Out)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Actor);
+		if (!P || P->Rank != ESequenceRank::Priest || !P->MainGod.IsSet() || XWGaze::IsGazedBy(World, P->MainGod, Actor)) { return; }
+		float Stored = 0.0f;
+		TArray<FItemHandle> Held;
+		XWItems::GetHeldBy(World, Actor, Held);
+		for (FItemHandle I : Held) { if (const FItemInstance* It = World.Items.Find(I)) { Stored += It->StoredReason; } }
+		FAICandidate C;
+		C.Target = FNetNode::Of(P->MainGod);
+		C.Inputs.Add(TEXT("BishopFit"), P->ReasonCapacity + Stored >= GetDivinityThreshold(ESequenceRank::Bishop) ? 1.0f : 0.5f);
+		Out.Add(MoveTemp(C));
+	}
+
 	/** 敬神：对象是主信的神 */
 	void FaithCandidate(const FXWWorld& World, FPersonHandle Actor, FName, TArray<FAICandidate>& Out)
 	{
@@ -450,6 +471,7 @@ namespace
 	FXWAIOptionRegistrar GGoalWealth(TEXT("Person.Goal"), TEXT("Wealth"), &SelfCandidate);
 	FXWAIOptionRegistrar GGoalFamily(TEXT("Person.Goal"), TEXT("Family"), &FamilyCandidate);
 	FXWAIOptionRegistrar GGoalFaith(TEXT("Person.Goal"), TEXT("Faith"), &FaithCandidate);
+	FXWAIOptionRegistrar GGoalGaze(TEXT("Person.Goal"), TEXT("Gaze"), &GazeCandidate);
 	FXWAIOptionRegistrar GGoalKnowledge(TEXT("Person.Goal"), TEXT("Knowledge"), &SelfCandidate);
 	FXWAIOptionRegistrar GGoalNothing(TEXT("Person.Goal"), TEXT("Nothing"), &SelfCandidate);   // Id 不能叫 None（FName 会当成空名字）
 

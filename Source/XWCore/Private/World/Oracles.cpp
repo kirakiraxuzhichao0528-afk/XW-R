@@ -196,7 +196,11 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			XWData::ParseEnumCell(T, Row, TEXT("Line"), &GetOracleLineId, D.Line, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetOracleKindId, D.Kind, OutErrors);
-			D.Desire = XWData::ParseIdCell(T, Row, TEXT("Desire"));
+			{
+				TArray<FString> Parts;
+				T.Get(Row, T.FindColumn(TEXT("Desire"))).ParseIntoArray(Parts, TEXT("|"), true);
+				for (FString& S : Parts) { S.TrimStartAndEndInline(); if (!S.IsEmpty()) { D.Desires.Add(FName(*S)); } }
+			}
 			XWData::ParseIdList(T, Row, TEXT("Gods"), D.Gods);
 			XWData::ParseEnumCell(T, Row, TEXT("Source"), &GetOracleSourceId, D.Source, OutErrors);
 			XWData::ParseInt(T, Row, C(TEXT("TierMin")), D.TierMin, OutErrors);
@@ -220,8 +224,8 @@ namespace
 			if (OutErrors.Num() != Before) { continue; }
 			if (D.Id.IsNone()) { OutErrors.Add(T.Where(Row) + TEXT(" missing Id")); continue; }
 			if (D.TierMin < 1 || D.TierMax > 4 || D.TierMin > D.TierMax) { OutErrors.Add(T.Where(Row, TEXT("TierMin")) + TEXT(" tiers must be 1..4 and Min <= Max")); continue; }
-			if (D.Line == EOracleLine::Side && D.Source == EOracleSource::God && D.Gods.Num() == 0 && D.Desire.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Desire")) + TEXT(" common side oracles need a desire")); continue; }
-			if (!D.Desire.IsNone() && XWInterests::Find(D.Desire) == INDEX_NONE) { OutErrors.Add(T.Where(Row, TEXT("Desire")) + TEXT(" not in Interests.csv: ") + D.Desire.ToString()); continue; }
+			if (D.Line == EOracleLine::Side && D.Source == EOracleSource::God && D.Gods.Num() == 0 && D.Desires.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Desire")) + TEXT(" common side oracles need a desire")); continue; }
+			if (const FName* Bad = D.Desires.FindByPredicate([](FName X) { return XWInterests::Find(X) == INDEX_NONE; })) { OutErrors.Add(T.Where(Row, TEXT("Desire")) + TEXT(" not in Interests.csv: ") + Bad->ToString()); continue; }
 			Out.Add(MoveTemp(D));
 		}
 		Templates() = MoveTemp(Out);
@@ -1083,7 +1087,7 @@ namespace
 		{
 			if (D.Line != Line || D.Source != Source) { continue; }
 			if (D.Gods.Num() > 0 && !D.Gods.Contains(Pathway) && Source == EOracleSource::God) { continue; }
-			if (Line == EOracleLine::Side && Source == EOracleSource::God && D.Gods.Num() == 0 && !Desires.Contains(D.Desire)) { continue; }   // 支线：只出它所爱的
+			if (Line == EOracleLine::Side && Source == EOracleSource::God && D.Gods.Num() == 0 && !D.Desires.ContainsByPredicate([&Desires](FName X) { return Desires.Contains(X); })) { continue; }   // 支线：只出它所爱的变化对得上的
 			if (Seat.IsPerson() && (D.Kind == EOracleKind::Expand || D.Kind == EOracleKind::Diplomacy || D.Kind == EOracleKind::Still)) { continue; }   // 神选个人办不了国家的事
 			float W = D.Weight;
 			if (Line == EOracleLine::Main && (int32)D.Kind <= (int32)EOracleKind::Seek) { W *= GetGodWeight(Pathway, D.Kind); }
@@ -2334,21 +2338,58 @@ void Deceive(FXWWorld& World, FCivilizationHandle Civ, bool bLie)
 	S->Lie = MoveTemp(Kept);
 }
 
+namespace
+{
+	/** 手上有没有一条要献上、而且这一件 / 这个人对得上的神谕（文明座的主线与支线；Own 不空时只看这个神选座） */
+	bool HeldOfferWants(const FXWWorld& World, const FOracleSeat* Own, FGodHandle God, FCivilizationHandle Civ, bool bPerson, bool bMonster, int32 ItemTier)
+	{
+		for (const FOracleSeat& S : World.Oracles.Seats)
+		{
+			if (S.bClosed || (Own && &S != Own) || (!Own && (S.IsPerson() || S.Receiver.AsCivilization() != Civ))) { continue; }
+			for (const FOracleTask* T : { &S.Main, &S.Side })
+			{
+				if (!T->IsSet()) { continue; }
+				for (const FOracleGoal* G : { &T->First, &T->Second })
+				{
+					if (G->Stage == EOracleStage::Own && G->God == God && OfferMatches(*G, T->Tier, bPerson, bMonster, ItemTier)) { return true; }
+				}
+			}
+		}
+		return false;
+	}
+}
+
 FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 {
 	const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
 	if (!Issuer) { return Make(false, TEXT("NoIssuer"), TEXT("Command.NoIssuer")); }
 	const FCivilizationHandle Civ = Issuer->Civilization;
-	if (World.GetKingOf(Civ) != C.Issuer) { return Make(false, TEXT("NotKing"), TEXT("Command.NotKing")); }
+	const bool bKing = World.GetKingOf(Civ) == C.Issuer;
 	const FGodHandle God = OfferGod(World, C, Civ);
 	const FGod* G = GodOf(World, God);
 	if (!G || !G->IsAlive()) { return Make(false, TEXT("NoGod"), TEXT("Command.OfferNoGod")); }
-	if (C.Item.IsSet())   // 首都库里的安抚物、装备
+	// 献祭只在完成神谕时（L9c 神性与理性，用户 10-23 定「献祭就是完成神谕的过程」、10-31 定落地）：王替文明座的献上神谕献；神选替自己的献上支线献
+	const FOracleSeat* Own = bKing ? nullptr : FindSeat(World, FNetNode::Of(C.Issuer), God);
+	if (!bKing && !Own) { return Make(false, TEXT("NotKing"), TEXT("Command.NotKing")); }
+	const FItemInstance* OfferedItem = C.Item.IsSet() ? World.Items.Find(C.Item) : nullptr;
+	const FPerson* OfferedPerson = C.Item.IsSet() ? nullptr : World.GetEntities().FindPerson(C.Target);
+	if (!HeldOfferWants(World, bKing ? nullptr : Own, God, Civ, OfferedPerson != nullptr && !OfferedPerson->IsMonster(), OfferedPerson && OfferedPerson->IsMonster(), OfferedItem ? (int32)OfferedItem->Tier : -1))
 	{
-		const FItemInstance* It = World.Items.Find(C.Item);
+		return Make(false, TEXT("NoOfferOracle"), TEXT("Command.OfferNoOracle"));
+	}
+	if (C.Actor.IsSet() && C.Actor != C.Issuer)   // 主持者：王指定本国一个主信这位神的司祭（求注视的优先，规则兜底挑）
+	{
+		const FPerson* Host = World.GetEntities().FindPerson(C.Actor);
+		if (!bKing || !Host || Host->IsMonster() || !Host->IsStanding() || Host->Civilization != Civ || Host->MainGod != God || Host->Rank < ESequenceRank::Priest) { return Make(false, TEXT("BadHost"), TEXT("Command.OfferBadHost")); }
+	}
+	if (C.Item.IsSet())   // 王：首都库里的安抚物、装备；神选：他身上带的
+	{
+		const FItemInstance* It = OfferedItem;
 		const FItemDef* Def = It ? XWItems::FindDef(It->DefId) : nullptr;
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
-		if (!It || !Def || It->Where.Place != EItemPlace::City || It->Where.City != Capital) { return Make(false, TEXT("NotInCapital"), TEXT("Command.OfferNotInCapital")); }
+		if (!It || !Def) { return Make(false, TEXT("NotInCapital"), TEXT("Command.OfferNotInCapital")); }
+		if (bKing && (It->Where.Place != EItemPlace::City || It->Where.City != Capital)) { return Make(false, TEXT("NotInCapital"), TEXT("Command.OfferNotInCapital")); }
+		if (!bKing && !(It->Where.Place == EItemPlace::Held && It->Where.Person == C.Issuer)) { return Make(false, TEXT("NotCarried"), TEXT("Command.OfferNotCarried")); }
 		if (Def->Category != XWItems::GetAppeasementCategory() && Def->Category != XWItems::GetEquipmentCategory()) { return Make(false, TEXT("NotOfferable"), TEXT("Command.OfferNotOfferable")); }
 		return Make(true, TEXT("Ok"), TEXT("Command.Ok"));
 	}
@@ -2381,11 +2422,12 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 	const FCivilizationHandle Civ = World.GetEntities().FindPerson(C.Issuer)->Civilization;
 	const FGodHandle God = OfferGod(World, C, Civ);
 	FGod* G = World.GetGods().Find(God);
-	const FPersonHandle King = C.Issuer;
+	const FPersonHandle King = C.Actor.IsSet() ? C.Actor : C.Issuer;   // 主持者（王指定的司祭，没指定就是下令的人）：旁人的畏惧、尊敬、怨恨都冲着他（L9c）
 	if (C.Item.IsSet())   // 物：凝固的理性进那位神（犹格：回池），销毁
 	{
 		FItemInstance* It = World.Items.Find(C.Item);
 		const int32 Tier = It->Tier;
+		XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(God), TEXT("Offered"), FMath::Max(1, FMath::RoundToInt(It->StoredReason)));   // 献上的理性（神注视读，L9c）
 		if (!G->bIsPlayerGod) { World.GetReasonPool().MoveIntoField(G->Reason, It->StoredReason); if (World.IsPlayerControlled(Civ)) { G->ReasonFromYog += It->StoredReason; } It->StoredReason = 0.0f; }   // 走唯一入口：float 直接 += 会丢末位（C1-06；Q-131 池子不空以后才碰得到）
 		XWItems::Destroy(World, C.Item);
 		NoteOffered(World, God, Civ, FPersonHandle(), false, false, Tier);
@@ -2441,22 +2483,48 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 		const FPersonHandle Victim = C.Target;
 		NoteOffered(World, God, Civ, Victim, !bMonster, bMonster, -1);
 		World.KillPerson(Victim, King, bWilling ? FName(TEXT("SacrificeWilling")) : FName(TEXT("Sacrifice")));
+		XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(God), TEXT("Offered"), FMath::Max(1, FMath::RoundToInt(G->Reason - ReasonBefore)));   // 献上的理性（神注视读，L9c）
 	}
-	if (God == World.FindGodOf(Civ)) { XWAuthority::AddLegitimacy(World, Civ, XWParams::Get<FAuthorityParams>().LegitimacyRitual, TEXT("Ritual")); }   // 祭祀本国的神
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s offers to %s"), *XWNetwork::GetNodeName(World, FNetNode::Of(Civ)), *G->Name);
 	return R;
+}
+
+namespace
+{
+	/** 王挑谁主持献上（L9c 神性与理性，用户定）：本国主信这位神的司祭，求注视、他的神又爱「献上」的先，其次求注视的，再其次序列高的；没有就王自己（空） */
+	FPersonHandle PickOfferHost(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		const FGodHandle God = World.FindGodOf(Civ);
+		if (!C || !God.IsSet()) { return FPersonHandle(); }
+		const int32 Offered = XWInterests::Find(TEXT("Change.Offered"));
+		const bool bLoves = Offered != INDEX_NONE && XWNetwork::Get(World, FNetNode::Of(God), TEXT("Desire"), FNetNode::OfInterest(Offered)) > 0.0f;
+		FPersonHandle Best;
+		int32 BestScore = -1;
+		for (FPersonHandle H : C->People)   // 名单序：确定
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || P->IsMonster() || !P->IsStanding() || P->bProtagonist || P->MainGod != God || P->Rank < ESequenceRank::Priest) { continue; }
+			const bool bSeeking = XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("AimGaze"), FNetNode::Of(God));
+			const int32 Score = (bSeeking ? (bLoves ? 200 : 100) : 0) + (int32)P->Rank;
+			if (Score > BestScore) { Best = H; BestScore = Score; }
+		}
+		return Best;
+	}
 }
 
 void GatherOfferCandidates(const FXWWorld& World, FCivilizationHandle Civ, TArray<FXWCommand>& Out)
 {
 	const FPersonHandle King = World.GetKingOf(Civ);
 	if (!King.IsSet()) { return; }
+	const FPersonHandle Host = PickOfferHost(World, Civ);
 	World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)   // 倒下的敌人与怪物（本国的人在旁边）
 	{
 		if (!P.IsOnMap() || !P.IsIncapacitated() || P.Civilization == Civ) { return; }
 		FXWCommand C;
 		C.Verb = ECommandVerb::Sacrifice;
 		C.Issuer = King;
+		C.Actor = Host;
 		C.Target = H;
 		if (CheckOffer(World, C).bOk) { Out.Add(C); }
 	});
@@ -2467,6 +2535,7 @@ void GatherOfferCandidates(const FXWWorld& World, FCivilizationHandle Civ, TArra
 		FXWCommand C;
 		C.Verb = ECommandVerb::Sacrifice;
 		C.Issuer = King;
+		C.Actor = Host;
 		C.Item = H;
 		if (CheckOffer(World, C).bOk) { Out.Add(C); }
 	}
@@ -2480,6 +2549,7 @@ void GatherOfferCandidates(const FXWWorld& World, FCivilizationHandle Civ, TArra
 			FXWCommand C;
 			C.Verb = ECommandVerb::Sacrifice;
 			C.Issuer = King;
+			C.Actor = Host;
 			C.Target = H;
 			C.bFlag = true;   // 心甘情愿的不求情
 			if (CheckOffer(World, C).bOk) { Out.Add(C); break; }

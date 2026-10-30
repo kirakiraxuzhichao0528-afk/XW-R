@@ -1095,15 +1095,16 @@ namespace XWScenario
 		else if (Do == TEXT("Net"))
 		{
 			// 写一条人对人的关系（重做落地 1e-4 场景用）：{"Do":"Net","Who":"甲A","Kind":"Hatred","Target":"乙仇","Value":80}；
-			// 数值种类设成 Value（0~100），身份种类 Value > 0 设上、否则撤掉；事由 Scenario
+			// 数值种类设成 Value（0~100），身份种类 Value > 0 设上、否则撤掉；事由 Scenario；"By":"某人" 记谁造成的（L9c 神性与理性：神看他造成的变化）
 			const FPersonHandle From = Run.Get(Who), To = Run.Get(S.GetStringField(TEXT("Target")));
+			const FNetNode ByNode = S.HasField(TEXT("By")) ? FNetNode::Of(Run.Get(S.GetStringField(TEXT("By")))) : FNetNode();
 			const FName Kind(*S.GetStringField(TEXT("Kind")));
 			const float Value = (float)S.GetNumberField(TEXT("Value"));
 			const FRelationKindDef* Def = XWNetwork::FindKind(Kind);
 			FString Why;
 			const bool bOk = !Def ? false : Def->bLabel
-				? XWNetwork::SetLabel(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value > 0.0f, TEXT("Scenario"), FNetNode(), &Why)
-				: XWNetwork::SetValue(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value, TEXT("Scenario"), FNetNode(), &Why);
+				? XWNetwork::SetLabel(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value > 0.0f, TEXT("Scenario"), ByNode, &Why)
+				: XWNetwork::SetValue(Run.World, FNetNode::Of(From), Kind, FNetNode::Of(To), Value, TEXT("Scenario"), ByNode, &Why);
 			if (!bOk) { Run.Fail(Index, FString::Printf(TEXT("Net %s: %s"), *Kind.ToString(), Def ? *Why : TEXT("unknown kind"))); }
 		}
 		else if (Do == TEXT("Era"))

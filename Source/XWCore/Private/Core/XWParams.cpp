@@ -785,7 +785,6 @@ namespace
 		V.Field(TEXT("LegitimacyKin"), P.LegitimacyKin);
 		V.Field(TEXT("LegitimacyOther"), P.LegitimacyOther);
 		V.Field(TEXT("LegitimacyOraclePerTier"), P.LegitimacyOraclePerTier);
-		V.Field(TEXT("LegitimacyRitual"), P.LegitimacyRitual);
 		V.Field(TEXT("LegitimacyOmen"), P.LegitimacyOmen);
 		V.Field(TEXT("LegitimacyDeceitExposed"), P.LegitimacyDeceitExposed);
 		V.Field(TEXT("LegitimacyYearStep"), P.LegitimacyYearStep);
@@ -868,7 +867,6 @@ namespace
 		V.Field(TEXT("LuxuryJoyLove"), P.LuxuryJoyLove);
 		V.Field(TEXT("LuxuryJoyMax"), P.LuxuryJoyMax);
 		V.Field(TEXT("DealTasteSpan"), P.DealTasteSpan);
-		V.Field(TEXT("GazeTasteSpan"), P.GazeTasteSpan);
 	}
 
 	void Visit(FMoraleParams& P, FXWParamVisitor& V)   // 战斗里的心气与小队（第一版落地 L7b）
@@ -919,7 +917,6 @@ namespace
 		V.Field(TEXT("MassacreIdentity"), P.MassacreIdentity);
 		V.Field(TEXT("MassacreOpinion"), P.MassacreOpinion);
 		V.Field(TEXT("MassacreWitnessOpinion"), P.MassacreWitnessOpinion);
-		V.Field(TEXT("MassacreGaze"), P.MassacreGaze);
 		V.Field(TEXT("AIMassacreGrudge"), P.AIMassacreGrudge);
 		V.Field(TEXT("AIPillageGreed"), P.AIPillageGreed);
 	}
@@ -1038,7 +1035,6 @@ namespace
 		V.Field(TEXT("LustNeedAffinity"), P.LustNeedAffinity);
 		V.Field(TEXT("FlingLine"), P.FlingLine);
 		V.Field(TEXT("FlingAffection"), P.FlingAffection);
-		V.Field(TEXT("FlingGaze"), P.FlingGaze);
 		V.Field(TEXT("CrushLine"), P.CrushLine);
 		V.Field(TEXT("AdmireRespect"), P.AdmireRespect);
 		V.Field(TEXT("AdmireLovePerYear"), P.AdmireLovePerYear);
@@ -1141,13 +1137,11 @@ namespace
 		V.Field(TEXT("AudienceLoyalty"), P.AudienceLoyalty);
 		V.Field(TEXT("AudienceAffection"), P.AudienceAffection);
 		V.Field(TEXT("MonumentFaithPerYear"), P.MonumentFaithPerYear);
-		V.Field(TEXT("ArenaGaze"), P.ArenaGaze);
 		V.Field(TEXT("ArenaRivalry"), P.ArenaRivalry);
 		V.Field(TEXT("ArenaRespect"), P.ArenaRespect);
 		V.Field(TEXT("ArenaEveryYears"), P.ArenaEveryYears);
 		V.Field(TEXT("ProjectTurnsPerAdept"), P.ProjectTurnsPerAdept);
 		V.Field(TEXT("ProjectMinTurns"), P.ProjectMinTurns);
-		V.Field(TEXT("TempleGazePerTurn"), P.TempleGazePerTurn);
 		V.Field(TEXT("SageAdeptPoints"), P.SageAdeptPoints);
 		V.Field(TEXT("GuildHallGoodwill"), P.GuildHallGoodwill);
 		V.Field(TEXT("TraderAdeptGold"), P.TraderAdeptGold);
@@ -1156,19 +1150,10 @@ namespace
 
 	void Visit(FGazeParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("Rate"), P.Rate);
 		V.Field(TEXT("Line"), P.Line);
-		V.Field(TEXT("Kill"), P.Kill);
-		V.Field(TEXT("KinKill"), P.KinKill);
-		V.Field(TEXT("Divorce"), P.Divorce);
-		V.Field(TEXT("Marry"), P.Marry);
-		V.Field(TEXT("Child"), P.Child);
-		V.Field(TEXT("Pillage"), P.Pillage);
-		V.Field(TEXT("CityAttack"), P.CityAttack);
 		V.Field(TEXT("MadnessMoraleBelow"), P.MadnessMoraleBelow);
 		V.Field(TEXT("Transgression"), P.Transgression);
 		V.Field(TEXT("CrowdDivisor"), P.CrowdDivisor);
-		V.Field(TEXT("MinStep"), P.MinStep);
 		V.Field(TEXT("LustInside"), P.LustInside);
 		V.Field(TEXT("WorshipInside"), P.WorshipInside);
 		V.Field(TEXT("BoonLine"), P.BoonLine);

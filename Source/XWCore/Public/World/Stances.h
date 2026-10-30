@@ -71,7 +71,7 @@ namespace XWStances
 	 * 加减对一位神的信仰度（累积型来源，如皈依神启，重做落地 1h）；夹在 0 ~ FaithMax，同一事由并成一条来源。
 	 * 加完若「信仰度最高且 ≥ 50 的那位」变了，由这里调 SetBelief 改信。返回加完的信仰度
 	 */
-	XWCORE_API float AddFaith(FXWWorld& World, FPersonHandle Person, FGodHandle God, float Delta, FName Reason);
+	XWCORE_API float AddFaith(FXWWorld& World, FPersonHandle Person, FGodHandle God, float Delta, FName Reason, FPersonHandle By = FPersonHandle());   // By：谁造成的（传教的人；神注视读，L9c）
 
 	/** 他主信哪位：读缓存 `FPerson::MainGod`（= 信仰度最高且 ≥ 50 的那位，由 SetBelief 维持） */
 	XWCORE_API FGodHandle GetMainGod(const FXWWorld& World, FPersonHandle Person);

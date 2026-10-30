@@ -29,14 +29,11 @@ struct FPostsParams
 	float AudienceAffection = 2.0f;
 	/** 旧日方尖碑信仰场所：每年城里每个市民对本国主神信仰度 + */
 	float MonumentFaithPerYear = 3.0f;
-	/** 比武场（3d-6）：每年比武赢的人，所爱杀戮 / 狂怒的神对他注视度 +（按权重乘）；输的人对赢的人竞争 +、赢的人对输的人尊敬 + */
-	float ArenaGaze = 10.0f;
+	/** 比武场（3d-6）：输的人对赢的人竞争 +、赢的人对输的人尊敬 +（原「所爱杀戮 / 狂怒的神对赢的人注视」L9c 删了：神所爱改成关系变化） */
 	float ArenaRivalry = 10.0f;
 	float ArenaRespect = 5.0f;
 	/** 比武几年一届 */
 	int32 ArenaEveryYears = 2;
-	/** 大神殿：熟手祭者在岗，每回合主神对他注视度 + */
-	float TempleGazePerTurn = 1.0f;
 	/** 贤者学院：城里每位熟手学者再给的研究点 */
 	float SageAdeptPoints = 1.0f;
 	/** 行会会馆：每年开到这座城的外国商路让对方对本国好感 + */

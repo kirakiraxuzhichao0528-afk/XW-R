@@ -235,7 +235,7 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	int32 Converted = 0;
 	for (const TPair<FPersonHandle, float>& G : Gains)
 	{
-		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"));   // 立场入口：到信仰线而且最高由立场改信（5c）
+		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"), Handle);   // 立场入口：到信仰线而且最高由立场改信（5c）；记是谁传的（神注视读，L9c）
 		if (const FPerson* P = World.GetEntities().FindPerson(G.Key); P && P->MainGod == God) { ++Converted; }
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s finished preaching to %s (preach %.1f, %d unbelievers): %d converted"), *Preacher->Name, *City->Name, Plan.Preach, Plan.Unbelievers, Converted);

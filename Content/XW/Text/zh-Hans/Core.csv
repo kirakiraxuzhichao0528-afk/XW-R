@@ -414,6 +414,7 @@ Rule.JobEnd.TriedFailed,闯了一次：没过
 Rule.JobEnd.TriedPassedStage,闯了一次：过了一关
 Rule.Why.AutoScout,自动探索
 Rule.Why.Serve,晋升只差侍奉，来圣地当专家
+Rule.Why.Cultivate,主教候选，来修行、凝聚神性
 Rule.Why.ScoutUnknown,本国还没发现可探的地方，去没见过的地方看看
 Rule.Why.Oracle,去办神谕
 Rule.Why.ExploreSite,去探索「{Site}」：{Team} 人一队，这一章预计拿到线索的几率 {Chance}%，已有线索 {Clues} 条
@@ -762,6 +763,9 @@ Command.OfferNotDowned,只能献倒下的别国的人或怪物
 Command.OfferNotInCapital,只能献首都库里的东西
 Command.OfferNotOfferable,只能献安抚物或装备
 Command.OfferNotThisOne,不能献主角或王自己
+Command.OfferNoOracle,手上没有要献上的神谕：献祭只在完成神谕时
+Command.OfferBadHost,主持献上的要是本国主信这位神的司祭以上
+Command.OfferNotCarried,神选只能献自己身上带的东西
 Command.OfferPlea,他不愿意，递上了求情的奏章
 Command.OracleAlreadyDeceiving,这条神谕已经在欺瞒了
 Command.OracleAlreadySent,已经派人去办了

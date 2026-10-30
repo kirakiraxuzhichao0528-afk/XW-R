@@ -54,13 +54,12 @@ struct FCaptiveParams
 	float PillageAnger = 30.0f;
 	float PillageOpinion = -20.0f;
 	float PillageImprovementChance = 0.3f;
-	/** 屠城：凡人死几成；剩下的人恐惧 +、对攻方认同 +（负数）；原主、认识攻方的国关系值；嗜杀的神注视度 + */
+	/** 屠城：凡人死几成；剩下的人恐惧 +、对攻方认同 +（负数）；原主、认识攻方的国关系值（注视 L9c 起读这些关系变化，不再单加） */
 	float MassacreShare = 0.3f;
 	float MassacreTerror = 50.0f;
 	float MassacreIdentity = -30.0f;
 	float MassacreOpinion = -40.0f;
 	float MassacreWitnessOpinion = -10.0f;
-	float MassacreGaze = 20.0f;
 	/** 规则兜底挑屠城：王「记仇」性格系数 ≥ 这个且主神爱杀戮或恐惧；挑劫掠：王「贪」≥ 这个 */
 	float AIMassacreGrudge = 1.1f;
 	float AIPillageGreed = 1.1f;

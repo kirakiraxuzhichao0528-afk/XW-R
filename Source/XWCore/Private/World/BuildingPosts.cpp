@@ -39,16 +39,12 @@ namespace
 	const FName WorshipBuilding(TEXT("Monument"));
 	// 古典（3d-6）
 	const FName ArenaBuilding(TEXT("TourneyGround"));
-	const FName TempleBuilding(TEXT("GrandTemple"));
 	const FName SageBuilding(TEXT("SageAcademy"));
 	const FName GuildBuilding(TEXT("GuildHall"));
 	// 第 4 步 4d-2：骑士团驻所的教官
 	const FName KnightsBuilding(TEXT("KnightsHall"));
 	const FName CraftDrill(TEXT("Craft.Drill"));
-	const FName CraftRite(TEXT("Craft.Rite"));
 	const FName CraftTrade(TEXT("Craft.Trade"));
-	const FName GazeKind(TEXT("Gaze"));
-	const FName DesireKind(TEXT("Desire"));
 	const FName RivalryKind(TEXT("Rivalry"));
 	const FName RespectKind(TEXT("Respect"));
 
@@ -274,17 +270,6 @@ void TickTurn(FXWWorld& World)
 			}
 		}
 
-		// 大神殿：熟手祭者在岗，主神对他注视度 +（3d-6）
-		if (Craft == CraftRite && District->HasBuilding(TempleBuilding))
-		{
-			for (FPersonHandle H : Staff)
-			{
-				const FPerson* Person = World.GetEntities().FindPerson(H);
-				if (!Person || !Person->MainGod.IsSet() || !XWInterests::IsAdept(World, H, CraftRite)) { continue; }
-				XWNetwork::Add(World, FNetNode::Of(Person->MainGod), GazeKind, FNetNode::Of(H), P.TempleGazePerTurn, TEXT("GrandTemple"));
-			}
-		}
-
 		// 古树林静修：信仰度、喜悦
 		if (Craft == CraftContemplation)
 		{
@@ -337,14 +322,6 @@ void TickYear(FXWWorld& World)
 				const FPersonHandle Loser = Fighters[1];
 				XWNetwork::Add(World, FNetNode::Of(Loser), RivalryKind, FNetNode::Of(Winner), P.ArenaRivalry, TEXT("Tourney"));
 				XWNetwork::Add(World, FNetNode::Of(Winner), RespectKind, FNetNode::Of(Loser), P.ArenaRespect, TEXT("Tourney"));
-				const int32 Slaughter = XWInterests::Find(TEXT("Desire.Slaughter"));
-				const int32 Rage = XWInterests::Find(TEXT("Desire.Rage"));
-				World.GetGods().ForEachGod([&World, &P, Winner, Slaughter, Rage](FGodHandle G, const FGod&)
-				{
-					const float Love = FMath::Max(XWNetwork::Get(World, FNetNode::Of(G), DesireKind, FNetNode::OfInterest(Slaughter)),
-						XWNetwork::Get(World, FNetNode::Of(G), DesireKind, FNetNode::OfInterest(Rage)));   // 所爱的权重 × 100
-					if (Love > 0.0f) { XWNetwork::Add(World, FNetNode::Of(G), GazeKind, FNetNode::Of(Winner), P.ArenaGaze * Love / 100.0f, TEXT("Tourney")); }
-				});
 			}
 		}
 

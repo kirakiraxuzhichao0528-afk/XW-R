@@ -2119,12 +2119,39 @@ namespace
 		return XWText::Fmt(bShowGain ? TEXT("Rule.Why.ImproveGo") : TEXT("Rule.Why.ImproveGoNoGain"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Improvement"), FText::FromString(Def ? Def->DisplayName : T.Id.ToString()), TEXT("Gain"), XWText::Num(T.Gain, 1), TEXT("Worked"), FText::FromString(T.bWorked ? XWText::Str(TEXT("Rule.Why.Worked")) : FString()));
 	}
 
+	/** 他的主神爱不爱这种关系变化（神 → 兴趣「所爱」；L9c 神性与理性：求注视的人照这个去做事） */
+	bool GazeGodLoves(const FXWWorld& World, FPersonHandle H, const TCHAR* Change)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		const int32 I = XWInterests::Find(Change);
+		return P && P->MainGod.IsSet() && I != INDEX_NONE && XWNetwork::Get(World, FNetNode::Of(P->MainGod), TEXT("Desire"), FNetNode::OfInterest(I)) > 0.0f;
+	}
+
+	/**
+	 * 主教候选（L9c 神性与理性，用户定排岗）：司祭、理性容量 + 身上凝固的理性够主教门槛、体内神性还没到——在修行岗、圣地当专家凝聚最快
+	 */
+	bool IsBishopCandidate(const FXWWorld& World, FPersonHandle H)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || P->Rank != ESequenceRank::Priest) { return false; }
+		const float Thr = GetDivinityThreshold(ESequenceRank::Bishop);
+		float Stored = 0.0f;
+		TArray<FItemHandle> Held;
+		XWItems::GetHeldBy(World, H, Held);
+		for (FItemHandle I : Held) { if (const FItemInstance* It = World.Items.Find(I)) { Stored += It->StoredReason; } }
+		return P->ReasonCapacity + Stored >= Thr && P->GetHeldDivinity() < Thr;
+	}
+
 	/** 这个人做这类工作的倾向倍数（所在教派的教义，按信仰与忠诚加权；5j） */
 	float JobLean(const FXWWorld& World, FPersonHandle H, EPersonJobKind Kind)
 	{
 		float Lean = XWChurch::GetJobLean(World, H, GetPersonJobKindId(Kind));
 		const FName Goal = XWAIDecisions::GetGoal(World, H);   // 个人目标（L8c6-7，题 3 甲）：求知的先去探索、闯神迹，敬神的先去传教
 		if ((Goal == TEXT("AimKnowledge") && (Kind == EPersonJobKind::Explore || Kind == EPersonJobKind::Trial)) || (Goal == TEXT("AimFaith") && Kind == EPersonJobKind::Preach))
+		{
+			Lean *= XWAIRules::GetThreshold(TEXT("GoalJobLean"));
+		}
+		else if (Goal == TEXT("AimGaze") && Kind == EPersonJobKind::Preach && GazeGodLoves(World, H, TEXT("Change.Faith")))   // 求注视：主神爱「信仰传开」的先去传教（L9c 神性与理性）
 		{
 			Lean *= XWAIRules::GetThreshold(TEXT("GoalJobLean"));
 		}
@@ -3974,6 +4001,35 @@ namespace
 		return Fallback;
 	}
 
+	/** 带「修行」标签的楼所在的区域（大圣堂、林中隐所；凝聚 6） */
+	bool IsCultivatePost(const FXWWorld& World, FDistrictHandle DH)
+	{
+		static const FName Cultivate(TEXT("Cultivate"));
+		const FDistrict* D = World.GetDistricts().Find(DH);
+		if (!D) { return false; }
+		for (const FDistrictBuilding& B : D->Buildings)
+		{
+			const FBuildingDef* Def = XWBuilding::Find(B.Id);
+			if (Def && Def->Tags.Contains(Cultivate)) { return true; }
+		}
+		return false;
+	}
+
+	/** 修行与侍奉（L9c 神性与理性）：这座城里还没当专家的主教候选；圣地再看求注视、主神爱侍奉的司祭（市民名单序） */
+	FPersonHandle FindCultivator(const FXWWorld& World, const FCity& City, FPersonHandle King, const TSet<FPersonHandle>& Skip, bool bHolySite)
+	{
+		FPersonHandle Seeker;
+		for (FPersonHandle H : City.Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || Skip.Contains(H) || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == King || H == XWGovernor::GetGovernor(World, City)) { continue; }
+			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || World.PersonJobs.Contains(H) || XWErrands::IsBusy(World, H)) { continue; }
+			if (IsBishopCandidate(World, H)) { return H; }
+			if (bHolySite && !Seeker.IsSet() && XWAIDecisions::GetGoal(World, H) == TEXT("AimGaze") && GazeGodLoves(World, H, TEXT("Change.Served"))) { Seeker = H; }
+		}
+		return Seeker;
+	}
+
 	void StaffSpecialists(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
@@ -4024,6 +4080,7 @@ namespace
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (!City || !P) { continue; }
 					if (Type == EDistrictType::HolySite && NeedsService(World, H) && H != YieldToFaithless) { continue; }   // 侍奉还没满：不离岗（L8c6-5），留给没主信的那一位除外
+					if ((Type == EDistrictType::HolySite || IsCultivatePost(World, DH)) && IsBishopCandidate(World, H)) { continue; }   // 主教候选在修行岗、圣地凝聚，不离岗（L9c 神性与理性排岗）
 					FString Why;
 					const float Free = BestFreeTileValue(World, CityHandle, *City, *Civ);
 					if (Free - Value >= MinGain)
@@ -4052,6 +4109,7 @@ namespace
 					if (!City) { break; }
 					FString Why;
 					FPersonHandle Pick = bConvertHere && !HasFaithlessStaff(DH) ? FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why) : FPersonHandle();   // 留给没主信的那一位先（L9c 第三轮 3-3 乙）
+					if (!Pick.IsSet() && (Type == EDistrictType::HolySite || IsCultivatePost(World, DH))) { Pick = FindCultivator(World, *City, King, LeftThisTurn, Type == EDistrictType::HolySite); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Cultivate")); } }   // 主教候选先进修行岗、圣地；求注视、主神爱侍奉的先进圣地（L9c 神性与理性）
 					if (!Pick.IsSet() && Type == EDistrictType::HolySite) { Pick = FindServant(World, *City, King, LeftThisTurn); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Serve")); } }   // 只差侍奉的人先（L8c6-5）
 					if (!Pick.IsSet() && bConvertHere) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why); }
 					if (!Pick.IsSet()) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, false, LeftThisTurn, Why); }
@@ -4166,6 +4224,19 @@ namespace
 			}
 		}
 		Candidates.StableSort([](const FCandidate& A, const FCandidate& B) { return A.Wish > B.Wish || (A.Wish == B.Wish && A.Capacity > B.Capacity); });
+		{   // 王挑司祭先看理性（L9c 神性与理性，用户定）：这条途径司祭名额剩到 PriestQuotaTight 以下，理性够主教的信徒排在别的信徒前面
+			const FCivilization* CivP = World.GetEntities().FindCivilization(CivHandle);
+			const FName Pathway = CivP ? CivP->Pathway : NAME_None;
+			const int32 Left = Pathway.IsNone() ? 0 : GetSequenceQuota(ESequenceRank::Priest) - XWSequence::CountRankOnPathway(World, Pathway, ESequenceRank::Priest);
+			if (!Pathway.IsNone() && Left <= FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("PriestQuotaTight"))))
+			{
+				const float Thr = GetDivinityThreshold(ESequenceRank::Bishop);
+				const FPromotionParams& PP = XWParams::Get<FPromotionParams>();
+				const float Ahead = 2.0f * PP.TierStoredReason[1] + 2.0f * PP.TierStoredReason[2];   // 到主教前还要吃的凝固理性：优秀 2 件（升司祭）+ 无暇 2 件（升主教）；普通 2 件已经吃过
+				auto Unfit = [&World, Thr, Ahead](const FCandidate& C) { const FPerson* P = World.GetEntities().FindPerson(C.Person); return P && P->Rank == ESequenceRank::Believer && P->ReasonCapacity + Ahead < Thr; };
+				Candidates.StableSort([&Unfit](const FCandidate& A, const FCandidate& B) { return !Unfit(A) && Unfit(B); });
+			}
+		}
 		TArray<FOracleEdictWant> OracleWants;   // 手上的栽培神谕：它的目标先试（L9c 神谕过期）
 		XWOracles::GetEdictWants(World, CivHandle, OracleWants);
 		for (const FOracleEdictWant& W : OracleWants)

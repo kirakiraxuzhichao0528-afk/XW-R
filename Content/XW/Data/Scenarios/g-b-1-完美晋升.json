@@ -252,7 +252,7 @@
   {
    "Check": "Capacity",
    "Who": "甲",
-   "Value": 415
+   "Value": 430
   },
   {
    "Check": "Divinity",
@@ -349,7 +349,7 @@
   {
    "Check": "Capacity",
    "Who": "丙",
-   "Value": 420
+   "Value": 440
   },
   {
    "Do": "PromotionRoll",

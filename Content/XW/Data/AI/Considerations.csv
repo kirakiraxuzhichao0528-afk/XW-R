@@ -17,6 +17,7 @@ Goal.Warmth,Tendency.Warmth,0,100,Linear,,个人目标·护家：念旧情
 Goal.Family,Input.FamilySize,0,1,Linear,,个人目标·护家：家里的人（配偶、父母、子女）÷ 6
 Goal.Faith,Net.Faith,40,100,Linear,,个人目标·敬神：对主信的神的信仰度，40 以下不想
 Goal.Curiosity,Tendency.Curiosity,0,100,Linear,,个人目标·求知：好奇
+Goal.BishopFit,Input.BishopFit,0,1,Linear,,个人目标·求注视：理性容量加身上凝固的理性够主教门槛是 1、不够是 0.5（L9c 神性与理性：够主教的权 × 2）
 Research.Curiosity,Tendency.Curiosity,0,100,Linear,,研究：王越好奇，各颗星的权越平（只当一项轻的考量）
 # 王（第一版落地 L8c5）：王的倾向当软乘数（0.5 ~ 1，不把权压成 0）
 K.Bold,Tendency.Boldness,-100,100,Linear,,王：越大胆越想（0.5 ~ 1）

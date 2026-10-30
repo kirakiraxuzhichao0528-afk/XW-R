@@ -18,6 +18,7 @@ const TCHAR* GetInterestCategoryId(EInterestCategory Category)
 	case EInterestCategory::PrimalDesire: return TEXT("PrimalDesire");
 	case EInterestCategory::Craft:        return TEXT("Craft");
 	case EInterestCategory::Attraction:   return TEXT("Attraction");
+	case EInterestCategory::Change:       return TEXT("Change");
 	default:                              return TEXT("Unknown");
 	}
 }
@@ -67,7 +68,7 @@ namespace
 			if (!XWData::ParseEnumCell(T, Row, TEXT("Category"), &GetInterestCategoryId, D.Category, OutErrors)) { continue; }
 			const FString Reading = T.Get(Row, T.FindColumn(TEXT("Reading"))).TrimStartAndEnd();
 			D.Reading = Reading.IsEmpty() ? NAME_None : FName(*Reading);
-			if (D.Category == EInterestCategory::PrimalDesire && D.Reading.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Reading")) + TEXT(" a primal desire needs a Reading")); continue; }
+			if ((D.Category == EInterestCategory::PrimalDesire || D.Category == EInterestCategory::Change) && D.Reading.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Reading")) + TEXT(" a primal desire needs a Reading")); continue; }
 			D.Name = InterestName(D, &OutErrors);
 			Out.Add(MoveTemp(D));
 		}

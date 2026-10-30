@@ -10,26 +10,15 @@ class FXWWorld;
 /** 神注视的参数（`Params.csv` 的 Gaze 段；重做落地 3c-2a，初值，长跑后再调） */
 struct FGazeParams
 {
-	/** 状态类欲望：每回合注视度 += 读数（0~100）× 神的权重 × 它 */
-	float Rate = 0.08f;
-	/** 注视度到这里就注视 */
+	/** 注视度到这里就注视（L9c 起积累读神所爱的关系变化，原来的状态类 Rate、事件类 Kill / KinKill / Divorce / Marry / Child / Pillage / CityAttack、MinStep 删了） */
 	float Line = 80.0f;
-	/** 事件类欲望一次加多少（再乘神的权重） */
-	float Kill = 10.0f;
-	float KinKill = 40.0f;
-	float Divorce = 15.0f;
-	float Marry = 10.0f;
-	float Child = 15.0f;
-	float Pillage = 10.0f;
-	float CityAttack = 5.0f;
+	// 以下原始欲望的读法 L9c 起不再算注视，只给教会算教义倾向（GetReading）
 	/** 疯狂：心气低于这里开始算（心气越低读数越高），失控直接满 */
 	float MadnessMoraleBelow = 30.0f;
 	/** 越界：身在别国领土上这一回合的读数 */
 	float Transgression = 50.0f;
 	/** 恐惧、被膜拜：别人对他的合计 ÷ 它（封顶 100） */
 	float CrowdDivisor = 5.0f;
-	/** 状态类一回合加得比这少就不写（免得每个人身上都挂一堆零碎） */
-	float MinStep = 0.1f;
 	/** 色欲、被膜拜分内外（3c-2b，用户定）：对配偶的爱慕、婚内生子、结婚，本国人的敬重与怀念，按这个比例算；婚外、外国人算满 */
 	float LustInside = 0.5f;
 	float WorshipInside = 0.5f;
@@ -40,16 +29,16 @@ struct FGazeParams
 };
 
 /**
- * 神注视（重做落地 3c-2a；卡片 YOG.Gaze，数据都在关系网络）：每位神爱 2~3 种原始欲望（神 → 兴趣「Desire」，权重 × 100），
- * 人身上发生了多少就积累神对他的注视度（神 → 人「Gaze」，每年回落）；到线打上「被注视」（神 → 人「Gazed」，永久，事由 = 哪种欲望），
- * 发世界事件、记编年史。只看结果，不发任务。加成与代价在 3c-2b，主教晋升在 3c-2c
+ * 神注视（重做落地 3c-2a；卡片 YOG.Gaze，数据都在关系网络）：每位神爱几种「关系变化」（神 → 兴趣「Desire」，值 = 权重；L9c 神性与理性
+ * 2026-10-31 起，原来的原始欲望退出注视）。关系网络写一笔变化、知道是谁造成的，爱这种变化的神就对造成者积累注视度（神 → 人「Gaze」，
+ * 每年回落）；到线打上「被注视」（神 → 人「Gazed」，永久，事由 = 哪种变化），发世界事件、记编年史。加成与代价在 3c-2b，主教晋升在 3c-2c
  */
 namespace XWGaze
 {
-	/** 每回合：神爱什么没写进关系网络的先按 `GodInterests.csv` 写；再给每个活人积累注视度、到线就注视 */
+	/** 每回合：神爱什么没写进关系网络的先按 `GodInterests.csv` 写（原来爱的原始欲望清掉），按淡忘后的注视度重算恩赐；积累在关系变化的当场 */
 	XWCORE_API void TickTurn(FXWWorld& World);
 
-	/** 这个人这一回合在某种欲望上的读数（0~100；事件类欲望返回 0；没有这种读法返回 0） */
+	/** 这个人这一回合在某种原始欲望上的读数（0~100；没有这种读法返回 0）；L9c 起不再算注视，只给教会算教义倾向 */
 	XWCORE_API float GetReading(const FXWWorld& World, FPersonHandle Person, FName Reading);
 
 	/** 这位神有没有注视过他 */
@@ -65,10 +54,9 @@ namespace XWGaze
 	XWCORE_API void TickGifts(FXWWorld& World);
 
 	/**
-	 * 某位神因为某种原始欲望（读法 Id，如 `Slaughter`）对他加一笔注视度（神的特色，L9b）：照常乘本国主神、好恶的倍率，到线就注视；
-	 * 这位神不爱这种欲望也照加（特色楼写明了是哪位神）
+	 * 某位神直接对他加一笔注视度（神的特色，L9b：达贡浴场、猎营）：照常乘本国主神的倍率，到线就注视；事由记这位神所爱的第一种变化
 	 */
-	XWCORE_API void AddFor(FXWWorld& World, FGodHandle God, FPersonHandle Person, FName Reading, float Amount);
+	XWCORE_API void AddFor(FXWWorld& World, FGodHandle God, FPersonHandle Person, float Amount);
 
 	/** 开发命令用：把这位神对他的注视度拉到线上并注视（照常付代价、发事件、记编年史）；已注视过返回 false */
 	XWCORE_API bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person);

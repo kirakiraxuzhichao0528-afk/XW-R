@@ -1,6 +1,7 @@
 ﻿# 兴趣清单（重做落地 3c-2a，2026-10-19 用户定）：神和人共用。一项一行，行号就是关系网络里「兴趣」节点的编号，**只能往后加、不能删改顺序**（C0-10）；名字在文字表 Data.csv，键 Interests.<Id>.Name（奇珍类直接用资源表的名字 Resources.<Id>.Name，补完 C3a）
 # Category：Luxury 奇珍种类 / Appeasement 安抚物种类 / Activity 活动 / Matter 事情与状态 / PrimalDesire 原始欲望（神所爱的在这一类） / Craft 技艺（人在建筑岗位上攒熟练，关系「人 → 技艺」上的计数 Proficiency；Reading 留空；3d-2）/ Attraction 性向的对象（人 → 「男性 / 女性」的吸引，第一版落地 L6）
 # Reading：怎么从人身上读出「发生了多少」（原始欲望必填；读法在 World/Gaze 里：Pain 悲痛、Despair 绝望、Rage 愤怒、Obsession 心里最深的仇恨、Dread 别人对他的畏惧、Worship 别人对他的敬重与怀念、Madness 心气低或失控、Lust 爱慕（加结婚、生育）、Transgression 身在别国领土；Slaughter 杀人、Abandon 杀近亲与离婚、Destruction 破坏改良与攻城只在事发时加）
+# Change 关系变化（L9c 神性与理性 2026-10-31，神所爱在这一类）：Reading 写「方向:关系种类[:限定]」——ToHim 别人对造成者的这种关系涨了 · ToGod 别人对这位神的 · Mood 别人（或 Self 限定时他自己）的心情 · Label+ / Label- 他身上的身份立起 / 断掉（Target 限定：身份写在别人对他的那条上）· Count 他对这位神的计数 · Count:Offered 他主持的献上进了这位神的理性（计数 = 理性的点数） · Promoted 他送过安抚物的人晋升；限定 Foreign 外国人 · SameGod 同信者 · Rival 神谱上和这位神刻意拉远的那位神的信徒 · Self 他自己
 Id,Category,Reading
 Desire.Slaughter,PrimalDesire,Slaughter
 Desire.Pain,PrimalDesire,Pain
@@ -71,3 +72,22 @@ Matter.Wealth,Matter,
 Matter.Freedom,Matter,
 Attract.Male,Attraction,
 Attract.Female,Attraction,
+Change.Faith,Change,ToGod:Faith
+Change.Fear,Change,ToHim:Fear
+Change.FearForeign,Change,ToHim:Fear:Foreign
+Change.TrustForeign,Change,ToHim:Trust:Foreign
+Change.AffectionForeign,Change,ToHim:Affection:Foreign
+Change.Respect,Change,ToHim:Respect
+Change.Gratitude,Change,ToHim:Gratitude:SameGod
+Change.RivalHatred,Change,ToHim:Hatred:Rival
+Change.Grief,Change,Mood:Grief
+Change.GriefForeign,Change,Mood:Grief:Foreign
+Change.Terror,Change,Mood:Terror
+Change.Anger,Change,Mood:Anger
+Change.OwnDespair,Change,Mood:Despair:Self
+Change.Spouse,Change,Label+:Spouse
+Change.Parent,Change,Label+:Father|Mother:Target
+Change.TiesCut,Change,Label-:Spouse|Lover|Friend|BestFriend
+Change.Served,Change,Count:Served
+Change.Offered,Change,Count:Offered
+Change.ForeignPromoted,Change,Promoted:Foreign

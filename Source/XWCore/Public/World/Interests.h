@@ -17,6 +17,7 @@ enum class EInterestCategory : uint8
 	PrimalDesire,   // 原始欲望（色欲、杀戮、痛苦……；神的兴趣在这一类）
 	Craft,          // 技艺（守卫、学问、祭祀……；人在建筑岗位上攒熟练，3d-2）
 	Attraction,     // 性向的对象（男性、女性；人 → 它的「吸引」，第一版落地 L6）
+	Change,         // 关系变化（神所爱，L9c 神性与理性：神看他在关系网络里造成的变化；Reading 是变化的写法）
 
 	Num
 };
@@ -88,8 +89,6 @@ struct FTasteParams
 	float LuxuryJoyMax = 10.0f;
 	/** 外交估价（C3b-2）：奇珍价值 ×（1 + 王的好恶 / 100 × 这个） */
 	float DealTasteSpan = 0.5f;
-	/** 神注视（C3b-2）：注视度每次加 ×（1 + 他对那种欲望的好恶 / 100 × 这个） */
-	float GazeTasteSpan = 0.5f;
 };
 
 /** 兴趣清单（卡片 BASE.Network：兴趣节点的目录） */

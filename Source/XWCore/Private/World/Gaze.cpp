@@ -4,10 +4,12 @@
 #include "World/Church.h"
 
 #include "Core/XWData.h"
+#include "Core/XWDiag.h"
 #include "Core/XWParams.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
+#include "Entity/GodTypes.h"
 #include "World/Chronicle.h"
 #include "World/DivinityFlow.h"
 #include "World/Interests.h"
@@ -32,17 +34,58 @@ namespace
 	const FGazeParams& GazeParams() { return XWParams::Get<FGazeParams>(); }
 
 	// ------------------------------------------------------------------
-	// 读法：状态类每回合读一次，事件类只在事发时加
+	// 原始欲望的读法：L9c 起不再算注视，只给教会算教义倾向（GetReading）
 	// ------------------------------------------------------------------
 
-	const FName StateReadings[] = { TEXT("Pain"), TEXT("Despair"), TEXT("Rage"), TEXT("Obsession"), TEXT("Dread"), TEXT("Worship"), TEXT("Madness"), TEXT("Lust"), TEXT("Transgression") };
-	const FName EventReadings[] = { TEXT("Slaughter"), TEXT("Abandon"), TEXT("Destruction") };
 
-	bool IsKnownReading(FName Reading)
+	// ------------------------------------------------------------------
+	// 神所爱的关系变化（L9c 神性与理性，2026-10-31 用户定：神看「他在关系网络里造成的变化」）
+	// Interests.csv 的 Change 一类，Reading 写「方向:关系种类[:限定]」
+	// ------------------------------------------------------------------
+
+	enum class EChangeDir : uint8 { ToHim, ToGod, Mood, LabelOn, LabelOff, Count, Promoted };
+	enum class EChangeFilter : uint8 { None, Foreign, SameGod, Rival, Self, Target };
+
+	struct FChangeSpec
 	{
-		for (FName R : StateReadings) { if (R == Reading) { return true; } }
-		for (FName R : EventReadings) { if (R == Reading) { return true; } }
-		return false;
+		EChangeDir Dir = EChangeDir::ToHim;
+		TArray<FName> Kinds;
+		EChangeFilter Filter = EChangeFilter::None;
+	};
+
+	bool ParseChangeSpec(FName Reading, FChangeSpec* Out, FString* OutWhy)
+	{
+		TArray<FString> Parts;
+		Reading.ToString().ParseIntoArray(Parts, TEXT(":"), true);
+		auto Fail = [OutWhy, Reading](const TCHAR* Why) { if (OutWhy) { *OutWhy = FString(Why) + TEXT(": ") + Reading.ToString(); } return false; };
+		if (Parts.Num() < 1) { return Fail(TEXT("empty")); }
+		FChangeSpec S;
+		const FString& D = Parts[0];
+		if (D == TEXT("ToHim")) { S.Dir = EChangeDir::ToHim; }
+		else if (D == TEXT("ToGod")) { S.Dir = EChangeDir::ToGod; }
+		else if (D == TEXT("Mood")) { S.Dir = EChangeDir::Mood; }
+		else if (D == TEXT("Label+")) { S.Dir = EChangeDir::LabelOn; }
+		else if (D == TEXT("Label-")) { S.Dir = EChangeDir::LabelOff; }
+		else if (D == TEXT("Count")) { S.Dir = EChangeDir::Count; }
+		else if (D == TEXT("Promoted")) { S.Dir = EChangeDir::Promoted; }
+		else { return Fail(TEXT("unknown direction")); }
+		if (S.Dir != EChangeDir::Promoted)
+		{
+			if (Parts.Num() < 2) { return Fail(TEXT("needs a relation kind")); }
+			TArray<FString> Kinds;
+			Parts[1].ParseIntoArray(Kinds, TEXT("|"), true);
+			for (const FString& K : Kinds) { S.Kinds.Add(FName(*K)); }   // 种类、计数在不在表里，建缓存时查（读表先后不定）
+		}
+		const FString F = Parts.Num() >= 3 ? Parts[2] : (S.Dir == EChangeDir::Promoted && Parts.Num() >= 2 ? Parts[1] : FString());
+		if (F.IsEmpty()) { S.Filter = EChangeFilter::None; }
+		else if (F == TEXT("Foreign")) { S.Filter = EChangeFilter::Foreign; }
+		else if (F == TEXT("SameGod")) { S.Filter = EChangeFilter::SameGod; }
+		else if (F == TEXT("Rival")) { S.Filter = EChangeFilter::Rival; }
+		else if (F == TEXT("Self")) { S.Filter = EChangeFilter::Self; }
+		else if (F == TEXT("Target")) { S.Filter = EChangeFilter::Target; }
+		else { return Fail(TEXT("unknown filter")); }
+		if (Out) { *Out = MoveTemp(S); }
+		return true;
 	}
 
 	// ------------------------------------------------------------------
@@ -74,10 +117,11 @@ namespace
 			R.Interest = XWInterests::Find(FName(*InterestId));
 			const FInterestDef* Def = XWInterests::Get(R.Interest);
 			if (!Def) { OutErrors.Add(T.Where(Row, TEXT("Interest")) + TEXT(" not in Interests.csv: ") + InterestId); continue; }
-			if (Def->Category != EInterestCategory::PrimalDesire) { OutErrors.Add(T.Where(Row, TEXT("Interest")) + TEXT(" gods love primal desires only: ") + InterestId); continue; }
-			if (!IsKnownReading(Def->Reading)) { OutErrors.Add(T.Where(Row, TEXT("Interest")) + TEXT(" has no known Reading: ") + Def->Reading.ToString()); continue; }
+			if (Def->Category != EInterestCategory::Change) { OutErrors.Add(T.Where(Row, TEXT("Interest")) + TEXT(" gods love relation changes (category Change) only: ") + InterestId); continue; }
+			FString Why;
+			if (!ParseChangeSpec(Def->Reading, nullptr, &Why)) { OutErrors.Add(T.Where(Row, TEXT("Interest")) + TEXT(" bad change Reading: ") + Why); continue; }
 			if (!XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Weight")), R.Weight, OutErrors)) { continue; }
-			if (R.Weight <= 0.0f || R.Weight > 1.0f) { OutErrors.Add(T.Where(Row, TEXT("Weight")) + TEXT(" must be in (0, 1]")); continue; }
+			if (R.Weight <= 0.0f || R.Weight > 100.0f) { OutErrors.Add(T.Where(Row, TEXT("Weight")) + TEXT(" must be in (0, 100]")); continue; }
 			if (Out.ContainsByPredicate([&R](const FGodInterestRow& X) { return X.Pathway == R.Pathway && X.Interest == R.Interest; })) { OutErrors.Add(T.Where(Row) + TEXT(" duplicate pathway + interest")); continue; }
 			Out.Add(R);
 		}
@@ -186,7 +230,7 @@ namespace
 	{
 		int32 Interest = INDEX_NONE;
 		FName Reading;
-		float Weight = 0.0f;   // 0~1
+		float Weight = 0.0f;   // 每 1 点变化给多少注视
 	};
 
 	struct FGodDesires
@@ -195,7 +239,8 @@ namespace
 		TArray<FGodDesire> Desires;
 	};
 
-	/** 神所爱写进关系网络：没写过的（值为 0）按表写，已经有的不动（以后会被事件改） */
+	/** 神所爱写进关系网络：没写过的（值为 0）按表写，已经有的不动（以后会被事件改）；值 = 权重（L9c 起不再 × 100）。
+	 *  原来爱的原始欲望（L9c 以前的存档）清成 0：原始欲望退出注视 */
 	void SeedDesires(FXWWorld& World)
 	{
 		const TArray<FGodInterestRow>& Rows = GetGodInterestRows();
@@ -205,12 +250,22 @@ namespace
 		{
 			const FGod* God = World.GetGods().Find(G);
 			if (!God || !God->IsAlive()) { continue; }
+			if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(G)))
+			{
+				TArray<FNetNode> Old;
+				for (const FRelationTie& Tie : Book->Ties)
+				{
+					const FInterestDef* Def = Tie.Target.Kind == ENetNodeKind::Interest ? XWInterests::Get(Tie.Target.AsInterest()) : nullptr;
+					if (Def && Def->Category == EInterestCategory::PrimalDesire && Tie.Get(DesireKind) > 0.0f) { Old.Add(Tie.Target); }
+				}
+				for (const FNetNode& N : Old) { XWNetwork::SetValue(World, FNetNode::Of(G), DesireKind, N, 0.0f, TEXT("Nature")); }
+			}
 			for (const FGodInterestRow& R : Rows)
 			{
 				if (R.Pathway != God->Pathway) { continue; }
 				const FNetNode Interest = FNetNode::OfInterest(R.Interest);
 				if (XWNetwork::Get(World, FNetNode::Of(G), DesireKind, Interest) > 0.0f) { continue; }
-				XWNetwork::SetValue(World, FNetNode::Of(G), DesireKind, Interest, R.Weight * 100.0f, TEXT("Nature"));
+				XWNetwork::SetValue(World, FNetNode::Of(G), DesireKind, Interest, R.Weight, TEXT("Nature"));
 			}
 		}
 	}
@@ -223,20 +278,34 @@ namespace
 		for (FGodHandle G : Gods)
 		{
 			const FGod* God = World.GetGods().Find(G);
-			const FRelationBook* Book = God && God->IsAlive() ? XWNetwork::FindBook(World, FNetNode::Of(G)) : nullptr;
-			if (!Book) { continue; }
+			if (!God || !God->IsAlive()) { continue; }
+			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(G));   // 还没有关系簿（没写过神所爱、没注视过人）就照表
 			FGodDesires Entry;
 			Entry.God = G;
-			for (const FRelationTie& Tie : Book->Ties)
+			static const TArray<FRelationTie> NoTies;
+			for (const FRelationTie& Tie : Book ? Book->Ties : NoTies)
 			{
 				const FInterestDef* Def = Tie.Target.Kind == ENetNodeKind::Interest ? XWInterests::Get(Tie.Target.AsInterest()) : nullptr;
-				const float V = Def ? Tie.Get(DesireKind) : 0.0f;
-				if (V <= 0.0f) { continue; }
+				const float V = Def && Def->Category == EInterestCategory::Change ? Tie.Get(DesireKind) : 0.0f;
+				if (V <= 0.0f || !ParseChangeSpec(Def->Reading, nullptr, nullptr)) { continue; }
 				FGodDesire D;
 				D.Interest = Tie.Target.AsInterest();
 				D.Reading = Def->Reading;
-				D.Weight = V / 100.0f;
+				D.Weight = V;
 				Entry.Desires.Add(D);
+			}
+			if (Entry.Desires.Num() == 0)   // 还没写进关系网络（开局第一回合、场景里还没过回合）：照表
+			{
+				for (const FGodInterestRow& R : GetGodInterestRows())
+				{
+					const FInterestDef* Def = R.Pathway == God->Pathway ? XWInterests::Get(R.Interest) : nullptr;
+					if (!Def) { continue; }
+					FGodDesire D;
+					D.Interest = R.Interest;
+					D.Reading = Def->Reading;
+					D.Weight = R.Weight;
+					Entry.Desires.Add(D);
+				}
 			}
 			if (Entry.Desires.Num() > 0) { Out.Add(MoveTemp(Entry)); }
 		}
@@ -255,26 +324,6 @@ namespace
 		const FPerson* T = World.GetEntities().FindPerson(Target);
 		const bool bInside = T && From.Civilization.IsSet() && From.Civilization == T->Civilization;
 		return bInside ? GazeParams().WorshipInside : 1.0f;
-	}
-
-	void SumToward(const FXWWorld& World, TMap<FPersonHandle, FTowardSums>& Out)
-	{
-		World.GetEntities().ForEachPerson([&World, &Out](FPersonHandle H, const FPerson& P)
-		{
-			if (P.IsMonster()) { return; }
-			const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(H));
-			if (!Book) { return; }
-			for (const FRelationTie& Tie : Book->Ties)
-			{
-				if (Tie.Target.Kind != ENetNodeKind::Person) { continue; }
-				const float Fear = Tie.Get(TEXT("Fear"));
-				const float Esteem = 0.5f * (Tie.Get(TEXT("Respect")) + Tie.Get(TEXT("Remembrance"))) * EsteemShare(World, P, Tie.Target.AsPerson());
-				if (Fear <= 0.0f && Esteem <= 0.0f) { continue; }
-				FTowardSums& S = Out.FindOrAdd(Tie.Target.AsPerson());
-				S.Fear += Fear;
-				S.Esteem += Esteem;
-			}
-		});
 	}
 
 	float CrowdReading(float Sum) { return FMath::Clamp(Sum / FMath::Max(GazeParams().CrowdDivisor, 1.0f), 0.0f, 100.0f); }
@@ -372,10 +421,8 @@ namespace
 		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 
-	float GazeTasteSpan() { return XWParams::Get<FTasteParams>().GazeTasteSpan; }
-
-	/** 往注视度上加一笔（事由 = 欲望 Id；同一位神对同一人的来源一直合并，不堆账） */
-	void AddGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person, int32 Interest, float Delta)
+	/** 往注视度上加一笔（事由 = 变化的 Id；同一位神对同一人的来源一直合并，不堆账）；bForeign = 这笔是外国人那边的变化（万门城墙） */
+	void AddGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person, int32 Interest, float Delta, bool bForeign = false)
 	{
 		if (Delta <= 0.0f) { return; }
 		const FPerson* P = World.GetEntities().FindPerson(Person);
@@ -384,11 +431,9 @@ namespace
 		if (Civ && Civ->PrimaryGod == God)   // 被本国主神注视（效果骨架：教义 · 天球之乐，5c）
 		{
 			float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OwnGodGazePct")).Percent;
-			if (Def && Def->Reading == TEXT("Transgression")) { Pct += XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("TransgressionGazePct")).Percent; }   // 万门城墙：从这城出发越界的人（L9b）
+			if (bForeign) { Pct += XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("TransgressionGazePct")).Percent; }   // 万门城墙：从这城出发的人在外国人那边造成的变化（L9b；L9c 起原始欲望「越界」退出注视）
 			Delta *= 1.0f + Pct / 100.0f;
 		}
-		// 他对这种欲望的好恶（补完 C3b-2）：爱神所爱的更容易被注视
-		Delta *= 1.0f + FMath::Clamp(XWInterests::GetTaste(World, Person, Interest), -100.0f, 100.0f) / 100.0f * GazeTasteSpan();
 		FRelationWriteOptions Options;
 		Options.Reason = Def ? Def->Id : NAME_None;
 		Options.MergeTurns = MAX_int32;
@@ -398,112 +443,179 @@ namespace
 		RefreshBoonsFor(World, Person);
 	}
 
-	/** 事件类欲望：每位爱这种欲望的神，按权重加 Amount */
-	void AddEventReading(FXWWorld& World, FPersonHandle Person, FName Reading, float Amount)
+	// ------------------------------------------------------------------
+	// 听关系网络的变化（C1-14：低层只管通知）：变化是谁造成的，爱这种变化的神就对他 + 变化量 × 权重
+	// ------------------------------------------------------------------
+
+	struct FLoveEntry
 	{
-		const FPerson* P = World.GetEntities().FindPerson(Person);
-		if (!P || P->IsMonster() || Amount <= 0.0f) { return; }
+		FGodHandle God;
+		FName Pathway;
+		int32 Interest = INDEX_NONE;
+		float Weight = 0.0f;
+		FChangeSpec Spec;
+	};
+
+	/** 每回合重建一次：关系种类 / 计数 Id → 爱它的神（神所爱很少变；同一回合里变了下一回合才生效） */
+	struct FLoveCache
+	{
+		const FXWWorld* World = nullptr;
+		int32 Turn = INDEX_NONE;
+		int32 Seed = 0;
+		TMap<FName, TArray<FLoveEntry>> ByKind;
+		TArray<FLoveEntry> Promoted;
+	};
+
+	FLoveCache& LoveCache() { static FLoveCache C; return C; }
+
+	const FLoveCache& GetLoveCache(const FXWWorld& World)
+	{
+		FLoveCache& C = LoveCache();
+		if (C.World == &World && C.Turn == World.GetCurrentTurn() && C.Seed == World.GetWorldSeed()) { return C; }
+		C.World = &World;
+		C.Turn = World.GetCurrentTurn();
+		C.Seed = World.GetWorldSeed();
+		C.ByKind.Reset();
+		C.Promoted.Reset();
 		TArray<FGodDesires> All;
 		CollectDesires(World, All);
 		for (const FGodDesires& G : All)
 		{
+			const FGod* God = World.GetGods().Find(G.God);
 			for (const FGodDesire& D : G.Desires)
 			{
-				if (D.Reading == Reading) { AddGaze(World, G.God, Person, D.Interest, Amount * D.Weight); }
+				FLoveEntry E;
+				E.God = G.God;
+				E.Pathway = God ? God->Pathway : NAME_None;
+				E.Interest = D.Interest;
+				E.Weight = D.Weight;
+				if (!ParseChangeSpec(D.Reading, &E.Spec, nullptr)) { continue; }
+				if (E.Spec.Dir == EChangeDir::Promoted) { C.Promoted.Add(E); continue; }
+				for (FName K : E.Spec.Kinds)
+				{
+					if (E.Spec.Dir == EChangeDir::Count ? !XWNetwork::FindCounter(K) : !XWNetwork::FindKind(K)) { UE_LOG(LogTemp, Warning, TEXT("[XW.Gaze] unknown relation kind or counter %s in %s"), *K.ToString(), *D.Reading.ToString()); continue; }
+					C.ByKind.FindOrAdd(K).Add(E);
+				}
+			}
+		}
+		return C;
+	}
+
+	/** 神谱上刻意拉远（`PantheonRelations.csv` Near 0）的两条途径 */
+	bool PathwaysFeud(FName A, FName B)
+	{
+		if (A.IsNone() || B.IsNone()) { return false; }
+		const FString SA = A.ToString(), SB = B.ToString();
+		for (const FPantheonRelation& R : XWPantheonContent::GetRelations())
+		{
+			if (!R.bNear && ((R.A == SA && R.B == SB) || (R.A == SB && R.B == SA))) { return true; }
+		}
+		return false;
+	}
+
+	/** 这一笔变化里「别人」那一方合不合限定（Foreign 外国人、SameGod 同信者、Rival 和这位神刻意拉远的神的信徒） */
+	bool OtherPasses(const FXWWorld& World, const FLoveEntry& E, const FPerson& Other, const FPerson& Causer)
+	{
+		switch (E.Spec.Filter)
+		{
+		case EChangeFilter::Foreign: return Other.Civilization.IsSet() && Other.Civilization != Causer.Civilization;
+		case EChangeFilter::SameGod: return Other.MainGod.IsSet() && Other.MainGod == Causer.MainGod;
+		case EChangeFilter::Rival:
+		{
+			const FGod* Theirs = Other.MainGod.IsSet() ? World.GetGods().Find(Other.MainGod) : nullptr;
+			return Theirs && PathwaysFeud(Theirs->Pathway, E.Pathway);
+		}
+		default: return true;
+		}
+	}
+
+	void OnNetChange(FXWWorld& World, const FNetChange& Change)
+	{
+		if (Change.Subject.Kind != ENetNodeKind::Person) { return; }   // 神写的注视、文明之间的关系不算
+		const FLoveCache& Cache = GetLoveCache(World);
+		const TArray<FLoveEntry>* Entries = Cache.ByKind.Find(Change.Kind);
+		if (!Entries) { return; }
+		const FPerson* Subject = World.GetEntities().FindPerson(Change.Subject.AsPerson());
+		if (!Subject || Subject->IsMonster()) { return; }
+		for (const FLoveEntry& E : *Entries)
+		{
+			const FGod* God = World.GetGods().Find(E.God);
+			if (!God || !God->IsAlive()) { continue; }
+			FPersonHandle Causer;
+			const FPerson* Other = nullptr;   // 「别人」那一方（限定看他）
+			switch (E.Spec.Dir)
+			{
+			case EChangeDir::ToHim:   // 别人对造成者的这种关系涨了
+				if (Change.bLabel || Change.bCounter || Change.Delta <= 0.0f || Change.Target.Kind != ENetNodeKind::Person || Change.By != Change.Target) { continue; }
+				Causer = Change.Target.AsPerson();
+				Other = Subject;
+				break;
+			case EChangeDir::ToGod:   // 别人对这位神的这种关系涨了（他传的教）
+				if (Change.bLabel || Change.bCounter || Change.Delta <= 0.0f || Change.Target != FNetNode::Of(E.God) || Change.By.Kind != ENetNodeKind::Person || Change.By == Change.Subject) { continue; }
+				Causer = Change.By.AsPerson();
+				Other = Subject;
+				break;
+			case EChangeDir::Mood:   // 心情涨了：Self 限定时是他自己的，否则是别人的
+				if (Change.bLabel || Change.bCounter || Change.Delta <= 0.0f || Change.Target.Kind != ENetNodeKind::Self || Change.By.Kind != ENetNodeKind::Person) { continue; }
+				if ((E.Spec.Filter == EChangeFilter::Self) != (Change.By == Change.Subject)) { continue; }
+				Causer = Change.By.AsPerson();
+				Other = Subject;
+				break;
+			case EChangeDir::LabelOn:
+			case EChangeDir::LabelOff:   // 他身上的身份立起 / 断掉（Target 限定：写在别人对他的那条上，比如孩子对父母）
+				if (!Change.bLabel || (E.Spec.Dir == EChangeDir::LabelOn) != (Change.Delta > 0.0f) || Change.Target.Kind != ENetNodeKind::Person) { continue; }
+				Causer = E.Spec.Filter == EChangeFilter::Target ? Change.Target.AsPerson() : Change.Subject.AsPerson();
+				break;
+			case EChangeDir::Count:   // 他对这位神的计数（侍奉、献上的理性）
+				if (!Change.bCounter || Change.Delta <= 0.0f || Change.Target != FNetNode::Of(E.God)) { continue; }
+				Causer = Change.Subject.AsPerson();
+				break;
+			default:
+				continue;
+			}
+			const FPerson* C = World.GetEntities().FindPerson(Causer);
+			if (!C || C->IsMonster()) { continue; }
+			if (Other && E.Spec.Filter != EChangeFilter::Self && E.Spec.Filter != EChangeFilter::Target && !OtherPasses(World, E, *Other, *C)) { continue; }
+			const FInterestDef* Def = XWInterests::Get(E.Interest);
+			XWDiag::Count(TEXT("GazeChange"), Def ? Def->Id : NAME_None, C->Civilization.IsSet() ? C->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表：各种变化给了几次注视
+			AddGaze(World, E.God, Causer, E.Interest, FMath::Abs(Change.Delta) * E.Weight, E.Spec.Filter == EChangeFilter::Foreign);
+		}
+	}
+
+	FNetChangeListenerRegistrar GGazeChangeListener(&OnNetChange);
+
+	/** 他送过安抚物的外国人晋升了（栽培外邦；送礼时记计数「送过安抚物」） */
+	void OnGazeEvent(FXWWorld& World, const FWorldEvent& Event)
+	{
+		if (Event.Kind != EWorldEventKind::Promoted) { return; }
+		const FLoveCache& Cache = GetLoveCache(World);
+		if (Cache.Promoted.Num() == 0) { return; }
+		const FPerson* Up = World.GetEntities().FindPerson(Event.Person);
+		if (!Up) { return; }
+		const TArray<FNetNode>* Inbound = World.Network.Inbound.Find(FNetNode::Of(Event.Person));
+		if (!Inbound) { return; }
+		const TArray<FNetNode> Givers = *Inbound;
+		for (const FNetNode& G : Givers)
+		{
+			const FPerson* Giver = G.Kind == ENetNodeKind::Person ? World.GetEntities().FindPerson(G.AsPerson()) : nullptr;
+			if (!Giver || Giver->IsMonster() || XWNetwork::GetCount(World, G, FNetNode::Of(Event.Person), TEXT("GiftedAppeasement")) <= 0) { continue; }
+			for (const FLoveEntry& E : Cache.Promoted)
+			{
+				const FGod* God = World.GetGods().Find(E.God);
+				if (!God || !God->IsAlive() || !OtherPasses(World, E, *Up, *Giver)) { continue; }
+				AddGaze(World, E.God, G.AsPerson(), E.Interest, E.Weight, E.Spec.Filter == EChangeFilter::Foreign);
 			}
 		}
 	}
 
-	// ------------------------------------------------------------------
-	// 事件监听（C1-14：低层只管通知）
-	// ------------------------------------------------------------------
-
-	void OnGazeEvent(FXWWorld& World, const FWorldEvent& Event)
-	{
-		const FGazeParams& Params = GazeParams();
-		switch (Event.Kind)
-		{
-		case EWorldEventKind::Married:
-			AddEventReading(World, Event.Person, TEXT("Lust"), Params.Marry * Params.LustInside);   // 结婚是婚内（3c-2b）
-			AddEventReading(World, Event.Other, TEXT("Lust"), Params.Marry * Params.LustInside);
-			break;
-		case EWorldEventKind::Divorced:
-			AddEventReading(World, Event.Person, TEXT("Abandon"), Params.Divorce);
-			AddEventReading(World, Event.Other, TEXT("Abandon"), Params.Divorce);
-			break;
-		case EWorldEventKind::ImprovementPillaged:
-			AddEventReading(World, Event.Other, TEXT("Destruction"), Params.Pillage);
-			break;
-		case EWorldEventKind::CityAttacked:
-			AddEventReading(World, Event.Other, TEXT("Destruction"), Params.CityAttack);
-			break;
-		default:
-			break;
-		}
-	}
-
-	void OnGazeSignal(FXWWorld& World, const FString& Signal, FPersonHandle Subject)
-	{
-		if (Signal != TEXT("Born")) { return; }
-		const FGazeParams& Params = GazeParams();
-		const FPersonHandle Father = XWKin::GetFather(World, Subject), Mother = XWKin::GetMother(World, Subject);
-		const float Share = Father.IsSet() && XWKin::GetSpouse(World, Father) == Mother ? Params.LustInside : 1.0f;   // 婚内生子按 LustInside，婚外算满（3c-2b）
-		AddEventReading(World, Father, TEXT("Lust"), Params.Child * Share);
-		AddEventReading(World, Mother, TEXT("Lust"), Params.Child * Share);
-	}
-
-	void OnGazeDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
-	{
-		if (!Slayer.IsSet() || Slayer == Dead) { return; }
-		const FGazeParams& Params = GazeParams();
-		const bool bKin = XWKin::IsCloseKin(World, Slayer, Dead);
-		AddEventReading(World, Slayer, TEXT("Slaughter"), Params.Kill + (bKin ? Params.KinKill : 0.0f));
-		if (bKin) { AddEventReading(World, Slayer, TEXT("Abandon"), Params.KinKill); }
-	}
-
-	FXWEventListenerRegistrar GGazeListener(&OnGazeEvent, &OnGazeSignal, &OnGazeDeath);
+	FXWEventListenerRegistrar GGazeListener(&OnGazeEvent, nullptr, nullptr);
 }
 
 void TickTurn(FXWWorld& World)
 {
-	SeedDesires(World);
-	TArray<FGodDesires> All;
-	CollectDesires(World, All);
-	if (All.Num() == 0) { return; }
-
-	bool bNeedToward = false;
-	for (const FGodDesires& G : All)
-	{
-		for (const FGodDesire& D : G.Desires) { bNeedToward |= D.Reading == TEXT("Dread") || D.Reading == TEXT("Worship"); }
-	}
-	TMap<FPersonHandle, FTowardSums> Toward;
-	if (bNeedToward) { SumToward(World, Toward); }
-
-	const float Rate = GazeParams().Rate;
-	TArray<FPersonHandle> People;
-	World.GetEntities().GetAllPeople(People);
-	for (FPersonHandle H : People)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		if (!P || P->IsMonster()) { continue; }
-		const FTowardSums* MyToward = Toward.Find(H);
-		static const FTowardSums None;
-		TMap<FName, float> Cache;   // 同一个人一回合每种读法只读一次
-		for (const FGodDesires& G : All)
-		{
-			for (const FGodDesire& D : G.Desires)
-			{
-				bool bState = false;
-				for (FName R : StateReadings) { bState |= R == D.Reading; }
-				if (!bState) { continue; }
-				const float* Hit = Cache.Find(D.Reading);
-				const float Reading = Hit ? *Hit : Cache.Add(D.Reading, ReadState(World, H, *P, D.Reading, MyToward ? MyToward : &None));
-				const float Delta = Reading * D.Weight * Rate;
-				if (Delta >= GazeParams().MinStep) { AddGaze(World, G.God, H, D.Interest, Delta); }
-			}
-		}
-	}
-	RefreshBoons(World);   // 每年淡忘让注视度掉下去的，这里收回恩赐
+	SeedDesires(World);   // 注视的积累在关系网络变化的当场（OnNetChange），这里只写神所爱、按淡忘后的注视度收回恩赐
+	LoveCache().World = nullptr;   // 神所爱可能刚写进去：下一笔变化重建
+	RefreshBoons(World);
 }
 
 void TickGifts(FXWWorld& World)
@@ -555,16 +667,16 @@ void RefreshBoons(FXWWorld& World)
 	for (FPersonHandle H : People) { RefreshBoonsFor(World, H); }
 }
 
-void AddFor(FXWWorld& World, FGodHandle God, FPersonHandle Person, FName Reading, float Amount)
+void AddFor(FXWWorld& World, FGodHandle God, FPersonHandle Person, float Amount)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	const FGod* GodData = World.GetGods().Find(God);
 	if (!P || P->IsMonster() || !GodData || !GodData->IsAlive() || Amount <= 0.0f) { return; }
-	const TArray<FInterestDef>& All = XWInterests::GetAll();
-	for (int32 I = 0; I < All.Num(); ++I)
-	{
-		if (All[I].Category == EInterestCategory::PrimalDesire && All[I].Reading == Reading) { AddGaze(World, God, Person, I, Amount); return; }
-	}
+	int32 Interest = INDEX_NONE;   // 事由记这位神所爱的第一种变化（编年史「因……引来」）
+	TArray<FGodDesires> All;
+	CollectDesires(World, All);
+	for (const FGodDesires& G : All) { if (G.God == God && G.Desires.Num() > 0) { Interest = G.Desires[0].Interest; } }
+	if (Interest != INDEX_NONE) { AddGaze(World, God, Person, Interest, Amount); }
 }
 
 bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person)

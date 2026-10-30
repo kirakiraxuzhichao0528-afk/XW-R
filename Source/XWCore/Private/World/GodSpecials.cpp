@@ -255,7 +255,7 @@ namespace
 	// 听事件
 	// ------------------------------------------------------------------
 
-	/** 达贡浴场（`FlingGaze`）：城里有露水情缘，两个人被本国主神注视度 +（色欲） */
+	/** 达贡浴场（`FlingGaze`）：城里有露水情缘，两个人被本国主神注视度 +（神的特色，直接加；L9c 起不再记成色欲） */
 	void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
 		if (Event.Kind != EWorldEventKind::Fling) { return; }
@@ -263,11 +263,11 @@ namespace
 		const float Amount = City ? XWModifiers::Get(World, FModifierTarget::OfCity(Event.City), TEXT("FlingGaze")).Flat : 0.0f;
 		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
 		if (Amount <= 0.0f || !Civ || !Civ->PrimaryGod.IsSet()) { return; }
-		XWGaze::AddFor(World, Civ->PrimaryGod, Event.Person, TEXT("Lust"), Amount);
-		XWGaze::AddFor(World, Civ->PrimaryGod, Event.Other, TEXT("Lust"), Amount);
+		XWGaze::AddFor(World, Civ->PrimaryGod, Event.Person, Amount);
+		XWGaze::AddFor(World, Civ->PrimaryGod, Event.Other, Amount);
 	}
 
-	/** 猎营（`KillGaze`）：怪物被杀，动手的人附近（Hex3）有这种改良，改良所属国的主神对他注视度 +（杀戮；几处只算最大的一处） */
+	/** 猎营（`KillGaze`）：怪物被杀，动手的人附近（Hex3）有这种改良，改良所属国的主神对他注视度 +（神的特色，直接加；几处只算最大的一处） */
 	void OnDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
 	{
 		const FPerson* D = World.GetEntities().FindPerson(Dead);
@@ -285,7 +285,7 @@ namespace
 			const FCivilization* Civ = Owner ? World.GetEntities().FindCivilization(Owner->Civilization) : nullptr;
 			if (Civ && Civ->PrimaryGod.IsSet()) { Best = Amount; God = Civ->PrimaryGod; }
 		}
-		if (Best > 0.0f) { XWGaze::AddFor(World, God, Slayer, TEXT("Slaughter"), Best); }
+		if (Best > 0.0f) { XWGaze::AddFor(World, God, Slayer, Best); }
 	}
 
 	FXWEventListenerRegistrar GListen(&OnEvent, nullptr, &OnDeath);

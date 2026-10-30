@@ -40,3 +40,5 @@ LoanArrears,Civilization,Civilization
 HeardFrom,Civilization,Civilization
 StoneEyeSeen,Person,City
 LeftSerpentNest,Person,Civilization
+GiftedAppeasement,Person,Person
+Offered,Person,God

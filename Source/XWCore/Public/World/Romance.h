@@ -30,9 +30,8 @@ struct FRomanceParams
 	float LustPerYear = 15.0f;
 	float LustNeedAffinity = 0.2f;
 	float FlingLine = 60.0f;
-	/** 露水情缘：两人好感 +；色欲的神对两人注视度 + */
+	/** 露水情缘：两人好感 + */
 	float FlingAffection = 5.0f;
-	float FlingGaze = 5.0f;
 	/** 暗恋：我对他爱慕到这个、他对我不到（现算） */
 	float CrushLine = 40.0f;
 	/** 仰慕高位者：对本国的王、自己城的城主尊敬到 AdmireRespect 且被吸引，爱慕每年 + */

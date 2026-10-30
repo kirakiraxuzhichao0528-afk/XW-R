@@ -1,21 +1,30 @@
-﻿# 神所爱的原始欲望（重做落地 3c-2a，2026-10-19 用户定）：一位神 2~3 行。开局写进关系网络（神 → 兴趣「所爱」，值 = 权重 × 100），之后以关系网络为准
-# Pathway：途径 Id；Interest：Interests.csv 里的原始欲望；Weight：0~1（主欲 1.0、次欲 0.7，占位可调）
+﻿# 神所爱（重做落地 3c-2a 起；L9c 神性与理性 2026-10-31 用户定改成「他在关系网络里造成的变化」）：一位神几行。开局写进关系网络（神 → 兴趣「所爱」，值 = 权重），之后以关系网络为准
+# Pathway：途径 Id；Interest：Interests.csv 里 Change 一类的变化（原始欲望不再算注视）；Weight：每 1 点变化给多少注视
+# 权重按「日常 7 · 冒险 17 · 夺命或献出重要的 40」÷ 典型变化量定（Scripts/econ/model.py --relweights），约 30 回合被注视
 Pathway,Interest,Weight
-Path.Yog,Desire.Transgression,1.0
-Path.Yog,Desire.Worship,0.7
-Path.Deep,Desire.Lust,1.0
-Path.Deep,Desire.Slaughter,0.7
-Path.Ember,Desire.Destruction,1.0
-Path.Ember,Desire.Rage,0.7
-Path.Gaze,Desire.Dread,1.0
-Path.Gaze,Desire.Obsession,0.7
-Path.Scale,Desire.Abandon,1.0
-Path.Scale,Desire.Pain,0.7
-Path.Slumber,Desire.Madness,1.0
-Path.Slumber,Desire.Despair,0.7
-Path.Torpor,Desire.Pain,1.0
-Path.Torpor,Desire.Despair,0.7
-Path.Wind,Desire.Slaughter,1.0
-Path.Wind,Desire.Transgression,0.7
-Path.Yellow,Desire.Obsession,1.0
-Path.Yellow,Desire.Worship,0.7
+Path.Yog,Change.AffectionForeign,0.7
+Path.Yog,Change.TrustForeign,0.68
+Path.Yog,Change.ForeignPromoted,40
+Path.Slumber,Change.Faith,0.035
+Path.Slumber,Change.Terror,0.23
+Path.Slumber,Change.RivalHatred,0.25
+Path.Yellow,Change.Faith,0.035
+Path.Yellow,Change.Respect,0.34
+Path.Yellow,Change.RivalHatred,0.25
+Path.Deep,Change.Spouse,17
+Path.Deep,Change.Parent,17
+Path.Deep,Change.Grief,0.25
+Path.Wind,Change.FearForeign,0.14
+Path.Wind,Change.GriefForeign,0.25
+Path.Ember,Change.Anger,0.4
+Path.Ember,Change.Fear,0.17
+Path.Ember,Change.Offered,1
+Path.Torpor,Change.Served,2
+Path.Torpor,Change.OwnDespair,1.7
+Path.Torpor,Change.Offered,1
+Path.Scale,Change.Gratitude,0.68
+Path.Scale,Change.TiesCut,17
+Path.Scale,Change.Grief,0.25
+Path.Gaze,Change.Fear,0.085
+Path.Gaze,Change.Terror,0.085
+Path.Gaze,Change.Grief,0.25

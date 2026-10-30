@@ -252,6 +252,15 @@ namespace
 		return S;
 	}
 
+	TArray<void (*)(FXWWorld&, const FNetChange&)>& NetChangeListeners() { static TArray<void (*)(FXWWorld&, const FNetChange&)> L; return L; }
+
+	/** 通知听变化的人（神注视）；淡忘、零变化不通知 */
+	void NetNotify(FXWWorld& World, const FNetChange& Change)
+	{
+		if (Change.Delta == 0.0f || Change.Reason == TEXT("Fade")) { return; }
+		for (void (*Fn)(FXWWorld&, const FNetChange&) : NetChangeListeners()) { Fn(World, Change); }
+	}
+
 	/** 单写一边的身份（对称时调两次） */
 	void NetWriteLabel(FXWWorld& World, const FRelationKindDef& Def, FNetNode Subject, FNetNode Target, bool bOn, FName Reason, FNetNode By)
 	{
@@ -290,8 +299,25 @@ namespace
 			Tie.Labels.Remove(Def.Id);
 			if (TMap<FNetNode, TArray<FNetNode>>* ByTarget = World.Network.LabelIn.Find(Def.Id)) { if (TArray<FNetNode>* L = ByTarget->Find(Target)) { L->Remove(Subject); } }
 		}
-		if (bOn != bHad) { NetPushSource(World, Subject, Tie, NetMakeSource(World, Def.Id, Reason, bOn ? 1.0f : -1.0f, By)); }
+		if (bOn != bHad)
+		{
+			NetPushSource(World, Subject, Tie, NetMakeSource(World, Def.Id, Reason, bOn ? 1.0f : -1.0f, By));
+			FNetChange Change;
+			Change.Subject = Subject;
+			Change.Kind = Def.Id;
+			Change.Target = Target;
+			Change.Delta = bOn ? 1.0f : -1.0f;
+			Change.By = By;
+			Change.Reason = Reason;
+			Change.bLabel = true;
+			NetNotify(World, Change);
+		}
 	}
+}
+
+FNetChangeListenerRegistrar::FNetChangeListenerRegistrar(void (*Fn)(FXWWorld&, const FNetChange&))
+{
+	if (Fn) { NetChangeListeners().Add(Fn); }
 }
 
 namespace XWNetwork
@@ -345,6 +371,14 @@ bool Add(FXWWorld& World, FNetNode Subject, FName Kind, FNetNode Target, float D
 	const float Before = Value->Value;
 	Value->Value = FMath::Clamp(Before + Delta, 0.0f, 100.0f);
 	NetPushSource(World, Subject, Tie, NetMakeSource(World, Kind, Options.Reason, Value->Value - Before, Options.By), Options.MergeTurns);   // 记实际加上的（夹过之后）
+	FNetChange Change;
+	Change.Subject = Subject;
+	Change.Kind = Kind;
+	Change.Target = Target;
+	Change.Delta = Value->Value - Before;
+	Change.By = Options.By;
+	Change.Reason = Options.Reason;
+	NetNotify(World, Change);
 	return true;
 }
 
@@ -359,6 +393,13 @@ bool AddCount(FXWWorld& World, FNetNode Subject, FNetNode Target, FName Counter,
 	if (MergeTurns >= 0 && Turn - C->LastTurn <= MergeTurns) { return false; }
 	C->Count += Delta;
 	C->LastTurn = Turn;
+	FNetChange Change;
+	Change.Subject = Subject;
+	Change.Kind = Counter;
+	Change.Target = Target;
+	Change.Delta = (float)Delta;
+	Change.bCounter = true;
+	NetNotify(World, Change);
 	return true;
 }
 

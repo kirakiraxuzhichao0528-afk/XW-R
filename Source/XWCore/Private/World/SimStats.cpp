@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/SimStats.h"
+#include "World/Gaze.h"
 
 #include "Core/XWData.h"
 #include "Core/XWDiag.h"
@@ -120,6 +121,7 @@ namespace
 			// 晋升卡在哪：本国市民升下一阶（到主教为止）不带安抚物问一遍 CanPromote，按结果数；另数神性、理性够不够门槛（L8c2 诊断）
 			TMap<FString, int32> Blocks;
 			int32 DivOk = 0, ReasonOk = 0, Asked = 0, CapOk = 0, Ready = 0;
+			int32 Priests = 0, Seeking = 0, GazedOwn = 0;   // 司祭里求注视的、被主信的神注视过的（L9c 神性与理性）
 			struct { int32 N = 0, Own25 = 0, HolySite = 0; float OwnSum = 0.0f; int32 Best[4] = {}; } NoFaith;   // Best：本国的神 · 别国的神 · 外神 · 谁都不信
 			for (FCityHandle H : Cities)
 			{
@@ -129,6 +131,12 @@ namespace
 				{
 					const FPerson* Who = World.GetEntities().FindPerson(P);
 					if (!Who || Who->Rank >= ESequenceRank::Bishop) { continue; }
+					if (Who->Rank == ESequenceRank::Priest)
+					{
+						++Priests;
+						Seeking += XWAIDecisions::GetGoal(World, P) == TEXT("AimGaze") ? 1 : 0;
+						GazedOwn += Who->MainGod.IsSet() && XWGaze::IsGazedBy(World, Who->MainGod, P) ? 1 : 0;
+					}
 					const ESequenceRank Next = (ESequenceRank)((int32)Who->Rank + 1);
 					++Asked;
 					const float Thr = GetDivinityThreshold(Next);
@@ -181,8 +189,8 @@ namespace
 					if (Def && Def->Category == XWItems::GetAppeasementCategory() && XWSequence::FitsPathway(C->Pathway, It->DefId)) { ++Fit[FMath::Clamp((int32)It->Tier, 0, 7)]; }
 				}
 			}
-			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s promotion: asked %d | divinity cap >= next %d, held >= next %d, reason >= next %d, ready except appeasements %d | capital appeasements fitting the pathway 0..2: %d %d %d | %s"),
-				Turn, *C->Name, Asked, CapOk, DivOk, ReasonOk, Ready, Fit[0], Fit[1], Fit[2], *BlockText);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s promotion: asked %d | divinity cap >= next %d, held >= next %d, reason >= next %d, ready except appeasements %d | capital appeasements fitting the pathway 0..2: %d %d %d | priests %d, seeking gaze %d, gazed by own god %d | %s"),
+				Turn, *C->Name, Asked, CapOk, DivOk, ReasonOk, Ready, Fit[0], Fit[1], Fit[2], Priests, Seeking, GazedOwn, *BlockText);
 			if (NoFaith.N > 0)
 			{
 				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s no main god: %d | faith in own god avg %.1f, >= 25 %d | highest faith: own god %d, other civ's god %d, outer god %d, none %d | holy site specialists %d"),

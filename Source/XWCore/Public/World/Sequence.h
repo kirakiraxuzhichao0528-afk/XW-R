@@ -157,7 +157,7 @@ struct FPromotionParams
 	/** 吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话 */
 	float TierCoverage[6];
 	/** 安抚物各品级凝固的理性：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（第一版落地 L9c-E1 从 AppeasementRoll.cpp 挪来） */
-	float TierStoredReason[6] = { 5.0f, 10.0f, 20.0f, 40.0f, 80.0f, 160.0f };
+	float TierStoredReason[6] = { 10.0f, 20.0f, 40.0f, 80.0f, 160.0f, 320.0f };
 
 	/** 首项给多少（原始值，加到人身上时 × 成长） */
 	float TierHeadBonus[6];

@@ -99,8 +99,8 @@ struct FOracleTemplate
 	FName Id;
 	EOracleLine Line = EOracleLine::Main;
 	EOracleKind Kind = EOracleKind::Expand;
-	/** 支线：这条属于哪种原始欲望（`Interests.csv`；神只出它所爱的那两种） */
-	FName Desire;
+	/** 支线：这条对得上哪几种关系变化（`Interests.csv` 的 Change 一类，`a | b`；神只出它所爱的变化对得上的，L9c 神性与理性起；原来是原始欲望） */
+	TArray<FName> Desires;
 	/** 附加池：只有这些途径的神会下（空 = 通用池） */
 	TArray<FName> Gods;
 	EOracleSource Source = EOracleSource::God;

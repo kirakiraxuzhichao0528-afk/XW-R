@@ -202,6 +202,7 @@ void SeedTastes(FXWWorld& World, FPersonHandle Person)
 	{
 		for (int32 Index = 0; Index < All.Num(); ++Index)
 		{
+			if (All[Index].Category == EInterestCategory::Change) { continue; }   // 神所爱的关系变化不是人的好恶（L9c；原始欲望神不再爱，这一项现在不起作用）
 			const float Love = XWNetwork::Get(World, FNetNode::Of(P->MainGod), TEXT("Desire"), FNetNode::OfInterest(Index));
 			if (Love > 0.0f) { Values.FindOrAdd(Index) += Params.GodLove * Love / 100.0f; }
 		}
@@ -483,6 +484,7 @@ EGiftResult Give(FXWWorld& World, FPersonHandle Giver, FPersonHandle Recipient, 
 	if (Opt.Affection >= 0.0f) { XWNetwork::Add(World, To, TEXT("Affection"), From, Opt.Affection, GiftReason, From); }
 	else { XWNetwork::Add(World, To, TEXT("Dislike"), From, -Opt.Affection, GiftReason, From); }
 	if (Opt.bFillsNeed) { XWNetwork::Add(World, To, TEXT("Gratitude"), From, P.GiftNeedGratitude, GiftReason, From); }
+	if (const FItemInstance* It = Item.IsSet() ? World.Items.Find(Item) : nullptr; It && XWItems::FindDef(It->DefId) && XWItems::FindDef(It->DefId)->Category == XWItems::GetAppeasementCategory()) { XWNetwork::AddCount(World, From, To, TEXT("GiftedAppeasement")); }   // 送过安抚物（他晋升时犹格「栽培外邦」读，L9c）
 
 	// 送外国的头：那国对送礼的文明关系值加
 	const FPerson* R = World.GetEntities().FindPerson(Recipient);

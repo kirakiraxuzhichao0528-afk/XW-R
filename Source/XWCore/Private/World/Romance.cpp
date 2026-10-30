@@ -229,21 +229,7 @@ namespace
 		}
 	}
 
-	/** 色欲的神（所爱里有 Desire.Lust）对他注视度 + */
-	void LustGaze(FXWWorld& World, FPersonHandle H, float Amount)
-	{
-		const int32 Lust = XWInterests::Find(TEXT("Desire.Lust"));
-		if (Lust == INDEX_NONE || Amount <= 0.0f) { return; }
-		TArray<FGodHandle> Gods;
-		World.GetGods().GetAllGods(Gods);
-		Gods.Sort([](const FGodHandle& A, const FGodHandle& B) { return A.Index < B.Index; });
-		for (FGodHandle G : Gods)
-		{
-			if (XWNetwork::Get(World, FNetNode::Of(G), TEXT("Desire"), FNetNode::OfInterest(Lust)) > 0.0f) { XWNetwork::Add(World, FNetNode::Of(G), TEXT("Gaze"), FNetNode::Of(H), Amount, TEXT("Fling")); }
-		}
-	}
-
-	/** 露水情缘：情欲清零、好感 +、计数；配偶同城就是丑闻（配偶发现）；色欲的神注视 */
+	/** 露水情缘：情欲清零、好感 +、计数；配偶同城就是丑闻（配偶发现）（原「色欲的神注视」L9c 删了：神所爱改成关系变化） */
 	void Fling(FXWWorld& World, FPersonHandle A, FPersonHandle B, FCityHandle City)
 	{
 		FRelationWriteOptions Options;
@@ -254,7 +240,6 @@ namespace
 			XWNetwork::SetValue(World, FNetNode::Of(Pair.Key), TEXT("Lust"), FNetNode::Of(Pair.Value), 0.0f, TEXT("Fling"));
 			XWNetwork::Add(World, FNetNode::Of(Pair.Key), TEXT("Affection"), FNetNode::Of(Pair.Value), RP().FlingAffection, Options);
 			XWNetwork::AddCount(World, FNetNode::Of(Pair.Key), FNetNode::Of(Pair.Value), TEXT("Fling"));
-			LustGaze(World, Pair.Key, RP().FlingGaze);
 		}
 		RomNote(World, EWorldEventKind::Fling, A, B, City);
 		for (const TPair<FPersonHandle, FPersonHandle>& Pair : { TPair<FPersonHandle, FPersonHandle>(A, B), TPair<FPersonHandle, FPersonHandle>(B, A) })

@@ -403,6 +403,7 @@ Rule.JobEnd.TriedFailed,一度挑んだ：越えられなかった
 Rule.JobEnd.TriedPassedStage,一度挑んだ：一関を越えた
 Rule.Why.AutoScout,自動探索
 Rule.Why.Serve,昇格に足りないのは奉仕だけ、聖地の専門家に就く
+Rule.Why.Cultivate,主教候補、修行して神性を凝らす
 Rule.Why.ScoutUnknown,自国にまだ探れる場所がない、未踏の地を見に行く
 Rule.Why.Oracle,神託を果たしに行く
 Rule.Why.ExploreSite,「{Site}」を探索しに行く：{Team} 人の隊、この章で手がかりを得る見込み {Chance}%、手がかり {Clues} 件
@@ -645,6 +646,9 @@ Command.OfferNotDowned,捧げられるのは倒れた他国の者か怪物だけ
 Command.OfferNotInCapital,捧げられるのは首都の蔵にある品だけ
 Command.OfferNotOfferable,捧げられるのは慰撫物か装備だけ
 Command.OfferNotThisOne,主人公や王自身は捧げられない
+Command.OfferNoOracle,捧げものを求める神託を受けていない：供犠は神託を果たすときだけ
+Command.OfferBadHost,供犠を執り行うのは自国でこの神を主に信じる司祭以上でなければならない
+Command.OfferNotCarried,神選は自分の持ち物しか捧げられない
 Command.OfferPlea,本人が拒み、嘆願の上奏を差し出した
 Command.OracleAlreadyDeceiving,この神託はすでに欺いている
 Command.OracleAlreadySent,すでに人を遣わしている

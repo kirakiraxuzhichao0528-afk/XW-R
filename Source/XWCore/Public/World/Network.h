@@ -367,6 +367,31 @@ struct FRelationWriteOptions
 	bool bQuiet = false;
 };
 
+/**
+ * 关系网络里写了一笔变化（L9c 神性与理性：神看「他在关系网络里造成的变化」）。低层只管通知（`C1-14`），
+ * 听的人（神注视）在自己的 cpp 里用 `FNetChangeListenerRegistrar` 登记。淡忘不通知；数值记夹过之后实际加上的
+ */
+struct FNetChange
+{
+	FNetNode Subject;
+	/** 关系种类；计数时是计数 Id（bCounter） */
+	FName Kind;
+	FNetNode Target;
+	/** 数值：实际加上的；身份：设上 +1、撤掉 -1；计数：加了多少 */
+	float Delta = 0.0f;
+	/** 谁造成的（写的人给了才有） */
+	FNetNode By;
+	FName Reason;
+	bool bLabel = false;
+	bool bCounter = false;
+};
+
+/** 在 .cpp 里用：`static FNetChangeListenerRegistrar GListen(&OnChange);` */
+struct XWCORE_API FNetChangeListenerRegistrar
+{
+	explicit FNetChangeListenerRegistrar(void (*Fn)(FXWWorld&, const FNetChange&));
+};
+
 namespace XWNetwork
 {
 	XWCORE_API const TArray<FRelationKindDef>& GetKinds();

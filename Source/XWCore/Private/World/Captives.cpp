@@ -15,7 +15,6 @@
 #include "World/Chronicle.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
-#include "World/Gaze.h"
 #include "World/Holdings.h"
 #include "World/Interests.h"
 #include "World/ImprovementTypes.h"
@@ -117,9 +116,10 @@ namespace
 		}
 	}
 
+	/** 这位神爱杀戮带来的亲友悲痛（L9c 起神所爱是关系变化；原来是爱杀戮、恐惧）：规则兜底的王更会屠城 */
 	bool LovesSlaughter(const FXWWorld& World, FGodHandle God)
 	{
-		for (const TCHAR* Desire : { TEXT("Desire.Slaughter"), TEXT("Desire.Dread") })
+		for (const TCHAR* Desire : { TEXT("Change.Grief"), TEXT("Change.GriefForeign") })
 		{
 			const int32 I = XWInterests::Find(Desire);
 			if (I != INDEX_NONE && XWNetwork::Get(World, FNetNode::Of(God), TEXT("Desire"), FNetNode::OfInterest(I)) > 0.0f) { return true; }
@@ -433,7 +433,7 @@ void Pillage(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 	{
 		const float Gold = XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold) * P.PillagePersonalShare;
 		if (Gold > 0.0f) { XWHoldings::Transfer(World, FHolder::OfPerson(H), FHolder::Treasury(Captor), EYieldType::Gold, Gold, TEXT("Pillage"), By); }
-		XWNetwork::Add(World, FNetNode::Of(H), TEXT("Anger"), FNetNode::MakeSelf(), P.PillageAnger, TEXT("Pillaged"));
+		XWNetwork::Add(World, FNetNode::Of(H), TEXT("Anger"), FNetNode::MakeSelf(), P.PillageAnger, TEXT("Pillaged"), FNetNode::Of(By));   // 谁造成的：进城的人（神注视读，L9c）
 	}
 	const TArray<int32> Tiles = City->OwnedTiles;
 	for (int32 T : Tiles)
@@ -490,7 +490,7 @@ void Massacre(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 	{
 		for (FPersonHandle H : City->Citizens)
 		{
-			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), P.MassacreTerror, TEXT("Massacre"));
+			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), P.MassacreTerror, TEXT("Massacre"), FNetNode::Of(By));   // 谁造成的：进城的人（神注视读，L9c）
 			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Identification"), FNetNode::Of(Captor), P.MassacreIdentity, TEXT("Massacre"));
 		}
 	}
@@ -501,14 +501,6 @@ void Massacre(FXWWorld& World, FCityHandle CityHandle, FPersonHandle By)
 	{
 		if (O == Captor || O == Victim || !XWNetwork::HasLabel(World, FNetNode::Of(O), TEXT("Met"), FNetNode::Of(Captor))) { continue; }
 		XWRelations::AddOpinion(World, O, Captor, EOpinionSource::Massacred, P.MassacreWitnessOpinion);
-	}
-	const FPersonHandle King = World.GetRulerOf(Captor);
-	if (King.IsSet())   // 爱杀戮、恐惧的神喜欢
-	{
-		World.GetGods().ForEachGod([&](FGodHandle G, const FGod& Gd)
-		{
-			if (Gd.IsAlive() && LovesSlaughter(World, G)) { XWGaze::AddFor(World, G, King, TEXT("Slaughter"), P.MassacreGaze); }
-		});
 	}
 	NoteCaptive(World, EWorldEventKind::CitySacked, By, FPersonHandle(), CityHandle, TEXT("Massacre"));
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s massacred: %d died"), *Name, Dead);

@@ -42,11 +42,12 @@ namespace
 		Out.Sort([](const TPair<FNetNode, float>& A, const TPair<FNetNode, float>& B) { return A.Key < B.Key; });
 	}
 
-	void SetFaith(FXWWorld& World, FNetNode Me, FNetNode God, float Value, FName Reason, int32 MergeTurns = -1)
+	void SetFaith(FXWWorld& World, FNetNode Me, FNetNode God, float Value, FName Reason, int32 MergeTurns = -1, FNetNode By = FNetNode())
 	{
 		FRelationWriteOptions Options;
 		Options.Reason = Reason;
 		Options.MergeTurns = MergeTurns;
+		Options.By = By;
 		XWNetwork::Add(World, Me, FaithKind, God, FMath::Clamp(Value, 0.0f, 100.0f) - XWNetwork::Get(World, Me, FaithKind, God), Options);
 	}
 
@@ -236,13 +237,13 @@ float GetIdentity(const FXWWorld& World, FPersonHandle Person, FCivilizationHand
 	return Civ.IsSet() ? XWNetwork::Get(World, FNetNode::Of(Person), IdentityKind, FNetNode::Of(Civ)) : 0.0f;
 }
 
-float AddFaith(FXWWorld& World, FPersonHandle Person, FGodHandle God, float Delta, FName Reason)
+float AddFaith(FXWWorld& World, FPersonHandle Person, FGodHandle God, float Delta, FName Reason, FPersonHandle By)
 {
 	const FPerson* P = StancePerson(World, Person);
 	if (!P || !God.IsSet()) { return 0.0f; }
 	const FNetNode Me = FNetNode::Of(Person), Target = FNetNode::Of(God);
 	const float Now = XWNetwork::Get(World, Me, FaithKind, Target);
-	if (Delta != 0.0f) { SetFaith(World, Me, Target, FMath::Min(StanceParams().FaithMax, Now + Delta), Reason, StanceMergeAlways); }
+	if (Delta != 0.0f) { SetFaith(World, Me, Target, FMath::Min(StanceParams().FaithMax, Now + Delta), Reason, StanceMergeAlways, FNetNode::Of(By)); }
 	const FGodHandle ByFaith = GetMainGodByFaith(World, Person);
 	if (ByFaith != P->MainGod) { SetBelief(World, Person, ByFaith, Reason); }   // 主信变了：仍由唯一入口改信
 	return XWNetwork::Get(World, Me, FaithKind, Target);
