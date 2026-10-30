@@ -1527,6 +1527,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	void RunSchemes(FXWWorld& World, FCourt& C)
 	{
 		if (!XWAging::IsNewYear(World)) { return; }
+		XW_DIAG_SCOPE("Court: Schemes");   // 性能取样（L9c 朝政节奏）
 		for (int32 Try = 0; Try < 4 && XWEdicts::CountActiveSchemes(World, C.Civ) < XWEdicts::GetSchemeLimit(World, C.Civ); ++Try)
 		{
 			FAIScored Picked;
@@ -1684,10 +1685,10 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 	XWAICourtImpl::BuildCourt(World, Civ, C);
 	if (!C.King.IsSet() || !C.Data) { return; }
 	XWAICourtImpl::Court() = &C;
-	XWAICourtImpl::UpdateApproaches(World, C);
-	XWAICourtImpl::RunRescripts(World, C);
+	XW_TICK(XWAICourtImpl::UpdateApproaches(World, C));   // 分段计时（L9c 朝政节奏：p300q 里 RunCourt 涨到 1.3 秒/回合）
+	XW_TICK(XWAICourtImpl::RunRescripts(World, C));
 	XWAICourtImpl::BuildCourt(World, Civ, C);
-	XWAICourtImpl::RunEdicts(World, C);
+	XW_TICK(XWAICourtImpl::RunEdicts(World, C));
 	XWAICourtImpl::RunSchemes(World, C);   // 谋划（L9c 朝政节奏）
 	XWAICourtImpl::Court() = nullptr;
 }
