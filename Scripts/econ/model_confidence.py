@@ -2,7 +2,7 @@
 """
 晋升信心的模型（L9c 交回安抚物「对自己晋升有信心就留着」，2026-10-30 用户定看关系网络；C0-20：先用模型算个差不多的数，再进长跑）。
 
-    py -3 Scripts/econ/model_confidence.py [--run b50d] [--turn 400] [--line 40] [--office 20] [--peer 15] [--rise 20] [--faith 10]
+    py -3 Scripts/econ/model_confidence.py [--run b50d] [--turn 400] [--line 40] [--office 20] [--peer 15] [--rise 20] [--faith 10] [--joy-boost 23.5]
 
 只有长跑的汇总（read_diag.py 读进 m_net：每种关系的条数、平均、≥ 40、≥ 60 的条数；身份的条数），没有逐人的数，
 所以按「各项彼此独立」抽样估：每人
@@ -52,6 +52,9 @@ def main():
 	run, turn = arg('--run', 'b50d'), int(arg('--turn', '400'))
 	line = float(arg('--line', '40'))
 	w = {k: float(arg('--' + k, d)) for k, d in [('office', '20'), ('peer', '15'), ('rise', '20'), ('faith', '10')]}
+	# 判信心的人不是普通市民（b50h 对模型时查出）：第一次判多在刚升上信徒后的第一个年头，升阶给喜悦 + 30（关系事件 PromotedJoy），喜悦每年回落 40%，
+	# 升阶落在一年里哪一回合都可能，到年头平均还剩 30 × ∫₀¹ 0.6^t dt ≈ 23.5；--joy-boost 0 = 按全体市民
+	boost = float(arg('--joy-boost', '0'))
 	con = sqlite3.connect(os.path.join(ROOT, 'Saved', 'econ', 'chains.db'))
 	val = {k: (n, a, o4, o6) for k, n, a, o4, o6 in con.execute("SELECT kind, n, avg, over40, over60 FROM m_net WHERE run = ? AND turn = ? AND type = 'value'", (run, turn))}
 	lab = {k: n for k, n in con.execute("SELECT kind, n FROM m_net WHERE run = ? AND turn = ? AND type = 'label'", (run, turn))}
@@ -73,7 +76,7 @@ def main():
 	cnt = {'a': 0, 'b': 0, 'c': 0}
 	dist = [0] * 6
 	for _ in range(N):
-		mood = joy(r) - max(despair(r), terror(r))
+		mood = min(100.0, joy(r) + boost) - max(despair(r), terror(r))
 		office = r.random() < office_share
 		peer = r.random() < peer_share
 		aim = r.random()
@@ -91,6 +94,10 @@ def main():
 	# 没信心的挂出去一次就没了。按人算的比例 p 换成按件年算：p·Y ÷ (p·Y + 1 − p)，Y = 有信心的人平均卡几年
 	pa = cnt['a'] / float(N)
 	print('as item-years (each confident holder counted once a year while stuck, unsure ones once): ' + ', '.join('stuck %d yr %.0f%%' % (y, 100.0 * pa * y / (pa * y + 1 - pa)) for y in [1, 3, 5, 7, 10]))
+	if 'm_confidence' in [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]:   # 按人的诊断（L9c 晋升信心，b50h 起）
+		pc = con.execute('SELECT confident, unsure, ended, ended_years, open, open_years FROM m_confidence WHERE run = ? AND turn = ?', (run, turn)).fetchone()
+		if pc and pc[0] + pc[1] > 0:
+			print('measured per person: confident %d / unsure %d = %.0f%% (model %.0f%%); ended %d, %.1f years each; still holding %d' % (pc[0], pc[1], 100.0 * pc[0] / (pc[0] + pc[1]), 100.0 * pa, pc[2], pc[3] / max(1, pc[2]), pc[4]))
 	row = con.execute('SELECT app_confident, app_unsure FROM m_trade WHERE run = ? AND turn = ?', (run, turn)).fetchone() if 'app_confident' in [r[1] for r in con.execute('PRAGMA table_info(m_trade)')] else None
 	if row and row[0] is not None and (row[0] + row[1]) > 0:
 		share = row[0] / float(row[0] + row[1])
