@@ -1,10 +1,10 @@
 // 「看这一格」小卡（第一版落地 L9a-14 补，用户定 1 甲）：地图右键菜单点「看这一格」，在菜单那里出一张小卡——
 // 地形、产出、资源、水、改良或工地、归属的城、站着谁、探索点；没探明的格只写「还没探明」。不挡地图别的操作，点 × 或 Esc 关。
 // 数据：本局话题 tile（XWWebTopicsTile.cpp，控制器记着看哪一格）；关 = action('tile.close')。
-import { t, needText, subscribe, action, ico, onOpen, reportRects, ready } from '../xw.mjs';
+import { t, needText, subscribe, action, command, ico, onOpen, reportRects, ready } from '../xw.mjs';
 
 const KEYS = ['Web.Memo.Close', 'Web.Tile.Unexplored', 'Web.Tile.Terrain', 'Web.Tile.Yields', 'Web.Tile.Resource', 'Web.Tile.Water', 'Web.Tile.Improvement',
-  'Web.Tile.Work', 'Web.Tile.Owner', 'Web.Tile.People', 'Web.Tile.Site', 'Web.Tile.Down', 'Web.Tile.None'];
+  'Web.Tile.Work', 'Web.Tile.Owner', 'Web.Tile.People', 'Web.Tile.Site', 'Web.Tile.Down', 'Web.Tile.None', 'Web.Tile.Post', 'Web.Tile.PostNow', 'Web.Tile.PostPick', 'Web.Tile.Unlock', 'Web.Tile.Lock', 'Web.Person.Locked'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 export function mountTile(root) {
@@ -18,7 +18,23 @@ export function mountTile(root) {
   style.textContent = CSS;
   document.head.appendChild(style);
 
-  let data = { valid: false }, open = false;
+  let data = { valid: false }, open = false, msg = '';
+
+  // 岗位（L9c 神授，用户定）：现在谁在这里干（锁没锁、能解锁）；城里能挑的人点一下就派过来并锁住
+  function postHtml(p) {
+    if (!p) return '';
+    const now = (p.now || []).map(x => `<span class="pp mine">${esc(x.name)}${x.locked ? ` <button class="mini" data-unlock="${x.h}">${esc(t('Web.Tile.Unlock'))}</button>` : ` <button class="mini" data-lock="${x.h}">${esc(t('Web.Tile.Lock'))}</button>`}</span>`).join('') || esc(t('Web.Tile.None'));
+    const pick = (p.people || []).map(x => `<button class="mini" data-put="${x.h}">${esc(x.name)}${x.locked ? ' · ' + esc(t('Web.Person.Locked')) : ''}</button>`).join('');
+    return `<div class="tr gold"><span>${esc(t('Web.Tile.Post'))}</span><b>${esc(t('Web.Tile.PostNow'))}</b></div><div class="pl">${now}</div>
+      <div class="tr"><span>${esc(t('Web.Tile.PostPick'))}</span></div><div class="pl">${pick}</div>`;
+  }
+
+  async function putHere(h) {   // 派过来（耕这块 / 当这里的专家），再锁岗
+    const p = data.post;
+    const r = await command({ Verb: 'IssueEdict', Id: p.kind === 'district' ? 'AssignSpecialist' : 'AssignTile', Actor: h, Tiles: [JSON.parse(p.at)], TargetCity: p.city });
+    if (r.ok) { const l = await command({ Verb: 'LockPost', Target: h, Flag: true }); msg = l.ok ? '' : (l.text || l.code || ''); } else msg = r.text || r.code || '';
+    render();
+  }
 
   function render() {
     const d = data;
@@ -30,13 +46,15 @@ export function mountTile(root) {
       ${row('Web.Tile.Terrain', d.terrain)}${row('Web.Tile.Yields', d.yields || t('Web.Tile.None'))}${row('Web.Tile.Resource', d.resource)}${row('Web.Tile.Water', d.water)}
       ${row('Web.Tile.Improvement', d.improvement)}${row('Web.Tile.Work', d.work, 'gold')}${row('Web.Tile.Owner', d.owner, d.mine ? 'gold' : '')}
       ${people ? `<div class="tr"><span>${esc(t('Web.Tile.People'))}</span><span class="pl">${people}</span></div>` : ''}
-      ${row('Web.Tile.Site', d.site, d.siteDone ? 'dim' : 'teal')}`}`;
+      ${row('Web.Tile.Site', d.site, d.siteDone ? 'dim' : 'teal')}${postHtml(d.post)}`}${msg ? `<p class="none">${esc(msg)}</p>` : ''}`;
     // 放在菜单那里，出屏就往回挪
     card.hidden = false;
     const w = card.offsetWidth, h = card.offsetHeight;
     card.style.left = Math.max(8, Math.min(innerWidth - w - 8, d.atX * innerWidth + 12)) + 'px';
     card.style.top = Math.max(8, Math.min(innerHeight - h - 8, d.atY * innerHeight + 12)) + 'px';
     card.querySelector('.x').onclick = () => show(false);
+    card.querySelectorAll('[data-put]').forEach(b => b.onclick = () => putHere(b.dataset.put));
+    card.querySelectorAll('[data-lock],[data-unlock]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'LockPost', Target: b.dataset.lock || b.dataset.unlock, Flag: !!b.dataset.lock }); msg = r.ok ? '' : (r.text || r.code || ''); render(); });
     reportRects();
   }
 
@@ -63,6 +81,8 @@ export function mountTile(root) {
 }
 
 const CSS = `
+.tile-card .mini { height: 22px; margin: 2px 4px 2px 0; padding: 0 8px; background: transparent; border: 1px solid rgba(239,228,204,.35); font-size: 11px; cursor: pointer; color: var(--bone); }
+.tile-card .mini:hover { border-color: var(--gold); color: var(--gold); }
 .tile-card { position: absolute; z-index: 9; width: 300px; padding: 10px 14px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 5px; font-size: 13px; animation: tcIn .18s ease; }
 @keyframes tcIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .tile-card header { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--bone-faint); }

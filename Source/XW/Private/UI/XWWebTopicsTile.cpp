@@ -3,6 +3,8 @@
 // 「看这一格」小卡的话题 `tile`（第一版落地 L9a-14 补），说明见头文件
 
 #include "UI/XWWebTopicsTile.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/LifeStage.h"
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
@@ -73,6 +75,37 @@ TSharedPtr<FJsonObject> XWWebTileTopic::Build(const FXWWorld& World, FCivilizati
 		const FCivilization* Owner = World.GetEntities().FindCivilization(City->Civilization);
 		O->SetStringField(TEXT("owner"), Owner ? City->Name + TEXT(" · ") + Owner->Name : City->Name);
 		O->SetBoolField(TEXT("mine"), City->Civilization == Civ);
+		// 岗位（L9c 神授）：本国城的地块 / 有专家岗的区域：现在谁在干、城里能挑的人；挑了就派过去并锁岗
+		const FCityHandle CityHandle = World.GetCities().GetTileOwner(Tile);
+		const FDistrictHandle DH = World.GetDistricts().GetDistrictAt(Tile);
+		const bool bDistrict = DH.IsSet() && World.GetDistricts().GetSpecialistSlots(DH) > 0;
+		if (City->Civilization == Civ && Tile != City->CenterTile && (bDistrict || !World.GetMap().GetTile(Tile).IsWater()))
+		{
+			const TSharedRef<FJsonObject> Post = MakeShared<FJsonObject>();
+			Post->SetStringField(TEXT("kind"), bDistrict ? TEXT("district") : TEXT("tile"));
+			Post->SetStringField(TEXT("city"), FString::Printf(TEXT("%d.%d"), CityHandle.Index, CityHandle.Generation));
+			Post->SetStringField(TEXT("at"), FString::Printf(TEXT("[%d,%d]"), Off.Col, Off.Row));
+			TArray<TSharedPtr<FJsonValue>> Now, People;
+			auto PersonJson = [&World](FPersonHandle H, const FPerson& P)
+			{
+				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+				E->SetStringField(TEXT("h"), FString::Printf(TEXT("%d.%d"), H.Index, H.Generation));
+				E->SetStringField(TEXT("name"), P.Name);
+				E->SetBoolField(TEXT("locked"), P.bPostLocked);
+				return MakeShared<FJsonValueObject>(E);
+			};
+			for (FPersonHandle H : City->Citizens)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || P->bProtagonist || !XWLifeStage::IsAdult(*P)) { continue; }
+				const int32* W = City->WorkAssignments.Find(H);
+				const bool bHere = bDistrict ? World.GetDistricts().GetSpecialistDistrict(H) == DH : (W && *W == Tile);
+				(bHere ? Now : People).Add(PersonJson(H, *P));
+			}
+			Post->SetArrayField(TEXT("now"), Now);
+			Post->SetArrayField(TEXT("people"), People);
+			O->SetObjectField(TEXT("post"), Post);
+		}
 	}
 
 	// 站着谁（看得见时）

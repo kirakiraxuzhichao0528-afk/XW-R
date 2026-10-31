@@ -187,6 +187,8 @@ Lens.MajorityFaith,主流信仰：{God}
 Lens.MurmurRing,{God}的呓语圈（半径 {Radius}）
 Lens.NoChange,产出不变
 Lens.NoMajority,没有主流
+Lens.PostLocked,{Name}（锁）
+Lens.PostSpecialists,专家 {Count}/{Slots}：{Names}
 Lens.NoMajorityFaith,没有主流信仰
 Lens.Pillaged,（已破坏，城市面板可排修复）
 Lens.Resource,资源：{Name}

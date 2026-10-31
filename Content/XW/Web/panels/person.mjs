@@ -8,7 +8,7 @@ import { t, needText, subscribe, command, action, ico, onOpen, reportRects } fro
 import { createHolo, rankLook } from '../holo.mjs';
 
 const TABS = [['over', 'idcard'], ['bond', 'chainheart'], ['inner', 'voice'], ['life', 'scroll'], ['kin', 'tree'], ['gear', 'swords']];
-const KEYS = ['Web.Memo.Close', 'Web.Person.Dispatch', 'Web.Person.DispatchEn', 'Web.Edict.Recall', 'CityPanel.Empty', 'Common.ListSep', ...['Love', 'Affection', 'Trust', 'Respect', 'Fear'].map(k => 'Web.Person.Legend.' + k),
+const KEYS = ['Web.Memo.Close', 'Web.Person.Dispatch', 'Web.Person.DispatchEn', 'Web.Edict.Recall', 'Web.Person.Grant', 'Web.Person.GrantEn', 'Web.Person.Revoke', 'Web.Person.GrantHint', 'Web.Person.Locked', 'CityPanel.Empty', 'Common.ListSep', ...['Love', 'Affection', 'Trust', 'Respect', 'Fear'].map(k => 'Web.Person.Legend.' + k),
   ...['Title', 'En', 'Open', 'Own', 'Foreign', 'OnMap', 'InCity', 'Busy', 'Sick', 'Protagonist', 'Divinity', 'Age', 'MainGod',
     ...TABS.flatMap(([k]) => ['Tab.' + k, 'Tab.' + k + 'En']),
     'Attrs', 'AttrsEn', 'Mbti', 'MbtiNone', 'Stack1', 'Stack2', 'Stack3', 'Stack4', 'Usual', 'Stress', 'Body', 'BodyEn', 'Wounded', 'Seq', 'Gaze', 'GazeLine', 'Gazed', 'Boon', 'BoonMark', 'NoGaze', 'Chosen', 'NotChosen',
@@ -89,7 +89,9 @@ export function mountPerson(root) {
     const PREF = ['Move', 'LeaveCity', 'Standby', 'Pass', 'Attack', 'EnterCity'];   // 卡上只放两个：先放能做的走、待命这类，再放别的能做的
     const rank = a => (a.ok ? 0 : 10) + (PREF.includes(a.kind) ? PREF.indexOf(a.kind) : 6);
     const acts = (data.actions || []).map((a, i) => ({ ...a, i })).sort((x, y) => rank(x) - rank(y)).slice(0, 2);
-    const btns = data.own ? acts.map(a => actBtn(a, 'btn')).join('') : data.panel ? revealBtn('btn') : '';
+    const ctrl = data.protagonist || data.granted;   // 神授（L9c）：直接操控的才给行动；本国没神授的给「神授」
+    const btns = !data.own ? (data.panel ? revealBtn('btn') : '') : ctrl ? acts.map(a => actBtn(a, 'btn')).join('')
+      : data.canGrant ? `<button class="btn" data-grant="1" title="${esc(t('Web.Person.GrantHint'))}">${ico('crystal')}<span>${esc(t('Web.Person.Grant'))}</span></button>` : '';
     card.innerHTML = `<button class="x" data-close aria-label="${esc(t('Web.Memo.Close'))}">×</button>
       <div class="who"><span class="dia" style="border-color:${R.line}"><b style="color:${R.line}">${esc(glyph(data.name))}</b></span>
         <span class="nm"><b>${esc(data.name)}</b><span class="en">${esc(R.rk)} · ${esc(data.civ)}</span><small>${esc(data.status || (data.inCity ? t('Web.Person.InCity') : t('Web.Person.OnMap')))}</small></span></div>
@@ -325,11 +327,12 @@ export function mountPerson(root) {
       return (data.panel ? revealBtn('act') : `<span class="act off"><span class="jd">${ico('eye')}</span><span class="t"><b>${esc(t('Web.Person.Revealed'))}</b></span></span>`) +
         (gift >= 0 ? `<button class="act" data-slot="1 ${gift}" data-giftjump><span class="jd">${ico('heart')}</span><span class="t"><b>${esc(t('Web.Person.Gift'))}</b><small>${esc(t('Web.Person.GiftEn'))}</small></span></button>` : '');
     }
-    if (!data.protagonist)   // 只控主角（L9c 派遣树）：本国别的人只能派遣、召回
-      return `<button class="act" data-dispatch><span class="jd">${ico('foot')}</span><span class="t"><b>${esc(t('Web.Person.Dispatch'))}</b><small>${esc(t('Web.Person.DispatchEn'))}</small></span></button>
-        <button class="act" data-recall><span class="jd">${ico('hand')}</span><span class="t"><b>${esc(t('Web.Edict.Recall'))}</b><small>RECALL</small></span></button>`;
+    // 神授（L9c，2026-11-01 用户定）：没神授的本国人只给「神授」（他照自己的 AI 做事）；神授了的照主角那样直接操控，多一个「撤回神授」
+    if (!data.protagonist && !data.granted)
+      return data.canGrant ? `<button class="act gold" data-grant="1" title="${esc(t('Web.Person.GrantHint'))}"><span class="jd">${ico('crystal')}</span><span class="t"><b>${esc(t('Web.Person.Grant'))}</b><small>${esc(t('Web.Person.GrantEn'))}</small></span></button>` : '';
     const all = (data.actions || []).map((a, i) => ({ ...a, i }));
-    return [...all.filter(a => a.ok), ...all.filter(a => !a.ok)].map(a => actBtn(a, 'act')).join('');   // 能做的在前
+    const revoke = data.granted ? `<button class="act" data-grant="0"><span class="jd">${ico('hand')}</span><span class="t"><b>${esc(t('Web.Person.Revoke'))}</b><small>${data.locked ? esc(t('Web.Person.Locked')) : 'REVOKE'}</small></span></button>` : '';
+    return revoke + [...all.filter(a => a.ok), ...all.filter(a => !a.ok)].map(a => actBtn(a, 'act')).join('');   // 能做的在前
   }
 
   /* ---------- 闪卡 ---------- */
@@ -355,8 +358,7 @@ export function mountPerson(root) {
     scope.querySelectorAll('[data-rel]').forEach(b => b.onclick = () => { const i = +b.dataset.rel; relSel = relSel === i ? -1 : i; render(); });
     scope.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => action('person.pick', b.dataset.pick));
     scope.querySelectorAll('[data-reveal]').forEach(b => b.onclick = () => reveal());
-    scope.querySelectorAll('[data-dispatch]').forEach(b => b.onclick = () => window.__xw.open('edicts', { leader: data.h }));   // 派遣他…（L9c 只控主角）
-    scope.querySelectorAll('[data-recall]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'IssueEdict', Id: 'Recall', Target: data.h }); result = r.text || r.code || ''; draw(); });
+    scope.querySelectorAll('[data-grant]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'Grant', Target: data.h, Flag: b.dataset.grant === '1' }); result = r.ok ? '' : (r.text || r.code || ''); draw(); });   // 神授 / 撤回（L9c）
     scope.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = (data.actions || [])[+b.dataset.act]; if (!a) return;
       if (!a.ok) { result = a.why; draw(); return; }
@@ -400,7 +402,7 @@ const num = v => Math.round((v || 0) * 10) / 10;
 const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v || 0));
 
 const CSS = `
-.pcard { position: absolute; left: 24px; bottom: 24px; width: 356px; padding: 16px 18px 14px; box-sizing: border-box; border-top: 2px solid var(--crimson); clip-path: polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%); overflow: hidden; }
+.pcard { position: absolute; left: 380px; bottom: 24px; width: 356px; padding: 16px 18px 14px; box-sizing: border-box; border-top: 2px solid var(--crimson); clip-path: polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%); overflow: hidden; }
 .pcard .x { position: absolute; right: 22px; top: 8px; width: 26px; height: 26px; background: transparent; border: 0; color: var(--bone-dim); font-size: 18px; cursor: pointer; }
 .pcard .who, .person-page .kinhead { display: flex; gap: 14px; align-items: center; }
 .pcard .nm { display: flex; flex-direction: column; min-width: 0; }

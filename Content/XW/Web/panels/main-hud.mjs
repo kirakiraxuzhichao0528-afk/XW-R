@@ -3,12 +3,15 @@
 // 敕令面板 L9a-4 才做：敕令格先提示。地图心声气泡在 Slate（跟着镜头每帧挪）。
 import { t, needText, subscribe, action, ico, reportRects } from '../xw.mjs';
 
+// 左下小地图与透镜（2026-11-01 用户提）：地形一格一点、本国疆域描金、视野框；透镜都收在小地图上面一排
+const LENSES = [['None', 'compass'], ['Yield', 'wheat'], ['Improve', 'hammer_drop'], ['Faith', 'sunpriest'], ['Posts', 'idcard']];   // 产出与资源是同一个开关（Y 键）；岗位透镜点格子挑人锁岗
 const KEYS = ['CourtNav.Memorials', 'CourtNav.MemorialsEn', 'CourtNav.Policy', 'CourtNav.PolicyEn', 'CourtNav.Oracle', 'CourtNav.OracleEn',
   'CourtNav.StarChart', 'CourtNav.StarChartEn', 'Web.Nav.Edicts', 'Web.Nav.EdictsEn', 'Web.Nav.Diplo', 'Web.Nav.DiploEn', 'Web.Nav.People', 'Web.Nav.PeopleEn',
   'Web.Feed.Title', 'Web.Feed.En', 'Web.Feed.Todo', 'Web.Feed.News', 'NotifyBar.Dismiss', 'NotifyBar.PutOff', 'NotifyBar.PutOffTip',
-  'Web.Turn.En', 'Web.Voice.Label', 'Web.Voice.Hint'];
+  'Web.Turn.En', 'Web.Voice.Label', 'Web.Voice.Hint', 'Web.Nav.Dispatch', 'Web.Nav.DispatchEn', 'Web.Nav.Log', 'Web.Nav.LogEn', 'Web.Mini.Title', ...LENSES.map(x => 'Web.Mini.Lens.' + x[0])];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const TAG = [['!', 'var(--crimson)'], ['·', 'var(--gold)'], ['', 'var(--bone)']];
+const TERRAIN = { w: '#16303d', s: '#20485a', g: '#4a5a33', p: '#6b6a3c', f: '#2f4a2c', h: '#6a5a45', m: '#8a8580', d: '#9c8456', t: '#7a8a86', u: '#0b0709' };
 
 export async function mountMainHud(root) {
   await needText(KEYS);
@@ -20,7 +23,8 @@ export async function mountMainHud(root) {
   const feed = el('section', 'hud-feed');
   const act = el('div', 'hud-act');
   const hint = el('div', 'hud-hint');
-  for (const e of [nav, feed, act, hint]) root.appendChild(e);
+  const mini = el('section', 'hud-mini glass cut-br');
+  for (const e of [nav, feed, act, hint, mini]) root.appendChild(e);
 
   function el(tag, cls) { const e = document.createElement(tag); e.className = cls; return e; }
 
@@ -40,11 +44,13 @@ export async function mountMainHud(root) {
     hint.hidden = hidden || !h.voice;
     nav.style.top = (h.leaderBar ? 150 : 84) + 'px';
 
+    // 大格：每回合要处理的（奏章、敕令、神谕；派遣合进敕令页）；小格：要用时才看的（星位图、体制、外交、人物、日志）（2026-11-01 用户定）
     nav.innerHTML = bigTile('memorials', 'scroll', 'CourtNav.Memorials', 'CourtNav.MemorialsEn', '', h.memoPending || 0, h.memoUrgent > 0)
       + bigTile('edicts', 'quill', 'Web.Nav.Edicts', 'Web.Nav.EdictsEn', '', 0, false)
       + bigTile('oracle', 'cards', 'CourtNav.Oracle', 'CourtNav.OracleEn', h.oracle, 0, /待|未|pending/i.test(h.oracle || ''))
       + `<div class="minor">${smallTile('stars', 'crystal', 'CourtNav.StarChart', 'CourtNav.StarChartEn')}${smallTile('regime', 'columns', 'CourtNav.Policy', 'CourtNav.PolicyEn')}`
-      + `${smallTile('diplo', 'hands', 'Web.Nav.Diplo', 'Web.Nav.DiploEn')}${smallTile('king', 'person', 'Web.Nav.People', 'Web.Nav.PeopleEn')}</div>`;
+      + `${smallTile('diplo', 'hands', 'Web.Nav.Diplo', 'Web.Nav.DiploEn')}${smallTile('king', 'person', 'Web.Nav.People', 'Web.Nav.PeopleEn')}${smallTile('log', 'book', 'Web.Nav.Log', 'Web.Nav.LogEn')}</div>`;
+    drawMini(h);
 
     const evs = h.events || [];
     const todo = evs.filter(e => e.kind < 2), news = evs.filter(e => e.kind === 2);
@@ -69,6 +75,28 @@ export async function mountMainHud(root) {
     reportRects();
   }
 
+  // 小地图：一格一个色块（地形 / 没探明），本国疆域描金，视野框白线；点一下镜头飞过去；人物卡开着时让出左下
+  function drawMini(h) {
+    const m = h.minimap;
+    mini.hidden = !!h.hidden || !m;   // 人物卡挨在小地图右边，不再让开
+    if (mini.hidden) return;
+    const lens = h.lens || 'None';
+    const on = id => id === 'Yield' ? !!h.yieldOn : lens === id;
+    mini.innerHTML = `<div class="lenses">${LENSES.map(([id, icon]) => `<button class="${on(id) ? 'on' : ''}" data-lens="${id}" title="${esc(t('Web.Mini.Lens.' + id))}" data-hit>${ico(icon)}<small>${esc(t('Web.Mini.Lens.' + id))}</small></button>`).join('')}</div>
+      <canvas width="${m.w * 4}" height="${m.h * 4}" data-hit></canvas>`;
+    const cv = mini.querySelector('canvas'), g = cv.getContext('2d');
+    for (let y = 0; y < m.h; ++y) for (let x = 0; x < m.w; ++x) {
+      const c = m.cells[y * m.w + x];
+      g.fillStyle = TERRAIN[c] || '#333';
+      g.fillRect(x * 4 + (y % 2) * 2, y * 4, 4, 4);   // 六角格错行
+      if ((m.own || '')[y * m.w + x] === '1') { g.fillStyle = 'rgba(233,185,73,.45)'; g.fillRect(x * 4 + (y % 2) * 2, y * 4, 4, 4); }
+    }
+    for (const c of m.cities || []) { g.fillStyle = c.own ? '#e9b949' : '#c0392b'; g.fillRect(c.x * 4 - 2, c.y * 4 - 2, 7, 7); }
+    if (m.view) { g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.5; g.strokeRect(m.view[0] * 4, m.view[1] * 4, m.view[2] * 4, m.view[3] * 4); }
+    cv.onclick = e => { const r = cv.getBoundingClientRect(); action('minimap', `${Math.floor((e.clientX - r.left) / r.width * m.w)} ${Math.floor((e.clientY - r.top) / r.height * m.h)}`); };
+    mini.querySelectorAll('[data-lens]').forEach(b => b.onclick = () => action('lens', b.dataset.lens));
+  }
+
   // 网页有键盘焦点时（点过网页上的东西）：V、Enter 照游戏的快捷键处理，并 preventDefault（不然会交回游戏再处理一次）
   addEventListener('keydown', e => {
     if (e.target.closest && e.target.closest('input,textarea')) return;
@@ -80,6 +108,12 @@ export async function mountMainHud(root) {
 }
 
 const CSS = `
+.hud-mini { position: absolute; left: 24px; bottom: 24px; width: 344px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; }
+.hud-mini .lenses { display: flex; gap: 4px; }
+.hud-mini .lenses button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 0; background: transparent; border: 1px solid var(--bone-faint); cursor: pointer; color: var(--bone-dim); }
+.hud-mini .lenses button .ico { font-size: 18px; } .hud-mini .lenses button small { font-size: 10px; }
+.hud-mini .lenses button.on, .hud-mini .lenses button:hover { border-color: var(--gold); color: var(--gold); background: rgba(233,185,73,.1); }
+.hud-mini canvas { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--bone-faint); cursor: crosshair; }
 .hud-nav { position: absolute; right: 24px; top: 84px; width: 300px; display: flex; flex-direction: column; gap: 8px; }
 .hud-nav .tile { position: relative; display: flex; align-items: center; gap: 16px; height: 86px; padding: 0 20px; border: 0; text-align: left; cursor: pointer; overflow: hidden; transition: transform .2s cubic-bezier(.2,.8,.2,1), background .2s; }
 .hud-nav .tile:hover { transform: translateX(-8px); background-color: rgba(48,34,40,.8); }

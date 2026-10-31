@@ -112,7 +112,8 @@
    "cost": 1,
    "desc": "让城里的人去耕一块地。",
    "group": "Post",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "AssignSpecialist",
@@ -132,7 +133,8 @@
    "cost": 1,
    "desc": "让城里的人去当专家。",
    "group": "Post",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "SendGarrison",
@@ -152,7 +154,8 @@
    "cost": 1,
    "desc": "派人去一座城驻守。",
    "group": "Post",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "SendImprove",
@@ -172,7 +175,8 @@
    "cost": 1,
    "desc": "派人去一块地上建改良、砍伐或清沼泽。",
    "group": "Build",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "SendFoundCity",
@@ -192,7 +196,8 @@
    "cost": 1,
    "desc": "派一队人去建新城。",
    "group": "Build",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "Explore",
@@ -212,7 +217,13 @@
    "cost": 1,
    "desc": "派一队人去探索。",
    "group": "Explore",
-   "secret": false
+   "secret": false,
+   "solo": false,
+   "suggest": {
+    "h": "4.0",
+    "name": "芦",
+    "why": "推荐他：这类事看的四维 58 · 对王的恩 70"
+   }
   },
   {
    "id": "SendExplore",
@@ -232,7 +243,8 @@
    "cost": 1,
    "desc": "派一队人去探宝。",
    "group": "Explore",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "SendScout",
@@ -252,7 +264,8 @@
    "cost": 1,
    "desc": "派人往没探过的地方一直走，没地方可探就回来。",
    "group": "Explore",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "SendTrial",
@@ -272,7 +285,13 @@
    "cost": 1,
    "desc": "派一队人去闯神迹。",
    "group": "Explore",
-   "secret": false
+   "secret": false,
+   "solo": false,
+   "suggest": {
+    "h": "4.0",
+    "name": "芦",
+    "why": "推荐他：这类事看的四维 58 · 对王的恩 70"
+   }
   },
   {
    "id": "SendRescue",
@@ -292,7 +311,8 @@
    "cost": 1,
    "desc": "派一队人去救人。",
    "group": "People",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "Training",
@@ -312,7 +332,8 @@
    "cost": 1,
    "desc": "派人出去历练，长本事。",
    "group": "People",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "Inspect",
@@ -332,7 +353,13 @@
    "cost": 1,
    "desc": "派人去一座城巡查，查账查人。",
    "group": "People",
-   "secret": false
+   "secret": false,
+   "solo": false,
+   "suggest": {
+    "h": "6.0",
+    "name": "白鸦",
+    "why": "推荐他：这类事看的四维 55 · 对王的恩 33"
+   }
   },
   {
    "id": "Recall",
@@ -351,7 +378,8 @@
    "cost": 1,
    "desc": "让他放下手上的事回城：差事作罢；路上和交战里都不打，先撤",
    "group": "People",
-   "secret": false
+   "secret": false,
+   "solo": true
   },
   {
    "id": "Preach",
@@ -388,7 +416,8 @@
      "name": "施舍",
      "gold": 30
     }
-   ]
+   ],
+   "solo": true
   },
   {
    "id": "PursueOracle",
@@ -408,7 +437,13 @@
    "cost": 1,
    "desc": "派一队人去办手上的主线神谕。",
    "group": "Faith",
-   "secret": false
+   "secret": false,
+   "solo": false,
+   "suggest": {
+    "h": "6.0",
+    "name": "白鸦",
+    "why": "推荐他：这类事看的四维 55 · 对王的恩 33"
+   }
   },
   {
    "id": "SendExpedition",
@@ -440,7 +475,13 @@
      "name": "稳进",
      "gold": 0
     }
-   ]
+   ],
+   "solo": false,
+   "suggest": {
+    "h": "8.0",
+    "name": "赤牙",
+    "why": "推荐他：这类事看的四维 61 · 对王的恩 52"
+   }
   },
   {
    "id": "Watch",
@@ -460,7 +501,13 @@
    "cost": 1,
    "desc": "派人盯住一位大臣。",
    "group": "Plot",
-   "secret": true
+   "secret": true,
+   "solo": false,
+   "suggest": {
+    "h": "6.0",
+    "name": "白鸦",
+    "why": "推荐他：这类事看的四维 55 · 对王的恩 33"
+   }
   },
   {
    "id": "Bribe",
@@ -492,7 +539,13 @@
      "name": "许诺",
      "gold": 0
     }
-   ]
+   ],
+   "solo": false,
+   "suggest": {
+    "h": "6.0",
+    "name": "白鸦",
+    "why": "推荐他：这类事看的四维 55 · 对王的恩 33"
+   }
   },
   {
    "id": "Rumor",
@@ -512,7 +565,13 @@
    "cost": 1,
    "desc": "派人散布对他或对一国不利的谣言。",
    "group": "Plot",
-   "secret": true
+   "secret": true,
+   "solo": false,
+   "suggest": {
+    "h": "6.0",
+    "name": "白鸦",
+    "why": "推荐他：这类事看的四维 55 · 对王的恩 33"
+   }
   },
   {
    "id": "Assassinate",
@@ -532,17 +591,447 @@
    "cost": 1,
    "desc": "派人暗中刺杀他。",
    "group": "Plot",
-   "secret": true
+   "secret": true,
+   "solo": false,
+   "suggest": {
+    "h": "6.0",
+    "name": "白鸦",
+    "why": "推荐他：这类事看的四维 55 · 对王的恩 33"
+   }
+  },
+  {
+   "id": "Reward",
+   "name": "赏赐",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Three",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "从国库拿金币赏给一个人，他会更感激王。"
+  },
+  {
+   "id": "GiftLuxury",
+   "name": "赐奇珍",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "Gift",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Three",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "把首都库里的奇珍赐给他，投其所好。"
+  },
+  {
+   "id": "GrantAppeasement",
+   "name": "赐物",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Four",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "把首都库里的安抚物或装备赐给他。"
+  },
+  {
+   "id": "Favor",
+   "name": "恩宠",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Queen",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 2,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "当众给他恩宠，他得势，旁人眼红。"
+  },
+  {
+   "id": "Summon",
+   "name": "召见",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Ace",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "把他召来当面谈，几句话能改他对王的看法。"
+  },
+  {
+   "id": "PermitMarriage",
+   "name": "准婚",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Four",
+   "pips": 9,
+   "unlocked": false,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "准许一对人成婚。"
+  },
+  {
+   "id": "ForbidMarriage",
+   "name": "禁婚",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Five",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "不准这门婚事。"
+  },
+  {
+   "id": "Separate",
+   "name": "拆散",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Seven",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "硬把一对拆开，两边都会记恨。"
+  },
+  {
+   "id": "Mediate",
+   "name": "调解",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Four",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "出面调解两人之间的仇怨。"
+  },
+  {
+   "id": "Unfavor",
+   "name": "撤恩宠",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Queen",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "收回给他的恩宠。"
+  },
+  {
+   "id": "Demote",
+   "name": "贬斥",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Six",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 2,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "贬斥他，降职并当众失势。"
+  },
+  {
+   "id": "Execute",
+   "name": "处死",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": true,
+   "suit": "Pentacles",
+   "rank": "King",
+   "pips": 9,
+   "unlocked": false,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "下令处死他。同僚会怕，在乎他的人会恨。"
+  },
+  {
+   "id": "ArrangeMarriage",
+   "name": "赐婚",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "ArrangeMarriage",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Five",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "指一门婚事给他。"
+  },
+  {
+   "id": "ChangeEra",
+   "name": "改元",
+   "cls": "Rite",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "None",
+   "review": true,
+   "suit": "Pentacles",
+   "rank": "King",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "改换年号，开一个新的纪元。"
+  },
+  {
+   "id": "GrantSecretMemorial",
+   "name": "特许密折",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Queen",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "准他直接给王递密折。"
+  },
+  {
+   "id": "Enfeoff",
+   "name": "推恩分封",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": true,
+   "suit": "Pentacles",
+   "rank": "Queen",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "把封地分给他的子孙，削弱大诸侯。"
+  },
+  {
+   "id": "DockPay",
+   "name": "罚俸",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Four",
+   "pips": 9,
+   "unlocked": false,
+   "cooldown": 2,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "罚他的俸禄。"
+  },
+  {
+   "id": "Recover",
+   "name": "追缴",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Five",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "追回他贪掉的钱。"
+  },
+  {
+   "id": "PrivyGrant",
+   "name": "拨内帑",
+   "cls": "Policy",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "None",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Two",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "从国库拨钱进王的内帑。"
+  },
+  {
+   "id": "Remission",
+   "name": "减免上交",
+   "cls": "Policy",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "City",
+   "review": false,
+   "suit": "Pentacles",
+   "rank": "Three",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "减免一座城今年要上交的。"
+  },
+  {
+   "id": "Imprison",
+   "name": "下狱",
+   "cls": "Reward",
+   "settle": "Instant",
+   "verb": "IssueEdict",
+   "target": "Person",
+   "review": true,
+   "suit": "Pentacles",
+   "rank": "Six",
+   "pips": 9,
+   "unlocked": true,
+   "cooldown": 0,
+   "gold": 0,
+   "energy": "内政",
+   "cost": 1,
+   "desc": "把他下狱。"
   }
  ],
  "people": [
   {
    "h": "3.0",
-   "name": "斯诺里"
+   "name": "斯诺里",
+   "office": "首辅",
+   "rank": "信徒",
+   "fond": 62,
+   "grace": 48,
+   "busy": false
   },
   {
    "h": "4.0",
-   "name": "芦"
+   "name": "芦",
+   "office": "",
+   "rank": "凡人",
+   "fond": 81,
+   "grace": 70,
+   "busy": false
+  },
+  {
+   "h": "5.0",
+   "name": "铁颚",
+   "office": "城主·石门",
+   "rank": "司祭",
+   "fond": 20,
+   "grace": 15,
+   "busy": true
+  },
+  {
+   "h": "6.0",
+   "name": "白鸦",
+   "office": "近臣",
+   "rank": "信徒",
+   "fond": 55,
+   "grace": 33,
+   "busy": false
+  },
+  {
+   "h": "7.0",
+   "name": "灰手",
+   "office": "",
+   "rank": "凡人",
+   "fond": 5,
+   "grace": -12,
+   "busy": false
+  },
+  {
+   "h": "8.0",
+   "name": "赤牙",
+   "office": "将军",
+   "rank": "信徒",
+   "fond": 40,
+   "grace": 52,
+   "busy": true
   }
  ],
  "cities": [
@@ -558,7 +1047,7 @@
   }
  ],
  "schemes": {
-  "active": 1,
+  "active": 2,
   "limit": 2,
   "list": [
    {
@@ -566,7 +1055,16 @@
     "goal": "拉拢",
     "target": "阿卡德",
     "deadline": 20,
-    "edicts": 2
+    "edicts": 2,
+    "years": 3
+   },
+   {
+    "id": 2,
+    "goal": "栽培",
+    "target": "芦",
+    "deadline": 28,
+    "edicts": 1,
+    "years": 5
    }
   ],
   "goals": [

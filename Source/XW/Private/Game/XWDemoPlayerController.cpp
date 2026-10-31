@@ -1197,6 +1197,15 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		{
 			MapHighlights->Selected = MapHighlights->Hover;
 			if (MapHighlights->Hover != INDEX_NONE) { OnTileClicked.Broadcast(MapHighlights->Hover); }
+			if (Lens == EXWLens::Posts && MapHighlights->Hover != INDEX_NONE)   // 岗位透镜：点一格开小卡，挑人、锁岗（L9c 神授）
+			{
+				float MX = 0.0f, MY = 0.0f;
+				GetMousePosition(MX, MY);
+				int32 VX = 0, VY = 0;
+				GetViewportSize(VX, VY);
+				const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(FMath::Max(1, VX), FMath::Max(1, VY))));
+				PickMapMenuItem(TEXT("Look"), MapHighlights->Hover, FVector2f(MX / Dpi, MY / Dpi));
+			}
 		}
 	}
 	if (bLogHoverTile && MapHighlights->Hover != Before)
@@ -2327,7 +2336,7 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	const FCity* InCity = P && !P->IsOnMap() ? World->GetCities().Find(World->GetCities().GetCityOf(SelectedPerson)) : nullptr;
-	if ((InCity && InCity->Civilization == XWYogStart::FindYogCivilization(*World)) || (P && !P->bProtagonist && P->IsOnMap()))   // 本国城里的人（E-6a）、主角以外的人（L9c 只控主角：只看、能派遣）：保持选中，地图上的范围、路线都收掉
+	if ((InCity && InCity->Civilization == XWYogStart::FindYogCivilization(*World)) || (P && !P->bProtagonist && !XWCommand::IsGranted(*World, SelectedPerson) && P->IsOnMap()))   // 本国城里的人（E-6a）、主角以外的人（L9c 只控主角：只看、能派遣）：保持选中，地图上的范围、路线都收掉
 	{
 		MapHighlights->Selected = INDEX_NONE;
 		MapHighlights->ClearRange(MoveRangeId);
@@ -2436,7 +2445,7 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	if (!P) { Result.Text = XWText::Str(TEXT("Demo.NoSelection")); return Result; }
-	if (!P->bProtagonist)   // 只控主角（L9c 派遣树，用户定）：别人要下派遣，右键不给走路、攻击
+	if (!P->bProtagonist && !XWCommand::IsGranted(*World, SelectedPerson))   // 只控主角与神授的人（L9c 神授）：别人右键不给走路、攻击
 	{
 		Result.Code = TEXT("UseDispatch");
 		Result.Text = XWText::Str(TEXT("Command.UseDispatch"));
@@ -5381,6 +5390,70 @@ TSharedPtr<FJsonObject> AXWDemoPlayerController::BuildWebHud() const
 		Events.Add(MakeShared<FJsonValueObject>(V));
 	}
 	O->SetArrayField(TEXT("events"), Events);
+	// 透镜与左下小地图（L9c，2026-11-01 用户提）：开着的透镜；地形一格一个字母，本国疆域、城、镜头看着的那一块
+	O->SetStringField(TEXT("lens"), GetLensId(Lens));
+	O->SetBoolField(TEXT("yieldOn"), YieldLayer.IsValid() && YieldLayer->IsShowing());
+	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
+	const FCivilizationKnowledge* Known = World && Civ.IsSet() ? World->GetKnowledge(Civ) : nullptr;
+	if (World && Known)
+	{
+		const FHexGrid& Grid = World->GetGrid();
+		const int32 W = Grid.GetWidth(), H = Grid.GetHeight();
+		FString Cells, Own;
+		Cells.Reserve(W * H);
+		Own.Reserve(W * H);
+		for (int32 Row = 0; Row < H; ++Row)
+		{
+			for (int32 Col = 0; Col < W; ++Col)
+			{
+				const int32 T = Grid.ToIndex(FHexOffset{ Col, Row });
+				TCHAR Ch = TEXT('u');
+				if (Known->IsExplored(T))
+				{
+					const FTile& Tile = World->GetMap().GetTile(T);
+					Ch = Tile.Terrain == ETerrainType::Ocean ? TEXT('w') : Tile.IsWater() ? TEXT('s')
+						: Tile.Elevation == EElevationType::Mountains ? TEXT('m') : Tile.Elevation == EElevationType::Hills ? TEXT('h')
+						: Tile.Feature == EFeatureType::Forest || Tile.Feature == EFeatureType::Rainforest ? TEXT('f')
+						: Tile.Terrain == ETerrainType::Desert ? TEXT('d') : Tile.Terrain == ETerrainType::Tundra || Tile.Terrain == ETerrainType::Snow ? TEXT('t')
+						: Tile.Terrain == ETerrainType::Plains ? TEXT('p') : TEXT('g');
+				}
+				Cells.AppendChar(Ch);
+				const FCity* City = World->GetCities().Find(World->GetCities().GetTileOwner(T));
+				Own.AppendChar(City && City->Civilization == Civ ? TEXT('1') : TEXT('0'));
+			}
+		}
+		const TSharedRef<FJsonObject> Mini = MakeShared<FJsonObject>();
+		Mini->SetNumberField(TEXT("w"), W);
+		Mini->SetNumberField(TEXT("h"), H);
+		Mini->SetStringField(TEXT("cells"), Cells);
+		Mini->SetStringField(TEXT("own"), Own);
+		TArray<TSharedPtr<FJsonValue>> Cities;
+		TArray<FCityHandle> All;
+		World->GetCities().GetAllCities(All);
+		for (FCityHandle CH : All)
+		{
+			const FCity* City = World->GetCities().Find(CH);
+			if (!City || !Known->IsExplored(City->CenterTile)) { continue; }
+			const FHexOffset Off = Grid.ToOffset(City->CenterTile);
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetNumberField(TEXT("x"), Off.Col);
+			E->SetNumberField(TEXT("y"), Off.Row);
+			E->SetBoolField(TEXT("own"), City->Civilization == Civ);
+			Cities.Add(MakeShared<FJsonValueObject>(E));
+		}
+		Mini->SetArrayField(TEXT("cities"), Cities);
+		int32 SizeX = 0, SizeY = 0;
+		GetViewportSize(SizeX, SizeY);
+		const int32 Center = SizeX > 0 ? PickTileAtScreen(FVector2D(SizeX * 0.5f, SizeY * 0.5f)) : INDEX_NONE;
+		if (Center != INDEX_NONE)   // 镜头看着的那一块：按屏幕中心那一格框一块（宽 22、高 14 格，近似）
+		{
+			const FHexOffset C0 = Grid.ToOffset(Center);
+			TArray<TSharedPtr<FJsonValue>> View;
+			for (const int32 V : { C0.Col - 11, C0.Row - 7, 22, 14 }) { View.Add(MakeShared<FJsonValueNumber>(V)); }
+			Mini->SetArrayField(TEXT("view"), View);
+		}
+		O->SetObjectField(TEXT("minimap"), Mini);
+	}
 	return O;
 }
 
@@ -5404,6 +5477,22 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		if (World && World->GetProtagonist().IsSet()) { SelectPerson(World->GetProtagonist()); }
 	}
 	else if (Name == TEXT("edicts")) { if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"edicts\"")); } }   // 敕令全屏页（网页，L9a-4）
+	// 左下小地图的透镜（L9c）：地图 / 改良 / 信仰 / 岗位换透镜；产出、资源两层开关
+	else if (Name == TEXT("lens"))
+	{
+		if (Arg == TEXT("Yield") || Arg == TEXT("Resource")) { if (YieldLayer.IsValid()) { YieldLayer->ToggleShowing(); } if (ResourceLayer.IsValid()) { ResourceLayer->ToggleShowing(); } }
+		else { SetLens(Arg == TEXT("Improve") ? EXWLens::Improve : Arg == TEXT("Faith") ? EXWLens::Faith : Arg == TEXT("Posts") ? EXWLens::Posts : EXWLens::None); }
+		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
+	}
+	else if (Name == TEXT("minimap"))   // 点小地图：镜头飞过去（参数「列 行」）
+	{
+		FString A, B;
+		if (World && Arg.Split(TEXT(" "), &A, &B))
+		{
+			const int32 T = World->GetGrid().ToIndex(FHexOffset{ FCString::Atoi(*A), FCString::Atoi(*B) });
+			if (World->GetGrid().IsValidIndex(T)) { FocusCameraOnTile(T); }
+		}
+	}
 	else if (Name == TEXT("endturn")) { PressTurnButton(); }
 	else if (Name == TEXT("page")) { WebPage = Arg; }   // 网页的整页面板开了 / 关了（L9a-3）：开着时挡快捷键、主界面收起
 	// 人物卡与人物页（L9a-6）：按钮、槽照 Slate 人物面板的序号走同一条路（选目标、弹窗、确认卡都在那里）

@@ -12,7 +12,7 @@ const TABS = [
   { id: 'morale', page: 6, icon: 'chainheart', en: 'MORALE' }, { id: 'defense', page: 3, icon: 'tower', en: 'DEFENSE' },
   { id: 'disaster', page: -1, icon: 'plague_doctor_profile', en: 'DISASTER' }];
 const YIELD_ICON = { Food: 'wheat', Production: 'hammer_drop', Gold: 'gold', Science: 'scroll_unfurled', Culture: 'laurels', Faith: 'faith', Divinity: 'div' };
-const KEYS = ['Web.Memo.Close', ...TABS.map(x => 'Web.City.Tab.' + x.id), ...['En', 'Capital', 'Pop', 'Current', 'NoEntries', 'Morale', 'Disaster', 'Captives', 'Defense', 'NoCaptive',
+const KEYS = ['Web.Memo.Close', 'Web.City.Edicts', ...TABS.map(x => 'Web.City.Tab.' + x.id), ...['En', 'Capital', 'Pop', 'Current', 'NoEntries', 'Morale', 'Disaster', 'Captives', 'Defense', 'NoCaptive',
   'NoDisaster', 'Plague', 'Drought', 'Immune', 'Fertile', 'Quarantined', 'PlanHead', 'NoPlan', 'Proposed', 'Adopt', 'PlanNote', 'Market', 'NoMarket', 'Ledger', 'ThisYear', 'LastYear',
   'Due', 'Paid', 'Withheld', 'Graft', 'Available', 'Release', 'Ransom', 'Recruit', 'Execute', 'Done', 'Gold'].map(k => 'Web.City.' + k)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -106,7 +106,8 @@ export function mountCity(root) {
       <header class="phead glass"><button class="back" aria-label="${esc(t('Web.Memo.Close'))}">${ico('hand')}</button>
         <span class="hico">${ico('castle')}</span><span><h1>${esc(data.name)}</h1><span class="en">${esc(t('Web.City.En'))}${data.capital ? ' · ' + esc(t('Web.City.Capital')) : ''}</span></span>
         <span class="ghost">CITADEL</span><span class="grow"></span>
-        <span class="chip">${ico('people')}${esc(t('Web.City.Pop', { Pop: data.pop }))}</span>${data.treasury ? `<span class="chip">${ico('gold')}${esc(data.treasury)}</span>` : ''}</header>
+        <span class="chip">${ico('people')}${esc(t('Web.City.Pop', { Pop: data.pop }))}</span>${data.treasury ? `<span class="chip">${ico('gold')}${esc(data.treasury)}</span>` : ''}
+        ${data.own !== false ? `<button class="chip edc" data-edicts>${ico('quill')}${esc(t('Web.City.Edicts'))}</button>` : ''}</header>
       <nav class="crail glass cut-br">${TABS.map(x => `<button class="${x.id === tab ? 'cur' : ''}" data-tab="${x.id}">${ico(x.icon)}<span><b>${esc(t('Web.City.Tab.' + x.id))}</b><small>${x.en}</small></span></button>`).join('')}</nav>
       <div class="cmain glass cut-br">${mainHtml()}${(data.notes || []).length && tab === 'yield' ? `<div class="notes">${data.notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>` : ''}<small class="res">${esc(result)}</small></div>
       <aside class="cside">
@@ -121,6 +122,7 @@ export function mountCity(root) {
 
   function wire() {
     page.querySelector('.back').onclick = () => show(false);
+    const ed = page.querySelector('[data-edicts]'); if (ed) ed.onclick = () => window.__xw.open('edicts', { tab: 'City', h: data.h, name: data.name });   // 对这座城下令…（闭城、开城、收留、营建、拨款、采纳规划、减免）
     page.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; result = ''; render(); });
     page.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
       const e = (data.entries || []).find(x => x.i === +b.dataset.e);

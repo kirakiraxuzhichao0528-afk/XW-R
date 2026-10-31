@@ -9,6 +9,7 @@
 #include "UI/XWWebTopicsPerson.h"
 
 #include "UI/SXWPersonPanel.h"
+#include "Entity/LifeStage.h"
 #include "Core/XWText.h"
 #include "Entity/AttributeTypes.h"
 #include "Entity/CityRegistry.h"
@@ -252,6 +253,9 @@ namespace XWWebPersonTopic
 		O->SetBoolField(TEXT("own"), bOwn);
 		O->SetBoolField(TEXT("see"), bSee);
 		O->SetBoolField(TEXT("protagonist"), P->bProtagonist);
+		O->SetBoolField(TEXT("granted"), P->bGranted);   // 神授（L9c）：玩家直接操控
+		O->SetBoolField(TEXT("locked"), P->bPostLocked);
+		O->SetBoolField(TEXT("canGrant"), bOwn && !P->bProtagonist && XWLifeStage::IsAdult(*P) && !P->IsMonster());
 		O->SetBoolField(TEXT("monster"), P->IsMonster());
 		O->SetStringField(TEXT("sex"), GetGenderName(P->Gender));
 		O->SetNumberField(TEXT("age"), P->Age);

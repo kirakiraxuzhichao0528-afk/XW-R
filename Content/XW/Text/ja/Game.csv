@@ -206,6 +206,8 @@ Lens.MajorityFaith,多数派の信仰：{God}
 Lens.MurmurRing,{God}の譫言の輪（半径 {Radius}）
 Lens.NoChange,産出は変わらない
 Lens.NoMajority,多数派なし
+Lens.PostLocked,{Name}（固定）
+Lens.PostSpecialists,専門職 {Count}/{Slots}：{Names}
 Lens.NoMajorityFaith,多数派の信仰なし
 Lens.Pillaged,（破壊済み。都市パネルで修復を予約できる）
 Lens.Resource,資源：{Name}

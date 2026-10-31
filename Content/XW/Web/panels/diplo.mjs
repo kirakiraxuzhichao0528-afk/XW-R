@@ -3,7 +3,7 @@
 // 数据：本局话题 diplo（XWWebTopicsDiplo.cpp）。按钮照 Slate 外交面板的序号走：action('diplo.act', 序号)；点左列换国 action('diplo.pick', 文明句柄)。
 import { t, needText, subscribe, action, ico, onOpen, reportRects } from '../xw.mjs';
 
-const KEYS = ['Web.Memo.Close', ...['Title', 'En', 'Known', 'Theirs', 'Ours', 'Sources', 'Info', 'Recent', 'Actions', 'Peace', 'Deal', 'NoCiv', 'DealNote'].map(k => 'Web.Diplo.' + k)];
+const KEYS = ['Web.Memo.Close', 'Web.Diplo.Edicts', ...['Title', 'En', 'Known', 'Theirs', 'Ours', 'Sources', 'Info', 'Recent', 'Actions', 'Peace', 'Deal', 'NoCiv', 'DealNote'].map(k => 'Web.Diplo.' + k)];
 const VERB_ICON = { Guard: 'castle', LiftGuard: 'dove', SendDelegation: 'envelope', ProposeDeal: 'trade', FormalWar: 'crossed_swords', SurpriseWar: 'dagger', HolyWar: 'sunpriest',
   ProposePeace: 'dove', AcceptPeace: 'shaking_hands', RejectPeace: 'hand', OpenTradeRoute: 'trade' };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -42,7 +42,7 @@ export function mountDiplo(root) {
           <span class="opbig"><span class="num ${th.total >= 0 ? 'p' : 'n'}">${sgn(th.total || 0)}</span><small>${esc(t('Web.Diplo.Theirs'))} · ${esc(th.level)}</small><small>${esc(t('Web.Diplo.Ours'))} ${sgn(ou.total || 0)} · ${esc(ou.level)}</small></span></div>
         ${data.leaderLine ? `<p class="line">「${esc(data.leaderLine)}」</p>` : ''}
         <div class="glass cut-br panel">${sec('chainheart', t('Web.Diplo.Sources'), 'OPINION')}${sourcesHtml(th)}</div>
-        <div class="glass cut-br panel">${sec('edict', t('Web.Diplo.Actions'), 'ACTIONS')}<div class="acts">${(data.actions || []).map(actBtn).join('')}</div><p class="note">${esc(t('Web.Diplo.DealNote'))}</p>
+        <div class="glass cut-br panel">${sec('edict', t('Web.Diplo.Actions'), 'ACTIONS')}<div class="acts">${(data.actions || []).map(actBtn).join('')}<button class="act" data-edicts>${ico('quill')}<span>${esc(t('Web.Diplo.Edicts'))}</span></button></div><p class="note">${esc(t('Web.Diplo.DealNote'))}</p>
           ${(data.peace || []).length ? `${sec('dove', t('Web.Diplo.Peace'), 'PEACE')}<div class="acts">${data.peace.map(actBtn).join('')}</div>` : ''}
           ${(data.dealLines || []).length ? `${sec('trade', t('Web.Diplo.Deal'), 'DEAL')}${data.dealLines.map(l => `<p class="ln">${esc(l)}</p>`).join('')}<div class="acts">${(data.dealAnswers || []).map(actBtn).join('')}</div>` : ''}</div>`;
     }
@@ -55,6 +55,7 @@ export function mountDiplo(root) {
       <div class="dmid">${mid}</div>
       <aside class="dright">${right}</aside>`;
     page.querySelector('.back').onclick = () => show(false);
+    const ed = page.querySelector('[data-edicts]'); if (ed) ed.onclick = () => window.__xw.open('edicts', { tab: 'Foreign', h: data.h, name: data.title });   // 对这一国下令…（结盟、禁运、借贷、联姻……在敕令页拟）
     page.querySelectorAll('[data-civ]').forEach(b => b.onclick = () => action('diplo.pick', b.dataset.civ));
     page.querySelectorAll('[data-i]').forEach(b => b.onclick = () => action('diplo.act', b.dataset.i));
     reportRects();

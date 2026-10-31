@@ -9,7 +9,7 @@
 class FXWWorld;
 
 /** 透镜（玩家介入 E-1）：同一时间只开一种 */
-enum class EXWLens : uint8 { None = 0, Improve, Faith, Num };
+enum class EXWLens : uint8 { None = 0, Improve, Faith, Posts, Num };   // Posts：岗位透镜（L9c 神授，谁在耕哪块、谁当专家、锁没锁）
 
 /** 开发命令与日志用的英文 Id */
 XW_API const TCHAR* GetLensId(EXWLens Lens);

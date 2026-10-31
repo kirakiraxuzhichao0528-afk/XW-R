@@ -29,6 +29,7 @@ const TCHAR* GetLensId(EXWLens Lens)
 	case EXWLens::None:    return TEXT("None");
 	case EXWLens::Improve: return TEXT("Improve");
 	case EXWLens::Faith:   return TEXT("Faith");
+	case EXWLens::Posts:   return TEXT("Posts");
 	default:               return TEXT("Unknown");
 	}
 }
@@ -149,6 +150,42 @@ namespace
 		}
 	}
 
+	/** 岗位透镜（L9c 神授，2026-11-01 用户定）：本国城里每块在耕的地写是谁（锁了的标锁），区域写专家；点一格开小卡挑人、锁岗 */
+	void BuildPosts(const FXWWorld& World, FCivilizationHandle CivHandle, FXWLensData& Out)
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(CivHandle, Cities);
+		for (FCityHandle H : Cities)
+		{
+			const FCity* City = World.GetCities().Find(H);
+			if (!City) { continue; }
+			for (int32 T : City->OwnedTiles) { Out.Fills.Add(T, FLinearColor(0.45f, 0.45f, 0.50f, 0.12f)); }
+			for (const TPair<FPersonHandle, int32>& W : City->WorkAssignments)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(W.Key);
+				if (!P) { continue; }
+				Out.Fills.Add(W.Value, P->bPostLocked ? FLinearColor(0.91f, 0.73f, 0.29f, 0.35f) : FLinearColor(0.35f, 0.65f, 0.45f, 0.28f));
+				FXWHighlightMarker& M = Out.Markers.AddDefaulted_GetRef();
+				M.Tile = W.Value;
+				M.Label = P->bPostLocked ? XWText::Fmt(TEXT("Lens.PostLocked"), TEXT("Name"), FText::FromString(P->Name)) : P->Name;
+				M.Color = P->bPostLocked ? XWColors::Gold : XWColors::Paper;
+			}
+			TArray<FDistrictHandle> Districts;
+			World.GetDistricts().GetDistrictsOf(H, Districts);
+			for (FDistrictHandle D : Districts)
+			{
+				const FDistrict* Dist = World.GetDistricts().Find(D);
+				if (!Dist || World.GetDistricts().GetSpecialistSlots(D) <= 0) { continue; }
+				FString Names;
+				for (FPersonHandle S : Dist->Specialists) { if (const FPerson* P = World.GetEntities().FindPerson(S)) { Names += (Names.IsEmpty() ? FString() : FString(TEXT(" "))) + (P->bPostLocked ? XWText::Fmt(TEXT("Lens.PostLocked"), TEXT("Name"), FText::FromString(P->Name)) : P->Name); } }
+				FXWHighlightMarker& M = Out.Markers.AddDefaulted_GetRef();
+				M.Tile = Dist->TileIndex;
+				M.Label = XWText::Fmt(TEXT("Lens.PostSpecialists"), TEXT("Count"), XWText::Int(Dist->Specialists.Num()), TEXT("Slots"), XWText::Int(World.GetDistricts().GetSpecialistSlots(D)), TEXT("Names"), FText::FromString(Names));
+				M.Color = XWColors::Paper;
+			}
+		}
+	}
+
 	void BuildFaith(const FXWWorld& World, FCivilizationHandle CivHandle, FXWLensData& Out)
 	{
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
@@ -228,4 +265,5 @@ void XWLens::Build(const FXWWorld& World, FCivilizationHandle Civ, EXWLens Lens,
 	Out.Lens = Lens;
 	if (Lens == EXWLens::Improve) { BuildImprove(World, Civ, Out); }
 	else if (Lens == EXWLens::Faith) { BuildFaith(World, Civ, Out); }
+	else if (Lens == EXWLens::Posts) { BuildPosts(World, Civ, Out); }
 }

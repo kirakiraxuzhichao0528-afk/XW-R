@@ -7,6 +7,22 @@ Web.Nav.EdictsEn,EDICTS
 Web.Nav.Diplo,外交
 Web.Nav.DiploEn,DIPLOMACY
 Web.Nav.People,人物
+Web.Mini.Lens.Posts,岗位
+Web.Tile.Post,岗位
+Web.Tile.PostNow,现在在这里干的
+Web.Tile.PostPick,挑一个人派过来并锁住
+Web.Tile.Unlock,解锁
+Web.Tile.Lock,锁住
+Web.Nav.Dispatch,派遣
+Web.Nav.DispatchEn,DISPATCH
+Web.Nav.Log,日志
+Web.Nav.LogEn,CHRONICLE
+Web.Mini.Title,小地图
+Web.Mini.Lens.None,地图
+Web.Mini.Lens.Yield,产出
+Web.Mini.Lens.Resource,资源
+Web.Mini.Lens.Improve,改良
+Web.Mini.Lens.Faith,信仰
 Web.Nav.PeopleEn,PEOPLE
 Web.Feed.Title,世界动向
 Web.Feed.En,WORLD FEED
@@ -124,6 +140,38 @@ Web.Oracle.Cancel,取消
 Web.Oracle.NoTeam,本国没有能派的人
 Web.Oracle.Voice,心声
 Web.Edict.Leader,承办人
+Web.Edict.Tab.Foreign,对外
+Web.Edict.Tab.City,城务
+Web.Diplo.Edicts,对这一国下令…
+Web.City.Edicts,对这座城下令…
+Web.Edict.Tab.Dispatch,派遣
+Web.Edict.Suggested,推荐
+Web.Edict.SuggestWhy,推荐他：这类事看的四维 {Attr} · 对王的恩 {Grace}
+Web.Dispatch.Title,派遣
+Web.Dispatch.En,DISPATCH · 派谁去做什么
+Web.Dispatch.Block.Out,出城办事
+Web.Dispatch.Block.People,人事
+Web.Dispatch.Block.Plot,暗中
+Web.Dispatch.PickTask,挑一件事
+Web.Dispatch.PickTarget,挑目标（近的在前）
+Web.Dispatch.PickVictim,先挑对谁下手
+Web.Dispatch.Win,拉拢
+Web.Dispatch.Strike,打击
+Web.Dispatch.Suggested,推荐
+Web.Dispatch.Change,换人
+Web.Dispatch.Send,派遣
+Web.Dispatch.SendEn,SEND
+Web.Dispatch.OnMap,在地图上看
+Web.Dispatch.Far,走 {Turns} 回合
+Web.Dispatch.NoTarget,现在没有能去的目标
+Web.Dispatch.Why,推荐他：{Why}
+Web.Edict.Tab.Home,国内
+Web.Edict.Tab.Person,对人
+Web.Edict.PickWho,先在上面挑一个人，下面的令就对他下
+Web.Edict.LockedMore,还没解锁 {Count} 道
+Web.Edict.SchemeNew,开新谋划
+Web.Edict.SchemeLeft,剩 {Years} 年 · 挂了 {Count} 道
+Web.Edict.FondGrace,王对他 {Fond} · 他对王 {Grace}
 Web.Edict.Group.Post,城里的岗位
 Web.Edict.Group.Build,城外营建
 Web.Edict.Group.Explore,探索与神迹
@@ -324,6 +372,11 @@ Web.Person.Acts,能做的事
 Web.Person.ActsEn,ACTIONS
 Web.Person.Cannot,不能：{Why}
 Web.Person.Gift,送礼…
+Web.Person.Grant,神授
+Web.Person.GrantEn,GRANT
+Web.Person.Revoke,撤回神授
+Web.Person.GrantHint,神授后由你直接操控；没神授的人照他自己的心思做事
+Web.Person.Locked,锁着岗
 Web.Person.Dispatch,派遣他…
 Web.Person.DispatchEn,DISPATCH
 Web.Person.GiftEn,GIFT

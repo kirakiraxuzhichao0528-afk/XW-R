@@ -23,6 +23,9 @@
 #include "World/Diplomacy.h"
 #include "World/Edicts.h"
 #include "World/Errands.h"
+#include "Entity/SequenceTable.h"
+#include "Entity/LifeStage.h"
+#include "World/Bonds.h"
 #include "World/ErrandPlans.h"
 #include "World/Network.h"
 #include "World/Tarot.h"
@@ -143,6 +146,30 @@ namespace
 	}
 
 	/** 敕令面板（L9a-4）：敕令表、各道现在能不能下、对象候选、谋划、办着的差事 */
+	/** 派遣挑承办人的推荐（L9c，用户定「自动填推荐的承办人」）：本国成年、没在办差事、不是主角也没神授的人里，（对王的恩 + 这类差事看的四维平均）最高的 */
+	TSharedPtr<FJsonObject> SuggestLeader(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle King, const FEdictDef& D)
+	{
+		const FErrandKindDef* Kind = XWErrands::FindKind(D.PlanKind.IsNone() ? D.ErrandKind : D.PlanKind);
+		const TArray<EAttribute> Attrs = Kind && Kind->Attributes.Num() > 0 ? Kind->Attributes : TArray<EAttribute>{ EAttribute::Strength, EAttribute::Endurance, EAttribute::Intelligence, EAttribute::Agility };
+		FPersonHandle Best;
+		float BestScore = -1.0f, BestGrace = 0.0f, BestAttr = 0.0f;
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+		{
+			if (P.Civilization != Civ || P.bProtagonist || P.bGranted || P.IsMonster() || !P.IsStanding() || !XWLifeStage::IsAdult(P) || H == King || XWErrands::IsBusy(World, H)) { return; }
+			float Sum = 0.0f;
+			for (EAttribute A : Attrs) { Sum += P.GetEffectiveAttribute(A); }
+			const float Attr = Sum / Attrs.Num();
+			const float Grace = XWAuthority::GetRegard(World, H, King).Grace;
+			if (Grace + Attr > BestScore) { Best = H; BestScore = Grace + Attr; BestGrace = Grace; BestAttr = Attr; }
+		});
+		if (!Best.IsSet()) { return nullptr; }
+		const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+		O->SetStringField(TEXT("h"), WebHandle(Best.Index, Best.Generation));
+		O->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, Best));
+		O->SetStringField(TEXT("why"), XWText::Fmt(TEXT("Web.Edict.SuggestWhy"), TEXT("Attr"), XWText::Int(FMath::RoundToInt(BestAttr)), TEXT("Grace"), XWText::Int(FMath::RoundToInt(BestGrace))));
+		return O;
+	}
+
 	TSharedPtr<FJsonObject> BuildWebEdicts(const FXWWorld& World, FCivilizationHandle Civ)
 	{
 		const FPersonHandle King = World.GetRulerOf(Civ);
@@ -179,6 +206,8 @@ namespace
 			V->SetNumberField(TEXT("gold"), D.Gold);
 			V->SetStringField(TEXT("group"), D.Group.ToString());   // 派遣树小类（L9c 第 11 行界面）
 			V->SetBoolField(TEXT("secret"), D.bSecret);
+			V->SetBoolField(TEXT("solo"), D.bSolo);   // 一个人的事（神授的人在人物卡上做），不进派遣页签
+			if (D.Class == EEdictClass::Dispatch && !D.bSolo) { if (const TSharedPtr<FJsonObject> S = SuggestLeader(World, Civ, King, D)) { V->SetObjectField(TEXT("suggest"), S); } }
 			if (const FErrandPlanDef* Plan = D.PlanKind.IsNone() ? nullptr : XWErrandPlans::Find(D.PlanKind); Plan && Plan->Nodes.Num() > 0)   // 能挑的做法：规划网第一段
 			{
 				TArray<TSharedPtr<FJsonValue>> Methods;
@@ -212,6 +241,10 @@ namespace
 			E->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, H));
 			E->SetBoolField(TEXT("busy"), XWErrands::IsBusy(World, H));   // 差事的承办人与队员挑不了在办别的差事的、主角
 			E->SetBoolField(TEXT("hero"), P.bProtagonist);
+			E->SetBoolField(TEXT("granted"), P.bGranted);
+			E->SetStringField(TEXT("rank"), GetSequenceRankName(P.Rank));
+			E->SetNumberField(TEXT("fond"), XWBonds::GetEffective(World, King, TEXT("Affection"), H));   // 王对他好感（对人页签挑人用）
+			E->SetNumberField(TEXT("grace"), XWAuthority::GetRegard(World, H, King).Grace);   // 他对王的恩
 			People.Add(MakeShared<FJsonValueObject>(E));
 		});
 		TArray<FCityHandle> Own;
@@ -251,6 +284,7 @@ namespace
 			E->SetStringField(TEXT("goal"), XWText::Str(*FString::Printf(TEXT("SchemeGoals.%s.Name"), *S.Goal.ToString())));
 			E->SetStringField(TEXT("target"), XWNetwork::GetNodeName(World, S.Target));
 			E->SetNumberField(TEXT("deadline"), S.Deadline);
+			E->SetNumberField(TEXT("years"), FMath::Max(0, FMath::CeilToInt((float)(S.Deadline - World.GetCurrentTurn()) / FMath::Max(1, World.AgingParams.TurnsPerYear))));
 			E->SetNumberField(TEXT("edicts"), S.EdictCount);
 			SchList.Add(MakeShared<FJsonValueObject>(E));
 		}
