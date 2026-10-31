@@ -359,6 +359,9 @@ def main():
 	elif '--bishop' in sys.argv:
 		from model_bishop import bishop_report   # 主教这一关（L9c 神性与理性，Scripts/econ/model_bishop.py）
 		bishop_report(m, sys.argv)
+	elif '--boost' in sys.argv:
+		from model_boost import boost_report   # 数值增强挂到星、国策、教义（L9c 后续计划第 10 行，Scripts/econ/model_boost.py）
+		boost_report(m, sys.argv)
 	elif '--money' in sys.argv:
 		from model_trade import money_model
 		money_model(m, overrides)
