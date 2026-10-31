@@ -656,6 +656,7 @@ Command.OracleBadSlot,その選択肢はない
 Command.OracleMustChoose,本線の神託は必ず一つ選ばねばならない
 Command.OracleNoChoices,いま選べる神託はない
 Command.OracleNoMain,ヨグの本線の神託を持っていない
+Command.SettleCannotAfford,首都の蔵に位階以上の品がなく、国庫の神性も足りない
 Command.OracleStillWatched,前回の偽りの報告がまだヨグに見られている
 Memo.SacrificePlea.Said,{Speaker}が王に乞う：わたしを{God}に捧げないでください。
 Memo.SacrificePlea.Inner.True,まだ死にたくない。

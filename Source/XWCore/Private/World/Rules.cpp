@@ -5233,17 +5233,29 @@ namespace
 		const FPerson* P = World.GetEntities().FindPerson(Who);
 		const FCivilizationKnowledge* Known = P ? World.GetKnowledge(P->Civilization) : nullptr;
 		if (!P || !Known || !World.GetGrid().IsValidIndex(Goal.Tile)) { return INDEX_NONE; }
-		auto Ok = [&](int32 T) { return Known->IsExplored(T) && !World.GetMap().GetTile(T).IsWater() && !World.IsCityCenter(T) && (T == P->TileIndex || World.CanStandAt(Who, T)); };
-		if (Goal.Mode == EOracleWalk::Walk && Ok(Goal.Tile)) { return Goal.Tile; }
-		for (int32 R = 1; R <= 12; ++R)
+		// 从他现在的位置（在城里就从城中心）洪泛：探过、不是水、不是城中心、进得去国境的陆地；取离目标最近的那格（L9c 神谕重构：原来挑「离目标最近的探过的格」常常走不到，小队一直 NoPath）
+		const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(Who));
+		const int32 Start = P->IsOnMap() ? P->TileIndex : Home ? Home->CenterTile : INDEX_NONE;
+		if (Start == INDEX_NONE) { return INDEX_NONE; }
+		auto Passable = [&](int32 T) { return Known->IsExplored(T) && !World.GetMap().GetTile(T).IsWater() && !World.IsCityCenter(T) && XWDiplomacy::MayEnterTerritory(World, Who, T); };
+		TSet<int32> Seen;
+		TArray<int32> Frontier = { Start };
+		Seen.Add(Start);
+		int32 Best = INDEX_NONE, BestD = MAX_int32;
+		for (int32 Head = 0; Head < Frontier.Num() && Frontier.Num() < 4000; ++Head)
 		{
-			TArray<int32> Ring;
-			World.GetGrid().GetRing(Goal.Tile, R, Ring);
-			int32 Best = INDEX_NONE, BestD = MAX_int32;
-			for (int32 T : Ring) { if (Ok(T)) { const int32 D = World.GetGrid().GetDistance(P->IsOnMap() ? P->TileIndex : Goal.Tile, T); if (D < BestD) { BestD = D; Best = T; } } }
-			if (Best != INDEX_NONE) { return Best; }
+			const int32 T = Frontier[Head];
+			if (T != Start || P->IsOnMap())
+			{
+				const int32 D = World.GetGrid().GetDistance(T, Goal.Tile);
+				if (D < BestD && (T == P->TileIndex || World.CanStandAt(Who, T))) { BestD = D; Best = T; }
+				if (D == 0) { break; }
+			}
+			TArray<int32> Next;
+			World.GetGrid().GetNeighbors(T, Next);
+			for (int32 N : Next) { if (!Seen.Contains(N) && Passable(N)) { Seen.Add(N); Frontier.Add(N); } }
 		}
-		return INDEX_NONE;
+		return Best;
 	}
 
 	/** 办神谕的人这回合做什么：去处每回合问神谕（目标会挪）；挨着要打的人就打，否则往那走；到了就等着（神谕判完成）；神谕办完或不用走了收工 */

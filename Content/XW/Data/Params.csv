@@ -711,6 +711,21 @@ Oracle,NearLineGap,10,神谕阶梯：被膜拜、恐惧离线不到这么多的�
 Oracle,WalkSlack,1.5,要走路的神谕（探索、远行、寻人、越界）：期限 = 档位期限与「走过去所需回合 × 这个」取大（用户 2026-10-30 定庚）
 Oracle,WalkTilesPerTurn,1.4,要走路的神谕：一回合按走这么多格算（人每回合 2 点移动、丘陵森林 2 点）
 Oracle,PartialShare,0.5,计数类神谕到期做到这么多（占要做到的）也算办成、评价只给普通（用户 2026-10-30 定辛）
+Oracle,ExpandGrowPct,3,神谕重构（L9c 2026-10-31 用户定：相对自身）：扩张——领土格或人口每档涨本国自己的百分之几也算办成（另一条路是建城、攻下城）
+Oracle,PreachGrowPct,5,传教：本国主信这位神的人每档涨百分之几（至少多 1 个）
+Oracle,ExploreGrowPct,4,探索：本国已探的格每档涨百分之几（远行再乘 Scale；另一条路是结算一处落叶之地、探索点）
+Oracle,RegardGrowPct,5,被膜拜、恐惧：本国的人对王的尊敬（恐惧）合计每档涨百分之几也算办成
+Oracle,FarWalkPerTier,6,越界：本国的人走到离首都 档 × 这么多格外也算一件
+Oracle,FallbackTurns,3,保底（以代价销卡）：离到期这么多回合内、进度不到 FallbackProgressLine 时规则兜底用
+Oracle,FallbackProgressLine,0.5,保底：进度不到这么多才用
+Oracle,FallbackDivinityPerTier,100,保底的代价：首都库一件档位以上的物；没有就国库 档位 × 这么多神性
+Oracle,GuideTurns,40,引导推进：这一国多少回合没做过这类事算好久没做（满）
+Oracle,GuideBoost,1,引导推进：发牌权重 × (1 + 这个 × 好久没做的程度)
+Oracle,GazeRefuseDispleasure,20,注视神谕：拒绝或失败——这位神对他的不满 +
+Oracle,GazeRefuseFaith,10,注视神谕：拒绝或失败——他对这位神的信仰 −
+Oracle,GazeCooldownTurns,4,注视神谕：拒绝、失败或办完后隔几回合才来下一条（一年）
+Oracle,GazeFailDivinityPerTier,0.1,注视神谕失败：他掉神性 档位 × 这个（占上限，进伤兵池）
+Oracle,GazeReasonLine,800,注视神谕：收信的司祭要的理性（理性容量 + 身上安抚物凝固的；体内神性另看主教门槛）
 YogAbilities,PresenceRadius,3,犹格·索托斯的能力：亲临那一片的半径（格；第一版落地 L5f，占位）
 YogAbilities,PresenceGaze,10,犹格·索托斯的能力：亲临时那一片主流信仰的神（不是本国的神）对主角的注视度 +（占位）
 Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）

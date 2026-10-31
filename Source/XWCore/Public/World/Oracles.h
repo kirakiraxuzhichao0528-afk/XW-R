@@ -28,7 +28,8 @@ struct FCommandResult;
  */
 
 /** 主线 / 支线 */
-enum class EOracleLine : uint8 { Main = 0, Side, Num };
+/** 主线 / 支线 / 注视（L9c 神谕重构：主信的神发给只差被注视的司祭，办成就注视他；座是他个人的「注视座」） */
+enum class EOracleLine : uint8 { Main = 0, Side, Gaze, Num };
 XWCORE_API const TCHAR* GetOracleLineId(EOracleLine Line);
 
 /**
@@ -63,6 +64,7 @@ enum class EOracleKind : uint8
 	Madness,        // 疯狂（L7b）：目标心气崩溃（哪一种都算）
 	Obsession,      // 执念（L7b）：目标执迷于一个人——暗恋着谁（爱慕到恋人线、对方不回应），或嫉妒到线
 	Reconcile,      // 调和（节制，第一版落地 L8c5t）：本国两个互相仇恨或怨恨的人，双方对对方都降到线下
+	Deed,           // 履约（注视神谕，L9c 神谕重构）：走到对象身边（同城或相邻）亲手做这件事，做的那一刻按模板的 Effects 改关系网络
 	Num
 };
 XWCORE_API const TCHAR* GetOracleKindId(EOracleKind Kind);
@@ -119,6 +121,10 @@ struct FOracleTemplate
 	FName Arcana;
 	/** 阶梯（L9c 神谕过期）：出牌时依次判的几阶（空 = 只有原条件） */
 	TArray<EOracleStage> Stages;
+	/** 注视神谕（L9c 神谕重构）：对象从他的关系网络里怎么挑（Beloved 最爱慕的未婚者 · RivalBeliever 认识的信别的神的人 · Cared 他在乎的人 · Foreigner 认识的外国人 · Hated 他恨的人 · Self 他自己 · Coldest 在乎的人里最不念旧情的 · Townsman 同城的人 · Kin 近亲） */
+	FName TargetRule;
+	/** 履约做的那一刻改什么（| 隔开）：TargetGod.<关系>+N（对象对这位神）· TargetMe.<关系>+N（对象对他）· MeTarget.<关系>+N · TargetMood.<心境>+N · Kill · Wed · CutTies · OfferItem */
+	TArray<FString> Effects;
 };
 
 /** 一张大阿卡纳（`OracleArcana.csv`）：号、认哪几种花色；名字与神的口气在文字表 `OracleArcana.<Id>.Name / Words` */
@@ -165,12 +171,15 @@ struct FOracleGoal
 	FCivilizationHandle Foe;
 	/** 目标不是死在本国手里：作罢（不罚、不计进过期率） */
 	bool bVoid = false;
+	/** 相对自身的几条路的底数（L9c 神谕重构：扩张的领土格与人口、被膜拜的尊敬合计……接下时的读数） */
+	TArray<float> Bases;
 
 	friend FArchive& operator<<(FArchive& Ar, FOracleGoal& G)
 	{
 		uint8 Stage = (uint8)G.Stage;
 		Ar << G.Template << G.God << G.Target << G.People << G.TargetTile << G.Base << G.Goal << G.Count << G.Seen << G.Finder << G.bBroken;
 		Ar << Stage << G.Foe << G.bVoid;   // 存档 173（L9c 神谕过期）
+		Ar << G.Bases;   // 存档 174（L9c 神谕重构）
 		G.Stage = (EOracleStage)Stage;
 		return Ar;
 	}
@@ -233,6 +242,10 @@ struct FOracleSeat
 	FOracleTask Lie;
 	/** 这一座不再有效（神选换人了、国没了）：留着不删，记录 */
 	bool bClosed = false;
+	/** 注视座（L9c 神谕重构）：主信的神发给只差被注视的司祭；手上的那一条放在 Side，NextSide 是下一条最早哪回合；被注视了或不再合格就关座 */
+	bool bGaze = false;
+	/** 注视座发过的模板（同一个人不重复抽同一条） */
+	TArray<FName> Used;
 
 	bool IsPerson() const { return Receiver.Kind == ENetNodeKind::Person; }
 
@@ -240,6 +253,7 @@ struct FOracleSeat
 	{
 		uint8 Line = (uint8)S.ChoiceLine;
 		Ar << S.Receiver << S.God << S.Main << S.Side << S.Choices << Line << S.ChoicesTurn << S.NextMain << S.NextSide << S.Defiance << S.Lie << S.bClosed;
+		Ar << S.bGaze << S.Used;   // 存档 174（L9c 神谕重构）
 		S.ChoiceLine = (EOracleLine)Line;
 		return Ar;
 	}
@@ -351,6 +365,26 @@ struct FOracleParams
 	float WalkTilesPerTurn = 1.4f;
 	/** 计数类到期做到这么多（占要做到的）也算办成，评价只给普通（用户 2026-10-30 定辛） */
 	float PartialShare = 0.5f;
+	/** 相对自身的几条路（L9c 神谕重构）：每档涨本国自己的百分之几——扩张的领土格与人口、传教的信徒、探索的已探格、被膜拜与恐惧对王的合计；越界走到离首都 档 × FarWalkPerTier 格外 */
+	float ExpandGrowPct = 3.0f;
+	float PreachGrowPct = 5.0f;
+	float ExploreGrowPct = 4.0f;
+	float RegardGrowPct = 5.0f;
+	int32 FarWalkPerTier = 6;
+	/** 保底（以代价销卡）：离到期几回合内、进度不到多少时规则兜底用；代价是一件档位以上的物，或国库 档位 × 这么多神性 */
+	int32 FallbackTurns = 3;
+	float FallbackProgressLine = 0.5f;
+	float FallbackDivinityPerTier = 100.0f;
+	/** 引导推进：这一国多少回合没做过这类事算「好久没做」（满），发牌权重 × (1 + GuideBoost × 好久程度) */
+	int32 GuideTurns = 40;
+	float GuideBoost = 1.0f;
+	/** 注视神谕：拒绝了这位神对他不满 +、对这位神信仰 −，隔几回合才来下一条；失败另掉神性 档位 × 这个（占上限） */
+	float GazeRefuseDispleasure = 20.0f;
+	float GazeRefuseFaith = 10.0f;
+	int32 GazeCooldownTurns = 4;
+	float GazeFailDivinityPerTier = 0.1f;
+	/** 注视神谕：收信的司祭要的理性（理性容量 + 身上安抚物凝固的）与体内神性（主教门槛） */
+	float GazeReasonLine = 800.0f;
 };
 
 /** 规则兜底读：手上的神谕这一阶要王下哪道敕令、对着谁（「办神谕」就下那一道，L9c 神谕过期） */
@@ -440,6 +474,12 @@ namespace XWOracles
 	XWCORE_API void SetSiteProbe(FSiteProbe Probe);
 	/** 潮汐祭这类要献人的：本国心甘情愿的信徒（在有圣堂区的城里、信这位神 ≥ WillingFaith；规则兜底为它可以献） */
 	XWCORE_API void GatherWillingVictims(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPersonHandle>& Out);
+
+	/** 保底（L9c 神谕重构，以代价销卡）：这一国手上的主线（bSide = 支线）能不能现在付代价办成；付的是首都库一件档位以上的物，没有就国库 档位 × FallbackDivinityPerTier 神性 */
+	XWCORE_API FCommandResult CheckSettle(const FXWWorld& World, FCivilizationHandle Civ, bool bSide);
+	XWCORE_API FCommandResult Settle(FXWWorld& World, FCivilizationHandle Civ, bool bSide);
+	/** 规则兜底：该不该用保底（离到期 FallbackTurns 内、进度不到 FallbackProgressLine、付得起） */
+	XWCORE_API bool WantsSettle(const FXWWorld& World, FCivilizationHandle Civ, bool bSide);
 
 	/** 首都减产（反噬）：这座城现在被压几成 */
 	XWCORE_API float GetBlightPercent(const FXWWorld& World, FCityHandle City);

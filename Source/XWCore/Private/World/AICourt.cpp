@@ -1122,15 +1122,14 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		const bool bWarStage = W.Stage == EOracleStage::Arm || W.Stage == EOracleStage::Declare;
 		if (bWarStage && W.Foe.IsSet()) { return Cmd.TargetCiv == W.Foe; }
 		const EOracleKind K = XWOracles::Find(W.Template) ? XWOracles::Find(W.Template)->Kind : EOracleKind::Num;
-		switch (W.Target.Kind)
+		// L9c 神谕重构（多途径、不指定对象）：只有调和要对上那一对人、打击要对上对头神的信徒（或信它的国），别的对象只是名义上的
+		if (K == EOracleKind::Reconcile) { return Cmd.Target == W.Target.AsPerson(); }
+		if (K == EOracleKind::Strike && W.Target.Kind == ENetNodeKind::God)
 		{
-		case ENetNodeKind::Person:
-			if (K == EOracleKind::Despair && W.Stage == EOracleStage::Own) { return Cmd.Target.IsSet() && Cmd.Target != W.Target.AsPerson() && XWNetwork::Cares(World, W.Target.AsPerson(), Cmd.Target, XWParams::Get<FOracleParams>().CareLine); }
-			return Cmd.Target == W.Target.AsPerson();
-		case ENetNodeKind::City: return Cmd.TargetCity == W.Target.AsCity() || !Cmd.TargetCity.IsSet();
-		case ENetNodeKind::Civilization: return Cmd.TargetCiv == W.Target.AsCivilization();
-		default: return true;
+			const FPerson* T = World.GetEntities().FindPerson(Cmd.Target);
+			return (T && T->MainGod == W.Target.AsGod()) || (Cmd.TargetCiv.IsSet() && World.FindGodOf(Cmd.TargetCiv) == W.Target.AsGod());
 		}
+		return true;
 	}
 
 	/**
@@ -1164,6 +1163,19 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (E && E->Status == EErrandStatus::Active) { continue; }
 			const int32 Left = T.Deadline - World.GetCurrentTurn();
 			const int32 Rank = Left <= Threshold(TEXT("OracleUrgentTurns")) ? 2 : 1;   // 神谕要的：快到期就急
+			const EOracleKind K = XWOracles::GetKind(T);
+			if (W.Stage == EOracleStage::Own && (K == EOracleKind::Pain || K == EOracleKind::Despair))   // 痛苦、绝望：直接对名义上的对象下刺杀（用户定「刺杀可以是任何人」；那道填法只挑交战国的王，对不上）
+			{
+				const FPerson* Victim = World.GetEntities().FindPerson(W.Target.AsPerson());
+				const FEdictDef* D = XWEdicts::Find(TEXT("Assassinate"));
+				if (Victim && D && Victim->Civilization.IsSet() && Victim->Civilization != C.Civ && EdictOpen(World, C, *D))
+				{
+					FXWCommand Cmd = EdictCommand(C, *D);
+					Cmd.Target = W.Target.AsPerson();
+					Cmd.Actor = PickLeader(World, C, EAttribute::Agility, FPersonHandle(), false, D->Id);
+					if (Cmd.Actor.IsSet()) { Add(Out, W.Target, Cmd, 1.0f, TMap<FName, float>(), Rank); return; }
+				}
+			}
 			if (const TArray<FName>* Ids = EdictsFor(T); Ids && Ids->Num() > 0)
 			{
 				for (FName Id : *Ids)
@@ -1189,6 +1201,18 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			if (!Cmd.Actor.IsSet()) { return; }
 			Add(Out, FNetNode::Of(C.Civ), Cmd, 1.0f, TMap<FName, float>(), Rank);
 			return;
+		}
+	}
+
+	/** 保底（L9c 神谕重构）：手上的神谕快到期、进度不到一半、付得起代价——献上代价销卡（紧急档） */
+	void FillSettleOracle(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
+	{
+		for (const bool bSide : { false, true })
+		{
+			if (!XWOracles::WantsSettle(World, C.Civ, bSide)) { continue; }
+			FXWCommand Cmd = EdictCommand(C, Def);
+			Cmd.bFlag = bSide;
+			Add(Out, FNetNode::Of(C.Civ), Cmd, 1.0f, TMap<FName, float>(), 2);
 		}
 	}
 
@@ -1462,7 +1486,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{ TEXT("Bribe"), &FillForeignPerson }, { TEXT("SowDiscord"), &FillForeignPerson }, { TEXT("Proxy"), &FillForeignPerson }, { TEXT("Honeytrap"), &FillForeignPerson },
 			{ TEXT("Assassinate"), &FillForeignPerson }, { TEXT("Scandal"), &FillForeignPerson }, { TEXT("Hostage"), &FillForeignPerson },
 			{ TEXT("Rumor"), &FillForeignCiv }, { TEXT("Incite"), &FillForeignCiv }, { TEXT("ReleaseHostage"), &FillReleaseHostage }, { TEXT("Shelter"), &FillShelter },
-			{ TEXT("PursueOracle"), &FillPursueOracle }, { TEXT("DeceiveOracle"), &FillDeceiveOracle },
+			{ TEXT("PursueOracle"), &FillPursueOracle }, { TEXT("DeceiveOracle"), &FillDeceiveOracle }, { TEXT("SettleOracle"), &FillSettleOracle },
 			{ TEXT("DeclareWar"), &FillWar }, { TEXT("SurpriseWar"), &FillWar }, { TEXT("HolyWar"), &FillWar }, { TEXT("MakePeace"), &FillPeace },
 			{ TEXT("Guard"), &FillForeign }, { TEXT("LiftGuard"), &FillForeign }, { TEXT("Alliance"), &FillForeign }, { TEXT("BreakAlliance"), &FillForeign },
 			{ TEXT("MarketTrade"), &FillForeign }, { TEXT("Teach"), &FillForeign }, { TEXT("Aid"), &FillForeign }, { TEXT("Loan"), &FillForeign },

@@ -35,6 +35,9 @@
 #include "World/Kin.h"
 #include "World/Modifiers.h"
 #include "World/Monsters.h"
+#include "World/Bonds.h"
+#include "World/Gaze.h"
+#include "Entity/SequenceTable.h"
 #include "World/Pacts.h"
 #include "World/Relations.h"
 #include "World/Sequence.h"
@@ -50,6 +53,7 @@ const TCHAR* GetOracleLineId(EOracleLine Line)
 	{
 	case EOracleLine::Main: return TEXT("Main");
 	case EOracleLine::Side: return TEXT("Side");
+	case EOracleLine::Gaze: return TEXT("Gaze");
 	default: return TEXT("?");
 	}
 }
@@ -84,6 +88,7 @@ const TCHAR* GetOracleKindId(EOracleKind Kind)
 	case EOracleKind::Madness:       return TEXT("Madness");
 	case EOracleKind::Obsession:     return TEXT("Obsession");
 	case EOracleKind::Reconcile:     return TEXT("Reconcile");
+	case EOracleKind::Deed:          return TEXT("Deed");
 	default: return TEXT("?");
 	}
 }
@@ -219,8 +224,16 @@ namespace
 				if (!XWData::FindEnumByName(S.ToString(), &GetOracleStageId, Stage) || Stage == EOracleStage::Own) { OutErrors.Add(T.Where(Row, TEXT("Stages")) + TEXT(" unknown stage: ") + S.ToString()); continue; }
 				D.Stages.Add(Stage);
 			}
+			if (C(TEXT("Target")) != INDEX_NONE) { D.TargetRule = XWData::ParseIdCell(T, Row, TEXT("Target")); }   // 注视神谕（L9c 神谕重构）
+			if (C(TEXT("Effects")) != INDEX_NONE)
+			{
+				TArray<FString> Parts;
+				T.Get(Row, C(TEXT("Effects"))).ParseIntoArray(Parts, TEXT("|"), true);
+				for (FString& S : Parts) { S.TrimStartAndEndInline(); if (!S.IsEmpty()) { D.Effects.Add(S); } }
+			}
 			D.Name = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 			D.Words = XWData::Text(TEXT("Oracles"), D.Id.ToString(), TEXT("Words"), &OutErrors);
+			if (D.Line == EOracleLine::Gaze && (D.Gods.Num() == 0 || D.TargetRule.IsNone() || D.Kind != EOracleKind::Deed)) { OutErrors.Add(T.Where(Row, TEXT("Line")) + TEXT(" gaze oracles need Gods, Target and Kind Deed")); }
 			if (OutErrors.Num() != Before) { continue; }
 			if (D.Id.IsNone()) { OutErrors.Add(T.Where(Row) + TEXT(" missing Id")); continue; }
 			if (D.TierMin < 1 || D.TierMax > 4 || D.TierMin > D.TierMax) { OutErrors.Add(T.Where(Row, TEXT("TierMin")) + TEXT(" tiers must be 1..4 and Min <= Max")); continue; }
@@ -295,7 +308,12 @@ namespace
 
 	FOracleSeat* FindSeatMutable(FXWWorld& World, FNetNode Receiver, FGodHandle God)
 	{
-		return World.Oracles.Seats.FindByPredicate([&](const FOracleSeat& S) { return !S.bClosed && S.Receiver == Receiver && S.God == God; });
+		return World.Oracles.Seats.FindByPredicate([&](const FOracleSeat& S) { return !S.bClosed && !S.bGaze && S.Receiver == Receiver && S.God == God; });
+	}
+
+	FOracleSeat* FindGazeSeat(FXWWorld& World, FPersonHandle Person, FGodHandle God)
+	{
+		return World.Oracles.Seats.FindByPredicate([&](const FOracleSeat& S) { return !S.bClosed && S.bGaze && S.Receiver == FNetNode::Of(Person) && S.God == God; });
 	}
 
 	FOracleSeat& EnsureSeat(FXWWorld& World, FNetNode Receiver, FGodHandle God)
@@ -418,6 +436,14 @@ namespace
 
 	FCivilizationHandle PickFoe(const FXWWorld& World, const FOracleSeat& Seat, FGodHandle God, const FOracleTemplate& Def, const FOracleGoal& G);
 	FPersonHandle PickWoundTarget(const FXWWorld& World, const FOracleSeat& Seat);
+	FPersonHandle PickGazeTarget(const FXWWorld& World, const FOracleSeat& Seat, FGodHandle God, FName Rule);
+	EOracleKind KindOf(const FOracleGoal& G);
+	int32 TerritoryOf(const FXWWorld& World, FCivilizationHandle Civ);
+	int32 PeopleOf(const FXWWorld& World, FCivilizationHandle Civ);
+	int32 BelieversIn(const FXWWorld& World, FCivilizationHandle Civ, FGodHandle God);
+	float RegardSum(const FXWWorld& World, FPersonHandle Head, FName Kind);
+	void AddDispleasure(FXWWorld& World, const FOracleSeat& Seat, FGodHandle God, float Amount, FName Reason);
+	int32 DiagCivOf(const FXWWorld& World, const FOracleSeat& Seat);
 	void ObsessionsOf(const FXWWorld& World, FPersonHandle Who, TArray<FPersonHandle>& Out);
 
 	/** 按局面填原条件的参数；填不出来（没有能当目标的）返回 false。阶梯在 `Prepare` 里接着挑 */
@@ -438,9 +464,16 @@ namespace
 		{
 		case EOracleKind::Expand:
 			G.Base = Cities.Num();
-			G.Goal = G.Base + FMath::Max(1, FMath::RoundToInt((Tier >= 4 ? 2.0f : 1.0f) * S));   // 一 ~ 三档 + 1 座、四档 + 2 座（L9c 神谕过期：约 50 回合才建一座）
+			G.Goal = G.Base + FMath::Max(1, FMath::RoundToInt((Tier >= 4 ? 2.0f : 1.0f) * S));   // 一 ~ 三档 + 1 座、四档 + 2 座；或领土格、人口涨 档 × ExpandGrowPct（L9c 神谕重构）
+			G.Bases = { (float)TerritoryOf(World, CivH), (float)PeopleOf(World, CivH) };
 			return Cities.Num() > 0;
-		case EOracleKind::Preach:
+		case EOracleKind::Preach:   // L9c 神谕重构：本国主信这位神的人多 档 × PreachGrowPct（至少 1 个，不指定城）
+		{
+			G.Base = BelieversIn(World, CivH, God);
+			G.Goal = FMath::Max(G.Base + 1.0f, FMath::CeilToFloat(G.Base * (1.0f + Params().PreachGrowPct * Tier * S / 100.0f)));
+			return true;
+		}
+		case EOracleKind::Num:   // 保留：原来指定目标城的挑法（不走到这里）
 		{
 			FCityHandle Pick;
 			float BestShare = 2.0f;
@@ -494,10 +527,16 @@ namespace
 				}
 				if (Gap < BestGap || (Gap == BestGap && P->ReasonCapacity > BestReason)) { BestGap = Gap; BestReason = P->ReasonCapacity; Pick = H; }
 			}
-			if (!Pick.IsSet()) { return false; }
-			G.Target = FNetNode::Of(Pick);
-			G.Base = RankIndex(World, Pick);
-			G.Goal = G.Base + 1;
+			if (Def.bForeign)   // 远播（只给主角）：照旧指定别国一人升一阶
+			{
+				if (!Pick.IsSet()) { return false; }
+				G.Target = FNetNode::Of(Pick);
+				G.Base = RankIndex(World, Pick);
+				G.Goal = G.Base + 1;
+				return true;
+			}
+			if (Pick.IsSet()) { G.Target = FNetNode::Of(Pick); }   // 本国（L9c 神谕重构）：任何人在任一方面提升 档 次；王最看重的那个只是名义上的对象
+			G.Goal = FMath::Max(1, Tier);
 			return true;
 		}
 		case EOracleKind::Offer:   // 档 1~2 物或怪物即可，档 3 起要人；大笔供奉（Scale > 1）要档位以上的物（`OfferMatches`）
@@ -560,10 +599,8 @@ namespace
 				const float Op = XWDiplomacy::GetOpinion(World, O, CivH);
 				if (Op + Step <= 100.0f && Op > Best) { Best = Op; Pick = O; }
 			}
-			if (!Pick.IsSet()) { return false; }
-			G.Target = FNetNode::Of(Pick);
-			G.Base = Best;
-			G.Goal = Best + Step;
+			if (!Pick.IsSet()) { return false; }   // L9c 神谕重构：和任何认识的国谈成、派使节、援助……做 档 件，不再盯一国的关系值
+			G.Goal = FMath::Max(1, Tier);
 			return true;
 		}
 		case EOracleKind::Explore:
@@ -579,8 +616,9 @@ namespace
 				const int32 D = Grid.GetDistance(Cap->CenterTile, Tile);
 				if (D >= Lo && D <= Hi) { Pool.Add(Tile); }
 			}
-			if (Pool.Num() == 0) { return false; }
-			G.TargetTile = Pool[R.RandRange(0, Pool.Num() - 1)];
+			if (Pool.Num() == 0) { return false; }   // L9c 神谕重构：本国已探的格多 档 × ExploreGrowPct（远行再乘 Scale），或结算一处落叶之地、探索点
+			G.Base = Know->GetExploredCount();
+			G.Goal = FMath::Max(G.Base + 3.0f, FMath::CeilToFloat(G.Base * (1.0f + Params().ExploreGrowPct * Tier * S / 100.0f)));
 			return true;
 		}
 		case EOracleKind::Seek:
@@ -598,13 +636,13 @@ namespace
 			G.Target = FNetNode::Of(Pick);
 			return true;
 		}
-		case EOracleKind::Slaughter:
-			G.Goal = FMath::Max(1, FMath::RoundToInt(2 * Tier * S));
+		case EOracleKind::Slaughter:   // 杀人或怪物都算：档 1 ~ 3 = 2 / 3 / 4 个（L9c 神谕重构）
+			G.Goal = FMath::Max(1, FMath::RoundToInt((Tier + 1) * S));
 			G.Foe = PickFoe(World, Seat, God, Def, G);
 			return true;
 		case EOracleKind::Lust:
 		case EOracleKind::Rage:   // 狂怒（L7b）：发狂几次
-			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier / 2.0f * S));
+			G.Goal = FMath::Max(1, FMath::RoundToInt((Def.Kind == EOracleKind::Rage ? Tier : Tier / 2.0f) * S));   // 狂怒：交战 档 次，发狂一次算满（L9c 神谕重构）
 			if (Def.Kind == EOracleKind::Rage) { G.Foe = PickFoe(World, Seat, God, Def, G); }
 			return true;
 		case EOracleKind::Decipher:   // 解密（L8a）：攒几条线索
@@ -622,17 +660,17 @@ namespace
 			TArray<FCivilizationHandle> Known;
 			XWDiplomacy::GetKnownCivilizations(World, CivH, Known);
 			Known.Remove(CivH);
-			G.Goal = FMath::Min(Known.Num(), FMath::Max(1, FMath::RoundToInt(Tier * S)));
-			return G.Goal >= 1;
+			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier * S));   // 进别国国境、或走到离首都 档 × FarWalkPerTier 格外，任一样算一件（L9c 神谕重构）
+			return true;
 		}
 		case EOracleKind::Worship:
 		case EOracleKind::Dread:
 		{
 			const FPersonHandle Head = HeadOfSeat(World, Seat);
 			if (!World.GetEntities().FindPerson(Head)) { return false; }
-			G.Target = FNetNode::Of(Head);
-			G.Base = CountTowardAtLeast(World, Head, Def.Kind == EOracleKind::Worship ? RespectKind : FearKind, Def.Kind == EOracleKind::Worship ? XWParams::Get<FOracleParams>().WorshipLine : XWParams::Get<FOracleParams>().DreadLine);
-			G.Goal = G.Base + FMath::Max(1, FMath::RoundToInt(2 * Tier * S));
+			G.Target = FNetNode::Of(Head);   // L9c 神谕重构：「让人看见」「立威」的事做 档 件，或对他的尊敬 / 恐惧合计涨 档 × RegardGrowPct
+			G.Bases = { RegardSum(World, Head, Def.Kind == EOracleKind::Worship ? RespectKind : FearKind) };
+			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier * S));
 			return true;
 		}
 		case EOracleKind::Pain:
@@ -643,11 +681,10 @@ namespace
 			const FPersonHandle Head = HeadOfSeat(World, Seat);
 			FPersonHandle Pick;
 			float Best = 0.0f;
-			if (Def.Kind == EOracleKind::Pain || Def.Kind == EOracleKind::Despair)   // 痛苦、绝望（L9c 神谕过期丁）：只挑够得着的
+			if (Def.Kind == EOracleKind::Pain || Def.Kind == EOracleKind::Despair)   // 痛苦、绝望（L9c 神谕重构）：任何被这一座的人恨着的人倒下或死 / 任何人失去在乎的人都算；名义上的对象挑够得着的
 			{
 				Pick = PickWoundTarget(World, Seat);
-				if (!Pick.IsSet()) { return false; }
-				G.Target = FNetNode::Of(Pick);
+				if (Pick.IsSet()) { G.Target = FNetNode::Of(Pick); }
 				return true;
 			}
 			if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Head)))   // 他最恨的人
@@ -680,6 +717,14 @@ namespace
 		}
 		case EOracleKind::Still:
 			return true;
+		case EOracleKind::Deed:   // 履约（注视神谕，L9c 神谕重构）：对象按模板的 Target 从他的关系网络里挑
+		{
+			const FPersonHandle Pick = PickGazeTarget(World, Seat, God, Def.TargetRule);
+			if (!Pick.IsSet()) { return false; }
+			G.Target = FNetNode::Of(Pick);
+			G.Goal = 1;
+			return true;
+		}
 		case EOracleKind::Support:   // 扶持某神：清醒度最高、还不是古神、信它的国对本国关系最好的那位（犹格要盟友，L5c）
 		{
 			FGodHandle Pick;
@@ -739,6 +784,250 @@ namespace
 		}
 		default:
 			return false;
+		}
+	}
+
+	// --- 注视神谕（L9c 神谕重构，2026-10-31 用户定：主信的神发给只差被注视的司祭，办成就注视；可拒绝，拒绝或失败受罚）---------------
+
+	/** 对象：从他的关系网络里挑（同城的人从他那座城的市民里挑）；挑不出返回空 */
+	FPersonHandle PickGazeTarget(const FXWWorld& World, const FOracleSeat& Seat, FGodHandle God, FName Rule)
+	{
+		const FPersonHandle Me = Seat.Receiver.AsPerson();
+		const FPerson* MeP = World.GetEntities().FindPerson(Me);
+		if (!MeP) { return FPersonHandle(); }
+		if (Rule == TEXT("Self")) { return Me; }
+		const float CareLine = Params().CareLine;
+		auto Score = [&](FPersonHandle O) -> float
+		{
+			const FPerson* P = World.GetEntities().FindPerson(O);
+			if (!P || P->IsMonster() || O == Me || P->bProtagonist) { return 0.0f; }
+			const FNetNode A = FNetNode::Of(Me), B = FNetNode::Of(O);
+			const float Care = XWBonds::GetCare(World, Me, O);
+			if (Rule == TEXT("Beloved")) { return XWNetwork::HasLabel(World, A, TEXT("Spouse"), B) ? 0.0f : FMath::Max(XWNetwork::Get(World, A, TEXT("Affection"), B), XWNetwork::Get(World, A, TEXT("Lust"), B)); }
+			if (Rule == TEXT("RivalBeliever")) { return P->MainGod.IsSet() && P->MainGod != God ? 1.0f + XWNetwork::Get(World, A, TEXT("Trust"), B) + XWNetwork::Get(World, A, TEXT("Affection"), B) : 0.0f; }
+			if (Rule == TEXT("Cared")) { return Care; }
+			if (Rule == TEXT("Foreigner")) { return P->Civilization.IsSet() && P->Civilization != MeP->Civilization ? 1.0f + XWNetwork::Get(World, A, TEXT("Trust"), B) + XWNetwork::Get(World, A, TEXT("Affection"), B) : 0.0f; }
+			if (Rule == TEXT("Hated")) { return XWNetwork::Get(World, A, HatredKind, B) + XWNetwork::Get(World, A, ResentmentKind, B); }
+			if (Rule == TEXT("Coldest")) { return Care >= CareLine * 0.5f ? 101.0f - Care : 0.0f; }
+			if (Rule == TEXT("Kin")) { return XWKin::IsCloseKin(World, Me, O) ? 1.0f + Care : 0.0f; }
+			if (Rule == TEXT("Townsman")) { return 101.0f - XWNetwork::Get(World, B, FaithKind, FNetNode::Of(God)); }
+			return 0.0f;
+		};
+		FPersonHandle Best;
+		float BestScore = 0.0f;
+		if (Rule == TEXT("Townsman"))
+		{
+			const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Me));
+			for (FPersonHandle O : City ? City->Citizens : TArray<FPersonHandle>()) { const float V = Score(O); if (V > BestScore) { BestScore = V; Best = O; } }
+			return Best;
+		}
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Me)))
+		{
+			for (const FRelationTie& T : Book->Ties)
+			{
+				if (T.Target.Kind != ENetNodeKind::Person) { continue; }
+				const float V = Score(T.Target.AsPerson());
+				if (V > BestScore) { BestScore = V; Best = T.Target.AsPerson(); }
+			}
+		}
+		return Best;
+	}
+
+	/** 收注视神谕的人：主信的神还没注视过他、除被注视以外升主教的条件都满足的司祭（理性 + 身上安抚物凝固的 ≥ GazeReasonLine、体内神性到主教门槛） */
+	bool GazeEligible(const FXWWorld& World, FPersonHandle H, const FPerson& P)
+	{
+		if (P.IsMonster() || P.bProtagonist || P.Rank != ESequenceRank::Priest || !P.MainGod.IsSet() || P.IsIncapacitated()) { return false; }
+		const FGod* G = GodOf(World, P.MainGod);
+		if (!G || !G->IsAlive() || XWGaze::IsGazedBy(World, P.MainGod, H)) { return false; }
+		if (P.BoundReason < GetDivinityThreshold(ESequenceRank::Bishop)) { return false; }
+		float Reason = P.ReasonCapacity;
+		TArray<FItemHandle> Held;
+		XWItems::GetHeldBy(World, H, Held);
+		for (FItemHandle I : Held) { if (const FItemInstance* It = World.Items.Find(I)) { Reason += It->StoredReason; } }
+		return Reason >= Params().GazeReasonLine;
+	}
+
+	/** 年头：给合格的司祭开注视座（同一位神已把他当神选的不开），不合格的关掉 */
+	void RefreshGazeSeats(FXWWorld& World)
+	{
+		for (FOracleSeat& S : World.Oracles.Seats)
+		{
+			if (S.bClosed || !S.bGaze) { continue; }
+			const FPerson* P = World.GetEntities().FindPerson(S.Receiver.AsPerson());
+			if (!P || P->MainGod != S.God || (!S.Side.IsSet() && !GazeEligible(World, S.Receiver.AsPerson(), *P))) { S.bClosed = true; }
+		}
+		TArray<FPersonHandle> Fresh;
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P) { if (GazeEligible(World, H, P)) { Fresh.Add(H); } });
+		for (FPersonHandle H : Fresh)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || FindGazeSeat(World, H, P->MainGod) || FindSeatMutable(World, FNetNode::Of(H), P->MainGod)) { continue; }
+			FOracleSeat& S = World.Oracles.Seats.AddDefaulted_GetRef();
+			S.Receiver = FNetNode::Of(H);
+			S.God = P->MainGod;
+			S.bGaze = true;
+			S.NextMain = MAX_int32;
+			S.NextSide = World.GetCurrentTurn();
+		}
+	}
+
+	/** 履约：他走到对象身边（同城、相邻，或对象就是他自己）就当场做，按模板的 Effects 改关系网络；做不成（结不了婚、身上没有安抚物）返回 false */
+	bool DoDeed(FXWWorld& World, FOracleSeat& Seat, FOracleTask& Task)
+	{
+		FOracleGoal& G = Task.First;
+		const FOracleTemplate* Def = XWOracles::Find(G.Template);
+		const FPersonHandle Me = Seat.Receiver.AsPerson(), Target = G.Target.AsPerson();
+		const FPerson* MeP = World.GetEntities().FindPerson(Me);
+		const FPerson* TP = World.GetEntities().FindPerson(Target);
+		if (!Def || !MeP || !TP || G.Count > 0 || MeP->IsIncapacitated()) { return false; }
+		if (Me != Target)
+		{
+			const FCityHandle MyCity = World.GetCities().GetCityOf(Me), TheirCity = World.GetCities().GetCityOf(Target);
+			const FCity* TC = World.GetCities().Find(TheirCity);
+			const bool bNear = (MyCity.IsSet() && MyCity == TheirCity)
+				|| (MeP->IsOnMap() && TP->IsOnMap() && World.GetGrid().GetDistance(MeP->TileIndex, TP->TileIndex) <= 1)
+				|| (MeP->IsOnMap() && TC && World.GetGrid().GetDistance(MeP->TileIndex, TC->CenterTile) <= 1);
+			if (!bNear) { return false; }
+		}
+		// 先查做得成的（结婚、献物），再动手
+		FItemHandle Offering;
+		if (Def->Effects.Contains(TEXT("OfferItem")))
+		{
+			TArray<FItemHandle> Held;
+			XWItems::GetHeldBy(World, Me, Held);
+			for (FItemHandle I : Held) { const FItemInstance* It = World.Items.Find(I); const FItemDef* D = It ? XWItems::FindDef(It->DefId) : nullptr; if (D && D->Category == XWItems::GetAppeasementCategory()) { Offering = I; break; } }
+			if (!Offering.IsSet()) { return false; }
+		}
+		if (Def->Effects.Contains(TEXT("Wed")) && !XWKin::Marry(World, Me, Target, false, TEXT("OracleDeed"))) { return false; }
+		G.Count = 1;   // 先记上：Kill 会触发死亡事件，别被当成「不是他下的手」作罢
+		for (const FString& E : Def->Effects)
+		{
+			if (E == TEXT("Wed")) { continue; }
+			if (E == TEXT("Kill")) { World.KillPerson(Target, Me, TEXT("OracleDeed")); continue; }
+			if (E == TEXT("CutTies")) { for (const TCHAR* L : { TEXT("Lover"), TEXT("Friend") }) { XWNetwork::SetLabel(World, FNetNode::Of(Me), L, FNetNode::Of(Target), false, TEXT("OracleDeed")); } continue; }
+			if (E == TEXT("OfferItem"))
+			{
+				if (FItemInstance* It = World.Items.Find(Offering); It && GodOf(World, G.God))
+				{
+					World.GetReasonPool().MoveIntoField(World.GetGods().Find(G.God)->Reason, It->StoredReason);
+					It->StoredReason = 0.0f;
+					XWItems::Destroy(World, Offering);
+				}
+				continue;
+			}
+			FString Who, Rest, Kind, Amount;   // Who.Kind+N
+			if (!E.Split(TEXT("."), &Who, &Rest) || !Rest.Split(TEXT("+"), &Kind, &Amount)) { continue; }
+			const float N = FCString::Atof(*Amount);
+			const FName K(*Kind);
+			if (Who == TEXT("TargetGod")) { XWNetwork::Add(World, FNetNode::Of(Target), K, FNetNode::Of(G.God), N, TEXT("OracleDeed")); }
+			else if (Who == TEXT("TargetMe")) { XWNetwork::Add(World, FNetNode::Of(Target), K, FNetNode::Of(Me), N, TEXT("OracleDeed")); }
+			else if (Who == TEXT("MeTarget")) { XWNetwork::Add(World, FNetNode::Of(Me), K, FNetNode::Of(Target), N, TEXT("OracleDeed")); }
+			else if (Who == TEXT("TargetMood")) { XWNetwork::Add(World, FNetNode::Of(Target), K, FNetNode::Of(Target), N, TEXT("OracleDeed")); }
+		}
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s did %s on %s"), *MeP->Name, *G.Template.ToString(), *XWNetwork::GetNodeName(World, G.Target));
+		return true;
+	}
+
+	/** 接不接（规则兜底，人自己定）：信仰 × 0.5 + 20 对照照办要伤到的人 × 他对那人的在乎度；返回挑中的下标，都不接返回 INDEX_NONE */
+	int32 GazeDecide(const FXWWorld& World, const FOracleSeat& Seat)
+	{
+		const FPersonHandle Me = Seat.Receiver.AsPerson();
+		const float Gain = XWNetwork::Get(World, FNetNode::Of(Me), FaithKind, FNetNode::Of(Seat.God)) * 0.5f + 20.0f;
+		int32 Best = INDEX_NONE;
+		float BestScore = 0.0f;
+		for (int32 I = 0; I < Seat.Choices.Num(); ++I)
+		{
+			const FOracleGoal& G = Seat.Choices[I].First;
+			const FOracleTemplate* Def = XWOracles::Find(G.Template);
+			if (!Def) { continue; }
+			float Harm = 0.0f;
+			for (const FString& E : Def->Effects)
+			{
+				if (E == TEXT("Kill")) { Harm = FMath::Max(Harm, 1.0f); }
+				else if (E == TEXT("CutTies")) { Harm = FMath::Max(Harm, 0.7f); }
+				else if (E.Contains(TEXT("Grief")) || E.Contains(TEXT("Terror")) || E.Contains(TEXT("Anger")) || E.Contains(TEXT("Fear")) || E.Contains(TEXT("Hatred"))) { Harm = FMath::Max(Harm, 0.4f); }
+			}
+			const float Score = Gain - (G.Target.AsPerson() == Me ? 0.0f : XWBonds::GetCare(World, Me, G.Target.AsPerson()) * Harm);
+			if (Score >= BestScore) { BestScore = Score; Best = I; }
+		}
+		return Best;
+	}
+
+	/** 拒绝：这位神对他不满 +、对这位神信仰 −，隔 GazeCooldownTurns 才来下一条 */
+	void RefuseGaze(FXWWorld& World, FOracleSeat& Seat)
+	{
+		const FOracleParams& P = Params();
+		const FPersonHandle Me = Seat.Receiver.AsPerson();
+		Seat.Choices.Reset();
+		Seat.NextSide = World.GetCurrentTurn() + P.GazeCooldownTurns;
+		AddDispleasure(World, Seat, Seat.God, P.GazeRefuseDispleasure, TEXT("GazeRefused"));
+		XWNetwork::Add(World, FNetNode::Of(Me), FaithKind, FNetNode::Of(Seat.God), -P.GazeRefuseFaith, TEXT("GazeRefused"));
+		XWDiag::Count(TEXT("OracleGaze"), TEXT("Refused"), DiagCivOf(World, Seat));
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s refused the gaze oracle of %s"), *XWNetwork::GetNodeName(World, Seat.Receiver), *GodName(World, Seat.God));
+	}
+
+	// --- 相对自身的读数（L9c 神谕重构，2026-10-31 用户定「都尽量要相对自身的指标」）---------------
+
+	int32 TerritoryOf(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		int32 N = 0;
+		for (FCityHandle H : Cities) { if (const FCity* C = World.GetCities().Find(H)) { N += C->OwnedTiles.Num(); } }
+		return N;
+	}
+
+	int32 PeopleOf(const FXWWorld& World, FCivilizationHandle Civ)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		return C ? C->People.Num() : 0;
+	}
+
+	int32 BelieversIn(const FXWWorld& World, FCivilizationHandle Civ, FGodHandle God)
+	{
+		const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		int32 N = 0;
+		for (FPersonHandle H : C ? C->People : TArray<FPersonHandle>()) { const FPerson* P = World.GetEntities().FindPerson(H); if (P && !P->IsMonster() && P->MainGod == God) { ++N; } }
+		return N;
+	}
+
+	/** 对他的尊敬 / 恐惧合计（关系网络） */
+	float RegardSum(const FXWWorld& World, FPersonHandle Head, FName Kind)
+	{
+		TArray<FNetNode> Subjects;
+		XWNetwork::FindSubjectsToward(World, FNetNode::Of(Head), Kind, Subjects);
+		float Sum = 0.0f;
+		for (const FNetNode& S : Subjects) { Sum += XWNetwork::Get(World, S, Kind, FNetNode::Of(Head)); }
+		return Sum;
+	}
+
+	/** 这个人被这一座的人恨着（仇恨或怨恨到 20） */
+	bool HatedBySeat(const FXWWorld& World, const FOracleSeat& Seat, FPersonHandle X)
+	{
+		for (FName Kind : { HatredKind, ResentmentKind })
+		{
+			TArray<FNetNode> Subjects;
+			XWNetwork::FindSubjectsToward(World, FNetNode::Of(X), Kind, Subjects);
+			for (const FNetNode& S : Subjects)
+			{
+				if (S.Kind == ENetNodeKind::Person && IsSeatPerson(World, Seat, S.AsPerson()) && XWNetwork::Get(World, S, Kind, FNetNode::Of(X)) >= 20.0f) { return true; }
+			}
+		}
+		return false;
+	}
+
+	/** 相对自身的那条路达到了没有（扩张的领土格或人口、被膜拜与恐惧对王的合计） */
+	bool RelativeDone(const FXWWorld& World, const FOracleSeat& Seat, int32 Tier, const FOracleGoal& G)
+	{
+		const FOracleParams& P = Params();
+		const FCivilizationHandle Civ = CivOfSeat(World, Seat);
+		auto Grew = [Tier](float Base, float Now, float Pct) { return Now >= FMath::Max(Base + 1.0f, Base * (1.0f + Pct * Tier / 100.0f)); };
+		switch (KindOf(G))
+		{
+		case EOracleKind::Expand: return G.Bases.Num() >= 2 && (Grew(G.Bases[0], TerritoryOf(World, Civ), P.ExpandGrowPct) || Grew(G.Bases[1], PeopleOf(World, Civ), P.ExpandGrowPct));
+		case EOracleKind::Worship: return G.Bases.Num() >= 1 && Grew(G.Bases[0], RegardSum(World, G.Target.AsPerson(), RespectKind), P.RegardGrowPct);
+		case EOracleKind::Dread: return G.Bases.Num() >= 1 && Grew(G.Bases[0], RegardSum(World, G.Target.AsPerson(), FearKind), P.RegardGrowPct);
+		default: return false;
 		}
 	}
 
@@ -917,7 +1206,7 @@ namespace
 		switch (Stage)
 		{
 		case EOracleStage::Hunt: return (!G.Foe.IsSet() || !Beatable(World, Own, G.Foe)) && !AtWar(World, Own, G.Foe) && NestNear(World, Own);
-		case EOracleStage::Arm: return !Seat.IsPerson() && G.Foe.IsSet() && !AtWar(World, Own, G.Foe) && !Beatable(World, Own, G.Foe);   // 神选宣不了战：跳过备战、宣战
+		case EOracleStage::Arm: return !Seat.IsPerson() && G.Foe.IsSet() && !AtWar(World, Own, G.Foe) && !Beatable(World, Own, G.Foe);   // 神选宣不了战：跳过备战、宣战；办成 = 做 档 件提升国力的事，或已经打得过（L9c 神谕重构）
 		case EOracleStage::Declare: return !Seat.IsPerson() && G.Foe.IsSet() && !AtWar(World, Own, G.Foe);
 		case EOracleStage::Engage: return G.Foe.IsSet() && AtWar(World, Own, G.Foe) && !EngagedRecently(World, Seat);
 		case EOracleStage::Renown: return CountTowardAtLeast(World, G.Target.AsPerson(), RespectKind, P.WorshipLine - P.NearLineGap) < G.Goal;
@@ -930,7 +1219,7 @@ namespace
 		}
 	}
 
-	bool IsCountedStage(EOracleStage Stage) { return Stage == EOracleStage::Engage || Stage == EOracleStage::Hunt || Stage == EOracleStage::Renown || Stage == EOracleStage::Intimidate; }
+	bool IsCountedStage(EOracleStage Stage) { return Stage == EOracleStage::Arm || Stage == EOracleStage::Engage || Stage == EOracleStage::Hunt || Stage == EOracleStage::Renown || Stage == EOracleStage::Intimidate; }
 
 	/** 填参数：先原条件，再按阶梯挑第一个还缺的那一阶（一阶就是一条完整的神谕：计数类要 档位 次，判断类要 1） */
 	bool Prepare(FXWWorld& World, const FOracleSeat& Seat, FGodHandle God, const FOracleTemplate& Def, int32 Tier, FOracleGoal& G)
@@ -956,7 +1245,7 @@ namespace
 		const FCivilizationHandle Own = CivOfSeat(World, Seat);
 		switch (G.Stage)
 		{
-		case EOracleStage::Arm: return Beatable(World, Own, G.Foe) ? 1.0f : 0.0f;
+		case EOracleStage::Arm: return Beatable(World, Own, G.Foe) ? G.Goal : G.Count;   // 历练、晋升、建成、项目交付各算一件（L9c 神谕重构）
 		case EOracleStage::Declare: return AtWar(World, Own, G.Foe) ? 1.0f : 0.0f;
 		case EOracleStage::Parts: return PartsReady(World, G.Target.AsPerson()) ? 1.0f : 0.0f;
 		case EOracleStage::Pioneer: return SiteProbe() && SiteProbe()(World, Own) ? 1.0f : 0.0f;
@@ -975,30 +1264,29 @@ namespace
 		const FCivilizationHandle CivH = CivOfSeat(World, Seat);
 		switch (Def->Kind)
 		{
-		case EOracleKind::Expand:
+		case EOracleKind::Expand:   // 建城、攻下城（Count），或领土格、人口涨了（L9c 神谕重构）
 		{
 			TArray<FCityHandle> Cities;
 			World.GetCities().GetCitiesOf(CivH, Cities);
-			return Cities.Num();
+			const int32 Tier = Seat.Main.First.Template == G.Template ? Seat.Main.Tier : Seat.Side.Tier;
+			return RelativeDone(World, Seat, Tier, G) ? G.Goal : FMath::Max((float)Cities.Num(), G.Base + G.Count);
 		}
-		case EOracleKind::Preach:
-		{
-			const FCity* City = World.GetCities().Find(G.Target.AsCity());
-			if (!City) { return 0.0f; }
-			int32 N = 0;
-			for (FPersonHandle P : City->Citizens) { const FPerson* Q = World.GetEntities().FindPerson(P); if (Q && Q->MainGod == G.God) { ++N; } }
-			return N;
-		}
-		case EOracleKind::Cultivate: return RankIndex(World, G.Target.AsPerson());
-		case EOracleKind::Diplomacy: return XWDiplomacy::GetOpinion(World, G.Target.AsCivilization(), CivH);
+		case EOracleKind::Preach: return BelieversIn(World, CivH, G.God);
+		case EOracleKind::Cultivate: return Def->bForeign ? (float)RankIndex(World, G.Target.AsPerson()) : (float)G.Count;
+		case EOracleKind::Diplomacy: return G.Count;
 		case EOracleKind::Explore:
 		{
 			const FCivilizationKnowledge* Know = World.GetKnowledge(CivH);
-			return Know && Know->IsExplored(G.TargetTile) ? 1.0f : 0.0f;
+			return G.Count > 0 ? G.Goal : Know ? (float)Know->GetExploredCount() : 0.0f;
 		}
-		case EOracleKind::Worship: return CountTowardAtLeast(World, G.Target.AsPerson(), RespectKind, XWParams::Get<FOracleParams>().WorshipLine);
-		case EOracleKind::Dread: return CountTowardAtLeast(World, G.Target.AsPerson(), FearKind, XWParams::Get<FOracleParams>().DreadLine);
-		case EOracleKind::Transgression: return G.Seen.Num();
+		case EOracleKind::Worship:
+		case EOracleKind::Dread:
+		{
+			const int32 Tier = Seat.Main.First.Template == G.Template ? Seat.Main.Tier : Seat.Side.Tier;
+			return RelativeDone(World, Seat, Tier, G) ? G.Goal : (float)G.Count;
+		}
+		case EOracleKind::Transgression: return G.Seen.Num() + G.Count;
+		case EOracleKind::Deed: return G.Count;
 		case EOracleKind::Support: { const FGod* Gd = World.GetGods().Find(G.Target.AsGod()); return Gd ? Gd->Reason : 0.0f; }
 		case EOracleKind::Reconcile:   // 两边对对方的仇恨、怨恨都降到 ReconcileLine 以下
 		{
@@ -1042,14 +1330,7 @@ namespace
 		if (G.Stage != EOracleStage::Own) { return false; }   // 阶梯：对象国没了、目标死了走作罢（OnDeath / Judge）
 		switch (Kind)
 		{
-		case EOracleKind::Cultivate: return !World.GetEntities().FindPerson(G.Target.AsPerson());
-		case EOracleKind::Seek: return G.Count == 0 && (G.Finder.IsSet() ? !World.GetEntities().FindPerson(G.Finder) : !World.GetEntities().FindPerson(G.Target.AsPerson()));
-		case EOracleKind::Preach:
-		{
-			const FCity* City = World.GetCities().Find(G.Target.AsCity());
-			return !City || City->Civilization != CivOfSeat(World, Seat);
-		}
-		case EOracleKind::Diplomacy: return !World.GetEntities().FindCivilization(G.Target.AsCivilization());
+		case EOracleKind::Cultivate: return XWOracles::Find(G.Template) && XWOracles::Find(G.Template)->bForeign && !World.GetEntities().FindPerson(G.Target.AsPerson());   // 本国的栽培不指定人（L9c 神谕重构）
 		case EOracleKind::Reconcile: return !World.GetEntities().FindPerson(G.Target.AsPerson()) || G.People.Num() == 0 || !World.GetEntities().FindPerson(G.People[0]);
 		default: return false;
 		}
@@ -1078,6 +1359,34 @@ namespace
 	}
 
 	/** 这位神能下哪些模板（这条线；附加池只给它自己） */
+	/**
+	 * 引导推进（L9c 神谕重构）：这一国多久没做这类事（读编年史里这一国最近一条对应的大事），0 ~ 1（GuideTurns 回合以上或从没做过 = 1）；
+	 * 编年史里对不上的种类按 0.5
+	 */
+	float Staleness(const FXWWorld& World, FCivilizationHandle Civ, EOracleKind Kind)
+	{
+		TArray<EChronicleKind> Marks;
+		switch (Kind)
+		{
+		case EOracleKind::Preach: Marks = { EChronicleKind::Preached }; break;
+		case EOracleKind::Cultivate: Marks = { EChronicleKind::Promoted }; break;
+		case EOracleKind::Offer: Marks = { EChronicleKind::Offered }; break;
+		case EOracleKind::Strike: case EOracleKind::Slaughter: case EOracleKind::Rage: case EOracleKind::Destruction: case EOracleKind::Madness: Marks = { EChronicleKind::WarDeclared, EChronicleKind::CityCaptured }; break;
+		case EOracleKind::Diplomacy: Marks = { EChronicleKind::PeaceMade }; break;
+		case EOracleKind::Explore: case EOracleKind::Decipher: Marks = { EChronicleKind::LandmarkCleared }; break;
+		case EOracleKind::Worship: Marks = { EChronicleKind::WonderBuilt }; break;
+		case EOracleKind::Lust: Marks = { EChronicleKind::Married }; break;
+		case EOracleKind::Abandon: Marks = { EChronicleKind::Divorced }; break;
+		default: return 0.5f;
+		}
+		const TArray<FChronicleEntry>& Entries = World.GetChronicle().GetEntries();
+		for (int32 I = Entries.Num() - 1; I >= 0; --I)
+		{
+			if (Entries[I].Civ == Civ && Marks.Contains(Entries[I].Kind)) { return FMath::Clamp((float)(World.GetCurrentTurn() - Entries[I].Turn) / FMath::Max(1, Params().GuideTurns), 0.0f, 1.0f); }
+		}
+		return 1.0f;
+	}
+
 	void Candidates(const FXWWorld& World, const FOracleSeat& Seat, FGodHandle God, EOracleLine Line, EOracleSource Source, TArray<const FOracleTemplate*>& Out, TArray<float>& Weights)
 	{
 		const FName Pathway = PathwayOf(World, God);
@@ -1091,6 +1400,8 @@ namespace
 			if (Seat.IsPerson() && (D.Kind == EOracleKind::Expand || D.Kind == EOracleKind::Diplomacy || D.Kind == EOracleKind::Still)) { continue; }   // 神选个人办不了国家的事
 			float W = D.Weight;
 			if (Line == EOracleLine::Main && (int32)D.Kind <= (int32)EOracleKind::Seek) { W *= GetGodWeight(Pathway, D.Kind); }
+			if (!Seat.IsPerson() && Line != EOracleLine::Gaze) { W *= 1.0f + Params().GuideBoost * Staleness(World, Seat.Receiver.AsCivilization(), D.Kind); }   // 引导推进（L9c 神谕重构）：好久没做的玩法多出
+			if (Line == EOracleLine::Gaze && Seat.Used.Contains(D.Id)) { continue; }   // 注视神谕：同一个人不重复抽同一条
 			if (W <= 0.0f) { continue; }
 			Out.Add(&D);
 			Weights.Add(W);
@@ -1509,7 +1820,7 @@ namespace
 		const FOracleParams& P = Params();
 		const int32 Turn = World.GetCurrentTurn();
 		if (Line == EOracleLine::Main) { Seat.Main = FOracleTask(); Seat.NextMain = Turn + P.MainGap; }
-		else { Seat.Side = FOracleTask(); Seat.NextSide = Turn + Rand(World).RandRange(P.SideGapMin, P.SideGapMax); }
+		else { Seat.Side = FOracleTask(); Seat.NextSide = Turn + (Seat.bGaze ? P.GazeCooldownTurns : Rand(World).RandRange(P.SideGapMin, P.SideGapMax)); }
 	}
 
 	FOracleTask& TaskOf(FOracleSeat& Seat, EOracleLine Line) { return Line == EOracleLine::Main ? Seat.Main : Seat.Side; }
@@ -1544,6 +1855,16 @@ namespace
 	{
 		FOracleTask& Task = TaskOf(Seat, Line);
 		if (!Task.IsSet()) { return; }
+		if (Task.Line == EOracleLine::Gaze)   // 注视神谕（L9c 神谕重构）：主信的神注视他，座关掉
+		{
+			XWDiag::Count(TEXT("OracleFulfilled"), Task.First.Template, DiagCivOf(World, Seat));
+			XWDiag::Count(TEXT("OracleGaze"), TEXT("Fulfilled"), DiagCivOf(World, Seat));
+			XWGaze::ForceGaze(World, Seat.God, Seat.Receiver.AsPerson());
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s fulfilled the gaze oracle %s"), *XWNetwork::GetNodeName(World, Seat.Receiver), *TemplateName(Task.First));
+			ClearLine(World, Seat, Line);
+			Seat.bClosed = true;
+			return;
+		}
 		const EErrandGrade Grade = ForceGrade ? *ForceGrade : GradeOf(World, Seat, Task);
 		FString Rewards = GiveRewards(World, Seat, Task, Task.First.God, Grade);
 		if (Task.IsDual()) { Rewards += XWText::Str(TEXT("Common.ListSep")) + GiveRewards(World, Seat, Task, Task.Second.God, Grade); }
@@ -1576,6 +1897,20 @@ namespace
 		const FOracleParams& P = Params();
 		FOracleTask Task = TaskOf(Seat, Line);
 		if (!Task.IsSet()) { return; }
+		if (Task.Line == EOracleLine::Gaze)   // 注视神谕失败（L9c 神谕重构）：同拒绝，另掉神性 档位 × GazeFailDivinityPerTier（占上限，进伤兵池）
+		{
+			XWDiag::Count(TEXT("OracleGaze"), TEXT("Failed"), DiagCivOf(World, Seat));
+			DiagEnd(World, Seat, Task, TEXT("Expired"));
+			ClearLine(World, Seat, Line);
+			RefuseGaze(World, Seat);
+			if (FPerson* Q = World.GetEntities().FindPerson(Seat.Receiver.AsPerson()))
+			{
+				const float Lost = FMath::Min(Q->BoundReason, Q->GetDivinityCeiling() * P.GazeFailDivinityPerTier * Task.Tier);
+				Q->BoundReason -= Lost;
+				Q->WoundedTroops += Lost;
+			}
+			return;
+		}
 		DiagEnd(World, Seat, Task, TEXT("Expired"));   // 先记（进度要在差事收掉前读）
 		if (Task.Errand != INDEX_NONE) { XWErrands::Finish(World, Task.Errand, false); }
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s failed %s"), *XWNetwork::GetNodeName(World, Seat.Receiver), *TemplateName(Task.First));
@@ -1622,7 +1957,8 @@ namespace
 		const EOracleKind K = KindOf(G);
 		const bool bCounted = G.Stage != EOracleStage::Own ? IsCountedStage(G.Stage)
 			: K == EOracleKind::Slaughter || K == EOracleKind::Rage || K == EOracleKind::Destruction || K == EOracleKind::Strike || K == EOracleKind::Worship
-			|| K == EOracleKind::Dread || K == EOracleKind::Preach || K == EOracleKind::Transgression || K == EOracleKind::Lust || K == EOracleKind::Decipher;
+			|| K == EOracleKind::Dread || K == EOracleKind::Preach || K == EOracleKind::Transgression || K == EOracleKind::Lust || K == EOracleKind::Decipher
+			|| K == EOracleKind::Cultivate || K == EOracleKind::Diplomacy || K == EOracleKind::Explore;
 		if (!bCounted || G.Goal - G.Base < 2.0f - KINDA_SMALL_NUMBER) { return false; }
 		return GoalProgress(World, Seat, Task, G) >= Params().PartialShare - KINDA_SMALL_NUMBER;
 	}
@@ -1671,10 +2007,11 @@ namespace
 	}
 
 	/** 越界：本国（或神选）的人现在站在哪几国的国境里 */
-	void TrackBorders(const FXWWorld& World, const FOracleSeat& Seat, FOracleGoal& G)
+	void TrackBorders(const FXWWorld& World, const FOracleSeat& Seat, FOracleGoal& G, int32 Tier)
 	{
-		if (KindOf(G) != EOracleKind::Transgression) { return; }
+		if (KindOf(G) != EOracleKind::Transgression || G.Stage != EOracleStage::Own) { return; }
 		const FCivilizationHandle Own = CivOfSeat(World, Seat);
+		const FCity* Cap = World.GetCities().Find(World.GetCities().GetCapitalOf(Own));
 		TArray<FPersonHandle> Walkers;
 		SeatWalkers(World, Seat, Walkers);
 		for (FPersonHandle H : Walkers)
@@ -1682,6 +2019,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			const FCity* Owner = P ? World.GetCities().Find(World.GetCities().GetTileOwner(P->TileIndex)) : nullptr;
 			if (Owner && Owner->Civilization.IsSet() && Owner->Civilization != Own) { G.Seen.AddUnique(Owner->Civilization); }
+			if (P && Cap && G.Count == 0 && World.GetGrid().GetDistance(Cap->CenterTile, P->TileIndex) >= Params().FarWalkPerTier * Tier) { G.Count = 1; }   // 走到离首都 档 × FarWalkPerTier 格外（L9c 神谕重构）
 		}
 	}
 
@@ -1750,7 +2088,7 @@ namespace
 		const int32 Turn = World.GetCurrentTurn();
 		for (const FOracleSeat& S : World.Oracles.Seats)
 		{
-			if (S.bClosed || !S.IsPerson()) { continue; }
+			if (S.bClosed || !S.IsPerson() || S.bGaze) { continue; }
 			FPerson* P = World.GetEntities().FindPerson(S.Receiver.AsPerson());
 			FGod* G = World.GetGods().Find(S.God);
 			if (!P || !G || !G->IsAlive() || P->LastEngagedTurn != Turn || P->IsIncapacitated()) { continue; }
@@ -1782,7 +2120,7 @@ namespace
 	}
 
 	/**
-	 * 要走路的几种（探索、远行、寻人、越界）：从首都走过去要几回合 × WalkSlack（寻人来回；越界按最近一国的边 × 要进几国）；别的返回 0。
+	 * 要走路的几种（寻人、越界；探索 L9c 神谕重构起看已探格涨几成，不再有目标格）：从首都走过去要几回合 × WalkSlack（寻人来回；越界按最近一国的边 × 要进几国）；别的返回 0。
 	 * 一回合按 WalkTilesPerTurn 格算，看得见就算到（视野 2 格）
 	 */
 	int32 WalkTurns(const FXWWorld& World, const FOracleSeat& Seat, const FOracleGoal& G)
@@ -1797,7 +2135,6 @@ namespace
 		float Tiles = 0.0f;
 		switch (KindOf(G))
 		{
-		case EOracleKind::Explore: Tiles = FMath::Max(0, World.GetGrid().GetDistance(From, G.TargetTile) - 2); break;
 		case EOracleKind::Seek:
 		{
 			const FPerson* T = World.GetEntities().FindPerson(G.Target.AsPerson());
@@ -1823,7 +2160,8 @@ namespace
 		const EOracleLine Line = Seat.ChoiceLine;
 		Seat.Choices.Reset();
 		Task.DealtTurn = World.GetCurrentTurn();
-		Task.Deadline = Task.DealtTurn + FMath::Max(TurnsForTier(Task.Tier), WalkTurns(World, Seat, Task.First)) - 1;   // 要走路的按路程（用户 2026-10-30 定庚）
+		Task.Deadline = Task.DealtTurn + FMath::Max(TurnsForTier(Task.Tier), WalkTurns(World, Seat, Task.First)) - 1;
+		if (Seat.bGaze) { Seat.Used.AddUnique(Task.First.Template); }   // 注视神谕：同一个人不重复抽同一条   // 要走路的按路程（用户 2026-10-30 定庚）
 		const FString Words = DescribeTask(World, Seat, Task);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s accepts %s from %s"), *XWNetwork::GetNodeName(World, Seat.Receiver), *TemplateName(Task.First), *GodName(World, Seat.God));
 		XWDiag::Count(TEXT("OracleAccepted"), Task.First.Template, DiagCivOf(World, Seat));   // 长跑的覆盖表（L8c1-4）
@@ -1859,14 +2197,17 @@ namespace
 			{
 			case EOracleKind::Slaughter: if (IsSeatPerson(World, S, Slayer)) { ++G.Count; } break;
 			case EOracleKind::Strike: if (IsSeatPerson(World, S, Slayer) && DeadGod.IsSet() && FNetNode::Of(DeadGod) == G.Target) { ++G.Count; } break;
-			case EOracleKind::Pain: if (G.Target.AsPerson() == Dead || XWKin::IsCloseKin(World, Dead, G.Target.AsPerson())) { ++G.Count; } break;   // 他死了，或他的近亲死了
+			case EOracleKind::Pain: if (G.Target.AsPerson() == Dead || XWKin::IsCloseKin(World, Dead, G.Target.AsPerson()) || (!D->IsMonster() && HatedBySeat(World, S, Dead))) { ++G.Count; } break;   // 他（或近亲）死了；任何被这一座的人恨着的人死了也算（L9c 神谕重构）
 			case EOracleKind::Guard: if (G.People.Contains(Dead)) { G.bBroken = true; } break;
-			case EOracleKind::Despair: if (Dead != G.Target.AsPerson() && World.GetEntities().FindPerson(G.Target.AsPerson()) && XWNetwork::Cares(World, G.Target.AsPerson(), Dead, XWParams::Get<FOracleParams>().CareLine)) { ++G.Count; } break;   // 他在乎的人死了
+			case EOracleKind::Despair:   // 他在乎的人死了；这一座的人杀了人、或交战国有人死了也算（总有人失去在乎的人，L9c 神谕重构）
+				if ((Dead != G.Target.AsPerson() && World.GetEntities().FindPerson(G.Target.AsPerson()) && XWNetwork::Cares(World, G.Target.AsPerson(), Dead, XWParams::Get<FOracleParams>().CareLine))
+					|| (!D->IsMonster() && (IsSeatPerson(World, S, Slayer) || AtWar(World, CivOfSeat(World, S), D->Civilization)))) { ++G.Count; }
+				break;
 			default: break;
 			}
 			// 作罢（L9c 神谕过期 X2）：目标不是死在本国（神选）手里——栽培、寻人、绝望、疯狂、执念、调和的目标
 			const EOracleKind K = KindOf(G);
-			const bool bTargetKind = K == EOracleKind::Cultivate || K == EOracleKind::Seek || K == EOracleKind::Despair || K == EOracleKind::Madness || K == EOracleKind::Obsession || K == EOracleKind::Reconcile;
+			const bool bTargetKind = K == EOracleKind::Reconcile || K == EOracleKind::Deed;   // 别的种类有别的路，目标死了不作罢（L9c 神谕重构）
 			if (bTargetKind && (G.Target.AsPerson() == Dead || (K == EOracleKind::Reconcile && G.People.Contains(Dead))) && !IsSeatPerson(World, S, Slayer)) { G.bVoid = true; }
 		});
 	}
@@ -1879,28 +2220,116 @@ namespace
 			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
 			{
 				const EOracleKind K = KindOf(G);
-				if (K == EOracleKind::Rage && Event.Id == TEXT("Berserk") && IsSeatPerson(World, S, Event.Person)) { ++G.Count; }
-				if (K == EOracleKind::Madness && G.Target.AsPerson() == Event.Person) { ++G.Count; }
+				if (K == EOracleKind::Rage && Event.Id == TEXT("Berserk") && IsSeatPerson(World, S, Event.Person)) { G.Count = FMath::Max(G.Count + 1, FMath::RoundToInt(G.Goal)); }   // 发狂一次算满（L9c 神谕重构）
+				const FPerson* Broken = World.GetEntities().FindPerson(Event.Person);
+				if (K == EOracleKind::Madness && (G.Target.AsPerson() == Event.Person || (Broken && !Broken->IsMonster() && Broken->Civilization != CivOfSeat(World, S)))) { ++G.Count; }   // 任何别国的人心气崩溃都算
 			});
 			break;
-		case EWorldEventKind::EnteredBattle:   // 阶梯（L9c 神谕过期）：出战、剿怪——这一座的人进了交战
-			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if ((G.Stage == EOracleStage::Engage || G.Stage == EOracleStage::Hunt) && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } });
+		case EWorldEventKind::EnteredBattle:   // 出战、剿怪、狂怒（L9c 神谕重构：交战 档 次）——这一座的人进了交战
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+			{
+				if (!IsSeatPerson(World, S, Event.Person)) { return; }
+				if (G.Stage == EOracleStage::Engage || G.Stage == EOracleStage::Hunt || (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Rage)) { ++G.Count; }
+			});
 			break;
-		case EWorldEventKind::Executed:   // 立威：这一座的人处决了倒下的人
-			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Intimidate && IsSeatPerson(World, S, Event.Other)) { ++G.Count; } });
+		case EWorldEventKind::Executed:   // 恐惧：这一座的人处决了倒下的人
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Dread && IsSeatPerson(World, S, Event.Other)) { ++G.Count; } });
 			break;
-		case EWorldEventKind::Promoted:   // 显赫（神选）：他晋升了
-			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Renown && S.IsPerson() && S.Receiver.AsPerson() == Event.Person) { ++G.Count; } });
+		case EWorldEventKind::Promoted:   // 栽培、备战：本国有人晋升；被膜拜：晋升到司祭以上（L9c 神谕重构）
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+			{
+				if (!IsSeatPerson(World, S, Event.Person)) { return; }
+				const EOracleKind K = KindOf(G);
+				if ((G.Stage == EOracleStage::Own && K == EOracleKind::Cultivate) || G.Stage == EOracleStage::Arm) { ++G.Count; }
+				if (G.Stage == EOracleStage::Own && K == EOracleKind::Worship && Event.Count >= (int32)ESequenceRank::Priest) { ++G.Count; }
+			});
 			break;
-		case EWorldEventKind::Chronicle:   // 显赫（文明座）：本国建成神迹、攻下城、办成别的神谕——都给王加尊敬
+		case EWorldEventKind::Chronicle:   // 被膜拜（文明座）：本国建成神迹、攻下城、办成别的神谕——都给王加尊敬
 		{
 			const EChronicleKind CK = (EChronicleKind)Event.ChronicleKind;
 			if (CK != EChronicleKind::WonderBuilt && CK != EChronicleKind::CityCaptured && CK != EChronicleKind::OracleFulfilled) { break; }
-			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Renown && !S.IsPerson() && S.Receiver.AsCivilization() == Event.Civ) { ++G.Count; } });
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Worship && !S.IsPerson() && S.Receiver.AsCivilization() == Event.Civ) { ++G.Count; } });
 			break;
 		}
-		case EWorldEventKind::Downed:   // 痛苦：目标倒下
-			ForEachActiveGoal(World, [&](FOracleSeat&, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Pain && G.Target.AsPerson() == Event.Person) { ++G.Count; } });
+		case EWorldEventKind::Downed:   // 痛苦：目标或任何被这一座的人恨着的人倒下；被膜拜：这一座的人打倒了别国的人（L9c 神谕重构）
+		{
+			const FPerson* Fallen = World.GetEntities().FindPerson(Event.Person);
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+			{
+				if (G.Stage != EOracleStage::Own) { return; }
+				const EOracleKind K = KindOf(G);
+				if (K == EOracleKind::Pain && (G.Target.AsPerson() == Event.Person || (Fallen && !Fallen->IsMonster() && HatedBySeat(World, S, Event.Person)))) { ++G.Count; }
+				if (K == EOracleKind::Worship && Fallen && !Fallen->IsMonster() && Fallen->Civilization != CivOfSeat(World, S) && IsSeatPerson(World, S, Event.Other)) { ++G.Count; }
+			});
+			break;
+		}
+		case EWorldEventKind::CityFounded:   // 扩张：建了一座城
+		case EWorldEventKind::CityChangedHands:   // 扩张：攻下一座城；打击：攻下对头信徒国的城
+		{
+			const bool bCaptured = Event.Kind == EWorldEventKind::CityChangedHands;
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+			{
+				if (bCaptured && KindOf(G) == EOracleKind::Guard && G.Target.AsCity() == Event.City) { G.bBroken = true; }   // 守护：守的城丢了
+				if (G.Stage != EOracleStage::Own || S.IsPerson() || S.Receiver.AsCivilization() != Event.Civ) { return; }
+				const EOracleKind K = KindOf(G);
+				if (K == EOracleKind::Expand) { ++G.Count; }
+				if (bCaptured && K == EOracleKind::Strike && G.Target.Kind == ENetNodeKind::God && World.FindGodOf(Event.OtherCiv) == G.Target.AsGod()) { ++G.Count; }
+			});
+			break;
+		}
+		case EWorldEventKind::EdictDone:   // 栽培（历练）、外交（派使节、援助、通商、结盟、联姻、议和）、执念（美人计）、抛弃（离间）办成（L9c 神谕重构）
+		{
+			const FName Id = Event.Id;
+			const bool bDiplo = Id == TEXT("Envoy") || Id == TEXT("Aid") || Id == TEXT("Trade") || Id == TEXT("Alliance") || Id == TEXT("MarriageAlliance") || Id == TEXT("MakePeace") || Id == TEXT("MarketTrade");
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+			{
+				if (G.Stage != EOracleStage::Own || S.IsPerson() || S.Receiver.AsCivilization() != Event.Civ) { return; }
+				const EOracleKind K = KindOf(G);
+				if ((K == EOracleKind::Cultivate && Id == TEXT("Training")) || (K == EOracleKind::Diplomacy && bDiplo) || (K == EOracleKind::Obsession && Id == TEXT("Honeytrap")) || (K == EOracleKind::Abandon && Id == TEXT("SowDiscord"))) { ++G.Count; }
+			});
+			break;
+		}
+		case EWorldEventKind::DealAccepted:   // 外交：谈成、盟约变动、代表团到了
+		case EWorldEventKind::PactChanged:
+		case EWorldEventKind::DelegationArrived:
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+			{
+				if (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Diplomacy && !S.IsPerson() && (S.Receiver.AsCivilization() == Event.Civ || S.Receiver.AsCivilization() == Event.OtherCiv)) { ++G.Count; }
+			});
+			break;
+		case EWorldEventKind::ExploreDone:   // 探索：本国的人探完一处落叶之地
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Explore && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } });
+			break;
+		case EWorldEventKind::Sheltered:   // 寻人：无归属的人入了本国籍
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Seek && CivOfSeat(World, S) == Event.Civ) { G.Count = FMath::Max(G.Count, 1); } });
+			break;
+		case EWorldEventKind::Captured:   // 寻人：这一座的人俘获了人
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Seek && IsSeatPerson(World, S, Event.Other)) { G.Count = FMath::Max(G.Count, 1); } });
+			break;
+		case EWorldEventKind::Built:   // 备战：本国的城建成了东西（静守另在下面）
+		case EWorldEventKind::ProjectDelivered:
+		{
+			const FCity* City = World.GetCities().Find(Event.City);
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask& T, FOracleGoal& G)
+			{
+				if (!City || City->Civilization != CivOfSeat(World, S)) { return; }
+				if (G.Stage == EOracleStage::Arm) { ++G.Count; }
+				if (Event.Kind == EWorldEventKind::Built && KindOf(G) == EOracleKind::Still && Event.Count != INDEX_NONE && Event.Count >= T.DealtTurn) { G.bBroken = true; }   // 静守：建成接下以后才开工的东西（L9c 神谕过期）
+			});
+			break;
+		}
+		case EWorldEventKind::CitySacked:   // 毁灭：城破处置；恐惧：屠城（L9c 神谕重构）
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+			{
+				if (G.Stage != EOracleStage::Own || CivOfSeat(World, S) != Event.Civ) { return; }
+				const EOracleKind K = KindOf(G);
+				if (K == EOracleKind::Destruction || (K == EOracleKind::Dread && Event.Id == TEXT("Massacre"))) { ++G.Count; }
+			});
+			break;
+		case EWorldEventKind::Cheated:   // 执念：本国有人发现出轨、发现第三者、禁忌之恋败露（嫉妒、执迷由此而起）
+		case EWorldEventKind::RivalFound:
+		case EWorldEventKind::ForbiddenLoveFound:
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Obsession && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } });
 			break;
 		case EWorldEventKind::Married:   // 色欲：结婚、露水情缘、成了恋人（L6-8）
 		case EWorldEventKind::Fling:
@@ -1913,25 +2342,29 @@ namespace
 			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Abandon && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } });
 			break;
 		case EWorldEventKind::TrialDone:   // 解密（L8a）：本国的探索一章出了线索或突破；显赫（神选，L9c 神谕过期）：他探索出了突破
-			if (Event.Count >= 1) { ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Decipher && G.Stage == EOracleStage::Own && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } }); }
+			if (Event.Count >= 1) { ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if ((KindOf(G) == EOracleKind::Decipher || KindOf(G) == EOracleKind::Explore) && G.Stage == EOracleStage::Own && IsSeatPerson(World, S, Event.Person)) { ++G.Count; } }); }   // 探索：探索点一章出了结果也算（L9c 神谕重构）
 			if (Event.Count >= 2) { ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Renown && S.IsPerson() && S.Receiver.AsPerson() == Event.Person) { ++G.Count; } }); }
 			break;
-		case EWorldEventKind::ImprovementPillaged:   // 毁灭
-			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Destruction && IsSeatPerson(World, S, Event.Other)) { ++G.Count; } });
-			break;
-		case EWorldEventKind::CityChangedHands:   // 守护：守的城丢了
-			ForEachActiveGoal(World, [&](FOracleSeat&, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Guard && G.Target.AsCity() == Event.City) { G.bBroken = true; } });
-			break;
-		case EWorldEventKind::Built:   // 静守：本国建成了接下以后才开工的东西（Count = 排进队列的回合；L9c 神谕过期：之前排的照常建完不算破）
-			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask& T, FOracleGoal& G)
+		case EWorldEventKind::ImprovementPillaged:   // 毁灭；打击：劫掠对头信徒国的改良（L9c 神谕重构）
+		{
+			const FCity* Owner = World.GetCities().Find(Event.City);
+			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
 			{
-				const FCity* City = World.GetCities().Find(Event.City);
-				if (KindOf(G) == EOracleKind::Still && City && City->Civilization == CivOfSeat(World, S) && Event.Count != INDEX_NONE && Event.Count >= T.DealtTurn) { G.bBroken = true; }
+				if (G.Stage != EOracleStage::Own || !IsSeatPerson(World, S, Event.Other)) { return; }
+				const EOracleKind K = KindOf(G);
+				if (K == EOracleKind::Destruction) { ++G.Count; }
+				if (K == EOracleKind::Strike && Owner && G.Target.Kind == ENetNodeKind::God && World.FindGodOf(Owner->Civilization) == G.Target.AsGod()) { ++G.Count; }
 			});
 			break;
-		case EWorldEventKind::Attacked:   // 静守：本国的人出手打人
+		}
+
+		case EWorldEventKind::Attacked:   // 静守：本国的人出手打别国的人（打怪不算，L9c 神谕重构）
+		{
+			const FPerson* Victim = World.GetEntities().FindPerson(Event.Person);
+			if (!Victim || Victim->IsMonster()) { break; }
 			ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (KindOf(G) == EOracleKind::Still && IsSeatPerson(World, S, Event.Other)) { G.bBroken = true; } });
 			break;
+		}
 		case EWorldEventKind::EdictIssued:   // 小阿卡纳（L8c5t）：这一国下了认的花色的敕令，手上的神谕记点（神选的座第一版不记）
 		{
 			if (Event.Civ.IsSet() && (Event.Id == TEXT("DeclareWar") || Event.Id == TEXT("SurpriseWar") || Event.Id == TEXT("HolyWar")))   // 长跑诊断：神谕带来的宣战（对象是手上打仗神谕的交战对象），给「相遇与打仗」分清来源
@@ -1944,9 +2377,13 @@ namespace
 					}
 				}
 			}
-			if (Event.Civ.IsSet() && (Event.Id == TEXT("Execute") || Event.Id == TEXT("Hostage")))   // 立威（L9c 神谕过期）：王下了处决、扣人质
+			if (Event.Civ.IsSet() && (Event.Id == TEXT("Execute") || Event.Id == TEXT("Hostage") || Event.Id == TEXT("Training")))   // 恐惧：王下了处决、扣人质（贬斥不算，用户定）；备战：历练（L9c 神谕重构）
 			{
-				ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G) { if (G.Stage == EOracleStage::Intimidate && !S.IsPerson() && S.Receiver.AsCivilization() == Event.Civ) { ++G.Count; } });
+				ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask&, FOracleGoal& G)
+				{
+					if (S.IsPerson() || S.Receiver.AsCivilization() != Event.Civ) { return; }
+					if (Event.Id == TEXT("Training") ? G.Stage == EOracleStage::Arm : (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Dread)) { ++G.Count; }
+				});
 			}
 			if (!Event.Civ.IsSet() || Event.Count < 0 || Event.Count >= (int32)ETarotSuit::Num) { break; }
 			const ETarotSuit Suit = (ETarotSuit)Event.Count;   // 敕令那边把花色、点数写在事件里（神谕不回头调敕令）
@@ -2093,7 +2530,7 @@ namespace
 		ForEachActiveGoal(World, [&](FOracleSeat& S, FOracleTask& T, FOracleGoal& G)
 		{
 			if (G.Stage == EOracleStage::Own && G.God == God && CivOfSeat(World, S) == Civ && OfferMatches(G, T.Tier, bPerson, bMonster, ItemTier)) { ++G.Count; }
-			if (G.Stage == EOracleStage::Intimidate && bPerson && !S.IsPerson() && S.Receiver.AsCivilization() == Civ) { ++G.Count; }   // 立威：献祭了一个人（L9c 神谕过期）
+			if (G.Stage == EOracleStage::Own && KindOf(G) == EOracleKind::Dread && bPerson && !S.IsPerson() && S.Receiver.AsCivilization() == Civ) { ++G.Count; }   // 恐惧：献祭了一个人（L9c 神谕重构）
 		});
 		// 别献他：不管献给谁都算破
 		if (Victim.IsSet())
@@ -2149,7 +2586,7 @@ float GetGodWeight(FName Pathway, EOracleKind Kind)
 
 const FOracleSeat* FindSeat(const FXWWorld& World, FNetNode Receiver, FGodHandle God)
 {
-	return World.Oracles.Seats.FindByPredicate([&](const FOracleSeat& S) { return !S.bClosed && S.Receiver == Receiver && S.God == God; });
+	return World.Oracles.Seats.FindByPredicate([&](const FOracleSeat& S) { return !S.bClosed && !S.bGaze && S.Receiver == Receiver && S.God == God; });
 }
 
 const FOracleSeat* FindCivSeat(const FXWWorld& World, FCivilizationHandle Civ)
@@ -2159,7 +2596,7 @@ const FOracleSeat* FindCivSeat(const FXWWorld& World, FCivilizationHandle Civ)
 
 FGodHandle GetChosenGod(const FXWWorld& World, FPersonHandle Person)
 {
-	const FOracleSeat* S = World.Oracles.Seats.FindByPredicate([&](const FOracleSeat& X) { return !X.bClosed && X.IsPerson() && X.Receiver.AsPerson() == Person; });
+	const FOracleSeat* S = World.Oracles.Seats.FindByPredicate([&](const FOracleSeat& X) { return !X.bClosed && !X.bGaze && X.IsPerson() && X.Receiver.AsPerson() == Person; });
 	return S ? S->God : FGodHandle();
 }
 
@@ -2174,7 +2611,7 @@ void Tick(FXWWorld& World)
 {
 	const FOracleParams& P = Params();
 	const int32 Turn = World.GetCurrentTurn();
-	if (XWAging::IsNewYear(World) || World.Oracles.Seats.Num() == 0) { RefreshChosenNow(World); }
+	if (XWAging::IsNewYear(World) || World.Oracles.Seats.Num() == 0) { RefreshChosenNow(World); RefreshGazeSeats(World); }
 
 	// 文明座：有神、有城的文明（注册表序）
 	TArray<FCivilizationHandle> Civs;
@@ -2203,9 +2640,10 @@ void Tick(FXWWorld& World)
 			FOracleSeat& S = World.Oracles.Seats[I];
 			FOracleTask& T = TaskOf(S, Line);
 			if (!T.IsSet()) { continue; }
+			if (S.bGaze && Line == EOracleLine::Side && KindOf(T.First) == EOracleKind::Deed) { DoDeed(World, S, T); }   // 注视神谕：走到对象身边就当场做
 			TrackSeek(World, S, T.First);
-			TrackBorders(World, S, T.First);
-			if (T.IsDual()) { TrackSeek(World, S, T.Second); TrackBorders(World, S, T.Second); }
+			TrackBorders(World, S, T.First, T.Tier);
+			if (T.IsDual()) { TrackSeek(World, S, T.Second); TrackBorders(World, S, T.Second, T.Tier); }
 			Judge(World, World.Oracles.Seats[I], Line);
 		}
 		TickDeceit(World, World.Oracles.Seats[I]);
@@ -2213,6 +2651,12 @@ void Tick(FXWWorld& World)
 		FOracleSeat& S = World.Oracles.Seats[I];
 		const bool bPlayer = !S.IsPerson() && World.IsPlayerControlled(S.Receiver.AsCivilization());
 		// 摆着的三条：规则兜底当场挑；玩家的主线不挑就挡回合（玩家事件「神谕待挑」，用户 2026-10-26 定），支线到时候没挑就作罢
+		if (S.Choices.Num() > 0 && S.bGaze)   // 注视神谕：他自己定接不接（照办伤到的人 × 在乎度对照信仰）
+		{
+			const int32 Pick = GazeDecide(World, S);
+			if (Pick == INDEX_NONE) { RefuseGaze(World, S); } else { Accept(World, S, Pick); }
+			continue;
+		}
 		if (S.Choices.Num() > 0)
 		{
 			if (!bPlayer) { Accept(World, S, RulePick(World, S)); }
@@ -2224,10 +2668,16 @@ void Tick(FXWWorld& World)
 			continue;
 		}
 		if (!S.Main.IsSet() && !S.IsPerson() && Turn >= S.NextMain) { Deal3(World, S, EOracleLine::Main); }
-		else if (!S.Side.IsSet() && Turn >= S.NextSide) { Deal3(World, S, EOracleLine::Side); }
+		else if (!S.Side.IsSet() && Turn >= S.NextSide) { Deal3(World, S, S.bGaze ? EOracleLine::Gaze : EOracleLine::Side); }
 		if (S.Choices.Num() == 0) { continue; }
 		const FString Who = XWNetwork::GetNodeName(World, S.Receiver);
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s offers %d %s oracles to %s"), *GodName(World, S.God), S.Choices.Num(), GetOracleLineId(S.ChoiceLine), *Who);
+		if (S.bGaze)
+		{
+			const int32 Pick = GazeDecide(World, S);
+			if (Pick == INDEX_NONE) { RefuseGaze(World, S); } else { Accept(World, S, Pick); }
+			continue;
+		}
 		if (!bPlayer) { Accept(World, S, RulePick(World, S)); }
 	}
 	AidChosen(World);
@@ -2672,6 +3122,7 @@ bool NeedsWalkers(const FXWWorld& World, const FOracleSeat& Seat, const FOracleT
 	default: return false;
 	}
 	const EOracleKind K = KindOf(G);
+	if (K == EOracleKind::Deed) { return G.Count == 0 && G.Target.Kind == ENetNodeKind::Person && G.Target != Seat.Receiver; }   // 注视神谕：走到对象身边
 	if (K == EOracleKind::Explore || K == EOracleKind::Seek || K == EOracleKind::Transgression) { return true; }
 	const FCivilizationHandle Own = CivOfSeat(World, Seat);
 	return IsWarKind(K) && (AtWar(World, Own, G.Foe) || ((K == EOracleKind::Slaughter || K == EOracleKind::Rage) && NestNear(World, Own)));
@@ -2696,7 +3147,14 @@ FOracleWalkGoal GetWalkGoal(const FXWWorld& World, FPersonHandle Person)
 	if (G.Stage == EOracleStage::Engage) { FightFoe(); }
 	else if (G.Stage == EOracleStage::Hunt) { FightMonster(); }
 	else if (G.Stage == EOracleStage::Pioneer) { Out.Mode = EOracleWalk::Scout; Out.Tile = From; }
-	else if (K == EOracleKind::Explore) { Out.Mode = EOracleWalk::Walk; Out.Tile = G.TargetTile; }
+	else if (K == EOracleKind::Deed)
+	{
+		const FPerson* T = World.GetEntities().FindPerson(G.Target.AsPerson());
+		const FCity* In = World.GetCities().Find(World.GetCities().GetCityOf(G.Target.AsPerson()));
+		Out.Mode = EOracleWalk::Walk;
+		Out.Tile = T && T->IsOnMap() ? T->TileIndex : In ? In->CenterTile : INDEX_NONE;
+	}
+	else if (K == EOracleKind::Explore) { Out.Mode = EOracleWalk::Scout; Out.Tile = From; }   // 已探的格涨几成：往没探过的地方走（L9c 神谕重构）
 	else if (K == EOracleKind::Seek)
 	{
 		const FPerson* T = World.GetEntities().FindPerson(G.Target.AsPerson());
@@ -2739,6 +3197,71 @@ bool WantsOffer(const FXWWorld& World, FCivilizationHandle Civ, bool* bOutPerson
 	if (!S || !S->Main.IsSet() || KindOf(S->Main.First) != EOracleKind::Offer || S->Main.First.Stage != EOracleStage::Own || S->Main.First.Count > 0) { return false; }
 	if (bOutPerson) { *bOutPerson = S->Main.Tier >= 3; }
 	return true;
+}
+
+namespace
+{
+	/** 保底（L9c 神谕重构）：付得起什么——首都库里档位以上、档最低的一件物；没有就国库 档位 × FallbackDivinityPerTier 神性；都没有返回 false */
+	bool SettlePayment(const FXWWorld& World, FCivilizationHandle Civ, const FOracleTask& Task, FItemHandle& OutItem, float& OutDivinity)
+	{
+		OutItem = FItemHandle();
+		OutDivinity = 0.0f;
+		TArray<FItemHandle> Items;
+		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(Civ), Items);
+		int32 BestTier = MAX_int32;
+		for (FItemHandle H : Items) { const FItemInstance* It = World.Items.Find(H); if (It && It->Tier >= Task.Tier && It->Tier < BestTier) { BestTier = It->Tier; OutItem = H; } }
+		if (OutItem.IsSet()) { return true; }
+		const float Need = Task.Tier * Params().FallbackDivinityPerTier;
+		if (XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Divinity) >= Need) { OutDivinity = Need; return true; }
+		return false;
+	}
+}
+
+FCommandResult CheckSettle(const FXWWorld& World, FCivilizationHandle Civ, bool bSide)
+{
+	const FOracleSeat* S = FindCivSeat(World, Civ);
+	const FOracleTask* T = S ? (bSide ? &S->Side : &S->Main) : nullptr;
+	if (!T || !T->IsSet() || T->Source == EOracleSource::Adam || T->Line == EOracleLine::Gaze) { return Make(false, TEXT("NoOracle"), TEXT("Command.OracleNoMain")); }
+	FItemHandle Item;
+	float Divinity = 0.0f;
+	if (!SettlePayment(World, Civ, *T, Item, Divinity)) { return Make(false, TEXT("CannotAfford"), TEXT("Command.SettleCannotAfford")); }
+	return Make(true, TEXT("Ok"), TEXT("Command.Ok"));
+}
+
+FCommandResult Settle(FXWWorld& World, FCivilizationHandle Civ, bool bSide)
+{
+	FCommandResult R = CheckSettle(World, Civ, bSide);
+	if (!R.bOk) { return R; }
+	FOracleSeat* S = FindSeatMutable(World, FNetNode::Of(Civ), World.FindGodOf(Civ));
+	FOracleTask& T = bSide ? S->Side : S->Main;
+	FItemHandle Item;
+	float Divinity = 0.0f;
+	SettlePayment(World, Civ, T, Item, Divinity);
+	FGod* G = World.GetGods().Find(T.First.God);
+	if (FItemInstance* It = World.Items.Find(Item))   // 物：凝固的理性进这位神（走守恒入口），销毁
+	{
+		if (G && !G->bIsPlayerGod) { World.GetReasonPool().MoveIntoField(G->Reason, It->StoredReason); It->StoredReason = 0.0f; }
+		XWItems::Destroy(World, Item);
+	}
+	else if (Divinity > 0.0f)   // 神性：国库给这位神
+	{
+		XWHoldings::Spend(World, FHolder::Treasury(Civ), EYieldType::Divinity, Divinity, TEXT("OracleSettle"));
+		if (G) { G->Divinity += Divinity; }
+	}
+	XWDiag::Count(TEXT("OracleCiv"), TEXT("Settled"), Civ.Index);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s settles %s by paying (item %d, divinity %.0f)"), *XWNetwork::GetNodeName(World, S->Receiver), *TemplateName(T.First), Item.Index, Divinity);
+	if (T.Errand != INDEX_NONE) { XWErrands::Finish(World, T.Errand, true); }
+	EErrandGrade Common = EErrandGrade::Common;
+	Succeed(World, *S, bSide ? EOracleLine::Side : EOracleLine::Main, &Common);
+	return R;
+}
+
+bool WantsSettle(const FXWWorld& World, FCivilizationHandle Civ, bool bSide)
+{
+	const FOracleSeat* S = FindCivSeat(World, Civ);
+	const FOracleTask* T = S ? (bSide ? &S->Side : &S->Main) : nullptr;
+	if (!T || !T->IsSet() || T->Deadline - World.GetCurrentTurn() > Params().FallbackTurns || GetProgress(World, *S, *T) >= Params().FallbackProgressLine) { return false; }
+	return CheckSettle(World, Civ, bSide).bOk;
 }
 
 float GetBlightPercent(const FXWWorld& World, FCityHandle City)

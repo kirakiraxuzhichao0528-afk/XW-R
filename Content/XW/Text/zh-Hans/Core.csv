@@ -773,6 +773,7 @@ Command.OracleBadSlot,没有这一条
 Command.OracleMustChoose,主线神谕必须挑一条
 Command.OracleNoChoices,现在没有摆着待挑的神谕
 Command.OracleNoMain,手上没有犹格的主线神谕
+Command.SettleCannotAfford,首都库里没有档位以上的物，国库的神性也不够
 Command.OracleStillWatched,上一次谎报还在被犹格看着
 Memo.SacrificePlea.Said,{Speaker}求王：别把我献给{God}。
 Memo.SacrificePlea.Inner.True,我还不想死。

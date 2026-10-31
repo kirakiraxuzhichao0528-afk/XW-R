@@ -544,6 +544,21 @@ namespace
 		V.Field(TEXT("WalkSlack"), P.WalkSlack);
 		V.Field(TEXT("WalkTilesPerTurn"), P.WalkTilesPerTurn);
 		V.Field(TEXT("PartialShare"), P.PartialShare);
+		V.Field(TEXT("ExpandGrowPct"), P.ExpandGrowPct);   // 神谕重构（L9c）
+		V.Field(TEXT("PreachGrowPct"), P.PreachGrowPct);
+		V.Field(TEXT("ExploreGrowPct"), P.ExploreGrowPct);
+		V.Field(TEXT("RegardGrowPct"), P.RegardGrowPct);
+		V.Field(TEXT("FarWalkPerTier"), P.FarWalkPerTier);
+		V.Field(TEXT("FallbackTurns"), P.FallbackTurns);
+		V.Field(TEXT("FallbackProgressLine"), P.FallbackProgressLine);
+		V.Field(TEXT("FallbackDivinityPerTier"), P.FallbackDivinityPerTier);
+		V.Field(TEXT("GuideTurns"), P.GuideTurns);
+		V.Field(TEXT("GuideBoost"), P.GuideBoost);
+		V.Field(TEXT("GazeRefuseDispleasure"), P.GazeRefuseDispleasure);
+		V.Field(TEXT("GazeRefuseFaith"), P.GazeRefuseFaith);
+		V.Field(TEXT("GazeCooldownTurns"), P.GazeCooldownTurns);
+		V.Field(TEXT("GazeFailDivinityPerTier"), P.GazeFailDivinityPerTier);
+		V.Field(TEXT("GazeReasonLine"), P.GazeReasonLine);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)

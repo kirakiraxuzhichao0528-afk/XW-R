@@ -15,7 +15,7 @@ SchemeEnded,*,csv:SchemeGoals.csv,No,1,0,,谋划
 ProjectDelivered,*,csv:Projects.csv,No,1,0,,城的项目
 OracleAccepted,*,csv:Oracles.csv,No,1,0,,神谕（接下）
 OracleFulfilled,*,csv:Oracles.csv,No,1,0,,神谕（办成）
-OracleCiv,*,list:Dealt|Fulfilled|Expired|Voided|FakeDealt|FakeFulfilled|FakeExpired|FakeVoided,No,0,0,,神谕（文明座的结局：过期率 = Expired ÷ Dealt；假神谕与作罢另记不算，L9c 神谕过期）
+OracleCiv,*,list:Dealt|Fulfilled|Expired|Voided|Settled|FakeDealt|FakeFulfilled|FakeExpired|FakeVoided,No,0,0,,神谕（文明座的结局：过期率 = Expired ÷ Dealt；假神谕与作罢另记不算，L9c 神谕过期）
 RelationEvent,*,csv:RelationEvents.csv,No,1,0,,关系事件表的行
 Disaster,*,csv:Disasters.csv,No,1,0,,灾害
 PromotedTo,*,enum:Rank,No,1,0,,晋升到每一阶

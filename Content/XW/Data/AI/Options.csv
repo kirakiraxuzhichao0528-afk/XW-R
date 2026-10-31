@@ -89,6 +89,7 @@ King.Edict,Mediate,0,0.8,K.Kind | K.Warm,Turn,No,Yes,敕令：调解（L8c5t）�
 King.Edict,Shelter,0,0.8,K.Kind | K.Ambitious,Turn,No,Yes,敕令：收留营地里的族人
 King.Edict,PursueOracle,0,1.5,K.Devout,Turn,No,Yes,敕令：办神谕（志向档，快到期进紧急档）
 King.Edict,DeceiveOracle,0,1,K.Sly,Turn,No,Yes,敕令：欺瞒神谕：快到期又办不成（志向档；不守信的谎报，别的拖着）
+King.Edict,SettleOracle,0,1.5,K.Devout,Turn,No,Yes,敕令：献上代价销卡（L9c 神谕重构的保底）：快到期、进度不到一半、付得起（紧急档）
 King.Edict,DeclareWar,0,2,K.Bold | K.Honest,Turn,No,Yes,敕令：宣战：敌对、实力比 ≥ WarPowerRatio、再有一条理由（方针军事 / 王记对方王的仇 / 神谕要打击它，用户定 3 甲；神谕要打击的进志向档）
 King.Edict,SurpriseWar,0,1.5,K.Bold | K.Sly,Turn,No,Yes,敕令：偷袭：同宣战
 King.Edict,HolyWar,0,1.5,K.Bold | K.Devout,Turn,No,Yes,敕令：圣战：同宣战，对方主神不同

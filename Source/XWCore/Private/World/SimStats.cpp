@@ -864,7 +864,7 @@ void PrintSummary(const FXWWorld& World)
 		for (const FName& K : Keys) { UE_LOG(LogTemp, Display, TEXT("[XW.AI] %s %d"), *K.ToString(), Got->FindChecked(K).Total); }
 	}
 	// 规则兜底的王（L8c5）：挑中了没下成的敕令（敕令.原因）、朱批（事由.朱批）
-	for (const TCHAR* Category : { TEXT("OracleDone"), TEXT("OracleFailed"), TEXT("OracleWar") })   // 神谕逐条（L9c 神谕过期 O1）：办成用了几回合、没办成做到几成与派没派人
+	for (const TCHAR* Category : { TEXT("OracleDone"), TEXT("OracleFailed"), TEXT("OracleWar"), TEXT("OracleGaze") })   // 神谕逐条（L9c 神谕过期 O1）：办成用了几回合、没办成做到几成与派没派人
 	{
 		const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Category);
 		if (!Got) { continue; }
