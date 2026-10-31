@@ -3435,10 +3435,10 @@ namespace
 				{
 					// 轮到城（f3）：射程内有敌人就由城主（空缺时王）下「城出手」，打不着或下不成就空过，免得后面的人轮不到
 					const FCityHandle CityHandle = Zone.CityAt(Zone.Cursor);
-					if (const FCity* Own = World.GetCities().Find(CityHandle); Own && World.IsPlayerControlled(Own->Civilization) && Own->Citizens.ContainsByPredicate([&World](FPersonHandle C) { return XWMorale::IsPlayerDirected(World, C); })) { continue; }   // 等玩家：玩家指挥的人所在的城（L7b）
 					const int32 CursorBefore = Zone.Cursor;
 					const int32 ZonesBefore = World.BattleZones.Num();
 					const FCityObservation CityObs = XWObserve::ObserveCity(World, CityHandle);
+					if (CityObs.Issuer.IsSet() && XWMorale::IsPlayerDirected(World, CityObs.Issuer)) { continue; }   // 等玩家：主角当城主（或城主空缺、主角是王）的城（L7b；L9c 只控主角）
 					const FCity* City = World.GetCities().Find(CityHandle);
 					if (City && CityObs.Issuer.IsSet())
 					{

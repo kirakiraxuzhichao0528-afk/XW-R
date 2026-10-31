@@ -1862,7 +1862,7 @@ namespace XWScenario
 	/** 族群、营地、人传人、古神（第一版落地 L5c） */
 	bool RunCampStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
-		static const TSet<FString> Dos = { TEXT("Clan"), TEXT("LoyalAll"), TEXT("KinFaith"), TEXT("Camps"), TEXT("Shelter"), TEXT("Identity"), TEXT("GodReason"), TEXT("GodStates"), TEXT("SameFront"), TEXT("Prophets"), TEXT("Faith") };
+		static const TSet<FString> Dos = { TEXT("Clan"), TEXT("LoyalAll"), TEXT("Protagonist"), TEXT("KinFaith"), TEXT("Camps"), TEXT("Shelter"), TEXT("Identity"), TEXT("GodReason"), TEXT("GodStates"), TEXT("SameFront"), TEXT("Prophets"), TEXT("Faith") };
 		static const TSet<FString> Checks = { TEXT("Queued"), TEXT("GodElder"), TEXT("Clan") };
 		if (!Dos.Contains(Do) && !Checks.Contains(Check)) { return false; }
 		const int32 C = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
@@ -1883,6 +1883,11 @@ namespace XWScenario
 		if (Do == TEXT("Identity"))   // {"Do":"Identity","Who":"族丙","Civ":0,"Value":25}
 		{
 			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), TEXT("Identification"), FNetNode::Of(Civ), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
+			return true;
+		}
+		if (Do == TEXT("Protagonist"))   // 这个人当主角（L9c 派遣树只控主角：战斗里只等主角）：{"Do":"Protagonist","Who":"甲兵"}
+		{
+			if (FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who))) { P->bProtagonist = true; }
 			return true;
 		}
 		if (Do == TEXT("LoyalAll"))   // 这个文明的人（含城里自动长出来的）全都尊敬王、对王忠诚，两样都设成 Value（默认 100；不动信仰，免得牵出晋升；L9c 派遣树：首都的人也要过听令）：{"Do":"LoyalAll","Civ":0}

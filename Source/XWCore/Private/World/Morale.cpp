@@ -304,20 +304,7 @@ bool IsPlayerDirected(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || !P->Civilization.IsSet() || !World.IsPlayerControlled(P->Civilization) || World.bAutopilot) { return false; }   // 托管长跑（L8c5b）：交战照规则兜底
-	if (P->bProtagonist) { return true; }
-	const FPersonHandle Hero = World.GetProtagonist();
-	const FPerson* H = World.GetEntities().FindPerson(Hero);
-	auto HomeOf = [&World](FPersonHandle X, const FPerson& Q)
-	{
-		const FCityHandle In = World.GetCities().GetCityOf(X);
-		return In.IsSet() ? In : Q.FromCity;
-	};
-	const FCityHandle Home = HomeOf(Person, *P);
-	const FCityHandle HeroHome = H ? HomeOf(Hero, *H) : World.GetCities().GetCapitalOf(P->Civilization);   // 还没有主角（犹格开局前）：按首都
-	if (Home.IsSet() && Home == HeroHome) { return true; }
-	if (!H) { return false; }
-	const FErrand* E = XWErrands::FindActiveOf(World, Person);
-	return E && E == XWErrands::FindActiveOf(World, Hero);
+	return P->bProtagonist;   // 只控主角（L9c 派遣树，2026-10-31 用户定）：主角城里的人、同一桩差事的人也由规则兜底打
 }
 
 EMoraleBreak GetBreak(const FXWWorld& World, FPersonHandle Person)
