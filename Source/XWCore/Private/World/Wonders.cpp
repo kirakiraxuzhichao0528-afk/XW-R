@@ -17,6 +17,7 @@
 #include "World/XWWorld.h"
 #include "World/ProductionQueue.h"
 #include "Core/XWText.h"
+#include "Core/XWDiag.h"
 
 namespace XWWonder
 {
@@ -348,8 +349,9 @@ FCityHandle GetOwnerCity(const FXWWorld& World, FName Id)
 namespace
 {
 	/** 一座神迹给一个对象的条目：城的给所在城（带 `>Civ` 的给本国每座城），文明的给全国，人的给本国人，格的给所在城的格 */
-	void ProvideWonders(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideWonders(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Wonders");   // 性能取样（L9c 加成提速）
 		FCivilizationHandle Civ;
 		FCityHandle City;
 		switch (Target.Scope)
@@ -375,13 +377,14 @@ namespace
 			{
 				for (const FModifierEntry& E : List)
 				{
+					if (!Query.Wants(E.Effect)) { continue; }
 					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 					if (!Effect || Effect->Scope != Target.Scope) { continue; }
 					if (Target.Scope == EModifierScope::City ? (E.bToCivCities ? false : !bOwnCity) : !bOwnCity) { continue; }
 					FModifierHit& Hit = Out.AddDefaulted_GetRef();
 					Hit.SourceKind = TEXT("Wonder");
 					Hit.SourceId = Def->Id;
-					Hit.SourceName = Def->DisplayName;
+					if (Query.bNames) { Hit.SourceName = Def->DisplayName; }
 					Hit.Entry = E;
 				}
 			};

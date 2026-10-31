@@ -31,6 +31,7 @@
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
+#include "Core/XWDiag.h"
 
 namespace XWGodSpecials
 {
@@ -298,13 +299,16 @@ namespace
 	 * 效果骨架的提供方（来源种类 `GodSpecial`）：读一座城时，领土里有 `CitySerenity` 的改良（梦花园）给这座城安宁；
 	 * 国境外的 `Unclaimed` 改良（游牧帐）把那一格的产出交给最近的那座城（`Yield.*`）
 	 */
-	void ProvideImprovements(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideImprovements(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Improvements");   // 性能取样（L9c 加成提速）
 		if (Target.Scope != EModifierScope::City) { return; }
 		const FCity* City = World.GetCities().Find(Target.City);
 		if (!City) { return; }
 		static const FName SourceKind(TEXT("GodSpecial"));
-		for (int32 T : City->OwnedTiles)
+		static const TArray<int32> NoTiles;
+		const TArray<int32>& SerenityTiles = Query.Wants(TEXT("Serenity")) ? City->OwnedTiles : NoTiles;   // 只问别的效果就不扫
+		for (int32 T : SerenityTiles)
 		{
 			const FImprovementDef* Def = WorkingDef(World, T);
 			const float Serenity = Def ? Def->GetSpecial(TEXT("CitySerenity")) : 0.0f;
@@ -312,11 +316,13 @@ namespace
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = SourceKind;
 			Hit.SourceId = Def->Id;
-			Hit.SourceName = Def->DisplayName;
+			if (Query.bNames) { Hit.SourceName = Def->DisplayName; }
 			Hit.Entry.Effect = TEXT("Serenity");
 			Hit.Entry.Value = Serenity;
 		}
 		// 国境外的改良：只有能用这种改良的文明才找（先看这个文明的途径有没有 `Unclaimed` 的改良，免得每座城都扫一圈）
+		static const TArray<FName> YieldEffects = []() { TArray<FName> A; for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { A.Add(FName(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y)))); } return A; }();
+		if (!Query.Effect.IsNone() && !YieldEffects.Contains(Query.Effect)) { return; }   // 下面只给 Yield.*
 		const FName Pathway = PathwayOf(World, City->Civilization);
 		bool bAny = false;
 		for (const FImprovementDef& D : XWImprovements::GetAll()) { bAny |= D.GetSpecial(TEXT("Unclaimed")) > 0.0f && XWImprovements::IsAvailableTo(D.Id, Pathway); }
@@ -331,11 +337,13 @@ namespace
 			for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y)
 			{
 				if (FMath::IsNearlyZero(Yields.Values[Y])) { continue; }
+				const FName Effect = YieldEffects[Y];
+				if (!Query.Wants(Effect)) { continue; }
 				FModifierHit& H = Out.AddDefaulted_GetRef();
 				H.SourceKind = SourceKind;
 				H.SourceId = Def->Id;
-				H.SourceName = Def->DisplayName;
-				H.Entry.Effect = FName(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y)));
+				if (Query.bNames) { H.SourceName = Def->DisplayName; }
+				H.Entry.Effect = Effect;
 				H.Entry.Value = Yields.Values[Y];
 			}
 		}

@@ -182,43 +182,45 @@ namespace
 
 	// --- 效果骨架 -------------------------------------------------------------------
 
-	void AddHit(TArray<FModifierHit>& Out, EDisasterKind Kind, FName Effect, float Value)
+	void AddHit(const FModifierQuery& Query, TArray<FModifierHit>& Out, EDisasterKind Kind, FName Effect, float Value)
 	{
 		FModifierHit& Hit = Out.AddDefaulted_GetRef();
 		Hit.SourceKind = SourceKind;
 		Hit.SourceId = GetDisasterKindId(Kind);
-		Hit.SourceName = KindName(Kind);
+		if (Query.bNames) { Hit.SourceName = KindName(Kind); }
 		Hit.Entry.Effect = Effect;
 		Hit.Entry.Value = Value;
 	}
 
 	/** 提供方：读城时旱灾减、沃土加的食物；读人时瘟疫压的神性上限 */
-	void ProvideDisasters(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideDisasters(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Disasters");   // 性能取样（L9c 加成提速）
 		const FDisasterParams& P = Params();
 		const int32 Turn = World.GetCurrentTurn();
 		if (Target.Scope == EModifierScope::City)
 		{
+			if (!Query.Wants(TEXT("Yield.Food"))) { return; }
 			const FCityDisaster* D = World.Disasters.Cities.Find(Target.City);
 			const FCity* City = D ? World.GetCities().Find(Target.City) : nullptr;
 			if (!City) { return; }
 			if (D->DroughtUntil > Turn)
 			{
-				if (const int32 N = CountWorked(World, *City, nullptr, true)) { AddHit(Out, EDisasterKind::Drought, TEXT("Yield.Food"), -P.DroughtFood * N); }
+				if (const int32 N = CountWorked(World, *City, nullptr, true)) { AddHit(Query, Out, EDisasterKind::Drought, TEXT("Yield.Food"), -P.DroughtFood * N); }
 			}
 			if (D->FertileUntil > Turn && D->FertileTiles.Num() > 0)
 			{
-				if (const int32 N = CountWorked(World, *City, &D->FertileTiles, false)) { AddHit(Out, EDisasterKind::Flood, TEXT("Yield.Food"), P.FertileFood * N); }
+				if (const int32 N = CountWorked(World, *City, &D->FertileTiles, false)) { AddHit(Query, Out, EDisasterKind::Flood, TEXT("Yield.Food"), P.FertileFood * N); }
 			}
 			return;
 		}
-		if (Target.Scope != EModifierScope::Person) { return; }
+		if (Target.Scope != EModifierScope::Person || !Query.Wants(CapEffect)) { return; }
 		const FPerson* Person = World.GetEntities().FindPerson(Target.Person);
 		if (!Person || Person->IsMonster()) { return; }
 		float Loss = 0.0f;
 		if (const FCityHandle In = World.GetCities().GetCityOf(Target.Person); In.IsSet()) { Loss = CityCapLoss(World, In); }
 		if (IsInfected(World, Target.Person)) { Loss = FMath::Max(Loss, P.InfectedCap); }   // 在路上染的病和城里的疫不叠，取重的
-		if (Loss > 0.0f) { AddHit(Out, EDisasterKind::Plague, CapEffect, -Loss); }
+		if (Loss > 0.0f) { AddHit(Query, Out, EDisasterKind::Plague, CapEffect, -Loss); }
 	}
 
 	FXWModifierProviderRegistrar GDisasterProvider(&ProvideDisasters);

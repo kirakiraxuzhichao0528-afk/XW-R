@@ -5,6 +5,7 @@
 #include "World/LandmarkTypes.h"
 #include "World/Modifiers.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 /**
  * 天然神迹给城的加成（第一版落地 L5d，效果骨架的提供方「神迹」，来源种类 `Landmark`）：
@@ -36,8 +37,9 @@ namespace
 
 	FXWDataTableRegistrar GLandmarkModifierTable(TEXT("NaturalWondersModifiers"), [](TArray<FString>& OutErrors) { LoadLandmarkModifiers(OutErrors); });
 
-	void ProvideLandmarkModifiers(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideLandmarkModifiers(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Landmarks");   // 性能取样（L9c 加成提速）
 		if (Target.Scope != EModifierScope::City) { return; }
 		const FCity* City = World.GetCities().Find(Target.City);
 		if (!City) { return; }
@@ -51,10 +53,11 @@ namespace
 			Seen.Add(Def);
 			for (const FModifierEntry& E : *Entries)
 			{
+				if (!Query.Wants(E.Effect)) { continue; }
 				FModifierHit& Hit = Out.AddDefaulted_GetRef();
 				Hit.SourceKind = TEXT("Landmark");
 				Hit.SourceId = Def->Id;
-				Hit.SourceName = Def->DisplayName;
+				if (Query.bNames) { Hit.SourceName = Def->DisplayName; }
 				Hit.Entry = E;
 			}
 		}

@@ -8,6 +8,7 @@
 #include "Entity/PersonTypes.h"
 #include "World/SkillEffects.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 namespace XWMutation
 {
@@ -76,18 +77,20 @@ namespace
 	} GCheck;
 
 	/** 效果骨架的提供方：身上有异化的人拿到那一行的四维 */
-	void Provide(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void Provide(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Mutations");   // 性能取样（L9c 加成提速）
 		if (Target.Scope != EModifierScope::Person) { return; }
 		const FPerson* P = World.GetEntities().FindPerson(Target.Person);
 		const FMutationDef* Def = P && !P->Mutation.IsNone() ? Find(P->Mutation) : nullptr;
 		if (!Def) { return; }
 		for (const FModifierEntry& E : Def->Effects)
 		{
+			if (!Query.Wants(E.Effect)) { continue; }
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = TEXT("Mutation");
 			Hit.SourceId = Def->Pathway;
-			Hit.SourceName = Def->Name;
+			if (Query.bNames) { Hit.SourceName = Def->Name; }
 			Hit.Entry = E;
 		}
 	}

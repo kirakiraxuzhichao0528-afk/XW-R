@@ -9,6 +9,7 @@
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 namespace XWBuildingModifiers
 {
@@ -70,8 +71,9 @@ namespace
 	}
 
 	/** 提供方：读一座城时，这座城每栋楼的条目；读一个人时，他那座城的楼给人的条目（按区域、楼的顺序，确定性） */
-	void ProvideBuildings(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideBuildings(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Buildings");   // 性能取样（L9c 加成提速）
 		const bool bPerson = Target.Scope == EModifierScope::Person;
 		const FCityHandle City = bPerson ? CityForPerson(World, Target.Person) : (Target.Scope == EModifierScope::City ? Target.City : FCityHandle());
 		if (!City.IsSet()) { return; }
@@ -90,12 +92,13 @@ namespace
 				const FBuildingDef* Def = XWBuilding::Find(Building.Id);
 				for (const FModifierEntry& E : *List)
 				{
+					if (!Query.Wants(E.Effect)) { continue; }
 					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 					if (Effect && Effect->Scope != Want) { continue; }
 					FModifierHit& Hit = Out.AddDefaulted_GetRef();
 					Hit.SourceKind = BuildingSourceKind;
 					Hit.SourceId = Building.Id;
-					Hit.SourceName = Def ? Def->DisplayName : FString();
+					if (Query.bNames && Def) { Hit.SourceName = Def->DisplayName; }
 					Hit.Entry = E;
 				}
 			}

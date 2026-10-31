@@ -230,7 +230,7 @@ namespace XWScenario
 	/** 场景直接给城挂的加成条目（骨架-领地 5-0 起，`CityModifier` 步骤）：一个场景一份，开场清空 */
 	TArray<TPair<FCityHandle, TArray<FModifierEntry>>>& ScenarioModifiers() { static TArray<TPair<FCityHandle, TArray<FModifierEntry>>> M; return M; }
 
-	void ProvideScenarioModifiers(const FXWWorld&, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideScenarioModifiers(const FXWWorld&, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
 		if (Target.Scope != EModifierScope::City) { return; }
 		for (const TPair<FCityHandle, TArray<FModifierEntry>>& M : ScenarioModifiers())
@@ -238,6 +238,7 @@ namespace XWScenario
 			if (M.Key != Target.City) { continue; }
 			for (const FModifierEntry& E : M.Value)
 			{
+				if (!Query.Wants(E.Effect)) { continue; }
 				FModifierHit H;
 				H.SourceKind = TEXT("Scenario");
 				H.SourceId = TEXT("Scenario");

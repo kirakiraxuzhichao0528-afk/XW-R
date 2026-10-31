@@ -93,6 +93,8 @@ namespace
 
 	TArray<FProvider>& Providers() { static TArray<FProvider> P; return P; }
 	FTerritoryLookup& TerritoryLookup() { static FTerritoryLookup L = nullptr; return L; }
+	/** 读表时写过 `>Territory` 的效果（只有 `ParseEntries` 会设这个标记）：查的效果不在里面，领地那一段一条也收不到，直接跳过（L9c 加成提速） */
+	TSet<FName>& TerritoryEffects() { static TSet<FName> S; return S; }
 
 	struct FConditionKind
 	{
@@ -295,17 +297,28 @@ namespace
 		return C.bNegate ? TEXT("!") + Text : Text;
 	}
 
-	void Collect(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	/** 结算时问提供方要什么：只要这个效果（空 = 全部）、不要显示名（L9c 加成提速：原来每次整份拷出全部条目再挑；m4a / m4b 两局 400 回合逐行一致） */
+	FModifierQuery QueryFor(FName Effect)
 	{
-		for (FProvider P : Providers()) { P(World, Target, Out); }
+		FModifierQuery Q;
+		Q.Effect = Effect;
+		Q.bNames = false;
+		return Q;
+	}
+
+	void Collect(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
+	{
+		for (FProvider P : Providers()) { P(World, Target, Query, Out); }
 		// 作用到领地（5-0）：同属一片领地的其他城身上标了 `>Territory` 的条目也给这座城
 		if (Target.Scope != EModifierScope::City || !TerritoryLookup()) { return; }
+		if (Query.Effect.IsNone() ? TerritoryEffects().Num() == 0 : !TerritoryEffects().Contains(Query.Effect)) { return; }
+		XW_DIAG_SCOPE("Mod: Territory");   // 性能取样（L9c 加成提速）
 		TArray<FCityHandle> Shared;
 		TerritoryLookup()(World, Target.City, Shared);
 		for (FCityHandle C : Shared)
 		{
 			TArray<FModifierHit> Theirs;
-			for (FProvider P : Providers()) { P(World, FModifierTarget::OfCity(C), Theirs); }
+			for (FProvider P : Providers()) { P(World, FModifierTarget::OfCity(C), Query, Theirs); }
 			for (FModifierHit& H : Theirs) { if (H.Entry.bToTerritory) { Out.Add(MoveTemp(H)); } }
 		}
 	}
@@ -428,6 +441,7 @@ bool ParseEntries(const FString& Text, TArray<FModifierEntry>& Out, FString& Out
 				if (C != TEXT(">Territory") && C != TEXT(">Civ")) { OutError = FString::Printf(TEXT("\"%s\": unknown spread %s (>Territory or >Civ)"), *Item, *C); return false; }
 				if (Def->Scope != EModifierScope::City) { OutError = FString::Printf(TEXT("\"%s\": %s only for city effects"), *Item, *C); return false; }
 				(C == TEXT(">Civ") ? E.bToCivCities : E.bToTerritory) = true;
+				if (E.bToTerritory) { TerritoryEffects().Add(E.Effect); }
 				continue;
 			}
 			if (C.StartsWith(TEXT("~")))   // 按任职者的四维浮动（5d-1）
@@ -561,7 +575,7 @@ FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Eff
 			const FModifierEffectDef* Def = FindEffect(Effect);
 			if (!Def || Def->Scope != Target.Scope) { return FModifierSum(); }
 			TArray<FModifierHit> Hits;
-			Collect(World, Target, Hits);
+			Collect(World, Target, QueryFor(Effect), Hits);
 			return SumHits(World, Target, Effect, Def, Hits);
 		}();
 		if (GetCache()) { GetCache()->Add(Key, Sum); }
@@ -573,7 +587,7 @@ FModifierSum Get(const FXWWorld& World, const FModifierTarget& Target, FName Eff
 	const FModifierEffectDef* Def = FindEffect(Effect);
 	if (!Def || Def->Scope != Target.Scope) { return FModifierSum(); }
 	TArray<FModifierHit> Hits;
-	Collect(World, Target, Hits);
+	Collect(World, Target, QueryFor(Effect), Hits);
 	return SumHits(World, Target, Effect, Def, Hits);
 }
 
@@ -594,7 +608,7 @@ FYields GetYields(const FXWWorld& World, const FModifierTarget& Target)
 		const FName Effect(*(FString(TEXT("Yield.")) + GetYieldId((EYieldType)Y)));
 		const FModifierEffectDef* Def = FindEffect(Effect);
 		if (!Def || Def->Scope != Target.Scope) { Out.Values[Y] = FModifierSum().Apply(0.0f); continue; }
-		if (!bCollected) { Collect(World, Target, Hits); bCollected = true; }
+		if (!bCollected) { Collect(World, Target, QueryFor(NAME_None), Hits); bCollected = true; }   // 8 种产出一起：要全部、不要显示名
 		Out.Values[Y] = SumHits(World, Target, Effect, Def, Hits).Apply(0.0f);
 	}
 	return Out;
@@ -606,7 +620,9 @@ void Explain(const FXWWorld& World, const FModifierTarget& Target, FName Effect,
 	if (!Def) { OutLines.Add(FString::Printf(TEXT("%s: ?"), *Effect.ToString())); return; }
 	if (Def->Scope != Target.Scope) { OutLines.Add(FString::Printf(TEXT("%s: %s / %s"), *Def->Name, GetModifierScopeId(Def->Scope), GetModifierScopeId(Target.Scope))); return; }
 	TArray<FModifierHit> Hits;
-	Collect(World, Target, Hits);
+	FModifierQuery Query;
+	Query.Effect = Effect;   // 界面提示：要这个效果、要显示名
+	Collect(World, Target, Query, Hits);
 	for (const FModifierHit& H : Hits)
 	{
 		if (H.Entry.Effect != Effect) { continue; }

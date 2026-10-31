@@ -41,6 +41,7 @@
 #include "World/Disasters.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 namespace XWEdicts
 {
@@ -833,9 +834,10 @@ namespace
 	FXWEventListenerRegistrar GErrandListen(&OnErrandEnded, nullptr);
 
 	/** 承办人卖不卖力（走样）、宠臣、使馆：差事进度的加成（效果 `ErrandProgress`，`C0-14`） */
-	void ProvideProgress(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideProgress(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		if (Target.Scope != EModifierScope::Person || !Target.Person.IsSet()) { return; }
+		XW_DIAG_SCOPE("Mod: Policies(Edicts)");   // 性能取样（L9c 加成提速）
+		if (Target.Scope != EModifierScope::Person || !Target.Person.IsSet() || !Query.Wants(TEXT("ErrandProgress"))) { return; }
 		const FPerson* P = World.GetEntities().FindPerson(Target.Person);
 		if (!P || !P->Civilization.IsSet()) { return; }
 		const FEdictParams& Pa = Params();

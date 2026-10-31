@@ -109,6 +109,14 @@ struct FModifierHit
 	FModifierEntry Entry;
 };
 
+/** 提供方被问的是什么（L9c 加成提速）：只要哪个效果（空 = 全部，读 8 种产出时）、要不要显示名（只有 `Explain` 要） */
+struct FModifierQuery
+{
+	FName Effect;
+	bool bNames = true;
+	bool Wants(FName E) const { return Effect.IsNone() || E == Effect; }
+};
+
 /** 合起来的结果 */
 struct FModifierSum
 {
@@ -155,8 +163,8 @@ namespace XWModifiers
 	using FTerritoryLookup = void (*)(const FXWWorld& World, FCityHandle City, TArray<FCityHandle>& Out);
 	XWCORE_API void SetTerritoryLookup(FTerritoryLookup Lookup);
 
-	/** 提供方：交出这个对象身上的所有条目（骨架再按效果名与条件筛） */
-	using FProvider = void (*)(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out);
+	/** 提供方：交出这个对象身上 `Query` 要的那个效果的条目（空 = 全部；骨架再按条件筛）；先后顺序固定（确定性）。`Query.bNames` 为假时不填显示名 */
+	using FProvider = void (*)(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out);
 	XWCORE_API void AddProvider(FProvider Provider);
 
 	/**

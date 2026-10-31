@@ -14,6 +14,7 @@
 #include "World/Modifiers.h"
 #include "World/ResourceTypes.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 /**
  * ============================================================================
@@ -318,8 +319,9 @@ namespace
 	}
 
 	/** 效果骨架的提供方「星」（L2a-3）：对象所属文明点亮的每颗星，交出它的效果。按星表的顺序，确定性 */
-	void ProvideStarEffects(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideStarEffects(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Stars");   // 性能取样（L9c 加成提速）
 		FCivilizationHandle Civ;
 		switch (Target.Scope)
 		{
@@ -338,12 +340,13 @@ namespace
 			if (Node.Effects.Num() == 0 || !C->Progress.HasResearched(Node.Id)) { continue; }
 			for (const FModifierEntry& E : Node.Effects)
 			{
+				if (!Query.Wants(E.Effect)) { continue; }
 				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 				if (!Effect || Effect->Scope != Target.Scope) { continue; }
 				FModifierHit& Hit = Out.AddDefaulted_GetRef();
 				Hit.SourceKind = TEXT("Star");
 				Hit.SourceId = Node.Id;
-				Hit.SourceName = Node.DisplayName;
+				if (Query.bNames) { Hit.SourceName = Node.DisplayName; }
 				Hit.Entry = E;
 			}
 		}

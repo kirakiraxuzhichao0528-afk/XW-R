@@ -23,6 +23,7 @@
 #include "World/Regime.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 const TCHAR* GetAppointOfficeResultName(EAppointOfficeResult Result)
 {
@@ -87,16 +88,17 @@ namespace
 	}
 
 	/** 某人当某职位交出的条目：只交这一种作用对象的，按他那一项四维乘好 */
-	void Emit(const FXWWorld& World, const FRegimeOfficeDef& Office, const FPerson& Holder, EModifierScope Scope, FName PolityId, TArray<FModifierHit>& Out, TOptional<float>& OfficePct)
+	void Emit(const FXWWorld& World, const FRegimeOfficeDef& Office, const FPerson& Holder, EModifierScope Scope, FName PolityId, const FModifierQuery& Query, TArray<FModifierHit>& Out, TOptional<float>& OfficePct)
 	{
 		for (const FModifierEntry& E : Office.Effects)
 		{
+			if (!Query.Wants(E.Effect)) { continue; }
 			const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 			if (!Effect || Effect->Scope != Scope) { continue; }
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = TEXT("RegimeOffice");
 			Hit.SourceId = PolityId;
-			Hit.SourceName = Office.DisplayName;
+			if (Query.bNames) { Hit.SourceName = Office.DisplayName; }
 			Hit.Entry = E;
 			Hit.Entry.Value *= XWCombatStats::GetAttributeScale(Holder.Attributes, E.ScaleBy, World.CombatParams);
 			if (Office.Tier > 1)   // 长老会堂、王者大帐：本国二、三级职位给的加成 +（5h）
@@ -109,8 +111,9 @@ namespace
 	}
 
 	/** 职位的加成（5f，取代 5d-1 体制表的君主、城主两列）：城 = 当城主那人的职位 + 他的三级下属；人 = 自己的职位。换政体冷却里不给 */
-	void ProvideOfficeEffects(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideOfficeEffects(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Offices");   // 性能取样（L9c 加成提速）
 		if (Target.Scope == EModifierScope::City)
 		{
 			const FCity* City = World.GetCities().Find(Target.City);
@@ -121,15 +124,15 @@ namespace
 			const FRegimeOfficeDef* Office = G ? GovernorOffice(World, *City, Governor) : nullptr;
 			if (!Office) { return; }
 			TOptional<float> OfficePct;   // 同一国（城主和他的下属都是本国的人）
-			Emit(World, *Office, *G, EModifierScope::City, Polity->Id, Out, OfficePct);
+			Emit(World, *Office, *G, EModifierScope::City, Polity->Id, Query, Out, OfficePct);
 			TArray<FPersonHandle> Subs;
 			GetSubordinates(World, Governor, Subs);
 			for (FPersonHandle S : Subs)
 			{
 				const FPerson* SP = World.GetEntities().FindPerson(S);
 				const FRegimeOfficeDef* SO = GetOffice(World, S);
-				if (SP && SO && SP->Civilization == G->Civilization) { Emit(World, *SO, *SP, EModifierScope::City, Polity->Id, Out, OfficePct); }
-				else if (SP && SO) { TOptional<float> Other; Emit(World, *SO, *SP, EModifierScope::City, Polity->Id, Out, Other); }
+				if (SP && SO && SP->Civilization == G->Civilization) { Emit(World, *SO, *SP, EModifierScope::City, Polity->Id, Query, Out, OfficePct); }
+				else if (SP && SO) { TOptional<float> Other; Emit(World, *SO, *SP, EModifierScope::City, Polity->Id, Query, Out, Other); }
 			}
 		}
 		else if (Target.Scope == EModifierScope::Person)
@@ -138,7 +141,7 @@ namespace
 			const FRegimeDef* Polity = P && !P->IsMonster() ? XWRegime::GetActive(World, P->Civilization, ERegimeKind::Polity) : nullptr;
 			const FRegimeOfficeDef* Office = Polity ? GetOffice(World, Target.Person) : nullptr;
 			TOptional<float> OfficePct;
-			if (Office) { Emit(World, *Office, *P, EModifierScope::Person, Polity->Id, Out, OfficePct); }
+			if (Office) { Emit(World, *Office, *P, EModifierScope::Person, Polity->Id, Query, Out, OfficePct); }
 		}
 	}
 
@@ -255,7 +258,10 @@ float GetSeatEffect(FCityHandle CityHandle, FName Effect, const FXWWorld& World)
 {
 	TArray<FModifierHit> Hits;
 	const FModifierTarget Target = FModifierTarget::OfCity(CityHandle);
-	ProvideOfficeEffects(World, Target, Hits);
+	FModifierQuery Query;
+	Query.Effect = Effect;
+	Query.bNames = false;
+	ProvideOfficeEffects(World, Target, Query, Hits);
 	float Total = 0.0f;
 	for (const FModifierHit& H : Hits)
 	{

@@ -24,6 +24,7 @@
 #include "World/Network.h"
 #include "World/Serenity.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 const TCHAR* GetPacifyResultName(EPacifyResult Result)
 {
@@ -591,18 +592,20 @@ namespace
 	}
 
 	/** 怀柔的产出折扣（效果骨架提供方，城的各项产出 %） */
-	void ProvidePacify(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvidePacify(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Pacify");   // 性能取样（L9c 加成提速）
 		if (Target.Scope != EModifierScope::City) { return; }
 		const FCity* City = World.GetCities().Find(Target.City);
 		if (!City || City->PacifyKind != ConciliateKind || World.GetCurrentTurn() >= City->PacifyUntil) { return; }
 		static const TCHAR* Yields[] = { TEXT("YieldPct.Food"), TEXT("YieldPct.Production"), TEXT("YieldPct.Gold"), TEXT("YieldPct.Science"), TEXT("YieldPct.Culture"), TEXT("YieldPct.Faith"), TEXT("YieldPct.Divinity") };
 		for (const TCHAR* Y : Yields)
 		{
+			if (!Query.Wants(FName(Y))) { continue; }
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = TEXT("Pacify");
 			Hit.SourceId = ConciliateKind;
-			Hit.SourceName = XWText::Str(TEXT("Pacify.Conciliate"));
+			if (Query.bNames) { Hit.SourceName = XWText::Str(TEXT("Pacify.Conciliate")); }
 			Hit.Entry.Effect = FName(Y);
 			Hit.Entry.Value = World.LoyaltyParams.ConciliateYieldPct;
 		}

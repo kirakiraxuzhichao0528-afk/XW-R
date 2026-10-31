@@ -407,7 +407,7 @@ namespace
 	const FCivilization* RegimeCivOf(const FXWWorld& World, FCivilizationHandle Civ) { return World.GetEntities().FindCivilization(Civ); }
 
 	/** 交出一份圣训列表里作用对象对得上的条目 */
-	void EmitMethods(const TArray<FName>& List, EModifierScope Scope, TArray<FModifierHit>& Out)
+	void EmitMethods(const TArray<FName>& List, EModifierScope Scope, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
 		for (FName Id : List)   // 选的先后序：确定性
 		{
@@ -415,20 +415,22 @@ namespace
 			if (!M) { continue; }
 			for (const FModifierEntry& E : M->Effects)
 			{
+				if (!Query.Wants(E.Effect)) { continue; }
 				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 				if (!Effect || Effect->Scope != Scope) { continue; }
 				FModifierHit& Hit = Out.AddDefaulted_GetRef();
 				Hit.SourceKind = TEXT("RegimeMethod");
 				Hit.SourceId = M->Id;
-				Hit.SourceName = M->DisplayName;
+				if (Query.bNames) { Hit.SourceName = M->DisplayName; }
 				Hit.Entry = E;
 			}
 		}
 	}
 
 	/** 加成骨架的提供方（5c）：读一格、一座城、一个文明、一个人时，交出它所属文明的体制整体效果与选了的圣训里作用对象对得上的条目（国策 L3d-2 起由 `World/Policies` 提供） */
-	void ProvideRegimeMethods(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideRegimeMethods(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: RegimeMethods");   // 性能取样（L9c 加成提速）
 		FCivilizationHandle Civ;
 		switch (Target.Scope)
 		{
@@ -451,16 +453,17 @@ namespace
 			const FRegimeDef* Def = GetActive(World, Civ, (ERegimeKind)K);
 			for (const FModifierEntry& E : Def ? Def->Effects : TArray<FModifierEntry>())
 			{
+				if (!Query.Wants(E.Effect)) { continue; }
 				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 				if (!Effect || Effect->Scope != Target.Scope) { continue; }
 				FModifierHit& Hit = Out.AddDefaulted_GetRef();
 				Hit.SourceKind = TEXT("Regime");
 				Hit.SourceId = Def->Id;
-				Hit.SourceName = Def->DisplayName;
+				if (Query.bNames) { Hit.SourceName = Def->DisplayName; }
 				Hit.Entry = E;
 			}
 		}
-		EmitMethods(C->Regimes.Methods, Target.Scope, Out);
+		EmitMethods(C->Regimes.Methods, Target.Scope, Query, Out);
 	}
 
 	FXWModifierProviderRegistrar GRegimeMethodProvider(&ProvideRegimeMethods);

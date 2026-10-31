@@ -21,6 +21,7 @@
 #include "World/Network.h"
 #include "World/Stances.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 namespace XWBuildingPosts
 {
@@ -124,8 +125,9 @@ namespace
 	}
 
 	/** 读人：熟手教官（第 4 步 4d-2）——那座城有骑士团驻所、英灵殿岗位上有熟手教官，第一场战斗造成伤害再 + */
-	void ProvidePostsForPerson(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvidePostsForPerson(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		if (!Query.Wants(TEXT("FirstBattleDamagePct"))) { return; }
 		const FCityHandle City = CityForPerson(World, Target.Person);
 		if (!City.IsSet() || !CityHasBuilding(World, City, KnightsBuilding)) { return; }
 		TArray<FPersonHandle> Drillers;
@@ -136,7 +138,7 @@ namespace
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = PostSourceKind;
 			Hit.SourceId = CraftDrill;
-			if (const FPerson* Person = World.GetEntities().FindPerson(H)) { Hit.SourceName = Person->Name; }
+			if (const FPerson* Person = World.GetEntities().FindPerson(H); Person && Query.bNames) { Hit.SourceName = Person->Name; }
 			Hit.Entry.Effect = TEXT("FirstBattleDamagePct");
 			Hit.Entry.Value = PostsParams().DrillAdeptFirstBattlePct;
 			break;   // 几位熟手教官不叠加
@@ -144,14 +146,16 @@ namespace
 	}
 
 	/** 效果骨架的来源「岗位」：学者给术式研究点、熟手守卫给城墙减伤加成（3d-4）；读人时见上 */
-	void ProvidePosts(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvidePosts(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		if (Target.Scope == EModifierScope::Person && Target.Person.IsSet()) { ProvidePostsForPerson(World, Target, Out); return; }
+		XW_DIAG_SCOPE("Mod: Posts");   // 性能取样（L9c 加成提速）
+		if (Target.Scope == EModifierScope::Person && Target.Person.IsSet()) { ProvidePostsForPerson(World, Target, Query, Out); return; }
 		if (Target.Scope != EModifierScope::City || !Target.City.IsSet()) { return; }
 		const FPostsParams& P = PostsParams();
 
+		const bool bResearch = Query.Wants(TEXT("SkillResearchPoints"));
 		TArray<FPersonHandle> Scholars;
-		GetPostHolders(World, Target.City, CraftScholarship, Scholars);
+		if (bResearch) { GetPostHolders(World, Target.City, CraftScholarship, Scholars); }
 		for (FPersonHandle H : Scholars)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(H);
@@ -161,12 +165,12 @@ namespace
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = PostSourceKind;
 			Hit.SourceId = CraftScholarship;
-			Hit.SourceName = Person->Name;
+			if (Query.bNames) { Hit.SourceName = Person->Name; }
 			Hit.Entry.Effect = TEXT("SkillResearchPoints");
 			Hit.Entry.Value = Points;
 		}
 
-		if (CityHasBuilding(World, Target.City, SageBuilding))   // 贤者学院：熟手学者著书（3d-6）
+		if (bResearch && CityHasBuilding(World, Target.City, SageBuilding))   // 贤者学院：熟手学者著书（3d-6）
 		{
 			for (FPersonHandle H : Scholars)
 			{
@@ -174,35 +178,35 @@ namespace
 				FModifierHit& Hit = Out.AddDefaulted_GetRef();
 				Hit.SourceKind = PostSourceKind;
 				Hit.SourceId = SageBuilding;
-				if (const FPerson* Person = World.GetEntities().FindPerson(H)) { Hit.SourceName = Person->Name; }
+				if (const FPerson* Person = World.GetEntities().FindPerson(H); Person && Query.bNames) { Hit.SourceName = Person->Name; }
 				Hit.Entry.Effect = TEXT("SkillResearchPoints");
 				Hit.Entry.Value = P.SageAdeptPoints;
 			}
 		}
 
 		TArray<FPersonHandle> Traders;   // 行会会馆：熟手商人让本城发出的商路金币 +（3d-6）
-		GetPostHolders(World, Target.City, CraftTrade, Traders);
+		if (Query.Wants(TEXT("TradeRouteGold"))) { GetPostHolders(World, Target.City, CraftTrade, Traders); }
 		for (FPersonHandle H : Traders)
 		{
 			if (!XWInterests::IsAdept(World, H, CraftTrade)) { continue; }
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = PostSourceKind;
 			Hit.SourceId = CraftTrade;
-			if (const FPerson* Person = World.GetEntities().FindPerson(H)) { Hit.SourceName = Person->Name; }
+			if (const FPerson* Person = World.GetEntities().FindPerson(H); Person && Query.bNames) { Hit.SourceName = Person->Name; }
 			Hit.Entry.Effect = TEXT("TradeRouteGold");
 			Hit.Entry.Value = P.TraderAdeptGold;
 			break;
 		}
 
 		TArray<FPersonHandle> Guards;
-		GetPostHolders(World, Target.City, CraftGuard, Guards);
+		if (Query.Wants(TEXT("WallReductionBonus"))) { GetPostHolders(World, Target.City, CraftGuard, Guards); }
 		for (FPersonHandle H : Guards)
 		{
 			if (!XWInterests::IsAdept(World, H, CraftGuard)) { continue; }
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = PostSourceKind;
 			Hit.SourceId = CraftGuard;
-			if (const FPerson* Person = World.GetEntities().FindPerson(H)) { Hit.SourceName = Person->Name; }
+			if (const FPerson* Person = World.GetEntities().FindPerson(H); Person && Query.bNames) { Hit.SourceName = Person->Name; }
 			Hit.Entry.Effect = TEXT("WallReductionBonus");
 			Hit.Entry.Value = P.GuardAdeptWallBonus;
 			break;   // 有一个熟手守卫就够，不按人数叠

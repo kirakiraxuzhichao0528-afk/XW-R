@@ -12,6 +12,7 @@
 #include "World/Modifiers.h"
 #include "World/Network.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 namespace XWChurch
 {
@@ -312,8 +313,9 @@ namespace
 	}
 
 	/** 国教的加成（5j）：读一格、一座城、一个文明、一个人时，交出所属文明国教现在的教义（最强那一派）的条目 */
-	void ProvideChurch(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideChurch(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Church");   // 性能取样（L9c 加成提速）
 		FCivilizationHandle Civ;
 		switch (Target.Scope)
 		{
@@ -329,12 +331,13 @@ namespace
 		if (!D) { return; }
 		for (const FModifierEntry& E : D->Effects)
 		{
+			if (!Query.Wants(E.Effect)) { continue; }
 			const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 			if (!Effect || Effect->Scope != Target.Scope) { continue; }
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = TEXT("Church");
 			Hit.SourceId = D->Id;
-			Hit.SourceName = D->DisplayName;
+			if (Query.bNames) { Hit.SourceName = D->DisplayName; }
 			Hit.Entry = E;
 		}
 	}

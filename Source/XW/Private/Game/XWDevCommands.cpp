@@ -719,9 +719,9 @@ namespace
 		return A.Scope == B.Scope && A.Tile == B.Tile && A.City == B.City && A.Civ == B.Civ && A.Person == B.Person;
 	}
 
-	void DevModifierProvider(const FXWWorld&, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void DevModifierProvider(const FXWWorld&, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
-		for (const FDevModifier& M : DevModifiers()) { if (SameModifierTarget(M.Target, Target)) { Out.Add(M.Hit); } }
+		for (const FDevModifier& M : DevModifiers()) { if (SameModifierTarget(M.Target, Target) && Query.Wants(M.Hit.Entry.Effect)) { Out.Add(M.Hit); } }
 	}
 
 	FXWModifierProviderRegistrar GDevModifierProvider(&DevModifierProvider);

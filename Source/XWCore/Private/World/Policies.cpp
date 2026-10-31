@@ -15,6 +15,7 @@
 #include "World/Territory.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "Core/XWDiag.h"
 
 const TCHAR* GetPolicyResultId(EPolicyResult Result)
 {
@@ -185,7 +186,7 @@ namespace
 	}
 
 	/** 交出一份国策 Id 列表里作用对象对得上的条目 */
-	void Emit(const FCivilization& C, const TArray<FName>& Ids, EModifierScope Scope, TArray<FModifierHit>& Out)
+	void Emit(const FCivilization& C, const TArray<FName>& Ids, EModifierScope Scope, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
 		for (FName Id : Ids)   // 立的先后序：确定
 		{
@@ -193,20 +194,22 @@ namespace
 			if (!D || !FitsRegime(C, *D)) { continue; }
 			for (const FModifierEntry& E : D->Effects)
 			{
+				if (!Query.Wants(E.Effect)) { continue; }
 				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
 				if (!Effect || Effect->Scope != Scope) { continue; }
 				FModifierHit& Hit = Out.AddDefaulted_GetRef();
 				Hit.SourceKind = TEXT("Policy");
 				Hit.SourceId = D->Id;
-				Hit.SourceName = D->DisplayName;
+				if (Query.bNames) { Hit.SourceName = D->DisplayName; }
 				Hit.Entry = E;
 			}
 		}
 	}
 
 	/** 效果骨架的提供方：本国立着的国策；世袭贵族的领地再加家主立的 */
-	void Provide(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void Provide(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Policies");   // 性能取样（L9c 加成提速）
 		FCivilizationHandle Civ;
 		FCityHandle Here;
 		switch (Target.Scope)
@@ -224,14 +227,14 @@ namespace
 		if (!C) { return; }
 		TArray<FName> Ids;
 		for (const FPolicyHold& H : C->Regimes.Policies) { Ids.Add(H.Id); }
-		Emit(*C, Ids, Target.Scope, Out);
+		Emit(*C, Ids, Target.Scope, Query, Out);
 		const FRegimeDef* Polity = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
 		if (!Polity || !Polity->bCityMethods || !Here.IsSet() || Target.Scope == EModifierScope::Civ) { return; }
 		TArray<FCityHandle> Land;   // 这座城和同一片领地（家族的城）
 		XWTerritory::GetSharedTerritory(World, Here, Land);
 		Land.AddUnique(Here);
 		Land.Sort([](const FCityHandle& A, const FCityHandle& B) { return A.Index < B.Index; });   // 确定性
-		for (FCityHandle H : Land) { if (const FCity* City = World.GetCities().Find(H); City && City->Civilization == Civ) { Emit(*C, City->Methods, Target.Scope, Out); } }
+		for (FCityHandle H : Land) { if (const FCity* City = World.GetCities().Find(H); City && City->Civilization == Civ) { Emit(*C, City->Methods, Target.Scope, Query, Out); } }
 	}
 
 	FXWModifierProviderRegistrar GProvider(&Provide);

@@ -3352,17 +3352,19 @@ void Serialize(FArchive& Ar, FXWOracleState& State)
 // 反噬的首都减产：效果骨架的提供方（`YieldPct.Food` / `YieldPct.Production`）
 namespace
 {
-	void ProvideBlight(const FXWWorld& World, const FModifierTarget& Target, TArray<FModifierHit>& Out)
+	void ProvideBlight(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
+		XW_DIAG_SCOPE("Mod: Blight");   // 性能取样（L9c 加成提速）
 		if (Target.Scope != EModifierScope::City) { return; }
 		const float Pct = XWOracles::GetBlightPercent(World, Target.City);
 		if (Pct <= 0.0f) { return; }
 		for (const TCHAR* Effect : { TEXT("YieldPct.Food"), TEXT("YieldPct.Production") })
 		{
+			if (!Query.Wants(FName(Effect))) { continue; }
 			FModifierHit& Hit = Out.AddDefaulted_GetRef();
 			Hit.SourceKind = BlightSource;
 			Hit.SourceId = TEXT("Backlash");
-			Hit.SourceName = XWText::Str(TEXT("Oracle.BlightSource"));
+			if (Query.bNames) { Hit.SourceName = XWText::Str(TEXT("Oracle.BlightSource")); }
 			Hit.Entry.Effect = Effect;
 			Hit.Entry.Value = -Pct;
 		}
