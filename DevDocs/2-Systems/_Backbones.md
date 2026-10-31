@@ -93,7 +93,7 @@
 | [YOG.DivineState](GODS/神的状态.md) |  |  |  |  | 写 | 读写 | 写 |  |  |  |
 | [YOG.Divinity](GODS/神性流动.md) |  |  |  |  |  | 写 |  |  |  |  |
 | [YOG.DoctrineSites](GODS/教义场所.md) |  |  |  |  |  |  | 读写 |  |  | 旧 |
-| [YOG.Faith](GODS/信仰与传教.md) |  |  | 读 |  | 写 |  | 读 |  |  | 旧 |
+| [YOG.Faith](GODS/信仰与传教.md) |  |  | 读 | ⚠️读 | 写 |  | 读⚠️读写 |  |  | 旧 |
 | [YOG.Gaze](GODS/神注视.md) |  |  | 读 |  | 读写 |  | 读写 |  |  |  |
 | [YOG.Gods](GODS/神.md) |  |  |  |  |  |  | 旧 |  |  |  |
 | [YOG.Oracles](GODS/神谕.md) | 写 |  | 读写 | 读写 | 读写 | 读写 | 读写 |  | 读 | 旧 |
