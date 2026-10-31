@@ -32,6 +32,7 @@ Prompt.Decision.King_Approach,对各国的态度（一国挑一个）
 Prompt.Decision.King_Direction,国家这几年的方针
 Prompt.Decision.King_Research,下一步研究什么
 Prompt.Decision.King_Edict,这回合下哪几道敕令
+Prompt.Decision.King_EdictBundle,这回合主抓哪一组敕令（一组最多下 3 道，「办神谕」另外附带下）
 Prompt.Decision.King_Rescript,怎么批奏章（一本挑一个）
 Prompt.Decision.King_Oracle,接哪一条神谕
 Prompt.Decision.Person_Goal,这几年的个人目标

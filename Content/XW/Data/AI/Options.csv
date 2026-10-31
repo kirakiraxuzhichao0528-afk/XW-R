@@ -117,3 +117,19 @@ King.Edict,PressureCounter,0,1,K.Bold,Turn,No,Yes,敕令：提反要求（L8c8�
 King.Edict,PressureRecruit,0,1,K.Social,Turn,No,Yes,敕令：施压里拉第三国（L8c8，紧急档）
 King.Edict,AidAlly,0,1.5,K.Honest | E.Friendly,Turn,No,Yes,敕令：援助盟友（L8c8，紧急档）：盟友被宣战召集我们；守信、对盟友关系值不为负的去
 King.Edict,RefuseAlly,0,0.6,K.Timid,Turn,No,Yes,敕令：拒绝援助（L8c8，紧急档）：胆小的不去（不答到期也算背盟）
+King.EdictBundle,Nothing,0,1,,Turn,No,Yes,敕令组合：这回合不下（底权；L9c 敕令组合）,
+King.EdictBundle,Purge,0,1,,Turn,No,Yes,敕令组合：整肃（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,WinOver,0,1,,Turn,No,Yes,敕令组合：笼络（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Staff,0,1,,Turn,No,Yes,敕令组合：任免（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Marriage,0,1,,Turn,No,Yes,敕令组合：婚配（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,CityAffairs,0,1,,Turn,No,Yes,敕令组合：理财与城务（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Policy,0,1,,Turn,No,Yes,敕令组合：国策（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Relief,0,1,,Turn,No,Yes,敕令组合：救灾（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Expand,0,1,,Turn,No,Yes,敕令组合：开拓（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Train,0,1,,Turn,No,Yes,敕令组合：历练与传教（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Divine,0,1,,Turn,No,Yes,敕令组合：神事（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Friendship,0,1,,Turn,No,Yes,敕令组合：修好（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Pressure,0,1,,Turn,No,Yes,敕令组合：施压（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,War,0,1,,Turn,No,Yes,敕令组合：开战（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Intrigue,0,1,,Turn,No,Yes,敕令组合：密谋（权 = 组里各道最好那条的权相加）,
+King.EdictBundle,Captives,0,1,,Turn,No,Yes,敕令组合：俘虏（权 = 组里各道最好那条的权相加）,

@@ -37,6 +37,7 @@
 #include "World/Items.h"
 #include "World/Kin.h"
 #include "World/Memorials.h"
+#include "World/Modifiers.h"
 #include "World/Authority.h"
 #include "World/Network.h"
 #include "World/Obedience.h"
@@ -57,6 +58,8 @@
 namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别的 .cpp 的同名小工具（Threshold……）不撞
 {
 	const FName EdictDecision(TEXT("King.Edict"));
+	const FName BundleDecision(TEXT("King.EdictBundle"));
+	const FName PursueOracleOption(TEXT("PursueOracle"));
 	const FName RescriptDecision(TEXT("King.Rescript"));
 	const FName BargainDecision(TEXT("King.Bargain"));
 	const FName ApproachDecision(TEXT("King.Approach"));
@@ -116,6 +119,78 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	};
 
 	FCourt*& Court() { static FCourt* P = nullptr; return P; }
+
+	// --- 敕令组合（L9c 回合时间，2026-10-31 用户定；AI/EdictBundles.csv）：规则兜底的王与大模型一回合挑一组、一次下完 ----------
+
+	struct FEdictBundleDef
+	{
+		FName Id;
+		TArray<FName> Edicts;
+		int32 Max = 3;
+	};
+
+	TMap<FName, FEdictBundleDef>& BundleMap() { static TMap<FName, FEdictBundleDef> M; return M; }
+	bool& BundlesLoaded() { static bool b = false; return b; }
+	void GenerateBundle(const FXWWorld& World, FPersonHandle Actor, FName Option, TArray<FAICandidate>& Out);
+
+	void LoadEdictBundles(TArray<FString>& OutErrors)
+	{
+		TMap<FName, FEdictBundleDef> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("AI/EdictBundles.csv"), { TEXT("Bundle"), TEXT("Edicts"), TEXT("Max") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FEdictBundleDef B;
+				B.Id = FName(*T.Get(Row, T.FindColumn(TEXT("Bundle"))));
+				B.Max = FMath::Max(1, FCString::Atoi(*T.Get(Row, T.FindColumn(TEXT("Max")))));
+				TArray<FString> Parts;
+				T.Get(Row, T.FindColumn(TEXT("Edicts"))).ParseIntoArray(Parts, TEXT("|"));
+				for (FString& Part : Parts)
+				{
+					Part.TrimStartAndEndInline();
+					if (!XWEdicts::Find(FName(*Part))) { OutErrors.Add(T.Where(Row, TEXT("Edicts")) + TEXT(" unknown edict: ") + Part); continue; }
+					B.Edicts.AddUnique(FName(*Part));
+				}
+				if (B.Id.IsNone() || B.Id == NothingOption) { OutErrors.Add(T.Where(Row, TEXT("Bundle")) + TEXT(" bad bundle id")); continue; }
+				FXWAIOptionRegistrar(*BundleDecision.ToString(), *B.Id.ToString(), &GenerateBundle);   // 做法（底权、给不给大模型挑）在 AI/Options.csv 的 King.EdictBundle 行
+				Out.Add(B.Id, MoveTemp(B));
+			}
+		}
+		BundleMap() = MoveTemp(Out);
+		BundlesLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GEdictBundles(TEXT("AIEdictBundles"), [](TArray<FString>& OutErrors) { LoadEdictBundles(OutErrors); });
+
+	/** 组合表读进来：各组合的做法在读表时才登记，挑组合之前一定要先读（b50n 后第一次取样 p300w 漏了，整局只挑「不下」） */
+	void EnsureBundles()
+	{
+		if (!BundlesLoaded()) { TArray<FString> Errors; LoadEdictBundles(Errors); XWData::LogErrors(TEXT("AIEdictBundles"), Errors); }
+	}
+
+	const FEdictBundleDef* FindBundle(FName Id)
+	{
+		EnsureBundles();
+		return BundleMap().Find(Id);
+	}
+
+	/** 这一回合出好、打好分的敕令候选（RunEdicts / 预览时开着；挑组合的候选从这里取） */
+	const TArray<FAIScored>*& EdictPool() { static const TArray<FAIScored>* P = nullptr; return P; }
+
+	/** 组合里下哪几条：候选已按档、权从高到低排好，组里每道敕令取最好的一条（权 > 0），取前 Max 道 */
+	void SelectBundle(const TArray<FAIScored>& Pool, const FEdictBundleDef& B, TArray<const FAIScored*>& Out)
+	{
+		TSet<FName> Seen;
+		for (const FAIScored& S : Pool)
+		{
+			if (Out.Num() >= B.Max) { break; }
+			const FName Opt = S.Candidate.Option;
+			if (S.Weight <= 0.0f || S.Candidate.Commands.Num() == 0 || Seen.Contains(Opt) || !B.Edicts.Contains(Opt)) { continue; }
+			Seen.Add(Opt);
+			Out.Add(&S);
+		}
+	}
 
 	const FCourtPerson* FindPerson(const FCourt& C, FPersonHandle H) { return C.People.FindByPredicate([H](const FCourtPerson& X) { return X.H == H; }); }
 
@@ -1494,36 +1569,81 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		return true;
 	}
 
-	FString KeyOf(const FAICandidate& Cand) { return FString::Printf(TEXT("%s|%d.%d|%s"), *Cand.Option.ToString(), (int32)Cand.Target.Kind, Cand.Target.Index, *Cand.Id.ToString()); }
+	/** 这一回合的敕令候选：每道开着的敕令出一遍、打好分，去掉「不下了」和付不起精力的（一回合只出一遍，L9c 敕令组合） */
+	void BuildEdictPool(const FXWWorld& World, const FCourt& C, TArray<FAIScored>& Out)
+	{
+		XW_DIAG_SCOPE("Court: edict candidates");   // 性能取样
+		EnsureBundles();
+		const XWModifiers::FGetCacheScope ModifierCache;   // 出候选只读世界
+		const XWTastes::FNeedCacheScope NeedCache;
+		XWAIUtility::Score(World, C.King, EdictDecision, Out);
+		Out.RemoveAll([&](const FAIScored& S) { return S.Candidate.Option == NothingOption || S.Candidate.Commands.Num() == 0 || !Affordable(World, C.King, S.Candidate, C.bAsPlayer && S.Rank >= 2); });
+	}
 
+	/** 一个组合一条候选：档 = 组里最好那条的档，权 = 组里各道最好那条的权相加；命令按先后列上（给大模型看、给记录用，真正下的照 SelectBundle 再挑一遍） */
+	void GenerateBundle(const FXWWorld& World, FPersonHandle Actor, FName Option, TArray<FAICandidate>& Out)
+	{
+		const FCourt* C = Court();
+		if (!C || C->King != Actor || !EdictPool()) { return; }
+		if (Option == NothingOption) { Out.AddDefaulted(); return; }   // 这回合不下
+		const FEdictBundleDef* B = FindBundle(Option);
+		if (!B) { return; }
+		TArray<const FAIScored*> Picks;
+		SelectBundle(*EdictPool(), *B, Picks);
+		if (Picks.Num() == 0) { return; }
+		FAICandidate Cand;
+		Cand.Id = Option;
+		Cand.Rank = Picks[0]->Rank;
+		Cand.Weight = 0.0f;
+		for (const FAIScored* P : Picks)
+		{
+			Cand.Weight += P->Weight;
+			Cand.Commands.Add(P->Candidate.Commands[0]);
+			const FEdictDef* Def = XWEdicts::Find(P->Candidate.Option);
+			const FString Name = Def ? Def->DisplayName : P->Candidate.Option.ToString();
+			const FString Who = P->Candidate.Target.IsSet() ? XWNetwork::GetNodeName(World, P->Candidate.Target) : FString();
+			Cand.Label += (Cand.Label.IsEmpty() ? FString() : FString(TEXT(" / "))) + (Who.IsEmpty() ? Name : Name + TEXT(" ") + Who);
+		}
+		Out.Add(MoveTemp(Cand));
+	}
+
+	/**
+	 * 下敕令（L9c 敕令组合，2026-10-31 用户定）：候选只出一遍，按 AI/EdictBundles.csv 归成十五组，双效用（开着大模型时大模型）挑一组，
+	 * 组里不同敕令各取最好的一条、最多 Max 道一次下完；「办神谕」不管挑中哪组都附带下。每道照常过敕令检查、扣精力，过不了的跳过。
+	 * 原来每挑一道就把六七十道敕令的候选全部重出一遍（b50n 第 400 回合朝廷 2.45 秒）
+	 */
 	void RunEdicts(FXWWorld& World, FCourt& C)
 	{
-		TSet<FString> Tried;
 		const int32 MaxEdicts = FMath::Max(1, FMath::RoundToInt(Threshold(TEXT("EdictsPerTurnMax"))));
-		const int32 MaxTries = MaxEdicts * 3;
-		int32 Issued = 0;
-		for (int32 Try = 0; Try < MaxTries && Issued < MaxEdicts; ++Try)
+		TArray<FAIScored> Pool;
+		BuildEdictPool(World, C, Pool);
+		TArray<const FAIScored*> ToIssue;
 		{
+			XW_DIAG_SCOPE("Court: PickEdictBundle");   // 性能取样
+			EdictPool() = &Pool;
 			FAIScored Picked;
-			XW_DIAG_SCOPE("Court: PickEdict");   // 性能取样
-			const bool bOk = XWAIUtility::PickAmong(World, C.King, EdictDecision, [&](const FAICandidate& Cand)
+			const bool bOk = XWAIUtility::PickAmong(World, C.King, BundleDecision, [](const FAICandidate&) { return true; }, 0, Picked);
+			EdictPool() = nullptr;
+			if (bOk && Picked.Candidate.Option != NothingOption)
 			{
-				return Cand.Option == NothingOption || (!Tried.Contains(KeyOf(Cand)) && Affordable(World, C.King, Cand, C.bAsPlayer && Cand.Rank >= 2));
-			}, (uint32)Try, Picked);
-			if (!bOk || Picked.Candidate.Option == NothingOption || Picked.Candidate.Commands.Num() == 0) { break; }
-			Tried.Add(KeyOf(Picked.Candidate));
-			const bool bWasAllowed = World.Authority.bAllowOverdraft;
-			if (C.bAsPlayer && Picked.Rank >= 2) { World.Authority.bAllowOverdraft = true; }   // 玩家的紧急档：精力不够就透支（2 乙）
-			const FCommandResult R = XWAIDecisions::IssueAsKing(World, Picked.Candidate.Commands[0]);
-			World.Authority.bAllowOverdraft = bWasAllowed;
-			if (C.bAsPlayer && R.Code == TEXT("Bargain")) { XWAIDecisions::AnswerBargainsAsPlayer(World); }   // 玩家这边讨价还价进「待答复」：当场答
-			if (!R.bOk) { XWDiag::Count(TEXT("AIEdictFailed"), FName(*(Picked.Candidate.Option.ToString() + TEXT(".") + R.Code)), C.Civ.Index); }   // 长跑诊断：挑中了没下成
-			if (R.bOk)
-			{
-				++Issued;
-				BuildCourt(World, C.Civ, C);   // 局面变了（国库、宠臣、职位……）
+				if (const FEdictBundleDef* B = FindBundle(Picked.Candidate.Option)) { SelectBundle(Pool, *B, ToIssue); }
 			}
 		}
+		const FAIScored* Oracle = Pool.FindByPredicate([](const FAIScored& S) { return S.Candidate.Option == PursueOracleOption && S.Weight > 0.0f; });
+		if (Oracle && !ToIssue.Contains(Oracle)) { ToIssue.Add(Oracle); }   // 神谕要的那一道附带下（用户定 3）
+		int32 Issued = 0;
+		for (const FAIScored* S : ToIssue)
+		{
+			if (Issued >= MaxEdicts) { break; }
+			const bool bWasAllowed = World.Authority.bAllowOverdraft;
+			if (C.bAsPlayer && S->Rank >= 2) { World.Authority.bAllowOverdraft = true; }   // 玩家的紧急档：精力不够就透支（2 乙）
+			const FCommandResult R = XWAIDecisions::IssueAsKing(World, S->Candidate.Commands[0]);
+			World.Authority.bAllowOverdraft = bWasAllowed;
+			if (C.bAsPlayer && R.Code == TEXT("Bargain")) { XWAIDecisions::AnswerBargainsAsPlayer(World); }   // 玩家这边讨价还价进「待答复」：当场答
+			if (!R.bOk) { XWDiag::Count(TEXT("AIEdictFailed"), FName(*(S->Candidate.Option.ToString() + TEXT(".") + R.Code)), C.Civ.Index); continue; }   // 长跑诊断：挑中了没下成（前一道改了局面，后一道多半在这里跳过）
+			++Issued;
+		}
+		if (Issued > 0) { BuildCourt(World, C.Civ, C); }   // 局面变了（国库、宠臣、职位……），后面的谋划读新的
 	}
 
 	// --- 谋划（L9c 朝政节奏，2026-10-30 用户定 4 甲）：年头开，目标从关系网络挑，名额照政体；不主动放弃，到期自然结束 ----------
@@ -1758,6 +1878,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			for (const TCHAR* O : { TEXT("Approve"), TEXT("Reject"), TEXT("Hold"), TEXT("Read") }) { FXWAIOptionRegistrar(*RescriptDecision.ToString(), O, &GenerateRescript); }
 			FXWAIOptionRegistrar(*OracleDecision.ToString(), TEXT("Choice"), &GenerateOracle);
 			FXWAIOptionRegistrar(*EdictDecision.ToString(), TEXT("Nothing"), &GenerateEdict);
+			FXWAIOptionRegistrar(*BundleDecision.ToString(), TEXT("Nothing"), &GenerateBundle);   // 各组合的在读 AI/EdictBundles.csv 时登记
 			for (const TPair<FName, FEdictFill>& P : Fills()) { FXWAIOptionRegistrar(*EdictDecision.ToString(), *P.Key.ToString(), &GenerateEdict); }
 		}
 	} GRegisterAll;
@@ -1819,7 +1940,10 @@ void PreviewDecision(const FXWWorld& World, FPersonHandle Actor, FName Decision,
 	if (!C.King.IsSet() || !C.Data) { return; }
 	XWAICourtImpl::FCourt* Before = XWAICourtImpl::Court();
 	XWAICourtImpl::Court() = &C;
+	TArray<FAIScored> Pool;   // 挑组合要先有这一回合的敕令候选
+	if (Decision == XWAICourtImpl::BundleDecision) { XWAICourtImpl::BuildEdictPool(World, C, Pool); XWAICourtImpl::EdictPool() = &Pool; }
 	XWAIUtility::Score(World, Actor, Decision, Out);
+	XWAICourtImpl::EdictPool() = nullptr;
 	XWAICourtImpl::Court() = Before;
 }
 

@@ -29,16 +29,16 @@
 
 namespace
 {
-	const TCHAR* const KingDecisions[] = { TEXT("King.Approach"), TEXT("King.Direction"), TEXT("King.Research"), TEXT("King.Edict"), TEXT("King.Rescript"), TEXT("King.Oracle") };
+	const TCHAR* const KingDecisions[] = { TEXT("King.Approach"), TEXT("King.Direction"), TEXT("King.Research"), TEXT("King.EdictBundle"), TEXT("King.Rescript"), TEXT("King.Oracle") };
 	const FName GoalDecision(TEXT("Person.Goal"));
 
 	int32 Shown() { return FMath::Max(2, FMath::RoundToInt(XWAIRules::GetThreshold(TEXT("ModelCandidatesShown")))); }
 
-	/** 这个决策点一次能挑几个：外交态度一国一个、下敕令按先后几个、朱批一本一个（都不限），别的一个 */
+	/** 这个决策点一次能挑几个：外交态度一国一个、朱批一本一个（都不限），别的一个（下敕令 L9c 起挑一个组合） */
 	int32 MaxPicksOf(FName Decision)
 	{
 		const FString D = Decision.ToString();
-		return D == TEXT("King.Approach") || D == TEXT("King.Edict") || D == TEXT("King.Rescript") ? 0 : 1;
+		return D == TEXT("King.Approach") || D == TEXT("King.Rescript") ? 0 : 1;
 	}
 
 	/** 候选的一行：编号、做法、对象、说明、档与权、考量 */

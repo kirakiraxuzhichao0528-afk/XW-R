@@ -1,0 +1,19 @@
+﻿# 敕令组合（L9c 回合时间，2026-10-31 用户定；方案 DevDocs/5-Flow/Plans/方案草稿/L9c-敕令组合.md）：规则兜底的王与大模型一回合挑一组、一次下完；玩家手操不用这张表
+# Edicts：组里的敕令 Id，用 | 隔开（一道可以在几组里）；Max：这一组一次最多下几道（不同敕令各取最好的一条）。挑组合的底权在 AI/Options.csv 的 King.EdictBundle 行
+# 「办神谕」不管挑中哪组都附带下（用户定 3）
+Bundle,Edicts,Max,Note
+Purge,Demote|DockPay|Recover|Imprison|Execute|Unfavor|Watch|Inspect,3,整肃：贬斥、扣俸、追缴、下狱、处死、撤恩宠、看住、查办
+WinOver,Reward|Favor|Summon|GrantAppeasement|GiftLuxury|Enfeoff|GrantSecretMemorial,3,笼络：赏赐、恩宠、召见、赐安抚物、赐奇珍、分封、赐密折
+Staff,Appoint|AppointOffice|Enfeoff,3,任免：任命、任职、分封
+Marriage,ArrangeMarriage|PermitMarriage|ForbidMarriage|Mediate|Separate|MarriageAlliance,3,婚配：赐婚、准婚、禁婚、调解、拆散、联姻
+CityAffairs,Subsidize|Remission|PrivyGrant|AdoptPlan|Construct,3,理财与城务：拨款、减免、内帑拨款、采纳营建献策、营建
+Policy,EnactPolicy|RevokePolicy|Amnesty|ChangeEra,3,国策：颁布国策、废除国策、大赦、改元
+Relief,Quarantine|Reopen|Shelter|Aid,3,救灾：闭城、开城、收容、援助
+Expand,Explore|SendExplore|SendFoundCity|SendExpedition|SendRescue,3,开拓：探索、派探索队、派开拓队、派远征、派救援
+Train,Training|SendTrial|Preach|SendPreach|Teach,3,历练与传教：历练、派历练、传教、派传教、传授
+Divine,PursueOracle|DeceiveOracle|Sacrifice,3,神事：办神谕、欺瞒神谕、献祭
+Friendship,Envoy|Alliance|AidAlly|Loan|Trade|MarketTrade|MakePeace|Guard|LiftGuard,3,修好：派使节、结盟、援助盟友、借款、外交、集市互通、议和、驻防、撤防
+Pressure,Pressure|PressureCounter|PressureRecruit|PressureYield|Embargo|Vassalize|ReleaseVassal|BreakAlliance|RefuseAlly,3,施压：施压与应对施压、禁运、收为附庸、放附庸、毁约、拒绝援盟
+War,DeclareWar|SurpriseWar|HolyWar|Pillage|Massacre,3,开战：宣战、偷袭、圣战、劫掠、屠城
+Intrigue,Bribe|SowDiscord|Proxy|Honeytrap|Rumor|Incite|Scandal|Assassinate|Hostage|ReleaseHostage,3,密谋：收买、离间、代理人、美人计、谣言、煽动、丑闻、刺杀、扣人质、放人质
+Captives,ExecuteCaptive|RansomCaptive|RecruitCaptive|ReleaseCaptive,3,俘虏：处死俘虏、赎回、招降、释放

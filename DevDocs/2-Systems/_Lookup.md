@@ -341,6 +341,7 @@
 | `Data/AI/DirectionFlavors.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Dispatch.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/DoctrineLeans.csv` | [YOG.Religion](GODS/宗教体制.md) |
+| `Data/AI/EdictBundles.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Governor.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/King.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Options.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
