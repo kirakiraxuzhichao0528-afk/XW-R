@@ -9,6 +9,8 @@ Enum.ECommandVerb.SetInnerVoice,心の声の切り替え
 Enum.ECommandVerb.YogPanel,素性を見る
 Enum.ECommandVerb.YogPresence,臨在
 Enum.ECommandVerb.YogFate,運命を動かす
+Enum.ECommandVerb.Grant,神授
+Enum.ECommandVerb.LockPost,持ち場固定
 Yog.Locked,主人公が{Rank}になるまでこの力は使えない
 Yog.Cooldown,あと {Turns} ターン待つ
 Yog.Later,この力はまだない

@@ -2,6 +2,7 @@
 
 #include "World/Commands.h"
 #include "World/Errands.h"
+#include "World/Authority.h"
 #include "World/Tastes.h"
 #include "World/Modifiers.h"
 #include "World/GodSpecials.h"
@@ -218,6 +219,8 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::YogPanel:            return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPanel"));
 	case ECommandVerb::YogPresence:         return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPresence"));
 	case ECommandVerb::YogFate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogFate"));
+	case ECommandVerb::Grant:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Grant"));
+	case ECommandVerb::LockPost:            return XWText::Ptr(TEXT("Enum.ECommandVerb.LockPost"));
 	default:                                return TEXT("?");
 	}
 }
@@ -321,6 +324,8 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::YogPanel: return TEXT("YogPanel");
 	case ECommandVerb::YogPresence: return TEXT("YogPresence");
 	case ECommandVerb::YogFate: return TEXT("YogFate");
+	case ECommandVerb::Grant: return TEXT("Grant");
+	case ECommandVerb::LockPost: return TEXT("LockPost");
 	default: return TEXT("?");
 	}
 }
@@ -364,7 +369,7 @@ namespace
 		switch (GetCommandVerbRole(C.Verb))
 		{
 		case ECommandRole::Person:
-			if (C.Source == ECommandSource::Player && C.Issuer != World.GetProtagonist()) { return Fail(TEXT("UseDispatch"), XWText::Str(TEXT("Command.UseDispatch"))); }   // 玩家只直接控制主角，别的人托管、要他做事下派遣（L9c 派遣树，用户定）
+			if (C.Source == ECommandSource::Player && C.Issuer != World.GetProtagonist() && !XWCommand::IsGranted(World, C.Issuer)) { return Fail(TEXT("UseDispatch"), XWText::Str(TEXT("Command.UseDispatch"))); }   // 玩家只直接控制主角，别的人托管、要他做事下派遣（L9c 派遣树，用户定）
 			if (ActorOf(C) != C.Issuer) { return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours2"))); }
 			if (!XWLifeStage::IsAdult(*Issuer)) { return Fail(TEXT("Minor"), XWText::Str(TEXT("Command.Minor"))); }   // 未成年不接个人指令（重做落地 2c）
 			for (FPersonHandle Mate : C.People)   // 闯关的同伴也要成年
@@ -767,7 +772,18 @@ namespace
 		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
 		case ECommandVerb::ChooseOracle: return XWOracles::CheckChoose(World, C);   // 领受神谕（L5b）
 		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
-			return XWYogAbilities::Check(World, C);   // 犹格·索托斯的能力（L5f）：只有主角、按序列开放、冷却
+			return XWYogAbilities::Check(World, C);
+		case ECommandVerb::Grant: case ECommandVerb::LockPost:   // 神授、锁岗（L9c）：主角对本国成年人
+		{
+			const FPerson* T = World.GetEntities().FindPerson(C.Target);
+			if (!P.bProtagonist || !T || T->bProtagonist || T->IsMonster() || T->Civilization != P.Civilization || !XWLifeStage::IsAdult(*T)) { return Fail(TEXT("CannotGrant"), XWText::Str(TEXT("Command.CannotGrant"))); }
+			if (C.Verb == ECommandVerb::LockPost && C.bFlag && !World.GetDistricts().GetSpecialistDistrict(C.Target).IsSet()
+				&& !(World.GetCities().Find(World.GetCities().GetCityOf(C.Target)) && World.GetCities().Find(World.GetCities().GetCityOf(C.Target))->WorkAssignments.Contains(C.Target)))
+			{
+				return Fail(TEXT("NoPost"), XWText::Str(TEXT("Command.NoPost")));
+			}
+			return Ok();
+		}   // 犹格·索托斯的能力（L5f）：只有主角、按序列开放、冷却
 		case ECommandVerb::Gift: return FromGift(XWTastes::CanGive(World, A, C.Target, C.Id, C.Item));   // 送礼（补完 C3b-1）
 		case ECommandVerb::Standby:   // 待命（A-7c）
 		{
@@ -1044,6 +1060,14 @@ namespace
 		case ECommandVerb::ChooseOracle: return XWOracles::Choose(World, C);
 		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
 			return XWYogAbilities::Execute(World, C);
+		case ECommandVerb::Grant: case ECommandVerb::LockPost:
+		{
+			FPerson* T = World.GetEntities().FindPerson(C.Target);
+			if (!T) { return Fail(TEXT("CannotGrant"), XWText::Str(TEXT("Command.CannotGrant"))); }
+			if (C.Verb == ECommandVerb::Grant) { T->bGranted = C.bFlag; if (!C.bFlag) { T->bPostLocked = false; } }
+			else { T->bPostLocked = C.bFlag; if (C.bFlag) { T->bGranted = true; } }   // 锁岗也是神授（用户定）
+			return Ok();
+		}
 		case ECommandVerb::Gift: return FromGift(XWTastes::Give(World, A, C.Target, C.Id, C.Item));
 		case ECommandVerb::CityPass:
 			return XWBattle::PassCity(World, C.City) ? Ok() : Fail(TEXT("NotYourTurn"), XWText::Str(TEXT("Command.NotYourTurn")));
@@ -1522,7 +1546,8 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 		const float Feud = bExplore ? XWExploration::GetFeudDanger(World, Actor, Command.People) : 0.0f;
 		const float BaseDanger = EdictDef ? XWEdicts::GetDanger(Command.Id) : XWObedience::GetDanger(Command.Verb);
 		FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, EdictDef || Feud > 0.0f ? FMath::Max(0.0f, BaseDanger) + Feud : -1.0f, Harmed);   // 敕令的危险度读敕令表（L3b）
-		if (EdictDef && EdictDef->Class == EEdictClass::Dispatch && !EdictDef->bSecret && EdictDef->Settle == EEdictSettle::Instant && BaseDanger <= 0.0f && Verdict.Answer != EObedience::Refuse)
+		if (IsGrantedSolo(World, Command)) { Verdict.Answer = EObedience::Obey; }   // 神授的人：玩家直接操控，不判听令（L9c 神授）
+		else if (EdictDef && EdictDef->Class == EEdictClass::Dispatch && !EdictDef->bSecret && EdictDef->Settle == EEdictSettle::Instant && BaseDanger <= 0.0f && Verdict.Answer != EObedience::Refuse)
 		{
 			Verdict.Answer = EObedience::Obey;   // 日常的派遣（地块经营、耕地、专家岗、驻守：公开、立刻、危险度 0）照办，只有恨到抗旨的不办（L9c 派遣树，用户定甲）
 		}
@@ -1612,6 +1637,32 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 		if (After && After->Civilization.IsSet() && World.IsPlayerControlled(After->Civilization)) { XWRules::ContinueBattles(World); }
 	}
 	return Result;
+}
+
+bool IsGrantedSolo(const FXWWorld& World, const FXWCommand& Command)
+{
+	if (Command.Verb != ECommandVerb::IssueEdict || Command.Source != ECommandSource::Player) { return false; }
+	const FEdictDef* Def = XWEdicts::Find(Command.Id);
+	return Def && Def->bSolo && IsGranted(World, Command.Actor);
+}
+
+bool IsGranted(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	return P && P->bGranted && !World.bAutopilot && P->Civilization.IsSet() && World.IsPlayerControlled(P->Civilization);
+}
+
+namespace
+{
+	/** 神授的人一个人的事花 0 点精力（L9c 神授，用户定）：登记在王的精力那边的钩子，排在敕令表之前 */
+	bool GrantedSoloCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount)
+	{
+		if (!IsGrantedSolo(World, Command)) { return false; }
+		OutKind = EEnergyKind::Admin;
+		OutAmount = 0;
+		return true;
+	}
+	FXWEnergyCostRegistrar GGrantedSoloCost(&GrantedSoloCost);
 }
 
 FString ToJson(const FXWWorld& World, const FXWCommand& C)

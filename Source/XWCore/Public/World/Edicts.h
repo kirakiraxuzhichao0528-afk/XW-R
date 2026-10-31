@@ -80,6 +80,8 @@ struct FEdictDef
 	FName Group;
 	/** 派遣下去挑做法用哪种差事的规划网（差事结算的照 ErrandKind；派出城的传教、出征填这里） */
 	FName PlanKind;
+	/** 一个人去做的事（L9c 神授）：下给神授的人时不花精力、不判听令 */
+	bool bSolo = false;
 	FString DisplayName;
 };
 

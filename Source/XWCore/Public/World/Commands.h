@@ -148,6 +148,8 @@ enum class ECommandVerb : uint8
 	AuctionSubmit,   // 交拍品（拍卖会，第一版落地 L9c T5，`XWCommerce`）：Slot（拿什么卖：0 自己身上的 · 1 他管的那座城的库）· Item（道具），或 Id（奇珍 + Amount 份数 / 全局唯一那几级的图纸原件，只有王）；只有王与城主（个人的指令）
 	MarketConsign,   // 寄卖（L9c 交易第二轮）：Item（身上带着的）· City（本国的一座城）；bFlag = 撤回；卖出后卖方拿九成（个人的指令）
 	AuctionBid,      // 出价（拍卖会，L9c T5）：Slot（拍品 Id）· Amount（出价，0 = 撤回）· Tile（拿什么付：0 自己的钱 · 1 他管的那座城的库）· Target（拍到了送给谁，可空，只能用自己的钱）；开拍时第二高价成交（个人的指令）
+	Grant,           // 神授（L9c，只有主角下）：Target（本国成年人）· bFlag（true 神授 / false 撤回，撤回连锁岗一起解）
+	LockPost,        // 锁岗（L9c，神授的一种，只有主角下）：Target（本国城里有地块或专家岗的人）· bFlag（true 锁 / false 解）
 
 	Num
 };
@@ -254,6 +256,10 @@ namespace XWCommand
 
 	/** 指令 ↔ JSON。句柄写成 "下标.代数"；读的时候也认名字（人名、城名、文明名）。格子写成 [列, 行] */
 	XWCORE_API FString ToJson(const FXWWorld& World, const FXWCommand& Command);
+	/** 神授了的人（L9c）：玩家直接操控；托管长跑里照规则兜底 */
+	XWCORE_API bool IsGranted(const FXWWorld& World, FPersonHandle Person);
+	/** 玩家给神授的人下的「一个人的事」（敕令表 Solo）：不花精力、不判听令（L9c 神授） */
+	XWCORE_API bool IsGrantedSolo(const FXWWorld& World, const FXWCommand& Command);
 	/** 同上，给 JSON 对象（观察层把候选指令嵌进局面用） */
 	XWCORE_API TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& Command);
 	XWCORE_API bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FString& OutError);

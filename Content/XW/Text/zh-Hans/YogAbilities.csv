@@ -9,6 +9,8 @@ Enum.ECommandVerb.SetInnerVoice,心声开关
 Enum.ECommandVerb.YogPanel,看面板
 Enum.ECommandVerb.YogPresence,亲临
 Enum.ECommandVerb.YogFate,拨动命运
+Enum.ECommandVerb.Grant,神授
+Enum.ECommandVerb.LockPost,锁岗
 Yog.Locked,主角到{Rank}才有这个能力
 Yog.Cooldown,还要等 {Turns} 回合
 Yog.Later,这个能力还没有

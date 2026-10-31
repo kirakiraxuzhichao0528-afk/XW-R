@@ -2291,7 +2291,7 @@ namespace
 	/** 派得出去的人（派遣的承办人要的，L9c 派遣树）：不是主角、成年、手上没有差事在办（人不能分身） */
 	bool IsSendable(const FXWWorld& World, FPersonHandle H, const FPerson& P)
 	{
-		return !P.bProtagonist && XWLifeStage::IsAdult(P) && !XWErrands::IsBusy(World, H);
+		return !P.bProtagonist && !XWCommand::IsGranted(World, H) && XWLifeStage::IsAdult(P) && !XWErrands::IsBusy(World, H);   // 神授的人归玩家（L9c 神授）
 	}
 
 	/** 在办不走路的差事（地块经营、历练……）：DecidePerson 不调走他，派了别的工作也不动 */
@@ -4053,7 +4053,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || H == XWGovernor::GetGovernor(World, City) || H == King || P->IsIncapacitated() || Skip.Contains(H)) { continue; }
+			if (!P || H == XWGovernor::GetGovernor(World, City) || H == King || P->IsIncapacitated() || Skip.Contains(H) || P->bPostLocked) { continue; }   // 锁了岗的不挪（L9c 神授）
 			if (!XWLifeStage::IsAdult(*P) || XWErrands::IsOccupied(World, H)) { continue; }   // 未成年、在办历练的不接这条令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || (bFaithlessOnly && P->MainGod.IsSet())) { continue; }
 			const int32* Work = City.WorkAssignments.Find(H);
@@ -4139,7 +4139,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || Skip.Contains(H) || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == King || H == XWGovernor::GetGovernor(World, City)) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
+			if (!P || Skip.Contains(H) || P->bPostLocked || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == King || H == XWGovernor::GetGovernor(World, City)) { continue; }   // 未成年不接个人指令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || World.PersonJobs.Contains(H) || XWErrands::IsBusy(World, H) || !NeedsService(World, H)) { continue; }
 			if (XWAIDecisions::GetGoal(World, H) == TEXT("AimFaith") || PickPromotionItems(World, H, *P, Stock).Num() > 0) { return H; }   // 敬神的先（L8c6-7）
 			if (!Fallback.IsSet()) { Fallback = H; }
@@ -4168,7 +4168,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || Skip.Contains(H) || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == King || H == XWGovernor::GetGovernor(World, City)) { continue; }
+			if (!P || Skip.Contains(H) || P->bPostLocked || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == King || H == XWGovernor::GetGovernor(World, City)) { continue; }
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || World.PersonJobs.Contains(H) || XWErrands::IsBusy(World, H)) { continue; }
 			if (IsBishopCandidate(World, H)) { return H; }
 			if (bHolySite && !Seeker.IsSet() && XWAIDecisions::GetGoal(World, H) == TEXT("AimGaze") && GazeGodLoves(World, H, TEXT("Change.Served"))) { Seeker = H; }
@@ -4224,7 +4224,7 @@ namespace
 				{
 					const FCity* City = World.GetCities().Find(CityHandle);
 					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!City || !P) { continue; }
+					if (!City || !P || P->bPostLocked) { continue; }   // 锁了岗的不离岗（L9c 神授）
 					if (Type == EDistrictType::HolySite && NeedsService(World, H) && H != YieldToFaithless) { continue; }   // 侍奉还没满：不离岗（L8c6-5），留给没主信的那一位除外
 					if ((Type == EDistrictType::HolySite || IsCultivatePost(World, DH)) && IsBishopCandidate(World, H)) { continue; }   // 主教候选在修行岗、圣地凝聚，不离岗（L9c 神性与理性排岗）
 					FString Why;
@@ -5617,7 +5617,11 @@ namespace
 			if (World.bAutopilot) { World.PersonJobs.Remove(World.GetProtagonist()); }   // 托管长跑：主角坐镇首都，不派他出去
 			XW_TICK(StaffGarrisons(World, CivHandle, Stats));   // 驻守（1e-2c-2）：城边的本国人进城补足驻军
 		}
-		else { DispatchOracleWalkers(World, CivHandle, Stats); }   // 玩家下了「办神谕」的小队照样出门（AI 复用玩家系统；神选不替玩家动）
+		else
+		{
+			DispatchOracleWalkers(World, CivHandle, Stats);   // 玩家下了「办神谕」的小队照样出门（AI 复用玩家系统；神选不替玩家动）
+			XW_TICK(StaffSpecialists(World, CivHandle, Stats));   // 城里的岗位自动排（L9c 神授，用户定首都也自动；锁了岗的不动）
+		}
 
 		const TArray<FPersonHandle> People = Civ->People;   // 下令可能改名单：先拷一份（注册表序）
 		for (FPersonHandle H : People)
@@ -5627,7 +5631,7 @@ namespace
 			if (!P || !P->IsOnMap() || !P->IsStanding() || P->IsMonster() || P->Civilization != CivHandle) { continue; }
 			if (IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 			if (World.bAutopilot && P->bProtagonist) { continue; }   // 托管长跑：主角的个人行动不替他做（他的令由 XWAutopilot 下）
-			if (bPlayer)   // 玩家操控的人（A-2）：托管了的照工作做（A-7d），其余等玩家
+			if (bPlayer && (P->bProtagonist || XWCommand::IsGranted(World, H)))   // 主角与神授的人（L9c 神授）：玩家给的事照做，其余等玩家
 			{
 				if (World.PersonJobs.Contains(H))
 				{
@@ -5637,6 +5641,7 @@ namespace
 				}
 				continue;
 			}
+			// 玩家文明里没神授的人照他自己的 AI（L9c 神授，用户定）：手上有派遣的照工作做，没有的回城做城里的岗位
 			XW_DIAG_SCOPE("RunPeople: each person");
 			TArray<FXWCommand> Orders;
 			DecidePerson(World, H, *P, Stats, Orders);

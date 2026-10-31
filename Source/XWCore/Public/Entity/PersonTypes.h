@@ -340,6 +340,10 @@ struct FPerson
 
 	/** 主角：犹格析出的一份特质（犹格·索托斯的特质）活化而成（玩家介入 C-1a）；`XWYogStart` 生成时打上。占犹格途径的准神名额，能力见 `World/ProtagonistAbilities.h` */
 	bool bProtagonist = false;
+	/** 神授（L9c，2026-11-01 用户定）：主角神授了他，玩家直接操控（个人指令照主角那样下，一个人的事不花精力、不判听令）；他不再跑自己的 AI，交战轮到他等玩家 */
+	bool bGranted = false;
+	/** 锁岗（L9c，神授的一种）：城里自动排岗不动他，一直在现在这块地或这个专家岗上 */
+	bool bPostLocked = false;
 
 	/**
 	 * 劳累 0~100（第一版落地 L3a-1）：主角透支精力攒的，没透支的回合慢慢退；到档就疲惫、病、可能累死（`World/Authority.h`）。
@@ -766,6 +770,8 @@ struct FPerson
 		Ar << Person.Strain;             // 劳累、折寿（第一版落地 L3a-1）—— 142 → 143
 		Ar << Person.LifespanLost;
 		Ar << Person.DivinityCap;        // 神性上限（第一版落地 L5a-3）—— 147 → 148
+		Ar << Person.bGranted;           // 神授（L9c）—— 175 → 176
+		Ar << Person.bPostLocked;
 		return Ar;
 	}
 };
