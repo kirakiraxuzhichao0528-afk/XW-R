@@ -1421,20 +1421,6 @@ Tarot.Suit.Cups,聖杯
 Tarot.Suit.Swords,剣
 Tarot.Suit.Pentacles,金貨
 # 保留：小アルカナの数の表示名、L9a の勅令パネルと神託パネルで使う（第一版落地 L8c5t）
-Tarot.Rank.Ace,エース
-Tarot.Rank.Two,2
-Tarot.Rank.Three,3
-Tarot.Rank.Four,4
-Tarot.Rank.Five,5
-Tarot.Rank.Six,6
-Tarot.Rank.Seven,7
-Tarot.Rank.Eight,8
-Tarot.Rank.Nine,9
-Tarot.Rank.Ten,10
-Tarot.Rank.Page,ペイジ
-Tarot.Rank.Knight,ナイト
-Tarot.Rank.Queen,クイーン
-Tarot.Rank.King,キング
 Oracles.Main.Temperance.Name,調和
 Oracles.Main.Temperance.Words,{Target} と彼を憎む者に恨みを捨てさせよ。二振りの刃、どちらも鞘に収めよ。
 Edicts.Mediate.Name,調停
