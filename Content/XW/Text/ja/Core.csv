@@ -100,6 +100,7 @@ Command.NotWired,「{Verb}」はまだ命令層に接続されていない
 Command.NotYourTurn,この都市の手番ではない
 Command.NotYours,儀式供犠は、執り行う者の出発都市にいる城主が決める。城主が空位か都市の外にいるか、自国の出発都市がなければ王が決める
 Command.NotYours2,個人の命令は本人しか出せない
+Command.UseDispatch,主人公以外の者は直接指示できない。派遣を出すこと
 Command.NotYours3,都市の命令は都市にいる城主のもの。城主が空位か都市の外にいれば王のもの
 Command.NotYours4,文明の命令は王のもの
 Command.NothingThere,予約にその項目はない

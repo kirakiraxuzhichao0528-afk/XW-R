@@ -42,9 +42,6 @@ struct FObedienceParams
 	/** 个人目标（第一版落地 L8c6-7）：「往上爬」接敕令的意愿 +；「护家」敕令的危险度 + */
 	float GoalRiseWill = 10.0f;
 	float GoalFamilyDanger = 10.0f;
-	/** 主角城里的人：危险度到这个才判、推脱线 */
-	float HeroCityDanger = 20.0f;
-	float HeroCityDelayLine = -15.0f;
 	/** 抗旨的人几回合内没受罚，本国二级职位对王畏惧 −（威掉） */
 	int32 DefianceTurns = 4;
 	float DefianceFear = 3.0f;

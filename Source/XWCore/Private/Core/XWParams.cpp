@@ -385,8 +385,6 @@ namespace
 		V.Field(TEXT("CentralizationWill"), P.CentralizationWill);
 		V.Field(TEXT("GoalRiseWill"), P.GoalRiseWill);   // L8c6-7
 		V.Field(TEXT("GoalFamilyDanger"), P.GoalFamilyDanger);
-		V.Field(TEXT("HeroCityDanger"), P.HeroCityDanger);
-		V.Field(TEXT("HeroCityDelayLine"), P.HeroCityDelayLine);
 		V.Field(TEXT("DefianceTurns"), P.DefianceTurns);
 		V.Field(TEXT("DefianceFear"), P.DefianceFear);
 		V.Field(TEXT("SpareYears"), P.SpareYears);

@@ -1832,6 +1832,22 @@ namespace
 		return true;
 	}
 
+	/** 一直做下去的外派工作（驻守、自动探索）：派遣一来先撂下（L9c 派遣树，用户定） */
+	bool IsOngoingJob(EPersonJobKind Kind) { return Kind == EPersonJobKind::Garrison || Kind == EPersonJobKind::Scout; }
+
+	/** 撂下一直做的活：驻守、自动探索的工作放下；当着专家的先离岗（L9c 派遣树） */
+	void DropOngoingWork(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who)
+	{
+		if (const FPersonJob* Job = World.PersonJobs.Find(Who); Job && IsOngoingJob(Job->Kind)) { World.PersonJobs.Remove(Who); }
+		if (World.GetDistricts().GetSpecialistDistrict(Who).IsSet())
+		{
+			FXWCommand Leave;
+			Leave.Verb = ECommandVerb::LeaveSpecialist;
+			Leave.Issuer = Who;
+			IssueOne(World, Stats, Leave);
+		}
+	}
+
 	/** 派一个人出城做这份工作（不过敕令）：成了就记上工作 */
 	bool SendOutNow(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who, const FPersonJob& Job, const FString& Why)
 	{
@@ -1845,7 +1861,7 @@ namespace
 		return true;
 	}
 
-	// ---- 差遣外派（第一版落地 L8c6-1，用户定 1 甲）：首都的人王直接派，别的城的人王下差遣敕令（过精力、听令） ----
+	// ---- 派遣（第一版落地 L8c6-1，用户定 1 甲）：首都的人王直接派，别的城的人王下派遣（过精力、听令） ----
 
 	struct FSendEdictDef { EPersonJobKind Kind; const TCHAR* Edict; };
 	const FSendEdictDef SendEdictDefs[] = {
@@ -1866,7 +1882,7 @@ namespace
 		return EPersonJobKind::Num;
 	}
 
-	/** 这个人派出去要不要王下差遣敕令：有王、不是王本人、家不在首都 */
+	/** 这个人派出去要不要王下派遣：有王、不是王本人、家不在首都 */
 	bool NeedsSendEdict(const FXWWorld& World, FPersonHandle Who, EPersonJobKind Kind)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Who);
@@ -1902,6 +1918,20 @@ namespace
 		}
 	}
 
+	/** 他手上的工作挡不挡这次派遣：没有、或是一直做的都不挡 */
+	bool JobBlocksSend(const FXWWorld& World, FPersonHandle Who)
+	{
+		const FPersonJob* Job = World.PersonJobs.Find(Who);
+		return Job && !IsOngoingJob(Job->Kind);
+	}
+
+	/** 已经在城外（驻守路上、自动探索中）：不用出城，直接换成这份工作 */
+	bool IsOutside(const FXWWorld& World, FPersonHandle Who)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		return P && P->IsOnMap() && !World.GetCities().GetCityOf(Who).IsSet();
+	}
+
 	bool CheckSendEdict(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
 	{
 		TArray<FPersonHandle> Team;
@@ -1910,7 +1940,7 @@ namespace
 		for (int32 I = 0; I < Team.Num(); ++I)
 		{
 			FXWCommand Leave;
-			if (Jobs[I].Kind == EPersonJobKind::Num || World.PersonJobs.Contains(Team[I]) || !FindExit(World, Team[I], Jobs[I].TargetTile, Leave))
+			if (Jobs[I].Kind == EPersonJobKind::Num || JobBlocksSend(World, Team[I]) || (!IsOutside(World, Team[I]) && !FindExit(World, Team[I], Jobs[I].TargetTile, Leave)))
 			{
 				OutFail.bOk = false;
 				OutFail.Code = TEXT("NoRoute");
@@ -1933,7 +1963,8 @@ namespace
 		bool bLead = false;
 		for (int32 I = 0; I < Team.Num(); ++I)
 		{
-			const bool bOk = SendOutNow(World, Stats, Team[I], Jobs[I], C.Reason);
+			DropOngoingWork(World, Stats, Team[I]);   // 先撂下手头一直做的活（L9c 派遣树）
+			const bool bOk = IsOutside(World, Team[I]) ? (World.PersonJobs.Add(Team[I], Jobs[I]), StartJobErrand(World, Team[I], Jobs[I]), ++Stats.Dispatched, true) : SendOutNow(World, Stats, Team[I], Jobs[I], C.Reason);
 			if (I == 0) { bLead = bOk; }
 		}
 		return bLead;
@@ -1955,11 +1986,19 @@ namespace
 	bool CheckPostEdict(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
 	{
 		const FCommandResult R = XWCommand::Check(World, PostOrderOf(C));
-		if (!R.bOk) { OutFail = R; }
-		return R.bOk;
+		if (!R.bOk && R.Code != TEXT("IsSpecialist")) { OutFail = R; return false; }   // 当着专家去耕地：执行时先离岗（L9c 派遣树）
+		return true;
 	}
 
-	bool RunPostEdict(FXWWorld& World, const FXWCommand& C) { return XWCommand::Issue(World, PostOrderOf(C)).bOk; }
+	bool RunPostEdict(FXWWorld& World, const FXWCommand& C)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(C.Actor);
+		if (!P) { return false; }
+		FRuleStats& Stats = World.RuleStats.FindOrAdd(P->Civilization);
+		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
+		DropOngoingWork(World, Stats, C.Actor);
+		return XWCommand::Issue(World, PostOrderOf(C)).bOk;
+	}
 
 	struct FRegisterSendEdicts
 	{
@@ -1978,7 +2017,7 @@ namespace
 	} GRegisterSendEdicts;
 
 	/**
-	 * 派一队人出城做这份工作（Team[0] 领头）：首都的人直接派；别的城的人王下一道差遣敕令（领头的人听令，精力按一道算），
+	 * 派一队人出城做这份工作（Team[0] 领头）：首都的人直接派；别的城的人王下一道派遣（领头的人听令，精力按一道算），
 	 * 托管长跑里犹格文明的令以主角的名义、来源「玩家」下（讨价还价当场答）。返回领头的派没派成
 	 */
 	bool SendTeam(FXWWorld& World, FRuleStats& Stats, const TArray<FPersonHandle>& Team, const TArray<FPersonJob>& Jobs, const FString& Why)

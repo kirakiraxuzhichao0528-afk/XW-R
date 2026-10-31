@@ -364,6 +364,7 @@ namespace
 		switch (GetCommandVerbRole(C.Verb))
 		{
 		case ECommandRole::Person:
+			if (C.Source == ECommandSource::Player && C.Issuer != World.GetProtagonist()) { return Fail(TEXT("UseDispatch"), XWText::Str(TEXT("Command.UseDispatch"))); }   // 玩家只直接控制主角，别的人托管、要他做事下派遣（L9c 派遣树，用户定）
 			if (ActorOf(C) != C.Issuer) { return Fail(TEXT("NotYours"), XWText::Str(TEXT("Command.NotYours2"))); }
 			if (!XWLifeStage::IsAdult(*Issuer)) { return Fail(TEXT("Minor"), XWText::Str(TEXT("Command.Minor"))); }   // 未成年不接个人指令（重做落地 2c）
 			for (FPersonHandle Mate : C.People)   // 闯关的同伴也要成年

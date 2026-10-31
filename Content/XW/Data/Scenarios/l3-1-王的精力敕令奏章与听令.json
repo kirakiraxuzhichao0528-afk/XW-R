@@ -1,5 +1,5 @@
 {
- "Name": "l3-1 朝堂（第一版落地 L3 收尾，用户 2026-10-25 同意加场景）：主角在推荐城址建门扉，甲臣、甲恋搬进门扉；主角下敕令「赏赐」小赏甲臣——国库 → 他、他感恩王（性格会把 +5 打点折）、内政精力花 1 点；甲臣递一本谢恩的表，王阅了（内政再花 1 点）；甲臣、甲恋都在主角城里：派甲臣监视甲恋，危险度 10 不到 20，照做；两人成了恋人以后，监视是对他在乎的人的坏事，主角城里的人只会推脱（不讨价还价、不抗旨），理由是「那是我在乎的人」（场景下的指令来源是场景，不走听令，听令只读着判）",
+ "Name": "l3-1 朝堂（第一版落地 L3 收尾，用户 2026-10-25 同意加场景）：主角在推荐城址建门扉，甲臣、甲恋搬进门扉；主角下敕令「赏赐」小赏甲臣——国库 → 他、他感恩王（性格会把 +5 打点折）、内政精力花 1 点；甲臣递一本谢恩的表，王阅了（内政再花 1 点）；派甲臣监视甲恋：主角城里的人也照常判听令（L9c 派遣树删了「主角城里的人只判危险的大事」），他不信本国的神，推脱；两人成了恋人以后，监视是对他在乎的人的坏事，抗旨，理由是「那是我在乎的人」（场景下的指令来源是场景，不走听令，听令只读着判）",
  "Systems": ["COURT.Authority", "COURT.Edicts", "DRIVE.PlayerEvents", "AGENT.Obedience", "YOG.YogStart"],
  "Civs": 2,
  "Peace": true,
@@ -35,9 +35,9 @@
   { "Do": "EndTurn" },
   { "Check": "Energy", "Kind": "Admin", "Spent": 0 },
   { "Do": "Light", "Civ": 2, "Stars": [ "Star.Whisperer" ] },
-  { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Obey" },
+  { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Delay" },
   { "Do": "NetWrite", "From": "甲臣", "Kind": "Respect", "To": "主角", "Value": 75 },
   { "Do": "NetWrite", "From": "甲臣", "Kind": "Lover", "To": "甲恋", "Value": 1 },
-  { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Delay", "Reason": "Cherished" }
+  { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Refuse", "Reason": "Cherished" }
  ]
 }

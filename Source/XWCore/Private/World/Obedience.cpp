@@ -157,15 +157,6 @@ float GetDanger(ECommandVerb Verb)
 namespace
 {
 	TArray<FObedienceVeto>& Vetoes() { static TArray<FObedienceVeto> List; return List; }
-
-	/** 这个人的家在哪座城（在城里 = 那座城，在地图上 = 出发的城） */
-	FCityHandle HomeOf(const FXWWorld& World, FPersonHandle H)
-	{
-		const FCityHandle In = World.GetCities().GetCityOf(H);
-		if (In.IsSet()) { return In; }
-		const FPerson* P = World.GetEntities().FindPerson(H);
-		return P ? P->FromCity : FCityHandle();
-	}
 }
 
 void AddVeto(FObedienceVeto Veto)
@@ -183,11 +174,6 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 	const FObedienceParams& Pa = Params();
 	const FCivilizationHandle Civ = P->Civilization;
 	const bool bCherished = HarmTarget.IsSet() && XWNetwork::Cares(World, Actor, HarmTarget, Pa.CherishedAffection);
-	// 主角城里的人：直接指挥，只判危险的大事（L3d-4）
-	const FCityHandle Home = HomeOf(World, Actor);
-	const bool bHeroCity = Home.IsSet() && Home == HomeOf(World, World.GetProtagonist());
-	if (bHeroCity && V.Danger < Pa.HeroCityDanger && !bCherished) { return V; }
-
 	for (FObedienceVeto Veto : Vetoes())   // 一律抗旨（派系反扑，L3d-5）
 	{
 		const FName Why = Veto(World, Actor);
@@ -212,8 +198,7 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 	}
 	V.Score = Base - V.Danger - (bCherished ? Pa.CherishedPenalty : 0.0f);
 	if (bCherished) { V.Cherished = HarmTarget; }
-	if (bHeroCity) { V.Answer = V.Score >= Pa.HeroCityDelayLine ? EObedience::Obey : EObedience::Delay; }
-	else { V.Answer = V.Score >= Pa.ObeyLine ? EObedience::Obey : V.Score >= Pa.BargainLine ? EObedience::Bargain : V.Score >= Pa.DelayLine ? EObedience::Delay : EObedience::Refuse; }
+	V.Answer = V.Score >= Pa.ObeyLine ? EObedience::Obey : V.Score >= Pa.BargainLine ? EObedience::Bargain : V.Score >= Pa.DelayLine ? EObedience::Delay : EObedience::Refuse;
 	if (V.Answer == EObedience::Obey) { return V; }
 
 	// 理由：为了在乎的人 → 太危险（本来够、是危险度拖下来的）→ 拖后腿最多的那一项
