@@ -16,7 +16,7 @@
 | [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 38 | 0 | — |
 | [关系网络](0-Backbone/关系网络.md) | `C0-13` | 部分 | BASE.Network、BASE.Bonds、BASE.Stances | 41 | 8 | — |
 | [观察层](0-Backbone/观察层.md) | `C1-05` | 在跑 | DRIVE.Observation | 4 | 0 | — |
-| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 13 | 0 | — |
+| [序列表](0-Backbone/序列表.md) | `C1-13` | 部分 | AGENT.Sequence | 14 | 0 | — |
 | [空间影响](0-Backbone/空间影响.md) | `C0-15` | 部分 | BASE.Hex | 9 | 33 | 7 |
 
 ## 交叉表
@@ -96,7 +96,7 @@
 | [YOG.Faith](GODS/信仰与传教.md) |  |  | 读 |  | 写 |  | 读 |  |  | 旧 |
 | [YOG.Gaze](GODS/神注视.md) |  |  | 读 |  | 读写 |  | 读写 |  |  |  |
 | [YOG.Gods](GODS/神.md) |  |  |  |  |  |  | 旧 |  |  |  |
-| [YOG.Oracles](GODS/神谕.md) | 写 |  | 读写 | 读写 | 读写 | 读写 | 读写 |  | ⚠️读 | 旧 |
+| [YOG.Oracles](GODS/神谕.md) | 写 |  | 读写 | 读写 | 读写 | 读写 | 读写 |  | 读 | 旧 |
 | [YOG.OuterGods](GODS/外神.md) |  |  |  |  | 写 |  | 旧 |  |  | 旧 |
 | [YOG.Reason](GODS/理性池.md) |  |  |  |  |  | 本身·写 |  |  |  |  |
 | [YOG.Religion](GODS/宗教体制.md) |  |  | 读写 |  |  |  | 读写 |  |  |  |
