@@ -75,6 +75,8 @@ struct FErrandKindDef
 	bool bWalks = false;
 	/** 占人手（历练，2026-10-26 用户定：人不能分身）：在办的人不耕地、不当专家，开始时从地块和专家位上撤下来 */
 	bool bOccupies = false;
+	/** 一直做的（L9c 派遣树：耕地、专家岗、驻守、自动探索）：没有期限、不涨进度、不算在忙，换岗、撤回或派了别的事就结束 */
+	bool bOngoing = false;
 };
 
 /** 一桩差事。小队成员同时记在关系网络里（差事是一个组织，人对它有「差事成员」「差事队长」，`C0-13`） */
@@ -208,6 +210,8 @@ namespace XWErrands
 	XWCORE_API bool AddMember(FXWWorld& World, int32 Id, FPersonHandle Person);
 	/** 这个人正在办的那桩差事（队长或队员；没有返回空） */
 	XWCORE_API const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person);
+	/** 他手上一直做的那一桩（耕地、专家岗、驻守、自动探索；L9c 派遣树）；FindActiveOf 不认这几种 */
+	XWCORE_API const FErrand* FindOngoingOf(const FXWWorld& World, FPersonHandle Person);
 	/** 规划网（L8b-3）：这桩差事在等承办人挑做法 */
 	XWCORE_API bool NeedsMethod(const FXWWorld& World, int32 Id);
 	/** 挑做法：这个子目标里有、没败露过、金币够（队长的个人持有，授权就记在那里）；成了扣钱返回 true */

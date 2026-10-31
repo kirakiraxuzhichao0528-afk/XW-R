@@ -1862,7 +1862,7 @@ namespace XWScenario
 	/** 族群、营地、人传人、古神（第一版落地 L5c） */
 	bool RunCampStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
-		static const TSet<FString> Dos = { TEXT("Clan"), TEXT("KinFaith"), TEXT("Camps"), TEXT("Shelter"), TEXT("Identity"), TEXT("GodReason"), TEXT("GodStates"), TEXT("SameFront"), TEXT("Prophets"), TEXT("Faith") };
+		static const TSet<FString> Dos = { TEXT("Clan"), TEXT("LoyalAll"), TEXT("KinFaith"), TEXT("Camps"), TEXT("Shelter"), TEXT("Identity"), TEXT("GodReason"), TEXT("GodStates"), TEXT("SameFront"), TEXT("Prophets"), TEXT("Faith") };
 		static const TSet<FString> Checks = { TEXT("Queued"), TEXT("GodElder"), TEXT("Clan") };
 		if (!Dos.Contains(Do) && !Checks.Contains(Check)) { return false; }
 		const int32 C = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
@@ -1883,6 +1883,27 @@ namespace XWScenario
 		if (Do == TEXT("Identity"))   // {"Do":"Identity","Who":"族丙","Civ":0,"Value":25}
 		{
 			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), TEXT("Identification"), FNetNode::Of(Civ), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
+			return true;
+		}
+		if (Do == TEXT("LoyalAll"))   // 这个文明的人（含城里自动长出来的）全都尊敬王、对王忠诚，两样都设成 Value（默认 100；不动信仰，免得牵出晋升；L9c 派遣树：首都的人也要过听令）：{"Do":"LoyalAll","Civ":0}
+		{
+			double Value = 100.0;
+			S.TryGetNumberField(TEXT("Value"), Value);
+			const FPersonHandle King = Run.World.GetRulerOf(Civ);
+			const FCivilization* Subjects = Run.World.GetEntities().FindCivilization(Civ);
+			TArray<FPersonHandle> All = Subjects && King.IsSet() ? Subjects->People : TArray<FPersonHandle>();
+			TArray<FCityHandle> Mine;
+			Run.World.GetCities().GetCitiesOf(Civ, Mine);
+			for (FCityHandle CH : King.IsSet() ? Mine : TArray<FCityHandle>())   // 城里自动长出来的市民不一定在 People 里
+			{
+				if (const FCity* City = Run.World.GetCities().Find(CH)) { for (FPersonHandle H : City->Citizens) { All.AddUnique(H); } }
+			}
+			for (FPersonHandle H : All)
+			{
+				if (H == King) { continue; }
+				XWNetwork::SetValue(Run.World, FNetNode::Of(H), TEXT("Respect"), FNetNode::Of(King), (float)Value, TEXT("Scenario"));
+				XWNetwork::SetValue(Run.World, FNetNode::Of(H), TEXT("Loyalty"), FNetNode::Of(King), (float)Value, TEXT("Scenario"));
+			}
 			return true;
 		}
 		if (Do == TEXT("Faith"))   // 对这个文明的神的信仰度直接设成 Value，主信照立场重算：{"Do":"Faith","Who":"族乙","Civ":1,"Value":0}

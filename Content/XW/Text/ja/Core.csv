@@ -21,7 +21,7 @@ AITree.Dispatch.Oracle,神託の小隊と神選を送り出す
 AITree.Dispatch.SlotSkills,凡人の枠 1 に術式を装着する（e3）
 AITree.Dispatch.Specialist,都市の人を専門家にする / 持ち場を離れさせる（d4）
 AITree.Dispatch.Trial,神跡を探索する隊を送る（d7）
-AITree.Dispatch.ExploreSites,探索地点を自ら探す：王が差遣・探索で自国の見つけた探索地点へ隊を送り、一つもなければ首都から未踏の地へ人を出す（L8c6-4）
+AITree.Dispatch.ExploreSites,探索地点を自ら探す：王が派遣「探索」で自国の見つけた探索地点へ隊を送り、一つもなければ首都から未踏の地へ人を出す（L8c6-4）
 AITree.Governor.BuyTile,金貨でマスを買う（c3、c4）
 AITree.Governor.CityAttack,城壁があり射程内に敵がいれば攻撃する（f3）
 AITree.Governor.Craft,装備を鍛造する（e4）

@@ -46,7 +46,7 @@ Obedience.Reason.Feud,あの者とは一緒に行かない
 Memo.ExploreChoice.Said,{Speaker}の伺い：{Site}の探索が肝心な所に来ました。臣は{Pick}つもりです。お許しがなければ{Other}。
 Memo.ExploreChoice.Inner.True,ここを誤れば隊は誰も戻れない。
 ErrandKinds.Explore.Name,探索
-Edicts.Explore.Name,差遣・探索
+Edicts.Explore.Name,探索
 ModifierEffects.ForeignTradeRouteGold.Name,他国への交易路の金
 Monsters.Monster.BloomWarden.Name,繁花の番人
 Monsters.Monster.EmberWisp.Name,余燼の幽光

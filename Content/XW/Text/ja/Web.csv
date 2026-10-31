@@ -358,7 +358,7 @@ Web.Explore.Title,探索
 Web.Explore.En,EXPEDITION · ESC TO RETURN
 Web.Explore.Open,探索を見る
 Web.Explore.Sites,探索中の場所
-Web.Explore.NoSite,自国が探索中の場所はない（勅令「派遣·宝探し」で人を送る）
+Web.Explore.NoSite,自国が探索中の場所はない（派遣「宝探し」で人を送る）
 Web.Explore.Chapter,第 {Now} 章 / {All}
 Web.Explore.Difficulty,難度 {Value}
 Web.Explore.Dread,恐ろしさ

@@ -3,7 +3,8 @@
 # 巡查（差遣，公开）、监视大臣与扶植代理人（密谕，暗中）的数第一版落地 L3d-6 定：巡查期限 6、监视与扶植期限 8、保密度 50
 # Walks（第一版落地 L3b-6）：Yes = 要走路的（传教、出征），规则兜底按外派工作带着走，进度不自己涨，办没办成看工作的结果
 # Occupies（2026-10-26 用户定：人不能分身）：Yes = 占人手，在办的人不耕地、不当专家（开始时从地块与专家位上撤下来）；现在只有历练
-Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks,Occupies
+# Ongoing（L9c 派遣树，用户定每种派遣都记差事账）：Yes = 一直做的（耕地、专家岗、驻守、自动探索），没有期限、不涨进度、不算在忙，换岗、撤回或派了别的事就结束
+Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks,Occupies,Ongoing
 Inspect,No,6,Intelligence | Agility,0,Inspect,,
 Watch,Yes,8,Intelligence | Agility,50,Watch,,
 Proxy,Yes,8,Intelligence | Agility,50,,,
@@ -30,3 +31,9 @@ Explore,No,12,Strength | Endurance | Intelligence | Agility,0,,Yes,
 Oracle,Yes,24,Strength | Endurance | Intelligence | Agility,60,,Yes,
 # 刺杀（第一版落地 L7b）：暗中、要走路（刺客自己走到目标身边，到了打一场小仗由刺杀那边判，进度不自己涨）
 Assassinate,Yes,8,Agility | Strength,30,,Yes,
+FoundCity,No,20,Strength | Endurance,0,,Yes,,
+Rescue,No,10,Strength | Endurance,0,,Yes,,
+Garrison,No,1,Strength | Endurance,0,,Yes,,Yes
+Scout,No,1,Endurance | Agility,0,,Yes,,Yes
+Farm,No,1,Strength | Endurance,0,,,,Yes
+Specialist,No,1,Intelligence | Agility,0,,,,Yes

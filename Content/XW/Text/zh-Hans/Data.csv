@@ -1490,6 +1490,11 @@ Oracles.Main.Temperance.Name,调和
 Oracles.Main.Temperance.Words,让 {Target} 和那个恨着他的人放下仇怨。两把刀，我只要它们都入鞘。
 Edicts.Mediate.Name,调解
 # 办敕令的规划网（第一版落地 L8b-3，ErrandPlans.json）：做法的名字
+ErrandPlans.Preach.Open.Name,公开布道
+ErrandPlans.Preach.Friends.Name,结交熟人
+ErrandPlans.Preach.Alms.Name,施舍
+ErrandPlans.Expedition.Assault.Name,强攻
+ErrandPlans.Expedition.Steady.Name,稳进
 ErrandPlans.Training.Hard.Name,苦练筋骨
 ErrandPlans.Training.Study.Name,钻研技法
 ErrandPlans.Training.Duel.Name,找人比斗
@@ -1718,6 +1723,12 @@ Edicts.Imprison.Name,下狱
 Edicts.Pillage.Name,劫掠
 Edicts.Massacre.Name,屠城
 ErrandKinds.Assassinate.Name,刺杀
+ErrandKinds.FoundCity.Name,建城
+ErrandKinds.Rescue.Name,救人
+ErrandKinds.Garrison.Name,驻守
+ErrandKinds.Scout.Name,自动探索
+ErrandKinds.Farm.Name,耕地
+ErrandKinds.Specialist.Name,专家岗
 RelationKinds.Captive.Name,囚
 RelationKinds.Fugitive.Name,逃犯
 RelationKinds.HeldCaptives.Name,扣着我的人

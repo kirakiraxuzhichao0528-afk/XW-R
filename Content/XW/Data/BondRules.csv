@@ -4,9 +4,9 @@
 # 挚友撤掉 = 反目（第一版落地 L6）：好感跌到 20 以下才撤，撤的时候互相怨恨、成对头（World/Romance）
 Bond,Need,Also,Unless,Clear
 Friend,Affection>=50 | Trust>=30,,,Affection<30
-BestFriend,Affection>=80 | Trust>=70,Rescues>=1 | Battles>=3,,Affection<20
+BestFriend,Affection>=70 | Trust>=50,Rescues>=1 | Battles>=3,,Affection<20
 Lover,Love>=70,,,Love<40
-Comrade,,Battles>=3,,
+Comrade,,Battles>=2,,
 Rival,Rivalry>=60,,Hatred>=40,Rivalry<40
 Nemesis,Hatred>=70,,,Hatred<50
 Soulmate,Love>=90 | Trust>=70 | LoverYears>=4,,,Love<40

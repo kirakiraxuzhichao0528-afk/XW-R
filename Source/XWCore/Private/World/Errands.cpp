@@ -71,6 +71,7 @@ namespace
 			XWData::ParseIdList(T, Row, TEXT("RewardTags"), D.RewardTags);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Walks")), D.bWalks, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Occupies")), D.bOccupies, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("Ongoing")), D.bOngoing, OutErrors);   // 一直做的（L9c 派遣树）
 			if (D.DefaultTurns <= 0) { OutErrors.Add(T.Where(Row, TEXT("DefaultTurns")) + TEXT(" must be positive")); }
 			if (D.Attributes.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" needs at least one attribute")); }
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
@@ -137,10 +138,17 @@ namespace
 		return World.Errands.List.FindByPredicate([Id](const FErrand& E) { return E.Id == Id; });
 	}
 
+	/** 一直做的差事（耕地、专家岗、驻守、自动探索）：不算在忙，派别的事先结束它（L9c 派遣树） */
+	bool ErrandIsOngoing(const FErrand& E)
+	{
+		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
+		return Kind && Kind->bOngoing;
+	}
+
 	bool ErrandIsBusy(const FXWWorld& World, FPersonHandle Person)
 	{
 		return World.Errands.List.ContainsByPredicate([Person](const FErrand& E)
-			{ return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)); });
+			{ return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)) && !ErrandIsOngoing(E); });
 	}
 
 	float ErrandPersonPower(const FPerson& P, const TArray<EAttribute>& Attributes)
@@ -322,7 +330,7 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	E.GrantGold = FMath::Max(0.0f, Order.GrantGold);
 	E.GrantDivinity = FMath::Max(0.0f, Order.GrantDivinity);
 	E.StartTurn = World.GetCurrentTurn();
-	E.Deadline = E.StartTurn + (Order.Turns > 0 ? Order.Turns : Kind->DefaultTurns);
+	E.Deadline = Kind->bOngoing ? MAX_int32 : E.StartTurn + (Order.Turns > 0 ? Order.Turns : Kind->DefaultTurns);   // 一直做的没有期限
 	if (const FErrandPlanDef* Plan = XWErrandPlans::Find(E.Kind); Plan && Plan->Nodes.Num() > 0) { E.PlanNode = Plan->Nodes[0].Id; }   // 规划网的第一个子目标（L8b-3）
 
 	// 关系网络：差事是一个组织，小队对它有「差事队长」「差事成员」（`C0-13`）
@@ -465,15 +473,20 @@ bool SetMethod(FXWWorld& World, int32 Id, FName Method)
 	return true;
 }
 
+const FErrand* FindOngoingOf(const FXWWorld& World, FPersonHandle Person)
+{
+	return World.Errands.List.FindByPredicate([Person](const FErrand& E) { return E.Status == EErrandStatus::Active && E.Leader == Person && ErrandIsOngoing(E); });
+}
+
 const FErrand* FindActiveOf(const FXWWorld& World, FPersonHandle Person)
 {
-	return World.Errands.List.FindByPredicate([Person](const FErrand& E) { return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)); });
+	return World.Errands.List.FindByPredicate([Person](const FErrand& E) { return E.Status == EErrandStatus::Active && !ErrandIsOngoing(E) && (E.Leader == Person || E.Members.Contains(Person)); });
 }
 
 float GetProgressPerTurn(const FXWWorld& World, const FErrand& Errand)
 {
 	const FErrandKindDef* Kind = FindKind(Errand.Kind);
-	if (!Kind || Kind->bWalks) { return 0.0f; }   // 要走路的：进度不自己涨，使用方 Finish（L3b-6）
+	if (!Kind || Kind->bWalks || Kind->bOngoing) { return 0.0f; }   // 要走路的：进度不自己涨，使用方 Finish（L3b-6）；一直做的没有进度
 	const FErrandParams& P = ErrandParams();
 	TArray<FPersonHandle> Alive;
 	ErrandGetAlive(World, Errand, Alive);

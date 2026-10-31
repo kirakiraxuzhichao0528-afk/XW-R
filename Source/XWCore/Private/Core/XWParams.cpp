@@ -1319,6 +1319,12 @@ namespace
 	{
 		V.Field(TEXT("GovernorResist"), P.GovernorResist);
 		V.Field(TEXT("PreachMultiplier"), P.PreachMultiplier);
+		V.Field(TEXT("PreachOpenPct"), P.PreachOpenPct);
+		V.Field(TEXT("PreachOpenDislike"), P.PreachOpenDislike);
+		V.Field(TEXT("PreachFriendsPct"), P.PreachFriendsPct);
+		V.Field(TEXT("PreachFriendsLine"), P.PreachFriendsLine);
+		V.Field(TEXT("PreachAlmsPct"), P.PreachAlmsPct);
+		V.Field(TEXT("PreachAlmsPoorPct"), P.PreachAlmsPoorPct);
 		V.Field(TEXT("MissionYears"), P.MissionYears);
 		V.Field(TEXT("PassiveRadius"), P.PassiveRadius);
 		V.Field(TEXT("PassiveWeightMajority"), P.PassiveWeightMajority);

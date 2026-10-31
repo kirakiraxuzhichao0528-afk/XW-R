@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Missionary.h"
+#include "World/Errands.h"
 #include "World/Church.h"
 #include "World/Bonds.h"
 #include "World/Camps.h"
@@ -93,6 +94,13 @@ namespace
 	 * 一次传教加给谁、加多少（`Resolve` 与 `Preview` 共用，5c）：城里不信这位神的人（没信仰的也算；主角不改信，知·归一之心·万呓不侵，C-1b），
 	 * 每人加 布道 ÷ 抵御（同分按句柄序，确定性）
 	 */
+	/** 他这一趟传教挑的做法（规划网，L9c 派遣树 P6）；没挑或不在办传教差事 = 空 */
+	FName PreachMethodOf(const FXWWorld& World, FPersonHandle Handle)
+	{
+		const FErrand* E = XWErrands::FindActiveOf(World, Handle);
+		return E && E->Kind == TEXT("Preach") ? E->PlanMethod : NAME_None;
+	}
+
 	FPreachPreview PlanPreach(const FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle, TArray<TPair<FPersonHandle, float>>* OutGains)
 	{
 		FPreachPreview Out;
@@ -101,11 +109,17 @@ namespace
 		if (!Preacher || !City || !Preacher->MainGod.IsSet()) { return Out; }
 		const FGodHandle God = Preacher->MainGod;
 		Out.Preach = GetPreach(World, Handle);
+		const FFaithParams& FP = World.FaithParams;
+		const FName Method = PreachMethodOf(World, Handle);   // 传教的做法（L9c 派遣树 P6）
+		if (Method == TEXT("Open")) { Out.Preach *= 1.0f + FP.PreachOpenPct / 100.0f; }
+		else if (Method == TEXT("Friends")) { Out.Preach *= 1.0f + FP.PreachFriendsPct / 100.0f; }
+		else if (Method == TEXT("Alms")) { Out.Preach *= (1.0f + FP.PreachAlmsPct / 100.0f) * (XWSerenity::ComputeCityMorale(CityHandle, World).Level >= ESerenityLevel::Uneasy ? 1.0f + FP.PreachAlmsPoorPct / 100.0f : 1.0f); }
 		float BestGap = -1.0f;
 		for (FPersonHandle H : City->Citizens)   // 市民序：确定性
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || P->IsMonster() || P->MainGod == God) { continue; }
+			if (Method == TEXT("Friends") && XWNetwork::Get(World, FNetNode::Of(H), TEXT("Affection"), FNetNode::Of(Handle)) < FP.PreachFriendsLine && XWNetwork::Get(World, FNetNode::Of(H), TEXT("Trust"), FNetNode::Of(Handle)) < FP.PreachFriendsLine) { continue; }   // 结交熟人：只劝对他亲近的人
 			++Out.Unbelievers;
 			const float Resist = FMath::Max(KINDA_SMALL_NUMBER, GetFaithResist(World, H, God));
 			const float Gain = Out.Preach / Resist;
@@ -233,8 +247,11 @@ int32 Resolve(FXWWorld& World, FPersonHandle Handle, FCityHandle CityHandle)
 	TArray<TPair<FPersonHandle, float>> Gains;
 	const FPreachPreview Plan = PlanPreach(World, Handle, CityHandle, &Gains);
 	int32 Converted = 0;
+	const bool bOpen = PreachMethodOf(World, Handle) == TEXT("Open");
 	for (const TPair<FPersonHandle, float>& G : Gains)
 	{
+		const FPerson* Before = World.GetEntities().FindPerson(G.Key);
+		if (bOpen && Before && Before->MainGod.IsSet() && Before->MainGod != God) { XWNetwork::Add(World, FNetNode::Of(G.Key), TEXT("Dislike"), FNetNode::Of(Handle), World.FaithParams.PreachOpenDislike, TEXT("PreachedOpenly")); }   // 公开布道：信别的神的人厌恶他（L9c 派遣树 P6）
 		XWStances::AddFaith(World, G.Key, God, G.Value, TEXT("Preached"), Handle);   // 立场入口：到信仰线而且最高由立场改信（5c）；记是谁传的（神注视读，L9c）
 		if (const FPerson* P = World.GetEntities().FindPerson(G.Key); P && P->MainGod == God) { ++Converted; }
 	}

@@ -249,3 +249,4 @@ Threshold,AimScienceShareScale,8,志向的局面分「科技偏低」：科技�
 Threshold,AimTreasuryLowGold,300,志向的局面分「国库空」：国库这么多金币算不空
 Threshold,AimThreatPerWar,0.5,志向的局面分「受威胁」：每场战争加这么多
 Threshold,AimThreatPerNest,0.25,志向的局面分「受威胁」：附近每个巢穴加这么多
+Threshold,ExpeditionAssaultNeed,0.7,出征的做法「强攻」（L9c 派遣树 P6，用户定）：人少到那一群要的几成以下才收队（稳进照常 1）

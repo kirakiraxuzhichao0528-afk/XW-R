@@ -1439,6 +1439,11 @@ Oracles.Main.Temperance.Name,調和
 Oracles.Main.Temperance.Words,{Target} と彼を憎む者に恨みを捨てさせよ。二振りの刃、どちらも鞘に収めよ。
 Edicts.Mediate.Name,調停
 # 勅令の段取り網（第一版落地 L8b-3）：やり方の名前
+ErrandPlans.Preach.Open.Name,公開説教
+ErrandPlans.Preach.Friends.Name,知人を説く
+ErrandPlans.Preach.Alms.Name,施し
+ErrandPlans.Expedition.Assault.Name,強襲
+ErrandPlans.Expedition.Steady.Name,慎重に進む
 ErrandPlans.Training.Hard.Name,体を鍛え抜く
 ErrandPlans.Training.Study.Name,技を研究する
 ErrandPlans.Training.Duel.Name,手合わせを求める
@@ -1666,6 +1671,12 @@ Edicts.Imprison.Name,投獄
 Edicts.Pillage.Name,略奪
 Edicts.Massacre.Name,虐殺
 ErrandKinds.Assassinate.Name,暗殺
+ErrandKinds.FoundCity.Name,築城
+ErrandKinds.Rescue.Name,救助
+ErrandKinds.Garrison.Name,駐屯
+ErrandKinds.Scout.Name,自動探索
+ErrandKinds.Farm.Name,耕作
+ErrandKinds.Specialist.Name,専門職
 RelationKinds.Captive.Name,捕虜
 RelationKinds.Fugitive.Name,逃亡者
 RelationKinds.HeldCaptives.Name,我が民を捕らえている

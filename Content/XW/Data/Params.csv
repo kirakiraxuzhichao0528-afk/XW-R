@@ -227,6 +227,12 @@ Monster,HorseRadius,3,原野巢：平原 / 草原且几格内有马
 Monster,MotherSpecies,Monster.BroodMother,巢母的物种 Id（Monsters.csv）
 Faith,GovernorResist,2,城主的抵御：别人传教、被动传播加给他的信仰度除以这个数（原守信的城主 ×2 照搬，5c）
 Faith,PreachMultiplier,1,布道 = 有效智力 × 这个倍率；一次传教给城里每个不信这位神的人加布道 ÷ 抵御 点信仰度（5c；传教方式重做见 Q 挂起，并进 5f）
+Faith,PreachOpenPct,30,传教的做法「公开布道」（L9c 派遣树 P6，用户定）：布道 +百分之几
+Faith,PreachOpenDislike,3,公开布道：城里信别的神、被劝到的人对传教的人厌恶 +
+Faith,PreachFriendsPct,60,传教的做法「结交熟人」：只劝对他喜爱或信任到 PreachFriendsLine 的人，布道 +百分之几
+Faith,PreachFriendsLine,20,结交熟人：喜爱或信任到这个才劝得动
+Faith,PreachAlmsPct,20,传教的做法「施舍」（规划网里一次花 30 金币）：布道 +百分之几
+Faith,PreachAlmsPoorPct,50,施舍：城里心气不安及以下再 +百分之几
 Faith,MissionYears,1.5,传教要几年（按一年几回合换成回合、向上取整：一年 4 回合 = 6 回合；期间移动、出手、进入战斗都打断，进度清零；第一版落地 L2a-7 由「3 回合」改成按年写，用户定）
 Faith,PassiveRadius,10,被动传播：几格内（市中心之间）的其他城受压（本国的城也施压；照文明6）
 Faith,PassiveWeightMajority,1,被动传播权重：有主流信仰的城（三档取最高、不叠加）
@@ -411,8 +417,8 @@ Story,CherishedCareLine,40,被很多人在乎：在乎度到这条线算一个�
 Story,CherishedCount,3,被很多人在乎：在乎他的人数到几，死了进编年史
 Story,CountCareLine,40,剧情条件「在乎的人数」：在乎到这么多才数（L9c-E1 从代码挪来，数不变）
 Story,CountGrudgeLine,40,剧情条件「记恨的人数」：记恨到这么多才数（L9c-E1 从代码挪来，数不变）
-Authority,AttributeStep,25,精力：那一类看的四维每这么多点 +1（内政智力、外交敏捷、军事力量；第一版落地 L3a-1 用户定）
-Authority,AttributeBonusMax,2,精力：四维、神性给的加成最多几点
+Authority,AttributeStep,20,精力：那一类看的四维每这么多点 +1（内政智力、外交敏捷、军事力量；第一版落地 L3a-1 用户定；L9c 派遣树 25 → 20，精力模型 model_energy.py）
+Authority,AttributeBonusMax,4,精力：四维、神性给的加成最多几点（L9c 派遣树 2 → 4：四维好的王处理得更多，用户定）
 Authority,DivinityHalf,0.5,精力：神事看持有的神性，到上限的这个比例 +1、满了 +2（用户定乙）
 Authority,DominantBonus,1,精力：主导功能所在那一类 +几（对应见 EnergyKinds.csv）
 Authority,OverdraftMax,2,精力：每类最多透支几点（顶栏打开「允许透支」才能透支）

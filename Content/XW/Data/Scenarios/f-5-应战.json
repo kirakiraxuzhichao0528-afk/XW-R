@@ -1,5 +1,5 @@
 {
- "Name": "f-5 应战（f5）：打开规则兜底，甲乙交战（场景默认）。① 乙兵（凡人，一档）站进甲城领土（城南挨着市中心）：甲城 9 人按名额能派 2 个，挑四维总和最高的甲民1、甲民2 出城迎击。② 乙二城里一个人都没有（城防空了），甲探、甲探2 挨着它，乙哨也站在城边：两人够打乙哨，但先占城——甲探进城占下，城归甲（没有占城这条规则时他们会先打乙哨）。③ 整局没有人下「摧毁城」",
+ "Name": "f-5 应战（f5）：打开规则兜底，甲乙交战（场景默认）。① 乙兵（凡人，一档）站进甲城领土（城南挨着市中心）：甲城 9 人按名额能派 2 个，挑四维总和最高的甲民1、甲民2 出城迎击。② 乙二城里一个人都没有（城防空了），甲探、甲探2 挨着它，乙哨也站在城边：两人够打乙哨，但先占城——甲探进城占下，城归甲（没有占城这条规则时他们会先打乙哨）。③ 整局没有人下「摧毁城」；王的智力 60、开局本国的人都尊敬王、对王忠诚（L9c 派遣树：首都的人也要下派遣、花内政精力、过听令）",
  "Systems": ["DRIVE.RuleAI", "BASE.Combat"],
  "Civs": 2,
  "RuleAI": true,
@@ -10,7 +10,7 @@
   {"Name": "乙二", "Civ": 1, "Tile": [20, 10]}
  ],
  "People": [
-  {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲王", "Attr": { "Intelligence": 60 }, "Civ": 0, "InCity": "甲城"},
   {"Id": "甲民1", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
   {"Id": "甲民2", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
   {"Id": "甲民3", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10}},
@@ -22,10 +22,12 @@
   {"Id": "甲探", "Civ": 0, "Tile": [21, 10], "Divinity": 100},
   {"Id": "甲探2", "Civ": 0, "Tile": [19, 10], "Divinity": 100},
   {"Id": "乙哨", "Civ": 1, "Tile": [20, 11], "Divinity": 100},
-  {"Id": "乙王", "Civ": 1, "InCity": "乙都"},
+  {"Id": "乙王", "Attr": { "Intelligence": 60 }, "Civ": 1, "InCity": "乙都"},
   {"Id": "乙兵", "Civ": 1, "Tile": [5, 6], "Divinity": 10}
  ],
  "Steps": [
+  {"Do": "LoyalAll", "Civ": 0},
+  {"Do": "LoyalAll", "Civ": 1},
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙都", "Who": "乙王"},
   {"Check": "City", "City": "乙二", "Civ": 1},

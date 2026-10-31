@@ -67,6 +67,13 @@ struct FFaithParams
 	float ClanCare = 60.0f;
 	/** 自己的神挡一挡：推别的神的那份 × (1 − 对主信的神的信仰度 ÷ 这个) */
 	float OwnFaithShield = 200.0f;
+	/** 传教的做法（L9c 派遣树 P6，用户定）：公开布道布道 +%、信别的神的人对传教的人厌恶 +；结交熟人只劝对他喜爱或信任到线的人、布道 +%；施舍布道 +%，城里过得苦（心气不安及以下）再 +% */
+	float PreachOpenPct = 30.0f;
+	float PreachOpenDislike = 3.0f;
+	float PreachFriendsPct = 60.0f;
+	float PreachFriendsLine = 20.0f;
+	float PreachAlmsPct = 20.0f;
+	float PreachAlmsPoorPct = 50.0f;
 	/** 神迹与神谕：本国有人办成这位神的神谕，那座城的人对它信仰度 +、畏惧 +（敬畏 L9c 并进畏惧） */
 	float OracleDoneFaith = 3.0f;
 	float OracleDoneDread = 5.0f;

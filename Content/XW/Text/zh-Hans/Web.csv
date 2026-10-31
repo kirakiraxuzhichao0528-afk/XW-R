@@ -358,7 +358,7 @@ Web.Explore.Title,探索
 Web.Explore.En,EXPEDITION · ESC TO RETURN
 Web.Explore.Open,看探索
 Web.Explore.Sites,正在探的
-Web.Explore.NoSite,本国没有在探的地方（派人去探用敕令「差遣·探宝」）
+Web.Explore.NoSite,本国没有在探的地方（派人去探用敕令「探宝」）
 Web.Explore.Chapter,第 {Now} 章 / {All}
 Web.Explore.Difficulty,难度 {Value}
 Web.Explore.Dread,可怕程度

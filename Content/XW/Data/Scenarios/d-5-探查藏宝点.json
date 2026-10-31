@@ -1,5 +1,5 @@
 {
- "Name": "d-5 探查落叶之地（d5，第一版落地 L5d 起是落叶之地）：打开规则兜底，甲城 8 个市民，城南两格（[5,7]，改成平原平地）放一处草海叶环（难度 1），判定掷骰固定成能过。规则派一个人出城走过去，下令探查、站满 2 回合结算，安抚物进首都库、图用掉，没有别的图就回城",
+ "Name": "d-5 探查落叶之地（d5，第一版落地 L5d 起是落叶之地）：打开规则兜底，甲城 8 个市民，城南两格（[5,7]，改成平原平地）放一处草海叶环（难度 1），判定掷骰固定成能过。规则派一个人出城走过去，下令探查、站满 2 回合结算，安抚物进首都库、图用掉，没有别的图就回城；王的智力 60、开局本国的人都尊敬王、对王忠诚（L9c 派遣树：首都的人也要下派遣、花内政精力、过听令）",
  "Systems": ["DRIVE.RuleAI", "AGENT.Exploration"],
  "Civs": 2,
  "FreshKnowledge": true,
@@ -9,7 +9,7 @@
   {"Name": "乙城", "Civ": 1, "Tile": [30, 20]}
  ],
  "People": [
-  {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲王", "Attr": { "Intelligence": 60 }, "Civ": 0, "InCity": "甲城"},
   {"Id": "甲民1", "Civ": 0, "InCity": "甲城"},
   {"Id": "甲民2", "Civ": 0, "InCity": "甲城"},
   {"Id": "甲民3", "Civ": 0, "InCity": "甲城"},
@@ -17,9 +17,11 @@
   {"Id": "甲民5", "Civ": 0, "InCity": "甲城"},
   {"Id": "甲民6", "Civ": 0, "InCity": "甲城"},
   {"Id": "甲民7", "Civ": 0, "InCity": "甲城"},
-  {"Id": "乙王", "Civ": 1, "InCity": "乙城"}
+  {"Id": "乙王", "Attr": { "Intelligence": 60 }, "Civ": 1, "InCity": "乙城"}
  ],
  "Steps": [
+  {"Do": "LoyalAll", "Civ": 0},
+  {"Do": "LoyalAll", "Civ": 1},
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
   {"Do": "Terrain", "Tile": [5, 7], "Terrain": "Plains", "Feature": "None", "Elevation": "Flat"},

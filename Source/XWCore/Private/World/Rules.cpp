@@ -1784,10 +1784,14 @@ namespace
 	/** 外派工作对应的差事种类（传教、出征；L3b-6）：别的工作不开差事 */
 	FName JobErrandKind(EPersonJobKind Kind)
 	{
-		switch (Kind)
+		switch (Kind)   // L9c 派遣树：派出城的外派工作都记一桩差事（用户定）；建改良到了那一格开 TileWork，探宝、闯神迹到了探索点由探索开它自己的「探索」差事（这里再开会占住队长、进不去）
 		{
 		case EPersonJobKind::Preach:     return TEXT("Preach");
 		case EPersonJobKind::Expedition: return TEXT("Expedition");
+		case EPersonJobKind::FoundCity:  return TEXT("FoundCity");
+		case EPersonJobKind::Rescue:     return TEXT("Rescue");
+		case EPersonJobKind::Garrison:   return TEXT("Garrison");
+		case EPersonJobKind::Scout:      return TEXT("Scout");
 		default:                         return NAME_None;
 		}
 	}
@@ -1838,6 +1842,7 @@ namespace
 	/** 撂下一直做的活：驻守、自动探索的工作放下；当着专家的先离岗（L9c 派遣树） */
 	void DropOngoingWork(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who)
 	{
+		if (const FErrand* E = XWErrands::FindOngoingOf(World, Who)) { XWErrands::Finish(World, E->Id, true); }   // 一直做的那一桩差事收尾
 		if (const FPersonJob* Job = World.PersonJobs.Find(Who); Job && IsOngoingJob(Job->Kind)) { World.PersonJobs.Remove(Who); }
 		if (World.GetDistricts().GetSpecialistDistrict(Who).IsSet())
 		{
@@ -1861,7 +1866,7 @@ namespace
 		return true;
 	}
 
-	// ---- 派遣（第一版落地 L8c6-1，用户定 1 甲）：首都的人王直接派，别的城的人王下派遣（过精力、听令） ----
+	// ---- 派遣（第一版落地 L8c6-1 起；L9c 派遣树 P5：首都的人也下派遣）：王下派遣（过精力、听令） ----
 
 	struct FSendEdictDef { EPersonJobKind Kind; const TCHAR* Edict; };
 	const FSendEdictDef SendEdictDefs[] = {
@@ -1882,15 +1887,13 @@ namespace
 		return EPersonJobKind::Num;
 	}
 
-	/** 这个人派出去要不要王下派遣：有王、不是王本人、家不在首都 */
+	/** 这个人派出去要不要王下派遣：有王、不是王本人（L9c 派遣树 P5，用户定丙：首都的人也下派遣、花精力、过听令，精力上限跟着放大） */
 	bool NeedsSendEdict(const FXWWorld& World, FPersonHandle Who, EPersonJobKind Kind)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Who);
 		if (!P || !P->Civilization.IsSet() || SendEdictOf(Kind).IsNone()) { return false; }
 		const FPersonHandle King = World.GetRulerOf(P->Civilization);
-		if (!King.IsSet() || King == Who || !World.GetEntities().FindPerson(King)) { return false; }
-		const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(Who));
-		return Home && !Home->bIsCapital;
+		return King.IsSet() && King != Who && World.GetEntities().FindPerson(King);
 	}
 
 	/** 差遣敕令的那一队：Actor 领头、People 同去，每人一份工作（目标格按 Tiles） */
@@ -1997,7 +2000,17 @@ namespace
 		FRuleStats& Stats = World.RuleStats.FindOrAdd(P->Civilization);
 		if (Stats.ByVerb.Num() == 0) { Stats.ByVerb.Init(0, (int32)ECommandVerb::Num); }
 		DropOngoingWork(World, Stats, C.Actor);
-		return XWCommand::Issue(World, PostOrderOf(C)).bOk;
+		const FXWCommand O = PostOrderOf(C);
+		if (!XWCommand::Issue(World, O).bOk) { return false; }
+		FErrandOrder Order;   // 记一桩一直做的差事（L9c 派遣树，用户定每种派遣都记账）
+		Order.Kind = C.Id == TEXT("AssignSpecialist") ? FName(TEXT("Specialist")) : FName(TEXT("Farm"));
+		Order.Issuer = FNetNode::Of(C.Issuer);
+		Order.Beneficiary = FHolder::Treasury(P->Civilization);
+		Order.Leader = C.Actor;
+		Order.Target = O.City.IsSet() ? FNetNode::Of(O.City) : FNetNode::Of(World.GetCities().GetCityOf(C.Actor));
+		Order.TargetTile = O.Tile;
+		XWErrands::Start(World, Order);
+		return true;
 	}
 
 	struct FRegisterSendEdicts
@@ -2017,7 +2030,7 @@ namespace
 	} GRegisterSendEdicts;
 
 	/**
-	 * 派一队人出城做这份工作（Team[0] 领头）：首都的人直接派；别的城的人王下一道派遣（领头的人听令，精力按一道算），
+	 * 派一队人出城做这份工作（Team[0] 领头）：王本人直接走；别的人王下一道派遣（L9c 起首都的人也是）（领头的人听令，精力按一道算），
 	 * 托管长跑里犹格文明的令以主角的名义、来源「玩家」下（讨价还价当场答）。返回领头的派没派成
 	 */
 	bool SendTeam(FXWWorld& World, FRuleStats& Stats, const TArray<FPersonHandle>& Team, const TArray<FPersonJob>& Jobs, const FString& Why)
@@ -3594,7 +3607,7 @@ namespace
 			for (FPersonHandle H : Civ->People)   // 去救的人：在乎他的先（在乎度高的先），一样再比远近（1e-4）
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsOnMap() || !P->IsStanding() || IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
+				if (!P || !P->IsOnMap() || !P->IsStanding() || IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWErrands::FindActiveOf(World, H)) { continue; }   // 手上有差事在办的不挑：办差事的人整回合不动（L9c 派遣树：派出城的都记差事）
 				const int32 Dist = World.GetGrid().GetDistance(P->TileIndex, Tile);
 				const float Care = FMath::Max(0.0f, XWBonds::GetCare(World, H, D));
 				if (Dist > Range || Care < NearCare || (Care == NearCare && Dist >= NearDist)) { continue; }
@@ -3881,7 +3894,9 @@ namespace
 			if (M && M->IsOnMap() && M->IsStanding()) { ++Alive; if (M->Rank != ESequenceRank::Mortal) { bExtraordinary = true; } }
 		}
 		bool bNeedExtraordinary = false;   // 每回合按目标最新的位置重算那一群要几个人（用户 2026-10-05 定甲）
-		if (Alive < GroupNeed(World, P.Civilization, Target, TargetTile, bNeedExtraordinary) || (bNeedExtraordinary && !bExtraordinary))
+		const FErrand* March = XWErrands::FindActiveOf(World, Handle);   // 出征的做法（L9c 派遣树 P6）：强攻剩 ExpeditionAssaultNeed 成人也接着追，稳进照常
+		const float NeedScale = March && March->Kind == TEXT("Expedition") && March->PlanMethod == TEXT("Assault") ? XWAIRules::GetThreshold(TEXT("ExpeditionAssaultNeed")) : 1.0f;
+		if (Alive < FMath::CeilToInt(GroupNeed(World, P.Civilization, Target, TargetTile, bNeedExtraordinary) * NeedScale) || (bNeedExtraordinary && !bExtraordinary))
 		{
 			OutWhyEnd.Set(TEXT("TooFewLeft"));
 			if (bLeader) { ++Stats.ExpeditionAborts; Disband(); }
@@ -5804,44 +5819,78 @@ void RunDelegatedNow(FXWWorld& World, FPersonHandle Person)
 	for (const FXWCommand& Order : Orders) { IssueOne(World, Stats, Order); }
 }
 
+namespace
+{
+	/** 差事种类 → 带着它走的外派工作（L9c 派遣树：派出城的都记差事）；不是这几种返回 Num */
+	EPersonJobKind JobOfErrandKind(FName Kind)
+	{
+		static const TPair<const TCHAR*, EPersonJobKind> Map[] = {
+			{ TEXT("Preach"), EPersonJobKind::Preach }, { TEXT("Expedition"), EPersonJobKind::Expedition }, { TEXT("FoundCity"), EPersonJobKind::FoundCity },
+			{ TEXT("Rescue"), EPersonJobKind::Rescue },
+			{ TEXT("Garrison"), EPersonJobKind::Garrison }, { TEXT("Scout"), EPersonJobKind::Scout } };
+		for (const TPair<const TCHAR*, EPersonJobKind>& M : Map) { if (Kind == M.Key) { return M.Value; } }
+		return EPersonJobKind::Num;
+	}
+
+	/** 这回合以来（StartTurn 起）有没有办成它的那件世界事件：传教转过来人、建了城、把人救回来 */
+	bool JobErrandDone(const FXWWorld& World, const FErrand& E, EPersonJobKind JobKind, int32 SinceTurn)
+	{
+		for (const FWorldEvent& Ev : World.RecentEvents)
+		{
+			if (Ev.Turn < SinceTurn) { continue; }
+			switch (JobKind)
+			{
+			case EPersonJobKind::Preach:    if (Ev.Kind == EWorldEventKind::PreachDone && Ev.Person == E.Leader && Ev.Count > 0) { return true; } break;
+			case EPersonJobKind::FoundCity: if (Ev.Kind == EWorldEventKind::CityFounded && Ev.Person == E.Leader) { return true; } break;
+			case EPersonJobKind::Rescue:    if (Ev.Kind == EWorldEventKind::Rescued && Ev.Other == E.Leader) { return true; } break;
+			default: break;
+			}
+		}
+		return false;
+	}
+}
+
 void TickJobErrands(FXWWorld& World)
 {
 	const int32 Turn = World.GetCurrentTurn();
 	TArray<int32> Ids;
 	for (const FErrand& E : World.Errands.List)
 	{
-		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
-		if (E.Status == EErrandStatus::Active && Kind && Kind->bWalks && (E.Kind == TEXT("Preach") || E.Kind == TEXT("Expedition"))) { Ids.Add(E.Id); }   // 神谕的小队（L5b）也算要走路的，但没有外派工作：人照常按自己的树走
+		if (E.Status != EErrandStatus::Active) { continue; }
+		if (JobOfErrandKind(E.Kind) != EPersonJobKind::Num || E.Kind == TEXT("Farm") || E.Kind == TEXT("Specialist")) { Ids.Add(E.Id); }   // 神谕的小队（L5b）也算要走路的，但没有外派工作：人照常按自己的树走
 	}
 	for (int32 Id : Ids)
 	{
 		const FErrand* E = XWErrands::Find(World, Id);
 		if (!E) { continue; }
-		const EPersonJobKind JobKind = E->Kind == TEXT("Preach") ? EPersonJobKind::Preach : EPersonJobKind::Expedition;
-		const FPersonJob* Job = World.PersonJobs.Find(E->Leader);
 		const FPerson* P = World.GetEntities().FindPerson(E->Leader);
 		if (!P) { XWErrands::Finish(World, Id, false); continue; }
+		if (E->Kind == TEXT("Farm") || E->Kind == TEXT("Specialist"))   // 城里的岗位（L9c 派遣树）：换了地、离了岗、出了城就收尾
+		{
+			const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(E->Leader));
+			const int32* Tile = City ? City->WorkAssignments.Find(E->Leader) : nullptr;
+			const bool bStill = E->Kind == TEXT("Farm") ? (Tile && *Tile == E->TargetTile) : World.GetDistricts().GetSpecialistDistrict(E->Leader).IsSet();
+			if (!bStill) { XWErrands::Finish(World, Id, true); }
+			continue;
+		}
+		const EPersonJobKind JobKind = JobOfErrandKind(E->Kind);
+		const FPersonJob* Job = World.PersonJobs.Find(E->Leader);
 		if (!Job || Job->Kind != JobKind)
 		{
-			// 工作放下了：传教判定过、转过来人算办成；出征收队时人还站着算办成
-			bool bDone = false;
-			if (JobKind == EPersonJobKind::Preach)
-			{
-				for (const FWorldEvent& Ev : World.RecentEvents)
-				{
-					if (Ev.Kind == EWorldEventKind::PreachDone && Ev.Person == E->Leader && Ev.Turn >= E->StartTurn && Ev.Count > 0) { bDone = true; break; }
-				}
-			}
-			else { bDone = P->IsStanding() && !P->IsIncapacitated(); }
+			// 工作放下了：办成它的那件事发生过就算办成；出征收队、驻守与自动探索撤回时人还站着算办成
+			const bool bStanding = P->IsStanding() && !P->IsIncapacitated();
+			const bool bDone = JobKind == EPersonJobKind::Expedition || JobKind == EPersonJobKind::Garrison || JobKind == EPersonJobKind::Scout ? bStanding : JobErrandDone(World, *E, JobKind, E->StartTurn);
 			XWErrands::Finish(World, Id, bDone);
 			continue;
 		}
-		if (JobKind == EPersonJobKind::Preach)   // 还在传：这回合判定转过来人了就算办成（之后照工作接着传）
+		if (JobKind == EPersonJobKind::Preach && JobErrandDone(World, *E, JobKind, Turn)) { XWErrands::Finish(World, Id, true); continue; }   // 还在传：这回合判定转过来人了就算办成（之后照工作接着传）
+		const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
+		const FCity* Home = World.GetCities().Find(Job->Home);
+		if (Kind && !Kind->bOngoing && Home && P->IsOnMap() && Job->TargetTile != INDEX_NONE)   // 上路（L9c 派遣树）：走了多远就是这一段的进度，走到了是 50（后一半是办事，办成由上面的事件判；进度满 100 会当成办成，所以上路不过 50）
 		{
-			for (const FWorldEvent& Ev : World.RecentEvents)
-			{
-				if (Ev.Kind == EWorldEventKind::PreachDone && Ev.Person == E->Leader && Ev.Turn == Turn && Ev.Count > 0) { XWErrands::Finish(World, Id, true); break; }
-			}
+			const int32 Total = FMath::Max(1, World.GetGrid().GetDistance(Home->CenterTile, Job->TargetTile));
+			const float Walked = 50.0f * FMath::Clamp(1.0f - (float)World.GetGrid().GetDistance(P->TileIndex, Job->TargetTile) / Total, 0.0f, 1.0f);
+			if (Walked > E->Progress) { XWErrands::AddProgress(World, Id, Walked - E->Progress); }
 		}
 	}
 }
@@ -5875,8 +5924,8 @@ namespace
 		if (Event.Kind != EWorldEventKind::ErrandEnded || Event.Amount >= 0.0f) { return; }
 		const FErrand* E = XWErrands::Find(World, Event.Count);
 		const FErrandKindDef* Kind = E ? XWErrands::FindKind(E->Kind) : nullptr;
-		if (!Kind || !Kind->bWalks || (E->Kind != TEXT("Preach") && E->Kind != TEXT("Expedition"))) { return; }
-		const EPersonJobKind JobKind = E->Kind == TEXT("Preach") ? EPersonJobKind::Preach : EPersonJobKind::Expedition;
+		const EPersonJobKind JobKind = Kind && Kind->bWalks ? JobOfErrandKind(E->Kind) : EPersonJobKind::Num;   // L9c 派遣树：派出城的都带外派工作
+		if (JobKind == EPersonJobKind::Num) { return; }
 		const FPersonJob* Job = World.PersonJobs.Find(E->Leader);
 		if (Job && Job->Kind == JobKind) { World.PersonJobs.Remove(E->Leader); }
 	}

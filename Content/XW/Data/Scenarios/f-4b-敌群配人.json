@@ -1,5 +1,5 @@
 {
- "Name": "f-4b 敌群配人（f4 补）：打开规则兜底。两只腐鬃狼（一档，血都只剩 10）挨着站在甲城南边 2 格，算同一群：要 2 + 2 = 4 人。甲城 14 人（加开国者 15 人以内），按名额只能派 3 个：不派（按单只算会派 2 个）。狼2 死掉后只剩一只，要 2 人：下回合挑四维总和最高的甲民12、甲民13 出城（放在名单末尾：城大存粮不够，排在前面的甲民1、甲民2 会饿死；王不派），甲民11 不出，打掉狼1",
+ "Name": "f-4b 敌群配人（f4 补）：打开规则兜底。两只腐鬃狼（一档，血都只剩 10）挨着站在甲城南边 2 格，算同一群：要 2 + 2 = 4 人。甲城 14 人（加开国者 15 人以内），按名额只能派 3 个：不派（按单只算会派 2 个）。狼2 死掉后只剩一只，要 2 人：下回合挑四维总和最高的甲民12、甲民13 出城（放在名单末尾：城大存粮不够，排在前面的甲民1、甲民2 会饿死；王不派），甲民11 不出，打掉狼1；王的智力 60、开局本国的人都尊敬王、对王忠诚（L9c 派遣树：首都的人也要下派遣、花内政精力、过听令）",
  "Systems": ["DRIVE.RuleAI"],
  "Civs": 2,
  "RuleAI": true,
@@ -8,7 +8,7 @@
   {"Name": "乙城", "Civ": 1, "Tile": [40, 25]}
  ],
  "People": [
-  {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲王", "Attr": { "Intelligence": 60 }, "Civ": 0, "InCity": "甲城"},
   {"Id": "甲民1", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10}},
   {"Id": "甲民2", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10}},
   {"Id": "甲民3", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10}},
@@ -22,11 +22,13 @@
   {"Id": "甲民11", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 10, "Endurance": 10, "Intelligence": 10, "Agility": 10}},
   {"Id": "甲民12", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
   {"Id": "甲民13", "Civ": 0, "InCity": "甲城", "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
-  {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
+  {"Id": "乙王", "Attr": { "Intelligence": 60 }, "Civ": 1, "InCity": "乙城"},
   {"Id": "狼1", "Monster": "Monster.RotWolf", "Tile": [5, 7], "Divinity": 10},
   {"Id": "狼2", "Monster": "Monster.RotWolf", "Tile": [6, 7], "Divinity": 10}
  ],
  "Steps": [
+  {"Do": "LoyalAll", "Civ": 0},
+  {"Do": "LoyalAll", "Civ": 1},
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
   {"Do": "EndTurn"},

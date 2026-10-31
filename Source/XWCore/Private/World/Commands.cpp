@@ -1516,6 +1516,10 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 		const float Feud = bExplore ? XWExploration::GetFeudDanger(World, Actor, Command.People) : 0.0f;
 		const float BaseDanger = EdictDef ? XWEdicts::GetDanger(Command.Id) : XWObedience::GetDanger(Command.Verb);
 		FObedienceVerdict Verdict = XWObedience::Judge(World, Actor, Command.Verb, EdictDef || Feud > 0.0f ? FMath::Max(0.0f, BaseDanger) + Feud : -1.0f, Harmed);   // 敕令的危险度读敕令表（L3b）
+		if (EdictDef && EdictDef->Class == EEdictClass::Dispatch && !EdictDef->bSecret && EdictDef->Settle == EEdictSettle::Instant && BaseDanger <= 0.0f && Verdict.Answer != EObedience::Refuse)
+		{
+			Verdict.Answer = EObedience::Obey;   // 日常的派遣（地块经营、耕地、专家岗、驻守：公开、立刻、危险度 0）照办，只有恨到抗旨的不办（L9c 派遣树，用户定甲）
+		}
 		if (Feud > 0.0f && Verdict.Answer != EObedience::Obey && XWObedience::Judge(World, Actor, Command.Verb, FMath::Max(0.0f, BaseDanger), Harmed).Answer == EObedience::Obey)
 		{
 			Verdict.Reason = TEXT("Feud");

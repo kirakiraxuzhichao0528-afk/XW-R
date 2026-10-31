@@ -20,7 +20,7 @@ AITree.Dispatch.Oracle,办神谕的小队与神选出门
 AITree.Dispatch.SlotSkills,凡人槽 1 装术式（e3）
 AITree.Dispatch.Specialist,城里的人当专家 / 离岗（d4）
 AITree.Dispatch.Trial,派一队探索神迹（d7）
-AITree.Dispatch.ExploreSites,主动找探索点：王下差遣·探索派一队去本国发现了的探索点，一处都没有时从首都派人去没见过的地方（L8c6-4）
+AITree.Dispatch.ExploreSites,主动找探索点：王下派遣「探索」派一队去本国发现了的探索点，一处都没有时从首都派人去没见过的地方（L8c6-4）
 AITree.Governor.BuyTile,用金币买地块（c3、c4）
 AITree.Governor.CityAttack,有城墙、射程内有敌人就打（f3）
 AITree.Governor.Craft,打造装备（e4）

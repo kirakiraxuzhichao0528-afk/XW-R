@@ -1,6 +1,15 @@
 {
  "Note": "办敕令的规划网（第一版落地 L8b-3，用户定 1 甲：子目标网络，每个节点几种做法）。一种差事一张网：Nodes 是子目标（按先后，差事每过 25 进度进下一个，做法写了 Next 就进那个，形成分叉）；Methods 是这个子目标的做法：Attributes 进度改看哪几项四维（空 = 照差事种类表）、ProgressPct 进度快慢（百分数）、Secrecy 保密度加减、Gold 选这条要花的金币（先从授权里出，不够从队长自己出，都不够就不能选）、Bold 胆大的人更爱（正）还是谨慎的人更爱（负，−1 ~ 1）、Next 下一个子目标（空 = 按先后）。名字在文字表 Data.csv：ErrandPlans.<差事>.<做法>.Name。挑做法：承办人自己挑（决策点 Errand.Method，开着大模型时本地模型挑），败露了这个子目标换一种没试过的做法（被挡了换一条路）。数是占位，L9c 调",
  "Plans": [
+  {"Errand": "Preach", "Nodes": [
+   {"Id": "Preach", "Methods": [
+    {"Id": "Open", "ProgressPct": 0, "Bold": 0.5},
+    {"Id": "Friends", "ProgressPct": 0, "Bold": -0.4},
+    {"Id": "Alms", "ProgressPct": 0, "Gold": 30, "Bold": 0}]}]},
+  {"Errand": "Expedition", "Nodes": [
+   {"Id": "March", "Methods": [
+    {"Id": "Assault", "ProgressPct": 0, "Bold": 0.7},
+    {"Id": "Steady", "ProgressPct": 0, "Bold": -0.5}]}]},
   {"Errand": "Training", "Nodes": [
    {"Id": "Drill", "Methods": [
     {"Id": "Hard", "Attributes": "Strength | Endurance", "ProgressPct": 20, "Bold": 0.6},
