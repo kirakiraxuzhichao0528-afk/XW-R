@@ -466,11 +466,7 @@ namespace
 		if (Def.Id == TEXT("Bribe") && C.Amount < Params().BribeMinGold) { return FailText(TEXT("NeedGold"), XWText::Fmt(TEXT("Command.EdictBribeGold"), TEXT("Gold"), XWText::Int(FMath::CeilToInt(Params().BribeMinGold)))); }
 		if (C.Amount > 0.0f && Def.Id == TEXT("Bribe") && XWHoldings::Get(World, PayerOf(World, Civ, C), EYieldType::Gold) < C.Amount) { return Fail(TEXT("NotEnoughGold"), C.bFlag ? TEXT("Command.EdictNoPrivyGold") : TEXT("Command.EdictNoGold")); }
 		if (Def.Id == TEXT("Training") && C.Amount > 0.0f && XWHoldings::Get(World, FHolder::Treasury(Civ), EYieldType::Divinity) < C.Amount) { return Fail(TEXT("NotEnoughDivinity"), TEXT("Command.EdictNoDivinity")); }
-		if (Def.Id == TEXT("Preach"))
-		{
-			const FCity* City = World.GetCities().Find(C.TargetCity);
-			if (!City || City->Civilization == Civ) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
-		}
+		if (Def.Id == TEXT("Preach") && !World.GetCities().Find(C.TargetCity)) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }   // 本国、别国的城都能去（L9c 派遣树：和原来的差遣·传教合成一道）
 		if (Def.Id == TEXT("SowDiscord"))
 		{
 			const FPerson* Minister = World.GetEntities().FindPerson(C.Target);
@@ -862,7 +858,7 @@ namespace
 		if ((E->Goal == TEXT("Inspect") || E->Goal == TEXT("Watch")) && XWOffices::HasFunction(World, Target.Person, TEXT("Censor"))) { Add(TEXT("Office"), TEXT("Censor"), Pa.CensorProgressPct); }   // 监察办巡查、监视（L3d-3）
 		if (E->GrantDivinity > 0.0f && Pa.TrainingDivinityStep > 0.0f) { Add(TEXT("Grant"), TEXT("Divinity"), 10.0f * E->GrantDivinity / Pa.TrainingDivinityStep); }   // 历练：授权的神性加快
 		const FEdictDef* Def = Find(E->Goal.ToString().StartsWith(TEXT("Scandal.")) ? FName(TEXT("Scandal")) : E->Goal);
-		if (Def && (Def->Class == EEdictClass::Foreign || Def->Class == EEdictClass::Secret))   // 使馆：从有使馆的城出发的人对外、密谕推得更远
+		if (Def && (Def->Class == EEdictClass::Foreign || Def->bSecret))   // 使馆：从有使馆的城出发的人对外、密谕推得更远
 		{
 			const FCityHandle Home = P->FromCity.IsSet() ? P->FromCity : World.GetCities().GetCapitalOf(P->Civilization);
 			const float Embassy = XWModifiers::Apply(World, FModifierTarget::OfCity(Home), TEXT("EnvoyErrandPct"), 0.0f);

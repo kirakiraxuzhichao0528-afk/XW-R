@@ -1543,12 +1543,16 @@ ErrandPlans.Hostage.Move.Name,辗转转移
 ErrandPlans.Assassinate.Shadow.Name,暗中尾随
 ErrandPlans.Assassinate.Disguise.Name,乔装混入
 ErrandPlans.Assassinate.Direct.Name,直接动手
-Edicts.SendExpedition.Name,差遣·出征
-Edicts.SendFoundCity.Name,差遣·建城
-Edicts.SendTrial.Name,差遣·闯神迹
-Edicts.SendRescue.Name,差遣·救人
-Edicts.SendExplore.Name,差遣·探宝
-Edicts.SendPreach.Name,差遣·传教
+Edicts.SendExpedition.Name,出征
+Edicts.SendFoundCity.Name,建城
+Edicts.SendTrial.Name,闯神迹
+Edicts.SendRescue.Name,救人
+Edicts.SendImprove.Name,地块经营
+Edicts.SendGarrison.Name,驻守
+Edicts.SendScout.Name,自动探索
+Edicts.AssignTile.Name,耕地
+Edicts.AssignSpecialist.Name,专家岗
+Edicts.SendExplore.Name,探宝
 Oracles.Main.Preach.Name,传教
 Oracles.Main.Preach.Words,让信我的人在你们国里多起来，到 {Goal} 个。
 Oracles.Main.Cultivate.Name,栽培
@@ -1760,8 +1764,12 @@ Edicts.SendExpedition.Desc,派一队人出城征讨。
 Edicts.SendFoundCity.Desc,派一队人去建新城。
 Edicts.SendTrial.Desc,派一队人去闯神迹。
 Edicts.SendRescue.Desc,派一队人去救人。
+Edicts.SendImprove.Desc,派人去一块地上建改良、砍伐或清沼泽。
+Edicts.SendGarrison.Desc,派人去一座城驻守。
+Edicts.SendScout.Desc,派人往没探过的地方一直走，没地方可探就回来。
+Edicts.AssignTile.Desc,让城里的人去耕一块地。
+Edicts.AssignSpecialist.Desc,让城里的人去当专家。
 Edicts.SendExplore.Desc,派一队人去探宝。
-Edicts.SendPreach.Desc,派一队人去外地传教。
 Edicts.Watch.Desc,派人盯住一位大臣。
 Edicts.Proxy.Desc,在别国扶植一个替王说话的人。
 Edicts.GrantSecretMemorial.Desc,准他直接给王递密折。

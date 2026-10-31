@@ -68,7 +68,27 @@
 				},
 				{
 					"type": "Edict",
-					"id": "SendPreach"
+					"id": "SendImprove"
+				},
+				{
+					"type": "Edict",
+					"id": "SendGarrison"
+				},
+				{
+					"type": "Edict",
+					"id": "SendScout"
+				},
+				{
+					"type": "Edict",
+					"id": "AssignTile"
+				},
+				{
+					"type": "Edict",
+					"id": "AssignSpecialist"
+				},
+				{
+					"type": "Edict",
+					"id": "Preach"
 				},
 				{
 					"type": "Edict",
@@ -1371,10 +1391,6 @@
 				{
 					"type": "Other",
 					"id": "ConvertFaithless"
-				},
-				{
-					"type": "Edict",
-					"id": "Preach"
 				}
 			]
 		},

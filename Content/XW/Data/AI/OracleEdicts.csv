@@ -5,7 +5,7 @@
 # 2026-10-31（L9c 神谕重构，用户定苏丹卡式）：显赫、立威、备件、开拓四阶并进被膜拜、恐惧、栽培、扩张，那几行拿掉；被膜拜没有对应的敕令（神迹、攻城、办成别的神谕、打倒敌人、晋升都算）；寻人加收留；痛苦、绝望的刺杀由「办神谕」直接对名义上的对象下（不经刺杀的填法）
 Kind,Edicts
 Expand,SendFoundCity
-Preach,SendPreach | Preach
+Preach,Preach
 Cultivate,Training | GrantAppeasement
 Offer,Sacrifice
 Strike,Assassinate

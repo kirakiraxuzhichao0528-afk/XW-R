@@ -5,8 +5,8 @@
 // 规则侧还没给每一票的理由（需求总表 G2）：先只写赞成 / 反对与意愿。
 import { t, needText, subscribe, command, action, ico, onOpen, reportRects } from '../xw.mjs';
 
-const CLASSES = ['Policy', 'Appoint', 'Dispatch', 'Rescript', 'Reward', 'Rite', 'Foreign', 'Secret'];
-const CLASS_ICON = { Policy: 'columns', Appoint: 'idcard', Dispatch: 'foot', Rescript: 'waxseal', Reward: 'scales', Rite: 'sunpriest', Foreign: 'hands', Secret: 'hooded' };
+const CLASSES = ['Policy', 'Appoint', 'Dispatch', 'Rescript', 'Reward', 'Rite', 'Foreign'];   // 差遣与密谕 L9c 合成「派遣」
+const CLASS_ICON = { Policy: 'columns', Appoint: 'idcard', Dispatch: 'foot', Rescript: 'waxseal', Reward: 'scales', Rite: 'sunpriest', Foreign: 'hands' };
 const SUIT_SVG = {
   Pentacles: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5 L19.2 25 L4.6 12.6 H27.4 L12.8 25 Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
   Swords: '<svg viewBox="0 0 32 32"><path d="M16 2 L18 6 V22 H14 V6 Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 22 H23 M16 22 V30" stroke="currentColor" stroke-width="1.8"/></svg>',

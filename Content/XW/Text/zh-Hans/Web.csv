@@ -56,12 +56,11 @@ Web.Edict.NoTarget,没有能选的对象
 Web.Edict.Gold,金币 {Gold}
 Web.Edict.Class.Policy,国策
 Web.Edict.Class.Appoint,任免
-Web.Edict.Class.Dispatch,差遣
+Web.Edict.Class.Dispatch,派遣
 Web.Edict.Class.Rescript,朱批
 Web.Edict.Class.Reward,赏罚
 Web.Edict.Class.Rite,礼仪
 Web.Edict.Class.Foreign,对外
-Web.Edict.Class.Secret,密谕
 Web.Edict.Settle.Instant,立刻
 Web.Edict.Settle.Errand,派人去办
 Web.Edict.Settle.Play,一来一回

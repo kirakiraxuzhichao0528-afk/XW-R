@@ -49,7 +49,6 @@ const TCHAR* GetEdictClassId(EEdictClass Class)
 	case EEdictClass::Reward:   return TEXT("Reward");
 	case EEdictClass::Rite:     return TEXT("Rite");
 	case EEdictClass::Foreign:  return TEXT("Foreign");
-	case EEdictClass::Secret:   return TEXT("Secret");
 	default:                    return TEXT("?");
 	}
 }
@@ -145,6 +144,7 @@ namespace
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("CooldownYears")), D.CooldownYears, OutErrors);
 			D.ErrandKind = XWData::ParseIdCell(T, Row, TEXT("ErrandKind"));
 			XWData::ParseBoolCell(T, Row, C(TEXT("GateAll")), D.bGateAll, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("Secret")), D.bSecret, OutErrors);   // 暗中（L9c 派遣树）
 			D.Status = XWData::ParseIdCell(T, Row, TEXT("Status"));
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Harms")), D.bHarms, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetTarotRankId, D.Rank, OutErrors);   // 小阿卡纳（L8c5t）
@@ -261,10 +261,10 @@ ETarotSuit GetSuit(const FXWWorld& World, const FEdictDef& Def)
 		default:                    return ETarotSuit::Pentacles;
 		}
 	}
+	if (Def.bSecret) { return ETarotSuit::Swords; }   // 暗中的（原密谕）
 	switch (Def.Class)   // 不花精力的按类
 	{
-	case EEdictClass::Foreign:
-	case EEdictClass::Secret: return ETarotSuit::Swords;
+	case EEdictClass::Foreign: return ETarotSuit::Swords;
 	case EEdictClass::Rite:   return ETarotSuit::Cups;
 	default:                 return ETarotSuit::Pentacles;
 	}

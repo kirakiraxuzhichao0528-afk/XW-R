@@ -9,8 +9,8 @@ Marriage,ArrangeMarriage|PermitMarriage|ForbidMarriage|Mediate|Separate|Marriage
 CityAffairs,Subsidize|Remission|PrivyGrant|AdoptPlan|Construct,3,理财与城务：拨款、减免、内帑拨款、采纳营建献策、营建
 Policy,EnactPolicy|RevokePolicy|Amnesty|ChangeEra,3,国策：颁布国策、废除国策、大赦、改元
 Relief,Quarantine|Reopen|Shelter|Aid,3,救灾：闭城、开城、收容、援助
-Expand,Explore|SendExplore|SendFoundCity|SendExpedition|SendRescue,3,开拓：探索、派探索队、派开拓队、派远征、派救援
-Train,Training|SendTrial|Preach|SendPreach|Teach,3,历练与传教：历练、派历练、传教、派传教、传授
+Expand,Explore|SendExplore|SendFoundCity|SendExpedition|SendRescue,3,开拓：探索、探宝、建城、出征、救人
+Train,Training|SendTrial|Preach|Teach,3,历练与传教：历练、闯神迹、传教、传授
 Divine,PursueOracle|DeceiveOracle|Sacrifice|SettleOracle,3,神事：办神谕、欺瞒神谕、献祭、献上代价销卡
 Friendship,Envoy|Alliance|AidAlly|Loan|Trade|MarketTrade|MakePeace|Guard|LiftGuard,3,修好：派使节、结盟、援助盟友、借款、外交、集市互通、议和、驻防、撤防
 Pressure,Pressure|PressureCounter|PressureRecruit|PressureYield|Embargo|Vassalize|ReleaseVassal|BreakAlliance|RefuseAlly,3,施压：施压与应对施压、禁运、收为附庸、放附庸、毁约、拒绝援盟

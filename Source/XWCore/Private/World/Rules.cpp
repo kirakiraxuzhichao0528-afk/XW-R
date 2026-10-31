@@ -1849,8 +1849,9 @@ namespace
 
 	struct FSendEdictDef { EPersonJobKind Kind; const TCHAR* Edict; };
 	const FSendEdictDef SendEdictDefs[] = {
-		{ EPersonJobKind::FoundCity, TEXT("SendFoundCity") }, { EPersonJobKind::Explore, TEXT("SendExplore") }, { EPersonJobKind::Preach, TEXT("SendPreach") },
+		{ EPersonJobKind::FoundCity, TEXT("SendFoundCity") }, { EPersonJobKind::Explore, TEXT("SendExplore") }, { EPersonJobKind::Preach, TEXT("Preach") },
 		{ EPersonJobKind::Trial, TEXT("SendTrial") }, { EPersonJobKind::Rescue, TEXT("SendRescue") }, { EPersonJobKind::Expedition, TEXT("SendExpedition") },
+		{ EPersonJobKind::Improve, TEXT("SendImprove") }, { EPersonJobKind::Garrison, TEXT("SendGarrison") }, { EPersonJobKind::Scout, TEXT("SendScout") },   // L9c 派遣树：让人做事的都进派遣
 	};
 
 	FName SendEdictOf(EPersonJobKind Kind)
@@ -1888,6 +1889,14 @@ namespace
 			Job.Home = C.City.IsSet() ? C.City : World.GetCities().GetCityOf(OutTeam[I]);
 			Job.TargetTile = C.Tiles.IsValidIndex(I) ? C.Tiles[I] : (C.Tiles.Num() > 0 ? C.Tiles[0] : INDEX_NONE);
 			Job.TargetCity = C.TargetCity;
+			if (Job.TargetTile == INDEX_NONE && Job.Kind == EPersonJobKind::Preach)   // 只给了城（玩家下的传教）：站到城边能站的一格（L9c 派遣树：原来敕令传教在差事里排）
+			{
+				const FCity* City = World.GetCities().Find(C.TargetCity);
+				const FPerson* P = World.GetEntities().FindPerson(OutTeam[I]);
+				TArray<int32> Ring;
+				if (City) { World.GetGrid().GetRing(City->CenterTile, 1, Ring); }
+				for (int32 T : Ring) { if (P && (World.CanStandAt(OutTeam[I], T) || T == P->TileIndex)) { Job.TargetTile = T; break; } }
+			}
 			Job.Id = C.Ids.Num() > 0 ? C.Ids[0] : NAME_None;
 			Job.SinceTurn = World.GetCurrentTurn();
 		}
@@ -1930,6 +1939,28 @@ namespace
 		return bLead;
 	}
 
+	/** 城里的岗位（L9c 派遣树）：派遣「耕地」「专家岗」就是替他下原来的个人指令（耕这一格 / 当专家），来源记规则 */
+	FXWCommand PostOrderOf(const FXWCommand& C)
+	{
+		FXWCommand O;
+		O.Verb = C.Id == TEXT("AssignSpecialist") ? ECommandVerb::Specialist : ECommandVerb::WorkTile;
+		O.Issuer = C.Actor;
+		O.Source = ECommandSource::Rule;
+		O.Tile = C.Tiles.Num() > 0 ? C.Tiles[0] : C.Tile;
+		O.City = C.TargetCity.IsSet() ? C.TargetCity : C.City;
+		O.Reason = C.Reason;
+		return O;
+	}
+
+	bool CheckPostEdict(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
+	{
+		const FCommandResult R = XWCommand::Check(World, PostOrderOf(C));
+		if (!R.bOk) { OutFail = R; }
+		return R.bOk;
+	}
+
+	bool RunPostEdict(FXWWorld& World, const FXWCommand& C) { return XWCommand::Issue(World, PostOrderOf(C)).bOk; }
+
 	struct FRegisterSendEdicts
 	{
 		FRegisterSendEdicts()
@@ -1938,6 +1969,11 @@ namespace
 			D.Check = &CheckSendEdict;
 			D.Run = &RunSendEdict;
 			for (const FSendEdictDef& Def : SendEdictDefs) { XWEdicts::SetDispatch(Def.Edict, D); }
+			XWEdicts::FEdictDispatch Post;
+			Post.Check = &CheckPostEdict;
+			Post.Run = &RunPostEdict;
+			XWEdicts::SetDispatch(TEXT("AssignTile"), Post);
+			XWEdicts::SetDispatch(TEXT("AssignSpecialist"), Post);
 		}
 	} GRegisterSendEdicts;
 
@@ -5748,26 +5784,6 @@ void TickJobErrands(FXWWorld& World)
 		if (!P) { XWErrands::Finish(World, Id, false); continue; }
 		if (!Job || Job->Kind != JobKind)
 		{
-			if (E->StartTurn == Turn && JobKind == EPersonJobKind::Preach && P->IsOnMap())   // 敕令派的传教：这回合刚开，给他排上传教的工作
-			{
-				const FCityHandle TargetCity = E->Target.AsCity();
-				const FCity* City = World.GetCities().Find(TargetCity);
-				TArray<int32> Ring;
-				if (City) { World.GetGrid().GetRing(City->CenterTile, 1, Ring); }
-				int32 Spot = INDEX_NONE;
-				for (int32 T : Ring) { if (World.CanStandAt(E->Leader, T) || T == P->TileIndex) { Spot = T; break; } }
-				if (City && Spot != INDEX_NONE)
-				{
-					FPersonJob NewJob;
-					NewJob.Kind = EPersonJobKind::Preach;
-					NewJob.Home = P->FromCity;
-					NewJob.TargetCity = TargetCity;
-					NewJob.TargetTile = Spot;
-					NewJob.SinceTurn = Turn;
-					World.PersonJobs.Add(E->Leader, NewJob);
-					continue;
-				}
-			}
 			// 工作放下了：传教判定过、转过来人算办成；出征收队时人还站着算办成
 			bool bDone = false;
 			if (JobKind == EPersonJobKind::Preach)

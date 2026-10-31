@@ -24,7 +24,7 @@ class FXWWorld;
  * - 年号、谋划、过审许诺也记在这里（存档一段）
  */
 
-enum class EEdictClass : uint8 { Policy = 0, Appoint, Dispatch, Rescript, Reward, Rite, Foreign, Secret, Num };
+enum class EEdictClass : uint8 { Policy = 0, Appoint, Dispatch, Rescript, Reward, Rite, Foreign, Num };   // 差遣与密谕 L9c 合成「派遣」Dispatch，暗中的看 bSecret
 XWCORE_API const TCHAR* GetEdictClassId(EEdictClass Class);
 
 enum class EEdictSettle : uint8 { Instant = 0, Errand, Play, Num };
@@ -68,6 +68,8 @@ struct FEdictDef
 	FName ErrandKind;
 	/** 没点星时对所有文明都卡 `Verb`（基础敕令，用户定 N1 乙） */
 	bool bGateAll = false;
+	/** 暗中（L9c 派遣树：原来的密谕一类）：使馆、花色按它认 */
+	bool bSecret = false;
 	/** 对对象是坏事（处死、贬斥、离间、谣言、监视……，L3d-4）：承办人在乎那个人就更不肯；违了「保他」的承诺 */
 	bool bHarms = false;
 	/** 还没做：去向的步号（L7a……）；空 = 这一步做了 */

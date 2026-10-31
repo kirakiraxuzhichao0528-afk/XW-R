@@ -1492,12 +1492,16 @@ ErrandPlans.Hostage.Move.Name,転々と移す
 ErrandPlans.Assassinate.Shadow.Name,影のように尾ける
 ErrandPlans.Assassinate.Disguise.Name,変装して紛れ込む
 ErrandPlans.Assassinate.Direct.Name,正面から仕掛ける
-Edicts.SendExpedition.Name,差遣・出征
-Edicts.SendFoundCity.Name,差遣・築城
-Edicts.SendTrial.Name,差遣・神跡挑戦
-Edicts.SendRescue.Name,差遣・救助
-Edicts.SendExplore.Name,差遣・宝探し
-Edicts.SendPreach.Name,差遣・布教
+Edicts.SendExpedition.Name,出征
+Edicts.SendFoundCity.Name,築城
+Edicts.SendTrial.Name,神跡挑戦
+Edicts.SendRescue.Name,救助
+Edicts.SendImprove.Name,土地整備
+Edicts.SendGarrison.Name,駐屯
+Edicts.SendScout.Name,自動探索
+Edicts.AssignTile.Name,耕作
+Edicts.AssignSpecialist.Name,専門職
+Edicts.SendExplore.Name,宝探し
 Oracles.Main.Preach.Name,布教
 Oracles.Main.Preach.Words,汝らの国で我を信じる者を {Goal} 人まで増やせ。
 Oracles.Main.Cultivate.Name,育成
@@ -1708,8 +1712,12 @@ Edicts.SendExpedition.Desc,一隊を城外の征伐に出す。
 Edicts.SendFoundCity.Desc,一隊を新しい街の建設に送る。
 Edicts.SendTrial.Desc,一隊を神跡の試練に送る。
 Edicts.SendRescue.Desc,一隊を救出に送る。
+Edicts.SendImprove.Desc,土地に人を送り、改良・伐採・沼地の干拓をさせる。
+Edicts.SendGarrison.Desc,街に人を送り駐屯させる。
+Edicts.SendScout.Desc,未踏の地へ人を歩かせ続け、行き先がなくなれば戻らせる。
+Edicts.AssignTile.Desc,街の者に土地を耕させる。
+Edicts.AssignSpecialist.Desc,街の者を専門職に就かせる。
 Edicts.SendExplore.Desc,一隊を宝探しに送る。
-Edicts.SendPreach.Desc,一隊を他所への布教に送る。
 Edicts.Watch.Desc,人を付けて大臣を見張らせる。
 Edicts.Proxy.Desc,他国で王の代弁者を育てる。
 Edicts.GrantSecretMemorial.Desc,王に直接密折を出すことを許す。
