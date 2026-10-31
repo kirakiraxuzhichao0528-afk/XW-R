@@ -41,7 +41,8 @@ def _tree():
 
 
 def _need(nodes, star):
-	"""这颗星在本星河要攒多少点才点得到：早（连同前置）、晚（浅的层全点完）"""
+	"""这颗星要攒多少点才点得到：{星河: (早, 晚)}。早 = 连同前置在那片星河的花费；晚 = 那片星河比前置里最深的那颗浅的层全点完再点它。
+	跨星河的前置也算（b50s 查出林中秘语卡在贤者星河的驯兽者上）"""
 	n = nodes[star]
 	seen, todo = set(), [star]
 	while todo:
@@ -50,9 +51,14 @@ def _need(nodes, star):
 			continue
 		seen.add(i)
 		todo += nodes[i].get('prerequisites', [])
-	early = sum(nodes[i]['cost'] for i in seen if nodes[i]['tree'] == n['tree'])
-	late = sum(x['cost'] for x in nodes.values() if x['tree'] == n['tree'] and x['layer'] < n['layer']) + n['cost']
-	return n['tree'], early, late
+	out = {}
+	for tree in set(nodes[i]['tree'] for i in seen if nodes[i]['layer'] > 0):
+		mine = [i for i in seen if nodes[i]['tree'] == tree and nodes[i]['layer'] > 0]
+		deep = max(nodes[i]['layer'] for i in mine)
+		early = sum(nodes[i]['cost'] for i in mine)
+		late = sum(x['cost'] for x in nodes.values() if x['tree'] == tree and 0 < x['layer'] < deep) + sum(nodes[i]['cost'] for i in mine if nodes[i]['layer'] == deep)
+		out[tree] = (early, late)
+	return out
 
 
 def _econ(m):
@@ -143,14 +149,17 @@ def boost_report(m, argv):
 	print()
 	print('star lit turn (late estimate; early in brackets):')
 	lit = {}
+	def latest(xs):
+		return None if any(x is None for x in xs) else max(xs)
 	for k, star in hang.items():
-		tree, early, late = _need(nodes, star)
+		need = _need(nodes, star)
 		row = []
 		for c, rows in econ.items():
-			a, b = _lit(rows, COL[tree], early), _lit(rows, COL[tree], late)
+			a = latest([_lit(rows, COL[t], e) for t, (e, l) in need.items()])
+			b = latest([_lit(rows, COL[t], l) for t, (e, l) in need.items()])
 			lit[(k, c)] = b
 			row.append('%s %s(%s)' % (c[:4], b, a))
-		print('  %-15s %-20s L%d need %d..%d | %s' % (k, star, nodes[star]['layer'], early, late, ' '.join(row)))
+		print('  %-15s %-20s L%d need %s | %s' % (k, star, nodes[star]['layer'], ' '.join('%s %d..%d' % (t[:4], e, l) for t, (e, l) in need.items()), ' '.join(row)))
 	measured = [(c, k, min((t for t, d in rows.items() if d.get('boost', {}).get(k)), default=None)) for c, rows in econ.items() for k in ('fallen', 'condense_turns', 'condense_pieces') if any('boost' in d for d in rows.values())]
 	if measured:
 		print('measured: first 50-turn snapshot with the boost (diag [XW.Econ] stars line):')
