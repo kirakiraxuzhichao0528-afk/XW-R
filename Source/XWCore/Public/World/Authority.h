@@ -162,6 +162,15 @@ namespace XWAuthority
 	/** 同上，任何一位王（第一版落地 L8c5：别国的王照主角的算法；主角就是 `GetMax` / `GetLeft`） */
 	XWCORE_API int32 GetMaxOf(const FXWWorld& World, FPersonHandle King, EEnergyKind Kind);
 	XWCORE_API int32 GetLeftOf(const FXWWorld& World, FPersonHandle King, EEnergyKind Kind);
+
+	/** 长跑诊断（L9c 派遣树 P5，精力模型用）：一国的王上一次取数以来四类精力各用了几点、几回合用满、过了几回合；取一次清零 */
+	struct FEnergyDiag
+	{
+		int32 Spent[(int32)EEnergyKind::Num] = {};
+		int32 Full[(int32)EEnergyKind::Num] = {};
+		int32 Turns = 0;
+	};
+	XWCORE_API FEnergyDiag TakeEnergyDiag(FCivilizationHandle Civ);
 	/** 这条指令谁的精力来付：主角（来源玩家或场景）、别国的王（来源规则兜底或大模型、下令的就是本国的王）；不付返回空 */
 	XWCORE_API FPersonHandle GetPayer(const FXWWorld& World, const FXWCommand& Command);
 	/** 这条指令花哪一类、几点（`EnergyCosts.csv`）；不花返回 false */

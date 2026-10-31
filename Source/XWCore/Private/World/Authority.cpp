@@ -396,6 +396,39 @@ void SetAllowOverdraft(FXWWorld& World, bool bAllow)
 	World.Authority.bAllowOverdraft = bAllow;
 }
 
+namespace
+{
+	TMap<FCivilizationHandle, FEnergyDiag>& EnergyDiags() { static TMap<FCivilizationHandle, FEnergyDiag> M; return M; }
+
+	/** 回合末清零之前记下各国的王这回合用了多少（诊断） */
+	void NoteEnergyUse(const FXWWorld& World)
+	{
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle Civ : Civs)
+		{
+			const FPersonHandle King = World.IsPlayerControlled(Civ) ? World.GetProtagonist() : World.GetRulerOf(Civ);
+			if (!King.IsSet()) { continue; }
+			FEnergyDiag& D = EnergyDiags().FindOrAdd(Civ);
+			++D.Turns;
+			const TArray<int32>* Row = King == World.GetProtagonist() ? nullptr : World.Authority.KingSpent.Find(King);
+			for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K)
+			{
+				const int32 Used = King == World.GetProtagonist() ? World.Authority.Spent[K] : (Row && Row->IsValidIndex(K) ? (*Row)[K] : 0);
+				D.Spent[K] += Used;
+				if (Used > 0 && Used >= GetMaxOf(World, King, (EEnergyKind)K)) { ++D.Full[K]; }
+			}
+		}
+	}
+}
+
+FEnergyDiag TakeEnergyDiag(FCivilizationHandle Civ)
+{
+	FEnergyDiag D;
+	if (FEnergyDiag* Found = EnergyDiags().Find(Civ)) { D = *Found; *Found = FEnergyDiag(); }
+	return D;
+}
+
 void TickTurn(FXWWorld& World)
 {
 	const FAuthorityParams& Pa = Params();
@@ -411,6 +444,7 @@ void TickTurn(FXWWorld& World)
 			World.KillPerson(Hero, FPersonHandle(), TEXT("Overwork"));   // 累死：灭亡结局
 		}
 	}
+	NoteEnergyUse(World);   // 诊断：清零之前记一笔
 	for (int32& S : World.Authority.Spent) { S = 0; }
 	World.Authority.KingSpent.Reset();
 	World.Authority.bOverdrewThisTurn = false;
