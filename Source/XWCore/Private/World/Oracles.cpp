@@ -1516,7 +1516,7 @@ namespace
 	}
 
 	/** 一座城的人对一位神：信仰度、敬畏、恐惧各加多少（神迹与神谕的分量，第一版落地 L5c） */
-	void CityTowardGod(FXWWorld& World, FCityHandle CityHandle, FGodHandle God, float Faith, float Awe, float Dread, FName Reason)
+	void CityTowardGod(FXWWorld& World, FCityHandle CityHandle, FGodHandle God, float Faith, float Dread, FName Reason)
 	{
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || !God.IsSet()) { return; }
@@ -1525,7 +1525,6 @@ namespace
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || P->IsMonster()) { continue; }
-			if (Awe != 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Awe"), FNetNode::Of(God), Awe, Reason); }
 			if (Dread != 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Dread"), FNetNode::Of(God), Dread, Reason); }
 			if (Faith != 0.0f) { XWStances::AddFaith(World, H, God, Faith, Reason); }   // 最后加：可能改信
 		}
@@ -1793,7 +1792,7 @@ namespace
 			}
 			XWAuthority::AddLegitimacy(World, CivH, -XWParams::Get<FAuthorityParams>().LegitimacyOmen, TEXT("Omen"));   // 凶兆（神罚）
 		}
-		if (Level > 0) { CityTowardGod(World, CityOfSeat(World, Seat), Seat.God, 0.0f, 0.0f, World.FaithParams.BacklashDread, TEXT("Backlash")); }   // 对神的恐惧（L5c）
+		if (Level > 0) { CityTowardGod(World, CityOfSeat(World, Seat), Seat.God, 0.0f, World.FaithParams.BacklashDread, TEXT("Backlash")); }   // 对神的恐惧（L5c）
 		const FString Other = XWText::Fmt(TEXT("Oracle.BacklashNote"), TEXT("Card"), FText::FromString(TemplateName(Task.First)), TEXT("What"), FText::FromString(What));
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s backlash level %d on %s: %s"), *GodName(World, Seat.God), Level, *XWNetwork::GetNodeName(World, Seat.Receiver), *What);
 		if (!Seat.IsPerson())   // 编年史的 Count = 等级（名分按办成、到期的 Count 算，反噬不加减）
@@ -1876,7 +1875,7 @@ namespace
 		}
 		if (Task.Source == EOracleSource::God)   // 神迹与神谕（L5c）：那座城的人对这位神信仰度 +、敬畏 +
 		{
-			CityTowardGod(World, CityOfSeat(World, Seat), Task.First.God, World.FaithParams.OracleDoneFaith, World.FaithParams.OracleDoneAwe, 0.0f, TEXT("OracleDone"));
+			CityTowardGod(World, CityOfSeat(World, Seat), Task.First.God, World.FaithParams.OracleDoneFaith, World.FaithParams.OracleDoneDread, TEXT("OracleDone"));
 		}
 		if (Task.Source == EOracleSource::Fake)   // 假神谕办成了：被冒充的神反倒不满（打的是它亲近的神）
 		{
@@ -2691,7 +2690,7 @@ void TickYear(FXWWorld& World)
 	for (int32 I = 0; I < World.Oracles.Seats.Num(); ++I)   // 神选在城里：同城的人对他的神信仰度 +、敬畏 +（L5c）
 	{
 		const FOracleSeat S = World.Oracles.Seats[I];
-		if (!S.bClosed && S.IsPerson()) { CityTowardGod(World, CityOfSeat(World, S), S.God, World.FaithParams.ChosenCityFaith, World.FaithParams.ChosenCityAwe, 0.0f, TEXT("ChosenNearby")); }
+		if (!S.bClosed && S.IsPerson()) { CityTowardGod(World, CityOfSeat(World, S), S.God, World.FaithParams.ChosenCityFaith, World.FaithParams.ChosenCityDread, TEXT("ChosenNearby")); }
 	}
 	for (int32 I = 0; I < World.Oracles.Seats.Num(); ++I)
 	{
@@ -2926,7 +2925,7 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 		}
 		// 献人的反应（求情、心甘情愿以外的照死因「献祭」走关系事件表：在乎他的人怨恨、悲痛）
 		const FCityHandle In = World.GetCities().GetCityOf(C.Target);
-		if (bOwn && In.IsSet()) { CityTowardGod(World, In, God, 0.0f, 0.0f, World.FaithParams.OfferDread, TEXT("Sacrifice")); }   // 目睹献上的同城的人对受献的神恐惧（L5c）
+		if (bOwn && In.IsSet()) { CityTowardGod(World, In, God, 0.0f, World.FaithParams.OfferDread, TEXT("Sacrifice")); }   // 目睹献上的同城的人对受献的神恐惧（L5c）
 		if (bOwn)
 		{
 			const FCivilization* CivP = World.GetEntities().FindCivilization(Civ);

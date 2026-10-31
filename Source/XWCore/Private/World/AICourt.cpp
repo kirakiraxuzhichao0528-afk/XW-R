@@ -834,7 +834,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{
 				const FPersonHandle B = T.Target.AsPerson();
 				const FPerson* BP = World.GetEntities().FindPerson(B);
-				if (!BP || BP->Civilization != C.Civ || B == C.King || FMath::Max(T.Get(TEXT("Hatred")), T.Get(TEXT("Resentment"))) < Line) { continue; }
+				if (!BP || BP->Civilization != C.Civ || B == C.King || (T.Get(TEXT("Hatred")) <= 0.0f && T.Get(TEXT("Resentment")) <= 0.0f) || XWBonds::GetHate(World, A.H, B) < Line) { continue; }   // 先看存下的有没有，再读恨他多少（性能）
 				FXWCommand Cmd = EdictCommand(C, Def);
 				Cmd.Target = A.H;
 				Cmd.People.Add(B);

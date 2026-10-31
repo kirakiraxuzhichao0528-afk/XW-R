@@ -30,7 +30,6 @@ Identification,Stance,Nation,,Civilization,,,Yes,,,Person
 Citizen,Stance,Nation,Yes,Civilization,Yes,,Yes,,,Person
 Loyalty,Stance,Ruler,,Person,,,Yes,,,Person
 Faith,Stance,God,,God,,,Yes,,,Person
-Awe,Stance,God,,God,,,Yes,,,Person
 Dread,Stance,God,,God,,,Yes,,,Person
 Ordained,Stance,Ordained,Yes,God,Yes,,Yes,,,Person
 Grief,Mood,Mood,,Self,,,Yes,25,Warmth,Person

@@ -795,7 +795,6 @@ namespace
 		V.Field(TEXT("GraceAffection"), P.GraceAffection);
 		V.Field(TEXT("GraceGratitude"), P.GraceGratitude);
 		V.Field(TEXT("DreadContempt"), P.DreadContempt);
-		V.Field(TEXT("HateResentment"), P.HateResentment);
 		V.Field(TEXT("LegitimacyFounding"), P.LegitimacyFounding);
 		V.Field(TEXT("LegitimacyKin"), P.LegitimacyKin);
 		V.Field(TEXT("LegitimacyOther"), P.LegitimacyOther);
@@ -1103,7 +1102,7 @@ namespace
 		V.Field(TEXT("TogetherPerYear"), P.TogetherPerYear);
 		V.Field(TEXT("CareCloseBonus"), P.CareCloseBonus);
 		V.Field(TEXT("CareFriendBonus"), P.CareFriendBonus);
-		V.Field(TEXT("GrudgeResentmentWeight"), P.GrudgeResentmentWeight);
+		V.Field(TEXT("HateResentment"), P.HateResentment);
 		V.Field(TEXT("GrudgeFeudBonus"), P.GrudgeFeudBonus);
 		V.Field(TEXT("TogetherTrustPerYear"), P.TogetherTrustPerYear);
 		V.Field(TEXT("TogetherCap"), P.TogetherCap);
@@ -1342,9 +1341,9 @@ namespace
 		V.Field(TEXT("ClanCare"), P.ClanCare);
 		V.Field(TEXT("OwnFaithShield"), P.OwnFaithShield);
 		V.Field(TEXT("OracleDoneFaith"), P.OracleDoneFaith);
-		V.Field(TEXT("OracleDoneAwe"), P.OracleDoneAwe);
+		V.Field(TEXT("OracleDoneDread"), P.OracleDoneDread);
 		V.Field(TEXT("ChosenCityFaith"), P.ChosenCityFaith);
-		V.Field(TEXT("ChosenCityAwe"), P.ChosenCityAwe);
+		V.Field(TEXT("ChosenCityDread"), P.ChosenCityDread);
 		V.Field(TEXT("BacklashDread"), P.BacklashDread);
 		V.Field(TEXT("OfferDread"), P.OfferDread);
 	}

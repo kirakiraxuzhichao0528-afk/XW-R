@@ -1,5 +1,5 @@
 ﻿# 每个人对教义的倾向（第 5 步 5j，用户定方向；C0-13 只读关系网络已有的数）：分 = Σ 权重 × max(0, 读数 − 起点)，最高且过 Params Church.AffinityThreshold 的那种就是他倾向的教义
-# Source：Stance:<立场> 对他主信的神（Dread 畏惧 / Awe 敬畏）· Faith 信仰度 · Mood:<心境> · Reading:<欲望读数>（Interests.csv 的 Reading 列；事件类欲望读不到）· Attr:<四维> · Rank 序列（凡人 0、信徒 1……）· Promoted 晋升过（1/0）· Gazed 被主神注视着（1/0）
+# Source：Stance:<立场> 对他主信的神（Dread 畏惧）· Faith 信仰度 · Mood:<心境> · Reading:<欲望读数>（Interests.csv 的 Reading 列；事件类欲望读不到）· Attr:<四维> · Rank 序列（凡人 0、信徒 1……）· Promoted 晋升过（1/0）· Gazed 被主神注视着（1/0）
 # Craft:<技艺> 熟练（人对技艺的计数，建筑岗位与教义场所加；窥星读学术，5j 用户定甲）
 # 迎归原定读欲望「毁灭」，那是只在事发时加的事件类欲望、平时读不到，改读绝望与愤怒；权重、起点占位，5m 调
 Doctrine,Source,Weight,Offset

@@ -67,12 +67,12 @@ struct FFaithParams
 	float ClanCare = 60.0f;
 	/** 自己的神挡一挡：推别的神的那份 × (1 − 对主信的神的信仰度 ÷ 这个) */
 	float OwnFaithShield = 200.0f;
-	/** 神迹与神谕：本国有人办成这位神的神谕，那座城的人对它信仰度 +、敬畏 + */
+	/** 神迹与神谕：本国有人办成这位神的神谕，那座城的人对它信仰度 +、畏惧 +（敬畏 L9c 并进畏惧） */
 	float OracleDoneFaith = 3.0f;
-	float OracleDoneAwe = 5.0f;
-	/** 神选在城里：每年同城的人对他的神信仰度 +、敬畏 + */
+	float OracleDoneDread = 5.0f;
+	/** 神选在城里：每年同城的人对他的神信仰度 +、畏惧 + */
 	float ChosenCityFaith = 2.0f;
-	float ChosenCityAwe = 2.0f;
+	float ChosenCityDread = 2.0f;
 	/** 对神的恐惧：神谕反噬落在那座城的人身上 +；目睹献上的同城的人对受献的神 + */
 	float BacklashDread = 10.0f;
 	float OfferDread = 5.0f;

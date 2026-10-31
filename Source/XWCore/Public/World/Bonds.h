@@ -38,9 +38,9 @@ struct FBondsParams
 	float CareCloseBonus = 30.0f;
 	/** …朋友 / 同伴加这么多；× 念旧情 */
 	float CareFriendBonus = 15.0f;
-	/** 仇恨度：仇恨 + 怨恨 × 这个… */
-	float GrudgeResentmentWeight = 0.5f;
-	/** …宿敌 / 血仇加这么多；× 记仇 */
+	/** 恨他多少（L9c 关系网络 D 组，用户定甲）：仇恨与怨恨 × 这个取大 */
+	float HateResentment = 0.5f;
+	/** 仇恨度：恨他多少 + 宿敌 / 血仇加这么多；× 记仇 */
 	float GrudgeFeudBonus = 40.0f;
 	float TogetherPerYear = 6.0f;
 	/** 合拍度为正时，相处每年再加的信任（× 合拍度 × 合群系数） */
@@ -107,7 +107,13 @@ namespace XWBonds
 	/** 在乎度（1e-4，各系统共用）：他对那人的好感 + 恋人 / 挚友 / 朋友 / 同伴的加成，× 念旧情 */
 	XWCORE_API float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target);
 
-	/** 仇恨度（1e-4，各系统共用）：仇恨 + 怨恨 × 系数 + 宿敌 / 血仇的加成，× 记仇 */
+	/**
+	 * 恨他多少（L9c 关系网络 D 组，2026-10-31 用户定甲）：仇恨与 怨恨 × `HateResentment` 取大（都读 GetEffective）。
+	 * 怨恨 = 受了亏、会淡；仇恨 = 深仇、几乎不淡。同时要看这两样的地方一律走它
+	 */
+	XWCORE_API float GetHate(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target);
+
+	/** 仇恨度（1e-4，各系统共用）：恨他多少 + 宿敌 / 血仇的加成，× 记仇 */
 	XWCORE_API float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target);
 
 	/** 两人之间：型间关系、合拍度、生效的社会规则（开发命令 `XW.Net.Rules`） */

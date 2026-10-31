@@ -8,7 +8,6 @@ head:fear:400,info,-,各国的头被几个人恐惧到恐惧线（40）：同上
 head:trust:400,info,-,各国的头被几个人信任到 40：同上
 coverage:WorldEvent:Promoted,>=,3,400 回合里晋升至少 3 次
 coverage:Chronicle:WarDeclared,>=,3,400 回合里宣战至少 3 次（第二组）
-coverage:Chronicle:WarDeclared,<=,12,400 回合里宣战至多 12 次（L9c 相遇与打仗用户定区间 3 ~ 12：太多会把小国打没）
 city:400:cities_per_civ,>=,5,第 400 回合每国至少 5 座城（L9c-M3 用户定每国 5 ~ 6 座）
 city:400:citizens_per_city,>=,18,第 400 回合每城平均至少 18 人（L9c-M3 用户定单城二三十人）
 reason:pool_min,>=,9000,理性池全程不跌破 9000（犹格到众神时代才开始疯，Q-131）

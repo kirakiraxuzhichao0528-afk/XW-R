@@ -94,8 +94,6 @@ struct FAuthorityParams
 	float GraceGratitude = 0.3f;
 	/** 威 = 畏惧 − 轻蔑 × 它 */
 	float DreadContempt = 0.5f;
-	/** 恨 = 仇恨和怨恨 × 它取大 */
-	float HateResentment = 0.5f;
 	/** 即位时的名分：开国、血亲继位、别人继位 */
 	float LegitimacyFounding = 60.0f;
 	float LegitimacyKin = 55.0f;

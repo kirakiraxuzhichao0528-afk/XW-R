@@ -242,9 +242,9 @@ Faith,KinLoverMultiplier,2,人传人：爱人（恋人、挚爱）、配偶那�
 Faith,ClanCare,60,人传人：同一族群的人彼此在乎度不到这个时按这个算（族群 = 一个家）
 Faith,OwnFaithShield,200,人传人：已经主信别的神的，推的那份 ×（1 − 对主信的神的信仰度 ÷ 这个）
 Faith,OracleDoneFaith,3,神谕办成（L5c）：那座城的人对这位神信仰度 +
-Faith,OracleDoneAwe,5,神谕办成：那座城的人对这位神敬畏 +
+Faith,OracleDoneDread,5,神谕办成：那座城的人对这位神畏惧 +（敬畏 L9c 关系网络 D 组并进畏惧）
 Faith,ChosenCityFaith,2,神选在城里：每年同城的人对他的神信仰度 +
-Faith,ChosenCityAwe,2,神选在城里：每年同城的人对他的神敬畏 +
+Faith,ChosenCityDread,2,神选在城里：每年同城的人对他的神畏惧 +
 Faith,BacklashDread,10,神谕反噬落下：那座城的人对那位神恐惧 +
 Faith,OfferDread,5,目睹献上：同城的人对受献的神恐惧 +
 Faith,PassiveIdentityPull,0.5,被动传播的认同牵引：加的信仰度 ×（1 + 这个 × 对那位神所在文明的认同 ÷ 100）（重做落地 1h，5c 改成乘在加的点数上）
@@ -430,7 +430,6 @@ Authority,GraceRespect,0.4,威望：恩 = 尊敬、好感、感恩按这三个�
 Authority,GraceAffection,0.3,威望：恩里好感的权重
 Authority,GraceGratitude,0.3,威望：恩里感恩的权重
 Authority,DreadContempt,0.5,威望：威 = 畏惧 − 轻蔑 × 它
-Authority,HateResentment,0.5,威望：恨 = 仇恨和怨恨 × 它取大
 Authority,LegitimacyFounding,60,名分：开国（之前没人坐过这个位置；律令前的领头人也按它）
 Authority,LegitimacyKin,55,名分：血亲继位（上一位王是近亲）
 Authority,LegitimacyOther,35,名分：别人继位
@@ -613,7 +612,7 @@ Bonds,MournAffection,50,对死者好感到这里（或是他的恋人、挚友�
 Bonds,ComradeRadius,3,「并肩作战」「在场的人」认几格以内（也在交战中的人；交战区域要到下一回合才编好，按距离认）
 Bonds,CareCloseBonus,30,在乎度（重做落地 1e-4，各系统共用 XWBonds::GetCare）：好感 + 恋人 / 挚友加这么多，朋友 / 同伴加 CareFriendBonus，× 念旧情
 Bonds,CareFriendBonus,15,见上
-Bonds,GrudgeResentmentWeight,0.5,仇恨度（1e-4，XWBonds::GetGrudge）：仇恨 + 怨恨 × 这个 + 宿敌 / 血仇加 GrudgeFeudBonus，× 记仇
+Bonds,HateResentment,0.5,恨他多少（XWBonds::GetHate，L9c 关系网络 D 组用户定甲）：仇恨与 怨恨 × 这个取大；王的恩恨、仇恨度、调解、处置对头都读它
 Bonds,GrudgeFeudBonus,40,见上
 Stances,FaithOnConvert,60,立场：改信时新神的信仰升到至少这么多；别的神里不低于它的压到它减 10（重做落地 1c，2026-10-17 用户定）
 Stances,FaithDevotionPerYear,2,正信的那位每年 + 这么多

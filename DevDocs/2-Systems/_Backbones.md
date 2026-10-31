@@ -96,7 +96,7 @@
 | [YOG.Faith](GODS/信仰与传教.md) |  |  | 读 |  | 写 |  | 读 |  |  | 旧 |
 | [YOG.Gaze](GODS/神注视.md) |  |  | 读 |  | 读写 |  | 读写 |  |  |  |
 | [YOG.Gods](GODS/神.md) |  |  |  |  |  |  | 旧 |  |  |  |
-| [YOG.Oracles](GODS/神谕.md) | 写 |  | 读写 | 读写 | 读写 | 读写 | 读写 |  |  | 旧 |
+| [YOG.Oracles](GODS/神谕.md) | 写 |  | 读写 | 读写 | 读写 | 读写 | 读写 |  | ⚠️读 | 旧 |
 | [YOG.OuterGods](GODS/外神.md) |  |  |  |  | 写 |  | 旧 |  |  | 旧 |
 | [YOG.Reason](GODS/理性池.md) |  |  |  |  |  | 本身·写 |  |  |  |  |
 | [YOG.Religion](GODS/宗教体制.md) |  |  | 读写 |  |  |  | 读写 |  |  |  |

@@ -610,6 +610,7 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 
 	case EDiploOrder::LiftGuard:
 		if (State != EDiplomaticState::Guarded) { return EDiploOrderResult::WrongState; }
+		if (InTruce(Tie)) { return EDiploOrderResult::InTruce; }   // 停战期里不能撤防（L9c，b50o 查出：撤防把这一对重建成和平，停战跟着没了，宣战的一方隔几回合又打）
 		// 信仰摩擦任一方向还在第一道线上：解不了（w2b）
 		if (GetFaithFriction(World, By, Target) >= World.DiplomacyParams.FrictionGuardLine
 			|| GetFaithFriction(World, Target, By) >= World.DiplomacyParams.FrictionGuardLine)

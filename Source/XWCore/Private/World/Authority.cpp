@@ -442,7 +442,7 @@ FKingRegard GetRegard(const FXWWorld& World, FPersonHandle Who, FPersonHandle Ki
 	auto Feel = [&](const TCHAR* Kind) { return XWBonds::GetEffective(World, Who, Kind, King); };
 	R.Grace = FMath::Clamp(FMath::Max(Pa.GraceRespect * Feel(TEXT("Respect")) + Pa.GraceAffection * Feel(TEXT("Affection")) + Pa.GraceGratitude * Feel(TEXT("Gratitude")), Feel(TEXT("Love"))), 0.0f, 100.0f);
 	R.Dread = FMath::Clamp(Feel(TEXT("Fear")) - Pa.DreadContempt * Feel(TEXT("Contempt")), 0.0f, 100.0f);
-	R.Hate = FMath::Clamp(FMath::Max(Feel(TEXT("Hatred")), Pa.HateResentment * Feel(TEXT("Resentment"))), 0.0f, 100.0f);
+	R.Hate = FMath::Clamp(XWBonds::GetHate(World, Who, King), 0.0f, 100.0f);
 	return R;
 }
 

@@ -1107,13 +1107,18 @@ float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target
 	return Care * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Warmth);
 }
 
+float GetHate(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)
+{
+	return FMath::Max(GetEffective(World, Subject, TEXT("Hatred"), Target), XWParams::Get<FBondsParams>().HateResentment * GetEffective(World, Subject, TEXT("Resentment"), Target));
+}
+
 float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)
 {
 	const FPerson* P = World.GetEntities().FindPerson(Subject);
 	const FRelationTie* Tie = P ? XWNetwork::FindTie(World, FNetNode::Of(Subject), FNetNode::Of(Target)) : nullptr;
 	if (!Tie) { return 0.0f; }
 	const FBondsParams& Pa = XWParams::Get<FBondsParams>();
-	float Grudge = Tie->Get(TEXT("Hatred")) + Pa.GrudgeResentmentWeight * Tie->Get(TEXT("Resentment"));
+	float Grudge = GetHate(World, Subject, Target);
 	if (Tie->HasLabel(TEXT("Nemesis")) || Tie->HasLabel(TEXT("BloodFeud"))) { Grudge += Pa.GrudgeFeudBonus; }
 	return Grudge * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Grudge);
 }

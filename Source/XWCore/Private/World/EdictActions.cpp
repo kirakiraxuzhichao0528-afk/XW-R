@@ -398,7 +398,7 @@ namespace
 			if (Id == TEXT("ForbidMarriage") && XWNetwork::HasLabel(World, FNetNode::Of(C.Target), TEXT("MarriageBanned"), FNetNode::Of(B))) { return Fail(TEXT("AlreadyBanned"), TEXT("Command.EdictAlreadyBanned")); }
 			if (Id == TEXT("Mediate"))   // 调解（L8c5t）：两人之间有一边的仇恨或怨恨到线
 			{
-				auto Feud = [&World](FPersonHandle X, FPersonHandle Y) { return FMath::Max(XWNetwork::Get(World, FNetNode::Of(X), TEXT("Hatred"), FNetNode::Of(Y)), XWNetwork::Get(World, FNetNode::Of(X), TEXT("Resentment"), FNetNode::Of(Y))); };
+				auto Feud = [&World](FPersonHandle X, FPersonHandle Y) { return XWBonds::GetHate(World, X, Y); };   // 恨他多少（L9c 关系网络 D 组）
 				if (FMath::Max(Feud(C.Target, B), Feud(B, C.Target)) < P.MediateFeud) { return Fail(TEXT("NoFeud"), TEXT("Command.EdictNoFeud")); }
 			}
 			if (Id == TEXT("Separate"))   // 拆散：Slot 0 流放、1 贬斥对象（另一方不动）
