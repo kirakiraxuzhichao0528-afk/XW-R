@@ -1887,12 +1887,13 @@ namespace
 		return EPersonJobKind::Num;
 	}
 
-	/** 这个人派出去要不要王下派遣：有王、不是王本人（L9c 派遣树 P5，用户定丙：首都的人也下派遣、花精力、过听令，精力上限跟着放大） */
+	/** 这个人派出去要不要王下派遣：有王、不是王本人（L9c 派遣树 P5，用户定丙：首都的人也下派遣、花精力、过听令，精力上限跟着放大）；
+	 *  律令之前只有开国者、没有王（下不了敕令），照旧直接派 */
 	bool NeedsSendEdict(const FXWWorld& World, FPersonHandle Who, EPersonJobKind Kind)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Who);
 		if (!P || !P->Civilization.IsSet() || SendEdictOf(Kind).IsNone()) { return false; }
-		const FPersonHandle King = World.GetRulerOf(P->Civilization);
+		const FPersonHandle King = World.GetKingOf(P->Civilization);
 		return King.IsSet() && King != Who && World.GetEntities().FindPerson(King);
 	}
 
@@ -2248,6 +2249,20 @@ namespace
 	}
 
 	/** 派谁出城：「耕作的那格产出最低」的市民，没分到格的优先；城主和王不派（用户 2026-10-04 定甲）；驻军不够时不派驻守要留的人（1e-2c-2）；教义倾向这类工作的人更先派（5j） */
+	/** 派得出去的人（派遣的承办人要的，L9c 派遣树）：不是主角、成年、手上没有差事在办（人不能分身） */
+	bool IsSendable(const FXWWorld& World, FPersonHandle H, const FPerson& P)
+	{
+		return !P.bProtagonist && XWLifeStage::IsAdult(P) && !XWErrands::IsBusy(World, H);
+	}
+
+	/** 在办不走路的差事（地块经营、历练……）：DecidePerson 不调走他，派了别的工作也不动 */
+	bool IsStuckOnErrand(const FXWWorld& World, FPersonHandle H)
+	{
+		const FErrand* E = XWErrands::FindActiveOf(World, H);
+		const FErrandKindDef* Kind = E ? XWErrands::FindKind(E->Kind) : nullptr;
+		return E && !(Kind && Kind->bWalks);
+	}
+
 	FPersonHandle PickWorker(const FXWWorld& World, const FCity& City, const FCivilization& Civ, FPersonHandle King, EPersonJobKind Kind)
 	{
 		FPersonHandle Pick;
@@ -2257,7 +2272,7 @@ namespace
 		for (FPersonHandle H : City.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || H == XWGovernor::GetGovernor(World, City) || H == King) { continue; }   // 未成年不出城（2c）
+			if (!P || !P->IsStanding() || !IsSendable(World, H, *P) || H == XWGovernor::GetGovernor(World, City) || H == King) { continue; }   // 未成年不出城（2c）；在办差事的不派
 			if (Garrison.Leaning > 0 && Garrison.Strength - GetSequenceGarrisonWeight(P->Rank) < GarrisonNeed) { continue; }   // 驻守要留的人
 			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }   // 专家不派出城（他名下没有地，不跳过会被当成闲人先派走）
 			const int32* Work = City.WorkAssignments.Find(H);
@@ -2630,7 +2645,7 @@ namespace
 				for (FPersonHandle H : City->Citizens)
 				{
 					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!P || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King) { continue; }
+					if (!P || !P->IsStanding() || !IsSendable(World, H, *P) || H == XWGovernor::GetGovernor(World, *City) || H == King) { continue; }
 					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
 					const float Raw = ExplorerScore(*P, Guess);
 					const float S = Raw >= 0.0f ? Raw * JobLean(World, H, EPersonJobKind::Explore) : Raw;
@@ -2808,7 +2823,7 @@ namespace
 			for (FPersonHandle H : City->Citizens)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King) { continue; }
+				if (!P || !P->IsStanding() || !IsSendable(World, H, *P) || H == XWGovernor::GetGovernor(World, *City) || H == King) { continue; }
 				if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || !CanPreachFor(World, H, *P, *Civ)) { continue; }
 				const float Preach = XWMissionary::GetPreach(World, H) * JobLean(World, H, EPersonJobKind::Preach);
 				if (Preach > WhoPreach) { WhoPreach = Preach; Who = H; }
@@ -2994,7 +3009,7 @@ namespace
 				for (FPersonHandle H : City->Citizens)
 				{
 					const FPerson* P = World.GetEntities().FindPerson(H);
-					if (!P || Team.Contains(H) || !P->IsStanding() || H == XWGovernor::GetGovernor(World, *City) || H == King) { continue; }
+					if (!P || Team.Contains(H) || !P->IsStanding() || !IsSendable(World, H, *P) || H == XWGovernor::GetGovernor(World, *City) || H == King) { continue; }
 					if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || P->GetHeldDivinity() <= Risk || XWErrands::IsBusy(World, H)) { continue; }
 					const float V = P->GetEffectiveAttribute(Attr) * JobLean(World, H, EPersonJobKind::Trial);
 					if (V > Best) { Best = V; Who = H; }
@@ -3607,7 +3622,7 @@ namespace
 			for (FPersonHandle H : Civ->People)   // 去救的人：在乎他的先（在乎度高的先），一样再比远近（1e-4）
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (!P || !P->IsOnMap() || !P->IsStanding() || IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || XWErrands::FindActiveOf(World, H)) { continue; }   // 手上有差事在办的不挑：办差事的人整回合不动（L9c 派遣树：派出城的都记差事）
+				if (!P || !P->IsOnMap() || !P->IsStanding() || IsTradeMerchant(World, H) || XWBattleState::FindZoneOf(World, H) != INDEX_NONE || P->bProtagonist || IsStuckOnErrand(World, H)) { continue; }   // 在办不走路的差事的不挑：那种差事的人整回合不动（L9c 派遣树：派出城的都记差事）
 				const int32 Dist = World.GetGrid().GetDistance(P->TileIndex, Tile);
 				const float Care = FMath::Max(0.0f, XWBonds::GetCare(World, H, D));
 				if (Dist > Range || Care < NearCare || (Care == NearCare && Dist >= NearDist)) { continue; }
@@ -3758,7 +3773,7 @@ namespace
 		for (FPersonHandle H : From.Citizens)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P || !P->IsStanding() || H == XWGovernor::GetGovernor(World, From) || H == King || World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
+			if (!P || !P->IsStanding() || !IsSendable(World, H, *P) || H == XWGovernor::GetGovernor(World, From) || H == King || World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
 			if (H == Forced) { continue; }
 			Pool.Add(H);
 		}
