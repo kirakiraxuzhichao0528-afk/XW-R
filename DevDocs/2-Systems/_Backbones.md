@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | [指令层](0-Backbone/指令层.md) | `C0-08` | 在跑 | DRIVE.Commands | 13 | 0 | — |
 | [文书](0-Backbone/文书.md) | `C0-17` | 部分 | BASE.Documents | 8 | 0 | — |
-| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 38 | 1 | — |
+| [效果与加成](0-Backbone/效果与加成.md) | `C0-14` | 部分 | BASE.Effects | 40 | 1 | — |
 | [差事](0-Backbone/差事.md) | `C0-17` | 部分 | BASE.Errands | 12 | 7 | — |
 | [世界事件](0-Backbone/世界事件.md) | `C1-14` | 部分 | BASE.Chronicle | 49 | 0 | — |
 | [理性、道具与持有](0-Backbone/理性与道具.md) | `C1-06` | 在跑 | YOG.Reason、BASE.Items | 38 | 0 | — |
@@ -63,7 +63,7 @@
 | [DRIVE.Observation](DRIVE/观察层.md) | 读 |  | 读 |  | 读 | 读 | 旧 | 本身 |  | 旧 |
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) | 读写 | 读写 |  | 读·旧 | 读写 | 读 | 读写·旧 | 读 |  |  |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 读写 | 读写 | 读写 | 读写 | 读 | 读写 | 读写·旧 | 读 | 读 | 读·例外 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  |  | 读写·旧 | 读 | 读写 | 读写 | 读 | 读 | 读·旧 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 读写 |  | 读 | 读写·旧 | 读 | 读写 | 读写 | 读 | 读 | 读·旧 |
 | [LAND.Adjacency](ECON/区域相邻加成.md) |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.City](ECON/城市.md) |  |  |  |  |  |  |  |  |  | 旧 |
 | [LAND.CityGrowth](ECON/城市成长与领土.md) |  |  | 读 |  |  | 读写 |  |  |  | 旧 |
@@ -81,7 +81,7 @@
 | [LAND.Market](ECON/集市与私下买卖.md) | 读写 |  |  |  | 读写 | 读写 | 读写 |  |  | 旧 |
 | [LAND.Monsters](NATIONS/怪物.md) |  |  |  |  | 写 | 写 |  |  |  | 旧 |
 | [LAND.Posts](ECON/建筑岗位.md) |  |  | 写 |  |  |  | 读写 |  |  |  |
-| [LAND.Production](ECON/生产.md) |  |  |  |  | 写 | 读写 |  |  |  |  |
+| [LAND.Production](ECON/生产.md) |  |  | 读 |  | 写 | 读写 |  |  |  |  |
 | [LAND.Progress](GROWTH/星位图.md) |  |  | 写 |  | 读 |  |  |  |  |  |
 | [LAND.Serenity](ECON/民心.md) |  |  | 读·旧 |  | 写 |  | 读写 |  |  |  |
 | [LAND.Trade](ECON/商路.md) |  |  | 读 |  | 写 | 写 |  |  |  |  |

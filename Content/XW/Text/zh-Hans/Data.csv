@@ -1825,3 +1825,6 @@ Edicts.ExecuteCaptive.Desc,处死这个囚犯。
 Edicts.Imprison.Desc,把他下狱。
 Edicts.Pillage.Desc,劫掠攻下的城，抢走财物。
 Edicts.Massacre.Desc,屠城。人死城空，天下震恐。
+ModifierEffects.CondenseTurns.Name,凝固理性的回合
+ModifierEffects.CondensePieces.Name,凝固理性一次多凝的件数
+ModifierEffects.FallenLeafPieces.Name,落叶之地多开的安抚物

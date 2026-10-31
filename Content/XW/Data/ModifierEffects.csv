@@ -115,3 +115,6 @@ NeighborYield.Gold,Tile,Flat
 CitySerenity,Tile,Flat
 Unclaimed,Tile,Flag
 SlashAndBurn,Tile,Flag
+CondenseTurns,Civ,Flat
+CondensePieces,Civ,Flat
+FallenLeafPieces,Civ,Flat

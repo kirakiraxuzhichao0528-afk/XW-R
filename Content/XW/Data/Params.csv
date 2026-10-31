@@ -197,7 +197,7 @@ UnitAction,MarshFoodScale,1,排干沼泽只给食物
 FallenLeaf,SearchRadius,12,秘藏神启：挂项目那座城几格内找还没人有图的落叶之地，没有就在那里落一处新的（第一版落地 L5d，挖宝并进落叶之地）
 FallenLeaf,ExploreTurnsNeeded,2,落叶之地：带图的人要站满几回合（沙海迷路再多一回合）
 FallenLeaf,ThresholdPerDifficulty,4,落叶之地：每高一级难度，判定时属性先扣几（成功率 = (属性 − 8 − 扣的) ÷ 10，夹在 10%~95%）
-FallenLeaf,AppeasementsPerSite,5,落叶之地：探查成功开几件安抚物（第二件起换一种，挑首都库里最少的那种；L9c 信徒过半由 1 改 2，L9c 多加安抚物获取由 2 改 5，用户定甲3）
+FallenLeaf,AppeasementsPerSite,2,落叶之地：探查成功开几件安抚物（底子；第二件起换一种，挑首都库里最少的那种；L9c 增强挂星 2026-10-31 用户定：本国点亮星「观星者」再 +3，效果 FallenLeafPieces；原谁都 5 件）
 FallenLeaf,DifficultyPerTiles,6,落叶之地的难度：离最近的城（开局看起始点）每这么多格 +1，1 ~ 4
 Wonder,LostRaceGoldShare,0.5,被别城抢建时，已投生产力折成金币的比例（其余留给队列下一项；占位）
 SkillResearch,UnlockCost,5 | 10 | 15 | 20 | 25,解开一张术式图纸要几点研究点数，按 D | C | B | A | S（规格 05；用户：具体值后面再调，先保持等差）
@@ -288,7 +288,7 @@ Obedience,GiftLikeCovers,10,要一件东西：他喜欢的补几点；无所谓�
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
 Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
-Exploration,CondensePieces,2,圣地项目「凝固理性」一次交几件安抚物（L9c 货物流通收拢 G11 用户定更快加凝两件：3 回合、信仰 80、两件；以后挂到星、政体、教义的加成上）
+Exploration,CondensePieces,1,圣地项目「凝固理性」一次交几件安抚物（底子；L9c 增强挂星 2026-10-31 用户定：本国点亮星「天穹之眼」再 +1，效果 CondensePieces；原 G11 谁都 2 件）
 Exploration,ChapterTurns,2,探索：一章在探索点上待几回合（第一版落地 L5d，数是占位）
 Exploration,DeadlinePerChapter,6,探索：差事的期限 = 剩下的章数 × 这么多回合（一章最少 2 回合，判定常要两三次）
 Exploration,MaxTeam,4,探索：一队最多几人
@@ -769,8 +769,8 @@ Revenue,GraftMax,0.3,贪率上限
 Revenue,GraftCensor,0.3,本国有监察：贪心 ×(1 − 它)
 Revenue,GraftLeverage,0.3,王握他把柄：贪心 ×(1 − 它)
 Revenue,GraftDependents,0.1,每养一个人（配偶、未成年子女、情人）：贪心 ×(1 + 它)
-Revenue,SalaryOfficial,0.5,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察（L9c 交易第二轮由 0.25 翻倍，用户定 5 甲；模型 model.py --money）
-Revenue,SalaryRetainer,0.4,俸禄：三级职位（L9c 交易第二轮由 0.2 翻倍）
+Revenue,SalaryOfficial,0.25,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察（L9c 增强挂星 2026-10-31 用户定：底子回 0.25，翻倍交给国策「养廉」的俸禄 +100%；模型 model.py --money）
+Revenue,SalaryRetainer,0.2,俸禄：三级职位（L9c 增强挂星：底子回 0.2，翻倍交给国策「养廉」）
 Revenue,CitizenWage,0.37,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）（L9c 货物流通收拢 G10 用户定全面提收入：0.105 × 3.5）
 Revenue,SpecialistWage,1.05,专家工钱（用户定 5 丁）：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成）（L9c 金币三头用户定丙：个人 × 1.5）（G10：0.3 × 3.5）
 Revenue,ErrandWage,1.05,差事工钱（L9c 货物流通收拢 G10 用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage；同专家工钱）

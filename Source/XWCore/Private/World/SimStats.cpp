@@ -36,6 +36,8 @@
 #include "World/RegimeTypes.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
+#include "World/Modifiers.h"
+#include "Progress/ProgressTree.h"
 #include "World/YieldTypes.h"
 
 namespace
@@ -460,6 +462,12 @@ namespace
 				}
 				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s equipment: worn %d, stored %d, carried %d | ranked %d, ranked wearing %d | craft cities open %d, busy %d, locked %d, no smithy %d | luxury kinds >= 2: %d | strategic stock %.0f, tiles %d, worked %d"),
 					Turn, *C->Name, G.Worn, G.Stored, G.Carried, Ranked, RankedWearing, CraftOpen, CraftBusy, CraftLocked, CraftNoPlace, LuxKinds, Strategic, StrategicTiles, StrategicWorked);
+				// 星位图（L9c 增强挂星）：三片星河各点亮几颗、挂在星上的增强拿到没有（只问效果，不认星名），模型 --boost 拿来校点亮的回合
+				const FProgressTreeSet& Trees = World.GetTrees();
+				const FModifierTarget CivT = FModifierTarget::OfCiv(Civ);
+				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s stars: technology %d, civic %d, extraordinary %d | boosts: condense turns %+.0f, condense pieces %+.0f, fallen leaf pieces %+.0f"),
+					Turn, *C->Name, C->Progress.CountResearched(EProgressTree::Technology, Trees), C->Progress.CountResearched(EProgressTree::Civic, Trees), C->Progress.CountResearched(EProgressTree::Extraordinary, Trees),
+					XWModifiers::Get(World, CivT, TEXT("CondenseTurns")).Flat, XWModifiers::Get(World, CivT, TEXT("CondensePieces")).Flat, XWModifiers::Get(World, CivT, TEXT("FallenLeafPieces")).Flat);
 			}
 		}
 		// 持有的账按产出与原因的合计（第一版落地 L9c-E4，数值模型读）：从开局起的累计，进（落到持有者手里）、出（从持有者手里走）；

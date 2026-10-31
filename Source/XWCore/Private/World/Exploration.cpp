@@ -1055,8 +1055,8 @@ namespace
 			return;
 		}
 
-		// 开几件（L9c 信徒过半）：第一件看那一格的地形，第二件起换一种（首都库里最少的那种），各掷各的品级
-		const int32 Pieces = FMath::Max(1, LP.AppeasementsPerSite);
+		// 开几件（L9c 信徒过半）：第一件看那一格的地形，第二件起换一种（首都库里最少的那种），各掷各的品级；星「观星者」多开几件（FallenLeafPieces，L9c 增强挂星）
+		const int32 Pieces = FMath::Max(1, LP.AppeasementsPerSite + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("FallenLeafPieces")).Flat));
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(Person->Civilization);
 		TArray<FName> Kinds;
 		TArray<FString> Found;

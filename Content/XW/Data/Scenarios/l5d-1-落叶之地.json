@@ -32,7 +32,7 @@
   { "Do": "Explore", "Who": "甲探", "Map": "图1" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
-  { "Check": "VaultAppeasements", "Civ": 0, "Is": 5 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 2 },
   { "Check": "LeafPlaces", "Count": 0, "Regrow": 1 },
 
   { "Do": "LeafSite", "City": "甲城", "Tile": [ 8, 8 ], "Difficulty": 1, "Map": "图2" },
@@ -42,7 +42,7 @@
   { "Do": "Explore", "Who": "甲探", "Map": "图2" },
   { "Do": "EndTurn" },
   { "Do": "EndTurn" },
-  { "Check": "VaultAppeasements", "Civ": 0, "Is": 5 },
+  { "Check": "VaultAppeasements", "Civ": 0, "Is": 2 },
   { "Check": "LeafPlaces", "Count": 0, "Regrow": 2 },
   { "Check": "Conservation" }
  ]

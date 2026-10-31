@@ -16,6 +16,7 @@
 #include "World/BuildingPosts.h"
 #include "World/Crafting.h"
 #include "World/Interests.h"
+#include "World/Modifiers.h"
 #include "Core/XWParams.h"
 #include "World/SkillResearch.h"
 #include "World/Exploration.h"
@@ -199,10 +200,12 @@ namespace
 		{
 			return XWExploration::CreateMap(World, City).IsSet();
 		}
-		if (Def.ResultId == XWExploration::GetAppeasementResultId())   // 凝固理性（L9c 信徒过半）：安抚物进首都库，一次 CondensePieces 件（G11）；第一件放不下就等着，后面的放不下就少交
+		if (Def.ResultId == XWExploration::GetAppeasementResultId())   // 凝固理性（L9c 信徒过半）：安抚物进首都库，一次 GetCondensePieces 件（底子 1，星「天穹之眼」+1）；第一件放不下就等着，后面的放不下就少交
 		{
 			if (!XWExploration::CondenseAppeasement(World, City).IsSet()) { return false; }
-			for (int32 I = 1; I < XWParams::Get<FExplorationParams>().CondensePieces; ++I) { XWExploration::CondenseAppeasement(World, City); }
+			const FCity* CityData = World.GetCities().Find(City);
+			const int32 Pieces = CityData ? GetCondensePieces(World, CityData->Civilization) : 1;
+			for (int32 I = 1; I < Pieces; ++I) { XWExploration::CondenseAppeasement(World, City); }
 			return true;
 		}
 		if (Def.ResultId == XWCrafting::EquipmentResultId)
@@ -393,19 +396,33 @@ void TickProjects(FXWWorld& World)
 
 int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def)
 {
-	if (Def.Kind != EProjectKind::Timed || Def.PostCraft.IsNone()) { return Def.Turns; }
+	// 凝固理性：星「林中秘语」少挂几回合（CondenseTurns，L9c 增强挂星），最少 1 回合
+	int32 Base = Def.Turns;
+	if (Def.ResultId == XWExploration::GetAppeasementResultId())
+	{
+		const FCity* CityData = World.GetCities().Find(City);
+		if (CityData) { Base = FMath::Max(1, Base + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCiv(CityData->Civilization), TEXT("CondenseTurns")).Flat)); }
+	}
+	if (Def.Kind != EProjectKind::Timed || Def.PostCraft.IsNone()) { return Base; }
 	TArray<FPersonHandle> Holders;
 	XWBuildingPosts::GetPostHolders(World, City, Def.PostCraft, Holders);
 	int32 Adepts = 0;
 	for (FPersonHandle H : Holders) { if (XWInterests::IsAdept(World, H, Def.PostCraft)) { ++Adepts; } }
 	const FPostsParams& P = XWParams::Get<FPostsParams>();
-	const int32 Floor = FMath::Min(Def.Turns, FMath::Max(1, P.ProjectMinTurns));
-	return FMath::Max(Floor, Def.Turns - Adepts * FMath::Max(0, P.ProjectTurnsPerAdept));
+	const int32 Floor = FMath::Min(Base, FMath::Max(1, P.ProjectMinTurns));
+	return FMath::Max(Floor, Base - Adepts * FMath::Max(0, P.ProjectTurnsPerAdept));
 }
 
 float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)
 {
+	// 凝固理性按件数付：表里的价是一件的（L9c 增强挂星）
+	if (Def.ResultId == XWExploration::GetAppeasementResultId()) { return Def.CostAmount * GetCondensePieces(World, Civ); }
 	return Def.CostAmount;
+}
+
+int32 GetCondensePieces(const FXWWorld& World, FCivilizationHandle Civ)
+{
+	return FMath::Max(1, XWParams::Get<FExplorationParams>().CondensePieces + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("CondensePieces")).Flat));
 }
 
 EProjectResult CheckCopy(const FXWWorld& World, FCityHandle CityHandle, FName Skill)

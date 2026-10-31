@@ -26,7 +26,7 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 COL = {'Technology': 'Science', 'Civic': 'Culture', 'Extraordinary': 'Divinity'}
-DEFAULT_HANG = 'condense_turns=Star.SkyEye,condense_pieces=Star.Godcheat,stored=Star.TempleFire,fallen=Star.Stargazer'
+DEFAULT_HANG = 'condense_turns=Star.GroveWhisper,condense_pieces=Star.SkyEye,stored=Star.TempleFire,fallen=Star.Stargazer'   # 2026-10-31 用户定的挂法
 NOW = {'condense_turns': 3, 'base_turns': 6, 'condense_pieces': 2, 'fallen': 5, 'fallen_base': 2}
 
 
@@ -64,6 +64,10 @@ def _econ(m):
 			ranks = sum(int(x) for x in re.findall(r'(\d+)', q.group(6)))
 			d = civ.setdefault(q.group(1), {}).setdefault(t, {})
 			d.update(people=int(q.group(2)), Science=int(q.group(3)), Culture=int(q.group(4)), Divinity=int(q.group(5)), ranked=ranks)
+		q = re.match(r'(\S+) stars: technology (\d+), civic (\d+), extraordinary (\d+) \| boosts: condense turns ([-+\d]+), condense pieces ([-+\d]+), fallen leaf pieces ([-+\d]+)', line)
+		if q:
+			d = civ.setdefault(q.group(1), {}).setdefault(t, {})
+			d.update(boost={'condense_turns': int(q.group(5)) != 0, 'condense_pieces': int(q.group(6)) != 0, 'fallen': int(q.group(7)) != 0})
 		q = re.match(r'(\S+) appeasements where \(common fine higher\): capital (\d+) (\d+) (\d+)', line)
 		if q:
 			civ.setdefault(q.group(1), {}).setdefault(t, {})['stock'] = sum(int(q.group(i)) for i in (2, 3, 4))
@@ -147,6 +151,11 @@ def boost_report(m, argv):
 			lit[(k, c)] = b
 			row.append('%s %s(%s)' % (c[:4], b, a))
 		print('  %-15s %-20s L%d need %d..%d | %s' % (k, star, nodes[star]['layer'], early, late, ' '.join(row)))
+	measured = [(c, k, min((t for t, d in rows.items() if d.get('boost', {}).get(k)), default=None)) for c, rows in econ.items() for k in ('fallen', 'condense_turns', 'condense_pieces') if any('boost' in d for d in rows.values())]
+	if measured:
+		print('measured: first 50-turn snapshot with the boost (diag [XW.Econ] stars line):')
+		for c, k, t in measured:
+			print('  %-12s %-15s %s' % (c[:12], k, t))
 	print()
 	print('%-12s %8s %8s %8s %8s %8s %8s' % ('civ', 'deliver', 'lost(c)', 'explore', 'lost(f)', 'stock400', 'bind'))
 	lost_all, bind_all, half_reason = 0.0, 0.0, 0.0

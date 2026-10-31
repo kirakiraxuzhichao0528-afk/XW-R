@@ -32,11 +32,14 @@ namespace XWProject
 	/** 每回合：持续型换一次、有结果型走一回合；区域或前置建筑没了的项目自动撤下 */
 	XWCORE_API void TickProjects(FXWWorld& World);
 
-	/** 有结果型在这座城要挂几回合：表里的回合，这座城每位 PostCraft 熟手在岗少 `Posts.ProjectTurnsPerAdept`，最少 `Posts.ProjectMinTurns`（L2a-5c） */
+	/** 有结果型在这座城要挂几回合：表里的回合（凝固理性再加本国的 `CondenseTurns`，L9c 增强挂星），这座城每位 PostCraft 熟手在岗少 `Posts.ProjectTurnsPerAdept`，最少 `Posts.ProjectMinTurns`（L2a-5c） */
 	XWCORE_API int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def);
 
 	/** 这个文明挂这个项目实际要付多少（2026-09-26，ER-6-9 · 用户定） */
 	XWCORE_API float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def);
+
+	/** 凝固理性一次交几件：`Exploration.CondensePieces`（底子 1）+ 本国的 `CondensePieces`（星「天穹之眼」，L9c 增强挂星），最少 1 */
+	XWCORE_API int32 GetCondensePieces(const FXWWorld& World, FCivilizationHandle Civ);
 
 	/** 抄录图纸（L9c T1）：这座城能不能抄这一张（本国解开了、不是全局唯一那几级）；挂上与结算都查 */
 	XWCORE_API EProjectResult CheckCopy(const FXWWorld& World, FCityHandle City, FName Skill);

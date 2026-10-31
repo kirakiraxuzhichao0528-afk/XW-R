@@ -1773,3 +1773,6 @@ Edicts.ExecuteCaptive.Desc,この囚人を処刑する。
 Edicts.Imprison.Desc,彼を投獄する。
 Edicts.Pillage.Desc,攻め落とした街を略奪する。
 Edicts.Massacre.Desc,街を皆殺しにする。人は死に、天下が震える。
+ModifierEffects.CondenseTurns.Name,理性の凝固にかかるターン
+ModifierEffects.CondensePieces.Name,理性の凝固で一度に増える個数
+ModifierEffects.FallenLeafPieces.Name,落ち葉の地で増える鎮め物

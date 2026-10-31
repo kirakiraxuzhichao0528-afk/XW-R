@@ -1493,7 +1493,8 @@
 					"type": "Wonder",
 					"id": "Stonehenge"
 				}
-			]
+			],
+			"effects": "FallenLeafPieces 3"
 		},
 		{
 			"id": "Star.Revelation",
@@ -1546,7 +1547,8 @@
 			"boost": {
 				"type": "FirstEvent",
 				"target": "GodGazed"
-			}
+			},
+			"effects": "CondenseTurns -3"
 		},
 		{
 			"id": "Star.TreasureDream",
@@ -1590,7 +1592,8 @@
 					"type": "Wonder",
 					"id": "UlughBegObservatory"
 				}
-			]
+			],
+			"effects": "CondensePieces 1"
 		}
 	]
 }

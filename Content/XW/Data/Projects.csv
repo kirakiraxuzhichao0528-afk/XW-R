@@ -3,7 +3,7 @@
 Id,District,RequiredBuilding,Kind,Turns,CostYield,CostAmount,GainYield,GainAmount,ResultId,PostCraft
 Sacrifice,CityCenter,Monument,Continuous,,Faith,4,Divinity,2,,
 HiddenOracle,HolySite,Shrine,Timed,5,Faith,30,,,TreasureMap,Craft.Rite
-CondenseReason,HolySite,Shrine,Timed,3,Faith,80,,,Appeasement,Craft.Rite
+CondenseReason,HolySite,Shrine,Timed,6,Faith,40,,,Appeasement,Craft.Rite
 SkillResearch,Campus,Library,Timed,5,Gold,30,,,SkillBlueprint,Craft.Scholarship
 CopyBlueprint,Campus,Library,Timed,4,Gold,30,,,BlueprintCopy,Craft.Scholarship
 Craft,Workshop,Smithy,Timed,1,Gold,,,,Equipment,Craft.Smithing
