@@ -188,6 +188,8 @@ Command.DialogueNotHere,他不在这场对话里
 Command.DialogueBadIntent,没有这种说法
 Command.DialogueNotWaiting,这场对话没在等他回答
 Command.EdictNoRoute,派不出去：走不到那里，或他手上已有外派的工作
+Rule.Why.Recalled,奉召回城
+Command.EdictNothingToRecall,他手上没有外派的事，也不在城外
 Command.EdictDispatchFailed,人没派出去
 Command.SchemesFull,能同时开的谋划已经满了
 Command.NoMemorial,没有这本奏章，或者已经批过了
@@ -632,6 +634,8 @@ Memo.ErrandExposed.Inner.True,是我不够小心。
 Memo.ErrandExposed.Inner.Concealed,风声早传开了，可不能让王知道是我漏的。
 Memo.SchemeEnded.Said,{Speaker}禀报：「{Goal}」的谋划有了结果。
 Memo.SchemeEnded.Inner.True,成没成，王心里有数。
+Memo.SchemeAdvice.Said,{Speaker}为「{Goal}」（{Target}）献策：{Edicts}。
+Memo.SchemeAdvice.Inner.True,这几道下去，这桩谋划就有指望了。
 Memo.CityAttacked.Said,{Speaker}急报：{City}遭到攻击！
 Memo.CityAttacked.Said.Concealed,{Speaker}禀报：{City}外头有些骚动，已经压住了。
 Memo.CityAttacked.Inner.True,情况危急，盼王速援。

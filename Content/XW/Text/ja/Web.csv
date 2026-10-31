@@ -124,6 +124,21 @@ Web.Oracle.Cancel,やめる
 Web.Oracle.NoTeam,派遣できる者がいない
 Web.Oracle.Voice,心の声
 Web.Edict.Leader,責任者
+Web.Edict.Group.Post,城内の持ち場
+Web.Edict.Group.Build,城外の造営
+Web.Edict.Group.Explore,探索と神跡
+Web.Edict.Group.People,人事
+Web.Edict.Group.Faith,信仰
+Web.Edict.Group.Military,軍務
+Web.Edict.Group.Plot,密謀
+Web.Edict.Secret,隠密
+Web.Edict.Method,やり方
+Web.Edict.MethodAuto,本人に任せる
+Web.Edict.Ongoing,継続
+Web.Edict.Progress,進捗 {Pct}%
+Web.Edict.MethodNow,やり方：{Method}
+Web.Edict.PickTile,城外への派遣：地図でそのマスを右クリックし「人を遣わす」を選ぶ
+Web.Edict.Recall,呼び戻す
 Web.Edict.Members,隊員
 Web.Edict.SchemeEn,SCHEMES
 Web.Edict.SchemeHint,謀略は王が定める大目標：気力を使わず、勅令はその下に分類・記録されるだけ。期限に成功すれば名分が増え、失敗しても罰はない。
@@ -309,6 +324,8 @@ Web.Person.Acts,できること
 Web.Person.ActsEn,ACTIONS
 Web.Person.Cannot,不可：{Why}
 Web.Person.Gift,贈り物…
+Web.Person.Dispatch,派遣する…
+Web.Person.DispatchEn,DISPATCH
 Web.Person.GiftEn,GIFT
 Web.Person.Chooser,ひとつ選ぶ
 Web.City.Available,建てられるもの

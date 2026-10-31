@@ -234,6 +234,7 @@ void RunTurn(FXWWorld& World, const FRuleSkip& Skip)
 			XW_TICK(Issue(World, Civ, Orders));
 			XW_TICK(XWAIDecisions::RunCourt(World, Civ));   // 外交态度、朱批、敕令（第一版落地 L8c5：别国的王用主角那一套）
 		}
+		if (bPlayer) { XW_TICK(XWAIDecisions::RunSchemeAdvice(World, Civ)); }   // 谋划的献策：年头递给玩家（2026-11-01 用户定）
 
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(Civ, Cities);
@@ -1515,6 +1516,7 @@ namespace
 			return false;
 		}
 		if (!bThreat) { return false; }
+		if (Job && Job->Kind == EPersonJobKind::Return) { ReturnHome(World, C.Handle, P, Obs, XWText::Str(TEXT("Rule.Why.Recalled")), C.Out); return true; }   // 召回的不打，接着撤（L9c 第 11 行界面）
 		// 附近本国人够打最近那个敌人（按它的档，f1 用户定乙）就不撤，直接打；工作留着
 		const FObservedPerson* Nearest = nullptr;
 		for (const FObservedPerson& O : Obs.People)
@@ -1589,6 +1591,7 @@ namespace
 		case EPersonJobKind::Garrison:  bHandled = DoGarrison(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 		case EPersonJobKind::Scout:     bHandled = DoScout(World, Handle, P, Obs, *Job, Out, WhyEnd); break;   // 探路（L8c6-4：别国也派）
 		case EPersonJobKind::Oracle:    bHandled = DoOracle(World, Handle, P, Obs, *Job, Out, WhyEnd); break;   // 办神谕（L9c 神谕过期）
+		case EPersonJobKind::Return:    ReturnHome(World, Handle, P, Obs, XWText::Str(TEXT("Rule.Why.Recalled")), Out); bHandled = true; break;   // 召回：一路回城（L9c 第 11 行界面）
 		default: break;   // 其余工作 d3 起逐种加
 		}
 		if (bHandled) { return true; }
@@ -1837,7 +1840,7 @@ namespace
 	}
 
 	/** 一直做下去的外派工作（驻守、自动探索）：派遣一来先撂下（L9c 派遣树，用户定） */
-	bool IsOngoingJob(EPersonJobKind Kind) { return Kind == EPersonJobKind::Garrison || Kind == EPersonJobKind::Scout; }
+	bool IsOngoingJob(EPersonJobKind Kind) { return Kind == EPersonJobKind::Garrison || Kind == EPersonJobKind::Scout || Kind == EPersonJobKind::Return; }   // 召回路上再派遣：照新的走
 
 	/** 撂下一直做的活：驻守、自动探索的工作放下；当着专家的先离岗（L9c 派遣树） */
 	void DropOngoingWork(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who)
@@ -2014,6 +2017,38 @@ namespace
 		return true;
 	}
 
+	/** 召回（L9c 第 11 行界面，用户定：给玩家打断派遣，AI 不用）：对象是本国在外面、或手上有外派工作 / 差事的人 */
+	bool CheckRecall(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(C.Target);
+		const FPerson* King = World.GetEntities().FindPerson(C.Issuer);
+		const bool bHasWork = World.PersonJobs.Contains(C.Target) || XWErrands::FindActiveOf(World, C.Target) || XWErrands::FindOngoingOf(World, C.Target);
+		if (!P || !King || P->Civilization != King->Civilization || P->bProtagonist || (!bHasWork && !P->IsOnMap()))
+		{
+			OutFail.bOk = false;
+			OutFail.Code = TEXT("NothingToRecall");
+			OutFail.Text = XWText::Str(TEXT("Command.EdictNothingToRecall"));
+			return false;
+		}
+		return true;
+	}
+
+	bool RunRecall(FXWWorld& World, const FXWCommand& C)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(C.Target);
+		if (!P) { return false; }
+		if (const FErrand* E = XWErrands::FindActiveOf(World, C.Target)) { XWErrands::Abandon(World, E->Id); }   // 差事作罢
+		if (const FErrand* E = XWErrands::FindOngoingOf(World, C.Target)) { XWErrands::Finish(World, E->Id, true); }   // 一直做的收尾
+		World.PersonJobs.Remove(C.Target);
+		if (!P->IsOnMap()) { return true; }   // 在城里：撤下手头的活就完了
+		FPersonJob Job;
+		Job.Kind = EPersonJobKind::Return;
+		Job.Home = P->FromCity;
+		Job.SinceTurn = World.GetCurrentTurn();
+		World.PersonJobs.Add(C.Target, Job);
+		return true;
+	}
+
 	struct FRegisterSendEdicts
 	{
 		FRegisterSendEdicts()
@@ -2027,6 +2062,10 @@ namespace
 			Post.Run = &RunPostEdict;
 			XWEdicts::SetDispatch(TEXT("AssignTile"), Post);
 			XWEdicts::SetDispatch(TEXT("AssignSpecialist"), Post);
+			XWEdicts::FEdictDispatch Recall;
+			Recall.Check = &CheckRecall;
+			Recall.Run = &RunRecall;
+			XWEdicts::SetDispatch(TEXT("Recall"), Recall);
 		}
 	} GRegisterSendEdicts;
 
@@ -3345,6 +3384,7 @@ namespace
 			XWAITree::RegisterLeaf(EAITreeKind::Battle, TEXT("Fight"), EAITreeNodeType::Action, [Ctx](void* C)
 			{
 				FBattleTreeContext& X = Ctx(C);
+				if (const FPersonJob* Job = X.World.PersonJobs.Find(X.Handle); Job && Job->Kind == EPersonJobKind::Return) { return false; }   // 召回的不打，往下走「撤」（L9c 第 11 行界面）
 				bool bAttacked = false;
 				const bool bFought = TryFight(X.World, X.Handle, X.Stats, bAttacked);
 				if (bAttacked) { ++X.Stats.BattleAttacks; X.bActed = true; }
@@ -5867,6 +5907,11 @@ namespace
 
 void TickJobErrands(FXWWorld& World)
 {
+	for (auto It = World.PersonJobs.CreateIterator(); It; ++It)   // 召回的人进了城：这一趟收尾（L9c 第 11 行界面）
+	{
+		const FPerson* P = World.GetEntities().FindPerson(It.Key());
+		if (It.Value().Kind == EPersonJobKind::Return && (!P || !P->IsOnMap())) { It.RemoveCurrent(); }
+	}
 	const int32 Turn = World.GetCurrentTurn();
 	TArray<int32> Ids;
 	for (const FErrand& E : World.Errands.List)
@@ -5927,6 +5972,8 @@ void TickDelegatedRescripts(FXWWorld& World)
 		const bool bWorks = bHas && XWCommand::Check(World, P).bOk;
 		const EMemorialVerdict V = XWMemorials::DecideDelegated(World, *M, Delegate, bWorks);
 		if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Reject) && XWMemorials::GetProposal(World, Id, V, P)) { XWCommand::Issue(World, P); }   // 以王的名义下（不花王的精力）
+		TArray<FXWCommand> Bundle;   // 谋划的献策：准了一组逐道下
+		if (V == EMemorialVerdict::Approve && XWMemorials::GetBundle(World, Id, Bundle)) { for (const FXWCommand& B : Bundle) { XWCommand::Issue(World, B); } }
 		XWMemorials::Rescript(World, Id, V, Delegate, bWorks);
 	}
 }
@@ -5987,6 +6034,7 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 	case EPersonJobKind::Scout:     return XWText::Ptr(TEXT("Enum.EPersonJobKind.Scout"));
 	case EPersonJobKind::Garrison:  return XWText::Ptr(TEXT("Enum.EPersonJobKind.Garrison"));
 	case EPersonJobKind::Oracle:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Oracle"));
+	case EPersonJobKind::Return:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Return"));
 	default:                        return TEXT("?");
 	}
 }
@@ -6006,6 +6054,7 @@ const TCHAR* GetPersonJobKindId(EPersonJobKind Value)
 	case EPersonJobKind::Scout: return TEXT("Scout");
 	case EPersonJobKind::Garrison: return TEXT("Garrison");
 	case EPersonJobKind::Oracle: return TEXT("Oracle");
+	case EPersonJobKind::Return: return TEXT("Return");
 	default: return TEXT("?");
 	}
 }

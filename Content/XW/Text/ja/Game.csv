@@ -328,4 +328,5 @@ MapMenu.SendExploreSite,この地を探索しに行く
 MapMenu.SendEnemy,ここにいる敵
 MapMenu.SendDowned,ここに倒れた自国の者
 MapMenu.SendLand,この空き地
+MapMenu.SendUnknown,未踏の地
 MapMenu.SendNothing,この地で人を遣わしてできることはない

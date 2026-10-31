@@ -11,7 +11,7 @@
 | [BASE.Weights](COURT/权重与方针表.md) | 权重与方针表 | L1 |  | XWCore: World/AIRules | AIRules.csv | 保留 | 在跑 |
 | [COURT.Authority](COURT/王的精力与威望.md) | 王的精力与威望 | L3 |  | XWCore: World/Authority<br>XWCore: World/YogAbilities | EnergyKinds.csv<br>EnergyCosts.csv<br>Params.csv#Authority<br>Sequences.csv<br>YogAbilities.csv<br>Params.csv#YogAbilities<br>zh-Hans/YogAbilities.csv | 保留 | 部分 |
 | [COURT.Dialogue](COURT/对话.md) | 对话 | L3 |  | XWCore: World/Dialogue | DialogueIntents.csv<br>Params.csv#Dialogue | 保留 | 部分 |
-| [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  | XWCore: World/Edicts<br>XWCore: World/EdictActions<br>XWCore: World/EdictsShared<br>XWCore: World/Tarot | Edicts.csv<br>SchemeGoals.csv<br>ReignNames.csv<br>Params.csv#Edicts | 保留 | 部分 |
+| [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  | XWCore: World/Edicts<br>XWCore: World/EdictActions<br>XWCore: World/EdictsShared<br>XWCore: World/Tarot | Edicts.csv<br>SchemeGoals.csv<br>MemorialCauses.csv#SchemeAdvice<br>ReignNames.csv<br>Params.csv#Edicts | 保留 | 部分 |
 | [DRIVE.PlayerEvents](COURT/玩家事件.md) | 玩家事件 | L5 |  | XWCore: World/PlayerEvents<br>XWCore: World/Memorials | PlayerEvents.csv<br>MemorialCauses.csv<br>Params.csv#Memorials | 保留 | 部分 |
 | [LAND.Government](COURT/政体.md) | 政体 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes<br>XWCore: World/Policies | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Policies.csv<br>Params.csv#Regime | 保留 | 部分 |
 | [LAND.Governor](COURT/王与城主.md) | 王与城主 | L3 | LAND.City | XWCore: World/Governor<br>XWCore: World/Offices<br>XWCore: World/Factions | Params.csv#Factions | 保留 | 在跑 |
@@ -113,7 +113,7 @@
 | [DRIVE.Observation](DRIVE/观察层.md) | 观察层 | L5 |  | XWCore: World/Observation |  | 保留 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) | 玩家输入与开发命令 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDemoPlayerControllerShell<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands |  | 保留 | 在跑 |
 | [DRIVE.Replay](DRIVE/重放.md) | 重放 | L5 |  | XWCore: World/Replay |  | 保留 | 在跑 |
-| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions<br>XWCore: World/AICourt<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/OracleEdicts.csv<br>AI/EdictBundles.csv<br>AI/DirectionFlavors.csv<br>AI/PolicyFlavors.csv<br>AI/AttackLeans.csv<br>Params.csv#AI | 保留 | 在跑 |
+| [DRIVE.RuleAI](DRIVE/规则兜底.md) | 规则兜底 | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/SimStats<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions<br>XWCore: World/AICourt<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/OracleEdicts.csv<br>AI/EdictBundles.csv<br>AI/SchemeAdvice.csv<br>AI/DirectionFlavors.csv<br>AI/PolicyFlavors.csv<br>AI/AttackLeans.csv<br>Params.csv#AI | 保留 | 在跑 |
 
 ## WORLD · 底座 · 世界（15）
 

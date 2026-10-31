@@ -9,6 +9,7 @@ ErrandDone,Report,No,0,0,Admin,Errand,Yes,No
 ErrandFailed,Confession,No,0,30,Admin,Errand,Yes,No
 ErrandExposed,Confession,No,0,40,Admin,Errand,Yes,No
 SchemeEnded,Report,No,0,0,Admin,Errand,Yes,No
+SchemeAdvice,Proposal,No,4,0,Admin,Routine,No,No
 CityAttacked,Report,Yes,2,30,Military,Military,Yes,No
 CityLost,Report,Yes,2,50,Military,Military,Yes,No
 CityHeld,Memo,No,0,0,Military,Memo,Yes,No

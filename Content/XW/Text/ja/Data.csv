@@ -1490,6 +1490,7 @@ Edicts.SendRescue.Name,救助
 Edicts.SendImprove.Name,土地整備
 Edicts.SendGarrison.Name,駐屯
 Edicts.SendScout.Name,自動探索
+Edicts.Recall.Name,呼び戻し
 Edicts.AssignTile.Name,耕作
 Edicts.AssignSpecialist.Name,専門職
 Edicts.SendExplore.Name,宝探し
@@ -1712,6 +1713,7 @@ Edicts.SendRescue.Desc,一隊を救出に送る。
 Edicts.SendImprove.Desc,土地に人を送り、改良・伐採・沼地の干拓をさせる。
 Edicts.SendGarrison.Desc,街に人を送り駐屯させる。
 Edicts.SendScout.Desc,未踏の地へ人を歩かせ続け、行き先がなくなれば戻らせる。
+Edicts.Recall.Desc,手元の仕事を置いて城へ戻らせる。任務は取りやめ、道中でも交戦中でも戦わず先に退く
 Edicts.AssignTile.Desc,街の者に土地を耕させる。
 Edicts.AssignSpecialist.Desc,街の者を専門職に就かせる。
 Edicts.SendExplore.Desc,一隊を宝探しに送る。

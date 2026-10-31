@@ -148,6 +148,9 @@ namespace
 			D.Status = XWData::ParseIdCell(T, Row, TEXT("Status"));
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Harms")), D.bHarms, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetTarotRankId, D.Rank, OutErrors);   // 小阿卡纳（L8c5t）
+			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));   // 派遣树小类（L9c 第 11 行界面）
+			D.PlanKind = XWData::ParseIdCell(T, Row, TEXT("PlanKind"));
+			if (D.PlanKind.IsNone()) { D.PlanKind = D.ErrandKind; }
 			if (D.Settle == EEdictSettle::Errand && D.Status.IsNone() && D.ErrandKind.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" needed when Settle is Errand")); }
 			if (!D.ErrandKind.IsNone() && !XWErrands::FindKind(D.ErrandKind)) { OutErrors.Add(T.Where(Row, TEXT("ErrandKind")) + TEXT(" not in ErrandKinds.csv: ") + D.ErrandKind.ToString()); }
 			if (D.bGateAll && D.Verb == ECommandVerb::Num) { OutErrors.Add(T.Where(Row, TEXT("GateAll")) + TEXT(" only for edicts that wrap a verb")); }

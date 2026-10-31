@@ -116,6 +116,9 @@ struct FMemorial
 	FPersonHandle DecidedBy;
 	EMemorialVerdict Verdict = EMemorialVerdict::Num;
 	int32 DecidedTurn = INDEX_NONE;
+	/** 谋划的献策（2026-11-01 用户定）：为哪一桩谋划献的（谋划 Id）；献的那一组敕令，每道一条完整的指令（`XWCommand::ToJson`），准了逐道照常下 */
+	int32 Scheme = INDEX_NONE;
+	TArray<FString> Bundle;
 
 	friend FArchive& operator<<(FArchive& Ar, FMemorial& M)
 	{
@@ -123,6 +126,7 @@ struct FMemorial
 		Ar << M.Id << M.Cause << Form << M.Civ << M.Author << M.Subject << M.Holder << M.Document << M.Original;
 		Ar << M.bUrgent << M.bSecret << M.Turn << M.Deadline << M.Proposal << M.OnReject << M.Star;
 		Ar << Status << M.HeldSince << M.bInnerRead << M.DecidedBy << Verdict << M.DecidedTurn;
+		Ar << M.Scheme << M.Bundle;   // 存档 175（谋划的献策）
 		M.Form = (EMemorialForm)Form;
 		M.Status = (EMemorialStatus)Status;
 		M.Verdict = (EMemorialVerdict)Verdict;
@@ -251,6 +255,13 @@ namespace XWMemorials
 	XWCORE_API EMemorialVerdict DecideDelegated(const FXWWorld& World, const FMemorial& M, FPersonHandle Delegate, bool bProposalWorks);
 	/** 这一本归哪个代批的人管（没有返回空） */
 	XWCORE_API FPersonHandle GetDelegateFor(const FXWWorld& World, const FMemorial& M);
+
+	/** 谋划的献策（2026-11-01 用户定）：一位臣子为这桩谋划递一本献策，带一组敕令（Edicts 每道照常下：花精力、过审、听令）；递成了返回奏章 Id */
+	XWCORE_API int32 SubmitSchemeAdvice(FXWWorld& World, int32 Scheme, FPersonHandle Author, const TArray<FXWCommand>& Edicts);
+	/** 这桩谋划还有一本献策没批完 */
+	XWCORE_API bool HasOpenAdvice(const FXWWorld& World, int32 Scheme);
+	/** 献策准了要下的那一组敕令（以王的名义；不是献策的返回 false） */
+	XWCORE_API bool GetBundle(const FXWWorld& World, int32 Id, TArray<FXWCommand>& Out);
 
 	/** 学者献策：这片星河的这一手每张牌递一本（研究空着时，回合开始前） */
 	XWCORE_API void EnsureScholarProposals(FXWWorld& World, FCivilizationHandle Civ);

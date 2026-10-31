@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Memorials.h"
+#include "World/Commands.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -228,6 +229,9 @@ namespace
 		float Hidden = 0.0f;
 		/** 王自己递也收（外交来书：没有首辅时直接到主角手上，2026-10-26 用户定） */
 		bool bDirect = false;
+		/** 谋划的献策：哪一桩谋划、献的那一组敕令 */
+		int32 Scheme = INDEX_NONE;
+		TArray<FString> Bundle;
 	};
 
 	FDocArg NodeArg(const TCHAR* Name, FNetNode Node) { FDocArg A; A.Name = Name; A.Kind = FDocArg::EKind::Node; A.Node = Node; return A; }
@@ -308,6 +312,8 @@ namespace
 		M.Proposal = D.Proposal;
 		M.OnReject = D.OnReject;
 		M.Star = D.Star;
+		M.Scheme = D.Scheme;
+		M.Bundle = D.Bundle;
 		M.Original = XWDocs::Write(World, MoveTemp(Doc));
 		M.Document = M.Original;
 		M.Holder = King;
@@ -1036,7 +1042,8 @@ bool CanRescript(const FXWWorld& World, FCivilizationHandle Civ, int32 Id, EMemo
 	if (Verdict == EMemorialVerdict::Hold) { return true; }
 	if (bReadOnly && Verdict != EMemorialVerdict::Read) { return Why(TEXT("Command.MemorialReadOnly")); }
 	if (!bReadOnly && Verdict == EMemorialVerdict::Read) { return Why(TEXT("Command.MemorialNeedsVerdict")); }
-	if ((Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend) && !M->Proposal.IsSet() && M->Cause != TEXT("SacrificePlea")) { return Why(TEXT("Command.MemorialNoProposal")); }   // 求情（L5b）：准了就是不献，没有要下的令
+	if (Verdict == EMemorialVerdict::Amend && M->Bundle.Num() > 0) { return Why(TEXT("Command.MemorialNoProposal")); }   // 谋划的献策：只准、驳、留中，不改
+	if ((Verdict == EMemorialVerdict::Approve || Verdict == EMemorialVerdict::Amend) && !M->Proposal.IsSet() && M->Bundle.Num() == 0 && M->Cause != TEXT("SacrificePlea")) { return Why(TEXT("Command.MemorialNoProposal")); }   // 求情（L5b）：准了就是不献，没有要下的令
 	return true;
 }
 
@@ -1063,6 +1070,54 @@ bool GetProposal(const FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FXWC
 	Out.Source = bPlayer ? ECommandSource::Player : ECommandSource::Rule;
 	Out.bRescripted = true;
 	return true;
+}
+
+int32 SubmitSchemeAdvice(FXWWorld& World, int32 Scheme, FPersonHandle Author, const TArray<FXWCommand>& Edicts)
+{
+	const FScheme* S = World.Edicts.Schemes.FindByPredicate([Scheme](const FScheme& X) { return X.Id == Scheme; });
+	if (!S || Edicts.Num() == 0 || HasOpenAdvice(World, Scheme)) { return INDEX_NONE; }
+	FDraft D;
+	D.Cause = TEXT("SchemeAdvice");
+	D.Author = Author.IsSet() ? Author : Minister(World, S->Civ);
+	D.Scheme = Scheme;
+	D.bNoLie = true;
+	FString Names;
+	for (const FXWCommand& C : Edicts)
+	{
+		D.Bundle.Add(XWCommand::ToJson(World, C));
+		const FEdictDef* Def = C.Verb == ECommandVerb::IssueEdict ? XWEdicts::Find(C.Id) : XWEdicts::FindByVerb(C.Verb);
+		Names += (Names.IsEmpty() ? FString() : XWText::Str(TEXT("Common.ListSep"))) + (Def ? Def->DisplayName : FString(GetCommandVerbId(C.Verb)));
+	}
+	D.Args.Add(RawArg(TEXT("Goal"), XWData::Text(TEXT("SchemeGoals"), S->Goal.ToString(), TEXT("Name"))));
+	D.Args.Add(NodeArg(TEXT("Target"), S->Target));
+	D.Args.Add(RawArg(TEXT("Edicts"), Names));
+	return Submit(World, D);
+}
+
+bool HasOpenAdvice(const FXWWorld& World, int32 Scheme)
+{
+	return World.Memorials.List.ContainsByPredicate([Scheme](const FMemorial& M)
+		{ return M.Scheme == Scheme && M.Cause == TEXT("SchemeAdvice") && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held); });
+}
+
+bool GetBundle(const FXWWorld& World, int32 Id, TArray<FXWCommand>& Out)
+{
+	Out.Reset();
+	const FMemorial* M = Find(World, Id);
+	if (!M || M->Bundle.Num() == 0) { return false; }
+	const bool bPlayer = World.IsPlayerControlled(M->Civ);
+	for (const FString& Json : M->Bundle)
+	{
+		FXWCommand C;
+		FString Error;
+		if (!XWCommand::FromJson(World, Json, C, Error)) { continue; }   // 对象没了（人死了、城没了）：这一道跳过
+		C.Issuer = bPlayer && World.GetProtagonist().IsSet() ? World.GetProtagonist() : World.GetRulerOf(M->Civ);
+		C.Source = bPlayer ? ECommandSource::Player : ECommandSource::Rule;
+		C.Scheme = M->Scheme;   // 挂在这桩谋划下
+		C.bRescripted = false;   // 每道各花各的精力（用户定）
+		Out.Add(MoveTemp(C));
+	}
+	return Out.Num() > 0;
 }
 
 void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle By, bool bProposalWorks)

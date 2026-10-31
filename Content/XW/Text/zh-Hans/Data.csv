@@ -1541,6 +1541,7 @@ Edicts.SendRescue.Name,救人
 Edicts.SendImprove.Name,地块经营
 Edicts.SendGarrison.Name,驻守
 Edicts.SendScout.Name,自动探索
+Edicts.Recall.Name,召回
 Edicts.AssignTile.Name,耕地
 Edicts.AssignSpecialist.Name,专家岗
 Edicts.SendExplore.Name,探宝
@@ -1764,6 +1765,7 @@ Edicts.SendRescue.Desc,派一队人去救人。
 Edicts.SendImprove.Desc,派人去一块地上建改良、砍伐或清沼泽。
 Edicts.SendGarrison.Desc,派人去一座城驻守。
 Edicts.SendScout.Desc,派人往没探过的地方一直走，没地方可探就回来。
+Edicts.Recall.Desc,让他放下手上的事回城：差事作罢；路上和交战里都不打，先撤
 Edicts.AssignTile.Desc,让城里的人去耕一块地。
 Edicts.AssignSpecialist.Desc,让城里的人去当专家。
 Edicts.SendExplore.Desc,派一队人去探宝。

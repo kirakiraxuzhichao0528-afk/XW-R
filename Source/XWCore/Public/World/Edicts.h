@@ -76,6 +76,10 @@ struct FEdictDef
 	FName Status;
 	/** 是哪张小阿卡纳的点数（第一版落地 L8c5t）：王牌 ~ 十 = 力度，骑士 = 差事，王后 = 近臣与宠臣，国王 = 王亲自的大事；花色按精力推（`GetSuit`） */
 	ETarotRank Rank = ETarotRank::Num;
+	/** 派遣树的小类（L9c 第 11 行界面；只有 Dispatch 填）：Post 城里的岗位 · Build 城外营建 · Explore 探索与神迹 · People 人事 · Faith 信仰 · Military 军务 · Plot 密谋 */
+	FName Group;
+	/** 派遣下去挑做法用哪种差事的规划网（差事结算的照 ErrandKind；派出城的传教、出征填这里） */
+	FName PlanKind;
 	FString DisplayName;
 };
 

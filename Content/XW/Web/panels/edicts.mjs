@@ -6,6 +6,7 @@
 import { t, needText, subscribe, command, action, ico, onOpen, reportRects } from '../xw.mjs';
 
 const CLASSES = ['Policy', 'Appoint', 'Dispatch', 'Rescript', 'Reward', 'Rite', 'Foreign'];   // 差遣与密谕 L9c 合成「派遣」
+const GROUPS = ['Post', 'Build', 'Explore', 'People', 'Faith', 'Military', 'Plot'];   // 派遣树七小类（L9c 第 11 行界面）
 const CLASS_ICON = { Policy: 'columns', Appoint: 'idcard', Dispatch: 'foot', Rescript: 'waxseal', Reward: 'scales', Rite: 'sunpriest', Foreign: 'hands' };
 const SUIT_SVG = {
   Pentacles: '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 5 L19.2 25 L4.6 12.6 H27.4 L12.8 25 Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>',
@@ -16,6 +17,7 @@ const SUIT_SVG = {
 const KEYS = ['Web.Nav.Edicts', 'Web.Edict.En', 'Web.Edict.Errands', 'Web.Edict.Draft', 'Web.Edict.Target', 'Web.Edict.Issue', 'Web.Edict.IssueEn',
   'Web.Edict.Force', 'Web.Edict.ForceEn', 'Web.Edict.ForceCost', 'Web.Edict.Pressure', 'Web.Edict.Promise', 'Web.Edict.Review', 'Web.Edict.Yes', 'Web.Edict.No',
   'Web.Edict.Locked', 'Web.Edict.Cooldown', 'Web.Edict.Schemes', 'Web.Edict.Fate', 'Web.Edict.Nudged', 'Web.Edict.NoErrand', 'Web.Edict.Pick', 'Web.Edict.Will',
+  ...GROUPS.map(g => 'Web.Edict.Group.' + g), 'Web.Edict.Secret', 'Web.Edict.Method', 'Web.Edict.MethodAuto', 'Web.Edict.Ongoing', 'Web.Edict.Progress', 'Web.Edict.MethodNow', 'Web.Edict.PickTile', 'Web.Edict.Recall',
   'Web.Edict.Deadline', 'Web.Edict.Exposed', 'Web.Edict.NoTarget', 'Web.Edict.Gold', 'Web.Edict.Leader', 'Web.Edict.Where', 'Web.Edict.Members', 'Web.Explore.Open', ...['SchemeEn', 'SchemeHint', 'SchemeActive', 'SchemeOpen', 'SchemeClose', 'SchemeNone', 'SchemeYears', 'SchemeEdicts', 'SchemeAttach', 'SchemeNoAttach'].map(k => 'Web.Edict.' + k), 'Web.Memo.Close',
   ...CLASSES.map(c => 'Web.Edict.Class.' + c), ...['Instant', 'Errand', 'Play'].map(s => 'Web.Edict.Settle.' + s),
   ...['Wands', 'Cups', 'Swords', 'Pentacles'].map(s => 'Web.Tarot.' + s),
@@ -35,7 +37,7 @@ export function mountEdicts(root) {
 
   let data = { list: [], energy: [], people: [], cities: [], civs: [], schemes: { list: [] }, errands: [] };
   let draftInfo = {}, cls = 'Foreign', sel = null, unsub = [], result = '', busy = false;
-  const draft = { target: '', review: 0, promises: new Set(), leader: '', members: new Set(), scheme: -1, fixed: null, where: '' };   // fixed：地图右键「派人去」带来的格与 Id（L9a-14 补）
+  const draft = { target: '', review: 0, promises: new Set(), leader: '', members: new Set(), scheme: -1, fixed: null, where: '', method: '' };   // method：挑的做法（L9c 第 11 行界面）   // fixed：地图右键「派人去」带来的格与 Id（L9a-14 补）
   let view = 'draft';                                   // 右栏：拟令 / 谋划（L9a-5 补谋划开关）
   const plan = { goal: '', target: '' };              // 拟着的新谋划
 
@@ -54,6 +56,9 @@ export function mountEdicts(root) {
     }
   }
 
+  const sendsOut = e => e.settle === 'Errand' || draft.fixed || (e.cls === 'Dispatch' && e.target === 'None');   // 要挑承办人的：差事、地图带来的、派人出去的派遣
+  const needsTile = e => e.cls === 'Dispatch' && e.settle === 'Instant' && e.target === 'None' && !draft.fixed;   // 派出城的派遣要目标格：从地图右键「派人去」来
+
   function buildCommand(e) {
     const c = e.verb === 'IssueEdict' ? { Verb: 'IssueEdict', Id: e.id } : { Verb: e.verb };
     if (draft.target) { const [kind, h] = draft.target.split('|'); c[kind] = h; }
@@ -61,7 +66,8 @@ export function mountEdicts(root) {
     if (draft.promises.size) c.Promises = [...draft.promises];
     if (draft.scheme >= 0) c.Scheme = draft.scheme;   // 挂在哪个谋划下
     if (draft.fixed) Object.assign(c, draft.fixed);   // 差遣敕令的目标格、神迹 Id、目标城（地图右键「派人去」）
-    if ((e.settle === 'Errand' || draft.fixed) && draft.leader) { c.Actor = draft.leader; if (draft.members.size) c.People = [...draft.members]; }   // 派人去办：承办人与队员
+    if (sendsOut(e) && draft.leader) { c.Actor = draft.leader; if (draft.members.size) c.People = [...draft.members]; }   // 派人去办：承办人与队员
+    if (draft.method) c.Method = draft.method;   // 挑的做法（规划网第一段）
     return c;
   }
 
@@ -106,16 +112,21 @@ export function mountEdicts(root) {
     const sch = data.schemes || { list: [] };
 
     const classes = CLASSES.map(c => `<button class="crow ${c === cls ? 'cur' : ''}" data-cls="${c}">${ico(CLASS_ICON[c])}<span class="cn"><b>${esc(t('Web.Edict.Class.' + c))}</b><span class="en">${c}</span></span><small class="num">${counts[c] || 0}</small></button>`).join('');
-    const cardHtml = cards.map(x => {
+    const cardOne = x => {
       const why = lockWhy(x);
       return `<button class="ecard glass ${x.id === sel ? 'sel' : ''} ${why ? 'lock' : ''}" data-id="${esc(x.id)}"><span class="hatch"></span>${arc(x)}
         <span class="tx"><span class="en">${esc(x.id.replace(/([a-z])([A-Z])/g, '$1 $2'))}</span><b>${esc(x.name)}</b>${x.desc ? `<span class="desc">${esc(x.desc)}</span>` : ''}
-        <span class="meta"><span class="pill">${esc(t('Web.Edict.Settle.' + x.settle))}</span>${x.energy ? `<span class="pill">${esc(x.energy)} ${x.cost}</span>` : ''}${x.gold ? `<span class="pill">${esc(t('Web.Edict.Gold', { Gold: x.gold }))}</span>` : ''}${x.review ? `<span class="pill rv">${esc(t('Web.Edict.Review'))}</span>` : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</span></span></button>`;
-    }).join('');
+        <span class="meta"><span class="pill">${esc(t('Web.Edict.Settle.' + x.settle))}</span>${x.energy ? `<span class="pill">${esc(x.energy)} ${x.cost}</span>` : ''}${x.gold ? `<span class="pill">${esc(t('Web.Edict.Gold', { Gold: x.gold }))}</span>` : ''}${x.review ? `<span class="pill rv">${esc(t('Web.Edict.Review'))}</span>` : ''}${x.secret ? `<span class="pill sc">${esc(t('Web.Edict.Secret'))}</span>` : ''}${why ? `<span class="why">${esc(why)}</span>` : ''}</span></span></button>`;
+    };
+    const cardHtml = cls === 'Dispatch'   // 派遣按派遣树七小类分组（L9c 第 11 行界面）
+      ? GROUPS.map(g => { const list = cards.filter(x => x.group === g); return list.length ? `<div class="egrp"><b>${esc(t('Web.Edict.Group.' + g))}</b><span class="dots"></span></div>${list.map(cardOne).join('')}` : ''; }).join('') + cards.filter(x => !GROUPS.includes(x.group)).map(cardOne).join('')
+      : cards.map(cardOne).join('');
     const errands = (data.errands || []).map(r => {
       const p = r.progress <= 1 ? Math.round(r.progress * 100) : Math.round(r.progress);
-      return `<div class="erow">${ico('hourglass')}<div><b>${esc(r.kind)}</b><small>${esc(r.leader)}${r.members ? ` +${r.members}` : ''}${r.target ? ' · ' + esc(r.target) : ''}</small></div>
-        <div><div class="row"><span class="num">${p}%</span><span>${esc(t('Web.Edict.Deadline', { Turn: r.deadline }))}${r.secret ? ' · ' + esc(t('Web.Edict.Exposed', { Count: r.exposures })) : ''}</span></div><div class="segbar"><i style="width:${Math.min(100, p)}%"></i></div></div>
+      const when = r.ongoing ? t('Web.Edict.Ongoing') : t('Web.Edict.Deadline', { Turn: r.deadline });   // 一直做的不写期限（L9c 派遣树）
+      return `<div class="erow">${ico('hourglass')}<div><b>${esc(r.kind)}</b><small>${esc(r.leader)}${r.members ? ` +${r.members}` : ''}${r.target ? ' · ' + esc(r.target) : ''}${r.method ? ' · ' + esc(t('Web.Edict.MethodNow', { Method: r.method })) : ''}</small></div>
+        <div><div class="row"><span class="num">${r.ongoing ? '' : p + '%'}</span><span>${esc(when)}${r.secret ? ' · ' + esc(t('Web.Edict.Exposed', { Count: r.exposures })) : ''}</span></div>${r.ongoing ? '' : `<div class="segbar"><i style="width:${Math.min(100, p)}%"></i></div>`}</div>
+        ${r.leaderH ? `<button class="fate" data-recall="${r.leaderH}">${ico('hand')}<span>${esc(t('Web.Edict.Recall'))}</span></button>` : ''}
         ${r.kindId === 'Explore' ? `<button class="fate" data-explore>${ico('ancient_ruins')}<span>${esc(t('Web.Explore.Open'))}</span></button>` : ''}<button class="fate" data-fate="${r.id}" ${r.canNudge && !r.nudged ? '' : 'disabled'}>${ico('hourglass')}<span>${esc(t(r.nudged ? 'Web.Edict.Nudged' : 'Web.Edict.Fate'))}</span></button></div>`;
     }).join('') || `<p class="none">${esc(t('Web.Edict.NoErrand'))}</p>`;
 
@@ -132,7 +143,9 @@ export function mountEdicts(root) {
         ${opts.length ? `<div class="sec"><b>${esc(t('Web.Edict.Target'))}</b><span class="dots"></span></div><div class="tg">${opts.map(o => `<button aria-pressed="${draft.target === o.kind + '|' + o.h}" data-t="${o.kind}|${o.h}">${esc(o.name)}</button>`).join('')}</div>`
           : e.target !== 'None' ? `<p class="none">${esc(t('Web.Edict.NoTarget'))}</p>` : ''}
         ${draft.fixed ? `<div class="sec"><b>${esc(t('Web.Edict.Where', { Where: draft.where }))}</b><span class="dots"></span></div>` : ''}
-        ${e.settle === 'Errand' || draft.fixed ? teamHtml() : ''}
+        ${needsTile(e) && e.id !== 'Recall' ? `<p class="none">${esc(t('Web.Edict.PickTile'))}</p>` : ''}
+        ${sendsOut(e) ? teamHtml() : ''}
+        ${(e.methods || []).length ? `<div class="sec"><b>${esc(t('Web.Edict.Method'))}</b><span class="dots"></span></div><div class="tg"><button aria-pressed="${!draft.method}" data-method="">${esc(t('Web.Edict.MethodAuto'))}</button>${e.methods.map(m => `<button aria-pressed="${draft.method === m.id}" data-method="${esc(m.id)}">${esc(m.name)}${m.gold ? ' · ' + esc(t('Web.Edict.Gold', { Gold: m.gold })) : ''}</button>`).join('')}</div>` : ''}
         ${(sch.list || []).length ? `<div class="sec"><b>${esc(t('Web.Edict.SchemeAttach'))}</b><span class="dots"></span></div><div class="tg"><button aria-pressed="${draft.scheme < 0}" data-attach="-1">${esc(t('Web.Edict.SchemeNoAttach'))}</button>${sch.list.map(s => `<button aria-pressed="${draft.scheme === s.id}" data-attach="${s.id}">${esc(s.goal)} · ${esc(s.target)}</button>`).join('')}</div>` : ''}
         ${rv ? `<div class="sec"><b>${esc(t('Web.Edict.Review'))}</b><span class="dots"></span><span class="num ${rv.passed ? 'ok' : 'bad'}">${esc(t('Web.Edict.Yes'))} ${rv.yes} · ${esc(t('Web.Edict.No'))} ${rv.no}</span></div>
           <div class="tally"><i style="width:${n ? rv.yes / n * 100 : 0}%;background:#2d6b5e"></i><i style="width:${n ? rv.no / n * 100 : 0}%;background:var(--blood)"></i></div>
@@ -157,8 +170,10 @@ export function mountEdicts(root) {
 
     page.querySelector('.back').onclick = () => show(false);
     page.querySelectorAll('.crow').forEach(b => b.onclick = () => { cls = b.dataset.cls; render(); });
-    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { view = 'draft'; sel = b.dataset.id; draft.scheme = -1; draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); draft.fixed = null; draft.where = ''; result = ''; draftInfo = {}; sendDraft(); render(); });
+    page.querySelectorAll('.ecard').forEach(b => b.onclick = () => { view = 'draft'; sel = b.dataset.id; draft.scheme = -1; draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); draft.fixed = null; draft.where = ''; draft.method = ''; result = ''; draftInfo = {}; sendDraft(); render(); });
     page.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { draft.target = b.dataset.t; sendDraft(); render(); });
+    page.querySelectorAll('[data-method]').forEach(b => b.onclick = () => { draft.method = b.dataset.method; sendDraft(); render(); });
+    page.querySelectorAll('[data-recall]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'IssueEdict', Id: 'Recall', Target: b.dataset.recall }); result = r.text || r.code; render(); });   // 召回（L9c 第 11 行界面）
     page.querySelectorAll('[data-promise]').forEach(b => b.onclick = () => { const h = b.dataset.promise; draft.promises.has(h) ? draft.promises.delete(h) : draft.promises.add(h); sendDraft(); render(); });
     page.querySelectorAll('[data-leader]').forEach(b => b.onclick = () => { draft.leader = b.dataset.leader; draft.members.delete(draft.leader); sendDraft(); render(); });
     page.querySelectorAll('[data-member]').forEach(b => b.onclick = () => { const h = b.dataset.member; draft.members.has(h) ? draft.members.delete(h) : draft.members.add(h); sendDraft(); render(); });
@@ -174,7 +189,7 @@ export function mountEdicts(root) {
       const r = await command(c);
       busy = false;
       result = r.text || r.code;
-      if (r.ok) { draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); draft.fixed = null; draft.where = ''; sendDraft(); }
+      if (r.ok) { draft.target = ''; draft.review = 0; draft.promises.clear(); draft.leader = ''; draft.members.clear(); draft.fixed = null; draft.where = ''; draft.method = ''; sendDraft(); }
       render();
     };
     page.querySelector('#toSchemes').onclick = () => { view = view === 'schemes' ? 'draft' : 'schemes'; result = ''; render(); };
@@ -207,7 +222,7 @@ export function mountEdicts(root) {
   // 地图右键「派人去」打开时带一道差遣：{ id, where, fixed: { Tiles, Ids, TargetCity } }
   function preset(a) {
     sel = a.id; view = 'draft'; result = ''; draftInfo = {};
-    Object.assign(draft, { target: '', review: 0, leader: '', scheme: -1, fixed: a.fixed || null, where: a.where || '' });
+    Object.assign(draft, { target: '', review: 0, leader: '', scheme: -1, fixed: a.fixed || null, where: a.where || '', method: '' });
     draft.promises.clear(); draft.members.clear();
     const e = edict(sel); if (e) cls = e.cls;
     sendDraft();
@@ -215,6 +230,7 @@ export function mountEdicts(root) {
 
   async function show(on, arg) {
     if (on && arg && typeof arg === 'object' && arg.id) { preset(arg); if (!page.hidden) { render(); return; } }
+    if (on && arg && typeof arg === 'object' && arg.leader) { cls = 'Dispatch'; view = 'draft'; sel = null; draft.leader = arg.leader; draft.members.clear(); draft.fixed = null; result = ''; }   // 人物页「派遣他…」：翻到派遣、承办人带好（L9c 只控主角）
     if (on === !page.hidden) return;
     unsub.splice(0).forEach(f => f());
     if (on) {
@@ -280,6 +296,9 @@ const CSS = `
 .edict-page .meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 12px; }
 .edict-page .pill { padding: 1px 8px; border: 1px solid var(--bone-faint); color: var(--bone-dim); }
 .edict-page .pill.rv { border-color: rgba(233,185,73,.6); color: var(--gold); }
+.edict-page .pill.sc { border-color: rgba(160,40,40,.7); color: #d58a8a; }
+.edict-page .egrp { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 6px 2px 0; color: var(--bone-dim); font-size: 13px; letter-spacing: .08em; }
+.edict-page .egrp .dots { flex: 1; border-bottom: 1px dotted var(--bone-faint); }
 .edict-page .why { font-size: 12px; color: var(--rose); }
 .edict-page .errands { padding: 14px 18px; overflow: auto; }
 .edict-page .sec { display: flex; align-items: baseline; gap: 10px; font-family: var(--f-display); font-size: 15px; margin-bottom: 6px; }

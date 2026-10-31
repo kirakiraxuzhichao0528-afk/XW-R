@@ -1711,6 +1711,113 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		if (Issued > 0) { BuildCourt(World, C.Civ, C); }   // 局面变了（国库、宠臣、职位……），后面的谋划读新的
 	}
 
+	// --- 谋划的献策（2026-11-01 用户定）：玩家开着的谋划，年头一位臣子递一本献策，从对口的敕令组合（AI/SchemeAdvice.csv）里挑对象对得上的那一组 ----------
+
+	struct FAdviceDef
+	{
+		TArray<FName> Bundles;
+		EAttribute Attr = EAttribute::Intelligence;
+	};
+
+	TMap<FName, FAdviceDef>& AdviceMap() { static TMap<FName, FAdviceDef> M; return M; }
+	bool& AdviceLoaded() { static bool b = false; return b; }
+
+	void LoadSchemeAdvice(TArray<FString>& OutErrors)
+	{
+		EnsureBundles();
+		TMap<FName, FAdviceDef> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("AI/SchemeAdvice.csv"), { TEXT("Goal"), TEXT("Bundles"), TEXT("Attr") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FAdviceDef D;
+				TArray<FString> Parts;
+				T.Get(Row, T.FindColumn(TEXT("Bundles"))).ParseIntoArray(Parts, TEXT("|"));
+				for (FString& Part : Parts)
+				{
+					Part.TrimStartAndEndInline();
+					if (!BundleMap().Contains(FName(*Part))) { OutErrors.Add(T.Where(Row, TEXT("Bundles")) + TEXT(" unknown bundle: ") + Part); continue; }
+					D.Bundles.Add(FName(*Part));
+				}
+				if (!XWData::FindEnumByName(T.Get(Row, T.FindColumn(TEXT("Attr"))).TrimStartAndEnd(), &GetAttributeId, D.Attr)) { OutErrors.Add(T.Where(Row, TEXT("Attr")) + TEXT(" unknown attribute")); }
+				Out.Add(FName(*T.Get(Row, T.FindColumn(TEXT("Goal")))), MoveTemp(D));
+			}
+		}
+		AdviceMap() = MoveTemp(Out);
+		AdviceLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GSchemeAdvice(TEXT("AISchemeAdvice"), [](TArray<FString>& OutErrors) { LoadSchemeAdvice(OutErrors); });
+
+	/** 这条候选的对象是不是这桩谋划的对象：国 = 对这一国、它的城、它的人；人 = 对他、或派他去办 */
+	bool OnSchemeTarget(const FXWWorld& World, const FScheme& S, const FAICandidate& Cand)
+	{
+		if (Cand.Commands.Num() == 0) { return false; }
+		if (Cand.Target.IsSet() && Cand.Target == S.Target) { return true; }
+		const FXWCommand& Cmd = Cand.Commands[0];
+		if (const FPersonHandle P = S.Target.AsPerson(); P.IsSet()) { return Cmd.Target == P || Cmd.Actor == P; }
+		const FCivilizationHandle Civ = S.Target.AsCivilization();
+		if (!Civ.IsSet()) { return false; }
+		if (Cmd.TargetCiv == Civ) { return true; }
+		if (const FCity* City = World.GetCities().Find(Cmd.TargetCity); City && City->Civilization == Civ) { return true; }
+		const FPerson* T = World.GetEntities().FindPerson(Cmd.Target);
+		return T && T->Civilization == Civ;
+	}
+
+	/** 谁递：有职位的人里（对王的恩 + 这项四维 ÷ 2）最高的；没人有职位（律令前、新城）就从本国成年人里挑；谋划的对象本人不递 */
+	FPersonHandle PickAdviser(const FXWWorld& World, const FCourt& C, EAttribute Attr, FNetNode Target)
+	{
+		for (const bool bOfficeOnly : { true, false })
+		{
+			FPersonHandle Best;
+			float BestScore = -1.0f;
+			for (FPersonHandle H : C.Data->People)   // 本国所有人（朝廷名单只收近臣、宠臣）
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || H == C.King || FNetNode::Of(H) == Target || !P->IsStanding() || !XWLifeStage::IsAdult(*P) || (bOfficeOnly && !XWOffices::GetOffice(World, H))) { continue; }
+				const float Score = XWAuthority::GetRegard(World, H, C.King).Grace + P->GetEffectiveAttribute(Attr) * 0.5f;
+				if (Score > BestScore) { Best = H; BestScore = Score; }
+			}
+			if (Best.IsSet()) { return Best; }
+		}
+		return FPersonHandle();
+	}
+
+	void RunSchemeAdvice(FXWWorld& World, FCourt& C)
+	{
+		if (!AdviceLoaded()) { TArray<FString> Errors; LoadSchemeAdvice(Errors); XWData::LogErrors(TEXT("AISchemeAdvice"), Errors); }
+		TArray<FScheme> Schemes;
+		for (const FScheme& S : World.Edicts.Schemes) { if (S.Civ == C.Civ && S.Status == ESchemeStatus::Active && !XWMemorials::HasOpenAdvice(World, S.Id)) { Schemes.Add(S); } }
+		if (Schemes.Num() == 0) { return; }
+		TArray<FAIScored> Pool;
+		BuildEdictPool(World, C, Pool);
+		for (const FScheme& S : Schemes)
+		{
+			const FAdviceDef* A = AdviceMap().Find(S.Goal);
+			if (!A) { continue; }
+			TArray<FAIScored> Mine;
+			for (const FAIScored& X : Pool) { if (OnSchemeTarget(World, S, X.Candidate)) { Mine.Add(X); } }
+			TArray<const FAIScored*> Best;
+			float BestWeight = 0.0f;
+			for (FName B : A->Bundles)   // 对口的几组里，组里各道最好那条的权加起来最大的一组
+			{
+				const FEdictBundleDef* Def = FindBundle(B);
+				if (!Def) { continue; }
+				TArray<const FAIScored*> Picks;
+				SelectBundle(Mine, *Def, Picks);
+				float Weight = 0.0f;
+				for (const FAIScored* P : Picks) { Weight += P->Weight; }
+				if (Weight > BestWeight) { Best = Picks; BestWeight = Weight; }
+			}
+			if (Best.Num() == 0) { continue; }
+			TArray<FXWCommand> Edicts;
+			for (const FAIScored* P : Best) { Edicts.Add(P->Candidate.Commands[0]); }
+			const int32 Id = XWMemorials::SubmitSchemeAdvice(World, S.Id, PickAdviser(World, C, A->Attr, S.Target), Edicts);
+			XWDiag::Count(TEXT("SchemeAdvice"), Id != INDEX_NONE ? FName(*S.Goal.ToString()) : FName(TEXT("NotSubmitted")), C.Civ.Index);
+		}
+	}
+
 	// --- 谋划（L9c 朝政节奏，2026-10-30 用户定 4 甲）：年头开，目标从关系网络挑，名额照政体；不主动放弃，到期自然结束 ----------
 
 	/** 这一国已经在谋这个目标、这个对象了 */
@@ -1986,6 +2093,20 @@ void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer)
 	XW_TICK(XWAICourtImpl::RunEdicts(World, C));
 	XWAICourtImpl::RunSchemes(World, C);   // 谋划（L9c 朝政节奏）
 	XWAICourtImpl::Court() = nullptr;
+}
+
+void RunSchemeAdvice(FXWWorld& World, FCivilizationHandle Civ)
+{
+	if (!World.IsPlayerControlled(Civ) || !XWAging::IsNewYear(World)) { return; }
+	if (!World.Edicts.Schemes.ContainsByPredicate([Civ](const FScheme& S) { return S.Civ == Civ && S.Status == ESchemeStatus::Active; })) { return; }
+	XWAICourtImpl::FCourt C;
+	C.bAsPlayer = true;
+	XWAICourtImpl::BuildCourt(World, Civ, C);
+	if (!C.King.IsSet() || !C.Data) { return; }
+	XWAICourtImpl::FCourt* Before = XWAICourtImpl::Court();
+	XWAICourtImpl::Court() = &C;
+	XWAICourtImpl::RunSchemeAdvice(World, C);
+	XWAICourtImpl::Court() = Before;
 }
 
 void PreviewDecision(const FXWWorld& World, FPersonHandle Actor, FName Decision, TArray<FAIScored>& Out)

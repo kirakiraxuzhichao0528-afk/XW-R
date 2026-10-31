@@ -124,6 +124,21 @@ Web.Oracle.Cancel,取消
 Web.Oracle.NoTeam,本国没有能派的人
 Web.Oracle.Voice,心声
 Web.Edict.Leader,承办人
+Web.Edict.Group.Post,城里的岗位
+Web.Edict.Group.Build,城外营建
+Web.Edict.Group.Explore,探索与神迹
+Web.Edict.Group.People,人事
+Web.Edict.Group.Faith,信仰
+Web.Edict.Group.Military,军务
+Web.Edict.Group.Plot,密谋
+Web.Edict.Secret,暗中
+Web.Edict.Method,做法
+Web.Edict.MethodAuto,让他自己挑
+Web.Edict.Ongoing,一直做
+Web.Edict.Progress,进度 {Pct}%
+Web.Edict.MethodNow,做法：{Method}
+Web.Edict.PickTile,派出城的派遣：在地图上右键那一格，选「派人去」
+Web.Edict.Recall,召回
 Web.Edict.Members,队员
 Web.Edict.SchemeEn,SCHEMES
 Web.Edict.SchemeHint,谋划是王定的大目标：不花精力，敕令挂在它下面只做归类与记账；期满时成了加名分，没成不罚。
@@ -309,6 +324,8 @@ Web.Person.Acts,能做的事
 Web.Person.ActsEn,ACTIONS
 Web.Person.Cannot,不能：{Why}
 Web.Person.Gift,送礼…
+Web.Person.Dispatch,派遣他…
+Web.Person.DispatchEn,DISPATCH
 Web.Person.GiftEn,GIFT
 Web.Person.Chooser,选一个
 Web.City.Available,能建的

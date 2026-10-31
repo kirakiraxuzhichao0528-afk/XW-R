@@ -51,6 +51,8 @@ namespace XWAIDecisions
 
 	/** 别国的王这一回合：定外交态度（年头）、批奏章、下敕令（规则兜底每回合跑，玩家的国不跑）；bAsPlayer = 主角托管长跑里替主角跑（来源玩家，L8c5b） */
 	XWCORE_API void RunCourt(FXWWorld& World, FCivilizationHandle Civ, bool bAsPlayer = false);
+	/** 谋划的献策（2026-11-01 用户定）：玩家文明年头，开着的谋划各由一位臣子递一本献策（一组对得上谋划对象的敕令） */
+	XWCORE_API void RunSchemeAdvice(FXWWorld& World, FCivilizationHandle Civ);
 	/** 主角托管长跑（L8c5b）：这回合玩家这边开出的讨价还价条件（待答复的）照 `King.Bargain` 答 */
 	XWCORE_API void AnswerBargainsAsPlayer(FXWWorld& World);
 	/** 神谕三选一照 `King.Oracle` 挑哪一条（Choices 的下标） */

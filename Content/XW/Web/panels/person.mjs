@@ -8,7 +8,7 @@ import { t, needText, subscribe, command, action, ico, onOpen, reportRects } fro
 import { createHolo, rankLook } from '../holo.mjs';
 
 const TABS = [['over', 'idcard'], ['bond', 'chainheart'], ['inner', 'voice'], ['life', 'scroll'], ['kin', 'tree'], ['gear', 'swords']];
-const KEYS = ['Web.Memo.Close', 'CityPanel.Empty', 'Common.ListSep', ...['Love', 'Affection', 'Trust', 'Respect', 'Fear'].map(k => 'Web.Person.Legend.' + k),
+const KEYS = ['Web.Memo.Close', 'Web.Person.Dispatch', 'Web.Person.DispatchEn', 'Web.Edict.Recall', 'CityPanel.Empty', 'Common.ListSep', ...['Love', 'Affection', 'Trust', 'Respect', 'Fear'].map(k => 'Web.Person.Legend.' + k),
   ...['Title', 'En', 'Open', 'Own', 'Foreign', 'OnMap', 'InCity', 'Busy', 'Sick', 'Protagonist', 'Divinity', 'Age', 'MainGod',
     ...TABS.flatMap(([k]) => ['Tab.' + k, 'Tab.' + k + 'En']),
     'Attrs', 'AttrsEn', 'Mbti', 'MbtiNone', 'Stack1', 'Stack2', 'Stack3', 'Stack4', 'Usual', 'Stress', 'Body', 'BodyEn', 'Wounded', 'Seq', 'Gaze', 'GazeLine', 'Gazed', 'Boon', 'BoonMark', 'NoGaze', 'Chosen', 'NotChosen',
@@ -325,6 +325,9 @@ export function mountPerson(root) {
       return (data.panel ? revealBtn('act') : `<span class="act off"><span class="jd">${ico('eye')}</span><span class="t"><b>${esc(t('Web.Person.Revealed'))}</b></span></span>`) +
         (gift >= 0 ? `<button class="act" data-slot="1 ${gift}" data-giftjump><span class="jd">${ico('heart')}</span><span class="t"><b>${esc(t('Web.Person.Gift'))}</b><small>${esc(t('Web.Person.GiftEn'))}</small></span></button>` : '');
     }
+    if (!data.protagonist)   // 只控主角（L9c 派遣树）：本国别的人只能派遣、召回
+      return `<button class="act" data-dispatch><span class="jd">${ico('foot')}</span><span class="t"><b>${esc(t('Web.Person.Dispatch'))}</b><small>${esc(t('Web.Person.DispatchEn'))}</small></span></button>
+        <button class="act" data-recall><span class="jd">${ico('hand')}</span><span class="t"><b>${esc(t('Web.Edict.Recall'))}</b><small>RECALL</small></span></button>`;
     const all = (data.actions || []).map((a, i) => ({ ...a, i }));
     return [...all.filter(a => a.ok), ...all.filter(a => !a.ok)].map(a => actBtn(a, 'act')).join('');   // 能做的在前
   }
@@ -352,6 +355,8 @@ export function mountPerson(root) {
     scope.querySelectorAll('[data-rel]').forEach(b => b.onclick = () => { const i = +b.dataset.rel; relSel = relSel === i ? -1 : i; render(); });
     scope.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => action('person.pick', b.dataset.pick));
     scope.querySelectorAll('[data-reveal]').forEach(b => b.onclick = () => reveal());
+    scope.querySelectorAll('[data-dispatch]').forEach(b => b.onclick = () => window.__xw.open('edicts', { leader: data.h }));   // 派遣他…（L9c 只控主角）
+    scope.querySelectorAll('[data-recall]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'IssueEdict', Id: 'Recall', Target: data.h }); result = r.text || r.code || ''; draw(); });
     scope.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = (data.actions || [])[+b.dataset.act]; if (!a) return;
       if (!a.ok) { result = a.why; draw(); return; }

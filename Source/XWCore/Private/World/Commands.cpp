@@ -1099,6 +1099,12 @@ namespace
 				const FCommandResult R = Issue(World, P);
 				if (!R.bOk && V != EMemorialVerdict::Reject) { return R; }
 			}
+			TArray<FXWCommand> Bundle;   // 谋划的献策：准了一组敕令逐道下，下不成的跳过（2026-11-01 用户定）
+			if (V == EMemorialVerdict::Approve && XWMemorials::GetBundle(World, C.Slot, Bundle))
+			{
+				for (FXWCommand& B : Bundle) { if (C.Source != ECommandSource::Player) { B.Source = C.Source; } Issue(World, B); }
+				bWorks = true;
+			}
 			XWMemorials::Rescript(World, C.Slot, V, C.Issuer, bWorks);
 			return Ok();
 		}
@@ -1577,6 +1583,10 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	Entry.IssuerName = Issuer ? Issuer->Name : FString();
 	Entry.Role = Command.Verb < ECommandVerb::Num ? GetCommandVerbRole(Command.Verb) : ECommandRole::Person;
 	Entry.Source = Command.Source;
+	if (Result.bOk && Command.Verb == ECommandVerb::IssueEdict && !Command.Method.IsNone() && Command.Actor.IsSet())   // 派遣挑的做法（L9c 第 11 行界面）：差事开起来了就用它走第一段
+	{
+		if (const FErrand* E = XWErrands::FindActiveOf(World, Command.Actor); E && XWErrands::NeedsMethod(World, E->Id)) { XWErrands::SetMethod(World, E->Id, Command.Method); }
+	}
 	Entry.Verb = Command.Verb;
 	Entry.Command = ToJson(World, Command);
 	Entry.Reason = Command.Reason;
@@ -1665,6 +1675,7 @@ TSharedRef<FJsonObject> ToJsonObject(const FXWWorld& World, const FXWCommand& C)
 		O->SetArrayField(TEXT("Promises"), A);
 	}
 	if (C.Scheme != INDEX_NONE) { O->SetNumberField(TEXT("Scheme"), C.Scheme); }
+	if (!C.Method.IsNone()) { O->SetStringField(TEXT("Method"), C.Method.ToString()); }
 	if (C.bRescripted) { O->SetBoolField(TEXT("Rescripted"), true); }
 	if (!C.Reason.IsEmpty()) { O->SetStringField(TEXT("Reason"), C.Reason); }
 	return O;
@@ -1743,6 +1754,7 @@ bool FromJson(const FXWWorld& World, const FString& Json, FXWCommand& Out, FStri
 		}
 	}
 	if (O->TryGetNumberField(TEXT("Scheme"), Number)) { Out.Scheme = (int32)Number; }
+	if (O->TryGetStringField(TEXT("Method"), Text)) { Out.Method = FName(*Text); }
 	O->TryGetBoolField(TEXT("Rescripted"), Out.bRescripted);
 	O->TryGetStringField(TEXT("Reason"), Out.Reason);
 	return true;

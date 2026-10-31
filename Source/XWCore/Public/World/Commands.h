@@ -190,6 +190,8 @@ struct FXWCommand
 	TArray<FPersonHandle> Promises;
 	/** 挂在哪个谋划下（谋划 Id；INDEX_NONE = 不挂，L3b-7） */
 	int32 Scheme = INDEX_NONE;
+	/** 派遣挑的做法（L9c 第 11 行界面：规划网 `AI/ErrandPlans.json` 的方法 Id）：派成了、差事开起来就用这一种走第一段，后面各段照旧由领头的人挑；空 = 领头的人自己挑 */
+	FName Method;
 	/** 朱批准了奏章附带的提议（第一版落地 L3c）：精力只算批这一本的，这道令自己不再花 */
 	bool bRescripted = false;
 	/** 为什么下这条（可选；规则兜底、大模型写一句，进指令日志） */

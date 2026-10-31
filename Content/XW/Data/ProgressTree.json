@@ -88,6 +88,10 @@
 				},
 				{
 					"type": "Edict",
+					"id": "Recall"
+				},
+				{
+					"type": "Edict",
 					"id": "Preach"
 				},
 				{

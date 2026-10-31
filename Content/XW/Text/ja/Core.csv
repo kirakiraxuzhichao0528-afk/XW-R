@@ -185,6 +185,8 @@ Command.DialogueNotHere,その者はこの対話にいない
 Command.DialogueBadIntent,そのような言い方はない
 Command.DialogueNotWaiting,この対話はその者の返事を待っていない
 Command.EdictNoRoute,派遣できない：そこへ辿り着けないか、すでに外での仕事を抱えている
+Rule.Why.Recalled,呼び戻されて帰城
+Command.EdictNothingToRecall,外での仕事がなく、城外にもいない
 Command.EdictDispatchFailed,人を送り出せなかった
 Command.SchemesFull,同時に立てられる謀はもういっぱいだ
 Command.NoMemorial,その上奏はない、またはもう批した

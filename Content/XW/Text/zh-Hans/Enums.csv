@@ -653,6 +653,7 @@ Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,自动探索
 Enum.EPersonJobKind.Garrison,驻守
 Enum.EPersonJobKind.Oracle,办神谕
+Enum.EPersonJobKind.Return,回城
 Enum.EPersonJobKind.Trial,探索神迹
 
 

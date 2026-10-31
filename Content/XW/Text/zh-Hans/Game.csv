@@ -335,4 +335,5 @@ MapMenu.SendExploreSite,去探索这一处
 MapMenu.SendEnemy,这里的敌人
 MapMenu.SendDowned,倒在这里的本国人
 MapMenu.SendLand,这块空地
+MapMenu.SendUnknown,没探明的地方
 MapMenu.SendNothing,这一格没有能派人去做的事

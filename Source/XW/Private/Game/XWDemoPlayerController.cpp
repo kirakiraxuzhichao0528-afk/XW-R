@@ -2327,7 +2327,7 @@ void AXWDemoPlayerController::RefreshSelectionHighlights()
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	const FCity* InCity = P && !P->IsOnMap() ? World->GetCities().Find(World->GetCities().GetCityOf(SelectedPerson)) : nullptr;
-	if (InCity && InCity->Civilization == XWYogStart::FindYogCivilization(*World))   // 本国城里的人（E-6a）：保持选中，地图上的范围、路线都收掉
+	if ((InCity && InCity->Civilization == XWYogStart::FindYogCivilization(*World)) || (P && !P->bProtagonist && P->IsOnMap()))   // 本国城里的人（E-6a）、主角以外的人（L9c 只控主角：只看、能派遣）：保持选中，地图上的范围、路线都收掉
 	{
 		MapHighlights->Selected = INDEX_NONE;
 		MapHighlights->ClearRange(MoveRangeId);
@@ -2436,6 +2436,13 @@ FCommandResult AXWDemoPlayerController::OrderSelectedTo(int32 Tile)
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPerson* P = World && SelectedPerson.IsSet() ? World->GetEntities().FindPerson(SelectedPerson) : nullptr;
 	if (!P) { Result.Text = XWText::Str(TEXT("Demo.NoSelection")); return Result; }
+	if (!P->bProtagonist)   // 只控主角（L9c 派遣树，用户定）：别人要下派遣，右键不给走路、攻击
+	{
+		Result.Code = TEXT("UseDispatch");
+		Result.Text = XWText::Str(TEXT("Command.UseDispatch"));
+		ShowToast(FText::FromString(Result.Text), true);
+		return Result;
+	}
 	// 格上是敌人或敌城的市中心：「攻击」（A-6b）；射程外不自动凑过去，提示原因（用户 2026-10-09 定甲）
 	const bool bEnemy = IsEnemyTargetTile(Tile);
 	// 这回合走得到：「移动」；到不了：「前往」（跨回合，A-6a 用户定甲）
@@ -4316,8 +4323,26 @@ void AXWDemoPlayerController::BuildSendMenu(const FXWWorld& World, int32 Tile, T
 		{
 			const int32 Center = City->CenterTile;
 			const int32 Foot = Foothold(Center, [Center](int32 X) { return X == Center; });
-			Add(TEXT("SendPreach"), FString::Printf(TEXT("\"Tiles\":[%s],\"TargetCity\":\"%d.%d\""), *TileJson(Foot), CityHandle.Index, CityHandle.Generation), City->Name);
+			Add(TEXT("Preach"), FString::Printf(TEXT("\"Tiles\":[%s],\"TargetCity\":\"%d.%d\""), *TileJson(Foot), CityHandle.Index, CityHandle.Generation), City->Name);   // 传教（L9c 派遣树合进「传教」）
 		}
+	}
+	// 本国的城（L9c 第 11 行界面）：城心驻守；城的地块耕地、建改良；有区域的格当专家
+	const bool bOwnCity = City && City->Civilization == Civ;
+	if (bOwnCity)
+	{
+		const FString CityJson = FString::Printf(TEXT("\"TargetCity\":\"%d.%d\""), CityHandle.Index, CityHandle.Generation);
+		if (Tile == City->CenterTile) { Add(TEXT("SendGarrison"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name); }
+		else if (!World.GetMap().GetTile(Tile).IsWater())
+		{
+			Add(TEXT("AssignTile"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name);
+			Add(TEXT("SendImprove"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name);
+		}
+		if (World.GetDistricts().GetDistrictAt(Tile).IsSet()) { Add(TEXT("AssignSpecialist"), FString::Printf(TEXT("\"Tiles\":[%s],%s"), *TileJson(Tile), *CityJson), City->Name); }
+	}
+	// 没探明的地方：自动探索往这边走（L9c 第 11 行界面）
+	if (const FCivilizationKnowledge* Known = World.GetKnowledge(Civ); Known && !Known->IsExplored(Tile))
+	{
+		Add(TEXT("SendScout"), FString::Printf(TEXT("\"Tiles\":[%s]"), *TileJson(Tile)), XWText::Str(TEXT("MapMenu.SendUnknown")));
 	}
 	// 人：交战中的别国人站在这里出征；倒下的本国人救人
 	bool bEnemy = false, bDowned = false;

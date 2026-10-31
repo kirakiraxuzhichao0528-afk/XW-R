@@ -23,6 +23,7 @@
 #include "World/Diplomacy.h"
 #include "World/Edicts.h"
 #include "World/Errands.h"
+#include "World/ErrandPlans.h"
 #include "World/Network.h"
 #include "World/Tarot.h"
 #include "Entity/CityRegistry.h"
@@ -176,6 +177,21 @@ namespace
 			V->SetBoolField(TEXT("unlocked"), XWEdicts::IsUnlocked(World, Civ, D));
 			V->SetNumberField(TEXT("cooldown"), XWEdicts::GetCooldownLeft(World, Civ, D));
 			V->SetNumberField(TEXT("gold"), D.Gold);
+			V->SetStringField(TEXT("group"), D.Group.ToString());   // 派遣树小类（L9c 第 11 行界面）
+			V->SetBoolField(TEXT("secret"), D.bSecret);
+			if (const FErrandPlanDef* Plan = D.PlanKind.IsNone() ? nullptr : XWErrandPlans::Find(D.PlanKind); Plan && Plan->Nodes.Num() > 0)   // 能挑的做法：规划网第一段
+			{
+				TArray<TSharedPtr<FJsonValue>> Methods;
+				for (const FErrandMethodDef& M : Plan->Nodes[0].Methods)
+				{
+					const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+					E->SetStringField(TEXT("id"), M.Id.ToString());
+					E->SetStringField(TEXT("name"), M.DisplayName);
+					E->SetNumberField(TEXT("gold"), M.Gold);
+					Methods.Add(MakeShared<FJsonValueObject>(E));
+				}
+				V->SetArrayField(TEXT("methods"), Methods);
+			}
 			FXWCommand Probe;
 			Probe.Verb = D.Verb != ECommandVerb::Num ? D.Verb : ECommandVerb::IssueEdict;
 			Probe.Id = D.Verb != ECommandVerb::Num ? FName() : D.Id;
@@ -255,7 +271,8 @@ namespace
 		TArray<TSharedPtr<FJsonValue>> Errands;
 		for (const FErrand& E : World.Errands.List)
 		{
-			if (E.Status != EErrandStatus::Active || E.Issuer != FNetNode::Of(Civ)) { continue; }
+			const FPerson* Lead = World.GetEntities().FindPerson(E.Leader);
+			if (E.Status != EErrandStatus::Active || (E.Issuer != FNetNode::Of(Civ) && !(Lead && Lead->Civilization == Civ))) { continue; }   // 本国派的，或本国的人领头（派遣记在王名下，L9c 派遣树）
 			const FErrandKindDef* K = XWErrands::FindKind(E.Kind);
 			const TSharedRef<FJsonObject> V = MakeShared<FJsonObject>();
 			V->SetNumberField(TEXT("id"), E.Id);
@@ -265,7 +282,10 @@ namespace
 			V->SetNumberField(TEXT("members"), E.Members.Num());
 			V->SetStringField(TEXT("target"), E.Target.IsSet() ? XWNetwork::GetNodeName(World, E.Target) : FString());
 			V->SetNumberField(TEXT("progress"), E.Progress);
-			V->SetNumberField(TEXT("deadline"), E.Deadline);
+			V->SetNumberField(TEXT("deadline"), K && K->bOngoing ? -1 : E.Deadline);   // 一直做的没有期限（L9c 派遣树）
+			V->SetBoolField(TEXT("ongoing"), K && K->bOngoing);
+			V->SetStringField(TEXT("leaderH"), E.Leader.IsSet() ? WebHandle(E.Leader.Index, E.Leader.Generation) : FString());   // 召回要用
+			if (const FErrandMethodDef* M = E.PlanMethod.IsNone() ? nullptr : XWErrandPlans::FindMethod(E.Kind, E.PlanNode, E.PlanMethod)) { V->SetStringField(TEXT("method"), M->DisplayName); }
 			V->SetNumberField(TEXT("exposures"), E.Exposures);
 			V->SetBoolField(TEXT("secret"), K && K->bSecret);
 			V->SetBoolField(TEXT("canNudge"), XWErrands::CanNudge(World, E.Id));

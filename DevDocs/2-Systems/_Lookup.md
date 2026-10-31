@@ -348,6 +348,7 @@
 | `Data/AI/OracleEdicts.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Person.json` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/PolicyFlavors.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
+| `Data/AI/SchemeAdvice.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AI/Tendencies.csv` | [DRIVE.RuleAI](DRIVE/规则兜底.md) |
 | `Data/AIRules.csv` | [BASE.Weights](COURT/权重与方针表.md) |
 | `Data/AppeasementKinds.csv` | [AGENT.Appeasement](GROWTH/安抚物.md) |
@@ -384,7 +385,7 @@
 | `Data/MapDecor.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MapModels.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MarriageCustoms.csv` | [BASE.Bonds](SOCIETY/人际.md) |
-| `Data/MemorialCauses.csv` | [DRIVE.PlayerEvents](COURT/玩家事件.md) |
+| `Data/MemorialCauses.csv` | [COURT.Edicts](COURT/敕令.md)、[DRIVE.PlayerEvents](COURT/玩家事件.md) |
 | `Data/ModelFX.json` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/ModifierEffects.csv` | [BASE.Effects](WORLD/效果.md) |
 | `Data/MonsterDrops.csv` | [LAND.Monsters](NATIONS/怪物.md) |

@@ -46,7 +46,7 @@ Obedience.Reason.Feud,不和他一起去
 Memo.ExploreChoice.Said,{Speaker}请示：探{Site}到了要紧处，臣想{Pick}；若王不准，便{Other}。
 Memo.ExploreChoice.Inner.True,这一步走错了，全队都回不来。
 ErrandKinds.Explore.Name,探索
-Edicts.Explore.Name,探索
+Edicts.Explore.Name,派队探索
 ModifierEffects.ForeignTradeRouteGold.Name,通往别国的商路金币
 Monsters.Monster.BloomWarden.Name,繁花守卫
 Monsters.Monster.EmberWisp.Name,余烬幽光
