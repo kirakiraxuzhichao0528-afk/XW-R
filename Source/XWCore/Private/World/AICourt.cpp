@@ -1150,6 +1150,34 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		Out.Append(C.OracleProbe);
 	}
 
+	/** 痛苦、绝望刺杀的人（名义对象是本国人时）：王恨的别国人里恨得最深的（不是别国的王、没被关着）；没有就挑关系最差那国的头一个不是王的人 */
+	FPersonHandle ForeignVictim(const FXWWorld& World, const FCourt& C)
+	{
+		auto Ok = [&World, &C](FPersonHandle H)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			return P && !P->IsMonster() && P->Civilization.IsSet() && P->Civilization != C.Civ && World.GetRulerOf(P->Civilization) != H && !XWCaptives::IsCaptive(World, H);
+		};
+		FPersonHandle Best;
+		float BestHate = 0.0f;
+		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(C.King)))
+		{
+			for (const FRelationTie& T : Book->Ties)
+			{
+				const FPersonHandle O = T.Target.AsPerson();
+				const float V = T.Get(TEXT("Hatred")) + T.Get(TEXT("Resentment"));
+				if (V > BestHate && Ok(O)) { BestHate = V; Best = O; }
+			}
+		}
+		if (Best.IsSet()) { return Best; }
+		FCivilizationHandle Worst;
+		float WorstOp = MAX_flt;
+		for (FCivilizationHandle K : C.Known) { const float Op = XWDiplomacy::GetOpinion(World, C.Civ, K); if (K != C.Civ && Op < WorstOp) { WorstOp = Op; Worst = K; } }
+		const FCivilization* W = World.GetEntities().FindCivilization(Worst);
+		for (FPersonHandle H : W ? W->People : TArray<FPersonHandle>()) { if (Ok(H)) { return H; } }
+		return FPersonHandle();
+	}
+
 	void ProbePursueOracle(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
 	{
 		const FOracleSeat* S = XWOracles::FindCivSeat(World, C.Civ);
@@ -1164,16 +1192,29 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			const int32 Left = T.Deadline - World.GetCurrentTurn();
 			const int32 Rank = Left <= Threshold(TEXT("OracleUrgentTurns")) ? 2 : 1;   // 神谕要的：快到期就急
 			const EOracleKind K = XWOracles::GetKind(T);
-			if (W.Stage == EOracleStage::Own && (K == EOracleKind::Pain || K == EOracleKind::Despair))   // 痛苦、绝望：直接对名义上的对象下刺杀（用户定「刺杀可以是任何人」；那道填法只挑交战国的王，对不上）
+			if (W.Stage == EOracleStage::Declare && W.Foe.IsSet())   // 宣战一阶：直接对交战对象宣战，正式宣战不行就偷袭、圣战（用户 2026-10-31 定甲「打不过也照神的倾向」，不经 FillWar 的态度与实力两关）
 			{
-				const FPerson* Victim = World.GetEntities().FindPerson(W.Target.AsPerson());
+				for (const TCHAR* Id : { TEXT("DeclareWar"), TEXT("SurpriseWar"), TEXT("HolyWar") })
+				{
+					const FEdictDef* D = XWEdicts::Find(Id);
+					if (!D || !EdictOpen(World, C, *D)) { continue; }
+					FXWCommand Cmd = EdictCommand(C, *D);
+					Cmd.TargetCiv = W.Foe;
+					if (XWCommand::Check(World, Cmd).bOk) { Add(Out, FNetNode::Of(W.Foe), Cmd, 1.0f, TMap<FName, float>(), Rank); return; }
+				}
+			}
+			if (W.Stage == EOracleStage::Own && (K == EOracleKind::Pain || K == EOracleKind::Despair))   // 痛苦、绝望：直接下刺杀（用户定「刺杀可以是任何人」；那道填法只挑交战国的王，对不上）；名义对象是本国人时另挑一个别国人
+			{
+				FPersonHandle Victim = W.Target.AsPerson();
+				const FPerson* VP = World.GetEntities().FindPerson(Victim);
+				if (!VP || !VP->Civilization.IsSet() || VP->Civilization == C.Civ) { Victim = ForeignVictim(World, C); }
 				const FEdictDef* D = XWEdicts::Find(TEXT("Assassinate"));
-				if (Victim && D && Victim->Civilization.IsSet() && Victim->Civilization != C.Civ && EdictOpen(World, C, *D))
+				if (Victim.IsSet() && D && EdictOpen(World, C, *D))
 				{
 					FXWCommand Cmd = EdictCommand(C, *D);
-					Cmd.Target = W.Target.AsPerson();
+					Cmd.Target = Victim;
 					Cmd.Actor = PickLeader(World, C, EAttribute::Agility, FPersonHandle(), false, D->Id);
-					if (Cmd.Actor.IsSet()) { Add(Out, W.Target, Cmd, 1.0f, TMap<FName, float>(), Rank); return; }
+					if (Cmd.Actor.IsSet()) { Add(Out, FNetNode::Of(Victim), Cmd, 1.0f, TMap<FName, float>(), Rank); return; }
 				}
 			}
 			if (const TArray<FName>* Ids = EdictsFor(T); Ids && Ids->Num() > 0)
@@ -1192,7 +1233,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 						return;
 					}
 				}
-				continue;
+				// 列的敕令此刻都填不出候选：要走路的照样派小队（L9c 神谕重构：b50o 寻人、扩张、传教多半卡在这里没人去）
 			}
 			if (!XWOracles::NeedsWalkers(World, *S, T) && W.Line != EOracleLine::Main) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);

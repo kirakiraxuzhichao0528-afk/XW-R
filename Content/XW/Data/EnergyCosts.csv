@@ -74,6 +74,7 @@ IssueEdict,ReleaseHostage,Admin,1
 IssueEdict,Mediate,Admin,1
 IssueEdict,PursueOracle,Divine,1
 IssueEdict,DeceiveOracle,Divine,2
+IssueEdict,SettleOracle,Divine,1
 IssueEdict,Shelter,Admin,1
 IssueEdict,MarketTrade,Diplomacy,1
 IssueEdict,Alliance,Diplomacy,2

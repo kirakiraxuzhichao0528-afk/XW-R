@@ -79,6 +79,10 @@
 					"id": "PursueOracle"
 				},
 				{
+					"type": "Edict",
+					"id": "SettleOracle"
+				},
+				{
 					"type": "Policy",
 					"id": "Direction.Food"
 				},
