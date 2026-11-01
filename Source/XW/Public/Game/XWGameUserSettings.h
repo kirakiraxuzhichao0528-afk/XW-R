@@ -79,6 +79,9 @@ public:
 	 */
 	bool IsReduceMotion() const { return bReduceMotion; }
 	void SetReduceMotion(bool bOn) { bReduceMotion = bOn; }
+	/** 快速动画（2026-11-02 用户定）：地图上的人不走路、不播出手与喜事，直接到位；只留倒下、死亡（地图纸娃娃层读） */
+	bool IsQuickAnimations() const { return bQuickAnimations; }
+	void SetQuickAnimations(bool bOn) { bQuickAnimations = bOn; }
 	int32 GetVoiceBubbleMode() const { return VoiceBubbleMode; }
 	void SetVoiceBubbleMode(int32 Mode) { VoiceBubbleMode = FMath::Clamp(Mode, 0, 1); }
 	const FString& GetLLMAnswerLanguage() const { return LLMAnswerLanguage; }
@@ -123,6 +126,9 @@ private:
 
 	UPROPERTY(config)
 	bool bReduceMotion = false;
+
+	UPROPERTY(config)
+	bool bQuickAnimations = false;
 
 	UPROPERTY(config)
 	int32 VoiceBubbleMode = 0;

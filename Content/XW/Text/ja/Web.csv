@@ -628,6 +628,7 @@ Web.Ending.Cause.Slain,非業の死
 Web.Ending.Cause.Other,王は逝った
 Web.Shell.Subtitle,BEFORE THE VOID
 Web.Settings.ReduceMotion,動きを減らす
+Web.Settings.QuickAnimations,アニメーション簡略化（マップ上の人物は歩かず、動作も省いてすぐ移動）
 Web.Settings.Bubbles,心の声の吹き出し
 Web.Settings.BubblesOnV,V を押したときだけ
 Web.Settings.BubblesAlways,常に表示

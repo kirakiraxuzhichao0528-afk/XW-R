@@ -37,6 +37,12 @@ class FXWWorld;
  *      `RefreshFromWorld` 返回 false，⭐ 调用方据此把白膜层开回来 ——
  *      ⭐⭐ 「一个人都看不见」这个症状，这个工程已经踩过太多次。
  *
+ * 【动作（2026-11-02 用户定）】每次刷新把这段时间新发生的一起播，全体同时开始：
+ *    换了格的沿路走过去（超过 3 格跑，一次最多 1.5 秒），到了再按 `RecentEvents` 播出手、挨打、闪避、技能、
+ *    倒下（停在倒地）、胜利、成婚跳舞；人从注册表里没了 = 死了，留在原地播死亡再收回。
+ *    「什么时候播什么」在这一层，纸娃娃只照着播（以后换 3D 模型这一层照用）；设置「快速动画」开着只留倒下与死亡。
+ *    规则侧一行不改（用户定：不为动画加行为），方案 `DevDocs/5-Flow/Plans/方案草稿/角色动画.md`。
+ *
  * 【⚠️ 外观从哪来】`FXWWorld::GetOrRollAppearance()`（外观旁表，旧 H-12），
  *    经 `XWCM2DAppearance::ApplyToCharacter()` 翻成部件下标。
  *    ⭐ 旁表是**懒滚**的，所以这一层第一次看见某个人时才会滚出他的长相，
@@ -50,6 +56,8 @@ class XW_API AXWMapCharacterLayer : public AActor
 
 public:
 	AXWMapCharacterLayer();
+
+	virtual void Tick(float DeltaSeconds) override;
 
 	/**
 	 * ⭐ 按当前世界摆一遍人。⚠️ 每回合调一次，和 `RefreshMarkers` 同一个时机。
@@ -81,9 +89,21 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|纸娃娃")
 	float CharacterScale = 1.0f;
 
-	/** ⭐ 站着时播的片段。⚠️ 走动那块还没接（人每回合是瞬移的），先一律 Idle */
+	/** ⭐ 站着时播的片段 */
 	UPROPERTY(EditAnywhere, Category = "XW|纸娃娃")
 	FName IdleClip = FName(TEXT("Idle"));
+
+	/** 走一格几秒；一次移动最多几秒（格多就走快），超过几格换跑（2026-11-02 用户定 1.5 秒、超过 3 格跑） */
+	UPROPERTY(EditAnywhere, Category = "XW|纸娃娃")
+	float SecondsPerTile = 0.3f;
+	UPROPERTY(EditAnywhere, Category = "XW|纸娃娃")
+	float MaxMoveSeconds = 1.5f;
+	UPROPERTY(EditAnywhere, Category = "XW|纸娃娃")
+	int32 RunAboveTiles = 3;
+
+	/** 挨打的眩晕只播几秒（包里没有受击动作，借眩晕的开头） */
+	UPROPERTY(EditAnywhere, Category = "XW|纸娃娃")
+	float HitSeconds = 0.4f;
 
 	/** 战争迷雾的视角（玩家介入 E-5）：设了就只画这个文明自己的人和它正看得见的格上的人；空 = 全画 */
 	FCivilizationHandle FogViewer;
@@ -96,6 +116,14 @@ private:
 	/** ⚠️ GC 用的强引用 —— ⭐ 下面那张表是裸指针（句柄不是 USTRUCT，进不了 UPROPERTY） */
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AXWCM2DCharacterActor>> AllSpawned;
+
+	/** 排着的一个动作：片段、播几秒（0 = 片段本身多长）、播完停在最后一帧（倒下） */
+	struct FAct
+	{
+		FName Clip;
+		float Seconds = 0.0f;
+		bool bHold = false;
+	};
 
 	/** ⭐ 正摆着的一个人 */
 	struct FShown
@@ -114,10 +142,47 @@ private:
 		 *    ⭐ 换装会让它变，⚠️ 但换装这件事现在**根本不发生**（人的长相不变）。
 		 */
 		float FootOffset = 0.0f;
+
+		/** 沿路走：路上每一格的站点（世界坐标，已加脚底），走了几秒、一共几秒 */
+		TArray<FVector> Path;
+		float PathTime = 0.0f;
+		float PathSeconds = 0.0f;
+
+		/** 走到了以后依次播的动作；正播的是第 0 个，播了几秒 */
+		TArray<FAct> Acts;
+		float ActTime = 0.0f;
+		bool bActStarted = false;
+
+		/** 倒着（重伤）：没事做时停在倒地，不回待机 */
+		bool bDowned = false;
+		FName Playing;
 	};
 
 	/** ⭐ 人 → 正摆着的那个 */
 	TMap<FPersonHandle, FShown> ActiveByPerson;
+
+	/** 死了的人：留在原地播完死亡再收回 */
+	struct FDying
+	{
+		AXWCM2DCharacterActor* Actor = nullptr;
+		float Left = 0.0f;
+	};
+	TArray<FDying> Dying;
+
+	/** 播过的世界事件（同飘字的做法）；换了世界（读档、重开）现有的都当看过 */
+	TSet<FString> SeenEvents;
+	const FXWWorld* LastWorld = nullptr;
+
+	/** 这一个人：开始播片段（同一个不重开）；找不到片段返回 false */
+	bool Play(FShown& Shown, FName Clip);
+	/** 片段多长（秒）；找不到返回 0 */
+	float ClipSeconds(const FShown& Shown, FName Clip) const;
+	/** 没事做时该播的：倒着就倒地，不然待机 */
+	void Rest(FShown& Shown);
+	/** 朝着世界里的某个方向（按镜头的左右翻面） */
+	void FaceToward(FShown& Shown, const FVector& Delta) const;
+	/** 按这一轮新发生的事件给看得见的人排动作 */
+	void QueueEvents(FXWWorld& InWorld, bool bQuick);
 
 	/** ⚠️ 已经出过一次声的警告不再重复刷屏 */
 	bool bWarnedNoAssets = false;

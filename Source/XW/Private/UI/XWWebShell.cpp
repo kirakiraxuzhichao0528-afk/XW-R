@@ -181,6 +181,7 @@ TSharedRef<FJsonObject> FXWWebShell::SettingsJson() const
 	Cur->SetNumberField(TEXT("autosave"), S->GetAutosaveIntervalTurns());
 	Cur->SetStringField(TEXT("language"), S->GetLanguage());
 	Cur->SetBoolField(TEXT("reduceMotion"), S->IsReduceMotion());
+	Cur->SetBoolField(TEXT("quickAnimations"), S->IsQuickAnimations());
 	Cur->SetNumberField(TEXT("voiceBubbles"), S->GetVoiceBubbleMode());
 	Cur->SetBoolField(TEXT("llm"), S->IsLLMEnabled());
 	Cur->SetStringField(TEXT("llmEndpoint"), S->GetLLMOptions().Endpoint);
@@ -196,6 +197,7 @@ TSharedRef<FJsonObject> FXWWebShell::SettingsJson() const
 	Def->SetStringField(TEXT("uiScale"), FString::SanitizeFloat(1.0f));
 	Def->SetNumberField(TEXT("autosave"), 5);
 	Def->SetBoolField(TEXT("reduceMotion"), false);
+	Def->SetBoolField(TEXT("quickAnimations"), false);
 	Def->SetNumberField(TEXT("voiceBubbles"), 0);
 	Def->SetBoolField(TEXT("llm"), false);
 	Def->SetStringField(TEXT("llmEndpoint"), FString());
@@ -365,6 +367,8 @@ void FXWWebShell::Apply(const TSharedPtr<FJsonObject>& P)
 	Settings->SetAutosaveIntervalTurns((int32)P->GetNumberField(TEXT("autosave")));
 	Settings->SetLanguage(P->GetStringField(TEXT("language")));   // 下面的 Apply*Settings 里生效
 	Settings->SetReduceMotion(P->GetBoolField(TEXT("reduceMotion")));
+	bool bQuick = false;
+	if (P->TryGetBoolField(TEXT("quickAnimations"), bQuick)) { Settings->SetQuickAnimations(bQuick); }
 	Settings->SetVoiceBubbleMode((int32)P->GetNumberField(TEXT("voiceBubbles")));
 	Settings->SetLLMAnswerLanguage(P->GetStringField(TEXT("llmLanguage")));
 	Settings->SetLLMEnabled(P->GetBoolField(TEXT("llm")));

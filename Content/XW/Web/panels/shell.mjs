@@ -13,7 +13,7 @@ const KEYS = [
   ...['Title', 'NewSave', 'NameLabel', 'Save', 'Overwrite', 'OverwriteMsg', 'DeleteMsg', 'Delete', 'ConfirmTitle', 'ConfirmOk', 'Target', 'Back'].map(k => 'SavePage.' + k),
   ...['Title', 'Apply', 'Defaults', 'Back', 'Language', 'Resolution', 'WindowMode', 'Quality', 'VSync', 'UIScale', 'Autosave', 'AutosaveNote', 'Tutorial', 'LLM', 'ApiKey',
     'SaveKey', 'KeyHint', 'On', 'Off', 'TabDisplay', 'TabInterface', 'TabGame', 'TabKeys', 'KeysNote', 'KeepTitle', 'KeepMsg', 'Keep', 'Revert', 'EditorNote'].map(k => 'Settings.' + k),
-  ...['ReduceMotion', 'Bubbles', 'LLMLanguage', 'Endpoint', 'EndpointHint', 'EndpointUsed', 'Status', 'StatusLine', 'StatusOk', 'StatusNo', 'StatusOff'].map(k => 'Web.Settings.' + k),
+  ...['ReduceMotion', 'QuickAnimations', 'Bubbles', 'LLMLanguage', 'Endpoint', 'EndpointHint', 'EndpointUsed', 'Status', 'StatusLine', 'StatusOk', 'StatusNo', 'StatusOff'].map(k => 'Web.Settings.' + k),
   'Web.Shell.Subtitle',
 ];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -86,6 +86,7 @@ export function mountShell(root, mode) {
           <label>${esc(t('Settings.VSync'))}</label>${seg('vsync', onOff(), p.vsync)}
           <label>${esc(t('Settings.UIScale'))}</label>${sel('uiScale', o.uiScales, p.uiScale)}
           <label>${esc(t('Web.Settings.ReduceMotion'))}</label>${seg('reduceMotion', onOff(), p.reduceMotion)}
+          <label>${esc(t('Web.Settings.QuickAnimations'))}</label>${seg('quickAnimations', onOff(), p.quickAnimations)}
           <label>${esc(t('Web.Settings.Bubbles'))}</label>${seg('voiceBubbles', o.voiceBubbles, p.voiceBubbles)}
           ${s.editor ? `<label></label><small class="dim">${esc(t('Settings.EditorNote'))}</small>` : ''}</div>
         ${sec('hourglass', t('Settings.TabGame'), 'GAME')}
