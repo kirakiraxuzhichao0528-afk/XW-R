@@ -140,8 +140,47 @@ function candles(B, g, x, y, z, n, r, k = 1) {
 // 格子石基：外圈一道路缘石，里面铺错缝地砖（砖缝被墨线勾出来），缝里偶尔长苔、冒草
 const SQ3 = Math.sqrt(3);
 const inHex = (x, z, R) => Math.abs(x) <= R * SQ3 / 2 && Math.abs(z) + Math.abs(x) / SQ3 <= R;
-// 格子地砖与路缘石：用户 2026-11-01 看过后定不要（太丑、格边一圈砖不要），保留函数名免得各建造函数改调用
-function hexBase(B, top, cols, seed) { void B; void top; void cols; void seed; }
+// 建筑脚下的地（用户 2026-11-02 定：不要铺满整格的密砖、不要格边一圈路缘石）：门前、屋脚十几块大小不一的不规则大石板，
+// 石缝里是草；越往格边越稀，格边只剩草，相邻两格自然接上（咩咩启示录的铺地、Dorfromantik 的草地过渡）。
+// 整片区域底下的踩实土色由地表画（样张 style_cluster.html 的地表画布、UE 的地表材质），格与格之间的小路是 pathStub
+function hexBase(B, top, cols = [C.stone, C.stone2, C.stone3], seed = 3) {
+	const r = rng(seed * 7 + 1);
+	let placed = 0;
+	for (let k = 0; k < 400 && placed < 18; k++) {
+		const x = (r() - .5) * 1.7, z = (r() - .5) * 1.9;
+		if (!inHex(x, z, 0.86)) continue;
+		const d = Math.min(1, Math.hypot(x, z * 0.9) / 0.86), front = z > 0.15 ? 1 : 0.45;
+		if (r() > (1 - d * d) * front) continue;
+		const s = 0.06 + r() * 0.07;
+		B.add({ col: cols[(r() * cols.length) | 0], detail: true }, jitter(new THREE.CylinderGeometry(s, s * 1.06, 0.014, 5 + ((r() * 3) | 0)), 0.012, k + seed), T(x, 0.005, z, 0, r() * 3, 0, 1, 1, 0.7 + r() * 0.5));
+		placed++;
+	}
+	void top;
+}
+// 格与格之间的小路（B）：从格心外 0.42 米铺到格边中点（内切 1 米），沿 +Z；进游戏按挨着的区域转向摆，两格的半截在格边对上
+export function pathStub(seed = 5) {
+	const g = new THREE.Group(), B = new Batch(), r = rng(seed);
+	for (let z = 0.42; z < 1.0; z += 0.055) {
+		const w = 0.13 + (r() - .5) * 0.03, x0 = (r() - .5) * 0.03;
+		B.add({ col: r() < 0.5 ? C.dirt : C.dirt_lt }, new THREE.BoxGeometry(w, 0.006, 0.06), T(x0, 0.003, z, 0, (r() - .5) * 0.2, 0));
+		if (r() < 0.7) { const s = 0.025 + r() * 0.03; B.add({ col: [C.stone, C.stone2, C.stone3][(r() * 3) | 0], detail: true }, jitter(new THREE.CylinderGeometry(s, s, 0.012, 6), 0.008, Math.round(z * 100)), T(x0 + (r() - .5) * 0.08, 0.008, z, 0, r() * 3, 0, 1, 1, 0.8)); }
+	}
+	B.into(g); return g;
+}
+// 参差的平台基（内城没城墙时）：中间一块实心台，四周一圈大小不一的大石块参差地伸出去，台脚散几块落石、长草，不要整块直边的板子
+function raggedPodium(B, cx, y, cz, w, h, d, cols, seed) {
+	const r = rng(seed);
+	masonryBox(B, cx, y, cz, w - 0.12, h, d - 0.12, cols, seed, 0.06);
+	const per = 2 * (w + d), n = Math.round(per / 0.11);
+	for (let i = 0; i < n; i++) {
+		let t = i / n * per, x, z;
+		if (t < w) { x = -w / 2 + t; z = d / 2; } else if ((t -= w) < d) { x = w / 2; z = d / 2 - t; } else if ((t -= d) < w) { x = w / 2 - t; z = -d / 2; } else { t -= w; x = -w / 2; z = -d / 2 + t; }
+		const s = 0.07 + r() * 0.06, hh = h * (0.55 + r() * 0.5);
+		B.add(cols[(r() * cols.length) | 0], jitter(new THREE.BoxGeometry(s * 1.4, hh, s * 1.2), 0.012, i + seed), T(cx + x * (0.94 + r() * 0.06), y + hh / 2, cz + z * (0.94 + r() * 0.06), 0, r() * 0.6, 0));
+		if (r() < 0.25) mossBlob(B, cx + x, y + hh, cz + z, 0.03 + r() * 0.02, i);
+	}
+	for (let i = 0; i < 10; i++) { const a = r() * 6.28; B.add(cols[(r() * cols.length) | 0], jitter(new THREE.DodecahedronGeometry(0.025 + r() * 0.03, 0), 0.008, i), T(cx + Math.cos(a) * (w / 2 + 0.1), y + 0.015, cz + Math.sin(a) * (d / 2 + 0.1), r(), r(), 0, 1, 0.6, 1)); }
+}
 const STONE = [C.stone, C.stone2, C.stone3], MARBLE = [C.marble, C.stone3, 0xd4cfc2], ASHLAR = [C.stone3, 0xc6c1b2, C.stone];   // 第一个是墙面色，其余是点缀石
 
 // ---------- 圣堂区 HolySite ----------
@@ -400,7 +439,7 @@ export function cityCenter({ pop = 2, walls = 1, palace = true, granary = true, 
 		B.add({ col: 0x4a2a7a, emi: true }, new THREE.PlaneGeometry(0.1, 0.18), T(0, y + 0.09, gz - 0.05));
 		for (let k = 0; k < 5; k++) B.add(GOLD, new THREE.SphereGeometry(0.02 + (k % 2) * 0.01, 8, 6), T(-0.12 + k * 0.06, y + 0.48 + (k % 2) * 0.04, gz));
 		for (const s of [-1, 1]) banner(B, s * 0.17, y + 0.36, gz + 0.06, civ, 1.8);
-	} else masonryBox(B, 0, y, bz, bw, baseH, bd, STONE, seed, 0.035);
+	} else raggedPodium(B, 0, y, bz, bw, baseH, bd, STONE, seed);
 	if (walls === 1) for (const s of [-1, 1]) skull(B, s * 0.1, y + 0.47, gz + 0.09, 0, 0.8);
 	B = BB;
 	const y1 = y + baseH, hallH = pop >= 3 ? 0.28 : 0.36, hw = 0.8, hd = 0.54, hz = bz - 0.1;

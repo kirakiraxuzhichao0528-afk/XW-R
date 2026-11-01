@@ -7,8 +7,12 @@ import { GOLD, shade, masonryBox, masonryDrum, tiledGable, coneRoof, finial, col
 
 const R = 1.1547, SQ3 = Math.sqrt(3);
 const inHex = (x, z, k = 0.92) => Math.abs(x) <= R * k * SQ3 / 2 && Math.abs(z) + Math.abs(x) / SQ3 <= R * k;
-// 一块贴合格子的地（薄六边形），盖住格子本来的颜色
-function patch(B, col, k = 0.96, y = 0.004) { B.add({ col }, new THREE.CylinderGeometry(R * k, R * k, 0.008, 6), T(0, y, 0)); }
+// 改良底下的地色：几团不规则的斑叠在一起（用户 2026-11-02：成片时不要露出六边形的硬边），中间实、往外散
+function patch(B, col, k = 0.96, y = 0.004) {
+	const r = rng(col & 0xffff);
+	B.add({ col }, new THREE.CylinderGeometry(0.55 * k, 0.6 * k, 0.008, 11), T(0, y, 0, 0, r() * 3, 0, 1, 1, 0.9));
+	for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28 + r() * 0.5, d = 0.42 + r() * 0.2, s = 0.2 + r() * 0.15; B.add({ col }, new THREE.CylinderGeometry(s, s * 1.05, 0.008, 9), T(Math.cos(a) * d * k, y - 0.001, Math.sin(a) * d * k, 0, r() * 3, 0, 1, 1, 0.7 + r() * 0.4)); }
+}
 // 格边一圈矮土埂 / 矮石墙 / 木栅：用户 2026-11-02 定不要格边围一圈（成片时一格一格很突兀），保留函数名免得改调用
 function edge(B, kind) { void B; void kind; }
 // 骷髅稻草人：十字木架、破布、骷髅头、红绳

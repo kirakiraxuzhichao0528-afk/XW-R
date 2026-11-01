@@ -1,7 +1,7 @@
 // 画风重做：要导进 UE 的样张件清单（build_style_models.mjs 导出、style_gallery.html 审核都读它）。一项 = 一个 glb：
 // name、make(civ)（建出 THREE.Group；导出时 civ 传 export.mjs 的占位色，审核页传真文明色）、piece（导哪一部分，默认 body）、batch（第几批，审核页筛选）。
 // 名字前缀 Lamb_；摆法写在 Content/XW/Data/MapModels.csv（区域按档 District 行，楼按 Building 行，挂件按 piece）。
-import { holySite, cityCenter, campus } from './build.mjs';
+import { holySite, cityCenter, campus, pathStub } from './build.mjs';
 import { barracks, forge, market, harbor, grove, council, bardPlaza } from './batch1.mjs';
 import { arena, envoy } from './batch2.mjs';
 import { GOD_DISTRICTS, godDistrict, godBuilding } from './batch3.mjs';
@@ -15,7 +15,8 @@ const add = (name, make, piece = 'body', o = {}) => M.push({ name, make, piece, 
 export const BATCH_NAMES = { 1: '1 区域（上）', 2: '2 区域（下）与内城变体', 3: '3 神的专属区域', 4: '4 政体与教义', 5: '5 改良', 6: '6 神的改良与工地', 7: '7 植被' };
 
 // ---------- 第 1 批：区域（上） ----------
-add('Lamb_Foundation', civ => holySite({ tier: 0, civ }), 'body', { note: '没建楼的区域' });   // 没建楼的区域：划好地基、立了木桩
+add('Lamb_Foundation', civ => holySite({ tier: 0, civ }), 'body', { note: '没建楼的区域' });
+add('Lamb_Path', () => pathStub(5), 'body', { note: '格与格之间的小路（按挨着的区域转向摆）' });   // 没建楼的区域：划好地基、立了木桩
 for (const t of [1, 2]) {
 	const era = t === 1 ? '远古' : '古典';
 	add(`Lamb_HolySite_T${t}`, civ => holySite({ tier: t, civ }), 'body', { note: `圣堂 ${era}` });
