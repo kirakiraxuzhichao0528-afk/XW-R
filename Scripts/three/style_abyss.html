@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>深渊样张</title>
+<style>
+	/* 画风重做：没见过的地方 = 深渊（用户 2026-11-01 定）的样张。整屏三维，单一深色外观 */
+	:root { --bar: #140d12e0; --fg: #efe4cc; --dim: #b9ab95; --btn: #2a1f26; --line: #4d3b45; --on: #c8263a; --on-fg: #fff3e6; color-scheme: dark; }
+	html, body { height: 100%; }
+	body { margin: 0; background: #0e0a12; color: var(--fg); font: 13px/1.6 system-ui, "Microsoft YaHei", sans-serif; overflow: hidden; }
+	canvas { display: block; }
+	#bar { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); background: var(--bar); padding: 8px 12px; border-radius: 6px; max-width: calc(100% - 48px); display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+	#bar .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+	#bar .lab { color: var(--dim); }
+	#bar button { background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	#bar button.on { background: var(--on); color: var(--on-fg); border-color: var(--on); }
+	#bar button:focus-visible, #bar input:focus-visible { outline: 2px solid var(--on); outline-offset: 1px; }
+	#bar input[type=range] { width: 110px; vertical-align: middle; accent-color: var(--on); }
+	#bar output { display: inline-block; min-width: 3.2em; color: var(--dim); }
+	#hint { color: var(--dim); max-width: 60em; }
+	#hide { position: absolute; right: calc(12px + env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 2; background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	#bar.closed { display: none; }
+	@media (max-width: 640px) { #bar { font-size: 12px; padding: 6px 8px; } #hint { display: none; } }
+</style>
+</head>
+<body>
+<button id="hide">收起面板</button>
+<div id="bar">
+	<div class="row">
+		<span class="lab">没见过的地方</span><button data-void="abyss" class="on">深渊</button><button data-void="cloud">丁 · 蓝灰云（现在）</button>
+		<span class="lab">探索范围</span><input id="reach" type="range" min="3" max="12" step="0.5" value="5"> <output id="reachv"></output>
+	</div>
+	<div class="row">
+		<span class="lab">镜头</span><button data-cam="near">近看边缘</button><button data-cam="mid" class="on">中景</button><button data-cam="far">远看</button>
+		<span class="lab">时间</span><input id="tod" type="range" min="0" max="24" step="0.1" value="10"> <output id="todv"></output>
+		<span class="lab">季节</span><button data-season="1" class="on">夏</button><button data-season="3">冬</button>
+	</div>
+	<div id="hint">深渊：没见过的格子不画，见过的格子边缘的崖壁一直落进暗紫色的深处；下面往上飘紫色光点，黑暗里有红眼在眨，很深的地方有巨大的触须影子缓缓摆动；边缘浮着几块碎石。拖「探索范围」看边界怎么跟着变（游戏里是你的认知范围）。「丁」是现在游戏里的蓝灰云盖法，拿来对比。</div>
+</div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+<script type="module">
+// 画风重做：深渊样张。本地：node Scripts/three/serve.mjs 后打开 /style_abyss.html
+import { THREE, C, rng, h3, fbm, T, Batch, SH, SEASON, matFor, updateFoliage, mesh, HALOS, LIGHTS, FLAMES, makeOutline, halo, setWindowGlow } from './style/kit.mjs';
+import { holySite, cityCenter, campus } from './style/build.mjs';
+import { market } from './style/batch1.mjs';
+import { improvement } from './style/batch5.mjs';
+import { floraCluster } from './style/batch7.mjs';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const R = 1.1547, SQ3 = Math.sqrt(3), W = 25, H = 19, BOTTOM = -9, CIV = 0xc0303a, VOID = 0x0e0a12;
+const OX = SQ3 * R * (W - 0.5) / 2, OZ = 1.5 * R * (H - 1) / 2;
+const centerOf = (c, r) => [SQ3 * R * (c + 0.5 * (r & 1)) - OX, 1.5 * R * r - OZ];
+const corner = (x, z, i, k = 1) => [x + R * k * Math.sin(i * Math.PI / 3), z + R * k * Math.cos(i * Math.PI / 3)];
+const NB = [[[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]], [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]]];
+const MIN = new THREE.Vector2(-OX - 2.5, -OZ - 2.5), SIZE = new THREE.Vector2(2 * OX + 5, 2 * OZ + 5);
+SH.uMapMin.value.copy(MIN); SH.uMapSize.value.copy(SIZE);
+const S = { void: 'abyss', reach: 5, season: 1 };
+
+// 地图：草原与平原、几片林子、一两层台地；城在中间
+const tiles = [], at = (c, r) => (c >= 0 && c < W && r >= 0 && r < H) ? tiles[r * W + c] : null;
+for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+	const [x, z] = centerOf(c, r), layer = Math.min(2, Math.floor(fbm(c * 0.2 + 7, r * 0.2, 9) * 3.2));
+	tiles.push({ c, r, x, z, top: layer * 0.5, b: fbm(c * 0.3, r * 0.3, 4) > 0.5 ? 'plains' : 'grass', forest: fbm(c * 0.5, r * 0.5, 21) > 0.6 });
+}
+const CITY = [12, 9];
+for (const [dc, dr] of [[0, 0], ...NB[CITY[1] & 1]]) { const t = at(CITY[0] + dc, CITY[1] + dr); t.top = at(...CITY).top; t.forest = false; }
+const ct = at(...CITY);
+const explored = t => Math.hypot(t.x - ct.x, (t.z - ct.z) * 1.15) < S.reach * 1.6 + (fbm(t.c * 0.4, t.r * 0.4, 31) - 0.5) * 3.5;
+
+// ---------- 场景 ----------
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 500); camera.layers.enable(1);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = 1.5;
+const outline = makeOutline(renderer, camera);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 140 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02; scene.add(sun, sun.target);
+const GROUND = { grass: ['#97b06c', '#86a062', '#a49a5c', '#e2e0ea'], plains: ['#bcb46c', '#bca85a', '#c89a52', '#e4dfe4'] };
+
+// 深渊底：一张大平面，暗紫往中间发一点光，噪声云慢慢流（不受雾影响）
+const abyssMat = new THREE.ShaderMaterial({
+	uniforms: { uTime: SH.uTime, uDay: { value: 1 } },
+	vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+	fragmentShader: `uniform float uTime, uDay; varying vec3 vW;
+		float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+		float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+		void main(){ vec2 p = vW.xz * 0.12; float c = n(p + uTime * 0.02) * 0.6 + n(p * 2.3 - uTime * 0.03) * 0.4;
+			vec3 col = mix(vec3(0.03, 0.015, 0.05), vec3(0.22, 0.08, 0.32), smoothstep(0.35, 0.9, c)) * mix(1.25, 0.8, uDay);
+			gl_FragColor = vec4(col, 1.0); }`,
+	fog: false,
+});
+const abyssFloor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), abyssMat); abyssFloor.position.y = BOTTOM; abyssFloor.layers.set(1); scene.add(abyssFloor);
+// 往上飘的光点
+const MOTES = (() => { const n = 500, r = rng(41), pos = new Float32Array(n * 3), spd = []; for (let i = 0; i < n; i++) { pos[i * 3] = MIN.x + r() * SIZE.x; pos[i * 3 + 1] = BOTTOM + r() * 8; pos[i * 3 + 2] = MIN.y + r() * SIZE.y; spd.push(0.15 + r() * 0.4); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xb070ff, size: 0.12, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); m.layers.set(1); m.userData.spd = spd; scene.add(m); return m; })();
+// 深处的触须影子：几根很长的暗紫螺旋，慢慢摆
+const TENTS = [];
+{ const r = rng(7); for (let k = 0; k < 7; k++) { const g = new THREE.Group(), B = new Batch(), segs = 26, h = 6 + r() * 4; for (let i = 0; i < segs; i++) { const t = i / segs, rad = 0.45 * (1 - t) + 0.05; B.add({ col: 0x2a1438, snow: false }, new THREE.SphereGeometry(rad, 8, 6), T(Math.sin(t * 5) * 0.6 * t, t * h, Math.cos(t * 4) * 0.4 * t)); } B.into(g, { cast: false }); const a = r() * 6.28, d = 14 + r() * 10; g.position.set(ct.x + Math.cos(a) * d, BOTTOM - 1, ct.z + Math.sin(a) * d * 0.8); g.userData.ph = r() * 6; scene.add(g); TENTS.push(g); } }
+// 红眼：成对，按自己的节奏眨
+const EYES = [];
+function eyePair(x, y, z, s) { const e = new THREE.Group(), B = new Batch(); for (const sd of [-1, 1]) B.add({ col: C.red_glow, emi: true }, new THREE.SphereGeometry(0.08 * s, 8, 6), T(sd * 0.16 * s, 0, 0, 0, 0, sd * 0.3, 1.3, 0.7, 0.5)); B.into(e, { cast: false }); for (const sd of [-1, 1]) { const h = halo(C.red_glow, 0.9 * s, 'eye'); h.position.set(sd * 0.16 * s, 0, 0.05); e.add(h); } e.position.set(x, y, z); e.userData.ph = Math.random() * 20; e.userData.period = 4 + Math.random() * 5; scene.add(e); EYES.push(e); return e; }
+
+// ---------- 地块与内容：按探索范围重建 ----------
+const G = new THREE.Group(); scene.add(G);
+let groundTex = null;
+function paintGround(list) {
+	const PX = 36, CW = Math.round(SIZE.x * PX), CH = Math.round(SIZE.y * PX), P = (x, z) => [(x - MIN.x) * PX, (z - MIN.y) * PX];
+	const base = document.createElement('canvas'); base.width = CW; base.height = CH; const b = base.getContext('2d');
+	for (const t of list) { b.fillStyle = GROUND[t.b][S.season]; b.beginPath(); for (let i = 0; i < 6; i++) { const [cx, cz] = corner(t.x, t.z, i, 1.05), [px, py] = P(cx, cz); i ? b.lineTo(px, py) : b.moveTo(px, py); } b.fill(); }
+	const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d'), r = rng(77);
+	x.filter = 'blur(9px)'; x.drawImage(base, 0, 0); x.filter = 'none'; x.globalAlpha = 0.55; x.drawImage(base, 0, 0); x.globalAlpha = 1;
+	for (let i = 0; i < 2000; i++) { x.globalAlpha = 0.05 + r() * 0.08; x.fillStyle = r() < 0.6 ? '#000' : '#fffbe8'; x.beginPath(); x.ellipse(r() * CW, r() * CH, 4 + r() * 18, 3 + r() * 10, r() * 3, 0, 6.28); x.fill(); }
+	const tex = new THREE.CanvasTexture(c); tex.flipY = false; return tex;
+}
+function rebuild() {
+	G.traverse(m => { if (m.isMesh) m.geometry.dispose(); if (m.isLight && LIGHTS.includes(m)) LIGHTS.splice(LIGHTS.indexOf(m), 1); if (m.isSprite && HALOS.includes(m)) HALOS.splice(HALOS.indexOf(m), 1); });
+	G.clear(); for (const e of EYES) scene.remove(e); EYES.length = 0;
+	const abyss = S.void === 'abyss', list = tiles.filter(t => !abyss || explored(t)), edge = new Set();
+	for (const t of list) if (NB[t.r & 1].some(([dc, dr]) => { const n = at(t.c + dc, t.r + dr); return !n || !explored(n); })) edge.add(t);
+	// 顶面与崖壁：崖壁按崖顶的地色 → 土 → 暗紫，深渊一侧一直落到底
+	const tp = [], tu = [], sp = [], sc = [], col = new THREE.Color();
+	for (const t of list) for (let i = 0; i < 6; i++) {
+		const [ax, az] = corner(t.x, t.z, i), [bx, bz] = corner(t.x, t.z, i + 1);
+		for (const [px, pz] of [[t.x, t.z], [ax, az], [bx, bz]]) { tp.push(px, t.top, pz); tu.push((px - MIN.x) / SIZE.x, (pz - MIN.y) / SIZE.y); }
+		const lip = new THREE.Color(GROUND[t.b][1]).multiplyScalar(0.62), soil = new THREE.Color(0x5a3c33), deep = new THREE.Color(abyss ? 0x2a1438 : 0x24181a), bottom = new THREE.Color(VOID);
+		const ys = [t.top, t.top - 0.07, t.top - 1.2, abyss && edge.has(t) ? BOTTOM : t.top - 2.5, abyss && edge.has(t) ? BOTTOM : t.top - 2.5], cs = [lip, soil, soil.clone().multiplyScalar(0.6), deep, bottom];
+		for (let k = 0; k < 3; k++) { const y0 = ys[k], y1 = ys[k + 1], c0 = cs[k], c1 = cs[k + 1]; for (const [qx, qy, qz, qc] of [[ax, y0, az, c0], [bx, y1, bz, c1], [bx, y0, bz, c0], [ax, y0, az, c0], [ax, y1, az, c1], [bx, y1, bz, c1]]) { sp.push(qx, qy, qz); col.copy(qc); sc.push(col.r, col.g, col.b); } }
+	}
+	const top = new THREE.BufferGeometry(); top.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3)); top.setAttribute('uv', new THREE.Float32BufferAttribute(tu, 2)); top.computeVertexNormals();
+	const side = new THREE.BufferGeometry(); side.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); side.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3)); side.computeVertexNormals();
+	groundTex = paintGround(list);
+	G.add(mesh(top, { col: 0xffffff, map: groundTex, snow: false }, { cast: false }), mesh(side, { col: 0xffffff, snow: false }, { cast: false }));
+	// 植被、城
+	const r = rng(9);
+	for (const t of list) {
+		if (Math.hypot(t.c - CITY[0], t.r - CITY[1]) < 1.5) continue;
+		const kinds = t.forest ? ['Forest_Decid', 'Forest_Decid', 'Forest_Under'] : t.b === 'plains' ? ['Plains_Grass', 'Plains_Sage', 'Plains_Tree'] : ['Grass_Clump', 'Grass_FlowersRW', 'Grass_Bush', 'Grass_Tree', 'Grass_Rocks'];
+		const n = t.forest ? 3 : 1 + ((r() * 2) | 0);
+		for (let k = 0; k < n; k++) { const a = r() * 6.28, d = Math.sqrt(r()) * 0.55, o = floraCluster(t.forest ? kinds[Math.min(k, 2)] : kinds[(r() * kinds.length) | 0], (t.c + t.r + k) % 4 + 1); o.position.set(t.x + Math.cos(a) * d, t.top, t.z + Math.sin(a) * d); G.add(o); }
+	}
+	const place = (o, c, rr) => { const t = at(c, rr); o.position.set(t.x, t.top, t.z); G.add(o); };
+	place(cityCenter({ pop: 3, walls: 1, civ: CIV }), ...CITY);
+	place(holySite({ tier: 1, civ: CIV }), CITY[0] + 1, CITY[1]); place(campus({ tier: 1, civ: CIV }), CITY[0] - 1, CITY[1]); place(market({ tier: 1, civ: CIV }), CITY[0], CITY[1] - 1);
+	place(improvement('Farm', { civ: CIV }), CITY[0] + 1, CITY[1] + 1);
+	if (abyss) {
+		// 边缘浮着的碎石：每个边缘格朝深渊那侧飘一两块
+		const B = new Batch();
+		for (const t of edge) for (const [dc, dr] of NB[t.r & 1]) { const n = at(t.c + dc, t.r + dr); if (n && explored(n)) continue; if (r() > 0.35) continue; const [nx, nz] = n ? [n.x, n.z] : [t.x + dc * 2, t.z + dr * 1.7]; const dx = nx - t.x, dz = nz - t.z, k = 0.62 + r() * 0.25; B.add(r() < 0.5 ? 0x5a3c33 : 0x4a3a40, new THREE.DodecahedronGeometry(0.08 + r() * 0.12, 0), T(t.x + dx * k, t.top - 0.6 - r() * 1.5, t.z + dz * k, r(), r(), 0)); }
+		B.into(G);
+		// 红眼：沿边缘外侧的深处
+		const E = [...edge]; for (let k = 0; k < 14; k++) { const t = E[(r() * E.length) | 0], dx = t.x - ct.x, dz = t.z - ct.z, l = Math.hypot(dx, dz) || 1, d = 1.5 + r() * 3.5; const e = eyePair(t.x + dx / l * d, BOTTOM + 2 + r() * 4, t.z + dz / l * d, 0.8 + r() * 0.8); e.lookAt(ct.x, e.position.y, ct.z); }
+	}
+	abyssFloor.visible = abyss; MOTES.visible = abyss; for (const g of TENTS) g.visible = abyss;
+	outline.post.uniforms.fogOn.value = abyss ? 0 : 1;
+	if (!abyss) { const mc = document.createElement('canvas'); mc.width = 256; mc.height = Math.round(256 * SIZE.y / SIZE.x); const x = mc.getContext('2d'), k = mc.width / SIZE.x; x.fillStyle = '#fff'; x.fillRect(0, 0, mc.width, mc.height); x.filter = 'blur(4px)'; x.fillStyle = '#000'; for (const t of tiles) if (explored(t)) { x.beginPath(); for (let i = 0; i < 6; i++) { const [cx, cz] = corner(t.x, t.z, i); i ? x.lineTo((cx - MIN.x) * k, (cz - MIN.y) * k) : x.moveTo((cx - MIN.x) * k, (cz - MIN.y) * k); } x.fill(); } const tx = new THREE.CanvasTexture(mc); tx.flipY = false; outline.post.uniforms.fogMask.value = tx; outline.post.uniforms.fogMin.value.copy(MIN); outline.post.uniforms.fogSize.value.copy(SIZE); outline.post.uniforms.fogY.value = 1.9; }
+	scene.traverse(o => { if (o.isMesh && (o.userData.col !== undefined || o.userData.fol)) o.material = matFor(o.userData, 'toon'); });
+	seasonApply(); applyLight();
+}
+{ const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#ff0000'; x.fillRect(0, 0, 4, 4); SH.uSnowMask.value = new THREE.CanvasTexture(c); }
+function seasonApply() { SEASON.a = SEASON.b = S.season; SEASON.t = 1; SH.uSnow.value = S.season === 3 ? 1 : 0; const hidden = updateFoliage(); scene.traverse(o => { if (o.isMesh && o.userData.fol) o.visible = !hidden.has(o.userData.fol); }); }
+
+// 昼夜（同其它样张）；深渊里夜里光点和红眼更亮
+const KEYS = [
+	{ h: 0, bg: 0x0b0a22, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, lamp: 1, halo: 1, vig: 0.6, day: 0.25 },
+	{ h: 5, bg: 0x0f0f2c, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, lamp: 1, halo: 1, vig: 0.6, day: 0.25 },
+	{ h: 6.5, bg: 0x6a5a8a, sunC: 0xffb07a, sunI: 1.3, hemiS: 0xa894c8, hemiG: 0x3a2a30, hemiI: 0.95, lamp: 0.55, halo: 0.6, vig: 0.5, day: 0.65 },
+	{ h: 9, bg: 0x8fb4d8, sunC: 0xfff1d8, sunI: 1.9, hemiS: 0xd8e0ff, hemiG: 0x5a4a40, hemiI: 1.1, lamp: 0.04, halo: 0.3, vig: 0.38, day: 1 },
+	{ h: 15.5, bg: 0x8fb4d8, sunC: 0xfff0d0, sunI: 1.9, hemiS: 0xd8e0ff, hemiG: 0x5a4a40, hemiI: 1.1, lamp: 0.04, halo: 0.3, vig: 0.38, day: 1 },
+	{ h: 18, bg: 0x7a3a5a, sunC: 0xff8a50, sunI: 1.3, hemiS: 0xb084a8, hemiG: 0x40202a, hemiI: 0.95, lamp: 0.6, halo: 0.7, vig: 0.5, day: 0.6 },
+	{ h: 19.8, bg: 0x14102e, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, lamp: 1, halo: 1, vig: 0.6, day: 0.3 },
+	{ h: 24, bg: 0x0b0a22, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, lamp: 1, halo: 1, vig: 0.6, day: 0.25 },
+];
+const CK = ['bg', 'sunC', 'hemiS', 'hemiG'], L = {}, ca = new THREE.Color(), cb = new THREE.Color();
+let TOD = 10;
+function applyLight() {
+	let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1].h <= TOD) i++;
+	const a = KEYS[i], b = KEYS[i + 1], t = (TOD - a.h) / (b.h - a.h);
+	for (const k of Object.keys(a)) if (k !== 'h') L[k] = CK.includes(k) ? ca.set(a[k]).lerp(cb.set(b[k]), t).getHex() : a[k] + (b[k] - a[k]) * t;
+	const el = Math.sin((TOD - 6) / 12 * Math.PI), az = (TOD - 6) / 12 * Math.PI, up = el > -0.02;
+	const dir = up ? new THREE.Vector3(Math.cos(az), Math.max(el, 0.05), 0.45).normalize() : new THREE.Vector3(-Math.cos(az), Math.max(-el, 0.05), 0.4).normalize();
+	sun.position.copy(dir).multiplyScalar(60); sun.color.set(L.sunC); sun.intensity = L.sunI;
+	hemi.color.set(L.hemiS); hemi.groundColor.set(L.hemiG); hemi.intensity = L.hemiI;
+	scene.background = new THREE.Color(S.void === 'abyss' ? VOID : L.bg);
+	abyssMat.uniforms.uDay.value = L.day; MOTES.material.opacity = 0.45 + 0.45 * (1 - L.day);
+	for (const l of LIGHTS) l.intensity = l.userData.base * L.lamp * 2.2;
+	for (const h of HALOS) h.material.opacity = h.userData.kind === 'eye' ? 0.95 : L.halo;
+	setWindowGlow(0.08 + 0.92 * Math.max(0, 1 - L.day * 1.25));
+	outline.post.uniforms.vig.value = L.vig; outline.post.uniforms.fogDay.value = L.day;
+	$('todv').textContent = `${String(Math.floor(TOD)).padStart(2, '0')}:${String(Math.floor(TOD % 1 * 60)).padStart(2, '0')}`;
+}
+function $(id) { return document.getElementById(id); }
+function group(attr, fn) { document.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { document.querySelectorAll(`[data-${attr}]`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset[attr]); }); }
+function look(v) {
+	if (v === 'near') { const t = tiles.filter(explored).reduce((a, b) => (b.x > a.x ? b : a)); controls.target.set(t.x + 2, t.top - 3, t.z); camera.position.set(t.x - 3, t.top + 2.6, t.z + 3.5); }
+	else { const d = v === 'mid' ? 30 : 50; controls.target.set(ct.x, 0, ct.z); camera.position.set(ct.x, Math.sin(0.95) * d, ct.z + Math.cos(0.95) * d); }
+	controls.update();
+}
+group('void', v => { S.void = v; rebuild(); });
+group('cam', look);
+group('season', v => { S.season = +v; rebuild(); });
+const reach = $('reach'); reach.oninput = () => { S.reach = +reach.value; $('reachv').textContent = reach.value; }; reach.onchange = () => rebuild(); $('reachv').textContent = reach.value;
+$('tod').oninput = e => { TOD = +e.target.value; applyLight(); };
+$('hide').onclick = () => { $('bar').classList.toggle('closed'); $('hide').textContent = $('bar').classList.contains('closed') ? '展开面板' : '收起面板'; };
+function resize() { const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2), ss = pr >= 2 ? 1 : 1.5; renderer.setPixelRatio(pr); renderer.setSize(w, h); outline.setSize(Math.round(w * pr * ss), Math.round(h * pr * ss)); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+rebuild(); look('mid');
+const clock = new THREE.Clock(); let last = 0;
+renderer.setAnimationLoop(() => {
+	const t = clock.getElapsedTime(), dt = Math.min(0.1, t - last); last = t; SH.uTime.value = t; outline.post.uniforms.time.value = t % 1000; controls.update();
+	for (const f of FLAMES) f.scale.set(1 + Math.sin(t * 13) * 0.06, 1 + Math.sin(t * 9.3) * 0.12, 1);
+	if (MOTES.visible) { const p = MOTES.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + MOTES.userData.spd[i] * dt; if (y > 0.5) y = BOTTOM; p.setY(i, y); } p.needsUpdate = true; }
+	for (const e of EYES) { const k = (t + e.userData.ph) % e.userData.period; e.scale.y = k < 0.15 ? 0.12 : 1; }
+	for (const g of TENTS) { g.rotation.z = Math.sin(t * 0.25 + g.userData.ph) * 0.15; g.rotation.x = Math.cos(t * 0.2 + g.userData.ph) * 0.1; }
+	outline.render(scene);
+});
+void h3;
+</script>
+</body>
+</html>
