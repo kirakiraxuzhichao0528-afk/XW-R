@@ -34,7 +34,7 @@ CharacterMaker.NoSaved,暂无已保存的角色。完成后在下方输入名字
 CharacterMaker.PctHigh,高于 {Percent}% 的人 · 少见
 CharacterMaker.PctLow,高于 {Percent}% 的人 · 偏低
 CharacterMaker.PctMid,高于 {Percent}% 的人
-CharacterMaker.PctTop,高于 {Percent}% 的人
+CharacterMaker.PctTop,高于 {Percent}% 的人 · 百里挑一
 CharacterMaker.PersonalityNone,尚未设定性格
 CharacterMaker.PersonalityNote,作答：按八维的分数找最像的一型。随机：按人群里各型的比例抽一型。两条路用同一套标准。
 CharacterMaker.PersonalityRandom,随机

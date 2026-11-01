@@ -5,32 +5,32 @@
 SignatureSkills.Skill.200003.Name,万骑惊雷斩
 SignatureSkills.Skill.200003.Target,敌单体
 SignatureSkills.Skill.200003.Chance,35%
-SignatureSkills.Skill.200003.Effect,猛攻眩晕或混乱中的敌人 275%；再猛攻距离内随机一个敌人 275%，并让他眩晕 2 回合
+SignatureSkills.Skill.200003.Effect,猛攻眩晕或混乱中的敌人 275%；再猛攻距离内随机一个敌人 275%，并使其眩晕 2 回合
 SignatureSkills.Skill.200003.Scaling,伤害受力量影响；眩晕：智力（对抗）
 SignatureSkills.Skill.200010.Name,八荒六合唯我独步
-SignatureSkills.Skill.200010.Target,自己
+SignatureSkills.Skill.200010.Target,自身
 SignatureSkills.Skill.200010.Chance,—
 SignatureSkills.Skill.200010.Effect,交战开始后 4 回合：力量 +4.5、普攻距离 +1、免控；受普攻反击 200%；嘲讽距离内所有敌人
 SignatureSkills.Skill.200010.Scaling,力量 +4.5 固定；反击受力量影响
 SignatureSkills.Skill.200012.Name,双星贯月
 SignatureSkills.Skill.200012.Target,2~3 个敌人
 SignatureSkills.Skill.200012.Chance,35%
-SignatureSkills.Skill.200012.Effect,攻击两次各 140%，每次随机选择目标；首次被打中的人攻击伤害 −50%，1 回合
+SignatureSkills.Skill.200012.Effect,攻击两次各 140%，每次随机选择目标；首次被命中的人攻击伤害 −50%，1 回合
 SignatureSkills.Skill.200012.Scaling,伤害受力量影响；降伤：智力（对抗）
 SignatureSkills.Skill.200013.Name,血染黄泉修罗道
-SignatureSkills.Skill.200013.Target,自己
+SignatureSkills.Skill.200013.Target,自身
 SignatureSkills.Skill.200013.Chance,—
-SignatureSkills.Skill.200013.Effect,放弃发动主动术式，换来攻击伤害 +120%
+SignatureSkills.Skill.200013.Effect,放弃发动主动术式，换取攻击伤害 +120%
 SignatureSkills.Skill.200013.Scaling,不缩放
 SignatureSkills.Skill.200021.Name,银鳞苍龙破阵
 SignatureSkills.Skill.200021.Target,随机敌人 ×2
 SignatureSkills.Skill.200021.Chance,50%
-SignatureSkills.Skill.200021.Effect,攻击两次各 150%；首次被打中的人受到的攻击与策略伤害 +20%，直到脱离交战，最多叠 3 层
+SignatureSkills.Skill.200021.Effect,攻击两次各 150%；首次被命中的人受到的攻击与策略伤害 +20%，持续至脱离交战，最多叠加 3 层
 SignatureSkills.Skill.200021.Scaling,伤害受力量影响；易伤：力量（对抗）
 SignatureSkills.Skill.200024.Name,百兽相噬之计
 SignatureSkills.Skill.200024.Target,3 个敌人
 SignatureSkills.Skill.200024.Chance,30%
-SignatureSkills.Skill.200024.Effect,策略攻击 153%，并禁疗 2 回合；有人已经在禁疗中，就让一个敌人混乱 1 回合
+SignatureSkills.Skill.200024.Effect,策略攻击 153%，并禁疗 2 回合；有人已经在禁疗中，就使一个敌人混乱 1 回合
 SignatureSkills.Skill.200024.Scaling,智力；控制：智力（对抗）
 SignatureSkills.Skill.200030.Name,九霄龙诏·涤尘
 SignatureSkills.Skill.200030.Target,3 个友方
@@ -45,27 +45,27 @@ SignatureSkills.Skill.200070.Scaling,增伤：力量
 SignatureSkills.Skill.200251.Name,焚天业火·归墟
 SignatureSkills.Skill.200251.Target,攻击目标
 SignatureSkills.Skill.200251.Chance,必发
-SignatureSkills.Skill.200251.Effect,普攻后让目标燃烧 150%，2 回合；目标已经在本术式的燃烧中，就引爆剩下的燃烧伤害，并让它和相邻格的敌人燃烧 270%，1 回合
+SignatureSkills.Skill.200251.Effect,普攻后使目标燃烧 150%，2 回合；目标已经在本术式的燃烧中，就引爆剩下的燃烧伤害，并使它和相邻格的敌人燃烧 270%，1 回合
 SignatureSkills.Skill.200251.Scaling,智力
 SignatureSkills.Skill.200268.Name,断钢无念一闪
 SignatureSkills.Skill.200268.Target,敌单体
 SignatureSkills.Skill.200268.Chance,50%
-SignatureSkills.Skill.200268.Effect,攻击 300%，无视目标耐力，并让他沉默 1 回合；到自己下回合行动前，目标每受 1 次攻击伤害就追打 120%，最多 2 次
+SignatureSkills.Skill.200268.Effect,攻击 300%，无视目标耐力，并使其沉默 1 回合；到自身下回合行动前，目标每受 1 次攻击伤害就追攻击 120%，最多 2 次
 SignatureSkills.Skill.200268.Scaling,伤害受力量影响；沉默：智力（对抗）
 SignatureSkills.Skill.200283.Name,独断江天
 SignatureSkills.Skill.200283.Target,敌我群体
 SignatureSkills.Skill.200283.Chance,50%
-SignatureSkills.Skill.200283.Effect,先攻击一群友方 60%，并从伤兵中恢复自身神性（恢复率 120%）；再对一群敌人策略攻击 160%，每发动一次这部分伤害率 +30%，叠到脱离交战
+SignatureSkills.Skill.200283.Effect,先攻击一群友方 60%，并从伤兵中恢复自身神性（恢复率 120%）；再对一群敌人策略攻击 160%，每发动一次这部分伤害率 +30%，持续至脱离交战
 SignatureSkills.Skill.200283.Scaling,智力
 SignatureSkills.Skill.200288.Name,百战不灭之躯
-SignatureSkills.Skill.200288.Target,自己
+SignatureSkills.Skill.200288.Target,自身
 SignatureSkills.Skill.200288.Chance,—
 SignatureSkills.Skill.200288.Effect,受攻击伤害后 60% 反击一个敌人 100%；受策略伤害后 40% 反击一群敌人 80%；神性首次跌破上限的 90 / 80 / 70 / 60% 时，攻击伤害 +5%、受到的恢复 +5%，最多 4 层
 SignatureSkills.Skill.200288.Scaling,反击受力量影响；两项加成：力量 · 耐力
 SignatureSkills.Skill.200292.Name,万军取首·天诛
 SignatureSkills.Skill.200292.Target,攻击目标
 SignatureSkills.Skill.200292.Chance,40%
-SignatureSkills.Skill.200292.Effect,普攻后再猛攻目标 160%；交战第 4 回合起，额外打距离 3 内一个敌人 100%
+SignatureSkills.Skill.200292.Effect,普攻后再猛攻目标 160%；交战第 4 回合起，额外攻击距离 3 内一个敌人 100%
 SignatureSkills.Skill.200292.Scaling,伤害受力量影响
 SignatureSkills.Skill.200692.Name,鬼算千机
 SignatureSkills.Skill.200692.Target,2 个敌人
@@ -75,12 +75,12 @@ SignatureSkills.Skill.200692.Scaling,控制：智力（对抗）
 SignatureSkills.Skill.200693.Name,玄谋定鼎·锁国
 SignatureSkills.Skill.200693.Target,2 个敌人
 SignatureSkills.Skill.200693.Chance,35%
-SignatureSkills.Skill.200693.Effect,敌人攻击与策略伤害 −30%，并诅咒 143%；2 回合内每次想发动追击术式，额外受诅咒 133%；每发动一次，自身策略伤害 +5%，叠到脱离交战
+SignatureSkills.Skill.200693.Effect,敌人攻击与策略伤害 −30%，并诅咒 143%；2 回合内每次尝试发动追击术式，额外受诅咒 133%；每发动一次，自身策略伤害 +5%，持续至脱离交战
 SignatureSkills.Skill.200693.Scaling,智力（对抗）
 SignatureSkills.Skill.200694.Name,风卷业火燎原
 SignatureSkills.Skill.200694.Target,3 个敌人
 SignatureSkills.Skill.200694.Chance,40%
-SignatureSkills.Skill.200694.Effect,准备 1 回合；策略攻击 111%，他们下一次受伤时额外引发燃烧 221%
+SignatureSkills.Skill.200694.Effect,准备 1 回合；策略攻击 111%，目标下一次受伤时额外引发燃烧 221%
 SignatureSkills.Skill.200694.Scaling,智力
 SignatureSkills.Skill.200769.Name,深渊囚笼
 SignatureSkills.Skill.200769.Target,3 个敌人
@@ -88,7 +88,7 @@ SignatureSkills.Skill.200769.Chance,40%
 SignatureSkills.Skill.200769.Effect,准备 1 回合；猛攻 190%，并沉默 1 回合
 SignatureSkills.Skill.200769.Scaling,伤害受力量影响；沉默：智力（对抗）
 SignatureSkills.Skill.200772.Name,夔吼·万象崩踏
-SignatureSkills.Skill.200772.Target,自己
+SignatureSkills.Skill.200772.Target,自身
 SignatureSkills.Skill.200772.Chance,—
 SignatureSkills.Skill.200772.Effect,一直处于溅射（攻击时对目标相邻格的敌人造成 60%）；每回合对距离 2 内一个敌人策略攻击 70.2%
 SignatureSkills.Skill.200772.Scaling,智力
@@ -100,17 +100,17 @@ SignatureSkills.Skill.200805.Scaling,智力
 SignatureSkills.Skill.200884.Name,幻音引蝶·生灭
 SignatureSkills.Skill.200884.Target,2 个敌人
 SignatureSkills.Skill.200884.Chance,35%
-SignatureSkills.Skill.200884.Effect,策略攻击 176% 并燃烧 1 回合（目标神性高于上限一半时再受 86%）；一群友方从伤兵中恢复（恢复率 161%），并回复 1 回合（神性低于上限一半时再捞回 82%）
+SignatureSkills.Skill.200884.Effect,策略攻击 176% 并燃烧 1 回合（目标神性高于上限一半时再受 86%）；一群友方从伤兵中恢复（恢复率 161%），并回复 1 回合（神性低于上限一半时再恢复 82%）
 SignatureSkills.Skill.200884.Scaling,智力
 SignatureSkills.Skill.200898.Name,尸山血海·京观
-SignatureSkills.Skill.200898.Target,自己
+SignatureSkills.Skill.200898.Target,自身
 SignatureSkills.Skill.200898.Chance,—
-SignatureSkills.Skill.200898.Effect,造成伤害时 70% 对目标再打一次：攻击 200% 或策略攻击 200%
+SignatureSkills.Skill.200898.Effect,造成伤害时 70% 对目标再攻击一次：攻击 200% 或策略攻击 200%
 SignatureSkills.Skill.200898.Scaling,攻击受力量影响；策略：智力
 SignatureSkills.Skill.200899.Name,断首之怒·不动明王
-SignatureSkills.Skill.200899.Target,自己
+SignatureSkills.Skill.200899.Target,自身
 SignatureSkills.Skill.200899.Chance,—
-SignatureSkills.Skill.200899.Effect,受伤后 60% 让伤害来源下一次攻击与策略伤害 −42%；每回合行动时自身受到的所有伤害 −80%，每受一次伤害这份减伤少 1/5
+SignatureSkills.Skill.200899.Effect,受伤后 60% 使伤害来源下一次攻击与策略伤害 −42%；每回合行动时自身受到的所有伤害 −80%，每受一次伤害这份减伤少 1/5
 SignatureSkills.Skill.200899.Scaling,降伤：耐力；减伤不缩放
 SignatureSkills.Skill.200955.Name,疾雷破空·万钧
 SignatureSkills.Skill.200955.Target,2~3 个友方
@@ -120,37 +120,37 @@ SignatureSkills.Skill.200955.Scaling,敏捷
 SignatureSkills.Skill.200957.Name,五兵天威·百战
 SignatureSkills.Skill.200957.Target,2 个敌人
 SignatureSkills.Skill.200957.Chance,35%
-SignatureSkills.Skill.200957.Effect,猛攻 300%；再按自己的主手武器追加：单手剑 / 大剑——先清除目标增益；马刀——自身攻击伤害 +15%，叠到脱离交战；矛——目标距离 −1，2 回合；弓——60% 目标 +1；其他——目标耐力 −36%，2 回合
+SignatureSkills.Skill.200957.Effect,猛攻 300%；再按自身的主手武器追加：单手剑 / 大剑——先清除目标增益；马刀——自身攻击伤害 +15%，持续至脱离交战；矛——目标距离 −1，2 回合；弓——60% 目标 +1；其他——目标耐力 −36%，2 回合
 SignatureSkills.Skill.200957.Scaling,伤害受力量影响；降耐：力量（对抗）
 SignatureSkills.Skill.200984.Name,恩威并施·天下归心
 SignatureSkills.Skill.200984.Target,友单体
 SignatureSkills.Skill.200984.Chance,40%
-SignatureSkills.Skill.200984.Effect,距离内智力最低的友方攻击一个随机敌人 160%；自己对 2 个敌人策略攻击 160%；两次打中同一人就让他眩晕 1 回合
-SignatureSkills.Skill.200984.Scaling,那名友方的攻击受他自己的力量影响；策略：智力；眩晕：智力（对抗）
+SignatureSkills.Skill.200984.Effect,距离内智力最低的友方攻击一个随机敌人 160%；自身对 2 个敌人策略攻击 160%；两次命中同一人就使其眩晕 1 回合
+SignatureSkills.Skill.200984.Scaling,那名友方的攻击受其自身的力量影响；策略：智力；眩晕：智力（对抗）
 SignatureSkills.Skill.200986.Name,凌霄盛怒斩
 SignatureSkills.Skill.200986.Target,攻击目标
 SignatureSkills.Skill.200986.Chance,50%
-SignatureSkills.Skill.200986.Effect,普攻后再猛攻 260%；目标神性高于上限一半就让他眩晕 1 回合，否则再攻击一次 80%~160%
+SignatureSkills.Skill.200986.Effect,普攻后再猛攻 260%；目标神性高于上限一半就使其眩晕 1 回合，否则再攻击一次 80%~160%
 SignatureSkills.Skill.200986.Scaling,伤害受力量影响；眩晕：智力（对抗）
 SignatureSkills.Skill.200987.Name,千军夺帅·天罚之矢
-SignatureSkills.Skill.200987.Target,自己
+SignatureSkills.Skill.200987.Target,自身
 SignatureSkills.Skill.200987.Chance,—
-SignatureSkills.Skill.200987.Effect,每成功普攻或发动主动 / 追击术式后二选一：打距离 3 内一个敌人 180% 并自身力量 +1.0；或策略攻击 2 个敌人 100% 并让他们智力 −0.5。属性变化叠到脱离交战
+SignatureSkills.Skill.200987.Effect,每成功普攻或发动主动 / 追击术式后二选一：攻击距离 3 内一个敌人 180% 并自身力量 +1.0；或策略攻击 2 个敌人 100% 并使目标智力 −0.5。属性变化持续至脱离交战
 SignatureSkills.Skill.200987.Scaling,攻击受力量影响；策略：智力；属性加减固定
 SignatureSkills.Skill.200993.Name,舍身护主·不坏金身
-SignatureSkills.Skill.200993.Target,自己
+SignatureSkills.Skill.200993.Target,自身
 SignatureSkills.Skill.200993.Chance,—
-SignatureSkills.Skill.200993.Effect,受到距离 1 内敌人的伤害时 60% 反击 120%；交战开始后 3 回合，敌人对距离 1 内友方的攻击伤害由自己承担
+SignatureSkills.Skill.200993.Effect,受到距离 1 内敌人的伤害时 60% 反击 120%；交战开始后 3 回合，敌人对距离 1 内友方的攻击伤害由自身承担
 SignatureSkills.Skill.200993.Scaling,反击受力量影响
 SignatureSkills.Skill.201006.Name,同仇共命·万众一心
 SignatureSkills.Skill.201006.Target,3 个友方
 SignatureSkills.Skill.201006.Chance,—
-SignatureSkills.Skill.201006.Effect,友方每受一次伤害，他身边 1 格内的友方受到的伤害 −2%、造成的伤害 +2%，最多 8 层，叠到脱离交战
+SignatureSkills.Skill.201006.Effect,友方每受一次伤害，其身边 1 格内的友方受到的伤害 −2%、造成的伤害 +2%，最多 8 层，持续至脱离交战
 SignatureSkills.Skill.201006.Scaling,智力
 SignatureSkills.Skill.200014.Name,醉生梦死·极乐天
 SignatureSkills.Skill.200014.Target,3 个友方
 SignatureSkills.Skill.200014.Chance,—
-SignatureSkills.Skill.200014.Effect,展开后 2 回合，友方受到的所有伤害 −32%；之后 1 回合友方造成的所有伤害 −50%；第 4 回合起，自己造成攻击伤害时捞回伤害值 35% 的神性，直到收起
+SignatureSkills.Skill.200014.Effect,展开后 2 回合，友方受到的所有伤害 −32%；之后 1 回合友方造成的所有伤害 −50%；第 4 回合起，自身造成攻击伤害时恢复伤害值 35% 的神性，持续至领域收起
 SignatureSkills.Skill.200014.Scaling,减伤：耐力
 SignatureSkills.Skill.200015.Name,不沉渊之城
 SignatureSkills.Skill.200015.Target,范围内所有友方
@@ -160,7 +160,7 @@ SignatureSkills.Skill.200015.Scaling,智力
 SignatureSkills.Skill.200016.Name,万蜕重生宫
 SignatureSkills.Skill.200016.Target,范围内所有友方
 SignatureSkills.Skill.200016.Chance,—
-SignatureSkills.Skill.200016.Effect,展开期间，范围内的友方受伤时 50% 捞回（恢复率 68%）；每人每生效 3 次，几率 +5%，可叠
+SignatureSkills.Skill.200016.Effect,展开期间，范围内的友方受伤时 50% 恢复（恢复率 68%）；每人每生效 3 次，几率 +5%，可叠加
 SignatureSkills.Skill.200016.Scaling,智力
 SignatureSkills.Skill.200023.Name,门钥支配庭
 SignatureSkills.Skill.200023.Target,范围内所有敌我
@@ -175,62 +175,62 @@ SignatureSkills.Skill.200027.Scaling,智力
 SignatureSkills.Skill.200246.Name,凝视寂灭野
 SignatureSkills.Skill.200246.Target,范围内所有敌人
 SignatureSkills.Skill.200246.Chance,—
-SignatureSkills.Skill.200246.Effect,展开期间，范围内已经行动过的敌人受到伤害后，50% 力量 / 耐力 / 智力 / 敏捷各 −2.0；判两次，各自独立，叠到收起
+SignatureSkills.Skill.200246.Effect,展开期间，范围内已经行动过的敌人受到伤害后，50% 力量 / 耐力 / 智力 / 敏捷各 −2.0；判两次，各自独立，持续至领域收起
 SignatureSkills.Skill.200246.Scaling,智力（对抗）
 SignatureSkills.Skill.200254.Name,劫火燎原野
 SignatureSkills.Skill.200254.Target,范围内所有敌人
 SignatureSkills.Skill.200254.Chance,—
-SignatureSkills.Skill.200254.Effect,敌人每回合首次受到持续伤害时，自己 50% 对他策略攻击 140%（没掷中本回合也算用掉）；展开第 3 回合起，敌人一挂上持续伤害，就当场多结算一跳
+SignatureSkills.Skill.200254.Effect,敌人每回合首次受到持续伤害时，自身 50% 对其策略攻击 140%（未掷中本回合也算用掉）；展开第 3 回合起，敌人一被施加持续伤害，就立即多结算一跳
 SignatureSkills.Skill.200254.Scaling,智力
 SignatureSkills.Skill.200255.Name,千叠浪回廊
 SignatureSkills.Skill.200255.Target,范围内所有友方
 SignatureSkills.Skill.200255.Chance,—
-SignatureSkills.Skill.200255.Effect,友方普攻伤害 +25%；友方每普攻 2 次，自己得 1 层「扬沙」，最多 20 层；自己普攻后每有 4 层就花掉 4 层再普攻一次，层数够就一直连（最多 5 次）
+SignatureSkills.Skill.200255.Effect,友方普攻伤害 +25%；友方每普攻 2 次，自身获得 1 层「扬沙」，最多 20 层；自身普攻后每有 4 层就消耗 4 层再普攻一次，层数足够可持续连击（最多 5 次）
 SignatureSkills.Skill.200255.Scaling,力量
 SignatureSkills.Skill.200257.Name,定命审判庭
 SignatureSkills.Skill.200257.Target,范围内所有敌人与友方
 SignatureSkills.Skill.200257.Chance,—
-SignatureSkills.Skill.200257.Effect,敌人被挂控制之前，自己 50% 让他本回合受到的伤害 +30%，并让范围内神性比例最低的友方捞回（恢复率 65%）；友方被挂嘲讽、禁疗或控制之前，50% 挡掉
+SignatureSkills.Skill.200257.Effect,敌人被施加控制之前，自身 50% 使其本回合受到的伤害 +30%，并使范围内神性比例最低的友方恢复（恢复率 65%）；友方被施加嘲讽、禁疗或控制之前，50% 挡掉
 SignatureSkills.Skill.200257.Scaling,智力
 SignatureSkills.Skill.200262.Name,伪神座·僭主之庭
 SignatureSkills.Skill.200262.Target,范围内所有友方
 SignatureSkills.Skill.200262.Chance,—
-SignatureSkills.Skill.200262.Effect,展开时立起一尊「伪玺」：友方受到的所有伤害有 32% 由它承担；展开第 2 回合起，每回合开始时伪玺把上一回合承担的伤害打回自己身上，自己只承受 50%，这个比例每回合 +10%
+SignatureSkills.Skill.200262.Effect,展开时立起一尊「伪玺」：友方受到的所有伤害有 32% 由它承担；展开第 2 回合起，每回合开始时伪玺把上一回合承担的伤害反弹回自身身上，自身只承受 50%，这个比例每回合 +10%
 SignatureSkills.Skill.200262.Scaling,耐力
 SignatureSkills.Skill.200264.Name,不熄薪火堂
 SignatureSkills.Skill.200264.Target,范围内所有敌我
 SignatureSkills.Skill.200264.Chance,—
-SignatureSkills.Skill.200264.Effect,展开时与每回合开始时，范围内友方各叠 2 层「卸力」，受伤前消耗 1 层让这次伤害 −10%；卸力生效后 50% 让范围内敌人燃烧 150%，1 回合，被烧着的敌人之后受到这一领域的燃烧伤害 +80%，叠到收起
+SignatureSkills.Skill.200264.Effect,展开时与每回合开始时，范围内友方各叠加 2 层「卸力」，受伤前消耗 1 层使这次伤害 −10%；卸力生效后 50% 使范围内敌人燃烧 150%，1 回合，被烧着的敌人之后受到这一领域的燃烧伤害 +80%，持续至领域收起
 SignatureSkills.Skill.200264.Scaling,智力
 SignatureSkills.Skill.200269.Name,明暗裁决庭
 SignatureSkills.Skill.200269.Target,范围内所有敌我
 SignatureSkills.Skill.200269.Chance,—
-SignatureSkills.Skill.200269.Effect,友方被加属性前，40% 先捞回（恢复率 60%）；敌人被降属性前，40% 先受一次策略伤害 100%；每种属性分开算
+SignatureSkills.Skill.200269.Effect,友方被加属性前，40% 先恢复（恢复率 60%）；敌人被降属性前，40% 先受一次策略伤害 100%；每种属性分开算
 SignatureSkills.Skill.200269.Scaling,智力
 SignatureSkills.Skill.200270.Name,烙罪祭火坛
 SignatureSkills.Skill.200270.Target,范围内随机一个敌人
 SignatureSkills.Skill.200270.Chance,—
-SignatureSkills.Skill.200270.Effect,每回合开始在范围内随机点一个敌人：他受到的伤害 +16%，叠到收起；本回合友方主动术式或普攻打他的第一下不被规避，在领域范围内无视距离；回合结束时他本回合受伤 2 次以上，增伤再叠一层，并四维各 −1.2，叠到收起
+SignatureSkills.Skill.200270.Effect,每回合开始在范围内随机选定一个敌人：其受到的伤害 +16%，持续至领域收起；本回合友方主动术式或普攻对其造成的首次伤害不被规避，在领域范围内无视距离；回合结束时其本回合受伤 2 次以上，增伤再叠加一层，并四维各 −1.2，持续至领域收起
 SignatureSkills.Skill.200270.Scaling,智力（对抗）
 SignatureSkills.Skill.200272.Name,万古玄冰棺
-SignatureSkills.Skill.200272.Target,自己
+SignatureSkills.Skill.200272.Target,自身
 SignatureSkills.Skill.200272.Chance,—
-SignatureSkills.Skill.200272.Effect,展开期间自己受到的伤害 −50%；每受一次伤害，伤害来源之后受到的伤害 +8%，叠到收起
+SignatureSkills.Skill.200272.Effect,展开期间自身受到的伤害 −50%；每受一次伤害，伤害来源之后受到的伤害 +8%，持续至领域收起
 SignatureSkills.Skill.200272.Scaling,增伤：耐力
 SignatureSkills.Skill.200282.Name,黄衣回音剧场
 SignatureSkills.Skill.200282.Target,范围内所有友方
 SignatureSkills.Skill.200282.Chance,—
-SignatureSkills.Skill.200282.Effect,展开期间，范围内友方的策略伤害生效时，对目标相邻格的敌人再打一次（这一下伤害的 15%）；这个比例每回合 +5%
+SignatureSkills.Skill.200282.Effect,展开期间，范围内友方的策略伤害生效时，对目标相邻格的敌人再攻击一次（此次伤害的 15%）；这个比例每回合 +5%
 SignatureSkills.Skill.200282.Scaling,智力
 SignatureSkills.Skill.200294.Name,龙凤和鸣天
 SignatureSkills.Skill.200294.Target,范围内所有友方
 SignatureSkills.Skill.200294.Chance,—
-SignatureSkills.Skill.200294.Effect,友方累计造成 6 次伤害后：每回合行动时造成的所有伤害 +7%（可叠）；每回合行动时 60% 打一个随机敌人一次，攻击 150% 或策略攻击 120%，看自己力量和智力哪个高
+SignatureSkills.Skill.200294.Effect,友方累计造成 6 次伤害后：每回合行动时造成的所有伤害 +7%（可叠加）；每回合行动时 60% 攻击一个随机敌人一次，攻击 150% 或策略攻击 120%，看自身力量和智力哪个高
 SignatureSkills.Skill.200294.Scaling,智力
 SignatureSkills.Skill.200295.Name,锦幡蛊心界
 SignatureSkills.Skill.200295.Target,敌单体
 SignatureSkills.Skill.200295.Chance,—
-SignatureSkills.Skill.200295.Effect,每回合开始前 50% 让一个敌人本回合二选一：造成的所有伤害 −50%；或混乱，且普攻距离和主动术式距离各 −1。触发后回合结束时给神性最低的友方捞回（恢复率 150%）
+SignatureSkills.Skill.200295.Effect,每回合开始前 50% 使一个敌人本回合二选一：造成的所有伤害 −50%；或混乱，且普攻距离和主动术式距离各 −1。触发后回合结束时使神性最低的友方恢复（恢复率 150%）
 SignatureSkills.Skill.200295.Scaling,智力（对抗）
 SignatureSkills.Skill.200296.Name,穷极星图
 SignatureSkills.Skill.200296.Target,范围内所有友方
@@ -245,67 +245,67 @@ SignatureSkills.Skill.200603.Scaling,智力（对抗）
 SignatureSkills.Skill.200648.Name,万籁冻寂原
 SignatureSkills.Skill.200648.Target,范围内所有敌人
 SignatureSkills.Skill.200648.Chance,—
-SignatureSkills.Skill.200648.Effect,展开时让范围内敌人缴械 2 回合；展开第 3 回合开始时，对范围内所有敌人策略攻击 215%，无视免伤
+SignatureSkills.Skill.200648.Effect,展开时使范围内敌人缴械 2 回合；展开第 3 回合开始时，对范围内所有敌人策略攻击 215%，无视免伤
 SignatureSkills.Skill.200648.Scaling,智力
 SignatureSkills.Skill.200737.Name,长眠无醒殿
 SignatureSkills.Skill.200737.Target,范围内所有敌人
 SignatureSkills.Skill.200737.Chance,—
-SignatureSkills.Skill.200737.Effect,展开期间，范围内敌人智力 −6%，每回合开始再叠一层，叠到收起；展开时让范围内敌人沉默 3 回合
+SignatureSkills.Skill.200737.Effect,展开期间，范围内敌人智力 −6%，每回合开始再叠加一层，持续至领域收起；展开时使范围内敌人沉默 3 回合
 SignatureSkills.Skill.200737.Scaling,智力（对抗）
 SignatureSkills.Skill.200773.Name,金匮长生殿
 SignatureSkills.Skill.200773.Target,3 个友方
 SignatureSkills.Skill.200773.Chance,—
-SignatureSkills.Skill.200773.Effect,展开期间，友方受到的所有伤害 −20.4%；受伤时 50% 捞回（恢复率 80%）
+SignatureSkills.Skill.200773.Effect,展开期间，友方受到的所有伤害 −20.4%；受伤时 50% 恢复（恢复率 80%）
 SignatureSkills.Skill.200773.Scaling,智力
 SignatureSkills.Skill.200824.Name,双锋照天台
-SignatureSkills.Skill.200824.Target,自己
+SignatureSkills.Skill.200824.Target,自身
 SignatureSkills.Skill.200824.Chance,—
-SignatureSkills.Skill.200824.Effect,展开期间每回合 50%：力量最高的友方对距离 2 内的敌人攻击 150%，智力最高的友方策略攻击 150%，两人各自捞回一些神性
+SignatureSkills.Skill.200824.Effect,展开期间每回合 50%：力量最高的友方对距离 2 内的敌人攻击 150%，智力最高的友方策略攻击 150%，两人各自恢复一些神性
 SignatureSkills.Skill.200824.Scaling,攻击受力量影响；策略：智力
 SignatureSkills.Skill.200828.Name,阴影无相界
 SignatureSkills.Skill.200828.Target,友单体
 SignatureSkills.Skill.200828.Chance,—
-SignatureSkills.Skill.200828.Effect,展开期间每 2 回合，让一个友方 1 回合内主动术式发动率 +120%；第 3 / 5 / 7 回合改成所有友方；那条术式要准备的话，60% 跳过准备
+SignatureSkills.Skill.200828.Effect,展开期间每 2 回合，使一个友方 1 回合内主动术式发动率 +120%；第 3 / 5 / 7 回合改成所有友方；那条术式要准备的话，60% 跳过准备
 SignatureSkills.Skill.200828.Scaling,敏捷
 SignatureSkills.Skill.200882.Name,千策帷幕
 SignatureSkills.Skill.200882.Target,2 个友方
 SignatureSkills.Skill.200882.Chance,—
-SignatureSkills.Skill.200882.Effect,自己和一个友方每回合首次想发动主动术式时，60% 策略攻击一个敌人 171%；友方神性低于上限 60% 时，这一下再额外打 76%
+SignatureSkills.Skill.200882.Effect,自身和一个友方每回合首次尝试发动主动术式时，60% 策略攻击一个敌人 171%；友方神性低于上限 60% 时，此次再额外造成 76% 伤害
 SignatureSkills.Skill.200882.Scaling,智力
 SignatureSkills.Skill.200915.Name,将星凌天
-SignatureSkills.Skill.200915.Target,自己
+SignatureSkills.Skill.200915.Target,自身
 SignatureSkills.Skill.200915.Chance,—
 SignatureSkills.Skill.200915.Effect,展开后友方每回合攻击或策略伤害 +25%，几率从 100% 起每回合 −10%；每回合 30% 伤害无视敌人 60% 的耐力或智力，几率每回合 +10%。增伤和无视哪一项，看各人力量和智力哪个高
 SignatureSkills.Skill.200915.Scaling,智力
 SignatureSkills.Skill.200930.Name,御风逐猎场
 SignatureSkills.Skill.200930.Target,范围内所有敌人
 SignatureSkills.Skill.200930.Chance,—
-SignatureSkills.Skill.200930.Effect,自己每回合行动时 30%：攻击范围内所有敌人 180%，敏捷最高的友方也攻击他们各 120%~180%；没触发的回合几率 +5%，可叠，触发后清零
+SignatureSkills.Skill.200930.Effect,自身每回合行动时 30%：攻击范围内所有敌人 180%，敏捷最高的友方也攻击目标各 120%~180%；未触发的回合几率 +5%，可叠加，触发后清零
 SignatureSkills.Skill.200930.Scaling,伤害受力量影响
 SignatureSkills.Skill.200942.Name,暴君之怒·血宴
 SignatureSkills.Skill.200942.Target,范围内所有敌人
 SignatureSkills.Skill.200942.Chance,—
-SignatureSkills.Skill.200942.Effect,自身攻击伤害 +4%，每回合开始再叠一层，叠到收起；每回合行动时 20% 攻击范围内所有敌人 150%，几率每回合 +5%
+SignatureSkills.Skill.200942.Effect,自身攻击伤害 +4%，每回合开始再叠加一层，持续至领域收起；每回合行动时 20% 攻击范围内所有敌人 150%，几率每回合 +5%
 SignatureSkills.Skill.200942.Scaling,伤害受力量影响
 SignatureSkills.Skill.200952.Name,仁德守护圣域
 SignatureSkills.Skill.200952.Target,范围内所有友方
 SignatureSkills.Skill.200952.Chance,—
-SignatureSkills.Skill.200952.Effect,展开第 2 / 4 / 6 回合自己行动时：友方智力、耐力 +8.0，受到的所有伤害 −20%，2 回合；各人每造成一次伤害，身上这份效果少 1/4；再次施加时刷新
+SignatureSkills.Skill.200952.Effect,展开第 2 / 4 / 6 回合自身行动时：友方智力、耐力 +8.0，受到的所有伤害 −20%，2 回合；各人每造成一次伤害，身上这份效果少 1/4；再次施加时刷新
 SignatureSkills.Skill.200952.Scaling,减伤：智力；属性加值固定
 SignatureSkills.Skill.200961.Name,迅者噬血场
-SignatureSkills.Skill.200961.Target,自己
+SignatureSkills.Skill.200961.Target,自身
 SignatureSkills.Skill.200961.Chance,—
-SignatureSkills.Skill.200961.Effect,每回合行动时自身攻击伤害 +8%；范围内除自己以外每有一个人（敌我都算）敏捷比自己低，70% 再 +8%，不低于自己的 30% 再 +8%；累计到 40% 时，对距离 2 内所有敌人攻击 190%，增伤清零，被打中的敏捷 −2.0，叠到收起
+SignatureSkills.Skill.200961.Effect,每回合行动时自身攻击伤害 +8%；范围内除自身以外每有一个人（敌我都算）敏捷比自身低，70% 再 +8%，不低于自身的 30% 再 +8%；累计到 40% 时，对距离 2 内所有敌人攻击 190%，增伤清零，被命中的敏捷 −2.0，持续至领域收起
 SignatureSkills.Skill.200961.Scaling,伤害受力量影响
 SignatureSkills.Skill.200966.Name,千门洞开处
-SignatureSkills.Skill.200966.Target,范围内所有友方（含自己）
+SignatureSkills.Skill.200966.Target,范围内所有友方（含自身）
 SignatureSkills.Skill.200966.Chance,—
-SignatureSkills.Skill.200966.Effect,自己每回合行动时，从友方装着的主动术式里随机选择 2 条：持有人下一次行动时这条发动率 +10%、伤害 +30%；选中的有一条发动了，下一次改选 3 条
+SignatureSkills.Skill.200966.Effect,自身每回合行动时，从友方装着的主动术式里随机选择 2 条：持有人下一次行动时这条发动率 +10%、伤害 +30%；选中的有一条发动了，下一次改选 3 条
 SignatureSkills.Skill.200966.Scaling,智力
 SignatureSkills.Skill.200983.Name,乱梦迷魂宫
 SignatureSkills.Skill.200983.Target,范围内所有敌人
 SignatureSkills.Skill.200983.Chance,—
-SignatureSkills.Skill.200983.Effect,自己每次想放主动术式时：范围内敌人各 30% 混乱 1 回合；各 50%，眩晕或混乱中的受策略攻击 220%
+SignatureSkills.Skill.200983.Effect,自身每次想放主动术式时：范围内敌人各 30% 混乱 1 回合；各 50%，眩晕或混乱中的受策略攻击 220%
 SignatureSkills.Skill.200983.Scaling,智力
 SignatureSkills.Skill.200985.Name,宏图万象庭
 SignatureSkills.Skill.200985.Target,3 个友方
@@ -313,32 +313,32 @@ SignatureSkills.Skill.200985.Chance,—
 SignatureSkills.Skill.200985.Effect,展开第 1 回合，友方受到的伤害 −30%，每回合开始少 1/8
 SignatureSkills.Skill.200985.Scaling,智力
 SignatureSkills.Skill.200991.Name,千创不朽庭
-SignatureSkills.Skill.200991.Target,自己 · 范围内所有敌人
+SignatureSkills.Skill.200991.Target,自身 · 范围内所有敌人
 SignatureSkills.Skill.200991.Chance,—
-SignatureSkills.Skill.200991.Effect,展开后 4 回合，自己受伤时 60% 捞回（恢复率 100%），捞回了再智力、耐力各 +1.5，叠到收起；第 5 回合起每回合自己行动时 60%，对范围内智力比自己低的所有敌人策略攻击 140%
+SignatureSkills.Skill.200991.Effect,展开后 4 回合，自身受伤时 60% 恢复（恢复率 100%），恢复了再智力、耐力各 +1.5，持续至领域收起；第 5 回合起每回合自身行动时 60%，对范围内智力比自身低的所有敌人策略攻击 140%
 SignatureSkills.Skill.200991.Scaling,智力
 SignatureSkills.Skill.200002.Name,乱世百厄
 SignatureSkills.Skill.200002.Target,敌单体
 SignatureSkills.Skill.200002.Chance,必发
-SignatureSkills.Skill.200002.Effect,让一个敌人随机中 9 种负面之一：流血 · 诅咒 · 燃烧 · 眩晕 · 沉默 · 混乱 · 缴械 · 嘲讽 · 禁疗，2 回合；执行 3 次，目标和效果各自独立
+SignatureSkills.Skill.200002.Effect,使一个敌人随机中 9 种负面之一：流血 · 诅咒 · 燃烧 · 眩晕 · 沉默 · 混乱 · 缴械 · 嘲讽 · 禁疗，2 回合；执行 3 次，目标和效果各自独立
 SignatureSkills.Skill.200002.Scaling,控制：智力（对抗）；持续伤害：智力
 SignatureSkills.Skill.200008.Name,天罚咒蚀
 SignatureSkills.Skill.200008.Target,范围内所有敌人
 SignatureSkills.Skill.200008.Chance,35%
-SignatureSkills.Skill.200008.Effect,准备 1 回合；让距离内所有敌人诅咒 180%，2 回合；敌人受到这份诅咒伤害时，自己捞回（恢复率 60%）
+SignatureSkills.Skill.200008.Effect,准备 1 回合；使距离内所有敌人诅咒 180%，2 回合；敌人受到这份诅咒伤害时，自身恢复（恢复率 60%）
 SignatureSkills.Skill.200008.Scaling,智力
 SignatureSkills.Skill.200011.Name,算尽天机
 SignatureSkills.Skill.200011.Target,2 个敌人
 SignatureSkills.Skill.200011.Chance,35%
-SignatureSkills.Skill.200011.Effect,策略攻击 80%，力量与智力各 −2.2，2 回合；期间他们每次想发动主动术式，就受诅咒 140%
+SignatureSkills.Skill.200011.Effect,策略攻击 80%，力量与智力各 −2.2，2 回合；期间目标每次尝试发动主动术式，就受诅咒 140%
 SignatureSkills.Skill.200011.Scaling,智力（对抗）
 SignatureSkills.Skill.200017.Name,锦囊护阵
 SignatureSkills.Skill.200017.Target,3 个友方
 SignatureSkills.Skill.200017.Chance,40%
-SignatureSkills.Skill.200017.Effect,友方受到的攻击与策略伤害 −35%、造成的攻击与策略伤害 +14%，自己得先手，2 回合；目标已经有本术式效果的，额外捞回（恢复率 150%）
+SignatureSkills.Skill.200017.Effect,友方受到的攻击与策略伤害 −35%、造成的攻击与策略伤害 +14%，自身得先手，2 回合；目标已经有本术式效果的，额外恢复（恢复率 150%）
 SignatureSkills.Skill.200017.Scaling,智力
 SignatureSkills.Skill.200019.Name,红颜连斩
-SignatureSkills.Skill.200019.Target,自己
+SignatureSkills.Skill.200019.Target,自身
 SignatureSkills.Skill.200019.Chance,—
 SignatureSkills.Skill.200019.Effect,每回合可以普攻两次，力量 +5.0；发动主动术式后，攻击伤害 +40%，1 回合
 SignatureSkills.Skill.200019.Scaling,属性加值固定
@@ -363,7 +363,7 @@ SignatureSkills.Skill.200031.Chance,35%
 SignatureSkills.Skill.200031.Effect,准备 1 回合；策略攻击 150%，并缴械 2 回合
 SignatureSkills.Skill.200031.Scaling,智力
 SignatureSkills.Skill.200034.Name,疾火掠阵
-SignatureSkills.Skill.200034.Target,自己
+SignatureSkills.Skill.200034.Target,自身
 SignatureSkills.Skill.200034.Chance,—
 SignatureSkills.Skill.200034.Effect,先手；攻击类主动术式发动率 +20%；攻击时 30% 伤害 +50%
 SignatureSkills.Skill.200034.Scaling,先手：敏捷
@@ -375,7 +375,7 @@ SignatureSkills.Skill.200059.Scaling,伤害受力量影响
 SignatureSkills.Skill.200065.Name,破阵狂澜
 SignatureSkills.Skill.200065.Target,攻击目标
 SignatureSkills.Skill.200065.Chance,必发
-SignatureSkills.Skill.200065.Effect,普攻后再策略攻击 119%，40% 让他混乱 1 回合
+SignatureSkills.Skill.200065.Effect,普攻后再策略攻击 119%，40% 使其混乱 1 回合
 SignatureSkills.Skill.200065.Scaling,智力
 SignatureSkills.Skill.200072.Name,列营铁壁
 SignatureSkills.Skill.200072.Target,3 个友方
@@ -385,32 +385,32 @@ SignatureSkills.Skill.200072.Scaling,智力
 SignatureSkills.Skill.200076.Name,鬼谋乱心
 SignatureSkills.Skill.200076.Target,敌单体
 SignatureSkills.Skill.200076.Chance,35%
-SignatureSkills.Skill.200076.Effect,让一个敌人禁疗，3 回合内每回合 40% 随机眩晕 / 混乱 / 缴械 / 沉默，各自独立
+SignatureSkills.Skill.200076.Effect,使一个敌人禁疗，3 回合内每回合 40% 随机眩晕 / 混乱 / 缴械 / 沉默，各自独立
 SignatureSkills.Skill.200076.Scaling,智力（对抗）
 SignatureSkills.Skill.200080.Name,破凰咒印
 SignatureSkills.Skill.200080.Target,敌单体
 SignatureSkills.Skill.200080.Chance,45%
-SignatureSkills.Skill.200080.Effect,立刻引爆所有敌人身上本术式剩下的诅咒；对神性最低的敌人策略攻击 155%，3 回合内他每受一次伤害额外受诅咒 130%，最多 3 次
+SignatureSkills.Skill.200080.Effect,立刻引爆所有敌人身上本术式剩下的诅咒；对神性最低的敌人策略攻击 155%，3 回合内其每受一次伤害额外受诅咒 130%，最多 3 次
 SignatureSkills.Skill.200080.Scaling,智力
 SignatureSkills.Skill.200083.Name,八门锁兵
 SignatureSkills.Skill.200083.Target,2 个敌人
 SignatureSkills.Skill.200083.Chance,25~36%
-SignatureSkills.Skill.200083.Effect,让 2 个敌人缴械 2 回合
+SignatureSkills.Skill.200083.Effect,使 2 个敌人缴械 2 回合
 SignatureSkills.Skill.200083.Scaling,智力（对抗）
 SignatureSkills.Skill.200088.Name,乱阵连矢
 SignatureSkills.Skill.200088.Target,攻击目标
 SignatureSkills.Skill.200088.Chance,30%
-SignatureSkills.Skill.200088.Effect,普攻后再攻击 200%，并让他眩晕 1 回合
+SignatureSkills.Skill.200088.Effect,普攻后再攻击 200%，并使其眩晕 1 回合
 SignatureSkills.Skill.200088.Scaling,伤害受力量影响；眩晕：智力（对抗）
 SignatureSkills.Skill.200090.Name,奇计迭火
 SignatureSkills.Skill.200090.Target,3 个敌人
 SignatureSkills.Skill.200090.Chance,35%
-SignatureSkills.Skill.200090.Effect,准备 1 回合；策略攻击 92%，50% 再策略攻击 133% 并燃烧，2 回合内每回合同样几率再掉 76%
+SignatureSkills.Skill.200090.Effect,准备 1 回合；策略攻击 92%，50% 再策略攻击 133% 并燃烧，2 回合内每回合以同样几率再造成 76% 伤害
 SignatureSkills.Skill.200090.Scaling,智力
 SignatureSkills.Skill.200092.Name,绯蝶愈焰
 SignatureSkills.Skill.200092.Target,2 个敌人
 SignatureSkills.Skill.200092.Chance,40%
-SignatureSkills.Skill.200092.Effect,策略攻击 119%；所有友方捞回（恢复率 109%）
+SignatureSkills.Skill.200092.Effect,策略攻击 119%；所有友方恢复（恢复率 109%）
 SignatureSkills.Skill.200092.Scaling,智力
 SignatureSkills.Skill.200247.Name,焚仓火计
 SignatureSkills.Skill.200247.Target,敌单体
@@ -418,54 +418,54 @@ SignatureSkills.Skill.200247.Chance,35%
 SignatureSkills.Skill.200247.Effect,准备 1 回合；策略攻击 160%；距离内最远的敌人受到的主动术式伤害 +15%，50% 燃烧 120%，2 回合
 SignatureSkills.Skill.200247.Scaling,智力
 SignatureSkills.Skill.200258.Name,雪刃近身
-SignatureSkills.Skill.200258.Target,自己
+SignatureSkills.Skill.200258.Target,自身
 SignatureSkills.Skill.200258.Chance,—
-SignatureSkills.Skill.200258.Effect,受伤时 50% 免伤，每回合结束普攻距离 −1；普攻距离到 1 以后不再掉、也不再免伤，改为每回合行动时对普攻距离内一个敌人攻击 2 次各 60%，70% 让普攻距离外的一群敌人流血 180%，1 回合
+SignatureSkills.Skill.200258.Effect,受伤时 50% 免伤，每回合结束普攻距离 −1；普攻距离降到 1 以后不再减少、也不再免伤，改为每回合行动时对普攻距离内一个敌人攻击 2 次各 60%，70% 使普攻距离外的一群敌人流血 180%，1 回合
 SignatureSkills.Skill.200258.Scaling,伤害受力量影响
 SignatureSkills.Skill.200273.Name,随心搅局
 SignatureSkills.Skill.200273.Target,3 个敌我
 SignatureSkills.Skill.200273.Chance,40%
-SignatureSkills.Skill.200273.Effect,对自己以外随机 3 人攻击 10%：打到友方，他造成的所有伤害 +22%、1 回合，并立刻对一群敌人攻击 180% 或策略攻击 180%（看他力量和智力哪个高）；打到敌人，随机沉默 / 眩晕 / 混乱 / 缴械之一，1 回合
+SignatureSkills.Skill.200273.Effect,对自身以外随机 3 人攻击 10%：命中友方，其造成的所有伤害 +22%、1 回合，并立刻对一群敌人攻击 180% 或策略攻击 180%（看其力量和智力哪个高）；命中敌人，随机沉默 / 眩晕 / 混乱 / 缴械之一，1 回合
 SignatureSkills.Skill.200273.Scaling,智力；控制：智力（对抗）
 SignatureSkills.Skill.200279.Name,奇门借术
-SignatureSkills.Skill.200279.Target,自己
+SignatureSkills.Skill.200279.Target,自身
 SignatureSkills.Skill.200279.Chance,30~65%
-SignatureSkills.Skill.200279.Effect,随机发动距离内自己以外所有人（敌我）身上的一条主动术式，跳过准备
+SignatureSkills.Skill.200279.Effect,随机发动距离内自身以外所有人（敌我）身上的一条主动术式，跳过准备
 SignatureSkills.Skill.200279.Scaling,按那条术式
 SignatureSkills.Skill.200287.Name,举旗讨逆
 SignatureSkills.Skill.200287.Target,2 个敌人
 SignatureSkills.Skill.200287.Chance,40%
-SignatureSkills.Skill.200287.Effect,攻击 150%，四维各 −5%；他们接下来受到的 2 次伤害，每次 50% 随机缴械 / 沉默 / 眩晕 / 混乱之一，1 回合
+SignatureSkills.Skill.200287.Effect,攻击 150%，四维各 −5%；目标接下来受到的 2 次伤害，每次 50% 随机缴械 / 沉默 / 眩晕 / 混乱之一，1 回合
 SignatureSkills.Skill.200287.Scaling,伤害受力量影响；降属性：力量（对抗）
 SignatureSkills.Skill.200290.Name,九征不休
 SignatureSkills.Skill.200290.Target,一群敌人
 SignatureSkills.Skill.200290.Chance,—
-SignatureSkills.Skill.200290.Effect,自己每发动一次主动术式，就对一群敌人攻击 90% 和策略攻击 90%，每次交战最多 9 次；每回合开始自身造成的所有伤害 +5%，叠到脱离交战
+SignatureSkills.Skill.200290.Effect,自身每发动一次主动术式，就对一群敌人攻击 90% 和策略攻击 90%，每次交战最多 9 次；每回合开始自身造成的所有伤害 +5%，持续至脱离交战
 SignatureSkills.Skill.200290.Scaling,攻击受力量影响；策略与增伤：智力
 SignatureSkills.Skill.200297.Name,蛮王铁躯
-SignatureSkills.Skill.200297.Target,自己
+SignatureSkills.Skill.200297.Target,自身
 SignatureSkills.Skill.200297.Chance,—
-SignatureSkills.Skill.200297.Effect,自身受到的所有伤害 −30%；交战开始后 2 回合护卫所有友方；自己每受 5 次伤害，力量最高的友方 60% 攻击一群敌人 120%
+SignatureSkills.Skill.200297.Effect,自身受到的所有伤害 −30%；交战开始后 2 回合护卫所有友方；自身每受 5 次伤害，力量最高的友方 60% 攻击一群敌人 120%
 SignatureSkills.Skill.200297.Scaling,减伤：耐力
 SignatureSkills.Skill.200610.Name,逆毒慑心
 SignatureSkills.Skill.200610.Target,1~2 个敌人
 SignatureSkills.Skill.200610.Chance,35%
-SignatureSkills.Skill.200610.Effect,让敌人诅咒 83% 并缴械，2 回合
+SignatureSkills.Skill.200610.Effect,使敌人诅咒 83% 并缴械，2 回合
 SignatureSkills.Skill.200610.Scaling,智力
 SignatureSkills.Skill.200623.Name,锦驹惊敌
 SignatureSkills.Skill.200623.Target,敌单体
 SignatureSkills.Skill.200623.Chance,30%
-SignatureSkills.Skill.200623.Effect,攻击一个敌人并让他流血 140%，2 回合内每回合 50% 眩晕
+SignatureSkills.Skill.200623.Effect,攻击一个敌人并使其流血 140%，2 回合内每回合 50% 眩晕
 SignatureSkills.Skill.200623.Scaling,伤害受力量影响；眩晕：智力（对抗）
 SignatureSkills.Skill.200633.Name,虎子横扫
-SignatureSkills.Skill.200633.Target,自己
+SignatureSkills.Skill.200633.Target,自身
 SignatureSkills.Skill.200633.Chance,25%
 SignatureSkills.Skill.200633.Effect,自身攻击伤害 +45%，并溅射（普攻波及相邻格的敌人 100%），2 回合
 SignatureSkills.Skill.200633.Scaling,增伤：力量
 SignatureSkills.Skill.200652.Name,双姝乱心
 SignatureSkills.Skill.200652.Target,2 个敌人
 SignatureSkills.Skill.200652.Chance,25~40%
-SignatureSkills.Skill.200652.Effect,让 2 个敌人混乱，并普攻距离 −1，2 回合
+SignatureSkills.Skill.200652.Effect,使 2 个敌人混乱，并普攻距离 −1，2 回合
 SignatureSkills.Skill.200652.Scaling,智力（对抗）
 SignatureSkills.Skill.200677.Name,险途奇袭
 SignatureSkills.Skill.200677.Target,2 个敌人
@@ -475,15 +475,15 @@ SignatureSkills.Skill.200677.Scaling,伤害受力量影响
 SignatureSkills.Skill.200680.Name,扬威挑阵
 SignatureSkills.Skill.200680.Target,1~2 个敌人
 SignatureSkills.Skill.200680.Chance,必发
-SignatureSkills.Skill.200680.Effect,攻击 120% 并嘲讽他们；自身受到的攻击与策略伤害 −25%
+SignatureSkills.Skill.200680.Effect,攻击 120% 并嘲讽目标；自身受到的攻击与策略伤害 −25%
 SignatureSkills.Skill.200680.Scaling,伤害受力量影响；减伤：耐力
 SignatureSkills.Skill.200685.Name,夺元余音
 SignatureSkills.Skill.200685.Target,敌单体
 SignatureSkills.Skill.200685.Chance,必发
-SignatureSkills.Skill.200685.Effect,吸走一个敌人四维各 2.6，加到自己和一个友方身上，1 回合
+SignatureSkills.Skill.200685.Effect,吸取一个敌人四维各 2.6，加到自身和一个友方身上，1 回合
 SignatureSkills.Skill.200685.Scaling,智力（对抗）
 SignatureSkills.Skill.200689.Name,岿然如山
-SignatureSkills.Skill.200689.Target,自己
+SignatureSkills.Skill.200689.Target,自身
 SignatureSkills.Skill.200689.Chance,—
 SignatureSkills.Skill.200689.Effect,每次行动时清除所有有害效果；四维各 +10.0
 SignatureSkills.Skill.200689.Scaling,属性加值固定
@@ -495,12 +495,12 @@ SignatureSkills.Skill.200704.Scaling,伤害受力量影响
 SignatureSkills.Skill.200706.Name,掩杀强矢
 SignatureSkills.Skill.200706.Target,攻击目标
 SignatureSkills.Skill.200706.Chance,40%
-SignatureSkills.Skill.200706.Effect,普攻后再猛攻 235%，并让他下一次攻击伤害 −50%
+SignatureSkills.Skill.200706.Effect,普攻后再猛攻 235%，并使其下一次攻击伤害 −50%
 SignatureSkills.Skill.200706.Scaling,伤害受力量影响；降伤：智力（对抗）
 SignatureSkills.Skill.200708.Name,幽兰护愈
 SignatureSkills.Skill.200708.Target,友单体
 SignatureSkills.Skill.200708.Chance,必发
-SignatureSkills.Skill.200708.Effect,一个友方捞回（恢复率 105%），受到的普攻伤害 −33%
+SignatureSkills.Skill.200708.Effect,一个友方恢复（恢复率 105%），受到的普攻伤害 −33%
 SignatureSkills.Skill.200708.Scaling,智力
 SignatureSkills.Skill.200712.Name,智锁追锋
 SignatureSkills.Skill.200712.Target,2 个敌人
@@ -510,7 +510,7 @@ SignatureSkills.Skill.200712.Scaling,智力（对抗）
 SignatureSkills.Skill.200730.Name,火兽狂奔
 SignatureSkills.Skill.200730.Target,敌单体
 SignatureSkills.Skill.200730.Chance,—
-SignatureSkills.Skill.200730.Effect,普攻伤害 +80%；每回合 50% 攻击一个敌人 160%，并让自己下一次普攻伤害再 +160%
+SignatureSkills.Skill.200730.Effect,普攻伤害 +80%；每回合 50% 攻击一个敌人 160%，并使自身下一次普攻伤害再 +160%
 SignatureSkills.Skill.200730.Scaling,伤害受力量影响
 SignatureSkills.Skill.200764.Name,断首之箭
 SignatureSkills.Skill.200764.Target,敌单体
@@ -520,22 +520,22 @@ SignatureSkills.Skill.200764.Scaling,伤害受力量影响
 SignatureSkills.Skill.200771.Name,破釜三击
 SignatureSkills.Skill.200771.Target,随机敌人 ×3
 SignatureSkills.Skill.200771.Chance,—
-SignatureSkills.Skill.200771.Effect,每回合 40% 对距离 3 内敌人猛攻 3 次各 150%，每次随机选择目标；交战期间自己不能发动主动术式；每造成一次伤害，这条的发动率 +5%，最多 5 次
+SignatureSkills.Skill.200771.Effect,每回合 40% 对距离 3 内敌人猛攻 3 次各 150%，每次随机选择目标；交战期间自身不能发动主动术式；每造成一次伤害，这条的发动率 +5%，最多 5 次
 SignatureSkills.Skill.200771.Scaling,伤害受力量影响
 SignatureSkills.Skill.200785.Name,强袭狂澜
 SignatureSkills.Skill.200785.Target,攻击目标
 SignatureSkills.Skill.200785.Chance,必发
-SignatureSkills.Skill.200785.Effect,普攻后再策略攻击 130%，50% 让距离 2 内一个随机敌人混乱 1 回合；首次发动后，每造成一次伤害自身策略伤害 +5%，最多 6 层
+SignatureSkills.Skill.200785.Effect,普攻后再策略攻击 130%，50% 使距离 2 内一个随机敌人混乱 1 回合；首次发动后，每造成一次伤害自身策略伤害 +5%，最多 6 层
 SignatureSkills.Skill.200785.Scaling,智力
 SignatureSkills.Skill.200836.Name,断壑拒敌
 SignatureSkills.Skill.200836.Target,2 个敌人
 SignatureSkills.Skill.200836.Chance,35%
-SignatureSkills.Skill.200836.Effect,对耐力最低和神性最低的敌人各攻击 210%，并让 2 个敌人缴械 2 回合
+SignatureSkills.Skill.200836.Effect,对耐力最低和神性最低的敌人各攻击 210%，并使 2 个敌人缴械 2 回合
 SignatureSkills.Skill.200836.Scaling,伤害受力量影响；缴械：智力（对抗）
 SignatureSkills.Skill.200843.Name,千疮铁骨
-SignatureSkills.Skill.200843.Target,自己
+SignatureSkills.Skill.200843.Target,自身
 SignatureSkills.Skill.200843.Chance,—
-SignatureSkills.Skill.200843.Effect,交战开始后自身受到的所有伤害 −84%，每受一次攻击或策略伤害，对应那一类的减伤少 1/12；每受一次伤害 50% 力量 / 耐力 / 智力各 +2.0，叠到脱离交战；首次受伤必触发，而且多触发一次
+SignatureSkills.Skill.200843.Effect,交战开始后自身受到的所有伤害 −84%，每受一次攻击或策略伤害，对应那一类的减伤少 1/12；每受一次伤害 50% 力量 / 耐力 / 智力各 +2.0，持续至脱离交战；首次受伤必触发，而且多触发一次
 SignatureSkills.Skill.200843.Scaling,减伤不缩放；属性加值固定
 SignatureSkills.Skill.200846.Name,叛关断愈
 SignatureSkills.Skill.200846.Target,1~2 个敌人
@@ -545,17 +545,17 @@ SignatureSkills.Skill.200846.Scaling,攻击受力量影响；策略：智力
 SignatureSkills.Skill.200849.Name,巧变兵锋
 SignatureSkills.Skill.200849.Target,2~3 个敌人
 SignatureSkills.Skill.200849.Chance,40%
-SignatureSkills.Skill.200849.Effect,准备 1 回合，二选一：攻击 2 个敌人 260%，他们力量 / 耐力 / 智力各 −4.0，同时一群友方各 +4.0；或攻击 3 个敌人 200%，他们力量 / 耐力 / 智力各 −8.0。属性变化都持续 3 回合
+SignatureSkills.Skill.200849.Effect,准备 1 回合，二选一：攻击 2 个敌人 260%，目标力量 / 耐力 / 智力各 −4.0，同时一群友方各 +4.0；或攻击 3 个敌人 200%，目标力量 / 耐力 / 智力各 −8.0。属性变化都持续 3 回合
 SignatureSkills.Skill.200849.Scaling,伤害受力量影响；降属性：力量（对抗）
 SignatureSkills.Skill.200857.Name,废立双咒
 SignatureSkills.Skill.200857.Target,敌单体 ×2
 SignatureSkills.Skill.200857.Chance,30%
-SignatureSkills.Skill.200857.Effect,策略攻击 2 次各 140%，每次随机选择目标，分别让他们诅咒和燃烧 156%，2 回合
+SignatureSkills.Skill.200857.Effect,策略攻击 2 次各 140%，每次随机选择目标，分别使目标诅咒和燃烧 156%，2 回合
 SignatureSkills.Skill.200857.Scaling,智力
 SignatureSkills.Skill.200865.Name,奉令随锋
-SignatureSkills.Skill.200865.Target,自己
+SignatureSkills.Skill.200865.Target,自身
 SignatureSkills.Skill.200865.Chance,—
-SignatureSkills.Skill.200865.Effect,交战期间，任一友方普攻或发动主动 / 追击术式后，自己下一次攻击伤害 +35%、下一次受到的所有伤害 −20%，各叠 5 层
+SignatureSkills.Skill.200865.Effect,交战期间，任一友方普攻或发动主动 / 追击术式后，自身下一次攻击伤害 +35%、下一次受到的所有伤害 −20%，各叠加 5 层
 SignatureSkills.Skill.200865.Scaling,增伤：力量；减伤：耐力
 SignatureSkills.Skill.200885.Name,宣威连斩
 SignatureSkills.Skill.200885.Target,攻击目标
@@ -565,7 +565,7 @@ SignatureSkills.Skill.200885.Scaling,伤害受力量影响
 SignatureSkills.Skill.200891.Name,熊焰双刃
 SignatureSkills.Skill.200891.Target,敌单体 ×2
 SignatureSkills.Skill.200891.Chance,30%
-SignatureSkills.Skill.200891.Effect,攻击 2 次各 150%，每次随机选择目标，分别让他们流血和燃烧 100%，2 回合
+SignatureSkills.Skill.200891.Effect,攻击 2 次各 150%，每次随机选择目标，分别使目标流血和燃烧 100%，2 回合
 SignatureSkills.Skill.200891.Scaling,伤害受力量影响；持续伤害：智力
 SignatureSkills.Skill.200910.Name,偃月镇蛮
 SignatureSkills.Skill.200910.Target,敌单体
@@ -575,87 +575,87 @@ SignatureSkills.Skill.200910.Scaling,伤害受力量影响；沉默：智力（�
 SignatureSkills.Skill.200927.Name,关西连锋
 SignatureSkills.Skill.200927.Target,随机敌人
 SignatureSkills.Skill.200927.Chance,35%
-SignatureSkills.Skill.200927.Effect,对随机敌人攻击 2~5 次，首次 250%，之后每次少 40%；第一下无视免伤，并让被打中的人禁疗 2 回合
+SignatureSkills.Skill.200927.Effect,对随机敌人攻击 2~5 次，首次 250%，之后每次少 40%；首次攻击无视免伤，并使被命中的人禁疗 2 回合
 SignatureSkills.Skill.200927.Scaling,伤害受力量影响
 SignatureSkills.Skill.200933.Name,将门连舞
-SignatureSkills.Skill.200933.Target,自己
+SignatureSkills.Skill.200933.Target,自身
 SignatureSkills.Skill.200933.Chance,—
 SignatureSkills.Skill.200933.Effect,每回合行动时 30%：连击 1 回合；另判 30%：溅射（100%）1 回合；几率每回合结束 +10%
 SignatureSkills.Skill.200933.Scaling,不缩放
 SignatureSkills.Skill.200939.Name,陷阵不屈
-SignatureSkills.Skill.200939.Target,自己
+SignatureSkills.Skill.200939.Target,自身
 SignatureSkills.Skill.200939.Chance,—
-SignatureSkills.Skill.200939.Effect,交战期间一直免控；神性首次跌破上限的 90 / 70 / 50 / 30% 时，免伤 1 次，并让自己下次行动的攻击类主动术式发动率 +120%
+SignatureSkills.Skill.200939.Effect,交战期间一直免控；神性首次跌破上限的 90 / 70 / 50 / 30% 时，免伤 1 次，并使自身下次行动的攻击类主动术式发动率 +120%
 SignatureSkills.Skill.200939.Scaling,不缩放
 SignatureSkills.Skill.200943.Name,借寇夺势
 SignatureSkills.Skill.200943.Target,2 个敌人
 SignatureSkills.Skill.200943.Chance,必发
-SignatureSkills.Skill.200943.Effect,从力量最高和智力最高的敌人身上各吸走 1.2 点力量和智力，加到一个友方身上，叠到脱离交战
+SignatureSkills.Skill.200943.Effect,从力量最高和智力最高的敌人身上各吸取 1.2 点力量和智力，加到一个友方身上，持续至脱离交战
 SignatureSkills.Skill.200943.Scaling,智力（对抗）
 SignatureSkills.Skill.200944.Name,鸷狼噬击
 SignatureSkills.Skill.200944.Target,敌单体
 SignatureSkills.Skill.200944.Chance,40%
-SignatureSkills.Skill.200944.Effect,攻击一个敌人 2 次各 160%，并禁疗 2 回合；他神性高于上限 60% 时再攻击一次 160%
+SignatureSkills.Skill.200944.Effect,攻击一个敌人 2 次各 160%，并禁疗 2 回合；其神性高于上限 60% 时再攻击一次 160%
 SignatureSkills.Skill.200944.Scaling,伤害受力量影响
 SignatureSkills.Skill.200947.Name,威震八方
 SignatureSkills.Skill.200947.Target,2 个敌人
 SignatureSkills.Skill.200947.Chance,70%
-SignatureSkills.Skill.200947.Effect,策略攻击 240%；自己和一个友方的主动术式伤害 +24%，2 回合；每发动一次，发动率 −10%
+SignatureSkills.Skill.200947.Effect,策略攻击 240%；自身和一个友方的主动术式伤害 +24%，2 回合；每发动一次，发动率 −10%
 SignatureSkills.Skill.200947.Scaling,智力
 SignatureSkills.Skill.200948.Name,怒涛袭矢
 SignatureSkills.Skill.200948.Target,攻击目标
 SignatureSkills.Skill.200948.Chance,40%
-SignatureSkills.Skill.200948.Effect,普攻后再攻击目标 240%；每发动一次，发动率 +10%，可叠
+SignatureSkills.Skill.200948.Effect,普攻后再攻击目标 240%；每发动一次，发动率 +10%，可叠加
 SignatureSkills.Skill.200948.Scaling,伤害受力量影响
 SignatureSkills.Skill.200951.Name,虎步破甲
 SignatureSkills.Skill.200951.Target,敌单体
 SignatureSkills.Skill.200951.Chance,必发
-SignatureSkills.Skill.200951.Effect,攻击一个敌人 120%，他受到的攻击伤害 +15%，叠到脱离交战
+SignatureSkills.Skill.200951.Effect,攻击一个敌人 120%，其受到的攻击伤害 +15%，持续至脱离交战
 SignatureSkills.Skill.200951.Scaling,伤害受力量影响
 SignatureSkills.Skill.200965.Name,持刀追讨
 SignatureSkills.Skill.200965.Target,敌单体
 SignatureSkills.Skill.200965.Chance,—
-SignatureSkills.Skill.200965.Effect,每回合行动时判 3 次，每次 75% 攻击一个上回合被距离内力量最高的友方打过的敌人 100%，每次随机选择目标；目标处于控制中时，对同一人的伤害率每次 +20%
+SignatureSkills.Skill.200965.Effect,每回合行动时判 3 次，每次 75% 攻击一个上回合被距离内力量最高的友方攻击过的敌人 100%，每次随机选择目标；目标处于控制中时，对同一人的伤害率每次 +20%
 SignatureSkills.Skill.200965.Scaling,伤害受力量影响
 SignatureSkills.Skill.200968.Name,三环连计
 SignatureSkills.Skill.200968.Target,敌单体
 SignatureSkills.Skill.200968.Chance,20~30%
-SignatureSkills.Skill.200968.Effect,对一个敌人施加连环：先对他发动〔心智崩解〕；他智力比自己低，再对随机敌人发动〔狂乱迷宫〕；他处于混乱中，再对随机敌人发动〔裁决之雷〕。各条效果同原术式
+SignatureSkills.Skill.200968.Effect,对一个敌人施加连环：先对其发动〔心智崩解〕；其智力比自身低，再对随机敌人发动〔狂乱迷宫〕；其处于混乱中，再对随机敌人发动〔裁决之雷〕。各条效果同原术式
 SignatureSkills.Skill.200968.Scaling,按那三条术式
 SignatureSkills.Skill.200973.Name,惊魇游说
 SignatureSkills.Skill.200973.Target,2 个敌人
 SignatureSkills.Skill.200973.Chance,35%
-SignatureSkills.Skill.200973.Effect,准备 1 回合；让他们诅咒 98%，2 回合内每次普攻后额外受策略伤害 112%
+SignatureSkills.Skill.200973.Effect,准备 1 回合；使目标诅咒 98%，2 回合内每次普攻后额外受策略伤害 112%
 SignatureSkills.Skill.200973.Scaling,智力
 SignatureSkills.Skill.200974.Name,登坛惊魂
 SignatureSkills.Skill.200974.Target,2 个敌人
 SignatureSkills.Skill.200974.Chance,40%
-SignatureSkills.Skill.200974.Effect,策略攻击 120%；1 回合内他们每受一次普攻额外引发诅咒 43%
+SignatureSkills.Skill.200974.Effect,策略攻击 120%；1 回合内目标每受一次普攻额外引发诅咒 43%
 SignatureSkills.Skill.200974.Scaling,智力
 SignatureSkills.Skill.200975.Name,勤王守心
-SignatureSkills.Skill.200975.Target,自己
+SignatureSkills.Skill.200975.Target,自身
 SignatureSkills.Skill.200975.Chance,—
-SignatureSkills.Skill.200975.Effect,自身受到的普攻与追击伤害 −15%，每回合行动时再叠一层，最多 3 层，叠到脱离交战
+SignatureSkills.Skill.200975.Effect,自身受到的普攻与追击伤害 −15%，每回合行动时再叠加一层，最多 3 层，持续至脱离交战
 SignatureSkills.Skill.200975.Scaling,不缩放
 SignatureSkills.Skill.200990.Name,赏罚分明
-SignatureSkills.Skill.200990.Target,自己
+SignatureSkills.Skill.200990.Target,自身
 SignatureSkills.Skill.200990.Chance,—
-SignatureSkills.Skill.200990.Effect,受到恢复时 75% 给所有友方捞回（恢复率 65%）；受到策略伤害时 75% 对伤害来源策略攻击 180%
+SignatureSkills.Skill.200990.Effect,受到恢复时 75% 使所有友方恢复（恢复率 65%）；受到策略伤害时 75% 对伤害来源策略攻击 180%
 SignatureSkills.Skill.200990.Scaling,智力
 SignatureSkills.Skill.200997.Name,绝唱回春
 SignatureSkills.Skill.200997.Target,所有友方
 SignatureSkills.Skill.200997.Chance,40%
-SignatureSkills.Skill.200997.Effect,所有友方捞回（恢复率 172%）
+SignatureSkills.Skill.200997.Effect,所有友方恢复（恢复率 172%）
 SignatureSkills.Skill.200997.Scaling,智力
 SignatureSkills.Skill.200999.Name,清浊分明
 SignatureSkills.Skill.200999.Target,敌我单体 ×3
 SignatureSkills.Skill.200999.Chance,45%
-SignatureSkills.Skill.200999.Effect,准备 1 回合；随机选择自己以外的一人，敌人就策略攻击 175%，友方就捞回（恢复率 175%）；重复 3 次，每次随机选择目标
+SignatureSkills.Skill.200999.Effect,准备 1 回合；随机选择自身以外的一人，敌人就策略攻击 175%，友方就恢复（恢复率 175%）；重复 3 次，每次随机选择目标
 SignatureSkills.Skill.200999.Scaling,智力
 SignatureSkills.Skill.200020.Name,蚀心毒沼狱
 SignatureSkills.Skill.200020.Target,范围内所有敌人
 SignatureSkills.Skill.200020.Chance,—
-SignatureSkills.Skill.200020.Effect,展开第 1~4 回合范围内敌人诅咒 34%，第 3 回合起燃烧 41%，第 5 回合起诅咒 44%（换掉 34%）；走出范围就没了，每跳无视免伤
+SignatureSkills.Skill.200020.Effect,展开第 1~4 回合范围内敌人诅咒 34%，第 3 回合起燃烧 41%，第 5 回合起诅咒 44%（替换 34%）；离开范围即失效，每跳无视免伤
 SignatureSkills.Skill.200020.Scaling,智力（对抗）
 SignatureSkills.Skill.200037.Name,浮梦幻影境
 SignatureSkills.Skill.200037.Target,3 个友方
@@ -675,42 +675,42 @@ SignatureSkills.Skill.200242.Scaling,智力
 SignatureSkills.Skill.200256.Name,玺光续命坛
 SignatureSkills.Skill.200256.Target,所有友方
 SignatureSkills.Skill.200256.Chance,—
-SignatureSkills.Skill.200256.Effect,友方受伤后神性低于上限一半时，给他捞回（恢复率 200%）并力量、智力 +3.0，同时自己力量、智力 −3.0，叠到收起；每次展开最多触发 3 次
+SignatureSkills.Skill.200256.Effect,友方受伤后神性低于上限一半时，使其恢复（恢复率 200%）并力量、智力 +3.0，同时自身力量、智力 −3.0，持续至领域收起；每次展开最多触发 3 次
 SignatureSkills.Skill.200256.Scaling,智力
 SignatureSkills.Skill.200265.Name,同心共济庭
-SignatureSkills.Skill.200265.Target,自己
+SignatureSkills.Skill.200265.Target,自身
 SignatureSkills.Skill.200265.Chance,—
-SignatureSkills.Skill.200265.Effect,展开第 3 / 5 / 7 回合开始时，所有友方受到的伤害 −24% 并同心 1 回合：同心中任一人受伤，其余同心的人替他分担 15%
+SignatureSkills.Skill.200265.Effect,展开第 3 / 5 / 7 回合开始时，所有友方受到的伤害 −24% 并同心 1 回合：同心中任一人受伤，其余同心的人替其分担 15%
 SignatureSkills.Skill.200265.Scaling,智力
 SignatureSkills.Skill.200275.Name,心战汲血域
 SignatureSkills.Skill.200275.Target,范围内所有友方
 SignatureSkills.Skill.200275.Chance,—
-SignatureSkills.Skill.200275.Effect,友方造成攻击伤害后，捞回伤害值 50% 的神性
+SignatureSkills.Skill.200275.Effect,友方造成攻击伤害后，恢复伤害值 50% 的神性
 SignatureSkills.Skill.200275.Scaling,智力
 SignatureSkills.Skill.200277.Name,静水回春境
 SignatureSkills.Skill.200277.Target,范围内所有友方
 SignatureSkills.Skill.200277.Chance,—
-SignatureSkills.Skill.200277.Effect,友方受到的恢复 +10%；展开第 6、8 回合开始时，每个友方对随机敌人策略伤害 100%；友方每受一次恢复，他这份策略伤害 +10%，最多 15 层
+SignatureSkills.Skill.200277.Effect,友方受到的恢复 +10%；展开第 6、8 回合开始时，每个友方对随机敌人策略伤害 100%；友方每受一次恢复，其这份策略伤害 +10%，最多 15 层
 SignatureSkills.Skill.200277.Scaling,智力
 SignatureSkills.Skill.200278.Name,佐命长明殿
 SignatureSkills.Skill.200278.Target,范围内所有友方
 SignatureSkills.Skill.200278.Chance,—
-SignatureSkills.Skill.200278.Effect,每回合结束时给神性最低的友方捞回 2 次（恢复率 100%），每次随机选择目标
+SignatureSkills.Skill.200278.Effect,每回合结束时使神性最低的友方恢复 2 次（恢复率 100%），每次随机选择目标
 SignatureSkills.Skill.200278.Scaling,智力
 SignatureSkills.Skill.200286.Name,识士明堂
 SignatureSkills.Skill.200286.Target,友单体
 SignatureSkills.Skill.200286.Chance,—
-SignatureSkills.Skill.200286.Effect,每回合行动时两项各判 45%：神性最低的友方捞回（恢复率 120%），受到的所有伤害 −15%，1 回合；自己策略攻击神性最低的敌人 120%，力量最高的友方攻击一个敌人 100%
+SignatureSkills.Skill.200286.Effect,每回合行动时两项各判 45%：神性最低的友方恢复（恢复率 120%），受到的所有伤害 −15%，1 回合；自身策略攻击神性最低的敌人 120%，力量最高的友方攻击一个敌人 100%
 SignatureSkills.Skill.200286.Scaling,智力
 SignatureSkills.Skill.200607.Name,回光帝陵
-SignatureSkills.Skill.200607.Target,自己
+SignatureSkills.Skill.200607.Target,自身
 SignatureSkills.Skill.200607.Chance,—
-SignatureSkills.Skill.200607.Effect,展开第 3 回合起，自己不能恢复神性，换来普攻距离 +1、溅射（50%），并让一群敌人诅咒 69%，直到收起；诅咒伤害无视免伤
+SignatureSkills.Skill.200607.Effect,展开第 3 回合起，自身不能恢复神性，换取普攻距离 +1、溅射（50%），并使一群敌人诅咒 69%，持续至领域收起；诅咒伤害无视免伤
 SignatureSkills.Skill.200607.Scaling,智力
 SignatureSkills.Skill.200624.Name,游侠无拘境
-SignatureSkills.Skill.200624.Target,自己
+SignatureSkills.Skill.200624.Target,自身
 SignatureSkills.Skill.200624.Chance,—
-SignatureSkills.Skill.200624.Effect,展开期间自己免控，攻击伤害 +40%
+SignatureSkills.Skill.200624.Effect,展开期间自身免控，攻击伤害 +40%
 SignatureSkills.Skill.200624.Scaling,不缩放
 SignatureSkills.Skill.200739.Name,怒潮倒灌渊
 SignatureSkills.Skill.200739.Target,范围内所有友方
@@ -720,22 +720,22 @@ SignatureSkills.Skill.200739.Scaling,力量
 SignatureSkills.Skill.200770.Name,独目奋勇界
 SignatureSkills.Skill.200770.Target,2 个敌人
 SignatureSkills.Skill.200770.Chance,—
-SignatureSkills.Skill.200770.Effect,自己受伤后 40% 对距离 2 内一群敌人攻击 60%
+SignatureSkills.Skill.200770.Effect,自身受伤后 40% 对距离 2 内一群敌人攻击 60%
 SignatureSkills.Skill.200770.Scaling,伤害受力量影响
 SignatureSkills.Skill.200790.Name,青丘魅惑林
 SignatureSkills.Skill.200790.Target,敌单体
 SignatureSkills.Skill.200790.Chance,—
-SignatureSkills.Skill.200790.Effect,自己受伤后 60% 让距离 2 内一个随机敌人下次行动时混乱 1 回合，他下一次攻击与策略伤害 −24%
+SignatureSkills.Skill.200790.Effect,自身受伤后 60% 使距离 2 内一个随机敌人下次行动时混乱 1 回合，其下一次攻击与策略伤害 −24%
 SignatureSkills.Skill.200790.Scaling,智力（对抗）
 SignatureSkills.Skill.200791.Name,先机雷音谷
 SignatureSkills.Skill.200791.Target,2 个友方
 SignatureSkills.Skill.200791.Chance,—
-SignatureSkills.Skill.200791.Effect,展开期间 2 个友方先手；第 2 回合行动前，他们对距离 2 内 2 个敌人策略攻击 191%，自己下一次受到的伤害 −50%
+SignatureSkills.Skill.200791.Effect,展开期间 2 个友方先手；第 2 回合行动前，目标对距离 2 内 2 个敌人策略攻击 191%，自身下一次受到的伤害 −50%
 SignatureSkills.Skill.200791.Scaling,智力
 SignatureSkills.Skill.200837.Name,负榇死战原
 SignatureSkills.Skill.200837.Target,2 个友方
 SignatureSkills.Skill.200837.Chance,—
-SignatureSkills.Skill.200837.Effect,展开后 3 回合，每回合让用突袭或阵战武器的友方攻击伤害 +6%，最多 3 层，叠到收起；第 4 回合起自己溅射（50%），直到收起
+SignatureSkills.Skill.200837.Effect,展开后 3 回合，每回合使用突袭或阵战武器的友方攻击伤害 +6%，最多 3 层，持续至领域收起；第 4 回合起自身溅射（50%），持续至领域收起
 SignatureSkills.Skill.200837.Scaling,溅射：敏捷
 SignatureSkills.Skill.200852.Name,万目囚石笼
 SignatureSkills.Skill.200852.Target,范围内所有敌人
@@ -743,54 +743,54 @@ SignatureSkills.Skill.200852.Chance,—
 SignatureSkills.Skill.200852.Effect,展开 3 回合：范围内力量最高的敌人力量 −10，智力最高的敌人智力 −10（换人跟着换）；范围内敌人普攻或放出主动术式后，50% 随机沉默或缴械到下回合
 SignatureSkills.Skill.200852.Scaling,智力（对抗）
 SignatureSkills.Skill.200864.Name,国士明镜台
-SignatureSkills.Skill.200864.Target,自己
+SignatureSkills.Skill.200864.Target,自身
 SignatureSkills.Skill.200864.Chance,—
-SignatureSkills.Skill.200864.Effect,展开期间自己和一个友方每回合 90% 免控；自身攻击伤害 +25%
+SignatureSkills.Skill.200864.Effect,展开期间自身和一个友方每回合 90% 免控；自身攻击伤害 +25%
 SignatureSkills.Skill.200864.Scaling,增伤：力量
 SignatureSkills.Skill.200950.Name,七步诗魂苑
 SignatureSkills.Skill.200950.Target,范围内所有友方
 SignatureSkills.Skill.200950.Chance,—
-SignatureSkills.Skill.200950.Effect,友方每次普攻或想发动主动 / 追击术式，让一个随机敌人下一次伤害 −6%，可叠；友方这类行动每累计 7 次，给一群友方捞回（恢复率 135%）
+SignatureSkills.Skill.200950.Effect,友方每次普攻或尝试发动主动 / 追击术式，使一个随机敌人下一次伤害 −6%，可叠加；友方这类行动每累计 7 次，使一群友方恢复（恢复率 135%）
 SignatureSkills.Skill.200950.Scaling,智力
 SignatureSkills.Skill.200958.Name,冰壁护王庭
 SignatureSkills.Skill.200958.Target,范围内所有友方
 SignatureSkills.Skill.200958.Chance,—
-SignatureSkills.Skill.200958.Effect,展开时与每回合开始时，范围内友方各 45% 耐力 +5（1 回合）；范围内任一友方神性首次跌破上限的 90 / 70 / 50% 时，自己护卫范围内友方 1 回合，自己之后 2 次受到的伤害 −50%
+SignatureSkills.Skill.200958.Effect,展开时与每回合开始时，范围内友方各 45% 耐力 +5（1 回合）；范围内任一友方神性首次跌破上限的 90 / 70 / 50% 时，自身护卫范围内友方 1 回合，自身之后 2 次受到的伤害 −50%
 SignatureSkills.Skill.200958.Scaling,耐力
 SignatureSkills.Skill.200960.Name,鸾凤回春阁
 SignatureSkills.Skill.200960.Target,范围内所有友方
 SignatureSkills.Skill.200960.Chance,—
-SignatureSkills.Skill.200960.Effect,自己每回合首次发动主动术式后，给 2 个友方捞回（恢复率 85%）；每回合行动时，让 3 个友方下一次随机目标的控制（眩晕 / 沉默 / 混乱 / 缴械）多作用一人
+SignatureSkills.Skill.200960.Effect,自身每回合首次发动主动术式后，使 2 个友方恢复（恢复率 85%）；每回合行动时，使 3 个友方下一次随机目标的控制（眩晕 / 沉默 / 混乱 / 缴械）多作用一人
 SignatureSkills.Skill.200960.Scaling,智力
 SignatureSkills.Skill.200962.Name,回响万门廊
 SignatureSkills.Skill.200962.Target,范围内所有友方
 SignatureSkills.Skill.200962.Chance,—
-SignatureSkills.Skill.200962.Effect,展开期间自己不能发动主动术式也不能普攻；友方每回合首次成功发动主动术式后，40% 当场再发动一次（跳过准备），伤害率、恢复率、数值为原来的 50%
+SignatureSkills.Skill.200962.Effect,展开期间自身不能发动主动术式也不能普攻；友方每回合首次成功发动主动术式后，40% 当场再发动一次（跳过准备），伤害率、恢复率、数值为原来的 50%
 SignatureSkills.Skill.200962.Scaling,智力
 SignatureSkills.Skill.200963.Name,绮阁迷香楼
 SignatureSkills.Skill.200963.Target,敌单体
 SignatureSkills.Skill.200963.Chance,—
-SignatureSkills.Skill.200963.Effect,每回合掉自己一些神性，让神性最高的敌人力量 / 智力 / 耐力各 −6%，叠到收起；他智力比自己低时，他下一次攻击或策略伤害 −50%
+SignatureSkills.Skill.200963.Effect,每回合损失自身部分神性，使神性最高的敌人力量 / 智力 / 耐力各 −6%，持续至领域收起；其智力比自身低时，其下一次攻击或策略伤害 −50%
 SignatureSkills.Skill.200963.Scaling,智力（对抗）
 SignatureSkills.Skill.200972.Name,三让仁德堂
 SignatureSkills.Skill.200972.Target,友单体
 SignatureSkills.Skill.200972.Chance,—
-SignatureSkills.Skill.200972.Effect,展开第 2 / 3 / 4 回合自己行动时，给神性最低的友方大量捞回（恢复率 168%），并力量、智力、耐力各 +2.5，可叠，叠到收起
+SignatureSkills.Skill.200972.Effect,展开第 2 / 3 / 4 回合自身行动时，使神性最低的友方大量恢复（恢复率 168%），并力量、智力、耐力各 +2.5，可叠加，持续至领域收起
 SignatureSkills.Skill.200972.Scaling,智力
 SignatureSkills.Skill.200989.Name,王旗不倒之城
 SignatureSkills.Skill.200989.Target,范围内所有友方
 SignatureSkills.Skill.200989.Chance,—
-SignatureSkills.Skill.200989.Effect,友方每次造成攻击伤害之前力量 +2.2、造成策略伤害之前智力 +2.2、受到伤害之前耐力 +2.2，各叠 4 层，1 回合
+SignatureSkills.Skill.200989.Effect,友方每次造成攻击伤害之前力量 +2.2、造成策略伤害之前智力 +2.2、受到伤害之前耐力 +2.2，各叠加 4 层，1 回合
 SignatureSkills.Skill.200989.Scaling,各按对应属性
 SignatureSkills.Skill.200998.Name,千钧石缚庭
 SignatureSkills.Skill.200998.Target,范围内神性最高的敌人 · 神性最低的友方
 SignatureSkills.Skill.200998.Chance,—
-SignatureSkills.Skill.200998.Effect,自己每回合行动时，范围内神性最高的敌人下一次造成的伤害 −30%，神性最低的友方下一次受到的伤害 −30%
+SignatureSkills.Skill.200998.Effect,自身每回合行动时，范围内神性最高的敌人下一次造成的伤害 −30%，神性最低的友方下一次受到的伤害 −30%
 SignatureSkills.Skill.200998.Scaling,智力
 SignatureSkills.Skill.201007.Name,定朝裁夺殿
 SignatureSkills.Skill.201007.Target,范围内所有友方
 SignatureSkills.Skill.201007.Chance,—
-SignatureSkills.Skill.201007.Effect,展开后 3 回合，自己行动时 90% 清除自己身上由术式带来的有害与有益效果；第 4 回合起，友方男性力量、耐力 +4.0，女性智力、耐力 +4.0
+SignatureSkills.Skill.201007.Effect,展开后 3 回合，自身行动时 90% 清除自身身上由术式带来的有害与有益效果；第 4 回合起，友方男性力量、耐力 +4.0，女性智力、耐力 +4.0
 SignatureSkills.Skill.201007.Scaling,智力
 
 # NeutralSkills.csv
@@ -822,7 +822,7 @@ NeutralSkills.Skill.200108.Scaling,削弱部分：敏捷（对抗）
 NeutralSkills.Skill.200110.Name,浴血
 NeutralSkills.Skill.200110.Target,攻击目标
 NeutralSkills.Skill.200110.Chance,40%
-NeutralSkills.Skill.200110.Effect,目标每回合掉神性（伤害率 75%），2 回合
+NeutralSkills.Skill.200110.Effect,目标每回合损失神性（伤害率 75%），2 回合
 NeutralSkills.Skill.200110.Scaling,敏捷
 NeutralSkills.Skill.200131.Name,驱逐
 NeutralSkills.Skill.200131.Target,攻击目标
@@ -845,62 +845,62 @@ NeutralSkills.Skill.200137.Chance,35%
 NeutralSkills.Skill.200137.Effect,从伤兵中恢复（恢复率 108%）
 NeutralSkills.Skill.200137.Scaling,智力
 NeutralSkills.Skill.200178.Name,执锐
-NeutralSkills.Skill.200178.Target,自己
+NeutralSkills.Skill.200178.Target,自身
 NeutralSkills.Skill.200178.Chance,—
 NeutralSkills.Skill.200178.Effect,力量、耐力 +2.4
 NeutralSkills.Skill.200178.Scaling,不缩放
 NeutralSkills.Skill.200179.Name,疾锋
-NeutralSkills.Skill.200179.Target,自己
+NeutralSkills.Skill.200179.Target,自身
 NeutralSkills.Skill.200179.Chance,—
 NeutralSkills.Skill.200179.Effect,力量、敏捷 +2.4
 NeutralSkills.Skill.200179.Scaling,不缩放
 NeutralSkills.Skill.200180.Name,守捷
-NeutralSkills.Skill.200180.Target,自己
+NeutralSkills.Skill.200180.Target,自身
 NeutralSkills.Skill.200180.Chance,—
 NeutralSkills.Skill.200180.Effect,耐力、敏捷 +2.4
 NeutralSkills.Skill.200180.Scaling,不缩放
 NeutralSkills.Skill.200181.Name,明察
-NeutralSkills.Skill.200181.Target,自己
+NeutralSkills.Skill.200181.Target,自身
 NeutralSkills.Skill.200181.Chance,—
 NeutralSkills.Skill.200181.Effect,智力、敏捷 +2.4
 NeutralSkills.Skill.200181.Scaling,不缩放
 NeutralSkills.Skill.200182.Name,兼修
-NeutralSkills.Skill.200182.Target,自己
+NeutralSkills.Skill.200182.Target,自身
 NeutralSkills.Skill.200182.Chance,—
 NeutralSkills.Skill.200182.Effect,力量、智力 +2.4
 NeutralSkills.Skill.200182.Scaling,不缩放
 NeutralSkills.Skill.200183.Name,定神
-NeutralSkills.Skill.200183.Target,自己
+NeutralSkills.Skill.200183.Target,自身
 NeutralSkills.Skill.200183.Chance,—
 NeutralSkills.Skill.200183.Effect,耐力、智力 +2.4
 NeutralSkills.Skill.200183.Scaling,不缩放
 NeutralSkills.Skill.200187.Name,破垣
-NeutralSkills.Skill.200187.Target,自己
+NeutralSkills.Skill.200187.Target,自身
 NeutralSkills.Skill.200187.Chance,—
 NeutralSkills.Skill.200187.Effect,攻城时额外忽视城墙减伤 5 个百分点
 NeutralSkills.Skill.200187.Scaling,不缩放
 NeutralSkills.Skill.200191.Name,固守
-NeutralSkills.Skill.200191.Target,自己
+NeutralSkills.Skill.200191.Target,自身
 NeutralSkills.Skill.200191.Chance,30%
 NeutralSkills.Skill.200191.Effect,受攻击伤害 −35%，2 回合
 NeutralSkills.Skill.200191.Scaling,耐力
 NeutralSkills.Skill.200192.Name,坚壁
-NeutralSkills.Skill.200192.Target,自己
+NeutralSkills.Skill.200192.Target,自身
 NeutralSkills.Skill.200192.Chance,—
 NeutralSkills.Skill.200192.Effect,受攻击与策略伤害 −18%
 NeutralSkills.Skill.200192.Scaling,不缩放
 NeutralSkills.Skill.200193.Name,凝神
-NeutralSkills.Skill.200193.Target,自己
+NeutralSkills.Skill.200193.Target,自身
 NeutralSkills.Skill.200193.Chance,30%
 NeutralSkills.Skill.200193.Effect,受策略伤害 −35%，2 回合
 NeutralSkills.Skill.200193.Scaling,智力
 NeutralSkills.Skill.200195.Name,昂扬
-NeutralSkills.Skill.200195.Target,自己
+NeutralSkills.Skill.200195.Target,自身
 NeutralSkills.Skill.200195.Chance,30%
 NeutralSkills.Skill.200195.Effect,攻击伤害 +35%，2 回合
 NeutralSkills.Skill.200195.Scaling,力量
 NeutralSkills.Skill.200197.Name,聚念
-NeutralSkills.Skill.200197.Target,自己
+NeutralSkills.Skill.200197.Target,自身
 NeutralSkills.Skill.200197.Chance,30%
 NeutralSkills.Skill.200197.Effect,策略伤害 +35%，2 回合
 NeutralSkills.Skill.200197.Scaling,智力
@@ -927,7 +927,7 @@ NeutralSkills.Skill.200203.Scaling,智力（对抗）
 NeutralSkills.Skill.200212.Name,诱敌
 NeutralSkills.Skill.200212.Target,敌单体
 NeutralSkills.Skill.200212.Chance,35%
-NeutralSkills.Skill.200212.Effect,嘲讽使其攻击自己；力量 −3.9，2 回合
+NeutralSkills.Skill.200212.Effect,嘲讽使其攻击自身；力量 −3.9，2 回合
 NeutralSkills.Skill.200212.Scaling,智力（对抗）
 NeutralSkills.Skill.200218.Name,看破
 NeutralSkills.Skill.200218.Target,敌单体
@@ -935,14 +935,14 @@ NeutralSkills.Skill.200218.Chance,40%
 NeutralSkills.Skill.200218.Effect,清增益；耐力 −1，1 回合
 NeutralSkills.Skill.200218.Scaling,智力（对抗）
 NeutralSkills.Skill.200221.Name,反击
-NeutralSkills.Skill.200221.Target,自己
+NeutralSkills.Skill.200221.Target,自身
 NeutralSkills.Skill.200221.Chance,30%
 NeutralSkills.Skill.200221.Effect,受普攻时反击（75%），2 回合
 NeutralSkills.Skill.200221.Scaling,耐力
 NeutralSkills.Skill.200225.Name,横扫
-NeutralSkills.Skill.200225.Target,自己
+NeutralSkills.Skill.200225.Target,自身
 NeutralSkills.Skill.200225.Chance,30%
-NeutralSkills.Skill.200225.Effect,普攻后打相邻所有敌人（75%），1 回合
+NeutralSkills.Skill.200225.Effect,普攻后攻击相邻所有敌人（75%），1 回合
 NeutralSkills.Skill.200225.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200229.Name,暗袭
 NeutralSkills.Skill.200229.Target,攻击目标
@@ -950,9 +950,9 @@ NeutralSkills.Skill.200229.Chance,30%
 NeutralSkills.Skill.200229.Effect,普攻后策略攻击 121%
 NeutralSkills.Skill.200229.Scaling,智力
 NeutralSkills.Skill.200231.Name,先驱
-NeutralSkills.Skill.200231.Target,自己
+NeutralSkills.Skill.200231.Target,自身
 NeutralSkills.Skill.200231.Chance,—
-NeutralSkills.Skill.200231.Effect,挂上后 2 回合内每回合 70% 先手
+NeutralSkills.Skill.200231.Effect,施加后 2 回合内每回合 70% 先手
 NeutralSkills.Skill.200231.Scaling,敏捷
 NeutralSkills.Skill.200238.Name,援护
 NeutralSkills.Skill.200238.Target,友单体
@@ -997,17 +997,17 @@ NeutralSkills.Skill.200101.Scaling,削弱部分：力量（对抗）
 NeutralSkills.Skill.200111.Name,猛冲
 NeutralSkills.Skill.200111.Target,敌单体
 NeutralSkills.Skill.200111.Chance,30%
-NeutralSkills.Skill.200111.Effect,自己这 1 回合攻击伤害 +30%，再攻击 180%
+NeutralSkills.Skill.200111.Effect,自身本回合攻击伤害 +30%，再攻击 180%
 NeutralSkills.Skill.200111.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200112.Name,舍身击
 NeutralSkills.Skill.200112.Target,敌单体
 NeutralSkills.Skill.200112.Chance,30%
-NeutralSkills.Skill.200112.Effect,付出自己现有神性的 5%（转为伤兵），攻击 255%
+NeutralSkills.Skill.200112.Effect,付出自身现有神性的 5%（转为伤兵），攻击 255%
 NeutralSkills.Skill.200112.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200113.Name,吸血斩
 NeutralSkills.Skill.200113.Target,敌单体
 NeutralSkills.Skill.200113.Chance,25%
-NeutralSkills.Skill.200113.Effect,攻击 170%；自己从伤兵中恢复（恢复率 70%）
+NeutralSkills.Skill.200113.Effect,攻击 170%；自身从伤兵中恢复（恢复率 70%）
 NeutralSkills.Skill.200113.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200114.Name,暗影箭
 NeutralSkills.Skill.200114.Target,敌单体
@@ -1047,12 +1047,12 @@ NeutralSkills.Skill.200124.Scaling,智力（削弱部分对抗）
 NeutralSkills.Skill.200128.Name,恐惧术
 NeutralSkills.Skill.200128.Target,敌 2 个
 NeutralSkills.Skill.200128.Chance,45%
-NeutralSkills.Skill.200128.Effect,诅咒：每回合掉神性（伤害率 48%），2 回合
+NeutralSkills.Skill.200128.Effect,诅咒：每回合损失神性（伤害率 48%），2 回合
 NeutralSkills.Skill.200128.Scaling,智力
 NeutralSkills.Skill.200129.Name,毒雾
 NeutralSkills.Skill.200129.Target,敌 2 个
 NeutralSkills.Skill.200129.Chance,50%
-NeutralSkills.Skill.200129.Effect,准备 1 回合，诅咒：每回合掉神性（伤害率 85%），2 回合
+NeutralSkills.Skill.200129.Effect,准备 1 回合，诅咒：每回合损失神性（伤害率 85%），2 回合
 NeutralSkills.Skill.200129.Scaling,智力
 NeutralSkills.Skill.200138.Name,治疗术
 NeutralSkills.Skill.200138.Target,友 1~2 个
@@ -1060,17 +1060,17 @@ NeutralSkills.Skill.200138.Chance,35%
 NeutralSkills.Skill.200138.Effect,从伤兵中恢复（恢复率 98%）
 NeutralSkills.Skill.200138.Scaling,智力
 NeutralSkills.Skill.200190.Name,远射专精
-NeutralSkills.Skill.200190.Target,自己
+NeutralSkills.Skill.200190.Target,自身
 NeutralSkills.Skill.200190.Chance,—
 NeutralSkills.Skill.200190.Effect,交战期间攻击距离 +1；力量 +1.5
 NeutralSkills.Skill.200190.Scaling,不缩放
 NeutralSkills.Skill.200196.Name,战意
-NeutralSkills.Skill.200196.Target,自己
+NeutralSkills.Skill.200196.Target,自身
 NeutralSkills.Skill.200196.Chance,—
-NeutralSkills.Skill.200196.Effect,交战中每回合开始 30% 让自己这 1 回合攻击与策略伤害 +60%
+NeutralSkills.Skill.200196.Effect,交战中每回合开始 30% 使自身本回合攻击与策略伤害 +60%
 NeutralSkills.Skill.200196.Scaling,不缩放
 NeutralSkills.Skill.200205.Name,坚定意志
-NeutralSkills.Skill.200205.Target,自己
+NeutralSkills.Skill.200205.Target,自身
 NeutralSkills.Skill.200205.Chance,35%
 NeutralSkills.Skill.200205.Effect,免控，2 回合
 NeutralSkills.Skill.200205.Scaling,不缩放
@@ -1090,9 +1090,9 @@ NeutralSkills.Skill.200213.Chance,35%
 NeutralSkills.Skill.200213.Effect,沉默（不能放主动术式），2 回合
 NeutralSkills.Skill.200213.Scaling,智力（对抗）
 NeutralSkills.Skill.200214.Name,闪身
-NeutralSkills.Skill.200214.Target,自己
+NeutralSkills.Skill.200214.Target,自身
 NeutralSkills.Skill.200214.Chance,42%
-NeutralSkills.Skill.200214.Effect,闪避下一次受到的伤害（到脱离交战为止）
+NeutralSkills.Skill.200214.Effect,闪避下一次受到的伤害（持续至脱离交战）
 NeutralSkills.Skill.200214.Scaling,不缩放
 NeutralSkills.Skill.200219.Name,驱散术
 NeutralSkills.Skill.200219.Target,敌 2 个
@@ -1117,20 +1117,20 @@ NeutralSkills.Skill.200236.Scaling,智力（对抗）
 NeutralSkills.Skill.200239.Name,守护誓言
 NeutralSkills.Skill.200239.Target,友 1~3 个
 NeutralSkills.Skill.200239.Chance,40%
-NeutralSkills.Skill.200239.Effect,清自己减益；自己耐力 +5，2 回合；护卫这几个友方（替其挡普攻），2 回合
+NeutralSkills.Skill.200239.Effect,清自身减益；自身耐力 +5，2 回合；护卫这几个友方（替其挡普攻），2 回合
 NeutralSkills.Skill.200239.Scaling,耐力
 NeutralSkills.Skill.200619.Name,蛮力
-NeutralSkills.Skill.200619.Target,自己
+NeutralSkills.Skill.200619.Target,自身
 NeutralSkills.Skill.200619.Chance,—
 NeutralSkills.Skill.200619.Effect,力量 +2.8
 NeutralSkills.Skill.200619.Scaling,不缩放
 NeutralSkills.Skill.200620.Name,坚韧
-NeutralSkills.Skill.200620.Target,自己
+NeutralSkills.Skill.200620.Target,自身
 NeutralSkills.Skill.200620.Chance,—
 NeutralSkills.Skill.200620.Effect,耐力 +2.8
 NeutralSkills.Skill.200620.Scaling,不缩放
 NeutralSkills.Skill.200621.Name,轻灵
-NeutralSkills.Skill.200621.Target,自己
+NeutralSkills.Skill.200621.Target,自身
 NeutralSkills.Skill.200621.Chance,—
 NeutralSkills.Skill.200621.Effect,敏捷 +2.8
 NeutralSkills.Skill.200621.Scaling,不缩放
@@ -1140,19 +1140,19 @@ NeutralSkills.Skill.200635.Chance,30%
 NeutralSkills.Skill.200635.Effect,攻击 225%
 NeutralSkills.Skill.200635.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200636.Name,远程施法
-NeutralSkills.Skill.200636.Target,自己
+NeutralSkills.Skill.200636.Target,自身
 NeutralSkills.Skill.200636.Chance,—
 NeutralSkills.Skill.200636.Effect,交战期间攻击距离 +1；策略伤害 +15%
 NeutralSkills.Skill.200636.Scaling,不缩放
 NeutralSkills.Skill.200665.Name,抢先
-NeutralSkills.Skill.200665.Target,自己
+NeutralSkills.Skill.200665.Target,自身
 NeutralSkills.Skill.200665.Chance,35%
 NeutralSkills.Skill.200665.Effect,攻击伤害 +19%，先手，2 回合
 NeutralSkills.Skill.200665.Scaling,敏捷
 NeutralSkills.Skill.200666.Name,扰袭
 NeutralSkills.Skill.200666.Target,敌单体
 NeutralSkills.Skill.200666.Chance,30%
-NeutralSkills.Skill.200666.Effect,流血：每回合掉神性（伤害率 125%），2 回合
+NeutralSkills.Skill.200666.Effect,流血：每回合损失神性（伤害率 125%），2 回合
 NeutralSkills.Skill.200666.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200671.Name,伏击
 NeutralSkills.Skill.200671.Target,敌 1~2 个
@@ -1165,7 +1165,7 @@ NeutralSkills.Skill.200672.Chance,45%
 NeutralSkills.Skill.200672.Effect,策略攻击 165%
 NeutralSkills.Skill.200672.Scaling,智力
 NeutralSkills.Skill.200695.Name,举盾
-NeutralSkills.Skill.200695.Target,自己
+NeutralSkills.Skill.200695.Target,自身
 NeutralSkills.Skill.200695.Chance,35%
 NeutralSkills.Skill.200695.Effect,受到的伤害 −15%，2 回合
 NeutralSkills.Skill.200695.Scaling,耐力
@@ -1175,7 +1175,7 @@ NeutralSkills.Skill.200696.Chance,35%
 NeutralSkills.Skill.200696.Effect,攻击伤害 −15%，2 回合
 NeutralSkills.Skill.200696.Scaling,耐力（对抗）
 NeutralSkills.Skill.200697.Name,后撤
-NeutralSkills.Skill.200697.Target,自己
+NeutralSkills.Skill.200697.Target,自身
 NeutralSkills.Skill.200697.Chance,35%
 NeutralSkills.Skill.200697.Effect,受到的伤害 −18%，2 回合
 NeutralSkills.Skill.200697.Scaling,敏捷
@@ -1187,7 +1187,7 @@ NeutralSkills.Skill.200698.Scaling,敏捷（对抗）
 NeutralSkills.Skill.200728.Name,血战
 NeutralSkills.Skill.200728.Target,敌 2 个
 NeutralSkills.Skill.200728.Chance,30%
-NeutralSkills.Skill.200728.Effect,付出自己现有神性的 5%（转为伤兵）；自己这 1 回合受到的伤害 −25%；攻击 135%
+NeutralSkills.Skill.200728.Effect,付出自身现有神性的 5%（转为伤兵）；自身本回合受到的伤害 −25%；攻击 135%
 NeutralSkills.Skill.200728.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200747.Name,贴身斩
 NeutralSkills.Skill.200747.Target,距离内最近的敌人
@@ -1252,7 +1252,7 @@ NeutralSkills.Skill.200125.Scaling,智力（削弱部分对抗）
 NeutralSkills.Skill.200132.Name,灵魂汲取
 NeutralSkills.Skill.200132.Target,攻击目标
 NeutralSkills.Skill.200132.Chance,40%
-NeutralSkills.Skill.200132.Effect,普攻后再策略攻击 106%；自己从伤兵中恢复（恢复率 70%）
+NeutralSkills.Skill.200132.Effect,普攻后再策略攻击 106%；自身从伤兵中恢复（恢复率 70%）
 NeutralSkills.Skill.200132.Scaling,智力
 NeutralSkills.Skill.200135.Name,圣愈祷言
 NeutralSkills.Skill.200135.Target,友 1~3 个
@@ -1260,7 +1260,7 @@ NeutralSkills.Skill.200135.Chance,45%
 NeutralSkills.Skill.200135.Effect,准备 1 回合，每回合从伤兵中恢复（恢复率 122%），2 回合
 NeutralSkills.Skill.200135.Scaling,智力
 NeutralSkills.Skill.200136.Name,再生之体
-NeutralSkills.Skill.200136.Target,自己
+NeutralSkills.Skill.200136.Target,自身
 NeutralSkills.Skill.200136.Chance,—
 NeutralSkills.Skill.200136.Effect,交战中每回合开始从伤兵中恢复（恢复率 150%）
 NeutralSkills.Skill.200136.Scaling,不缩放
@@ -1270,7 +1270,7 @@ NeutralSkills.Skill.200139.Chance,45%
 NeutralSkills.Skill.200139.Effect,准备 1 回合，从伤兵中恢复（恢复率 198%）
 NeutralSkills.Skill.200139.Scaling,智力
 NeutralSkills.Skill.200184.Name,百战之躯
-NeutralSkills.Skill.200184.Target,自己
+NeutralSkills.Skill.200184.Target,自身
 NeutralSkills.Skill.200184.Chance,—
 NeutralSkills.Skill.200184.Effect,力量、耐力、智力、敏捷 +3.2
 NeutralSkills.Skill.200184.Scaling,不缩放
@@ -1280,19 +1280,19 @@ NeutralSkills.Skill.200217.Chance,35%
 NeutralSkills.Skill.200217.Effect,清减益，从伤兵中恢复（恢复率 108%）
 NeutralSkills.Skill.200217.Scaling,智力
 NeutralSkills.Skill.200223.Name,双重打击
-NeutralSkills.Skill.200223.Target,自己
+NeutralSkills.Skill.200223.Target,自身
 NeutralSkills.Skill.200223.Chance,35%
-NeutralSkills.Skill.200223.Effect,这 1 回合普攻两次
+NeutralSkills.Skill.200223.Effect,本回合普攻两次
 NeutralSkills.Skill.200223.Scaling,不缩放
 NeutralSkills.Skill.200632.Name,反击姿态
-NeutralSkills.Skill.200632.Target,自己
+NeutralSkills.Skill.200632.Target,自身
 NeutralSkills.Skill.200632.Chance,—
 NeutralSkills.Skill.200632.Effect,交战中受到普攻时反击（伤害率 60%）
 NeutralSkills.Skill.200632.Scaling,不缩放
 NeutralSkills.Skill.200688.Name,生命链接
-NeutralSkills.Skill.200688.Target,自己与友 1 个
+NeutralSkills.Skill.200688.Target,自身与友 1 个
 NeutralSkills.Skill.200688.Chance,40%
-NeutralSkills.Skill.200688.Effect,自己和一个友方各从伤兵中恢复（恢复率 131%）
+NeutralSkills.Skill.200688.Effect,自身和一个友方各从伤兵中恢复（恢复率 131%）
 NeutralSkills.Skill.200688.Scaling,智力
 NeutralSkills.Skill.200690.Name,震荡冲击
 NeutralSkills.Skill.200690.Target,敌 2 个
@@ -1302,7 +1302,7 @@ NeutralSkills.Skill.200690.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200722.Name,烈焰爆裂
 NeutralSkills.Skill.200722.Target,攻击目标
 NeutralSkills.Skill.200722.Chance,45%
-NeutralSkills.Skill.200722.Effect,普攻后让目标当场受一次燃烧伤害（伤害率 192%），清增益
+NeutralSkills.Skill.200722.Effect,普攻后使目标当场受一次燃烧伤害（伤害率 192%），清增益
 NeutralSkills.Skill.200722.Scaling,智力
 NeutralSkills.Skill.200758.Name,连锁闪电
 NeutralSkills.Skill.200758.Target,距离内最远的敌人
@@ -1310,47 +1310,47 @@ NeutralSkills.Skill.200758.Chance,45%
 NeutralSkills.Skill.200758.Effect,准备 1 回合，策略攻击 132%；再策略攻击一个随机敌人 198%
 NeutralSkills.Skill.200758.Scaling,智力
 NeutralSkills.Skill.200767.Name,战术大师
-NeutralSkills.Skill.200767.Target,自己
+NeutralSkills.Skill.200767.Target,自身
 NeutralSkills.Skill.200767.Chance,—
-NeutralSkills.Skill.200767.Effect,发动要准备的主动术式时免控 2 回合；发动主动术式后让 2 个友方力量、耐力、智力 +5.5，2 回合
+NeutralSkills.Skill.200767.Effect,发动要准备的主动术式时免控 2 回合；发动主动术式后使 2 个友方力量、耐力、智力 +5.5，2 回合
 NeutralSkills.Skill.200767.Scaling,不缩放
 NeutralSkills.Skill.200786.Name,力量窃取
 NeutralSkills.Skill.200786.Target,攻击目标
 NeutralSkills.Skill.200786.Chance,35%
-NeutralSkills.Skill.200786.Effect,普攻后再攻击 170%；吸走目标力量 3.6 加到自己身上，2 回合
+NeutralSkills.Skill.200786.Effect,普攻后再攻击 170%；吸取目标力量 3.6 加到自身身上，2 回合
 NeutralSkills.Skill.200786.Scaling,削弱部分：敏捷（对抗）
 NeutralSkills.Skill.200787.Name,幸运护符
-NeutralSkills.Skill.200787.Target,自己
+NeutralSkills.Skill.200787.Target,自身
 NeutralSkills.Skill.200787.Chance,—
-NeutralSkills.Skill.200787.Effect,交战期间攻击距离 +1；每次受到伤害 50% 让这一下 −32%
+NeutralSkills.Skill.200787.Effect,交战期间攻击距离 +1；每次受到伤害 50% 使此次伤害 −32%
 NeutralSkills.Skill.200787.Scaling,不缩放
 NeutralSkills.Skill.200788.Name,霸主意志
-NeutralSkills.Skill.200788.Target,自己
+NeutralSkills.Skill.200788.Target,自身
 NeutralSkills.Skill.200788.Chance,—
 NeutralSkills.Skill.200788.Effect,交战前 4 回合每回合开始 90% 免控 1 回合，期间不能放主动术式
 NeutralSkills.Skill.200788.Scaling,不缩放
 NeutralSkills.Skill.200810.Name,精锐训练
-NeutralSkills.Skill.200810.Target,自己
+NeutralSkills.Skill.200810.Target,自身
 NeutralSkills.Skill.200810.Chance,—
 NeutralSkills.Skill.200810.Effect,力量、耐力、智力、敏捷 +1.6
 NeutralSkills.Skill.200810.Scaling,不缩放
 NeutralSkills.Skill.200815.Name,统帅号令
 NeutralSkills.Skill.200815.Target,敌单体
 NeutralSkills.Skill.200815.Chance,30%
-NeutralSkills.Skill.200815.Effect,攻击 240%；力量最高的另一个友方这 1 回合首次想发动主动术式时，攻击无视目标 30% 耐力，并对距离 2 内一个敌人攻击 220%
+NeutralSkills.Skill.200815.Effect,攻击 240%；力量最高的另一个友方本回合首次尝试发动主动术式时，攻击无视目标 30% 耐力，并对距离 2 内一个敌人攻击 220%
 NeutralSkills.Skill.200815.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200819.Name,狂战之怒
-NeutralSkills.Skill.200819.Target,自己
+NeutralSkills.Skill.200819.Target,自身
 NeutralSkills.Skill.200819.Chance,40%
-NeutralSkills.Skill.200819.Effect,这 1 回合普攻两次，免疫缴械
+NeutralSkills.Skill.200819.Effect,本回合普攻两次，免疫缴械
 NeutralSkills.Skill.200819.Scaling,不缩放
 NeutralSkills.Skill.200821.Name,鼓舞之击
 NeutralSkills.Skill.200821.Target,敌单体
 NeutralSkills.Skill.200821.Chance,35%
-NeutralSkills.Skill.200821.Effect,攻击 180%；自己下一次主动术式伤害 +35%
+NeutralSkills.Skill.200821.Effect,攻击 180%；自身下一次主动术式伤害 +35%
 NeutralSkills.Skill.200821.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200822.Name,生命之泉
-NeutralSkills.Skill.200822.Target,自己
+NeutralSkills.Skill.200822.Target,自身
 NeutralSkills.Skill.200822.Chance,—
 NeutralSkills.Skill.200822.Effect,交战中先手；每 2 回合从伤兵中恢复（恢复率 260%）
 NeutralSkills.Skill.200822.Scaling,不缩放
@@ -1360,9 +1360,9 @@ NeutralSkills.Skill.200823.Chance,40%
 NeutralSkills.Skill.200823.Effect,攻击 209%；力量、智力 −5.6，2 回合
 NeutralSkills.Skill.200823.Scaling,削弱部分：敏捷（对抗）
 NeutralSkills.Skill.200827.Name,旋风斩
-NeutralSkills.Skill.200827.Target,自己
+NeutralSkills.Skill.200827.Target,自身
 NeutralSkills.Skill.200827.Chance,40%
-NeutralSkills.Skill.200827.Effect,这 1 回合普攻后打攻击目标相邻的所有敌人（100%），免疫缴械
+NeutralSkills.Skill.200827.Effect,本回合普攻后攻击攻击目标相邻的所有敌人（100%），免疫缴械
 NeutralSkills.Skill.200827.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200833.Name,战戟风暴
 NeutralSkills.Skill.200833.Target,敌 2~3 个
@@ -1370,14 +1370,14 @@ NeutralSkills.Skill.200833.Chance,35%
 NeutralSkills.Skill.200833.Effect,准备 1 回合；距离内有 3 个以上敌人就攻击 3 个 225%，否则攻击 2 个 330%
 NeutralSkills.Skill.200833.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200854.Name,怒涛连斩
-NeutralSkills.Skill.200854.Target,自己
+NeutralSkills.Skill.200854.Target,自身
 NeutralSkills.Skill.200854.Chance,40%
-NeutralSkills.Skill.200854.Effect,这 1 回合：80% 同时得到「普攻后打攻击目标相邻的敌人（65%）」和「普攻两次」，否则随机得到其中一种
+NeutralSkills.Skill.200854.Effect,本回合：80% 同时得到「普攻后攻击攻击目标相邻的敌人（65%）」和「普攻两次」，否则随机得到其中一种
 NeutralSkills.Skill.200854.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200913.Name,挑战怒吼
 NeutralSkills.Skill.200913.Target,敌单体
 NeutralSkills.Skill.200913.Chance,40%
-NeutralSkills.Skill.200913.Effect,嘲讽使其攻击自己，2 回合；自己耐力 +8、智力 +4，2 回合
+NeutralSkills.Skill.200913.Effect,嘲讽使其攻击自身，2 回合；自身耐力 +8、智力 +4，2 回合
 NeutralSkills.Skill.200913.Scaling,嘲讽部分：智力（对抗）
 NeutralSkills.Skill.200914.Name,心灵冲击
 NeutralSkills.Skill.200914.Target,攻击目标
@@ -1385,9 +1385,9 @@ NeutralSkills.Skill.200914.Chance,40%
 NeutralSkills.Skill.200914.Effect,普攻后再策略攻击 228%；目标下一次受到的策略伤害 +20%
 NeutralSkills.Skill.200914.Scaling,智力
 NeutralSkills.Skill.200931.Name,隐身术
-NeutralSkills.Skill.200931.Target,自己
+NeutralSkills.Skill.200931.Target,自身
 NeutralSkills.Skill.200931.Chance,40%
-NeutralSkills.Skill.200931.Effect,这 1 回合别人的普攻、主动术式、追击术式都选不中自己
+NeutralSkills.Skill.200931.Effect,本回合别人的普攻、主动术式、追击术式都选不中自身
 NeutralSkills.Skill.200931.Scaling,不缩放
 NeutralSkills.Skill.200932.Name,纷争诅咒
 NeutralSkills.Skill.200932.Target,距离内的敌人
@@ -1397,7 +1397,7 @@ NeutralSkills.Skill.200932.Scaling,不缩放
 NeutralSkills.Skill.200976.Name,趁胜追斩
 NeutralSkills.Skill.200976.Target,攻击目标
 NeutralSkills.Skill.200976.Chance,35%
-NeutralSkills.Skill.200976.Effect,普攻后再攻击 160%；自己下一次攻击伤害 +20%
+NeutralSkills.Skill.200976.Effect,普攻后再攻击 160%；自身下一次攻击伤害 +20%
 NeutralSkills.Skill.200976.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200978.Name,恐吓重击
 NeutralSkills.Skill.200978.Target,敌单体
@@ -1407,12 +1407,12 @@ NeutralSkills.Skill.200978.Scaling,削弱部分：力量（对抗）
 NeutralSkills.Skill.200995.Name,伺机猎杀
 NeutralSkills.Skill.200995.Target,随机敌人 1 个
 NeutralSkills.Skill.200995.Chance,35%
-NeutralSkills.Skill.200995.Effect,随机选择一个敌人：他的神性比例比自己低就攻击 200%，否则自己力量、耐力、智力 +6，2 回合
+NeutralSkills.Skill.200995.Effect,随机选择一个敌人：其的神性比例比自身低就攻击 200%，否则自身力量、耐力、智力 +6，2 回合
 NeutralSkills.Skill.200995.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200996.Name,绝境反扑
 NeutralSkills.Skill.200996.Target,敌 2 个
 NeutralSkills.Skill.200996.Chance,25%
-NeutralSkills.Skill.200996.Effect,攻击 160%；自己的神性低于上限 25% 时改为 460%
+NeutralSkills.Skill.200996.Effect,攻击 160%；自身的神性低于上限 25% 时改为 460%
 NeutralSkills.Skill.200996.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200186.Name,援军营地
 NeutralSkills.Skill.200186.Target,范围内（距离 2）
@@ -1422,12 +1422,12 @@ NeutralSkills.Skill.200186.Scaling,智力
 NeutralSkills.Skill.200210.Name,远射高塔
 NeutralSkills.Skill.200210.Target,范围内（距离 2）
 NeutralSkills.Skill.200210.Chance,—
-NeutralSkills.Skill.200210.Effect,自己力量、智力 +2.0，攻击距离 +1；交战前 3 回合范围内其他友方也一样
+NeutralSkills.Skill.200210.Effect,自身力量、智力 +2.0，攻击距离 +1；交战前 3 回合范围内其他友方也一样
 NeutralSkills.Skill.200210.Scaling,不缩放
 NeutralSkills.Skill.200215.Name,空城幻影
-NeutralSkills.Skill.200215.Target,自己
+NeutralSkills.Skill.200215.Target,自身
 NeutralSkills.Skill.200215.Chance,—
-NeutralSkills.Skill.200215.Effect,交战前 2 回合，自己受到伤害时 70% 闪避这一下
+NeutralSkills.Skill.200215.Effect,交战前 2 回合，自身受到伤害时 70% 闪避此次伤害
 NeutralSkills.Skill.200215.Scaling,不缩放
 NeutralSkills.Skill.200222.Name,荆棘庭院
 NeutralSkills.Skill.200222.Target,范围内（距离 2）
@@ -1442,7 +1442,7 @@ NeutralSkills.Skill.200224.Scaling,不缩放
 NeutralSkills.Skill.200226.Name,长枪林阵
 NeutralSkills.Skill.200226.Target,范围内（距离 2）
 NeutralSkills.Skill.200226.Chance,—
-NeutralSkills.Skill.200226.Effect,交战前 3 回合，范围内友方每回合 75% 获得分兵（普攻后打攻击目标相邻的敌人 60%）
+NeutralSkills.Skill.200226.Effect,交战前 3 回合，范围内友方每回合 75% 获得分兵（普攻后攻击攻击目标相邻的敌人 60%）
 NeutralSkills.Skill.200226.Scaling,不缩放
 NeutralSkills.Skill.200230.Name,惊惶雾谷
 NeutralSkills.Skill.200230.Target,范围内（距离 2）
@@ -1450,24 +1450,24 @@ NeutralSkills.Skill.200230.Chance,—
 NeutralSkills.Skill.200230.Effect,交战第 4 回合起，每回合范围内敌人各 80% 被缴械（不能普攻），3 回合
 NeutralSkills.Skill.200230.Scaling,智力（对抗）
 NeutralSkills.Skill.200646.Name,雷鸣原野
-NeutralSkills.Skill.200646.Target,自己
+NeutralSkills.Skill.200646.Target,自身
 NeutralSkills.Skill.200646.Chance,—
-NeutralSkills.Skill.200646.Effect,自己先手；交战第 3 回合起，自己普攻打中后 40% 让目标眩晕 1 回合
+NeutralSkills.Skill.200646.Effect,自身先手；交战第 3 回合起，自身普攻命中后 40% 使目标眩晕 1 回合
 NeutralSkills.Skill.200646.Scaling,控制部分：力量（对抗）
 NeutralSkills.Skill.200754.Name,凯歌战场
-NeutralSkills.Skill.200754.Target,自己与范围内友方
+NeutralSkills.Skill.200754.Target,自身与范围内友方
 NeutralSkills.Skill.200754.Chance,—
-NeutralSkills.Skill.200754.Effect,自己要准备的主动术式 80% 跳过准备；范围内友方每发动一次主动术式，自己下一次主动术式伤害 +15%，最多 3 层
+NeutralSkills.Skill.200754.Effect,自身要准备的主动术式 80% 跳过准备；范围内友方每发动一次主动术式，自身下一次主动术式伤害 +15%，最多 3 层
 NeutralSkills.Skill.200754.Scaling,不缩放
 NeutralSkills.Skill.200820.Name,贤者书斋
-NeutralSkills.Skill.200820.Target,自己
+NeutralSkills.Skill.200820.Target,自身
 NeutralSkills.Skill.200820.Chance,—
-NeutralSkills.Skill.200820.Effect,自己先手；受到攻击伤害时 50% 对距离 2 内一个敌人策略攻击 60%
+NeutralSkills.Skill.200820.Effect,自身先手；受到攻击伤害时 50% 对距离 2 内一个敌人策略攻击 60%
 NeutralSkills.Skill.200820.Scaling,智力
 NeutralSkills.Skill.200935.Name,血债天平
 NeutralSkills.Skill.200935.Target,范围内（距离 3）
 NeutralSkills.Skill.200935.Chance,—
-NeutralSkills.Skill.200935.Effect,自己每回合首次造成伤害后，那个目标造成的伤害 −10%；每回合首次受到伤害后，范围内随机一个友方受到的伤害 −10%；各叠 6 层，到收起为止
+NeutralSkills.Skill.200935.Effect,自身每回合首次造成伤害后，那个目标造成的伤害 −10%；每回合首次受到伤害后，范围内随机一个友方受到的伤害 −10%；各叠加 6 层，持续至领域收起
 NeutralSkills.Skill.200935.Scaling,不缩放
 NeutralSkills.Skill.200194.Name,避其锋芒
 NeutralSkills.Skill.200198.Name,大赏三军
@@ -1525,7 +1525,7 @@ NeutralSkills.Skill.200127.Scaling,智力（对抗）
 NeutralSkills.Skill.200130.Name,亡者悲歌
 NeutralSkills.Skill.200130.Target,敌 2~3 个
 NeutralSkills.Skill.200130.Chance,50%
-NeutralSkills.Skill.200130.Effect,准备 1 回合，诅咒：每回合掉神性（伤害率 127%），2 回合
+NeutralSkills.Skill.200130.Effect,准备 1 回合，诅咒：每回合损失神性（伤害率 127%），2 回合
 NeutralSkills.Skill.200130.Scaling,智力
 NeutralSkills.Skill.200208.Name,斩首一击
 NeutralSkills.Skill.200208.Target,攻击目标
@@ -1533,14 +1533,14 @@ NeutralSkills.Skill.200208.Chance,35%
 NeutralSkills.Skill.200208.Effect,普攻后再攻击 200%
 NeutralSkills.Skill.200208.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200233.Name,疾驰冲锋道
-NeutralSkills.Skill.200233.Target,自己
+NeutralSkills.Skill.200233.Target,自身
 NeutralSkills.Skill.200233.Chance,—
-NeutralSkills.Skill.200233.Effect,交战前 3 回合，自己先手、普攻两次、力量 +3.0
+NeutralSkills.Skill.200233.Effect,交战前 3 回合，自身先手、普攻两次、力量 +3.0
 NeutralSkills.Skill.200233.Scaling,不缩放
 NeutralSkills.Skill.200241.Name,鼓舞号角
 NeutralSkills.Skill.200241.Target,友军 2 个
 NeutralSkills.Skill.200241.Chance,—
-NeutralSkills.Skill.200241.Effect,前 2 回合友军每造成一次伤害恐惧 −10（心气升）；第 3 回合起每次自己行动时，身边心气最高的友军造成的伤害 +30%，到脱离交战
+NeutralSkills.Skill.200241.Effect,前 2 回合友军每造成一次伤害恐惧 −10（心气升）；第 3 回合起每次自身行动时，身边心气最高的友军造成的伤害 +30%，持续至脱离交战
 NeutralSkills.Skill.200241.Scaling,不缩放
 NeutralSkills.Skill.200243.Name,千变诡术
 NeutralSkills.Skill.200243.Target,敌 2 个
@@ -1550,22 +1550,22 @@ NeutralSkills.Skill.200243.Scaling,削弱部分：力量（对抗）
 NeutralSkills.Skill.200249.Name,洞悉镜厅
 NeutralSkills.Skill.200249.Target,范围内（距离 3）
 NeutralSkills.Skill.200249.Chance,—
-NeutralSkills.Skill.200249.Effect,范围内友方每造成一次攻击 / 策略伤害后 60% 让他造成的那类伤害 +8%（最多 5 层）；范围内敌人每受到一次攻击 / 策略伤害后 60% 让他受到的那类伤害 +8%（最多 5 层）；到收起为止
+NeutralSkills.Skill.200249.Effect,范围内友方每造成一次攻击 / 策略伤害后 60% 使其造成的那类伤害 +8%（最多 5 层）；范围内敌人每受到一次攻击 / 策略伤害后 60% 使其受到的那类伤害 +8%（最多 5 层）；持续至领域收起
 NeutralSkills.Skill.200249.Scaling,不缩放
 NeutralSkills.Skill.200253.Name,诡术大师
-NeutralSkills.Skill.200253.Target,自己
+NeutralSkills.Skill.200253.Target,自身
 NeutralSkills.Skill.200253.Chance,—
-NeutralSkills.Skill.200253.Effect,每试图发动 3 次主动或追击术式，随机得到一种：对一个敌人策略攻击 170%；自己闪避接下来 2 次伤害；自己和一个友方各从伤兵中恢复（恢复率 150%）
+NeutralSkills.Skill.200253.Effect,每试图发动 3 次主动或追击术式，随机得到一种：对一个敌人策略攻击 170%；自身闪避接下来 2 次伤害；自身和一个友方各从伤兵中恢复（恢复率 150%）
 NeutralSkills.Skill.200253.Scaling,智力
 NeutralSkills.Skill.200259.Name,蓄锋演武场
-NeutralSkills.Skill.200259.Target,自己与范围内敌人（距离 2）
+NeutralSkills.Skill.200259.Target,自身与范围内敌人（距离 2）
 NeutralSkills.Skill.200259.Chance,—
-NeutralSkills.Skill.200259.Effect,自己每发动一次主动术式，攻击伤害 +15%（最多 3 层）；叠满 3 层就对范围内敌人攻击 240%，加成清掉
+NeutralSkills.Skill.200259.Effect,自身每发动一次主动术式，攻击伤害 +15%（最多 3 层）；叠加满 3 层就对范围内敌人攻击 240%，加成清掉
 NeutralSkills.Skill.200259.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200261.Name,不灭战魂
-NeutralSkills.Skill.200261.Target,自己
+NeutralSkills.Skill.200261.Target,自身
 NeutralSkills.Skill.200261.Chance,—
-NeutralSkills.Skill.200261.Effect,每回合行动时从伤兵中恢复（恢复率 120%）；交战第 2 / 4 / 6 回合起每次行动捞回 2 / 3 / 4 次
+NeutralSkills.Skill.200261.Effect,每回合行动时从伤兵中恢复（恢复率 120%）；交战第 2 / 4 / 6 回合起每次行动恢复 2 / 3 / 4 次
 NeutralSkills.Skill.200261.Scaling,耐力
 NeutralSkills.Skill.200267.Name,圣光庇佑
 NeutralSkills.Skill.200267.Target,友 1~3 个
@@ -1575,42 +1575,42 @@ NeutralSkills.Skill.200267.Scaling,智力
 NeutralSkills.Skill.200271.Name,蚀骨恐惧
 NeutralSkills.Skill.200271.Target,敌 2 个
 NeutralSkills.Skill.200271.Chance,35%
-NeutralSkills.Skill.200271.Effect,策略攻击 160%；之后他每被挂上一次属性下降（每种属性各算一次）就掉神性（伤害率 87%），最多 4 次，到脱离交战
+NeutralSkills.Skill.200271.Effect,策略攻击 160%；之后其每被施加上一次属性下降（每种属性各算一次）就损失神性（伤害率 87%），最多 4 次，持续至脱离交战
 NeutralSkills.Skill.200271.Scaling,智力
 NeutralSkills.Skill.200274.Name,挑衅之盾
-NeutralSkills.Skill.200274.Target,自己
+NeutralSkills.Skill.200274.Target,自身
 NeutralSkills.Skill.200274.Chance,—
-NeutralSkills.Skill.200274.Effect,受到伤害后 50% 嘲讽伤害来源（他下次行动普攻自己），1 回合；每次受到嘲讽中的人的伤害，从伤兵中恢复（恢复率 150%）
+NeutralSkills.Skill.200274.Effect,受到伤害后 50% 嘲讽伤害来源（其下次行动普攻自身），1 回合；每次受到嘲讽中的人的伤害，从伤兵中恢复（恢复率 150%）
 NeutralSkills.Skill.200274.Scaling,不缩放
 NeutralSkills.Skill.200280.Name,咒文蓄能
-NeutralSkills.Skill.200280.Target,自己
+NeutralSkills.Skill.200280.Target,自身
 NeutralSkills.Skill.200280.Chance,—
-NeutralSkills.Skill.200280.Effect,每次试图发动主动术式，主动术式的下一次伤害 +30%（最多叠 4 层）；交战第 1 / 3 / 5 / 7 回合行动时，本回合带伤害的主动术式发动率 +10%
+NeutralSkills.Skill.200280.Effect,每次试图发动主动术式，主动术式的下一次伤害 +30%（最多叠加 4 层）；交战第 1 / 3 / 5 / 7 回合行动时，本回合带伤害的主动术式发动率 +10%
 NeutralSkills.Skill.200280.Scaling,不缩放
 NeutralSkills.Skill.200289.Name,先锋怒涛
-NeutralSkills.Skill.200289.Target,自己
+NeutralSkills.Skill.200289.Target,自身
 NeutralSkills.Skill.200289.Chance,—
-NeutralSkills.Skill.200289.Effect,交战前 3 回合每回合行动时各自 60%：本回合普攻两次；本回合分兵（普攻后打攻击目标相邻的敌人 70%）；对距离 3 内一个敌人攻击 110%
+NeutralSkills.Skill.200289.Effect,交战前 3 回合每回合行动时各自 60%：本回合普攻两次；本回合分兵（普攻后攻击攻击目标相邻的敌人 70%）；对距离 3 内一个敌人攻击 110%
 NeutralSkills.Skill.200289.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200299.Name,淬火之躯
-NeutralSkills.Skill.200299.Target,自己
+NeutralSkills.Skill.200299.Target,自身
 NeutralSkills.Skill.200299.Chance,—
-NeutralSkills.Skill.200299.Effect,受到的策略伤害 −30%，每受一次策略伤害少 1/5；每回合开始或每造成一次攻击伤害，攻击伤害 +3.4%（最多叠 12 层），到脱离交战
+NeutralSkills.Skill.200299.Effect,受到的策略伤害 −30%，每受一次策略伤害少 1/5；每回合开始或每造成一次攻击伤害，攻击伤害 +3.4%（最多叠加 12 层），持续至脱离交战
 NeutralSkills.Skill.200299.Scaling,力量
 NeutralSkills.Skill.200643.Name,狂战之血
-NeutralSkills.Skill.200643.Target,自己
+NeutralSkills.Skill.200643.Target,自身
 NeutralSkills.Skill.200643.Chance,—
-NeutralSkills.Skill.200643.Effect,攻击伤害 +10%，交战中每回合开始再叠一层，最多 8 层
+NeutralSkills.Skill.200643.Effect,攻击伤害 +10%，交战中每回合开始再叠加一层，最多 8 层
 NeutralSkills.Skill.200643.Scaling,不缩放
 NeutralSkills.Skill.200644.Name,钢铁壁垒
-NeutralSkills.Skill.200644.Target,自己
+NeutralSkills.Skill.200644.Target,自身
 NeutralSkills.Skill.200644.Chance,—
-NeutralSkills.Skill.200644.Effect,受到的伤害 −11%，交战中每回合开始再叠一层，最多 8 层
+NeutralSkills.Skill.200644.Effect,受到的伤害 −11%，交战中每回合开始再叠加一层，最多 8 层
 NeutralSkills.Skill.200644.Scaling,不缩放
 NeutralSkills.Skill.200645.Name,秘法冥思
-NeutralSkills.Skill.200645.Target,自己
+NeutralSkills.Skill.200645.Target,自身
 NeutralSkills.Skill.200645.Chance,—
-NeutralSkills.Skill.200645.Effect,策略伤害 +11%，交战中每回合开始再叠一层，最多 8 层
+NeutralSkills.Skill.200645.Effect,策略伤害 +11%，交战中每回合开始再叠加一层，最多 8 层
 NeutralSkills.Skill.200645.Scaling,不缩放
 NeutralSkills.Skill.200658.Name,碎刃重斩
 NeutralSkills.Skill.200658.Target,攻击目标
@@ -1625,12 +1625,12 @@ NeutralSkills.Skill.200659.Scaling,控制部分：敏捷（对抗）
 NeutralSkills.Skill.200673.Name,魔剑双袭
 NeutralSkills.Skill.200673.Target,随机敌人
 NeutralSkills.Skill.200673.Chance,40%
-NeutralSkills.Skill.200673.Effect,攻击 180%，再策略攻击 143%，两下各自随机选择目标
-NeutralSkills.Skill.200673.Scaling,策略那一下：智力
+NeutralSkills.Skill.200673.Effect,攻击 180%，再策略攻击 143%，两次各自随机选择目标
+NeutralSkills.Skill.200673.Scaling,策略伤害：智力
 NeutralSkills.Skill.200674.Name,孤守城门
 NeutralSkills.Skill.200674.Target,范围内（距离 2）
 NeutralSkills.Skill.200674.Chance,—
-NeutralSkills.Skill.200674.Effect,交战前 2 回合，护卫范围内所有友方（替他们挨普攻）；自己受到的攻击伤害 −50%
+NeutralSkills.Skill.200674.Effect,交战前 2 回合，护卫范围内所有友方（替目标承受普攻）；自身受到的攻击伤害 −50%
 NeutralSkills.Skill.200674.Scaling,耐力
 NeutralSkills.Skill.200676.Name,破城重锤
 NeutralSkills.Skill.200676.Target,敌 2 个
@@ -1645,7 +1645,7 @@ NeutralSkills.Skill.200683.Scaling,智力（对抗）
 NeutralSkills.Skill.200684.Name,预知伏杀
 NeutralSkills.Skill.200684.Target,敌单体
 NeutralSkills.Skill.200684.Chance,40%
-NeutralSkills.Skill.200684.Effect,耐力 −5.0、智力 −5.0，1 回合；在他下一次行动前对他策略攻击 150%、攻击 150%
+NeutralSkills.Skill.200684.Effect,耐力 −5.0、智力 −5.0，1 回合；在其下一次行动前对其策略攻击 150%、攻击 150%
 NeutralSkills.Skill.200684.Scaling,耐力：力量（对抗）；智力与策略攻击：智力
 NeutralSkills.Skill.200714.Name,万箭蔽日
 NeutralSkills.Skill.200714.Target,敌 2 个
@@ -1655,32 +1655,32 @@ NeutralSkills.Skill.200714.Scaling,削弱部分：力量（对抗）
 NeutralSkills.Skill.200721.Name,断刃狂袭
 NeutralSkills.Skill.200721.Target,敌 2 个
 NeutralSkills.Skill.200721.Chance,30%
-NeutralSkills.Skill.200721.Effect,攻击 225%；之后自己力量 −50%，1 回合
+NeutralSkills.Skill.200721.Effect,攻击 225%；之后自身力量 −50%，1 回合
 NeutralSkills.Skill.200721.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200724.Name,铁卫之躯
-NeutralSkills.Skill.200724.Target,自己
+NeutralSkills.Skill.200724.Target,自身
 NeutralSkills.Skill.200724.Chance,—
-NeutralSkills.Skill.200724.Effect,交战中受到普攻时反击（伤害率 40%）；每次受到伤害 50% 让这一下 −50%
+NeutralSkills.Skill.200724.Effect,交战中受到普攻时反击（伤害率 40%）；每次受到伤害 50% 使此次伤害 −50%
 NeutralSkills.Skill.200724.Scaling,不缩放
 NeutralSkills.Skill.200734.Name,不竭圣泉
-NeutralSkills.Skill.200734.Target,自己
+NeutralSkills.Skill.200734.Target,自身
 NeutralSkills.Skill.200734.Chance,—
-NeutralSkills.Skill.200734.Effect,交战中每回合开始从伤兵中恢复（恢复率 180%），再 30% 捞回（恢复率 300%）
+NeutralSkills.Skill.200734.Effect,交战中每回合开始从伤兵中恢复（恢复率 180%），再 30% 恢复（恢复率 300%）
 NeutralSkills.Skill.200734.Scaling,不缩放
 NeutralSkills.Skill.200766.Name,混沌加护
-NeutralSkills.Skill.200766.Target,自己
+NeutralSkills.Skill.200766.Target,自身
 NeutralSkills.Skill.200766.Chance,—
 NeutralSkills.Skill.200766.Effect,每回合行动时随机得到两种：从伤兵中恢复（恢复率 250%）；力量、耐力、智力 +5.0，1 回合；受到的伤害 −40%，1 回合
 NeutralSkills.Skill.200766.Scaling,不缩放
 NeutralSkills.Skill.200789.Name,复仇之舞
-NeutralSkills.Skill.200789.Target,自己
+NeutralSkills.Skill.200789.Target,自身
 NeutralSkills.Skill.200789.Chance,40%
-NeutralSkills.Skill.200789.Effect,自己攻击伤害 +20%，受到伤害后再叠（最多再叠 3 次），2 回合；下一回合行动前对距离 2 内随机一个敌人攻击 288%
+NeutralSkills.Skill.200789.Effect,自身攻击伤害 +20%，受到伤害后再叠加（最多再叠加 3 次），2 回合；下一回合行动前对距离 2 内随机一个敌人攻击 288%
 NeutralSkills.Skill.200789.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200814.Name,血河裂伤
 NeutralSkills.Skill.200814.Target,敌单体
 NeutralSkills.Skill.200814.Chance,30%
-NeutralSkills.Skill.200814.Effect,目标身上有这条术式挂的流血就先当场跳一次；再攻击 180%；流血：每回合掉神性（伤害率 130%），3 回合
+NeutralSkills.Skill.200814.Effect,目标身上有本术式施加的流血就先立即结算一次；再攻击 180%；流血：每回合损失神性（伤害率 130%），3 回合
 NeutralSkills.Skill.200814.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200816.Name,磐石要塞
 NeutralSkills.Skill.200816.Target,范围内（距离 1）
@@ -1695,7 +1695,7 @@ NeutralSkills.Skill.200817.Scaling,智力
 NeutralSkills.Skill.200818.Name,离间宫廷
 NeutralSkills.Skill.200818.Target,范围内（距离 2）
 NeutralSkills.Skill.200818.Chance,—
-NeutralSkills.Skill.200818.Effect,范围内敌人每造成一次攻击 / 策略伤害，70% 让他造成的那类伤害 −8%（最多 5 层），到收起为止
+NeutralSkills.Skill.200818.Effect,范围内敌人每造成一次攻击 / 策略伤害，70% 使其造成的那类伤害 −8%（最多 5 层），持续至领域收起
 NeutralSkills.Skill.200818.Scaling,不缩放
 NeutralSkills.Skill.200826.Name,枯萎洪流
 NeutralSkills.Skill.200826.Target,敌 2~3 个
@@ -1706,11 +1706,11 @@ NeutralSkills.Skill.200829.Name,弱点猎杀
 NeutralSkills.Skill.200829.Target,耐力最低、智力最低的敌人
 NeutralSkills.Skill.200829.Chance,35%
 NeutralSkills.Skill.200829.Effect,对耐力最低的敌人攻击 200%；对智力最低的敌人策略攻击 159%
-NeutralSkills.Skill.200829.Scaling,策略那一下：智力
+NeutralSkills.Skill.200829.Scaling,策略伤害：智力
 NeutralSkills.Skill.200839.Name,影袭连斩
 NeutralSkills.Skill.200839.Target,随机敌人
 NeutralSkills.Skill.200839.Chance,35%
-NeutralSkills.Skill.200839.Effect,普攻后再随机打敌人 2 次（每次伤害率 80%~140% 随机），各自随机选择目标
+NeutralSkills.Skill.200839.Effect,普攻后再随机攻击敌人 2 次（每次伤害率 80%~140% 随机），各自随机选择目标
 NeutralSkills.Skill.200839.Scaling,—（伤害受力量影响）
 NeutralSkills.Skill.200840.Name,双星陨落
 NeutralSkills.Skill.200840.Target,随机敌人
@@ -1725,17 +1725,17 @@ NeutralSkills.Skill.200841.Scaling,削弱部分：力量（对抗）
 NeutralSkills.Skill.200844.Name,生命圣歌
 NeutralSkills.Skill.200844.Target,友 2 个
 NeutralSkills.Skill.200844.Chance,40%
-NeutralSkills.Skill.200844.Effect,从伤兵中恢复（恢复率 75%）；再生：每回合捞回（恢复率 75%），1 回合；造成的伤害 +17%，2 回合
+NeutralSkills.Skill.200844.Effect,从伤兵中恢复（恢复率 75%）；再生：每回合恢复（恢复率 75%），1 回合；造成的伤害 +17%，2 回合
 NeutralSkills.Skill.200844.Scaling,智力
 NeutralSkills.Skill.200850.Name,梦魇低语
 NeutralSkills.Skill.200850.Target,敌 2~3 个
 NeutralSkills.Skill.200850.Chance,40%
-NeutralSkills.Skill.200850.Effect,准备 1 回合，诅咒：每回合掉神性（伤害率 130%），2 回合；受到的策略伤害 +12%，2 回合
+NeutralSkills.Skill.200850.Effect,准备 1 回合，诅咒：每回合损失神性（伤害率 130%），2 回合；受到的策略伤害 +12%，2 回合
 NeutralSkills.Skill.200850.Scaling,智力
 NeutralSkills.Skill.200862.Name,守护者回廊
 NeutralSkills.Skill.200862.Target,范围内（距离 3）
 NeutralSkills.Skill.200862.Chance,—
-NeutralSkills.Skill.200862.Effect,自己每次受到伤害后：范围内随机一个友方闪避下一次伤害，随机一个敌人造成的伤害 −25%，1 回合；最多 7 次
+NeutralSkills.Skill.200862.Effect,自身每次受到伤害后：范围内随机一个友方闪避下一次伤害，随机一个敌人造成的伤害 −25%，1 回合；最多 7 次
 NeutralSkills.Skill.200862.Scaling,耐力
 NeutralSkills.Skill.200883.Name,云雾山岭
 NeutralSkills.Skill.200883.Target,范围内（距离 1）
@@ -1745,27 +1745,27 @@ NeutralSkills.Skill.200883.Scaling,不缩放
 NeutralSkills.Skill.200917.Name,反噬咒印
 NeutralSkills.Skill.200917.Target,敌 2~3 个
 NeutralSkills.Skill.200917.Chance,40%
-NeutralSkills.Skill.200917.Effect,准备 1 回合，策略攻击 132%；随机 1~2 个敌人下一次造成伤害后，自己再受策略伤害（伤害率 165%）
+NeutralSkills.Skill.200917.Effect,准备 1 回合，策略攻击 132%；随机 1~2 个敌人下一次造成伤害后，自身再受策略伤害（伤害率 165%）
 NeutralSkills.Skill.200917.Scaling,智力
 NeutralSkills.Skill.200922.Name,猎龙竞技场
 NeutralSkills.Skill.200922.Target,范围内（距离 3）
 NeutralSkills.Skill.200922.Chance,—
-NeutralSkills.Skill.200922.Effect,范围内友方普攻后，攻击目标受到的普攻伤害 +10%（最多 8 层），到收起为止
+NeutralSkills.Skill.200922.Effect,范围内友方普攻后，攻击目标受到的普攻伤害 +10%（最多 8 层），持续至领域收起
 NeutralSkills.Skill.200922.Scaling,不缩放
 NeutralSkills.Skill.200926.Name,威压咆哮
 NeutralSkills.Skill.200926.Target,敌 2 个
 NeutralSkills.Skill.200926.Chance,30%
-NeutralSkills.Skill.200926.Effect,流血：发动或受到普攻后掉神性（伤害率 125%），最多 2 次，2 回合；受到的攻击伤害 +24%，2 回合；这些都不能被清除
+NeutralSkills.Skill.200926.Effect,流血：发动或受到普攻后损失神性（伤害率 125%），最多 2 次，2 回合；受到的攻击伤害 +24%，2 回合；这些都不能被清除
 NeutralSkills.Skill.200926.Scaling,加伤部分：敏捷
 NeutralSkills.Skill.200941.Name,背水战意
-NeutralSkills.Skill.200941.Target,自己
+NeutralSkills.Skill.200941.Target,自身
 NeutralSkills.Skill.200941.Chance,—
 NeutralSkills.Skill.200941.Effect,神性首次跌破上限的 90% / 70% / 50% / 30% 时，下次行动带伤害的主动术式发动率 +50%
 NeutralSkills.Skill.200941.Scaling,不缩放
 NeutralSkills.Skill.200949.Name,必中追猎
-NeutralSkills.Skill.200949.Target,自己
+NeutralSkills.Skill.200949.Target,自身
 NeutralSkills.Skill.200949.Chance,—
-NeutralSkills.Skill.200949.Effect,每次试图发动追击术式：自己下一次伤害无视闪避；下一次追击术式伤害 +40%（最多叠 3 层）
+NeutralSkills.Skill.200949.Effect,每次试图发动追击术式：自身下一次伤害无视闪避；下一次追击术式伤害 +40%（最多叠加 3 层）
 NeutralSkills.Skill.200949.Scaling,不缩放
 NeutralSkills.Skill.200953.Name,星辰禁锢
 NeutralSkills.Skill.200953.Target,敌 2 个
@@ -1773,9 +1773,9 @@ NeutralSkills.Skill.200953.Chance,50%
 NeutralSkills.Skill.200953.Effect,准备 1 回合，策略攻击 250%；智力、敏捷各 −2.5，2 回合
 NeutralSkills.Skill.200953.Scaling,智力（削弱部分对抗）
 NeutralSkills.Skill.200956.Name,狂风横扫
-NeutralSkills.Skill.200956.Target,自己
+NeutralSkills.Skill.200956.Target,自身
 NeutralSkills.Skill.200956.Chance,—
-NeutralSkills.Skill.200956.Effect,每回合行动时 90% 分兵（普攻后打攻击目标相邻的敌人 70%），1 回合
+NeutralSkills.Skill.200956.Effect,每回合行动时 90% 分兵（普攻后攻击攻击目标相邻的敌人 70%），1 回合
 NeutralSkills.Skill.200956.Scaling,不缩放
 NeutralSkills.Skill.200959.Name,秘法修练塔
 NeutralSkills.Skill.200959.Target,范围内（距离 2）
@@ -1785,27 +1785,27 @@ NeutralSkills.Skill.200959.Scaling,智力
 NeutralSkills.Skill.200977.Name,衰弱妖咒
 NeutralSkills.Skill.200977.Target,敌 2~3 个
 NeutralSkills.Skill.200977.Chance,40%
-NeutralSkills.Skill.200977.Effect,准备 1 回合，诅咒：每回合掉神性（伤害率 116%），2 回合；普攻伤害 −20%，2 回合
+NeutralSkills.Skill.200977.Effect,准备 1 回合，诅咒：每回合损失神性（伤害率 116%），2 回合；普攻伤害 −20%，2 回合
 NeutralSkills.Skill.200977.Scaling,智力（削弱部分对抗）
 NeutralSkills.Skill.200981.Name,乘胜之势
-NeutralSkills.Skill.200981.Target,自己
+NeutralSkills.Skill.200981.Target,自身
 NeutralSkills.Skill.200981.Chance,—
 NeutralSkills.Skill.200981.Effect,每次行动时心气 ≥ 83：主动与追击术式伤害 +40%，1 回合；心气不到 83：受到伤害时从伤兵中恢复（恢复率 75%）
 NeutralSkills.Skill.200981.Scaling,不缩放
 NeutralSkills.Skill.200982.Name,恐惧凝视
 NeutralSkills.Skill.200982.Target,敌 1 个
 NeutralSkills.Skill.200982.Chance,40%
-NeutralSkills.Skill.200982.Effect,策略攻击 2 下 108%；50% 让他恐慌（诅咒：每回合掉神性，伤害率 98%，1 回合），目标心气比自己低则一定
+NeutralSkills.Skill.200982.Effect,策略攻击 2 次 108%；50% 使其恐慌（诅咒：每回合损失神性，伤害率 98%，1 回合），目标心气比自身低则一定
 NeutralSkills.Skill.200982.Scaling,智力
 NeutralSkills.Skill.200992.Name,怒涛冲击
 NeutralSkills.Skill.200992.Target,敌 2 个
 NeutralSkills.Skill.200992.Chance,35%
-NeutralSkills.Skill.200992.Effect,策略攻击 180%；目标心气比自己低则智力 −2.0，1 回合
+NeutralSkills.Skill.200992.Effect,策略攻击 180%；目标心气比自身低则智力 −2.0，1 回合
 NeutralSkills.Skill.200992.Scaling,智力
 NeutralSkills.Skill.200994.Name,隐者酒馆
 NeutralSkills.Skill.200994.Target,范围内（距离 1）
 NeutralSkills.Skill.200994.Chance,—
-NeutralSkills.Skill.200994.Effect,展开时范围内友方受到的伤害 −28%，他每造成一次伤害这一减免少 1/7，到收起为止
+NeutralSkills.Skill.200994.Effect,展开时范围内友方受到的伤害 −28%，其每造成一次伤害这一减免少 1/7，持续至领域收起
 NeutralSkills.Skill.200994.Scaling,不缩放
 NeutralSkills.Skill.201008.Name,陷阱回廊
 NeutralSkills.Skill.201008.Target,范围内（距离 3）
