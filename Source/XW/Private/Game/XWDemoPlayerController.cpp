@@ -40,7 +40,6 @@
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "Progress/ProgressTree.h"
-#include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
 #include "UI/SXWTileResourceLayer.h"
 #include "UI/SXWTileHighlightLayer.h"
@@ -151,7 +150,7 @@ void AXWDemoPlayerController::BeginPlay()
 	//    若 GameMode 的 BeginPlay 先跑完了，这里补一次。
 	if (const AXWDemoGameMode* Mode = GetDemoMode())
 	{
-		if (Mode->IsInSetup() && !WizardRoot.IsValid())
+		if (Mode->IsInSetup() && !bInSetup)
 		{
 			EnterSetup();
 		}
@@ -219,7 +218,7 @@ void AXWDemoPlayerController::RemoveWidget(TSharedPtr<SWidget>& Widget)
 
 void AXWDemoPlayerController::EnterSetup()
 {
-	if (!IsLocalController() || !GEngine || !GEngine->GameViewport || WizardRoot.IsValid())
+	if (!IsLocalController() || !GEngine || !GEngine->GameViewport || bInSetup)
 	{
 		return;
 	}
@@ -231,59 +230,10 @@ void AXWDemoPlayerController::EnterSetup()
 	}
 
 	bInSetup = true;
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-
-	WizardRoot =
-		SNew(SXWNewGameWizard)
-		.Config(&Session->GetNewGameConfigMutable())
-		.OnBack_Lambda([WeakThis]()
-		{
-			if (AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr)
-			{
-				Mode->ReturnToFrontEnd();
-			}
-		})
-		.OnStart_Lambda([WeakThis](TSharedPtr<FMapGenContext> Context)
-		{
-			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			if (Mode && Context.IsValid())
-			{
-				Mode->StartFromSetup(Context);
-				WeakThis->EnterGame();
-			}
-		})
-		.OnRebuildPreview_Lambda([WeakThis](TSharedPtr<FMapGenContext> Context)
-		{
-			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			UXWSessionSubsystem* S = (WeakThis.IsValid() && WeakThis->GetGameInstance())
-				? WeakThis->GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr;
-			if (Mode && S && Context.IsValid())
-			{
-				Mode->RebuildPreview(*Context, S->GetNewGameConfig().Render);
-			}
-		})
-		.OnSelectLook_Lambda([WeakThis](EXWLook Look)
-		{
-			const UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr;
-			if (UXWLookSubsystem* Looks = World ? World->GetSubsystem<UXWLookSubsystem>() : nullptr)
-			{
-				Looks->SetLook(Look);
-			}
-		})
-		.OnPageChanged_Lambda([WeakThis](int32 Page)
-		{
-			// ⭐ 镜头只在第三页「美术」可操作：前两页是整块面板，地图在后面看不见
-			if (WeakThis.IsValid())
-			{
-				WeakThis->SetCameraLocked(Page != SXWNewGameWizard::PageLook);
-			}
-		});
-
-	GEngine->GameViewport->AddViewportWidgetContent(WizardRoot.ToSharedRef(), ZOrderHud);
 
 	SetCameraLocked(true);
 	SetGameInputMode();
-	StartSetupWeb();   // 网页开局向导（L9a-15）：起来了撤掉上面的 Slate 向导
+	StartSetupWeb();   // 网页开局向导（L9a-15；L9a-16 起没有 Slate 向导）
 }
 
 // ---------------------------------------------------------------------------

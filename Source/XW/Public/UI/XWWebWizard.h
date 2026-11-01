@@ -23,7 +23,7 @@ struct FXWRenderSettings;
  * | 美术 | 光照与天空、美术参数（藏起来的同上）；右边露出 3D 地图（参数停 0.4 秒后重建） |
  *
  * 生成放后台线程（同 Slate 第一页：改完停 0.25 秒才发起，结果带版本号，回来时不是最新的就丢）；预览转成 PNG 推给网页。
- * 网页点了回 `wizard.*`（见 `HandleAction`）。Slate 向导（`SXWNewGameWizard`）在网页层关着时照旧用，L9a-16 删。
+ * 网页点了回 `wizard.*`（见 `HandleAction`）。Slate 向导 L9a-16 删了，开局向导只有网页这一个。
  * ============================================================================
  */
 struct FXWWebWizardHost

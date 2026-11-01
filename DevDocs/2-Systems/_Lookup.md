@@ -55,11 +55,8 @@
 | `XW:UI/SXWDiploPanel` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |
 | `XW:UI/SXWGameOverPanel` | [UI.GameOver](../3-Art/UI/失败画面.md) |
 | `XW:UI/SXWLoadPage` | [UI.LoadPage](../3-Art/UI/读档页.md) |
-| `XW:UI/SXWLookPage` | [UI.NewGameWizard](../3-Art/UI/开局向导.md) |
 | `XW:UI/SXWMainMenu` | [UI.MainMenu](../3-Art/UI/主菜单.md) |
-| `XW:UI/SXWMapGenPage` | [UI.NewGameWizard](../3-Art/UI/开局向导.md) |
 | `XW:UI/SXWMapLabelLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
-| `XW:UI/SXWNewGameWizard` | [UI.NewGameWizard](../3-Art/UI/开局向导.md) |
 | `XW:UI/SXWNotifyBar` | [UI.NotifyBar](../3-Art/UI/通知栏.md) |
 | `XW:UI/SXWOraclePanel` | [UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md) |
 | `XW:UI/SXWPersonPanel` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |

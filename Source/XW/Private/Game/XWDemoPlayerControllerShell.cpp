@@ -211,9 +211,8 @@ void AXWDemoPlayerController::StartSetupWeb()
 	{
 		if (!WeakThis.IsValid() || !WeakThis->WebWizard.IsValid()) { return; }
 		UE_LOG(LogTemp, Display, TEXT("[XW.Web] setup action %s %s"), *Name, *Arg);
-		if (Name == TEXT("wizard.ready"))   // 网页起来了：撤掉 Slate 向导，键盘给网页
+		if (Name == TEXT("wizard.ready"))   // 网页起来了：键盘给网页
 		{
-			WeakThis->RemoveWidget(WeakThis->WizardRoot);
 			if (WeakThis->WebUI.IsValid() && WeakThis->WebUI->GetLayer().IsValid()) { WeakThis->WebUI->GetLayer()->FocusView(); }
 			return;
 		}

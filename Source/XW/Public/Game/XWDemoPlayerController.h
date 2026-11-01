@@ -30,7 +30,6 @@
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
 
-class SXWNewGameWizard;
 class SXWTileYieldLayer;
 class SXWTileResourceLayer;
 class SXWTileHighlightLayer;
