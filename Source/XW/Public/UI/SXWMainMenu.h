@@ -5,7 +5,8 @@
 #include "CoreMinimal.h"
 #include "Widgets/SCompoundWidget.h"
 #include "Widgets/DeclarativeSyntaxSupport.h"
-#include "UI/SXWLoadPage.h"
+
+DECLARE_DELEGATE_OneParam(FOnXWLoadSave, const FString& /*SavePath*/);
 
 class SBox;
 
@@ -17,7 +18,7 @@ class SBox;
  * 【布局】整组在窗口下方 —— 标题居中在上，按钮在下横向排开（用户 2026-09-16 改；初版是左侧一竖列）。
  *
  * 【菜单项】继续游戏 / 新游戏 / 读取存档 / 设置 / 退出游戏
- *    继续游戏 = 读最新的一个可读存档，没有时置灰（MF.8）；读取存档是 SXWLoadPage（MF.8）；设置是 SXWSettingsPanel（MF.3）。
+ *    继续游戏 = 读最新的一个可读存档，没有时置灰（MF.8）；读取存档、设置 L9a-16 起只在网页外壳里（旧的 Slate 页删了）。
  *
  * 【提示行】ShowNotice()：按钮行下方一行朱砂字（比如读档失败退回主菜单时的原因）。
  *
@@ -54,8 +55,6 @@ public:
 	void ShowDataErrors(const TArray<FString>& Errors);
 
 	/** 切语言后重建界面时用：重建前在不在设置页、重建后翻回去（日语版 T-3） */
-	bool IsOnSettingsPage() const { return CurrentPage == EPage::Settings; }
-	void ShowSettingsPage() { ShowPage(EPage::Settings); }
 	/** 网页主菜单（L9a-15）点了「工坊」：工坊不重做，翻到 Slate 工坊页；回到主页时网页接回去 */
 	void ShowWorkshopPage() { ShowPage(EPage::Workshop); }
 	bool IsOnMainPage() const { return CurrentPage == EPage::Main; }
@@ -71,7 +70,7 @@ public:
 		int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const override;
 
 private:
-	enum class EPage : uint8 { Main, Settings, Load, Workshop, ConfirmQuit, Loading, DataErrors };
+	enum class EPage : uint8 { Main, Workshop, ConfirmQuit, Loading, DataErrors };
 
 	void ShowPage(EPage NewPage);
 	TSharedRef<SWidget> BuildMainPage();
@@ -90,6 +89,4 @@ private:
 
 	EPage CurrentPage = EPage::Main;
 	TSharedPtr<SBox> PageHost;
-	TSharedPtr<class SXWSettingsPanel> SettingsPanel;
-	TSharedPtr<SXWLoadPage> LoadPage;
 };

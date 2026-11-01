@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 外壳的网页话题（第一版落地 L9a-15 O1、O2），说明见头文件。设置的「应用」照 Slate 设置面板（`SXWSettingsPanel::Apply`）的做法
+// 外壳的网页话题（第一版落地 L9a-15 O1、O2），说明见头文件。设置的「应用」原照 Slate 设置面板（L9a-16 删了）的做法
 
 #include "UI/XWWebShell.h"
 

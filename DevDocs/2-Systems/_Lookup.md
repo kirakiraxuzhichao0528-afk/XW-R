@@ -54,7 +54,6 @@
 | `XW:UI/SXWDealTable` | [UI.DealTable](../3-Art/UI/谈判桌.md) |
 | `XW:UI/SXWDiploPanel` | [UI.DiploPanel](../3-Art/UI/外交面板.md) |
 | `XW:UI/SXWGameOverPanel` | [UI.GameOver](../3-Art/UI/失败画面.md) |
-| `XW:UI/SXWLoadPage` | [UI.LoadPage](../3-Art/UI/读档页.md) |
 | `XW:UI/SXWMainMenu` | [UI.MainMenu](../3-Art/UI/主菜单.md) |
 | `XW:UI/SXWMapLabelLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/SXWNotifyBar` | [UI.NotifyBar](../3-Art/UI/通知栏.md) |
@@ -62,8 +61,6 @@
 | `XW:UI/SXWPersonPanel` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/SXWPolicyPanel` | [UI.PolicyPanel](../3-Art/UI/政令面板.md) |
 | `XW:UI/SXWPromotePanel` | [UI.PromotePanel](../3-Art/UI/晋升弹窗.md) |
-| `XW:UI/SXWSavePage` | [UI.SavePage](../3-Art/UI/存档页.md) |
-| `XW:UI/SXWSettingsPanel` | [UI.Settings](../3-Art/UI/设置.md) |
 | `XW:UI/SXWStarChart` | [UI.StarChart](../3-Art/UI/星位图.md) |
 | `XW:UI/SXWTileHighlightLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/SXWTileResourceLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
@@ -82,7 +79,7 @@
 | `XW:UI/XWPortraitStudio` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:UI/XWStyle` | [UI.Style](../3-Art/UI/界面风格.md) |
 | `XW:UI/XWWebBridge` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
-| `XW:UI/XWWebShell` | [UI.MainMenu](../3-Art/UI/主菜单.md)、[UI.Settings](../3-Art/UI/设置.md) |
+| `XW:UI/XWWebShell` | [UI.LoadPage](../3-Art/UI/读档页.md)、[UI.MainMenu](../3-Art/UI/主菜单.md)、[UI.SavePage](../3-Art/UI/存档页.md)、[UI.Settings](../3-Art/UI/设置.md) |
 | `XW:UI/XWWebTopics` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/XWWebTopicsCity` | [UI.CityPanel](../3-Art/UI/城市面板.md) |
 | `XW:UI/XWWebTopicsDeal` | [UI.DealTable](../3-Art/UI/谈判桌.md) |

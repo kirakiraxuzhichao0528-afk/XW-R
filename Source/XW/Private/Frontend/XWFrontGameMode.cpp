@@ -159,6 +159,7 @@ void AXWFrontPlayerController::BuildMenu()
 			.Visibility(EVisibility::HitTestInvisible)
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(RootWidget.ToSharedRef(), 10);
+	if (MainMenu.IsValid()) { MainMenu->SetVisibility(EVisibility::Collapsed); }   // 主菜单是网页的（L9a-16）：Slate 这层只在工坊时露出来
 	BuiltTextRevision = XWText::GetRevision();
 }
 
@@ -353,14 +354,12 @@ void AXWFrontPlayerController::Tick(float DeltaSeconds)
 
 	if (RootWidget.IsValid() && !bStarting && BuiltTextRevision != XWText::GetRevision() && GEngine && GEngine->GameViewport)
 	{
-		const bool bSettings = MainMenu.IsValid() && MainMenu->IsOnSettingsPage();
 		GEngine->GameViewport->RemoveViewportWidgetContent(RootWidget.ToSharedRef());
 		RootWidget.Reset();
 		MainMenu.Reset();
 		BuildMenu();
 		if (MainMenu.IsValid())
 		{
-			if (bSettings) { MainMenu->ShowSettingsPage(); }
 			FInputModeUIOnly Mode;
 			Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 			Mode.SetWidgetToFocus(MainMenu);

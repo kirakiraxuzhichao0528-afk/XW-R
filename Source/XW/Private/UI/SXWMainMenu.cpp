@@ -6,7 +6,6 @@
 #include "Styling/SlateStyle.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
-#include "UI/SXWSettingsPanel.h"
 #include "UI/SXWWorkshopPage.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Input/SButton.h"
@@ -98,21 +97,6 @@ void SXWMainMenu::ShowPage(EPage NewPage)
 	case EPage::ConfirmQuit: PageHost->SetContent(BuildConfirmQuit()); break;
 	case EPage::DataErrors:  PageHost->SetContent(BuildDataErrors()); break;
 	case EPage::Loading:     PageHost->SetContent(BuildLoading()); break;
-	case EPage::Load:
-		PageHost->SetContent(
-			SNew(SBox)
-			.HAlign(HAlign_Center)
-			.VAlign(VAlign_Center)
-			[
-				SNew(SBox)
-				.WidthOverride(980.0f)
-				[
-					SAssignNew(LoadPage, SXWLoadPage)
-					.OnClose_Lambda([this]() { ShowPage(EPage::Main); })
-					.OnLoad(OnLoadSave)
-				]
-			]);
-		break;
 	case EPage::Workshop:
 		PageHost->SetContent(
 			SNew(SBox)
@@ -129,147 +113,13 @@ void SXWMainMenu::ShowPage(EPage NewPage)
 				]
 			]);
 		break;
-	case EPage::Settings:
-		PageHost->SetContent(
-			SNew(SBox)
-			.HAlign(HAlign_Center)
-			.VAlign(VAlign_Center)
-			[
-				SNew(SBox)
-				.WidthOverride(820.0f)
-				[
-					SAssignNew(SettingsPanel, SXWSettingsPanel)
-					.OnClose_Lambda([this]() { ShowPage(EPage::Main); })
-				]
-			]);
-		break;
 	default:                 PageHost->SetContent(BuildMainPage()); break;
 	}
 }
 
 TSharedRef<SWidget> SXWMainMenu::BuildMainPage()
 {
-	// ⭐ 布局（用户 2026-09-16 改）：整组在窗口下方 —— 标题居中在上，按钮在下横向排开
-	TSharedRef<SHorizontalBox> Buttons = SNew(SHorizontalBox);
-
-	auto AddButton = [&Buttons](TSharedRef<SWidget> Button, float GapBefore)
-	{
-		Buttons->AddSlot().AutoWidth().Padding(GapBefore, 0.0f, 0.0f, 0.0f)[Button];
-	};
-
-	// ⭐ 继续游戏 = 最新的一个可读存档（快速、自动都算）；每次回到主页重扫一次目录
-	FXWSaveSummary Latest;
-	const bool bHasLatest = XWSaveFile::FindLatestLoadable(Latest);
-	const FString LatestPath = Latest.Path;
-
-	AddButton(SNew(SXWButton)
-		.Text(XWText::Get(TEXT("MainMenu.Continue")))
-		.FontSize(EXWFontSize::Subtitle)
-		.MinWidth(MenuButtonWidth)
-		.IsEnabled(bHasLatest)
-		.ToolTipText(bHasLatest
-			? FText::FormatNamed(XWText::Get(TEXT("MainMenu.ContinueHint")),
-				TEXT("Name"), XWSaveFile::GetDisplayName(Latest),
-				TEXT("Turn"), FText::AsNumber(Latest.Turn),
-				TEXT("Time"), FText::FromString(Latest.SavedAt.ToString(TEXT("%Y-%m-%d %H:%M"))))
-			: FText::GetEmpty())
-		.DisabledReason(XWText::Get(TEXT("MainMenu.NoSaves")))
-		.OnClicked_Lambda([this, LatestPath]() { OnLoadSave.ExecuteIfBound(LatestPath); }), 0.0f);
-
-	AddButton(SNew(SXWButton)
-		.Text(XWText::Get(TEXT("MainMenu.NewGame")))
-		.Kind(EXWButtonKind::Primary)
-		.FontSize(EXWFontSize::Subtitle)
-		.MinWidth(MenuButtonWidth)
-		.OnClicked_Lambda([this]() { OnNewGame.ExecuteIfBound(); }), 16.0f);
-
-	AddButton(SNew(SXWButton)
-		.Text(XWText::Get(TEXT("MainMenu.Load")))
-		.FontSize(EXWFontSize::Subtitle)
-		.MinWidth(MenuButtonWidth)
-		.OnClicked_Lambda([this]() { ShowPage(EPage::Load); }), 16.0f);
-
-	AddButton(SNew(SXWButton)
-		.Text(XWText::Get(TEXT("MainMenu.Workshop")))
-		.FontSize(EXWFontSize::Subtitle)
-		.MinWidth(MenuButtonWidth)
-		.ToolTipText(XWText::Get(TEXT("MainMenu.WorkshopHint")))
-		.OnClicked_Lambda([this]() { ShowPage(EPage::Workshop); }), 16.0f);
-
-	AddButton(SNew(SXWButton)
-		.Text(XWText::Get(TEXT("MainMenu.Settings")))
-		.FontSize(EXWFontSize::Subtitle)
-		.MinWidth(MenuButtonWidth)
-		.OnClicked_Lambda([this]() { ShowPage(EPage::Settings); }), 16.0f);
-
-	// 「退出」与前四个隔开一点，避免误点
-	AddButton(SNew(SXWButton)
-		.Text(XWText::Get(TEXT("MainMenu.Quit")))
-		.FontSize(EXWFontSize::Subtitle)
-		.MinWidth(MenuButtonWidth)
-		.OnClicked_Lambda([this]() { ShowPage(EPage::ConfirmQuit); }), 40.0f);
-
-	return SNew(SBox)
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Bottom)
-		.Padding(FMargin(48.0f, 0.0f, 48.0f, BottomMargin))
-		[
-			SNew(SVerticalBox)
-
-			// 标题：印章 + 「虚无之前」，居中在按钮行上方
-			+ SVerticalBox::Slot()
-			.AutoHeight()
-			.HAlign(HAlign_Center)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot()
-				.AutoWidth()
-				.VAlign(VAlign_Center)
-				.Padding(0.0f, 0.0f, 20.0f, 0.0f)
-				[
-					MakeSeal(XWText::Get(TEXT("MainMenu.SealGlyph")), 64.0f, EXWFontSize::Title)
-				]
-				+ SHorizontalBox::Slot()
-				.AutoWidth()
-				.VAlign(VAlign_Center)
-				[
-					SNew(STextBlock)
-					.Text(XWText::Get(TEXT("MainMenu.GameTitle")))
-					.Font(FXWStyle::Font(EXWFontSize::Display, true))
-					.ColorAndOpacity(XWColors::GoldHi)
-					.ShadowOffset(FVector2D(0.0f, 2.0f))
-					.ShadowColorAndOpacity(FLinearColor(0.0f, 0.0f, 0.0f, 0.6f))
-				]
-			]
-
-			// 分隔线：与按钮行同宽
-			+ SVerticalBox::Slot()
-			.AutoHeight()
-			.Padding(0.0f, 22.0f, 0.0f, 28.0f)
-			[
-				XWMakeDivider()
-			]
-
-			+ SVerticalBox::Slot()
-			.AutoHeight()
-			.HAlign(HAlign_Center)
-			[
-				Buttons
-			]
-
-			// 提示行（读档失败的原因等）；没有提示时不占位
-			+ SVerticalBox::Slot()
-			.AutoHeight()
-			.HAlign(HAlign_Center)
-			.Padding(0.0f, 18.0f, 0.0f, 0.0f)
-			[
-				SNew(STextBlock)
-				.Visibility(NoticeText.IsEmpty() ? EVisibility::Collapsed : EVisibility::HitTestInvisible)
-				.Text(NoticeText)
-				.Font(FXWStyle::Font(EXWFontSize::Body))
-				.ColorAndOpacity(XWColors::CinnabarHi)
-			]
-		];
+	return SNew(SBox);   // 主菜单是网页的（L9a-16，用户定 3 甲）：这一层只在工坊时露出来，回到这一页前台就把网页接回去
 }
 
 TSharedRef<SWidget> SXWMainMenu::BuildConfirmQuit()
@@ -402,8 +252,6 @@ FReply SXWMainMenu::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKe
 		{
 		case EPage::Main:        ShowPage(EPage::ConfirmQuit); break;
 		case EPage::ConfirmQuit: ShowPage(EPage::Main); break;
-		case EPage::Settings:    if (SettingsPanel.IsValid()) { SettingsPanel->HandleEscape(); } break;
-		case EPage::Load:        if (LoadPage.IsValid()) { LoadPage->HandleEscape(); } break;
 		default: break;
 		}
 		return FReply::Handled();
