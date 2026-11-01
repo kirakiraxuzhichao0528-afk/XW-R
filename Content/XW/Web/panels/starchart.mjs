@@ -1,8 +1,16 @@
 // 三维星位图（L9c 界面统一更新 U7）：照样张 RawAssets/UIProto/starchart.html（草稿 L9a-星位图三维.md，用户 10-29 定：放射为默认、近似平面只能微转、左列文字星表、星云跟时代、停稳后慢闪 8 帧、星河分色 + 八芒大星）。
-// 这一版只接了默认的放射排法（甲天球、丙自由没接）；不用 three.js 的附加库（OrbitControls、bloom、粗线），镜头自己写、连线是 1 像素线、星芯靠着色器画光晕。
+// 这一版只接了默认的放射排法（甲天球、丙自由没接）；镜头自己写（拖动平移、微转），辉光用 UnrealBloomPass（阈值 0.82，只有星芯过线）、连线用 LineSegments2（同星座实线、跨星座虚线、第一颗星放射线）；
+// 星云在场景里画一张全屏底（FBM 噪声，远古淡、古典浓）。没有 WebGL2 时不开辉光（附加库在 vendor/addons，r180，2026-11-01 用户同意下载）。
 // 数据：本局话题 stars（XWWebTopicsStars.cpp），页开着才给。准一颗 action('stars.pick', 星 Id)，定志向 action('stars.dir', '星河下标 星座 Id')。
 // 游戏打开它：__xw.open('stars')（顶栏研究、「研究空了」、主界面小格星位图都走这里）。
 import * as THREE from '../vendor/three.module.js';
+import { EffectComposer } from '../vendor/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from '../vendor/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from '../vendor/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
+import { LineSegments2 } from '../vendor/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from '../vendor/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from '../vendor/addons/lines/LineMaterial.js';
 import { t, needText, subscribe, action, ico, onOpen, reportRects } from '../xw.mjs';
 
 const GALS = ['T', 'C', 'E'];
@@ -62,7 +70,8 @@ export function mountStarChart(root) {
 
   // ---------- three ----------
   function initGL() {
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     const DPR = Math.min(devicePixelRatio || 1, 2);
     renderer.setPixelRatio(DPR);
     const scene = new THREE.Scene();
@@ -105,15 +114,50 @@ void main(){
   c += white * ring(r, .82, .03) * step(1.5, vHi) * 1.3;
   float dim = uSelAny > .5 ? (vHi > .5 ? 1.15 : .38) : 1.;
   c *= dim * smoothstep(1., .82, r);
-  gl_FragColor = vec4(c, clamp(max(c.r, max(c.g, c.b)), 0., 1.));   // 画布透明（背后是星云底色）：alpha 跟亮度走，暗处不盖住底色
+  gl_FragColor = vec4(c, 1.);
 }`
     });
     const geo = new THREE.BufferGeometry();
     const points = new THREE.Points(geo, mat); points.frustumCulled = false; scene.add(points);
-    const lineGeo = new THREE.BufferGeometry();
-    const lines = new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    lines.frustumCulled = false; scene.add(lines);
-    return { renderer, scene, camera, U, geo, lineGeo, cam: { tx: 0, ty: 0, dist: 150, yaw: 0, pitch: 0 }, fly: null, P: null, tips: {} };
+    // 连线：同星座实线、跨星座虚线、第一颗星往外的放射线（线宽按像素）
+    const lm = o => new LineMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, ...o });
+    const lines = {};
+    for (const [k, o] of [['in', { linewidth: 1.5 }], ['cross', { linewidth: 1.1, dashed: true, dashSize: 1.2, gapSize: 1.1 }], ['root', { linewidth: 1.2 }]]) {
+      const ln = new LineSegments2(new LineSegmentsGeometry(), lm(o)); ln.frustumCulled = false; ln.visible = false; scene.add(ln); lines[k] = ln;
+    }
+    // 星云底：一张全屏的面，FBM 噪声叠三片星河的颜色（秘仪在上、贤者在左、王冠在右），uEra 0 远古淡、1 古典浓；亮度压在辉光阈值以下
+    const bgU = { uEra: { value: 0 }, uAspect: { value: 1 } };
+    const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+      uniforms: bgU, depthTest: false, depthWrite: false,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = position.xy; gl_Position = vec4(position.xy, .999, 1.); }`,
+      fragmentShader: `
+uniform float uEra, uAspect; varying vec2 vUv;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a * n(p); p = p * 2.03 + 17.1; a *= .5; } return v; }
+void main(){
+  vec2 p = vec2(vUv.x * uAspect, vUv.y);
+  float f = fbm(p * 1.6 + fbm(p * 2.2) * 1.3);
+  float k = mix(.55, 1., uEra);
+  vec3 c = vec3(.012, .008, .02);
+  c += vec3(.16, .3, .55) * smoothstep(1.4, 0., length(p - vec2(-.75 * uAspect, -.05))) * f * k;
+  c += vec3(.55, .38, .12) * smoothstep(1.4, 0., length(p - vec2(.75 * uAspect, -.05))) * f * k;
+  c += vec3(.55, .1, .2) * smoothstep(1.3, 0., length(p - vec2(0., .7))) * f * k;
+  c += vec3(.12, .2, .14) * smoothstep(.9, 0., length(p - vec2(.3 * uAspect, -.8))) * pow(f, 2.) * uEra;
+  gl_FragColor = vec4(min(c * .2, vec3(.1)), 1.);
+}`
+    }));
+    bg.frustumCulled = false; bg.renderOrder = -1; scene.add(bg);
+    // 辉光：WebGL2 才开（多重采样、半精度渲染目标）
+    let composer = null, bloom = null;
+    if (renderer.capabilities.isWebGL2) {
+      composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
+      composer.addPass(new RenderPass(scene, camera));
+      bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .85, .45, .82);
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+    }
+    return { renderer, scene, camera, U, geo, lines, bgU, composer, bloom, cam: { tx: 0, ty: 0, dist: 150, yaw: 0, pitch: 0 }, fly: null, P: null, tips: {} };
   }
 
   // ---------- 数据 → 星与线 ----------
@@ -121,7 +165,7 @@ void main(){
     stars = data.stars || [];
     idx = {}; stars.forEach((s, i) => idx[s.id] = i);
     posts = stars.map(() => []); edges = [];
-    stars.forEach((s, i) => (s.pre || []).forEach(p => { const a = idx[p]; if (a == null) return; posts[a].push(i); edges.push({ a, b: i }); }));
+    stars.forEach((s, i) => (s.pre || []).forEach(p => { const a = idx[p]; if (a == null) return; posts[a].push(i); edges.push({ a, b: i, kind: stars[a].g === 'F' ? 'root' : stars[a].c === s.c ? 'in' : 'cross' }); }));
     if (!gl) gl = initGL();
     const L = layout(); gl.P = L.P; gl.tips = L.tips;
     const N = stars.length;
@@ -135,10 +179,13 @@ void main(){
     set('aProg', 1, (a, s, i) => { a[i] = s.cost > 0 ? Math.min(1, s.inv / s.cost) : 0; });
     set('aPhase', 1, (a, s, i) => { a[i] = hash(s.id + 'p'); });
     set('aHi', 1, () => {});
-    const pos = new Float32Array(edges.length * 6);
-    edges.forEach((e, j) => { pos.set(L.P.subarray(e.a * 3, e.a * 3 + 3), j * 6); pos.set(L.P.subarray(e.b * 3, e.b * 3 + 3), j * 6 + 3); });
-    gl.lineGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    gl.lineGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(edges.length * 6), 3));
+    for (const [k, ln] of Object.entries(gl.lines)) {
+      const list = edges.filter(e => e.kind === k), pos = new Float32Array(list.length * 6);
+      list.forEach((e, j) => { pos.set(L.P.subarray(e.a * 3, e.a * 3 + 3), j * 6); pos.set(L.P.subarray(e.b * 3, e.b * 3 + 3), j * 6 + 3); });
+      ln.geometry.dispose(); ln.geometry = new LineSegmentsGeometry();
+      ln.visible = list.length > 0;
+      if (list.length) { ln.geometry.setPositions(pos); ln.geometry.setColors(new Float32Array(list.length * 6)); ln.computeLineDistances(); }
+    }
     buildLabels();
     highlight();
   }
@@ -158,8 +205,10 @@ void main(){
     stars.forEach((s, i) => { hi[i] = i === sel || i === hover ? 2 : sel >= 0 && (anc.has(i) || post.has(i)) ? 1 : 0; });
     gl.geo.attributes.aHi.needsUpdate = true;
     gl.U.uSelAny.value = sel >= 0 ? 1 : 0;
-    const c = gl.lineGeo.attributes.color.array, tc = new THREE.Color(), gold = new THREE.Color('#ffb53a'), white = new THREE.Color('#fff6e6');
-    edges.forEach((e, j) => {
+    const tc = new THREE.Color(), gold = new THREE.Color('#ffb53a'), white = new THREE.Color('#fff6e6');
+    const cols = Object.fromEntries(Object.keys(gl.lines).map(k => [k, []]));
+    edges.forEach(e => {
+      const c = cols[e.kind];
       const A = stars[e.a], B = stars[e.b];
       const ca = new THREE.Color(GHEX[A.g]), cb = new THREE.Color(GHEX[B.g]);
       let k = A.look === 0 && B.look === 0 ? .55 : A.look === 0 ? .3 : .1;
@@ -169,10 +218,10 @@ void main(){
         else if (e.a === sel && post.has(e.b)) { a1 = b1 = white; k = .6; }               // 点亮后通往的
         else k *= .3;
       }
-      tc.copy(a1).multiplyScalar(k); c.set([tc.r, tc.g, tc.b], j * 6);
-      tc.copy(b1).multiplyScalar(k); c.set([tc.r, tc.g, tc.b], j * 6 + 3);
+      tc.copy(a1).multiplyScalar(k); c.push(tc.r, tc.g, tc.b);
+      tc.copy(b1).multiplyScalar(k); c.push(tc.r, tc.g, tc.b);
     });
-    gl.lineGeo.attributes.color.needsUpdate = true;
+    for (const [k, ln] of Object.entries(gl.lines)) if (cols[k].length) ln.geometry.setColors(new Float32Array(cols[k]));
     kick();
   }
 
@@ -225,8 +274,12 @@ void main(){
     const W = view.clientWidth, H = view.clientHeight;
     gl.renderer.setSize(W, H, false); gl.camera.aspect = W / Math.max(1, H); gl.camera.updateProjectionMatrix();
     gl.U.uScale.value = H * 1.1;
+    gl.bgU.uAspect.value = W / Math.max(1, H);
+    const dpr = gl.renderer.getPixelRatio();
+    for (const ln of Object.values(gl.lines)) ln.material.resolution.set(W * dpr, H * dpr);
+    if (gl.composer) { gl.composer.setPixelRatio(dpr); gl.composer.setSize(W, H); gl.bloom.resolution.set(W / 2, H / 2); }
   }
-  function draw() { applyCam(); gl.renderer.render(gl.scene, gl.camera); placeLabels(); }
+  function draw() { applyCam(); if (gl.composer) gl.composer.render(); else gl.renderer.render(gl.scene, gl.camera); placeLabels(); }
   function kick() { if (!gl || page.hidden) return; clearTimeout(idleTimer); if (running) return; running = true; last = performance.now(); requestAnimationFrame(tick); }
   function tick(now) {
     if (page.hidden) { running = false; return; }
@@ -356,6 +409,7 @@ void main(){
     sig = s2; rebuild();
     sel = selId && idx[selId] != null ? idx[selId] : -1;
     view.className = 'view era-' + String(data.era || '').toLowerCase();
+    gl.bgU.uEra.value = /ancient/i.test(data.era || '') ? 0 : 1;
     if (fresh) { resize(); gl.cam.dist = reachDist(); }
     highlight(); renderSide();
   }

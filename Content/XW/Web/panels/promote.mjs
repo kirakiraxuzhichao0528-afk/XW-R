@@ -7,7 +7,7 @@ import { t, needText, subscribe, action, ico, reportRects, ready, isGame } from 
 
 const P = 'PromotePanel.', C = 'CraftPanel.';
 const KEYS = [...['Gates', 'Appeasements', 'GodSkill', 'Preview', 'Promote', 'Cancel', 'Swap', 'Pick', 'Picked', 'TakenBy', 'NoOption', 'Playstyle', 'PickGodSkill'].map(k => P + k),
-  ...['Equipment', 'Appeasements', 'Luxury', 'Preview', 'Start', 'Cancel', 'Swap', 'NoOption', 'NoLuxury', 'PickEquipment', 'PatronHead'].map(k => C + k),
+  ...['Equipment', 'Appeasements', 'Luxury', 'Preview', 'Start', 'Cancel', 'Swap', 'NoOption', 'NoLuxury', 'PickEquipment'].map(k => C + k), 'CraftPanel.PatronHead',
   'Web.Promote.En', 'Web.Craft.En'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -100,7 +100,7 @@ function promoteBody(d) {
 
 function craftBody(d) {
   const cards = d.cards.map((c, i) => `<button class="gear ${c.selected ? 'cur' : ''} ${c.ready ? '' : 'off'} ${c.unfit ? 'unfit' : ''}" data-a="0 ${i}">${ico(c.ready ? 'crossed_swords' : 'broken_shield')}<span><b>${esc(c.title)}</b><small>${esc(c.detail)}</small>${c.fit ? `<small class="${c.unfit ? 'why' : 'fit'}">${esc(c.fit)}</small>` : ''}${c.ready ? '' : `<small class="why">${esc(c.why)}</small>`}</span></button>`).join('');
-  const patrons = (d.patrons || []).length > 1 ? `${sec('gold', t(C + 'PatronHead'))}<div class="tg">${d.patrons.map((p, i) => `<button aria-pressed="${p.selected}" data-a="4 ${i}">${esc(p.label)}</button>`).join('')}</div>` : '';   // 谁出钱：城库，或主角、神授的人（L9c）
+  const patrons = (d.patrons || []).length > 1 ? `${sec('gold', t('CraftPanel.PatronHead'))}<div class="tg">${d.patrons.map((p, i) => `<button aria-pressed="${p.selected}" data-a="4 ${i}">${esc(p.label)}</button>`).join('')}</div>` : '';   // 谁出钱：城库，或主角、神授的人（L9c）
   const lux = d.luxuries.length ? `<div class="tg">${d.luxuries.map((l, i) => `<button aria-pressed="${l.selected}" data-a="3 ${i}">${esc(l.label)}</button>`).join('')}</div>` : `<p class="dim">${esc(t(C + 'NoLuxury'))}</p>`;
   return `<div class="cols"><div class="col">${patrons}${sec('hammer_drop', t(C + 'Equipment'))}<div class="gears">${cards || `<p class="dim">${esc(t(C + 'PickEquipment'))}</p>`}</div></div>
     <div class="col">${sec('chalice', t(C + 'Appeasements'))}${slots(d, 1, 2, C)}
