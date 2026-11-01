@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>手绘暗黑卡通样张</title>
+<style>
+	/* 风格研究样张（2026-11-01 用户：搜集咩咩启示录的建筑、地表、植被，照图看 three.js 做出来是什么样）。
+	   一屏的工具页：整屏三维画面，左上控制条，右侧可开参考图。单一深色外观，颜色写死在这里 */
+	:root { --bar: #140d12e0; --fg: #efe4cc; --dim: #b9ab95; --btn: #2a1f26; --line: #4d3b45; --on: #c8263a; --on-fg: #fff3e6; color-scheme: dark; }
+	html, body { height: 100%; }
+	body { margin: 0; background: #140d12; color: var(--fg); font: 13px/1.6 system-ui, "Microsoft YaHei", sans-serif; overflow: hidden; }
+	canvas { display: block; }
+	#bar { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); background: var(--bar); padding: 8px 12px; border-radius: 6px; max-width: calc(100% - 48px); display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+	#bar .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+	#bar .lab { color: var(--dim); }
+	#bar button { background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	#bar button.on { background: var(--on); color: var(--on-fg); border-color: var(--on); }
+	#bar button:focus-visible, #bar input:focus-visible { outline: 2px solid var(--on); outline-offset: 1px; }
+	#bar input[type=range] { width: 84px; vertical-align: middle; accent-color: var(--on); }
+	#bar output { display: inline-block; min-width: 2.2em; font-variant-numeric: tabular-nums; color: var(--dim); }
+	#hint { color: var(--dim); max-width: 60em; }
+	#ref { position: absolute; right: 0; top: 0; bottom: 0; width: min(560px, 100%); background: #140d12f2; border-left: 1px solid var(--line); overflow: auto; padding: 12px 14px 24px; box-sizing: border-box; display: none; z-index: 3; }
+	#ref.open { display: block; }
+	#ref h2 { font-size: 15px; margin: 14px 0 6px; }
+	#ref h2:first-of-type { margin-top: 0; }
+	#ref .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+	#ref .grid.wide { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+	#ref figure { margin: 0; background: #241a20; border-radius: 4px; overflow: hidden; }
+	#ref figure img { width: 100%; display: block; aspect-ratio: 1; object-fit: contain; background: #d9d3c6; }
+	#ref .wide figure img { aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+	#ref figcaption { padding: 3px 6px 5px; font-size: 12px; color: var(--dim); }
+	#ref a { color: inherit; text-decoration: none; }
+	#ref table { border-collapse: collapse; width: 100%; font-size: 12px; }
+	#ref td, #ref th { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+	#ref .close { position: sticky; top: 0; float: right; background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	@media (max-width: 640px) { #bar { font-size: 12px; padding: 6px 8px; } #bar input[type=range] { width: 62px; } #hint { display: none; } }
+</style>
+</head>
+<body>
+<div id="bar">
+	<div class="row">
+		<span class="lab">看</span><button data-view="camp" class="on">营地全景</button><button data-view="gallery">单件陈列</button><button id="refBtn">参考图</button>
+		<span class="lab">光</span><button data-light="day" class="on">白天营地</button><button data-light="night">夜里暗林</button>
+	</div>
+	<div class="row">
+		<span class="lab">画法</span><button data-shade="toon" class="on">卡通三阶 + 墨线</button><button data-shade="flat">现在的平涂低模</button>
+		<label>线宽 <input id="lw" type="range" min="0.5" max="3" step="0.25" value="1.5"> <output id="lwv"></output></label>
+		<label>晃动 <input id="wob" type="range" min="0" max="2" step="0.25" value="1"> <output id="wobv"></output></label>
+		<label><input id="sway" type="checkbox" checked> 草随风摆</label>
+	</div>
+	<div id="hint">照咩咩启示录的截图与建筑图标归纳出的画法：粗墨线、三阶色、歪斜的手作形体、苔藓屋顶滴挂、刺状高草、浮岛四周压暗。模型全是代码现建的原创件，没用原作素材。拖动转镜头，右键平移，滚轮缩放。</div>
+</div>
+<aside id="ref" aria-label="参考图">
+	<button class="close" id="refClose">关闭</button>
+	<h2>归纳出的画法</h2>
+	<table>
+		<tr><th>层</th><th>原作的样子</th><th>样张怎么做</th></tr>
+		<tr><td>描边</td><td>所有东西一圈粗黑墨线，内部还有少量结构线</td><td>屏幕空间描边：深度二阶差分 + 法线夹角，线宽可调</td></tr>
+		<tr><td>着色</td><td>平涂两三阶，暗部偏紫褐，不做高光</td><td>MeshToonMaterial 三阶色带</td></tr>
+		<tr><td>建筑</td><td>小、歪、头重脚轻；深红墙、奶白帆布、苔藓叶顶往下滴；屋脊交叉木棍、圆窗、拱门</td><td>形体整体歪 3~5°，顶点抖动；屋檐挂一排倒锥当苔藓滴</td></tr>
+		<tr><td>地表</td><td>灰绿底色上大块深浅色斑、短排线，土路红褐，石板广场缝里长苔</td><td>画布现画地表贴图：色斑 + 排线 + 土路；广场是一圈圈不规则石板</td></tr>
+		<tr><td>植被</td><td>刺尖高草丛（片状）、圆鼓浆果丛、红花、深色松树、竹子；暗林是看不到树冠的巨大树干</td><td>草叶是弯曲尖片、根暗梢亮；树干一圈围在浮岛外压进黑暗</td></tr>
+		<tr><td>氛围</td><td>每个房间是一块悬浮的地台，四周黑；红灯笼、红眼睛点缀</td><td>浮岛 + 雾 + 暗角；灯笼、蜡烛、眼睛加光晕</td></tr>
+	</table>
+	<h2>建筑图标（官方 wiki）</h2>
+	<div class="grid" id="refIcons"></div>
+	<h2>场景截图（官方 wiki 与 Steam 商店页）</h2>
+	<div class="grid wide" id="refShots"></div>
+</aside>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+<script type="module">
+// 手绘暗黑卡通风格样张。本地：node Scripts/three/serve.mjs 后打开 http://127.0.0.1:5196/lamb_style.html
+//
+// | 层 | 做法 |
+// | --- | --- |
+// | 描边 | 颜色 + 深度一遍、法线一遍，合成时按 1/z 的二阶差分（平面上为 0，只在断开处出线）与法线夹角画墨线 |
+// | 着色 | MeshToonMaterial 三阶；「现在的平涂低模」= MeshLambert + flatShading，无描边，对照用 |
+// | 光晕 | 精灵放在第 1 层，不写深度、不进法线那遍，所以不描边 |
+// 参考：three.js 官方 webgl_postprocessing_sobel / OutlinePass 的思路；Roystan「Toon Shader」与「Outline Shader」教程（深度 + 法线边缘）
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+THREE.ColorManagement.enabled = false;   // 颜色按显示值写
+
+// ---------- 参考图（外链，只在本页显示，不下载进仓库） ----------
+const FD = 'https://static.wikia.nocookie.net/cult-of-the-lamb/images/';
+const ST = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1313140/';
+const WIKI = 'https://cult-of-the-lamb.fandom.com/wiki/';
+const REF_ICONS = [
+	['b/b1/Icon_House_1.png', '帐篷：奶白帆布、交叉木杆'], ['e/e0/Icon_House3.png', '小屋：苔藓顶、木板墙'], ['8/83/Icon_SharedHouse.png', '大屋：叶顶、圆窗'],
+	['5/5b/Icon_Leader_Tent.png', '首领帐：红帆布 + 符号'], ['0/0a/Icon_Outhouse2.png', 'A 字小屋：交叉屋脊'], ['6/6b/Icon_Janitor2.png', '歪斜小屋：拱门、歪烟囱'],
+	['8/8f/Icon_Farm.png', '红谷仓：白色 X 门框'], ['1/10/Icon_Farm2.png', '谷仓二级：屋顶长苔'], ['2/27/Icon_HealingBay.png', '圆鼓灌木帐篷'],
+	['a/a6/Icon_Crypt.png', '石墓：苔藓 + 蜡烛'], ['3/33/Icon_Grave2.png', '墓碑：眼睛符号'], ['7/7e/Icon_CookingFire.png', '篝火：石圈 + 三脚架'],
+	['b/b5/Icon_HarvestTotem.png', '风车图腾'], ['8/8c/Icon_Lumberjack.png', '树桩作坊'], ['1/11/Icon_FarmPlot.png', '农田土堆'], ['8/83/Icon_Scarecrow.png', '稻草人'],
+].map(([p, cap]) => ({ src: `${FD}${p}/revision/latest/scale-to-width-down/160`, href: `${WIKI}Buildings`, cap }));
+const REF_SHOTS = [
+	{ src: `${ST}ss_f4ca3fd0416c3f41c57bc3809bb45f8f20e684ec.600x338.jpg`, href: 'https://store.steampowered.com/app/1313140/', cap: '营地全景：灰绿地表、建筑一圈围着中心' },
+	{ src: `${ST}ss_566aecf445ab0448191f1996600fd7ec80d0a0d7.600x338.jpg`, href: 'https://store.steampowered.com/app/1313140/', cap: '营地一角：竹子、红花丛、石板地' },
+	{ src: `${ST}ss_468acea830d216876979ff7cf0443a0a226e79da.600x338.jpg`, href: 'https://store.steampowered.com/app/1313140/', cap: '仪式台：石板圆台、红色法阵、苔藓' },
+	{ src: `${ST}ss_805babf3c8dec217798c836daea48a63b47c192b.600x338.jpg`, href: 'https://store.steampowered.com/app/1313140/', cap: '暗林：高草、红灯、背后巨树干' },
+	{ src: `${FD}2/27/DarkwoodIngame.jpg/revision/latest/scale-to-width-down/480`, href: `${WIKI}Darkwood`, cap: '暗林房间：浮岛地台、四周黑' },
+	{ src: `${FD}e/ea/Photo_Cult_of_the_Lamb_43.jpg/revision/latest/scale-to-width-down/480`, href: `${WIKI}Darkwood`, cap: '石头房：碎石墙、苔藓石堆' },
+	{ src: `${FD}8/8e/Berry_Room.jpg/revision/latest/scale-to-width-down/480`, href: `${WIKI}Darkwood`, cap: '浆果房：石板地、浆果丛、木屋' },
+	{ src: `${FD}3/32/Red_Crown_Shrine_in_Darkwood.jpg/revision/latest/scale-to-width-down/480`, href: `${WIKI}Darkwood`, cap: '红冠神龛：红花环、石圆台' },
+	{ src: `${FD}4/4b/Photo_Cult_of_the_Lamb_44.jpg/revision/latest/scale-to-width-down/480`, href: `${WIKI}Darkwood`, cap: '葡萄房：灌木列、筒仓' },
+	{ src: `${ST}ss_1ffa960f90ddf6d19e08e1a1132f1b5d5c3984bd.600x338.jpg`, href: 'https://store.steampowered.com/app/1313140/', cap: '安努拉：巨蘑菇、橙红刺草' },
+	{ src: `${FD}2/2c/Vlcsnap-2022-08-14-12h38m35s949.webp/revision/latest/scale-to-width-down/480`, href: `${WIKI}Biomes`, cap: '锚深：青绿地台、水草' },
+	{ src: `${FD}1/18/Ewefall.png/revision/latest/scale-to-width-down/480`, href: `${WIKI}Biomes`, cap: '雪地：白地台、枯枝、红灯' },
+];
+function fillRef(id, list) {
+	document.getElementById(id).innerHTML = list.map(r => `<figure><a href="${r.href}" target="_blank" rel="noopener"><img src="${r.src}" alt="${r.cap}" loading="lazy" referrerpolicy="no-referrer"></a><figcaption>${r.cap}</figcaption></figure>`).join('');
+}
+fillRef('refIcons', REF_ICONS); fillRef('refShots', REF_SHOTS);
+
+// ---------- 调色板（从参考图里取的，显示值） ----------
+const C = {
+	ink: 0x1b1218, ink2: 0x2a1a1e,
+	red: 0xb3262e, red_dk: 0x7e1f27, red_glow: 0xff3b30, ember: 0xff8a2a, flame_in: 0xffd34a,
+	cream: 0xefe2c4, cream_sh: 0xcdb994, bone: 0xe6dcc0,
+	wood: 0x5d3c2e, wood_dk: 0x3b2622, wood_lt: 0x8a5d40,
+	moss: 0x3f7a3a, moss_lt: 0x6fa24a, moss_dk: 0x2a4f2c,
+	bush: 0x3d6b35, berry: 0xd7263d, petal: 0xd2232f, petal_c: 0x2a1418,
+	pine: 0x2c5a4c, pine_lt: 0x3f7563, bamboo: 0x7dbb4a, bamboo_n: 0x4f8a33,
+	stone: 0x9a9a92, stone2: 0x85867f, stone3: 0xaeac9f, stone_dk: 0x5f615f,
+	trunk: 0x30222a, trunk2: 0x3b2a30,
+	mush: 0xc8546a, mush_stem: 0xe8dcc4, dirt: 0x6d4538, dirt_lt: 0x8a5b48, sprout: 0x7cc152,
+	iron: 0x34292e,
+};
+
+// ---------- 工具 ----------
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function h3(x, y, z, s) { const h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7 + s * 19.19) * 43758.5453; return h - Math.floor(h); }
+const WOB = { k: 1 };
+// 顶点抖动：同一位置的重复顶点挪得一样，接缝不裂
+function jitter(g, a, s = 1) {
+	a *= WOB.k; const p = g.attributes.position;
+	for (let i = 0; i < p.count; i++) {
+		const x = p.getX(i), y = p.getY(i), z = p.getZ(i), kx = Math.round(x * 40), ky = Math.round(y * 40), kz = Math.round(z * 40);
+		p.setXYZ(i, x + (h3(kx, ky, kz, s) - .5) * a, y + (h3(ky, kz, kx, s + 3) - .5) * a, z + (h3(kz, kx, ky, s + 7) - .5) * a);
+	}
+	g.computeVertexNormals(); return g;
+}
+const v2 = (x, y) => new THREE.Vector2(x, y);
+function T(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
+	return new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(sx, sy, sz));
+}
+function mesh(geo, col, o = {}) {
+	const m = new THREE.Mesh(geo);
+	m.userData = { col, emi: !!o.emi, vc: !!geo.attributes.color, ds: !!o.ds, map: o.map || null };
+	m.castShadow = o.cast !== false; m.receiveShadow = true;
+	return m;
+}
+// 同色的小件合成一个网格，省绘制次数
+class Batch {
+	constructor() { this.m = new Map(); }
+	add(col, g, mtx) {
+		g = g.index ? g.toNonIndexed() : g.clone();
+		if (g.attributes.uv) g.deleteAttribute('uv');
+		if (mtx) g.applyMatrix4(mtx);
+		if (!this.m.has(col)) this.m.set(col, []);
+		this.m.get(col).push(g); return this;
+	}
+	into(group, o = {}) { for (const [col, list] of this.m) group.add(mesh(mergeGeometries(list), col, o)); return group; }
+}
+
+// 光晕贴图
+const haloTex = (() => {
+	const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+	const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+	x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
+})();
+const HALOS = [], LIGHTS = [], FLAMES = [];
+function halo(col, size) {
+	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+	s.scale.setScalar(size); s.layers.set(1); s.userData.base = size; HALOS.push(s); return s;
+}
+function plight(col, intensity, dist) { const l = new THREE.PointLight(col, intensity, dist, 1.2); l.userData.base = intensity; LIGHTS.push(l); return l; }
+
+// ---------- 建筑 ----------
+function tent(seed = 1, cloth = C.cream, band = C.red) {
+	const g = new THREE.Group(), r = rng(seed), H = 3.2, R = 1.5, slope = Math.atan(R / H), apo = R * Math.cos(Math.PI / 7);
+	g.add(mesh(jitter(new THREE.ConeGeometry(R, H, 7, 3).rotateY(Math.PI / 7).translate(0, H / 2, 0), 0.1, seed), cloth));
+	const rAt = y => R * (1 - y / H) + 0.035;
+	g.add(mesh(new THREE.CylinderGeometry(rAt(0.62), rAt(0.38), 0.24, 7, 1, true).rotateY(Math.PI / 7).translate(0, 0.5, 0), band, { ds: true }));
+	const door = new THREE.ExtrudeGeometry(new THREE.Shape([v2(-0.5, 0), v2(0.5, 0), v2(0.06, 1.5), v2(-0.06, 1.5)]), { depth: 0.06, bevelEnabled: false });
+	const dm = mesh(door, C.ink2); dm.rotation.x = -slope; dm.position.set(0, 0.01, apo - 0.01); g.add(dm);
+	const flap = mesh(new THREE.ExtrudeGeometry(new THREE.Shape([v2(0.02, 0), v2(0.55, 0), v2(0.08, 1.45)]), { depth: 0.05, bevelEnabled: false }), C.cream_sh);
+	flap.rotation.set(-slope, -0.25, 0); flap.position.set(0.05, 0.01, apo + 0.03); g.add(flap);
+	const b = new Batch();
+	for (let k = 0; k < 4; k++) b.add(C.wood_dk, new THREE.CylinderGeometry(0.04, 0.05, 1.3, 5), T(Math.cos(k * 1.57) * 0.08, H - 0.15, Math.sin(k * 1.57) * 0.08, Math.sin(k * 1.57) * 0.38, 0, Math.cos(k * 1.57) * 0.38));
+	const pa = 4 * Math.PI / 7, py = 1.3, pr = apo * (1 - py / H) + 0.02;
+	b.add(C.cream_sh, new THREE.BoxGeometry(0.45, 0.4, 0.04), T(Math.sin(pa) * pr, py, Math.cos(pa) * pr, -slope, pa, 0.1));
+	for (let k = 0; k < 3; k++) b.add(C.ink, new THREE.BoxGeometry(0.03, 0.12, 0.03), T(Math.sin(pa) * (pr + 0.03) + Math.cos(pa) * (k - 1) * 0.12, py + 0.22, Math.cos(pa) * (pr + 0.03) - Math.sin(pa) * (k - 1) * 0.12, -slope, pa, 0));
+	b.into(g);
+	const flag = mesh(new THREE.PlaneGeometry(0.5, 0.22).translate(0.25, 0, 0), band, { ds: true }); flag.position.set(0.05, H + 0.35, 0); flag.rotation.set(0, -0.4, -0.15); g.add(flag);
+	g.rotation.set((r() - .5) * 0.06, r() * 6.28, (r() - .5) * 0.08);
+	return g;
+}
+
+function hut(seed = 2, wall = C.red_dk) {
+	const g = new THREE.Group(), r = rng(seed), HW = 1.1, WH = 1.2, RH = 2.7, D = 2.4;
+	const body = new THREE.ExtrudeGeometry(new THREE.Shape([v2(-HW, 0), v2(HW, 0), v2(HW, WH), v2(0, RH), v2(-HW, WH)]), { depth: D, bevelEnabled: false }).translate(0, 0, -D / 2);
+	g.add(mesh(jitter(body, 0.05, seed), wall));
+	const roof = new Batch(), drips = new Batch(), trim = new Batch();
+	for (const s of [1, -1]) {
+		const ex = s * HW, ey = WH, dx = -ex, dy = RH - ey, len = Math.hypot(dx, dy), dir = v2(dx / len, dy / len);
+		let n = v2(-dir.y, dir.x); if (n.y < 0) n.multiplyScalar(-1);
+		const a = Math.atan2(dir.y, dir.x), t = 0.24, over = 0.5, L = len + over + 0.12;
+		const c = v2(ex, ey).addScaledVector(dir, (len + 0.12 - over) / 2).addScaledVector(n, t / 2 + 0.01);
+		// 叶顶分三排，上排压在下排上；每排下沿挂一串尖叶（最下一排挂得长）
+		const rows = 3, span = len + 0.12 + over, step = span / rows;
+		for (let i = 0; i < rows; i++) {
+			const u0 = -over + i * step, u1 = Math.min(u0 + step * 1.35, len + 0.12), lift = t / 2 + 0.01 + i * 0.07;
+			const cc = v2(ex, ey).addScaledVector(dir, (u0 + u1) / 2).addScaledVector(n, lift);
+			roof.add(i % 2 ? C.moss_dk : C.moss, jitter(new THREE.BoxGeometry(u1 - u0, t, D + 0.6 - i * 0.05, 3, 1, 4), 0.07, seed + s * 5 + i), T(cc.x, cc.y, 0, 0, 0, a));
+			const E = v2(ex, ey).addScaledVector(dir, u0).addScaledVector(n, lift - t / 2);
+			for (let z = -D / 2 - 0.2; z <= D / 2 + 0.25; z += 0.24 + r() * 0.08) {
+				const h = (i ? 0.16 : 0.24) + r() * (i ? 0.12 : 0.32);
+				drips.add(i % 2 ? C.moss_dk : C.moss, new THREE.ConeGeometry(0.11 + r() * 0.04, h, 4), T(E.x, E.y - h / 2 + 0.03, z, 0, r(), Math.PI));
+			}
+		}
+		for (let k = 0; k < 3; k++) {
+			const q = (r() - .5) * L * 0.6, p = c.clone().addScaledVector(dir, q).addScaledVector(n, 0.32);
+			drips.add(C.moss_lt, jitter(new THREE.IcosahedronGeometry(0.3, 1), 0.06, seed + k), T(p.x, p.y, (r() - .5) * D, 0, 0, a, 1, 0.3, 1));
+		}
+	}
+	roof.into(g); drips.into(g);
+	trim.add(C.wood_dk, new THREE.CylinderGeometry(0.11, 0.11, D + 0.8, 6), T(0, RH + 0.22, 0, Math.PI / 2, 0, 0));
+	for (const s of [1, -1]) trim.add(C.wood_dk, new THREE.BoxGeometry(0.1, 1.0, 0.1), T(s * 0.22, RH + 0.55, D / 2 + 0.15, 0, 0, -s * 0.5));
+	for (const sx of [1, -1]) for (const sz of [1, -1]) trim.add(C.wood_dk, new THREE.BoxGeometry(0.16, WH + 0.05, 0.16), T(sx * HW, (WH + 0.05) / 2, sz * D / 2));
+	trim.add(C.wood_dk, new THREE.BoxGeometry(HW * 2 + 0.2, 0.14, 0.16), T(0, WH, D / 2 + 0.02));
+	const arch = new THREE.Shape(); arch.moveTo(-0.36, 0); arch.lineTo(-0.36, 0.62); arch.absarc(0, 0.62, 0.36, Math.PI, 0, true); arch.lineTo(0.36, 0);
+	trim.add(C.cream_sh, new THREE.ExtrudeGeometry(arch, { depth: 0.04, bevelEnabled: false, curveSegments: 6 }), T(0, 0, D / 2, 0, 0, 0, 1.25, 1.14, 1));
+	trim.add(C.ink2, new THREE.ExtrudeGeometry(arch, { depth: 0.06, bevelEnabled: false, curveSegments: 6 }), T(0, 0, D / 2 + 0.01));
+	trim.add(C.cream, new THREE.CylinderGeometry(0.24, 0.24, 0.06, 10), T(0, 1.72, D / 2 + 0.02, Math.PI / 2, 0, 0));
+	trim.add(C.ink, new THREE.BoxGeometry(0.05, 0.44, 0.04), T(0, 1.72, D / 2 + 0.06));
+	trim.add(C.ink, new THREE.BoxGeometry(0.44, 0.05, 0.04), T(0, 1.72, D / 2 + 0.06));
+	for (let k = 0; k < 3; k++) trim.add(C.ink, new THREE.BoxGeometry(0.03, 0.03, D * 0.9), T(HW + 0.02, 0.3 + k * 0.32, 0));
+	trim.into(g);
+	const chim = mesh(jitter(new THREE.BoxGeometry(0.34, 0.9, 0.34), 0.05, seed), C.stone_dk); chim.position.set(-0.5, RH - 0.1, -0.6); chim.rotation.z = 0.18; g.add(chim);
+	g.rotation.set(0, r() * 6.28, (r() - .5) * 0.07);
+	return g;
+}
+
+function barn(seed = 3) {
+	const g = new THREE.Group(), r = rng(seed), D = 3.0;
+	const prof = [v2(-1.6, 0), v2(1.6, 0), v2(1.6, 1.6), v2(1.1, 2.5), v2(0, 2.9), v2(-1.1, 2.5), v2(-1.6, 1.6)];
+	g.add(mesh(jitter(new THREE.ExtrudeGeometry(new THREE.Shape(prof), { depth: D, bevelEnabled: false }).translate(0, 0, -D / 2), 0.05, seed), C.red));
+	const outer = [v2(1.8, 1.48), v2(1.24, 2.62), v2(0, 3.08), v2(-1.24, 2.62), v2(-1.8, 1.48)];
+	const inner = [v2(-1.58, 1.62), v2(-1.08, 2.48), v2(0, 2.88), v2(1.08, 2.48), v2(1.58, 1.62)];
+	const rs = new THREE.Shape([...outer, ...inner]);
+	g.add(mesh(jitter(new THREE.ExtrudeGeometry(rs, { depth: D + 0.5, bevelEnabled: false }).translate(0, 0, -D / 2 - 0.25), 0.05, seed + 1), C.wood_dk));
+	const b = new Batch(), F = D / 2 + 0.03;
+	const bar = (x0, y0, x1, y1, w = 0.12) => { const dx = x1 - x0, dy = y1 - y0; b.add(C.cream, new THREE.BoxGeometry(Math.hypot(dx, dy) + w, w, 0.06), T((x0 + x1) / 2, (y0 + y1) / 2, F, 0, 0, Math.atan2(dy, dx))); };
+	b.add(C.red_dk, new THREE.BoxGeometry(1.5, 1.5, 0.05), T(0, 0.75, F - 0.02));
+	bar(-0.75, 0, -0.75, 1.5); bar(0.75, 0, 0.75, 1.5); bar(-0.75, 1.5, 0.75, 1.5); bar(-0.75, 0.05, 0.75, 1.45); bar(-0.75, 1.45, 0.75, 0.05); bar(0, 0, 0, 1.5, 0.08);
+	b.add(C.cream, new THREE.BoxGeometry(0.62, 0.5, 0.05), T(0, 2.15, F - 0.01)); b.add(C.ink2, new THREE.BoxGeometry(0.46, 0.36, 0.06), T(0, 2.15, F));
+	for (const sx of [1, -1]) b.add(C.cream, new THREE.BoxGeometry(0.14, 1.6, 0.14), T(sx * 1.6, 0.8, F - 0.04));
+	for (let k = 0; k < 6; k++) b.add(C.moss, new THREE.IcosahedronGeometry(0.3 + r() * 0.2, 1), T((r() - .5) * 2.2, 2.6 + r() * 0.3, (r() - .5) * D, 0, 0, 0, 1, 0.4, 1));
+	b.into(g);
+	g.rotation.set(0, r() * 6.28, (r() - .5) * 0.05);
+	return g;
+}
+
+function shrine(seed = 4) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	b.add(C.stone2, jitter(new THREE.CylinderGeometry(1.9, 2.05, 0.35, 8), 0.06, seed), T(0, 0.17, 0));
+	b.add(C.stone, jitter(new THREE.CylinderGeometry(1.45, 1.55, 0.3, 8), 0.05, seed + 1), T(0, 0.5, 0, 0, 0.2, 0));
+	b.add(C.stone3, jitter(new THREE.CylinderGeometry(0.42, 0.68, 3.2, 4, 3), 0.06, seed + 2), T(0, 2.25, 0, 0, Math.PI / 4, 0));
+	b.add(C.red_dk, new THREE.ConeGeometry(0.58, 0.7, 4), T(0, 4.2, 0, 0, Math.PI / 4, 0));
+	for (let k = 0; k < 7; k++) { const a = r() * 6.28, rr = 1.2 + r() * 0.6; b.add(C.moss, new THREE.IcosahedronGeometry(0.3 + r() * 0.25, 1), T(Math.cos(a) * rr, 0.38 + r() * 0.2, Math.sin(a) * rr, 0, r() * 3, 0, 1, 0.45, 1)); }
+	for (let k = 0; k < 3; k++) b.add(C.moss_lt, new THREE.IcosahedronGeometry(0.22, 0), T((r() - .5) * 0.5, 1.0 + k * 0.7, 0.55 - k * 0.04, 0.3, 0, 0, 1, 0.5, 0.5));
+	b.into(g);
+	// 正面的眼睛（发光）
+	const eye = new Batch(), ez = 0.42 + (0.68 - 0.42) * (1 - (2.9 - 0.65) / 3.2) * 0.9 + 0.03;
+	eye.add(C.red_glow, new THREE.TorusGeometry(0.24, 0.045, 5, 16), T(0, 2.9, ez, -0.08, 0, 0, 1, 0.6, 1));
+	eye.add(C.red_glow, new THREE.SphereGeometry(0.08, 8, 6), T(0, 2.9, ez + 0.01));
+	eye.add(C.red_glow, new THREE.BoxGeometry(0.04, 0.26, 0.03), T(0, 3.3, ez - 0.03, -0.08, 0, 0));
+	eye.into(g, { emi: true, cast: false });
+	const eh = halo(C.red_glow, 1.4); eh.position.set(0, 2.9, ez + 0.1); g.add(eh);
+	// 蜡烛
+	const cb = new Batch(), fl = new Batch();
+	for (let k = 0; k < 9; k++) {
+		const a = k / 9 * 6.28 + r() * 0.3, rr = 1.68 + r() * 0.15, h = 0.2 + r() * 0.3, x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+		cb.add(C.cream, new THREE.CylinderGeometry(0.07, 0.08, h, 6), T(x, 0.35 + h / 2, z));
+		fl.add(C.ember, new THREE.ConeGeometry(0.05, 0.14, 5), T(x, 0.35 + h + 0.08, z));
+		if (k % 2 === 0) { const hs = halo(C.ember, 0.5); hs.position.set(x, 0.35 + h + 0.1, z); g.add(hs); }
+	}
+	cb.into(g); fl.into(g, { emi: true, cast: false });
+	const l = plight(C.ember, 5, 9); l.position.set(0, 1.2, 1.5); g.add(l);
+	g.rotation.y = (r() - .5) * 0.2;
+	return g;
+}
+
+function ritualRing(R0 = 3.7) {
+	const g = new THREE.Group(), b = new Batch();
+	b.add(C.red_glow, new THREE.RingGeometry(R0 - 0.08, R0 + 0.06, 64), T(0, 0, 0, -Math.PI / 2, 0, 0));
+	b.add(C.red_glow, new THREE.RingGeometry(R0 - 0.62, R0 - 0.56, 64), T(0, 0, 0, -Math.PI / 2, 0, 0));
+	for (let k = 0; k < 12; k++) { const a = k / 12 * 6.28; b.add(C.red_glow, new THREE.BoxGeometry(0.06, 0.02, 0.38), T(Math.cos(a) * (R0 - 0.3), 0, Math.sin(a) * (R0 - 0.3), 0, -a + (k % 2 ? 0.5 : -0.5), 0)); }
+	for (let k = 0; k < 5; k++) { const a0 = k / 5 * 6.28, a1 = (k + 2) / 5 * 6.28, rr = R0 - 0.6, x0 = Math.cos(a0) * rr, z0 = Math.sin(a0) * rr, x1 = Math.cos(a1) * rr, z1 = Math.sin(a1) * rr; b.add(C.red_glow, new THREE.BoxGeometry(Math.hypot(x1 - x0, z1 - z0), 0.02, 0.06), T((x0 + x1) / 2, 0, (z0 + z1) / 2, 0, -Math.atan2(z1 - z0, x1 - x0), 0)); }
+	b.into(g, { emi: true, cast: false, ds: true });
+	g.position.y = 0.12;
+	return g;
+}
+
+function plaza(R0 = 4.6, seed = 5) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch(), moss = new Batch(), cols = [C.stone, C.stone2, C.stone3];
+	b.add(C.stone, jitter(new THREE.CylinderGeometry(0.9, 0.95, 0.16, 9), 0.05, seed), T(0, 0.06, 0));
+	let r0 = 1.05;
+	for (let ring = 0; r0 < R0; ring++) {
+		const w = 0.85 + r() * 0.2, r1 = Math.min(R0, r0 + w), n = Math.round(6.28 * (r0 + r1) / 2 / 1.0), off = r() * 6.28;
+		for (let k = 0; k < n; k++) {
+			const a0 = off + k / n * 6.28 + 0.035, a1 = off + (k + 1) / n * 6.28 - 0.035, ri = r0 + 0.06, ro = r1 - 0.04, pts = [];
+			for (let j = 0; j <= 2; j++) { const a = a0 + (a1 - a0) * j / 2; pts.push(v2(Math.cos(a) * ri, Math.sin(a) * ri)); }
+			for (let j = 2; j >= 0; j--) { const a = a0 + (a1 - a0) * j / 2; pts.push(v2(Math.cos(a) * ro, Math.sin(a) * ro)); }
+			if (r() < 0.07) continue;   // 缺几块露土
+			const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 0.14, bevelEnabled: false });
+			b.add(cols[(r() * 3) | 0], jitter(geo, 0.04, seed + ring * 31 + k), T(0, 0.02 + r() * 0.05, 0, Math.PI / 2, 0, 0));
+			if (r() < 0.18) { const a = (a0 + a1) / 2, rr = (ri + ro) / 2; moss.add(r() < 0.5 ? C.moss : C.moss_lt, new THREE.IcosahedronGeometry(0.28 + r() * 0.2, 1), T(Math.cos(a) * rr, 0.14, Math.sin(a) * rr, 0, r() * 3, 0, 1, 0.25, 1)); }
+		}
+		r0 = r1;
+	}
+	b.into(g); moss.into(g);
+	g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+	return g;
+}
+
+function campfire(seed = 6) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28; b.add(k % 2 ? C.stone : C.stone2, jitter(new THREE.DodecahedronGeometry(0.24, 0), 0.06, seed + k), T(Math.cos(a) * 0.68, 0.12, Math.sin(a) * 0.68, 0, a, 0, 1, 0.7, 1)); }
+	for (let k = 0; k < 3; k++) b.add(C.wood, new THREE.CylinderGeometry(0.09, 0.1, 1.0, 6), T(0, 0.18, 0, 0, k * 2.09, 1.25));
+	for (let k = 0; k < 3; k++) { const a = k * 2.09 + 0.5; b.add(C.wood_dk, new THREE.CylinderGeometry(0.04, 0.05, 1.9, 5), T(Math.cos(a) * 0.45, 0.88, Math.sin(a) * 0.45, Math.sin(a) * 0.27, 0, -Math.cos(a) * 0.27)); }
+	b.add(C.iron, new THREE.SphereGeometry(0.3, 9, 6, 0, 6.28, Math.PI * 0.35, Math.PI * 0.65), T(0, 1.15, 0));
+	b.add(C.iron, new THREE.TorusGeometry(0.26, 0.03, 4, 12), T(0, 1.3, 0, Math.PI / 2, 0, 0));
+	b.into(g);
+	const f = new Batch(); f.add(C.ember, new THREE.ConeGeometry(0.34, 0.8, 6), T(0, 0.55, 0)); f.add(C.flame_in, new THREE.ConeGeometry(0.18, 0.5, 6), T(0.03, 0.45, 0.12));
+	const fm = new THREE.Group(); f.into(fm, { emi: true, cast: false }); fm.position.y = 0; g.add(fm); FLAMES.push(fm);
+	const hs = halo(C.ember, 2.6); hs.position.set(0, 0.7, 0); g.add(hs);
+	const l = plight(C.ember, 9, 11); l.position.set(0, 1.0, 0); g.add(l);
+	return g;
+}
+
+const PINWHEELS = [];
+function pinwheel(seed = 7) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	b.add(C.wood, jitter(new THREE.CylinderGeometry(0.07, 0.09, 2.6, 6, 3), 0.04, seed), T(0, 1.3, 0));
+	b.add(C.wood_dk, new THREE.BoxGeometry(0.9, 0.08, 0.08), T(0, 1.6, 0, 0, 0, 0.1));
+	b.into(g);
+	const hub = new THREE.Group(), hb = new Batch();
+	for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; hb.add(k % 2 ? C.cream : C.red, new THREE.BoxGeometry(0.8, 0.24, 0.03).translate(0.45, 0, 0), T(0, 0, 0, 0, 0, a)); }
+	hb.add(C.ink2, new THREE.CylinderGeometry(0.1, 0.1, 0.1, 8), T(0, 0, 0.03, Math.PI / 2, 0, 0));
+	hb.into(hub); hub.position.set(0, 2.55, 0.12); g.add(hub); PINWHEELS.push(hub);
+	g.rotation.set(0, (r() - .5) * 0.6, (r() - .5) * 0.08);
+	return g;
+}
+
+function lanternPost(seed = 8) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch(), lean = (r() - .5) * 0.16;
+	b.add(C.wood_dk, jitter(new THREE.CylinderGeometry(0.06, 0.08, 2.4, 5, 3), 0.04, seed), T(0, 1.2, 0, 0, 0, lean));
+	b.add(C.wood_dk, new THREE.BoxGeometry(0.7, 0.07, 0.07), T(0.3 - lean * 2.3, 2.3, 0, 0, 0, -0.1));
+	b.add(C.ink2, new THREE.CylinderGeometry(0.02, 0.02, 0.3, 4), T(0.58 - lean * 2.3, 2.12, 0));
+	b.add(C.ink2, new THREE.ConeGeometry(0.2, 0.14, 6), T(0.58 - lean * 2.3, 1.92, 0));
+	b.add(C.ink2, new THREE.CylinderGeometry(0.16, 0.16, 0.06, 6), T(0.58 - lean * 2.3, 1.52, 0));
+	b.into(g);
+	const lb = new Batch(); lb.add(C.red_glow, new THREE.CylinderGeometry(0.15, 0.15, 0.36, 6), T(0.58 - lean * 2.3, 1.72, 0)); lb.into(g, { emi: true, cast: false });
+	const hs = halo(C.red_glow, 1.5); hs.position.set(0.58 - lean * 2.3, 1.72, 0); g.add(hs);
+	const l = plight(C.red_glow, 4, 7); l.position.set(0.58 - lean * 2.3, 1.6, 0); g.add(l);
+	g.rotation.y = r() * 6.28;
+	return g;
+}
+
+function fence(len = 4, seed = 9) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch(), n = Math.round(len / 0.9);
+	for (let k = 0; k <= n; k++) { const x = -len / 2 + k * len / n, h = 0.8 + r() * 0.25; b.add(C.wood, jitter(new THREE.BoxGeometry(0.14, h, 0.14), 0.03, seed + k), T(x, h / 2, 0, 0, 0, (r() - .5) * 0.15)); b.add(C.wood_lt, new THREE.ConeGeometry(0.1, 0.16, 4), T(x, h + 0.06, 0, 0, Math.PI / 4, 0)); }
+	for (const y of [0.35, 0.65]) b.add(C.wood_lt, new THREE.BoxGeometry(len + 0.2, 0.08, 0.06), T(0, y + (r() - .5) * 0.05, 0.08, 0, 0, (r() - .5) * 0.04));
+	return b.into(g);
+}
+
+function farm(seed = 10) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	b.add(C.dirt, jitter(new THREE.BoxGeometry(4.2, 0.14, 3.0, 6, 1, 4), 0.05, seed), T(0, 0.07, 0));
+	for (const s of [-1, 1]) { b.add(C.wood, new THREE.BoxGeometry(4.4, 0.18, 0.16), T(0, 0.14, s * 1.55, 0, 0, (r() - .5) * 0.04)); b.add(C.wood, new THREE.BoxGeometry(0.16, 0.18, 3.2), T(s * 2.15, 0.14, 0)); }
+	for (let row = 0; row < 3; row++) {
+		const z = -0.95 + row * 0.95;
+		b.add(C.dirt_lt, jitter(new THREE.CapsuleGeometry(0.28, 3.2, 2, 6).rotateZ(Math.PI / 2), 0.05, seed + row), T(0, 0.15, z, 0, 0, 0, 1, 0.55, 1));
+		for (let k = 0; k < 6; k++) {
+			const x = -1.6 + k * 0.64 + (r() - .5) * 0.15, s = 0.7 + r() * 0.6;
+			b.add(C.bamboo_n, new THREE.CylinderGeometry(0.02, 0.025, 0.3 * s, 4), T(x, 0.3 + 0.15 * s, z));
+			b.add(C.sprout, new THREE.SphereGeometry(0.11 * s, 6, 4), T(x - 0.08 * s, 0.45 + 0.3 * s * 0.5, z, 0, r(), 0.5, 1.5, 0.4, 0.8));
+			b.add(C.sprout, new THREE.SphereGeometry(0.11 * s, 6, 4), T(x + 0.08 * s, 0.45 + 0.3 * s * 0.5, z, 0, r(), -0.5, 1.5, 0.4, 0.8));
+		}
+	}
+	return b.into(g);
+}
+
+// ---------- 植被 ----------
+function bladeGeo(h, w, bend, c0, c1) {
+	const segs = 4, pos = [], col = [], idx = [], a = new THREE.Color(c0), b = new THREE.Color(c1), t3 = new THREE.Color();
+	for (let i = 0; i <= segs; i++) {
+		const t = i / segs, y = h * t, off = bend * t * t, half = w * 0.5 * Math.pow(1 - t, 0.85), z = bend * 0.25 * t * t;
+		t3.copy(a).lerp(b, Math.pow(t, 0.8));
+		if (i < segs) { pos.push(off - half, y, z, off + half, y, z); col.push(t3.r, t3.g, t3.b, t3.r, t3.g, t3.b); }
+		else { pos.push(off, y, z); col.push(t3.r, t3.g, t3.b); }
+	}
+	for (let i = 0; i < segs - 1; i++) { const k = i * 2; idx.push(k, k + 1, k + 3, k, k + 3, k + 2); }
+	const k = (segs - 1) * 2; idx.push(k, k + 1, k + 2);
+	const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+	return g;
+}
+const SWAY = [];
+function grassClump(seed = 11, size = 1, tone = 0) {
+	const r = rng(seed), list = [], n = 7 + ((r() * 7) | 0);
+	const base = [0x22442a, 0x3a3a1e][tone], tip = [0x8cc152, 0xd8a34a][tone], mid = [0x4f8a3a, 0xb06a2a][tone];
+	for (let i = 0; i < n; i++) {
+		const h = (0.9 + r() * 1.1) * size, a = r() * 6.28, rr = r() * 0.35 * size;
+		const g = bladeGeo(h, (0.14 + r() * 0.08) * size, (r() - .3) * 0.5 * size, base, r() < 0.5 ? tip : mid);
+		g.applyMatrix4(T(Math.cos(a) * rr, 0, Math.sin(a) * rr, (r() - .5) * 0.3, a + Math.PI / 2, (r() - .5) * 0.5));
+		list.push(g);
+	}
+	const m = mesh(mergeGeometries(list), 0xffffff, { ds: true });
+	const g = new THREE.Group(); g.add(m); m.userData.phase = r() * 6.28; SWAY.push(m);
+	return g;
+}
+function bush(seed = 12, size = 1) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch(), lumps = [];
+	const n = 4 + ((r() * 3) | 0);
+	for (let i = 0; i < n; i++) { const rr = (0.42 + r() * 0.3) * size, a = r() * 6.28, d = (i ? 0.45 : 0) * size; lumps.push([Math.cos(a) * d, rr * 0.85 + (i ? 0 : 0.15), Math.sin(a) * d, rr]); }
+	for (const [x, y, z, rr] of lumps) b.add(r() < 0.3 ? C.moss : C.bush, jitter(new THREE.IcosahedronGeometry(rr, 1), 0.08 * size, seed + x * 10), T(x, y, z, 0, 0, 0, 1, 0.85, 1));
+	for (let i = 0; i < 12; i++) {
+		const [x, y, z, rr] = lumps[(r() * lumps.length) | 0], th = r() * 6.28, ph = r() * 1.3;
+		b.add(C.berry, new THREE.SphereGeometry(0.075 * size, 6, 4), T(x + Math.cos(th) * Math.sin(ph) * rr * 0.98, y + Math.cos(ph) * rr * 0.83, z + Math.sin(th) * Math.sin(ph) * rr * 0.98));
+	}
+	return b.into(g);
+}
+function flowers(seed = 13, n = 7, col = C.petal) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	for (let i = 0; i < n; i++) {
+		const a = r() * 6.28, d = Math.sqrt(r()) * 0.9, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 0.35 + r() * 0.45, tilt = (r() - .5) * 0.5;
+		b.add(C.moss_dk, new THREE.CylinderGeometry(0.02, 0.03, h, 4), T(x, h / 2, z, 0, 0, tilt * 0.3));
+		b.add(C.bush, new THREE.SphereGeometry(0.14, 6, 3), T(x + 0.08, 0.08, z, 0, r() * 6, 0, 1.4, 0.25, 0.6));
+		const hx = x - Math.sin(tilt * 0.3) * h, hy = h, fr = 0.5 + r() * 0.4, petals = 5;
+		for (let k = 0; k < petals; k++) { const pa = k / petals * 6.28; b.add(col, new THREE.SphereGeometry(0.11, 6, 4), T(hx + Math.cos(pa) * 0.1, hy, z + Math.sin(pa) * 0.1, 0, -pa, fr * 0.3, 1.2, 0.35, 0.8)); }
+		b.add(C.petal_c, new THREE.SphereGeometry(0.06, 6, 4), T(hx, hy + 0.03, z));
+	}
+	return b.into(g);
+}
+function pine(seed = 14, size = 1) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch(), lean = (r() - .5) * 0.12;
+	b.add(C.wood_dk, new THREE.CylinderGeometry(0.15 * size, 0.22 * size, 1.4 * size, 6), T(0, 0.7 * size, 0));
+	const tiers = 4;
+	for (let i = 0; i < tiers; i++) {
+		const t = i / tiers, rad = (1.5 - t * 1.05) * size, h = (1.7 - t * 0.35) * size, y = (1.0 + i * 1.05) * size + h / 2;
+		b.add(i % 2 ? C.pine_lt : C.pine, jitter(new THREE.ConeGeometry(rad, h, 7, 1), 0.12 * size, seed + i), T(Math.sin(lean) * y, y, 0, 0, r() * 3, lean));
+	}
+	return b.into(g);
+}
+function bigTrunk(seed = 15, h = 60, rad = 1.4) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	b.add(r() < 0.5 ? C.trunk : C.trunk2, jitter(new THREE.CylinderGeometry(rad * 0.85, rad, h, 9, 10), 0.25, seed), T(0, h / 2 - 8, 0));
+	for (let k = 0; k < 4; k++) { const a = k * 1.57 + r(); b.add(C.trunk, new THREE.ConeGeometry(rad * 0.55, 4, 5), T(Math.cos(a) * rad * 0.9, -6.5, Math.sin(a) * rad * 0.9, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5)); }
+	return b.into(g, { cast: false });
+}
+function eyes(col = C.red_glow) {
+	const g = new THREE.Group(), b = new Batch();
+	for (const s of [-1, 1]) b.add(col, new THREE.SphereGeometry(0.11, 8, 6), T(s * 0.22, 0, 0, 0, 0, s * 0.3, 1.3, 0.75, 0.5));
+	b.into(g, { emi: true, cast: false });
+	for (const s of [-1, 1]) { const hs = halo(col, 0.9); hs.position.set(s * 0.22, 0, 0.1); g.add(hs); }
+	return g;
+}
+function mushroom(seed = 16, size = 1) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch(), H = 1.6 * size;
+	const prof = [v2(0, 0), v2(0.32, 0), v2(0.24, 0.3), v2(0.2, H * 0.7), v2(0.24, H), v2(0, H)].map(p => v2(p.x * size, p.y));
+	b.add(C.mush_stem, jitter(new THREE.LatheGeometry(prof, 8), 0.04, seed), T());
+	const capR = 0.95 * size, cap = jitter(new THREE.SphereGeometry(capR, 10, 5, 0, 6.28, 0, Math.PI / 2), 0.07 * size, seed + 1);
+	b.add(C.mush, cap, T(0, H - 0.05, 0, (r() - .5) * 0.2, 0, (r() - .5) * 0.2, 1, 0.62, 1));
+	b.add(C.cream_sh, new THREE.CylinderGeometry(capR * 0.95, capR * 0.3, 0.12, 10), T(0, H - 0.06, 0));
+	for (let k = 0; k < 7; k++) { const th = r() * 6.28, ph = 0.25 + r() * 0.9; b.add(C.cream, new THREE.SphereGeometry(0.1 * size, 6, 4), T(Math.cos(th) * Math.sin(ph) * capR, H - 0.05 + Math.cos(ph) * capR * 0.62, Math.sin(th) * Math.sin(ph) * capR, ph, -th + Math.PI / 2, 0, 1.4, 0.35, 1.4)); }
+	return b.into(g);
+}
+function bamboo(seed = 17, n = 6) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	for (let i = 0; i < n; i++) {
+		const x = (r() - .5) * 1.6, z = (r() - .5) * 1.6, segs = 4 + ((r() * 3) | 0), lean = (r() - .5) * 0.1;
+		for (let s = 0; s < segs; s++) { const y = s * 0.62; b.add(C.bamboo, new THREE.CylinderGeometry(0.1, 0.1, 0.58, 6), T(x + lean * y, y + 0.29, z, 0, 0, lean)); b.add(C.bamboo_n, new THREE.CylinderGeometry(0.125, 0.125, 0.07, 6), T(x + lean * (y + 0.6), y + 0.6, z)); }
+		const top = segs * 0.62;
+		for (let k = 0; k < 3; k++) b.add(C.moss, new THREE.SphereGeometry(0.22, 6, 3), T(x + lean * top + (r() - .5) * 0.3, top + 0.05 - k * 0.25, z, 0, r() * 6, 0.6, 1.7, 0.2, 0.45));
+	}
+	return b.into(g);
+}
+function rocks(seed = 18, n = 3) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	for (let i = 0; i < n; i++) { const s = 0.25 + r() * 0.4; b.add([C.stone, C.stone2, C.stone_dk][i % 3], jitter(new THREE.DodecahedronGeometry(s, 0), 0.08, seed + i), T((r() - .5) * 0.9, s * 0.45, (r() - .5) * 0.9, r(), r() * 3, r(), 1, 0.7, 1)); }
+	if (r() < 0.6) b.add(C.moss, new THREE.IcosahedronGeometry(0.22, 0), T(0, 0.35, 0, 0, 0, 0, 1, 0.3, 1));
+	return b.into(g);
+}
+function bones(seed = 19) {
+	const g = new THREE.Group(), r = rng(seed), b = new Batch();
+	for (let i = 0; i < 2; i++) {
+		const m = T((r() - .5) * 0.5, 0.06, (r() - .5) * 0.5, 0, r() * 6.28, Math.PI / 2);
+		b.add(C.bone, new THREE.CylinderGeometry(0.045, 0.045, 0.6, 5), m);
+		for (const s of [-1, 1]) for (const t of [-1, 1]) b.add(C.bone, new THREE.SphereGeometry(0.065, 6, 4), new THREE.Matrix4().multiplyMatrices(m, T(t * 0.05, s * 0.3, 0)));
+	}
+	return b.into(g);
+}
+
+// ---------- 浮岛与地表贴图 ----------
+const ISL_R = 17;
+const rAt = th => ISL_R * (1 + 0.055 * Math.sin(3 * th + 1) + 0.035 * Math.sin(5 * th + 2) + 0.02 * Math.sin(9 * th));
+const GROUND_PAL = {
+	day: { base: '#8c9b6e', dark: '#6f8257', light: '#a9b787', dirt: '#8a5b48', dirtE: '#6d4538', hatch: '#4f6340', lip: 0x55693f, soil: 0x5a3c33, deep: 0x22161b },
+	night: { base: '#55663a', dark: '#3e4d2b', light: '#6c7e48', dirt: '#5d3c31', dirtE: '#43291f', hatch: '#283620', lip: 0x34431f, soil: 0x3a2622, deep: 0x120a0e },
+};
+const PATHS = [];   // 世界坐标折线，画土路
+const PATCHES = []; // 建筑脚下的土
+function groundTexture(pal) {
+	const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), r = rng(77);
+	const P = (wx, wz) => [(wx / (2 * ISL_R * 1.1) + 0.5) * S, (wz / (2 * ISL_R * 1.1) + 0.5) * S];
+	x.fillStyle = pal.base; x.fillRect(0, 0, S, S);
+	for (let i = 0; i < 520; i++) {
+		x.globalAlpha = 0.18 + r() * 0.3; x.fillStyle = r() < 0.6 ? pal.dark : pal.light;
+		x.beginPath(); x.ellipse(r() * S, r() * S, 8 + r() * 46, 6 + r() * 30, r() * 3, 0, 6.28); x.fill();
+	}
+	x.globalAlpha = 1; x.lineCap = 'round'; x.lineJoin = 'round';
+	for (const [wx, wz, rx, rz] of PATCHES) { const [px, pz] = P(wx, wz), k = S / (2 * ISL_R * 1.1); x.fillStyle = pal.dirtE; x.beginPath(); x.ellipse(px, pz, rx * k + 6, rz * k + 6, 0, 0, 6.28); x.fill(); x.fillStyle = pal.dirt; x.beginPath(); x.ellipse(px, pz, rx * k, rz * k, 0, 0, 6.28); x.fill(); }
+	for (const [w, col] of [[62, pal.dirtE], [48, pal.dirt]]) {
+		x.strokeStyle = col; x.lineWidth = w;
+		for (const pl of PATHS) {
+			x.beginPath(); pl.forEach(([wx, wz], i) => { const [px, pz] = P(wx, wz); i ? x.lineTo(px, pz) : x.moveTo(px, pz); }); x.stroke();
+		}
+	}
+	x.fillStyle = pal.dirtE;
+	for (let i = 0; i < 260; i++) { x.globalAlpha = 0.5; x.beginPath(); x.arc(r() * S, r() * S, 1 + r() * 2.5, 0, 6.28); x.fill(); }
+	x.globalAlpha = 0.75; x.strokeStyle = pal.hatch; x.lineWidth = 2;
+	for (let i = 0; i < 520; i++) {
+		const px = r() * S, py = r() * S, a = -1.1 + (r() - .5) * 0.5, l = 5 + r() * 7;
+		for (let k = 0; k < 3; k++) { const ox = k * 4.2; x.beginPath(); x.moveTo(px + ox, py); x.lineTo(px + ox + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+	}
+	x.globalAlpha = 1;
+	const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+function island(pal) {
+	const g = new THREE.Group(), N = 72, rings = [[0, 1.0], [-0.5, 0.985], [-2.0, 0.86], [-4.5, 0.6], [-7, 0.32], [-9.5, 0.08]];
+	const outline = []; for (let i = 0; i < N; i++) { const th = i / N * 6.28; outline.push(v2(Math.cos(th) * rAt(th), -Math.sin(th) * rAt(th))); }
+	const top = new THREE.ShapeGeometry(new THREE.Shape(outline)).rotateX(-Math.PI / 2);
+	const p = top.attributes.position, uv = top.attributes.uv, span = 2 * ISL_R * 1.1;
+	for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / span + 0.5, 0.5 - p.getZ(i) / span);
+	const topMesh = mesh(top, 0xffffff, { map: groundTexture(pal) }); topMesh.castShadow = false; g.add(topMesh);
+	const pos = [], col = [], idx = [], lip = new THREE.Color(pal.lip), soil = new THREE.Color(pal.soil), deep = new THREE.Color(pal.deep), t3 = new THREE.Color();
+	rings.forEach(([y, k], j) => {
+		t3.copy(j === 0 ? lip : j === 1 ? lip : soil).lerp(deep, Math.max(0, (j - 2) / (rings.length - 2)));
+		for (let i = 0; i <= N; i++) {
+			const th = i / N * 6.28, w = j < 2 ? 0 : (h3(i % N, j, 3, 9) - .5) * 1.2, rr = rAt(th) * k + w;
+			pos.push(Math.cos(th) * rr, y + (j ? (h3(i % N, j, 1, 5) - .5) * 0.5 : 0), Math.sin(th) * rr); col.push(t3.r, t3.g, t3.b);
+		}
+	});
+	for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + N + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+	const side = new THREE.BufferGeometry(); side.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); side.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); side.setIndex(idx); side.computeVertexNormals();
+	g.add(mesh(side, 0xffffff, { cast: false }));
+	return g;
+}
+
+// ---------- 场景 ----------
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 220);
+camera.layers.enable(1);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = 1.35;
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1); sun.position.set(-14, 26, 12); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 70 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
+scene.add(sun);
+
+const camp = new THREE.Group(), gallery = new THREE.Group(), forest = new THREE.Group();
+scene.add(camp, gallery, forest);
+
+// 营地布局：中心神龛 + 石板广场 + 法阵，四周一圈帐篷小屋，外圈高草、灌木、松树
+const occ = [];
+function free(x, z, rr) {
+	const th = Math.atan2(z, x); if (Math.hypot(x, z) > rAt(th) - 0.8 - rr) return false;
+	for (const o of occ) if (Math.hypot(o[0] - x, o[1] - z) < o[2] + rr) return false;
+	return true;
+}
+function put(obj, x, z, rr, patch) { obj.position.set(x, 0, z); camp.add(obj); occ.push([x, z, rr]); if (patch) PATCHES.push([x, z, patch[0], patch[1]]); return obj; }
+function buildCamp() {
+	put(plaza(4.6), 0, 0, 4.7); camp.add(ritualRing(3.75)); camp.add(shrine(4));
+	const tents = [[-8.2, -3, 1, C.cream, C.red], [-6, -8, 2, C.cream, C.red_dk], [7.4, -6.6, 3, C.red, C.cream], [-9.8, 3.4, 4, C.cream_sh, C.red]];
+	for (const [x, z, s, c1, c2] of tents) { put(tent(s, c1, c2), x, z, 1.8, [1.9, 1.7]); PATHS.push([[x * 0.45, z * 0.45], [x * 0.75 + 0.6, z * 0.75], [x, z]]); }
+	const huts = [[-4.4, 9, 21, C.red_dk], [9.6, 1.6, 22, 0x5a3a4a], [4.4, 9.4, 23, C.red_dk]];
+	for (const [x, z, s, w] of huts) { const h = put(hut(s, w), x, z, 2.2, [2.0, 2.0]); h.lookAt(0, 0, 0); h.rotation.y += (rng(s)() - .5) * 0.5; PATHS.push([[x * 0.4, z * 0.4], [x * 0.7 - 0.5, z * 0.7], [x, z]]); }
+	const bn = put(barn(3), 1.5, -11.2, 2.6, [2.4, 2.2]); bn.lookAt(0, 0, 0); PATHS.push([[0.4, -4.5], [1.2, -8], [1.5, -11]]);
+	put(campfire(6), 6.3, 4.6, 1.2, [1.3, 1.2]);
+	put(farm(10), -11.2, -8.4, 2.6).rotation.y = 0.7;
+	put(pinwheel(7), -12.5, -5.0, 0.4);
+	put(pinwheel(71), -8.6, -11.6, 0.4);
+	const fn = put(fence(4.5, 9), 12.4, -4.5, 0.5); fn.rotation.y = 1.2;
+	const fn2 = put(fence(3.6, 91), -13.2, 1.4, 0.5); fn2.rotation.y = -1.6;
+	for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + 0.5; put(lanternPost(30 + k), Math.cos(a) * 5.6, Math.sin(a) * 5.6, 0.4); }
+	put(bamboo(17, 7), 13, -8.8, 1.2);
+	put(mushroom(16, 1.3), -13.6, 7.6, 1.4); put(mushroom(161, 0.8), -12.1, 9.4, 0.9);
+	const r = rng(99);
+	for (let k = 0; k < 14; k++) { const a = r() * 6.28, d = 6 + r() * 9; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z, 0.9)) put(flowers(200 + k, 6 + ((r() * 5) | 0)), x, z, 0.9); }
+	for (let k = 0; k < 4; k++) { const a = r() * 6.28; const x = Math.cos(a) * 4.9, z = Math.sin(a) * 4.9; if (free(x, z, 0.6)) put(flowers(260 + k, 5), x, z, 0.6); }
+	for (let k = 0; k < 16; k++) { const a = r() * 6.28, d = 8 + r() * 8; const x = Math.cos(a) * d, z = Math.sin(a) * d, s = 0.8 + r() * 0.5; if (free(x, z, 1.0 * s)) put(bush(300 + k, s), x, z, 1.0 * s); }
+	for (let k = 0; k < 14; k++) { const a = k / 14 * 6.28 + r() * 0.3, d = rAt(a) - 2.2 - r() * 1.2; const x = Math.cos(a) * d, z = Math.sin(a) * d, s = 0.8 + r() * 0.45; if (free(x, z, 1.3 * s)) put(pine(400 + k, s), x, z, 1.3 * s); }
+	for (let k = 0; k < 10; k++) { const a = r() * 6.28, d = 6 + r() * 10; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (free(x, z, 0.6)) put(r() < 0.6 ? rocks(500 + k, 2 + ((r() * 3) | 0)) : bones(500 + k), x, z, 0.6); }
+	let placed = 0;
+	for (let tries = 0; tries < 2000 && placed < 150; tries++) {
+		const a = r() * 6.28, rim = r() < 0.6, d = rim ? rAt(a) * (0.8 + r() * 0.17) : 5 + r() * 10, x = Math.cos(a) * d, z = Math.sin(a) * d, s = rim ? 0.9 + r() * 0.5 : 0.6 + r() * 0.4;
+		if (!free(x, z, 0.35 * s)) continue;
+		const gc = grassClump(600 + tries, s); gc.position.set(x, 0, z); camp.add(gc); occ.push([x, z, 0.3 * s]); placed++;
+	}
+	PATHS.push([[-3.6, 3], [-6, 5.5], [-8.6, 9.5]]);
+}
+buildCamp();
+
+// 暗林：浮岛外一圈巨树干，压进黑暗；有几对红眼睛
+function buildForest() {
+	const r = rng(123);
+	for (let k = 0; k < 22; k++) {
+		const a = k / 22 * 6.28 + r() * 0.2, d = 25 + r() * 12, x = Math.cos(a) * d, z = Math.sin(a) * d;
+		const t = bigTrunk(700 + k, 70, 1.4 + r() * 1.4); t.position.set(x, -6 - r() * 6, z); t.rotation.z = (r() - .5) * 0.08; forest.add(t);
+		if (r() < 0.4) { const e = eyes(); e.position.set(x * 0.93, 1 + r() * 5, z * 0.93); e.lookAt(0, e.position.y, 0); e.userData.blink = r() * 10; forest.add(e); }
+	}
+}
+buildForest();
+
+// 单件陈列
+const LABELS = [];
+function label(text) {
+	const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 256; c.height = 64;
+	x.font = 'bold 30px "Microsoft YaHei", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 6; x.strokeStyle = '#140d12'; x.strokeText(text, 128, 32); x.fillStyle = '#efe4cc'; x.fillText(text, 128, 32);
+	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, depthTest: false })); s.scale.set(3.2, 0.8, 1); s.layers.set(1); LABELS.push(s); return s;
+}
+function buildGallery() {
+	const items = [
+		['帐篷', () => tent(1)], ['红帐篷', () => tent(3, C.red, C.cream)], ['苔顶小屋', () => hut(2)], ['紫墙小屋', () => hut(22, 0x5a3a4a)], ['谷仓', () => barn(3)], ['眼睛神龛', () => shrine(4)],
+		['篝火', () => campfire(6)], ['风车图腾', () => pinwheel(7)], ['红灯笼', () => lanternPost(8)], ['篱笆', () => fence(4, 9)], ['农田', () => farm(10)], ['石板广场', () => plaza(2.4, 55)],
+		['高草丛', () => { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const c = grassClump(800 + i, 1.1); c.position.set((i % 2 - .5) * 1.1, 0, ((i >> 1) - .5) * 1.1); g.add(c); } return g; }],
+		['橙刺草', () => { const g = new THREE.Group(); for (let i = 0; i < 4; i++) { const c = grassClump(820 + i, 1.1, 1); c.position.set((i % 2 - .5) * 1.1, 0, ((i >> 1) - .5) * 1.1); g.add(c); } return g; }],
+		['浆果丛', () => bush(12, 1.2)], ['红花丛', () => flowers(13, 9)], ['松树', () => pine(14)], ['巨蘑菇', () => mushroom(16)], ['竹丛', () => bamboo(17)], ['石堆', () => rocks(18, 4)], ['骨头', () => bones(19)],
+		['暗林树干', () => { const g = bigTrunk(20, 4.5, 1.0); g.position.y = 8; const w = new THREE.Group(); w.add(g); const e = eyes(); e.position.set(0, 2.0, 1.12); w.add(e); return w; }],
+	];
+	const cols = 6, sp = 6.5, rows = Math.ceil(items.length / cols);
+	const floor = mesh(jitter(new THREE.BoxGeometry(cols * sp + 2, 0.6, rows * sp + 2, 12, 1, 8), 0.1, 3).translate(0, -0.3, 0), 0x7f8f62); floor.castShadow = false; gallery.add(floor);
+	items.forEach(([name, fn], i) => {
+		const x = (i % cols - (cols - 1) / 2) * sp, z = (Math.floor(i / cols) - (rows - 1) / 2) * sp;
+		const o = fn(); o.position.x += x; o.position.z += z; gallery.add(o);
+		const pad = mesh(new THREE.CylinderGeometry(2.6, 2.7, 0.08, 24), 0x8c9b6e, { cast: false }); pad.position.set(x, 0.04, z); gallery.add(pad);
+		const l = label(name); l.position.set(x, -0.2, z + 2.9); gallery.add(l);
+	});
+	gallery.userData.extent = [cols * sp, rows * sp];
+}
+buildGallery();
+
+// ---------- 材质 ----------
+const gradient = (() => { const t = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; })();
+const matCache = new Map();
+function matFor(ud, shade) {
+	const key = [shade, ud.col, ud.emi, ud.vc, ud.ds, ud.map ? ud.map.uuid : ''].join('|');
+	if (matCache.has(key)) return matCache.get(key);
+	const o = { color: ud.col, vertexColors: ud.vc, side: ud.ds ? THREE.DoubleSide : THREE.FrontSide, map: ud.map };
+	if (ud.emi) Object.assign(o, { emissive: ud.col, emissiveIntensity: 1 });
+	const m = shade === 'toon' ? new THREE.MeshToonMaterial({ ...o, gradientMap: gradient }) : new THREE.MeshLambertMaterial({ ...o, flatShading: true });
+	matCache.set(key, m); return m;
+}
+function applyShading() { scene.traverse(o => { if (o.isMesh && o.userData.col !== undefined) o.material = matFor(o.userData, S.shade); }); }
+
+// ---------- 描边后处理 ----------
+const rtColor = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1) });
+const rtNormal = new THREE.WebGLRenderTarget(1, 1);
+const normalMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+const post = new THREE.ShaderMaterial({
+	uniforms: { tColor: { value: rtColor.texture }, tNormal: { value: rtNormal.texture }, tDepth: { value: rtColor.depthTexture }, texel: { value: new THREE.Vector2() }, lw: { value: 1.5 }, near: { value: camera.near }, far: { value: camera.far }, inkOn: { value: 1 }, ink: { value: new THREE.Color(C.ink) }, vig: { value: 0.5 } },
+	vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+	fragmentShader: `
+		uniform sampler2D tColor, tNormal, tDepth; uniform vec2 texel; uniform float lw, near, far, inkOn, vig; uniform vec3 ink; varying vec2 vUv;
+		float invz(vec2 uv) { float d = texture2D(tDepth, uv).x * 2.0 - 1.0; return (far + near - d * (far - near)) / (2.0 * near * far); }
+		vec3 nrm(vec2 uv) { return texture2D(tNormal, uv).xyz * 2.0 - 1.0; }
+		void main() {
+			vec2 o = texel * lw;
+			float c0 = invz(vUv), l = invz(vUv - vec2(o.x, 0.0)), r = invz(vUv + vec2(o.x, 0.0)), u = invz(vUv + vec2(0.0, o.y)), d = invz(vUv - vec2(0.0, o.y));
+			float lap = (abs(l + r - 2.0 * c0) + abs(u + d - 2.0 * c0)) / max(c0, 1e-6);
+			float de = smoothstep(0.012, 0.04, lap);
+			vec3 n0 = nrm(vUv);
+			float ne = max(max(1.0 - dot(n0, nrm(vUv - vec2(o.x, 0.0))), 1.0 - dot(n0, nrm(vUv + vec2(o.x, 0.0)))), max(1.0 - dot(n0, nrm(vUv + vec2(0.0, o.y))), 1.0 - dot(n0, nrm(vUv - vec2(0.0, o.y)))));
+			ne = smoothstep(0.35, 0.6, ne);
+			float dist = 1.0 / c0;
+			float e = max(de, ne) * inkOn * (1.0 - smoothstep(70.0, 110.0, dist));
+			vec3 col = texture2D(tColor, vUv).rgb;
+			col = mix(col, ink, e * 0.95);
+			float vd = length((vUv - 0.5) * vec2(1.25, 1.0));
+			col *= 1.0 - vig * smoothstep(0.3, 0.78, vd);
+			gl_FragColor = vec4(col, 1.0);
+		}`,
+	depthTest: false, depthWrite: false,
+});
+const NORMAL_BG = new THREE.Color(0x8080ff);
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), post));
+
+// ---------- 光照预设 ----------
+const S = { view: 'camp', light: 'day', shade: 'toon' };
+const LIGHT = {
+	day: { bg: 0x1d1418, fog: [0x1d1418, 48, 95], hemi: [0xd8dcff, 0x5a4048, 1.25], sun: [0xfff0d4, 2.2], pl: 0.35, halo: 0.55, vig: 0.45 },
+	night: { bg: 0x0d080b, fog: [0x0d080b, 34, 70], hemi: [0x5a4a86, 0x1a0f14, 0.8], sun: [0x8c9cff, 0.75], pl: 1.15, halo: 1.0, vig: 0.62 },
+};
+let islandObj = null;
+function setLight(k) {
+	S.light = k; const L = LIGHT[k];
+	scene.background = new THREE.Color(L.bg); scene.fog = S.view === 'camp' ? new THREE.Fog(...L.fog) : null;
+	hemi.color.set(L.hemi[0]); hemi.groundColor.set(L.hemi[1]); hemi.intensity = L.hemi[2];
+	sun.color.set(L.sun[0]); sun.intensity = L.sun[1];
+	for (const l of LIGHTS) l.intensity = l.userData.base * L.pl;
+	for (const h of HALOS) h.material.opacity = L.halo;
+	post.uniforms.vig.value = L.vig;
+	if (islandObj) { camp.remove(islandObj); islandObj.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.userData.map?.dispose(); } }); }
+	islandObj = island(GROUND_PAL[k]); camp.add(islandObj);
+	applyShading();
+}
+function setView(v) {
+	S.view = v; camp.visible = forest.visible = v === 'camp'; gallery.visible = v === 'gallery';
+	if (v === 'camp') { camera.position.set(0, 30, 34); controls.target.set(0, 0, 1); }
+	else { const [w] = gallery.userData.extent, d = w * 0.5 / (Math.tan(camera.fov * Math.PI / 360) * Math.min(camera.aspect, 1.6)); camera.position.set(0, d * 0.75, d * 0.62); controls.target.set(0, 0, 1); }
+	scene.fog = v === 'camp' ? new THREE.Fog(...LIGHT[S.light].fog) : null;   // 陈列不加雾
+	controls.update();
+}
+
+// ---------- 控制条 ----------
+const $ = id => document.getElementById(id);
+function group(attr, fn) { document.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { document.querySelectorAll(`[data-${attr}]`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset[attr]); }); }
+group('view', setView);
+group('light', setLight);
+group('shade', v => { S.shade = v; post.uniforms.inkOn.value = v === 'toon' ? 1 : 0; applyShading(); });
+const lw = $('lw'), lwv = $('lwv'); const syncLw = () => { post.uniforms.lw.value = +lw.value; lwv.textContent = lw.value; }; lw.oninput = syncLw; syncLw();
+const wob = $('wob'), wobv = $('wobv');
+wob.oninput = () => { wobv.textContent = wob.value; };
+wob.onchange = () => {   // 晃动要重建全部模型
+	WOB.k = +wob.value; for (const grp of [camp, gallery, forest]) { grp.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); grp.clear(); }
+	occ.length = 0; PATHS.length = 0; PATCHES.length = 0; HALOS.length = 0; LIGHTS.length = 0; FLAMES.length = 0; SWAY.length = 0; PINWHEELS.length = 0; LABELS.length = 0; islandObj = null;
+	buildCamp(); buildForest(); buildGallery(); setLight(S.light); setView(S.view);
+};
+wobv.textContent = wob.value;
+$('refBtn').onclick = () => $('ref').classList.toggle('open'); $('refClose').onclick = () => $('ref').classList.remove('open');
+
+// ---------- 尺寸与循环 ----------
+function resize() {
+	const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2), ss = pr >= 2 ? 1 : 1.5;
+	renderer.setPixelRatio(pr); renderer.setSize(w, h);
+	const rw = Math.round(w * pr * ss), rh = Math.round(h * pr * ss);
+	rtColor.setSize(rw, rh); rtNormal.setSize(rw, rh); post.uniforms.texel.value.set(1 / rw, 1 / rh);
+	camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+setLight('day'); setView('camp');
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+	const t = clock.getElapsedTime();
+	controls.update();
+	// 朝镜头这一侧的树干与眼睛藏起来，免得挡住浮岛
+	const ca = Math.atan2(camera.position.z - controls.target.z, camera.position.x - controls.target.x);
+	for (const o of forest.children) { let d = Math.abs(Math.atan2(o.position.z, o.position.x) - ca); d = Math.min(d, 6.283 - d); o.visible = d > 0.85; }
+	if ($('sway').checked) for (const m of SWAY) { m.rotation.z = Math.sin(t * 1.4 + m.userData.phase) * 0.06; m.rotation.x = Math.cos(t * 1.1 + m.userData.phase) * 0.03; }
+	for (const p of PINWHEELS) p.rotation.z = t * 1.2;
+	for (const f of FLAMES) { f.scale.set(1 + Math.sin(t * 13) * 0.06, 1 + Math.sin(t * 9.3 + 1) * 0.12, 1 + Math.cos(t * 11) * 0.06); }
+	for (const l of LIGHTS) l.intensity = l.userData.base * LIGHT[S.light].pl * (1 + Math.sin(t * 7 + l.id) * 0.06);
+	if (S.shade === 'toon') {
+		renderer.setRenderTarget(rtColor); renderer.render(scene, camera);
+		const fog = scene.fog, bg = scene.background; scene.overrideMaterial = normalMat; scene.fog = null; scene.background = NORMAL_BG;
+		camera.layers.set(0); renderer.setRenderTarget(rtNormal); renderer.render(scene, camera); camera.layers.enable(1);
+		scene.overrideMaterial = null; scene.fog = fog; scene.background = bg;
+		renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+	} else {
+		renderer.setRenderTarget(null); renderer.render(scene, camera);
+	}
+});
+</script>
+</body>
+</html>

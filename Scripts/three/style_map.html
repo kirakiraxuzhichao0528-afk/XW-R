@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>画风重做样张</title>
+<style>
+	/* 画风重做 G-0 样张（DevDocs/5-Flow/Plans/画风重做.md）。一屏的工具页：整屏三维，左上控制条。单一深色外观，颜色写死在这里 */
+	:root { --bar: #140d12e0; --fg: #efe4cc; --dim: #b9ab95; --btn: #2a1f26; --line: #4d3b45; --on: #c8263a; --on-fg: #fff3e6; color-scheme: dark; }
+	html, body { height: 100%; }
+	body { margin: 0; background: #0e0a12; color: var(--fg); font: 13px/1.6 system-ui, "Microsoft YaHei", sans-serif; overflow: hidden; }
+	canvas { display: block; }
+	#bar { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); background: var(--bar); padding: 8px 12px; border-radius: 6px; max-width: calc(100% - 48px); display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+	#bar .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+	#bar .lab { color: var(--dim); }
+	#bar button { background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	#bar button.on { background: var(--on); color: var(--on-fg); border-color: var(--on); }
+	#bar button:focus-visible, #bar input:focus-visible { outline: 2px solid var(--on); outline-offset: 1px; }
+	#bar input[type=range] { width: 96px; vertical-align: middle; accent-color: var(--on); }
+	#bar output { display: inline-block; min-width: 3.2em; font-variant-numeric: tabular-nums; color: var(--dim); }
+	#hint { color: var(--dim); max-width: 64em; }
+	#hide { position: absolute; right: 12px; top: 10px; z-index: 2; background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	#bar.closed { display: none; }
+	@media (max-width: 640px) { #bar { font-size: 12px; padding: 6px 8px; } #bar input[type=range] { width: 64px; } #hint { display: none; } }
+</style>
+</head>
+<body>
+<button id="hide">收起面板</button>
+<div id="bar">
+	<div class="row">
+		<span class="lab">镜头</span><button data-cam="city">城</button><button data-cam="all">全图</button><button data-cam="wild">野外</button><button data-cam="up">仰望理性之树</button>
+		<span class="lab">画法</span><button data-shade="toon" class="on">卡通 + 墨线</button><button data-shade="flat">现在的平涂</button>
+		<label>线宽 <input id="lw" type="range" min="0.5" max="3" step="0.25" value="1.5"> <output id="lwv"></output></label>
+		<label>细节淡出 <input id="det" type="range" min="8" max="80" step="2" value="16"> <output id="detv"></output></label>
+	</div>
+	<div class="row">
+		<span class="lab">时间</span><input id="tod" type="range" min="0" max="24" step="0.05" value="10"> <output id="todv"></output>
+		<button id="play" class="on">昼夜循环</button>
+		<label>一圈 <input id="dayLen" type="range" min="30" max="600" step="10" value="180"> <output id="dayLenv"></output></label>
+		<span class="lab">季节</span><button data-season="0">春</button><button data-season="1" class="on">夏</button><button data-season="2">秋</button><button data-season="3">冬</button><button id="nextTurn">下一回合（换季）</button>
+	</div>
+	<div class="row">
+		<span class="lab">没见过的地方</span><button data-void="abyss" class="on">深渊（改法）</button><button data-void="cloud">丁 · 蓝灰云（现在）</button>
+	</div>
+	<div class="row">
+		<span class="lab">圣堂区</span><button data-tier="0">0 档 空地</button><button data-tier="1">1 档 祈祷祭坛</button><button data-tier="2" class="on">2 档 大圣堂</button>
+		<button data-god="none" class="on">通用</button><button data-god="dream">沉梦 · 梦殿</button>
+		<label><input id="infirmary" type="checkbox" checked> 医馆挂件</label><label><input id="doctrine" type="checkbox" checked> 宗教格挂件</label>
+		<span class="lab">内城人口</span><button data-pop="1">1</button><button data-pop="2">2</button><button data-pop="3">3</button><button data-pop="4" class="on">4</button><label><input id="walls" type="checkbox" checked> 城墙</label>
+		<span class="lab">学士塔</span><button data-campus="1">1 档 书库</button><button data-campus="2" class="on">2 档 贤者学会</button>
+	</div>
+	<div id="hint">六边形地块 + 墨线三阶色的样张。地形 / 地貌各有一套色板：草原灰绿、平原金黄、沙漠橙红、苔原青灰、雪原淡紫白、雨林青绿、沼泽暗青、火山土红黑、外神遗骸周围紫。一个建筑就是一格：升级是同一座建筑变高、装饰更细、更华丽，医馆、宗教格这类挂件长在主体上；内城按人口长出侧翼、上层、塔楼，城墙是主体的石基与门楼。季节一回合一季，昼夜循环。模型、地形全是代码现建的示意，不是定稿；理性之树是缩小的示意。拖动转镜头，右键平移，滚轮缩放。</div>
+</div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+<script type="module">
+// 画风重做 G-0 样张。本地：node Scripts/three/serve.mjs 后打开 http://127.0.0.1:5196/style_map.html
+//
+// | 层 | 样张里的做法 | 进 UE 对应（G-2 ~ G-7） |
+// | --- | --- | --- |
+// | 地表 | 每季一张画布现画（格子按地形填色、模糊出软交界、色斑、排线、土路），换季两张交叉淡入 | M_XWTerrain 按地形色板 + 季节参数 |
+// | 积雪 | 全局参数 uSnow × 积雪图（按格的气候）× 朝上的面 | 材质参数集 |
+// | 季节色 | 植被按 fol 键取四季色，换季时插值；落叶树冠、花冬天藏起来 | 顶点色标叶子部分 + 参数 |
+// | 昼夜 | 关键帧（夜 · 黎明 · 白天 · 黄昏）插值天色、太阳 / 月亮、环境光、雾、灯 | 灯光预设 + 太阳分步更新 |
+// | 没见过 | 深渊：不画那些格，崖壁一直落进暗紫，下面飘红眼；丁：盖一层蓝灰云 | 迷雾后处理 |
+import { THREE, C, rng, h3, fbm, T, Batch, SH, SEASON, FOL, matFor, updateFoliage, mesh, HALOS, LIGHTS, FLAMES, makeOutline, halo, plight, setWindowGlow } from './style/kit.mjs';
+import * as F from './style/flora.mjs';
+import { holySite, cityCenter, campus, farm, eyePool, FLOATERS } from './style/build.mjs';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- 地图（尖顶 odd-r，外接 1.1547 米、内切 1 米，同游戏按厘米 / 100） ----------
+const R = 1.1547, SQ3 = Math.sqrt(3), W = 24, H = 16, SEA = -0.3, BOTTOM = -7;
+const OX = SQ3 * R * (W - 0.5) / 2, OZ = 1.5 * R * (H - 1) / 2;
+const centerOf = (c, r) => [SQ3 * R * (c + 0.5 * (r & 1)) - OX, 1.5 * R * r - OZ];
+const corner = (x, z, i, k = 1) => [x + R * k * Math.sin(i * Math.PI / 3), z + R * k * Math.cos(i * Math.PI / 3)];
+const NB = [[[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]], [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]]];
+const MIN = new THREE.Vector2(-OX - 2.5, -OZ - 2.5), SIZE = new THREE.Vector2(2 * OX + 5, 2 * OZ + 5);
+SH.uMapMin.value.copy(MIN); SH.uMapSize.value.copy(SIZE);
+
+// 群系：按位置分区 + 噪声扰动，保证各种地形在一张小图里都出现（真游戏是地图生成器给的）
+const tiles = [], at = (c, r) => (c >= 0 && c < W && r >= 0 && r < H) ? tiles[r * W + c] : null;
+for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) {
+	const [x, z] = centerOf(c, r), u = c / (W - 1), v = r / (H - 1), n = fbm(c * 0.33, r * 0.33, 3) - 0.5, d = (a, b) => Math.hypot(u - a, (v - b) * 0.75);
+	let b = 'grass';
+	if (v + n * 0.3 > 0.86 || u + n * 0.25 < 0.06) b = 'sea';
+	else if (v + n * 0.2 < 0.12) b = 'snow';
+	else if (v + n * 0.2 < 0.26) b = 'tundra';
+	else if (d(0.86, 0.34) < 0.09) b = 'volcanic';
+	else if (u + n * 0.2 > 0.72 && v < 0.74) b = 'desert';
+	else if (v > 0.6 && u > 0.46) b = 'rain';
+	else if (d(0.27, 0.72) < 0.12) b = 'marsh';
+	else if (d(0.6, 0.4) < 0.085) b = 'corrupt';
+	else if (u > 0.47) b = 'plains';
+	const t = { c, r, x, z, b, forest: false, relief: 'flat', layer: 0, top: 0, used: false };
+	if (b !== 'sea') {
+		t.layer = Math.min(2, Math.floor(fbm(c * 0.21 + 7, r * 0.21, 9) * 3.4));
+		if ((b === 'grass' || b === 'tundra' || b === 'plains') && fbm(c * 0.45, r * 0.45, 21) > 0.6) t.forest = true;
+		const ridge = Math.abs(u - 0.68 - Math.sin(v * 6) * 0.03) < 0.035 && v < 0.6 && v > 0.12;
+		if (ridge || (b === 'snow' && h3(c, r, 1, 2) < 0.25)) { t.relief = 'mountain'; t.forest = false; }
+		else if (h3(c, r, 2, 3) < 0.14 && b !== 'marsh') t.relief = 'hill';
+	}
+	tiles.push(t);
+}
+// 城：草原中部；四周几格放平
+const CITY = [7, 7], HOLY = [8, 6], CAMPUS = [8, 8], FARM1 = [6, 8], FARM2 = [6, 7], EYE = [14, 6];
+for (const [c, r] of [CITY, HOLY, FARM1, FARM2, [8, 7], [7, 6], [7, 8], [8, 8], [6, 6]]) { const t = at(c, r); Object.assign(t, { b: 'grass', forest: false, relief: 'flat', layer: 1, used: [c, r] !== CITY }); }
+for (const [c, r] of [CITY, HOLY, CAMPUS, FARM1, FARM2]) at(c, r).used = true;
+{ const t = at(...EYE); Object.assign(t, { b: 'corrupt', forest: false, relief: 'flat', used: true }); for (const [dc, dr] of NB[EYE[1] & 1]) { const n = at(EYE[0] + dc, EYE[1] + dr); if (n && n.b !== 'sea') { n.b = 'corrupt'; n.relief = 'flat'; n.layer = t.layer; } } }
+for (const t of tiles) t.top = t.b === 'sea' ? SEA : t.layer + (t.relief === 'hill' ? 0.5 : t.relief === 'mountain' ? 1.0 : 0);
+// 见过的范围：以城为中心，边缘带噪声（真游戏是认知数据）
+for (const t of tiles) { const [cx, cz] = centerOf(11, 7); t.explored = Math.hypot(t.x - cx, (t.z - cz) * 1.2) < 16.5 + (fbm(t.c * 0.4, t.r * 0.4, 31) - 0.5) * 8; }
+for (const t of tiles) t.coast = t.b === 'sea' && NB[t.r & 1].some(([dc, dr]) => { const n = at(t.c + dc, t.r + dr); return n && n.b !== 'sea'; });
+const MAX_TOP = Math.max(...tiles.map(t => t.top));
+
+// ---------- 地表色板（[春, 夏, 秋, 冬]，照参考图里各群系的主色） ----------
+const GROUND = {
+	grass: ['#97b06c', '#86a062', '#a49a5c', '#e2e0ea'], plains: ['#bcb46c', '#bca85a', '#c89a52', '#e4dfe4'], desert: ['#dc9e5e', '#d8945a', '#d48c56', '#d4a070'],
+	tundra: ['#82a08e', '#7a9486', '#9c8c6a', '#eceef4'], snow: ['#e4e8f0', '#e2e4ee', '#e4e2ec', '#eeeef6'], rain: ['#4f8a76', '#457e6c', '#4a7e66', '#4a8070'],
+	marsh: ['#617866', '#56695e', '#6a6a52', '#8a8e98'], volcanic: ['#4c3434', '#4a3030', '#4a3030', '#4e3a3c'], corrupt: ['#6e5ea0', '#635394', '#6a508a', '#7a72a8'],
+	sea: ['#2d7f8a', '#2a7884', '#2a7080', '#2f6a7c'], coast: ['#4fb0a8', '#48aaa2', '#44a09a', '#5aa6aa'],
+	forest_grass: ['#6f8350', '#5f7346', '#8a6a40', '#d8d6e2'], forest_tundra: ['#5e7466', '#55695c', '#5e6a52', '#e6e8f0'], forest_plains: ['#8a8a4a', '#7e7c42', '#9a7a3a', '#dedae0'],
+	mountain: ['#8e8a86', '#8a8580', '#8a8278', '#e8e8f0'], mountain_snow: ['#eceef4', '#e6e8f0', '#eceef4', '#f2f2f8'],
+};
+const SOIL = { grass: '#5a3c33', plains: '#6a4632', desert: '#a8502e', tundra: '#55585a', snow: '#9a9ab4', rain: '#34483c', marsh: '#3a3c32', volcanic: '#24181a', corrupt: '#3a2850', sea: '#173f4a' };
+const SNOW = { grass: 0.85, plains: 0.8, desert: 0, tundra: 1, snow: 1, rain: 0, marsh: 0.45, volcanic: 0, corrupt: 0.3, sea: 0 };
+const groundKey = t => t.b === 'sea' ? (t.coast ? 'coast' : 'sea') : t.relief === 'mountain' ? ((t.b === 'snow' || t.b === 'tundra') ? 'mountain_snow' : 'mountain') : t.forest ? 'forest_' + t.b : t.b;
+const SNOW_AMT = [0, 0, 0.08, 1];
+
+// ---------- 地表画布（每季一张） ----------
+const PX = 40, CW = Math.round(SIZE.x * PX), CH = Math.round(SIZE.y * PX);
+const P = (x, z) => [(x - MIN.x) * PX, (z - MIN.y) * PX];
+const ROADS = [];
+{ const p = (c, r) => centerOf(c, r); ROADS.push([p(...CITY), p(...HOLY)], [p(...CITY), p(...CAMPUS)], [p(...CITY), p(...FARM1)], [p(...CITY), p(...FARM2)], [p(...CITY), p(9, 7), p(11, 7), p(13, 6)], [p(...CITY), p(7, 9), p(8, 10)]); }
+function hexPath(x2, x, z, k) { x2.beginPath(); for (let i = 0; i < 6; i++) { const [cx, cz] = corner(x, z, i, k); const [px, py] = P(cx, cz); i ? x2.lineTo(px, py) : x2.moveTo(px, py); } x2.closePath(); }
+function paintGround(season) {
+	const base = document.createElement('canvas'); base.width = CW; base.height = CH; const b = base.getContext('2d');
+	b.fillStyle = '#0e0a12'; b.fillRect(0, 0, CW, CH);
+	for (const t of tiles) { b.fillStyle = GROUND[groundKey(t)][season]; hexPath(b, t.x, t.z, 1.05); b.fill(); }
+	const c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d'), r = rng(77 + season);
+	x.filter = 'blur(10px)'; x.drawImage(base, 0, 0); x.filter = 'none';
+	x.globalAlpha = 0.55; x.drawImage(base, 0, 0); x.globalAlpha = 1;   // 交界软、格内仍是本色
+	// 大色斑
+	for (let i = 0; i < 1400; i++) {
+		x.globalAlpha = 0.05 + r() * 0.08; x.fillStyle = r() < 0.6 ? '#000000' : '#fffbe8';
+		x.beginPath(); x.ellipse(r() * CW, r() * CH, 4 + r() * 20, 3 + r() * 12, r() * 3, 0, 6.28); x.fill();
+	}
+	x.globalAlpha = 1; x.lineCap = 'round'; x.lineJoin = 'round';
+	// 各群系的花纹：沙纹、水纹、雪影、紫斑、熔岩缝
+	for (const t of tiles) {
+		const [px, pz] = P(t.x, t.z), k = groundKey(t);
+		if (t.b === 'sea') { x.strokeStyle = 'rgba(220,255,250,0.35)'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { const ox = (r() - .5) * 60, oy = (r() - .5) * 50; x.beginPath(); x.arc(px + ox, pz + oy, 6 + r() * 6, 3.6, 5.8); x.stroke(); } }
+		else if (t.b === 'desert') { x.strokeStyle = 'rgba(255,230,190,0.35)'; x.lineWidth = 2.5; for (let i = 0; i < 4; i++) { const ox = (r() - .5) * 64, oy = (r() - .5) * 56; x.beginPath(); x.arc(px + ox, pz + oy, 14, 3.5, 5.9); x.stroke(); } }
+		else if (k.includes('snow') || season === 3 && SNOW[t.b] > 0.7) { x.fillStyle = 'rgba(150,150,210,0.18)'; for (let i = 0; i < 3; i++) { x.beginPath(); x.ellipse(px + (r() - .5) * 60, pz + (r() - .5) * 50, 14, 6, 0, 0, 6.28); x.fill(); } }
+		else if (t.b === 'corrupt') { x.fillStyle = 'rgba(190,120,255,0.22)'; for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(px + (r() - .5) * 64, pz + (r() - .5) * 56, 3 + r() * 6, 0, 6.28); x.fill(); } }
+		else if (t.b === 'volcanic') { x.strokeStyle = 'rgba(255,90,40,0.55)'; x.lineWidth = 2; for (let i = 0; i < 2; i++) { let qx = px + (r() - .5) * 50, qy = pz + (r() - .5) * 40; x.beginPath(); x.moveTo(qx, qy); for (let k2 = 0; k2 < 4; k2++) { qx += (r() - .5) * 22; qy += (r() - .3) * 14; x.lineTo(qx, qy); } x.stroke(); } }
+		else if (t.b === 'marsh') { x.fillStyle = 'rgba(40,90,100,0.6)'; for (let i = 0; i < 3; i++) { x.beginPath(); x.ellipse(px + (r() - .5) * 50, pz + (r() - .5) * 40, 8 + r() * 10, 5 + r() * 6, r() * 3, 0, 6.28); x.fill(); } }
+	}
+	// 短排线（陆地，不在雪与水上）
+	x.lineWidth = 1.2;
+	for (let i = 0; i < 3200; i++) {
+		const qx = r() * CW, qy = r() * CH, wx = qx / PX + MIN.x, wz = qy / PX + MIN.y;
+		const t = nearestTile(wx, wz); if (!t || t.b === 'sea' || (season === 3 && SNOW[t.b] > 0.7) || t.b === 'snow') continue;
+		x.strokeStyle = 'rgba(20,24,10,0.2)'; const a = -1.1 + (r() - .5) * 0.4, l = 2.5 + r() * 3;
+		for (let k = 0; k < 3; k++) { x.beginPath(); x.moveTo(qx + k * 2.4, qy); x.lineTo(qx + k * 2.4 + Math.cos(a) * l, qy + Math.sin(a) * l); x.stroke(); }
+	}
+	// 土路（冬天压一层雪色）
+	for (const [w, col] of [[17, season === 3 ? '#a8a0a8' : '#6d4538'], [12, season === 3 ? '#c8c0c8' : '#8a5b48']]) {
+		x.strokeStyle = col; x.lineWidth = w;
+		for (const pl of ROADS) { x.beginPath(); pl.forEach(([wx, wz], i) => { const [qx, qy] = P(wx, wz); i ? x.lineTo(qx, qy) : x.moveTo(qx, qy); }); x.stroke(); }
+	}
+	// 农田土色
+	for (const [fc, fr] of [FARM1, FARM2]) { const [fx, fz] = centerOf(fc, fr); x.fillStyle = season === 3 ? '#b8a8a8' : '#7a5040'; hexPath(x, fx, fz, 0.97); x.fill(); }
+	const tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.anisotropy = 8; return tex;
+}
+function nearestTile(x, z) { const r = Math.round((z + OZ) / (1.5 * R)); const c = Math.round((x + OX) / (SQ3 * R) - 0.5 * (r & 1)); return at(c, r); }
+function snowMaskTex() {
+	const c = document.createElement('canvas'); c.width = 256; c.height = Math.round(256 * SIZE.y / SIZE.x); const x = c.getContext('2d'), k = c.width / SIZE.x;
+	x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.filter = 'blur(3px)';
+	for (const t of tiles) { const v = t.relief === 'mountain' ? 1 : SNOW[t.b]; x.fillStyle = `rgb(${v * 255 | 0},0,0)`; x.beginPath(); for (let i = 0; i < 6; i++) { const [cx, cz] = corner(t.x, t.z, i, 1.05); i ? x.lineTo((cx - MIN.x) * k, (cz - MIN.y) * k) : x.moveTo((cx - MIN.x) * k, (cz - MIN.y) * k); } x.fill(); }
+	const t = new THREE.CanvasTexture(c); t.flipY = false; return t;
+}
+function exploredMaskTex() {
+	const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * SIZE.y / SIZE.x); const x = c.getContext('2d'), k = c.width / SIZE.x;
+	x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.filter = 'blur(6px)'; x.fillStyle = '#000';
+	for (const t of tiles) if (t.explored) { x.beginPath(); for (let i = 0; i < 6; i++) { const [cx, cz] = corner(t.x, t.z, i, 1.0); i ? x.lineTo((cx - MIN.x) * k, (cz - MIN.y) * k) : x.moveTo((cx - MIN.x) * k, (cz - MIN.y) * k); } x.fill(); }
+	const t = new THREE.CanvasTexture(c); t.flipY = false; return t;
+}
+
+// ---------- 场景 ----------
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.3, 600); camera.layers.enable(1);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = 1.62; controls.maxDistance = 120;
+const outline = makeOutline(renderer, camera);
+
+const hemi = new THREE.HemisphereLight(0xffffff, 0x000000, 1); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 140 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+const G = { explored: new THREE.Group(), hidden: new THREE.Group(), city: new THREE.Group(), abyss: new THREE.Group(), cloud: new THREE.Group(), sky: new THREE.Group(), tree: new THREE.Group() };
+for (const g of Object.values(G)) scene.add(g);
+
+// 地块：顶面一个网格（世界坐标 UV 贴地表画布），侧面一个网格（顶点色：草沿 → 土 → 暗）
+const SEASON_TEX = [0, 1, 2, 3].map(paintGround);
+SH.uSnowMask.value = snowMaskTex();
+function buildTiles(list, group) {
+	const tp = [], tu = [], sp = [], sc = [], col = new THREE.Color(), tmp = new THREE.Color();
+	for (const t of list) {
+		for (let i = 0; i < 6; i++) {
+			const [ax, az] = corner(t.x, t.z, i), [bx, bz] = corner(t.x, t.z, i + 1);
+			for (const [px, pz] of [[t.x, t.z], [ax, az], [bx, bz]]) { tp.push(px, t.top, pz); tu.push((px - MIN.x) / SIZE.x, (pz - MIN.y) / SIZE.y); }
+			const lip = new THREE.Color(GROUND[groundKey(t)][1]).multiplyScalar(0.62), soil = new THREE.Color(SOIL[t.b]), deep = new THREE.Color(0x0e0a12);
+			const ys = [t.top, t.top - 0.07, t.top - 1.0, BOTTOM], cs = [lip, soil, tmp.copy(soil).multiplyScalar(0.55).clone(), deep];
+			for (let k = 0; k < 3; k++) {
+				const y0 = ys[k], y1 = ys[k + 1], c0 = cs[k], c1 = cs[k + 1];
+				const quad = [[ax, y0, az, c0], [bx, y1, bz, c1], [bx, y0, bz, c0], [ax, y0, az, c0], [ax, y1, az, c1], [bx, y1, bz, c1]];
+				for (const [qx, qy, qz, qc] of quad) { sp.push(qx, qy, qz); col.copy(qc); sc.push(col.r, col.g, col.b); }
+			}
+		}
+	}
+	const top = new THREE.BufferGeometry(); top.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3)); top.setAttribute('uv', new THREE.Float32BufferAttribute(tu, 2)); top.computeVertexNormals();
+	const side = new THREE.BufferGeometry(); side.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); side.setAttribute('color', new THREE.Float32BufferAttribute(sc, 3)); side.computeVertexNormals();
+	const tm = mesh(top, { col: 0xffffff, map: SEASON_TEX[1], snow: false, season2: true }, { cast: false }); tm.userData.ground = true;
+	group.add(tm, mesh(side, { col: 0xffffff, snow: false }, { cast: false }));
+}
+buildTiles(tiles.filter(t => t.explored), G.explored);
+buildTiles(tiles.filter(t => !t.explored), G.hidden);
+
+// 植被：每格按群系挑 2 ~ 4 组（森林格 5 ~ 8 棵树），山脉格什么都不放
+const COLOR_FLOWERS = [C.petal_red, C.petal_white, C.petal_yellow, C.petal_blue];
+// 每项：[权重, 生成函数, 大件]。大件（树、灌木、大石、发光的东西）远看也留着；其余是细节件，拉远后抖动淡出
+const MENU = {
+	grass: [[3, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_temperate', 1.1)], [2, (B, x, y, z, r) => F.flowers(B, x, y, z, r, COLOR_FLOWERS[(r() * 4) | 0], 6)], [1.2, F.bush, 1], [0.7, (B, x, y, z, r) => F.decidTree(B, x, y, z, r, 1, r() < 0.5 ? 'decid' : 'decid3'), 1], [0.6, F.rocks], [0.5, F.mushrooms]],
+	plains: [[3, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_plains', 1.2)], [1.4, F.sage], [1.2, (B, x, y, z, r) => F.flowers(B, x, y, z, r, C.petal_yellow, 5)], [0.5, (B, x, y, z, r) => F.decidTree(B, x, y, z, r, 0.9, 'decid2'), 1], [0.5, F.rocks]],
+	desert: [[1.6, F.thorn], [1.2, F.redRocks, 1], [1, F.tamarisk, 1], [1, F.saxaul, 1], [1.4, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_desert', 1.0)], [0.5, F.bones]],
+	tundra: [[2, F.mossTuft], [1.6, F.dwarfShrub], [1.4, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_tundra', 0.9)], [0.8, (B, x, y, z, r) => F.rocks(B, x, y, z, r, 1, [0x9aa09a, 0x7a8480])], [0.6, F.pine, 1]],
+	snow: [[1.5, F.deadTree, 1], [1, F.pine, 1], [1, (B, x, y, z, r) => F.rocks(B, x, y, z, r, 1, [0xc8d0e0, 0xa8b0c8], false)], [0.6, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_tundra', 0.7, 5)]],
+	rain: [[1.4, F.bigLeaf, 1], [1, F.palm, 1], [1, F.buttressTree, 1], [1, (B, x, y, z, r) => F.fern(B, x, y, z, r, 1.3, 'g_rain')], [0.8, (B, x, y, z, r) => F.mushrooms(B, x, y, z, r, 1.4, C.mush_cyan, true), 1], [1, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_rain', 1.3)]],
+	marsh: [[2, F.reeds, 1], [1.4, F.lilies], [0.7, (B, x, y, z, r) => F.deadTree(B, x, y, z, r, 0.9, C.wood_dk), 1], [1, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_marsh', 1.1)]],
+	volcanic: [[1.2, F.charTree, 1], [1.4, F.crystals, 1], [1, (B, x, y, z, r) => F.fern(B, x, y, z, r, 1, 'g_volc')], [1, (B, x, y, z, r) => F.rocks(B, x, y, z, r, 1, [C.ash, C.char], false)], [1, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_volc', 0.9)]],
+	corrupt: [[1.6, F.eyeFlower, 1], [1.2, F.tentacle, 1], [1.4, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_corrupt', 1.1)], [0.6, F.bones], [0.8, (B, x, y, z, r) => F.mushrooms(B, x, y, z, r, 1.2, C.corrupt_lt, true), 1]],
+};
+const FOREST = {
+	grass: [[3, (B, x, y, z, r) => F.decidTree(B, x, y, z, r, 1.1 + r() * 0.3, ['decid', 'decid2', 'decid3'][(r() * 3) | 0]), 1], [0.8, F.pine, 1]],
+	plains: [[3, (B, x, y, z, r) => F.decidTree(B, x, y, z, r, 1.0 + r() * 0.3, 'decid2'), 1]],
+	tundra: [[3, (B, x, y, z, r) => F.pine(B, x, y, z, r, 1.2 + r() * 0.4), 1]],
+	under: [[1, F.fern], [1, F.mushrooms], [1, F.bush, 1], [1, (B, x, y, z, r) => F.grass(B, x, y, z, r, 'g_temperate', 1)]],
+};
+// 植被按格子尺度缩放：建筑占满一格（约 1 米高），草丛、灌木约它的三成，树和建筑差不多高（照参考图营地的比例）；detail = 细节件
+function scaled(B, x, y, z, k, detail = false) { const M = T(x, y, z, 0, 0, 0, k).multiply(T(-x, -y, -z)); return { add: (ud, g, m) => B.add(detail ? { ...(typeof ud === 'number' ? { col: ud } : ud), detail: true } : ud, g, m ? M.clone().multiply(m) : M) }; }
+function pick(menu, r) { const tot = menu.reduce((s, m) => s + m[0], 0); let q = r() * tot; for (const m of menu) { q -= m[0]; if (q <= 0) return m; } return menu[0]; }
+// 远看不乱（用户 2026-11-01）：每格只放 1 ~ 3 簇，一簇一种东西挤在一起（A1-07「装饰成组」），簇与簇之间留出空地
+function scatter(t, B, r) {
+	if (t.b === 'sea') { if (t.coast && r() < 0.5) F.coral(scaled(B, t.x, t.top, t.z, 0.6, true), t.x + (r() - .5) * 0.8, t.top + 0.003, t.z + (r() - .5) * 0.8, r); return; }
+	if (t.relief === 'mountain' || t.used) return;
+	const centers = [], nC = t.forest ? 3 : t.relief === 'hill' ? 1 + ((r() * 2) | 0) : 2 + ((r() * 2) | 0);
+	for (let k = 0; k < 30 && centers.length < nC; k++) { const a = r() * 6.28, d = Math.sqrt(r()) * 0.6, x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d; if (centers.every(([px, pz]) => Math.hypot(px - x, pz - z) > 0.5)) centers.push([x, z]); }
+	centers.forEach(([cx, cz], ci) => {
+		const forestTree = t.forest && ci < 2, m = forestTree ? pick(FOREST[t.b] || FOREST.grass, r) : pick(t.forest ? FOREST.under : MENU[t.b], r), big = !!m[2];
+		const n = forestTree ? 3 + ((r() * 2) | 0) : big ? 1 + ((r() * 2) | 0) : 3 + ((r() * 3) | 0), pts = [];
+		for (let k = 0; k < 30 && pts.length < n; k++) { const a = r() * 6.28, d = Math.sqrt(r()) * (forestTree ? 0.32 : 0.2), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (pts.every(([px, pz]) => Math.hypot(px - x, pz - z) > (big ? 0.2 : 0.1))) pts.push([x, z]); }
+		for (const [x, z] of pts) m[1](scaled(B, x, t.top, z, forestTree ? 0.95 : 0.85 + r() * 0.3, !big), x, t.top, z, r);
+	});
+}
+{
+	const r = rng(5), BE = new Batch(), BH = new Batch();
+	for (const t of tiles) scatter(t, t.explored ? BE : BH, r);
+	// 城边一圈密草（「有人住」的边缘）与几盏路灯
+	for (const t of tiles) if (t.explored && !t.used && Math.hypot(t.x - at(...CITY).x, t.z - at(...CITY).z) < 4.2 && t.b === 'grass') for (let k = 0; k < 3; k++) { const gx = t.x + (r() - .5) * 1.3, gz = t.z + (r() - .5) * 1.3; F.grass(scaled(BE, gx, t.top, gz, 0.85, true), gx, t.top, gz, r, 'g_temperate', 1.2); }
+	BE.into(G.explored); BH.into(G.hidden);
+}
+
+// 城：内城、圣堂区、两块麦田、遗骸的眼
+const S = { tier: 2, god: 'none', infirmary: true, doctrine: true, pop: 4, walls: true, campus: 2, void: 'abyss', shade: 'toon', season: 1 };
+let cityObj = null, holyObj = null, campusObj = null;
+function rebuildCity() {
+	for (const o of [cityObj, holyObj, campusObj]) if (o) { G.city.remove(o); o.traverse(m => { if (m.isMesh) m.geometry.dispose(); if (m.isLight || m.isSprite) { const i = (m.isLight ? LIGHTS : HALOS).indexOf(m); if (i >= 0) (m.isLight ? LIGHTS : HALOS).splice(i, 1); } }); }
+	const ct = at(...CITY), ht = at(...HOLY);
+	cityObj = cityCenter({ pop: S.pop, walls: S.walls, civ: 0x3a6fc8 }); cityObj.position.set(ct.x, ct.top, ct.z);
+	const mt = at(...CAMPUS); campusObj = campus({ tier: S.campus, civ: 0x3a6fc8 }); campusObj.position.set(mt.x, mt.top, mt.z);
+	holyObj = holySite({ tier: S.tier, god: S.god, infirmary: S.infirmary, doctrine: S.doctrine, civ: 0x3a6fc8 }); holyObj.position.set(ht.x, ht.top, ht.z);
+	G.city.add(cityObj, holyObj, campusObj); applyShading(); applyLight();
+}
+{
+	const B = new Batch(), g = new THREE.Group(), r = rng(9);
+	for (const fc of [FARM1, FARM2]) { const t = at(...fc); farm(B, F.grass, t.x, t.top, t.z, r); }
+	const et = at(...EYE); eyePool(B, g, et.x, et.top, et.z, r);
+	B.into(g); G.explored.add(g);
+}
+
+// ---------- 深渊（没见过的地方的改法）：暗紫底、往上飘的光点、黑暗里的红眼 ----------
+const EYES = [];
+{
+	const r = rng(41);
+	for (let k = 0; k < 10; k++) {
+		const edge = tiles.filter(t => t.explored && NB[t.r & 1].some(([dc, dr]) => { const n = at(t.c + dc, t.r + dr); return !n || !n.explored; }));
+		const t = edge[(r() * edge.length) | 0], dir = new THREE.Vector2(t.x - at(...CITY).x, t.z - at(...CITY).z).normalize(), d = 1.8 + r() * 2.5;
+		const e = new THREE.Group(), B = new Batch();
+		for (const s of [-1, 1]) B.add({ col: C.red_glow, emi: true }, new THREE.SphereGeometry(0.09, 8, 6), T(s * 0.17, 0, 0, 0, 0, s * 0.3, 1.3, 0.7, 0.5));
+		B.into(e, { cast: false });
+		for (const s of [-1, 1]) { const h = halo(C.red_glow, 0.8, 'eye'); h.position.set(s * 0.17, 0, 0.05); e.add(h); }
+		e.position.set(t.x + dir.x * d, -1.5 - r() * 3, t.z + dir.y * d); e.lookAt(camera.position.x, e.position.y, camera.position.z); e.userData.phase = r() * 20;
+		G.abyss.add(e); EYES.push(e);
+	}
+	const n = 260, pos = new Float32Array(n * 3), spd = [];
+	for (let i = 0; i < n; i++) { pos[i * 3] = MIN.x + r() * SIZE.x; pos[i * 3 + 1] = BOTTOM + r() * 6; pos[i * 3 + 2] = MIN.y + r() * SIZE.y; spd.push(0.2 + r() * 0.4); }
+	const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+	const motes = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xb070ff, size: 0.12, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+	motes.layers.set(1); motes.userData.spd = spd; G.abyss.add(motes); G.abyss.userData.motes = motes;
+}
+// 丁 · 蓝灰云（现在游戏里的做法，近似）：在后处理里盖（kit.mjs 墨线后处理的 fog 段），墨线不会透出来
+outline.post.uniforms.fogMask.value = exploredMaskTex(); outline.post.uniforms.fogMin.value.copy(MIN); outline.post.uniforms.fogSize.value.copy(SIZE); outline.post.uniforms.fogY.value = MAX_TOP + 0.9;
+
+// ---------- 天空：渐变天球 + 星 + 日月 + 墨线云 ----------
+const skyMat = new THREE.ShaderMaterial({
+	uniforms: { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uBot: { value: new THREE.Color(0x0e0a12) }, uStars: { value: 0 }, uSunDir: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() } },
+	vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+	fragmentShader: `uniform vec3 uTop, uHor, uBot, uSunCol, uSunDir; uniform float uStars; varying vec3 vD;
+		float h(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+		void main(){ float y = vD.y;
+			vec3 c = y > 0.0 ? mix(uHor, uTop, pow(smoothstep(0.0, 0.7, y), 0.8)) : mix(uHor, uBot, smoothstep(0.0, 0.18, -y));
+			c += uSunCol * pow(max(dot(vD, uSunDir), 0.0), 6.0) * 0.35 * step(-0.05, y);
+			if (y > 0.02) { vec3 q = floor(vD * 220.0); float s = h(q); c += vec3(0.95, 0.9, 1.0) * step(0.9965, s) * uStars * smoothstep(0.02, 0.2, y); }
+			gl_FragColor = vec4(c, 1.0); }`,
+	side: THREE.BackSide, depthWrite: false, fog: false,
+});
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(450, 32, 16), skyMat); skyDome.layers.set(1); G.sky.add(skyDome);
+function discTex(fill, ring, craters) {
+	const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+	x.fillStyle = fill; x.beginPath(); x.arc(64, 64, 50, 0, 6.28); x.fill();
+	if (craters) { x.fillStyle = 'rgba(120,120,170,0.35)'; for (const [a, b, s] of [[50, 48, 10], [78, 70, 7], [60, 86, 6], [84, 44, 5]]) { x.beginPath(); x.arc(a, b, s, 0, 6.28); x.fill(); } }
+	x.lineWidth = 6; x.strokeStyle = ring; x.beginPath(); x.arc(64, 64, 50, 0, 6.28); x.stroke();
+	return new THREE.CanvasTexture(c);
+}
+const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex('#fff2c8', '#1b1218', false), fog: false, depthWrite: false }));
+const moonSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTex('#e8eaff', '#1b1218', true), fog: false, depthWrite: false }));
+for (const s of [sunSprite, moonSprite]) { s.scale.setScalar(34); s.layers.set(1); G.sky.add(s); }
+const CLOUDS = [];
+{
+	const r = rng(13), hullMat = new THREE.MeshBasicMaterial({ color: C.ink, side: THREE.BackSide, fog: false });
+	for (let k = 0; k < 16; k++) {
+		const B = new Batch(), n = 4 + ((r() * 4) | 0);
+		for (let i = 0; i < n; i++) B.add({ col: 0xf4f0ff, snow: false }, new THREE.SphereGeometry(1, 10, 6), T((i - n / 2) * 2.4 + (r() - .5), r() * 1.2, (r() - .5) * 2, 0, 0, 0, 2 + r() * 1.6, 1.3 + r() * 0.8, 1.8));
+		const g = new THREE.Group(); B.into(g, { cast: false });
+		g.traverse(m => { if (m.isMesh) { m.layers.set(1); const hull = new THREE.Mesh(m.geometry, hullMat); hull.scale.setScalar(1.04); hull.layers.set(1); g.add(hull); } });
+		const a = r() * 6.28, d = 120 + r() * 60; g.position.set(Math.cos(a) * d, 30 + r() * 30, Math.sin(a) * d); g.lookAt(0, g.position.y, 0); g.userData.a = a; g.userData.d = d;
+		G.sky.add(g); CLOUDS.push(g);
+	}
+}
+
+// ---------- 理性之树：用游戏里原来的模型（reason_tree.mjs，第一版落地 L9d 的生成代码），不改形，只加效果 ----------
+// 样张地图小，整棵按 0.12 缩放放在北边的深渊里；效果：树干走三阶色 + 墨线，光叶是会闪的柔光点（季节换色、夜里更亮），落叶慢慢飘，天上的枝按昼夜明暗
+const TREE_K = 0.12, TREE_POS = new THREE.Vector3(0, BOTTOM + 2, MIN.y - 30);
+const SKY_BRANCH_MAT = new THREE.MeshBasicMaterial({ color: C.tree_glow, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide });
+const LEAF_TINT = [0xd8fff0, 0xcfefff, 0xe4d8ff, 0xbfe0ff];   // 春 · 夏 · 秋 · 冬
+const leafMat = new THREE.ShaderMaterial({
+	uniforms: { uTime: SH.uTime, uCol: { value: new THREE.Color(LEAF_TINT[1]) }, uGlow: { value: 1 }, uSize: { value: 240 } },
+	vertexShader: `attribute vec2 sp; uniform float uTime, uSize; varying float vA;
+		void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+			vA = 0.55 + 0.45 * sin(uTime * sp.x + sp.y * 6.283); gl_PointSize = uSize * (0.6 + 0.6 * vA) / -mv.z; }`,
+	fragmentShader: `uniform vec3 uCol; uniform float uGlow; varying float vA;
+		void main() { vec2 d = gl_PointCoord - 0.5; float r = length(d); float a = exp(-r * r * 22.0) + 0.35 * exp(-r * r * 6.0); gl_FragColor = vec4(uCol * a * vA * uGlow, 1.0); }`,
+	transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+});
+const fallMat = leafMat.clone(); fallMat.uniforms = { uTime: SH.uTime, uCol: { value: new THREE.Color(0xe8f6ff) }, uGlow: { value: 0.7 }, uSize: { value: 130 } };
+let FALL = null;
+const REASON = (async () => {
+	const { buildReason } = await import('./reason_tree.mjs');
+	const built = buildReason(), g = G.tree;
+	g.position.copy(TREE_POS); g.scale.setScalar(TREE_K);
+	const trunk = mesh(built.tree, { col: 0xd6e6f6, snow: true }, { cast: false }); g.add(trunk);
+	const centers = (geo, stride) => { const p = geo.attributes.position, u1 = geo.attributes.uv1, out = [], sp = []; for (let i = 0; i < p.count; i += stride) { let x = 0, y = 0, z = 0; for (let k = 0; k < stride; k++) { x += p.getX(i + k); y += p.getY(i + k); z += p.getZ(i + k); } out.push(x / stride, y / stride, z / stride); sp.push(u1.getX(i), u1.getY(i)); } const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(out, 3)); b.setAttribute('sp', new THREE.Float32BufferAttribute(sp, 2)); return b; };
+	const leaves = new THREE.Points(centers(built.leaves, 4), leafMat); leaves.layers.set(1); g.add(leaves);
+	FALL = new THREE.Points(centers(built.fall, 4), fallMat); FALL.layers.set(1); FALL.userData.y0 = Float32Array.from(FALL.geometry.attributes.position.array); g.add(FALL);
+	const sky = new THREE.Mesh(built.sky, SKY_BRANCH_MAT); sky.layers.set(1); g.add(sky);
+	applyShading(); seasonStep();
+})();
+// ---------- 材质与显隐 ----------
+function applyShading() {
+	scene.traverse(o => { if (o.isMesh && (o.userData.col !== undefined || o.userData.fol)) o.material = matFor(o.userData, S.shade); });
+	const gm = matFor({ col: 0xffffff, map: SEASON_TEX[1], snow: false, season2: true, vc: false }, S.shade);
+	for (const sh of ['toon', 'flat']) { const m = matFor({ col: 0xffffff, map: SEASON_TEX[1], snow: false, season2: true, vc: false }, sh); m.map = SEASON_TEX[SEASON.a]; }
+	SH.uMap2.value = SEASON_TEX[SEASON.b]; void gm;
+	outline.post.uniforms.inkOn.value = S.shade === 'toon' ? 1 : 0;
+}
+function applyVoid() { G.hidden.visible = S.void === 'cloud'; G.abyss.visible = S.void === 'abyss'; outline.post.uniforms.fogOn.value = S.void === 'cloud' ? 1 : 0; }
+function applyFoliageVisibility(hidden) { scene.traverse(o => { if (o.isMesh && o.userData.fol) o.visible = !hidden.has(o.userData.fol); }); }
+
+// ---------- 昼夜：关键帧插值 ----------
+const KEYS = [
+	{ h: 0, top: 0x0b0a22, hor: 0x2a2048, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, fog: 0x15102a, lamp: 1, halo: 1, vig: 0.6, star: 1, day: 0.25 },
+	{ h: 4.5, top: 0x0f0f2c, hor: 0x2e2650, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, fog: 0x18142e, lamp: 1, halo: 1, vig: 0.6, star: 1, day: 0.25 },
+	{ h: 6.2, top: 0x3a4a8a, hor: 0xf0a07a, sunC: 0xffb07a, sunI: 1.3, hemiS: 0xa894c8, hemiG: 0x3a2a30, hemiI: 0.95, fog: 0x6a4a6a, lamp: 0.55, halo: 0.6, vig: 0.5, star: 0.15, day: 0.65 },
+	{ h: 9, top: 0x5d9ad8, hor: 0xc8e2ee, sunC: 0xfff1d8, sunI: 1.9, hemiS: 0xd8e0ff, hemiG: 0x5a4a40, hemiI: 1.1, fog: 0x9cb4c4, lamp: 0.04, halo: 0.3, vig: 0.38, star: 0, day: 1 },
+	{ h: 15.5, top: 0x5d9ad8, hor: 0xd0e4ee, sunC: 0xfff0d0, sunI: 1.9, hemiS: 0xd8e0ff, hemiG: 0x5a4a40, hemiI: 1.1, fog: 0x9cb4c4, lamp: 0.04, halo: 0.3, vig: 0.38, star: 0, day: 1 },
+	{ h: 18, top: 0x3a2a6a, hor: 0xf07a4a, sunC: 0xff8a50, sunI: 1.3, hemiS: 0xb084a8, hemiG: 0x40202a, hemiI: 0.95, fog: 0x6a3a52, lamp: 0.6, halo: 0.7, vig: 0.5, star: 0.1, day: 0.6 },
+	{ h: 19.8, top: 0x14102e, hor: 0x40285a, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, fog: 0x18122c, lamp: 1, halo: 1, vig: 0.6, star: 0.8, day: 0.3 },
+	{ h: 24, top: 0x0b0a22, hor: 0x2a2048, sunC: 0x9aa8ff, sunI: 0.7, hemiS: 0x5a52a0, hemiG: 0x22161e, hemiI: 1.0, fog: 0x15102a, lamp: 1, halo: 1, vig: 0.6, star: 1, day: 0.25 },
+];
+const L = {}; const ca = new THREE.Color(), cb = new THREE.Color();
+function sampleKeys(h) {
+	let i = 0; while (i < KEYS.length - 2 && KEYS[i + 1].h <= h) i++;
+	const a = KEYS[i], b = KEYS[i + 1], t = (h - a.h) / (b.h - a.h);
+	for (const k of Object.keys(a)) { if (k === 'h') continue; L[k] = (typeof a[k] === 'number' && ['top', 'hor', 'sunC', 'hemiS', 'hemiG', 'fog'].includes(k)) ? ca.set(a[k]).lerp(cb.set(b[k]), t).getHex() : a[k] + (b[k] - a[k]) * t; }
+}
+let TOD = 10;
+function applyLight() {
+	sampleKeys(TOD);
+	const el = Math.sin((TOD - 6) / 12 * Math.PI), az = (TOD - 6) / 12 * Math.PI;   // 太阳：6 点东升、18 点西落
+	const sunDir = new THREE.Vector3(Math.cos(az), Math.max(el, -1), -0.35).normalize();
+	const up = el > -0.02, lightDir = up ? sunDir : new THREE.Vector3(-Math.cos(az), -el, -0.25).normalize();   // 夜里光跟着月亮
+	const fade = Math.min(1, Math.abs(el) / 0.12);
+	sun.position.copy(lightDir).multiplyScalar(60); sun.target.position.set(0, 0, 0);
+	sun.color.set(L.sunC); sun.intensity = L.sunI * (0.25 + 0.75 * fade);
+	hemi.color.set(L.hemiS); hemi.groundColor.set(L.hemiG); hemi.intensity = L.hemiI;
+	if (!scene.fog) scene.fog = new THREE.Fog(0, 70, 200); scene.fog.color.set(L.fog);
+	skyMat.uniforms.uTop.value.set(L.top); skyMat.uniforms.uHor.value.set(L.hor); skyMat.uniforms.uStars.value = L.star;
+	skyMat.uniforms.uSunDir.value.copy(sunDir); skyMat.uniforms.uSunCol.value.set(up ? L.sunC : 0x000000);
+	skyMat.uniforms.uBot.value.set(S.void === 'abyss' ? 0x0e0a12 : L.fog);
+	sunSprite.position.copy(sunDir).multiplyScalar(380).add(camera.position); sunSprite.visible = sunDir.y > -0.1;
+	moonSprite.position.set(-Math.cos(az), -el, -0.25).normalize().multiplyScalar(380); moonSprite.visible = moonSprite.position.y > -30; moonSprite.position.add(camera.position);
+	for (const l of LIGHTS) l.intensity = l.userData.base * L.lamp * 2.2;
+	for (const h of HALOS) h.material.opacity = h.userData.kind === 'tree' ? 0.25 + 0.5 * (1 - L.day) : h.userData.kind === 'eye' ? 0.9 : L.halo;
+	SKY_BRANCH_MAT.opacity = 0.08 + 0.3 * (1 - L.day);
+	leafMat.uniforms.uGlow.value = 0.55 + 0.9 * (1 - L.day);
+	setWindowGlow(0.08 + 0.92 * Math.max(0, 1 - L.day * 1.25));
+	outline.post.uniforms.fogDay.value = L.day;
+	outline.post.uniforms.vig.value = L.vig;
+}
+
+// ---------- 季节 ----------
+let seasonAnim = null;
+function setSeason(s, animate = true) {
+	if (animate) { SEASON.a = S.season; SEASON.b = s; SEASON.t = 0; seasonAnim = { t0: performance.now(), dur: 1500 }; }
+	else { SEASON.a = SEASON.b = s; SEASON.t = 1; seasonAnim = null; }
+	S.season = s;
+	document.querySelectorAll('[data-season]').forEach(b => b.classList.toggle('on', +b.dataset.season === s));
+	seasonStep();
+}
+function seasonStep() {
+	const t = SEASON.t;
+	for (const sh of ['toon', 'flat']) matFor({ col: 0xffffff, map: SEASON_TEX[1], snow: false, season2: true, vc: false }, sh).map = SEASON_TEX[SEASON.a];
+	SH.uMap2.value = SEASON_TEX[SEASON.b]; SH.uSeasonMix.value = t;
+	SH.uSnow.value = SNOW_AMT[SEASON.a] + (SNOW_AMT[SEASON.b] - SNOW_AMT[SEASON.a]) * t;
+	applyFoliageVisibility(updateFoliage());
+	leafMat.uniforms.uCol.value.set(LEAF_TINT[SEASON.a]).lerp(new THREE.Color(LEAF_TINT[SEASON.b]), t);
+}
+
+// ---------- 镜头 ----------
+function look(kind) {
+	const ct = at(...CITY), tgt = new THREE.Vector3(ct.x + 0.6, ct.top, ct.z - 0.4);
+	const at55 = (target, d) => { camera.position.set(target.x, target.y + Math.sin(55 * Math.PI / 180) * d, target.z + Math.cos(55 * Math.PI / 180) * d); controls.target.copy(target); };
+	if (kind === 'city') at55(tgt, 9);
+	else if (kind === 'all') { const [cx, cz] = centerOf(11, 7); at55(new THREE.Vector3(cx, 0, cz), 50); }
+	else if (kind === 'wild') { const t = at(16, 5); at55(new THREE.Vector3(t.x, t.top, t.z), 16); }
+	else { camera.position.set(ct.x, ct.top + 1.5, ct.z + 3); controls.target.set(TREE_POS.x, TREE_POS.y + 560 * TREE_K * 0.75, TREE_POS.z); }
+	controls.update();
+}
+
+// ---------- 控制条 ----------
+const $ = id => document.getElementById(id);
+function group(attr, fn) { document.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = () => { document.querySelectorAll(`[data-${attr}]`).forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset[attr]); }); }
+group('cam', look);
+group('shade', v => { S.shade = v; applyShading(); seasonStep(); });
+group('void', v => { S.void = v; applyVoid(); applyLight(); });
+group('tier', v => { S.tier = +v; rebuildCity(); seasonStep(); });
+group('god', v => { S.god = v; rebuildCity(); seasonStep(); });
+group('pop', v => { S.pop = +v; rebuildCity(); seasonStep(); });
+group('campus', v => { S.campus = +v; rebuildCity(); seasonStep(); });
+$('walls').onchange = e => { S.walls = e.target.checked; rebuildCity(); seasonStep(); };
+document.querySelectorAll('[data-season]').forEach(b => b.onclick = () => setSeason(+b.dataset.season));
+$('nextTurn').onclick = () => setSeason((S.season + 1) % 4);
+$('infirmary').onchange = e => { S.infirmary = e.target.checked; rebuildCity(); seasonStep(); };
+$('doctrine').onchange = e => { S.doctrine = e.target.checked; rebuildCity(); seasonStep(); };
+const det = $('det'); const syncDet = () => { SH.uDetail.value.set(+det.value, +det.value * 1.9); $('detv').textContent = det.value + ' 米'; }; det.oninput = syncDet; syncDet();
+const lw = $('lw'); const syncLw = () => { outline.post.uniforms.lw.value = +lw.value; $('lwv').textContent = lw.value; }; lw.oninput = syncLw; syncLw();
+const tod = $('tod'), fmt = h => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.floor(h % 1 * 60)).padStart(2, '0')}`;
+tod.oninput = () => { TOD = +tod.value; $('todv').textContent = fmt(TOD); applyLight(); };
+let playing = true; $('play').onclick = () => { playing = !playing; $('play').classList.toggle('on', playing); };
+const dayLen = $('dayLen'); const syncDay = () => { $('dayLenv').textContent = dayLen.value + ' 秒'; }; dayLen.oninput = syncDay; syncDay();
+$('hide').onclick = () => { $('bar').classList.toggle('closed'); $('hide').textContent = $('bar').classList.contains('closed') ? '展开面板' : '收起面板'; };
+
+// ---------- 尺寸与循环 ----------
+function resize() {
+	const w = innerWidth, h = innerHeight, pr = Math.min(devicePixelRatio, 2), ss = pr >= 2 ? 1 : 1.5;
+	renderer.setPixelRatio(pr); renderer.setSize(w, h);
+	outline.setSize(Math.round(w * pr * ss), Math.round(h * pr * ss));
+	camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+rebuildCity(); applyVoid(); setSeason(1, false); look('city'); TOD = 10; applyLight(); $('todv').textContent = fmt(TOD);
+
+const clock = new THREE.Clock(); let last = 0;
+renderer.setAnimationLoop(() => {
+	const t = clock.getElapsedTime(), dt = Math.min(0.1, t - last); last = t;
+	SH.uTime.value = t; outline.post.uniforms.time.value = t % 1000; skyDome.position.copy(camera.position);
+	controls.update();
+	if (playing) { TOD = (TOD + dt * 24 / +dayLen.value) % 24; tod.value = TOD; $('todv').textContent = fmt(TOD); applyLight(); }
+	if (seasonAnim) { SEASON.t = Math.min(1, (performance.now() - seasonAnim.t0) / seasonAnim.dur); seasonStep(); if (SEASON.t >= 1) { SEASON.a = SEASON.b; seasonAnim = null; seasonStep(); } }
+	for (const f of FLAMES) f.scale.set(1 + Math.sin(t * 13) * 0.06, 1 + Math.sin(t * 9.3 + f.id) * 0.12, 1);
+	for (const f of FLOATERS) { if (!f.parent) continue; f.position.y = f.userData.y0 + Math.sin(t * 1.3 + f.userData.ph) * 0.04; f.rotation.y = t * 0.4 + f.userData.ph; if (f.userData.halo) f.userData.halo.position.y = f.position.y; }
+	for (const e of EYES) { const b = (t + e.userData.phase) % 6; e.scale.y = b < 0.15 ? 0.15 : 1; }
+	if (G.abyss.visible) { const m = G.abyss.userData.motes, p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + m.userData.spd[i] * dt; if (y > -0.5) y = BOTTOM; p.setY(i, y); } p.needsUpdate = true; }
+	if (FALL) { const p = FALL.geometry.attributes.position, y0 = FALL.userData.y0, sp = FALL.geometry.attributes.sp; for (let i = 0; i < p.count; i++) { const k = (t * sp.getX(i) * 0.6 + sp.getY(i) * 400) % 340; p.setY(i, y0[i * 3 + 1] - k); p.setX(i, y0[i * 3] + Math.sin(t * 0.7 + i) * 6); } p.needsUpdate = true; }
+	for (const c of CLOUDS) { c.userData.a += dt * 0.004; c.position.x = Math.cos(c.userData.a) * c.userData.d; c.position.z = Math.sin(c.userData.a) * c.userData.d; c.lookAt(0, c.position.y, 0); }
+	outline.render(scene);   // 平涂也走后处理（只是不画墨线），「丁」的云在后处理里
+});
+</script>
+</body>
+</html>
