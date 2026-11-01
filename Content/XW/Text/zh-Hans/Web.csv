@@ -73,6 +73,7 @@ Web.Market.MineListed,我的寄卖
 Web.Market.Buy,买
 Web.Market.BuyUnit,{Gold} 金币一份
 Web.Market.Units,{Units} 份
+Web.Market.StrategicUnits,战略资源 · {Units} 份（买到的进本国库存）
 Web.Market.NoGoods,暂无商品
 Web.Market.NoMarket,附近没有可用的集市（需位于本国、同盟或开放边界国家的城市附近）
 Web.Market.Held,随身物品

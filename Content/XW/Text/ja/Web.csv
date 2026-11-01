@@ -73,6 +73,7 @@ Web.Market.MineListed,自分の委託
 Web.Market.Buy,買う
 Web.Market.BuyUnit,一口 {Gold} 金
 Web.Market.Units,{Units} 口
+Web.Market.StrategicUnits,戦略資源 · {Units} 口（買えば自国の備蓄へ）
 Web.Market.NoGoods,ここには何も出ていない
 Web.Market.NoMarket,どの市場にも届かない（自国・同盟・国境開放の城の近くにいること）
 Web.Market.Held,手持ちの品

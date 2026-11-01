@@ -126,14 +126,16 @@ TSharedPtr<FJsonObject> XWWebMarketTopic::Build(const FXWWorld& World, FCiviliza
 		TArray<TSharedPtr<FJsonValue>> Lux;
 		for (const FResourceDefinition& R : XWResources::GetAll())
 		{
-			if (R.Class != EResourceClass::Luxury) { continue; }
+			const bool bStrategic = R.Class == EResourceClass::Strategic;   // 战略资源（货物流通收拢 G3）：首都集市挂国库每种超过 StrategicKeep 份的部分，买到的进本国库存
+			if (R.Class != EResourceClass::Luxury && !bStrategic) { continue; }
 			const int32 Units = XWMarket::GetLuxuryOnSale(World, M, R.Name);
 			if (Units <= 0) { continue; }
 			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 			E->SetStringField(TEXT("id"), R.Name.ToString());
 			E->SetStringField(TEXT("name"), R.DisplayName);
 			E->SetNumberField(TEXT("units"), Units);
-			E->SetNumberField(TEXT("price"), FMath::CeilToFloat(XWMarket::GetLuxuryPrice(World, M, R.Name, Buyer)));
+			E->SetBoolField(TEXT("strategic"), bStrategic);
+			E->SetNumberField(TEXT("price"), FMath::CeilToFloat(bStrategic ? XWMarket::GetStrategicPrice(World, M, R.Name, Buyer) : XWMarket::GetLuxuryPrice(World, M, R.Name, Buyer)));
 			Lux.Add(MakeShared<FJsonValueObject>(E));
 		}
 		MJ->SetArrayField(TEXT("lux"), Lux);

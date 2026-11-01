@@ -7,7 +7,7 @@ import { t, needText, subscribe, command, action, ico, onOpen, reportRects, read
 
 const TABS = [['buy', 'coins_pile'], ['sell', 'trade'], ['auction', 'gavel']];
 const KEYS = ['Web.Memo.Close', ...['Title', 'En', 'Buyer', 'Gold', 'CityPurse', 'UseCity', 'Own', 'Ally', 'Seller', 'MineListed', 'Buy', 'BuyUnit', 'Units', 'NoGoods', 'NoMarket',
-  'Held', 'NoHeld', 'Sell', 'Buyback', 'Consign', 'Withdraw', 'Submit', 'OnAuction', 'Venue', 'NoVenue', 'Left', 'Lots', 'NoLots', 'Value', 'Reserve', 'MyBid', 'Bid', 'Cancel',
+  'StrategicUnits', 'Held', 'NoHeld', 'Sell', 'Buyback', 'Consign', 'Withdraw', 'Submit', 'OnAuction', 'Venue', 'NoVenue', 'Left', 'Lots', 'NoLots', 'Value', 'Reserve', 'MyBid', 'Bid', 'Cancel',
   'CannotJoin', 'OwnLot', 'Result', 'ResultLine', 'ResultTop', 'Ok', ...TABS.map(([k]) => 'Tab.' + k)].map(k => 'Web.Market.' + k)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const sec = (icon, title, en = '') => `<div class="sec">${icon ? ico(icon) : ''}<b>${esc(title)}</b>${en ? `<span class="en">${en}</span>` : ''}<span class="dots"></span></div>`;
@@ -36,7 +36,7 @@ export function mountMarket(root) {
     return ms.map(m => `${sec('coins_pile', m.name, m.own ? t('Web.Market.Own') : t('Web.Market.Ally'))}
       ${(m.items || []).length || (m.lux || []).length ? `<div class="rows">${(m.items || []).map(x => `<div class="row"><span class="nm">${esc(x.name)}${x.seller ? `<small>${esc(t(x.mine ? 'Web.Market.MineListed' : 'Web.Market.Seller', { Name: x.seller }))}</small>` : ''}</span>
           <span class="num">${esc(t('Web.Market.Gold', { Gold: x.price }))}</span>${x.mine ? '<span></span>' : `<button class="btn" data-buy="${x.item}">${ico('purse')}${esc(t('Web.Market.Buy'))}</button>`}</div>`).join('')}
-        ${(m.lux || []).map(x => `<div class="row"><span class="nm">${esc(x.name)}<small>${esc(t('Web.Market.Units', { Units: x.units }))}</small></span>
+        ${(m.lux || []).map(x => `<div class="row"><span class="nm">${esc(x.name)}<small>${esc(t(x.strategic ? 'Web.Market.StrategicUnits' : 'Web.Market.Units', { Units: x.units }))}</small></span>
           <span class="num">${esc(t('Web.Market.BuyUnit', { Gold: x.price }))}</span><button class="btn" data-lux="${esc(x.id)}" data-city="${m.h}">${ico('purse')}${esc(t('Web.Market.Buy'))}</button></div>`).join('')}</div>`
         : `<p class="none">${esc(t('Web.Market.NoGoods'))}</p>`}`).join('');
   }
