@@ -22,7 +22,7 @@
 | `XW:Frontend/XWFrontGameMode` | [BASE.Shell](META/游戏流程.md) |
 | `XW:Game/XWConsoleCommands` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
 | `XW:Game/XWDemoGameMode` | [BASE.Shell](META/游戏流程.md) |
-| `XW:Game/XWDemoPlayerController` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
+| `XW:Game/XWDemoPlayerController` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md)、[UI.NoticeCard](../3-Art/UI/布告.md)、[UI.StoryView](../3-Art/UI/剧情界面.md) |
 | `XW:Game/XWDemoPlayerControllerShell` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
 | `XW:Game/XWDevCommands` | [DRIVE.PlayerInput](DRIVE/玩家输入与开发命令.md) |
 | `XW:Game/XWGameUserSettings` | [BASE.Shell](META/游戏流程.md) |
@@ -61,8 +61,6 @@
 | `XW:UI/SXWMapGenPage` | [UI.NewGameWizard](../3-Art/UI/开局向导.md) |
 | `XW:UI/SXWMapLabelLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/SXWNewGameWizard` | [UI.NewGameWizard](../3-Art/UI/开局向导.md) |
-| `XW:UI/SXWNoticeCard` | [UI.NoticeCard](../3-Art/UI/布告.md) |
-| `XW:UI/SXWNoticeLog` | [UI.LogPanel](../3-Art/UI/日志面板.md) |
 | `XW:UI/SXWNotifyBar` | [UI.NotifyBar](../3-Art/UI/通知栏.md) |
 | `XW:UI/SXWOraclePanel` | [UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md) |
 | `XW:UI/SXWPersonPanel` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
@@ -71,13 +69,11 @@
 | `XW:UI/SXWSavePage` | [UI.SavePage](../3-Art/UI/存档页.md) |
 | `XW:UI/SXWSettingsPanel` | [UI.Settings](../3-Art/UI/设置.md) |
 | `XW:UI/SXWStarChart` | [UI.StarChart](../3-Art/UI/星位图.md) |
-| `XW:UI/SXWStoryView` | [UI.StoryView](../3-Art/UI/剧情界面.md) |
 | `XW:UI/SXWTileHighlightLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/SXWTileResourceLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/SXWTileYieldLayer` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/SXWTopBar` | [UI.TopBar](../3-Art/UI/顶栏.md) |
 | `XW:UI/SXWTrialPanel` | [UI.TrialPanel](../3-Art/UI/闯关弹窗.md) |
-| `XW:UI/SXWViewpointBar` | [UI.ViewpointBar](../3-Art/UI/视角条.md) |
 | `XW:UI/SXWVoiceBubbles` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
 | `XW:UI/SXWWebLayer` | [UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `XW:UI/SXWWorkshopPage` | [UI.Workshop](../3-Art/UI/工坊.md) |

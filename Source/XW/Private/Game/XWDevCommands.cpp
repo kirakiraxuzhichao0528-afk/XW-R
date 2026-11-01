@@ -3176,14 +3176,6 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeStarChart());
 	}
 
-	void UnitTab(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Unit.Tab <0 overview | 1 relations | 2 family>")); return; }
-		PC->SetPersonTabForDev(FCString::Atoi(*Args[0]));
-		XW_DEV_LOG(TEXT("Person panel switched to page %s"), *Args[0]);
-	}
-
 	void CityTab(const TArray<FString>& Args)
 	{
 		AXWDemoPlayerController* PC = GetPC(GetMode());
@@ -4120,7 +4112,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevModAdd, "XW.Mod.Add", "Debug: attach modifier entries to a target (not saved). Usage: XW.Mod.Add <tile|city|civ|person|world> [target] <effect> <value> [| condition ...] [; ...]", ModAddCmd)
 	XW_DEV_COMMAND(GXWDevModClear, "XW.Mod.Clear", "Debug: remove all entries added by XW.Mod.Add", ModClearCmd)
 	XW_DEV_COMMAND(GXWDevRange, "XW.Range", "Tiles, people and cities within a range around a tile, with distances (skeleton spatial: Hex / Cliff / Walk / Adjacent). Usage: XW.Range <range Id | Hex:N | Cliff:N | Walk:N | Adjacent:1> <tile index | city:N>", RangeCmd)
-	XW_DEV_COMMAND(GXWDevUnitTab, "XW.Unit.Tab", "Switches the person panel tab (for screenshots, redo 1f). Usage: XW.Unit.Tab <0 overview | 1 relations | 2 family>", UnitTab)
 	XW_DEV_COMMAND(GXWDevCityPlaceAt, "XW.City.PlaceAt", "While placing a district / wonder, clicks a tile; with confirm, also clicks the queue button in the dialog. Usage: XW.City.PlaceAt <tile> [confirm]", CityPlaceAt)
 	XW_DEV_COMMAND(GXWDevCityPanel, "XW.City.Panel", "Prints the city panel (each item enabled or not and why; select a city first); with a number, clicks item n first (from 0). Usage: XW.City.Panel [n]", CityPanel)
 	XW_DEV_COMMAND(GXWDevUnitPanel, "XW.Unit.Panel", "Prints the person panel (each button enabled or not and why); with a number, clicks button n first (from 0). Usage: XW.Unit.Panel [n]", UnitPanel)

@@ -36,7 +36,6 @@ class SXWTileYieldLayer;
 class SXWTileResourceLayer;
 class SXWTileHighlightLayer;
 struct FXWMapHighlights;
-class SXWViewpointBar;
 class SWidget;
 class AXWDemoGameMode;
 
@@ -265,8 +264,6 @@ public:
 	/** 城市面板换到第几页（0 产出 · 1 购买 · 2 人 · 3 城防；开发命令 `XW.City.Tab`，截图验收用） */
 	/** 没选城时先选犹格的首都（验收用） */
 	void OpenCityTabForDev(int32 Tab);
-	/** 人物面板切页签（0 概况、1 关系；截图用，重做落地 1f） */
-	void SetPersonTabForDev(int32 Tab) { if (PersonPanelWidget.IsValid()) { PersonPanelWidget->SetTab(Tab); } }
 	/** 放置模式里当作点了一格；bConfirm = 弹了确认框就当作点了「排下」（开发命令 `XW.City.PlaceAt`，A-8b）。返回现在的状态一句话 */
 	FString PlaceAtForDev(int32 Tile, bool bConfirm);
 
@@ -722,7 +719,6 @@ private:
 
 	// 人物面板（A-7a）
 	TSharedPtr<SWidget> PersonPanelRoot;
-	TSharedPtr<SXWPersonPanel> PersonPanelWidget;
 	FXWPersonPanelData PersonPanelData;
 	double PersonPanelAt = -1.0;
 	/** 按世界重算面板；bForce = 不管上次什么时候算的（选人、下令之后） */

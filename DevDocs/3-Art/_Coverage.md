@@ -54,7 +54,7 @@
 | [BASE.Combat](../2-Systems/NATIONS/战斗.md) | NATIONS | 在跑 | 保留 | [UI.BattleBar](UI/出手顺序条.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.CombatState](../2-Systems/NATIONS/交战状态与数值.md) | NATIONS | 在跑 | 保留 | [UI.BattleBar](UI/出手顺序条.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Relations](../2-Systems/NATIONS/文明关系.md) | NATIONS | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Vision](../2-Systems/NATIONS/视野与认知.md) | NATIONS | 在跑 | 保留 | [UI.ViewpointBar](UI/视角条.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
+| [BASE.Vision](../2-Systems/NATIONS/视野与认知.md) | NATIONS | 在跑 | 保留 | — | [ART.MapRenderer](Visual/地图渲染器.md) | 没有界面展示 |
 | [LAND.Diplomacy](../2-Systems/NATIONS/外交.md) | NATIONS | 在跑 | 保留 | [UI.DealTable](UI/谈判桌.md)、[UI.DiploPanel](UI/外交面板.md) | — |  |
 | [LAND.Monsters](../2-Systems/NATIONS/怪物.md) | NATIONS | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Landmarks](../2-Systems/GODS/神迹.md) | GODS | 在跑 | 保留 | — | — | 没有界面展示 |

@@ -40,7 +40,6 @@ flowchart LR
   UI_Style["界面风格<br/>UI.Style"]
   UI_TopBar["顶栏<br/>UI.TopBar"]
   UI_TrialPanel["闯关弹窗<br/>UI.TrialPanel"]
-  UI_ViewpointBar["视角条<br/>UI.ViewpointBar"]
   UI_WebLayer["网页界面层<br/>UI.WebLayer"]
   UI_Workshop["工坊<br/>UI.Workshop"]
   UI_GameUI --> UI_PolicyPanel
@@ -82,7 +81,6 @@ flowchart LR
   class UI_Style tbd
   class UI_TopBar tbd
   class UI_TrialPanel tbd
-  class UI_ViewpointBar tbd
   class UI_WebLayer tbd
   class UI_Workshop tbd
 ```

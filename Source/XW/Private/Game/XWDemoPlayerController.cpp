@@ -37,13 +37,10 @@
 #include "MapGen/MapGenContext.h"
 #include "Render/XWMapCameraPawn.h"
 #include "UI/SXWGameUI.h"
-#include "UI/SXWNoticeCard.h"
-#include "UI/SXWStoryView.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
 #include "Progress/ProgressTree.h"
-#include "UI/SXWNoticeLog.h"
 #include "UI/SXWNewGameWizard.h"
 #include "UI/SXWTileYieldLayer.h"
 #include "UI/SXWTileResourceLayer.h"
@@ -413,42 +410,7 @@ void AXWDemoPlayerController::BuildGameHud()
 	BattleNote->SetVisibility(EVisibility::Collapsed);
 	GEngine->GameViewport->AddViewportWidgetContent(BattleNoteRoot.ToSharedRef(), ZOrderCapitalBanner + 1);
 
-	// 人物面板（A-7a）：左下角，选中人时出现
-	PersonPanelRoot = SNew(SBox)
-		.HAlign(HAlign_Left)
-		.VAlign(VAlign_Bottom)
-		.Padding(FMargin(24.0f, 0.0f, 0.0f, 24.0f))
-		.Visibility_Lambda([WeakThis]()
-		{
-			const bool bShow = WeakThis.IsValid() && !WeakThis->WebUI.IsValid() && WeakThis->SelectedPerson.IsSet() && WeakThis->PersonPanelData.bValid && !WeakThis->bCapitalPicking;   // 网页层开着时换成网页人物卡（L9a-6）
-			return bShow ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
-		})
-		[
-			SAssignNew(PersonPanelWidget, SXWPersonPanel)
-			.DataGetter([WeakThis]() -> const FXWPersonPanelData* { return WeakThis.IsValid() ? &WeakThis->PersonPanelData : nullptr; })
-			.OnAction_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelAction(Index); } })
-			.OnSlot_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPersonPanelSlot(Code, Index); } })
-			.OnSelectPerson_Lambda([WeakThis](FPersonHandle Who) { if (WeakThis.IsValid()) { WeakThis->SelectPerson(Who); } })   // 家族页点人（2f）
-		];
-	GEngine->GameViewport->AddViewportWidgetContent(PersonPanelRoot.ToSharedRef(), ZOrderHud);
-
-	// 城市面板（A-8a）：右侧、回合条上方，选中本国城时出现（选了人就收起）
-	CityPanelRoot = SNew(SBox)
-		.HAlign(HAlign_Right)
-		.VAlign(VAlign_Bottom)
-		.Padding(FMargin(0.0f, 0.0f, 24.0f, 148.0f))   // 让出右下的结束回合缎带（R-9）
-		.Visibility_Lambda([WeakThis]()
-		{
-			const bool bShow = WeakThis.IsValid() && !WeakThis->WebUI.IsValid() && WeakThis->CityPanelData.bValid && !WeakThis->SelectedPerson.IsSet() && !WeakThis->bCapitalPicking   // 网页层在时换成网页城市页（L9a-7）
-				&& WeakThis->MapLabels.IsValid() && WeakThis->MapLabels->SelectedCity.IsSet();
-			return bShow ? EVisibility::SelfHitTestInvisible : EVisibility::Collapsed;
-		})
-		[
-			SNew(SXWCityPanel)
-			.DataGetter([WeakThis]() -> const FXWCityPanelData* { return WeakThis.IsValid() ? &WeakThis->CityPanelData : nullptr; })
-			.OnEntry_Lambda([WeakThis](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnCityPanelEntry(Index); } })
-		];
-	GEngine->GameViewport->AddViewportWidgetContent(CityPanelRoot.ToSharedRef(), ZOrderHud);
+	// 人物卡、城市面板是网页的（L9a-6 / L9a-7；L9a-16 删了 Slate 的）
 
 	// 放置提示条与确认框搬进网页（L9a-16，用户定 3 甲）：话题 place
 
@@ -2822,12 +2784,12 @@ FString AXWDemoPlayerController::PlaceAtForDev(int32 Tile, bool bConfirm)
 {
 	if (!bPlacing) { return TEXT("not in placement mode (click a district or wonder with XW.City.Panel n first)"); }
 	OnPlacementClick(Tile);
-	if (PlaceConfirmRoot.IsValid())
+	if (bConfirmOpen)
 	{
 		if (!bConfirm) { return TEXT("confirm dialog shown (add confirm to click queue)"); }
-		const int32 T = PlaceConfirmTile;
+		TFunction<void()> Fn = MoveTemp(PendingConfirm);
 		ClosePlaceConfirm();
-		IssuePlacement(T);
+		if (Fn) { Fn(); }
 	}
 	return bPlacing ? TEXT("still in placement mode (cannot place on this tile? see the hint bar)") : TEXT("queued, left placement mode");
 }
@@ -4266,13 +4228,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 	//    ⚠️ 面板开着时键盘走 Slate，再按 L 关掉由面板自己处理
 	if (WasInputKeyJustPressed(EKeys::L))
 	{
-		if (WebUI.IsValid())   // 网页日志页（L9a-13）：开着再按 L 关（网页那边收到 L 也只会关）；别的整页开着时不开
-		{
-			if (WebPage == TEXT("log")) { WebUI->Call(TEXT("close"), TEXT("\"\"")); }
-			else if (WebPage.IsEmpty()) { WebUI->Call(TEXT("open"), TEXT("\"log\"")); }
-			return;
-		}
-		ToggleNoticeLog();
+		ToggleNoticeLog();   // 网页日志页：开着再按 L 关
 		return;
 	}
 
@@ -4612,85 +4568,10 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 
 void AXWDemoPlayerController::ToggleNoticeLog()
 {
-	if (!GEngine || !GEngine->GameViewport)
-	{
-		return;
-	}
-
-	// --- 关 ---
-	if (bNoticeLogOpen)
-	{
-		if (NoticeLogRoot.IsValid())
-		{
-			GEngine->GameViewport->RemoveViewportWidgetContent(NoticeLogRoot.ToSharedRef());
-		}
-		NoticeLogRoot.Reset();
-		bNoticeLogOpen = false;
-		RestoreInputAfterNotice();
-		return;
-	}
-
-	// --- 开 ---
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	if (Mode == nullptr)
-	{
-		return;
-	}
-
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-
-	// ⭐ 每次现建 —— ⚠️ 日志会变（又弹了新的、读了别的档），
-	//    ⭐⭐ 现建就不会出现「打开时还是上次那份」。
-	// 编年史页（C2）：按犹格文明（玩家）的视角，局里没有犹格文明时全部
-	TArray<FChronicleEntry> Chronicle;
-	if (const FXWWorld* Sim = Mode->GetSimWorld())
-	{
-		const FCivilizationHandle Viewer = XWChronicle::FindPlayerCiv(*Sim);
-		for (const FChronicleEntry& E : Sim->GetChronicle().GetEntries())
-		{
-			if (XWChronicle::IsVisibleTo(E, Viewer)) { Chronicle.Add(E); }
-		}
-	}
-
-	// 剧情页（A-3f3）：全部文明的剧情记录都给（用户定：别国的剧情玩家也看得到）
-	TArray<FXWStoryLogRow> Stories;
-	if (const FXWWorld* Sim = Mode->GetSimWorld())
-	{
-		for (const FStoryRecord& R : Sim->StoryState.Records)
-		{
-			FXWStoryLogRow& Row = Stories.AddDefaulted_GetRef();
-			Row.Turn = R.Turn;
-			Row.Civ = R.CivName;
-			Row.bYog = R.Civ.IsSet() && Sim->IsPlayerControlled(R.Civ);
-			Row.Summary = R.Summary;
-			Row.Choices = XWStoryEngine::DescribeChoices(*Sim, R);
-			Row.Status = R.bAwaitingPlayer ? 2 : R.bAwaitingModel ? 4 : R.bByPlayer ? 1 : R.bByModel ? 3 : 0;
-			Row.Reason = R.ModelReason;
-		}
-	}
-
-	NoticeLogRoot = SNew(SXWNoticeLog)
-		.Records(Mode->GetNoticeLog())
-		.Chronicle(MoveTemp(Chronicle))
-		.Stories(MoveTemp(Stories))
-		.InitialTab(NoticeLogTab)
-		.OnTabChanged_Lambda([WeakThis](int32 Tab)
-		{
-			if (WeakThis.IsValid()) { WeakThis->NoticeLogTab = Tab; }
-		})
-		.OnClose_Lambda([WeakThis]()
-		{
-			if (WeakThis.IsValid())
-			{
-				WeakThis->ToggleNoticeLog();
-			}
-		});
-
-	GEngine->GameViewport->AddViewportWidgetContent(NoticeLogRoot.ToSharedRef(), ZOrderNoticeLog);
-	bNoticeLogOpen = true;
-
-	SetCameraLocked(true);
-	RestoreInputAfterNotice();
+	// 网页日志页（L9a-13；L9a-16 起旧的 Slate 布告记录删了，布告是日志页的第一个页签）：开着就关；别的整页开着时不开
+	if (!WebUI.IsValid()) { return; }
+	if (WebPage == TEXT("log")) { WebUI->Call(TEXT("close"), TEXT("\"\"")); }
+	else if (WebPage.IsEmpty()) { WebUI->Call(TEXT("open"), TEXT("\"log\"")); }
 }
 
 void AXWDemoPlayerController::RestoreInputAfterNotice()
@@ -4742,10 +4623,6 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bDiploOpen && DiploRoot.IsValid())   // 外交（E-4c）
 	{
 		Focus = DiploRoot;
-	}
-	else if (bNoticeLogOpen && NoticeLogRoot.IsValid())
-	{
-		Focus = NoticeLogRoot;
 	}
 	else if (bPauseMenuOpen && PauseMenu.IsValid())
 	{
@@ -4881,35 +4758,6 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 		WebUI->Call(TEXT("open"), TEXT("\"story\""));
 		WebUI->RefreshSoon();
 		return;
-	}
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	Root = SNew(SXWStoryView)
-		.Kind(Story->Kind)
-		.Speaker(FText::FromString(XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding)))
-		.Body(FText::FromString(XWStory::FormatText(*World, Page.Text, Session.Binding)))
-		.Options(Options)
-		.ContinueText(Continue)
-		.Image(Story->Kind == EStoryKind::Opening ? Page.Image : XWStory::GetSpeakerPortrait(Page))
-		.PageIndex(Session.Page + 1)
-		.PageTotal(Story->Pages.Num())
-		.OnChoose_Lambda([WeakThis, bAdvisor](int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnStoryChoose(bAdvisor, Index); } })
-		.OnSkip_Lambda([WeakThis, bAdvisor]() { if (WeakThis.IsValid()) { WeakThis->EndStory(bAdvisor); } });
-
-	if (bAdvisor)
-	{
-		GEngine->GameViewport->AddViewportWidgetContent(Root.ToSharedRef(), ZOrderAdvisor);   // 不挡操作：不改输入
-		return;
-	}
-	GEngine->GameViewport->AddViewportWidgetContent(Root.ToSharedRef(), ZOrderStory);
-	bStoryOpen = true;
-	SetCameraLocked(true);
-	if (!bNoticeOpen)   // 布告开着时焦点留给布告，关了再回到这里（RestoreInputAfterNotice）
-	{
-		FInputModeUIOnly InputMode;
-		InputMode.SetWidgetToFocus(Root);
-		InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-		SetInputMode(InputMode);
-		bShowMouseCursor = true;
 	}
 }
 
