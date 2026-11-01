@@ -151,8 +151,26 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "沙滩宽（厘米）", ClampMin = "0"))
 	float PixelTerrainBeachCm = 26.0f;
 
-	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "河流半宽（厘米）", ClampMin = "0"))
-	float PixelTerrainRiverCm = 20.0f;
+	// --- 河流（DevDocs/5-Flow/Plans/河流.md；2026-11-01 用户在样张 Scripts/three/river.html 里定的数）---
+	// 河边按顶点连成河道，中线切角平滑、左右摆动、宽窄起伏；水面贴河边高度上 1 厘米，高度变了挂水帘；地表按到中线的距离画河床与湿土
+
+	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "水宽（厘米）", ClampMin = "4"))
+	float RiverWidthCm = 60.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "摆动（厘米）", ClampMin = "0"))
+	float RiverMeanderCm = 8.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "宽窄起伏（比例）", ClampMin = "0", ClampMax = "0.8"))
+	float RiverWidthVariance = 0.4f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "拐角圆滑（切角次数）", ClampMin = "0", ClampMax = "6"))
+	int32 RiverSmoothPasses = 4;
+
+	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "湿岸（厘米）", ClampMin = "0"))
+	float RiverWetCm = 7.0f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "跌水白沫", ClampMin = "0", ClampMax = "1"))
+	float RiverFoam = 0.3f;
 
 	/** 丘陵格在画面上额外加高（只改画面，模拟层的高度层不变；站位跟着加；坡格不加）。美术总纲 A1-07：起伏靠高度差 */
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "丘陵加高（厘米）", ClampMin = "0"))
@@ -671,6 +689,34 @@ private:
 	/** 生成像素地块与河流水面；高度层与坡向由 BuildKayKitTiles 从模拟层取好传进来 */
 	void BuildPixelTerrain(const struct FWorldGenResult& Result, const TArray<int32>& Tiers,
 		const TMap<int32, EHexDirection>& SlopeDirs);
+
+	/** 河流（河流 R-2 ~ R-4）：河道中线、水面、水帘与崖脚白沫、到河道的距离图；读 PixelCornerZ / PixelCenterZ */
+	void BuildRivers(const struct FWorldGenResult& Result, float ZLift);
+
+	/** 跌水：水帘（段 0）、崖脚与崖顶的白沫和白沫球（段 1） */
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> RiverFallComponent;
+
+	/** 到河道的距离图（厘米，< 0 = 水面下），地表材质读它画河床、湿土 */
+	UPROPERTY(Transient)
+	TObjectPtr<class UTexture2D> RiverSdfTexture;
+
+	/** 同一张距离图的 CPU 一份（装饰让开河），格距 RiverSdfStep */
+	TArray<float> RiverSdfCm;
+	FVector2D RiverSdfMin = FVector2D::ZeroVector;
+	int32 RiverSdfW = 0;
+	int32 RiverSdfH = 0;
+	static constexpr float RiverSdfStep = 10.0f;
+
+	/** 地块几何每格 6 个角与格心的高度（局部，未加 ZLift），BuildPixelTerrain 填 */
+	TArray<float> PixelCornerZ;
+	TArray<float> PixelCenterZ;
+
+	/** 局部坐标一点的地块顶面高度（未加 ZLift；按格心 + 六角扇形插值）；没建过图返回很低的值 */
+	float PixelGroundZ(float X, float Y) const;
+
+	/** 局部坐标一点到河道的距离（厘米，< 0 = 水面下）；没有河返回很大的值 */
+	float RiverSdfAt(float X, float Y) const;
 
 	/** 上一次画边界时看到的 `FCityRegistry::GetBorderVersion()`。−1 保证首次必建 */
 	int32 LastBorderVersion = -1;

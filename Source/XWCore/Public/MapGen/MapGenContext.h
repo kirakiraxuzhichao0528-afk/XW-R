@@ -116,6 +116,8 @@ public:
 
 	/** 内容兜底（L9c 地图 M2）：就地改出来的神迹几座、改了几格；补放的资源几处、为它改了几格 */
 	int32 LandmarkCarved = 0;
+	/** 台地工序的河谷削低了几格（2026-11-01） */
+	int32 RiverValleyLowered = 0;
 	int32 LandmarkCarvedTiles = 0;
 	int32 ResourceTopUps = 0;
 	int32 ResourceCarvedTiles = 0;

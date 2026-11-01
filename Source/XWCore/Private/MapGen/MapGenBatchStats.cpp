@@ -85,6 +85,26 @@ void Accumulate(const FMapGenContext& Context, double ElapsedMs,
 	S.LandCells += LandThisMap;
 	S.TotalCells += HexCount;
 
+	// --- 河边落差（2026-11-01 河谷）：每条边只数一次 ---
+	if (Context.HexRiverEdges.Num() == HexCount && Context.HexTerrace.Num() == HexCount)
+	{
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			if (!Context.IsHexLand(Index)) { continue; }
+			if (Context.HexTerrace[Index].bStranded) { ++S.StrandedTiles; }
+			for (int32 D = 0; D < HexDirectionCount; ++D)
+			{
+				if ((Context.HexRiverEdges[Index] & (1u << D)) == 0) { continue; }
+				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+				if (Nb == INDEX_NONE || Nb < Index || !Context.IsHexLand(Nb)) { continue; }
+				++S.RiverBankEdges;
+				if (Context.HexTerrace[Index].Tier != Context.HexTerrace[Nb].Tier) { ++S.RiverTierCliffEdges; }
+				else if (Context.HexElevation[Index] != Context.HexElevation[Nb]) { ++S.RiverReliefWallEdges; }
+			}
+		}
+		S.RiverValleyLowered += Context.RiverValleyLowered;
+	}
+
 	const float LandRatio = HexCount > 0 ? (float)LandThisMap / (float)HexCount : 0.0f;
 	S.LandRatioSum += LandRatio;
 	S.LandRatioMin = FMath::Min(S.LandRatioMin, LandRatio);
@@ -354,6 +374,10 @@ FString FMapGenBatchStats::ToReport() const
 		TEXT("Riverside    %.1f%% of land\n"), Pct((double)LandNextToRiverCells, Land));
 	Out += FString::Printf(
 		TEXT("Lakes        average %.1f tiles per map\n"), (double)LakeCells / Maps);
+	Out += FString::Printf(
+		TEXT("River banks  %.0f land-both edges per map   tier cliff %.1f%%   relief wall %.1f%%   valley lowered %.1f tiles per map   stranded %.1f tiles per map\n"),
+		(double)RiverBankEdges / Maps, Pct((double)RiverTierCliffEdges, (double)RiverBankEdges), Pct((double)RiverReliefWallEdges, (double)RiverBankEdges),
+		(double)RiverValleyLowered / Maps, (double)StrandedTiles / Maps);
 
 	Out += TEXT("\n--- Content ---\n");
 	Out += FString::Printf(

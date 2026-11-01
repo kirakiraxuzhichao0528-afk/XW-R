@@ -34,7 +34,7 @@ namespace
 		uint32 FogC;
 		float Vig, Star, Day;
 	};
-	const FLambKey Keys[] =
+	const FLambKey LambKeys[] =
 	{
 		{ 0.0f,  0x0b0a22, 0x2a2048, 0x9aa8ff, 0.7f, 0x5a52a0, 0x22161e, 1.0f,  0x15102a, 0.6f,  1.0f,  0.25f },
 		{ 4.5f,  0x0f0f2c, 0x2e2650, 0x9aa8ff, 0.7f, 0x5a52a0, 0x22161e, 1.0f,  0x18142e, 0.6f,  1.0f,  0.25f },
@@ -204,9 +204,9 @@ void UXWLambLookComponent::Apply(bool bMoveSun)
 {
 	if (!bBuilt) { return; }
 	int32 I = 0;
-	while (I < UE_ARRAY_COUNT(Keys) - 2 && Keys[I + 1].H <= Hour) { ++I; }
-	const FLambKey& A = Keys[I];
-	const FLambKey& B = Keys[I + 1];
+	while (I < UE_ARRAY_COUNT(LambKeys) - 2 && LambKeys[I + 1].H <= Hour) { ++I; }
+	const FLambKey& A = LambKeys[I];
+	const FLambKey& B = LambKeys[I + 1];
 	const float T = FMath::Clamp((Hour - A.H) / FMath::Max(B.H - A.H, 0.001f), 0.0f, 1.0f);
 	auto L = [T](float X, float Y) { return X + (Y - X) * T; };
 

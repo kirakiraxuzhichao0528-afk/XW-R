@@ -203,6 +203,7 @@ namespace
 			XW_FLOAT(G, "TerraceSlopeChance", TerraceSlopeChance, 0.0f, 1.0f);
 			XW_INT(G, "TerraceSlopeSpacing", TerraceSlopeSpacing, 0.0f, 6.0f);
 			XW_INT(G, "TerraceStranded", TerraceStrandedMaxSize, 0.0f, 100.0f);
+			XW_INT(G, "TerraceRiverValley", TerraceRiverValley, 0.0f, 1.0f);
 		}
 	
 		{

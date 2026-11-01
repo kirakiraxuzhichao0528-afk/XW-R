@@ -475,6 +475,9 @@ struct FMapGenParams
 	/** 补坡后仍接不上、且不超过这么多格的平台算孤台（按山处理；2026-10-03 用户定 7） */
 	int32 TerraceStrandedMaxSize = 7;
 
+	/** 河谷（2026-11-01 用户定，DevDocs/5-Flow/Plans/河流.md）：1 = 河边高的一格、隔河的邻格全都比它低时削到那些邻格里最高的一层（只削一遍，不往上游传）；0 = 关 */
+	int32 TerraceRiverValley = 1;
+
 	// --- Pass 10 资源 -------------------------------------------------
 	/** 各类资源占陆地格的比例（安抚物不上地图，ER-6-11g pre-1） */
 	float BonusResourceDensity = 0.11f;

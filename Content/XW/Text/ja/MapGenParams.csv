@@ -109,6 +109,7 @@ MapGenDebug.TerraceSlopeChance,坂を置く割合（0~1）
 MapGenDebug.TerraceSlopeSpacing,別の段の坂どうしの最小間隔（マス）
 MapGenDebug.TerraceSmooth,段分け後の平滑化回数
 MapGenDebug.TerraceStranded,孤立した台地の上限（マス）
+MapGenDebug.TerraceRiverValley,河谷：川岸の高いマスを対岸が全て低いとき同じ段まで削る（1 有効・0 無効）
 MapGenDebug.WSeparate,出られない高地の評価倍率
 MapGenDebug.GroupRelief,地形の混ざりと山
 MapGenDebug.TempNoiseAmp,気温の大ノイズ

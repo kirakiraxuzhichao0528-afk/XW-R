@@ -166,6 +166,35 @@ void FTerracePass::Execute(FMapGenContext& Context)
 		}
 	}
 
+	// 1c''. 河谷（2026-11-01 用户定，DevDocs/5-Flow/Plans/河流.md）：两侧都是陆地的河边，高的那格隔河的邻格全都比它低时，
+	//       削到那些邻格里最高的一层。只削一遍、按削之前的层算，不往上游传——河每往下跌一层，必有一条河边夹在一高一低之间，
+	//       那一条留着画成跌水；这里只抹掉河沿着台地边走的长段（不然整面崖壁都画成水）。削完交给下面的「限制相邻落差」，外面一圈跟着降
+	Context.RiverValleyLowered = 0;
+	if (Params.TerraceRiverValley > 0 && Context.HexRiverEdges.Num() == HexCount)
+	{
+		TArray<int8> Before;
+		Before.SetNumUninitialized(HexCount);
+		for (int32 Index = 0; Index < HexCount; ++Index) { Before[Index] = Out[Index].Tier; }
+		for (int32 Index = 0; Index < HexCount; ++Index)
+		{
+			const uint8 Bits = Context.HexRiverEdges[Index];
+			if (Bits == 0 || !IsLand(Index)) { continue; }
+			int32 Highest = INDEX_NONE;
+			for (int32 D = 0; D < HexDirectionCount; ++D)
+			{
+				if ((Bits & (1u << D)) == 0) { continue; }
+				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(D));
+				if (Nb != INDEX_NONE && IsLand(Nb)) { Highest = FMath::Max<int32>(Highest, Before[Nb]); }
+			}
+			if (Highest != INDEX_NONE && Highest < Before[Index])
+			{
+				Out[Index].Tier = static_cast<int8>(Highest);
+				++Context.RiverValleyLowered;
+			}
+		}
+		UE_LOG(LogTemp, Log, TEXT("[MapGen] River valley: lowered %d tiles"), Context.RiverValleyLowered);
+	}
+
 	// 1d. 限制相邻落差：两格都是能走的陆地（不是山）时最多差 TerraceMaxStep 层，高的往下削，直到不再变。挨着山、挨着水的断崖不管
 	if (Params.TerraceMaxStep > 0)
 	{

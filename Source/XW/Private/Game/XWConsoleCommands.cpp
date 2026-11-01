@@ -1004,8 +1004,8 @@ static void ListEquipment(const TArray<FString>& Args)
 }
 
 /**
- * 地图生成批量统计（L9c 地图 M1）：XW.MapGen.Batch [张数=50] [宽=80] [高=52] [起始种子=1] [old]
- * old = 关掉地形混合与山的新参数（温度降水噪声、分档抖动、丘陵度、脊线与孤山、大平原、台地），近似原来的做法，拿来对比；第一张图的调试图写进 Saved/XW/MapGenBatch/
+ * 地图生成批量统计（L9c 地图 M1）：XW.MapGen.Batch [张数=50] [宽=80] [高=52] [起始种子=1] [old] [novalley]
+ * novalley = 关掉台地工序的河谷（2026-11-01，对比用）；old = 关掉地形混合与山的新参数（温度降水噪声、分档抖动、丘陵度、脊线与孤山、大平原、台地），近似原来的做法，拿来对比；第一张图的调试图写进 Saved/XW/MapGenBatch/
  */
 static void RunMapGenBatch(const TArray<FString>& Args)
 {
@@ -1014,6 +1014,7 @@ static void RunMapGenBatch(const TArray<FString>& Args)
 	const int32 Height = FMath::Clamp(ArgInt(Args, 2, 52), 8, 400);
 	const int32 FirstSeed = ArgInt(Args, 3, 1);
 	const bool bOld = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("old"), ESearchCase::IgnoreCase); });
+	const bool bNoValley = Args.ContainsByPredicate([](const FString& A) { return A.Equals(TEXT("novalley"), ESearchCase::IgnoreCase); });
 	FMapGenBatchStats Stats;
 	for (int32 I = 0; I < Count; ++I)
 	{
@@ -1021,6 +1022,7 @@ static void RunMapGenBatch(const TArray<FString>& Args)
 		Params.Seed = FirstSeed + I;
 		Params.HexWidth = Width;
 		Params.HexHeight = Height;
+		if (bNoValley) { Params.TerraceRiverValley = 0; }
 		if (bOld)
 		{
 			Params.TempNoiseAmp = Params.TempDetailAmp = Params.RainNoiseAmp = 0.0f;
@@ -1048,7 +1050,7 @@ static void RunMapGenBatch(const TArray<FString>& Args)
 
 static FAutoConsoleCommand GXWMapGenBatch(
 	TEXT("XW.MapGen.Batch"),
-	TEXT("Generates maps in a batch and prints statistics. Usage: XW.MapGen.Batch [count=50] [width=80] [height=52] [first seed=1] [old]"),
+	TEXT("Generates maps in a batch and prints statistics. Usage: XW.MapGen.Batch [count=50] [width=80] [height=52] [first seed=1] [old] [novalley]"),
 	FConsoleCommandWithArgsDelegate::CreateStatic(&RunMapGenBatch));
 
 static FAutoConsoleCommand GXWListEquipment(

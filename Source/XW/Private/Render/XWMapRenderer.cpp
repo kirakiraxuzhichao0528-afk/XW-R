@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Render/XWMapRenderer.h"
+#include "Algo/Reverse.h"
 #include "World/LandmarkTypes.h"
 
 #include "Hex/HexGrid.h"
@@ -200,6 +201,12 @@ AXWMapRenderer::AXWMapRenderer()
 	PixelRiverComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	PixelRiverComponent->SetCastShadow(false);
 	PixelRiverComponent->bUseAsyncCooking = false;
+
+	RiverFallComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("RiverFall"));
+	RiverFallComponent->SetupAttachment(RootComponent);
+	RiverFallComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	RiverFallComponent->SetCastShadow(false);
+	RiverFallComponent->bUseAsyncCooking = false;
 
 	// 「画面」后处理：不限范围、优先级压过观感关卡里的体积
 	LookPostComponent = CreateDefaultSubobject<UPostProcessComponent>(TEXT("LookPost"));
@@ -587,6 +594,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 	ClearKayKitLayers();
 	PixelTerrainComponent->ClearAllMeshSections();
 	PixelRiverComponent->ClearAllMeshSections();
+	RiverFallComponent->ClearAllMeshSections();
 
 	if (!Result.IsValid())
 	{
@@ -2319,7 +2327,11 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 			const int32 H3 = Hash(Index, Salt + I * 13 + 3);
 			const float Ang = (H1 % 360) * PI / 180.0f;
 			const float Rad = (N == 1 || Row.Radius <= 0.0f) ? 0.0f : Row.Radius * (0.3f + 0.7f * (H2 % 100) / 99.0f);
-			const FVector Pos(Centre.X + FMath::Cos(Ang) * Rad, Centre.Y + FMath::Sin(Ang) * Rad, TopZ + ZLift);
+			const float PX = Centre.X + FMath::Cos(Ang) * Rad, PY = Centre.Y + FMath::Sin(Ang) * Rad;
+			if (RiverSdfAt(PX, PY) < 12.0f) { continue; }   // 河流 R-5：落进河带的不放
+			// 陆地按实际地面高度放（丘陵、山挨河压了角，坡上不悬空）；水上的（礁石、浮冰）照旧贴水面
+			const bool bWaterTile = Result.Map.GetTile(Index).IsWater();
+			const FVector Pos(PX, PY, (bWaterTile ? TopZ : PixelGroundZ(PX, PY)) + ZLift);
 			const int32 Pick = H3 % Row.Models.Num();
 			AddDecorAsset(Row.Models[Pick], Pos, 60.0f * (H1 % 6) + (H2 % 40) - 20.0f, ScaleOf(Row, H2) * Row.ModelScales[Pick] * SizeMul);
 		}
@@ -2351,7 +2363,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				const FVector2D P(Centre.X + FMath::Cos(Ang) * Rad, Centre.Y + FMath::Sin(Ang) * Rad);
 				bool bFar = true;
 				for (const FVector2D& Q : Placed) { bFar &= FVector2D::DistSquared(P, Q) > 70.0f * 70.0f; }
-				if (!bFar) { continue; }
+				if (!bFar || RiverSdfAt(P.X, P.Y) < 25.0f) { continue; }   // 组半宽约 30 厘米：离河带 25 厘米以内不放（河流 R-5）
 				Placed.Add(P);
 				const int32 H3 = Hash(Index, 215 + I * 17);
 				const FString& Picked = Pool[H3 % Pool.Num()];
@@ -2372,7 +2384,7 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 					{
 						Layer->SetCullDistances((int32)(GroundDecorCullCm * 0.85f), (int32)GroundDecorCullCm);
 					}
-					float Z = TopZ;
+					float Z = SlopeDown ? TopZ : PixelGroundZ(P.X, P.Y);
 					if (SlopeDown)
 					{
 						const float Along = FVector2D::DotProduct(P - FVector2D(Centre.X, Centre.Y), *SlopeDown);   // 往低边为正
@@ -2545,11 +2557,27 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 			}
 			else
 			{
-				Z = Tier * LayerH + PixelReliefLift(Result.Map.GetTile(Index).Elevation);
+				// 丘陵、山挨河那条边的两个角不加画面加高（河流 R-5，2026-11-01）：斜着落进河里，格心不变（站位照旧）
+				const uint8 RiverBits = Result.Map.GetTile(Index).RiverEdges;
+				const bool bRiverCorner = (RiverBits & (1u << static_cast<uint8>(GetEdgeDirection(K)))) != 0
+					|| (RiverBits & (1u << static_cast<uint8>(GetEdgeDirection(K + 5)))) != 0;
+				Z = Tier * LayerH + (bRiverCorner ? 0.0f : PixelReliefLift(Result.Map.GetTile(Index).Elevation));
 			}
 			CornerZ[Index * 6 + K] = Z;
 		}
 	}
+	// 格心：坡取六角平均；平地、丘陵、山取本层顶 + 画面加高（压了角也不变，和 TileTopZCache 一致）
+	TArray<float> CenterZ;
+	CenterZ.SetNumUninitialized(TileCount);
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		float Sum = 0.0f;
+		for (int32 K = 0; K < 6; ++K) { Sum += CornerZ[Index * 6 + K]; }
+		CenterZ[Index] = (Tiers[Index] < 0 || SlopeDirs.Contains(Index)) ? Sum / 6.0f
+			: Tiers[Index] * LayerH + PixelReliefLift(Result.Map.GetTile(Index).Elevation);
+	}
+	PixelCornerZ = CornerZ;
+	PixelCenterZ = CenterZ;
 
 	// --- 格子信息图 ---------------------------------------------------------
 	TArray<FColor> Info;
@@ -2602,7 +2630,7 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("HexRadius"), HexRadius);
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("NoiseCm"), TerrainEdgeNoiseCm);
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("BeachCm"), PixelTerrainBeachCm);
-		PixelTerrainMaterial->SetScalarParameterValue(TEXT("RiverCm"), PixelTerrainRiverCm);
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("WetCm"), RiverWetCm);
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("GridAlpha"), TerrainGridAlpha);
 	}
 
@@ -2638,16 +2666,11 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 
 					// 顶面：中心 + 六角扇形；法线取斜面法线（平地朝上）
 					FVector P[6];
-					float Sum = 0.0f;
-					for (int32 K = 0; K < 6; ++K)
-					{
-						P[K] = FVector(C + CornerOffsets[K], Z[K] + ZLift);
-						Sum += Z[K];
-					}
+					for (int32 K = 0; K < 6; ++K) { P[K] = FVector(C + CornerOffsets[K], Z[K] + ZLift); }
 					FVector Up = ((P[2] - P[0]) ^ (P[4] - P[0])).GetSafeNormal();
 					if (Up.Z < 0.0) { Up = -Up; }
 					const int32 Base = V.Num();
-					V.Add(FVector(C, Sum / 6.0f + ZLift));
+					V.Add(FVector(C, CenterZ[Index] + ZLift));
 					N.Add(Up);
 					UV.Add(FVector2D::ZeroVector);
 					for (int32 K = 0; K < 6; ++K) { V.Add(P[K]); N.Add(Up); UV.Add(FVector2D::ZeroVector); }
@@ -2670,7 +2693,11 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 						V.Add(FVector(C + CornerOffsets[B], FMath::Min(Gb, Z[B]) + ZLift));
 						V.Add(FVector(C + CornerOffsets[A], FMath::Min(Ga, Z[A]) + ZLift));
 						for (int32 K = 0; K < 4; ++K) { N.Add(Wn); }
-						for (int32 K = 0; K < 4; ++K) { UV.Add(FVector2D::ZeroVector); }
+						// UV.x = 离崖底的高度：地表材质在崖脚画湿痕用（河流 R-4）
+						UV.Add(FVector2D(Z[A] - FMath::Min(Ga, Z[A]), 0.0f));
+						UV.Add(FVector2D(Z[B] - FMath::Min(Gb, Z[B]), 0.0f));
+						UV.Add(FVector2D::ZeroVector);
+						UV.Add(FVector2D::ZeroVector);
 						AddTri(T, V, S, S + 1, S + 2, Wn);
 						AddTri(T, V, S, S + 2, S + 3, Wn);
 					}
@@ -2684,96 +2711,9 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		}
 	}
 
-	// --- 河流水面：沿每条河流边一条薄带，取两侧较低的高度 -----------------------
-	UMaterialInterface* RiverMat = KayKitRiverMaterial ? KayKitRiverMaterial.Get() : KayKitWaterMaterial.Get();
-	TArray<FVector> RV;
-	TArray<int32> RT;
-	TArray<FVector> RN;
-	const float HalfRiver = FMath::Max(PixelTerrainRiverCm, 1.0f) * 0.85f;
-	// 瀑布（L-1f）：记下每段河的两个端点；同一个河流顶点上高的那段末端挂一片竖直水帘，垂到最低那段的高度
-	struct FRiverEnd { FVector2D P; FVector2D Across; float Z; int32 Tile; };
-	TArray<FRiverEnd> RiverEnds;
-	TMap<FIntPoint, float> VertexLowZ;
-	auto VertexKey = [](const FVector2D& P) { return FIntPoint(FMath::RoundToInt(P.X), FMath::RoundToInt(P.Y)); };
-	for (int32 Index = 0; Index < TileCount; ++Index)
-	{
-		const FTile& Tile = Result.Map.GetTile(Index);
-		if (Tile.RiverEdges == 0 || Tile.IsWater()) { continue; }
-		const FVector C3 = GetTileWorldLocation(Index, MapW, MapH);
-		const FVector2D C(C3.X, C3.Y);
-		for (int32 E = 0; E < 6; ++E)
-		{
-			const EHexDirection Dir = GetEdgeDirection(E);
-			if ((Tile.RiverEdges & (1u << static_cast<uint8>(Dir))) == 0) { continue; }
-			const int32 Nb = Grid.GetNeighbor(Index, Dir);
-			if (Nb != INDEX_NONE && !Result.Map.GetTile(Nb).IsWater() && Nb < Index) { continue; }   // 一条边只铺一次
-			const int32 A = E, B = (E + 1) % 6;
-			float Za = CornerZ[Index * 6 + A], Zb = CornerZ[Index * 6 + B];
-			if (Nb != INDEX_NONE && !Result.Map.GetTile(Nb).IsWater())
-			{
-				Za = FMath::Min(Za, CornerZ[Nb * 6 + (E + 4) % 6]);
-				Zb = FMath::Min(Zb, CornerZ[Nb * 6 + (E + 3) % 6]);
-			}
-			const FVector2D Pa = C + CornerOffsets[A];
-			const FVector2D Pb = C + CornerOffsets[B];
-			const FVector2D Along = (Pb - Pa).GetSafeNormal();
-			const FVector2D Across = XWKayKit::DirVector(static_cast<int32>(Dir));
-			const FVector2D Ea = Pa - Along * HalfRiver, Eb = Pb + Along * HalfRiver;   // 两头多伸一点，拐角处接上
-			const float Drop = 2.0f;
-			const int32 S = RV.Num();
-			RV.Add(FVector(Ea - Across * HalfRiver, Za + ZLift - Drop));
-			RV.Add(FVector(Eb - Across * HalfRiver, Zb + ZLift - Drop));
-			RV.Add(FVector(Eb + Across * HalfRiver, Zb + ZLift - Drop));
-			RV.Add(FVector(Ea + Across * HalfRiver, Za + ZLift - Drop));
-			for (int32 K = 0; K < 4; ++K) { RN.Add(FVector::UpVector); }
-			AddTri(RT, RV, S, S + 1, S + 2, FVector::UpVector);
-			AddTri(RT, RV, S, S + 2, S + 3, FVector::UpVector);
+	// --- 河流（河流 R-2 ~ R-4）：中线、水面、跌水、距离图 -------------------------
+	BuildRivers(Result, ZLift);
 
-			RiverEnds.Add({ Pa, Across, Za, Index });
-			RiverEnds.Add({ Pb, Across, Zb, Index });
-			float& LowA = VertexLowZ.FindOrAdd(VertexKey(Pa), TNumericLimits<float>::Max());
-			LowA = FMath::Min(LowA, Za);
-			float& LowB = VertexLowZ.FindOrAdd(VertexKey(Pb), TNumericLimits<float>::Max());
-			LowB = FMath::Min(LowB, Zb);
-		}
-	}
-	FString FallWhere;
-	int32 Falls = 0;
-	for (const FRiverEnd& End : RiverEnds)
-	{
-		const float Low = VertexLowZ.FindRef(VertexKey(End.P));
-		if (End.Z <= Low + 5.0f) { continue; }
-		// 水帘：竖在顶点上、横跨河宽，两面都铺（从哪边看都看得见）
-		const float Drop = 2.0f;
-		const FVector Top0(End.P - End.Across * HalfRiver, End.Z + ZLift - Drop);
-		const FVector Top1(End.P + End.Across * HalfRiver, End.Z + ZLift - Drop);
-		const FVector Bot1(End.P + End.Across * HalfRiver, Low + ZLift - Drop);
-		const FVector Bot0(End.P - End.Across * HalfRiver, Low + ZLift - Drop);
-		const FVector Face = FVector(-End.Across.Y, End.Across.X, 0.0);
-		for (int32 Side = 0; Side < 2; ++Side)
-		{
-			const FVector Want = Side == 0 ? Face : -Face;
-			const int32 S = RV.Num();
-			RV.Add(Top0); RV.Add(Top1); RV.Add(Bot1); RV.Add(Bot0);
-			for (int32 K = 0; K < 4; ++K) { RN.Add(Want); }
-			AddTri(RT, RV, S, S + 1, S + 2, Want);
-			AddTri(RT, RV, S, S + 2, S + 3, Want);
-		}
-		++Falls;
-		const int32 FallRow = End.Tile / MapW;
-		if (FallWhere.Len() < 40 && FallRow >= MapH / 3 && FallRow <= MapH * 2 / 3)
-		{
-			FallWhere += FString::Printf(TEXT(" %d,%d"), End.Tile % MapW, FallRow);
-		}
-	}
-	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain waterfalls: %d at%s"), Falls, *FallWhere);
-	if (RV.Num() > 0)
-	{
-		TArray<FVector2D> UV;
-		UV.SetNumZeroed(RV.Num());
-		PixelRiverComponent->CreateMeshSection_LinearColor(0, RV, RT, RN, UV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
-		if (RiverMat) { PixelRiverComponent->SetMaterial(0, RiverMat); }
-	}
 	// 截近景用：报几处坡的坐标（XW.Look.Goto <列> <行>）
 	{
 		FString Where;
@@ -2787,24 +2727,8 @@ void AXWMapRenderer::BuildPixelTerrain(const FWorldGenResult& Result, const TArr
 		}
 		UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain slopes:%s"), *Where);
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain: %d sections, %d vertices, %d river quads"),
-		Section, TotalVerts, RV.Num() / 4);
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Pixel terrain: %d sections, %d vertices"), Section, TotalVerts);
 }
-
-void AXWMapRenderer::FlushKayKitCustomData()
-{
-	// ⚠️ SetCustomDataValue 在循环里一律传 bMarkRenderStateDirty=false ——
-	//    十万格 × 6 个值逐个标脏会把构建拖垮。所有实例填完后在这里统一标一次。
-	for (TPair<FName, TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Pair : KayKitLayers)
-	{
-		if (Pair.Value && Pair.Value->GetInstanceCount() > 0)
-		{
-			Pair.Value->MarkRenderStateDirty();
-		}
-	}
-}
-
-
 
 namespace
 {
@@ -2841,6 +2765,586 @@ namespace
 			Style, *Name, *Name);
 	}
 }
+
+float AXWMapRenderer::PixelGroundZ(float X, float Y) const
+{
+	const int32 Tile = LocalPointToTile(X, Y);
+	if (Tile == INDEX_NONE || !PixelCenterZ.IsValidIndex(Tile) || !PixelCornerZ.IsValidIndex(Tile * 6 + 5)) { return -100000.0f; }
+	const FVector C = GetTileWorldLocation(Tile, LastMapWidth, LastMapHeight);
+	const float HalfWidth = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2D Corner[6] =
+	{
+		FVector2D(0.0, -HexRadius), FVector2D(HalfWidth, -HexRadius * 0.5), FVector2D(HalfWidth, HexRadius * 0.5),
+		FVector2D(0.0, HexRadius), FVector2D(-HalfWidth, HexRadius * 0.5), FVector2D(-HalfWidth, -HexRadius * 0.5),
+	};
+	const FVector2D P(X - C.X, Y - C.Y);
+	const float Cz = PixelCenterZ[Tile];
+	// 扇形三角（格心、角 K、角 K+1）里的重心坐标
+	for (int32 K = 0; K < 6; ++K)
+	{
+		const FVector2D& A = Corner[K];
+		const FVector2D& B = Corner[(K + 1) % 6];
+		const double Det = A.X * B.Y - A.Y * B.X;
+		const double U = (P.X * B.Y - P.Y * B.X) / Det, V = (A.X * P.Y - A.Y * P.X) / Det;
+		if (U >= -1e-4 && V >= -1e-4 && U + V <= 1.0 + 1e-4)
+		{
+			return Cz + U * (PixelCornerZ[Tile * 6 + K] - Cz) + V * (PixelCornerZ[Tile * 6 + (K + 1) % 6] - Cz);
+		}
+	}
+	return Cz;
+}
+
+float AXWMapRenderer::RiverSdfAt(float X, float Y) const
+{
+	const int32 I = FMath::FloorToInt((X - RiverSdfMin.X) / RiverSdfStep), J = FMath::FloorToInt((Y - RiverSdfMin.Y) / RiverSdfStep);
+	return (I >= 0 && J >= 0 && I < RiverSdfW && J < RiverSdfH && RiverSdfCm.Num() == RiverSdfW * RiverSdfH) ? RiverSdfCm[J * RiverSdfW + I] : 1e9f;
+}
+
+namespace
+{
+	// 河流中线的摆动、宽窄起伏用的平滑值噪声（与样张 river.html 的 vnoise 同一个做法）
+	float RiverHash(int32 I, int32 J)
+	{
+		uint32 H = static_cast<uint32>(I) * 374761393u + static_cast<uint32>(J) * 668265263u;
+		H = (H ^ (H >> 13)) * 1274126177u;
+		H ^= H >> 16;
+		return H / 4294967295.0f;
+	}
+
+	float RiverNoise(float X, float Y)
+	{
+		const int32 I = FMath::FloorToInt(X), J = FMath::FloorToInt(Y);
+		const float FX = X - I, FY = Y - J, U = FX * FX * (3.0f - 2.0f * FX), V = FY * FY * (3.0f - 2.0f * FY);
+		const float A = RiverHash(I, J), B = RiverHash(I + 1, J), C = RiverHash(I, J + 1), D = RiverHash(I + 1, J + 1);
+		return (A + (B - A) * U + (C - A) * V + (A - B - C + D) * U * V) * 2.0f - 1.0f;
+	}
+
+	/** 河道中线上的一个采样点（局部坐标，Z 未加 ZLift） */
+	struct FRiverSample
+	{
+		FVector2D P;
+		FVector2D N;          // 法线（垂直于流向，水平）
+		float HalfLeft = 0.0f;   // 沿 +N 的半宽（悬空的一侧会收窄）
+		float HalfRight = 0.0f;  // 沿 −N 的半宽
+		float HalfWidth = 0.0f;
+		float Z = 0.0f;
+		bool bHidden = false; // 中线本身悬空（伸进海里那截）：不画
+	};
+}
+
+void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
+{
+	const FHexGrid& Grid = Result.Map.GetGrid();
+	const int32 MapW = Grid.GetWidth();
+	const int32 MapH = Grid.GetHeight();
+	const int32 TileCount = Grid.GetTileCount();
+	if (PixelCornerZ.Num() != TileCount * 6 || PixelCenterZ.Num() != TileCount) { return; }
+
+	const float HalfW = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2D CornerOffsets[6] =
+	{
+		FVector2D(0.0, -HexRadius), FVector2D(HalfW, -HexRadius * 0.5), FVector2D(HalfW, HexRadius * 0.5),
+		FVector2D(0.0, HexRadius), FVector2D(-HalfW, HexRadius * 0.5), FVector2D(-HalfW, -HexRadius * 0.5),
+	};
+	auto CenterOf = [&](int32 T) { const FVector C = GetTileWorldLocation(T, MapW, MapH); return FVector2D(C.X, C.Y); };
+	auto KeyOf = [](const FVector2D& P) { return FIntPoint(FMath::RoundToInt(P.X), FMath::RoundToInt(P.Y)); };
+	auto IsWaterTile = [&](int32 T) { return T == INDEX_NONE || Result.Map.GetTile(T).IsWater(); };
+	const float SeaZ = WaterDepth;
+
+	// --- 1. 河边 → 顶点图 ----------------------------------------------------
+	struct FVert { FVector2D P; TArray<int32> Edges; TArray<int32> Tiles; };
+	struct FEdge { int32 A = INDEX_NONE; int32 B = INDEX_NONE; };
+	TMap<FIntPoint, int32> VertOf;
+	TArray<FVert> Verts;
+	TArray<FEdge> Edges;
+	TSet<FIntPoint> EdgeSeen;
+	auto VertId = [&](const FVector2D& P)
+	{
+		const FIntPoint K = KeyOf(P);
+		if (const int32* Found = VertOf.Find(K)) { return *Found; }
+		FVert V;
+		V.P = P;
+		const int32 Id = Verts.Add(V);
+		VertOf.Add(K, Id);
+		return Id;
+	};
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		const FTile& Tile = Result.Map.GetTile(Index);
+		if (Tile.RiverEdges == 0) { continue; }
+		for (int32 E = 0; E < 6; ++E)
+		{
+			const EHexDirection Dir = GetEdgeDirection(E);
+			if ((Tile.RiverEdges & (1u << static_cast<uint8>(Dir))) == 0) { continue; }
+			const int32 Nb = Grid.GetNeighbor(Index, Dir);
+			if (Tile.IsWater() && IsWaterTile(Nb)) { continue; }   // 两侧都是水的边是海
+			const FVector2D C = CenterOf(Index);
+			const int32 A = VertId(C + CornerOffsets[E]), B = VertId(C + CornerOffsets[(E + 1) % 6]);
+			const FIntPoint Pair(FMath::Min(A, B), FMath::Max(A, B));
+			if (EdgeSeen.Contains(Pair)) { continue; }
+			EdgeSeen.Add(Pair);
+			const int32 Id = Edges.Add({ A, B });
+			Verts[A].Edges.Add(Id);
+			Verts[B].Edges.Add(Id);
+		}
+	}
+	if (Edges.Num() == 0)
+	{
+		RiverSdfCm.Reset();
+		RiverSdfW = RiverSdfH = 0;
+		return;
+	}
+	// 每个顶点挨着哪几格
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		const FVector2D C = CenterOf(Index);
+		for (int32 K = 0; K < 6; ++K)
+		{
+			if (const int32* Found = VertOf.Find(KeyOf(C + CornerOffsets[K]))) { Verts[*Found].Tiles.Add(Index); }
+		}
+	}
+	auto TouchesWater = [&](int32 V) { for (int32 T : Verts[V].Tiles) { if (IsWaterTile(T)) { return true; } } return false; };
+	auto CornerZAt = [&](int32 T, int32 V)
+	{
+		const FIntPoint K = KeyOf(Verts[V].P);
+		const FVector2D C = CenterOf(T);
+		for (int32 I = 0; I < 6; ++I) { if (KeyOf(C + CornerOffsets[I]) == K) { return PixelCornerZ[T * 6 + I]; } }
+		return PixelCenterZ[T];
+	};
+
+	// --- 2. 连成河道：从端点、汇流点出发走到下一个端点或汇流点 ----------------------
+	TArray<TArray<int32>> Lines;
+	TArray<bool> EdgeUsed;
+	EdgeUsed.Init(false, Edges.Num());
+	auto Walk = [&](int32 Start, int32 FirstEdge)
+	{
+		TArray<int32> Line = { Start };
+		int32 Cur = Start, Ed = FirstEdge;
+		while (Ed != INDEX_NONE && !EdgeUsed[Ed])
+		{
+			EdgeUsed[Ed] = true;
+			Cur = Edges[Ed].A == Cur ? Edges[Ed].B : Edges[Ed].A;
+			Line.Add(Cur);
+			Ed = INDEX_NONE;
+			if (Verts[Cur].Edges.Num() == 2)
+			{
+				for (int32 Next : Verts[Cur].Edges) { if (!EdgeUsed[Next]) { Ed = Next; } }
+			}
+		}
+		Lines.Add(MoveTemp(Line));
+	};
+	for (int32 V = 0; V < Verts.Num(); ++V)
+	{
+		if (Verts[V].Edges.Num() == 2) { continue; }
+		for (int32 Ed : Verts[V].Edges) { if (!EdgeUsed[Ed]) { Walk(V, Ed); } }
+	}
+	for (int32 Ed = 0; Ed < Edges.Num(); ++Ed) { if (!EdgeUsed[Ed]) { Walk(Edges[Ed].A, Ed); } }   // 成环的（少见）
+
+	// --- 3. 每条河道 → 采样点 ----------------------------------------------
+	struct FEdgeInfo { FVector2D A, B; float Za = 0.0f, Zb = 0.0f; bool bShift = false; FVector2D Low = FVector2D::ZeroVector; };
+	TArray<TArray<FRiverSample>> LineSamples;
+	for (TArray<int32>& Line : Lines)
+	{
+		if (Line.Num() < 2) { continue; }
+		if (TouchesWater(Line[0]) && !TouchesWater(Line.Last())) { Algo::Reverse(Line); }   // 入海的一头放最后
+		const bool bMouth = TouchesWater(Line.Last());
+		const bool bSource = Verts[Line[0]].Edges.Num() == 1 && !TouchesWater(Line[0]);
+
+		TArray<FEdgeInfo> Info;
+		for (int32 N = 0; N + 1 < Line.Num(); ++N)
+		{
+			FEdgeInfo E;
+			E.A = Verts[Line[N]].P;
+			E.B = Verts[Line[N + 1]].P;
+			// 这条边两侧的陆地格：两个顶点都挨着的格
+			TArray<int32, TInlineAllocator<2>> Sides;
+			for (int32 T : Verts[Line[N]].Tiles) { if (!IsWaterTile(T) && Verts[Line[N + 1]].Tiles.Contains(T)) { Sides.Add(T); } }
+			if (Sides.Num() == 0) { E.Za = E.Zb = SeaZ; Info.Add(E); continue; }
+			E.Za = TNumericLimits<float>::Max();
+			E.Zb = TNumericLimits<float>::Max();
+			for (int32 T : Sides) { E.Za = FMath::Min(E.Za, CornerZAt(T, Line[N])); E.Zb = FMath::Min(E.Zb, CornerZAt(T, Line[N + 1])); }
+			if (Sides.Num() == 2)
+			{
+				const int32 S0 = Sides[0], S1 = Sides[1];
+				const bool bCliff = FMath::Max(FMath::Abs(CornerZAt(S0, Line[N]) - CornerZAt(S1, Line[N])), FMath::Abs(CornerZAt(S0, Line[N + 1]) - CornerZAt(S1, Line[N + 1]))) > 5.0f;
+				// 两侧有落差，或一侧是丘陵 / 山（压了角，边上一样高，往格心是上坡）：水整条挪到低的一侧
+				if (bCliff || FMath::Abs(PixelCenterZ[S0] - PixelCenterZ[S1]) > 5.0f)
+				{
+					const float H0 = CornerZAt(S0, Line[N]) + CornerZAt(S0, Line[N + 1]) + PixelCenterZ[S0];
+					const float H1 = CornerZAt(S1, Line[N]) + CornerZAt(S1, Line[N + 1]) + PixelCenterZ[S1];
+					const FVector2D Mid = (E.A + E.B) * 0.5;
+					E.bShift = true;
+					E.Low = (CenterOf(H0 > H1 ? S1 : S0) - Mid).GetSafeNormal();
+				}
+			}
+			Info.Add(E);
+		}
+		const int32 NumE = Info.Num();
+		auto ZOf = [&](float U)
+		{
+			if (bMouth && U > NumE + 0.02f) { return SeaZ; }
+			const int32 N = FMath::Clamp(FMath::FloorToInt(U), 0, NumE - 1);
+			const float T = FMath::Clamp(U - N, 0.0f, 1.0f);
+			return FMath::Lerp(Info[N].Za, Info[N].Zb, T);
+		};
+
+		// 控制点：每条边取 1/4、3/4 两点（要挪的边挪到低的一侧），两头加端点；入海的伸进海里 45 厘米
+		const float Shift = RiverWidthCm * 0.5f + 4.0f;
+		TArray<FVector> Ctrl;   // X、Y、U
+		Ctrl.Add(FVector(Info[0].A, 0.0));
+		for (int32 N = 0; N < NumE; ++N)
+		{
+			for (const float T : { 0.25f, 0.75f })
+			{
+				const FVector2D P = FMath::Lerp(Info[N].A, Info[N].B, T) + (Info[N].bShift ? Info[N].Low * Shift : FVector2D::ZeroVector);
+				Ctrl.Add(FVector(P, N + T));
+			}
+		}
+		const FVector2D Last = Verts[Line.Last()].P;
+		Ctrl.Add(FVector(Last, NumE));
+		if (bMouth)
+		{
+			FVector2D Sea = FVector2D::ZeroVector;
+			int32 Count = 0;
+			for (int32 T : Verts[Line.Last()].Tiles) { if (IsWaterTile(T)) { Sea += CenterOf(T); ++Count; } }
+			if (Count > 0) { Ctrl.Add(FVector(Last + (Sea / Count - Last).GetSafeNormal() * 45.0, NumE + 0.6)); }
+		}
+		// 切角平滑（Chaikin）
+		for (int32 Pass = 0; Pass < RiverSmoothPasses; ++Pass)
+		{
+			TArray<FVector> Next;
+			Next.Reserve(Ctrl.Num() * 2);
+			Next.Add(Ctrl[0]);
+			for (int32 I = 0; I + 1 < Ctrl.Num(); ++I) { Next.Add(Ctrl[I] * 0.75 + Ctrl[I + 1] * 0.25); Next.Add(Ctrl[I] * 0.25 + Ctrl[I + 1] * 0.75); }
+			Next.Add(Ctrl.Last());
+			Ctrl = MoveTemp(Next);
+		}
+		// 按弧长 5 厘米重采样
+		struct FRaw { FVector2D P; float U; float S; };
+		TArray<FRaw> Raw;
+		float Acc = 0.0f;
+		for (int32 I = 0; I + 1 < Ctrl.Num(); ++I)
+		{
+			const FVector2D P(Ctrl[I].X, Ctrl[I].Y), Q(Ctrl[I + 1].X, Ctrl[I + 1].Y);
+			const float L = FVector2D::Distance(P, Q);
+			const int32 Steps = FMath::Max(1, FMath::CeilToInt(L / 5.0f));
+			for (int32 S = 0; S < Steps; ++S)
+			{
+				const float T = float(S) / Steps;
+				Raw.Add({ FMath::Lerp(P, Q, T), FMath::Lerp(float(Ctrl[I].Z), float(Ctrl[I + 1].Z), T), Acc + L * T });
+			}
+			Acc += L;
+		}
+		Raw.Add({ FVector2D(Ctrl.Last().X, Ctrl.Last().Y), float(Ctrl.Last().Z), Acc });
+
+		TArray<FRiverSample> Samples;
+		Samples.SetNum(Raw.Num());
+		for (int32 I = 0; I < Raw.Num(); ++I)
+		{
+			const FRaw& A = Raw[FMath::Max(0, I - 2)];
+			const FRaw& B = Raw[FMath::Min(Raw.Num() - 1, I + 2)];
+			const FVector2D Tan = (B.P - A.P).GetSafeNormal();
+			const FVector2D Nrm(-Tan.Y, Tan.X);
+			const FEdgeInfo& E = Info[FMath::Clamp(FMath::FloorToInt(Raw[I].U), 0, NumE - 1)];
+			const float Meander = RiverMeanderCm * RiverNoise(Raw[I].P.X / 180.0f, Raw[I].P.Y / 180.0f) * 1.4f * (E.bShift ? 0.3f : 1.0f);
+			const float Taper = bSource ? FMath::Min(1.0f, 0.7f + Raw[I].S / 400.0f) : 1.0f;   // 源头略窄；入海不加宽
+			FRiverSample& S = Samples[I];
+			S.P = Raw[I].P + Nrm * Meander;
+			S.N = Nrm;
+			S.HalfWidth = RiverWidthCm * 0.5f * (1.0f + RiverWidthVariance * RiverNoise(Raw[I].P.X / 130.0f + 11.0f, Raw[I].P.Y / 130.0f - 7.0f)) * Taper;
+			S.Z = ZOf(Raw[I].U);
+		}
+		// 跳变点挪到中线下地面第一次比上游水面低 5 厘米的那一点（崖边、海岸线）：上游的水铺到崖边，下游从崖脚开始
+		for (int32 B = 1; B < Samples.Num(); ++B)
+		{
+			const float Hi = Samples[B - 1].Z, Lo = Samples[B].Z;
+			if (Hi - Lo <= 4.0f) { continue; }
+			int32 K = INDEX_NONE;
+			for (int32 J = FMath::Max(1, B - 40); J < FMath::Min(Samples.Num(), B + 60); ++J)
+			{
+				if (PixelGroundZ(Samples[J].P.X, Samples[J].P.Y) < Hi - 5.0f) { K = J; break; }
+			}
+			if (K == INDEX_NONE) { continue; }
+			if (K > B) { for (int32 J = B; J < K; ++J) { Samples[J].Z = Hi; } }
+			else { for (int32 J = K; J < B; ++J) { Samples[J].Z = Lo; } }
+			B = FMath::Max(B, K);
+		}
+		// 悬空的地方收窄：水面比地面高出 6 厘米以上的一侧往中线收；中线本身悬空的不画
+		for (FRiverSample& S : Samples)
+		{
+			auto Floating = [&](const FVector2D& P) { return PixelGroundZ(P.X, P.Y) < S.Z - 6.0f; };
+			if (Floating(S.P)) { S.bHidden = true; continue; }
+			for (int32 Side = 0; Side < 2; ++Side)
+			{
+				const FVector2D Dir = Side == 0 ? S.N : -S.N;
+				float Lo = 0.0f, Hi = S.HalfWidth;
+				if (!Floating(S.P + Dir * Hi)) { Lo = Hi; }
+				else { for (int32 It = 0; It < 6; ++It) { const float Mid = (Lo + Hi) * 0.5f; if (Floating(S.P + Dir * Mid)) { Hi = Mid; } else { Lo = Mid; } } }
+				(Side == 0 ? S.HalfLeft : S.HalfRight) = Lo;
+			}
+		}
+		LineSamples.Add(MoveTemp(Samples));
+	}
+
+	// --- 4. 水面带、水帘、白沫 -----------------------------------------------
+	TArray<FVector> RV, FV, OV;
+	TArray<int32> RT, FT, OT;
+	TArray<FVector> RN, FN, ON;
+	TArray<FVector2D> RUV, FUV0, FUV1, OUV0, OUV1;
+	int32 FallCount = 0;
+	auto AddFoamDisc = [&](const FVector2D& C, float Z, float Radius)
+	{
+		const int32 Base = OV.Num();
+		OV.Add(FVector(C, Z + ZLift)); ON.Add(FVector::UpVector); OUV0.Add(FVector2D::ZeroVector); OUV1.Add(FVector2D(Radius, 0.0f));
+		constexpr int32 Seg = 16;
+		for (int32 I = 0; I < Seg; ++I)
+		{
+			const float A = 2.0f * PI * I / Seg;
+			const FVector2D O(FMath::Cos(A) * Radius, FMath::Sin(A) * Radius);
+			OV.Add(FVector(C + O, Z + ZLift)); ON.Add(FVector::UpVector); OUV0.Add(O); OUV1.Add(FVector2D(Radius, 0.0f));
+		}
+		for (int32 I = 0; I < Seg; ++I) { OT.Add(Base); OT.Add(Base + 1 + (I + 1) % Seg); OT.Add(Base + 1 + I); }
+	};
+	// 低模白沫球：一个二十面体（UV1.y = 1 → 白沫材质整块白）
+	auto AddPuff = [&](const FVector& C, float Radius)
+	{
+		static const float G = 1.618034f;
+		static const FVector Ico[12] = { {-1, G, 0}, {1, G, 0}, {-1, -G, 0}, {1, -G, 0}, {0, -1, G}, {0, 1, G}, {0, -1, -G}, {0, 1, -G}, {G, 0, -1}, {G, 0, 1}, {-G, 0, -1}, {-G, 0, 1} };
+		static const int32 Faces[60] = { 0,11,5, 0,5,1, 0,1,7, 0,7,10, 0,10,11, 1,5,9, 5,11,4, 11,10,2, 10,7,6, 7,1,8, 3,9,4, 3,4,2, 3,2,6, 3,6,8, 3,8,9, 4,9,5, 2,4,11, 6,2,10, 8,6,7, 9,8,1 };
+		for (int32 F = 0; F < 20; ++F)
+		{
+			const FVector A = Ico[Faces[F * 3]].GetSafeNormal(), B = Ico[Faces[F * 3 + 1]].GetSafeNormal(), Cc = Ico[Faces[F * 3 + 2]].GetSafeNormal();
+			const FVector Nrm = ((A + B + Cc) / 3.0f).GetSafeNormal();
+			const int32 Base = OV.Num();
+			for (const FVector& P : { A, B, Cc }) { OV.Add(C + P * Radius); ON.Add(Nrm); OUV0.Add(FVector2D::ZeroVector); OUV1.Add(FVector2D(1.0f, 1.0f)); }
+			OT.Add(Base); OT.Add(Base + 2); OT.Add(Base + 1);
+		}
+	};
+	struct FLip { FVector2D X; FVector2D T; float Half; };
+	FString FallWhere;
+	// 水帘：贴在崖边（海岸线）那条格边上，宽 = 水带在这条边上占的那一段；冲出崖边再往下落（离崖面 ∝ √落下的高度），越往下散开一点
+	auto AddFall = [&](const FRiverSample& A, const FRiverSample& B, float HiZ, float LoZ) -> FLip
+	{
+		const int32 T1 = LocalPointToTile(A.P.X, A.P.Y), T2 = LocalPointToTile(B.P.X, B.P.Y);
+		const FVector2D F = B.P - A.P;
+		const float FL = FMath::Max(F.Size(), 1e-3f);
+		const float Hw = (A.HalfWidth + B.HalfWidth) * 0.5f;
+		FVector2D X = (A.P + B.P) * 0.5, T = A.N, Out = F / FL;
+		float Half = Hw;
+		int32 Edge = INDEX_NONE;
+		if (T1 != INDEX_NONE && T2 != INDEX_NONE)
+		{
+			for (int32 E = 0; E < 6; ++E) { if (Grid.GetNeighbor(T1, GetEdgeDirection(E)) == T2) { Edge = E; } }
+		}
+		if (Edge != INDEX_NONE)
+		{
+			const FVector2D C1 = CenterOf(T1), EA = C1 + CornerOffsets[Edge], EB = C1 + CornerOffsets[(Edge + 1) % 6];
+			T = (EB - EA).GetSafeNormal();
+			const float Den = F.X * T.Y - F.Y * T.X;   // 线段 A→B 与格边所在直线的交点
+			if (FMath::Abs(Den) > 1e-6f) { const float S = ((EA.X - A.P.X) * T.Y - (EA.Y - A.P.Y) * T.X) / Den; X = A.P + F * S; }
+			Half = FMath::Min(Hw / FMath::Max(FMath::Abs(T.X * F.Y - T.Y * F.X) / FL, 0.4f), Hw * 2.5f);
+			Out = (CenterOf(T2) - C1).GetSafeNormal();
+		}
+		if (FVector2D::DotProduct(T, A.N) < 0.0f) { T = -T; }   // 与河面的左右同向，接缝那一排不扭
+		const float Drop = HiZ - LoZ, Reach = FMath::Min(24.0f, 4.0f + Drop * 0.16f);
+		constexpr int32 Rows = 12, Cols = 6;
+		const int32 Base = FV.Num();
+		for (int32 J = 0; J <= Rows; ++J)
+		{
+			const float Fr = float(J) / Rows, Off = 0.4f + Reach * FMath::Sqrt(Fr), Spread = 1.0f + 0.18f * Fr;
+			for (int32 I = 0; I <= Cols; ++I)
+			{
+				const float G = float(I) / Cols * 2.0f - 1.0f;
+				FV.Add(FVector(X + Out * Off + T * (G * Half * Spread), HiZ - Drop * Fr + ZLift));
+				FN.Add(FVector(Out, 0.0));
+				FUV0.Add(FVector2D(float(I) / Cols, Fr));
+				FUV1.Add(FVector2D(Drop * Fr + Reach * FMath::Sqrt(Fr), 0.0f));
+			}
+		}
+		for (int32 J = 0; J < Rows; ++J)
+		{
+			for (int32 I = 0; I < Cols; ++I)
+			{
+				const int32 P = Base + J * (Cols + 1) + I, Q = P + Cols + 1;
+				FT.Append({ P, Q, P + 1, P + 1, Q, Q + 1 });
+			}
+		}
+		// 崖脚落水处一大块白沫 + 几团白沫球；崖顶翻边处一小块
+		const FVector2D Land = X + Out * (0.4f + Reach);
+		AddFoamDisc(Land, LoZ + 1.0f, Half * 1.6f);
+		AddFoamDisc(X - Out * 6.0f, HiZ + 0.6f, Half * 0.9f);
+		for (int32 K = 0; K < 7; ++K)
+		{
+			const float Ang = RiverHash(FallCount * 7 + K, 3) * 2.0f * PI, Rad = Half * (0.2f + 0.9f * RiverHash(FallCount * 7 + K, 4));
+			const float Sc = Half * (0.28f + 0.22f * RiverHash(FallCount * 7 + K, 6));
+			AddPuff(FVector(Land + FVector2D(FMath::Cos(Ang), FMath::Sin(Ang)) * Rad, LoZ - Sc * 0.35f + ZLift), Sc);
+		}
+		++FallCount;
+		// 截近景用：报几处跌水的格（XW.Look.Goto <列> <行>），优先地图中部
+		if (T1 != INDEX_NONE && FallWhere.Len() < 60 && T1 / MapW >= MapH / 4 && T1 / MapW <= MapH * 3 / 4)
+		{
+			FallWhere += FString::Printf(TEXT(" %d,%d"), T1 % MapW, T1 / MapW);
+		}
+		return { X, T, Half };
+	};
+
+	int32 SampleCount = 0;
+	for (const TArray<FRiverSample>& Samples : LineSamples)
+	{
+		float S = 0.0f;
+		int32 Prev = INDEX_NONE;
+		auto AddPair = [&](const FVector2D& L, const FVector2D& R, float Z)
+		{
+			RV.Add(FVector(L, Z + ZLift)); RV.Add(FVector(R, Z + ZLift));
+			RN.Add(FVector::UpVector); RN.Add(FVector::UpVector);
+			RUV.Add(FVector2D(0.0f, S / 100.0f)); RUV.Add(FVector2D(1.0f, S / 100.0f));
+			return RV.Num() - 2;
+		};
+		auto Link = [&](int32 A, int32 B) { RT.Append({ A, A + 1, B, A + 1, B + 1, B }); };
+		for (int32 I = 0; I < Samples.Num(); ++I)
+		{
+			const FRiverSample& P = Samples[I];
+			if (I > 0) { S += FVector2D::Distance(P.P, Samples[I - 1].P); }
+			if (I > 0 && FMath::Abs(P.Z - Samples[I - 1].Z) > 4.0f)
+			{
+				// 上游的水铺到崖边为止，下游从崖脚接上；接缝那一排落在崖边线上，和水帘顶边同一条线
+				const FRiverSample& Q = Samples[I - 1];
+				const FLip Lip = AddFall(Q, P, FMath::Max(P.Z, Q.Z) + 1.0f, FMath::Min(P.Z, Q.Z) + 1.0f);
+				const FVector2D L = Lip.X + Lip.T * Lip.Half, R = Lip.X - Lip.T * Lip.Half;
+				if (!Q.bHidden) { const int32 End = AddPair(L, R, Q.Z + 1.0f); if (Prev != INDEX_NONE) { Link(Prev, End); } }
+				Prev = P.bHidden ? INDEX_NONE : AddPair(L, R, P.Z + 1.0f);
+			}
+			if (P.bHidden) { Prev = INDEX_NONE; continue; }
+			const int32 Cur = AddPair(P.P + P.N * P.HalfLeft, P.P - P.N * P.HalfRight, P.Z + 1.0f);
+			if (Prev != INDEX_NONE) { Link(Prev, Cur); }
+			Prev = Cur;
+			++SampleCount;
+		}
+	}
+	{
+		float MaxTri = 0.0f;
+		int32 Big = 0;
+		for (int32 I = 0; I + 2 < RT.Num(); I += 3)
+		{
+			const float L = FMath::Max3((RV[RT[I]] - RV[RT[I + 1]]).Size(), (RV[RT[I + 1]] - RV[RT[I + 2]]).Size(), (RV[RT[I]] - RV[RT[I + 2]]).Size());
+			MaxTri = FMath::Max(MaxTri, L);
+			if (L > 200.0f) { ++Big; if (Big <= 3) { UE_LOG(LogTemp, Warning, TEXT("[XW.Render] River big tri %d: %s %s %s"), I / 3, *RV[RT[I]].ToString(), *RV[RT[I + 1]].ToString(), *RV[RT[I + 2]].ToString()); } }
+		}
+		UE_LOG(LogTemp, Warning, TEXT("[XW.Render] River tris %d, longest edge %.0f, over 2 m %d"), RT.Num() / 3, MaxTri, Big);
+	}
+	// 两面都要：三角形的绕向随河道方向变，不按朝向剔
+	for (int32 I = 0, N = RT.Num(); I < N; I += 3) { RT.Append({ RT[I], RT[I + 2], RT[I + 1] }); }
+	for (int32 I = 0, N = FT.Num(); I < N; I += 3) { FT.Append({ FT[I], FT[I + 2], FT[I + 1] }); }
+	for (int32 I = 0, N = OT.Num(); I < N; I += 3) { OT.Append({ OT[I], OT[I + 2], OT[I + 1] }); }
+
+	// 河面材质：水体预设的河流深水版（MI_XWRiver_<族>，Scripts/create_xw_river_fx.py；水只有 1 厘米深也按深水上色、只在岸边起白沫），没有就用海面那个
+	UMaterialInterface* RiverMat = KayKitRiverMaterial ? KayKitRiverMaterial.Get() : KayKitWaterMaterial.Get();
+	if (!bXWWaterUseRiverVariant && (!KayKitRiverMaterial || KayKitRiverMaterial == KayKitWaterMaterial))
+	{
+		for (const FXWWaterRow& Row : GXWWaterPresets)
+		{
+			if (Row.Preset != XWWaterPreset) { continue; }
+			const FString Name = FString::Printf(TEXT("MI_XWRiver_%s"), Row.Style);
+			if (UMaterialInterface* Deep = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/XW/ArtStyle/River/%s.%s"), *Name, *Name))) { RiverMat = Deep; }
+		}
+	}
+	if (RV.Num() > 0)
+	{
+		PixelRiverComponent->CreateMeshSection_LinearColor(0, RV, RT, RN, RUV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+		if (RiverMat) { PixelRiverComponent->SetMaterial(0, RiverMat); }
+	}
+	const TArray<FVector2D> NoUV;
+	if (FV.Num() > 0)
+	{
+		RiverFallComponent->CreateMeshSection_LinearColor(0, FV, FT, FN, FUV0, FUV1, NoUV, NoUV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/River/M_XWWaterfall.M_XWWaterfall")))
+		{
+			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Base, this);
+			Mid->SetScalarParameterValue(TEXT("Foam"), RiverFoam);
+			RiverFallComponent->SetMaterial(0, Mid);
+		}
+	}
+	if (OV.Num() > 0)
+	{
+		RiverFallComponent->CreateMeshSection_LinearColor(1, OV, OT, ON, OUV0, OUV1, NoUV, NoUV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/River/M_XWFallFoam.M_XWFallFoam")))
+		{
+			RiverFallComponent->SetMaterial(1, Base);
+		}
+	}
+
+	// --- 5. 到河道的距离图（10 厘米一格，编码 d ∈ [−40, 87.5] 厘米 → 0 ~ 255）--------------
+	RiverSdfMin = FVector2D(-HexRadius * 2.0f, -HexRadius * 2.0f);
+	RiverSdfW = FMath::CeilToInt((MapW * 2.0f * HalfW + HexRadius * 4.0f) / RiverSdfStep);
+	RiverSdfH = FMath::CeilToInt((MapH * 1.5f * HexRadius + HexRadius * 4.0f) / RiverSdfStep);
+	RiverSdfCm.Init(1e9f, RiverSdfW * RiverSdfH);
+	for (const TArray<FRiverSample>& Samples : LineSamples)
+	{
+		for (int32 I = 0; I + 1 < Samples.Num(); ++I)
+		{
+			const FRiverSample& A = Samples[I];
+			const FRiverSample& B = Samples[I + 1];
+			if (A.bHidden || B.bHidden) { continue; }
+			const float Reach = FMath::Max(A.HalfWidth, B.HalfWidth) + 40.0f;
+			const int32 X0 = FMath::Max(0, FMath::FloorToInt((FMath::Min(A.P.X, B.P.X) - Reach - RiverSdfMin.X) / RiverSdfStep));
+			const int32 X1 = FMath::Min(RiverSdfW - 1, FMath::CeilToInt((FMath::Max(A.P.X, B.P.X) + Reach - RiverSdfMin.X) / RiverSdfStep));
+			const int32 Y0 = FMath::Max(0, FMath::FloorToInt((FMath::Min(A.P.Y, B.P.Y) - Reach - RiverSdfMin.Y) / RiverSdfStep));
+			const int32 Y1 = FMath::Min(RiverSdfH - 1, FMath::CeilToInt((FMath::Max(A.P.Y, B.P.Y) + Reach - RiverSdfMin.Y) / RiverSdfStep));
+			const FVector2D D = B.P - A.P;
+			const float LL = FMath::Max(float(D.SizeSquared()), 1e-4f);
+			for (int32 J = Y0; J <= Y1; ++J)
+			{
+				for (int32 I2 = X0; I2 <= X1; ++I2)
+				{
+					const FVector2D Q(RiverSdfMin.X + (I2 + 0.5f) * RiverSdfStep, RiverSdfMin.Y + (J + 0.5f) * RiverSdfStep);
+					const float T = FMath::Clamp(float(FVector2D::DotProduct(Q - A.P, D)) / LL, 0.0f, 1.0f);
+					const float Dist = float(FVector2D::Distance(Q, A.P + D * T)) - FMath::Lerp(A.HalfWidth, B.HalfWidth, T);
+					float& Cell = RiverSdfCm[J * RiverSdfW + I2];
+					Cell = FMath::Min(Cell, Dist);
+				}
+			}
+		}
+	}
+	TArray<uint8> Bytes;
+	Bytes.SetNumUninitialized(RiverSdfCm.Num());
+	for (int32 K = 0; K < RiverSdfCm.Num(); ++K) { Bytes[K] = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt((RiverSdfCm[K] + 40.0f) * 2.0f), 0, 255)); }
+	RiverSdfTexture = UTexture2D::CreateTransient(RiverSdfW, RiverSdfH, PF_G8);
+	if (RiverSdfTexture)
+	{
+		RiverSdfTexture->Filter = TF_Bilinear;
+		RiverSdfTexture->SRGB = false;
+		RiverSdfTexture->AddressX = TA_Clamp;
+		RiverSdfTexture->AddressY = TA_Clamp;
+		FTexture2DMipMap& Mip = RiverSdfTexture->GetPlatformData()->Mips[0];
+		void* Data = Mip.BulkData.Lock(LOCK_READ_WRITE);
+		FMemory::Memcpy(Data, Bytes.GetData(), Bytes.Num());
+		Mip.BulkData.Unlock();
+		RiverSdfTexture->UpdateResource();
+	}
+	if (PixelTerrainMaterial && RiverSdfTexture)
+	{
+		PixelTerrainMaterial->SetTextureParameterValue(TEXT("RiverSdf"), RiverSdfTexture);
+		PixelTerrainMaterial->SetVectorParameterValue(TEXT("SdfRect"), FLinearColor(RiverSdfMin.X, RiverSdfMin.Y, RiverSdfW * RiverSdfStep, 0.0f));
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("SdfSizeY"), RiverSdfH * RiverSdfStep);   // 向量参数进自定义节点只有 RGB
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Rivers: %d lines, %d samples, %d falls, distance map %dx%d; falls at%s"), LineSamples.Num(), SampleCount, FallCount, RiverSdfW, RiverSdfH, *FallWhere);
+}
+
+void AXWMapRenderer::FlushKayKitCustomData()
+{
+	// ⚠️ SetCustomDataValue 在循环里一律传 bMarkRenderStateDirty=false ——
+	//    十万格 × 6 个值逐个标脏会把构建拖垮。所有实例填完后在这里统一标一次。
+	for (TPair<FName, TObjectPtr<UHierarchicalInstancedStaticMeshComponent>>& Pair : KayKitLayers)
+	{
+		if (Pair.Value && Pair.Value->GetInstanceCount() > 0)
+		{
+			Pair.Value->MarkRenderStateDirty();
+		}
+	}
+}
+
+
+
 
 
 bool AXWMapRenderer::ApplyWaterPreset(EXWWaterPreset Preset)

@@ -28,15 +28,15 @@ OUT = os.path.join(ROOT, 'ArtGen', 'terrain')
 DEFAULT_TEX = '/Engine/EngineResources/DefaultTexture'
 
 # 每列：深色、浅色（sRGB）。顺序 = ETerrainType（草原 平原 沙漠 苔原 雪原 海岸 大洋 湖泊）+ 崖壁 + 沙滩 + 河水
-# 画风重做（用户 2026-11-01 放行的地表样张 Scripts/three/style_ground.html 的色板）：四季各一套，顺序同上；每季一行深一行浅
+# 画风重做（用户 2026-11-01 放行的地表样张 Scripts/three/style_ground.html 的色板）：四季各一套，顺序同上；每季一行深一行浅；最后一列是河床（河流 R-4：水面下看到的颜色，压深靠近海的深水色）
 def _hx(h):
     return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16))
 #            草原                   平原                   沙漠                   苔原                   雪原                   海岸（浅海底）         大洋（深海底）         湖泊（湖底）           崖壁                   沙滩                   河水
 _SEASONS = [
-    ['#86a062/#97b06c', '#b0a85e/#bcb46c', '#d4945a/#dc9e5e', '#76927f/#82a08e', '#d8dce8/#e4e8f0', '#48aaa2/#4fb0a8', '#2a7884/#2d7f8a', '#3f8a86/#4a9a94', '#605550/#706458', '#dcc8a0/#ecdcb6', '#3fa0b0/#52b4c0'],   # 春
-    ['#7c9a58/#86a062', '#b0a050/#bca85a', '#d08c54/#d8945a', '#70887a/#7a9486', '#d6d8e4/#e2e4ee', '#44a49c/#48aaa2', '#287280/#2a7884', '#3a8480/#44928c', '#605550/#706458', '#dcc8a0/#ecdcb6', '#3a98aa/#4aacba'],   # 夏
-    ['#9a9054/#a49a5c', '#bc904a/#c89a52', '#c8844e/#d48c56', '#90805e/#9c8c6a', '#d8d6e0/#e4e2ec', '#409a94/#44a09a', '#286a7a/#2a7080', '#3a7c78/#448a84', '#605550/#706458', '#dcc8a0/#ecdcb6', '#3a8ea0/#4aa2b2'],   # 秋
-    ['#d4d2de/#e2e0ea', '#d6d0d6/#e4dfe4', '#c89868/#d4a070', '#dfe1e8/#eceef4', '#e6e6ee/#eeeef6', '#529c9e/#5aa6aa', '#2c6476/#2f6a7c', '#9cb4c4/#b8ccd8', '#605550/#706458', '#d8d2cc/#e8e2dc', '#6aa8c0/#86bcd0'],   # 冬（结冰的湖、河偏白）
+    ['#86a062/#97b06c', '#b0a85e/#bcb46c', '#d4945a/#dc9e5e', '#76927f/#82a08e', '#d8dce8/#e4e8f0', '#48aaa2/#4fb0a8', '#2a7884/#2d7f8a', '#3f8a86/#4a9a94', '#605550/#706458', '#dcc8a0/#ecdcb6', '#14344c/#1c425e'],   # 春
+    ['#7c9a58/#86a062', '#b0a050/#bca85a', '#d08c54/#d8945a', '#70887a/#7a9486', '#d6d8e4/#e2e4ee', '#44a49c/#48aaa2', '#287280/#2a7884', '#3a8480/#44928c', '#605550/#706458', '#dcc8a0/#ecdcb6', '#14344c/#1c425e'],   # 夏
+    ['#9a9054/#a49a5c', '#bc904a/#c89a52', '#c8844e/#d48c56', '#90805e/#9c8c6a', '#d8d6e0/#e4e2ec', '#409a94/#44a09a', '#286a7a/#2a7080', '#3a7c78/#448a84', '#605550/#706458', '#dcc8a0/#ecdcb6', '#14344c/#1c425e'],   # 秋
+    ['#d4d2de/#e2e0ea', '#d6d0d6/#e4dfe4', '#c89868/#d4a070', '#dfe1e8/#eceef4', '#e6e6ee/#eeeef6', '#529c9e/#5aa6aa', '#2c6476/#2f6a7c', '#9cb4c4/#b8ccd8', '#605550/#706458', '#d8d2cc/#e8e2dc', '#14344c/#1c425e'],   # 冬（结冰的湖、河偏白）
 ]
 PALETTE4 = [[tuple(_hx(c) for c in col.split('/')) for col in season] for season in _SEASONS]
 PALETTE = PALETTE4[1]
@@ -126,6 +126,9 @@ float fade = 1.0 - smoothstep(1800.0, 4200.0, length(CamPos - WorldPos));   // �
 float3 sunD = normalize(SunDir);
 float R = HexRadius;
 float apo = 0.8660254 * R;
+// 到河道的距离（厘米，< 0 = 在水面下；河流 R-4，2026-11-01）：渲染器建图时烘的距离图，编码 d ∈ [−40, 87.5] → 0 ~ 1
+float2 suv = (LocalPos.xy - SdfRect.xy) / max(float2(SdfRect.z, SdfSizeY), float2(1.0, 1.0));   // 向量参数进自定义节点只有 RGB，高度另走 SdfSizeY
+float dRiv = (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0) ? 99.0 : Texture2DSampleLevel(RiverSdf, RiverSdfSampler, suv, 0).r * 127.5 - 40.0;
 float colStep = 1.7320508 * R;
 float3 L = LocalPos;
 float3 n = normalize(Normal);
@@ -168,21 +171,19 @@ if (n.z > 0.5)
     float2 centre = float2((c0 + (abs(fmod(rr, 2.0)) > 0.5 ? 0.5 : 0.0)) * colStep, rr * 1.5 * R);
     float cw = c0 - MapW * floor(c0 / MapW);
     float4 own = Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(cw, clamp(rr, 0.0, MapH - 1.0)) + 0.5) / float2(MapW, MapH), 0);
-    float riverBits = round(own.b * 255.0);
     float waterBits = round(own.a * 255.0);
     float2 v = L.xy - centre;
-    float dmin = 1e9, driver = 1e9, dbeach = 1e9;
+    float dmin = 1e9, dbeach = 1e9;
     for (int D = 0; D < 6; D++)
     {
         float ang = -1.0471976 * D;                 // 与 EHexDirection 同序：东、东北、西北、西、西南、东南（北 = −Y）
         float d = apo - dot(v, float2(cos(ang), sin(ang)));
         dmin = min(dmin, d);
         float bit = exp2((float)D);
-        if (fmod(floor(riverBits / bit), 2.0) > 0.5) { driver = min(driver, d); }
         if (fmod(floor(waterBits / bit), 2.0) > 0.5) { dbeach = min(dbeach, d); }
     }
     if (dbeach < BeachCm + wob * (hand > 0.5 ? 16.0 : 8.0)) { idx = 9.0; }
-    if (driver < RiverCm + wob * 4.0) { idx = 10.0; }
+    if (dRiv < 0.0) { idx = 10.0; }                 // 水面下：河床（形状跟水面网格同一条中线）
 
     float u = (idx + 0.5) / cells;
     float3 dark = lerp(Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sA * 2.0 + 0.5) / 8.0), 0).rgb, Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sB * 2.0 + 0.5) / 8.0), 0).rgb, sT);
@@ -220,16 +221,9 @@ if (n.z > 0.5)
             float pud = smoothstep(0.58, 0.62, nz.fbm(p * 0.006 + 2.0));
             col = lerp(col, float3(0.027, 0.093, 0.107) + 0.08 * smoothstep(0.9, 0.96, frac(nz.vn(p * 0.02 + Time * 0.1) * 5.0)), pud);   // sRGB (46,86,92)
         }
-        if (idx == 10.0)                                                    // 河带：中间（格边）深、两岸浅，顺流的亮纹，岸边一线白沫
-        {
-            float a = saturate(driver / max(RiverCm, 1.0));
-            float bank = smoothstep(0.0, 0.44, 1.0 - a);
-            col = lerp(light, dark, bank * 0.8);
-            float lines = smoothstep(0.82, 0.9, frac(nz.vn(float2(a * 2.0, (p.x + p.y) * 0.0085 - Time * 0.9)) * 5.0)) * bank;
-            col += lines * 0.22 * fade;
-            col = lerp(col, float3(0.89, 0.89, 0.89), (1.0 - smoothstep(0.0, 0.24, 1.0 - a)) * 0.8);
-        }
+        if (idx == 10.0) { col = lerp(light, dark, saturate(-dRiv / 12.0)); }   // 河床：岸边略浅、往里压深（流纹、白沫交给水面材质）
     }
+    if (idx < 9.5 && dRiv >= 0.0 && dRiv < WetCm) { col *= lerp(0.62, 1.0, smoothstep(0.0, WetCm, dRiv)); }   // 水外一圈湿土
     // 地面按地貌染一层（低模地图美术 M-7c；美术总纲第三节「地表质感」）：雨林深色湿土、温带林落叶层；沙滩、河带不染
     if (idx < 8.0)
     {
@@ -277,12 +271,11 @@ if (n.z > 0.5)
 }
 else
 {
-    // 崖壁：用崖上那一格的地表深色、压暗；崖壁两边格子的河带挨到的地方画河水（与顶面同一套）
+    // 崖壁：用崖上那一格的地表深色、压暗。河流 R-4（2026-11-01）起不再把挨到河的崖面整面画成水：
+    // 河贴着崖脚走的地方只在崖脚画一道湿痕（Uv0.x = 离崖底的高度）；水帘、河口那一截（崖面落在水带里）整面湿
     float idx = 0.0;
-    float driver = 1e9;
-    for (int S = 0; S < 2; S++)
     {
-        float2 q = L.xy + n.xy * (S == 0 ? -6.0 : 6.0);
+        float2 q = L.xy - n.xy * 6.0;
         float qf = (0.57735027 * q.x - q.y / 3.0) / R;
         float rf = (0.66666667 * q.y) / R;
         float sf = -qf - rf;
@@ -291,20 +284,11 @@ else
         if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
         float c0 = rq + floor(rr * 0.5);
         float c = c0 - MapW * floor(c0 / MapW);
-        float4 info = Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, clamp(rr, 0.0, MapH - 1.0)) + 0.5) / float2(MapW, MapH), 0);
-        if (S == 0) { idx = round(info.r * 255.0); }
-        float2 centre = float2((c0 + (abs(fmod(rr, 2.0)) > 0.5 ? 0.5 : 0.0)) * colStep, rr * 1.5 * R);
-        float2 v = L.xy - centre;
-        float bits = round(info.b * 255.0);
-        for (int D = 0; D < 6; D++)
-        {
-            if (fmod(floor(bits / exp2((float)D)), 2.0) < 0.5) { continue; }
-            float ang = -1.0471976 * D;
-            driver = min(driver, apo - dot(v, float2(cos(ang), sin(ang))));
-        }
+        idx = round(Texture2DSampleLevel(TileInfo, TileInfoSampler, (float2(c, clamp(rr, 0.0, MapH - 1.0)) + 0.5) / float2(MapW, MapH), 0).r * 255.0);
     }
     float shade = WallShade;
-    if (driver < RiverCm + wob * 4.0) { idx = 10.0; shade = 1.0; }
+    if (dRiv < -5.0) { shade *= 0.62; }
+    else if (dRiv < WetCm + 8.0) { shade *= lerp(0.55, 1.0, smoothstep(2.0, 16.0, Uv0.x)); }
     float u = (idx + 0.5) / cells;
     float3 dark = lerp(Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sA * 2.0 + 0.5) / 8.0), 0).rgb, Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sB * 2.0 + 0.5) / 8.0), 0).rgb, sT);
     float3 light = lerp(Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sA * 2.0 + 1.5) / 8.0), 0).rgb, Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sB * 2.0 + 1.5) / 8.0), 0).rgb, sT);
@@ -330,8 +314,8 @@ mat = tools.create_asset(MAT_NAME, DIR, unreal.Material, unreal.MaterialFactoryN
 c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0)
 c.set_editor_property('code', HLSL)
 c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
-names = ['LocalPos', 'Normal', 'WallShade', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'GridCm',
-         'TileInfo', 'Palette', 'NoiseTex', 'HandDrawn', 'Time', 'CamPos', 'WorldPos', 'SunDir', 'Season', 'EarthWarp', 'DistrictInfo']
+names = ['LocalPos', 'Normal', 'WallShade', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'WetCm', 'GridAlpha', 'GridCm',
+         'TileInfo', 'Palette', 'NoiseTex', 'HandDrawn', 'Time', 'CamPos', 'WorldPos', 'SunDir', 'RiverSdf', 'SdfRect', 'SdfSizeY', 'Uv0', 'Season', 'EarthWarp', 'DistrictInfo']
 inputs = []
 for name in names:
     ci = unreal.CustomInput()
@@ -346,14 +330,14 @@ vn = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS
 mel.connect_material_expressions(vn, '', c, 'Normal')
 y = -360
 for name, value in [('WallShade', 0.8), ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0), ('NoiseCm', 22.0),
-                    ('BeachCm', 26.0), ('RiverCm', 20.0), ('GridAlpha', 0.12), ('GridCm', 1.5), ('Season', 1.0), ('EarthWarp', 70.0)]:
+                    ('BeachCm', 26.0), ('WetCm', 7.0), ('GridAlpha', 0.12), ('GridCm', 1.5), ('SdfSizeY', 1.0), ('Season', 1.0), ('EarthWarp', 70.0)]:
     p = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, y)
     p.set_editor_property('parameter_name', name)
     p.set_editor_property('default_value', value)
     mel.connect_material_expressions(p, '', c, name)
     PARAM_EXPR[name] = p
     y += 70
-for name, tex in [('TileInfo', unreal.load_asset(DEFAULT_TEX)), ('Palette', palette), ('NoiseTex', noise), ('DistrictInfo', unreal.load_asset('/Engine/EngineResources/Black'))]:
+for name, tex in [('TileInfo', unreal.load_asset(DEFAULT_TEX)), ('Palette', palette), ('NoiseTex', noise), ('RiverSdf', unreal.load_asset(DEFAULT_TEX)), ('DistrictInfo', unreal.load_asset('/Engine/EngineResources/Black'))]:
     p = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObjectParameter, -900, y)
     p.set_editor_property('parameter_name', name)
     p.set_editor_property('texture', tex)
@@ -379,6 +363,15 @@ sun_rgb.set_editor_property('b', True)
 sun_rgb.set_editor_property('a', False)
 mel.connect_material_expressions(sun, '', sun_rgb, '')
 mel.connect_material_expressions(sun_rgb, '', c, 'SunDir')
+# 河流 R-4（2026-11-01）：到河道的距离图所在的矩形（局部坐标 minX, minY, sizeX；sizeY 走标量 SdfSizeY）；崖壁顶点 UV.x = 离崖底的高度
+y += 70
+rect = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -900, y)
+rect.set_editor_property('parameter_name', 'SdfRect')
+rect.set_editor_property('default_value', unreal.LinearColor(0.0, 0.0, 1.0, 1.0))
+mel.connect_material_expressions(rect, '', c, 'SdfRect')
+y += 70
+uv0 = mel.create_material_expression(mat, unreal.MaterialExpressionTextureCoordinate, -900, y)
+mel.connect_material_expressions(uv0, '', c, 'Uv0')
 mel.connect_material_property(c, '', unreal.MaterialProperty.MP_BASE_COLOR)
 # 深渊（画风重做，用户 2026-11-01 定）：没见过的格子整格挖空，露出下面的深渊（迷雾后处理画）。迷雾图同 M_XWFogPost：一格一像素，G = 见过。
 # 墙（格边的崖）按法线往里挪 3 厘米再判格：墙属于高的那格

@@ -56,6 +56,12 @@ struct XWCORE_API FMapGenBatchStats
 	int64 RiverEdgeHalves = 0;
 	int64 LandNextToRiverCells = 0;
 	int64 LakeCells = 0;
+	/** 河边落差（2026-11-01 河谷）：两侧都是陆地的河边条数；其中两侧层不同的；同层但起伏不同（丘陵 / 山挨着别的）的；河谷削低的格；孤台格 */
+	int64 RiverBankEdges = 0;
+	int64 RiverTierCliffEdges = 0;
+	int64 RiverReliefWallEdges = 0;
+	int64 RiverValleyLowered = 0;
+	int64 StrandedTiles = 0;
 
 	// --- 神迹（硬约束满足率是 M0 验收的核心指标） ---------------------------
 	/** 总数达标 **且** 每块够大的大陆都有的图数 */
