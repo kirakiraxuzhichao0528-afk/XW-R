@@ -339,45 +339,6 @@ TSharedRef<SWidget> XWMakePortrait(float Size, FPersonHandle King, const FString
 // 领袖条
 // ---------------------------------------------------------------------------
 
-void SXWLeaderBar::Construct(const FArguments& InArgs)
-{
-	DataGetter = InArgs._DataGetter;
-	PortraitGetter = InArgs._PortraitGetter;
-	OnClick = InArgs._OnClick;
-	ChildSlot [ SAssignNew(Row, SHorizontalBox) ];
-	Rebuild();
-}
-
-void SXWLeaderBar::Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime)
-{
-	SCompoundWidget::Tick(AllottedGeometry, InCurrentTime, InDeltaTime);
-	const FXWLeaderBarData* D = DataGetter ? DataGetter() : nullptr;
-	if (D && D->Signature() != BuiltSignature) { Rebuild(); }
-}
-
-void SXWLeaderBar::Rebuild()
-{
-	if (!Row.IsValid()) { return; }
-	Row->ClearChildren();
-	const FXWLeaderBarData* D = DataGetter ? DataGetter() : nullptr;
-	BuiltSignature = D ? D->Signature() : FString();
-	if (!D || !D->bValid) { return; }
-	for (const FXWLeaderEntry& E : D->Entries)
-	{
-		const FCivilizationHandle Civ = E.Civ;
-		Row->AddSlot().AutoWidth().Padding(4.0f, 0.0f)
-		[
-			SNew(SButton)
-			.ButtonStyle(FCoreStyle::Get(), "NoBorder")
-			.ToolTipText(FText::FromString(E.Tooltip))
-			.OnClicked_Lambda([this, Civ]() { OnClick.ExecuteIfBound(Civ); return FReply::Handled(); })
-			[
-				XWMakePortrait(52.0f, E.King, E.Initial, E.Color, E.Border, PortraitGetter, E.bPending)
-			]
-		];
-	}
-}
-
 // ---------------------------------------------------------------------------
 // 外交面板
 // ---------------------------------------------------------------------------

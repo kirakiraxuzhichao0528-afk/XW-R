@@ -3,7 +3,7 @@
 // 顾问：右下一张小卡，不挡操作；有选项列选项（action('advisor.choose', 第几个)），没有是「继续 / 知道了」（-1），右上 × 跳过（advisor.skip）。数据：话题 advisor。
 import { t, needText, subscribe, action, ico, reportRects, ready, isGame } from '../xw.mjs';
 
-const KEYS = ['NoticeCard.Dismiss', 'NoticeCard.Progress', 'Web.Story.Skip'];
+const KEYS = ['NoticeCard.Dismiss', 'NoticeCard.Progress', 'Web.Story.Skip', 'Bargain.Title', 'Bargain.TermsHead', 'Bargain.Accept', 'Bargain.Decline'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const imgUrl = p => !p ? '' : isGame() ? p : '../Text/Story/' + p.replace(/^story\//, '');
 
@@ -24,7 +24,25 @@ export function mountNotice(root) {
   advisor.setAttribute('data-hit', '');
   root.appendChild(advisor);
 
-  let n = { valid: false }, a = { valid: false };
+  const bargain = document.createElement('section');   // 讨价还价卡（L9a-16，原 Slate SXWBargainCard）：他开的条件，答应 / 不答应（action('bargain.answer', 1 / 0)）
+  bargain.className = 'bargain-card glass cut-br';
+  bargain.hidden = true;
+  bargain.setAttribute('data-hit', '');
+  root.appendChild(bargain);
+
+  let n = { valid: false }, a = { valid: false }, b = { valid: false };
+
+  function drawBargain() {
+    bargain.hidden = !b.valid;
+    if (b.valid) {
+      bargain.innerHTML = `<div class="bh">${esc(t('Bargain.Title'))}</div><b class="bt">${esc(b.title)}</b><p>${esc(b.text)}</p>
+        ${(b.terms || []).length ? `<div class="bth">${esc(t('Bargain.TermsHead'))}</div><ul>${b.terms.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        <div class="opts"><button class="opt ok" data-ans="1" ${b.canAccept ? '' : 'disabled'} title="${esc(b.why)}">${esc(t('Bargain.Accept'))}</button><button class="opt" data-ans="0">${esc(t('Bargain.Decline'))}</button></div>
+        ${b.canAccept ? '' : `<small class="why">${esc(b.why)}</small>`}`;
+      bargain.querySelectorAll('[data-ans]').forEach(x => x.onclick = () => action('bargain.answer', x.dataset.ans));
+    }
+    reportRects();
+  }
 
   function drawNotice() {
     notice.hidden = !n.valid;
@@ -58,10 +76,19 @@ export function mountNotice(root) {
     await needText(KEYS);
     subscribe('notice', d => { n = d || { valid: false }; drawNotice(); });
     subscribe('advisor', d => { a = d || { valid: false }; drawAdvisor(); });
+    subscribe('bargain', d => { b = d || { valid: false }; drawBargain(); });
   });
 }
 
 const CSS = `
+.bargain-card { position: absolute; right: 24px; top: 160px; width: 400px; max-width: calc(100% - 32px); padding: 14px 18px; box-sizing: border-box; z-index: 40; font-size: 13px; }
+.bargain-card .bh { font-size: 11px; letter-spacing: 2px; color: var(--bone-dim); }
+.bargain-card .bt { display: block; margin: 4px 0 6px; font-family: var(--f-display); font-size: 16px; color: var(--gold); }
+.bargain-card p { margin: 0 0 8px; line-height: 1.6; } .bargain-card .bth { color: var(--bone-dim); margin-bottom: 2px; }
+.bargain-card ul { margin: 0 0 10px; padding-left: 18px; line-height: 1.6; }
+.bargain-card .opts { display: flex; gap: 8px; } .bargain-card .opt { flex: 1; height: 30px; background: transparent; border: 1px solid rgba(239,228,204,.35); color: var(--bone); cursor: pointer; }
+.bargain-card .opt.ok { border-color: var(--gold); color: var(--gold); } .bargain-card .opt[disabled] { opacity: .5; cursor: not-allowed; }
+.bargain-card .why { display: block; margin-top: 6px; color: var(--rose); font-size: 12px; }
 .notice-layer { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(8,5,7,.55); }
 .notice-layer .ncard { width: 520px; max-width: calc(100% - 32px); padding: 22px 28px 18px; box-sizing: border-box; text-align: center; }
 .notice-layer h2 { margin: 0 0 12px; font-family: var(--f-display); font-size: 20px; color: var(--gold); letter-spacing: 2px; }

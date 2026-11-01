@@ -36,21 +36,3 @@ namespace XWBargainCard
 
 DECLARE_DELEGATE_OneParam(FOnXWBargainAnswer, bool /*bAccept*/);
 
-/**
- * 讨价还价卡（重做落地 1f-3）：屏幕正中，压暗背景。他的名字与原指令、那句话、条件，「答应」「不答应」。
- * 条件只在这一回合有效，所以当场弹出（用户定甲）；答不了时「答应」灰着写原因。
- */
-class XW_API SXWBargainCard : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWBargainCard) {}
-		SLATE_ARGUMENT(TFunction<const FXWBargainCardData*()>, DataGetter)
-		SLATE_EVENT(FOnXWBargainAnswer, OnAnswer)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-
-private:
-	TFunction<const FXWBargainCardData*()> DataGetter;
-	FOnXWBargainAnswer OnAnswer;
-};

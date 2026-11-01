@@ -68,29 +68,3 @@ namespace XWTrialPanel
 /** 闯关弹窗上的操作：0 勾 / 取消第 n 个候选 · 10 闯这一关 */
 DECLARE_DELEGATE_TwoParams(FOnXWTrialAction, int32 /*Code*/, int32 /*Index*/);
 
-/**
- * 闯关弹窗（玩家介入 E-6c2）：全屏压暗、模态，Esc 或「取消」退出。神迹 · 档 · 第几关、这一关判哪一维、
- * 队伍（打开的人固定，同伴可勾，最多 3 人）、成功率、没过的代价、通关奖励、「闯这一关」按钮
- */
-class XW_API SXWTrialPanel : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWTrialPanel) {}
-		SLATE_ARGUMENT(TFunction<const FXWTrialData*()>, DataGetter)
-		SLATE_EVENT(FSimpleDelegate, OnClose)
-		SLATE_EVENT(FOnXWTrialAction, OnAction)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
-	virtual bool SupportsKeyboardFocus() const override { return true; }
-	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
-
-private:
-	TFunction<const FXWTrialData*()> DataGetter;
-	FSimpleDelegate OnClose;
-	FOnXWTrialAction OnAction;
-	TSharedPtr<SVerticalBox> Body;
-	FString BuiltSignature;
-	void Rebuild();
-};

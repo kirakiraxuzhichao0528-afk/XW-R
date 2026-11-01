@@ -24,28 +24,3 @@ struct FXWNotifyEntry
 
 DECLARE_DELEGATE_OneParam(FOnXWNotify, int32 /*Index*/);
 
-/**
- * 通知栏（玩家介入 A-9c）：屏幕右侧竖排、新的在上。挡回合的朱砂、只提醒的金、大事米白；
- * 点一条交给宿主跳过去，「×」划掉（挡回合的没有 ×）。
- */
-class XW_API SXWNotifyBar : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWNotifyBar) {}
-		SLATE_ARGUMENT(TFunction<const TArray<FXWNotifyEntry>*()>, EntriesGetter)
-		SLATE_EVENT(FOnXWNotify, OnClick)
-		SLATE_EVENT(FOnXWNotify, OnDismiss)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
-
-private:
-	TFunction<const TArray<FXWNotifyEntry>*()> EntriesGetter;
-	FOnXWNotify OnClick;
-	FOnXWNotify OnDismiss;
-	TSharedPtr<SVerticalBox> List;
-	FString BuiltSignature;
-
-	void Rebuild();
-};

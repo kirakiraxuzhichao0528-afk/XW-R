@@ -8,7 +8,7 @@ import { t, needText, subscribe, action, ico, reportRects, ready, isGame } from 
 const P = 'PromotePanel.', C = 'CraftPanel.';
 const KEYS = [...['Gates', 'Appeasements', 'GodSkill', 'Preview', 'Promote', 'Cancel', 'Swap', 'Pick', 'Picked', 'TakenBy', 'NoOption', 'Playstyle', 'PickGodSkill'].map(k => P + k),
   ...['Equipment', 'Appeasements', 'Luxury', 'Preview', 'Start', 'Cancel', 'Swap', 'NoOption', 'NoLuxury', 'PickEquipment'].map(k => C + k), 'CraftPanel.PatronHead',
-  'Web.Promote.En', 'Web.Craft.En'];
+  'Web.Promote.En', 'Web.Craft.En', ...['Team', 'Try', 'Cancel', 'Odds', 'LeaderFixed'].map(k => 'TrialPanel.' + k), 'Web.Trial.En'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 function mountDialog(root, topic, icon, ghost, renderBody) {
@@ -22,7 +22,7 @@ function mountDialog(root, topic, icon, ghost, renderBody) {
   function render() {
     if (page.hidden || !data.valid) return;
     page.innerHTML = `<div class="fcard glass cut-br" data-blur>
-      <header class="phead"><span class="hico">${ico(icon)}</span><span><h1>${esc(data.title)}</h1><span class="en">${esc(t(topic === 'promote' ? 'Web.Promote.En' : 'Web.Craft.En'))}</span></span><span class="ghost">${ghost}</span></header>
+      <header class="phead"><span class="hico">${ico(icon)}</span><span><h1>${esc(data.title)}</h1><span class="en">${esc(t({ promote: 'Web.Promote.En', craft: 'Web.Craft.En', trial: 'Web.Trial.En' }[topic]))}</span></span><span class="ghost">${ghost}</span></header>
       <div class="fbody">${renderBody(data)}</div></div>`;
     page.querySelectorAll('[data-a]').forEach(b => b.onclick = () => action(topic + '.act', b.dataset.a));
     page.querySelectorAll('[data-close]').forEach(b => b.onclick = () => close(true));
@@ -111,14 +111,28 @@ function craftBody(d) {
       <small class="why">${esc(d.why)}</small></div>`;
 }
 
+// 闯关弹窗（L9a-16，原 Slate SXWTrialPanel）：这一关判什么、队伍（打开的人固定在队里，点别人勾 / 取消）、几率、失败的后果、收获；「派出去」
+function trialBody(d) {
+  const team = (d.members || []).map((m, i) => `<button class="mem ${m.selected || m.leader ? 'cur' : ''} ${m.canPick || m.leader ? '' : 'off'}" data-a="0 ${i}" ${m.leader ? 'disabled' : ''} title="${esc(m.why)}">
+      ${ico(m.leader ? 'crown' : m.selected ? 'stars' : 'person')}<span>${esc(m.label)}${m.leader ? `<small>${esc(t('TrialPanel.LeaderFixed'))}</small>` : m.canPick ? '' : `<small class="why">${esc(m.why)}</small>`}</span></button>`).join('');
+  return `<p class="dim">${esc(d.stage)}</p>${sec('person', t('TrialPanel.Team'))}<div class="mems">${team}</div>
+    ${sec('stars', t('TrialPanel.Odds'))}<p class="prev ${d.chance < 0.5 ? 'risk' : ''}">${esc(d.chanceText)}</p>${d.fail ? `<p class="dim">${esc(d.fail)}</p>` : ''}${d.reward ? `<p class="prev">${esc(d.reward)}</p>` : ''}
+    <div class="acts"><button class="jb red" data-a="10 0" ${d.canTry ? '' : 'disabled'}><span class="jd">${ico('foot')}</span><span class="jt"><b>${esc(t('TrialPanel.Try'))}</b><small>VENTURE</small></span></button>
+      <button class="jb blk" data-close><span class="jd">${ico('hand')}</span><span class="jt"><b>${esc(t('TrialPanel.Cancel'))}</b><small>CANCEL</small></span></button>
+      <small class="why">${esc(d.why)}</small></div>`;
+}
+
 export function mountPromote(root) {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.appendChild(style);
-  return { promote: mountDialog(root, 'promote', 'stars', 'ASCEND', promoteBody), craft: mountDialog(root, 'craft', 'hammer_drop', 'CRAFT', craftBody) };
+  return { promote: mountDialog(root, 'promote', 'stars', 'ASCEND', promoteBody), craft: mountDialog(root, 'craft', 'hammer_drop', 'CRAFT', craftBody), trial: mountDialog(root, 'trial', 'compass', 'VENTURE', trialBody) };
 }
 
 const CSS = `
+.forge-page .mems { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.forge-page .mem { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: rgba(11,7,9,.45); border: 1px solid rgba(239,228,204,.2); color: var(--bone); text-align: left; cursor: pointer; font-size: 13px; }
+.forge-page .mem.cur { border-color: var(--gold); } .forge-page .mem.off { opacity: .55; } .forge-page .mem small { display: block; font-size: 11px; color: var(--bone-dim); }
 .forge-page .opt small { display: block; font-size: 11px; }
 .forge-page .opt[disabled] { opacity: .55; cursor: not-allowed; }
 .forge-page .gear.unfit { opacity: .7; }

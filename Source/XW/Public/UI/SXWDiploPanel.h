@@ -99,27 +99,5 @@ XW_API TSharedRef<SWidget> XWMakePortrait(float Size, FPersonHandle King, const 
 
 DECLARE_DELEGATE_OneParam(FOnXWLeaderClick, FCivilizationHandle);
 
-/** 领袖条（玩家介入 E-4c）：右上角、顶栏下面横排，认识的文明一个头像；点了开外交面板 */
-class XW_API SXWLeaderBar : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWLeaderBar) {}
-		SLATE_ARGUMENT(TFunction<const FXWLeaderBarData*()>, DataGetter)
-		SLATE_ARGUMENT(TFunction<const FSlateBrush*(FPersonHandle)>, PortraitGetter)
-		SLATE_EVENT(FOnXWLeaderClick, OnClick)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
-
-private:
-	TFunction<const FXWLeaderBarData*()> DataGetter;
-	TFunction<const FSlateBrush*(FPersonHandle)> PortraitGetter;
-	FOnXWLeaderClick OnClick;
-	TSharedPtr<SHorizontalBox> Row;
-	FString BuiltSignature;
-	void Rebuild();
-};
-
 DECLARE_DELEGATE_OneParam(FOnXWDiploIndex, int32);
 

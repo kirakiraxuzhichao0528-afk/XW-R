@@ -63,6 +63,7 @@ onDev('market', on => market.show(on));
 const forge = mountPromote(root);         // L9a-15：晋升与打造弹窗（游戏打开时自己弹）
 onDev('promote', on => forge.promote.show(on));
 onDev('craft', on => forge.craft.show(on));
+onDev('trial', on => forge.trial.show(on));
 mountOpening(root);                       // L9a-15：选首都的说明与确认卡、亚当之子选人卡（开局两步，有就自己打开）
 mountShell(root, 'game');                 // L9a-15：暂停菜单（存读档、设置、光照与天空；Esc 打开时自己弹）
 mountPrefs();                             // L9a-15：减少动态

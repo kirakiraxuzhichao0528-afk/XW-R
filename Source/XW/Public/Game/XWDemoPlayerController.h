@@ -346,6 +346,8 @@ private:
 	/** 网页顾问卡、布告卡这一张（L9a-16）：话题 advisor / notice */
 	TSharedPtr<class FJsonObject> WebAdvisor;
 	TSharedPtr<class FJsonObject> WebNotice;
+	/** 局内界面搭好了没（L9a-16 起替代原来拿回合条控件判断） */
+	bool bGameHudBuilt = false;
 	int32 WebStorySerial = 0;
 	/** 网页结局（L9a-13）：每开一次失败画面加一，网页按它决定要不要从本朝史翻起 */
 	int32 GameOverSerial = 0;
