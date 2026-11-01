@@ -83,7 +83,7 @@ Command.NotCitizen,この都市の市民である必要がある
 Command.NotDelegated,委任していない
 Command.NotEnoughCurrency,{Yield}が足りない（{Price} 必要、手持ち {Have}）
 Command.NotHere,その人はこの都市にいない
-Command.NotImplemented,まだ接続されていない
+Command.NotImplemented,未開放
 Command.NotInBattle,交戦中ではない
 Command.NotInCity,都市の中にいる必要がある
 Command.NotOnMap,地図上にいない（都市の中なら先に出る）
@@ -96,7 +96,7 @@ Command.NotSpecialist,専門家をしていない
 Command.NotStarving,この都市は飢えていない
 Command.NotUnlocked,自文明にはすでに都市があり、新たに築くには先に「部族の掟」を灯す必要がある
 Command.PolityNoNewCity,今の政体では建国時の首都のほかに新しい都市を築けない（攻め取るしかない）
-Command.NotWired,「{Verb}」はまだ命令層に接続されていない
+Command.NotWired,「{Verb}」は未開放
 Command.NotYourTurn,この都市の手番ではない
 Command.NotYours,儀式供犠は、執り行う者の出発都市にいる城主が決める。城主が空位か都市の外にいるか、自国の出発都市がなければ王が決める
 Command.NotYours2,個人の命令は本人しか出せない
@@ -131,7 +131,7 @@ Command.EdictPending,この勅令はまだない（{Step} で作る）
 Command.EdictLocked,この勅令を開く星がまだ灯っていない
 Command.EdictCooldown,この勅令はまだ下せない（あと {Turns} ターン）
 Command.EdictNoGold,国庫の金貨が足りない
-Command.EdictNoPrivyGold,内帑の金貨が足りない
+Command.EdictNoPrivyGold,王室私庫の金貨が足りない
 Command.EdictNoSalary,減俸できる俸給がない（役職も城主の任もない、または減俸中）
 Command.EdictNothingExposed,巡察で着服が見つかっていない、またはすでに追徴し終えた
 Command.EdictNeedAmount,繰り入れる金貨の額を指定すること
@@ -191,15 +191,15 @@ Rule.Why.Recalled,呼び戻されて帰城
 Command.EdictNothingToRecall,外での仕事がなく、城外にもいない
 Command.EdictDispatchFailed,人を送り出せなかった
 Command.SchemesFull,同時に立てられる謀はもういっぱいだ
-Command.NoMemorial,その上奏はない、またはもう批した
+Command.NoMemorial,その上申はない、またはもう批した
 Command.MemorialReadOnly,これは閲するだけ（または留め置く）
 Command.MemorialNeedsVerdict,これは准・却下・留め置きのどれか
-Command.MemorialNoProposal,この上奏には准すべき提案がない
-Command.NoMemorialGroup,その組の上奏はない
+Command.MemorialNoProposal,この上申には准すべき提案がない
+Command.NoMemorialGroup,その組の上申はない
 Command.BadDelegate,代理裁可は側近にしか任せられない（玉座の間が灯ると王が任命できる）
 Command.EdictAlreadyEyes,彼はすでに王の耳目だ
 Command.EdictEyesFull,耳目はもういっぱいだ
-Command.EdictCannotEnfeoff,封建できない：封建制で、都市は自国のもの・首都でない・諸侯国に属していない、人は自国の成人・王でない・諸侯国を持っていないこと
+Command.EdictCannotEnfeoff,封建できない：封建制で、都市は自国のもの・首都でない・従属領に属していない、人は自国の成人・王でない・従属領を持っていないこと
 Command.BadHeir,立てられない：自国の成人で、王でないこと
 Memo.InspectReport.Said,{City}を巡察：一年のうちに届いた上奏文のうち {Count} 通が実情と違っていた
 Faction.Name,{Head}派
@@ -251,7 +251,7 @@ Affix.PierceIntelligence.Text,策略ダメージが対象の知力 10% を無視
 Affix.DotHeal.Text,自身の継続ダメージが毎ターン初めてダメージを与えた後、神性を回復（回復率 120%）
 Item.Missing,（その品はない）
 Move.Already,すでにこのマスに立っている
-Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市の主城）
+Move.Blocked,そのマスには入れない（他国の領土に入れないか、都市中心）
 Move.Downed,倒れている
 Move.NoPath,道が見つからない（断崖、孤立した台地、または水に阻まれている）
 Move.NoTile,そのマスはない
@@ -376,7 +376,7 @@ Rule.JobEnd.CannotMoveThisTurn,このターンは一マスも動けない
 Rule.JobEnd.ClaimedByOther,別の文明に持ち去られた
 Rule.JobEnd.GarrisonEnough,都市の駐留は足りた
 Rule.JobEnd.Cleared,踏破した
-Rule.JobEnd.DelegateNotImplemented,この委任はまだ接続されていない
+Rule.JobEnd.DelegateNotImplemented,未開放
 Rule.JobEnd.DivinityTooLow,神性がもう失えないほど少ない人がいる
 Rule.JobEnd.ExploredOne,一箇所の探査を終えた
 Rule.JobEnd.FaithChanged,もう布教できない（信仰が変わった）
@@ -390,7 +390,7 @@ Rule.JobEnd.OracleDone,神託が済んだか、もう歩く必要がない
 Rule.JobEnd.NoPathToSite,都市の候補地に届かない（{Why}）
 Rule.JobEnd.NoPathToTarget,目標のマスに届かない（{Why}）
 Rule.JobEnd.NoSiteNearby,近くに都市を築けるマスはもうない
-Rule.JobEnd.NotImplemented,この仕事はまだ作られていない
+Rule.JobEnd.NotImplemented,未開放
 Rule.JobEnd.NothingToExplore,近くに探査できるものはもうない
 Rule.JobEnd.NothingToScout,探索できる場所はもうない
 Rule.JobEnd.NothingWorthBuilding,この都市に建てる価値のあるマスはもうない
@@ -406,7 +406,7 @@ Rule.JobEnd.TooLong,出征が長引き、隊を引き上げる
 Rule.JobEnd.TriedCleared,一度挑んだ：踏破した
 Rule.JobEnd.TriedFailed,一度挑んだ：越えられなかった
 Rule.JobEnd.TriedPassedStage,一度挑んだ：一関を越えた
-Rule.Why.AutoScout,自動探索
+Rule.Why.AutoScout,偵察
 Rule.Why.Serve,昇格に足りないのは奉仕だけ、聖地の専門家に就く
 Rule.Why.Cultivate,主教候補、修行して神性を凝らす
 Rule.Why.ScoutUnknown,自国にまだ探れる場所がない、未踏の地を見に行く
@@ -496,7 +496,7 @@ Rule.Why.RescueWalk,"[{Col}, {Row}] へ救助に行く"
 Rule.Why.Research,{Unlocks}を解放、費用 {Cost}
 Rule.Why.Direction,方針を定める：{Direction}
 Rule.Why.Edict,勅令：{Edict}
-Rule.Why.Rescript,朱批 {Cause}：{Verdict}
+Rule.Why.Rescript,御裁可 {Cause}：{Verdict}
 Rule.Why.StarDirection,星図の志向を定める：{Constellation}
 Rule.Why.Retreat,退く
 Rule.Why.RetreatOutOfReach,交戦中で届かないので退く
@@ -528,7 +528,7 @@ Story.Value.None,なし
 Story.Value.Yes,はい
 Wonder.Failed,{Name}は完成しなかった（{Reason}）
 Wonder.Lost,{Name}を先に取られた
-Work.Center,主城は耕す必要がない
+Work.Center,都市中心は耕す必要がない
 Work.District,区域がこのマスを使っている
 Work.NoCity,その都市はない
 Work.NoTile,そのマスはない
@@ -565,7 +565,7 @@ Obedience.Reason.Illegitimate,この王には正統性がない
 Obedience.Reason.ChurchForbids,教会が許さない
 Obedience.Reason.Ungrateful,王からの恩が足りない
 Obedience.Reason.Unpaid,俸給がまだ払われていない
-Obedience.Reason.Backlash,王は我らの連名上書を退けた
+Obedience.Reason.Backlash,王は我らの連名請願を退けた
 Obedience.Bargain,{Name}は条件を出した：{Terms}
 Obedience.TermJoin,、
 Obedience.Term.Reward,神性を {Amount} くれ
@@ -598,7 +598,7 @@ Boost.Event.GovernorAppointed,初めて首都以外の城主を任命する
 Boost.Event.DelegationArrived,自国の使節団が初めて他国に着く
 Boost.Event.GodGazed,自国で初めて神に注視される者が出る
 Boost.Event.PickedUp,自国で初めて落ち葉の地で何かを拾う者が出る
-Boost.Event.MemorialSeenThrough,初めて心の声で偽りの上奏を見抜く
+Boost.Event.MemorialSeenThrough,初めて心の声で偽りの上申を見抜く
 Boost.Event.DefiedForLove,大切な人のために初めて勅命を拒む者が出る
 Boost.Event.Chronicle.CityHeld,初めて城を守り抜く
 Boost.Event.Chronicle.OracleFulfilled,初めて自国の主神の神託を果たす
@@ -655,7 +655,7 @@ Command.OfferNotThisOne,主人公や王自身は捧げられない
 Command.OfferNoOracle,捧げものを求める神託を受けていない：供犠は神託を果たすときだけ
 Command.OfferBadHost,供犠を執り行うのは自国でこの神を主に信じる司祭以上でなければならない
 Command.OfferNotCarried,神選は自分の持ち物しか捧げられない
-Command.OfferPlea,本人が拒み、嘆願の上奏を差し出した
+Command.OfferPlea,本人が拒み、嘆願の上申を差し出した
 Command.OracleAlreadyDeceiving,この神託はすでに欺いている
 Command.OracleAlreadySent,すでに人を遣わしている
 Command.OracleBadSlot,その選択肢はない
@@ -678,14 +678,14 @@ Oracle.Opener.Path.Gaze,遠くで何かが見つめ、言う――
 Oracle.Opener.Adam,ナイアが一枚の紙片を渡してくる。アダムの筆跡だ――
 Command.PactRefused,{Civ}の王が承知しない
 Command.PactWrongState,今の両国の関係ではできない
-Command.PactVassal,藩属は自分で同盟や圧力をかけられず、藩属とも同盟できない
+Command.PactVassal,従属国は自分で同盟や圧力をかけられず、従属国とも同盟できない
 Command.PactLowOpinion,相手のこちらへの関係値が足りない
 Command.PactAlliesAtWar,一方がもう一方の同盟国と交戦中
 Command.PactNotAlly,両国は同盟ではない
 Command.PactNoAllyWar,相手と戦っている同盟国がない、またはすでに交戦中
 Command.PactNoCall,同盟国から招集されていない
 Command.PactTooStrong,相手が強すぎて臣従しない
-Command.PactNotVassal,我が国の藩属ではない
+Command.PactNotVassal,我が国の従属国ではない
 Command.PactNoMatch,相手に婚姻できる王族（未婚の成人、婚姻のしきたりが許す者）がいない
 Command.PactAlready,すでにそうなっている
 Command.PactCannotTeach,伝授できない：こちらが点灯していない、相手がすでに点灯、または前提が未点灯

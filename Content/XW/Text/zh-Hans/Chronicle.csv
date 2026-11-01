@@ -22,8 +22,8 @@ Chronicle.Id.Desire.Transgression,越界
 Chronicle.Id.Attacked,出手
 Chronicle.Id.SelfStopped,自己中止
 Chronicle.Id.Moved,移动
-Chronicle.Id.CityLost,城没了或已归本文明
-Chronicle.Id.Gone,不在地图上或倒下了
+Chronicle.Id.CityLost,城没了或已归本国
+Chronicle.Id.Gone,不在地图上或濒死
 Chronicle.Id.LeftArea,离开了城周围
 Chronicle.Id.EnteredBattle,进入战斗
 Chronicle.Id.Kept,，进度保留
@@ -47,7 +47,7 @@ ChronicleText.WarDeclared,第 {Turn} 回合，「{Subject}」向「{Other}」宣
 ChronicleText.PeaceMade,第 {Turn} 回合，「{Subject}」与「{Other}」议和。
 ChronicleText.KingChanged,第 {Turn} 回合，{Subject}成为「{Civ}」的王。
 ChronicleText.DirectionChanged,第 {Turn} 回合，「{Civ}」的王把方针定为：{Other}。
-ChronicleText.EraChanged,第 {Turn} 回合，「{Civ}」的{Subject}晋升，世界上升到这一阶的人凑够了数，世界从{OldEra}走进了{Era}。
+ChronicleText.EraChanged,第 {Turn} 回合，「{Civ}」的{Subject}晋升，晋升到该阶的人数达到门槛，世界从{OldEra}进入{Era}。
 ChronicleText.NotableDied,第 {Turn} 回合，「{Civ}」的{Id}{Subject}（{Rank}）死去{Killer}。
 ChronicleText.Promoted,第 {Turn} 回合，「{Civ}」的{Subject}晋升为{Rank}。
 ChronicleText.LandmarkCleared,第 {Turn} 回合，「{Civ}」闯过了神迹「{Other}」的全部试炼。
@@ -67,7 +67,7 @@ ChronicleText.Disaster.1,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹
 ChronicleText.Disaster.2,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了瘟疫。
 ChronicleText.Disaster.3,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了大瘟疫。
 ChronicleText.Married,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}结为夫妻。
-ChronicleText.Married.1,第 {Turn} 回合，「{Civ}」的{Subject}奉旨与{Other}成婚。
+ChronicleText.Married.1,第 {Turn} 回合，「{Civ}」的{Subject}奉王命与{Other}成婚。
 ChronicleText.Divorced,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}离异。
 ChronicleText.SwornOath,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}结义。
 ChronicleText.Born,第 {Turn} 回合，「{Civ}」的{Other}得了孩子{Subject}。

@@ -8,7 +8,7 @@ LoadPage.Delete,删除
 LoadPage.DeleteConfirm,删除
 LoadPage.DeleteMsg,删除「{Name} · 第 {Turn} 回合」？删除后无法恢复。
 LoadPage.DeleteTitle,删除存档
-LoadPage.Empty,还没有存档
+LoadPage.Empty,尚无存档
 LoadPage.Load,读取
 LoadPage.MapInfo,{Width}×{Height} · 种子 {Seed}
 LoadPage.Title,读取存档
@@ -35,7 +35,7 @@ MainMenu.GameTitle,虚无之前
 MainMenu.Load,读取存档
 MainMenu.Loading,正在进入……
 MainMenu.NewGame,新游戏
-MainMenu.NoSaves,还没有存档
+MainMenu.NoSaves,尚无存档
 MainMenu.Quit,退出游戏
 MainMenu.QuitConfirm,退出
 MainMenu.QuitMsg,确定要退出《虚无之前》吗？
@@ -94,7 +94,7 @@ SavePage.Title,保存游戏
 Workshop.Back,返回
 Workshop.CharacterMaker,角色工坊
 Workshop.Enter,进入角色工坊
-Workshop.MakerDesc,随机生成一批角色挑一个留下，或者从头自由设定一个。\n捏好的角色存下来，之后可以读回来接着改。
+Workshop.MakerDesc,随机生成一批角色并从中选择，或从头自由设定。\n保存的角色可随时读取并继续编辑。
 Workshop.MakerNotice,⚠ 进入后会切换到角色工坊，当前界面会关闭。
 Workshop.MakerTitle,角色工坊
 Workshop.MoreComing,更多内容开发中

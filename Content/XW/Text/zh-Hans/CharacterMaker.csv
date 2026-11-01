@@ -13,7 +13,7 @@ CharacterMaker.CatHair,头发
 CharacterMaker.CatHandL,左手
 CharacterMaker.CatHandR,右手
 CharacterMaker.CatHelmet,头盔
-CharacterMaker.CatNoParts,⚠ 这一类没有可选的部件。
+CharacterMaker.CatNoParts,⚠ 该类没有可选的部件。
 CharacterMaker.CatNone,—
 CharacterMaker.CatSkin,肤色
 CharacterMaker.DelFail,⚠ 删不掉：{Error}
@@ -30,12 +30,12 @@ CharacterMaker.ModeBatch,随机生成
 CharacterMaker.ModeFree,自由设定
 CharacterMaker.MoreColors,更多…
 CharacterMaker.Name,姓名
-CharacterMaker.NoSaved,还没存过角色。做好之后在下面起个名字点保存。
+CharacterMaker.NoSaved,暂无已保存的角色。完成后在下方输入名字并点击保存。
 CharacterMaker.PctHigh,高于 {Percent}% 的人 · 少见
 CharacterMaker.PctLow,高于 {Percent}% 的人 · 偏低
 CharacterMaker.PctMid,高于 {Percent}% 的人
-CharacterMaker.PctTop,高于 {Percent}% 的人 · 百里挑一
-CharacterMaker.PersonalityNone,还没定性格
+CharacterMaker.PctTop,高于 {Percent}% 的人
+CharacterMaker.PersonalityNone,尚未设定性格
 CharacterMaker.PersonalityNote,作答：按八维的分数找最像的一型。随机：按人群里各型的比例抽一型。两条路用同一套标准。
 CharacterMaker.PersonalityRandom,随机
 CharacterMaker.PersonalityRolled,随机为 {Type} 型
@@ -65,7 +65,7 @@ CharacterMaker.SaveOk,已保存「{Name}」
 CharacterMaker.SavedCount,已存 {Count} 个角色
 CharacterMaker.SavedHint,点一个读回来接着改。⚠ 同名保存会覆盖。文件：{Path}
 CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 岁 · 理性 {Reason}（{Percent}%）
-CharacterMaker.SkinNoParts,⚠ 肤色没有可换的部件图 —— 这套美术的皮肤只换颜色。\n上面那排色块就是肤色。
+CharacterMaker.SkinNoParts,⚠ 该美术套件的肤色只能换颜色：使用上方的色块选择肤色。
 CharacterMaker.TabLook,外观
 CharacterMaker.TabPersonality,性格
 CharacterMaker.TabSaved,已存
@@ -77,7 +77,7 @@ CharacterMaker.VariantsOf,配色 · {Base}
 CharacterMaker.Weight,体重
 
 Maker.ErrNoName,请先起个名字
-Maker.ErrNotBuilt,角色还没建好
+Maker.ErrNotBuilt,角色尚未生成
 Maker.ErrSerialize,序列化失败
 Maker.ErrToJson,写不出 JSON
 Maker.ErrWriteFile,写不进文件：{Path}

@@ -60,6 +60,6 @@ ExplorePanel.Title,探索：{Landmark}・難度 {Difficulty}・第 {Chapter} / {
 ExplorePanel.Stage,隊を送る：一章ごとに現地で {Turns} ターン、隊長が選んだ選択肢で判定する（ここでは判定から先に {Minus} 引く）。戦う選択肢では番人が現れて実際に戦う
 ExplorePanel.Member,{Name}{Self}・四能力の平均 {Value}・神性 {Divinity}
 ExplorePanel.Chance,この章で手がかり以上を得る見込み約 {Percent}%（{Count} 人）
-ExplorePanel.Fail,低く出ると悪いことが起きる：その場の各人が神性を {Amount} 失い負傷兵の池へ（最低 1 残る）。途中で引き返せ、進み具合は残る
+ExplorePanel.Fail,低く出ると悪いことが起きる：その場の各人が神性を {Amount} 失い負傷兵へ（最低 1 残る）。途中で引き返せ、進み具合は残る
 ExplorePanel.Reward,{Gifts}、さらに評価に応じて探索の報酬から引く
 Demo.ExploreSent,送り出した：{Count} 人が{Name}の探索へ

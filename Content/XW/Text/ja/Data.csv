@@ -318,8 +318,8 @@ Policies.Policy.Tax.Heavy.Name,重税
 Policies.Policy.Tax.Heavy.Description,各都市が国庫に納める割合を一段上げる（産出の 30%）。城主と都市の人々は毎年王への好感が下がる
 Policies.Policy.Integrity.Name,養廉
 Policies.Policy.Integrity.Description,官吏の俸給が倍になり、城主の着服の割合が半分になる
-Policies.Policy.Feudal.Grace.Name,推恩
-Policies.Policy.Feudal.Grace.Description,諸侯王が死ぬと、長子以外の成年した子がそれぞれ諸侯国の都市を一つずつ分けられ、別の諸侯国を立てる。領地はどんどん細かくなり、分けられた者も長子も王に恩を感じる
+Policies.Policy.Feudal.Grace.Name,均分相続
+Policies.Policy.Feudal.Grace.Description,従属領主が死ぬと、長子以外の成年した子がそれぞれ従属領の都市を一つずつ分けられ、別の従属領を立てる。領地はどんどん細かくなり、分けられた者も長子も王に恩を感じる
 RegimeMethods.Precept.Slumber.Ancient.Name,石の都を夢見た職人
 RegimeMethods.Precept.Slumber.Ancient.Description,専門家ごとに文化 +1；代償：都市の生産力 −5%
 RegimeMethods.Precept.Slumber.Classical.Name,星辰の正しく揃う時
@@ -400,7 +400,7 @@ PlayerEvents.Research.Text,{Subject}は研究していない
 PlayerEvents.Oracle.Name,神託の選択
 PlayerEvents.Oracle.Text,ヨグが三つの神託を下した。一つを受けよ（神託画面）
 PlayerEvents.Memorials.Name,急ぎの上奏
-PlayerEvents.Memorials.Text,急ぎの上奏が {Subject} 通、朱批を待っている（政令画面の「上奏」頁、または留め置く）
+PlayerEvents.Memorials.Text,急ぎの上申が {Subject} 通、御裁可を待っている（政令画面の「上申」頁、または留め置く）
 PlayerEvents.Production.Name,生産を選ぶ
 PlayerEvents.Production.Text,「{Subject}」の生産予約が空になった
 PlayerEvents.FaithUnrest.Name,信仰の動揺
@@ -418,9 +418,9 @@ PlayerEvents.AdamOffer.Text,アダムはあなたのためにもう一人産め�
 UnlockTexts.ClearWoods.Name,森の伐採
 UnlockTexts.ClearWoods.Text,自国の領土で、森のマスに立つ人は森を伐り払い、生産力を得られる。そのマスが属する都市の建設中の項目に入る。一度でそのターンの移動力を使い切る
 UnlockTexts.Office.Intimate.Name,側近
-UnlockTexts.Office.Intimate.Text,王は首都から側近を一人任命できる（二級の職位）。上奏文の代理裁可は側近にしか任せられない
+UnlockTexts.Office.Intimate.Text,王は首都から側近を一人任命できる（二級の職位）。上申書の代理裁可は側近にしか任せられない
 UnlockTexts.Office.Censor.Name,監察
-UnlockTexts.Office.Censor.Text,王は監察を二人任命できる（二級の職位）：巡察・監視が四分の一速く進み、上奏文が王に直接届く
+UnlockTexts.Office.Censor.Text,王は監察を二人任命できる（二級の職位）：巡察・監視が四分の一速く進み、上申書が王に直接届く
 UnlockTexts.ClearRainforest.Name,熱帯雨林の伐採
 UnlockTexts.ClearRainforest.Text,熱帯雨林を伐り払い、食料と生産力を得る（半分ずつ）
 UnlockTexts.DrainMarsh.Name,湿原の干拓
@@ -794,12 +794,12 @@ RelationKinds.Steward.Name,執事
 RelationKinds.Warlord.Name,武将
 RelationKinds.Counselor.Name,謀臣
 RelationKinds.Guard.Name,近衛
-RelationKinds.Vassal.Name,諸侯王
+RelationKinds.Vassal.Name,従属領主
 RelationKinds.Treasurer.Name,財務官
 RelationKinds.Aedile.Name,造営官
 RelationKinds.Judge.Name,法官
 RelationKinds.Legate.Name,軍団長
-RelationKinds.FiefLord.Name,諸侯王（諸侯国）
+RelationKinds.FiefLord.Name,従属領主（従属領）
 RelationKinds.Retainer.Name,家臣
 RelationKinds.Intimate.Name,側近
 RelationKinds.Censor.Name,監察
@@ -963,7 +963,7 @@ ModifierEffects.TrialRewardPct.Name,探索の報酬
 ModifierEffects.OfficeEffectPct.Name,二・三級の職位の加成
 ModifierEffects.PolicySlots.Name,国策枠
 ModifierEffects.SchemeSlots.Name,謀略数
-ModifierEffects.FiefPartition.Name,推恩：諸侯国を子らに分けて継がせる
+ModifierEffects.FiefPartition.Name,均分相続：従属領を子らに分けて継がせる
 ModifierEffects.SalaryPct.Name,俸給
 ModifierEffects.GraftPct.Name,城主の着服の割合
 ModifierEffects.CityAttackDamagePct.Name,城を守る者への与ダメージ
@@ -1019,20 +1019,20 @@ Regimes.Polity.Elders.Summary,各都市の城主はみな長老で、選挙で�
 Regimes.Polity.Abdication.Name,禅譲制
 Regimes.Polity.Abdication.Summary,首都の城主が君王で、君王が後継者に位を譲る。現在：君王は首都 +1 生産力、城主はその都市の人々の自国への帰属意識 毎年 +2（いずれも筋力による）
 Regimes.Polity.Feudal.Name,世襲封建君主制
-Regimes.Polity.Feudal.Summary,君王は世襲で、諸侯国を封じる。諸侯王は自分の領地で加算を得る（加算は未定）
+Regimes.Polity.Feudal.Summary,君王は世襲で、従属領を封じる。従属領主は自分の領地で加算を得る
 Regimes.Polity.DivineRight.Name,神授君主制
-Regimes.Polity.DivineRight.Summary,中央集権・祭政一致・王権神授。王は王都から全国に加算を及ぼす（加算は未定）
+Regimes.Polity.DivineRight.Summary,中央集権・祭政一致・王権神授。王は王都から全国に加算を及ぼす
 Regimes.Polity.Assembly.Name,選挙議会制
-Regimes.Polity.Assembly.Summary,元老院が執政官を推挙し、各分都市が元老を一人選んで城主を兼ねさせる（加算は未定）
+Regimes.Polity.Assembly.Summary,元老院が執政官を推挙し、各分都市が元老を一人選んで城主を兼ねさせる
 Regimes.Polity.Nobility.Name,世襲貴族制
-Regimes.Polity.Nobility.Summary,貴族が自分の都市と配下の都市を世襲し、加算は自分の領地でだけ働く（加算は未定）
+Regimes.Polity.Nobility.Summary,貴族が自分の都市と配下の都市を世襲し、加算は自分の領地でだけ働く
 Offices.ChiefElder.Name,首席長老
 Offices.Elder.Name,長老
 Offices.Steward.Name,執事
 Offices.Warlord.Name,武将
 Offices.Counselor.Name,謀臣
 Offices.Guard.Name,近衛
-Offices.Vassal.Name,諸侯王
+Offices.Vassal.Name,従属領主
 Offices.Treasurer.Name,財務官
 Offices.Aedile.Name,造営官
 Offices.Judge.Name,法官
@@ -1048,7 +1048,7 @@ Offices.NobleHead.Name,貴族家長
 RegimeOrganizations.Senate.Name,元老院
 RegimeOrganizations.Court.Name,王廷
 Regime.OrganizationName,{Civ}の{Organization}
-Regime.FiefName,{City}諸侯国
+Regime.FiefName,{City}従属領
 RelationKinds.OrganOf.Name,所属
 # 教会と教派（第 5 步 5j）
 Churches.Path.Slumber.Name,深き都に眠る者の教会
@@ -1084,7 +1084,7 @@ Improvements.MoltingNest.Name,脱殻の巣
 Improvements.Outpost.Name,見張り砦
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,イシュタル門
-Wonders.IshtarGate.Placement,主城に隣接
+Wonders.IshtarGate.Placement,都市中心に隣接
 Wonders.GreatLibrary.Name,アレクサンドリア図書館
 Wonders.GreatLibrary.Placement,平地、学士の塔に隣接
 Wonders.BigBen.Name,ビッグ・ベン
@@ -1106,7 +1106,7 @@ Wonders.Stonehenge.Placement,平地、石材に隣接
 Wonders.UlughBegObservatory.Name,ウルグ・ベク天文台
 Wonders.UlughBegObservatory.Placement,高所
 Wonders.EiffelTower.Name,エッフェル塔
-Wonders.EiffelTower.Placement,平地、主城に隣接
+Wonders.EiffelTower.Placement,平地、都市中心に隣接
 Wonders.HangingGardens.Name,空中庭園
 Wonders.HangingGardens.Placement,川沿い
 Wonders.ChichenItza.Name,チチェン・イッツァ
@@ -1134,9 +1134,9 @@ Wonders.GoldenGateBridge.Placement,平地、海に面する
 Wonders.OracleOfDelphi.Name,デルフォイの神託所
 Wonders.OracleOfDelphi.Placement,丘陵
 Wonders.Colosseum.Name,コロッセウム
-Wonders.Colosseum.Placement,平地、主城に隣接
+Wonders.Colosseum.Placement,平地、都市中心に隣接
 Wonders.BolshoiTheatre.Name,ボリショイ劇場
-Wonders.BolshoiTheatre.Placement,平地、主城に隣接
+Wonders.BolshoiTheatre.Placement,平地、都市中心に隣接
 Mutations.Path.Slumber.Name,第三の瞼
 Mutations.Path.Yellow.Name,復誦の口
 Mutations.Path.Deep.Name,鰓と水掻き
@@ -1172,8 +1172,8 @@ RelationKinds.ApproachFriendly.Name,態度：友好
 RelationKinds.ApproachGuarded.Name,態度：警戒
 RelationKinds.ApproachHostile.Name,態度：敵対
 RelationKinds.ApproachAfraid.Name,態度：畏怖
-RelationKinds.VassalOf.Name,藩属
-RelationKinds.Legitimacy.Name,名分
+RelationKinds.VassalOf.Name,従属国
+RelationKinds.Legitimacy.Name,正統性
 RelationKinds.FactionMember.Name,派閥の一員
 RelationKinds.FactionHead.Name,派閥の頭目
 RelationCounters.Rescues.Name,救った回数
@@ -1201,17 +1201,17 @@ Edicts.Demote.Name,左遷
 Edicts.Execute.Name,処刑
 Edicts.ArrangeMarriage.Name,婚姻を命ずる
 Edicts.Appoint.Name,任免
-Edicts.AppointOffice.Name,側近・監察の任命
+Edicts.AppointOffice.Name,側近・監察官の任命
 Edicts.EnactPolicy.Name,国策の制定
 Edicts.RevokePolicy.Name,国策の撤廃
 Edicts.Amnesty.Name,大赦
-Edicts.ChangeEra.Name,改元
+Edicts.ChangeEra.Name,新紀元の宣言
 Edicts.DeclareWar.Name,宣戦
 Edicts.SurpriseWar.Name,奇襲宣戦
 Edicts.HolyWar.Name,聖戦
 Edicts.MakePeace.Name,講和
-Edicts.Envoy.Name,遣使
-Edicts.Trade.Name,外交
+Edicts.Envoy.Name,使節派遣
+Edicts.Trade.Name,交渉
 Edicts.Guard.Name,警戒
 Edicts.LiftGuard.Name,警戒解除
 Edicts.Preach.Name,布教
@@ -1220,24 +1220,24 @@ Edicts.Bribe.Name,買収
 Edicts.SowDiscord.Name,離間
 Edicts.Rumor.Name,流言
 Edicts.Incite.Name,民乱を煽る
-Edicts.Scandal.Name,醜聞の暴露と揉み消し
+Edicts.Scandal.Name,醜聞の処置
 Edicts.Inspect.Name,巡察
 Edicts.Watch.Name,大臣の監視
 Edicts.Proxy.Name,代理人の擁立
-Edicts.Enfeoff.Name,分封
+Edicts.Enfeoff.Name,領地分封
 Edicts.DockPay.Name,減俸
 Edicts.Recover.Name,追徴
 Edicts.Subsidize.Name,下賜金
-Edicts.PrivyGrant.Name,内帑への繰入
+Edicts.PrivyGrant.Name,王室私庫への繰入
 Edicts.Remission.Name,上納の減免
 Edicts.AdoptPlan.Name,築城計画の採用
 Edicts.Construct.Name,造営
-Edicts.MarketTrade.Name,互市
+Edicts.MarketTrade.Name,通商
 Edicts.Alliance.Name,同盟
 Edicts.MarriageAlliance.Name,婚姻同盟
 Edicts.Teach.Name,伝授
 Edicts.Pressure.Name,圧力
-Edicts.Honeytrap.Name,美人計
+Edicts.Honeytrap.Name,色仕掛け
 Edicts.Hostage.Name,情を人質に
 Edicts.Assassinate.Name,暗殺
 Edicts.DeceiveOracle.Name,神託を欺く
@@ -1272,7 +1272,7 @@ Buildings.Embassy.Name,使館
 ModifierEffects.EnvoyErrandPct.Name,ここから出る者の対外・密命の進み
 RelationKinds.Slandered.Name,中傷された
 RelationKinds.PlotExposed.Name,陰謀の露見
-Edicts.GrantSecretMemorial.Name,密折の特許
+Edicts.GrantSecretMemorial.Name,密書の直呈許可
 RelationKinds.Eyes.Name,耳目
 RelationCounters.FlatteryPaid.Name,王が甘言を賞するのを見た
 Disasters.Flood.Name,洪水
@@ -1307,7 +1307,7 @@ Edicts.PermitMarriage.Name,婚姻の特許
 Edicts.ForbidMarriage.Name,婚姻の禁止
 Edicts.Separate.Name,引き離す
 Edicts.ReleaseHostage.Name,人質の解放
-ErrandKinds.Honeytrap.Name,美人計
+ErrandKinds.Honeytrap.Name,色仕掛け
 ErrandKinds.Hostage.Name,情を人質に
 RelationReason.SoulmateGrief,最愛の人を失った
 RelationReason.DeathHatredCherished,身内をあいつに殺された
@@ -1335,7 +1335,7 @@ RelationReason.Jealousy,同じ人を愛している
 RelationReason.ForbiddenLove,禁断の恋が露見した
 RelationReason.Adopted,養子縁組
 RelationReason.Inheritance,遺産争い
-RelationReason.Honeytrap,美人計
+RelationReason.Honeytrap,色仕掛け
 RelationReason.Separated,王に引き離された
 RelationReason.PermitMarriage,王が禁断の恋の結婚を許した
 RelationReason.ReleaseHostage,王が人質を放した
@@ -1489,11 +1489,11 @@ Edicts.SendTrial.Name,神跡挑戦
 Edicts.SendRescue.Name,救助
 Edicts.SendImprove.Name,土地整備
 Edicts.SendGarrison.Name,駐屯
-Edicts.SendScout.Name,自動探索
+Edicts.SendScout.Name,偵察
 Edicts.Recall.Name,呼び戻し
 Edicts.AssignTile.Name,耕作
 Edicts.AssignSpecialist.Name,専門職
-Edicts.SendExplore.Name,宝探し
+Edicts.SendExplore.Name,探索
 Oracles.Main.Preach.Name,布教
 Oracles.Main.Preach.Words,汝らの国で我を信じる者を {Goal} 人まで増やせ。
 Oracles.Main.Cultivate.Name,育成
@@ -1628,7 +1628,7 @@ RelationCounters.PactGold.Name,毎ターン金貨協定の期限
 RelationCounters.PactGoldAmount.Name,毎ターン金貨の額
 RelationCounters.PactNoPreach.Name,不布教の約束の期限
 RelationCounters.PactOpenBorders.Name,国境開放の期限
-RelationCounters.PactMarket.Name,互市の期限
+RelationCounters.PactMarket.Name,通商の期限
 RelationCounters.PactAllianceOffer.Name,同盟要請の書簡の期限
 RelationCounters.HeardFrom.Name,この国の噂を聞き始めたターン
 RelationCounters.LoanPrincipal.Name,貸付の元金
@@ -1636,9 +1636,9 @@ RelationCounters.LoanOwed.Name,残りの借金
 RelationCounters.LoanArrears.Name,滞納の年数
 Edicts.BreakAlliance.Name,同盟の解消
 Edicts.AidAlly.Name,同盟国への援軍
-Edicts.RefuseAlly.Name,招集の拒否
-Edicts.Vassalize.Name,冊封
-Edicts.ReleaseVassal.Name,藩属の解放
+Edicts.RefuseAlly.Name,援軍要請の拒否
+Edicts.Vassalize.Name,従属化
+Edicts.ReleaseVassal.Name,従属の解除
 Edicts.Embargo.Name,禁輸
 Edicts.Loan.Name,貸付
 Edicts.Aid.Name,援助
@@ -1661,7 +1661,7 @@ ErrandKinds.Assassinate.Name,暗殺
 ErrandKinds.FoundCity.Name,築城
 ErrandKinds.Rescue.Name,救助
 ErrandKinds.Garrison.Name,駐屯
-ErrandKinds.Scout.Name,自動探索
+ErrandKinds.Scout.Name,偵察
 ErrandKinds.Farm.Name,耕作
 ErrandKinds.Specialist.Name,専門職
 RelationKinds.Captive.Name,捕虜
@@ -1716,17 +1716,17 @@ Edicts.SendScout.Desc,未踏の地へ人を歩かせ続け、行き先がなく�
 Edicts.Recall.Desc,手元の仕事を置いて城へ戻らせる。任務は取りやめ、道中でも交戦中でも戦わず先に退く
 Edicts.AssignTile.Desc,街の者に土地を耕させる。
 Edicts.AssignSpecialist.Desc,街の者を専門職に就かせる。
-Edicts.SendExplore.Desc,一隊を宝探しに送る。
+Edicts.SendExplore.Desc,一隊を探索に送る。
 Edicts.Watch.Desc,人を付けて大臣を見張らせる。
 Edicts.Proxy.Desc,他国で王の代弁者を育てる。
-Edicts.GrantSecretMemorial.Desc,王に直接密折を出すことを許す。
-Edicts.Enfeoff.Desc,封地を子孫に分け与え、大諸侯の力を削ぐ。
+Edicts.GrantSecretMemorial.Desc,王に直接密書を出すことを許す。
+Edicts.Enfeoff.Desc,封地を子孫に分け与え、強大な従属領主の力を削ぐ。
 Edicts.EnactPolicy.Desc,国策を一つ立てる。
 Edicts.RevokePolicy.Desc,国策を一つ撤廃する。
 Edicts.DockPay.Desc,彼の俸禄を罰として減らす。
 Edicts.Recover.Desc,彼が着服した金を取り立てる。
 Edicts.Subsidize.Desc,国庫から分街に資金を回す。
-Edicts.PrivyGrant.Desc,国庫から王の内帑へ資金を移す。
+Edicts.PrivyGrant.Desc,国庫から王室私庫へ資金を移す。
 Edicts.Remission.Desc,街の今年の上納を減免する。
 Edicts.AdoptPlan.Desc,城主が出した建設計画を採用する。
 Edicts.Construct.Desc,街に造営を命じる。
@@ -1738,13 +1738,13 @@ Edicts.Shelter.Desc,身を寄せてきた者を受け入れる。
 Edicts.DeceiveOracle.Desc,神託を引き延ばす、あるいは果たしたと偽る。
 Edicts.SettleOracle.Desc,首都の蔵の位階以上の品か国庫の神性を捧げ、手元の神託を並の評価で果たす。
 Edicts.Assassinate.Desc,人を送り密かに暗殺する。
-Edicts.MarketTrade.Desc,この国と互市を開く。
+Edicts.MarketTrade.Desc,この国と通商を開く。
 Edicts.Alliance.Desc,この国と同盟を結ぶ。
 Edicts.BreakAlliance.Desc,この国との同盟を解く。
 Edicts.AidAlly.Desc,盟友の招集に応じ、兵を出す。
 Edicts.RefuseAlly.Desc,盟友の招集に応じない。
-Edicts.Vassalize.Desc,この国を藩属に冊封する。
-Edicts.ReleaseVassal.Desc,藩属を独立させる。
+Edicts.Vassalize.Desc,この国を従属国にする。
+Edicts.ReleaseVassal.Desc,従属国を独立させる。
 Edicts.MarriageAlliance.Desc,他国と婚姻同盟を結ぶ。
 Edicts.Embargo.Desc,この国に禁輸を課す。
 Edicts.Loan.Desc,この国に金を貸す。

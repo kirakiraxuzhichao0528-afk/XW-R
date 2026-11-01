@@ -121,7 +121,7 @@ Web.Memo.Pending,未裁可
 Web.Memo.Cost,一件の裁可 · {Energy} 1
 Web.Memo.VoiceOn,心の声オン
 Web.Memo.VoiceOff,心の声を聞く
-Web.Memo.VoiceIdle,心の声で上奏した者の本音を見る（無料）
+Web.Memo.VoiceIdle,心の声で上申した者の本音を見る（無料）
 Web.Memo.True,偽りなし
 Web.Memo.False,偽りあり
 Web.Memo.King,王
@@ -137,7 +137,7 @@ Web.Edict.Issue,発布
 Web.Edict.IssueEn,ISSUE
 Web.Edict.Force,強行
 Web.Edict.ForceEn,FORCE
-Web.Edict.ForceCost,強行発布 · 名分 -{Cost}
+Web.Edict.ForceCost,強行発布 · 正統性 -{Cost}
 Web.Edict.Pressure,圧力
 Web.Edict.Promise,約束
 Web.Edict.Review,審議あり
@@ -158,7 +158,7 @@ Web.Edict.Gold,金貨 {Gold}
 Web.Edict.Class.Policy,国策
 Web.Edict.Class.Appoint,任免
 Web.Edict.Class.Dispatch,派遣
-Web.Edict.Class.Rescript,朱批
+Web.Edict.Class.Rescript,御裁可
 Web.Edict.Class.Reward,賞罰
 Web.Edict.Class.Rite,礼儀
 Web.Edict.Class.Foreign,対外
@@ -288,7 +288,7 @@ Web.Edict.PickTile,城外への派遣：地図でそのマスを右クリック�
 Web.Edict.Recall,呼び戻す
 Web.Edict.Members,隊員
 Web.Edict.SchemeEn,SCHEMES
-Web.Edict.SchemeHint,謀略は王が定める大目標：気力を使わず、勅令はその下に分類・記録されるだけ。期限に成功すれば名分が増え、失敗しても罰はない。
+Web.Edict.SchemeHint,謀略は王が定める大目標：気力を使わず、勅令はその下に分類・記録されるだけ。期限に成功すれば正統性が増え、失敗しても罰はない。
 Web.Edict.SchemeActive,進行中
 Web.Edict.SchemeOpen,謀略を始める
 Web.Edict.SchemeClose,放棄
@@ -402,7 +402,7 @@ Web.Person.Crafts,技芸
 Web.Person.Adept,熟練
 Web.Person.Mentor,師匠：{Name}
 Web.Person.NoCraft,まだ技芸を身につけていない
-Web.Person.Hidden,他国の人：「素性を見る」まで見えない
+Web.Person.Hidden,他国の人：「洞察」を使うまで見えない
 Web.Person.Rank,状態
 Web.Person.Morale,士気
 Web.Person.MoraleSub,立場 {Stances} · 心境 {Moods}
@@ -440,8 +440,8 @@ Web.Person.VoiceLock,心の声をオンにして、彼の本音を聞く
 Web.Person.VoiceLockNote,心の声は無料。V キーか右下の丸ボタンで切り替え。オンのとき、王への本当の好感、恩・威・恨、秘めた恋慕と嫉妬、信仰の確かさがここに出る。
 Web.Person.VoiceOn,心の声をオン
 Web.Person.ForeignLock,他国の人 · 情報が見えない
-Web.Person.ForeignLockNote,「{Name}」は{Civ}の人。関係・人生・家族・装備は自国の人にしか見えない；ヨグの力「素性を見る」を使えば、このターンは彼のすべてが見える。
-Web.Person.Reveal,素性を見る · 神事 1
+Web.Person.ForeignLockNote,「{Name}」は{Civ}の人。関係・人生・家族・装備は自国の人にしか見えない；ヨグの力「洞察」を使えば、このターンは彼のすべてが見える。
+Web.Person.Reveal,洞察 · 神事 1
 Web.Person.Revealed,このターンはもう素性を見た
 Web.Person.LifeExp,経歴
 Web.Person.LifeChr,年代記
@@ -497,7 +497,7 @@ Web.Person.GiftEn,GIFT
 Web.Person.Chooser,ひとつ選ぶ
 Web.City.Available,建てられるもの
 Web.Regime.En,REGIME · COURT · ESC TO RETURN
-Web.Regime.Title,体制と朝廷
+Web.Regime.Title,政体と宮廷
 Web.Regime.Regimes,政体
 Web.Regime.Offices,役職
 Web.Regime.Replace,交代
@@ -514,11 +514,11 @@ Web.Regime.NoFaction,派閥はない
 Web.Regime.Power,勢力 {Power}（{Line} 線）
 Web.Regime.Discontent,不満 {Value}
 Web.Regime.Backlash,反動 · 残り {Turns} ターン
-Web.Regime.Petition,連名上書が審議待ち
+Web.Regime.Petition,連名請願が審議待ち
 Web.Regime.Methods,方略と聖訓
 Web.Regime.Church,教会
 Web.Regime.Holdings,三段の持ち分
-Web.Regime.King,王の内帑
+Web.Regime.King,王室私庫
 Web.Regime.Treasury,国庫
 Web.Regime.CityPurse,街の蔵
 Web.Regime.Withhold,留め置き
@@ -542,7 +542,7 @@ Web.Explore.Title,探索
 Web.Explore.En,EXPEDITION · ESC TO RETURN
 Web.Explore.Open,探索を見る
 Web.Explore.Sites,探索中の場所
-Web.Explore.NoSite,自国が探索中の場所はない（派遣「宝探し」で人を送る）
+Web.Explore.NoSite,自国が探索中の場所はない（派遣「探索」で人を送る）
 Web.Explore.Chapter,第 {Now} 章 / {All}
 Web.Explore.Difficulty,難度 {Value}
 Web.Explore.Dread,恐ろしさ

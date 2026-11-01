@@ -9,10 +9,10 @@ Web.Nav.DiploEn,DIPLOMACY
 Web.Nav.People,人物
 Web.Mini.Lens.Posts,岗位
 Web.Tile.Post,岗位
-Web.Tile.PostNow,现在在这里干的
-Web.Tile.PostPick,挑一个人派过来并锁住
-Web.Tile.Unlock,解锁
-Web.Tile.Lock,锁住
+Web.Tile.PostNow,当前在岗
+Web.Tile.PostPick,指派并锁定
+Web.Tile.Unlock,解除锁定
+Web.Tile.Lock,锁定岗位
 Web.Nav.Dispatch,派遣
 Web.Nav.DispatchEn,DISPATCH
 Web.Nav.Log,日志
@@ -20,13 +20,13 @@ Web.Nav.LogEn,CHRONICLE
 Web.Nav.Market,集市
 Web.Nav.MarketEn,MARKET
 Web.Stars.Title,星位图
-Web.Stars.En,ASTROLABE · 一切解锁的来源
+Web.Stars.En,ASTROLABE
 Web.Stars.Overview,点亮 {Lit} / {All} 颗
-Web.Stars.Researching,在研：{Name}
-Web.Stars.NoRes,没在研
-Web.Stars.Offers,学者献策（这一手）
-Web.Stars.Dir,志向
-Web.Stars.DirNone,不定
+Web.Stars.Researching,正在研究：{Name}
+Web.Stars.NoRes,未在研究
+Web.Stars.Offers,学者献策（本轮）
+Web.Stars.Dir,研究方向
+Web.Stars.DirNone,未定
 Web.Stars.Out,每回合 +{Out}
 Web.Stars.Unlocks,解锁
 Web.Stars.Effects,效果
@@ -34,24 +34,24 @@ Web.Stars.Cost,花费
 Web.Stars.CostLine,{Cost}（原价 {Base}）
 Web.Stars.Progress,进度 {Inv} / {Cost}
 Web.Stars.Turns,还要 {Turns} 回合
-Web.Stars.Boost,灵感：{Text}（达成了便宜四成）
+Web.Stars.Boost,灵感：{Text}（达成后花费 −40%）
 Web.Stars.BoostDone,灵感已达成 {Text}
-Web.Stars.Spread,关系好的 {Count} 国已经点亮（便宜一些）
+Web.Stars.Spread,友好国家中 {Count} 国已点亮（花费降低）
 Web.Stars.Pre,前置
 Web.Stars.Post,通往
-Web.Stars.Research,研究这颗
+Web.Stars.Research,研究
 Web.Stars.Reset,复位（R）
 Web.Stars.Layer,第 {Layer} 层
 Web.Stars.First,开局点亮
 Web.Stars.LitCount,{Lit} / {All}
 Web.Stars.Ancient,远古
 Web.Stars.Classical,古典
-Web.Stars.Missing,还差：{What}
+Web.Stars.Missing,尚缺：{What}
 Web.Stars.Filter.all,全部
-Web.Stars.Filter.offer,这一手
-Web.Stars.Filter.avail,能研
+Web.Stars.Filter.offer,献策
+Web.Stars.Filter.avail,可研究
 Web.Stars.Filter.lit,已点亮
-Web.Stars.Filter.lock,锁着
+Web.Stars.Filter.lock,未解锁
 Web.Stars.Gal.T,贤者星河
 Web.Stars.Gal.C,王冠星河
 Web.Stars.Gal.E,秘仪星河
@@ -62,48 +62,48 @@ Web.City.ToMarket,去集市
 Web.Person.ToMarket,去集市
 Web.Market.Title,集市
 Web.Market.En,MARKET · AUCTION
-Web.Market.Buyer,谁来买卖
-Web.Market.Gold,{Gold} 金
-Web.Market.UseCity,用{City}的库（{Gold} 金）
+Web.Market.Buyer,交易人
+Web.Market.Gold,{Gold} 金币
+Web.Market.UseCity,用{City}的库（{Gold} 金币）
 Web.Market.CityPurse,城库
 Web.Market.Own,本国
 Web.Market.Ally,同盟 · 开放边界
 Web.Market.Seller,{Name} 寄卖
-Web.Market.MineListed,自己寄卖的
+Web.Market.MineListed,我的寄卖
 Web.Market.Buy,买
-Web.Market.BuyUnit,{Gold} 金一份
+Web.Market.BuyUnit,{Gold} 金币一份
 Web.Market.Units,{Units} 份
-Web.Market.NoGoods,这里没挂着东西
-Web.Market.NoMarket,够不着任何集市（要在本国、同盟或开放边界的城附近）
-Web.Market.Held,身上带的
-Web.Market.NoHeld,身上没带东西
-Web.Market.Sell,卖给城
-Web.Market.Buyback,城收 {Gold} 金
+Web.Market.NoGoods,暂无商品
+Web.Market.NoMarket,附近没有可用的集市（需位于本国、同盟或开放边界国家的城市附近）
+Web.Market.Held,随身物品
+Web.Market.NoHeld,没有随身物品
+Web.Market.Sell,卖给城市
+Web.Market.Buyback,收购价 {Gold} 金币
 Web.Market.Consign,寄卖
 Web.Market.Withdraw,撤回
-Web.Market.Submit,交拍卖会
+Web.Market.Submit,送拍
 Web.Market.OnAuction,在拍卖会上
 Web.Market.Venue,拍卖会
-Web.Market.NoVenue,拍卖会（还没开过）
-Web.Market.Left,还有 {Left} 回合开拍（第 {Turn} 回合）
+Web.Market.NoVenue,拍卖会（尚未开过）
+Web.Market.Left,{Left} 回合后开拍（第 {Turn} 回合）
 Web.Market.Lots,拍品
-Web.Market.NoLots,还没有拍品
-Web.Market.Value,估价 {Gold} 金
-Web.Market.Reserve,起拍 {Gold} 金
-Web.Market.MyBid,出了 {Gold} 金
+Web.Market.NoLots,尚无拍品
+Web.Market.Value,估价 {Gold} 金币
+Web.Market.Reserve,起拍 {Gold} 金币
+Web.Market.MyBid,我的出价 {Gold} 金币
 Web.Market.Bid,出价
 Web.Market.Cancel,撤回
 Web.Market.CannotJoin,王与城主才能参加拍卖会
-Web.Market.OwnLot,本国交的
+Web.Market.OwnLot,本国送拍
 Web.Market.Result,{Venue}开拍了
-Web.Market.ResultLine,成交 {Sold} 件，共 {Total} 金
+Web.Market.ResultLine,成交 {Sold} 件，共 {Total} 金币
 Web.Market.ResultTop,最贵的一件：{Top}
-Web.Market.Ok,好
+Web.Market.Ok,确定
 Web.Market.Tab.buy,买
 Web.Market.Tab.sell,卖 · 寄卖
 Web.Market.Tab.auction,拍卖会
 Web.Mini.Title,小地图
-Web.Mini.Lens.None,地图
+Web.Mini.Lens.None,默认
 Web.Mini.Lens.Yield,产出
 Web.Mini.Lens.Resource,资源
 Web.Mini.Lens.Improve,改良
@@ -111,17 +111,17 @@ Web.Mini.Lens.Faith,信仰
 Web.Nav.PeopleEn,PEOPLE
 Web.Feed.Title,世界动向
 Web.Feed.En,WORLD FEED
-Web.Feed.Todo,要处理的
+Web.Feed.Todo,待处理
 Web.Feed.News,大事
 Web.Turn.En,END TURN · ENTER
 Web.Voice.Label,心声 V
-Web.Voice.Hint,心声已开 · 镜头里出城的人在想什么；城里的、办差的听不到
+Web.Voice.Hint,心声已开启：显示视野内城外人物的想法（城内与执行差事中的人物除外）
 Web.Memo.En,MEMORIALS · ESC TO RETURN
 Web.Memo.Pending,待批
-Web.Memo.Cost,批一本 · {Energy} 1 点
+Web.Memo.Cost,批阅一份 · 消耗{Energy} 1 点
 Web.Memo.VoiceOn,心声已开
-Web.Memo.VoiceOff,开心声
-Web.Memo.VoiceIdle,开心声，看上奏的人心里怎么想（免费）
+Web.Memo.VoiceOff,开启心声
+Web.Memo.VoiceIdle,开启心声，查看上呈者的真实想法（免费）
 Web.Memo.True,如实
 Web.Memo.False,不实
 Web.Memo.King,王
@@ -130,26 +130,26 @@ Web.Memo.Close,返回
 Web.Btn.RejectEn,REJECT
 Web.Btn.HoldEn,HOLD
 Web.Edict.En,ROYAL EDICTS · ESC TO RETURN
-Web.Edict.Errands,办着的差事
+Web.Edict.Errands,进行中的差事
 Web.Edict.Draft,拟令
 Web.Edict.Target,对象
 Web.Edict.Issue,颁布
 Web.Edict.IssueEn,ISSUE
 Web.Edict.Force,强行
 Web.Edict.ForceEn,FORCE
-Web.Edict.ForceCost,强行颁布 · 名分 -{Cost}
+Web.Edict.ForceCost,强行颁布 · 正统性 -{Cost}
 Web.Edict.Pressure,施压
 Web.Edict.Promise,许诺
-Web.Edict.Review,要过审
+Web.Edict.Review,需审议
 Web.Edict.Yes,赞成
 Web.Edict.No,反对
-Web.Edict.Locked,还没解锁（要点亮的星）
+Web.Edict.Locked,未解锁（需点亮对应的星）
 Web.Edict.Cooldown,冷却 · 还剩 {Turns} 回合
 Web.Edict.Schemes,谋划 {Active} / {Limit}
-Web.Edict.Fate,拨动命运 · 神事 3
+Web.Edict.Fate,拨动命运 · 神务 3
 Web.Edict.Nudged,命运已拨
-Web.Edict.NoErrand,没有办着的差事
-Web.Edict.Pick,挑一道敕令
+Web.Edict.NoErrand,暂无进行中的差事
+Web.Edict.Pick,选择敕令
 Web.Edict.Will,意愿 {Will}
 Web.Edict.Deadline,期限 · 第 {Turn} 回合
 Web.Edict.Exposed,败露 {Count} 次
@@ -158,13 +158,13 @@ Web.Edict.Gold,金币 {Gold}
 Web.Edict.Class.Policy,国策
 Web.Edict.Class.Appoint,任免
 Web.Edict.Class.Dispatch,派遣
-Web.Edict.Class.Rescript,朱批
+Web.Edict.Class.Rescript,御批
 Web.Edict.Class.Reward,赏罚
 Web.Edict.Class.Rite,礼仪
 Web.Edict.Class.Foreign,对外
-Web.Edict.Settle.Instant,立刻
-Web.Edict.Settle.Errand,派人去办
-Web.Edict.Settle.Play,一来一回
+Web.Edict.Settle.Instant,立即生效
+Web.Edict.Settle.Errand,派人执行
+Web.Edict.Settle.Play,往来交涉
 Web.Tarot.Wands,权杖
 Web.Tarot.Cups,圣杯
 Web.Tarot.Swords,宝剑
@@ -184,76 +184,76 @@ Web.Tarot.Rank.Knight,骑士
 Web.Tarot.Rank.Queen,王后
 Web.Tarot.Rank.King,国王
 Web.Oracle.En,ORACLE · ESC TO RETURN
-Web.Oracle.MustChoose,主线必须挑 · 还剩 {Turns} 回合
-Web.Oracle.SideChoose,支线 · 可以都不接 · 还剩 {Turns} 回合
-Web.Oracle.Skip,都不接
+Web.Oracle.MustChoose,主线 · 必须选择一项 · 剩余 {Turns} 回合
+Web.Oracle.SideChoose,支线 · 可放弃 · 剩余 {Turns} 回合
+Web.Oracle.Skip,全部放弃
 Web.Oracle.Chosen,已领受「{Name}」
-Web.Oracle.None,现在没有摆着待挑的神谕 · 下一条主线约在第 {Turn} 回合
+Web.Oracle.None,暂无待选神谕 · 下一条主线约在第 {Turn} 回合
 Web.Oracle.Main,主线
 Web.Oracle.Side,支线
 Web.Oracle.MainEn,MAIN
 Web.Oracle.SideEn,SIDE
 Web.Oracle.Tier,档位
 Web.Oracle.Due,期限
-Web.Oracle.Goal,要做到
-Web.Oracle.Suits,认的花色
+Web.Oracle.Goal,目标
+Web.Oracle.Suits,对应花色
 Web.Oracle.TierN,{Tier} 档
-Web.Oracle.DueTurns,还剩 {Turns} 回合
+Web.Oracle.DueTurns,剩余 {Turns} 回合
 Web.Oracle.Progress,进度 {Pct}%
 Web.Oracle.Pips,花色 {Pips} / {Need} 点
-Web.Oracle.Pursue,办神谕（派人）
+Web.Oracle.Pursue,派人执行神谕
 Web.Oracle.Leader,队长
 Web.Oracle.Members,队员
 Web.Oracle.Send,派去办
-Web.Oracle.Busy,在办别的差事
-Web.Oracle.NoErrand,还没派人
+Web.Oracle.Busy,正在执行其他差事
+Web.Oracle.NoErrand,尚未派人
 Web.Oracle.Squad,{Leader} 小队 {Count} 人 · 败露 {Exposed} 次
-Web.Oracle.Drag,拖着
+Web.Oracle.Drag,拖延
 Web.Oracle.Lie,谎报完成
-Web.Oracle.Dragging,正拖着（期限已延长）
+Web.Oracle.Dragging,拖延中（期限已延长）
 Web.Oracle.Lied,已谎报
-Web.Oracle.DeceitNote,拖着：期限延长一半；谎报：当场按普通结算，之后几回合犹格在看，败露了收回奖励、神的不满大涨
-Web.Oracle.LieMark,谎报了「{Name}」· 犹格看到第 {Turn} 回合
-Web.Oracle.Offer,献上
+Web.Oracle.DeceitNote,拖延：期限延长一半。谎报：立即按普通结果结算，此后数回合犹格会留意；一旦败露，收回奖励且神的不满大幅上升。
+Web.Oracle.LieMark,谎报了「{Name}」· 犹格留意至第 {Turn} 回合
+Web.Oracle.Offer,献祭
 Web.Oracle.OfferEn,OFFER
-Web.Oracle.OfferNone,现在没有能献的（城里的人在城的面板里献）
-Web.Oracle.OfferNote,献本国的人在城的面板；不甘心的人会递求情奏章
+Web.Oracle.OfferNone,暂无可献祭的对象（城中人物在城市面板中献祭）
+Web.Oracle.OfferNote,献祭本国人物请在城市面板操作；不甘心的人会递上求情呈报
 Web.Oracle.Laugh,它 在 笑
 Web.Oracle.Chaos,THE CRAWLING CHAOS
 Web.Oracle.Dual,双神 · {God}
 Web.Oracle.Cancel,取消
-Web.Oracle.NoTeam,本国没有能派的人
+Web.Oracle.NoTeam,本国没有可派遣的人物
 Web.Oracle.Voice,心声
 Web.Edict.Leader,承办人
 Web.Edict.Tab.Foreign,对外
 Web.Edict.Tab.City,城务
-Web.Diplo.Edicts,对这一国下令…
-Web.City.Edicts,对这座城下令…
-Web.City.HousingLine,人口 {Pop} / 住房 {Housing}（城本身 {Base} · 建筑 {Buildings} · 区域 {Districts} · 改良 {Improvements}）
-Web.City.FoodLine,粮：产 {Produce} − 吃 {Eat} = {Net}；存 {Stock} / 长下一人要 {Need}
-Web.City.Condense,凝固理性：{Turns} 回合 · 花信仰 {Faith} · 出 {Pieces} 件安抚物
+Web.Diplo.Edicts,对该国下令…
+Web.City.Edicts,对该城下令…
+Web.City.HousingLine,人口 {Pop} / 住房 {Housing}（基础 {Base} · 建筑 {Buildings} · 区域 {Districts} · 改良 {Improvements}）
+Web.City.FoodLine,粮食：产出 {Produce} − 消耗 {Eat} = {Net}；储备 {Stock} / 人口增长需 {Need}
+Web.City.Condense,凝固理性：{Turns} 回合 · 消耗 {Faith} 信仰 · 产出 {Pieces} 件安抚物
 Web.City.Copy,抄录图纸
-Web.City.CopyLack,{Count} 国没有
-Web.City.CopyNone,没有能抄的图纸（要本国解开了、城里有图书馆）
-Web.City.Role.tile,耕地
+Web.City.CopyLack,{Count} 国尚无
+Web.City.CopyNone,没有可抄录的图纸（需本国已解锁且城中有图书馆）
+Web.City.Role.tile,劳作
 Web.City.Role.specialist,专家
 Web.City.Role.out,外派
-Web.City.Role.idle,闲着
+Web.City.Role.idle,空闲
 Web.City.Role.minor,未成年
-Web.City.Locked,锁岗
+Web.City.Locked,锁定岗位
 Web.City.Granted,神授
-Web.City.PeopleHead,本城的人
+Web.City.PeopleHead,本城人物
 Web.Edict.Tab.Dispatch,派遣
 Web.Edict.Suggested,推荐
-Web.Edict.SuggestWhy,推荐他：这类事看的四维 {Attr} · 对王的恩 {Grace}
+Web.Edict.SuggestWhy,推荐理由：{Attr}（此类差事看重）· 对王的恩 {Grace}
 Web.Dispatch.Title,派遣
-Web.Dispatch.En,DISPATCH · 派谁去做什么
-Web.Dispatch.Block.Out,出城办事
+Web.Dispatch.En,DISPATCH
+Web.Dispatch.Block.Out,外出
 Web.Dispatch.Block.People,人事
-Web.Dispatch.Block.Plot,暗中
-Web.Dispatch.PickTask,挑一件事
-Web.Dispatch.PickTarget,挑目标（近的在前）
-Web.Dispatch.PickVictim,先挑对谁下手
+Web.Dispatch.Block.Plot,密谋
+Web.Dispatch.PickTask,选择差事
+Web.Dispatch.PickTarget,选择目标（由近到远）
+Web.Dispatch.PickVictim,选择目标人物
 Web.Dispatch.Win,拉拢
 Web.Dispatch.Strike,打击
 Web.Dispatch.Suggested,推荐
@@ -261,15 +261,15 @@ Web.Dispatch.Change,换人
 Web.Dispatch.Send,派遣
 Web.Dispatch.SendEn,SEND
 Web.Dispatch.OnMap,在地图上看
-Web.Dispatch.Far,走 {Turns} 回合
-Web.Dispatch.NoTarget,现在没有能去的目标
-Web.Dispatch.Why,推荐他：{Why}
+Web.Dispatch.Far,路程 {Turns} 回合
+Web.Dispatch.NoTarget,暂无可前往的目标
+Web.Dispatch.Why,推荐理由：{Why}
 Web.Edict.Tab.Home,国内
 Web.Edict.Tab.Person,对人
-Web.Edict.PickWho,先在上面挑一个人，下面的令就对他下
-Web.Edict.LockedMore,还没解锁 {Count} 道
+Web.Edict.PickWho,请先在上方选择人物
+Web.Edict.LockedMore,另有 {Count} 道未解锁
 Web.Edict.SchemeNew,开新谋划
-Web.Edict.SchemeLeft,剩 {Years} 年 · 挂了 {Count} 道
+Web.Edict.SchemeLeft,剩余 {Years} 年 · 已归入 {Count} 道
 Web.Edict.FondGrace,王对他 {Fond} · 他对王 {Grace}
 Web.Edict.Group.Post,城里的岗位
 Web.Edict.Group.Build,城外营建
@@ -278,89 +278,89 @@ Web.Edict.Group.People,人事
 Web.Edict.Group.Faith,信仰
 Web.Edict.Group.Military,军务
 Web.Edict.Group.Plot,密谋
-Web.Edict.Secret,暗中
+Web.Edict.Secret,密谋
 Web.Edict.Method,做法
-Web.Edict.MethodAuto,让他自己挑
-Web.Edict.Ongoing,一直做
+Web.Edict.MethodAuto,由承办人决定
+Web.Edict.Ongoing,持续执行
 Web.Edict.Progress,进度 {Pct}%
 Web.Edict.MethodNow,做法：{Method}
-Web.Edict.PickTile,派出城的派遣：在地图上右键那一格，选「派人去」
+Web.Edict.PickTile,城外派遣：在地图上右键目标地块，选择「派人前往」
 Web.Edict.Recall,召回
 Web.Edict.Members,队员
 Web.Edict.SchemeEn,SCHEMES
-Web.Edict.SchemeHint,谋划是王定的大目标：不花精力，敕令挂在它下面只做归类与记账；期满时成了加名分，没成不罚。
+Web.Edict.SchemeHint,谋划是王定下的长期目标，不消耗精力；敕令可归入谋划以便归类。到期达成可获得正统性，未达成不受惩罚。
 Web.Edict.SchemeActive,在谋的
 Web.Edict.SchemeOpen,开谋划
 Web.Edict.SchemeClose,放弃
-Web.Edict.SchemeNone,没有在谋的
+Web.Edict.SchemeNone,暂无进行中的谋划
 Web.Edict.SchemeYears,{Years} 年
-Web.Edict.SchemeEdicts,挂了 {Count} 道敕令
-Web.Edict.SchemeAttach,挂在谋划下
-Web.Edict.SchemeNoAttach,不挂
+Web.Edict.SchemeEdicts,已归入 {Count} 道敕令
+Web.Edict.SchemeAttach,归入谋划
+Web.Edict.SchemeNoAttach,不归入
 Web.City.Tab.yield,产出
 Web.City.Tab.districts,区域
 Web.City.Tab.plan,规划
 Web.City.Tab.buy,购买
-Web.City.Tab.people,人
-Web.City.Tab.vault,库与年账
+Web.City.Tab.people,人物
+Web.City.Tab.vault,城库与年账
 Web.City.Tab.morale,民心
-Web.City.Tab.defense,城防与囚
+Web.City.Tab.defense,城防与俘虏
 Web.City.Tab.disaster,灾害
 Web.City.En,CITY · ESC TO RETURN
 Web.City.Capital,首都
 Web.City.Pop,人口 {Pop}
-Web.City.Current,正在建
-Web.City.NoEntries,这一页没有能做的
+Web.City.Current,正在建造
+Web.City.NoEntries,暂无可选项
 Web.City.Morale,民心
 Web.City.Disaster,灾害
-Web.City.Captives,关着的人
+Web.City.Captives,俘虏
 Web.City.Defense,城防
-Web.City.NoCaptive,没有关着的人
-Web.City.NoDisaster,没有灾
-Web.City.Plague,瘟疫（{Level} 级）· 还剩 {Turns} 回合
-Web.City.Drought,旱灾 · 还剩 {Turns} 回合
-Web.City.Immune,疫后免疫 · 还剩 {Turns} 回合
-Web.City.Fertile,洪水留下的沃土 {Count} 格 · 还剩 {Turns} 回合
-Web.City.Quarantined,闭城中（进出断绝）
+Web.City.NoCaptive,暂无俘虏
+Web.City.NoDisaster,暂无灾害
+Web.City.Plague,瘟疫（{Level} 级）· 剩余 {Turns} 回合
+Web.City.Drought,旱灾 · 剩余 {Turns} 回合
+Web.City.Immune,疫后免疫 · 剩余 {Turns} 回合
+Web.City.Fertile,洪水留下的沃土 {Count} 格 · 剩余 {Turns} 回合
+Web.City.Quarantined,封城中（禁止出入）
 Web.City.PlanHead,建城规划
-Web.City.NoPlan,还没有规划（城主照自己的意思建）
-Web.City.Proposed,城主递的营建献策
-Web.City.Adopt,采纳献策
-Web.City.PlanNote,规划由城主照着建（照不照办看他听不听令）；要插一项用敕令「营建」
-Web.City.Market,集市挂着的
-Web.City.NoMarket,集市上没有挂着的东西
+Web.City.NoPlan,未制定规划（由城主自行决定）
+Web.City.Proposed,城主的营建提案
+Web.City.Adopt,采纳提案
+Web.City.PlanNote,规划由城主照此建造（是否执行取决于他是否听令）；要插入一项请用敕令「营建」
+Web.City.Market,集市在售
+Web.City.NoMarket,集市暂无商品
 Web.City.Ledger,年账
 Web.City.ThisYear,今年
 Web.City.LastYear,去年
 Web.City.Due,应交
 Web.City.Paid,实交
 Web.City.Withheld,截留
-Web.City.Graft,贪
+Web.City.Graft,贪污
 Web.City.Release,释放
 Web.City.Ransom,赎回
 Web.City.Recruit,招降
 Web.City.Execute,处死
 Web.City.Done,已建
-Web.City.Gold,{Gold} 金
+Web.City.Gold,{Gold} 金币
 # 人物卡与人物页（第一版落地 L9a-6）
 Web.Person.Title,人物
 Web.Person.En,PERSON · ESC TO RETURN
 Web.Person.Open,人物页
 Web.Person.Own,本国
-Web.Person.Foreign,别国 · {Civ}
+Web.Person.Foreign,他国 · {Civ}
 Web.Person.OnMap,出城
 Web.Person.InCity,在城里
-Web.Person.Busy,办差中
+Web.Person.Busy,执行差事中
 Web.Person.Sick,染病
 Web.Person.Protagonist,主角
 Web.Person.Divinity,神性
 Web.Person.Age,年龄
-Web.Person.MainGod,主信
+Web.Person.MainGod,主信仰
 Web.Person.Tab.over,概况
 Web.Person.Tab.overEn,OVERVIEW
 Web.Person.Tab.bond,关系
 Web.Person.Tab.bondEn,BONDS
-Web.Person.Tab.inner,他心里
+Web.Person.Tab.inner,内心
 Web.Person.Tab.innerEn,INNER VOICE
 Web.Person.Tab.life,人生
 Web.Person.Tab.lifeEn,LIFE
@@ -371,49 +371,49 @@ Web.Person.Tab.gearEn,GEAR · SKILLS
 Web.Person.Attrs,四维与性格
 Web.Person.AttrsEn,ATTRIBUTES
 Web.Person.Mbti,性格 {Type} 型 · 主导 {Dom}
-Web.Person.MbtiNone,性格还没定
-Web.Person.Stack1,主导
-Web.Person.Stack2,辅助
-Web.Person.Stack3,第三
-Web.Person.Stack4,劣势
-Web.Person.Usual,平时：{Text}
-Web.Person.Stress,压力大时：{Text}
+Web.Person.MbtiNone,性格尚未定
+Web.Person.Stack1,主导功能
+Web.Person.Stack2,辅助功能
+Web.Person.Stack3,第三功能
+Web.Person.Stack4,劣势功能
+Web.Person.Usual,常态：{Text}
+Web.Person.Stress,压力下：{Text}
 Web.Person.Body,心气与神性
 Web.Person.BodyEn,MORALE · DIVINITY
-Web.Person.Wounded,伤兵池
+Web.Person.Wounded,伤兵
 Web.Person.Seq,序列
 Web.Person.Gaze,神注视
-Web.Person.GazeLine,注视 {V}{Gazed}
+Web.Person.GazeLine,注视度 {V}{Gazed}
 Web.Person.Gazed,（已被注视）
 Web.Person.Boon,恩赐：四维
 Web.Person.BoonMark,恩赐：四维与特色
-Web.Person.NoGaze,还没有神注视他
+Web.Person.NoGaze,尚无神注视他
 Web.Person.Chosen,神选
 Web.Person.NotChosen,不是哪位神的神选
-Web.Person.Doing,正在做与技艺
+Web.Person.Doing,当前差事与技艺
 Web.Person.DoingEn,DOING · CRAFTS
 Web.Person.Errand,{Kind} · 进度 {Pct}% · 约 {Eta} 回合 · 期限第 {Turn} 回合
 Web.Person.ErrandNoEta,{Kind} · 进度 {Pct}% · 期限第 {Turn} 回合
 Web.Person.ErrandTarget,对象：{Target}
-Web.Person.LeaveWarn,离开这一格就放弃，钱不退；下令走开前会再提醒一次
-Web.Person.NoErrand,没有在办的差事
+Web.Person.LeaveWarn,离开此地块将放弃差事，已花费的金币不退还；离开前会再次确认
+Web.Person.NoErrand,暂无进行中的差事
 Web.Person.Move,移动力 {Left} / {Max} · 攻击 {Attacks} 次 · 射程 {Range}
 Web.Person.Crafts,技艺
-Web.Person.Adept,熟手
+Web.Person.Adept,熟练
 Web.Person.Mentor,师父：{Name}
-Web.Person.NoCraft,还没有学过技艺
-Web.Person.Hidden,别国的人：要「看面板」才看得到
+Web.Person.NoCraft,尚未习得技艺
+Web.Person.Hidden,他国人物：需使用「洞察」查看
 Web.Person.Rank,状态
 Web.Person.Morale,心气
 Web.Person.MoraleSub,立场 {Stances} · 心境 {Moods}
 Web.Person.Tastes,爱好与需求
 Web.Person.Stances,立场
-Web.Person.Cared,最在乎的人
+Web.Person.Cared,最亲近的人
 Web.Person.Grudges,仇人
 Web.Person.Others,另有 {Count} 人
-Web.Person.Why,为什么（最近几笔，新的在前）
-Web.Person.NoRel,还没有和谁打过交道
-Web.Person.Legend,线越粗越重
+Web.Person.Why,原因（最近几条，由新到旧）
+Web.Person.NoRel,尚无人际往来
+Web.Person.Legend,线越粗，关系越深
 Web.Person.LegendGrudge,仇人（虚线）
 Web.Person.Legend.Love,爱慕
 Web.Person.Legend.Affection,亲近
@@ -428,53 +428,53 @@ Web.Person.GraceEn,GRACE
 Web.Person.DreadEn,DREAD
 Web.Person.HateEn,HATE
 Web.Person.GrudgeOf,恩怨最强：对「{Name}」{V}
-Web.Person.Love,藏着的爱慕：「{Name}」{V}
-Web.Person.Envy,藏着的较劲（嫉妒）：「{Name}」{V}
-Web.Person.NoSecret,没有藏着的爱慕与嫉妒
-Web.Person.Secret,藏着的
-Web.Person.Faith,信仰的把握
-Web.Person.FaithLine,主信「{God}」{V} · 比第二位领先 {Lead}；领先越少越容易被传教转走
-Web.Person.InnerNote,心声看到的全是关系网络的读数；心声开着才有这一页
+Web.Person.Love,暗恋：「{Name}」{V}
+Web.Person.Envy,暗中嫉妒：「{Name}」{V}
+Web.Person.NoSecret,没有暗恋与嫉妒
+Web.Person.Secret,隐秘情感
+Web.Person.Faith,信仰坚定度
+Web.Person.FaithLine,主信仰「{God}」{V} · 领先第二位 {Lead}；领先越少，越容易被他国传教改信
+Web.Person.InnerNote,本页仅在心声开启时显示
 Web.Person.CardInner,对王 {V} · 恩 {Grace} · 威 {Dread} · 恨 {Hate}
-Web.Person.VoiceLock,开心声，听他心里怎么想
-Web.Person.VoiceLockNote,心声免费，按 V 或右下角的圆钮。开着时这里给出他对王的真实好感、恩威恨、藏着的爱慕与嫉妒、信仰的把握。
-Web.Person.VoiceOn,开心声
-Web.Person.ForeignLock,别国的人 · 情报看不到
-Web.Person.ForeignLockNote,「{Name}」是{Civ}的人。关系、人生、家族、装备只给本国的人看；用犹格的能力「看面板」，这一回合他的面板全开。
-Web.Person.Reveal,看面板 · 神事 1
-Web.Person.Revealed,这一回合已经看过面板
+Web.Person.VoiceLock,开启心声，查看此人的真实想法
+Web.Person.VoiceLockNote,心声免费，按 V 或右下角的圆形按钮开启。开启后此处显示其对王的真实好感、恩威恨、暗恋与嫉妒、信仰坚定度。
+Web.Person.VoiceOn,开启心声
+Web.Person.ForeignLock,他国人物 · 情报不可见
+Web.Person.ForeignLockNote,「{Name}」是{Civ}的人物。关系、人生、家族、装备只对本国人物可见；使用犹格的能力「洞察」，本回合可查看其全部信息。
+Web.Person.Reveal,洞察 · 神务 1
+Web.Person.Revealed,本回合已使用过洞察
 Web.Person.LifeExp,经历
 Web.Person.LifeChr,编年史
 Web.Person.LifeTimes,{Count} 次
 Web.Person.LifeRange,第 {From} ~ {To} 回合
 Web.Person.LifeWith,和「{Name}」
-Web.Person.NoLife,还没有记下什么
-Web.Person.LifeNote,按回合排，新的在上：经历是他经过的事（种类、对方、几次），编年史是史书里写到他的条目。剧情给他贴的标签不显示。
+Web.Person.NoLife,尚无记录
+Web.Person.LifeNote,按回合排列，新的在上：经历是此人经过的事（种类、对方、次数），编年史是史书中提到此人的条目。
 Web.Person.Adam,亚当之子
 Web.Person.AdamNote,父母是亚当
 Web.Person.AdamSibs,同为亚当之子
-Web.Person.Gen0,父母一辈
-Web.Person.Gen1,这一辈
-Web.Person.Gen2,子女一辈
+Web.Person.Gen0,父母辈
+Web.Person.Gen1,同辈
+Web.Person.Gen2,子女辈
 Web.Person.Gen3,孙辈
 Web.Person.NoKids,子女：无
-Web.Person.KinTip,活着的本国人点了选中他 · 灰的已故
+Web.Person.KinTip,点击在世的本国人物可选中 · 灰色为已故
 Web.Person.Political,政治联姻
 Web.Person.Dead,（已故）
-Web.Person.Gear,装备与身上带的
+Web.Person.Gear,装备与随身物品
 Web.Person.Skills,术式槽
-Web.Person.Change,换…
+Web.Person.Change,更换…
 Web.Person.Combat,战斗
 Web.Person.Aptitude,适性
 Web.Person.Frozen,已定型
 Web.Person.FitLine,{Item}：{Class} {Grade}　{Mult}
-Web.Person.Holdings,个人持有
+Web.Person.Holdings,个人财产
 Web.Person.Gold,金币
 Web.Person.Qizhen,奇珍
-Web.Person.Held,带着的东西
+Web.Person.Held,随身物品
 Web.Person.Consign,寄卖
 Web.Person.Withdraw,撤回
-Web.Person.NoHeld,身上没带东西
+Web.Person.NoHeld,没有随身物品
 Web.Person.Synergy.Blade,刀剑适性 ≥ A：追击发动率提高
 Web.Person.Synergy.Shield,盾适性 ≥ A：被动受到的伤害减少
 Web.Person.Synergy.Polearm,长兵适性 ≥ A：主动发动率提高
@@ -482,105 +482,105 @@ Web.Person.Synergy.Bow,弓弩适性 ≥ A：追击伤害提高
 Web.Person.Synergy.Focus,法器适性 ≥ A：主动伤害提高
 Web.Person.Attacks,攻击次数
 Web.Person.Range,射程
-Web.Person.Acts,能做的事
+Web.Person.Acts,可执行行动
 Web.Person.ActsEn,ACTIONS
-Web.Person.Cannot,不能：{Why}
-Web.Person.Gift,送礼…
+Web.Person.Cannot,不可执行：{Why}
+Web.Person.Gift,赠礼…
 Web.Person.Grant,神授
 Web.Person.GrantEn,GRANT
 Web.Person.Revoke,撤回神授
-Web.Person.GrantHint,神授后由你直接操控；没神授的人照他自己的心思做事
-Web.Person.Locked,锁着岗
-Web.Person.Dispatch,派遣他…
+Web.Person.GrantHint,神授后由你直接操控；未神授的人物自主行动
+Web.Person.Locked,锁定岗位
+Web.Person.Dispatch,派遣…
 Web.Person.DispatchEn,DISPATCH
 Web.Person.GiftEn,GIFT
-Web.Person.Chooser,选一个
-Web.City.Available,能建的
+Web.Person.Chooser,请选择
+Web.City.Available,可建造
 Web.Regime.En,REGIME · COURT · ESC TO RETURN
-Web.Regime.Title,体制与朝廷
+Web.Regime.Title,政体与宫廷
 Web.Regime.Regimes,政体
 Web.Regime.Offices,职位
 Web.Regime.Replace,换人
-Web.Regime.Cancel,不换了
+Web.Regime.Cancel,取消
 Web.Regime.Policies,国策
 Web.Regime.Slots,国策槽 {Used} / {Slots}
-Web.Regime.Pushing,在推
-Web.Regime.PushStage,推到第 {Stage} 格 · 被挡 {Blocked} 次
-Web.Regime.Enact,立
-Web.Regime.Revoke,撤
-Web.Regime.NoPolicy,空着
+Web.Regime.Pushing,推行中
+Web.Regime.PushStage,推行至第 {Stage} 阶段 · 受阻 {Blocked} 次
+Web.Regime.Enact,颁行
+Web.Regime.Revoke,废止
+Web.Regime.NoPolicy,空缺
 Web.Regime.Factions,派系
-Web.Regime.NoFaction,没有结派的
-Web.Regime.Power,实力 {Power}（{Line} 线）
+Web.Regime.NoFaction,暂无派系
+Web.Regime.Power,实力 {Power}（门槛 {Line}）
 Web.Regime.Discontent,不满 {Value}
-Web.Regime.Backlash,反扑 · 还剩 {Turns} 回合
-Web.Regime.Petition,联名上书待批
+Web.Regime.Backlash,反扑 · 剩余 {Turns} 回合
+Web.Regime.Petition,联名请愿待批
 Web.Regime.Methods,方略与圣训
 Web.Regime.Church,教会
-Web.Regime.Holdings,三级持有
-Web.Regime.King,王的内帑
+Web.Regime.Holdings,财库
+Web.Regime.King,王室私库
 Web.Regime.Treasury,国库
 Web.Regime.CityPurse,城库
 Web.Regime.Withhold,截留
-Web.Regime.Graft,贪
-Web.Regime.Exposed,查出
-Web.Regime.NoCity,还没有分城
+Web.Regime.Graft,贪污
+Web.Regime.Exposed,查获
+Web.Regime.NoCity,暂无其他城市
 Web.Diplo.Title,外交
 Web.Diplo.En,DIPLOMACY · ESC TO RETURN
-Web.Diplo.Known,认识的国
-Web.Diplo.Theirs,它对我们
-Web.Diplo.Ours,我们对它
-Web.Diplo.Sources,关系值从哪来
+Web.Diplo.Known,已接触的国家
+Web.Diplo.Theirs,对方态度
+Web.Diplo.Ours,我方态度
+Web.Diplo.Sources,关系值构成
 Web.Diplo.Info,往来与情报
 Web.Diplo.Recent,最近的事
-Web.Diplo.Actions,能下的
+Web.Diplo.Actions,可用行动
 Web.Diplo.Peace,对方提议和
-Web.Diplo.Deal,对方提外交
-Web.Diplo.NoCiv,还不认识别的国
-Web.Diplo.DealNote,点「外交」打开谈判桌；宣战先确认
+Web.Diplo.Deal,对方提出交易
+Web.Diplo.NoCiv,尚未接触其他国家
+Web.Diplo.DealNote,点击「谈判」打开谈判桌；宣战前会先确认
 Web.Explore.Title,探索
 Web.Explore.En,EXPEDITION · ESC TO RETURN
 Web.Explore.Open,看探索
 Web.Explore.Sites,正在探的
-Web.Explore.NoSite,本国没有在探的地方（派人去探用敕令「探宝」）
+Web.Explore.NoSite,本国暂无探索中的地点（用敕令「探索」派人前往）
 Web.Explore.Chapter,第 {Now} 章 / {All}
 Web.Explore.Difficulty,难度 {Value}
-Web.Explore.Dread,可怕程度
+Web.Explore.Dread,恐怖度
 Web.Explore.Clues,线索 {Count}
-Web.Explore.Choices,怎么做
-Web.Explore.Fight,打：门后的东西会出来
+Web.Explore.Choices,行动选项
+Web.Explore.Fight,战斗：门后之物将现身
 Web.Explore.Special,特殊
-Web.Explore.Checks,考 {Attrs}
+Web.Explore.Checks,检定 {Attrs}
 Web.Explore.Expected,期望 {Value}
 Web.Explore.Team,队伍
 Web.Explore.Leader,队长
-Web.Explore.Chance,这一章拿到线索的几率
-Web.Explore.Await,这一章等你选
-Web.Explore.AwaitHint,队长递了请示，去奏章里批
-Web.Explore.Watching,队长自己挑（主角在队里或关键处才等你选）
+Web.Explore.Chance,本章获得线索的概率
+Web.Explore.Await,本章等待你的决定
+Web.Explore.AwaitHint,队长已递交请示，请在呈报中批复
+Web.Explore.Watching,由队长决定（主角在队中或遇到关键节点时由你决定）
 Web.Explore.Choose,选这个
 Web.Explore.Withdraw,撤回
-Web.Explore.Key,关键处
-Web.Explore.Fighting,正在和守卫打
-Web.Explore.Suggested,队长想选这个
-Web.Explore.Turns,这一章待了 {Now} / {All} 回合
+Web.Explore.Key,关键节点
+Web.Explore.Fighting,正在与守卫交战
+Web.Explore.Suggested,队长倾向
+Web.Explore.Turns,本章已用 {Now} / {All} 回合
 Web.Talk.Title,召见
 Web.Talk.En,AUDIENCE · ESC TO RETURN
 Web.Talk.Present,在场的人
 Web.Talk.Respect,敬
 Web.Talk.Resentment,怨
-Web.Talk.To,对谁说
-Web.Talk.Intent,怎么说
-Web.Talk.Extra,补一句（可不填）
+Web.Talk.To,对象
+Web.Talk.Intent,态度
+Web.Talk.Extra,补充（选填）
 Web.Talk.Say,说
 Web.Talk.SayEn,SPEAK
-Web.Talk.Left,还能说 {Count} 句
-Web.Talk.Waiting,在想怎么回（等不到就照规则那一档回）
-Web.Talk.Closed,这一场召见已经结束了
+Web.Talk.Left,剩余 {Count} 句
+Web.Talk.Waiting,对方正在思考…（超时则按规则回应）
+Web.Talk.Closed,本场召见已结束
 Web.Talk.VoiceHint,心声开着
 Web.Sack.Title,攻下了{City}
 Web.Sack.En,CITY FALLEN
-Web.Sack.Hint,这一回合要定怎么处置
+Web.Sack.Hint,请在本回合内决定如何处置
 Web.Sack.Pop,人口 {Pop}
 Web.Sack.Occupy,占领
 Web.Sack.OccupyNote,城归你。刚攻下的城民心低、倒戈的票多；有几回合能下令怀柔、镇压或教化
@@ -594,15 +594,15 @@ Web.Deal.Title,谈判桌
 Web.Deal.En,NEGOTIATION · ESC TO RETURN
 Web.Deal.Give,我方给
 Web.Deal.Take,对方给
-Web.Deal.Pool,还能放上去的（点一下放）
+Web.Deal.Pool,可加入的条目（点击加入）
 Web.Deal.Attitude,对方的态度
 Web.Deal.Propose,提出
-Web.Deal.Fairer,让它更公平
+Web.Deal.Fairer,调整为公平交易
 Web.Deal.Clear,清空
 Web.Deal.Accept,答应
 Web.Deal.Reject,拒绝
-Web.Deal.Edit,改一改再提
-Web.Deal.Empty,还没放东西
+Web.Deal.Edit,修改后重新提出
+Web.Deal.Empty,尚未添加条目
 Web.Deal.Demand,索要
 Web.Story.Main,主线
 Web.Story.Skip,跳过
@@ -610,11 +610,11 @@ Web.Story.Narrator,旁白
 Web.Story.Page,{Now} / {All}
 Web.Era.En,A NEW AGE
 Web.Era.Turn,第 {Turn} 回合
-Web.Era.Heralds,世界走进了新的时代：最先升到{Rank}的人
+Web.Era.Heralds,世界进入新时代：最先晋升为{Rank}的人物
 Web.Era.Continue,继续
 Web.Promote.En,PROMOTION
 Web.Craft.En,CRAFTING
-Web.Trial.En,VENTURE · 探索神迹
+Web.Trial.En,VENTURE
 Web.Opening.En,OPENING
 Web.Opening.Step1,STEP 1 / 2
 Web.Opening.Step2,STEP 2 / 2
@@ -623,7 +623,7 @@ Web.Log.Title,日志
 Web.Log.En,LOG · NOTICES · CHRONICLE · STORY · BATTLES
 Web.Log.Battle,战报
 Web.Log.MainOnly,只看主线
-Web.Log.EmptyBattle,还没有打过仗。
+Web.Log.EmptyBattle,尚无战斗记录。
 Web.Story.Ending,结局
 Web.Ending.History,本朝史
 Web.Ending.HistoryEn,REIGN HISTORY
@@ -634,7 +634,7 @@ Web.Ending.Next,下一页
 Web.Ending.CloseBook,合上
 Web.Ending.Skip,跳到最后
 Web.Ending.GameOver,GAME OVER · 第 {Turn} 回合
-Web.Ending.Again,从头再看
+Web.Ending.Again,重新阅读
 Web.Ending.Cause.OldAge,寿终正寝
 Web.Ending.Cause.Sacrifice,献身于神
 Web.Ending.Cause.Overwork,积劳而亡
@@ -646,36 +646,36 @@ Web.Ending.Cause.Other,王已逝去
 Web.Shell.Subtitle,BEFORE THE VOID
 Web.Settings.ReduceMotion,减少动态
 Web.Settings.Bubbles,心声气泡
-Web.Settings.BubblesOnV,按 V 时飘一阵
-Web.Settings.BubblesAlways,一直挂着
-Web.Settings.LLMLanguage,大模型说话用
-Web.Settings.FollowUI,跟界面
-Web.Settings.Endpoint,联网地址
-Web.Settings.EndpointHint,空着就照 LLM.csv
+Web.Settings.BubblesOnV,按 V 时短暂显示
+Web.Settings.BubblesAlways,常驻显示
+Web.Settings.LLMLanguage,大模型回复语言
+Web.Settings.FollowUI,与界面一致
+Web.Settings.Endpoint,接口地址
+Web.Settings.EndpointHint,留空则使用默认配置
 Web.Settings.EndpointUsed,现在用的：{Endpoint} · 模型 {Model}
 Web.Settings.Status,状态
-Web.Settings.StatusLine,在路上 {InFlight} · 排着 {Queued}
-Web.Settings.StatusOk,能用
-Web.Settings.StatusNo,用不了（没密钥或没地址）
-Web.Settings.StatusOff,关着（照规则兜底）
+Web.Settings.StatusLine,请求中 {InFlight} · 排队中 {Queued}
+Web.Settings.StatusOk,可用
+Web.Settings.StatusNo,不可用（缺少密钥或接口地址）
+Web.Settings.StatusOff,已关闭（由规则 AI 决策）
 Web.Wizard.Common,常用
 Web.Wizard.Fine,细调
-Web.Wizard.Hidden,红字的是平时藏起来的参数（开发调的、过期的；控制台变量 xw.WizardAllParams 1 才列出来）
+Web.Wizard.Hidden,红色为隐藏参数（仅供开发调试）
 Web.Wizard.Looks,光照与天空
 Web.Wizard.Render,美术参数
 Web.Wizard.TabMap,地图
 Web.Wizard.TabLook,美术
 Web.Edict.Where,目标：{Where}
-Web.Tile.Unexplored,还没探明这一格。
+Web.Tile.Unexplored,尚未探明该地块。
 Web.Tile.Terrain,地形
 Web.Tile.Yields,产出
 Web.Tile.Resource,资源
 Web.Tile.Water,水
 Web.Tile.Improvement,改良
-Web.Tile.Work,工地
+Web.Tile.Work,在建工程
 Web.Tile.Owner,归属
-Web.Tile.People,站着
+Web.Tile.People,人物
 Web.Tile.Site,探索点
-Web.Tile.Down,倒下
-Web.Tile.None,没有
+Web.Tile.Down,濒死
+Web.Tile.None,无
 Web.Tile.Pillaged,{Item}（已破坏）

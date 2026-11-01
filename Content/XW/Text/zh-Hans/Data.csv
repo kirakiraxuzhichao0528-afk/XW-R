@@ -20,7 +20,7 @@ RelationKinds.Hatred.Name,仇恨
 RelationKinds.Identification.Name,认同
 RelationKinds.Citizen.Name,国民
 RelationKinds.WarOnUs.Name,对我宣战
-RelationKinds.WarOnOthers.Name,对别国宣战
+RelationKinds.WarOnOthers.Name,对他国宣战
 RelationKinds.TookOurCities.Name,占了我的城
 RelationKinds.MadePeace.Name,和我议和
 RelationKinds.TradedWithUs.Name,和我做过交易
@@ -43,7 +43,7 @@ RelationKinds.FamilyMember.Name,家族成员
 RelationKinds.FamilyHead.Name,族长
 Family.Name,{Founder}家
 UnlockTexts.Believer.Name,开放晋升信徒
-UnlockTexts.Believer.Text,凡人可以晋升信徒：所在的城要有先祖石碑，吃两件首项属性是本途径主属性的安抚物
+UnlockTexts.Believer.Text,凡人可以晋升信徒：所在城市需有先祖石碑，并吸收两件首项属性为本途径主属性的安抚物
 Name.WithFamily,{Name}（{Family}）
 Name.SonOf,{Name}（{Father}之子）
 Name.DaughterOf,{Name}（{Father}之女）
@@ -326,7 +326,7 @@ Policies.Policy.Abdication.Wonders.Description,建构筑神迹的生产 +15%；�
 Policies.Policy.Classical.Civilize.Name,教化远人
 Policies.Policy.Classical.Civilize.Description,布道 +25%，每座城的人对本国认同每年 +1；文明更看重信仰、多派一人传教
 Policies.Policy.Classical.Covenant.Name,歃血为盟
-Policies.Policy.Classical.Covenant.Description,别国对本国的关系值 +10，派代表团的金币 −50%；文明更看重金币以便往来
+Policies.Policy.Classical.Covenant.Description,他国对本国的关系值 +10，派代表团的金币 −50%；文明更看重金币以便往来
 Policies.Policy.Classical.Learning.Name,藏书万卷
 Policies.Policy.Classical.Learning.Description,科技 +10%，有学院的城术式研究点数 +1；文明更看重科技与学院，研究偏向区域
 Policies.Policy.Classical.Trade.Name,商旅不绝
@@ -340,9 +340,9 @@ Policies.Policy.Tax.Light.Description,各城交国库的比例降一档（产出
 Policies.Policy.Tax.Heavy.Name,重敛
 Policies.Policy.Tax.Heavy.Description,各城交国库的比例升一档（产出的 30%）；城主和城里的人每年对王好感降
 Policies.Policy.Integrity.Name,养廉
-Policies.Policy.Integrity.Description,官员俸禄翻倍，城主贪的份额减半
-Policies.Policy.Feudal.Grace.Name,推恩
-Policies.Policy.Feudal.Grace.Description,诸侯王死时，长子之外的成年子女各分到诸侯国里的一座城，各自另立诸侯国，领地越分越碎；分到的人与长子都对王感恩
+Policies.Policy.Integrity.Description,官员薪俸翻倍，城主贪污的份额减半
+Policies.Policy.Feudal.Grace.Name,均分继承
+Policies.Policy.Feudal.Grace.Description,附庸领主死时，长子之外的成年子女各分到附庸领地里的一座城，各自另立附庸领地，领地越分越碎；分到的人与长子都对王感恩
 RegimeMethods.Precept.Slumber.Ancient.Name,梦见石城的匠人
 RegimeMethods.Precept.Slumber.Ancient.Description,每个专家 +1 文化；代价：城市生产 −5%
 RegimeMethods.Precept.Slumber.Classical.Name,群星归位之时
@@ -381,7 +381,7 @@ RegimeMethods.Precept.Yog.Classical.Name,过去与未来皆为一
 RegimeMethods.Precept.Yog.Classical.Description,每座城科技、文化 +10%；代价：城界扩张所需文化 +20%
 
 # Experiences.csv
-Experiences.Downed.Name,倒下过
+Experiences.Downed.Name,曾濒死
 Experiences.Felled.Name,打倒过人
 Experiences.SlewMonster.Name,杀过怪物
 Experiences.Rescued.Name,被救起过
@@ -390,7 +390,7 @@ Experiences.Executioner.Name,处决过人
 Experiences.Battled.Name,打过仗
 Experiences.Promoted.Name,晋升过
 Experiences.Preached.Name,传教成功过
-Experiences.Treasure.Name,在落叶之地拾到过东西
+Experiences.Treasure.Name,曾在落叶之地拾到物品
 Experiences.TrialCleared.Name,带队探完过一处
 Experiences.TrialFailed.Name,探索时一章没有进展过
 Experiences.FoundedCity.Name,建过城
@@ -416,7 +416,7 @@ Policies.Direction.Culture.Description,多出文化、多建保护区和政府�
 PlayerEvents.YogCapital.Name,选首都
 PlayerEvents.YogCapital.Text,选一块土地建首都
 PlayerEvents.AdamChild.Name,亚当之子
-PlayerEvents.AdamChild.Text,亚当孕育的孩子在等你挑
+PlayerEvents.AdamChild.Text,亚当孕育的孩子等待你的选择
 PlayerEvents.Story.Name,剧情待选
 PlayerEvents.Story.Text,{Subject}
 PlayerEvents.BattleTurn.Name,轮到出手
@@ -427,19 +427,19 @@ PlayerEvents.BattleTurnCity.Name,城轮到出手
 PlayerEvents.BattleTurnCity.Text,交战中轮到城「{Subject}」出手
 PlayerEvents.Research.Name,选研究
 PlayerEvents.Research.Text,{Subject}没在研究
-PlayerEvents.Oracle.Name,神谕待挑
+PlayerEvents.Oracle.Name,神谕待选
 PlayerEvents.Oracle.Text,犹格降下三条神谕，领受一条（神谕面板）
 PlayerEvents.Memorials.Name,急奏
-PlayerEvents.Memorials.Text,有 {Subject} 本急奏等你朱批（政令面板「奏章」页，或者留中）
+PlayerEvents.Memorials.Text,有 {Subject} 份急报待你御批（政令面板「呈报」页，或留中）
 PlayerEvents.Production.Name,选生产
 PlayerEvents.Production.Text,「{Subject}」的生产队列空了
 PlayerEvents.FaithUnrest.Name,信仰动荡
 PlayerEvents.FaithUnrest.Text,「{Subject}」信仰动荡：杀光，或先拖着（拖着受罚）
 PlayerEvents.Starving.Name,饿肚子
 PlayerEvents.Starving.Text,「{Subject}」存粮见底：选一个人饿死
-PlayerEvents.Downed.Name,自己人倒下
-PlayerEvents.Downed.Text,「{Subject}」倒下了：{Count} 回合内没人救就会死
-PlayerEvents.Preached.Name,别国来传教
+PlayerEvents.Downed.Name,本国人物濒死
+PlayerEvents.Downed.Text,「{Subject}」濒死：{Count} 回合内无人救援就会死亡
+PlayerEvents.Preached.Name,他国来传教
 PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 回合
 PlayerEvents.Promote.Name,能晋升
 PlayerEvents.Promote.Text,「{Subject}」能晋升了
@@ -448,15 +448,15 @@ PlayerEvents.AdamOffer.Text,亚当能再为你孕育一个人（还有 {Count} �
 
 # UnlockTexts.csv
 UnlockTexts.ClearWoods.Name,砍伐树林
-UnlockTexts.ClearWoods.Text,本国领土里，站在树林格上的人可以把树林砍掉，换一笔生产力，算进这一格所属城的在建项目。做一次用完这回合的移动力
-UnlockTexts.Office.Intimate.Name,近臣
-UnlockTexts.Office.Intimate.Text,王可以从首都里点名一位近臣（二级职位）；奏章只能交给近臣代批
+UnlockTexts.ClearWoods.Text,本国领土内，站在树林地块上的人物可以砍伐树林，换取一定量生产力，计入该地块所属城市的在建项目。每次砍伐消耗本回合全部移动力
+UnlockTexts.Office.Intimate.Name,御前重臣
+UnlockTexts.Office.Intimate.Text,王可以从首都任命一位御前重臣（二级职位）；呈报只能交给御前重臣代批
 UnlockTexts.Office.Censor.Name,监察
-UnlockTexts.Office.Censor.Text,王可以点名两位监察（二级职位）：办巡查、监视快四分之一，奏章直达王手里
+UnlockTexts.Office.Censor.Text,王可以任命两位监察官（二级职位）：巡查、监视的速度提高四分之一，呈报直达王手中
 UnlockTexts.ClearRainforest.Name,砍伐雨林
 UnlockTexts.ClearRainforest.Text,砍掉雨林，换一笔食物和生产力（各一半）
 UnlockTexts.DrainMarsh.Name,清理沼泽
-UnlockTexts.DrainMarsh.Text,把沼泽排干，换一笔食物；这一格以后按底下的地形算产出
+UnlockTexts.DrainMarsh.Text,排干沼泽，获得一定量食物；此后该地块按底层地形计算产出
 UnlockTexts.HarvestCopper.Name,收获铜
 UnlockTexts.HarvestCopper.Text,把领土里的铜收掉，换一笔金币进国库；铜随之消失
 UnlockTexts.HarvestStone.Name,收获石材
@@ -466,9 +466,9 @@ UnlockTexts.HarvestFarmBonus.Text,小麦、稻米收掉换食物，玉米收掉�
 UnlockTexts.CoastalWading.Name,近海涉水
 UnlockTexts.CoastalWading.Text,离陆地 3 格以内的水格也能走，水上每格花 1 点移动力
 UnlockTexts.Cliffclimb.Name,攀岩
-UnlockTexts.Cliffclimb.Text,能爬上一层没有坡的断崖：跨这一步用光本回合剩下的移动力；高差两层以上、孤台照旧上不去
+UnlockTexts.Cliffclimb.Text,可以攀上一层无坡道的断崖：跨越时消耗本回合剩余的全部移动力；高差两层及以上或孤台仍无法攀登
 UnlockTexts.FlatlandDash.Name,平地疾行
-UnlockTexts.FlatlandDash.Text,回合开始时站在没有树林、雨林的平地上（不是丘陵），这回合移动力 +1
+UnlockTexts.FlatlandDash.Text,回合开始时站在没有树林、雨林的平地上（不是丘陵），本回合移动力 +1
 UnlockTexts.Siege.Name,攻城
 UnlockTexts.Siege.Text,打城时无视城墙减伤的 20 个百分点
 UnlockTexts.CityLords.Name,设立城主
@@ -478,15 +478,15 @@ UnlockTexts.FoundMoreCities.Text,可以建第二座及以后的城（部族之�
 UnlockTexts.TradeRoute.Name,跑商
 UnlockTexts.TradeRoute.Text,可以从城里派商人去别的城开商路，沿途自动修路，商路带来产出
 UnlockTexts.Missionary.Name,传教
-UnlockTexts.Missionary.Text,可以派人到别国的城边传教，把城里的人转信本国的神
+UnlockTexts.Missionary.Text,可以派人到他国城市附近传教，让城中居民改信本国的神
 UnlockTexts.BorderControl.Name,加固边境
-UnlockTexts.BorderControl.Text,和平时别国的人不能随便进本国领土，除非本国给他们开了开放边界；可以和别国签开放边界
+UnlockTexts.BorderControl.Text,和平时期他国人物不能随意进入本国领土，除非本国向其开放边界；可与他国签订开放边界
 UnlockTexts.ConvertFaithless.Name,皈依
 UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣堂区的祈祷祭坛当专家，6 回合后改信本国的神
 UnlockTexts.PantheonTier1.Name,信条第一层
 UnlockTexts.PantheonTier1.Text,可以给本国的神选第一层信条（国库信仰要有 20）
 UnlockTexts.GiftedSkillChoice.Name,神赐术式
-UnlockTexts.GiftedSkillChoice.Text,非凡者的第一个术式槽，可以从本途径神赐的六条术式里挑一条
+UnlockTexts.GiftedSkillChoice.Text,非凡者的第一个术式槽，可从本途径神赐的六条术式中选择一条
 
 # LeaderLines.csv
 LeaderLines.Greeting.Friendly.1.Text,{Us}的朋友，{Civ}的门一直为你们开着。
@@ -845,14 +845,14 @@ RelationKinds.Steward.Name,执事
 RelationKinds.Warlord.Name,武将
 RelationKinds.Counselor.Name,谋臣
 RelationKinds.Guard.Name,侍卫
-RelationKinds.Vassal.Name,诸侯王
+RelationKinds.Vassal.Name,附庸领主
 RelationKinds.Treasurer.Name,财务官
 RelationKinds.Aedile.Name,营造官
 RelationKinds.Judge.Name,法官
 RelationKinds.Legate.Name,军团长
-RelationKinds.FiefLord.Name,诸侯王（诸侯国）
+RelationKinds.FiefLord.Name,附庸领主（附庸领地）
 RelationKinds.Retainer.Name,家臣
-RelationKinds.Intimate.Name,近臣
+RelationKinds.Intimate.Name,御前重臣
 RelationKinds.Censor.Name,监察
 RelationKinds.Discontent.Name,不满
 RelationKinds.Senator.Name,元老
@@ -944,13 +944,13 @@ ModifierEffects.YieldMult.Science.Name,城市科技（独立乘区）
 ModifierEffects.YieldMult.Culture.Name,城市文化（独立乘区）
 ModifierEffects.YieldMult.Faith.Name,城市信仰（独立乘区）
 ModifierEffects.YieldMult.Divinity.Name,城市神性（独立乘区）
-ModifierEffects.TileYield.Food.Name,地块食物（有人干活）
-ModifierEffects.TileYield.Production.Name,地块生产力（有人干活）
-ModifierEffects.TileYield.Gold.Name,地块金币（有人干活）
-ModifierEffects.TileYield.Science.Name,地块科技（有人干活）
-ModifierEffects.TileYield.Culture.Name,地块文化（有人干活）
-ModifierEffects.TileYield.Faith.Name,地块信仰（有人干活）
-ModifierEffects.TileYield.Divinity.Name,地块神性（有人干活）
+ModifierEffects.TileYield.Food.Name,地块食物（有人劳作）
+ModifierEffects.TileYield.Production.Name,地块生产力（有人劳作）
+ModifierEffects.TileYield.Gold.Name,地块金币（有人劳作）
+ModifierEffects.TileYield.Science.Name,地块科技（有人劳作）
+ModifierEffects.TileYield.Culture.Name,地块文化（有人劳作）
+ModifierEffects.TileYield.Faith.Name,地块信仰（有人劳作）
+ModifierEffects.TileYield.Divinity.Name,地块神性（有人劳作）
 ModifierEffects.SpecialistYield.Food.Name,每个专家的食物
 ModifierEffects.SpecialistYield.Production.Name,每个专家的生产力
 ModifierEffects.SpecialistYield.Gold.Name,每个专家的金币
@@ -1014,12 +1014,12 @@ ModifierEffects.TrialRewardPct.Name,探索的奖励
 ModifierEffects.OfficeEffectPct.Name,二、三级职位给的加成
 ModifierEffects.PolicySlots.Name,国策槽
 ModifierEffects.SchemeSlots.Name,谋划数
-ModifierEffects.FiefPartition.Name,推恩：诸侯国传给子女时分开
-ModifierEffects.SalaryPct.Name,俸禄
+ModifierEffects.FiefPartition.Name,均分继承：附庸领地传给子女时分开
+ModifierEffects.SalaryPct.Name,薪俸
 ModifierEffects.GraftPct.Name,城主贪的份额
 ModifierEffects.CityAttackDamagePct.Name,打守城的人造成伤害
 ModifierEffects.MonsterDamagePct.Name,打怪物造成伤害
-ModifierEffects.OpinionOfUs.Name,别国对本国的关系值
+ModifierEffects.OpinionOfUs.Name,他国对本国的关系值
 ModifierEffects.DelegationCostPct.Name,派代表团的金币
 ModifierEffects.PromotionBonusPct.Name,晋升时的四维加值
 ModifierConditions.Capital.Name,首都
@@ -1070,26 +1070,26 @@ Regimes.Polity.Elders.Summary,每座城的城主都是长老，由选举产生�
 Regimes.Polity.Abdication.Name,禅让制
 Regimes.Polity.Abdication.Summary,首都城主是君王，由君王禅让给继任者。现在：君王让首都 +1 生产力，城主让本城的人对本国认同每年 +2（都按力量）
 Regimes.Polity.Feudal.Name,世袭封建君主制
-Regimes.Polity.Feudal.Summary,君王世袭，分封诸侯国，诸侯王在自己的领地里有加成（加成还没定）
+Regimes.Polity.Feudal.Summary,君王世袭，分封附庸领地，附庸领主在自己的领地里有加成
 Regimes.Polity.DivineRight.Name,神授君主制
-Regimes.Polity.DivineRight.Summary,中央集权、政教合一、君权神授，王在王都对全国辐射加成（加成还没定）
+Regimes.Polity.DivineRight.Summary,中央集权、政教合一、君权神授，王在王都对全国辐射加成
 Regimes.Polity.Assembly.Name,选举议会制
-Regimes.Polity.Assembly.Summary,元老院推举执政官，每座分城选出一位元老兼任城主（加成还没定）
+Regimes.Polity.Assembly.Summary,元老院推举执政官，每座分城选出一位元老兼任城主
 Regimes.Polity.Nobility.Name,世袭贵族制
-Regimes.Polity.Nobility.Summary,贵族世袭自己的城与下属城，加成只在自己的领地生效（加成还没定）
+Regimes.Polity.Nobility.Summary,贵族世袭自己的城与下属城，加成只在自己的领地生效
 Offices.ChiefElder.Name,首席长老
 Offices.Elder.Name,长老
 Offices.Steward.Name,执事
 Offices.Warlord.Name,武将
 Offices.Counselor.Name,谋臣
 Offices.Guard.Name,侍卫
-Offices.Vassal.Name,诸侯王
+Offices.Vassal.Name,附庸领主
 Offices.Treasurer.Name,财务官
 Offices.Aedile.Name,营造官
 Offices.Judge.Name,法官
 Offices.Legate.Name,军团长
 Offices.Retainer.Name,家臣
-Offices.Intimate.Name,近臣
+Offices.Intimate.Name,御前重臣
 Offices.Censor.Name,监察
 Offices.King.Name,君王
 Offices.Consul.Name,执政官
@@ -1099,7 +1099,7 @@ Offices.NobleHead.Name,贵族家主
 RegimeOrganizations.Senate.Name,元老院
 RegimeOrganizations.Court.Name,王庭
 Regime.OrganizationName,{Civ}{Organization}
-Regime.FiefName,{City}诸侯国
+Regime.FiefName,{City}领
 RelationKinds.OrganOf.Name,隶属
 # 教会与教派（第 5 步 5j）
 Churches.Path.Slumber.Name,深城长眠者教会
@@ -1135,7 +1135,7 @@ Improvements.MoltingNest.Name,蜕壳巢
 Improvements.Outpost.Name,哨堡
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,伊什塔尔城门
-Wonders.IshtarGate.Placement,挨着主堡
+Wonders.IshtarGate.Placement,与市中心相邻
 Wonders.GreatLibrary.Name,亚历山大图书馆
 Wonders.GreatLibrary.Placement,平地、挨着学士塔
 Wonders.BigBen.Name,大本钟
@@ -1157,7 +1157,7 @@ Wonders.Stonehenge.Placement,平地、挨着石料
 Wonders.UlughBegObservatory.Name,兀鲁伯天文台
 Wonders.UlughBegObservatory.Placement,高处
 Wonders.EiffelTower.Name,埃菲尔铁塔
-Wonders.EiffelTower.Placement,平地、挨着主堡
+Wonders.EiffelTower.Placement,平地、与市中心相邻
 Wonders.HangingGardens.Name,空中花园
 Wonders.HangingGardens.Placement,临河
 Wonders.ChichenItza.Name,奇琴伊察
@@ -1185,9 +1185,9 @@ Wonders.GoldenGateBridge.Placement,平地、临海
 Wonders.OracleOfDelphi.Name,德尔斐神谕
 Wonders.OracleOfDelphi.Placement,丘陵
 Wonders.Colosseum.Name,罗马斗兽场
-Wonders.Colosseum.Placement,平地、挨着主堡
+Wonders.Colosseum.Placement,平地、与市中心相邻
 Wonders.BolshoiTheatre.Name,莫斯科大剧院
-Wonders.BolshoiTheatre.Placement,平地、挨着主堡
+Wonders.BolshoiTheatre.Placement,平地、与市中心相邻
 Mutations.Path.Slumber.Name,第三睑
 Mutations.Path.Yellow.Name,复诵之口
 Mutations.Path.Deep.Name,鳃与蹼
@@ -1223,8 +1223,8 @@ RelationKinds.ApproachFriendly.Name,态度：友好
 RelationKinds.ApproachGuarded.Name,态度：戒备
 RelationKinds.ApproachHostile.Name,态度：敌对
 RelationKinds.ApproachAfraid.Name,态度：畏惧
-RelationKinds.VassalOf.Name,藩属
-RelationKinds.Legitimacy.Name,名分
+RelationKinds.VassalOf.Name,附庸
+RelationKinds.Legitimacy.Name,正统性
 RelationKinds.FactionMember.Name,派系成员
 RelationKinds.FactionHead.Name,派系头领
 RelationCounters.Rescues.Name,救过几次
@@ -1245,24 +1245,24 @@ RelationCounters.HeirYears.Name,做储君的年数
 RelationCounters.ConsulYears.Name,做执政官的年数
 Edicts.Reward.Name,赏赐
 Edicts.GiftLuxury.Name,赐奇珍
-Edicts.GrantAppeasement.Name,赐物
-Edicts.Favor.Name,恩宠
-Edicts.Unfavor.Name,撤恩宠
-Edicts.Demote.Name,贬斥
+Edicts.GrantAppeasement.Name,赐安抚物
+Edicts.Favor.Name,宠信
+Edicts.Unfavor.Name,收回宠信
+Edicts.Demote.Name,贬黜
 Edicts.Execute.Name,处死
 Edicts.ArrangeMarriage.Name,赐婚
 Edicts.Appoint.Name,任免
-Edicts.AppointOffice.Name,点名近臣、监察
+Edicts.AppointOffice.Name,任命御前重臣与监察官
 Edicts.EnactPolicy.Name,立国策
 Edicts.RevokePolicy.Name,撤国策
 Edicts.Amnesty.Name,大赦
-Edicts.ChangeEra.Name,改元
+Edicts.ChangeEra.Name,开启新纪元
 Edicts.DeclareWar.Name,宣战
 Edicts.SurpriseWar.Name,突袭宣战
 Edicts.HolyWar.Name,圣战
 Edicts.MakePeace.Name,议和
-Edicts.Envoy.Name,遣使
-Edicts.Trade.Name,外交
+Edicts.Envoy.Name,派遣使节
+Edicts.Trade.Name,谈判
 Edicts.Guard.Name,戒备
 Edicts.LiftGuard.Name,解除戒备
 Edicts.Preach.Name,传教
@@ -1271,28 +1271,28 @@ Edicts.Bribe.Name,收买
 Edicts.SowDiscord.Name,离间
 Edicts.Rumor.Name,散布谣言
 Edicts.Incite.Name,煽动民变
-Edicts.Scandal.Name,揭发或压下丑闻
+Edicts.Scandal.Name,处置丑闻
 Edicts.Inspect.Name,巡查
 Edicts.Watch.Name,监视大臣
 Edicts.Proxy.Name,扶植代理人
-Edicts.Enfeoff.Name,推恩分封
-Edicts.DockPay.Name,罚俸
+Edicts.Enfeoff.Name,分封领地
+Edicts.DockPay.Name,扣减薪俸
 Edicts.Recover.Name,追缴
 Edicts.Subsidize.Name,拨款
-Edicts.PrivyGrant.Name,拨内帑
+Edicts.PrivyGrant.Name,拨款入王室私库
 Edicts.Remission.Name,减免上交
 Edicts.AdoptPlan.Name,采纳建城规划
 Edicts.Construct.Name,营建
-Edicts.MarketTrade.Name,互市
+Edicts.MarketTrade.Name,通商
 Edicts.Alliance.Name,结盟
 Edicts.MarriageAlliance.Name,联姻
 Edicts.Teach.Name,传授
 Edicts.Pressure.Name,施压
-Edicts.Honeytrap.Name,美人计
+Edicts.Honeytrap.Name,色诱
 Edicts.Hostage.Name,以情为质
 Edicts.Assassinate.Name,刺杀
 Edicts.DeceiveOracle.Name,欺瞒神谕
-Edicts.SettleOracle.Name,献上代价销卡
+Edicts.SettleOracle.Name,献祭了结神谕
 ErrandKinds.Preach.Name,传教
 ErrandKinds.Expedition.Name,出征
 ErrandKinds.Training.Name,历练
@@ -1323,14 +1323,14 @@ Buildings.Embassy.Name,使馆
 ModifierEffects.EnvoyErrandPct.Name,从这里出发的人对外、密谕的差事进度
 RelationKinds.Slandered.Name,被抹黑
 RelationKinds.PlotExposed.Name,阴谋败露
-Edicts.GrantSecretMemorial.Name,特许密折
+Edicts.GrantSecretMemorial.Name,准许密函直呈
 RelationKinds.Eyes.Name,耳目
 RelationCounters.FlatteryPaid.Name,见王赏好话
 Disasters.Flood.Name,洪水
 Disasters.Drought.Name,旱灾
 Disasters.Plague.Name,瘟疫
-Edicts.Quarantine.Name,闭城
-Edicts.Reopen.Name,开城
+Edicts.Quarantine.Name,封城
+Edicts.Reopen.Name,解除封城
 ModifierEffects.DivinityCapPct.Name,神性上限
 ModifierEffects.PlagueWard.Name,防疫（瘟疫让神性上限掉得少一半、不死人）
 Buildings.Infirmary.Name,医馆
@@ -1349,7 +1349,7 @@ RelationCounters.Neglected.Name,被冷落的年数
 RelationCounters.Bereaved.Name,丧失挚爱或兄弟
 RelationCounters.Vengeance.Name,血仇未报
 RelationCounters.Struck.Name,打过
-RelationCounters.SawFall.Name,眼看着倒下
+RelationCounters.SawFall.Name,目睹濒死
 RelationCounters.Seduced.Name,弄假成真
 Interests.Attract.Male.Name,男性
 Interests.Attract.Female.Name,女性
@@ -1357,8 +1357,8 @@ Edicts.Summon.Name,召见
 Edicts.PermitMarriage.Name,准婚
 Edicts.ForbidMarriage.Name,禁婚
 Edicts.Separate.Name,拆散
-Edicts.ReleaseHostage.Name,放了人质
-ErrandKinds.Honeytrap.Name,美人计
+Edicts.ReleaseHostage.Name,释放人质
+ErrandKinds.Honeytrap.Name,色诱
 ErrandKinds.Hostage.Name,以情为质
 RelationReason.SoulmateGrief,失去了挚爱
 RelationReason.DeathHatredCherished,至亲死在他手里
@@ -1386,7 +1386,7 @@ RelationReason.Jealousy,我们爱着同一个人
 RelationReason.ForbiddenLove,禁忌之恋败露
 RelationReason.Adopted,收养
 RelationReason.Inheritance,争家产
-RelationReason.Honeytrap,美人计
+RelationReason.Honeytrap,色诱
 RelationReason.Separated,被王拆散
 RelationReason.PermitMarriage,王特许禁忌之恋成婚
 RelationReason.ReleaseHostage,王放了人质
@@ -1408,10 +1408,10 @@ ModifierEffects.ServeRatePct.Name,侍奉的时间
 ModifierEffects.ServeDespair.Name,侍奉的人每年绝望加
 ModifierEffects.StillRecoveryPct.Name,附近没动的本国人每回合多回神性（上限的 %）
 ModifierEffects.SpecialistFaith.Name,在这里当专家的人每年对主神的信仰度加
-ModifierEffects.WorkerTerror.Name,在这一格干活的人每年恐惧加
+ModifierEffects.WorkerTerror.Name,在该地块劳作的人每年恐惧增加
 ModifierEffects.BattleFaith.Name,附近有本国人交战的回合所属城信仰加
 ModifierEffects.KillGaze.Name,附近击杀怪物的人注视度加
-ModifierEffects.TileVision.Name,这一格的视野
+ModifierEffects.TileVision.Name,该地块的视野
 ModifierEffects.EnemyAlert.Name,敌人走进几步内本国知道
 ModifierEffects.NeighborYield.Food.Name,相邻改良的食物
 ModifierEffects.NeighborYield.Production.Name,相邻改良的生产力
@@ -1536,15 +1536,15 @@ ErrandPlans.Assassinate.Disguise.Name,乔装混入
 ErrandPlans.Assassinate.Direct.Name,直接动手
 Edicts.SendExpedition.Name,出征
 Edicts.SendFoundCity.Name,建城
-Edicts.SendTrial.Name,闯神迹
+Edicts.SendTrial.Name,挑战神迹
 Edicts.SendRescue.Name,救人
-Edicts.SendImprove.Name,地块经营
+Edicts.SendImprove.Name,地块改良
 Edicts.SendGarrison.Name,驻守
-Edicts.SendScout.Name,自动探索
+Edicts.SendScout.Name,侦察
 Edicts.Recall.Name,召回
-Edicts.AssignTile.Name,耕地
-Edicts.AssignSpecialist.Name,专家岗
-Edicts.SendExplore.Name,探宝
+Edicts.AssignTile.Name,指派劳作
+Edicts.AssignSpecialist.Name,指派专家
+Edicts.SendExplore.Name,探索
 Oracles.Main.Preach.Name,传教
 Oracles.Main.Preach.Words,让信我的人在你们国里多起来，到 {Goal} 个。
 Oracles.Main.Cultivate.Name,栽培
@@ -1662,7 +1662,7 @@ Oracles.Adam.Spare.Words,求你别献{Target}。
 Oracles.Adam.Echo.Name,海底的回声
 Oracles.Adam.Echo.Words,弟弟，替我听清海底的回声。去探那些古老的地方，带回 {Goal} 条线索，{Turns} 回合。
 Edicts.Sacrifice.Name,献祭
-Edicts.PursueOracle.Name,办神谕
+Edicts.PursueOracle.Name,执行神谕
 ErrandKinds.Oracle.Name,神谕
 RelationKinds.Delegation.Name,代表团
 RelationKinds.Embargo.Name,禁运
@@ -1680,17 +1680,17 @@ RelationCounters.PactGold.Name,每回合金币协议到期
 RelationCounters.PactGoldAmount.Name,每回合金币数额
 RelationCounters.PactNoPreach.Name,不传教承诺到期
 RelationCounters.PactOpenBorders.Name,开放边界到期
-RelationCounters.PactMarket.Name,互市到期
+RelationCounters.PactMarket.Name,通商到期
 RelationCounters.PactAllianceOffer.Name,请结盟的来书到期
-RelationCounters.HeardFrom.Name,从哪一回合起听说过这一国
+RelationCounters.HeardFrom.Name,从第几回合起听说过该国
 RelationCounters.LoanPrincipal.Name,借款本金
 RelationCounters.LoanOwed.Name,还欠多少
 RelationCounters.LoanArrears.Name,欠了几年
 Edicts.BreakAlliance.Name,解盟
 Edicts.AidAlly.Name,出兵援盟
-Edicts.RefuseAlly.Name,不应召集
-Edicts.Vassalize.Name,册封
-Edicts.ReleaseVassal.Name,放归
+Edicts.RefuseAlly.Name,拒绝援盟
+Edicts.Vassalize.Name,纳为附庸
+Edicts.ReleaseVassal.Name,解除附庸
 Edicts.Embargo.Name,禁运
 Edicts.Loan.Name,借贷
 Edicts.Aid.Name,援助
@@ -1713,7 +1713,7 @@ ErrandKinds.Assassinate.Name,刺杀
 ErrandKinds.FoundCity.Name,建城
 ErrandKinds.Rescue.Name,救人
 ErrandKinds.Garrison.Name,驻守
-ErrandKinds.Scout.Name,自动探索
+ErrandKinds.Scout.Name,侦察
 ErrandKinds.Farm.Name,耕地
 ErrandKinds.Specialist.Name,专家岗
 RelationKinds.Captive.Name,囚
@@ -1724,7 +1724,7 @@ RelationKinds.Massacred.Name,屠城
 Edicts.Reward.Desc,从国库拿金币赏给一个人，他会更感激王。
 Edicts.GiftLuxury.Desc,把首都库里的奇珍赐给他，投其所好。
 Edicts.GrantAppeasement.Desc,把首都库里的安抚物或装备赐给他。
-Edicts.Favor.Desc,当众给他恩宠，他得势，旁人眼红。
+Edicts.Favor.Desc,当众宠信此人：此人得势，旁人眼红。
 Edicts.Summon.Desc,把他召来当面谈，几句话能改他对王的看法。
 Edicts.PermitMarriage.Desc,准许一对人成婚。
 Edicts.ForbidMarriage.Desc,不准这门婚事。
@@ -1733,22 +1733,22 @@ Edicts.Honeytrap.Desc,派人用情把他套住，套住了就听话。
 Edicts.Hostage.Desc,拿他在乎的人当筹码，逼他就范。
 Edicts.ReleaseHostage.Desc,把扣着的人质放回去。
 Edicts.Mediate.Desc,出面调解两人之间的仇怨。
-Edicts.Unfavor.Desc,收回给他的恩宠。
-Edicts.Demote.Desc,贬斥他，降职并当众失势。
+Edicts.Unfavor.Desc,收回给他的宠信。
+Edicts.Demote.Desc,贬黜此人：降职并当众失势。
 Edicts.Execute.Desc,下令处死他。同僚会怕，在乎他的人会恨。
 Edicts.ArrangeMarriage.Desc,指一门婚事给他。
 Edicts.Appoint.Desc,任命或撤换一个职位上的人。
-Edicts.AppointOffice.Desc,点名谁做近臣、谁做监察。
+Edicts.AppointOffice.Desc,任命御前重臣与监察官。
 Edicts.Amnesty.Desc,大赦天下，囚犯放出，民心回暖。
 Edicts.ChangeEra.Desc,改换年号，开一个新的纪元。
-Edicts.DeclareWar.Desc,正式向这一国宣战。
+Edicts.DeclareWar.Desc,正式向该国宣战。
 Edicts.SurpriseWar.Desc,不打招呼就开战，名声受损。
 Edicts.HolyWar.Desc,以神的名义开战，信徒更肯出力。
 Edicts.MakePeace.Desc,向交战国提出议和。
-Edicts.Envoy.Desc,派使节去这一国，拉近关系。
-Edicts.Trade.Desc,和这一国谈外交：金币、每回合金币、城、不传教、开放边界（货走集市）。
-Edicts.Guard.Desc,对这一国起戒备，边境加防。
-Edicts.LiftGuard.Desc,解除对这一国的戒备。
+Edicts.Envoy.Desc,派遣使节前往该国，改善关系。
+Edicts.Trade.Desc,与该国谈判：金币、每回合金币、城市、不传教、开放边界（货物走集市）。
+Edicts.Guard.Desc,对该国起戒备，边境加防。
+Edicts.LiftGuard.Desc,解除对该国的戒备。
 Edicts.Preach.Desc,派人去一座城传教。
 Edicts.Training.Desc,派人出去历练，长本事。
 Edicts.Bribe.Desc,派人拿钱收买他。
@@ -1768,17 +1768,17 @@ Edicts.SendScout.Desc,派人往没探过的地方一直走，没地方可探就�
 Edicts.Recall.Desc,让他放下手上的事回城：差事作罢；路上和交战里都不打，先撤
 Edicts.AssignTile.Desc,让城里的人去耕一块地。
 Edicts.AssignSpecialist.Desc,让城里的人去当专家。
-Edicts.SendExplore.Desc,派一队人去探宝。
+Edicts.SendExplore.Desc,派一队人去探索。
 Edicts.Watch.Desc,派人盯住一位大臣。
-Edicts.Proxy.Desc,在别国扶植一个替王说话的人。
-Edicts.GrantSecretMemorial.Desc,准他直接给王递密折。
-Edicts.Enfeoff.Desc,把封地分给他的子孙，削弱大诸侯。
+Edicts.Proxy.Desc,在他国扶植一个替王说话的人。
+Edicts.GrantSecretMemorial.Desc,准许此人直接向王递交密函。
+Edicts.Enfeoff.Desc,将封地分给其子孙，削弱强大的附庸。
 Edicts.EnactPolicy.Desc,立一条国策。
 Edicts.RevokePolicy.Desc,撤掉一条国策。
-Edicts.DockPay.Desc,罚他的俸禄。
+Edicts.DockPay.Desc,扣减此人的薪俸。
 Edicts.Recover.Desc,追回他贪掉的钱。
 Edicts.Subsidize.Desc,从国库拨钱给一座分城。
-Edicts.PrivyGrant.Desc,从国库拨钱进王的内帑。
+Edicts.PrivyGrant.Desc,从国库拨钱进王室私库。
 Edicts.Remission.Desc,减免一座城今年要上交的。
 Edicts.AdoptPlan.Desc,采纳城主递上来的建城规划。
 Edicts.Construct.Desc,下令在一座城营建。
@@ -1790,19 +1790,19 @@ Edicts.Shelter.Desc,收留投奔来的人。
 Edicts.DeceiveOracle.Desc,拖着神谕，或谎报已经办成。
 Edicts.SettleOracle.Desc,献上首都库里一件档位以上的物、或国库的神性，按普通评价办成手上的神谕。
 Edicts.Assassinate.Desc,派人暗中刺杀他。
-Edicts.MarketTrade.Desc,和这一国开互市。
-Edicts.Alliance.Desc,和这一国结盟。
-Edicts.BreakAlliance.Desc,解除和这一国的同盟。
+Edicts.MarketTrade.Desc,与该国开展通商。
+Edicts.Alliance.Desc,和该国结盟。
+Edicts.BreakAlliance.Desc,解除和该国的同盟。
 Edicts.AidAlly.Desc,应盟友召集，出兵相助。
 Edicts.RefuseAlly.Desc,不应盟友的召集。
-Edicts.Vassalize.Desc,册封这一国为藩属。
-Edicts.ReleaseVassal.Desc,放藩属自立。
-Edicts.MarriageAlliance.Desc,和别国联姻。
-Edicts.Embargo.Desc,对这一国禁运。
-Edicts.Loan.Desc,借钱给这一国。
-Edicts.Aid.Desc,援助这一国。
-Edicts.Teach.Desc,把一门学问传授给这一国。
-Edicts.Pressure.Desc,向这一国施压，一来一回地逼它让步。
+Edicts.Vassalize.Desc,将该国纳为附庸。
+Edicts.ReleaseVassal.Desc,允许附庸独立。
+Edicts.MarriageAlliance.Desc,和他国联姻。
+Edicts.Embargo.Desc,对该国禁运。
+Edicts.Loan.Desc,借钱给该国。
+Edicts.Aid.Desc,援助该国。
+Edicts.Teach.Desc,把一门学问传授给该国。
+Edicts.Pressure.Desc,向该国施压，往来交涉迫使其让步。
 Edicts.PressureRecruit.Desc,施压时拉拢第三国站到王这边。
 Edicts.PressureYield.Desc,对方施压时退让。
 Edicts.PressureCounter.Desc,对方施压时提出反要求。

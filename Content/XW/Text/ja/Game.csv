@@ -163,7 +163,7 @@ Demo.SaveWhileThinking,モデル思考中。あとでセーブする
 Demo.SkillsNotCounted,能動術式は別に確率で発動するため、ここには含まない
 Demo.Started,{Action}：開始した
 Demo.StopHere,ここで止まる
-Demo.StoryActionPending,「{Action}」はまだ接続されていない
+Demo.StoryActionPending,未開放
 Demo.StoryBegin,はじめる
 Demo.StoryChoiceFailed,物語の選択に失敗：{Reason}
 Demo.StoryClose,閉じる
@@ -238,13 +238,13 @@ TopBar.Luxuries,珍品 {Count} 種
 TopBar.ResearchNone,{Tree}：研究なし
 TopBar.ResearchStalled,{Tree}：{Node} · 進展なし
 TopBar.ResearchTurns,{Tree}：{Node} · {Turns} ターン
-TopBar.Privy,内帑 {Gold} 金
+TopBar.Privy,王室私庫 {Gold} 金
 TopBar.Treasury,金貨 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科学 {Science} · 文化 {Culture}
 TopBar.Energy,気力 内 {Admin} · 外 {Diplomacy} · 軍 {Military} · 神 {Divine} · 疲労 {Strain}{Tier}
 TopBar.StrainTier1,（疲弊）
 TopBar.StrainTier2,（病）
 TopBar.StrainTier3,（危篤）
-TopBar.Prestige,名分 {Legitimacy} · 恩 {Grace}／威 {Dread}／恨 {Hate} · 称揚点 {Acclaim}
+TopBar.Prestige,正統性 {Legitimacy} · 恩 {Grace}／威 {Dread}／恨 {Hate} · 称揚点 {Acclaim}
 TopBar.OverdraftOn,無理：可
 TopBar.OverdraftOff,無理：不可
 TopBar.AcclaimKing,王を頌える
@@ -253,8 +253,8 @@ Edicts.PromiseSaid,この一票を王に。後で褒美がある。
 TopBar.TurnEra,第 {Turn} ターン · {Era}
 # 体制変更（第 5 步 5b）
 Demo.RegimeSwapWhat,「{Name}」に替える
-Demo.RegimeSwapTitle,体制を替える
-Demo.RegimeSwapConfirm,「{Name}」に替える？この後 {Turns} ターンは替えられず、その間その種類の体制の加算が止まる。
+Demo.RegimeSwapTitle,政体を替える
+Demo.RegimeSwapConfirm,「{Name}」に替える？この後 {Turns} ターンは替えられず、その間その種類の政体の加算が止まる。
 Demo.RegimeSwapOk,替える
 Demo.ReplaceWhat,{Name} を任命
 TopBar.TurnEn,TURN
@@ -262,7 +262,7 @@ TopBar.EraSub,{Era} · 第 {Turn} ターン
 TopBar.EnergyLabel,気力
 TopBar.EnergyKind,{Kind} {Left}/{Max}
 TopBar.Strain,疲労 {Strain}{Tier}
-TopBar.LegitLabel,名分
+TopBar.LegitLabel,正統性
 TopBar.LegitValue,{Value} / 100
 TopBar.Grace,恩 {N}
 TopBar.Dread,威 {N}
@@ -271,12 +271,12 @@ TopBar.AcclaimPoints,称揚点 {N}
 TopBar.Gold,金貨 {N}
 TopBar.Faith,信仰 {N}
 TopBar.Divinity,神性 {N}
-TopBar.PrivyShort,内帑 {N}
+TopBar.PrivyShort,王室私庫 {N}
 TopBar.SciCul,科学 {Science} · 文化 {Culture}
 GameUI.EndTurnEn,End turn · Enter
 GameUI.UrgentWarn,未裁可の急奏があと {Count} 件
 GameUI.TurnEnFmt,TURN {Turn}
-CourtNav.Memorials,上奏
+CourtNav.Memorials,上申
 CourtNav.MemorialsEn,Memorials
 CourtNav.Policy,政体
 CourtNav.PolicyEn,Regime

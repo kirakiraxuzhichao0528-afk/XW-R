@@ -1,19 +1,19 @@
 ﻿# 主人公のヨグ＝ソトースの力（第一版落地 L5f）の文字。能力名はすべて仮置き
 Key,Text
 Enum.EYogAbility.InnerVoice,心の声
-Enum.EYogAbility.Panel,素性を見る
+Enum.EYogAbility.Panel,洞察
 Enum.EYogAbility.Presence,臨在
 Enum.EYogAbility.Fate,運命を動かす
 Enum.EYogAbility.Door,門を開く
 Enum.ECommandVerb.SetInnerVoice,心の声の切り替え
-Enum.ECommandVerb.YogPanel,素性を見る
+Enum.ECommandVerb.YogPanel,洞察
 Enum.ECommandVerb.YogPresence,臨在
 Enum.ECommandVerb.YogFate,運命を動かす
 Enum.ECommandVerb.Grant,神授
 Enum.ECommandVerb.LockPost,持ち場固定
 Yog.Locked,主人公が{Rank}になるまでこの力は使えない
 Yog.Cooldown,あと {Turns} ターン待つ
-Yog.Later,この力はまだない
+Yog.Later,未開放
 Yog.NoPerson,その人物はいない
 Yog.PanelAlreadyOpen,このターンはすでに彼の素性を見た
 Yog.BadTile,地図にそのマスはない

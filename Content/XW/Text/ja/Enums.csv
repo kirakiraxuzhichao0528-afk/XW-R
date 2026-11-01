@@ -13,7 +13,7 @@ Enum.EAITreeNodeType.Utility,効用選択
 Enum.EAITreeNodeType.Selector,選択
 Enum.EAITreeNodeType.Sequence,順次
 Enum.EAdjacencySource.AnyDistrict,区域
-Enum.EAdjacencySource.CityCenterDistrict,主城
+Enum.EAdjacencySource.CityCenterDistrict,都市中心
 Enum.EAdjacencySource.Default,不明
 Enum.EAdjacencySource.GeothermalFissure,地熱の裂け目
 Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
@@ -246,10 +246,10 @@ Enum.EMemorialForm.Impeach,弾劾
 Enum.EMemorialForm.Petition,請願
 Enum.EMemorialForm.Memo,上表
 Enum.EMemorialForm.Confession,待罪
-Enum.ECommandVerb.Rescript,朱批
+Enum.ECommandVerb.Rescript,御裁可
 Enum.ECommandVerb.ReadInner,心の声を読む
 Enum.ECommandVerb.DelegateRescript,代批
-Enum.ECommandVerb.AppointOffice,側近・監察の任命
+Enum.ECommandVerb.AppointOffice,側近・監察官の任命
 Enum.ECommandVerb.EnactPolicy,国策の制定
 Enum.ECommandVerb.RevokePolicy,国策の撤廃
 Enum.ECommandVerb.NameHeir,世継ぎを立てる
@@ -347,10 +347,10 @@ Enum.EDiplomaticState.War,交戦
 Enum.EDistrictPlacementResult.AlreadyHasOnePerCivilization,一文明に一つしか持てない
 Enum.EDistrictPlacementResult.CityAlreadyHasThisDistrict,この都市にはすでにこの区域がある
 Enum.EDistrictPlacementResult.Default,不明な理由
-Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,主城の隣には置けない
+Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,都市中心の隣には置けない
 Enum.EDistrictPlacementResult.InvalidCity,都市が無効
 Enum.EDistrictPlacementResult.InvalidTile,マスが無効
-Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,主城に隣接している必要がある
+Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,都市中心に隣接している必要がある
 Enum.EDistrictPlacementResult.NeedsAdjacentLand,陸地に隣接している必要がある
 Enum.EDistrictPlacementResult.NeedsFlatTerrain,平地に建てる必要がある
 Enum.EDistrictPlacementResult.NeedsFloodplains,氾濫原に建てる必要がある
@@ -363,8 +363,8 @@ Enum.EDistrictPlacementResult.PopulationTooLow,人口が足りず、区域の枠
 Enum.EDistrictPlacementResult.TerrainNotAllowed,この地形には置けない
 Enum.EDistrictPlacementResult.TileAlreadyHasDistrict,このマスにはすでに区域がある
 Enum.EDistrictPlacementResult.TileHasWonder,このマスは構築神跡
-Enum.EDistrictPlacementResult.TileIsCityCenter,主城には建てられない
-Enum.EDistrictPlacementResult.TooFarFromCenter,主城から遠すぎる
+Enum.EDistrictPlacementResult.TileIsCityCenter,都市中心には建てられない
+Enum.EDistrictPlacementResult.TooFarFromCenter,都市中心から遠すぎる
 Enum.EDistrictType.Campus,学士の塔
 Enum.EDistrictType.Commercial,商会区
 Enum.EDistrictType.Harbor,灯台港
@@ -379,7 +379,7 @@ Enum.Specialist.Arena,剣闘士
 Enum.Specialist.BardPlaza,吟遊詩人
 Enum.Specialist.EnvoyQuarter,使節
 Enum.EBuildingPlacementResult.NeedsSystem,宗教体制 / 政体の実装待ち
-Enum.EDistrictType.CityCenter,主城
+Enum.EDistrictType.CityCenter,都市中心
 Enum.EDistrictType.Default,不明な区域
 Enum.EDistrictType.Encampment,戦魂の陣
 Enum.EDistrictType.GovernmentPlaza,王庭
@@ -425,7 +425,7 @@ Enum.EEquipResult.NoCivilization,この人には文明がない
 Enum.EEquipResult.NoItem,その品はない / この枠は空
 Enum.EEquipResult.NoPerson,その人はいない
 Enum.EEquipResult.NotEquipment,装備ではない
-Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の主城のマスの上）にいる必要がある
+Enum.EEquipResult.NotInOwnCity,自文明の都市の中（または自文明の都市中心のマスの上）にいる必要がある
 Enum.EEquipResult.NotInVault,装備は自分で身につけて持っている必要がある（国庫のものは王の下賜か市場で買う）
 Enum.EGearClass.Blade,刀剣
 Enum.EGearClass.Shield,盾
@@ -594,7 +594,7 @@ Enum.EPersonJobKind.FoundCity,都市の建設
 Enum.EPersonJobKind.Improve,改良の建設
 Enum.EPersonJobKind.Preach,布教
 Enum.EPersonJobKind.Rescue,救助
-Enum.EPersonJobKind.Scout,自動探索
+Enum.EPersonJobKind.Scout,偵察
 Enum.EPersonJobKind.Garrison,駐留
 Enum.EPersonJobKind.Oracle,神託の遂行
 Enum.EPersonJobKind.Return,帰城
@@ -633,7 +633,7 @@ Enum.EProductionResult.InvalidCity,都市が無効
 Enum.EProductionResult.InvalidItem,項目が無効
 Enum.EProductionResult.ItemNotBuildable,これは今は建てられない
 Enum.EProductionResult.NotEnoughCurrency,お金が足りない
-Enum.EProductionResult.NotImplemented,この種類はまだ実装されていない
+Enum.EProductionResult.NotImplemented,未開放
 Enum.EProductionResult.NotUnlocked,三つの樹でまだ解放されていない
 Enum.EProductionResult.Ok,可能
 Enum.EProductionResult.TileReserved,このマスはすでに別の区域か神跡に割り当て済み
@@ -801,8 +801,8 @@ Enum.EWonderResult.InvalidCity,都市が無効
 Enum.EWonderResult.NotOwnedByCity,この都市の領土内ではない
 Enum.EWonderResult.Ok,可能
 Enum.EWonderResult.TerrainNotAllowed,この神跡の地形条件に合わない
-Enum.EWonderResult.TileOccupied,このマスは使えない（主城 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
-Enum.EWonderResult.TooFarFromCenter,主城から遠すぎる
+Enum.EWonderResult.TileOccupied,このマスは使えない（都市中心 / 区域 / 改良 / 神跡 / 水 / 山 / 孤立した台地）
+Enum.EWonderResult.TooFarFromCenter,都市中心から遠すぎる
 Enum.EWonderResult.UnknownWonder,その構築神跡はない
 Enum.EWorldEventKind.AgreementExpired,協定の期限切れ
 Enum.EWorldEventKind.Attacked,攻撃された
@@ -863,9 +863,9 @@ Enum.EWorldEventKind.EdictRejected,勅令の却下
 Enum.EWorldEventKind.EdictForced,強行
 Enum.EWorldEventKind.EdictExposed,密命の露見
 Enum.EWorldEventKind.SchemeEnded,謀の終わり
-Enum.EWorldEventKind.MemorialSubmitted,上奏
-Enum.EWorldEventKind.MemorialRescripted,朱批
-Enum.EWorldEventKind.MemorialSeenThrough,偽りの上奏を見抜く
+Enum.EWorldEventKind.MemorialSubmitted,上申
+Enum.EWorldEventKind.MemorialRescripted,御裁可
+Enum.EWorldEventKind.MemorialSeenThrough,偽りの上申を見抜く
 Enum.EWorldEventKind.Defied,勅命拒否
 Enum.EWorldEventKind.DefiedForLove,情ゆえの勅命拒否
 Enum.EWorldEventKind.SpareVowed,人を守る約束
@@ -873,7 +873,7 @@ Enum.EWorldEventKind.PolicyEnacted,国策の制定
 Enum.EWorldEventKind.PolicyRevoked,国策の撤廃
 Enum.EWorldEventKind.PolicyBlocked,国策の停滞
 Enum.EWorldEventKind.FactionFormed,派閥の結成
-Enum.EWorldEventKind.FactionPetition,連名上書
+Enum.EWorldEventKind.FactionPetition,連名請願
 Enum.EWorldEventKind.FactionEnded,派閥の解散
 Enum.EWorldEventKind.InspectFound,巡察で判明
 Enum.EWorldEventKind.RemissionRequested,上納減免の願い
@@ -911,10 +911,10 @@ Enum.ERegimeChangeResult.Ok,可
 Enum.ERegimeChangeResult.Unknown,その体制はない
 Enum.ERegimeChangeResult.Locked,まだ解放されていない
 Enum.ERegimeChangeResult.Same,すでにその体制
-Enum.ERegimeChangeResult.Cooldown,前回の体制変更から冷却が明けていない
+Enum.ERegimeChangeResult.Cooldown,前回の政体変更から冷却が明けていない
 Enum.ERegimeChangeResult.NeedEntry,別の系統に移るには、まずその系統の入口の体制に替える
 Enum.EUnlockType.Regime,体制
-Enum.ECommandVerb.SetRegime,体制を替える
+Enum.ECommandVerb.SetRegime,政体を替える
 # 第 5 步 5c：方略と教義
 Enum.ERegimeMethodResult.Ok,可
 Enum.ERegimeMethodResult.Unknown,その項目はない

@@ -7,15 +7,15 @@ Enum.EExploreSiteKind.Intel,文明与组织
 Enum.EExploreSiteKind.Search,寻人
 Enum.EExploreSiteResult.Ok,可以
 Enum.EExploreSiteResult.NoSite,这里没有探索点
-Enum.EExploreSiteResult.Unknown,本国还没发现这一处
-Enum.EExploreSiteResult.Done,这一处已经探完了
+Enum.EExploreSiteResult.Unknown,本国尚未发现该处
+Enum.EExploreSiteResult.Done,该处已探索完毕
 Enum.EExploreSiteResult.Busy,已经有一队在探
 Enum.EExploreSiteResult.NoPeople,一队最多 4 人
-Enum.EExploreSiteResult.InvalidPerson,有人不在地图上、倒下了或在办别的差事
+Enum.EExploreSiteResult.InvalidPerson,有人不在地图上、濒死或正在执行其他差事
 Enum.EExploreSiteResult.NotSameCivilization,要同一个文明的人
 Enum.EExploreSiteResult.Unreachable,派人走不到那里
 Enum.ECommandVerb.ExploreSite,探索
-Enum.ECommandVerb.ExploreChoose,定探索这一章
+Enum.ECommandVerb.ExploreChoose,决定本章行动
 Enum.EWorldEventKind.ExploreFound,发现了探索点
 Enum.EWorldEventKind.ExploreAsk,探索的队长请示
 Enum.EMonsterHabitat.Guardian,探索点的守卫
@@ -39,15 +39,15 @@ FallenLeafKinds.Leaf.Coral.Name,珊瑚叶床
 FallenLeafKinds.Leaf.Cliff.Name,崖巢落叶
 FallenLeafKinds.Leaf.Grass.Name,草海叶环
 Command.ExploreCannotStart,派不出去
-Command.ExploreNoRun,本国没有一队在探这一处
-Command.ExploreNotWaiting,这一章不用等你定
-Command.ExploreNoSuchChoice,这一章没有这一项
+Command.ExploreNoRun,本国没有队伍在探索该处
+Command.ExploreNotWaiting,本章无需你决定
+Command.ExploreNoSuchChoice,本章没有该选项
 Obedience.Reason.Feud,不和他一起去
 Memo.ExploreChoice.Said,{Speaker}请示：探{Site}到了要紧处，臣想{Pick}；若王不准，便{Other}。
 Memo.ExploreChoice.Inner.True,这一步走错了，全队都回不来。
 ErrandKinds.Explore.Name,探索
 Edicts.Explore.Name,派队探索
-ModifierEffects.ForeignTradeRouteGold.Name,通往别国的商路金币
+ModifierEffects.ForeignTradeRouteGold.Name,通往他国的商路金币
 Monsters.Monster.BloomWarden.Name,繁花守卫
 Monsters.Monster.EmberWisp.Name,余烬幽光
 Monsters.Monster.ShellKeeper.Name,石壳守护者
@@ -57,10 +57,10 @@ Monsters.Monster.WhisperShade.Name,低语之影
 Monsters.Monster.DreamLeech.Name,噬梦蛭
 Monsters.Monster.FallenHerald.Name,陨神使徒
 ExplorePanel.Title,探索：{Landmark} · 难度 {Difficulty} · 第 {Chapter} / {Chapters} 章
-ExplorePanel.Stage,派一队人去：一章在那里待 {Turns} 回合，按队长挑的选择判定（这一处判定先扣 {Minus}），打的选择会刷守卫真打
+ExplorePanel.Stage,派遣队伍：每章停留 {Turns} 回合，按队长的选择进行检定（此处检定 −{Minus}）；选择战斗会出现守卫并进入交战
 ExplorePanel.Member,{Name}{Self} · 四维平均 {Value} · 神性 {Divinity}
-ExplorePanel.Chance,这一章拿到线索以上的几率约 {Percent}%（{Count} 人）
-ExplorePanel.Fail,掷得低会出坏事：在场每人掉 {Amount} 神性进伤兵池（最少留 1）；可以中途撤回，进度留着
+ExplorePanel.Chance,本章获得线索及以上的概率约 {Percent}%（{Count} 人）
+ExplorePanel.Fail,检定失败会出现不利事件：在场每人失去 {Amount} 神性转为伤兵（至少保留 1）；可以中途撤回，进度保留
 ExplorePanel.Reward,{Gifts}，再按评价从探索奖池抽
 Demo.ExploreSent,派出去了：{Count} 人去探索{Name}
 ExploreTemplates.Wonder.Bounty.Name,丰饶之神的遗骸
@@ -230,7 +230,7 @@ ExploreChapters.Vision.Shape.3.Text,源头是一位神的使徒，已经看不�
 ExploreChoices.Vision.Shape.3.Fight.Text,打倒它
 ExploreChoices.Vision.Shape.3.Listen.Text,听它说完
 ExploreChoices.Vision.Shape.3.Bishop.Text,以主教的神性稳住全队的样子
-ExploreTemplates.Intel.Infiltrate.Name,潜入别国
+ExploreTemplates.Intel.Infiltrate.Name,潜入他国
 ExploreChapters.Intel.Infiltrate.1.Text,混进对方的都城不难，难的是找到愿意说话的人。
 ExploreChoices.Intel.Infiltrate.1.Bribe.Text,找个贪财的小吏
 ExploreChoices.Intel.Infiltrate.1.Drink.Text,去酒馆里听

@@ -517,8 +517,8 @@ PolicyPanel.TopRegimeAvailable,体制：選べる
 PolicyPanel.TabPolity,政体
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,まだない
-PolicyPanel.RegimeRule,体制を替えると {Turns} ターン冷却：その間は替えられず、その種類の体制の加算が止まる（初めての採用は数えない）
-PolicyPanel.RegimeCooling,体制変更の冷却 残り {Turns} ターン。その間は加算が止まる
+PolicyPanel.RegimeRule,政体を替えると {Turns} ターン冷却：その間は替えられず、その種類の政体の加算が止まる（初めての採用は数えない）
+PolicyPanel.RegimeCooling,政体変更の冷却 残り {Turns} ターン。その間は加算が止まる
 PolicyPanel.FirstPolityNotice,「部族の掟」を灯すと最初の政体を採用できる
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,組織：{Name}
@@ -540,17 +540,17 @@ CityPanel.MoralePacifyOpen,攻略直後：あと {Turns} ターン、懐柔・�
 CityPanel.MoralePacifyActive,攻略後の命令：{Kind}、あと {Turns} ターン有効
 CityPanel.MoralePacifyDone,攻略後の命令：{Kind}
 PolicyPanel.TabChurch,教会
-PolicyPanel.TabMemorials,上奏
+PolicyPanel.TabMemorials,上申
 PolicyPanel.MemoApprove,准
 PolicyPanel.MemoReject,却下
 PolicyPanel.MemoHold,留め置く
 PolicyPanel.MemoRead,閲
 PolicyPanel.MemoInner,心の声
-PolicyPanel.MemoNone,上奏はない
+PolicyPanel.MemoNone,上申はない
 PolicyPanel.MemoInnerLine,心の声：{Inner}
 PolicyPanel.MemoTitle,{Form} · {Author}{Tags}
 PolicyPanel.MemoUrgent,（急）
-PolicyPanel.MemoSecret,（密折）
+PolicyPanel.MemoSecret,（密書）
 PolicyPanel.MemoHeld,（留め置き）
 PolicyPanel.MemoDelegated,（{Name}に代批）
 PolicyPanel.OfficersHeading,自国の役職
@@ -611,10 +611,10 @@ OraclePanel.Offer,捧げる
 OraclePanel.TopChoices,神託：選択待ち
 DiploPanel.Pacts,盟約：{Items}
 DiploPanel.PactAlly,同盟
-DiploPanel.PactOurVassal,我が藩属
+DiploPanel.PactOurVassal,我が従属国
 DiploPanel.PactOurSuzerain,我が宗主
 DiploPanel.PactEmbargo,禁輸中
-DiploPanel.PactMarket,互市中
+DiploPanel.PactMarket,通商中
 DiploPanel.PactLoan,我らに {Gold} 金の借り
 DiploPanel.PactPressure,圧力（{Demand}）：{Stage}
 Pressure.Demand.City,割譲
