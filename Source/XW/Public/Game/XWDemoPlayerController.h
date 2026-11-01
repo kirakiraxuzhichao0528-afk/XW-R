@@ -348,6 +348,12 @@ private:
 	TSharedPtr<class FJsonObject> WebNotice;
 	/** 局内界面搭好了没（L9a-16 起替代原来拿回合条控件判断） */
 	bool bGameHudBuilt = false;
+	/** 网页确认框（L9a-16，原 SXWConfirmDialog）：标题、按钮字；正文与回调在 PendingConfirmText / PendingConfirm */
+	bool bConfirmOpen = false;
+	FString ConfirmTitle;
+	FString ConfirmOkText;
+	/** 放置模式顶上的提示（L9a-16 起给网页话题 place） */
+	FText GetPlacePromptText() const;
 	int32 WebStorySerial = 0;
 	/** 网页结局（L9a-13）：每开一次失败画面加一，网页按它决定要不要从本朝史翻起 */
 	int32 GameOverSerial = 0;

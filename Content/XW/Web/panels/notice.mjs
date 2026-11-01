@@ -3,7 +3,7 @@
 // 顾问：右下一张小卡，不挡操作；有选项列选项（action('advisor.choose', 第几个)），没有是「继续 / 知道了」（-1），右上 × 跳过（advisor.skip）。数据：话题 advisor。
 import { t, needText, subscribe, action, ico, reportRects, ready, isGame } from '../xw.mjs';
 
-const KEYS = ['NoticeCard.Dismiss', 'NoticeCard.Progress', 'Web.Story.Skip', 'Bargain.Title', 'Bargain.TermsHead', 'Bargain.Accept', 'Bargain.Decline'];
+const KEYS = ['Widgets.Cancel', 'NoticeCard.Dismiss', 'NoticeCard.Progress', 'Web.Story.Skip', 'Bargain.Title', 'Bargain.TermsHead', 'Bargain.Accept', 'Bargain.Decline'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const imgUrl = p => !p ? '' : isGame() ? p : '../Text/Story/' + p.replace(/^story\//, '');
 
@@ -30,7 +30,24 @@ export function mountNotice(root) {
   bargain.setAttribute('data-hit', '');
   root.appendChild(bargain);
 
-  let n = { valid: false }, a = { valid: false }, b = { valid: false };
+  const place = document.createElement('section');   // 放置提示条与确认框（L9a-16，原 Slate）：顶上居中一行提示；有后果时正中一张确认框（place.ok / place.cancel）
+  place.className = 'place-layer';
+  place.hidden = true;
+  root.appendChild(place);
+
+  let n = { valid: false }, a = { valid: false }, b = { valid: false }, pl = { valid: false };
+
+  function drawPlace() {
+    place.hidden = !pl.valid;
+    if (pl.valid) {
+      const c = pl.confirm;
+      place.innerHTML = `${pl.prompt ? `<div class="pprompt glass">${esc(pl.prompt)}</div>` : ''}
+        ${c ? `<div class="pconfirm glass cut-br" data-hit><h3>${esc(c.title)}</h3><p>${esc(c.text).replace(/\n/g, '<br>')}</p>
+          <div class="opts"><button class="ok" data-p="ok">${esc(c.ok)}</button><button data-p="cancel">${esc(t('Widgets.Cancel'))}</button></div></div>` : ''}`;
+      place.querySelectorAll('[data-p]').forEach(x => x.onclick = () => action('place.' + x.dataset.p));
+    }
+    reportRects();
+  }
 
   function drawBargain() {
     bargain.hidden = !b.valid;
@@ -77,10 +94,17 @@ export function mountNotice(root) {
     subscribe('notice', d => { n = d || { valid: false }; drawNotice(); });
     subscribe('advisor', d => { a = d || { valid: false }; drawAdvisor(); });
     subscribe('bargain', d => { b = d || { valid: false }; drawBargain(); });
+    subscribe('place', d => { pl = d || { valid: false }; drawPlace(); });
   });
 }
 
 const CSS = `
+.place-layer { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
+.place-layer .pprompt { position: absolute; top: 96px; left: 50%; transform: translateX(-50%); padding: 8px 20px; font-size: 14px; color: var(--gold); white-space: nowrap; }
+.place-layer .pconfirm { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 440px; max-width: calc(100% - 32px); padding: 16px 20px; box-sizing: border-box; pointer-events: auto; }
+.place-layer h3 { margin: 0 0 8px; font-family: var(--f-display); color: var(--gold); } .place-layer p { margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+.place-layer .opts { display: flex; gap: 8px; } .place-layer .opts button { flex: 1; height: 30px; background: transparent; border: 1px solid rgba(239,228,204,.35); color: var(--bone); cursor: pointer; }
+.place-layer .opts .ok { border-color: var(--gold); color: var(--gold); }
 .bargain-card { position: absolute; right: 24px; top: 160px; width: 400px; max-width: calc(100% - 32px); padding: 14px 18px; box-sizing: border-box; z-index: 40; font-size: 13px; }
 .bargain-card .bh { font-size: 11px; letter-spacing: 2px; color: var(--bone-dim); }
 .bargain-card .bt { display: block; margin: 4px 0 6px; font-family: var(--f-display); font-size: 16px; color: var(--gold); }

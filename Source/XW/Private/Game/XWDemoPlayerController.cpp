@@ -449,32 +449,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(CityPanelRoot.ToSharedRef(), ZOrderHud);
 
-	// 放置提示条（A-8b）：顶上居中
-	PlacePromptRoot = SNew(SBox)
-		.HAlign(HAlign_Center)
-		.VAlign(VAlign_Top)
-		.Padding(FMargin(0.0f, 96.0f, 0.0f, 0.0f))
-		.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->bPlacing ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-		[
-			SNew(SXWPanel)
-			.Padding(FMargin(20.0f, 10.0f))
-			[
-				SNew(STextBlock)
-				.Text_Lambda([WeakThis]()
-				{
-					if (!WeakThis.IsValid() || !WeakThis->bPlacing) { return FText::GetEmpty(); }
-					const FXWCityPanelEntry& E = WeakThis->PlaceEntry;
-					if (E.bLeave) { return FText::FormatNamed(XWText::Get(TEXT("Demo.PlaceLeave")), TEXT("Name"), FText::FromString(E.Label.Left(E.Label.Find(TEXT(" · "))))); }   // A-8d
-					if (E.bAim) { return XWText::Get(TEXT("Demo.PlaceAim")); }   // A-8e
-					if (E.bWork) { return FText::FormatNamed(XWText::Get(TEXT("Demo.PlaceWork")), TEXT("Name"), FText::FromString(E.Label.Left(E.Label.Find(TEXT(" ——"))))); }   // E-7e
-					const FString What = E.PlaceWonder.IsNone() ? FString(GetDistrictTypeName(E.PlaceDistrict)) : E.Label.Left(E.Label.Find(TEXT(" · ")));
-					return FText::FormatNamed(XWText::Get(TEXT("Demo.PlacePick")), TEXT("Name"), FText::FromString(What));
-				})
-				.Font(FXWStyle::Font(EXWFontSize::Body))
-				.ColorAndOpacity(XWColors::GoldHi)
-			]
-		];
-	GEngine->GameViewport->AddViewportWidgetContent(PlacePromptRoot.ToSharedRef(), ZOrderCapitalBanner);
+	// 放置提示条与确认框搬进网页（L9a-16，用户定 3 甲）：话题 place
 
 	// --- 顶栏（A-9a）：顶上横一条，有犹格文明才出 --------------------------------
 	TopBarRoot =
@@ -794,6 +769,22 @@ void AXWDemoPlayerController::BuildGameHud()
 			O->SetArrayField(TEXT("terms"), Terms);
 			O->SetBoolField(TEXT("canAccept"), D.bCanAccept);
 			O->SetStringField(TEXT("why"), D.AcceptReason);
+			return O;
+		});
+		WebUI->SetLocalTopic(TEXT("place"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 放置提示条与确认框（L9a-16）
+		{
+			const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+			if (!WeakThis.IsValid()) { O->SetBoolField(TEXT("valid"), false); return O; }
+			O->SetBoolField(TEXT("valid"), WeakThis->bPlacing || WeakThis->bConfirmOpen);
+			O->SetStringField(TEXT("prompt"), WeakThis->bPlacing ? WeakThis->GetPlacePromptText().ToString() : FString());
+			if (WeakThis->bConfirmOpen)
+			{
+				const TSharedRef<FJsonObject> Cf = MakeShared<FJsonObject>();
+				Cf->SetStringField(TEXT("title"), WeakThis->ConfirmTitle);
+				Cf->SetStringField(TEXT("text"), WeakThis->PendingConfirmText);
+				Cf->SetStringField(TEXT("ok"), WeakThis->ConfirmOkText);
+				O->SetObjectField(TEXT("confirm"), Cf);
+			}
 			return O;
 		});
 		WebUI->SetLocalTopic(TEXT("advisor"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 顾问卡（L9a-16）
@@ -2856,21 +2847,29 @@ void AXWDemoPlayerController::OnPlacementClick(int32 Tile)
 	const TArray<FString> Warnings = (PlaceEntry.bLeave || PlaceEntry.bAim || PlaceEntry.bWork) ? TArray<FString>() : PlacementWarnings(Tile);   // 出城、城出手没有后果要确认
 	if (Warnings.Num() == 0) { IssuePlacement(Tile); return; }
 	// 有后果：先确认（用户 2026-10-09 定甲）
-	ClosePlaceConfirm();
-	PlaceConfirmTile = Tile;
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	PlaceConfirmRoot = SNew(SXWConfirmDialog)
-		.Title(XWText::Get(TEXT("Demo.PlaceConfirmTitle")))
-		.Message(FText::FromString(FString::Join(Warnings, TEXT("\n"))))
-		.ConfirmText(XWText::Get(TEXT("Demo.PlaceConfirmOk")))
-		.OnConfirm_Lambda([WeakThis]() { if (WeakThis.IsValid()) { const int32 T = WeakThis->PlaceConfirmTile; WeakThis->ClosePlaceConfirm(); WeakThis->IssuePlacement(T); } })
-		.OnCancel_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePlaceConfirm(); } });
-	if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->AddViewportWidgetContent(PlaceConfirmRoot.ToSharedRef(), ZOrderCapitalConfirm); }
+	OpenConfirm(XWText::Get(TEXT("Demo.PlaceConfirmTitle")), FString::Join(Warnings, TEXT("\n")), XWText::Get(TEXT("Demo.PlaceConfirmOk")), [WeakThis, Tile]() { if (WeakThis.IsValid()) { WeakThis->IssuePlacement(Tile); } });
+	PlaceConfirmTile = Tile;
+}
+
+FText AXWDemoPlayerController::GetPlacePromptText() const
+{
+	if (!bPlacing) { return FText::GetEmpty(); }
+	const FXWCityPanelEntry& E = PlaceEntry;
+	if (E.bLeave) { return FText::FormatNamed(XWText::Get(TEXT("Demo.PlaceLeave")), TEXT("Name"), FText::FromString(E.Label.Left(E.Label.Find(TEXT(" · "))))); }   // A-8d
+	if (E.bAim) { return XWText::Get(TEXT("Demo.PlaceAim")); }   // A-8e
+	if (E.bWork) { return FText::FormatNamed(XWText::Get(TEXT("Demo.PlaceWork")), TEXT("Name"), FText::FromString(E.Label.Left(E.Label.Find(TEXT(" ——"))))); }   // E-7e
+	const FString What = E.PlaceWonder.IsNone() ? FString(GetDistrictTypeName(E.PlaceDistrict)) : E.Label.Left(E.Label.Find(TEXT(" · ")));
+	return FText::FormatNamed(XWText::Get(TEXT("Demo.PlacePick")), TEXT("Name"), FText::FromString(What));
 }
 
 void AXWDemoPlayerController::ClosePlaceConfirm()
 {
 	RemoveWidget(PlaceConfirmRoot);
+	bConfirmOpen = false;
+	ConfirmTitle.Reset();
+	ConfirmOkText.Reset();
+	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 	PlaceConfirmTile = INDEX_NONE;
 	PendingConfirm = nullptr;
 	PendingConfirmText.Reset();
@@ -2881,14 +2880,10 @@ void AXWDemoPlayerController::OpenConfirm(const FText& Title, const FString& Mes
 	ClosePlaceConfirm();
 	PendingConfirm = MoveTemp(OnOk);
 	PendingConfirmText = Message;
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	PlaceConfirmRoot = SNew(SXWConfirmDialog)
-		.Title(Title)
-		.Message(FText::FromString(Message))
-		.ConfirmText(OkText)
-		.OnConfirm_Lambda([WeakThis]() { if (WeakThis.IsValid()) { TFunction<void()> F = MoveTemp(WeakThis->PendingConfirm); WeakThis->ClosePlaceConfirm(); if (F) { F(); } } })
-		.OnCancel_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePlaceConfirm(); } });
-	if (GEngine && GEngine->GameViewport) { GEngine->GameViewport->AddViewportWidgetContent(PlaceConfirmRoot.ToSharedRef(), ZOrderCapitalConfirm); }
+	ConfirmTitle = Title.ToString();   // 网页确认框（L9a-16）：话题 place 的 confirm，回 place.ok / place.cancel
+	ConfirmOkText = OkText.ToString();
+	bConfirmOpen = true;
+	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 }
 
 void AXWDemoPlayerController::IssuePlacement(int32 Tile)
@@ -5324,6 +5319,8 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 	}
 	else if (Name == TEXT("trial.close")) { CloseTrial(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
 	else if (Name == TEXT("bargain.answer")) { AnswerBargain(Arg == TEXT("1")); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 讨价还价卡（L9a-16）：1 答应 · 0 不答应
+	else if (Name == TEXT("place.ok")) { TFunction<void()> Fn = MoveTemp(PendingConfirm); ClosePlaceConfirm(); if (Fn) { Fn(); } if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 确认框（L9a-16）
+	else if (Name == TEXT("place.cancel")) { ClosePlaceConfirm(); }
 	else if (Name == TEXT("notice.ok")) { DismissCurrentNotice(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 布告卡「知道了」（L9a-16）
 	else if (Name == TEXT("deal.close")) { CloseDealTable(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
 	else if (Name == TEXT("diplo.pick"))
