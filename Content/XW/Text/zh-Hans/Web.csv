@@ -58,34 +58,34 @@ Web.Stars.Gal.E,秘仪星河
 Web.Stars.GalEn.T,SAGE · 科技
 Web.Stars.GalEn.C,CROWN · 文化
 Web.Stars.GalEn.E,ARCANA · 神性
-Web.City.ToMarket,去集市
-Web.Person.ToMarket,去集市
+Web.City.ToMarket,前往集市
+Web.Person.ToMarket,前往集市
 Web.Market.Title,集市
 Web.Market.En,MARKET · AUCTION
 Web.Market.Buyer,交易人
 Web.Market.Gold,{Gold} 金币
-Web.Market.UseCity,用{City}的库（{Gold} 金币）
+Web.Market.UseCity,动用{City}城库（{Gold} 金币）
 Web.Market.CityPurse,城库
 Web.Market.Own,本国
 Web.Market.Ally,同盟 · 开放边界
-Web.Market.Seller,{Name} 寄卖
-Web.Market.MineListed,我的寄卖
-Web.Market.Buy,买
-Web.Market.BuyUnit,{Gold} 金币一份
+Web.Market.Seller,{Name} 寄售
+Web.Market.MineListed,我的寄售
+Web.Market.Buy,购买
+Web.Market.BuyUnit,每份 {Gold} 金币
 Web.Market.Units,{Units} 份
-Web.Market.StrategicUnits,战略资源 · {Units} 份（买到的进本国库存）
+Web.Market.StrategicUnits,战略资源 · {Units} 份（购入后存入本国库存）
 Web.Market.NoGoods,暂无商品
 Web.Market.NoMarket,附近没有可用的集市（需位于本国、同盟或开放边界国家的城市附近）
 Web.Market.Held,随身物品
 Web.Market.NoHeld,没有随身物品
-Web.Market.Sell,卖给城市
+Web.Market.Sell,出售给城市
 Web.Market.Buyback,收购价 {Gold} 金币
-Web.Market.Consign,寄卖
+Web.Market.Consign,寄售
 Web.Market.Withdraw,撤回
 Web.Market.Submit,送拍
-Web.Market.OnAuction,在拍卖会上
+Web.Market.OnAuction,拍卖中
 Web.Market.Venue,拍卖会
-Web.Market.NoVenue,拍卖会（尚未开过）
+Web.Market.NoVenue,拍卖会（尚未举办）
 Web.Market.Left,{Left} 回合后开拍（第 {Turn} 回合）
 Web.Market.Lots,拍品
 Web.Market.NoLots,尚无拍品
@@ -94,14 +94,14 @@ Web.Market.Reserve,起拍 {Gold} 金币
 Web.Market.MyBid,我的出价 {Gold} 金币
 Web.Market.Bid,出价
 Web.Market.Cancel,撤回
-Web.Market.CannotJoin,王与城主才能参加拍卖会
+Web.Market.CannotJoin,仅国王与城主可参加拍卖会
 Web.Market.OwnLot,本国送拍
-Web.Market.Result,{Venue}开拍了
+Web.Market.Result,{Venue}已开拍
 Web.Market.ResultLine,成交 {Sold} 件，共 {Total} 金币
-Web.Market.ResultTop,最贵的一件：{Top}
+Web.Market.ResultTop,最高成交：{Top}
 Web.Market.Ok,确定
-Web.Market.Tab.buy,买
-Web.Market.Tab.sell,卖 · 寄卖
+Web.Market.Tab.buy,购买
+Web.Market.Tab.sell,出售 · 寄售
 Web.Market.Tab.auction,拍卖会
 Web.Mini.Title,小地图
 Web.Mini.Lens.None,默认
@@ -473,7 +473,7 @@ Web.Person.Holdings,个人财产
 Web.Person.Gold,金币
 Web.Person.Qizhen,奇珍
 Web.Person.Held,随身物品
-Web.Person.Consign,寄卖
+Web.Person.Consign,寄售
 Web.Person.Withdraw,撤回
 Web.Person.NoHeld,没有随身物品
 Web.Person.Synergy.Blade,刀剑适性 ≥ A：追击发动率提高

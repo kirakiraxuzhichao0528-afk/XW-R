@@ -58,8 +58,8 @@ Web.Stars.Gal.E,秘儀の星河
 Web.Stars.GalEn.T,SAGE · 科学
 Web.Stars.GalEn.C,CROWN · 文化
 Web.Stars.GalEn.E,ARCANA · 神性
-Web.City.ToMarket,市場へ
-Web.Person.ToMarket,市場へ
+Web.City.ToMarket,市場へ移動
+Web.Person.ToMarket,市場へ移動
 Web.Market.Title,市場
 Web.Market.En,MARKET · AUCTION
 Web.Market.Buyer,売り買いする者
@@ -70,15 +70,15 @@ Web.Market.Own,自国
 Web.Market.Ally,同盟 · 国境開放
 Web.Market.Seller,{Name} の委託
 Web.Market.MineListed,自分の委託
-Web.Market.Buy,買う
+Web.Market.Buy,購入
 Web.Market.BuyUnit,一口 {Gold} 金
 Web.Market.Units,{Units} 口
-Web.Market.StrategicUnits,戦略資源 · {Units} 口（買えば自国の備蓄へ）
+Web.Market.StrategicUnits,戦略資源 · {Units} 口（購入分は自国の備蓄へ）
 Web.Market.NoGoods,ここには何も出ていない
 Web.Market.NoMarket,どの市場にも届かない（自国・同盟・国境開放の城の近くにいること）
 Web.Market.Held,手持ちの品
 Web.Market.NoHeld,何も持っていない
-Web.Market.Sell,城に売る
+Web.Market.Sell,城へ売却
 Web.Market.Buyback,城の買値 {Gold} 金
 Web.Market.Consign,委託
 Web.Market.Withdraw,取り下げ
@@ -100,8 +100,8 @@ Web.Market.Result,{Venue}が開かれた
 Web.Market.ResultLine,落札 {Sold} 点・計 {Total} 金
 Web.Market.ResultTop,最高値の一点：{Top}
 Web.Market.Ok,了解
-Web.Market.Tab.buy,買う
-Web.Market.Tab.sell,売る · 委託
+Web.Market.Tab.buy,購入
+Web.Market.Tab.sell,売却 · 委託
 Web.Market.Tab.auction,競売
 Web.Mini.Title,ミニマップ
 Web.Mini.Lens.None,地図
