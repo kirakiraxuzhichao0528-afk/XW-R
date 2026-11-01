@@ -1122,6 +1122,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			return nullptr;
 		};
 		static const FName BaseToken(TEXT("Base"));
+		const FXWMapModelRow* PathRow = XWMapModels::Find(TEXT("Path"), FName(TEXT("Default")));
 
 		// 区域（BV-6；画风重做 G-5 起一格一座主体：建了哪一档的楼，整座换成那一档；医院、教义、政体这类挂件长在主体上，
 		// 建模时已摆在主体的位置上，格心摆、不另给偏移）
@@ -1195,6 +1196,19 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 				const FXWMapModelRow* Row = XWMapModels::FindBuilding(B.Id, Tier);
 				if (!Row || Row == Body || Row->Models.Num() == 0 || Row->Tier >= 0 || Hidden.Contains(Row->Id)) { continue; }
 				PlaceMesh(Row->Model, Tile, FVector2D(Row->OffsetX, Row->OffsetY), Row->Yaw, Row->Scale, Civ, Prefix, bVisible);
+			}
+
+			// 区域之间的小路（画风重做，用户 2026-11-02 定）：挨着的那格也是区域（内城算），朝它铺半截碎石路，两边的半截在格边中点对上。
+			// 模型沿 three.js 的 +Z 铺（导进来是 UE 的 +Y），转到朝邻格的方向：把 +Y 转到 (dx, dy) 的 Yaw = atan2(-dx, dy)
+			if (PathRow)
+			{
+				for (int32 D = 0; D < 6; ++D)
+				{
+					const int32 Nb = MapRef.GetGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));
+					if (Nb == INDEX_NONE || !InWorld.GetDistricts().Find(InWorld.GetDistricts().GetDistrictAt(Nb))) { continue; }
+					const FVector2D Dir = DirOf(D);
+					PlaceMesh(PathRow->Model, Tile, FVector2D::ZeroVector, FMath::RadiansToDegrees(FMath::Atan2(-Dir.X, Dir.Y)), PathRow->Scale, Civ, Prefix, bVisible);
+				}
 			}
 		}
 

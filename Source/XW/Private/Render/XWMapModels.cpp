@@ -105,12 +105,12 @@ namespace
 			{
 				if (!XWImprovements::Find(R.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such improvement: ") + R.Id.ToString()); continue; }
 			}
-			else if (R.Kind != TEXT("State"))
+			else if (R.Kind != TEXT("State") && R.Kind != TEXT("Path"))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be District / CityBody / Base / Building / Improvement / State: ") + R.Kind);
+				OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be District / CityBody / Base / Building / Path / Improvement / State: ") + R.Kind);
 				continue;
 			}
-			if ((R.Kind == TEXT("Improvement") || R.Kind == TEXT("State")) && R.Models.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Model")) + TEXT(" needs a model")); continue; }
+			if ((R.Kind == TEXT("Improvement") || R.Kind == TEXT("State") || R.Kind == TEXT("Path")) && R.Models.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Model")) + TEXT(" needs a model")); continue; }
 			Out.Add(MoveTemp(R));
 		}
 		Storage() = MoveTemp(Out);

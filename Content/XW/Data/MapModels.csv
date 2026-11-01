@@ -1,4 +1,4 @@
-﻿# 地图上的模型对照（BV-6 起；画风重做 G-5 起一格一座主体，方案 DevDocs/5-Flow/Plans/画风重做.md）。⚠️ 镜头朝 +Y 看：three.js 里朝 +Z 的门导进来朝 +Y（背对镜头），所以主体与挂件 Yaw 写 180（门朝镜头）。Kind = District（区域主体，Id = 区域英文 id，Tier = 第几档：0 没建楼、1 远古楼、2 古典楼；Pathway = 神的专属区域那条途径的主体，空 = 通用；这一档没有往低档找）/ CityBody（内城主体，Id = 地形或地貌英文 id，Tier = 人口档 1 ~ 4，门槛见渲染器「内城主体分档门槛」；挑法：这格地貌 → 地形 → Grassland）/ Base（区域的底，Id = 区域英文 id；建了 Hides 写 Base 的楼就不画，如内城的平台基被城墙换掉）/ Building（楼，Id = 楼的 Id：Tier 写了 = 建了它区域升到这一档，Model 写 - 就用区域那一档的主体，写了模型就用它当主体（神的特色楼）；Tier 空 = 挂件，长在主体上，建模时已摆好位置，OffsetX / OffsetY 写 0；OnTier = 只在区域是这一档时用这一行（内城是人口档），同一栋楼可按档写几行；Hides = 建了它就不画这几栋 / Base）/ Improvement（改良 Id）/ State（Pillaged 被破坏的改良；Building1、Building2 …：生产队列里还没建成的区域、构筑神迹按进度画工地）。Model 相对 /Game/XW/；Lamb_ 开头的是画风重做的样张件（Scripts/three/style/registry.mjs → build_style_models.mjs），文明色走材质（顶点色 A = 0.5 的面乘文明色）。Scale 空 = 1。模型找不到只打警告
+﻿# 地图上的模型对照（BV-6 起；画风重做 G-5 起一格一座主体，方案 DevDocs/5-Flow/Plans/画风重做.md）。⚠️ 镜头朝 +Y 看：three.js 里朝 +Z 的门导进来朝 +Y（背对镜头），所以主体与挂件 Yaw 写 180（门朝镜头）。Kind = District（区域主体，Id = 区域英文 id，Tier = 第几档：0 没建楼、1 远古楼、2 古典楼；Pathway = 神的专属区域那条途径的主体，空 = 通用；这一档没有往低档找）/ CityBody（内城主体，Id = 地形或地貌英文 id，Tier = 人口档 1 ~ 4，门槛见渲染器「内城主体分档门槛」；挑法：这格地貌 → 地形 → Grassland）/ Base（区域的底，Id = 区域英文 id；建了 Hides 写 Base 的楼就不画，如内城的平台基被城墙换掉）/ Path（区域之间的小路，Id = Default，挨着的格也是区域就朝它摆半截，渲染器转向）/ Building（楼，Id = 楼的 Id：Tier 写了 = 建了它区域升到这一档，Model 写 - 就用区域那一档的主体，写了模型就用它当主体（神的特色楼）；Tier 空 = 挂件，长在主体上，建模时已摆好位置，OffsetX / OffsetY 写 0；OnTier = 只在区域是这一档时用这一行（内城是人口档），同一栋楼可按档写几行；Hides = 建了它就不画这几栋 / Base）/ Improvement（改良 Id）/ State（Pillaged 被破坏的改良；Building1、Building2 …：生产队列里还没建成的区域、构筑神迹按进度画工地）。Model 相对 /Game/XW/；Lamb_ 开头的是画风重做的样张件（Scripts/three/style/registry.mjs → build_style_models.mjs），文明色走材质（顶点色 A = 0.5 的面乘文明色）。Scale 空 = 1。模型找不到只打警告
 Kind,Id,Model,Scale,OffsetX,OffsetY,Yaw,Hides,Tier,OnTier,Pathway,Note
 District,HolySite,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
 District,HolySite,Prim/Meshes/Lamb_HolySite_T1,1,,,180,,1,,,
@@ -85,6 +85,7 @@ CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P2,1,,,180,,2,,,
 CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P3,1,,,180,,3,,,
 CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P4,1,,,180,,4,,,
 Base,CityCenter,Prim/Meshes/Lamb_City_Podium,1,,,180,,,,,没城墙时的平台基
+Path,Default,Prim/Meshes/Lamb_Path,1,,,,,,,,区域之间的小路：挨着的格也是区域就朝它摆半截
 Building,AncientWalls,Prim/Meshes/Lamb_City_Walls_Ancient,1,,,180,Base,,,,
 Building,ClassicalWalls,Prim/Meshes/Lamb_City_Walls_Classical,1,,,180,AncientWalls;GateWalls;Base,,,,
 Building,GateWalls,Prim/Meshes/Lamb_City_Walls_Gate,1,,,180,Base,,,,万门城墙（犹格）

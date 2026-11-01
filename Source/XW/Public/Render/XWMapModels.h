@@ -12,7 +12,7 @@
  * | 项 | 说明 |
  * | --- | --- |
  * | 数据 | `Content/XW/Data/MapModels.csv`，一行一种东西用哪个模型 |
- * | Kind | District（区域主体，Id = 区域英文 id，Tier 写第几档、Pathway 写神的专属区域）/ CityBody（内城主体，Id = 地形或地貌英文 id，Tier 写人口档 1 起）/ Base（区域的底，Id = 区域英文 id；建了 Hides 写 `Base` 的楼就不画）/ Building（楼，Id = 楼的 Id）/ Improvement（改良，Id = 改良 Id）/ State（状态） |
+ * | Kind | District（区域主体，Id = 区域英文 id，Tier 写第几档、Pathway 写神的专属区域）/ CityBody（内城主体，Id = 地形或地貌英文 id，Tier 写人口档 1 起）/ Base（区域的底，Id = 区域英文 id；建了 Hides 写 `Base` 的楼就不画）/ Building（楼，Id = 楼的 Id）/ Path（区域之间的小路，Id = Default；挨着的格也是区域就朝它摆半截，模型沿 three.js 的 +Z 铺）/ Improvement（改良，Id = 改良 Id）/ State（状态） |
  * | Model | 相对 `/Game/XW/` 的路径；`-` = 不单独画（只升档的楼）；`{Color}` / `{color}` 换成文明色（KayKit 的老模型）；`KayKit/Decoration/` 下的套装饰材质 |
  * | Scale | 缩放，空 = 1 |
  * | OffsetX / OffsetY | 只对 Building：在格里的位置（厘米，UE 的 X / Y；格心 0）；挂件建模时已摆好位置，写 0 |
