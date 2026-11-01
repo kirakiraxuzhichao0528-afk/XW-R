@@ -1213,7 +1213,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
 		}
 
-		// 构筑神迹（地图美术重做 R-8；画风重做 G-6 起）：Prim/Meshes/Lamb_CW_<神迹 Id>（Scripts/three/style/），门朝镜头（Yaw 180 同区域主体），
+		// 构筑神迹（地图美术重做 R-8）：Prim/Meshes/Prim_CW_<神迹 Id>（Scripts/three/models/cw_*.mjs；画风重做时用户定保留这一版与特效，只去掉地砖），门朝镜头（Yaw 180 同区域主体），
 		// 文明色 = 这一格归属的城；模型找不到的退回银白六边形（RebuildConstructedWonderOverlay）
 		{
 			TArray<int32> WonderTiles;
@@ -1223,7 +1223,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			{
 				const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
 				HideDecorOnTile(TileIndex);
-				PlaceMesh(FString::Printf(TEXT("Prim/Meshes/Lamb_CW_%s"), *Map.GetConstructedWonders()[TileIndex].ToString()), TileIndex, FVector2D::ZeroVector, 180.0f, 1.0f,
+				PlaceMesh(FString::Printf(TEXT("Prim/Meshes/Prim_CW_%s"), *Map.GetConstructedWonders()[TileIndex].ToString()), TileIndex, FVector2D::ZeroVector, 180.0f, 1.0f,
 					OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("District_"), bDistrictMarkersVisible);
 			}
 		}
@@ -1359,8 +1359,8 @@ void AXWMapRenderer::RebuildConstructedWonderOverlay(const FXWWorld& InWorld)
 	Tiles.Sort();   // 确定性
 	for (int32 TileIndex : Tiles)
 	{
-		// 有模型的不画银白占位（Lamb_CW_<Id>，区域那一段摆）
-		if (LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/XW/Prim/Meshes/Lamb_CW_%s"), *Wonders[TileIndex].ToString()))) { continue; }
+		// 有模型的不画银白占位（Prim_CW_<Id>，区域那一段摆）
+		if (LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/XW/Prim/Meshes/Prim_CW_%s"), *Wonders[TileIndex].ToString()))) { continue; }
 		const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
 		const float TopZ = GetTileStandLocalZ(TileIndex, /*bWaterTile*/ false) + LandmarkOverlayLift;
 

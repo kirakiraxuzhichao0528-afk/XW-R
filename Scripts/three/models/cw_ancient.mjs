@@ -7,11 +7,20 @@ import { lathe, ico, v3, taperGeo, eye, tentacle, crystals, glyphSlab, runeRing,
 import { cbox, masonry, roundMasonry, roof, conicalRoof, windowAt, plankDoor, stoneSteps, fineColumn, cornice } from './detail.mjs';
 import { candle, sigil, skulls, flag } from './arch.mjs';
 import { AT, ROT, archedWall, archedBlock, pinnacle, spire, crenellation, turret, bunting, tree, dome } from './gothic.mjs';
-import { bx, liteRoof, liteWindow, streetBase, inHex, HEX_R } from './city.mjs';
+import { bx, liteRoof, liteWindow, inHex, HEX_R } from './city.mjs';
 
-export const CW = (id, build, fx = null, extra = {}) => ({ name: 'Prim_CW_' + id, build, fx, react: 'building', ...extra });
-/** 构筑神迹的地基：铺满整格的石板 + 一圈矮台沿 */
-export const cwBase = (seed, cols, plaza, plazaR = 0) => streetBase(seed, { cols, plaza: plaza ?? cols, plazaR });
+// 画风重做（用户 2026-11-01）：神迹保留这一版模型与全部特效、交互，只换渲染；但不要地砖、不要格边一圈台沿——
+// 地基改成空的，整座往下挪 3 厘米（原地基的厚度），落在格子顶面上（发射点标记跟着挪；效果数据里的位置差 3 厘米，不改）
+export const CW = (id, build, fx = null, extra = {}) => ({ name: 'Prim_CW_' + id, build: () => build().translate(0, -3, 0), fx, react: 'building', ...extra });
+/** 构筑神迹的地基：原来是铺满整格的石板 + 一圈矮台沿，现在是空几何（各神迹的调用不用改） */
+export const cwBase = () => {
+	const g = new THREE.BufferGeometry();
+	g.setAttribute('position', new THREE.Float32BufferAttribute([], 3));
+	g.setAttribute('normal', new THREE.Float32BufferAttribute([], 3));
+	g.setAttribute('color', new THREE.Float32BufferAttribute([], 4));
+	g.setAttribute('uv1', new THREE.Float32BufferAttribute([], 2));
+	return g;
+};
 /** 金球簇（犹格的母题） */
 export function goldOrbs(x, y, z, n, seed, spread = 5) { const r = rng(seed); const parts = []; for (let k = 0; k < n; k++) { parts.push(part(place(ico(r.range(1.4, 3.4), 2), { x: x + r.range(-spread, spread) * 0.5, y: y + r.range(0, spread), z: z + r.range(-spread, spread) * 0.5 }), k % 3 ? 'gold' : 'glow_gold')); } return merge(parts); }
 

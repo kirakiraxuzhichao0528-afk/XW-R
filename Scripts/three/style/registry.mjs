@@ -7,14 +7,12 @@ import { arena, envoy } from './batch2.mjs';
 import { GOD_DISTRICTS, godDistrict, godBuilding } from './batch3.mjs';
 import { improvement } from './batch5.mjs';
 import { FLORA, floraCluster, oasis, iceFloe, geoVent, volcano } from './batch7.mjs';
-import { NATURAL, CAPS, SKIRTS, naturalWonder, cap, skirt } from './batch8.mjs';
-import { WONDERS, builtWonder } from './batch9.mjs';
 
 const M = [];
 let BATCH = 1;
 // o：note 审核页上的说明（游戏里的用处）· water 水上的件 · tall 标签高度
 const add = (name, make, piece = 'body', o = {}) => M.push({ name, make, piece, batch: BATCH, ...o });
-export const BATCH_NAMES = { 1: '1 区域（上）', 2: '2 区域（下）与内城变体', 3: '3 神的专属区域', 4: '4 政体与教义', 5: '5 改良', 6: '6 神的改良与工地', 7: '7 植被', 8: '8 天然神迹', 9: '9 构筑神迹' };
+export const BATCH_NAMES = { 1: '1 区域（上）', 2: '2 区域（下）与内城变体', 3: '3 神的专属区域', 4: '4 政体与教义', 5: '5 改良', 6: '6 神的改良与工地', 7: '7 植被' };
 
 // ---------- 第 1 批：区域（上） ----------
 add('Lamb_Foundation', civ => holySite({ tier: 0, civ }), 'body', { note: '没建楼的区域' });   // 没建楼的区域：划好地基、立了木桩
@@ -90,18 +88,6 @@ add('Lamb_Feature_IceFloe', () => iceFloe(4), 'body', { note: '浮冰', water: t
 add('Lamb_Feature_GeoVent', () => geoVent(5), 'body', { note: '地热裂缝', tall: 1.0 });
 add('Lamb_Feature_Volcano', () => volcano(6), 'body', { note: '火山', tall: 1.4 });
 
-// ---------- 第 8 批：天然神迹（WonderLook.csv 的 Main / Side / Cap / Skirt） ----------
-BATCH = 8;
-const WATER_NW = new Set(['BoneReef', 'TearLake', 'StillSea', 'HiddenBay', 'MawAbyss']);
-for (const id of Object.keys(NATURAL)) {
-	add(`Lamb_NW_${id}_Main`, () => naturalWonder(id, 'Main'), 'body', { note: `${id} 主格`, water: WATER_NW.has(id), tall: 2.2 });
-	if (NATURAL[id][1]) add(`Lamb_NW_${id}_Side`, () => naturalWonder(id, 'Side'), 'body', { note: `${id} 侧格`, water: WATER_NW.has(id), tall: 2.0 });
-}
-for (const k of Object.keys(CAPS)) add(`Lamb_NW_Cap_${k}`, () => cap(k), 'body', { note: `高台 ${k}`, tall: 1 });
-for (const k of Object.keys(SKIRTS)) add(`Lamb_NW_Skirt_${k}`, () => skirt(k), 'body', { note: `侧壁 ${k}`, tall: 1 });
-
-// ---------- 第 9 批：构筑神迹（Lamb_CW_<Id>，渲染器按这个名字找） ----------
-BATCH = 9;
-for (const id of Object.keys(WONDERS)) add(`Lamb_CW_${id}`, civ => builtWonder(id, { civ }), 'body', { note: id, tall: 2.8 });
+// 第 8、9 批（天然神迹、构筑神迹）：用户 2026-11-02 定保留旧模型与全部特效、交互，只换渲染（Scripts/three/models/nw_*.mjs、cw_*.mjs）
 
 export const STYLE_MODELS = M;

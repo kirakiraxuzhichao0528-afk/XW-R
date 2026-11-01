@@ -5207,7 +5207,7 @@
      "kind": "motes",
      "pos": [
       0,
-      30,
+      27,
       -20
      ]
     }
@@ -5251,7 +5251,7 @@
      "kind": "bubbles",
      "pos": [
       10,
-      13,
+      10,
       0
      ]
     },
@@ -5259,7 +5259,7 @@
      "kind": "steam",
      "pos": [
       -10,
-      13,
+      10,
       10
      ]
     }
@@ -5302,7 +5302,7 @@
      "kind": "fire",
      "pos": [
       0,
-      134,
+      131,
       0
      ]
     }
@@ -5404,7 +5404,7 @@
      "kind": "bubbles",
      "pos": [
       0,
-      103,
+      100,
       0
      ]
     }
@@ -5552,7 +5552,7 @@
      "kind": "steam",
      "pos": [
       0,
-      46,
+      43,
       -21
      ]
     },
@@ -5560,7 +5560,7 @@
      "kind": "steam",
      "pos": [
       -8,
-      46,
+      43,
       -20
      ]
     }
@@ -5648,7 +5648,7 @@
      "kind": "bell",
      "pos": [
       0,
-      140,
+      137,
       0
      ]
     }
@@ -5691,7 +5691,7 @@
      "kind": "fire",
      "pos": [
       0,
-      44,
+      41,
       -70
      ]
     }
@@ -5957,7 +5957,7 @@
      "kind": "bell",
      "pos": [
       -28,
-      126,
+      123,
       -26
      ]
     }
@@ -6062,7 +6062,7 @@
      "kind": "spark",
      "pos": [
       -16,
-      9,
+      6,
       -16
      ]
     },
@@ -6070,7 +6070,7 @@
      "kind": "smoke",
      "pos": [
       -30,
-      95,
+      92,
       -30
      ]
     },
@@ -6078,7 +6078,7 @@
      "kind": "spark",
      "pos": [
       34,
-      9,
+      6,
       -26
      ]
     },
@@ -6086,7 +6086,7 @@
      "kind": "smoke",
      "pos": [
       20,
-      95,
+      92,
       -40
      ]
     },
@@ -6094,7 +6094,7 @@
      "kind": "smoke",
      "pos": [
       -70,
-      83,
+      80,
       66
      ]
     },
@@ -6102,7 +6102,7 @@
      "kind": "smoke",
      "pos": [
       -48,
-      101,
+      98,
       66
      ]
     },
@@ -6110,7 +6110,7 @@
      "kind": "smoke",
      "pos": [
       -26,
-      119,
+      116,
       66
      ]
     },
@@ -6118,7 +6118,7 @@
      "kind": "smoke",
      "pos": [
       -4,
-      83,
+      80,
       66
      ]
     },
@@ -6126,7 +6126,7 @@
      "kind": "smoke",
      "pos": [
       18,
-      101,
+      98,
       66
      ]
     },
@@ -6134,7 +6134,7 @@
      "kind": "smoke",
      "pos": [
       40,
-      119,
+      116,
       66
      ]
     }
@@ -6207,7 +6207,7 @@
      "kind": "smoke",
      "pos": [
       0,
-      53,
+      50,
       11
      ]
     }
@@ -6281,7 +6281,7 @@
      "kind": "bell",
      "pos": [
       -60,
-      55,
+      52,
       -60
      ]
     }
@@ -6369,7 +6369,7 @@
      "kind": "smoke",
      "pos": [
       -76.9,
-      62.3,
+      59.3,
       22.3
      ]
     },
@@ -6377,7 +6377,7 @@
      "kind": "smoke",
      "pos": [
       76.9,
-      62.3,
+      59.3,
       22.3
      ]
     }
@@ -8115,113 +8115,6 @@
      "color": "#ff8a2a",
      "intensity": 1,
      "radius": 160,
-     "pulse": 0.6
-    }
-   ],
-   "emitters": []
-  },
-  "Lamb_NW_BurningThroat_Main": {
-   "react": "building",
-   "whisper": null,
-   "fx": [
-    {
-     "type": "light",
-     "pos": [
-      0,
-      90,
-      0
-     ],
-     "color": "#6aff5a",
-     "intensity": 2.8,
-     "radius": 400,
-     "pulse": 0.6
-    }
-   ],
-   "emitters": []
-  },
-  "Lamb_CW_GreatLighthouse": {
-   "react": "building",
-   "whisper": null,
-   "fx": [
-    {
-     "type": "light",
-     "pos": [
-      0,
-      165.6,
-      0
-     ],
-     "color": "#6aff9a",
-     "intensity": 4,
-     "radius": 600,
-     "pulse": 0.6
-    }
-   ],
-   "emitters": []
-  },
-  "Lamb_CW_Etemenanki": {
-   "react": "building",
-   "whisper": null,
-   "fx": [
-    {
-     "type": "light",
-     "pos": [
-      0,
-      178.6,
-      0
-     ],
-     "color": "#ff8a2a",
-     "intensity": 2.2,
-     "radius": 440,
-     "pulse": 0.6
-    }
-   ],
-   "emitters": []
-  },
-  "Lamb_CW_TerracottaArmy": {
-   "react": "building",
-   "whisper": null,
-   "fx": [
-    {
-     "type": "light",
-     "pos": [
-      -62,
-      42.6,
-      48
-     ],
-     "color": "#ff8a2a",
-     "intensity": 1.4,
-     "radius": 280,
-     "pulse": 0.6
-    },
-    {
-     "type": "light",
-     "pos": [
-      62,
-      42.6,
-      48
-     ],
-     "color": "#ff8a2a",
-     "intensity": 1.4,
-     "radius": 280,
-     "pulse": 0.6
-    }
-   ],
-   "emitters": []
-  },
-  "Lamb_CW_RuhrValley": {
-   "react": "building",
-   "whisper": null,
-   "fx": [
-    {
-     "type": "light",
-     "pos": [
-      48,
-      90.6,
-      20
-     ],
-     "color": "#ff5a1a",
-     "intensity": 2.8,
-     "radius": 400,
      "pulse": 0.6
     }
    ],
