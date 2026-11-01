@@ -6,7 +6,7 @@
 import { t, needText, subscribe, action, ico, onOpen, reportRects, ready, isGame } from '../xw.mjs';
 
 const CP = 'CapitalPicker.', AC = 'AdamChildPicker.';
-const KEYS = [...['BannerTitle', 'BannerHint', 'ConfirmTitle', 'NameLabel', 'NameHint', 'NeedName', 'Build', 'Other', 'Terrain', 'Yields', 'Resource', 'Water', 'Score', 'ScoreRank', 'None'].map(k => CP + k),
+const KEYS = [...['BannerTitle', 'BannerHint', 'ConfirmTitle', 'NameLabel', 'NameHint', 'NeedName', 'Build', 'Other', 'Terrain', 'Yields', 'Resource', 'Water', 'Score', 'ScoreRank', 'None', 'CanBuild'].map(k => CP + k),
   ...['Title', 'Hint', 'GrowthTitle', 'NameLabel', 'NameHint', 'NeedName', 'Confirm', 'Later'].map(k => AC + k),
   ...['En', 'Step1', 'Step2', 'ChildEn'].map(k => 'Web.Opening.' + k)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -24,7 +24,26 @@ function mountCapital(root) {
   card.setAttribute('data-hit', '');
   card.setAttribute('data-blur', '');
   root.appendChild(card);
+  const hover = document.createElement('section');   // 悬停卡（L9a-16，原 Slate SXWTileInfoCard）：鼠标停的那一格，放在鼠标右下（贴边翻到另一侧），不挡点击
+  hover.className = 'cap-hover glass';
+  hover.hidden = true;
+  root.appendChild(hover);
   let data = { valid: false }, shownTile = -1;
+
+  function renderHover() {
+    const h = data.valid && !data.confirm ? data.hover : null;
+    hover.hidden = !h;
+    if (!h) return;
+    const row = (k, v) => `<span class="k">${esc(t(CP + k))}</span><span>${esc(v || t(CP + 'None'))}</span>`;
+    hover.innerHTML = `<span class="en">TILE${h.rank ? ' · #' + h.rank : ''}</span>
+      <div class="kv">${row('Terrain', h.terrain)}${row('Yields', h.yields)}${row('Resource', h.resource)}${row('Water', h.water)}${row('Score', h.rank ? t(CP + 'ScoreRank', { Score: h.score, Rank: h.rank }) : h.score)}</div>
+      <p class="${h.why ? 'why' : 'ok'}">${esc(h.why || t(CP + 'CanBuild'))}</p>`;
+    const W = innerWidth, H = innerHeight, w = 300, hh = hover.offsetHeight || 190;
+    let x = h.x * W + 22, y = h.y * H + 22;
+    if (x + w > W) x = h.x * W - 22 - w;
+    if (y + hh > H) y = h.y * H - 22 - hh;
+    hover.style.transform = `translate(${Math.max(0, x) | 0}px,${Math.max(0, y) | 0}px)`;
+  }
 
   function renderPanel() {
     panel.innerHTML = `<span class="en">${esc(t('Web.Opening.En'))} · ${esc(t('Web.Opening.Step1'))}</span>
@@ -89,6 +108,7 @@ function mountCapital(root) {
       data = d || { valid: false };
       if (!isGame() && location.hash !== '#capital') return;
       panel.hidden = !data.valid;
+      renderHover();
       if (!data.valid) { setCard(false); reportRects(); return; }
       renderPanel();
       if (data.confirm) { if (shownTile !== data.info.tile) { shownTile = data.info.tile; renderCard(); } setCard(true); }
@@ -183,6 +203,10 @@ export function mountOpening(root) {
 }
 
 const CSS = `
+.cap-hover { position: absolute; left: 0; top: 0; width: 300px; padding: 10px 14px; box-sizing: border-box; pointer-events: none; z-index: 25; font-size: 12px; }
+.cap-hover .en { font-size: 10px; letter-spacing: 2px; color: var(--bone-dim); }
+.cap-hover .kv { display: grid; grid-template-columns: 4.5em 1fr; gap: 2px 8px; margin: 6px 0; }
+.cap-hover .kv .k { color: var(--bone-dim); } .cap-hover .why { margin: 0; color: var(--rose); } .cap-hover .ok { margin: 0; color: var(--mint, #8fd3a7); }
 .cap-panel { position: absolute; left: 30px; top: 232px; width: 360px; padding: 14px 18px 16px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; z-index: 6; }
 .cap-panel .sec .ico { color: var(--gold); }
 .cap-panel .dim, .cap-card .dim, .kid-page .dim { margin: 0; font-size: 13px; line-height: 1.6; color: var(--bone-dim); }

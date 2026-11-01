@@ -50,6 +50,7 @@
 #include "UI/SXWTileHighlightLayer.h"
 #include "UI/SXWCapitalPicker.h"
 #include "UI/SXWAdamChildPicker.h"
+#include "UI/XWWebTopicsOpening.h"
 #include "World/PlayerEvents.h"
 #include "World/MoveOrders.h"
 #include "World/Commands.h"
@@ -1167,38 +1168,7 @@ void AXWDemoPlayerController::BeginCapitalPick()
 	FocusNextCapitalSite();   // 镜头先对到第 1 处
 
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	if (!WebUI.IsValid())   // 网页层在时左上的说明与「下一个推荐」是网页画的（话题 capital，L9a-15）
-	{
-		CapitalBannerRoot = SNew(SBox)
-			.HAlign(HAlign_Center)
-			.VAlign(VAlign_Top)
-			.Padding(FMargin(0.0f, 96.0f, 0.0f, 0.0f))   // 让出顶上提示条的位置
-			[
-				SNew(SXWCapitalBanner)
-				.NextText_Lambda([WeakThis]()
-				{
-					const int32 Total = WeakThis.IsValid() ? WeakThis->CapitalSites.Num() : 0;
-					const int32 Next = WeakThis.IsValid() && Total > 0 ? WeakThis->CapitalSiteCursor % Total + 1 : 0;
-					return FText::FormatNamed(XWText::Get(TEXT("Demo.CapitalNext")), TEXT("Index"), Next, TEXT("Total"), Total);
-				})
-				.OnNext_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->FocusNextCapitalSite(); } })
-			];
-		GEngine->GameViewport->AddViewportWidgetContent(CapitalBannerRoot.ToSharedRef(), ZOrderCapitalBanner);
-	}
-
-	// 悬停卡片：跟着鼠标（位置每帧在 TickCapitalPick 里摆）
-	CapitalCardRoot = SNew(SBox)
-		.HAlign(HAlign_Left)
-		.VAlign(VAlign_Top)
-		.Visibility(EVisibility::HitTestInvisible)
-		[
-			SAssignNew(CapitalCard, SXWTileInfoCard)
-			.InfoGetter([WeakThis]() -> const FXWTileInfo*
-			{
-				return WeakThis.IsValid() && WeakThis->HoverInfo.Tile != INDEX_NONE ? &WeakThis->HoverInfo : nullptr;
-			})
-		];
-	GEngine->GameViewport->AddViewportWidgetContent(CapitalCardRoot.ToSharedRef(), ZOrderCapitalBanner + 1);
+	// 选首都的说明、「下一个推荐」、悬停卡都是网页画的（话题 capital，L9a-15 / L9a-16）
 	HoverInfo = FXWTileInfo();
 
 	CapitalClickHandle = OnTileClicked.AddUObject(this, &AXWDemoPlayerController::OnCapitalTileClicked);
@@ -1248,28 +1218,6 @@ void AXWDemoPlayerController::OnCapitalTileClicked(int32 Tile)
 		WebUI->RefreshSoon();
 		return;
 	}
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	CapitalConfirmRoot = SAssignNew(CapitalConfirm, SXWCapitalConfirm)
-		.Info(ConfirmInfo)
-		.DefaultName(Mode && Mode->GetSimWorld() ? XWYogStart::SuggestCityName(*Mode->GetSimWorld()) : FString())
-		.OnConfirm_Lambda([WeakThis](const FString& Name)
-		{
-			if (!WeakThis.IsValid()) { return; }
-			AXWDemoGameMode* M = WeakThis->GetDemoMode();
-			const int32 At = WeakThis->ConfirmInfo.Tile;
-			WeakThis->CloseCapitalConfirm();
-			const EYogStartResult Result = M ? M->FoundYogCapital(At, Name) : EYogStartResult::NoCivilization;
-			if (Result != EYogStartResult::Ok) { WeakThis->ShowToast(FText::FromString(GetYogStartResultName(Result)), true); }
-		})
-		.OnCancel_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseCapitalConfirm(); } });
-	GEngine->GameViewport->AddViewportWidgetContent(CapitalConfirmRoot.ToSharedRef(), ZOrderCapitalConfirm);
-	bCapitalConfirmOpen = true;
-	SetCameraLocked(true);
-	FInputModeUIOnly InputMode;
-	InputMode.SetWidgetToFocus(CapitalConfirm->GetFocusTarget());
-	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-	SetInputMode(InputMode);
-	bShowMouseCursor = true;
 }
 
 void AXWDemoPlayerController::CloseCapitalConfirm()
@@ -1277,7 +1225,6 @@ void AXWDemoPlayerController::CloseCapitalConfirm()
 	if (!bCapitalConfirmOpen) { return; }
 	bCapitalConfirmOpen = false;
 	RemoveWidget(CapitalConfirmRoot);
-	CapitalConfirm.Reset();
 	if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; }
 	RestoreInputAfterNotice();
 }
@@ -1306,29 +1253,16 @@ void AXWDemoPlayerController::TickCapitalPick()
 
 	// 悬停卡片：内容跟着悬停的格换，位置放在鼠标右下方（贴边就翻到另一侧）
 	const int32 Hover = MapHighlights.IsValid() ? MapHighlights->Hover : INDEX_NONE;
-	if (Hover != HoverInfo.Tile) { HoverInfo = Hover == INDEX_NONE ? FXWTileInfo() : DescribeTileForCapital(Hover); }
-	if (!CapitalCard.IsValid()) { return; }
+	if (Hover == HoverInfo.Tile) { return; }
+	HoverInfo = Hover == INDEX_NONE ? FXWTileInfo() : DescribeTileForCapital(Hover);
 	float MouseX = 0.0f, MouseY = 0.0f;
 	int32 SizeX = 0, SizeY = 0;
 	GetViewportSize(SizeX, SizeY);
-	FVector2D Anchor;
-	if (bSimulatedPointer) { Anchor = SimulatedCardAnchor; }   // 开发命令模拟的鼠标：卡片跟着模拟的位置
+	FVector2D Anchor(-1.0, -1.0);
+	if (bSimulatedPointer) { Anchor = SimulatedCardAnchor; }   // 开发命令模拟的鼠标
 	else if (GetMousePosition(MouseX, MouseY)) { Anchor = FVector2D(MouseX, MouseY); }
-	else { Anchor = FVector2D(-1.0, -1.0); }
-	if (Hover == INDEX_NONE || bCapitalConfirmOpen || SizeX <= 0 || Anchor.X < 0.0)
-	{
-		CapitalCard->SetVisibility(EVisibility::Collapsed);
-		return;
-	}
-	const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
-	const FVector2f Local(Anchor.X / Dpi, Anchor.Y / Dpi);
-	const FVector2f View(SizeX / Dpi, SizeY / Dpi);
-	const FVector2f CardSize(300.0f, 190.0f);
-	FVector2f Pos = Local + FVector2f(22.0f, 22.0f);
-	if (Pos.X + CardSize.X > View.X) { Pos.X = Local.X - 22.0f - CardSize.X; }
-	if (Pos.Y + CardSize.Y > View.Y) { Pos.Y = Local.Y - 22.0f - CardSize.Y; }
-	CapitalCard->SetRenderTransform(FSlateRenderTransform(Pos));
-	CapitalCard->SetVisibility(EVisibility::HitTestInvisible);
+	if (SizeX > 0 && SizeY > 0 && Anchor.X >= 0.0) { WebCapitalHoverAt = FVector2D(Anchor.X / SizeX, Anchor.Y / SizeY); }
+	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 }
 
 // ---------------------------------------------------------------------------
@@ -1401,20 +1335,6 @@ void AXWDemoPlayerController::OpenChildPicker(bool bLater)
 		WebUI->RefreshSoon();
 		return;
 	}
-	FSimpleDelegate Cancel;
-	if (bLater) { Cancel.BindLambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseChildPicker(); } }); }   // 以后再说（C-4）
-	ChildPickerRoot = SAssignNew(ChildPicker, SXWAdamChildPicker)
-		.Candidates(Candidates)
-		.OnConfirm_Lambda([WeakThis](int32 Index, const FString& Name) { if (WeakThis.IsValid()) { WeakThis->OnChildConfirmed(Index, Name); } })
-		.OnCancel(Cancel);
-	GEngine->GameViewport->AddViewportWidgetContent(ChildPickerRoot.ToSharedRef(), ZOrderChildPicker);
-	bChildPickOpen = true;
-	SetCameraLocked(true);
-	FInputModeUIOnly InputMode;
-	InputMode.SetWidgetToFocus(ChildPicker->GetFocusTarget());
-	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-	SetInputMode(InputMode);
-	bShowMouseCursor = true;
 }
 
 void AXWDemoPlayerController::CloseChildPicker()
@@ -1423,7 +1343,6 @@ void AXWDemoPlayerController::CloseChildPicker()
 	bChildPickOpen = false;
 	bLaterChildPick = false;
 	RemoveWidget(ChildPickerRoot);
-	ChildPicker.Reset();
 	RestoreInputAfterNotice();
 }
 
@@ -1451,9 +1370,7 @@ void AXWDemoPlayerController::OnChildConfirmed(int32 Index, const FString& Name)
 bool AXWDemoPlayerController::PickChildForDev(int32 Index)
 {
 	if (bChildPickOpen && WebUI.IsValid() && WebChildCandidates.IsValidIndex(Index)) { WebChildPick = Index; WebUI->RefreshSoon(); return true; }   // 网页选人卡跟着换（L9a-15）
-	if (!bChildPickOpen || !ChildPicker.IsValid()) { return false; }
-	ChildPicker->Select(Index);
-	return true;
+	return false;
 }
 
 bool AXWDemoPlayerController::ConfirmChildForDev(const FString& Name)
@@ -1462,12 +1379,10 @@ bool AXWDemoPlayerController::ConfirmChildForDev(const FString& Name)
 	{
 		const int32 Index = WebChildCandidates.IsValidIndex(WebChildPick) ? WebChildPick : 0;
 		if (!WebChildCandidates.IsValidIndex(Index)) { return false; }
-		OnChildConfirmed(Index, Name.IsEmpty() ? WebChildCandidates[Index].Name : Name.Left(SXWAdamChildPicker::MaxNameLength));
+		OnChildConfirmed(Index, Name.IsEmpty() ? WebChildCandidates[Index].Name : Name.Left(XWWebOpeningTopic::MaxChildName));
 		return true;
 	}
-	if (!bChildPickOpen || !ChildPicker.IsValid()) { return false; }
-	ChildPicker->Confirm(Name);
-	return true;
+	return false;
 }
 
 // ---------------------------------------------------------------------------
@@ -4791,14 +4706,6 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bStoryOpen && StoryRoot.IsValid())
 	{
 		Focus = StoryRoot;
-	}
-	else if (bCapitalConfirmOpen && CapitalConfirm.IsValid())   // 选首都的确认卡（A-4c）
-	{
-		Focus = CapitalConfirm->GetFocusTarget();
-	}
-	else if (bChildPickOpen && ChildPicker.IsValid())   // 亚当之子选人卡（A-4d）
-	{
-		Focus = ChildPicker->GetFocusTarget();
 	}
 	else if (bStarChartOpen && StarChartRoot.IsValid())   // 星位图（A-9b）
 	{

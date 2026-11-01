@@ -101,7 +101,7 @@ void AXWDemoPlayerController::RegisterShellWebTopics()
 		const FString Next = FText::FormatNamed(XWText::Get(TEXT("Demo.CapitalNext")), TEXT("Index"), Total > 0 ? Self.CapitalSiteCursor % Total + 1 : 0, TEXT("Total"), Total).ToString();
 		const AXWDemoGameMode* Mode = Self.GetDemoMode();
 		const FString Name = Self.bCapitalConfirmOpen && Mode && Mode->GetSimWorld() ? XWYogStart::SuggestCityName(*Mode->GetSimWorld()) : FString();
-		return XWWebOpeningTopic::BuildCapital(Self.bCapitalPicking, Next, Self.bCapitalConfirmOpen, Self.ConfirmInfo, Name, Self.WebCapitalAt);
+		return XWWebOpeningTopic::BuildCapital(Self.bCapitalPicking, Next, Self.bCapitalConfirmOpen, Self.ConfirmInfo, Name, Self.WebCapitalAt, Self.HoverInfo, Self.WebCapitalHoverAt);
 	}, true);   // 犹格文明建起来之前就要推
 	WebUI->SetLocalTopic(TEXT("child"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 亚当之子选人卡（O3）
 	{
@@ -125,7 +125,7 @@ bool AXWDemoPlayerController::HandleShellWebAction(const FString& Name, const FS
 	else if (Name == TEXT("capital.cancel")) { CloseCapitalConfirm(); }
 	else if (Name == TEXT("capital.confirm"))   // 同 Slate 确认卡的「建城」
 	{
-		const FString CityName = Arg.TrimStartAndEnd().Left(SXWCapitalConfirm::MaxNameLength);
+		const FString CityName = Arg.TrimStartAndEnd().Left(XWWebOpeningTopic::MaxCityName);
 		if (!bCapitalConfirmOpen || CityName.IsEmpty()) { return true; }
 		AXWDemoGameMode* Mode = GetDemoMode();
 		const int32 At = ConfirmInfo.Tile;
@@ -136,7 +136,7 @@ bool AXWDemoPlayerController::HandleShellWebAction(const FString& Name, const FS
 	else if (Name == TEXT("child.confirm"))   // 「序号|名字」
 	{
 		if (!bChildPickOpen || !Arg.Split(TEXT("|"), &A, &B)) { return true; }
-		const FString ChildName = B.TrimStartAndEnd().Left(SXWAdamChildPicker::MaxNameLength);
+		const FString ChildName = B.TrimStartAndEnd().Left(XWWebOpeningTopic::MaxChildName);
 		if (!ChildName.IsEmpty()) { OnChildConfirmed(FCString::Atoi(*A), ChildName); }
 	}
 	else if (Name == TEXT("child.cancel")) { if (bLaterChildPick) { CloseChildPicker(); } }   // 开局那一次不能不选（C-4）

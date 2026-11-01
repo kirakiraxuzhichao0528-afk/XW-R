@@ -21,13 +21,28 @@ namespace XWWebOpeningTopicImpl
 	}
 }
 
-TSharedPtr<FJsonObject> XWWebOpeningTopic::BuildCapital(bool bPicking, const FString& NextText, bool bConfirm, const FXWTileInfo& Info, const FString& DefaultName, const FVector2D& At)
+TSharedPtr<FJsonObject> XWWebOpeningTopic::BuildCapital(bool bPicking, const FString& NextText, bool bConfirm, const FXWTileInfo& Info, const FString& DefaultName, const FVector2D& At, const FXWTileInfo& Hover, const FVector2D& HoverAt)
 {
 	const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 	O->SetBoolField(TEXT("valid"), bPicking);
 	if (!bPicking) { return O; }
 	O->SetStringField(TEXT("next"), NextText);
 	O->SetBoolField(TEXT("confirm"), bConfirm);
+	if (!bConfirm && Hover.Tile != INDEX_NONE)   // 悬停卡（L9a-16，原 Slate SXWTileInfoCard）：鼠标停在哪一格，卡放在鼠标旁（视口比例）
+	{
+		const TSharedRef<FJsonObject> H = MakeShared<FJsonObject>();
+		H->SetNumberField(TEXT("tile"), Hover.Tile);
+		H->SetStringField(TEXT("terrain"), Hover.Terrain);
+		H->SetStringField(TEXT("yields"), Hover.Yields);
+		H->SetStringField(TEXT("resource"), Hover.Resource);
+		H->SetStringField(TEXT("water"), Hover.Water);
+		H->SetStringField(TEXT("score"), XWText::Num(Hover.Score, 1).ToString());
+		H->SetNumberField(TEXT("rank"), Hover.Rank);
+		H->SetStringField(TEXT("why"), Hover.WhyNot);
+		H->SetNumberField(TEXT("x"), HoverAt.X);
+		H->SetNumberField(TEXT("y"), HoverAt.Y);
+		O->SetObjectField(TEXT("hover"), H);
+	}
 	if (!bConfirm) { return O; }
 	const TSharedRef<FJsonObject> I = MakeShared<FJsonObject>();
 	I->SetNumberField(TEXT("tile"), Info.Tile);
@@ -39,7 +54,7 @@ TSharedPtr<FJsonObject> XWWebOpeningTopic::BuildCapital(bool bPicking, const FSt
 	I->SetNumberField(TEXT("rank"), Info.Rank);
 	O->SetObjectField(TEXT("info"), I);
 	O->SetStringField(TEXT("name"), DefaultName);
-	O->SetNumberField(TEXT("maxLen"), SXWCapitalConfirm::MaxNameLength);
+	O->SetNumberField(TEXT("maxLen"), MaxCityName);
 	O->SetNumberField(TEXT("x"), At.X);
 	O->SetNumberField(TEXT("y"), At.Y);
 	return O;
@@ -53,7 +68,7 @@ TSharedPtr<FJsonObject> XWWebOpeningTopic::BuildChild(bool bOpen, bool bLater, c
 	if (!bOpen || Candidates.Num() == 0) { return O; }
 	O->SetBoolField(TEXT("later"), bLater);
 	O->SetNumberField(TEXT("pick"), Pick);
-	O->SetNumberField(TEXT("maxLen"), SXWAdamChildPicker::MaxNameLength);
+	O->SetNumberField(TEXT("maxLen"), MaxChildName);
 	TArray<TSharedPtr<FJsonValue>> List;
 	for (const FXWChildCandidate& C : Candidates)
 	{

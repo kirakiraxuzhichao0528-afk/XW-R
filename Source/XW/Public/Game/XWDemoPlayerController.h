@@ -391,6 +391,8 @@ private:
 	int32 WebChildPick = -1;
 	/** 网页选首都的确认卡摆在哪（点那一下鼠标的位置，视口比例） */
 	FVector2D WebCapitalAt = FVector2D(0.5, 0.5);
+	/** 选首都悬停卡在哪（视口比例，换格时的鼠标位置；L9a-16 起悬停卡是网页画的） */
+	FVector2D WebCapitalHoverAt = FVector2D(0.5, 0.5);
 	/** 网页暂停菜单（话题 shell，L9a-15）：存读档、设置、光照与天空；菜单状态比局内界面活得久（切语言、读档重建界面时不丢） */
 	TSharedPtr<class FXWWebShell> WebShell;
 	bool bWebPause = false;
@@ -444,7 +446,6 @@ private:
 	TSharedPtr<SWidget> CapitalCardRoot;
 	TSharedPtr<SWidget> CapitalCard;
 	TSharedPtr<SWidget> CapitalConfirmRoot;
-	TSharedPtr<class SXWCapitalConfirm> CapitalConfirm;
 	FDelegateHandle CapitalClickHandle;
 	void TickCapitalPick();
 	void BeginCapitalPick();
@@ -751,7 +752,6 @@ private:
 	int32 LastAdamOffers = 0;
 	const class FXWWorld* LastAdamWorld = nullptr;
 	TSharedPtr<SWidget> ChildPickerRoot;
-	TSharedPtr<class SXWAdamChildPicker> ChildPicker;
 	void TickChildPick();
 	void OpenChildPicker(bool bLater = false);
 	void CloseChildPicker();

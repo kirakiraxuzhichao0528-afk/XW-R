@@ -15,8 +15,12 @@ struct FXWChildCandidate;
  */
 namespace XWWebOpeningTopic
 {
+	/** 城名、亚当之子名字最多几个字（L9a-16 从 Slate 卡挪来） */
+	constexpr int32 MaxCityName = 12;
+	constexpr int32 MaxChildName = 12;
+
 	/** bConfirm 时带确认卡：这一格的摘要、建议城名、卡放在哪（视口比例，点的那一下鼠标的位置） */
-	XW_API TSharedPtr<FJsonObject> BuildCapital(bool bPicking, const FString& NextText, bool bConfirm, const FXWTileInfo& Info, const FString& DefaultName, const FVector2D& At);
+	XW_API TSharedPtr<FJsonObject> BuildCapital(bool bPicking, const FString& NextText, bool bConfirm, const FXWTileInfo& Info, const FString& DefaultName, const FVector2D& At, const FXWTileInfo& Hover, const FVector2D& HoverAt);
 	/** Pick：开发命令挑的第几个（网页跟着换） */
 	XW_API TSharedPtr<FJsonObject> BuildChild(bool bOpen, bool bLater, const TArray<FXWChildCandidate>& Candidates, int32 Pick);
 }
