@@ -2157,14 +2157,14 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 	XWItems::DropAllOnDeath(*this, PersonHandle, Slayer);
 
 
-	// 理性之树（第一版落地 L5a-1，世界观总纲第五节）：有主信的神，灵魂走得到那位神的所在，理性按 `Reason.SoulToGodShare`（0.3）被它吸收、其余回到树上（Q-131）；
+	// 理性之树（第一版落地 L5a-1，世界观总纲第五节）：有主信的神，灵魂走得到那位神的所在，理性按 `Reason.SoulToGodShare`（0.3）被它吸收、其余回到树上；
 	// 主信是犹格（犹格的理性就是池子）、没有主信、那位神已陨落的，理性回到树上。体内的神性消散（不散落，归于阿撒托斯）。
 	// 顺序要紧：先把理性交出去，再移除实体，否则那份理性就永远丢了、守恒悄悄破掉
 	{
 		FGod* Receiver = Gods.Find(Person->MainGod);
 		const bool bToGod = Receiver && !Receiver->bIsPlayerGod && Receiver->IsAlive();
 		const float ReasonBefore = bToGod ? Receiver->Reason : 0.0f;
-		XWReason::ReturnAllReason(*Person, ReasonPool, bToGod ? &Receiver->Reason : nullptr, XWParams::Get<FReasonPoolParams>().SoulToGodShare);   // 灵魂上天：一部分给神，其余回池（Q-131）
+		XWReason::ReturnAllReason(*Person, ReasonPool, bToGod ? &Receiver->Reason : nullptr, XWParams::Get<FReasonPoolParams>().SoulToGodShare);   // 灵魂上天：一部分给神，其余回池
 		if (bToGod && Person->Civilization.IsSet() && IsPlayerControlled(Person->Civilization)) { Receiver->ReasonFromYog += Receiver->Reason - ReasonBefore; }   // 扶持别的神（L5c）
 	}
 

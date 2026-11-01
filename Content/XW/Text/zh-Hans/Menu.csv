@@ -47,26 +47,17 @@ MainMenu.WorkshopHint,角色工坊：随机生成或自由设定，存下来下�
 
 MapGenPage.BlockGenerating,地图生成中，稍等……
 MapGenPage.BlockInvalid,✗ 这张图开不了局：{Reason}
-MapGenPage.FirstGen,生成中……
-MapGenPage.GenMs,{Width}×{Height} · 生成 {Ms} ms
 MapGenPage.Generating,生成中……
-MapGenPage.GroupFmt,{Arrow}  {Title}
 MapGenPage.RandomSeed,随机种子
 MapGenPage.Regenerate,重新生成
 MapGenPage.ResetDefaults,恢复默认
 MapGenPage.ValidOk,✓ 可以开始
 
 NewGameWizard.Back,返回
-NewGameWizard.Next,下一步
 NewGameWizard.Prev,上一步
 NewGameWizard.PreviewHint,右侧是 3D 预览：右键拖动旋转 · 中键拖动平移 · 滚轮缩放
 NewGameWizard.Rebuilding,重建中……
-NewGameWizard.RulesBody,MF.6 接入：规则设置（目前能调的不多，先占位）。\n开局方式：真开局 —— 回合 0 地球上只有犹格与亚当。
-NewGameWizard.RulesTitle,规则
 NewGameWizard.Start,开始游戏
-NewGameWizard.StepLook,三　美术
-NewGameWizard.StepMap,一　地图
-NewGameWizard.StepRules,二　规则
 NewGameWizard.WizardTitle,新游戏
 
 SaveFile.Auto,自动存档

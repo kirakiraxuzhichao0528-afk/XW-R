@@ -177,7 +177,7 @@ void RollReasonTraits(FPerson& Person, FRandomStream& Stream,
 
 void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason, float ToGodShare)
 {
-	if (ToGodReason)   // 有主信的神：理性按比例进那位神（第一版落地 L5a-1 全额；Q-131 起灵魂上天给 ToGodShare，其余回池）；舍入差额退回池子
+	if (ToGodReason)   // 有主信的神：理性按比例进那位神（第一版落地 L5a-1 全额；灵魂上天给 ToGodShare，其余回池）；舍入差额退回池子
 	{
 		// 给神的那份先定成一个 float，回池的 = 盒子 − 它（double 精确）；只算一次再用，免得 /fp:fast 下两处各算一遍末位不同、守恒差一点
 		const double Box = static_cast<double>(Person.ReasonCapacity);

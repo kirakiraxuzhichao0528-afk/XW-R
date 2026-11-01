@@ -148,7 +148,7 @@ namespace
 					ReasonOk += Who->ReasonCapacity >= Thr ? 1 : 0;
 					const EBreakthroughResult R = XWSequence::CanPromote(World, P, H, NAME_None, TArray<FItemHandle>());
 					Ready += R == EBreakthroughResult::WrongAppeasementCount && Who->GetHeldDivinity() >= Thr && Who->ReasonCapacity >= Thr ? 1 : 0;   // 只差安抚物
-					// 空手问时安抚物件数排在理性、神性之前：只差安抚物的才记安抚物，理性、神性不够的照实记（Q-130，L9c 第三轮；理性没算安抚物凝固的那一点）
+					// 空手问时安抚物件数排在理性、神性之前：只差安抚物的才记安抚物，理性、神性不够的照实记（L9c 第三轮；理性没算安抚物凝固的那一点）
 					const EBreakthroughResult Shown = R != EBreakthroughResult::WrongAppeasementCount ? R
 						: Who->ReasonCapacity < Thr ? EBreakthroughResult::NotEnoughReason
 						: Who->GetHeldDivinity() < Thr ? EBreakthroughResult::NotEnoughDivinity : R;
@@ -646,7 +646,7 @@ namespace
 		}
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),
 			Turn, Alive, Stateless, Monsters, World.MonsterNests.Num(), World.Network.Books.Num(), Ties, GetEraId(World.Era.Current));
-		// 理性的去处（Q-131）：池余额、活人的理性容量（平均、不到信徒门槛 100 的人数）、各神吸收的、道具凝固的
+		// 理性的去处：池余额、活人的理性容量（平均、不到信徒门槛 100 的人数）、各神吸收的、道具凝固的
 		{
 			double PeopleReason = 0.0;
 			int32 Low = 0, Counted = 0;

@@ -16,7 +16,6 @@ GameUI.Back,戻る
 GameUI.Load,セーブをロード
 GameUI.Looks,光と空を切り替え
 GameUI.LooksTitle,光と空
-GameUI.NextTurn,次のターン
 GameUI.PauseTitle,一時停止
 GameUI.Quit,ゲーム終了
 GameUI.QuitConfirm,終了
@@ -26,25 +25,16 @@ GameUI.Resume,続ける
 GameUI.Save,ゲームを保存
 GameUI.Settings,設定
 GameUI.ToFront,メインメニューへ
-GameUI.YearFmt,{Year} 年目
 
 NoticeCard.Dismiss,了解
 NoticeCard.Progress,{Index} / {Total}
 
-NoticeLog.Close,閉じる（L）
 NoticeLog.Empty,布告はまだありません。
 NoticeLog.MissingText,（テキストが存在しません：{Id}）
 NoticeLog.TurnLabel,ターン {Turn}
 
 TileYield.Many,多
 
-Viewpoint.CivWithGod,{Civ}（{God}）
-Viewpoint.CivWithPlayerGod,{Civ}（{God}·プレイヤーの神）
-Viewpoint.Collapse,たたむ
-Viewpoint.Expand,開く
-Viewpoint.Free,自由視点（全世界を見る）
-Viewpoint.Title,視点
-Viewpoint.UnknownCiv,（存在しません）
 
 Widgets.Cancel,キャンセル
 Widgets.Confirm,確認
@@ -110,9 +100,6 @@ Demo.JoinedYog,「{Name}」がヨグの文明に加わった
 Demo.LeaveHere,このマスから都市を出る
 Demo.LeaveNeedsCity,まず都市パネルでその人がいる都市を選ぶ
 Demo.LeftCity,{Name}：都市を出た
-Demo.LensFaith,信仰
-Demo.LensImprove,改良
-Demo.LensTitle,レンズ
 Demo.ModelThinking,モデル思考中…
 Demo.ModelThinkingStart,モデル思考中…
 Demo.NextEvent,次のイベント（{Count}）
@@ -272,9 +259,7 @@ TopBar.Faith,信仰 {N}
 TopBar.Divinity,神性 {N}
 TopBar.PrivyShort,王室私庫 {N}
 TopBar.SciCul,科学 {Science} · 文化 {Culture}
-GameUI.EndTurnEn,End turn · Enter
 GameUI.UrgentWarn,未裁可の急奏があと {Count} 件
-GameUI.TurnEnFmt,TURN {Turn}
 CourtNav.Memorials,上申
 CourtNav.MemorialsEn,Memorials
 CourtNav.Policy,政体

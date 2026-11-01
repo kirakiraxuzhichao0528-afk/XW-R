@@ -10,7 +10,6 @@
 
 class FXWWorld;
 class SVerticalBox;
-class SXWStarCanvas;
 
 /** 一个解锁项：名字 + 悬停时的说明（玩家介入 E-2） */
 struct FXWStarUnlock

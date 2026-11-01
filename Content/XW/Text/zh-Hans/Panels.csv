@@ -43,7 +43,6 @@ CityPanel.BlueprintCurrent,正在解锁：{Skill}
 CityPanel.BlueprintFirst,优先：{Skill}
 CityPanel.Built,已建：{Buildings}
 CityPanel.BuiltNone,已建：尚无建筑
-CityPanel.Capital,首都
 CityPanel.CitizenRow,{Name}{Tag} · {Rank} · 神性 {Divinity} · {Doing}
 CityPanel.CityTurn,轮到本城行动
 CityPanel.Collapse,收起
@@ -100,11 +99,9 @@ CityPanel.NoWorkTile,没有可劳作的地块
 CityPanel.NoneOnMap,地图上没有本国的人（要先出城）
 CityPanel.NotEngaged,未在交战
 CityPanel.NothingBuilding,暂无在建项目
-CityPanel.NothingToBuy,没有能买的（区域不能买；构筑神迹要先排进队列）
 CityPanel.PassLabel,空过（本回合不行动）
 CityPanel.Pathway,途径 {Pathway}
 CityPanel.PlaceableTiles,可放置 {Count} 个地块
-CityPanel.Population,人口 {Population}
 CityPanel.PostSpecialist,{Name} ——担任专家：{District}
 CityPanel.PurgeConfirm,杀光信新神的人。死掉的人回不来，确定？
 CityPanel.MigrateLabel,迁徙（信旧神的非凡者迁去本国别的城，城归新神的文明）
@@ -134,12 +131,6 @@ CityPanel.Starving,存粮减少中
 CityPanel.StopContinuous,停：{Project}（每回合 {CostYield} −{Cost} → {GainYield} +{Gain}）
 CityPanel.StopTimed,停：{Project}{Target}（第 {Done} / {Turns} 回合）
 CityPanel.Surrounded,被围
-CityPanel.TabBuy,购买
-CityPanel.TabDefense,城防
-CityPanel.TabDistricts,区域
-CityPanel.TabLibrary,库存
-CityPanel.TabPeople,人物
-CityPanel.TabYield,产出
 CityPanel.TagAdamChild,（亚当之子）
 CityPanel.TagNextHit,（下一个受击）
 CityPanel.TagProtagonist,（犹格·索托斯）
@@ -165,15 +156,12 @@ CraftPanel.LuxuryRow,{Resource} · 存量 {Stock}
 CraftPanel.MissingKinds,首都库里凑不齐同一档的{Kinds}
 CraftPanel.Need,要 {Count} 件：{Kinds}（几件要同一档：普通 / 优秀打凡品，无暇 / 完美打完美，传说 / 神话打神话；档里越高四维越高）
 CraftPanel.NoBlueprint,尚无已解锁的装备图纸
-CraftPanel.NoBlueprintHint,尚无已解锁的装备图纸（在星位图中解锁）
 CraftPanel.NoLuxury,奇珍存量不足
 CraftPanel.NoLuxurySet,没有存量够 {Units} 份的奇珍
 CraftPanel.NoOption,首都库中没有可替代该件的物品
 CraftPanel.None,无
-CraftPanel.NotReady,无法凑齐：{Reason}
 CraftPanel.Pick,选择
 CraftPanel.PickEquipment,选择装备
-CraftPanel.PickNumbered,第 {Index} 件：{Label}
 CraftPanel.PickRow,{Kind}（{Tier}，打{Gear}）{Count}
 CraftPanel.Picked,已选
 CraftPanel.PicksIncomplete,安抚物尚未选齐
@@ -244,11 +232,9 @@ DiploPanel.NoRoute,两国之间没有商路，谈不了外交
 DiploPanel.NotSent,未派遣
 DiploPanel.OfferDeal,它提了一份外交提议（第 {Turn} 回合提的）
 DiploPanel.OfferDemand,它向我们索要（第 {Turn} 回合提的）
-DiploPanel.Opinion,关系
 DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
 DiploPanel.PendingOffer,有提议等你答复
 DiploPanel.ProposePeace,提议议和
-DiploPanel.Recent,近期事件
 DiploPanel.RecentEvent,第 {Turn} 回合 · {Event}
 DiploPanel.RejectPeace,拒绝议和
 DiploPanel.SendDelegation,派遣代表团
@@ -290,7 +276,6 @@ OraclePanel.TopOracleCard,神谕：{Card} · 还剩 {Turns} 回合
 PersonPanel.Attack,攻击
 PersonPanel.AttackHint,左键点朱砂范围里的敌人或敌城（右键或 Esc 取消）；不按按钮时右键点敌人直接打
 PersonPanel.CancelDelegate,取消托管
-PersonPanel.Choose,更换…
 PersonPanel.ChooseGear,换{Slot}：首都库里的装备
 PersonPanel.ChooseSkill,装进{Slot}：本国解开过的术式
 PersonPanel.Delegate,托管：{Job}
@@ -345,21 +330,10 @@ PersonPanel.Unslot,卸下
 
 PolicyPanel.Choose,选这条
 PolicyPanel.Chosen,已选
-PolicyPanel.Close,关闭（Esc）
 PolicyPanel.MethodHeader,圣训 · 本国主神{God}
-PolicyPanel.CreedNoGod,文明没有主神，点不了信条
 PolicyPanel.MethodRule,每个时代每一组选一条，不同时代的叠加；选过的到下一个时代才能改
 PolicyPanel.Current,现行
-PolicyPanel.FaithProgress,国库信仰 {Faith} / {Need}
-PolicyPanel.LayerChosen,该层已选「{Creed}」
-PolicyPanel.LayerEmpty,该层尚无内容
-PolicyPanel.LayerNeedFirst,要血盟之约、国库信仰 ≥ {Faith}
-PolicyPanel.LayerNeedRank,需本国有人达到{Rank}
-PolicyPanel.LayerTitle,层 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.NeedResearch,需先点亮「{Node}」
-PolicyPanel.NoCovenant,尚未点亮血盟之约
-PolicyPanel.RankNotReached,本国尚无人达到
-PolicyPanel.TabMethods,圣训
 PolicyPanel.TopMethod,方略与圣训
 PolicyPanel.TopMethodAvailable,方略与圣训：可选
 PolicyPanel.Unlocked,已解锁
@@ -370,10 +344,8 @@ PromotePanel.Cancel,取消（Esc）
 PromotePanel.EmptyPick,（空）首都库里没有合适的「{Tier}」安抚物（{Kind}）
 PromotePanel.GateDivinity,持有神性：{Have}，门槛 {Threshold}（晋升会扣掉一半）{Lack}
 PromotePanel.GateDivinityLack,——不足：需继续积累
-PromotePanel.GateOk,满足
 PromotePanel.GateReason,理性容量：现有 {Have} + 吸收的 {Stored} = {Total}，门槛 {Threshold}{Lack}
 PromotePanel.GateReasonLack,——不足：除非吸收凝固理性更多的安抚物，否则此生无法晋升
-PromotePanel.GateShort,不足
 PromotePanel.Gates,晋升条件
 PromotePanel.GodSkill,神赐（9 选 1：术式或领域，选定不能换）
 PromotePanel.InCity," · 在「{City}」"
@@ -411,15 +383,11 @@ StarChart.ButtonCannot,暂不可研究
 StarChart.ButtonCurrent,正在研究
 StarChart.ButtonDone,已研究
 StarChart.ButtonResearch,研究
-StarChart.Close,关闭（Esc）
 StarChart.CostLine,造价 {Cost} · 已投 {Invested} · {Turns}
 StarChart.Header,星位图 · 每回合 科技 {Science} · 文化 {Culture} · 神性 {Divinity}
-StarChart.Hint,滚轮缩放 · 拖动平移 · 点星点看详情
 StarChart.Missing,尚缺：{Nodes}
 StarChart.NoProgress,暂无进度
 StarChart.NoUnlocks,（没有直接解锁的内容）
-StarChart.Progress,进度 {Invested} / {Cost} · {Turns}
-StarChart.Semicolon,；
 StarChart.StateCurrent,研究中
 StarChart.StateDone,已完成
 StarChart.StateLocked,未解锁
@@ -432,16 +400,13 @@ StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
 StarChart.UnlockSkillGrade,学士塔的「术式研究」能抽到该级的构筑术式图纸
 StarChart.EffectsName,星的效果
 StarChart.EffectsSep,；
-StarChart.UnlockWonder,构筑神迹：{Yields}{Placement}
 StarChart.Unlocks,解锁：{Items}
-StarChart.UnlocksHover,解锁（悬停看说明）：
 
 TrialPanel.Cancel,取消（Esc）
 TrialPanel.Leader,队长
 TrialPanel.LeaderFixed,打开的人固定在队里
 TrialPanel.NoReward,本时代无奖励
 TrialPanel.Odds,预计
-TrialPanel.RewardLine,探索奖励：{Reward}
 TrialPanel.RewardSkill,{Grade} 级术式「{Skill}」
 TrialPanel.Self,（本人）
 TrialPanel.Team,队伍（最多 4 人，需为站在该处或相邻地块的本国人物）
@@ -496,7 +461,6 @@ PersonPanel.RelWhyRange,第 {From}~{To} 回合 · {Reason} · {What}{By}
 PersonPanel.RelLabelOn,成为{Kind}
 PersonPanel.RelLabelOff,不再是{Kind}
 # 城市面板「民心」页（重做落地 1f-2）
-CityPanel.TabMorale,民心
 CityPanel.Group.LowestMorale,心气最低者
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立场 {Stances} · 心境 {Moods}
 CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非食物产出 ×{NonFood} · 人口增长 ×{Growth} · 认同每年 {Identity}
@@ -521,7 +485,6 @@ Bargain.Decline,拒绝
 # 体制面板（第 5 步 5b）
 PolicyPanel.TopRegime,政体
 PolicyPanel.TopRegimeAvailable,政体：可选
-PolicyPanel.TabPolity,政体
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,尚无
 PolicyPanel.RegimeRule,更换政体后冷却 {Turns} 回合：期间不能再更换，该政体的加成暂停（首次采用不计）
@@ -546,13 +509,10 @@ Pacify.Edify,教化
 CityPanel.MoralePacifyOpen,刚攻下：还有 {Turns} 回合能下令怀柔、镇压或教化
 CityPanel.MoralePacifyActive,攻下后下的令：{Kind}，还管 {Turns} 回合
 CityPanel.MoralePacifyDone,攻占后的处置：{Kind}
-PolicyPanel.TabChurch,教会
-PolicyPanel.TabMemorials,呈报
 PolicyPanel.MemoApprove,批准
 PolicyPanel.MemoReject,驳回
 PolicyPanel.MemoHold,留中
 PolicyPanel.MemoRead,已阅
-PolicyPanel.MemoInner,查看心声
 PolicyPanel.MemoNone,呈报匣中暂无呈报
 PolicyPanel.MemoInnerLine,心声：{Inner}
 PolicyPanel.MemoTitle,{Form} · {Author}{Tags}
@@ -560,8 +520,6 @@ PolicyPanel.MemoUrgent,（急）
 PolicyPanel.MemoSecret,（密函）
 PolicyPanel.MemoHeld,（留中）
 PolicyPanel.MemoDelegated,（交{Name}代批）
-PolicyPanel.OfficersHeading,本国职位
-PolicyPanel.RegimesHeading,政体
 PolicyPanel.OfficerTitle,{Tier} 级 · {Office}：{Name}
 PolicyPanel.OfficerCity,辖 {City}
 PolicyPanel.OfficerSuperior,上级：{Name}

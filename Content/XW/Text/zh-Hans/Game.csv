@@ -64,9 +64,6 @@ Demo.JoinedYog,「{Name}」加入了犹格文明
 Demo.LeaveHere,从此地块出城
 Demo.LeaveNeedsCity,先在城市面板里选中他所在的城
 Demo.LeftCity,{Name}：已出城
-Demo.LensFaith,信仰
-Demo.LensImprove,改良
-Demo.LensTitle,透镜
 Demo.LoadFailed,读档失败：{Reason}
 Demo.LoadFailedInGame,读档失败：存档已损坏或不兼容
 Demo.Loaded,已读取存档
@@ -161,7 +158,6 @@ GameUI.Back,返回
 GameUI.Load,读取存档
 GameUI.Looks,切换光照与天空
 GameUI.LooksTitle,光照与天空
-GameUI.NextTurn,下一回合
 GameUI.PauseTitle,暂　停
 GameUI.Quit,退出游戏
 GameUI.QuitConfirm,退出
@@ -171,7 +167,6 @@ GameUI.Resume,继续
 GameUI.Save,保存游戏
 GameUI.Settings,设置
 GameUI.ToFront,回主菜单
-GameUI.YearFmt,第 {Year} 年
 
 Lens.Believers,信{God} {Count}
 Lens.CityFaith,「{City}」{Faith}
@@ -201,7 +196,6 @@ MapLabel.NothingBuilding,暂无在建项目
 NoticeCard.Dismiss,知道了
 NoticeCard.Progress,{Index} / {Total}
 
-NoticeLog.Close,关闭（L）
 NoticeLog.Empty,暂无布告。
 NoticeLog.EmptyChronicle,暂无此类大事。
 NoticeLog.EmptyStory,尚未发生剧情。
@@ -246,13 +240,6 @@ Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,这一票投给王，事后有赏。
 TopBar.TurnEra,第 {Turn} 回合 · {Era}
 
-Viewpoint.CivWithGod,{Civ}（{God}）
-Viewpoint.CivWithPlayerGod,{Civ}（{God}·玩家的神）
-Viewpoint.Collapse,折叠
-Viewpoint.Expand,展开
-Viewpoint.Free,自由视角（看全世界）
-Viewpoint.Title,视角
-Viewpoint.UnknownCiv,（已不存在）
 
 Widgets.Cancel,取消
 Widgets.Confirm,确认
@@ -279,9 +266,7 @@ TopBar.Faith,信仰 {N}
 TopBar.Divinity,神性 {N}
 TopBar.PrivyShort,王室私库 {N}
 TopBar.SciCul,科技 {Science} · 文化 {Culture}
-GameUI.EndTurnEn,End turn · Enter
 GameUI.UrgentWarn,还有 {Count} 本急奏未批
-GameUI.TurnEnFmt,TURN {Turn}
 CourtNav.Memorials,呈报
 CourtNav.MemorialsEn,Memorials
 CourtNav.Policy,政体

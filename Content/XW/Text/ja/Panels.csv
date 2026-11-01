@@ -42,7 +42,6 @@ CityPanel.BlueprintCurrent,解読中：{Skill}
 CityPanel.BlueprintFirst,先にする：{Skill}
 CityPanel.Built,建設済み：{Buildings}
 CityPanel.BuiltNone,建設済み：まだ建物はない
-CityPanel.Capital,首都
 CityPanel.CitizenRow,{Name}{Tag} · {Rank} · 神性 {Divinity} · {Doing}
 CityPanel.CityTurn,この都市の手番
 CityPanel.Collapse,たたむ
@@ -99,11 +98,9 @@ CityPanel.NoWorkTile,耕せるマスがない
 CityPanel.NoneOnMap,地図上に自国の人がいない（先に都市を出る）
 CityPanel.NotEngaged,交戦していない
 CityPanel.NothingBuilding,建設中のものはない
-CityPanel.NothingToBuy,買えるものはない（区域は買えない。構築神跡は先に予約が必要）
 CityPanel.PassLabel,パス（このターンは攻撃しない）
 CityPanel.Pathway,途径 {Pathway}
 CityPanel.PlaceableTiles,置けるマス {Count}
-CityPanel.Population,人口 {Population}
 CityPanel.PostSpecialist,{Name} ——専門家になる：{District}
 CityPanel.PurgeConfirm,新しい神を信じる者を皆殺しにする。死んだ人は戻らない。よいか？
 CityPanel.MigrateLabel,移住（古い神を信じる超凡者は自国の別の都市へ移り、都市は新しい神の文明のものになる）
@@ -133,12 +130,6 @@ CityPanel.Starving,蓄えの食料が減っている
 CityPanel.StopContinuous,停止：{Project}（毎ターン {CostYield} −{Cost} → {GainYield} +{Gain}）
 CityPanel.StopTimed,停止：{Project}{Target}（{Done} / {Turns} ターン目）
 CityPanel.Surrounded,包囲されている
-CityPanel.TabBuy,購入
-CityPanel.TabDefense,防衛
-CityPanel.TabDistricts,区域
-CityPanel.TabLibrary,蔵
-CityPanel.TabPeople,人
-CityPanel.TabYield,産出
 CityPanel.TagAdamChild,（アダムの子）
 CityPanel.TagNextHit,（次に攻撃を受ける）
 CityPanel.TagProtagonist,（ヨグ＝ソトース）
@@ -163,15 +154,12 @@ CraftPanel.LuxuryRow,{Resource} · 在庫 {Stock}
 CraftPanel.MissingKinds,首都の蔵に同じ段の{Kinds}がそろわない
 CraftPanel.Need,{Count} 個必要：{Kinds}（同じ段でそろえる：並 / 良品で凡品、無瑕 / 完璧で完璧、伝説 / 神話で神話。段の中で高いほど能力値が高い）
 CraftPanel.NoBlueprint,解放済みの装備図面がまだない
-CraftPanel.NoBlueprintHint,解放済みの装備図面がまだない（星位図で解放）
 CraftPanel.NoLuxury,珍品の在庫不足
 CraftPanel.NoLuxurySet,在庫が {Units} 個ある珍品がない
 CraftPanel.NoOption,首都の蔵にこの枠を埋められるものがない
 CraftPanel.None,なし
-CraftPanel.NotReady,揃わない：{Reason}
 CraftPanel.Pick,これを選ぶ
 CraftPanel.PickEquipment,装備を一つ選ぶ
-CraftPanel.PickNumbered,{Index} 個目：{Label}
 CraftPanel.PickRow,{Kind}（{Tier}、{Gear}になる）{Count}
 CraftPanel.Picked,選択済み
 CraftPanel.PicksIncomplete,鎮め物がまだ揃っていない
@@ -240,11 +228,9 @@ DiploPanel.NoRoute,両国の間に交易路がなく、外交ができない
 DiploPanel.NotSent,派遣していない
 DiploPanel.OfferDeal,相手から外交の提案（第 {Turn} ターン）
 DiploPanel.OfferDemand,相手からこちらへの要求（第 {Turn} ターン）
-DiploPanel.Opinion,関係
 DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
 DiploPanel.PendingOffer,返答待ちの提案がある
 DiploPanel.ProposePeace,和平を提案
-DiploPanel.Recent,最近の出来事
 DiploPanel.RecentEvent,第 {Turn} ターン · {Event}
 DiploPanel.RejectPeace,和平を断る
 DiploPanel.SendDelegation,使節団を送る
@@ -284,7 +270,6 @@ OraclePanel.TopOracleCard,神託：{Card} · 残り {Turns} ターン
 PersonPanel.Attack,攻撃
 PersonPanel.AttackHint,朱色の範囲内の敵か敵の都市を左クリック（右クリックか Esc で取消）。ボタンを押さずに敵を右クリックしても直接攻撃できる
 PersonPanel.CancelDelegate,委任を取り消す
-PersonPanel.Choose,替える…
 PersonPanel.ChooseGear,{Slot}を替える：首都の蔵の装備
 PersonPanel.ChooseSkill,{Slot}に入れる：自国で解いた術式
 PersonPanel.Delegate,委任：{Job}
@@ -338,21 +323,10 @@ PersonPanel.Unequip,外す
 PersonPanel.Unslot,外す
 PolicyPanel.Choose,これを選ぶ
 PolicyPanel.Chosen,選択済み
-PolicyPanel.Close,閉じる（Esc）
 PolicyPanel.MethodHeader,聖訓 · 自国の主神{God}
-PolicyPanel.CreedNoGod,文明に主神がいないので、信条を選べない
 PolicyPanel.MethodRule,時代ごとに各組から一つ。時代の違うものは重なる。選んだものは次の時代になれば替えられる
 PolicyPanel.Current,現行
-PolicyPanel.FaithProgress,国庫の信仰 {Faith} / {Need}
-PolicyPanel.LayerChosen,この段は「{Creed}」を選択済み
-PolicyPanel.LayerEmpty,この段にはまだ内容がない
-PolicyPanel.LayerNeedFirst,血盟の約と、国庫の信仰 ≥ {Faith} が必要
-PolicyPanel.LayerNeedRank,自国の誰かが{Rank}に達している必要がある
-PolicyPanel.LayerTitle,段 {Layer} · {Need} · {State}{Empty}
 PolicyPanel.NeedResearch,先に「{Node}」を灯す必要がある
-PolicyPanel.NoCovenant,血盟の約をまだ灯していない
-PolicyPanel.RankNotReached,自国でまだ誰も達していない
-PolicyPanel.TabMethods,聖訓
 PolicyPanel.TopMethod,方略と聖訓
 PolicyPanel.TopMethodAvailable,方略と聖訓：選べる
 PolicyPanel.Unlocked,解放済み
@@ -362,10 +336,8 @@ PromotePanel.Cancel,取消（Esc）
 PromotePanel.EmptyPick,（空）首都の蔵に合う「{Tier}」の鎮め物がない（{Kind}）
 PromotePanel.GateDivinity,持っている神性：{Have}、関門 {Threshold}（昇格すると半分差し引かれる）{Lack}
 PromotePanel.GateDivinityLack,——足りない：もうしばらく貯める
-PromotePanel.GateOk,足りる
 PromotePanel.GateReason,理性容量：現在 {Have} + 取り込む分 {Stored} = {Total}、関門 {Threshold}{Lack}
 PromotePanel.GateReasonLack,——足りない：凝固した理性の多い鎮め物を取り込まない限り、この生では昇れない
-PromotePanel.GateShort,足りない
 PromotePanel.Gates,二つの関門
 PromotePanel.GodSkill,神賜（9 択：術式か領域。選んだら替えられない）
 PromotePanel.InCity," · 「{City}」にて"
@@ -402,15 +374,11 @@ StarChart.ButtonCannot,今は研究できない
 StarChart.ButtonCurrent,研究中
 StarChart.ButtonDone,研究済み
 StarChart.ButtonResearch,これを研究する
-StarChart.Close,閉じる（Esc）
 StarChart.CostLine,費用 {Cost} · 投入済み {Invested} · {Turns}
 StarChart.Header,星位図 · 毎ターン 科学 {Science} · 文化 {Culture} · 神性 {Divinity}
-StarChart.Hint,ホイールで拡大縮小 · ドラッグで移動 · 星をクリックで詳細
 StarChart.Missing,不足：{Nodes}
 StarChart.NoProgress,進捗なし
 StarChart.NoUnlocks,（直接解放されるものはない）
-StarChart.Progress,進捗 {Invested} / {Cost} · {Turns}
-StarChart.Semicolon,；
 StarChart.StateCurrent,研究中
 StarChart.StateDone,研究済み
 StarChart.StateLocked,未解放
@@ -423,15 +391,12 @@ StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
 StarChart.UnlockSkillGrade,学士の塔の「術式研究」でこの級の構築術式の図面を引ける
 StarChart.EffectsName,星の効果
 StarChart.EffectsSep,；
-StarChart.UnlockWonder,構築神跡：{Yields}{Placement}
 StarChart.Unlocks,解放：{Items}
-StarChart.UnlocksHover,解放（カーソルを合わせると説明）：
 TrialPanel.Cancel,取消（Esc）
 TrialPanel.Leader,隊長
 TrialPanel.LeaderFixed,開いた人は隊から外せない
 TrialPanel.NoReward,本時代の報酬なし
 TrialPanel.Odds,見込み
-TrialPanel.RewardLine,探索し終えた収穫：{Reward}
 TrialPanel.RewardSkill,{Grade} 級術式「{Skill}」
 TrialPanel.Self,（本人）
 TrialPanel.Team,隊（最大 4 人。この場所か隣接する自国の人）
@@ -486,7 +451,6 @@ PersonPanel.RelWhyRange,{From}~{To} ターン目 · {Reason} · {What}{By}
 PersonPanel.RelLabelOn,{Kind}になった
 PersonPanel.RelLabelOff,{Kind}ではなくなった
 # 城市面板「民心」页（重做落地 1f-2）
-CityPanel.TabMorale,民心
 CityPanel.Group.LowestMorale,士気の低い人
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立場 {Stances} · 心境 {Moods}
 CityPanel.MoraleEffect,この段階：全産出 ×{All} · 食料以外 ×{NonFood} · 人口増加 ×{Growth} · 帰属意識 毎年 {Identity}
@@ -511,7 +475,6 @@ Bargain.Decline,断る
 # 体制パネル（第 5 步 5b）
 PolicyPanel.TopRegime,政体
 PolicyPanel.TopRegimeAvailable,政体：選択可
-PolicyPanel.TabPolity,政体
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,まだない
 PolicyPanel.RegimeRule,政体を替えると {Turns} ターン冷却：その間は替えられず、その種類の政体の加算が止まる（初めての採用は数えない）
@@ -536,13 +499,10 @@ Pacify.Edify,教化
 CityPanel.MoralePacifyOpen,攻略直後：あと {Turns} ターン、懐柔・鎮圧・教化を命令できる
 CityPanel.MoralePacifyActive,攻略後の命令：{Kind}、あと {Turns} ターン有効
 CityPanel.MoralePacifyDone,攻略後の命令：{Kind}
-PolicyPanel.TabChurch,教会
-PolicyPanel.TabMemorials,上申
 PolicyPanel.MemoApprove,准
 PolicyPanel.MemoReject,却下
 PolicyPanel.MemoHold,留め置く
 PolicyPanel.MemoRead,閲
-PolicyPanel.MemoInner,心の声
 PolicyPanel.MemoNone,上申はない
 PolicyPanel.MemoInnerLine,心の声：{Inner}
 PolicyPanel.MemoTitle,{Form} · {Author}{Tags}
@@ -550,8 +510,6 @@ PolicyPanel.MemoUrgent,（急）
 PolicyPanel.MemoSecret,（密書）
 PolicyPanel.MemoHeld,（留め置き）
 PolicyPanel.MemoDelegated,（{Name}に代批）
-PolicyPanel.OfficersHeading,自国の役職
-PolicyPanel.RegimesHeading,政体
 PolicyPanel.OfficerTitle,{Tier} 級 · {Office}：{Name}
 PolicyPanel.OfficerCity,{City} を治める
 PolicyPanel.OfficerSuperior,上役：{Name}

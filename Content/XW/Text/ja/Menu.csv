@@ -44,26 +44,17 @@ MainMenu.WorkshopHint,キャラクター工房：ランダム生成または自�
 
 MapGenPage.BlockGenerating,マップ生成中、お待ちください……
 MapGenPage.BlockInvalid,✗ このマップでは開始できません：{Reason}
-MapGenPage.FirstGen,生成中……
-MapGenPage.GenMs,{Width}×{Height} · 生成 {Ms} ms
 MapGenPage.Generating,生成中……
-MapGenPage.GroupFmt,{Arrow}  {Title}
 MapGenPage.RandomSeed,シード変更
 MapGenPage.Regenerate,再生成
 MapGenPage.ResetDefaults,初期設定に戻す
 MapGenPage.ValidOk,✓ 開始できます
 
 NewGameWizard.Back,戻る
-NewGameWizard.Next,次へ
 NewGameWizard.Prev,前へ
 NewGameWizard.PreviewHint,右側は 3D プレビュー：右ドラッグで回転 · 中ドラッグで移動 · ホイールでズーム
 NewGameWizard.Rebuilding,再構築中……
-NewGameWizard.RulesBody,MF.6 で接続：ルール設定（現在調整できる項目は少なく、仮置きです）。\n開始方式：本開始 —— ターン 0 の地上にはヨグとアダムしかいません。
-NewGameWizard.RulesTitle,ルール
 NewGameWizard.Start,ゲーム開始
-NewGameWizard.StepLook,三　アート
-NewGameWizard.StepMap,一　マップ
-NewGameWizard.StepRules,二　ルール
 NewGameWizard.WizardTitle,ニューゲーム
 
 SaveFile.Auto,オートセーブ

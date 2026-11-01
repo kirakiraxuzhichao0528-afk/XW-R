@@ -67,7 +67,7 @@ public:
 	/** 把理性还给犹格（人死、失控外泄、献祭） */
 	void Deposit(float Amount);
 
-	/** 同上，按 double 还（拆开的两份里回池的那份，Q-131：盒子 − 给神的，float 装不下零头） */
+	/** 同上，按 double 还（拆开的两份里回池的那份：盒子 − 给神的，float 装不下零头） */
 	void DepositExact(double Amount);
 
 	/**
@@ -143,7 +143,7 @@ private:
 };
 
 
-/** 理性池（参数表 Reason 段；Q-131，2026-10-30 用户定） */
+/** 理性池（参数表 Reason 段，2026-10-30 用户定） */
 struct FReasonPoolParams
 {
 	/** 理性总量（开局全在犹格池里） */
@@ -257,5 +257,5 @@ namespace XWReason
 	 * ⚠️ 必须在把人从注册表里移除**之前**调用，否则那份理性就永远丢了，
 	 *    守恒会悄悄破掉。
 	 */
-	XWCORE_API void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason = nullptr, float ToGodShare = 1.0f);   // ToGodReason：有主信的神时交给那位神的理性（第一版落地 L5a-1），空 = 回池；ToGodShare：交给神的比例，其余回池（灵魂上天，Q-131；献上传 1）
+	XWCORE_API void ReturnAllReason(FPerson& Person, FReasonPool& Pool, float* ToGodReason = nullptr, float ToGodShare = 1.0f);   // ToGodReason：有主信的神时交给那位神的理性（第一版落地 L5a-1），空 = 回池；ToGodShare：交给神的比例，其余回池（灵魂上天；献上传 1）
 }

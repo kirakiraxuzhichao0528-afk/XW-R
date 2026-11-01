@@ -301,20 +301,6 @@ Enum.ECraftCheck.Ok,可能
 Enum.ECraftCheck.UnknownEquipment,装備表にその品はない
 Enum.ECraftCheck.WrongAppeasementCount,鎮め物の数が違う
 Enum.ECraftCheck.WrongAppeasementKind,鎮め物の第一属性が装備の属性タグに合わない
-Enum.ECreedDirection.City,都市
-Enum.ECreedDirection.Default,不明
-Enum.ECreedDirection.Faith,信仰
-Enum.ECreedDirection.Output,産出
-Enum.ECreedResult.AlreadyChosen,この段はすでに選んだ（選んだら替えられない）
-Enum.ECreedResult.Default,不明な理由
-Enum.ECreedResult.NoCivilization,その文明はない
-Enum.ECreedResult.NoCovenant,血盟の約をまだ灯していない
-Enum.ECreedResult.NoGod,文明に主神がいない
-Enum.ECreedResult.NotEnoughFaith,国庫の信仰が 20 に届かない
-Enum.ECreedResult.Ok,選択した
-Enum.ECreedResult.RankNotReached,自文明にこの段が求める序列に達した人がまだいない
-Enum.ECreedResult.UnknownCreed,その信条はない
-Enum.ECreedResult.WrongGod,自文明の神の樹ではない
 Enum.EDamageFilter.ActiveSkill,能動術式
 Enum.EDamageFilter.All,すべて
 Enum.EDamageFilter.BasicAttack,通常攻撃
@@ -754,11 +740,6 @@ Enum.ETradeResult.Ok,開ける
 Enum.ETradeResult.SameCity,出発地と目的地が同じ都市
 Enum.ETradeResult.TooManyRoutes,この都市の交易路の枠がいっぱい
 Enum.ETradeResult.Unreachable,その都市にたどり着けない
-Enum.ETruthTarget.Civilization,文明
-Enum.ETruthTarget.Default,不明
-Enum.ETruthTarget.None,なし
-Enum.ETruthTarget.Person,人
-Enum.ETruthTarget.Tile,マス
 Enum.EUnitAction.ClearRainforest,熱帯雨林を伐採
 Enum.EUnitAction.ClearWoods,森を伐採
 Enum.EUnitAction.Default,不明な行動

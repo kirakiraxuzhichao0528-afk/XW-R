@@ -2891,7 +2891,7 @@ FCommandResult Offer(FXWWorld& World, const FXWCommand& C)
 		FItemInstance* It = World.Items.Find(C.Item);
 		const int32 Tier = It->Tier;
 		XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(God), TEXT("Offered"), FMath::Max(1, FMath::RoundToInt(It->StoredReason)));   // 献上的理性（神注视读，L9c）
-		if (!G->bIsPlayerGod) { World.GetReasonPool().MoveIntoField(G->Reason, It->StoredReason); if (World.IsPlayerControlled(Civ)) { G->ReasonFromYog += It->StoredReason; } It->StoredReason = 0.0f; }   // 走唯一入口：float 直接 += 会丢末位（C1-06；Q-131 池子不空以后才碰得到）
+		if (!G->bIsPlayerGod) { World.GetReasonPool().MoveIntoField(G->Reason, It->StoredReason); if (World.IsPlayerControlled(Civ)) { G->ReasonFromYog += It->StoredReason; } It->StoredReason = 0.0f; }   // 走唯一入口：float 直接 += 会丢末位（C1-06；理性池不空时才碰得到）
 		XWItems::Destroy(World, C.Item);
 		NoteOffered(World, God, Civ, FPersonHandle(), false, false, Tier);
 	}

@@ -323,21 +323,7 @@ Enum.ECraftCheck.UnknownEquipment,装备表里没有这件
 Enum.ECraftCheck.WrongAppeasementCount,安抚物件数不符
 Enum.ECraftCheck.WrongAppeasementKind,安抚物的首项属性与装备的属性标签不符
 
-Enum.ECreedDirection.City,城市
-Enum.ECreedDirection.Default,未知
-Enum.ECreedDirection.Faith,信仰
-Enum.ECreedDirection.Output,产出
 
-Enum.ECreedResult.AlreadyChosen,该层已选择（选定后不能更换）
-Enum.ECreedResult.Default,未知原因
-Enum.ECreedResult.NoCivilization,没有这个文明
-Enum.ECreedResult.NoCovenant,尚未点亮血盟之约
-Enum.ECreedResult.NoGod,文明没有主神
-Enum.ECreedResult.NotEnoughFaith,国库信仰不足 20
-Enum.ECreedResult.Ok,选定
-Enum.ECreedResult.RankNotReached,本国尚无人达到该层要求的序列
-Enum.ECreedResult.UnknownCreed,没有这条信条
-Enum.ECreedResult.WrongGod,不是本国主神的信条树
 
 Enum.EDamageFilter.ActiveSkill,主动术式
 Enum.EDamageFilter.All,全部
@@ -845,11 +831,6 @@ Enum.ETradeResult.TooManyRoutes,本城商路名额已满
 Enum.ETradeResult.Unreachable,走不到那座城
 
 
-Enum.ETruthTarget.Civilization,文明
-Enum.ETruthTarget.Default,未知
-Enum.ETruthTarget.None,无
-Enum.ETruthTarget.Person,人
-Enum.ETruthTarget.Tile,格
 
 Enum.EUnitAction.ClearRainforest,砍伐雨林
 Enum.EUnitAction.ClearWoods,砍伐森林
