@@ -105,29 +105,3 @@ namespace XWCraftPanel
 /** 打造弹窗上的操作：0 选第 n 件装备 · 1 展开 / 收起第 n 件安抚物的「换…」· 2 换上列表第 n 项 · 3 选第 n 种奇珍 · 10 挂上 */
 DECLARE_DELEGATE_TwoParams(FOnXWCraftAction, int32 /*Code*/, int32 /*Index*/);
 
-/**
- * 打造弹窗（玩家介入 E-7f）：全屏压暗、模态，Esc 或「取消」退出。装备卡（解锁了的图纸，凑不出单子的灰着写原因）、
- * 安抚物（按标签自动挑同一档的，可一件件换）、奇珍、战略资源（从存量最多的扣）、预计（品级、四维、金币）、「挂上」
- */
-class XW_API SXWCraftPanel : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWCraftPanel) {}
-		SLATE_ARGUMENT(TFunction<const FXWCraftData*()>, DataGetter)
-		SLATE_EVENT(FSimpleDelegate, OnClose)
-		SLATE_EVENT(FOnXWCraftAction, OnAction)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
-	virtual bool SupportsKeyboardFocus() const override { return true; }
-	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
-
-private:
-	TFunction<const FXWCraftData*()> DataGetter;
-	FSimpleDelegate OnClose;
-	FOnXWCraftAction OnAction;
-	TSharedPtr<SVerticalBox> Body;
-	FString BuiltSignature;
-	void Rebuild();
-};

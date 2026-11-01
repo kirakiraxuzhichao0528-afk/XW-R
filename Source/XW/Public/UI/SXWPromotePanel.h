@@ -90,29 +90,3 @@ namespace XWPromotePanel
 /** 晋升弹窗上的操作：0 展开 / 收起第 n 件的「换…」· 1 换上列表第 n 项 · 2 选第 n 条神赐术式 · 10 晋升 */
 DECLARE_DELEGATE_TwoParams(FOnXWPromoteAction, int32 /*Code*/, int32 /*Index*/);
 
-/**
- * 晋升弹窗（玩家介入 E-6b）：全屏压暗、模态，Esc 或「取消」退出。两道闸、安抚物（自动挑好，可一件件换，高一档的标完美晋升）、
- * 神赐术式（一条一张卡，默认不选）、成功率与四维预览、「晋升」按钮（条件都满足才亮）
- */
-class XW_API SXWPromotePanel : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWPromotePanel) {}
-		SLATE_ARGUMENT(TFunction<const FXWPromoteData*()>, DataGetter)
-		SLATE_EVENT(FSimpleDelegate, OnClose)
-		SLATE_EVENT(FOnXWPromoteAction, OnAction)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
-	virtual bool SupportsKeyboardFocus() const override { return true; }
-	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
-
-private:
-	TFunction<const FXWPromoteData*()> DataGetter;
-	FSimpleDelegate OnClose;
-	FOnXWPromoteAction OnAction;
-	TSharedPtr<SVerticalBox> Body;
-	FString BuiltSignature;
-	void Rebuild();
-};

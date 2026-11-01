@@ -31,24 +31,3 @@ namespace XWGameOver
 	XW_API FString Describe(const FXWGameOverData& Data);
 }
 
-/**
- * 失败画面（玩家介入 E-9）：全屏压暗。标题、犹格的一句话、坚持了几回合、最近 8 条大事、几项计数；
- * 按钮：读档 · 回主菜单 · 留下来看地图（能看、不能再过回合）。Esc = 留下来看地图
- */
-class XW_API SXWGameOverPanel : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWGameOverPanel) {}
-		SLATE_ARGUMENT(FXWGameOverData, Data)
-		SLATE_EVENT(FSimpleDelegate, OnLoad)
-		SLATE_EVENT(FSimpleDelegate, OnMainMenu)
-		SLATE_EVENT(FSimpleDelegate, OnStay)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual bool SupportsKeyboardFocus() const override { return true; }
-	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
-
-private:
-	FSimpleDelegate OnStay;
-};

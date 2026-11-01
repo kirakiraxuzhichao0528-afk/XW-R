@@ -1759,17 +1759,6 @@ void AXWDemoPlayerController::OpenPromote(FPersonHandle Person)
 		SetCameraLocked(true);
 		WebUI->RefreshSoon();
 	}
-	if (!bPromoteOpen)
-	{
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		PromoteRoot = SNew(SXWPromotePanel)
-			.DataGetter([WeakThis]() -> const FXWPromoteData* { return WeakThis.IsValid() ? &WeakThis->PromoteData : nullptr; })
-			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePromote(); } })
-			.OnAction_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnPromoteAction(Code, Index); } });
-		GEngine->GameViewport->AddViewportWidgetContent(PromoteRoot.ToSharedRef(), ZOrderPauseMenu - 5);
-		bPromoteOpen = true;
-		SetCameraLocked(true);
-	}
 	RestoreInputAfterNotice();
 }
 
@@ -1869,16 +1858,6 @@ void AXWDemoPlayerController::OpenGameOver(bool bAwakening)
 		RestoreInputAfterNotice();
 		return;
 	}
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	GameOverRoot = SNew(SXWGameOverPanel)
-		.Data(GameOverData)
-		.OnLoad_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseGameOver(); WeakThis->OpenLoadPage(); } })
-		.OnMainMenu_Lambda([WeakThis]() { if (AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr) { M->ReturnToFrontEnd(); } })
-		.OnStay_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseGameOver(); } });   // 留下来看地图：回合已经不能再过
-	GEngine->GameViewport->AddViewportWidgetContent(GameOverRoot.ToSharedRef(), ZOrderPauseMenu - 4);
-	bGameOverOpen = true;
-	SetCameraLocked(true);
-	RestoreInputAfterNotice();
 }
 
 void AXWDemoPlayerController::CloseGameOver()
@@ -1919,17 +1898,6 @@ void AXWDemoPlayerController::OpenCraft(FCityHandle City)
 		bCraftOpen = true;
 		SetCameraLocked(true);
 		WebUI->RefreshSoon();
-	}
-	if (!bCraftOpen)
-	{
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		CraftRoot = SNew(SXWCraftPanel)
-			.DataGetter([WeakThis]() -> const FXWCraftData* { return WeakThis.IsValid() ? &WeakThis->CraftData : nullptr; })
-			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseCraft(); } })
-			.OnAction_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnCraftAction(Code, Index); } });
-		GEngine->GameViewport->AddViewportWidgetContent(CraftRoot.ToSharedRef(), ZOrderPauseMenu - 5);
-		bCraftOpen = true;
-		SetCameraLocked(true);
 	}
 	RestoreInputAfterNotice();
 }
