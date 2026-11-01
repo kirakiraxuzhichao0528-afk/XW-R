@@ -3,6 +3,13 @@
 #include "UI/SXWCraftPanel.h"
 
 #include "UI/XWStyle.h"
+#include "World/YieldTypes.h"
+#include "Entity/PersonTypes.h"
+#include "World/Holdings.h"
+#include "World/Family.h"
+#include "World/AIRules.h"
+#include "World/Rules.h"
+#include "World/Aptitude.h"
 #include "UI/XWWidgets.h"
 
 #include "Entity/AttributeTypes.h"
@@ -206,6 +213,12 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 			Card.Why = Check == ECraftCheck::Ok ? FString() : FString(XWCrafting::GetCheckName(Check));
 		}
 		Card.bReady = Card.Why.IsEmpty();
+		if (State.Patron.IsSet())   // 个人出钱：他对这一类的适性档，不合身（倍数 < 1）的灰着（L9c 配装）
+		{
+			const EAptitudeGrade G = XWAptitude::GetGrade(World, State.Patron, Def->GearClass);
+			Card.Fit = XWText::Fmt(TEXT("CraftPanel.Fit"), TEXT("Class"), FText::FromString(GetGearClassName(Def->GearClass)), TEXT("Grade"), FText::FromString(GetAptitudeGradeId(G)));
+			Card.bUnfit = G == EAptitudeGrade::B || G == EAptitudeGrade::C;
+		}
 		Out.Cards.Add(Card);
 	}
 	const FEquipmentDef* Def = XWEquipment::Find(State.Equipment);
@@ -254,6 +267,12 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 			FXWCraftItemRow& Row = Out.Options[I];
 			Row.Label = RowLabel(Row.Item, Counts[I]);
 		}
+		// 留给晋升的件（L9c）：和规则兜底同一套挑法，只给接下来要升的几个人留；灰着写留给谁
+		const TMap<FItemHandle, FPersonHandle> Reserved = XWRules::GetPromotionReservations(World, City->Civilization, Can, (int32)XWAIRules::GetThreshold(TEXT("CraftPromoteReserve")));
+		for (FXWCraftItemRow& Row : Out.Options)
+		{
+			if (const FPersonHandle* Who = Reserved.Find(Row.Item)) { Row.Reserved = XWText::Fmt(TEXT("CraftPanel.Reserved"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, *Who))); }
+		}
 	}
 
 	// 奇珍：存量够的每种一项
@@ -299,6 +318,31 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 		if (Tier == EGearTier::Mythic) { Out.Preview += TEXT("\n") + XWText::Fmt(TEXT("CraftPanel.AffixPool3"), TEXT("Pool"), FText::FromString(PoolText(Def->AffixPool3))); }
 	}
 
+	// 谁出钱（L9c 个人出钱打造）：城库，或主角、神授的人自己出（料照首都集市当场买）
+	{
+		FXWCraftPatron& CityRow = Out.Patrons.AddDefaulted_GetRef();
+		CityRow.Label = XWText::Str(TEXT("CraftPanel.PatronCity"));
+		CityRow.bSelected = !State.Patron.IsSet();
+		for (FPersonHandle H : Civ->People)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P || !(P->bProtagonist || P->bGranted)) { continue; }
+			FXWCraftPatron& Row = Out.Patrons.AddDefaulted_GetRef();
+			Row.Person = H;
+			Row.bSelected = H == State.Patron;
+			Row.Label = XWText::Fmt(TEXT("CraftPanel.PatronRow"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(World, H)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(XWHoldings::Get(World, FHolder::OfPerson(H), EYieldType::Gold))));
+		}
+	}
+	if (State.Patron.IsSet() && !State.Picks.Contains(FItemHandle()))
+	{
+		FCraftOrder PatronOrder = Order;
+		PatronOrder.Patron = State.Patron;
+		const float Buy = XWCrafting::GetPatronPurchaseCost(World, State.City, PatronOrder);
+		const float Gold = XWCrafting::GetGoldCost(State.Equipment);
+		Out.PatronCost = XWText::Fmt(TEXT("CraftPanel.PatronCost"), TEXT("Buy"), XWText::Int(FMath::RoundToInt(Buy)), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Gold)), TEXT("Total"), XWText::Int(FMath::RoundToInt(Buy + Gold)),
+			TEXT("Have"), XWText::Int(FMath::RoundToInt(XWHoldings::Get(World, FHolder::OfPerson(State.Patron), EYieldType::Gold))));
+	}
+
 	// 挂上：走「挂区域项目」，带单子
 	Out.Command.Verb = ECommandVerb::StartProject;
 	Out.Command.Issuer = Obs.Issuer;
@@ -306,6 +350,7 @@ void XWCraftPanel::Build(const FXWWorld& World, const FXWCraftState& State, FXWC
 	Out.Command.Id = Parts.Project;
 	Out.Command.Ids = { State.Equipment, State.Luxury };
 	Out.Command.Items = State.Picks;
+	Out.Command.Target = State.Patron;   // 个人出钱（空 = 城库）
 	if (State.Picks.Contains(FItemHandle())) { Out.Why = XWText::Str(TEXT("CraftPanel.PicksIncomplete")); return; }
 	if (State.Luxury.IsNone()) { Out.Why = XWText::Str(TEXT("CraftPanel.NoLuxury")); return; }
 	const FCommandResult Check = XWCommand::Check(World, Out.Command);

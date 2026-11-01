@@ -9,6 +9,14 @@
 #include "UI/XWWebTopicsPerson.h"
 
 #include "UI/SXWPersonPanel.h"
+#include "World/YieldTypes.h"
+#include "World/ResourceTypes.h"
+#include "World/Market.h"
+#include "World/ItemTypes.h"
+#include "World/Items.h"
+#include "World/Holdings.h"
+#include "World/EquipmentTypes.h"
+#include "World/Aptitude.h"
 #include "Entity/LifeStage.h"
 #include "Core/XWText.h"
 #include "Entity/AttributeTypes.h"
@@ -425,6 +433,75 @@ namespace XWWebPersonTopic
 		}
 		if (bOwn) { for (const FXWPanelAction& A : D.Actions) { Actions.Add(MakeShared<FJsonValueObject>(ActionJson(A))); } }   // 别国的人不能下他的指令（只能送礼）
 		O->SetArrayField(TEXT("actions"), Actions);
+
+		// 适性（L9c 配装，界面统一更新 B7）：五类武器、三种甲的档与分数，定没定型；穿着的合不合身、武器 × 术式的搭配
+		if (bSee)
+		{
+			TArray<TSharedPtr<FJsonValue>> Apt, Fits;
+			for (int32 K = 0; K < (int32)EGearClass::Num; ++K)
+			{
+				const EGearClass Cls = (EGearClass)K;
+				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+				E->SetStringField(TEXT("name"), GetGearClassName(Cls));
+				E->SetStringField(TEXT("grade"), GetAptitudeGradeId(XWAptitude::GetGrade(World, Who, Cls)));
+				E->SetNumberField(TEXT("score"), XWAptitude::GetScore(World, Who, Cls));
+				E->SetBoolField(TEXT("armor"), IsArmorClass(Cls));
+				Apt.Add(MakeShared<FJsonValueObject>(E));
+			}
+			for (FItemHandle Item : P->EquipSlots)
+			{
+				const FItemInstance* It = World.Items.Find(Item);
+				const FEquipmentDef* Def = It ? XWEquipment::Find(It->DefId) : nullptr;
+				if (!Def) { continue; }
+				const EAptitudeGrade G = XWAptitude::GetGrade(World, Who, Def->GearClass);
+				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+				E->SetStringField(TEXT("name"), XWItems::Describe(World, Item));
+				E->SetStringField(TEXT("cls"), GetGearClassName(Def->GearClass));
+				E->SetStringField(TEXT("grade"), GetAptitudeGradeId(G));
+				E->SetNumberField(TEXT("mult"), XWAptitude::GetGearMultiplier(World, Who, *It));
+				Fits.Add(MakeShared<FJsonValueObject>(E));
+				if (!IsArmorClass(Def->GearClass) && G <= EAptitudeGrade::A) { O->SetStringField(TEXT("synergy"), GetGearClassId(Def->GearClass)); }   // 武器适性 ≥ A 时这一类的搭配生效
+			}
+			O->SetArrayField(TEXT("aptitude"), Apt);
+			O->SetArrayField(TEXT("fits"), Fits);
+			O->SetBoolField(TEXT("frozen"), XWAptitude::IsFrozen(World, Who));
+		}
+		// 个人持有（B7、C1 人物那半）：金币、身上的奇珍份数、带着的东西（主角、神授的人能寄卖到他所在的城）
+		if (bOwn)
+		{
+			O->SetNumberField(TEXT("gold"), XWHoldings::Get(World, FHolder::OfPerson(Who), EYieldType::Gold));
+			TArray<TPair<FName, int32>> Lux;
+			XWHoldings::GetOwnLuxuries(World, Who, Lux);
+			TArray<TSharedPtr<FJsonValue>> LuxJson, HeldJson;
+			for (const TPair<FName, int32>& L : Lux)
+			{
+				const FResourceDefinition* Res = XWResources::Find(L.Key);
+				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+				E->SetStringField(TEXT("name"), Res ? Res->DisplayName : L.Key.ToString());
+				E->SetNumberField(TEXT("units"), L.Value);
+				LuxJson.Add(MakeShared<FJsonValueObject>(E));
+			}
+			const FCityHandle Here = World.GetCities().GetCityOf(Who);
+			const bool bDirected = P->bProtagonist || P->bGranted;
+			TArray<FItemHandle> Held;
+			XWItems::GetHeldBy(World, Who, Held);
+			for (FItemHandle Item : Held)
+			{
+				const bool bConsigned = XWMarket::IsConsigned(World, Item);
+				const FCityHandle At = bConsigned ? XWMarket::GetListingCity(World, Item) : Here;
+				const FCommandResult Check = XWMarket::CheckConsign(World, Who, Item, At, bConsigned);
+				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+				E->SetStringField(TEXT("item"), FString::Printf(TEXT("%d.%d"), Item.Index, Item.Generation));
+				E->SetStringField(TEXT("name"), XWItems::Describe(World, Item));
+				E->SetStringField(TEXT("city"), FString::Printf(TEXT("%d.%d"), At.Index, At.Generation));
+				E->SetBoolField(TEXT("consigned"), bConsigned);
+				E->SetBoolField(TEXT("ok"), bDirected && Check.bOk);
+				E->SetStringField(TEXT("why"), Check.bOk ? FString() : Check.Text);
+				HeldJson.Add(MakeShared<FJsonValueObject>(E));
+			}
+			O->SetArrayField(TEXT("qizhen"), LuxJson);
+			O->SetArrayField(TEXT("held"), HeldJson);
+		}
 		return O;
 	}
 }

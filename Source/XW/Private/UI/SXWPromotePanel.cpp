@@ -2,6 +2,9 @@
 
 #include "UI/SXWPromotePanel.h"
 #include "World/Mutations.h"
+#include "World/ProjectTypes.h"
+#include "Entity/CityTypes.h"
+#include "World/Market.h"
 #include "World/Wonders.h"
 
 #include "UI/XWStyle.h"
@@ -214,7 +217,49 @@ void XWPromotePanel::Build(const FXWWorld& World, const FXWPromoteState& State, 
 			FXWPromoteItemRow& Row = Out.Options[I];
 			Row.Label = XWItems::Describe(World, Row.Item) + (Counts[I] > 1 ? FString::Printf(TEXT(" ×%d"), Counts[I]) : FString())
 				+ (Row.bOvertier ? XWText::Str(TEXT("PromotePanel.Perfect")) : FString());
+			Row.Source = XWText::Str(TEXT("PromotePanel.FromSelf"));
 		}
+	}
+
+	// 身上不够时从哪来（L9c 界面统一更新 B5）：首都库（王能赐）、在凝的城、集市上挂着的
+	{
+		auto Fits = [&World, &Pathway, Cost](FItemHandle H)
+		{
+			const FItemInstance* It = World.Items.Find(H);
+			const FItemDef* ItemDef = It ? XWItems::FindDef(It->DefId) : nullptr;
+			const int32 Over = It ? (int32)It->Tier - (int32)Cost->Tier : -1;
+			return ItemDef && ItemDef->Category == XWItems::GetAppeasementCategory() && Over >= 0 && Over <= 1 && XWSequence::FitsPathway(Pathway, It->DefId);
+		};
+		TArray<FItemHandle> Vault;
+		XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Vault);
+		int32 InVault = 0;
+		for (FItemHandle H : Vault) { if (Fits(H)) { ++InVault; } }
+		int32 Condensing = 0;
+		TArray<FCityHandle> Mine;
+		World.GetCities().GetCitiesOf(P->Civilization, Mine);
+		for (FCityHandle C : Mine)
+		{
+			const FCity* Ci = World.GetCities().Find(C);
+			if (Ci && Ci->Projects.ContainsByPredicate([](const FActiveProject& A) { return A.ProjectId == FName(TEXT("CondenseReason")); })) { ++Condensing; }
+		}
+		Out.Stock = XWText::Fmt(TEXT("PromotePanel.Stock"), TEXT("Vault"), XWText::Int(InVault), TEXT("Condensing"), XWText::Int(Condensing));
+		TArray<FCityHandle> Markets;
+		XWMarket::GetMarketsFor(World, State.Person, Markets);
+		int32 OnSale = 0;
+		float Lowest = 0.0f;
+		for (FCityHandle M : Markets)
+		{
+			TArray<FItemHandle> Listed;
+			XWMarket::GetListed(World, M, Listed);
+			for (FItemHandle H : Listed)
+			{
+				if (!Fits(H)) { continue; }
+				const float Price = XWMarket::GetPrice(World, M, H, State.Person);
+				Lowest = OnSale == 0 ? Price : FMath::Min(Lowest, Price);
+				++OnSale;
+			}
+		}
+		Out.Market = OnSale > 0 ? XWText::Fmt(TEXT("PromotePanel.Market"), TEXT("Count"), XWText::Int(OnSale), TEXT("Gold"), XWText::Int(FMath::RoundToInt(Lowest))) : XWText::Str(TEXT("PromotePanel.MarketNone"));
 	}
 
 	// 神赐：主教时 9 选 1（3c-2；第 4 步 4e-3 起含领域，按打法分组）；信徒、司祭不选。神赐不分品级，标题写种类与距离

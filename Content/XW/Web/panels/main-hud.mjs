@@ -8,7 +8,7 @@ const LENSES = [['None', 'compass'], ['Yield', 'wheat'], ['Improve', 'hammer_dro
 const KEYS = ['CourtNav.Memorials', 'CourtNav.MemorialsEn', 'CourtNav.Policy', 'CourtNav.PolicyEn', 'CourtNav.Oracle', 'CourtNav.OracleEn',
   'CourtNav.StarChart', 'CourtNav.StarChartEn', 'Web.Nav.Edicts', 'Web.Nav.EdictsEn', 'Web.Nav.Diplo', 'Web.Nav.DiploEn', 'Web.Nav.People', 'Web.Nav.PeopleEn',
   'Web.Feed.Title', 'Web.Feed.En', 'Web.Feed.Todo', 'Web.Feed.News', 'NotifyBar.Dismiss', 'NotifyBar.PutOff', 'NotifyBar.PutOffTip',
-  'Web.Turn.En', 'Web.Voice.Label', 'Web.Voice.Hint', 'Web.Nav.Dispatch', 'Web.Nav.DispatchEn', 'Web.Nav.Log', 'Web.Nav.LogEn', 'Web.Mini.Title', ...LENSES.map(x => 'Web.Mini.Lens.' + x[0])];
+  'Web.Turn.En', 'Web.Voice.Label', 'Web.Voice.Hint', 'Web.Nav.Dispatch', 'Web.Nav.DispatchEn', 'Web.Nav.Log', 'Web.Nav.LogEn', 'Web.Nav.Market', 'Web.Nav.MarketEn', 'Web.Mini.Title', ...LENSES.map(x => 'Web.Mini.Lens.' + x[0])];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const TAG = [['!', 'var(--crimson)'], ['·', 'var(--gold)'], ['', 'var(--bone)']];
 const TERRAIN = { w: '#16303d', s: '#20485a', g: '#4a5a33', p: '#6b6a3c', f: '#2f4a2c', h: '#6a5a45', m: '#8a8580', d: '#9c8456', t: '#7a8a86', u: '#0b0709' };
@@ -49,7 +49,7 @@ export async function mountMainHud(root) {
       + bigTile('edicts', 'quill', 'Web.Nav.Edicts', 'Web.Nav.EdictsEn', '', 0, false)
       + bigTile('oracle', 'cards', 'CourtNav.Oracle', 'CourtNav.OracleEn', h.oracle, 0, /待|未|pending/i.test(h.oracle || ''))
       + `<div class="minor">${smallTile('stars', 'crystal', 'CourtNav.StarChart', 'CourtNav.StarChartEn')}${smallTile('regime', 'columns', 'CourtNav.Policy', 'CourtNav.PolicyEn')}`
-      + `${smallTile('diplo', 'hands', 'Web.Nav.Diplo', 'Web.Nav.DiploEn')}${smallTile('king', 'person', 'Web.Nav.People', 'Web.Nav.PeopleEn')}${smallTile('log', 'book', 'Web.Nav.Log', 'Web.Nav.LogEn')}</div>`;
+      + `${smallTile('diplo', 'hands', 'Web.Nav.Diplo', 'Web.Nav.DiploEn')}${smallTile('king', 'person', 'Web.Nav.People', 'Web.Nav.PeopleEn')}${smallTile('market', 'coins_pile', 'Web.Nav.Market', 'Web.Nav.MarketEn')}${smallTile('log', 'book', 'Web.Nav.Log', 'Web.Nav.LogEn')}</div>`;
     drawMini(h);
 
     const evs = h.events || [];
@@ -69,7 +69,7 @@ export async function mountMainHud(root) {
       <button class="ribbon" data-act="endturn" data-hit><b>${esc(h.turnButton)}</b><span>${esc(t('Web.Turn.En'))}</span></button></div>`;
     hint.innerHTML = `${ico('bubble')}${esc(t('Web.Voice.Hint'))}`;
 
-    root.querySelectorAll('.hud-nav [data-act], .hud-act [data-act]').forEach(b => b.onclick = () => action(b.dataset.act));
+    root.querySelectorAll('.hud-nav [data-act], .hud-act [data-act]').forEach(b => b.onclick = () => b.dataset.act === 'market' ? window.__xw.open('market') : action(b.dataset.act));   // 集市页只在网页这边
     feed.querySelectorAll('[data-note]').forEach(b => b.onclick = () => action('notify', b.dataset.note));
     feed.querySelectorAll('[data-dismiss]').forEach(b => b.onclick = () => action('dismiss', b.dataset.dismiss));
     reportRects();

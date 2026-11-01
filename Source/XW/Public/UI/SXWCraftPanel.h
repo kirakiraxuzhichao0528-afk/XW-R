@@ -21,6 +21,8 @@ struct FXWCraftState
 	FName Luxury;
 	/** 展开「换…」的是第几件（INDEX_NONE = 没展开） */
 	int32 OpenSlot = INDEX_NONE;
+	/** 谁出钱（L9c 个人出钱打造）：空 = 城库；主角、神授的人自己出，料照首都集市当场买 */
+	FPersonHandle Patron;
 };
 
 /** 一件能打的装备 */
@@ -33,6 +35,9 @@ struct FXWCraftCard
 	/** 按默认挑法凑得出一张合规的单子；凑不出灰着写原因 */
 	bool bReady = false;
 	FString Why;
+	/** 个人出钱时出钱的人对这一类的适性（L9c 界面统一更新 B6）；不合身（倍数 < 1）的灰着 */
+	FString Fit;
+	bool bUnfit = false;
 };
 
 /** 一件安抚物的位置或一个能换上的选项 */
@@ -40,6 +45,16 @@ struct FXWCraftItemRow
 {
 	FString Label;
 	FItemHandle Item;
+	/** 留给接下来要升的人（B6）：「留给某某」，灰着 */
+	FString Reserved;
+};
+
+/** 一个能出钱的（B6）：城库，或主角、神授的人 */
+struct FXWCraftPatron
+{
+	FPersonHandle Person;
+	FString Label;
+	bool bSelected = false;
 };
 
 /** 一种能用的奇珍 */
@@ -62,6 +77,9 @@ struct FXWCraftData
 	int32 OpenSlot = INDEX_NONE;
 	TArray<FXWCraftItemRow> Options;
 	TArray<FXWCraftLuxury> Luxuries;
+	TArray<FXWCraftPatron> Patrons;
+	/** 个人出钱：照首都集市买料多少、打造金币多少、一共、他身上有多少 */
+	FString PatronCost;
 	FString Strategic;
 	FString Preview;
 	bool bCanStart = false;

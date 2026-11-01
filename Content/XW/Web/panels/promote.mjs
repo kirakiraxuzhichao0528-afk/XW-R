@@ -7,7 +7,7 @@ import { t, needText, subscribe, action, ico, reportRects, ready, isGame } from 
 
 const P = 'PromotePanel.', C = 'CraftPanel.';
 const KEYS = [...['Gates', 'Appeasements', 'GodSkill', 'Preview', 'Promote', 'Cancel', 'Swap', 'Pick', 'Picked', 'TakenBy', 'NoOption', 'Playstyle', 'PickGodSkill'].map(k => P + k),
-  ...['Equipment', 'Appeasements', 'Luxury', 'Preview', 'Start', 'Cancel', 'Swap', 'NoOption', 'NoLuxury', 'PickEquipment'].map(k => C + k),
+  ...['Equipment', 'Appeasements', 'Luxury', 'Preview', 'Start', 'Cancel', 'Swap', 'NoOption', 'NoLuxury', 'PickEquipment', 'PatronHead'].map(k => C + k),
   'Web.Promote.En', 'Web.Craft.En'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -73,7 +73,7 @@ function mountDialog(root, topic, icon, ghost, renderBody) {
 function slots(d, swapCode, pickCode, prefix) {
   const cells = d.picks.map((r, i) => `<button class="slot ${r.filled ? 'fill' : ''} ${r.overtier ? 'over' : ''} ${d.openSlot === i ? 'open' : ''}" data-a="${swapCode} ${i}" title="${esc(t(prefix + 'Swap'))}">
       ${ico(r.filled ? 'chalice' : 'hand')}<small>${esc(r.label)}</small></button>`).join('');
-  const opts = d.openSlot >= 0 ? `<div class="opts">${d.options.length ? d.options.map((o, i) => `<button class="opt ${o.current ? 'cur' : ''} ${o.overtier ? 'over' : ''}" data-a="${pickCode} ${i}">${ico('chalice')}<span>${esc(o.label)}</span></button>`).join('')
+  const opts = d.openSlot >= 0 ? `<div class="opts">${d.options.length ? d.options.map((o, i) => `<button class="opt ${o.current ? 'cur' : ''} ${o.overtier ? 'over' : ''}" data-a="${pickCode} ${i}" ${o.off ? 'disabled' : ''}>${ico('chalice')}<span>${esc(o.label)}${o.note ? `<small class="${o.off ? 'why' : 'dim'}">${esc(o.note)}</small>` : ''}</span></button>`).join('')
     : `<p class="dim">${esc(t(prefix + 'NoOption'))}</p>`}</div>` : '';
   return `<p class="dim">${esc(d.need)}</p><div class="slots">${cells}</div>${opts}`;
 }
@@ -90,7 +90,7 @@ function promoteBody(d) {
   });
   return `<div class="cols"><div class="col">
       ${sec('stars', t(P + 'Gates'))}<div class="parts">${parts}</div>
-      ${sec('chalice', t(P + 'Appeasements'))}${slots(d, 0, 1, P)}
+      ${sec('chalice', t(P + 'Appeasements'))}${slots(d, 0, 1, P)}${d.stock ? `<p class="dim">${esc(d.stock)}</p>` : ''}${d.market ? `<p class="dim">${esc(d.market)}</p>` : ''}
       ${sec('', t(P + 'Preview'))}<p class="prev ${d.chance < 1 ? 'risk' : ''}">${esc(d.preview)}</p>
     </div>${d.skills.length ? `<div class="col skills">${sec('voice', t(P + 'GodSkill'))}${skills}</div>` : ''}</div>
     <div class="acts"><button class="jb red" data-a="10 0" ${d.canPromote ? '' : 'disabled'}><span class="jd">${ico('stars')}</span><span class="jt"><b>${esc(t(P + 'Promote'))}</b><small>ASCEND</small></span></button>
@@ -99,12 +99,13 @@ function promoteBody(d) {
 }
 
 function craftBody(d) {
-  const cards = d.cards.map((c, i) => `<button class="gear ${c.selected ? 'cur' : ''} ${c.ready ? '' : 'off'}" data-a="0 ${i}">${ico(c.ready ? 'crossed_swords' : 'broken_shield')}<span><b>${esc(c.title)}</b><small>${esc(c.detail)}</small>${c.ready ? '' : `<small class="why">${esc(c.why)}</small>`}</span></button>`).join('');
+  const cards = d.cards.map((c, i) => `<button class="gear ${c.selected ? 'cur' : ''} ${c.ready ? '' : 'off'} ${c.unfit ? 'unfit' : ''}" data-a="0 ${i}">${ico(c.ready ? 'crossed_swords' : 'broken_shield')}<span><b>${esc(c.title)}</b><small>${esc(c.detail)}</small>${c.fit ? `<small class="${c.unfit ? 'why' : 'fit'}">${esc(c.fit)}</small>` : ''}${c.ready ? '' : `<small class="why">${esc(c.why)}</small>`}</span></button>`).join('');
+  const patrons = (d.patrons || []).length > 1 ? `${sec('gold', t(C + 'PatronHead'))}<div class="tg">${d.patrons.map((p, i) => `<button aria-pressed="${p.selected}" data-a="4 ${i}">${esc(p.label)}</button>`).join('')}</div>` : '';   // 谁出钱：城库，或主角、神授的人（L9c）
   const lux = d.luxuries.length ? `<div class="tg">${d.luxuries.map((l, i) => `<button aria-pressed="${l.selected}" data-a="3 ${i}">${esc(l.label)}</button>`).join('')}</div>` : `<p class="dim">${esc(t(C + 'NoLuxury'))}</p>`;
-  return `<div class="cols"><div class="col">${sec('hammer_drop', t(C + 'Equipment'))}<div class="gears">${cards || `<p class="dim">${esc(t(C + 'PickEquipment'))}</p>`}</div></div>
+  return `<div class="cols"><div class="col">${patrons}${sec('hammer_drop', t(C + 'Equipment'))}<div class="gears">${cards || `<p class="dim">${esc(t(C + 'PickEquipment'))}</p>`}</div></div>
     <div class="col">${sec('chalice', t(C + 'Appeasements'))}${slots(d, 1, 2, C)}
       ${sec('coins_pile', t(C + 'Luxury'))}${lux}<p class="dim">${esc(d.strategic)}</p>
-      ${sec('', t(C + 'Preview'))}<p class="prev">${esc(d.preview)}</p></div></div>
+      ${sec('', t(C + 'Preview'))}<p class="prev">${esc(d.preview)}</p>${d.patronCost ? `<p class="prev">${esc(d.patronCost)}</p>` : ''}</div></div>
     <div class="acts"><button class="jb red" data-a="10 0" ${d.canStart ? '' : 'disabled'}><span class="jd">${ico('hammer_drop')}</span><span class="jt"><b>${esc(t(C + 'Start'))}</b><small>QUEUE</small></span></button>
       <button class="jb blk" data-close><span class="jd">${ico('hand')}</span><span class="jt"><b>${esc(t(C + 'Cancel'))}</b><small>CANCEL</small></span></button>
       <small class="why">${esc(d.why)}</small></div>`;
@@ -118,6 +119,10 @@ export function mountPromote(root) {
 }
 
 const CSS = `
+.forge-page .opt small { display: block; font-size: 11px; }
+.forge-page .opt[disabled] { opacity: .55; cursor: not-allowed; }
+.forge-page .gear.unfit { opacity: .7; }
+.forge-page .gear .fit { color: var(--teal, #8fd3c7); }
 .forge-page { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(11,7,9,.78); z-index: 18; animation: fgIn .25s ease; }
 @keyframes fgIn { from { opacity: 0; } to { opacity: 1; } }
 .forge-page .fcard { background: rgba(20,14,18,.95); width: min(1180px, calc(100% - 48px)); max-height: calc(100% - 64px); display: flex; flex-direction: column; box-sizing: border-box; }

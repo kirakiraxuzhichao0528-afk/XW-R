@@ -897,7 +897,7 @@ namespace
 	 * 照规则兜底的挑法挑出这几件、拿着它们一升就成的，留下这几件；没人能升就不占，打造、集市照常。
 	 * MaxPeople：只给本国名单上前几个能升的人留（打造用，L9c 信徒过半用户定甲：每国每回合只升 1 人，给几百人同时留件会让打造永远拿不到料）
 	 */
-	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople = MAX_int32);
+	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople = MAX_int32, TMap<FItemHandle, FPersonHandle>* OutWho = nullptr);
 	TArray<FItemHandle> PickPromotionItems(const FXWWorld& World, FPersonHandle H, const FPerson& P, const TArray<FItemHandle>& SharedStock);
 
 	/** 集市不挂给晋升留的安抚物（三级交易，L8c6b） */
@@ -922,7 +922,7 @@ namespace
 		return Sorted;
 	}
 
-	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople)
+	TSet<FItemHandle> ReservedForPromotion(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople, TMap<FItemHandle, FPersonHandle>* OutWho)
 	{
 		TSet<FItemHandle> Out;
 		int32 People = 0;
@@ -939,7 +939,7 @@ namespace
 			if (Items.Num() == 0 || XWSequence::CanPromote(World, H, City, NAME_None, Items) != EBreakthroughResult::Ok) { continue; }   // 神性、理性还不够也不留
 			for (FItemHandle I : Items)
 			{
-				if (Stock.Contains(I)) { Out.Add(I); }
+				if (Stock.Contains(I)) { Out.Add(I); if (OutWho) { OutWho->Add(I, H); } }
 				Left.Remove(I);
 			}
 			if (++People >= MaxPeople) { break; }
@@ -5668,6 +5668,13 @@ void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItem
 	XWItems::GetStoredIn(World, World.GetCities().GetCapitalOf(P->Civilization), Stock);
 	Stock.Sort();
 	Out = PickPromotionItems(World, Person, *P, Stock);   // 首都库里的要赐到他身上才算数（L9c 交易第二轮），这里只问「赐了能不能凑齐」
+}
+
+TMap<FItemHandle, FPersonHandle> GetPromotionReservations(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople)
+{
+	TMap<FItemHandle, FPersonHandle> Who;
+	ReservedForPromotion(World, Civ, Stock, MaxPeople, &Who);
+	return Who;
 }
 
 FConfidenceDiag GetConfidenceDiag(const FXWWorld& World)

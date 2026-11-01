@@ -185,6 +185,12 @@ CraftPanel.Start,挂上
 CraftPanel.Strategic,战略资源：要 {Units} 份，结算时从存量最多的依次扣（现有：{Stocks}）
 CraftPanel.StrategicNone,战略资源：不要
 CraftPanel.Swap,换…
+CraftPanel.Reserved,留给{Name}晋升
+CraftPanel.Fit,{Class}适性 {Grade}
+CraftPanel.PatronHead,谁出钱
+CraftPanel.PatronCity,城库
+CraftPanel.PatronRow,{Name}（{Gold} 金）
+CraftPanel.PatronCost,个人出钱：料照首都集市买 {Buy} 金 + 打造 {Gold} 金 = {Total} 金；身上 {Have} 金
 CraftPanel.Title,打造 · 「{City}」的铸炉区 · {Turns} 回合
 
 DealTable.Accept,同意
@@ -424,6 +430,10 @@ PromotePanel.KindRange,{Kind} · 距离 {Range}
 PromotePanel.KindRounds,{Kind} · 最多 {Rounds} 回合
 PromotePanel.Playstyle,打法：{Name}
 PromotePanel.Swap,换…
+PromotePanel.FromSelf,身上带着的
+PromotePanel.Stock,首都库里这一档能顶的 {Vault} 件（王能赐）· {Condensing} 座城在凝固理性
+PromotePanel.Market,集市上挂着 {Count} 件能顶的，最低 {Gold} 金
+PromotePanel.MarketNone,集市上没有挂着能顶的
 PromotePanel.Title,晋升：{Name} · {From} → {To}{Where}
 
 StarChart.Boost,灵感：{Condition}{State}

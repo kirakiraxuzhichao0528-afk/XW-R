@@ -17,6 +17,91 @@ Web.Nav.Dispatch,派遣
 Web.Nav.DispatchEn,DISPATCH
 Web.Nav.Log,日志
 Web.Nav.LogEn,CHRONICLE
+Web.Nav.Market,集市
+Web.Nav.MarketEn,MARKET
+Web.Stars.Title,星位图
+Web.Stars.En,ASTROLABE · 一切解锁的来源
+Web.Stars.Overview,点亮 {Lit} / {All} 颗
+Web.Stars.Researching,在研：{Name}
+Web.Stars.NoRes,没在研
+Web.Stars.Offers,学者献策（这一手）
+Web.Stars.Dir,志向
+Web.Stars.DirNone,不定
+Web.Stars.Out,每回合 +{Out}
+Web.Stars.Unlocks,解锁
+Web.Stars.Effects,效果
+Web.Stars.Cost,花费
+Web.Stars.CostLine,{Cost}（原价 {Base}）
+Web.Stars.Progress,进度 {Inv} / {Cost}
+Web.Stars.Turns,还要 {Turns} 回合
+Web.Stars.Boost,灵感：{Text}（达成了便宜四成）
+Web.Stars.BoostDone,灵感已达成 {Text}
+Web.Stars.Spread,关系好的 {Count} 国已经点亮（便宜一些）
+Web.Stars.Pre,前置
+Web.Stars.Post,通往
+Web.Stars.Research,研究这颗
+Web.Stars.Reset,复位（R）
+Web.Stars.Layer,第 {Layer} 层
+Web.Stars.First,开局点亮
+Web.Stars.LitCount,{Lit} / {All}
+Web.Stars.Ancient,远古
+Web.Stars.Classical,古典
+Web.Stars.Missing,还差：{What}
+Web.Stars.Filter.all,全部
+Web.Stars.Filter.offer,这一手
+Web.Stars.Filter.avail,能研
+Web.Stars.Filter.lit,已点亮
+Web.Stars.Filter.lock,锁着
+Web.Stars.Gal.T,贤者星河
+Web.Stars.Gal.C,王冠星河
+Web.Stars.Gal.E,秘仪星河
+Web.Stars.GalEn.T,SAGE · 科技
+Web.Stars.GalEn.C,CROWN · 文化
+Web.Stars.GalEn.E,ARCANA · 神性
+Web.City.ToMarket,去集市
+Web.Person.ToMarket,去集市
+Web.Market.Title,集市
+Web.Market.En,MARKET · AUCTION
+Web.Market.Buyer,谁来买卖
+Web.Market.Gold,{Gold} 金
+Web.Market.UseCity,用{City}的库（{Gold} 金）
+Web.Market.CityPurse,城库
+Web.Market.Own,本国
+Web.Market.Ally,同盟 · 开放边界
+Web.Market.Seller,{Name} 寄卖
+Web.Market.MineListed,自己寄卖的
+Web.Market.Buy,买
+Web.Market.BuyUnit,{Gold} 金一份
+Web.Market.Units,{Units} 份
+Web.Market.NoGoods,这里没挂着东西
+Web.Market.NoMarket,够不着任何集市（要在本国、同盟或开放边界的城附近）
+Web.Market.Held,身上带的
+Web.Market.NoHeld,身上没带东西
+Web.Market.Sell,卖给城
+Web.Market.Buyback,城收 {Gold} 金
+Web.Market.Consign,寄卖
+Web.Market.Withdraw,撤回
+Web.Market.Submit,交拍卖会
+Web.Market.OnAuction,在拍卖会上
+Web.Market.Venue,拍卖会
+Web.Market.NoVenue,拍卖会（还没开过）
+Web.Market.Left,还有 {Left} 回合开拍（第 {Turn} 回合）
+Web.Market.Lots,拍品
+Web.Market.NoLots,还没有拍品
+Web.Market.Value,估价 {Gold} 金
+Web.Market.Reserve,起拍 {Gold} 金
+Web.Market.MyBid,出了 {Gold} 金
+Web.Market.Bid,出价
+Web.Market.Cancel,撤回
+Web.Market.CannotJoin,王与城主才能参加拍卖会
+Web.Market.OwnLot,本国交的
+Web.Market.Result,{Venue}开拍了
+Web.Market.ResultLine,成交 {Sold} 件，共 {Total} 金
+Web.Market.ResultTop,最贵的一件：{Top}
+Web.Market.Ok,好
+Web.Market.Tab.buy,买
+Web.Market.Tab.sell,卖 · 寄卖
+Web.Market.Tab.auction,拍卖会
 Web.Mini.Title,小地图
 Web.Mini.Lens.None,地图
 Web.Mini.Lens.Yield,产出
@@ -144,6 +229,20 @@ Web.Edict.Tab.Foreign,对外
 Web.Edict.Tab.City,城务
 Web.Diplo.Edicts,对这一国下令…
 Web.City.Edicts,对这座城下令…
+Web.City.HousingLine,人口 {Pop} / 住房 {Housing}（城本身 {Base} · 建筑 {Buildings} · 区域 {Districts} · 改良 {Improvements}）
+Web.City.FoodLine,粮：产 {Produce} − 吃 {Eat} = {Net}；存 {Stock} / 长下一人要 {Need}
+Web.City.Condense,凝固理性：{Turns} 回合 · 花信仰 {Faith} · 出 {Pieces} 件安抚物
+Web.City.Copy,抄录图纸
+Web.City.CopyLack,{Count} 国没有
+Web.City.CopyNone,没有能抄的图纸（要本国解开了、城里有图书馆）
+Web.City.Role.tile,耕地
+Web.City.Role.specialist,专家
+Web.City.Role.out,外派
+Web.City.Role.idle,闲着
+Web.City.Role.minor,未成年
+Web.City.Locked,锁岗
+Web.City.Granted,神授
+Web.City.PeopleHead,本城的人
 Web.Edict.Tab.Dispatch,派遣
 Web.Edict.Suggested,推荐
 Web.Edict.SuggestWhy,推荐他：这类事看的四维 {Attr} · 对王的恩 {Grace}
@@ -366,6 +465,21 @@ Web.Person.Gear,装备与身上带的
 Web.Person.Skills,术式槽
 Web.Person.Change,换…
 Web.Person.Combat,战斗
+Web.Person.Aptitude,适性
+Web.Person.Frozen,已定型
+Web.Person.FitLine,{Item}：{Class} {Grade}　{Mult}
+Web.Person.Holdings,个人持有
+Web.Person.Gold,金币
+Web.Person.Qizhen,奇珍
+Web.Person.Held,带着的东西
+Web.Person.Consign,寄卖
+Web.Person.Withdraw,撤回
+Web.Person.NoHeld,身上没带东西
+Web.Person.Synergy.Blade,刀剑适性 ≥ A：追击发动率提高
+Web.Person.Synergy.Shield,盾适性 ≥ A：被动受到的伤害减少
+Web.Person.Synergy.Polearm,长兵适性 ≥ A：主动发动率提高
+Web.Person.Synergy.Bow,弓弩适性 ≥ A：追击伤害提高
+Web.Person.Synergy.Focus,法器适性 ≥ A：主动伤害提高
 Web.Person.Attacks,攻击次数
 Web.Person.Range,射程
 Web.Person.Acts,能做的事

@@ -12,6 +12,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Era.h"
+#include "Entity/PersonTypes.h"
 #include "Entity/SequenceTable.h"
 #include "World/Authority.h"
 #include "World/Edicts.h"
@@ -142,6 +143,18 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 				TEXT("Left"), XWText::Int(FMath::Max(0, Need - Have)), TEXT("Rank"), FText::FromString(GetSequenceRankName(XWEra::GetEntryRank(Next))),
 				TEXT("Have"), XWText::Int(Have), TEXT("Need"), XWText::Int(Need));
 		}
+		// 信徒占比（L9c 界面统一更新 B8）：本国信徒及以上几人 / 全国几人，全世界同样一行
+		int32 MineUp = 0, MineAll = 0, WorldUp = 0, WorldAll = 0;
+		World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P)
+		{
+			if (P.IsMonster() || !P.Civilization.IsSet()) { return; }
+			const bool bUp = P.Rank >= ESequenceRank::Believer;
+			++WorldAll; WorldUp += bUp ? 1 : 0;
+			if (P.Civilization == CivHandle) { ++MineAll; MineUp += bUp ? 1 : 0; }
+		});
+		const FString Share = XWText::Fmt(TEXT("TopBar.BelieverShare"), TEXT("Up"), XWText::Int(MineUp), TEXT("All"), XWText::Int(MineAll), TEXT("Pct"), XWText::Int(MineAll > 0 ? FMath::RoundToInt(100.0f * MineUp / MineAll) : 0),
+			TEXT("WorldUp"), XWText::Int(WorldUp), TEXT("WorldAll"), XWText::Int(WorldAll), TEXT("WorldPct"), XWText::Int(WorldAll > 0 ? FMath::RoundToInt(100.0f * WorldUp / WorldAll) : 0));
+		Out.EraNext = Out.EraNext.IsEmpty() ? Share : Out.EraNext + TEXT("\n") + Share;
 	}
 	for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K)
 	{

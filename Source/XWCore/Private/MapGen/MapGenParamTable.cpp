@@ -4,6 +4,8 @@
 
 #include "MapGen/MapGenContext.h"
 #include "Core/XWText.h"
+#include "World/LandmarkTypes.h"
+#include "World/ResourceTypes.h"
 
 // ⚠️ 命名空间沿用编辑器面板原来的 "XWMapGenDebug"，本地化键不变
 
@@ -312,13 +314,29 @@ FString XWMapGenParams::BuildStatsSummary(const FMapGenContext& Context, double 
 		return Land > 0 ? 100.0f * Count / Land : 0.0f;
 	};
 
+	// 内容兜底（L9c 地图 M2；界面统一更新 B9）：神迹放了几座 / 该放几座（小图按陆地少放），资源有几种不够下限
+	const FMapGenParams& Params = Context.GetParams();
+	const int32 WonderTarget = FMath::Min(XWLandmarks::GetAll().Num(), FMath::Max(1, Land / FMath::Max(1, Params.LandmarkLandPerWonder)));
+	const TArray<FResourceDefinition>& Defs = XWPlaceholderResources::Get();
+	TArray<int32> Have;
+	Have.Init(0, Defs.Num());
+	for (int32 Index = 0; Index < HexCount; ++Index) { if (Context.HexResource.IsValidIndex(Index) && Defs.IsValidIndex(Context.HexResource[Index])) { ++Have[Context.HexResource[Index]]; } }
+	int32 Short = 0;
+	for (int32 D = 0; D < Defs.Num(); ++D)
+	{
+		const int32 Min = Defs[D].Class == EResourceClass::Luxury ? Params.GuaranteeLuxuryMin : Defs[D].Class == EResourceClass::Strategic ? Params.GuaranteeStrategicMin : Defs[D].Class == EResourceClass::Bonus ? Params.GuaranteeBonusMin : 0;
+		Short += Have[D] < Min ? 1 : 0;
+	}
+	const FString Guarantee = XWText::Fmt(TEXT("WorldGen.StatsGuarantee"), TEXT("Wonders"), XWText::Int(Context.LandmarkTiles.Num()), TEXT("WonderTarget"), XWText::Int(WonderTarget),
+		TEXT("Carved"), XWText::Int(Context.LandmarkCarved), TEXT("Short"), XWText::Int(Short), TEXT("TopUps"), XWText::Int(Context.ResourceTopUps));
+
 	return XWText::Fmt(TEXT("WorldGen.Stats"),
 		TEXT("Ms"), XWText::Num(GenerationMs, 1), TEXT("Tiles"), XWText::Int(HexCount), TEXT("Land"), XWText::Int(Land), TEXT("LandPct"), XWText::Num(LandPercent, 1),
 		TEXT("Hills"), XWText::Num(OfLand(Hills), 1), TEXT("Mountains"), XWText::Num(OfLand(Mountains), 1), TEXT("River"), XWText::Num(OfLand(RiverAdjacent), 1),
 		TEXT("Lakes"), XWText::Int(Lakes), TEXT("Resources"), XWText::Int(Resources),
 		TEXT("Continents"), XWText::Int(Context.ContinentSizes.Num()), TEXT("Landmarks"), XWText::Int(Context.LandmarkTiles.Num()),
 		TEXT("Retries"), XWText::Int(Context.LandmarkPlacementRetries), TEXT("Starts"), XWText::Int(Context.StartPositions.Num()),
-		TEXT("Tags"), XWText::Int(Context.SemanticTags.Num()));
+		TEXT("Tags"), XWText::Int(Context.SemanticTags.Num())) + TEXT("\n") + Guarantee;
 }
 
 FText XWMapGenDebug::GetViewDisplayName(EMapGenDebugView View)

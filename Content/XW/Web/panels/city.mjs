@@ -14,7 +14,9 @@ const TABS = [
 const YIELD_ICON = { Food: 'wheat', Production: 'hammer_drop', Gold: 'gold', Science: 'scroll_unfurled', Culture: 'laurels', Faith: 'faith', Divinity: 'div' };
 const KEYS = ['Web.Memo.Close', 'Web.City.Edicts', ...TABS.map(x => 'Web.City.Tab.' + x.id), ...['En', 'Capital', 'Pop', 'Current', 'NoEntries', 'Morale', 'Disaster', 'Captives', 'Defense', 'NoCaptive',
   'NoDisaster', 'Plague', 'Drought', 'Immune', 'Fertile', 'Quarantined', 'PlanHead', 'NoPlan', 'Proposed', 'Adopt', 'PlanNote', 'Market', 'NoMarket', 'Ledger', 'ThisYear', 'LastYear',
-  'Due', 'Paid', 'Withheld', 'Graft', 'Available', 'Release', 'Ransom', 'Recruit', 'Execute', 'Done', 'Gold'].map(k => 'Web.City.' + k)];
+  'Due', 'Paid', 'Withheld', 'Graft', 'Available', 'Release', 'Ransom', 'Recruit', 'Execute', 'Done', 'Gold',
+  'HousingLine', 'ToMarket', 'FoodLine', 'Condense', 'Copy', 'CopyLack', 'CopyNone', 'Role.tile', 'Role.specialist', 'Role.out', 'Role.idle', 'Role.minor', 'Locked', 'Granted', 'PeopleHead'].map(k => 'Web.City.' + k)];
+const ROLES = ['tile', 'specialist', 'out', 'idle', 'minor'];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const num = v => Math.round(v * 10) / 10;
 const sec = (icon, title, en = '') => `<div class="sec">${icon ? ico(icon) : ''}<b>${esc(title)}</b>${en ? `<span class="en">${en}</span>` : ''}<span class="dots"></span></div>`;
@@ -45,9 +47,31 @@ export function mountCity(root) {
 
   function yieldsHtml() {
     return `<div class="yields">${(data.yields || []).map(y => `<div class="yld">${ico(YIELD_ICON[y.id] || 'stars')}<b class="num">${y.value >= 0 ? '+' : ''}${num(y.value)}</b><small>${esc(y.name)}</small></div>`).join('')}</div>
-      <div class="row dim"><span>${esc(data.growth)}</span><span>${esc(data.housing)}</span></div>
+      <div class="row dim"><span>${esc(data.growth)}</span><span>${esc(data.housing)}</span></div>${growthHtml()}
       ${sec('hammer_drop', t('Web.City.Current'), 'IN PRODUCTION')}<div class="row"><b class="cur">${esc(data.current)}</b></div>
       ${data.progress >= 0 ? `<div class="bar seg"><i style="width:${Math.round(data.progress * 100)}%"></i></div>` : ''}`;
+  }
+
+  // 住房拆来源、粮拆产与吃（界面统一更新 B3）
+  function growthHtml() {
+    const g = data.growthInfo;
+    if (!g) return '';
+    return `<div class="lines gi"><p>${esc(t('Web.City.HousingLine', { Pop: g.pop, Housing: num(g.housing), Base: num(g.base), Buildings: num(g.buildings), Districts: num(g.districts), Improvements: num(g.improvements) }))}</p>
+      <p>${esc(t('Web.City.FoodLine', { Produce: num(g.produce), Eat: num(g.eat), Net: (g.produce - g.eat >= 0 ? '+' : '') + num(g.produce - g.eat), Stock: num(g.stock), Need: num(g.need) }))}</p></div>`;
+  }
+
+  // 区域页顶上：凝固理性按本国现在的算（B2）；抄录图纸挑一张（C3）
+  function districtsTop() {
+    const c = data.condense, copy = data.copy || [];
+    return `${c ? `<div class="lines"><p>${esc(t('Web.City.Condense', { Turns: c.turns, Faith: num(c.faith), Pieces: c.pieces }))}</p></div>` : ''}
+      ${data.own !== false ? `${sec('scroll_unfurled', t('Web.City.Copy'), 'COPY BLUEPRINT')}${copy.length ? `<div class="pl">${copy.map(x => `<button class="mini" data-copy="${esc(x.id)}">${esc(x.grade)} · ${esc(x.name)}${x.lack ? ` <small>${esc(t('Web.City.CopyLack', { Count: x.lack }))}</small>` : ''}</button>`).join('')}</div>` : `<p class="none">${esc(t('Web.City.CopyNone'))}</p>`}` : ''}`;
+  }
+
+  // 市民一人一行，按耕地 / 专家 / 外派 / 闲着 / 未成年分组（B4）
+  function peopleHtml() {
+    const ps = data.people || [];
+    if (!ps.length) return '';
+    return sec('people', t('Web.City.PeopleHead'), 'CITIZENS') + ROLES.map(r => { const g = ps.filter(p => p.role === r); return g.length ? `<details class="pg" ${r === 'minor' ? '' : 'open'}><summary>${esc(t('Web.City.Role.' + r))} <span class="num">${g.length}</span></summary>${g.map(p => `<div class="pr" data-person="${p.h}"><b>${esc(p.name)}</b><span class="dim">${esc(p.rank)}</span><span>${esc(p.where)}</span>${p.locked ? `<span class="pill">${esc(t('Web.City.Locked'))}</span>` : ''}${p.granted ? `<span class="pill t">${esc(t('Web.City.Granted'))}</span>` : ''}</div>`).join('')}</details>` : ''; }).join('');
   }
 
   function planHtml() {
@@ -62,7 +86,7 @@ export function mountCity(root) {
     const g = (o, k) => o ? num(o[k]?.Gold ?? 0) : 0;
     const ledger = L ? `${sec('scroll_unfurled', t('Web.City.Ledger'), 'LEDGER · GOLD')}<table class="tbl"><tr><th></th><th>${esc(t('Web.City.ThisYear'))}</th><th>${esc(t('Web.City.LastYear'))}</th></tr>
       ${[['Due', 'due', 'lastDue'], ['Paid', 'paid', 'lastPaid'], ['Withheld', 'withheld', 'lastWithheld'], ['Graft', 'graft', 'lastGraft']].map(([k, a, b]) => `<tr><td>${esc(t('Web.City.' + k))}</td><td class="num">${g(L, a)}</td><td class="num">${g(L, b)}</td></tr>`).join('')}</table>` : '';
-    const market = `${sec('coins_pile', t('Web.City.Market'), 'MARKET')}${m.length ? `<div class="lst">${m.map(x => `<div><b>${esc(x.name)}</b><span class="num">${esc(t('Web.City.Gold', { Gold: Math.round(x.price) }))}</span></div>`).join('')}</div>` : `<p class="none">${esc(t('Web.City.NoMarket'))}</p>`}`;
+    const market = `${sec('coins_pile', t('Web.City.Market'), 'MARKET')}<button class="mini" data-market>${esc(t('Web.City.ToMarket'))}</button>${m.length ? `<div class="lst">${m.map(x => `<div><b>${esc(x.name)}</b><span class="num">${esc(t('Web.City.Gold', { Gold: Math.round(x.price) }))}</span></div>`).join('')}</div>` : `<p class="none">${esc(t('Web.City.NoMarket'))}</p>`}`;
     return ledger + market;
   }
 
@@ -94,6 +118,8 @@ export function mountCity(root) {
       case 'defense': return `<div class="lines">${(data.defense || []).map(l => `<p>${esc(l)}</p>`).join('')}</div>` + entryHtml(entriesOf(3)) + captivesHtml();
       case 'disaster': { const d = disasterLines(); return sec('plague_doctor_profile', t('Web.City.Disaster'), 'DISASTER') + (d.length ? d.map(([k, s]) => `<div class="warn ${k}">${esc(s)}</div>`).join('') : `<p class="none">${esc(t('Web.City.NoDisaster'))}</p>`); }
       case 'buy': return `<p class="dim">${esc(data.treasury)}</p>` + entryHtml(entriesOf(1));
+      case 'districts': return districtsTop() + entryHtml(entriesOf(4));
+      case 'people': return peopleHtml() + entryHtml(entriesOf(2));
       default: return entryHtml(entriesOf(tb.page));
     }
   }
@@ -132,6 +158,9 @@ export function mountCity(root) {
     });
     page.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => { const [id, h] = b.dataset.cap.split('|'); run({ Verb: 'IssueEdict', Id: id, Target: h }); });
     const ad = page.querySelector('[data-adopt]'); if (ad) ad.onclick = () => run({ Verb: 'IssueEdict', Id: 'AdoptPlan', TargetCity: data.h });
+    const mk = page.querySelector('[data-market]'); if (mk) mk.onclick = () => window.__xw.open('market', 'buy');
+    page.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => run({ Verb: 'StartProject', City: data.h, Id: 'CopyBlueprint', Ids: [b.dataset.copy] }));   // 抄录图纸：Ids[0] 是哪张
+    page.querySelectorAll('[data-person]').forEach(b => b.onclick = () => action('person.pick', b.dataset.person));   // 选中他：出人物卡
   }
 
   async function run(c) {
@@ -182,6 +211,15 @@ export function mountCity(root) {
 }
 
 const CSS = `
+.city-page .gi p { color: var(--bone-dim); }
+.city-page .pl { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 10px; }
+.city-page .mini { height: 26px; padding: 0 10px; background: transparent; border: 1px solid rgba(239,228,204,.35); font-size: 12px; cursor: pointer; color: var(--bone); }
+.city-page .mini:hover { border-color: var(--gold); color: var(--gold); }
+.city-page .mini small { color: var(--bone-dim); }
+.city-page .pg { margin: 4px 0; }
+.city-page .pg summary { cursor: pointer; font-size: 13px; color: var(--gold); padding: 3px 0; }
+.city-page .pr { display: grid; grid-template-columns: 9em 6em 1fr auto auto; gap: 8px; align-items: center; padding: 3px 8px; font-size: 13px; cursor: pointer; border-bottom: 1px solid rgba(239,228,204,.06); }
+.city-page .pr:hover { background: rgba(233,185,73,.08); }
 .city-page { position: absolute; inset: 0; display: grid; grid-template-columns: 196px minmax(0,1fr) 320px; gap: 16px; padding: 92px 24px 20px; box-sizing: border-box; background: rgba(11,7,9,.45); animation: ctIn .3s ease; }
 @keyframes ctIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
 .city-page .phead { position: absolute; left: 0; top: 0; right: 0; height: 72px; padding: 0 28px; }

@@ -560,6 +560,7 @@ WorldGen.NoLand,地图上没有一块能站人的地，亚当的孩子无处降�
 WorldGen.NoMap,地图本体没有成形
 WorldGen.SharedStart,有两个文明被分到了同一格
 WorldGen.Stats,生成耗时 {Ms} ms   |   共 {Tiles} 格，陆地 {Land} ({LandPct}%)   丘陵 {Hills}%  山脉 {Mountains}%\n临河陆地 {River}%   湖泊 {Lakes} 格   资源 {Resources} 格\n大陆 {Continents} 块   神迹 {Landmarks} 处（重试 {Retries} 次）   起始点 {Starts} 个   语义标签 {Tags} 条
+WorldGen.StatsGuarantee,神迹 {Wonders} / {WonderTarget} 座（就地改出 {Carved} 座）   资源兜底：{Short} 种不够下限（补放 {TopUps} 处）
 WorldGen.TooFewStarts,起始点不足：需要 {Need} 个，只分到 {Got} 个。多半是文明数超过了这张图能放下的数量。
 
 Yield.None,无产出

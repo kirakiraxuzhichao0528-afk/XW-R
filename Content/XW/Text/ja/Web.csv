@@ -17,6 +17,91 @@ Web.Nav.Dispatch,派遣
 Web.Nav.DispatchEn,DISPATCH
 Web.Nav.Log,記録
 Web.Nav.LogEn,CHRONICLE
+Web.Nav.Market,市場
+Web.Nav.MarketEn,MARKET
+Web.Stars.Title,星位図
+Web.Stars.En,ASTROLABE · すべての解放の源
+Web.Stars.Overview,点灯 {Lit} / {All}
+Web.Stars.Researching,研究中：{Name}
+Web.Stars.NoRes,研究していない
+Web.Stars.Offers,学者の献策（この一手）
+Web.Stars.Dir,志向
+Web.Stars.DirNone,定めない
+Web.Stars.Out,毎ターン +{Out}
+Web.Stars.Unlocks,解放
+Web.Stars.Effects,効果
+Web.Stars.Cost,費用
+Web.Stars.CostLine,{Cost}（元値 {Base}）
+Web.Stars.Progress,進度 {Inv} / {Cost}
+Web.Stars.Turns,あと {Turns} ターン
+Web.Stars.Boost,閃き：{Text}（達成で四割引き）
+Web.Stars.BoostDone,閃き達成 {Text}
+Web.Stars.Spread,友好国 {Count} 国が点灯済み（少し安い）
+Web.Stars.Pre,前提
+Web.Stars.Post,この先
+Web.Stars.Research,この星を研究
+Web.Stars.Reset,元に戻す（R）
+Web.Stars.Layer,第 {Layer} 層
+Web.Stars.First,開始時に点灯
+Web.Stars.LitCount,{Lit} / {All}
+Web.Stars.Ancient,古代
+Web.Stars.Classical,古典
+Web.Stars.Missing,足りない：{What}
+Web.Stars.Filter.all,すべて
+Web.Stars.Filter.offer,この一手
+Web.Stars.Filter.avail,研究可
+Web.Stars.Filter.lit,点灯済み
+Web.Stars.Filter.lock,未解放
+Web.Stars.Gal.T,賢者の星河
+Web.Stars.Gal.C,王冠の星河
+Web.Stars.Gal.E,秘儀の星河
+Web.Stars.GalEn.T,SAGE · 科学
+Web.Stars.GalEn.C,CROWN · 文化
+Web.Stars.GalEn.E,ARCANA · 神性
+Web.City.ToMarket,市場へ
+Web.Person.ToMarket,市場へ
+Web.Market.Title,市場
+Web.Market.En,MARKET · AUCTION
+Web.Market.Buyer,売り買いする者
+Web.Market.Gold,{Gold} 金
+Web.Market.UseCity,{City}の蔵を使う（{Gold} 金）
+Web.Market.CityPurse,城の蔵
+Web.Market.Own,自国
+Web.Market.Ally,同盟 · 国境開放
+Web.Market.Seller,{Name} の委託
+Web.Market.MineListed,自分の委託
+Web.Market.Buy,買う
+Web.Market.BuyUnit,一口 {Gold} 金
+Web.Market.Units,{Units} 口
+Web.Market.NoGoods,ここには何も出ていない
+Web.Market.NoMarket,どの市場にも届かない（自国・同盟・国境開放の城の近くにいること）
+Web.Market.Held,手持ちの品
+Web.Market.NoHeld,何も持っていない
+Web.Market.Sell,城に売る
+Web.Market.Buyback,城の買値 {Gold} 金
+Web.Market.Consign,委託
+Web.Market.Withdraw,取り下げ
+Web.Market.Submit,競売に出す
+Web.Market.OnAuction,競売に出品中
+Web.Market.Venue,競売
+Web.Market.NoVenue,競売（まだ開かれていない）
+Web.Market.Left,あと {Left} ターンで開催（第 {Turn} ターン）
+Web.Market.Lots,出品
+Web.Market.NoLots,まだ出品がない
+Web.Market.Value,見積 {Gold} 金
+Web.Market.Reserve,最低 {Gold} 金
+Web.Market.MyBid,入札 {Gold} 金
+Web.Market.Bid,入札
+Web.Market.Cancel,取り下げ
+Web.Market.CannotJoin,競売に出られるのは王と城主だけ
+Web.Market.OwnLot,自国の出品
+Web.Market.Result,{Venue}が開かれた
+Web.Market.ResultLine,落札 {Sold} 点・計 {Total} 金
+Web.Market.ResultTop,最高値の一点：{Top}
+Web.Market.Ok,了解
+Web.Market.Tab.buy,買う
+Web.Market.Tab.sell,売る · 委託
+Web.Market.Tab.auction,競売
 Web.Mini.Title,ミニマップ
 Web.Mini.Lens.None,地図
 Web.Mini.Lens.Yield,産出
@@ -144,6 +229,20 @@ Web.Edict.Tab.Foreign,対外
 Web.Edict.Tab.City,城務
 Web.Diplo.Edicts,この国へ令を下す…
 Web.City.Edicts,この城へ令を下す…
+Web.City.HousingLine,人口 {Pop} / 住居 {Housing}（城自体 {Base} · 建物 {Buildings} · 区域 {Districts} · 改良 {Improvements}）
+Web.City.FoodLine,食料：産出 {Produce} − 消費 {Eat} = {Net}；蓄え {Stock} / 次の一人まで {Need}
+Web.City.Condense,理性凝固：{Turns} ターン · 信仰 {Faith} · 鎮めの品 {Pieces} 点
+Web.City.Copy,図面の写本
+Web.City.CopyLack,{Count} 国が未所持
+Web.City.CopyNone,写せる図面がない（自国が解いていて城に図書館が要る）
+Web.City.Role.tile,耕作
+Web.City.Role.specialist,専門家
+Web.City.Role.out,派出
+Web.City.Role.idle,手すき
+Web.City.Role.minor,未成年
+Web.City.Locked,固定
+Web.City.Granted,神授
+Web.City.PeopleHead,この城の人々
 Web.Edict.Tab.Dispatch,派遣
 Web.Edict.Suggested,推薦
 Web.Edict.SuggestWhy,推薦の理由：この務めに要る能力 {Attr} · 王への恩 {Grace}
@@ -366,6 +465,21 @@ Web.Person.Gear,装備と所持品
 Web.Person.Skills,術式枠
 Web.Person.Change,替える…
 Web.Person.Combat,戦闘
+Web.Person.Aptitude,適性
+Web.Person.Frozen,定着済み
+Web.Person.FitLine,{Item}：{Class} {Grade}　{Mult}
+Web.Person.Holdings,個人の持ち物
+Web.Person.Gold,金貨
+Web.Person.Qizhen,奇珍
+Web.Person.Held,手持ちの品
+Web.Person.Consign,委託
+Web.Person.Withdraw,取り下げ
+Web.Person.NoHeld,何も持っていない
+Web.Person.Synergy.Blade,刀剣適性 A 以上：追撃の発動率が上がる
+Web.Person.Synergy.Shield,盾適性 A 以上：受動で受ける傷が減る
+Web.Person.Synergy.Polearm,長柄適性 A 以上：能動の発動率が上がる
+Web.Person.Synergy.Bow,弓弩適性 A 以上：追撃の傷が増える
+Web.Person.Synergy.Focus,法具適性 A 以上：能動の傷が増える
 Web.Person.Attacks,攻撃回数
 Web.Person.Range,射程
 Web.Person.Acts,できること

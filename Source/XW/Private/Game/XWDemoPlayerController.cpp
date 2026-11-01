@@ -91,6 +91,8 @@
 #include "UI/XWWebTopicsDeal.h"
 #include "UI/XWWebTopicsLog.h"
 #include "UI/XWWebTopicsTile.h"
+#include "UI/XWWebTopicsMarket.h"
+#include "UI/XWWebTopicsStars.h"
 #include "World/Captives.h"
 #include "World/Serenity.h"
 #include "World/Morale.h"
@@ -931,6 +933,21 @@ void AXWDemoPlayerController::BuildGameHud()
 			if (!W) { return nullptr; }
 			WeakThis->RefreshDiploPanel(false);
 			return XWWebDiploTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->DiploCiv, WeakThis->DiploData);
+		});
+		WebUI->SetLocalTopic(TEXT("stars"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 三维星位图（L9c 界面统一更新 U7）：页开着才给星
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			if (!W) { return nullptr; }
+			const bool bOpen = WeakThis->WebPage == TEXT("stars");
+			if (bOpen) { WeakThis->RefreshStarChart(false); }
+			return XWWebStarsTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->StarChartData, bOpen);
+		});
+		WebUI->SetLocalTopic(TEXT("market"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 集市页（L9c 界面统一更新 U6）：挑的买家在控制器；页开着才列货
+		{
+			const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
+			const FXWWorld* W = M ? M->GetSimWorld() : nullptr;
+			return W ? XWWebMarketTopic::Build(*W, XWYogStart::FindYogCivilization(*W), WeakThis->MarketBuyer, WeakThis->WebPage == TEXT("market")) : nullptr;
 		});
 		WebUI->SetLocalTopic(TEXT("deal"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 谈判桌（L9a-9 补）：桌上的状态在控制器
 		{
@@ -2042,6 +2059,9 @@ void AXWDemoPlayerController::OnCraftAction(int32 Code, int32 Index)
 	case 3:   // 选第 n 种奇珍
 		if (CraftData.Luxuries.IsValidIndex(Index)) { CraftState.Luxury = CraftData.Luxuries[Index].Id; }
 		break;
+	case 4:   // 谁出钱：城库，或主角、神授的人（L9c 界面统一更新 B6）
+		if (CraftData.Patrons.IsValidIndex(Index)) { CraftState.Patron = CraftData.Patrons[Index].Person; }
+		break;
 	case 10:   // 挂上
 	{
 		if (!CraftData.bCanStart) { LastCraftResult = CraftData.Why; ShowToast(FText::FromString(CraftData.Why), true); return; }
@@ -3112,6 +3132,7 @@ void AXWDemoPlayerController::RefreshTopBar()
 
 void AXWDemoPlayerController::OpenStarChart(int32 Tree)
 {
+	if (WebUI.IsValid()) { RefreshStarChart(true); WebUI->Call(TEXT("open"), FString::Printf(TEXT("\"stars\",%d"), Tree)); return; }   // 三维星位图（网页，L9c 界面统一更新 U7）；网页层关着才用旧面板
 	if (!GEngine || !GEngine->GameViewport) { return; }
 	RefreshStarChart(true);
 	if (!StarChartData.bValid) { return; }
@@ -5494,7 +5515,27 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		}
 	}
 	else if (Name == TEXT("endturn")) { PressTurnButton(); }
-	else if (Name == TEXT("page")) { WebPage = Arg; }   // 网页的整页面板开了 / 关了（L9a-3）：开着时挡快捷键、主界面收起
+	else if (Name == TEXT("page")) { WebPage = Arg; }
+	else if (Name == TEXT("stars.pick")) { OnStarPick(FName(*Arg)); }   // 星位图：准这一颗（SetResearch）
+	else if (Name == TEXT("stars.dir") && World)   // 星位图：定志向「星河下标 星座 Id」（星座空 = 取消）
+	{
+		FString A, B;
+		if (!Arg.Split(TEXT(" "), &A, &B)) { A = Arg; }
+		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(*World);
+		FXWCommand C;
+		C.Verb = ECommandVerb::SetStarDirection;
+		C.Issuer = World->GetKingOf(Civ);
+		C.Slot = FCString::Atoi(*A);
+		C.Id = B.IsEmpty() ? NAME_None : FName(*B);
+		const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
+		if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
+		RefreshStarChart(true);
+	}
+	else if (Name == TEXT("market.buyer"))   // 集市页换买家（「下标.代数」）
+	{
+		FString A, B;
+		MarketBuyer = Arg.Split(TEXT("."), &A, &B) ? FPersonHandle(FCString::Atoi(*A), FCString::Atoi(*B)) : FPersonHandle();
+	}   // 网页的整页面板开了 / 关了（L9a-3）：开着时挡快捷键、主界面收起
 	// 人物卡与人物页（L9a-6）：按钮、槽照 Slate 人物面板的序号走同一条路（选目标、弹窗、确认卡都在那里）
 	else if (Name == TEXT("person.act")) { if (SelectedPerson.IsSet()) { OnPersonPanelAction(FCString::Atoi(*Arg)); } }
 	else if (Name == TEXT("person.slot"))

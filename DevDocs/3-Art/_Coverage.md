@@ -6,9 +6,9 @@
 
 | 系统 | 线 | 状态 | 重构 | 界面 | 美术 | 提示 |
 | --- | --- | --- | --- | --- | --- | --- |
-| [AGENT.Obedience](../2-Systems/COURT/听令.md) | COURT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md) | — |  |
+| [AGENT.Obedience](../2-Systems/COURT/听令.md) | COURT | 在跑 | 保留 | [UI.BargainCard](UI/讨价还价卡.md)、[UI.Market](UI/集市.md) | — |  |
 | [BASE.Weights](../2-Systems/COURT/权重与方针表.md) | COURT | 在跑 | 保留 | — | — | 没有界面展示 |
-| [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 保留 | [UI.GameUI](UI/局内界面.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.TopBar](UI/顶栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
+| [COURT.Authority](../2-Systems/COURT/王的精力与威望.md) | COURT | 部分 | 保留 | [UI.GameUI](UI/局内界面.md)、[UI.MapOverlay](UI/地图叠加层.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.TopBar](UI/顶栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
 | [COURT.Dialogue](../2-Systems/COURT/对话.md) | COURT | 部分 | 保留 | [UI.Dialogue](UI/召见对话框.md) | — |  |
 | [COURT.Edicts](../2-Systems/COURT/敕令.md) | COURT | 部分 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [DRIVE.PlayerEvents](../2-Systems/COURT/玩家事件.md) | COURT | 部分 | 保留 | [UI.GameUI](UI/局内界面.md)、[UI.NotifyBar](UI/通知栏.md)、[UI.WebLayer](UI/网页界面层.md) | — |  |
@@ -18,12 +18,12 @@
 | [BASE.Story](../2-Systems/STORY/剧情引擎.md) | STORY | 在跑 | 保留 | [UI.GameOver](UI/失败画面.md)、[UI.LogPanel](UI/日志面板.md)、[UI.NoticeCard](UI/布告.md)、[UI.StoryView](UI/剧情界面.md) | — |  |
 | [BASE.Items](../2-Systems/ECON/道具.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Adjacency](../2-Systems/ECON/区域相邻加成.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.City](../2-Systems/ECON/城市.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md) | [ART.MapModels](Visual/地图模型.md) |  |
+| [LAND.City](../2-Systems/ECON/城市.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md)、[UI.Market](UI/集市.md) | [ART.MapModels](Visual/地图模型.md) |  |
 | [LAND.CityGrowth](../2-Systems/ECON/城市成长与领土.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Districts](../2-Systems/ECON/区域与建筑.md) | ECON | 在跑 | 重做 | [UI.NotifyBar](UI/通知栏.md) | [ART.MapModels](Visual/地图模型.md) |  |
 | [LAND.GodSpecials](../2-Systems/ECON/神的特色.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Improvements](../2-Systems/ECON/改良.md) | ECON | 在跑 | 保留 | — | [ART.MapModels](Visual/地图模型.md) | 没有界面展示 |
-| [LAND.Market](../2-Systems/ECON/集市与私下买卖.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
+| [LAND.Market](../2-Systems/ECON/集市与私下买卖.md) | ECON | 在跑 | 保留 | [UI.Market](UI/集市.md) | — |  |
 | [LAND.Posts](../2-Systems/ECON/建筑岗位.md) | ECON | 在跑 | 保留 | — | — | 没有界面展示 |
 | [LAND.Production](../2-Systems/ECON/生产.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
 | [LAND.Resources](../2-Systems/ECON/资源.md) | ECON | 在跑 | 保留 | [UI.MapOverlay](UI/地图叠加层.md) | — |  |
@@ -33,7 +33,7 @@
 | [LAND.Yields](../2-Systems/ECON/产出.md) | ECON | 在跑 | 保留 | [UI.CityPanel](UI/城市面板.md)、[UI.MapOverlay](UI/地图叠加层.md) | — |  |
 | [AGENT.Appeasement](../2-Systems/GROWTH/安抚物.md) | GROWTH | 在跑 | 保留 | — | — | 没有界面展示 |
 | [AGENT.Equipment](../2-Systems/GROWTH/装备与打造.md) | GROWTH | 在跑 | 保留 | [UI.CraftPanel](UI/打造弹窗.md) | — |  |
-| [AGENT.Exploration](../2-Systems/GROWTH/探索.md) | GROWTH | 在跑 | 保留 | [UI.RewardShatter](UI/碎瓶结算.md)、[UI.TrialPanel](UI/闯关弹窗.md) | — |  |
+| [AGENT.Exploration](../2-Systems/GROWTH/探索.md) | GROWTH | 在跑 | 保留 | [UI.MapOverlay](UI/地图叠加层.md)、[UI.RewardShatter](UI/碎瓶结算.md)、[UI.TrialPanel](UI/闯关弹窗.md) | — |  |
 | [AGENT.Sequence](../2-Systems/GROWTH/序列与晋升.md) | GROWTH | 在跑 | 保留 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
 | [BASE.Era](../2-Systems/GROWTH/时代.md) | GROWTH | 部分 | 保留 | [UI.NoticeCard](UI/布告.md)、[UI.TopBar](UI/顶栏.md) | — |  |
 | [LAND.Progress](../2-Systems/GROWTH/星位图.md) | GROWTH | 在跑 | 保留 | [UI.StarChart](UI/星位图.md) | — |  |
@@ -82,7 +82,7 @@
 | [BASE.Documents](../2-Systems/WORLD/文书.md) | WORLD | 部分 | 保留 | — | — |  |
 | [BASE.Effects](../2-Systems/WORLD/效果.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Entity](../2-Systems/WORLD/实体表.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
-| [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | [UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | — |  |
+| [BASE.Errands](../2-Systems/WORLD/差事.md) | WORLD | 部分 | 保留 | [UI.MapOverlay](UI/地图叠加层.md)、[UI.OraclePanel](UI/献祭与神谕面板.md)、[UI.RewardShatter](UI/碎瓶结算.md) | — |  |
 | [BASE.Hex](../2-Systems/WORLD/六边形网格.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Movement](../2-Systems/WORLD/移动.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.Spatial](../2-Systems/WORLD/空间查询.md) | WORLD | 部分 | 保留 | — | — |  |
@@ -90,7 +90,7 @@
 | [BASE.Turn](../2-Systems/WORLD/回合.md) | WORLD | 在跑 | 保留 | [UI.TopBar](UI/顶栏.md) | — |  |
 | [BASE.Util](../2-Systems/WORLD/通用组件.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
 | [BASE.World](../2-Systems/WORLD/世界状态.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.Disasters](../2-Systems/WORLD/灾害.md) | WORLD | 在跑 | 保留 | — | — | 没有界面展示 |
+| [LAND.Disasters](../2-Systems/WORLD/灾害.md) | WORLD | 在跑 | 保留 | [UI.MapOverlay](UI/地图叠加层.md) | — |  |
 | [LAND.MapGen](../2-Systems/WORLD/地图生成.md) | WORLD | 在跑 | 保留 | [UI.NewGameWizard](UI/开局向导.md) | [ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [LAND.Tile](../2-Systems/WORLD/地块.md) | WORLD | 在跑 | 保留 | [UI.Lens](UI/透镜.md)、[UI.MapOverlay](UI/地图叠加层.md) | [ART.MapModels](Visual/地图模型.md)、[ART.MapRenderer](Visual/地图渲染器.md) |  |
 | [BASE.Save](../2-Systems/META/存档.md) | META | 在跑 | 保留 | [UI.LoadPage](UI/读档页.md)、[UI.SavePage](UI/存档页.md) | — |  |

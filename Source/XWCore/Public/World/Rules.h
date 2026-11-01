@@ -182,6 +182,8 @@ namespace XWRules
 	XWCORE_API bool PromotesWith(const FXWWorld& World, FPersonHandle Person, FItemHandle Item);
 	/** 同 PromotesWith，一次给出首都库里赐了能凑齐的那几件（不在里面的件 PromotesWith 都是 false；性能：朝廷赐安抚物逐件问会每件重判一遍） */
 	XWCORE_API void GetPromotionPicks(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>& Out);
+	/** 这些件里哪几件留给谁晋升（打造挑安抚物同一套：只给本国名单上前 MaxPeople 个能升的人留；界面打造弹窗灰着写「留给某某」，L9c 界面统一更新 B6） */
+	XWCORE_API TMap<FItemHandle, FPersonHandle> GetPromotionReservations(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FItemHandle>& Stock, int32 MaxPeople);
 
 	/** 统计汇总成几行中文（长跑末尾、开发命令用） */
 	XWCORE_API void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines);

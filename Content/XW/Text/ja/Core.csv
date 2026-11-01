@@ -542,6 +542,7 @@ WorldGen.NoLand,地図に人が立てる土地が一つもなく、アダムの�
 WorldGen.NoMap,地図の本体ができあがっていない
 WorldGen.SharedStart,二つの文明が同じマスに割り当てられた
 WorldGen.Stats,生成時間 {Ms} ms   |   全 {Tiles} マス、陸地 {Land} ({LandPct}%)   丘陵 {Hills}%  山 {Mountains}%\n川沿いの陸地 {River}%   湖 {Lakes} マス   資源 {Resources} マス\n大陸 {Continents} 個   神跡 {Landmarks} 箇所（再試行 {Retries} 回）   開始地点 {Starts} 個   意味ラベル {Tags} 件
+WorldGen.StatsGuarantee,神跡 {Wonders} / {WonderTarget} 基（その場で作った {Carved} 基）   資源の下支え：下限未満 {Short} 種（補充 {TopUps} 箇所）
 WorldGen.TooFewStarts,開始地点が足りない：{Need} 個必要だが {Got} 個しか割り当てられなかった。文明の数がこの地図に収まる数を超えている可能性が高い。
 Yield.None,産出なし
 YogStart.Invalid,都市を築けない

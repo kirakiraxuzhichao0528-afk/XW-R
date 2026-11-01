@@ -363,6 +363,8 @@ private:
 	void HandleWebAction(const FString& Name, const FString& Arg);
 	/** 网页现在开着哪个整页面板（空 = 没有；L9a-3 起奏章） */
 	FString WebPage;
+	/** 集市页挑的买家（L9c 界面统一更新 U6）：王、主角或神授的人；空 = 王 */
+	FPersonHandle MarketBuyer;
 	/** 网页主界面要的局内界面状态（话题 hud） */
 	TSharedPtr<class FJsonObject> BuildWebHud() const;
 	/** 网页人物卡与人物页看的那个人（L9a-6）：选中的本国人；没选人时是点到的别国的人（只看、看面板、送礼，不能下令） */

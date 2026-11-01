@@ -23,6 +23,7 @@ flowchart LR
   UI_LogPanel["日志面板<br/>UI.LogPanel"]
   UI_MainMenu["主菜单<br/>UI.MainMenu"]
   UI_MapOverlay["地图叠加层<br/>UI.MapOverlay"]
+  UI_Market["集市<br/>UI.Market"]
   UI_NewGameWizard["开局向导<br/>UI.NewGameWizard"]
   UI_NoticeCard["布告<br/>UI.NoticeCard"]
   UI_NotifyBar["通知栏<br/>UI.NotifyBar"]

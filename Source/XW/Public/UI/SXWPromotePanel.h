@@ -29,6 +29,8 @@ struct FXWPromoteItemRow
 	FItemHandle Item;
 	/** 比配方高一档（完美晋升） */
 	bool bOvertier = false;
+	/** 从哪来（L9c 界面统一更新 B5）：身上带着的 */
+	FString Source;
 };
 
 /** 一条神赐术式 */
@@ -58,6 +60,9 @@ struct FXWPromoteData
 	TArray<FXWPromoteItemRow> Picks;
 	int32 OpenSlot = INDEX_NONE;
 	TArray<FXWPromoteItemRow> Options;
+	/** 身上不够时从哪来（B5）：首都库这一档能顶的几件（王能赐）、几座城在凝；本国能去的集市上挂着几件、最低几金 */
+	FString Stock;
+	FString Market;
 	TArray<FXWPromoteSkillCard> Skills;
 	/** 成功率（1 = 必成）、四维各加多少 */
 	float Chance = 1.0f;

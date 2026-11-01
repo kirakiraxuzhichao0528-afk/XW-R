@@ -8,7 +8,7 @@ import { t, needText, subscribe, command, action, ico, onOpen, reportRects } fro
 import { createHolo, rankLook } from '../holo.mjs';
 
 const TABS = [['over', 'idcard'], ['bond', 'chainheart'], ['inner', 'voice'], ['life', 'scroll'], ['kin', 'tree'], ['gear', 'swords']];
-const KEYS = ['Web.Memo.Close', 'Web.Person.Dispatch', 'Web.Person.DispatchEn', 'Web.Edict.Recall', 'Web.Person.Grant', 'Web.Person.GrantEn', 'Web.Person.Revoke', 'Web.Person.GrantHint', 'Web.Person.Locked', 'CityPanel.Empty', 'Common.ListSep', ...['Love', 'Affection', 'Trust', 'Respect', 'Fear'].map(k => 'Web.Person.Legend.' + k),
+const KEYS = ['Web.Memo.Close', ...['Aptitude', 'Frozen', 'FitLine', 'Holdings', 'ToMarket', 'Gold', 'Qizhen', 'Held', 'Consign', 'Withdraw', 'NoHeld', ...['Blade', 'Shield', 'Polearm', 'Bow', 'Focus'].map(k => 'Synergy.' + k)].map(k => 'Web.Person.' + k), 'Web.Person.Dispatch', 'Web.Person.DispatchEn', 'Web.Edict.Recall', 'Web.Person.Grant', 'Web.Person.GrantEn', 'Web.Person.Revoke', 'Web.Person.GrantHint', 'Web.Person.Locked', 'CityPanel.Empty', 'Common.ListSep', ...['Love', 'Affection', 'Trust', 'Respect', 'Fear'].map(k => 'Web.Person.Legend.' + k),
   ...['Title', 'En', 'Open', 'Own', 'Foreign', 'OnMap', 'InCity', 'Busy', 'Sick', 'Protagonist', 'Divinity', 'Age', 'MainGod',
     ...TABS.flatMap(([k]) => ['Tab.' + k, 'Tab.' + k + 'En']),
     'Attrs', 'AttrsEn', 'Mbti', 'MbtiNone', 'Stack1', 'Stack2', 'Stack3', 'Stack4', 'Usual', 'Stress', 'Body', 'BodyEn', 'Wounded', 'Seq', 'Gaze', 'GazeLine', 'Gazed', 'Boon', 'BoonMark', 'NoGaze', 'Chosen', 'NotChosen',
@@ -307,8 +307,25 @@ export function mountPerson(root) {
     return `<div class="cols gearc">
       <div class="box scroll">${head('Gear')}${gear.map((r, i) => slotRow(r, 0, i, i === 0 ? 'sword' : 'pentacle')).join('')}
         <div class="sec">${esc(t('Web.Person.Combat'))}</div>
-        <div class="combat"><div>${esc(t('Web.Person.Divinity'))}<b>${data.div}</b></div><div>${esc(t('Web.Person.Wounded'))}<b>${data.wounded}</b></div><div>${esc(t('Web.Person.Attacks'))}<b>${data.attacks}</b></div><div>${esc(t('Web.Person.Range'))}<b>${data.range}</b></div></div></div>
-      <div class="box scroll">${head('Skills')}${skills.map((r, i) => slotRow(r, 2, i, 'book')).join('')}</div></div>`;
+        <div class="combat"><div>${esc(t('Web.Person.Divinity'))}<b>${data.div}</b></div><div>${esc(t('Web.Person.Wounded'))}<b>${data.wounded}</b></div><div>${esc(t('Web.Person.Attacks'))}<b>${data.attacks}</b></div><div>${esc(t('Web.Person.Range'))}<b>${data.range}</b></div></div>
+        ${aptHtml()}</div>
+      <div class="box scroll">${head('Skills')}${skills.map((r, i) => slotRow(r, 2, i, 'book')).join('')}${holdHtml()}</div></div>`;
+  }
+  // 适性（L9c 配装，B7）：五类武器、三种甲 S ~ C 与分数，定没定型；穿着的合不合身；武器 × 术式的搭配
+  function aptHtml() {
+    const apt = data.aptitude || [];
+    if (!apt.length) return '';
+    return `<div class="sec">${esc(t('Web.Person.Aptitude'))}${data.frozen ? ` · ${esc(t('Web.Person.Frozen'))}` : ''}</div>
+      <div class="apt">${apt.map(a => `<div class="${a.armor ? 'arm' : ''}"><small>${esc(a.name)}</small><b class="g${a.grade}">${esc(a.grade)}</b><small class="dim">${num(a.score)}</small></div>`).join('')}</div>
+      ${(data.fits || []).map(f => `<p class="fitl">${esc(t('Web.Person.FitLine', { Item: f.name, Class: f.cls, Grade: f.grade, Mult: '×' + (Math.round(f.mult * 100) / 100) }))}</p>`).join('')}
+      ${data.synergy ? `<p class="fitl syn">${esc(t('Web.Person.Synergy.' + data.synergy))}</p>` : ''}`;
+  }
+  // 个人持有（B7、C1 人物那半）：金币、奇珍份数、带着的东西；主角、神授的人能寄卖到所在的城、撤回
+  function holdHtml() {
+    if (data.gold == null) return '';
+    const held = data.held || [], qz = data.qizhen || [];
+    return `${head('Holdings')}<div class="combat"><div>${esc(t('Web.Person.Gold'))}<b>${Math.round(data.gold)}</b></div>${qz.map(q => `<div>${esc(q.name)}<b>${q.units}</b></div>`).join('')}</div>
+      <div class="sec">${esc(t('Web.Person.Held'))}<button class="btn" data-market>${esc(t('Web.Person.ToMarket'))}</button></div>${held.length ? held.map((x, i) => `<div class="hld"><span>${esc(x.name)}</span><button class="btn ${x.ok ? '' : 'off'}" data-consign="${i}" title="${esc(x.why)}">${esc(t(x.consigned ? 'Web.Person.Withdraw' : 'Web.Person.Consign'))}</button></div>`).join('') : `<p class="dim">${esc(t('Web.Person.NoHeld'))}</p>`}`;
   }
 
   function actBtn(a, cls) {
@@ -358,6 +375,13 @@ export function mountPerson(root) {
     scope.querySelectorAll('[data-rel]').forEach(b => b.onclick = () => { const i = +b.dataset.rel; relSel = relSel === i ? -1 : i; render(); });
     scope.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => action('person.pick', b.dataset.pick));
     scope.querySelectorAll('[data-reveal]').forEach(b => b.onclick = () => reveal());
+    scope.querySelectorAll('[data-market]').forEach(b => b.onclick = () => window.__xw.open('market', 'sell'));
+    scope.querySelectorAll('[data-consign]').forEach(b => b.onclick = async () => {   // 寄卖 / 撤回（卖出拿九成）
+      const x = (data.held || [])[+b.dataset.consign];
+      if (!x || !x.ok) { result = x ? x.why : ''; draw(); return; }
+      const r = await command({ Verb: 'MarketConsign', Issuer: data.h, Item: x.item, City: x.city, Flag: x.consigned });
+      result = r.ok ? '' : (r.text || r.code || ''); draw();
+    });
     scope.querySelectorAll('[data-grant]').forEach(b => b.onclick = async () => { const r = await command({ Verb: 'Grant', Target: data.h, Flag: b.dataset.grant === '1' }); result = r.ok ? '' : (r.text || r.code || ''); draw(); });   // 神授 / 撤回（L9c）
     scope.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
       const a = (data.actions || [])[+b.dataset.act]; if (!a) return;
@@ -402,6 +426,13 @@ const num = v => Math.round((v || 0) * 10) / 10;
 const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v || 0));
 
 const CSS = `
+.person-page .apt { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; margin: 6px 0; }
+.person-page .apt > div { display: flex; flex-direction: column; align-items: center; padding: 4px 0; background: rgba(11,7,9,.45); }
+.person-page .apt > div.arm { background: rgba(60,40,20,.35); }
+.person-page .apt b { font-family: var(--f-display); font-size: 16px; }
+.person-page .apt .gS { color: var(--gold); } .person-page .apt .gA { color: var(--bone); } .person-page .apt .gB { color: var(--bone-dim); } .person-page .apt .gC { color: var(--rose); }
+.person-page .fitl { margin: 3px 0; font-size: 12px; color: var(--bone-dim); } .person-page .fitl.syn { color: var(--gold); }
+.person-page .hld { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; border-bottom: 1px solid rgba(239,228,204,.06); }
 .pcard { position: absolute; left: 380px; bottom: 24px; width: 356px; padding: 16px 18px 14px; box-sizing: border-box; border-top: 2px solid var(--crimson); clip-path: polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%); overflow: hidden; }
 .pcard .x { position: absolute; right: 22px; top: 8px; width: 26px; height: 26px; background: transparent; border: 0; color: var(--bone-dim); font-size: 18px; cursor: pointer; }
 .pcard .who, .person-page .kinhead { display: flex; gap: 14px; align-items: center; }

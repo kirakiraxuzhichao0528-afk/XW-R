@@ -295,6 +295,7 @@ CourtNav.ChurchEn,Church
 CourtNav.King,王
 CourtNav.KingEn,The King
 TopBar.EraNext,次の時代：{Era} · あと {Left} 人が{Rank}に昇れば到達（{Have} / {Need}）
+TopBar.BelieverShare,自国の信徒以上 {Up} / {All} 人（{Pct}%）· 全世界 {WorldUp} / {WorldAll} 人（{WorldPct}%）
 BattleBar.Break.Flee,逃走
 BattleBar.Break.Berserk,狂乱
 BattleBar.Break.Freeze,硬直

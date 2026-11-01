@@ -18,6 +18,8 @@ import { mountLog } from './panels/log.mjs';
 import { mountEnding } from './panels/ending.mjs';
 import { mountTile } from './panels/tile.mjs';
 import { mountPromote } from './panels/promote.mjs';
+import { mountMarket } from './panels/market.mjs';
+import { mountStarChart } from './panels/starchart.mjs';
 import { mountOpening } from './panels/opening.mjs';
 import { mountShell, mountPrefs } from './panels/shell.mjs';
 
@@ -52,6 +54,10 @@ mountEnding(root);                        // L9a-13：结局（本朝史一段�
 const tileCard = mountTile(root);         // L9a-14 补：地图右键「看这一格」小卡
 onDev('tile', on => tileCard.show(on));
 
+const starChart = mountStarChart(root);   // L9c 界面统一更新 U7：三维星位图（游戏调 __xw.open('stars')）
+onDev('stars', on => starChart.show(on));
+const market = mountMarket(root);         // L9c 界面统一更新 U6：集市页（买 / 卖·寄卖 / 拍卖会）；拍卖会结果卡自己弹
+onDev('market', on => market.show(on));
 const forge = mountPromote(root);         // L9a-15：晋升与打造弹窗（游戏打开时自己弹）
 onDev('promote', on => forge.promote.show(on));
 onDev('craft', on => forge.craft.show(on));
@@ -72,4 +78,6 @@ ready.then(mode => {
   if (mode === 'preview' && location.hash === '#deal') deal.show(true);
   if (mode === 'preview' && location.hash === '#story') story.show(true);
   if (mode === 'preview' && location.hash === '#log') logPage.show(true);
+  if (mode === 'preview' && location.hash === '#market') market.show(true);
+  if (mode === 'preview' && location.hash === '#stars') starChart.show(true);
 });

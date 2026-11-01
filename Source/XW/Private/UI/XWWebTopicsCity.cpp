@@ -5,6 +5,18 @@
 #include "UI/XWWebTopicsCity.h"
 
 #include "UI/SXWCityPanel.h"
+#include "Hex/HexGrid.h"
+#include "World/SignatureSkills.h"
+#include "World/SkillResearch.h"
+#include "World/NeutralSkillPool.h"
+#include "World/Rules.h"
+#include "Entity/DistrictRegistry.h"
+#include "World/Diplomacy.h"
+#include "Entity/SequenceTable.h"
+#include "Entity/LifeStage.h"
+#include "World/Projects.h"
+#include "World/Modifiers.h"
+#include "World/CityGrowth.h"
 #include "Core/XWText.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/CityTypes.h"
@@ -183,5 +195,83 @@ TSharedPtr<FJsonObject> XWWebCityTopic::Build(const FXWWorld& World, FCivilizati
 		O->SetObjectField(TEXT("ledger"), E);
 	}
 	O->SetBoolField(TEXT("own"), City && City->Civilization == Civ);
+	if (!City) { return O; }
+
+	// 住房与粮（L9c 地图与人口，界面统一更新 B3）：住房的来源拆开；粮 = 产 − 吃，长下一人要多少、存了多少
+	{
+		const TSharedRef<FJsonObject> G = MakeShared<FJsonObject>();
+		G->SetNumberField(TEXT("pop"), City->Citizens.Num());
+		G->SetNumberField(TEXT("housing"), City->Housing);
+		G->SetNumberField(TEXT("base"), City->BaseHousing);
+		G->SetNumberField(TEXT("buildings"), XWModifiers::Apply(World, FModifierTarget::OfCity(Data.City), TEXT("Housing"), 0.0f));
+		G->SetNumberField(TEXT("districts"), World.GetDistricts().GetCityDistrictHousing(Data.City, World.GetMap()));
+		G->SetNumberField(TEXT("improvements"), World.GetCityImprovementHousing(Data.City));
+		G->SetNumberField(TEXT("produce"), Y.Get(EYieldType::Food));
+		G->SetNumberField(TEXT("eat"), City->Citizens.Num() * World.GrowthParams.FoodPerCitizen);
+		G->SetNumberField(TEXT("need"), XWCityGrowth::GetFoodRequiredForNextPop(City->Citizens.Num(), World.GrowthParams));
+		G->SetNumberField(TEXT("stock"), City->FoodStockpile);
+		O->SetObjectField(TEXT("growthInfo"), G);
+	}
+	// 凝固理性（界面统一更新 B2）：按本国现在的算（星「林中秘语」「天穹之眼」改回合与件数）
+	if (const FProjectDef* Condense = XWProject::Find(TEXT("CondenseReason")))
+	{
+		const TSharedRef<FJsonObject> C = MakeShared<FJsonObject>();
+		C->SetNumberField(TEXT("turns"), XWProject::GetTurns(World, Data.City, *Condense));
+		C->SetNumberField(TEXT("faith"), XWProject::GetCostAmount(World, City->Civilization, *Condense));
+		C->SetNumberField(TEXT("pieces"), XWProject::GetCondensePieces(World, City->Civilization));
+		O->SetObjectField(TEXT("condense"), C);
+	}
+	// 市民（界面统一更新 B4）：一人一行，按耕地 / 专家 / 外派分组；锁岗、神授标出来
+	{
+		TArray<TSharedPtr<FJsonValue>> People;
+		auto Add = [&](FPersonHandle H, const TCHAR* Role, const FString& Where)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P) { return; }
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("h"), XWWebCityTopicImpl::WebHandle(H.Index, H.Generation));
+			E->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, H));
+			E->SetStringField(TEXT("role"), Role);
+			E->SetStringField(TEXT("where"), Where);
+			E->SetStringField(TEXT("rank"), GetSequenceRankName(P->Rank));
+			E->SetBoolField(TEXT("locked"), P->bPostLocked);
+			E->SetBoolField(TEXT("granted"), P->bGranted);
+			People.Add(MakeShared<FJsonValueObject>(E));
+		};
+		for (FPersonHandle H : City->Citizens)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P) { continue; }
+			const FDistrictHandle D = World.GetDistricts().GetSpecialistDistrict(H);
+			const int32* Work = City->WorkAssignments.Find(H);
+			if (D.IsSet()) { const FDistrict* Dist = World.GetDistricts().Find(D); Add(H, TEXT("specialist"), Dist ? GetDistrictTypeName(Dist->Type) : FString()); }
+			else if (Work) { const FHexOffset Off = World.GetGrid().ToOffset(*Work); Add(H, TEXT("tile"), FString::Printf(TEXT("%d,%d"), Off.Col, Off.Row)); }
+			else { Add(H, XWLifeStage::IsAdult(*P) ? TEXT("idle") : TEXT("minor"), FString()); }
+		}
+		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
+		{
+			if (J.Value.Home == Data.City && !City->Citizens.Contains(J.Key)) { Add(J.Key, TEXT("out"), GetPersonJobKindName(J.Value.Kind)); }
+		}
+		O->SetArrayField(TEXT("people"), People);
+	}
+	// 抄录图纸（界面统一更新 C3）：本国解开了、能抄的那几张；写别国几国没有
+	{
+		TArray<TSharedPtr<FJsonValue>> Copy;
+		TArray<FCivilizationHandle> Known;
+		XWDiplomacy::GetKnownCivilizations(World, City->Civilization, Known);
+		for (const FNeutralSkillDef& Def : XWNeutralSkills::GetAll())
+		{
+			if (XWProject::CheckCopy(World, Data.City, Def.Id) != EProjectResult::Ok) { continue; }
+			int32 Lack = 0;
+			for (FCivilizationHandle K : Known) { const FCivilization* KC = World.GetEntities().FindCivilization(K); if (K != City->Civilization && KC && !XWSkillResearch::Knows(*KC, Def.Id)) { ++Lack; } }
+			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+			E->SetStringField(TEXT("id"), Def.Id.ToString());
+			E->SetStringField(TEXT("name"), Def.Name);
+			E->SetStringField(TEXT("grade"), GetSkillGradeName(Def.Grade));
+			E->SetNumberField(TEXT("lack"), Lack);
+			Copy.Add(MakeShared<FJsonValueObject>(E));
+		}
+		O->SetArrayField(TEXT("copy"), Copy);
+	}
 	return O;
 }

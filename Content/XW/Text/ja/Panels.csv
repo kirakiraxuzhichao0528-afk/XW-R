@@ -183,6 +183,12 @@ CraftPanel.Start,開始
 CraftPanel.Strategic,戦略資源：{Units} 個必要。完了時に在庫の多いものから順に引く（現在：{Stocks}）
 CraftPanel.StrategicNone,戦略資源：不要
 CraftPanel.Swap,替える…
+CraftPanel.Reserved,{Name}の昇格用に取り置き
+CraftPanel.Fit,{Class}適性 {Grade}
+CraftPanel.PatronHead,出資者
+CraftPanel.PatronCity,城の蔵
+CraftPanel.PatronRow,{Name}（{Gold} 金）
+CraftPanel.PatronCost,個人出資：材料を首都の市場で {Buy} 金 + 打造 {Gold} 金 = {Total} 金；手持ち {Have} 金
 CraftPanel.Title,鍛造 · 「{City}」の鋳炉区 · {Turns} ターン
 DealTable.Accept,受け入れる
 DealTable.CannotPropose,この内容では提案できない：{Reason}
@@ -416,6 +422,10 @@ PromotePanel.KindRange,{Kind}・距離 {Range}
 PromotePanel.KindRounds,{Kind}・最大 {Rounds} ラウンド
 PromotePanel.Playstyle,戦い方：{Name}
 PromotePanel.Swap,替える…
+PromotePanel.FromSelf,手持ち
+PromotePanel.Stock,首都の蔵でこの段に足りるもの {Vault} 点（王が下賜できる）· {Condensing} 城で理性凝固中
+PromotePanel.Market,市場に足りるもの {Count} 点・最安 {Gold} 金
+PromotePanel.MarketNone,市場に足りるものはない
 PromotePanel.Title,昇格：{Name} · {From} → {To}{Where}
 StarChart.Boost,ひらめき：{Condition}{State}
 StarChart.StateOffered,献策中
