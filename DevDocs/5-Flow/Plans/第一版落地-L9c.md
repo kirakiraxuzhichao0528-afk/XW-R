@@ -29,7 +29,7 @@
 | `XWAIDecisions::RunSchemeAdvice`、`XWMemorials::SubmitSchemeAdvice` | 谋划的献策 | 大模型写献策奏章 |
 | `XWRules::GetPromotionReservations` | 哪几件留给谁晋升 | 打造弹窗；以后的库房界面 |
 | `XWCommerce`（拍卖会）、`XWMarket`（集市、寄卖） | 货物流通 | 集市页；大模型的买卖决策 |
-| 网页话题 `market`、`stars`，`Web/vendor/addons/`（three.js r180 附加库） | 集市页、三维星位图 | three.js 地图搬迁（U8：镜头、探索点标记、城距画红） |
+| 网页话题 `market`、`stars`，`Web/vendor/addons/`（three.js r180 附加库） | 集市页、三维星位图 | 用 three.js 重做模型与渲染、导回 UE 之后的地图三件（U8：镜头、探索点标记、城距画红） |
 
 ## 三、清理（AGENTS.md 第五节）
 
@@ -45,6 +45,6 @@
 | 项 | 去哪 |
 | --- | --- |
 | Q-135 ~ Q-140 | 各系统卡「挂起」 |
-| 地图三件（镜头拉远、探索点标记、城距不够画红） | 等地图整体搬 three.js（用户 11-01 定乙） |
+| 地图三件（镜头拉远、探索点标记、城距不够画红） | 等用 three.js 重做地图与建筑的模型、渲染并导回 UE 之后，在 UE 里做（用户 11-01 定乙；地图仍在 UE 里跑，不是搬到网页） |
 | 星位图天球、自由两种排法；星效果逐项数字（B1） | 界面统一更新草稿 U7 一行 |
 | 城市页库页安抚物分组、人物页这回合进账、集市页战略资源与结果卡明细 | 界面统一更新草稿 U3、U4、U6 行 |

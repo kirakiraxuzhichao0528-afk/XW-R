@@ -120,6 +120,7 @@ const CSS = `
 .notice-layer .nfoot { display: flex; align-items: center; justify-content: space-between; }
 .notice-layer .nfoot small { color: var(--bone-dim); font-size: 12px; }
 .notice-layer .ok { min-width: 148px; height: 32px; margin: 0 auto; border: 0; background: var(--red, #d42a3e); color: #fff; font-size: 14px; cursor: pointer; }
+body[data-page] .advisor-card { display: none; }   /* 整页开着时收起（原 Slate 顾问卡在整页之下） */
 .advisor-card { position: absolute; right: 24px; bottom: 130px; width: 380px; max-width: calc(100% - 32px); padding: 12px 16px; box-sizing: border-box; z-index: 30; font-size: 13px; }
 .advisor-card .x { position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; background: transparent; border: 1px solid rgba(239,228,204,.25); color: var(--bone-dim); cursor: pointer; font-size: 12px; }
 .advisor-card .ah { display: flex; align-items: center; gap: 8px; margin-right: 28px; }
