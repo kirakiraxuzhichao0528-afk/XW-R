@@ -11,7 +11,7 @@ import path from 'node:path';
 const THREE = await import('three');
 const { GLTFExporter } = await import('./vendor/jsm/exporters/GLTFExporter.js');
 const { STYLE_MODELS } = await import('./style/registry.mjs');
-const { collect } = await import('./style/export.mjs');
+const { collect, CIV } = await import('./style/export.mjs');
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const OUT = path.join(ROOT, 'ArtGen', 'three');
@@ -22,7 +22,7 @@ const exporter = new GLTFExporter();
 const fxAll = {};
 let total = 0, n = 0;
 for (const model of STYLE_MODELS) {
-	const got = collect(model.make(), model.piece);
+	const got = collect(model.make(CIV), model.piece);
 	if (!got) { console.log(`${model.name}: nothing in piece '${model.piece}'`); continue; }
 	if (got.fx.length) fxAll[model.name] = { react: 'building', whisper: null, fx: got.fx, emitters: [] };
 	if (only.size && !only.has(model.name)) continue;

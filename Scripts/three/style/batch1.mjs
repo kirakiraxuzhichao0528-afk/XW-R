@@ -444,6 +444,54 @@ export function grove({ tier = 1, civ = 0x3a6fc8, seed = 71 } = {}) {
 	return g;
 }
 
+// 古典的四种政体建筑（第 4 批），放在议事台顶上（台顶半径约 0.44）
+const CLASSICAL_POLITY = {
+	// 效忠大厅（封建）：长屋大厅，正面一排效忠盾、门口一块跪石
+	fealty(B, g, x, y, z, civ, seed) {
+		masonryBox(B, x, y, z, 0.5, 0.2, 0.3, ASHLAR, seed + 50, 0.05);
+		tiledGable(B, x, z, 0, 0.54, 0.34, y + 0.2, 0.16, C.slate, { rows: 3, t: 0.02, over: 0.03, ridge: C.stone_dk });
+		for (const s of [-1, 1]) B.add(ASHLAR[0], new THREE.ExtrudeGeometry(new THREE.Shape([v2(-0.27, 0), v2(0.27, 0), v2(0, 0.16)]), { depth: 0.01, bevelEnabled: false }), T(x, y + 0.2, z + s * 0.15 - (s > 0 ? 0 : 0.01)));
+		for (let k = 0; k < 5; k++) shield(B, x - 0.2 + k * 0.1, y + 0.12, z + 0.156, 0, k % 2 ? civ : C.occult, 0.8);
+		B.add(C.ink2, new THREE.BoxGeometry(0.08, 0.12, 0.01), T(x, y + 0.06, z + 0.151));
+		B.add(C.stone2, new THREE.BoxGeometry(0.1, 0.03, 0.06), T(x, y + 0.015, z + 0.22));
+		eyeSigil(B, g, x, y + 0.27, z + 0.16, 0, 0.35);
+	},
+	// 神授王座（君权神授）：露天高台座，椅背一圈光环 + 触须，后面一块祭幕
+	divine(B, g, x, y, z, civ, seed) {
+		B.add(C.marble, new THREE.CylinderGeometry(0.22, 0.25, 0.06, 16), T(x, y + 0.03, z));
+		for (let k = 0; k < 3; k++) B.add(C.marble, new THREE.BoxGeometry(0.16, 0.02, 0.04), T(x, y + 0.01 + k * 0.02, z + 0.24 - k * 0.03));
+		B.add(GOLD, new THREE.BoxGeometry(0.12, 0.05, 0.1), T(x, y + 0.085, z));
+		B.add(GOLD, new THREE.BoxGeometry(0.12, 0.2, 0.02), T(x, y + 0.16, z - 0.05));
+		B.add(GOLD, new THREE.TorusGeometry(0.11, 0.008, 4, 24), T(x, y + 0.28, z - 0.06));
+		for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; B.add(GOLD, new THREE.ConeGeometry(0.008, 0.04, 4), T(x + Math.cos(a) * 0.13, y + 0.28 + Math.sin(a) * 0.13, z - 0.06, 0, 0, a - Math.PI / 2)); }
+		for (const s of [-1, 1]) tentacleCurl(B, x + s * 0.07, y + 0.1, z + 0.02, 0.5, C.stone_dk, s > 0 ? Math.PI : 0);
+		B.add({ col: C.occult, ds: true, snow: false }, new THREE.PlaneGeometry(0.34, 0.36), T(x, y + 0.24, z - 0.16));
+		for (const s of [-1, 1]) B.add(C.wood_dk, new THREE.CylinderGeometry(0.006, 0.006, 0.44, 5), T(x + s * 0.17, y + 0.22, z - 0.16));
+		eyeSigil(B, g, x, y + 0.34, z - 0.155, 0, 0.5);
+	},
+	// 元老院（议会）：圆形柱廊会堂、低穹顶，柱头缠触须
+	senate(B, g, x, y, z, civ, seed) {
+		masonryDrum(B, x, y, z, 0.2, 0.2, 16, MARBLE, seed + 60, 0.05);
+		for (let k = 0; k < 12; k++) { const a = k / 12 * 6.28; column(B, x + Math.cos(a) * 0.26, y, z + Math.sin(a) * 0.26, 0.22, 0.014); if (k % 3 === 0) tentacleSpiral(B, x + Math.cos(a) * 0.26, y, z + Math.sin(a) * 0.26, 0.02, 0.22, 1.4, C.stone_dk, 0.008); }
+		B.add(C.marble, new THREE.CylinderGeometry(0.29, 0.29, 0.03, 20), T(x, y + 0.235, z));
+		B.add(0x3f7f9a, new THREE.SphereGeometry(0.22, 18, 8, 0, 6.28, 0, Math.PI / 2), T(x, y + 0.25, z, 0, 0, 0, 1, 0.55, 1));
+		finial(B, x, y + 0.37, z, 1);
+		B.add(C.ink2, new THREE.BoxGeometry(0.07, 0.12, 0.01), T(x, y + 0.06, z + 0.2));
+		for (const s of [-1, 1]) banner(B, x + s * 0.12, y + 0.2, z + 0.205, civ, 1.5);
+	},
+	// 贵族院（贵族）：两翼宅邸式议院，屋顶一排家徽旗
+	nobles(B, g, x, y, z, civ, seed) {
+		masonryBox(B, x, y, z, 0.24, 0.26, 0.24, ASHLAR, seed + 70, 0.05);
+		for (const s of [-1, 1]) masonryBox(B, x + s * 0.2, y, z + 0.03, 0.16, 0.18, 0.18, ASHLAR, seed + 71 + s, 0.05);
+		tiledGable(B, x, z, 0, 0.28, 0.28, y + 0.26, 0.14, C.terracotta, { rows: 3, t: 0.02, over: 0.03 });
+		for (const s of [-1, 1]) tiledGable(B, x + s * 0.2, z + 0.03, Math.PI / 2, 0.2, 0.18, y + 0.18, 0.1, C.terracotta, { rows: 2, t: 0.018, over: 0.02, scallop: false });
+		for (const dx of [-0.07, 0.07]) archWindow(B, x + dx, y + 0.12, z + 0.122, 0, 0.04, 0.09, C.wood_dk);
+		for (let k = 0; k < 5; k++) { const fx = x - 0.28 + k * 0.14; B.add(C.wood_dk, new THREE.CylinderGeometry(0.004, 0.004, 0.16, 4), T(fx, y + 0.34, z - 0.06)); B.add({ col: [civ, C.occult, 0xd8a23a, 0x3f9a52, 0x8a4ab0][k], ds: true, snow: false }, new THREE.PlaneGeometry(0.06, 0.045), T(fx + 0.03, y + 0.39, z - 0.06)); }
+		B.add(C.ink2, new THREE.BoxGeometry(0.07, 0.12, 0.01), T(x, y + 0.06, z + 0.121));
+		eyeSigil(B, g, x, y + 0.22, z + 0.125, 0, 0.3);
+	},
+};
+
 // ---------- 议政厅 GovernmentPlaza ----------
 // 远古：冰岛议会式的议事台——三层石砌土台（顶上长草）、前面一块法律岩（讲话的大平石），台顶放本国政体的那栋
 //   polity 'elder' 长老议事厅：半地穴圆厅、平木顶伸出圆木头、顶上斜出梯子；'king' 王帐：毡墙大圆帐、圆顶、文明色顶环与门篷
@@ -481,7 +529,8 @@ export function council({ tier = 1, polity = 'elder', civ = 0x3a6fc8, seed = 81 
 	}
 	// 台顶的政体建筑（挂件 polity：进 UE 时按本国政体换）
 	const PB = new Batch(), gp = piece(g, 'polity');
-	if (polity === 'king') {
+	if (CLASSICAL_POLITY[polity]) CLASSICAL_POLITY[polity](PB, gp, 0, ty, cz, civ, seed);
+	else if (polity === 'king') {
 		const x = 0, z = cz, R = 0.3, h = 0.22;
 		PB.add(C.cream, new THREE.CylinderGeometry(R, R, h, 16), T(x, ty + h / 2, z));
 		for (let k = 0; k < 16; k++) { const a = k / 16 * 6.28; for (const s of [-1, 1]) PB.add(C.cream_sh, new THREE.BoxGeometry(0.004, h * 1.1, 0.004), T(x + Math.cos(a) * (R + 0.002), ty + h / 2, z + Math.sin(a) * (R + 0.002), 0, -a, s * 0.45)); }
