@@ -90,9 +90,8 @@ CityPanel.Locate,定位
 CityPanel.NoCitizens,城中无居民
 CityPanel.NoDefenders,挨打的守军：没有（城防空了）
 CityPanel.NoGrowth,人口不增长
-CityPanel.NoLandTile,没有可放置的地块
 CityPanel.NoProduction,生产力为 0
-CityPanel.NoShooter,没有可出手的守军
+CityPanel.NoShooter,无可出手的守军
 CityPanel.NoStandTile,城周围没有能站的格
 CityPanel.NoTargetInRange,射程里没有能打的敌人
 CityPanel.NoWalls,城墙：没有（没有城墙不能出手）
@@ -167,7 +166,7 @@ CraftPanel.MissingKinds,首都库里凑不齐同一档的{Kinds}
 CraftPanel.Need,要 {Count} 件：{Kinds}（几件要同一档：普通 / 优秀打凡品，无暇 / 完美打完美，传说 / 神话打神话；档里越高四维越高）
 CraftPanel.NoBlueprint,尚无已解锁的装备图纸
 CraftPanel.NoBlueprintHint,尚无已解锁的装备图纸（在星位图中解锁）
-CraftPanel.NoLuxury,没有存量充足的奇珍
+CraftPanel.NoLuxury,奇珍存量不足
 CraftPanel.NoLuxurySet,没有存量够 {Units} 份的奇珍
 CraftPanel.NoOption,首都库中没有可替代该件的物品
 CraftPanel.None,无
@@ -384,7 +383,7 @@ PromotePanel.NoOption,首都库中没有可替代该件的物品
 PromotePanel.NoPerson,没有该人物
 PromotePanel.NotOpen,该阶的晋升尚未开放
 PromotePanel.Perfect,（完美晋升）
-PromotePanel.Pick,选这条
+PromotePanel.Pick,选择此项
 PromotePanel.PickGodSkill,选一条神赐术式或领域（选定不能换）
 PromotePanel.Picked,已选
 PromotePanel.Preview,预览
@@ -440,10 +439,8 @@ StarChart.UnlocksHover,解锁（悬停看说明）：
 TrialPanel.Cancel,取消（Esc）
 TrialPanel.Leader,队长
 TrialPanel.LeaderFixed,打开的人固定在队里
-TrialPanel.NoReward,这个时代没有奖励
+TrialPanel.NoReward,本时代无奖励
 TrialPanel.Odds,预计
-TrialPanel.Pick,加入队伍
-TrialPanel.Picked,已加入
 TrialPanel.RewardLine,探索奖励：{Reward}
 TrialPanel.RewardSkill,{Grade} 级术式「{Skill}」
 TrialPanel.Self,（本人）
@@ -569,11 +566,9 @@ PolicyPanel.OfficerTitle,{Tier} 级 · {Office}：{Name}
 PolicyPanel.OfficerCity,辖 {City}
 PolicyPanel.OfficerSuperior,上级：{Name}
 PolicyPanel.OfficerSubs,下属：{Names}
-PolicyPanel.Replace,换人
+PolicyPanel.Replace,更换人选
 PolicyPanel.Replacing,正在换人
 PolicyPanel.ReplaceTitle,为「{Office} {Name}」换人：选择继任者
-PolicyPanel.CancelReplace,取消
-PolicyPanel.NoCandidate,无可接任人选
 PolicyPanel.Appoint,任命
 PolicyPanel.NoOffice,无职位
 PolicyPanel.CandidateLine,力量 {Strength} · 智力 {Intelligence} · {Age} 岁 · 现在：{Now}
@@ -629,7 +624,7 @@ DiploPanel.PactLoan,欠我们 {Gold} 金币
 DiploPanel.PactPressure,施压（{Demand}）：{Stage}
 Pressure.Demand.City,割城
 Pressure.Demand.Gold,金币
-Pressure.Demand.Policy,撤国策
+Pressure.Demand.Policy,撤销国策
 Pressure.Demand.Vassal,称臣
 Pressure.Demand.OpenBorders,开放边界
 Pressure.Demand.NoPreach,不再传教

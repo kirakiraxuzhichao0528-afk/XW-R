@@ -43,7 +43,7 @@ Demo.FloatEvaded,闪避
 Demo.FloatDomainDeployed,展开「{Name}」
 Demo.FloatDomainRetracted,收起「{Name}」
 Demo.FloatExecuted,处决
-Demo.FloatRescued,救回
+Demo.FloatRescued,已救回
 Demo.FreshWater,临淡水
 Demo.HitPreview,「{Name}」神性 {From} → {To}
 Demo.HotkeyBlocked,有面板或选格模式开着，快捷键不触发
@@ -66,7 +66,6 @@ Demo.LeaveNeedsCity,先在城市面板里选中他所在的城
 Demo.LeftCity,{Name}：已出城
 Demo.LensFaith,信仰
 Demo.LensImprove,改良
-Demo.LensOff,关闭
 Demo.LensTitle,透镜
 Demo.LoadFailed,读档失败：{Reason}
 Demo.LoadFailedInGame,读档失败：存档已损坏或不兼容
@@ -101,7 +100,7 @@ Demo.PromoteFailed,{Name}晋升失败：安抚物没了，神性照扣
 Demo.PromoteRisk,用了高一档的安抚物，成功率 {Percent}%。\n失败的话：这几件安抚物没了（理性还给犹格），神性照扣，人不升。
 Demo.PromoteRiskOk,晋升
 Demo.PromoteRiskTitle,完美晋升？
-Demo.Promoted,{Name}晋升了
+Demo.Promoted,{Name} 已晋升
 Demo.PutOffDone,先不管了：这件事降成提醒，情况变了再挡
 Demo.PutOffTag,（暂缓）
 Demo.Queued,{Name}：已加入队列
@@ -197,7 +196,7 @@ Lens.Unrest,信仰动荡中：{God}
 
 MapLabel.Building,{Item} · {Turns} 回合
 MapLabel.Downed,濒死 · 剩余 {Turns} 回合
-MapLabel.NothingBuilding,没有在建的
+MapLabel.NothingBuilding,暂无在建项目
 
 NoticeCard.Dismiss,知道了
 NoticeCard.Progress,{Index} / {Total}

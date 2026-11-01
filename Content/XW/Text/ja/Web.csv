@@ -247,24 +247,6 @@ Web.City.PeopleHead,この城の人々
 Web.Edict.Tab.Dispatch,派遣
 Web.Edict.Suggested,推薦
 Web.Edict.SuggestWhy,推薦の理由：この務めに要る能力 {Attr} · 王への恩 {Grace}
-Web.Dispatch.Title,派遣
-Web.Dispatch.En,DISPATCH · 誰に何をさせるか
-Web.Dispatch.Block.Out,城外の務め
-Web.Dispatch.Block.People,人事
-Web.Dispatch.Block.Plot,隠密
-Web.Dispatch.PickTask,務めを選ぶ
-Web.Dispatch.PickTarget,目標を選ぶ（近い順）
-Web.Dispatch.PickVictim,まず誰を狙うか選ぶ
-Web.Dispatch.Win,取り込む
-Web.Dispatch.Strike,打撃
-Web.Dispatch.Suggested,推薦
-Web.Dispatch.Change,人を替える
-Web.Dispatch.Send,派遣
-Web.Dispatch.SendEn,SEND
-Web.Dispatch.OnMap,地図で見る
-Web.Dispatch.Far,徒歩 {Turns} ターン
-Web.Dispatch.NoTarget,いま行ける目標はない
-Web.Dispatch.Why,推薦の理由：{Why}
 Web.Edict.Tab.Home,国内
 Web.Edict.Tab.Person,人に対して
 Web.Edict.PickWho,まず上で人を選ぶと、下の令はその人に下る

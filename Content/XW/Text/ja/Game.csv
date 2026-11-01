@@ -112,7 +112,6 @@ Demo.LeaveNeedsCity,まず都市パネルでその人がいる都市を選ぶ
 Demo.LeftCity,{Name}：都市を出た
 Demo.LensFaith,信仰
 Demo.LensImprove,改良
-Demo.LensOff,オフ
 Demo.LensTitle,レンズ
 Demo.ModelThinking,モデル思考中…
 Demo.ModelThinkingStart,モデル思考中…
@@ -143,7 +142,7 @@ Demo.PromoteFailed,{Name}の昇格は失敗した：鎮め物は失われ、神�
 Demo.PromoteRisk,一段上の鎮め物を使ったため、成功率は {Percent}%。\n失敗すると：これらの鎮め物は失われ（理性はヨグに還る）、神性は差し引かれ、昇格はしない。
 Demo.PromoteRiskOk,昇格する
 Demo.PromoteRiskTitle,完璧な昇格？
-Demo.Promoted,{Name}が昇格した
+Demo.Promoted,{Name}が昇格
 Demo.PutOffDone,後回しにした：この件は通知に下げ、状況が変わればまた止める
 Demo.PutOffTag,（後回し）
 Demo.Queued,{Name}：予約した
@@ -215,7 +214,7 @@ Lens.TileReserved,このマスは建設中の区域か構築神跡に割り当�
 Lens.Unrest,信仰の動揺中：{God}
 MapLabel.Building,{Item} · {Turns} ターン
 MapLabel.Downed,倒れている · 残り {Turns} ターン
-MapLabel.NothingBuilding,建設中のものはない
+MapLabel.NothingBuilding,建設中の項目なし
 NoticeLog.EmptyChronicle,この種の出来事はまだない。
 NoticeLog.EmptyStory,まだ物語は起きていない。
 NoticeLog.GroupAll,すべて

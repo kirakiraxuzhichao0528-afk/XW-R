@@ -247,24 +247,6 @@ Web.City.PeopleHead,本城人物
 Web.Edict.Tab.Dispatch,派遣
 Web.Edict.Suggested,推荐
 Web.Edict.SuggestWhy,推荐理由：{Attr}（此类差事看重）· 对王的恩 {Grace}
-Web.Dispatch.Title,派遣
-Web.Dispatch.En,DISPATCH
-Web.Dispatch.Block.Out,外出
-Web.Dispatch.Block.People,人事
-Web.Dispatch.Block.Plot,密谋
-Web.Dispatch.PickTask,选择差事
-Web.Dispatch.PickTarget,选择目标（由近到远）
-Web.Dispatch.PickVictim,选择目标人物
-Web.Dispatch.Win,拉拢
-Web.Dispatch.Strike,打击
-Web.Dispatch.Suggested,推荐
-Web.Dispatch.Change,更换人选
-Web.Dispatch.Send,派遣
-Web.Dispatch.SendEn,SEND
-Web.Dispatch.OnMap,在地图上查看
-Web.Dispatch.Far,路程 {Turns} 回合
-Web.Dispatch.NoTarget,暂无可前往的目标
-Web.Dispatch.Why,推荐理由：{Why}
 Web.Edict.Tab.Home,内政
 Web.Edict.Tab.Person,人物
 Web.Edict.PickWho,请先在上方选择人物

@@ -89,9 +89,8 @@ CityPanel.Locate,位置を見る
 CityPanel.NoCitizens,都市に人がいない
 CityPanel.NoDefenders,攻撃を受ける守備隊：なし（守りは空）
 CityPanel.NoGrowth,人口は増えない
-CityPanel.NoLandTile,降りられるマスがない
 CityPanel.NoProduction,生産力が 0
-CityPanel.NoShooter,攻撃する守備隊がいない
+CityPanel.NoShooter,攻撃可能な守備隊なし
 CityPanel.NoStandTile,都市の周りに立てるマスがない
 CityPanel.NoTargetInRange,射程内に攻撃できる敵がいない
 CityPanel.NoWalls,城壁：なし（城壁がないと攻撃できない）
@@ -165,7 +164,7 @@ CraftPanel.MissingKinds,首都の蔵に同じ段の{Kinds}がそろわない
 CraftPanel.Need,{Count} 個必要：{Kinds}（同じ段でそろえる：並 / 良品で凡品、無瑕 / 完璧で完璧、伝説 / 神話で神話。段の中で高いほど能力値が高い）
 CraftPanel.NoBlueprint,解放済みの装備図面がまだない
 CraftPanel.NoBlueprintHint,解放済みの装備図面がまだない（星位図で解放）
-CraftPanel.NoLuxury,在庫の足りる珍品がない
+CraftPanel.NoLuxury,珍品の在庫不足
 CraftPanel.NoLuxurySet,在庫が {Units} 個ある珍品がない
 CraftPanel.NoOption,首都の蔵にこの枠を埋められるものがない
 CraftPanel.None,なし
@@ -376,7 +375,7 @@ PromotePanel.NoOption,首都の蔵にこの枠を埋められるものがない
 PromotePanel.NoPerson,その人はいない
 PromotePanel.NotOpen,この段の昇格はまだ開いていない
 PromotePanel.Perfect,（完璧な昇格）
-PromotePanel.Pick,これを選ぶ
+PromotePanel.Pick,これを選択
 PromotePanel.PickGodSkill,神賜術式か領域を一つ選ぶ（選んだら替えられない）
 PromotePanel.Picked,選択済み
 PromotePanel.Preview,プレビュー
@@ -430,10 +429,8 @@ StarChart.UnlocksHover,解放（カーソルを合わせると説明）：
 TrialPanel.Cancel,取消（Esc）
 TrialPanel.Leader,隊長
 TrialPanel.LeaderFixed,開いた人は隊から外せない
-TrialPanel.NoReward,この時代は報酬なし
+TrialPanel.NoReward,本時代の報酬なし
 TrialPanel.Odds,見込み
-TrialPanel.Pick,連れて行く
-TrialPanel.Picked,連れて行く者
 TrialPanel.RewardLine,探索し終えた収穫：{Reward}
 TrialPanel.RewardSkill,{Grade} 級術式「{Skill}」
 TrialPanel.Self,（本人）
@@ -559,11 +556,9 @@ PolicyPanel.OfficerTitle,{Tier} 級 · {Office}：{Name}
 PolicyPanel.OfficerCity,{City} を治める
 PolicyPanel.OfficerSuperior,上役：{Name}
 PolicyPanel.OfficerSubs,配下：{Names}
-PolicyPanel.Replace,交代
+PolicyPanel.Replace,人選を変更
 PolicyPanel.Replacing,交代中
 PolicyPanel.ReplaceTitle,「{Office} {Name}」の交代：後任を選ぶ
-PolicyPanel.CancelReplace,やめる
-PolicyPanel.NoCandidate,後任になれる人がいない
 PolicyPanel.Appoint,任命
 PolicyPanel.NoOffice,役職なし
 PolicyPanel.CandidateLine,力 {Strength} · 知力 {Intelligence} · {Age} 歳 · 今：{Now}
