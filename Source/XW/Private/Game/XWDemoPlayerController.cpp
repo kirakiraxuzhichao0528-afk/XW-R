@@ -1247,6 +1247,7 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if ((Event.Kind == TEXT("BattleTurn") || Event.Kind == TEXT("Idle") || Event.Kind == TEXT("Downed")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）、自己人倒下（B-d）：选中他
 	else if (Event.Kind == TEXT("AdamOffer")) { OpenChildPicker(true); }   // 亚当还能孕育：弹选人卡（C-4）
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
+	else if (Event.Kind == TEXT("Oracle")) { OpenOraclePanel(); }   // 神谕待挑：打开神谕页（L9a-16 核对 Ready 时补的，原来只弹一句）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
 	else if (Event.Kind == TEXT("Method")) { OpenPolicyPanel(1); }   // 方略与教义可选：打开那一页（5c）
 	else if (Event.Kind == TEXT("Promote") && Event.Person.IsSet()) { SelectPerson(Event.Person); OpenPromote(Event.Person); }   // 能晋升：选中他、打开晋升弹窗（E-6b）

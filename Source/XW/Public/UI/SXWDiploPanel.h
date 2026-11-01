@@ -93,10 +93,6 @@ namespace XWDiploPanel
 	XW_API FString Describe(const FXWDiploPanelData& Data);
 }
 
-/** 头像：拍好的纸娃娃，或占位（底色 + 首字）；外面一圈关系色的边 */
-XW_API TSharedRef<SWidget> XWMakePortrait(float Size, FPersonHandle King, const FString& Initial, const FLinearColor& Color, const FLinearColor& Border,
-	TFunction<const FSlateBrush*(FPersonHandle)> PortraitGetter, bool bPending = false);
-
 DECLARE_DELEGATE_OneParam(FOnXWLeaderClick, FCivilizationHandle);
 
 DECLARE_DELEGATE_OneParam(FOnXWDiploIndex, int32);

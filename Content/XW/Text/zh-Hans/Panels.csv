@@ -193,36 +193,23 @@ CraftPanel.PatronRow,{Name}（{Gold} 金）
 CraftPanel.PatronCost,个人出钱：料照首都集市买 {Buy} 金 + 打造 {Gold} 金 = {Total} 金；身上 {Have} 金
 CraftPanel.Title,打造 · 「{City}」的铸炉区 · {Turns} 回合
 
-DealTable.Accept,同意
 DealTable.CannotPropose,这份清单提不了：{Reason}
-DealTable.Clear,清空
-DealTable.Close,关闭（Esc）
 DealTable.DemandUnlikely,他们多半不会答应索要
-DealTable.Empty,（空）
-DealTable.Fairer,让这份提议更公平
 DealTable.GoldHave,金币（有 {Amount}）
 DealTable.GoldPerTurnHave,每回合金币（每回合进账 {Amount}）
 DealTable.GoldPerTurnUnknown,每回合金币（数量不知道）
 DealTable.GoldUnknown,金币（数量不知道）
 DealTable.NoCounterOnDemand,索要不还价
-DealTable.OurPool,我们能拿出来的
-DealTable.Reject,拒绝
-DealTable.Remove,拿下
 DealTable.ResourceHave,{Name}（有 {Amount}）
-DealTable.Revise,改一改再提
 DealTable.ShortMuch,差很多
 DealTable.ShortSome,还差一些
 DealTable.StepPlace,放上
 DealTable.StepUnit,+1 份
-DealTable.Submit,提交
 DealTable.TableEmpty,桌上还是空的
-DealTable.TheirPool,对方能拿出来的
 DealTable.TitleDeal,和「{Civ}」谈外交
 DealTable.TitleDemand,和「{Civ}」索要
 DealTable.TitleIncomingDeal,「{Civ}」提来的外交
 DealTable.TitleIncomingDemand,「{Civ}」向我们索要
-DealTable.WeGive,我们给
-DealTable.WeWant,我们要
 DealTable.WhyBadCiv,对方不在了
 DealTable.WhyBadItem,有一项不合规：东西不在、不够或不能交
 DealTable.WhyEmpty,桌上是空的（索要时我们给的那边要空着）
@@ -237,9 +224,7 @@ DealTable.WhyOther,谈不了外交
 DealTable.WillAccept,他们会接受
 
 DiploPanel.AcceptPeace,同意议和
-DiploPanel.Close,关闭（Esc）
 DiploPanel.Deal,外交
-DiploPanel.DealOffer,它的外交提议
 DiploPanel.DeclareHolyWar,宣圣战
 DiploPanel.Delegations,代表团：我们{Sent} · 它{Received} · 商路：{Route}
 DiploPanel.Demand,索要
@@ -253,19 +238,15 @@ DiploPanel.HasNot,没有
 DiploPanel.HolyWar,圣战
 DiploPanel.Intel,情报：{Level}
 DiploPanel.KingVacant,王空缺
-DiploPanel.LeaderQuote,「{Line}」
 DiploPanel.LiftGuard,解除戒备
 DiploPanel.NoGod,（没有主神）
 DiploPanel.NoItems,（无）
-DiploPanel.NoRecent,（两国之间还没有记下什么事）
 DiploPanel.NoRoute,两国之间没有商路，谈不了外交
 DiploPanel.NotSent,没派了
 DiploPanel.OfferDeal,它提了一份外交提议（第 {Turn} 回合提的）
 DiploPanel.OfferDemand,它向我们索要（第 {Turn} 回合提的）
 DiploPanel.Opinion,关系
 DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
-DiploPanel.Orders,外交
-DiploPanel.PeaceOffer,它提议议和
 DiploPanel.PendingOffer,有提议等你答复
 DiploPanel.ProposePeace,提议议和
 DiploPanel.Recent,最近的事
@@ -299,24 +280,14 @@ DiploPanel.WhyNotExplored,还没探到过它的首都
 DiploPanel.WhyNotUnlocked,要先点亮「边界石」才能正式宣战
 DiploPanel.WhyWrongState,现在的关系下不能这样做
 
-OraclePanel.CheckedPrefix,已选
-OraclePanel.Close,关闭（Esc）
 OraclePanel.Defiance,背离 {Count} 次
 OraclePanel.Header,神谕与献上 · 国库神性 {Divinity}（每回合 {PerTurn}）
-OraclePanel.HostLabel,主持：
-OraclePanel.HostNone,主持：没有能主持的人
 OraclePanel.ItemTier,{Name}（{Tier}）
-OraclePanel.LuxHint,附带奇珍（每份回报 +0.5，最多 3 种、不能同种；开始时扣，作废不退）：
-OraclePanel.MatchesOracle,合神谕
 OraclePanel.NoOracle,没有神谕：下一条主线最早第 {Turn} 回合
 OraclePanel.NoVictim,没有待挑的神谕，也没有能献上的：倒下的人或怪物要有本国的人站在旁边
-OraclePanel.Oracle,神谕
-OraclePanel.Runs,（无）
 OraclePanel.TopOracle,神谕
 OraclePanel.TopOracleCard,神谕：{Card} · 还剩 {Turns} 回合
-OraclePanel.Victims,待挑的神谕与能献上的
 
-PersonPanel.AdamChild,亚当之子
 PersonPanel.Attack,攻击
 PersonPanel.AttackHint,左键点朱砂范围里的敌人或敌城（右键或 Esc 取消）；不按按钮时右键点敌人直接打
 PersonPanel.CancelDelegate,取消托管
@@ -333,15 +304,12 @@ PersonPanel.DomainDeployed,神赐领域，展开中
 PersonPanel.ConstructDomainDeployed,构筑领域，展开中
 PersonPanel.GoingBlocked,前往第 {Tile} 格 · {Reason}
 PersonPanel.GoingTurns,前往第 {Tile} 格 · 还要 {Turns} 回合
-PersonPanel.Health,神性 {Divinity} · 伤兵池 {Wounded}
 PersonPanel.Improve,建{Improvement}
 PersonPanel.InCity,在「{City}」里 · {Doing}
 PersonPanel.IsDowned,倒下了
-PersonPanel.KeyOfGate,犹格·索托斯
 PersonPanel.LeaveCity,出城
 PersonPanel.Move,移动
 PersonPanel.MoveHint,左键点一格：走过去，一回合到不了就记成目的地（右键或 Esc 取消）；不按按钮时右键点格直接走
-PersonPanel.Movement,移动力 {Left} / {Max} · 攻击 {Attacks} 次 · 射程 {Range}
 PersonPanel.NoAttackLeft,这回合攻击次数用完了
 PersonPanel.NoGearForSlot,（没有这个槽能用的）
 PersonPanel.NoMoveLeft,这回合移动力用完了
@@ -368,7 +336,6 @@ PersonPanel.SkillSlot,槽 {Slot} {Skill}
 PersonPanel.Slot,槽 {Slot}
 PersonPanel.SlotClosed,还没开放
 PersonPanel.SlotNote,（{Note}）
-PersonPanel.SlotRow,{Slot}：{Content}{Note}
 PersonPanel.Specialist,当专家
 PersonPanel.Standby,待命
 PersonPanel.StandingBy,待命中 · 看见敌人才叫你
@@ -483,9 +450,6 @@ TrialPanel.Self,（他自己）
 TrialPanel.Team,队伍（最多 4 人，站在这一处或挨着的本国人）
 TrialPanel.Try,派出去
 # 人物面板「关系」页（重做落地 1f-1）
-PersonPanel.TabOverview,概况
-PersonPanel.TabRelations,关系
-PersonPanel.TabFamily,家族
 PersonPanel.FamHouse,{Family} · 族长 {Head}
 PersonPanel.FamHouseNoHead,{Family} · 没有族长
 PersonPanel.FamSelf,本人
@@ -521,7 +485,6 @@ PersonPanel.NeedPromotion,晋升还差 {Count} 件{Tier}起的安抚物（首项
 PersonPanel.NeedGear,{Slot}升{Gear}还差 {Count} 件{Tier}起的安抚物（首项{Attr}）
 PersonPanel.NeedGaze,想被{God}注视
 PersonPanel.NeedAnyAttr,不限
-PersonPanel.RelStances,立场
 PersonPanel.RelIdentity,认同「{Civ}」{Value}{Citizen}
 PersonPanel.RelCitizen,（国民）
 PersonPanel.RelLoyalty,忠于{Role}「{Name}」{Value}
@@ -529,10 +492,6 @@ PersonPanel.RoleRuler,这国的头
 PersonPanel.RoleGovernor,城主
 PersonPanel.RelFaith,信仰「{God}」{Value}{Main}
 PersonPanel.RelMainGod,（主信）
-PersonPanel.RelCared,最在乎的人
-PersonPanel.RelGrudges,仇人
-PersonPanel.RelOthers,另有 {Count} 人
-PersonPanel.RelNone,还没有和谁打过交道
 PersonPanel.RelDead,（已故）
 PersonPanel.RelBy,（{Name}）
 PersonPanel.RelWhyOne,第 {Turn} 回合 · {Reason} · {What}{By}

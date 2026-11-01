@@ -226,10 +226,6 @@ NotifyBar.Dismiss,划掉
 NotifyBar.PutOff,先不管
 NotifyBar.PutOffTip,先不管：降成提醒，情况变了再挡
 
-StoryView.Advisor,顾问
-StoryView.Narrator,旁白
-StoryView.Progress,{Index} / {Total}
-StoryView.Skip,跳过
 
 TileYield.Many,多
 
@@ -295,12 +291,6 @@ CourtNav.Oracle,神谕
 CourtNav.OracleEn,Oracle
 CourtNav.StarChart,星位图
 CourtNav.StarChartEn,Stars
-CourtNav.Methods,圣训
-CourtNav.MethodsEn,Precepts
-CourtNav.Church,教会
-CourtNav.ChurchEn,Church
-CourtNav.King,王
-CourtNav.KingEn,The King
 TopBar.EraNext,下一个时代：{Era} · 还差 {Left} 人升到{Rank}（{Have} / {Need}）
 TopBar.BelieverShare,本国信徒及以上 {Up} / {All} 人（{Pct}%）· 全世界 {WorldUp} / {WorldAll} 人（{WorldPct}%）
 BattleBar.Break.Flee,逃离

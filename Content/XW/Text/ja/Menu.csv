@@ -25,11 +25,6 @@ Look.DuskWarm,夕暮れ · 暖色
 Look.NightBright,夜 · 明るい
 Look.NightDark,夜 · 暗い
 
-LookPage.GroupFmt,{Arrow}  {Title}
-LookPage.Look,光と空
-LookPage.Off,オフ
-LookPage.On,オン
-LookPage.ResetDefaults,初期設定に戻す
 
 MainMenu.Continue,続きから
 MainMenu.ContinueHint,{Name} · ターン {Turn} · {Time}

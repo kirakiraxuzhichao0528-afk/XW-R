@@ -25,11 +25,6 @@ Look.DuskWarm,黄昏 · 暖
 Look.NightBright,夜 · 亮
 Look.NightDark,夜 · 暗
 
-LookPage.GroupFmt,{Arrow}  {Title}
-LookPage.Look,光照与天空
-LookPage.Off,关
-LookPage.On,开
-LookPage.ResetDefaults,恢复默认
 
 MainMenu.Continue,继续游戏
 MainMenu.ContinueHint,{Name} · 第 {Turn} 回合 · {Time}

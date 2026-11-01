@@ -190,36 +190,23 @@ CraftPanel.PatronCity,城の蔵
 CraftPanel.PatronRow,{Name}（{Gold} 金）
 CraftPanel.PatronCost,個人出資：材料を首都の市場で {Buy} 金 + 打造 {Gold} 金 = {Total} 金；手持ち {Have} 金
 CraftPanel.Title,鍛造 · 「{City}」の鋳炉区 · {Turns} ターン
-DealTable.Accept,受け入れる
 DealTable.CannotPropose,この内容では提案できない：{Reason}
-DealTable.Clear,空にする
-DealTable.Close,閉じる（Esc）
 DealTable.DemandUnlikely,要求はおそらく受け入れられない
-DealTable.Empty,（空）
-DealTable.Fairer,この提案をもっと公平に
 DealTable.GoldHave,金貨（{Amount} 所持）
 DealTable.GoldPerTurnHave,毎ターン金貨（毎ターン収入 {Amount}）
 DealTable.GoldPerTurnUnknown,毎ターン金貨（量は不明）
 DealTable.GoldUnknown,金貨（量は不明）
 DealTable.NoCounterOnDemand,要求には値切りなし
-DealTable.OurPool,こちらが出せるもの
-DealTable.Reject,断る
-DealTable.Remove,下ろす
 DealTable.ResourceHave,{Name}（{Amount} 所持）
-DealTable.Revise,直して出し直す
 DealTable.ShortMuch,大きく足りない
 DealTable.ShortSome,少し足りない
 DealTable.StepPlace,載せる
 DealTable.StepUnit,+1 個
-DealTable.Submit,提出する
 DealTable.TableEmpty,卓上はまだ空
-DealTable.TheirPool,相手が出せるもの
 DealTable.TitleDeal,「{Civ}」と外交
 DealTable.TitleDemand,「{Civ}」に要求
 DealTable.TitleIncomingDeal,「{Civ}」からの外交
 DealTable.TitleIncomingDemand,「{Civ}」からの要求
-DealTable.WeGive,こちらが渡す
-DealTable.WeWant,こちらが求める
 DealTable.WhyBadCiv,相手はもういない
 DealTable.WhyBadItem,規則に合わない品がある：品がない、足りない、または取引できない
 DealTable.WhyEmpty,卓上が空（要求のときはこちらが渡す側を空にする）
@@ -233,9 +220,7 @@ DealTable.WhyOk,可能
 DealTable.WhyOther,外交ができない
 DealTable.WillAccept,受け入れるだろう
 DiploPanel.AcceptPeace,和平を受け入れる
-DiploPanel.Close,閉じる（Esc）
 DiploPanel.Deal,外交
-DiploPanel.DealOffer,相手からの外交の提案
 DiploPanel.DeclareHolyWar,聖戦を宣言
 DiploPanel.Delegations,使節団：こちら{Sent} · 相手{Received} · 交易路：{Route}
 DiploPanel.Demand,要求
@@ -249,19 +234,15 @@ DiploPanel.HasNot,なし
 DiploPanel.HolyWar,聖戦
 DiploPanel.Intel,情報：{Level}
 DiploPanel.KingVacant,王は空位
-DiploPanel.LeaderQuote,「{Line}」
 DiploPanel.LiftGuard,警戒を解く
 DiploPanel.NoGod,（主神なし）
 DiploPanel.NoItems,（なし）
-DiploPanel.NoRecent,（両国の間にまだ記録された出来事はない）
 DiploPanel.NoRoute,両国の間に交易路がなく、外交ができない
 DiploPanel.NotSent,派遣していない
 DiploPanel.OfferDeal,相手から外交の提案（第 {Turn} ターン）
 DiploPanel.OfferDemand,相手からこちらへの要求（第 {Turn} ターン）
 DiploPanel.Opinion,関係
 DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
-DiploPanel.Orders,外交
-DiploPanel.PeaceOffer,相手が和平を提案している
 DiploPanel.PendingOffer,返答待ちの提案がある
 DiploPanel.ProposePeace,和平を提案
 DiploPanel.Recent,最近の出来事
@@ -294,23 +275,13 @@ DiploPanel.WhyNoOffer,相手からの提案はない（または期限切れ）
 DiploPanel.WhyNotExplored,まだ相手の首都を見つけていない
 DiploPanel.WhyNotUnlocked,正式に宣戦するには先に「境界石」を灯す必要がある
 DiploPanel.WhyWrongState,今の関係ではそれはできない
-OraclePanel.CheckedPrefix,選択済み
-OraclePanel.Close,閉じる（Esc）
 OraclePanel.Defiance,背いた回数 {Count}
 OraclePanel.Header,神託と献上 · 国庫神性 {Divinity}（毎ターン {PerTurn}）
-OraclePanel.HostLabel,執り行う者：
-OraclePanel.HostNone,執り行う者：執り行える人がいない
 OraclePanel.ItemTier,{Name}（{Tier}）
-OraclePanel.LuxHint,珍品を添える（1 つにつき報酬 +0.5、最大 3 種、同じ種は不可。開始時に差し引かれ、無効になっても戻らない）：
-OraclePanel.MatchesOracle,神託に適う
 OraclePanel.NoOracle,神託なし：次の本線は早くて第 {Turn} ターン
 OraclePanel.NoVictim,選べる神託も捧げられるものもない：倒れた者や怪物のそばに自国の者が必要
-OraclePanel.Oracle,神託
-OraclePanel.Runs,（なし）
 OraclePanel.TopOracle,神託
 OraclePanel.TopOracleCard,神託：{Card} · 残り {Turns} ターン
-OraclePanel.Victims,選べる神託と捧げられるもの
-PersonPanel.AdamChild,アダムの子
 PersonPanel.Attack,攻撃
 PersonPanel.AttackHint,朱色の範囲内の敵か敵の都市を左クリック（右クリックか Esc で取消）。ボタンを押さずに敵を右クリックしても直接攻撃できる
 PersonPanel.CancelDelegate,委任を取り消す
@@ -327,15 +298,12 @@ PersonPanel.DomainDeployed,神賜領域。展開中
 PersonPanel.ConstructDomainDeployed,構築領域。展開中
 PersonPanel.GoingBlocked,{Tile} 番のマスへ向かう · {Reason}
 PersonPanel.GoingTurns,{Tile} 番のマスへ向かう · あと {Turns} ターン
-PersonPanel.Health,神性 {Divinity} · 負傷兵 {Wounded}
 PersonPanel.Improve,{Improvement}を建てる
 PersonPanel.InCity,「{City}」の中 · {Doing}
 PersonPanel.IsDowned,倒れた
-PersonPanel.KeyOfGate,ヨグ＝ソトース
 PersonPanel.LeaveCity,都市を出る
 PersonPanel.Move,移動
 PersonPanel.MoveHint,マスを左クリック：そこへ歩く。1 ターンで着かなければ目的地として記録する（右クリックか Esc で取消）。ボタンを押さずにマスを右クリックしても直接歩ける
-PersonPanel.Movement,移動力 {Left} / {Max} · 攻撃 {Attacks} 回 · 射程 {Range}
 PersonPanel.NoAttackLeft,このターンの攻撃回数は使い切った
 PersonPanel.NoGearForSlot,（この枠に使えるものがない）
 PersonPanel.NoMoveLeft,このターンの移動力は使い切った
@@ -362,7 +330,6 @@ PersonPanel.SkillSlot,枠 {Slot} {Skill}
 PersonPanel.Slot,枠 {Slot}
 PersonPanel.SlotClosed,まだ開いていない
 PersonPanel.SlotNote,（{Note}）
-PersonPanel.SlotRow,{Slot}：{Content}{Note}
 PersonPanel.Specialist,専門家になる
 PersonPanel.Standby,待機
 PersonPanel.StandingBy,待機中 · 敵を見たら呼ぶ
@@ -473,9 +440,6 @@ TrialPanel.Self,（本人）
 TrialPanel.Team,隊（最大 4 人。この場所か隣接する自国の人）
 TrialPanel.Try,送り出す
 # 人物面板「关系」页（重做落地 1f-1）
-PersonPanel.TabOverview,概要
-PersonPanel.TabRelations,関係
-PersonPanel.TabFamily,一族
 PersonPanel.FamHouse,{Family} · 族長 {Head}
 PersonPanel.FamHouseNoHead,{Family} · 族長なし
 PersonPanel.FamSelf,本人
@@ -511,7 +475,6 @@ PersonPanel.NeedPromotion,昇格にあと {Count} 個（{Tier}以上、筆頭{At
 PersonPanel.NeedGear,{Slot}を{Gear}にするにはあと {Count} 個（{Tier}以上、筆頭{Attr}）の鎮め物
 PersonPanel.NeedGaze,{God}に見つめられたい
 PersonPanel.NeedAnyAttr,問わない
-PersonPanel.RelStances,立場
 PersonPanel.RelIdentity,「{Civ}」への帰属意識 {Value}{Citizen}
 PersonPanel.RelCitizen,（国民）
 PersonPanel.RelLoyalty,{Role}「{Name}」への忠誠 {Value}
@@ -519,10 +482,6 @@ PersonPanel.RoleRuler,国の長
 PersonPanel.RoleGovernor,城主
 PersonPanel.RelFaith,「{God}」への信仰 {Value}{Main}
 PersonPanel.RelMainGod,（主な信仰）
-PersonPanel.RelCared,最も大切な人
-PersonPanel.RelGrudges,仇敵
-PersonPanel.RelOthers,ほか {Count} 人
-PersonPanel.RelNone,まだ誰とも関わっていない
 PersonPanel.RelDead,（故人）
 PersonPanel.RelBy,（{Name}）
 PersonPanel.RelWhyOne,{Turn} ターン目 · {Reason} · {What}{By}

@@ -295,46 +295,6 @@ FString XWDiploPanel::Describe(const FXWDiploPanelData& D)
 // 头像
 // ---------------------------------------------------------------------------
 
-TSharedRef<SWidget> XWMakePortrait(float Size, FPersonHandle King, const FString& Initial, const FLinearColor& Color, const FLinearColor& Border,
-	TFunction<const FSlateBrush*(FPersonHandle)> PortraitGetter, bool bPending)
-{
-	auto Brush = [PortraitGetter, King]() -> const FSlateBrush* { return PortraitGetter ? PortraitGetter(King) : nullptr; };
-	return SNew(SBox).WidthOverride(Size).HeightOverride(Size)
-	[
-		SNew(SBorder)
-		.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel))
-		.BorderBackgroundColor(Border)
-		.Padding(2.0f)
-		[
-			SNew(SOverlay)
-			+ SOverlay::Slot()
-			[
-				SNew(SBorder)   // 占位：主神色底 + 首字（头像拍好之前 / 拍不出来时）
-				.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel))
-				.BorderBackgroundColor(Color)
-				.HAlign(HAlign_Center).VAlign(VAlign_Center)
-				.Visibility_Lambda([Brush]() { return Brush() ? EVisibility::Collapsed : EVisibility::Visible; })
-				[
-					SNew(STextBlock).Text(FText::FromString(Initial)).Font(FXWStyle::Font(Size >= 80.0f ? EXWFontSize::Display : EXWFontSize::Title, true)).ColorAndOpacity(XWColors::Paper)
-				]
-			]
-			+ SOverlay::Slot()
-			[
-				SNew(SImage)
-				.Image_Lambda([Brush]() { return Brush(); })
-				.Visibility_Lambda([Brush]() { return Brush() ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-			]
-			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top)
-			[
-				SNew(SBox).WidthOverride(10.0f).HeightOverride(10.0f).Visibility(bPending ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
-				[
-					SNew(SBorder).BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel)).BorderBackgroundColor(XWColors::CinnabarHi)
-				]
-			]
-		]
-	];
-}
-
 // ---------------------------------------------------------------------------
 // 领袖条
 // ---------------------------------------------------------------------------

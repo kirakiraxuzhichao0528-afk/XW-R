@@ -234,10 +234,6 @@ NoticeLog.TabStory,物語
 NotifyBar.Dismiss,消す
 NotifyBar.PutOff,後回し
 NotifyBar.PutOffTip,後回し：通知に下げ、状況が変わればまた止める
-StoryView.Advisor,助言者
-StoryView.Narrator,語り
-StoryView.Progress,{Index} / {Total}
-StoryView.Skip,スキップ
 TopBar.Luxuries,珍品 {Count} 種
 TopBar.ResearchNone,{Tree}：研究なし
 TopBar.ResearchStalled,{Tree}：{Node} · 進展なし
@@ -288,12 +284,6 @@ CourtNav.Oracle,神託
 CourtNav.OracleEn,Oracle
 CourtNav.StarChart,星位図
 CourtNav.StarChartEn,Stars
-CourtNav.Methods,聖訓
-CourtNav.MethodsEn,Precepts
-CourtNav.Church,教会
-CourtNav.ChurchEn,Church
-CourtNav.King,王
-CourtNav.KingEn,The King
 TopBar.EraNext,次の時代：{Era} · あと {Left} 人が{Rank}に昇れば到達（{Have} / {Need}）
 TopBar.BelieverShare,自国の信徒以上 {Up} / {All} 人（{Pct}%）· 全世界 {WorldUp} / {WorldAll} 人（{WorldPct}%）
 BattleBar.Break.Flee,逃走
