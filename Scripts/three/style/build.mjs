@@ -715,11 +715,7 @@ export function farm(B, grassFn, x, y, z, r) {
 		B.add(C.dirt, new THREE.CapsuleGeometry(0.055, hw * 2, 2, 6).rotateZ(Math.PI / 2), T(x, y + 0.008, z + zz, 0, 0, 0, 1, 0.45, 1));
 		for (let t = -hw + 0.05; t <= hw - 0.05; t += 0.075) grassFn(B, x + t, y + 0.02, z + zz + (r() - .5) * 0.02, r, 'wheat', 0.62, 4);
 	}
-	for (let e = 0; e < 6; e++) {
-		const a0 = Math.PI / 2 - e * Math.PI / 3, a1 = a0 - Math.PI / 3, R0 = 1.1547 * 0.93, p0 = [Math.cos(a0) * R0, Math.sin(a0) * R0], p1 = [Math.cos(a1) * R0, Math.sin(a1) * R0];
-		const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
-		B.add(C.dirt_lt, new THREE.CapsuleGeometry(0.035, L - 0.06, 2, 6).rotateZ(Math.PI / 2), T(x + (p0[0] + p1[0]) / 2, y + 0.01, z + (p0[1] + p1[1]) / 2, 0, -Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), 0, 1, 0.6, 1));
-	}
+	// 格边一圈土埂：用户 2026-11-02 定不要
 	B.add(C.thatch, new THREE.CylinderGeometry(0.09, 0.12, 0.14, 10), T(x + 0.62, y + 0.07, z + 0.42));
 	B.add(C.thatch_dk, new THREE.ConeGeometry(0.11, 0.1, 10), T(x + 0.62, y + 0.19, z + 0.42));
 }

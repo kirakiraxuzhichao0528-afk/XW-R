@@ -9,16 +9,8 @@ const R = 1.1547, SQ3 = Math.sqrt(3);
 const inHex = (x, z, k = 0.92) => Math.abs(x) <= R * k * SQ3 / 2 && Math.abs(z) + Math.abs(x) / SQ3 <= R * k;
 // 一块贴合格子的地（薄六边形），盖住格子本来的颜色
 function patch(B, col, k = 0.96, y = 0.004) { B.add({ col }, new THREE.CylinderGeometry(R * k, R * k, 0.008, 6), T(0, y, 0)); }
-// 格边一圈矮土埂 / 矮石墙 / 木栅
-function edge(B, kind, k = 0.92) {
-	for (let e = 0; e < 6; e++) {
-		const a0 = Math.PI / 2 - e * Math.PI / 3, a1 = a0 - Math.PI / 3, R0 = R * k, p0 = [Math.cos(a0) * R0, Math.sin(a0) * R0], p1 = [Math.cos(a1) * R0, Math.sin(a1) * R0];
-		const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ry = -Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), mx = (p0[0] + p1[0]) / 2, mz = (p0[1] + p1[1]) / 2;
-		if (kind === 'stone') { const n = 7; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; B.add(i % 2 ? C.stone : C.stone2, jitter(new THREE.BoxGeometry(L / n + 0.01, 0.06, 0.05), 0.006, e * 9 + i), T(p0[0] + (p1[0] - p0[0]) * t, 0.03, p0[1] + (p1[1] - p0[1]) * t, 0, ry, 0)); } }
-		else if (kind === 'fence') { B.add(C.wood, new THREE.BoxGeometry(L, 0.012, 0.012), T(mx, 0.07, mz, 0, ry, 0)); B.add(C.wood, new THREE.BoxGeometry(L, 0.012, 0.012), T(mx, 0.035, mz, 0, ry, 0)); for (let i = 0; i <= 4; i++) { const t = i / 4; B.add(C.wood_dk, new THREE.CylinderGeometry(0.008, 0.01, 0.1, 5), T(p0[0] + (p1[0] - p0[0]) * t, 0.05, p0[1] + (p1[1] - p0[1]) * t)); } }
-		else B.add(C.dirt_lt, new THREE.CapsuleGeometry(0.035, L - 0.06, 2, 6).rotateZ(Math.PI / 2), T(mx, 0.01, mz, 0, ry, 0, 1, 0.6, 1));
-	}
-}
+// 格边一圈矮土埂 / 矮石墙 / 木栅：用户 2026-11-02 定不要格边围一圈（成片时一格一格很突兀），保留函数名免得改调用
+function edge(B, kind) { void B; void kind; }
 // 骷髅稻草人：十字木架、破布、骷髅头、红绳
 function scarecrow(B, x, z, k = 1, head = 'skull') {
 	B.add(C.wood_dk, new THREE.CylinderGeometry(0.008 * k, 0.01 * k, 0.32 * k, 5), T(x, 0.16 * k, z));
