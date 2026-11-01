@@ -92,32 +92,3 @@ namespace XWDealTable
 /** 谈判桌上的操作：0 加给 · 1 加要 · 2 拿下给 · 3 拿下要 · 10 提交 · 11 让这一交易更公平 · 12 清空 · 20 同意 · 21 拒绝 · 22 改一改再提 */
 DECLARE_DELEGATE_TwoParams(FOnXWDealAction, int32 /*Code*/, int32 /*Index*/);
 
-/**
- * 谈判桌（玩家介入 E-4d）：全屏压暗、模态，Esc 或「关闭」退出。头上两边头像（对方头像下面是他说的话），
- * 中间对方的态度；左栏「我们给」、右栏「我们要」，各列桌上的项（点了拿下）和能放的（点了加）；底下提交 / 让这一交易更公平 / 清空，
- * 看别国提来的那份时是同意 / 拒绝 / 改一改再提
- */
-class XW_API SXWDealTable : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWDealTable) {}
-		SLATE_ARGUMENT(TFunction<const FXWDealTableData*()>, DataGetter)
-		SLATE_ARGUMENT(TFunction<const FSlateBrush*(FPersonHandle)>, PortraitGetter)
-		SLATE_EVENT(FSimpleDelegate, OnClose)
-		SLATE_EVENT(FOnXWDealAction, OnAction)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
-	virtual bool SupportsKeyboardFocus() const override { return true; }
-	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
-
-private:
-	TFunction<const FXWDealTableData*()> DataGetter;
-	TFunction<const FSlateBrush*(FPersonHandle)> PortraitGetter;
-	FSimpleDelegate OnClose;
-	FOnXWDealAction OnAction;
-	TSharedPtr<SVerticalBox> Body;
-	FString BuiltSignature;
-	void Rebuild();
-};

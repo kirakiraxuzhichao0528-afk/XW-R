@@ -108,33 +108,3 @@ namespace XWOraclePanel
 DECLARE_DELEGATE_TwoParams(FOnXWOracleHost, FString /*Key*/, int32 /*HostIndex*/);
 DECLARE_DELEGATE_OneParam(FOnXWOracleLuxury, FName);
 DECLARE_DELEGATE_TwoParams(FOnXWOracleIssue, int32 /*Victim*/, int32 /*Option*/);
-class XW_API SXWOraclePanel : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWOraclePanel) {}
-		SLATE_ARGUMENT(TFunction<const FXWOraclePanelData*()>, DataGetter)
-		SLATE_EVENT(FSimpleDelegate, OnClose)
-		SLATE_EVENT(FOnXWOracleHost, OnHost)
-		SLATE_EVENT(FOnXWOracleLuxury, OnLuxury)
-		SLATE_EVENT(FOnXWOracleIssue, OnIssue)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
-	virtual bool SupportsKeyboardFocus() const override { return true; }
-	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
-
-private:
-	TFunction<const FXWOraclePanelData*()> DataGetter;
-	FSimpleDelegate OnClose;
-	FOnXWOracleHost OnHost;
-	FOnXWOracleLuxury OnLuxury;
-	FOnXWOracleIssue OnIssue;
-	TSharedPtr<SVerticalBox> LuxuryBox;
-	TSharedPtr<SVerticalBox> OracleBox;
-	TSharedPtr<SVerticalBox> RunBox;
-	TSharedPtr<SVerticalBox> VictimBox;
-	FString BuiltSignature;
-
-	void Rebuild();
-};

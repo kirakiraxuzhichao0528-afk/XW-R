@@ -78,7 +78,6 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Layout/WidgetPath.h"
 #include "Widgets/SViewport.h"
-#include "UI/SXWViewpointBar.h"
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
 #include "UI/XWWebUI.h"
@@ -116,10 +115,6 @@ namespace
 	constexpr int32 ZOrderWebLayer = 60;
 	constexpr int32 ZOrderVoiceBubbles = 8;     // 地图心声气泡（L9a-2）：城市横幅、产出图标之上，Slate 界面之下        // 网页界面层（L9a-1）：Slate 界面、顾问之上，暂停菜单、布告之下
 
-	TAutoConsoleVariable<int32> CVarXWWebLayer(
-		TEXT("xw.WebLayer"),
-		1,
-		TEXT("Web UI layer (L9a-1): 1 = build it with the in-game HUD, 0 = Slate only. Takes effect when the HUD is rebuilt."));
 	constexpr int32 ZOrderPauseMenu = 100;
 	// ⭐ 布告压在暂停菜单之上（NB.1）—— ⚠️ 当前唯一触发点是开局，两者碰不到一起
 	constexpr int32 ZOrderNotice = 150;
@@ -571,101 +566,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		];
 	// ⚠️ 不单独挂进视口：放进下面视角条那一列（R-9）
 
-	// --- 视角切换条：左上角（顶栏下面，A-9a 起往下挪） ----------------------------
-	ViewpointBarRoot =
-		SNew(SBox)
-		.HAlign(HAlign_Left)
-		.VAlign(VAlign_Top)
-		.Padding(FMargin(24.0f, 84.0f, 0.0f, 0.0f))   // 顶栏 R-9 起高 66
-		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-			SNew(SXWViewpointBar)
-			.WorldGetter([WeakThis]() -> const FXWWorld*
-			{
-				const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-				return Mode ? Mode->GetSimWorld() : nullptr;
-			})
-			.TurnGetter([WeakThis]() -> int32
-			{
-				const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-				return Mode ? Mode->GetCurrentTurn() : 0;
-			})
-			.Current_Lambda([WeakThis]()
-			{
-				return WeakThis.IsValid() ? WeakThis->GetViewpointCivilization() : FCivilizationHandle();
-			})
-			.OnSelect_Lambda([WeakThis](FCivilizationHandle Civ)
-			{
-				if (!WeakThis.IsValid())
-				{
-					return;
-				}
-				WeakThis->SetViewpointCivilization(Civ);
-
-				// ⭐⭐ 用户 2026-09-23 反馈：切换文明视角镜头不会追过去，
-				//    要自己在地图上找。⚠️ 只在切到**某个文明**时追焦
-				//    （切回自由视角不跳镜头——那本来就是"看全世界"，没有一个
-				//    该追的点）。追到该文明**首都**：`GetCapitalOf` 保证
-				//    "没首都退回槽位序第一座城、一座城都没有才给无效句柄"，
-				//    比"随便挑一座城"更确定。
-				if (!Civ.IsSet()) { return; }
-
-				AXWDemoGameMode* Mode = WeakThis->GetDemoMode();
-				const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-				AXWMapRenderer* Renderer = Mode ? Mode->GetMapRenderer() : nullptr;
-				AXWMapCameraPawn* CameraPawn = Cast<AXWMapCameraPawn>(WeakThis->GetPawn());
-				if (!World || !Renderer || !CameraPawn) { return; }
-
-				const FCityHandle Capital = World->GetCities().GetCapitalOf(Civ);
-				const FCity* CapitalCity = World->GetCities().Find(Capital);
-				if (!CapitalCity || CapitalCity->CenterTile == INDEX_NONE) { return; }
-
-				CameraPawn->SetFocusLocation(Renderer->GetTileWorldLocation(
-					CapitalCity->CenterTile, Renderer->GetLastMapWidth(), Renderer->GetLastMapHeight()));
-			})
-			]
-			// 透镜（玩家介入 E-1）：关 · 改良 · 信仰，同一时间只开一种；有犹格文明才出
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 8.0f, 0.0f, 0.0f)
-			[
-				SNew(SBorder)
-				.Visibility_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->TopBarData.bValid ? EVisibility::Visible : EVisibility::Collapsed; })
-				.BorderImage(FXWStyle::Get().GetBrush(FXWStyle::BrushPanel))
-				.Padding(FMargin(10.0f, 6.0f))
-				[
-					SNew(SHorizontalBox)
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 8.0f, 0.0f)
-					[
-						SNew(STextBlock).Text(XWText::Get(TEXT("Demo.LensTitle"))).Font(FXWStyle::Font(EXWFontSize::Caption, true)).ColorAndOpacity(XWColors::Gold)
-					]
-					+ SHorizontalBox::Slot().AutoWidth()
-					[
-						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("Demo.LensOff")))
-						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::None; })
-						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::None); } })
-					]
-					+ SHorizontalBox::Slot().AutoWidth()
-					[
-						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("Demo.LensImprove")))
-						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::Improve; })
-						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::Improve); } })
-					]
-					+ SHorizontalBox::Slot().AutoWidth()
-					[
-						SNew(SXWButton).Kind(EXWButtonKind::ListItem).FontSize(EXWFontSize::Caption).Text(XWText::Get(TEXT("Demo.LensFaith")))
-						.bSelected_Lambda([WeakThis]() { return WeakThis.IsValid() && WeakThis->Lens == EXWLens::Faith; })
-						.OnClicked_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->SetLens(EXWLens::Faith); } })
-					]
-				]
-			]
-			// 世界动向（通知栏，R-9 从右上挪来）
-			+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 14.0f, 0.0f, 0.0f)
-			[
-				NotifyRoot.ToSharedRef()
-			]
-		];
-	GEngine->GameViewport->AddViewportWidgetContent(ViewpointBarRoot.ToSharedRef(), ZOrderHud);
+	// 视角切换条与旧透镜按钮删了（L9a-16，用户定 1 乙：只留自由视角；透镜在网页小地图上）
 
 	// --- 回合条：右下角 ------------------------------------------------------
 	TurnBarRoot =
@@ -876,7 +777,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		});
 
 	// --- 网页界面层（L9a-1）：整层透明叠在 Slate 界面之上、布告与暂停菜单之下；面板逐块从 Slate 搬过来（L9a-2 起） ---
-	if (CVarXWWebLayer.GetValueOnGameThread() != 0)
+	// 网页层是唯一的界面（L9a-16，用户定甲）：没有开关，建不起来就没有界面（日志里看 SXWWebLayer 的报错）
 	{
 		FXWWebUIHooks Hooks;
 		Hooks.GetWorld = [WeakThis]() -> const FXWWorld*
@@ -962,6 +863,20 @@ void AXWDemoPlayerController::BuildGameHud()
 			Off->SetBoolField(TEXT("valid"), false);
 			return Off;
 		}, true);   // 开场剧情在犹格文明建起来之前（L9a-15 补）
+		WebUI->SetLocalTopic(TEXT("advisor"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 顾问卡（L9a-16）
+		{
+			if (WeakThis.IsValid() && WeakThis->WebAdvisor.IsValid()) { return WeakThis->WebAdvisor; }
+			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
+			Off->SetBoolField(TEXT("valid"), false);
+			return Off;
+		}, true);
+		WebUI->SetLocalTopic(TEXT("notice"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 布告卡（L9a-16）
+		{
+			if (WeakThis.IsValid() && WeakThis->bNoticeOpen && WeakThis->WebNotice.IsValid()) { return WeakThis->WebNotice; }
+			const TSharedRef<FJsonObject> Off = MakeShared<FJsonObject>();
+			Off->SetBoolField(TEXT("valid"), false);
+			return Off;
+		}, true);
 		WebUI->SetLocalTopic(TEXT("log"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 日志页（L9a-13）：开着才拼，布告记录在游戏模式手里
 		{
 			const AXWDemoGameMode* M = WeakThis.IsValid() && WeakThis->WebPage == TEXT("log") ? WeakThis->GetDemoMode() : nullptr;
@@ -1019,6 +934,7 @@ void AXWDemoPlayerController::BuildGameHud()
 	// 搭界面之前排着的剧情（主菜单读档）现在出；换语言重搭时网页层是新的，也重出一遍
 	if (StoryQueue.Num() > 0) { ShowStoryPage(false); }
 	else if (AdvisorQueue.Num() > 0 && !AdvisorRoot.IsValid()) { ShowStoryPage(true); }
+	ShowNextNotice();   // 搭界面之前排着的布告（网页层建好才出）
 
 	BuiltTextRevision = XWText::GetRevision();
 }
@@ -3132,23 +3048,7 @@ void AXWDemoPlayerController::RefreshTopBar()
 
 void AXWDemoPlayerController::OpenStarChart(int32 Tree)
 {
-	if (WebUI.IsValid()) { RefreshStarChart(true); WebUI->Call(TEXT("open"), FString::Printf(TEXT("\"stars\",%d"), Tree)); return; }   // 三维星位图（网页，L9c 界面统一更新 U7）；网页层关着才用旧面板
-	if (!GEngine || !GEngine->GameViewport) { return; }
-	RefreshStarChart(true);
-	if (!StarChartData.bValid) { return; }
-	if (!bStarChartOpen)
-	{
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		StarChartRoot = SNew(SXWStarChart)
-			.DataGetter([WeakThis]() -> const FXWStarChartData* { return WeakThis.IsValid() ? &WeakThis->StarChartData : nullptr; })
-			.FocusTree(Tree)
-			.OnPick_Lambda([WeakThis](FName Id) { if (WeakThis.IsValid()) { WeakThis->OnStarPick(Id); } })
-			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseStarChart(); } });
-		GEngine->GameViewport->AddViewportWidgetContent(StarChartRoot.ToSharedRef(), ZOrderPauseMenu - 5);
-		bStarChartOpen = true;
-		SetCameraLocked(true);
-	}
-	RestoreInputAfterNotice();   // 焦点给星位图（Esc 关）；上面压着布告就先给布告
+	if (WebUI.IsValid()) { RefreshStarChart(true); WebUI->Call(TEXT("open"), FString::Printf(TEXT("\"stars\",%d"), Tree)); }   // 三维星位图（网页，L9c 界面统一更新 U7）
 }
 
 void AXWDemoPlayerController::CloseStarChart()
@@ -3255,23 +3155,7 @@ FString AXWDemoPlayerController::DescribeLensForDev()
 void AXWDemoPlayerController::OpenOraclePanel()
 {
 	if (!GEngine || !GEngine->GameViewport) { return; }
-	if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"oracle\"")); return; }   // 神谕全屏页（网页，L9a-5）；网页层关着才用旧面板
-	RefreshOraclePanel(true);
-	if (!OracleData.bValid) { return; }
-	if (!bOracleOpen)
-	{
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		OracleRoot = SNew(SXWOraclePanel)
-			.DataGetter([WeakThis]() -> const FXWOraclePanelData* { return WeakThis.IsValid() ? &WeakThis->OracleData : nullptr; })
-			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseOraclePanel(); } })
-			.OnHost_Lambda([WeakThis](FString Key, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnOracleHost(Key, Index); } })
-			.OnLuxury_Lambda([WeakThis](FName Id) { if (WeakThis.IsValid()) { WeakThis->OnOracleLuxury(Id); } })
-			.OnIssue_Lambda([WeakThis](int32 V, int32 O) { if (WeakThis.IsValid()) { WeakThis->OnOracleIssue(V, O); } });
-		GEngine->GameViewport->AddViewportWidgetContent(OracleRoot.ToSharedRef(), ZOrderPauseMenu - 5);
-		bOracleOpen = true;
-		SetCameraLocked(true);
-	}
-	RestoreInputAfterNotice();   // 焦点给面板（Esc 关）；上面压着布告就先给布告
+	if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"oracle\"")); }   // 神谕全屏页（网页，L9a-5）
 }
 
 void AXWDemoPlayerController::CloseOraclePanel()
@@ -3373,28 +3257,7 @@ void AXWDemoPlayerController::OpenPolicyPanel(int32 Page)
 	if (!GEngine || !GEngine->GameViewport) { return; }
 	// 奏章页换成网页的全屏奏章（L9a-3）：所有入口（朝政入口、通知、下一个事件、开发命令）都走这里
 	if (Page == 3 && WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"memorials\"")); return; }
-	if (WebUI.IsValid()) { PolicySel.Page = 0; PolicySel.ReplaceHolder = FPersonHandle(); WebUI->Call(TEXT("open"), TEXT("\"regime\"")); return; }   // 体制与朝廷页（网页，L9a-8，一页看全）
-	PolicySel.Page = FMath::Clamp(Page, 0, 3);
-	PolicySel.ReplaceHolder = FPersonHandle();
-	RefreshPolicyPanel(true);
-	if (!PolicyData.bValid) { return; }
-	if (!bPolicyOpen)
-	{
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		PolicyRoot = SNew(SXWPolicyPanel)
-			.DataGetter([WeakThis]() -> const FXWPolicyPanelData* { return WeakThis.IsValid() ? &WeakThis->PolicyData : nullptr; })
-			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->ClosePolicyPanel(); } })
-			.OnPage_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyPage(I); } })
-			.OnRegime_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyRegime(I); } })
-			.OnMethod_Lambda([WeakThis](int32 L, int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyMethod(L, I); } })
-			.OnOfficer_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyOfficer(I); } })
-			.OnCandidate_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnPolicyCandidate(I); } })
-			.OnMemorial_Lambda([WeakThis](int32 I, int32 Action) { if (WeakThis.IsValid()) { WeakThis->OnPolicyMemorial(I, Action); } });
-		GEngine->GameViewport->AddViewportWidgetContent(PolicyRoot.ToSharedRef(), ZOrderPauseMenu - 5);
-		bPolicyOpen = true;
-		SetCameraLocked(true);
-	}
-	RestoreInputAfterNotice();   // 焦点给面板（Esc 关）；上面压着布告就先给布告
+	if (WebUI.IsValid()) { PolicySel.Page = 0; PolicySel.ReplaceHolder = FPersonHandle(); WebUI->Call(TEXT("open"), TEXT("\"regime\"")); }   // 体制与朝廷页（网页，L9a-8，一页看全）
 }
 
 void AXWDemoPlayerController::ClosePolicyPanel()
@@ -3583,20 +3446,7 @@ void AXWDemoPlayerController::OpenDiploPanel(FCivilizationHandle Target, const F
 	}
 	RefreshDiploPanel(true);
 	if (!DiploData.bValid) { return; }
-	if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"diplo\"")); WebUI->RefreshSoon(); return; }   // 外交页（网页，L9a-9）
-	if (!bDiploOpen)
-	{
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		DiploRoot = SNew(SXWDiploPanel)
-			.DataGetter([WeakThis]() -> const FXWDiploPanelData* { return WeakThis.IsValid() ? &WeakThis->DiploData : nullptr; })
-			.PortraitGetter([WeakThis](FPersonHandle H) -> const FSlateBrush* { return WeakThis.IsValid() ? WeakThis->GetPortraitBrush(H) : nullptr; })
-			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseDiploPanel(); } })
-			.OnAction_Lambda([WeakThis](int32 I) { if (WeakThis.IsValid()) { WeakThis->OnDiploAction(I); } });
-		GEngine->GameViewport->AddViewportWidgetContent(DiploRoot.ToSharedRef(), ZOrderPauseMenu - 5);
-		bDiploOpen = true;
-		SetCameraLocked(true);
-	}
-	RestoreInputAfterNotice();   // 焦点给面板（Esc 关）；上面压着布告就先给布告
+	if (WebUI.IsValid()) { WebUI->Call(TEXT("open"), TEXT("\"diplo\"")); WebUI->RefreshSoon(); }   // 外交页（网页，L9a-9）
 }
 
 void AXWDemoPlayerController::CloseDiploPanel()
@@ -3701,20 +3551,7 @@ void AXWDemoPlayerController::ShowDealTable()
 	if (!GEngine || !GEngine->GameViewport) { return; }
 	RefreshDealTable(true);
 	if (!DealData.bValid) { return; }
-	if (WebUI.IsValid()) { bDealOpen = true; WebUI->Call(TEXT("open"), TEXT("\"deal\"")); WebUI->RefreshSoon(); return; }   // 网页谈判桌（L9a-9 补，用户定现在做）
-	if (!bDealOpen)
-	{
-		TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-		DealRoot = SNew(SXWDealTable)
-			.DataGetter([WeakThis]() -> const FXWDealTableData* { return WeakThis.IsValid() ? &WeakThis->DealData : nullptr; })
-			.PortraitGetter([WeakThis](FPersonHandle H) -> const FSlateBrush* { return WeakThis.IsValid() ? WeakThis->GetPortraitBrush(H) : nullptr; })
-			.OnClose_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->CloseDealTable(); } })
-			.OnAction_Lambda([WeakThis](int32 Code, int32 Index) { if (WeakThis.IsValid()) { WeakThis->OnDealAction(Code, Index); } });
-		GEngine->GameViewport->AddViewportWidgetContent(DealRoot.ToSharedRef(), ZOrderPauseMenu - 4);   // 压在外交面板上面
-		bDealOpen = true;
-		SetCameraLocked(true);
-	}
-	RestoreInputAfterNotice();
+	if (WebUI.IsValid()) { bDealOpen = true; WebUI->Call(TEXT("open"), TEXT("\"deal\"")); WebUI->RefreshSoon(); }   // 网页谈判桌（L9a-9 补，用户定现在做）
 }
 
 void AXWDemoPlayerController::TickBargain()
@@ -4920,30 +4757,21 @@ void AXWDemoPlayerController::ShowNextNotice()
 	//    队列头会变，绑 lambda 反而要多操心生命周期。
 	const FPendingNotice& Current = NoticeQueue[0];
 	const int32 Ordinal = NoticeBatchTotal - NoticeQueue.Num() + 1;
+	if (!WebUI.IsValid()) { return; }   // 网页层还没建：排着，BuildGameHud 搭完再出（L9a-16 起布告只走网页）
+	{
+		WebNotice = MakeShared<FJsonObject>();   // 网页布告卡（L9a-16）：话题 notice，「知道了」回 notice.ok
+		WebNotice->SetBoolField(TEXT("valid"), true);
+		WebNotice->SetStringField(TEXT("title"), Current.Title.ToString());
+		WebNotice->SetStringField(TEXT("body"), Current.Body.ToString());
+		WebNotice->SetNumberField(TEXT("index"), Ordinal);
+		WebNotice->SetNumberField(TEXT("total"), NoticeBatchTotal);
+		WebNotice->SetNumberField(TEXT("serial"), ++WebStorySerial);
+		bNoticeOpen = true;
+		SetCameraLocked(true);
+		WebUI->RefreshSoon();
+		return;
+	}
 
-	NoticeRoot = SNew(SXWNoticeCard)
-		.Title(Current.Title)
-		.Body(Current.Body)
-		.Index(Ordinal)
-		.Total(NoticeBatchTotal)
-		.OnDismiss_Lambda([WeakThis]()
-		{
-			if (WeakThis.IsValid())
-			{
-				WeakThis->DismissCurrentNotice();
-			}
-		});
-
-	GEngine->GameViewport->AddViewportWidgetContent(NoticeRoot.ToSharedRef(), ZOrderNotice);
-	bNoticeOpen = true;
-
-	SetCameraLocked(true);
-
-	FInputModeUIOnly Mode;
-	Mode.SetWidgetToFocus(NoticeRoot);
-	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-	SetInputMode(Mode);
-	bShowMouseCursor = true;
 }
 
 void AXWDemoPlayerController::DismissCurrentNotice()
@@ -4958,6 +4786,7 @@ void AXWDemoPlayerController::DismissCurrentNotice()
 		GEngine->GameViewport->RemoveViewportWidgetContent(NoticeRoot.ToSharedRef());
 	}
 	NoticeRoot.Reset();
+	WebNotice.Reset();
 	bNoticeOpen = false;
 
 	if (NoticeQueue.Num() > 0)
@@ -5214,6 +5043,24 @@ void AXWDemoPlayerController::ShowStoryPage(bool bAdvisor)
 	default:                  Continue = bLast ? XWText::Get(TEXT("Demo.StoryClose")) : XWText::Get(TEXT("Demo.StoryContinue")); break;
 	}
 
+	if (bAdvisor && WebUI.IsValid())   // 网页顾问卡（L9a-16）：不挡操作，右下一张小卡；话题 advisor
+	{
+		WebAdvisor = MakeShared<FJsonObject>();
+		WebAdvisor->SetBoolField(TEXT("valid"), true);
+		WebAdvisor->SetStringField(TEXT("speaker"), XWStory::GetSpeakerName(*World, *Story, Page, Session.Binding));
+		WebAdvisor->SetStringField(TEXT("body"), XWStory::FormatText(*World, Page.Text, Session.Binding));
+		TArray<TSharedPtr<FJsonValue>> Opts;
+		for (const FText& O : Options) { Opts.Add(MakeShared<FJsonValueString>(O.ToString())); }
+		WebAdvisor->SetArrayField(TEXT("options"), Opts);
+		WebAdvisor->SetStringField(TEXT("cont"), Continue.ToString());
+		const FString Portrait = XWStory::GetSpeakerPortrait(Page);
+		WebAdvisor->SetStringField(TEXT("image"), Portrait.IsEmpty() ? FString() : TEXT("story/") + Portrait);
+		WebAdvisor->SetNumberField(TEXT("page"), Session.Page + 1);
+		WebAdvisor->SetNumberField(TEXT("total"), Story->Pages.Num());
+		WebAdvisor->SetNumberField(TEXT("serial"), ++WebStorySerial);
+		WebUI->RefreshSoon();
+		return;
+	}
 	if (!bAdvisor && WebUI.IsValid())   // 网页剧情页（L9a-13，用户定 C1 乙全屏视觉小说）：页面数据给话题 story，选了回 story.choose
 	{
 		WebStory = MakeShared<FJsonObject>();
@@ -5325,6 +5172,7 @@ void AXWDemoPlayerController::EndStory(bool bAdvisor)
 {
 	TArray<FStorySession>& Queue = bAdvisor ? AdvisorQueue : StoryQueue;
 	RemoveWidget(bAdvisor ? AdvisorRoot : StoryRoot);
+	if (bAdvisor) { WebAdvisor.Reset(); }
 	if (Queue.Num() > 0 && Queue[0].bWorldChoice)   // 世界剧情走完：选择路径提交给世界（A-3f2）
 	{
 		const FStorySession Done = Queue[0];
@@ -5572,6 +5420,9 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 	else if (Name == TEXT("ending.menu")) { if (Mode) { Mode->ReturnToFrontEnd(); } }
 	else if (Name == TEXT("ending.stay")) { CloseGameOver(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 留下来看地图：回合已经不能再过
 	else if (Name == TEXT("story.skip")) { EndStory(false); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
+	else if (Name == TEXT("advisor.choose")) { OnStoryChoose(true, FCString::Atoi(*Arg)); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 顾问卡（L9a-16）：-1 = 继续
+	else if (Name == TEXT("advisor.skip")) { EndStory(true); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
+	else if (Name == TEXT("notice.ok")) { DismissCurrentNotice(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }   // 布告卡「知道了」（L9a-16）
 	else if (Name == TEXT("deal.close")) { CloseDealTable(); if (WebUI.IsValid()) { WebUI->RefreshSoon(); } }
 	else if (Name == TEXT("diplo.pick"))
 	{

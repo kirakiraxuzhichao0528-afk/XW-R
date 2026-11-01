@@ -123,33 +123,3 @@ private:
 
 DECLARE_DELEGATE_OneParam(FOnXWDiploIndex, int32);
 
-/**
- * 外交面板（玩家介入 E-4c）：全屏压暗、模态，Esc 或「关闭」退出。
- * 左：大头像、文明、王、关系；关系值明细、情报；最近的事。右：外交指令按钮（做不了的灰着写原因，宣战先确认）、它的议和提议、它的交易提议（清单 + 估价 + 同意 / 拒绝）。
- * 按钮下标：0.. 外交指令，100.. 议和答复，200.. 交易答复
- */
-class XW_API SXWDiploPanel : public SCompoundWidget
-{
-public:
-	SLATE_BEGIN_ARGS(SXWDiploPanel) {}
-		SLATE_ARGUMENT(TFunction<const FXWDiploPanelData*()>, DataGetter)
-		SLATE_ARGUMENT(TFunction<const FSlateBrush*(FPersonHandle)>, PortraitGetter)
-		SLATE_EVENT(FSimpleDelegate, OnClose)
-		SLATE_EVENT(FOnXWDiploIndex, OnAction)
-	SLATE_END_ARGS()
-
-	void Construct(const FArguments& InArgs);
-	virtual void Tick(const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime) override;
-	virtual bool SupportsKeyboardFocus() const override { return true; }
-	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
-
-private:
-	TFunction<const FXWDiploPanelData*()> DataGetter;
-	TFunction<const FSlateBrush*(FPersonHandle)> PortraitGetter;
-	FSimpleDelegate OnClose;
-	FOnXWDiploIndex OnAction;
-	TSharedPtr<SVerticalBox> Left;
-	TSharedPtr<SVerticalBox> Right;
-	FString BuiltSignature;
-	void Rebuild();
-};

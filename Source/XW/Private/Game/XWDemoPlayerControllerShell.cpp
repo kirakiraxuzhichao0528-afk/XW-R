@@ -174,9 +174,8 @@ bool AXWDemoPlayerController::CloseWebPause()
 
 void AXWDemoPlayerController::StartSetupWeb()
 {
-	const IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("xw.WebLayer"));
 	UXWSessionSubsystem* Session = GetGameInstance() ? GetGameInstance()->GetSubsystem<UXWSessionSubsystem>() : nullptr;
-	if ((CVar && CVar->GetInt() == 0) || WebUI.IsValid() || !Session) { return; }
+	if (WebUI.IsValid() || !Session) { return; }
 	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
 	FXWWebWizardHost Host;   // 同 Slate 向导的几个回调（EnterSetup）
 	// ⚠️ 开始、返回会拆掉网页层：放到下一帧

@@ -20,6 +20,7 @@ import { mountTile } from './panels/tile.mjs';
 import { mountPromote } from './panels/promote.mjs';
 import { mountMarket } from './panels/market.mjs';
 import { mountStarChart } from './panels/starchart.mjs';
+import { mountNotice } from './panels/notice.mjs';
 import { mountOpening } from './panels/opening.mjs';
 import { mountShell, mountPrefs } from './panels/shell.mjs';
 
@@ -54,6 +55,7 @@ mountEnding(root);                        // L9a-13：结局（本朝史一段�
 const tileCard = mountTile(root);         // L9a-14 补：地图右键「看这一格」小卡
 onDev('tile', on => tileCard.show(on));
 
+mountNotice(root);                        // L9a-16：布告卡与顾问卡（原 Slate），有就自己出
 const starChart = mountStarChart(root);   // L9c 界面统一更新 U7：三维星位图（游戏调 __xw.open('stars')）
 onDev('stars', on => starChart.show(on));
 const market = mountMarket(root);         // L9c 界面统一更新 U6：集市页（买 / 卖·寄卖 / 拍卖会）；拍卖会结果卡自己弹

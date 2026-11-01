@@ -178,8 +178,7 @@ static bool PassDataCheck(const TSharedPtr<SXWMainMenu>& MainMenu, const TShared
 
 void AXWFrontPlayerController::StartWeb()
 {
-	const IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("xw.WebLayer"));
-	if ((CVar && CVar->GetInt() == 0) || WebUI.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
+	if (WebUI.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
 	TWeakObjectPtr<AXWFrontPlayerController> WeakThis(this);
 	FXWWebShellHost Host;
 	Host.NewGame = [WeakThis]() { if (WeakThis.IsValid()) { WeakThis->StartNewGame(); } };

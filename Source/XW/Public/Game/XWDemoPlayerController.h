@@ -343,6 +343,9 @@ private:
 	bool bStoryOpen = false;
 	/** 网页剧情页（L9a-13）：当前这一页，给本局话题 story；空 = 没有在播 */
 	TSharedPtr<class FJsonObject> WebStory;
+	/** 网页顾问卡、布告卡这一张（L9a-16）：话题 advisor / notice */
+	TSharedPtr<class FJsonObject> WebAdvisor;
+	TSharedPtr<class FJsonObject> WebNotice;
 	int32 WebStorySerial = 0;
 	/** 网页结局（L9a-13）：每开一次失败画面加一，网页按它决定要不要从本朝史翻起 */
 	int32 GameOverSerial = 0;
@@ -352,7 +355,7 @@ private:
 	/** 右侧朝政入口、回合横幅（地图美术重做 R-9） */
 	TSharedPtr<SWidget> CourtNavRoot;
 	TSharedPtr<SWidget> TurnBannerRoot;
-	/** 网页界面层与数据桥（第一版落地 L9a-1）：随局内界面建、拆；控制台变量 `xw.WebLayer 0` 不建 */
+	/** 网页界面层与数据桥（第一版落地 L9a-1）：随局内界面建、拆；是唯一的界面（L9a-16），没有开关 */
 	TSharedPtr<class FXWWebUI> WebUI;
 	/** 地图心声气泡（L9a-2）：心声打开那一下、开着时每回合开始飘一阵 */
 	TSharedPtr<class SXWVoiceBubbles> VoiceBubbles;
