@@ -403,9 +403,9 @@ namespace
 			Consider(C, Value / Def->ProductionCost, Why);
 		}
 
-		const float DistrictCost = XWProduction::MakeDistrictItem(EDistrictType::HolySite, INDEX_NONE).ProductionCost;
 		for (const FPlacementParts& Parts : Obs.DistrictSites)
 		{
+			const float DistrictCost = World.GetDistrictCostFor(City.Civilization, Parts.DistrictType);   // 神的专属区域半价（神的专属区域）
 			const FName Id(GetDistrictTypeId(Parts.DistrictType));
 			const float Base = XWAIRules::GetWeight(TEXT("DistrictPriority"), Id, 0.0f, Civ);
 			if (Base <= 0.0f || Parts.Tiles.Num() == 0) { continue; }
@@ -420,6 +420,7 @@ namespace
 				Probe.Type = Parts.DistrictType;
 				Probe.TileIndex = Tile;
 				Probe.City = Obs.City;
+				Probe.Pathway = World.GetDistrictPathwayFor(City.Civilization, Parts.DistrictType);   // 神的专属区域
 				const float Adj = YieldValue(XWAdjacency::Compute(Probe, World.GetMap(), World.GetGrid(), World.GetDistricts()), Civ);
 				if (Adj > BestAdj) { BestAdj = Adj; BestTile = Tile; }
 			}
@@ -429,7 +430,7 @@ namespace
 			C.City = Obs.City;
 			C.Id = Id;
 			C.Tile = BestTile;
-			Consider(C, Base / FMath::Max(1.0f, DistrictCost), XWText::Fmt(TEXT("Rule.Why.District"), TEXT("District"), FText::FromString(GetDistrictTypeName(Parts.DistrictType)), TEXT("Base"), XWText::Num(Base), TEXT("Adjacency"), XWText::Num(BestAdj, 1)));
+			Consider(C, Base / FMath::Max(1.0f, DistrictCost), XWText::Fmt(TEXT("Rule.Why.District"), TEXT("District"), FText::FromString(World.GetDistrictNameFor(City.Civilization, Parts.DistrictType)), TEXT("Base"), XWText::Num(Base), TEXT("Adjacency"), XWText::Num(BestAdj, 1)));
 		}
 
 		const float WonderBase = XWAIRules::GetThreshold(TEXT("WonderScore"), Civ);

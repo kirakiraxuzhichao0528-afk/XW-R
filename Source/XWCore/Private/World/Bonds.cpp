@@ -674,7 +674,9 @@ namespace
 			if (Target > Before) { XWNetwork::Add(World, A, Row.Kind, B, Target - Before, Options); }
 			return;
 		}
-		XWNetwork::Add(World, A, Row.Kind, B, Row.Amount * EventFactor(*FromPerson, Row.Kind), Options);
+		float Amount = Row.Amount * EventFactor(*FromPerson, Row.Kind);
+		if (Row.Kind == TEXT("Grief")) { Amount = XWModifiers::Get(World, FModifierTarget::OfPerson(From), TEXT("GriefPct")).Apply(Amount); }   // 深潮圣所：本城的人悲痛更深（神的专属区域）
+		XWNetwork::Add(World, A, Row.Kind, B, Amount, Options);
 		if (To.IsSet()) { SpreadToClose(World, From, To, Row.Kind, XWNetwork::Get(World, A, Row.Kind, B) - Before); }
 	}
 

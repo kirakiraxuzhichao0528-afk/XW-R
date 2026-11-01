@@ -118,3 +118,11 @@ SlashAndBurn,Tile,Flag
 CondenseTurns,Civ,Flat
 CondensePieces,Civ,Flat
 FallenLeafPieces,Civ,Flat
+GateLink,City,Flag
+BondFaith,City,Flat
+GriefPct,Person,Percent
+SpecialistTerror,City,Flat
+VenomAura,City,Max
+RulerRespectPerYear,City,Flat
+NoNeighborYields,City,Flag
+DistrictVision,City,Max

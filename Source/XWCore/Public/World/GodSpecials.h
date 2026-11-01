@@ -38,6 +38,12 @@ namespace XWGodSpecials
 	/** 城门大开（万门城墙，效果 `OpenGates`）：本国人离这座城能落在几格内、几格内就能进城（没有 = 1） */
 	XWCORE_API int32 GetGateReach(const FXWWorld& World, FCityHandle City, FCivilizationHandle PersonCiv);
 
+	/** 区域格的视野（`DistrictVision`，石眼学院，神的专属区域）：这个文明的专属区域格按「站在那格的人 + 几格」看到的格并进来；返回有没有这种区域 */
+	XWCORE_API bool AddDistrictSight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& InOutTiles);
+
+	/** 门扉互通（`GateLink`，门扉圣所，神的专属区域）：这个文明的人寻路时互通的格（本国专属区域格）；不到两处给空 */
+	XWCORE_API void GetGateLinks(const FXWWorld& World, FCivilizationHandle Civ, TArray<int32>& Out);
+
 	/** 国境外的无主地块上能不能建这种改良（`Unclaimed`）：离本国某座城的市中心 3 格以内（Hex3） */
 	XWCORE_API bool CanBuildUnclaimed(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile, FName ImprovementId);
 

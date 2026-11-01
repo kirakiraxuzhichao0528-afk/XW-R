@@ -2016,7 +2016,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	for (const FProductionItem& Item : Obs.Queue)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("item"), Item.Describe());
+		O->SetStringField(TEXT("item"), World.DescribeProduction(Obs.City, Item));
 		O->SetNumberField(TEXT("progress"), Round1(Item.AccumulatedProduction));
 		O->SetNumberField(TEXT("cost"), Round1(Item.ProductionCost));
 		Queue.Add(MakeShared<FJsonValueObject>(O));
@@ -2039,7 +2039,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		const FDistrict* D = World.GetDistricts().Find(DH);
 		if (!D) { continue; }
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("district"), GetDistrictTypeName(D->Type));
+		O->SetStringField(TEXT("district"), World.GetDistrictName(*D));
 		O->SetField(TEXT("tile"), TileValue(World, D->TileIndex));
 		TArray<TSharedPtr<FJsonValue>> A;
 		for (const FDistrictBuilding& B : D->Buildings)
@@ -2083,7 +2083,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		O->SetStringField(TEXT("rank"), GetSequenceRankName(C.Rank));
 		O->SetNumberField(TEXT("divinity"), Round1(C.Divinity));
 		if (C.WorkTile != INDEX_NONE) { O->SetField(TEXT("works"), TileValue(World, C.WorkTile)); }
-		if (const FDistrict* D = World.GetDistricts().Find(C.SpecialistAt)) { O->SetStringField(TEXT("specialistAt"), GetDistrictTypeName(D->Type)); }
+		if (const FDistrict* D = World.GetDistricts().Find(C.SpecialistAt)) { O->SetStringField(TEXT("specialistAt"), World.GetDistrictName(*D)); }
 		Citizens.Add(MakeShared<FJsonValueObject>(O));
 	}
 	Root->SetArrayField(TEXT("citizens"), Citizens);

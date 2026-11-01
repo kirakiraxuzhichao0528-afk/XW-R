@@ -14,3 +14,4 @@ Walk5,Walk,5,None,,走五步到得了的
 Hex9Inverse,Hex,9,Inverse,,九格内按 1 / 距离衰减（公民压力那种）
 Hex5Linear,Hex,5,Linear,,五格内线性衰减
 Hex5Half,Hex,5,Exponential,0.5,五格内每远一格减半
+Walk2,Walk,2,None,,走两步到得了的（毒蛇林的蛇毒，2026-11-01）

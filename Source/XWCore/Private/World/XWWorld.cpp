@@ -8,6 +8,7 @@
 #include "World/Domains.h"
 #include "World/Family.h"
 #include "World/Gaze.h"
+#include "World/GodDistricts.h"
 #include "World/GodSpecials.h"
 #include "World/Stances.h"
 #include "World/CombatStats.h"
@@ -862,6 +863,7 @@ FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
 	Request.GoalTile = GoalTile;
 	// ⭐ 按**这个人**取参数 —— ⚠️ 天使会飞（M6.5）
 	Request.CostParams = GetMovementParamsFor(PersonHandle);
+	XWGodSpecials::GetGateLinks(*this, Person->Civilization, Request.LinkedTiles);   // 门扉互通（门扉圣所，神的专属区域）：本国几座之间一步就到
 
 	if (bRespectMovementBudget)
 	{
@@ -1123,32 +1125,44 @@ FGodHandle FXWWorld::FindGodOf(FCivilizationHandle Civilization) const
 	return Result;
 }
 
-/** ⭐ 这个文明信的神的途径定义 —— 特色区域的数据都挂在那儿 */
-static const FPathwayDef* FindPathwayDefOf(const FXWWorld& World,
-	FCivilizationHandle Civilization)
+/** 这个文明的主神途径的专属区域（`GodDistricts.csv`，神的专属区域） */
+static const FGodDistrictDef* FindGodDistrictOf(const FXWWorld& World, FCivilizationHandle Civilization)
 {
-	const FGod* God = World.GetGods().Find(World.FindGodOf(Civilization));
-	return God ? XWPantheonContent::FindPathway(God->Pathway) : nullptr;
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Civilization);
+	return Civ ? XWGodDistricts::FindByPathway(Civ->Pathway) : nullptr;
 }
 
 EDistrictType FXWWorld::GetUniqueDistrictTypeOf(FCivilizationHandle Civilization) const
 {
-	const FPathwayDef* Def = FindPathwayDefOf(*this, Civilization);
-
 	// ⚠️ 没神 / 没配特色区域 —— 都是合法状态
-	return (Def && !Def->UniqueDistrictName.IsEmpty())
-		? Def->ReplacesDistrict : EDistrictType::Num;
+	const FGodDistrictDef* Def = FindGodDistrictOf(*this, Civilization);
+	return Def ? Def->Replaces : EDistrictType::Num;
 }
 
 FString FXWWorld::GetDistrictNameFor(FCivilizationHandle Civilization,
 	EDistrictType Type) const
 {
-	const FPathwayDef* Def = FindPathwayDefOf(*this, Civilization);
-	if (Def && !Def->UniqueDistrictName.IsEmpty() && Def->ReplacesDistrict == Type)
-	{
-		return Def->UniqueDistrictName;
-	}
-	return GetDistrictTypeName(Type);
+	const FGodDistrictDef* Def = FindGodDistrictOf(*this, Civilization);
+	return Def && Def->Replaces == Type ? Def->DisplayName : FString(GetDistrictTypeName(Type));
+}
+
+FString FXWWorld::GetDistrictName(const FDistrict& District) const
+{
+	const FGodDistrictDef* Def = XWGodDistricts::FindFor(District);
+	return Def ? Def->DisplayName : FString(GetDistrictTypeName(District.Type));
+}
+
+FName FXWWorld::GetDistrictPathwayFor(FCivilizationHandle Civilization, EDistrictType Type) const
+{
+	const FGodDistrictDef* Def = FindGodDistrictOf(*this, Civilization);
+	return Def && Def->Replaces == Type ? Def->Pathway : FName();
+}
+
+FString FXWWorld::DescribeProduction(FCityHandle City, const FProductionItem& Item) const
+{
+	const FCity* C = Cities.Find(City);
+	if (Item.Type != EProductionItemType::District || !C) { return Item.Describe(); }
+	return XWText::Fmt(TEXT("Production.AtTile"), TEXT("Name"), FText::FromString(GetDistrictNameFor(C->Civilization, Item.DistrictType)), TEXT("Tile"), XWText::Int(Item.TargetTile));
 }
 
 float FXWWorld::GetDistrictCostFor(FCivilizationHandle Civilization,
@@ -1156,13 +1170,11 @@ float FXWWorld::GetDistrictCostFor(FCivilizationHandle Civilization,
 {
 	// ⚠️⚠️ 占位基准成本 —— 与 `XWProduction::MakeDistrictItem` 保持一致。
 	//    ⏳ 文明6 的区域成本随时代与已建区域数增长，那一层还没做。
-	float Cost = 60.0f;
+	float Cost = XWProduction::MakeDistrictItem(Type, INDEX_NONE).ProductionCost;
 
-	// ⭐ 神迹轨更贵（M3.5）
-	// ⚠️ 2026-09-22：原先神迹轨 ×1.5 —— 轨道已整个删除。
-
-	// ⭐⭐ **特色区域成本减半** —— 真文明6 规则（拉夫拉 27 vs 圣地 54）
-	if (GetUniqueDistrictTypeOf(Civilization) == Type) { Cost *= 0.5f; }
+	// ⭐⭐ **特色区域半价** —— 真文明6 规则（拉夫拉 27 vs 圣地 54），百分比在 `GodDistricts.csv` 的 CostPct
+	const FGodDistrictDef* Def = FindGodDistrictOf(*this, Civilization);
+	if (Def && Def->Replaces == Type) { Cost *= Def->CostPct / 100.0f; }
 
 	return Cost;
 }
@@ -1184,13 +1196,13 @@ int32 FXWWorld::StampUniqueDistricts()
 
 		if (GetUniqueDistrictTypeOf(City->Civilization) != District->Type) { continue; }
 
-		const FGod* God = Gods.Find(FindGodOf(City->Civilization));
-		if (!God) { continue; }
+		const FCivilization* Civ = Entities.FindCivilization(City->Civilization);
+		if (!Civ) { continue; }
 
-		// ⭐ 盖上途径 —— 从此 `IsUniqueDistrict()` 为真，
-		//    ⭐ 而「只有特色区域的专家岗才影响途径培养」那条规则（M3.1 定的）
-		//       第一次真的能生效。
-		District->Pathway = God->Pathway;
+		// ⭐ 盖上途径（和神的特色楼一样按文明的途径）—— 从此 `IsUniqueDistrict()` 为真，
+		//    名字、多出来的相邻加成与效果按途径读（神的专属区域）；相邻加成要重算
+		District->Pathway = Civ->Pathway;
+		District->bAdjacencyDirty = true;
 		++Stamped;
 	}
 
@@ -1643,6 +1655,7 @@ void FXWWorld::GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) c
 	FKnowledgeSystem::ComputeVisibleTiles(
 		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities, &Sight);
 	XWYogAbilities::AddPresenceSight(*this, Civ, OutTiles);   // 亲临：这一回合那一片全开（L5f）
+	XWGodSpecials::AddDistrictSight(*this, Civ, OutTiles);    // 石眼学院：区域格多看几格（神的专属区域）
 }
 
 /** 亲临（L5f）：主角的文明这一回合多看一片，照常刷一遍后再把那一片并进去 */
@@ -1650,6 +1663,7 @@ static void RefreshPresenceSight(const FXWWorld& World, FKnowledgeSystem& Knowle
 {
 	TSet<int32> Extra;
 	XWYogAbilities::AddPresenceSight(World, Civ, Extra);
+	XWGodSpecials::AddDistrictSight(World, Civ, Extra);   // 石眼学院（神的专属区域）同一个补法
 	FCivilizationKnowledge* K = Extra.Num() > 0 ? Knowledge.Find(Civ) : nullptr;
 	if (!K) { return; }
 	TSet<int32> Tiles;
@@ -1670,7 +1684,18 @@ void FXWWorld::RefreshAllKnowledge()
 	const TMap<FCityHandle, int32> Sight = GatherCitySight(*this);
 	Knowledge.RefreshAll(Entities, GetMap(), Occupancy, GetGrid(),
 		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight);
-	if (const FPerson* Hero = Entities.FindPerson(GetProtagonist())) { RefreshPresenceSight(*this, Knowledge, Occupancy, Hero->Civilization, TurnManager.GetCurrentTurn()); }
+	const FPerson* Hero = Entities.FindPerson(GetProtagonist());
+	if (Hero) { RefreshPresenceSight(*this, Knowledge, Occupancy, Hero->Civilization, TurnManager.GetCurrentTurn()); }
+	TArray<FCivilizationHandle> SightCivs, Checked;   // 有石眼学院的文明（神的专属区域）：按城的顺序，每国查一次
+	Cities.ForEachCity([this, &SightCivs, &Checked](FCityHandle, const FCity& City)
+	{
+		if (!City.Civilization.IsSet() || Checked.Contains(City.Civilization)) { return; }
+		Checked.Add(City.Civilization);
+		const FGodDistrictDef* Def = FindGodDistrictOf(*this, City.Civilization);
+		TSet<int32> Probe;
+		if (Def && XWGodSpecials::AddDistrictSight(*this, City.Civilization, Probe)) { SightCivs.Add(City.Civilization); }
+	});
+	for (FCivilizationHandle Civ : SightCivs) { if (!Hero || Civ != Hero->Civilization) { RefreshPresenceSight(*this, Knowledge, Occupancy, Civ, TurnManager.GetCurrentTurn()); } }
 }
 
 // ---------------------------------------------------------------------------
@@ -1855,6 +1880,7 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			{
 				const FDistrict* Preserve = Districts.Find(Districts.GetDistrictAt(Near));
 				if (!Preserve || Preserve->Type != EDistrictType::Preserve) { continue; }
+				if (XWGodDistricts::GetOwnValue(*Preserve, TEXT("NoNeighborYields")) > 0.0f) { continue; }   // 风猎场：心树不给相邻格（神的专属区域 的代价）
 
 				for (const FDistrictBuilding& Building : Preserve->Buildings)
 				{
@@ -1884,7 +1910,11 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		Districts.GetDistrictsOf(City, Ds);
 		for (FDistrictHandle D : Ds)
 		{
-			if (const FDistrict* District = Districts.Find(D)) { Working += FMath::Min(District->Specialists.Num(), Districts.GetSpecialistSlots(D)); }
+			const FDistrict* District = Districts.Find(D);
+			if (!District) { continue; }
+			const int32 Here = FMath::Min(District->Specialists.Num(), Districts.GetSpecialistSlots(D));
+			Working += Here;
+			if (const FGodDistrictDef* God = XWGodDistricts::FindFor(*District)) { Total += God->SpecialistYields * (float)Here; }   // 神的专属区域的专家多产的（神的专属区域，石眼学院）
 		}
 		for (int32 Y = 0; Working > 0 && Y < (int32)EYieldType::Num; ++Y)   // 效果骨架：每个专家的产出（教义 · 梦见石城的匠人，5c）
 		{
@@ -2212,6 +2242,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
 	XW_TICK(XWErrands::GetOccupied(*this, Away));
+	StampUniqueDistricts();   // 特色区域先盖途径（神的专属区域）：上回合建成的这回合起算专属区域
 	for (FCityHandle CityHandle : AllCities)
 	{
 		XW_DIAG_SCOPE("Cities: each city");   // 长跑的分阶段计时（L8c1-3）
@@ -2240,10 +2271,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		// ⭐ AI 下单（M3.7）—— ⚠️ 必须在 ④ **之前**：
 		//    刚建完一项的城市，这一回合就该接上下一项，
 		//    否则每两项之间会白白空一回合。
-		// ⭐ 刚建好的特色区域要**先盖上途径**，再谈派人上岗 ——
-		//    ⚠️ 顺序反了的话，这一回合上岗的人会被算成"在普通区域上岗"，
-		//       培养就白走一回合（M6.3-2b）。
-		StampUniqueDistricts();
+		// 特色区域盖途径挪到城市循环前后各一次（神的专属区域：原来每座城扫一遍全部区域）
 
 		// ⚠️⚠️ **没人造建筑、没人上专家岗**（🔗 旧 H-53）。
 		//    ⭐ 「上专家岗」那条尤其要记住：途径养成靠它 ——

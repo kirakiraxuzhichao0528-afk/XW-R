@@ -558,11 +558,16 @@ namespace
 	}
 
 	/** 排区域 / 排建筑 / 购买共用：Id 是区域种类就是区域（目标格 = Tile），否则是建筑（所在区域 = Tile 上的区域） */
-	FProductionItem MakeProductionItem(const FXWWorld& World, FName Id, int32 Tile, bool bDistrict)
+	FProductionItem MakeProductionItem(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile, bool bDistrict)
 	{
 		// 用生产队列自己的构造：成本从表里来（2026-10-04 修：原先自己拼、成本是 0，排进去下回合就完工、买也不花钱）
 		EDistrictType Type;
-		if (bDistrict && ParseDistrictType(Id, Type)) { return XWProduction::MakeDistrictItem(Type, Tile); }
+		if (bDistrict && ParseDistrictType(Id, Type))
+		{
+			FProductionItem Item = XWProduction::MakeDistrictItem(Type, Tile);
+			if (const FCity* C = World.GetCities().Find(City)) { Item.ProductionCost = World.GetDistrictCostFor(C->Civilization, Type); }   // 神的专属区域半价（神的专属区域）
+			return Item;
+		}
 		return XWProduction::MakeBuildingItem(Id, World.GetDistricts().GetDistrictAt(Tile));
 	}
 
@@ -623,10 +628,10 @@ namespace
 			if (!Civ || XWHoldings::Get(World, FHolder::OfCity(C.City), Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), XWText::Fmt(TEXT("Command.NotEnoughCurrency"), TEXT("Yield"), FText::FromString(GetYieldName(Yield)), TEXT("Price"), XWText::Num(Price), TEXT("Have"), XWText::Num(Civ ? XWHoldings::Get(World, FHolder::Treasury(City->Civilization), Yield) : 0.0f))); }
 			return Ok();
 		}
-		if (!IsBuildingOpen(World, C.City, MakeProductionItem(World, C.Id, C.Tile, true))) { return FromProduction(EProductionResult::NotUnlocked); }
+		if (!IsBuildingOpen(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, true))) { return FromProduction(EProductionResult::NotUnlocked); }
 		const FCity* Buyer = World.GetCities().Find(C.City);
 		const EYieldType Funds = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
-		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.Id, C.Tile, true), Currency,
+		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, true), Currency,
 			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees(),
 			Buyer ? XWHoldings::Get(World, FHolder::OfCity(C.City), Funds) : 0.0f));
 	}
@@ -942,7 +947,7 @@ namespace
 		{
 			EDistrictType Type;
 			if (!ParseDistrictType(C.Id, Type)) { return Fail(TEXT("UnknownDistrict"), XWText::Str(TEXT("Command.UnknownDistrict"))); }
-			const FCommandResult R = CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.Id, C.Tile, true));
+			const FCommandResult R = CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, true));
 			if (R.Code == TEXT("ItemNotBuildable"))   // 放不下：换成区域放置检查的具体原因（玩家介入 A-8f；代码不变，AI 只看成没成）
 			{
 				const EDistrictPlacementResult Place = World.CanPlaceDistrict(C.City, C.Tile, Type);
@@ -952,7 +957,7 @@ namespace
 		}
 		case ECommandVerb::EnqueueBuilding:
 			if (!World.GetDistricts().GetDistrictAt(C.Tile).IsSet()) { return Fail(TEXT("NoDistrict"), XWText::Str(TEXT("Command.NoDistrict2"))); }
-			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.Id, C.Tile, false));
+			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, false));
 		case ECommandVerb::EnqueueWonder:  return FromWonder(XWWonder::CanEnqueue(World, C.City, C.Id, C.Tile));
 		case ECommandVerb::EnqueueRepair:  return FromRepair(XWImprove::CanEnqueueRepair(World, C.City, C.Tile));
 		case ECommandVerb::Purchase:     return CheckPurchase(World, C);
@@ -1233,7 +1238,7 @@ namespace
 		case ECommandVerb::EnqueueDistrict:
 		case ECommandVerb::EnqueueBuilding:
 		{
-			const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.Id, C.Tile, C.Verb == ECommandVerb::EnqueueDistrict),
+			const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, C.Verb == ECommandVerb::EnqueueDistrict),
 				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees(),
 				XWModifiers::Get(World, FModifierTarget::OfCity(C.City), TEXT("BuildingCostPct")).Percent);
 			// 在建占格（2026-10-07 用户定丙）：区域一排进去，目标格上原有的改良当场拆掉（撤掉排队也不回来）
@@ -1270,7 +1275,7 @@ namespace
 				return Ok();
 			}
 			{
-				const FProductionItem Item = MakeProductionItem(World, C.Id, C.Tile, true);
+				const FProductionItem Item = MakeProductionItem(World, C.City, C.Id, C.Tile, true);
 				const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
 				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
 				const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);

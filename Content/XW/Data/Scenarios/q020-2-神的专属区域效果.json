@@ -1,0 +1,53 @@
+{
+ "Name": "q020-2 神的专属区域的新效果（Q-020，2026-11-01）：犹格的两座门扉圣所之间一步就到（相距九格也一次走过去），从城出发的使节差事进度 +25%；伊格的毒蛇林挨沼泽多 1 信仰，步行两步内交战国的人每回合掉神性、本国人也掉一点",
+ "Systems": ["LAND.Districts", "LAND.GodSpecials", "LAND.Adjacency", "BASE.Effects", "BASE.Spatial"],
+ "Civs": 3,
+ "CivGods": {"0": "Path.Yog", "1": "Path.Scale"},
+ "CivSetup": [{"Civ": 0, "Unlock": ["Star.TribalLaw"]}],
+ "Cities": [
+  {"Name": "甲城", "Civ": 0, "Tile": [5, 5]},
+  {"Name": "甲二城", "Civ": 0, "Tile": [5, 14]},
+  {"Name": "乙城", "Civ": 1, "Tile": [30, 20]},
+  {"Name": "丙城", "Civ": 2, "Tile": [32, 4]}
+ ],
+ "People": [
+  {"Id": "甲王", "Civ": 0, "InCity": "甲城"},
+  {"Id": "甲二民", "Civ": 0, "InCity": "甲二城"},
+  {"Id": "甲行者", "Civ": 0, "Tile": [6, 5]},
+  {"Id": "甲兵", "Civ": 0, "Tile": [33, 20]},
+  {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
+  {"Id": "乙民", "Civ": 1, "Tile": [31, 20]},
+  {"Id": "丙王", "Civ": 2, "InCity": "丙城"}
+ ],
+ "Steps": [
+  {"Do": "Terrain", "Tile": [6, 5], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Terrain", "Tile": [6, 14], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [6, 5]},
+  {"Do": "District", "City": "甲二城", "Type": "HolySite", "Tile": [6, 14]},
+  {"Check": "GodDistrict", "Tile": [6, 14], "Id": "GateSanctum"},
+  {"Check": "Effect", "City": "甲城", "Effect": "EnvoyErrandPct", "Value": 25},
+  {"Do": "Move", "Who": "甲行者", "Tile": [6, 14]},
+  {"Check": "Near", "Who": "甲行者", "Of": [6, 14], "Distance": 0},
+  {"Do": "Terrain", "Tile": [31, 19], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Terrain", "Tile": [31, 20], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Terrain", "Tile": [31, 21], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Terrain", "Tile": [32, 19], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Terrain", "Tile": [32, 20], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Terrain", "Tile": [32, 21], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Terrain", "Tile": [33, 19], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Terrain", "Tile": [33, 20], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "Marsh"},
+  {"Do": "Terrain", "Tile": [33, 21], "Terrain": "Grassland", "Elevation": "Flat", "Feature": "None"},
+  {"Do": "Tier", "Tile": [32, 20], "Tier": 1},
+  {"Do": "Tier", "Tile": [33, 20], "Tier": 1},
+  {"Do": "District", "City": "乙城", "Type": "Preserve", "Tile": [32, 20]},
+  {"Check": "GodDistrict", "Tile": [32, 20], "Id": "SerpentGrove"},
+  {"Check": "Adjacency", "Tile": [32, 20], "Yield": "Faith", "Value": 1},
+  {"Do": "Diplo", "A": 0, "B": 1, "State": "War"},
+  {"Do": "SetDivinity", "Who": "甲兵", "Value": 100},
+  {"Do": "SetDivinity", "Who": "乙民", "Value": 100},
+  {"Do": "GodSpecialsTurn"},
+  {"Check": "Divinity", "Who": "甲兵", "Below": 99.9, "Above": 50},
+  {"Check": "Divinity", "Who": "乙民", "Below": 99.9, "Above": 50},
+  {"Check": "Conservation"}
+ ]
+}

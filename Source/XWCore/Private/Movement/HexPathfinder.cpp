@@ -78,9 +78,11 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 
 	// 启发函数用六边形距离。每步最小消耗为 1，所以它是可采纳的（不会高估），
 	// A* 求出的一定是最优解。距离本身已经考虑了 X 轴环绕。
-	auto Heuristic = [this, &Request](int32 TileIndex)
+	// ⚠️ 有互通的格（门扉）时一步能跨很远，六边形距离会高估 —— 退成不带启发的 Dijkstra，保证最优
+	const bool bLinked = Request.LinkedTiles.Num() > 1;
+	auto Heuristic = [this, &Request, bLinked](int32 TileIndex)
 	{
-		return static_cast<float>(Grid.GetDistance(TileIndex, Request.GoalTile));
+		return bLinked ? 0.0f : static_cast<float>(Grid.GetDistance(TileIndex, Request.GoalTile));
 	};
 
 	TArray<FOpenNode> Open;
@@ -190,6 +192,24 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 					&& !XWMovement::IsStandable(Map, NeighborIndex, Request.CostParams));
 
 			Open.HeapPush({ NewCost + Heuristic(NeighborIndex), NewCost, NeighborIndex });
+		}
+
+		// 门扉互通（神的专属区域）：从互通的一格直接一步到另一格，名义消耗
+		if (bLinked && Request.LinkedTiles.Contains(Current.TileIndex))
+		{
+			for (int32 Linked : Request.LinkedTiles)
+			{
+				if (Linked == Current.TileIndex || !Grid.IsValidIndex(Linked) || bClosed[Linked]) { continue; }
+				if (Request.IsBlocked.IsBound() && Request.IsBlocked.Execute(Linked)) { continue; }
+				if (!XWMovement::IsStandable(Map, Linked, Request.CostParams)) { continue; }
+				const float NewCost = CostSoFar[Current.TileIndex] + Request.CostParams.FlatCost;
+				if (Request.MaxCost >= 0.0f && NewCost > Request.MaxCost) { continue; }
+				if (NewCost >= CostSoFar[Linked]) { continue; }
+				CostSoFar[Linked] = NewCost;
+				CameFrom[Linked] = Current.TileIndex;
+				bTerminal[Linked] = Request.IsInEnemyZoC.IsBound() && Request.IsInEnemyZoC.Execute(Linked) && Request.MaxCost >= 0.0f;
+				Open.HeapPush({ NewCost, NewCost, Linked });
+			}
 		}
 	}
 

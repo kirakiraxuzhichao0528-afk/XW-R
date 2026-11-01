@@ -154,6 +154,15 @@ Buildings.DreamHall.Name,梦殿
 Buildings.SlumberGrove.Name,静眠林
 Buildings.WindLodge.Name,猎风营
 Buildings.YellowLibrary.Name,哈斯塔书阁
+GodDistricts.GateSanctum.Name,门扉圣所
+GodDistricts.DeepSanctum.Name,深潮圣所
+GodDistricts.EmberHall.Name,余烬英灵殿
+GodDistricts.StoneEyeAcademy.Name,石眼学院
+GodDistricts.SerpentGrove.Name,毒蛇林
+GodDistricts.DreamBay.Name,沉梦海湾
+GodDistricts.HibernationVault.Name,冬眠地窟
+GodDistricts.WindHunt.Name,风猎场
+GodDistricts.YellowTheater.Name,黄衣剧场
 
 # Improvements.csv
 Improvements.Farm.Name,麦田
@@ -1038,6 +1047,8 @@ ModifierConditions.AtWar.Name,在交战
 ModifierConditions.Within.Name,在某物附近
 ModifierConditions.NeighborCount.Name,周围有几格某物
 ModifierConditions.OutsideBorders.Name,在国境外
+ModifierConditions.Mood.Name,心里正有
+ModifierConditions.Role.Name,身份是
 Statuses.Silence.Name,沉默
 Statuses.Disarm.Name,缴械
 Statuses.Stun.Name,眩晕
@@ -1816,3 +1827,11 @@ Edicts.Massacre.Desc,屠城。人死城空，天下震恐。
 ModifierEffects.CondenseTurns.Name,凝固理性的回合
 ModifierEffects.CondensePieces.Name,凝固理性一次多凝的件数
 ModifierEffects.FallenLeafPieces.Name,落叶之地多开的安抚物
+ModifierEffects.GateLink.Name,门扉互通（本国几座之间一步就到）
+ModifierEffects.BondFaith.Name,城里成婚、生子时信仰加
+ModifierEffects.GriefPct.Name,丧亲悲痛
+ModifierEffects.SpecialistTerror.Name,这里的专家每年恐惧加
+ModifierEffects.VenomAura.Name,蛇毒（步行两步内的敌人每回合神性减少，按上限的百分比）
+ModifierEffects.RulerRespectPerYear.Name,本城的人每年对君王的敬加
+ModifierEffects.NoNeighborYields.Name,心树不给相邻格产出
+ModifierEffects.DistrictVision.Name,区域格视野加

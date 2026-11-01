@@ -244,7 +244,7 @@ TSharedPtr<FJsonObject> XWWebCityTopic::Build(const FXWWorld& World, FCivilizati
 			if (!P) { continue; }
 			const FDistrictHandle D = World.GetDistricts().GetSpecialistDistrict(H);
 			const int32* Work = City->WorkAssignments.Find(H);
-			if (D.IsSet()) { const FDistrict* Dist = World.GetDistricts().Find(D); Add(H, TEXT("specialist"), Dist ? GetDistrictTypeName(Dist->Type) : FString()); }
+			if (D.IsSet()) { const FDistrict* Dist = World.GetDistricts().Find(D); Add(H, TEXT("specialist"), Dist ? World.GetDistrictName(*Dist) : FString()); }
 			else if (Work) { const FHexOffset Off = World.GetGrid().ToOffset(*Work); Add(H, TEXT("tile"), FString::Printf(TEXT("%d,%d"), Off.Col, Off.Row)); }
 			else { Add(H, XWLifeStage::IsAdult(*P) ? TEXT("idle") : TEXT("minor"), FString()); }
 		}

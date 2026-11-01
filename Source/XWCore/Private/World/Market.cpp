@@ -25,7 +25,7 @@
 
 namespace
 {
-	const FMarketParams& MP() { return XWParams::Get<FMarketParams>(); }
+	const FMarketParams& MarketP() { return XWParams::Get<FMarketParams>(); }   // 不叫 MP：同一个合并编译单元里有民心的 MP（2026-11-01 加文件后撞名）
 
 	XWMarket::FHoldBack& HoldBack() { static XWMarket::FHoldBack Fn = nullptr; return Fn; }
 
@@ -82,7 +82,7 @@ namespace
 namespace XWMarket
 {
 
-const FMarketParams& GetParams() { return MP(); }
+const FMarketParams& GetParams() { return MarketP(); }
 
 void SetHoldBack(FHoldBack Fn) { HoldBack() = Fn; }
 
@@ -224,7 +224,7 @@ int32 GetLuxuryOnSale(const FXWWorld& World, FCityHandle City, FName Resource)
 	if (!Civ || !Res || (Res->Class != EResourceClass::Luxury && Res->Class != EResourceClass::Strategic)) { return 0; }   // 战略资源也上（L9c 货物流通收拢 G3）
 	int32 OnAuction = 0;
 	for (const FAuctionLot& L : World.Commerce.Lots) { if (L.Kind == EAuctionLotKind::Luxury && L.Civ == C->Civilization && L.Thing == Resource) { OnAuction += L.Units; } }
-	const int32 Keep = Res->Class == EResourceClass::Strategic ? MP().StrategicKeep : MP().LuxuryKeep;
+	const int32 Keep = Res->Class == EResourceClass::Strategic ? MarketP().StrategicKeep : MarketP().LuxuryKeep;
 	return FMath::Max(0, FMath::FloorToInt(Civ->GetStockpile(Resource)) - Keep - OnAuction);
 }
 
@@ -242,11 +242,11 @@ namespace
 		D.Amount = 1.0f;
 		const float Value = XWDiplomacy::ValueDealItem(World, C->Civilization, B->Civilization, D, /*bReceives*/ false);
 		if (Value <= 0.0f) { return -1.0f; }
-		float Markup = MP().Markup;
+		float Markup = MarketP().Markup;
 		if (B->Civilization != C->Civilization)
 		{
 			const float Opinion = B->Civilization.IsSet() ? XWDiplomacy::GetOpinion(World, C->Civilization, B->Civilization) : 0.0f;
-			Markup += FMath::Max(MP().ForeignMarkup, MP().ForeignMarkup + MP().ForeignMarkupPer50 * (-Opinion / 50.0f));
+			Markup += FMath::Max(MarketP().ForeignMarkup, MarketP().ForeignMarkup + MarketP().ForeignMarkupPer50 * (-Opinion / 50.0f));
 		}
 		return FMath::CeilToFloat(Value * XWCommerce::GetFactor(World, City, XWCommerce::GetLuxuryKey(Resource)) * (1.0f + Markup));
 	}
@@ -345,11 +345,11 @@ float GetPrice(const FXWWorld& World, FCityHandle City, FItemHandle Item, FPerso
 	if (!C || !B) { return -1.0f; }
 	const float Value = ValueOf(World, C->Civilization, B->Civilization, Item);
 	if (Value <= 0.0f) { return -1.0f; }
-	float Markup = MP().Markup;
+	float Markup = MarketP().Markup;
 	if (B->Civilization != C->Civilization)   // 外国人：关系值越低越贵
 	{
 		const float Opinion = B->Civilization.IsSet() ? XWDiplomacy::GetOpinion(World, C->Civilization, B->Civilization) : 0.0f;
-		Markup += FMath::Max(MP().ForeignMarkup, MP().ForeignMarkup + MP().ForeignMarkupPer50 * (-Opinion / 50.0f));
+		Markup += FMath::Max(MarketP().ForeignMarkup, MarketP().ForeignMarkup + MarketP().ForeignMarkupPer50 * (-Opinion / 50.0f));
 	}
 	return FMath::CeilToFloat(Value * XWCommerce::GetFactor(World, City, XWCommerce::GetGoodsKey(World, Item)) * (1.0f + Markup));   // 供需涨落（L9c T2）
 }
@@ -358,7 +358,7 @@ float GetBuyback(const FXWWorld& World, FCityHandle City, FItemHandle Item)
 {
 	const FCity* C = World.GetCities().Find(City);
 	if (!C) { return 0.0f; }
-	return FMath::FloorToFloat(ValueOf(World, C->Civilization, C->Civilization, Item) * XWCommerce::GetFactor(World, City, XWCommerce::GetGoodsKey(World, Item)) * MP().Buyback);
+	return FMath::FloorToFloat(ValueOf(World, C->Civilization, C->Civilization, Item) * XWCommerce::GetFactor(World, City, XWCommerce::GetGoodsKey(World, Item)) * MarketP().Buyback);
 }
 
 FCommandResult CheckBuy(const FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool bCityFunds)
@@ -403,7 +403,7 @@ FCommandResult Buy(FXWWorld& World, FPersonHandle Buyer, FItemHandle Item, bool 
 	PayerOf(World, Buyer, bCityFunds, Payer);
 	if (Seller.IsSet())   // 寄卖：卖方拿九成，其余进城库（L9c 交易第二轮）
 	{
-		const float ToSeller = FMath::FloorToFloat(Price * MP().ConsignSellerShare);
+		const float ToSeller = FMath::FloorToFloat(Price * MarketP().ConsignSellerShare);
 		XWHoldings::Transfer(World, Payer, FHolder::OfPerson(Seller), EYieldType::Gold, ToSeller, TEXT("Consign"), Buyer);
 		XWHoldings::Transfer(World, Payer, FHolder::OfCity(City), EYieldType::Gold, Price - ToSeller, TEXT("ConsignFee"), Buyer);
 	}

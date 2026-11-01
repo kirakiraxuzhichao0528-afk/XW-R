@@ -18,6 +18,8 @@
 #include "World/BuildingModifiers.h"
 #include "World/CombatStats.h"
 #include "World/Gaze.h"
+#include "World/GodDistricts.h"
+#include "World/Governor.h"
 #include "World/Holdings.h"
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
@@ -83,10 +85,10 @@ namespace
 		return R ? R->Radius : Fallback;
 	}
 
-	/** 一个区域里的楼无条件给的某个效果合计（这一栋楼的效果按它所在的区域格结算：焚炉、静眠林、梦殿、哈斯塔书阁） */
+	/** 一个区域里的楼无条件给的某个效果合计（这一栋楼的效果按它所在的区域格结算：焚炉、静眠林、梦殿、哈斯塔书阁），加上专属区域自己的（神的专属区域） */
 	float DistrictValue(const FDistrict& D, FName Effect)
 	{
-		float Sum = 0.0f;
+		float Sum = XWGodDistricts::GetOwnValue(D, Effect);
 		for (const FDistrictBuilding& B : D.Buildings) { Sum += XWBuildingModifiers::GetOwnValue(B.Id, Effect); }
 		return Sum;
 	}
@@ -223,6 +225,45 @@ namespace
 		}
 	}
 
+	/** 毒蛇林（`VenomAura`，神的专属区域）：区域格步行两步内的敌人（交战国的人、怪物）每回合神性掉上限的几 %，本国人掉一半；只掉到 1，不会被毒倒（几处只算最大的一处） */
+	void TickVenom(FXWWorld& World)
+	{
+		const int32 Radius = RangeRadius(TEXT("Walk2"), 2);
+		TMap<FPersonHandle, float> Best;
+		TArray<FPersonHandle> Order;
+		ForEachDistrict(World, [&](FCityHandle CityHandle, const FDistrict& D)
+		{
+			const float Pct = DistrictValue(D, TEXT("VenomAura"));
+			const FCity* City = World.GetCities().Find(CityHandle);
+			if (Pct <= 0.0f || !City || !City->Civilization.IsSet()) { return; }
+			const FCivilizationHandle Civ = City->Civilization;
+			TArray<FSpatialPersonHit> Near;
+			XWSpatial::GetPeopleWithin(World, D.TileIndex, Radius, ESpatialDistance::Walk, Near, [&World](FPersonHandle H)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				return P && !P->IsIncapacitated();
+			});
+			for (const FSpatialPersonHit& Hit : Near)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(Hit.Person);
+				const bool bEnemy = P->IsMonster() || (P->Civilization.IsSet() && XWRelations::IsAtWar(World.GetEntities(), P->Civilization, Civ));
+				const float Here = bEnemy ? Pct : (P->Civilization == Civ ? Pct * 0.5f : 0.0f);
+				if (Here <= 0.0f) { continue; }
+				float* Have = Best.Find(Hit.Person);
+				if (!Have) { Order.Add(Hit.Person); Best.Add(Hit.Person, Here); }
+				else { *Have = FMath::Max(*Have, Here); }
+			}
+		});
+		for (FPersonHandle H : Order)
+		{
+			FPerson* P = World.GetEntities().FindPerson(H);
+			if (!P) { continue; }
+			const float Max = XWCombatStats::GetStatsFor(*P, World.CombatParams).MaxHealth;
+			const float Lost = FMath::Min(Max * Best[H] / 100.0f, FMath::Max(0.0f, P->GetHeldDivinity() - 1.0f));
+			if (Lost > 0.0f) { P->BoundReason -= Lost; }   // 神性不守恒（同扣血），理性不动
+		}
+	}
+
 	/** 格赫罗斯像（`SightTerror`）：和这座城交战的人进了城的视野（基础视野 + 城的视野加成），恐惧 +；同一人对同一座城一年最多一次 */
 	void TickSightTerror(FXWWorld& World)
 	{
@@ -259,6 +300,14 @@ namespace
 	/** 达贡浴场（`FlingGaze`）：城里有露水情缘，两个人被本国主神注视度 +（神的特色，直接加；L9c 起不再记成色欲） */
 	void OnEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
+		// 深潮圣所（`BondFaith`，神的专属区域）：城里成婚、生了孩子，本城信仰 +（按新人 / 孩子所在的城算一次）
+		if (Event.Kind == EWorldEventKind::Married || Event.Kind == EWorldEventKind::Born)
+		{
+			const FCityHandle Where = Event.City.IsSet() ? Event.City : World.GetCities().GetCityOf(Event.Person);
+			const float Faith = Where.IsSet() ? XWModifiers::Get(World, FModifierTarget::OfCity(Where), TEXT("BondFaith")).Flat : 0.0f;
+			if (Faith > 0.0f) { XWHoldings::Earn(World, XWHoldings::OfCity(World, Where), EYieldType::Faith, Faith, TEXT("DeepSanctum")); }
+			return;
+		}
 		if (Event.Kind != EWorldEventKind::Fling) { return; }
 		const FCity* City = World.GetCities().Find(Event.City);
 		const float Amount = City ? XWModifiers::Get(World, FModifierTarget::OfCity(Event.City), TEXT("FlingGaze")).Flat : 0.0f;
@@ -281,7 +330,8 @@ namespace
 		for (const FSpatialTileHit& Hit : Tiles)
 		{
 			const FImprovementDef* Def = WorkingDef(World, Hit.Tile);
-			const float Amount = Def ? Def->GetSpecial(TEXT("KillGaze")) : 0.0f;
+			const FDistrict* District = World.GetDistricts().Find(World.GetDistricts().GetDistrictAt(Hit.Tile));
+			const float Amount = FMath::Max(Def ? Def->GetSpecial(TEXT("KillGaze")) : 0.0f, District ? XWGodDistricts::GetOwnValue(*District, TEXT("KillGaze")) : 0.0f);   // 风猎场（神的专属区域）同猎营
 			const FCity* Owner = Amount > Best ? World.GetCities().Find(World.GetCities().GetTileOwner(Hit.Tile)) : nullptr;
 			const FCivilization* Civ = Owner ? World.GetEntities().FindCivilization(Owner->Civilization) : nullptr;
 			if (Civ && Civ->PrimaryGod.IsSet()) { Best = Amount; God = Civ->PrimaryGod; }
@@ -290,6 +340,31 @@ namespace
 	}
 
 	FXWEventListenerRegistrar GListen(&OnEvent, nullptr, &OnDeath);
+
+	// ------------------------------------------------------------------
+	// 效果骨架的条件（神的专属区域）
+	// ------------------------------------------------------------------
+
+	/** `Mood:<心境>`：这个人心里正有这种心境（关系网络对自己的那一笔大于 0；余烬英灵殿 `Mood:Anger`） */
+	bool CondMood(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		return S.Person.IsSet() && XWNetwork::Get(World, FNetNode::Of(S.Person), Name, FNetNode::MakeSelf()) > 0.0f;
+	}
+	bool CheckMoodName(FName Name) { return Name == TEXT("Anger") || Name == TEXT("Grief") || Name == TEXT("Terror") || Name == TEXT("Joy") || Name == TEXT("Despair"); }
+
+	/** `Role:Governor`：这个人是他所在那座城的城主（黄衣剧场）；`Role:King`：他是本国的王 */
+	bool CondRole(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(S.Person);
+		if (!P) { return false; }
+		if (Name == TEXT("King")) { return P->Civilization.IsSet() && World.GetKingOf(P->Civilization) == S.Person; }
+		const FCityHandle City = World.GetCities().GetCityOf(S.Person);
+		return City.IsSet() && XWGovernor::GetGovernor(World, City) == S.Person;
+	}
+	bool CheckRoleName(FName Name) { return Name == TEXT("Governor") || Name == TEXT("King"); }
+
+	FXWModifierConditionRegistrar GMood(TEXT("Mood"), &CondMood, ModifierRangeBit(EModifierScope::Person), true, &CheckMoodName);
+	FXWModifierConditionRegistrar GRole(TEXT("Role"), &CondRole, ModifierRangeBit(EModifierScope::Person), true, &CheckRoleName);
 
 	// ------------------------------------------------------------------
 	// 交给别的系统的
@@ -381,6 +456,7 @@ void TickTurn(FXWWorld& World)
 	TickBattleFaith(World);
 	TickStillRecovery(World);
 	TickSightTerror(World);
+	TickVenom(World);
 }
 
 void TickYear(FXWWorld& World)
@@ -411,22 +487,45 @@ void TickYear(FXWWorld& World)
 		for (const TPair<FPersonHandle, float>& W : Workers) { AddMood(World, W.Key, TerrorKind, W.Value, TEXT("GrimWork")); }
 	}
 
-	// 梦殿（`ServeDespair`）、哈斯塔书阁（`SpecialistFaith`）：这个区域的专家
-	struct FPostWrite { FPersonHandle Person; float Despair = 0.0f; float Faith = 0.0f; FGodHandle God; };
+	// 梦殿（`ServeDespair`）、哈斯塔书阁（`SpecialistFaith`）：这个区域的专家；专属区域的同名效果也在这里（冬眠地窟、沉梦海湾），
+	// 外加石眼学院、沉梦海湾的 `SpecialistTerror`（专家每年恐惧，神的专属区域）
+	struct FPostWrite { FPersonHandle Person; float Despair = 0.0f; float Faith = 0.0f; float Terror = 0.0f; FGodHandle God; };
 	TArray<FPostWrite> Posts;
 	ForEachDistrict(World, [&World, &Posts](FCityHandle CityHandle, const FDistrict& D)
 	{
 		const float Despair = DistrictValue(D, TEXT("ServeDespair"));
 		const float Faith = DistrictValue(D, TEXT("SpecialistFaith"));
-		if (Despair <= 0.0f && Faith <= 0.0f) { return; }
+		const float Terror = DistrictValue(D, TEXT("SpecialistTerror"));
+		if (Despair <= 0.0f && Faith <= 0.0f && Terror <= 0.0f) { return; }
 		const FCity* City = World.GetCities().Find(CityHandle);
 		const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
-		for (FPersonHandle H : D.Specialists) { Posts.Add({ H, Despair, Faith, Civ ? Civ->PrimaryGod : FGodHandle() }); }
+		for (FPersonHandle H : D.Specialists) { Posts.Add({ H, Despair, Faith, Terror, Civ ? Civ->PrimaryGod : FGodHandle() }); }
 	});
 	for (const FPostWrite& W : Posts)
 	{
 		AddMood(World, W.Person, DespairKind, W.Despair, TEXT("DreamHall"));
+		AddMood(World, W.Person, TerrorKind, W.Terror, TEXT("GodDistrictPost"));
 		if (W.Faith > 0.0f && W.God.IsSet()) { XWStances::AddFaith(World, W.Person, W.God, W.Faith, TEXT("YellowLibrary")); }
+	}
+
+	// 黄衣剧场（`RulerRespectPerYear`，神的专属区域）：本城的人每年对本国君王的敬 +（王自己不算）
+	struct FRespectWrite { FPersonHandle Person; FPersonHandle King; float Amount = 0.0f; };
+	TArray<FRespectWrite> Respects;
+	for (FCityHandle CityHandle : Cities)
+	{
+		const FCity* City = World.GetCities().Find(CityHandle);
+		if (!City || !City->Civilization.IsSet()) { continue; }
+		const float Amount = XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("RulerRespectPerYear")).Flat;
+		const FPersonHandle King = Amount > 0.0f ? World.GetKingOf(City->Civilization) : FPersonHandle();
+		if (!King.IsSet()) { continue; }
+		for (FPersonHandle H : City->Citizens) { if (H != King) { Respects.Add({ H, King, Amount }); } }
+	}
+	for (const FRespectWrite& R : Respects)
+	{
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("YellowTheater");
+		Options.MergeTurns = FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
+		XWNetwork::Add(World, FNetNode::Of(R.Person), TEXT("Respect"), FNetNode::Of(R.King), R.Amount, Options);
 	}
 
 	// 蛇巢粮仓（`LeaverIdentityLoss`）：从这种城迁走、被逐出的人，对那一国的认同每年再减（计数里记的就是每年减几点）
@@ -483,6 +582,49 @@ void OnLeftCity(FXWWorld& World, FPersonHandle Person, FCityHandle From)
 	if (Faith > 0.0f) { XWHoldings::Earn(World, XWHoldings::OfCity(World, From), EYieldType::Faith, Faith, TEXT("SerpentGranary")); }
 	const int32 Loss = FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCity(From), TEXT("LeaverIdentityLoss")).Flat);
 	if (Loss > 0 && City->Civilization.IsSet()) { XWNetwork::AddCount(World, FNetNode::Of(Person), FNetNode::Of(City->Civilization), LeftNestCounter, Loss); }
+}
+
+bool AddDistrictSight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& InOutTiles)
+{
+	if (!Civ.IsSet()) { return false; }
+	bool bAny = false;
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	for (FCityHandle CityHandle : Cities)
+	{
+		TArray<FDistrictHandle> Districts;
+		World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
+		for (FDistrictHandle DH : Districts)
+		{
+			const FDistrict* D = World.GetDistricts().Find(DH);
+			const int32 Extra = D ? FMath::RoundToInt(XWGodDistricts::GetOwnValue(*D, TEXT("DistrictVision"))) : 0;
+			if (Extra <= 0) { continue; }
+			bAny = true;
+			TArray<FSpatialTileHit> Tiles;
+			XWSpatial::GetTilesWithin(World, D->TileIndex, World.VisionParams.BaseSightRadius + Extra, ESpatialDistance::Hex, Tiles);
+			for (const FSpatialTileHit& Hit : Tiles) { InOutTiles.Add(Hit.Tile); }
+		}
+	}
+	return bAny;
+}
+
+void GetGateLinks(const FXWWorld& World, FCivilizationHandle Civ, TArray<int32>& Out)
+{
+	Out.Reset();
+	if (!Civ.IsSet()) { return; }
+	TArray<FCityHandle> Cities;
+	World.GetCities().GetCitiesOf(Civ, Cities);
+	for (FCityHandle CityHandle : Cities)
+	{
+		TArray<FDistrictHandle> Districts;
+		World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
+		for (FDistrictHandle DH : Districts)
+		{
+			const FDistrict* D = World.GetDistricts().Find(DH);
+			if (D && XWGodDistricts::GetOwnValue(*D, TEXT("GateLink")) > 0.0f) { Out.Add(D->TileIndex); }
+		}
+	}
+	if (Out.Num() < 2) { Out.Reset(); }
 }
 
 int32 GetGateReach(const FXWWorld& World, FCityHandle City, FCivilizationHandle PersonCiv)

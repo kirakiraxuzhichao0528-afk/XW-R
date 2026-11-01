@@ -100,7 +100,7 @@ CityPanel.NoneOnMap,地图上没有本国的人（要先出城）
 CityPanel.NotEngaged,未在交战
 CityPanel.NothingBuilding,暂无在建项目
 CityPanel.PassLabel,空过（本回合不行动）
-CityPanel.Pathway,途径 {Pathway}
+CityPanel.Pathway,替换{Pathway}
 CityPanel.PlaceableTiles,可放置 {Count} 个地块
 CityPanel.PostSpecialist,{Name} ——担任专家：{District}
 CityPanel.PurgeConfirm,杀光信新神的人。死掉的人回不来，确定？

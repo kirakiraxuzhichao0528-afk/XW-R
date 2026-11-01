@@ -101,6 +101,14 @@ enum class EAdjacencySource : uint8
 	/** 邻接的角斗场（第一版落地 L3a-3：吟游者广场照文明6 剧院广场挨娱乐区 +2） */
 	ArenaDistrict,
 
+	// --- 神的专属区域（2026-11-01；⚠️ 只能往后加） ---
+	/** 邻接的水格：海岸、湖（深潮圣所、沉梦海湾；大洋不算） */
+	Water,
+	/** 邻接的沼泽（毒蛇林） */
+	Marsh,
+	/** 邻接的没有改良的平原、苔原（风猎场；被破坏的改良也算有改良） */
+	OpenPlains,
+
 	Num
 };
 
@@ -123,6 +131,9 @@ struct FAdjacencyRule
 
 	/** 每几个算一次。⚠️ 向下取整 —— 3 个「每2个+1」的源给 +1，不是 +1.5 */
 	int32 PerCount = 1;
+
+	/** 只给这条途径的专属区域（`Pathway` 列，神的专属区域）；空 = 这种区域都给 */
+	FName Pathway;
 
 	FAdjacencyRule() = default;
 	FAdjacencyRule(EAdjacencySource InSource, EYieldType InYield,

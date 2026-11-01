@@ -23,6 +23,9 @@ Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
 Enum.EAdjacencySource.HarborDistrict,港口
 Enum.EAdjacencySource.MineOrQuarry,矿井/采石场
 Enum.EAdjacencySource.ArenaDistrict,角斗场
+Enum.EAdjacencySource.Water,水域（海岸、湖）
+Enum.EAdjacencySource.Marsh,沼泽
+Enum.EAdjacencySource.OpenPlains,没有改良的平原、苔原
 Enum.EAdjacencySource.Mountain,山脉
 Enum.EAdjacencySource.NaturalWonder,自然奇观
 Enum.EAdjacencySource.Rainforest,雨林
@@ -1115,6 +1118,7 @@ Enum.ECommandVerb.DialogueReply,回答
 Enum.EWorldEventKind.ItemBought,在集市购入物品
 Enum.EWorldEventKind.ItemSold,将物品卖给城市
 Enum.EWorldEventKind.ItemAuctioned,拍卖成交
+Enum.EWorldEventKind.Born,出生
 Enum.ECaptureResult.Ok,可以
 Enum.ECaptureResult.NoPerson,没有这个人
 Enum.ECaptureResult.NotStanding,执行者需在地图上且未濒死

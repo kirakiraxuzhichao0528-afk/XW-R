@@ -2426,6 +2426,7 @@ namespace
 		D.Type = Type;
 		D.TileIndex = Tile;
 		D.City = City;
+		if (const FCity* C = World.GetCities().Find(City)) { D.Pathway = World.GetDistrictPathwayFor(C->Civilization, Type); }   // 神的专属区域多出来的相邻加成（神的专属区域）
 		return XWAdjacency::Compute(D, World.GetMap(), World.GetGrid(), World.GetDistricts(), OutBreakdown);
 	}
 }
@@ -2588,7 +2589,7 @@ FText AXWDemoPlayerController::GetPlacePromptText() const
 	if (E.bLeave) { return FText::FormatNamed(XWText::Get(TEXT("Demo.PlaceLeave")), TEXT("Name"), FText::FromString(E.Label.Left(E.Label.Find(TEXT(" · "))))); }   // A-8d
 	if (E.bAim) { return XWText::Get(TEXT("Demo.PlaceAim")); }   // A-8e
 	if (E.bWork) { return FText::FormatNamed(XWText::Get(TEXT("Demo.PlaceWork")), TEXT("Name"), FText::FromString(E.Label.Left(E.Label.Find(TEXT(" ——"))))); }   // E-7e
-	const FString What = E.PlaceWonder.IsNone() ? FString(GetDistrictTypeName(E.PlaceDistrict)) : E.Label.Left(E.Label.Find(TEXT(" · ")));
+	const FString What = E.Label.Left(E.Label.Find(TEXT(" · ")));   // 区域也取列表那一行的名字（神的专属区域，神的专属区域）
 	return FText::FormatNamed(XWText::Get(TEXT("Demo.PlacePick")), TEXT("Name"), FText::FromString(What));
 }
 

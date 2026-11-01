@@ -1081,6 +1081,15 @@ public:
 	FString GetDistrictNameFor(FCivilizationHandle Civilization,
 		EDistrictType Type) const;
 
+	/** 一个已建区域叫什么：盖了途径的是那位神的专属区域名（神的专属区域），其余是种类名 */
+	FString GetDistrictName(const FDistrict& District) const;
+
+	/** 这个文明建这种区域会盖上哪条途径（是它的专属区域就是本国途径，不是返回空；放置预览、AI 估相邻加成用，神的专属区域） */
+	FName GetDistrictPathwayFor(FCivilizationHandle Civilization, EDistrictType Type) const;
+
+	/** 生产队列里一项的显示：区域按这座城的文明叫（神的专属区域，神的专属区域），其余同 `FProductionItem::Describe` */
+	FString DescribeProduction(FCityHandle City, const FProductionItem& Item) const;
+
 	/**
 	 * ⭐ 这个文明建这种区域要多少生产力 —— **特色区域成本减半**（真文明6 规则）。
 	 *

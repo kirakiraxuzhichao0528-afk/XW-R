@@ -20,6 +20,9 @@ Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
 Enum.EAdjacencySource.HarborDistrict,港
 Enum.EAdjacencySource.MineOrQuarry,鉱山／採石場
 Enum.EAdjacencySource.ArenaDistrict,闘技場
+Enum.EAdjacencySource.Water,水域（海岸・湖）
+Enum.EAdjacencySource.Marsh,湿地
+Enum.EAdjacencySource.OpenPlains,改良のない平原・ツンドラ
 Enum.EAdjacencySource.Mountain,山
 Enum.EAdjacencySource.NaturalWonder,天然神跡
 Enum.EAdjacencySource.Rainforest,熱帯雨林
@@ -1014,6 +1017,7 @@ Enum.ECommandVerb.DialogueReply,答える
 Enum.EWorldEventKind.ItemBought,市場で買い物
 Enum.EWorldEventKind.ItemSold,都市への売却
 Enum.EWorldEventKind.ItemAuctioned,競売の落札
+Enum.EWorldEventKind.Born,誕生
 Enum.ECaptureResult.Ok,可能
 Enum.ECaptureResult.NoPerson,その人物はいない
 Enum.ECaptureResult.NotStanding,実行者は地図上で立っている必要がある

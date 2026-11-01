@@ -239,6 +239,7 @@
 | `XWCore:World/Factions` | [LAND.Governor](COURT/王与城主.md) |
 | `XWCore:World/Family` | [LAND.Family](SOCIETY/家族.md) |
 | `XWCore:World/Gaze` | [YOG.Gaze](GODS/神注视.md) |
+| `XWCore:World/GodDistricts` | [LAND.GodSpecials](ECON/神的特色.md) |
 | `XWCore:World/GodSpecials` | [LAND.GodSpecials](ECON/神的特色.md) |
 | `XWCore:World/Governor` | [LAND.Governor](COURT/王与城主.md) |
 | `XWCore:World/Holdings` | [BASE.Items](ECON/道具.md) |
@@ -367,6 +368,7 @@
 | `Data/FallenLeafKinds.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Data/GazeBoons.csv` | [YOG.Gaze](GODS/神注视.md) |
+| `Data/GodDistricts.csv` | [LAND.GodSpecials](ECON/神的特色.md) |
 | `Data/GodInterests.csv` | [YOG.Gaze](GODS/神注视.md) |
 | `Data/Improvements.csv` | [LAND.GodSpecials](ECON/神的特色.md)、[LAND.Improvements](ECON/改良.md) |
 | `Data/Interests.csv` | [BASE.Network](SOCIETY/关系网络.md) |

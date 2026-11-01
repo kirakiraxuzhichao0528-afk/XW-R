@@ -99,7 +99,7 @@ CityPanel.NoneOnMap,地図上に自国の人がいない（先に都市を出る
 CityPanel.NotEngaged,交戦していない
 CityPanel.NothingBuilding,建設中のものはない
 CityPanel.PassLabel,パス（このターンは攻撃しない）
-CityPanel.Pathway,途径 {Pathway}
+CityPanel.Pathway,{Pathway}の代わり
 CityPanel.PlaceableTiles,置けるマス {Count}
 CityPanel.PostSpecialist,{Name} ——専門家になる：{District}
 CityPanel.PurgeConfirm,新しい神を信じる者を皆殺しにする。死んだ人は戻らない。よいか？

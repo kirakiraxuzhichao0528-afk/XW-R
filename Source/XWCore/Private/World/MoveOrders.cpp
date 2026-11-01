@@ -58,7 +58,8 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 	for (int32 I = 1; I < Path.Tiles.Num(); ++I)
 	{
 		const int32 From = Path.Tiles[I - 1], To = Path.Tiles[I];
-		const float Cost = XWMovement::GetMapStepCost(World.GetMap(), From, To, DirectionBetween(World.GetGrid(), From, To), Move);
+		const bool bLinked = World.GetGrid().GetDistance(From, To) > 1;   // 门扉互通（神的专属区域）：寻路给的一步跨了门，按名义消耗
+		const float Cost = bLinked ? Move.FlatCost : XWMovement::GetMapStepCost(World.GetMap(), From, To, DirectionBetween(World.GetGrid(), From, To), Move);
 		if (Cost > Left && bMovedThisTurn)   // 这回合走不动了：下回合从这里接着走
 		{
 			++Turn;

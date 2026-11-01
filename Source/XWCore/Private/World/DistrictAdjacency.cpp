@@ -31,6 +31,9 @@ const TCHAR* GetAdjacencySourceName(EAdjacencySource Source)
 	case EAdjacencySource::SeaResource:                 return XWText::Ptr(TEXT("Enum.EAdjacencySource.SeaResource"));
 	case EAdjacencySource::MineOrQuarry:                return XWText::Ptr(TEXT("Enum.EAdjacencySource.MineOrQuarry"));
 	case EAdjacencySource::ArenaDistrict:               return XWText::Ptr(TEXT("Enum.EAdjacencySource.ArenaDistrict"));
+	case EAdjacencySource::Water:                       return XWText::Ptr(TEXT("Enum.EAdjacencySource.Water"));
+	case EAdjacencySource::Marsh:                       return XWText::Ptr(TEXT("Enum.EAdjacencySource.Marsh"));
+	case EAdjacencySource::OpenPlains:                  return XWText::Ptr(TEXT("Enum.EAdjacencySource.OpenPlains"));
 	default:                                            return XWText::Ptr(TEXT("Enum.EAdjacencySource.Default"));
 	}
 }
@@ -57,6 +60,9 @@ const TCHAR* GetAdjacencySourceId(EAdjacencySource Value)
 	case EAdjacencySource::SeaResource: return TEXT("SeaResource");
 	case EAdjacencySource::MineOrQuarry: return TEXT("MineOrQuarry");
 	case EAdjacencySource::ArenaDistrict: return TEXT("ArenaDistrict");
+	case EAdjacencySource::Water: return TEXT("Water");
+	case EAdjacencySource::Marsh: return TEXT("Marsh");
+	case EAdjacencySource::OpenPlains: return TEXT("OpenPlains");
 	default: return TEXT("?");
 	}
 }
@@ -97,6 +103,7 @@ namespace
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Amount")), Rule.Amount, OutErrors);
 			XWData::ParseInt(T, Row, T.FindColumn(TEXT("PerCount")), Rule.PerCount, OutErrors);
 			Rule.Landmark = XWData::ParseIdCell(T, Row, TEXT("Landmark"));
+			Rule.Pathway = XWData::ParseIdCell(T, Row, TEXT("Pathway"));   // 可以没有这一列（神的专属区域 起才有）
 			if (OutErrors.Num() != Before) { continue; }
 			if (Rule.PerCount < 1) { OutErrors.Add(T.Where(Row, TEXT("PerCount")) + TEXT(" must be >= 1")); continue; }
 			if (Rule.Source == EAdjacencySource::SpecificLandmark && !XWLandmarks::Find(Rule.Landmark))
@@ -178,6 +185,20 @@ int32 CountSource(EAdjacencySource Source, int32 DistrictTile,
 
 		case EAdjacencySource::Reef:
 			if (Tile.Feature == EFeatureType::Reef) { ++Count; }
+			break;
+
+		// 神的专属区域
+		case EAdjacencySource::Water:
+			if (Tile.Terrain == ETerrainType::Coast || Tile.Terrain == ETerrainType::Lake) { ++Count; }
+			break;
+
+		case EAdjacencySource::Marsh:
+			if (Tile.Feature == EFeatureType::Marsh) { ++Count; }
+			break;
+
+		case EAdjacencySource::OpenPlains:
+			if ((Tile.Terrain == ETerrainType::Plains || Tile.Terrain == ETerrainType::Tundra) && Tile.Elevation != EElevationType::Mountains
+				&& !Tile.Improvement.IsValid() && !Districts.HasDistrictAt(Near)) { ++Count; }
 			break;
 
 		case EAdjacencySource::GeothermalFissure:
@@ -284,6 +305,7 @@ FYields Compute(const FDistrict& District, const FWorldMap& Map, const FHexGrid&
 	//    神迹专属的相邻加成待设计（2026-08-31 用户定）。
 	for (const FAdjacencyRule& Rule : GetRules(District.Type))
 	{
+		if (!Rule.Pathway.IsNone() && Rule.Pathway != District.Pathway) { continue; }   // 神的专属区域多出来的几行（神的专属区域）
 		const int32 Count =
 			CountSource(Rule.Source, District.TileIndex, Map, Grid, Districts, Rule.Landmark);
 		if (Count <= 0)

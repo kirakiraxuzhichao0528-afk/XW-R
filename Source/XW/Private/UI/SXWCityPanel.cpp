@@ -113,7 +113,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 	if (Obs.Queue.Num() > 0)
 	{
 		const FProductionItem& Item = Obs.Queue[0];
-		Out.Current = XWText::Fmt(TEXT("CityPanel.Current"), TEXT("Item"), FText::FromString(Item.Describe()), TEXT("Done"), XWText::Num(Item.AccumulatedProduction), TEXT("Cost"), XWText::Num(Item.ProductionCost), TEXT("Turns"), FText::FromString(TurnsText(Item.GetRemaining())));
+		Out.Current = XWText::Fmt(TEXT("CityPanel.Current"), TEXT("Item"), FText::FromString(World.DescribeProduction(Handle, Item)), TEXT("Done"), XWText::Num(Item.AccumulatedProduction), TEXT("Cost"), XWText::Num(Item.ProductionCost), TEXT("Turns"), FText::FromString(TurnsText(Item.GetRemaining())));
 		Out.CurrentProgress = Item.ProductionCost > 0.0f ? FMath::Clamp(Item.AccumulatedProduction / Item.ProductionCost, 0.0f, 1.0f) : 0.0f;
 		FXWCityPanelEntry& Dequeue = Out.Entries.AddDefaulted_GetRef();
 		SetGroup(Dequeue, TEXT("Queue"));
@@ -133,10 +133,10 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 	for (const FPlacementParts& Parts : Obs.DistrictSites)
 	{
 		if (Parts.Tiles.Num() == 0) { continue; }
-		const FProductionItem Item = XWProduction::MakeDistrictItem(Parts.DistrictType, Parts.Tiles[0]);
+		const float Cost = World.GetDistrictCostFor(City->Civilization, Parts.DistrictType);   // 神的专属区域半价、用它的名字（神的专属区域）
 		FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 		SetGroup(E, TEXT("District"));
-		E.Label = FString::Printf(TEXT("%s · %.0f · %s"), GetDistrictTypeName(Parts.DistrictType), Item.ProductionCost, *TurnsText(Item.ProductionCost));
+		E.Label = FString::Printf(TEXT("%s · %.0f · %s"), *World.GetDistrictNameFor(City->Civilization, Parts.DistrictType), Cost, *TurnsText(Cost));
 		E.bEnabled = true;
 		E.bPlace = true;   // 点了进入放置模式（A-8b）
 		E.PlaceDistrict = Parts.DistrictType;
@@ -390,7 +390,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			if (Cz.SpecialistAt.IsSet())
 			{
 				const FDistrict* D = World.GetDistricts().Find(Cz.SpecialistAt);
-				Doing = XWText::Fmt(TEXT("CityPanel.SpecialistAt"), TEXT("District"), FText::FromString(D ? FString(GetDistrictTypeName(D->Type)) : XWText::Str(TEXT("CityPanel.Group.District"))));
+				Doing = XWText::Fmt(TEXT("CityPanel.SpecialistAt"), TEXT("District"), FText::FromString(D ? World.GetDistrictName(*D) : XWText::Str(TEXT("CityPanel.Group.District"))));
 			}
 			else if (Cz.WorkTile != INDEX_NONE)
 			{
@@ -447,7 +447,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				C.Issuer = Cz.Handle;
 				C.City = Handle;
 				C.Tile = D->TileIndex;
-				AddPost(XWText::Fmt(TEXT("CityPanel.PostSpecialist"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("District"), FText::FromString(GetDistrictTypeName(D->Type))), C);
+				AddPost(XWText::Fmt(TEXT("CityPanel.PostSpecialist"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("District"), FText::FromString(World.GetDistrictName(*D))), C);
 			}
 			if (Cz.SpecialistAt.IsSet())
 			{
@@ -671,8 +671,8 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			if (!D) { continue; }
 			const FHexOffset O = World.GetGrid().ToOffset(D->TileIndex);
 			GroupId = FString(TEXT("District.")) + GetDistrictTypeId(D->Type);
-			const FString Group = FString::Printf(TEXT("%s · [%d, %d]%s"), GetDistrictTypeName(D->Type), O.Col, O.Row,
-				D->IsUniqueDistrict() ? *(TEXT(" · ") + XWText::Fmt(TEXT("CityPanel.Pathway"), TEXT("Pathway"), FText::FromString(D->Pathway.ToString()))) : TEXT(""));
+			const FString Group = FString::Printf(TEXT("%s · [%d, %d]%s"), *World.GetDistrictName(*D), O.Col, O.Row,   // 神的专属区域写它替换的那种（神的专属区域）
+				D->IsUniqueDistrict() ? *(TEXT(" · ") + XWText::Fmt(TEXT("CityPanel.Pathway"), TEXT("Pathway"), FText::FromString(GetDistrictTypeName(D->Type)))) : TEXT(""));
 			Look(Group, XWText::Str(TEXT("CityPanel.Locate")), D->TileIndex);
 			if (D->Type != EDistrictType::CityCenter)   // 相邻加成：与放置时的悬停卡同一套算法、同一种写法
 			{
@@ -705,7 +705,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			{
 				const FProductionItem& Item = City->ProductionQueue[Q];
 				if (!IsHere(Item)) { continue; }
-				Info(Group, XWText::Fmt(Q == 0 ? TEXT("CityPanel.DistrictBuilding") : TEXT("CityPanel.DistrictQueued"), TEXT("Item"), FText::FromString(Item.Describe()), TEXT("Done"), XWText::Num(Item.AccumulatedProduction), TEXT("Cost"), XWText::Num(Item.ProductionCost)));
+				Info(Group, XWText::Fmt(Q == 0 ? TEXT("CityPanel.DistrictBuilding") : TEXT("CityPanel.DistrictQueued"), TEXT("Item"), FText::FromString(World.DescribeProduction(Handle, Item)), TEXT("Done"), XWText::Num(Item.AccumulatedProduction), TEXT("Cost"), XWText::Num(Item.ProductionCost)));
 			}
 			for (const FBuildingDef& Def : XWBuilding::GetAll())   // 能排的：检查过的亮；只差「一次只排一项」的灰着写原因；前置不满足的不列
 			{

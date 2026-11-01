@@ -151,6 +151,15 @@ Buildings.DreamHall.Name,夢殿
 Buildings.SlumberGrove.Name,静眠の林
 Buildings.WindLodge.Name,狩風の営舎
 Buildings.YellowLibrary.Name,ハスターの書閣
+GodDistricts.GateSanctum.Name,門扉の聖所
+GodDistricts.DeepSanctum.Name,深潮の聖所
+GodDistricts.EmberHall.Name,余燼の英霊殿
+GodDistricts.StoneEyeAcademy.Name,石眼の学院
+GodDistricts.SerpentGrove.Name,毒蛇の森
+GodDistricts.DreamBay.Name,沈夢の湾
+GodDistricts.HibernationVault.Name,冬眠の地窟
+GodDistricts.WindHunt.Name,風の狩場
+GodDistricts.YellowTheater.Name,黄衣の劇場
 Improvements.Farm.Name,麦畑
 Improvements.Mine.Name,鉱山
 Improvements.Quarry.Name,採石場
@@ -987,6 +996,8 @@ ModifierConditions.AtWar.Name,交戦中
 ModifierConditions.Within.Name,付近にある
 ModifierConditions.NeighborCount.Name,周囲に何マスある
 ModifierConditions.OutsideBorders.Name,国境の外
+ModifierConditions.Mood.Name,心に抱いている
+ModifierConditions.Role.Name,立場が
 Statuses.Silence.Name,沈黙
 Statuses.Disarm.Name,武装解除
 Statuses.Stun.Name,気絶
@@ -1764,3 +1775,11 @@ Edicts.Massacre.Desc,街を皆殺しにする。人は死に、天下が震え�
 ModifierEffects.CondenseTurns.Name,理性の凝固にかかるターン
 ModifierEffects.CondensePieces.Name,理性の凝固で一度に増える個数
 ModifierEffects.FallenLeafPieces.Name,落ち葉の地で増える鎮め物
+ModifierEffects.GateLink.Name,門扉の相互通行（自国の数か所の間を一歩で行き来できる）
+ModifierEffects.BondFaith.Name,城内の結婚・出産時の信仰の増加
+ModifierEffects.GriefPct.Name,肉親を失った悲しみ
+ModifierEffects.SpecialistTerror.Name,ここの専門家の毎年の恐怖の増加
+ModifierEffects.VenomAura.Name,蛇毒（徒歩2歩以内の敵の神性が毎ターン減る・上限に対する割合）
+ModifierEffects.RulerRespectPerYear.Name,本都市の者の君主への毎年の敬意の増加
+ModifierEffects.NoNeighborYields.Name,心樹が隣接マスに産出を与えない
+ModifierEffects.DistrictVision.Name,区域マスの視界の増加

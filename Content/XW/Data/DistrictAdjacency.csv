@@ -1,5 +1,6 @@
 ﻿# 区域相邻加成（一条一行）。规则见 docs/基地/1-规格/10-建筑与改良.md「相邻加成」；照文明6 真值（docs/基地/4-参照/参照-文明6区域与改良.md）。District 填区域英文 id；Source 填 Mountain / Woods / Rainforest / Reef / River / AnyDistrict / CityCenterDistrict / GovernmentPlazaDistrict / NaturalWonder / SpecificLandmark / GeothermalFissure / MineOrQuarry …；Yield 填产出英文 Id；Landmark 只在 SpecificLandmark 时填神迹 Id；每 PerCount 个算一次（向下取整）；邻格按格数，和区域高度层差两层以上（断崖）的不算；英灵场、保护区、政府广场、市中心没有相邻加成。第一版落地 L2a-5a 补上商会区、灯塔港、铸炉区、战魂营、低语林、王庭、主堡（参照文明6 civilopedia 的量级，占位）
-District,Source,Landmark,Yield,Amount,PerCount
+# Pathway（神的专属区域，2026-11-01）：只给这条途径的神的专属区域（建成时盖上途径的那一种区域）；空 = 这种区域都给。专属区域照搬被替换那种的全部行，这里只写多出来的
+District,Source,Landmark,Yield,Amount,PerCount,Pathway
 HolySite,NaturalWonder,,Faith,2,1
 HolySite,Mountain,,Faith,1,1
 HolySite,Woods,,Faith,1,2
@@ -44,3 +45,10 @@ BardPlaza,Wonder,,Culture,2,1
 BardPlaza,AnyDistrict,,Culture,1,2
 BardPlaza,GovernmentPlazaDistrict,,Culture,1,1
 BardPlaza,ArenaDistrict,,Culture,2,1
+HolySite,AnyDistrict,,Faith,1,2,Path.Yog
+HolySite,Water,,Faith,1,1,Path.Deep
+Campus,Mountain,,Science,1,1,Path.Gaze
+Preserve,Marsh,,Faith,1,1,Path.Scale
+Preserve,Rainforest,,Faith,1,2,Path.Scale
+Campus,Water,,Science,1,1,Path.Slumber
+Preserve,OpenPlains,,Food,1,1,Path.Wind

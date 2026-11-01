@@ -597,15 +597,7 @@ struct FPathwayDef
 	/** ⭐ 主属性个数 —— ⚠️ 途径自己**声明**，不从份额反推 */
 	int32 PrimaryAttributeCount = 1;
 
-	// --- ⭐ 特色区域（M6.3-2b）-------------------------------------------
-	//
-	//   ⭐ 照文明6：**替换某个标准区域**，生产力成本减半。
-	//   ⚠️ 每条途径替换的是**不同**的标准区域 —— ⭐ 于是「信什么神」
-	//      第一次影响到了**选址**。
-	//   ⏳ 犹格·索托斯这一条用户 2026-09-20 明说「待定，建筑那里再考虑」。🔗 Q-020
-
-	FString UniqueDistrictName;
-	EDistrictType ReplacesDistrict = EDistrictType::HolySite;
+	// 特色区域（替换哪种、名字、造价）不在这里：在 `GodDistricts.csv`（`World/GodDistricts`，神的专属区域 2026-11-01）
 
 
 	/** ⭐ 这一项四维加值的**实得权重** = 原始份额 × 主属性个数乘数 */

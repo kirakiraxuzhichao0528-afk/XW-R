@@ -332,6 +332,14 @@ void OnChildBorn(FXWWorld& World, FPersonHandle Child, FPersonHandle Father, FPe
 	if (!Kid) { return; }
 	XWKin::SetParent(World, Child, Father, true, TEXT("Born"));
 	XWKin::SetParent(World, Child, Mother, false, TEXT("Born"));
+	{
+		FWorldEvent E;   // 生了孩子（深潮圣所听它，神的专属区域）
+		E.Kind = EWorldEventKind::Born;
+		E.Person = Child;
+		E.Other = Mother;
+		E.City = World.GetCities().GetCityOf(Mother);
+		XWEvents::Note(World, MoveTemp(E));
+	}
 	if (XWKin::GetSpouse(World, Mother) != Father) { UE_LOG(LogTemp, Log, TEXT("[XW] %s was born out of wedlock"), *Kid->Name); }   // 恋人生的（2026-10-19）
 	// 婚外生子一定被发现：母亲的配偶、父亲的配偶（不是对方的话）各发现一次（用户定）
 	const FPersonHandle MotherSpouse = XWKin::GetSpouse(World, Mother), FatherSpouse = XWKin::GetSpouse(World, Father);
