@@ -12,6 +12,10 @@ registerHooks({
 		if (specifier === 'three') {
 			return { url: pathToFileURL(path.join(VENDOR, 'three.module.js')).href, shortCircuit: true };
 		}
+		// 画风重做的样张件（style/*.mjs）按网页的 importmap 写 'three/addons/…'
+		if (specifier.startsWith('three/addons/')) {
+			return { url: pathToFileURL(path.join(VENDOR, 'jsm', specifier.slice('three/addons/'.length))).href, shortCircuit: true };
+		}
 		return next(specifier, context);
 	},
 });

@@ -161,6 +161,7 @@ export class Batch {
 
 // ---------- 光晕与灯 ----------
 const haloTex = (() => {
+	if (typeof document === 'undefined') return null;   // Node 里导出（build_style_models.mjs）不画光晕
 	const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
 	const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
 	x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
@@ -170,6 +171,8 @@ export function halo(col, size, kind = 'lamp') {
 	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
 	s.scale.setScalar(size); s.layers.set(1); s.userData.kind = kind; HALOS.push(s); return s;
 }
+// 挂件（进 UE 时单独导出、按建了哪栋楼摆上去）：挂件的零件放进这个子组，样张里照常显示；导出按 userData.piece 分开
+export function piece(g, name) { const s = new THREE.Group(); s.userData.piece = name; g.add(s); return s; }
 export function plight(col, intensity, dist) { const l = new THREE.PointLight(col, intensity, dist, 1.4); l.userData.base = intensity; LIGHTS.push(l); return l; }
 
 // ---------- 墨线后处理 ----------

@@ -1,99 +1,121 @@
-﻿# 地图上的模型对照（BV-6 起，城市与边界呈现；低模地图美术 M-8 起区域格 = 底座 + 每栋楼一件，学《文明6》）。⚠️ 镜头朝 +Y 看：+Y 是远处（后排）、屏幕右边是 −X；three.js 里朝 +Z 的门导进来朝 +Y（背对镜头），所以底座和楼的 Yaw 写 180（模型转过来门朝镜头），OffsetX / OffsetY 写 UE 坐标（后排 Y 为正、屏幕左 X 为正）。Kind = District（区域底座，Id = 区域英文 id）/ Building（楼，Id = 楼的 Id；OffsetX / OffsetY = 在格里的位置，厘米，格心 0；Yaw = 固定朝向；Hides = 建了它就不画这几栋） / Wall（城墙，Id = 楼的 Id，Model 写「直墙;城门」，沿内城格 6 条边摆，城门开在挨着本城区域的那条边） / House（内城民居，Id = 地形或地貌英文 id，Era = 时代英文 Id；挑法：这格地貌 → 地形 → 温带 Grassland，当前时代没有就往前一个时代找；Model 写几个按格散列挑；人口分档见渲染器「内城民居分档门槛 / 每档座数」） / Improvement（改良 Id）/ State（Pillaged 被破坏的改良；Building1、Building2 …：生产队列里还没建成的区域、构筑神迹按进度画工地，有几行就把进度平分几档）。Model 相对 /Game/XW/（KayKit 的老模型写 KayKit/…，{Color} / {color} 换成文明色 Blue / blue、Green、Red、Yellow；KayKit/Decoration/ 下的套装饰材质）；Prim/Meshes/ 下是 three.js 搭的，文明色走材质（顶点色 A = 0.5 的面乘文明色）。Scale 空 = 1。模型找不到只打警告；2026-10-25 地图美术重做（DevDocs/5-Flow/Plans/地图美术重做.md）：全部 Prim 模型换成新版（哥特为主、西幻、咩咩配色、区域底座铺满整格），补上以前没有模型的政体格、领地格、宗教格与几栋楼
-Kind,Id,Model,Scale,OffsetX,OffsetY,Yaw,Hides,Era,Note
-District,CityCenter,Prim/Meshes/Prim_District_CityCenter,1,,,180,,,内城：一圈夯土地，中间石圈火塘（M-8 B-1）
-District,HolySite,Prim/Meshes/Prim_District_HolySite,1,,,180,,,圣所：一圈立石围着圆形石铺地（M-8 B-1）
-District,Campus,Prim/Meshes/Prim_District_Campus,1,,,180,,,秘学院：方形石铺院子，四角矮石柱（M-8 B-1）
-District,Encampment,Prim/Meshes/Prim_District_Encampment,1,,,180,,,英灵殿：木栅栏围着的练武场，场边练靶桩（M-8 B-1）
-District,Preserve,Prim/Meshes/Prim_District_Preserve,1,,,180,,,圣林：一圈界石，地上落叶（M-8 B-1）
-District,GovernmentPlaza,Prim/Meshes/Prim_District_GovernmentPlaza,1,,,180,,,王城：石铺广场，两根文明色幡（M-8 B-1）
-District,Workshop,Prim/Meshes/Prim_District_Workshop,1,,,180,,,工匠区：泥地工场，木料堆、石砧、工棚地基（M-8 B-1）
-District,Arena,Prim/Meshes/Prim_District_Arena,1,,,180,,,竞技场：沙场一圈矮墙、外围石阶看台（地图美术重做 R-3）
-District,BardPlaza,Prim/Meshes/Prim_District_BardPlaza,1,,,180,,,诗坛广场：半圆石阶小剧场、外围酒馆街屋、满街彩旗（R-3）
-District,EnvoyQuarter,Prim/Meshes/Prim_District_EnvoyQuarter,1,,,180,,,使节区：一圈各国旗杆、外围石砌使馆楼（R-3）
-District,Commercial,Prim/Meshes/Prim_District_Commercial,1,,,180,,,行会区：石铺地上几张文明色布篷的摊台（M-8 B-1）
-District,Harbor,Prim/Meshes/Prim_District_Harbor,1,,,180,,,港湾：伸进水里的木栈桥（M-8 B-1）
-Wall,AncientWalls,Prim/Meshes/Prim_Wall_Ancient_Straight;Prim/Meshes/Prim_Wall_Ancient_Gate,1,,,,,,远古城墙：夯土墙身 + 墙头削尖木桩，城门门楣挂文明色幡（M-8 B-1）
-Wall,GateWalls,Prim/Meshes/Prim_Wall_Gate_Straight;Prim/Meshes/Prim_Wall_Gate_Gate,1,,,,,,万门城墙（犹格·索托斯，换远古城墙）：石墙嵌一排封死的拱门、拱顶金钥石，城门拱顶一簇金色圆球（M-8 B-2）
-Wall,ClassicalWalls,Prim/Meshes/Prim_Wall_Classical_Straight;Prim/Meshes/Prim_Wall_Classical_Gate,1,,,,AncientWalls;GateWalls,,古典城墙：方石错缝墙身带城垛，格角圆塔、每段中间一座方塔；城门两座方门楼夹拱门，门楼挂文明色幡（M-8 B-3）
-Building,Palace,Prim/Meshes/Prim_Bld_Palace,1,0,38,180,,,王座大厅：迈锡尼 megaron，石台基上的大厅、四柱门廊、茅草两坡顶，屋脊与门前两面幡是文明色（M-8 B-2）
-Building,Monument,Prim/Meshes/Prim_Bld_Monument,1,-40,-30,180,,,旧日方尖碑：卡纳克式的细高立石，根部一圈小石（M-8 B-2）
-Building,Granary,Prim/Meshes/Prim_Bld_Granary,1,38,-28,180,,,家宅：铁器时代圆屋 + 四柱高脚粮仓（M-8 B-2）
-Building,Shrine,Prim/Meshes/Prim_Bld_Shrine,1,0,0,180,,,祭坛：石桌墓（三块立石顶一块石板），前面火盆（M-8 B-2）
-Building,Library,Prim/Meshes/Prim_Bld_Library,1,0,30,180,,,卷轴库：低矮石屋、草皮平顶，前廊下一排卷轴陶罐（M-8 B-2）
-Building,Barracks,Prim/Meshes/Prim_Bld_Barracks,1,-6,38,180,,,战士长屋：日耳曼长屋，墙上一排文明色圆盾，门口兵器架（M-8 B-2）
-Building,Smithy,Prim/Meshes/Prim_Bld_Smithy,1,0,20,180,,,铁匠铺：后半单坡棚（压在工棚地基上），棚前露天泥炉、石砧、水槽（M-8 B-2）
-Building,Grove,Prim/Meshes/Prim_Bld_Grove,1,0,0,180,,,古树林：三棵大古树（最高 70 厘米），枝下祈愿布条（M-8 B-2）
-Building,ForestRetreat,Prim/Meshes/Prim_Bld_Grove,1,0,0,180,,,林中隐所：先借长老之树的模型（第一版落地 L5a-9，以后换）
-Building,ElderHall,Prim/Meshes/Prim_Bld_ElderHall,1,0,30,180,,,长老会堂：普韦布洛 kiva 式半地穴圆形会堂，顶上斜出梯子（M-8 B-2）
-Building,KingsTent,Prim/Meshes/Prim_Bld_KingsTent,1,0,30,180,,,王者大帐：斯基泰式毡墙大圆帐，帐顶与门篷文明色（M-8 B-2）
-Building,TideBaths,Prim/Meshes/Prim_Bld_TideBaths,1,38,-28,180,,,达贡浴场（达贡，换家宅）：石砌浅水池 + 海蚀拱、贝壳（M-8 B-2）
-Building,SerpentGranary,Prim/Meshes/Prim_Bld_SerpentGranary,1,38,-28,180,,,蛇巢粮仓（伊格，换家宅）：圆仓，一圈圈螺旋鳞片顶（M-8 B-2）
-Building,StoneEye,Prim/Meshes/Prim_Bld_StoneEye,1,-40,-30,180,,,格赫罗斯像（格赫罗斯，换方尖碑）：一排三尊独眼石像（M-8 B-2）
-Building,EmberForge,Prim/Meshes/Prim_Bld_EmberForge,1,0,20,180,,,焚炉（克图格亚，换铁匠铺）：玄武岩炉塔，熔岩裂纹发光，炭黑地（M-8 B-2）
-Building,DreamHall,Prim/Meshes/Prim_Bld_DreamHall,1,0,0,180,,,梦殿（克苏鲁，换祭坛）：半沉、歪斜的殿，斜门，挂海藻（M-8 B-2）
-Building,SlumberGrove,Prim/Meshes/Prim_Bld_SlumberGrove,1,0,0,180,,,静眠林（撒托古亚，换古树林）：冻在冰柱里的三棵树，树根旁几个茧（M-8 B-2）
-Building,WindLodge,Prim/Meshes/Prim_Bld_WindLodge,1,-6,38,180,,,猎风营（伊塔库亚，换战士长屋）：木桩高台上几顶帐篷，风幡、鸟羽（M-8 B-2）
-Building,YellowLibrary,Prim/Meshes/Prim_Bld_YellowLibrary,1,0,30,180,,,哈斯塔书阁（哈斯塔，换卷轴库）：卷轴库挂黄色帷幔，门楣面具（M-8 B-2）
-Building,GrandTemple,Prim/Meshes/Prim_Bld_GrandTemple,1,26,-28,180,,,大神殿：希腊围柱式神庙（帕特农），三级台基、6 × 5 石柱、红瓦两坡顶，前山花一块文明色饰板，门前小祭坛（M-8 B-3）
-Building,SageAcademy,Prim/Meshes/Prim_Bld_SageAcademy,1,0,-30,180,,,贤者学院：雅典式长柱廊（stoa），廊后书室；廊前半圆石座（exedra）与胸像（M-8 B-3）
-Building,KnightsHall,Prim/Meshes/Prim_Bld_KnightsHall,1,34,-26,180,,,骑士团驻所：罗马军营指挥部（principia），石院、后正厅、左翼马厩两匹马、右翼营房，门楼插文明色旗（M-8 B-3）
-Building,TourneyGround,Prim/Meshes/Prim_Bld_TourneyGround,1,-34,-26,180,,,比武场：椭圆沙场一圈矮木栅，后半圈三层看台搭文明色篷，场中对冲隔栏、练枪靶，两头立幡（M-8 B-3）
-Building,Forgeworks,Prim/Meshes/Prim_Bld_Forgeworks,1,0,-34,180,,,精工坊：罗马兵器作坊（fabrica），抹灰长作坊、红瓦顶、高砖烟囱，屋前三座圆顶炉，成品架挂文明色盾（M-8 B-3）
-Building,Market,Prim/Meshes/Prim_Bld_Market,1,0,-30,180,,,市集：一圈布篷摊位围着市集十字碑（R-3）
-Building,SandArena,Prim/Meshes/Prim_Bld_SandArena,1,30,30,180,,,沙地斗场：圆沙坑、三层石看台（R-3）
-Building,GuildHall,Prim/Meshes/Prim_Bld_GuildHall,1,0,30,180,,,行会会馆：奥斯蒂亚行会广场，方庭三面柱廊、廊后商号挂文明色招牌，马赛克地、正中小神龛（M-8 B-3）
-Building,Dockyard,Prim/Meshes/Prim_Bld_Dockyard,1,30,40,180,,,船坞：比雷埃夫斯齐亚湾船棚（neosoikoi），三条斜滑道、石柱撑红瓦长顶，中间一条上架着造了一半的三列桨战船，后面石码头（M-8 B-3）
-Building,FealtyHall,Prim/Meshes/Prim_Bld_FealtyHall,1,0,30,180,,,效忠大厅：长条石厅、尽头高座塔、两侧诸侯长旗（R-3）
-Building,DivineThrone,Prim/Meshes/Prim_Bld_DivineThrone,1,0,30,180,,,神授王座：七级高台上的露天金王座、半圆柱廊、悬着的金眼（R-3）
-Building,Senate,Prim/Meshes/Prim_Bld_Senate,1,0,30,180,,,元老院：高砖议事厅、铜绿穹顶、铜门、元老像（R-3）
-Building,HouseOfNobles,Prim/Meshes/Prim_Bld_HouseOfNobles,1,0,30,180,,,贵族院：两层柱廊会堂、廊下一排家族纹章盾（R-3）
-Building,LordsCastle,Prim/Meshes/Prim_Bld_LordsCastle,0.7,-52,44,180,,,领主城堡：土丘上的方石塔楼与矮院墙；内城里的位置待定，先放后排一角（R-3）
-Building,NobleManor,Prim/Meshes/Prim_Bld_NobleManor,0.7,52,44,180,,,贵族宅邸：围墙内石砌主楼与塔楼；内城里的位置待定，先放后排另一角（R-3）
-Building,QuietChapel,Prim/Meshes/Prim_Bld_QuietChapel,1,-28,34,180,,,静默礼拜堂：无窗厚石堂、门口封石、熄灭的灯、锁着的钟（R-3）
-Building,StarTower,Prim/Meshes/Prim_Bld_StarTower,1,-28,34,180,,,观星塔：石砌圆塔、顶上观星平台与金色星象环（R-3）
-Building,WelcomingAltar,Prim/Meshes/Prim_Bld_WelcomingAltar,1,-28,34,180,,,迎神祭坛：朝天的大阶梯祭坛、顶上敞开的发光石门（R-3）
-Building,MoltingPool,Prim/Meshes/Prim_Bld_MoltingPool,1,-28,34,180,,,蜕皮之池：浅池螺旋石阶、木架上挂着蜕下的皮（R-3）
-Building,BardStage,Prim/Meshes/Prim_Bld_BardStage,1,0,30,180,,,吟游诗台：帷幕木台、脚灯、竖琴（R-3）
-Building,Embassy,Prim/Meshes/Prim_Bld_Embassy,1,0,30,180,,,使馆：三层石楼、门前一排各国旗杆（R-3）
-House,Grassland,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,温带：木骨泥墙长屋、茅草两坡顶（远古，M-8 B-1；美术总纲第四节甲）
-House,Floodplains,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,冲积平原：同温带长屋（远古，M-8 B-1；美术总纲第四节甲）
-House,Plains,Prim/Meshes/Prim_House_Longhouse_A;Prim/Meshes/Prim_Yurt;Prim/Meshes/Prim_House_Longhouse_B,1,,,,,Ancient,温带草原：长屋混毡帐（远古，M-8 B-1；美术总纲第四节甲）
-House,Desert,Prim/Meshes/Prim_House_Adobe,1,,,,,Ancient,荒漠：夯土平顶房（远古，M-8 B-1；美术总纲第四节甲）
-House,Oasis,Prim/Meshes/Prim_House_Adobe,1,,,,,Ancient,绿洲：夯土平顶房（远古，M-8 B-1；美术总纲第四节甲）
-House,Rainforest,Prim/Meshes/Prim_House_Stilt,1,,,,,Ancient,热带：干栏屋（远古，M-8 B-1；美术总纲第四节甲）
-House,Marsh,Prim/Meshes/Prim_House_Stilt,1,,,,,Ancient,湿地：干栏屋（远古，M-8 B-1；美术总纲第四节甲）
-House,Tundra,Prim/Meshes/Prim_House_LogSod,1,,,,,Ancient,寒带：原木草皮屋（远古，M-8 B-1；美术总纲第四节甲）
-House,Snow,Prim/Meshes/Prim_House_LogSod,1,,,,,Ancient,寒带：原木草皮屋（远古，M-8 B-1；美术总纲第四节甲）
-House,Grassland,Prim/Meshes/Prim_House_Domus;Prim/Meshes/Prim_House_Insula,1,,,,,Classical,温带：罗马合院（domus，四坡瓦顶留天井口）混两层街屋（insula，一楼铺面）（古典，M-8 B-3；美术总纲第四节甲）
-House,Floodplains,Prim/Meshes/Prim_House_Domus;Prim/Meshes/Prim_House_Insula,1,,,,,Classical,冲积平原：同温带（古典，M-8 B-3；美术总纲第四节甲）
-House,Plains,Prim/Meshes/Prim_House_Villa;Prim/Meshes/Prim_Yurt;Prim/Meshes/Prim_House_Villa,1,,,,,Classical,温带草原：乡村庄园农舍（villa rustica）混毡帐（古典，M-8 B-3；美术总纲第四节甲）
-House,Desert,Prim/Meshes/Prim_House_Courtyard,1,,,,,Classical,荒漠：土坯合院（杜拉欧罗普斯），后屋两层、屋顶晒台（古典，M-8 B-3；美术总纲第四节甲）
-House,Oasis,Prim/Meshes/Prim_House_Courtyard,1,,,,,Classical,绿洲：同荒漠（古典，M-8 B-3；美术总纲第四节甲）
-House,Rainforest,Prim/Meshes/Prim_House_DongSon,1,,,,,Classical,热带：东山铜鼓上的干栏屋，船形翘顶（古典，M-8 B-3；美术总纲第四节甲）
-House,Marsh,Prim/Meshes/Prim_House_DongSon,1,,,,,Classical,湿地：同热带（古典，M-8 B-3；美术总纲第四节甲）
-House,Tundra,Prim/Meshes/Prim_House_Roundhouse;Prim/Meshes/Prim_House_Broch,1,,,,,Classical,寒带：石砌圆屋（Old Scatness）混布罗赫石塔（Mousa）（古典，M-8 B-3；美术总纲第四节甲）
-House,Snow,Prim/Meshes/Prim_House_Roundhouse;Prim/Meshes/Prim_House_Broch,1,,,,,Classical,寒带：同苔原（古典，M-8 B-3；美术总纲第四节甲）
-Improvement,Farm,Prim/Meshes/Prim_Imp_Farm,1,,,,,,麦田：凯尔特田，矮土坎围出的小方田（M-8 B-4）
-Improvement,Mine,Prim/Meshes/Prim_Imp_Mine,1,,,,,,矿坑：Grime's Graves 式竖井口 + 白弃土 + 木架绞盘（M-8 B-4）
-Improvement,Quarry,Prim/Meshes/Prim_Imp_Quarry,1,,,,,,采石场：罗马台阶状采石面、楔孔、木橇（M-8 B-4）
-Improvement,Pasture,Prim/Meshes/Prim_Imp_Pasture,1,,,,,,牧场：编条篱笆圈、草棚、水槽（M-8 B-4）
-Improvement,Camp,Prim/Meshes/Prim_Imp_Camp,1,,,,,,猎人小屋：Star Carr 锥形树皮屋、晾皮框、鹿角架（M-8 B-4）
-Improvement,Plantation,Prim/Meshes/Prim_Imp_Plantation,1,,,,,,园圃：罗马「嫁给树的葡萄」，行间种粮，压榨机（M-8 B-4）
-Improvement,LumberMill,Prim/Meshes/Prim_Imp_LumberMill,1,,,,,,伐木营地：锯木台 + 框锯、木料堆、树桩、工棚（M-8 B-4）
-Improvement,FishingBoats,Prim/Meshes/Prim_Imp_FishingBoats,1,,,,,,渔村：摆在水面上；渔船、网、鱼梁、高脚平台上的晾鱼架（M-8 B-4）
-Improvement,OilWell,Prim/Meshes/Prim_Imp_OilWell,1,,,,,,油井：木钻塔、蒸汽机房、油桶（R-5）
-Improvement,NomadTents,Prim/Meshes/Prim_Imp_NomadTents,1,,,,,,游牧帐（犹格·索托斯）：毡帐、畜群、孤立的石拱门顶金球（M-8 B-4）
-Improvement,TideFishery,Prim/Meshes/Prim_Imp_TideFishery,1,,,,,,祭潮渔场（达贡）：摆在水面上；渔船、海蚀拱挂贝壳串、珊瑚（M-8 B-4）
-Improvement,BurnField,Prim/Meshes/Prim_Imp_BurnField,1,,,,,,火耕田（克图格亚）：炭黑灰土、冒余火的树桩、熔岩裂纹（M-8 B-4）
-Improvement,WatchQuarry,Prim/Meshes/Prim_Imp_WatchQuarry,1,,,,,,哨石场（格赫罗斯）：采石场 + 四面刻眼的方尖柱（M-8 B-4）
-Improvement,SerpentDen,Prim/Meshes/Prim_Imp_SerpentDen,1,,,,,,蛇窟（伊格）：乱石堆、螺旋洞口、石蛇、晾蛇蜕（M-8 B-4）
-Improvement,DreamGarden,Prim/Meshes/Prim_Imp_DreamGarden,1,,,,,,梦花园（克苏鲁）：往一边歪的藤架、紫花、垂藤、歪门框（M-8 B-4）
-Improvement,FrostMine,Prim/Meshes/Prim_Imp_FrostMine,1,,,,,,冻土矿（撒托古亚）：冰井口、蜂巢状冰穴室、冻着的茧（M-8 B-4）
-Improvement,HunterCamp,Prim/Meshes/Prim_Imp_HunterCamp,1,,,,,,猎营（伊塔库亚）：高台小帐、带鸟羽的风幡（M-8 B-4）
-Improvement,YellowFlowerField,Prim/Meshes/Prim_Imp_YellowFlowerField,1,,,,,,黄花田（哈斯塔）：黄花垄、戴白面具披黄布的稻草人（M-8 B-4）
-Improvement,Outpost,Prim/Meshes/Prim_Imp_Outpost,1,,,,,,哨堡：方形木栅、角上木箭楼（R-5）
-State,Pillaged,Prim/Meshes/Prim_State_Pillaged,1,,,,,,被破坏的改良（不分种类）：踩倒的篱笆、翻倒的推车、烧焦的地（M-8 B-4）
-State,Building1,Prim/Meshes/Prim_State_Building1,1,,,,,,在建：进度不到 1/3（还没轮到的也是这一档）；标桩拉绳（M-8 B-4）
-State,Building2,Prim/Meshes/Prim_State_Building2,1,,,,,,在建：进度 1/3 ~ 2/3；石地基 + 矮脚手架（M-8 B-4）
-State,Building3,Prim/Meshes/Prim_State_Building3,1,,,,,,在建：进度 2/3 以上；高脚手架 + 罗马踏轮起重机（M-8 B-4）
-Building,Infirmary,Prim/Meshes/Prim_Bld_Granary,0.9,-40,-30,180,,,医馆（L7c）：先借家宅的圆屋占位，美术清单「Building.Infirmary」待出自己的模型
+﻿# 地图上的模型对照（BV-6 起；画风重做 G-5 起一格一座主体，方案 DevDocs/5-Flow/Plans/画风重做.md）。⚠️ 镜头朝 +Y 看：three.js 里朝 +Z 的门导进来朝 +Y（背对镜头），所以主体与挂件 Yaw 写 180（门朝镜头）。Kind = District（区域主体，Id = 区域英文 id，Tier = 第几档：0 没建楼、1 远古楼、2 古典楼；Pathway = 神的专属区域那条途径的主体，空 = 通用；这一档没有往低档找）/ CityBody（内城主体，Id = 地形或地貌英文 id，Tier = 人口档 1 ~ 4，门槛见渲染器「内城主体分档门槛」；挑法：这格地貌 → 地形 → Grassland）/ Base（区域的底，Id = 区域英文 id；建了 Hides 写 Base 的楼就不画，如内城的平台基被城墙换掉）/ Building（楼，Id = 楼的 Id：Tier 写了 = 建了它区域升到这一档，Model 写 - 就用区域那一档的主体，写了模型就用它当主体（神的特色楼）；Tier 空 = 挂件，长在主体上，建模时已摆好位置，OffsetX / OffsetY 写 0；OnTier = 只在区域是这一档时用这一行（内城是人口档），同一栋楼可按档写几行；Hides = 建了它就不画这几栋 / Base）/ Improvement（改良 Id）/ State（Pillaged 被破坏的改良；Building1、Building2 …：生产队列里还没建成的区域、构筑神迹按进度画工地）。Model 相对 /Game/XW/；Lamb_ 开头的是画风重做的样张件（Scripts/three/style/registry.mjs → build_style_models.mjs），文明色走材质（顶点色 A = 0.5 的面乘文明色）。Scale 空 = 1。模型找不到只打警告
+Kind,Id,Model,Scale,OffsetX,OffsetY,Yaw,Hides,Tier,OnTier,Pathway,Note
+District,HolySite,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
+District,HolySite,Prim/Meshes/Lamb_HolySite_T1,1,,,180,,1,,,
+District,HolySite,Prim/Meshes/Lamb_HolySite_T2,1,,,180,,2,,,
+District,Campus,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
+District,Campus,Prim/Meshes/Lamb_Campus_T1,1,,,180,,1,,,
+District,Campus,Prim/Meshes/Lamb_Campus_T2,1,,,180,,2,,,
+District,Encampment,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
+District,Encampment,Prim/Meshes/Lamb_Encampment_T1,1,,,180,,1,,,
+District,Encampment,Prim/Meshes/Lamb_Encampment_T2,1,,,180,,2,,,
+District,Workshop,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
+District,Workshop,Prim/Meshes/Lamb_Workshop_T1,1,,,180,,1,,,
+District,Workshop,Prim/Meshes/Lamb_Workshop_T2,1,,,180,,2,,,
+District,Commercial,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
+District,Commercial,Prim/Meshes/Lamb_Commercial_T1,1,,,180,,1,,,
+District,Commercial,Prim/Meshes/Lamb_Commercial_T2,1,,,180,,2,,,
+District,Preserve,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
+District,Preserve,Prim/Meshes/Lamb_Preserve_T1,1,,,180,,1,,,
+District,Preserve,Prim/Meshes/Lamb_Preserve_T2,1,,,180,,2,,,
+District,GovernmentPlaza,Prim/Meshes/Lamb_GovernmentPlaza_T1,1,,,180,,0,,,
+District,GovernmentPlaza,Prim/Meshes/Lamb_GovernmentPlaza_T1,1,,,180,,1,,,
+District,GovernmentPlaza,Prim/Meshes/Lamb_GovernmentPlaza_T2,1,,,180,,2,,,
+District,Harbor,Prim/Meshes/Lamb_Harbor_T0,1,,,180,,0,,,
+District,Harbor,Prim/Meshes/Lamb_Harbor_T1,1,,,180,,1,,,
+District,BardPlaza,Prim/Meshes/Lamb_BardPlaza_T0,1,,,180,,0,,,
+District,BardPlaza,Prim/Meshes/Lamb_BardPlaza_T1,1,,,180,,1,,,
+District,Arena,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
+District,EnvoyQuarter,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
+CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P1,1,,,180,,1,,,温带
+CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P2,1,,,180,,2,,,温带
+CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P3,1,,,180,,3,,,温带
+CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P4,1,,,180,,4,,,温带
+Base,CityCenter,Prim/Meshes/Lamb_City_Podium,1,,,180,,,,,没城墙时的平台基
+Building,AncientWalls,Prim/Meshes/Lamb_City_Walls_Ancient,1,,,180,Base,,,,巨石台基 + 狮门
+Building,ClassicalWalls,Prim/Meshes/Lamb_City_Walls_Classical,1,,,180,AncientWalls;Base,,,,方石台基 + 角楼 + 门楼
+Building,GateWalls,Prim/Meshes/Lamb_City_Walls_Ancient,1,,,180,Base,,,,万门城墙（第 3 批前先借城墙）
+Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,1,,王座：屋脊金冠
+Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,2,,王座：屋脊金冠
+Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,3,,王座：人口 3 档起屋顶加高
+Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,4,,王座：人口 3 档起屋顶加高
+Building,Granary,Prim/Meshes/Lamb_City_Granary,1,,,180,,,,,
+Building,TideBaths,Prim/Meshes/Lamb_City_Granary,1,,,180,,,,,第 3 批前先借粮仓
+Building,SerpentGranary,Prim/Meshes/Lamb_City_Granary,1,,,180,,,,,第 3 批前先借粮仓
+Building,Monument,Prim/Meshes/Lamb_City_Monument,1,,,180,,,,,
+Building,StoneEye,Prim/Meshes/Lamb_City_Monument,1,,,180,,,,,第 3 批前先借先祖石碑
+Building,LordsCastle,-,1,,,180,,,,,领地格：第 2 批
+Building,NobleManor,-,1,,,180,,,,,领地格：第 2 批
+Building,Shrine,-,1,,,180,,1,,,
+Building,DreamHall,-,1,,,180,,1,,,神的特色（第 3 批出自己的主体）
+Building,GrandTemple,-,1,,,180,,2,,,
+Building,Library,-,1,,,180,,1,,,
+Building,YellowLibrary,-,1,,,180,,1,,,神的特色（第 3 批）
+Building,SageAcademy,-,1,,,180,,2,,,
+Building,Barracks,-,1,,,180,,1,,,
+Building,WindLodge,-,1,,,180,,1,,,神的特色（第 3 批）
+Building,KnightsHall,-,1,,,180,,2,,,
+Building,Smithy,-,1,,,180,,1,,,
+Building,EmberForge,-,1,,,180,,1,,,神的特色（第 3 批）
+Building,Forgeworks,-,1,,,180,,2,,,
+Building,Market,-,1,,,180,,1,,,
+Building,GuildHall,-,1,,,180,,2,,,
+Building,Grove,-,1,,,180,,1,,,
+Building,SlumberGrove,-,1,,,180,,1,,,神的特色（第 3 批）
+Building,ForestRetreat,-,1,,,180,,2,,,
+Building,Dockyard,-,1,,,180,,1,,,
+Building,BardStage,-,1,,,180,,1,,,
+Building,SandArena,-,1,,,180,,1,,,第 2 批
+Building,TourneyGround,-,1,,,180,,2,,,第 2 批
+Building,Embassy,-,1,,,180,,1,,,第 2 批
+Building,ElderHall,-,1,,,180,,1,,,
+Building,ElderHall,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,1,,
+Building,ElderHall,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,2,,
+Building,KingsTent,-,1,,,180,,1,,,
+Building,KingsTent,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,1,,
+Building,KingsTent,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,2,,
+Building,FealtyHall,-,1,,,180,,2,,,
+Building,FealtyHall,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,1,,第 4 批前先借远古那栋
+Building,FealtyHall,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,2,,第 4 批前先借远古那栋
+Building,DivineThrone,-,1,,,180,,2,,,
+Building,DivineThrone,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,1,,第 4 批前先借远古那栋
+Building,DivineThrone,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,2,,第 4 批前先借远古那栋
+Building,Senate,-,1,,,180,,2,,,
+Building,Senate,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,1,,第 4 批前先借远古那栋
+Building,Senate,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,2,,第 4 批前先借远古那栋
+Building,HouseOfNobles,-,1,,,180,,2,,,
+Building,HouseOfNobles,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,1,,第 4 批前先借远古那栋
+Building,HouseOfNobles,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,2,,第 4 批前先借远古那栋
+Building,Infirmary,Prim/Meshes/Lamb_HolySite_T1_Infirmary,1,,,180,,,1,,医院：左侧后殿
+Building,QuietChapel,Prim/Meshes/Lamb_HolySite_T1_Doctrine,1,,,180,,,1,,宗教格：屋脊圆亭（第 4 批出四种）
+Building,StarTower,Prim/Meshes/Lamb_HolySite_T1_Doctrine,1,,,180,,,1,,宗教格：屋脊圆亭（第 4 批出四种）
+Building,WelcomingAltar,Prim/Meshes/Lamb_HolySite_T1_Doctrine,1,,,180,,,1,,宗教格：屋脊圆亭（第 4 批出四种）
+Building,MoltingPool,Prim/Meshes/Lamb_HolySite_T1_Doctrine,1,,,180,,,1,,宗教格：屋脊圆亭（第 4 批出四种）
+Building,Infirmary,Prim/Meshes/Lamb_HolySite_T2_Infirmary,1,,,180,,,2,,医院：左侧后殿
+Building,QuietChapel,Prim/Meshes/Lamb_HolySite_T2_Doctrine,1,,,180,,,2,,宗教格：屋脊圆亭（第 4 批出四种）
+Building,StarTower,Prim/Meshes/Lamb_HolySite_T2_Doctrine,1,,,180,,,2,,宗教格：屋脊圆亭（第 4 批出四种）
+Building,WelcomingAltar,Prim/Meshes/Lamb_HolySite_T2_Doctrine,1,,,180,,,2,,宗教格：屋脊圆亭（第 4 批出四种）
+Building,MoltingPool,Prim/Meshes/Lamb_HolySite_T2_Doctrine,1,,,180,,,2,,宗教格：屋脊圆亭（第 4 批出四种）
+Improvement,Farm,Prim/Meshes/Prim_Imp_Farm,1,,,,,,,,麦田：凯尔特田，矮土坎围出的小方田（M-8 B-4）
+Improvement,Mine,Prim/Meshes/Prim_Imp_Mine,1,,,,,,,,矿坑：Grime's Graves 式竖井口 + 白弃土 + 木架绞盘（M-8 B-4）
+Improvement,Quarry,Prim/Meshes/Prim_Imp_Quarry,1,,,,,,,,采石场：罗马台阶状采石面、楔孔、木橇（M-8 B-4）
+Improvement,Pasture,Prim/Meshes/Prim_Imp_Pasture,1,,,,,,,,牧场：编条篱笆圈、草棚、水槽（M-8 B-4）
+Improvement,Camp,Prim/Meshes/Prim_Imp_Camp,1,,,,,,,,猎人小屋：Star Carr 锥形树皮屋、晾皮框、鹿角架（M-8 B-4）
+Improvement,Plantation,Prim/Meshes/Prim_Imp_Plantation,1,,,,,,,,园圃：罗马「嫁给树的葡萄」，行间种粮，压榨机（M-8 B-4）
+Improvement,LumberMill,Prim/Meshes/Prim_Imp_LumberMill,1,,,,,,,,伐木营地：锯木台 + 框锯、木料堆、树桩、工棚（M-8 B-4）
+Improvement,FishingBoats,Prim/Meshes/Prim_Imp_FishingBoats,1,,,,,,,,渔村：摆在水面上；渔船、网、鱼梁、高脚平台上的晾鱼架（M-8 B-4）
+Improvement,OilWell,Prim/Meshes/Prim_Imp_OilWell,1,,,,,,,,油井：木钻塔、蒸汽机房、油桶（R-5）
+Improvement,NomadTents,Prim/Meshes/Prim_Imp_NomadTents,1,,,,,,,,游牧帐（犹格·索托斯）：毡帐、畜群、孤立的石拱门顶金球（M-8 B-4）
+Improvement,TideFishery,Prim/Meshes/Prim_Imp_TideFishery,1,,,,,,,,祭潮渔场（达贡）：摆在水面上；渔船、海蚀拱挂贝壳串、珊瑚（M-8 B-4）
+Improvement,BurnField,Prim/Meshes/Prim_Imp_BurnField,1,,,,,,,,火耕田（克图格亚）：炭黑灰土、冒余火的树桩、熔岩裂纹（M-8 B-4）
+Improvement,WatchQuarry,Prim/Meshes/Prim_Imp_WatchQuarry,1,,,,,,,,哨石场（格赫罗斯）：采石场 + 四面刻眼的方尖柱（M-8 B-4）
+Improvement,SerpentDen,Prim/Meshes/Prim_Imp_SerpentDen,1,,,,,,,,蛇窟（伊格）：乱石堆、螺旋洞口、石蛇、晾蛇蜕（M-8 B-4）
+Improvement,DreamGarden,Prim/Meshes/Prim_Imp_DreamGarden,1,,,,,,,,梦花园（克苏鲁）：往一边歪的藤架、紫花、垂藤、歪门框（M-8 B-4）
+Improvement,FrostMine,Prim/Meshes/Prim_Imp_FrostMine,1,,,,,,,,冻土矿（撒托古亚）：冰井口、蜂巢状冰穴室、冻着的茧（M-8 B-4）
+Improvement,HunterCamp,Prim/Meshes/Prim_Imp_HunterCamp,1,,,,,,,,猎营（伊塔库亚）：高台小帐、带鸟羽的风幡（M-8 B-4）
+Improvement,YellowFlowerField,Prim/Meshes/Prim_Imp_YellowFlowerField,1,,,,,,,,黄花田（哈斯塔）：黄花垄、戴白面具披黄布的稻草人（M-8 B-4）
+Improvement,Outpost,Prim/Meshes/Prim_Imp_Outpost,1,,,,,,,,哨堡：方形木栅、角上木箭楼（R-5）
+State,Pillaged,Prim/Meshes/Prim_State_Pillaged,1,,,,,,,,被破坏的改良（不分种类）：踩倒的篱笆、翻倒的推车、烧焦的地（M-8 B-4）
+State,Building1,Prim/Meshes/Prim_State_Building1,1,,,,,,,,在建：进度不到 1/3（还没轮到的也是这一档）；标桩拉绳（M-8 B-4）
+State,Building2,Prim/Meshes/Prim_State_Building2,1,,,,,,,,在建：进度 1/3 ~ 2/3；石地基 + 矮脚手架（M-8 B-4）
+State,Building3,Prim/Meshes/Prim_State_Building3,1,,,,,,,,在建：进度 2/3 以上；高脚手架 + 罗马踏轮起重机（M-8 B-4）

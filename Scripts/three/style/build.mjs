@@ -5,7 +5,7 @@
 // 原点在格子顶面中心，+Z 朝镜头（门朝镜头），米为单位（格子内切 1 米）。
 // 外观依据：美术总纲第四节（甲 气候带 · 乙 时代 · 丙 九位神的母题）与区域建筑改良美术需求表。
 // 第一版（底座上摆几栋小楼）备份在 docs/.backup/20261101-画风样张建筑第一版（用户要求重做成整座主体建筑）/
-import { THREE, C, T, Batch, jitter, rng, v2, halo, plight, FLAMES } from './kit.mjs';
+import { THREE, C, T, Batch, jitter, rng, v2, halo, plight, piece, FLAMES } from './kit.mjs';
 
 const PH = 0.06;   // 格子上的石基
 const GOLD = C.gold;
@@ -168,7 +168,7 @@ const STONE = [C.stone, C.stone2, C.stone3], MARBLE = [C.marble, C.stone3, 0xd4c
 // 2 档 大圣堂（古典）：同一座圣所长成围柱神庙——三级台基、柱廊、山花浮雕、红陶鳞瓦、金饰、雕像；巨石门留在里面当内门
 // 挂件长在主体上：医馆 = 左侧带白篷的半圆后殿与草药架；宗教格 = 屋脊上的圆顶钟亭
 export function holySite({ tier = 1, god = 'none', infirmary = false, doctrine = false, civ = 0x3a6fc8, seed = 7 } = {}) {
-	const g = new THREE.Group(), B = new Batch(), r = rng(seed), dream = god === 'dream';
+	const g = new THREE.Group(), B = new Batch(), r = rng(seed), dream = god === 'dream', IB = new Batch(), DB = new Batch(), gd = piece(g, 'doctrine');
 	hexBase(B, 0, tier >= 2 ? MARBLE : STONE, seed);
 	const y = PH + 0.006;
 	if (tier === 0) {
@@ -205,8 +205,8 @@ export function holySite({ tier = 1, god = 'none', infirmary = false, doctrine =
 		candles(B, g, 0.2, y1, fz + 0.02, 5, r, 1.3);
 		for (const s of [-1, 1]) banner(B, s * 0.26, y1 + h - 0.04, hz + d / 2 + 0.012, civ, 2.2);
 		if (dream) dreamTouch(B, g, 0, y1, fz, r, w, d, hz, h);
-		if (infirmary) infirmaryWing(B, -w / 2 - 0.02, y1, hz, 1);
-		if (doctrine) belfry(B, g, 0, y1 + h + 0.2, hz, 1);
+		if (infirmary) infirmaryWing(IB, -w / 2 - 0.02, y1, hz, 1);
+		if (doctrine) belfry(DB, gd, 0, y1 + h + 0.2, hz, 1);
 	}
 	if (tier >= 2) {   // 哥特式圣堂（血源治愈教会、暗黑地牢修道院）：尖拱大门、双钟塔尖顶、眼纹玫瑰窗、飞扶壁，门柱缠触须
 		const czT = cz - 0.04, W = 0.66, D = 0.9, Hn = 0.6;
@@ -247,10 +247,10 @@ export function holySite({ tier = 1, god = 'none', infirmary = false, doctrine =
 		runeRing(B, 0, y + 0.004, 0.68, 0.22);
 		for (const s of [-1, 1]) cultBanner(B, s * 0.62, y, 0.5, 0.62);
 		if (dream) dreamTouch(B, g, 0, y1, fz2, r, W, D, czT, Hn + 0.1);
-		if (infirmary) infirmaryWing(B, -0.5, y, 0.52, 1.0);
-		if (doctrine) belfry(B, g, 0, y1 + Hn + 0.38, czT - 0.15, 1.0);
+		if (infirmary) infirmaryWing(IB, -0.5, y, 0.52, 1.0);
+		if (doctrine) belfry(DB, gd, 0, y1 + Hn + 0.38, czT - 0.15, 1.0);
 	}
-	B.into(g);
+	B.into(g); IB.into(piece(g, 'infirmary')); DB.into(gd);
 	return g;
 }
 // 沉梦（梦殿）：神的东西可以不对称（A1-05）——檐下挂海藻、门前一滩青水、贝壳与藤壶、门上一道歪着的青铜环
@@ -291,9 +291,11 @@ function belfry(B, g, x, y, z, k) {
 // 城墙不围一圈（用户定），做成主体的台基：walls 1 城墙 = 独眼巨人式巨石台基 + 迈锡尼狮子门式的三角减压石门；2 古典城墙 = 方石台基、垛口、四角圆塔、双塔门楼
 export function cityCenter({ pop = 2, walls = 1, palace = true, granary = true, monument = true, civ = 0x3a6fc8, seed = 11 } = {}) {
 	if (walls === true) walls = 1; if (walls === false) walls = 0;
-	const g = new THREE.Group(), B = new Batch(), r = rng(seed);
-	hexBase(B, 0, [C.stone, C.stone2, 0x9a8a78], seed);
-	const y = PH + 0.006, baseH = walls ? 0.16 : 0.07, bw = 1.42, bd = 1.12, bz = -0.08, gz = bz + bd / 2 + 0.02;
+	// 进 UE 时拆成挂件（piece）：walls 台基与门楼、palace 王座、granary 粮仓、monument 先祖石碑；主体只按人口变。台基高度三档一样，主体才不跟着城墙档变
+	const g = new THREE.Group(), r = rng(seed), BB = new Batch(), WB = new Batch(), PB = new Batch(), GB = new Batch(), MB = new Batch(), gw = piece(g, 'walls'), gm = piece(g, 'monument');
+	let B = WB;
+	hexBase(BB, 0, [C.stone, C.stone2, 0x9a8a78], seed);
+	const y = PH + 0.006, baseH = 0.16, bw = 1.42, bd = 1.12, bz = -0.08, gz = bz + bd / 2 + 0.02;
 	if (walls === 1) {
 		masonryBox(B, 0, y, bz, bw, baseH, bd, [0x8a8292, 0x6e6678, 0x9c94a2], seed, 0.08, 0.16, 0.14);
 		for (const s of [-1, 1]) B.add(0x9c94a2, jitter(new THREE.BoxGeometry(0.11, 0.36, 0.15), 0.008, s), T(s * 0.15, y + 0.18, gz));
@@ -317,6 +319,8 @@ export function cityCenter({ pop = 2, walls = 1, palace = true, granary = true, 
 		for (const s of [-1, 1]) banner(B, s * 0.15, y + 0.42, gz + 0.075, civ, 1.8);
 		finial(B, 0, y + 0.53, gz, 0.9);
 	} else masonryBox(B, 0, y, bz, bw, baseH, bd, STONE, seed, 0.035);
+	if (walls === 1) for (const s of [-1, 1]) skull(B, s * 0.1, y + 0.47, gz + 0.09, 0, 0.8);
+	B = BB;
 	const y1 = y + baseH, hallH = pop >= 3 ? 0.28 : 0.36, hw = 0.8, hd = 0.54, hz = bz - 0.1;
 	masonryBox(B, 0, y1, hz, hw, 0.07, hd, STONE, seed + 3, 0.035);
 	B.add(C.plaster, new THREE.BoxGeometry(hw - 0.02, hallH, hd - 0.02), T(0, y1 + 0.07 + hallH / 2, hz));
@@ -336,6 +340,7 @@ export function cityCenter({ pop = 2, walls = 1, palace = true, granary = true, 
 	gableEnd(B, 0, hz, 0, hw + 0.02, top, 0.32, C.plaster_sh, (hd + 0.06) / 2 - 0.01);
 	B.add({ col: civ, snow: false }, new THREE.BoxGeometry(hw + 0.2, 0.02, 0.03), T(0, top + 0.36, hz));
 	if (palace) {   // 王座：屋脊一排金冠饰，山墙顶一顶金冠
+		const B = PB;
 		for (let k = -3; k <= 3; k++) finial(B, k * 0.12, top + 0.37, hz, 0.7);
 		const cz2 = hz + (hd + 0.06) / 2 + 0.02;
 		B.add(GOLD, new THREE.TorusGeometry(0.05, 0.01, 5, 16), T(0, top + 0.24, cz2));
@@ -348,11 +353,12 @@ export function cityCenter({ pop = 2, walls = 1, palace = true, granary = true, 
 	tiledGable(B, 0, pz - 0.02, Math.PI / 2, 0.2, 0.34, y1 + 0.32, 0.1, C.thatch, { rows: 2, t: 0.022, over: 0.03, drips: true });
 	B.add(C.ink2, new THREE.BoxGeometry(0.14, 0.24, 0.02), T(0, y1 + 0.12, hz + hd / 2 + 0.002));
 	finial(B, 0, y1 + 0.44, pz + 0.12, 0.8);
-	if (palace) for (const s of [-1, 1]) banner(B, s * 0.12, y1 + 0.29, pz + 0.025, civ, 1.6);
+	if (palace) for (const s of [-1, 1]) banner(PB, s * 0.12, y1 + 0.29, pz + 0.025, civ, 1.6);
 	if (pop >= 2) wing(B, 0.52, y1, hz + 0.08, 0.3, 0.42, 0.24, seed + 20, true);
 	if (pop >= 3) wing(B, -0.52, y1, hz + 0.1, 0.3, 0.38, 0.2, seed + 30, false);
 	if (pop >= 4) keep(B, -0.42, y1, hz - 0.3, civ, seed);
 	if (granary) {   // 粮仓：四根高脚（蘑菇头垫石防鼠）托着的编条小仓
+		const B = GB;
 		const gx = -0.55, gz2 = 0.32;
 		for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { B.add(C.stone2, new THREE.CylinderGeometry(0.014, 0.02, 0.09, 6), T(gx + dx * 0.08, y1 + 0.045, gz2 + dz * 0.07)); B.add(C.stone3, new THREE.SphereGeometry(0.03, 8, 4, 0, 6.28, 0, Math.PI / 2), T(gx + dx * 0.08, y1 + 0.09, gz2 + dz * 0.07, 0, 0, 0, 1, 0.6, 1)); }
 		B.add(C.wood, new THREE.BoxGeometry(0.22, 0.02, 0.2), T(gx, y1 + 0.105, gz2));
@@ -361,17 +367,16 @@ export function cityCenter({ pop = 2, walls = 1, palace = true, granary = true, 
 		tiledGable(B, gx, gz2, Math.PI / 2, 0.19, 0.22, y1 + 0.255, 0.1, C.thatch, { rows: 2, t: 0.022, over: 0.03, drips: true });
 	}
 	brazier(B, g, -0.3, y1, bz + bd / 2 - 0.12, 1.3); brazier(B, g, 0.3, y1, bz + bd / 2 - 0.12, 1.3);
-	if (monument) obelisk(B, 0.56, y1, bz + bd / 2 - 0.15, 0.42);
+	if (monument) obelisk(MB, 0.56, y1, bz + bd / 2 - 0.15, 0.42);
 	// 克系（第 1 批第二版）：山墙头交叉的卷曲触须、山墙眼纹、先祖石碑缠触须嵌红眼、火塘红符阵、邪教红旗、巨石门楣上的骷髅
 	const gzF = hz + (hd + 0.06) / 2 + 0.07;
 	for (const s of [-1, 1]) tentacleCurl(B, s * 0.03, top + 0.32, gzF, 1.1, C.wood_dk, s > 0 ? 0 : Math.PI);
 	eyeSigil(B, g, 0, top + 0.1, hz + (hd + 0.06) / 2 + 0.012, 0, 0.6);
-	if (monument) { tentacleSpiral(B, 0.56, y1 + 0.05, bz + bd / 2 - 0.15, 0.04, 0.4, 1.6, C.stone_dk, 0.014); eyeSigil(B, g, 0.56, y1 + 0.32, bz + bd / 2 - 0.15 + 0.035, 0, 0.35); }
+	if (monument) { tentacleSpiral(MB, 0.56, y1 + 0.05, bz + bd / 2 - 0.15, 0.04, 0.4, 1.6, C.stone_dk, 0.014); eyeSigil(MB, gm, 0.56, y1 + 0.32, bz + bd / 2 - 0.15 + 0.035, 0, 0.35); }
 	runeRing(B, 0, y1 + 0.003, bz + bd / 2 - 0.14, 0.15);
 	for (const s of [-1, 1]) cultBanner(B, s * 0.45, y, gz + 0.06, 0.55);
-	if (walls === 1) for (const s of [-1, 1]) skull(B, s * 0.1, y + 0.47, gz + 0.09, 0, 0.8);
 	if (pop >= 4) tentacleCurl(B, -0.42, y1 + 1.05 + 0.04 + 0.32, hz - 0.3, 0.8, C.stone_dk);
-	B.into(g);
+	BB.into(g); WB.into(gw); PB.into(piece(g, 'palace')); GB.into(piece(g, 'granary')); MB.into(gm);
 	return g;
 }
 // 木构架：竖柱、腰梁、X 斜撑（墨线勾出来就是木骨泥墙的纹路）

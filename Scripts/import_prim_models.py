@@ -141,7 +141,9 @@ eal.save_asset(vc_path)
 
 # ---------- 模型 ----------
 manager = unreal.InterchangeManager.get_interchange_manager_scripted()
-names = sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.glb'))
+all_names = sorted(f[:-4] for f in os.listdir(SRC) if f.endswith('.glb'))
+# 只导一部分（画风重做 G-6c）：环境变量 XW_PRIM_PREFIX=Lamb_ 只导这个前缀的；收尾删多余资产时仍按全部 glb 认
+names = [n for n in all_names if n.startswith(os.environ.get('XW_PRIM_PREFIX', ''))]
 mesh_dir = DEST + '/Meshes'
 for name in names:
     source_data = unreal.InterchangeManager.create_source_data(os.path.join(SRC, name + '.glb'))
@@ -151,7 +153,7 @@ for name in names:
     params.set_editor_property('destination_name', name)
     ok = manager.import_asset(mesh_dir, source_data, params)
     log('import %-28s %s' % (name, 'ok' if ok else 'FAILED'))
-eal.save_directory(DEST, only_if_is_dirty=False, recursive=True)
+eal.save_directory(DEST, only_if_is_dirty=bool(os.environ.get('XW_PRIM_PREFIX')), recursive=True)   # 只导一部分时别把旧模型全部重存一遍
 
 count = 0
 for name in names:
@@ -201,7 +203,7 @@ for name in names:
 for p in eal.list_assets(DEST, recursive=True):
     obj = p.rsplit('.', 1)[0]
     base = obj.rsplit('/', 1)[-1]
-    if obj.startswith(mesh_dir) and base not in names:
+    if obj.startswith(mesh_dir) and base not in all_names:
         log('remove extra ' + obj)
         eal.delete_asset(obj)
 log('DONE %d meshes' % count)

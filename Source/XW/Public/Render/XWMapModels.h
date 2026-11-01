@@ -6,19 +6,21 @@
 
 /**
  * ============================================================================
- * 地图上的模型对照表（BV-6 起，「城市与边界呈现」；低模地图美术 M-8 起区域格 = 底座 + 每栋楼一件）
+ * 地图上的模型对照表（BV-6 起，「城市与边界呈现」；画风重做 G-5 起一格一座主体：区域按档换整座、楼与挂件长在主体上）
  * ============================================================================
  *
  * | 项 | 说明 |
  * | --- | --- |
  * | 数据 | `Content/XW/Data/MapModels.csv`，一行一种东西用哪个模型 |
- * | Kind | District（区域底座，Id = 区域英文 id）/ Building（楼，Id = 楼的 Id）/ Wall（城墙，Id = 楼的 Id，Model 写「直墙;城门」两个，沿内城格的 6 条边摆）/ House（内城民居，Id = 地形或地貌英文 id，Era 写时代）/ Improvement（改良，Id = 改良 Id）/ State（状态） |
- * | Model | 相对 `/Game/XW/` 的路径，`;` 隔开可以写几个（House 按格散列挑，Wall 第一个直墙、第二个城门）；`{Color}` / `{color}` 换成文明色（KayKit 的老模型）；`KayKit/Decoration/` 下的套装饰材质 |
+ * | Kind | District（区域主体，Id = 区域英文 id，Tier 写第几档、Pathway 写神的专属区域）/ CityBody（内城主体，Id = 地形或地貌英文 id，Tier 写人口档 1 起）/ Base（区域的底，Id = 区域英文 id；建了 Hides 写 `Base` 的楼就不画）/ Building（楼，Id = 楼的 Id）/ Improvement（改良，Id = 改良 Id）/ State（状态） |
+ * | Model | 相对 `/Game/XW/` 的路径；`-` = 不单独画（只升档的楼）；`{Color}` / `{color}` 换成文明色（KayKit 的老模型）；`KayKit/Decoration/` 下的套装饰材质 |
  * | Scale | 缩放，空 = 1 |
- * | OffsetX / OffsetY | 只对 Building：在格里的位置（厘米，UE 的 X / Y；格心 0），神的替换建筑写被替换那栋的位置 |
- * | Yaw | District / Building：固定朝向（度），空 = 0 |
- * | Hides | 只对 Building / Wall：建了它就不画这几栋（`;` 隔开），如古典城墙盖掉远古城墙 |
- * | Era | 只对 House：远古 / 古典……（时代英文 Id） |
+ * | OffsetX / OffsetY | 只对 Building：在格里的位置（厘米，UE 的 X / Y；格心 0）；挂件建模时已摆好位置，写 0 |
+ * | Yaw | District / CityBody / Base / Building：固定朝向（度），空 = 0；three.js 搭的门朝 +Z，写 180 门朝镜头 |
+ * | Hides | 只对 Building：建了它就不画这几栋（`;` 隔开，`Base` = 区域的底） |
+ * | Tier | Building：建了它区域升到第几档（1 远古、2 古典），Model 不是 `-` 时这一档的主体就用它（神的特色楼）；District：这一行是第几档的主体；CityBody：人口档 |
+ * | OnTier | 只对 Building（挂件）：只在区域是这一档时用这一行；同一栋楼可以按档写几行 |
+ * | Pathway | 只对 District：神的专属区域的主体（`FDistrict::Pathway`），空 = 通用 |
  * | 改完 | `XW.Data.Reload` 重读，下一次刷新标记时生效 |
  *
  * 模型找不到只打警告，不拦开局。
@@ -36,7 +38,9 @@ struct FXWMapModelRow
 	float OffsetY = 0.0f;
 	float Yaw = 0.0f;
 	TArray<FName> Hides;
-	int32 Era = -1;           // House：EEra；-1 = 没写
+	int32 Tier = -1;          // 见上表；-1 = 没写
+	int32 OnTier = -1;        // 挂件只在这一档用；-1 = 每档都用
+	FName Pathway;            // District：神的专属区域
 };
 
 namespace XWMapModels
@@ -44,14 +48,14 @@ namespace XWMapModels
 	/** 全部行（表的顺序）；第一次用时读表 */
 	const TArray<FXWMapModelRow>& GetRows();
 
-	/** 区域底座那一行；没有返回 nullptr */
-	const FXWMapModelRow* FindDistrict(FName DistrictId);
+	/** 区域主体：这一档、这条途径的那一行；途径没有退回通用，这一档没有往低档找；都没有返回 nullptr */
+	const FXWMapModelRow* FindDistrict(FName DistrictId, int32 Tier, FName Pathway);
 
-	/** 楼那一行（Building 或 Wall）；没有返回 nullptr */
-	const FXWMapModelRow* FindBuilding(FName BuildingId);
+	/** 楼那一行：区域是 Tier 档时优先 OnTier = Tier 的，其次不限档的；没有返回 nullptr */
+	const FXWMapModelRow* FindBuilding(FName BuildingId, int32 Tier = -1);
 
-	/** 内城民居：这种地形 / 地貌在这个时代的那一行；没有返回 nullptr（退回由调用方做） */
-	const FXWMapModelRow* FindHouse(FName TerrainOrFeatureId, int32 Era);
+	/** 内城主体：这种地形 / 地貌、这个人口档的那一行；这一档没有往低档找；没有返回 nullptr（换地形由调用方做） */
+	const FXWMapModelRow* FindCityBody(FName TerrainOrFeatureId, int32 PopTier);
 
 	/** 改良 / 状态用哪一行（取表里最后一行）；没有返回 nullptr */
 	const FXWMapModelRow* Find(const TCHAR* Kind, FName Id);

@@ -177,13 +177,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "丘陵地貌数量倍数", ClampMin = "0", ClampMax = "1"))
 	float HillFeatureCountScale = 0.6f;
 
-	/** 内城民居分档（低模地图美术 M-8，学 Freeciv 3D 版按规模分档）：人口到这几个数就升一档 */
-	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "内城民居分档门槛（人口）"))
-	TArray<int32> HouseTierPopulation = { 1, 3, 6, 10 };
-
-	/** 内城民居分档：每档摆几座（最多 8 座，与上面一一对应） */
-	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "内城民居每档座数"))
-	TArray<int32> HouseTierCount = { 2, 4, 6, 8 };
+	/** 内城主体分档（画风重做 G-5）：人口到这几个数就换高一档的主体（MapModels.csv 的 CityBody 行，Tier 1 起） */
+	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "内城主体分档门槛（人口）"))
+	TArray<int32> CityTierPopulation = { 1, 3, 6, 10 };
 
 	/** 地貌（M-3f）：丘陵格上地貌模型的大小乘这个数 */
 	UPROPERTY(EditAnywhere, Category = "XW|画面", meta = (DisplayName = "丘陵地貌大小倍数", ClampMin = "0.1", ClampMax = "1"))

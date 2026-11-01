@@ -2,7 +2,7 @@
 // 军营、铁匠街、商业区、港口、神木林、议政厅、诗人广场。市中心、圣堂、学院在 build.mjs。
 // 规矩同 build.mjs：一格一座主体建筑、占格子大部分；升级是同一座变高、更细、更华丽；楼与挂件长在主体上；人类的东西规整不歪。
 // 原点在格子顶面中心，+Z 朝镜头，米为单位（格子内切 1 米）。
-import { THREE, C, T, Batch, jitter, rng, v2, halo, plight, FLAMES } from './kit.mjs';
+import { THREE, C, T, Batch, jitter, rng, v2, halo, plight, piece, FLAMES } from './kit.mjs';
 import {
 	PH, GOLD, shade, local, blockFace, masonryBox, masonryDrum, tiledGable, gableEnd, coneRoof, finial, archWindow, column, statue,
 	obelisk, stair, brazier, banner, mossBlob, candles, hexBase, STONE, MARBLE, ASHLAR,
@@ -479,32 +479,33 @@ export function council({ tier = 1, polity = 'elder', civ = 0x3a6fc8, seed = 81 
 		for (const a of [a0, a1]) banner(B, Math.cos(a) * R, y + 0.44, cz + Math.sin(a) * R * 0.95 + 0.03, civ, 2);
 		brazier(B, g, 0.18, y, 0.62, 1.2); brazier(B, g, 0.62, y, 0.62, 1.2);
 	}
-	// 台顶的政体建筑
+	// 台顶的政体建筑（挂件 polity：进 UE 时按本国政体换）
+	const PB = new Batch(), gp = piece(g, 'polity');
 	if (polity === 'king') {
 		const x = 0, z = cz, R = 0.3, h = 0.22;
-		B.add(C.cream, new THREE.CylinderGeometry(R, R, h, 16), T(x, ty + h / 2, z));
-		for (let k = 0; k < 16; k++) { const a = k / 16 * 6.28; for (const s of [-1, 1]) B.add(C.cream_sh, new THREE.BoxGeometry(0.004, h * 1.1, 0.004), T(x + Math.cos(a) * (R + 0.002), ty + h / 2, z + Math.sin(a) * (R + 0.002), 0, -a, s * 0.45)); }
-		B.add(C.cream, new THREE.SphereGeometry(R + 0.02, 16, 6, 0, 6.28, 0, Math.PI / 2), T(x, ty + h, z, 0, 0, 0, 1, 0.55, 1));
-		B.add({ col: civ, snow: false }, new THREE.CylinderGeometry(0.09, 0.12, 0.05, 16), T(x, ty + h + 0.15, z));
-		B.add({ col: civ, snow: true }, new THREE.TorusGeometry(R + 0.012, 0.012, 4, 24), T(x, ty + h, z, Math.PI / 2, 0, 0));
-		B.add(C.ink2, new THREE.BoxGeometry(0.1, 0.15, 0.02), T(x, ty + 0.075, z + R));
-		for (const s of [-1, 1]) B.add(C.wood_dk, new THREE.CylinderGeometry(0.006, 0.006, 0.2, 4), T(x + s * 0.07, ty + 0.1, z + R + 0.12));
-		B.add({ col: civ, ds: true, snow: true }, new THREE.PlaneGeometry(0.17, 0.14), T(x, ty + 0.19, z + R + 0.06, -1.1, 0, 0));
-		B.add(C.wood_dk, new THREE.CylinderGeometry(0.006, 0.006, 0.32, 4), T(x, ty + h + 0.34, z));
-		B.add({ col: civ, ds: true, snow: false }, new THREE.PlaneGeometry(0.1, 0.06), T(x + 0.05, ty + h + 0.46, z));
-		if (tier >= 2) finial(B, x, ty + h + 0.5, z, 1);
+		PB.add(C.cream, new THREE.CylinderGeometry(R, R, h, 16), T(x, ty + h / 2, z));
+		for (let k = 0; k < 16; k++) { const a = k / 16 * 6.28; for (const s of [-1, 1]) PB.add(C.cream_sh, new THREE.BoxGeometry(0.004, h * 1.1, 0.004), T(x + Math.cos(a) * (R + 0.002), ty + h / 2, z + Math.sin(a) * (R + 0.002), 0, -a, s * 0.45)); }
+		PB.add(C.cream, new THREE.SphereGeometry(R + 0.02, 16, 6, 0, 6.28, 0, Math.PI / 2), T(x, ty + h, z, 0, 0, 0, 1, 0.55, 1));
+		PB.add({ col: civ, snow: false }, new THREE.CylinderGeometry(0.09, 0.12, 0.05, 16), T(x, ty + h + 0.15, z));
+		PB.add({ col: civ, snow: true }, new THREE.TorusGeometry(R + 0.012, 0.012, 4, 24), T(x, ty + h, z, Math.PI / 2, 0, 0));
+		PB.add(C.ink2, new THREE.BoxGeometry(0.1, 0.15, 0.02), T(x, ty + 0.075, z + R));
+		for (const s of [-1, 1]) PB.add(C.wood_dk, new THREE.CylinderGeometry(0.006, 0.006, 0.2, 4), T(x + s * 0.07, ty + 0.1, z + R + 0.12));
+		PB.add({ col: civ, ds: true, snow: true }, new THREE.PlaneGeometry(0.17, 0.14), T(x, ty + 0.19, z + R + 0.06, -1.1, 0, 0));
+		PB.add(C.wood_dk, new THREE.CylinderGeometry(0.006, 0.006, 0.32, 4), T(x, ty + h + 0.34, z));
+		PB.add({ col: civ, ds: true, snow: false }, new THREE.PlaneGeometry(0.1, 0.06), T(x + 0.05, ty + h + 0.46, z));
+		if (tier >= 2) finial(PB, x, ty + h + 0.5, z, 1);
 	} else {
 		const x = 0, z = cz, R = 0.32, h = 0.12;
-		masonryDrum(B, x, ty, z, R, h, 14, cols, seed + 50, 0.04);
-		for (let k = 0; k < 9; k++) B.add(C.wood, new THREE.CylinderGeometry(0.014, 0.014, R * 2.1, 6), T(x, ty + h + 0.015, z - R + k * R * 2 / 8, 0, 0, Math.PI / 2));
-		for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28; B.add(C.wood_dk, new THREE.CylinderGeometry(0.012, 0.012, 0.06, 6), T(x + Math.cos(a) * (R + 0.02), ty + h - 0.01, z + Math.sin(a) * (R + 0.02), 0, -a, Math.PI / 2)); }
-		B.add({ col: 0x6a8a4a }, new THREE.CylinderGeometry(R * 0.9, R * 0.95, 0.03, 14), T(x, ty + h + 0.04, z));
-		B.add(C.ink2, new THREE.BoxGeometry(0.09, 0.01, 0.09), T(x, ty + h + 0.056, z));
-		for (const s of [-1, 1]) B.add(C.wood_lt, new THREE.CylinderGeometry(0.006, 0.006, 0.34, 4), T(x + s * 0.03, ty + h + 0.16, z + 0.02, -0.25, 0, 0));
-		for (let k = 1; k < 6; k++) B.add(C.wood_lt, new THREE.BoxGeometry(0.06, 0.005, 0.005), T(x, ty + h + 0.04 + k * 0.05, z + 0.02 - k * 0.012));
-		B.add(C.ink2, new THREE.BoxGeometry(0.08, 0.08, 0.02), T(x, ty + 0.04, z + R));
-		if (tier >= 2) { finial(B, x - 0.03, ty + h + 0.34, z - 0.02, 0.8); finial(B, x + 0.03, ty + h + 0.34, z - 0.02, 0.8); for (const s of [-1, 1]) banner(B, s * 0.2, ty + h + 0.14, z + R - 0.02, civ, 1.8); }
-		const l = plight(C.ember, 0.5, 2); l.position.set(x, ty + h + 0.1, z); g.add(l);
+		masonryDrum(PB, x, ty, z, R, h, 14, cols, seed + 50, 0.04);
+		for (let k = 0; k < 9; k++) PB.add(C.wood, new THREE.CylinderGeometry(0.014, 0.014, R * 2.1, 6), T(x, ty + h + 0.015, z - R + k * R * 2 / 8, 0, 0, Math.PI / 2));
+		for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28; PB.add(C.wood_dk, new THREE.CylinderGeometry(0.012, 0.012, 0.06, 6), T(x + Math.cos(a) * (R + 0.02), ty + h - 0.01, z + Math.sin(a) * (R + 0.02), 0, -a, Math.PI / 2)); }
+		PB.add({ col: 0x6a8a4a }, new THREE.CylinderGeometry(R * 0.9, R * 0.95, 0.03, 14), T(x, ty + h + 0.04, z));
+		PB.add(C.ink2, new THREE.BoxGeometry(0.09, 0.01, 0.09), T(x, ty + h + 0.056, z));
+		for (const s of [-1, 1]) PB.add(C.wood_lt, new THREE.CylinderGeometry(0.006, 0.006, 0.34, 4), T(x + s * 0.03, ty + h + 0.16, z + 0.02, -0.25, 0, 0));
+		for (let k = 1; k < 6; k++) PB.add(C.wood_lt, new THREE.BoxGeometry(0.06, 0.005, 0.005), T(x, ty + h + 0.04 + k * 0.05, z + 0.02 - k * 0.012));
+		PB.add(C.ink2, new THREE.BoxGeometry(0.08, 0.08, 0.02), T(x, ty + 0.04, z + R));
+		if (tier >= 2) { finial(PB, x - 0.03, ty + h + 0.34, z - 0.02, 0.8); finial(PB, x + 0.03, ty + h + 0.34, z - 0.02, 0.8); for (const s of [-1, 1]) banner(PB, s * 0.2, ty + h + 0.14, z + R - 0.02, civ, 1.8); }
+		const l = plight(C.ember, 0.5, 2); l.position.set(x, ty + h + 0.1, z); gp.add(l);
 	}
 	for (const s2 of [-1, 1]) cultBanner(B, s2 * 0.17, y, 0.92, 0.5);
 	if (tier >= 2) {
@@ -514,7 +515,7 @@ export function council({ tier = 1, polity = 'elder', civ = 0x3a6fc8, seed = 81 
 		for (const s2 of [-1, 1]) tentacleCurl(B, 0.4 + s2 * 0.055, y + 0.18, 0.53, 0.5, C.stone_dk, s2 > 0 ? Math.PI : 0);
 		for (const a of [Math.PI * 1.15, Math.PI * 1.85]) tentacleSpiral(B, Math.cos(a) * 0.78, y, cz + Math.sin(a) * 0.78 * 0.95, 0.03, 0.46, 1.6, C.stone_dk, 0.012);
 	}
-	B.into(g);
+	B.into(g); PB.into(gp);
 	return g;
 }
 

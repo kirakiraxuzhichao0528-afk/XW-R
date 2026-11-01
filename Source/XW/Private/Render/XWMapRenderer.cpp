@@ -15,7 +15,6 @@
 #include "Entity/CityRegistry.h"
 #include "Entity/DistrictRegistry.h"
 #include "Render/XWMapModels.h"
-#include "World/Era.h"
 #include "Render/XWMapDecor.h"
 #include "Render/XWWonderLook.h"
 #include "Render/XWModelFX.h"
@@ -1108,32 +1107,24 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			return PlaceMesh(Row.Model, TileIndex, FVector2D::ZeroVector, Yaw, Row.Scale, Civ, LayerPrefix, bVisible);
 		};
 
-		// 内城民居分档（M-8 B-1，学 Freeciv 3D 版按规模分档）：人口到 HouseTierPopulation[i] 就是第 i + 1 档，每档摆 HouseTierCount[i] 座
-		static const FVector2D HouseSpots[8] =
-		{
-			FVector2D(-52.0f, 30.0f), FVector2D(52.0f, 30.0f), FVector2D(-60.0f, -14.0f), FVector2D(60.0f, -14.0f),
-			FVector2D(-26.0f, 58.0f), FVector2D(26.0f, 58.0f), FVector2D(-30.0f, -54.0f), FVector2D(30.0f, -54.0f),
-		};
-		// 民居挑哪一行（学 Unciv：先找「这格地貌或地形 + 当前时代」，再退回「温带 + 当前时代」，再退回远古）
-		const int32 WorldEra = (int32)XWEra::GetEra(InWorld);
-		auto HouseRowFor = [&](int32 Tile) -> const FXWMapModelRow*
+		// 内城主体挑哪一行（画风重做 G-5）：先找「这格地貌」，再「地形」，再退回温带 Grassland；人口到 CityTierPopulation[i] 就是第 i + 1 档
+		auto CityBodyFor = [&](int32 Tile, int32 PopTier) -> const FXWMapModelRow*
 		{
 			const FTile& T = MapRef.GetTile(Tile);
 			TArray<FName, TInlineAllocator<3>> Keys;
 			if (T.Feature != EFeatureType::None) { Keys.Add(FName(GetFeatureId(T.Feature))); }
 			Keys.Add(FName(GetTerrainId(T.Terrain)));
 			Keys.Add(FName(TEXT("Grassland")));
-			for (int32 Era = WorldEra; Era >= 0; --Era)
+			for (FName Key : Keys)
 			{
-				for (FName Key : Keys)
-				{
-					if (const FXWMapModelRow* Row = XWMapModels::FindHouse(Key, Era)) { return Row; }
-				}
+				if (const FXWMapModelRow* Row = XWMapModels::FindCityBody(Key, PopTier)) { return Row; }
 			}
 			return nullptr;
 		};
+		static const FName BaseToken(TEXT("Base"));
 
-		// 区域（BV-6；M-8 起 = 底座 + 每栋楼一件，学《文明6》：楼建好了才出现在区域格里）
+		// 区域（BV-6；画风重做 G-5 起一格一座主体：建了哪一档的楼，整座换成那一档；医院、教义、政体这类挂件长在主体上，
+		// 建模时已摆在主体的位置上，格心摆、不另给偏移）
 		TArray<FDistrictHandle> Districts;
 		InWorld.GetDistricts().GetAllDistricts(Districts);
 		for (FDistrictHandle Handle : Districts)
@@ -1147,73 +1138,63 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const bool bCenter = District->Type == EDistrictType::CityCenter;
 			const bool bVisible = bCenter ? bCityMarkersVisible : bDistrictMarkersVisible;
 			const TCHAR* Prefix = bCenter ? TEXT("City_") : TEXT("District_");
+			const FName TypeId(GetDistrictTypeId(District->Type));
 
-			// 底座
-			const FXWMapModelRow* Base = XWMapModels::FindDistrict(FName(GetDistrictTypeId(District->Type)));
-			if (!Base) { WarnOnce(GetDistrictTypeId(District->Type), TEXT("not in the table")); }
-			if (!Base || !PlaceMesh(Base->Model, Tile, FVector2D::ZeroVector, Base->Yaw, Base->Scale, Civ, Prefix, bVisible))
-			{
-				if (!bCenter) { Put(DistrictMarkers, Tile, Ground(Tile), 0.5f); }
-			}
-
-			// 楼：表里有的才画；建了 Hides 里那几栋的盖掉
+			// 档：建了的楼里 Tier 最高的那栋（神的特色楼可以带自己的主体）；内城的档是人口档（王座在人口 3 档起换高屋顶那件）
+			int32 Tier = 0;
+			const FXWMapModelRow* TierRow = nullptr;
 			TSet<FName> Hidden;
-			TArray<const FXWMapModelRow*> Rows;
-			TArray<FVector2D, TInlineAllocator<8>> Taken;
 			for (const FDistrictBuilding& B : District->Buildings)
 			{
 				const FXWMapModelRow* Row = XWMapModels::FindBuilding(B.Id);
 				if (!Row) { WarnOnce(B.Id.ToString(), TEXT("not in the table")); continue; }
-				Rows.Add(Row);
-				Hidden.Append(Row->Hides);
+				if (Row->Tier > Tier) { Tier = Row->Tier; TierRow = Row; }
 			}
-			for (const FXWMapModelRow* Row : Rows)
+			if (bCenter)
 			{
-				if (Hidden.Contains(Row->Id)) { continue; }
-				if (Row->Kind == TEXT("Wall"))
+				Tier = 1;
+				TierRow = nullptr;
+				for (int32 I = 0; I < CityTierPopulation.Num(); ++I)
 				{
-					// 城墙沿 6 条格边摆（学 KayKit 的分块城墙）；城门开在挨着本城第一个区域的那条边，没有就开在 NorthWest（−Y 一侧，朝镜头；镜头朝 +Y 看）
-					int32 GateDir = 2;
-					for (int32 D = 0; D < 6; ++D)
-					{
-						const int32 Nb = MapRef.GetGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));
-						const FDistrict* Other = Nb != INDEX_NONE ? InWorld.GetDistricts().Find(InWorld.GetDistricts().GetDistrictAt(Nb)) : nullptr;
-						if (Other && Other->City == District->City) { GateDir = D; break; }
-					}
-					for (int32 D = 0; D < 6; ++D)
-					{
-						const FVector2D Off = DirOf(D) * Apothem;
-						PlaceMesh(Row->Models[D == GateDir ? 1 : 0], Tile, Off, -60.0f * D, Row->Scale, Civ, Prefix, bVisible);
-					}
-					continue;
+					if (OwnerCity && OwnerCity->GetPopulation() >= CityTierPopulation[I]) { Tier = I + 1; }
 				}
-				const FVector2D Off(Row->OffsetX, Row->OffsetY);
-				if (PlaceMesh(Row->Model, Tile, Off, Row->Yaw, Row->Scale, Civ, Prefix, bVisible)) { Taken.Add(Off); }
+			}
+			for (const FDistrictBuilding& B : District->Buildings)
+			{
+				if (const FXWMapModelRow* Row = XWMapModels::FindBuilding(B.Id, Tier)) { Hidden.Append(Row->Hides); }
 			}
 
-			// 内城民居簇：按人口分档，摆在固定的几个位置上，避开楼占的位置；按「气候 × 当前时代」挑（M-8 B-1）
-			if (bCenter && OwnerCity)
+			// 主体：内城按人口档与地形；别的区域按档与神的途径
+			const FXWMapModelRow* Body = nullptr;
+			if (bCenter)
 			{
-				int32 Count = 0;
-				for (int32 I = 0; I < HouseTierPopulation.Num() && I < HouseTierCount.Num(); ++I)
+				Body = CityBodyFor(Tile, Tier);
+			}
+			else
+			{
+				Body = TierRow && TierRow->Models.Num() > 0 ? TierRow : XWMapModels::FindDistrict(TypeId, Tier, District->Pathway);
+			}
+			if (!Body) { WarnOnce(TypeId.ToString(), TEXT("no body in the table")); }
+			if (!Body || !PlaceMesh(Body->Model, Tile, FVector2D::ZeroVector, Body->Yaw, Body->Scale, Civ, Prefix, bVisible))
+			{
+				if (!bCenter) { Put(DistrictMarkers, Tile, Ground(Tile), 0.5f); }
+			}
+
+			// 区域的底（内城的平台基）：建了 Hides 写 Base 的楼（城墙）就换成那栋自己的
+			if (!Hidden.Contains(BaseToken))
+			{
+				if (const FXWMapModelRow* BaseRow = XWMapModels::Find(TEXT("Base"), TypeId))
 				{
-					if (OwnerCity->GetPopulation() >= HouseTierPopulation[I]) { Count = HouseTierCount[I]; }
+					PlaceMesh(BaseRow->Model, Tile, FVector2D::ZeroVector, BaseRow->Yaw, BaseRow->Scale, Civ, Prefix, bVisible);
 				}
-				if (const FXWMapModelRow* HouseRow = Count > 0 ? HouseRowFor(Tile) : nullptr)
-				{
-					int32 Placed = 0;
-					for (int32 S = 0; S < UE_ARRAY_COUNT(HouseSpots) && Placed < Count; ++S)
-					{
-						const FVector2D Spot = HouseSpots[S];
-						bool bFree = true;
-						for (const FVector2D& T : Taken) { bFree &= FVector2D::DistSquared(Spot, T) > 34.0f * 34.0f; }
-						if (!bFree) { continue; }
-						const uint32 H = (uint32)(Tile * 31 + S) * 2654435761u;
-						const FString& Model = HouseRow->Models[(H >> 8) % (uint32)HouseRow->Models.Num()];
-						PlaceMesh(Model, Tile, Spot, (float)((H >> 16) % 360u), HouseRow->Scale, Civ, Prefix, bVisible);
-						++Placed;
-					}
-				}
+			}
+
+			// 挂件：建了的楼里有模型、不是这一档主体的；按区域现在的档挑行
+			for (const FDistrictBuilding& B : District->Buildings)
+			{
+				const FXWMapModelRow* Row = XWMapModels::FindBuilding(B.Id, Tier);
+				if (!Row || Row == Body || Row->Models.Num() == 0 || Row->Tier >= 0 || Hidden.Contains(Row->Id)) { continue; }
+				PlaceMesh(Row->Model, Tile, FVector2D(Row->OffsetX, Row->OffsetY), Row->Yaw, Row->Scale, Civ, Prefix, bVisible);
 			}
 		}
 
@@ -1232,7 +1213,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);
 		}
 
-		// 构筑神迹（地图美术重做 R-8）：Prim/Meshes/Prim_CW_<神迹 Id>（Scripts/three/models/cw_*.mjs），门朝镜头（Yaw 180 同区域底座），
+		// 构筑神迹（地图美术重做 R-8；画风重做 G-6 起）：Prim/Meshes/Lamb_CW_<神迹 Id>（Scripts/three/style/），门朝镜头（Yaw 180 同区域主体），
 		// 文明色 = 这一格归属的城；模型找不到的退回银白六边形（RebuildConstructedWonderOverlay）
 		{
 			TArray<int32> WonderTiles;
@@ -1242,7 +1223,7 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			{
 				const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
 				HideDecorOnTile(TileIndex);
-				PlaceMesh(FString::Printf(TEXT("Prim/Meshes/Prim_CW_%s"), *Map.GetConstructedWonders()[TileIndex].ToString()), TileIndex, FVector2D::ZeroVector, 180.0f, 1.0f,
+				PlaceMesh(FString::Printf(TEXT("Prim/Meshes/Lamb_CW_%s"), *Map.GetConstructedWonders()[TileIndex].ToString()), TileIndex, FVector2D::ZeroVector, 180.0f, 1.0f,
 					OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("District_"), bDistrictMarkersVisible);
 			}
 		}
@@ -1378,8 +1359,8 @@ void AXWMapRenderer::RebuildConstructedWonderOverlay(const FXWWorld& InWorld)
 	Tiles.Sort();   // 确定性
 	for (int32 TileIndex : Tiles)
 	{
-		// 有模型的不画银白占位（R-8：Prim_CW_<Id>，区域那一段摆）
-		if (LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/XW/Prim/Meshes/Prim_CW_%s"), *Wonders[TileIndex].ToString()))) { continue; }
+		// 有模型的不画银白占位（Lamb_CW_<Id>，区域那一段摆）
+		if (LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/XW/Prim/Meshes/Lamb_CW_%s"), *Wonders[TileIndex].ToString()))) { continue; }
 		const FVector Centre = GetTileWorldLocation(TileIndex, LastMapWidth, LastMapHeight);
 		const float TopZ = GetTileStandLocalZ(TileIndex, /*bWaterTile*/ false) + LandmarkOverlayLift;
 
