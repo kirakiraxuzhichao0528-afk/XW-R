@@ -36,7 +36,6 @@
 #include "Look/XWLookSubsystem.h"
 #include "MapGen/MapGenContext.h"
 #include "Render/XWMapCameraPawn.h"
-#include "UI/SXWGameUI.h"
 #include "World/Commands.h"
 #include "World/Diplomacy.h"
 #include "World/Relations.h"
@@ -197,12 +196,6 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(NotifyRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
-	if (bPauseMenuOpen)
-	{
-		RemoveWidget(PauseMenuRoot);
-	}
-	PauseMenuRoot.Reset();
-	PauseMenu.Reset();
 
 	// ⚠️ 界面缩放写在 CDO 上，编辑器内退出游戏要还原，否则留在编辑器进程里
 	UXWGameUserSettings::RestoreEditorUIScale();
@@ -521,86 +514,7 @@ void AXWDemoPlayerController::BuildGameHud()
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(ToastRoot.ToSharedRef(), ZOrderToast);
 
-	// --- 暂停菜单：建好但先不挂 ----------------------------------------------
-	PauseMenuRoot =
-		SAssignNew(PauseMenu, SXWPauseMenu)
-		.TutorialGetter([WeakThis]() { const AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr; return M ? M->IsTutorialOn() : true; })
-		.TutorialSetter([WeakThis](bool bOn) { if (AXWDemoGameMode* M = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr) { M->SetTutorialOn(bOn); } })
-		.CurrentLook_Lambda([WeakThis]()
-		{
-			const UWorld* World = WeakThis.IsValid() ? WeakThis->GetWorld() : nullptr;
-			const UXWLookSubsystem* Looks = World ? World->GetSubsystem<UXWLookSubsystem>() : nullptr;
-			return Looks ? Looks->GetCurrentLook() : EXWLook::Num;
-		})
-		.OnResume_Lambda([WeakThis]()
-		{
-			if (WeakThis.IsValid()) { WeakThis->ClosePauseMenu(); }
-		})
-		.CurrentTurn_Lambda([WeakThis]()
-		{
-			const AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			return Mode ? Mode->GetCurrentTurn() : 0;
-		})
-		.OnSelectLook_Lambda([WeakThis](EXWLook Look)
-		{
-			// 记进这一局的配置：之后存档带上切换后的观感
-			if (AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr)
-			{
-				Mode->SetRunningLook(Look);
-			}
-		})
-		.OnSaveGame_Lambda([WeakThis](const FString& ExistingPath, const FString& Name)
-		{
-			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			if (Mode && Mode->IsModelThinking())   // 大模型这回合还没下完，不让存（AI g2）
-			{
-				WeakThis->ShowToast(XWText::Get(TEXT("Demo.SaveWhileThinking")), true);
-				return false;
-			}
-			if (Mode && Mode->IsYogStartPending())   // 开局没做完，不让存（A-4a）
-			{
-				WeakThis->ShowToast(XWText::Get(TEXT("Demo.SaveBeforeStart")), true);
-				return false;
-			}
-			const bool bOk = Mode && Mode->SaveManual(ExistingPath, Name);
-			if (bOk)
-			{
-				WeakThis->ShowToast(FText::FormatNamed(XWText::Get(TEXT("Demo.Saved")), TEXT("Name"), FText::FromString(Name)));
-			}
-			return bOk;
-		})
-		.OnLoadSave_Lambda([WeakThis](const FString& SavePath)
-		{
-			AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr;
-			if (!Mode)
-			{
-				return;
-			}
-			// ⭐ 不重新加载关卡，直接替换当前这一局（同 F9）；失败时菜单不关，当前这一局不受影响
-			if (Mode->LoadGameFrom(SavePath))
-			{
-				WeakThis->ClosePauseMenu();
-				WeakThis->ShowToast(XWText::Get(TEXT("Demo.Loaded")));
-			}
-			else
-			{
-				WeakThis->ShowToast(XWText::Get(TEXT("Demo.LoadFailedInGame")), true);
-			}
-		})
-		.OnReturnToFrontEnd_Lambda([WeakThis]()
-		{
-			if (AXWDemoGameMode* Mode = WeakThis.IsValid() ? WeakThis->GetDemoMode() : nullptr)
-			{
-				Mode->ReturnToFrontEnd();
-			}
-		})
-		.OnQuit_Lambda([WeakThis]()
-		{
-			if (WeakThis.IsValid())
-			{
-				UKismetSystemLibrary::QuitGame(WeakThis.Get(), WeakThis.Get(), EQuitPreference::Quit, false);
-			}
-		});
+	// 暂停菜单是网页的（L9a-15；L9a-16 删了 Slate 的）
 
 	// --- 网页界面层（L9a-1）：整层透明叠在 Slate 界面之上、布告与暂停菜单之下；面板逐块从 Slate 搬过来（L9a-2 起） ---
 	// 网页层是唯一的界面（L9a-16，用户定甲）：没有开关，建不起来就没有界面（日志里看 SXWWebLayer 的报错）
@@ -853,19 +767,12 @@ void AXWDemoPlayerController::RemoveGameHud()
 	RemoveWidget(ToastRoot);
 	YieldLayer.Reset();
 	ResourceLayer.Reset();
-	if (bPauseMenuOpen)
-	{
-		RemoveWidget(PauseMenuRoot);
-		bPauseMenuOpen = false;
-	}
-	PauseMenuRoot.Reset();
-	PauseMenu.Reset();
+	bPauseMenuOpen = false;
 }
 
 void AXWDemoPlayerController::RebuildForLanguage()
 {
 	const bool bPause = bPauseMenuOpen;
-	const bool bSettings = bPause && PauseMenu.IsValid() && PauseMenu->IsOnSettingsPage();
 	// 按需打开的面板直接关掉（重开时用新语言）；布告、剧情、失败画面不动
 	ClosePromote();
 	CloseCraft();
@@ -879,11 +786,7 @@ void AXWDemoPlayerController::RebuildForLanguage()
 	BuildGameHud();
 	RefreshPersonPanel(true);
 	RefreshCityPanel(true);
-	if (bPause)
-	{
-		OpenPauseMenu();
-		if (bSettings && PauseMenu.IsValid()) { PauseMenu->ShowSettingsPage(); }
-	}
+	if (bPause) { OpenPauseMenu(); }
 }
 
 void AXWDemoPlayerController::EnterGame()
@@ -1672,9 +1575,7 @@ void AXWDemoPlayerController::CloseGameOver()
 
 void AXWDemoPlayerController::OpenLoadPage()
 {
-	if (OpenWebPause(TEXT("load"))) { return; }   // 网页暂停菜单直接翻到读档（L9a-15）
-	OpenPauseMenu();
-	if (bPauseMenuOpen && PauseMenu.IsValid()) { PauseMenu->ShowLoadPage(); }
+	OpenWebPause(TEXT("load"));   // 网页暂停菜单直接翻到读档（L9a-15）
 }
 
 // ---------------------------------------------------------------------------
@@ -4336,41 +4237,12 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 
 void AXWDemoPlayerController::OpenPauseMenu()
 {
-	if (OpenWebPause()) { return; }   // 网页暂停菜单（L9a-15）
-	if (bPauseMenuOpen || !PauseMenuRoot.IsValid() || !GEngine || !GEngine->GameViewport)
-	{
-		return;
-	}
-
-	bPauseMenuOpen = true;
-	PauseMenu->ResetToMainPage();
-	GEngine->GameViewport->AddViewportWidgetContent(PauseMenuRoot.ToSharedRef(), ZOrderPauseMenu);
-
-	SetCameraLocked(true);
-
-	FInputModeUIOnly Mode;
-	Mode.SetWidgetToFocus(PauseMenu);
-	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
-	SetInputMode(Mode);
-	bShowMouseCursor = true;
+	OpenWebPause();   // 网页暂停菜单（L9a-15；L9a-16 起没有 Slate 的）
 }
 
 void AXWDemoPlayerController::ClosePauseMenu()
 {
-	if (CloseWebPause()) { return; }
-	if (!bPauseMenuOpen)
-	{
-		return;
-	}
-
-	bPauseMenuOpen = false;
-	if (GEngine && GEngine->GameViewport && PauseMenuRoot.IsValid())
-	{
-		GEngine->GameViewport->RemoveViewportWidgetContent(PauseMenuRoot.ToSharedRef());
-	}
-
-	SetCameraLocked(false);
-	SetGameInputMode();
+	CloseWebPause();
 }
 
 void AXWDemoPlayerController::SetGameInputMode()
@@ -4623,10 +4495,6 @@ void AXWDemoPlayerController::RestoreInputAfterNotice()
 	else if (bDiploOpen && DiploRoot.IsValid())   // 外交（E-4c）
 	{
 		Focus = DiploRoot;
-	}
-	else if (bPauseMenuOpen && PauseMenu.IsValid())
-	{
-		Focus = PauseMenu;
 	}
 
 	if (Focus.IsValid())

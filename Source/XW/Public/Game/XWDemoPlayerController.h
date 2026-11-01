@@ -30,7 +30,6 @@
 #include "UI/SXWNotifyBar.h"
 #include "XWDemoPlayerController.generated.h"
 
-class SXWPauseMenu;
 class SXWNewGameWizard;
 class SXWTileYieldLayer;
 class SXWTileResourceLayer;
@@ -411,7 +410,6 @@ private:
 	void RemoveGameHud();
 	/** 关掉按需打开的面板，拆掉 HUD 再建；暂停菜单开着就重新打开并翻回设置页 */
 	void RebuildForLanguage();
-	TSharedPtr<SWidget> PauseMenuRoot;
 	TSharedPtr<SWidget> ToastRoot;
 
 	/** ⭐ 地块产出图标层（Y 键切显隐）。⚠️ 两个指针指的是同一个控件 */
@@ -798,7 +796,6 @@ private:
 	bool bNoticeLogOpen = false;
 	/** 日志面板上次停在哪一页（0 布告 / 1 编年史；只在内存里，C2） */
 	int32 NoticeLogTab = 0;
-	TSharedPtr<SXWPauseMenu> PauseMenu;
 
 	bool bInSetup = false;
 	bool bPauseMenuOpen = false;
