@@ -4,10 +4,10 @@ AdamChildPicker.Confirm,确定
 AdamChildPicker.GenderAge,{Gender} · {Age} 岁
 AdamChildPicker.GrowthTitle,四维成长
 AdamChildPicker.Hint,选一个。他会站在你的城外，等你吩咐。
-AdamChildPicker.Later,以后再说
-AdamChildPicker.NameHint,给他起个名字
+AdamChildPicker.Later,稍后
+AdamChildPicker.NameHint,为其命名
 AdamChildPicker.NameLabel,名字
-AdamChildPicker.NeedName,先给他起个名字
+AdamChildPicker.NeedName,请先命名
 AdamChildPicker.PctHigh,高于 {Percent}% 的人 · 少见
 AdamChildPicker.PctMid,高于 {Percent}% 的人
 AdamChildPicker.PctTop,高于 {Percent}% 的人 · 百里挑一
@@ -15,15 +15,15 @@ AdamChildPicker.Reason,理性容量 {Reason}
 AdamChildPicker.Title,亚当孕育的孩子
 
 CapitalPicker.BannerHint,颜色越绿土地越好，数字 1 ~ 5 是推荐的城址。点一块能建的土地。
-CapitalPicker.BannerTitle,选一块土地建首都
+CapitalPicker.BannerTitle,选择首都位置
 CapitalPicker.Build,建城
-CapitalPicker.CanBuild,可以建首都
-CapitalPicker.ConfirmTitle,在这里建首都？
+CapitalPicker.CanBuild,可建立首都
+CapitalPicker.ConfirmTitle,在此建立首都？
 CapitalPicker.NameHint,为你的城市命名
 CapitalPicker.NameLabel,城名
-CapitalPicker.NeedName,先给城起个名字
+CapitalPicker.NeedName,请先为城市命名
 CapitalPicker.None,无
-CapitalPicker.Other,换一块
+CapitalPicker.Other,更换地块
 CapitalPicker.Resource,资源
 CapitalPicker.Score,城址分
 CapitalPicker.ScoreRank,{Score}（推荐第 {Rank}）
@@ -34,125 +34,125 @@ CapitalPicker.Yields,产出
 CityPanel.AdamOffer,请亚当孕育一个人（还有 {Count} 次）
 CityPanel.AdamUnavailable,亚当现在没法再孕育了（每进一个新时代能再请一次）
 CityPanel.Adjacency,相邻加成：{Bonus}
-CityPanel.AdjacencyNone,相邻加成：没有
+CityPanel.AdjacencyNone,相邻加成：无
 CityPanel.AimLabel,出手（选射程里的敌人）
-CityPanel.AlreadyFirst,已经排在第一
-CityPanel.AlreadyPutOff,已经在拖着了
+CityPanel.AlreadyFirst,已在队首
+CityPanel.AlreadyPutOff,已暂缓
 CityPanel.AppeasementRow,{Name} · {Tier} · 每件凝固理性 {Reason}
-CityPanel.BlueprintCurrent,正在解：{Skill}
-CityPanel.BlueprintFirst,提前：{Skill}
+CityPanel.BlueprintCurrent,正在解锁：{Skill}
+CityPanel.BlueprintFirst,优先：{Skill}
 CityPanel.Built,已建：{Buildings}
 CityPanel.BuiltNone,已建：尚无建筑
 CityPanel.Capital,首都
 CityPanel.CitizenRow,{Name}{Tag} · {Rank} · 神性 {Divinity} · {Doing}
-CityPanel.CityTurn,正轮到这座城出手
+CityPanel.CityTurn,轮到本城行动
 CityPanel.Collapse,收起
 CityPanel.Current,在建：{Item}（{Done} / {Cost}）· 还要 {Turns}
 CityPanel.DefenderRow,{Name} · 耐力+智力 {Value} · 神性 {Divinity}{Tag}
 CityPanel.DefendersHeader,挨打的守军（耐力 + 智力从高到低）：
 CityPanel.Dequeue,撤下（进度存着，以后再排接着造）
 CityPanel.DistrictBuilding,在建：{Item}（{Done} / {Cost}）
-CityPanel.DistrictQueued,排着：{Item}（{Done} / {Cost}）
+CityPanel.DistrictQueued,排队中：{Item}（{Done} / {Cost}）
 CityPanel.Empty,空
 CityPanel.EnemyTiles,城周围有 {Count} 格站着敌人
 CityPanel.Engaged,交战中
 CityPanel.EquipTarget,→ {Name}（{Slot}现在：{Worn}）
-CityPanel.EquipTo,给…穿上
-CityPanel.Exploring,（{Name}在探）
+CityPanel.EquipTo,装备给…
+CityPanel.Exploring,（{Name}探索中）
 CityPanel.Group.Adam,亚当
 CityPanel.Group.Blueprints,图纸队列
 CityPanel.Group.Building,建筑
-CityPanel.Group.Citizens,城里的人
+CityPanel.Group.Citizens,城中居民
 CityPanel.Group.District,区域
 CityPanel.Group.Faith,信仰
 CityPanel.Group.Project,项目
 CityPanel.Group.Queue,在建
 CityPanel.Group.Repair,修复
 CityPanel.Group.Starve,饿肚子：选一个人饿死
-CityPanel.Group.Strike,出手
+CityPanel.Group.Strike,城市攻击
 CityPanel.Group.Unrest,信仰动荡
 CityPanel.Group.Vault.Appeasement,安抚物
-CityPanel.Group.Vault.Empty,库
+CityPanel.Group.Vault.Empty,库存
 CityPanel.Group.Vault.Equipment,装备
 CityPanel.Group.Vault.Map,宝图
 CityPanel.Group.Vault.Other,其他
 CityPanel.Group.Vault.Trait,特质
 CityPanel.Group.Wonder,构筑神迹
 CityPanel.Growth,食物 {Food} / {Needed} · 每回合 {Surplus}
-CityPanel.GrowthTurns,约 {Turns} 回合长一人
-CityPanel.HandTo,交给…
+CityPanel.GrowthTurns,约 {Turns} 回合人口 +1
+CityPanel.HandTo,移交…
 CityPanel.HandToRow,→ {Name} · 离那处 {Distance} 格
 CityPanel.Housing,住房 {Housing} · 人口 {Population}
 CityPanel.Idle,空闲
 CityPanel.Leave,{Name} ——出城
 CityPanel.LeavePost,{Name} ——离岗
-CityPanel.Locate,看位置
-CityPanel.NoCitizens,城里没有人
+CityPanel.Locate,定位
+CityPanel.NoCitizens,城中无居民
 CityPanel.NoDefenders,挨打的守军：没有（城防空了）
-CityPanel.NoGrowth,不长人
-CityPanel.NoLandTile,没有能落的格
+CityPanel.NoGrowth,人口不增长
+CityPanel.NoLandTile,没有可放置的地块
 CityPanel.NoProduction,生产力为 0
-CityPanel.NoShooter,没有出手守军
+CityPanel.NoShooter,没有可出手的守军
 CityPanel.NoStandTile,城周围没有能站的格
 CityPanel.NoTargetInRange,射程里没有能打的敌人
 CityPanel.NoWalls,城墙：没有（没有城墙不能出手）
 CityPanel.NoWallsShort,没有城墙，不能出手
-CityPanel.NoWorkTile,没有能耕的格
+CityPanel.NoWorkTile,没有可劳作的地块
 CityPanel.NoneOnMap,地图上没有本国的人（要先出城）
-CityPanel.NotEngaged,没在交战
-CityPanel.NothingBuilding,没有在建的
+CityPanel.NotEngaged,未在交战
+CityPanel.NothingBuilding,暂无在建项目
 CityPanel.NothingToBuy,没有能买的（区域不能买；构筑神迹要先排进队列）
 CityPanel.PassLabel,空过（本回合不行动）
 CityPanel.Pathway,途径 {Pathway}
-CityPanel.PlaceableTiles,能放 {Count} 格
+CityPanel.PlaceableTiles,可放置 {Count} 个地块
 CityPanel.Population,人口 {Population}
-CityPanel.PostSpecialist,{Name} ——当专家：{District}
+CityPanel.PostSpecialist,{Name} ——担任专家：{District}
 CityPanel.PurgeConfirm,杀光信新神的人。死掉的人回不来，确定？
 CityPanel.MigrateLabel,迁徙（信旧神的非凡者迁去本国别的城，城归新神的文明）
 CityPanel.MigrateConfirm,这座城会交给新神的文明，信旧神的非凡者迁走。确定？
 CityPanel.PurgeLabel,杀光（杀掉信新神的人，城不易主）
 CityPanel.PutOffLabel,先拖着（不挡回合，拖着受罚）
-CityPanel.QueueBuilding,排：{Building} · {Cost} · {Turns}{Saved}
+CityPanel.QueueBuilding,排入：{Building} · {Cost} · {Turns}{Saved}
 CityPanel.RecoverEngaged,恢复：交战期间城里的人每回合各回自己上限的 {Amount}%（伤兵先回）
 CityPanel.RecoverNormal,恢复：没在交战，照常恢复
 CityPanel.RecoverSurrounded,恢复：被围，城里的人不回
 CityPanel.Repair,"修 [{Col}, {Row}] 的改良 · {Cost} · {Turns}"
-CityPanel.Saved,（存着 {Saved}）
-CityPanel.SentTo,（交给了{Name}）
+CityPanel.Saved,（已存 {Saved}）
+CityPanel.SentTo,（已移交{Name}）
 CityPanel.ShooterRow,{Name} · 力量+智力 {Value} · 射程 {Range}{Tag}
 CityPanel.ShootersHeader,出手的守军（力量 + 智力从高到低）：
 CityPanel.ShootersHeaderNoWalls,出手的守军（力量 + 智力从高到低；没有城墙，不能出手）：
-CityPanel.Short,还差 {Amount} {Yield}
-CityPanel.SpecialistAt,在{District}当专家
+CityPanel.Short,尚缺 {Amount} {Yield}
+CityPanel.SpecialistAt,在{District}担任专家
 CityPanel.SpecialistNames,：{Names}
 CityPanel.Specialists,专家 {Count} / {Slots} 位{Names}
-CityPanel.SpecialistsNone,专家：没有专家位
-CityPanel.StartContinuous,挂：{Project}（持续）
-CityPanel.StartTimed,挂：{Project}{More}（{Turns} 回合）
+CityPanel.SpecialistsNone,专家：无专家岗位
+CityPanel.StartContinuous,开始：{Project}（持续）
+CityPanel.StartTimed,开始：{Project}{More}（{Turns} 回合）
 CityPanel.StarveConfirm,「{Name}」会饿死，理性回到犹格，人回不来。确定？
 CityPanel.StarveRow,{Name} · {Rank} · 神性 {Divinity}（饿死）
-CityPanel.Starving,存粮在减少
+CityPanel.Starving,存粮减少中
 CityPanel.StopContinuous,停：{Project}（每回合 {CostYield} −{Cost} → {GainYield} +{Gain}）
 CityPanel.StopTimed,停：{Project}{Target}（第 {Done} / {Turns} 回合）
 CityPanel.Surrounded,被围
 CityPanel.TabBuy,购买
 CityPanel.TabDefense,城防
 CityPanel.TabDistricts,区域
-CityPanel.TabLibrary,库
-CityPanel.TabPeople,人
+CityPanel.TabLibrary,库存
+CityPanel.TabPeople,人物
 CityPanel.TabYield,产出
 CityPanel.TagAdamChild,（亚当之子）
-CityPanel.TagNextHit,（下一个挨打）
+CityPanel.TagNextHit,（下一个受击）
 CityPanel.TagProtagonist,（犹格·索托斯）
-CityPanel.TagShooting,（出手）
+CityPanel.TagShooting,（攻击中）
 CityPanel.Treasury,国库：金币 {Gold} · 信仰 {Faith}
 CityPanel.CityPurse,城库：金币 {Gold} · 信仰 {Faith}
 CityPanel.Turns,{Turns} 回合
 CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 回合；拖着不到期，但全部产出 × {Multiplier}、本城的人对本国认同每年 −{Identity}
 CityPanel.VaultEmpty,库中暂无物品
 CityPanel.Walls,城墙：有 · 减伤 {Percent}%
-CityPanel.Work,{Name} ——耕…
-CityPanel.Working,"耕 [{Col}, {Row}]"
+CityPanel.Work,{Name} ——劳作…
+CityPanel.Working,"劳作 [{Col}, {Row}]"
 
 CraftPanel.Appeasements,安抚物
 CraftPanel.Cancel,取消（Esc）
@@ -167,13 +167,13 @@ CraftPanel.MissingKinds,首都库里凑不齐同一档的{Kinds}
 CraftPanel.Need,要 {Count} 件：{Kinds}（几件要同一档：普通 / 优秀打凡品，无暇 / 完美打完美，传说 / 神话打神话；档里越高四维越高）
 CraftPanel.NoBlueprint,尚无已解锁的装备图纸
 CraftPanel.NoBlueprintHint,尚无已解锁的装备图纸（在星位图中解锁）
-CraftPanel.NoLuxury,没有存量够的奇珍
+CraftPanel.NoLuxury,没有存量充足的奇珍
 CraftPanel.NoLuxurySet,没有存量够 {Units} 份的奇珍
 CraftPanel.NoOption,首都库中没有可替代该件的物品
-CraftPanel.None,没有
-CraftPanel.NotReady,凑不出：{Reason}
-CraftPanel.Pick,选这件
-CraftPanel.PickEquipment,选一件装备
+CraftPanel.None,无
+CraftPanel.NotReady,无法凑齐：{Reason}
+CraftPanel.Pick,选择
+CraftPanel.PickEquipment,选择装备
 CraftPanel.PickNumbered,第 {Index} 件：{Label}
 CraftPanel.PickRow,{Kind}（{Tier}，打{Gear}）{Count}
 CraftPanel.Picked,已选
@@ -181,36 +181,36 @@ CraftPanel.PicksIncomplete,安抚物尚未选齐
 CraftPanel.Preview,预计
 CraftPanel.PreviewLine,品级「{Tier}」· 四维 {Bonus}（主属性含铁匠加成 +{Smith}）· 结算时扣金币 {Gold}（不够就等着）
 CraftPanel.Quoted,「{Name}」
-CraftPanel.Start,挂上
+CraftPanel.Start,开始
 CraftPanel.Strategic,战略资源：要 {Units} 份，结算时从存量最多的依次扣（现有：{Stocks}）
-CraftPanel.StrategicNone,战略资源：不要
-CraftPanel.Swap,换…
+CraftPanel.StrategicNone,战略资源：不需要
+CraftPanel.Swap,更换…
 CraftPanel.Reserved,留给{Name}晋升
 CraftPanel.Fit,{Class}适性 {Grade}
-CraftPanel.PatronHead,谁出钱
+CraftPanel.PatronHead,出资方
 CraftPanel.PatronCity,城库
 CraftPanel.PatronRow,{Name}（{Gold} 金币）
 CraftPanel.PatronCost,个人出资：材料按首都集市价 {Buy} 金币 + 打造 {Gold} 金币 = {Total} 金币；持有 {Have} 金币
 CraftPanel.Title,打造 · 「{City}」的铸炉区 · {Turns} 回合
 
-DealTable.CannotPropose,这份清单提不了：{Reason}
+DealTable.CannotPropose,该提案无法提出：{Reason}
 DealTable.DemandUnlikely,他们多半不会答应索要
-DealTable.GoldHave,金币（有 {Amount}）
+DealTable.GoldHave,金币（持有 {Amount}）
 DealTable.GoldPerTurnHave,每回合金币（每回合进账 {Amount}）
 DealTable.GoldPerTurnUnknown,每回合金币（数量不知道）
 DealTable.GoldUnknown,金币（数量不知道）
 DealTable.NoCounterOnDemand,索要不还价
-DealTable.ResourceHave,{Name}（有 {Amount}）
-DealTable.ShortMuch,差很多
-DealTable.ShortSome,还差一些
-DealTable.StepPlace,放上
+DealTable.ResourceHave,{Name}（持有 {Amount}）
+DealTable.ShortMuch,差距较大
+DealTable.ShortSome,略有差距
+DealTable.StepPlace,加入
 DealTable.StepUnit,+1 份
-DealTable.TableEmpty,桌上还是空的
-DealTable.TitleDeal,和「{Civ}」谈外交
-DealTable.TitleDemand,和「{Civ}」索要
-DealTable.TitleIncomingDeal,「{Civ}」提来的外交
+DealTable.TableEmpty,尚未添加条目
+DealTable.TitleDeal,与「{Civ}」谈判
+DealTable.TitleDemand,向「{Civ}」索要
+DealTable.TitleIncomingDeal,「{Civ}」提出的交易
 DealTable.TitleIncomingDemand,「{Civ}」向我们索要
-DealTable.WhyBadCiv,对方不在了
+DealTable.WhyBadCiv,对方已不存在
 DealTable.WhyBadItem,有条目无效：物品不存在、数量不足或不可交易
 DealTable.WhyEmpty,桌上是空的（索要时我们给的那边要空着）
 DealTable.WhyHasBlueprint,对方已经有这张图纸
@@ -219,13 +219,13 @@ DealTable.WhyNoOffer,没有这份提议（或已过期）
 DealTable.WhyNoRoom,收的一方首都库放不下
 DealTable.WhyNoRoute,两国之间没有商路，谈不了外交
 DealTable.WhyNotHostile,关系值到敌视（≤ −30）才能索要
-DealTable.WhyOk,可以
-DealTable.WhyOther,谈不了外交
-DealTable.WillAccept,他们会接受
+DealTable.WhyOk,可行
+DealTable.WhyOther,无法谈判
+DealTable.WillAccept,对方会接受
 
 DiploPanel.AcceptPeace,同意议和
 DiploPanel.Deal,外交
-DiploPanel.DeclareHolyWar,宣圣战
+DiploPanel.DeclareHolyWar,宣布圣战
 DiploPanel.Delegations,代表团：我们{Sent} · 它{Received} · 商路：{Route}
 DiploPanel.Demand,索要
 DiploPanel.FallbackKing,王
@@ -234,45 +234,45 @@ DiploPanel.FormalWar,正式宣战
 DiploPanel.Friction,信仰摩擦：我们对它 {Ours} · 它对我们 {Theirs}（{Guard} 自动戒备、{Holy} 能宣圣战）
 DiploPanel.Guard,宣布戒备
 DiploPanel.Has,有
-DiploPanel.HasNot,没有
+DiploPanel.HasNot,无
 DiploPanel.HolyWar,圣战
 DiploPanel.Intel,情报：{Level}
-DiploPanel.KingVacant,王空缺
+DiploPanel.KingVacant,王位空缺
 DiploPanel.LiftGuard,解除戒备
 DiploPanel.NoGod,（没有主神）
 DiploPanel.NoItems,（无）
 DiploPanel.NoRoute,两国之间没有商路，谈不了外交
-DiploPanel.NotSent,没派了
+DiploPanel.NotSent,未派遣
 DiploPanel.OfferDeal,它提了一份外交提议（第 {Turn} 回合提的）
 DiploPanel.OfferDemand,它向我们索要（第 {Turn} 回合提的）
 DiploPanel.Opinion,关系
 DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
 DiploPanel.PendingOffer,有提议等你答复
 DiploPanel.ProposePeace,提议议和
-DiploPanel.Recent,最近的事
+DiploPanel.Recent,近期事件
 DiploPanel.RecentEvent,第 {Turn} 回合 · {Event}
 DiploPanel.RejectPeace,拒绝议和
-DiploPanel.SendDelegation,派代表团
-DiploPanel.Sent,派了
+DiploPanel.SendDelegation,派遣代表团
+DiploPanel.Sent,已派遣
 DiploPanel.Subtitle,王 {King} · 信{God} · {State}{Truce}
 DiploPanel.SurpriseWar,突袭宣战
-DiploPanel.TheyGive,它给：{Items}
-DiploPanel.TheyToUs,它对我们
-DiploPanel.TheyWant,它要：{Items}
+DiploPanel.TheyGive,对方给出：{Items}
+DiploPanel.TheyToUs,对方态度
+DiploPanel.TheyWant,对方要求：{Items}
 DiploPanel.Tooltip,{Civ} · {King} · {State} · 关系值 {Opinion}（{Level}）{Pending}
-DiploPanel.Truce,停战还剩 {Turns} 回合
-DiploPanel.UsToThem,我们对它
+DiploPanel.Truce,停战剩余 {Turns} 回合
+DiploPanel.UsToThem,我方态度
 DiploPanel.Vacant,空缺
 DiploPanel.ValueGain,按估价：我们收到值 {Received}、给出值 {Given}，赚 {Diff}
 DiploPanel.ValueLoss,按估价：我们收到值 {Received}、给出值 {Given}，亏 {Diff}
-DiploPanel.ViewDeal,看外交提议
+DiploPanel.ViewDeal,查看交易提议
 DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国的人绝望 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，绝望压低心气与民心）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、代表团撤回。
 DiploPanel.WhyAlreadySent,已经派过代表团
 DiploPanel.WhyDemand,我们对它的关系值 {Opinion}，到 {Line}（敌视）才能索要
 DiploPanel.WhyFaithConflict,两国的信仰摩擦还在 {Line} 以上，解不了戒备
 DiploPanel.WhyFaithTooLow,我们对它的信仰摩擦 {Friction}，到 {Line} 才能宣圣战
 DiploPanel.WhyGuardShort,要先戒备满 {Turns} 回合才能正式宣战
-DiploPanel.WhyInTruce,停战期里不能宣战
+DiploPanel.WhyInTruce,停战期间不能宣战
 DiploPanel.WhyNoGold,国库金币不够（要 {Gold}）
 DiploPanel.WhyNoKing,首都没有城主，没有王下令
 DiploPanel.WhyNoOffer,对方没有提议（或已过期）
@@ -291,21 +291,21 @@ OraclePanel.TopOracleCard,神谕：{Card} · 还剩 {Turns} 回合
 PersonPanel.Attack,攻击
 PersonPanel.AttackHint,左键点朱砂范围里的敌人或敌城（右键或 Esc 取消）；不按按钮时右键点敌人直接打
 PersonPanel.CancelDelegate,取消托管
-PersonPanel.Choose,换…
+PersonPanel.Choose,更换…
 PersonPanel.ChooseGear,换{Slot}：首都库里的装备
 PersonPanel.ChooseSkill,装进{Slot}：本国解开过的术式
 PersonPanel.Delegate,托管：{Job}
 PersonPanel.Delegated,托管中：{Job}
 PersonPanel.Downed,濒死
 PersonPanel.EnterCity,进城
-PersonPanel.GodSkillFixed,神赐术式，不能换
-PersonPanel.DomainFixed,神赐领域，不能换
+PersonPanel.GodSkillFixed,神赐术式，不可更换
+PersonPanel.DomainFixed,神赐领域，不可更换
 PersonPanel.DomainDeployed,神赐领域，展开中
 PersonPanel.ConstructDomainDeployed,构筑领域，展开中
 PersonPanel.GoingBlocked,前往第 {Tile} 格 · {Reason}
 PersonPanel.GoingTurns,前往第 {Tile} 格 · 还要 {Turns} 回合
 PersonPanel.Improve,建{Improvement}
-PersonPanel.InCity,在「{City}」里 · {Doing}
+PersonPanel.InCity,在「{City}」中 · {Doing}
 PersonPanel.IsDowned,濒死
 PersonPanel.LeaveCity,出城
 PersonPanel.Move,移动
@@ -318,7 +318,7 @@ PersonPanel.NotOnMap,不在地图上
 PersonPanel.Pass,空过
 PersonPanel.Personality,性格 {Type} 型 · 主导 {Dominant}
 PersonPanel.Crafts,技艺：{List}
-PersonPanel.Adept,熟手
+PersonPanel.Adept,熟练
 PersonPanel.Mentor,师父 {Name}
 PersonPanel.PreachAllBelieve,城里的人都已信你的神，转不了人。
 PersonPanel.PreachCard,「{Name}」对「{City}」（{Owner}）传教。\n布道 {Preach} · 要 {Turns} 回合，到期按那时的布道判定。\n
@@ -336,13 +336,13 @@ PersonPanel.SkillSlot,槽 {Slot} {Skill}
 PersonPanel.Slot,槽 {Slot}
 PersonPanel.SlotClosed,尚未开放
 PersonPanel.SlotNote,（{Note}）
-PersonPanel.Specialist,当专家
+PersonPanel.Specialist,担任专家
 PersonPanel.Standby,待命
 PersonPanel.StandingBy,待命中 · 看见敌人才叫你
 PersonPanel.StopPreach,中止传教
 PersonPanel.TrialAt,探索：{Landmark}…
-PersonPanel.Unequip,脱
-PersonPanel.Unslot,卸
+PersonPanel.Unequip,卸下
+PersonPanel.Unslot,卸下
 
 PolicyPanel.Choose,选这条
 PolicyPanel.Chosen,已选
@@ -355,9 +355,9 @@ PolicyPanel.FaithProgress,国库信仰 {Faith} / {Need}
 PolicyPanel.LayerChosen,该层已选「{Creed}」
 PolicyPanel.LayerEmpty,该层尚无内容
 PolicyPanel.LayerNeedFirst,要血盟之约、国库信仰 ≥ {Faith}
-PolicyPanel.LayerNeedRank,要本国有人到过{Rank}
+PolicyPanel.LayerNeedRank,需本国有人达到{Rank}
 PolicyPanel.LayerTitle,层 {Layer} · {Need} · {State}{Empty}
-PolicyPanel.NeedResearch,要先点亮「{Node}」
+PolicyPanel.NeedResearch,需先点亮「{Node}」
 PolicyPanel.NoCovenant,尚未点亮血盟之约
 PolicyPanel.RankNotReached,本国尚无人达到
 PolicyPanel.TabMethods,圣训
@@ -371,17 +371,17 @@ PromotePanel.Cancel,取消（Esc）
 PromotePanel.EmptyPick,（空）首都库里没有合适的「{Tier}」安抚物（{Kind}）
 PromotePanel.GateDivinity,持有神性：{Have}，门槛 {Threshold}（晋升会扣掉一半）{Lack}
 PromotePanel.GateDivinityLack,——不足：需继续积累
-PromotePanel.GateOk,够
+PromotePanel.GateOk,满足
 PromotePanel.GateReason,理性容量：现有 {Have} + 吸收的 {Stored} = {Total}，门槛 {Threshold}{Lack}
 PromotePanel.GateReasonLack,——不足：除非吸收凝固理性更多的安抚物，否则此生无法晋升
-PromotePanel.GateShort,不够
-PromotePanel.Gates,两道闸
+PromotePanel.GateShort,不足
+PromotePanel.Gates,晋升条件
 PromotePanel.GodSkill,神赐（9 选 1：术式或领域，选定不能换）
 PromotePanel.InCity," · 在「{City}」"
 PromotePanel.Need,要 {Count} 件「{Tier}」，首项属性是 {Kinds}，种类各不相同（高一档的算完美晋升，四维给得多，但会降成功率）
 PromotePanel.NeedShrine,要在自己是市民的那座城里晋升
 PromotePanel.NoOption,首都库中没有可替代该件的物品
-PromotePanel.NoPerson,没有这个人
+PromotePanel.NoPerson,没有该人物
 PromotePanel.NotOpen,该阶的晋升尚未开放
 PromotePanel.Perfect,（完美晋升）
 PromotePanel.Pick,选这条
@@ -391,13 +391,13 @@ PromotePanel.Preview,预览
 PromotePanel.PreviewLine,成功率：{Chance} · 四维：{Bonus}
 PromotePanel.Promote,晋升
 PromotePanel.QuotaFull,名额：本途径该阶已满
-PromotePanel.QuotaOk,名额：还有
+PromotePanel.QuotaOk,名额：充足
 PromotePanel.SkillTitle,{Skill}（{Kind}）
 PromotePanel.KindRange,{Kind} · 距离 {Range}
 PromotePanel.KindRounds,{Kind} · 最多 {Rounds} 回合
 PromotePanel.Playstyle,打法：{Name}
-PromotePanel.Swap,换…
-PromotePanel.FromSelf,身上带着的
+PromotePanel.Swap,更换…
+PromotePanel.FromSelf,随身物品
 PromotePanel.Stock,首都库里这一档能顶的 {Vault} 件（王能赐）· {Condensing} 座城在凝固理性
 PromotePanel.Market,集市有 {Count} 件可替代品，最低 {Gold} 金币
 PromotePanel.MarketNone,集市上没有挂着能顶的
@@ -408,22 +408,22 @@ StarChart.StateOffered,献策中
 StarChart.StateNotDrawn,本轮未抽中
 StarChart.SpreadLine,关系好的 {Count} 国已经点亮这颗星：花费更低，也更常被献策
 StarChart.BoostDone,（已达成）
-StarChart.ButtonCannot,现在研不了
+StarChart.ButtonCannot,暂不可研究
 StarChart.ButtonCurrent,正在研究
-StarChart.ButtonDone,已研完
-StarChart.ButtonResearch,研究这个
+StarChart.ButtonDone,已研究
+StarChart.ButtonResearch,研究
 StarChart.Close,关闭（Esc）
 StarChart.CostLine,造价 {Cost} · 已投 {Invested} · {Turns}
 StarChart.Header,星位图 · 每回合 科技 {Science} · 文化 {Culture} · 神性 {Divinity}
 StarChart.Hint,滚轮缩放 · 拖动平移 · 点星点看详情
-StarChart.Missing,缺：{Nodes}
-StarChart.NoProgress,没有进度
+StarChart.Missing,尚缺：{Nodes}
+StarChart.NoProgress,暂无进度
 StarChart.NoUnlocks,（没有直接解锁的内容）
 StarChart.Progress,进度 {Invested} / {Cost} · {Turns}
 StarChart.Semicolon,；
-StarChart.StateCurrent,在研
-StarChart.StateDone,研完
-StarChart.StateLocked,锁着
+StarChart.StateCurrent,研究中
+StarChart.StateDone,已完成
+StarChart.StateLocked,未解锁
 StarChart.UnlockBuilding,建筑：{Yields}
 StarChart.UnlockDistrict,区域：放在城周 3 格以内，按相邻加成给产出，上面可以盖建筑
 StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」
@@ -438,22 +438,22 @@ StarChart.Unlocks,解锁：{Items}
 StarChart.UnlocksHover,解锁（悬停看说明）：
 
 TrialPanel.Cancel,取消（Esc）
-TrialPanel.Leader,领队
+TrialPanel.Leader,队长
 TrialPanel.LeaderFixed,打开的人固定在队里
 TrialPanel.NoReward,这个时代没有奖励
 TrialPanel.Odds,预计
-TrialPanel.Pick,带上
-TrialPanel.Picked,已带上
-TrialPanel.RewardLine,探完的收获：{Reward}
+TrialPanel.Pick,加入队伍
+TrialPanel.Picked,已加入
+TrialPanel.RewardLine,探索奖励：{Reward}
 TrialPanel.RewardSkill,{Grade} 级术式「{Skill}」
-TrialPanel.Self,（他自己）
+TrialPanel.Self,（本人）
 TrialPanel.Team,队伍（最多 4 人，需为站在该处或相邻地块的本国人物）
-TrialPanel.Try,派出去
+TrialPanel.Try,派遣
 # 人物面板「关系」页（重做落地 1f-1）
 PersonPanel.FamHouse,{Family} · 族长 {Head}
-PersonPanel.FamHouseNoHead,{Family} · 没有族长
+PersonPanel.FamHouseNoHead,{Family} · 无族长
 PersonPanel.FamSelf,本人
-PersonPanel.FamNone,没有家族
+PersonPanel.FamNone,无家族
 PersonPanel.FamParents,父母
 PersonPanel.FamSpouses,配偶
 PersonPanel.FamChildren,子女
@@ -479,19 +479,19 @@ PersonPanel.RelNoMood,心境平稳
 PersonPanel.RelTastes,爱好：{List}
 PersonPanel.RelNoTastes,爱好：没有特别喜欢或讨厌的
 PersonPanel.RelNeeds,需求：{List}
-PersonPanel.RelNoNeeds,需求：暂时没有
-PersonPanel.NeedLuxury,想要 {Names}
+PersonPanel.RelNoNeeds,需求：暂无
+PersonPanel.NeedLuxury,渴望 {Names}
 PersonPanel.NeedPromotion,晋升还差 {Count} 件{Tier}起的安抚物（首项{Attr}）
 PersonPanel.NeedGear,{Slot}升{Gear}还差 {Count} 件{Tier}起的安抚物（首项{Attr}）
-PersonPanel.NeedGaze,想被{God}注视
+PersonPanel.NeedGaze,渴望被{God}注视
 PersonPanel.NeedAnyAttr,不限
 PersonPanel.RelIdentity,认同「{Civ}」{Value}{Citizen}
 PersonPanel.RelCitizen,（国民）
 PersonPanel.RelLoyalty,忠于{Role}「{Name}」{Value}
-PersonPanel.RoleRuler,这国的头
+PersonPanel.RoleRuler,君主
 PersonPanel.RoleGovernor,城主
 PersonPanel.RelFaith,信仰「{God}」{Value}{Main}
-PersonPanel.RelMainGod,（主信）
+PersonPanel.RelMainGod,（主信仰）
 PersonPanel.RelDead,（已故）
 PersonPanel.RelBy,（{Name}）
 PersonPanel.RelWhyOne,第 {Turn} 回合 · {Reason} · {What}{By}
@@ -500,7 +500,7 @@ PersonPanel.RelLabelOn,成为{Kind}
 PersonPanel.RelLabelOff,不再是{Kind}
 # 城市面板「民心」页（重做落地 1f-2）
 CityPanel.TabMorale,民心
-CityPanel.Group.LowestMorale,心气最低的人
+CityPanel.Group.LowestMorale,心气最低者
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立场 {Stances} · 心境 {Moods}
 CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非食物产出 ×{NonFood} · 人口增长 ×{Growth} · 认同每年 {Identity}
 CityPanel.MoraleAmenitiesHead,设施来源（每年给市民喜悦）
@@ -513,17 +513,17 @@ CityPanel.MoraleGarrison,驻军与抵抗：本国的人 {People} · 心向他国
 CityPanel.MoraleLowRow,{Name} · 心气 {Morale}（{Level}）
 # 讨价还价卡（重做落地 1f-3）
 Bargain.Title,{Name} · {Order}
-Bargain.TermsHead,他的条件
+Bargain.TermsHead,对方的条件
 Bargain.TermReward,报酬：神性 {Divinity}（国库现有 {Have}）
-Bargain.TermCompanion,同伴：要「{Name}」一起去
-Bargain.TermFavor,人情：代行者欠他一次
-Bargain.TermPromise,承诺：事后让他回城休养
+Bargain.TermCompanion,同行：要求「{Name}」同行
+Bargain.TermFavor,人情：代行者欠其一次人情
+Bargain.TermPromise,承诺：事后准其回城休养
 Bargain.TermGift,物品：索要「{Name}」（由王赠予）
-Bargain.Accept,答应
-Bargain.Decline,不答应
+Bargain.Accept,接受
+Bargain.Decline,拒绝
 # 体制面板（第 5 步 5b）
-PolicyPanel.TopRegime,体制
-PolicyPanel.TopRegimeAvailable,体制：可选
+PolicyPanel.TopRegime,政体
+PolicyPanel.TopRegimeAvailable,政体：可选
 PolicyPanel.TabPolity,政体
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,尚无
@@ -548,14 +548,14 @@ Pacify.Suppress,镇压
 Pacify.Edify,教化
 CityPanel.MoralePacifyOpen,刚攻下：还有 {Turns} 回合能下令怀柔、镇压或教化
 CityPanel.MoralePacifyActive,攻下后下的令：{Kind}，还管 {Turns} 回合
-CityPanel.MoralePacifyDone,攻下后下的令：{Kind}
+CityPanel.MoralePacifyDone,攻占后的处置：{Kind}
 PolicyPanel.TabChurch,教会
 PolicyPanel.TabMemorials,呈报
-PolicyPanel.MemoApprove,准
-PolicyPanel.MemoReject,驳
+PolicyPanel.MemoApprove,批准
+PolicyPanel.MemoReject,驳回
 PolicyPanel.MemoHold,留中
-PolicyPanel.MemoRead,阅
-PolicyPanel.MemoInner,看心声
+PolicyPanel.MemoRead,已阅
+PolicyPanel.MemoInner,查看心声
 PolicyPanel.MemoNone,呈报匣中暂无呈报
 PolicyPanel.MemoInnerLine,心声：{Inner}
 PolicyPanel.MemoTitle,{Form} · {Author}{Tags}
@@ -563,19 +563,19 @@ PolicyPanel.MemoUrgent,（急）
 PolicyPanel.MemoSecret,（密函）
 PolicyPanel.MemoHeld,（留中）
 PolicyPanel.MemoDelegated,（交{Name}代批）
-PolicyPanel.OfficersHeading,本国的职位
+PolicyPanel.OfficersHeading,本国职位
 PolicyPanel.RegimesHeading,政体
 PolicyPanel.OfficerTitle,{Tier} 级 · {Office}：{Name}
-PolicyPanel.OfficerCity,管 {City}
+PolicyPanel.OfficerCity,辖 {City}
 PolicyPanel.OfficerSuperior,上级：{Name}
 PolicyPanel.OfficerSubs,下属：{Names}
 PolicyPanel.Replace,换人
 PolicyPanel.Replacing,正在换人
 PolicyPanel.ReplaceTitle,为「{Office} {Name}」换人：选择继任者
-PolicyPanel.CancelReplace,不换了
-PolicyPanel.NoCandidate,没有能接任的人
+PolicyPanel.CancelReplace,取消
+PolicyPanel.NoCandidate,无可接任人选
 PolicyPanel.Appoint,任命
-PolicyPanel.NoOffice,没有职位
+PolicyPanel.NoOffice,无职位
 PolicyPanel.CandidateLine,力量 {Strength} · 智力 {Intelligence} · {Age} 岁 · 现在：{Now}
 PolicyPanel.ChurchNone,教会：尚无国教
 PolicyPanel.ChurchHow,研完「盟约」、本国人对主神的信仰度合计到 {Faith}，就立主神的教会为国教（每年年头查）
@@ -588,8 +588,8 @@ PolicyPanel.SectTitle,{Name} · {Members} 人 · 信仰度合计 {Faith}
 PolicyPanel.SectTitleStrongest,{Name} · {Members} 人 · 信仰度合计 {Faith} · 最强（教会的教义）
 PolicyPanel.SectHead,一级：{Name}
 PolicyPanel.SectAides,二级：{Names}
-PolicyPanel.Vacant,空着
-CityPanel.Group.Pacify,攻下的城下令
+PolicyPanel.Vacant,空缺
+CityPanel.Group.Pacify,攻占城市处置
 CityPanel.Group.DoctrineSite,教义建筑
 CityPanel.PacifyConciliate,怀柔：3 年内产出 −25%，城里的人对新王好感、信任每年 +5
 CityPanel.PacifySuppress,镇压：处死最心向他国的 2 人，其余人恐惧；死者的亲友记仇
@@ -600,24 +600,24 @@ CityPanel.ConvertingSite,改建中：还要 {Turns} 回合
 CityPanel.WonderBuiltAt,已建在「{City}」
 CityPanel.WonderNoSite,这座城周围没有合适的格（{Placement}）
 CityPanel.WonderInfo,作用：{Effects}{Angel}
-CityPanel.WonderAngel, · 天使 {Name} 绑着
+CityPanel.WonderAngel, · 绑定天使 {Name}
 CityPanel.WonderNoAngel, · 尚无天使绑定
 PromotePanel.GateWonder,本途径中未被绑定的构筑神迹：「{Wonder}」
-PromotePanel.Mutation,长出异化：{Mutation}
-PersonPanel.SlotWonder,绑着的神迹
+PromotePanel.Mutation,产生异化：{Mutation}
+PersonPanel.SlotWonder,绑定的神迹
 PersonPanel.SlotMutation,异化
-PersonPanel.SlotHeld,身上带的
-PersonPanel.SlotGift,送礼
-PersonPanel.GiftFrom,由{Name}送
-PersonPanel.ChooseGift,送什么
-PersonPanel.NoGift,（没有能送的）
-PersonPanel.GiftFillsNeed,补上需求
+PersonPanel.SlotHeld,随身物品
+PersonPanel.SlotGift,赠礼
+PersonPanel.GiftFrom,由{Name}赠予
+PersonPanel.ChooseGift,选择礼物
+PersonPanel.NoGift,（无可赠之物）
+PersonPanel.GiftFillsNeed,满足需求
 PersonPanel.GiftOption,{Name} · {Tag} · 好感 {Affection}
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完美会从这些里抽一条：{Pool}
 CraftPanel.AffixPool3,神话再从这些里抽一条：{Pool}
 OraclePanel.Choose,领受
-OraclePanel.Offer,献上
+OraclePanel.Offer,献祭
 OraclePanel.TopChoices,神谕：待选
 DiploPanel.Pacts,盟约：{Items}
 DiploPanel.PactAlly,同盟

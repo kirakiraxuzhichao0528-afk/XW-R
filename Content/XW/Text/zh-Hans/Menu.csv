@@ -51,10 +51,10 @@ MapGenPage.FirstGen,生成中……
 MapGenPage.GenMs,{Width}×{Height} · 生成 {Ms} ms
 MapGenPage.Generating,生成中……
 MapGenPage.GroupFmt,{Arrow}  {Title}
-MapGenPage.RandomSeed,换个种子
+MapGenPage.RandomSeed,随机种子
 MapGenPage.Regenerate,重新生成
 MapGenPage.ResetDefaults,恢复默认
-MapGenPage.ValidOk,✓ 可以开局
+MapGenPage.ValidOk,✓ 可以开始
 
 NewGameWizard.Back,返回
 NewGameWizard.Next,下一步

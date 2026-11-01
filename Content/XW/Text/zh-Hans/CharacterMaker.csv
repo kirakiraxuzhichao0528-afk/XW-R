@@ -16,8 +16,8 @@ CharacterMaker.CatHelmet,头盔
 CharacterMaker.CatNoParts,⚠ 该类没有可选的部件。
 CharacterMaker.CatNone,—
 CharacterMaker.CatSkin,肤色
-CharacterMaker.DelFail,⚠ 删不掉：{Error}
-CharacterMaker.Delete,删
+CharacterMaker.DelFail,⚠ 删除失败：{Error}
+CharacterMaker.Delete,删除
 CharacterMaker.FreeNote,⚠ 自由设定不受分布约束。右边的百分位会告诉你这个人有多罕见。
 CharacterMaker.Gender,性别
 CharacterMaker.GenderNote,⚠ 改性别会重滚身高体重
@@ -44,7 +44,7 @@ CharacterMaker.PersonalityTier,{Tier} {Count} 题
 CharacterMaker.Plus,+
 CharacterMaker.QuizAnswer0,完全不像我
 CharacterMaker.QuizAnswer1,不太像我
-CharacterMaker.QuizAnswer2,说不准
+CharacterMaker.QuizAnswer2,不确定
 CharacterMaker.QuizAnswer3,有点像我
 CharacterMaker.QuizAnswer4,非常像我
 CharacterMaker.QuizCancel,取消
@@ -55,30 +55,30 @@ CharacterMaker.QuizPrev,上一题
 CharacterMaker.QuizProgress,{Tier} · 第 {Index} / {Count} 题
 CharacterMaker.QuizUnanswered,还有 {Count} 题没答，没答的不计分
 CharacterMaker.ReasonCap,理性容量
-CharacterMaker.Reroll,换一批
-CharacterMaker.RollName,换个名
+CharacterMaker.Reroll,重新生成
+CharacterMaker.RollName,随机姓名
 CharacterMaker.Save,保存
 CharacterMaker.SaveFail,⚠ 保存失败：{Error}
-CharacterMaker.SaveHint,存成什么名字
-CharacterMaker.SaveNoName,⚠ 得先有个名字
+CharacterMaker.SaveHint,存档名称
+CharacterMaker.SaveNoName,⚠ 请先输入名字
 CharacterMaker.SaveOk,已保存「{Name}」
-CharacterMaker.SavedCount,已存 {Count} 个角色
+CharacterMaker.SavedCount,已保存 {Count} 个角色
 CharacterMaker.SavedHint,点一个读回来接着改。⚠ 同名保存会覆盖。文件：{Path}
 CharacterMaker.SavedRow,{Name}　{Gender} · {Age} 岁 · 理性 {Reason}（{Percent}%）
 CharacterMaker.SkinNoParts,⚠ 该美术套件的肤色只能换颜色：使用上方的色块选择肤色。
 CharacterMaker.TabLook,外观
 CharacterMaker.TabPersonality,性格
-CharacterMaker.TabSaved,已存
+CharacterMaker.TabSaved,已保存
 CharacterMaker.TabStats,数值
 CharacterMaker.TintOf,{Target} · 染色
 CharacterMaker.Title,角色工坊
-CharacterMaker.Unequip,脱下
+CharacterMaker.Unequip,卸下
 CharacterMaker.VariantsOf,配色 · {Base}
 CharacterMaker.Weight,体重
 
-Maker.ErrNoName,请先起个名字
+Maker.ErrNoName,请先输入名字
 Maker.ErrNotBuilt,角色尚未生成
 Maker.ErrSerialize,序列化失败
-Maker.ErrToJson,写不出 JSON
-Maker.ErrWriteFile,写不进文件：{Path}
-Maker.ErrWriteTo,写不进 {Path}
+Maker.ErrToJson,JSON 序列化失败
+Maker.ErrWriteFile,无法写入文件：{Path}
+Maker.ErrWriteTo,无法写入 {Path}

@@ -478,7 +478,7 @@ PersonPanel.NeedAnyAttr,問わない
 PersonPanel.RelIdentity,「{Civ}」への帰属意識 {Value}{Citizen}
 PersonPanel.RelCitizen,（国民）
 PersonPanel.RelLoyalty,{Role}「{Name}」への忠誠 {Value}
-PersonPanel.RoleRuler,国の長
+PersonPanel.RoleRuler,君主
 PersonPanel.RoleGovernor,城主
 PersonPanel.RelFaith,「{God}」への信仰 {Value}{Main}
 PersonPanel.RelMainGod,（主な信仰）
@@ -512,8 +512,8 @@ Bargain.TermGift,品物：「{Name}」が欲しい（王から贈る）
 Bargain.Accept,受け入れる
 Bargain.Decline,断る
 # 体制パネル（第 5 步 5b）
-PolicyPanel.TopRegime,体制
-PolicyPanel.TopRegimeAvailable,体制：選べる
+PolicyPanel.TopRegime,政体
+PolicyPanel.TopRegimeAvailable,政体：選択可
 PolicyPanel.TabPolity,政体
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,まだない

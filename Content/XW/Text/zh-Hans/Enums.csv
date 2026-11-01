@@ -245,7 +245,7 @@ Enum.ECommandVerb.ProposeDeal,提外交
 Enum.ECommandVerb.ProposePeace,提议议和
 Enum.ECommandVerb.Purchase,购买
 Enum.ECommandVerb.Purge,杀光
-Enum.ECommandVerb.PutOff,先不管
+Enum.ECommandVerb.PutOff,暂缓
 Enum.ECommandVerb.Raze,摧毁城
 Enum.ECommandVerb.RejectPeace,拒绝议和
 Enum.ECommandVerb.RescueFallen,救助
