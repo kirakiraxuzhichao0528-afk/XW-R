@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWVoiceBubbles.h"
+#include "Render/XWLambLook.h"
 
 #include "Brushes/SlateRoundedBoxBrush.h"
 #include "Core/XWText.h"
@@ -152,6 +153,7 @@ int32 SXWVoiceBubbles::OnPaint(const FPaintArgs& Args, const FGeometry& Allotted
 	{
 		FVector2D Px;
 		if (!FSceneView::ProjectWorldToScreen(Renderer->GetTileIconAnchor(Tile) + FVector(0.0, 0.0, VoiceHeadZ), ViewRect, ViewProjection, Px)) { return false; }
+		Px = XWFisheye::RenderToDisplay(Px - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼（画风重做）
 		Out = Px * PixelToLocal;
 		return Out.X > 40.0 && Out.X < LocalSize.X - 40.0 && Out.Y > VoiceTopReserve + 30.0 && Out.Y < LocalSize.Y - 40.0;
 	};

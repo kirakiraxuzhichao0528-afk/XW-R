@@ -640,6 +640,13 @@ private:
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> PixelRiverComponent;
 
+	/** 深渊的崖壁（画风重做）：见过的格子朝没见过一侧（和地图南北边）的格边，往下一直落进深渊；写自定义深度，迷雾后处理不压它 */
+	UPROPERTY()
+	TObjectPtr<UProceduralMeshComponent> AbyssSkirtComponent;
+	/** 上一次建崖壁时每格见没见过（变了才重建） */
+	TArray<uint8> AbyssExploredCache;
+	void RebuildAbyssSkirt(const FXWWorld& InWorld, const class FCivilizationKnowledge* Knowledge);
+
 	/** 格子信息图：一格一像素，R 地形 · G 地貌 · B 河流边 · A 临水边（位序 = EHexDirection） */
 	UPROPERTY(Transient)
 	TObjectPtr<class UTexture2D> PixelTileInfo;
@@ -647,9 +654,19 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<class UMaterialInstanceDynamic> PixelTerrainMaterial;
 
+	/** 区域图（画风重做）：一格一像素，R = 有区域；地表材质按它画区域格踩实的土（边缘晕开、相邻的连成一片） */
+	UPROPERTY(Transient)
+	TObjectPtr<class UTexture2D> DistrictInfoTexture;
+	/** 刷新区域图与季节（地表色板四季交叉、冬天的土压雪）；标记刷新时调用 */
+	void UpdateTerrainDistrictsAndSeason(const FXWWorld& InWorld);
+
 	/** 「画面」后处理（M-3a）：不限范围、常开，放曝光补偿这类画面参数 */
 	UPROPERTY()
 	TObjectPtr<class UPostProcessComponent> LookPostComponent;
+
+	/** 自做的灯光与天空（画风重做 G-2 / G-4 / G-7，`Render/XWLambLook`）：替代演示关卡 `XWLook_*` */
+	UPROPERTY(VisibleAnywhere, Category = "XW|画面")
+	TObjectPtr<class UXWLambLookComponent> LambLookComponent;
 
 	/** 生成像素地块与河流水面；高度层与坡向由 BuildKayKitTiles 从模拟层取好传进来 */
 	void BuildPixelTerrain(const struct FWorldGenResult& Result, const TArray<int32>& Tiers,

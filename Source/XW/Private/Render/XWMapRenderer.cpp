@@ -28,6 +28,7 @@
 #include "Vision/CivilizationKnowledge.h"
 #include "Render/XWMapFog.h"
 #include "Render/XWReasonTree.h"
+#include "Render/XWLambLook.h"
 #include "EngineUtils.h"
 // 天空与灯光全部由关卡负责；这里只需要读关卡那盏日光的朝向，
 // 转给 Stylized Water 的全局材质参数集合。
@@ -173,6 +174,9 @@ AXWMapRenderer::AXWMapRenderer()
 	ReasonTreeComponent = CreateDefaultSubobject<UXWReasonTreeComponent>(TEXT("ReasonTree"));
 	ReasonTreeComponent->SetupAttachment(RootComponent);
 
+	LambLookComponent = CreateDefaultSubobject<UXWLambLookComponent>(TEXT("LambLook"));
+	LambLookComponent->SetupAttachment(RootComponent);
+
 	LandmarkMeshComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("LandmarkMesh"));
 	LandmarkMeshComponent->SetupAttachment(RootComponent);
 	LandmarkMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -184,6 +188,13 @@ AXWMapRenderer::AXWMapRenderer()
 	PixelTerrainComponent->SetupAttachment(RootComponent);
 	PixelTerrainComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	PixelTerrainComponent->bUseAsyncCooking = false;
+	AbyssSkirtComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("AbyssSkirt"));
+	AbyssSkirtComponent->SetupAttachment(RootComponent);
+	AbyssSkirtComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	AbyssSkirtComponent->SetCastShadow(false);
+	AbyssSkirtComponent->bUseAsyncCooking = false;
+	AbyssSkirtComponent->SetRenderCustomDepth(true);   // 迷雾后处理按自定义深度认出来，不压成深渊
+
 	PixelRiverComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("PixelRiver"));
 	PixelRiverComponent->SetupAttachment(RootComponent);
 	PixelRiverComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -1211,6 +1222,8 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 				}
 			}
 		}
+
+		UpdateTerrainDistrictsAndSeason(InWorld);   // 区域格的土、地表四季（画风重做）
 
 		// 改良（BV-7）：被破坏的用「状态 / 被破坏」那一行
 		const FXWMapModelRow* PillagedRow = XWMapModels::Find(TEXT("State"), FName(TEXT("Pillaged")));
@@ -3089,6 +3102,39 @@ void AXWMapRenderer::HideLevelSkyActors()
 // 战争迷雾（玩家介入 E-5）
 // ---------------------------------------------------------------------------
 
+void AXWMapRenderer::UpdateTerrainDistrictsAndSeason(const FXWWorld& InWorld)
+{
+	if (!PixelTerrainMaterial || LastMapWidth <= 0 || LastMapHeight <= 0) { return; }
+	const int32 W = LastMapWidth, H = LastMapHeight;
+	if (!DistrictInfoTexture || DistrictInfoTexture->GetSizeX() != W || DistrictInfoTexture->GetSizeY() != H)
+	{
+		DistrictInfoTexture = UTexture2D::CreateTransient(W, H, PF_B8G8R8A8);
+		if (!DistrictInfoTexture) { return; }
+		DistrictInfoTexture->Filter = TF_Nearest;
+		DistrictInfoTexture->SRGB = false;
+		DistrictInfoTexture->AddressX = TA_Wrap;
+		DistrictInfoTexture->AddressY = TA_Clamp;
+		DistrictInfoTexture->UpdateResource();
+	}
+	TArray<FColor> Pixels;
+	Pixels.Init(FColor(0, 0, 0, 0), W * H);
+	TArray<FDistrictHandle> Districts;
+	InWorld.GetDistricts().GetAllDistricts(Districts);
+	for (FDistrictHandle Handle : Districts)
+	{
+		const FDistrict* D = InWorld.GetDistricts().Find(Handle);
+		if (D && Pixels.IsValidIndex(D->TileIndex)) { Pixels[D->TileIndex].R = 255; }
+	}
+	// 每次刷新整张上传（一格一像素，几十 KB）；Region 交给渲染线程后释放
+	FUpdateTextureRegion2D* Region = new FUpdateTextureRegion2D(0, 0, 0, 0, W, H);
+	TArray<FColor>* Data = new TArray<FColor>(MoveTemp(Pixels));
+	DistrictInfoTexture->UpdateTextureRegions(0, 1, Region, W * sizeof(FColor), sizeof(FColor), reinterpret_cast<uint8*>(Data->GetData()),
+		[Data](uint8*, const FUpdateTextureRegion2D* R) { delete Data; delete R; });
+	PixelTerrainMaterial->SetTextureParameterValue(TEXT("DistrictInfo"), DistrictInfoTexture);
+	// 季节：一回合一季（总纲「四季一岁」，4 回合一年）：0 春 · 1 夏 · 2 秋 · 3 冬
+	PixelTerrainMaterial->SetScalarParameterValue(TEXT("Season"), (float)(FMath::Max(0, InWorld.GetCurrentTurn()) % 4));
+}
+
 void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Viewer)
 {
 	const int32 TileCount = TileTopZCache.Num();
@@ -3100,6 +3146,65 @@ void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Vie
 	FogComponent->SetKnowledge(Knowledge, bFogSnapNext || Viewer != LastFogViewer);
 	bFogSnapNext = false;
 	LastFogViewer = Viewer;
+
+	// 深渊（画风重做）：地表材质按迷雾图把没见过的格子挖空，见过的边缘补落下去的崖壁
+	if (PixelTerrainMaterial)
+	{
+		PixelTerrainMaterial->SetTextureParameterValue(TEXT("FogInfo"), FogComponent->GetFogTexture());
+		PixelTerrainMaterial->SetScalarParameterValue(TEXT("FogOn"), Knowledge && FogComponent->GetFogTexture() ? 1.0f : 0.0f);
+	}
+	RebuildAbyssSkirt(InWorld, Knowledge);
+}
+
+void AXWMapRenderer::RebuildAbyssSkirt(const FXWWorld& InWorld, const FCivilizationKnowledge* Knowledge)
+{
+	if (!AbyssSkirtComponent) { return; }
+	const int32 TileCount = TileTopZCache.Num();
+	TArray<uint8> Explored;
+	Explored.SetNumZeroed(TileCount);
+	if (Knowledge) { for (int32 I = 0; I < TileCount; ++I) { Explored[I] = Knowledge->IsExplored(I) ? 1 : 0; } }
+	if (Explored == AbyssExploredCache && AbyssSkirtComponent->GetNumSections() > 0) { return; }
+	AbyssExploredCache = Explored;
+	AbyssSkirtComponent->ClearAllMeshSections();
+	if (!Knowledge) { return; }
+
+	// 每条朝外的格边一面墙：顶上一窄条草沿色 → 土 → 暗紫 → 深渊色，落到格顶下 1200 厘米（同 Scripts/three/style_abyss.html 的崖壁）
+	const FHexGrid& Grid = InWorld.GetMap().GetGrid();
+	const float Apothem = HexRadius * 0.8660254f;
+	const FLinearColor Lip = FLinearColor::FromSRGBColor(FColor(0x4a, 0x5a, 0x34)), Soil = FLinearColor::FromSRGBColor(FColor(0x5a, 0x3c, 0x33)),
+		Deep = FLinearColor::FromSRGBColor(FColor(0x2a, 0x14, 0x38)), Void = FLinearColor::FromSRGBColor(FColor(0x0e, 0x0a, 0x12));
+	const float Ys[4] = { 0.0f, -8.0f, -160.0f, -1200.0f };
+	const FLinearColor Cs[4] = { Lip, Soil, Soil * 0.55f, Void };
+	TArray<FVector> Verts; TArray<int32> Tris; TArray<FVector> Normals; TArray<FVector2D> UV; TArray<FLinearColor> Colors;
+	for (int32 T = 0; T < TileCount; ++T)
+	{
+		if (!Explored[T]) { continue; }
+		const FVector C = GetTileWorldLocation(T, LastMapWidth, LastMapHeight);
+		const float Top = TileTopZCache[T];
+		for (int32 D = 0; D < 6; ++D)
+		{
+			const int32 Nb = Grid.GetNeighbor(T, static_cast<EHexDirection>(D));
+			if (Nb != INDEX_NONE && Explored.IsValidIndex(Nb) && Explored[Nb]) { continue; }
+			const float Rad = FMath::DegreesToRadians(-60.0f * D);   // 同 DirOf：朝邻格的方向
+			const FVector2D Dir(FMath::Cos(Rad), FMath::Sin(Rad)), Perp(-Dir.Y, Dir.X);
+			const FVector2D Mid = FVector2D(C.X, C.Y) + Dir * (Apothem + 0.5f);
+			const FVector2D A = Mid + Perp * (HexRadius * 0.5f), B = Mid - Perp * (HexRadius * 0.5f);
+			const FVector N(Dir.X, Dir.Y, 0.0f);
+			for (int32 K = 0; K < 3; ++K)
+			{
+				const int32 Base = Verts.Num();
+				Verts.Add(FVector(A.X, A.Y, Top + Ys[K])); Verts.Add(FVector(B.X, B.Y, Top + Ys[K]));
+				Verts.Add(FVector(A.X, A.Y, Top + Ys[K + 1])); Verts.Add(FVector(B.X, B.Y, Top + Ys[K + 1]));
+				Colors.Add(Cs[K]); Colors.Add(Cs[K]); Colors.Add(Cs[K + 1]); Colors.Add(Cs[K + 1]);
+				for (int32 V = 0; V < 4; ++V) { Normals.Add(N); UV.Add(FVector2D::ZeroVector); }
+				Tris.Append({ Base, Base + 2, Base + 1, Base + 1, Base + 2, Base + 3, Base, Base + 1, Base + 2, Base + 1, Base + 3, Base + 2 });   // 两面都画
+			}
+		}
+	}
+	if (Verts.Num() == 0) { return; }
+	AbyssSkirtComponent->CreateMeshSection_LinearColor(0, Verts, Tris, Normals, UV, Colors, TArray<FProcMeshTangent>(), false);
+	if (UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/Prim/Materials/M_XWPrimVC.M_XWPrimVC"))) { AbyssSkirtComponent->SetMaterial(0, Mat); }
+	UE_LOG(LogTemp, Log, TEXT("[XW.Abyss] Skirt rebuilt: %d edge walls"), Verts.Num() / 12);
 }
 
 

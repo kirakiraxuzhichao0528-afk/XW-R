@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWTileYieldLayer.h"
+#include "Render/XWLambLook.h"
 
 #include "UI/XWStyle.h"
 #include "Render/XWMapRenderer.h"
@@ -250,6 +251,7 @@ int32 SXWTileYieldLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allott
 		{
 			continue;   // ⭐ 在相机背后
 		}
+		ScreenPx = XWFisheye::RenderToDisplay(ScreenPx - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼（画风重做）
 
 		const FVector2D Centre(ScreenPx.X * PixelToLocal.X, ScreenPx.Y * PixelToLocal.Y);
 		if (Centre.X < -ScreenMargin || Centre.Y < -ScreenMargin

@@ -71,6 +71,9 @@ public:
 
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
+	/** 迷雾图（一格一像素：R 看得见、G 见过）；地表材质挖深渊用（画风重做） */
+	UTexture2D* GetFogTexture() const { return FogTexture; }
+
 private:
 	void EnsurePost();
 	void ApplyParams();

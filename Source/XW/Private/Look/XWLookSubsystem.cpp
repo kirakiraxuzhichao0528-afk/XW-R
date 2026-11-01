@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Look/XWLookSubsystem.h"
+
+#include "Render/XWLambLook.h"
 #include "Game/XWNewGameConfigIO.h"
 #include "Game/XWSessionSubsystem.h"
 #include "Dom/JsonObject.h"
@@ -80,6 +82,20 @@ void UXWLookSubsystem::SetLook(EXWLook Look)
 	UWorld* World = GetWorld();
 	if (!World)
 	{
+		return;
+	}
+
+	// 画风重做：游戏地图用自做的灯光与天空（UXWLambLookComponent），不再加载演示关卡；已经载着的卸掉
+	if (UXWLambLookComponent::WantedIn(World))
+	{
+		if (Current)
+		{
+			Current->OnLevelShown.RemoveAll(this);
+			Current->SetIsRequestingUnloadAndRemoval(true);
+			Current = nullptr;
+		}
+		CurrentLook = Look;
+		UE_LOG(LogTemp, Log, TEXT("[XWLook] Lamb look active: demo look level not loaded (%s)"), XWLooks::GetInfo(Look).LevelName);
 		return;
 	}
 

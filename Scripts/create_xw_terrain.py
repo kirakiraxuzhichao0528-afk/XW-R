@@ -28,19 +28,18 @@ OUT = os.path.join(ROOT, 'ArtGen', 'terrain')
 DEFAULT_TEX = '/Engine/EngineResources/DefaultTexture'
 
 # 每列：深色、浅色（sRGB）。顺序 = ETerrainType（草原 平原 沙漠 苔原 雪原 海岸 大洋 湖泊）+ 崖壁 + 沙滩 + 河水
-PALETTE = [
-    ((78, 124, 56), (104, 150, 68)),    # 草原
-    ((140, 146, 72), (168, 168, 92)),   # 平原
-    ((198, 170, 118), (222, 198, 146)), # 沙漠
-    ((112, 106, 88), (138, 130, 108)),  # 苔原
-    ((208, 216, 232), (236, 240, 248)), # 雪原
-    ((150, 172, 150), (176, 192, 164)), # 海岸：浅海底
-    ((44, 62, 82), (64, 84, 104)),      # 大洋：深海底
-    ((84, 92, 64), (110, 116, 80)),     # 湖泊：湖底
-    ((96, 85, 80), (112, 100, 92)),     # 崖壁（现在不用）
-    ((220, 204, 160), (236, 222, 182)), # 沙滩
-    ((52, 100, 156), (72, 124, 178)),   # 河水
+# 画风重做（用户 2026-11-01 放行的地表样张 Scripts/three/style_ground.html 的色板）：四季各一套，顺序同上；每季一行深一行浅
+def _hx(h):
+    return (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16))
+#            草原                   平原                   沙漠                   苔原                   雪原                   海岸（浅海底）         大洋（深海底）         湖泊（湖底）           崖壁                   沙滩                   河水
+_SEASONS = [
+    ['#86a062/#97b06c', '#b0a85e/#bcb46c', '#d4945a/#dc9e5e', '#76927f/#82a08e', '#d8dce8/#e4e8f0', '#48aaa2/#4fb0a8', '#2a7884/#2d7f8a', '#3f8a86/#4a9a94', '#605550/#706458', '#dcc8a0/#ecdcb6', '#3fa0b0/#52b4c0'],   # 春
+    ['#7c9a58/#86a062', '#b0a050/#bca85a', '#d08c54/#d8945a', '#70887a/#7a9486', '#d6d8e4/#e2e4ee', '#44a49c/#48aaa2', '#287280/#2a7884', '#3a8480/#44928c', '#605550/#706458', '#dcc8a0/#ecdcb6', '#3a98aa/#4aacba'],   # 夏
+    ['#9a9054/#a49a5c', '#bc904a/#c89a52', '#c8844e/#d48c56', '#90805e/#9c8c6a', '#d8d6e0/#e4e2ec', '#409a94/#44a09a', '#286a7a/#2a7080', '#3a7c78/#448a84', '#605550/#706458', '#dcc8a0/#ecdcb6', '#3a8ea0/#4aa2b2'],   # 秋
+    ['#d4d2de/#e2e0ea', '#d6d0d6/#e4dfe4', '#c89868/#d4a070', '#dfe1e8/#eceef4', '#e6e6ee/#eeeef6', '#529c9e/#5aa6aa', '#2c6476/#2f6a7c', '#9cb4c4/#b8ccd8', '#605550/#706458', '#d8d2cc/#e8e2dc', '#6aa8c0/#86bcd0'],   # 冬（结冰的湖、河偏白）
 ]
+PALETTE4 = [[tuple(_hx(c) for c in col.split('/')) for col in season] for season in _SEASONS]
+PALETTE = PALETTE4[1]
 
 
 def write_png(path, w, h, rows_rgb):
@@ -76,7 +75,7 @@ def tile_value_noise(size, grid, seed):
 
 os.makedirs(OUT, exist_ok=True)
 pal_png = os.path.join(OUT, 'terrain_palette.png')
-write_png(pal_png, len(PALETTE), 2, [[c[0] for c in PALETTE], [c[1] for c in PALETTE]])
+write_png(pal_png, len(PALETTE), 8, [row for season in PALETTE4 for row in ([c[0] for c in season], [c[1] for c in season])])   # 第 2s 行深、2s+1 行浅（s = 季节）
 
 N = 256
 chans = []
@@ -139,6 +138,7 @@ float2 edge = Texture2DSample(NoiseTex, NoiseTexSampler, L.xy / 500.0).rg - 0.5;
 float wob = (Texture2DSample(NoiseTex, NoiseTexSampler, L.xy / 320.0).b - 0.5) * 2.0;
 float fp = max(length(ddx(L)), length(ddy(L)));          // 一个屏幕像素盖住多少厘米
 
+float sA = floor(Season), sB = fmod(sA + 1.0, 4.0), sT = Season - sA;   // 换季：两季的色板交叉过渡（画风重做）
 float3 col;
 if (n.z > 0.5)
 {
@@ -185,8 +185,8 @@ if (n.z > 0.5)
     if (driver < RiverCm + wob * 4.0) { idx = 10.0; }
 
     float u = (idx + 0.5) / cells;
-    float3 dark = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.25), 0).rgb;
-    float3 light = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.75), 0).rgb;
+    float3 dark = lerp(Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sA * 2.0 + 0.5) / 8.0), 0).rgb, Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sB * 2.0 + 0.5) / 8.0), 0).rgb, sT);
+    float3 light = lerp(Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sA * 2.0 + 1.5) / 8.0), 0).rgb, Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sB * 2.0 + 1.5) / 8.0), 0).rgb, sT);
     col = lerp(dark, light, smoothstep(0.25, 0.75, big));
     // ---- 乙 · 手绘（R-8b，照 terrain.html 的乙画法）----
     if (hand > 0.5)
@@ -236,6 +236,31 @@ if (n.z > 0.5)
         if (feat == 2.0) { col = lerp(col, float3(0.034, 0.048, 0.016), 0.45); }        // sRGB (52, 62, 34)
         else if (feat == 1.0 && idx < 2.0) { col = lerp(col, float3(0.155, 0.162, 0.034), 0.22); }   // sRGB (110, 112, 52)；只染草原、平原上的温带林
     }
+    // 区域格踩实的土（画风重做，用户 2026-11-02 定）：DistrictInfo 一格一像素 R = 有区域；本格 + 6 邻格按到格心的距离加权（同迷雾后处理）、
+    // 坐标按噪声推弯 → 一团边缘晕开的土，相邻的区域连成一片，格边不露六边形
+    if (idx < 8.0)
+    {
+        float2 qe = L.xy + (Texture2DSample(NoiseTex, NoiseTexSampler, L.xy / 900.0).rg - 0.5) * 2.0 * EarthWarp;
+        float qf2 = (0.57735027 * qe.x - qe.y / 3.0) / R, rf2 = (0.66666667 * qe.y) / R, sf2 = -qf2 - rf2;
+        float aq0 = round(qf2), ar0 = round(rf2), as0 = round(sf2);
+        float dq2 = abs(aq0 - qf2), dr2 = abs(ar0 - rf2), ds2 = abs(as0 - sf2);
+        if (dq2 > dr2 && dq2 > ds2) { aq0 = -ar0 - as0; } else if (dr2 > ds2) { ar0 = -aq0 - as0; }
+        float2 nd[7] = { float2(0, 0), float2(1, 0), float2(1, -1), float2(0, -1), float2(-1, 0), float2(-1, 1), float2(0, 1) };
+        float eacc = 0.0, ewsum = 0.0;
+        for (int k = 0; k < 7; k++)
+        {
+            float aq = aq0 + nd[k].x, ar = ar0 + nd[k].y;
+            float2 ctr = float2(R * (1.7320508 * aq + 0.8660254 * ar), R * 1.5 * ar);
+            float w = smoothstep(R * 1.3, R * 0.35, length(qe - ctr));
+            float v = 0.0;
+            if (ar >= 0.0 && ar < MapH) { float cc = aq + floor(ar * 0.5); cc = cc - MapW * floor(cc / MapW); v = Texture2DSampleLevel(DistrictInfo, DistrictInfoSampler, (float2(cc, ar) + 0.5) / float2(MapW, MapH), 0).r; }
+            eacc += v * w; ewsum += w;
+        }
+        float earthW = smoothstep(0.22, 0.62, eacc / max(ewsum, 1e-4));
+        float3 E[4] = { float3(0.33, 0.20, 0.11), float3(0.30, 0.19, 0.10), float3(0.32, 0.19, 0.10), float3(0.62, 0.57, 0.58) };   // sRGB (154,124,92) 一类踩实的土，冬天压雪
+        float3 earth = lerp(E[(int)sA], E[(int)sB], sT) * (0.86 + 0.28 * big);
+        col = lerp(col, earth, earthW * 0.92);
+    }
     // 零星的小色斑：40 厘米一格，约 6% 的格里画一个圆点，离远了淡掉（A1-10）
     float2 dc = floor(L.xy / 40.0);
     float h = frac(sin(dot(dc, float2(12.9898, 78.233))) * 43758.5453);
@@ -281,8 +306,8 @@ else
     float shade = WallShade;
     if (driver < RiverCm + wob * 4.0) { idx = 10.0; shade = 1.0; }
     float u = (idx + 0.5) / cells;
-    float3 dark = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.25), 0).rgb;
-    float3 light = Texture2DSampleLevel(Palette, PaletteSampler, float2(u, 0.75), 0).rgb;
+    float3 dark = lerp(Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sA * 2.0 + 0.5) / 8.0), 0).rgb, Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sB * 2.0 + 0.5) / 8.0), 0).rgb, sT);
+    float3 light = lerp(Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sA * 2.0 + 1.5) / 8.0), 0).rgb, Texture2DSampleLevel(Palette, PaletteSampler, float2(u, (sB * 2.0 + 1.5) / 8.0), 0).rgb, sT);
     // 侧面按高度有一点层次（像土层），不做条纹
     float strata = Texture2DSample(NoiseTex, NoiseTexSampler, float2(L.x + L.y, L.z * 3.0) / 300.0).g;
     col = lerp(dark, light, strata * 0.5) * shade;
@@ -306,7 +331,7 @@ c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0
 c.set_editor_property('code', HLSL)
 c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 names = ['LocalPos', 'Normal', 'WallShade', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'RiverCm', 'GridAlpha', 'GridCm',
-         'TileInfo', 'Palette', 'NoiseTex', 'HandDrawn', 'Time', 'CamPos', 'WorldPos', 'SunDir']
+         'TileInfo', 'Palette', 'NoiseTex', 'HandDrawn', 'Time', 'CamPos', 'WorldPos', 'SunDir', 'Season', 'EarthWarp', 'DistrictInfo']
 inputs = []
 for name in names:
     ci = unreal.CustomInput()
@@ -314,19 +339,21 @@ for name in names:
     inputs.append(ci)
 c.set_editor_property('inputs', inputs)
 
+PARAM_EXPR = {}
 lp = mel.create_material_expression(mat, unreal.MaterialExpressionLocalPosition, -900, -500)
 mel.connect_material_expressions(lp, '', c, 'LocalPos')
 vn = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS, -900, -430)
 mel.connect_material_expressions(vn, '', c, 'Normal')
 y = -360
 for name, value in [('WallShade', 0.8), ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0), ('NoiseCm', 22.0),
-                    ('BeachCm', 26.0), ('RiverCm', 20.0), ('GridAlpha', 0.12), ('GridCm', 1.5)]:
+                    ('BeachCm', 26.0), ('RiverCm', 20.0), ('GridAlpha', 0.12), ('GridCm', 1.5), ('Season', 1.0), ('EarthWarp', 70.0)]:
     p = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, y)
     p.set_editor_property('parameter_name', name)
     p.set_editor_property('default_value', value)
     mel.connect_material_expressions(p, '', c, name)
+    PARAM_EXPR[name] = p
     y += 70
-for name, tex in [('TileInfo', unreal.load_asset(DEFAULT_TEX)), ('Palette', palette), ('NoiseTex', noise)]:
+for name, tex in [('TileInfo', unreal.load_asset(DEFAULT_TEX)), ('Palette', palette), ('NoiseTex', noise), ('DistrictInfo', unreal.load_asset('/Engine/EngineResources/Black'))]:
     p = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObjectParameter, -900, y)
     p.set_editor_property('parameter_name', name)
     p.set_editor_property('texture', tex)
@@ -353,6 +380,46 @@ sun_rgb.set_editor_property('a', False)
 mel.connect_material_expressions(sun, '', sun_rgb, '')
 mel.connect_material_expressions(sun_rgb, '', c, 'SunDir')
 mel.connect_material_property(c, '', unreal.MaterialProperty.MP_BASE_COLOR)
+# 深渊（画风重做，用户 2026-11-01 定）：没见过的格子整格挖空，露出下面的深渊（迷雾后处理画）。迷雾图同 M_XWFogPost：一格一像素，G = 见过。
+# 墙（格边的崖）按法线往里挪 3 厘米再判格：墙属于高的那格
+SEEN_HLSL = r'''
+if (FogOn < 0.5) { return 1.0; }
+float R = HexRadius;
+float2 q = LocalPos.xy - normalize(Normal).xy * 3.0;
+float qf = (0.57735027 * q.x - q.y / 3.0) / R;
+float rf = (0.66666667 * q.y) / R;
+float sf = -qf - rf;
+float rq = round(qf), rr = round(rf), rs = round(sf);
+float dq = abs(rq - qf), dr = abs(rr - rf), ds = abs(rs - sf);
+if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
+if (rr < 0.0 || rr > MapH - 1.0) { return 0.0; }
+float c = rq + floor(rr * 0.5);
+c = c - MapW * floor(c / MapW);
+return Texture2DSampleLevel(FogInfo, FogInfoSampler, (float2(c, rr) + 0.5) / float2(MapW, MapH), 0).g;
+'''
+mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
+seen = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 400)
+seen.set_editor_property('code', SEEN_HLSL)
+seen.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+seen_inputs = []
+for name in ['LocalPos', 'Normal', 'HexRadius', 'MapW', 'MapH', 'FogInfo', 'FogOn']:
+    ci = unreal.CustomInput()
+    ci.set_editor_property('input_name', name)
+    seen_inputs.append(ci)
+seen.set_editor_property('inputs', seen_inputs)
+mel.connect_material_expressions(lp, '', seen, 'LocalPos')
+mel.connect_material_expressions(vn, '', seen, 'Normal')
+fog_tex = mel.create_material_expression(mat, unreal.MaterialExpressionTextureObjectParameter, -900, y + 400)
+fog_tex.set_editor_property('parameter_name', 'FogInfo')
+fog_tex.set_editor_property('texture', unreal.load_asset(DEFAULT_TEX))
+mel.connect_material_expressions(fog_tex, '', seen, 'FogInfo')
+fog_on = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, y + 560)
+fog_on.set_editor_property('parameter_name', 'FogOn')
+fog_on.set_editor_property('default_value', 0.0)
+mel.connect_material_expressions(fog_on, '', seen, 'FogOn')
+for name in ['HexRadius', 'MapW', 'MapH']:
+    mel.connect_material_expressions(PARAM_EXPR[name], '', seen, name)
+mel.connect_material_property(seen, '', unreal.MaterialProperty.MP_OPACITY_MASK)
 rough = mel.create_material_expression(mat, unreal.MaterialExpressionConstant, -300, 200)
 rough.set_editor_property('r', 1.0)
 mel.connect_material_property(rough, '', unreal.MaterialProperty.MP_ROUGHNESS)

@@ -35,6 +35,7 @@
 | `XW:LLM/XWModelDesk` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `XW:Look/XWLookSubsystem` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWArtTestHex` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
+| `XW:Render/XWLambLook` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCameraPawn` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWMapCharacterLayer` | [ART.PaperDoll](../3-Art/Visual/角色纸娃娃.md) |
 | `XW:Render/XWMapDecor` | [ART.MapModels](../3-Art/Visual/地图模型.md) |

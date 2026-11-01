@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWMapLabelLayer.h"
+#include "Render/XWLambLook.h"
 
 #include "Render/XWMapRenderer.h"
 #include "UI/XWStyle.h"
@@ -50,6 +51,7 @@ namespace
 		{
 			FVector2D Px;
 			if (!FSceneView::ProjectWorldToScreen(World, ViewRect, ViewProjection, Px)) { return false; }
+			Px = XWFisheye::RenderToDisplay(Px - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼（画风重做）
 			Out = FVector2f(Px.X * PixelToLocal.X, Px.Y * PixelToLocal.Y);
 			return Out.X > -200.0f && Out.Y > -200.0f && Out.X < LocalSize.X + 200.0f && Out.Y < LocalSize.Y + 200.0f;
 		}

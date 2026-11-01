@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWTileResourceLayer.h"
+#include "Render/XWLambLook.h"
 
 #include "UI/XWStyle.h"
 #include "Render/XWMapRenderer.h"
@@ -211,6 +212,7 @@ int32 SXWTileResourceLayer::OnPaint(const FPaintArgs& Args, const FGeometry& All
 		{
 			continue;
 		}
+		ScreenPx = XWFisheye::RenderToDisplay(ScreenPx - FVector2D(ViewRect.Min), FVector2D(ViewRect.Size())) + FVector2D(ViewRect.Min);   // 鱼眼（画风重做）
 
 		const FVector2D Centre(ScreenPx.X * PixelToLocal.X, ScreenPx.Y * PixelToLocal.Y + MarkerOffsetY);
 		if (Centre.X < -ResourceScreenMargin || Centre.Y < -ResourceScreenMargin

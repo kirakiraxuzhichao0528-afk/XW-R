@@ -66,7 +66,7 @@ float depth = SceneTextureLookup(uv, PPI_SceneDepth, false).r;
 float customDepth = SceneTextureLookup(uv, PPI_CustomDepth, false).r;
 float3 L = P / MapScale;
 float3 Cam = (CamPos - Origin) / MapScale;
-bool bSky = depth > 1.0e6;
+bool bSky = depth > 1.0e5;   // 天空：自做天空球在 2 千米外（画风重做），地图最远不到 1 千米
 bool bTree = !bSky && customDepth <= depth + 1.0;   // 理性之树（写自定义深度）：不压色
 float3 ray = L - Cam;
 float dist = length(ray);
@@ -125,7 +125,42 @@ if (!bSky && !bTree)
         col *= 1.0 - ShadowStrength * sh * f.y;
     }
 }
-if (!bTree && (!bSky || (dir.z < 0.0 && t0 > 0.0)))
+// 深渊（画风重做，用户 2026-11-01 定，样张 Scripts/three/style_abyss.html）：没见过的格子地表挖空（M_XWTerrain 的遮罩），
+// 见过的格子边上有落下去的崖壁（写自定义深度，这里不压色）；剩下没见过的一切 —— 天空朝下、水面、站在没见过格子上的模型 ——
+// 压成暗紫色的深渊：慢慢流的云纹越往深处越暗，飘着紫色光点，黑暗里一对对红眼在眨。纹样取在深渊底那个水平面的交点
+bool bAbyssPx = Abyss > 0.5 && !bTree && (!bSky || dir.z < 0.0);
+if (bAbyssPx)
+{
+    float ta = abs(dir.z) > 1e-4 ? (AbyssZ - Cam.z) / dir.z : -1.0;
+    float2 ap = ta > 0.0 ? Cam.xy + dir.xy * ta : L.xy;
+    float n1 = Texture2DSample(CloudTex, CloudTexSampler, ap / 5200.0 + T * float2(0.0009, 0.0005)).r;
+    float n2 = Texture2DSample(CloudTex, CloudTexSampler, ap / 2100.0 - T * float2(0.0013, 0.0008) + 0.3).r;
+    float c = n1 * 0.6 + n2 * 0.4;
+    float3 ab = lerp(AbyssDeep.rgb, AbyssGlow.rgb, smoothstep(0.35, 0.9, c));
+    // 光点：每 70 厘米一格，少数格子里一颗，按时间慢慢往上（这里是往一个方向漂）并闪
+    float2 mp = ap / 70.0 + float2(0.0, T * 0.15);
+    float2 mc = floor(mp), mf = frac(mp) - 0.5;
+    float mh = frac(sin(dot(mc, float2(127.1, 311.7))) * 43758.5453);
+    ab += AbyssGlow.rgb * 2.5 * step(0.93, mh) * smoothstep(0.12, 0.0, length(mf)) * (0.6 + 0.4 * sin(T * 2.0 + mh * 40.0));
+    // 红眼：每 900 厘米一格，一成格子里有一对，按自己的节奏眨
+    float2 ep = ap / 900.0;
+    float2 ec = floor(ep), ef = frac(ep);
+    float eh = frac(sin(dot(ec, float2(269.5, 183.3))) * 43758.5453);
+    if (eh > 0.9)
+    {
+        float2 o = float2(0.3 + 0.4 * frac(eh * 13.7), 0.3 + 0.4 * frac(eh * 7.3));
+        float open = step(0.06, frac(T / (4.0 + 5.0 * frac(eh * 3.1)) + eh));
+        for (int k = -1; k <= 1; k += 2)
+        {
+            float2 d2 = (ef - o - float2(k * 0.045, 0.0)) / float2(0.03, 0.016 * open + 0.001);
+            ab += EyeColor.rgb * 6.0 * smoothstep(1.0, 0.4, length(d2));
+        }
+    }
+    ab *= View.PreExposure * AbyssBright;
+    col = bSky ? ab : lerp(ab, col, smoothstep(0.0, 0.85, seen));
+    if (bSky) { seen = 1.0; }   // 天空朝下已经画成深渊，下面的薄云不叠
+}
+if (!bTree && Abyss < 0.5 && (!bSky || (dir.z < 0.0 && t0 > 0.0)))
 {
     // 蓝灰云底：平涂 + 很淡的云纹，慢慢流动；纹样取在下层云片的交点（高的模型和周围地面取到同一处，看不出轮廓）
     float2 bp = t0 > 0.0 ? h0 : L.xy;
@@ -138,15 +173,15 @@ if (!bTree && (!bSky || (dir.z < 0.0 && t0 > 0.0)))
 
 // 薄云：先下层后上层；没见过的像素不管深度都叠，看得见的按深度判断前后
 float pre = View.PreExposure * Brightness;
-bool bAny = seen < 0.5 || bSky;
-if (t0 > 0.0 && (bAny || t0 < dist))
+bool bAny = Abyss < 0.5 && (seen < 0.5 || bSky);   // 深渊时不叠薄云
+if (Abyss < 0.5 && t0 > 0.0 && (bAny || t0 < dist))
 {
     float2 c0 = F.Eval(CloudTex, CloudTexSampler, CloudMask, CloudMaskSampler, h0, T, mmin, MaskStep, msize,
                        TileA0, TileB0, Angle0, Seed0, Flow, Cover, Opacity, EdgeMin, EdgeMax, CloudWarp);
     float a0 = c0.x * Alpha0;
     col = lerp(col, F.Colour(c0, a0, LitColor.rgb * Lit0, ShadeColor.rgb) * pre, a0);
 }
-if (t1 > 0.0 && (bAny || t1 < dist))
+if (Abyss < 0.5 && t1 > 0.0 && (bAny || t1 < dist))
 {
     float2 c1 = F.Eval(CloudTex, CloudTexSampler, CloudMask, CloudMaskSampler, h1, T, mmin, MaskStep, msize,
                        TileA1, TileB1, Angle1, Seed1, Flow, Cover, Opacity, EdgeMin, EdgeMax, CloudWarp);
@@ -162,8 +197,9 @@ SCALARS = [('MapW', 1.0), ('MapH', 1.0), ('HexRadius', 115.4701), ('MapScale', 1
            ('LayerZ0', 0.0), ('TileA0', 3200.0), ('TileB0', 1300.0), ('Angle0', 0.55), ('Seed0', 0.0), ('Alpha0', 0.85), ('Lit0', 0.92),
            ('LayerZ1', 0.0), ('TileA1', 5120.0), ('TileB1', 2080.0), ('Angle1', 3.7), ('Seed1', 0.41), ('Alpha1', 0.7), ('Lit1', 1.0),
            ('Flow', 25.0), ('Cover', 0.5), ('Opacity', 0.7), ('EdgeMin', 0.3), ('EdgeMax', 0.9), ('CloudWarp', 140.0),
-           ('Brightness', 1.0), ('ShadowStrength', 0.0)]
-VECTORS = [('SeenTint', unreal.LinearColor(0.93, 0.97, 1.07, 1.0)), ('VoidColor', unreal.LinearColor(0.27, 0.30, 0.40, 1.0)),
+           ('Brightness', 1.0), ('ShadowStrength', 0.0), ('Abyss', 1.0), ('AbyssZ', -900.0), ('AbyssBright', 1.0)]
+VECTORS = [('AbyssDeep', unreal.LinearColor(0.004, 0.0015, 0.008, 1.0)), ('AbyssGlow', unreal.LinearColor(0.05, 0.012, 0.09, 1.0)), ('EyeColor', unreal.LinearColor(1.0, 0.05, 0.03, 1.0)),
+           ('SeenTint', unreal.LinearColor(0.93, 0.97, 1.07, 1.0)), ('VoidColor', unreal.LinearColor(0.27, 0.30, 0.40, 1.0)),
            ('LitColor', unreal.LinearColor(0.97, 0.975, 0.99, 1.0)), ('ShadeColor', unreal.LinearColor(0.60, 0.65, 0.78, 1.0)),
            ('SunXY', unreal.LinearColor(-0.58, 0.58, 0.0, 0.0))]   # 同云贴图烘明暗的太阳（-0.45, 0.45, 0.77）：每抬高 1 厘米水平偏多少
 

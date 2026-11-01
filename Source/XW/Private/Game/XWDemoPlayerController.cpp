@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Game/XWDemoPlayerController.h"
+#include "Render/XWLambLook.h"
 #include "World/BattleState.h"
 #include "World/SignatureSkills.h"
 #include "World/Spatial.h"
@@ -414,6 +415,7 @@ void AXWDemoPlayerController::BuildGameHud()
 					if (!WeakThis.IsValid()) { return TOptional<FSlateRenderTransform>(); }
 					WeakThis->GetViewportSize(SizeX, SizeY);
 					if (SizeX <= 0 || !WeakThis->ProjectWorldLocationToScreen(WeakThis->WhisperAt + FVector(0.0, 0.0, 30.0), Px)) { return FSlateRenderTransform(FVector2f(-9999.0f, -9999.0f)); }
+					Px = XWFisheye::RenderToDisplay(Px, FVector2D(SizeX, SizeY));   // 鱼眼（画风重做）
 					const float Dpi = FMath::Max(0.1f, GetDefault<UUserInterfaceSettings>()->GetDPIScaleBasedOnSize(FIntPoint(SizeX, SizeY)));
 					return FSlateRenderTransform(FVector2f((float)Px.X / Dpi - 320.0f, (float)Px.Y / Dpi - 56.0f));
 				})
@@ -781,7 +783,11 @@ int32 AXWDemoPlayerController::PickTileAtScreen(const FVector2D& ScreenPx) const
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const AXWMapRenderer* Renderer = Mode ? Mode->GetMapRenderer() : nullptr;
 	FVector Origin, Direction;
-	if (!Renderer || !DeprojectScreenPositionToWorld(ScreenPx.X, ScreenPx.Y, Origin, Direction)) { return INDEX_NONE; }
+	// 鱼眼（画风重做）：屏幕上看到的点是渲染图里另一点，先换回去再反投影
+	int32 SizeX = 0, SizeY = 0;
+	GetViewportSize(SizeX, SizeY);
+	const FVector2D Px = XWFisheye::DisplayToRender(ScreenPx, FVector2D(SizeX, SizeY));
+	if (!Renderer || !DeprojectScreenPositionToWorld(Px.X, Px.Y, Origin, Direction)) { return INDEX_NONE; }
 	return Renderer->PickTile(Origin, Direction);
 }
 
