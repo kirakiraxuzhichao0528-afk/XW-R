@@ -49,19 +49,14 @@ function lantern(B, g, x, y, z, col = 0xffc070) {
 	B.add(C.wood_dk, new THREE.ConeGeometry(0.022, 0.02, 6), T(x, y + 0.03, z));
 	const h = halo(col, 0.3, 'lamp'); h.position.set(x, y, z); g.add(h);
 }
-// 草地格（神木林）：苔地、一圈矮界石
+// 草地格（神木林）：几团苔（用户 2026-11-01 定不要格子底板与格边一圈石）
 function grassBase(B, seed) {
 	const r = rng(seed);
-	B.add(C.stone2, new THREE.CylinderGeometry(0.98, 1.0, PH, 6).translate(0, PH / 2, 0));
-	B.add({ col: 0x5f7a46 }, new THREE.CylinderGeometry(0.965, 0.965, 0.008, 6).translate(0, PH + 0.004, 0));
-	for (let k = 0; k < 22; k++) { const a = k / 22 * 6.28, rr = 0.86; B.add(k % 3 ? C.stone : C.stone2, jitter(new THREE.DodecahedronGeometry(0.035 + r() * 0.015, 0), 0.01, k), T(Math.cos(a) * rr, PH + 0.02, Math.sin(a) * rr, r(), r() * 3, 0, 1, 0.8, 1)); }
 	for (let k = 0; k < 9; k++) { const a = r() * 6.28, rr = 0.3 + r() * 0.5; B.add({ fol: 'shrub' }, jitter(new THREE.IcosahedronGeometry(0.04 + r() * 0.03, 1), 0.01, k), T(Math.cos(a) * rr, PH + 0.01, Math.sin(a) * rr, 0, 0, 0, 1, 0.45, 1)); }
 }
-// 水格（港口）：水面在格子顶面，水下石基
+// 水格（港口）：只有水面上的波纹（用户 2026-11-01 定不要格子底板）
 function waterBase(B, seed) {
 	const r = rng(seed);
-	B.add(0x173f4a, new THREE.CylinderGeometry(0.98, 1.0, PH - 0.02, 6).translate(0, (PH - 0.02) / 2, 0));
-	B.add({ col: 0x2f8f9c, snow: false }, new THREE.CylinderGeometry(0.975, 0.975, 0.006, 6).translate(0, PH - 0.017, 0));
 	for (let k = 0; k < 7; k++) { const a = r() * 6.28, rr = 0.3 + r() * 0.55; B.add({ col: 0xbfeee8, snow: false }, new THREE.TorusGeometry(0.04 + r() * 0.04, 0.004, 3, 16, 3.5), T(Math.cos(a) * rr, PH - 0.012, Math.sin(a) * rr, -Math.PI / 2, 0, r() * 6)); }
 }
 

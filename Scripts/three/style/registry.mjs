@@ -6,6 +6,9 @@ import { barracks, forge, market, harbor, grove, council, bardPlaza } from './ba
 import { arena, envoy } from './batch2.mjs';
 import { GOD_DISTRICTS, godDistrict, godBuilding } from './batch3.mjs';
 import { improvement } from './batch5.mjs';
+import { FLORA, floraCluster, oasis, iceFloe, geoVent, volcano } from './batch7.mjs';
+import { NATURAL, CAPS, SKIRTS, naturalWonder, cap, skirt } from './batch8.mjs';
+import { WONDERS, builtWonder } from './batch9.mjs';
 
 const M = [];
 let BATCH = 1;
@@ -78,5 +81,27 @@ for (const [id, zh] of [['Farm', '麦田'], ['Mine', '矿井'], ['Quarry', '采�
 BATCH = 6;
 for (const [id, zh] of [['TideFishery', '祭潮渔场'], ['BurnField', '火耕田'], ['WatchQuarry', '哨石场'], ['SerpentDen', '蛇窟'], ['DreamGarden', '梦花园'], ['FrostMine', '冻土矿'], ['HunterCamp', '猎营'], ['YellowFlowerField', '黄花田'], ['SlumberStones', '镇眠石圈'], ['StarPlatform', '观星石台'], ['SacrificeStone', '献祭石台'], ['MoltingNest', '蜕壳巢']]) add(`Lamb_Imp_${id}`, civ => improvement(id, { civ }), 'body', { note: zh, water: WATER_IMP.has(id), tall: 1.4 });
 for (const [id, zh] of [['Building1', '工地 1 档'], ['Building2', '工地 2 档'], ['Building3', '工地 3 档'], ['Pillaged', '被破坏']]) add(`Lamb_State_${id}`, civ => improvement(id, { civ }), 'body', { note: zh, tall: 1.6 });
+
+// ---------- 第 7 批：植被装饰组（MapDecor.csv 用）：每种一簇两个变体 ----------
+BATCH = 7;
+for (const kind of Object.keys(FLORA)) for (const [v, seed] of [['A', 1], ['B', 2]]) add(`Lamb_Flora_${kind}_${v}`, () => floraCluster(kind, seed), 'body', { note: kind, water: kind.startsWith('Reef'), tall: 1.0 });
+add('Lamb_Feature_Oasis', () => oasis(3), 'body', { note: '绿洲', tall: 1.2 });
+add('Lamb_Feature_IceFloe', () => iceFloe(4), 'body', { note: '浮冰', water: true, tall: 1.0 });
+add('Lamb_Feature_GeoVent', () => geoVent(5), 'body', { note: '地热裂缝', tall: 1.0 });
+add('Lamb_Feature_Volcano', () => volcano(6), 'body', { note: '火山', tall: 1.4 });
+
+// ---------- 第 8 批：天然神迹（WonderLook.csv 的 Main / Side / Cap / Skirt） ----------
+BATCH = 8;
+const WATER_NW = new Set(['BoneReef', 'TearLake', 'StillSea', 'HiddenBay', 'MawAbyss']);
+for (const id of Object.keys(NATURAL)) {
+	add(`Lamb_NW_${id}_Main`, () => naturalWonder(id, 'Main'), 'body', { note: `${id} 主格`, water: WATER_NW.has(id), tall: 2.2 });
+	if (NATURAL[id][1]) add(`Lamb_NW_${id}_Side`, () => naturalWonder(id, 'Side'), 'body', { note: `${id} 侧格`, water: WATER_NW.has(id), tall: 2.0 });
+}
+for (const k of Object.keys(CAPS)) add(`Lamb_NW_Cap_${k}`, () => cap(k), 'body', { note: `高台 ${k}`, tall: 1 });
+for (const k of Object.keys(SKIRTS)) add(`Lamb_NW_Skirt_${k}`, () => skirt(k), 'body', { note: `侧壁 ${k}`, tall: 1 });
+
+// ---------- 第 9 批：构筑神迹（Lamb_CW_<Id>，渲染器按这个名字找） ----------
+BATCH = 9;
+for (const id of Object.keys(WONDERS)) add(`Lamb_CW_${id}`, civ => builtWonder(id, { civ }), 'body', { note: id, tall: 2.8 });
 
 export const STYLE_MODELS = M;

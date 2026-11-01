@@ -1,0 +1,6479 @@
+{
+ "Prim_Reeds_A": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Reeds_B": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Coral_A": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Coral_B": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Coral_C": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_IceFloe_A": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_IceFloe_B": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_VolcanoCrater": {
+  "react": "lava",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     28,
+     0
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     0,
+     27,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_GeoVent_A": {
+  "react": "lava",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "steam",
+    "pos": [
+     0,
+     14,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_GeoVent_B": {
+  "react": "lava",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "steam",
+    "pos": [
+     0,
+     30,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Group_Grass_Bushes": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Grass_Tree": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "leaves",
+    "pos": [
+     0,
+     37.4,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Group_Grass_Flowers": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Plains_TallGrass": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Plains_Acacia": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Plains_Stones": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Desert_Rocks": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Desert_Tamarisk": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Desert_CamelThorn": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Desert_Saxaul": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Desert_Dune": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Tundra_Shrubs": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Tundra_LichenRocks": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Tundra_DeadTree": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Plains_Needlegrass": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Plains_Sagebrush": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Tundra_DwarfWillow": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Tundra_Hummocks": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Snow_Rocks": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Snow_Pines": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_Oak": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "leaves",
+    "pos": [
+     0,
+     34.6,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Tree_Beech": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "leaves",
+    "pos": [
+     0,
+     35,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Tree_Ash": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "leaves",
+    "pos": [
+     0,
+     32.2,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Bush_Forest": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_Spruce_A": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_Spruce_B": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_Larch": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_SnowSpruce_A": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_SnowSpruce_B": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_Buttress_A": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "leaves",
+    "pos": [
+     0,
+     41.6,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Tree_Buttress_B": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "leaves",
+    "pos": [
+     0,
+     35.2,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Tree_Palm_A": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_Palm_B": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Rain_Understory": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Tree_Cypress": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Marsh_Pool": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     0,
+     0.5,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Oasis_A": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Oasis_B": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Flood_WetGrass": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Flood_Reeds": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Volcanic_Ferns": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Volcanic_MossRocks": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Group_Volcanic_Snag": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     1,
+     26,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Basalt_Columns": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_District_CityCenter": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     0,
+     5.4,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_District_HolySite": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "bell",
+    "pos": [
+     -50,
+     59,
+     -64
+    ]
+   }
+  ]
+ },
+ "Prim_District_Preserve": {
+  "react": "tree",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "leaves",
+    "pos": [
+     0,
+     40,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_District_GovernmentPlaza": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     7,
+     28.3,
+     104
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     16.9,
+     34.5,
+     98.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     25.2,
+     27.2,
+     93.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     39.2,
+     27.1,
+     85.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     54.2,
+     35.1,
+     76.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     68.1,
+     28,
+     68.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     76.8,
+     34.8,
+     63.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     86.3,
+     27.6,
+     58.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     44,
+     46.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     43.5,
+     32.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     45,
+     21.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     46.7,
+     15.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     44.8,
+     -14
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     45.9,
+     -25.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     46.2,
+     -37.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     42.5,
+     -47
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     82.8,
+     44.1,
+     -60.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     78.4,
+     53,
+     -62.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     69.8,
+     44.3,
+     -67.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     56.4,
+     44.7,
+     -75.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     39.3,
+     44.6,
+     -85.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     24.9,
+     54.7,
+     -93.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     16,
+     52.8,
+     -98.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     7.5,
+     53,
+     -103.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -10.1,
+     43.3,
+     -102.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -20.4,
+     55.5,
+     -96.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -25.4,
+     53.4,
+     -93.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -34.4,
+     53.5,
+     -88.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -54.5,
+     45.5,
+     -76.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -64.7,
+     55.5,
+     -70.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -80.1,
+     54,
+     -61.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -84.3,
+     42.2,
+     -59.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     46.5,
+     -39.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     44.5,
+     -28.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     45.3,
+     -23.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     43.2,
+     -8.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     46.7,
+     15.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     44,
+     21.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     44.4,
+     36.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     43.4,
+     41.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -87.1,
+     35.1,
+     57.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -74.9,
+     34.4,
+     64.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -66.8,
+     25.8,
+     69.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -56.5,
+     28.9,
+     75.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -34.6,
+     27.2,
+     88.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -29.6,
+     36.9,
+     91
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -13.9,
+     28.5,
+     100
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -9.4,
+     24.5,
+     102.6
+    ]
+   }
+  ]
+ },
+ "Prim_District_Workshop": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     6.7,
+     34.3,
+     105
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     5.8,
+     2,
+     93.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     16.3,
+     26.4,
+     99.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     26.3,
+     23.7,
+     93.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     35.3,
+     33.4,
+     88.5
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     33.9,
+     2,
+     76.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     54.7,
+     20.9,
+     77.3
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     54.6,
+     2,
+     64.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     65.4,
+     32.4,
+     71.1
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     64.1,
+     2,
+     59.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     74.3,
+     24.7,
+     66
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     83.1,
+     31.6,
+     60.9
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     81.6,
+     2,
+     49.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     26.1,
+     47
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     35.7,
+     37.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     28.3,
+     25.6
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     83.5,
+     2,
+     20.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     26.7,
+     14.4
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     83.5,
+     2,
+     9.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     29.6,
+     -8.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     34.7,
+     -17.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     38.3,
+     -27.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     30.4,
+     -38.9
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     83.5,
+     2,
+     -43.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     87.5,
+     42.3,
+     -58.4
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     77.5,
+     2,
+     -51.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     77.4,
+     29,
+     -64.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     66.3,
+     38.7,
+     -70.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     56.6,
+     43,
+     -76.2
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     48.7,
+     2,
+     -68.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     39.6,
+     30.7,
+     -86
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     29,
+     2,
+     -79.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     29.3,
+     32.9,
+     -92
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     20.2,
+     2,
+     -84.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     20.7,
+     34.1,
+     -96.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     10.4,
+     42,
+     -102.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -6.9,
+     32.3,
+     -104.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -17.4,
+     38.5,
+     -98.8
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -17.2,
+     2,
+     -86.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -27.8,
+     32.4,
+     -92.8
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -26.2,
+     2,
+     -81.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -35.8,
+     36.4,
+     -88.2
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -34.1,
+     2,
+     -76.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -54.6,
+     34.7,
+     -77.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -64.4,
+     28.6,
+     -71.7
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -62.8,
+     2,
+     -60.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -72.8,
+     37.3,
+     -66.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -82.1,
+     42.1,
+     -61.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     31,
+     -47
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -83.5,
+     2,
+     -42.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     32.7,
+     -37
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     28.3,
+     -24.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     37.8,
+     -13.5
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -83.5,
+     2,
+     -9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     35.3,
+     8.7
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -83.5,
+     2,
+     14.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     29.9,
+     21
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     24,
+     31.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     31.2,
+     42.6
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -83.5,
+     2,
+     46.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -87.9,
+     30.3,
+     58.2
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -78.7,
+     2,
+     51
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -79.3,
+     36,
+     63.1
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -68.7,
+     2,
+     56.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -68.6,
+     27.2,
+     69.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -58.9,
+     23,
+     74.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -40.2,
+     20.5,
+     85.7
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -31,
+     2,
+     78.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -32,
+     30.2,
+     90.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -23.2,
+     35.6,
+     95.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -12.7,
+     26.8,
+     101.5
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -2.4,
+     2,
+     95
+    ]
+   }
+  ]
+ },
+ "Prim_District_Commercial": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     5.9,
+     27,
+     105.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     14.7,
+     40,
+     100.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     25.6,
+     28.4,
+     93.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     35,
+     27.7,
+     88.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     54.5,
+     28.6,
+     77.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     64,
+     27.7,
+     71.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     78.9,
+     29.3,
+     63.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     83.1,
+     37.6,
+     60.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.9,
+     46.5,
+     40.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.5,
+     47.6,
+     35.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.5,
+     46.6,
+     19.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.5,
+     46.7,
+     10
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.5,
+     49.5,
+     -16.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.5,
+     47.8,
+     -20.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.9,
+     46.1,
+     -38
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     36.2,
+     -42.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     82.4,
+     48.2,
+     -61.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     72.3,
+     58.9,
+     -67.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     63.8,
+     47,
+     -72.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     54,
+     58.9,
+     -78.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     40.5,
+     48.2,
+     -85.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     31.6,
+     57.2,
+     -91
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     22.6,
+     48.3,
+     -96.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     11.7,
+     54.9,
+     -101.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -6.2,
+     50,
+     -105.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -23,
+     57.4,
+     -96
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -32.8,
+     49.4,
+     -90.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -40.9,
+     46.1,
+     -85.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -53.6,
+     57,
+     -78.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -67.5,
+     46.7,
+     -70.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -75.6,
+     46.9,
+     -65.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -79.1,
+     45,
+     -62.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     38.5,
+     -47.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.5,
+     49.1,
+     -36.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.5,
+     49.5,
+     -16.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     35.8,
+     -7.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.9,
+     46.4,
+     15.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.9,
+     37.8,
+     21.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.9,
+     36.4,
+     39.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.9,
+     41.6,
+     47.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -87.7,
+     29.3,
+     58
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -76.9,
+     37.3,
+     64.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -66.1,
+     29,
+     70.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -56.6,
+     24.2,
+     76
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -40.2,
+     37.5,
+     85.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -24.6,
+     39.7,
+     94.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -20.4,
+     27.2,
+     96.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -12.2,
+     37.9,
+     101.9
+    ]
+   }
+  ]
+ },
+ "Prim_District_BardPlaza": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     10.7,
+     36.8,
+     102.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     19.2,
+     36.2,
+     97.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     30,
+     29.7,
+     91.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     39.8,
+     28.2,
+     85.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     59.1,
+     27.6,
+     74.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     63.3,
+     28.5,
+     72.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     72.9,
+     35.4,
+     66.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     86.5,
+     27.3,
+     58.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     37.3,
+     47.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     37.5,
+     31.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.5,
+     48,
+     20.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.9,
+     37.9,
+     9.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.9,
+     36.5,
+     -14.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.9,
+     45.4,
+     -20.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.5,
+     50,
+     -31.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     94.3,
+     35.7,
+     -43.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     82.2,
+     48.5,
+     -61.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     73.2,
+     47.5,
+     -66.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     63.4,
+     46.5,
+     -71.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     54.7,
+     43.5,
+     -76.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     32.9,
+     50,
+     -90.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     28.9,
+     50.1,
+     -92.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     17,
+     44.9,
+     -98.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     8.5,
+     41.5,
+     -103.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -11.5,
+     47.4,
+     -102.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -14.9,
+     49.9,
+     -100.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -25.7,
+     48.8,
+     -94.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -35.7,
+     43.6,
+     -87.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -58.8,
+     44.5,
+     -74.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -69.7,
+     48.8,
+     -68.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -78.3,
+     46.9,
+     -63.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -81,
+     47.2,
+     -62.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     36.7,
+     -47.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     40,
+     -37.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.5,
+     48.3,
+     -25.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.5,
+     47.9,
+     -14.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.9,
+     44.8,
+     8.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.5,
+     49.9,
+     27.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     38.1,
+     38.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -94.3,
+     36.9,
+     47.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -88.4,
+     37.7,
+     57.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -73,
+     39.2,
+     66.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -64.4,
+     26.1,
+     71.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -60.9,
+     37,
+     73.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -33.4,
+     39.6,
+     89.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -23.1,
+     29.2,
+     95.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -18.1,
+     28.1,
+     98
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -5.3,
+     35.1,
+     105.9
+    ]
+   }
+  ]
+ },
+ "Prim_District_EnvoyQuarter": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     10.6,
+     26.1,
+     101.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     15.1,
+     35.8,
+     99.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     23.9,
+     34.4,
+     94.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     37.2,
+     36.6,
+     86.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     54.8,
+     29,
+     76.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     70.8,
+     36.8,
+     67.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     81.1,
+     37,
+     61.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     87.8,
+     23.2,
+     57.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     35.4,
+     41.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     44.9,
+     30.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     46.2,
+     19
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     44.1,
+     8.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     45.1,
+     -8.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     43.7,
+     -19.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     44.5,
+     -34.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     93.6,
+     36.7,
+     -45.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     87.1,
+     52.8,
+     -57.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     75,
+     43.5,
+     -64.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     66.1,
+     53.5,
+     -69.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     61.3,
+     45.6,
+     -72.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     34.5,
+     54,
+     -88.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     25.8,
+     43.9,
+     -93.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     17.5,
+     43.7,
+     -98
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     8.2,
+     54.1,
+     -103.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -6.6,
+     53.4,
+     -104.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -15.5,
+     52.8,
+     -99.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -29.2,
+     45.5,
+     -91.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -38,
+     44,
+     -86.1
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -59.3,
+     45.3,
+     -73.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -64.2,
+     45.1,
+     -71
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -73.6,
+     44.9,
+     -65.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -82.8,
+     44.2,
+     -60.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     45,
+     -46.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     46.2,
+     -29
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     36.6,
+     -22.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     42.7,
+     -12.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     44.4,
+     13.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     46.5,
+     25.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     44.2,
+     36.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -93.6,
+     44.3,
+     46.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -86.7,
+     37,
+     58
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -71.2,
+     37,
+     67
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -62.6,
+     25.7,
+     71.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -54.2,
+     35.1,
+     76.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -39.3,
+     35.7,
+     85.4
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -30.4,
+     26.2,
+     90.5
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -21.2,
+     29,
+     95.8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -6.5,
+     26.2,
+     104.3
+    ]
+   }
+  ]
+ },
+ "Prim_House_Longhouse_A": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     26,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_House_Longhouse_B": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     26,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_Palace": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "bell",
+    "pos": [
+     -26,
+     53,
+     -14
+    ]
+   },
+   {
+    "kind": "fire",
+    "pos": [
+     14,
+     6,
+     28
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_Granary": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -3,
+     35.2,
+     -0.6
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_Barracks": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     26,
+     0
+    ]
+   },
+   {
+    "kind": "fire",
+    "pos": [
+     12,
+     5,
+     17
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_Smithy": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -22,
+     36.5,
+     -10
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     10,
+     10,
+     8
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     10,
+     12,
+     8
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_ElderHall": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     43,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_GrandTemple": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "bell",
+    "pos": [
+     -16,
+     61,
+     12
+    ]
+   },
+   {
+    "kind": "bell",
+    "pos": [
+     16,
+     61,
+     12
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_Forgeworks": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "spark",
+    "pos": [
+     0,
+     6,
+     9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -14,
+     57.5,
+     -10
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     57.5,
+     -10
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     14,
+     57.5,
+     -10
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_GuildHall": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "bell",
+    "pos": [
+     0,
+     64,
+     -8
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_NobleManor": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -7.8,
+     58.8,
+     -14.4
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_WelcomingAltar": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "fire",
+    "pos": [
+     0,
+     32,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_MoltingPool": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     0,
+     3,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Bld_Embassy": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -8.3,
+     58.6,
+     -2.7
+    ]
+   }
+  ]
+ },
+ "Prim_House_Adobe": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     6,
+     21,
+     -6
+    ]
+   }
+  ]
+ },
+ "Prim_House_Stilt": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     38,
+     -2
+    ]
+   }
+  ]
+ },
+ "Prim_House_LogSod": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -9,
+     27,
+     -4
+    ]
+   }
+  ]
+ },
+ "Prim_House_Domus": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -4.3,
+     41.6,
+     -2.8
+    ]
+   }
+  ]
+ },
+ "Prim_House_Insula": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -3.8,
+     48.8,
+     -2.6
+    ]
+   }
+  ]
+ },
+ "Prim_House_Villa": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -9.7,
+     39.7,
+     -6.1
+    ]
+   }
+  ]
+ },
+ "Prim_House_Courtyard": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -10,
+     18,
+     -10
+    ]
+   }
+  ]
+ },
+ "Prim_House_DongSon": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     34,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_House_Roundhouse": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     29,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_House_Broch": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     31,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_Farm": {
+  "react": "field",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Imp_Quarry": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -46,
+     15,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_Pasture": {
+  "react": "field",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Imp_Camp": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     5,
+     14
+    ]
+   },
+   {
+    "kind": "fire",
+    "pos": [
+     0,
+     3,
+     14
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_Plantation": {
+  "react": "field",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Imp_FishingBoats": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Imp_LumberMill": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     6,
+     24,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_OilWell": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     30,
+     34,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_NomadTents": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -30,
+     14,
+     -10
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     10,
+     11.2,
+     -30
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     30,
+     12.6,
+     20
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_TideFishery": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Imp_BurnField": {
+  "react": "field",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -29.9,
+     4,
+     -21.3
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -29.9,
+     4,
+     -21.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     35.9,
+     4,
+     6.9
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     35.9,
+     4,
+     6.9
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     24.2,
+     4,
+     -18.6
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     24.2,
+     4,
+     -18.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -30.5,
+     4,
+     29.2
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     -30.5,
+     4,
+     29.2
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     0.1,
+     4,
+     29.5
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     0.1,
+     4,
+     29.5
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_WatchQuarry": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -46,
+     15,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_DreamGarden": {
+  "react": "field",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Imp_YellowFlowerField": {
+  "react": "field",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Imp_SacrificeStone": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "fire",
+    "pos": [
+     -24,
+     9,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_Imp_MoltingNest": {
+  "react": "water",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_Imp_Outpost": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     10,
+     5,
+     10
+    ]
+   }
+  ]
+ },
+ "Prim_State_Pillaged": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -17.5,
+     2,
+     16.7
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     6,
+     2,
+     5.6
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     12.9,
+     2,
+     -13.1
+    ]
+   }
+  ]
+ },
+ "Prim_Yurt": {
+  "react": "building",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     22,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_NW_SleepEyeLake_Main": {
+  "react": "wonder",
+  "whisper": "「……谁在看着源头？」",
+  "fx": [
+   {
+    "type": "surface",
+    "shader": "eye",
+    "pos": [
+     0,
+     0.4,
+     0
+    ],
+    "radius": 78
+   },
+   {
+    "type": "surface",
+    "shader": "veil",
+    "pos": [
+     0,
+     3.2,
+     0
+    ],
+    "radius": 78,
+    "shallow": "#2fb7a4"
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     46,
+     0
+    ],
+    "color": "#4fd8bd",
+    "intensity": 3,
+    "radius": 420,
+    "pulse": 1.3
+   },
+   {
+    "type": "particles",
+    "kind": "spores",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 260,
+    "radius": 70,
+    "height": 220,
+    "color": "#4dffd9",
+    "color2": "#9e6bff",
+    "size": 5,
+    "speed": 1
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 50,
+    "radius": 125,
+    "height": 90,
+    "color": "#ffbf4d",
+    "size": 5
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "inner": 20,
+    "outer": 110,
+    "color": "#c0f2ea",
+    "opacity": 0.35
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "motes",
+    "pos": [
+     0,
+     4,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_NW_BoneReef_Main": {
+  "react": "wonder",
+  "whisper": "「母亲在下面，数着她的孩子。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     46,
+     30,
+     50
+    ],
+    "color": "#4fd8bd",
+    "intensity": 2.6,
+    "radius": 320,
+    "pulse": 1.1
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     2,
+     0
+    ],
+    "count": 60,
+    "radius": 90,
+    "height": 30,
+    "color": "#ff9ec4",
+    "size": 3
+   },
+   {
+    "type": "particles",
+    "kind": "bubbles",
+    "pos": [
+     10,
+     -2,
+     0
+    ],
+    "count": 40,
+    "radius": 60,
+    "height": 18,
+    "color": "#d8fff6",
+    "size": 3
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "kind": "bubbles",
+    "pos": [
+     60,
+     0,
+     -30
+    ]
+   }
+  ]
+ },
+ "Prim_NW_BoneReef_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     -20,
+     0,
+     20
+    ]
+   }
+  ]
+ },
+ "Prim_NW_RotMarsh_Main": {
+  "react": "wonder",
+  "whisper": "「它还在生。生出来的，都不像样。」",
+  "fx": [
+   {
+    "type": "surface",
+    "shader": "ichor",
+    "pos": [
+     0,
+     1.4,
+     0
+    ],
+    "radius": 47
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     30,
+     0
+    ],
+    "color": "#a070ff",
+    "intensity": 2.6,
+    "radius": 340,
+    "pulse": 0.8
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     8,
+     0
+    ],
+    "inner": 30,
+    "outer": 140,
+    "color": "#b8c8a8",
+    "opacity": 0.4
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 40,
+    "radius": 110,
+    "height": 40,
+    "color": "#b6ff6a",
+    "size": 4
+   },
+   {
+    "type": "particles",
+    "kind": "spores",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 60,
+    "radius": 40,
+    "height": 90,
+    "color": "#c8a0ff",
+    "color2": "#6a4a8a",
+    "size": 4,
+    "speed": 0.5
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     0,
+     1,
+     30
+    ]
+   },
+   {
+    "kind": "steam",
+    "pos": [
+     10,
+     2,
+     -30
+    ]
+   }
+  ]
+ },
+ "Prim_NW_RotMarsh_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_SaltBone_Main": {
+  "react": "wonder",
+  "whisper": "「别碰它。碰过的都成了尘。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     40,
+     -10
+    ],
+    "color": "#ffe6c8",
+    "intensity": 1.8,
+    "radius": 260,
+    "pulse": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "ash",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 120,
+    "radius": 110,
+    "height": 60,
+    "color": "#f2e6d2",
+    "color2": "#c8b896",
+    "size": 3,
+    "speed": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 30,
+    "radius": 30,
+    "height": 20,
+    "color": "#ffffff",
+    "size": 2.5
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "motes",
+    "pos": [
+     0,
+     4,
+     40
+    ]
+   }
+  ]
+ },
+ "Prim_NW_SaltBone_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_WombHills_Main": {
+  "react": "wonder",
+  "whisper": "「两颗心，还在一起跳。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     24,
+     20
+    ],
+    "color": "#ff3a4a",
+    "intensity": 3,
+    "radius": 300,
+    "pulse": 1.6
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     4,
+     10
+    ],
+    "count": 40,
+    "radius": 50,
+    "height": 60,
+    "color": "#ff6a7a",
+    "size": 3
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "motes",
+    "pos": [
+     0,
+     40,
+     18
+    ]
+   }
+  ]
+ },
+ "Prim_NW_WombHills_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_ScaleSands_Main": {
+  "react": "wonder",
+  "whisper": "「它的须，还在沙里找吃的。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     88,
+     22,
+     30
+    ],
+    "color": "#ffcc55",
+    "intensity": 2.4,
+    "radius": 260,
+    "pulse": 0.9
+   },
+   {
+    "type": "particles",
+    "kind": "ash",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 90,
+    "radius": 110,
+    "height": 30,
+    "color": "#e8cf9a",
+    "color2": "#c8a870",
+    "size": 2.5,
+    "speed": 1.2
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "motes",
+    "pos": [
+     76,
+     80,
+     26
+    ]
+   }
+  ]
+ },
+ "Prim_NW_ScaleSands_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_ScoredVale_Main": {
+  "react": "wonder",
+  "whisper": "「走进迷宫，它会和你谈条件。」",
+  "fx": [
+   {
+    "type": "surface",
+    "shader": "runes",
+    "pos": [
+     0,
+     0.2,
+     0
+    ],
+    "radius": 70,
+    "hot": "#ff3a4a"
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     30,
+     0
+    ],
+    "color": "#ff4a5a",
+    "intensity": 2.2,
+    "radius": 260,
+    "pulse": 0.7
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 40,
+    "radius": 70,
+    "height": 30,
+    "color": "#ffd0c0",
+    "size": 2.5
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "motes",
+    "pos": [
+     0,
+     30,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_NW_ScoredVale_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_TearLake_Main": {
+  "react": "wonder",
+  "whisper": "「伊布的仇，水还记得。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     30,
+     10
+    ],
+    "color": "#7aff9a",
+    "intensity": 2,
+    "radius": 260,
+    "pulse": 0.9
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     2,
+     0
+    ],
+    "count": 60,
+    "radius": 90,
+    "height": 40,
+    "color": "#ffc0d8",
+    "size": 3
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     4,
+     0
+    ],
+    "inner": 30,
+    "outer": 110,
+    "color": "#ffd8e6",
+    "opacity": 0.25
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "motes",
+    "pos": [
+     0,
+     10,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_NW_TearLake_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_RiftCliff_Main": {
+  "react": "wonder",
+  "whisper": "「地底下，有东西在翻身。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     70,
+     0,
+     -30
+    ],
+    "color": "#a070ff",
+    "intensity": 2.4,
+    "radius": 260,
+    "pulse": 0.7
+   },
+   {
+    "type": "particles",
+    "kind": "ash",
+    "pos": [
+     40,
+     0,
+     0
+    ],
+    "count": 60,
+    "radius": 60,
+    "height": 80,
+    "color": "#efe8dc",
+    "color2": "#bbb2a6",
+    "size": 3,
+    "speed": 0.4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "motes",
+    "pos": [
+     50,
+     40,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_NW_RiftCliff_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_LoneEye_Main": {
+  "react": "wonder",
+  "whisper": "「别看它的眼睛。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     40,
+     70
+    ],
+    "color": "#ffcc55",
+    "intensity": 3,
+    "radius": 300,
+    "pulse": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     0,
+     40
+    ],
+    "count": 40,
+    "radius": 70,
+    "height": 50,
+    "color": "#ffe0a0",
+    "size": 2.6
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_SpineMesa_Main": {
+  "react": "wonder",
+  "whisper": "「另一个，一直没回来。」",
+  "fx": [
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     10,
+     0
+    ],
+    "inner": 70,
+    "outer": 140,
+    "color": "#d8eef0",
+    "opacity": 0.5
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     150,
+     0
+    ],
+    "color": "#bff3e7",
+    "intensity": 2,
+    "radius": 300,
+    "pulse": 0.5
+   },
+   {
+    "type": "particles",
+    "kind": "steam",
+    "pos": [
+     84,
+     0,
+     0
+    ],
+    "count": 30,
+    "radius": 20,
+    "height": 40,
+    "color": "#f0f8fa",
+    "color2": "#a8c0c8",
+    "size": 10,
+    "speed": 0.4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "steam",
+    "pos": [
+     88,
+     6,
+     20
+    ]
+   },
+   {
+    "kind": "steam",
+    "pos": [
+     82,
+     6,
+     -34
+    ]
+   }
+  ]
+ },
+ "Prim_NW_SpineMesa_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_CrownVale_Main": {
+  "react": "wonder",
+  "whisper": "「它还在等它的兄弟。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     40,
+     72,
+     0
+    ],
+    "color": "#b078ff",
+    "intensity": 3,
+    "radius": 280,
+    "pulse": 0.7
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     12,
+     0
+    ],
+    "inner": 80,
+    "outer": 150,
+    "color": "#d8d0f0",
+    "opacity": 0.35
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     30,
+     20,
+     0
+    ],
+    "count": 40,
+    "radius": 40,
+    "height": 100,
+    "color": "#c8a0ff",
+    "size": 3
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_CrownVale_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_ThroatFjord_Main": {
+  "react": "wonder",
+  "whisper": "「那东西，不该存在。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     56,
+     20,
+     0
+    ],
+    "color": "#8a4aff",
+    "intensity": 2.4,
+    "radius": 220,
+    "pulse": 0.4
+   },
+   {
+    "type": "mist",
+    "pos": [
+     30,
+     8,
+     0
+    ],
+    "inner": 40,
+    "outer": 130,
+    "color": "#a8b8c8",
+    "opacity": 0.45
+   },
+   {
+    "type": "particles",
+    "kind": "drips",
+    "pos": [
+     52,
+     0,
+     0
+    ],
+    "count": 30,
+    "radius": 14,
+    "height": 36,
+    "color": "#2a1a30",
+    "size": 3
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_ThroatFjord_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "steam",
+    "pos": [
+     34,
+     4,
+     10
+    ]
+   }
+  ]
+ },
+ "Prim_NW_FingerArch_Main": {
+  "react": "wonder",
+  "whisper": "「桥还没织完。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     112,
+     10
+    ],
+    "color": "#ff4a5a",
+    "intensity": 2.6,
+    "radius": 260,
+    "pulse": 0.8
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     10,
+     0
+    ],
+    "count": 50,
+    "radius": 50,
+    "height": 90,
+    "color": "#ffe8d0",
+    "size": 2.4
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_RibTower_Main": {
+  "react": "wonder",
+  "whisper": "「黑石下面，还有人在跪。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     200,
+     6
+    ],
+    "color": "#ff3a4a",
+    "intensity": 3,
+    "radius": 320,
+    "pulse": 0.9
+   },
+   {
+    "type": "surface",
+    "shader": "runes",
+    "pos": [
+     0,
+     162,
+     0
+    ],
+    "radius": 34,
+    "hot": "#ff3a4a"
+   },
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     0,
+     160,
+     0
+    ],
+    "count": 40,
+    "radius": 20,
+    "height": 60,
+    "color": "#ff8a6a",
+    "color2": "#ff2a3a",
+    "size": 3
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_BoneField_Main": {
+  "react": "wonder",
+  "whisper": "「死者都归它。」",
+  "fx": [
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     -40,
+     0,
+     50
+    ],
+    "count": 70,
+    "radius": 30,
+    "height": 40,
+    "color": "#c890ff",
+    "color2": "#5a2a9a",
+    "size": 4,
+    "speed": 0.8
+   },
+   {
+    "type": "light",
+    "pos": [
+     -40,
+     20,
+     50
+    ],
+    "color": "#9a5aff",
+    "intensity": 2.6,
+    "radius": 240,
+    "pulse": 1.4
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     8,
+     30
+    ],
+    "inner": 30,
+    "outer": 120,
+    "color": "#c8c0e0",
+    "opacity": 0.3
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "fire",
+    "pos": [
+     -40,
+     6,
+     50
+    ]
+   },
+   {
+    "kind": "fire",
+    "pos": [
+     -10,
+     4,
+     70
+    ]
+   },
+   {
+    "kind": "fire",
+    "pos": [
+     -60,
+     4,
+     30
+    ]
+   }
+  ]
+ },
+ "Prim_NW_BoneField_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_GoldHusk_Main": {
+  "react": "wonder",
+  "whisper": "「把手伸过去。它会说话。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     140,
+     14
+    ],
+    "color": "#ff4a3a",
+    "intensity": 3,
+    "radius": 300,
+    "pulse": 1
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     60,
+     80
+    ],
+    "color": "#ffcc55",
+    "intensity": 1.6,
+    "radius": 220
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 60,
+    "radius": 100,
+    "height": 60,
+    "color": "#ffd76a",
+    "size": 4
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_GoldHusk_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_HornPeak_Main": {
+  "react": "wonder",
+  "whisper": "「山里那位，还在等供品。」",
+  "fx": [
+   {
+    "type": "particles",
+    "kind": "snow",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 150,
+    "radius": 110,
+    "height": 240,
+    "color": "#ffffff",
+    "size": 3,
+    "speed": 0.5
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     70,
+     80
+    ],
+    "color": "#ff4a4a",
+    "intensity": 2.6,
+    "radius": 240,
+    "pulse": 0.7
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     120,
+     0
+    ],
+    "inner": 20,
+    "outer": 110,
+    "color": "#e8eef6",
+    "opacity": 0.35
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_SkySpine_Main": {
+  "react": "wonder",
+  "whisper": "「它在唱。星星在散开。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     150,
+     110
+    ],
+    "color": "#ff3a4a",
+    "intensity": 4,
+    "radius": 400,
+    "pulse": 0.5
+   },
+   {
+    "type": "particles",
+    "kind": "snow",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 200,
+    "radius": 130,
+    "height": 300,
+    "color": "#ffffff",
+    "size": 3,
+    "speed": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     100,
+     56
+    ],
+    "count": 40,
+    "radius": 70,
+    "height": 100,
+    "color": "#ff6a7a",
+    "size": 4
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     90,
+     0
+    ],
+    "inner": 60,
+    "outer": 160,
+    "color": "#f0f2f8",
+    "opacity": 0.3
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_SkySpine_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_BrokenSteps_Main": {
+  "react": "wonder",
+  "whisper": "「坑底下的，还没死透。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     10,
+     0
+    ],
+    "color": "#9a5aff",
+    "intensity": 3.4,
+    "radius": 260,
+    "pulse": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "spores",
+    "pos": [
+     0,
+     -10,
+     0
+    ],
+    "count": 60,
+    "radius": 30,
+    "height": 120,
+    "color": "#c8a0ff",
+    "color2": "#5a2a9a",
+    "size": 3.5,
+    "speed": 0.6
+   },
+   {
+    "type": "mist",
+    "pos": [
+     40,
+     4,
+     0
+    ],
+    "inner": 30,
+    "outer": 120,
+    "color": "#c8d0e0",
+    "opacity": 0.3
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_BrokenSteps_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_NeedleWood_Main": {
+  "react": "wonder",
+  "whisper": "「被刺扎过的，都成了它的人。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     40,
+     20
+    ],
+    "color": "#4fd8bd",
+    "intensity": 3,
+    "radius": 280,
+    "pulse": 0.9
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     10,
+     0
+    ],
+    "count": 60,
+    "radius": 80,
+    "height": 100,
+    "color": "#9ff5e0",
+    "size": 3
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "inner": 20,
+    "outer": 110,
+    "color": "#c8e8e0",
+    "opacity": 0.35
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_PaintedRidge_Main": {
+  "react": "wonder",
+  "whisper": "「光还在找它的猎物。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     10,
+     50,
+     0
+    ],
+    "color": "#ff7ab8",
+    "intensity": 3.2,
+    "radius": 300,
+    "pulse": 1.1
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     10,
+     0,
+     0
+    ],
+    "count": 70,
+    "radius": 70,
+    "height": 80,
+    "color": "#ff9ad8",
+    "size": 4
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_PaintedRidge_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_TideScar_Main": {
+  "react": "wonder",
+  "whisper": "「父亲在梦里叫它。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     70,
+     76,
+     0
+    ],
+    "color": "#4fd8bd",
+    "intensity": 3,
+    "radius": 260,
+    "pulse": 0.7
+   },
+   {
+    "type": "mist",
+    "pos": [
+     40,
+     6,
+     0
+    ],
+    "inner": 30,
+    "outer": 140,
+    "color": "#c8dce0",
+    "opacity": 0.45
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_TideScar_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_StillSea_Main": {
+  "react": "wonder",
+  "whisper": "「月亮下面，黑湖还在等。」",
+  "fx": [
+   {
+    "type": "surface",
+    "shader": "water",
+    "pos": [
+     0,
+     0.8,
+     0
+    ],
+    "radius": 36,
+    "deep": "#05030a",
+    "shallow": "#2a1a40"
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     30,
+     0
+    ],
+    "color": "#9a6aff",
+    "intensity": 2.4,
+    "radius": 260,
+    "pulse": 0.5
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     3,
+     0
+    ],
+    "inner": 30,
+    "outer": 120,
+    "color": "#e8f4f0",
+    "opacity": 0.4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     0,
+     0.5,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_NW_StillSea_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_HiddenBay_Main": {
+  "react": "wonder",
+  "whisper": "「母亲把孩子藏在柱子里。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     20,
+     30
+    ],
+    "color": "#4fd8bd",
+    "intensity": 3,
+    "radius": 300,
+    "pulse": 0.8
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "inner": 20,
+    "outer": 130,
+    "color": "#d8ece8",
+    "opacity": 0.45
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 40,
+    "radius": 90,
+    "height": 60,
+    "color": "#9ff5e0",
+    "size": 4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     11.8,
+     0,
+     -50.1
+    ]
+   }
+  ]
+ },
+ "Prim_NW_HiddenBay_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_WhiteTerrace_Main": {
+  "react": "wonder",
+  "whisper": "「它很耐心。它等得起。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     -30,
+     130,
+     10
+    ],
+    "color": "#b078ff",
+    "intensity": 2.6,
+    "radius": 280,
+    "pulse": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "steam",
+    "pos": [
+     0,
+     10,
+     0
+    ],
+    "count": 50,
+    "radius": 70,
+    "height": 60,
+    "color": "#ffffff",
+    "color2": "#c8d8dc",
+    "size": 9,
+    "speed": 0.35
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_WhiteTerrace_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_SpringOfReturn_Main": {
+  "react": "wonder",
+  "whisper": "「死去的，会再长出来。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     56,
+     0
+    ],
+    "color": "#ffcc55",
+    "intensity": 3.2,
+    "radius": 300,
+    "pulse": 1.1
+   },
+   {
+    "type": "particles",
+    "kind": "spores",
+    "pos": [
+     0,
+     40,
+     0
+    ],
+    "count": 90,
+    "radius": 60,
+    "height": 120,
+    "color": "#ffe08a",
+    "color2": "#ff8ab8",
+    "size": 4,
+    "speed": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "leaves",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 40,
+    "radius": 90,
+    "height": 60,
+    "color": "#ffc0d8",
+    "color2": "#ff8ab8",
+    "size": 3.6
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_DormantBasin_Main": {
+  "react": "wonder",
+  "whisper": "「别喂它血。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     50,
+     30
+    ],
+    "color": "#ff3a3a",
+    "intensity": 2.2,
+    "radius": 260,
+    "pulse": 0.35
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "inner": 50,
+    "outer": 130,
+    "color": "#d0d8c8",
+    "opacity": 0.4
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     10,
+     0
+    ],
+    "count": 40,
+    "radius": 80,
+    "height": 50,
+    "color": "#ff8a8a",
+    "size": 2.5
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_DormantBasin_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_BurningThroat_Main": {
+  "react": "wonder",
+  "whisper": "「绿色的火，比你们的火更冷。」",
+  "fx": [
+   {
+    "type": "surface",
+    "shader": "lava",
+    "pos": [
+     0,
+     149,
+     0
+    ],
+    "radius": 31,
+    "hot": "#9dff6a",
+    "cool": "#0a1a0a"
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     180,
+     0
+    ],
+    "color": "#7aff6a",
+    "intensity": 4,
+    "radius": 420,
+    "pulse": 1.4
+   },
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     0,
+     150,
+     0
+    ],
+    "count": 90,
+    "radius": 26,
+    "height": 120,
+    "color": "#d8ff9a",
+    "color2": "#2aff6a",
+    "size": 4
+   },
+   {
+    "type": "particles",
+    "kind": "ash",
+    "pos": [
+     0,
+     40,
+     0
+    ],
+    "count": 90,
+    "radius": 140,
+    "height": 200,
+    "color": "#5a5258",
+    "color2": "#2a2428",
+    "size": 3.5,
+    "speed": 0.5
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "spark",
+    "pos": [
+     0,
+     150,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_NW_SnowCrown_Main": {
+  "react": "wonder",
+  "whisper": "「冷血还在滴。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     150,
+     0
+    ],
+    "color": "#c8e8ff",
+    "intensity": 3,
+    "radius": 380,
+    "pulse": 0.5
+   },
+   {
+    "type": "particles",
+    "kind": "snow",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 220,
+    "radius": 130,
+    "height": 220,
+    "color": "#ffffff",
+    "size": 3.2,
+    "speed": 0.6
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     118,
+     0
+    ],
+    "inner": 30,
+    "outer": 110,
+    "color": "#f2f6ff",
+    "opacity": 0.45
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_EmberEye_Main": {
+  "react": "wonder",
+  "whisper": "「冰下有火，火下有眼。」",
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     140,
+     0
+    ],
+    "color": "#bff3ff",
+    "intensity": 4,
+    "radius": 380,
+    "pulse": 1.2
+   },
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     0,
+     126,
+     0
+    ],
+    "count": 70,
+    "radius": 30,
+    "height": 90,
+    "color": "#e8fbff",
+    "color2": "#4fd8e0",
+    "size": 4
+   },
+   {
+    "type": "particles",
+    "kind": "snow",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 120,
+    "radius": 120,
+    "height": 180,
+    "color": "#e8f0f4",
+    "size": 3,
+    "speed": 0.5
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_EmberEye_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": [
+   {
+    "kind": "steam",
+    "pos": [
+     30,
+     20,
+     10
+    ]
+   },
+   {
+    "kind": "steam",
+    "pos": [
+     -40,
+     10,
+     30
+    ]
+   }
+  ]
+ },
+ "Prim_NW_MawAbyss_Main": {
+  "react": "wonder",
+  "whisper": "「下来吧，这里很黑。」",
+  "fx": [
+   {
+    "type": "surface",
+    "shader": "vortex",
+    "pos": [
+     0,
+     0.8,
+     0
+    ],
+    "radius": 100
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     30,
+     0
+    ],
+    "color": "#ff2a3a",
+    "intensity": 3,
+    "radius": 320,
+    "pulse": 0.8
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "inner": 60,
+    "outer": 160,
+    "color": "#b8c8d8",
+    "opacity": 0.45
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_NW_MawAbyss_Side": {
+  "react": "wonder",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_CW_IshtarGate": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     30,
+     -6
+    ],
+    "color": "#ffcc55",
+    "intensity": 3.4,
+    "radius": 320,
+    "pulse": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     70,
+     -20
+    ],
+    "count": 50,
+    "radius": 40,
+    "height": 30,
+    "color": "#ffd76a",
+    "size": 4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "motes",
+    "pos": [
+     0,
+     30,
+     -20
+    ]
+   }
+  ]
+ },
+ "Prim_CW_GreatBath": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     -20,
+     30,
+     0
+    ],
+    "color": "#4fd8bd",
+    "intensity": 3,
+    "radius": 300,
+    "pulse": 0.8
+   },
+   {
+    "type": "particles",
+    "kind": "steam",
+    "pos": [
+     0,
+     13,
+     0
+    ],
+    "count": 40,
+    "radius": 30,
+    "height": 40,
+    "color": "#e8f4f2",
+    "color2": "#9ac0c0",
+    "size": 10,
+    "speed": 0.3
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     10,
+     13,
+     0
+    ]
+   },
+   {
+    "kind": "steam",
+    "pos": [
+     -10,
+     13,
+     10
+    ]
+   }
+  ]
+ },
+ "Prim_CW_Etemenanki": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     150,
+     0
+    ],
+    "color": "#ff7a2a",
+    "intensity": 4,
+    "radius": 420,
+    "pulse": 1.6
+   },
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     0,
+     135,
+     0
+    ],
+    "count": 90,
+    "radius": 14,
+    "height": 120,
+    "color": "#ffd08a",
+    "color2": "#ff3a1a",
+    "size": 4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "fire",
+    "pos": [
+     0,
+     134,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_CW_Stonehenge": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     40,
+     0
+    ],
+    "color": "#ff3a4a",
+    "intensity": 3,
+    "radius": 320,
+    "pulse": 0.5
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "inner": 30,
+    "outer": 110,
+    "color": "#d8d0e0",
+    "opacity": 0.4
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     4,
+     0
+    ],
+    "count": 50,
+    "radius": 60,
+    "height": 40,
+    "color": "#ff9a9a",
+    "size": 2.6
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_HangingGardens": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     120,
+     0
+    ],
+    "color": "#ffd76a",
+    "intensity": 2.6,
+    "radius": 320,
+    "pulse": 0.7
+   },
+   {
+    "type": "particles",
+    "kind": "leaves",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 60,
+    "radius": 70,
+    "height": 110,
+    "color": "#ff9ad8",
+    "color2": "#8ad06a",
+    "size": 3.4
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     40,
+     0
+    ],
+    "count": 40,
+    "radius": 70,
+    "height": 60,
+    "color": "#e8ff9a",
+    "size": 3.5
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bubbles",
+    "pos": [
+     0,
+     103,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_CW_Pyramids": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     -18,
+     20,
+     30
+    ],
+    "color": "#4fd8bd",
+    "intensity": 3,
+    "radius": 300,
+    "pulse": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "ash",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 90,
+    "radius": 110,
+    "height": 40,
+    "color": "#e8cf9a",
+    "color2": "#c8a870",
+    "size": 2.6,
+    "speed": 1
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_LascauxCave": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     12,
+     80
+    ],
+    "color": "#ffaa55",
+    "intensity": 3,
+    "radius": 220,
+    "pulse": 0.4
+   },
+   {
+    "type": "particles",
+    "kind": "snow",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 140,
+    "radius": 110,
+    "height": 120,
+    "color": "#ffffff",
+    "size": 3,
+    "speed": 0.4
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_TempleOfArtemis": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     50,
+     40
+    ],
+    "color": "#c8e8ff",
+    "intensity": 2.4,
+    "radius": 300,
+    "pulse": 0.4
+   },
+   {
+    "type": "particles",
+    "kind": "leaves",
+    "pos": [
+     0,
+     30,
+     0
+    ],
+    "count": 50,
+    "radius": 90,
+    "height": 90,
+    "color": "#ffffff",
+    "color2": "#c8e0f0",
+    "size": 3.4,
+    "speed": 1.4
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_OracleOfDelphi": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     60,
+     -20
+    ],
+    "color": "#ffe066",
+    "intensity": 3,
+    "radius": 320,
+    "pulse": 0.9
+   },
+   {
+    "type": "particles",
+    "kind": "steam",
+    "pos": [
+     0,
+     46,
+     -21
+    ],
+    "count": 60,
+    "radius": 10,
+    "height": 70,
+    "color": "#ffe88a",
+    "color2": "#c8b04a",
+    "size": 12,
+    "speed": 0.4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "steam",
+    "pos": [
+     0,
+     46,
+     -21
+    ]
+   },
+   {
+    "kind": "steam",
+    "pos": [
+     -8,
+     46,
+     -20
+    ]
+   }
+  ]
+ },
+ "Prim_CW_GreatLibrary": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     60,
+     0
+    ],
+    "color": "#ffcc55",
+    "intensity": 3.6,
+    "radius": 380,
+    "pulse": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     10,
+     0
+    ],
+    "count": 60,
+    "radius": 50,
+    "height": 40,
+    "color": "#ffe0a0",
+    "size": 2.6
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_GreatLighthouse": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     145,
+     0
+    ],
+    "color": "#5affd8",
+    "intensity": 6,
+    "radius": 700,
+    "pulse": 0.9
+   },
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     0,
+     140,
+     0
+    ],
+    "count": 60,
+    "radius": 8,
+    "height": 60,
+    "color": "#c8fff0",
+    "color2": "#2affc8",
+    "size": 4
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     4,
+     0
+    ],
+    "inner": 60,
+    "outer": 130,
+    "color": "#d8ecf0",
+    "opacity": 0.4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bell",
+    "pos": [
+     0,
+     140,
+     0
+    ]
+   }
+  ]
+ },
+ "Prim_CW_TerracottaArmy": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     50,
+     -70
+    ],
+    "color": "#ff6a2a",
+    "intensity": 3.4,
+    "radius": 300,
+    "pulse": 1.4
+   },
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     0,
+     44,
+     -70
+    ],
+    "count": 60,
+    "radius": 8,
+    "height": 60,
+    "color": "#ffc06a",
+    "color2": "#ff3a1a",
+    "size": 3.6
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "fire",
+    "pos": [
+     0,
+     44,
+     -70
+    ]
+   }
+  ]
+ },
+ "Prim_CW_UlughBegObservatory": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     70,
+     0
+    ],
+    "color": "#ff3a4a",
+    "intensity": 3,
+    "radius": 320,
+    "pulse": 0.5
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     60,
+     0
+    ],
+    "count": 60,
+    "radius": 60,
+    "height": 80,
+    "color": "#c8d8ff",
+    "size": 3
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_ChichenItza": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     120,
+     40
+    ],
+    "color": "#ffd76a",
+    "intensity": 3,
+    "radius": 360,
+    "pulse": 0.8
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 60,
+    "radius": 90,
+    "height": 60,
+    "color": "#e8ff9a",
+    "size": 3.6
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_MausoleumHalicarnassus": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     20,
+     40
+    ],
+    "color": "#4fd8bd",
+    "intensity": 3,
+    "radius": 300,
+    "pulse": 0.6
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     6,
+     0
+    ],
+    "inner": 40,
+    "outer": 130,
+    "color": "#c8e0dc",
+    "opacity": 0.5
+   },
+   {
+    "type": "particles",
+    "kind": "bubbles",
+    "pos": [
+     0,
+     2,
+     40
+    ],
+    "count": 40,
+    "radius": 60,
+    "height": 14,
+    "color": "#bff3e7",
+    "size": 3
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_Petra": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     16,
+     40
+    ],
+    "color": "#ffaa55",
+    "intensity": 3,
+    "radius": 260,
+    "pulse": 0.4
+   },
+   {
+    "type": "particles",
+    "kind": "snow",
+    "pos": [
+     0,
+     0,
+     30
+    ],
+    "count": 100,
+    "radius": 80,
+    "height": 110,
+    "color": "#ffffff",
+    "size": 3,
+    "speed": 0.4
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_MachuPicchu": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     40,
+     0
+    ],
+    "inner": 60,
+    "outer": 150,
+    "color": "#f0f4f8",
+    "opacity": 0.55
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     90,
+     20
+    ],
+    "color": "#c8e8ff",
+    "intensity": 2.4,
+    "radius": 360
+   },
+   {
+    "type": "particles",
+    "kind": "leaves",
+    "pos": [
+     0,
+     60,
+     0
+    ],
+    "count": 40,
+    "radius": 90,
+    "height": 100,
+    "color": "#ffffff",
+    "color2": "#c8e0f0",
+    "size": 3.4,
+    "speed": 1.6
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_Colosseum": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     30,
+     0
+    ],
+    "color": "#ffe066",
+    "intensity": 3.4,
+    "radius": 340,
+    "pulse": 0.8
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     10,
+     0
+    ],
+    "count": 60,
+    "radius": 60,
+    "height": 50,
+    "color": "#ffe8a0",
+    "size": 2.6
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_BigBen": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     -28,
+     130,
+     -26
+    ],
+    "color": "#ffcc55",
+    "intensity": 4,
+    "radius": 420,
+    "pulse": 0.5
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     -28,
+     150,
+     -26
+    ],
+    "count": 40,
+    "radius": 20,
+    "height": 30,
+    "color": "#ffd76a",
+    "size": 3.6
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bell",
+    "pos": [
+     -28,
+     126,
+     -26
+    ]
+   }
+  ]
+ },
+ "Prim_CW_StatueOfLiberty": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     16,
+     190,
+     2
+    ],
+    "color": "#5affd8",
+    "intensity": 5,
+    "radius": 600,
+    "pulse": 1.2
+   },
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     16,
+     184,
+     2
+    ],
+    "count": 50,
+    "radius": 4,
+    "height": 40,
+    "color": "#c8fff0",
+    "color2": "#2affc8",
+    "size": 3.6
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     4,
+     0
+    ],
+    "inner": 60,
+    "outer": 130,
+    "color": "#d8ecf0",
+    "opacity": 0.45
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_RuhrValley": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     -20,
+     20,
+     0
+    ],
+    "color": "#ff6a2a",
+    "intensity": 4,
+    "radius": 380,
+    "pulse": 1.8
+   },
+   {
+    "type": "particles",
+    "kind": "embers",
+    "pos": [
+     -16,
+     8,
+     -16
+    ],
+    "count": 80,
+    "radius": 20,
+    "height": 50,
+    "color": "#ffd08a",
+    "color2": "#ff3a1a",
+    "size": 3
+   },
+   {
+    "type": "particles",
+    "kind": "ash",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 100,
+    "radius": 110,
+    "height": 140,
+    "color": "#4a4048",
+    "color2": "#2a2428",
+    "size": 4,
+    "speed": 0.4
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "spark",
+    "pos": [
+     -16,
+     9,
+     -16
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -30,
+     95,
+     -30
+    ]
+   },
+   {
+    "kind": "spark",
+    "pos": [
+     34,
+     9,
+     -26
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     20,
+     95,
+     -40
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -70,
+     83,
+     66
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -48,
+     101,
+     66
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -26,
+     119,
+     66
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     -4,
+     83,
+     66
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     18,
+     101,
+     66
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     40,
+     119,
+     66
+    ]
+   }
+  ]
+ },
+ "Prim_CW_EiffelTower": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     226,
+     0
+    ],
+    "color": "#ff3a4a",
+    "intensity": 5,
+    "radius": 700,
+    "pulse": 0.4
+   },
+   {
+    "type": "particles",
+    "kind": "fireflies",
+    "pos": [
+     0,
+     120,
+     0
+    ],
+    "count": 60,
+    "radius": 40,
+    "height": 100,
+    "color": "#ffc0a0",
+    "size": 3
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_PanamaCanal": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     46,
+     60,
+     0
+    ],
+    "color": "#ffd76a",
+    "intensity": 2.6,
+    "radius": 320,
+    "pulse": 0.6
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     30,
+     0
+    ],
+    "inner": 40,
+    "outer": 130,
+    "color": "#e0ece8",
+    "opacity": 0.35
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     0,
+     53,
+     11
+    ]
+   }
+  ]
+ },
+ "Prim_CW_Hermitage": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     20,
+     10
+    ],
+    "color": "#4fd8bd",
+    "intensity": 3.4,
+    "radius": 340,
+    "pulse": 0.6
+   },
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     4,
+     0
+    ],
+    "inner": 50,
+    "outer": 140,
+    "color": "#c8e0dc",
+    "opacity": 0.5
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_OxfordUniversity": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     60,
+     0
+    ],
+    "color": "#ffd8a0",
+    "intensity": 3,
+    "radius": 340,
+    "pulse": 0.4
+   },
+   {
+    "type": "particles",
+    "kind": "snow",
+    "pos": [
+     0,
+     0,
+     0
+    ],
+    "count": 180,
+    "radius": 110,
+    "height": 120,
+    "color": "#ffffff",
+    "size": 3,
+    "speed": 0.5
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "bell",
+    "pos": [
+     -60,
+     55,
+     -60
+    ]
+   }
+  ]
+ },
+ "Prim_CW_GoldenGateBridge": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "mist",
+    "pos": [
+     0,
+     20,
+     0
+    ],
+    "inner": 10,
+    "outer": 140,
+    "color": "#eef2f6",
+    "opacity": 0.6
+   },
+   {
+    "type": "particles",
+    "kind": "leaves",
+    "pos": [
+     0,
+     100,
+     0
+    ],
+    "count": 40,
+    "radius": 60,
+    "height": 100,
+    "color": "#ffffff",
+    "color2": "#c8e0f0",
+    "size": 3.4,
+    "speed": 1.6
+   },
+   {
+    "type": "light",
+    "pos": [
+     0,
+     120,
+     0
+    ],
+    "color": "#c8e8ff",
+    "intensity": 2.4,
+    "radius": 380
+   }
+  ],
+  "emitters": []
+ },
+ "Prim_CW_BolshoiTheatre": {
+  "react": "building",
+  "whisper": null,
+  "fx": [
+   {
+    "type": "light",
+    "pos": [
+     0,
+     30,
+     40
+    ],
+    "color": "#ffe066",
+    "intensity": 3.4,
+    "radius": 340,
+    "pulse": 0.8
+   },
+   {
+    "type": "particles",
+    "kind": "motes",
+    "pos": [
+     0,
+     10,
+     40
+    ],
+    "count": 50,
+    "radius": 50,
+    "height": 40,
+    "color": "#ffe8a0",
+    "size": 2.6
+   }
+  ],
+  "emitters": [
+   {
+    "kind": "smoke",
+    "pos": [
+     -76.9,
+     62.3,
+     22.3
+    ]
+   },
+   {
+    "kind": "smoke",
+    "pos": [
+     76.9,
+     62.3,
+     22.3
+    ]
+   }
+  ]
+ },
+ "Prim_NW_Cap_Grass": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Cap_Sand": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Cap_Marsh": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Cap_Dry": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Cap_Jungle": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Cap_White": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Cap_Danxia": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Cap_Rock": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Skirt_Earth": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Skirt_Sand": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Skirt_Marsh": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Skirt_Rock": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Skirt_Granite": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Skirt_Jungle": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Skirt_White": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ },
+ "Prim_NW_Skirt_Danxia": {
+  "react": "rock",
+  "whisper": null,
+  "fx": [],
+  "emitters": []
+ }
+}

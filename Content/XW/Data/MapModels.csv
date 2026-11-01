@@ -26,48 +26,101 @@ District,Harbor,Prim/Meshes/Lamb_Harbor_T1,1,,,180,,1,,,
 District,BardPlaza,Prim/Meshes/Lamb_BardPlaza_T0,1,,,180,,0,,,
 District,BardPlaza,Prim/Meshes/Lamb_BardPlaza_T1,1,,,180,,1,,,
 District,Arena,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
-District,EnvoyQuarter,Prim/Meshes/Lamb_Foundation,1,,,180,,0,,,
-CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P1,1,,,180,,1,,,温带
-CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P2,1,,,180,,2,,,温带
-CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P3,1,,,180,,3,,,温带
-CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P4,1,,,180,,4,,,温带
+District,Arena,Prim/Meshes/Lamb_Arena_T1,1,,,180,,1,,,
+District,Arena,Prim/Meshes/Lamb_Arena_T2,1,,,180,,2,,,
+District,EnvoyQuarter,Prim/Meshes/Lamb_EnvoyQuarter_T0,1,,,180,,0,,,
+District,EnvoyQuarter,Prim/Meshes/Lamb_EnvoyQuarter_T1,1,,,180,,1,,,
+District,HolySite,Prim/Meshes/Lamb_God_GateSanctum_T1,1,,,180,,1,,Path.Yog,GateSanctum
+District,HolySite,Prim/Meshes/Lamb_God_GateSanctum_T2,1,,,180,,2,,Path.Yog,GateSanctum
+District,HolySite,Prim/Meshes/Lamb_God_DeepSanctum_T1,1,,,180,,1,,Path.Deep,DeepSanctum
+District,HolySite,Prim/Meshes/Lamb_God_DeepSanctum_T2,1,,,180,,2,,Path.Deep,DeepSanctum
+District,Encampment,Prim/Meshes/Lamb_God_EmberHall_T1,1,,,180,,1,,Path.Ember,EmberHall
+District,Encampment,Prim/Meshes/Lamb_God_EmberHall_T2,1,,,180,,2,,Path.Ember,EmberHall
+District,Campus,Prim/Meshes/Lamb_God_StoneEyeAcademy_T1,1,,,180,,1,,Path.Gaze,StoneEyeAcademy
+District,Campus,Prim/Meshes/Lamb_God_StoneEyeAcademy_T2,1,,,180,,2,,Path.Gaze,StoneEyeAcademy
+District,Preserve,Prim/Meshes/Lamb_God_SerpentGrove_T1,1,,,180,,1,,Path.Scale,SerpentGrove
+District,Preserve,Prim/Meshes/Lamb_God_SerpentGrove_T2,1,,,180,,2,,Path.Scale,SerpentGrove
+District,Harbor,Prim/Meshes/Lamb_God_DreamBay_T0,1,,,180,,0,,Path.Slumber,DreamBay
+District,Harbor,Prim/Meshes/Lamb_God_DreamBay_T1,1,,,180,,1,,Path.Slumber,DreamBay
+District,Workshop,Prim/Meshes/Lamb_God_HibernationVault_T1,1,,,180,,1,,Path.Torpor,HibernationVault
+District,Workshop,Prim/Meshes/Lamb_God_HibernationVault_T2,1,,,180,,2,,Path.Torpor,HibernationVault
+District,Arena,Prim/Meshes/Lamb_God_WindHunt_T1,1,,,180,,1,,Path.Wind,WindHunt
+District,Arena,Prim/Meshes/Lamb_God_WindHunt_T2,1,,,180,,2,,Path.Wind,WindHunt
+District,BardPlaza,Prim/Meshes/Lamb_God_YellowTheater_T0,1,,,180,,0,,Path.Yellow,YellowTheater
+District,BardPlaza,Prim/Meshes/Lamb_God_YellowTheater_T1,1,,,180,,1,,Path.Yellow,YellowTheater
+CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P1,1,,,180,,1,,,
+CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P2,1,,,180,,2,,,
+CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P3,1,,,180,,3,,,
+CityBody,Grassland,Prim/Meshes/Lamb_City_Grassland_P4,1,,,180,,4,,,
+CityBody,Floodplains,Prim/Meshes/Lamb_City_Grassland_P1,1,,,180,,1,,,
+CityBody,Floodplains,Prim/Meshes/Lamb_City_Grassland_P2,1,,,180,,2,,,
+CityBody,Floodplains,Prim/Meshes/Lamb_City_Grassland_P3,1,,,180,,3,,,
+CityBody,Floodplains,Prim/Meshes/Lamb_City_Grassland_P4,1,,,180,,4,,,
+CityBody,Desert,Prim/Meshes/Lamb_City_Desert_P1,1,,,180,,1,,,
+CityBody,Desert,Prim/Meshes/Lamb_City_Desert_P2,1,,,180,,2,,,
+CityBody,Desert,Prim/Meshes/Lamb_City_Desert_P3,1,,,180,,3,,,
+CityBody,Desert,Prim/Meshes/Lamb_City_Desert_P4,1,,,180,,4,,,
+CityBody,Oasis,Prim/Meshes/Lamb_City_Desert_P1,1,,,180,,1,,,
+CityBody,Oasis,Prim/Meshes/Lamb_City_Desert_P2,1,,,180,,2,,,
+CityBody,Oasis,Prim/Meshes/Lamb_City_Desert_P3,1,,,180,,3,,,
+CityBody,Oasis,Prim/Meshes/Lamb_City_Desert_P4,1,,,180,,4,,,
+CityBody,Plains,Prim/Meshes/Lamb_City_Nomad_P1,1,,,180,,1,,,
+CityBody,Plains,Prim/Meshes/Lamb_City_Nomad_P2,1,,,180,,2,,,
+CityBody,Plains,Prim/Meshes/Lamb_City_Nomad_P3,1,,,180,,3,,,
+CityBody,Plains,Prim/Meshes/Lamb_City_Nomad_P4,1,,,180,,4,,,
+CityBody,Rainforest,Prim/Meshes/Lamb_City_Tropical_P1,1,,,180,,1,,,
+CityBody,Rainforest,Prim/Meshes/Lamb_City_Tropical_P2,1,,,180,,2,,,
+CityBody,Rainforest,Prim/Meshes/Lamb_City_Tropical_P3,1,,,180,,3,,,
+CityBody,Rainforest,Prim/Meshes/Lamb_City_Tropical_P4,1,,,180,,4,,,
+CityBody,Marsh,Prim/Meshes/Lamb_City_Tropical_P1,1,,,180,,1,,,
+CityBody,Marsh,Prim/Meshes/Lamb_City_Tropical_P2,1,,,180,,2,,,
+CityBody,Marsh,Prim/Meshes/Lamb_City_Tropical_P3,1,,,180,,3,,,
+CityBody,Marsh,Prim/Meshes/Lamb_City_Tropical_P4,1,,,180,,4,,,
+CityBody,Tundra,Prim/Meshes/Lamb_City_Cold_P1,1,,,180,,1,,,
+CityBody,Tundra,Prim/Meshes/Lamb_City_Cold_P2,1,,,180,,2,,,
+CityBody,Tundra,Prim/Meshes/Lamb_City_Cold_P3,1,,,180,,3,,,
+CityBody,Tundra,Prim/Meshes/Lamb_City_Cold_P4,1,,,180,,4,,,
+CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P1,1,,,180,,1,,,
+CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P2,1,,,180,,2,,,
+CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P3,1,,,180,,3,,,
+CityBody,Snow,Prim/Meshes/Lamb_City_Cold_P4,1,,,180,,4,,,
 Base,CityCenter,Prim/Meshes/Lamb_City_Podium,1,,,180,,,,,没城墙时的平台基
-Building,AncientWalls,Prim/Meshes/Lamb_City_Walls_Ancient,1,,,180,Base,,,,巨石台基 + 狮门
-Building,ClassicalWalls,Prim/Meshes/Lamb_City_Walls_Classical,1,,,180,AncientWalls;Base,,,,方石台基 + 角楼 + 门楼
-Building,GateWalls,Prim/Meshes/Lamb_City_Walls_Ancient,1,,,180,Base,,,,万门城墙（第 3 批前先借城墙）
-Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,1,,王座：屋脊金冠
-Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,2,,王座：屋脊金冠
-Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,3,,王座：人口 3 档起屋顶加高
-Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,4,,王座：人口 3 档起屋顶加高
+Building,AncientWalls,Prim/Meshes/Lamb_City_Walls_Ancient,1,,,180,Base,,,,
+Building,ClassicalWalls,Prim/Meshes/Lamb_City_Walls_Classical,1,,,180,AncientWalls;GateWalls;Base,,,,
+Building,GateWalls,Prim/Meshes/Lamb_City_Walls_Gate,1,,,180,Base,,,,万门城墙（犹格）
+Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,1,,
+Building,Palace,Prim/Meshes/Lamb_City_Palace_Low,1,,,180,,,2,,
+Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,3,,
+Building,Palace,Prim/Meshes/Lamb_City_Palace_High,1,,,180,,,4,,
 Building,Granary,Prim/Meshes/Lamb_City_Granary,1,,,180,,,,,
-Building,TideBaths,Prim/Meshes/Lamb_City_Granary,1,,,180,,,,,第 3 批前先借粮仓
-Building,SerpentGranary,Prim/Meshes/Lamb_City_Granary,1,,,180,,,,,第 3 批前先借粮仓
+Building,TideBaths,Prim/Meshes/Lamb_City_TideBaths,1,,,180,,,,,达贡浴场
+Building,SerpentGranary,Prim/Meshes/Lamb_City_SerpentGranary,1,,,180,,,,,蛇巢粮仓
 Building,Monument,Prim/Meshes/Lamb_City_Monument,1,,,180,,,,,
-Building,StoneEye,Prim/Meshes/Lamb_City_Monument,1,,,180,,,,,第 3 批前先借先祖石碑
-Building,LordsCastle,-,1,,,180,,,,,领地格：第 2 批
-Building,NobleManor,-,1,,,180,,,,,领地格：第 2 批
+Building,StoneEye,Prim/Meshes/Lamb_City_StoneEye,1,,,180,,,,,格赫罗斯像
+Building,LordsCastle,Prim/Meshes/Lamb_City_LordsCastle,1,,,180,,,,,领地格
+Building,NobleManor,Prim/Meshes/Lamb_City_NobleManor,1,,,180,,,,,领地格
 Building,Shrine,-,1,,,180,,1,,,
-Building,DreamHall,-,1,,,180,,1,,,神的特色（第 3 批出自己的主体）
+Building,DreamHall,Prim/Meshes/Lamb_GodBld_DreamHall,1,,,180,,1,,,
 Building,GrandTemple,-,1,,,180,,2,,,
 Building,Library,-,1,,,180,,1,,,
-Building,YellowLibrary,-,1,,,180,,1,,,神的特色（第 3 批）
+Building,YellowLibrary,Prim/Meshes/Lamb_GodBld_YellowLibrary,1,,,180,,1,,,
 Building,SageAcademy,-,1,,,180,,2,,,
 Building,Barracks,-,1,,,180,,1,,,
-Building,WindLodge,-,1,,,180,,1,,,神的特色（第 3 批）
+Building,WindLodge,Prim/Meshes/Lamb_GodBld_WindLodge,1,,,180,,1,,,
 Building,KnightsHall,-,1,,,180,,2,,,
 Building,Smithy,-,1,,,180,,1,,,
-Building,EmberForge,-,1,,,180,,1,,,神的特色（第 3 批）
+Building,EmberForge,Prim/Meshes/Lamb_GodBld_EmberForge,1,,,180,,1,,,
 Building,Forgeworks,-,1,,,180,,2,,,
 Building,Market,-,1,,,180,,1,,,
 Building,GuildHall,-,1,,,180,,2,,,
 Building,Grove,-,1,,,180,,1,,,
-Building,SlumberGrove,-,1,,,180,,1,,,神的特色（第 3 批）
+Building,SlumberGrove,Prim/Meshes/Lamb_GodBld_SlumberGrove,1,,,180,,1,,,
 Building,ForestRetreat,-,1,,,180,,2,,,
 Building,Dockyard,-,1,,,180,,1,,,
 Building,BardStage,-,1,,,180,,1,,,
-Building,SandArena,-,1,,,180,,1,,,第 2 批
-Building,TourneyGround,-,1,,,180,,2,,,第 2 批
-Building,Embassy,-,1,,,180,,1,,,第 2 批
+Building,SandArena,-,1,,,180,,1,,,
+Building,TourneyGround,-,1,,,180,,2,,,
+Building,Embassy,-,1,,,180,,1,,,
 Building,ElderHall,-,1,,,180,,1,,,
 Building,ElderHall,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,1,,
 Building,ElderHall,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,2,,
@@ -75,47 +128,51 @@ Building,KingsTent,-,1,,,180,,1,,,
 Building,KingsTent,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,1,,
 Building,KingsTent,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,2,,
 Building,FealtyHall,-,1,,,180,,2,,,
-Building,FealtyHall,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,1,,第 4 批前先借远古那栋
-Building,FealtyHall,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,2,,第 4 批前先借远古那栋
+Building,FealtyHall,Prim/Meshes/Lamb_Polity_FealtyHall,1,,,180,,,1,,
+Building,FealtyHall,Prim/Meshes/Lamb_Polity_FealtyHall,1,,,180,,,2,,
 Building,DivineThrone,-,1,,,180,,2,,,
-Building,DivineThrone,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,1,,第 4 批前先借远古那栋
-Building,DivineThrone,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,2,,第 4 批前先借远古那栋
+Building,DivineThrone,Prim/Meshes/Lamb_Polity_DivineThrone,1,,,180,,,1,,
+Building,DivineThrone,Prim/Meshes/Lamb_Polity_DivineThrone,1,,,180,,,2,,
 Building,Senate,-,1,,,180,,2,,,
-Building,Senate,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,1,,第 4 批前先借远古那栋
-Building,Senate,Prim/Meshes/Lamb_Polity_ElderHall,1,,,180,,,2,,第 4 批前先借远古那栋
+Building,Senate,Prim/Meshes/Lamb_Polity_Senate,1,,,180,,,1,,
+Building,Senate,Prim/Meshes/Lamb_Polity_Senate,1,,,180,,,2,,
 Building,HouseOfNobles,-,1,,,180,,2,,,
-Building,HouseOfNobles,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,1,,第 4 批前先借远古那栋
-Building,HouseOfNobles,Prim/Meshes/Lamb_Polity_KingsTent,1,,,180,,,2,,第 4 批前先借远古那栋
-Building,Infirmary,Prim/Meshes/Lamb_HolySite_T1_Infirmary,1,,,180,,,1,,医院：左侧后殿
-Building,QuietChapel,Prim/Meshes/Lamb_HolySite_T1_Doctrine,1,,,180,,,1,,宗教格：屋脊圆亭（第 4 批出四种）
-Building,StarTower,Prim/Meshes/Lamb_HolySite_T1_Doctrine,1,,,180,,,1,,宗教格：屋脊圆亭（第 4 批出四种）
-Building,WelcomingAltar,Prim/Meshes/Lamb_HolySite_T1_Doctrine,1,,,180,,,1,,宗教格：屋脊圆亭（第 4 批出四种）
-Building,MoltingPool,Prim/Meshes/Lamb_HolySite_T1_Doctrine,1,,,180,,,1,,宗教格：屋脊圆亭（第 4 批出四种）
-Building,Infirmary,Prim/Meshes/Lamb_HolySite_T2_Infirmary,1,,,180,,,2,,医院：左侧后殿
-Building,QuietChapel,Prim/Meshes/Lamb_HolySite_T2_Doctrine,1,,,180,,,2,,宗教格：屋脊圆亭（第 4 批出四种）
-Building,StarTower,Prim/Meshes/Lamb_HolySite_T2_Doctrine,1,,,180,,,2,,宗教格：屋脊圆亭（第 4 批出四种）
-Building,WelcomingAltar,Prim/Meshes/Lamb_HolySite_T2_Doctrine,1,,,180,,,2,,宗教格：屋脊圆亭（第 4 批出四种）
-Building,MoltingPool,Prim/Meshes/Lamb_HolySite_T2_Doctrine,1,,,180,,,2,,宗教格：屋脊圆亭（第 4 批出四种）
-Improvement,Farm,Prim/Meshes/Prim_Imp_Farm,1,,,,,,,,麦田：凯尔特田，矮土坎围出的小方田（M-8 B-4）
-Improvement,Mine,Prim/Meshes/Prim_Imp_Mine,1,,,,,,,,矿坑：Grime's Graves 式竖井口 + 白弃土 + 木架绞盘（M-8 B-4）
-Improvement,Quarry,Prim/Meshes/Prim_Imp_Quarry,1,,,,,,,,采石场：罗马台阶状采石面、楔孔、木橇（M-8 B-4）
-Improvement,Pasture,Prim/Meshes/Prim_Imp_Pasture,1,,,,,,,,牧场：编条篱笆圈、草棚、水槽（M-8 B-4）
-Improvement,Camp,Prim/Meshes/Prim_Imp_Camp,1,,,,,,,,猎人小屋：Star Carr 锥形树皮屋、晾皮框、鹿角架（M-8 B-4）
-Improvement,Plantation,Prim/Meshes/Prim_Imp_Plantation,1,,,,,,,,园圃：罗马「嫁给树的葡萄」，行间种粮，压榨机（M-8 B-4）
-Improvement,LumberMill,Prim/Meshes/Prim_Imp_LumberMill,1,,,,,,,,伐木营地：锯木台 + 框锯、木料堆、树桩、工棚（M-8 B-4）
-Improvement,FishingBoats,Prim/Meshes/Prim_Imp_FishingBoats,1,,,,,,,,渔村：摆在水面上；渔船、网、鱼梁、高脚平台上的晾鱼架（M-8 B-4）
-Improvement,OilWell,Prim/Meshes/Prim_Imp_OilWell,1,,,,,,,,油井：木钻塔、蒸汽机房、油桶（R-5）
-Improvement,NomadTents,Prim/Meshes/Prim_Imp_NomadTents,1,,,,,,,,游牧帐（犹格·索托斯）：毡帐、畜群、孤立的石拱门顶金球（M-8 B-4）
-Improvement,TideFishery,Prim/Meshes/Prim_Imp_TideFishery,1,,,,,,,,祭潮渔场（达贡）：摆在水面上；渔船、海蚀拱挂贝壳串、珊瑚（M-8 B-4）
-Improvement,BurnField,Prim/Meshes/Prim_Imp_BurnField,1,,,,,,,,火耕田（克图格亚）：炭黑灰土、冒余火的树桩、熔岩裂纹（M-8 B-4）
-Improvement,WatchQuarry,Prim/Meshes/Prim_Imp_WatchQuarry,1,,,,,,,,哨石场（格赫罗斯）：采石场 + 四面刻眼的方尖柱（M-8 B-4）
-Improvement,SerpentDen,Prim/Meshes/Prim_Imp_SerpentDen,1,,,,,,,,蛇窟（伊格）：乱石堆、螺旋洞口、石蛇、晾蛇蜕（M-8 B-4）
-Improvement,DreamGarden,Prim/Meshes/Prim_Imp_DreamGarden,1,,,,,,,,梦花园（克苏鲁）：往一边歪的藤架、紫花、垂藤、歪门框（M-8 B-4）
-Improvement,FrostMine,Prim/Meshes/Prim_Imp_FrostMine,1,,,,,,,,冻土矿（撒托古亚）：冰井口、蜂巢状冰穴室、冻着的茧（M-8 B-4）
-Improvement,HunterCamp,Prim/Meshes/Prim_Imp_HunterCamp,1,,,,,,,,猎营（伊塔库亚）：高台小帐、带鸟羽的风幡（M-8 B-4）
-Improvement,YellowFlowerField,Prim/Meshes/Prim_Imp_YellowFlowerField,1,,,,,,,,黄花田（哈斯塔）：黄花垄、戴白面具披黄布的稻草人（M-8 B-4）
-Improvement,Outpost,Prim/Meshes/Prim_Imp_Outpost,1,,,,,,,,哨堡：方形木栅、角上木箭楼（R-5）
-State,Pillaged,Prim/Meshes/Prim_State_Pillaged,1,,,,,,,,被破坏的改良（不分种类）：踩倒的篱笆、翻倒的推车、烧焦的地（M-8 B-4）
-State,Building1,Prim/Meshes/Prim_State_Building1,1,,,,,,,,在建：进度不到 1/3（还没轮到的也是这一档）；标桩拉绳（M-8 B-4）
-State,Building2,Prim/Meshes/Prim_State_Building2,1,,,,,,,,在建：进度 1/3 ~ 2/3；石地基 + 矮脚手架（M-8 B-4）
-State,Building3,Prim/Meshes/Prim_State_Building3,1,,,,,,,,在建：进度 2/3 以上；高脚手架 + 罗马踏轮起重机（M-8 B-4）
+Building,HouseOfNobles,Prim/Meshes/Lamb_Polity_HouseOfNobles,1,,,180,,,1,,
+Building,HouseOfNobles,Prim/Meshes/Lamb_Polity_HouseOfNobles,1,,,180,,,2,,
+Building,Infirmary,Prim/Meshes/Lamb_HolySite_T1_Infirmary,1,,,180,,,1,,医院
+Building,QuietChapel,Prim/Meshes/Lamb_HolySite_T1_QuietChapel,1,,,180,,,1,,宗教格
+Building,StarTower,Prim/Meshes/Lamb_HolySite_T1_StarTower,1,,,180,,,1,,宗教格
+Building,WelcomingAltar,Prim/Meshes/Lamb_HolySite_T1_WelcomingAltar,1,,,180,,,1,,宗教格
+Building,MoltingPool,Prim/Meshes/Lamb_HolySite_T1_MoltingPool,1,,,180,,,1,,宗教格
+Building,Infirmary,Prim/Meshes/Lamb_HolySite_T2_Infirmary,1,,,180,,,2,,医院
+Building,QuietChapel,Prim/Meshes/Lamb_HolySite_T2_QuietChapel,1,,,180,,,2,,宗教格
+Building,StarTower,Prim/Meshes/Lamb_HolySite_T2_StarTower,1,,,180,,,2,,宗教格
+Building,WelcomingAltar,Prim/Meshes/Lamb_HolySite_T2_WelcomingAltar,1,,,180,,,2,,宗教格
+Building,MoltingPool,Prim/Meshes/Lamb_HolySite_T2_MoltingPool,1,,,180,,,2,,宗教格
+Improvement,Farm,Prim/Meshes/Lamb_Imp_Farm,1,,,,,,,,
+Improvement,Mine,Prim/Meshes/Lamb_Imp_Mine,1,,,,,,,,
+Improvement,Quarry,Prim/Meshes/Lamb_Imp_Quarry,1,,,,,,,,
+Improvement,Pasture,Prim/Meshes/Lamb_Imp_Pasture,1,,,,,,,,
+Improvement,Camp,Prim/Meshes/Lamb_Imp_Camp,1,,,,,,,,
+Improvement,Plantation,Prim/Meshes/Lamb_Imp_Plantation,1,,,,,,,,
+Improvement,LumberMill,Prim/Meshes/Lamb_Imp_LumberMill,1,,,,,,,,
+Improvement,FishingBoats,Prim/Meshes/Lamb_Imp_FishingBoats,1,,,,,,,,
+Improvement,OilWell,Prim/Meshes/Lamb_Imp_OilWell,1,,,,,,,,
+Improvement,NomadTents,Prim/Meshes/Lamb_Imp_NomadTents,1,,,,,,,,
+Improvement,TideFishery,Prim/Meshes/Lamb_Imp_TideFishery,1,,,,,,,,
+Improvement,BurnField,Prim/Meshes/Lamb_Imp_BurnField,1,,,,,,,,
+Improvement,WatchQuarry,Prim/Meshes/Lamb_Imp_WatchQuarry,1,,,,,,,,
+Improvement,SerpentDen,Prim/Meshes/Lamb_Imp_SerpentDen,1,,,,,,,,
+Improvement,DreamGarden,Prim/Meshes/Lamb_Imp_DreamGarden,1,,,,,,,,
+Improvement,FrostMine,Prim/Meshes/Lamb_Imp_FrostMine,1,,,,,,,,
+Improvement,HunterCamp,Prim/Meshes/Lamb_Imp_HunterCamp,1,,,,,,,,
+Improvement,YellowFlowerField,Prim/Meshes/Lamb_Imp_YellowFlowerField,1,,,,,,,,
+Improvement,SlumberStones,Prim/Meshes/Lamb_Imp_SlumberStones,1,,,,,,,,
+Improvement,StarPlatform,Prim/Meshes/Lamb_Imp_StarPlatform,1,,,,,,,,
+Improvement,SacrificeStone,Prim/Meshes/Lamb_Imp_SacrificeStone,1,,,,,,,,
+Improvement,MoltingNest,Prim/Meshes/Lamb_Imp_MoltingNest,1,,,,,,,,
+Improvement,Outpost,Prim/Meshes/Lamb_Imp_Outpost,1,,,,,,,,
+State,Pillaged,Prim/Meshes/Lamb_State_Pillaged,1,,,,,,,,
+State,Building1,Prim/Meshes/Lamb_State_Building1,1,,,,,,,,
+State,Building2,Prim/Meshes/Lamb_State_Building2,1,,,,,,,,
+State,Building3,Prim/Meshes/Lamb_State_Building3,1,,,,,,,,

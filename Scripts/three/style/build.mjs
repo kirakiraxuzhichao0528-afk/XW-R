@@ -7,7 +7,7 @@
 // 第一版（底座上摆几栋小楼）备份在 docs/.backup/20261101-画风样张建筑第一版（用户要求重做成整座主体建筑）/
 import { THREE, C, T, Batch, jitter, rng, v2, halo, plight, piece, FLAMES } from './kit.mjs';
 
-const PH = 0.06;   // 格子上的石基
+const PH = 0;   // 格子上的石基：用户 2026-11-01 定不要地砖、不要格边一圈路缘石，建筑直接站在地面上（原 0.06）
 const GOLD = C.gold;
 const shade = (col, k) => new THREE.Color(col).multiplyScalar(k).getHex();
 // 在局部坐标里搭、整体摆到 (x, z)、绕 y 转
@@ -140,27 +140,8 @@ function candles(B, g, x, y, z, n, r, k = 1) {
 // 格子石基：外圈一道路缘石，里面铺错缝地砖（砖缝被墨线勾出来），缝里偶尔长苔、冒草
 const SQ3 = Math.sqrt(3);
 const inHex = (x, z, R) => Math.abs(x) <= R * SQ3 / 2 && Math.abs(z) + Math.abs(x) / SQ3 <= R;
-function hexBase(B, top = C.stone3, cols = [C.stone, C.stone2, C.stone3], seed = 3) {
-	const r = rng(seed), RH = 1.1547;
-	B.add(C.stone2, new THREE.CylinderGeometry(0.98, 1.0, PH, 6).translate(0, PH / 2, 0));
-	B.add({ col: 0x6f7a52 }, new THREE.CylinderGeometry(0.965, 0.965, 0.004, 6).translate(0, PH + 0.002, 0));
-	for (let e = 0; e < 6; e++) {   // 路缘石：沿 6 条边，每边几块
-		const a0 = Math.PI / 2 - e * Math.PI / 3, a1 = a0 - Math.PI / 3, R0 = RH * 0.955, p0 = [Math.cos(a0) * R0, Math.sin(a0) * R0], p1 = [Math.cos(a1) * R0, Math.sin(a1) * R0];
-		const n = 4, ry = -Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / n;
-		for (let k = 0; k < n; k++) { const t = (k + 0.5) / n; B.add(k % 2 ? C.stone2 : shade(C.stone2, 0.9), new THREE.BoxGeometry(L - 0.008, 0.024, 0.06), T(p0[0] + (p1[0] - p0[0]) * t, PH + 0.012, p0[1] + (p1[1] - p0[1]) * t, 0, ry, 0)); }
-	}
-	const RI = RH * 0.9;
-	for (let z = -RI + 0.12, row = 0; z < RI; z += 0.24, row++) {
-		for (let x = -1 - (row % 2) * 0.15; x < 1;) {
-			const w = 0.26 + r() * 0.16, d = 0.2 + r() * 0.03, cx = x + w / 2; x += w + 0.02;
-			if (r() < 0.12) continue;
-			if (![[-1, -1], [1, -1], [-1, 1], [1, 1]].every(([sx, sz]) => inHex(cx + sx * (w / 2 - 0.01), z + sz * (d / 2 - 0.01), RI))) continue;
-			B.add({ col: cols[(r() * cols.length) | 0], snow: true }, jitter(new THREE.BoxGeometry(w - 0.03, 0.014, d - 0.03, 2, 1, 2), 0.008, cx * 31 + z * 17), T(cx, PH + 0.007 + r() * 0.003, z, 0, (r() - .5) * 0.08, 0));
-			if (r() < 0.12) B.add(C.moss, new THREE.IcosahedronGeometry(0.035 + r() * 0.02, 1), T(cx + w / 2, PH + 0.012, z + d / 2, 0, 0, 0, 1, 0.3, 1));
-		}
-	}
-	void top;
-}
+// 格子地砖与路缘石：用户 2026-11-01 看过后定不要（太丑、格边一圈砖不要），保留函数名免得各建造函数改调用
+function hexBase(B, top, cols, seed) { void B; void top; void cols; void seed; }
 const STONE = [C.stone, C.stone2, C.stone3], MARBLE = [C.marble, C.stone3, 0xd4cfc2], ASHLAR = [C.stone3, 0xc6c1b2, C.stone];   // 第一个是墙面色，其余是点缀石
 
 // ---------- 圣堂区 HolySite ----------

@@ -92,7 +92,7 @@ function build() {
 			ground.add({ col: water ? 0x2a7884 : [0x86a062, 0x8a9a64, 0x7e9a5c][(c + dc + (r + dr) * 3 + 99) % 3] }, new THREE.CylinderGeometry(R * 0.999, R * 0.999, 0.02, 6).translate(0, -0.01, 0), T(tx, top, tz));
 			side.add(water ? 0x173f4a : 0x5a3c33, new THREE.CylinderGeometry(R, R, 2, 6).translate(0, -1, 0), T(tx, top - 0.02, tz));
 		}
-		const o = m.make(CIV); o.position.set(x, water ? SEA - (/Harbor|DreamBay/.test(m.name) ? 0.046 : 0) : 0, z); G.add(o);   // 港口自带水下石基，水面比格子顶低一截
+		const o = m.make(CIV); o.position.set(x, water ? SEA : 0, z); G.add(o);
 		const l = label(m.name.replace(/^Lamb_/, ''), m.note || ''); l.position.set(x, (water ? SEA : 0) + (m.tall || 2.4), z); G.add(l);
 		SPOTS.push({ name: m.name, x, z });
 	});
