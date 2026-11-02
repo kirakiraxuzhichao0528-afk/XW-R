@@ -265,6 +265,25 @@ if (n.z > 0.5)
         float k = saturate((rad - length(L.xy - dp)) / max(fp, 0.5)) * saturate(1.0 - (fp - 2.0) / 3.0);
         col = lerp(col, col * (frac(h * 17.0) > 0.5 ? 1.12 : 0.86), k);
     }
+    // 领土边界（画风重做，用户 2026-11-02 定「甲 · 染边」，样张 Scripts/three/style_border.html）：DistrictInfo G = 归哪个文明的配色 + 1，
+    // B = 六条边里哪几条是边界（位序同临水边）。量到最近一条边界边的距离：领土内 50 厘米淡染 → 9 厘米实线 → 最外 2.2 厘米深描边
+    if (BorderOn > 0.5)
+    {
+        float4 ti = Texture2DSampleLevel(DistrictInfo, DistrictInfoSampler, (float2(cw, clamp(rr, 0.0, MapH - 1.0)) + 0.5) / float2(MapW, MapH), 0);
+        float bown = round(ti.g * 255.0), bbits = round(ti.b * 255.0);
+        if (bown > 0.5 && bbits > 0.5)
+        {
+            float dB = 1e9;
+            for (int D2 = 0; D2 < 6; D2++)
+            {
+                if (fmod(floor(bbits / exp2((float)D2)), 2.0) > 0.5) { float ang2 = -1.0471976 * D2; dB = min(dB, apo - dot(v, float2(cos(ang2), sin(ang2)))); }
+            }
+            float3 cc = bown < 1.5 ? CivCol0 : bown < 2.5 ? CivCol1 : bown < 3.5 ? CivCol2 : CivCol3;
+            col = lerp(col, cc, 0.42 * smoothstep(50.0, 8.0, dB));
+            col = lerp(col, lerp(cc, float3(1.0, 1.0, 1.0), 0.08), step(dB, 9.0));
+            col = lerp(col, cc * 0.12, step(dB, 2.2));
+        }
+    }
     // 格线：细，随远近加宽一点免得闪
     float gw = max(GridCm, fp * 0.8);
     col *= 1.0 - GridAlpha * saturate((gw - dmin) / max(fp, 0.5));
@@ -315,7 +334,8 @@ c = mel.create_material_expression(mat, unreal.MaterialExpressionCustom, -300, 0
 c.set_editor_property('code', HLSL)
 c.set_editor_property('output_type', unreal.CustomMaterialOutputType.CMOT_FLOAT3)
 names = ['LocalPos', 'Normal', 'WallShade', 'HexRadius', 'MapW', 'MapH', 'NoiseCm', 'BeachCm', 'WetCm', 'GridAlpha', 'GridCm',
-         'TileInfo', 'Palette', 'NoiseTex', 'HandDrawn', 'Time', 'CamPos', 'WorldPos', 'SunDir', 'RiverSdf', 'SdfRect', 'SdfSizeY', 'Uv0', 'Season', 'EarthWarp', 'DistrictInfo']
+         'TileInfo', 'Palette', 'NoiseTex', 'HandDrawn', 'Time', 'CamPos', 'WorldPos', 'SunDir', 'RiverSdf', 'SdfRect', 'SdfSizeY', 'Uv0', 'Season', 'EarthWarp', 'DistrictInfo',
+         'BorderOn', 'CivCol0', 'CivCol1', 'CivCol2', 'CivCol3']
 inputs = []
 for name in names:
     ci = unreal.CustomInput()
@@ -330,7 +350,7 @@ vn = mel.create_material_expression(mat, unreal.MaterialExpressionVertexNormalWS
 mel.connect_material_expressions(vn, '', c, 'Normal')
 y = -360
 for name, value in [('WallShade', 0.8), ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0), ('NoiseCm', 22.0),
-                    ('BeachCm', 26.0), ('WetCm', 7.0), ('GridAlpha', 0.12), ('GridCm', 1.5), ('SdfSizeY', 1.0), ('Season', 1.0), ('EarthWarp', 70.0)]:
+                    ('BeachCm', 26.0), ('WetCm', 7.0), ('GridAlpha', 0.12), ('GridCm', 1.5), ('SdfSizeY', 1.0), ('Season', 1.0), ('EarthWarp', 70.0), ('BorderOn', 0.0)]:
     p = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, y)
     p.set_editor_property('parameter_name', name)
     p.set_editor_property('default_value', value)
@@ -343,6 +363,17 @@ for name, tex in [('TileInfo', unreal.load_asset(DEFAULT_TEX)), ('Palette', pale
     p.set_editor_property('texture', tex)
     mel.connect_material_expressions(p, '', c, name)
     y += 160
+# 领土边界的四种文明配色（渲染器按 GetCityColorRGB 填线性值）
+for i, colr in enumerate(((0.045, 0.147, 0.716), (0.061, 0.402, 0.080), (0.578, 0.045, 0.045), (0.791, 0.515, 0.032))):
+    v = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -1100, y)
+    v.set_editor_property('parameter_name', 'CivCol%d' % i)
+    v.set_editor_property('default_value', unreal.LinearColor(colr[0], colr[1], colr[2], 1.0))
+    m = mel.create_material_expression(mat, unreal.MaterialExpressionComponentMask, -900, y)
+    for ch, on in zip('rgba', (True, True, True, False)):
+        m.set_editor_property(ch, on)
+    mel.connect_material_expressions(v, '', m, '')
+    mel.connect_material_expressions(m, '', c, 'CivCol%d' % i)
+    y += 120
 # 乙 · 手绘（R-8b）的输入
 p = mel.create_material_expression(mat, unreal.MaterialExpressionScalarParameter, -900, y)
 p.set_editor_property('parameter_name', 'HandDrawn')

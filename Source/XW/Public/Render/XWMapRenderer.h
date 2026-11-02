@@ -377,6 +377,14 @@ public:
 	// ⚠️ 不跟着 `RefreshMarkers` 无脑重建——靠 `FCityRegistry::GetBorderVersion()`
 	//   判断地块归属有没有变，没变就跳过（用户 2026-09-23 定）。
 
+	/**
+	 * 边界画进地表（画风重做，用户 2026-11-02 定「甲 · 染边」，样张 Scripts/three/style_border.html）：
+	 * 地表与卡通水的海面读 DistrictInfo 的 G（归哪个文明配色 + 1）、B（六条边里哪几条是边界），领土内沿边淡染 + 实线 + 深描边，
+	 * 贴着地面、崖上崖下各画各的。开着时不再摆下面那种抬高的平色条
+	 */
+	UPROPERTY(EditAnywhere, Category = "XW|边界高亮", meta = (DisplayName = "边界画进地表（染边）"))
+	bool bPaintedBorder = true;
+
 	/** 描边线的半宽（厘米） */
 	UPROPERTY(EditAnywhere, Category = "XW|边界高亮",
 		meta = (DisplayName = "描边线半宽（厘米）", ClampMin = "1.0", ClampMax = "40.0"))

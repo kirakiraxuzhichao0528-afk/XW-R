@@ -100,6 +100,32 @@ if (IsSea > 0.5)
     col = lerp(col, FoamCol, step(0.88, ring) * step(1.0 - fade, brk) * 0.9);
     // 岸边一道白沫线，宽窄起伏
     col = lerp(col, FoamCol, step(d + wob * 6.0, 7.0 + 5.0 * Foam));
+    // 领土边界（同 M_XWTerrain 的「甲 · 染边」）：海里有主的格也画
+    if (BorderOn > 0.5)
+    {
+        float R2 = HexRadius;
+        float qf2 = (0.57735027 * p.x - p.y / 3.0) / R2, rf2 = (0.66666667 * p.y) / R2, sf2 = -qf2 - rf2;
+        float rq2 = round(qf2), rr2 = round(rf2), rs2 = round(sf2);
+        float dq2 = abs(rq2 - qf2), dr2 = abs(rr2 - rf2), ds2 = abs(rs2 - sf2);
+        if (dq2 > dr2 && dq2 > ds2) { rq2 = -rr2 - rs2; } else if (dr2 > ds2) { rr2 = -rq2 - rs2; }
+        float c02 = rq2 + floor(rr2 * 0.5);
+        float cw2 = c02 - MapW * floor(c02 / MapW);
+        float4 ti = Texture2DSampleLevel(DistrictInfo, DistrictInfoSampler, (float2(cw2, clamp(rr2, 0.0, MapH - 1.0)) + 0.5) / float2(MapW, MapH), 0);
+        float bown = round(ti.g * 255.0), bbits = round(ti.b * 255.0);
+        if (bown > 0.5 && bbits > 0.5)
+        {
+            float2 v2 = p - float2((c02 + (abs(fmod(rr2, 2.0)) > 0.5 ? 0.5 : 0.0)) * 1.7320508 * R2, rr2 * 1.5 * R2);
+            float dB = 1e9;
+            for (int D2 = 0; D2 < 6; D2++)
+            {
+                if (fmod(floor(bbits / exp2((float)D2)), 2.0) > 0.5) { float ang2 = -1.0471976 * D2; dB = min(dB, 0.8660254 * R2 - dot(v2, float2(cos(ang2), sin(ang2)))); }
+            }
+            float3 cc = bown < 1.5 ? CivCol0 : bown < 2.5 ? CivCol1 : bown < 3.5 ? CivCol2 : CivCol3;
+            col = lerp(col, cc, 0.42 * smoothstep(50.0, 8.0, dB));
+            col = lerp(col, lerp(cc, float3(1.0, 1.0, 1.0), 0.08), step(dB, 9.0));
+            col = lerp(col, cc * 0.12, step(dB, 2.2));
+        }
+    }
 }
 else
 {
@@ -282,7 +308,8 @@ mat, path = rebuild('M_XWToonWater')
 mat.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED)
 mat.set_editor_property('used_with_instanced_static_meshes', True)   # 海面是实例化的六角薄片；不勾这个，实例上会换成引擎的灰色默认材质
 c = custom_node(mat, TOON_WATER_HLSL, ['WorldPos', 'Uv0', 'Time', 'MapOrigin', 'MapScale', 'IsSea', 'RiverSdf', 'SdfRect', 'SdfSizeY', 'CoastSdf', 'CoastRect', 'CoastSizeY',
-                                        'C0', 'C1', 'C2', 'C3', 'FoamCol', 'Foam', 'Rings', 'Streak', 'HexRadius', 'MapW', 'MapH', 'FogInfo', 'FogOn'])
+                                        'C0', 'C1', 'C2', 'C3', 'FoamCol', 'Foam', 'Rings', 'Streak', 'HexRadius', 'MapW', 'MapH', 'FogInfo', 'FogOn',
+                                        'DistrictInfo', 'BorderOn', 'CivCol0', 'CivCol1', 'CivCol2', 'CivCol3'])
 mel.connect_material_expressions(mel.create_material_expression(mat, unreal.MaterialExpressionWorldPosition, -900, -600), '', c, 'WorldPos')
 mel.connect_material_expressions(uv(mat, 0, -530), '', c, 'Uv0')
 mel.connect_material_expressions(time(mat, -460), '', c, 'Time')
@@ -292,10 +319,15 @@ for i, name in enumerate(('MapOrigin', 'SdfRect', 'CoastRect')):   # 向量参�
     v.set_editor_property('default_value', unreal.LinearColor(0.0, 0.0, 1.0, 1.0))
     mel.connect_material_expressions(mask(mat, v, True, -900 + i * 120), '', c, name)
 for i, (name, value) in enumerate((('MapScale', 1.0), ('IsSea', 0.0), ('SdfSizeY', 1.0), ('CoastSizeY', 1.0), ('Foam', 0.6), ('Rings', 0.6), ('Streak', 0.6),
-                                   ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0), ('FogOn', 0.0))):
+                                   ('HexRadius', 115.4701), ('MapW', 1.0), ('MapH', 1.0), ('FogOn', 0.0), ('BorderOn', 0.0))):
     scalar(mat, c, name, value, 700 + i * 70)
-for i, name in enumerate(('RiverSdf', 'CoastSdf', 'FogInfo')):
+for i, name in enumerate(('RiverSdf', 'CoastSdf', 'FogInfo', 'DistrictInfo')):
     texparam(mat, c, name, 1500 + i * 160)
+for i in range(4):   # 领土边界的文明配色（渲染器填）
+    v = mel.create_material_expression(mat, unreal.MaterialExpressionVectorParameter, -1300, 2200 + i * 120)
+    v.set_editor_property('parameter_name', 'CivCol%d' % i)
+    v.set_editor_property('default_value', unreal.LinearColor(1.0, 1.0, 1.0, 1.0))
+    mel.connect_material_expressions(mask(mat, v, True, 2200 + i * 120), '', c, 'CivCol%d' % i)
 palette_inputs(mat, c, -1100, -120)
 mel.connect_material_property(mask(mat, c, True, 0), '', unreal.MaterialProperty.MP_BASE_COLOR)
 mel.connect_material_property(mask(mat, c, False, 120), '', unreal.MaterialProperty.MP_OPACITY_MASK)

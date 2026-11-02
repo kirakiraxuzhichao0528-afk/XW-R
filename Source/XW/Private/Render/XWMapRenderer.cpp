@@ -1449,7 +1449,7 @@ void AXWMapRenderer::RebuildBorderHighlights(const FXWWorld& InWorld)
 {
 	if (!BorderMeshComponent) { return; }
 
-	if (!bShowBorderHighlights)
+	if (!bShowBorderHighlights || bPaintedBorder)   // 画进地表时（UpdateTerrainDistrictsAndSeason）不摆色条
 	{
 		if (BorderMeshComponent->GetNumSections() > 0)
 		{
@@ -3685,12 +3685,48 @@ void AXWMapRenderer::UpdateTerrainDistrictsAndSeason(const FXWWorld& InWorld)
 		const FDistrict* D = InWorld.GetDistricts().Find(Handle);
 		if (D && Pixels.IsValidIndex(D->TileIndex)) { Pixels[D->TileIndex].R = 255; }
 	}
+	// 领土边界（画风重做「甲 · 染边」）：G = 归哪个文明的配色 + 1，B = 六条边里哪几条是边界（位序 EHexDirection，同格子信息图的临水边）。
+	// 边界 = 邻格是图边、无主或别的文明（同文明的城之间不画，同原来的色条）
+	const bool bBorderOn = bShowBorderHighlights && bPaintedBorder;
+	if (bBorderOn)
+	{
+		TArray<int32> CivOf;
+		CivOf.Init(INDEX_NONE, W * H);
+		TArray<FCityHandle> Cities;
+		InWorld.GetCities().GetAllCities(Cities);
+		for (FCityHandle Handle : Cities)
+		{
+			const FCity* City = InWorld.GetCities().Find(Handle);
+			if (!City) { continue; }
+			const int32 Civ = City->Civilization.IsSet() ? City->Civilization.Index : 0;
+			for (int32 Tile : City->OwnedTiles) { if (CivOf.IsValidIndex(Tile)) { CivOf[Tile] = Civ; } }
+		}
+		const FHexGrid& Grid = InWorld.GetMap().GetGrid();
+		for (int32 Index = 0; Index < CivOf.Num(); ++Index)
+		{
+			if (CivOf[Index] == INDEX_NONE) { continue; }
+			uint8 Bits = 0;
+			for (int32 Dir = 0; Dir < 6; ++Dir)
+			{
+				const int32 Nb = Grid.GetNeighbor(Index, static_cast<EHexDirection>(Dir));
+				if (Nb == INDEX_NONE || CivOf[Nb] != CivOf[Index]) { Bits |= uint8(1u << Dir); }
+			}
+			Pixels[Index].G = uint8((CivOf[Index] % 4 + 4) % 4 + 1);
+			Pixels[Index].B = Bits;
+		}
+	}
 	// 每次刷新整张上传（一格一像素，几十 KB）；Region 交给渲染线程后释放
 	FUpdateTextureRegion2D* Region = new FUpdateTextureRegion2D(0, 0, 0, 0, W, H);
 	TArray<FColor>* Data = new TArray<FColor>(MoveTemp(Pixels));
 	DistrictInfoTexture->UpdateTextureRegions(0, 1, Region, W * sizeof(FColor), sizeof(FColor), reinterpret_cast<uint8*>(Data->GetData()),
 		[Data](uint8*, const FUpdateTextureRegion2D* R) { delete Data; delete R; });
-	PixelTerrainMaterial->SetTextureParameterValue(TEXT("DistrictInfo"), DistrictInfoTexture);
+	for (UMaterialInstanceDynamic* Mid : { PixelTerrainMaterial.Get(), ToonSeaMID.Get() })   // 海里有主的格也画边界
+	{
+		if (!Mid) { continue; }
+		Mid->SetTextureParameterValue(TEXT("DistrictInfo"), DistrictInfoTexture);
+		Mid->SetScalarParameterValue(TEXT("BorderOn"), bBorderOn ? 1.0f : 0.0f);
+		for (int32 I = 0; I < 4; ++I) { Mid->SetVectorParameterValue(*FString::Printf(TEXT("CivCol%d"), I), FLinearColor::FromSRGBColor(GetCityColorRGB(I))); }
+	}
 	// 季节：一回合一季（总纲「四季一岁」，4 回合一年）：0 春 · 1 夏 · 2 秋 · 3 冬
 	PixelTerrainMaterial->SetScalarParameterValue(TEXT("Season"), (float)(FMath::Max(0, InWorld.GetCurrentTurn()) % 4));
 }
