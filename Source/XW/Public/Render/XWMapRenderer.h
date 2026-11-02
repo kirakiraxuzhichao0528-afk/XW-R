@@ -154,8 +154,9 @@ public:
 	// --- 河流（DevDocs/5-Flow/Plans/河流.md；2026-11-01 用户在样张 Scripts/three/river.html 里定的数）---
 	// 河边按顶点连成河道，中线切角平滑、左右摆动、宽窄起伏；水面贴河边高度上 1 厘米，高度变了挂水帘；地表按到中线的距离画河床与湿土
 
+	/** 2026-11-02 用户定 20（原 60） */
 	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "水宽（厘米）", ClampMin = "4"))
-	float RiverWidthCm = 60.0f;
+	float RiverWidthCm = 20.0f;
 
 	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "摆动（厘米）", ClampMin = "0"))
 	float RiverMeanderCm = 8.0f;
@@ -171,6 +172,25 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "XW|河流", meta = (DisplayName = "跌水白沫", ClampMin = "0", ClampMax = "1"))
 	float RiverFoam = 0.3f;
+
+	// --- 卡通水（画风重做，用户 2026-11-02 定，样张 Scripts/three/style_water.html）---
+	// 海、河都换成自做的 M_XWToonWater（Scripts/create_xw_river_fx.py）：不透明、不读深度，「离岸多远」读距离图；没见过的格子挖掉
+
+	UPROPERTY(EditAnywhere, Category = "XW|卡通水", meta = (DisplayName = "自做卡通水（关掉回到素材包水）"))
+	bool bToonWater = true;
+
+	/** 0 青绿、1 墨蓝、2 血潮（用户 2026-11-02 定血潮） */
+	UPROPERTY(EditAnywhere, Category = "XW|卡通水", meta = (DisplayName = "色调（0 青绿 1 墨蓝 2 血潮）", ClampMin = "0", ClampMax = "2"))
+	int32 ToonWaterPalette = 2;
+
+	UPROPERTY(EditAnywhere, Category = "XW|卡通水", meta = (DisplayName = "白沫", ClampMin = "0", ClampMax = "1"))
+	float ToonWaterFoam = 0.6f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|卡通水", meta = (DisplayName = "浪圈", ClampMin = "0", ClampMax = "1"))
+	float ToonWaterRings = 0.6f;
+
+	UPROPERTY(EditAnywhere, Category = "XW|卡通水", meta = (DisplayName = "流纹", ClampMin = "0", ClampMax = "1"))
+	float ToonWaterStreak = 0.6f;
 
 	/** 丘陵格在画面上额外加高（只改画面，模拟层的高度层不变；站位跟着加；坡格不加）。美术总纲 A1-07：起伏靠高度差 */
 	UPROPERTY(EditAnywhere, Category = "XW|像素地块", meta = (DisplayName = "丘陵加高（厘米）", ClampMin = "0"))
@@ -696,6 +716,31 @@ private:
 	/** 跌水：水帘（段 0）、崖脚与崖顶的白沫和白沫球（段 1） */
 	UPROPERTY()
 	TObjectPtr<UProceduralMeshComponent> RiverFallComponent;
+
+	/** 水帘、白沫的材质实例：刷新迷雾时填迷雾图，没见过的格子上不画（画风重做的深渊） */
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> RiverFallMID;
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> RiverFoamMID;
+	/** 给水帘、白沫、卡通水的材质填迷雾参数（建图、刷新迷雾时） */
+	void ApplyRiverFxFog(const class UTexture* FogTex, bool bFogOn);
+
+	/** 卡通水的海面：水格拼成的一整片平六边形面（开着卡通水时代替 hex_water 薄片） */
+	UPROPERTY(VisibleAnywhere, Category = "XW|卡通水")
+	TObjectPtr<UProceduralMeshComponent> ToonSeaComponent;
+
+	/** 卡通水：海、河各一个实例（同一个 M_XWToonWater，IsSea 分开） */
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> ToonSeaMID;
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> ToonRiverMID;
+	/** 到海岸（水格与陆格的公共边）的距离图，厘米，编码 d ∈ [0, 127.5] → 0 ~ 255；海面的深浅、白沫、浪圈读它 */
+	UPROPERTY(Transient)
+	TObjectPtr<class UTexture2D> CoastSdfTexture;
+	/** 建图前：建卡通水的两个实例、烘海岸距离图、填色调与地图参数 */
+	void PrepareToonWater(const struct FWorldGenResult& Result);
+	/** 色调、白沫等参数填进卡通水与水帘的实例 */
+	void ApplyToonWaterLook(UMaterialInstanceDynamic* Mid) const;
 
 	/** 到河道的距离图（厘米，< 0 = 水面下），地表材质读它画河床、湿土 */
 	UPROPERTY(Transient)

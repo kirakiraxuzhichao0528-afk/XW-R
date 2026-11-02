@@ -208,6 +208,12 @@ AXWMapRenderer::AXWMapRenderer()
 	RiverFallComponent->SetCastShadow(false);
 	RiverFallComponent->bUseAsyncCooking = false;
 
+	ToonSeaComponent = CreateDefaultSubobject<UProceduralMeshComponent>(TEXT("ToonSea"));
+	ToonSeaComponent->SetupAttachment(RootComponent);
+	ToonSeaComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	ToonSeaComponent->SetCastShadow(false);
+	ToonSeaComponent->bUseAsyncCooking = false;
+
 	// 「画面」后处理：不限范围、优先级压过观感关卡里的体积
 	LookPostComponent = CreateDefaultSubobject<UPostProcessComponent>(TEXT("LookPost"));
 	LookPostComponent->SetupAttachment(RootComponent);
@@ -595,6 +601,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 	PixelTerrainComponent->ClearAllMeshSections();
 	PixelRiverComponent->ClearAllMeshSections();
 	RiverFallComponent->ClearAllMeshSections();
+	ToonSeaComponent->ClearAllMeshSections();
 
 	if (!Result.IsValid())
 	{
@@ -612,6 +619,7 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		{
 			ApplyWaterPreset(XWWaterPreset);
 		}
+		if (bToonWater) { PrepareToonWater(Result); }
 		BuildKayKitTiles(Result, GenContext);
 		FlushKayKitCustomData();
 		HideLevelSkyActors();
@@ -2055,7 +2063,12 @@ UHierarchicalInstancedStaticMeshComponent* AXWMapRenderer::GetOrCreateKayKitLaye
 			//    运行时换水体风格（MF.5 开局向导第三页）重建时会复用同名层，
 			//    材质还停在第一次建层时的那个，表现就是「换水体风格画面不变」（用户 2026-09-17）。
 			//    ⭐ 复用前核对材质的来源；换了就重新套一个动态实例。
-			if (Material)
+			if (Material && Material->IsA<UMaterialInstanceDynamic>())
+			{
+				// 已经是动态实例（卡通水 ToonSeaMID）：直接用，动态实例不能再当父材质
+				if (Existing->GetMaterial(0) != Material) { Existing->SetMaterial(0, Material); }
+			}
+			else if (Material)
 			{
 				UMaterialInterface* Current = Existing->GetMaterial(0);
 				const UMaterialInstanceDynamic* CurrentMID = Cast<UMaterialInstanceDynamic>(Current);
@@ -2093,7 +2106,11 @@ UHierarchicalInstancedStaticMeshComponent* AXWMapRenderer::GetOrCreateKayKitLaye
 	// ⚠️ 只有顶块可裁；裙块若也裁，每层都会被掏出一个没水的缺口。
 	Layer->NumCustomDataFloats = 7;
 
-	if (Material)
+	if (Material && Material->IsA<UMaterialInstanceDynamic>())
+	{
+		Layer->SetMaterial(0, Material);   // 已经是动态实例（卡通水 ToonSeaMID）：直接用
+	}
+	else if (Material)
 	{
 		// 河带宽度/羽化是 Actor 上的可调项，得逐层做成动态实例才能传进材质。
 		if (UMaterialInstanceDynamic* MID =
@@ -2180,6 +2197,8 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	};
 
 	// 地块、海底、河流由 BuildPixelTerrain 生成；KayKit 块只剩海面薄片
+	// 海面材质：画风重做起是自做卡通水（PrepareToonWater），关掉才用素材包水
+	UMaterialInterface* const SeaMat = (bToonWater && ToonSeaMID) ? static_cast<UMaterialInterface*>(ToonSeaMID.Get()) : KayKitWaterMaterial.Get();
 
 	auto AddTileMesh = [&](UStaticMesh* Mesh, const TCHAR* MatSuffix,
 		const FVector& Centre, float TopZ, float Yaw, uint8 RiverEdges = 0,
@@ -2200,15 +2219,15 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				|| FCString::Strcmp(MatSuffix, TEXT("Lake")) == 0);
 		const bool bNeedsMask = false;
 
-		UMaterialInterface* Mat = (bWaterSurface && KayKitWaterMaterial)
-			? KayKitWaterMaterial.Get()
+		UMaterialInterface* Mat = (bWaterSurface && SeaMat)
+			? SeaMat
 			: LoadTerrainMaterial(MatSuffix, /*bOpaque*/ !bNeedsMask);
 
 		// ⚠️ Key 必须把材质变体也编进去，否则同一网格的遮罩版与不透明版
 		//    会挤进同一层，后建的那个材质会被丢掉。
 		const FName Key(*FString::Printf(TEXT("KK_%s_%s%s%s"), *Mesh->GetName(),
 			MatSuffix, bNeedsMask ? TEXT("_M") : TEXT(""),
-			(bWaterSurface && KayKitWaterMaterial) ? TEXT("_W") : TEXT("")));
+			(bWaterSurface && SeaMat) ? TEXT("_W") : TEXT("")));
 		if (UHierarchicalInstancedStaticMeshComponent* Layer =
 			GetOrCreateKayKitLayer(Key, Mesh, Mat))
 		{
@@ -2220,6 +2239,14 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 	};
 
 	// --- 第 1 层：顶面（含海岸/河道）+ 断崖裙块 ---------------------------
+	TArray<FVector> SeaV;
+	TArray<int32> SeaT;
+	const float SeaHalfW = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2D SeaCorners[6] =
+	{
+		FVector2D(0.0, -HexRadius), FVector2D(SeaHalfW, -HexRadius * 0.5), FVector2D(SeaHalfW, HexRadius * 0.5),
+		FVector2D(0.0, HexRadius), FVector2D(-SeaHalfW, HexRadius * 0.5), FVector2D(-SeaHalfW, -HexRadius * 0.5),
+	};
 	for (int32 Index = 0; Index < TileCount; ++Index)
 	{
 		const FTile& Tile = Result.Map.GetTile(Index);
@@ -2231,6 +2258,15 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 		//    那个下移只为让素材两端咬合，视觉顶面仍在层顶。
 		TileTopZCache[Index] = TierTopZ(Tier) + ZLift;
 
+		if (Tier < 0 && bToonWater && ToonSeaMID)
+		{
+			// 画风重做的卡通水：水格拼成一整片平的六边形面（下面统一建），不用 hex_water 薄片 —— 它有一圈凸边（墨线描成一格格黑框）和格心的小浪花
+			const int32 Base = SeaV.Num();
+			SeaV.Add(FVector(Centre.X, Centre.Y, WaterDepth + ZLift));
+			for (int32 K = 0; K < 6; ++K) { SeaV.Add(FVector(Centre.X + SeaCorners[K].X, Centre.Y + SeaCorners[K].Y, WaterDepth + ZLift)); }
+			for (int32 K = 0; K < 6; ++K) { SeaT.Add(Base); SeaT.Add(Base + 1 + (K + 1) % 6); SeaT.Add(Base + 1 + K); }
+			continue;
+		}
 		if (Tier < 0)
 		{
 			// ⭐ 水面压成薄片 —— 整个六棱柱刷水材质会连侧面一起变成水（用户
@@ -2265,6 +2301,13 @@ void AXWMapRenderer::BuildKayKitTiles(const FWorldGenResult& Result,
 				TileTopZCache[Index] += PixelReliefLift(Tile.Elevation);
 			}
 		}
+	}
+	if (SeaV.Num() > 0)
+	{
+		TArray<FVector> SeaN;
+		SeaN.Init(FVector::UpVector, SeaV.Num());
+		ToonSeaComponent->CreateMeshSection_LinearColor(0, SeaV, SeaT, SeaN, TArray<FVector2D>(), TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
+		ToonSeaComponent->SetMaterial(0, ToonSeaMID);
 	}
 
 	BuildPixelTerrain(Result, Tiers, SlopeDirs);
@@ -3248,6 +3291,7 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 			if (UMaterialInterface* Deep = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/XW/ArtStyle/River/%s.%s"), *Name, *Name))) { RiverMat = Deep; }
 		}
 	}
+	if (bToonWater && ToonRiverMID) { RiverMat = ToonRiverMID; }   // 画风重做：自做卡通水（PrepareToonWater）
 	if (RV.Num() > 0)
 	{
 		PixelRiverComponent->CreateMeshSection_LinearColor(0, RV, RT, RN, RUV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
@@ -3259,9 +3303,10 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 		RiverFallComponent->CreateMeshSection_LinearColor(0, FV, FT, FN, FUV0, FUV1, NoUV, NoUV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
 		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/River/M_XWWaterfall.M_XWWaterfall")))
 		{
-			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Base, this);
-			Mid->SetScalarParameterValue(TEXT("Foam"), RiverFoam);
-			RiverFallComponent->SetMaterial(0, Mid);
+			RiverFallMID = UMaterialInstanceDynamic::Create(Base, this);
+			ApplyToonWaterLook(RiverFallMID);   // 水帘用卡通水同一套色
+			RiverFallMID->SetScalarParameterValue(TEXT("Foam"), RiverFoam);
+			RiverFallComponent->SetMaterial(0, RiverFallMID);
 		}
 	}
 	if (OV.Num() > 0)
@@ -3269,13 +3314,22 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 		RiverFallComponent->CreateMeshSection_LinearColor(1, OV, OT, ON, OUV0, OUV1, NoUV, NoUV, TArray<FLinearColor>(), TArray<FProcMeshTangent>(), false);
 		if (UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/River/M_XWFallFoam.M_XWFallFoam")))
 		{
-			RiverFallComponent->SetMaterial(1, Base);
+			RiverFoamMID = UMaterialInstanceDynamic::Create(Base, this);
+			RiverFallComponent->SetMaterial(1, RiverFoamMID);
 		}
 	}
+	for (UMaterialInstanceDynamic* Mid : { RiverFallMID.Get(), RiverFoamMID.Get() })
+	{
+		if (!Mid) { continue; }
+		Mid->SetScalarParameterValue(TEXT("HexRadius"), HexRadius);
+		Mid->SetScalarParameterValue(TEXT("MapW"), MapW);
+		Mid->SetScalarParameterValue(TEXT("MapH"), MapH);
+	}
+	if (FogComponent && FogComponent->GetFogTexture()) { ApplyRiverFxFog(FogComponent->GetFogTexture(), true); }
 
 	// --- 5. 到河道的距离图（10 厘米一格，编码 d ∈ [−40, 87.5] 厘米 → 0 ~ 255）--------------
 	RiverSdfMin = FVector2D(-HexRadius * 2.0f, -HexRadius * 2.0f);
-	RiverSdfW = FMath::CeilToInt((MapW * 2.0f * HalfW + HexRadius * 4.0f) / RiverSdfStep);
+	RiverSdfW = Align(FMath::CeilToInt((MapW * 2.0f * HalfW + HexRadius * 4.0f) / RiverSdfStep), 256);   // 宽对齐 256（上传时行距不用补齐）
 	RiverSdfH = FMath::CeilToInt((MapH * 1.5f * HexRadius + HexRadius * 4.0f) / RiverSdfStep);
 	RiverSdfCm.Init(1e9f, RiverSdfW * RiverSdfH);
 	for (const TArray<FRiverSample>& Samples : LineSamples)
@@ -3307,7 +3361,8 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 	}
 	TArray<uint8> Bytes;
 	Bytes.SetNumUninitialized(RiverSdfCm.Num());
-	for (int32 K = 0; K < RiverSdfCm.Num(); ++K) { Bytes[K] = static_cast<uint8>(FMath::Clamp(FMath::RoundToInt((RiverSdfCm[K] + 40.0f) * 2.0f), 0, 255)); }
+	// 先夹再取整：没盖到的格是 1e9，乘 2 再取整会溢出成负数、夹成 0（= 贴着河），离河远的地方全画成河床（2026-11-02 查出）
+	for (int32 K = 0; K < RiverSdfCm.Num(); ++K) { Bytes[K] = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp((RiverSdfCm[K] + 40.0f) * 2.0f, 0.0f, 255.0f))); }
 	RiverSdfTexture = UTexture2D::CreateTransient(RiverSdfW, RiverSdfH, PF_G8);
 	if (RiverSdfTexture)
 	{
@@ -3321,11 +3376,12 @@ void AXWMapRenderer::BuildRivers(const FWorldGenResult& Result, float ZLift)
 		Mip.BulkData.Unlock();
 		RiverSdfTexture->UpdateResource();
 	}
-	if (PixelTerrainMaterial && RiverSdfTexture)
+	for (UMaterialInstanceDynamic* Mid : { PixelTerrainMaterial.Get(), ToonRiverMID.Get() })   // 地表画河床、卡通水的河按它分深浅、画岸边白沫
 	{
-		PixelTerrainMaterial->SetTextureParameterValue(TEXT("RiverSdf"), RiverSdfTexture);
-		PixelTerrainMaterial->SetVectorParameterValue(TEXT("SdfRect"), FLinearColor(RiverSdfMin.X, RiverSdfMin.Y, RiverSdfW * RiverSdfStep, 0.0f));
-		PixelTerrainMaterial->SetScalarParameterValue(TEXT("SdfSizeY"), RiverSdfH * RiverSdfStep);   // 向量参数进自定义节点只有 RGB
+		if (!Mid || !RiverSdfTexture) { continue; }
+		Mid->SetTextureParameterValue(TEXT("RiverSdf"), RiverSdfTexture);
+		Mid->SetVectorParameterValue(TEXT("SdfRect"), FLinearColor(RiverSdfMin.X, RiverSdfMin.Y, RiverSdfW * RiverSdfStep, 0.0f));
+		Mid->SetScalarParameterValue(TEXT("SdfSizeY"), RiverSdfH * RiverSdfStep);   // 向量参数进自定义节点只有 RGB
 	}
 	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Rivers: %d lines, %d samples, %d falls, distance map %dx%d; falls at%s"), LineSamples.Num(), SampleCount, FallCount, RiverSdfW, RiverSdfH, *FallWhere);
 }
@@ -3657,7 +3713,131 @@ void AXWMapRenderer::RefreshFog(const FXWWorld& InWorld, FCivilizationHandle Vie
 		PixelTerrainMaterial->SetTextureParameterValue(TEXT("FogInfo"), FogComponent->GetFogTexture());
 		PixelTerrainMaterial->SetScalarParameterValue(TEXT("FogOn"), Knowledge && FogComponent->GetFogTexture() ? 1.0f : 0.0f);
 	}
+	ApplyRiverFxFog(FogComponent->GetFogTexture(), Knowledge && FogComponent->GetFogTexture());
 	RebuildAbyssSkirt(InWorld, Knowledge);
+}
+
+void AXWMapRenderer::ApplyRiverFxFog(const UTexture* FogTex, bool bFogOn)
+{
+	for (UMaterialInstanceDynamic* Mid : { RiverFallMID.Get(), RiverFoamMID.Get(), ToonSeaMID.Get(), ToonRiverMID.Get() })
+	{
+		if (!Mid) { continue; }
+		if (FogTex) { Mid->SetTextureParameterValue(TEXT("FogInfo"), const_cast<UTexture*>(FogTex)); }
+		Mid->SetScalarParameterValue(TEXT("FogOn"), bFogOn ? 1.0f : 0.0f);
+	}
+}
+
+void AXWMapRenderer::ApplyToonWaterLook(UMaterialInstanceDynamic* Mid) const
+{
+	if (!Mid) { return; }
+	// 四档色（浅 → 深）+ 白沫色，sRGB；同样张 style_water.html 的 PALETTES
+	static const TCHAR* const Palettes[3][5] =
+	{
+		{ TEXT("8fe0cf"), TEXT("4fb8b0"), TEXT("2c8a95"), TEXT("1d5a72"), TEXT("f4fbf6") },   // 青绿
+		{ TEXT("7cc4d6"), TEXT("3f8fb0"), TEXT("24618a"), TEXT("173a5c"), TEXT("eef6fb") },   // 墨蓝
+		{ TEXT("d9897a"), TEXT("a8484a"), TEXT("7a2633"), TEXT("4a1424"), TEXT("f6e6dc") },   // 血潮
+	};
+	static const TCHAR* const Names[5] = { TEXT("C0"), TEXT("C1"), TEXT("C2"), TEXT("C3"), TEXT("FoamCol") };
+	const int32 P = FMath::Clamp(ToonWaterPalette, 0, 2);
+	for (int32 I = 0; I < 5; ++I) { Mid->SetVectorParameterValue(Names[I], FLinearColor::FromSRGBColor(FColor::FromHex(Palettes[P][I]))); }
+	Mid->SetScalarParameterValue(TEXT("Foam"), ToonWaterFoam);
+	Mid->SetScalarParameterValue(TEXT("Rings"), ToonWaterRings);
+	Mid->SetScalarParameterValue(TEXT("Streak"), ToonWaterStreak);
+}
+
+void AXWMapRenderer::PrepareToonWater(const FWorldGenResult& Result)
+{
+	UMaterialInterface* Base = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/XW/ArtStyle/River/M_XWToonWater.M_XWToonWater"));
+	if (!Base)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW.Render] Toon water material missing, falling back to the stylized water pack"));
+		ToonSeaMID = ToonRiverMID = nullptr;
+		return;
+	}
+	const FHexGrid& Grid = Result.Map.GetGrid();
+	const int32 MapW = Grid.GetWidth();
+	const int32 MapH = Grid.GetHeight();
+	const int32 TileCount = Grid.GetTileCount();
+	ToonSeaMID = UMaterialInstanceDynamic::Create(Base, this);
+	ToonRiverMID = UMaterialInstanceDynamic::Create(Base, this);
+	for (UMaterialInstanceDynamic* Mid : { ToonSeaMID.Get(), ToonRiverMID.Get() })
+	{
+		ApplyToonWaterLook(Mid);
+		// 材质按世界坐标算：换回渲染器的局部坐标（同迷雾后处理的 MapOrigin / MapScale）
+		Mid->SetVectorParameterValue(TEXT("MapOrigin"), FLinearColor(GetActorLocation()));
+		Mid->SetScalarParameterValue(TEXT("MapScale"), FMath::Max(GetActorScale3D().X, KINDA_SMALL_NUMBER));
+		Mid->SetScalarParameterValue(TEXT("HexRadius"), HexRadius);
+		Mid->SetScalarParameterValue(TEXT("MapW"), MapW);
+		Mid->SetScalarParameterValue(TEXT("MapH"), MapH);
+	}
+	ToonSeaMID->SetScalarParameterValue(TEXT("IsSea"), 1.0f);
+	ToonRiverMID->SetScalarParameterValue(TEXT("IsSea"), 0.0f);
+
+	// --- 到海岸的距离图：水格与陆格的公共边当海岸线，每条边往外盖 130 厘米（海面的色带、浪圈都在这以内）----
+	const float HalfW = FMath::Sqrt(3.0f) * HexRadius * 0.5f;
+	const FVector2D CornerOffsets[6] =
+	{
+		FVector2D(0.0, -HexRadius), FVector2D(HalfW, -HexRadius * 0.5), FVector2D(HalfW, HexRadius * 0.5),
+		FVector2D(0.0, HexRadius), FVector2D(-HalfW, HexRadius * 0.5), FVector2D(-HalfW, -HexRadius * 0.5),
+	};
+	const float Step = RiverSdfStep;
+	const float Reach = 130.0f;
+	const FVector2D Min(-HexRadius * 2.0f, -HexRadius * 2.0f);
+	const int32 W = Align(FMath::CeilToInt((MapW * 2.0f * HalfW + HexRadius * 4.0f) / Step), 256);   // 宽对齐 256，同河的距离图
+	const int32 H = FMath::CeilToInt((MapH * 1.5f * HexRadius + HexRadius * 4.0f) / Step);
+	TArray<float> Dist;
+	Dist.Init(1e9f, W * H);
+	int32 CoastEdges = 0;
+	for (int32 Index = 0; Index < TileCount; ++Index)
+	{
+		if (!Result.Map.GetTile(Index).IsWater()) { continue; }
+		const FVector Centre = GetTileWorldLocation(Index, MapW, MapH);
+		const FVector2D C(Centre.X, Centre.Y);
+		for (int32 E = 0; E < 6; ++E)
+		{
+			const int32 Nb = Grid.GetNeighbor(Index, GetEdgeDirection(E));
+			if (Nb == INDEX_NONE || Result.Map.GetTile(Nb).IsWater()) { continue; }
+			++CoastEdges;
+			const FVector2D A = C + CornerOffsets[E], B = C + CornerOffsets[(E + 1) % 6];
+			const FVector2D D = B - A;
+			const float LL = FMath::Max(float(D.SizeSquared()), 1.0f);
+			const int32 X0 = FMath::Max(0, FMath::FloorToInt((FMath::Min(A.X, B.X) - Reach - Min.X) / Step));
+			const int32 X1 = FMath::Min(W - 1, FMath::CeilToInt((FMath::Max(A.X, B.X) + Reach - Min.X) / Step));
+			const int32 Y0 = FMath::Max(0, FMath::FloorToInt((FMath::Min(A.Y, B.Y) - Reach - Min.Y) / Step));
+			const int32 Y1 = FMath::Min(H - 1, FMath::CeilToInt((FMath::Max(A.Y, B.Y) + Reach - Min.Y) / Step));
+			for (int32 J = Y0; J <= Y1; ++J)
+			{
+				for (int32 I = X0; I <= X1; ++I)
+				{
+					const FVector2D Q(Min.X + (I + 0.5f) * Step, Min.Y + (J + 0.5f) * Step);
+					const float T = FMath::Clamp(float(FVector2D::DotProduct(Q - A, D)) / LL, 0.0f, 1.0f);
+					float& Cell = Dist[J * W + I];
+					Cell = FMath::Min(Cell, float(FVector2D::Distance(Q, A + D * T)));
+				}
+			}
+		}
+	}
+	TArray<uint8> Bytes;
+	Bytes.SetNumUninitialized(Dist.Num());
+	for (int32 K = 0; K < Dist.Num(); ++K) { Bytes[K] = static_cast<uint8>(FMath::RoundToInt(FMath::Clamp(Dist[K] * 2.0f, 0.0f, 255.0f))); }   // 先夹再取整，同河的距离图
+	CoastSdfTexture = UTexture2D::CreateTransient(W, H, PF_G8);
+	if (CoastSdfTexture)
+	{
+		CoastSdfTexture->Filter = TF_Bilinear;
+		CoastSdfTexture->SRGB = false;
+		CoastSdfTexture->AddressX = TA_Clamp;
+		CoastSdfTexture->AddressY = TA_Clamp;
+		FTexture2DMipMap& Mip = CoastSdfTexture->GetPlatformData()->Mips[0];
+		void* Data = Mip.BulkData.Lock(LOCK_READ_WRITE);
+		FMemory::Memcpy(Data, Bytes.GetData(), Bytes.Num());
+		Mip.BulkData.Unlock();
+		CoastSdfTexture->UpdateResource();
+		ToonSeaMID->SetTextureParameterValue(TEXT("CoastSdf"), CoastSdfTexture);
+		ToonSeaMID->SetVectorParameterValue(TEXT("CoastRect"), FLinearColor(Min.X, Min.Y, W * Step, 0.0f));
+		ToonSeaMID->SetScalarParameterValue(TEXT("CoastSizeY"), H * Step);
+	}
+	if (FogComponent && FogComponent->GetFogTexture()) { ApplyRiverFxFog(FogComponent->GetFogTexture(), true); }
+	UE_LOG(LogTemp, Log, TEXT("[XW.Render] Toon water: palette %d, %d coast edges, coast map %dx%d"), ToonWaterPalette, CoastEdges, W, H);
 }
 
 void AXWMapRenderer::RebuildAbyssSkirt(const FXWWorld& InWorld, const FCivilizationKnowledge* Knowledge)

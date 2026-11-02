@@ -1,0 +1,926 @@
+<title>卡通水面样张</title>
+<style>
+	/* 一屏的工具页：整屏是三维画面，左上角一块深色控制条。单一深色外观，所有颜色在这里写死 */
+	:root { --bar: #0b0f14d9; --fg: #e6e9ec; --dim: #a9b1ba; --btn: #2a3038; --line: #4a525c; --on: #c9a24a; --on-fg: #15120a; --sky: #9aabbd; color-scheme: dark; }
+	html, body { height: 100%; }
+	body { margin: 0; background: var(--sky); color: var(--fg); font: 13px/1.6 system-ui, "Microsoft YaHei", sans-serif; overflow: hidden; }
+	canvas { display: block; }
+	#bar { position: absolute; left: calc(12px + env(safe-area-inset-left, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); background: var(--bar); padding: 8px 12px; border-radius: 6px; max-width: calc(100% - 48px); display: flex; flex-direction: column; gap: 4px; }
+	#bar .row { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+	#bar .lab { color: var(--dim); }
+	#bar button { background: var(--btn); color: var(--fg); border: 1px solid var(--line); border-radius: 4px; padding: 2px 9px; cursor: pointer; font: inherit; }
+	#bar button.on { background: var(--on); color: var(--on-fg); border-color: var(--on); }
+	#bar button:focus-visible, #bar input:focus-visible { outline: 2px solid var(--on); outline-offset: 1px; }
+	#bar input[type=range] { width: 84px; vertical-align: middle; accent-color: var(--on); }
+	#bar output { display: inline-block; min-width: 2.6em; font-variant-numeric: tabular-nums; color: var(--dim); }
+	#stats { color: var(--fg); font-variant-numeric: tabular-nums; }
+	#hint { color: var(--dim); max-width: 62em; }
+	@media (max-width: 640px) { #bar { font-size: 12px; padding: 6px 8px; } #bar input[type=range] { width: 62px; } }
+</style>
+<div id="bar">
+		<div class="row">
+			<span class="lab">水面</span><button id="styleOld">现在的（素材包水）</button><button id="styleNew" class="on">卡通（新）</button>
+			<span class="lab">色调</span><button data-pal="0" class="on">青绿</button><button data-pal="1">墨蓝</button><button data-pal="2">血潮</button>
+			<span class="lab">时段</span><button data-hour="day" class="on">白天</button><button data-hour="dusk">黄昏</button><button data-hour="night">夜里</button>
+			<button id="valley" class="on" hidden>河谷</button><button id="drop" class="on" hidden>压角</button><button id="modeOld" hidden></button><button id="modeNew" hidden></button>
+		</div>
+	<div class="row">
+		<label>水宽 <input id="width" type="range" min="20" max="80" step="2" value="34"> <output id="widthv"></output></label>
+		<label>摆动 <input id="meander" type="range" min="0" max="20" step="1" value="8"> <output id="meanderv"></output></label>
+		<label>宽窄起伏 <input id="wvar" type="range" min="0" max="0.4" step="0.02" value="0.15"> <output id="wvarv"></output></label>
+		<label>拐角圆滑 <input id="smooth" type="range" min="0" max="4" step="1" value="2"> <output id="smoothv"></output></label>
+		<label>湿岸 <input id="wet" type="range" min="0" max="20" step="1" value="8"> <output id="wetv"></output></label>
+			<label>白沫 <input id="foam" type="range" min="0" max="1" step="0.05" value="0.6"> <output id="foamv"></output></label>
+			<label>浪圈 <input id="rings" type="range" min="0" max="1" step="0.05" value="0.6"> <output id="ringsv"></output></label>
+			<label>流纹 <input id="streak" type="range" min="0" max="1" step="0.05" value="0.6"> <output id="streakv"></output></label>
+	</div>
+	<div class="row">
+		<span class="lab">镜头</span><button data-view="cliff">沿崖那段</button><button data-view="fall">跌水</button><button data-view="hill">丘陵挨河</button><button data-view="mouth">河口</button><button data-view="all">全图</button>
+		<span id="stats"></span>
+	</div>
+<div id="hint">「卡通」= 自做的水（进 UE 换掉素材包 Stylized Water）：不透明、不读深度，深浅按到岸的距离分四档硬边色，岸边一道白沫线、往外一圈圈浪；河里沿流向漂短白纹；水帘改成镂空（不再半透明）。「现在的」是素材包水的近似。地形、河道同河流样张。拖动转镜头，右键平移，滚轮缩放。</div>
+</div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/" } }</script>
+<script type="module">
+// 卡通水面样张（画风重做，用户 2026-11-02：不用素材包的水材质，自做；地形、河道照搬河流样张 river.html）。
+// 本地：node Scripts/three/serve.mjs 后打开 http://127.0.0.1:5196/style_water.html
+//
+// 水面的做法（参考：Roystan《Toon Water Shader》岸边白沫与扭曲噪声；Tuts+《Creating Toon Water for the Web》三部（three.js 版）；
+// Godot Shaders「Toon Water」两色按深度过渡；Unity 官方《Nature shaders with Shader Graph》溪流的两层 Voronoi 流纹；CMU「Japanese water shader」按阈值分 4 档色）
+// 和这些参考不同的一处：它们按深度缓冲算「离岸多远」，这里改读烘好的距离图（河：到河道的距离；海：到海岸的距离）——
+// 不透明、不读深度，进 UE 后迷雾、深渊的遮罩照常起作用，也没有半透明排序的问题
+//
+// 原河流样张（2026-11-01 用户定：宽度先不变，水面换成海的材质、形状自然；生成加河谷，避免整面崖壁画成水）的说明：
+//
+// | 层 | 样张里的做法 | 进 UE 对应 |
+// | --- | --- | --- |
+// | 生成 · 河谷 | 河边高的一格，隔河的邻格全都比它低时削到那些邻格里最高的一层（只削一遍，不往上游传），再照常限制相邻落差 | FTerracePass 在低地台地之后、限制落差之前 |
+// | 生成 · 压角 | 丘陵、山挨河那条边的两个角不加画面加高，斜着落进河里；格心不变 | BuildPixelTerrain 的 CornerZ |
+// | 河道中线 | 河边按顶点连成河道；每条边取 1/4、3/4 两点，两侧有落差的边整条挪到低的一侧；再切角平滑、加摆动与宽窄起伏 | 渲染器建图时算 |
+// | 水面 | 沿中线一条带，贴在河边高度上 1 厘米，高度变了就挂一片水帘；河口接一片落到海面 | PixelRiverComponent |
+// | 地表 | 到中线的距离图（5 厘米一格）：水下画河床，水外一圈湿土；崖壁只在底部画湿痕 | M_XWTerrain 读距离图 |
+// 借鉴：Shroud of the Avatar 开发日志（河沿格边、样条 + 随机控制点、源头窄）；Catlike Coding Hex Map 第 6 篇（河水单独一套网格、UV 沿流向）；
+//       Red Blob Games mapgen4（沿河刻出河谷）
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+THREE.ColorManagement.enabled = false;   // 颜色按显示值写，不做色彩空间换算
+
+// ---------- 地图（尖顶 odd-r，外接 115.47、内切 100，同游戏；x 向东、z 向南） ----------
+const R = 115.47, SQ3 = Math.sqrt(3), APO = R * SQ3 / 2;
+const W = 16, H = 11;
+const LAYER = 100, HILL_LIFT = 50, MOUNTAIN_LIFT = 100, SEA = -30, SEABED = -120, BOTTOM = -220;
+const OX = SQ3 * R * (W - 0.5) / 2, OZ = 1.5 * R * (H - 1) / 2;
+const CORNER = [[0, -R], [APO, -R / 2], [APO, R / 2], [0, R], [-APO, R / 2], [-APO, -R / 2]];   // 角序同游戏：0 上 1 右上 2 右下 3 下 4 左下 5 左上；第 e 条边连角 e 与 e+1
+const centerOf = (c, r) => [SQ3 * R * (c + 0.5 * (r & 1)) - OX, 1.5 * R * r - OZ];
+function cellAt(x, z) {
+	const px = x + OX, pz = z + OZ;
+	const qf = (SQ3 / 3 * px - pz / 3) / R, rf = (2 / 3 * pz) / R, sf = -qf - rf;
+	let rq = Math.round(qf), rr = Math.round(rf), rs = Math.round(sf);
+	const dq = Math.abs(rq - qf), dr = Math.abs(rr - rf), ds = Math.abs(rs - sf);
+	if (dq > dr && dq > ds) { rq = -rr - rs; } else if (dr > ds) { rr = -rq - rs; }
+	const c = rq + (rr - (rr & 1)) / 2;
+	return c >= 0 && c < W && rr >= 0 && rr < H ? rr * W + c : -1;
+}
+const pt = (c, r, dx = 0, dz = 0) => { const [x, z] = centerOf(c, r); return [x + dx * R, z + dz * R]; };
+
+function hash2(i, j) { let h = (i * 374761393 + j * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967295; }
+function vnoise(x, z) {
+	const i = Math.floor(x), j = Math.floor(z), fx = x - i, fz = z - j, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+	const a = hash2(i, j), b = hash2(i + 1, j), c = hash2(i, j + 1), d = hash2(i + 1, j + 1);
+	return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) * 2 - 1;
+}
+
+// 手摆的一小块：西边是海；中间一块高一层的台地（列 7 ~ 11、行 0 ~ 5）；东边高两层的高地；台地南边是低地
+const SEA_SET = (c, r) => c <= 1 || (c <= 2 && r >= 7) || (c <= 3 && r >= 9);
+const MOUNTAINS = new Set(['13,1', '14,1', '14,2', '15,3']);
+const HILLS = new Set(['5,6', '9,2', '12,8', '3,2']);
+const FORESTS = new Set(['3,3', '4,3', '6,2', '8,7', '9,7', '10,8', '13,6', '14,7', '5,8', '6,7']);
+const cells = [];
+for (let r = 0; r < H; r++) {
+	for (let c = 0; c < W; c++) {
+		const k = `${c},${r}`, water = SEA_SET(c, r);
+		const tier = water ? -1 : c >= 12 ? 2 : (c >= 7 && r <= 5) ? 1 : 0;
+		const relief = water ? 'water' : MOUNTAINS.has(k) ? 'mountain' : HILLS.has(k) ? 'hill' : 'flat';
+		const biome = water ? 0x3f7fa8 : c >= 12 ? 0x8f8c64 : tier === 1 ? 0xa7a15a : 0x6f9a4a;
+		const [x, z] = centerOf(c, r);
+		cells.push({ c, r, x, z, water, tier0: tier, tier, relief, biome, forest: FORESTS.has(k) && !water, nb: [] });
+	}
+}
+for (const cell of cells) {
+	for (let e = 0; e < 6; e++) {
+		const a = CORNER[e], b = CORNER[(e + 1) % 6];
+		const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, L = Math.hypot(mx, mz);
+		cell.nb.push(cellAt(cell.x + mx / L * 2 * APO, cell.z + mz / L * 2 * APO));
+	}
+}
+
+// ---------- 顶点与边 ----------
+const vkey = (x, z) => `${Math.round(x)},${Math.round(z)}`;
+const verts = new Map();   // key → { x, z, tiles: [[cell, corner]] }
+const cornerKey = (i, k) => vkey(cells[i].x + CORNER[k][0], cells[i].z + CORNER[k][1]);
+cells.forEach((cell, i) => {
+	for (let k = 0; k < 6; k++) {
+		const key = cornerKey(i, k);
+		if (!verts.has(key)) { verts.set(key, { x: cell.x + CORNER[k][0], z: cell.z + CORNER[k][1], tiles: [], links: [] }); }
+		verts.get(key).tiles.push([i, k]);
+	}
+});
+const edges = new Map();   // "a|b" → { a, b, tiles: [[cell, e]] }
+cells.forEach((cell, i) => {
+	for (let e = 0; e < 6; e++) {
+		const a = cornerKey(i, e), b = cornerKey(i, (e + 1) % 6), id = a < b ? `${a}|${b}` : `${b}|${a}`;
+		if (!edges.has(id)) { edges.set(id, { id, a, b, tiles: [] }); verts.get(a).links.push(id); verts.get(b).links.push(id); }
+		edges.get(id).tiles.push([i, e]);
+	}
+});
+const touchesWater = (key) => verts.get(key).tiles.some(([i]) => cells[i].water);
+
+// ---------- 河：把手画的走向吸到格边上（Dijkstra，代价 = 边长 ×（1 + 离走向的距离²）） ----------
+function distToPolyline(x, z, line) {
+	let best = 1e9;
+	for (let s = 0; s + 1 < line.length; s++) {
+		const [ax, az] = line[s], [bx, bz] = line[s + 1], dx = bx - ax, dz = bz - az;
+		const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+		best = Math.min(best, Math.hypot(x - ax - t * dx, z - az - t * dz));
+	}
+	return best;
+}
+function snapRiver(sketch, targets) {
+	const nearest = (p, pool) => { let best = null, bd = 1e9; for (const k of pool) { const v = verts.get(k), d = Math.hypot(v.x - p[0], v.z - p[1]); if (d < bd) { bd = d; best = k; } } return best; };
+	const start = nearest(sketch[0], verts.keys()), goal = nearest(sketch[sketch.length - 1], targets);
+	const dist = new Map([[start, 0]]), prev = new Map(), open = new Set([start]);
+	while (open.size) {
+		let cur = null, cd = 1e18;
+		for (const k of open) { if (dist.get(k) < cd) { cd = dist.get(k); cur = k; } }
+		open.delete(cur);
+		if (cur === goal) { break; }
+		for (const id of verts.get(cur).links) {
+			const ed = edges.get(id), nxt = ed.a === cur ? ed.b : ed.a, va = verts.get(ed.a), vb = verts.get(ed.b);
+			const dry = ed.tiles.filter(([i]) => !cells[i].water).length;
+			if (dry === 0) { continue; }
+			const d = distToPolyline((va.x + vb.x) / 2, (va.z + vb.z) / 2, sketch);
+			const nd = cd + R * (1 + (d / 50) ** 2) + (dry < 2 && nxt !== goal ? 5000 : 0);   // 沿海岸走的边很贵，入海那一条不算
+			if (nd < (dist.get(nxt) ?? 1e18)) { dist.set(nxt, nd); prev.set(nxt, cur); open.add(nxt); }
+		}
+	}
+	if (goal !== start && !prev.has(goal)) { throw new Error(`river sketch not reachable: ${start} -> ${goal}, visited ${dist.size}`); }
+	const path = [goal];
+	while (path[path.length - 1] !== start) { path.push(prev.get(path[path.length - 1])); }
+	path.reverse();
+	const cut = path.findIndex((k, n) => n > 0 && touchesWater(k));   // 碰到海就入海
+	return cut > 0 ? path.slice(0, cut + 1) : path;
+}
+const coastVerts = [...verts.keys()].filter((k) => touchesWater(k) && verts.get(k).tiles.some(([i]) => !cells[i].water));
+const mainPath = snapRiver([pt(14, 4), pt(12, 5, 0, 0.75), pt(7, 5, 0, 0.75), pt(5, 5, 0, 0.75), pt(3, 6), pt(2, 6, -0.5, 0.2)], coastVerts);
+const tribPath = snapRiver([pt(4, 0), pt(4, 3), pt(4, 5, 0.3, 0.75)], mainPath.slice(2));
+const rivers = [{ path: mainPath, mouth: true }, { path: tribPath, mouth: false }];
+const riverEdge = new Set();
+for (const rv of rivers) { for (let n = 0; n + 1 < rv.path.length; n++) { const a = rv.path[n], b = rv.path[n + 1]; riverEdge.add(a < b ? `${a}|${b}` : `${b}|${a}`); } }
+const tileRiver = cells.map(() => [false, false, false, false, false, false]);
+for (const id of riverEdge) { for (const [i, e] of edges.get(id).tiles) { tileRiver[i][e] = true; } }
+
+// ---------- 控制项 ----------
+const S = { mode: 'new', valley: true, drop: true, width: 34, meander: 8, wvar: 0.15, smooth: 2, wet: 8, foam: 0.6 };
+
+// ---------- 高度：河谷 + 限制相邻落差 + 压角 ----------
+let lowered = 0;
+function computeTiers() {
+	for (const cell of cells) { cell.tier = cell.tier0; }
+	lowered = 0;
+	if (S.valley) {
+		const snap = cells.map((c) => c.tier);
+		cells.forEach((cell, i) => {
+			if (cell.water) { return; }
+			let m = -1e9;
+			for (let e = 0; e < 6; e++) { const nb = cell.nb[e]; if (tileRiver[i][e] && nb >= 0 && !cells[nb].water) { m = Math.max(m, snap[nb]); } }
+			if (m > -1e9 && m < snap[i]) { cell.tier = m; ++lowered; }
+		});
+	}
+	const walk = (i) => i >= 0 && !cells[i].water && cells[i].relief !== 'mountain';
+	for (let guard = 0; guard < 32; guard++) {
+		let changed = 0;
+		cells.forEach((cell, i) => {
+			if (!walk(i)) { return; }
+			for (const nb of cell.nb) { if (walk(nb) && cell.tier - cells[nb].tier > 1) { cell.tier = cells[nb].tier + 1; ++changed; } }
+		});
+		if (!changed) { break; }
+	}
+}
+const liftOf = (cell) => cell.relief === 'hill' ? HILL_LIFT : cell.relief === 'mountain' ? MOUNTAIN_LIFT : 0;
+const centerZ = (i) => cells[i].water ? SEABED : cells[i].tier * LAYER + liftOf(cells[i]);
+function cornerZ(i, k) {
+	const cell = cells[i];
+	if (cell.water) { return SEABED; }
+	const onRiver = tileRiver[i][k] || tileRiver[i][(k + 5) % 6];
+	return cell.tier * LAYER + (S.drop && onRiver ? 0 : liftOf(cell));
+}
+const cornerAtVert = (i, key) => { for (let k = 0; k < 6; k++) { if (cornerKey(i, k) === key) { return k; } } return -1; };
+function groundAt(x, z) {
+	const i = cellAt(x, z);
+	if (i < 0) { return BOTTOM; }
+	const cell = cells[i], px = x - cell.x, pz = z - cell.z, cz = centerZ(i);
+	for (let k = 0; k < 6; k++) {
+		const a = CORNER[k], b = CORNER[(k + 1) % 6];
+		const det = a[0] * b[1] - a[1] * b[0], u = (px * b[1] - pz * b[0]) / det, v = (a[0] * pz - a[1] * px) / det;
+		if (u >= -1e-4 && v >= -1e-4 && u + v <= 1 + 1e-4) { return cz + u * (cornerZ(i, k) - cz) + v * (cornerZ(i, (k + 1) % 6) - cz); }
+	}
+	return cz;
+}
+
+// ---------- 河道中线 ----------
+function edgeInfo(a, b) {
+	const ed = edges.get(a < b ? `${a}|${b}` : `${b}|${a}`), va = verts.get(a), vb = verts.get(b);
+	const sides = ed.tiles.filter(([i]) => !cells[i].water).map(([i]) => ({ i, za: cornerZ(i, cornerAtVert(i, a)), zb: cornerZ(i, cornerAtVert(i, b)) }));
+	const za = Math.min(...sides.map((s) => s.za)), zb = Math.min(...sides.map((s) => s.zb));
+	let cliff = 0, shifted = 0, low = [0, 0];
+	if (sides.length === 2) {
+		const [s0, s1] = sides;
+		cliff = Math.max(Math.abs(s0.za - s1.za), Math.abs(s0.zb - s1.zb)) > 5 ? 1 : 0;
+		// 两侧有落差，或一侧是丘陵 / 山（压了角，边上一样高，但往格心是上坡）：水整条挪到低的一侧
+		const d = (s0.za + s0.zb + centerZ(s0.i)) - (s1.za + s1.zb + centerZ(s1.i));
+		if (cliff || Math.abs(centerZ(s0.i) - centerZ(s1.i)) > 5) {
+			shifted = 1;
+			const lowCell = cells[d > 0 ? s1.i : s0.i], mx = (va.x + vb.x) / 2, mz = (va.z + vb.z) / 2, L = Math.hypot(lowCell.x - mx, lowCell.z - mz);
+			low = [(lowCell.x - mx) / L, (lowCell.z - mz) / L];
+		}
+	}
+	return { va, vb, za, zb, cliff, shifted, low };
+}
+function chaikin(pts) {
+	const out = [pts[0]];
+	for (let n = 0; n + 1 < pts.length; n++) {
+		const p = pts[n], q = pts[n + 1];
+		out.push(p.map((v, j) => 0.75 * v + 0.25 * q[j]), p.map((v, j) => 0.25 * v + 0.75 * q[j]));
+	}
+	out.push(pts[pts.length - 1]);
+	return out;
+}
+// 一条河 → 采样点（5 厘米一个）：位置、高度、半宽、法线
+function buildCenterline(rv) {
+	const P = rv.path, info = [];
+	for (let n = 0; n + 1 < P.length; n++) { info.push(edgeInfo(P[n], P[n + 1])); }
+	const zOf = (u) => {
+		if (rv.mouth && u > info.length + 0.02) { return SEA; }
+		const n = Math.max(0, Math.min(info.length - 1, Math.floor(u))), t = Math.max(0, Math.min(1, u - n));
+		return info[n].za + (info[n].zb - info[n].za) * t;
+	};
+	const shift = S.width / 2 + 4;
+	let ctrl = [[info[0].va.x, info[0].va.z, 0]];   // [x, z, u]
+	info.forEach((ed, n) => {
+		for (const t of [0.25, 0.75]) {
+			const x = ed.va.x + (ed.vb.x - ed.va.x) * t + ed.low[0] * shift * ed.shifted, z = ed.va.z + (ed.vb.z - ed.va.z) * t + ed.low[1] * shift * ed.shifted;
+			ctrl.push([x, z, n + t]);
+		}
+	});
+	const last = verts.get(P[P.length - 1]);
+	if (rv.mouth) {
+		const sea = last.tiles.filter(([i]) => cells[i].water).map(([i]) => cells[i]);
+		const sx = sea.reduce((s, c) => s + c.x, 0) / sea.length, sz = sea.reduce((s, c) => s + c.z, 0) / sea.length, L = Math.hypot(sx - last.x, sz - last.z);
+		ctrl.push([last.x, last.z, info.length]);
+		ctrl.push([last.x + (sx - last.x) / L * 45, last.z + (sz - last.z) / L * 45, info.length + 0.6]);
+	} else {
+		ctrl.push([last.x, last.z, info.length]);
+	}
+	for (let k = 0; k < S.smooth; k++) { ctrl = chaikin(ctrl); }
+	// 按弧长重采样
+	const raw = [];
+	let acc = 0;
+	for (let n = 0; n + 1 < ctrl.length; n++) {
+		const p = ctrl[n], q = ctrl[n + 1], L = Math.hypot(q[0] - p[0], q[1] - p[1]), steps = Math.max(1, Math.ceil(L / 5));
+		for (let s = 0; s < steps; s++) { const t = s / steps; raw.push({ x: p[0] + (q[0] - p[0]) * t, z: p[1] + (q[1] - p[1]) * t, u: p[2] + (q[2] - p[2]) * t, s: acc + L * t }); }
+		acc += L;
+	}
+	const e = ctrl[ctrl.length - 1];
+	raw.push({ x: e[0], z: e[1], u: e[2], s: acc });
+	const total = acc;
+	const out = raw.map((p, n) => {
+		const a = raw[Math.max(0, n - 2)], b = raw[Math.min(raw.length - 1, n + 2)], L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+		const tx = (b.x - a.x) / L, tz = (b.z - a.z) / L, nx = -tz, nz = tx;
+		const ed = info[Math.max(0, Math.min(info.length - 1, Math.floor(p.u)))];
+		const m = S.meander * vnoise(p.x / 180, p.z / 180) * 1.4 * (ed.shifted ? 0.3 : 1);
+		const taper = Math.min(1, 0.7 + p.s / 400);   // 源头略窄；入海不加宽
+		const hw = S.width / 2 * (1 + S.wvar * vnoise(p.x / 130 + 11, p.z / 130 - 7)) * taper;
+		return { x: p.x + nx * m, z: p.z + nz * m, nx, nz, hw, y: zOf(p.u), u: p.u };
+	});
+	fixDrops(out);
+	return out;
+}
+// 高度在哪一点变：按边算出来的跳变点不一定正好在崖边上。往前后找中线下面的地面第一次比上游水面低 5 厘米的那一点（崖边、海岸线），
+// 跳变挪到那里——上游的水一直铺到崖边，下游从崖脚开始
+function fixDrops(line) {
+	for (let b = 1; b < line.length; b++) {
+		const hi = line[b - 1].y, lo = line[b].y;
+		if (hi - lo <= 4) { continue; }
+		let k = -1;
+		for (let j = Math.max(1, b - 40); j < Math.min(line.length, b + 60); j++) { if (groundAt(line[j].x, line[j].z) < hi - 5) { k = j; break; } }
+		if (k < 0) { continue; }
+		if (k > b) { for (let j = b; j < k; j++) { line[j].y = hi; } } else { for (let j = k; j < b; j++) { line[j].y = lo; } }
+		b = Math.max(b, k);
+	}
+}
+
+// ---------- 距离图（5 厘米一格，编码 d ∈ [−40, 87.5] 厘米 → 0 ~ 255） ----------
+const STEP = 5, MINX = -OX - R * 2, MINZ = -OZ - R * 2, SIZEX = OX * 2 + R * 4, SIZEZ = OZ * 2 + R * 4;
+const GW = Math.ceil(SIZEX / STEP), GH = Math.ceil(SIZEZ / STEP);
+const sdfNew = new Float32Array(GW * GH), sdfOld = new Float32Array(GW * GH);
+const sdfBytes = new Uint8Array(GW * GH);
+const sdfTex = new THREE.DataTexture(sdfBytes, GW, GH, THREE.RedFormat, THREE.UnsignedByteType);
+sdfTex.magFilter = sdfTex.minFilter = THREE.LinearFilter;
+sdfTex.generateMipmaps = false;
+function stampSegment(arr, ax, az, bx, bz, ha, hb, reach) {
+	const x0 = Math.max(0, Math.floor((Math.min(ax, bx) - reach - MINX) / STEP)), x1 = Math.min(GW - 1, Math.ceil((Math.max(ax, bx) + reach - MINX) / STEP));
+	const z0 = Math.max(0, Math.floor((Math.min(az, bz) - reach - MINZ) / STEP)), z1 = Math.min(GH - 1, Math.ceil((Math.max(az, bz) + reach - MINZ) / STEP));
+	const dx = bx - ax, dz = bz - az, LL = dx * dx + dz * dz || 1;
+	for (let j = z0; j <= z1; j++) {
+		const z = MINZ + (j + 0.5) * STEP;
+		for (let i = x0; i <= x1; i++) {
+			const x = MINX + (i + 0.5) * STEP, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / LL));
+			const d = Math.hypot(x - ax - t * dx, z - az - t * dz) - (ha + (hb - ha) * t), k = j * GW + i;
+			if (d < arr[k]) { arr[k] = d; }
+		}
+	}
+}
+// 地面高度图（同一套格子，最近邻）：河面比地面高出 6 厘米以上的地方不画——崖边、海岸线外悬空的那截水自动切掉
+const groundArr = new Float32Array(GW * GH);
+const groundTex = new THREE.DataTexture(groundArr, GW, GH, THREE.RedFormat, THREE.FloatType);
+groundTex.magFilter = groundTex.minFilter = THREE.NearestFilter;
+groundTex.generateMipmaps = false;
+let groundKey = '';
+function buildGround() {
+	const key = `${S.valley}|${S.drop}`;
+	if (key === groundKey) { return; }
+	groundKey = key;
+	const raw = new Float32Array(GW * GH);
+	for (let j = 0; j < GH; j++) { for (let i = 0; i < GW; i++) { raw[j * GW + i] = groundAt(MINX + (i + 0.5) * STEP, MINZ + (j + 0.5) * STEP); } }
+	// 往高处扩一格：崖边那几厘米按高的一侧算，上游的水能一直铺到崖边线，不会提前被切掉
+	for (let j = 0; j < GH; j++) {
+		for (let i = 0; i < GW; i++) {
+			let m = -1e9;
+			for (let dj = -1; dj <= 1; dj++) { for (let di = -1; di <= 1; di++) { const ii = Math.min(GW - 1, Math.max(0, i + di)), jj = Math.min(GH - 1, Math.max(0, j + dj)); m = Math.max(m, raw[jj * GW + ii]); } }
+			groundArr[j * GW + i] = m;
+		}
+	}
+	groundTex.needsUpdate = true;
+	buildCoast(raw);
+}
+// 到海岸的距离图（同一套格子，厘米，编码 0 ~ 127.5 → 0 ~ 255）：海面的深浅、岸边白沫、浪圈都按它（进 UE 由渲染器建图时烘，同河的距离图）
+const coastBytes = new Uint8Array(GW * GH);
+const coastTex = new THREE.DataTexture(coastBytes, GW, GH, THREE.RedFormat, THREE.UnsignedByteType);
+coastTex.magFilter = coastTex.minFilter = THREE.LinearFilter;
+coastTex.generateMipmaps = false;
+function buildCoast(raw) {
+	// 两遍倒角距离（近似欧氏），陆地 = 地面高过海面
+	const INF = 1e9, d = new Float32Array(GW * GH);
+	for (let k = 0; k < d.length; k++) { d[k] = raw[k] > SEA + 2 ? 0 : INF; }
+	const A = STEP, B = STEP * Math.SQRT2;
+	for (let j = 0; j < GH; j++) { for (let i = 0; i < GW; i++) { const k = j * GW + i; let v = d[k];
+		if (i > 0) { v = Math.min(v, d[k - 1] + A); } if (j > 0) { v = Math.min(v, d[k - GW] + A); if (i > 0) { v = Math.min(v, d[k - GW - 1] + B); } if (i + 1 < GW) { v = Math.min(v, d[k - GW + 1] + B); } } d[k] = v; } }
+	for (let j = GH - 1; j >= 0; j--) { for (let i = GW - 1; i >= 0; i--) { const k = j * GW + i; let v = d[k];
+		if (i + 1 < GW) { v = Math.min(v, d[k + 1] + A); } if (j + 1 < GH) { v = Math.min(v, d[k + GW] + A); if (i + 1 < GW) { v = Math.min(v, d[k + GW + 1] + B); } if (i > 0) { v = Math.min(v, d[k + GW - 1] + B); } } d[k] = v; } }
+	for (let k = 0; k < d.length; k++) { coastBytes[k] = Math.min(255, Math.round(d[k] * 2)); }
+	coastTex.needsUpdate = true;
+}
+const sdfLookup = (arr, x, z) => { const i = Math.floor((x - MINX) / STEP), j = Math.floor((z - MINZ) / STEP); return i >= 0 && j >= 0 && i < GW && j < GH ? arr[j * GW + i] : 1e9; };
+
+// ---------- 场景 ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9aabbd);
+const camera = new THREE.PerspectiveCamera(35, 1, 10, 40000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.47;
+const SUN = new THREE.Vector3(-0.5, 0.8, 0.35).normalize();
+scene.add(new THREE.HemisphereLight(0xdfe8f0, 0x556050, 1.1));
+const sunLight = new THREE.DirectionalLight(0xffffff, 1.3);
+sunLight.position.copy(SUN).multiplyScalar(1000);
+scene.add(sunLight);
+
+const GLSL_NOISE = /* glsl */`
+float hh(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hh(i), hh(i + vec2(1.0, 0.0)), u.x), mix(hh(i + vec2(0.0, 1.0)), hh(i + vec2(1.0, 1.0)), u.x), u.y); }`;
+
+const terrainU = {
+	uSdf: { value: sdfTex }, uRect: { value: new THREE.Vector4(MINX, MINZ, GW * STEP, GH * STEP) }, uMode: { value: 1 },
+	uWet: { value: S.wet }, uSun: { value: SUN }, uWallCount: { value: 0 }, uWallWet: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uOldDeep: { value: new THREE.Color(52 / 255, 100 / 255, 156 / 255) },uOldLight: { value: new THREE.Color(72 / 255, 124 / 255, 178 / 255) },
+	uTint: { value: new THREE.Color(1, 1, 1) },
+};
+const terrainMat = new THREE.ShaderMaterial({
+	uniforms: terrainU,
+	vertexShader: /* glsl */`
+		attribute vec3 aCol; attribute float aWall; attribute float aH;
+		varying vec3 vPos; varying vec3 vN; varying vec3 vCol; varying float vWall; varying float vH;
+		void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vPos = wp.xyz; vN = normal; vCol = aCol; vWall = aWall; vH = aH; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+	fragmentShader: /* glsl */`
+		uniform sampler2D uSdf; uniform vec4 uRect; uniform float uMode; uniform float uWet; uniform vec3 uSun;uniform vec3 uOldDeep; uniform vec3 uOldLight; uniform vec3 uTint;
+		uniform int uWallCount; uniform vec4 uWallWet[8];
+		varying vec3 vPos; varying vec3 vN; varying vec3 vCol; varying float vWall; varying float vH;
+		${GLSL_NOISE}
+		float sdf(vec2 xz) { vec2 uv = (xz - uRect.xy) / uRect.zw; if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) { return 99.0; } return texture2D(uSdf, uv).r * 127.5 - 40.0; }
+		void main() {
+			vec3 col = vCol;
+			col *= 0.92 + 0.16 * vn(vPos.xz * 0.004);
+			float d = sdf(vPos.xz);
+			if (vWall < 0.5) {
+				if (uMode < 0.5) {
+					// 游戏现在：离河边 20 厘米以内画河水色，中间深两岸浅，岸边一线白沫
+					if (d < 0.0) { float a = clamp(-d / 20.0, 0.0, 1.0); col = mix(uOldLight, uOldDeep, smoothstep(0.0, 0.44, a) * 0.8); col = mix(col, vec3(0.89), (1.0 - smoothstep(0.0, 0.24, a)) * 0.8); }
+				} else {
+					if (d < 0.0) { col = mix(col * 0.45, vec3(0.16, 0.22, 0.24), 0.6); }                       // 河床（在水下，大多看不见）
+					else if (d < uWet) { col *= mix(0.62, 1.0, smoothstep(0.0, uWet, d)); }                  // 湿土
+				}
+			} else {
+				if (uMode < 0.5) { if (d < 0.0) { col = mix(uOldLight, uOldDeep, 0.5); } }                  // 现在：挨到河带的崖壁整面画成水
+				else if (d < uWet + 8.0) { col *= mix(0.55, 1.0, smoothstep(2.0, 16.0, vH)); }             // 新：只在崖脚画一道湿痕
+				for (int i = 0; i < 8; i++) {                                                               // 水帘背后那块崖面整片是湿的
+					if (i >= uWallCount) { break; }
+					float dd = length(vPos.xz - uWallWet[i].xy);
+					if (vPos.y < uWallWet[i].w + 1.0) { col *= mix(0.55, 1.0, smoothstep(uWallWet[i].z * 0.5, uWallWet[i].z, dd)); }
+				}
+			}
+			float l = 0.42 + 0.68 * max(dot(normalize(vN), uSun), 0.0);
+			gl_FragColor = vec4(col * l * uTint, 1.0);
+		}`,
+});
+
+const waterU = {
+	uTime: { value: 0 }, uSun: { value: SUN }, uDeep: { value: new THREE.Color(0.11, 0.31, 0.44) }, uShallow: { value: new THREE.Color(0.24, 0.52, 0.62) }, uFoam: { value: S.foam },
+	uSdf: terrainU.uSdf, uRect: terrainU.uRect, uGround: { value: groundTex },
+	uFallCount: { value: 0 }, uFallFoam: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uLipFoam: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) },
+	uStyle: { value: 1 }, uCoast: { value: coastTex }, uTint: terrainU.uTint, uRings: { value: 0.6 }, uStreak: { value: 0.6 },
+	uC0: { value: new THREE.Color() }, uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uFoamCol: { value: new THREE.Color() },
+};
+// 卡通水的四档色（浅 → 深）+ 白沫色，sRGB 显示值。青绿 = 咩咩启示录那种；墨蓝 = 压暗一点的深海；血潮 = 克苏鲁味的暗红水（只给看看，神迹、深渊附近可以用）
+const PALETTES = [
+	['#8fe0cf', '#4fb8b0', '#2c8a95', '#1d5a72', '#f4fbf6'],
+	['#7cc4d6', '#3f8fb0', '#24618a', '#173a5c', '#eef6fb'],
+	['#d9897a', '#a8484a', '#7a2633', '#4a1424', '#f6e6dc'],
+];
+function setPalette(n) { const P = PALETTES[n]; ['uC0', 'uC1', 'uC2', 'uC3', 'uFoamCol'].forEach((k, i) => waterU[k].value.set(P[i])); }
+setPalette(0);
+// 跌水的白沫（崖脚落水处、崖顶翻边处）：两层不同尺度、不同速度的胞状噪声相加 × 圆形渐变（Season 的水花、Unity 官方瀑布的波纹盘）
+const GLSL_FALL_FOAM = /* glsl */`
+uniform int uFallCount; uniform vec4 uFallFoam[8]; uniform vec4 uLipFoam[8];
+float cellN(vec2 p) { vec2 i = floor(p), f = fract(p); float d = 1.0;
+	for (int y = -1; y <= 1; y++) { for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(hh(i + g), hh(i + g + 17.0)); d = min(d, length(g + o - f)); } }
+	return d; }
+float foamBlob(vec2 p, float y, vec4 F, float speed) {
+	if (abs(y - F.w) > 5.0) { return 0.0; }
+	vec2 q = p - F.xy;
+	float n = cellN(q * 0.09 + vec2(0.0, uTime * 0.6 * speed)) * 0.6 + cellN(q * 0.23 - uTime * 1.1 * speed) * 0.4;
+	float r = length(q) / F.z;
+	return step(n + r * r * 0.9, 0.78);   // 一块一块的硬边白沫，越往外越碎
+}
+float fallFoam(vec2 p, float y) {
+	float f = 0.0;
+	for (int i = 0; i < 8; i++) { if (i >= uFallCount) { break; } f = max(f, foamBlob(p, y, uFallFoam[i], 1.0)); f = max(f, foamBlob(p, y, uLipFoam[i], 1.6)); }
+	return f;
+}`;
+function waterMaterial(kind) {   // kind 0 海、1 河、2 水帘：同一个着色器（进 UE 都是海面那个材质）
+	return new THREE.ShaderMaterial({
+		uniforms: waterU, transparent: kind !== 1, side: kind === 0 ? THREE.FrontSide : THREE.DoubleSide, defines: { KIND: kind },
+		polygonOffset: kind === 1, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+		vertexShader: /* glsl */`attribute float aLen; varying vec3 vPos; varying vec2 vUv; varying float vLen;
+			void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vPos = wp.xyz; vUv = uv; vLen = aLen; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+		fragmentShader: /* glsl */`
+			uniform float uTime; uniform vec3 uSun; uniform vec3 uDeep; uniform vec3 uShallow; uniform float uFoam;
+			uniform sampler2D uSdf; uniform sampler2D uGround; uniform vec4 uRect;
+			uniform float uStyle; uniform sampler2D uCoast; uniform vec3 uTint; uniform float uRings; uniform float uStreak;
+			uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uC3; uniform vec3 uFoamCol;
+			varying vec3 vPos; varying vec2 vUv; varying float vLen;
+			${GLSL_NOISE}
+			${GLSL_FALL_FOAM}
+			// 胞状噪声的边（F2 − F1 小 = 两个胞的交界）：水面上一条条亮的细纹，胞心慢慢晃
+			float cellEdge(vec2 p) { vec2 i = floor(p), f = fract(p); float d1 = 8.0, d2 = 8.0;
+				for (int y = -1; y <= 1; y++) { for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(hh(i + g), hh(i + g + 17.0));
+					o = 0.5 + 0.4 * sin(uTime * 0.6 + 6.2831 * o); float d = length(g + o - f); if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; } } }
+				return d2 - d1; }
+			// 四档硬边色：t = 0 最浅 ~ 1 最深
+			vec3 ramp(float t) { return t < 0.25 ? uC0 : t < 0.5 ? uC1 : t < 0.75 ? uC2 : uC3; }
+			void toon() {
+				vec2 p = vPos.xz;
+				float wob = vn(p * 0.03 + uTime * 0.15) - 0.5;          // 色带交界跟着慢慢扭
+				vec3 col; float a = 1.0;
+				#if KIND == 0
+					vec2 m = (p - uRect.xy) / uRect.zw;
+					float d = (any(lessThan(m, vec2(0.0))) || any(greaterThan(m, vec2(1.0)))) ? 127.0 : texture2D(uCoast, m).r * 127.5;
+					float t = d + wob * 18.0;
+					col = ramp(t < 22.0 ? 0.1 : t < 60.0 ? 0.35 : t < 110.0 ? 0.6 : 0.9);
+					// 亮细纹：浅水里密一点，慢慢漂；只留一截一截（噪声断开），免得连成一张网像碎砖
+					float ce = cellEdge(p * 0.011 + vec2(uTime * 0.02, uTime * 0.012));
+					float seg = step(0.62, vn(p * 0.02 - uTime * 0.05));
+					col = mix(col, mix(col, uFoamCol, 0.3), step(ce, 0.025 + 0.02 * smoothstep(110.0, 20.0, d)) * seg);
+					// 浪圈：从岸边往外一圈圈推，越远越碎越淡
+					float ring = fract((d + wob * 10.0) / 34.0 - uTime * 0.18);
+					float fade = smoothstep(95.0, 15.0, d) * uRings;
+					float brk = vn(p * 0.05 + vec2(uTime * 0.1, 0.0));
+					col = mix(col, uFoamCol, step(0.88, ring) * step(1.0 - fade, brk) * 0.9);
+					// 岸边一道白沫线，宽窄起伏
+					col = mix(col, uFoamCol, step(d + wob * 6.0, 7.0 + 5.0 * uFoam));
+				#elif KIND == 1
+					vec2 m = (p - uRect.xy) / uRect.zw;
+					if (vPos.y - texture2D(uGround, m).r > 6.0) { discard; }
+					float e = texture2D(uSdf, m).r * 127.5 - 40.0;          // < 0 在水里，越负离岸越远
+					float t = clamp(-e / 16.0, 0.0, 1.0) + wob * 0.25;
+					col = ramp(t < 0.25 ? 0.1 : t < 0.6 ? 0.35 : 0.6);
+					// 流纹：沿流向拉长的噪声，取阈值成一截截短白纹，顺水往下漂（UV.y = 沿河米数）
+					float across = vUv.x, along = vUv.y;
+					float s1 = vn(vec2(across * 7.0 + wob, along * 1.6 - uTime * 0.9));
+					float s2 = vn(vec2(across * 13.0 + 3.0, along * 3.1 - uTime * 1.5));
+					col = mix(col, mix(col, uFoamCol, 0.75), step(1.0 - 0.2 * uStreak, s1 * 0.6 + s2 * 0.4) * smoothstep(-3.0, -8.0, e));
+					// 岸边白沫：一道实线 + 往里一道断续的
+					float eb = e + 2.5 * (vn(p * 0.08 + uTime * 0.3) - 0.5);
+					col = mix(col, uFoamCol, step(-2.5 - 3.0 * uFoam, eb));
+					col = mix(col, uFoamCol, step(abs(eb + 8.0), 0.9) * step(0.45, vn(p * 0.06 - uTime * 0.4)) * uFoam);
+				#else
+					// 水帘：同河流样张的流动色阶，改用这一套四档色；两侧边缘镂空（不再半透明，进 UE 用遮罩）
+					float u = vUv.x, f = vUv.y;
+					float wig = (vn(vec2(u * 3.0, vLen * 0.01 - uTime * 0.7)) - 0.5) * 0.25;
+					float s1 = vn(vec2((u + wig) * 8.0, pow(vLen, 0.8) * 0.035 - uTime * 2.0));
+					float s2 = vn(vec2((u + wig) * 21.0 + 5.0, pow(vLen, 0.8) * 0.09 - uTime * 3.4));
+					float band = floor((s1 * 0.6 + s2 * 0.4) * 4.0 + 0.5) / 4.0;
+					col = band > 0.7 ? uFoamCol : ramp(1.0 - band);
+					float top = step(f, 0.1 + 0.06 * (s2 - 0.5)), bottom = step(0.82 + 0.1 * (s1 - 0.5), f);
+					col = mix(col, uFoamCol, max(top, bottom) * uFoam);
+					float edgeU = min(u + wig * 0.3, 1.0 - u - wig * 0.3);
+					if (edgeU < 0.04 + 0.05 * s2) { discard; }
+				#endif
+				#if KIND != 2
+					col = mix(col, uFoamCol, fallFoam(p, vPos.y) * uFoam);
+				#endif
+				gl_FragColor = vec4(col * uTint, a);
+			}
+			void main() {
+				if (uStyle > 0.5) { toon(); return; }
+				vec2 p = vPos.xz;
+				float n1 = vn(p * 0.012 + vec2(uTime * 0.05, uTime * 0.03)), n2 = vn(p * 0.035 - vec2(uTime * 0.09, -uTime * 0.05));
+				float n = n1 * 0.6 + n2 * 0.4;
+				vec3 view = normalize(cameraPosition - vPos);
+				float fres = pow(1.0 - max(view.y, 0.0), 3.0);
+				vec3 col = mix(uDeep, uShallow, 0.2 + 0.4 * n);
+				col = mix(col, vec3(0.72, 0.82, 0.9), fres * 0.45);
+				col += smoothstep(0.8, 0.9, n2) * 0.25;
+				float a = 0.93;
+				#if KIND == 1
+					// 白沫按到河道的距离画（几条河合在一起算），交汇处不会有一道道内边；悬空的那截不画
+					vec2 m = (p - uRect.xy) / uRect.zw;
+					if (vPos.y - texture2D(uGround, m).r > 6.0) { discard; }
+					float e = texture2D(uSdf, m).r * 127.5 - 40.0 + 2.5 * (vn(p * 0.08 + uTime * 0.3) - 0.5);
+					col = mix(col, vec3(0.93, 0.95, 0.96), smoothstep(-6.0, -1.0, e) * uFoam * 0.85);
+					a = 1.0;
+				#elif KIND == 2
+					// 水帘（Harry Alisavakis 的 Unlit Waterfall、Unity 官方瀑布、Season）：两层拉长的噪声，大的慢、小的快，往下流；
+					// 横向用一层噪声扭一扭；量化成几档硬边色阶；顶上翻边一道白、底下一段白，交界随噪声起伏；两侧边缘淡出
+					float u = vUv.x, f = vUv.y;
+					float wig = (vn(vec2(u * 3.0, vLen * 0.01 - uTime * 0.7)) - 0.5) * 0.25;
+					float s1 = vn(vec2((u + wig) * 8.0, pow(vLen, 0.8) * 0.035 - uTime * 2.0));
+					float s2 = vn(vec2((u + wig) * 21.0 + 5.0, pow(vLen, 0.8) * 0.09 - uTime * 3.4));
+					float band = floor((s1 * 0.6 + s2 * 0.4) * 4.0 + 0.5) / 4.0;
+					vec3 dark = mix(uDeep, uShallow, 0.35), light = vec3(0.86, 0.93, 0.97);
+					col = mix(dark, light, smoothstep(0.35, 1.0, band));
+					float top = step(f, 0.1 + 0.06 * (s2 - 0.5)), bottom = step(0.82 + 0.1 * (s1 - 0.5), f);
+					col = mix(col, vec3(0.95, 0.97, 0.99), max(top, bottom) * uFoam);
+					a = (0.9 + 0.1 * band) * smoothstep(0.0, 0.1, u + wig * 0.3) * smoothstep(1.0, 0.9, u + wig * 0.3);
+				#endif
+				#if KIND != 2
+					col = mix(col, vec3(0.95, 0.97, 0.99), fallFoam(p, vPos.y) * uFoam);
+				#endif
+				gl_FragColor = vec4(col * uTint, a);
+			}`,
+	});
+}
+const seaMat = waterMaterial(0), riverMat = waterMaterial(1), fallMat = waterMaterial(2);
+const puffGeo = new THREE.IcosahedronGeometry(1, 0);
+const puffMat = new THREE.MeshLambertMaterial({ color: 0xf2f6f8, emissive: 0x2c3438, flatShading: true });
+const mistMat = new THREE.SpriteMaterial({ transparent: true, opacity: 0.35, depthWrite: false, map: (() => {
+	const c = document.createElement('canvas'); c.width = c.height = 64;
+	const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+	gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+	g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+	return new THREE.CanvasTexture(c);
+})() });
+let puffs = [];
+
+const sea = new THREE.Mesh(new THREE.PlaneGeometry(SIZEX + 4000, SIZEZ + 4000).rotateX(-Math.PI / 2), seaMat);
+sea.position.y = SEA;
+sea.renderOrder = 1;
+scene.add(sea);
+const dyn = new THREE.Group();
+scene.add(dyn);
+
+// ---------- 建图 ----------
+let views = {};
+function rebuild() {
+	computeTiers();
+	buildGround();
+	puffs = [];
+	waterU.uFallCount.value = 0;
+	terrainU.uWallCount.value = 0;
+	for (const obj of [...dyn.children]) { dyn.remove(obj); obj.geometry?.dispose(); }
+
+	// 中线、距离图
+	const lines = rivers.map(buildCenterline);
+	sdfNew.fill(1e9); sdfOld.fill(1e9);
+	for (const line of lines) {
+		for (let n = 0; n + 1 < line.length; n++) { const a = line[n], b = line[n + 1]; stampSegment(sdfNew, a.x, a.z, b.x, b.z, a.hw, b.hw, a.hw + 30); }
+	}
+	for (const id of riverEdge) { const ed = edges.get(id), a = verts.get(ed.a), b = verts.get(ed.b); stampSegment(sdfOld, a.x, a.z, b.x, b.z, 20, 20, 60); }
+	const src = S.mode === 'new' ? sdfNew : sdfOld;
+	for (let k = 0; k < src.length; k++) { sdfBytes[k] = Math.max(0, Math.min(255, Math.round((src[k] + 40) * 2))); }
+	sdfTex.needsUpdate = true;
+
+	// 地块：中心 + 六角扇形顶面；公共边上我比邻格高的那段补崖壁（同 BuildPixelTerrain）
+	const pos = [], nor = [], col = [], wall = [], hgt = [];
+	const push = (p, n, c, w, h) => { pos.push(...p); nor.push(...n); col.push(...c); wall.push(w); hgt.push(h); };
+	function tri(a, b, c, want, color, w, ha, hb, hc) {
+		let ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+		let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+		if (nx * want[0] + ny * want[1] + nz * want[2] < 0) { [b, c] = [c, b]; [hb, hc] = [hc, hb]; nx = -nx; ny = -ny; nz = -nz; }
+		const L = Math.hypot(nx, ny, nz) || 1, n = [nx / L, ny / L, nz / L];
+		push(a, n, color, w, ha); push(b, n, color, w, hb); push(c, n, color, w, hc);
+	}
+	const rgb = (hex, k = 1) => [((hex >> 16) & 255) / 255 * k, ((hex >> 8) & 255) / 255 * k, (hex & 255) / 255 * k];
+	cells.forEach((cell, i) => {
+		const top = cell.water ? rgb(0x8c7f64) : rgb(cell.biome, 0.94 + 0.12 * hash2(cell.c, cell.r));
+		const rock = cell.water ? rgb(0x6f6656) : rgb(cell.biome, 0.62).map((v, j) => v * 0.6 + rgb(0x8a7f72)[j] * 0.4);
+		const C = [cell.x, centerZ(i), cell.z], P = CORNER.map((o, k) => [cell.x + o[0], cornerZ(i, k), cell.z + o[1]]);
+		for (let k = 0; k < 6; k++) { tri(C, P[k], P[(k + 1) % 6], [0, 1, 0], top, 0, 0, 0, 0); }
+		for (let e = 0; e < 6; e++) {
+			const A = e, B = (e + 1) % 6, nb = cell.nb[e];
+			const ga = nb >= 0 ? cornerZ(nb, (e + 4) % 6) : BOTTOM, gb = nb >= 0 ? cornerZ(nb, (e + 3) % 6) : BOTTOM;
+			if (P[A][1] <= ga + 0.5 && P[B][1] <= gb + 0.5) { continue; }
+			const ba = Math.min(ga, P[A][1]), bb = Math.min(gb, P[B][1]);
+			const out = [(CORNER[A][0] + CORNER[B][0]) / 2, 0, (CORNER[A][1] + CORNER[B][1]) / 2];
+			const QA = [P[A][0], ba, P[A][2]], QB = [P[B][0], bb, P[B][2]];
+			tri(P[A], P[B], QB, out, rock, 1, P[A][1] - ba, P[B][1] - bb, 0);
+			tri(P[A], QB, QA, out, rock, 1, P[A][1] - ba, 0, 0);
+		}
+	});
+	const g = new THREE.BufferGeometry();
+	g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+	g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+	g.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 3));
+	g.setAttribute('aWall', new THREE.Float32BufferAttribute(wall, 1));
+	g.setAttribute('aH', new THREE.Float32BufferAttribute(hgt, 1));
+	dyn.add(new THREE.Mesh(g, terrainMat));
+
+	// 水面带与水帘
+	const falls = [];
+	if (S.mode === 'new') {
+		const rp = [], ruv = [], ri = [], fp = [], fuv = [], flen = [], fi = [];
+		// 水帘贴在崖边（海岸线）那条格边上，宽度 = 水带在这条边上占的那一段；崖脚一圈白沫往下游挪一点
+		const addFall = (a, b, hiY, loY) => {
+			const T1 = cellAt(a.x, a.z), T2 = cellAt(b.x, b.z), hw = (a.hw + b.hw) / 2;
+			const fx = b.x - a.x, fz = b.z - a.z, FL = Math.hypot(fx, fz) || 1;
+			let X = [(a.x + b.x) / 2, (a.z + b.z) / 2], t = [a.nx, a.nz], out = [fx / FL, fz / FL], half = hw;
+			const e = T1 >= 0 && T2 >= 0 ? cells[T1].nb.indexOf(T2) : -1;
+			if (e >= 0) {
+				const c = cells[T1], A = [c.x + CORNER[e][0], c.z + CORNER[e][1]], B = [c.x + CORNER[(e + 1) % 6][0], c.z + CORNER[(e + 1) % 6][1]];
+				const EL = Math.hypot(B[0] - A[0], B[1] - A[1]);
+				t = [(B[0] - A[0]) / EL, (B[1] - A[1]) / EL];
+				const den = fx * t[1] - fz * t[0];   // 线段 a→b 与格边所在直线的交点
+				if (Math.abs(den) > 1e-6) { const s = ((A[0] - a.x) * t[1] - (A[1] - a.z) * t[0]) / den; X = [a.x + fx * s, a.z + fz * s]; }
+				half = Math.min(hw / Math.max(Math.abs(t[0] * fz - t[1] * fx) / FL, 0.4), hw * 2.5);
+				const ox = cells[T2].x - c.x, oz = cells[T2].z - c.z, OL = Math.hypot(ox, oz);
+				out = [ox / OL, oz / OL];
+			}
+			if (t[0] * a.nx + t[1] * a.nz < 0) { t = [-t[0], -t[1]]; }   // 与河面的左右同向，接缝那一排不扭
+			// 水帘网格：横 6 段、竖 12 段；水平冲出崖边再往下落（离崖面的距离 ∝ √落下的高度），越往下越散开一点；
+			// 顶上一小段先顺着河面往外翻（Unity 官方瀑布的「水平段 + 竖直段」）
+			const drop = hiY - loY, reach = Math.min(24, 4 + drop * 0.16), rows = 12, cols = 6, base = fp.length / 3;
+			for (let j = 0; j <= rows; j++) {
+				const f = j / rows;
+				const off = 0.4 + reach * Math.sqrt(f), spread = 1 + 0.18 * f;
+				for (let i = 0; i <= cols; i++) {
+					const g = (i / cols) * 2 - 1;
+					fp.push(X[0] + out[0] * off + t[0] * g * half * spread, hiY - drop * f, X[1] + out[1] * off + t[1] * g * half * spread);
+					fuv.push(i / cols, f);
+					flen.push(drop * f + reach * Math.sqrt(f));
+				}
+			}
+			for (let j = 0; j < rows; j++) {
+				for (let i = 0; i < cols; i++) { const a = base + j * (cols + 1) + i, b = a + cols + 1; fi.push(a, b, a + 1, a + 1, b, b + 1); }
+			}
+			const landX = X[0] + out[0] * (0.6 + reach), landZ = X[1] + out[1] * (0.6 + reach);
+			falls.push({ x: landX, z: landZ, y: loY, r: half * 1.6, hi: hiY, lipX: X[0] - out[0] * 6, lipZ: X[1] - out[1] * 6, half, wallX: X[0], wallZ: X[1] });
+			return { X, t, half };
+		};
+		for (const line of lines) {
+			let s = 0, prev = -1;
+			const addPair = (x, z, p, y) => { rp.push(x + p.nx * p.hw, y, z + p.nz * p.hw, x - p.nx * p.hw, y, z - p.nz * p.hw); ruv.push(0, s / 100, 1, s / 100); return rp.length / 3 - 2; };
+			const link = (a, b) => { ri.push(a, a + 1, b, a + 1, b + 1, b); };
+			// 接缝那一排：顶点落在崖边线上，和水帘顶边是同一条线
+			const addEdgePair = (L, y) => { rp.push(L.X[0] + L.t[0] * L.half, y, L.X[1] + L.t[1] * L.half, L.X[0] - L.t[0] * L.half, y, L.X[1] - L.t[1] * L.half); ruv.push(0, s / 100, 1, s / 100); return rp.length / 3 - 2; };
+			for (let n = 0; n < line.length; n++) {
+				const p = line[n];
+				if (n > 0) { s += Math.hypot(p.x - line[n - 1].x, p.z - line[n - 1].z); }
+				if (n > 0 && Math.abs(p.y - line[n - 1].y) > 4) {
+					// 上游的水铺到崖边为止，下游从崖脚接上
+					const q = line[n - 1], lip = addFall(q, p, Math.max(p.y, q.y) + 1, Math.min(p.y, q.y) + 1);
+					link(prev, addEdgePair(lip, q.y + 1));
+					prev = addEdgePair(lip, p.y + 1);
+				}
+				const cur = addPair(p.x, p.z, p, p.y + 1);
+				if (prev >= 0) { link(prev, cur); }
+				prev = cur;
+			}
+		}
+		const rg = new THREE.BufferGeometry();
+		rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
+		rg.setAttribute('uv', new THREE.Float32BufferAttribute(ruv, 2));
+		rg.setIndex(ri);
+		const rm = new THREE.Mesh(rg, riverMat);
+		rm.renderOrder = 2;
+		dyn.add(rm);
+		if (fp.length) {
+			const fg = new THREE.BufferGeometry();
+			fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3));
+			fg.setAttribute('uv', new THREE.Float32BufferAttribute(fuv, 2));
+			fg.setAttribute('aLen', new THREE.Float32BufferAttribute(flen, 1));
+			fg.setIndex(fi);
+			const fm = new THREE.Mesh(fg, fallMat);
+			fm.renderOrder = 3;
+			dyn.add(fm);
+			// 崖脚：几团低模白沫球一起一伏（Crystal Waterfall 手摆的白球、Season 的泡沫网格）+ 一团淡淡的水雾
+			falls.forEach((f, n) => {
+				for (let k = 0; k < 7; k++) {
+					const ang = hash2(n * 7 + k, 3) * Math.PI * 2, rad = f.half * (0.2 + 0.9 * hash2(n * 7 + k, 4));
+					const puff = new THREE.Mesh(puffGeo, puffMat);
+					const sc = f.half * (0.28 + 0.22 * hash2(n * 7 + k, 6));
+					puff.position.set(f.x + Math.cos(ang) * rad, f.y - sc * 0.35, f.z + Math.sin(ang) * rad);
+					puff.userData = { sc, phase: hash2(n, k) * 6.28 };
+					puff.scale.setScalar(sc);
+					puffs.push(puff); dyn.add(puff);
+				}
+				const mist = new THREE.Sprite(mistMat);
+				mist.position.set(f.x, f.y + f.half * 0.9, f.z);
+				mist.scale.setScalar(f.half * 3.2);
+				mist.renderOrder = 5;
+				dyn.add(mist);
+			});
+		}
+		// 着色器里的白沫：崖脚落水处一大块、崖顶翻边处一小块
+		waterU.uFallCount.value = Math.min(falls.length, 8);
+		terrainU.uWallCount.value = Math.min(falls.length, 8);
+		falls.slice(0, 8).forEach((f, n) => {
+			waterU.uFallFoam.value[n].set(f.x, f.z, f.r, f.y);
+			waterU.uLipFoam.value[n].set(f.lipX, f.lipZ, f.half * 0.9, f.hi);
+			terrainU.uWallWet.value[n].set(f.wallX, f.wallZ, f.half * 1.5, f.hi);
+		});
+	} else {
+		// 现在：水面被挡住，只有顶点上的水帘露出来（同 BuildPixelTerrain 的瀑布）
+		const fp = [], fuv = [];
+		for (const rv of rivers) {
+			const P = rv.path;
+			for (let n = 1; n + 1 < P.length; n++) {
+				const up = edgeInfo(P[n - 1], P[n]), dn = edgeInfo(P[n], P[n + 1]), v = verts.get(P[n]);
+				if (up.zb <= dn.za + 5) { continue; }
+				const ax = dn.vb.x - dn.va.x, az = dn.vb.z - dn.va.z, L = Math.hypot(ax, az), nx = -az / L * 17, nz = ax / L * 17;
+				fp.push(v.x + nx, up.zb, v.z + nz, v.x - nx, up.zb, v.z - nz, v.x - nx, dn.za, v.z - nz, v.x + nx, up.zb, v.z + nz, v.x - nx, dn.za, v.z - nz, v.x + nx, dn.za, v.z + nz);
+				fuv.push(0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1);
+				falls.push({ x: v.x, z: v.z, y: dn.za, hw: 17, hi: up.zb });
+			}
+		}
+		if (fp.length) {
+			const fg = new THREE.BufferGeometry();
+			fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3));
+			fg.setAttribute('uv', new THREE.Float32BufferAttribute(fuv, 2));
+			dyn.add(new THREE.Mesh(fg, fallMat));
+		}
+	}
+
+	// 树（森林格）与山尖；新画法里落进河带的树不放
+	const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4f36 }), leafMat = new THREE.MeshLambertMaterial({ color: 0x3f6b35 }), peakMat = new THREE.MeshLambertMaterial({ color: 0x8d8678, flatShading: true });
+	const trees = new THREE.Group();
+	cells.forEach((cell, i) => {
+		if (cell.relief === 'mountain') {
+			const peak = new THREE.Mesh(new THREE.ConeGeometry(70, 95, 6), peakMat);
+			peak.position.set(cell.x, centerZ(i) + 40, cell.z);
+			trees.add(peak);
+		}
+		if (!cell.forest) { return; }
+		for (let t = 0; t < 8; t++) {
+			const ang = hash2(i * 13 + t, 5) * Math.PI * 2, rad = 80 * Math.sqrt(hash2(i * 13 + t, 9));
+			const x = cell.x + Math.cos(ang) * rad, z = cell.z + Math.sin(ang) * rad;
+			if (S.mode === 'new' && sdfLookup(sdfNew, x, z) < 10) { continue; }
+			const y = groundAt(x, z), s = 0.85 + 0.3 * hash2(i, t);
+			const trunk = new THREE.Mesh(new THREE.CylinderGeometry(2.5 * s, 3 * s, 12 * s, 5), trunkMat);
+			trunk.position.set(x, y + 6 * s, z);
+			const leaf = new THREE.Mesh(new THREE.ConeGeometry(13 * s, 34 * s, 7), leafMat);
+			leaf.position.set(x, y + 12 * s + 17 * s, z);
+			trees.add(trunk, leaf);
+		}
+	});
+	dyn.add(trees);
+
+	// 统计：两侧都是陆地、高度不一样的河边
+	let cliffEdges = 0;
+	for (const id of riverEdge) { const ed = edges.get(id); if (edgeInfo(ed.a, ed.b).cliff) { ++cliffEdges; } }
+	document.getElementById('stats').textContent = `河边 ${riverEdge.size} 条 · 两侧有落差 ${cliffEdges} 条 · 河谷削低 ${lowered} 格 · 跌水 ${falls.length} 处`;
+
+	// 镜头：跟着这一版的跌水、河口走
+	const at = (x, z, y = 0) => new THREE.Vector3(x, y, z);
+	const firstFall = falls.slice().sort((a, b) => b.x - a.x)[0];
+	const mouthV = verts.get(mainPath[mainPath.length - 1]);
+	const hill = cells[6 * W + 5];
+	const cliffMid = pt(9, 5, 0, 0.75);
+	views = {
+		cliff: { t: at(cliffMid[0], cliffMid[1], 60), d: [-260, 520, 900] },
+		fall: firstFall ? { t: at(firstFall.x, firstFall.z, firstFall.y + 40), d: [-380, 300, 520] } : null,
+		hill: { t: at(hill.x, hill.z - 60, 20), d: [-300, 380, 620] },
+		mouth: { t: at(mouthV.x, mouthV.z, 0), d: [320, 420, 620] },
+		all: { t: at(0, 0, 0), d: [0, 2300, 2100] },
+	};
+}
+
+function setView(name, instant = false) {
+	const v = views[name] || views.all;
+	camGoal = { t: v.t.clone(), p: v.t.clone().add(new THREE.Vector3(...v.d)) };
+	if (instant) { controls.target.copy(camGoal.t); camera.position.copy(camGoal.p); camGoal = null; }
+}
+let camGoal = null;
+
+// ---------- 控制条 ----------
+let pending = false;
+const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; rebuild(); }); } };
+const bind = (id, key, fmt) => {
+	const el = document.getElementById(id), out = document.getElementById(id + 'v');
+	const show = () => { out.textContent = fmt(S[key]); };
+	el.value = S[key]; show();
+	el.addEventListener('input', () => {
+		S[key] = Number(el.value); show();
+		if (key === 'wet') { terrainU.uWet.value = S.wet; } else if (key === 'foam') { waterU.uFoam.value = S.foam; } else { schedule(); }
+	});
+};
+bind('width', 'width', (v) => `${v} 厘米`);
+bind('meander', 'meander', (v) => `±${v} 厘米`);
+bind('wvar', 'wvar', (v) => `±${Math.round(v * 100)}%`);
+bind('smooth', 'smooth', (v) => `${v} 次`);
+bind('wet', 'wet', (v) => `${v} 厘米`);
+bind('foam', 'foam', (v) => v.toFixed(2));
+for (const key of ['rings', 'streak']) {
+	const el = document.getElementById(key), out = document.getElementById(key + 'v');
+	const U = key === 'rings' ? waterU.uRings : waterU.uStreak;
+	const show = () => { out.textContent = Number(el.value).toFixed(2); };
+	show();
+	el.addEventListener('input', () => { U.value = Number(el.value); show(); });
+}
+const styleOld = document.getElementById('styleOld'), styleNew = document.getElementById('styleNew');
+const setStyle = (n) => {
+	waterU.uStyle.value = n; styleOld.classList.toggle('on', n === 0); styleNew.classList.toggle('on', n === 1);
+	seaMat.transparent = fallMat.transparent = n === 0;   // 素材包水半透明；卡通水不透明（水帘镂空）
+	seaMat.needsUpdate = fallMat.needsUpdate = true;
+};
+styleOld.addEventListener('click', () => setStyle(0));
+styleNew.addEventListener('click', () => setStyle(1));
+for (const b of document.querySelectorAll('[data-pal]')) {
+	b.addEventListener('click', () => { setPalette(Number(b.dataset.pal)); for (const o of document.querySelectorAll('[data-pal]')) { o.classList.toggle('on', o === b); } });
+}
+// 时段：游戏里昼夜关键帧（XWLambLook：白天 · 黄昏 · 夜）的近似，只做整体染色
+const HOURS = { day: ['#ffffff', 0x9aabbd], dusk: ['#ffc9a0', 0x8a6a7a], night: ['#6f7fb8', 0x1a1d33] };
+for (const b of document.querySelectorAll('[data-hour]')) {
+	b.addEventListener('click', () => {
+		const [tint, bg] = HOURS[b.dataset.hour];
+		terrainU.uTint.value.set(tint); scene.background.set(bg);
+		for (const o of document.querySelectorAll('[data-hour]')) { o.classList.toggle('on', o === b); }
+	});
+}
+const modeOld = document.getElementById('modeOld'), modeNew = document.getElementById('modeNew');
+const setMode = (m) => { S.mode = m; modeOld.classList.toggle('on', m === 'old'); modeNew.classList.toggle('on', m === 'new'); terrainU.uMode.value = m === 'new' ? 1 : 0; schedule(); };
+modeOld.addEventListener('click', () => setMode('old'));
+modeNew.addEventListener('click', () => setMode('new'));
+for (const key of ['valley', 'drop']) {
+	const el = document.getElementById(key);
+	el.addEventListener('click', () => { S[key] = !S[key]; el.classList.toggle('on', S[key]); schedule(); });
+}
+for (const b of document.querySelectorAll('[data-view]')) { b.addEventListener('click', () => setView(b.dataset.view)); }
+
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize);
+resize();
+rebuild();
+setView('cliff', true);
+setStyle(1);
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+	const dt = Math.min(clock.getDelta(), 0.05);
+	waterU.uTime.value += dt * (reduce ? 0.3 : 1);
+	const tt = waterU.uTime.value;
+	for (const p of puffs) { p.scale.setScalar(p.userData.sc * (1 + 0.2 * Math.sin(tt * 3.2 + p.userData.phase))); }
+	mistMat.opacity = 0.3 + 0.08 * Math.sin(tt * 1.7);
+	if (camGoal) {
+		const k = 1 - Math.pow(0.002, dt);
+		controls.target.lerp(camGoal.t, k); camera.position.lerp(camGoal.p, k);
+		if (camera.position.distanceTo(camGoal.p) < 2) { camGoal = null; }
+	}
+	controls.update();
+	renderer.render(scene, camera);
+});
+</script>
