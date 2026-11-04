@@ -134,8 +134,6 @@ namespace XWYogAbilities
 	XWCORE_API bool IsInnerVoiceOn(const FXWWorld& World);
 	/** 他心里（人物面板「他心里」一栏）：心声关着返回 false */
 	XWCORE_API bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out);
-	/** 神谕那句话旁边的心声：真神谕是那位神的口吻，奈亚的假神谕写一句不对劲的；心声关着返回空 */
-	XWCORE_API FString GetOracleInner(const FXWWorld& World, const FOracleSeat& Seat, const FOracleTask& Task);
 
 	// --- 看面板、亲临：不受情报层限制 ---
 	XWCORE_API bool IsPanelOpen(const FXWWorld& World, FPersonHandle Person);

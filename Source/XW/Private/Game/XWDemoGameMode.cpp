@@ -30,6 +30,7 @@
 #include "Render/XWRenderParamTable.h"
 #include "Core/XWText.h"
 #include "World/YogAbilities.h"
+#include "World/Autopilot.h"
 
 AXWDemoGameMode::AXWDemoGameMode()
 {
@@ -388,6 +389,10 @@ void AXWDemoGameMode::StepTurn()
 	const double T0 = FPlatformTime::Seconds();
 	// 开着大模型：回合开始先停在规则之前（g2）；关着照旧一口气跑完
 	if (bReplaying) { StepReplayTurn(); return; }   // 重放（g7）：不问大模型，答案从回放日志读
+
+	// 2.0 Z2：主角不亲自操作，本国和主角由规则托管（托管开关不进存档，读档后这里重新打开）
+	World->bAutopilot = true;
+	XWAutopilot::RunTurn(*World, /*bInGame*/ true);
 
 	World->bHoldRuleAI = XWLLM::IsEnabled();
 	World->AdvanceTurn();

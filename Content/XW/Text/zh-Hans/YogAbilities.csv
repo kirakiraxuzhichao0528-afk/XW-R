@@ -21,6 +21,3 @@ Yog.AlreadyPresent,本回合已亲临过一处
 Yog.NoErrand,这不是本国正在办的差事
 Yog.NothingToNudge,这桩差事办没办成看走没走到，没有能拨的判定
 Yog.AlreadyNudged,该事的命运已拨动过，尚未揭晓
-Yog.OracleInner.God,（是{God}的声音，没有错。）
-Yog.OracleInner.Fake,（声音学得很像{God}，底下却在笑——是有人戴着它的面具在说话。）
-Yog.OracleInner.Adam,（话是奈亚拉托提普递过来的，底下却是另一个声音：海底那个被锁着的人在求你。）

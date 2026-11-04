@@ -767,7 +767,7 @@ void AXWDemoPlayerController::EnterGame()
 	// 播什么在剧情表里：触发点「开局」上的剧情（开场、布告……），按表里的先后（A-3d）
 	if (const AXWDemoGameMode* Mode = GetDemoMode())
 	{
-		if (Mode->IsFreshStart())
+		if (Mode->IsFreshStart() && Mode->GetSimWorld() && Mode->GetSimWorld()->bStoryEngine)   // 剧情关着时开场也不播（2026-11-04）
 		{
 			PlayTriggerStories(TEXT("GameStart"));
 		}
@@ -1241,7 +1241,8 @@ FText AXWDemoPlayerController::GetTurnButtonText() const
 		CachedEventsAt = Now;
 	}
 	int32 Blocking = 0;
-	for (const FPlayerEvent& E : CachedEvents) { Blocking += E.bBlocking ? 1 : 0; }
+	const AXWDemoGameMode* TurnMode = GetDemoMode();
+	if (TurnMode && TurnMode->IsYogStartPending()) { for (const FPlayerEvent& E : CachedEvents) { Blocking += E.bBlocking ? 1 : 0; } }   // 2.0 Z2：只有开局挡人
 	if (Blocking > 0) { return FText::FormatNamed(XWText::Get(TEXT("Demo.NextEvent")), TEXT("Count"), Blocking); }
 	return XWText::Get(TEXT("Demo.EndTurn"));
 }
@@ -1325,7 +1326,7 @@ void AXWDemoPlayerController::PressTurnButton()
 	TArray<FPlayerEvent> Events;
 	CollectPlayerEvents(Events);
 	CachedEventsAt = -1.0;
-	if (Events.Num() > 0 && Events[0].bBlocking)   // 挡的在前：还有没办的事就跳过去
+	if (Mode->IsYogStartPending() && Events.Num() > 0 && Events[0].bBlocking)   // 2.0 Z2：只有开局挡人，之后托管替玩家办
 	{
 		GoToEvent(Events[0]);
 		return;

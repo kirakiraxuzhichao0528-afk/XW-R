@@ -15,7 +15,7 @@ SchemeEnded,*,csv:SchemeGoals.csv,No,1,0,,谋划
 ProjectDelivered,*,csv:Projects.csv,No,1,0,,城的项目
 OracleAccepted,*,csv:Oracles.csv,No,1,0,,神谕（接下）
 OracleFulfilled,*,csv:Oracles.csv,No,1,0,,神谕（办成）
-OracleCiv,*,list:Dealt|Fulfilled|Expired|Voided|Settled|FakeDealt|FakeFulfilled|FakeExpired|FakeVoided,No,0,0,,神谕（文明座的结局：过期率 = Expired ÷ Dealt；假神谕与作罢另记不算，L9c 神谕过期）
+OracleCiv,*,list:Dealt|Fulfilled|Expired|Voided|Settled,No,0,0,,神谕（文明座的结局：过期率 = Expired ÷ Dealt；作罢另记不算，L9c 神谕过期）
 RelationEvent,*,csv:RelationEvents.csv,No,1,0,,关系事件表的行
 Disaster,*,csv:Disasters.csv,No,1,0,,灾害
 PromotedTo,*,enum:Rank,No,1,0,,晋升到每一阶
@@ -50,12 +50,6 @@ OracleAccepted,Extra.Yog.Spread,,No,0,0,Player,犹格与亚当的神谕只给主
 OracleFulfilled,Extra.Yog.Spread,,No,0,0,Player,犹格与亚当的神谕只给主角
 OracleAccepted,Extra.Yog.Support,,No,0,0,Player,犹格与亚当的神谕只给主角
 OracleFulfilled,Extra.Yog.Support,,No,0,0,Player,犹格与亚当的神谕只给主角
-OracleAccepted,Adam.Child,,No,0,0,Player,犹格与亚当的神谕只给主角
-OracleFulfilled,Adam.Child,,No,0,0,Player,犹格与亚当的神谕只给主角
-OracleAccepted,Adam.Spare,,No,0,0,Player,犹格与亚当的神谕只给主角
-OracleFulfilled,Adam.Spare,,No,0,0,Player,犹格与亚当的神谕只给主角
-OracleAccepted,Adam.Echo,,No,0,0,Player,犹格与亚当的神谕只给主角
-OracleFulfilled,Adam.Echo,,No,0,0,Player,犹格与亚当的神谕只给主角
 EdictIssued,DeceiveOracle,,No,0,0,Player,欺瞒神谕只有主角
 PromotedTo,Angel,,No,0,0,Later,第一版只到主教
 PromotedTo,QuasiGod,,No,0,0,Later,第一版只到主教

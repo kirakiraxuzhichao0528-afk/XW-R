@@ -27,8 +27,11 @@ namespace XWAutopilot
 	/** 开局：建首都、生亚当之子、打开托管、开心声；成了返回 true */
 	XWCORE_API bool Begin(FXWWorld& World);
 
-	/** 每回合结束前（`AdvanceTurn` 之前）替玩家走一遍 */
-	XWCORE_API void RunTurn(FXWWorld& World);
+	/**
+	 * 每回合结束前（`AdvanceTurn` 之前）替玩家走一遍。
+	 * bInGame：正式游戏里用（2.0 Z2：主角不亲自操作）。玩家替身那几样主角要折寿的能力不替他用
+	 */
+	XWCORE_API void RunTurn(FXWWorld& World, bool bInGame = false);
 
 	/** 跑完打 `[XW.Auto]` 一段 */
 	XWCORE_API void Report(const FXWWorld& World);

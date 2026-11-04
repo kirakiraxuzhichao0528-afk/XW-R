@@ -348,19 +348,6 @@ bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)
 	return true;
 }
 
-FString GetOracleInner(const FXWWorld& World, const FOracleSeat& Seat, const FOracleTask& Task)
-{
-	if (!IsInnerVoiceOn(World) || !Task.IsSet()) { return FString(); }
-	const FGod* God = World.GetGods().Find(Task.First.God.IsSet() ? Task.First.God : Seat.God);
-	const FText Name = FText::FromString(God ? God->Name : XWText::Str(TEXT("Oracle.God")));
-	switch (Task.Source)
-	{
-	case EOracleSource::Fake: return XWText::Fmt(TEXT("Yog.OracleInner.Fake"), TEXT("God"), Name);   // 奈亚冒充的：看得出不是那位神
-	case EOracleSource::Adam: return XWText::Str(TEXT("Yog.OracleInner.Adam"));
-	default:                  return XWText::Fmt(TEXT("Yog.OracleInner.God"), TEXT("God"), Name);
-	}
-}
-
 // --- 看面板、亲临 ---------------------------------------------------------------
 
 bool IsPanelOpen(const FXWWorld& World, FPersonHandle Person) { return World.YogAbilities.Panels.Contains(Person); }

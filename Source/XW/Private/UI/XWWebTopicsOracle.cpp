@@ -3,7 +3,6 @@
 /**
  * 神谕全屏页的话题 `oracle`（第一版落地 L9a-5；数据桥见 `UI/XWWebUI.h`，别的话题在 `XWWebTopics.cpp`）。
  * 只读世界：玩家的国那一座（神、摆着待挑的三条、手上的主线与支线、谎报还在判的那条）、能献上的、能派去办神谕的人。
- * 假神谕不推真假：心声开着时推那句心声（`XWYogAbilities::GetOracleInner`）和「这张在心声下露馅」的标记 `tell`。
  */
 
 #include "UI/XWWebUI.h"
@@ -114,9 +113,6 @@ namespace XWWebOracleTopic
 		O->SetNumberField(TEXT("pips"), Task.SuitPips);
 		O->SetNumberField(TEXT("pipsNeed"), Task.Tier * OracleParam(TEXT("SuitPipsPerTier"), 6.0f));
 		O->SetNumberField(TEXT("deceit"), Task.Deceit);
-		const FString Inner = XWYogAbilities::GetOracleInner(World, Seat, Task);   // 心声关着是空
-		O->SetStringField(TEXT("inner"), Inner);
-		O->SetBoolField(TEXT("tell"), !Inner.IsEmpty() && Task.Source == EOracleSource::Fake);
 		if (const FErrand* E = Task.Errand != INDEX_NONE ? XWErrands::Find(World, Task.Errand) : nullptr; E && E->Status == EErrandStatus::Active)
 		{
 			const TSharedRef<FJsonObject> V = MakeShared<FJsonObject>();

@@ -54,11 +54,13 @@ enum class EOracleKind : uint8
 	Destruction,    // 毁灭：破坏几处改良
 	Pain,           // 痛苦：目标倒下，或他的近亲死了
 	Still,          // 静守（撒托古亚）：期限内本国不打人、不建成东西（到期算办成）
-	Spare,          // 别献他（亚当的请求）：期限内不献目标（到期算办成）
+	// 保留：Spare 现在没有模板，亚当的请求再设计时用
+	Spare,          // 别献他：期限内不献目标（到期算办成）
 	Lust,           // 色欲：结婚或露水情缘几次（第一版落地 L6 的事件）
 	Abandon,        // 抛弃：离婚、和挚友反目或背誓
 	Despair,        // 绝望：目标在乎的人死了
 	Support,        // 扶持某神（犹格要盟友，第一版落地 L5c）：目标神吸收的理性在期限内涨到参数
+	// 保留：Decipher 现在没有模板，亚当线再设计时用
 	Decipher,       // 解密（第一版落地 L8a）：本国的探索每有一章出了线索或突破 +1，攒到参数（剧情引出：亚当「海底的回声」）
 	Rage,           // 狂怒（第一版落地 L7b）：本国（或神选）的人在战斗里心气崩溃成「发狂」几次
 	Madness,        // 疯狂（L7b）：目标心气崩溃（哪一种都算）
@@ -91,8 +93,8 @@ enum class EOracleStage : uint8
 };
 XWCORE_API const TCHAR* GetOracleStageId(EOracleStage Stage);
 
-/** 是谁下的：神 / 奈亚冒充的（假神谕）/ 亚当经奈亚递的请求 */
-enum class EOracleSource : uint8 { God = 0, Fake, Adam, Num };
+/** 是谁下的。保留：假神谕、亚当的请求 2026-11-04 用户定先删、以后再设计，到时候在这里加来源 */
+enum class EOracleSource : uint8 { God = 0, Num };
 XWCORE_API const TCHAR* GetOracleSourceId(EOracleSource Source);
 
 /** 模板（`Oracles.csv` 一行）。名字、神的话在文字表 `Oracles.<Id>.Name / Words`，话里的参数用 {Target} {Goal} {Turns} */
@@ -298,9 +300,6 @@ struct FOracleParams
 	float ChosenGazeMin = 20.0f;
 	/** 双神神谕：被两位非死敌的神注视、两边都到神选线的人，支线有这个几率（百分数）出双神的 */
 	float DualChance = 10.0f;
-	/** 支线里换成奈亚假神谕 / 亚当请求的几率（百分数；亚当只给主角） */
-	float FakeChance = 10.0f;
-	float AdamChance = 15.0f;
 	/** 奖励：普通、中等、上等、完美各抽几次 */
 	int32 RollsCommon = 1;
 	int32 RollsMedium = 1;

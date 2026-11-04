@@ -2917,23 +2917,6 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("Grudge"), Text) && View.Grudge != Run.Get(Text)) { Run.Fail(Index, TEXT("grudge expected ") + Text); }
 			return true;
 		}
-		if (Check == TEXT("AbilityOracleInner"))   // {"Check":"AbilityOracleInner","Civ":2,"Has":true}：假神谕的心声和真神谕的不一样；心声关着没有
-		{
-			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
-			FOracleSeat Seat;
-			Seat.God = Run.CivList.IsValidIndex(C) ? Run.World.FindGodOf(Run.CivList[C]) : FGodHandle();
-			FOracleTask Real, Fake;
-			Real.First.Template = TEXT("Main.Guard");
-			Fake.First.Template = TEXT("Fake.Strike");
-			Fake.Source = EOracleSource::Fake;
-			const FString RealText = XWYogAbilities::GetOracleInner(Run.World, Seat, Real);
-			const FString FakeText = XWYogAbilities::GetOracleInner(Run.World, Seat, Fake);
-			bool bWant = true;
-			S.TryGetBoolField(TEXT("Has"), bWant);
-			if (bWant && (FakeText.IsEmpty() || RealText.IsEmpty() || FakeText == RealText)) { Run.Fail(Index, TEXT("fake oracle inner voice should differ from the real one")); }
-			if (!bWant && (!FakeText.IsEmpty() || !RealText.IsEmpty())) { Run.Fail(Index, TEXT("oracle inner voice should be empty when the inner voice is off")); }
-			return true;
-		}
 		if (Check == TEXT("AbilityHero"))   // {"Check":"AbilityHero","Who":"主角","StrainAtLeast":20,"LifespanLost":0.5}：主角受的损
 		{
 			const FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));

@@ -1,7 +1,7 @@
 {
   "_说明": [
     "主干（第一版落地 L8a，剧情三层的第一层）：手写的世界观大线，排成里程碑图——一段的 After 就是它的前置里程碑，Condition 写要攒够的东西（线索、神谕、回合）。不经讲故事者，满足就演。",
-    "第一版做到「海底的回声」之后两个节点（用户定甲）：Main.AbyssEcho（亚当经奈亚第一次递话，引出解密神谕 Adam.Echo）→ Main.AdamPrison（亚当被囚的海底）→ Main.NyarHint（奈亚是谁的第一个暗示）。以后照这张图往下加（亚当的秘密、犹格的目的、主角慢慢有了人性）。",
+    "第一版做到「海底的回声」之后两个节点（用户定甲）：Main.AbyssEcho（亚当经奈亚第一次递话）→ Main.AdamPrison（亚当被囚的海底）→ Main.NyarHint（奈亚是谁的第一个暗示）。以后照这张图往下加（亚当的秘密、犹格的目的、主角慢慢有了人性）。",
     "文字都是中文占位，改写自公版作品（每段的 _Source）；AGENTS 第五节例外，定稿后统一翻。"
   ],
   "Version": 1,
@@ -16,11 +16,11 @@
         {"Speaker": "Messenger", "Text": "他说：东海之外有一道大壑，底下没有底，万川的水都流进去，却从来不满。他就在那下面。他说他听见了回声——从更深的地方传上来的回声，像是有人在叫他的名字。"},
         {"Speaker": "Messenger", "Text": "他求你替他听清那回声。去探那些古老的地方，把线索带回来。海渊你的人现在还下不去，可是线索不只在海里。",
          "Options": [
-          {"Text": "告诉他，我会去听。", "Effects": ["World.DealOracle Adam.Echo", "World.RevealSite Abyss", "Hero.SetTag Main.AbyssEcho"]}
+          {"Text": "告诉他，我会去听。", "Effects": ["World.RevealSite Abyss", "Hero.SetTag Main.AbyssEcho"]}
          ]}
       ] },
     { "Id": "Main.AdamPrison", "Kind": "Dialog", "Layer": "Main", "Trigger": "TurnStart", "After": ["Main.AbyssEcho"],
-      "Condition": {"Any": ["World.OracleFulfilled.Adam.Echo >= 1", "World.Story.Main.AbyssEcho.TurnsAgo >= 20"]},
+      "Condition": "World.Story.Main.AbyssEcho.TurnsAgo >= 20",
       "Summary": "亚当说起他被囚的海底",
       "_Source": "改写自《列子·汤问》归墟五山与巨鳌（「五山之根无所连箸」）",
       "Roles": [{"Name": "Hero", "From": "Pick", "Condition": "Hero.IsProtagonist"}],

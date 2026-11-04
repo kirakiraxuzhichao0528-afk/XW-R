@@ -1664,14 +1664,6 @@ Oracles.Extra.Torpor.Tribute.Name,供奉
 Oracles.Extra.Torpor.Tribute.Words,献上一件像样的贡品。
 Oracles.Extra.Scale.Nest.Name,护巢
 Oracles.Extra.Scale.Nest.Words,护住我的子民，{Turns} 回合里一个都不许死。
-Oracles.Fake.Strike.Name,打击
-Oracles.Fake.Strike.Words,{Target}的信徒碍着我了。杀掉 {Goal} 个。
-Oracles.Adam.Child.Name,护一个孩子
-Oracles.Adam.Child.Words,求你护住{Target}，{Turns} 回合。
-Oracles.Adam.Spare.Name,别献他
-Oracles.Adam.Spare.Words,求你别献{Target}。
-Oracles.Adam.Echo.Name,海底的回声
-Oracles.Adam.Echo.Words,弟弟，替我听清海底的回声。去探那些古老的地方，带回 {Goal} 条线索，{Turns} 回合。
 Edicts.Sacrifice.Name,献祭
 Edicts.PursueOracle.Name,执行神谕
 ErrandKinds.Oracle.Name,神谕

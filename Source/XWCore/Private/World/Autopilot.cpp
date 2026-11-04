@@ -333,7 +333,7 @@ bool Begin(FXWWorld& World)
 	return true;
 }
 
-void RunTurn(FXWWorld& World)
+void RunTurn(FXWWorld& World, bool bInGame)
 {
 	if (!World.bAutopilot || World.bGameOver) { return; }
 	const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(World);
@@ -345,7 +345,7 @@ void RunTurn(FXWWorld& World)
 	RunKing(World, Civ);
 	XWAIDecisions::RunCourt(World, Civ, true);
 	XWAIDecisions::AnswerBargainsAsPlayer(World);
-	UseAbilities(World, Civ, bYear);
+	if (!bInGame) { UseAbilities(World, Civ, bYear); }
 	XWAIDecisions::AnswerBargainsAsPlayer(World);
 	ResolveEvents(World, Civ);
 	// 读数：这回合花的精力、劳累

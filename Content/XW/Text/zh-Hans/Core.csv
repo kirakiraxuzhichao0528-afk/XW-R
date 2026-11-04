@@ -736,7 +736,6 @@ Command.EdictNoHostage,此人最在乎的人不在本国城市中
 Command.EdictAlreadyHostage,已扣押此人在乎的人
 Obedience.Reason.Vengeance,血仇未报，我什么都不想做
 Obedience.Reason.Seduced,我的心已经给了那个人
-Oracle.Adam,亚当
 Oracle.Displeasure,神的不满
 Oracle.BacklashSelf,此人自身失去 {Amount} 神性
 Oracle.Blight,首都一年内食物、生产力各减少 {Percent}%
@@ -794,7 +793,6 @@ Oracle.Opener.Path.Ember,火光里有话：
 Oracle.Opener.Path.Torpor,地底深处传来慢吞吞的话：
 Oracle.Opener.Path.Scale,蛇的嘶声说：
 Oracle.Opener.Path.Gaze,远处有什么在注视着，说：
-Oracle.Opener.Adam,奈亚递来一张字条，是亚当的笔迹：
 Command.PactRefused,{Civ}的王拒绝了
 Command.PactWrongState,两国当前的关系不允许此操作
 Command.PactVassal,附庸不能自行结盟或施压，也不能与附庸结盟

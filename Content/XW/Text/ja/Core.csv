@@ -617,7 +617,6 @@ Command.EdictNoHostage,彼の一番大切な人が自国の都市にいない
 Command.EdictAlreadyHostage,すでに彼の大切な人を押さえている
 Obedience.Reason.Vengeance,血の仇を討つまでは何もする気になれない
 Obedience.Reason.Seduced,心はもうあの人に捧げた
-Oracle.Adam,アダム
 Oracle.Displeasure,神の不満
 Oracle.BacklashSelf,本人の神性が {Amount} 減った
 Oracle.Blight,首都の食料・生産が一年間それぞれ {Percent}% 減る
@@ -675,7 +674,6 @@ Oracle.Opener.Path.Ember,炎の中に言葉がある――
 Oracle.Opener.Path.Torpor,地の底から緩慢な言葉が届く――
 Oracle.Opener.Path.Scale,蛇の擦れる声が言う――
 Oracle.Opener.Path.Gaze,遠くで何かが見つめ、言う――
-Oracle.Opener.Adam,ナイアが一枚の紙片を渡してくる。アダムの筆跡だ――
 Command.PactRefused,{Civ}の王が承知しない
 Command.PactWrongState,今の両国の関係ではできない
 Command.PactVassal,従属国は自分で同盟や圧力をかけられず、従属国とも同盟できない

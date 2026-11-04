@@ -24,12 +24,10 @@
   { "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 100 },
 
   { "Check": "AbilityInner", "Who": "甲臣", "Has": false },
-  { "Check": "AbilityOracleInner", "Civ": 2, "Has": false },
   { "Do": "Cmd", "Who": "主角", "Verb": "SetInnerVoice", "Flag": true },
   { "Check": "Energy", "Kind": "Divine", "Spent": 0 },
   { "Do": "NetWrite", "From": "甲臣", "Kind": "Love", "To": "甲恋", "Value": 30 },
   { "Check": "AbilityInner", "Who": "甲臣", "Has": true, "Love": "甲恋" },
-  { "Check": "AbilityOracleInner", "Civ": 2, "Has": true },
 
   { "Do": "Cmd", "Who": "主角", "Verb": "YogPanel", "Target": "乙王", "Expect": "YogLocked" },
   { "Do": "Promoted", "Who": "主角", "Rank": "Believer" },

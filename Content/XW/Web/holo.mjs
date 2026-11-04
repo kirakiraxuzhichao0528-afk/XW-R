@@ -79,6 +79,7 @@ function tarotLayers(o, img) {
   { const c = canvas(W, 84), v = c.getContext('2d'); v.font = `26px ${F.hand}`;
     wrap(v, o.inner || '', 440).slice(0, 2).forEach((l, i) => { v.shadowColor = 'rgba(11,7,9,.95)'; v.shadowBlur = 10; txt(v, l, W / 2, 32 + i * 32, `26px ${F.hand}`, o.tell ? '#7ff5dc' : C.tin, 'center'); });
     L.voice = c; L.vrect = [0, 1 - (600 + 84) / H, 1, 84 / H]; }
+  // 保留：现在没人推 tell，假神谕再设计时用
   if (o.tell) {   // 心声下露馅的底层：只有游戏推了 tell（心声开着、这张是冒充的）才画
     const c = canvas(), h = c.getContext('2d');
     h.fillStyle = '#031210'; h.fillRect(0, 0, W, H);

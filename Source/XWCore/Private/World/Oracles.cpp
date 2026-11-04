@@ -116,9 +116,7 @@ const TCHAR* GetOracleSourceId(EOracleSource Source)
 {
 	switch (Source)
 	{
-	case EOracleSource::God:  return TEXT("God");
-	case EOracleSource::Fake: return TEXT("Fake");
-	case EOracleSource::Adam: return TEXT("Adam");
+	case EOracleSource::God: return TEXT("God");
 	default: return TEXT("?");
 	}
 }
@@ -459,7 +457,6 @@ namespace
 		World.GetCities().GetCitiesOf(CivH, Cities);
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivH);
 		const FCity* Cap = World.GetCities().Find(Capital);
-		FRandomStream& R = Rand(World);
 		switch (Def.Kind)
 		{
 		case EOracleKind::Expand:
@@ -544,15 +541,14 @@ namespace
 			return true;
 		case EOracleKind::Guard:
 		{
-			if (Def.bPeople)   // 护巢 / 护一个孩子：本国主信这位神的（亚当：亚当之子）几个人
+			if (Def.bPeople)   // 护巢：本国主信这位神的几个人
 			{
 				for (FPersonHandle H : Civ->People)
 				{
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (!P || P->IsMonster()) { continue; }
-					const bool bOk = Def.Source == EOracleSource::Adam ? P->bAdamChild : P->MainGod == God;
-					if (bOk) { G.People.Add(H); }
-					if (G.People.Num() >= (Def.Source == EOracleSource::Adam ? 1 : FMath::Clamp(Tier + 1, 2, 4))) { break; }
+					if (P->MainGod == God) { G.People.Add(H); }
+					if (G.People.Num() >= FMath::Clamp(Tier + 1, 2, 4)) { break; }
 				}
 				return G.People.Num() > 0;
 			}
@@ -571,15 +567,7 @@ namespace
 		}
 		case EOracleKind::Strike:
 		{
-			const FGodHandle Rival = Def.Source == EOracleSource::Fake ? FGodHandle() : RivalOf(World, God);
-			FGodHandle Target = Rival;
-			if (Def.Source == EOracleSource::Fake)   // 假神谕：叫它去打这位神亲近的神（挑神与神相斗）；没有亲近的就随便一位别的
-			{
-				TArray<FGodHandle> Pool;
-				World.GetGods().ForEachGod([&](FGodHandle H, const FGod& Gd) { if (H != God && Gd.IsAlive() && !Gd.bIsPlayerGod && CountBelievers(World, H) > 0) { Pool.Add(H); } });
-				for (FGodHandle H : Pool) { if (AreFriends(World, God, H)) { Target = H; break; } }
-				if (!Target.IsSet() && Pool.Num() > 0) { Target = Pool[R.RandRange(0, Pool.Num() - 1)]; }
-			}
+			const FGodHandle Target = RivalOf(World, God);
 			if (!Target.IsSet()) { return false; }
 			G.Target = FNetNode::Of(Target);
 			G.Goal = FMath::Max(1, FMath::RoundToInt(Tier * S));
@@ -1478,17 +1466,6 @@ namespace
 			if (Def2 && Def2->Kind != KindOf(Seat.Choices[Slot].First) && Prepare(World, Seat, Second, *Def2, Seat.Choices[Slot].Tier, G2)) { Seat.Choices[Slot].Second = MoveTemp(G2); }
 			return;
 		}
-		// 奈亚的假神谕（冒充这位神）、亚当的请求（只给主角）：顶掉一条
-		const bool bProtagonistSeat = !Seat.IsPerson() && World.IsPlayerControlled(Seat.Receiver.AsCivilization());
-		const float Roll = R.FRand() * 100.0f;
-		const EOracleSource Source = Roll < P.FakeChance ? EOracleSource::Fake : bProtagonistSeat && Roll < P.FakeChance + P.AdamChance ? EOracleSource::Adam : EOracleSource::God;
-		if (Source == EOracleSource::God) { return; }
-		TArray<const FOracleTemplate*> Pool3;
-		TArray<float> Weights3;
-		Candidates(World, Seat, Seat.God, EOracleLine::Side, Source, Pool3, Weights3);
-		const FOracleTemplate* Def3 = PickWeighted(World, Pool3, Weights3);
-		FOracleTask Task;
-		if (Def3 && MakeTask(World, Seat, Seat.God, *Def3, EOracleLine::Side, Task)) { Seat.Choices[Slot] = MoveTemp(Task); }
 	}
 
 	// --- 记一笔 -----------------------------------------------------------------
@@ -1501,7 +1478,7 @@ namespace
 		Entry.Kind = Kind;
 		Entry.Civ = Seat.Receiver.AsCivilization();
 		Entry.God = Seat.God;
-		Entry.SubjectName = Task.Source == EOracleSource::Adam ? XWText::Str(TEXT("Oracle.Adam")) : GodName(World, Seat.God);
+		Entry.SubjectName = GodName(World, Seat.God);
 		Entry.OtherName = Other;
 		Entry.Id = Task.First.Template;
 		Entry.Count = Task.Line == EOracleLine::Main ? Task.Tier : 0;
@@ -1561,7 +1538,7 @@ namespace
 		const FOracleParams& P = Params();
 		const FCivilizationHandle CivH = CivOfSeat(World, Seat);
 		FCivilization* Civ = World.GetEntities().FindCivilization(CivH);
-		if (!Civ || Task.Source == EOracleSource::Fake) { return XWText::Str(TEXT("Oracle.NoReward")); }   // 假神谕：什么都没有
+		if (!Civ) { return XWText::Str(TEXT("Oracle.NoReward")); }
 		const FPersonHandle Me = Seat.IsPerson() ? Seat.Receiver.AsPerson() : FPersonHandle();
 		const FHolder Holder = Me.IsSet() ? FHolder::OfPerson(Me) : FHolder::Treasury(CivH);
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(CivH);
@@ -1576,10 +1553,10 @@ namespace
 		for (int32 Roll = 0; Roll < Rolls; ++Roll)
 		{
 			const bool bCanDivinity = GiftBudget(World, God) >= P.DivinityPerTier * Task.Tier;
-			const FRewardPoolRow* Row = XWErrands::DrawReward(World, { OracleRewardTag }, Grade, [bCanDivinity, &Task](const FRewardPoolRow& R)
+			const FRewardPoolRow* Row = XWErrands::DrawReward(World, { OracleRewardTag }, Grade, [bCanDivinity](const FRewardPoolRow& R)
 			{
 				if (R.Item.IsNone() && R.Yield == EYieldType::Divinity) { return bCanDivinity; }
-				return Task.Source != EOracleSource::Adam || R.Yield != EYieldType::Divinity;   // 亚当不是神，给不了神性
+				return true;
 			});
 			if (!Row) { continue; }
 			if (Row->Item == TEXT("Appeasement"))
@@ -1825,18 +1802,17 @@ namespace
 	FOracleTask& TaskOf(FOracleSeat& Seat, EOracleLine Line) { return Line == EOracleLine::Main ? Seat.Main : Seat.Side; }
 
 	/**
-	 * 长跑诊断（L9c 神谕过期 O1）：OracleCiv 记文明座的结局（神的 Dealt / Fulfilled / Expired / Voided；假神谕另记 Fake…，不进过期率），
+	 * 长跑诊断（L9c 神谕过期 O1）：OracleCiv 记文明座的结局（Dealt / Fulfilled / Expired / Voided），
 	 * OracleDone 按「模板.阶.用了几回合」、OracleFailed 按「模板.阶.做到几成.派没派人」（文明座与神选都记）
 	 */
 	void DiagEnd(const FXWWorld& World, const FOracleSeat& Seat, const FOracleTask& Task, const TCHAR* Result)
 	{
 		const int32 Civ = DiagCivOf(World, Seat);
 		const FString Key = FString::Printf(TEXT("%s.%s"), *Task.First.Template.ToString(), GetOracleStageId(Task.First.Stage));
-		if (!Seat.IsPerson() && Task.Source != EOracleSource::Adam)
+		if (!Seat.IsPerson())
 		{
-			const bool bFake = Task.Source == EOracleSource::Fake;
-			if (FCString::Strcmp(Result, TEXT("Voided")) != 0) { XWDiag::Count(TEXT("OracleCiv"), bFake ? FName(TEXT("FakeDealt")) : FName(TEXT("Dealt")), Civ); }
-			XWDiag::Count(TEXT("OracleCiv"), FName(*(FString(bFake ? TEXT("Fake") : TEXT("")) + Result)), Civ);
+			if (FCString::Strcmp(Result, TEXT("Voided")) != 0) { XWDiag::Count(TEXT("OracleCiv"), FName(TEXT("Dealt")), Civ); }
+			XWDiag::Count(TEXT("OracleCiv"), FName(Result), Civ);
 		}
 		if (FCString::Strcmp(Result, TEXT("Fulfilled")) == 0)
 		{
@@ -1877,10 +1853,6 @@ namespace
 		{
 			CityTowardGod(World, CityOfSeat(World, Seat), Task.First.God, World.FaithParams.OracleDoneFaith, World.FaithParams.OracleDoneDread, TEXT("OracleDone"));
 		}
-		if (Task.Source == EOracleSource::Fake)   // 假神谕办成了：被冒充的神反倒不满（打的是它亲近的神）
-		{
-			AddDispleasure(World, Seat, Task.First.God, Params().DispleasureSideFail, TEXT("FakeOracle"));
-		}
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s fulfilled %s (%s): %s"), *XWNetwork::GetNodeName(World, Seat.Receiver), *TemplateName(Task.First), GetErrandGradeId(Grade), *Rewards);
 		XWDiag::Count(TEXT("OracleFulfilled"), Task.First.Template, DiagCivOf(World, Seat));   // 长跑的覆盖表（L8c1-4）
 		DiagEnd(World, Seat, Task, TEXT("Fulfilled"));
@@ -1915,7 +1887,6 @@ namespace
 		UE_LOG(LogTemp, Log, TEXT("[XW] %s failed %s"), *XWNetwork::GetNodeName(World, Seat.Receiver), *TemplateName(Task.First));
 		Note(World, EChronicleKind::OracleExpired, Seat, Task, XWText::Fmt(TEXT("CraftPanel.Quoted"), TEXT("Name"), FText::FromString(TemplateName(Task.First))));
 		ClearLine(World, Seat, Line);
-		if (Task.Source != EOracleSource::God) { return; }   // 假神谕、亚当的请求：没办成不罚
 		if (Line == EOracleLine::Side)
 		{
 			AddDispleasure(World, Seat, Task.First.God, P.DispleasureSideFail, TEXT("OracleSideFailed"));
@@ -3220,7 +3191,7 @@ FCommandResult CheckSettle(const FXWWorld& World, FCivilizationHandle Civ, bool 
 {
 	const FOracleSeat* S = FindCivSeat(World, Civ);
 	const FOracleTask* T = S ? (bSide ? &S->Side : &S->Main) : nullptr;
-	if (!T || !T->IsSet() || T->Source == EOracleSource::Adam || T->Line == EOracleLine::Gaze) { return Make(false, TEXT("NoOracle"), TEXT("Command.OracleNoMain")); }
+	if (!T || !T->IsSet() || T->Line == EOracleLine::Gaze) { return Make(false, TEXT("NoOracle"), TEXT("Command.OracleNoMain")); }
 	FItemHandle Item;
 	float Divinity = 0.0f;
 	if (!SettlePayment(World, Civ, *T, Item, Divinity)) { return Make(false, TEXT("CannotAfford"), TEXT("Command.SettleCannotAfford")); }
@@ -3323,7 +3294,7 @@ FString DescribeTask(const FXWWorld& World, const FOracleSeat& Seat, const FOrac
 		const FString Wants = Suits.Num() > 0 ? XWText::Fmt(TEXT("Oracle.ArcanaWants"), TEXT("Suits"), FText::Join(XWText::Get(TEXT("Common.ListSep")), Suits), TEXT("Pips"), XWText::Num(Task.SuitPips), TEXT("Need"), XWText::Num(Task.Tier * Params().SuitPipsPerTier)) : XWText::Str(TEXT("Oracle.ArcanaWantsNone"));
 		S = XWText::Fmt(TEXT("Oracle.Arcana"), TEXT("Arcana"), FText::FromString(A->Name), TEXT("Wants"), FText::FromString(Wants)) + S;
 	}
-	const FString Opener = Task.Source == EOracleSource::Adam ? XWText::Str(TEXT("Oracle.Opener.Adam")) : XWText::Str(*(FString(TEXT("Oracle.Opener.")) + PathwayOf(World, Task.First.God).ToString()));
+	const FString Opener = XWText::Str(*(FString(TEXT("Oracle.Opener.")) + PathwayOf(World, Task.First.God).ToString()));
 	return XWText::Fmt(TEXT("Oracle.Task"), TEXT("Opener"), FText::FromString(Opener), TEXT("Text"), FText::FromString(S), TEXT("Tier"), XWText::Int(Task.Tier),
 		TEXT("Turn"), XWText::Int(Task.Deadline == INDEX_NONE ? TurnsForTier(Task.Tier) : Task.Deadline));
 }

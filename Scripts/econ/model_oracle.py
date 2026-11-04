@@ -94,7 +94,7 @@ ASSUME = {
 	'D': {'Side.Pain': 0.65, 'Side.Despair': 0.50},
 }
 # 甲：打仗、关系网络那几种，判不过就不下（长跑里几乎一直判不过：400 回合宣战 2 次）
-WAR = ['Side.Rage', 'Side.Slaughter', 'Side.Destruction', 'Fake.Strike', 'Main.Strike', 'Extra.Ember.Purify', 'Side.Madness']
+WAR = ['Side.Rage', 'Side.Slaughter', 'Side.Destruction', 'Main.Strike', 'Extra.Ember.Purify', 'Side.Madness']
 NET = ['Side.Worship', 'Side.Dread']
 GATE_KEEP = 0.10      # 判得过、还留在牌池里的份额（打仗时、关系快到线时）
 GATE_RATE = 0.60      # 留下的那些的办成率
@@ -118,7 +118,7 @@ LADDER = {
 
 
 # 计数类（要做到几个）：杀戮、狂怒、毁灭、打击、被膜拜、恐惧、传教、越界（阶梯里出战、施恩、立威也是计数）
-COUNTED = ['Side.Slaughter', 'Side.Rage', 'Side.Destruction', 'Fake.Strike', 'Main.Strike', 'Extra.Ember.Purify', 'Side.Worship', 'Side.Dread', 'Main.Preach', 'Side.Transgression']
+COUNTED = ['Side.Slaughter', 'Side.Rage', 'Side.Destruction', 'Main.Strike', 'Extra.Ember.Purify', 'Side.Worship', 'Side.Dread', 'Main.Preach', 'Side.Transgression']
 PARTIAL = 0.4   # 没办成的里约四成到期时做到了一半以上（猜的，诊断 O1 记进度几成后校）
 
 
@@ -137,8 +137,6 @@ def run(acc, ful, opts, decline_side=False):
 			r = 0.65   # 彻查：执念读的是现状，多半一接就成；改成要期限里新生出的执念，小队下美人计（规划网已有）
 		if 'Q' in opts and t == 'Extra.Deep.TideRite':
 			r = 0.75   # 彻查：规则兜底从不俘获（CaptureFallen 0 次）；一阶「备祭」（俘获、或有心甘情愿的信徒）→ 二阶献上
-		if 'X' in opts and t.startswith('Fake.'):
-			continue   # 假神谕不计进过期率（用户 2026-10-30 定）
 		if 'S' in opts and t in WAR + NET + ['Main.Cultivate']:
 			if 'Q' in opts:
 				lad = LADDER['war2' if t in WAR else 'worship' if t == 'Side.Worship' else 'dread' if t == 'Side.Dread' else 'cult']
@@ -151,7 +149,7 @@ def run(acc, ful, opts, decline_side=False):
 			r = LOSS   # 庚：要走路的期限 = 档位期限与「走过去（寻人来回）所需 × 1.5」取大，走得到就只剩路上折损
 		elif 'F' in opts and t == 'Extra.Wind.FarJourney':
 			r = FAR_15 if 'B' in opts else r
-		if decline_side and t.startswith(('Side.', 'Fake.')) and r < 0.3:
+		if decline_side and t.startswith('Side.') and r < 0.3:
 			share *= 0.3   # 丙：三条都判不过就不接（约七成不接）
 		if 'P' in opts and t in COUNTED:
 			r = r + (1 - r) * PARTIAL   # 辛：计数类到期做到一半以上算办成（普通评价）

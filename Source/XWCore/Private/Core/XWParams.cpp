@@ -498,8 +498,6 @@ namespace
 		V.Field(TEXT("TierTurns4"), P.TierTurns4);
 		V.Field(TEXT("ChosenGazeMin"), P.ChosenGazeMin);
 		V.Field(TEXT("DualChance"), P.DualChance);
-		V.Field(TEXT("FakeChance"), P.FakeChance);
-		V.Field(TEXT("AdamChance"), P.AdamChance);
 		V.Field(TEXT("RollsCommon"), P.RollsCommon);
 		V.Field(TEXT("RollsMedium"), P.RollsMedium);
 		V.Field(TEXT("RollsHigh"), P.RollsHigh);
@@ -826,6 +824,7 @@ namespace
 	void Visit(FAgingParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
+		V.Field(TEXT("TurnsPerCourt"), P.TurnsPerCourt);
 		V.Field(TEXT("MortalVariance"), P.MortalVariance);
 		V.Field(TEXT("DeathChancePerYear"), P.DeathChancePerYear);
 	}

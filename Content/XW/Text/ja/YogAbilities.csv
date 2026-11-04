@@ -21,6 +21,3 @@ Yog.AlreadyPresent,このターンはすでに一か所に臨在した
 Yog.NoErrand,自国で進行中の任務ではない
 Yog.NothingToNudge,この任務の成否はたどり着けたかで決まり、動かせる判定がない
 Yog.AlreadyNudged,この任務の運命はすでに動かした。まだ判定が来ていない
-Yog.OracleInner.God,（{God}の声だ。間違いない。）
-Yog.OracleInner.Fake,（{God}の声をよく真似ているが、その下で笑っている——誰かがその仮面をかぶって話している。）
-Yog.OracleInner.Adam,（言葉はナイアーラトテップが運んできたが、その下に別の声がある。海の底で鎖につながれた者が、あなたに乞うている。）

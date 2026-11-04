@@ -1034,8 +1034,8 @@ public:
 	 */
 	bool bAutopilot = false;
 
-	/** 碎片剧情引擎开着（玩家介入 A-3g2；不进存档）：场景测试默认关（剧情表是游戏内容，会改场景里的人） */
-	bool bStoryEngine = true;
+	/** 剧情引擎开着（玩家介入 A-3g2；不进存档）。2026-11-04 用户定先关：游戏循环做完再结合小说重写全部剧情。场景写 "Stories": true 才开 */
+	bool bStoryEngine = false;
 
 	/**
 	 * 这一轮结算里新发生的剧情等大模型选（A-3i；不进存档）：`RunHeldRules` 按 `FRuleSkip::bModelStories` 打开、结算完关掉。

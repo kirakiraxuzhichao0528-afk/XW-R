@@ -2,7 +2,6 @@
 // 神的开头语；摆着待挑的三条是大阿卡纳闪卡（WebGL，开不了就用网页画的牌）；下面手上的主线、支线与献上。
 // 数据：话题 oracle（XWWebTopicsOracle.cpp）。下令走指令：领受 ChooseOracle（Slot；支线 −1 = 都不接）、献上 Sacrifice（Item / Target）、
 // 办神谕 IssueEdict PursueOracle（Actor 队长、People 队员）、欺瞒 IssueEdict DeceiveOracle（Flag：false 拖着、true 谎报完成）。
-// 假神谕：网页不知道真假，心声开着时游戏才推那句心声与 tell（这张在心声下露馅）。
 // 办成的结算牌（碎瓶，DevDocs/3-Art/UI/碎瓶结算.md）要规则侧给结构化的抽奖结果，还没有：现在办成只进世界动向。
 import { t, needText, subscribe, command, action, ico, onOpen, reportRects } from '../xw.mjs';
 import { ARCANA } from '../arcana.mjs';
@@ -40,14 +39,14 @@ export function mountOracle(root) {
   const cardText = c => ({
     arcana: c.arcana, number: c.number ?? 0, arcanaName: c.arcanaName, name: c.name, words: c.words + (c.second ? ' / ' + c.second.words : ''),
     tierText: t('Web.Oracle.TierN', { Tier: c.tier }), dueText: t('Web.Oracle.DueTurns', { Turns: c.turnsLeft }), goalText: String(num(c.goal)),
-    suits: c.suits || [], inner: c.inner, tell: c.tell
+    suits: c.suits || []
   });
 
   function tarotHtml(c, i, pickIdx) {
     const o = cardText(c);
     return `<button class="tarot ${pickIdx === i ? 'pick' : ''}" data-slot="${c.slot}" data-i="${i}"><span class="face">
       <span class="num">${ROMAN(o.number)}</span>${arcSvg(o.arcana, 'emb')}<span class="an">${esc(o.arcanaName)}</span><span class="pos">${esc((o.arcana || '').replace(/([a-z])([A-Z])/g, '$1 $2').toUpperCase())}</span>
-      <h3>${esc(o.name)}</h3><span class="words">「${esc(o.words)}」</span>${o.inner ? `<span class="tin ${o.tell ? 'tell' : ''}">${esc(o.inner)}</span>` : ''}
+      <h3>${esc(o.name)}</h3><span class="words">「${esc(o.words)}」</span>
       <dl><dt>${esc(t('Web.Oracle.Tier'))}</dt><dd>${esc(o.tierText)}</dd><dt>${esc(t('Web.Oracle.Due'))}</dt><dd>${esc(o.dueText)}</dd>
       <dt>${esc(t('Web.Oracle.Goal'))}</dt><dd>${esc(o.goalText)}</dd><dt>${esc(t('Web.Oracle.Suits'))}</dt><dd>${esc(o.suits.map(s => t('Web.Tarot.' + s)).join(' · ') || '—')}</dd></dl></span></button>`;
   }
@@ -73,7 +72,6 @@ export function mountOracle(root) {
       <div class="row"><span class="en">${esc(t(isMain ? 'Web.Oracle.MainEn' : 'Web.Oracle.SideEn'))}</span><span class="dim">${esc(t(isMain ? 'Web.Oracle.Main' : 'Web.Oracle.Side'))} · ${esc(c.god)}</span></div>
       <b>${esc(c.arcanaName)} · ${esc(c.name)}</b>
       <p class="words">「${esc(c.words)}」</p>${c.second ? `<p class="words">${esc(t('Web.Oracle.Dual', { God: c.second.god }))}「${esc(c.second.words)}」</p>` : ''}
-      ${c.inner ? `<p class="tin ${c.tell ? 'tell' : ''}">${esc(c.inner)}</p>` : ''}
       <div class="row"><span>${esc(t('Web.Oracle.Progress', { Pct: p }))}</span><span>${esc(t('Web.Oracle.DueTurns', { Turns: c.turnsLeft }))} · T${c.deadline}</span></div>
       <div class="segbar"><i style="width:${p}%"></i></div>
       <div class="row"><span class="dim">${esc(t('Web.Oracle.Goal'))} ${num(c.goal)}</span><span class="pips">${(c.suits || []).map(s => `<i class="suit">${ico(SUIT_ICON[s])}</i>`).join('')}${esc(t('Web.Oracle.Pips', { Pips: num(c.pips), Need: num(c.pipsNeed) }))}</span></div>
@@ -123,16 +121,16 @@ export function mountOracle(root) {
     reportRects();
   }
 
-  // 闪卡：牌组一变（换了一组、心声露馅变了）就重画贴图；挑中的那张亮、别的变暗
+  // 闪卡：牌组一变就重画贴图；挑中的那张亮、别的变暗
   function syncHolo(ch, pickIdx) {
     const slots = [...page.querySelectorAll('.tarot')];
-    const key = ch ? JSON.stringify(ch.cards.map(c => [c.slot, c.name, c.words, c.turnsLeft, c.inner, c.tell])) : '';
+    const key = ch ? JSON.stringify(ch.cards.map(c => [c.slot, c.name, c.words, c.turnsLeft])) : '';
     if (!key) { if (holo) { holo.dispose(); holo = null; } holoKey = ''; return; }
     if (!holo) { holo = createHolo(page); holoKey = ''; }
     if (!holo) return;                             // 开不了 WebGL：网页画的牌照旧
     if (key !== holoKey) { holoKey = key; holo.setCards(ch.cards.map((c, i) => ({ el: slots[i], card: cardText(c) }))); }
     else holo.reattach(slots);
-    ch.cards.forEach((c, i) => holo.state(i, { dim: pickIdx >= 0 && i !== pickIdx ? 1 : 0, sel: i === pickIdx ? 1 : 0, tell: c.tell }));
+    ch.cards.forEach((c, i) => holo.state(i, { dim: pickIdx >= 0 && i !== pickIdx ? 1 : 0, sel: i === pickIdx ? 1 : 0 }));
     holo.voice(!!data.voice);
   }
 
@@ -148,7 +146,7 @@ export function mountOracle(root) {
       result = r.ok ? t('Web.Oracle.Chosen', { Name: ch.cards[i].name }) : (r.text || r.code);
       if (r.ok) {
         held = { choosing: ch, i };
-        holo && holo.pick(i, ch.cards[i].tell);
+        holo && holo.pick(i);
         setTimeout(() => { held = null; render(); }, 1600);
       }
       render();
@@ -230,8 +228,6 @@ const CSS = `
 .oracle-page .tarot .pos { font-size: 10px; color: var(--bone-dim); letter-spacing: 2px; }
 .oracle-page .tarot h3 { margin: 8px 0 4px; font-family: var(--f-display); font-weight: 900; font-size: 26px; letter-spacing: 6px; }
 .oracle-page .tarot .words { font-family: var(--f-display); font-weight: 600; font-size: 14px; line-height: 1.6; }
-.oracle-page .tin { margin: 4px 0 0; font-family: var(--f-hand); font-size: 16px; line-height: 1.4; color: #bff3e7; }
-.oracle-page .tin.tell { color: #7ff5dc; }
 .oracle-page .tarot dl { margin: auto 0 0; width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 12px; text-align: left; padding-top: 8px; border-top: 1px solid var(--bone-faint); }
 .oracle-page .tarot dt { color: var(--bone-dim); } .oracle-page .tarot dd { margin: 0; text-align: right; }
 .oracle-page .ocards.chosen .tarot { opacity: .35; filter: grayscale(.6); }

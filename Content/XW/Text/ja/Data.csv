@@ -1613,13 +1613,6 @@ Oracles.Extra.Torpor.Tribute.Name,供奉
 Oracles.Extra.Torpor.Tribute.Words,見合った貢物を捧げよ。
 Oracles.Extra.Scale.Nest.Name,護巣
 Oracles.Extra.Scale.Nest.Words,我が子らを守れ。{Turns} ターンのあいだ一人も死なせるな。
-Oracles.Fake.Strike.Name,打撃
-Oracles.Fake.Strike.Words,{Target}の信徒が目障りだ。{Goal} 人を殺せ。
-Oracles.Adam.Child.Name,子を守る
-Oracles.Adam.Child.Words,どうか{Target}を守ってほしい。{Turns} ターンのあいだ。
-Oracles.Adam.Spare.Name,捧げないで
-Oracles.Adam.Spare.Words,どうか{Target}を捧げないでほしい。
-Oracles.Adam.Echo.Name,海底のこだま
 Edicts.Sacrifice.Name,生贄を捧げる
 Edicts.PursueOracle.Name,神託を果たす
 ErrandKinds.Oracle.Name,神託
