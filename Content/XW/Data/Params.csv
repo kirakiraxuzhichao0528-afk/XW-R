@@ -606,6 +606,8 @@ Gaze,BoonLine,40,神注视：被注视过、且现在的注视度 ≥ 这个，�
 Gaze,FaithOnGaze,20,神注视：被注视那一刻，对这位神的信仰度加几（代价：被拉向这位神）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 YogStart,GraceTurns,5,开局宽限：前几年别国之间、别国对犹格文明都不宣战，巢穴的斥候不盯任何城（第一版落地 L8a 只护犹格；2.0 落地 B1-13 扩到所有文明，汇总第 17 条甲；B0 起一回合一年）
+YogStart,RecommendedSpacing,6,开局 5 处候选城址之间至少隔几格（2.0 落地 B1-3，改动图第 4 节第 2 条：占位 6）
+YogStart,CandidateSight,3,开局只看得见 5 处候选城址各几格；建都后这几片留作已探索（2.0 落地 B1-3，世界构造第六节）
 Oracle,BlightPercentPerLevel,15,反噬（其余）：首都食物、生产每级减百分之几，一年
 Oracle,DispleasureDecayPerYear,10,神的不满：每年 −
 Oracle,DispleasureFull,100,神的不满满这么多：反噬升一级并清零

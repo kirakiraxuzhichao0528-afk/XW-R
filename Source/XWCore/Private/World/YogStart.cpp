@@ -21,6 +21,7 @@
 #include "World/WorldEvents.h"
 #include "World/Era.h"
 #include "World/XWWorld.h"
+#include "Vision/CivilizationKnowledge.h"
 #include "Core/XWText.h"
 
 /** 英文 Id（日语版 T-1e）：场景的 Expect 写它 */
@@ -245,7 +246,15 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	const FCivilizationHandle Civ = World.GetEntities().AddCivilization(MoveTemp(CivData));
 	if (!Civ.IsSet()) { return EYogStartResult::BadSite; }
 	XWHoldings::Set(World, FHolder::Treasury(Civ), EYieldType::Gold, World.InitialTreasuryGold, TEXT("Start"));
+	TArray<int32> Candidates;   // 开局看过的 5 片留作已探索（2.0 落地 B1-3）：建城前按空地图算，和选首都时亮的是同一批
+	RecommendSites(World, World.YogStartParams.RecommendedSites, Candidates);
 	World.GetKnowledgeSystemMutable().InitializeCivilization(Civ, World.GetGrid().GetWidth(), World.GetGrid().GetHeight());
+	if (FCivilizationKnowledge* Known = World.GetKnowledgeSystemMutable().Find(Civ))
+	{
+		TSet<int32> Seen;
+		GetCandidateAreas(World, Candidates, Seen);
+		Known->RefreshFromVisibility(Seen, World.GetMap(), World.GetEntities(), World.GetOccupancy(), World.GetCurrentTurn());
+	}
 	World.GetGods().BindPrimaryFaith(World.GetGods().FindPlayerGod(), Civ, World.GetEntities());
 
 	// 主角：默认模板打底（运行时字段都有），再换成 `Protagonist.json` 的固定数据
@@ -319,12 +328,22 @@ void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles)
 	for (int32 I = 0; I < Sites.Num() && OutTiles.Num() < Count; ++I)
 	{
 		const int32 Tile = Sites[I].Tile;
-		const bool bTooClose = OutTiles.ContainsByPredicate([&World, Tile](int32 Picked) { return World.GetGrid().GetDistance(Picked, Tile) < World.CityParams.MinDistanceBetweenCities; });
+		const int32 Spacing = FMath::Max(World.CityParams.MinDistanceBetweenCities, World.YogStartParams.RecommendedSpacing);   // 5 处别挤在一起（2.0 落地 B1-3）
+		const bool bTooClose = OutTiles.ContainsByPredicate([&World, Tile, Spacing](int32 Picked) { return World.GetGrid().GetDistance(Picked, Tile) < Spacing; });
 		if (!bTooClose) { OutTiles.Add(Tile); }
 	}
 }
 
 
+void GetCandidateAreas(const FXWWorld& World, const TArray<int32>& Sites, TSet<int32>& OutTiles)
+{
+	TArray<int32> Disk;
+	for (int32 Site : Sites)
+	{
+		World.GetGrid().GetSpiral(Site, FMath::Max(0, World.YogStartParams.CandidateSight), Disk);
+		for (int32 T : Disk) { if (World.GetGrid().IsValidIndex(T)) { OutTiles.Add(T); } }
+	}
+}
 
 namespace
 {

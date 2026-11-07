@@ -956,11 +956,13 @@ void AXWDemoPlayerController::BeginCapitalPick()
 	if (!World || !MapHighlights.IsValid() || !GEngine || !GEngine->GameViewport) { return; }
 	bCapitalPicking = true;
 
-	// 透镜：能建首都的格按城址分分 5 档（按名次五等分），不能建的不上色
+	// 透镜：只亮 5 处候选城址各半径 `CandidateSight` 的那几片（2.0 落地 B1-3，世界构造第六、七节），里面能建首都的格按城址分分 5 档，不能建的不上色
+	XWYogStart::RecommendSites(*World, World->YogStartParams.RecommendedSites, CapitalSites);
+	TSet<int32> Lit;
+	XWYogStart::GetCandidateAreas(*World, CapitalSites, Lit);
 	struct FScored { int32 Tile; float Score; };
 	TArray<FScored> Scored;
-	const int32 Count = World->GetGrid().GetTileCount();
-	for (int32 Tile = 0; Tile < Count; ++Tile)
+	for (int32 Tile : Lit)
 	{
 		if (XWYogStart::WhyNotSite(*World, Tile).IsEmpty()) { Scored.Add({ Tile, XWCivBirth::ScoreCitySite(Tile, *World) }); }
 	}
@@ -969,7 +971,6 @@ void AXWDemoPlayerController::BeginCapitalPick()
 	for (int32 I = 0; I < Scored.Num(); ++I) { MapHighlights->TileFills.Add(Scored[I].Tile, CapitalBands[FMath::Min(4, I * 5 / FMath::Max(1, Scored.Num()))]); }
 
 	// 推荐城址：金色描边 + 名次
-	XWYogStart::RecommendSites(*World, World->YogStartParams.RecommendedSites, CapitalSites);
 	MapHighlights->Markers.Reset();
 	for (int32 I = 0; I < CapitalSites.Num(); ++I)
 	{
@@ -1013,6 +1014,7 @@ void AXWDemoPlayerController::OnCapitalTileClicked(int32 Tile)
 {
 	if (!bCapitalPicking || bCapitalConfirmOpen || !GEngine || !GEngine->GameViewport) { return; }
 	ConfirmInfo = DescribeTileForCapital(Tile);
+	if (ConfirmInfo.WhyNot.IsEmpty() && !CapitalSites.Contains(Tile)) { ConfirmInfo.WhyNot = XWText::Str(TEXT("Capital.OnlyCandidates")); }   // 只能在 5 处候选里选（2.0 落地 B1-3）
 	if (!ConfirmInfo.WhyNot.IsEmpty())   // 不能建：提示原因，不弹卡，也不留选中
 	{
 		if (MapHighlights.IsValid()) { MapHighlights->Selected = INDEX_NONE; }

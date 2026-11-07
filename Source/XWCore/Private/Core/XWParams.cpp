@@ -468,6 +468,8 @@ namespace
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("GraceTurns"), P.GraceTurns);
+		V.Field(TEXT("RecommendedSpacing"), P.RecommendedSpacing);
+		V.Field(TEXT("CandidateSight"), P.CandidateSight);
 		V.Field(TEXT("RecommendedSites"), P.RecommendedSites);
 	}
 

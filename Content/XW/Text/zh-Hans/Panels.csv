@@ -5,6 +5,7 @@ CapitalPicker.BannerHint,颜色越绿土地越好，数字 1 ~ 5 是推荐的城
 CapitalPicker.BannerTitle,选择首都位置
 CapitalPicker.Build,建城
 CapitalPicker.CanBuild,可建立首都
+Capital.OnlyCandidates,只能在推荐的几处里选
 CapitalPicker.ConfirmTitle,在此建立首都？
 CapitalPicker.NameHint,为你的城市命名
 CapitalPicker.NameLabel,城名

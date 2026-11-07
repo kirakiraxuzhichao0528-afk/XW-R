@@ -5,6 +5,7 @@ CapitalPicker.BannerHint,緑が濃いほど良い土地。数字 1 ~ 5 はおす
 CapitalPicker.BannerTitle,首都を築く土地を選ぶ
 CapitalPicker.Build,都市を築く
 CapitalPicker.CanBuild,首都を築ける
+Capital.OnlyCandidates,推奨された候補地からしか選べない
 CapitalPicker.ConfirmTitle,ここに首都を築く？
 CapitalPicker.NameHint,都市に名前をつける
 CapitalPicker.NameLabel,都市名
