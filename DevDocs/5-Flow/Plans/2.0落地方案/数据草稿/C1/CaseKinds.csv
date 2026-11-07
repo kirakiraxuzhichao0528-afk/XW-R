@@ -1,0 +1,20 @@
+# C1-2 草稿（2026-11-08）：新表 Content/XW/Data/CaseKinds.csv，十四案类（用户 11-04 定）和负责人。名字在文字表 CaseKinds.<Id>.Name
+# 依据：D7-3 第三节（负责人换成新官职）；B7 草稿 Institutions.csv、Offices.csv；名词矫正 H 批（官名）
+# Owners：负责人，从左往右第一个找得到的人就是（| 隔开）：Inst.<机构> = 这个机构的主事；Office.<官> = 这个官（多人取品高、任久的）；Subject.Governor = 主题城的城主；Rule.TopGeneral = 本国最高的武官；Assignee.<事> = 被指派做这件事的人（B7 InstitutionDuties）；都找不到 = 无人负责（立机构的动力）
+# 不能当负责人：王本人；告人的案里的被告（D7-3）。兼任的人兼几个官就负责几类案
+# Gate：对应敕令的哪一门（交办、负责人建议的去向从这一门挑）
+Id,Owners,Gate
+Case.Military,Inst.War | Rule.TopGeneral,Gate.Military
+Case.Finance,Inst.Treasury | Inst.CountingHouse,Gate.Treasury
+Case.Personnel,Inst.Interior | Inst.Chamberlain,Gate.Office
+Case.Works,Inst.Works | Inst.CountingHouse,Gate.Works
+Case.Justice,Inst.Justice | Inst.Chamberlain,Gate.Justice
+Case.Audit,Inst.Audit | Inst.CountingHouse,Gate.Watch
+Case.Foreign,Inst.ForeignFaith | Office.Envoy,Gate.Rites
+Case.Rites,Inst.ForeignFaith | Inst.ChapelRoyal,Gate.Rites
+Case.Learning,Inst.ForeignFaith | Inst.ChapelRoyal | Assignee.Duty.Explore,Gate.Military
+Case.Local,Subject.Governor,Gate.Office
+Case.Disaster,Subject.Governor,Gate.Treasury
+Case.People,Subject.Governor,Gate.Office
+Case.Court,Inst.PrivyCouncil | Inst.Chamberlain,Gate.Policy
+Case.Household,Inst.Chamberlain,Gate.Rites

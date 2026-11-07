@@ -1,0 +1,12 @@
+# C1-2、C1-5 草稿（2026-11-08）：新表 Content/XW/Data/CaseAsks.csv，诉求八种和王不理时的默认走向。名字在文字表 CaseAsks.<Id>.Name，默认走向的说明 CaseAsks.<Id>.Default
+# 依据：D7-3 第四节（诉求八种）、第五节（知悉类不进议程、默认走向，标「我提议」的那张表用户 11-05 随第三类一起定了）；汇总第 31 条（要办的事只在临世出现：一次临世没处理的案按这里走）
+# ToReport：Yes = 只有这一种诉求的文书不进案卷册，并进年报（C2）和年账；Default：王这次临世不理会时怎样（记号由 Memorials 的结算读）；Network 那几种写一笔关系，数在 Params 的 Case 段
+Id,ToReport,Default,Note
+Ask.Inform,Yes,None,知悉：没事
+Ask.Decide,,OwnerDecides,定夺：负责人照国策的倾向办；办砸了说「没有旨意」
+Ask.Resources,,Stall,要钱要人：事情拖着、递的人失望
+Ask.Accuse,,AccusedActs,告人：被告听到风声、开始灭证或反咬
+Ask.Plead,,GraceDown,求情：他记住了、恩减；有的绝望
+Ask.Credit,,Resent,邀功：他不满，下次夸大或不报
+Ask.SelfGuard,,Scapegoat,自保：他找替罪羊
+Ask.Probe,,Conclude,试探：他得出结论：王不在意，或王有所图

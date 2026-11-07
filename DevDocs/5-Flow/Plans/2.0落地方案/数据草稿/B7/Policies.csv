@@ -1,0 +1,35 @@
+# B7（国策重做，D7-2c，汇总第一节「并进 B7」）草稿（2026-11-08）：取代 Content/XW/Data/Policies.csv 整张表（现 16 行 → 27 行）。名字、说明在文字表 Policies.<Id>.Name / Description
+# 依据：D7-2c 第二、三节（分散的效果、26 条 + 崇文 = 27 条、谁得利谁恨）；用户 11-05 定清单都留、数值落地时算；D7-2c 第五节（槽：开局 1，按机构阶涨到 6，写在 Institutions.csv）
+# 列照现表，改动：删 Territory（领地国策删，D7-2c 第四节）；加 Gainers、Losers（立和撤时各写一笔关系，见 README 第五节「得利、记恨的人怎么找」）
+# Group：同组互斥（空 = 不互斥）；AIWeight：别国的王按它填槽（≤ 0 不立）；MinYears：立满几年才能撤（占位 5 = 一次临世）；Effects：效果骨架条目，带 ★ 的效果或条件是新的（README 第四节）
+# Leans：下面的人照国策的倾向办事（接替删掉的方针），写法同 AIRules.csv，只用现在就有的 YieldWeight 与 Threshold；Note 只给人看
+# 上交比例：Policy.Tax.Light 15%、Policy.Tax.Heavy 30% 照旧由 XWRevenue 按 Id 读 Params 的 Revenue.TaxLight / TaxHeavy；赋组其余两条沿用 TaxMedium 20%
+# ⚠ 开海通商、海禁的「外神渗透」「抵御外神」读的是旧外神（呓语已删、外神改成 B9 的降临）：这两格换什么内容待定
+Id,Group,AIWeight,MinYears,Effects,Leans,Gainers,Losers,Note
+Policy.Tax.Light,Tax,0,5,Serenity +1 ; TileYield.Food +1 | Improvement:Farm,YieldWeight Food ×1.1,Governor | People,Inst.Treasury,轻徭薄赋
+Policy.Tax.Heavy,Tax,0,5,Serenity -1 ; ★WorkerYield.Production -0.5 | HasBuilding:Smithy,YieldWeight Gold ×1.1,Inst.Treasury | King,Governor | People,重敛
+Policy.Tax.SingleWhip,Tax,1,5,Yield.Gold +1 | HasBuilding:Market ; ★WorkerYield.Gold +0.5 | HasBuilding:Market ; GraftPct -10,YieldWeight Gold ×1.2,Merchant | Inst.Treasury,Clerk,一条鞭法
+Policy.Tax.LandPoll,Tax,1,5,GrowthFoodPct -10 ; ★SkimExposePct +25,YieldWeight Food ×1.1,People,Peer,摊丁入亩：封君多抽更容易被查
+Policy.Land.Equal,Land,1,5,TileYield.Food +1 | Improvement:Farm ; Housing +1 ; ★SkimPct -50,YieldWeight Food ×1.2,People,Peer,均田：封君多抽减半
+Policy.Land.Laissez,Land,1,5,★FiefSharePct +2 ; Serenity -1 ; ★SkimPct +50,YieldWeight Gold ×1.1,Peer,People | Inst.Audit,听任兼并
+Policy.Trade.Agrarian,Trade,1,5,TileYield.Food +1 | Improvement:Farm ; TradeRouteGold -1 ; ★MerchantIncomePct -50,YieldWeight Food ×1.2,Farmer | Inst.ForeignFaith,Merchant | Inst.Treasury,重农抑商
+Policy.Trade.OpenSea,Trade,1,5,TradeRouteGold +2 | Water ; TradeRouteCapacity +1 | Water ; TileYield.Gold +1 | Improvement:FishingBoats,YieldWeight Gold ×1.2,Merchant | Inst.Treasury,Inst.ForeignFaith | Inst.ChapelRoyal,开海通商（并进商旅不绝）；⚠ 外神渗透一格待定
+Policy.Trade.SeaBan,Trade,1,5,Serenity +1 | Water ; ForeignTradeRouteGold -2,,Inst.ChapelRoyal | Inst.ForeignFaith,Merchant | ★CoastGovernor,海禁；⚠ 抵御外神一格待定
+Policy.Trade.Monopoly,Trade,1,5,TileYield.Gold +1 | Improvement:Mine ; Yield.Gold +1 | HasBuilding:Smithy ; Serenity -1 ; ★EquipmentPricePct +20,YieldWeight Gold ×1.15,Inst.Treasury,Merchant | Smith,盐铁专卖
+Policy.Army.Militia,Army,1,5,Yield.Food +1 | HasBuilding:Barracks ; ★UpkeepPct -25 | HasBuilding:Barracks ; ★MarchFoodLoss 1,YieldWeight Food ×1.1,Inst.Treasury,General,府兵：出征的人离岗时农场减产
+Policy.Army.Hired,Army,1,5,FirstBattleDamagePct +10 ; Yield.Gold -1 | HasBuilding:Barracks ; CraftBonus +1,Threshold MaxExpeditions +1,General,Inst.Treasury,募兵
+Policy.Army.MeritPeerage,Army,1,5,CityAttackDamagePct +10 ; ★AutoFiefPetition 1,Threshold MaxExpeditions +1,Warrior,Peer | Official,军功授爵（原破城为先）：打下城的人自动有人请封（不占次数）；有爵的人嫉妒
+Policy.Army.Colony,Army,1,5,TileYield.Food +1 | Improvement:Farm | ★Border ; WallReductionBonus +3 ; ★MarchFoodLoss -1,YieldWeight Food ×1.1,General,Inst.Treasury,屯田：边城
+Policy.Talent.Exams,Talent,1,5,Yield.Science +1 | HasBuilding:Library ; ★CommonerCandidatePct +30,YieldWeight Science ×1.15,Commoner | Inst.ForeignFaith,Peer,科举取士：候选多寒门、世袭子弟不再优先
+Policy.Talent.Heirs,Talent,1,5,★PeerChildCandidatePct +30 ; ★PeerObedience +5,,Peer,Commoner | Inst.Audit,恩荫子弟：候选能力差一些
+Policy.Talent.MartialSchool,Talent,1,5,★WorkerSlots +1 | HasBuilding:Barracks ; ★PromotionAttr.Strength +1 ; ★PromotionAttr.Agility +1,Threshold MaxExpeditions +1,Warrior,Inst.ForeignFaith,开武学
+Policy.Talent.Learning,,1,5,Yield.Science +1 | HasBuilding:Library ; ★WorkerYield.Science +0.5 | HasBuilding:Library ; SkillResearchPoints +1,YieldWeight Science ×1.3,Scholar,,崇文（原藏书万卷；D7-2c 第 27 条，不互斥）
+Policy.Office.Integrity,Office,1,5,SalaryPct +30 ; GraftPct -30,,Official,Inst.Treasury,养廉（原 Policy.Integrity；翻倍改 +30%）
+Policy.Office.Merit,Office,1,5,ErrandProgress +10 ; ★DelayPenalty 1,,King | Inst.Interior,Official,考成法：拖延的人挨罚；官员对王好感略降
+Policy.Office.Collective,Office,1,5,GraftPct -30 ; Serenity -1 ; ★ReportPct +50 ; ★KinPunish 1,,Inst.Audit | Inst.Justice,People | Official,连坐：告发增多；出事株连家人
+Policy.Teach.Assimilate,Teach,1,5,IdentityPerYear +1 | ★Conquered ; PreachPct +15 ; ★NoHereditaryConquered 1,Threshold MaxPreachers +1,King | Inst.ForeignFaith,Peer | ★ConqueredPeople,改土归流（原教化远人）：封君不准世袭新占的城
+Policy.Teach.Tribute,Teach,1,5,OpinionOfUs +10 ; DelegationCostPct -50 ; ★AidGivenPct +25,,Inst.ForeignFaith,Inst.Treasury,朝贡册封（原歃血为盟）
+Policy.Peerage.Partition,Peerage,1,5,FiefPartition 1,,King | ★YoungerSons,★EldestSon,诸子分封（原均分继承）：有封地的人死后分给诸子
+Policy.Peerage.Decline,Peerage,1,5,★PeerageDecay 1,,Inst.Treasury | Governor,Peer,袭爵递减：世袭一代降一等
+Policy.Ascend.Ladder,Ascend,1,5,★PromotionAttrAll +1 | ★RankBelow:Priest ; ★UpkeepPct -10 | RankAtLeast:Believer ; ★LeafDemandPct +20,,★LowRank,★HighRank,人人可登的阶梯
+Policy.Ascend.Summit,Ascend,1,5,Attr.Strength +2 | RankAtLeast:Priest ; Attr.Endurance +2 | RankAtLeast:Priest ; Attr.Intelligence +2 | RankAtLeast:Priest ; Attr.Agility +2 | RankAtLeast:Priest ; ★PromotionSlowPct +20 | ★RankBelow:Priest,,★HighRank,★LowRank,独登绝顶

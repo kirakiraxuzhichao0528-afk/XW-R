@@ -1,0 +1,11 @@
+# B7-5 草稿（2026-11-08）：新表 Content/XW/Data/Peerages.csv，五等爵。名字在文字表 Peerages.<Id>.Name
+# 依据：D7-2b 第四节（分成、听令、封地上限，比值 ≤ 1.5）；名词矫正 H 批第四节（公爵 · 侯爵 · 伯爵 · 子爵 · 男爵）；世界构造第九节第 7 条（爵的封地分成是封君的收入）
+# Rank：高到低 5 ~ 1（晋爵 + 1、削爵 − 1，降到 0 就是除爵）；SharePct：从封地产出（金币 + 神性）拿几成进个人账，走城库、不碰国库；上交国库照旧
+# ObedienceBonus：办事时下面的人听令 +；MaxFiefs：封地上限（城）；ExecuteRespect：处死这一等爵的人，本国人对王尊敬额外 −（D7-2b「处死公、侯额外伤名分」，名分改成尊敬，B7-9）
+# 多抽：比 SharePct 多拿的部分走现有贪的公式（XWRevenue::GetGraftRate），暗中进个人账，查出可追缴；神性不贪（现有规则）
+Id,Rank,SharePct,ObedienceBonus,MaxFiefs,ExecuteRespect
+Peer.Duke,5,25,10,3,10
+Peer.Marquis,4,20,8,3,8
+Peer.Count,3,15,6,2,0
+Peer.Viscount,2,12,5,1,0
+Peer.Baron,1,10,4,1,0

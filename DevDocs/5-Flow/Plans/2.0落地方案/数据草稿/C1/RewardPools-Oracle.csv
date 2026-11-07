@@ -1,0 +1,14 @@
+# C1-8 草稿（2026-11-08）：改 Content/XW/Data/RewardPools.csv 带 Oracle 标签的行（现表的神谕行 D1 后还剩的照删，换成下面这些）。列照现表，末尾 Grade 列照 B2 草稿（数据草稿/B2/RewardPools.csv）加
+# 依据：D7-5 第四节（消卡当场发、进首都库、王用封赏赐人）；世界构造第十节「安抚物怎么得到」第 6 条（神谕给的理性之叶是犹格亲手落一片）；第十五节（神话档、品级）
+# 神谕没有评价档：四档权重写成一样；品级跟世界时代走（远古、古典、蒸汽、众神对应 AppeasementTiers.csv 的四档权重，D7-5 我提议的那一条，用户 11-06 随神谕一起定）
+# Item 新加三种（要改读表和道具类型）：Rewrite 重塑卷轴（重抽这个人 12 岁抽到的 3 条词条，后天的不动）· StableLeaf 恒定之叶（带在身上时凝固的理性算进理性容量；晋升时不吃掉，能给下一个人）· GrowthDraught 成长药剂（永久提高一项四维的成长）。名字是占位，等名词矫正
+# Skill 术式也是新的 Item：从本国能学的术式池里抽（B6 定池子）。神性从犹格身上扣、不凭空（D7-5）；Amount × 时代档（1 ~ 4）
+# 研究推进删（D7-5 第四节）
+Id,Tags,Yield,Amount,Item,WeightCommon,WeightMedium,WeightHigh,WeightPerfect,Grade
+OracleLeaf,Oracle,,0,Appeasement,3,3,3,3,
+OracleEquipment,Oracle,,0,Equipment,2,2,2,2,
+OracleSkill,Oracle,,0,Skill,2,2,2,2,
+OracleDivinity,Oracle,Divinity,40,,2,2,2,2,
+OracleRewrite,Oracle,,0,Rewrite,1,1,1,1,
+OracleStableLeaf,Oracle,,0,StableLeaf,1,1,1,1,
+OracleGrowth,Oracle,,0,GrowthDraught,1,1,1,1,

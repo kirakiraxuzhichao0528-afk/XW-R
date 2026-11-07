@@ -1,0 +1,23 @@
+# B7-1 草稿（2026-11-08）：新表 Content/XW/Data/Institutions.csv，12 阶机构（四部同一阶，共 15 行）。名字在文字表 Institutions.<Id>.Name（Text-zh.csv）
+# 依据：世界构造第十一节；D7-1 第三、四节；名词矫正 H 批第二节（机构名）；D7-2c 第五节（国策槽按阶涨）；汇总第四节第 31 条（王一级的事只在临世办）
+# Tier：第几阶；Unlock：解锁它的星（文化树干 文 1 ~ 文 12，Id 是占位，B6 定星的 Id 后照改）；Line：衙门楼的功能线（Buildings-Bureau.csv）；同线的新机构建成时原地改建、旧机构作废（D7-1「新旧交替」）
+# Replaces：建成时接替谁（旧机构的人、任期、权势转过来，旧的不再并存，| 隔开）；CourtOnly：Yes = 只在临世用、不每年自己办事（世界构造第十一节第 3 条）
+# PolicySlots：立了它国策槽 + 几（开局 1 条在 Params；D7-2c 占位：4 元老院 2 · 7 四部 3 · 9 司法部 4 · 10 审计院 5 · 12 枢密院 6）；四部同一颗星，槽只记在内政部一行
+# CentralizationAdd：立了它集权 + 多少（开局 0.2 在 Params，12 阶全立满 0.8；被接替的机构这份不扣：在原来的基础上）。D7-1 提议「按阶涨、六部审计院给得多」，没定，是占位
+# CourtSegment：立了它临世多哪一段或哪种处理（CourtSegments.csv 和 C1 的案册读）；空 = 不多段
+Id,Tier,Unlock,Line,Replaces,CourtOnly,PolicySlots,CentralizationAdd,CourtSegment
+Inst.Chamberlain,1,Star.Civic01,Bureau.Chamber,,Yes,0,0.03,Memorials
+Inst.CountingHouse,2,Star.Civic02,Bureau.Finance,,,0,0.03,YearAccounts
+Inst.ChapelRoyal,3,Star.Civic03,Bureau.Rites,,,0,0.03,
+Inst.Senate,4,Star.Civic04,Bureau.Council,,Yes,1,0.03,Council
+Inst.Chancery,5,Star.Civic05,Bureau.Chancery,,Yes,0,0.04,SmallCouncilDecide | DraftOrder
+Inst.PrivySeal,6,Star.Civic06,Bureau.Seal,,Yes,0,0.04,SealReview
+Inst.Interior,7,Star.Civic07,Bureau.Interior,,,1,0.05,Delegate
+Inst.Treasury,7,Star.Civic07,Bureau.Finance,Inst.CountingHouse,,0,0.05,Delegate
+Inst.ForeignFaith,7,Star.Civic07,Bureau.Rites,Inst.ChapelRoyal,,0,0.05,Delegate
+Inst.War,7,Star.Civic07,Bureau.War,,,0,0.05,Delegate
+Inst.Works,8,Star.Civic08,Bureau.Works,,,0,0.04,Delegate
+Inst.Justice,9,Star.Civic09,Bureau.Justice,,,1,0.04,Delegate
+Inst.Audit,10,Star.Civic10,Bureau.Audit,,,1,0.06,Impeach
+Inst.SecretGuard,11,Star.Civic11,Bureau.Secret,,,0,0.03,SecretOrder
+Inst.PrivyCouncil,12,Star.Civic12,Bureau.Council,Inst.Senate | Inst.Chancery,Yes,1,0.03,StandingCouncil

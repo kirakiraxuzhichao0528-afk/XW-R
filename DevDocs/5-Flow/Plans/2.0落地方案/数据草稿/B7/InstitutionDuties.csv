@@ -1,0 +1,35 @@
+# B7-4 草稿（2026-11-08）：新表 Content/XW/Data/InstitutionDuties.csv，机构每年自己办的事（一国一年结算一次，主事按自己的性格和目标挑对象）。名字在文字表 InstitutionDuties.<Duty>.Name
+# 依据：世界构造第十一节第 3 条；第十二节第 1 条（礼部派人找没认识的邻国、使节是真人）；D7-2 第十节（没立机构由被指派的人办）；汇总第四节第 31 条（三品以上、城主、封爵、机构主事、朋党上书都等临世，机构不碰）；第 34 条（使节是官职、礼部任命）
+# Institution：哪个机构办；Assignee = 还没立机构时由「指派专人」办（敕令任免的手法），没指派就没人办；同一件事立了机构就归机构，指派自动结束
+# Duty：事的 Id（同一件事几个机构都能办时 Id 相同，按 Institutions.csv 的接替关系只认最新那个）；Count：每年办几件（几个人、几座城），占位
+# Calls：调现有的哪段结算，不另造（函数名照 2026-11-08 的代码，D3 ~ D5 后可能改名）；Output：办完写什么（Chronicle 编年史 · Case 进案卷等临世 · Network 关系网络 · Errand 起差事 · None 只改状态）
+# Pick：主事挑对象时偏什么（English 记号，规则 AI 权重表读）：Faction 偏本党 · Need 照缺口 · Near 照远近 · Grudge 照恨 · Greed 照贪心；Note 只给人看
+Institution,Duty,Count,Calls,Output,Pick,Note
+Assignee,Duty.CapitalLabor,0,PersonJobs 首都派工,None,Need,首都派工：把首都的人排进楼和地块（一人一事那一格，B5）；Count 0 = 不限
+Assignee,Duty.CapitalBuild,1,XWCityPlans 首都排产,None,Need,首都排产营建：读建城规划挑下一栋
+Assignee,Duty.Preach,1,Rules 派人树 Preach,Errand,Near,派信徒以上的人出去传教
+Assignee,Duty.Explore,1,Rules 派人树 SendExplore,Errand,Near,派人去神迹和落叶之地；挖到的东西归国库
+Inst.CountingHouse,Duty.Accounts,1,XWRevenue::TickYear 年账,Case,None,对账：少交、截留的城列进年账一卷（知悉类进年报）
+Inst.CountingHouse,Duty.CapitalLabor,0,PersonJobs 首都派工,None,Need,接替指派专人
+Inst.Treasury,Duty.Accounts,1,XWRevenue::TickYear 年账,Case,None,接替王室账房
+Inst.Treasury,Duty.CapitalLabor,0,PersonJobs 首都派工,None,Need,接替王室账房
+Inst.Treasury,Duty.PaySalaries,0,XWRevenue 发俸,None,Faction,国库不够时先发谁：本党、品高的先发；欠的记欠饷
+Inst.ChapelRoyal,Duty.Preach,2,Rules 派人树 Preach,Errand,Near,接替指派专人
+Inst.ChapelRoyal,Duty.Explore,1,Rules 派人树 SendExplore,Errand,Near,接替指派专人
+Inst.ChapelRoyal,Duty.PromotionOrder,0,XWSequence 晋升排序,Network,Faction,排谁先晋升：被排后面的人记一笔（竞争）；管司祭及以下
+Inst.ForeignFaith,Duty.Preach,3,Rules 派人树 Preach,Errand,Near,接替王室礼拜堂
+Inst.ForeignFaith,Duty.Explore,2,Rules 派人树 SendExplore,Errand,Near,接替王室礼拜堂
+Inst.ForeignFaith,Duty.PromotionOrder,0,XWSequence 晋升排序,Network,Faction,接替王室礼拜堂
+Inst.ForeignFaith,Duty.SeekNeighbors,1,XWDiplomacy 相遇,Errand,Near,派一人往没认识的邻国方向走；走到就认识（世界构造十二节第 1 条）
+Inst.ForeignFaith,Duty.Envoys,0,XWOffices 任使节,Network,Faction,给认识了、还没有使节的国补使节（官职，五品占位，礼部任命，汇总第 34 条）
+Inst.Interior,Duty.Evaluate,0,XWOffices 考绩,Network,Faction,考三品以下的官：升、降、留；被降的人记恨主事；三品以上不碰
+Inst.Interior,Duty.FillVacancies,0,XWOffices::Appoint,Network,Faction,补三品以下的空缺；三品以上和城主的空缺进案卷等临世
+Inst.War,Duty.Garrison,0,Rules 派人树 SendGarrison,Errand,Need,驻守：照边警和城防缺口派人
+Inst.War,Duty.Drill,0,CityDefense 练兵,None,Need,练兵：军营的教练照常
+Inst.War,Duty.RecommendGenerals,1,XWOffices 荐将,Case,Faction,荐将：将军以上是王的事，进案卷等临世
+Inst.Works,Duty.CapitalBuild,1,XWCityPlans 首都排产,None,Need,接替指派专人；每年挑一项（楼或改良）排进首都
+Inst.Justice,Duty.Trials,0,XWCaptives 审下狱的人,Case,Grudge,审下狱的人：拟罪进案卷；见 README 分叉 B7-问 4
+Inst.Audit,Duty.Inspect,2,Memorials Inspect 巡察结算,Case,Grudge,每年巡察几城：查账查贪；查出的记 Exposed
+Inst.Audit,Duty.Impeach,0,Memorials 弹劾,Case,Faction,查出的贪、多抽写成弹劾进案卷；偏打对头的党
+Inst.SecretGuard,Duty.Watch,3,Errands Watch,Errand,Grudge,监视几个人：对王恨高、朋党核心
+Inst.SecretGuard,Duty.TreasonReport,0,Factions 不满,Case,None,密报：朋党不满满了、有人谋反，绕过宫务大臣直接进案卷

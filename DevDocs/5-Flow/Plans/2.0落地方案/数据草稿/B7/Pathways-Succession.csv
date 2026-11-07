@@ -1,0 +1,12 @@
+# B7-7 草稿（2026-11-08）：扩展 Content/XW/Data/Pathways.csv，加一列 Succession（继承方式，按主神定、国家的固定特点，不能换）。这里只列 Id 和新列；B2 的草稿（数据草稿/B2/Pathways.csv）也给这张表加列，落地时接在一起
+# 依据：世界构造第十一节第 2 条（四种的定义）、第十四节第 2 条（各神的继承）；第五节（删撒托古亚 Path.Torpor、格赫罗斯 Path.Gaze，B1 删行，这里不列）
+# Succession：Hereditary 世袭（王指定的人，没指定是长子）· Abdication 禅让（王生前传给最信任的成年人）· Election 选举（三品以上官投票，各投看法最高的）· Divine 神授（本国信主神、序列最高的人，同阶比被注视深浅）· Protagonist 主角终身在位（犹格文明）
+# 没有合格的人时一律照选举兜底；三品以上一个官都没有时照「城里智力 + 力量最高」的旧规则（ESuccessionRule::HighestIntellectPlusStrength）
+Id,Succession
+Path.Yog,Protagonist
+Path.Slumber,Divine
+Path.Yellow,Hereditary
+Path.Deep,Hereditary
+Path.Wind,Election
+Path.Ember,Abdication
+Path.Scale,Election

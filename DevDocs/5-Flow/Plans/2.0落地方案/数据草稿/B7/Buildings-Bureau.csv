@@ -1,0 +1,21 @@
+Id,Line,Level,MinPop,Effects,WorkerSlots,WorkerYields,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,Placement,Only,Tags
+# B7-2 草稿（2026-11-08）：衙门，接在 B5 草稿（数据草稿/B5/Buildings.csv，取代 Buildings.csv 整张表）后面，列照 B5。B5 写明「衙门（每机构一栋）归 B7」
+# 依据：世界构造第九节楼表（衙门：首都，每机构一栋）；D7-1 第四节（星亮了在首都造衙门，造好才立机构；新旧交替时旧衙门原地改建）
+# 一个机构一栋，Line 照 Institutions.csv：王室账房 → 财政部、王室礼拜堂 → 外交与宗教部、元老院 → 枢密院是同一条线的两级（原地改建，Level 1 → 2）；枢密院建成时大法官府那一栋拆掉（Institutions.csv 的 Replaces）
+# 衙门不出产、不要人在楼里工作（当官就是他今年的工作，记在一人一事那一格）；Effects 空：机构的效果是它每年办的事（InstitutionDuties.csv）和临世多的段
+# 建成那一刻立机构（B7-2）。ProductionCost 占位，按阶涨、相邻 ≤ 1.5 倍（C2-03）；维护费 GoldMaintenance 占位；衙门占不占首都的格见 README 分叉 B7-问 2
+Bureau.Chamberlain,Bureau.Chamber,1,0,,,,,60,1,,,Capital,Bureau | Unlock.Civic01
+Bureau.CountingHouse,Bureau.Finance,1,0,,,,,70,1,,,Capital,Bureau | Unlock.Civic02
+Bureau.ChapelRoyal,Bureau.Rites,1,0,,,,,80,1,,,Capital,Bureau | Unlock.Civic03
+Bureau.Senate,Bureau.Council,1,0,,,,,90,1,,,Capital,Bureau | Unlock.Civic04
+Bureau.Chancery,Bureau.Chancery,1,0,,,,,100,1,,,Capital,Bureau | Unlock.Civic05
+Bureau.PrivySeal,Bureau.Seal,1,0,,,,,110,1,,,Capital,Bureau | Unlock.Civic06
+Bureau.Interior,Bureau.Interior,1,0,,,,,130,2,,,Capital,Bureau | Unlock.Civic07
+Bureau.Treasury,Bureau.Finance,2,0,,,,,130,2,,,Capital,Bureau | Unlock.Civic07
+Bureau.ForeignFaith,Bureau.Rites,2,0,,,,,130,2,,,Capital,Bureau | Unlock.Civic07
+Bureau.War,Bureau.War,1,0,,,,,130,2,,,Capital,Bureau | Unlock.Civic07
+Bureau.Works,Bureau.Works,1,0,,,,,150,2,,,Capital,Bureau | Unlock.Civic08
+Bureau.Justice,Bureau.Justice,1,0,,,,,160,2,,,Capital,Bureau | Unlock.Civic09
+Bureau.Audit,Bureau.Audit,1,0,,,,,180,2,,,Capital,Bureau | Unlock.Civic10
+Bureau.SecretGuard,Bureau.Secret,1,0,,,,,200,2,,,Capital,Bureau | Unlock.Civic11
+Bureau.PrivyCouncil,Bureau.Council,2,0,,,,,220,3,,,Capital,Bureau | Unlock.Civic12

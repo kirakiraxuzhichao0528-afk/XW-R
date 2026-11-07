@@ -1,0 +1,27 @@
+# C1-6 草稿（2026-11-08）：新表 Content/XW/Data/EdictKinds.csv，敕令 22 种（一次临世三种、三次；一次下一种、可选多个目标人）。名字在文字表 EdictKinds.<Id>.Name，门名 EdictGates.<Gate>.Name
+# 依据：D7-2 第五节（22 种、开放）；名词矫正 G 批第二、三节（八门、种名）；汇总第 41 条（三种三次不变）
+# Gate：敕令页的分页（八门，G 批）；Unlock：立了哪个机构才能下（空 = 开局就能下）；机构 Id 见 B7 草稿 Institutions.csv。D7-2 写的「开放」是旧阶名，这里换成机构
+# 手法自己另有开放的（大赦、巡察一事、关进密卫地牢、考绩）写在 Edicts.csv 的 Unlock
+Id,Gate,Unlock
+Kind.Policy,Gate.Policy,
+Kind.Appoint,Gate.Office,
+Kind.Reward,Gate.Office,
+Kind.Cultivate,Gate.Office,Inst.ChapelRoyal
+Kind.Evaluate,Gate.Office,Inst.Interior
+Kind.Grant,Gate.Treasury,Inst.CountingHouse
+Kind.Purchase,Gate.Treasury,
+Kind.Ceremony,Gate.Rites,Inst.ChapelRoyal
+Kind.Marriage,Gate.Rites,
+Kind.Relations,Gate.Rites,Inst.Senate
+Kind.Pact,Gate.Rites,Inst.ForeignFaith
+Kind.Pressure,Gate.Rites,Inst.ForeignFaith
+Kind.Expedition,Gate.Military,
+Kind.WarPeace,Gate.Military,Inst.Senate
+Kind.Crusade,Gate.Military,
+Kind.Imprison,Gate.Justice,
+Kind.Sentence,Gate.Justice,
+Kind.Pardon,Gate.Justice,
+Kind.Construct,Gate.Works,Inst.CountingHouse
+Kind.FoundCity,Gate.Works,
+Kind.Inspect,Gate.Watch,
+Kind.Plot,Gate.Watch,Inst.SecretGuard

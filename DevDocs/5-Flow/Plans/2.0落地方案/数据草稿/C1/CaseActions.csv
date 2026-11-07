@@ -1,0 +1,13 @@
+# C1-5 草稿（2026-11-08）：新表 Content/XW/Data/CaseActions.csv，王在案卷册里怎么处理一卷案。名字在文字表 CaseActions.<Id>.Name
+# 依据：D7-3 第五节；C1-5（速批、准、驳、交办、令查、令拟案、留中、不理）；名词矫正 H 批第五节（批示：准 · 驳 · 改 · 搁置；一并批准；交办）；汇总第 44 条（过审删投票）
+# Requires：立了哪个机构才有（空 = 开局就有）；Uses：Yes = 占一次敕令（王自己定内容才占，D7-2 判据）；Edict：占次数的处理实际下哪道敕令手法（C1 草稿 Edicts.csv）
+Id,Requires,Uses,Edict,Note
+Act.ApproveAll,Inst.Chamberlain,,,一并批准：照负责人的建议一次批一叠（速批）
+Act.Approve,,,,准：照建议去向办
+Act.Reject,,,,驳：不办；递的人按诉求记一笔
+Act.Amend,,Yes,,改：王自己改内容（等于下一道敕令，占一次）
+Act.Shelve,,,,搁置（原留中）：压着不发也不打回；立了掌玺大臣府后搁太久掌玺官会追问
+Act.Delegate,Inst.Interior,,,交办：交给这一类案对应的部（CaseKinds 的 Owners）看着办
+Act.Investigate,,Yes,InspectMatter,令查：下巡察一事（立审计院之前只能查账：派账房书记）
+Act.Draft,Inst.Chancery,,,令拟案：交大法官府起草，下次临世带着方案回来
+Act.Ignore,,,,不理：这次临世结束时按诉求走默认走向（CaseAsks）

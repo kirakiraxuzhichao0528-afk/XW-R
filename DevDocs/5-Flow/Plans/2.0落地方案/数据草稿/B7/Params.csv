@@ -1,0 +1,28 @@
+# B7 草稿（2026-11-08）：改 Content/XW/Data/Params.csv。格式照现表（System,Field,Value,Note）；Op 列只在草稿里有（照 B2 草稿）：Add 新加 · Change 改值 · Delete 删（Delete 行的 Value 写现值）；落地时去掉 Op 列
+# 数都是占位，落地前进 Scripts/econ/model_world.py（C0-20）；时钟按 B0 的一回合一年写
+Op,System,Field,Value,Note
+Add,Offices,KingGradeLine,3,三品以上（含）由王任免（临世）；以下由内政部（没立就是王）。汇总第 31 条：王一级的空缺等临世
+Add,Offices,RetireAge,65,到这个岁数自己告老（超凡者按寿命比例：岁数 ÷ 寿命 ≥ 这个 ÷ 人的基础寿命）
+Add,Offices,RetireAttrShare,0.7,四维之和降到一生最高的这么多就告老（世界构造第七节的衰老）
+Add,Offices,DivinityShare,0.4,官俸、封地分成里神性 = 金币 × 这个（OfficeGrades.csv 已按它算好；改它要重算那张表）
+Add,Institutions,BaseCentralization,0.2,一个机构都没立时的集权；每立一个加 Institutions.csv 的 CentralizationAdd
+Add,Institutions,FoundFavorBoost,5,立机构时主事对王感恩 +
+Add,Policies,BaseSlots,1,开局能立几条国策（Institutions.csv 的 PolicySlots 往上加）
+Add,Policies,GainerAffection,5,立国策时 Gainers 对王好感 +；撤时反过来
+Add,Policies,LoserResent,5,立国策时 Losers 对王怨 +；撤时反过来（怨并进恨以后写恨）
+Add,Clique,CoreGradeLine,3,朋党的核心要三品以上（世界构造第十一节第 5 条「一位高官」）
+Add,Clique,JoinAffection,30,和核心有师门、同乡、姻亲、同期之一又好感到这个就入党
+Add,Clique,MinMembers,3,少于这么多人的党散掉
+Add,Clique,AppointBias,1.5,内政部补缺、考绩时本党的人权重 ×
+Add,Clique,ImpeachBias,1.5,审计院挑巡察、弹劾对象时对头党的人权重 ×
+Change,Factions,HateLine,20,原派系的线照留，System 改名 Clique（Factions 段整段改名，下同）
+Add,Legitimacy,BardStageRespect,1,歌者舞台每年让本城人对王尊敬 +（B5 草稿写成效果 KingRespectPerYear，二选一，见 README 分叉 B7-问 6）
+Delete,Authority,LegitimacyFounding,60,正统性现算以后没有即位初值
+Delete,Authority,LegitimacyKin,55,同上
+Delete,Authority,LegitimacyOther,35,同上
+Delete,Authority,LegitimacyYearStep,25,同上：现在就是本国人对王尊敬的平均
+Change,Authority,LegitimacyOraclePerTier,4,改成本国人对王尊敬 ±（C1 神谕牌消卡、到期读它；字段改名 RespectOracle）
+Add,Loyalty,DefectLineByMorale,1.2 | 1.0 | 0.85 | 0.7 | 0.5,倒戈门槛 DefectThreshold × 这个，民心五档（太平、平静、不安、骚动、疯乱）各一个
+Add,Loyalty,DisbandLineByMorale,1.0 | 1.0 | 1.0 | 1.2 | 1.5,散伙线 DisbandIdentityBelow × 这个（越乱越容易散成无主之城）
+Delete,Revenue,SalaryOfficial,0.25,官俸改按品（OfficeGrades.csv），国库发
+Delete,Revenue,SalaryRetainer,0.2,同上

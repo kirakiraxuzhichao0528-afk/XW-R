@@ -1,0 +1,21 @@
+# C1 草稿（2026-11-08）：改 Content/XW/Data/Params.csv。格式照现表（System,Field,Value,Note）；Op 列只在草稿里有（照 B2 草稿）：Add · Change · Delete；落地时去掉 Op 列
+# 数都是占位，落地前进模型（C0-20）；时钟按 B0 的一回合一年
+Op,System,Field,Value,Note
+Add,Court,EveryYears,5,几年一次临世（世界构造第四节第三轮）；取代 Aging.TurnsPerCourt
+Delete,Aging,TurnsPerCourt,3,换成 Court.EveryYears（Aging.h 里的字段，不在 Params.csv；落地时删字段）
+Add,Court,EdictUses,3,一次临世能下几次敕令（汇总第 41 条：三种三次不变）
+Add,Court,SummonsPerCourt,2,一次临世能召见几次（不占敕令次数）
+Add,Court,FirstCourtTutorial,Yes,第一次临世是犹格口吻的教学、不发任命的案（汇总第 16 条）
+Add,Oracle,DeadlineCourts,2,神谕牌期限：两次临世（D7-5 第六节）
+Add,Oracle,SwapsPerCourt,1,一次临世能换一次牌：放回去重抽、期限不变
+Add,Oracle,SuitCountWeights,4 | 3 | 2 | 1,一张牌带 1、2、3、4 个花色的权重
+Add,Oracle,RespectDone,3,消卡：本国人对王尊敬 +（取代 Authority.LegitimacyOraclePerTier 的「办成」）
+Add,Oracle,RespectExpired,4,到期：本国人对王尊敬 −；背离、警告、反噬照现有
+Add,Case,MergeCourts,1,同国、同案类、同主题在几次临世之间并一卷
+Add,Case,OwnerSuggestFollow,0.7,负责人建议去向时照国策倾向的权重（其余看他自己的性格和目标）
+Add,Case,IgnoreGraceDown,5,不理求情：他对王恩 −
+Add,Case,IgnoreResent,5,不理邀功、要钱要人：他对王怨 +
+Add,Case,ShelveAskCourts,2,搁置几次临世以后掌玺官追问（立了掌玺大臣府才有）
+Add,Case,TargetPerCourt,10 | 15,一次临世案卷册目标卷数（D4）：只给诊断看，不卡
+Add,Edict,SealStakeLine,20,掌玺大臣府封还：手法的 Stake + 掌玺大臣对王的不满超过这个就封还
+Add,Edict,ForceRespect,5,封还后王强行签发：本国人对王尊敬 −（原「伤名分」，正统性现算后改尊敬）

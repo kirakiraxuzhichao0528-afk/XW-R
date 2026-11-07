@@ -1,0 +1,112 @@
+# C1-6 草稿（2026-11-08）：取代 Content/XW/Data/Edicts.csv（现 90 行）。一行一个手法；同一种（Kind）的手法同属一种敕令，一次下一种、可选多个目标人。名字在文字表 Edicts.<Id>.Name，种名 EdictKinds.<Kind>.Name
+# 依据：D7-2 第五节（22 种）、第七节（下放 12）、第八节（御批 14、入口 2、删）、第十节（指派专人）；名词矫正 G 批（手法名）；汇总第 41 ~ 44 条（三种三次不变、指派不占次数、过审删投票只留掌玺大臣府封还）
+# Route：Edict 敕令（占次数）· Free 不占次数的任免手法（指派专人）· Rescript 御批（只在案里出现，准驳不占）· Delegated 下放（不再是玩家的入口，归机构、城主、将领，见 B7 的 InstitutionDuties）· Entry 入口（召见、改令）· Delete 删
+# Multi：Yes = 一次可选多个目标人，拆成多桩差事（D7-2）；Seal：掌玺大臣府（第 6 阶）能不能封还：Yes · No · HighOffice 对象三品以上才封还（取代 Review，过审投票删）；Unlock：这一手法自己的开放（空 = 跟种走，EdictKinds.csv）
+# 删的列：Class（换 Kind）· Form · Review（换 Seal）· GateAll（开放改跟机构）· Status · Rank（小阿卡纳删）· Group · Solo（神授删）。其余列照旧；Note 只给人看
+Id,Kind,Route,Verb,Target,Multi,Settle,Seal,Stake,Danger,Gold,CooldownYears,ErrandKind,Harms,Secret,PlanKind,Unlock,Note
+EnactPolicy,Kind.Policy,Edict,EnactPolicy,None,,Instant,No,10,0,0,0,,,,,,
+RevokePolicy,Kind.Policy,Edict,RevokePolicy,None,,Instant,No,0,0,0,0,,,,,,
+Appoint,Kind.Appoint,Edict,ReplaceOfficer,Person,Yes,Instant,Yes,10,0,0,0,,,,,,
+Demote,Kind.Appoint,Edict,,Person,Yes,Instant,No,0,0,0,0,,Yes,,,,
+GrantSecretMemorial,Kind.Appoint,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,
+Assign,Kind.Appoint,Free,,Person,Yes,Instant,No,0,0,0,0,,,,,,指派专人：首都派工、首都营建、传教、探索交给一个人（D7-2 第十节）；占不占次数见 C1 第七节问 2（用户定不占），所以 Route 写 Free
+Reward,Kind.Reward,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,
+GiftLuxury,Kind.Reward,Edict,Gift,Person,Yes,Instant,No,0,0,0,0,,,,,,
+GrantAppeasement,Kind.Reward,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,
+Favor,Kind.Reward,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,
+Unfavor,Kind.Reward,Edict,,Person,Yes,Instant,No,0,0,0,0,,Yes,,,,
+Enfeoff,Kind.Reward,Edict,,Person,Yes,Instant,Yes,10,0,0,0,,,,,,封爵与封地：合了封爵、封地（G 批）
+PeerUp,Kind.Reward,Edict,,Person,Yes,Instant,Yes,10,0,0,0,,,,,,晋爵（可指定世袭）
+Refief,Kind.Reward,Edict,,Person,Yes,Instant,Yes,10,0,0,0,,,,,,改封：换他的封地
+PosthumousPeer,Kind.Reward,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,追授爵位：给死人；有世袭就传给子女
+Training,Kind.Cultivate,Edict,,None,,Errand,No,0,5,0,0,Training,,,,,
+PrioritizePromotion,Kind.Cultivate,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,优先晋升：叫外交与宗教部（王室礼拜堂）把他排前面
+Evaluate,Kind.Evaluate,Edict,,Person,Yes,Instant,Yes,10,0,0,1,,,,,Inst.Interior,考绩：考一批官，升、黜、留，多目标（D7-2）
+Subsidize,Kind.Grant,Edict,,City,,Errand,No,0,0,0,0,Disburse,,,,,拨给城：不再当场到账，走差事运银 Disburse（D7-4 第四节）
+PrivyGrant,Kind.Grant,Edict,,None,,Instant,No,0,0,0,0,,,,,,
+Relief,Kind.Grant,Edict,,City,,Errand,No,0,5,0,0,Disburse,,,,,赈济：走差事运银，会被截留（D7-4）
+Purchase,Kind.Purchase,Edict,,None,,Errand,No,0,5,0,0,Procure,,,,,采买：派人去集市、拍卖会（用户定）
+ChangeEra,Kind.Ceremony,Edict,,None,,Instant,Yes,0,0,50,10,,,,,,
+Celebrate,Kind.Ceremony,Edict,,None,,Instant,No,0,0,30,5,,,,,,庆功
+Funeral,Kind.Ceremony,Edict,,Person,Yes,Instant,No,0,0,20,0,,,,,,赐葬礼：对象是刚死的人
+ArrangeMarriage,Kind.Marriage,Edict,ArrangeMarriage,Person,,Instant,No,0,0,0,0,,,,,,
+ForbidMarriage,Kind.Marriage,Edict,,Person,,Instant,No,0,0,0,0,,Yes,,,,
+Separate,Kind.Marriage,Edict,,Person,,Instant,No,0,0,0,0,,Yes,,,,
+Mediate,Kind.Marriage,Edict,,Person,,Instant,No,,,,1,,,,,,
+Envoy,Kind.Relations,Edict,SendDelegation,Civ,,Instant,No,0,0,0,0,,,,,,派驻使节：使节是官职、驻对方首都（汇总第 34 条）；这道是任命使节
+MarketTrade,Kind.Relations,Edict,,Civ,,Instant,No,0,0,0,0,,,,,,
+Embargo,Kind.Relations,Edict,,Civ,,Instant,No,0,0,0,0,,,,,,
+Loan,Kind.Relations,Edict,,Civ,,Instant,No,0,0,0,0,,,,,,
+Aid,Kind.Relations,Edict,,Civ,,Instant,No,0,0,0,0,,,,,,
+Teach,Kind.Relations,Edict,,Civ,,Instant,No,0,0,0,0,,,,,,
+Alliance,Kind.Pact,Edict,,Civ,,Instant,Yes,10,0,0,0,,,,,,
+BreakAlliance,Kind.Pact,Edict,,Civ,,Instant,No,0,0,0,0,,,,,,
+Vassalize,Kind.Pact,Edict,,Civ,,Instant,Yes,10,0,0,0,,,,,,
+ReleaseVassal,Kind.Pact,Edict,,Civ,,Instant,No,0,0,0,0,,,,,,
+MarriageAlliance,Kind.Pact,Edict,,Person,,Instant,Yes,10,0,0,0,,,,,,
+Pressure,Kind.Pressure,Edict,,Civ,,Play,Yes,15,0,0,0,,,,,,
+SendExpedition,Kind.Expedition,Edict,,None,,Instant,No,0,20,0,0,,,,Expedition,,
+AidAlly,Kind.Expedition,Edict,,Civ,,Instant,No,0,0,0,0,,,,,,
+DeclareWar,Kind.WarPeace,Edict,FormalWar,Civ,,Instant,Yes,10,0,0,0,,,,,,
+SurpriseWar,Kind.WarPeace,Edict,SurpriseWar,Civ,,Instant,Yes,20,0,0,0,,,,,,
+HolyWar,Kind.WarPeace,Edict,HolyWar,Civ,,Instant,Yes,10,0,0,0,,,,,,
+MakePeace,Kind.WarPeace,Edict,ProposePeace,Civ,,Instant,Yes,0,0,0,0,,,,,,
+SendTrial,Kind.Crusade,Edict,,None,,Instant,No,0,20,0,0,,,,,,
+Imprison,Kind.Imprison,Edict,,Person,Yes,Instant,HighOffice,10,0,0,0,,Yes,,,,
+ImprisonSecret,Kind.Imprison,Edict,,Person,Yes,Instant,No,0,0,0,0,,Yes,Yes,,Inst.SecretGuard,关进密卫地牢：不经掌玺大臣府
+Execute,Kind.Sentence,Edict,,Person,Yes,Instant,HighOffice,10,0,0,0,,Yes,,,,
+Sacrifice,Kind.Sentence,Edict,Sacrifice,None,,Instant,No,0,0,0,0,,,,,,献祭：死因献祭、理性全额回犹格（D7-5：神事删后变成判罪的手法）
+DockPay,Kind.Sentence,Edict,,Person,Yes,Instant,No,0,0,0,0,,Yes,,,,
+Recover,Kind.Sentence,Edict,,Person,Yes,Instant,No,0,0,0,0,,Yes,,,,
+Dismiss,Kind.Sentence,Edict,,Person,Yes,Instant,HighOffice,10,0,0,0,,Yes,,,,罢官：撤官，位子空出来（D7-2 第五节放在判罪；G 批写在任官一栏，按 D7-2）
+Strip,Kind.Sentence,Edict,,Person,Yes,Instant,Yes,10,0,0,0,,Yes,,,,削爵：降一等或除爵；超过新爵上限的封地收回；全家族记恨
+Amnesty,Kind.Pardon,Edict,,None,,Instant,Yes,0,0,0,5,,,,,Inst.ChapelRoyal,大赦：一城到全国；王室礼拜堂（第 3 阶）后才能下
+Release,Kind.Pardon,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,释放：放出本国下狱的人
+Pardon,Kind.Pardon,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,特赦：免了判下的罪
+Restore,Kind.Pardon,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,恢复爵位
+Construct,Kind.Construct,Edict,,City,,Instant,No,0,0,0,0,,,,,,
+SendFoundCity,Kind.FoundCity,Edict,,None,,Instant,No,0,10,0,0,,,,,,
+Inspect,Kind.Inspect,Edict,,City,,Errand,No,0,0,0,0,Inspect,,,,,巡察一城（原巡查）
+InspectMatter,Kind.Inspect,Edict,,None,,Errand,No,0,0,0,0,Inspect,,,,Inst.Audit,巡察一事（原令查）：查一件案；案册「令查」走它
+Bribe,Kind.Plot,Edict,,Person,Yes,Errand,No,0,10,0,0,Bribe,,Yes,,,
+SowDiscord,Kind.Plot,Edict,,Person,Yes,Errand,No,0,15,0,0,SowDiscord,Yes,Yes,,,
+Rumor,Kind.Plot,Edict,,PersonOrCiv,,Errand,No,0,10,0,0,Rumor,Yes,Yes,,,
+Incite,Kind.Plot,Edict,,City,,Errand,No,0,20,0,0,Incite,,Yes,,,
+Scandal,Kind.Plot,Edict,,Person,Yes,Errand,No,0,10,0,0,Scandal,Yes,Yes,,,
+Watch,Kind.Plot,Edict,,Person,Yes,Errand,No,0,10,0,0,Watch,Yes,Yes,,,
+Proxy,Kind.Plot,Edict,,Person,Yes,Errand,No,0,15,0,0,Proxy,,Yes,,,
+Assassinate,Kind.Plot,Edict,,Person,Yes,Errand,No,0,30,0,0,Assassinate,Yes,Yes,,,
+Honeytrap,Kind.Plot,Edict,,Person,Yes,Errand,No,0,20,0,0,Honeytrap,Yes,Yes,,,
+Hostage,Kind.Plot,Edict,,Person,Yes,Errand,No,0,15,0,0,Hostage,Yes,Yes,,,
+PermitMarriage,,Rescript,,Person,,Instant,No,0,0,0,0,,,,,,
+Remission,,Rescript,,City,,Instant,No,0,0,0,0,,,,,,
+AdoptPlan,,Rescript,,City,,Instant,No,0,0,0,0,,,,,,采纳营建方案
+Shelter,,Rescript,,Person,,Instant,No,0,0,0,0,,,,,,
+ReleaseHostage,,Rescript,,Person,,Instant,No,0,0,0,0,,,,,,
+RefuseAlly,,Rescript,,Civ,,Instant,No,0,0,0,0,,,,,,
+Trade,,Rescript,ProposeDeal,Civ,,Instant,No,0,0,0,0,,,,,,答复交涉：只剩答复别国来提的
+ReleaseCaptive,,Rescript,,Person,,Instant,No,0,0,0,0,,,,,,
+RansomCaptive,,Rescript,,Person,,Instant,No,0,0,0,0,,,,,,
+RecruitCaptive,,Rescript,,Person,,Instant,No,0,0,0,0,,,,,,
+ExecuteCaptive,,Rescript,,Person,,Instant,No,0,0,0,0,,Yes,,,,
+PressureRecruit,,Rescript,,Civ,,Instant,No,0,0,0,0,,,,,,
+PressureYield,,Rescript,,Civ,,Instant,No,0,0,0,0,,,,,,
+PressureCounter,,Rescript,,Civ,,Instant,No,0,0,0,0,,,,,,
+Explore,,Delegated,,None,,Errand,No,0,20,0,0,Explore,,,,,归指派专人或外交与宗教部（InstitutionDuties）
+SendExplore,,Delegated,,None,,Instant,No,0,10,0,0,,,,,,同上
+Preach,,Delegated,,City,,Instant,No,0,5,0,0,,,,Preach,,同上
+AssignTile,,Delegated,,None,,Instant,No,0,0,0,0,,,,,,归城主（首都归指派专人或财政部）
+SendImprove,,Delegated,,None,,Instant,No,0,0,0,0,,,,,,归城主
+SendScout,,Delegated,,None,,Instant,No,0,5,0,0,,,,,,归将领
+SendGarrison,,Delegated,,City,,Instant,No,0,0,0,0,,,,,,归将领或战争部
+SendRescue,,Delegated,,None,,Instant,No,0,10,0,0,,,,,,归将领
+Guard,,Delegated,Guard,Civ,,Instant,No,0,0,0,0,,,,,,归将领
+LiftGuard,,Delegated,LiftGuard,Civ,,Instant,No,0,0,0,0,,,,,,归将领
+Pillage,,Delegated,,City,,Instant,No,0,0,0,0,,,,,,归将领
+Massacre,,Delegated,,City,,Instant,No,0,0,0,0,,,,,,归将领
+Recall,,Entry,,Person,,Instant,No,0,0,0,0,,,,,,改令（原召回）：改旨，回合之间也能（世界构造第四节）
+Summon,,Entry,,Person,,Instant,No,0,0,0,0,,,,,,召见：一次临世两次，不占敕令次数（C1-7）
+Quarantine,,Delete,,City,,Instant,No,0,0,0,0,,,,,,瘟疫删（11-05）
+Reopen,,Delete,,City,,Instant,No,0,0,0,0,,,,,,瘟疫删（11-05）
+AssignSpecialist,,Delete,,None,,Instant,No,0,0,0,0,,,,,,专家岗删（11-06）
+AppointOffice,,Delete,AppointOffice,Person,,Instant,No,0,0,0,0,,,,,,任命御前重臣与监察官：政体的职位删了，并进任免
