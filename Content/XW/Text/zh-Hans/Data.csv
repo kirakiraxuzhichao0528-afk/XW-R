@@ -1432,59 +1432,11 @@ ModifierEffects.Unclaimed.Name,可以建在国境外的无主地块
 ModifierEffects.SlashAndBurn.Name,刀耕火种（建在森林、雨林上，并烧掉相邻一格）
 RelationCounters.StoneEyeSeen.Name,被格赫罗斯像吓过
 RelationCounters.LeftSerpentNest.Name,从蛇巢粮仓的城迁走
-Oracles.Main.Expand.Name,扩张
-Oracles.Main.Expand.Words,让国变大：建一座城、扩出领土、或让人丁兴旺，任一样都行。我要更多的人站在我的门前。
-OracleArcana.Fool.Name,愚者
-OracleArcana.Fool.Words,往没人走过的地方去，别问为什么。
-OracleArcana.Magician.Name,魔术师
-OracleArcana.Magician.Words,祭坛已经摆好，把该献的放上来。
-OracleArcana.HighPriestess.Name,女祭司
-OracleArcana.HighPriestess.Words,帷幕后面有一件事，去看清它。
-OracleArcana.Empress.Name,皇后
-OracleArcana.Empress.Words,养大一个人，让他长到配得上我。
-OracleArcana.Emperor.Name,皇帝
-OracleArcana.Emperor.Words,把你的疆土再立几座城。
-OracleArcana.Hierophant.Name,教皇
-OracleArcana.Hierophant.Words,让那座城的人学会怎样跪我。
-OracleArcana.Lovers.Name,恋人
-OracleArcana.Lovers.Words,去和一个人结合。我看着。
-OracleArcana.Chariot.Name,战车
-OracleArcana.Chariot.Words,踏过去，让血开路。
-OracleArcana.Strength.Name,力量
-OracleArcana.Strength.Words,守住它，一步也别退。
-OracleArcana.Hermit.Name,隐士
-OracleArcana.Hermit.Words,提着灯去找那个人。
-OracleArcana.WheelOfFortune.Name,命运之轮
-OracleArcana.WheelOfFortune.Words,轮子该转了，把那一国拨到你这边。
-OracleArcana.Justice.Name,正义
-OracleArcana.Justice.Words,让他们记住，越线的人会怎样。
-OracleArcana.HangedMan.Name,倒吊人
-OracleArcana.HangedMan.Words,什么都别做。等。
-OracleArcana.Death.Name,死神
-OracleArcana.Death.Words,让他失去点什么。失去才看得清。
-OracleArcana.Temperance.Name,节制
-OracleArcana.Temperance.Words,让那两个恨着彼此的人放下刀。
-OracleArcana.Devil.Name,恶魔
-OracleArcana.Devil.Words,让他放不下一个人。
-OracleArcana.Tower.Name,高塔
-OracleArcana.Tower.Words,那座塔太高了。推倒它。
-OracleArcana.Star.Name,星星
-OracleArcana.Star.Words,替那位神点一盏灯。
-OracleArcana.Moon.Name,月亮
-OracleArcana.Moon.Words,让他看见不存在的东西。
-OracleArcana.Sun.Name,太阳
-OracleArcana.Sun.Words,让所有人都抬头看他。
-OracleArcana.Judgement.Name,审判
-OracleArcana.Judgement.Words,号角响了，让他抛下旧的一切。
-OracleArcana.World.Name,世界
-OracleArcana.World.Words,走出去，越过一道又一道国境。
 Tarot.Suit.Wands,权杖
 Tarot.Suit.Cups,圣杯
 Tarot.Suit.Swords,宝剑
 Tarot.Suit.Pentacles,星币
 # 保留：小阿卡纳点数的显示名，L9a 敕令面板与神谕面板用（第一版落地 L8c5t）
-Oracles.Main.Temperance.Name,调和
-Oracles.Main.Temperance.Words,让 {Target} 和那个恨着他的人放下仇怨。两把刀，我只要它们都入鞘。
 Edicts.Mediate.Name,调解
 # 办敕令的规划网（第一版落地 L8b-3，ErrandPlans.json）：做法的名字
 ErrandPlans.Preach.Open.Name,公开布道
@@ -1556,114 +1508,6 @@ Edicts.Recall.Name,召回
 Edicts.AssignTile.Name,指派劳作
 Edicts.AssignSpecialist.Name,指派专家
 Edicts.SendExplore.Name,探索
-Oracles.Main.Preach.Name,传教
-Oracles.Main.Preach.Words,让信我的人在你们国里多起来，到 {Goal} 个。
-Oracles.Main.Cultivate.Name,栽培
-Oracles.Main.Cultivate.Words,让你们的人往上走，{Goal} 回：晋升、历练，哪样都算。
-Oracles.Main.Offer.Name,献上
-Oracles.Main.Offer.Words,献给我一件东西，或一个人。
-Oracles.Main.Guard.Name,守护
-Oracles.Main.Guard.Words,守住「{Target}」，{Turns} 回合里别让它落到别人手里。
-Oracles.Main.Strike.Name,打击
-Oracles.Main.Strike.Words,{Target}的信徒在世上走动。削弱他们 {Goal} 回：杀、攻城、劫掠都算。
-Oracles.Main.Diplomacy.Name,结好
-Oracles.Main.Diplomacy.Words,去和别的国打交道，{Goal} 回：谈成、结盟、派使节，哪样都算。
-Oracles.Main.Explore.Name,探索
-Oracles.Main.Explore.Words,去看看你们没去过的土地，看到的地方要多上一截。
-Oracles.Main.Seek.Name,寻人
-Oracles.Main.Seek.Words,荒野里有人在游荡。把无归属的人收进你们的国，哪一个都行。
-Oracles.Side.Slaughter.Name,杀戮
-Oracles.Side.Slaughter.Words,杀 {Goal} 个，人或怪物都行。
-Oracles.Side.Transgression.Name,越界
-Oracles.Side.Transgression.Words,走出去，{Goal} 回：进别国的国境，或走到离你们都城很远的地方。
-Oracles.Side.Worship.Name,被膜拜
-Oracles.Side.Worship.Words,让人看见你：建神迹、攻下城、办成别的神谕、打倒敌人，{Goal} 回；或让他们对你更敬重。
-Oracles.Side.Dread.Name,恐惧
-Oracles.Side.Dread.Words,让人怕你：处决、献祭、扣下人质、屠城，{Goal} 回；或让他们对你更畏惧。
-Oracles.Side.Destruction.Name,毁灭
-Oracles.Side.Destruction.Words,毁掉些什么，{Goal} 回：劫掠、城破处置都算。
-Oracles.Side.Pain.Name,痛苦
-Oracles.Side.Pain.Words,让你们恨着的人倒下，或者死。
-Oracles.Side.Lust.Name,色欲
-Oracles.Side.Lust.Words,和人结合，{Goal} 次。
-Oracles.Gaze.Deep.Betrothal.Name,潮声里的婚约
-Oracles.Gaze.Deep.Betrothal.Words,去向{Target}求婚。潮水会替你们作证。
-Oracles.Gaze.Deep.Undertow.Name,暗流
-Oracles.Gaze.Deep.Undertow.Words,把{Target}交给大海。他是你的血亲，正因如此。
-Oracles.Gaze.Deep.TideSong.Name,潮汐的歌
-Oracles.Gaze.Deep.TideSong.Words,去{Target}身边，把潮汐的歌唱给他听。
-Oracles.Gaze.Slumber.DeepDream.Name,深梦
-Oracles.Gaze.Slumber.DeepDream.Words,托{Target}一个梦，让他看见沉睡的那一位。
-Oracles.Gaze.Slumber.Nightmare.Name,梦魇
-Oracles.Gaze.Slumber.Nightmare.Words,让{Target}在夜里惊醒，再也睡不安稳。
-Oracles.Gaze.Slumber.Whisper.Name,拉莱耶的低语
-Oracles.Gaze.Slumber.Whisper.Words,去{Target}耳边说出那句话。
-Oracles.Gaze.Yellow.Sign.Name,黄印
-Oracles.Gaze.Yellow.Sign.Words,把黄印交给{Target}。
-Oracles.Gaze.Yellow.Play.Name,那出戏
-Oracles.Gaze.Yellow.Play.Words,让{Target}读到那出戏的第二幕。
-Oracles.Gaze.Yellow.PaleMask.Name,苍白面具
-Oracles.Gaze.Yellow.PaleMask.Words,戴上面具，和{Target}断了来往。
-Oracles.Gaze.Wind.Footsteps.Name,风中的足迹
-Oracles.Gaze.Wind.Footsteps.Words,越境去找{Target}，让他记住风。
-Oracles.Gaze.Wind.Snowfield.Name,雪原弃人
-Oracles.Gaze.Wind.Snowfield.Words,把{Target}留在雪原上，转身走开。
-Oracles.Gaze.Wind.Hunt.Name,风中追猎
-Oracles.Gaze.Wind.Hunt.Words,追上{Target}，让风带走他。
-Oracles.Gaze.Ember.Burn.Name,焚
-Oracles.Gaze.Ember.Burn.Words,烧掉{Target}的家业。
-Oracles.Gaze.Ember.Pyre.Name,火刑
-Oracles.Gaze.Ember.Pyre.Words,把{Target}送上火堆。
-Oracles.Gaze.Ember.AshOath.Name,灰烬之誓
-Oracles.Gaze.Ember.AshOath.Words,和{Target}在灰烬前立誓。
-Oracles.Gaze.Torpor.Hibernate.Name,蛰
-Oracles.Gaze.Torpor.Hibernate.Words,闭关侍奉，献上你身上的一件安抚物。
-Oracles.Gaze.Torpor.HungryFeast.Name,饥饿之宴
-Oracles.Gaze.Torpor.HungryFeast.Words,请{Target}来赴那场宴。
-Oracles.Gaze.Torpor.IdleGift.Name,怠惰的赠礼
-Oracles.Gaze.Torpor.IdleGift.Words,把慵懒的福分分给{Target}。
-Oracles.Gaze.Scale.Molt.Name,蜕
-Oracles.Gaze.Scale.Molt.Words,蜕下旧皮：和{Target}断绝。
-Oracles.Gaze.Scale.Brood.Name,蛇巢之子
-Oracles.Gaze.Scale.Brood.Words,把{Target}领到蛇巢前，让他认得父神。
-Oracles.Gaze.Scale.Fang.Name,毒牙
-Oracles.Gaze.Scale.Fang.Words,让{Target}尝到毒牙。
-Oracles.Gaze.Gaze.Omen.Name,末日的先兆
-Oracles.Gaze.Gaze.Omen.Words,让{Target}看见末日。
-Oracles.Gaze.Gaze.Prophet.Name,先知
-Oracles.Gaze.Gaze.Prophet.Words,去对{Target}说出将要坠落的星辰。
-Oracles.Gaze.Gaze.LastNight.Name,最后一夜
-Oracles.Gaze.Gaze.LastNight.Words,陪{Target}过最后一夜，告诉他天不会再亮。
-Oracles.Gaze.Yog.Guest.Name,门后的客人
-Oracles.Gaze.Yog.Guest.Words,去结交{Target}。门后的客人总在等。
-Oracles.Gaze.Yog.Key.Name,钥匙
-Oracles.Gaze.Yog.Key.Words,把钥匙交到{Target}手里。
-Oracles.Gaze.Yog.GatePrice.Name,门之代价
-Oracles.Gaze.Yog.GatePrice.Words,门要一个血亲作代价：{Target}。
-Oracles.Side.Abandon.Name,抛弃
-Oracles.Side.Abandon.Words,抛下一段关系：离开配偶、和挚友反目，或背弃誓言。
-Oracles.Side.Despair.Name,绝望
-Oracles.Side.Despair.Words,让人失去他在乎的人。
-Oracles.Side.Rage.Name,狂怒
-Oracles.Side.Rage.Words,去战斗，{Goal} 回；在战斗里发狂一次就够了。
-Oracles.Side.Madness.Name,疯狂
-Oracles.Side.Madness.Words,让敌人的心崩掉。
-Oracles.Side.Obsession.Name,执念
-Oracles.Side.Obsession.Words,让人执迷：嫉妒、出轨、禁忌之恋，美人计也算。
-Oracles.Extra.Yog.Spread.Name,远播
-Oracles.Extra.Yog.Spread.Words,让别国的{Target}再往上走一阶。
-Oracles.Extra.Deep.TideRite.Name,潮祭
-Oracles.Extra.Deep.TideRite.Words,献给我一个人。潮水要血。
-Oracles.Extra.Wind.FarJourney.Name,远行
-Oracles.Extra.Wind.FarJourney.Words,走到很远的地方去，比你们的人到过的都远。
-Oracles.Extra.Ember.Purify.Name,焚净
-Oracles.Extra.Ember.Purify.Words,烧尽{Target}的信徒，{Goal} 回：杀、攻城、劫掠都算。
-Oracles.Extra.Torpor.Still.Name,静守
-Oracles.Extra.Torpor.Still.Words,{Turns} 回合里什么都别做：不出手，不建造。
-Oracles.Extra.Torpor.Tribute.Name,供奉
-Oracles.Extra.Torpor.Tribute.Words,献上一件像样的贡品。
-Oracles.Extra.Scale.Nest.Name,护巢
-Oracles.Extra.Scale.Nest.Words,护住我的子民，{Turns} 回合里一个都不许死。
 Edicts.Sacrifice.Name,献祭
 Edicts.PursueOracle.Name,执行神谕
 ErrandKinds.Oracle.Name,神谕
@@ -1700,8 +1544,6 @@ Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,拉拢第三国
 Edicts.PressureYield.Name,退让
 Edicts.PressureCounter.Name,提反要求
-Oracles.Extra.Yog.Support.Name,扶持
-Oracles.Extra.Yog.Support.Words,我需要盟友，但不要太多。让{Target}吸收的理性涨到 {Goal}。
 Edicts.Shelter.Name,收留
 RelationKinds.ClanMember.Name,族人
 RelationKinds.Immigrant.Name,排队入城

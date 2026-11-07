@@ -6,7 +6,6 @@
   "Name": "这回合派人",
   "Children": [
    {"Type": "Action", "Leaf": "Rescue"},
-   {"Type": "Action", "Leaf": "Oracle"},
    {"Type": "Action", "Leaf": "Expedition"},
    {"Type": "Action", "Leaf": "FoundCity"},
    {"Type": "Action", "Leaf": "Improve"},

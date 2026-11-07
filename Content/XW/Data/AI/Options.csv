@@ -36,7 +36,6 @@ King.Rescript,Hold,0,0.15,,Turn,No,Yes,朱批：留中
 King.Rescript,Read,0,1,,Turn,No,Yes,朱批：阅（只阅的禀报、表；只有犹格文明收，主角托管长跑 L8c5b）
 King.Bargain,Accept,0,1,B.Cheap | K.Generous,Event,No,No,讨价还价：答应
 King.Bargain,Refuse,0,0.4,K.Bold,Event,No,No,讨价还价：不答应（按抗旨算）
-King.Oracle,Choice,0,1,O.Progress | O.TierFit | O.Feasible,Event,No,Yes,神谕三选一：一条一个候选
 King.Scheme,Protect,0,1,,Year,No,No,谋划（L9c 朝政节奏）：保住盟国（它在挨打）；权 × 守信
 King.Scheme,Weaken,0,1,,Year,No,No,谋划：削弱在打或敌对的国；权 × 胆量 × 进攻倾向
 King.Scheme,Befriend,0,1,,Year,No,No,谋划：拉拢态度友好、关系值还没到线的国；权 × 外向
@@ -87,9 +86,6 @@ King.Edict,Incite,0,0.6,E.Hostile | K.Sly | K.Bold,Turn,No,Yes,敕令：煽动�
 King.Edict,ReleaseHostage,0,0.4,K.Kind,Turn,No,Yes,敕令：放了人质
 King.Edict,Mediate,0,0.8,K.Kind | K.Warm,Turn,No,Yes,敕令：调解（L8c5t）：本国两个互相有仇怨的人（神谕「节制」要的）
 King.Edict,Shelter,0,0.8,K.Kind | K.Ambitious,Turn,No,Yes,敕令：收留营地里的族人
-King.Edict,PursueOracle,0,1.5,K.Devout,Turn,No,Yes,敕令：办神谕（志向档，快到期进紧急档）
-King.Edict,DeceiveOracle,0,1,K.Sly,Turn,No,Yes,敕令：欺瞒神谕：快到期又办不成（志向档；不守信的谎报，别的拖着）
-King.Edict,SettleOracle,0,1.5,K.Devout,Turn,No,Yes,敕令：献上代价销卡（L9c 神谕重构的保底）：快到期、进度不到一半、付得起（紧急档）
 King.Edict,DeclareWar,0,2,K.Bold | K.Honest,Turn,No,Yes,敕令：宣战：敌对、实力比 ≥ WarPowerRatio、再有一条理由（方针军事 / 王记对方王的仇 / 神谕要打击它，用户定 3 甲；神谕要打击的进志向档）
 King.Edict,SurpriseWar,0,1.5,K.Bold | K.Sly,Turn,No,Yes,敕令：偷袭：同宣战
 King.Edict,HolyWar,0,1.5,K.Bold | K.Devout,Turn,No,Yes,敕令：圣战：同宣战，对方主神不同

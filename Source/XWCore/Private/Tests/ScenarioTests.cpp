@@ -1965,47 +1965,10 @@ namespace XWScenario
 		const int32 C = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
 		const FCivilizationHandle Civ = Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle();
 		const FGodHandle God = Run.World.FindGodOf(Civ);
-		const FNetNode Receiver = Who.IsEmpty() ? FNetNode::Of(Civ) : FNetNode::Of(Run.Get(Who));
-		FString LineText;
-		const EOracleLine Line = S.TryGetStringField(TEXT("Line"), LineText) && LineText == TEXT("Side") ? EOracleLine::Side : EOracleLine::Main;
-		if (Do == TEXT("OracleDeal"))   // {"Do":"OracleDeal","Civ":1,"Template":"Main.Guard","Tier":2}
-		{
-			if (!XWOracles::Deal(Run.World, Receiver, God, FName(*S.GetStringField(TEXT("Template"))), S.HasField(TEXT("Tier")) ? (int32)S.GetNumberField(TEXT("Tier")) : 0)) { Run.Fail(Index, TEXT("oracle deal failed")); }
-			return true;
-		}
-		if (Do == TEXT("OracleTick")) { XWOracles::Tick(Run.World); return true; }
 		if (Do == TEXT("OracleYear")) { XWOracles::TickYear(Run.World); return true; }
-		if (Do == TEXT("OracleChosen")) { XWOracles::RefreshChosen(Run.World); return true; }
-		if (Do == TEXT("OracleFulfill")) { XWOracles::Fulfill(Run.World, Receiver, God, Line); return true; }
-		if (Do == TEXT("OracleExpire")) { XWOracles::Expire(Run.World, Receiver, God, Line); return true; }
 		if (Do == TEXT("OracleGaze"))   // 这个文明的神对 Who 的注视度设成 Value：{"Do":"OracleGaze","Civ":1,"Who":"甲修","Value":30}
 		{
 			XWNetwork::SetValue(Run.World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(Run.Get(Who)), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
-			return true;
-		}
-		if (Check == TEXT("Oracle"))   // {"Check":"Oracle","Civ":1,"Main":true,"Side":false,"Template":"Main.Guard","Defiance":1,"Choices":3,"Count":1}
-		{
-			const FOracleSeat* Seat = XWOracles::FindSeat(Run.World, Receiver, God);
-			bool bWant = false;
-			double V = 0.0;
-			FString Text;
-			if (!Seat) { if (!S.TryGetBoolField(TEXT("Seat"), bWant) || bWant) { Run.Fail(Index, TEXT("no oracle seat")); } return true; }
-			if (S.TryGetBoolField(TEXT("Seat"), bWant) && !bWant) { Run.Fail(Index, TEXT("oracle seat expected to be absent")); }
-			if (S.TryGetBoolField(TEXT("Main"), bWant) && Seat->Main.IsSet() != bWant) { Run.Fail(Index, FString::Printf(TEXT("main oracle expected %d"), bWant ? 1 : 0)); }
-			if (S.TryGetBoolField(TEXT("Side"), bWant) && Seat->Side.IsSet() != bWant) { Run.Fail(Index, FString::Printf(TEXT("side oracle expected %d"), bWant ? 1 : 0)); }
-			const FOracleTask& Task = Line == EOracleLine::Side ? Seat->Side : Seat->Main;
-			if (S.TryGetStringField(TEXT("Template"), Text) && Task.First.Template != FName(*Text)) { Run.Fail(Index, TEXT("oracle template expected ") + Text + TEXT(", got ") + Task.First.Template.ToString()); }
-			if (S.TryGetNumberField(TEXT("Defiance"), V) && Seat->Defiance != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("defiance expected %d, got %d"), (int32)V, Seat->Defiance)); }
-			if (S.TryGetNumberField(TEXT("Choices"), V) && Seat->Choices.Num() != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("choices expected %d, got %d"), (int32)V, Seat->Choices.Num())); }
-			if (S.TryGetNumberField(TEXT("Count"), V) && Task.First.Count != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("oracle count expected %d, got %d"), (int32)V, Task.First.Count)); }
-			if (S.TryGetNumberField(TEXT("Goal"), V) && !FMath::IsNearlyEqual(Task.First.Goal, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("oracle goal expected %.2f, got %.2f"), V, Task.First.Goal)); }
-			return true;
-		}
-		if (Check == TEXT("OracleChosen"))   // {"Check":"OracleChosen","Who":"甲修","Civ":1,"Is":true}：Who 是不是这个文明的神的神选
-		{
-			bool bWant = true;
-			S.TryGetBoolField(TEXT("Is"), bWant);
-			if ((XWOracles::GetChosenGod(Run.World, Run.Get(Who)) == God) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s chosen expected %d"), *Who, bWant ? 1 : 0)); }
 			return true;
 		}
 		if (Check == TEXT("OracleBlight"))   // {"Check":"OracleBlight","City":"乙城","Is":15}

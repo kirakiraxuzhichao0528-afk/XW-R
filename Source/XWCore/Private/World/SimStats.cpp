@@ -590,7 +590,6 @@ namespace
 				}
 			}
 			// 厌战底数与对王的人数（L9c 相遇与打仗）：厌战 = 本国活着的人悲痛 + 绝望的平均；对王尊敬 / 恐惧 / 信任到线的有几个人（神谕「被膜拜」「恐惧」读的就是这个）
-			const FOracleParams& OP = XWParams::Get<FOracleParams>();
 			for (FCivilizationHandle A : AllCivs)
 			{
 				const FCivilization* CA = World.GetEntities().FindCivilization(A);
@@ -618,13 +617,13 @@ namespace
 						for (const FNetNode& S : Subjects) { if (XWNetwork::Get(World, S, Kind, FNetNode::Of(King)) >= Line) { ++N; } }
 						return N;
 					};
-					Respect = Toward(TEXT("Respect"), OP.WorshipLine);
-					Fear = Toward(TEXT("Fear"), OP.DreadLine);
+					Respect = Toward(TEXT("Respect"), 60.0f);
+					Fear = Toward(TEXT("Fear"), 40.0f);
 					Trust = Toward(TEXT("Trust"), 40.0f);
 				}
 				UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d %s weariness %.1f (grief %.1f, despair %.1f) | at war %d | toward king: respect>=%.0f %d, fear>=%.0f %d, trust>=40 %d | people %d"),
 					Turn, *CA->Name, Living ? (Grief + Despair) / Living : 0.0f, Living ? Grief / Living : 0.0f, Living ? Despair / Living : 0.0f, AtWar,
-					OP.WorshipLine, Respect, OP.DreadLine, Fear, Trust, Living);
+					60.0f, Respect, 40.0f, Fear, Trust, Living);
 			}
 		}
 		UE_LOG(LogTemp, Display, TEXT("[XW.Econ] turn %d world: people %d (stateless %d) | monsters %d | nests %d | relation books %d, ties %d | era %s"),

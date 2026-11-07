@@ -78,8 +78,8 @@
 | [YOG.CivBirth](GODS/开局与建国.md) | 开局与建国 | L3 |  | XWCore: World/CivilizationBirth<br>XWCore: World/Camps<br>XWCore: World/YogStart | Params.csv#CivBirth<br>Params.csv#Camps<br>Params.csv#YogStart<br>Protagonist.json | 重做 | 在跑 |
 | [YOG.Faith](GODS/信仰.md) | 信仰 | L3 |  | XWCore: World/Missionary<br>XWCore: World/Church<br>XWCore: World/DoctrineSites | Params.csv#Faith<br>Doctrines.csv<br>DoctrineAffinity.csv<br>AI/DoctrineLeans.csv<br>Params.csv#Church | 保留 | 部分 |
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
-| [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow | OracleGods.csv<br>Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow | 重做 | 在跑 |
-| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>OracleGods.csv<br>OracleArcana.csv<br>RewardPools.csv<br>Params.csv#Oracle | 重做 | 在跑 |
+| [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow | Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow | 重做 | 在跑 |
+| [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Params.csv#Oracle | 重做 | 在跑 |
 | [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |
 
 ## DRIVE · 驱动（6）
@@ -88,7 +88,7 @@
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [BASE.Weights](DRIVE/规则AI权重表.md) | 规则 AI 权重表 | L1 |  | XWCore: World/AIRules | AIRules.csv | 保留 | 在跑 |
 | [DRIVE.Commands](DRIVE/指令与观察.md) | 指令与观察 | L5 |  | XWCore: World/Commands<br>XWCore: World/Observation<br>XWCore: World/Replay |  | 重做 | 在跑 |
-| [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) | 别国朝廷 AI | L5 |  | XWCore: World/AICourt | AI/OracleEdicts.csv<br>AI/EdictBundles.csv<br>AI/SchemeAdvice.csv<br>AI/PolicyFlavors.csv | 重做 | 在跑 |
+| [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) | 别国朝廷 AI | L5 |  | XWCore: World/AICourt | AI/EdictBundles.csv<br>AI/SchemeAdvice.csv<br>AI/PolicyFlavors.csv | 重做 | 在跑 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelDesk<br>XW: LLM/* | LLM.csv<br>zh-Hans/Prompt.csv | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) | 开发与长跑工具 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDemoPlayerControllerShell<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands<br>XWCore: World/SimStats<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule |  | 重做 | 在跑 |
 | [DRIVE.RuleAI](DRIVE/规则AI.md) | 规则 AI | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/DirectionFlavors.csv<br>AI/AttackLeans.csv<br>Params.csv#AI | 重做 | 在跑 |

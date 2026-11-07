@@ -3123,33 +3123,8 @@ namespace
 			{
 				if (AXWDemoPlayerController* PC = GetPC(Mode)) { PC->ToggleOracleLuxuryForDev(FName(*Args[1])); }
 			}
-			else if (Args[0] == TEXT("deal") && Args.Num() >= 2)   // 直接接下一条模板（第一版落地 L5b）：deal <模板 Id> [档位]
-			{
-				const bool bOk = XWOracles::Deal(World, FNetNode::Of(Player), World.FindGodOf(Player), FName(*Args[1]), Args.Num() >= 3 ? FCString::Atoi(*Args[2]) : 0);
-				XW_DEV_LOG(TEXT("Deal oracle: %s"), bOk ? TEXT("done") : TEXT("no such template or no target"));
-			}
-			else if (Args[0] == TEXT("fulfill") || Args[0] == TEXT("expire"))   // fulfill / expire [side]
-			{
-				const EOracleLine Line = Args.Num() >= 2 && Args[1] == TEXT("side") ? EOracleLine::Side : EOracleLine::Main;
-				if (Args[0] == TEXT("fulfill")) { XWOracles::Fulfill(World, FNetNode::Of(Player), World.FindGodOf(Player), Line); }
-				else { XWOracles::Expire(World, FNetNode::Of(Player), World.FindGodOf(Player), Line); }
-			}
-		}
-		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
-		for (FCivilizationHandle Civ : Civs)
-		{
-			const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-			if (C) { XW_DEV_LOG(TEXT("  %s: %s"), *C->Name, *XWOracles::DescribeHand(World, Civ)); }
 		}
 		if (AXWDemoPlayerController* PC = GetPC(Mode)) { XW_DEV_LOG(TEXT("Panel:\n%s"), *PC->DescribeOraclePanelForDev()); }   // D-6c
-		for (const FOracleSeat& S : World.Oracles.Seats)   // 神选的个人神谕（只有他和神知道；开发命令看完整）
-		{
-			if (S.bClosed || !S.IsPerson()) { continue; }
-			XW_DEV_LOG(TEXT("  chosen %s: main %s / side %s"), *XWNetwork::GetNodeName(World, S.Receiver), S.Main.IsSet() ? *XWOracles::DescribeTask(World, S, S.Main) : TEXT("-"), S.Side.IsSet() ? *XWOracles::DescribeTask(World, S, S.Side) : TEXT("-"));
-		}
-		XW_DEV_LOG(TEXT("templates: %d"), XWOracles::GetAll().Num());
-		for (const FOracleTemplate& D : XWOracles::GetAll()) { XW_DEV_LOG(TEXT("  %s (%s) %s %s tier %d-%d"), *D.Name, *D.Id.ToString(), GetOracleLineId(D.Line), GetOracleKindId(D.Kind), D.TierMin, D.TierMax); }
 	}
 
 	void StarChart(const TArray<FString>& Args)

@@ -11,8 +11,6 @@
 class FXWWorld;
 struct FXWCommand;
 struct FCommandResult;
-struct FOracleSeat;
-struct FOracleTask;
 
 /**
  * ============================================================================
@@ -104,8 +102,6 @@ struct FInnerView
 	FGodHandle Belief;
 	float Faith = 0.0f;
 	float FaithLead = 0.0f;
-	/** 是哪位神的神选（没有 = 空） */
-	FGodHandle Chosen;
 };
 
 namespace XWYogAbilities

@@ -89,21 +89,6 @@
   {
    "Do": "NetWrite",
    "From": "God:0",
-   "Kind": "DispleasureCiv",
-   "To": "Civ:1",
-   "Value": 40
-  },
-  {
-   "Check": "Net",
-   "From": "God:0",
-   "Kind": "DispleasureCiv",
-   "To": "Civ:1",
-   "AtLeast": 40,
-   "AtMost": 40
-  },
-  {
-   "Do": "NetWrite",
-   "From": "God:0",
    "Kind": "Displeasure",
    "To": "甲臣",
    "Value": 30

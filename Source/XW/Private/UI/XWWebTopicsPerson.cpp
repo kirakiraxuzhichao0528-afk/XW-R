@@ -240,7 +240,6 @@ namespace XWWebPersonTopic
 		O->SetStringField(TEXT("god"), GodName(World, V.Belief));
 		O->SetNumberField(TEXT("faith"), FMath::RoundToInt(V.Faith));
 		O->SetNumberField(TEXT("lead"), FMath::RoundToInt(V.FaithLead));
-		O->SetStringField(TEXT("chosen"), GodName(World, V.Chosen));
 		return O;
 	}
 
@@ -365,7 +364,6 @@ namespace XWWebPersonTopic
 			Gaze.Add(MakeShared<FJsonValueObject>(E));
 		});
 		O->SetArrayField(TEXT("gaze"), Gaze);
-		O->SetStringField(TEXT("chosen"), GodName(World, XWOracles::GetChosenGod(World, Who)));
 
 		// 正在办的差事（修改良、敕令的差事……）
 		if (const FErrand* E = XWErrands::FindActiveOf(World, Who))

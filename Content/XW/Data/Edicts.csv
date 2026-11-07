@@ -77,11 +77,8 @@ Quarantine,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,Six,,,,
 Reopen,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,Two,,,,
 # 神谕（第一版落地 L5b）：献祭包指令「献祭」（献上，当场完成；献给犹格就是原来的「祭祀犹格」）；办神谕派一队人去办手上犹格的主线（暗中的差事，评价照差事骨架）；欺瞒神谕 bFlag true = 谎报完成、false = 拖着
 Sacrifice,Rite,Quick,Instant,Sacrifice,None,No,0,0,0,0,,,,,King,,,,
-PursueOracle,Dispatch,Intent,Errand,,None,No,0,10,0,0,Oracle,,,,Knight,,Faith,,
 # 收留（第一版落地 L5c）：点营地里一个族人，族群里认同犹格文明够了的人排进首都的入城队列
 Shelter,Policy,Quick,Instant,,Person,No,0,0,0,0,,,,,Four,,,,
-DeceiveOracle,Rite,Intent,Instant,,None,No,0,0,0,0,,,,,Seven,,,,
-SettleOracle,Rite,Quick,Instant,,None,No,0,0,0,0,,,,,Six,,,,
 # 还没做的：表里占一行写去向（星位图上已经挂着）
 Assassinate,Dispatch,Intent,Errand,,Person,No,0,30,0,0,Assassinate,,,Yes,Knight,Yes,Plot,,
 # 外交的盟约（第一版落地 L7a，数是占位）：对方的王当场按估价答，不肯就下不成（检查那一步）。结盟、册封、联姻、施压过审（用户定的方案：对外的大事过审）；联姻的 Target 是我方嫁过去的人，TargetCiv 是对方

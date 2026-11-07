@@ -959,7 +959,6 @@ Enum.EWorldEventKind.OathBroken,誓いの破棄
 Enum.EWorldEventKind.SoulmateLost,最愛の人を失う
 Enum.EWorldEventKind.ForbiddenLoveFound,禁断の恋の露見
 Enum.EWorldEventKind.Adopted,養子縁組
-Enum.ECommandVerb.ChooseOracle,神託を受ける
 Enum.EWorldEventKind.SacrificePlea,嘆願
 Enum.EErrandGrade.Common,普通
 Enum.EErrandGrade.Medium,中等

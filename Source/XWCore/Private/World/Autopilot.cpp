@@ -91,17 +91,6 @@ namespace
 		}
 	}
 
-	// --- 神谕：三选一 ---------------------------------------------------------------
-
-	void ChooseOracles(FXWWorld& World, FCivilizationHandle Civ)
-	{
-		const FOracleSeat* S = XWOracles::FindCivSeat(World, Civ);
-		if (!S || S->Choices.Num() == 0) { return; }
-		FXWCommand C;
-		C.Verb = ECommandVerb::ChooseOracle;
-		C.Slot = XWAIDecisions::PickOracle(World, *S);
-		Issue(World, C, TEXT("ChooseOracle"));
-	}
 
 	// --- 王树：以玩家的身份下 ---------------------------------------------------------
 
@@ -214,7 +203,6 @@ namespace
 		const FName K = E.Kind;
 		FXWCommand C;
 		if (K == TEXT("Story")) { ChooseStories(World, Civ); return true; }
-		if (K == TEXT("Oracle")) { ChooseOracles(World, Civ); return true; }
 		if (K == TEXT("BattleTurn")) { C.Verb = ECommandVerb::Pass; C.Issuer = E.Person; return Issue(World, C, TEXT("Pass")).bOk; }
 		if (K == TEXT("BattleTurnCity")) { C.Verb = ECommandVerb::CityPass; C.City = E.City; return Issue(World, C, TEXT("CityPass")).bOk; }
 		if (K == TEXT("Idle")) { C.Verb = ECommandVerb::Standby; C.Issuer = E.Person; return Issue(World, C, TEXT("Standby")).bOk; }
@@ -331,7 +319,6 @@ void RunTurn(FXWWorld& World, bool bInGame)
 	if (!Civ.IsSet() || !World.GetEntities().FindPerson(World.GetProtagonist())) { return; }
 	const bool bYear = XWAging::IsNewYear(World);
 	ChooseStories(World, Civ);
-	ChooseOracles(World, Civ);
 	if (bYear) { DelegateRescripts(World, Civ); }
 	RunKing(World, Civ);
 	XWAIDecisions::RunCourt(World, Civ, true);

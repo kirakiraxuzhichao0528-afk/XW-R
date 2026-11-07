@@ -947,7 +947,7 @@ public:
 	/** 地上的资源堆（D-2a：没有文明的击杀者、怪物倒下满回合自己死时的掉落；谁先站上去归谁） */
 	TArray<FGroundLoot> GroundLoot;
 
-	/** 神谕：各个座（文明、神选）手上的与摆着待挑的、神今年给出去的神性、反噬的减产（第一版落地 L5b；`XWOracles::Tick`） */
+	/** 神谕：反噬的首都减产（模板神谕、座 2026-11-07 删，D1-7） */
 	FXWOracleState Oracles;
 	/** 每位神今年从自己身上给出去的神性（神谕奖励、恩赐共用一份年度额度，2026-10-26；`XWDivinityFlow::GetGiftBudget`） */
 	FWorldGodGiving GodGiving;

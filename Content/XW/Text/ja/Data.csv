@@ -1381,59 +1381,11 @@ ModifierEffects.Unclaimed.Name,国境外の無主の土地にも建てられる
 ModifierEffects.SlashAndBurn.Name,焼畑（森林・熱帯雨林の上に建て、隣接する1マスも焼く）
 RelationCounters.StoneEyeSeen.Name,グロースの像に怯えた
 RelationCounters.LeftSerpentNest.Name,蛇巣の穀倉の都市から移り住んだ
-Oracles.Main.Expand.Name,拡張
-Oracles.Main.Expand.Words,国を大きくせよ。都市を築くも、領土を広げるも、人を増やすもよい。我が門前に立つ者をもっと増やせ。
-OracleArcana.Fool.Name,愚者
-OracleArcana.Fool.Words,誰も歩まぬ地へ行け。理由は問うな。
-OracleArcana.Magician.Name,魔術師
-OracleArcana.Magician.Words,祭壇は整った。捧ぐべきものを置け。
-OracleArcana.HighPriestess.Name,女教皇
-OracleArcana.HighPriestess.Words,帳の向こうに一つの事がある。見極めよ。
-OracleArcana.Empress.Name,女帝
-OracleArcana.Empress.Words,一人を育てよ。我に値するまで。
-OracleArcana.Emperor.Name,皇帝
-OracleArcana.Emperor.Words,汝の領土に城をさらに建てよ。
-OracleArcana.Hierophant.Name,教皇
-OracleArcana.Hierophant.Words,あの城の者どもに我への跪き方を教えよ。
-OracleArcana.Lovers.Name,恋人
-OracleArcana.Lovers.Words,誰かと結ばれよ。我は見ている。
-OracleArcana.Chariot.Name,戦車
-OracleArcana.Chariot.Words,踏み越えよ。血で道を拓け。
-OracleArcana.Strength.Name,力
-OracleArcana.Strength.Words,守れ。一歩も退くな。
-OracleArcana.Hermit.Name,隠者
-OracleArcana.Hermit.Words,灯を掲げ、その者を探せ。
-OracleArcana.WheelOfFortune.Name,運命の輪
-OracleArcana.WheelOfFortune.Words,輪は回る。あの国を汝の側へ回せ。
-OracleArcana.Justice.Name,正義
-OracleArcana.Justice.Words,線を越えた者がどうなるか、思い知らせよ。
-OracleArcana.HangedMan.Name,吊るされた男
-OracleArcana.HangedMan.Words,何もするな。待て。
-OracleArcana.Death.Name,死神
-OracleArcana.Death.Words,彼に何かを失わせよ。失って初めて見える。
-OracleArcana.Temperance.Name,節制
-OracleArcana.Temperance.Words,憎み合う二人に刃を下ろさせよ。
-OracleArcana.Devil.Name,悪魔
-OracleArcana.Devil.Words,一人を手放せぬようにせよ。
-OracleArcana.Tower.Name,塔
-OracleArcana.Tower.Words,あの塔は高すぎる。倒せ。
-OracleArcana.Star.Name,星
-OracleArcana.Star.Words,あの神のために灯をともせ。
-OracleArcana.Moon.Name,月
-OracleArcana.Moon.Words,彼に在らざるものを見せよ。
-OracleArcana.Sun.Name,太陽
-OracleArcana.Sun.Words,皆に彼を仰ぎ見させよ。
-OracleArcana.Judgement.Name,審判
-OracleArcana.Judgement.Words,角笛が鳴った。古きを捨てさせよ。
-OracleArcana.World.Name,世界
-OracleArcana.World.Words,出でよ。国境を一つまた一つ越えよ。
 Tarot.Suit.Wands,杖
 Tarot.Suit.Cups,聖杯
 Tarot.Suit.Swords,剣
 Tarot.Suit.Pentacles,金貨
 # 保留：小アルカナの数の表示名、L9a の勅令パネルと神託パネルで使う（第一版落地 L8c5t）
-Oracles.Main.Temperance.Name,調和
-Oracles.Main.Temperance.Words,{Target} と彼を憎む者に恨みを捨てさせよ。二振りの刃、どちらも鞘に収めよ。
 Edicts.Mediate.Name,調停
 # 勅令の段取り網（第一版落地 L8b-3）：やり方の名前
 ErrandPlans.Preach.Open.Name,公開説教
@@ -1505,114 +1457,6 @@ Edicts.Recall.Name,呼び戻し
 Edicts.AssignTile.Name,耕作
 Edicts.AssignSpecialist.Name,専門職
 Edicts.SendExplore.Name,探索
-Oracles.Main.Preach.Name,布教
-Oracles.Main.Preach.Words,汝らの国で我を信じる者を {Goal} 人まで増やせ。
-Oracles.Main.Cultivate.Name,育成
-Oracles.Main.Cultivate.Words,汝らの者を高めよ、{Goal} 度。昇格でも修練でもよい。
-Oracles.Main.Offer.Name,献上
-Oracles.Main.Offer.Words,我に一つの品を、あるいは一人の人を捧げよ。
-Oracles.Main.Guard.Name,守護
-Oracles.Main.Guard.Words,「{Target}」を守れ。{Turns} ターンのあいだ、誰の手にも渡すな。
-Oracles.Main.Strike.Name,打撃
-Oracles.Main.Strike.Words,{Target}の信徒が世を歩いている。{Goal} 度削れ。殺しも攻城も略奪もよい。
-Oracles.Main.Diplomacy.Name,友好
-Oracles.Main.Diplomacy.Words,他国と交われ、{Goal} 度。取引も同盟も使節もよい。
-Oracles.Main.Explore.Name,探索
-Oracles.Main.Explore.Words,汝らが足を踏み入れたことのない地を見よ。見た地をもう一段広げよ。
-Oracles.Main.Seek.Name,人探し
-Oracles.Main.Seek.Words,荒野をさまよう者がいる。寄る辺なき者を汝らの国に迎えよ、誰でもよい。
-Oracles.Side.Slaughter.Name,殺戮
-Oracles.Side.Slaughter.Words,{Goal} 人殺せ。人でも魔物でもよい。
-Oracles.Side.Transgression.Name,越境
-Oracles.Side.Transgression.Words,外へ出よ、{Goal} 度。他国の境に入るも、都から遠く歩くもよい。
-Oracles.Side.Worship.Name,崇拝
-Oracles.Side.Worship.Words,汝を見せつけよ。神跡、攻城、別の神託の成就、敵を倒すこと、{Goal} 度。あるいは敬う心をもっと集めよ。
-Oracles.Side.Dread.Name,恐怖
-Oracles.Side.Dread.Words,汝を恐れさせよ。処刑、献上、人質、虐殺、{Goal} 度。あるいは恐れをもっと集めよ。
-Oracles.Side.Destruction.Name,破壊
-Oracles.Side.Destruction.Words,何かを壊せ、{Goal} 度。略奪も落城の処置もよい。
-Oracles.Side.Pain.Name,苦痛
-Oracles.Side.Pain.Words,汝らが憎む者を倒せ、あるいは死なせよ。
-Oracles.Side.Lust.Name,色欲
-Oracles.Side.Lust.Words,人と結ばれよ。{Goal} 度。
-Oracles.Gaze.Deep.Betrothal.Name,潮騒の婚約
-Oracles.Gaze.Deep.Betrothal.Words,{Target}に求婚せよ。潮が証人となる。
-Oracles.Gaze.Deep.Undertow.Name,引き潮
-Oracles.Gaze.Deep.Undertow.Words,{Target}を海に差し出せ。血を分けた者だからこそ。
-Oracles.Gaze.Deep.TideSong.Name,潮の歌
-Oracles.Gaze.Deep.TideSong.Words,{Target}のそばで潮の歌を聞かせよ。
-Oracles.Gaze.Slumber.DeepDream.Name,深き夢
-Oracles.Gaze.Slumber.DeepDream.Words,{Target}に夢を授け、眠れる者を見せよ。
-Oracles.Gaze.Slumber.Nightmare.Name,悪夢
-Oracles.Gaze.Slumber.Nightmare.Words,{Target}を夜ごと目覚めさせ、二度と安らかに眠らせるな。
-Oracles.Gaze.Slumber.Whisper.Name,ルルイエの囁き
-Oracles.Gaze.Slumber.Whisper.Words,{Target}の耳元であの言葉を告げよ。
-Oracles.Gaze.Yellow.Sign.Name,黄の印
-Oracles.Gaze.Yellow.Sign.Words,{Target}に黄の印を渡せ。
-Oracles.Gaze.Yellow.Play.Name,あの戯曲
-Oracles.Gaze.Yellow.Play.Words,{Target}にあの戯曲の第二幕を読ませよ。
-Oracles.Gaze.Yellow.PaleMask.Name,蒼白の仮面
-Oracles.Gaze.Yellow.PaleMask.Words,仮面をつけ、{Target}との縁を断て。
-Oracles.Gaze.Wind.Footsteps.Name,風の中の足跡
-Oracles.Gaze.Wind.Footsteps.Words,境を越えて{Target}を訪ね、風を覚えさせよ。
-Oracles.Gaze.Wind.Snowfield.Name,雪原に置き去り
-Oracles.Gaze.Wind.Snowfield.Words,{Target}を雪原に残し、背を向けよ。
-Oracles.Gaze.Wind.Hunt.Name,風の狩り
-Oracles.Gaze.Wind.Hunt.Words,{Target}を追い、風に連れ去らせよ。
-Oracles.Gaze.Ember.Burn.Name,焚
-Oracles.Gaze.Ember.Burn.Words,{Target}の家産を焼け。
-Oracles.Gaze.Ember.Pyre.Name,火刑
-Oracles.Gaze.Ember.Pyre.Words,{Target}を火にくべよ。
-Oracles.Gaze.Ember.AshOath.Name,灰の誓い
-Oracles.Gaze.Ember.AshOath.Words,{Target}と灰の前で誓え。
-Oracles.Gaze.Torpor.Hibernate.Name,蟄居
-Oracles.Gaze.Torpor.Hibernate.Words,籠もって仕え、身につけた鎮め物を一つ捧げよ。
-Oracles.Gaze.Torpor.HungryFeast.Name,飢えの宴
-Oracles.Gaze.Torpor.HungryFeast.Words,{Target}をあの宴に招け。
-Oracles.Gaze.Torpor.IdleGift.Name,怠惰の贈り物
-Oracles.Gaze.Torpor.IdleGift.Words,怠惰の恵みを{Target}に分けよ。
-Oracles.Gaze.Scale.Molt.Name,脱皮
-Oracles.Gaze.Scale.Molt.Words,古い皮を脱げ。{Target}と縁を切れ。
-Oracles.Gaze.Scale.Brood.Name,蛇の巣の子
-Oracles.Gaze.Scale.Brood.Words,{Target}を蛇の巣へ導き、父なる神を知らしめよ。
-Oracles.Gaze.Scale.Fang.Name,毒牙
-Oracles.Gaze.Scale.Fang.Words,{Target}に毒牙を味わわせよ。
-Oracles.Gaze.Gaze.Omen.Name,終末の兆し
-Oracles.Gaze.Gaze.Omen.Words,{Target}に終末を見せよ。
-Oracles.Gaze.Gaze.Prophet.Name,預言者
-Oracles.Gaze.Gaze.Prophet.Words,{Target}に墜ちる星を告げよ。
-Oracles.Gaze.Gaze.LastNight.Name,最後の夜
-Oracles.Gaze.Gaze.LastNight.Words,{Target}と最後の夜を過ごし、もう夜は明けぬと告げよ。
-Oracles.Gaze.Yog.Guest.Name,扉の向こうの客
-Oracles.Gaze.Yog.Guest.Words,{Target}と誼を結べ。扉の向こうの客はいつも待っている。
-Oracles.Gaze.Yog.Key.Name,鍵
-Oracles.Gaze.Yog.Key.Words,{Target}の手に鍵を渡せ。
-Oracles.Gaze.Yog.GatePrice.Name,門の代価
-Oracles.Gaze.Yog.GatePrice.Words,門は血を分けた者を代価に求める。{Target}を。
-Oracles.Side.Abandon.Name,放棄
-Oracles.Side.Abandon.Words,一つの縁を捨てよ。伴侶と別れるか、親友と決裂するか、誓いを破れ。
-Oracles.Side.Despair.Name,絶望
-Oracles.Side.Despair.Words,誰かに大切な者を失わせよ。
-Oracles.Side.Rage.Name,狂怒
-Oracles.Side.Rage.Words,戦え、{Goal} 度。戦いの中で一度狂えばそれで足りる。
-Oracles.Side.Madness.Name,狂気
-Oracles.Side.Madness.Words,敵の心を砕け。
-Oracles.Side.Obsession.Name,執念
-Oracles.Side.Obsession.Words,人を執着させよ。嫉妬も不義も禁じられた恋も、色仕掛けもよい。
-Oracles.Extra.Yog.Spread.Name,遠播
-Oracles.Extra.Yog.Spread.Words,他国の{Target}をもう一段高みへ導け。
-Oracles.Extra.Deep.TideRite.Name,潮祭
-Oracles.Extra.Deep.TideRite.Words,我に一人を捧げよ。潮は血を求める。
-Oracles.Extra.Wind.FarJourney.Name,遠行
-Oracles.Extra.Wind.FarJourney.Words,遠くへ行け。汝らの誰も行ったことのないほど遠くへ。
-Oracles.Extra.Ember.Purify.Name,焚浄
-Oracles.Extra.Ember.Purify.Words,{Target}の信徒を焼き尽くせ、{Goal} 度。殺しも攻城も略奪もよい。
-Oracles.Extra.Torpor.Still.Name,静守
-Oracles.Extra.Torpor.Still.Words,{Turns} ターンのあいだ何もするな。手を出すな、建てるな。
-Oracles.Extra.Torpor.Tribute.Name,供奉
-Oracles.Extra.Torpor.Tribute.Words,見合った貢物を捧げよ。
-Oracles.Extra.Scale.Nest.Name,護巣
-Oracles.Extra.Scale.Nest.Words,我が子らを守れ。{Turns} ターンのあいだ一人も死なせるな。
 Edicts.Sacrifice.Name,生贄を捧げる
 Edicts.PursueOracle.Name,神託を果たす
 ErrandKinds.Oracle.Name,神託
@@ -1649,8 +1493,6 @@ Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,第三国の抱き込み
 Edicts.PressureYield.Name,譲歩
 Edicts.PressureCounter.Name,逆要求
-Oracles.Extra.Yog.Support.Name,扶持
-Oracles.Extra.Yog.Support.Words,盟友が要る、だが多すぎてはならぬ。{Target}が吸った理性を {Goal} にせよ。
 Edicts.Shelter.Name,受け入れ
 RelationKinds.ClanMember.Name,族人
 RelationKinds.Immigrant.Name,入城待ち

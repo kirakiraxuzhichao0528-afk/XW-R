@@ -11,7 +11,6 @@ struct FCivObservation;
 struct FXWCommand;
 struct FNetNode;
 struct FCommandResult;
-struct FOracleSeat;
 struct FAIScored;
 
 /** 外交态度（第一版落地 L8c5，文明 5 式；关系网络 国 → 国 的身份「态度」，一年一定） */
@@ -55,8 +54,6 @@ namespace XWAIDecisions
 	XWCORE_API void RunSchemeAdvice(FXWWorld& World, FCivilizationHandle Civ);
 	/** 主角托管长跑（L8c5b）：这回合玩家这边开出的讨价还价条件（待答复的）照 `King.Bargain` 答 */
 	XWCORE_API void AnswerBargainsAsPlayer(FXWWorld& World);
-	/** 神谕三选一照 `King.Oracle` 挑哪一条（Choices 的下标） */
-	XWCORE_API int32 PickOracle(const FXWWorld& World, const FOracleSeat& Seat);
 
 	/**
 	 * 预看一个决策点的候选（第一版落地 L8b-2：大模型调度提前问用）：王的决策点（`King.*`）先建朝廷再收；别的（个人目标）直接收。

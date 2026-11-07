@@ -168,13 +168,6 @@ namespace
 			S.Turn = World.GetCurrentTurn() + FMath::Max(0, FCString::Atoi(*A[1]));
 			return;
 		}
-		if (E.Name == TEXT("DealOracle"))   // 剧情引出神谕（L8a）：给犹格文明的座下这一条（亚当的请求、解密）
-		{
-			const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(World);
-			const FGodHandle God = World.GetGods().FindPlayerGod();
-			if (!Yog.IsSet() || !God.IsSet() || !XWOracles::Deal(World, FNetNode::Of(Yog), God, FName(*A[0]))) { UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect \"%s\": oracle not dealt"), *Story.Id, *E.Text); }
-			return;
-		}
 		if (E.Name == TEXT("RevealSite"))   // 让犹格文明看见这一种的探索点（海渊等，L8a）
 		{
 			const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(World);

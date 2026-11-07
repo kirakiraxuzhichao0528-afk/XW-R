@@ -249,9 +249,6 @@ Faith,ClanCare,60,人传人：同一族群的人彼此在乎度不到这个时�
 Faith,OwnFaithShield,200,人传人：已经主信别的神的，推的那份 ×（1 − 对主信的神的信仰度 ÷ 这个）
 Faith,OracleDoneFaith,3,神谕办成（L5c）：那座城的人对这位神信仰度 +
 Faith,OracleDoneDread,5,神谕办成：那座城的人对这位神畏惧 +（敬畏 L9c 关系网络 D 组并进畏惧）
-Faith,ChosenCityFaith,2,神选在城里：每年同城的人对他的神信仰度 +
-Faith,ChosenCityDread,2,神选在城里：每年同城的人对他的神畏惧 +
-Faith,BacklashDread,10,神谕反噬落下：那座城的人对那位神恐惧 +
 Faith,OfferDread,5,目睹献上：同城的人对受献的神恐惧 +
 Faith,PassiveIdentityPull,0.5,被动传播的认同牵引：加的信仰度 ×（1 + 这个 × 对那位神所在文明的认同 ÷ 100）（重做落地 1h，5c 改成乘在加的点数上）
 Faith,ConversionFaithPerYear,24,皈依神启：没信仰的圣地专家每年对本国主神的信仰度加多少，按回合摊，到信仰线改信（L9c 第三轮 3-3 由 18 改，约 1.7 年；L2a-7 由「每回合 9」改成按年写）
@@ -646,74 +643,15 @@ Gaze,BoonLine,40,神注视：被注视过、且现在的注视度 ≥ 这个，�
 Gaze,FaithOnGaze,20,神注视：被注视那一刻，对这位神的信仰度加几（代价：被拉向这位神）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 YogStart,GraceTurns,20,开局宽限：前几回合别国不对犹格文明宣战、巢穴的斥候不盯犹格的城（第一版落地 L8a，用户定乙）
-Oracle,FirstTurn,10,神谕：第一条主线最早哪一回合来（第一版落地 L5b，占位）
-Oracle,MainGap,6,神谕：主线一条结束（成、败、到期）后隔几回合来下一条（L9c-2 用户定 2 → 6：两条之间留经营的空档）
-Oracle,SideGapMin,4,神谕：支线间隔最短几回合（随机，世界随机流「神谕」）
-Oracle,SideGapMax,20,神谕：支线间隔最长几回合
-Oracle,ChooseTurns,2,神谕：支线三条摆着几回合，玩家到时候没挑就作罢（玩家的主线不挑就挡回合，用户 2026-10-26 定）
-Oracle,TierTurns1,12,神谕期限：一档几回合（L9c-2 用户定 × 1.5，原 8）
-Oracle,TierTurns2,18,神谕期限：二档几回合（原 12）
-Oracle,TierTurns3,24,神谕期限：三档几回合（原 16）
-Oracle,TierTurns4,36,神谕期限：四档几回合（原 24）
-Oracle,ChosenGazeMin,20,神选：这位神对他的注视度最高、且至少这么多
-Oracle,DualChance,10,双神神谕：被两位非死敌的神都注视到神选线的神选，支线有百分之几出双神的
-Oracle,RollsCommon,1,神谕奖励：普通评价抽几次
-Oracle,RollsMedium,1,神谕奖励：中等评价抽几次
-Oracle,RollsHigh,2,神谕奖励：上等评价抽几次
-Oracle,RollsPerfect,3,神谕奖励：完美评价抽几次
-Oracle,SuitPipsPerTier,6,小阿卡纳（L8c5t）：神谕在手时这一国下认的花色的敕令记点，办成时点数 ≥ 档位 × 它评价 +1 档（到完美为止）
-Oracle,ReconcileFeud,40,调和（节制，L8c5t）：挑对象时一对人互相的仇恨或怨恨都到这么多
-Oracle,ReconcileLine,20,调和：办成要两边对对方的仇恨、怨恨都降到这么多以下
-Oracle,DivinityPerTier,50,神谕奖励的神性：档位 × 这个，从这位神身上扣（每年给出去的不超过它一年的恢复量）
-Oracle,ResearchPerTier,0.1,神谕奖励的研究：在研的星推进 档位 × 这个（占花费）
-Oracle,SquadGazePerTier,5,神谕办成：小队的人对这位神的注视度 + 档位 × 这个
-Oracle,FailDivinityPerTier,0.1,主线神谕失败：小队每人掉神性 档位 × 这个（占上限，进伤兵池）
-Oracle,MaxLevel,3,神谕反噬：主线失败 1 次只警告，之后等级 = 失败次数 − 1，封顶这个
-Oracle,DeathsPerLevel,1,反噬（献上类）：每级死几个人
-Oracle,RaidersPerLevel,1,反噬（打击类）：附近每个巢穴每级多刷几只怪去袭击
-Oracle,ConvertsPerLevel,2,反噬（传教类）：每级几个本国的信徒改信对头
 Oracle,BlightPercentPerLevel,15,反噬（其余）：首都食物、生产每级减百分之几，一年
-Oracle,NestRange,8,反噬（打击类）：巢穴离本国的城几格内才算附近
-Oracle,DispleasureMainFail,20,神的不满：主线失败 +
-Oracle,DispleasureSideFail,10,神的不满：支线失败 +（假神谕办成了，被冒充的神也 + 这个）
-Oracle,DispleasureDeceit,40,神的不满：欺瞒败露 +
 Oracle,DispleasureDecayPerYear,10,神的不满：每年 −
 Oracle,DispleasureFull,100,神的不满满这么多：反噬升一级并清零
-Oracle,DeceiveWatchTurns,8,欺瞒神谕「谎报完成」：之后几回合里判败露
-Oracle,DeceiveExposeBase,5,欺瞒神谕：每回合败露几率的基数（百分数）
-Oracle,DeceiveExposePerGazed,0.5,欺瞒神谕：本国每多一个被犹格注视到线的人，败露几率 ×（1 + 这个）
-Oracle,DeceiveGazeLine,20,欺瞒神谕：被犹格注视多少算「被注视的人」
-Oracle,ChosenBattleAid,10,交战中的神选：神每回合从自己身上给他补神性最多这么多
 Oracle,WillingFaith,80,献上：被献的人信这位神至少这么多就心甘情愿（不求情）
 Oracle,OfferCityFear,5,献上一个人：同城的人对王畏惧 +
 Oracle,OfferBelieverRespect,3,献上一个人：信这位神的本国人对王尊敬 +
 Oracle,OfferOtherResentment,5,献上一个人：信别的神的本国人对王怨恨 +
 Oracle,OfferWillingResentment,10,献上心甘情愿的人：在乎他的人对王怨恨 +（不心甘情愿的照关系事件表「献祭」）
-Oracle,WorshipLine,60,神谕「被膜拜」：对他的尊敬到这么多的人才算（L9c-E1 从代码挪来，数不变）
-Oracle,DreadLine,40,神谕「恐惧」：对他的恐惧到这么多的人才算（L9c-E1 从代码挪来，数不变）
-Oracle,ObsessionLustLine,60,神谕「执念」：对谁的情欲到这么多算执念（L9c-E1 从代码挪来，数不变）
 Oracle,CareLine,40,神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（L9c-E1 从代码挪来，数不变）
-Oracle,ArmRatio,1.3,神谕阶梯「备战」（L9c 神谕过期）：对交战对象的实力比（我 ÷ 它）到这么多算办成；和规则兜底的宣战线 WarPowerRatio 同数
-Oracle,EngagedRecentTurns,8,神谕阶梯：本国（或神选）的人最近这么多回合里交过手就不再出「出战」那一阶
-Oracle,NearLineGap,10,神谕阶梯：被膜拜、恐惧离线不到这么多的人不够数时先出「显赫」「立威」那一阶
-Oracle,WalkSlack,1.5,要走路的神谕（探索、远行、寻人、越界）：期限 = 档位期限与「走过去所需回合 × 这个」取大（用户 2026-10-30 定庚）
-Oracle,WalkTilesPerTurn,1.4,要走路的神谕：一回合按走这么多格算（人每回合 2 点移动、丘陵森林 2 点）
-Oracle,PartialShare,0.5,计数类神谕到期做到这么多（占要做到的）也算办成、评价只给普通（用户 2026-10-30 定辛）
-Oracle,ExpandGrowPct,3,神谕重构（L9c 2026-10-31 用户定：相对自身）：扩张——领土格或人口每档涨本国自己的百分之几也算办成（另一条路是建城、攻下城）
-Oracle,PreachGrowPct,5,传教：本国主信这位神的人每档涨百分之几（至少多 1 个）
-Oracle,ExploreGrowPct,4,探索：本国已探的格每档涨百分之几（远行再乘 Scale；另一条路是结算一处落叶之地、探索点）
-Oracle,RegardGrowPct,5,被膜拜、恐惧：本国的人对王的尊敬（恐惧）合计每档涨百分之几也算办成
-Oracle,FarWalkPerTier,6,越界：本国的人走到离首都 档 × 这么多格外也算一件
-Oracle,FallbackTurns,3,保底（以代价销卡）：离到期这么多回合内、进度不到 FallbackProgressLine 时规则兜底用
-Oracle,FallbackProgressLine,0.5,保底：进度不到这么多才用
-Oracle,FallbackDivinityPerTier,100,保底的代价：首都库一件档位以上的物；没有就国库 档位 × 这么多神性
-Oracle,GuideTurns,40,引导推进：这一国多少回合没做过这类事算好久没做（满）
-Oracle,GuideBoost,1,引导推进：发牌权重 × (1 + 这个 × 好久没做的程度)
-Oracle,GazeRefuseDispleasure,20,注视神谕：拒绝或失败——这位神对他的不满 +
-Oracle,GazeRefuseFaith,10,注视神谕：拒绝或失败——他对这位神的信仰 −
-Oracle,GazeCooldownTurns,4,注视神谕：拒绝、失败或办完后隔几回合才来下一条（一年）
-Oracle,GazeFailDivinityPerTier,0.1,注视神谕失败：他掉神性 档位 × 这个（占上限，进伤兵池）
-Oracle,GazeReasonLine,800,注视神谕：收信的司祭要的理性（理性容量 + 身上安抚物凝固的；体内神性另看主教门槛）
 YogAbilities,PresenceRadius,3,犹格·索托斯的能力：亲临那一片的半径（格；第一版落地 L5f，占位）
 YogAbilities,PresenceGaze,10,犹格·索托斯的能力：亲临时那一片主流信仰的神（不是本国的神）对主角的注视度 +（占位）
 Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）

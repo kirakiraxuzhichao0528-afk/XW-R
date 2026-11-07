@@ -78,10 +78,7 @@ struct FFaithParams
 	float OracleDoneFaith = 3.0f;
 	float OracleDoneDread = 5.0f;
 	/** 神选在城里：每年同城的人对他的神信仰度 +、畏惧 + */
-	float ChosenCityFaith = 2.0f;
-	float ChosenCityDread = 2.0f;
 	/** 对神的恐惧：神谕反噬落在那座城的人身上 +；目睹献上的同城的人对受献的神 + */
-	float BacklashDread = 10.0f;
 	float OfferDread = 5.0f;
 };
 

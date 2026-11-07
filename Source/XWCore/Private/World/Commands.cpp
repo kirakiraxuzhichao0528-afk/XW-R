@@ -213,7 +213,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::RevokePolicy:        return XWText::Ptr(TEXT("Enum.ECommandVerb.RevokePolicy"));
 	case ECommandVerb::NameHeir:            return XWText::Ptr(TEXT("Enum.ECommandVerb.NameHeir"));
 	case ECommandVerb::ExploreChoose:       return XWText::Ptr(TEXT("Enum.ECommandVerb.ExploreChoose"));
-	case ECommandVerb::ChooseOracle:        return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseOracle"));
 	case ECommandVerb::SetInnerVoice:       return XWText::Ptr(TEXT("Enum.ECommandVerb.SetInnerVoice"));
 	case ECommandVerb::YogPanel:            return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPanel"));
 	case ECommandVerb::YogPresence:         return XWText::Ptr(TEXT("Enum.ECommandVerb.YogPresence"));
@@ -317,7 +316,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::RevokePolicy: return TEXT("RevokePolicy");
 	case ECommandVerb::NameHeir: return TEXT("NameHeir");
 	case ECommandVerb::ExploreChoose: return TEXT("ExploreChoose");
-	case ECommandVerb::ChooseOracle: return TEXT("ChooseOracle");
 	case ECommandVerb::SetInnerVoice: return TEXT("SetInnerVoice");
 	case ECommandVerb::YogPanel: return TEXT("YogPanel");
 	case ECommandVerb::YogPresence: return TEXT("YogPresence");
@@ -773,7 +771,6 @@ namespace
 			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
-		case ECommandVerb::ChooseOracle: return XWOracles::CheckChoose(World, C);   // 领受神谕（L5b）
 		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
 			return XWYogAbilities::Check(World, C);
 		case ECommandVerb::Grant: case ECommandVerb::LockPost:   // 神授、锁岗（L9c）：主角对本国成年人
@@ -1058,7 +1055,6 @@ namespace
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
 		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
-		case ECommandVerb::ChooseOracle: return XWOracles::Choose(World, C);
 		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
 			return XWYogAbilities::Execute(World, C);
 		case ECommandVerb::Grant: case ECommandVerb::LockPost:

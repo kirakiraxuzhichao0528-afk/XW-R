@@ -355,7 +355,6 @@ namespace
 		PersonH(TEXT("HasSoulmate"), EStoryValueType::Bool, TEXT("has a living soulmate (L6)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = HasAnyLabel(W, H, TEXT("Soulmate")) ? 1.0 : 0.0; return true; });
 		PersonH(TEXT("HasSwornSibling"), EStoryValueType::Bool, TEXT("has a living sworn sibling (L6)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = HasAnyLabel(W, H, TEXT("SwornSibling")) ? 1.0 : 0.0; return true; });
 		PersonH(TEXT("IsAdmirer"), EStoryValueType::Bool, TEXT("admires the head of his civilization (L6)"), [](const FXWWorld& W, FPersonHandle H, const FPerson* P, const FString&, FValue& V) { V.Number = XWRomance::IsAdmirer(W, H, W.GetRulerOf(P->Civilization)) ? 1.0 : 0.0; return true; });
-		PersonH(TEXT("IsChosen"), EStoryValueType::Bool, TEXT("chosen by some god (L5b)"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V) { V.Number = XWOracles::GetChosenGod(W, H).IsSet() ? 1.0 : 0.0; return true; });
 		PersonH(TEXT("Tags"), EStoryValueType::List, TEXT("tags stories put on him (Lean.Curious ...); use contains"), [](const FXWWorld& W, FPersonHandle H, const FPerson*, const FString&, FValue& V)
 		{
 			TArray<FName> Tags;
@@ -570,7 +569,7 @@ namespace
 	const TArray<FString>& Effects()
 	{
 		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("GiveAppeasement"), TEXT("ModifyOpinion"), TEXT("ScheduleStory"),
-			TEXT("SetTag"), TEXT("AddRelation"), TEXT("DealOracle"), TEXT("RevealSite"), TEXT("JoinErrandOf") };   // SetTag ~ RevealSite L8a；JoinErrandOf 2026-10-26
+			TEXT("SetTag"), TEXT("AddRelation"), TEXT("RevealSite"), TEXT("JoinErrandOf") };   // SetTag ~ RevealSite L8a；JoinErrandOf 2026-10-26
 		return List;
 	}
 
@@ -826,7 +825,7 @@ namespace
 	{
 		auto Bad = [&E, &Ctx](const TCHAR* Why) { Ctx.Error(FString::Printf(TEXT("effect \"%s\": %s"), *E.Text, Why)); };
 		const bool bWorld = E.Who == WorldWho;
-		const bool bWorldEffect = E.Name == TEXT("ScheduleStory") || E.Name == TEXT("DealOracle") || E.Name == TEXT("RevealSite");
+		const bool bWorldEffect = E.Name == TEXT("ScheduleStory") || E.Name == TEXT("RevealSite");
 		if (bWorld != bWorldEffect) { Bad(bWorldEffect ? TEXT("write it as World.<effect>") : TEXT("write it as <role>.<effect>")); return; }
 		const TArray<FString>& A = E.Args;
 		if (E.Name == TEXT("AddExperience"))
@@ -875,10 +874,6 @@ namespace
 			static const TArray<FString> Fixed = { TEXT("Self"), TEXT("Protagonist"), TEXT("King"), TEXT("Civ"), TEXT("God") };
 			const bool bTarget = A.Num() == 3 && (Fixed.Contains(A[1]) || (Ctx.Story && Ctx.Story->FindRole(A[1])));
 			if (A.Num() != 3 || !XWNetwork::FindKind(FName(*A[0])) || !bTarget || !IsSignedNumber(A[2])) { Bad(TEXT("write <role>.AddRelation <relation kind> <role / Self / Protagonist / King / Civ / God> <+-n>")); }
-		}
-		else if (E.Name == TEXT("DealOracle"))
-		{
-			if (A.Num() != 1 || !XWOracles::Find(FName(*A[0]))) { Bad(TEXT("write World.DealOracle <template Id in Oracles.csv>")); }
 		}
 		else if (E.Name == TEXT("RevealSite"))
 		{

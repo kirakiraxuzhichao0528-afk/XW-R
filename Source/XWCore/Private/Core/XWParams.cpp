@@ -487,74 +487,15 @@ namespace
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("FirstTurn"), P.FirstTurn);
-		V.Field(TEXT("MainGap"), P.MainGap);
-		V.Field(TEXT("SideGapMin"), P.SideGapMin);
-		V.Field(TEXT("SideGapMax"), P.SideGapMax);
-		V.Field(TEXT("ChooseTurns"), P.ChooseTurns);
-		V.Field(TEXT("TierTurns1"), P.TierTurns1);
-		V.Field(TEXT("TierTurns2"), P.TierTurns2);
-		V.Field(TEXT("TierTurns3"), P.TierTurns3);
-		V.Field(TEXT("TierTurns4"), P.TierTurns4);
-		V.Field(TEXT("ChosenGazeMin"), P.ChosenGazeMin);
-		V.Field(TEXT("DualChance"), P.DualChance);
-		V.Field(TEXT("RollsCommon"), P.RollsCommon);
-		V.Field(TEXT("RollsMedium"), P.RollsMedium);
-		V.Field(TEXT("RollsHigh"), P.RollsHigh);
-		V.Field(TEXT("RollsPerfect"), P.RollsPerfect);
-		V.Field(TEXT("SuitPipsPerTier"), P.SuitPipsPerTier);
-		V.Field(TEXT("ReconcileFeud"), P.ReconcileFeud);
-		V.Field(TEXT("ReconcileLine"), P.ReconcileLine);
-		V.Field(TEXT("DivinityPerTier"), P.DivinityPerTier);
-		V.Field(TEXT("ResearchPerTier"), P.ResearchPerTier);
-		V.Field(TEXT("SquadGazePerTier"), P.SquadGazePerTier);
-		V.Field(TEXT("FailDivinityPerTier"), P.FailDivinityPerTier);
-		V.Field(TEXT("MaxLevel"), P.MaxLevel);
-		V.Field(TEXT("DeathsPerLevel"), P.DeathsPerLevel);
-		V.Field(TEXT("RaidersPerLevel"), P.RaidersPerLevel);
-		V.Field(TEXT("ConvertsPerLevel"), P.ConvertsPerLevel);
 		V.Field(TEXT("BlightPercentPerLevel"), P.BlightPercentPerLevel);
-		V.Field(TEXT("NestRange"), P.NestRange);
-		V.Field(TEXT("DispleasureMainFail"), P.DispleasureMainFail);
-		V.Field(TEXT("DispleasureSideFail"), P.DispleasureSideFail);
-		V.Field(TEXT("DispleasureDeceit"), P.DispleasureDeceit);
 		V.Field(TEXT("DispleasureDecayPerYear"), P.DispleasureDecayPerYear);
 		V.Field(TEXT("DispleasureFull"), P.DispleasureFull);
-		V.Field(TEXT("DeceiveWatchTurns"), P.DeceiveWatchTurns);
-		V.Field(TEXT("DeceiveExposeBase"), P.DeceiveExposeBase);
-		V.Field(TEXT("DeceiveExposePerGazed"), P.DeceiveExposePerGazed);
-		V.Field(TEXT("DeceiveGazeLine"), P.DeceiveGazeLine);
-		V.Field(TEXT("ChosenBattleAid"), P.ChosenBattleAid);
 		V.Field(TEXT("WillingFaith"), P.WillingFaith);
 		V.Field(TEXT("OfferCityFear"), P.OfferCityFear);
 		V.Field(TEXT("OfferBelieverRespect"), P.OfferBelieverRespect);
 		V.Field(TEXT("OfferOtherResentment"), P.OfferOtherResentment);
 		V.Field(TEXT("OfferWillingResentment"), P.OfferWillingResentment);
-		V.Field(TEXT("WorshipLine"), P.WorshipLine);
-		V.Field(TEXT("DreadLine"), P.DreadLine);
-		V.Field(TEXT("ObsessionLustLine"), P.ObsessionLustLine);
 		V.Field(TEXT("CareLine"), P.CareLine);
-		V.Field(TEXT("ArmRatio"), P.ArmRatio);   // 阶梯（L9c 神谕过期）
-		V.Field(TEXT("EngagedRecentTurns"), P.EngagedRecentTurns);
-		V.Field(TEXT("NearLineGap"), P.NearLineGap);
-		V.Field(TEXT("WalkSlack"), P.WalkSlack);
-		V.Field(TEXT("WalkTilesPerTurn"), P.WalkTilesPerTurn);
-		V.Field(TEXT("PartialShare"), P.PartialShare);
-		V.Field(TEXT("ExpandGrowPct"), P.ExpandGrowPct);   // 神谕重构（L9c）
-		V.Field(TEXT("PreachGrowPct"), P.PreachGrowPct);
-		V.Field(TEXT("ExploreGrowPct"), P.ExploreGrowPct);
-		V.Field(TEXT("RegardGrowPct"), P.RegardGrowPct);
-		V.Field(TEXT("FarWalkPerTier"), P.FarWalkPerTier);
-		V.Field(TEXT("FallbackTurns"), P.FallbackTurns);
-		V.Field(TEXT("FallbackProgressLine"), P.FallbackProgressLine);
-		V.Field(TEXT("FallbackDivinityPerTier"), P.FallbackDivinityPerTier);
-		V.Field(TEXT("GuideTurns"), P.GuideTurns);
-		V.Field(TEXT("GuideBoost"), P.GuideBoost);
-		V.Field(TEXT("GazeRefuseDispleasure"), P.GazeRefuseDispleasure);
-		V.Field(TEXT("GazeRefuseFaith"), P.GazeRefuseFaith);
-		V.Field(TEXT("GazeCooldownTurns"), P.GazeCooldownTurns);
-		V.Field(TEXT("GazeFailDivinityPerTier"), P.GazeFailDivinityPerTier);
-		V.Field(TEXT("GazeReasonLine"), P.GazeReasonLine);
 	}
 
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)
@@ -1332,9 +1273,6 @@ namespace
 		V.Field(TEXT("OwnFaithShield"), P.OwnFaithShield);
 		V.Field(TEXT("OracleDoneFaith"), P.OracleDoneFaith);
 		V.Field(TEXT("OracleDoneDread"), P.OracleDoneDread);
-		V.Field(TEXT("ChosenCityFaith"), P.ChosenCityFaith);
-		V.Field(TEXT("ChosenCityDread"), P.ChosenCityDread);
-		V.Field(TEXT("BacklashDread"), P.BacklashDread);
 		V.Field(TEXT("OfferDread"), P.OfferDread);
 	}
 

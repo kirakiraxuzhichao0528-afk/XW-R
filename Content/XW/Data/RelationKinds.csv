@@ -113,7 +113,6 @@ Leverage,Bond,Secret,Yes,Person,,,Yes,,,Person
 Eyes,Bond,Secret,Yes,Person,,,Yes,,,Person
 Chosen,Divine,Chosen,Yes,Person,,,Yes,,,God
 Displeasure,Divine,Displeasure,,Person,,,Yes,,,God
-DispleasureCiv,Divine,Displeasure,,Civilization,,,Yes,,,God
 Ally,Nation,Alliance,Yes,Civilization,,Yes,Yes,,,Civilization
 VassalOf,Nation,Suzerainty,Yes,Civilization,Yes,,Yes,,,Civilization
 Legitimacy,Stance,Legitimacy,,Civilization,,,Yes,,,Person

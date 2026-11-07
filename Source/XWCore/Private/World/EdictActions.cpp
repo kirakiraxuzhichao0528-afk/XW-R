@@ -420,16 +420,7 @@ namespace
 			if (!XWCityPlans::IsKnown(PlanItemOf(C))) { return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem")); }
 		}
 		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免（L4-2）
-		if (Id == TEXT("DeceiveOracle")) { return XWOracles::CheckDeceive(World, Civ, C.bFlag); }
-		if (Id == TEXT("SettleOracle")) { return XWOracles::CheckSettle(World, Civ, C.bFlag); }   // 保底：献上代价销卡（L9c 神谕重构；bFlag = 支线）
 		if (Id == TEXT("Shelter") && (!Target || Target->Civilization.IsSet() || !XWCamps::GetClan(World, C.Target).IsSet())) { return Fail(TEXT("NotInCamp"), TEXT("Command.EdictNotInCamp")); }   // 收留（L5c）：点营地里的族人   // 欺瞒神谕（L5b）：bFlag true = 谎报完成，false = 拖着
-		if (Id == TEXT("PursueOracle"))   // 办神谕（L5b）：手上有这一条、还没派人；bFlag = 办支线（L9c 神谕过期）
-		{
-			const FOracleSeat* S = XWOracles::FindCivSeat(World, Civ);
-			const FOracleTask* T = S ? (C.bFlag ? &S->Side : &S->Main) : nullptr;
-			if (!T || !T->IsSet()) { return Fail(TEXT("NoOracle"), TEXT("Command.OracleNoMain")); }
-			if (T->Errand != INDEX_NONE && XWErrands::Find(World, T->Errand) && XWErrands::Find(World, T->Errand)->Status == EErrandStatus::Active) { return Fail(TEXT("AlreadySent"), TEXT("Command.OracleAlreadySent")); }
-		}
 		if (Id == TEXT("Quarantine") || Id == TEXT("Reopen"))   // 闭城、开城（灾害，L7c）：本国的城；闭着的不能再闭、开着的不能再开
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
@@ -655,14 +646,6 @@ namespace
 		else if (Id == TEXT("Shelter"))   // 收留（L5c）：族群里认同犹格文明够了的人排进首都的队列
 		{
 			Count = FMath::Max(1, XWCamps::Shelter(World, Civ, C.Target));
-		}
-		else if (Id == TEXT("DeceiveOracle"))   // 欺瞒神谕（L5b）
-		{
-			XWOracles::Deceive(World, Civ, C.bFlag);
-		}
-		else if (Id == TEXT("SettleOracle"))   // 保底（L9c 神谕重构）：首都库一件档位以上的物或国库神性，按普通评价办成
-		{
-			XWOracles::Settle(World, Civ, C.bFlag);
 		}
 		else if (Id == TEXT("Execute"))
 		{

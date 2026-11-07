@@ -324,9 +324,6 @@ bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)
 	Out.Belief = XWStances::GetMainGod(World, Person);
 	if (Out.Belief.IsSet()) { Out.Faith = XWStances::GetFaith(World, Person, Out.Belief); }
 	Out.FaithLead = FMath::Max(0.0f, Out.Faith - FaithSecond);
-	TArray<FNetNode> Choosers;   // 神选：神 → 人的身份「神选」（直接读关系网络，不调神谕：神谕调名分，能力挂在名分那张卡下，2026-10-26 拆互相调用）
-	XWNetwork::FindSubjectsToward(World, FNetNode::Of(Person), TEXT("Chosen"), Choosers);
-	for (const FNetNode& N : Choosers) { if (N.AsGod().IsSet() && XWNetwork::HasLabel(World, N, TEXT("Chosen"), FNetNode::Of(Person))) { Out.Chosen = N.AsGod(); break; } }
 	return true;
 }
 

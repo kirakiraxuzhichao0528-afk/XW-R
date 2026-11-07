@@ -219,7 +219,6 @@ namespace
 		void ListSacrifice(FCivilizationHandle Civ, FCityHandle Decider)
 		{
 			TArray<FXWCommand> Candidates;
-			if (!Decider.IsSet()) { XWOracles::GatherOfferCandidates(World, Civ, Candidates); }
 			if (Candidates.Num() == 0) { return; }
 			FTry T;
 			for (const FXWCommand& C : Candidates) { Try(C, T); }
@@ -1987,7 +1986,6 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	{
 		Me->SetStringField(TEXT("name"), City->Name);
 		Me->SetStringField(TEXT("civilization"), CivName(World, City->Civilization));
-		Me->SetStringField(TEXT("oracle"), XWOracles::DescribeHand(World, City->Civilization));   // 本国手上的神谕（D-3d）
 		if (City->bIsCapital) { Me->SetBoolField(TEXT("capital"), true); }
 		Me->SetField(TEXT("tile"), TileValue(World, City->CenterTile));
 		Me->SetStringField(TEXT("governor"), PersonName(World, XWGovernor::GetGovernor(World, *City)));
@@ -2291,7 +2289,6 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	{
 		Me->SetStringField(TEXT("name"), Civ->Name);
 		Me->SetStringField(TEXT("god"), GodName(World, Civ->PrimaryGod));
-		Me->SetStringField(TEXT("oracle"), XWOracles::DescribeHand(World, Obs.Civ));   // 手上的神谕（D-3d）
 		Me->SetStringField(TEXT("capital"), CityName(World, World.GetCities().GetCapitalOf(Obs.Civ)));
 	}
 	Me->SetStringField(TEXT("king"), PersonName(World, Obs.Issuer));

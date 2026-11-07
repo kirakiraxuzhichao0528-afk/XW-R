@@ -9,7 +9,6 @@
    {"Type": "Utility", "Decision": "King.Research"},
    {"Type": "Action", "Leaf": "Diplomacy"},
    {"Type": "Action", "Leaf": "Methods"},
-   {"Type": "Action", "Leaf": "Sacrifice"},
    {"Type": "Action", "Leaf": "Gift"}
   ]
  }

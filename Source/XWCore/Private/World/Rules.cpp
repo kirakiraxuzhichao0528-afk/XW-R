@@ -281,27 +281,6 @@ namespace
 		Out.Add(C);
 	}
 
-	/**
-	 * 献祭（玩家介入 D-2c / D-3d）：王 / 城主从自己管的候选里挑，一个主持者、一个祭品各一场。
-	 * 先做手上的神谕：能推进它、国库神性（减去本国进行中的仪式还要付的）够付全程的，挑到够数为止；
-	 * 节制牌献本国的人要先挑人口超住房的城（本国都不超才随便哪座）。
-	 * 再照常：够祈愿全程 ×「祈愿留钱倍数」就祈愿（那座城安宁度不够需求选安宁，否则产出），否则血饲；血饲没开时祈愿够付全程也献。
-	 * 本国的人、供品只在神谕要时献；不带奇珍。不献的倒下的敌人照旧由普通人处决
-	 */
-	void DecideSacrifice(const FXWWorld& World, const TArray<FXWCommand>& Actions, FCivilizationHandle CivHandle, TArray<FXWCommand>& Out)
-	{
-		// 献上（第一版落地 L5b）：手上的主线神谕要献上时，从候选里献一个（倒下的敌人、怪物先，档 1~2 也可以献库里的东西；不献本国的人）
-		bool bPerson = false;
-		if (!XWOracles::WantsOffer(World, CivHandle, &bPerson)) { return; }
-		const FXWCommand* Pick = nullptr;
-		for (const FXWCommand& C : Actions)
-		{
-			if (C.Verb != ECommandVerb::Sacrifice) { continue; }
-			if (C.Target.IsSet()) { Pick = &C; break; }
-			if (!bPerson && !Pick) { Pick = &C; }
-		}
-		if (Pick) { Order(Out, *Pick, XWText::Str(TEXT("Rule.Why.ForOracle"))); }
-	}
 
 
 	/**
@@ -859,7 +838,6 @@ namespace
 			};
 			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("AITree.King.Diplomacy"));
 			Add(TEXT("Methods"), [](FKingTreeContext& X) { DecideMethods(X.Obs, X.Out); }, TEXT("AITree.King.Methods"));
-			Add(TEXT("Sacrifice"), [](FKingTreeContext& X) { DecideSacrifice(X.World, X.Obs.Actions, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Sacrifice"));
 			Add(TEXT("Gift"), [](FKingTreeContext& X) { DecideGift(X.World, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Gift"));
 		}
 	};
@@ -1563,8 +1541,6 @@ namespace
 	}
 
 	bool DoScout(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
-	bool DoOracle(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd);
-	int32 OracleDest(const FXWWorld& World, FPersonHandle Who, const FOracleWalkGoal& Goal);
 
 	bool PersonDoJob(FPersonTreeContext& C)
 	{
@@ -1591,7 +1567,6 @@ namespace
 		case EPersonJobKind::Expedition: bHandled = DoExpedition(World, Handle, P, Obs, *Job, Stats, Out, WhyEnd); break;
 		case EPersonJobKind::Garrison:  bHandled = DoGarrison(World, Handle, P, Obs, *Job, Out, WhyEnd); break;
 		case EPersonJobKind::Scout:     bHandled = DoScout(World, Handle, P, Obs, *Job, Out, WhyEnd); break;   // 探路（L8c6-4：别国也派）
-		case EPersonJobKind::Oracle:    bHandled = DoOracle(World, Handle, P, Obs, *Job, Out, WhyEnd); break;   // 办神谕（L9c 神谕过期）
 		case EPersonJobKind::Return:    ReturnHome(World, Handle, P, Obs, XWText::Str(TEXT("Rule.Why.Recalled")), Out); bHandled = true; break;   // 召回：一路回城（L9c 第 11 行界面）
 		default: break;   // 其余工作 d3 起逐种加
 		}
@@ -3566,9 +3541,7 @@ namespace
 		});
 		if (!bAny) { return false; }
 		FPersonObservation Obs = XWObserve::ObservePerson(World, H);
-		// 手上的主线神谕要献上时，倒下的人和怪物先不处决，留给王献（第一版落地 L5b）
-		const bool bKeep = XWOracles::WantsOffer(World, P->Civilization);
-		auto Spare = [bKeep](FPersonHandle) { return bKeep; };
+		auto Spare = [](FPersonHandle) { return false; };   // 原来留给王献给神谕（模板神谕 2026-11-07 删，D1-7）
 		// 俘获（第一版落地 L7b）：倒下的是信徒以上的就俘，凡人处决；投降的一律俘（L8c7-1，用户定，L7b 待审 h9）
 		auto FindExecute = [&Spare, &World](const FPersonObservation& O)
 		{
@@ -4383,15 +4356,6 @@ namespace
 				auto Unfit = [&World, Thr, Ahead](const FCandidate& C) { const FPerson* P = World.GetEntities().FindPerson(C.Person); return P && P->Rank == ESequenceRank::Believer && P->ReasonCapacity + Ahead < Thr; };
 				Candidates.StableSort([&Unfit](const FCandidate& A, const FCandidate& B) { return !Unfit(A) && Unfit(B); });
 			}
-		}
-		TArray<FOracleEdictWant> OracleWants;   // 手上的栽培神谕：它的目标先试（L9c 神谕过期）
-		XWOracles::GetEdictWants(World, CivHandle, OracleWants);
-		for (const FOracleEdictWant& W : OracleWants)
-		{
-			const FOracleTemplate* Def = XWOracles::Find(W.Template);
-			if (!Def || Def->Kind != EOracleKind::Cultivate || W.Target.Kind != ENetNodeKind::Person) { continue; }
-			const int32 At = Candidates.IndexOfByPredicate([&W](const FCandidate& C) { return C.Person == W.Target.AsPerson(); });
-			if (At > 0) { const FCandidate Front = Candidates[At]; Candidates.RemoveAt(At); Candidates.Insert(Front, 0); }
 		}
 		for (const FCandidate& Cand : Candidates)
 		{
@@ -5373,121 +5337,10 @@ namespace
 
 	// ---- 办神谕（L9c 神谕过期，2026-10-30 用户定乙：小队按种类去办；神选自己办）----
 
-	/** 往哪一格走：目标格站得进去、探过就是它；否则挑离目标最近的、探过的、站得进去的陆地格（目标是人：站到他旁边；目标没探过：走到探过的边上） */
-	int32 OracleDest(const FXWWorld& World, FPersonHandle Who, const FOracleWalkGoal& Goal)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(Who);
-		const FCivilizationKnowledge* Known = P ? World.GetKnowledge(P->Civilization) : nullptr;
-		if (!P || !Known || !World.GetGrid().IsValidIndex(Goal.Tile)) { return INDEX_NONE; }
-		// 从他现在的位置（在城里就从城中心）洪泛：探过、不是水、不是城中心、进得去国境的陆地；取离目标最近的那格（L9c 神谕重构：原来挑「离目标最近的探过的格」常常走不到，小队一直 NoPath）
-		const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(Who));
-		const int32 Start = P->IsOnMap() ? P->TileIndex : Home ? Home->CenterTile : INDEX_NONE;
-		if (Start == INDEX_NONE) { return INDEX_NONE; }
-		auto Passable = [&](int32 T) { return Known->IsExplored(T) && !World.GetMap().GetTile(T).IsWater() && !World.IsCityCenter(T) && XWDiplomacy::MayEnterTerritory(World, Who, T); };
-		TSet<int32> Seen;
-		TArray<int32> Frontier = { Start };
-		Seen.Add(Start);
-		int32 Best = INDEX_NONE, BestD = MAX_int32;
-		for (int32 Head = 0; Head < Frontier.Num() && Frontier.Num() < 4000; ++Head)
-		{
-			const int32 T = Frontier[Head];
-			if (T != Start || P->IsOnMap())
-			{
-				const int32 D = World.GetGrid().GetDistance(T, Goal.Tile);
-				if (D < BestD && (T == P->TileIndex || World.CanStandAt(Who, T))) { BestD = D; Best = T; }
-				if (D == 0) { break; }
-			}
-			TArray<int32> Next;
-			World.GetGrid().GetNeighbors(T, Next);
-			for (int32 N : Next) { if (!Seen.Contains(N) && Passable(N)) { Seen.Add(N); Frontier.Add(N); } }
-		}
-		return Best;
-	}
 
-	/** 办神谕的人这回合做什么：去处每回合问神谕（目标会挪）；挨着要打的人就打，否则往那走；到了就等着（神谕判完成）；神谕办完或不用走了收工 */
-	bool DoOracle(const FXWWorld& World, FPersonHandle Handle, const FPerson& P, const FPersonObservation& Obs, FPersonJob& Job, TArray<FXWCommand>& Out, FJobEnd& OutWhyEnd)
-	{
-		const FOracleWalkGoal Goal = XWOracles::GetWalkGoal(World, Handle);
-		if (Goal.Mode == EOracleWalk::None) { OutWhyEnd.Set(TEXT("OracleDone")); return false; }
-		if (Goal.Mode == EOracleWalk::Scout) { return DoScout(World, Handle, P, Obs, Job, Out, OutWhyEnd); }
-		const FString Why = XWText::Str(TEXT("Rule.Why.Oracle"));
-		if (Goal.Mode == EOracleWalk::Fight && World.GetGrid().GetDistance(P.TileIndex, Goal.Tile) <= 1)
-		{
-			if (const FXWCommand* Hit = Obs.Actions.FindByPredicate([&Goal](const FXWCommand& C) { return C.Verb == ECommandVerb::Attack && C.Tile == Goal.Tile; })) { Order(Out, *Hit, Why); return true; }
-		}
-		const int32 Dest = OracleDest(World, Handle, Goal);
-		if (Dest == INDEX_NONE) { OutWhyEnd.Set(TEXT("NoPath")); return false; }
-		Job.TargetTile = Dest;
-		if (P.TileIndex == Dest) { return true; }   // 到了：等着
-		return MoveToward(World, Handle, P, Obs, Dest, Why, Out, &OutWhyEnd);
-	}
 
-	/** 给这个人排上「办神谕」：在城里的先出城（朝去处那边的出口），在地图上的直接换上 */
-	void SendOracleWalker(FXWWorld& World, FRuleStats& Stats, FPersonHandle Who)
-	{
-		const FPerson* P = World.GetEntities().FindPerson(Who);
-		const FOracleWalkGoal Goal = XWOracles::GetWalkGoal(World, Who);
-		if (!P || Goal.Mode == EOracleWalk::None) { return; }
-		FPersonJob Job;
-		Job.Kind = EPersonJobKind::Oracle;
-		Job.Home = P->FromCity.IsSet() ? P->FromCity : World.GetCities().GetCityOf(Who);
-		Job.SinceTurn = World.GetCurrentTurn();
-		Job.TargetTile = Goal.Mode == EOracleWalk::Scout ? INDEX_NONE : OracleDest(World, Who, Goal);
-		if (P->IsOnMap()) { World.PersonJobs.Add(Who, Job); return; }
-		FXWCommand Leave;
-		const int32 Toward = Job.TargetTile != INDEX_NONE ? Job.TargetTile : Goal.Tile;
-		if (!FindExit(World, Who, Toward, Leave)) { return; }
-		Leave.Reason = XWText::Str(TEXT("Rule.Why.Oracle"));
-		if (IssueOne(World, Stats, Leave)) { World.PersonJobs.Add(Who, Job); ++Stats.Dispatched; }
-	}
 
-	/** 派人树的叶子「办神谕」：本国手上的神谕要走路的，派去办的小队出门；本国的神选办自己的支线（玩家的国只动小队） */
-	void DispatchOracleWalkers(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
-	{
-		const bool bPlayer = World.IsPlayerControlled(CivHandle) && !World.bAutopilot;
-		TArray<FPersonHandle> Walkers;
-		for (const FOracleSeat& S : World.Oracles.Seats)
-		{
-			if (S.bClosed) { continue; }
-			if (S.IsPerson())
-			{
-				const FPersonHandle H = S.Receiver.AsPerson();
-				const FPerson* P = World.GetEntities().FindPerson(H);
-				if (bPlayer || !P || P->Civilization != CivHandle || P->bProtagonist || H == World.GetKingOf(CivHandle) || !XWLifeStage::IsAdult(*P) || XWErrands::IsBusy(World, H)) { continue; }
-				if (const FPersonJob* J = World.PersonJobs.Find(H); J && J->Kind != EPersonJobKind::Improve && J->Kind != EPersonJobKind::Scout) { continue; }   // 建城、救人、出征、驻守的不叫走
-				if (XWOracles::NeedsWalkers(World, S, S.Side)) { Walkers.Add(H); }
-				continue;
-			}
-			if (S.Receiver.AsCivilization() != CivHandle) { continue; }
-			for (const FOracleTask* T : { &S.Main, &S.Side })
-			{
-				const FErrand* E = T->IsSet() && T->Errand != INDEX_NONE ? XWErrands::Find(World, T->Errand) : nullptr;
-				if (!E || E->Status != EErrandStatus::Active || !XWOracles::NeedsWalkers(World, S, *T)) { continue; }
-				Walkers.Add(E->Leader);
-				Walkers.Append(E->Members);
-			}
-		}
-		for (FPersonHandle H : Walkers)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			const FPersonJob* J = World.PersonJobs.Find(H);
-			if (!P || !P->IsStanding() || P->Civilization != CivHandle || (J && J->Kind == EPersonJobKind::Oracle)) { continue; }
-			World.PersonJobs.Remove(H);
-			SendOracleWalker(World, Stats, H);
-		}
-	}
 
-	/** 神谕「开拓」那一阶读：从首都起找得到能建城的空地（L9c 神谕过期；神谕不往上调规则兜底，这里登记） */
-	bool OracleSiteProbe(const FXWWorld& World, FCivilizationHandle Civ)
-	{
-		XW_DIAG_SCOPE("Oracle: SiteProbe");   // 性能：开拓那一阶在手时每回合判一次
-		const FCity* Cap = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
-		if (!Cap) { return false; }
-		TArray<int32> Ring;
-		World.GetGrid().GetNeighbors(Cap->CenterTile, Ring);
-		return FindCitySite(World, Civ, Cap->CenterTile, Ring, TakenTargets(World, FPersonHandle()), World.GetKingOf(Civ)).Tile != INDEX_NONE;
-	}
-	struct FOracleSiteHook { FOracleSiteHook() { XWOracles::SetSiteProbe(&OracleSiteProbe); } } GOracleSiteHook;
 
 	/** 派人树的叶子：原来的函数原样调用；「做成」= 这一步下了至少一条令（g6b 的「精英照大模型的答案派」2026-10-29 删了） */
 	struct FDispatchLeaves
@@ -5506,7 +5359,6 @@ namespace
 				}, Note);
 			};
 			Add(TEXT("Rescue"), &DispatchRescuers, TEXT("AITree.Dispatch.Rescue"));
-			Add(TEXT("Oracle"), &DispatchOracleWalkers, TEXT("AITree.Dispatch.Oracle"));   // 办神谕的小队、神选出门（L9c 神谕过期）
 			Add(TEXT("Expedition"), &DispatchExpedition, TEXT("AITree.Dispatch.Expedition"));
 			Add(TEXT("FoundCity"), &DispatchSettler, TEXT("AITree.Dispatch.FoundCity"));
 			Add(TEXT("Improve"), &DispatchJobs, TEXT("AITree.Dispatch.Improve"));
@@ -5620,7 +5472,6 @@ namespace
 		}
 		else
 		{
-			DispatchOracleWalkers(World, CivHandle, Stats);   // 玩家下了「办神谕」的小队照样出门（AI 复用玩家系统；神选不替玩家动）
 			XW_TICK(StaffSpecialists(World, CivHandle, Stats));   // 城里的岗位自动排（L9c 神授，用户定首都也自动；锁了岗的不动）
 		}
 
@@ -6046,7 +5897,6 @@ const TCHAR* GetPersonJobKindName(EPersonJobKind Kind)
 	case EPersonJobKind::Expedition: return XWText::Ptr(TEXT("Enum.EPersonJobKind.Expedition"));
 	case EPersonJobKind::Scout:     return XWText::Ptr(TEXT("Enum.EPersonJobKind.Scout"));
 	case EPersonJobKind::Garrison:  return XWText::Ptr(TEXT("Enum.EPersonJobKind.Garrison"));
-	case EPersonJobKind::Oracle:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Oracle"));
 	case EPersonJobKind::Return:    return XWText::Ptr(TEXT("Enum.EPersonJobKind.Return"));
 	default:                        return TEXT("?");
 	}
@@ -6066,7 +5916,6 @@ const TCHAR* GetPersonJobKindId(EPersonJobKind Value)
 	case EPersonJobKind::Expedition: return TEXT("Expedition");
 	case EPersonJobKind::Scout: return TEXT("Scout");
 	case EPersonJobKind::Garrison: return TEXT("Garrison");
-	case EPersonJobKind::Oracle: return TEXT("Oracle");
 	case EPersonJobKind::Return: return TEXT("Return");
 	default: return TEXT("?");
 	}

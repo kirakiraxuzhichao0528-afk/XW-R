@@ -2483,7 +2483,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XW_TICK(XWLoyalty::TickYearPacify(*this));   // 攻下的城：怀柔、教化在管的结算（5k）
 		XW_TICK(XWRevenue::TickYear(*this));   // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
 		XW_TICK(XWMemorials::TickYear(*this));   // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）
-		XW_TICK(XWOracles::TickYear(*this));   // 神谕：神的不满回落、满了反噬（第一版落地 L5b）
+		XW_TICK(XWOracles::TickYear(*this));   // 神谕：犹格对主角的不满回落、满了反噬（模板神谕 2026-11-07 删，D1-7）
 	}
 
 	XW_TICK(XWCivBirth::TickCivilizationBirth(*this));
@@ -2537,7 +2537,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// 地上的东西（死者掉的装备等）：有文明的人站上去就捡，传回他文明最近的城（ER-6-11c d）
 	XW_TICK(XWEquip::TickPickup(*this));
 	XW_TICK(XWResources::TickGroundLoot(*this));   // 地上的资源堆（D-2a；L5b 从献祭挪来）
-	XW_TICK(XWOracles::Tick(*this));   // 神谕：神选、判完成与到期、三选一（第一版落地 L5b）
 
 	// 探索（第一版落地 L5d，合并原挖宝与神迹闯关）：开局放探索点、走近发现、落叶之地探查与再落、各队的章节
 	XW_TICK(XWExploration::TickTurn(*this));

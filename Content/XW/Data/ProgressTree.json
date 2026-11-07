@@ -99,14 +99,6 @@
 					"id": "Shelter"
 				},
 				{
-					"type": "Edict",
-					"id": "PursueOracle"
-				},
-				{
-					"type": "Edict",
-					"id": "SettleOracle"
-				},
-				{
 					"type": "Policy",
 					"id": "Direction.Food"
 				},
@@ -1473,10 +1465,7 @@
 				"Star.Nightingale"
 			],
 			"unlocks": [
-				{
-					"type": "Edict",
-					"id": "DeceiveOracle"
-				}
+				
 			]
 		},
 		{
