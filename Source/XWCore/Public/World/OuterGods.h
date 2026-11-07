@@ -145,16 +145,6 @@ struct FOuterGodParams
 	/** 每回合朝原点走多远（⏳ 占位） */
 	float BaseApproachPerTurn = 0.6f;
 
-	/**
-	 * ⭐⭐ 响动对逼近速度的加成。
-	 *
-	 * ```
-	 * 这一回合的速度 = Base × (1 + Scale × 响动 / 阈值)
-	 * ```
-	 *
-	 * ⚠️ 于是「世界越吵，外神来得越快」不是一句设定，是一条乘法。
-	 */
-	float ClamorApproachScale = 1.5f;
 
 	/** ⭐ 场外外神开局撒在这个距离区间里（⏳ 占位；⚠️ 每局随机 → 到达顺序不同） */
 	float OffstageMinStartDistance = 140.0f;
@@ -176,50 +166,11 @@ struct FOuterGodParams
 	/** ⚠️ 被驱逐后被推回到多远 —— ⭐ 它**会回来** */
 	float BanishDistance = 200.0f;
 
-	/**
-	 * ⏳ AI 攒到多少战力才敢动神（M7.5，占位）。
-	 *
-	 * ⚠️⚠️ 打输了是**要死人**的（走真演算器）—— ⭐ 所以这条线宁可保守。
-	 */
-	float GodHuntPowerRatio = 1.2f;
-
-	/**
-	 * ⭐⭐ 星辰态按几成算响动（⏳ 占位 0.35）。
-	 *
-	 * ⚠️⚠️ 这个数字**就是交涉的全部动机** —— 它要是等于 1，
-	 *    「把神请到天上去」就变成了一句没有后果的设定。
-	 */
-	float StarClamorRatio = 0.35f;
-
-	// --- 交涉（⏳ 全是占位系数，2026-09-05 用户定：占位判定 + 留接口）------
-
-	float NegotiateBase = 0.35f;
-
-	/** ⭐ 听得懂话才谈得成 —— 乘在新神的清醒度上 */
-	float NegotiateLucidityWeight = 0.30f;
-
-	/**
-	 * ⭐ 邻居合不合得来 —— 乘在「与场上已有神的平均耦合度 − 0.5」上。
-	 *
-	 * ⚠️⚠️ **不能用「与犹格的耦合度」**：犹格万能兼容，耦合度恒为 1，
-	 *    ⭐ 那条判定会永远返回同一个数 —— 看上去在算，其实是个常数。
-	 */
-	float NegotiateCouplingWeight = 0.40f;
-
-	/** ⚠️ 世界越吵，越难谈 —— 乘在「响动 / 阈值」上，⭐ 是**减**项 */
-	float NegotiateClamorWeight = 0.25f;
-
-	/** ⚠️ 成功率夹在这个区间里 —— ⭐ 谁也不该是必成或必败 */
-	float NegotiateMinChance = 0.05f;
-	float NegotiateMaxChance = 0.95f;
 
 	// --- 动手 -----------------------------------------------------------
 
 	/** ⭐⭐ 要几位准神才能在**地球外拦截**（⏳ 占位） */
 	int32 QuasiGodsToIntercept = 3;
-
-	/** ⚠️ 一次驱逐产生多少响动（⏳ 占位）—— ⭐ 动用神力是要付账的 */
-	float BanishClamor = 12.0f;
 
 	// --- ⭐⭐ 呓语（XY-4 / XY-5，2026-09-21 用户定）---------------------
 
@@ -271,28 +222,6 @@ struct FOuterGodParams
 };
 
 
-/** ⭐ 一次交涉的结果 —— ⚠️ 把算出来的数**带出来**，别只给一个 bool */
-struct FNegotiationOutcome
-{
-	bool bAccepted = false;
-
-	/** ⭐ 算出来的成功率 —— ⚠️ 面板要看得见"为什么谈崩了" */
-	float Chance = 0.0f;
-
-	/** ⭐ 这一次掷出来的数 */
-	float Roll = 0.0f;
-
-	/** ⏳ 一句话说明 —— ⭐ M10 接 LLM 之后这里是神自己的话 */
-	FString Note;
-};
-
-/**
- * ⭐⭐ 交涉的**判定器** —— 2026-09-05 用户定：「先做个占位判定，也要留接口」。
- *
- * ⏳ 默认是下面那套加权掷骰；⭐ M10 接 LLM 时**只换这一处**，
- *    降临流程本身一行都不用动。
- */
-using FNegotiationJudge = TFunction<FNegotiationOutcome(FGodHandle, FXWWorld&)>;
 
 
 /**
@@ -360,26 +289,13 @@ namespace XWOuterGods
 	 */
 	XWCORE_API bool TickBarrier(FXWWorld& World);
 
+	/** 让一位场外的神降临：挂到天上（`Star`）并投影；交涉 2026-11-07 删（D1-3）。@return 这一回合是否真的到了 */
+	XWCORE_API bool Arrive(FGodHandle God, FXWWorld& World);
+
 	/** ⭐ 现在挡着吗 —— ⚠️ 挡着的时候到达的外神一律进 `Star`，不走交涉 */
 	XWCORE_API bool IsBarrierUp(const FXWWorld& World);
 
-	/**
-	 * ⭐⭐ 犹格与一位刚到的神**交涉**。
-	 *
-	 * ⚠️ 只算结果，不改状态 —— ⭐ 改状态的是 `Arrive`。
-	 */
-	XWCORE_API FNegotiationOutcome Negotiate(FGodHandle God, FXWWorld& World);
 
-	/**
-	 * ⭐⭐ 让一位场外的神**降临**：先交涉，再按结果安置。
-	 *
-	 * ⚠️⚠️ **谈成谈崩都只到 `Star`**（用户定：神不落地）——
-	 *    ⭐ 两条结果**只差一个 `bDefiant` 标记**，
-	 *    ⏳ 谈崩没有后果，待重新设计。🔗 Q-043
-	 *
-	 * @return 交涉的结果
-	 */
-	XWCORE_API FNegotiationOutcome Arrive(FGodHandle God, FXWWorld& World);
 
 
 	// --- ⭐⭐ 呓语（XY-4 / XY-5）------------------------------------------
@@ -463,33 +379,4 @@ namespace XWOuterGods
 	XWCORE_API EExpulsionResult Expel(FGodHandle God, EExpulsion Kind, FXWWorld& World,
 		const TArray<FPersonHandle>& Attackers = TArray<FPersonHandle>());
 
-	/**
-	 * ⭐⭐ 最小版「**AI 会去打外神**」（M7.5）。
-	 *
-	 * ⚠️⚠️ 接这一段不是为了好玩 —— ⭐ `Expel` 在此之前
-	 *    **没有任何生产调用方**，⚠️ 而杀神的**唯一路径**就是它。
-	 *
-	 * ```
-	 * 600 回合长跑：到过场的神 16 位，⚠️ **神死 0** —— 靶子要 3
-	 * ```
-	 *
-	 * ⭐⭐ 所以不接的话，「神死 ≥ 3」**永远到不了** ——
-	 *    ⚠️ 那不是数值问题，是**路不通**。
-	 *
-	 * ⏳ 判据极简（占位）：**解锁了 + 攒得出一支打得过的队伍** → 动手。
-	 * 🔗 真正的开战决策在 M8 的效用 AI。
-	 *
-	 * @return 这一回合弄死了几位
-	 */
-	XWCORE_API int32 TickGodHunt(FXWWorld& World);
-
-	/**
-	 * ⭐⭐ 这位神此刻按几成算响动。
-	 *
-	 * ```
-	 * Beyond   0        ⚠️ 还没到，不吵
-	 * Star     打折     ⏳ 这个折扣**没有参照物**，数值待重定（🔗 Q-041）
-	 * ```
-	 */
-	XWCORE_API float GetClamorScale(const FGod& God, const FOuterGodParams& Params);
 }

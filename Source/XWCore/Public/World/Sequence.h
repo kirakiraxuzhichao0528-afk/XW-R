@@ -132,13 +132,6 @@ struct FSequenceParams
 	// --- ⭐⭐ 准神的神话生物形态（M6.5，用户定：可切换 + 有代价）------
 
 	/**
-	 * ⭐⭐ 展开神话形态每回合往**响动**里灌多少（⏳ 占位）。
-	 *
-	 * ⚠️ 这填上了 M6.4 那个正读 0 的 `动用神力` 来源。
-	 */
-	float MythicFormClamorPerTurn = 8.0f;
-
-	/**
 	 * ⚠️ 展开神话形态每回合烧掉多少**他自己的理性**（⏳ 占位）。
 	 *
 	 * ⚠️⚠️ 烧掉的理性**回犹格的池子**，不是凭空消失 ——
@@ -290,7 +283,7 @@ namespace XWSequence
 
 
 	/** ⭐ 每回合结算神话形态的代价 */
-	XWCORE_API float TickMythicForms(FXWWorld& World);
+	XWCORE_API void TickMythicForms(FXWWorld& World);
 
 	/**
 	 * ⚠️⚠️ 一个人死了 —— ⭐ 他容纳的特质**回到"可抢"**（用户 2026-09-04 定）。

@@ -161,7 +161,6 @@ namespace
 	{
 		const TArray<FString>& A = E.Args;
 		UE_LOG(LogTemp, Log, TEXT("[XW.Story] %s effect: %s"), *Story.Id, *E.Text);
-		if (E.Name == TEXT("AddClamor")) { World.PendingStoryClamor += FCString::Atof(*A[0]); return; }
 		if (E.Name == TEXT("ScheduleStory"))
 		{
 			FStoryScheduled& S = World.StoryState.Scheduled.AddDefaulted_GetRef();

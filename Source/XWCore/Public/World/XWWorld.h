@@ -35,7 +35,6 @@
 #include "World/Pantheon.h"
 #include "World/Serenity.h"
 #include "World/TradeRoutes.h"
-#include "World/Clamor.h"
 #include "World/OuterGods.h"
 #include "World/CombatStats.h"
 #include "World/Combat.h"
@@ -734,9 +733,6 @@ public:
 	/** ⭐ 途径养成的可调参数（M6.3-3） */
 	// ⭐ 2026-09-21：`FPathwayTrainingParams` 随养成废除整个删掉（五个字段全是养成的）。
 
-	/** ⭐⭐ 响动的可调参数（M6.4，L1-4） */
-	FClamorParams ClamorParams;
-
 	/** ⭐⭐ 外神逼近与降临的可调参数（M6.6） */
 	FOuterGodParams OuterGodParams;
 
@@ -776,18 +772,6 @@ public:
 	 */
 	FCombatTurnReport LastCombatReport;
 
-	/**
-	 * ⭐ 这一回合打架攒下的响动，⚠️ 等 `TickClamor` 来取（M7.3）。
-	 *
-	 * ⚠️⚠️ 响动的各来源是**每回合全量重算的存量**，
-	 *    ⭐ 而"打了一场仗"是个**流量** —— 两种语义不能混在一个字段里。
-	 *    ⭐ 所以战斗把噪声攒在这儿，`TickClamor` 取走后清零：
-	 *       ⚠️ 一场仗只吵这一回合，⭐ 但它抬高的**地板是永久的**。
-	 */
-	float PendingCombatClamor = 0.0f;
-
-	/** 剧情的后果「加响动」攒在这里，下次响动结算时取走（玩家介入 A-3g，同 `PendingCombatClamor`） */
-	float PendingStoryClamor = 0.0f;
 
 	/**
 	 * ⭐ 最小版「AI 会去打」的总开关（M7.3）。
@@ -797,13 +781,6 @@ public:
 	 */
 	bool bAIWarPlanning = true;
 
-	/**
-	 * ⭐ 最小版「AI 会去打外神」的总开关（M7.5）。
-	 *
-	 * ⚠️⚠️ 关掉它，`Expel` 就又变回**没有调用方** ——
-	 *    ⭐ 而那正是长跑里「神死 0」的原因。
-	 */
-	bool bAIGodHunt = true;
 
 	// ⚠️ 2026-09-26：旧城防参数随 `CityDefense` 整套删除（城市攻防按规格 07 重做，旧 H-123）
 
@@ -1053,13 +1030,6 @@ public:
 	/** 这个人这回合的移动力上限：有效敏捷算出 1~5，夹进序列范围，会飞再加（信条等加成不在这里）。怪物返回自己现有的 */
 	float ComputeMaxMovement(const FPerson& Person) const;
 
-	/**
-	 * ⭐⭐ **响动** —— 本作最核心的原创机制，第一等公民（L1-4）。
-	 *
-	 * ⚠️ 它与地图、回合同级：不是某个子系统的内部状态，
-	 *    ⭐ 而是**所有子系统都往里灌、又都被它压着**的全局水位。
-	 */
-	FClamor Clamor;
 
 	/**
 	 * ⭐⭐ 这个文明的**特色区域**替换的是哪个标准区域（M6.3-2b）。

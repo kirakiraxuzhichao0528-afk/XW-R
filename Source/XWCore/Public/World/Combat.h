@@ -95,8 +95,6 @@ struct FCombatTurnReport
 	/** ⭐ 这一回合有多少人**站了起来** */
 	int32 RecoveredCount = 0;
 
-	float Clamor = 0.0f;
-
 	void Reset() { *this = FCombatTurnReport(); }
 
 	/** MF.7 存档：AI 战略层（同回合里先于战斗结算）读的是上一回合这份报告，所以要进存档 */
@@ -105,7 +103,7 @@ struct FCombatTurnReport
 		Ar << R.BattleCount << R.RampageCount;
 		XWArchive::SerializeSorted(Ar, R.RampageCivs);
 		Ar << R.DownedCount
-		   << R.ExecutedCount << R.RecoveredCount << R.Clamor;
+		   << R.ExecutedCount << R.RecoveredCount;
 		return Ar;
 	}
 };

@@ -12,7 +12,6 @@ namespace
 		float DivinityThreshold = 0.0f;
 		float CondenseCeiling = 0.0f;   // 凝聚的天花板（第一版落地 L5a-3）
 		float Upkeep = 0.0f;
-		float Clamor = 0.0f;
 		float GarrisonWeight = 1.0f;
 		float Lifespan = -1.0f;
 		int32 Quota = 0;
@@ -30,7 +29,7 @@ namespace
 
 	void SeqLoad(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Rank"), TEXT("DivinityThreshold"), TEXT("Upkeep"), TEXT("Clamor"), TEXT("GarrisonWeight"),
+		static const TArray<FString> Required = { TEXT("Rank"), TEXT("DivinityThreshold"), TEXT("Upkeep"), TEXT("GarrisonWeight"),
 			TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteNeed"), TEXT("ConstructSlots"), TEXT("OpensEra"), TEXT("Energy"), TEXT("CondenseCeiling") };
 		FXWCsvTable T;
 		XWData::LoadCsv(SeqFile, Required, T, OutErrors);
@@ -47,7 +46,6 @@ namespace
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("DivinityThreshold")), R.DivinityThreshold, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("CondenseCeiling")), R.CondenseCeiling, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Upkeep")), R.Upkeep, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("Clamor")), R.Clamor, OutErrors);
 			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("GarrisonWeight")), R.GarrisonWeight, OutErrors);
 			const FString& Life = T.Get(Row, T.FindColumn(TEXT("Lifespan")));
 			if (Life.IsEmpty()) { R.Lifespan = -1.0f; }   // 空 = 不老死
@@ -98,7 +96,6 @@ namespace
 
 float GetSequenceGarrisonWeight(ESequenceRank Rank) { return SeqRow(Rank).GarrisonWeight; }
 float GetSequenceUpkeep(ESequenceRank Rank) { return SeqRow(Rank).Upkeep; }
-float GetSequenceClamor(ESequenceRank Rank) { return SeqRow(Rank).Clamor; }
 float GetSequenceLifespan(ESequenceRank Rank) { return SeqRow(Rank).Lifespan; }
 bool CanSequenceFly(ESequenceRank Rank) { return SeqRow(Rank).bFlying; }
 ESequencePromoteNeed GetSequencePromoteNeed(ESequenceRank Rank) { return SeqRow(Rank).PromoteNeed; }

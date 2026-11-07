@@ -65,8 +65,6 @@ struct FDivineStateParams
 	 */
 	int32 TraitsPerGod = 1;
 
-	/** ⭐ 古神动用神力时往响动里灌多少。⏳ M6.4 接上 */
-	float GodPowerClamor = 50.0f;
 };
 
 

@@ -80,7 +80,7 @@
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
 | [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow | OracleGods.csv<br>Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow | 重做 | 在跑 |
 | [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Oracles.csv<br>OracleGods.csv<br>OracleArcana.csv<br>RewardPools.csv<br>Params.csv#Oracle | 重做 | 在跑 |
-| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods<br>XWCore: World/Clamor |  | 重做 | 在跑 |
+| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |
 
 ## DRIVE · 驱动（6）
 
@@ -97,7 +97,7 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [BASE.Data](WORLD/数据与工具.md) | 数据与工具 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive<br>XWCore: Core/XWText<br>XWCore: World/ThresholdAccumulator<br>XWCore: Core/XWRandom<br>XWCore: Core/XWDiag | Params.csv<br>Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
+| [BASE.Data](WORLD/数据与工具.md) | 数据与工具 | L0 |  | XWCore: Core/XWData<br>XWCore: Core/XWParams<br>XWCore: Core/XWId<br>XWCore: Core/XWArchive<br>XWCore: Core/XWText<br>XWCore: Core/XWRandom<br>XWCore: Core/XWDiag | Params.csv<br>Core.csv<br>Enums.csv<br>Content.csv<br>zh-Hans/Data.csv | 保留 | 在跑 |
 | [BASE.Documents](WORLD/文书与案.md) | 文书与案 | L2 |  | XWCore: World/Documents | Params.csv#Documents | 重做 | 部分 |
 | [BASE.Effects](WORLD/效果.md) | 效果 | L2 |  | XWCore: World/EffectExecutor<br>XWCore: World/EffectRules<br>XWCore: World/BattleEffects<br>XWCore: Entity/SkillOps<br>XWCore: Entity/StatusTable<br>XWCore: World/EffectHost<br>XWCore: World/Modifiers<br>XWCore: World/BuildingModifiers<br>XWCore: World/LandmarkModifiers | ModifierEffects.csv<br>Statuses.csv | 重做 | 在跑 |
 | [BASE.Entity](WORLD/实体表.md) | 实体表 | L1 |  | XWCore: Entity/EntityRegistry<br>XWCore: Entity/EntityHandles<br>XWCore: Entity/UnitQuery<br>XWCore: Entity/XWHandle<br>XWCore: Entity/CivilizationTypes |  | 保留 | 在跑 |

@@ -9,7 +9,6 @@
 #include "Entity/ExperienceTypes.h"
 #include "Entity/SequenceTable.h"
 #include "World/AppeasementTypes.h"
-#include "World/ThresholdAccumulator.h"
 
 /**
  * ============================================================================

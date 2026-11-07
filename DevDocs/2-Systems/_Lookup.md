@@ -206,7 +206,6 @@
 | `XWCore:World/CityPlans` | [LAND.Production](ECON/生产.md) |
 | `XWCore:World/CityYields` | [LAND.Yields](ECON/产出.md) |
 | `XWCore:World/CivilizationBirth` | [YOG.CivBirth](GODS/开局与建国.md) |
-| `XWCore:World/Clamor` | [YOG.OuterGods](GODS/外神.md) |
 | `XWCore:World/Combat` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/CombatAction` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/CombatStats` | [BASE.CombatState](NATIONS/敌我与交战.md) |
@@ -307,7 +306,6 @@
 | `XWCore:World/Tarot` | [COURT.Edicts](COURT/敕令.md) |
 | `XWCore:World/Tastes` | [BASE.Tastes](SOCIETY/爱好与需求.md) |
 | `XWCore:World/Territory` | [BASE.Network](SOCIETY/关系网络.md) |
-| `XWCore:World/ThresholdAccumulator` | [BASE.Data](WORLD/数据与工具.md) |
 | `XWCore:World/TilePalette` | [LAND.Tile](WORLD/地图.md) |
 | `XWCore:World/TileTypes` | [LAND.Tile](WORLD/地图.md) |
 | `XWCore:World/TradeRoutes` | [LAND.Trade](ECON/商路与集市.md) |

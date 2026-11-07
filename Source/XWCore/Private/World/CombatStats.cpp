@@ -52,9 +52,6 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 	//   > 「神话形态的战斗效果，可以先改成**数据增幅 大概 1.5 倍**吧，占位用」
 	//
 	//   ⭐ 攻防血速**一起**乘 —— ⏳ 真正的形态规则待设计。
-	//   ⚠️⚠️ 它同时让这个人打架**吵得多**（`ClamorMythicForm`）——
-	//      ⭐ 「半神形态不是免费的强力按钮」在这里第一次有了战斗侧的落点：
-	//         ⚠️ 你变强了，而**整个世界都听见了**。
 	if (Person.bMythicFormActive)
 	{
 		Stats.Attack    *= Params.MythicFormMultiplier;

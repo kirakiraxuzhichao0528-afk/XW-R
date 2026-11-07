@@ -115,7 +115,6 @@ void FXWWorld::Reset()
 	Cities.Reset();
 	Districts.Reset();
 	Gods.Reset();
-	Clamor.Reset();
 	YogBarrier.Reset();   // ⭐ 屏障重新立起来（M6.6-R）
 	Adam = FPersonHandle();   // ⭐ 亚当只在真开局才有（M6.6-R）
 	LastCityFoundedTurn = -1000;   // ⭐ AI 建城的冷却（M6.8）
@@ -2429,13 +2428,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWMissionary::TickUnrest(*this));   // 主流信仰变了 → 信仰动荡 → 杀光 / 迁徙 / 到期易主（ER-6-11e d）
 	XW_TICK(XWCityDefense::TickSieges(*this));   // 城里的人脱战了、城还在手里 → 守住了城（补完 C3c）
 
-	// ⭐⭐ AI 去打外神（M7.5）——
-	//   ⚠️⚠️ 接上的是「`Expel` 没有任何生产调用方」那个洞：
-	//      ⭐ 杀神的唯一路径就是它，⚠️ 不接的话「神死 ≥ 3」永远到不了。
-	//   ⚠️ 放在战斗**之后**：⭐ 这一回合刚被打倒的人不该被拉去打神。
-	XW_TICK(XWOuterGods::TickGodHunt(*this));
 
-	XW_TICK(XWClamor::TickClamor(*this));
+	XW_TICK(XWSequence::TickMythicForms(*this));   // 准神神话形态烧理性（响动 2026-11-07 删，D1-1）
 	XW_TICK(XWDisasters::TickTurn(*this));   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
 	XW_TICK(XWGodSpecials::TickTurn(*this));   // 神的特色：焚炉烧改良、祭潮渔场交战加信仰、静眠林静养、格赫罗斯像吓敌人（第一版落地 L9b）
 

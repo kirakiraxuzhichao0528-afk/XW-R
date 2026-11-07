@@ -569,7 +569,7 @@ namespace
 	/** 后果（A-3g；改神性等 D-1 理性账本改完再加） */
 	const TArray<FString>& Effects()
 	{
-		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("GiveAppeasement"), TEXT("AddClamor"), TEXT("ModifyOpinion"), TEXT("ScheduleStory"),
+		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("GiveAppeasement"), TEXT("ModifyOpinion"), TEXT("ScheduleStory"),
 			TEXT("SetTag"), TEXT("AddRelation"), TEXT("DealOracle"), TEXT("RevealSite"), TEXT("JoinErrandOf") };   // SetTag ~ RevealSite L8a；JoinErrandOf 2026-10-26
 		return List;
 	}
@@ -826,7 +826,7 @@ namespace
 	{
 		auto Bad = [&E, &Ctx](const TCHAR* Why) { Ctx.Error(FString::Printf(TEXT("effect \"%s\": %s"), *E.Text, Why)); };
 		const bool bWorld = E.Who == WorldWho;
-		const bool bWorldEffect = E.Name == TEXT("AddClamor") || E.Name == TEXT("ScheduleStory") || E.Name == TEXT("DealOracle") || E.Name == TEXT("RevealSite");
+		const bool bWorldEffect = E.Name == TEXT("ScheduleStory") || E.Name == TEXT("DealOracle") || E.Name == TEXT("RevealSite");
 		if (bWorld != bWorldEffect) { Bad(bWorldEffect ? TEXT("write it as World.<effect>") : TEXT("write it as <role>.<effect>")); return; }
 		const TArray<FString>& A = E.Args;
 		if (E.Name == TEXT("AddExperience"))
@@ -853,10 +853,6 @@ namespace
 		{
 			EAppeasementTier Tier;
 			if (A.Num() < 1 || A.Num() > 2 || (A[0] != TEXT("Roll") && !XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier))) { Bad(TEXT("write <role>.GiveAppeasement <tier> [kind Id], tier Roll (rolled by the difficulty 1 row of AppeasementTiers.csv, L5d) / Common / Fine / Flawless / Perfect / Legendary / Mythic")); }
-		}
-		else if (E.Name == TEXT("AddClamor"))
-		{
-			if (A.Num() != 1 || !A[0].IsNumeric()) { Bad(TEXT("write World.AddClamor <n>")); }
 		}
 		else if (E.Name == TEXT("ModifyOpinion"))
 		{

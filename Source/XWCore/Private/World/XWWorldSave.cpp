@@ -37,7 +37,6 @@ uint32 FXWWorld::GetRuleParamsFingerprint()
 	Mix(sizeof(FSerenityParams));
 	Mix(sizeof(FSpecialistParams));
 	// ⭐ 2026-09-21：`FPathwayTrainingParams` 随养成废除删除，这一行一并去掉。
-	Mix(sizeof(FClamorParams));
 	Mix(sizeof(FOuterGodParams));
 	Mix(sizeof(FCivBirthParams));
 	Mix(sizeof(FCombatParams));
@@ -167,8 +166,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWArchive::SerializeSorted(Ar, PenetrationLedger);
 
 	// --- 神性、响动、犹格 ----------------------------------------------------------
-	Mark(TEXT("Clamor"));
-	Ar << Clamor;
 	Mark(TEXT("YogBarrier"));
 	Ar << YogBarrier;
 	Mark(TEXT("Adam"));
@@ -176,9 +173,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 
 	Mark(TEXT("Appearances"));   // ⭐ 外观旁表（2026-09-19）
 	XWArchive::SerializeSorted(Ar, Appearances);
-	Mark(TEXT("PendingCombatClamor"));
-	Ar << PendingCombatClamor;
-	Ar << PendingStoryClamor;   // 玩家介入 A-3g —— 74 → 75
 	Mark(TEXT("BattleZones"));   // ER-6-11d d2-a
 	Ar << BattleZones;
 	Mark(TEXT("Effects"));   // ER-6-11d d2-c

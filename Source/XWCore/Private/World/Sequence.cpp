@@ -827,10 +827,9 @@ EBreakthroughResult BreakThroughToQuasiGod(FPersonHandle Handle, FItemHandle Tra
 	return EBreakthroughResult::Ok;
 }
 
-float TickMythicForms(FXWWorld& World)
+void TickMythicForms(FXWWorld& World)
 {
 	const FSequenceParams& Params = World.SequenceParams;
-	float TotalClamor = 0.0f;
 
 	World.GetEntities().ForEachPersonMutable(
 		[&](FPersonHandle, FPerson& Person)
@@ -844,14 +843,9 @@ float TickMythicForms(FXWWorld& World)
 			World.GetReasonPool().MoveIntoField(Person.ReasonCapacity, -Burn);   // float 减法的舍入差额也退回池子
 			World.GetReasonPool().Deposit(Burn);
 
-			TotalClamor += Params.MythicFormClamorPerTurn;
-
 			// ⚠️ 理性烧光了就撑不住了 —— ⭐ 自动收起形态。
-			//    ⚠️ 不收的话它会一直白吃响动，而那看起来像"响动无缘无故涨"。
 			if (Person.ReasonCapacity <= 0.0f) { Person.bMythicFormActive = false; }
 		});
-
-	return TotalClamor;
 }
 
 int32 ReleaseTraitsOf(FPersonHandle Handle, FXWWorld& World)

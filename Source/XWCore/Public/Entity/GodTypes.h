@@ -93,7 +93,6 @@ enum class EGodState : uint8
  *
  *   ⚠️⚠️ 两处语义**没有参照物**，⏳ 都等重新设计：
  *     1. `Star` 的响动"打折"—— ⭐ 没有"全额"可打折了。🔗 Q-041
- *     2. 谈崩（`bDefiant`）**没有后果** —— ⭐ 只剩一个标记。🔗 Q-043
  *
  *   ⏳ 神会死，但会是另一套设计。🔗 已关的挂起
  */
@@ -106,7 +105,6 @@ enum class EGodPresence : uint8
 	 * ⭐⭐ 以**星辰**的方式寄居在天空（用户 2026-09-05 定）。
 	 *
 	 * ⚠️ 它已经到了，但**落不了地** —— ⭐ 这是唯一的"到了"。
-	 *    ⏳ 响动系数 `StarClamorRatio` 是个没有参照物的折扣，**待重定**。🔗 Q-041
 	 */
 	Star,
 
@@ -259,14 +257,6 @@ struct FGod
 	 */
 	EGodPresence Presence = EGodPresence::Star;
 
-	/**
-	 * ⚠️ 它**拒绝过交涉**。
-	 *
-	 * ⚠️ 记下来是因为**驱逐之后它会回来**（用户定），
-	 *    ⭐ 而回来的是同一位神，不是一位新的。
-	 */
-	bool bDefiant = false;
-
 	/** ⭐ 被驱逐过几次 —— ⏳ 将来可以让它一次比一次难谈 */
 	int32 BanishCount = 0;
 
@@ -393,7 +383,6 @@ struct FGod
 		Ar << PresenceRaw;
 		if (Ar.IsLoading()) { God.Presence = (EGodPresence)PresenceRaw; }
 
-		Ar << God.bDefiant;
 		Ar << God.BanishCount;
 		Ar << God.bDivinityReleased;   // ⭐ 神性释放过了（M6.7）
 		Ar << God.BaseCap;             // 出生上限（第一版落地 L5a-2）—— 147 → 148

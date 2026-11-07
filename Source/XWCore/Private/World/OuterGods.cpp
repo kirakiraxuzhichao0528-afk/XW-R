@@ -15,7 +15,6 @@
 #include "Entity/PersonTypes.h"
 // ⚠️ `Movement/MapOccupancy.h` 与 `Movement/MovementRules.h` 已移除
 //    （2026-09-19）：只有找谈崩落脚点那段用得到，⭐ 而那段随化身删了。
-#include "World/Clamor.h"
 #include "World/Pantheon.h"
 #include "World/XWWorld.h"
 #include "Core/XWText.h"
@@ -42,31 +41,6 @@ const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason)
 
 namespace XWOuterGods
 {
-
-/** ⭐ 可替换的判定器 —— ⏳ 空的话走下面的占位实现 */
-static FNegotiationJudge GNegotiationJudge;
-
-float GetClamorScale(const FGod& God, const FOuterGodParams& Params)
-{
-	switch (God.Presence)
-	{
-	case EGodPresence::Beyond:
-		// ⚠️ 还在地图之外 —— ⭐ 它还没开始吵。
-		//    （⏳ 「逼近本身也让人不安」是个好设计，但那是**征兆**，
-		//       该有自己的来源项，不该混进"神的存在"里。）
-		return 0.0f;
-
-	case EGodPresence::Star:
-	default:
-		// ⭐ 挂在天上 —— ⚠️⚠️ 2026-09-19 起这是唯一的"到了"。
-		//
-		//   ⏳⏳ `StarClamorRatio` **没有参照物**：⭐ 它是个折扣，
-		//      ⚠️ 但没有"全额"可打折 —— 现在只是"一个小于 1 的系数"，
-		//      **数值待重定**。🔗 Q-041
-		//   ⚠️ 别擅自改成 1.0：那会把整条响动曲线抬起来，是平衡改动。
-		return FMath::Clamp(Params.StarClamorRatio, 0.0f, 1.0f);
-	}
-}
 
 int32 CountQuasiGods(const FXWWorld& World)
 {
@@ -97,93 +71,6 @@ bool IsUnlocked(EExpulsion Kind, const FXWWorld& World)
 	default:
 		return false;
 	}
-}
-
-/**
- * ⭐ 这位新神与**场上已有的神**平均有多合得来。
- *
- * ⚠️⚠️ 刻意**不用与犹格的耦合度**：犹格万能兼容，那个数恒为 1 ——
- *    ⭐ 用它的话判定看上去在算，其实是个常数。
- *
- * ⭐ 用「邻居合不合得来」还有一层意思：
- *    这地方已经住着一群东西，新来的那位要不要留下，
- *    ⚠️ 一半取决于**它和它们处不处得来**，而不只是它和你。
- */
-static float AverageCouplingWithField(FGodHandle NewcomerHandle, const FXWWorld& World)
-{
-	const FGod* Newcomer = World.GetGods().Find(NewcomerHandle);
-	if (!Newcomer) { return 0.5f; }
-
-	float Sum = 0.0f;
-	int32 Count = 0;
-
-	World.GetGods().ForEachGod(
-		[&](FGodHandle Handle, const FGod& Other)
-		{
-			if (Handle == NewcomerHandle) { return; }
-
-			// ⚠️ 犹格不算（恒为 1，会把平均值顶上去）；
-			//    ⚠️ 场外的和已陨落的也不算 —— 它们不在"这地方"。
-			if (Other.bIsPlayerGod) { return; }
-			if (Other.Presence == EGodPresence::Beyond) { return; }
-			if (!Other.IsAlive()) { return; }
-
-			Sum += XWPantheon::GetCoupling(*Newcomer, Other, World.PantheonParams);
-			++Count;
-		});
-
-	// ⚠️ 场上一位神都没有时返回中性值 —— ⭐ 不是 0：
-	//    0 会让"世界空无一人"变成最难谈的局面，那说不通。
-	return (Count > 0) ? (Sum / (float)Count) : 0.5f;
-}
-
-/** ⏳ 占位判定（2026-09-05 用户定：先做占位 + 留接口） */
-static FNegotiationOutcome DefaultJudge(FGodHandle GodHandle, FXWWorld& World)
-{
-	FNegotiationOutcome Outcome;
-
-	const FGod* God = World.GetGods().Find(GodHandle);
-	if (!God) { return Outcome; }
-
-	const FOuterGodParams& Params = World.OuterGodParams;
-
-	const float Lucidity = FMath::Clamp(God->GetLucidity(), 0.0f, 1.0f);
-	const float Coupling = AverageCouplingWithField(GodHandle, World);
-
-	// ⚠️ 阈值为 0 的参数配置下不要除零 —— ⭐ 那种配置是允许的（关掉响动）
-	const float Threshold = FMath::Max(World.ClamorParams.Threshold, KINDA_SMALL_NUMBER);
-	const float ClamorRatio = World.Clamor.GetLevel() / Threshold;
-
-	const float Raw =
-		  Params.NegotiateBase
-		+ Params.NegotiateLucidityWeight * Lucidity
-		+ Params.NegotiateCouplingWeight * (Coupling - 0.5f)
-		- Params.NegotiateClamorWeight   * ClamorRatio;
-
-	Outcome.Chance = FMath::Clamp(Raw,
-		Params.NegotiateMinChance, Params.NegotiateMaxChance);
-
-	// ⚠️ 用模拟流 —— ⭐ 同种子必出同一局
-	Outcome.Roll = World.GetRandom(EXWRandom::OuterGods).GetFraction();
-	Outcome.bAccepted = (Outcome.Roll < Outcome.Chance);
-
-	// ⭐ 把三项分别写出来 —— ⚠️ 只给一个成功率的话，
-	//    调参的人看不出到底是"它太疯"还是"世界太吵"。
-	Outcome.Note = FString::Printf(
-		TEXT("Placeholder check: lucidity %.2f / neighbour coupling %.2f / clamor %.2f -> chance %.0f%% (roll %.2f)"),
-		Lucidity, Coupling, ClamorRatio, Outcome.Chance * 100.0f, Outcome.Roll);
-
-	return Outcome;
-}
-
-FNegotiationOutcome Negotiate(FGodHandle God, FXWWorld& World)
-{
-	// ⭐ 装了判定器就用它 —— ⏳ M10 接 LLM 时只换这一处
-	if (GNegotiationJudge)
-	{
-		return GNegotiationJudge(God, World);
-	}
-	return DefaultJudge(God, World);
 }
 
 /**
@@ -225,62 +112,17 @@ bool ProjectGod(FGodHandle GodHandle, FXWWorld& World)
 	return true;
 }
 
-FNegotiationOutcome Arrive(FGodHandle GodHandle, FXWWorld& World)
+bool Arrive(FGodHandle GodHandle, FXWWorld& World)
 {
-	FNegotiationOutcome Outcome;
-
 	FGod* God = World.GetGods().Find(GodHandle);
-	if (!God || God->Presence != EGodPresence::Beyond) { return Outcome; }
+	if (!God || God->Presence != EGodPresence::Beyond) { return false; }
 
-	// --- ⭐⭐ 屏障立着的时候，**不谈** ---
-	//
-	//   > 用户原话：「把外神**阻拦在天空**，算是新手保护期」
-	//
-	//   ⭐ 「阻拦在天空」字面上就是星辰态：到得了，落不了地。
-	//   ⚠️ 所以屏障做的事 = **无条件强制谈成**，而不是"谈判加成"。
-	//
-	//   ⭐⭐ 这也是前期唯一说得通的做法：刚到的外神清醒度**恒为 0**
-	//      （从没人信过它），⚠️ 真去谈，八成会崩。
-	if (IsBarrierUp(World))
-	{
-		God->Presence = EGodPresence::Star;
-		God->bDefiant = false;
-
-		Outcome.bAccepted = true;
-		Outcome.Chance = 1.0f;
-		Outcome.Note = FString::Printf(
-			TEXT("Yog's barrier stopped %s; it can only hang in the sky (no negotiation yet)"),
-			*God->Name);
-
-		// ⭐⭐ XY-4：挂在天上就开始发呓语 —— ⚠️ 挡住的是**落地**，不是影响。
-		//    ⭐ 用户的设定正是「被屏障挡住，所以是在空中游荡，
-		//       会有散发出的呓语扩展一片地表范围」。
-		ProjectGod(GodHandle, World);
-		return Outcome;
-	}
-
-	Outcome = Negotiate(GodHandle, World);
-
-	// ⚠️ Negotiate 可能改动世界（判定器是外部装的），所以重新取一次
-	God = World.GetGods().Find(GodHandle);
-	if (!God) { return Outcome; }
-
-	// ⚠️⚠️ **谈成谈崩，它都只能挂在天上**（用户定：神不落地）。
-	//
-	//   ⚠️⚠️ **两条路只差一个 `bDefiant` 标记** ——
-	//      ⏳ 谈崩**没有后果**，待重新设计。🔗 Q-043
-	//      ⭐ 标记本身照旧记下来：它还有两个消费者 ——
-	//         响动里的「拒绝交涉」那一项，以及「驱逐之后它会回来，
-	//         而回来的是同一位神」。
+	// 屏障立着、撤了都只挂到天上（用户定：神不落地）；交涉 2026-11-07 删（D1-3，世界构造第十三节）
 	God->Presence = EGodPresence::Star;
-	God->bDefiant = !Outcome.bAccepted;
-
-	// ⭐⭐ XY-4：⚠️ 谈成谈崩**都**要投影 —— 两条路都通向 Star，
-	//    ⭐ 而发不发呓语看的是「在不在天上」，不是「谈得成不成」。
 	ProjectGod(GodHandle, World);
-
-	return Outcome;
+	return true;
 }
+
 
 
 // ---------------------------------------------------------------------------
@@ -496,11 +338,7 @@ int32 TickApproach(FXWWorld& World)
 {
 	const FOuterGodParams& Params = World.OuterGodParams;
 
-	// ⭐⭐ 响动推高逼近速度 —— ⚠️ 世界越吵，外神来得越快
-	const float Threshold = FMath::Max(World.ClamorParams.Threshold, KINDA_SMALL_NUMBER);
-	const float ClamorRatio = FMath::Max(0.0f, World.Clamor.GetLevel() / Threshold);
-	const float Speed = Params.BaseApproachPerTurn
-		* (1.0f + Params.ClamorApproachScale * ClamorRatio);
+	const float Speed = Params.BaseApproachPerTurn;   // 响动推速 2026-11-07 删（D1-1）
 
 	// ⚠️ 先收集句柄再处理 —— ⭐ `Arrive` 会造人、会改注册表，
 	//    在遍历里改是自找麻烦。⚠️ 按槽位顺序，确定性。
@@ -596,11 +434,6 @@ EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 			God->PantheonPosition = FVector(Params.BanishDistance, 0.0f, 0.0f);
 		}
 
-		// ⚠️ 动用神力是要付账的 —— ⭐ 走「动用神力」那一项
-		World.Clamor.Level.Value += Params.BanishClamor;
-		World.Clamor.PeakLevel = FMath::Max(World.Clamor.PeakLevel,
-			World.Clamor.Level.Value);
-
 		return EExpulsionResult::Done;
 	}
 
@@ -630,118 +463,5 @@ EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
 }
 
 
-int32 TickGodHunt(FXWWorld& World)
-{
-	if (!World.bAIGodHunt) { return 0; }
-
-	const FOuterGodParams& Params = World.OuterGodParams;
-
-	// --- ⭐ 先收齐这一回合**打得动神**的人 ---
-	//
-	//   ⏳ 判据极简（占位）：⭐ 准神与天使 —— ⚠️ 凡人堆再多也没用，
-	//      而让凡人送死会把长跑变成一场屠杀。
-	//   ⚠️ 按槽位序遍历 —— ⭐ 确定性。
-	TArray<FPersonHandle> Hunters;
-	World.GetEntities().ForEachPerson(
-		[&Hunters](FPersonHandle Handle, const FPerson& Person)
-		{
-			if (!Person.IsStanding()) { return; }
-			if (Person.IsAvatar()) { return; }   // ⚠️ 神不打神
-
-			if (Person.Rank >= ESequenceRank::Angel) { Hunters.Add(Handle); }
-		});
-
-	if (Hunters.Num() == 0) { return 0; }
-
-	// --- ⭐ 目标：⚠️ 按槽位序 ---
-	//
-	//   ⭐ 神都在天上，⚠️ 所以对付它们**只剩拦截这一条**。
-	TArray<FGodHandle> Targets;
-	World.GetGods().ForEachGod(
-		[&Targets](FGodHandle Handle, const FGod& God)
-		{
-			if (God.bIsPlayerGod) { return; }
-			if (God.State == EGodState::Fallen) { return; }
-
-			// ⚠️ 有信徒的神**不打** —— ⭐ 那是别人的神，
-			//    ⏳ 打它属于宗教战争，🔗 那要等 L6 外交。
-			if (God.PrimaryBeliever.IsSet()) { return; }
-
-			if (God.Presence != EGodPresence::Beyond
-				|| !God.PantheonPosition.IsNearlyZero())
-			{
-				Targets.Add(Handle);
-			}
-		});
-
-	int32 Slain = 0;
-
-	for (FGodHandle Handle : Targets)
-	{
-		const FGod* God = World.GetGods().Find(Handle);
-		if (!God || God->State == EGodState::Fallen) { continue; }
-
-		// ⚠️⚠️ **只剩拦截**（2026-09-19，见上面那段说明）。
-		//    ⭐ 而拦截**只能打场外的神** —— 已经到了天上的够不着。
-		//    ⏳ 「怎么对付一位挂在天上的神」随神的新死法一起设计。
-		if (God->Presence != EGodPresence::Beyond) { continue; }
-
-		const EExpulsion Kind = EExpulsion::Intercept;
-
-		if (!IsUnlocked(Kind, World)) { continue; }
-
-		// --- ⏳ 打得过才打（占位）---
-		//
-		//   ⚠️ 用**攻击力总和**粗略比。
-		//   ⚠️⚠️ 打输了是要死人的（`SlayGod` 走真演算器）——
-		//      ⭐ 所以这条线宁可保守。
-		float MyPower = 0.0f;
-		for (FPersonHandle Who : Hunters)
-		{
-			if (const FPerson* Person = World.GetEntities().FindPerson(Who))
-			{
-				MyPower += XWCombatStats::GetStatsFor(*Person, World.CombatParams).Attack;
-			}
-		}
-
-		// ⚠️⚠️ 这个数与新尺子（猎手的力量 ≈ 1~35）**差一个数量级** ——
-		//    ⭐⭐ 于是这条判据实际是「**永远猎不了神**」。
-		//    ⚠️ 真打起来更糟：神的临时替身没有四维，是个 2100 血、**零伤害**的靶子。
-		//    🔗 旧 H-54（神的战斗面板）。⚠️ 这条路现在根本不跑 —— 猎神要 AI。
-		const float TheirPower = GetGodCombatPowerPlaceholder();
-
-		// --- ⭐⭐⭐ M8.3-7：收编 ⑦ 猎神 —— ⚠️ 与开战同一个判据 ---
-		//
-		//   ⭐ 中性战略下线还是 `GodHuntPowerRatio`（1.2）；
-		//      ⭐⭐ 备战时敢打 —— ⚠️ 而靶子里的「神死 ≥ 3」只有这条路。
-		//
-		//   ⏳ 猎神队是**跨文明**收的（所有文明的天使以上），
-		//      ⚠️ 所以这里拿**第一个猎手的文明**当决策方 —— ⭐ 占位，
-		//      🔗 真正的「谁发起这场狩猎」要等 L6 外交。
-		FCivilizationHandle HuntCiv;
-		if (const FPerson* Lead = World.GetEntities().FindPerson(Hunters[0]))
-		{
-			HuntCiv = Lead->Civilization;
-		}
-
-		// ⚠️ 判据只有**纯战力比** —— ⭐「该不该猎」那个决定要 AI（🔗 旧 H-53）。
-		(void)HuntCiv;
-		if (TheirPower > 0.0f
-			&& MyPower < TheirPower * Params.GodHuntPowerRatio)
-		{
-			continue;
-		}
-
-		if (Expel(Handle, Kind, World, Hunters) == EExpulsionResult::Done)
-		{
-			++Slain;
-		}
-
-		// ⚠️ 一回合只打一位 —— ⭐ 打完这一场，队伍多半已经残了
-		break;
-	}
-
-	return Slain;
-}
 
 } // namespace XWOuterGods

@@ -80,21 +80,6 @@ static void GatherFallen(const FXWWorld& World, int32 TileIndex,
 	Out.Sort([](FPersonHandle A, FPersonHandle B) { return A.Index < B.Index; });
 }
 
-/** ⭐ 这个人打一场仗灌多少响动 */
-static float ClamorOf(const FPerson& Person, const FCombatParams& Params)
-{
-	// ⭐⭐ 「**神话形态会比较多**」（用户定）——
-	//    ⚠️ 它盖过序列那一档，不是叠加：⭐ 展开形态的那一下才是响的源头。
-	if (Person.bMythicFormActive)
-	{
-		return GetMythicFormClamor();
-	}
-
-	// ⭐ 响动分档是**序列的属性**，表在 `Entity/SequenceTable.h`
-	(void)Params;
-	return GetSequenceClamor(Person.Rank);
-}
-
 
 // ---------------------------------------------------------------------------
 // ⭐ 血量
