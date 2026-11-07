@@ -360,6 +360,7 @@
 | `Data/Interests.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/LLM.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/LeaderLines.csv` | [LAND.Diplomacy](NATIONS/外交.md) |
+| `Data/LeafRings.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/Licenses/TypeJung-LICENSE.txt` | [BASE.Person](SOCIETY/人.md) |
 | `Data/MapDecor.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/MapModels.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |

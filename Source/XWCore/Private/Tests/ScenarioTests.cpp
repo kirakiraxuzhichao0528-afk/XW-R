@@ -625,6 +625,10 @@ namespace XWScenario
 		bool bExploreSeed = false;   // 开局放探索点：场景默认不放（地图上只有场景自己放的），写 "ExploreSeed": true 才照常放（L5d）
 		Json.TryGetBoolField(TEXT("ExploreSeed"), bExploreSeed);
 		Run.World.Exploration.bSeeded = !bExploreSeed;
+		// 理性之树每年落叶（2.0 落地 B2-5）：场景默认不落（地图上只有场景自己放的），写 "LeafYears": true 才照常每年落；步骤 "LeafDrop" 当场落一批
+		bool bLeafYears = false;
+		Json.TryGetBoolField(TEXT("LeafYears"), bLeafYears);
+		if (!bLeafYears) { Run.World.Exploration.LastLeafYear = MAX_int32; }
 		if (Json.TryGetNumberField(TEXT("OpRoll"), Roll)) { Run.World.DebugOpRoll = (float)Roll; }   // 指令几率与每跳几率那一掷固定（ER-6-11g c2）
 
 		bool bAlways = false;
@@ -2047,10 +2051,18 @@ namespace XWScenario
 		}
 		if (Check == TEXT("LeafPlaces"))
 		{
-			// 落叶之地：Count 地上几处、Regrow 等着再落的几处
+			// 落叶之地：Count 地上几处；Rings: true = 每一处的难度都等于它离理性之树几格那一圈的难度（`LeafRings.csv`，2.0 落地 B2-5）
 			double V = 0.0;
 			if (S.TryGetNumberField(TEXT("Count"), V) && Run.World.Exploration.Leaves.Num() != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("fallen leaf places expected %d, got %d"), (int32)V, Run.World.Exploration.Leaves.Num())); }
-			if (S.TryGetNumberField(TEXT("Regrow"), V) && Run.World.Exploration.Regrow.Num() != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("fallen leaf regrow expected %d, got %d"), (int32)V, Run.World.Exploration.Regrow.Num())); }
+			bool bRings = false;
+			if (S.TryGetBoolField(TEXT("Rings"), bRings) && bRings)
+			{
+				for (const FLeafSite& L : Run.World.Exploration.Leaves)
+				{
+					const int32 Want = XWExploration::GetLeafDifficultyAt(Run.World, L.Tile);
+					if (L.Difficulty != Want) { Run.Fail(Index, FString::Printf(TEXT("fallen leaf place at tile %d has difficulty %d, its ring says %d"), L.Tile, L.Difficulty, Want)); }
+				}
+			}
 			return true;
 		}
 		if (Check == TEXT("Explore"))
@@ -3634,6 +3646,10 @@ namespace XWScenario
 			Run.World.Effects.Reset();
 			FMemoryReader Reader(Bytes);
 			if (!Run.World.SerializeState(Reader) || Reader.IsError()) { Run.Fail(Index, TEXT("load failed")); }
+		}
+		else if (Do == TEXT("LeafDrop"))
+		{
+			XWExploration::DropLeaves(Run.World);   // 理性之树当场落一批（2.0 落地 B2-5）
 		}
 		else if (Do == TEXT("EndTurn"))
 		{

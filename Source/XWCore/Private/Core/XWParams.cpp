@@ -315,7 +315,6 @@ namespace
 		V.Field(TEXT("SearchRadius"), P.SearchRadius);
 		V.Field(TEXT("ExploreTurnsNeeded"), P.ExploreTurnsNeeded);
 		V.Field(TEXT("ThresholdPerDifficulty"), P.ThresholdPerDifficulty);
-		V.Field(TEXT("DifficultyPerTiles"), P.DifficultyPerTiles);
 		V.Field(TEXT("AppeasementsPerSite"), P.AppeasementsPerSite);
 	}
 
@@ -405,10 +404,10 @@ namespace
 		V.Field(TEXT("FightTurnsMax"), P.FightTurnsMax);
 		V.Field(TEXT("SeeRadius"), P.SeeRadius);
 		V.Field(TEXT("DreamReveal"), P.DreamReveal);
-		V.Field(TEXT("LeafPerScale"), P.LeafPerScale);
+		V.Field(TEXT("LeafPerYear"), P.LeafPerYear);
+		V.Field(TEXT("LeafFirstYear"), P.LeafFirstYear);
+		V.Field(TEXT("LeafMaxOnMap"), P.LeafMaxOnMap);
 		V.Field(TEXT("LeafMinSpacing"), P.LeafMinSpacing);
-		V.Field(TEXT("LeafRegrowYears"), P.LeafRegrowYears);
-		V.Field(TEXT("LeafRegrowRadius"), P.LeafRegrowRadius);
 		V.Field(TEXT("BondAffection"), P.BondAffection);
 		V.Field(TEXT("BondTrust"), P.BondTrust);
 		V.Field(TEXT("BondFought"), P.BondFought);

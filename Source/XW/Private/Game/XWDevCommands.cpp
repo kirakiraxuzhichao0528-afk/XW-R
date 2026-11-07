@@ -2451,7 +2451,7 @@ namespace
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
 		const FXWWorld& World = *Mode->GetSimWorldForDev();
-		XW_DEV_LOG(TEXT("%d fallen leaf places (dev view), %d waiting to regrow:"), World.Exploration.Leaves.Num(), World.Exploration.Regrow.Num());
+		XW_DEV_LOG(TEXT("%d fallen leaf places (dev view), last yearly drop in year %d:"), World.Exploration.Leaves.Num(), World.Exploration.LastLeafYear);
 		for (int32 Index = 0; Index < World.Exploration.Leaves.Num(); ++Index)
 		{
 			const FLeafSite& Site = World.Exploration.Leaves[Index];

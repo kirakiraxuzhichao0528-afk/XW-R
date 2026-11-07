@@ -62,7 +62,7 @@ struct FMonsterParams
 {
 	/** 开局放几个巢穴 */
 	int32 InitialNests;
-	/** 之后每几回合补一个 */
+	/** 之后每几年补一个（一回合一年；2.0 落地 B2-9 拉长到 8 年） */
 	int32 NestInterval;
 	/** 全图最多几个 */
 	int32 MaxNests;
@@ -70,7 +70,7 @@ struct FMonsterParams
 	int32 NestMinCityDistance;
 	/** 离地图上任何人（不算怪物）至少几格（用户 2026-09-30 定：避开游荡的开国者） */
 	int32 NestMinPersonDistance;
-	/** 第几回合放开局那批（用户 2026-09-30 定：推迟，别在文明出现前就放） */
+	/** 第几年放开局那批（用户 2026-09-30 定：推迟，别在文明出现前就放；2.0 落地 B2-9 拉长到第 15 年） */
 	int32 FirstNestTurn;
 	/** 两个巢穴之间至少几格 */
 	int32 NestMinSpacing;

@@ -1,0 +1,11 @@
+﻿# 理性之树每年落叶按离树（投影中心 = 树根中心那一格）几格分圈（2.0 落地 B2-5，世界构造第十节第 1、2 条：每年固定几处；离树越近越多、品级越高、越难挖；类型照地形）。一圈一行，从近到远写
+# MaxDistance：这一圈到离树几格（含）；最后一行写 999 = 其余全部。树根那几格不落
+# TileWeight：这一圈每一格被挑中的权重（每年挑 Exploration.LeafPerYear 处，按权重不放回抽，守 LeafMinSpacing）。相邻两圈比值 1.33 ~ 1.5（C2-03 梯度平缓）
+# Difficulty：落在这一圈的难度 1 ~ 4（查 AppeasementTiers.csv 定品级、FallenLeaf.ThresholdPerDifficulty 定判定门槛）
+# 数是占位：80 × 52、陆地一半、树在正中时五圈的格约 60 / 171 / 396 / 950 / 500，一年 6 处约落 0.4 / 0.9 / 1.4 / 2.5 / 0.8 处
+MaxDistance,TileWeight,Difficulty
+6,4,4
+12,3,4
+20,2,3
+30,1.5,2
+999,1,1

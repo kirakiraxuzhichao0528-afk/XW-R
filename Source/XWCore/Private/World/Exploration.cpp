@@ -16,6 +16,8 @@
 #include "Hex/HexGrid.h"
 #include "Movement/MovementRules.h"
 #include "Progress/CivilizationProgress.h"
+#include "World/Adam.h"
+#include "World/Aging.h"
 #include "World/AppeasementKinds.h"
 #include "World/AppeasementRoll.h"
 #include "World/Chronicle.h"
@@ -165,6 +167,58 @@ namespace
 	FXWMonsterStationaryRegistrar GGuardianStays(&GuardianStays);   // 守卫不走动、只打射程内（怪物不回头调探索）
 
 	FXWDataTableRegistrar GLeafKindTable(TEXT("FallenLeafKinds"), [](TArray<FString>& OutErrors) { LoadLeafKinds(OutErrors); });
+
+	// --- 落叶按离树几格分圈（`LeafRings.csv`，2.0 落地 B2-5） ---------------------
+
+	/** 一圈：到离树几格（含）、这一圈每格被挑中的权重、落在这一圈的难度 */
+	struct FLeafRing
+	{
+		int32 MaxDistance = 0;
+		float TileWeight = 0.0f;
+		int32 Difficulty = 1;
+	};
+
+	TArray<FLeafRing>& RingRows() { static TArray<FLeafRing> T; return T; }
+	bool& RingLoaded() { static bool b = false; return b; }
+
+	void LoadLeafRings(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("MaxDistance"), TEXT("TileWeight"), TEXT("Difficulty") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("LeafRings.csv"), Required, T, OutErrors);
+		TArray<FLeafRing> Out;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			FLeafRing R;
+			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("MaxDistance")), R.MaxDistance, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("TileWeight")), R.TileWeight, OutErrors);
+			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Difficulty")), R.Difficulty, OutErrors);
+			if (Out.Num() > 0 && R.MaxDistance <= Out.Last().MaxDistance) { OutErrors.Add(T.Where(Row, TEXT("MaxDistance")) + TEXT(" must grow from row to row (near to far)")); }
+			if (R.TileWeight < 0.0f) { OutErrors.Add(T.Where(Row, TEXT("TileWeight")) + TEXT(" must not be negative")); }
+			if (R.Difficulty < 1 || R.Difficulty > 4) { OutErrors.Add(T.Where(Row, TEXT("Difficulty")) + TEXT(" must be 1 ~ 4")); }
+			if (OutErrors.Num() == Before) { Out.Add(R); }
+		}
+		if (Out.Num() == 0) { OutErrors.Add(TEXT("LeafRings.csv needs at least one ring")); }
+		RingRows() = MoveTemp(Out);
+		RingLoaded() = true;
+	}
+	FXWDataTableRegistrar GLeafRingTable(TEXT("LeafRings"), [](TArray<FString>& OutErrors) { LoadLeafRings(OutErrors); });
+
+	/** 离树 Distance 格落在哪一圈；比最后一圈还远算最后一圈；表空返回空 */
+	const FLeafRing* RingAt(int32 Distance)
+	{
+		if (!RingLoaded()) { TArray<FString> Errors; LoadLeafRings(Errors); XWData::LogErrors(TEXT("LeafRings"), Errors); }
+		for (const FLeafRing& R : RingRows()) { if (Distance <= R.MaxDistance) { return &R; } }
+		return RingRows().Num() > 0 ? &RingRows().Last() : nullptr;
+	}
+
+	/** 离理性之树投影中心（树根中心那一格）几格；没有树根取地图正中（`XWAdam::FindTreeRootTile`） */
+	int32 TreeDistance(const FXWWorld& World, int32 Tile)
+	{
+		const int32 Center = XWAdam::FindTreeRootTile(World);
+		return Center == INDEX_NONE ? 0 : World.GetGrid().GetDistance(Tile, Center);
+	}
 	FXWTextRefreshRegistrar GLeafKindText([]()
 	{
 		for (FLeafKindRow& R : LeafRows()) { R.Def.DisplayName = XWData::Text(TEXT("FallenLeafKinds"), R.Def.Id.ToString(), TEXT("Name")); }
@@ -247,29 +301,11 @@ namespace
 		return XWItems::PlaceInstance(World, MoveTemp(Item), bRoom ? FItemLocation::InCity(Capital) : FItemLocation::OnTile(Tile));
 	}
 
-	/** 起始点与现有的城（开局放探索点时还没有城，看起始点） */
-	void GetSettledTiles(const FXWWorld& World, TArray<int32>& Out)
-	{
-		Out = World.GetGenResult().StartPositions;
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetAllCities(Cities);
-		for (FCityHandle H : Cities) { if (const FCity* C = World.GetCities().Find(H)) { Out.Add(C->CenterTile); } }
-	}
-
-	int32 NearestDistance(const FXWWorld& World, int32 Tile, const TArray<int32>& Others)
-	{
-		int32 Best = MAX_int32;
-		for (int32 O : Others) { if (O != INDEX_NONE) { Best = FMath::Min(Best, World.GetGrid().GetDistance(Tile, O)); } }
-		return Best;
-	}
-
-	/** 落叶之地的难度：离最近的城（或起始点）每 `DifficultyPerTiles` 格 +1，1 ~ 4 */
+	/** 落叶之地的难度：按离树几格落在哪一圈（`LeafRings.csv`，越近越难；2.0 落地 B2-5，原来按离城多远） */
 	int32 LeafDifficultyAt(const FXWWorld& World, int32 Tile)
 	{
-		TArray<int32> Settled;
-		GetSettledTiles(World, Settled);
-		const int32 D = NearestDistance(World, Tile, Settled);
-		return FMath::Clamp(1 + (D == MAX_int32 ? 0 : D / FMath::Max(1, LeafParams().DifficultyPerTiles)), 1, 4);
+		const FLeafRing* Ring = RingAt(TreeDistance(World, Tile));
+		return Ring ? FMath::Clamp(Ring->Difficulty, 1, 4) : 1;
 	}
 
 	bool LeafTaken(const FXWWorld& World, int32 Tile)
@@ -857,10 +893,6 @@ namespace
 		const FExplorationParams& P = XWExploration::GetParams();
 		const FWorldMap& Map = World.GetMap();
 		const FHexGrid& Grid = World.GetGrid();
-		FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
-		const float Scale = XWWorldMap::GetMapScale(World);
-		TArray<int32> Settled;
-		GetSettledTiles(World, Settled);
 
 		// 神迹：建图时放的每一座
 		for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
@@ -873,30 +905,9 @@ namespace
 			if (FExploreSite* S = FindSiteMutable(World, Id)) { S->Landmark = Inst.DefId; }
 		}
 
-		// 落叶之地：对得上一种的格，离起始点 3 格外，彼此隔开
-		TArray<int32> LeafTiles;
-		for (int32 T = 0; T < Map.GetTileCount(); ++T)
-		{
-			if (XWExploration::GetLeafKindAt(World, T).IsNone() || Map.GetTile(T).Landmark.IsValid()) { continue; }
-			if (NearestDistance(World, T, Settled) < 3) { continue; }
-			LeafTiles.Add(T);
-		}
-		const int32 LeafCount = FMath::Max(1, FMath::RoundToInt(P.LeafPerScale * Scale));
-		TArray<int32> Leaves;
-		for (int32 N = 0; N < LeafCount && LeafTiles.Num() > 0; ++N)
-		{
-			for (int32 Try = 0; Try < 20 && LeafTiles.Num() > 0; ++Try)
-			{
-				const int32 T = LeafTiles[Stream.RandRange(0, LeafTiles.Num() - 1)];
-				LeafTiles.Remove(T);
-				if (NearestDistance(World, T, Leaves) < P.LeafMinSpacing || LeafTaken(World, T)) { continue; }
-				PlaceLeaf(World, T, NAME_None, 0);
-				Leaves.Add(T);
-				break;
-			}
-		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration seeded: %d sites, %d fallen leaf places (map scale %.2f)"), X.Sites.Num(), X.Leaves.Num(), Scale);
-		(void)Grid;
+		// 落叶之地开局不撒（2.0 落地 B2-5）：从 `LeafFirstYear` 起每年落几处（`DropYearlyLeaves`）
+		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration seeded: %d sites"), X.Sites.Num());
+		(void)Grid; (void)Map; (void)P;
 	}
 
 	/** 本国的人走到 2 格内自己看见（神迹、海渊、异象之地）；星「藏宝之梦」揭开离首都最近的两处 */
@@ -957,11 +968,6 @@ namespace
 		{
 			XWItems::Destroy(World, Site.Map);
 			World.Exploration.Leaves.RemoveAt(Index);
-			FLeafRegrow R;
-			R.Tile = Site.Tile;
-			R.Difficulty = Site.Difficulty;
-			R.Turn = World.GetCurrentTurn() + XWExploration::GetParams().LeafRegrowYears * FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
-			World.Exploration.Regrow.Add(R);
 		};
 
 		if (!bGot)
@@ -1029,20 +1035,85 @@ namespace
 			ResolveLeaf(World, Index);
 		}
 
-		// 理性之树一直在落叶：探完的过几年在附近再落一处
-		for (int32 I = 0; I < World.Exploration.Regrow.Num(); )
-		{
-			const FLeafRegrow R = World.Exploration.Regrow[I];
-			if (World.GetCurrentTurn() < R.Turn) { ++I; continue; }
-			World.Exploration.Regrow.RemoveAt(I);
-			TArray<int32> Disk;
-			World.GetGrid().GetSpiral(R.Tile, FMath::Max(0, XWExploration::GetParams().LeafRegrowRadius), Disk);
-			TArray<int32> Candidates;
-			for (int32 T : Disk) { if (T != INDEX_NONE && !LeafTaken(World, T) && !XWExploration::GetLeafKindAt(World, T).IsNone() && !World.GetMap().GetTile(T).Landmark.IsValid()) { Candidates.Add(T); } }
-			if (Candidates.Num() == 0) { continue; }
-			PlaceLeaf(World, Candidates[World.GetRandom(EXWRandom::Exploration).RandRange(0, Candidates.Num() - 1)], NAME_None, R.Difficulty);
-		}
 	}
+
+	/**
+	 * 理性之树每年落几处（2.0 落地 B2-5，世界构造第十节 1、2）：从 `LeafFirstYear` 起每年 `LeafPerYear` 处，
+	 * 按离树几格的圈权重（`LeafRings.csv`，越近每格权重越大）不放回地挑；类型照地形、难度照圈；
+	 * 树根、神迹、已有探索点和落叶的格不落，同时在地图上的两处至少隔 `LeafMinSpacing`。
+	 * 没人拿到图的满了 `LeafMaxOnMap`，先撤最早落的那处。一年一次：全图一遍 + 每处 × 现有落叶，可以不计
+	 */
+	void DropYearlyLeaves(FXWWorld& World)
+	{
+		const FExplorationParams& P = XWExploration::GetParams();
+		const int32 Year = World.GetCurrentTurn() / FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);
+		if (Year < P.LeafFirstYear || Year <= World.Exploration.LastLeafYear) { return; }
+		World.Exploration.LastLeafYear = Year;
+		const int32 Placed = XWExploration::DropLeaves(World);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Year %d: %d fallen leaf places dropped, %d on the map"), Year, Placed, World.Exploration.Leaves.Num());
+	}
+}
+
+namespace XWExploration
+{
+int32 GetLeafDifficultyAt(const FXWWorld& World, int32 Tile)
+{
+	return LeafDifficultyAt(World, Tile);
+}
+
+int32 DropLeaves(FXWWorld& World)
+{
+		const FExplorationParams& P = XWExploration::GetParams();
+		if (P.LeafPerYear <= 0) { return 0; }
+		const FWorldMap& Map = World.GetMap();
+		const TArray<int32>& Root = World.GetGenResult().TreeRootTiles;
+		TArray<int32> Tiles;
+		TArray<float> Weights;
+		for (int32 T = 0; T < Map.GetTileCount(); ++T)   // 格号序 —— 确定
+		{
+			if (Root.Contains(T) || Map.GetTile(T).Landmark.IsValid() || LeafTaken(World, T)) { continue; }
+			if (XWExploration::GetLeafKindAt(World, T).IsNone()) { continue; }
+			const FLeafRing* Ring = RingAt(TreeDistance(World, T));
+			if (!Ring || Ring->TileWeight <= 0.0f) { continue; }
+			Tiles.Add(T);
+			Weights.Add(Ring->TileWeight);
+		}
+		FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
+		int32 Placed = 0;
+		for (int32 N = 0; N < P.LeafPerYear && Tiles.Num() > 0; ++N)
+		{
+			// 满了：撤最早落、还没人拿到图的那处
+			int32 Open = 0;
+			for (const FLeafSite& S : World.Exploration.Leaves) { if (!S.Map.IsSet()) { ++Open; } }
+			if (P.LeafMaxOnMap > 0 && Open >= P.LeafMaxOnMap)
+			{
+				const int32 Oldest = World.Exploration.Leaves.IndexOfByPredicate([](const FLeafSite& S) { return !S.Map.IsSet(); });
+				if (Oldest != INDEX_NONE) { World.Exploration.Leaves.RemoveAt(Oldest); }
+			}
+			// 按权重挑一格；挨着现有落叶的剔掉再挑
+			while (Tiles.Num() > 0)
+			{
+				float Total = 0.0f;
+				for (float W : Weights) { Total += W; }
+				float Roll = Stream.FRand() * Total;
+				int32 Pick = Tiles.Num() - 1;
+				for (int32 I = 0; I < Tiles.Num(); ++I) { Roll -= Weights[I]; if (Roll < 0.0f) { Pick = I; break; } }
+				const int32 T = Tiles[Pick];
+				Tiles.RemoveAt(Pick);
+				Weights.RemoveAt(Pick);
+				bool bNear = false;
+				for (const FLeafSite& S : World.Exploration.Leaves) { if (World.GetGrid().GetDistance(T, S.Tile) < P.LeafMinSpacing) { bNear = true; break; } }
+				if (bNear) { continue; }
+				if (PlaceLeaf(World, T, NAME_None, 0) != INDEX_NONE) { ++Placed; }
+				break;
+			}
+		}
+		return Placed;
+}
+}
+
+namespace
+{
 
 	/** 城 `SearchRadius` 格内、从市中心走得到的格（广度优先，顺序确定），对得上一种落叶；能涉水就带上水格 */
 	void CollectCandidates(const FXWWorld& World, FCityHandle CityHandle, bool bTaken, TArray<int32>& Out)
@@ -1499,6 +1570,7 @@ void TickTurn(FXWWorld& World)
 	if (!World.Exploration.bSeeded) { Seed(World); }
 	TickDiscovery(World);
 	TickLeaves(World);
+	DropYearlyLeaves(World);
 	for (const FErrand& E : World.Errands.List)   // 敕令派的探索差事：接到它指的那一处
 	{
 		if (E.Status == EErrandStatus::Active && E.Kind == ExploreErrandKind) { BindErrand(World, E.Id); }

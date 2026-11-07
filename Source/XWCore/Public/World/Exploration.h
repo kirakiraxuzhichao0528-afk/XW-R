@@ -132,27 +132,15 @@ struct FLeafSite
 	}
 };
 
-/** 探完的落叶之地过几年在附近再落一处 */
-struct FLeafRegrow
-{
-	int32 Tile = INDEX_NONE;
-	int32 Difficulty = 1;
-	int32 Turn = 0;
-
-	friend FArchive& operator<<(FArchive& Ar, FLeafRegrow& R)
-	{
-		Ar << R.Tile << R.Difficulty << R.Turn;
-		return Ar;
-	}
-};
-
 /** 全世界的探索点与落叶之地（`FXWWorld::Exploration`，进存档） */
 struct FWorldExploration
 {
 	TArray<FExploreSite> Sites;
+	/** 按落下的先后排：满了 `LeafMaxOnMap` 先撤最前面那处没人拿到图的 */
 	TArray<FLeafSite> Leaves;
-	TArray<FLeafRegrow> Regrow;
 	int32 NextId = 0;
+	/** 上一次每年落叶是哪一年（2.0 落地 B2-5；-1 = 还没落过） */
+	int32 LastLeafYear = -1;
 	/** 开局那一批放过了（第一回合放） */
 	bool bSeeded = false;
 	/** 星「藏宝之梦」已经揭开过两处的文明 */
@@ -160,7 +148,7 @@ struct FWorldExploration
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldExploration& W)
 	{
-		Ar << W.Sites << W.Leaves << W.Regrow << W.NextId << W.bSeeded << W.Dreamed;
+		Ar << W.Sites << W.Leaves << W.NextId << W.LastLeafYear << W.bSeeded << W.Dreamed;
 		return Ar;
 	}
 };
@@ -200,13 +188,14 @@ struct FExplorationParams
 	int32 SeeRadius = 2;
 	/** 星「藏宝之梦」点亮时揭开离首都最近的几处 */
 	int32 DreamReveal = 2;
-	/** 地图上放几处落叶之地 × 地图放大倍数 */
-	float LeafPerScale = 6.0f;
-	/** 两处落叶之地之间至少几格 */
+	/** 理性之树每年落几处落叶之地（2.0 落地 B2-5，世界构造第十节；挑格按 `LeafRings.csv` 离树几格的圈权重） */
+	int32 LeafPerYear = 6;
+	/** 从第几年起每年落（第 0 年开局不落） */
+	int32 LeafFirstYear = 1;
+	/** 地图上没人拿到图的落叶之地最多几处；满了先撤最早落的那处 */
+	int32 LeafMaxOnMap = 36;
+	/** 同时在地图上的两处落叶之地之间至少几格 */
 	int32 LeafMinSpacing = 4;
-	/** 落叶之地探完以后几年在附近（几格内）再落一处 */
-	int32 LeafRegrowYears = 5;
-	int32 LeafRegrowRadius = 3;
 	/** 全程同队活着回来的两两好感、信任 +；一起打过仗的再 +；有人死了在乎他的队员（好感 ≥ CareAffection）对队长怨恨 + */
 	float BondAffection = 5.0f;
 	float BondTrust = 5.0f;
@@ -237,8 +226,6 @@ struct FFallenLeafParams
 	int32 ExploreTurnsNeeded = 2;
 	/** 每高一级难度，判定时属性先扣几 */
 	float ThresholdPerDifficulty = 4.0f;
-	/** 难度按离最近的城（或起始点）的距离：每这么多格 +1，1 ~ 4 */
-	int32 DifficultyPerTiles = 6;
 	/** 探查成功开几件安抚物（第二件起换一种：首都库里最少的那种；L9c 信徒过半） */
 	int32 AppeasementsPerSite = 2;
 };
@@ -386,6 +373,13 @@ namespace XWExploration
 	XWCORE_API EExploreResult CanStartLeaf(const FXWWorld& World, FPersonHandle Person, FItemHandle Map);
 	XWCORE_API EExploreResult StartLeaf(FXWWorld& World, FPersonHandle Person, FItemHandle Map);
 	/** 掷品级：落叶之地的类型与难度、所在格及旁边资源的富矿倍率；Fraction 是 0 ~ 1 的一掷 */
+	/**
+	 * 理性之树落一批落叶之地（2.0 落地 B2-5）：`LeafPerYear` 处，按离树几格的圈权重（`LeafRings.csv`）挑格、难度照圈；
+	 * 每回合里到了新的一年（从 `LeafFirstYear` 起）自己调一次；场景、开发命令可以直接调。返回落了几处
+	 */
+	XWCORE_API int32 DropLeaves(FXWWorld& World);
+	/** 落在这一格的落叶之地难度几（离树几格落在 `LeafRings.csv` 哪一圈） */
+	XWCORE_API int32 GetLeafDifficultyAt(const FXWWorld& World, int32 Tile);
 	XWCORE_API EAppeasementTier PickLeafTier(const FXWWorld& World, int32 Tile, FName Kind, int32 Difficulty, float Fraction);
 
 	/** 每回合（各文明结算那一段）：开局放探索点、走近发现、藏宝之梦、落叶之地探查与再落、各队的章节 */
