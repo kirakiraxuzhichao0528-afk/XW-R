@@ -6,12 +6,12 @@
 
 ```mermaid
 flowchart LR
-  DRIVE_Commands["指令层<br/>DRIVE.Commands"]
+  BASE_Weights["规则 AI 权重表<br/>BASE.Weights"]
+  DRIVE_Commands["指令与观察<br/>DRIVE.Commands"]
+  DRIVE_CourtAI["别国朝廷 AI<br/>DRIVE.CourtAI"]
   DRIVE_LLM["大模型<br/>DRIVE.LLM"]
-  DRIVE_Observation["观察层<br/>DRIVE.Observation"]
-  DRIVE_PlayerInput["玩家输入与开发命令<br/>DRIVE.PlayerInput"]
-  DRIVE_Replay["重放<br/>DRIVE.Replay"]
-  DRIVE_RuleAI["规则兜底<br/>DRIVE.RuleAI"]
+  DRIVE_PlayerInput["开发与长跑工具<br/>DRIVE.PlayerInput"]
+  DRIVE_RuleAI["规则 AI<br/>DRIVE.RuleAI"]
   X_SOCIETY -.-> DRIVE_LLM
   X_GODS -.-> DRIVE_RuleAI
   X_ECON -.-> DRIVE_RuleAI
@@ -22,8 +22,8 @@ flowchart LR
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class DRIVE_Commands redo
+  class DRIVE_CourtAI redo
   class DRIVE_LLM redo
-  class DRIVE_Observation redo
   class DRIVE_PlayerInput redo
   class DRIVE_RuleAI redo
 ```

@@ -9,16 +9,16 @@
 flowchart TB
   subgraph T0["核心"]
     direction LR
-    COURT["核心 · 朝廷<br/>9 个系统"]
+    COURT["核心 · 朝廷<br/>7 个系统"]
     STORY["核心 · 剧情与记录<br/>2 个系统"]
   end
   subgraph T1["支撑"]
     direction LR
-    ECON["支撑 · 经济<br/>15 个系统"]
-    GROWTH["支撑 · 成长<br/>8 个系统"]
-    SOCIETY["支撑 · 人与社会<br/>11 个系统"]
-    NATIONS["支撑 · 国与国<br/>8 个系统"]
-    GODS["支撑 · 诸神<br/>15 个系统"]
+    ECON["支撑 · 经济<br/>9 个系统"]
+    GROWTH["支撑 · 成长<br/>6 个系统"]
+    SOCIETY["支撑 · 人与社会<br/>8 个系统"]
+    NATIONS["支撑 · 国与国<br/>6 个系统"]
+    GODS["支撑 · 诸神<br/>6 个系统"]
   end
   subgraph T2["驱动"]
     direction LR
@@ -26,7 +26,7 @@ flowchart TB
   end
   subgraph T3["底座"]
     direction LR
-    WORLD["底座 · 世界<br/>15 个系统"]
+    WORLD["底座 · 世界<br/>12 个系统"]
     META["底座 · 元系统<br/>2 个系统"]
   end
   T0 ~~~ T1
@@ -39,6 +39,6 @@ flowchart TB
   GROWTH -->|1| COURT
   GROWTH -->|1| STORY
   SOCIETY -->|1| COURT
-  SOCIETY -->|3| GODS
+  SOCIETY -->|2| GODS
   SOCIETY -->|2| STORY
 ```

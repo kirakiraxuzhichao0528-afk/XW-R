@@ -6,36 +6,20 @@
 
 ```mermaid
 flowchart LR
-  LAND_Landmarks["神迹<br/>LAND.Landmarks"]
-  OUTER_Pantheon["神谱与神的内容<br/>OUTER.Pantheon"]
-  YOG_CivBirth["文明诞生<br/>YOG.CivBirth"]
-  YOG_Clamor["响动<br/>YOG.Clamor"]
-  YOG_Divinity["神性流动<br/>YOG.Divinity"]
-  YOG_Faith["信仰与传教<br/>YOG.Faith"]
+  YOG_CivBirth["开局与建国<br/>YOG.CivBirth"]
+  YOG_Faith["信仰<br/>YOG.Faith"]
   YOG_Gaze["神注视<br/>YOG.Gaze"]
-  subgraph G_YOG_Gods["神"]
-    YOG_Gods["神<br/>YOG.Gods"]
-    YOG_DivineState["神的状态<br/>YOG.DivineState"]
-  end
+  YOG_Gods["神<br/>YOG.Gods"]
   YOG_Oracles["神谕<br/>YOG.Oracles"]
   YOG_OuterGods["外神<br/>YOG.OuterGods"]
-  YOG_Reason["理性池<br/>YOG.Reason"]
-  subgraph G_YOG_Religion["教会"]
-    YOG_Religion["教会<br/>YOG.Religion"]
-    YOG_DoctrineSites["教义场所<br/>YOG.DoctrineSites"]
-  end
-  YOG_YogStart["犹格开局<br/>YOG.YogStart"]
-  YOG_Religion --> YOG_DoctrineSites
-  X_SOCIETY -.-> YOG_DoctrineSites
-  X_SOCIETY -.-> YOG_DoctrineSites
-  YOG_Religion --> YOG_Faith
-  YOG_Religion --> YOG_Gaze
+  YOG_CivBirth -.-> X_STORY
+  X_COURT -.-> YOG_Faith
+  X_SOCIETY -.-> YOG_Faith
+  X_SOCIETY -.-> YOG_Faith
+  YOG_Faith -.-> X_COURT
+  YOG_Faith -.-> X_ECON
+  YOG_Faith --> YOG_Gaze
   YOG_Oracles -.-> X_STORY
-  X_COURT -.-> YOG_Religion
-  X_SOCIETY -.-> YOG_Religion
-  YOG_Religion -.-> X_COURT
-  YOG_Religion -.-> X_ECON
-  YOG_YogStart -.-> X_STORY
   X_COURT(("COURT"))
   X_ECON(("ECON"))
   X_SOCIETY(("SOCIETY"))
@@ -43,12 +27,9 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class OUTER_Pantheon redo
   class YOG_CivBirth redo
-  class YOG_Clamor redo
   class YOG_Gaze redo
+  class YOG_Gods redo
   class YOG_Oracles redo
   class YOG_OuterGods redo
-  class YOG_Reason redo
-  class YOG_YogStart redo
 ```

@@ -7,16 +7,14 @@
 ```mermaid
 flowchart LR
   AGENT_Obedience["听令<br/>AGENT.Obedience"]
-  BASE_Weights["权重与方针表<br/>BASE.Weights"]
-  COURT_Authority["王的精力与威望<br/>COURT.Authority"]
-  COURT_CourtDay["御前日<br/>COURT.CourtDay"]
-  COURT_Dialogue["对话<br/>COURT.Dialogue"]
+  COURT_Authority["王的威望与权能<br/>COURT.Authority"]
+  COURT_CourtDay["御前日与召见<br/>COURT.CourtDay"]
   COURT_Edicts["敕令<br/>COURT.Edicts"]
-  DRIVE_PlayerEvents["玩家事件<br/>DRIVE.PlayerEvents"]
-  LAND_Government["政体<br/>LAND.Government"]
-  LAND_Governor["王与城主<br/>LAND.Governor"]
-  COURT_Edicts --> COURT_Dialogue
-  COURT_Authority --> COURT_Dialogue
+  DRIVE_PlayerEvents["呈报<br/>DRIVE.PlayerEvents"]
+  LAND_Government["制度<br/>LAND.Government"]
+  LAND_Governor["官爵与朋党<br/>LAND.Governor"]
+  COURT_Edicts --> COURT_CourtDay
+  COURT_Authority --> COURT_CourtDay
   X_SOCIETY -.-> LAND_Government
   X_GROWTH -.-> LAND_Government
   LAND_Government -.-> X_GODS
@@ -31,7 +29,6 @@ flowchart LR
   class AGENT_Obedience redo
   class COURT_Authority redo
   class COURT_CourtDay redo
-  class COURT_Dialogue redo
   class COURT_Edicts redo
   class DRIVE_PlayerEvents redo
   class LAND_Government redo

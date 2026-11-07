@@ -6,23 +6,20 @@
 
 ```mermaid
 flowchart LR
-  BASE_Data["数据与参数<br/>BASE.Data"]
-  BASE_Documents["文书<br/>BASE.Documents"]
+  BASE_Data["数据与工具<br/>BASE.Data"]
+  BASE_Documents["文书与案<br/>BASE.Documents"]
   BASE_Effects["效果<br/>BASE.Effects"]
   BASE_Entity["实体表<br/>BASE.Entity"]
   BASE_Errands["差事<br/>BASE.Errands"]
-  BASE_Hex["六边形网格<br/>BASE.Hex"]
   BASE_Movement["移动<br/>BASE.Movement"]
   BASE_Spatial["空间查询<br/>BASE.Spatial"]
-  BASE_Text["文本<br/>BASE.Text"]
-  BASE_Turn["回合<br/>BASE.Turn"]
-  BASE_Util["通用组件<br/>BASE.Util"]
-  BASE_World["世界状态<br/>BASE.World"]
+  BASE_World["世界与回合<br/>BASE.World"]
   LAND_MapGen["地图生成<br/>LAND.MapGen"]
-  subgraph G_LAND_Tile["地块"]
-    LAND_Tile["地块<br/>LAND.Tile"]
+  subgraph G_LAND_Tile["地图"]
+    LAND_Tile["地图<br/>LAND.Tile"]
     LAND_Disasters["灾害<br/>LAND.Disasters"]
   end
+  YOG_Reason["账<br/>YOG.Reason"]
   BASE_Documents -.-> X_COURT
   BASE_Effects -.-> X_GODS
   X_COURT(("COURT"))
@@ -34,9 +31,9 @@ flowchart LR
   class BASE_Effects redo
   class BASE_Errands redo
   class BASE_Movement redo
-  class BASE_Turn redo
   class BASE_World redo
   class LAND_Disasters redo
   class LAND_MapGen redo
   class LAND_Tile redo
+  class YOG_Reason redo
 ```

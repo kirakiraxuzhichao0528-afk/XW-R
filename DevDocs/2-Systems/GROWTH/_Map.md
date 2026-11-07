@@ -6,13 +6,11 @@
 
 ```mermaid
 flowchart LR
-  AGENT_Appeasement["安抚物<br/>AGENT.Appeasement"]
-  AGENT_Equipment["装备与打造<br/>AGENT.Equipment"]
+  AGENT_Appeasement["安抚物与装备<br/>AGENT.Appeasement"]
   AGENT_Exploration["探索<br/>AGENT.Exploration"]
   AGENT_Sequence["序列与晋升<br/>AGENT.Sequence"]
-  BASE_Era["时代<br/>BASE.Era"]
+  LAND_Landmarks["神迹<br/>LAND.Landmarks"]
   LAND_Progress["星位图<br/>LAND.Progress"]
-  OUTER_Pathways["途径<br/>OUTER.Pathways"]
   OUTER_Skills["术式<br/>OUTER.Skills"]
   AGENT_Exploration -.-> X_STORY
   LAND_Progress -.-> X_COURT
@@ -23,7 +21,5 @@ flowchart LR
   classDef tbd stroke-dasharray:4 3
   class AGENT_Exploration redo
   class AGENT_Sequence redo
-  class BASE_Era redo
   class LAND_Progress redo
-  class OUTER_Pathways redo
 ```

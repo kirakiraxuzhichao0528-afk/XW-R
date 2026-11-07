@@ -6,26 +6,20 @@
 
 ```mermaid
 flowchart LR
-  BASE_Bonds["人际<br/>BASE.Bonds"]
+  BASE_Bonds["关系规则<br/>BASE.Bonds"]
   BASE_Experience["经历<br/>BASE.Experience"]
-  subgraph G_BASE_Network["关系网络"]
-    BASE_Network["关系网络<br/>BASE.Network"]
-    BASE_Kin["亲属<br/>BASE.Kin"]
-  end
+  BASE_Network["关系网络<br/>BASE.Network"]
   BASE_Person["人<br/>BASE.Person"]
   BASE_PersonaTags["角色词条<br/>BASE.PersonaTags"]
-  BASE_Personality["性格<br/>BASE.Personality"]
-  BASE_Stances["立场<br/>BASE.Stances"]
   BASE_Tastes["爱好与需求<br/>BASE.Tastes"]
-  LAND_Family["家族<br/>LAND.Family"]
+  LAND_Family["情爱与家族<br/>LAND.Family"]
   LAND_Loyalty["倒戈<br/>LAND.Loyalty"]
   BASE_Experience --> BASE_Bonds
   BASE_Bonds -.-> X_STORY
+  BASE_Bonds -.-> X_GODS
   BASE_Experience -.-> X_STORY
   BASE_Network -.-> X_COURT
   BASE_Network -.-> X_GODS
-  BASE_Network -.-> X_GODS
-  BASE_Stances -.-> X_GODS
   X_COURT(("COURT"))
   X_GODS(("GODS"))
   X_STORY(("STORY"))
@@ -37,6 +31,5 @@ flowchart LR
   class BASE_Network redo
   class BASE_Person redo
   class BASE_PersonaTags redo
-  class BASE_Personality redo
   class LAND_Family redo
 ```

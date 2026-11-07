@@ -61,7 +61,9 @@ BONE_STATUS = ['在跑', '部分', '未建']
 BONE_MODES = ['读', '写', '读写']
 ART_STATUS = ['占位', '替换中', '定稿']
 
-SCALAR_FIELDS = {'id', 'name', 'line', 'layer', 'parent', 'refactor', 'redo', 'status', 'principle'}
+SCALAR_FIELDS = {'id', 'name', 'line', 'layer', 'parent', 'refactor', 'redo', 'status', 'principle', 'backbone'}
+# 系统卡兼骨架（2.0 合卡 P2，用户 2026-11-07 定骨架卡并进系统卡）：卡头 backbone: 主线 / 工具，另写 principle、read_api、write_api、legacy
+BACKBONE_KINDS = ['主线', '工具']
 REQUIRED = {
     'system': ['id', 'name', 'line', 'layer', 'code', 'data', 'refactor', 'status'],
     'ART': ['id', 'name', 'line', 'serves', 'status'],
@@ -331,6 +333,8 @@ def check(cards, rep):
                 rep.error(where, f'refactor 应为 {SYS_REFACTOR}')
             if c.data.get('status') not in SYS_STATUS:
                 rep.error(where, f'status 应为 {SYS_STATUS}')
+            if c.data.get('backbone') and c.data.get('backbone') not in BACKBONE_KINDS:
+                rep.error(where, f'backbone 应为 {BACKBONE_KINDS}')
         elif kind == 'ART':
             if c.data.get('status') not in ART_STATUS:
                 rep.error(where, f'status 应为 {ART_STATUS}')
@@ -433,6 +437,11 @@ def check(cards, rep):
 
 # ---------------------------------------------------------------- 骨架（代码逻辑一线）
 
+def is_bone(c):
+    """骨架：旧的骨架卡，或卡头写了 backbone 的系统卡"""
+    return c.kind == 'BONE' or (c.kind == 'system' and bool(c.data.get('backbone')))
+
+
 def bone_patterns(bone):
     """骨架卡的读 / 写 / 旧数入口 → [(正则, 类)]；入口按前缀匹配（`XWNetwork::Get` 也算 `GetCount`）"""
     out = []
@@ -454,7 +463,7 @@ def parse_backbones(c):
 def backbone_usage(cards):
     """{系统卡 id: {骨架 id: {'读', '写', '旧'}}}：扫系统卡认领的代码（去掉注释）"""
     units = source_units()
-    bones = [c for c in cards if c.kind == 'BONE']
+    bones = [c for c in cards if is_bone(c)]
     pats = {b.id: bone_patterns(b) for b in bones}
     usage = defaultdict(lambda: defaultdict(set))
     for c in cards:
@@ -496,7 +505,7 @@ def repo_blob():
 
 def check_body_refs(cards, rep):
     blob = repo_blob()
-    files = {f.name for base in (CONTENT, SOURCE, ROOT / 'Saved' / 'XW') if base.exists() for f in base.rglob('*') if f.is_file()}
+    files = {f.name for base in (CONTENT, SOURCE, ROOT / 'Saved' / 'XW', ROOT / 'Scripts') if base.exists() for f in base.rglob('*') if f.is_file()}
     scen_dir = CONTENT_XW / 'Data' / 'Scenarios'
     scenarios = [f.stem for f in scen_dir.glob('*.json')] if scen_dir.exists() else []
     canon = sorted((DOCS / '1-Canon').glob('*.md')) if (DOCS / '1-Canon').exists() else []
@@ -528,10 +537,10 @@ def check_body_refs(cards, rep):
 
 
 def check_backbones(cards, usage, rep):
-    bone_ids = {c.id for c in cards if c.kind == 'BONE'}
+    bone_ids = {c.id for c in cards if is_bone(c)}
     system_ids = {c.id for c in cards if c.kind == 'system'}
     for b in cards:   # 骨架卡的 exempt：这些系统卡本身就是骨架的底层，用到旧数不算违例（2026-10-19）
-        if b.kind == 'BONE':
+        if is_bone(b):
             for eid in b.get('exempt'):
                 if eid not in system_ids:
                     rep.error(rel(b.path), f'exempt「{eid}」不是已有的系统卡')
@@ -539,7 +548,7 @@ def check_backbones(cards, usage, rep):
     units = source_units()
     code = '\n'.join(strip_comments(read_text(ROOT / f)) for fs in units.values() for f in fs)
     for b in cards:
-        if b.kind == 'BONE':
+        if is_bone(b):
             for tok in b.get('legacy'):
                 if not re.search(r'(?<![A-Za-z0-9_])' + re.escape(tok), code):
                     rep.warn(rel(b.path), f'legacy「{tok}」在代码里已经没有了，从卡头和「旧数」一行删掉')
@@ -549,11 +558,15 @@ def check_backbones(cards, usage, rep):
         where = rel(c.path)
         declared = parse_backbones(c)
         for bid, mode in declared.items():
-            if bid not in bone_ids:
-                rep.error(where, f'backbones「{bid}」不是已有的骨架卡')
+            if bid == c.id:
+                rep.error(where, f'backbones 不用写自己（{bid}）')
+            elif bid not in bone_ids:
+                rep.error(where, f'backbones「{bid}」不是已有的骨架（骨架卡或卡头写了 backbone 的系统卡）')
             elif mode not in BONE_MODES:
                 rep.error(where, f'backbones「{bid}: {mode}」的读写应为 {BONE_MODES}')
         for bid in bone_ids:
+            if bid == c.id:
+                continue
             used = usage[c.id].get(bid, set()) & {'读', '写'}
             want = ''.join(k for k in ('读', '写') if k in used)
             have = declared.get(bid, '')
@@ -640,7 +653,7 @@ def check_redo_steps(cards, rep):
 
 
 def gen_backbones(cards, usage, here):
-    bones = sorted((c for c in cards if c.kind == 'BONE'), key=lambda b: b.id)
+    bones = sorted((c for c in cards if is_bone(c)), key=lambda b: b.id)
     systems = sorted((c for c in cards if c.kind == 'system'), key=lambda c: c.id)
     out = ['# 骨架 × 系统卡\n\n',
            '代码逻辑一线（骨架）与游戏逻辑一线（系统卡）的交叉（`文档框架.md` 4.9）。格子：卡头声明的读写；',
@@ -650,7 +663,7 @@ def gen_backbones(cards, usage, here):
         users = sum(1 for c in systems if b.id in parse_backbones(c))
         exempt = set(b.get('exempt'))
         legacy = sum(1 for c in systems if '旧' in usage[c.id].get(b.id, set()) and c.id not in exempt)
-        out.append(f'| [{b.name}]({link(b, here)}) | `{b.data.get("principle")}` | {b.data.get("status")} | '
+        out.append(f'| [{b.name}]({link(b, here)}){"（工具）" if b.data.get("backbone") == "工具" else ""} | `{b.data.get("principle")}` | {b.data.get("status")} | '
                    f'{"、".join(b.get("overlaps")) or "—"} | {users} | {legacy} | {len(exempt) or "—"} |\n')
     out.append('\n## 交叉表\n\n| 系统卡 | ' + ' | '.join(b.name for b in bones) + ' |\n| --- |' + ' --- |' * len(bones) + '\n')
     for c in systems:
@@ -665,7 +678,7 @@ def gen_backbones(cards, usage, here):
                 cell += f'⚠️{want}'
             if '旧' in used:
                 cell += ('·' if cell else '') + ('例外' if c.id in b.get('exempt') else '旧')
-            if c.id in b.get('overlaps'):
+            if c.id in b.get('overlaps') or c.id == b.id:
                 cell = ('本身·' + cell) if cell else '本身'
             any_cell |= bool(cell)
             row.append(cell)
@@ -1301,7 +1314,7 @@ def main():
     for e in rep.errors:
         print(f'❌ {e}')
     n_sys = sum(1 for c in cards if c.kind == 'system')
-    n_bone = sum(1 for c in cards if c.kind == 'BONE')
+    n_bone = sum(1 for c in cards if is_bone(c))
     print(f'devdocs: 骨架卡 {n_bone} · 系统卡 {n_sys} · 美术卡 {len(by_line(cards, "ART"))} · 界面卡 {len(by_line(cards, "UI"))} · '
           f'开着的挂起 {len(issues)} · 错误 {len(rep.errors)} · 警告 {len(rep.warnings)}')
     m = cp['metrics']

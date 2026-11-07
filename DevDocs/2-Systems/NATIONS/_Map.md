@@ -6,13 +6,11 @@
 
 ```mermaid
 flowchart LR
-  BASE_Civilization["文明<br/>BASE.Civilization"]
   subgraph G_BASE_Combat["战斗"]
     BASE_Combat["战斗<br/>BASE.Combat"]
     BASE_CityDefense["城市攻防<br/>BASE.CityDefense"]
   end
-  BASE_CombatState["交战状态与数值<br/>BASE.CombatState"]
-  BASE_Relations["文明关系<br/>BASE.Relations"]
+  BASE_CombatState["敌我与交战<br/>BASE.CombatState"]
   BASE_Vision["视野与认知<br/>BASE.Vision"]
   LAND_Diplomacy["外交<br/>LAND.Diplomacy"]
   LAND_Monsters["怪物<br/>LAND.Monsters"]
