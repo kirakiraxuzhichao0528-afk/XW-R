@@ -169,7 +169,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Migrate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Migrate"));
 	case ECommandVerb::OpenTradeRoute:      return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenTradeRoute"));
 	case ECommandVerb::SetResearch:         return XWText::Ptr(TEXT("Enum.ECommandVerb.SetResearch"));
-	case ECommandVerb::ChooseMethod:        return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseMethod"));
 	case ECommandVerb::PrioritizeBlueprint: return XWText::Ptr(TEXT("Enum.ECommandVerb.PrioritizeBlueprint"));
 	case ECommandVerb::Guard:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Guard"));
 	case ECommandVerb::LiftGuard:           return XWText::Ptr(TEXT("Enum.ECommandVerb.LiftGuard"));
@@ -182,7 +181,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::SendDelegation:      return XWText::Ptr(TEXT("Enum.ECommandVerb.SendDelegation"));
 	case ECommandVerb::ProposeDeal:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ProposeDeal"));
 	case ECommandVerb::AnswerDeal:          return XWText::Ptr(TEXT("Enum.ECommandVerb.AnswerDeal"));
-	case ECommandVerb::SetDirection:        return XWText::Ptr(TEXT("Enum.ECommandVerb.SetDirection"));
 	case ECommandVerb::ChooseStory:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ChooseStory"));
 	case ECommandVerb::GoTo:                return XWText::Ptr(TEXT("Enum.ECommandVerb.GoTo"));
 	case ECommandVerb::Standby:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Standby"));
@@ -200,8 +198,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::PacifyCity:          return XWText::Ptr(TEXT("Enum.ECommandVerb.PacifyCity"));
 	case ECommandVerb::ConvertSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ConvertSite"));
 	case ECommandVerb::Gift:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Gift"));
-	case ECommandVerb::SetStarDirection:    return XWText::Ptr(TEXT("Enum.ECommandVerb.SetStarDirection"));
-	case ECommandVerb::Acclaim:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Acclaim"));
 	case ECommandVerb::IssueEdict:          return XWText::Ptr(TEXT("Enum.ECommandVerb.IssueEdict"));
 	case ECommandVerb::OpenScheme:          return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenScheme"));
 	case ECommandVerb::CloseScheme:         return XWText::Ptr(TEXT("Enum.ECommandVerb.CloseScheme"));
@@ -272,7 +268,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Migrate: return TEXT("Migrate");
 	case ECommandVerb::OpenTradeRoute: return TEXT("OpenTradeRoute");
 	case ECommandVerb::SetResearch: return TEXT("SetResearch");
-	case ECommandVerb::ChooseMethod: return TEXT("ChooseMethod");
 	case ECommandVerb::PrioritizeBlueprint: return TEXT("PrioritizeBlueprint");
 	case ECommandVerb::Guard: return TEXT("Guard");
 	case ECommandVerb::LiftGuard: return TEXT("LiftGuard");
@@ -285,7 +280,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::SendDelegation: return TEXT("SendDelegation");
 	case ECommandVerb::ProposeDeal: return TEXT("ProposeDeal");
 	case ECommandVerb::AnswerDeal: return TEXT("AnswerDeal");
-	case ECommandVerb::SetDirection: return TEXT("SetDirection");
 	case ECommandVerb::ChooseStory: return TEXT("ChooseStory");
 	case ECommandVerb::GoTo: return TEXT("GoTo");
 	case ECommandVerb::Standby: return TEXT("Standby");
@@ -303,8 +297,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::PacifyCity: return TEXT("PacifyCity");
 	case ECommandVerb::ConvertSite: return TEXT("ConvertSite");
 	case ECommandVerb::Gift: return TEXT("Gift");
-	case ECommandVerb::SetStarDirection: return TEXT("SetStarDirection");
-	case ECommandVerb::Acclaim: return TEXT("Acclaim");
 	case ECommandVerb::IssueEdict: return TEXT("IssueEdict");
 	case ECommandVerb::OpenScheme: return TEXT("OpenScheme");
 	case ECommandVerb::CloseScheme: return TEXT("CloseScheme");
@@ -511,7 +503,6 @@ namespace
 		return FromEnum(R, ResearchCodes, XWText::Ptr(ResearchTexts[(int32)R]));
 	}
 	FCommandResult FromRegime(ERegimeChangeResult R) { return Make(R == ERegimeChangeResult::Ok, GetRegimeChangeResultId(R), GetRegimeChangeResultName(R)); }
-	FCommandResult FromMethod(ERegimeMethodResult R) { return Make(R == ERegimeMethodResult::Ok, GetRegimeMethodResultId(R), GetRegimeMethodResultName(R)); }
 	FCommandResult FromDiplo(EDiploOrderResult R) { return Make(R == EDiploOrderResult::Ok, GetDiploOrderResultName(R), XWText::Str(R == EDiploOrderResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DiploFailed"))); }
 	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), XWText::Str(R == EDealResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DealFailed"))); }
 
@@ -858,18 +849,6 @@ namespace
 			const FScheme* S = World.Edicts.Schemes.FindByPredicate([&](const FScheme& X) { return X.Id == C.Slot; });
 			return S && S->Status == ESchemeStatus::Active && S->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
 		}
-		case ECommandVerb::Acclaim:   // 传颂（L3a-3）：点数够、传颂的是本国的人
-		{
-			FString Why;
-			return XWAuthority::CanAcclaim(World, CivOf(World, C), C.Target, &Why) ? Ok() : Fail(TEXT("CannotAcclaim"), Why);
-		}
-		case ECommandVerb::SetStarDirection:   // 定志向（L2a-4）：星座要在这片星河里
-		{
-			if (C.Slot < 0 || C.Slot >= (int32)EProgressTree::Num) { return Fail(TEXT("BadGalaxy"), XWText::Str(TEXT("Command.BadGalaxy"))); }
-			if (C.Id.IsNone()) { return Ok(); }
-			const FProgressConstellation* Cons = World.GetTrees().FindConstellation(C.Id);
-			return Cons && (int32)Cons->Tree == C.Slot ? Ok() : Fail(TEXT("BadConstellation"), XWText::Str(TEXT("Command.BadConstellation")));
-		}
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（第 2 步 2b）：两个都是本国的人、能结婚（成年、都未婚、不是近亲）
 		{
 			const FPersonHandle Other = C.People.Num() > 0 ? C.People[0] : FPersonHandle();
@@ -1001,7 +980,6 @@ namespace
 			return FromResearch(Node && Civ->Progress.Offer[(int32)Node->Tree].Contains(C.Id) ? EResearchResult::Ok : EResearchResult::NotOffered);   // 只能从这一手里挑（L2a-4）
 		}
 		case ECommandVerb::SetRegime: return FromRegime(XWRegime::CanAdopt(World, CivOf(World, C), C.Id));   // 换体制（5b）
-		case ECommandVerb::ChooseMethod: return FromMethod(XWRegime::CanChooseMethod(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
@@ -1011,7 +989,6 @@ namespace
 		}
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::CanProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
 		case ECommandVerb::AnswerDeal:  return FromDeal(XWDiplomacy::CanAnswerDeal(World, CivOf(World, C), C.TargetCiv, C.bFlag));
-		case ECommandVerb::SetDirection: return FromPolicy(XWPolicies::CanSetDirections(World, CivOf(World, C), C.Ids));   // 方针 L3d-2 起是国策里的几条，占槽
 		case ECommandVerb::EnactPolicy: return FromPolicy(XWPolicies::CanEnact(World, CivOf(World, C), C.Id));
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
@@ -1135,10 +1112,6 @@ namespace
 		case ECommandVerb::IssueEdict: return XWEdicts::Execute(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::OpenScheme(World, C) != INDEX_NONE ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
 		case ECommandVerb::CloseScheme: return XWEdicts::CloseScheme(World, CivOf(World, C), C.Slot) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
-		case ECommandVerb::Acclaim:   // 传颂（L3a-3）
-			return XWAuthority::Acclaim(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("CannotAcclaim"), XWText::Str(TEXT("Command.AcclaimNotOurs")));
-		case ECommandVerb::SetStarDirection:   // 定志向（L2a-4）
-			return XWStarDraw::SetDirection(World, CivOf(World, C), (EProgressTree)C.Slot, C.Id) ? Ok() : Fail(TEXT("BadConstellation"), XWText::Str(TEXT("Command.BadConstellation")));
 		case ECommandVerb::ArrangeMarriage:   // 赐婚（2b）：算政治联姻
 			XWFamily::Wed(World, C.Target, C.People[0], true, TEXT("Arranged"));
 			return Ok();
@@ -1302,7 +1275,6 @@ namespace
 			return FromResearch(XWProgress::SetResearch(C.Id, Progress, World.GetTrees()));
 		}
 		case ECommandVerb::SetRegime: return FromRegime(XWRegime::Adopt(World, CivOf(World, C), C.Id));
-		case ECommandVerb::ChooseMethod: return FromMethod(XWRegime::ChooseMethod(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:
 			return XWSkillResearch::MoveToFront(*World.GetEntities().FindCivilization(CivOf(World, C)), C.Id) ? Ok() : Fail(TEXT("NoBlueprint"), XWText::Str(TEXT("Command.NoBlueprint")));
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));
@@ -1317,26 +1289,6 @@ namespace
 		{
 			FString Why;
 			return XWExploration::Choose(World, FMath::RoundToInt(C.Amount), C.Id, &Why) ? Ok() : Fail(*Why, XWText::Str(TEXT("Command.ExploreNoSuchChoice")));
-		}
-		case ECommandVerb::SetDirection:
-		{
-			const FCommandResult R = FromPolicy(XWPolicies::CanSetDirections(World, CivOf(World, C), C.Ids));
-			if (!R.bOk) { return R; }
-			FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			XWPolicies::SetDirections(World, CivOf(World, C), C.Ids);
-			Civ->DirectionTurn = World.GetCurrentTurn();
-			{
-				FChronicleEntry Entry;   // 编年史：改方针（C1）
-				Entry.Kind = EChronicleKind::DirectionChanged;
-				Entry.Civ = CivOf(World, C);
-				Entry.Id = C.Ids.Num() > 0 ? C.Ids[0] : NAME_None;
-				Entry.Count = C.Ids.Num();
-				TArray<FString> Names;
-				for (FName Id : C.Ids) { if (const XWAIRules::FDirectionDef* D = XWAIRules::FindDirection(Id)) { Names.Add(D->Name); } }
-				Entry.OtherName = FString::Join(Names, *XWText::Str(TEXT("Common.ListSep")));
-				XWChronicle::Note(World, MoveTemp(Entry));
-			}
-			return Ok();
 		}
 		default:
 		{

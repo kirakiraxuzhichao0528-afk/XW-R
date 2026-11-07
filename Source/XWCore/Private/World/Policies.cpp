@@ -63,8 +63,6 @@ namespace
 	constexpr int32 PushBlocks = 3;
 
 	TArray<FPolicyDef>& Rows() { static TArray<FPolicyDef> T; return T; }
-	/** 方针那几条的倾向（给 `XWAIRules::GetDirections`，表序） */
-	TArray<XWAIRules::FDirectionDef>& DirectionRows() { static TArray<XWAIRules::FDirectionDef> T; return T; }
 	bool& Loaded() { static bool b = false; return b; }
 
 	void FillTexts()
@@ -75,13 +73,11 @@ namespace
 			D.Description = XWData::Text(TEXT("Policies"), D.Id.ToString(), TEXT("Description"));
 			D.Leans.Name = D.DisplayName;
 		}
-		DirectionRows().Reset();
-		for (const FPolicyDef& D : Rows()) { if (D.bDirection) { DirectionRows().Add(D.Leans); } }
 	}
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Group"), TEXT("Regime"), TEXT("Territory"), TEXT("Direction"), TEXT("AIWeight"), TEXT("MinYears"), TEXT("Effects"), TEXT("Leans"), TEXT("Note") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Group"), TEXT("Regime"), TEXT("Territory"), TEXT("AIWeight"), TEXT("MinYears"), TEXT("Effects"), TEXT("Leans"), TEXT("Note") };
 		FXWCsvTable T;
 		TArray<FPolicyDef> Out;
 		XWData::LoadCsv(PolicyFile, Required, T, OutErrors);
@@ -93,7 +89,6 @@ namespace
 			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));
 			D.Regime = XWData::ParseIdCell(T, Row, TEXT("Regime"));
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Territory")), D.bTerritory, OutErrors);
-			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Direction")), D.bDirection, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("AIWeight")), D.AIWeight, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("MinYears")), D.MinYears, OutErrors);
 			FString Error;
@@ -112,7 +107,6 @@ namespace
 			XWData::SplitList(Leans, Items);
 			D.Leans.AdjustText = FString::Join(Items, *XWText::Str(TEXT("Common.ListSep")));
 			if (!D.Regime.IsNone() && !XWRegime::Find(D.Regime)) { OutErrors.Add(T.Where(Row, TEXT("Regime")) + TEXT(" not in Regimes.csv")); }
-			if (D.bDirection && (!D.Regime.IsNone() || D.AIWeight > 0.0f || D.bTerritory)) { OutErrors.Add(T.Where(Row, TEXT("Direction")) + TEXT(" directions are common, AIWeight 0, not for territories")); }
 			if (D.Id.IsNone() || Out.ContainsByPredicate([&D](const FPolicyDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
 			if (OutErrors.Num() == Before) { Out.Add(MoveTemp(D)); }
 		}
@@ -148,8 +142,7 @@ namespace
 			if (D && FitsRegime(C, *D) && D->Leans.Adjusts.Num() > 0) { Out.Add(&D->Leans); }
 		}
 	}
-	const TArray<XWAIRules::FDirectionDef>& AllDirections() { Ensure(); return DirectionRows(); }
-	struct FLeanSourceRegistrar { FLeanSourceRegistrar() { XWAIRules::SetPolicySources(&LeansOf, &AllDirections); } } GLeanSource;
+	struct FLeanSourceRegistrar { FLeanSourceRegistrar() { XWAIRules::SetPolicySources(&LeansOf); } } GLeanSource;
 
 	FCivilization* CivOf(FXWWorld& World, FCivilizationHandle Civ) { return World.GetEntities().FindCivilization(Civ); }
 	const FCivilization* CivOf(const FXWWorld& World, FCivilizationHandle Civ) { return World.GetEntities().FindCivilization(Civ); }
@@ -286,12 +279,6 @@ FName GetPushing(const FXWWorld& World, FCivilizationHandle Civ, int32* OutStage
 	return C->Regimes.PushPolicy;
 }
 
-void GetDirections(const FXWWorld& World, FCivilizationHandle Civ, TArray<FName>& Out)
-{
-	TArray<const FPolicyDef*> Enacted;
-	GetEnacted(World, Civ, Enacted);
-	for (const FPolicyDef* D : Enacted) { if (D->bDirection) { Out.Add(D->Id); } }
-}
 
 EPolicyResult CanEnact(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
 {
@@ -352,37 +339,6 @@ EPolicyResult Revoke(FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	return R;
 }
 
-EPolicyResult CanSetDirections(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FName>& Ids)
-{
-	const FCivilization* C = CivOf(World, Civ);
-	if (!C) { return EPolicyResult::Unknown; }
-	for (int32 I = 0; I < Ids.Num(); ++I)
-	{
-		const FPolicyDef* D = Find(Ids[I]);
-		if (!D || !D->bDirection) { return EPolicyResult::Unknown; }
-		if (!IsUnlocked(World, Civ, *D)) { return EPolicyResult::Locked; }
-		for (int32 J = 0; J < I; ++J) { if (Ids[J] == Ids[I]) { return EPolicyResult::Enacted; } }
-	}
-	TArray<FName> Now;
-	GetDirections(World, Civ, Now);
-	if (CountUsed(World, Civ) - Now.Num() + Ids.Num() > XWRegime::GetPolicySlots(World, Civ)) { return EPolicyResult::SlotsFull; }
-	return EPolicyResult::Ok;
-}
-
-void SetDirections(FXWWorld& World, FCivilizationHandle Civ, const TArray<FName>& Ids)
-{
-	FCivilization* C = CivOf(World, Civ);
-	if (!C || CanSetDirections(World, Civ, Ids) != EPolicyResult::Ok) { return; }
-	TArray<FName> Now;
-	GetDirections(World, Civ, Now);
-	for (FName Id : Now)   // 换掉的方针不看最短年限
-	{
-		if (Ids.Contains(Id)) { continue; }
-		C->Regimes.Policies.RemoveAll([Id](const FPolicyHold& X) { return X.Id == Id; });
-		Note(World, EWorldEventKind::PolicyRevoked, Civ, Id);
-	}
-	for (FName Id : Ids) { if (!Now.Contains(Id)) { Put(World, Civ, Id); } }
-}
 
 void TickTurn(FXWWorld& World)
 {

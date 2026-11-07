@@ -18,21 +18,8 @@ enum class ECommandVerb : uint8;
  * - 精力（L3a-1）：只有主角有，分四类；每回合开头补满、不能存；用完能透支（每类最多 `Authority.OverdraftMax` 点），
  *   透支攒劳累、折寿，劳累到档疲惫、病、可能累死。王下的指令按 `EnergyCosts.csv` 花精力，经指令层的关卡扣
  * - 威望（L3a-2）：不另存，按关系网络里每个人对王的情感读（恩、威、恨）；名分记在关系网络 `Legitimacy`（王 → 他的国家）
- * - 传颂（L3a-3）：吟游诗台攒传颂点数（效果 `Acclaim`），王下「传颂」换名分或某人的声望（大家对他的尊敬）
+ * - 传颂点数 2026-11-08 删（D2-4）：正统性 B7 起现算
  */
-
-/** 王的状态（存档一段）：各国攒的传颂点数（精力、透支 2026-11-07 删，D1-4） */
-struct FWorldAuthority
-{
-	/** 各国攒的传颂点数（L3a-3） */
-	TMap<FCivilizationHandle, float> Acclaim;
-
-	friend FArchive& operator<<(FArchive& Ar, FWorldAuthority& A)
-	{
-		XWArchive::SerializeSorted(Ar, A.Acclaim);   // 按键排好再写：存档确定
-		return Ar;
-	}
-};
 
 /** 参数（`Params.csv` 的 Authority 段） */
 struct FAuthorityParams
@@ -56,16 +43,6 @@ struct FAuthorityParams
 	float LegitimacyDeceitExposed = 5.0f;
 	/** 每年：名分离 50 每这么多点，本国人对王的尊敬（高于 50）或轻蔑（低于 50）+1 */
 	float LegitimacyYearStep = 25.0f;
-
-	// --- 传颂（L3a-3）---
-	/** 传颂一次花几点 */
-	float AcclaimCost = 50.0f;
-	/** 传颂王：名分 + */
-	float AcclaimLegitimacy = 5.0f;
-	/** 传颂某人：本国每个人对他尊敬 + */
-	float AcclaimRespect = 5.0f;
-	/** AI 的王名分低于这个就自动传颂自己 */
-	float AcclaimAILegitimacyBelow = 80.0f;
 
 	// --- 意愿（第一版落地 L3d-4；听令、过审、派系同一套）---
 	float WillDread = 0.5f;
@@ -128,11 +105,4 @@ namespace XWAuthority
 	/** 每年：按名分给本国人写对王的尊敬或轻蔑（`XWWorld` 年结算里、立场算忠诚之前） */
 	XWCORE_API void TickYear(FXWWorld& World);
 
-	// --- 传颂（L3a-3）---
-	XWCORE_API float GetAcclaim(const FXWWorld& World, FCivilizationHandle Civ);
-	/** 这座城每回合攒几点（效果 `Acclaim`：吟游诗台） */
-	XWCORE_API float GetCityAcclaim(const FXWWorld& World, FCityHandle City);
-	/** 王传颂一个人（自己或本国的人）：查点数够不够、人对不对 */
-	XWCORE_API bool CanAcclaim(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Target, FString* OutWhy = nullptr);
-	XWCORE_API bool Acclaim(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Target);
 }

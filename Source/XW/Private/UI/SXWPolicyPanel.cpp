@@ -45,7 +45,6 @@ FString FXWPolicyPanelData::Signature() const
 		for (const FXWPolicyChoice& C : List) { S += C.Title + FString::Join(C.Lines, TEXT("/")) + C.Button + C.Why + (C.bEnabled ? TEXT("1") : TEXT("0")); }
 	};
 	Add(Regimes);
-	for (const FXWMethodGroupView& L : Methods) { S += L.Title; Add(L.Choices); }
 	Add(Officers);
 	S += ReplaceTitle;
 	Add(Candidates);
@@ -222,24 +221,6 @@ FXWCommand XWPolicyPanel::MakeReplaceCommand(const FXWWorld& World, FCivilizatio
 	return C;
 }
 
-FXWCommand XWPolicyPanel::MakeMethodCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Method)
-{
-	FXWCommand C;
-	C.Verb = ECommandVerb::ChooseMethod;
-	C.Issuer = World.GetKingOf(Civ);
-	C.Source = ECommandSource::Player;
-	C.Id = Method;
-	return C;
-}
-
-FString XWPolicyPanel::MethodTopBarText(const FXWWorld& World, FCivilizationHandle Civ)
-{
-	for (const FRegimeMethodDef& D : XWRegime::GetMethods())
-	{
-		if (!XWRegime::GetChosenInGroup(World, Civ, D) && XWRegime::CanChooseMethod(World, Civ, D.Id) == ERegimeMethodResult::Ok) { return XWText::Str(TEXT("PolicyPanel.TopMethodAvailable")); }
-	}
-	return XWText::Str(TEXT("PolicyPanel.TopMethod"));
-}
 
 FString XWPolicyPanel::TopBarText(const FXWWorld& World, FCivilizationHandle CivHandle)
 {
@@ -348,44 +329,6 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		}
 	}
 
-	// --- 方略与圣训（5c；5e 起第 2 页）：本文明能选的每一组（种类 + 组 + 时代），表序 ---
-	if (Out.Page == 1)
-	{
-		const FGod* God = World.GetGods().Find(Civ->PrimaryGod);
-		Out.Header = XWText::Fmt(TEXT("PolicyPanel.MethodHeader"), TEXT("God"), FText::FromString(God ? God->Name : XWText::Str(TEXT("DiploPanel.NoGod"))));
-		Out.PriceLine = XWText::Str(TEXT("PolicyPanel.MethodRule"));
-		const FName Path = XWRegime::GetGodPathwayOf(World, CivHandle);
-		for (const FRegimeMethodDef& D : XWRegime::GetMethods())
-		{
-			if ((!D.Pathway.IsNone() && D.Pathway != Path) || (!D.Regime.IsNone() && Civ->Regimes.Get(ERegimeKind::Polity) != D.Regime)) { continue; }   // 别的神、别的政体的不列
-			const FString Era = GetEraName(D.Era);
-			FXWMethodGroupView* Group = nullptr;
-			for (FXWMethodGroupView& G : Out.Methods) { if (G.Choices.Num() > 0 && XWRegime::FindMethod(G.Choices[0].Id) && XWRegime::FindMethod(G.Choices[0].Id)->Group == D.Group && XWRegime::FindMethod(G.Choices[0].Id)->Era == D.Era && XWRegime::FindMethod(G.Choices[0].Id)->Kind == D.Kind) { Group = &G; } }
-			const FRegimeMethodDef* Chosen = XWRegime::GetChosenInGroup(World, CivHandle, D);
-			if (!Group)
-			{
-				Group = &Out.Methods.AddDefaulted_GetRef();
-				const ERegimeMethodResult Open = XWRegime::CanChooseMethod(World, CivHandle, D.Id);
-				Group->bUnlocked = Open == ERegimeMethodResult::Ok || Open == ERegimeMethodResult::Chosen;
-				Group->Title = XWText::Fmt(TEXT("PolicyPanel.MethodGroupTitle"), TEXT("Kind"), FText::FromString(GetMethodKindName(D.Kind)),
-					TEXT("Era"), FText::FromString(Era), TEXT("State"), FText::FromString(Chosen ? XWText::Fmt(TEXT("PolicyPanel.MethodChosen"), TEXT("Name"), FText::FromString(Chosen->DisplayName))
-						: Group->bUnlocked ? XWText::Str(TEXT("PolicyPanel.Unlocked")) : FString(GetRegimeMethodResultName(Open))));
-			}
-			FXWPolicyChoice C;
-			C.Id = D.Id;
-			C.Title = D.DisplayName;
-			C.Lines.Add(D.Description);
-			C.Button = XWText::Str(TEXT("PolicyPanel.Choose"));
-			if (Chosen == &D) { C.bCurrent = true; C.Button = XWText::Str(TEXT("PolicyPanel.Chosen")); }
-			else
-			{
-				const FCommandResult R = XWCommand::Check(World, MakeMethodCommand(World, CivHandle, D.Id));
-				if (R.bOk) { C.bEnabled = true; } else { C.Why = R.Text; }
-			}
-			Group->Choices.Add(MoveTemp(C));
-		}
-		if (Out.Methods.Num() == 0) { Out.Notice = XWText::Str(TEXT("PolicyPanel.MethodNone")); }
-	}
 }
 
 // ---------------------------------------------------------------------------

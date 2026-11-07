@@ -57,7 +57,6 @@ enum class EChronicleKind : uint8
 	WarDeclared,       // 宣战（外交 w2）：Civ 宣战方、OtherCiv 被宣战方；Count：0 正式、1 突袭、2 圣战。w3 的关系值会读它
 	PeaceMade,         // 议和（外交 w2）：Civ 提议方、OtherCiv 同意方
 	KingChanged,       // 王更替：首都城主继承；Civ、City = 首都、Person = 新王
-	DirectionChanged,  // 改方针（AI g5d）：Civ、Id = 第一条方针、对方名 = 方针名（几条用「、」连）、Count = 条数
 	EraChanged,        // 时代更替：Civ、Count = 新时代、Amount = 旧时代
 	NotableDied,       // 重要人物死去（王、城主、初阶及以上）：Person、Civ、Id = 身份（王 / 城主 / 空）、Count = 序列、对方名 = 凶手
 	Promoted,          // 晋升到初阶及以上（准神也在这里）：Person、Civ、Count = 新序列

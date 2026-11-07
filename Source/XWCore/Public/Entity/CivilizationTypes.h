@@ -266,8 +266,6 @@ struct FCivilization
 
 	// 代表团、30 回合协议搬进关系网络，交易提议改成文书（第一版落地 L7a-1，`XWDiplomacy::HasDelegation / GetAgreements / FindDealOffer`）
 
-	/** 大模型上次定方针的回合（AI g5d；方针本身 L3d-2 起是国策里 `Direction = Yes` 的那几条，记在 `Regimes.Policies`） */
-	int32 DirectionTurn = 0;
 
 	// --- ⭐ 途径（设计文档 L5-1）------------------------------------------
 	//
@@ -342,7 +340,6 @@ struct FCivilization
 		// 万神殿信条与本文明到过的最高序列 5c 删了（信条改成本神教义，记在 `Regimes.Methods`）—— 119 → 120
 		XWArchive::SerializeSorted(Ar, Civ.Relations);        // ⭐ 同日（外交 w1）—— 59 → 60；w2 换成 FDiplomaticTie —— 60 → 61
 		// 代表团、交易提议、协议（外交 w3 / w4）L7a-1 搬走 —— 152 起不存
-		Ar << Civ.DirectionTurn;                              // ⭐ 2026-10-06（AI g5d）—— 66 → 67；方针本身 L3d-2 并进国策 —— 145 → 146
 		Ar << Civ.PutOffEvents;                               // ⭐ 同日（玩家介入 B-d）—— 82 → 83
 		return Ar;
 	}

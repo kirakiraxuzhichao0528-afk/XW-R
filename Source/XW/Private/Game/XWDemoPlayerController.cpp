@@ -365,7 +365,6 @@ void AXWDemoPlayerController::BuildGameHud()
 			SNew(SXWTopBar)
 			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
-			.OnAcclaimKing_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->IssueKingCommand(ECommandVerb::Acclaim, false); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
 
@@ -1131,7 +1130,6 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Oracle")) { OpenOraclePanel(); }   // 神谕待挑：打开神谕页（L9a-16 核对 Ready 时补的，原来只弹一句）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
-	else if (Event.Kind == TEXT("Method")) { OpenPolicyPanel(1); }   // 方略与教义可选：打开那一页（5c）
 	else if (Event.Kind == TEXT("Promote") && Event.Person.IsSet()) { SelectPerson(Event.Person); OpenPromote(Event.Person); }   // 能晋升：选中他、打开晋升弹窗（E-6b）
 	else if (Event.Kind == TEXT("Memorials")) { OpenPolicyPanel(3); }   // 急奏：打开政令面板「奏章」页（第一版落地 L3c；别国的交易、议和改成外交来书）
 	else if (Event.Kind == TEXT("Production") && Event.City.IsSet()) { CityTabRequest = 0; ++CityTabSerial; SelectCity(Event.City); }   // 生产队列空了：选中那座城、打开「产出」页（A-8a）
@@ -2793,7 +2791,7 @@ void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
 FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 {
 	RefreshPolicyPanel(true);
-	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : PolicyData.Page == 1 ? TEXT("methods") : TEXT("church"));
+	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : TEXT("church"));
 	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
 	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
 	auto Print = [&S](const TArray<FXWPolicyChoice>& List)
@@ -2809,7 +2807,6 @@ FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 		S += TEXT("\n-- officers"); Print(PolicyData.Officers);
 		S += TEXT("\n-- regimes"); Print(PolicyData.Regimes);
 	}
-	else if (PolicyData.Page == 1) { for (const FXWMethodGroupView& L : PolicyData.Methods) { S += TEXT("\n") + L.Title; Print(L.Choices); } }
 	else
 	{
 		for (const FString& L : PolicyData.ChurchLines) { S += TEXT("\n") + L; }
@@ -2865,11 +2862,6 @@ bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
 	auto Match = [&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName || C.Title.StartsWith(IdOrName + TEXT(" ")); };
 	const int32 G = PolicyData.Regimes.IndexOfByPredicate(Match);
 	if (PolicyData.Page == 0 && G != INDEX_NONE) { OnPolicyRegime(G); return true; }
-	for (int32 L = 0; PolicyData.Page == 1 && L < PolicyData.Methods.Num(); ++L)   // 方略与圣训（5c；5e 起是第 2 页）：Id 或名字
-	{
-		const int32 I = PolicyData.Methods[L].Choices.IndexOfByPredicate([&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName; });
-		if (I != INDEX_NONE) { OnPolicyMethod(L, I); return true; }
-	}
 	return false;
 }
 
@@ -2890,19 +2882,6 @@ void AXWDemoPlayerController::OnPolicyRegime(int32 Index)
 		[WeakThis, Cmd, What]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, What); } });
 }
 
-void AXWDemoPlayerController::OnPolicyMethod(int32 Layer, int32 Index)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet() || !PolicyData.Methods.IsValidIndex(Layer) || !PolicyData.Methods[Layer].Choices.IsValidIndex(Index)) { return; }
-	const FXWPolicyChoice C = PolicyData.Methods[Layer].Choices[Index];
-	const FXWCommand Cmd = XWPolicyPanel::MakeMethodCommand(*World, Civ, C.Id);
-	const FString Name = C.Title;
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	OpenConfirm(XWText::Get(TEXT("Demo.MethodTitle")), XWText::Fmt(TEXT("Demo.MethodConfirm"), TEXT("Name"), FText::FromString(Name)), XWText::Get(TEXT("Demo.MethodOk")),
-		[WeakThis, Cmd, Name]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, XWText::Fmt(TEXT("Demo.MethodWhat"), TEXT("Name"), FText::FromString(Name))); } });
-}
 
 void AXWDemoPlayerController::IssuePolicyCommand(const FXWCommand& Command, const FString& What)
 {
@@ -4011,8 +3990,8 @@ FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)
 	}
 	if (Key == FName(TEXT("P")) || Key == FName(TEXT("R")))
 	{
-		const bool bMethods = Key == FName(TEXT("R"));
-		OpenPolicyPanel(bMethods ? 1 : 0);
+		const bool bMethods = false;   // 圣训页 2026-11-08 删（D2-1），R 键也开政体页
+		OpenPolicyPanel(0);
 		bOutOk = bPolicyOpen;
 		return bOutOk ? XWText::Str(bMethods ? TEXT("Demo.HotkeyMethods") : TEXT("Demo.HotkeyPolicy")) : XWText::Str(TEXT("Demo.HotkeyPolicyBlocked"));
 	}
@@ -4693,20 +4672,6 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 	else if (Name == TEXT("endturn")) { PressTurnButton(); }
 	else if (Name == TEXT("page")) { WebPage = Arg; }
 	else if (Name == TEXT("stars.pick")) { OnStarPick(FName(*Arg)); }   // 星位图：准这一颗（SetResearch）
-	else if (Name == TEXT("stars.dir") && World)   // 星位图：定志向「星河下标 星座 Id」（星座空 = 取消）
-	{
-		FString A, B;
-		if (!Arg.Split(TEXT(" "), &A, &B)) { A = Arg; }
-		const FCivilizationHandle Civ = XWYogStart::FindYogCivilization(*World);
-		FXWCommand C;
-		C.Verb = ECommandVerb::SetStarDirection;
-		C.Issuer = World->GetKingOf(Civ);
-		C.Slot = FCString::Atoi(*A);
-		C.Id = B.IsEmpty() ? NAME_None : FName(*B);
-		const FCommandResult Result = Mode->IssuePlayerCommand(C, Civ);
-		if (!Result.bOk) { ShowToast(FText::FromString(Result.Text), true); }
-		RefreshStarChart(true);
-	}
 	else if (Name == TEXT("market.buyer"))   // 集市页换买家（「下标.代数」）
 	{
 		FString A, B;
@@ -4777,7 +4742,6 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		if (PolicySel.Page != Page) { PolicySel.Page = Page; if (Page != 0) { PolicySel.ReplaceHolder = FPersonHandle(); } }
 		RefreshPolicyPanel(true);
 		if (Name == TEXT("regime.regime")) { OnPolicyRegime(A); }
-		else if (Name == TEXT("regime.method")) { OnPolicyMethod(A, B); }
 		else if (Name == TEXT("regime.officer")) { OnPolicyOfficer(A); }
 		else if (Name == TEXT("regime.candidate")) { OnPolicyCandidate(A); }
 		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }

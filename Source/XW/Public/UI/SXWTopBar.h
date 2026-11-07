@@ -27,14 +27,9 @@ struct FXWTopBarData
 	FString Oracle;
 	/** 「政令」按钮上的字（玩家介入 E-3b）：可免费换 / 有空槽时写出来 */
 	FString Policy;
-	/** 「信条」按钮上的字（玩家介入 E-3c）：有能选的写「信条：可选」 */
-	FString Method;
 	/** 透支开关现在开没开 */
-	/** 名分、本国人心里的王（恩 / 威 / 恨的平均）、传颂点数（L3a-2、L3a-3） */
+	/** 名分、本国人心里的王（恩 / 威 / 恨的平均）（L3a-2；传颂 2026-11-08 删） */
 	FString Prestige;
-	/** 「传颂王」现在能不能点、不能的原因 */
-	bool bCanAcclaimKing = false;
-	FString AcclaimReason;
 
 	// --- 分开的读数（地图美术重做 R-9：顶栏照界面原型重排，回合块、精力菱形格、名分条各要单独的数） ---
 	int32 Turn = 0;
@@ -47,7 +42,6 @@ struct FXWTopBarData
 	int32 Grace = 0;
 	int32 Dread = 0;
 	int32 Hate = 0;
-	int32 AcclaimPoints = 0;
 	float Gold = 0.0f;
 	float GoldPerTurn = 0.0f;
 	float Faith = 0.0f;
@@ -93,8 +87,6 @@ public:
 		SLATE_ARGUMENT(TFunction<const FXWTopBarData*()>, DataGetter)
 		SLATE_EVENT(FOnXWOpenStarChart, OnOpenStarChart)
 		/** 「透支」开关（L3a-1） */
-		/** 「传颂王」（L3a-3） */
-		SLATE_EVENT(FSimpleDelegate, OnAcclaimKing)
 		/** 「报纸」按钮（E-10）：打开最新一期 */
 	SLATE_END_ARGS()
 
@@ -104,5 +96,4 @@ private:
 	TSharedRef<SWidget> ResearchLine(int32 Tree);
 	TFunction<const FXWTopBarData*()> DataGetter;
 	FOnXWOpenStarChart OnOpenStarChart;
-	FSimpleDelegate OnAcclaimKing;
 };

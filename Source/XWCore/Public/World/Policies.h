@@ -16,14 +16,14 @@ class FXWWorld;
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 表 | `Policies.csv`：原方略、王的方针、方略的倾向并成一张；圣训留在 `RegimeMethods.csv` |
+ * | 表 | `Policies.csv`：原方略、方略的倾向并成一张（方针、圣训 2026-11-08 删，D2-1、D2-2） |
  * | 槽 | 一国同时能立几条看政体（`XWRegime::GetPolicySlots`：政体表 + 王庭楼）；在推的那一条也占槽 |
  * | 解锁 | 政体专属的跟着政体（换政体作废、空出槽）；通用的挂星（`EUnlockType::Policy`），时代不卡 |
  * | 互斥 | 同组只能立一条 |
  * | 立 | 规则兜底、大模型当场立；玩家（主角下的敕令「立国策」）分阶段推：每回合按政体的审议重算票，过了进一格、三格成；被挡三次就失败；没人审（王独断）当场立 |
  * | 撤 | 立满最短年限才能撤（敕令「撤国策」）；在推的那一条撤了就是不推了 |
  * | 加成 | 立着的那几条的 `Effects` 登记成效果骨架的提供方；`Leans` 交给规则兜底调权重与阈值（`XWAIRules`） |
- * | 方针 | `Direction = Yes` 的几条：大模型当王时用「定方针」一次换掉（不看最短年限），规则兜底不立 |
+ * | 方针 | 2026-11-08 删（D2-2）：下面的人照立着的国策的倾向办（`Leans`），规则兜底读权重、阈值时传文明进来 |
  * | 领地 | 世袭贵族：家主每年给自己的领地补 `Territory = Yes` 的（同组一条，AIWeight 高的先），只作用于他的领地（`XWOffices::TickYear` 补，这里给加成） |
  */
 
@@ -37,8 +37,6 @@ struct FPolicyDef
 	FName Regime;
 	/** 世袭贵族的家主能给领地立 */
 	bool bTerritory = false;
-	/** 方针（大模型当王时挑） */
-	bool bDirection = false;
 	float AIWeight = 0.0f;
 	float MinYears = 2.0f;
 	TArray<FModifierEntry> Effects;
@@ -84,8 +82,6 @@ namespace XWPolicies
 	XWCORE_API int32 CountUsed(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 正在推的那一条与推到第几格、被挡了几次；没有返回 NAME_None */
 	XWCORE_API FName GetPushing(const FXWWorld& World, FCivilizationHandle Civ, int32* OutStage = nullptr, int32* OutBlocked = nullptr);
-	/** 立着的方针（观察层、大模型读） */
-	XWCORE_API void GetDirections(const FXWWorld& World, FCivilizationHandle Civ, TArray<FName>& Out);
 
 	// --- 立与撤 ---
 	XWCORE_API EPolicyResult CanEnact(const FXWWorld& World, FCivilizationHandle Civ, FName Id);
@@ -94,9 +90,6 @@ namespace XWPolicies
 	XWCORE_API EPolicyResult CanRevoke(const FXWWorld& World, FCivilizationHandle Civ, FName Id);
 	XWCORE_API EPolicyResult Revoke(FXWWorld& World, FCivilizationHandle Civ, FName Id);
 
-	/** 定方针（大模型，原 `SetDirection`）：这几条都是方针、不重复、解锁了，换掉以后不超槽 */
-	XWCORE_API EPolicyResult CanSetDirections(const FXWWorld& World, FCivilizationHandle Civ, const TArray<FName>& Ids);
-	XWCORE_API void SetDirections(FXWWorld& World, FCivilizationHandle Civ, const TArray<FName>& Ids);
 
 	// --- 每回合 ---
 	/** 回合结束：分阶段推的那一条重算票；换了政体作废的撤掉、超槽的从最后立的撤（世袭贵族家主的领地国策由职位模块年头补） */

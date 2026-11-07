@@ -21,8 +21,7 @@ class FXWWorld;
  * | 冷却（用户定甲 + 乙） | 换体制后 `SwitchCooldownTurns` 回合内不能再换、这一种体制的加成停掉；初次采用不算 |
  * | 组织 | 采用时建体制的组织（元老院、王庭、神选者会……），记成关系网络「组织 → 文明」的「隶属」；同种组织一国一个，换体制时延续 |
  * | 君主 | 坐镇首都：首都城主就是君主（关系网络职守「君主」，由 `XWGovernor` 随首都城主写） |
- * | AI | 新体制可选时按君主的四维与性格打分（`AIRules.csv` 的 RegimeLean）；只换到更晚时代的体制，没有就留着。圣训与国策由王树的决策点挑（规则兜底按 `AIWeight`，5c、L3d-2） |
- * | 圣训的加成 | 选了的那几条的 `Effects` 由这里登记成效果骨架的提供方，给本文明的格、城、文明、人（5c）；方略 L3d-2 起并进国策（`World/Policies`） |
+ * | AI | 新体制可选时按君主的四维与性格打分（`AIRules.csv` 的 RegimeLean）；只换到更晚时代的体制，没有就留着。国策由王树的决策点挑（规则兜底按 `AIWeight`，L3d-2；圣训 2026-11-08 删，D2-1） |
  * | 玩家 | 第一个解锁的体制自动换上，以后玩家用指令「换体制」自己换 |
  */
 namespace XWRegime
@@ -36,9 +35,6 @@ namespace XWRegime
 	XWCORE_API const FRegimeOfficeDef* FindOffice(FName Regime, FName Office);
 	/** 这个体制的全部职位，表序（一级在前） */
 	XWCORE_API void GetOffices(FName Regime, TArray<const FRegimeOfficeDef*>& Out);
-	// 保留：5d 方略页列出可选的方略与教义
-	XWCORE_API const TArray<FRegimeMethodDef>& GetMethods();
-	XWCORE_API const FRegimeMethodDef* FindMethod(FName Id);
 
 	// --- 读 ---
 
@@ -76,16 +72,6 @@ namespace XWRegime
 	/** 换成这个体制：记冷却、建组织；不收费（用户定甲 + 乙：代价是冷却里加成停掉） */
 	XWCORE_API ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id);
 
-	// --- 方略与教义 ---
-
-	/** 能不能选这条：有这一种体制、体制与主神的途径对得上、世界到了它的时代；同组空着，或选过的那条是更早时代的 */
-	XWCORE_API ERegimeMethodResult CanChooseMethod(const FXWWorld& World, FCivilizationHandle Civ, FName Method);
-	/** 选定（同组同时代原来那条换掉） */
-	XWCORE_API ERegimeMethodResult ChooseMethod(FXWWorld& World, FCivilizationHandle Civ, FName Method);
-	/** 这一条所在的组（同种类、同时代）这个文明选了哪条；没选返回 nullptr */
-	XWCORE_API const FRegimeMethodDef* GetChosenInGroup(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeMethodDef& Method);
-	/** 文明主神的途径；没有主神返回 NAME_None */
-	XWCORE_API FName GetGodPathwayOf(const FXWWorld& World, FCivilizationHandle Civ);
 
 	// --- AI ---
 

@@ -1112,13 +1112,11 @@ namespace
 		void Run()
 		{
 			ListResearch();
-			ListMethods();
 			ListPolicies();
 			ListBlueprints();
 			ListDiplomacy();
 			ListDealAnswers();
 			ListDealParts();
-			ListDirections();
 			ListSacrifice(Out.Civ, FCityHandle());
 		}
 
@@ -1143,27 +1141,13 @@ namespace
 			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), XWText::Str(TEXT("Obs.NothingToResearch")));
 		}
 
-		/** 方略与教义（5c）：表里每条一个候选；只列这一组还空着的（选过的到下一个时代才能改，王不去动） */
-		void ListMethods()
-		{
-			FTry T;
-			for (const FRegimeMethodDef& Def : XWRegime::GetMethods())
-			{
-				if (XWRegime::GetChosenInGroup(World, Out.Civ, Def)) { continue; }
-				FXWCommand C = Make(ECommandVerb::ChooseMethod);
-				C.Id = Def.Id;
-				Try(C, T);
-			}
-			CloseMostCommon(ECommandVerb::ChooseMethod, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
-		}
 
-		/** 国策（L3d-2）：表里每条一个候选（规则兜底按 AIWeight 填槽；方针走「定方针」，这里不列） */
+		/** 国策（L3d-2）：表里每条一个候选（规则兜底按 AIWeight 填槽） */
 		void ListPolicies()
 		{
 			FTry T;
 			for (const FPolicyDef& Def : XWPolicies::GetAll())
 			{
-				if (Def.bDirection) { continue; }
 				FXWCommand C = Make(ECommandVerb::EnactPolicy);
 				C.Id = Def.Id;
 				Try(C, T);
@@ -1171,17 +1155,6 @@ namespace
 			CloseMostCommon(ECommandVerb::EnactPolicy, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
 		}
 
-		/** 定方针（g5d）：方针每条一个候选（`Ids` 只放这一条）；大模型最多选「方针最多几条」条，读答案时拼成一条令 */
-		void ListDirections()
-		{
-			FTry T;
-			for (const XWAIRules::FDirectionDef& Def : XWAIRules::GetDirections())
-			{
-				FXWCommand C = Make(ECommandVerb::SetDirection);
-				C.Ids = { Def.Id };
-				Try(C, T);
-			}
-		}
 
 		void ListBlueprints()
 		{
@@ -1474,9 +1447,6 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
 	}
 	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Out.Regimes[K] = Civ->Regimes.Current[K]; }
-	Out.Methods = Civ->Regimes.Methods;   // 方略与圣训（5c）
-	XWPolicies::GetDirections(World, Out.Civ, Out.Directions);
-	Out.DirectionTurn = Civ->DirectionTurn;
 	Out.PolicySlotsFree = FMath::Max(0, XWRegime::GetPolicySlots(World, Out.Civ) - XWPolicies::CountUsed(World, Out.Civ));
 	Out.Blueprints = Civ->SkillBlueprints;
 	SortedStockpile(*Civ, Out.Stockpile);
@@ -1642,7 +1612,6 @@ namespace
 	/** 指令里一个 Id 的中文名：按指令种类先猜是哪张表，再挨个表查；查不到返回空串（g5b：给大模型列候选要看得懂） */
 	FString IdDisplayName(const FXWWorld& World, const FXWCommand& C, FName Id)
 	{
-		if (C.Verb == ECommandVerb::SetDirection) { if (const XWAIRules::FDirectionDef* D = XWAIRules::FindDirection(Id)) { return D->Name; } }
 		if (C.Verb == ECommandVerb::Improve) { if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; } }
 		if (C.Verb == ECommandVerb::ExploreSite) { if (const FLandmarkDef* D = XWLandmarks::Find(Id)) { return D->DisplayName; } }
 		if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::Purchase)
@@ -1661,7 +1630,6 @@ namespace
 		if (const FWonderDef* D = XWWonder::Find(Id)) { return D->DisplayName; }
 		if (const FBuildingDef* D = XWBuilding::Find(Id)) { return D->DisplayName; }
 		if (const FProjectDef* D = XWProject::Find(Id)) { return D->DisplayName; }
-		if (const FRegimeMethodDef* D = XWRegime::FindMethod(Id)) { return D->DisplayName; }
 		if (const FRegimeDef* D = XWRegime::Find(Id)) { return D->DisplayName; }
 		if (const FEquipmentDef* D = XWEquipment::Find(Id)) { return D->Name; }
 		if (const FResourceDefinition* D = XWResources::Find(Id)) { return D->DisplayName; }
@@ -2309,24 +2277,6 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 	{   // 政体（5b；宗教体制 5e 拆了）
 		const FRegimeDef* Def = XWRegime::Find(Obs.Regimes[(int32)ERegimeKind::Polity]);
 		Me->SetStringField(TEXT("polity"), Def ? NameAndId(Def->DisplayName, Def->Id) : FString());
-	}
-	TArray<TSharedPtr<FJsonValue>> Methods;
-	for (FName Id : Obs.Methods)
-	{
-		const FRegimeMethodDef* Def = XWRegime::FindMethod(Id);
-		Methods.Add(MakeShared<FJsonValueString>(Def ? NameAndId(Def->DisplayName, Id) : Id.ToString()));
-	}
-	Me->SetArrayField(TEXT("methods"), Methods);
-	{
-		TArray<FString> Names;
-		for (FName Id : Obs.Directions)
-		{
-			const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(Id);
-			Names.Add(Def ? NameAndId(Def->Name, Id) : Id.ToString());
-		}
-		Me->SetStringField(TEXT("directions"), Names.Num() > 0
-			? XWText::StrF(TEXT("Prompt.Obs.Directions"), FFormatNamedArguments{ { TEXT("Names"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Prompt.Desk.ListSep")))) }, { TEXT("Turn"), XWText::Int(Obs.DirectionTurn) } })
-			: XWText::Str(TEXT("Prompt.Obs.NoDirection")));
 	}
 	TArray<TSharedPtr<FJsonValue>> Blueprints;
 	for (const FSkillBlueprint& B : Obs.Blueprints)

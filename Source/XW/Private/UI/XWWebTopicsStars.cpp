@@ -121,7 +121,6 @@ TSharedPtr<FJsonObject> XWWebStarsTopic::Build(const FXWWorld& World, FCivilizat
 		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 		E->SetArrayField(TEXT("offer"), Names(C->Progress.Offer[T]));
 		E->SetStringField(TEXT("res"), C->Progress.CurrentResearch[T].IsNone() ? FString() : C->Progress.CurrentResearch[T].ToString());
-		E->SetStringField(TEXT("dir"), C->Progress.Direction[T].IsNone() ? FString() : C->Progress.Direction[T].ToString());
 		E->SetNumberField(TEXT("out"), FMath::RoundToFloat(Y.Get(Fuel[T]) * 10.0f) / 10.0f);
 		E->SetNumberField(TEXT("slot"), T);
 		G->SetObjectField(TreeLetter((EProgressTree)T), E);

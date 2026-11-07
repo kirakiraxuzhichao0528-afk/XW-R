@@ -540,7 +540,7 @@ namespace
 		{
 			TArray<FName> Ids;
 			Trees.GetNodesOf((EProgressTree)Tree, Ids);
-			XW_DEV_LOG(TEXT("%s (%s): direction %s"), GetProgressTreeName((EProgressTree)Tree), *Civ->Name, Civ->Progress.Direction[Tree].IsNone() ? TEXT("-") : *Civ->Progress.Direction[Tree].ToString());
+			XW_DEV_LOG(TEXT("%s (%s)"), GetProgressTreeName((EProgressTree)Tree), *Civ->Name);
 			for (FName Id : Ids)
 			{
 				const FProgressNode* Node = Trees.FindNode(Id);
@@ -1376,37 +1376,6 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.Method.List / Choose（5c：方略与教义，取代信条）--------------------------------------------
-
-	void MethodList(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode) { return; }
-		const FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 0);
-		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-		if (!Civ) { return; }
-		const FName Pathway = XWRegime::GetGodPathwayOf(World, CivHandle);
-		XW_DEV_LOG(TEXT("%s policies and precepts (%s)"), *Civ->Name, Pathway.IsNone() ? TEXT("no primary god") : *Pathway.ToString());
-		for (const FRegimeMethodDef& D : XWRegime::GetMethods())
-		{
-			if (!D.Pathway.IsNone() && D.Pathway != Pathway) { continue; }
-			const ERegimeMethodResult Why = XWRegime::CanChooseMethod(World, CivHandle, D.Id);
-			XW_DEV_LOG(TEXT("  %s %s %s | %s (%s): %s | %s"), GetMethodKindId(D.Kind), *D.Group.ToString(), GetEraId(D.Era), *D.DisplayName, *D.Id.ToString(), *D.Description,
-				Civ->Regimes.Methods.Contains(D.Id) ? TEXT("chosen") : GetRegimeMethodResultId(Why));
-		}
-	}
-
-	void MethodChoose(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Method.Choose <civ> <method Id>")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FCivilizationHandle CivHandle = ParseCiv(World, Args, 0);
-		if (!CivHandle.IsSet()) { return; }
-		XW_DEV_LOG(TEXT("Choose method: %s"), GetRegimeMethodResultId(XWRegime::ChooseMethod(World, CivHandle, FName(*Args[1]))));
-		Mode->RefreshViewForDev();
-	}
 
 	/** XW.Policies（第一版落地 L3d-2，用户定问题 8 乙：国策不写界面；`XW.Policy` 已是体制面板）：不带参数列主角国家的国策（立着的、在推的、能立的和为什么不能）；enact <Id> / revoke <Id> 以玩家下 */
 	void Policy(const TArray<FString>& Args)
@@ -3951,8 +3920,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevPlan, "XW.Plan", "City build plan (L4-8): <city> = plan and the governor's proposal; <city> suggest = how the governor would rank it now; <city> add <District|Building|Wonder> <Id> [tile] = insert first; <city> adopt; <city> clear", Plan)
 	XW_DEV_COMMAND(GXWDevFaction, "XW.Faction", "Factions (L3d-5): no args = every civ's factions (head, members, power, discontent, claimant, backlash); fill <org Id> sets discontent to 100", Faction)
 	XW_DEV_COMMAND(GXWDevPolicies, "XW.Policies", "Policies (L3d-2; XW.Policy is the regime panel): no args = the player's policies (enacted, pushing, or why not); enact <Id> / revoke <Id> issues it as the player (staged review when someone reviews)", Policy)
-	XW_DEV_COMMAND(GXWDevMethodList, "XW.Method.List", "Lists the precepts a civ can see (own god's): chosen or why not; policies are XW.Policy since L3d-2. Usage: XW.Method.List <civ>", MethodList)
-	XW_DEV_COMMAND(GXWDevMethodChoose, "XW.Method.Choose", "Chooses a precept (one per group per era; changeable from the next era). Usage: XW.Method.Choose <civ> <precept Id>", MethodChoose)
 	XW_DEV_COMMAND(GXWDevPreach, "XW.Preach", "Preaches to another civ's city. Usage: XW.Preach <person> <city>", PreachCmd)
 	XW_DEV_COMMAND(GXWDevCityPurge, "XW.City.Purge", "During faith unrest, kills the believers of the new god (the city keeps its owner). Usage: XW.City.Purge <city>", CityPurge)
 	XW_DEV_COMMAND(GXWDevCityMigrate, "XW.City.Migrate", "During faith unrest, the extraordinary leave and the city changes hands. Usage: XW.City.Migrate <city>", CityMigrate)

@@ -37,15 +37,6 @@ struct FXWChurchSectView
 	bool bStrongest = false;
 };
 
-/** 方略与教义页的一组（5c：同种类、同组、同时代选一条；本神教义每个时代一组三条） */
-struct FXWMethodGroupView
-{
-	/** 「教义 · 本神 · 远古 · 已选：梦呓」 */
-	FString Title;
-	/** 这一组现在能不能选（体制有了、时代到了） */
-	bool bUnlocked = false;
-	TArray<FXWPolicyChoice> Choices;
-};
 
 /** 奏章页的一本（第一版落地 L3c，最小列表，L9a 重做） */
 struct FXWMemorialView
@@ -65,7 +56,7 @@ struct FXWMemorialView
 /** 玩家在面板上的选择（存在 PlayerController 上） */
 struct FXWPolicySelection
 {
-	/** 0 政体 · 1 方略与圣训 · 2 教会（5l）· 3 奏章（第一版落地 L3c） */
+	/** 0 政体 · 1 空（圣训 2026-11-08 删，D2-1）· 2 教会（5l）· 3 奏章（第一版落地 L3c） */
 	int32 Page = 0;
 	/** 政体页正在给谁换人（5l 手动任命）；空 = 没在换 */
 	FPersonHandle ReplaceHolder;
@@ -83,8 +74,6 @@ struct FXWPolicyPanelData
 	FString Notice;
 	/** 政体页 / 宗教体制页：这一种的全部体制（表序） */
 	TArray<FXWPolicyChoice> Regimes;
-	/** 信条页（E-3c）：七层 */
-	TArray<FXWMethodGroupView> Methods;
 	/** 政体页：本国的职位（一级、二级、三级，5l），按钮「换人」 */
 	TArray<FXWPolicyChoice> Officers;
 	/** 政体页正在换人时：「给 武将 张三 换人」与候选（按钮「任命」） */
@@ -109,14 +98,9 @@ namespace XWPolicyPanel
 	XW_API FString TopBarText(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 换人当职位的指令（下令人是王，5l）：New 接过 Old 的职位 */
 	XW_API FXWCommand MakeReplaceCommand(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Old, FPersonHandle New);
-	/** 选方略 / 教义的指令（下令人是王，5c） */
-	XW_API FXWCommand MakeMethodCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Method);
-	/** 顶栏「教义」按钮上的字：有一组空着又能选的写「教义：可选」（5c） */
-	XW_API FString MethodTopBarText(const FXWWorld& World, FCivilizationHandle Civ);
 }
 
 DECLARE_DELEGATE_OneParam(FOnXWPolicyIndex, int32);
-DECLARE_DELEGATE_TwoParams(FOnXWPolicyMethod, int32 /*Layer 下标*/, int32 /*Choice*/);
 /** 奏章页的按钮：第几本 · 0 准（只阅的是阅）/ 1 驳 / 2 留中 / 3 看心声 */
 DECLARE_DELEGATE_TwoParams(FOnXWPolicyMemorial, int32 /*Memorials 下标*/, int32 /*Action*/);
 

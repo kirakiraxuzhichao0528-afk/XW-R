@@ -42,7 +42,6 @@ namespace
 		const FProgressParams& P = World.ProgressParams;
 		float W = 1.0f;
 		if (Progress.LastOffer[(int32)Node.Tree].Contains(Node.Id)) { W *= P.NotChosenWeight; }
-		if (!Node.Constellation.IsNone() && Progress.Direction[(int32)Node.Tree] == Node.Constellation) { W *= P.DirectionWeight; }
 		if (!Node.Constellation.IsNone() && Specialties.Contains(Node.Constellation)) { W *= P.ScholarWeight; }   // 学者专长（2026-10-26）
 		const int32 Spread = DrawSpreadCount(World, Partners, Node.Id);
 		if (Spread > 0) { W *= FMath::Min(P.SpreadWeightMax, 1.0f + P.SpreadWeightPerCiv * Spread); }
@@ -140,17 +139,5 @@ float GetCost(const FXWWorld& World, FCivilizationHandle CivHandle, const FProgr
 	return XWProgress::GetEffectiveCost(Node, Civ->Progress, P) * FMath::Clamp(1.0f - Spread / 100.0f, 0.0f, 1.0f);
 }
 
-bool SetDirection(FXWWorld& World, FCivilizationHandle CivHandle, EProgressTree Tree, FName Constellation)
-{
-	FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-	if (!Civ || (int32)Tree >= (int32)EProgressTree::Num) { return false; }
-	if (!Constellation.IsNone())
-	{
-		const FProgressConstellation* C = World.GetTrees().FindConstellation(Constellation);
-		if (!C || C->Tree != Tree) { return false; }
-	}
-	Civ->Progress.Direction[(int32)Tree] = Constellation;
-	return true;
-}
 
 } // namespace XWStarDraw

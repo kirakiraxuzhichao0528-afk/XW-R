@@ -837,8 +837,6 @@ public:
 
 	/** 世界的时代（重做落地 3a：全世界共用、只进不退；骨架「时代表」，`XWEra`） */
 	FWorldEra Era;
-	/** 王的精力（主角这回合花了多少、透支开关）与各国的传颂点数（第一版落地 L3a；读写走 `XWAuthority`） */
-	FWorldAuthority Authority;
 	/** 主角的犹格·索托斯的能力：心声开关、冷却、这一回合开的面板、看过的预兆、亲临的那一格、回望过的事（第一版落地 L5f；读写走 `XWYogAbilities`） */
 	FWorldYogAbilities YogAbilities;
 	/** 敕令：各国每道敕令上次下的回合、年号、谋划、过审许诺（第一版落地 L3b；读写走 `XWEdicts`） */

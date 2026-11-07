@@ -140,8 +140,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	XWNetwork::SerializeOrganizations(Ar, Network);
 	Mark(TEXT("Era"));   // 世界时代（重做落地 3a）—— 110 → 111
 	Ar << Era;
-	Mark(TEXT("Authority"));   // 王的精力、传颂点数（第一版落地 L3a）—— 142 → 143；别国的王的精力（L8c5）—— 160 → 161
-	Ar << Authority;
 	Mark(TEXT("YogAbilities"));   // 犹格·索托斯的能力（第一版落地 L5f）
 	Ar << YogAbilities;
 	Mark(TEXT("Edicts"));   // 敕令（第一版落地 L3b）—— 143 → 144

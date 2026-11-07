@@ -739,30 +739,6 @@ namespace
 
 namespace
 {
-	/** 选方略与教义（5c 起，取代选信条）：每一组（种类 + 组 + 时代）能选的里取 `AIWeight` 最高的，同分按表序；一回合能选几组就选几组 */
-	void DecideMethods(const FCivObservation& Obs, TArray<FXWCommand>& Out)
-	{
-		TArray<const FXWCommand*> Best;   // 每组一条，按第一次出现的组的顺序
-		TArray<const FRegimeMethodDef*> BestDef;
-		for (const FXWCommand& C : Obs.Actions)   // 候选按方略表顺序：确定
-		{
-			if (C.Verb != ECommandVerb::ChooseMethod) { continue; }
-			const FRegimeMethodDef* Def = XWRegime::FindMethod(C.Id);
-			if (!Def) { continue; }
-			const int32 Slot = BestDef.IndexOfByPredicate([Def](const FRegimeMethodDef* X) { return X->Kind == Def->Kind && X->Group == Def->Group && X->Era == Def->Era; });
-			if (Slot == INDEX_NONE) { Best.Add(&C); BestDef.Add(Def); continue; }
-			if (Def->AIWeight > BestDef[Slot]->AIWeight) { Best[Slot] = &C; BestDef[Slot] = Def; }
-		}
-		for (int32 I = 0; I < Best.Num(); ++I)
-		{
-			Order(Out, *Best[I], XWText::Fmt(TEXT("Rule.Why.Method"), TEXT("Name"), FText::FromString(BestDef[I]->DisplayName), TEXT("Score"), XWText::Num(BestDef[I]->AIWeight, 1)));
-		}
-		// 国策 L8c5 起走敕令「立国策」（King.Edict，分按王的倾向拉开，B2）
-	}
-}
-
-namespace
-{
 	// ---- 王那棵树的叶子（AI g3d：原来 DecideKing 依次调的 3 段，顺序由 Content/XW/Data/AI/King.json 定） ----
 
 	/** 王树的上下文：一个文明这回合 */
@@ -837,7 +813,6 @@ namespace
 				}, Note);
 			};
 			Add(TEXT("Diplomacy"), [](FKingTreeContext& X) { DecideDiplomacy(X.World, X.Obs, X.Civ, X.World.DiplomacyParams.DelegationGold, X.Out); }, TEXT("AITree.King.Diplomacy"));
-			Add(TEXT("Methods"), [](FKingTreeContext& X) { DecideMethods(X.Obs, X.Out); }, TEXT("AITree.King.Methods"));
 			Add(TEXT("Gift"), [](FKingTreeContext& X) { DecideGift(X.World, X.Obs.Civ, X.Out); }, TEXT("AITree.King.Gift"));
 		}
 	};
@@ -5593,18 +5568,6 @@ void DescribeStats(const FXWWorld& World, TArray<FString>& OutLines)
 		if (Stats && Stats->ModelIssued > 0)   // 有来源大模型的令才打这一行（平常长跑的汇总不变）
 		{
 			OutLines.Add(FString::Printf(TEXT("Rule AI %s model: %d orders, %d succeeded"), C ? *C->Name : TEXT("?"), Stats->ModelIssued, Stats->ModelSucceeded));
-		}
-		TArray<FName> Directions;
-		XWPolicies::GetDirections(World, Civ, Directions);
-		if (C && Directions.Num() > 0)   // 定了方针才打（g5d；规则兜底不定方针，平常长跑的汇总不变）
-		{
-			TArray<FString> Names;
-			for (FName Id : Directions)
-			{
-				const XWAIRules::FDirectionDef* Def = XWAIRules::FindDirection(Id);
-				Names.Add(Def ? Def->Name : Id.ToString());
-			}
-			OutLines.Add(FString::Printf(TEXT("Rule AI %s directions: %s (set on turn %d)"), *C->Name, *FString::Join(Names, TEXT(", ")), C->DirectionTurn));
 		}
 		if (Stats && Stats->JobEnds.Num() > 0)
 		{

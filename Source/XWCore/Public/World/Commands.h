@@ -90,7 +90,6 @@ enum class ECommandVerb : uint8
 
 	// --- 文明 ---
 	SetResearch,     // 选研究：Id（星；只能是这片星河这一手里的，L2a-4）
-	ChooseMethod,    // 选方略 / 教义：Id（`RegimeMethods.csv`；5c 取代选信条）
 	PrioritizeBlueprint, // 先解开哪张术式图纸：Id
 	Guard,           // 宣布戒备：TargetCiv
 	LiftGuard,       // 解除戒备：TargetCiv
@@ -103,7 +102,6 @@ enum class ECommandVerb : uint8
 	SendDelegation,  // 派代表团：TargetCiv
 	ProposeDeal,     // 提交易 / 索要：TargetCiv · Gives · Wants · bFlag（true = 索要）
 	AnswerDeal,      // 答复交易：TargetCiv（提议的一方）· bFlag（true = 同意）
-	SetDirection,    // 定方针：Ids（方针，`AI/Directions.csv`，最多「方针最多几条」条；空 = 不要方针）（AI g5d）
 	ChooseStory,     // 剧情选择：Id（剧情 Id）· Ids（选择路径：每次抉择选了那一页的第几个选项，从 1 数，写成 "1" "2"）（玩家介入 A-3f2；只有玩家下）
 	GoTo,            // 前往：Tile（跨回合目的地，这回合先走一段，之后每回合开头接着走；个人的指令，玩家介入 A-6a；只有玩家下）
 	Standby,         // 待命：原地待着，看见敌人才回到待办（个人的指令，玩家介入 A-7c；只有玩家下）
@@ -121,8 +119,6 @@ enum class ECommandVerb : uint8
 	PacifyCity,      // 攻下的城下令：City · Id（Conciliate 怀柔 / Suppress 镇压 / Edify 教化；攻下后 `Loyalty.PacifyWindowYears` 年内、三选一一次；城的指令，第 5 步 5k）
 	ConvertSite,     // 改建教义建筑：City（城里那栋别种教义的建筑改成国教现在教义的那一种，不花金币，`Church.SiteConvertTurns` 回合；城的指令，第 5 步 5j）
 	Gift,            // 送礼：Target（收礼的人）· Id（奇珍 Id，从国库扣一份，只有王）或 Item（自己身上带的；首都国库里的只有王）（个人的指令：送礼的人就是下令的人；补完 C3b-1）
-	SetStarDirection, // 定志向：Id（星座 Id）· Slot（星河，EProgressTree 的下标）；Id 空 = 取消这片星河的志向（文明的指令，王下；第一版落地 L2a-4）
-	Acclaim,         // 传颂：Target（王自己或本国的人）；花本国 `Authority.AcclaimCost` 点传颂点数，传颂王名分 +，传颂别人本国人对他尊敬 +（文明的指令，王下；第一版落地 L3a-3）
 	IssueEdict,      // 下敕令：Id（敕令，`Edicts.csv` 里 Verb 空的那些）· Target / City / TargetCiv / People（小队）/ Amount / bFlag 按敕令取（揭发或压下丑闻：true = 揭发；赏赐、收买：true = 从内帑出，L4-3） · Actor（差事的承办人）· Review（施压 / 强行颁布）· Promises（许诺换票的人）· Scheme（挂在哪个谋划下）（文明的指令，王下，只有玩家下；第一版落地 L3b）
 	OpenScheme,      // 开谋划：Id（目标种类，`SchemeGoals.csv`）· Target 或 TargetCiv（文明的指令，王下，不花精力；L3b-7）
 	CloseScheme,     // 放弃谋划：Slot（谋划 Id）（L3b-7）

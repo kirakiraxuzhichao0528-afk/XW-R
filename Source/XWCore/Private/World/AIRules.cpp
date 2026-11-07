@@ -22,7 +22,7 @@ namespace
 	bool& Loaded() { static bool b = false; return b; }
 
 	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("ResearchEffect"), TEXT("YieldWeight"), TEXT("DistrictPriority"), TEXT("Threshold"), TEXT("RegimeLean") };
-	const TCHAR* const Thresholds[] = { TEXT("AimFewCitiesTwo"), TEXT("AimFewCitiesUpTo"), TEXT("AimFewCitiesSome"), TEXT("AimScienceShareScale"), TEXT("AimTreasuryLowGold"), TEXT("AimThreatPerWar"), TEXT("AimThreatPerNest"), TEXT("BargainGiftCost"), TEXT("BargainPromiseCost"), TEXT("BargainOtherCost"), TEXT("RescriptDistrustWeight"), TEXT("RescriptJealousLine"), TEXT("RescriptMarriageBase"), TEXT("RescriptMarriageWarmth"), TEXT("ReliefRichShare"), TEXT("ReliefPoorWill"), TEXT("RescriptPlanBase"), TEXT("RescriptPlanRationality"), TEXT("RescriptForeignNoWill"), TEXT("SchemeConvertShare"), TEXT("RescriptDefaultWill"), TEXT("DefiedBadness"), TEXT("RewardFondLine"), TEXT("RewardLargeFondLine"), TEXT("WorthyOfficialValue"), TEXT("WorthyColdGraceLine"), TEXT("WorthyColdValue"), TEXT("FavorFondLine"), TEXT("UnfavorGrudgeLine"), TEXT("UnfavorDistrustLine"), TEXT("SummonFondLine"), TEXT("SummonDesireLine"), TEXT("DemoteHateLine"), TEXT("DemoteGrudgeLine"), TEXT("ExecuteGrudgeLine"), TEXT("ExecuteDefiedGrudgeLine"), TEXT("ImprisonGrudgeLine"), TEXT("DockPayHateLine"), TEXT("SecretMemorialGraceLine"), TEXT("PermitJealousLine"), TEXT("ForbidGrudgeLine"), TEXT("ForbidJealousLine"), TEXT("SeparateJealousLine"), TEXT("ArrangeAffectionLine"), TEXT("ReplaceHateLine"), TEXT("ReplaceGrudgeLine"), TEXT("EnfeoffFondLine"), TEXT("PrivyGrantShare"), TEXT("InspectDistrustLine"), TEXT("InspectHateLine"), TEXT("TrainingDivinityShare"), TEXT("TrainingDivinityMax"), TEXT("WatchDistrustLine"), TEXT("BribeGoldMargin"), TEXT("DeceiveHonorLine"), TEXT("LoanGoldShare"), TEXT("AidGoldShare"), TEXT("ForeignGoldMin"), TEXT("PressureGoldShare"), TEXT("MarriageAllianceDesireLine"), TEXT("RansomGoldMargin"), TEXT("RegimeFewCities"), TEXT("RegimeManyCitiesFactor"), TEXT("PeaceWarWeariness"), TEXT("DelegationGoldReserve"), TEXT("RepairScore"), TEXT("WonderScore"), TEXT("HousingTightWeight"), TEXT("UnrestSerenityWeight"), TEXT("ExploreSiteMaxDistance"), TEXT("ExploreSiteMinChance"), TEXT("ExploreClueWeight"), TEXT("MaxExploreTeams"), TEXT("PromoteNeedExtraExplorers"), TEXT("PromoteNeedExtraMaps"), TEXT("NestClearCityDistance"), TEXT("GoalJobLean"), TEXT("GoalRisePromoteWish"), TEXT("PromotePairLook"), TEXT("EquipmentStockFloor"), TEXT("ImproveStrategicBonus"), TEXT("ImproveLuxuryBonus"), TEXT("GearEmptySlotReserve"), TEXT("CherishedStayDistance"), TEXT("ModelCandidatesShown"), TEXT("ModelPeoplePerAsk"),
+	const TCHAR* const Thresholds[] = { TEXT("BargainGiftCost"), TEXT("BargainPromiseCost"), TEXT("BargainOtherCost"), TEXT("RescriptDistrustWeight"), TEXT("RescriptJealousLine"), TEXT("RescriptMarriageBase"), TEXT("RescriptMarriageWarmth"), TEXT("ReliefRichShare"), TEXT("ReliefPoorWill"), TEXT("RescriptPlanBase"), TEXT("RescriptPlanRationality"), TEXT("RescriptForeignNoWill"), TEXT("SchemeConvertShare"), TEXT("RescriptDefaultWill"), TEXT("DefiedBadness"), TEXT("RewardFondLine"), TEXT("RewardLargeFondLine"), TEXT("WorthyOfficialValue"), TEXT("WorthyColdGraceLine"), TEXT("WorthyColdValue"), TEXT("FavorFondLine"), TEXT("UnfavorGrudgeLine"), TEXT("UnfavorDistrustLine"), TEXT("SummonFondLine"), TEXT("SummonDesireLine"), TEXT("DemoteHateLine"), TEXT("DemoteGrudgeLine"), TEXT("ExecuteGrudgeLine"), TEXT("ExecuteDefiedGrudgeLine"), TEXT("ImprisonGrudgeLine"), TEXT("DockPayHateLine"), TEXT("SecretMemorialGraceLine"), TEXT("PermitJealousLine"), TEXT("ForbidGrudgeLine"), TEXT("ForbidJealousLine"), TEXT("SeparateJealousLine"), TEXT("ArrangeAffectionLine"), TEXT("ReplaceHateLine"), TEXT("ReplaceGrudgeLine"), TEXT("EnfeoffFondLine"), TEXT("PrivyGrantShare"), TEXT("InspectDistrustLine"), TEXT("InspectHateLine"), TEXT("TrainingDivinityShare"), TEXT("TrainingDivinityMax"), TEXT("WatchDistrustLine"), TEXT("BribeGoldMargin"), TEXT("DeceiveHonorLine"), TEXT("LoanGoldShare"), TEXT("AidGoldShare"), TEXT("ForeignGoldMin"), TEXT("PressureGoldShare"), TEXT("MarriageAllianceDesireLine"), TEXT("RansomGoldMargin"), TEXT("RegimeFewCities"), TEXT("RegimeManyCitiesFactor"), TEXT("PeaceWarWeariness"), TEXT("DelegationGoldReserve"), TEXT("RepairScore"), TEXT("WonderScore"), TEXT("HousingTightWeight"), TEXT("UnrestSerenityWeight"), TEXT("ExploreSiteMaxDistance"), TEXT("ExploreSiteMinChance"), TEXT("ExploreClueWeight"), TEXT("MaxExploreTeams"), TEXT("PromoteNeedExtraExplorers"), TEXT("PromoteNeedExtraMaps"), TEXT("NestClearCityDistance"), TEXT("GoalJobLean"), TEXT("GoalRisePromoteWish"), TEXT("PromotePairLook"), TEXT("EquipmentStockFloor"), TEXT("ImproveStrategicBonus"), TEXT("ImproveLuxuryBonus"), TEXT("GearEmptySlotReserve"), TEXT("CherishedStayDistance"), TEXT("ModelCandidatesShown"), TEXT("ModelPeoplePerAsk"),
 		TEXT("HousingLooseWeight"), TEXT("WallBonus"), TEXT("ProjectReserveMultiple"), TEXT("BuyTileGoldReserve"), TEXT("BuyTileMinScore"), TEXT("ResourceBonus"), TEXT("PurgeMaxRatio"),
 		TEXT("OutworkPopulationRatio"), TEXT("MinStayInCity"), TEXT("RetreatEnemyDistance"), TEXT("ImproveMinGain"), TEXT("WorkedTileBonus"), TEXT("BuildersPerCity"), TEXT("JobMaxWait"),
 		TEXT("SettleMinPopulation"), TEXT("SettleMaxDistance"), TEXT("SettleDistanceDiscount"), TEXT("SettleMinScore"), TEXT("MaxSettlers"), TEXT("SpecialistMinNetGain"),
@@ -35,7 +35,7 @@ namespace
 		TEXT("MaxExpeditions"), TEXT("ExpeditionMaxDistance"), TEXT("CityMonsterRange"), TEXT("ExpeditionMaxTurns"), TEXT("ExpeditionGatherDistance"), TEXT("ExpeditionHuntNestMothers"),
 		TEXT("MaxStoryRoutes"),
 		TEXT("KeepRatio"), TEXT("InertiaBonus"), TEXT("TendencyFactorSpan"), TEXT("GripMoodLine"), TEXT("GripBoost"), TEXT("AIRecordsPerPerson"),   // 决策框架（L8c3）
-		TEXT("DirectionMinYears"), TEXT("DirectionRivalCut"), TEXT("GoalMinYears"),   // 方针、个人目标（L8c4）
+		TEXT("GoalMinYears"),   // 个人目标（L8c4）
 		TEXT("ThreatPowerRatio"), TEXT("ApproachWarBoost"), TEXT("ApproachAllyBoost"), TEXT("EdictRichGold"), TEXT("EdictBribeGold"),
 		TEXT("WarPowerRatio"), TEXT("WarKingGrudge"), TEXT("VassalAskRatio"), TEXT("EdictRepeatTurns"), TEXT("EdictsPerTurnMax"), TEXT("EdictForceBoldness"), TEXT("GoalCourtBoost"), TEXT("GoalRiseAppoint"), TEXT("RegimeNoNewCityPenalty"), TEXT("SubsidyReserve"), TEXT("AutoReadInnerDistrust") };   // 王（L8c5、L8c5t）
 
@@ -110,7 +110,6 @@ namespace
 	// ---- 国策的倾向（L3d-2：表在 World/Policies，这里只认登记来的） ----
 
 	FLeanSource& LeanSource() { static FLeanSource S = nullptr; return S; }
-	FDirectionSource& DirectionSource() { static FDirectionSource S = nullptr; return S; }
 
 	/** 「产出权重 食物 ×1.3」→ 一项调整；不对返回 false 并写原因 */
 	bool ParseAdjust(const FString& Text, FDirectionAdjust& Out, FString& OutWhy)
@@ -187,11 +186,6 @@ float GetThreshold(const TCHAR* Key, const FCivilization* Civ)
 	return GetWeight(TEXT("Threshold"), FName(Key), 0.0f, Civ);   // 缺了加载时已报错
 }
 
-const TArray<FDirectionDef>& GetDirections()
-{
-	static const TArray<FDirectionDef> None;
-	return DirectionSource() ? DirectionSource()() : None;
-}
 
 bool ParseAdjustList(const FString& Text, TArray<FDirectionAdjust>& Out, FString& OutWhy)
 {
@@ -207,16 +201,11 @@ bool ParseAdjustList(const FString& Text, TArray<FDirectionAdjust>& Out, FString
 	return true;
 }
 
-void SetPolicySources(FLeanSource Leans, FDirectionSource Directions)
+void SetPolicySources(FLeanSource Leans)
 {
 	LeanSource() = Leans;
-	DirectionSource() = Directions;
 }
 
-const FDirectionDef* FindDirection(FName Id)
-{
-	return GetDirections().FindByPredicate([Id](const FDirectionDef& D) { return D.Id == Id; });
-}
 
 const TArray<FString>& GetDirectionThresholds()
 {

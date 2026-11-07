@@ -209,9 +209,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		int32 Uneasy = 0;
 		for (FCityHandle H : Out.Cities) { if (XWSerenity::ComputeCityMorale(H, World).Level >= ESerenityLevel::Uneasy) { ++Uneasy; } }
 		Out.Unrest = Out.Cities.Num() > 0 ? (float)Uneasy / Out.Cities.Num() : 0.0f;
-		TArray<FName> Directions;
-		XWPolicies::GetDirections(World, Civ, Directions);
-		Out.bMilitary = Directions.Contains(FName(TEXT("Direction.Military")));
+		// 主战：立着的国策让规则兜底多派征讨队（倾向调高 MaxExpeditions，原方针「军事」2026-11-08 删，D2-2）
+		const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
+		Out.bMilitary = CivData && XWAIRules::GetThreshold(TEXT("MaxExpeditions"), CivData) > XWAIRules::GetThreshold(TEXT("MaxExpeditions"));
 
 		const FNetNode King = FNetNode::Of(Out.King);
 		for (FPersonHandle H : Out.Data->People)
@@ -875,7 +875,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 	{
 		for (const FPolicyDef& P : XWPolicies::GetAll())
 		{
-			if (P.bDirection || P.AIWeight <= 0.0f || XWPolicies::CanEnact(World, C.Civ, P.Id) != EPolicyResult::Ok) { continue; }
+			if (P.AIWeight <= 0.0f || XWPolicies::CanEnact(World, C.Civ, P.Id) != EPolicyResult::Ok) { continue; }
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.Id = P.Id;
 			FAICandidate Cand;
@@ -1225,7 +1225,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		float WorstScore = BIG_NUMBER;
 		for (const FPolicyDef* P : Enacted)
 		{
-			if (!P || P->bDirection || XWPolicies::CanRevoke(World, C.Civ, P->Id) != EPolicyResult::Ok) { continue; }
+			if (!P || XWPolicies::CanRevoke(World, C.Civ, P->Id) != EPolicyResult::Ok) { continue; }
 			const float S = P->AIWeight * PolicyFlavor(World, C.King, P->Id);
 			if (S < WorstScore) { Worst = P; WorstScore = S; }
 		}
@@ -1233,7 +1233,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		float Best = 0.0f;
 		for (const FPolicyDef& P : XWPolicies::GetAll())
 		{
-			if (P.bDirection || P.AIWeight <= 0.0f || !XWPolicies::IsUnlocked(World, C.Civ, P) || Enacted.Contains(&P)) { continue; }
+			if (P.AIWeight <= 0.0f || !XWPolicies::IsUnlocked(World, C.Civ, P) || Enacted.Contains(&P)) { continue; }
 			Best = FMath::Max(Best, P.AIWeight * PolicyFlavor(World, C.King, P.Id));
 		}
 		if (Best <= WorstScore * Threshold(TEXT("RevokePolicyRatio"))) { return; }

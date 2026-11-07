@@ -69,17 +69,14 @@ TSharedPtr<FJsonObject> XWWebRegimeTopic::Build(const FXWWorld& World, FCiviliza
 {
 	using namespace XWWebRegimeTopicImpl;
 	const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-	FXWPolicySelection S0 = Sel, S1 = Sel, S2 = Sel;
+	FXWPolicySelection S0 = Sel, S2 = Sel;
 	S0.Page = 0;
-	S1.Page = 1;
 	S2.Page = 2;
-	S1.ReplaceHolder = FPersonHandle();
 	S2.ReplaceHolder = FPersonHandle();
-	FXWPolicyPanelData P0, P1, P2;
+	FXWPolicyPanelData P0, P2;
 	XWPolicyPanel::Build(World, Civ, S0, P0);
 	O->SetBoolField(TEXT("valid"), P0.bValid);
 	if (!P0.bValid) { return O; }
-	XWPolicyPanel::Build(World, Civ, S1, P1);
 	XWPolicyPanel::Build(World, Civ, S2, P2);
 	const int32 Turn = World.GetCurrentTurn();
 
@@ -91,17 +88,6 @@ TSharedPtr<FJsonObject> XWWebRegimeTopic::Build(const FXWWorld& World, FCiviliza
 	O->SetArrayField(TEXT("officers"), Choices(P0.Officers));
 	O->SetStringField(TEXT("replaceTitle"), P0.ReplaceTitle);
 	O->SetArrayField(TEXT("candidates"), Choices(P0.Candidates));
-	// 方略与圣训（第 1 页）
-	TArray<TSharedPtr<FJsonValue>> Methods;
-	for (const FXWMethodGroupView& G : P1.Methods)
-	{
-		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-		E->SetStringField(TEXT("title"), G.Title);
-		E->SetBoolField(TEXT("unlocked"), G.bUnlocked);
-		E->SetArrayField(TEXT("choices"), Choices(G.Choices));
-		Methods.Add(MakeShared<FJsonValueObject>(E));
-	}
-	O->SetArrayField(TEXT("methods"), Methods);
 	// 教会（第 2 页）
 	const TSharedRef<FJsonObject> Church = MakeShared<FJsonObject>();
 	Church->SetStringField(TEXT("notice"), P2.Notice);
@@ -128,7 +114,7 @@ TSharedPtr<FJsonObject> XWWebRegimeTopic::Build(const FXWWorld& World, FCiviliza
 	TArray<TSharedPtr<FJsonValue>> EnList;
 	for (const FPolicyDef* D : Enacted)
 	{
-		if (!D || D->bDirection) { continue; }
+		if (!D) { continue; }
 		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 		E->SetStringField(TEXT("id"), D->Id.ToString());
 		E->SetStringField(TEXT("name"), D->DisplayName);
@@ -153,7 +139,7 @@ TSharedPtr<FJsonObject> XWWebRegimeTopic::Build(const FXWWorld& World, FCiviliza
 	TArray<TSharedPtr<FJsonValue>> Avail;
 	for (const FPolicyDef& D : XWPolicies::GetAll())
 	{
-		if (D.bDirection || D.Id == Pushing || Enacted.Contains(&D) || !XWPolicies::IsUnlocked(World, Civ, D)) { continue; }
+		if (D.Id == Pushing || Enacted.Contains(&D) || !XWPolicies::IsUnlocked(World, Civ, D)) { continue; }
 		const EPolicyResult R = XWPolicies::CanEnact(World, Civ, D.Id);
 		if (R == EPolicyResult::WrongRegime || R == EPolicyResult::Locked || R == EPolicyResult::Unknown) { continue; }   // 别的政体的、没解锁的不列
 		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();

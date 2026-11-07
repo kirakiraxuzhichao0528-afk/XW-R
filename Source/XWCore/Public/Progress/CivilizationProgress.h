@@ -36,8 +36,6 @@ struct FCivilizationProgress
 	TArray<FName> Offer[(int32)EProgressTree::Num];
 	/** 上一手里没被选的（下一手抽到它的权重减半） */
 	TArray<FName> LastOffer[(int32)EProgressTree::Num];
-	/** 志向：每片星河想往哪个星座走（星座 Id，空 = 没定）；这个星座的星抽到的权重加大。只定方向，不定哪颗星 */
-	FName Direction[(int32)EProgressTree::Num];
 
 	/** 节点 id → 已经投进去多少燃料 */
 	TMap<FName, float> Invested;
@@ -73,7 +71,7 @@ struct FCivilizationProgress
 		}
 		XWArchive::SerializeSorted(Ar, P.Invested);
 		XWArchive::SerializeSorted(Ar, P.AchievedBoosts);
-		for (int32 T = 0; T < (int32)EProgressTree::Num; ++T) { Ar << P.Offer[T] << P.LastOffer[T] << P.Direction[T]; }   // 这一手、上一手、志向（L2a-4，原研究队列）
+		for (int32 T = 0; T < (int32)EProgressTree::Num; ++T) { Ar << P.Offer[T] << P.LastOffer[T]; }   // 这一手、上一手（志向 2026-11-08 删，D2-3）（L2a-4，原研究队列）
 		return Ar;
 	}
 };

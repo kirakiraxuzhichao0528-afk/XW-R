@@ -38,9 +38,6 @@ namespace XWStarDraw
 	/** 关系好的国家里有几个点亮了这颗星 */
 	XWCORE_API int32 CountSpread(const FXWWorld& World, FCivilizationHandle Civ, FName Star);
 
-	/** 定志向：Constellation 是这片星河里的星座（空 = 取消这片星河的志向）。不认识的星座、星河对不上返回 false */
-	XWCORE_API bool SetDirection(FXWWorld& World, FCivilizationHandle Civ, EProgressTree Tree, FName Constellation);
-
 	/** 关系好的国家（外交登记：已经认识、关系值到线） */
 	using FSpreadPartners = void (*)(const FXWWorld& World, FCivilizationHandle Civ, float OpinionLine, TArray<FCivilizationHandle>& Out);
 	XWCORE_API void SetSpreadPartners(FSpreadPartners Lookup);

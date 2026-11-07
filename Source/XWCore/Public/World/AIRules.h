@@ -41,7 +41,7 @@ namespace XWAIRules
 		float Value = 1.0f;
 	};
 
-	/** 一条方针 */
+	/** 一条国策的倾向（原「方针」的结构，方针 2026-11-08 删后只剩国策用） */
 	struct FDirectionDef
 	{
 		FName Id;
@@ -53,17 +53,12 @@ namespace XWAIRules
 		FString AdjustText;
 	};
 
-	/** 方针（国策里 `Direction = Yes` 的那几条，按表的顺序） */
-	XWCORE_API const TArray<FDirectionDef>& GetDirections();
-	XWCORE_API const FDirectionDef* FindDirection(FName Id);
-
 	/** 「产出权重 食物 ×1.3 | …」→ 几项调整；不对返回 false 并写原因（国策表读 `Leans` 列用） */
 	XWCORE_API bool ParseAdjustList(const FString& Text, TArray<FDirectionAdjust>& Out, FString& OutWhy);
 
-	/** 国策登记（第一版落地 L3d-2）：一个文明立着的国策的倾向、全部方针 */
+	/** 国策登记（第一版落地 L3d-2）：一个文明立着的国策的倾向（方针 2026-11-08 删，D2-2） */
 	using FLeanSource = void (*)(const FCivilization& Civ, TArray<const FDirectionDef*>& Out);
-	using FDirectionSource = const TArray<FDirectionDef>& (*)();
-	XWCORE_API void SetPolicySources(FLeanSource Leans, FDirectionSource Directions);
+	XWCORE_API void SetPolicySources(FLeanSource Leans);
 
 	/** 能被方针调的阈值 */
 	XWCORE_API const TArray<FString>& GetDirectionThresholds();

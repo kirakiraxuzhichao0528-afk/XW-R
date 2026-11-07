@@ -224,7 +224,7 @@ TopBar.ResearchStalled,{Tree}：{Node} · 進展なし
 TopBar.ResearchTurns,{Tree}：{Node} · {Turns} ターン
 TopBar.Privy,王室私庫 {Gold} 金
 TopBar.Treasury,金貨 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科学 {Science} · 文化 {Culture}
-TopBar.Prestige,正統性 {Legitimacy} · 恩 {Grace}／威 {Dread}／恨 {Hate} · 称揚点 {Acclaim}
+TopBar.Prestige,正統性 {Legitimacy} · 恩 {Grace}／威 {Dread}／恨 {Hate}
 TopBar.AcclaimKing,王を頌える
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,この一票を王に。後で褒美がある。

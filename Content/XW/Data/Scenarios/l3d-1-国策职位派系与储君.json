@@ -34,7 +34,6 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Classical.Trade", "Expect": "Ok" },
   { "Check": "Policy", "Civ": 0, "Used": 2 },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnactPolicy", "Id": "Policy.Classical.KnightPath", "Expect": "SlotsFull" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetDirection", "Ids": [ "Direction.Food" ], "Expect": "SlotsFull" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "RevokePolicy", "Id": "Policy.Elders.Pilgrimage", "Expect": "TooSoon" },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "AppointOffice", "Id": "Censor", "Target": "甲兵", "Expect": "Locked" },

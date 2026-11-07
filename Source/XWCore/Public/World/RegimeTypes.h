@@ -16,7 +16,7 @@
  *
  * | 项 | 规则 |
  * | --- | --- |
- * | 是什么 | 政体与宗教体制共用一套框架：一张体制表（`Regimes.csv`）、职位表（`RegimeOffices.csv`）、方略 / 教义表（`RegimeMethods.csv`） |
+ * | 是什么 | 政体：一张体制表（`Regimes.csv`）、职位表（`RegimeOffices.csv`）；圣训表 `RegimeMethods.csv` 2026-11-08 删（D2-1） |
  * | 一个文明 | 有一个政体（可以空着）；取代原来的政体与政令、神令。宗教不走体制框架（5e 拆掉宗教体制，改成教会与教派，见 `World/Church`） |
  * | 规则在哪 | `World/Regime.h`（能不能换、换、AI 怎么挑、整体效果的提供方）；君主与城主的加成由 `World/Governor` 登记成效果骨架的提供方（5d-1） |
  */
@@ -148,59 +148,6 @@ struct FRegimeOfficeDef
 	FString DisplayName;
 };
 
-/** 方略表里一行是哪一种（5e） */
-enum class EMethodKind : uint8
-{
-	Policy = 0,   // 方略：要先有政体
-	Precept,      // 圣训：跟着神走，要先立了国教（5c 的「神的特色教义」改名，用户定）
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetMethodKindId(EMethodKind Kind);     // 英文 Id（表里写这个）
-XWCORE_API const TCHAR* GetMethodKindName(EMethodKind Kind);   // 显示名（文字表 `Enum.EMethodKind.<Id>`）
-
-/** 方略 / 圣训表的一行（`RegimeMethods.csv`） */
-struct FRegimeMethodDef
-{
-	FName Id;
-	EMethodKind Kind = EMethodKind::Policy;
-	EEra Era = EEra::Ancient;
-	FName Group;
-
-	/** 只有这个体制能选；NAME_None = 公共池 */
-	FName Regime;
-
-	/** 只有主神是这条途径的文明能选（圣训）；NAME_None = 不限 */
-	FName Pathway;
-
-	float AIWeight = 0.0f;
-
-	/** 选了以后给本文明的加成（效果骨架条目，`C0-14`） */
-	TArray<FModifierEntry> Effects;
-
-	/** 文字表 `RegimeMethods.<Id>.Name` / `Description` */
-	FString DisplayName;
-	FString Description;
-};
-
-/** 选方略 / 圣训失败的原因 */
-enum class ERegimeMethodResult : uint8
-{
-	Ok = 0,
-	Unknown,       // 没有这一条
-	NoRegime,      // 方略：还没有政体
-	NoChurch,      // 圣训：还没立国教（5e，用户定甲）
-	WrongRegime,   // 只给别的体制
-	WrongGod,      // 只给主神是别的途径的文明
-	EraNotReached, // 世界还没到它的时代
-	Chosen,        // 已经选了它，或这一组这个时代选过了（到下一个时代才能改）
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetRegimeMethodResultId(ERegimeMethodResult Result);
-XWCORE_API const TCHAR* GetRegimeMethodResultName(ERegimeMethodResult Result);
 
 /** 立着的一条国策（第一版落地 L3d-2）：Id 与立的回合（撤要满最短年限） */
 struct FPolicyHold
@@ -224,9 +171,6 @@ struct FCivilizationRegimes
 	/** 上一次换体制的回合（初次采用不算）；INDEX_NONE = 没换过。冷却与「加成停掉」都从这里算 */
 	int32 SwitchedTurn[(int32)ERegimeKind::Num] = { INDEX_NONE };
 
-	/** 选了的圣训（表序无关，按选的先后；方略 L3d-2 起并进国策） */
-	TArray<FName> Methods;
-
 	/** 立着的国策（第一版落地 L3d-2，`World/Policies`），立的先后序 */
 	TArray<FPolicyHold> Policies;
 	/** 玩家分阶段推的那一条、推到第几格、被挡了几次；NAME_None = 没在推 */
@@ -239,7 +183,6 @@ struct FCivilizationRegimes
 	friend FArchive& operator<<(FArchive& Ar, FCivilizationRegimes& R)
 	{
 		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Ar << R.Current[K] << R.SwitchedTurn[K]; }
-		Ar << R.Methods;
 		Ar << R.Policies << R.PushPolicy << R.PushStage << R.PushBlocked;
 		return Ar;
 	}

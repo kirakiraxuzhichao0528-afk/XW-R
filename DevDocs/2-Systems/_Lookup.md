@@ -329,7 +329,6 @@
 | `Data/AI/Battle.json` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/Considerations.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/Coverage.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
-| `Data/AI/DirectionFlavors.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/Dispatch.json` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/DoctrineLeans.csv` | [YOG.Faith](GODS/信仰.md) |
 | `Data/AI/EdictBundles.csv` | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) |
@@ -402,7 +401,6 @@
 | `Data/Protagonist.json` | [YOG.CivBirth](GODS/开局与建国.md) |
 | `Data/Ranges.csv` | [BASE.Spatial](WORLD/空间查询.md) |
 | `Data/ReasonRoots.json` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
-| `Data/RegimeMethods.csv` | [LAND.Government](COURT/制度.md) |
 | `Data/RegimeOffices.csv` | [LAND.Government](COURT/制度.md) |
 | `Data/Regimes.csv` | [LAND.Government](COURT/制度.md) |
 | `Data/ReignNames.csv` | [COURT.Edicts](COURT/敕令.md) |

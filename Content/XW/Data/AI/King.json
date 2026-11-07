@@ -5,10 +5,8 @@
   "Type": "All",
   "Name": "王这回合",
   "Children": [
-   {"Type": "Utility", "Decision": "King.Direction"},
    {"Type": "Utility", "Decision": "King.Research"},
    {"Type": "Action", "Leaf": "Diplomacy"},
-   {"Type": "Action", "Leaf": "Methods"},
    {"Type": "Action", "Leaf": "Gift"}
   ]
  }

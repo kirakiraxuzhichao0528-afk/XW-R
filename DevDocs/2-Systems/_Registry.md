@@ -12,7 +12,7 @@
 | [COURT.CourtDay](COURT/御前日与召见.md) | 御前日与召见 | L5 |  | XWCore: World/CourtDay<br>XWCore: World/Dialogue | Params.csv#Aging<br>DialogueIntents.csv<br>Params.csv#Dialogue | 重做 | 部分 |
 | [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  | XWCore: World/Edicts<br>XWCore: World/EdictActions<br>XWCore: World/EdictsShared<br>XWCore: World/Tarot | Edicts.csv<br>SchemeGoals.csv<br>MemorialCauses.csv#SchemeAdvice<br>ReignNames.csv<br>Params.csv#Edicts | 重做 | 部分 |
 | [DRIVE.PlayerEvents](COURT/呈报.md) | 呈报 | L5 |  | XWCore: World/PlayerEvents<br>XWCore: World/Memorials | PlayerEvents.csv<br>MemorialCauses.csv<br>Params.csv#Memorials | 重做 | 部分 |
-| [LAND.Government](COURT/制度.md) | 制度 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes<br>XWCore: World/Policies | Regimes.csv<br>RegimeOffices.csv<br>RegimeMethods.csv<br>Policies.csv<br>Params.csv#Regime | 重做 | 部分 |
+| [LAND.Government](COURT/制度.md) | 制度 | L3 |  | XWCore: World/Regime<br>XWCore: World/RegimeTypes<br>XWCore: World/Policies | Regimes.csv<br>RegimeOffices.csv<br>Policies.csv<br>Params.csv#Regime | 重做 | 部分 |
 | [LAND.Governor](COURT/官爵与朋党.md) | 官爵与朋党 | L3 | LAND.City | XWCore: World/Governor<br>XWCore: World/Offices<br>XWCore: World/Factions | Params.csv#Factions | 重做 | 在跑 |
 
 ## STORY · 核心 · 剧情与记录（2）
@@ -91,7 +91,7 @@
 | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) | 别国朝廷 AI | L5 |  | XWCore: World/AICourt | AI/EdictBundles.csv<br>AI/SchemeAdvice.csv<br>AI/PolicyFlavors.csv | 重做 | 在跑 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelDesk<br>XW: LLM/* | LLM.csv<br>zh-Hans/Prompt.csv | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) | 开发与长跑工具 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDemoPlayerControllerShell<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands<br>XWCore: World/SimStats<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule |  | 重做 | 在跑 |
-| [DRIVE.RuleAI](DRIVE/规则AI.md) | 规则 AI | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/DirectionFlavors.csv<br>AI/AttackLeans.csv<br>Params.csv#AI | 重做 | 在跑 |
+| [DRIVE.RuleAI](DRIVE/规则AI.md) | 规则 AI | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/AttackLeans.csv<br>Params.csv#AI | 重做 | 在跑 |
 
 ## WORLD · 底座 · 世界（12）
 

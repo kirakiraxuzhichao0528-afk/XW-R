@@ -362,11 +362,6 @@ struct FCivObservation
 	TArray<float> ResearchInvested;
 	/** 现在的政体、宗教体制（5b） */
 	FName Regimes[(int32)ERegimeKind::Num];
-	/** 已选的信条（按层） */
-	TArray<FName> Methods;
-	/** 立着的方针（g5d；L3d-2 起是国策里的几条）与大模型上次定的回合 */
-	TArray<FName> Directions;
-	int32 DirectionTurn = 0;
 	/** 国策还空着几个槽（L3d-2，规则兜底填槽用） */
 	int32 PolicySlotsFree = 0;
 	TArray<FSkillBlueprint> Blueprints;

@@ -101,20 +101,10 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	Out.Resources = XWText::Fmt(TEXT("TopBar.Luxuries"), TEXT("Count"), XWText::Int(Luxuries)) + Strategic;
 	Out.Oracle = XWOraclePanel::TopBarText(World, CivHandle);   // 玩家介入 D-6b
 	Out.Policy = XWPolicyPanel::TopBarText(World, CivHandle);   // 玩家介入 E-3b
-	Out.Method = XWPolicyPanel::MethodTopBarText(World, CivHandle);   // 玩家介入 E-3c
 
 	const FKingRegard Regard = XWAuthority::GetAverageRegard(World, CivHandle);
 	Out.Prestige = XWText::Fmt(TEXT("TopBar.Prestige"), TEXT("Legitimacy"), XWText::Int(FMath::RoundToInt(XWAuthority::GetLegitimacy(World, CivHandle))),
-		TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)), TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)), TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)),
-		TEXT("Acclaim"), XWText::Int(FMath::FloorToInt(XWAuthority::GetAcclaim(World, CivHandle))));
-	FXWCommand Acclaim;
-	Acclaim.Verb = ECommandVerb::Acclaim;
-	Acclaim.Issuer = World.GetRulerOf(CivHandle);
-	Acclaim.Target = Acclaim.Issuer;
-	Acclaim.Source = ECommandSource::Player;
-	const FCommandResult Check = XWCommand::Check(World, Acclaim);
-	Out.bCanAcclaimKing = Check.bOk;
-	Out.AcclaimReason = Check.bOk ? FString() : Check.Text;
+		TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)), TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)), TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)));
 
 	// --- 分开的读数（R-9） ---
 	Out.Turn = World.GetCurrentTurn();
@@ -147,7 +137,6 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	Out.Grace = FMath::RoundToInt(Regard.Grace);
 	Out.Dread = FMath::RoundToInt(Regard.Dread);
 	Out.Hate = FMath::RoundToInt(Regard.Hate);
-	Out.AcclaimPoints = FMath::FloorToInt(XWAuthority::GetAcclaim(World, CivHandle));
 	Out.Gold = XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold);
 	Out.GoldPerTurn = PerTurn.Get(EYieldType::Gold);
 	Out.Faith = XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Faith);
@@ -173,7 +162,6 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 {
 	DataGetter = InArgs._DataGetter;
 	OnOpenStarChart = InArgs._OnOpenStarChart;
-	OnAcclaimKing = InArgs._OnAcclaimKing;
 	TFunction<const FXWTopBarData*()> Get = DataGetter;
 	auto Text = [Get](TFunction<FString(const FXWTopBarData&)> F)
 	{
@@ -294,20 +282,6 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 							+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 10.0f, 0.0f) [ Label(Text([](const FXWTopBarData& D) { return XWText::Fmt(TEXT("TopBar.Dread"), TEXT("N"), XWText::Int(D.Dread)); }), EXWFontSize::Caption, false, XWColors::Paper) ]
 							+ SHorizontalBox::Slot().AutoWidth() [ Label(Text([](const FXWTopBarData& D) { return XWText::Fmt(TEXT("TopBar.Hate"), TEXT("N"), XWText::Int(D.Hate)); }), EXWFontSize::Caption, false, XWColors::Rose) ]
 						]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 3.0f, 0.0f, 0.0f)
-						[
-							Label(Text([](const FXWTopBarData& D) { return XWText::Fmt(TEXT("TopBar.AcclaimPoints"), TEXT("N"), XWText::Int(D.AcclaimPoints)); }), EXWFontSize::Caption, false, XWColors::PaperDim)
-						]
-					]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 16.0f, 0.0f)
-					[
-						SNew(SXWButton)
-						.Kind(EXWButtonKind::Secondary)
-						.FontSize(EXWFontSize::Caption)
-						.Text(XWText::Get(TEXT("TopBar.AcclaimKing")))
-						.IsEnabled_Lambda([Get]() { const FXWTopBarData* D = Get ? Get() : nullptr; return D && D->bCanAcclaimKing; })
-						.DisabledReason_Lambda([Get]() { const FXWTopBarData* D = Get ? Get() : nullptr; return FText::FromString(D ? D->AcclaimReason : FString()); })
-						.OnClicked_Lambda([this]() { OnAcclaimKing.ExecuteIfBound(); })
 					]
 					+ SHorizontalBox::Slot().AutoWidth() [ Sep() ]
 					// 三棵树在研什么（点了开星位图那棵树）：竖着三行

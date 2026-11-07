@@ -3477,32 +3477,6 @@ namespace XWScenario
 			if (!Civ || Yield == EYieldType::Num) { Run.Fail(Index, TEXT("bad Civ or Yield in Treasury")); return; }
 			XWHoldings::Set(Run.World, FHolder::Treasury(Run.CivList[CivIndex]), Yield, (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
 		}
-		else if (Do == TEXT("Method"))
-		{
-			// 选方略 / 圣训（5c 起，取代选信条）：{"Do":"Method","Civ":0,"Id":"Precept.Slumber.Ancient","Expect":"Ok"}
-			// 或本神的特色教义 {"Do":"Method","Civ":0,"Era":"Ancient"}；"OtherGod":true = 挑一条别的神的同时代特色教义
-			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
-			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
-			FString IdText;
-			FName Id;
-			if (S.TryGetStringField(TEXT("Id"), IdText)) { Id = FName(*IdText); }
-			else
-			{
-				const FName Pathway = XWRegime::GetGodPathwayOf(Run.World, CivH);
-				const FString Era = S.GetStringField(TEXT("Era"));
-				bool bOther = false;
-				S.TryGetBoolField(TEXT("OtherGod"), bOther);
-				for (const FRegimeMethodDef& D : XWRegime::GetMethods())
-				{
-					if (D.Group == FName(TEXT("God")) && Era == GetEraId(D.Era) && ((D.Pathway == Pathway) != bOther)) { Id = D.Id; break; }
-				}
-				if (Id.IsNone()) { Run.Fail(Index, TEXT("no such doctrine")); return; }
-			}
-			FString Want = TEXT("Ok");
-			S.TryGetStringField(TEXT("Expect"), Want);
-			const ERegimeMethodResult Got = XWRegime::ChooseMethod(Run.World, CivH, Id);
-			if (Want != GetRegimeMethodResultId(Got)) { Run.Fail(Index, FString::Printf(TEXT("choose %s: expected %s, got %s"), *Id.ToString(), *Want, GetRegimeMethodResultId(Got))); }
-		}
 		else if (Do == TEXT("SetFaith"))
 		{
 			// 直接改信（ER-6-11e d）：{"Do":"SetFaith","Who":"甲","Civ":1}（-1 = 没信仰）；
@@ -4077,31 +4051,6 @@ namespace XWScenario
 			const float Gain = XWTrade::GetRouteGold(Run.World, *A, *Bc) - *Marked;
 			const float Want = (float)S.GetNumberField(TEXT("Gain"));
 			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("trade route %s->%s gold expected +%.2f, got +%.2f"), *From, *To, Want, Gain)); }
-		}
-		else if (Check == TEXT("Method"))
-		{
-			// 已选的方略 / 教义（5c）：Civ、Id（这一条选了没有，Is 默认 true）或 Era + Group（这一组选的是哪条，Is 写完整 Id，"" = 没选）
-			const int32 CivIndex = (int32)S.GetNumberField(TEXT("Civ"));
-			const FCivilizationHandle CivH = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
-			const FCivilization* Civ = Run.World.GetEntities().FindCivilization(CivH);
-			FString IdText;
-			if (S.TryGetStringField(TEXT("Id"), IdText))
-			{
-				bool bWant = true;
-				S.TryGetBoolField(TEXT("Is"), bWant);
-				if (!Civ || Civ->Regimes.Methods.Contains(FName(*IdText)) != bWant) { Run.Fail(Index, FString::Printf(TEXT("method %s expected %s"), *IdText, bWant ? TEXT("chosen") : TEXT("not chosen"))); }
-				return;
-			}
-			const FString Era = S.GetStringField(TEXT("Era"));
-			const FName Group(*S.GetStringField(TEXT("Group")));
-			FString Got;
-			for (FName Id : Civ ? Civ->Regimes.Methods : TArray<FName>())
-			{
-				const FRegimeMethodDef* D = XWRegime::FindMethod(Id);
-				if (D && D->Group == Group && Era == GetEraId(D->Era)) { Got = Id.ToString(); }
-			}
-			const FString Want = S.GetStringField(TEXT("Is"));
-			if (Want != Got) { Run.Fail(Index, FString::Printf(TEXT("chosen in %s %s expected '%s', got '%s'"), *Group.ToString(), *Era, *Want, *Got)); }
 		}
 		else if (Check == TEXT("Unrest"))
 		{

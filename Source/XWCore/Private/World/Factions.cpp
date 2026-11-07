@@ -117,7 +117,7 @@ namespace
 		XWPolicies::GetEnacted(World, Civ, Enacted);
 		for (int32 I = Enacted.Num() - 1; I >= 0; --I)
 		{
-			if (!Enacted[I]->bDirection && XWPolicies::CanRevoke(World, Civ, Enacted[I]->Id) == EPolicyResult::Ok) { return Enacted[I]->Id; }
+			if (XWPolicies::CanRevoke(World, Civ, Enacted[I]->Id) == EPolicyResult::Ok) { return Enacted[I]->Id; }
 		}
 		return NAME_None;
 	}

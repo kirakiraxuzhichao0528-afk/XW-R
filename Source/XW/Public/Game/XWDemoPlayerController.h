@@ -660,7 +660,6 @@ private:
 	void OnPolicyPage(int32 Page);
 	void OnPolicyRegime(int32 Index);
 	/** 选信条：选定不能换，每次都先确认（E-3c） */
-	void OnPolicyMethod(int32 Layer, int32 Index);
 	/** 政体页手动任命（5l）：点某个职位的「换人」、点候选的「任命」 */
 	void OnPolicyOfficer(int32 Index);
 	void OnPolicyCandidate(int32 Index);

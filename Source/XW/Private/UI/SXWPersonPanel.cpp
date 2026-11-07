@@ -408,19 +408,6 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			Promote.Reason = Why;
 		}
 	}
-	// 传颂（第一版落地 L3a-3）：王花传颂点数传颂这个人（王自己 = 名分 +，别人 = 本国人对他尊敬 +）；点数不够灰着写原因
-	{
-		const FCivilizationHandle YogCiv = XWYogStart::FindYogCivilization(World);
-		if (YogCiv.IsSet() && P->Civilization == YogCiv)
-		{
-			FXWCommand Acclaim;
-			Acclaim.Verb = ECommandVerb::Acclaim;
-			Acclaim.Issuer = World.GetRulerOf(YogCiv);
-			Acclaim.Target = Handle;
-			Acclaim.Source = ECommandSource::Player;
-			AddCheck(XWText::Fmt(TEXT("PersonPanel.Acclaim"), TEXT("Cost"), XWText::Int(FMath::CeilToInt(XWParams::Get<FAuthorityParams>().AcclaimCost))), MoveTemp(Acclaim));
-		}
-	}
 	if (Out.bInCity)   // 城里的人（E-6a）：地图上的按钮不出，只给「出城」（照城市面板的出城走，选格）
 	{
 		FXWPanelAction Leave = AddCheckResult(World, XWText::Str(TEXT("PersonPanel.LeaveCity")), MakeCommand(ECommandVerb::LeaveCity));

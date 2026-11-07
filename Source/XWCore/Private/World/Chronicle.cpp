@@ -41,7 +41,6 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::WarDeclared:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WarDeclared"));
 	case EChronicleKind::PeaceMade:        return XWText::Ptr(TEXT("Enum.EChronicleKind.PeaceMade"));
 	case EChronicleKind::KingChanged:      return XWText::Ptr(TEXT("Enum.EChronicleKind.KingChanged"));
-	case EChronicleKind::DirectionChanged: return XWText::Ptr(TEXT("Enum.EChronicleKind.DirectionChanged"));
 	case EChronicleKind::EraChanged:       return XWText::Ptr(TEXT("Enum.EChronicleKind.EraChanged"));
 	case EChronicleKind::NotableDied:      return XWText::Ptr(TEXT("Enum.EChronicleKind.NotableDied"));
 	case EChronicleKind::Promoted:         return XWText::Ptr(TEXT("Enum.EChronicleKind.Promoted"));
@@ -86,7 +85,6 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::WarDeclared: return TEXT("WarDeclared");
 	case EChronicleKind::PeaceMade: return TEXT("PeaceMade");
 	case EChronicleKind::KingChanged: return TEXT("KingChanged");
-	case EChronicleKind::DirectionChanged: return TEXT("DirectionChanged");
 	case EChronicleKind::EraChanged: return TEXT("EraChanged");
 	case EChronicleKind::NotableDied: return TEXT("NotableDied");
 	case EChronicleKind::Promoted: return TEXT("Promoted");

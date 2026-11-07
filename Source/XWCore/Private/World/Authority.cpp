@@ -85,21 +85,6 @@ namespace
 		}
 	}
 
-	// --- 传颂 -----------------------------------------------------------------
-
-	/** AI 的王：名分不够就传颂自己（同攻下的城 AI 自己挑怀柔镇压，直接按规则办；AI 的王不花精力） */
-	void AIAcclaim(FXWWorld& World)
-	{
-		TArray<FCivilizationHandle> Civs;
-		World.GetEntities().GetAllCivilizations(Civs);
-		for (FCivilizationHandle Civ : Civs)
-		{
-			if (World.IsPlayerControlled(Civ)) { continue; }
-			const FPersonHandle King = World.GetRulerOf(Civ);
-			if (!King.IsSet() || GetLegitimacy(World, Civ) >= Params().AcclaimAILegitimacyBelow || !CanAcclaim(World, Civ, King)) { continue; }
-			Acclaim(World, Civ, King);
-		}
-	}
 }
 
 
@@ -111,16 +96,6 @@ void TickTurn(FXWWorld& World)
 	World.GetEntities().GetAllCivilizations(Civs);
 	for (FCivilizationHandle Civ : Civs) { EnsureLegitimacy(World, World.GetRulerOf(Civ), Civ); }
 
-	// 传颂点数入账（L3a-3）
-	TArray<FCityHandle> Cities;
-	World.GetCities().GetAllCities(Cities);
-	for (FCityHandle CityHandle : Cities)
-	{
-		const FCity* City = World.GetCities().Find(CityHandle);
-		const float Amount = City ? GetCityAcclaim(World, CityHandle) : 0.0f;
-		if (Amount > 0.0f) { World.Authority.Acclaim.FindOrAdd(City->Civilization) += Amount; }
-	}
-	AIAcclaim(World);
 }
 
 // --- 威望与名分 ---------------------------------------------------------------
@@ -232,49 +207,5 @@ void TickYear(FXWWorld& World)
 	}
 }
 
-// --- 传颂 ---------------------------------------------------------------------
-
-float GetAcclaim(const FXWWorld& World, FCivilizationHandle Civ)
-{
-	const float* A = World.Authority.Acclaim.Find(Civ);
-	return A ? *A : 0.0f;
-}
-
-float GetCityAcclaim(const FXWWorld& World, FCityHandle City)
-{
-	return FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCity(City), TEXT("Acclaim"), 0.0f));
-}
-
-bool CanAcclaim(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Target, FString* OutWhy)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Target);
-	if (!P || P->IsMonster() || P->Civilization != Civ)
-	{
-		if (OutWhy) { *OutWhy = XWText::Str(TEXT("Command.AcclaimNotOurs")); }
-		return false;
-	}
-	if (GetAcclaim(World, Civ) < Params().AcclaimCost)
-	{
-		if (OutWhy) { *OutWhy = XWText::Fmt(TEXT("Command.AcclaimNotEnough"), TEXT("Have"), XWText::Int(FMath::FloorToInt(GetAcclaim(World, Civ))), TEXT("Need"), XWText::Int(FMath::CeilToInt(Params().AcclaimCost))); }
-		return false;
-	}
-	return true;
-}
-
-bool Acclaim(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Target)
-{
-	if (!CanAcclaim(World, Civ, Target)) { return false; }
-	const FAuthorityParams& Pa = Params();
-	World.Authority.Acclaim.FindOrAdd(Civ) -= Pa.AcclaimCost;
-	if (Target == World.GetRulerOf(Civ))
-	{
-		AddLegitimacy(World, Civ, Pa.AcclaimLegitimacy, TEXT("Acclaim"));   // 传颂王的事迹
-		return true;
-	}
-	TArray<FPersonHandle> People;
-	CivPeople(World, Civ, Target, People);
-	for (FPersonHandle H : People) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Respect"), FNetNode::Of(Target), Pa.AcclaimRespect, TEXT("Acclaim")); }   // 声望 = 大家对他的尊敬
-	return true;
-}
 
 } // namespace XWAuthority

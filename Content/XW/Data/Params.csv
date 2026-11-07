@@ -45,7 +45,6 @@ Regime,NoPolityCentralization,1,没有政体：集权（王独断）
 Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
 Progress,OfferSize,3,星位图每片星河一手抽几颗（第一版落地 L2a-4，用户定 3）
 Progress,NotChosenWeight,0.5,上一手出现过、没被选的星，下一手抽到的权重乘这个（Stellaris 减半）
-Progress,DirectionWeight,2,志向那个星座的星，抽到的权重乘这个（占位）
 Progress,ScholarWeight,1.5,学者专长（2026-10-26）：本国有哪种区域的专家，那个区域对应星座（Districts.csv 的 Constellation 列）的星抽到的权重乘这个；几种专家对同一个星座只乘一次
 Progress,SpreadOpinionLine,10,传播：已经认识、关系值到这个数的国家算关系好（和平时代表团 5 + 商路最多 6 能到；用户定）
 Progress,SpreadDiscountPerCiv,10,传播：关系好的国家每有一个点亮了这颗星，花费减几个百分点（文明4 量级）
@@ -425,10 +424,6 @@ Authority,LegitimacyOraclePerTier,4,名分：主线神谕办成每一档 +、到
 Authority,LegitimacyOmen,3,名分：凶兆（神罚 = 神谕反噬）−（L5b）
 Authority,LegitimacyDeceitExposed,5,名分：欺瞒神谕败露 −（L5b）
 Authority,LegitimacyYearStep,25,名分：每年名分离 50 每这么多点，本国人对王的尊敬（高于 50）或轻蔑（低于 50）+1
-Authority,AcclaimCost,50,传颂：一次花几点传颂点数（另花内政精力，见 EnergyCosts.csv；L3a-3）
-Authority,AcclaimLegitimacy,5,传颂王：名分 +
-Authority,AcclaimRespect,5,传颂某人：本国每个人对他尊敬 +
-Authority,AcclaimAILegitimacyBelow,80,传颂：AI 的王名分低于这个、点数够就自动传颂自己
 Authority,WillDread,0.5,听令与过审的意愿（第一版落地 L3d-4，用户定问题 4 乙）：恩 + 这个 × 威 − 恨 + WillLegitimacy ×（名分 − 50）+ WillLoyalty ×（对王忠诚 − WillLoyaltyBase）+ WillFaith ×（对本国主神信仰 − WillFaithBase）+ 把柄 − 人情；听令时正的部分再乘性格「顺从」、减危险度
 Authority,WillLegitimacy,0.3,见上
 Authority,WillLoyalty,0.2,见上

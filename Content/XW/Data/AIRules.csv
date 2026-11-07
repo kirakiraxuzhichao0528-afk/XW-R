@@ -139,8 +139,6 @@ Threshold,TendencyFactorSpan,0.25,决策框架：倾向换成乘数的幅度：1
 Threshold,GripMoodLine,60,决策框架：心境绝望 / 恐惧 / 愤怒任一到这么多，劣势功能失控（劣势功能分加 GripBoost 再算倾向）
 Threshold,GripBoost,30,决策框架：劣势功能失控时劣势功能分加多少（不超过 100）
 Threshold,AIRecordsPerPerson,5,决策框架：每人留最近几次决策记录（进存档，用户定 3 丙；XW.AI.Why 看）
-Threshold,DirectionMinYears,3,王立方针（L8c4，用户定志向甲）：立了至少几年才重想（王换人当场重想）
-Threshold,DirectionRivalCut,0.33,王立方针：认识的国里有人立了同一条、那一项产出又比我高，每有一国分 × (1 − 它)（文明 5 大战略的错开）
 Threshold,GoalMinYears,2,个人目标（L8c4，用户定 5 甲）：定了至少几年才重想（结仇、丧偶、被注视、恋爱当场重想）
 Threshold,ThreatPowerRatio,0.7,规则兜底的王（L8c5）：在打仗、自己的实力 < 最强的敌人 × 它算被威胁（敕令「结盟」进紧急档；原 Pacts.ThreatPowerRatio）
 Threshold,ApproachWarBoost,2,外交态度（L8c5）：正在打仗，敌对、畏惧的权 ×
@@ -237,11 +235,4 @@ Threshold,RansomGoldMargin,2,敕令「赎回俘虏」：国库至少是赎金的
 Threshold,RegimeFewCities,4,政体「禅让制」不能新建城：城不到这么多座扣满分
 Threshold,RegimeManyCitiesFactor,0.5,政体「禅让制」：城够多时扣分 × 这个
 # 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变
-Threshold,AimFewCitiesTwo,0.6,志向的局面分「城少」（L8c4，E1 从代码挪来）：两座城时
-Threshold,AimFewCitiesUpTo,4,志向的局面分「城少」：到这么多座还算少
-Threshold,AimFewCitiesSome,0.3,志向的局面分「城少」：三座到 AimFewCitiesUpTo 座时
-Threshold,AimScienceShareScale,8,志向的局面分「科技偏低」：科技占产出 × 这个到 1 就不算低（不到 1/8 才算偏低）
-Threshold,AimTreasuryLowGold,300,志向的局面分「国库空」：国库这么多金币算不空
-Threshold,AimThreatPerWar,0.5,志向的局面分「受威胁」：每场战争加这么多
-Threshold,AimThreatPerNest,0.25,志向的局面分「受威胁」：附近每个巢穴加这么多
 Threshold,ExpeditionAssaultNeed,0.7,出征的做法「强攻」（L9c 派遣树 P6，用户定）：人少到那一群要的几成以下才收队（稳进照常 1）

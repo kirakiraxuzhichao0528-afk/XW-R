@@ -149,7 +149,6 @@ namespace
 		V.Field(TEXT("BoostDiscount"), P.BoostDiscount);
 		V.Field(TEXT("OfferSize"), P.OfferSize);
 		V.Field(TEXT("NotChosenWeight"), P.NotChosenWeight);
-		V.Field(TEXT("DirectionWeight"), P.DirectionWeight);
 		V.Field(TEXT("ScholarWeight"), P.ScholarWeight);
 		V.Field(TEXT("SpreadOpinionLine"), P.SpreadOpinionLine);
 		V.Field(TEXT("SpreadDiscountPerCiv"), P.SpreadDiscountPerCiv);
@@ -726,10 +725,6 @@ namespace
 		V.Field(TEXT("LegitimacyOmen"), P.LegitimacyOmen);
 		V.Field(TEXT("LegitimacyDeceitExposed"), P.LegitimacyDeceitExposed);
 		V.Field(TEXT("LegitimacyYearStep"), P.LegitimacyYearStep);
-		V.Field(TEXT("AcclaimCost"), P.AcclaimCost);
-		V.Field(TEXT("AcclaimLegitimacy"), P.AcclaimLegitimacy);
-		V.Field(TEXT("AcclaimRespect"), P.AcclaimRespect);
-		V.Field(TEXT("AcclaimAILegitimacyBelow"), P.AcclaimAILegitimacyBelow);
 		V.Field(TEXT("WillDread"), P.WillDread);
 		V.Field(TEXT("WillLegitimacy"), P.WillLegitimacy);
 		V.Field(TEXT("WillLoyalty"), P.WillLoyalty);

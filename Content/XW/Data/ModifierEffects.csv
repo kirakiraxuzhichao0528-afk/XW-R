@@ -34,7 +34,6 @@ SpecialistYield.Divinity,City,Flat
 Housing,City,Flat
 Serenity,City,Flat
 IdentityPerYear,City,Flat
-Acclaim,City,Flat
 EnvoyErrandPct,City,Flat
 GrowthFoodPct,City,Percent
 GrowthFoodKeepPct,City,Percent
@@ -58,9 +57,6 @@ CraftBonus,City,Flat
 VisionRadius,City,Flat
 PreachPct,Civ,Percent
 FaithResistPct,Civ,Percent
-PromotionFaith,Civ,Flat
-PromotionDespair,Civ,Flat
-SlayerHatred,Civ,Flat
 DelegationCostPct,Civ,Percent
 OpinionOfUs,Civ,Flat
 OfficeEffectPct,Civ,Percent
