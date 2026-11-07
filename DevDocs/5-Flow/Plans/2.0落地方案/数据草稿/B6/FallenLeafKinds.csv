@@ -1,0 +1,12 @@
+﻿# B6 数据草稿（B6-11）：替换 Content/XW/Data/FallenLeafKinds.csv。删 PlagueChance 列（瘟疫 D1 删）；沼泽那种没过改成掉神性 10（占位）
+# 一年两判：先按智力找入口（不看本表）· 过了再按 Attributes 的平均挖（照旧公式）；FailDivinity 挖没过掉多少神性；LostChance 找入口没过时迷路的几率（百分数）：迷路的人这一年回不了城（原来是多站一回合，B0 一回合一年后改义，README 分叉）
+# 理性之叶 15 种的表 AppeasementKinds.csv 结构不动，只改名字（Text-zh.csv）
+Id,Terrains,Features,Elevations,Attributes,TierShift,FailDivinity,LostChance,Water
+Leaf.Ash,,VolcanicSoil,,Strength,1,0,0,
+Leaf.Mire,,Marsh | Rainforest,,Endurance,0,10,0,
+Leaf.Wood,,Forest,,Agility,0,0,0,
+Leaf.Ice,Tundra | Snow,,,Endurance,0,10,0,
+Leaf.Sand,Desert,,,Intelligence,0,0,30,
+Leaf.Coral,Coast,,,Agility,0,0,0,Yes
+Leaf.Cliff,,,Hills,Strength | Agility,0,10,0,
+Leaf.Grass,Grassland | Plains,,Flat,Strength | Endurance | Intelligence | Agility,-1,0,0,

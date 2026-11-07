@@ -1,0 +1,24 @@
+﻿# B6 数据草稿（系统梳理 3，2026-11-08）：替换 Content/XW/Data/Playstyles.csv。7 位神各 3 种打法 = 21 行（删 Gaze、Torpor 6 行）；每种 2 条神赐术式 + 1 个神赐领域；行序就是晋升时挑的顺序
+# 打法只给规则用：用户定不给玩家看分组和名字，文字表 Playstyles.<Id>.Name 落表时删；School 新列 = 这一种打法的流派（内容-术式重排 第五节）
+Id,Pathway,School
+Deep.Onslaught,Path.Deep,Assault
+Deep.Waves,Path.Deep,Assault
+Deep.IronHull,Path.Deep,Bulwark
+Scale.Rebirth,Path.Scale,Bulwark
+Scale.Unyielding,Path.Scale,Bulwark
+Scale.Venom,Path.Scale,Stratagem
+Ember.Wildfire,Path.Ember,Stratagem
+Ember.Detonate,Path.Ember,Swift
+Ember.Embers,Path.Ember,Stratagem
+Yog.Borrow,Path.Yog,Stratagem
+Yog.Barrage,Path.Yog,Assault
+Yog.Court,Path.Yog,Stratagem
+Wind.Hunt,Path.Wind,Swift
+Wind.Thunder,Path.Wind,Swift
+Wind.Bloodlust,Path.Wind,Swift
+Slumber.Chaos,Path.Slumber,Stratagem
+Slumber.Nightmare,Path.Slumber,Stratagem
+Slumber.Sleepless,Path.Slumber,Stratagem
+Yellow.Echo,Path.Yellow,Assault
+Yellow.Awe,Path.Yellow,Swift
+Yellow.Banner,Path.Yellow,Assault

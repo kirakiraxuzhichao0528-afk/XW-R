@@ -1,0 +1,6 @@
+﻿# B6 数据草稿：Content/XW/Data/Resources.csv 只列要改的 3 行，其余照旧（用户 11-07 定铜改战略资源，汇总第 30 条）
+# Copper：Bonus 改 Strategic、StockpilePerTurn 3、RevealedBy 科 1 采矿；地图位置不动。Niter 挂科 8 火药、Coal 挂科 10 蒸汽机（原 Later）
+Id,Class,Weight,Yields,StockpilePerTurn,RevealedBy,Serenity,AppeasementRarityBoost,Terrains,Features,Elevations,Placements
+Copper,Strategic,0.9,Gold 2,3,Star.Stonebreaker,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Snow+Hills
+Niter,Strategic,0.8,Food 1 · Production 1,3,Star.Gunpowder,,1,,,,Tundra+Flat | Plains+Flat | Plains+Floodplains | Desert+Flat | Grassland+Flat | Grassland+Floodplains
+Coal,Strategic,0.8,Production 2,4.5,Star.SteamEngine,,1,,,,Plains+Hills | Forest | Grassland+Hills

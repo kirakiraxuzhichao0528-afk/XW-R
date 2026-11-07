@@ -1,0 +1,66 @@
+﻿# B6 数据草稿（系统梳理 3，2026-11-08）：替换 Content/XW/Data/SignatureSkills.csv。自带池只出神赐：7 位神 × 3 种打法 × 3 条 = 63 条（每种 2 条术式 + 1 个领域），照 内容-术式重排.md 第五节；撒托古亚、格赫罗斯 18 条与不挂途径的 77 条删
+# 列：Pathway 途径；Playstyle 打法（Playstyles.csv，只给规则用、界面不显示，用户定）；Duration 只给 Domain 填，空 = 一直到收起；School、Link 同 NeutralSkills.csv（新列）；删 SourceName 列
+Id,Grade,Kind,Range,Duration,Pathway,Playstyle,School,Link,Notes
+Skill.200279,A,Active,3,,Path.Yog,Yog.Borrow,Stratagem,,只改名
+Skill.200968,A,Active,2,,Path.Yog,Yog.Borrow,Stratagem,ReadControl,只改名
+Skill.200962,A,Domain,2,,Path.Yog,Yog.Borrow,Stratagem,,只给谋略加成
+Skill.200987,S,Passive,3,,Path.Yog,Yog.Barrage,Assault,,二选一的策略那一支去掉
+Skill.200290,A,Passive,3,,Path.Yog,Yog.Barrage,Assault,Stack,策略那一下去掉
+Skill.200966,S,Domain,2,,Path.Yog,Yog.Barrage,Assault,,只给猛攻加成（挑攻击类）
+Skill.200283,S,Active,3,,Path.Yog,Yog.Court,Stratagem,Stack,只改名
+Skill.200999,A,Active,3,,Path.Yog,Yog.Court,Stratagem,,175% 改 170%
+Skill.200023,S,Domain,3,,Path.Yog,Yog.Court,Stratagem,,原来四维都削，改成只削智力
+Skill.200692,S,Active,3,,Path.Slumber,Slumber.Chaos,Stratagem,ApplyControl,数微调
+Skill.200652,A,Active,3,,Path.Slumber,Slumber.Chaos,Stratagem,ApplyControl,只改名
+Skill.200983,S,Domain,3,,Path.Slumber,Slumber.Chaos,Stratagem,ReadControl,220% 改 200%
+Skill.200973,A,Active,3,,Path.Slumber,Slumber.Nightmare,Stratagem,ApplyBurn,诅咒并进燃烧
+Skill.200974,A,Active,2,,Path.Slumber,Slumber.Nightmare,Stratagem,ReadBurn,诅咒并进燃烧
+Skill.200603,S,Domain,3,5,Path.Slumber,Slumber.Nightmare,Stratagem,,数微调
+Skill.200805,S,Active,3,,Path.Slumber,Slumber.Sleepless,Stratagem,,240% 改 230%
+Skill.200002,A,Active,3,,Path.Slumber,Slumber.Sleepless,Stratagem,ApplyControl,诅咒并进燃烧，9 种变 8 种
+Skill.200737,S,Domain,3,,Path.Slumber,Slumber.Sleepless,Stratagem,Stack,只改名
+Skill.200984,S,Active,3,,Path.Yellow,Yellow.Echo,Assault,,策略那一下改攻击
+Skill.200273,A,Active,3,,Path.Yellow,Yellow.Echo,Assault,,只按力量攻击
+Skill.200282,S,Domain,3,,Path.Yellow,Yellow.Echo,Assault,,策略伤害改成攻击伤害
+Skill.200986,S,Pursuit,,,Path.Yellow,Yellow.Awe,Swift,,260% 改 250%
+Skill.200623,A,Active,1,,Path.Yellow,Yellow.Awe,Swift,ApplyBleed,只改名
+Skill.200257,S,Domain,3,,Path.Yellow,Yellow.Awe,Swift,ReadControl,去掉恢复
+Skill.200287,A,Active,3,,Path.Yellow,Yellow.Banner,Assault,,只改名
+Skill.200680,A,Active,2,,Path.Yellow,Yellow.Banner,Assault,ApplyControl,只改名
+Skill.200989,A,Domain,3,,Path.Yellow,Yellow.Banner,Assault,Stack,去掉智力那一支
+Skill.200021,S,Active,3,,Path.Deep,Deep.Onslaught,Assault,,只改名
+Skill.200070,S,Active,2,,Path.Deep,Deep.Onslaught,Assault,,只改名
+Skill.200739,A,Domain,2,,Path.Deep,Deep.Onslaught,Assault,,只改名
+Skill.200065,A,Pursuit,,,Path.Deep,Deep.Waves,Assault,ApplyControl,策略改攻击
+Skill.200948,A,Pursuit,,,Path.Deep,Deep.Waves,Assault,Stack,240% 改 230%
+Skill.200255,S,Domain,3,,Path.Deep,Deep.Waves,Assault,Stack,只改名
+Skill.200297,A,Passive,3,,Path.Deep,Deep.IronHull,Bulwark,,「受 5 次伤后友方反打」去掉
+Skill.200843,A,Passive,,,Path.Deep,Deep.IronHull,Bulwark,Stack,84% 改 80%
+Skill.200015,S,Domain,2,,Path.Deep,Deep.IronHull,Bulwark,,只改名
+Skill.200292,S,Pursuit,,,Path.Wind,Wind.Hunt,Swift,,只改名
+Skill.200885,A,Pursuit,,,Path.Wind,Wind.Hunt,Swift,,只改名
+Skill.200930,S,Domain,3,,Path.Wind,Wind.Hunt,Swift,Stack,只改名
+Skill.200955,S,Active,2,,Path.Wind,Wind.Thunder,Swift,,只改名
+Skill.200019,A,Passive,,,Path.Wind,Wind.Thunder,Swift,,力量改敏捷
+Skill.200027,S,Domain,2,3,Path.Wind,Wind.Thunder,Swift,,只改名
+Skill.200927,A,Active,2,,Path.Wind,Wind.Bloodlust,Swift,,250% 改 240%
+Skill.200944,A,Active,2,,Path.Wind,Wind.Bloodlust,Swift,,160% 改 155%
+Skill.200961,S,Domain,3,,Path.Wind,Wind.Bloodlust,Swift,Stack,只改名
+Skill.200694,S,Active,3,,Path.Ember,Ember.Wildfire,Stratagem,ApplyBurn,只改名
+Skill.200857,A,Active,3,,Path.Ember,Ember.Wildfire,Stratagem,ApplyBurn,诅咒并进燃烧
+Skill.200254,S,Domain,3,,Path.Ember,Ember.Wildfire,Stratagem,ReadBurn,只改名
+Skill.200251,S,Pursuit,,,Path.Ember,Ember.Detonate,Swift,ReadBurn,270% 改 260%
+Skill.200247,A,Active,2,,Path.Ember,Ember.Detonate,Swift,ApplyBurn,只改名
+Skill.200270,S,Domain,3,,Path.Ember,Ember.Detonate,Swift,ReadControl,只改名
+Skill.200090,A,Active,3,,Path.Ember,Ember.Embers,Stratagem,ApplyBurn,只改名
+Skill.200092,A,Active,2,,Path.Ember,Ember.Embers,Stratagem,,数微调
+Skill.200264,S,Domain,3,,Path.Ember,Ember.Embers,Stratagem,ReadBurn,只改名
+Skill.200030,S,Active,2,,Path.Scale,Scale.Rebirth,Bulwark,,只改名
+Skill.200997,A,Active,1,,Path.Scale,Scale.Rebirth,Bulwark,,172% 改 165%
+Skill.200016,S,Domain,2,,Path.Scale,Scale.Rebirth,Bulwark,Stack,只改名
+Skill.200288,S,Passive,,,Path.Scale,Scale.Unyielding,Bulwark,,打法原名「百战不屈」改成带蛇的意思
+Skill.200939,A,Passive,,,Path.Scale,Scale.Unyielding,Bulwark,,去掉发动率那句
+Skill.200991,S,Domain,3,,Path.Scale,Scale.Unyielding,Bulwark,,只改名
+Skill.200008,A,Active,3,,Path.Scale,Scale.Venom,Stratagem,ApplyBurn,诅咒并进燃烧
+Skill.200610,A,Active,2,,Path.Scale,Scale.Venom,Stratagem,ApplyControl,诅咒并进燃烧
+Skill.200020,A,Domain,3,,Path.Scale,Scale.Venom,Stratagem,,诅咒、燃烧两段并成一种

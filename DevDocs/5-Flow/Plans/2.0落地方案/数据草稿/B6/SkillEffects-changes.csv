@@ -1,0 +1,191 @@
+﻿# B6 数据草稿：188 条术式在 Content/XW/Data/SkillEffects.json 里要怎么动（这份草稿不写 Ops，落地那一棒照 Text-zh.csv 的 Effect 写）
+# Action：Keep 只改名、Ops 不动 · Retune 只改数 · Rewrite 改写 Ops（多是诅咒并燃烧、换联动、去掉站位兵种） · New 新加（率土参照补来）；Notes 照 内容-术式重排 的「改了什么」
+Id,Pool,Action,Notes
+Skill.200638,Neutral,Keep,只改名
+Skill.200110,Neutral,Rewrite,「每回合损失神性」写成流血
+Skill.200225,Neutral,Keep,只改名
+Skill.200192,Neutral,Retune,−18% 改 −15%
+Skill.200212,Neutral,Rewrite,削敌人力量改成加自己耐力
+Skill.200134,Neutral,Retune,87% 改 85%
+Skill.200199,Neutral,Keep,只改名
+Skill.200100,Neutral,Rewrite,削力量改成先攻加伤
+Skill.200108,Neutral,Rewrite,去掉削力量
+Skill.200231,Neutral,Keep,只改名
+Skill.200639,Neutral,Retune,87% 改 90%
+Skill.200117,Neutral,Rewrite,原 C 级火焰箭降到 D，去掉准备、只打一人
+Skill.200200,Neutral,Keep,只改名
+Skill.200735,Neutral,Retune,75% 改 70%
+Skill.200113,Neutral,Rewrite,原 C 级吸血斩降到 D，数减
+Skill.200635,Neutral,Retune,225% 改 200%
+Skill.200698,Neutral,Retune,13% 改 15%
+Skill.200227,Neutral,Keep,只改名
+Skill.200666,Neutral,Retune,125% 改 120%
+Skill.200697,Neutral,Keep,只改名
+Skill.200239,Neutral,Rewrite,去掉清减益
+Skill.200205,Neutral,Keep,只改名
+Skill.200138,Neutral,Retune,98% 改 100%
+Skill.200759,Neutral,Rewrite,去掉准备，伤害调低
+Skill.200214,Neutral,Retune,42% 改 40%
+Skill.200207,Neutral,Retune,125% 改 120%
+Skill.200665,Neutral,Retune,19% 改 15%
+Skill.200672,Neutral,Retune,165% 改 160%
+Skill.200118,Neutral,Retune,数微调
+Skill.200213,Neutral,Keep,只改名
+Skill.200236,Neutral,Keep,只改名
+Skill.200234,Neutral,Keep,只改名
+Skill.200219,Neutral,Keep,只改名
+Skill.200099,Neutral,Rewrite,超过 300% 照原数（用户定）
+Skill.200106,Neutral,Rewrite,附带眩晕改成打被控制的加伤
+Skill.200833,Neutral,Rewrite,照原数（用户定）
+Skill.200978,Neutral,Rewrite,削力量改成读流血
+Skill.200226,Neutral,Rewrite,只给猛攻加成
+Skill.200139,Neutral,Retune,198% 改 190%
+Skill.200632,Neutral,Rewrite,加叠层
+Skill.200913,Neutral,Rewrite,去掉智力加成
+Skill.200787,Neutral,Rewrite,去掉加距离
+Skill.200222,Neutral,Rewrite,只给坚守加成
+Skill.200819,Neutral,Rewrite,免缴械改成叠层
+Skill.200931,Neutral,Keep,只改名
+Skill.200109,Neutral,Retune,165% 改 160%
+Skill.200976,Neutral,Rewrite,下一击加伤改成叠层
+Skill.200224,Neutral,Rewrite,回合前移一回合
+Skill.200116,Neutral,Keep,只改名
+Skill.200758,Neutral,Retune,数微调
+Skill.200722,Neutral,Rewrite,改成读燃烧
+Skill.200107,Neutral,Rewrite,攻击改策略
+Skill.200754,Neutral,Rewrite,只给谋略加成，去掉自身叠伤
+Skill.200217,Neutral,Retune,108% 改 100%
+Skill.200132,Neutral,Retune,106% 改 100%
+Skill.200676,Neutral,Retune,数微调
+Skill.200658,Neutral,Retune,200% 改 190%
+Skill.200814,Neutral,Keep,只改名
+Skill.200643,Neutral,Retune,10% 改 8%
+Skill.200721,Neutral,Retune,数微调
+Skill.200926,Neutral,Rewrite,数微调，不能清除那句去掉
+Skill.200289,Neutral,Rewrite,去掉连击（归迅击）
+Skill.200834,Neutral,New,率土参照补来；兵种效果换成缴械
+Skill.200731,Neutral,New,率土参照补来；去掉兵种
+Skill.200922,Neutral,Rewrite,只给猛攻加成
+Skill.200259,Neutral,Rewrite,改成全队叠层
+Skill.200644,Neutral,Retune,11% 改 9%
+Skill.200274,Neutral,Retune,数微调
+Skill.200734,Neutral,Retune,数微调
+Skill.200267,Neutral,Rewrite,清减益（归通用）去掉
+Skill.200724,Neutral,Retune,数微调
+Skill.200261,Neutral,Retune,数微调
+Skill.200844,Neutral,Rewrite,加伤改成减伤
+Skill.200941,Neutral,Rewrite,加发动率改成减伤
+Skill.200918,Neutral,New,率土参照补来；去掉中军
+Skill.200674,Neutral,Keep,只改名
+Skill.200816,Neutral,Rewrite,去掉规避（归迅击）
+Skill.200839,Neutral,Keep,只改名
+Skill.200949,Neutral,Retune,40% 改 35%
+Skill.200673,Neutral,Rewrite,策略那一下改成攻击
+Skill.200714,Neutral,Retune,数微调
+Skill.200920,Neutral,New,率土参照补来；去掉站位
+Skill.200923,Neutral,New,率土参照补来；去掉站位
+Skill.200789,Neutral,Rewrite,叠加改成规避
+Skill.200829,Neutral,Rewrite,策略改攻击
+Skill.200208,Neutral,Rewrite,加先攻条件
+Skill.200233,Neutral,Rewrite,原来只管自己，改成全队
+Skill.200883,Neutral,Rewrite,减伤改规避
+Skill.200953,Neutral,Retune,250% 改 240%
+Skill.200826,Neutral,Rewrite,禁疗（归通用）去掉
+Skill.200683,Neutral,Keep,不改（神赐「三环」调它）
+Skill.200127,Neutral,Keep,不改（神赐「三环」调它）
+Skill.200119,Neutral,Retune,数微调
+Skill.200850,Neutral,Rewrite,诅咒并进燃烧
+Skill.200977,Neutral,Rewrite,诅咒并进燃烧
+Skill.200280,Neutral,Rewrite,30% 改 25%，去掉发动率那句
+Skill.200645,Neutral,Retune,11% 改 9%
+Skill.200959,Neutral,Keep,只改名
+Skill.200249,Neutral,Rewrite,去掉攻击那一半
+Skill.200126,Neutral,Keep,不改（神赐「三环」调它）
+Skill.200243,Neutral,Rewrite,诅咒并进燃烧
+Skill.200982,Neutral,Retune,数微调
+Skill.200241,Neutral,Retune,30% 改 25%
+Skill.200253,Neutral,Keep,只改名
+Skill.200881,Neutral,New,率土参照补来；去掉阵营
+Skill.200647,Neutral,New,280% 改 260%
+Skill.200863,Neutral,New,数微调
+Skill.300209,Neutral,New,只改名
+Skill.200198,Neutral,New,原来两类伤害都加，改成只加攻击
+Skill.200900,Neutral,New,去掉站位
+Skill.200886,Neutral,New,数微调
+Skill.200757,Neutral,New,只改名
+Skill.300208,Neutral,New,40% 改 35%
+Skill.200980,Neutral,New,只改名
+Skill.300206,Neutral,New,策略改攻击
+Skill.200298,Neutral,New,去掉阵营追加
+Skill.200276,Neutral,New,去掉怯战减伤
+Skill.300205,Neutral,New,300% 改 260%
+Skill.200800,Neutral,New,194% 改 180%
+Skill.200263,Neutral,New,围困去掉
+Skill.200244,Neutral,New,只给谋略加成
+Skill.200888,Neutral,New,去掉人物专属追加
+Skill.200801,Neutral,New,数微调
+Skill.200784,Neutral,New,只改名
+Skill.200204,Neutral,New,30% 改 25%
+Skill.200279,Signature,Keep,只改名
+Skill.200968,Signature,Keep,只改名
+Skill.200962,Signature,Rewrite,只给谋略加成
+Skill.200987,Signature,Rewrite,二选一的策略那一支去掉
+Skill.200290,Signature,Rewrite,策略那一下去掉
+Skill.200966,Signature,Rewrite,只给猛攻加成（挑攻击类）
+Skill.200283,Signature,Keep,只改名
+Skill.200999,Signature,Retune,175% 改 170%
+Skill.200023,Signature,Rewrite,原来四维都削，改成只削智力
+Skill.200692,Signature,Retune,数微调
+Skill.200652,Signature,Keep,只改名
+Skill.200983,Signature,Retune,220% 改 200%
+Skill.200973,Signature,Rewrite,诅咒并进燃烧
+Skill.200974,Signature,Rewrite,诅咒并进燃烧
+Skill.200603,Signature,Retune,数微调
+Skill.200805,Signature,Retune,240% 改 230%
+Skill.200002,Signature,Rewrite,诅咒并进燃烧，9 种变 8 种
+Skill.200737,Signature,Keep,只改名
+Skill.200984,Signature,Rewrite,策略那一下改攻击
+Skill.200273,Signature,Rewrite,只按力量攻击
+Skill.200282,Signature,Rewrite,策略伤害改成攻击伤害
+Skill.200986,Signature,Retune,260% 改 250%
+Skill.200623,Signature,Keep,只改名
+Skill.200257,Signature,Rewrite,去掉恢复
+Skill.200287,Signature,Keep,只改名
+Skill.200680,Signature,Keep,只改名
+Skill.200989,Signature,Rewrite,去掉智力那一支
+Skill.200021,Signature,Keep,只改名
+Skill.200070,Signature,Keep,只改名
+Skill.200739,Signature,Keep,只改名
+Skill.200065,Signature,Rewrite,策略改攻击
+Skill.200948,Signature,Retune,240% 改 230%
+Skill.200255,Signature,Keep,只改名
+Skill.200297,Signature,Rewrite,「受 5 次伤后友方反打」去掉
+Skill.200843,Signature,Retune,84% 改 80%
+Skill.200015,Signature,Keep,只改名
+Skill.200292,Signature,Keep,只改名
+Skill.200885,Signature,Keep,只改名
+Skill.200930,Signature,Keep,只改名
+Skill.200955,Signature,Keep,只改名
+Skill.200019,Signature,Rewrite,力量改敏捷
+Skill.200027,Signature,Keep,只改名
+Skill.200927,Signature,Retune,250% 改 240%
+Skill.200944,Signature,Retune,160% 改 155%
+Skill.200961,Signature,Keep,只改名
+Skill.200694,Signature,Keep,只改名
+Skill.200857,Signature,Rewrite,诅咒并进燃烧
+Skill.200254,Signature,Keep,只改名
+Skill.200251,Signature,Retune,270% 改 260%
+Skill.200247,Signature,Keep,只改名
+Skill.200270,Signature,Keep,只改名
+Skill.200090,Signature,Keep,只改名
+Skill.200092,Signature,Retune,数微调
+Skill.200264,Signature,Keep,只改名
+Skill.200030,Signature,Keep,只改名
+Skill.200997,Signature,Retune,172% 改 165%
+Skill.200016,Signature,Keep,只改名
+Skill.200288,Signature,Rewrite,打法原名「百战不屈」改成带蛇的意思
+Skill.200939,Signature,Rewrite,去掉发动率那句
+Skill.200991,Signature,Keep,只改名
+Skill.200008,Signature,Rewrite,诅咒并进燃烧
+Skill.200610,Signature,Rewrite,诅咒并进燃烧
+Skill.200020,Signature,Rewrite,诅咒、燃烧两段并成一种

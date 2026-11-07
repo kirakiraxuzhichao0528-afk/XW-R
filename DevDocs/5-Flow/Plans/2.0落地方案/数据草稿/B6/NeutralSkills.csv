@@ -1,0 +1,129 @@
+﻿# B6 数据草稿（系统梳理 3，2026-11-08）：替换 Content/XW/Data/NeutralSkills.csv。中立池 125 条：D 15 · C 18 · B 22 · A 50 · S 20，照 方案草稿/世界模拟/内容-术式重排.md 第四节；名字照 名词矫正/F.md，在同目录 Text-zh.csv
+# 列：Grade D~S；Kind Active / Passive / Pursuit / Domain；Range 照现表（参照补来的取率土「有效距离」，占位）；School 流派 Assault 猛攻 · Bulwark 坚守 · Swift 迅击 · Stratagem 谋略 · General 通用（新列）；Link 联动 ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack，空 = 没有（新列，「先控再打」记 ReadControl）；Origin 从哪来：Neutral 现中立池 · SignaturePool 现自带池 · Reference 率土参照补来（Id 沿用参照 Id，新开）；Notes 改了什么
+# 删了 SourceName 列（率土原名不留，用户定）：只有开发命令 XWConsoleCommands.cpp 两处打印它，落表时一起删
+Id,Grade,Kind,Range,School,Link,Origin,Notes
+Skill.200638,D,Active,2,Assault,,Neutral,只改名
+Skill.200110,D,Pursuit,,Assault,ApplyBleed,Neutral,「每回合损失神性」写成流血
+Skill.200225,D,Active,1,Assault,,Neutral,只改名
+Skill.200192,D,Passive,1,Bulwark,,Neutral,−18% 改 −15%
+Skill.200212,D,Active,1,Bulwark,ApplyControl,Neutral,削敌人力量改成加自己耐力
+Skill.200134,D,Active,2,Bulwark,,Neutral,87% 改 85%
+Skill.200199,D,Active,2,Bulwark,,Neutral,只改名
+Skill.200100,D,Active,2,Swift,,Neutral,削力量改成先攻加伤
+Skill.200108,D,Pursuit,,Swift,,Neutral,去掉削力量
+Skill.200231,D,Passive,1,Swift,,Neutral,只改名
+Skill.200639,D,Active,2,Stratagem,,Neutral,87% 改 90%
+Skill.200117,D,Active,2,Stratagem,ApplyBurn,Neutral,原 C 级火焰箭降到 D，去掉准备、只打一人
+Skill.200200,D,Active,2,Stratagem,,Neutral,只改名
+Skill.200735,D,Active,2,General,,Neutral,75% 改 70%
+Skill.200113,D,Active,2,General,,Neutral,原 C 级吸血斩降到 D，数减
+Skill.200635,C,Active,2,Assault,,Neutral,225% 改 200%
+Skill.200698,C,Active,2,Assault,,Neutral,13% 改 15%
+Skill.200227,C,Active,2,Assault,ApplyControl,Neutral,只改名
+Skill.200666,C,Active,2,Assault,ApplyBleed,Neutral,125% 改 120%
+Skill.200697,C,Active,1,Bulwark,,Neutral,只改名
+Skill.200239,C,Active,1,Bulwark,,Neutral,去掉清减益
+Skill.200205,C,Active,1,Bulwark,,Neutral,只改名
+Skill.200138,C,Active,2,Bulwark,,Neutral,98% 改 100%
+Skill.200759,C,Active,2,Swift,,Neutral,去掉准备，伤害调低
+Skill.200214,C,Active,1,Swift,,Neutral,42% 改 40%
+Skill.200207,C,Pursuit,,Swift,,Neutral,125% 改 120%
+Skill.200665,C,Active,1,Swift,,Neutral,19% 改 15%
+Skill.200672,C,Active,2,Stratagem,,Neutral,165% 改 160%
+Skill.200118,C,Active,2,Stratagem,ApplyBurn,Neutral,数微调
+Skill.200213,C,Active,2,Stratagem,ApplyControl,Neutral,只改名
+Skill.200236,C,Active,1,Stratagem,ApplyControl,Neutral,只改名
+Skill.200234,C,Active,1,General,ApplyControl,Neutral,只改名
+Skill.200219,C,Active,2,General,,Neutral,只改名
+Skill.200099,B,Active,2,Assault,,Neutral,超过 300% 照原数（用户定）
+Skill.200106,B,Active,2,Assault,ReadControl,Neutral,附带眩晕改成打被控制的加伤
+Skill.200833,B,Active,2,Assault,,Neutral,照原数（用户定）
+Skill.200978,B,Active,2,Assault,ReadBleed,Neutral,削力量改成读流血
+Skill.200226,B,Domain,2,Assault,,Neutral,只给猛攻加成
+Skill.200139,B,Active,2,Bulwark,,Neutral,198% 改 190%
+Skill.200632,B,Passive,1,Bulwark,Stack,Neutral,加叠层
+Skill.200913,B,Active,2,Bulwark,ApplyControl,Neutral,去掉智力加成
+Skill.200787,B,Passive,1,Bulwark,,Neutral,去掉加距离
+Skill.200222,B,Domain,2,Bulwark,,Neutral,只给坚守加成
+Skill.200819,B,Active,1,Swift,Stack,Neutral,免缴械改成叠层
+Skill.200931,B,Active,1,Swift,,Neutral,只改名
+Skill.200109,B,Pursuit,,Swift,,Neutral,165% 改 160%
+Skill.200976,B,Pursuit,,Swift,Stack,Neutral,下一击加伤改成叠层
+Skill.200224,B,Domain,2,Swift,,Neutral,回合前移一回合
+Skill.200116,B,Active,3,Stratagem,,Neutral,只改名
+Skill.200758,B,Active,2,Stratagem,,Neutral,数微调
+Skill.200722,B,Pursuit,,Stratagem,ReadBurn,Neutral,改成读燃烧
+Skill.200107,B,Active,2,Stratagem,ApplyControl,Neutral,攻击改策略
+Skill.200754,B,Domain,1,Stratagem,,Neutral,只给谋略加成，去掉自身叠伤
+Skill.200217,B,Active,2,General,,Neutral,108% 改 100%
+Skill.200132,B,Pursuit,,General,,Neutral,106% 改 100%
+Skill.200676,A,Active,2,Assault,,Neutral,数微调
+Skill.200658,A,Pursuit,,Assault,ApplyControl,Neutral,200% 改 190%
+Skill.200814,A,Active,3,Assault,ReadBleed,Neutral,只改名
+Skill.200643,A,Passive,1,Assault,Stack,Neutral,10% 改 8%
+Skill.200721,A,Active,2,Assault,,Neutral,数微调
+Skill.200926,A,Active,2,Assault,ApplyBleed,Neutral,数微调，不能清除那句去掉
+Skill.200289,A,Passive,3,Assault,,Neutral,去掉连击（归迅击）
+Skill.200834,A,Active,5,Assault,ReadControl,Reference,率土参照补来；兵种效果换成缴械
+Skill.200731,A,Active,4,Assault,,Reference,率土参照补来；去掉兵种
+Skill.200922,A,Domain,3,Assault,Stack,Neutral,只给猛攻加成
+Skill.200259,A,Domain,2,Assault,Stack,Neutral,改成全队叠层
+Skill.200644,A,Passive,1,Bulwark,Stack,Neutral,11% 改 9%
+Skill.200274,A,Passive,3,Bulwark,ApplyControl,Neutral,数微调
+Skill.200734,A,Passive,1,Bulwark,,Neutral,数微调
+Skill.200267,A,Active,2,Bulwark,,Neutral,清减益（归通用）去掉
+Skill.200724,A,Passive,1,Bulwark,,Neutral,数微调
+Skill.200261,A,Passive,1,Bulwark,Stack,Neutral,数微调
+Skill.200844,A,Active,1,Bulwark,,Neutral,加伤改成减伤
+Skill.200941,A,Passive,1,Bulwark,,Neutral,加发动率改成减伤
+Skill.200918,A,Passive,2,Bulwark,,Reference,率土参照补来；去掉中军
+Skill.200674,A,Domain,2,Bulwark,,Neutral,只改名
+Skill.200816,A,Domain,1,Bulwark,,Neutral,去掉规避（归迅击）
+Skill.200839,A,Pursuit,,Swift,,Neutral,只改名
+Skill.200949,A,Passive,1,Swift,Stack,Neutral,40% 改 35%
+Skill.200673,A,Active,2,Swift,,Neutral,策略那一下改成攻击
+Skill.200714,A,Active,3,Swift,,Neutral,数微调
+Skill.200920,A,Passive,3,Swift,,Reference,率土参照补来；去掉站位
+Skill.200923,A,Passive,2,Swift,,Reference,率土参照补来；去掉站位
+Skill.200789,A,Active,2,Swift,,Neutral,叠加改成规避
+Skill.200829,A,Active,2,Swift,,Neutral,策略改攻击
+Skill.200208,A,Pursuit,,Swift,,Neutral,加先攻条件
+Skill.200233,A,Domain,1,Swift,,Neutral,原来只管自己，改成全队
+Skill.200883,A,Domain,1,Swift,,Neutral,减伤改规避
+Skill.200953,A,Active,2,Stratagem,,Neutral,250% 改 240%
+Skill.200826,A,Active,2,Stratagem,,Neutral,禁疗（归通用）去掉
+Skill.200683,A,Active,2,Stratagem,,Neutral,不改（神赐「三环」调它）
+Skill.200127,A,Active,2,Stratagem,ApplyControl,Neutral,不改（神赐「三环」调它）
+Skill.200119,A,Active,2,Stratagem,ApplyBurn,Neutral,数微调
+Skill.200850,A,Active,3,Stratagem,ApplyBurn,Neutral,诅咒并进燃烧
+Skill.200977,A,Active,2,Stratagem,ApplyBurn,Neutral,诅咒并进燃烧
+Skill.200280,A,Passive,1,Stratagem,Stack,Neutral,30% 改 25%，去掉发动率那句
+Skill.200645,A,Passive,1,Stratagem,Stack,Neutral,11% 改 9%
+Skill.200959,A,Domain,2,Stratagem,Stack,Neutral,只改名
+Skill.200249,A,Domain,3,Stratagem,Stack,Neutral,去掉攻击那一半
+Skill.200126,A,Active,2,General,ApplyControl,Neutral,不改（神赐「三环」调它）
+Skill.200243,A,Active,2,General,ReadControl,Neutral,诅咒并进燃烧
+Skill.200982,A,Active,5,General,,Neutral,数微调
+Skill.200241,A,Passive,3,General,,Neutral,30% 改 25%
+Skill.200253,A,Passive,3,General,,Neutral,只改名
+Skill.200881,A,Active,5,General,,Reference,率土参照补来；去掉阵营
+Skill.200647,S,Active,5,Assault,,Reference,280% 改 260%
+Skill.200863,S,Passive,1,Assault,,Reference,数微调
+Skill.300209,S,Passive,5,Assault,,Reference,只改名
+Skill.200198,S,Domain,3,Assault,,Reference,原来两类伤害都加，改成只加攻击
+Skill.200900,S,Passive,1,Bulwark,,Reference,去掉站位
+Skill.200886,S,Active,3,Bulwark,,Reference,数微调
+Skill.200757,S,Passive,3,Bulwark,,Reference,只改名
+Skill.300208,S,Domain,2,Bulwark,,Reference,40% 改 35%
+Skill.200980,S,Pursuit,--,Swift,Stack,Reference,只改名
+Skill.300206,S,Pursuit,--,Swift,,Reference,策略改攻击
+Skill.200298,S,Passive,5,Swift,,Reference,去掉阵营追加
+Skill.200276,S,Domain,5,Swift,,Reference,去掉怯战减伤
+Skill.300205,S,Active,5,Stratagem,,Reference,300% 改 260%
+Skill.200800,S,Passive,5,Stratagem,,Reference,194% 改 180%
+Skill.200263,S,Active,5,Stratagem,ApplyBurn,Reference,围困去掉
+Skill.200244,S,Domain,5,Stratagem,,Reference,只给谋略加成
+Skill.200888,S,Active,4,General,ApplyControl,Reference,去掉人物专属追加
+Skill.200801,S,Active,3,General,,Reference,数微调
+Skill.200784,S,Passive,3,General,,Reference,只改名
+Skill.200204,S,Passive,4,General,,Reference,30% 改 25%

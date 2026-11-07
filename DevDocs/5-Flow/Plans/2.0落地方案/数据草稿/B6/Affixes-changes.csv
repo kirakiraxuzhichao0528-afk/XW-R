@@ -1,0 +1,34 @@
+﻿# B6 数据草稿（系统梳理 3，2026-11-08）：宝物词条 29 条（二级 15 · 三级 14）在 Content/XW/Data/SkillEffects.json 的 Affix.* 里怎么动；照 内容-术式重排.md 第六节与 名词矫正/E.md 第四节
+# 不是新表：词条的执行仍写在 SkillEffects.json；这份只列 Id · 级 · 流派 · 动作；装备抽哪几条直接写在 Equipment.csv 的 Affixes2 / Affixes3（本流派 + 通用）
+# Action：Keep 不动 · Retune 只改数 · Rewrite 改写 Ops · New 新加 · Delete 删；名字是新键 Affix.<Id>.Name，效果文字照旧 Affix.<Id>.Text（都在 Text-zh.csv）
+Id,Level,School,Action,Notes
+Affix.Sharp,2,Assault,New,ModifyDamageDealt Physical 0.06
+Affix.PierceEndurance,2,Assault,Keep,
+Affix.BleedDot,2,Assault,New,拆自 Affix.Dot；伤害结算要能分出流血（见 README 分叉）
+Affix.TakenAll,2,Bulwark,Retune,−6% 改 −5%
+Affix.TakenControlled,2,Bulwark,Keep,
+Affix.TakenBasic,2,Bulwark,Keep,
+Affix.Pursuit,2,Swift,Keep,
+Affix.EarlyBasic,2,Swift,Keep,
+Affix.DodgeFollowup,2,Swift,New,听 Dodge 生效；状态名照 I 批「规避」统一叫闪避
+Affix.Strategy,2,Stratagem,Keep,
+Affix.BurnDot,2,Stratagem,New,拆自 Affix.Dot（诅咒并进燃烧）
+Affix.TakenStrategy,2,Stratagem,Keep,
+Affix.TakenActive,2,General,Keep,
+Affix.ActivePursuit,2,General,Rewrite,去掉追击那一半；Id 沿用（异化、存档里的装备按 Id 认）
+Affix.Vigor,2,General,Retune,原三级 25% 降成二级 15%
+Affix.HuntWeakened,3,Assault,Keep,
+Affix.EarlyAttack,3,Assault,Keep,
+Affix.Rally,3,Assault,Keep,
+Affix.FirstHitGuard,3,Bulwark,Keep,
+Affix.GuardWeakest,3,Bulwark,New,ApplyStatus Guard 目标 AllyLowestDivinity Turns 2
+Affix.VigorGreat,3,Bulwark,New,原三级 Affix.Vigor 的效果换新 Id
+Affix.AttackRange,3,Swift,Keep,
+Affix.FirstDodge,3,Swift,Keep,
+Affix.LongControl,3,Swift,Keep,
+Affix.SkillRange,3,Stratagem,Keep,
+Affix.EarlyStrategy,3,Stratagem,Keep,
+Affix.PierceIntelligence,3,Stratagem,Keep,
+Affix.DotHeal,3,General,Retune,120% 改 100%
+Affix.HealBlockStrike,3,General,New,AddTrigger AfterBasicAttack Chance 0.3 ApplyStatus HealBlock 1
+Affix.Dot,2,,Delete,拆成 Affix.BleedDot 与 Affix.BurnDot；读它的异化（Mutations.csv）跟着换
