@@ -131,21 +131,21 @@ Buildings.ForestRetreat.Name,隐修院
 Buildings.SageAcademy.Name,图书馆
 Buildings.KnightsHall.Name,骑士团要塞
 Buildings.Forgeworks.Name,大锻造坊
-Buildings.TourneyGround.Name,竞技场
+Buildings.TourneyGround.Name,比武场
 Buildings.GuildHall.Name,商会大厅
 Buildings.Market.Name,集市
 Buildings.SandArena.Name,竞技场
 Buildings.BardStage.Name,歌者舞台
 Buildings.Dockyard.Name,船坞
 Buildings.LordsCastle.Name,领主城堡
-Buildings.NobleManor.Name,领主城堡
+Buildings.NobleManor.Name,贵族宅邸
 
 # Improvements.csv
 Improvements.Farm.Name,农田
 Improvements.Mine.Name,矿场
-Improvements.Quarry.Name,矿场
+Improvements.Quarry.Name,采石场
 Improvements.Pasture.Name,牧猎场
-Improvements.Camp.Name,牧猎场
+Improvements.Camp.Name,猎人营地
 Improvements.Plantation.Name,果园
 Improvements.LumberMill.Name,林场
 Improvements.FishingBoats.Name,渔场
