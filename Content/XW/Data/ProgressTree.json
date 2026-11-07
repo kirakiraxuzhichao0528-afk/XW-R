@@ -710,14 +710,6 @@
 					"id": "SendFoundCity"
 				},
 				{
-					"type": "Regime",
-					"id": "Polity.Elders"
-				},
-				{
-					"type": "Regime",
-					"id": "Polity.Abdication"
-				},
-				{
 					"type": "Other",
 					"id": "CityLords"
 				},
@@ -883,10 +875,6 @@
 			],
 			"unlocks": [
 				{
-					"type": "Regime",
-					"id": "Polity.Feudal"
-				},
-				{
 					"type": "Tag",
 					"id": "Unlock.LordsOath"
 				}
@@ -903,10 +891,6 @@
 				"Star.SagesTower"
 			],
 			"unlocks": [
-				{
-					"type": "Regime",
-					"id": "Polity.Assembly"
-				}
 			]
 		},
 		{
@@ -920,10 +904,6 @@
 				"Star.GoldScale"
 			],
 			"unlocks": [
-				{
-					"type": "Regime",
-					"id": "Polity.Nobility"
-				},
 				{
 					"type": "Tag",
 					"id": "Unlock.Heraldry"
@@ -945,10 +925,6 @@
 				"Star.TempleFire"
 			],
 			"unlocks": [
-				{
-					"type": "Regime",
-					"id": "Polity.DivineRight"
-				}
 			]
 		},
 		{

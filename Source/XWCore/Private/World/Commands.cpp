@@ -187,7 +187,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Dequeue:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Dequeue"));
 	case ECommandVerb::Starve:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Starve"));
 	case ECommandVerb::PutOff:              return XWText::Ptr(TEXT("Enum.ECommandVerb.PutOff"));
-	case ECommandVerb::SetRegime:           return XWText::Ptr(TEXT("Enum.ECommandVerb.SetRegime"));
 	case ECommandVerb::Sacrifice:           return XWText::Ptr(TEXT("Enum.ECommandVerb.Sacrifice"));
 	case ECommandVerb::CityPass:            return XWText::Ptr(TEXT("Enum.ECommandVerb.CityPass"));
 	case ECommandVerb::WorkTile:            return XWText::Ptr(TEXT("Enum.ECommandVerb.WorkTile"));
@@ -287,7 +286,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Starve: return TEXT("Starve");
 	case ECommandVerb::PutOff: return TEXT("PutOff");
 	case ECommandVerb::Sacrifice: return TEXT("Sacrifice");
-	case ECommandVerb::SetRegime: return TEXT("SetRegime");
 	case ECommandVerb::WorkTile: return TEXT("WorkTile");
 	case ECommandVerb::AnswerBargain: return TEXT("AnswerBargain");
 	case ECommandVerb::ArrangeMarriage: return TEXT("ArrangeMarriage");
@@ -497,7 +495,6 @@ namespace
 		static_assert(UE_ARRAY_COUNT(ResearchTexts) == (int32)EResearchResult::Num, "the name table must change together with the enum");
 		return FromEnum(R, ResearchCodes, XWText::Ptr(ResearchTexts[(int32)R]));
 	}
-	FCommandResult FromRegime(ERegimeChangeResult R) { return Make(R == ERegimeChangeResult::Ok, GetRegimeChangeResultId(R), GetRegimeChangeResultName(R)); }
 	FCommandResult FromDiplo(EDiploOrderResult R) { return Make(R == EDiploOrderResult::Ok, GetDiploOrderResultName(R), XWText::Str(R == EDiploOrderResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DiploFailed"))); }
 	FCommandResult FromDeal(EDealResult R) { return Make(R == EDealResult::Ok, GetDealResultName(R), XWText::Str(R == EDealResult::Ok ? TEXT("Command.Ok") : TEXT("Command.DealFailed"))); }
 
@@ -712,7 +709,6 @@ namespace
 		{
 			return Fail(TEXT("NotUnlocked"), XWText::Str(TEXT("Command.NotUnlocked")));
 		}
-		if (Mine.Num() > 0 && XWRegime::ForbidsNewCity(World, P.Civilization)) { return Fail(TEXT("PolityNoNewCity"), XWText::Str(TEXT("Command.PolityNoNewCity"))); }   // 禅让制（5d-1）
 		const int32 Tile = P.TileIndex;
 		if (World.GetCities().GetTileOwner(Tile).IsSet()) { return Fail(TEXT("InTerritory"), XWText::Str(TEXT("Command.InTerritory"))); }
 		TArray<FCityHandle> All;
@@ -973,7 +969,6 @@ namespace
 			const FProgressNode* Node = World.GetTrees().FindNode(C.Id);
 			return FromResearch(Node && Civ->Progress.Offer[(int32)Node->Tree].Contains(C.Id) ? EResearchResult::Ok : EResearchResult::NotOffered);   // 只能从这一手里挑（L2a-4）
 		}
-		case ECommandVerb::SetRegime: return FromRegime(XWRegime::CanAdopt(World, CivOf(World, C), C.Id));   // 换体制（5b）
 		case ECommandVerb::PrioritizeBlueprint:
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
@@ -1267,7 +1262,6 @@ namespace
 			FCivilizationProgress& Progress = World.GetEntities().FindCivilization(CivOf(World, C))->Progress;
 			return FromResearch(XWProgress::SetResearch(C.Id, Progress, World.GetTrees()));
 		}
-		case ECommandVerb::SetRegime: return FromRegime(XWRegime::Adopt(World, CivOf(World, C), C.Id));
 		case ECommandVerb::PrioritizeBlueprint:
 			return XWSkillResearch::MoveToFront(*World.GetEntities().FindCivilization(CivOf(World, C)), C.Id) ? Ok() : Fail(TEXT("NoBlueprint"), XWText::Str(TEXT("Command.NoBlueprint")));
 		case ECommandVerb::ProposeDeal: return FromDeal(XWDiplomacy::ProposeDeal(World, CivOf(World, C), C.TargetCiv, C.Gives, C.Wants, C.bFlag));

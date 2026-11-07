@@ -50,25 +50,14 @@ struct FRegimeDef
 	ERegimeKind Kind = ERegimeKind::Polity;
 	EEra Era = EEra::Ancient;
 
-	/** 脉：同一脉直接换，换到另一脉先换成那一脉的入口 */
-	FName Line;
-
-	/** 这一脉在这个时代的入口 */
-	bool bEntry = false;
 
 	/** 采用时建的组织种类（元老院 Senate、王庭 Court……）；NAME_None = 不另立 */
 	FName Organization;
 
 	ESuccessionRule Succession = ESuccessionRule::HighestIntellectPlusStrength;
 
-	/** 整体效果（效果骨架条目，给本国的格、城、文明、人；5d-1）；换体制冷却期间不给 */
+	/** 整体效果（效果骨架条目，给本国的格、城、文明、人；5d-1） */
 	TArray<FModifierEntry> Effects;
-
-	/** 建新城时直接建上的楼（长老议事制：旧日方尖碑；本国主神有替换的建替换的那栋；开国建首都不送）；NAME_None = 不送 */
-	FName NewCityBuilding;
-
-	/** 除开国首都外不能新建城（禅让制；换体制冷却里照样不能） */
-	bool bNoNewCity = false;
 
 	/** 领地国策：每位家主给自己的领地立表里 `Territory = Yes` 的国策，只作用于他的领地（世袭贵族制，5i 用户定；L3d-2 起读国策表） */
 	bool bCityMethods = false;
@@ -162,15 +151,9 @@ struct FPolicyHold
 	}
 };
 
-/** 一个文明现在的体制 */
+/** 一个文明的国策（政体 2026-11-08 起固定一套、不存，D2-7） */
 struct FCivilizationRegimes
 {
-	/** 现在的政体；NAME_None = 还没有 */
-	FName Current[(int32)ERegimeKind::Num];
-
-	/** 上一次换体制的回合（初次采用不算）；INDEX_NONE = 没换过。冷却与「加成停掉」都从这里算 */
-	int32 SwitchedTurn[(int32)ERegimeKind::Num] = { INDEX_NONE };
-
 	/** 立着的国策（第一版落地 L3d-2，`World/Policies`），立的先后序 */
 	TArray<FPolicyHold> Policies;
 	/** 玩家分阶段推的那一条、推到第几格、被挡了几次；NAME_None = 没在推 */
@@ -178,37 +161,16 @@ struct FCivilizationRegimes
 	int32 PushStage = 0;
 	int32 PushBlocked = 0;
 
-	FName Get(ERegimeKind Kind) const { return Current[(int32)Kind]; }
-
 	friend FArchive& operator<<(FArchive& Ar, FCivilizationRegimes& R)
 	{
-		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Ar << R.Current[K] << R.SwitchedTurn[K]; }
 		Ar << R.Policies << R.PushPolicy << R.PushStage << R.PushBlocked;
 		return Ar;
 	}
 };
 
-/** 换体制失败的原因 */
-enum class ERegimeChangeResult : uint8
-{
-	Ok = 0,
-	Unknown,     // 没有这个体制
-	Locked,      // 还没解锁（节点没研完，或世界还没到那个时代）
-	Same,        // 已经是它了
-	Cooldown,    // 上次换体制还没满冷却
-	NeedEntry,   // 换到另一脉要先换成那一脉的入口
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetRegimeChangeResultId(ERegimeChangeResult Result);
-XWCORE_API const TCHAR* GetRegimeChangeResultName(ERegimeChangeResult Result);
-
 /** 体制的数值（`Params.csv` 的 Regime 段） */
 struct FRegimeParams
 {
-	/** 换体制后的冷却回合：这期间不能再换、这一种体制的加成停掉（初次采用不算） */
-	int32 SwitchCooldownTurns;
 	/** 禅让：君王到这个岁数、而且储君当满 AbdicateHeirYears 年，就让位（5g 用户定 60 / 3） */
 	int32 AbdicateAge;
 	int32 AbdicateHeirYears;
@@ -221,8 +183,4 @@ struct FRegimeParams
 	float PartitionGratitude = 5.0f;
 	/** 主角的文明：执政官改选改成信任投票，没过掉几点名分（不换人，第一版落地 L3d-1） */
 	float ConfidenceLegitimacy = 10.0f;
-	/** 没有政体时的国策槽、谋划数、集权（L3d-1） */
-	int32 NoPolityPolicySlots = 0;
-	int32 NoPolitySchemes = 1;
-	float NoPolityCentralization = 1.0f;
 };

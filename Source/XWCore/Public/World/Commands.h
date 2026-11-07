@@ -111,7 +111,6 @@ enum class ECommandVerb : uint8
 	Starve,          // 饿肚子选谁死：City · Target（城里的人，不能是王）（城的指令，玩家介入 B-d；只有玩家下）
 	PutOff,          // 先不管：Id（事件的 PutOffKey）——这件事从挡回合降成提醒（文明的指令，玩家介入 B-d；只有玩家下）
 	Sacrifice,       // 献上（献祭）：Target（本国有圣堂区的城里的人，或倒下的敌人、怪物，本国的人在旁边）或 Item（首都库里的安抚物、装备）· Id（献给哪位神：途径 Id，空 = 本国的神）· bFlag（求情驳回了，不再求情）；当场完成（文明的指令，王下；第一版落地 L5b，`XWOracles::Offer`）
-	SetRegime,       // 换体制：Id（政体或宗教体制，`Regimes.csv`）；不收费，换完冷却、这一种体制的加成停掉（文明的指令，第 5 步 5b；只有玩家下，AI 由系统自动换）
 	WorkTile,        // 耕这一格：Tile（城里的人；那一格有人在耕就两人对调，他原来闲着则那人当场重新自动派地）（个人的指令，玩家介入 E-7e；只有玩家下）
 	AnswerBargain,   // 答复条件：Target（开条件的人）· bFlag（true = 答应：付出或记下条件、照原指令执行；false = 不答应，按拒绝算）（文明的指令，重做落地 1e-3b；只有玩家下）
 	ArrangeMarriage, // 赐婚：Target 与 People[0] 两个本国的人结婚（算政治联姻；文明的指令，王下；玩家下时走听令，按 Actor = 被赐婚的第一个人判；第 2 步 2b）

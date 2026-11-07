@@ -24,7 +24,6 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stargazer", "Expect": "AlreadyResearched" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "Expect": "UnknownNode" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetRegime", "Id": "Polity.Bogus", "Expect": "Unknown" },
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200097" },
   { "Do": "GiveBlueprint", "Civ": 0, "Skill": "Skill.200100", "Unlocked": false },
   { "Do": "Cmd", "Who": "甲王", "Verb": "PrioritizeBlueprint", "Id": "Skill.200097", "Expect": "AlreadyUnlocked" },

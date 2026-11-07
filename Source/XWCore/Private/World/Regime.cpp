@@ -77,34 +77,6 @@ const TCHAR* GetOfficePickId(EOfficePick Pick)
 	}
 }
 
-const TCHAR* GetRegimeChangeResultId(ERegimeChangeResult Result)
-{
-	switch (Result)
-	{
-	case ERegimeChangeResult::Ok:        return TEXT("Ok");
-	case ERegimeChangeResult::Unknown:   return TEXT("Unknown");
-	case ERegimeChangeResult::Locked:    return TEXT("Locked");
-	case ERegimeChangeResult::Same:      return TEXT("Same");
-	case ERegimeChangeResult::Cooldown:  return TEXT("Cooldown");
-	case ERegimeChangeResult::NeedEntry: return TEXT("NeedEntry");
-	default:                             return TEXT("?");
-	}
-}
-
-const TCHAR* GetRegimeChangeResultName(ERegimeChangeResult Result)
-{
-	switch (Result)
-	{
-	case ERegimeChangeResult::Ok:        return XWText::Ptr(TEXT("Enum.ERegimeChangeResult.Ok"));
-	case ERegimeChangeResult::Unknown:   return XWText::Ptr(TEXT("Enum.ERegimeChangeResult.Unknown"));
-	case ERegimeChangeResult::Locked:    return XWText::Ptr(TEXT("Enum.ERegimeChangeResult.Locked"));
-	case ERegimeChangeResult::Same:      return XWText::Ptr(TEXT("Enum.ERegimeChangeResult.Same"));
-	case ERegimeChangeResult::Cooldown:  return XWText::Ptr(TEXT("Enum.ERegimeChangeResult.Cooldown"));
-	case ERegimeChangeResult::NeedEntry: return XWText::Ptr(TEXT("Enum.ERegimeChangeResult.NeedEntry"));
-	default:                             return TEXT("?");
-	}
-}
-
 namespace XWRegime
 {
 
@@ -115,9 +87,6 @@ namespace
 
 	/** 关系种类：组织 → 文明「隶属」（体制的组织属于哪个文明，5b） */
 	const TCHAR* OrganOfKind = TEXT("OrganOf");
-
-	/** AI 打分的权重类别（`AIRules.csv`，键「体制 Id.因素」，因素是四维或八维的英文 Id） */
-	const TCHAR* LeanKind = TEXT("RegimeLean");
 
 	TArray<FRegimeDef>& RegimeRows() { static TArray<FRegimeDef> T; return T; }
 	TArray<FRegimeOfficeDef>& RegimeOfficeRows() { static TArray<FRegimeOfficeDef> T; return T; }
@@ -150,8 +119,8 @@ namespace
 	{
 		TArray<FRegimeDef> Defs;
 		{
-			static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Era"), TEXT("Line"), TEXT("Entry"), TEXT("Organization"),
-				TEXT("Succession"), TEXT("Effects"), TEXT("NewCityBuilding"), TEXT("NoNewCity"), TEXT("CityMethods"),
+			static const TArray<FString> Required = { TEXT("Id"), TEXT("Kind"), TEXT("Era"), TEXT("Organization"),
+				TEXT("Succession"), TEXT("Effects"), TEXT("CityMethods"),
 				TEXT("DefectGovernorShare"), TEXT("DefectFaithWeight"), TEXT("DefectTerritory"), TEXT("Review"),
 				TEXT("PolicySlots"), TEXT("Schemes"), TEXT("Centralization"), TEXT("PromiseWill") };
 			FXWCsvTable T;
@@ -163,17 +132,11 @@ namespace
 				D.Id = FName(*T.Get(Row, T.FindColumn(TEXT("Id"))));
 				XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetRegimeKindId, D.Kind, OutErrors);
 				XWData::ParseEnumCell(T, Row, TEXT("Era"), &GetEraId, D.Era, OutErrors);
-				D.Line = FName(*T.Get(Row, T.FindColumn(TEXT("Line"))));
-				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Entry")), D.bEntry, OutErrors);
 				const FString Org = T.Get(Row, T.FindColumn(TEXT("Organization")));
 				D.Organization = Org.IsEmpty() ? NAME_None : FName(*Org);
 				if (D.Kind == ERegimeKind::Polity) { XWData::ParseEnumCell(T, Row, TEXT("Succession"), &GetSuccessionRuleId, D.Succession, OutErrors); }
 				else if (!T.Get(Row, T.FindColumn(TEXT("Succession"))).IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Succession")) + TEXT(" only a Polity has a succession rule")); }
 				ParseRegimeEntries(T, Row, TEXT("Effects"), D.Effects, OutErrors);
-				const FString NewCity = T.Get(Row, T.FindColumn(TEXT("NewCityBuilding")));
-				D.NewCityBuilding = NewCity.IsEmpty() ? NAME_None : FName(*NewCity);
-				if (!D.NewCityBuilding.IsNone() && !XWBuilding::Find(D.NewCityBuilding)) { OutErrors.Add(T.Where(Row, TEXT("NewCityBuilding")) + TEXT(" is not a building in Buildings.csv")); }
-				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("NoNewCity")), D.bNoNewCity, OutErrors);
 				XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("CityMethods")), D.bCityMethods, OutErrors);
 				if (!T.Get(Row, T.FindColumn(TEXT("DefectGovernorShare"))).IsEmpty()) { XWData::ParseFloat(T, Row, T.FindColumn(TEXT("DefectGovernorShare")), D.DefectGovernorShare, OutErrors); }
 				if (!T.Get(Row, T.FindColumn(TEXT("DefectFaithWeight"))).IsEmpty()) { XWData::ParseFloat(T, Row, T.FindColumn(TEXT("DefectFaithWeight")), D.DefectFaithWeight, OutErrors); }
@@ -187,17 +150,10 @@ namespace
 				if (D.PolicySlots < 0 || D.Schemes < 0 || D.Centralization < 0.0f || D.Centralization > 1.0f) { OutErrors.Add(T.Where(Row, TEXT("PolicySlots")) + TEXT(" slots and schemes must be >= 0, centralization 0~1")); }
 				if (D.DefectGovernorShare > 1.0f || D.DefectFaithWeight <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("DefectGovernorShare")) + TEXT(" governor share must be <= 1, faith weight > 0")); }
 				if (D.Id.IsNone() || Defs.ContainsByPredicate([&D](const FRegimeDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
-				if (D.Line.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Line")) + TEXT(" is empty")); }
 				if (OutErrors.Num() == Before) { Defs.Add(MoveTemp(D)); }
 			}
-			// 每一脉在它出现的每个时代都要有入口
-			for (const FRegimeDef& D : Defs)
-			{
-				if (!Defs.ContainsByPredicate([&D](const FRegimeDef& X) { return X.Kind == D.Kind && X.Line == D.Line && X.Era == D.Era && X.bEntry; }))
-				{
-					OutErrors.Add(FString::Printf(TEXT("%s: line %s has no entry in era %s"), RegimeFile, *D.Line.ToString(), GetEraId(D.Era)));
-				}
-			}
+			// 2.0 落地 D2-7：政体不能选、不能换，表里只留各国共用的那一套（B7 换成机构）
+			if (Defs.Num() != 1) { OutErrors.Add(FString::Printf(TEXT("%s: exactly one polity row (the fixed set), got %d"), RegimeFile, Defs.Num())); }
 		}
 		auto HasRegime = [&Defs](FName Id) { return Defs.ContainsByPredicate([Id](const FRegimeDef& X) { return X.Id == Id; }); };
 
@@ -278,35 +234,6 @@ namespace
 		XWData::LogErrors(TEXT("Regimes"), Errors);
 	}
 
-	/** 跨表校验：AIRules 的 RegimeLean 键是「体制 Id.因素」 */
-	bool IsRegimeLeanFactor(const FString& Factor)
-	{
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { if (Factor == GetAttributeId((EAttribute)A)) { return true; } }
-		for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F) { if (Factor == GetCognitiveFunctionId((ECognitiveFunction)F)) { return true; } }
-		return false;
-	}
-
-	struct FLeanCheckRegistrar
-	{
-		FLeanCheckRegistrar()
-		{
-			XWData::RegisterCheck(TEXT("AIRules RegimeLean"), [](TArray<FString>& OutErrors)
-			{
-				TArray<FName> Keys;
-				XWAIRules::GetKeys(LeanKind, Keys);
-				for (FName Key : Keys)
-				{
-					FString Regime, Factor;
-					if (!Key.ToString().Split(TEXT("."), &Regime, &Factor, ESearchCase::CaseSensitive, ESearchDir::FromEnd) || !Find(FName(*Regime)) || !IsRegimeLeanFactor(Factor))
-					{
-						OutErrors.Add(FString::Printf(TEXT("AIRules.csv RegimeLean %s: write <regime Id>.<attribute or cognitive function Id>"), *Key.ToString()));
-					}
-				}
-			});
-		}
-	};
-	FLeanCheckRegistrar GLeanCheck;
-
 	// 星位图的跨表校验（解耦 J5）
 	bool RegimeExistsForProgress(FName Id) { return Find(Id) != nullptr; }
 	FXWUnlockTargetRegistrar GRegimeUnlockTarget(EUnlockType::Regime, &RegimeExistsForProgress);
@@ -335,9 +262,9 @@ namespace
 		}
 		const FCivilization* C = RegimeCivOf(World, Civ);
 		if (!C) { return; }
-		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 体制的整体效果（5d-1）：冷却里不给
+		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 体制的整体效果（5d-1）
 		{
-			const FRegimeDef* Def = GetActive(World, Civ, (ERegimeKind)K);
+			const FRegimeDef* Def = GetCurrent(World, Civ, (ERegimeKind)K);
 			for (const FModifierEntry& E : Def ? Def->Effects : TArray<FModifierEntry>())
 			{
 				if (!Query.Wants(E.Effect)) { continue; }
@@ -382,27 +309,8 @@ void GetOffices(FName Regime, TArray<const FRegimeOfficeDef*>& Out)
 
 const FRegimeDef* GetCurrent(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind)
 {
-	const FCivilization* C = RegimeCivOf(World, Civ);
-	return C ? Find(C->Regimes.Get(Kind)) : nullptr;
-}
-
-int32 GetCooldownLeft(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind)
-{
-	const FCivilization* C = RegimeCivOf(World, Civ);
-	const int32 Switched = C ? C->Regimes.SwitchedTurn[(int32)Kind] : INDEX_NONE;
-	if (Switched == INDEX_NONE) { return 0; }
-	return FMath::Max(0, Switched + World.RegimeParams.SwitchCooldownTurns - World.GetCurrentTurn());
-}
-
-const FRegimeDef* GetActive(const FXWWorld& World, FCivilizationHandle Civ, ERegimeKind Kind)
-{
-	return GetCooldownLeft(World, Civ, Kind) > 0 ? nullptr : GetCurrent(World, Civ, Kind);
-}
-
-bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def)
-{
-	const FCivilization* C = RegimeCivOf(World, Civ);
-	return C && XWProgress::IsUnlocked(EUnlockType::Regime, Def.Id, C->Progress, World.GetTrees());   // 只看星（L2a 起不看世界时代）
+	// 2.0 落地 D2-7：各国都是表里那唯一一套，看不到、换不了（B7 换成机构 12 阶）
+	return RegimeCivOf(World, Civ) && GetAll().Num() > 0 ? &GetAll()[0] : nullptr;
 }
 
 int32 GetOrganization(const FXWWorld& World, FCivilizationHandle Civ, FName OrganizationKind)
@@ -416,127 +324,35 @@ int32 GetOrganization(const FXWWorld& World, FCivilizationHandle Civ, FName Orga
 	return INDEX_NONE;
 }
 
-ERegimeChangeResult CanAdopt(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
+void EnsureOrganization(FXWWorld& World, FCivilizationHandle Civ)
 {
-	const FRegimeDef* Def = Find(Id);
-	if (!Def || !RegimeCivOf(World, Civ)) { return ERegimeChangeResult::Unknown; }
-	if (!IsUnlocked(World, Civ, *Def)) { return ERegimeChangeResult::Locked; }
-	const FRegimeDef* Now = GetCurrent(World, Civ, Def->Kind);
-	if (!Now) { return ERegimeChangeResult::Ok; }   // 初次采用：哪一脉都行
-	if (Now->Id == Id) { return ERegimeChangeResult::Same; }
-	if (GetCooldownLeft(World, Civ, Def->Kind) > 0) { return ERegimeChangeResult::Cooldown; }
-	if (Now->Line != Def->Line && !Def->bEntry) { return ERegimeChangeResult::NeedEntry; }
-	return ERegimeChangeResult::Ok;
-}
-
-ERegimeChangeResult Adopt(FXWWorld& World, FCivilizationHandle Civ, FName Id)
-{
-	const ERegimeChangeResult Result = CanAdopt(World, Civ, Id);
-	if (Result != ERegimeChangeResult::Ok) { return Result; }
-	const FRegimeDef* Def = Find(Id);
-	FCivilization* C = World.GetEntities().FindCivilization(Civ);
-	const int32 K = (int32)Def->Kind;
-	if (!C->Regimes.Current[K].IsNone()) { C->Regimes.SwitchedTurn[K] = World.GetCurrentTurn(); }
-	C->Regimes.Current[K] = Id;   // 旧政体专属的国策在国策的回合结算里作废（L3d-2）
-	const FString CivName = C->Name;
-
-	// 体制的组织：同种的一国一个，换体制时延续（政体卡、宗教体制卡「组织延续」）
-	if (!Def->Organization.IsNone() && GetOrganization(World, Civ, Def->Organization) == INDEX_NONE)
-	{
-		const FString OrgName = XWText::Fmt(TEXT("Regime.OrganizationName"), TEXT("Civ"), FText::FromString(CivName),
-			TEXT("Organization"), FText::FromString(XWData::Text(TEXT("RegimeOrganizations"), Def->Organization.ToString(), TEXT("Name"))));
-		const FNetNode Org = XWNetwork::CreateOrganization(World, Def->Organization, OrgName, World.GetRulerOf(Civ));
-		XWNetwork::SetLabel(World, Org, OrganOfKind, FNetNode::Of(Civ), true, TEXT("RegimeAdopted"));
-	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s adopts %s %s"), *CivName, GetRegimeKindId(Def->Kind), *Id.ToString());
-	XWDiag::Count(TEXT("RegimeAdopted"), Id, Civ.Index);   // 长跑的覆盖表（L8c1-4）
-	World.RefreshAttributeBonuses();   // 整体效果里的四维加值（禅让制）当场生效
-	return ERegimeChangeResult::Ok;
+	const FRegimeDef* Def = GetCurrent(World, Civ, ERegimeKind::Polity);
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	if (!Def || !C || Def->Organization.IsNone() || GetOrganization(World, Civ, Def->Organization) != INDEX_NONE) { return; }
+	const FString OrgName = XWText::Fmt(TEXT("Regime.OrganizationName"), TEXT("Civ"), FText::FromString(C->Name),
+		TEXT("Organization"), FText::FromString(XWData::Text(TEXT("RegimeOrganizations"), Def->Organization.ToString(), TEXT("Name"))));
+	const FNetNode Org = XWNetwork::CreateOrganization(World, Def->Organization, OrgName, World.GetRulerOf(Civ));
+	XWNetwork::SetLabel(World, Org, OrganOfKind, FNetNode::Of(Civ), true, TEXT("RegimeAdopted"));
 }
 
 int32 GetPolicySlots(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
-	const int32 Base = Polity ? Polity->PolicySlots : World.RegimeParams.NoPolityPolicySlots;
+	const int32 Base = Polity ? Polity->PolicySlots : 0;
 	return FMath::Max(0, Base + FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("PolicySlots"), 0.0f)));
 }
 
 int32 GetSchemeSlots(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
-	const int32 Base = Polity ? Polity->Schemes : World.RegimeParams.NoPolitySchemes;
+	const int32 Base = Polity ? Polity->Schemes : 0;
 	return FMath::Max(0, Base + FMath::RoundToInt(XWModifiers::Apply(World, FModifierTarget::OfCiv(Civ), TEXT("SchemeSlots"), 0.0f)));
 }
 
 float GetCentralization(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
-	return Polity ? Polity->Centralization : World.RegimeParams.NoPolityCentralization;
-}
-
-bool ForbidsNewCity(const FXWWorld& World, FCivilizationHandle Civ)
-{
-	const FRegimeDef* Polity = GetCurrent(World, Civ, ERegimeKind::Polity);
-	return Polity && Polity->bNoNewCity;
-}
-
-FName GetNewCityBuilding(const FXWWorld& World, FCivilizationHandle Civ)
-{
-	const FRegimeDef* Polity = GetActive(World, Civ, ERegimeKind::Polity);
-	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
-	return Polity ? XWBuilding::ResolveFor(C ? C->Pathway : FName(), Polity->NewCityBuilding) : NAME_None;   // 主神有替换的楼就建替换的
-}
-
-
-namespace { FAIScoreAdjust& AIScoreAdjust() { static FAIScoreAdjust F = nullptr; return F; } }
-
-float ScoreForAI(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def)
-{
-	const FPerson* Ruler = World.GetEntities().FindPerson(World.GetRulerOf(Civ));
-	if (!Ruler) { return 0.0f; }
-	const FCivilization* C = RegimeCivOf(World, Civ);
-	const FString Prefix = Def.Id.ToString() + TEXT(".");
-	float Score = 0.0f;
-	// 四维以 12 为 1、八维以 50 为 1，两类放在同一把尺上
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
-	{
-		const float W = XWAIRules::GetWeight(LeanKind, FName(*(Prefix + GetAttributeId((EAttribute)A))), 0.0f, C);
-		if (W != 0.0f) { Score += W * Ruler->GetEffectiveAttribute((EAttribute)A) / 12.0f; }
-	}
-	for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F)
-	{
-		const float W = XWAIRules::GetWeight(LeanKind, FName(*(Prefix + GetCognitiveFunctionId((ECognitiveFunction)F))), 0.0f, C);
-		if (W != 0.0f) { Score += W * Ruler->Personality.GetFunction((ECognitiveFunction)F) / 50.0f; }
-	}
-	if (AIScoreAdjust()) { Score += AIScoreAdjust()(World, Civ, Def); }   // 规则兜底登记的加减分（不能新建城的政体，B1，第一版落地 L8c5）
-	return Score;
-}
-
-void SetAIScoreAdjust(FAIScoreAdjust Adjust) { AIScoreAdjust() = Adjust; }
-
-int32 TickChoices(FXWWorld& World, FCivilizationHandle Civ)
-{
-	const FCivilization* C = RegimeCivOf(World, Civ);
-	if (!C) { return 0; }
-	const bool bPlayer = World.IsPlayerControlled(Civ);
-	int32 Changed = 0;
-	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)
-	{
-		const FRegimeDef* Now = GetCurrent(World, Civ, (ERegimeKind)K);
-		if (bPlayer && Now) { continue; }   // 玩家：只替他换上第一个，以后自己换
-		// AI 只往更晚的时代换（同一时代里不来回换，免得一直停着加成）
-		const FRegimeDef* Best = nullptr;
-		float BestScore = 0.0f;
-		for (const FRegimeDef& Def : GetAll())   // 表序：同分取先列的
-		{
-			if (Def.Kind != (ERegimeKind)K || (Now && Def.Era <= Now->Era)) { continue; }
-			if (CanAdopt(World, Civ, Def.Id) != ERegimeChangeResult::Ok) { continue; }
-			const float Score = ScoreForAI(World, Civ, Def);
-			if (!Best || Def.Era > Best->Era || (Def.Era == Best->Era && Score > BestScore)) { Best = &Def; BestScore = Score; }
-		}
-		if (Best && Adopt(World, Civ, Best->Id) == ERegimeChangeResult::Ok) { ++Changed; }
-	}
-	return Changed;
+	return Polity ? Polity->Centralization : 1.0f;
 }
 
 } // namespace XWRegime

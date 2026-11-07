@@ -308,7 +308,7 @@ namespace
 		for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 政体、宗教体制（5b）
 		{
 			const FRegimeDef* Def = XWRegime::GetCurrent(World, CivHandle, (ERegimeKind)K);
-			XW_DEV_LOG(TEXT("  %s %s | cooldown %d"), GetRegimeKindId((ERegimeKind)K), Def ? *Def->Id.ToString() : TEXT("none"), XWRegime::GetCooldownLeft(World, CivHandle, (ERegimeKind)K));
+			XW_DEV_LOG(TEXT("  %s %s"), GetRegimeKindId((ERegimeKind)K), Def ? *Def->Id.ToString() : TEXT("none"));
 		}
 		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
 		{
@@ -3027,13 +3027,7 @@ namespace
 		AXWDemoPlayerController* PC = GetPC(GetMode());
 		if (!PC) { return; }
 		if (Args.Num() >= 1 && Args[0] == TEXT("open")) { PC->OpenPolicyPanel(0); }
-		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("methods") ? 1 : Args[1] == TEXT("church") ? 2 : Args[1] == TEXT("memorials") ? 3 : 0); }
-		else if (Args.Num() >= 2 && (Args[0] == TEXT("adopt") || Args[0] == TEXT("pick")))
-		{
-			if (Args[0] == TEXT("adopt")) { const FRegimeDef* Def = XWRegime::Find(FName(*Args[1])); PC->SetPolicyPageForDev(0); }
-			if (Args[0] == TEXT("pick")) { PC->SetPolicyPageForDev(1); }
-			if (!PC->ClickPolicyChoiceForDev(Args[1])) { XW_DEV_LOG(TEXT("Not on the panel: %s"), *Args[1]); }
-		}
+		else if (Args.Num() >= 2 && Args[0] == TEXT("page")) { PC->SetPolicyPageForDev(Args[1] == TEXT("memorials") ? 3 : 0); }   // 圣训、教会页与换政体 2026-11-08 删（D2）
 		else if (Args.Num() >= 1 && Args[0] == TEXT("confirm")) { XW_DEV_LOG(TEXT("%s"), PC->ConfirmPendingForDev() ? TEXT("clicked confirm") : TEXT("no confirm dialog")); }
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribePolicyPanelForDev());
 	}

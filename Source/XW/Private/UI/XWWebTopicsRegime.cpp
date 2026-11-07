@@ -81,7 +81,6 @@ TSharedPtr<FJsonObject> XWWebRegimeTopic::Build(const FXWWorld& World, FCiviliza
 	O->SetStringField(TEXT("header"), P0.Header);
 	O->SetStringField(TEXT("priceLine"), P0.PriceLine);
 	O->SetStringField(TEXT("notice"), P0.Notice);
-	O->SetArrayField(TEXT("regimes"), Choices(P0.Regimes));
 	O->SetArrayField(TEXT("officers"), Choices(P0.Officers));
 	O->SetStringField(TEXT("replaceTitle"), P0.ReplaceTitle);
 	O->SetArrayField(TEXT("candidates"), Choices(P0.Candidates));

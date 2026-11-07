@@ -2044,12 +2044,6 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 		TArray<FCityHandle> Existing;
 		Cities.GetCitiesOf(Civ, Existing);
 
-		if (Existing.Num() > 0 && XWRegime::ForbidsNewCity(*this, Civ))   // 禅让制：开国首都以外不能新建城（5d-1）
-		{
-			UE_LOG(LogTemp, Log, TEXT("[XW] The polity forbids founding another city"));
-			return FCityHandle();
-		}
-
 		if (Existing.Num() > 0)
 		{
 			const FCivilization* CivData = Entities.FindCivilization(Civ);
@@ -2085,33 +2079,12 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 			NewCity->FoundedTurn = GetCurrentTurn();
 		}
 
-		// 政体送的楼（长老议事制：旧日方尖碑，5d-1）；开国建首都时还没有政体，自然不送
-		if (const FName Gift = XWRegime::GetNewCityBuilding(*this, Civ); !Gift.IsNone())
-		{
-			const FBuildingDef* Def = XWBuilding::Find(Gift);
-			TArray<FDistrictHandle> Ds;
-			Districts.GetDistrictsOf(City, Ds);
-			for (FDistrictHandle DH : Ds)
-			{
-				const FDistrict* D = Districts.Find(DH);
-				if (Def && D && D->Type == Def->RequiredDistrict) { Districts.AddBuilding(DH, Def->Id); break; }
-			}
-		}
-
 		if (Founder.IsSet())
 		{
 			if (FCity* NewCity = Cities.Find(City))
 			{
-				// ⭐ 2026-09-26（ER-6-4）：有政体才有城主。律令之前先把建城的人记下来，
-				//    有了政体那一刻由 `XWGovernor::TickSuccession` 让他上任。
-				if (XWRegime::GetCurrent(*this, Civ, ERegimeKind::Polity) || IsPlayerControlled(Civ))   // 犹格文明不等律令：主角建首都当场就是城主和王（玩家介入 A-4a，用户 2026-10-09 定甲）
-				{
-					XWGovernor::SetGovernor(*this, City, Founder, TEXT("Founded"));
-				}
-				else
-				{
-					NewCity->Founder = Founder;
-				}
+				// 建城的人当场就是城主（2.0 落地 D2-7：政体固定一套，没有「律令前没有城主」了）
+				XWGovernor::SetGovernor(*this, City, Founder, TEXT("Founded"));
 			}
 		}
 
@@ -2984,11 +2957,8 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 	// 灵感在世界事件发生时当场判（`XWBoost`，L2a-4）；研完的星河下一回合开头抽新的一手
 
-	// --- 体制（第 5 步 5b）---
-	//
-	// ⚠️ 放在研究**之后**：这一回合刚研完的节点解锁的体制应当立刻可用 —— 与尤里卡放在投燃料之后是同一个理由。
-	//    AI 按君主的四维与性格挑；玩家的犹格文明只替他换上第一个，以后自己换
-	XWRegime::TickChoices(*this, CivHandle);
+	// --- 体制 ---（2.0 落地 D2-7：政体固定一套，不选不换；这里只补建体制的组织）
+	XWRegime::EnsureOrganization(*this, CivHandle);
 
 	// 时代不再由星位图推进（重做落地 3a：全世界共用，由晋升推进，`XWEra`）
 }

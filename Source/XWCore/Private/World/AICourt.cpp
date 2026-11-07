@@ -278,37 +278,11 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 	// --- 进攻倾向（第一版落地 L8c8-3，用户加）：政体 + 国教的教义（AI/AttackLeans.csv）+ 王的性格 ----------
 
-	TMap<FName, float>& AttackLeans() { static TMap<FName, float> M; return M; }
-	bool& AttackLeansLoaded() { static bool b = false; return b; }
-
-	void LoadAttackLeans(TArray<FString>& OutErrors)
-	{
-		TMap<FName, float> Out;
-		FXWCsvTable T;
-		if (XWData::LoadCsv(TEXT("AI/AttackLeans.csv"), { TEXT("Kind"), TEXT("Id"), TEXT("Lean") }, T, OutErrors))
-		{
-			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-			{
-				const FString Kind = T.Get(Row, T.FindColumn(TEXT("Kind")));
-				const FName Id(*T.Get(Row, T.FindColumn(TEXT("Id"))));
-				if (Kind == TEXT("Polity")) { if (!XWRegime::Find(Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown polity: ") + Id.ToString()); continue; } }
-				else { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be Polity: ") + Kind); continue; }   // 教义 2026-11-08 删（D2-5）
-				float Lean = 0.0f;
-				XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Lean")), Lean, OutErrors);
-				Out.Add(Id, Lean);
-			}
-		}
-		AttackLeans() = MoveTemp(Out);
-		AttackLeansLoaded() = true;
-	}
-
-	FXWDataTableRegistrar GAttackLeans(TEXT("AIAttackLeans"), [](TArray<FString>& OutErrors) { LoadAttackLeans(OutErrors); });
 
 	float Aggression(const FXWWorld& World, FCivilizationHandle Civ)
 	{
-		if (!AttackLeansLoaded()) { TArray<FString> Errors; LoadAttackLeans(Errors); XWData::LogErrors(TEXT("AIAttackLeans"), Errors); }
 		float V = 1.0f;
-		if (const FRegimeDef* Polity = XWRegime::GetActive(World, Civ, ERegimeKind::Polity)) { V += AttackLeans().FindRef(Polity->Id); }
+		// 政体、国教教义的那两项 2026-11-08 删（D2-5、D2-7：政体固定一套、教义没了；`AI/AttackLeans.csv` 删）
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		if (King.IsSet())   // 胆量、记仇、野心往上，理智、慈悲往下；都是 50 时为 0
 		{
@@ -1737,21 +1711,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 
 
 
-
-	// --- 政体：不能新建城的扣分（B1） ----------------------------------------------------
-
-	/** 不能新建城的政体（禅让制）：王有野心、胆量、城又少就扣分 = RegimeNoNewCityPenalty ×（野心 + 胆量）÷ 200 ×（城不到 4 座 1，否则 0.5） */
-	float AdjustRegime(const FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Def)
-	{
-		if (!Def.bNoNewCity) { return 0.0f; }
-		const FPersonHandle King = World.GetRulerOf(Civ);
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetCitiesOf(Civ, Cities);
-		const float Drive = (Tend(World, King, ETendency::Ambition) + Tend(World, King, ETendency::Boldness)) / 200.0f;
-		return -Threshold(TEXT("RegimeNoNewCityPenalty")) * Drive * (Cities.Num() < Threshold(TEXT("RegimeFewCities")) ? 1.0f : Threshold(TEXT("RegimeManyCitiesFactor")));
-	}
-
-	struct FRegimeHook { FRegimeHook() { XWRegime::SetAIScoreAdjust(&AdjustRegime); } } GRegimeHook;
 
 	// --- 登记 --------------------------------------------------------------------------
 

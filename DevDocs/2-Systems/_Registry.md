@@ -91,7 +91,7 @@
 | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) | 别国朝廷 AI | L5 |  | XWCore: World/AICourt | AI/EdictBundles.csv<br>AI/SchemeAdvice.csv<br>AI/PolicyFlavors.csv | 重做 | 在跑 |
 | [DRIVE.LLM](DRIVE/大模型.md) | 大模型 | L5 |  | XWCore: World/ModelDesk<br>XW: LLM/* | LLM.csv<br>zh-Hans/Prompt.csv | 重做 | 在跑 |
 | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) | 开发与长跑工具 | L5 |  | XW: Game/XWDemoPlayerController<br>XW: Game/XWDemoPlayerControllerShell<br>XW: Game/XWDevCommands<br>XW: Game/XWConsoleCommands<br>XWCore: World/SimStats<br>XWCore: World/Autopilot<br>XWEditorTools: XWEditorToolsModule |  | 重做 | 在跑 |
-| [DRIVE.RuleAI](DRIVE/规则AI.md) | 规则 AI | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>AI/AttackLeans.csv<br>Params.csv#AI | 重做 | 在跑 |
+| [DRIVE.RuleAI](DRIVE/规则AI.md) | 规则 AI | L5 |  | XWCore: World/Rules<br>XWCore: World/BehaviorTree<br>XWCore: World/AIUtility<br>XWCore: World/AIDecisions | AI/*.json<br>AI/Coverage.csv<br>AI/Tendencies.csv<br>AI/Considerations.csv<br>AI/Options.csv<br>Params.csv#AI | 重做 | 在跑 |
 
 ## WORLD · 底座 · 世界（12）
 

@@ -64,8 +64,6 @@ struct FXWPolicyPanelData
 	FString PriceLine;
 	/** 还没有这种体制时的一句 */
 	FString Notice;
-	/** 政体页 / 宗教体制页：这一种的全部体制（表序） */
-	TArray<FXWPolicyChoice> Regimes;
 	/** 政体页：本国的职位（一级、二级、三级，5l），按钮「换人」 */
 	TArray<FXWPolicyChoice> Officers;
 	/** 政体页正在换人时：「给 武将 张三 换人」与候选（按钮「任命」） */
@@ -81,8 +79,6 @@ namespace XWPolicyPanel
 {
 	/** 按世界现算犹格文明的体制面板 */
 	XW_API void Build(const FXWWorld& World, FCivilizationHandle Civ, const FXWPolicySelection& Sel, FXWPolicyPanelData& Out);
-	/** 换体制的指令（下令人是王） */
-	XW_API FXWCommand MakeRegimeCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Regime);
 	/** 顶栏按钮上的字：「体制」/「体制：可选」（有一种还空着、又有能采用的） */
 	XW_API FString TopBarText(const FXWWorld& World, FCivilizationHandle Civ);
 	/** 换人当职位的指令（下令人是王，5l）：New 接过 Old 的职位 */

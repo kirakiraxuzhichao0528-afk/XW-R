@@ -1446,7 +1446,6 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 		Out.Research.Add(Node);
 		Out.ResearchInvested.Add(Node.IsNone() ? 0.0f : Civ->Progress.GetInvested(Node));
 	}
-	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K) { Out.Regimes[K] = Civ->Regimes.Current[K]; }
 	Out.PolicySlotsFree = FMath::Max(0, XWRegime::GetPolicySlots(World, Out.Civ) - XWPolicies::CountUsed(World, Out.Civ));
 	Out.Blueprints = Civ->SkillBlueprints;
 	SortedStockpile(*Civ, Out.Stockpile);
@@ -2274,10 +2273,6 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 		Research.Add(MakeShared<FJsonValueObject>(O));
 	}
 	Me->SetArrayField(TEXT("research"), Research);
-	{   // 政体（5b；宗教体制 5e 拆了）
-		const FRegimeDef* Def = XWRegime::Find(Obs.Regimes[(int32)ERegimeKind::Polity]);
-		Me->SetStringField(TEXT("polity"), Def ? NameAndId(Def->DisplayName, Def->Id) : FString());
-	}
 	TArray<TSharedPtr<FJsonValue>> Blueprints;
 	for (const FSkillBlueprint& B : Obs.Blueprints)
 	{

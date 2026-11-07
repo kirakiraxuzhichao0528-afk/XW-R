@@ -2,40 +2,9 @@
 # Functions（职能，第一版落地 L3d-3，照王与城主卡）：Governor 城主 · General 将领 · Envoy 使节 · Intimate 近臣 · Censor 监察 · Advisor 谋士 · Council 审议，| 隔开。读者：过审读审议、代批读近臣、巡查与监视与密折读监察、学者献策先找谋士。Max：一国最多几人（空 = 不限）；Unlock：解锁它的星（星位图 type Other 的 id，空 = 不卡）
 # 近臣 Intimate、监察 Censor（L3d-3，用户定问题 3 甲）：每个政体一样的两个二级职位，Pick = King 王点名（规则兜底的王每年自己补；玩家下敕令「点名」）；近臣只能是首都里的人
 Regime,Office,Tier,Under,PerSuperior,Governs,Effects,Pick,Functions,Max,Unlock
-Polity.Elders,ChiefElder,1,,,Capital,Yield.Food +1 | ~Endurance ; Yield.Production +1 | ~Strength ; IdentityPerYear +2 | ~Intelligence,Capital,,,
-Polity.Elders,Elder,2,,,City,Yield.Food +1 | ~Endurance ; Yield.Production +1 | ~Strength ; IdentityPerYear +2 | ~Intelligence,Election,Governor | Council,,
-Polity.Elders,Steward,3,ChiefElder | Elder,3,None,Yield.Production +0.5 | ~Intelligence,Superior,Censor,,
-Polity.Elders,Intimate,2,,,None,,King,Intimate,1,Office.Intimate
-Polity.Elders,Censor,2,,,None,,King,Censor,2,Office.Censor
 Polity.Abdication,King,1,,,Capital,Yield.Production +2 | ~Strength ; Yield.Food +1 | ~Endurance,Abdication,,,
 Polity.Abdication,Warlord,2,,,City,WallReductionBonus +5 | ~Strength ; Yield.Production +1 | ~Strength,Monarch,Governor | General,,
 Polity.Abdication,Counselor,2,,,City,IdentityPerYear +2 | ~Intelligence ; Serenity +1 | ~Intelligence,Monarch,Governor | Advisor | Envoy,,
-Polity.Abdication,Guard,3,King | Warlord | Counselor,3,None,FirstBattleDamagePct +10 | ~Strength,Superior,General,,
 Polity.Abdication,Intimate,2,,,None,,King,Intimate,1,Office.Intimate
 Polity.Abdication,Censor,2,,,None,,King,Censor,2,Office.Censor
-Polity.Feudal,King,1,,,Capital,Yield.Production +2 | ~Strength ; Yield.Food +1 | ~Endurance,Hereditary,,,
-Polity.Feudal,Vassal,2,,,City,Yield.Production +1 | ~Strength | >Territory ; IdentityPerYear +2 | ~Intelligence | >Territory,Enfeoff,Governor | Council | General,,
-Polity.Feudal,Warlord,3,King | Vassal,3,City,WallReductionBonus +5 | ~Strength ; Yield.Production +1 | ~Strength,Monarch,Governor | General,,
-Polity.Feudal,Counselor,3,King | Vassal,3,City,IdentityPerYear +2 | ~Intelligence ; Serenity +1 | ~Intelligence,Monarch,Governor | Advisor | Envoy,,
-Polity.Feudal,Intimate,2,,,None,,King,Intimate,1,Office.Intimate
-Polity.Feudal,Censor,2,,,None,,King,Censor,2,Office.Censor
-Polity.DivineRight,King,1,,,Capital,Yield.Production +2 | ~Strength ; Yield.Food +1 | ~Endurance,Church,,,
-Polity.DivineRight,Warlord,2,,,City,WallReductionBonus +5 | ~Strength ; Yield.Production +1 | ~Strength,Monarch,Governor | General,,
-Polity.DivineRight,Counselor,2,,,City,IdentityPerYear +2 | ~Intelligence ; Serenity +1 | ~Intelligence,Monarch,Governor | Advisor | Envoy,,
-Polity.DivineRight,Guard,3,King | Warlord | Counselor,3,None,FirstBattleDamagePct +10 | ~Strength,Superior,General,,
-Polity.DivineRight,Intimate,2,,,None,,King,Intimate,1,Office.Intimate
-Polity.DivineRight,Censor,2,,,None,,King,Censor,2,Office.Censor
-Polity.Assembly,Consul,1,,,Capital,Yield.Food +1 | ~Endurance ; Yield.Production +1 | ~Strength ; IdentityPerYear +2 | ~Intelligence,ConsulElection,,,
-Polity.Assembly,Senator,2,,,City,Yield.Food +1 | ~Endurance ; Yield.Production +1 | ~Strength ; IdentityPerYear +2 | ~Intelligence,Election,Governor | Council,,
-Polity.Assembly,Treasurer,3,Consul,1,None,Yield.Gold +2 | ~Intelligence,Superior,Intimate,,
-Polity.Assembly,Aedile,3,Consul,1,None,Yield.Production +2 | ~Intelligence,Superior,Censor,,
-Polity.Assembly,Judge,3,Consul,1,None,Serenity +1 | ~Intelligence,Superior,Censor,,
-Polity.Assembly,Legate,3,Consul,1,None,FirstBattleDamagePct +10 | ~Strength,Superior,General | Envoy,,
-Polity.Assembly,Intimate,2,,,None,,King,Intimate,1,Office.Intimate
-Polity.Assembly,Censor,2,,,None,,King,Censor,2,Office.Censor
 
-Polity.Nobility,FirstNoble,1,,,Capital,Yield.Food +1 | ~Endurance | >Territory ; Yield.Production +1 | ~Strength | >Territory ; IdentityPerYear +2 | ~Intelligence | >Territory,Lineage,,,
-Polity.Nobility,NobleHead,2,,,City,Yield.Food +1 | ~Endurance | >Territory ; Yield.Production +1 | ~Strength | >Territory ; IdentityPerYear +2 | ~Intelligence | >Territory,Lineage,Governor | Council,,
-Polity.Nobility,Retainer,3,FirstNoble | NobleHead,3,None,Yield.Gold +0.5 | ~Intelligence,Superior,General,,
-Polity.Nobility,Intimate,2,,,None,,King,Intimate,1,Office.Intimate
-Polity.Nobility,Censor,2,,,None,,King,Censor,2,Office.Censor

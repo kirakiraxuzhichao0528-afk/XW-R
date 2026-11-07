@@ -217,7 +217,6 @@ struct FDiplomacyParams
 	float OpinionBorderPerPair = -6.0f;
 	float OpinionBorderMax = -30.0f;
 	/** 政体不同（L8c8-2）：两国政体不在同一脉 */
-	float OpinionRegimeClash = -5.0f;
 	/** 神谱宿怨（L9c 相遇与打仗）：两国主信的神在神谱上刻意拉远（`PantheonRelations.csv` Near 0） */
 	float OpinionGodFeud = -15.0f;
 	/** 同一阵线：主信古神的人对犹格文明认同每年 + */

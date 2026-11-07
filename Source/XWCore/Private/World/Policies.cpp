@@ -77,7 +77,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Group"), TEXT("Regime"), TEXT("Territory"), TEXT("AIWeight"), TEXT("MinYears"), TEXT("Effects"), TEXT("Leans"), TEXT("Note") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Group"), TEXT("Territory"), TEXT("AIWeight"), TEXT("MinYears"), TEXT("Effects"), TEXT("Leans"), TEXT("Note") };
 		FXWCsvTable T;
 		TArray<FPolicyDef> Out;
 		XWData::LoadCsv(PolicyFile, Required, T, OutErrors);
@@ -87,7 +87,6 @@ namespace
 			FPolicyDef D;
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));
-			D.Regime = XWData::ParseIdCell(T, Row, TEXT("Regime"));
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Territory")), D.bTerritory, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("AIWeight")), D.AIWeight, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("MinYears")), D.MinYears, OutErrors);
@@ -106,7 +105,6 @@ namespace
 			TArray<FString> Items;
 			XWData::SplitList(Leans, Items);
 			D.Leans.AdjustText = FString::Join(Items, *XWText::Str(TEXT("Common.ListSep")));
-			if (!D.Regime.IsNone() && !XWRegime::Find(D.Regime)) { OutErrors.Add(T.Where(Row, TEXT("Regime")) + TEXT(" not in Regimes.csv")); }
 			if (D.Id.IsNone() || Out.ContainsByPredicate([&D](const FPolicyDef& X) { return X.Id == D.Id; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); }
 			if (OutErrors.Num() == Before) { Out.Add(MoveTemp(D)); }
 		}
@@ -130,16 +128,13 @@ namespace
 	bool PolicyExists(FName Id) { return Find(Id) != nullptr; }
 	FXWUnlockTargetRegistrar GUnlockTarget(EUnlockType::Policy, &PolicyExists);
 
-	/** 这条在这个政体下还算不算（政体专属的换了政体就作废） */
-	bool FitsRegime(const FCivilization& C, const FPolicyDef& D) { return D.Regime.IsNone() || C.Regimes.Get(ERegimeKind::Polity) == D.Regime; }
-
 	// 规则兜底的倾向（`XWAIRules` 不回头调这里）：立着的那几条
 	void LeansOf(const FCivilization& C, TArray<const XWAIRules::FDirectionDef*>& Out)
 	{
 		for (const FPolicyHold& H : C.Regimes.Policies)
 		{
 			const FPolicyDef* D = Find(H.Id);
-			if (D && FitsRegime(C, *D) && D->Leans.Adjusts.Num() > 0) { Out.Add(&D->Leans); }
+			if (D && D->Leans.Adjusts.Num() > 0) { Out.Add(&D->Leans); }
 		}
 	}
 	struct FLeanSourceRegistrar { FLeanSourceRegistrar() { XWAIRules::SetPolicySources(&LeansOf); } } GLeanSource;
@@ -184,7 +179,7 @@ namespace
 		for (FName Id : Ids)   // 立的先后序：确定
 		{
 			const FPolicyDef* D = Find(Id);
-			if (!D || !FitsRegime(C, *D)) { continue; }
+			if (!D) { continue; }
 			for (const FModifierEntry& E : D->Effects)
 			{
 				if (!Query.Wants(E.Effect)) { continue; }
@@ -248,7 +243,7 @@ bool IsUnlocked(const FXWWorld& World, FCivilizationHandle Civ, const FPolicyDef
 {
 	const FCivilization* C = CivOf(World, Civ);
 	if (!C) { return false; }
-	if (!Def.Regime.IsNone()) { return C->Regimes.Get(ERegimeKind::Polity) == Def.Regime; }   // 政体专属的跟着政体
+	if (World.GetTrees().FindUnlockingNode(EUnlockType::Policy, Def.Id).IsNone()) { return true; }   // 没有星解锁它的一直能立（原政体专属的 7 条，政体 2026-11-08 删后不分组、都能立，D2-7）
 	return XWProgress::IsUnlocked(EUnlockType::Policy, Def.Id, C->Progress, World.GetTrees());
 }
 
@@ -258,7 +253,7 @@ void GetEnacted(const FXWWorld& World, FCivilizationHandle Civ, TArray<const FPo
 	for (const FPolicyHold& H : C ? C->Regimes.Policies : TArray<FPolicyHold>())
 	{
 		const FPolicyDef* D = Find(H.Id);
-		if (D && FitsRegime(*C, *D)) { Out.Add(D); }
+		if (D) { Out.Add(D); }
 	}
 }
 
@@ -285,7 +280,6 @@ EPolicyResult CanEnact(const FXWWorld& World, FCivilizationHandle Civ, FName Id)
 	const FPolicyDef* Def = Find(Id);
 	const FCivilization* C = CivOf(World, Civ);
 	if (!Def || !C) { return EPolicyResult::Unknown; }
-	if (!Def->Regime.IsNone() && C->Regimes.Get(ERegimeKind::Polity) != Def->Regime) { return EPolicyResult::WrongRegime; }
 	if (!IsUnlocked(World, Civ, *Def)) { return EPolicyResult::Locked; }
 	if (C->Regimes.PushPolicy == Id) { return EPolicyResult::Enacted; }
 	TArray<const FPolicyDef*> Enacted;
@@ -348,9 +342,9 @@ void TickTurn(FXWWorld& World)
 	{
 		FCivilization* C = CivOf(World, Civ);
 		if (!C) { continue; }
-		// 换了政体：专属的作废；槽变少了从最后立的撤
-		C->Regimes.Policies.RemoveAll([C](const FPolicyHold& H) { const FPolicyDef* D = Find(H.Id); return !D || !FitsRegime(*C, *D); });
-		if (const FPolicyDef* P = Find(C->Regimes.PushPolicy); !P || !FitsRegime(*C, *P)) { C->Regimes.PushPolicy = NAME_None; }
+		// 表里没了的作废（政体专属那一条 2026-11-08 随政体删了，D2-7）；槽变少了从最后立的撤
+		C->Regimes.Policies.RemoveAll([](const FPolicyHold& H) { return !Find(H.Id); });
+		if (!Find(C->Regimes.PushPolicy)) { C->Regimes.PushPolicy = NAME_None; }
 		const int32 Slots = XWRegime::GetPolicySlots(World, Civ);
 		while (C->Regimes.Policies.Num() > 0 && CountUsed(World, Civ) > Slots)
 		{

@@ -112,11 +112,6 @@
   {"Do": "LoyalAll", "Civ": 0},
    {"Do": "LoyalAll", "Civ": 1},
    {
-   "Do": "Regime",
-   "Civ": 0,
-   "Id": "Polity.Elders"
-  },
-  {
    "Do": "Governor",
    "City": "甲城",
    "Who": "甲王"

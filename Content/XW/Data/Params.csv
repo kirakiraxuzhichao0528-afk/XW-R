@@ -31,7 +31,6 @@ Movement,RiverCrossingExtraCost,2,渡河的额外消耗（2026-09-11 定，文�
 Movement,RoadCost,1,有道路的格子的通行消耗（M5.3）
 Movement,RoadRiverCrossingCost,3,沿路渡河的总消耗 —— 桥（2026-09-11，文明6 真数据）
 Movement,WadingMaxLandDistance,3,近海涉水：离陆地最多几格（航海解锁后）
-Regime,SwitchCooldownTurns,10,换体制后的冷却回合：这期间不能再换、这一种体制的加成停掉（5b 用户定甲 + 乙；初次采用不算）
 Regime,AbdicateAge,60,禅让：君王到这个岁数、而且储君当满下一项的年数，就在年头让位给储君（5g 用户定）
 Regime,AbdicateHeirYears,3,禅让：储君要当满几年才接位（尧考察舜三年，5g 用户定）
 Regime,ConsulTermYears,5,选举议会制：执政官每几年由元老院改选一次（可以连任；5i 用户定）；主角的文明改成信任投票（第一版落地 L3d-1）
@@ -39,9 +38,6 @@ Regime,ConfidenceLegitimacy,10,主角的文明信任投票没过：名分 −（
 Regime,PartitionGratitude,5,推恩（世袭封建的国策，L3d-2）：诸侯王死时长子之外的成年子女各分一座城另立诸侯国，分到的人与长子对王感恩 +
 Regime,LostCityContempt,10,打了败仗（城被攻下，L3d-7）：本国二级职位的人对守城的城主轻蔑 +
 Regime,LostCityKingContempt,5,王亲自守的城丢了：本国二级职位的人对王轻蔑 +
-Regime,NoPolityPolicySlots,0,没有政体：国策槽几个（L3d-1）
-Regime,NoPolitySchemes,1,没有政体：谋划同时能开几个（L3d-1）
-Regime,NoPolityCentralization,1,没有政体：集权（王独断）
 Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
 Progress,OfferSize,3,星位图每片星河一手抽几颗（第一版落地 L2a-4，用户定 3）
 Progress,NotChosenWeight,0.5,上一手出现过、没被选的星，下一手抽到的权重乘这个（Stellaris 减半）
@@ -355,7 +351,6 @@ Diplomacy,OpinionSameFront,20,关系值现状：同一阵线——我主信的�
 Diplomacy,OpinionBorderTiles,6,关系值现状：边境摩擦——两国的城相距不超过几格（格距）算一对（第一版落地 L8c8，用户定 2 甲；文明6「城建得离我太近」）
 Diplomacy,OpinionBorderPerPair,-6,关系值现状：边境摩擦每对加多少（L9c 相遇与打仗 用户定甲：-4 → -6）
 Diplomacy,OpinionBorderMax,-30,关系值现状：边境摩擦最多加到多少（L9c 相遇与打仗：-20 → -30）
-Diplomacy,OpinionRegimeClash,-5,关系值现状：政体不同——两国政体不在同一脉（禅让脉 / 长老脉；文明6「政体不同」，占位）
 Diplomacy,OpinionGodFeud,-15,关系值现状：神谱宿怨——两国主信的神的途径在 PantheonRelations.csv 里刻意拉远（Near 0）（L9c 相遇与打仗 用户定；CK3 信仰敌意）
 Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
 Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）

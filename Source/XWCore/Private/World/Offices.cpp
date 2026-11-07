@@ -116,7 +116,7 @@ namespace
 		if (Target.Scope == EModifierScope::City)
 		{
 			const FCity* City = World.GetCities().Find(Target.City);
-			const FRegimeDef* Polity = City ? XWRegime::GetActive(World, City->Civilization, ERegimeKind::Polity) : nullptr;
+			const FRegimeDef* Polity = City ? XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity) : nullptr;
 			if (!Polity || !XWGovernor::IsGovernorPresent(Target.City, World)) { return; }
 			const FPersonHandle Governor = XWGovernor::GetGovernor(World, *City);
 			const FPerson* G = World.GetEntities().FindPerson(Governor);
@@ -137,7 +137,7 @@ namespace
 		else if (Target.Scope == EModifierScope::Person)
 		{
 			const FPerson* P = World.GetEntities().FindPerson(Target.Person);
-			const FRegimeDef* Polity = P && !P->IsMonster() ? XWRegime::GetActive(World, P->Civilization, ERegimeKind::Polity) : nullptr;
+			const FRegimeDef* Polity = P && !P->IsMonster() ? XWRegime::GetCurrent(World, P->Civilization, ERegimeKind::Polity) : nullptr;
 			const FRegimeOfficeDef* Office = Polity ? GetOffice(World, Target.Person) : nullptr;
 			TOptional<float> OfficePct;
 			if (Office) { Emit(World, *Office, *P, EModifierScope::Person, Polity->Id, Query, Out, OfficePct); }
@@ -1073,6 +1073,7 @@ EAppointOfficeResult AppointOffice(FXWWorld& World, FCivilizationHandle Civ, FPe
 {
 	const EAppointOfficeResult R = CanAppointOffice(World, Civ, Person, Office);
 	if (R != EAppointOfficeResult::Ok) { return R; }
+	XWRegime::EnsureOrganization(World, Civ);   // 王点名时体制的组织还没补上（开局头一回合）就当场补（2.0 落地 D2-7：没有「采用政体时建」了）
 	return Appoint(World, Person, Office, FPersonHandle(), TEXT("Appointed")) ? R : EAppointOfficeResult::NoOffice;
 }
 

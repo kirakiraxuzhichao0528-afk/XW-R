@@ -28,6 +28,7 @@
 #include "Core/XWParams.h"
 #include "World/ItemTypes.h"
 #include "World/Authority.h"
+#include "World/Regime.h"
 #include "World/Sequence.h"
 #include "World/Stances.h"
 #include "Entity/GodRegistry.h"
@@ -812,7 +813,7 @@ namespace
 			FString Regimes;
 			for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)
 			{
-				Regimes += FString::Printf(TEXT("%s%s %s"), Regimes.IsEmpty() ? TEXT("") : TEXT(", "), GetRegimeKindId((ERegimeKind)K), *C->Regimes.Current[K].ToString());
+				Regimes += FString::Printf(TEXT("%s%s %s"), Regimes.IsEmpty() ? TEXT("") : TEXT(", "), GetRegimeKindId((ERegimeKind)K), *(XWRegime::GetCurrent(World, Civ, (ERegimeKind)K) ? XWRegime::GetCurrent(World, Civ, (ERegimeKind)K)->Id.ToString() : FString()));
 			}
 			FString Policies;
 			if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(TEXT("PolicyEnacted")))

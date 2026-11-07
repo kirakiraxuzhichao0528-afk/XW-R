@@ -43,7 +43,6 @@ FString FXWPolicyPanelData::Signature() const
 	{
 		for (const FXWPolicyChoice& C : List) { S += C.Title + FString::Join(C.Lines, TEXT("/")) + C.Button + C.Why + (C.bEnabled ? TEXT("1") : TEXT("0")); }
 	};
-	Add(Regimes);
 	Add(Officers);
 	S += ReplaceTitle;
 	Add(Candidates);
@@ -53,14 +52,6 @@ FString FXWPolicyPanelData::Signature() const
 
 namespace
 {
-	/** 解锁这一项的节点名；没有节点挂着返回空 */
-	FString UnlockingNodeName(const FXWWorld& World, EUnlockType Type, FName Id)
-	{
-		const FName Node = World.GetTrees().FindUnlockingNode(Type, Id);
-		const FProgressNode* N = Node.IsNone() ? nullptr : World.GetTrees().FindNode(Node);
-		return N ? N->DisplayName : FString();
-	}
-
 	/** 这个人管着本国哪座城的名字（没有返回空） */
 	FString GovernedCityName(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle H)
 	{
@@ -142,30 +133,6 @@ namespace
 		}
 	}
 
-	/** 这一个体制的职位，按三级列（5f） */
-	FString OfficeLine(const FRegimeDef& Def)
-	{
-		TArray<const FRegimeOfficeDef*> Offices;
-		XWRegime::GetOffices(Def.Id, Offices);
-		TArray<FString> Parts;
-		for (int32 Tier = 1; Tier <= 3; ++Tier)
-		{
-			TArray<FString> Names;
-			for (const FRegimeOfficeDef* O : Offices) { if (O->Tier == Tier) { Names.Add(O->DisplayName); } }
-			if (Names.Num() > 0) { Parts.Add(XWText::Fmt(TEXT("PolicyPanel.OfficeTier"), TEXT("Tier"), XWText::Int(Tier), TEXT("Offices"), FText::FromString(FString::Join(Names, *XWText::Str(TEXT("Common.ListSep")))))); }
-		}
-		return FString::Join(Parts, TEXT(" · "));
-	}
-}
-
-FXWCommand XWPolicyPanel::MakeRegimeCommand(const FXWWorld& World, FCivilizationHandle Civ, FName Regime)
-{
-	FXWCommand C;
-	C.Verb = ECommandVerb::SetRegime;
-	C.Issuer = World.GetKingOf(Civ);
-	C.Source = ECommandSource::Player;
-	C.Id = Regime;
-	return C;
 }
 
 FXWCommand XWPolicyPanel::MakeReplaceCommand(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Old, FPersonHandle New)
@@ -182,15 +149,7 @@ FXWCommand XWPolicyPanel::MakeReplaceCommand(const FXWWorld& World, FCivilizatio
 
 FString XWPolicyPanel::TopBarText(const FXWWorld& World, FCivilizationHandle CivHandle)
 {
-	for (int32 K = 0; K < (int32)ERegimeKind::Num; ++K)   // 有一种还空着、又有能采用的
-	{
-		if (XWRegime::GetCurrent(World, CivHandle, (ERegimeKind)K)) { continue; }
-		for (const FRegimeDef& Def : XWRegime::GetAll())
-		{
-			if (Def.Kind == (ERegimeKind)K && XWRegime::CanAdopt(World, CivHandle, Def.Id) == ERegimeChangeResult::Ok) { return XWText::Str(TEXT("PolicyPanel.TopRegimeAvailable")); }
-		}
-	}
-	return XWText::Str(TEXT("PolicyPanel.TopRegime"));
+	return XWText::Str(TEXT("PolicyPanel.TopRegime"));   // 政体固定一套（D2-7），不再提示「可选」
 }
 
 void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, const FXWPolicySelection& Sel, FXWPolicyPanelData& Out)
@@ -206,49 +165,8 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	{
 		const ERegimeKind Kind = (ERegimeKind)Out.Page;
 		const FRegimeDef* Now = XWRegime::GetCurrent(World, CivHandle, Kind);
-		const int32 Cooldown = XWRegime::GetCooldownLeft(World, CivHandle, Kind);
 		Out.Header = XWText::Fmt(TEXT("PolicyPanel.RegimeHeader"), TEXT("Kind"), FText::FromString(GetRegimeKindName(Kind)),
-			TEXT("Name"), FText::FromString(Now ? Now->DisplayName : XWText::Str(TEXT("PolicyPanel.NoRegime"))));
-		Out.PriceLine = Cooldown > 0 ? XWText::Fmt(TEXT("PolicyPanel.RegimeCooling"), TEXT("Turns"), XWText::Int(Cooldown))
-			: XWText::Fmt(TEXT("PolicyPanel.RegimeRule"), TEXT("Turns"), XWText::Int(World.RegimeParams.SwitchCooldownTurns));
-		if (!Now) { Out.Notice = XWText::Str(TEXT("PolicyPanel.FirstPolityNotice")); }
-		for (const FRegimeDef& Def : XWRegime::GetAll())
-		{
-			if (Def.Kind != Kind) { continue; }
-			FXWPolicyChoice C;
-			C.Id = Def.Id;
-			C.Title = XWText::Fmt(TEXT("PolicyPanel.RegimeTitle"), TEXT("Name"), FText::FromString(Def.DisplayName), TEXT("Era"), FText::FromString(GetEraName(Def.Era)));
-			if (!Def.Summary.IsEmpty()) { C.Lines.Add(Def.Summary); }
-			const FString Offices = OfficeLine(Def);
-			if (!Offices.IsEmpty()) { C.Lines.Add(Offices); }
-			if (!Def.Organization.IsNone())
-			{
-				C.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.RegimeOrganization"), TEXT("Name"), FText::FromString(XWData::Text(TEXT("RegimeOrganizations"), Def.Organization.ToString(), TEXT("Name")))));
-			}
-			if (Def.bEntry) { C.Lines.Add(XWText::Str(TEXT("PolicyPanel.RegimeEntry"))); }
-			if (Now && Now->Id == Def.Id)
-			{
-				C.bCurrent = true;
-				C.Button = XWText::Str(TEXT("PolicyPanel.Current"));
-			}
-			else
-			{
-				C.Button = XWText::Str(TEXT("PolicyPanel.Adopt"));
-				C.bConfirm = Now != nullptr;
-				if (!XWRegime::IsUnlocked(World, CivHandle, Def))
-				{
-					const FString Node = UnlockingNodeName(World, EUnlockType::Regime, Def.Id);
-					C.Why = !Node.IsEmpty() ? XWText::Fmt(TEXT("PolicyPanel.NeedResearch"), TEXT("Node"), FText::FromString(Node))
-						: XWText::Str(TEXT("PolicyPanel.NoStar"));
-				}
-				else
-				{
-					const FCommandResult R = XWCommand::Check(World, MakeRegimeCommand(World, CivHandle, Def.Id));
-					if (R.bOk) { C.bEnabled = true; } else { C.Why = R.Text; }
-				}
-			}
-			Out.Regimes.Add(MoveTemp(C));
-		}
+			TEXT("Name"), FText::FromString(Now ? Now->DisplayName : XWText::Str(TEXT("PolicyPanel.NoRegime"))));   // 政体固定一套、不能换（D2-7）：只列职位
 		if (Now) { BuildOfficers(World, CivHandle, *Now, Sel, Out); }   // 本国的职位与手动任命（5l）
 	}
 

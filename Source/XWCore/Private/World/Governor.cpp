@@ -126,9 +126,6 @@ int32 TickSuccession(FXWWorld& World)
 		const FCity* Reader = World.GetCities().Find(CityHandle);
 		if (!Reader) { continue; }
 
-		// 律令之前没有城主
-		if (!XWRegime::GetCurrent(World, Reader->Civilization, ERegimeKind::Polity)) { continue; }
-
 		if (XWGovernor::GetGovernor(World, *Reader).IsSet()
 			&& World.GetEntities().FindPerson(XWGovernor::GetGovernor(World, *Reader)) != nullptr)
 		{

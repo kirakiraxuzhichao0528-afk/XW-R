@@ -2,11 +2,5 @@
 # 国：看现在的政体，表里没写的政体按 Default。神：没写 = 不禁止；信的神禁止、信仰度到 Romance.ForbiddenFaithLine 的人自己不肯。哪些禁止是占位（方案草稿写「政体表、神谱表各加一列」，改成单独一张表，见 L6 待审）
 Subject,Id,SameSex
 Default,,Allow
-Regime,Polity.Elders,Allow
-Regime,Polity.Abdication,Allow
-Regime,Polity.Assembly,Allow
-Regime,Polity.Feudal,Forbid
-Regime,Polity.DivineRight,Forbid
-Regime,Polity.Nobility,Forbid
 God,Path.Scale,Forbid
 God,Path.Ember,Forbid

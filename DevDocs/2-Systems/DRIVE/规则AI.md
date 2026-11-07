@@ -17,7 +17,6 @@ data:
   - AI/Tendencies.csv
   - AI/Considerations.csv
   - AI/Options.csv
-  - AI/AttackLeans.csv
   - Params.csv#AI
 backbones:
   - BASE.Spatial: 读

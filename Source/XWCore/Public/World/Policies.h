@@ -33,8 +33,6 @@ struct FPolicyDef
 	FName Id;
 	/** 同组互斥；NAME_None = 不互斥 */
 	FName Group;
-	/** 只给这个政体；NAME_None = 通用（挂星） */
-	FName Regime;
 	/** 世袭贵族的家主能给领地立 */
 	bool bTerritory = false;
 	float AIWeight = 0.0f;

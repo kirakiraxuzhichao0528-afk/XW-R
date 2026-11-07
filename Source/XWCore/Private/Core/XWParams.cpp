@@ -130,7 +130,6 @@ namespace
 
 	void Visit(FRegimeParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("SwitchCooldownTurns"), P.SwitchCooldownTurns);
 		V.Field(TEXT("AbdicateAge"), P.AbdicateAge);
 		V.Field(TEXT("AbdicateHeirYears"), P.AbdicateHeirYears);
 		V.Field(TEXT("ConsulTermYears"), P.ConsulTermYears);
@@ -138,9 +137,6 @@ namespace
 		V.Field(TEXT("PartitionGratitude"), P.PartitionGratitude);
 		V.Field(TEXT("LostCityContempt"), P.LostCityContempt);
 		V.Field(TEXT("LostCityKingContempt"), P.LostCityKingContempt);
-		V.Field(TEXT("NoPolityPolicySlots"), P.NoPolityPolicySlots);
-		V.Field(TEXT("NoPolitySchemes"), P.NoPolitySchemes);
-		V.Field(TEXT("NoPolityCentralization"), P.NoPolityCentralization);
 	}
 
 	void Visit(FProgressParams& P, FXWParamVisitor& V)
@@ -1184,7 +1180,6 @@ namespace
 		V.Field(TEXT("OpinionBorderTiles"), P.OpinionBorderTiles);
 		V.Field(TEXT("OpinionBorderPerPair"), P.OpinionBorderPerPair);
 		V.Field(TEXT("OpinionBorderMax"), P.OpinionBorderMax);
-		V.Field(TEXT("OpinionRegimeClash"), P.OpinionRegimeClash);
 		V.Field(TEXT("OpinionGodFeud"), P.OpinionGodFeud);
 		V.Field(TEXT("SameFrontIdentityPerYear"), P.SameFrontIdentityPerYear);
 		V.Field(TEXT("OpinionLimit"), P.OpinionLimit);

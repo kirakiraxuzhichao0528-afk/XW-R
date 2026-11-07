@@ -323,7 +323,6 @@
 
 | 文件 | 卡片 |
 | --- | --- |
-| `Data/AI/AttackLeans.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/Battle.json` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/Considerations.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/Coverage.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |

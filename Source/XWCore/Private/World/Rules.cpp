@@ -2366,7 +2366,6 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::Other, TEXT("FoundMoreCities"), Civ->Progress, World.GetTrees())) { return; }
 		if (World.IsPlayerControlled(CivHandle) && !World.bAutopilot) { return; }   // 犹格派谁去建城由玩家下令（建城的个人指令）；托管长跑照别国派（L8c5b，用户定 4 甲）
-		if (XWRegime::ForbidsNewCity(World, CivHandle)) { return; }   // 禅让制只能攻占（5d-1）
 		int32 Settlers = 0;
 		for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)
 		{

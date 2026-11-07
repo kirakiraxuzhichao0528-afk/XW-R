@@ -2805,7 +2805,6 @@ FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 	{
 		if (!PolicyData.ReplaceTitle.IsEmpty()) { S += TEXT("\n") + PolicyData.ReplaceTitle; Print(PolicyData.Candidates); }
 		S += TEXT("\n-- officers"); Print(PolicyData.Officers);
-		S += TEXT("\n-- regimes"); Print(PolicyData.Regimes);
 	}
 	return S;
 }
@@ -2855,28 +2854,9 @@ bool AXWDemoPlayerController::ClickPolicyChoiceForDev(const FString& IdOrName)
 {
 	RefreshPolicyPanel(true);
 	auto Match = [&IdOrName](const FXWPolicyChoice& C) { return C.Id.ToString() == IdOrName || C.Title == IdOrName || C.Title.StartsWith(IdOrName + TEXT(" ")); };
-	const int32 G = PolicyData.Regimes.IndexOfByPredicate(Match);
-	if (PolicyData.Page == 0 && G != INDEX_NONE) { OnPolicyRegime(G); return true; }
+	(void)Match;   // 政体不能换了（D2-7）：面板上没有能点的选项
 	return false;
 }
-
-void AXWDemoPlayerController::OnPolicyRegime(int32 Index)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
-	if (!Civ.IsSet() || !PolicyData.Regimes.IsValidIndex(Index)) { return; }
-	const FXWPolicyChoice C = PolicyData.Regimes[Index];
-	const FXWCommand Cmd = XWPolicyPanel::MakeRegimeCommand(*World, Civ, C.Id);
-	const FString What = XWText::Fmt(TEXT("Demo.RegimeSwapWhat"), TEXT("Name"), FText::FromString(C.Title));
-	if (!C.bConfirm) { IssuePolicyCommand(Cmd, What); return; }
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);   // 换体制：冷却里加成停掉，先确认（5b）
-	OpenConfirm(XWText::Get(TEXT("Demo.RegimeSwapTitle")),
-		XWText::Fmt(TEXT("Demo.RegimeSwapConfirm"), TEXT("Name"), FText::FromString(C.Title), TEXT("Turns"), XWText::Int(World->RegimeParams.SwitchCooldownTurns)),
-		XWText::Get(TEXT("Demo.RegimeSwapOk")),
-		[WeakThis, Cmd, What]() { if (WeakThis.IsValid()) { WeakThis->IssuePolicyCommand(Cmd, What); } });
-}
-
 
 void AXWDemoPlayerController::IssuePolicyCommand(const FXWCommand& Command, const FString& What)
 {
@@ -4736,8 +4716,7 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 		const int32 Page = P.Num() > 0 ? FCString::Atoi(*P[0]) : 0, A = P.Num() > 1 ? FCString::Atoi(*P[1]) : -1, B = P.Num() > 2 ? FCString::Atoi(*P[2]) : -1;
 		if (PolicySel.Page != Page) { PolicySel.Page = Page; if (Page != 0) { PolicySel.ReplaceHolder = FPersonHandle(); } }
 		RefreshPolicyPanel(true);
-		if (Name == TEXT("regime.regime")) { OnPolicyRegime(A); }
-		else if (Name == TEXT("regime.officer")) { OnPolicyOfficer(A); }
+		if (Name == TEXT("regime.officer")) { OnPolicyOfficer(A); }
 		else if (Name == TEXT("regime.candidate")) { OnPolicyCandidate(A); }
 		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 	}

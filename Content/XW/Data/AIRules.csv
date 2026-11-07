@@ -151,21 +151,8 @@ Threshold,EdictsPerTurnMax,6,敕令：别国的王一回合最多下几道（精
 Threshold,GoalCourtBoost,1.5,王：赐婚的两人里有一方个人目标「求爱」对着另一方，这一道的权 × 这么多（L8c6-7）
 Threshold,GoalRiseAppoint,10,王：点名近臣、监察时个人目标「往上爬」的人加这么多分（L8c6-7）
 Threshold,EdictForceBoldness,60,敕令被过审驳了、施压也不过：王的胆量到这么多就强行颁布
-Threshold,RegimeNoNewCityPenalty,3,挑政体（B1，L8c5）：不能新建城的政体扣分 = 它 ×（野心 + 胆量）÷ 200 ×（城不到 4 座 1，否则 0.5）
 Threshold,SubsidyReserve,50,敕令「拨款」（L8c5）：别国的王给城库亏空的分城拨款，国库至少留这么多（原 Revenue.SubsidyReserve、Disaster.ReliefReserve）
 Threshold,AutoReadInnerDistrust,60,主角托管长跑（L8c5b）：主角不信上奏的人到这么多（(50 − 信任) × 2），批之前先读心声
-RegimeLean,Polity.Elders.Intelligence,1,王挑政体：长老议事制偏信仰与众议（智力、外倾情感 Fe）
-RegimeLean,Polity.Elders.Fe,1,同上
-RegimeLean,Polity.Abdication.Strength,1,王挑政体：禅让制偏军事与强王（力量、外倾思考 Te）
-RegimeLean,Polity.Abdication.Te,1,同上
-RegimeLean,Polity.Feudal.Strength,1,王挑政体：世袭封建偏军事与传统（力量、内倾实感 Si）
-RegimeLean,Polity.Feudal.Si,1,同上
-RegimeLean,Polity.DivineRight.Te,1,王挑政体：神授君主制偏集权与神启（外倾思考 Te、内倾直觉 Ni）
-RegimeLean,Polity.DivineRight.Ni,1,同上
-RegimeLean,Polity.Assembly.Intelligence,1,王挑政体：选举议会制偏众议（智力、外倾情感 Fe）
-RegimeLean,Polity.Assembly.Fe,1,同上
-RegimeLean,Polity.Nobility.Si,1,王挑政体：世袭贵族制偏家族与传统（内倾实感 Si、内倾情感 Fi）
-RegimeLean,Polity.Nobility.Fi,1,同上
 Threshold,AggressionMin,0.5,进攻倾向（第一版落地 L8c8-3，用户加）：最低（1 = 一般；政体与教义的加减在 AI/AttackLeans.csv）
 Threshold,AggressionMax,1.5,进攻倾向：最高
 Threshold,AggressionTendencyScale,0.3,进攻倾向：王的性格那一项 = 这个数 ×（胆量 + 记仇 + 野心 − 理智 − 慈悲，各取倾向 − 50）÷ 250
@@ -230,7 +217,5 @@ Threshold,ForeignGoldMin,10,敕令「借款 / 援助 / 施压」：金额不到�
 Threshold,PressureGoldShare,0.3,敕令「施压」：向对方要它国库金币的几成
 Threshold,MarriageAllianceDesireLine,40,敕令「联姻」：王对这位王族的情欲到这么多就不拿他去联姻
 Threshold,RansomGoldMargin,2,敕令「赎回俘虏」：国库至少是赎金的这么多倍
-Threshold,RegimeFewCities,4,政体「禅让制」不能新建城：城不到这么多座扣满分
-Threshold,RegimeManyCitiesFactor,0.5,政体「禅让制」：城够多时扣分 × 这个
 # 第一版落地 L9c-E1（2026-10-30）：从代码里挪来的线与比例，数不变
 Threshold,ExpeditionAssaultNeed,0.7,出征的做法「强攻」（L9c 派遣树 P6，用户定）：人少到那一群要的几成以下才收队（稳进照常 1）

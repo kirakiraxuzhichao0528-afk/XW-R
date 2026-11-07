@@ -1064,10 +1064,7 @@ FOpinionBreakdown ComputeOpinion(const FXWWorld& World, FCivilizationHandle From
 			}
 		}
 		Out.Contributions[(int32)EOpinionSource::BorderTension] = FMath::Max(Pairs * P.OpinionBorderPerPair, P.OpinionBorderMax);
-		// 政体不同（L8c8-2）：两国现在的政体不在同一脉
-		const FRegimeDef* MyPolity = XWRegime::GetActive(World, From, ERegimeKind::Polity);
-		const FRegimeDef* TheirPolity = XWRegime::GetActive(World, Toward, ERegimeKind::Polity);
-		Out.Contributions[(int32)EOpinionSource::RegimeClash] = MyPolity && TheirPolity && MyPolity->Line != TheirPolity->Line ? P.OpinionRegimeClash : 0.0f;
+		// 政体不同（L8c8-2）2026-11-08 删（D2-7：政体固定一套），这一项一直是 0
 	}
 	{
 		// 神谱宿怨（L9c 相遇与打仗）：两国主信的神的途径在神谱上刻意拉远

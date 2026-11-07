@@ -569,6 +569,7 @@ namespace XWScenario
 				Taken.Add(Founder);
 				const FCityHandle City = Run.World.FoundCityAt(Tile, Civs[C], CityName, Founder);
 				if (!City.IsSet()) { Run.Errors.Add(Run.Name + TEXT(": cannot found city ") + CityName); return false; }
+				if (XWGovernor::GetGovernor(Run.World, City) == Founder) { XWGovernor::SetGovernor(Run.World, City, FPersonHandle(), TEXT("Scenario")); }   // 占位的开国者建完就死：2.0 落地 D2-7 起建城的人当场是城主，这里撤掉，城主由场景的 Governor 步骤指定
 				Run.World.KillPerson(Founder);
 				Run.Cities.Add(CityName, City);
 				// 区域：{"Districts":[{"Type":"Encampment","Tile":[列,行]}]}——测试摆环境，直接塞（跳过放置规则）
@@ -953,17 +954,6 @@ namespace XWScenario
 	/** 外交的场景动作与检查（外交 w1~w3）：从 RunStep 拆出来——那条 else if 链太长，MSVC 报「块嵌套太深」。处理了返回 true */
 	bool RunDiploStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
-		if (Do == TEXT("Regime"))
-		{
-			// 直接换体制（5c）：{"Do":"Regime","Civ":0,"Id":"Faith.ClanRite","Expect":"Ok"}（走 XWRegime::Adopt，不经指令层、不要王）
-			const int32 CivIndex = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
-			const FCivilizationHandle Civ = Run.CivList.IsValidIndex(CivIndex) ? Run.CivList[CivIndex] : FCivilizationHandle();
-			FString Want = TEXT("Ok");
-			S.TryGetStringField(TEXT("Expect"), Want);
-			const ERegimeChangeResult Got = XWRegime::Adopt(Run.World, Civ, FName(*S.GetStringField(TEXT("Id"))));
-			if (Want != GetRegimeChangeResultId(Got)) { Run.Fail(Index, FString::Printf(TEXT("adopt %s: expected %s, got %s"), *S.GetStringField(TEXT("Id")), *Want, GetRegimeChangeResultId(Got))); }
-			return true;
-		}
 		if (Check == TEXT("FaithDegree"))
 		{
 			// 对一位神的信仰度（5c）：Who、Civ（那个文明的主神）、AtLeast / AtMost
@@ -986,10 +976,6 @@ namespace XWScenario
 			const FRegimeDef* Now = XWRegime::GetCurrent(Run.World, Civ, Kind);
 			FString Text;
 			if (S.TryGetStringField(TEXT("Is"), Text) && (Now ? Now->Id.ToString() : FString()) != Text) { Run.Fail(Index, FString::Printf(TEXT("regime expected '%s', got '%s'"), *Text, Now ? *Now->Id.ToString() : TEXT(""))); }
-			int32 Number = 0;
-			if (S.TryGetNumberField(TEXT("Cooldown"), Number) && XWRegime::GetCooldownLeft(Run.World, Civ, Kind) != Number) { Run.Fail(Index, FString::Printf(TEXT("cooldown expected %d, got %d"), Number, XWRegime::GetCooldownLeft(Run.World, Civ, Kind))); }
-			bool bActive = false;
-			if (S.TryGetBoolField(TEXT("Active"), bActive) && (XWRegime::GetActive(Run.World, Civ, Kind) != nullptr) != bActive) { Run.Fail(Index, FString::Printf(TEXT("regime expected %s"), bActive ? TEXT("active") : TEXT("paused"))); }
 			if (S.TryGetStringField(TEXT("Org"), Text))
 			{
 				int32 Count = 0;
