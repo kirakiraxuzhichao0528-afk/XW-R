@@ -118,25 +118,25 @@ Resources.Lux.Cloves.Name,丁香
 # Buildings.csv
 Buildings.Palace.Name,王座
 Buildings.Monument.Name,先祖石碑
-Buildings.Granary.Name,谷仓
-Buildings.AncientWalls.Name,石垒
+Buildings.Granary.Name,粮仓
+Buildings.AncientWalls.Name,城墙
 Buildings.Shrine.Name,祈祷殿
-Buildings.Library.Name,书库
+Buildings.Library.Name,藏书室
 Buildings.Barracks.Name,兵营
 Buildings.Smithy.Name,铁匠铺
 Buildings.Grove.Name,长老之树
 Buildings.ClassicalWalls.Name,巨石城墙
 Buildings.GrandTemple.Name,大圣堂
 Buildings.ForestRetreat.Name,隐修院
-Buildings.SageAcademy.Name,贤者学会
-Buildings.KnightsHall.Name,骑士团驻地
-Buildings.Forgeworks.Name,大锻炉
+Buildings.SageAcademy.Name,图书馆
+Buildings.KnightsHall.Name,骑士团要塞
+Buildings.Forgeworks.Name,大锻造坊
 Buildings.TourneyGround.Name,竞技场
-Buildings.GuildHall.Name,行会大厅
-Buildings.Market.Name,市集
+Buildings.GuildHall.Name,商会大厅
+Buildings.Market.Name,集市
 Buildings.SandArena.Name,竞技场
-Buildings.BardStage.Name,吟游诗台
-Buildings.Dockyard.Name,造船坞
+Buildings.BardStage.Name,歌者舞台
+Buildings.Dockyard.Name,船坞
 Buildings.LordsCastle.Name,领主城堡
 Buildings.NobleManor.Name,领主城堡
 
