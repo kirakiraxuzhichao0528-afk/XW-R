@@ -4,7 +4,7 @@
 # Buildings：能建哪些楼。All = 一格一栋的楼都能建（B5 的楼表）；写楼线 Id 就只许这几条（| 分开）；空 = 不许建楼
 # Improvements：能修哪些改良（Improvements.csv 的 Id；B5 改良并成 9 种后对 Id）；空 = 不许修
 # KeepFeature：Yes = 建楼和修改良不砍掉地貌（伊格不砍树）；空 = 照现有规则先清地貌
-# Workable：Yes = 这一格本来不可工作或不可通行（山脉）对这位神的人放开；空 = 不改
+# Workable：Yes = 这一格本来不可工作（山脉、冰、火山）对这位神的人放开，只限本国领土里的格（用户 11-08 照甲）；空 = 不改。能不能走进去另见 Pathways.csv 的 WalkOn / WalkScope
 # Look：画面用哪一套模型（美术卡记需求；键 HomeLook.<Look>.Name 在文字表）
 Path,Kind,Site,Buildings,Improvements,KeepFeature,Workable,Look
 Path.Deep,Terrain,Coast,All,FishingBoats,,,Stilt

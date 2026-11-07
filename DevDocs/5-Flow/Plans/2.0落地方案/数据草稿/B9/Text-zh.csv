@@ -16,11 +16,11 @@ Ultimates.Ultimate.AllDoors.Name,万门归一
 Ultimates.Ultimate.ThousandYoung.Name,千子归巢
 Ultimates.Ultimate.EternalSleep.Desc,方圆三格的人永远睡去，城停摆成无主之城。
 Ultimates.Ultimate.YellowSign.Desc,方圆三格的人疯掉，四散奔逃或自相残杀。
-Ultimates.Ultimate.Abyss.Desc,方圆三格的陆地沉进海里。
+Ultimates.Ultimate.Abyss.Desc,方圆三格的陆地沉进海里；城毁掉，能下水的人逃走，不能的淹死。
 Ultimates.Ultimate.IceWind.Desc,方圆三格冻成雪原，人冻死。
 Ultimates.Ultimate.Consume.Desc,方圆三格烧光，变成焦土。
 Ultimates.Ultimate.Serpent.Desc,方圆三格的人变成蛇人。
-Ultimates.Ultimate.AllDoors.Desc,把方圆三格的大地连同城和人整块搬到另一处。
+Ultimates.Ultimate.AllDoors.Desc,把方圆三格的大地连同城和人整块搬到另一处，海上也行。
 Ultimates.Ultimate.ThousandYoung.Desc,方圆三格本国的人神性回满、敌人的神性被抽走，土地变得肥沃。
 OuterGods.Ghroth.Name,格赫罗斯
 OuterGods.Tulzscha.Name,图尔兹查
@@ -52,6 +52,7 @@ Monsters.Monster.Serpentfolk.Name,蛇人
 Expedition.Shub.Name,远征莎布
 Expedition.Shub.Won,门后的星空里，{Team}终结了莎布·尼古拉丝。从此不再有新的外神。
 Expedition.Shub.Lost,穿过门的人没有一个回来。
+Expedition.Shub.NeedBoth,编队里要有亚当和你自己：亚当牵引，你开门。
 GameOver.TitleYogMadness,犹格失智
 GameOver.TitleShubSlain,终结莎布
 GameOver.CauseYogMadness,犹格·索托斯失去了理智，屏障一齐撤去。

@@ -1,15 +1,16 @@
 # B2-10 草稿（2026-11-08）：扩展 Content/XW/Data/Pathways.csv。这里只列 Id 和新加的列；落地时把新列接在现有 Divinity 列后面，现有列不动
 # 依据：世界构造第十四节「神的差异第二轮」地形特色（四项：能建在哪、那里走路不减速、那里工作某产出 +1、那里常见灾害伤害减半）；犹格不给；黑山羊 Path.Shub 由 B1 加行，这里同样空着
-# HomeTerrains / HomeFeatures / HomeElevations：偏爱的地形（英文 Id，| 分开，三列取并集：格子的地形、地貌、起伏任一对上就算）。对上的格：走路按平地算、工作时 YieldBonus 那种产出 +1、DisasterHalf 那种灾害伤害减半
-# HomeNeedOwnCoast：Yes = 偏爱地形还要挨着本国领土里的一格海岸才算（克苏鲁「挨着本国海岸的深海」）
+# HomeTerrains / HomeFeatures / HomeElevations：偏爱的地形（英文 Id，| 分开，三列取并集：格子的地形、地貌、起伏任一对上就算）。对上的格：走路按平地算（前提是走得进去，见 WalkOn）、工作时 YieldBonus 那种产出 +1、DisasterHalf 那种灾害伤害减半
+# WalkOn：照常谁都走不了的地形或起伏，对这位神的人放开（| 分开）。空 = 不放开
+# WalkScope：放开到哪。EnterFromOwn = 只能从本国领土里的格踏进去，进去以后不限远近、上岸处不限（克苏鲁：从本国任何一段海岸下深海，用户 11-08 定）；OwnTerritory = 只限本国领土里的那几格（哈斯塔的山，用户 11-08 照甲）
 # YieldBonus：产出种类 Id（TerrainYields.csv 的列名）；数在 Params.csv 的 Pathway.HomeYieldBonus（占位 1）
 # DisasterHalf：灾害 Id；Flood 现有（Disasters.csv）；Volcano / Earthquake / Fire 是 B5 灾害重做才有的种类（Id 占位）；空 = 不减
 # BuildOn：别人建不了、这位神的人能建楼和改良的地形（细则在同目录 HomeBuildSites.csv；规则跟 B5 的一格一栋一起做）
-Id,HomeTerrains,HomeFeatures,HomeElevations,HomeNeedOwnCoast,YieldBonus,DisasterHalf,BuildOn
-Path.Yog,,,,,,,
-Path.Slumber,Ocean,,,Yes,Culture,Flood,Ocean
-Path.Yellow,,,Mountains,,Science,Earthquake,Mountains
-Path.Deep,Coast | Lake,,,,Food,Flood,Coast | Lake
-Path.Wind,Tundra | Snow,Ice,,,Production,,Snow | Ice
-Path.Ember,Desert,Volcano | VolcanicSoil,,,Production,Volcano,Volcano
-Path.Scale,,Rainforest | Marsh,,,Food,Fire,Rainforest | Marsh
+Id,HomeTerrains,HomeFeatures,HomeElevations,WalkOn,WalkScope,YieldBonus,DisasterHalf,BuildOn
+Path.Yog,,,,,,,,
+Path.Slumber,Ocean,,,Coast | Ocean,EnterFromOwn,Culture,Flood,Ocean
+Path.Yellow,,,Mountains,Mountains,OwnTerritory,Science,Earthquake,Mountains
+Path.Deep,Coast | Lake,,,,,Food,Flood,Coast | Lake
+Path.Wind,Tundra | Snow,Ice,,,,Production,,Snow | Ice
+Path.Ember,Desert,Volcano | VolcanicSoil,,,,Production,Volcano,Volcano
+Path.Scale,,Rainforest | Marsh,,,,Food,Fire,Rainforest | Marsh

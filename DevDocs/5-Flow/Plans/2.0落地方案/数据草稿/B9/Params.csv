@@ -24,4 +24,5 @@ Add,Ultimate,WorldGrievance,60,B8-14 / B9-7 默认：用完全世界每一国对
 Add,Expedition,ShubCost,4000,B9-9 远征莎布花主角个人账多少神性（占位，比一次大招多一倍）
 Add,Expedition,ShubStrength,10,B9-9 莎布的强度（单位：一位天使；外神是 5）
 Add,Expedition,MaxTeam,8,B9-9 穿门的编队最多几人
+Add,Expedition,RequireAdamAndYog,1,B9-9 编队里必须有亚当（血脉牵引）和主角（开门）：1 = 两人都得在（用户 11-08 照甲）；两人死在星空那一层就是结局之一
 Add,Expedition,AdamProposeYears,5,B9-9 条件够了以后亚当每隔几年在奏章里提一次（C1 接）

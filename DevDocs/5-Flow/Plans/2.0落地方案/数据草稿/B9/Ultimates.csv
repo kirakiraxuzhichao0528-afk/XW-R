@@ -2,16 +2,18 @@
 # 依据：世界构造第十四节「神的差异第二轮」称号与大招表（半径 3、花一大笔神性、永久改地图；不能挡；用完全世界对这一国记一笔大怨）；总纲「万门归一」；第 1 层收尾（千子归巢：神性回补、扣神性、沃土）
 # Path：途径 Id（犹格 = 主角、黑山羊 Path.Shub = 亚当，B1 加行）；称号在文字表 God.<途径>.Trait
 # Ops：原子操作，按顺序做，| 分开（B9-6 新模块 XWUltimates 认这些 Id）：
-#   People:Sleep 范围里的人永远睡去（成无主、不再行动）· People:Madden 人疯掉（四散或自相残杀）· People:Freeze 冻死 · People:Burn 烧死 · People:Serpent 变成蛇人（Monsters.csv Monster.Serpentfolk）
-#   City:Orphan 城停摆成无主之城 · City:Burn 城里的楼全毁 · Terrain:Ocean 陆地变水格（城、改良、资源照 README 分叉 4）· Terrain:Snow 变雪原 · Feature:VolcanicSoil 变火山土（焦土）· Terrain:Grassland 变草原（沃土）
-#   Move:Region 把这一片（格、城、人、改良、河）整块换到目标处，覆盖目标同范围（万门归一）· Divinity:Drain 范围里的敌方人扣神性 · Divinity:Restore 范围里本国的人回满神性
-# Cost：花用的人个人账上多少神性（占位；准神凝聚天花板 2520，一大笔 = 2000）；Radius：半径（格）
+#   People:Sleep 范围里的人永远睡去（成无主、不再行动）· People:Madden 人疯掉（四散或自相残杀）· People:Freeze 冻死 · People:Burn 烧死 · People:Serpent 变成蛇人（Monsters.csv Monster.Serpentfolk）：人算死，经历写「化为蛇人」，理性回树（用户 11-08 照甲）
+#   People:Drown 城沉了以后能下水的人（按移动规则能站在水格的：会飞的、近海涉水够得着的、克苏鲁的人）逃到最近的本国城，不能的淹死（用户 11-08 定；本国没城了的照亡国的人处置）
+#   City:Orphan 城停摆成无主之城 · City:Burn 城里的楼全毁 · City:Destroy 城毁掉（格上不留城）· Terrain:Ocean 陆地变水格 · Terrain:Snow 变雪原 · Feature:VolcanicSoil 变火山土（焦土）· Terrain:Grassland 变草原（沃土）
+#   改地形的操作（Terrain:* / Feature:*）一律：格上的改良毁掉、资源留着（C0-10 不动资源种类，只改格）；城怎么办只看这一行有没有 City:*（用户 11-08 照甲）
+#   Move:Region 把这一片（格、城、人、改良、河）整块换到目标处，覆盖目标同范围；目标处玩家挑，可以在海上（用户 11-08 定），那一片海就被这块地盖掉；跨边界的河截断（万门归一）· Divinity:Drain 范围里的敌方人扣神性 · Divinity:Restore 范围里本国的人回满神性
+# Cost：花用的人身上多少神性（用户 11-08 照甲：不是个人账）。草稿按扣神性上限 DivinityCap 写（慢的那层，靠凝聚慢慢回，用完要回补很多年；当前神性 BoundReason 跟着压到新上限以下）；占位：准神凝聚天花板 2520，一大笔 = 2000。Radius：半径（格）
 # Grievance：用完全世界每一国对用的那一国记多少怨（亚当和主角的也记：世界不认识玩家）
 # Mythic：Yes = 要先开神话形态（PersonTypes.h bMythicFormActive，现在没人写 true；B9-7 接上）
 Id,Path,Radius,Cost,Ops,Grievance,Mythic
 Ultimate.EternalSleep,Path.Slumber,3,2000,People:Sleep | City:Orphan,60,Yes
 Ultimate.YellowSign,Path.Yellow,3,2000,People:Madden,60,Yes
-Ultimate.Abyss,Path.Deep,3,2000,Terrain:Ocean,60,Yes
+Ultimate.Abyss,Path.Deep,3,2000,Terrain:Ocean | City:Destroy | People:Drown,60,Yes
 Ultimate.IceWind,Path.Wind,3,2000,Terrain:Snow | People:Freeze,60,Yes
 Ultimate.Consume,Path.Ember,3,2000,People:Burn | City:Burn | Feature:VolcanicSoil,60,Yes
 Ultimate.Serpent,Path.Scale,3,2000,People:Serpent,60,Yes
