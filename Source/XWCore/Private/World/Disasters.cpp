@@ -44,7 +44,6 @@ namespace
 	int32 TurnsPerYear(const FXWWorld& World) { return FMath::Max(1, World.AgingParams.TurnsPerYear); }
 	const FName SourceKind(TEXT("Disaster"));
 	const FName CapEffect(TEXT("DivinityCapPct"));
-	const FName WardEffect(TEXT("PlagueWard"));
 
 	// --- 灾害表 -------------------------------------------------------------------
 
@@ -116,11 +115,6 @@ namespace
 		return N;
 	}
 
-	bool HasWard(const FXWWorld& World, FCityHandle City)
-	{
-		return XWModifiers::Get(World, FModifierTarget::OfCity(City), WardEffect).bFlag;
-	}
-
 	/** 城里的人神性上限掉几成（百分数，正数） */
 	float CityCapLoss(const FXWWorld& World, FCityHandle City)
 	{
@@ -128,7 +122,7 @@ namespace
 		if (Level <= 0) { return 0.0f; }
 		const FDisasterParams& P = Params();
 		const float Loss = Level >= 2 ? P.PlagueCapHeavy : P.PlagueCapLight;
-		return HasWard(World, City) ? Loss * P.WardCapShare : Loss;
+		return Loss;   // 医馆的防疫 2026-11-08 随医院删（D3-2）
 	}
 
 	/** 染病的人此刻在哪座城（在城里，或站在城中心那格） */
@@ -383,7 +377,7 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind, int32 L
 		D.PlagueUntil = Turn + FMath::Max(1, Rng.RandRange(Def->MinTurns, Def->MaxTurns));
 		const TArray<FPersonHandle> People = City->Citizens;   // 先拷一份：死人会改名单
 		for (FPersonHandle H : People) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), P.PlagueTerror, TEXT("Plague")); }
-		if (Level >= 2 && !HasWard(World, CityHandle))   // 重疫：凡人里老人、孩子各几成死（医馆的城不死人）
+		if (Level >= 2)   // 重疫：凡人里老人、孩子各几成死（医馆的防疫 2026-11-08 删，D3-2）
 		{
 			for (FPersonHandle H : People)
 			{

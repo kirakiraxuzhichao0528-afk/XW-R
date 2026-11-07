@@ -49,7 +49,6 @@
 #include "World/Memorials.h"
 #include "World/MoveOrders.h"
 #include "World/Combat.h"
-#include "World/DistrictAdjacency.h"
 #include "World/ProductionQueue.h"
 #include "World/Projects.h"
 #include "World/ProjectTypes.h"
@@ -397,8 +396,7 @@ namespace
 				Probe.Type = Parts.DistrictType;
 				Probe.TileIndex = Tile;
 				Probe.City = Obs.City;
-				Probe.Pathway = World.GetDistrictPathwayFor(City.Civilization, Parts.DistrictType);   // 神的专属区域
-				const float Adj = YieldValue(XWAdjacency::Compute(Probe, World.GetMap(), World.GetGrid(), World.GetDistricts()), Civ);
+				const float Adj = 0.0f;   // 相邻加成 2026-11-08 删（D3-3）：取格号最小的那格
 				if (Adj > BestAdj) { BestAdj = Adj; BestTile = Tile; }
 			}
 			FXWCommand C;
@@ -2164,8 +2162,7 @@ namespace
 				FTile After = Seen;
 				After.Improvement = XWImprovements::FindId(Def.Id);
 				After.bImprovementPillaged = false;
-				const FYields AfterYields = FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress)
-					+ FYieldTable::ComputeSameNeighborYields(Knowledge->GetBelievedMap(), Tile, After.Improvement);   // 同类改良相邻（L2a-5b）
+				const FYields AfterYields = FYieldTable::GetPlaceholder().ComputeTileYields(After, &Civ->Progress);
 				const float Gain = XWAIRules::WeightedYield(AfterYields, Civ) - Before;
 				const bool bWorked = Worked.Contains(Tile);
 				float Score = Gain * (bWorked ? WorkedBonus : 1.0f);

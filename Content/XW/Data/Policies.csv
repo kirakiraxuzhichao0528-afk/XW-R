@@ -4,7 +4,7 @@
 # 名字、说明在文字表 Data.csv，键 Policies.<Id>.Name / Description。数值都是占位
 Id,Group,Territory,AIWeight,MinYears,Effects,Leans,Note
 Policy.Elders.Pilgrimage,,,1,2,Yield.Faith +2 | Within:Hex3/Landmark ; Housing +1 | Within:Hex3/Landmark,YieldWeight Faith ×1.2 | DistrictPriority HolySite ×1.2 | Threshold MaxTrialTeams +1 | Threshold TrialMaxDistance ×1.3,
-Policy.Elders.Synoecism,,,1,2,AdjacencyPct +25,YieldWeight Science ×1.15 | YieldWeight Culture ×1.15 | DistrictPriority Campus ×1.2 | Threshold MaxSettlers -1,
+Policy.Elders.Synoecism,,,1,2,,YieldWeight Science ×1.15 | YieldWeight Culture ×1.15 | DistrictPriority Campus ×1.2 | Threshold MaxSettlers -1,
 Policy.Elders.Rites,,,1,2,OracleRewardPct +25 ; Yield.Faith +1 | Capital ; Yield.Gold +1 | Capital,YieldWeight Faith ×1.15 | YieldWeight Divinity ×1.3 | DistrictPriority HolySite ×1.2,
 Policy.Abdication.Siege,,,1,2,CityAttackDamagePct +15,YieldWeight Production ×1.2 | DistrictPriority Encampment ×1.3 | Threshold MaxExpeditions +1 | ResearchUnlock Equipment ×1.2,
 Policy.Abdication.Hunt,,,1,2,MonsterDamagePct +25 ; TrialRewardPct +25,Threshold MaxExpeditions +1 | Threshold MaxTrialTeams +1 | Threshold TrialMaxDistance ×1.3,

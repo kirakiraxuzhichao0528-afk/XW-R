@@ -214,7 +214,6 @@
 | `XWCore:World/Dialogue` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `XWCore:World/Diplomacy` | [LAND.Diplomacy](NATIONS/外交.md) |
 | `XWCore:World/Disasters` | [LAND.Disasters](WORLD/灾害.md) |
-| `XWCore:World/DistrictAdjacency` | [LAND.Districts](ECON/建筑.md) |
 | `XWCore:World/DivineState` | [YOG.Gods](GODS/神.md) |
 | `XWCore:World/DivinityFlow` | [YOG.Gods](GODS/神.md) |
 | `XWCore:World/Documents` | [BASE.Documents](WORLD/文书与案.md) |
@@ -342,7 +341,6 @@
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `Data/DialogueIntents.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/Disasters.csv` | [LAND.Disasters](WORLD/灾害.md) |
-| `Data/DistrictAdjacency.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/Districts.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/DossierEvents.csv` | [BASE.Experience](SOCIETY/经历.md) |
 | `Data/Edicts.csv` | [COURT.Edicts](COURT/敕令.md) |

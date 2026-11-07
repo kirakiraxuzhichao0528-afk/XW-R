@@ -122,8 +122,6 @@ struct FImprovementDef
 	/** 档（远古 1、古典 2、蒸汽 3）：派人修要花的金币（`District.ImprovementGoldTier<档>`）与工期（差事 `TileWork<档>`） */
 	int32 Tier = 1;
 
-	/** 同类改良相邻：每 2 个相邻的同类改良加一次这些产出，最多 `District.SameNeighborMaxTimes` 次（在格产出里算） */
-	FYields SameNeighborYields;
 
 	/** 山脉通道（穿山隧道）。消费者：移动系统（现成） */
 	bool bMountainPass = false;

@@ -34,7 +34,7 @@ namespace
 			TEXT("ImprovedResources"), TEXT("PowerOutput"), TEXT("RequiresWater"),
 			TEXT("DamageTakenPct"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
 			TEXT("Placement"),
-			TEXT("Tier"), TEXT("SameNeighborYields"), TEXT("HaltsEnemies") };
+			TEXT("Tier"), TEXT("HaltsEnemies") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -66,7 +66,6 @@ namespace
 			// 地块经营（第一版落地 L2a-5b）：档、同类相邻、哨堡挡人
 			XWData::ParseIntOrZero(T, Row, C(TEXT("Tier")), D.Tier, OutErrors);
 			if (D.Tier < 1 || D.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1, 2 or 3")); }
-			XWData::ParseYieldsCell(T, Row, C(TEXT("SameNeighborYields")), D.SameNeighborYields, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("HaltsEnemies")), D.bHaltsEnemies, OutErrors);
 
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);

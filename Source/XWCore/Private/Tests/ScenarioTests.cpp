@@ -37,7 +37,6 @@
 #include "Entity/DistrictRegistry.h"
 #include "World/MoveOrders.h"
 #include "World/Projects.h"
-#include "World/DistrictAdjacency.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Combat.h"
 #include "World/EffectExecutor.h"
@@ -3576,17 +3575,6 @@ namespace XWScenario
 					if (D.Value != C.Value) { Run.Marks.Add(FString::Printf(TEXT("#Route%s>%s"), *C.Key, *D.Key), XWTrade::GetRouteGold(Run.World, C.Value, D.Value)); }
 				}
 			}
-			{   // 各区域的相邻加成（相邻加成系统，2026-10-02）
-				TArray<FDistrictHandle> All;
-				for (const TPair<FString, FCityHandle>& C : Run.Cities) { TArray<FDistrictHandle> Of; Run.World.GetDistricts().GetDistrictsOf(C.Value, Of); All.Append(Of); }
-				for (FDistrictHandle DH : All)
-				{
-					const FDistrict* D = Run.World.GetDistricts().Find(DH);
-					if (!D) { continue; }
-					const FYields Adj = XWAdjacency::Get(Run.World.GetDistricts(), DH, Run.World.GetMap(), Run.World.GetGrid());
-					for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Run.Marks.Add(FString::Printf(TEXT("#Adj%d%s"), D->TileIndex, GetYieldId((EYieldType)I)), Adj.Values[I]); }
-				}
-			}
 			for (const TPair<FString, FPersonHandle>& Pp : Run.People)   // 人的几项数（ER-6-11f b3）
 			{
 				if (!Run.World.GetEntities().FindPerson(Pp.Value)) { continue; }
@@ -4370,27 +4358,6 @@ namespace XWScenario
 			const int32 Got = Civ ? Civ->SkillBlueprints.Num() : -1;
 			const int32 Want = (int32)S.GetNumberField(TEXT("Count"));
 			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("blueprints expected %d, got %d"), Want, Got)); }
-		}
-		else if (Check == TEXT("Adjacency"))
-		{
-			// 一格上区域的相邻加成（2026-10-02）：Tile、Yield，加 Value（绝对值）或 Gain（比上次 Mark 多多少）
-			const int32 AT = TileAt(Run, S, TEXT("Tile"));
-			const FDistrictHandle DH = Run.World.GetDistricts().GetDistrictAt(AT);
-			EYieldType Yield = EYieldType::Food;
-			if (!DH.IsSet() || !XWData::FindEnumByName(S.GetStringField(TEXT("Yield")), &GetYieldId, Yield)) { Run.Fail(Index, TEXT("no district on this tile, or bad yield name")); return; }
-			const float Got = XWAdjacency::Get(Run.World.GetDistricts(), DH, Run.World.GetMap(), Run.World.GetGrid()).Values[(int32)Yield];
-			double Want = 0.0;
-			if (S.TryGetNumberField(TEXT("Value"), Want))
-			{
-				if (!FMath::IsNearlyEqual(Got, (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("adjacency bonus expected %.2f, got %.2f"), Want, Got)); }
-			}
-			else
-			{
-				const float* Marked = Run.Marks.Find(FString::Printf(TEXT("#Adj%d%s"), AT, GetYieldId(Yield)));
-				Want = S.GetNumberField(TEXT("Gain"));
-				const float Gain = Marked ? Got - *Marked : Got;
-				if (!FMath::IsNearlyEqual(Gain, (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("adjacency bonus expected +%.2f, got +%.2f (now %.2f)"), Want, Gain, Got)); }
-			}
 		}
 		else if (Check == TEXT("HitVs"))
 		{

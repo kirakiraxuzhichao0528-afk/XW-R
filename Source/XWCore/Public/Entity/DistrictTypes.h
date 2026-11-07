@@ -218,19 +218,6 @@ struct FDistrict
 
 	FCityHandle City;
 
-	/**
-	 * ⭐ 缓存下来的相邻加成。
-	 *
-	 * ⚠️ 这是**派生数据**，由相邻系统维护。
-	 *    缓存的理由：相邻加成的计算要扫一圈邻居，而每回合每座城的每个区域
-	 *    都要用到它 —— AI 那边会放大几十倍。
-	 *
-	 *    但缓存**必须能局部失效**：地块一变就全量重算的话，缓存等于没有。
-	 */
-	FYields CachedAdjacency;
-
-	/** 缓存是否有效。true 时下次读取会重算 */
-	bool bAdjacencyDirty = true;
 
 	/**
 	 * 建在这个区域上的建筑。
@@ -288,13 +275,6 @@ struct FDistrict
 		Ar << District.Pathway;
 		Ar << District.Specialists;
 
-		// ⚠️ CachedAdjacency 与 bAdjacencyDirty **不进存档** ——
-		//    它们是派生数据，读档后重算一次即可。
-		//    存了就会出现"存档里的缓存和当时的地图对不上"这种没法查的问题。
-		if (Ar.IsLoading())
-		{
-			District.bAdjacencyDirty = true;
-		}
 
 		return Ar;
 	}
@@ -331,8 +311,6 @@ struct FDistrictParams
 	/** 地块经营的期限 = 差事种类的默认回合 × 这个数 */
 	int32 TileWorkDeadlineFactor;
 
-	/** 同类改良相邻最多加几次 */
-	int32 SameNeighborMaxTimes;
 
 	/** 买东西的价 = 剩余生产力 × 这几个数（玩家介入 A-8c 从代码挪进表；金币 4、信仰 2 照 civilopedia，神性 1 占位） */
 	float PurchaseGoldPerProduction;

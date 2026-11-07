@@ -102,7 +102,6 @@ namespace
 		V.Field(TEXT("ImprovementGoldTier2"), P.ImprovementGoldTier2);
 		V.Field(TEXT("ImprovementGoldTier3"), P.ImprovementGoldTier3);
 		V.Field(TEXT("TileWorkDeadlineFactor"), P.TileWorkDeadlineFactor);
-		V.Field(TEXT("SameNeighborMaxTimes"), P.SameNeighborMaxTimes);
 		V.Field(TEXT("PurchaseGoldPerProduction"), P.PurchaseGoldPerProduction);
 		V.Field(TEXT("PurchaseFaithPerProduction"), P.PurchaseFaithPerProduction);
 		V.Field(TEXT("PurchaseDivinityPerProduction"), P.PurchaseDivinityPerProduction);
@@ -591,7 +590,6 @@ namespace
 		V.Field(TEXT("TravelerInfect"), P.TravelerInfect);
 		V.Field(TEXT("TravelerSpread"), P.TravelerSpread);
 		V.Field(TEXT("BattleSpread"), P.BattleSpread);
-		V.Field(TEXT("WardCapShare"), P.WardCapShare);
 		V.Field(TEXT("QuarantineAnger"), P.QuarantineAnger);
 		V.Field(TEXT("ReliefRepairGold"), P.ReliefRepairGold);
 		V.Field(TEXT("ReliefFoodGold"), P.ReliefFoodGold);

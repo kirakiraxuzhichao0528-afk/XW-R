@@ -18,7 +18,6 @@ District,ImprovementGoldTier1,40,派人修一档（远古）改良开工时付�
 District,ImprovementGoldTier2,60,派人修二档（古典）改良开工时付的金币
 District,ImprovementGoldTier3,90,派人修三档（蒸汽）改良开工时付的金币
 District,TileWorkDeadlineFactor,2,地块经营的期限 = 差事种类的默认回合 × 这个数
-District,SameNeighborMaxTimes,3,同类改良相邻：每 2 个相邻的同类改良加一次产出，最多加这么多次
 Specialist,FaithPerSpecialist,1,每个专家额外产出多少信仰（占位；顶替伟人点数）
 Specialist,SlotsPerBuilding,1,每栋建筑给几个专家位（文明6：1）
 Specialist,MaxPerDistrict,3,每种专家最多几个（真文明6 规则：3，已核实）
@@ -736,7 +735,6 @@ Disaster,RouteSpreadHeavy,0.2,同上（重）
 Disaster,TravelerInfect,0.05,从疫城出发、在地图上的人每回合几成染病
 Disaster,TravelerSpread,0.2,染病的人进了别的城（在城里或站在城中心）：那座城每回合几成染上（轻疫）
 Disaster,BattleSpread,0.05,战斗区域里有染病的人：同区域的人每人每回合几成染上
-Disaster,WardCapShare,0.5,医馆（效果「防疫」）：上限掉的乘它
 Disaster,QuarantineAnger,10,闭城：城里的人心境「愤怒」+
 Disaster,ReliefRepairGold,1,估赈济：洪水毁的改良每件按修理费 × 它折金
 Disaster,ReliefFoodGold,1,估赈济：洪水冲掉的存粮每点折金

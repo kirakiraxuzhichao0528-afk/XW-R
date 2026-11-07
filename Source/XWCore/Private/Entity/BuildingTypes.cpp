@@ -44,7 +44,7 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"), TEXT("Effects"),
 			TEXT("SpecialistSlots"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
-			TEXT("NeighborYields"), TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor"),
+			TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor"),
 			};
 
 		TArray<FString> Districts;
@@ -72,7 +72,6 @@ namespace
 			D.Effects = T.Get(Row, C(TEXT("Effects"))).TrimStartAndEnd();
 			D.Craft = IdCell(Row, C(TEXT("Craft")));
 
-			XWData::ParseYieldsCell(T, Row, C(TEXT("NeighborYields")), D.NeighborYields, OutErrors);
 
 			XWData::ParseIntOrZero(T, Row, C(TEXT("SpecialistSlots")), D.SpecialistSlots, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
@@ -81,9 +80,9 @@ namespace
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
 			D.Slot = IdCell(Row, C(TEXT("Slot")));
 			D.SlotFor = IdCell(Row, C(TEXT("SlotFor")));
-			if (!D.Slot.IsNone() && D.Slot != TEXT("Religion") && D.Slot != TEXT("Polity") && D.Slot != TEXT("Domain"))
+			if (!D.Slot.IsNone() && D.Slot != TEXT("Domain"))
 			{
-				OutErrors.Add(T.Where(Row, TEXT("Slot")) + TEXT(" must be Religion / Polity / Domain"));
+				OutErrors.Add(T.Where(Row, TEXT("Slot")) + TEXT(" must be Domain"));
 			}
 
 			if (OutErrors.Num() == ErrorsBefore)

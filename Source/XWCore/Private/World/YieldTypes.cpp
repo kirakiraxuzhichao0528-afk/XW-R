@@ -135,7 +135,6 @@ FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
 	{
 		return Result;   // 神迹格自己不吃相邻神迹
 	}
-	Result += ComputeSameNeighborYields(Map, TileIndex, Tile.GetWorkingImprovement());
 
 	// ⭐ 相邻神迹：同一个神迹对这一格只算一次（它可能有好几格挨着这格）
 	TArray<int32> Neighbors;
@@ -160,21 +159,6 @@ FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
 	}
 
 	return Result;
-}
-
-FYields FYieldTable::ComputeSameNeighborYields(const FWorldMap& Map, int32 TileIndex, FImprovementId Improvement)
-{
-	const FImprovementDef* Def = XWImprovements::Find(Improvement);
-	if (!Def || Def->SameNeighborYields.IsZero()) { return FYields(); }
-	TArray<int32> Neighbors;
-	Map.GetGrid().GetNeighbors(TileIndex, Neighbors);
-	int32 Same = 0;
-	for (int32 Near : Neighbors)
-	{
-		if (Near != INDEX_NONE && XWImprovements::IsKind(Map.GetTile(Near).GetWorkingImprovement(), Def->GetBaseKind())) { ++Same; }
-	}
-	const int32 Times = FMath::Min(Same / 2, FMath::Max(0, XWParams::Get<FDistrictParams>().SameNeighborMaxTimes));
-	return Times > 0 ? Def->SameNeighborYields * (float)Times : FYields();
 }
 
 namespace

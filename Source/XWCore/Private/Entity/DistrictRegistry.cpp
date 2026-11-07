@@ -197,7 +197,6 @@ FDistrictHandle FDistrictRegistry::PlaceDistrict(FCityHandle CityHandle, int32 T
 	District.Type = Type;
 	District.TileIndex = TileIndex;
 	District.City = CityHandle;
-	District.bAdjacencyDirty = true;
 
 	const FDistrictHandle Handle = Districts.Add(MoveTemp(District));
 	if (!Handle.IsSet())
@@ -321,7 +320,6 @@ void FDistrictRegistry::InvalidateAdjacencyNear(int32 TileIndex, const FHexGrid&
 		{
 			if (FDistrict* District = Districts.Find(*Handle))
 			{
-				District->bAdjacencyDirty = true;
 			}
 		}
 	}
@@ -335,7 +333,6 @@ void FDistrictRegistry::InvalidateAllAdjacency()
 	{
 		if (FDistrict* District = Districts.Find(Handle))
 		{
-			District->bAdjacencyDirty = true;
 		}
 	}
 }
@@ -680,7 +677,6 @@ FDistrictHandle FDistrictRegistry::AddPrebuiltDistrict(FDistrict&& District)
 		return FDistrictHandle();
 	}
 
-	District.bAdjacencyDirty = true;
 
 	const FDistrictHandle Handle = Districts.Add(MoveTemp(District));
 	if (!Handle.IsSet())

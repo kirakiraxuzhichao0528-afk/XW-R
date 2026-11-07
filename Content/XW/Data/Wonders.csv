@@ -24,7 +24,7 @@ LascauxCave,Path.Torpor,180,Hex3,,,Hills,,Yield.Culture 2 ; Yield.Faith 1 ; Skil
 Petra,Path.Torpor,300,Hex3,Desert,,Flat,,TileYield.Food 2 | Terrain:Desert | !Feature:Floodplains ; TileYield.Gold 2 | Terrain:Desert | !Feature:Floodplains ; TileYield.Production 1 | Terrain:Desert | !Feature:Floodplains
 OxfordUniversity,Path.Torpor,450,Hex3,Grassland | Plains,,,NearDistrict:Campus,YieldPct.Science 20 ; SkillResearchPoints 2
 TempleOfArtemis,Path.Wind,180,Hex3,,,,NearImprovement:Camp,Yield.Food 3 ; Housing 2 ; TileYield.Gold 1 | Improvement:Camp ; TileYield.Gold 1 | Improvement:Pasture
-MachuPicchu,Path.Wind,300,Hex3,,,,High,Yield.Gold 4 ; AdjacencyPct 25
+MachuPicchu,Path.Wind,300,Hex3,,,,High,Yield.Gold 4
 GoldenGateBridge,Path.Wind,450,Hex3,,,Flat,Sea,Serenity 3 ; TradeRoutePct 20 ; Movement 1
 OracleOfDelphi,Path.Yellow,180,Hex3,,,Hills,,Yield.Culture 1 ; Yield.Faith 2 ; Yield.Divinity 1
 Colosseum,Path.Yellow,300,Hex3,,,Flat,NearCenter,Yield.Culture 2 ; Serenity 1 ; Serenity 1 | >Civ

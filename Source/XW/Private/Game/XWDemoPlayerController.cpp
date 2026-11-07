@@ -53,7 +53,6 @@
 #include "World/Combat.h"
 #include "UI/SXWBattleBar.h"
 #include "UI/SXWMapLabelLayer.h"
-#include "World/DistrictAdjacency.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/WorldEvents.h"
 #include "Vision/CivilizationKnowledge.h"
@@ -2297,16 +2296,6 @@ namespace
 {
 	const FLinearColor PlaceFill(0.30f, 0.72f, 0.40f, 0.32f);   // 能放的格：淡绿
 
-	/** 一种区域放在这一格的相邻加成（预览：造一个不登记的区域去算） */
-	FYields PreviewAdjacency(const FXWWorld& World, EDistrictType Type, FCityHandle City, int32 Tile, TArray<FAdjacencyBreakdownEntry>* OutBreakdown = nullptr)
-	{
-		FDistrict D;
-		D.Type = Type;
-		D.TileIndex = Tile;
-		D.City = City;
-		if (const FCity* C = World.GetCities().Find(City)) { D.Pathway = World.GetDistrictPathwayFor(C->Civilization, Type); }   // 神的专属区域多出来的相邻加成（神的专属区域）
-		return XWAdjacency::Compute(D, World.GetMap(), World.GetGrid(), World.GetDistricts(), OutBreakdown);
-	}
 }
 
 void AXWDemoPlayerController::BeginPlacement(const FXWCityPanelEntry& Entry)
@@ -2323,14 +2312,6 @@ void AXWDemoPlayerController::BeginPlacement(const FXWCityPanelEntry& Entry)
 	{
 		MapHighlights->TileFills.Add(Tile, Entry.bAim ? XWHighlightColors::Attack : Entry.bLeave ? XWHighlightColors::Move : Entry.bWork ? XWHighlightColors::Selected : PlaceFill);   // 出城（A-8d）青蓝、城出手（A-8e）朱砂
 		if (Entry.bLeave || Entry.bAim || Entry.bWork || !Entry.PlaceWonder.IsNone()) { continue; }   // 出城、城出手、构筑神迹、主角能力没有相邻加成
-		// 只标这种区域的主产出（加得最多的那一种），越大越亮（用户 2026-10-09 定甲）
-		const FYields Y = PreviewAdjacency(*World, Entry.PlaceDistrict, Entry.Command.City, Tile);
-		float Best = 0.0f;
-		for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { Best = FMath::Max(Best, Y.Get((EYieldType)I)); }
-		FXWHighlightMarker& M = MapHighlights->Markers.AddDefaulted_GetRef();
-		M.Tile = Tile;
-		M.Label = FString::Printf(TEXT("+%.0f"), Best);
-		M.Color = Best >= 3.0f ? XWColors::GoldHi : Best >= 2.0f ? XWColors::Gold : Best >= 1.0f ? XWColors::Paper : XWColors::PaperDim;
 	}
 }
 
@@ -2416,19 +2397,6 @@ void AXWDemoPlayerController::FillPlacementLines()
 	if (PlaceEntry.PlaceTiles.Contains(Hover))
 	{
 		BattlePreviewLines.Add(XWText::Str(TEXT("Demo.CanPlaceHere")));
-		if (PlaceEntry.PlaceWonder.IsNone())
-		{
-			TArray<FAdjacencyBreakdownEntry> Breakdown;
-			const FYields Y = PreviewAdjacency(*World, PlaceEntry.PlaceDistrict, PlaceEntry.Command.City, Hover, &Breakdown);
-			FString Sum;
-			for (int32 I = 0; I < (int32)EYieldType::Num; ++I) { if (Y.Get((EYieldType)I) != 0.0f) { Sum += FString::Printf(TEXT("%s%s %+.0f"), Sum.IsEmpty() ? TEXT("") : TEXT(" · "), GetYieldName((EYieldType)I), Y.Get((EYieldType)I)); } }
-			BattlePreviewLines.Add(Sum.IsEmpty() ? XWText::Str(TEXT("CityPanel.AdjacencyNone")) : XWText::Fmt(TEXT("CityPanel.Adjacency"), TEXT("Bonus"), FText::FromString(Sum)));
-			for (const FAdjacencyBreakdownEntry& B : Breakdown)
-			{
-				if (B.Amount == 0.0f) { continue; }
-				BattlePreviewLines.Add(FString::Printf(TEXT("  %s × %d → %s %+.1f"), GetAdjacencySourceName(B.Source), B.Count, GetYieldName(B.Yield), B.Amount));
-			}
-		}
 		BattlePreviewLines.Append(PlacementWarnings(Hover));
 		return;
 	}

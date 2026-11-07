@@ -1155,7 +1155,6 @@ bool AllowsSlotBuilding(const FXWWorld& World, FCityHandle CityHandle, const FBu
 	const FCity* City = World.GetCities().Find(CityHandle);
 	const FRegimeDef* Polity = City ? XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity) : nullptr;
 	if (!Polity || Polity->Id != Def.SlotFor) { return false; }
-	if (Def.Slot == TEXT("Polity")) { return true; }
 	if (Def.Slot == TEXT("Domain"))   // 领地格：城主是诸侯王或贵族家主（一、二级里会世袭或分封的那几种）
 	{
 		const FRegimeOfficeDef* O = GetOffice(World, XWGovernor::GetGovernor(World, *City));

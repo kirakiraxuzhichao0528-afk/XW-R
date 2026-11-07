@@ -12,7 +12,6 @@
 #include "World/CombatStats.h"
 #include "World/BattleState.h"
 #include "World/Bonds.h"
-#include "World/DistrictAdjacency.h"
 #include "World/YogStart.h"
 #include "World/MoveOrders.h"
 #include "World/Diplomacy.h"
@@ -1767,9 +1766,8 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	FYields Total = XWCityYields::ComputeCityYields(
 		City, Cities, GetMap(), FYieldTable::GetPlaceholder(), GrowthParams, Viewer);
 
-	// --- 区域：基础产出 + 相邻加成（相邻加成再乘效果骨架的 AdjacencyPct：方略 · 合村为城，5h）---
+	// --- 区域：基础产出（相邻加成 2026-11-08 删，D3-3）---
 	{
-		const float AdjacencyScale = FMath::Max(0.0f, 1.0f + XWModifiers::Get(*this, FModifierTarget::OfCity(City), TEXT("AdjacencyPct")).Percent / 100.0f);
 		TArray<FDistrictHandle> Handles;
 		Districts.GetDistrictsOf(City, Handles);
 		for (FDistrictHandle Handle : Handles)
@@ -1777,53 +1775,12 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			if (const FDistrict* District = Districts.Find(Handle))
 			{
 				Total += XWDistrict::GetBaseYields(District->Type);
-				const FYields Adj = XWAdjacency::Get(MutableDistricts, Handle, GetMap(), GetGrid());
-				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Total.Values[Y] += Adj.Values[Y] * AdjacencyScale; }
 			}
 		}
 	}
 
 	// --- 建筑（3d-3 起走效果骨架：`Buildings.csv` 的 Effects，含旧日方尖碑「全城不分心 +1 文化」）---
 	Total += XWModifiers::GetYields(*this, FModifierTarget::OfCity(City));
-
-	// --- 低语林的楼给相邻未改良地块的产出（2026-09-26 古林；L2a-5a 删魅力后不再分「迷人 / 惊艳」两档）---
-	//
-	//   只加在这座城**实际在干活的格**上（市民分配到的格）。一格挨着几座这样的保护区也只算一份
-	//   （同类区域效果不叠加）。⚠️ 地块产出图标层照旧显示原始地块产出，不含这一份。
-	if (const FCity* Worker = Cities.Find(City))
-	{
-		for (const TPair<FPersonHandle, int32>& Assignment : Worker->WorkAssignments)
-		{
-			const int32 TileIndex = Assignment.Value;
-			if (!GetGrid().IsValidIndex(TileIndex)) { continue; }
-
-			const FTile& Tile = GetMap().GetTile(TileIndex);
-			if (Tile.Improvement.IsValid() || Districts.HasDistrictAt(TileIndex)) { continue; }
-
-			TArray<int32> Neighbors;
-			GetGrid().GetNeighbors(TileIndex, Neighbors);
-
-			FYields Best;
-			float BestSum = 0.0f;
-			for (int32 Near : Neighbors)
-			{
-				const FDistrict* Preserve = Districts.Find(Districts.GetDistrictAt(Near));
-				if (!Preserve || Preserve->Type != EDistrictType::Preserve) { continue; }
-
-				for (const FDistrictBuilding& Building : Preserve->Buildings)
-				{
-					const FBuildingDef* Def = XWBuilding::Find(Building.Id);
-					if (!Def) { continue; }
-
-					const FYields& Bonus = Def->NeighborYields;   // 长老之树：相邻没有改良的格多产出（L2a-5a 起不看魅力）
-					float Sum = 0.0f;
-					for (float V : Bonus.Values) { Sum += V; }
-					if (Sum > BestSum) { BestSum = Sum; Best = Bonus; }
-				}
-			}
-			Total += Best;
-		}
-	}
 
 	// --- ⭐⭐ 专家（M6.3-2a 补债）---
 	//

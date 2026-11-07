@@ -18,7 +18,6 @@ YieldPct.Faith,City,Percent
 YieldPct.Divinity,City,Percent
 TileYield.Food,Tile,Flat
 WonderProductionPct,City,Percent
-AdjacencyPct,City,Percent
 TileYield.Production,Tile,Flat
 TileYield.Gold,Tile,Flat
 TileYield.Science,Tile,Flat
@@ -83,7 +82,6 @@ FiefPartition,Civ,Flag
 SalaryPct,Civ,Percent
 GraftPct,Civ,Percent
 DivinityCapPct,Person,Percent
-PlagueWard,City,Flag
 NeighborYield.Gold,Tile,Flat
 CondenseTurns,Civ,Flat
 CondensePieces,Civ,Flat

@@ -13,7 +13,6 @@
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
 #include "World/CityGrowth.h"
-#include "World/DistrictAdjacency.h"
 #include "World/Family.h"
 #include "World/AppeasementTypes.h"
 #include "World/EquipmentTypes.h"
@@ -661,21 +660,6 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FString Group = FString::Printf(TEXT("%s · [%d, %d]%s"), *World.GetDistrictName(*D), O.Col, O.Row,   // 神的专属区域写它替换的那种（神的专属区域）
 				D->IsUniqueDistrict() ? *(TEXT(" · ") + XWText::Fmt(TEXT("CityPanel.Pathway"), TEXT("Pathway"), FText::FromString(GetDistrictTypeName(D->Type)))) : TEXT(""));
 			Look(Group, XWText::Str(TEXT("CityPanel.Locate")), D->TileIndex);
-			if (D->Type != EDistrictType::CityCenter)   // 相邻加成：与放置时的悬停卡同一套算法、同一种写法
-			{
-				TArray<FAdjacencyBreakdownEntry> Breakdown;
-				const FYields Y = XWAdjacency::Compute(*D, World.GetMap(), World.GetGrid(), World.GetDistricts(), &Breakdown);
-				FString Sum;
-				for (int32 I = 0; I < (int32)EYieldType::Num; ++I)
-				{
-					if (Y.Get((EYieldType)I) != 0.0f) { Sum += FString::Printf(TEXT("%s%s %+.0f"), Sum.IsEmpty() ? TEXT("") : TEXT(" · "), GetYieldName((EYieldType)I), Y.Get((EYieldType)I)); }
-				}
-				Info(Group, Sum.IsEmpty() ? XWText::Str(TEXT("CityPanel.AdjacencyNone")) : XWText::Fmt(TEXT("CityPanel.Adjacency"), TEXT("Bonus"), FText::FromString(Sum)));
-				for (const FAdjacencyBreakdownEntry& B : Breakdown)
-				{
-					if (B.Amount != 0.0f) { Info(Group, FString::Printf(TEXT("  %s × %d → %s %+.1f"), GetAdjacencySourceName(B.Source), B.Count, GetYieldName(B.Yield), B.Amount)); }
-				}
-			}
 			TArray<FString> Built;
 			for (const FDistrictBuilding& B : D->Buildings)
 			{
