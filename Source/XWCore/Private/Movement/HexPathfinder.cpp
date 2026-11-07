@@ -182,7 +182,7 @@ FPathResult FHexPathfinder::FindPath(const FPathRequest& Request) const
 
 			// 放行进入的不可通行终点同样不能再往外走
 			// ⭐ 2026-09-26（6-d）：受本回合移动力限制时，进了水格就耗尽移动力 —— 不能再往外走
-			const bool bWadeStop = Request.MaxCost >= 0.0f && ((ToTile.IsWater() && !Request.CostParams.bFlying)
+			const bool bWadeStop = Request.MaxCost >= 0.0f && (XWMovement::StopsOnEnter(ToTile, Request.CostParams)
 				|| XWMovement::IsClimbStep(Map, Current.TileIndex, NeighborIndex, Direction, Request.CostParams));   // 攀岩同样用光移动力（L2a-3）
 
 			//   只在按本回合移动力规划时当终点（和进水格同一个写法）；规划整条路（多回合）时不挡，

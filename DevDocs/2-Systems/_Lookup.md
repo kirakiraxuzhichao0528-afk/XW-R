@@ -239,6 +239,7 @@
 | `XWCore:World/Gaze` | [YOG.Gaze](GODS/神注视.md) |
 | `XWCore:World/Governor` | [LAND.Governor](COURT/官爵与朋党.md) |
 | `XWCore:World/Holdings` | [YOG.Reason](WORLD/账.md) |
+| `XWCore:World/HomeTerrain` | [YOG.Gods](GODS/神.md) |
 | `XWCore:World/ImprovementContent` | [LAND.Improvements](ECON/改良.md) |
 | `XWCore:World/ImprovementTypes` | [LAND.Improvements](ECON/改良.md) |
 | `XWCore:World/Improving` | [LAND.Improvements](ECON/改良.md) |

@@ -242,6 +242,8 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
 	case EDisasterKind::Flood:
 	{
 		// 河边、泛滥平原上的改良各几成被毁、存粮减半；这些格之后几年是沃土
+		// 损失按城的 `DisasterDamagePct.Flood` 改（达贡、克苏鲁的国减半，各神的地形特色，2.0 落地 B2-13）：毁改良的几率、丢的存粮一起乘
+		const float Harm = FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("DisasterDamagePct.Flood"), 1.0f));
 		TArray<int32> Wet;
 		int32 Ruined = 0;
 		for (int32 T : City->OwnedTiles)   // 领土的顺序：确定
@@ -249,14 +251,14 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
 			const FTile& Tile = World.GetMap().GetTile(T);
 			if (!IsFloodTile(Tile)) { continue; }
 			Wet.Add(T);
-			if (Tile.GetWorkingImprovement().IsValid() && Draw(World) < P.FloodPillageChance)
+			if (Tile.GetWorkingImprovement().IsValid() && Draw(World) < P.FloodPillageChance * Harm)
 			{
 				World.GetMapMutable().SetImprovementPillaged(T, true);
 				++Ruined;
 			}
 		}
 		FCity* Mut = World.GetCities().Find(CityHandle);
-		const float Lost = Mut ? Mut->FoodStockpile * (1.0f - P.FloodFoodKeep) : 0.0f;
+		const float Lost = Mut ? Mut->FoodStockpile * (1.0f - P.FloodFoodKeep) * Harm : 0.0f;
 		if (Mut) { Mut->FoodStockpile -= Lost; }
 		FCityDisaster& D = StateOf(World, CityHandle);
 		D.FertileTiles = MoveTemp(Wet);

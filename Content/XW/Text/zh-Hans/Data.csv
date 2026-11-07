@@ -879,6 +879,7 @@ ModifierEffects.SpecialistYield.Science.Name,每个专家的科技
 ModifierEffects.SpecialistYield.Culture.Name,每个专家的文化
 ModifierEffects.SpecialistYield.Divinity.Name,每个专家的神性
 ModifierEffects.Housing.Name,住房
+ModifierEffects.DisasterDamagePct.Flood.Name,洪水的损失
 ModifierEffects.Serenity.Name,安宁度
 ModifierEffects.IdentityPerYear.Name,城里的人对本国认同每年
 ModifierEffects.GrowthFoodPct.Name,人口增长所需粮食
@@ -946,6 +947,7 @@ ModifierConditions.RankAtLeast.Name,序列至少
 ModifierConditions.Terrain.Name,地形
 ModifierConditions.Feature.Name,地貌
 ModifierConditions.River.Name,临河
+ModifierConditions.Elevation.Name,起伏
 ModifierConditions.Improvement.Name,改良
 ModifierConditions.HasGarrison.Name,有驻军
 ModifierConditions.AtWar.Name,在交战

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Entity/EntityHandles.h"
 #include "World/TileTypes.h"
 
 class FWorldMap;
@@ -136,6 +137,33 @@ struct FMovementCostParams
 	 */
 	bool bClimbing = false;
 	int32 WadingMaxLandDistance;
+
+	// --- 各神的地形特色（2.0 落地 B2-12；`XWHomeTerrain::FillMovement` 按人的国主信的神填，`MovementParams` 恒为空）---
+
+	/** 偏爱的地形（位 = 枚举序；地形、地貌、起伏任一对上）：进格按平地，走路不减速 */
+	uint32 HomeTerrainMask = 0;
+	uint32 HomeFeatureMask = 0;
+	uint32 HomeElevationMask = 0;
+	/** 照常走不了、对他放开的地形与起伏（克苏鲁的海岸与深海、哈斯塔的山）；放开的水格也不「进水就停」 */
+	uint32 WalkTerrainMask = 0;
+	uint32 WalkElevationMask = 0;
+	/** 放开的那些格只许在本国领土里（`IsOwnTile` 判；这两项只在 `bWalkOwnOnly` 时有） */
+	bool bWalkOwnOnly = false;
+	bool (*IsOwnTile)(const void* World, FCivilizationHandle Civ, int32 Tile) = nullptr;
+	const void* OwnTileWorld = nullptr;
+	FCivilizationHandle OwnCiv;
+
+	bool IsHomeTile(const FTile& Tile) const
+	{
+		return (HomeTerrainMask & (1u << (uint32)Tile.Terrain)) != 0
+			|| (Tile.Feature != EFeatureType::None && (HomeFeatureMask & (1u << (uint32)Tile.Feature)) != 0)
+			|| (HomeElevationMask & (1u << (uint32)Tile.Elevation)) != 0;
+	}
+	/** 这一格是不是靠地形特色才放开的（不看领土） */
+	bool IsWalkOnTile(const FTile& Tile) const
+	{
+		return (WalkTerrainMask & (1u << (uint32)Tile.Terrain)) != 0 || (WalkElevationMask & (1u << (uint32)Tile.Elevation)) != 0;
+	}
 };
 
 
@@ -182,6 +210,12 @@ namespace XWMovement
 
 	/** 近海涉水能不能下这一格水 */
 	XWCORE_API bool IsWadeable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params);
+
+	/**
+	 * 进了这一格要不要停（用光本回合剩下的移动力）：不会飞的人进水格就停（近海涉水）；
+	 * 地形特色放开的水格（克苏鲁的人在海上）不停（2.0 落地 B2-12）
+	 */
+	XWCORE_API bool StopsOnEnter(const FTile& Tile, const FMovementCostParams& Params);
 
 	/**
 	 * 在真实地图上从 From 走到相邻 To 的消耗：地形消耗 + 渡河 + 近海涉水 + 高低差。

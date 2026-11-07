@@ -31,15 +31,28 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 		}
 	}
 
-	if (Tile.Elevation == EElevationType::Mountains)
+	// 地形特色（2.0 落地 B2-12）：克苏鲁的海岸与深海、哈斯塔的山对他放开（领土限制在 `GetMapStepCost`、`IsStandable` 里判，这里只看一格）
+	const bool bWalkOn = Params.IsWalkOnTile(Tile);
+
+	if (Tile.Elevation == EElevationType::Mountains && !bWalkOn)
 	{
 		return XW_ImpassableCost;
 	}
 
 	// 水域：M1 只有陆上活动
-	if (Tile.IsWater() && !Params.bWaterPassable)
+	if (Tile.IsWater() && !Params.bWaterPassable && !bWalkOn)
 	{
 		return XW_ImpassableCost;
+	}
+
+	// 偏爱的地形走路不减速：一律按平地（道路更省就照道路）
+	if (Params.IsHomeTile(Tile))
+	{
+		return Tile.bHasRoad != 0 ? FMath::Min(Params.FlatCost, Params.RoadCost) : Params.FlatCost;
+	}
+	if (Tile.Elevation == EElevationType::Mountains || Tile.IsWater())
+	{
+		return Params.FlatCost;   // 放开了但不是偏爱的地形（数据里没有这种写法，兜底按平地）
 	}
 
 	// 起伏定基础消耗
@@ -168,10 +181,24 @@ bool IsWadeable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Par
 		&& Map.GetTerrace(Tile).LandDistance <= Params.WadingMaxLandDistance;
 }
 
+/** 地形特色放开的格，领土限制过不过（2.0 落地 B2-12） */
+static bool PassesWalkScope(const FTile& Tile, int32 TileIndex, const FMovementCostParams& Params)
+{
+	if (!Params.bWalkOwnOnly || Params.bFlying || !Params.IsWalkOnTile(Tile)) { return true; }
+	return Params.IsOwnTile && Params.IsOwnTile(Params.OwnTileWorld, Params.OwnCiv, TileIndex);
+}
+
 bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params)
 {
-	if (!IsPassable(Map.GetTile(Tile), Params) && !IsWadeable(Map, Tile, Params)) { return false; }
+	const FTile& T = Map.GetTile(Tile);
+	const bool bPass = IsPassable(T, Params) && PassesWalkScope(T, Tile, Params);
+	if (!bPass && !IsWadeable(Map, Tile, Params)) { return false; }
 	return Params.bFlying || !Map.GetTerrace(Tile).bStranded;
+}
+
+bool StopsOnEnter(const FTile& Tile, const FMovementCostParams& Params)
+{
+	return Tile.IsWater() && !Params.bFlying && !Params.IsWalkOnTile(Tile);
 }
 
 float GetMapStepCost(const FWorldMap& Map, int32 From, int32 To,
@@ -181,6 +208,7 @@ float GetMapStepCost(const FWorldMap& Map, int32 From, int32 To,
 	const FTile& ToTile = Map.GetTile(To);
 
 	float Cost = GetStepCost(FromTile, ToTile, Direction, Params);
+	if (Cost > 0.0f && !PassesWalkScope(ToTile, To, Params)) { Cost = XW_ImpassableCost; }   // 地形特色放开的格只许在本国领土里（2.0 落地 B2-12）
 
 	// 近海涉水：浅水按平地消耗进（「耗尽剩余移动力」由寻路把水格当作本回合的终点来实现）
 	if (Cost <= 0.0f && IsWadeable(Map, To, Params))

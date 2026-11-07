@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rules.h"
+#include "World/HomeTerrain.h"
 #include "World/AIDecisions.h"
 #include "World/Edicts.h"
 #include "World/ErrandPlans.h"
@@ -2060,11 +2061,14 @@ namespace
 	}
 
 	/** 本文明的人一般怎么走：世界通用参数 + 解没解开近海涉水 */
-	FMovementCostParams CivWalkParams(const FXWWorld& World, const FCivilization& Civ)
+	FMovementCostParams CivWalkParams(const FXWWorld& World, FCivilizationHandle CivHandle)
 	{
 		FMovementCostParams Walk = World.MovementParams;
-		Walk.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"), Civ.Progress, World.GetTrees());
-		Walk.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ.Progress, World.GetTrees());   // 攀岩（L2a-3）
+		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
+		if (!Civ) { return Walk; }
+		Walk.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"), Civ->Progress, World.GetTrees());
+		Walk.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ->Progress, World.GetTrees());   // 攀岩（L2a-3）
+		XWHomeTerrain::FillMovement(World, CivHandle, Walk);   // 各神的地形特色（2.0 落地 B2-12）：克苏鲁的海、哈斯塔的山
 		return Walk;
 	}
 
@@ -2112,7 +2116,7 @@ namespace
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
 		TArray<FImproveTarget> Candidates;
 		// 人得站得上去才建得了（渔船在海岸、湖泊：没解开近海涉水就到不了）
-		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		// 出城是直接站到城周围一格，再从那里走：所以「走得到」= 从城周围某一格走得到（城中心不能穿过，周围的格可能在别的台子上）
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(City.CenterTile, Ring);
@@ -2291,7 +2295,7 @@ namespace
 		const float Discount = XWAIRules::GetThreshold(TEXT("SettleDistanceDiscount"));
 		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
-		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		TArray<int32> Disk;
 		World.GetGrid().GetSpiral(Origin, Range, Disk);
 		TArray<FSiteChoice> Candidates;
@@ -2520,7 +2524,7 @@ namespace
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("ExploreMaxDistance"));
 		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
-		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		for (const FLeafSite& Site : World.Exploration.Leaves)   // 生成序：确定
 		{
 			if (!Site.Map.IsSet() || !IsMapOf(World, Site.Map, CivHandle) || Taken.Contains(Site.Tile) || !Knowledge->IsExplored(Site.Tile)) { continue; }
@@ -2541,7 +2545,7 @@ namespace
 		const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
 		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(CivHandle);
 		if (!Civ || !Knowledge) { return false; }
-		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		return Starts.Contains(Tile) || Starts.ContainsByPredicate([&](int32 From) { return PathExists(World, *Knowledge, Walk, From, Tile, Walker); });
 	}
 
@@ -2692,7 +2696,7 @@ namespace
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("PreachMaxDistance"));
 		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
-		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		TArray<FPreachChoice> Candidates;
 		TArray<FCityHandle> All;
 		World.GetCities().GetAllCities(All);
@@ -2905,7 +2909,7 @@ namespace
 		if (!Civ || !Knowledge) { return Out; }
 		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
-		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		TSet<int32> Seen;
 		for (int32 Tile : Inst.Tiles)
 		{
@@ -3535,7 +3539,7 @@ namespace
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("RescueMaxDistance"));
 		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
 		const TArray<TPair<FPersonHandle, int32>> Threats = VisibleThreats(World, CivHandle);
-		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 
 		TArray<FPersonHandle> Downed;
 		for (FPersonHandle H : Civ->People)
@@ -3803,7 +3807,7 @@ namespace
 			// 全队要都出得了城：城周围能站、从那里走得到目标附近的格要够人数（一格只站一人），不够就别派，免得派一半当回合收队、下回合又派
 			{
 				const FPersonObservation LeaveObs = XWObserve::ObservePerson(World, Squad[0]);
-				const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+				const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 				int32 Exits = 0;
 				for (const FXWCommand& C : LeaveObs.Actions)
 				{
@@ -5610,7 +5614,7 @@ static bool PickDelegateTarget(const FXWWorld& World, FPersonHandle Person, EPer
 	case EPersonJobKind::Rescue:
 	{
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("RescueMaxDistance"));
-		const FMovementCostParams Walk = CivWalkParams(World, *Civ);
+		const FMovementCostParams Walk = CivWalkParams(World, P->Civilization);
 		const TSet<int32> Taken = TakenTargets(World, Person);
 		TArray<FPersonHandle> Downed;
 		for (FPersonHandle H : Civ->People)

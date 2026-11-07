@@ -28,6 +28,7 @@ SpecialistYield.Science,City,Flat
 SpecialistYield.Culture,City,Flat
 SpecialistYield.Divinity,City,Flat
 Housing,City,Flat
+DisasterDamagePct.Flood,City,Percent
 Serenity,City,Flat
 IdentityPerYear,City,Flat
 EnvoyErrandPct,City,Flat

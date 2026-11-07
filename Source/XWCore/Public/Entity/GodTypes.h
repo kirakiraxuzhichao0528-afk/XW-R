@@ -529,6 +529,20 @@ inline constexpr FGodAttributeTier GetPillarGodAttributeTier()
  * 一条途径（数据表 `Pathways.csv`，2026-10-23 从代码搬过去）。
  * 主技能、神话形态、六阶战斗外能力、翼、称号三件套这些旧内容同日删掉：重做后没人读（术式在 `SignatureSkills.csv`，天使异化在 `Mutations.csv`）
  */
+/** 地形特色「走不了的地形放开到哪」（`Pathways.csv` 的 `WalkScope`，2.0 落地 B2-12，用户 11-08 定） */
+enum class EHomeWalkScope : uint8
+{
+	None = 0,
+	/** 只限本国领土里的那几格（哈斯塔的山） */
+	OwnTerritory,
+	/** 本国没点亮「近海航行」（能力 `CoastalWading`）时只限本国领土，点亮以后哪里都行（克苏鲁的海岸与深海） */
+	OwnUntilWading,
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetHomeWalkScopeId(EHomeWalkScope Scope);
+
 struct FPathwayDef
 {
 	FName Id;
@@ -550,6 +564,28 @@ struct FPathwayDef
 
 	/** 始祖偏爱的地形（`Pathways.csv` 的 `FounderTerrain`，地形或地貌的英文 Id；2.0 落地 B1-11，世界构造第十四节第 3 条） */
 	TArray<FName> FounderTerrain;
+
+	// --- 地形特色（2.0 落地 B2-10，世界构造第十四节「神的差异第二轮」；规则在 `World/HomeTerrain`）---
+
+	/** 偏爱的地形：格的地形、地貌、起伏任一对上就算（`HomeTerrains` / `HomeFeatures` / `HomeElevations`）。对上的格走路按平地、工作多一份 `HomeYield`、`HomeDisaster` 伤害减半 */
+	TArray<ETerrainType> HomeTerrains;
+	TArray<EFeatureType> HomeFeatures;
+	TArray<EElevationType> HomeElevations;
+	/** 照常谁都走不了、对这位神的人放开的地形与起伏（`WalkOn`：克苏鲁的海岸与深海、哈斯塔的山） */
+	TArray<ETerrainType> WalkTerrains;
+	TArray<EElevationType> WalkElevations;
+	/** 放开到哪（`WalkScope`） */
+	EHomeWalkScope WalkScope = EHomeWalkScope::None;
+	/** 在偏爱的地形工作时多一份的产出（`YieldBonus`）；`Num` = 不给 */
+	EYieldType HomeYield = EYieldType::Num;
+	/** 偏爱的地形上伤害减半的灾害（`DisasterHalf`，灾害的英文 Id）；空 = 不减 */
+	FName HomeDisaster;
+
+	/** 这一格是不是这位神偏爱的地形 */
+	bool IsHomeTile(const FTile& Tile) const
+	{
+		return HomeTerrains.Contains(Tile.Terrain) || (Tile.Feature != EFeatureType::None && HomeFeatures.Contains(Tile.Feature)) || HomeElevations.Contains(Tile.Elevation);
+	}
 
 	// 特色区域（替换哪种、名字、造价）不在这里：在 `GodDistricts.csv`（`World/GodDistricts`，神的专属区域 2026-11-01）
 

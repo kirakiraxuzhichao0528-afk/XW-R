@@ -828,6 +828,7 @@ ModifierEffects.SpecialistYield.Science.Name,専門家ごとの科学
 ModifierEffects.SpecialistYield.Culture.Name,専門家ごとの文化
 ModifierEffects.SpecialistYield.Divinity.Name,専門家ごとの神性
 ModifierEffects.Housing.Name,住宅
+ModifierEffects.DisasterDamagePct.Flood.Name,洪水の被害
 ModifierEffects.Serenity.Name,安寧度
 ModifierEffects.IdentityPerYear.Name,都市の人の帰属意識（毎年）
 ModifierEffects.GrowthFoodPct.Name,人口増加に必要な食料
@@ -895,6 +896,7 @@ ModifierConditions.RankAtLeast.Name,序列が以下以上
 ModifierConditions.Terrain.Name,地形
 ModifierConditions.Feature.Name,地物
 ModifierConditions.River.Name,川沿い
+ModifierConditions.Elevation.Name,起伏
 ModifierConditions.Improvement.Name,改良
 ModifierConditions.HasGarrison.Name,駐留軍あり
 ModifierConditions.AtWar.Name,交戦中

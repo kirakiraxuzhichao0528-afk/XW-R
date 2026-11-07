@@ -4,12 +4,24 @@
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
+#include "World/Disasters.h"
 #include "World/TileTypes.h"
 
 // 神与途径的内容（2026-10-23 从代码搬进数据表）：
 //   `Pathways.csv`          途径 Id、四维份额、主属性个数、开局神性
 //   `PantheonRelations.csv` 神谱上设计好的相邻 / 拉远关系
 //   名字类文字在文字表，键 `God.<Id 去掉 Path.>.<字段>`（Name / God / Trait / AncientCiv）
+
+const TCHAR* GetHomeWalkScopeId(EHomeWalkScope Scope)
+{
+	switch (Scope)
+	{
+	case EHomeWalkScope::None:           return TEXT("None");
+	case EHomeWalkScope::OwnTerritory:   return TEXT("OwnTerritory");
+	case EHomeWalkScope::OwnUntilWading: return TEXT("OwnUntilWading");
+	default:                             return TEXT("");
+	}
+}
 
 namespace
 {
@@ -48,7 +60,8 @@ namespace
 
 	void LoadPathways(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"), TEXT("PrimaryCount"), TEXT("Divinity"), TEXT("NoGod"), TEXT("FounderTerrain") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"), TEXT("PrimaryCount"), TEXT("Divinity"), TEXT("NoGod"), TEXT("FounderTerrain"),
+			TEXT("HomeTerrains"), TEXT("HomeFeatures"), TEXT("HomeElevations"), TEXT("WalkOn"), TEXT("WalkScope"), TEXT("YieldBonus"), TEXT("DisasterHalf") };
 		static const EAttribute ShareOrder[] = { EAttribute::Strength, EAttribute::Endurance, EAttribute::Intelligence, EAttribute::Agility };
 		static const TCHAR* ShareColumns[] = { TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility") };
 
@@ -94,6 +107,32 @@ namespace
 				for (int32 I = 0; I < (int32)EFeatureType::Num; ++I) { if (F == GetFeatureId((EFeatureType)I)) { bKnown = true; } }
 				if (!bKnown) { OutErrors.Add(T.Where(Row, TEXT("FounderTerrain")) + TEXT(" unknown terrain or feature: ") + F); continue; }
 				D.FounderTerrain.Add(FName(*F));
+			}
+
+			// 地形特色（2.0 落地 B2-10）
+			XWData::ParseEnumList(T, Row, TEXT("HomeTerrains"), &GetTerrainId, D.HomeTerrains, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("HomeFeatures"), &GetFeatureId, D.HomeFeatures, OutErrors);
+			XWData::ParseEnumList(T, Row, TEXT("HomeElevations"), &GetElevationId, D.HomeElevations, OutErrors);
+			TArray<FString> Walk;
+			Cell(Row, TEXT("WalkOn")).ParseIntoArray(Walk, TEXT("|"));
+			for (FString& W : Walk)
+			{
+				W.TrimStartAndEndInline();
+				ETerrainType Terrain;
+				EElevationType Elevation;
+				if (XWData::FindEnumByName(W, &GetTerrainId, Terrain)) { D.WalkTerrains.Add(Terrain); }
+				else if (XWData::FindEnumByName(W, &GetElevationId, Elevation)) { D.WalkElevations.Add(Elevation); }
+				else { OutErrors.Add(T.Where(Row, TEXT("WalkOn")) + TEXT(" unknown terrain or elevation: ") + W); }
+			}
+			XWData::ParseEnumCell(T, Row, TEXT("WalkScope"), &GetHomeWalkScopeId, D.WalkScope, OutErrors, true, EHomeWalkScope::None);
+			if ((D.WalkTerrains.Num() + D.WalkElevations.Num() > 0) != (D.WalkScope != EHomeWalkScope::None)) { OutErrors.Add(T.Where(Row, TEXT("WalkScope")) + TEXT(" must be set exactly when WalkOn is set")); }
+			XWData::ParseEnumCell(T, Row, TEXT("YieldBonus"), &GetYieldId, D.HomeYield, OutErrors, true, EYieldType::Num);
+			const FString Disaster = Cell(Row, TEXT("DisasterHalf"));
+			EDisasterKind DisasterKind;
+			if (!Disaster.IsEmpty())
+			{
+				if (XWData::FindEnumByName(Disaster, &GetDisasterKindId, DisasterKind)) { D.HomeDisaster = FName(*Disaster); }
+				else { OutErrors.Add(T.Where(Row, TEXT("DisasterHalf")) + TEXT(" unknown disaster: ") + Disaster); }
 			}
 
 			FillTexts(D, &OutErrors);

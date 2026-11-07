@@ -624,6 +624,8 @@ Adam,BornMinAge,18,亚当生的人（始祖、按粮食生进城的人）多大�
 Adam,BornMaxAge,24,见上
 Adam,BornTrust,10,亚当按粮食生进城的人对王信任 +（B1-12，原方案 YogBornTrust；占位）
 Adam,BornLoyalty,10,亚当按粮食生进城的人对王忠诚 +（B1-12，原方案 YogBornLoyalty；占位）
+Pathway,HomeYieldBonus,1,各神的地形特色：在偏爱的地形工作时 Pathways.csv 的 YieldBonus 那种产出加多少（2.0 落地 B2-11，占位）
+Pathway,HomeDisasterDamagePct,-50,各神的地形特色：主信这位神的国的城，DisasterHalf 那种灾害的损失改多少（百分点；-50 = 减半，2.0 落地 B2-13；现在只有洪水，地震火山火灾随 B5）
 YogAbilities,StartDivinity,300,开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；权能花它；占位）
 YogAbilities,PresenceRadius,3,权能「无所不知」那一片的半径（格；2.0 落地 B1-6，占位）
 YogAbilities,PresenceGaze,10,权能「无处不在」真身落地那一片主流信仰的神（不是本国的神）对主角的注视度 +（2.0 落地 B1-6：有人看见；占位）

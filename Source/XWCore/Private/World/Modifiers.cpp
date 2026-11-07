@@ -268,6 +268,12 @@ namespace
 	bool TileTerrain(const FTile& Tile, FName Name) { return FName(GetTerrainId(Tile.Terrain)) == Name; }
 	bool TileFeature(const FTile& Tile, FName Name) { return FName(GetFeatureId(Tile.Feature)) == Name; }
 	bool TileRiver(const FTile& Tile, FName) { return Tile.IsAdjacentToRiver(); }
+	bool TileElevation(const FTile& Tile, FName Name) { return FName(GetElevationId(Tile.Elevation)) == Name; }
+	bool CondElevation(const FXWWorld& World, const FModifierTarget& S, FName Name)
+	{
+		return S.Tile != INDEX_NONE && TileElevation(World.GetMap().GetTile(S.Tile), Name);
+	}
+	bool CheckElevationName(FName Name) { EElevationType E; return XWData::FindEnumByName(Name.ToString(), &GetElevationId, E); }
 
 	bool CheckDistrictName(FName Name) { EDistrictType T; return XWData::FindEnumByName(Name.ToString(), &GetDistrictTypeId, T); }
 	bool CheckEraName(FName Name) { EEra E; return XWData::FindEnumByName(Name.ToString(), &GetEraId, E); }
@@ -286,6 +292,7 @@ namespace
 	FXWModifierConditionRegistrar GTerrain(TEXT("Terrain"), &CondTerrain, RTile, true, &CheckTerrainName, &TileTerrain);
 	FXWModifierConditionRegistrar GFeature(TEXT("Feature"), &CondFeature, RTile, true, &CheckFeatureName, &TileFeature);
 	FXWModifierConditionRegistrar GRiver(TEXT("River"), &CondRiver, RTile, false, nullptr, &TileRiver);   // 这一格的边上有河（3d-3b）
+	FXWModifierConditionRegistrar GElevation(TEXT("Elevation"), &CondElevation, RTile, true, &CheckElevationName, &TileElevation);   // 这一格的起伏（平地 / 丘陵 / 山；2.0 落地 B2-11，哈斯塔的山）
 
 	/** 条件的显示：种类名（文字表 `ModifierConditions.<种类>.Name`）+ 名字 + 范围 */
 	FString DescribeCondition(const FModifierCondition& C)

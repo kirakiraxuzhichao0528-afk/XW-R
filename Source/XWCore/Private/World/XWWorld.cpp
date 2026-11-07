@@ -60,6 +60,7 @@
 #include "Progress/ProgressTree.h"
 #include "Core/XWText.h"
 #include "World/YogAbilities.h"
+#include "World/HomeTerrain.h"
 
 FXWWorld::FXWWorld()
 {
@@ -997,7 +998,7 @@ bool FXWWorld::MovePersonToInternal(FPersonHandle PersonHandle, int32 GoalTile)
 	Person->TileIndex = GoalTile;
 	Person->MovementLeft = FMath::Max(0.0f, Person->MovementLeft - Path.TotalCost);
 	// ⭐ 2026-09-26（6-d）：进水格耗尽本回合剩余移动力（寻路已保证水格只会是这一步的终点）
-	if (GetMap().GetTile(GoalTile).IsWater() && !GetMovementParamsFor(PersonHandle).bFlying)
+	if (XWMovement::StopsOnEnter(GetMap().GetTile(GoalTile), GetMovementParamsFor(PersonHandle)))   // 克苏鲁的人在海上不停（2.0 落地 B2-12）
 	{
 		Person->MovementLeft = 0.0f;
 	}
@@ -1055,6 +1056,9 @@ FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) c
 			Out.bCoastalWading = XWInterests::IsAdept(*this, PersonHandle, TEXT("Craft.Seafaring"))
 				|| TradeRoutes.ContainsByPredicate([this, PersonHandle](const FTradeRoute& R) { return R.Merchant == PersonHandle && Districts.CityHasBuildingTag(R.HomeCity, TEXT("WaterWork")); });
 		}
+
+		// 各神的地形特色（2.0 落地 B2-12）：偏爱的地形不减速；克苏鲁的海、哈斯塔的山放开（要在近海涉水之后填：克苏鲁看它）
+		XWHomeTerrain::FillMovement(*this, Person->Civilization, Out);
 	}
 
 	return Out;
