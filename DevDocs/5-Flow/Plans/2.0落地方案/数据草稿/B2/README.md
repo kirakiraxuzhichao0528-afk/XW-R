@@ -32,7 +32,7 @@
 
 | # | 分叉 | 定了 | 草稿怎么写 |
 | --- | --- | --- | --- |
-| 1 | 克苏鲁的人能不能下深海走 | **用户定（11-08 两次答复）：本国没点亮近海航行时，克苏鲁的人只能在本国领土里的水格走（深海也算）；点亮以后和别人一样从哪段海岸都能下、走多远都行，从海上上岸不限谁的领土**。`Pathways.csv` 克苏鲁一行 `WalkOn` = `Coast \| Ocean`、`WalkScope` = `OwnUntilAbility:CoastalWading`（星「近海航行」`Star.ShallowsSailor` 给的能力）：没点亮时，踏进的水格要在本国领土里；点亮以后不限。海上走路按平地（`HomeTerrains` = `Ocean`，原来那列 `HomeNeedOwnCoast` 删掉） |
+| 1 | 克苏鲁的人能不能下深海走 | **用户定（11-08 两次答复）：本国没点亮近海航行时，克苏鲁的人只能在本国领土里的水格走（深海也算）；点亮以后和别人一样从哪段海岸都能下、走多远都行，从海上上岸不限谁的领土**。`Pathways.csv` 克苏鲁一行 `WalkOn` = `Coast \| Ocean`、`WalkScope` = `OwnUntilAbility:CoastalWading`（星「航海」`Star.ShallowsSailor` 给的能力，原名近海航行）：没点亮时，踏进的水格要在本国领土里；点亮以后不限。用户 11-08 早又定：点亮航海后所有人都能在所有水格走、每格按平地，见汇总-数据草稿第三节「航海」。海上走路按平地（`HomeTerrains` = `Ocean`，原来那列 `HomeNeedOwnCoast` 删掉） |
 | 2 | 堕天使一种还是按神迹分外观 | 先一种 | 不变 |
 | 3 | 落叶之地设不设上限 | 照甲：设上限 36 处，满了撤最早那处 | 不变（`Params.csv` 的 `LeafMaxOnMap`） |
 | 4 | 哈斯塔的人能不能上山 | 照甲：只放开本国领土里的山（能走、能工作、能建） | `Pathways.csv` 哈斯塔一行 `WalkOn` = `Mountains`、`WalkScope` = `OwnTerritory`；`HomeBuildSites.csv` 的 `Workable` 也只限本国领土 |
