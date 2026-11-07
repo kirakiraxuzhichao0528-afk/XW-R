@@ -5,7 +5,7 @@
 
 ## 一、这一批怎么核的
 
-术式重排已经给中立池 125 条、神赐 63 条起了新名，这里用脚本把它们再过一遍：
+术式重排已经给中立池 125 条、神赐 63 条起了新名（「构筑术式」这个叫法用户定不改），这里用脚本把它们再过一遍：
 
 | 查什么 | 结果 | 处理 |
 | --- | --- | --- |
@@ -17,31 +17,33 @@
 | 和 E 批宝物词条重名 | 0（E 批已把「破甲」词条改成「破防」，「斩愈」改成「禁疗之刃」） | — |
 | 品级递进 | D、C 两字三字直说（重劈、放血、举盾）；B 起四字；A、S 和神赐更中二 | 照重排 |
 
-## 二、神赐的打法（21 种）
+## 二、神赐的打法（21 种）：不显示（用户定）
 
-| 键 | 旧名 | 新名 | 理由 |
-| --- | --- | --- | --- |
-| `Playstyles.Yog.Borrow.Name` | 借门 | **借门施术** | 两字缩写，看不出是借别人的术式 |
-| `Playstyles.Yog.Barrage.Name` | 万门连发 | 不改 | — |
-| `Playstyles.Yog.Court.Name` | 门庭 | **门庭裁决** | 两字缩写；这一组是策略打人、恢复友方，裁决敌我 |
-| `Playstyles.Slumber.Chaos.Name` | 乱梦 | 不改 | — |
-| `Playstyles.Slumber.Nightmare.Name` | 梦魇 | 不改 | — |
-| `Playstyles.Slumber.Sleepless.Name` | 无醒 | **长眠不醒** | 两字缩写 |
-| `Playstyles.Yellow.Echo.Name` | 回声 | 不改 | — |
-| `Playstyles.Yellow.Awe.Name` | 震慑 | 不改 | — |
-| `Playstyles.Yellow.Banner.Name` | 举旗 | 不改 | — |
-| `Playstyles.Deep.Onslaught.Name` | 怒涛强攻 | 不改 | — |
-| `Playstyles.Deep.Waves.Name` | 连潮追击 | 不改 | — |
-| `Playstyles.Deep.IronHull.Name` | 铁躯不沉 | 不改 | — |
-| `Playstyles.Wind.Hunt.Name` | 追猎 | 不改 | — |
-| `Playstyles.Wind.Thunder.Name` | 疾雷 | 不改 | — |
-| `Playstyles.Wind.Bloodlust.Name` | 噬血 | 不改 | — |
-| `Playstyles.Ember.Wildfire.Name` | 燎原 | 不改 | — |
-| `Playstyles.Ember.Detonate.Name` | 引爆 | 不改 | — |
-| `Playstyles.Ember.Embers.Name` | 余火护持 | 不改 | — |
-| `Playstyles.Scale.Rebirth.Name` | 蜕皮回生 | 不改 | — |
-| `Playstyles.Scale.Unyielding.Name` | 百战不屈 | **盘鳞不屈** | 术式重排第五节：带蛇的意思 |
-| `Playstyles.Scale.Venom.Name` | 蚀毒 | 不改 | 用户定蚀毒照留谋略（重排第十节） |
+用户定**不要打法**：不给玩家看「打法」这个分组和它的名字，让玩家自己从术式里体会。数据里的 `Playstyle` 列只留给规则用（晋升时按打法挑、读表校验每种 2 术式 + 1 领域），文字表这 21 个键落表时删或留空，界面不读。
+
+| 键 | 旧名 | 新名 |
+| --- | --- | --- |
+| `Playstyles.Yog.Borrow.Name` | 借门 | 不显示 |
+| `Playstyles.Yog.Barrage.Name` | 万门连发 | 不显示 |
+| `Playstyles.Yog.Court.Name` | 门庭 | 不显示 |
+| `Playstyles.Slumber.Chaos.Name` | 乱梦 | 不显示 |
+| `Playstyles.Slumber.Nightmare.Name` | 梦魇 | 不显示 |
+| `Playstyles.Slumber.Sleepless.Name` | 无醒 | 不显示 |
+| `Playstyles.Yellow.Echo.Name` | 回声 | 不显示 |
+| `Playstyles.Yellow.Awe.Name` | 震慑 | 不显示 |
+| `Playstyles.Yellow.Banner.Name` | 举旗 | 不显示 |
+| `Playstyles.Deep.Onslaught.Name` | 怒涛强攻 | 不显示 |
+| `Playstyles.Deep.Waves.Name` | 连潮追击 | 不显示 |
+| `Playstyles.Deep.IronHull.Name` | 铁躯不沉 | 不显示 |
+| `Playstyles.Wind.Hunt.Name` | 追猎 | 不显示 |
+| `Playstyles.Wind.Thunder.Name` | 疾雷 | 不显示 |
+| `Playstyles.Wind.Bloodlust.Name` | 噬血 | 不显示 |
+| `Playstyles.Ember.Wildfire.Name` | 燎原 | 不显示 |
+| `Playstyles.Ember.Detonate.Name` | 引爆 | 不显示 |
+| `Playstyles.Ember.Embers.Name` | 余火护持 | 不显示 |
+| `Playstyles.Scale.Rebirth.Name` | 蜕皮回生 | 不显示 |
+| `Playstyles.Scale.Unyielding.Name` | 百战不屈 | 不显示 |
+| `Playstyles.Scale.Venom.Name` | 蚀毒 | 不显示 |
 
 撒托古亚、格赫罗斯的 6 种打法连同 18 条神赐删（用户定），不列。
 
@@ -242,9 +244,9 @@
 
 **删掉的不列：** 中立池没排进来的 97 条、只有名字的 S 级 38 条、自带池其余 77 条、两位删掉的神 18 条（术式重排第七节）。
 
-## 四、有分歧的（主会话只拿这几条问用户）
+## 四、用户已定（用户 2026-11-07 定，原文在[名词矫正](../名词矫正.md)第七节）
 
-| # | 问题 | 甲（推荐） | 乙 |
-| --- | --- | --- | --- |
-| 1 | 和率土同名的常用词（横扫、冲锋、破甲、落雷）也算「率土原名」要换吗 | 换：规则是看得出来自率土的都换，这几个正好和率土同名 | 不换：这是通用词，不算率土的 |
-| 2 | 神赐打法里两个字的名字（乱梦、梦魇、追猎、疾雷、噬血、燎原、引爆、回声、震慑、举旗、蚀毒）要不要都补成四个字 | 不补：这几个一看就懂；只改看不懂的借门、门庭、无醒 | 都补成四个字，和「怒涛强攻」那一组一样长 |
+| # | 问题 | 定了什么 |
+| --- | --- | --- |
+| 1 | 和率土同名的常用词也换吗 | 换（横扫、冲锋、破甲、落雷已换成劈扫、冲阵、裂甲、唤雷） |
+| 2 | 神赐打法的名字 | **不要打法**：不显示分组和名字（第二节） |
