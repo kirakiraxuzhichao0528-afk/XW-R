@@ -80,7 +80,6 @@ enum class ECommandVerb : uint8
 	Purchase,        // 直接买：Id（建筑或区域种类）· Tile（建筑写区域所在格，区域写目标格）· Slot（0 金币 / 1 信仰 / 2 神性）
 	StartProject,    // 挂区域项目：Id（项目）；打造另带 Ids（装备、奇珍、战略资源…）· Items（安抚物）
 	StopProject,     // 停区域项目：Id（项目）
-	BuyTile,         // 买地：Tile
 	CityAttack,      // 城出手：Tile · Tiles
 	Raze,            // 摧毁刚占下的城
 	Liberate,        // 解放刚占下的城：还给建城的文明（只有犹格文明能用，玩家介入 A-1）

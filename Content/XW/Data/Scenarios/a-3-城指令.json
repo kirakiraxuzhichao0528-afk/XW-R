@@ -34,8 +34,6 @@
   { "Do": "Cmd", "Who": "甲王", "Verb": "StartProject", "City": "甲城", "Id": "Bogus", "Expect": "UnknownProject" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "StopProject", "City": "甲城", "Id": "Sacrifice", "Expect": "NotRunning" },
 
-  { "Do": "Cmd", "Who": "甲王", "Verb": "BuyTile", "City": "甲城", "Tile": [ 7, 5 ] },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "BuyTile", "City": "甲城", "Tile": [ 30, 20 ], "Expect": "NotPurchasable" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "CityAttack", "City": "甲城", "Tile": [ 6, 6 ], "ExpectFail": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "Raze", "City": "甲城", "Expect": "Capital" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "Purge", "City": "甲城", "Expect": "NotInUnrest" },

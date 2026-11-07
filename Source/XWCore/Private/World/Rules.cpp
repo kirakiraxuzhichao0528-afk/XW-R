@@ -666,34 +666,6 @@ namespace
 		}
 	}
 
-	/** 买地：每城每回合最多一格，地块价值最高的；够最低分、买完不低于留钱才买 */
-	void DecideBuyTile(const FXWWorld& World, const FCityObservation& Obs, const FCivilization& Civ, TArray<FXWCommand>& Out)
-	{
-		const FCivilizationKnowledge* Knowledge = World.GetKnowledge(Obs_Civ(World, Obs));
-		if (!Knowledge) { return; }
-		const float Reserve = XWAIRules::GetThreshold(TEXT("BuyTileGoldReserve"), &Civ);
-		const float MinValue = XWAIRules::GetThreshold(TEXT("BuyTileMinScore"));
-		const float ResourceBonus = XWAIRules::GetThreshold(TEXT("ResourceBonus"));
-		const float Gold = XWHoldings::Get(World, FHolder::OfCity(Obs.City), EYieldType::Gold);   // 本城的库（L4-1）
-		const FXWCommand* Best = nullptr;
-		float BestValue = -1.0f, BestCost = 0.0f;
-		for (int32 I = 0; I < Obs.Actions.Num(); ++I)
-		{
-			const FXWCommand& C = Obs.Actions[I];
-			if (C.Verb != ECommandVerb::BuyTile) { continue; }
-			const float* Cost = Obs.ActionCosts.Find(I);
-			if (!Cost || Gold - *Cost < Reserve) { continue; }
-			const FObservedTile* Seen = Obs.Tiles.FindByPredicate([&C](const FObservedTile& T) { return T.Tile == C.Tile; });
-			float Value = YieldValue(FYieldTable::GetPlaceholder().ComputeTileYields(Knowledge->GetBelievedMap(), C.Tile, &Civ.Progress), &Civ);
-			if (Seen && !Seen->Resource.IsNone()) { Value += ResourceBonus; }
-			if (Value > BestValue) { Best = &C; BestValue = Value; BestCost = *Cost; }
-		}
-		if (Best && BestValue >= MinValue)
-		{
-			Order(Out, *Best, XWText::Fmt(TEXT("Rule.Why.BuyTile"), TEXT("Value"), XWText::Num(BestValue, 1), TEXT("Cost"), XWText::Num(BestCost), TEXT("Left"), XWText::Num(Gold - BestCost)));
-		}
-	}
-
 	/** 信仰动荡：信新神的人不超过人口的一定比例就杀光（保住城），否则迁徙（用户定甲） */
 	void DecideUnrest(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, TArray<FXWCommand>& Out)
 	{
@@ -1276,7 +1248,6 @@ namespace
 			Add(TEXT("Production"), [](FGovernorTreeContext& X) { DecideProduction(X.World, X.Obs, X.City, X.HasThreat(), X.Out); }, TEXT("AITree.Governor.Production"));
 			Add(TEXT("Purchase"), [](FGovernorTreeContext& X) { DecidePurchase(X.Obs, X.HasThreat(), X.Out); }, TEXT("AITree.Governor.Purchase"));
 			Add(TEXT("Projects"), [](FGovernorTreeContext& X) { DecideProjects(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.Governor.Projects"));
-			Add(TEXT("BuyTile"), [](FGovernorTreeContext& X) { DecideBuyTile(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.Governor.BuyTile"));
 			Add(TEXT("UnrestOrders"), [](FGovernorTreeContext& X) { DecideUnrest(X.World, X.Obs, X.City, X.Out); }, TEXT("AITree.Governor.UnrestOrders"));
 			Add(TEXT("TradeRoute"), [](FGovernorTreeContext& X) { DecideTradeRoute(X.World, X.Obs, X.City, X.Rand, X.Out); }, TEXT("AITree.Governor.TradeRoute"));
 			Add(TEXT("Craft"), [](FGovernorTreeContext& X) { DecideCraft(X.World, X.Obs, X.City, X.Civ, X.Out); }, TEXT("AITree.Governor.Craft"));

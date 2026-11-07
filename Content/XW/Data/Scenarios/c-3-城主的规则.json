@@ -28,7 +28,6 @@
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Who": "甲王", "Verb": "EnqueueBuilding", "Id": "AncientWalls", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "Purchase", "Has": false },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "BuyTile", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲二民", "Verb": "EnqueueRepair", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲二民", "Verb": "Purchase", "Has": false },
   { "Check": "Conservation" }

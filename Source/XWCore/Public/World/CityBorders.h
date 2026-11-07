@@ -58,38 +58,11 @@ struct FBorderParams
 
 	/** ⚠️ 文明6 是 5 环。本作工作范围只有 3 环，第 4、5 环目前只是领土 */
 	int32 CultureMaxRadius;
-
-	// --- 金币购买：文明6 的 基础值 × (1 + 4 × 游戏进度) ---
-	/** 第二环的基础价 */
-	float GoldBaseRing2;
-
-	/** 第三环的基础价 —— ⚠️ 越远越贵，不是一个价 */
-	float GoldBaseRing3;
-
-	/** 进度系数。文明6 是 4，即满进度时涨到五倍 */
-	float GoldProgressScale;
-
-	/** ⚠️ 购买只到 3 环，比文化的 5 环近 */
-	int32 PurchaseMaxRadius;
 };
 
 
 namespace XWBorders
 {
-	/** 购买失败的原因。⚠️ 用枚举而不是 bool —— 面板要说清为什么买不了 */
-	enum class EPurchaseResult : uint8
-	{
-		Ok = 0,
-		NoCity,
-		InvalidTile,
-		AlreadyOwned,      // 已经有主（自家或别家）
-		TooFar,            // 超出购买半径
-		NotAdjacent,       // 不与本城已有领土相邻
-		NotEnoughGold,
-	};
-
-	XWCORE_API const TCHAR* GetPurchaseResultName(EPurchaseResult Result);
-
 	// --- 文化扩张 -------------------------------------------------------
 
 	/** 下一格要多少文化：`Base + Coef × n^Exp`，n = 已由文化取得的格数 */
@@ -114,17 +87,4 @@ namespace XWBorders
 	XWCORE_API bool TickBorderGrowth(FXWWorld& World, FCityHandle City,
 		float CultureThisTurn);
 
-	// --- 金币购买 -------------------------------------------------------
-
-	/** 这一格要多少金币。⚠️ 不可购买时返回 -1 */
-	XWCORE_API float GetTileGoldCost(const FXWWorld& World, FCityHandle City,
-		int32 TileIndex);
-
-	/** 买下一格。⚠️ 会从文明国库扣金币 */
-	XWCORE_API EPurchaseResult PurchaseTile(FXWWorld& World, FCityHandle City,
-		int32 TileIndex);
-
-
-	/** 游戏进度 [0,1]：三棵树完成度的最大值。文明6 取科技与市政的较大者 */
-	XWCORE_API float GetGameProgress(const FXWWorld& World, FCivilizationHandle Civ);
 }

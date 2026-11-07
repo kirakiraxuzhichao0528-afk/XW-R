@@ -8,7 +8,6 @@
    {"Type": "Action", "Leaf": "Production"},
    {"Type": "Action", "Leaf": "Purchase"},
    {"Type": "Action", "Leaf": "Projects"},
-   {"Type": "Action", "Leaf": "BuyTile"},
    {"Type": "Action", "Leaf": "UnrestOrders"},
    {"Type": "Action", "Leaf": "TradeRoute"},
    {"Type": "Action", "Leaf": "Craft"},

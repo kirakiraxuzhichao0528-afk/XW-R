@@ -230,7 +230,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FWonderDef* Def = XWWonder::Find(Q.BuildingId);
 			Refs.Add({ Q.BuildingId, Q.TargetTile, Q, Def ? Def->DisplayName : Q.BuildingId.ToString() });
 		}
-		for (const EPurchaseCurrency Currency : { EPurchaseCurrency::Gold, EPurchaseCurrency::Faith })
+		for (const EPurchaseCurrency Currency : { EPurchaseCurrency::Gold })   // 信仰买楼 2026-11-08 删（D3-7）
 		{
 			for (const FBuyRef& R : Refs)
 			{
@@ -245,7 +245,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				const FCommandResult Check = XWCommand::Check(World, C);
 				if (!Check.bOk && Check.Code != TEXT("NotEnoughCurrency")) { continue; }
 				const float Price = XWProduction::GetPurchasePrice(R.Item, Currency, World.DistrictParams);
-				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : EYieldType::Faith;
+				const EYieldType Yield = EYieldType::Gold;
 				FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
 				E.Page = 1;
 				E.GroupId = FString(TEXT("Buy.")) + GetYieldId(Yield);

@@ -51,9 +51,7 @@ class FWorldMap;
 /** 购买用的货币 */
 enum class EPurchaseCurrency : uint8
 {
-	Gold = 0,
-	Faith,
-	Divinity,
+	Gold = 0,   // 信仰、神性买楼 2026-11-08 删（D3-7）
 
 	Num
 };

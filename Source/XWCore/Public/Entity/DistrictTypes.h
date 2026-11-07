@@ -87,8 +87,6 @@ XWCORE_API const TCHAR* GetDistrictTypeName(EDistrictType Type);
 /** ⭐ 区域的**英文 id** —— 进步树与内容表里用的那个 */
 XWCORE_API const TCHAR* GetDistrictTypeId(EDistrictType Type);
 
-/** 是否占用人口名额（文明6 的「专业区域」） */
-XWCORE_API bool IsSpecialtyDistrict(EDistrictType Type);
 
 
 // ---------------------------------------------------------------------------
@@ -132,8 +130,6 @@ struct FDistrictPlacementRule
 	/** ⚠️ 必须**邻接城市中心**（水渠、运河） */
 	bool bRequiresAdjacentToCityCenter = false;
 
-	/** ⚠️ **不能**邻接城市中心（军营、自然保护区） */
-	bool bForbidsAdjacentToCityCenter = false;
 
 	/** 必须靠水源：邻接河流 / 湖泊 / 绿洲 / 山脉（水渠） */
 	bool bRequiresWaterSource = false;
@@ -158,8 +154,6 @@ struct FDistrictPlacementRule
 	 */
 	bool bOnePerCity = true;
 
-	/** 每个文明只能有一个（政府广场） */
-	bool bOnePerCivilization = false;
 
 };
 
@@ -286,16 +280,6 @@ struct FDistrictParams
 {
 	// 数值全在 `Content/XW/Data/Params.csv` 的 District 段（ER-6-10D D-6），这里只有字段与说明
 
-	/**
-	 * 每多少人口允许一个区域。
-	 *
-	 * ⚠️⚠️ 文明6 是 **每 3 人口 1 个，且向上取整**：
-	 *      1~3 人口 → 1 个，4~6 → 2 个，7~9 → 3 个。
-	 *
-	 *      曾写成向下取整，那会让 1~2 人口的新城**一个区域都建不了**。
-	 *      这类"照搬时把取整方向搞反"的错不会报错，只会让节奏整体偏慢一档。
-	 */
-	int32 PopulationPerDistrict;
 
 	/** 区域必须在城市的这个环数之内。与 WorkRadius 一致 */
 	int32 MaxDistanceFromCenter;
@@ -314,8 +298,6 @@ struct FDistrictParams
 
 	/** 买东西的价 = 剩余生产力 × 这几个数（玩家介入 A-8c 从代码挪进表；金币 4、信仰 2 照 civilopedia，神性 1 占位） */
 	float PurchaseGoldPerProduction;
-	float PurchaseFaithPerProduction;
-	float PurchaseDivinityPerProduction;
 };
 
 
@@ -370,8 +352,6 @@ namespace XWDistrict
 {
 	/** 区域数据表 `Districts.csv` 的标签（功能标签与解锁标签 Unlock.*；3d-6、L2a-2） */
 	XWCORE_API const TArray<FName>& GetTags(EDistrictType Type);
-	/** 区域每回合的维护费（金币；L2a-5a，L4 之前从国库出） */
-	XWCORE_API float GetGoldMaintenance(EDistrictType Type);
 	/** 这种区域每位专家的产出（L2a-5a 起在表里；空 = 不收专家） */
 	XWCORE_API FYields GetSpecialistYields(EDistrictType Type);
 	/** 区域自带的基础产出（`Districts.csv` 的 BaseYields；全局的 GetBaseYields 读它） */

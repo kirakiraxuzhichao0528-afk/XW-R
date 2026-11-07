@@ -662,7 +662,6 @@ namespace
 			ListRepairs();
 			ListPurchases();
 			ListProjects();
-			ListBuyTiles();
 			ListCityAttack();
 			ListRaze();
 			ListPacify();
@@ -818,7 +817,7 @@ namespace
 			FTry T;
 			for (const FItemRef& Ref : Items)
 			{
-				for (int32 Currency = 0; Currency <= (int32)EPurchaseCurrency::Divinity; ++Currency)
+				for (int32 Currency = 0; Currency < (int32)EPurchaseCurrency::Num; ++Currency)   // 只有金币（D3-7）
 				{
 					if (!XWProduction::IsPurchasableWith(Ref.Item, (EPurchaseCurrency)Currency)) { continue; }   // 购买域外的不算候选
 					FXWCommand C = MakeCity(ECommandVerb::Purchase);
@@ -894,22 +893,6 @@ namespace
 			}
 			Parts.Luxuries.Sort(FNameLexicalLess());   // 存量表是哈希表：排个序，确定
 			Parts.Strategics.Sort(FNameLexicalLess());
-		}
-
-		void ListBuyTiles()
-		{
-			// 周围能买的格（有价钱的），每格一条；一格都买不了就无关
-			FTry T;
-			for (const FObservedTile& X : Out.Tiles)
-			{
-				const float Cost = XWBorders::GetTileGoldCost(World, Out.City, X.Tile);
-				if (Cost < 0.0f) { continue; }
-				Out.TilePrices.Add(X.Tile, Cost);
-				FXWCommand C = MakeCity(ECommandVerb::BuyTile);
-				C.Tile = X.Tile;
-				if (Try(C, T)) { Out.ActionCosts.Add(Out.Actions.Num() - 1, Cost); }
-			}
-			if (T.bFailed) { CloseMostCommon(ECommandVerb::BuyTile, T, TEXT(""), TEXT("")); }
 		}
 
 		void ListCityAttack()

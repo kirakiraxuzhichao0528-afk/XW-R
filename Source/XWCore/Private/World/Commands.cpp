@@ -159,7 +159,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Purchase:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Purchase"));
 	case ECommandVerb::StartProject:        return XWText::Ptr(TEXT("Enum.ECommandVerb.StartProject"));
 	case ECommandVerb::StopProject:         return XWText::Ptr(TEXT("Enum.ECommandVerb.StopProject"));
-	case ECommandVerb::BuyTile:             return XWText::Ptr(TEXT("Enum.ECommandVerb.BuyTile"));
 	case ECommandVerb::CityAttack:          return XWText::Ptr(TEXT("Enum.ECommandVerb.CityAttack"));
 	case ECommandVerb::Raze:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Raze"));
 	case ECommandVerb::Liberate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Liberate"));
@@ -256,7 +255,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Purchase: return TEXT("Purchase");
 	case ECommandVerb::StartProject: return TEXT("StartProject");
 	case ECommandVerb::StopProject: return TEXT("StopProject");
-	case ECommandVerb::BuyTile: return TEXT("BuyTile");
 	case ECommandVerb::CityAttack: return TEXT("CityAttack");
 	case ECommandVerb::Raze: return TEXT("Raze");
 	case ECommandVerb::Liberate: return TEXT("Liberate");
@@ -521,14 +519,6 @@ namespace
 		return P ? P->Civilization : FCivilizationHandle();
 	}
 
-	FCommandResult FromBuyTile(XWBorders::EPurchaseResult R)
-	{
-		// 这个枚举没有 Num，名字表单独数
-		static const TCHAR* const Codes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("InvalidTile"), TEXT("AlreadyOwned"), TEXT("TooFar"), TEXT("NotAdjacent"), TEXT("NotEnoughGold") };
-		const int32 I = (int32)R;
-		return Make(R == XWBorders::EPurchaseResult::Ok, (I >= 0 && I < UE_ARRAY_COUNT(Codes)) ? Codes[I] : TEXT("?"), XWBorders::GetPurchaseResultName(R));
-	}
-
 	/** 区域种类：英文 Id（HolySite） */
 	bool ParseDistrictType(FName Id, EDistrictType& Out)
 	{
@@ -588,7 +578,7 @@ namespace
 
 	FCommandResult CheckPurchase(const FXWWorld& World, const FXWCommand& C)
 	{
-		if (C.Slot < 0 || C.Slot > (int32)EPurchaseCurrency::Divinity) { return Fail(TEXT("BadCurrency"), XWText::Str(TEXT("Command.BadCurrency"))); }
+		if (C.Slot != (int32)EPurchaseCurrency::Gold) { return Fail(TEXT("BadCurrency"), XWText::Str(TEXT("Command.BadCurrency"))); }
 		const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
 		if (XWWonder::Find(C.Id))   // 构筑神迹（A-8c，全部文明）：只能买排进队列、选好格子的那座
 		{
@@ -600,14 +590,14 @@ namespace
 			const EWonderResult Place = XWWonder::CanPlace(World, C.City, Item.BuildingId, Item.TargetTile);
 			if (Place != EWonderResult::Ok) { return Fail(TEXT("CannotPlace"), XWWonder::GetResultName(Place)); }
 			const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-			const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
+			const EYieldType Yield = EYieldType::Gold;
 			const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
 			if (!Civ || XWHoldings::Get(World, FHolder::OfCity(C.City), Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), XWText::Fmt(TEXT("Command.NotEnoughCurrency"), TEXT("Yield"), FText::FromString(GetYieldName(Yield)), TEXT("Price"), XWText::Num(Price), TEXT("Have"), XWText::Num(Civ ? XWHoldings::Get(World, FHolder::Treasury(City->Civilization), Yield) : 0.0f))); }
 			return Ok();
 		}
 		if (!IsBuildingOpen(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, true))) { return FromProduction(EProductionResult::NotUnlocked); }
 		const FCity* Buyer = World.GetCities().Find(C.City);
-		const EYieldType Funds = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
+		const EYieldType Funds = EYieldType::Gold;
 		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, true), Currency,
 			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees(),
 			Buyer ? XWHoldings::Get(World, FHolder::OfCity(C.City), Funds) : 0.0f));
@@ -929,14 +919,6 @@ namespace
 			const bool bRunning = City && City->Projects.ContainsByPredicate([&C](const FActiveProject& P) { return P.ProjectId == C.Id; });
 			return bRunning ? Ok() : Fail(TEXT("NotRunning"), XWText::Str(TEXT("Command.NotRunning")));
 		}
-		case ECommandVerb::BuyTile:
-		{
-			const float Cost = XWBorders::GetTileGoldCost(World, C.City, C.Tile);
-			if (Cost < 0.0f) { return Fail(TEXT("NotPurchasable"), XWText::Str(TEXT("Command.NotPurchasable"))); }
-			const FCity* City = World.GetCities().Find(C.City);
-			const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
-			return (Civ && XWHoldings::Get(World, FHolder::OfCity(C.City), EYieldType::Gold) >= Cost) ? Ok() : FromBuyTile(XWBorders::EPurchaseResult::NotEnoughGold);
-		}
 		case ECommandVerb::CityAttack:
 		{
 			const FPersonHandle Shooter = XWCityDefense::GetShooter(World, C.City);
@@ -1214,7 +1196,7 @@ namespace
 				if (At == INDEX_NONE) { return Fail(TEXT("NotQueued"), XWText::Str(TEXT("Command.NotQueued"))); }
 				FProductionItem Item = City->ProductionQueue[At];
 				const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
-				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
+				const EYieldType Yield = EYieldType::Gold;
 				const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
 				City->ProductionQueue.RemoveAt(At);
 				Item.AccumulatedProduction = Item.ProductionCost;
@@ -1225,7 +1207,7 @@ namespace
 			{
 				const FProductionItem Item = MakeProductionItem(World, C.City, C.Id, C.Tile, true);
 				const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
-				const EYieldType Yield = Currency == EPurchaseCurrency::Gold ? EYieldType::Gold : Currency == EPurchaseCurrency::Faith ? EYieldType::Faith : EYieldType::Divinity;
+				const EYieldType Yield = EYieldType::Gold;
 				const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
 				const FCity* Buyer = World.GetCities().Find(C.City);
 				const FCivilizationHandle Owner = Buyer ? Buyer->Civilization : FCivilizationHandle();
@@ -1246,7 +1228,6 @@ namespace
 		}
 		case ECommandVerb::StopProject:
 			return XWProject::Stop(World, C.City, C.Id) ? Ok() : Fail(TEXT("NotRunning"), XWText::Str(TEXT("Command.NotRunning")));
-		case ECommandVerb::BuyTile:        return FromBuyTile(XWBorders::PurchaseTile(World, C.City, C.Tile));
 		case ECommandVerb::CityAttack:     return FromAttack(XWCombat::Act(World, XWCityDefense::GetShooter(World, C.City), MakeCityActOrder(C)));
 		case ECommandVerb::Raze:           return FromRaze(XWCityDefense::Raze(World, C.City));
 		case ECommandVerb::Liberate:       return FromLiberate(XWCityDefense::Liberate(World, C.City));

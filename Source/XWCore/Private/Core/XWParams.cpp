@@ -95,7 +95,6 @@ namespace
 
 	void Visit(FDistrictParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("PopulationPerDistrict"), P.PopulationPerDistrict);
 		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
 		V.Field(TEXT("ImprovementRepairCost"), P.ImprovementRepairCost);
 		V.Field(TEXT("ImprovementGoldTier1"), P.ImprovementGoldTier1);
@@ -103,8 +102,6 @@ namespace
 		V.Field(TEXT("ImprovementGoldTier3"), P.ImprovementGoldTier3);
 		V.Field(TEXT("TileWorkDeadlineFactor"), P.TileWorkDeadlineFactor);
 		V.Field(TEXT("PurchaseGoldPerProduction"), P.PurchaseGoldPerProduction);
-		V.Field(TEXT("PurchaseFaithPerProduction"), P.PurchaseFaithPerProduction);
-		V.Field(TEXT("PurchaseDivinityPerProduction"), P.PurchaseDivinityPerProduction);
 	}
 
 	void Visit(FSpecialistParams& P, FXWParamVisitor& V)
@@ -161,10 +158,6 @@ namespace
 		V.Field(TEXT("CultureCoefficient"), P.CultureCoefficient);
 		V.Field(TEXT("CultureExponent"), P.CultureExponent);
 		V.Field(TEXT("CultureMaxRadius"), P.CultureMaxRadius);
-		V.Field(TEXT("GoldBaseRing2"), P.GoldBaseRing2);
-		V.Field(TEXT("GoldBaseRing3"), P.GoldBaseRing3);
-		V.Field(TEXT("GoldProgressScale"), P.GoldProgressScale);
-		V.Field(TEXT("PurchaseMaxRadius"), P.PurchaseMaxRadius);
 	}
 
 	void Visit(FCityGrowthParams& P, FXWParamVisitor& V)

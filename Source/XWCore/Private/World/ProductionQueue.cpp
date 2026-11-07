@@ -427,24 +427,6 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 		}
 		return Item.Type == EProductionItemType::Unit;
 
-	case EPurchaseCurrency::Faith:
-		if (Item.Type == EProductionItemType::Wonder) { return true; }   // 构筑神迹（A-8c）
-		// 信仰 → 宗教建筑、神迹工程
-		if (Item.Type == EProductionItemType::Building)
-		{
-			// 宗教建筑 = 建在圣地上的
-			const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
-			return Def && Def->RequiredDistrict == EDistrictType::HolySite;
-		}
-		return false;
-
-	case EPurchaseCurrency::Divinity:
-		// ⭐⭐ 神性**只给单位提升层级用**（L2-6）——
-		//    「神性不是拿来堆产出的，是拿来造人的」。
-		//    ⏳ 单位的层级系统在 M6，所以现在这条永远是 false。
-		//       但规则先写在这里，免得将来有人顺手用神性买了栋楼。
-		return false;
-
 	default:
 		return false;
 	}
@@ -490,8 +472,6 @@ float GetPurchasePrice(const FProductionItem& Item, EPurchaseCurrency Currency, 
 	switch (Currency)
 	{
 	case EPurchaseCurrency::Gold:     return Remaining * Params.PurchaseGoldPerProduction;
-	case EPurchaseCurrency::Faith:    return Remaining * Params.PurchaseFaithPerProduction;
-	case EPurchaseCurrency::Divinity: return Remaining * Params.PurchaseDivinityPerProduction;
 	default:                          return 0.0f;
 	}
 }
@@ -530,9 +510,7 @@ EProductionResult CanPurchase(FCityHandle CityHandle, const FProductionItem& Ite
 	}
 
 	// 查钱
-	const EYieldType Yield =
-		(Currency == EPurchaseCurrency::Gold)  ? EYieldType::Gold  :
-		(Currency == EPurchaseCurrency::Faith) ? EYieldType::Faith : EYieldType::Divinity;
+	const EYieldType Yield = EYieldType::Gold;   // 只有金币（D3-7）
 
 	const float Price = GetPurchasePrice(Item, Currency, Params);
 	if (Funds < Price)

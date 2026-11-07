@@ -42,8 +42,6 @@ Threshold,HousingTightWeight,2,城主：人口 ≥ 住房 − 1 时，每点住�
 Threshold,HousingLooseWeight,0.5,城主：住房不紧张时，每点住房值多少
 Threshold,WallBonus,20,城主：6 格内看得见敌人时，城墙类建筑另加的价值
 Threshold,ProjectReserveMultiple,2,城主：项目要花的那种货币 ≥ 花费 × 这个倍数才挂
-Threshold,BuyTileGoldReserve,50,城主：买完地金币至少留多少
-Threshold,BuyTileMinScore,4,城主：地块价值（产出 × 权重 + 资源加分）够这个分才买
 Threshold,ResourceBonus,2,城主：买地时认得出的资源另加的价值
 Threshold,PurgeMaxRatio,0.5,城主：信仰动荡时信新神的人占人口不超过这个比例就杀光，否则迁徙
 Threshold,OutworkPopulationRatio,4,普通人：每城同时在外面工作的人最多 ⌊人口 ÷ 这个数⌋

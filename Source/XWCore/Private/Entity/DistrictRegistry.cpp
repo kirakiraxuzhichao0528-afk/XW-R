@@ -107,15 +107,6 @@ EDistrictPlacementResult FDistrictRegistry::CanPlaceDistrict(FCityHandle CityHan
 		return EDistrictPlacementResult::CityAlreadyHasThisDistrict;
 	}
 
-	// --- 每文明一个（政府广场） ---------------------------------------
-	{
-		const FDistrictPlacementRule& Rule = XWDistrict::GetPlacementRule(Type);
-		if (Rule.bOnePerCivilization && HasDistrictOfType(City->Civilization, Type, Cities))
-		{
-			return EDistrictPlacementResult::AlreadyHasOnePerCivilization;
-		}
-	}
-
 	// --- 地形与邻居条件 -------------------------------------------------
 	{
 		// 邻居信息一次算好传进去，免得规则函数反复扫邻居
@@ -163,20 +154,6 @@ EDistrictPlacementResult FDistrictRegistry::CanPlaceDistrict(FCityHandle CityHan
 		{
 			return TerrainResult;
 		}
-	}
-
-	// --- 人口名额 -------------------------------------------------------
-	//
-	// ⚠️ 只有文明6 的**专业区域**占名额。
-	//    水渠 / 邻里 / 运河 / 堤坝 / 政府广场 / 机场 / 太空港都不占。
-	//
-	// ⭐ 放在最后检查是有意的：前面的失败都是"这一格不行，换一格"，
-	//    而名额不足是"整座城都不行，先长人口"。
-	//    最后报它，玩家就不会在名额已满时还以为是选址问题。
-	if (IsSpecialtyDistrict(Type)
-		&& GetRemainingDistrictSlots(CityHandle, Cities, Params) <= 0)
-	{
-		return EDistrictPlacementResult::PopulationTooLow;
 	}
 
 	return EDistrictPlacementResult::Ok;
@@ -234,24 +211,6 @@ bool FDistrictRegistry::RemoveDistrict(FDistrictHandle Handle)
 	return true;
 }
 
-int32 FDistrictRegistry::GetDistrictCount(FCityHandle City) const
-{
-	TArray<FDistrictHandle> Handles;
-	GetDistrictsOf(City, Handles);
-
-	// ⚠️ 只数**专业区域** —— 水渠/邻里/运河这些不占名额（文明6 规则）
-	int32 Count = 0;
-	for (FDistrictHandle Handle : Handles)
-	{
-		const FDistrict* District = Districts.Find(Handle);
-		if (District && IsSpecialtyDistrict(District->Type))
-		{
-			++Count;
-		}
-	}
-	return Count;
-}
-
 bool FDistrictRegistry::HasDistrictOfType(FCivilizationHandle Civilization,
 	EDistrictType Type, const FCityRegistry& Cities) const
 {
@@ -274,31 +233,6 @@ bool FDistrictRegistry::HasDistrictOfType(FCivilizationHandle Civilization,
 		}
 	}
 	return false;
-}
-
-int32 FDistrictRegistry::GetDistrictLimit(FCityHandle City, const FCityRegistry& Cities,
-	const FDistrictParams& Params) const
-{
-	const FCity* CityData = Cities.Find(City);
-	if (!CityData || Params.PopulationPerDistrict <= 0)
-	{
-		return 0;
-	}
-
-	// ⭐ 文明6 的真实规则是**向上取整**：
-	//    1~3 人口 → 1 个区域，4~6 → 2 个，7~9 → 3 个。
-	// ⚠️ 曾写成向下取整，那会让 1~2 人口的新城**一个区域都建不了**，
-	//    而文明6 从第 1 人口就能建。这类"照搬时把取整方向搞反"的错
-	//    不会报错，只会让节奏整体偏慢一档。
-	return FMath::DivideAndRoundUp(
-		CityData->GetPopulation(), Params.PopulationPerDistrict);
-}
-
-int32 FDistrictRegistry::GetRemainingDistrictSlots(FCityHandle City,
-	const FCityRegistry& Cities, const FDistrictParams& Params) const
-{
-	return FMath::Max(0,
-		GetDistrictLimit(City, Cities, Params) - GetDistrictCount(City));
 }
 
 void FDistrictRegistry::InvalidateAdjacencyNear(int32 TileIndex, const FHexGrid& Grid,
@@ -534,13 +468,7 @@ float FDistrictRegistry::GetCityDistrictHousing(FCityHandle City,
 float FDistrictRegistry::GetCityGoldMaintenance(FCityHandle City) const
 {
 	float Total = 0.0f;
-	// 区域本身的维护费（L2a-5a；L4 之前从国库出，以后改城持有）
-	TArray<FDistrictHandle> Handles;
-	GetDistrictsOf(City, Handles);
-	for (FDistrictHandle Handle : Handles)
-	{
-		if (const FDistrict* District = Districts.Find(Handle)) { Total += XWDistrict::GetGoldMaintenance(District->Type); }
-	}
+	// 区域本身的维护费 2026-11-08 删（D3-5），只剩楼的
 	ForEachBuildingOf(*this, City,
 		[&Total](const FDistrict&, const FBuildingDef& Def)
 		{

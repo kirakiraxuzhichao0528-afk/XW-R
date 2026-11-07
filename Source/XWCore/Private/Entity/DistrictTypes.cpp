@@ -58,28 +58,6 @@ const TCHAR* GetDistrictTypeId(EDistrictType Type)
 	}
 }
 
-bool IsSpecialtyDistrict(EDistrictType Type)
-{
-	// 文明6 的「专业区域」才占人口名额；政府广场不占。
-	switch (Type)
-	{
-	case EDistrictType::HolySite:
-	case EDistrictType::Campus:
-	case EDistrictType::Encampment:
-	case EDistrictType::Preserve:
-	case EDistrictType::Commercial:
-	case EDistrictType::Harbor:
-	case EDistrictType::Workshop:
-	case EDistrictType::Arena:
-	case EDistrictType::BardPlaza:
-	case EDistrictType::EnvoyQuarter:
-		return true;
-	default:
-		return false;
-	}
-}
-
-
 const TCHAR* GetPlacementResultName(EDistrictPlacementResult Result)
 {
 	switch (Result)
@@ -129,20 +107,7 @@ const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type)
 	{
 		TMap<EDistrictType, FDistrictPlacementRule> Out;
 
-		// --- ⚠️ 不能邻接市中心：英灵场 / 保护区 ---
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bForbidsAdjacentToCityCenter = true;
-			Out.Add(EDistrictType::Encampment, Rule);
-			Out.Add(EDistrictType::Preserve, Rule);
-		}
-
-		// --- ⭐ 政府广场：每文明限 1 个 ---
-		{
-			FDistrictPlacementRule Rule;
-			Rule.bOnePerCivilization = true;
-			Out.Add(EDistrictType::GovernmentPlaza, Rule);
-		}
+		// 不能邻接市中心、政府广场每国一个 2026-11-08 删（D3-5）
 
 		// --- 港湾（3d-6）：建在挨着陆地的水格上 ---
 		{
@@ -235,10 +200,6 @@ EDistrictPlacementResult CheckTerrain(EDistrictType Type, const FTile& Tile,
 	{
 		return EDistrictPlacementResult::NeedsAdjacentCityCenter;
 	}
-	if (Rule.bForbidsAdjacentToCityCenter && Neighbors.bAdjacentToCityCenter)
-	{
-		return EDistrictPlacementResult::ForbiddenNextToCityCenter;
-	}
 
 	// --- ⭐ 开阔水面（运河）—— ⚠️ 河流与绿洲不算，要的是船走得了的水 ---
 	if (Rule.bRequiresOpenWater && !Neighbors.bAdjacentToOpenWater)
@@ -270,7 +231,6 @@ namespace
 	struct FDistrictRow
 	{
 		TArray<FName> Tags;
-		float GoldMaintenance = 0.0f;
 		/** 区域自带的基础产出（L9c-E1） */
 		FYields BaseYields;
 	};
@@ -280,7 +240,7 @@ namespace
 
 	void LoadDistrictTable(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("GoldMaintenance"), TEXT("BaseYields") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("BaseYields") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Districts.csv"), Required, T, OutErrors);
 		TArray<FDistrictRow> Out;
@@ -296,7 +256,6 @@ namespace
 			if (Seen[Index]) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicated")); continue; }
 			Seen[Index] = true;
 			XWData::ParseIdList(T, Row, TEXT("Tags"), Out[Index].Tags);
-			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("GoldMaintenance")), Out[Index].GoldMaintenance, OutErrors);
 			XWData::ParseYieldsCell(T, Row, T.FindColumn(TEXT("BaseYields")), Out[Index].BaseYields, OutErrors);
 		}
 		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
@@ -330,12 +289,6 @@ const TArray<FName>& GetTags(EDistrictType Type)
 	static const TArray<FName> Empty;
 	const FDistrictRow* Row = DistrictRowOf(Type);
 	return Row ? Row->Tags : Empty;
-}
-
-float GetGoldMaintenance(EDistrictType Type)
-{
-	const FDistrictRow* Row = DistrictRowOf(Type);
-	return Row ? Row->GoldMaintenance : 0.0f;
 }
 
 FYields GetSpecialistYields(EDistrictType Type)

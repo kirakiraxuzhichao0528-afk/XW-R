@@ -8,12 +8,9 @@ CityFounding,BaseHousing,12,城市中心自带的住房（L9c-M3 由 5 改：用
 CityFounding,FreshWaterHousingBonus,6,临淡水（河流/湖泊）的额外住房（L9c-M3 由 3 改） —— 早期建城选址的头号考量
 CityFounding,CoastalHousingBonus,4,临海的额外住房（L9c-M3 由 1 改）
 CityFounding,BaseCityStorage,20,每座城的基础储物格（2026-09-22 用户定）
-District,PopulationPerDistrict,3,每多少人口允许一个区域
 District,MaxDistanceFromCenter,3,区域必须在城市的这个环数之内。与 WorkRadius 一致
 District,ImprovementRepairCost,20,生产队列修复一块已破坏的改良要多少生产力（所有改良一样）
 District,PurchaseGoldPerProduction,4,买东西：剩余生产力 × 这个数 = 金币价（civilopedia：建造者 50 → 200、神社 70 → 280、寺庙 120 → 480）
-District,PurchaseFaithPerProduction,2,买东西：剩余生产力 × 这个数 = 信仰价（civilopedia：大教堂 190 → 380 信仰；2026-10-10 由 3 改 2，玩家介入 A-8c）
-District,PurchaseDivinityPerProduction,1,买东西：剩余生产力 × 这个数 = 神性价（只给单位提升层级用，现在用不上）
 District,ImprovementGoldTier1,40,派人修一档（远古）改良开工时付的金币（第一版落地 L2a-5b 用户定，占位；原来一律 67 当场建好）
 District,ImprovementGoldTier2,60,派人修二档（古典）改良开工时付的金币
 District,ImprovementGoldTier3,90,派人修三档（蒸汽）改良开工时付的金币
@@ -50,10 +47,6 @@ Border,CultureBase,10,文化扩边所需文化 = Base + 系数 × n^指数（文
 Border,CultureCoefficient,6,文化扩边公式的系数
 Border,CultureExponent,1.3,文化扩边公式的指数
 Border,CultureMaxRadius,5,文明6 是 5 环。本作工作范围只有 3 环，第 4、5 环目前只是领土
-Border,GoldBaseRing2,50,第二环的基础价
-Border,GoldBaseRing3,75,第三环的基础价 —— 越远越贵，不是一个价
-Border,GoldProgressScale,4,进度系数。文明6 是 4，即满进度时涨到五倍
-Border,PurchaseMaxRadius,3,购买只到 3 环，比文化的 5 环近
 CityGrowth,BaseFoodToGrow,15,长到下一个人口所需的食物：Base + PerPop × (人口−1)^指数
 CityGrowth,FoodPerPopStep,1.5,增长公式里每多一个人口加的食物（L9c-M3 由 8 改：人约 100 回合换一茬，20 人的城每回合补人约 15 粮；用户定补粮只走城的消耗）
 CityGrowth,FoodGrowthExponent,1.5,增长公式的指数
