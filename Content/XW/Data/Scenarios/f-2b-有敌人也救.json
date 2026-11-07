@@ -1,5 +1,5 @@
 {
- "Name": "f-2b 有敌人也救（f2 补充，用户定甲）：打开规则兜底。甲伤2 倒在 [10,8]，旁边一只狼（血只有 5），两个甲护在两格内——附近本国人够打一档，照样派人去救（离得近的甲护被改派）；甲护先把狼打死，再去救，甲伤2 回城、没死",
+ "Name": "f-2b 有敌人也救（f2 补充，用户定甲）：打开规则兜底。甲伤2 倒在 [10,8]，旁边一只狼（血只有 5），两个甲护在两格内——附近本国人够打一档，照样派人去救（离得近的甲护被改派）；甲护先把狼打死，再去救，甲伤2 回城、没死（2.0 落地 B0 起一回合一年、粮 × 4，城里第一回合就长出新人；新人没被设成忠诚、四维又常比原来的人高，会被挑去出城又不肯去，开局让两座城长人要的粮 +10000%，这一局不长人）（怪物每回合回 80%（按年 × 4），两个甲护力量 15 要四回合才打死狼，甲伤2 倒下第 5 回合就死了：甲护力量改 40）",
  "Systems": ["DRIVE.RuleAI", "BASE.Combat"],
  "Civs": 2,
  "RuleAI": true,
@@ -15,11 +15,13 @@
   {"Id": "甲民4", "Civ": 0, "InCity": "甲城"},
   {"Id": "乙王", "Civ": 1, "InCity": "乙城"},
   {"Id": "甲伤2", "Civ": 0, "Tile": [10, 8], "Divinity": 50},
-  {"Id": "甲护1", "Civ": 0, "Tile": [10, 9], "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
-  {"Id": "甲护2", "Civ": 0, "Tile": [9, 8], "Divinity": 100, "Attr": {"Strength": 15, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
+  {"Id": "甲护1", "Civ": 0, "Tile": [10, 9], "Divinity": 100, "Attr": {"Strength": 40, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
+  {"Id": "甲护2", "Civ": 0, "Tile": [9, 8], "Divinity": 100, "Attr": {"Strength": 40, "Endurance": 15, "Intelligence": 10, "Agility": 12}},
   {"Id": "弱狼", "Monster": "Monster.RotWolf", "Tile": [11, 8], "Divinity": 5}
  ],
  "Steps": [
+  {"Do": "CityModifier", "City": "甲城", "Effects": "GrowthFoodPct 10000"},
+  {"Do": "CityModifier", "City": "乙城", "Effects": "GrowthFoodPct 10000"},
   {"Do": "Governor", "City": "甲城", "Who": "甲王"},
   {"Do": "Governor", "City": "乙城", "Who": "乙王"},
   {"Do": "Hurt", "Who": "甲伤2", "Amount": 999},

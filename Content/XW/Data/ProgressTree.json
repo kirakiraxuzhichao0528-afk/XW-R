@@ -287,7 +287,7 @@
 					"id": "Unlock.BlackIronForge"
 				}
 			],
-			"effects": "TileYield.Production 1 | Improvement:Mine"
+			"effects": "TileYield.Production 4 | Improvement:Mine"
 		},
 		{
 			"id": "Star.TitanWall",
@@ -305,7 +305,7 @@
 					"id": "Unlock.TitanWall"
 				}
 			],
-			"effects": "TileYield.Production 1 | Improvement:Quarry"
+			"effects": "TileYield.Production 4 | Improvement:Quarry"
 		},
 		{
 			"id": "Star.ThousandOath",
@@ -447,7 +447,7 @@
 				"Star.Aqueduct"
 			],
 			"unlocks": [],
-			"effects": "TileYield.Food 1 | Improvement:Farm"
+			"effects": "TileYield.Food 4 | Improvement:Farm"
 		},
 		{
 			"id": "Star.RidersWay",
@@ -459,7 +459,7 @@
 				"Star.WheelAndRein"
 			],
 			"unlocks": [],
-			"effects": "TileYield.Production 1 | Improvement:Pasture"
+			"effects": "TileYield.Production 4 | Improvement:Pasture"
 		},
 		{
 			"id": "Star.WoodlandLord",
@@ -472,7 +472,7 @@
 				"Star.HuntersBow"
 			],
 			"unlocks": [],
-			"effects": "ClearYield 10 ; TileYield.Gold 1 | Improvement:Plantation ; TileYield.Gold 1 | Improvement:Camp"
+			"effects": "ClearYield 10 ; TileYield.Gold 4 | Improvement:Plantation ; TileYield.Gold 4 | Improvement:Camp"
 		},
 		{
 			"id": "Star.ShallowsSailor",
@@ -534,7 +534,7 @@
 					"id": "GreatLighthouse"
 				}
 			],
-			"effects": "TileYield.Food 1 | Improvement:FishingBoats"
+			"effects": "TileYield.Food 4 | Improvement:FishingBoats"
 		},
 		{
 			"id": "Star.CloudRoad",

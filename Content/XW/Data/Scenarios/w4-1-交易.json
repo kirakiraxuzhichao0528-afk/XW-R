@@ -1,5 +1,5 @@
 {
- "Name": "w4-1 外交（原交易；L9c 货物流通收拢 G1 起只谈金币、每回合金币、城、不传教、开放边界）：没商路谈不了；空清单、金币不够、首都、不在城里的留人不合规；奇珍与战略资源、物品、图纸一律不合规（货走集市）；金币一份成交，双方 +5；城市易手留下的人跟城走、其余迁走",
+ "Name": "w4-1 外交（原交易；L9c 货物流通收拢 G1 起只谈金币、每回合金币、城、不传教、开放边界）：没商路谈不了；空清单、金币不够、首都、不在城里的留人不合规；奇珍与战略资源、物品、图纸一律不合规（货走集市）；金币一份成交，双方 +5；城市易手留下的人跟城走、其余迁走（2.0 落地 B0 起一回合一年：关系值留存 0.97 → 0.8853，违约那笔照新参数改）",
  "Systems": ["LAND.Diplomacy"],
  "Civs": 3,
  "Peace": true,
@@ -125,7 +125,7 @@
   { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": -100 },
   { "Do": "EndTurn" },
   { "Check": "Agreements", "Giver": 0, "Receiver": 1, "Count": 0 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "BrokeDeal", "Above": -29.11, "Below": -29.09 },
+  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "BrokeDeal", "Above": -26.569, "Below": -26.549 },
 
   { "Check": "Agreements", "Giver": 1, "Receiver": 0, "Kind": "GoldPerTurn", "Count": 1 },
   { "Do": "Diplo", "A": 0, "B": 1, "State": "War" },

@@ -3,15 +3,15 @@
 # Constellation：这种区域的专家对应的星座（学者专长，2026-10-26）：本国有这种专家，那个星座的星抽进手牌的权重 × Progress.ScholarWeight；空 = 不对应（主堡、角斗场、吟游者广场；犁与牧座没有区域对应）
 # BaseYields（第一版落地 L9c-E1，2026-10-30 从 DistrictTypes.cpp 挪来，数不变）：区域自带的基础产出，写法同 SpecialistYields。城市中心的 2 金币偏离文明6（文明6 城市中心不产金币）：内陆城原来零收入、建筑维护费让各国稳定欠债，先给一个税基把账面拉平，真算经济模型时再回来（原代码注释）
 Id,Tags,BaseYields
-CityCenter,Center | Unlock.First,Gold 2
-HolySite,Faith | Unlock.Stargazer,Divinity 1
-Campus,Research | Unlock.ClayAndReed,Science 1
-Encampment,Military | Unlock.WarriorsHall,Production 1
+CityCenter,Center | Unlock.First,Gold 8
+HolySite,Faith | Unlock.Stargazer,Divinity 4
+Campus,Research | Unlock.ClayAndReed,Science 4
+Encampment,Military | Unlock.WarriorsHall,Production 4
 Preserve,Nature | Unlock.GroveWhisper,
 GovernmentPlaza,Government | Unlock.ThroneHall,
 Commercial,Trade | Unlock.TradeRoad,
 Harbor,Water | Trade | Unlock.StarCompass,
-Workshop,Industry | Unlock.BronzeFire,Production 1
+Workshop,Industry | Unlock.BronzeFire,Production 4
 Arena,Entertainment | Unlock.FeastAndGames,
 BardPlaza,Culture | Unlock.EpicAndSong,
 EnvoyQuarter,Diplomacy | Unlock.EnvoyStaff,

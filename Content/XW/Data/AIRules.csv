@@ -34,14 +34,14 @@ DistrictPriority,Arena,2,同上（角斗场，第一版落地 L2a-5d）
 DistrictPriority,BardPlaza,2,同上（吟游者广场，第一版落地 L3a-3）
 DistrictPriority,EnvoyQuarter,1,同上（使节区，第一版落地 L3b-8；AI 还不下敕令，先低）
 Threshold,PlanSuggestItems,6,营建献策：城主一份规划排几项（第一版落地 L4-8）
-Threshold,RepairScore,10,城主：被破坏的改良排修复的分（不除花费，比别的都高）
+Threshold,RepairScore,40,城主：被破坏的改良排修复的分（不除花费，比别的都高）（2.0 落地 B0：产出 × 4 后同一把尺子，原 10，×4）
 Threshold,WonderScore,1,城主：构筑神迹的基础分（÷ 生产力花费）
-Threshold,UnrestSerenityWeight,4,城主：城不安（民心缺安宁）时，建筑每点安宁值多少（L8c6-3）
-Threshold,HousingTightWeight,2,城主：人口 ≥ 住房 − 1 时，每点住房值多少
-Threshold,HousingLooseWeight,0.5,城主：住房不紧张时，每点住房值多少
-Threshold,WallBonus,20,城主：6 格内看得见敌人时，城墙类建筑另加的价值
+Threshold,UnrestSerenityWeight,16,城主：城不安（民心缺安宁）时，建筑每点安宁值多少（L8c6-3）（2.0 落地 B0：产出 × 4 后同一把尺子，原 4，×4）
+Threshold,HousingTightWeight,8,城主：人口 ≥ 住房 − 1 时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）
+Threshold,HousingLooseWeight,2,城主：住房不紧张时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 0.5，×4）
+Threshold,WallBonus,80,城主：6 格内看得见敌人时，城墙类建筑另加的价值（2.0 落地 B0：产出 × 4 后同一把尺子，原 20，×4）
 Threshold,ProjectReserveMultiple,2,城主：项目要花的那种货币 ≥ 花费 × 这个倍数才挂
-Threshold,ResourceBonus,2,城主：买地时认得出的资源另加的价值
+Threshold,ResourceBonus,8,城主：买地时认得出的资源另加的价值（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）
 Threshold,PurgeMaxRatio,0.5,城主：信仰动荡时信新神的人占人口不超过这个比例就杀光，否则迁徙
 Threshold,OutworkPopulationRatio,4,普通人：每城同时在外面工作的人最多 ⌊人口 ÷ 这个数⌋
 Threshold,MinStayInCity,2,普通人：派工作时城里至少留几个市民
@@ -49,19 +49,19 @@ Threshold,GarrisonStrengthPerLeaning,0.3,驻守（重做落地 1e-2c-2）：城�
 Threshold,GrudgeTargetLine,30,战斗看关系（重做落地 1e-4）：仇恨度（XWBonds::GetGrudge）到这个就算仇人 —— 打得着先打最恨的，往前冲也先冲仇人
 Threshold,RetreatEnemyDistance,2,普通人：这么近看得见站着的敌人、又没在交战，就放下工作回城（玩家托管的人：放下工作原地停下，A-7d）
 Threshold,AutoScoutMaxDistance,12,玩家托管「自动探索」：只在这么远（格）以内找挨着没探索过的地方的格（玩家介入 A-7d1）
-Threshold,ImproveMinGain,1,普通人：建好后多出来的产出（按产出权重）够这个分才派人去建
+Threshold,ImproveMinGain,4,普通人：建好后多出来的产出（按产出权重）够这个分才派人去建（2.0 落地 B0：产出 × 4 后同一把尺子，原 1，×4）
 Threshold,WorkedTileBonus,1.5,普通人：目标格正被市民耕作时收益再乘这个数（建好马上见效）
 Threshold,BuildersPerCity,1,普通人：每城同时最多几个人在外面建改良
-Threshold,JobMaxWait,5,普通人：走不过去（被人堵着）时先原地等，从派出或换目标起等够这么多回合才放弃回城
+Threshold,JobMaxWait,5,普通人：走不过去（被人堵着）时先原地等，从派出或换目标起等够这么多回合才放弃回城（2.0 落地 B0 不换算：被堵着多半是战斗挡路，战斗内的回合 B8 再定）
 Threshold,SettleMinPopulation,12,普通人：城的人口 ≥ 这个数才派人出去建新城（派出一人后还剩 11；L9c-M3 由 6 改，住房跟着加了）
 Threshold,SettleMaxDistance,10,普通人：新城址离派出城最多几格
 Threshold,SettleDistanceDiscount,0.05,普通人：城址分每远一格打的折扣（10 格外只剩一半分）
 Threshold,SettleMinScore,0,普通人：城址分（折扣后）够这个分才派人去建
 Threshold,MaxSettlers,2,普通人：每个文明同时最多几个人在外面准备建城（L9c-M3 由 1 改）
-Threshold,SpecialistMinNetGain,0.5,城里的人：专家产出比他的机会（耕的那格与空着的最好一格取高）多出这么多才上岗；空着的最好一格比专家产出多出这么多就离岗（都按产出权重）
-Threshold,GuardPostValue,6,城里的人：城受威胁（步行 5 步内有交战国的人）时，城墙守卫岗位当作值这么多来派人（建筑岗位，3d-4）
-Threshold,HermitPostValue,3,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）
-Threshold,SmithPostValue,16,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；比一格没修的草原高、比修了麦田的低。L9c-M3 地块粮 +1 后草原值 8，由 8 改 10）（L9c 货物流通收拢由 10 提：城的金币 × 1.8 以后地块更值钱，铁匠岗派不出人）
+Threshold,SpecialistMinNetGain,2,城里的人：专家产出比他的机会（耕的那格与空着的最好一格取高）多出这么多才上岗；空着的最好一格比专家产出多出这么多就离岗（都按产出权重）（2.0 落地 B0：产出 × 4 后同一把尺子，原 0.5，×4）
+Threshold,GuardPostValue,24,城里的人：城受威胁（步行 5 步内有交战国的人）时，城墙守卫岗位当作值这么多来派人（建筑岗位，3d-4）（2.0 落地 B0：产出 × 4 后同一把尺子，原 6，×4）
+Threshold,HermitPostValue,12,城里的人：城的民心低于「平静」时，古树林隐修岗位当作值这么多来派人（3d-4）（2.0 落地 B0：产出 × 4 后同一把尺子，原 3，×4）
+Threshold,SmithPostValue,64,城里的人：首都库里有安抚物时，工匠区的铁匠岗位至少当作值这么多来派人（第 4 步 4d-2：打造要有铁匠在岗；比一格没修的草原高、比修了麦田的低。L9c-M3 地块粮 +1 后草原值 8，由 8 改 10）（L9c 货物流通收拢由 10 提：城的金币 × 1.8 以后地块更值钱，铁匠岗派不出人）（2.0 落地 B0：产出 × 4 后同一把尺子，原 16，×4）
 Threshold,PromoteNeedExtraExplorers,1,普通人：本国有人晋升只差安抚物时，探查落叶之地多派几个（晋升补给，L8c6-5）
 Threshold,MaxExplorers,4,普通人：每个文明同时最多几个人在外面探查落叶之地（L9c 信徒过半由 2 改：图常常比去探的人多）
 Threshold,ExploreMaxDistance,15,普通人：落叶之地离派出城最多几格

@@ -5,33 +5,33 @@
 # Occupies（2026-10-26 用户定：人不能分身）：Yes = 占人手，在办的人不耕地、不当专家（开始时从地块与专家位上撤下来）；现在只有历练
 # Ongoing（L9c 派遣树，用户定每种派遣都记差事账）：Yes = 一直做的（耕地、专家岗、驻守、自动探索），没有期限、不涨进度、不算在忙，换岗、撤回或派了别的事就结束
 Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks,Occupies,Ongoing
-Inspect,No,6,Intelligence | Agility,0,Inspect,,
-Watch,Yes,8,Intelligence | Agility,50,Watch,,
-Proxy,Yes,8,Intelligence | Agility,50,,,
+Inspect,No,2,Intelligence | Agility,0,Inspect,,
+Watch,Yes,2,Intelligence | Agility,50,Watch,,
+Proxy,Yes,2,Intelligence | Agility,50,,,
 # 地块经营（第一版落地 L2a-5b）：派人修改良按改良的档（TileWork1~3），砍伐、清沼泽、收获用 TileWorkQuick；期限是这里的回合 × District.TileWorkDeadlineFactor；人离开那一格就放弃
-TileWork1,No,2,Strength | Endurance,0,,,
-TileWork2,No,3,Strength | Endurance,0,,,
-TileWork3,No,4,Strength | Endurance,0,,,
+TileWork1,No,1,Strength | Endurance,0,,,
+TileWork2,No,1,Strength | Endurance,0,,,
+TileWork3,No,1,Strength | Endurance,0,,,
 TileWorkQuick,No,1,Strength | Endurance,0,,,
 # 敕令的差事（第一版落地 L3b-6，数是占位）：传教、出征要走路；历练、收买、离间、散布谣言、煽动民变、丑闻是抽象的（这几回合人被占着）
-Preach,No,16,Intelligence | Agility,0,,Yes,
-Expedition,No,17,Strength | Endurance,0,,Yes,
-Training,No,8,Strength | Endurance | Intelligence | Agility,0,,,Yes
-Bribe,Yes,6,Intelligence | Agility,40,,,
-SowDiscord,Yes,6,Intelligence | Agility,40,,,
-Rumor,Yes,4,Intelligence | Agility,50,,,
-Incite,Yes,8,Intelligence | Agility,30,,,
-Scandal,Yes,6,Intelligence | Agility,50,,,
+Preach,No,4,Intelligence | Agility,0,,Yes,
+Expedition,No,5,Strength | Endurance,0,,Yes,
+Training,No,2,Strength | Endurance | Intelligence | Agility,0,,,Yes
+Bribe,Yes,2,Intelligence | Agility,40,,,
+SowDiscord,Yes,2,Intelligence | Agility,40,,,
+Rumor,Yes,1,Intelligence | Agility,50,,,
+Incite,Yes,2,Intelligence | Agility,30,,,
+Scandal,Yes,2,Intelligence | Agility,50,,,
 # 情爱的密谕（第一版落地 L6，数是占位；美人计期限 8、保密度 40 照方案草稿）
-Honeytrap,Yes,8,Agility | Intelligence,40,,,
-Hostage,Yes,6,Strength | Agility,50,,,
+Honeytrap,Yes,2,Agility | Intelligence,40,,,
+Hostage,Yes,2,Strength | Agility,50,,,
 # 探索（第一版落地 L5d）：差遣·探索、个人指令「探索」开这一种；Tile 指探索点。要走路（探索自己带着队走，规则兜底不接手）；期限由探索按剩下的章数定（章数 × Exploration.DeadlinePerChapter），这里的 12 只是没接上探索点时的默认；进度不自己涨，最后一章突破才办成；奖池由探索按模板的标签抽
-Explore,No,12,Strength | Endurance | Intelligence | Agility,0,,Yes,
+Explore,No,3,Strength | Endurance | Intelligence | Agility,0,,Yes,
 # 神谕（第一版落地 L5b）：敕令「办神谕」派的小队；暗中、保密度 60；办没办成看神谕的完成条件（Walks = Yes：进度不自己涨，神谕判完成后 Finish），期限跟着神谕
 # 刺杀（第一版落地 L7b）：暗中、要走路（刺客自己走到目标身边，到了打一场小仗由刺杀那边判，进度不自己涨）
-Assassinate,Yes,8,Agility | Strength,30,,Yes,
-FoundCity,No,20,Strength | Endurance,0,,Yes,,
-Rescue,No,10,Strength | Endurance,0,,Yes,,
+Assassinate,Yes,2,Agility | Strength,30,,Yes,
+FoundCity,No,5,Strength | Endurance,0,,Yes,,
+Rescue,No,3,Strength | Endurance,0,,Yes,,
 Garrison,No,1,Strength | Endurance,0,,Yes,,Yes
 Scout,No,1,Endurance | Agility,0,,Yes,,Yes
 Farm,No,1,Strength | Endurance,0,,,,Yes

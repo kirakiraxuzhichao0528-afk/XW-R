@@ -121,7 +121,7 @@
     10
    ],
    "Yield": "Food",
-   "Is": 6
+   "Is": 24
   },
   {
    "Check": "Pillaged",
@@ -156,7 +156,7 @@
   {
    "Check": "Divinity",
    "Who": "守",
-   "Below": 70
+   "Below": 99
   },
   {
    "Check": "Pillaged",
@@ -172,7 +172,7 @@
     10
    ],
    "Yield": "Food",
-   "Is": 4
+   "Is": 16
   },
   {
    "Check": "Pillaged",

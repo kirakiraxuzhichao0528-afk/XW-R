@@ -435,7 +435,7 @@ namespace
 		if (Will >= Pa.ObeyLine) { return true; }
 		if (Will < Pa.BargainLine) { return false; }
 		const FCityRevenue* R = XWRevenue::Find(World, CityHandle);
-		return R && R->LastSubsidyTurn != INDEX_NONE && World.GetCurrentTurn() - R->LastSubsidyTurn < FMath::Max(1, World.AgingParams.TurnsPerYear);
+		return R && R->LastSubsidyTurn != INDEX_NONE && World.GetCurrentTurn() - R->LastSubsidyTurn <= FMath::Max(1, World.AgingParams.TurnsPerYear);   // 一年之内：一回合一年以后含去年（B0-1）
 	}
 
 	/** 规划里第一项现在能排的（区域、神迹要那一格还能放）；排上了返回 true */

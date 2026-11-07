@@ -867,6 +867,9 @@ public:
 	/** 场景测试用：灾害的每一掷（判定、传、毁改良、轻重、死人）固定成这个值（< 0 = 走世界随机流；不进存档；第一版落地 L7c） */
 	float DebugDisasterRoll = -1.0f;
 
+	/** 场景测试用：照常长岁，但不老死（2.0 落地 B0 起一回合一年，几十回合的场景人会老死；场景默认开，写 "OldAge": true 才老死；不进存档） */
+	bool bDebugNoOldAge = false;
+
 	/** 场景测试用：完美晋升那一掷固定成这个值（< 0 = 走世界随机流；不进存档；ER-6-11g b） */
 	float DebugPromotionRoll = -1.0f;
 

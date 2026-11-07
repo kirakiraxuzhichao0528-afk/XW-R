@@ -74,10 +74,10 @@
   { "Do": "River", "Tile": [ 31, 13 ], "Has": false },
   { "Check": "Disaster", "City": "乙城", "Eligible": [ "Drought" ], "NotEligible": [ "Flood" ] },
   { "Do": "Work", "Who": "乙王", "Tile": [ 29, 12 ] },
-  { "Check": "Modifier", "City": "乙城", "Effect": "Yield.Food", "Flat": 9 },
+  { "Check": "Modifier", "City": "乙城", "Effect": "Yield.Food", "Flat": 36 },
   { "Do": "Disaster", "City": "乙城", "Kind": "Drought" },
   { "Check": "Disaster", "City": "乙城", "Drought": true },
-  { "Check": "Modifier", "City": "乙城", "Effect": "Yield.Food", "Flat": 8 },
+  { "Check": "Modifier", "City": "乙城", "Effect": "Yield.Food", "Flat": 32 },
   { "Do": "Disaster", "City": "乙城", "Kind": "Drought", "Expect": false },
 
   { "Do": "District", "City": "甲二城", "Type": "HolySite", "Tile": [ 10, 15 ] },

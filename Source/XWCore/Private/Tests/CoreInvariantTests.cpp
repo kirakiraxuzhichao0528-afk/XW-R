@@ -198,7 +198,9 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 	FXWWorld World;
 	XWCoreInvariantTest::BuildWorld(World, 20260919);
 
-	for (int32 Turn = 0; Turn < 120; ++Turn)
+	// 2.0 落地 B0-1 起一回合一年：原来 120 回合（一年 12 回合 = 10 年），照同样的年数走 10 回合；走 120 年人都老死了
+	constexpr int32 CapTurns = 10;
+	for (int32 Turn = 0; Turn < CapTurns; ++Turn)
 	{
 		World.AdvanceTurn();
 	}
@@ -268,7 +270,7 @@ bool FXWCoreDivinityWithinCapacityTest::RunTest(const FString& Parameters)
 
 	// ⭐ 观测：⚠️ 读数变成「0 人持有神性」就说明这条测试在空转
 	AddInfo(FString::Printf(
-		TEXT("[observe] after 120 turns: %d people hold divinity, max %.2f"),
+		TEXT("[observe] after 10 turns: %d people hold divinity, max %.2f"),
 		Holders, MaxHeld));
 
 	TestEqual(FString::Printf(

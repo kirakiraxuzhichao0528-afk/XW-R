@@ -17,12 +17,12 @@ RescuedAffection,Rescued,Subject,Other,Affection,10,,
 RescuerAffection,Rescued,Other,Subject,Affection,5,,
 RescuedCount,Rescued,Subject,Other,Count.Rescues,1,,
 RescuerCount,Rescued,Other,Subject,Count.Rescues,1,,
-BattleTrust,EnteredBattle,Subject,Comrades,Trust,3,,5
-BattleTrustBack,EnteredBattle,Comrades,Subject,Trust,3,,5
-BattleAffection,EnteredBattle,Subject,Comrades,Affection,2,,5
-BattleAffectionBack,EnteredBattle,Comrades,Subject,Affection,2,,5
-BattleCount,EnteredBattle,Subject,Comrades,Count.Battles,1,,5
-BattleCountBack,EnteredBattle,Comrades,Subject,Count.Battles,1,,5
+BattleTrust,EnteredBattle,Subject,Comrades,Trust,3,,2
+BattleTrustBack,EnteredBattle,Comrades,Subject,Trust,3,,2
+BattleAffection,EnteredBattle,Subject,Comrades,Affection,2,,2
+BattleAffectionBack,EnteredBattle,Comrades,Subject,Affection,2,,2
+BattleCount,EnteredBattle,Subject,Comrades,Count.Battles,1,,2
+BattleCountBack,EnteredBattle,Comrades,Subject,Count.Battles,1,,2
 PromotedRespect,Promoted,Acquaintances,Subject,Respect,5,,
 PromotedRivalry,Promoted,Acquaintances,Subject,Rivalry,8,SamePathwayNotHigher,
 TrialRespect,TrialDone,Acquaintances,Subject,Respect,10,CountIs2,
@@ -144,12 +144,12 @@ EdictHostageResent,EdictDone.Hostage,Other,CivKing,Resentment,30,,
 
 # 经历（N18，第一版落地 L8a，原 Experiences.csv）：Amount 不用写 1 以外的数；MergeTurns = 离这种经历的最后一段不超过几回合就并进去（0 = 每次单独一段）；显示名在文字表 Data.csv 的 Experiences.<Id>.Name；Event MonsterSlain = 怪物被杀（不含献上），Subject = 怪物、Other = 出手的人
 ExpDowned,Downed,Subject,Other,Experience.Downed,1,,0
-ExpFelled,Downed,Other,Subject,Experience.Felled,1,,3
-ExpSlewMonster,MonsterSlain,Other,Subject,Experience.SlewMonster,1,,3
+ExpFelled,Downed,Other,Subject,Experience.Felled,1,,1
+ExpSlewMonster,MonsterSlain,Other,Subject,Experience.SlewMonster,1,,1
 ExpRescued,Rescued,Subject,Other,Experience.Rescued,1,,0
 ExpRescuer,Rescued,Other,Subject,Experience.Rescuer,1,,0
 ExpExecutioner,Executed,Other,Subject,Experience.Executioner,1,,0
-ExpBattled,EnteredBattle,Subject,Other,Experience.Battled,1,,5
+ExpBattled,EnteredBattle,Subject,Other,Experience.Battled,1,,2
 ExpPromoted,Promoted,Subject,Other,Experience.Promoted,1,,0
 ExpPreached,PreachDone,Subject,Other,Experience.Preached,1,CountAtLeast1,0
 ExpTreasure,ExploreDone,Subject,Other,Experience.Treasure,1,CountIs1,0

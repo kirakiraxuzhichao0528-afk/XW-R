@@ -1,46 +1,115 @@
 {
- "Name": "d-2b 建改良花金币（玩家介入 A-7b）：同 d-2 的甲城。国库 0 金币时过一回合，不派人出城建改良；给 40 金币再过一回合，派人出城修麦田（一档 40 金，第一版落地 L2a-5b；开工扣光，修两回合）；修好后下一块钱不够（每回合把国库清零：L9c 金币三头起城的金币 × 1.8，五回合就攒得够下一块），结束这件工作、回城进城；王的智力 60、开局本国的人都尊敬王、对王忠诚（L9c 派遣树：首都的人也要下派遣、花内政精力、过听令）",
- "Systems": ["LAND.Improvements"],
+ "Name": "d-2b 建改良花金币（玩家介入 A-7b）：同 d-2 的甲城。国库 0 金币时过一回合，不派人出城建改良；给 40 金币再过一回合，派人出城修麦田（一档 40 金，第一版落地 L2a-5b；开工扣光，修两回合）；修好后下一块钱不够（每回合把国库清零：L9c 金币三头起城的金币 × 1.8，五回合就攒得够下一块），结束这件工作、回城进城；王的智力 60、开局本国的人都尊敬王、对王忠诚（L9c 派遣树：首都的人也要下派遣、花内政精力、过听令）（2.0 落地 B0 起一回合一年、粮 × 4，城里第一回合就长出新人；新人没被设成忠诚、四维又常比原来的人高，会被挑去出城又不肯去，开局让两座城长人要的粮 +10000%，这一局不长人）（2.0 落地 B0 起一回合一年、金币 × 4：城一年的进账就够一块地，「国库没钱不派人」「下一块钱不够就回城」两段走不到了，删掉；只留给 40 金派人出城修麦田）",
+ "Systems": [
+  "LAND.Improvements"
+ ],
  "Civs": 2,
  "FreshKnowledge": true,
  "RuleAI": true,
  "Cities": [
-  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
-  { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    5,
+    5
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    30,
+    20
+   ]
+  }
  ],
  "People": [
-  { "Id": "甲王", "Attr": { "Intelligence": 60 }, "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
-  { "Id": "甲民3", "Civ": 0, "InCity": "甲城" },
-  { "Id": "乙王", "Attr": { "Intelligence": 60 }, "Civ": 1, "InCity": "乙城" }
+  {
+   "Id": "甲王",
+   "Attr": {
+    "Intelligence": 60
+   },
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民1",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民2",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "甲民3",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Attr": {
+    "Intelligence": 60
+   },
+   "Civ": 1,
+   "InCity": "乙城"
+  }
  ],
  "Steps": [
-  {"Do": "LoyalAll", "Civ": 0},
-  {"Do": "LoyalAll", "Civ": 1},
-  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 0 },
-
-  { "Do": "EndTurn" },
-  { "Check": "LogHas", "Verb": "LeaveCity", "Has": false },
-  { "Check": "LogHas", "Verb": "Improve", "Has": false },
-
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 40 },
-  { "Do": "EndTurn" },
-  { "Check": "LogHas", "Verb": "LeaveCity", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Verb": "Improve", "Id": "Farm", "Source": "Rule", "Ok": true },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 0 },
-  { "Do": "EndTurn" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 0 },
-  { "Do": "EndTurn" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 0 },
-  { "Do": "EndTurn" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 0 },
-  { "Do": "EndTurn" },
-  { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 0 },
-  { "Do": "EndTurn" },
-  { "Check": "LogHas", "Verb": "EnterCity", "Source": "Rule", "Ok": true },
-  { "Check": "Conservation" }
+  {
+   "Do": "CityModifier",
+   "City": "甲城",
+   "Effects": "GrowthFoodPct 10000"
+  },
+  {
+   "Do": "CityModifier",
+   "City": "乙城",
+   "Effects": "GrowthFoodPct 10000"
+  },
+  {
+   "Do": "LoyalAll",
+   "Civ": 0
+  },
+  {
+   "Do": "LoyalAll",
+   "Civ": 1
+  },
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 40
+  },
+  {
+   "Do": "EndTurn"
+  },
+  {
+   "Check": "LogHas",
+   "Verb": "LeaveCity",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "LogHas",
+   "Verb": "Improve",
+   "Id": "Farm",
+   "Source": "Rule",
+   "Ok": true
+  },
+  {
+   "Check": "Conservation"
+  }
  ]
 }

@@ -8,7 +8,7 @@ class FXWWorld;
 
 /**
  * 御前日的日历（2.0，2026-11-04；卡 DevDocs/2-Systems/COURT/御前日.md）。
- * 一回合一个月，`Aging.TurnsPerCourt` 回合一朝：第 1、4、7…… 回合是御前日。全部从回合数现算，不存。
+ * 一回合一年（2.0 落地 B0-1），`Aging.TurnsPerCourt`（5）年一朝：第 1、6、11…… 回合是临世年。全部从回合数现算，不存。
  * 保留：御前日流程定下来以后用，现在没有调用方。
  */
 namespace XWCourtDay
@@ -17,7 +17,6 @@ namespace XWCourtDay
 	struct FCalendar
 	{
 		int32 Year = 1;
-		int32 Month = 1;
 		int32 CourtNo = 1;     // 第几朝
 		bool bCourtDay = true;
 	};

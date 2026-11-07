@@ -55,11 +55,11 @@ CityGrowth,CityCenterProductionFloor,1,城市中心的保底生产力 —— 建
 CityGrowth,GrowthAtOneHeadroom,0.5,住房只剩 1 格时的增长速度（文明6 住房阶梯）
 CityGrowth,GrowthAtHousingCap,0.25,住房满了时的增长速度（文明6 住房阶梯）
 CityGrowth,bHardStopAtHousing,Yes,住房满了是否完全停止增长（否 = 按 GrowthAtHousingCap 的速度继续爬）
-CityGrowth,FoodPerCitizen,1,每个市民每回合消耗多少食物（L9c-M3 由 2 改：城中心以外每人只产约 1.7 粮，吃 1.5 时城停在 10 人上下；用户定补粮只走城的消耗，比文明6 低一半）
+CityGrowth,FoodPerCitizen,4,每个市民每回合消耗多少食物（L9c-M3 由 2 改：城中心以外每人只产约 1.7 粮，吃 1.5 时城停在 10 人上下；用户定补粮只走城的消耗，比文明6 低一半）（2.0 落地 B0：一回合一年，原 1，×4）
 CityGrowth,AssignFoodSurplus,2,自动派人种地时先留够的余粮：净食物不到这么多只看食物，够了才按综合评分（含方针的倾向）挑（第一版落地 L8c4，用户定：先保证不缺粮）
 CivBirth,bAllowWildlandBirth,Yes,开国者能否建城（调试用；关掉之后世界上不会再诞生文明）
 CivBirth,FounderSearchExtraRings,4,开国者在呓语圈边缘往外几格以内找城址（XY-7，用户定 4）
-CivBirth,FounderWaitTurns,5,城址被外人占着时开国者最多等几回合再重选（占位；同一边的人会让路，用户 2026-09-27 定）
+CivBirth,FounderWaitTurns,2,城址被外人占着时开国者最多等几回合再重选（占位；同一边的人会让路，用户 2026-09-27 定）（2.0 落地 B0：一回合一年，原 5，÷4）
 CivBirth,SiteWeights.RegionalProduction,2,城址评分：区域内（半径 RegionalRadius）生产力的权重
 CivBirth,SiteWeights.RegionalFood,1,城址评分：区域内食物的权重
 CivBirth,SiteWeights.RegionalScience,1,城址评分：区域内科技的权重
@@ -109,12 +109,12 @@ Combat,GuardDistance,1,护卫：被保护者挨打时，护卫者离他几格以
 Combat,DomainMaxRounds,8,神赐领域展开后最多维持几个交战回合（第 4 步 4e-2b2 用户定）；表里 Duration 更短的照表
 Combat,SiegeIgnorePercent,20,星位图「攻城」（垒石）让攻方忽视多少个百分点的城墙减伤（占位）
 Combat,CityEngagedRecoveryPct,5,城在交战期间，城里的人每回合各回自己上限的这么多百分点（伤兵池先回，再征兵；用户 2026-10-26 定按比例，同野外征兵；原来全城合计最多 20，被围的城不回）
-Combat,RecoveryBasePct,10,征兵（第一版落地 L5a-5，用户定：按比例回、不花国库）：每座本国的城每回合至少回神性上限的这么多百分点（建筑的神性回补高的用建筑的）
-Combat,FieldRecoveryPct,5,野外征兵（L5a-6，用户定乙：不限本国领土）：不在城里、这回合没交手的人每回合回上限的这么多百分点
-Combat,FieldRecoveryGold,1,野外征兵：每回合固定花多少金币（从他出发的城的库，首都 = 国库）
+Combat,RecoveryBasePct,40,征兵（第一版落地 L5a-5，用户定：按比例回、不花国库）：每座本国的城每回合至少回神性上限的这么多百分点（建筑的神性回补高的用建筑的）（2.0 落地 B0：一回合一年，原 10，×4）
+Combat,FieldRecoveryPct,20,野外征兵（L5a-6，用户定乙：不限本国领土）：不在城里、这回合没交手的人每回合回上限的这么多百分点（2.0 落地 B0：一回合一年，原 5，×4）
+Combat,FieldRecoveryGold,4,野外征兵：每回合固定花多少金币（从他出发的城的库，首都 = 国库）（2.0 落地 B0：一回合一年，原 1，×4）
 Combat,MilitiaReductionPerMortal,2,民兵首领（城里没有非凡者时凡人推出来守城的那一个）：城里每多一个成年凡人，受到的伤害减几个百分点（L2a-3，占位）
 Combat,MilitiaReductionMax,30,民兵首领受到的伤害最多减几个百分点（占位）
-Combat,MonsterRecoverPercent,20,怪物脱战后每回合原地休整，回血上限的百分之几
+Combat,MonsterRecoverPercent,80,怪物脱战后每回合原地休整，回血上限的百分之几（2.0 落地 B0：一回合一年，原 20，×4）
 Combat,StandUpRatio,0.3,伤兵回到这个比例就站起来（占位）
 Combat,AttributeScaleBaseline,12,缩放的零点 —— 属性等于它时缩放正好 = 1.0
 Combat,AttributeScaleRate,0.02,每高出基准 1 点，效果 +2%
@@ -165,19 +165,19 @@ Serenity,JoyPerAmenityShare,10,设施来源（奇珍、建筑、神迹、信条�
 Trade,TradeUnlock,TradeRoute,「对外贸易」的解锁 id（市政树）
 Trade,MaxRoutesPerCity,1,每座城最多同时有几条发出去的路线
 Trade,MinPopulationToSend,6,人口低于这个数就不派商人 —— 与派工人同一个理由
-Trade,StayTurns,10,在目的城停留几回合
-Trade,GoldPerTurn,5.4,商人停留期间每回合给起点城的金币（L9c 金币三头用户定丙：× 1.8）
-Trade,FaithPerTurn,1,商人停留期间每回合给起点城的信仰
+Trade,StayTurns,3,在目的城停留几回合（2.0 落地 B0：一回合一年，原 10，÷4）
+Trade,GoldPerTurn,21.6,商人停留期间每回合给起点城的金币（L9c 金币三头用户定丙：× 1.8）（2.0 落地 B0：一回合一年，原 5.4，×4）
+Trade,FaithPerTurn,4,商人停留期间每回合给起点城的信仰（2.0 落地 B0：一回合一年，原 1，×4）
 Trade,InternationalMultiplier,2,国际路线（去别人的城）的倍率 —— 照文明6，国际更赚
-Trade,MaxTravelTurns,40,走了这么多回合还没到就放弃 —— 与派工人同一个坑
-Trade,PenetrationPerTurn,1.5,信仰渗透每回合削多少对方城市的忠诚度
+Trade,MaxTravelTurns,10,走了这么多回合还没到就放弃 —— 与派工人同一个坑（2.0 落地 B0：一回合一年，原 40，÷4）
+Trade,PenetrationPerTurn,6,信仰渗透每回合削多少对方城市的忠诚度（2.0 落地 B0：一回合一年，原 1.5，×4）
 Trade,PenetrationTendency,0,AI 有多大倾向去做渗透（0~1）
 Trade,MerchantShare,0.4,商路给起点城的金币，这么多分给跑这条路的人（L9c 交易第二轮，用户定 5 丙；模型算 400 回合约 1.1 万）（G10：0.2 → 0.4）
 UnitAction,ClearBaseYield,20,砍伐 / 清除地貌的一次性产出基数
 UnitAction,RainforestFoodShare,0.5,雨林同时给食物与生产力（文明6 真行为），森林只给生产力
 UnitAction,MarshFoodScale,1,排干沼泽只给食物
 FallenLeaf,SearchRadius,12,秘藏神启：挂项目那座城几格内找还没人有图的落叶之地，没有就在那里落一处新的（第一版落地 L5d，挖宝并进落叶之地）
-FallenLeaf,ExploreTurnsNeeded,2,落叶之地：带图的人要站满几回合（沙海迷路再多一回合）
+FallenLeaf,ExploreTurnsNeeded,1,落叶之地：带图的人要站满几回合（沙海迷路再多一回合）（2.0 落地 B0：一回合一年，原 2，÷4）
 FallenLeaf,ThresholdPerDifficulty,4,落叶之地：每高一级难度，判定时属性先扣几（成功率 = (属性 − 8 − 扣的) ÷ 10，夹在 10%~95%）
 FallenLeaf,AppeasementsPerSite,2,落叶之地：探查成功开几件安抚物（底子；第二件起换一种，挑首都库里最少的那种；L9c 增强挂星 2026-10-31 用户定：本国点亮星「观星者」再 +3，效果 FallenLeafPieces；原谁都 5 件）
 FallenLeaf,DifficultyPerTiles,6,落叶之地的难度：离最近的城（开局看起始点）每这么多格 +1，1 ~ 4
@@ -193,14 +193,14 @@ Crafting,CommonLuxuryUnits,1,凡品要几份奇珍（原装备表 2）
 Appearance,EmptyChance,0.35,头盔、胡须这类能空着的槽，有多大机会真的空着（占位）
 Appearance,LeftHandEmptyChance,0.7,左手（盾 / 副手物件）空着的概率；右手必有（用户 2026-09-19 定）
 Monster,InitialNests,4,开局放几个巢穴（照文明6 蛮族哨站；数值 civilopedia 没写，占位）
-Monster,NestInterval,10,之后每几回合补一个巢穴
+Monster,NestInterval,3,之后每几回合补一个巢穴（2.0 落地 B0：一回合一年，原 10，÷4）
 Monster,MaxNests,8,全图最多几个巢穴
 Monster,NestMinCityDistance,7,巢穴离任何城至少几格
 Monster,NestMinPersonDistance,7,巢穴离地图上任何人（不算怪物）至少几格（避开游荡的开国者）
-Monster,FirstNestTurn,20,第几回合放开局那批巢穴
+Monster,FirstNestTurn,5,第几回合放开局那批巢穴（2.0 落地 B0：一回合一年，原 20，÷4）
 Monster,NestMinSpacing,5,两个巢穴之间至少几格
 Monster,NestMaxMembers,4,每个巢穴在场的怪最多几只（斥候算、巢母不算）
-Monster,RaidSpawnInterval,5,转入袭击后每几回合放一只；斥候死了也按这个间隔补
+Monster,RaidSpawnInterval,2,转入袭击后每几回合放一只；斥候死了也按这个间隔补（2.0 落地 B0：一回合一年，原 5，÷4）
 Monster,ClearGold,50,杀巢母清巢给击杀者文明多少金币
 Monster,ClearDropMultiplier,2,清巢时巢母的掉落乘几
 Monster,ScoutSight,3,斥候几格内看见城就回巢报信
@@ -252,7 +252,7 @@ Obedience,CherishedAffection,40,对那人好感到这个算在乎（另外恋人
 Obedience,CentralizationWill,10,城主：意愿 + 这个 ×（政体集权 − 0.5）
 Obedience,GoalRiseWill,10,个人目标（第一版落地 L8c6-7，题 3 甲）：个人目标「往上爬」的人接敕令，意愿 +
 Obedience,GoalFamilyDanger,10,个人目标「护家」的人接敕令（出远门的差遣、密谕），危险度 +
-Obedience,DefianceTurns,4,抗旨的人几回合内王没罚他（贬斥、处死、撤恩宠），本国二级职位对王畏惧降（威掉）
+Obedience,DefianceTurns,1,抗旨的人几回合内王没罚他（贬斥、处死、撤恩宠），本国二级职位对王畏惧降（威掉）（2.0 落地 B0：一回合一年，原 4，÷4）
 Obedience,DefianceFear,3,见上：畏惧 −
 Obedience,SpareYears,2,讨价还价「保他」：答应几年内不对那个人下坏事敕令（违约同过审许诺：信任、怨恨、名分）
 Obedience,TrustLossOnDelay,2,他拖延：主角对他的信任降多少
@@ -265,11 +265,11 @@ Obedience,PromiseCovers,8,承诺（事后让他回城休养，记进关系网络
 Obedience,GiftLoveCovers,15,要一件东西（补完 C3b-2）：王能送他的东西里他最爱的、或补上他需求的，补几点（答应了由王送他，走赠礼）
 Obedience,GiftLikeCovers,10,要一件东西：他喜欢的补几点；无所谓、讨厌的不要
 Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多少 % 伤害（远古收尾盘点 R3 用户定）
-Landmark,VisitRecoveryPerTurn,10,到过回春泉的人在任何文明的城的领土里每回合回多少神性
+Landmark,VisitRecoveryPerTurn,40,到过回春泉的人在任何文明的城的领土里每回合回多少神性（2.0 落地 B0：一回合一年，原 10，×4）
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
 Exploration,CondensePieces,1,圣地项目「凝固理性」一次交几件安抚物（底子；L9c 增强挂星 2026-10-31 用户定：本国点亮星「天穹之眼」再 +1，效果 CondensePieces；原 G11 谁都 2 件）
-Exploration,ChapterTurns,2,探索：一章在探索点上待几回合（第一版落地 L5d，数是占位）
-Exploration,DeadlinePerChapter,6,探索：差事的期限 = 剩下的章数 × 这么多回合（一章最少 2 回合，判定常要两三次）
+Exploration,ChapterTurns,1,探索：一章在探索点上待几回合（第一版落地 L5d，数是占位）（2.0 落地 B0：一回合一年，原 2，÷4）
+Exploration,DeadlinePerChapter,2,探索：差事的期限 = 剩下的章数 × 这么多回合（一章最少 2 回合，判定常要两三次）（2.0 落地 B0：一回合一年，原 6，÷4）
 Exploration,MaxTeam,4,探索：一队最多几人
 Exploration,DieSides,10,探索判定的骰子几面（照 Stellaris 考古：骰子 + 四维平均 ÷ 除数 + 线索 + 选择的加减 − 难度 × 步长）
 Exploration,AttributeDivisor,5,探索判定：队里在场的人那几项四维的平均除以几
@@ -279,8 +279,8 @@ Exploration,BreakLine,14,探索判定：到这个数突破下一章（线索清�
 Exploration,BadDieMax,2,探索：没进展时骰子掷到这个数以下出坏事（异象之地再 +2）
 Exploration,BadDivinityPerDifficulty,10,探索的坏事：在场每人掉 难度 × 这么多神性（进伤兵池，最少留 1）
 Exploration,DreadTerror,10,探索：读到可怕的章，在场每人恐惧 + 可怕程度 × 这么多（心气跟着降；崩溃、振奋随 L7b）
-Exploration,KeyWaitTurns,6,探索：关键处的请示、等主角亲自选，几回合没定就照队长的
-Exploration,FightTurnsMax,6,探索：打的选择开打满这么多回合还没打赢算输（这一章没进展，守卫留着）
+Exploration,KeyWaitTurns,2,探索：关键处的请示、等主角亲自选，几回合没定就照队长的（2.0 落地 B0：一回合一年，原 6，÷4）
+Exploration,FightTurnsMax,2,探索：打的选择开打满这么多回合还没打赢算输（这一章没进展，守卫留着）（2.0 落地 B0：一回合一年，原 6，÷4）
 Exploration,SeeRadius,2,探索：本国的人走到几格内自己看见探索点（神迹、海渊、异象之地）
 Exploration,DreamReveal,2,探索：星「藏宝之梦」点亮时揭开离首都最近的几处
 Exploration,LeafPerScale,6,探索：开局放几处落叶之地（× 地图放大倍数）
@@ -299,18 +299,18 @@ Exploration,CheckAttrBase,8,探索的判定：成功率 = (四维 − 这个) ÷
 Exploration,CheckAttrSpan,10,探索的判定：四维每多这么多成功率 + 100%（L9c-E1 从代码挪来，数不变）
 Exploration,CheckChanceMin,0.10,探索的判定：成功率最低（L9c-E1 从代码挪来，数不变）
 Exploration,CheckChanceMax,0.95,探索的判定：成功率最高（L9c-E1 从代码挪来，数不变）
-Diplomacy,GuardTurnsBeforeWar,5,正式宣战前要先戒备满几回合（文明6 谴责后 5 回合；外交 w2）
-Diplomacy,PeaceOfferTurns,5,议和提议几回合没人答复就作废
-Diplomacy,TruceTurns,20,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平（L9c 相遇与打仗 用户定 10 → 20 = 5 年；EU4 白和、CK3 战后停战都是 5 年）
-Diplomacy,PeaceMinTurns,8,开战后至少几回合才能提议和（两边都不能提；L9c 相遇与打仗 用户定：原来宣战方厌战底数早就过线、仗两回合就和）
+Diplomacy,GuardTurnsBeforeWar,5,正式宣战前要先戒备满几回合（文明6 谴责后 5 回合；外交 w2）（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
+Diplomacy,PeaceOfferTurns,5,议和提议几回合没人答复就作废（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
+Diplomacy,TruceTurns,20,议和后停战（戒备）几回合：期间谁都不能宣战，到了自动回和平（L9c 相遇与打仗 用户定 10 → 20 = 5 年；EU4 白和、CK3 战后停战都是 5 年）（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
+Diplomacy,PeaceMinTurns,8,开战后至少几回合才能提议和（两边都不能提；L9c 相遇与打仗 用户定：原来宣战方厌战底数早就过线、仗两回合就和）（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Diplomacy,HearsayYears,10,听闻：我认识的国认识的国，两段都在之后满这么多年我也认识它（L9c 相遇与打仗 用户定；文明4 交换联系的意思）
 Diplomacy,WearinessDespairFormalWar,10,厌战由心境推出（重做落地 1g-2）：正式宣战时宣战方本国的人绝望一次性加多少（突袭见下一行，圣战按 HolyWarWearinessScale）
 Diplomacy,WearinessDespairSurpriseWar,15,突袭宣战：宣战方本国的人绝望一次性加多少（文明6 突袭是正式的 150%）
-Diplomacy,WearinessDespairPerWarTurn,1,自己宣的仗每打一回合，本国的人绝望加多少（几场仗叠加；回落靠心境的淡忘）
-Diplomacy,FrictionPerBeliever,0.1,信仰摩擦：本国城里每有 1 个信对方神的人，每回合涨多少（外交 w2b）
-Diplomacy,FrictionPerPreacher,1,信仰摩擦：对方每有 1 个人正在本国城传教，每回合涨多少
-Diplomacy,FrictionPerUnrestCity,3,信仰摩擦：本国每有 1 座城因对方的神在信仰动荡，每回合涨多少
-Diplomacy,FrictionRetain,0.95,信仰摩擦每回合留下几成（先乘再加这回合涨的；来源一直在就停在 涨的 ÷ (1 − 这个数)）
+Diplomacy,WearinessDespairPerWarTurn,4,自己宣的仗每打一回合，本国的人绝望加多少（几场仗叠加；回落靠心境的淡忘）（2.0 落地 B0：一回合一年，原 1，×4）
+Diplomacy,FrictionPerBeliever,0.4,信仰摩擦：本国城里每有 1 个信对方神的人，每回合涨多少（外交 w2b）（2.0 落地 B0：一回合一年，原 0.1，×4）
+Diplomacy,FrictionPerPreacher,4,信仰摩擦：对方每有 1 个人正在本国城传教，每回合涨多少（2.0 落地 B0：一回合一年，原 1，×4）
+Diplomacy,FrictionPerUnrestCity,12,信仰摩擦：本国每有 1 座城因对方的神在信仰动荡，每回合涨多少（2.0 落地 B0：一回合一年，原 3，×4）
+Diplomacy,FrictionRetain,0.8145,信仰摩擦每回合留下几成（先乘再加这回合涨的；来源一直在就停在 涨的 ÷ (1 − 这个数)）（2.0 落地 B0：一回合一年，原 0.95，4 次方）
 Diplomacy,FrictionGuardLine,20,信仰摩擦第一道线：过了和平自动转戒备；任一方向在线上都解不了戒备
 Diplomacy,FrictionHolyWarLine,50,信仰摩擦第二道线：过了本国的王能宣圣战（不用戒备满几回合、不用拓疆）
 Diplomacy,HolyWarWearinessScale,0.5,圣战的厌战（宣战那一下和每回合的绝望）按正式宣战的几成算（文明6 圣战好战度 50%）
@@ -323,7 +323,7 @@ Diplomacy,OpinionWarOnOthersHoly,-3,关系值记账：对别国宣圣战
 Diplomacy,OpinionCityTaken,-15,关系值记账：打下我一座城（叛离、迁徙让出的不算）
 Diplomacy,OpinionCityLiberated,20,关系值记账：把我建的城解放还给我（玩家介入 A-1，占位）
 Diplomacy,OpinionPeaceMade,10,关系值记账：和我议和（双方都记）
-Diplomacy,OpinionRetain,0.97,关系值记账部分在和平 / 戒备时每回合留下几成（约 23 回合减半）；交战时不回落
+Diplomacy,OpinionRetain,0.8853,关系值记账部分在和平 / 戒备时每回合留下几成（约 23 回合减半）；交战时不回落（2.0 落地 B0：一回合一年，原 0.97，4 次方）
 Diplomacy,OpinionAtWar,-20,关系值现状：正在交战
 Diplomacy,OpinionDelegation,5,关系值现状：对方在我这里有代表团
 Diplomacy,OpinionPerTradeRoute,2,关系值现状：对方通往我城的商路每条
@@ -339,8 +339,8 @@ Diplomacy,OpinionLimit,100,关系值总数夹在正负这个数之间
 Diplomacy,OpinionFriendlyLine,30,关系值档位：到这个数算友好（只用于显示）
 Diplomacy,OpinionHostileLine,-30,关系值档位：到这个数算敌视（只用于显示）
 Diplomacy,DelegationGold,10,派代表团花多少金币，交给对方国库（文明6 原值）
-Diplomacy,DealTurns,30,交易：每回合金币、承诺不对我传教这类协议持续几回合（文明6 原值；外交 w4）
-Diplomacy,DealOfferTurns,5,交易提议几回合没答复就作废
+Diplomacy,DealTurns,30,交易：每回合金币、承诺不对我传教这类协议持续几回合（文明6 原值；外交 w4）（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
+Diplomacy,DealOfferTurns,5,交易提议几回合没答复就作废（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Diplomacy,OpinionTraded,5,关系值记账：做成一份交易，双方各记多少（索要成交的不算）
 Diplomacy,OpinionBrokeDeal,-30,关系值记账：对我违约（每回合金币付不起、承诺期间对我传教）
 Diplomacy,OpinionDemanded,-10,关系值记账：向我索要（被索要方记，不管答没答应）
@@ -369,12 +369,12 @@ PersonMovement,FlyingBonus,3,会飞（天使及以上）再加多少移动力
 AI,ObsRadius,4,观察层：普通人看自己周围几格（只列见过的格；AI 第 b 步）
 AI,MaxMoveCandidates,40,观察层：「能做的事」里移动候选最多列几格（近的先列；AI 第 b2 步）
 AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 环再往外 1 圈，本城的格不管多远都列；威胁同范围；AI 第 b3 步）
-AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）
+AI,EventKeepTurns,2,最近发生的事在内存里留几回合（含这一回合；不进存档；AI 第 b5 步）（2.0 落地 B0：这是「这一回合和上一回合」的技术窗口，不是游戏里的时长，不换算）
 AI,RuleAI,Yes,规则兜底开不开（王与城主每回合按规则下令；场景默认关，写 "RuleAI": true 才开；AI 第 c 步）
 Experience,MaxSegmentsPerKind,64,经历账本：每人每种经历最多留几段，满了丢最旧的、第一段永远留（玩家介入 A-3e，占位）
 Story,MaxFragmentsPerTurn,1,讲故事者：一个文明一回合最多几段碎片（第一版落地 L8a，用户定 1）
-Story,TensionWindow,8,讲故事者：现在的张力看最近几回合（碎片的张力之和 + 处境）
-Story,Period,12,讲故事者：节奏曲线的周期（回合），施压 → 放松 → 再施压
+Story,TensionWindow,2,讲故事者：现在的张力看最近几回合（碎片的张力之和 + 处境）（2.0 落地 B0：一回合一年，原 8，÷4）
+Story,Period,3,讲故事者：节奏曲线的周期（回合），施压 → 放松 → 再施压（2.0 落地 B0：一回合一年，原 12，÷4）
 Story,AmplitudeBase,1,讲故事者：曲线的振幅（基础）
 Story,AmplitudePerCity,0.25,讲故事者：每多一座城振幅加多少（跟着文明的实力走）
 Story,AmplitudeMax,3,讲故事者：振幅封顶
@@ -384,7 +384,7 @@ Story,DeathTensionMax,2,处境：死人这一项最多加多少
 Story,LostCityTension,2,处境：窗口里每丢一座城张力加多少
 Story,WarTension,1,处境：正在打仗张力加多少
 Story,CalmTension,-1,处境：没死人、没丢城、没打仗时张力加多少（负 = 放松）
-Story,CategoryCooldown,6,同一类碎片隔几回合才能再来
+Story,CategoryCooldown,2,同一类碎片隔几回合才能再来（2.0 落地 B0：一回合一年，原 6，÷4）
 Story,HistoryLinesPerEra,8,本朝史：每个时代最多列几件大事
 Story,HistoryClosePeople,5,本朝史：主角身边列几个人（在乎他最深的）
 Story,CherishedCareLine,40,被很多人在乎：在乎度到这条线算一个（编年史 Cherished）
@@ -410,12 +410,12 @@ Authority,WillFaith,0.2,见上
 Authority,WillFaithBase,50,见上
 Authority,WillLeverage,20,王握着他的把柄：意愿 +
 Authority,WillFavorOwed,5,王每欠他一次人情：意愿 −
-Authority,WillArrears,2,欠饷：本国的城每欠他一回合俸禄，意愿 −（第一版落地 L4-5）
+Authority,WillArrears,8,欠饷：本国的城每欠他一回合俸禄，意愿 −（第一版落地 L4-5）（2.0 落地 B0：一回合一年，原 2，×4）
 Authority,WillArrearsMax,10,欠饷：意愿最多 −
 Edicts,SelfStake,30,过审：他自己是对象且吃亏（被撤、被罚）反对分 +，得利 −
 Edicts,WillPromise,20,过审：许诺换票，这一票意愿 +
 Edicts,PromiseGold,30,过审：许诺换票默认许多少金币（期限内用「赏赐」给了就兑现）
-Edicts,PromiseTurns,4,过审：许诺的期限（回合）
+Edicts,PromiseTurns,1,过审：许诺的期限（回合）（2.0 落地 B0：一回合一年，原 4，÷4）
 Edicts,WillPressure,10,过审：施压，全体意愿 +
 Edicts,PressureRespect,3,施压的代价：审的人对王尊敬 −
 Edicts,PressureResentment,2,施压的代价：审的人对王怨恨 +
@@ -427,7 +427,7 @@ Edicts,BrokenTrust,10,许诺违约：他对王信任 −
 Edicts,BrokenResentment,10,许诺违约：他对王怨恨 +
 Edicts,BrokenLegitimacy,1,许诺违约：名分 −
 Edicts,KeptGratitude,5,许诺兑现：他对王感恩 +
-Edicts,BargainRestTurns,4,讨价还价许诺「事后回城休养」（2026-10-26 用户定）：差事办完后休养几回合；这期间又派他办差事算违约（信任 −BrokenTrust、怨恨 +BrokenResentment，不扣名分），休满算兑现（感恩 +KeptGratitude）
+Edicts,BargainRestTurns,1,讨价还价许诺「事后回城休养」（2026-10-26 用户定）：差事办完后休养几回合；这期间又派他办差事算违约（信任 −BrokenTrust、怨恨 +BrokenResentment，不扣名分），休满算兑现（感恩 +KeptGratitude）（2.0 落地 B0：一回合一年，原 4，÷4）
 Edicts,EagerDivisor,100,走样：承办人卖不卖力 = 1 + (恩 − 恨) ÷ 它（L3b-1）
 Edicts,EagerMin,0.7,走样：卖力系数下限
 Edicts,EagerMax,1.3,走样：卖力系数上限
@@ -463,13 +463,13 @@ Memorials,FlatteryStep,5,瞒意：每一次「见王赏好话」+
 Memorials,FlatteryMax,4,瞒意：「见王赏好话」最多算几次
 Memorials,ConcealLeverage,20,瞒意：王握着他的把柄 −
 Memorials,ConcealShare,0.5,瞒的时候说出口的值往好里改这么多（坏消息说小一半）
-Memorials,FlatteryTurns,4,见王赏好话：表递上来后几回合内赏了递表的人，本国二级职位的人记一次（同一人一年最多一次）
+Memorials,FlatteryTurns,1,见王赏好话：表递上来后几回合内赏了递表的人，本国二级职位的人记一次（同一人一年最多一次）（2.0 落地 B0：一回合一年，原 4，÷4）
 Memorials,ApproveGratitude,3,朱批「准」：上奏的人对王感恩 +（L3c-4）
 Memorials,RejectAffection,5,朱批「驳」得没理（奏章是实话、提议也办得了）：上奏的人对王好感 −；过期也这么算
 Memorials,RejectRespect,2,朱批「驳」得没理：上奏的人对王尊敬 −
 Memorials,AmendAffection,2,朱批「改」：上奏的人对王好感 −
 Memorials,ReadAffection,1,朱批「阅」（表、例行禀报）：上奏的人对王好感 +
-Memorials,HoldTurns,4,留中（不批就是留中）：满几回合上奏的人失望
+Memorials,HoldTurns,1,留中（不批就是留中）：满几回合上奏的人失望（2.0 落地 B0：一回合一年，原 4，÷4）
 Memorials,HoldAffection,3,留中满期：上奏的人对王好感 −，之后每年再 −
 Memorials,EyesMax,3,耳目（特许密折）：同时最多几个（L3c-3，占位）
 Memorials,EyesLeakPct,10,耳目：每多一位，密折被他上级知道的几率 +%
@@ -486,14 +486,14 @@ Memorials,WillLegitimacyWeight,0.3,他心里的王：名分的权（L9c-E1 从�
 Memorials,WillLegitimacyMid,50,他心里的王：名分以这个为中（L9c-E1 从代码挪来，数不变）
 Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（L9c-E1 从代码挪来，数不变）
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
-Aging,TurnsPerYear,12,几回合长一岁：一回合一个月，十二回合一年（2026-11-04 用户定 2.0；原来一回合一季）
-Aging,TurnsPerCourt,3,几回合一朝：三个月一个御前日，一年四朝（2026-11-04 用户定 2.0）
+Aging,TurnsPerYear,1,几回合长一岁：一回合一年（2.0 落地 B0-1，世界构造第四节第三轮；原来一回合一个月）
+Aging,TurnsPerCourt,5,几回合一朝：五年一次临世（2.0 落地 B0-1；第 1、6、11…… 回合，第一朝开局就开）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）
 Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）
 Holdings,DetailYears,5,持有的账：细账留几年，更早的按「持有者 × 产出 × 事由 × 年」并成合计（第一版落地 L1a，2026-10-24 用户定，占位）
 Errands,ReferencePower,22,差事：一个人四维（种类表那几项的平均）等于这个数时，独自去刚好用默认期限办完；约等于凡人四维的平均（第一版落地 L1b，占位）
 Errands,MemberShare,0.5,差事：队长以外的人，每人按自己四维的这么多算进小队的力量（占位）
-Errands,ExposureBase,5,差事：暗中的差事每回合败露的基础几率，百分数（占位）
+Errands,ExposureBase,18.5,差事：暗中的差事每回合败露的基础几率，百分数（占位）（2.0 落地 B0：一回合一年，原 5，几率按年）
 Errands,ExposurePerMember,0.5,差事：每多一个知情的队员，败露几率 ×（1 + 这个数）（占位）
 Errands,ExposureLimit,3,差事：败露满这么多次就失败（照 CK3 密谋败露累计失败，占位）
 Errands,EvalTurnsLeftShare,0.3,差事：剩下的期限占总期限至少这么多，评价才加这一档（占位）
@@ -510,7 +510,7 @@ Personality,Noise,10,每个功能在基准分上下浮动多少（性格用子�
 Personality,TraitBase,0.8,性格系数（记仇、合群、念旧情）的下限（重做落地 1b 起；1c 由 Bonds 段挪来，人际、立场、淡忘共用）
 Personality,TraitSpan,0.45,性格系数从下限往上最多加多少（0.8 ~ 1.25，同类梯度平缓）
 Network,RecentSources,10,关系网络：每条关系留在近期的来源笔数，更早的移进旧账（跟存档走，要时再调；重做落地 1a，2026-10-17 用户定）
-Network,AdeptTurns,10,技艺熟练到这么多（在岗回合数）算熟手（3d-2，用户定 10，与侍奉一样）
+Network,AdeptTurns,3,技艺熟练到这么多（在岗回合数）算熟手（3d-2，用户定 10，与侍奉一样）（2.0 落地 B0：一回合一年，原 10，÷4）
 Tastes,DominantWeight,1,爱好初值（补完 C3a）：性格映射 TasteSeeds.csv 按功能栈排位乘的系数 —— 主导
 Tastes,AuxiliaryWeight,0.6,爱好初值：辅助功能的系数
 Tastes,TertiaryWeight,0.3,爱好初值：第三功能的系数
@@ -531,7 +531,7 @@ Tastes,GiftNeutral,2,赠礼：无所谓的（安抚物、装备没补上需求�
 Tastes,GiftDislike,-5,赠礼：讨厌的，好感减多少（记成厌恶）
 Tastes,GiftHate,-10,赠礼：憎恶的，好感减多少（记成厌恶）
 Tastes,GiftNeedGratitude,5,赠礼：补上了需求另加的感恩
-Tastes,GiftDecayTurns,10,赠礼：同一个人送同一个人，这么多回合里每多送一次效果减半
+Tastes,GiftDecayTurns,3,赠礼：同一个人送同一个人，这么多回合里每多送一次效果减半（2.0 落地 B0：一回合一年，原 10，÷4）
 Tastes,GiftTasteGain,5,赠礼：收到一份奇珍，对它的喜爱加多少
 Tastes,GiftOpinionScale,1,赠礼：送外国的头，那国对送礼的文明关系值加 好感 × 这个（关系值来源「送过礼」）
 Tastes,AiGiftLoyaltyBelow,40,规则 AI：每年王给对他忠诚低于这个的城主、有职位的人里最低的那个送一件
@@ -546,8 +546,8 @@ Posts,AdeptScale,1.5,熟手的岗位效果乘这个数（学者研究点）
 Posts,ApprenticeRate,2,学徒每回合加的熟练（普通在岗 +1）
 Posts,MentorAffectionApprentice,15,拜师时学徒对师父好感 +（参照十字军之王 3 的监护人）
 Posts,MentorAffectionMentor,5,拜师时师父对学徒好感 +
-Posts,HermitFaithPerTurn,1,古树林静修：每回合对自己主信的神信仰度 +
-Posts,HermitJoyPerTurn,1,古树林静修：每回合喜悦 +
+Posts,HermitFaithPerTurn,4,古树林静修：每回合对自己主信的神信仰度 +（2.0 落地 B0：一回合一年，原 1，×4）
+Posts,HermitJoyPerTurn,4,古树林静修：每回合喜悦 +（2.0 落地 B0：一回合一年，原 1，×4）
 Posts,AudienceLoyalty,2,王座大厅朝见：每年城主对王忠诚 +
 Posts,AudienceAffection,2,王座大厅朝见：每年城主对王好感 +
 Posts,MonumentFaithPerYear,3,旧日方尖碑信仰场所：每年城里每个市民对本国主神信仰度 +
@@ -558,7 +558,7 @@ Posts,SageAdeptPoints,1,贤者学院：城里每位熟手学者再给的研究�
 Posts,GuildHallGoodwill,5,行会会馆：每年，开到这座城的外国商路让对方对本国好感 +
 Posts,TraderAdeptGold,2,行会会馆：熟手商人在岗时，这座城发出的商路金币 +
 Posts,ProjectTurnsPerAdept,1,有结果型区域项目：这座城里每位对应岗位技艺的熟手在岗，少这么多回合（第一版落地 L2a-5c，占位）
-Posts,ProjectMinTurns,2,有结果型区域项目最少要挂几回合（原来就比这少的照原样）
+Posts,ProjectMinTurns,1,有结果型区域项目最少要挂几回合（原来就比这少的照原样）（2.0 落地 B0：一回合一年，原 2，÷4）
 Posts,DrillAdeptFirstBattlePct,10,骑士团驻所：英灵殿岗位上有熟手教官时，从这座城出征的人第一场战斗造成伤害再 +%（第 4 步 4d-2）
 Bonds,TogetherPerYear,6,人际：同城住一年，好感（合拍度为正）或厌恶（为负）涨「这个数 × 合拍度 × 合群系数」（重做落地 1b；2026-10-17 用户定乙：4 → 6，对偶平衡点约 60）
 Bonds,TogetherTrustPerYear,2,合拍度为正时，同城住一年信任再涨「这个数 × 合拍度 × 合群系数」（用户定乙：合得来的人住久了能自己成朋友；对偶平衡点约 40）
@@ -615,7 +615,7 @@ Gaze,WorshipInside,0.5,神注视：被膜拜里本国人的敬重与怀念按这
 Gaze,BoonLine,40,神注视：被注视过、且现在的注视度 ≥ 这个，四维恩赐生效（≥ Line 再加特色）；不喂约 3 年掉下去
 Gaze,FaithOnGaze,20,神注视：被注视那一刻，对这位神的信仰度加几（代价：被拉向这位神）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
-YogStart,GraceTurns,20,开局宽限：前几回合别国不对犹格文明宣战、巢穴的斥候不盯犹格的城（第一版落地 L8a，用户定乙）
+YogStart,GraceTurns,5,开局宽限：前几回合别国不对犹格文明宣战、巢穴的斥候不盯犹格的城（第一版落地 L8a，用户定乙）（2.0 落地 B0：一回合一年，原 20，÷4）
 Oracle,BlightPercentPerLevel,15,反噬（其余）：首都食物、生产每级减百分之几，一年
 Oracle,DispleasureDecayPerYear,10,神的不满：每年 −
 Oracle,DispleasureFull,100,神的不满满这么多：反噬升一级并清零
@@ -632,12 +632,12 @@ Factions,WillLine,-10,见上
 Factions,GlueHate,10,黏合剂：和某个成员是结义、配偶、恋人、挚友的，恨到这个就入
 Factions,CourageBase,50,胆量 = 这个 ×（2 − 性格顺从）；怕王（威）到胆量的不入（CK3 畏惧）
 Factions,PowerLine,0.8,实力（成员管的城人口 + 每人 1，比首都人口 + 不在派系里的二级职位管的城人口）过这条才攒不满（CK3 80%）
-Factions,DiscontentStep,5,过线每回合不满 + 这个 ×（1.5 − 集权），低于线 − 这个；满 100 递联名上书
+Factions,DiscontentStep,20,过线每回合不满 + 这个 ×（1.5 − 集权），低于线 − 这个；满 100 递联名上书（2.0 落地 B0：一回合一年，原 5，×4）
 Factions,AIGrantPower,1,别国的王：派系实力到这个就准联名上书（不然就是驳）
 Factions,GrantGratitude,5,准了：成员对王感恩 +
 Factions,ConcessionFear,3,准了：王向派系让步，本国人对王畏惧 −（威掉）
 Factions,BacklashYears,2,驳了或过期：反扑，成员这么多年内对王的敕令一律抗旨（用户定问题 5；起兵、篡位刺杀挂 L7b）
-Factions,PetitionWaitTurns,6,联名上书递上去这么多回合还没批（被中间层压下、奏章没了）就当驳了，派系反扑
+Factions,PetitionWaitTurns,2,联名上书递上去这么多回合还没批（被中间层压下、奏章没了）就当驳了，派系反扑（2.0 落地 B0：一回合一年，原 6，÷4）
 Factions,ProxyGratitude,15,扶植代理人办成：他对下令的王感恩 +（L3d-6）
 Factions,CentralizationBase,1.5,派系不满：势力过线时每回合 + DiscontentStep × (这个 − 中央集权度)（L9c-E1 从代码挪来，数不变）
 Revenue,TaxLight,0.15,上交比例（第一版落地 L4-2，按 100 回合长跑实测定：分城一回合进 2 金上下）：国策「轻徭」
@@ -647,7 +647,7 @@ Revenue,HeavyGovernorAffection,5,年头按上交档：重 → 城主对王好感
 Revenue,HeavyPeopleAffection,1,重 → 城里的人对王好感 −
 Revenue,LightGovernorAffection,3,轻 → 城主对王好感 +
 Revenue,LightPeopleAffection,1,轻 → 城里的人对王好感 +
-Revenue,RemissionNegativeTurns,4,城库连着几回合是负的就请示少交（主角的国递奏章，别国的王准）
+Revenue,RemissionNegativeTurns,1,城库连着几回合是负的就请示少交（主角的国递奏章，别国的王准）（2.0 落地 B0：一回合一年，原 4，÷4）
 Revenue,RemissionYears,2,准了这座城降一档几年
 Revenue,GoalWealthWill,10,个人目标「敛财」的城主（第一版落地 L8c6-7）：算截留率时意愿 − 这么多
 Revenue,GoalWealthGreed,0.5,个人目标「敛财」的城主：贪率里的贪心 ×（1 + 这么多）
@@ -658,18 +658,18 @@ Revenue,GraftMax,0.3,贪率上限
 Revenue,GraftCensor,0.3,本国有监察：贪心 ×(1 − 它)
 Revenue,GraftLeverage,0.3,王握他把柄：贪心 ×(1 − 它)
 Revenue,GraftDependents,0.1,每养一个人（配偶、未成年子女、情人）：贪心 ×(1 + 它)
-Revenue,SalaryOfficial,0.25,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察（L9c 增强挂星 2026-10-31 用户定：底子回 0.25，翻倍交给国策「养廉」的俸禄 +100%；模型 model.py --money）
-Revenue,SalaryRetainer,0.2,俸禄：三级职位（L9c 增强挂星：底子回 0.2，翻倍交给国策「养廉」）
-Revenue,CitizenWage,0.37,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）（L9c 货物流通收拢 G10 用户定全面提收入：0.105 × 3.5）
-Revenue,ErrandWage,1.05,差事工钱（L9c 货物流通收拢 G10 用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage；同专家工钱）
+Revenue,SalaryOfficial,1,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察（L9c 增强挂星 2026-10-31 用户定：底子回 0.25，翻倍交给国策「养廉」的俸禄 +100%；模型 model.py --money）（2.0 落地 B0：一回合一年，原 0.25，×4）
+Revenue,SalaryRetainer,0.8,俸禄：三级职位（L9c 增强挂星：底子回 0.2，翻倍交给国策「养廉」）（2.0 落地 B0：一回合一年，原 0.2，×4）
+Revenue,CitizenWage,1.48,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）（L9c 货物流通收拢 G10 用户定全面提收入：0.105 × 3.5）（2.0 落地 B0：一回合一年，原 0.37，×4）
+Revenue,ErrandWage,4.2,差事工钱（L9c 货物流通收拢 G10 用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage；同专家工钱）（2.0 落地 B0：一回合一年，原 1.05，×4）
 Revenue,GoldYieldScale,2.016,城的金币产出 × 这个（用户定 5：保住国库）；模型算俸禄翻倍与商路分成让国库少收约 1.5 万，× 1.12 补回约 1.46 万（L9c 金币三头用户定丙：1.12 × 1.8）
-Revenue,ArrearsResentment,1,欠饷：每回合对城主（首都是王）怨恨 +
-Revenue,ArrearsResentmentTurns,4,欠饷：连着欠满这么多回合以后不再加怨恨
-Revenue,ArrearsUpkeepMin,0.5,维护费至少这么多的人（信徒以上的超凡者）：城库负了也算欠饷
+Revenue,ArrearsResentment,4,欠饷：每回合对城主（首都是王）怨恨 +（2.0 落地 B0：一回合一年，原 1，×4）
+Revenue,ArrearsResentmentTurns,1,欠饷：连着欠满这么多回合以后不再加怨恨（2.0 落地 B0：一回合一年，原 4，÷4）
+Revenue,ArrearsUpkeepMin,2,维护费至少这么多的人（信徒以上的超凡者）：城库负了也算欠饷（2.0 落地 B0：一回合一年，原 0.5，×4）
 Revenue,LootTreasuryShare,0.7,攻下一座城：城库几成进攻方国库，其余进第一个进城的人（L4-6）
 Revenue,CapitalLootShare,0.5,首都被攻下：国库分出去几成（照上一行分）
 Revenue,LootGiftShare,0.5,战利品先归他（第一版落地 L7b，用户定 6 甲，占位）：第一个进城的人意愿 ≥ 0 就把他那一份的这么多献给王（王的个人持有），意愿 < 0 全留、记成他的贪
-Revenue,ArrearsAnger,5.0,欠饷让心气下降（L7b）：每欠一回合愤怒 +，补发了退回去
+Revenue,ArrearsAnger,20,欠饷让心气下降（L7b）：每欠一回合愤怒 +，补发了退回去（2.0 落地 B0：一回合一年，原 5，×4）
 Revenue,InheritSpouseShare,0.5,人死了个人持有：配偶拿几成（有成年子女时；没有子女配偶全拿）（L4-3）
 Revenue,DockPayYears,2,罚俸几年
 Revenue,DockPayResentment,5,罚俸：他怨恨王 +
@@ -677,13 +677,13 @@ Revenue,RecoverResentment,10,追缴：他怨恨王 +
 Revenue,GraftContempt,15,巡查查出贪污：本国人对他轻蔑 +
 Revenue,GraftCentralizationBase,1.5,贪污：比例 × (这个 − 中央集权度)（L9c-E1 从代码挪来，数不变）
 DivinityFlow,GodReasonToCap,0.4,神吸收的理性每 1 点让神性上限涨多少（第一版落地 L5a-3，用户定反推：古神约到蒸汽时代才出现）
-DivinityFlow,GodRegenPct,0.005,神每回合自己恢复上限的这个比例（L5a-4）
-DivinityFlow,GodOfferingPerBeliever,0.1,每个主信它的活人每回合给它供奉多少神性（L5a-4）
-DivinityFlow,PrayCondense,0.75,凝聚（L5a-2 用户定甲；L9c 第三轮由 0.5 改）：有主信的人（祈祷）每回合神性上限 +
-DivinityFlow,ServeCondense,3,凝聚（L9c 第三轮由 2 改）：在圣堂区当专家（侍奉）每回合 +
-DivinityFlow,CultivateCondense,6,凝聚（L9c 第三轮由 4 改）：在带「修行」标签的楼所在区域当专家（大圣堂、林中隐所）每回合 +（和侍奉取高）
+DivinityFlow,GodRegenPct,0.02,神每回合自己恢复上限的这个比例（L5a-4）（2.0 落地 B0：一回合一年，原 0.005，×4）
+DivinityFlow,GodOfferingPerBeliever,0.4,每个主信它的活人每回合给它供奉多少神性（L5a-4）（2.0 落地 B0：一回合一年，原 0.1，×4）
+DivinityFlow,PrayCondense,3,凝聚（L5a-2 用户定甲；L9c 第三轮由 0.5 改）：有主信的人（祈祷）每回合神性上限 +（2.0 落地 B0：一回合一年，原 0.75，×4）
+DivinityFlow,ServeCondense,12,凝聚（L9c 第三轮由 2 改）：在圣堂区当专家（侍奉）每回合 +（2.0 落地 B0：一回合一年，原 3，×4）
+DivinityFlow,CultivateCondense,24,凝聚（L9c 第三轮由 4 改）：在带「修行」标签的楼所在区域当专家（大圣堂、林中隐所）每回合 +（和侍奉取高）（2.0 落地 B0：一回合一年，原 6，×4）
 DivinityFlow,CityAuraCondense,0.5,凝聚：城里的神性浓度（L9c 第三轮，参照修仙的灵气浓度）：城里每个市民每回合另加 本城神性产出 ÷ 市民数 × 这个（不要求有主信的神）
-DivinityFlow,CityAuraCondenseMax,1,凝聚：城里的神性浓度每人每回合最多加这么多
+DivinityFlow,CityAuraCondenseMax,4,凝聚：城里的神性浓度每人每回合最多加这么多（2.0 落地 B0：一回合一年，原 1，×4）
 DivinityFlow,CondenseCost,1,凝聚：上限每涨 1 点从他那座城的库（首都 = 国库）扣多少神性（用户定：凝聚花国库，恢复不花；占位）
 Reason,Total,800000,理性总量：开局全在犹格池里（L9c-M3 由 30 万改：b50b 1146 人时 65 万在第 350 回合见底；预计约 1000 人，每人约 550 加神吸收的；Q-131 由写死的 10 万改：活人每人要约 530，第 400 回合三百多人要约 18 万；`model.py --reason` 算账）
 Reason,SoulToGodShare,0.3,灵魂上天：人死了理性进主信的神的比例，其余回犹格池（Q-131，用户定；主信犹格、没有主信、神已陨落的全额回池；献上不打折）
@@ -704,11 +704,11 @@ Bonds,FallOutRivalry,60,挚友反目：互相的竞争补到这个、设上对�
 Disaster,FloodPillageChance,0.5,灾害（第一版落地 L7c，2026-10-25 用户定；几率、持续、凶兆在 Disasters.csv）：洪水泡过的格（临河、泛滥平原），上面的改良各几成被毁（要修）
 Disaster,FloodFoodKeep,0.5,洪水：城的存粮剩几成
 Disaster,FertileYears,2,洪水过后这些格当沃土几年
-Disaster,FertileFood,1,沃土：有人耕的那格食物 +
-Disaster,DroughtFood,1,旱灾：有人耕、食物至少 1 的陆地格食物 −
+Disaster,FertileFood,4,沃土：有人耕的那格食物 +（2.0 落地 B0：一回合一年，原 1，×4）
+Disaster,DroughtFood,4,旱灾：有人耕、食物至少 1 的陆地格食物 −（2.0 落地 B0：一回合一年，原 1，×4）
 Disaster,ReliefRepairGold,1,估赈济：洪水毁的改良每件按修理费 × 它折金
 Disaster,ReliefFoodGold,1,估赈济：洪水冲掉的存粮每点折金
-Disaster,ReliefDroughtGold,2,估赈济：旱灾每格每回合缺的粮折金
+Disaster,ReliefDroughtGold,8,估赈济：旱灾每格每回合缺的粮折金（2.0 落地 B0：一回合一年，原 2，×4）
 Romance,LustPerYear,15.0,情爱与羁绊（第一版落地 L6）：情欲 —— 同城、被吸引、合拍度到 LustNeedAffinity 的两人之间每年涨这个 × 性格「贪」
 Romance,LustNeedAffinity,0.2,情欲：合拍度要到这个
 Romance,FlingLine,60.0,情欲到这个、对方也被他吸引、两人不是恋人：有一次露水情缘（情欲清零；每人每年最多一次）；配偶同城就被发现
@@ -738,7 +738,7 @@ Romance,AdoptAffection,40.0,收养：养父母对孩子好感 +
 Romance,QuarrelAffectionBelow,30.0,争产：父母死时成年子女之间好感低于这个
 Romance,QuarrelResentment,10.0,争产：互相怨恨 +
 Romance,HoneytrapLove,40.0,美人计办成：对象对派去的人爱慕 +
-Romance,SeducedChance,0.05,美人计弄假成真（用户定 6 甲）：每回合派去的人爱慕对象 + SeducedLove 的几率
+Romance,SeducedChance,0.1855,美人计弄假成真（用户定 6 甲）：每回合派去的人爱慕对象 + SeducedLove 的几率（2.0 落地 B0：一回合一年，原 0.05，几率按年）
 Romance,SeducedLove,10.0,见上
 Romance,SeducedDefectLine,60.0,弄假成真：爱到这个倒向对方（一律不听令）
 Romance,BattleLoverPct,10.0,战场：同一场仗里打了恋人的敌人（那人打过他的恋人），伤害 +%
@@ -755,8 +755,8 @@ Pacts,AllianceOpinion,40.0,外交的盟约（第一版落地 L7a，数是占位�
 Pacts,AllianceCommonEnemy,20.0,见上
 Pacts,AlliancePowerWeight,20.0,见上
 Pacts,AllyCallOpinion,30.0,召集（用户定 2 甲）：盟友被宣战，被召集的规则兜底的王对盟友关系值到这个就参战，不然背盟
-Pacts,AllianceOfferTurns,5,别国向玩家提结盟（第一版落地 L8c7-2）：来书（外交来书奏章「请结盟」）摆几回合，过了作废
-Pacts,AllyCallTurns,3,召集：玩家几回合内不出兵（不准请示）算背盟
+Pacts,AllianceOfferTurns,5,别国向玩家提结盟（第一版落地 L8c7-2）：来书（外交来书奏章「请结盟」）摆几回合，过了作废（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
+Pacts,AllyCallTurns,3,召集：玩家几回合内不出兵（不准请示）算背盟（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Pacts,VassalPowerShare,0.5,册封：对方实力 < 我方 × 这个才能下
 Pacts,VassalOpinion,20.0,册封：对方对我关系值到这个；对方的王估价 = 关系值 − 这个 + (1 − 2 × 实力比) × VassalPowerWeight
 Pacts,VassalPowerWeight,40.0,见上
@@ -769,15 +769,15 @@ Pacts,MarriageOpinion,20.0,联姻：两国关系值各 +（记账「联姻」，
 Pacts,MarriageLoverResentment,30.0,联姻：嫁过去的人心里另有恋人，对王怨恨 +（L6 的为情）
 Pacts,BloodlineOpinion,30.0,联姻血脉继位（用户定 3 丙）：继位的那国对他原来的国关系值 +
 Pacts,MarketRouteGold,2.0,互市：两国之间的商路每条金币 +
-Pacts,MarketTurns,20,互市的期限（回合）
+Pacts,MarketTurns,20,互市的期限（回合）（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Pacts,LoanRepayShare,0.25,借贷：每年还本金的这个比例（1 ÷ 它年还清）
 Pacts,LoanInterest,0.1,借贷：每年利息（本金的比例）
 Pacts,AidDivisor,10.0,援助：关系值 + 估价 ÷ 这个
 Pacts,AidMax,20.0,援助：一次最多 +
 Pacts,TeachOpinion,15.0,传授：关系值 +
-Pacts,PressureProposeTurns,2,施压三段（用户定 5 甲）：提出几回合
-Pacts,PressureGatherTurns,4,施压：拉拢几回合
-Pacts,PressureCountdownTurns,2,施压：倒计时几回合，满了开战
+Pacts,PressureProposeTurns,2,施压三段（用户定 5 甲）：提出几回合（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
+Pacts,PressureGatherTurns,4,施压：拉拢几回合（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
+Pacts,PressureCountdownTurns,2,施压：倒计时几回合，满了开战（2.0 落地 B0 不换算：外交、盟约的期限 B8 按年重定）
 Pacts,PressureBackDownLegitimacy,3.0,施压：我方退让（撤回），名分 −
 Pacts,PressureYieldRatio,0.8,施压：规则兜底的对象那一边实力 < 我这边 × 这个就照办（欠我债再 +0.2）
 Pacts,PressureSideMargin,10.0,施压：第三国对一边的关系值比对另一边高出这个才站过去（盟友直接站）
@@ -883,5 +883,5 @@ Dossier,MaxEntries,30,角色档案：每人最多留几条，满了丢「重要 
 Dossier,Shown,5,发给大模型时挑几条
 Dossier,ImportanceWeight,2,挑的分：重要（DossierEvents.csv）的权重
 Dossier,RecencyWeight,0.5,挑的分：最近的权重
-Dossier,RecencyDecay,0.99,最近每过一回合乘多少
+Dossier,RecencyDecay,0.9606,最近每过一回合乘多少（2.0 落地 B0：一回合一年，原 0.99，4 次方）
 Dossier,DefaultImportance,0.4,表里没写的经历多重要

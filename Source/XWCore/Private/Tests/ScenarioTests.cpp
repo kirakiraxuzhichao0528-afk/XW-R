@@ -324,6 +324,10 @@ namespace XWScenario
 			bool bRuleAI = false;
 			Json.TryGetBoolField(TEXT("RuleAI"), bRuleAI);
 			Run.World.AIParams.bRuleAI = bRuleAI;
+			// 老死（2.0 落地 B0：一回合一年，几十回合的场景里人会老死）：场景默认不老死，写 "OldAge": true 才照常
+			bool bOldAge = false;
+			Json.TryGetBoolField(TEXT("OldAge"), bOldAge);
+			Run.World.bDebugNoOldAge = !bOldAge;
 			// 碎片剧情（玩家介入 A-3g2）：场景默认关，写 "Stories": true 才开——剧情表是游戏内容，会改场景里的人
 			bool bStories = false;
 			Json.TryGetBoolField(TEXT("Stories"), bStories);

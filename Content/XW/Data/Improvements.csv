@@ -3,15 +3,15 @@
 # Tier：档（远古 1、古典 2、蒸汽 3），派人修要花的金币与工期按档（Params 的 District 段、ErrandKinds 的 TileWork<档>；第一版落地 L2a-5b）；SameNeighborYields：每 2 个相邻的同类改良（神的特色算它替换的那种）加一次这些产出，最多 3 次；DamageTakenPct：站在上面的人受到的伤害改多少百分比；HaltsEnemies：Yes = 敌人走进它那一格或相邻的格当回合停下。Doctrine / Placement / Nudge（第 5 步 5j 教义场所）：Doctrine 填教义 = 只有国教现在是这种教义才能建，可以直接建在别种教义的改良上（改建，不花金币）；Placement 是位置条件（; 是「而且」，| 是「或者」；条件见 XWImprove::CheckPlacement）；Nudge 同建筑表，每个改良每年给它所在城里信国教主神的人加一次
 # Specials（L9b 神的特色，效果骨架写法，只能用 Tile 范围的词，规则在 World/GodSpecials）：WorkerTerror 在这一格干活的人每年恐惧 + · BattleFaith 附近（Hex3）有本国人交战的回合，所属城信仰 + · KillGaze 附近（Hex3）击杀怪物的人，被这种改良的神注视度 + · TileVision 这一格给本国的视野（基础视野 + 它）· EnemyAlert 敌人走进几步内本国知道（界面提示）· NeighborYield.<产出> 相邻有改良的格产出改多少（条件只能写 Improvement:<改良>）· CitySerenity 所属城安宁 + · Unclaimed 可以建在国境外的无主地块、产出给最近的本国城 · SlashAndBurn 可以建在森林 / 雨林上（建成时砍掉、照砍伐给产出），并烧掉相邻一格森林 / 雨林（没有产出）
 Id,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,PowerOutput,RequiresWater,DamageTakenPct,MountainPass,Effects,Tags,Placement,Tier,HaltsEnemies
-Farm,Food 2,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,TileYield.Production 1 | River,Food | Unlock.First,,1,
-Mine,Production 1,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,Production | Extractive | Unlock.Stonebreaker,,1,
-Quarry,Production 1,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,Production | Extractive | Unlock.Stonebreaker,,1,
-Pasture,Production 1,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,Production | Herding | Unlock.BeastTamer,,1,
-Camp,Gold 2,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,Gold | Hunting | Unlock.BeastTamer,,1,
-Plantation,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,Gold | Unlock.Aqueduct,,1,
-LumberMill,Production 1,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,Production | Forestry | Unlock.TitanWall,,2,
-FishingBoats,Food 2,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,Food | Water | Unlock.ShallowsSailor,,1,
-OilWell,Production 2,,,,,,Yes,Oil,,,,,,Production | Extractive,,3,
+Farm,Food 8,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,TileYield.Production 4 | River,Food | Unlock.First,,1,
+Mine,Production 4,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Aluminum | Uranium | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver,,,,,,Production | Extractive | Unlock.Stonebreaker,,1,
+Quarry,Production 4,,,,,,Yes,Stone | Lux.Gypsum | Lux.Marble,,,,,,Production | Extractive | Unlock.Stonebreaker,,1,
+Pasture,Production 4,0.5,,,,,Yes,Cattle | Sheep | Horses,,,,,,Production | Herding | Unlock.BeastTamer,,1,
+Camp,Gold 8,0.5,,,,,Yes,Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,Gold | Hunting | Unlock.BeastTamer,,1,
+Plantation,Gold 8,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,Gold | Unlock.Aqueduct,,1,
+LumberMill,Production 4,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,Production | Forestry | Unlock.TitanWall,,2,
+FishingBoats,Food 8,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,Food | Water | Unlock.ShallowsSailor,,1,
+OilWell,Production 8,,,,,,Yes,Oil,,,,,,Production | Extractive,,3,
 # 教义的特色改良（第 5 步 5j，用户定）：不限个数，靠地形与位置条件限住（目标平均每城 2~4 格能建，开发命令 XW.Church.PlaceStats 核对）
 # 哨堡（第一版落地 L2a-5b，巨城之墙）：敌人走进它那一格或相邻的格就停下（HaltsEnemies），站在上面的人受到的伤害按 DamageTakenPct 改
 Outpost,,,Grassland | Plains | Desert | Tundra | Snow,None,Flat | Hills,,,,,,-15,,,Defense | Unlock.TitanWall,,2,Yes

@@ -130,8 +130,7 @@
   {
    "Check": "Divinity",
    "Who": "猪",
-   "Above": 113.99,
-   "Below": 114.01
+   "Above": 119.99, "Below": 120.01
   },
   {
    "Do": "SaveLoad"

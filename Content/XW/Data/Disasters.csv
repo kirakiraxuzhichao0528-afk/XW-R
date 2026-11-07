@@ -3,4 +3,4 @@
 # MinTurns / MaxTurns：持续几回合（掷中间一个；0 = 当回合就过去）；Omen：凶兆，本国王的名分降多少（同一年同一种只算一次）
 Id,Chance,MinPopulation,MinTurns,MaxTurns,Omen
 Flood,0.01,0,0,0,2
-Drought,0.01,0,4,8,2
+Drought,0.01,0,1,2,2

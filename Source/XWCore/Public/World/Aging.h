@@ -12,9 +12,9 @@ struct FPerson;
 struct FAgingParams
 {
 	/** 几回合长一岁 */
-	int32 TurnsPerYear = 12;   // 2026-11-04 用户定（2.0）：一回合一个月，十二回合一年
+	int32 TurnsPerYear = 1;   // 2.0 落地 B0-1：一回合一年
 	/** 几回合一朝（2.0）：三个月一个御前日 */
-	int32 TurnsPerCourt = 3;
+	int32 TurnsPerCourt = 5;   // 2.0 落地 B0-1：五年一次临世
 	/** 凡人寿命上下浮动多少（岁）：每人出生就定，从他的句柄推出来，不动世界的随机流；中间多、两头少（三角分布） */
 	float MortalVariance = 50.0f;
 	/** 过了寿命以后，每多活一年老死的几率多这么多（第 1 年这么多，第 2 年两倍……到 1 为止） */

@@ -52,7 +52,7 @@ int32 Tick(FXWWorld& World)
 		if (!Person || Person->IsMonster()) { continue; }
 		++Person->Age;
 		const float Lifespan = GetLifespan(World, H, *Person);
-		if (Lifespan < 0.0f || Person->Age <= Lifespan) { continue; }
+		if (Lifespan < 0.0f || Person->Age <= Lifespan || World.bDebugNoOldAge) { continue; }
 		const float Over = Person->Age - Lifespan;   // 过了寿命几年（>0）
 		const float Chance = FMath::Min(1.0f, FMath::CeilToFloat(Over) * P.DeathChancePerYear);
 		if (HashUnit(H, Person->Age) < Chance) { Dying.Add(H); }

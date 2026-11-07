@@ -66,7 +66,7 @@
   { "Check": "Revenue", "City": "门扉", "CutOff": false },
 
   { "Do": "NetWrite", "From": "乙臣", "Kind": "Resentment", "To": "主角", "Value": 60 },
-  { "Check": "Rates", "Who": "乙臣", "WithholdAtLeast": 0.05, "GraftAtLeast": 0.01, "Salary": 0.25 },
+  { "Check": "Rates", "Who": "乙臣", "WithholdAtLeast": 0.05, "GraftAtLeast": 0.01, "Salary": 1 },
   { "Check": "Rates", "Who": "主角", "Withhold": 0, "Graft": 0, "Salary": 0 },
   { "Do": "Hold", "Holder": "City:乙二城", "Value": 50 },
   { "Do": "Hold", "Holder": "Civ:2", "Value": 100 },

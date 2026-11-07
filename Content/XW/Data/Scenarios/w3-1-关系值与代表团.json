@@ -1,5 +1,5 @@
 {
- "Name": "w3-1 关系值与代表团：派代表团要探到过对方首都、金币够、双方和平、没派过，10 金币转给对方，对方对我 +5；突袭宣战撤回代表团，被宣战方记 −45、第三方记 −9、交战 −20（敌视），交战时不回落、和平时 ×0.97；打下城记 −15；议和双方 +10；圣战 −15 / 第三方 −3，信仰摩擦每点 −0.5；正式宣战 −30 / 第三方 −6；商路每条 +2 封顶 6；情报层：没接触 L1、探到首都 L2、再有代表团或商路 L3、三样都有也封顶 L3、额外授予更高取更高；存档读回记账与授予还在；第三国只有认识宣战方才记「对别国宣战」（Q-051，重做落地 1g-3：乙没见过丙，丙宣圣战乙不记）。丙认识乙用第 6 步 NetWrite 写明（L9c 地图 M2 起地形变了，开局生成时丙的人不再碰巧看见乙；原来靠这个巧合）",
+ "Name": "w3-1 关系值与代表团：派代表团要探到过对方首都、金币够、双方和平、没派过，10 金币转给对方，对方对我 +5；突袭宣战撤回代表团，被宣战方记 −45、第三方记 −9、交战 −20（敌视），交战时不回落、和平时 ×0.97；打下城记 −15；议和双方 +10；圣战 −15 / 第三方 −3，信仰摩擦每点 −0.5；正式宣战 −30 / 第三方 −6；商路每条 +2 封顶 6；情报层：没接触 L1、探到首都 L2、再有代表团或商路 L3、三样都有也封顶 L3、额外授予更高取更高；存档读回记账与授予还在；第三国只有认识宣战方才记「对别国宣战」（Q-051，重做落地 1g-3：乙没见过丙，丙宣圣战乙不记）。丙认识乙用第 6 步 NetWrite 写明（L9c 地图 M2 起地形变了，开局生成时丙的人不再碰巧看见乙；原来靠这个巧合）（2.0 落地 B0 起一回合一年、粮 × 4，城里很快长出新人当守军，占不了空城；开局让各城长人要的粮 +10000%）（关系值记账留存 0.97 → 0.8853（4 次方），各笔照新参数改）",
  "Systems": ["LAND.Diplomacy", "BASE.CombatState"],
  "Civs": 3,
  "Peace": true,
@@ -19,6 +19,10 @@
   { "Id": "乙商", "Civ": 1, "InCity": "乙城" }
  ],
  "Steps": [
+  {"Do": "CityModifier", "City": "甲城", "Effects": "GrowthFoodPct 10000"},
+  {"Do": "CityModifier", "City": "乙城", "Effects": "GrowthFoodPct 10000"},
+  {"Do": "CityModifier", "City": "乙二城", "Effects": "GrowthFoodPct 10000"},
+  {"Do": "CityModifier", "City": "丙城", "Effects": "GrowthFoodPct 10000"},
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "Governor", "City": "丙城", "Who": "丙王" },
@@ -59,7 +63,7 @@
   { "Check": "Opinion", "From": 1, "Toward": 0, "Above": -35.01, "Below": -34.99 },
   { "Do": "EndTurn" },
   { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnUs", "Above": -45.01, "Below": -44.99 },
-  { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "WarOnOthers", "Above": -8.74, "Below": -8.72 },
+  { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "WarOnOthers", "Above": -7.9777, "Below": -7.9577 },
 
   { "Do": "Place", "Who": "甲兵", "Tile": [ 21, 16 ] },
   { "Do": "Enter", "Who": "甲兵" },
@@ -74,10 +78,10 @@
   { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "MadePeace", "Above": 9.99, "Below": 10.01 },
   { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "AtWar", "Above": -0.01, "Below": 0.01 },
   { "Do": "EndTurn" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnUs", "Above": -43.66, "Below": -43.64 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "MadePeace", "Above": 9.69, "Below": 9.71 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "TookOurCities", "Above": -14.56, "Below": -14.54 },
-  { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "WarOnOthers", "Above": -8.47, "Below": -8.46 },
+  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnUs", "Above": -39.8485, "Below": -39.8285 },
+  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "MadePeace", "Above": 8.843, "Below": 8.863 },
+  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "TookOurCities", "Above": -13.2895, "Below": -13.2695 },
+  { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "WarOnOthers", "Above": -7.0638, "Below": -7.0438 },
 
   { "Do": "Friction", "From": 2, "Toward": 0, "Value": 60 },
   { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "HolyWar" },
@@ -90,7 +94,7 @@
   { "Do": "DiploOrder", "By": 1, "Target": 2, "Order": "FormalWar" },
   { "Check": "Opinion", "From": 2, "Toward": 1, "Source": "WarOnUs", "Above": -30.01, "Below": -29.99 },
   { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnOthers", "Above": -6.01, "Below": -5.99 },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnUs", "Above": -37.49, "Below": -37.47 },
+  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnUs", "Above": -21.6748, "Below": -21.6548 },
 
   { "Do": "Route", "Who": "乙商", "From": "乙城", "To": "甲城" },
   { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "TradeRoutes", "Above": 1.99, "Below": 2.01 },
@@ -111,8 +115,8 @@
 
   { "Do": "SaveLoad" },
   { "Check": "Intel", "Viewer": 0, "Target": 1, "Layer": "Mind" },
-  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnUs", "Above": -37.49, "Below": -37.47 },
-  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "TookOurCities", "Above": -12.50, "Below": -12.49 },
+  { "Check": "Opinion", "From": 0, "Toward": 1, "Source": "WarOnUs", "Above": -21.6748, "Below": -21.6548 },
+  { "Check": "Opinion", "From": 1, "Toward": 0, "Source": "TookOurCities", "Above": -7.2316, "Below": -7.2116 },
   { "Check": "Conservation" }
  ]
 }
