@@ -88,8 +88,7 @@ Threshold,MaxPreachers,1,普通人：每个文明同时最多几个人在外面�
 Threshold,PreachMaxDistance,15,普通人：目标城离派出城（换城时离传教的人）最多几格
 Threshold,MaxExploreTeams,1,普通人：每个文明同时最多几队在外面探索神迹以外的探索点（L8c6-4）
 Threshold,ExploreSiteMaxDistance,12,普通人：探索点离本国最近的城这么多格以内才派（L8c6-4）
-Threshold,ExploreSiteMinChance,0.4,普通人：探索点这一章拿到线索的估计几率到这么多才派（L8c6-4）
-Threshold,ExploreClueWeight,0.25,普通人：探索点这一章每攒一条线索，挑它的分 × (1 + 这么多)（按已知的线索找，L8c6-4）
+Threshold,ExploreSiteMinChance,0.4,普通人：估计打赢探索点守卫的几率（全队神性 ÷（全队神性 + 守卫的血），2.0 落地 B2-6）到这么多才派（L8c6-4）
 Threshold,GoalJobLean,1.5,普通人：个人目标对得上这类工作（求知 → 探索、闯神迹；敬神 → 传教）时挑他的分 × 这么多（L8c6-7）
 Threshold,GoalRisePromoteWish,10,普通人：个人目标「往上爬」的人晋升的意愿 + 这么多（同级里排前，L8c6-7）
 Threshold,GazePlotMin,10,求注视（L9c 神性与理性）：年头私下暗害——挑的人预计给的注视减去关系代价，到这么多才动手
@@ -107,7 +106,7 @@ Threshold,ModelCandidatesShown,5,大模型（第一版落地 L8b-2）：每个�
 Threshold,ModelRecentShown,8,大模型（L8b-7）：给王的「最近和你有关的变化」列几件最近发生的事（新的在前）
 Threshold,MaxTrialTeams,1,普通人：每个文明同时最多几队在外面探索神迹（在探的差事也算）
 Threshold,TrialMaxDistance,15,普通人：要探索的神迹离派出城最多几格
-Threshold,TrialMinSuccessRate,0.5,普通人：这一章拿到线索的估计几率（按派出的队伍算）到这么多才派
+Threshold,TrialMinSuccessRate,0.5,普通人：估计打赢神迹守卫的几率（按派出的队伍算，全队神性 ÷（全队神性 + 守卫的血），2.0 落地 B2-6）到这么多才派
 Threshold,TrialMaxLossStreak,3,普通人：连续没过几次就整队回城
 Threshold,EquipmentStockSurplus,0.2,城主：首都库里没人穿的装备到「本国信徒及以上的空槽数 + 信徒及以上人数 × 这个」就不打造（L9c 货物流通收拢 G9 用户定按信徒人数算；多出来的是盈余：拿去刷更好的、卖给换装的人）
 Threshold,EquipmentStockFloor,4,城主：上面那条算出来再少，首都库没人穿的装备也能存到这么多件（还没信徒的时候也打，凡人打仗也穿）

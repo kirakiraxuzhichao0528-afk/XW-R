@@ -96,7 +96,7 @@ namespace
 
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
 			if (D.Name.IsEmpty() || Names.Contains(D.Name)) { OutErrors.Add(T.Where(Row, TEXT("Name")) + TEXT(" empty or duplicate")); continue; }
-			if (D.Tier < 1 || D.Tier > 4) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~4")); continue; }
+			if (D.Tier < 1 || D.Tier > 5) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~5")); continue; }   // 5 档：神迹的堕天使（2.0 落地 B2-6）
 			if (D.Range < 1) { OutErrors.Add(T.Where(Row, TEXT("Range")) + TEXT(" at least 1")); continue; }
 			if (D.Blood <= 0.0f) { OutErrors.Add(T.Where(Row, TEXT("Blood")) + TEXT(" must be > 0")); continue; }
 			Ids.Add(D.Id);
@@ -134,7 +134,7 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("StrategicCount")), D.StrategicCount, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("StrategicChance")), D.StrategicChance, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
-			if (D.Tier < 1 || D.Tier > 4 || Seen.Contains(D.Tier)) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~4 and unique")); continue; }
+			if (D.Tier < 1 || D.Tier > 5 || Seen.Contains(D.Tier)) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1~5 and unique")); continue; }
 			if (D.LuxuryCount < 0 || D.StrategicCount < 0) { OutErrors.Add(T.Where(Row) + TEXT(" units must not be negative")); continue; }
 			if (D.LuxuryChance < 0.0f || D.LuxuryChance > 100.0f || D.StrategicChance < 0.0f || D.StrategicChance > 100.0f)
 			{
@@ -146,7 +146,7 @@ namespace
 			Seen.Add(D.Tier);
 			Out.Add(D);
 		}
-		for (int32 Tier = 1; Tier <= 4; ++Tier)
+		for (int32 Tier = 1; Tier <= 5; ++Tier)
 		{
 			if (!Seen.Contains(Tier)) { OutErrors.Add(FString::Printf(TEXT("%s missing tier %d"), DropFile, Tier)); }
 		}

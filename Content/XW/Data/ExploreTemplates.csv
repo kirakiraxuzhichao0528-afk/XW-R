@@ -1,15 +1,5 @@
-﻿# 探索的模板（第一版落地 L5d，2026-10-25 用户定；卡 DevDocs/2-Systems/GROWTH/探索.md）：一套章节一行；名字在文字表 Explore.csv，键 ExploreTemplates.<Id>.Name
-# Kind：Wonder 神迹（海渊、异象之地、文明与组织、寻人 2026-11-08 删，2.0 落地 D4-7）；Match（神迹）：写神迹 Id 就是这座的专属，写类（Bounty / Afterglow / Revelation / Sanctuary / Calamity）就是这一类的通用，空 = 这一种的通用（异象之地几套轮着用）
-# Difficulty：难度 1 ~ 4（判定扣 难度 × Exploration.DifficultyStep，守卫的档 = 难度）；Guardians：打的章刷哪几种守卫（Monsters.csv，挑档等于难度的，没有就用写的这几种）；RewardTag：办成后从奖池 RewardPools.csv 抽带这个标签的条目
-# 第一版的量（问题 2 甲）：神迹按五类各一套 + 5 座专属；章节文字是公版作品改写的中文占位（AGENTS 第五节例外，定稿后统一翻）
+﻿# 探索的模板（第一版落地 L5d；2.0 落地 B2-6 起神迹只有一套：走到了就和一位堕天使打一场，原来按章节探、每章挑选择的那一套删了；卡 DevDocs/2-Systems/GROWTH/探索.md）：一个模板一行；名字在文字表 Explore.csv，键 ExploreTemplates.<Id>.Name
+# Kind：Wonder 神迹；Match（神迹）：写神迹 Id 就是这座的专属，写类就是这一类的通用，空 = 这一种的通用
+# Difficulty：难度 1 ~ 5（守卫的档 = 难度，堕天使是 5 档）；Guardians：刷哪几种守卫（Monsters.csv，挑档等于难度的，没有就用写的这几种）；RewardTag：打赢后从奖池 RewardPools.csv 抽带这个标签的条目（神迹：两条 A 级或一条 S 级构筑图纸，B2-8）
 Id,Kind,Match,Difficulty,Guardians,RewardTag
-Wonder.Bounty,Wonder,Bounty,2,Monster.BloomWarden,Explore.Wonder
-Wonder.Afterglow,Wonder,Afterglow,2,Monster.EmberWisp,Explore.Wonder
-Wonder.Sanctuary,Wonder,Sanctuary,3,Monster.ShellKeeper,Explore.Wonder
-Wonder.Revelation,Wonder,Revelation,3,Monster.EyeSentinel,Explore.Wonder
-Wonder.Calamity,Wonder,Calamity,4,Monster.RuinColossus,Explore.Wonder
-Wonder.TearLake,Wonder,NW.TearLake,2,Monster.BloomWarden,Explore.Wonder
-Wonder.LoneEye,Wonder,NW.LoneEye,2,Monster.EmberWisp,Explore.Wonder
-Wonder.HornPeak,Wonder,NW.HornPeak,3,Monster.EyeSentinel,Explore.Wonder
-Wonder.SpringOfReturn,Wonder,NW.SpringOfReturn,3,Monster.ShellKeeper,Explore.Wonder
-Wonder.MawAbyss,Wonder,NW.MawAbyss,4,Monster.RuinColossus,Explore.Wonder
+Wonder.Fallen,Wonder,,5,Monster.FallenAngel,Explore.Wonder

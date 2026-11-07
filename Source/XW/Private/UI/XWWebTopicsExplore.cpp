@@ -2,9 +2,9 @@
 
 /**
  * 探索页的话题 `explore`（第一版落地 L9a-11；界面卡 UI.TrialPanel，数据桥见 `UI/XWWebUI.h`）。
- * 本国正在探的、等玩家选的探索点一列；看哪一处由网页报参数 `exploreSite`（没报就第一处）。
- * 那一处：第几章、线索、这一章的文字与可怕程度、选择（打的、特殊的分开标；不打的写考哪几项四维与期望）、队伍四维、这一章拿到线索的几率。
- * 等玩家选时（主角在队里、关键处请示）能直接选：指令 ExploreChoose（Amount = 探索点、Id = 选择，Withdraw = 撤回）。
+ * 本国正在打的探索点一列；看哪一处由网页报参数 `exploreSite`（没报就第一处）。
+ * 那一处（2.0 落地 B2-6 起不分章）：守卫的档与剩下的血、打没打起来、开打满几年算输、队伍四维、估计打赢的几率。
+ * 撤回：指令 ExploreChoose（Amount = 探索点、Id = Withdraw）。
  */
 
 #include "UI/XWWebUI.h"
@@ -15,7 +15,6 @@
 #include "Entity/PersonTypes.h"
 #include "World/Errands.h"
 #include "World/Exploration.h"
-#include "World/ExplorationContent.h"
 #include "World/Family.h"
 #include "World/XWWorld.h"
 
@@ -40,14 +39,11 @@ namespace XWWebExploreTopic
 		for (const FExploreSite& S : World.Exploration.Sites)
 		{
 			if (!IsOurs(World, S, Civ)) { continue; }
-			const FExploreProgress P = XWExploration::GetProgress(S, Civ);
 			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 			E->SetNumberField(TEXT("id"), S.Id);
 			E->SetStringField(TEXT("name"), XWExploration::Describe(World, S));
 			E->SetStringField(TEXT("kind"), GetExploreSiteKindName(S.Kind));
-			E->SetNumberField(TEXT("chapter"), P.Chapter);
-			E->SetNumberField(TEXT("chapters"), XWExploration::GetChapterCount(S));
-			E->SetBoolField(TEXT("await"), S.bAwaitPlayer || S.Memorial != INDEX_NONE);
+			E->SetBoolField(TEXT("fighting"), S.FightSince != INDEX_NONE);
 			List.Add(MakeShared<FJsonValueObject>(E));
 			if (!Sel || S.Id == Want) { Sel = &S; }
 		}
@@ -55,51 +51,17 @@ namespace XWWebExploreTopic
 		if (!Sel) { return O; }
 
 		const FExploreSite& S = *Sel;
-		const FExploreProgress P = XWExploration::GetProgress(S, Civ);
-		const int32 Chapters = XWExploration::GetChapterCount(S);
 		const TSharedRef<FJsonObject> D = MakeShared<FJsonObject>();
 		D->SetNumberField(TEXT("id"), S.Id);
 		D->SetStringField(TEXT("name"), XWExploration::Describe(World, S));
 		D->SetStringField(TEXT("kind"), GetExploreSiteKindName(S.Kind));
 		D->SetStringField(TEXT("kindId"), GetExploreSiteKindId(S.Kind));
 		D->SetNumberField(TEXT("difficulty"), S.Difficulty);
-		D->SetNumberField(TEXT("chapter"), P.Chapter);
-		D->SetNumberField(TEXT("chapters"), Chapters);
-		D->SetNumberField(TEXT("clues"), P.Clues);
-		D->SetNumberField(TEXT("chapterTurns"), S.ChapterTurns);
-		D->SetNumberField(TEXT("turnsPerChapter"), XWExploration::GetParams().ChapterTurns);
-		D->SetBoolField(TEXT("await"), S.bAwaitPlayer);
-		D->SetBoolField(TEXT("memorial"), S.Memorial != INDEX_NONE);
 		D->SetBoolField(TEXT("fighting"), S.FightSince != INDEX_NONE);
-		D->SetStringField(TEXT("suggested"), S.Suggested.ToString());
-		if (const FExploreChapterDef* Ch = XWExploreContent::FindChapter(S.Template, FMath::Min(P.Chapter + 1, Chapters)))
-		{
-			D->SetStringField(TEXT("text"), Ch->Text);
-			D->SetNumberField(TEXT("dread"), Ch->Dread);
-			D->SetBoolField(TEXT("key"), Ch->bKey);
-		}
-		// 选择
-		TArray<FExploreChoiceView> Views;
-		XWExploration::GetChoices(World, S, Views);
-		TArray<TSharedPtr<FJsonValue>> Choices;
-		for (const FExploreChoiceView& V : Views)
-		{
-			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-			E->SetStringField(TEXT("id"), V.Id.ToString());
-			E->SetStringField(TEXT("text"), V.Text);
-			E->SetBoolField(TEXT("combat"), V.bCombat);
-			E->SetBoolField(TEXT("special"), V.bSpecial);
-			E->SetNumberField(TEXT("expected"), V.Expected);
-			TArray<TSharedPtr<FJsonValue>> Attrs;
-			if (const FExploreChoiceDef* Def = XWExploreContent::FindChoice(V.Id))
-			{
-				for (EAttribute A : Def->Attributes) { Attrs.Add(MakeShared<FJsonValueString>(GetAttributeName(A))); }
-				E->SetNumberField(TEXT("modifier"), Def->Modifier);
-			}
-			E->SetArrayField(TEXT("attrs"), Attrs);
-			Choices.Add(MakeShared<FJsonValueObject>(E));
-		}
-		D->SetArrayField(TEXT("choices"), Choices);
+		D->SetNumberField(TEXT("fightYears"), S.FightSince != INDEX_NONE ? World.GetCurrentTurn() - S.FightSince : 0);
+		D->SetNumberField(TEXT("fightYearsMax"), XWExploration::GetParams().FightTurnsMax);
+		D->SetNumberField(TEXT("guardianBlood"), XWExploration::GetGuardianBlood(World, S));
+		D->SetStringField(TEXT("danger"), XWText::Str(TEXT("Explore.Wonder.Danger")));
 		// 队伍与四维
 		TArray<FPersonHandle> Team;
 		if (const FErrand* Er = S.Errand != INDEX_NONE ? XWErrands::Find(World, S.Errand) : nullptr)

@@ -673,30 +673,6 @@ namespace
 			TrySubmit(World, MoveTemp(D));
 			break;
 		}
-		case EWorldEventKind::ExploreAsk:   // 探索的关键处（第一版落地 L5d）：队长请示走哪一条，准 = 照他挑的，驳 = 走另一条；没批到期照他的
-		{
-			if (Event.Civ != Civ || !PersonOfCiv(Event.Person) || Event.Person == King || Event.Id.IsNone()) { break; }
-			const FName Other(*Event.OtherName);
-			FDraft D;
-			D.Cause = TEXT("ExploreChoice");
-			D.Author = Event.Person;
-			D.Subject = Event.Person;
-			D.bNoLie = true;
-			D.Args.Add(RawArg(TEXT("Site"), Event.SubjectName));
-			D.Args.Add(RawArg(TEXT("Pick"), XWData::Text(TEXT("ExploreChoices"), Event.Id.ToString(), TEXT("Text"))));
-			D.Args.Add(RawArg(TEXT("Other"), Other.IsNone() ? FString() : XWData::Text(TEXT("ExploreChoices"), Other.ToString(), TEXT("Text"))));
-			D.Proposal.Verb = ECommandVerb::ExploreChoose;
-			D.Proposal.Id = Event.Id;
-			D.Proposal.Amount = (float)Event.Count;
-			if (!Other.IsNone())
-			{
-				D.OnReject.Verb = ECommandVerb::ExploreChoose;
-				D.OnReject.Id = Other;
-				D.OnReject.Amount = (float)Event.Count;
-			}
-			TrySubmit(World, MoveTemp(D));
-			break;
-		}
 		case EWorldEventKind::RemissionRequested:   // 请示少交（L4-2）：城库连着几回合是负的，城主请降一档
 		{
 			if (Event.Civ != Civ || !PersonOfCiv(Event.Person) || Event.Person == King) { break; }

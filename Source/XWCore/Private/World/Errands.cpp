@@ -83,7 +83,7 @@ namespace
 	void ErrandLoadPools(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("Yield"), TEXT("Amount"), TEXT("Item"),
-			TEXT("WeightCommon"), TEXT("WeightMedium"), TEXT("WeightHigh"), TEXT("WeightPerfect") };
+			TEXT("WeightCommon"), TEXT("WeightMedium"), TEXT("WeightHigh"), TEXT("WeightPerfect"), TEXT("Grade") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("RewardPools.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -107,6 +107,12 @@ namespace
 			const TCHAR* WeightColumns[(int32)EErrandGrade::Num] = { TEXT("WeightCommon"), TEXT("WeightMedium"), TEXT("WeightHigh"), TEXT("WeightPerfect") };
 			for (int32 G = 0; G < (int32)EErrandGrade::Num; ++G) { XWData::ParseFloatOrZero(T, Row, C(WeightColumns[G]), D.Weights[G], OutErrors); }
 			if (D.Tags.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Tags")) + TEXT(" needs at least one tag")); }
+			D.Grade = XWData::ParseIdCell(T, Row, TEXT("Grade"));
+			static const TSet<FName> Grades = { TEXT("D"), TEXT("C"), TEXT("B"), TEXT("A"), TEXT("S") };
+			if ((D.Item == TEXT("Blueprint")) != !D.Grade.IsNone() || (!D.Grade.IsNone() && !Grades.Contains(D.Grade)))
+			{
+				OutErrors.Add(T.Where(Row, TEXT("Grade")) + TEXT(" must be D, C, B, A or S on Blueprint rows and empty on the others"));
+			}
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
 		}
 		ErrandPoolStorage() = MoveTemp(Out);

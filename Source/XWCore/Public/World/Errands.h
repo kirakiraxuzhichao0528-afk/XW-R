@@ -160,6 +160,8 @@ struct FRewardPoolRow
 	float Amount = 0.0f;
 	FName Item;
 	float Weights[(int32)EErrandGrade::Num] = {};
+	/** 构筑图纸给哪一品级（`Grade` 列：D / C / B / A / S；Item 是 Blueprint 才要写，2.0 落地 B2-8） */
+	FName Grade;
 };
 
 /** 全部差事（进存档）。结束的留着，记录办过什么 */

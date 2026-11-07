@@ -320,12 +320,6 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			if (Site.bDone) { DrawSite(Site.Tile, S + Sep + XWText::Str(TEXT("MapLabel.Site.Done")), true); continue; }
 			S += Sep + XWText::Fmt(TEXT("MapLabel.Site.Difficulty"), TEXT("Level"), XWText::Int(Site.Difficulty));
 			const FErrand* Team = Site.Errand != INDEX_NONE ? XWErrands::Find(*World, Site.Errand) : nullptr;
-			const int32 Chapter = XWExploration::GetProgress(Site, L.Viewer).Chapter;
-			const int32 Total = XWExploration::GetChapterCount(Site);
-			if (Chapter > 0 || (Team && Team->Status == EErrandStatus::Active))
-			{
-				S += Sep + XWText::Fmt(TEXT("MapLabel.Site.Chapter"), TEXT("Chapter"), XWText::Int(FMath::Min(Chapter + 1, Total)), TEXT("Total"), XWText::Int(Total));
-			}
 			S += Sep + (Team && Team->Status == EErrandStatus::Active ? TeamOf(Team->Leader) : XWText::Str(TEXT("MapLabel.Site.Idle")));
 			DrawSite(Site.Tile, S, false);
 		}

@@ -520,32 +520,20 @@ Web.Diplo.Peace,对方提议议和
 Web.Diplo.Deal,对方提出交易
 Web.Diplo.NoCiv,尚未接触其他国家
 Web.Diplo.DealNote,点击「谈判」打开谈判桌；宣战前会先确认
-Web.Explore.Title,探索
+Web.Explore.Title,讨伐神迹
 Web.Explore.En,EXPEDITION · ESC TO RETURN
 Web.Explore.Open,查看探索
-Web.Explore.Sites,探索中的地点
-Web.Explore.NoSite,本国暂无探索中的地点（用敕令「探索」派人前往）
-Web.Explore.Chapter,第 {Now} 章 / {All}
-Web.Explore.Difficulty,难度 {Value}
-Web.Explore.Dread,恐怖度
-Web.Explore.Clues,线索 {Count}
-Web.Explore.Choices,行动选项
-Web.Explore.Fight,战斗：门后之物将现身
-Web.Explore.Special,特殊
-Web.Explore.Checks,检定 {Attrs}
-Web.Explore.Expected,期望值 {Value}
+Web.Explore.Sites,讨伐中的神迹
+Web.Explore.NoSite,本国暂无讨伐中的神迹（用敕令「探索」派人前往）
+Web.Explore.Difficulty,守卫 {Value} 档
 Web.Explore.Team,队伍
 Web.Explore.Leader,队长
-Web.Explore.Chance,本章获得线索的概率
-Web.Explore.Await,本章等待你的决定
-Web.Explore.AwaitHint,队长已递交请示，请在呈报中批复
-Web.Explore.Watching,由队长决定（主角在队中或遇到关键节点时由你决定）
-Web.Explore.Choose,选择
+Web.Explore.Chance,估计打赢的概率
 Web.Explore.Withdraw,撤回
-Web.Explore.Key,关键节点
 Web.Explore.Fighting,正在与守卫交战
-Web.Explore.Suggested,队长倾向
-Web.Explore.Turns,本章已用 {Now} / {All} 年
+Web.Explore.Walking,队伍在路上
+Web.Explore.Guardian,守卫还剩 {Blood} 血
+Web.Explore.FightYears,已打 {Now} / {All} 年
 Web.Talk.Title,召见
 Web.Talk.En,AUDIENCE · ESC TO RETURN
 Web.Talk.Present,在场人物

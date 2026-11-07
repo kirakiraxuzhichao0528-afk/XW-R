@@ -350,8 +350,6 @@
 | `Data/Equipment.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
 | `Data/ErrandKinds.csv` | [BASE.Errands](WORLD/差事.md)、[LAND.Improvements](ECON/改良.md) |
 | `Data/ErrandPlans.json` | [BASE.Errands](WORLD/差事.md) |
-| `Data/ExploreChapters.csv` | [AGENT.Exploration](GROWTH/探索.md) |
-| `Data/ExploreChoices.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/ExploreTemplates.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/FallenLeafKinds.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |

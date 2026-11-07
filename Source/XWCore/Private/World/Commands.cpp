@@ -963,13 +963,13 @@ namespace
 		case ECommandVerb::EnactPolicy: return FromPolicy(XWPolicies::CanEnact(World, CivOf(World, C), C.Id));
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
-		case ECommandVerb::ExploreChoose:   // 只能定本国那一队、正在等人选的那一章（撤回随时可以）
+		case ECommandVerb::ExploreChoose:   // 只能撤回本国那一队（2.0 落地 B2-6 起不分章，只剩 Withdraw）
 		{
 			const FExploreSite* S = XWExploration::FindSite(World, FMath::RoundToInt(C.Amount));
 			const FErrand* E = S ? XWErrands::Find(World, S->Errand) : nullptr;
 			const FPerson* L = E ? World.GetEntities().FindPerson(E->Leader) : nullptr;
 			if (!L || L->Civilization != CivOf(World, C)) { return Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun"))); }
-			if (C.Id != TEXT("Withdraw") && !S->bAwaitPlayer && S->Memorial == INDEX_NONE) { return Fail(TEXT("NotWaiting"), XWText::Str(TEXT("Command.ExploreNotWaiting"))); }
+			if (C.Id != TEXT("Withdraw")) { return Fail(TEXT("NoSuchChoice"), XWText::Str(TEXT("Command.ExploreNoSuchChoice"))); }
 			return Ok();
 		}
 		case ECommandVerb::ChooseStory:  return FromStoryChoice(XWStoryEngine::CheckChoice(World, CivOf(World, C), C.Id.ToString(), StoryPath(C)));
@@ -1253,11 +1253,8 @@ namespace
 			return FromPolicy(XWPolicies::Enact(World, CivOf(World, C), C.Id, C.Issuer == World.GetProtagonist() && (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario)));
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
-		case ECommandVerb::ExploreChoose:
-		{
-			FString Why;
-			return XWExploration::Choose(World, FMath::RoundToInt(C.Amount), C.Id, &Why) ? Ok() : Fail(*Why, XWText::Str(TEXT("Command.ExploreNoSuchChoice")));
-		}
+		case ECommandVerb::ExploreChoose:   // 撤回
+			return XWExploration::Withdraw(World, FMath::RoundToInt(C.Amount)) ? Ok() : Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun")));
 		default:
 		{
 			EDiploOrder Order;

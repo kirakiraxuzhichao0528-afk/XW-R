@@ -2867,15 +2867,14 @@ namespace
 	const FExploreSite* TrialSite(const FXWWorld& World, FName Landmark) { return XWExploration::FindWonderSite(World, Landmark); }
 	/** 难度（守卫的档、判定扣的） */
 	int32 TrialTier(const FXWWorld& World, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return S ? S->Difficulty : 0; }
-	/** 本国过了几章 */
-	int32 TrialStage(const FXWWorld& World, FCivilizationHandle Civ, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return S ? XWExploration::GetProgress(*S, Civ).Chapter : 0; }
-	/** 配队时挑人看的四维（章节的选择各考各的，配队时轮着挑，队里四维齐全） */
+	/** 配队时挑人看的四维（轮着挑，队里四维齐全） */
 	EAttribute TrialAttribute(int32 Index) { static const EAttribute Order[] = { EAttribute::Strength, EAttribute::Agility, EAttribute::Intelligence, EAttribute::Endurance }; return Order[FMath::Abs(Index) % 4]; }
 	/** 对本国结束了：探完了（谁探完都关闭）、本国还没发现 */
 	bool TrialDoneFor(const FXWWorld& World, FCivilizationHandle Civ, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return !S || S->bDone || !XWExploration::IsKnownBy(*S, Civ); }
-	/** 这一队这一章掷出线索以上的几率（估的） */
+	/** 这一队打得过守卫的几率（估的：全队神性对守卫的血，2.0 落地 B2-6） */
 	float TrialChance(const FXWWorld& World, const TArray<FPersonHandle>& Team, FName Landmark) { const FExploreSite* S = TrialSite(World, Landmark); return S ? XWExploration::EstimateChance(World, S->Id, Team) : 0.0f; }
-	/** 神性不多于这么多的人不派（坏事掉的那一截） */
+
+	/** 神性不多于这么多的人不派（难度 × `BadDivinityPerDifficulty`，照原来的口径） */
 	float TrialRisk(const FXWWorld& World, FName Landmark) { return XWExploration::GetParams().BadDivinityPerDifficulty * TrialTier(World, Landmark); }
 
 	/** Center 周围 Radius 格内、这个文明认知地图上的神迹（见过的格、本国发现了的探索点），按种类归在一起；Only 不空就只要这一种。顺序 = 螺旋序（确定） */
@@ -3024,7 +3023,6 @@ namespace
 			for (const FSeenLandmark& Inst : Landmarks)
 			{
 				const int32 Tier = TrialTier(World, Inst.Id);
-				const int32 Stage = TrialStage(World, CivHandle, Inst.Id);
 				const FExploreSite* Site = TrialSite(World, Inst.Id);
 				if (Teams.Contains(Inst.Id) || TrialDoneFor(World, CivHandle, Inst.Id) || (Site && Site->Errand != INDEX_NONE)) { continue; }   // 没探完、本国发现了、没人在探的才去
 				TArray<FPersonHandle> Team;
@@ -3049,7 +3047,7 @@ namespace
 					Job.SinceTurn = World.GetCurrentTurn();
 				}
 				SendTeam(World, Stats, Team, Jobs, XWText::Fmt(TEXT("Rule.Why.TrialGo"),
-					TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Inst.Id.ToString()), TEXT("Tier"), XWText::Int(Tier), TEXT("Stage"), XWText::Int(Stage + 1), TEXT("Team"), XWText::Int(Team.Num()), TEXT("Chance"), XWText::Num(Chance * 100.0f)));
+					TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Inst.Id.ToString()), TEXT("Tier"), XWText::Int(Tier), TEXT("Team"), XWText::Int(Team.Num()), TEXT("Chance"), XWText::Num(Chance * 100.0f)));
 				return;   // 一回合派一队
 			}
 		}
@@ -3119,7 +3117,7 @@ namespace
 				FXWCommand C = *Trial;
 				for (FPersonHandle H : Here) { if (H != Handle) { C.People.Add(H); } }
 				const FLandmarkDef* Def = XWLandmarks::Find(Job.Id);
-				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.TrialHere"), TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Job.Id.ToString()), TEXT("Stage"), XWText::Int(TrialStage(World, P.Civilization, Job.Id) + 1), TEXT("Team"), XWText::Int(Here.Num())));
+				Order(Out, C, XWText::Fmt(TEXT("Rule.Why.TrialHere"), TEXT("Landmark"), FText::FromString(Def ? Def->DisplayName : Job.Id.ToString()), TEXT("Team"), XWText::Int(Here.Num())));
 				Job.SinceTurn = World.GetCurrentTurn();   // 从这回合起等这一次的结果
 			}
 			return true;
@@ -4691,7 +4689,7 @@ namespace
 
 	/**
 	 * 探索主动找（第一版落地 L8c6-4，探索卡新设计）：本国发现了、没探完、没人在探的探索点（神迹归闯神迹那片叶子，海渊走不到）里，
-	 * 按 估计几率 ×（1 + 这一章的线索 × ExploreClueWeight）÷（1 + 距离 ÷ 10）挑一处，王下「差遣·探索」敕令，队从离它最近的城出（在城里就能派，探索带着出城）；
+	 * 按 估计打赢的几率 ÷（1 + 距离 ÷ 10）挑一处，王下「差遣·探索」敕令，队从离它最近的城出（在城里就能派，探索带着出城）；
 	 * 一处都没有、在外面的队与手里的图也没有时，从首都派一个人去没见过的地方（自动探索）。挂「秘藏神启」是城主的项目（已有）
 	 */
 	void ExploreInitiative(FXWWorld& World, FCivilizationHandle CivHandle, FRuleStats& Stats)
@@ -4710,7 +4708,6 @@ namespace
 		const bool bEdict = Edict && XWEdicts::IsUnlocked(World, CivHandle, *Edict);
 		const int32 Range = (int32)XWAIRules::GetThreshold(TEXT("ExploreSiteMaxDistance"), Civ);
 		const float MinChance = XWAIRules::GetThreshold(TEXT("ExploreSiteMinChance"));
-		const float ClueWeight = XWAIRules::GetThreshold(TEXT("ExploreClueWeight"));
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 
@@ -4738,7 +4735,7 @@ namespace
 			if (Team.Num() == 0) { continue; }
 			const float Chance = XWExploration::EstimateChance(World, S.Id, Team);
 			if (Chance < MinChance) { continue; }
-			const float Score = Chance * (1.0f + ClueWeight * (float)XWExploration::GetProgress(S, CivHandle).Clues) / (1.0f + (float)Dist / 10.0f);
+			const float Score = Chance / (1.0f + (float)Dist / 10.0f);
 			if (Score > BestScore) { BestScore = Score; Best = &S; BestTeam = MoveTemp(Team); BestChance = Chance; }
 		}
 		if (Best)
@@ -4752,7 +4749,7 @@ namespace
 			for (int32 I = 1; I < BestTeam.Num(); ++I) { E.People.Add(BestTeam[I]); }
 			E.Tile = Best->Tile;
 			E.Reason = XWText::Fmt(TEXT("Rule.Why.ExploreSite"), TEXT("Site"), FText::FromString(XWExploration::Describe(World, *Best)), TEXT("Team"), XWText::Int(BestTeam.Num()),
-				TEXT("Chance"), XWText::Num(BestChance * 100.0f), TEXT("Clues"), XWText::Int(XWExploration::GetProgress(*Best, CivHandle).Clues));
+				TEXT("Chance"), XWText::Num(BestChance * 100.0f));
 			const FName Kind = GetExploreSiteKindId(Best->Kind);
 			FCommandResult Result = XWAIDecisions::IssueAsKing(World, E);
 			if (Result.Code == TEXT("Bargain") && E.Source == ECommandSource::Player) { XWAIDecisions::AnswerBargainsAsPlayer(World); Result.bOk = XWErrands::IsBusy(World, E.Actor); }

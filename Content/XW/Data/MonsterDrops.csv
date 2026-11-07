@@ -1,6 +1,7 @@
-﻿# 中立怪物按档掉落（占位数值，2026-09-26 定）。规则见 docs/基地/1-规格/07-战斗.md「中立怪物」；Tier 档 1~4（4 档第一版落地 L5d 加，只有探索点的守卫）；LuxuryCount 掉几份奇珍、LuxuryChance 掉的几率（百分数，一次掷整批）；StrategicCount / StrategicChance 同理，战略资源只在击杀者文明看得见的里取；奇珍在物种的奇珍套（Monsters.csv LuxurySet）能改良的奇珍里随机取
+﻿# 中立怪物按档掉落（占位数值，2026-09-26 定）。规则见 docs/基地/1-规格/07-战斗.md「中立怪物」；Tier 档 1~5（4 档第一版落地 L5d 加；5 档 2.0 落地 B2-6 加，只有神迹的堕天使，占位按 1.5 倍往上）；LuxuryCount 掉几份奇珍、LuxuryChance 掉的几率（百分数，一次掷整批）；StrategicCount / StrategicChance 同理，战略资源只在击杀者文明看得见的里取；奇珍在物种的奇珍套（Monsters.csv LuxurySet）能改良的奇珍里随机取
 Tier,LuxuryCount,LuxuryChance,StrategicCount,StrategicChance
 1,1,50,0,0
 2,1,100,1,50
 3,2,100,1,100
 4,2,100,2,100
+5,3,100,3,100

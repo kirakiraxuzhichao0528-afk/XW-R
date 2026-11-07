@@ -390,18 +390,9 @@ namespace
 	void Visit(FExplorationParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("CondensePieces"), P.CondensePieces);
-		V.Field(TEXT("ChapterTurns"), P.ChapterTurns);
-		V.Field(TEXT("DeadlinePerChapter"), P.DeadlinePerChapter);
+		V.Field(TEXT("Deadline"), P.Deadline);
 		V.Field(TEXT("MaxTeam"), P.MaxTeam);
-		V.Field(TEXT("DieSides"), P.DieSides);
-		V.Field(TEXT("AttributeDivisor"), P.AttributeDivisor);
-		V.Field(TEXT("DifficultyStep"), P.DifficultyStep);
-		V.Field(TEXT("ClueLine"), P.ClueLine);
-		V.Field(TEXT("BreakLine"), P.BreakLine);
-		V.Field(TEXT("BadDieMax"), P.BadDieMax);
 		V.Field(TEXT("BadDivinityPerDifficulty"), P.BadDivinityPerDifficulty);
-		V.Field(TEXT("DreadTerror"), P.DreadTerror);
-		V.Field(TEXT("KeyWaitTurns"), P.KeyWaitTurns);
 		V.Field(TEXT("FightTurnsMax"), P.FightTurnsMax);
 		V.Field(TEXT("SeeRadius"), P.SeeRadius);
 		V.Field(TEXT("DreamReveal"), P.DreamReveal);

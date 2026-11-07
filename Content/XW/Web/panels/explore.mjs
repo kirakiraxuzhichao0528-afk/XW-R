@@ -1,11 +1,9 @@
-// 探索页（第一版落地 L9a-11）：照批二样张（RawAssets/UIProto/batch2.html 的 #explore）——
-// 左边这一章：地点、难度、可怕程度菱形、正文、选择（普通写考哪几项四维与期望，打的标红，特殊的标青）；右边队伍四维、这一章拿到线索的几率、正在探的几处。
-// 数据：话题 explore（XWWebTopicsExplore.cpp），看哪一处用 action('param', 'exploreSite|Id') 报。等玩家选时能直接选：指令 ExploreChoose（Amount = 探索点、Id = 选择）。
-// 入口：敕令页「办着的差事」里探索那一行的「看探索」；开发命令 XW.Web demo explore。办成的收获走碎瓶结算（还没做，需求总表 G5）。
+// 探索页（第一版落地 L9a-11；2.0 落地 B2-6 起神迹不分章）：左边那一处——地点、守卫的档与剩下的血、打没打起来、打了几年，危险提示；右边队伍四维、估计打赢的几率、正在打的几处。
+// 数据：话题 explore（XWWebTopicsExplore.cpp），看哪一处用 action('param', 'exploreSite|Id') 报。撤回：指令 ExploreChoose（Amount = 探索点、Id = Withdraw）。
+// 入口：敕令页「办着的差事」里探索那一行的「看探索」；开发命令 XW.Web demo explore。界面以后统一重做（C3）。
 import { t, needText, subscribe, command, action, ico, onOpen, reportRects } from '../xw.mjs';
 
-const KEYS = ['Web.Memo.Close', ...['Title', 'En', 'Sites', 'NoSite', 'Chapter', 'Difficulty', 'Dread', 'Clues', 'Choices', 'Fight', 'Special', 'Checks', 'Expected', 'Team', 'Leader',
-  'Chance', 'Await', 'AwaitHint', 'Watching', 'Choose', 'Withdraw', 'Key', 'Fighting', 'Suggested', 'Turns'].map(k => 'Web.Explore.' + k)];
+const KEYS = ['Web.Memo.Close', ...['Title', 'En', 'Sites', 'NoSite', 'Difficulty', 'Team', 'Leader', 'Chance', 'Withdraw', 'Fighting', 'Walking', 'Guardian', 'FightYears'].map(k => 'Web.Explore.' + k)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const sec = (icon, title, en = '') => `<div class="sec">${icon ? ico(icon) : ''}<b>${esc(title)}</b>${en ? `<span class="en">${en}</span>` : ''}<span class="dots"></span></div>`;
 
@@ -24,20 +22,13 @@ export function mountExplore(root) {
 
   function render() {
     const s = data.site;
-    const sites = (data.sites || []).map(x => `<button class="site ${s && x.id === s.id ? 'cur' : ''}" data-site="${x.id}">${ico('ancient_ruins')}<span><b>${esc(x.name)}</b><small>${esc(x.kind)} · ${esc(t('Web.Explore.Chapter', { Now: x.chapter + 1, All: x.chapters }))}</small></span>${x.await ? '<span class="dot"></span>' : ''}</button>`).join('');
+    const sites = (data.sites || []).map(x => `<button class="site ${s && x.id === s.id ? 'cur' : ''}" data-site="${x.id}">${ico('ancient_ruins')}<span><b>${esc(x.name)}</b><small>${esc(x.kind)} · ${esc(t(x.fighting ? 'Web.Explore.Fighting' : 'Web.Explore.Walking'))}</small></span></button>`).join('');
     let main = `<p class="none">${esc(t('Web.Explore.NoSite'))}</p>`, side = '';
     if (s) {
-      const canChoose = s.await;
-      const choices = (s.choices || []).map(c => `<button class="choice ${c.combat ? 'fight' : c.special ? 'special' : ''} ${s.suggested === c.id ? 'sug' : ''}" data-choice="${esc(c.id)}" ${canChoose ? '' : 'disabled'}>
-        ${ico(c.combat ? 'crossed_swords' : c.special ? 'eye' : 'footprint')}<span><b>${esc(c.text)}</b><small>${c.combat ? esc(t('Web.Explore.Fight')) : `${c.special ? esc(t('Web.Explore.Special')) + ' · ' : ''}${esc(t('Web.Explore.Checks', { Attrs: (c.attrs || []).join('、') }))}${c.modifier ? ` · ${c.modifier > 0 ? '+' : ''}${c.modifier}` : ''}`}${s.suggested === c.id ? ' · ' + esc(t('Web.Explore.Suggested')) : ''}</small></span>
-        <span class="exp num">${c.combat ? '—' : esc(t('Web.Explore.Expected', { Value: Math.round(c.expected * 10) / 10 }))}</span></button>`).join('');
       main = `<span class="art">${ico('dungeon_gate')}</span><span class="en">${esc(s.kindId)} · ${esc(s.kind)} · ${esc(t('Web.Explore.Difficulty', { Value: s.difficulty }))}</span><h2>${esc(s.name)}</h2>
-        <div class="meta"><span>${esc(t('Web.Explore.Chapter', { Now: Math.min(s.chapter + 1, s.chapters), All: s.chapters }))}</span><span class="dread">${esc(t('Web.Explore.Dread'))} ${[0, 1, 2].map(k => `<i class="${k < (s.dread || 0) ? 'on' : ''}"></i>`).join('')}</span>
-          <span>${esc(t('Web.Explore.Clues', { Count: s.clues }))}</span><span>${esc(t('Web.Explore.Turns', { Now: s.chapterTurns, All: s.turnsPerChapter }))}</span>${s.key ? `<span class="pill g">${esc(t('Web.Explore.Key'))}</span>` : ''}${s.fighting ? `<span class="pill r">${esc(t('Web.Explore.Fighting'))}</span>` : ''}</div>
-        ${s.text ? `<p class="prose">${esc(s.text)}</p>` : ''}
-        ${sec('', t('Web.Explore.Choices'), 'CHOICES')}${choices}
-        <div class="foot">${canChoose ? `<span class="pill r">${ico('hourglass')}${esc(t('Web.Explore.Await'))}</span>` : `<span class="dim">${esc(t(s.memorial ? 'Web.Explore.AwaitHint' : 'Web.Explore.Watching'))}</span>`}
-          ${canChoose ? `<button class="btn red" data-choice="Withdraw">${ico('hand')}${esc(t('Web.Explore.Withdraw'))}</button>` : ''}<small class="res">${esc(result)}</small></div>`;
+        <div class="meta"><span>${esc(t('Web.Explore.Guardian', { Blood: Math.round(s.guardianBlood || 0) }))}</span>${s.fighting ? `<span class="pill r">${esc(t('Web.Explore.Fighting'))}</span><span>${esc(t('Web.Explore.FightYears', { Now: s.fightYears, All: s.fightYearsMax }))}</span>` : `<span>${esc(t('Web.Explore.Walking'))}</span>`}</div>
+        ${s.danger ? `<p class="prose">${esc(s.danger)}</p>` : ''}
+        <div class="foot"><button class="btn red" data-choice="Withdraw">${ico('hand')}${esc(t('Web.Explore.Withdraw'))}</button><small class="res">${esc(result)}</small></div>`;
       side = `<div class="glass cut-br panel">${sec('people', t('Web.Explore.Team'), 'PARTY')}${(s.team || []).map(m => `<div class="member"><span class="dia"><b>${esc((m.name || '?')[0])}</b></span><span><b>${esc(m.name)}</b>${m.leader ? ` <small class="dim">${esc(t('Web.Explore.Leader'))}</small>` : ''}
           <span class="attrs">${(m.attrs || []).map(a => `<span>${esc(a.name)}<b class="num">${Math.round(a.value)}</b></span>`).join('')}</span></span></div>`).join('')}
         <div class="row"><span class="dim">${esc(t('Web.Explore.Chance'))}</span><span class="num">${Math.round((s.chance || 0) * 100)}%</span></div></div>`;

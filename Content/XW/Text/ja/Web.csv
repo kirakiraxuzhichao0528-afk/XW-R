@@ -520,32 +520,20 @@ Web.Diplo.Peace,相手からの和議
 Web.Diplo.Deal,相手からの外交
 Web.Diplo.NoCiv,まだ他の国を知らない
 Web.Diplo.DealNote,「外交」で交渉の卓を開く；宣戦は確認してから
-Web.Explore.Title,探索
+Web.Explore.Title,神跡の討伐
 Web.Explore.En,EXPEDITION · ESC TO RETURN
 Web.Explore.Open,探索を見る
-Web.Explore.Sites,探索中の場所
-Web.Explore.NoSite,自国が探索中の場所はない（派遣「探索」で人を送る）
-Web.Explore.Chapter,第 {Now} 章 / {All}
-Web.Explore.Difficulty,難度 {Value}
-Web.Explore.Dread,恐ろしさ
-Web.Explore.Clues,手がかり {Count}
-Web.Explore.Choices,どうするか
-Web.Explore.Fight,戦う：扉の向こうのものが出てくる
-Web.Explore.Special,特別
-Web.Explore.Checks,判定 {Attrs}
-Web.Explore.Expected,期待値 {Value}
+Web.Explore.Sites,討伐中の神跡
+Web.Explore.NoSite,討伐中の神跡はない（勅令「探索」で人を送る）
+Web.Explore.Difficulty,守護者 {Value} 段
 Web.Explore.Team,隊
 Web.Explore.Leader,隊長
-Web.Explore.Chance,この章で手がかりを得る確率
-Web.Explore.Await,この章はあなたの選択待ち
-Web.Explore.AwaitHint,隊長が伺いを出した、奏章で裁可を
-Web.Explore.Watching,隊長が自分で選ぶ（主人公が隊にいるか要所のときだけ選択待ち）
-Web.Explore.Choose,これを選ぶ
+Web.Explore.Chance,勝てる見込み
 Web.Explore.Withdraw,撤退
-Web.Explore.Key,要所
 Web.Explore.Fighting,守り手と交戦中
-Web.Explore.Suggested,隊長はこれを選びたい
-Web.Explore.Turns,この章に {Now} / {All} ターン
+Web.Explore.Walking,隊は道中
+Web.Explore.Guardian,守護者の血はあと {Blood}
+Web.Explore.FightYears,戦って {Now} / {All} 年
 Web.Talk.Title,召見
 Web.Talk.En,AUDIENCE · ESC TO RETURN
 Web.Talk.Present,その場にいる者

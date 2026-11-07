@@ -100,7 +100,6 @@ const TCHAR* GetExploreSiteResultName(EExploreSiteResult Result)
 namespace
 {
 	const FName ExploreErrandKind(TEXT("Explore"));
-	const FName WithdrawChoice(TEXT("Withdraw"));
 
 	const FFallenLeafParams& LeafParams() { return XWParams::Get<FFallenLeafParams>(); }
 
@@ -237,14 +236,6 @@ namespace
 		return World.Exploration.Sites.FindByPredicate([Id](const FExploreSite& S) { return S.Id == Id; });
 	}
 
-	/** 掷骰：场景固定了就用 `DebugExploreRoll`（0 ~ 1 映射到骰面） */
-	int32 RollDie(FXWWorld& World)
-	{
-		const int32 Sides = FMath::Max(2, XWExploration::GetParams().DieSides);
-		if (World.DebugExploreRoll >= 0.0f) { return FMath::Clamp(1 + FMath::FloorToInt(World.DebugExploreRoll * Sides), 1, Sides); }
-		return World.GetRandom(EXWRandom::Exploration).RandRange(1, Sides);
-	}
-
 	float RollFraction(FXWWorld& World)
 	{
 		return World.DebugExploreRoll >= 0.0f ? World.DebugExploreRoll : World.GetRandom(EXWRandom::Exploration).FRand();
@@ -338,8 +329,8 @@ namespace
 		XWEvents::Note(World, MoveTemp(E));
 	}
 
-	/** 一章的结果：Count 0 没进展 · 1 线索或突破 · 2 这一处办成（剧情「TrialCleared」听 2） */
-	void NoteChapter(FXWWorld& World, const FExploreSite& Site, FPersonHandle Leader, int32 Count, const FString& What)
+	/** 和守卫打的结果：Count 0 打输 · 2 打赢（剧情「TrialCleared」听 2） */
+	void NoteTrial(FXWWorld& World, const FExploreSite& Site, FPersonHandle Leader, int32 Count, const FString& What)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(Leader);
 		FWorldEvent E;
@@ -410,86 +401,6 @@ namespace
 		return Best;
 	}
 
-	/** 这一章选择出现的条件，队里有人满足就算（FTL 的蓝色选项） */
-	bool MeetsCondition(const FXWWorld& World, const FExploreSite& Site, const FExploreChoiceDef& C, const TArray<FPersonHandle>& Team)
-	{
-		if (C.Condition == EExploreCondition::None) { return true; }
-		for (FPersonHandle H : Team)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (!P) { continue; }
-			switch (C.Condition)
-			{
-			case EExploreCondition::Pathway:
-				if (P->Rank > ESequenceRank::Mortal && World.GetPathwayOf(H) == C.ConditionValue) { return true; }
-				break;
-			case EExploreCondition::Faith:
-			{
-				const FGodHandle Main = XWStances::GetMainGod(World, H);
-				const FGod* G = World.GetGods().Find(Main);
-				if (C.ConditionValue == TEXT("Site") ? (Site.God.IsSet() && Main == Site.God) : (G && G->Pathway == C.ConditionValue)) { return true; }
-				break;
-			}
-			case EExploreCondition::Gazed:
-			{
-				if (C.ConditionValue == TEXT("Site")) { if (Site.God.IsSet() && XWGaze::IsGazedBy(World, Site.God, H)) { return true; } break; }
-				TArray<FGodHandle> Gods;
-				World.GetGods().GetAllGods(Gods);
-				for (FGodHandle G : Gods)
-				{
-					const FGod* Def = World.GetGods().Find(G);
-					if ((C.ConditionValue.IsNone() || (Def && Def->Pathway == C.ConditionValue)) && XWGaze::IsGazedBy(World, G, H)) { return true; }
-				}
-				break;
-			}
-			case EExploreCondition::Rank:
-			{
-				ESequenceRank Want = ESequenceRank::Believer;
-				XWData::FindEnumByName(C.ConditionValue.ToString(), &GetSequenceRankId, Want);
-				if (P->Rank >= Want) { return true; }
-				break;
-			}
-			case EExploreCondition::Axis:
-			{
-				float V = 0.0f;
-				for (int32 A = 0; A < (int32)EPersonalityAxis::Num; ++A)
-				{
-					static const TCHAR* Axes[] = { TEXT("ExtraversionIntroversion"), TEXT("SensingIntuition"), TEXT("ThinkingFeeling"), TEXT("JudgingPerceiving") };
-					if (C.ConditionValue == Axes[A]) { V = P->Personality.Get((EPersonalityAxis)A); }
-				}
-				for (int32 Tr = 0; Tr < (int32)EPersonalityTrait::Num; ++Tr)
-				{
-					if (C.ConditionValue == GetPersonalityTraitId((EPersonalityTrait)Tr)) { V = XWPersonality::GetTrait(P->Personality, (EPersonalityTrait)Tr); }
-				}
-				if (C.Threshold >= 0.0f ? V >= C.Threshold : V <= -C.Threshold) { return true; }
-				break;
-			}
-			default: break;
-			}
-		}
-		return false;
-	}
-
-	/** 性格倾向那一项的值：轴（−1 ~ 1）或性格特质 */
-	float LeanValue(const FPerson& P, FName Key)
-	{
-		static const TCHAR* Axes[] = { TEXT("ExtraversionIntroversion"), TEXT("SensingIntuition"), TEXT("ThinkingFeeling"), TEXT("JudgingPerceiving") };
-		for (int32 A = 0; A < (int32)EPersonalityAxis::Num; ++A) { if (Key == Axes[A]) { return P.Personality.Get((EPersonalityAxis)A); } }
-		for (int32 Tr = 0; Tr < (int32)EPersonalityTrait::Num; ++Tr) { if (Key == GetPersonalityTraitId((EPersonalityTrait)Tr)) { return XWPersonality::GetTrait(P.Personality, (EPersonalityTrait)Tr); } }
-		return 0.0f;
-	}
-
-	/** 判定的期望（骰子取平均）：骰子 + 队里那几项四维的平均 ÷ 除数 + 线索 + 选择的加减 − 难度 × 步长 */
-	float CheckBase(const FXWWorld& World, const FExploreSite& Site, const FExploreChoiceDef& C, const TArray<FPersonHandle>& Present, int32 Clues)
-	{
-		const FExplorationParams& P = XWExploration::GetParams();
-		float Sum = 0.0f;
-		int32 N = 0;
-		for (FPersonHandle H : Present) { if (const FPerson* X = World.GetEntities().FindPerson(H)) { Sum += AttributeAverage(*X, C.Attributes); ++N; } }
-		const float Avg = N > 0 ? Sum / N : 0.0f;
-		return Avg / FMath::Max(1.0f, P.AttributeDivisor) + Clues + C.Modifier - Site.Difficulty * P.DifficultyStep;
-	}
-
 	// --- 一处的流程 -------------------------------------------------------------
 
 	void EndRun(FXWWorld& World, FExploreSite& Site);
@@ -523,101 +434,101 @@ namespace
 		}
 	}
 
-	/** 这一处的种类给的固定收获（神迹的术式、异象之地的神性与注视、海渊与情报的线索） */
+	/** 有没有哪个文明已经有这张图纸（A 级起全局唯一：谁拿到了别人就拿不到） */
+	bool AnyoneHasBlueprint(const FXWWorld& World, FName Skill)
+	{
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle H : Civs)
+		{
+			const FCivilization* C = World.GetEntities().FindCivilization(H);
+			if (C && XWSkillResearch::HasBlueprint(*C, Skill)) { return true; }
+		}
+		return false;
+	}
+
+	/**
+	 * 给本国 Count 张这一品级的构筑图纸（要研究才解开）：先给建图时留给这座神迹的那几条，不够从中立池里补
+	 * （别的神迹留的、谁已经有了的不要）；返回给了几张
+	 */
+	int32 GiveBlueprints(FXWWorld& World, const FExploreSite& Site, const FErrand& E, FCivilizationHandle Civ, ESkillGrade Grade, int32 Count, TArray<FString>& OutText)
+	{
+		FCivilization* C = World.GetEntities().FindCivilization(Civ);
+		if (!C || Count <= 0) { return 0; }
+		TArray<FName> Picks;
+		TSet<FName> Reserved;
+		for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
+		{
+			for (FName Skill : Inst.RewardSkills)
+			{
+				const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
+				if (Inst.DefId != Site.Landmark) { Reserved.Add(Skill); }
+				else if (Def && Def->Grade == Grade && !AnyoneHasBlueprint(World, Skill)) { Picks.AddUnique(Skill); }
+			}
+		}
+		TArray<const FNeutralSkillDef*> Pool;
+		XWNeutralSkills::GetConverted(Grade, Pool);   // 表序：确定
+		Pool.RemoveAll([&World, &Reserved, &Picks](const FNeutralSkillDef* S) { return Reserved.Contains(S->Id) || Picks.Contains(S->Id) || AnyoneHasBlueprint(World, S->Id); });
+		FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
+		while (Picks.Num() < Count && Pool.Num() > 0)
+		{
+			const int32 I = Stream.RandRange(0, Pool.Num() - 1);
+			Picks.Add(Pool[I]->Id);
+			Pool.RemoveAt(I);
+		}
+		int32 Given = 0;
+		for (int32 I = 0; I < FMath::Min(Count, Picks.Num()); ++I)
+		{
+			const FNeutralSkillDef* Def = XWNeutralSkills::Find(Picks[I]);
+			if (!Def || !XWSkillResearch::AddBlueprint(*C, Picks[I])) { continue; }
+			XWErrands::AddReward(World, E.Id, Picks[I]);
+			OutText.Add(XWText::Fmt(TEXT("Explore.Reward.Skill"), TEXT("Skill"), FText::FromString(Def->Name)));
+			++Given;
+		}
+		return Given;
+	}
+
+	/**
+	 * 打赢了的收获（2.0 落地 B2-8，世界构造第六、十节）：从奖池（模板的标签，`RewardPools.csv`）抽一次；
+	 * 构筑图纸那一行给 Amount 张 Grade 品级——神迹是两条 A 或一条 S（同一档）；S 级一张都给不出（第一版没开 S）就换成两倍张数的 A。
+	 * 不发安抚物、宝图、神性（安抚物只从落叶来）
+	 */
 	void GiveSiteRewards(FXWWorld& World, FExploreSite& Site, const FErrand& E, FCivilizationHandle Civ, TArray<FString>& OutText)
 	{
-		const FExplorationParams& P = XWExploration::GetParams();
-		FCivilization* C = World.GetEntities().FindCivilization(Civ);
-		switch (Site.Kind)
-		{
-		case EExploreSiteKind::Wonder:   // 建图时分给这座神迹的 A 级构筑术式：图纸给本国，要研究才解开（用户 2026-10-26 定；S 级第一版不开）
-			for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
-			{
-				if (Inst.DefId != Site.Landmark || !C) { continue; }
-				for (FName Skill : Inst.RewardSkills)
-				{
-					const FNeutralSkillDef* Def = XWNeutralSkills::Find(Skill);
-					if (!Def) { continue; }
-					XWSkillResearch::AddBlueprint(*C, Skill);
-					XWErrands::AddReward(World, E.Id, Skill);
-					OutText.Add(XWText::Fmt(TEXT("Explore.Reward.Skill"), TEXT("Skill"), FText::FromString(Def->Name)));
-				}
-				break;
-			}
-			{
-				FChronicleEntry Entry;   // 编年史：神迹探完（原「神迹通关」）
-				Entry.Kind = EChronicleKind::LandmarkCleared;
-				Entry.Civ = Civ;
-				Entry.Id = Site.Landmark;
-				Entry.Tile = Site.Tile;
-				if (const FLandmarkDef* L = XWLandmarks::Find(Site.Landmark)) { Entry.OtherName = L->DisplayName; }
-				XWChronicle::Note(World, MoveTemp(Entry));
-			}
-			break;
-		default: break;
-		}
-	}
-
-	/** 按评价从奖池（`RewardPools.csv`，标签 `Explore.<种类>`）抽：普通、中等抽 1 次，上等 2 次，完美 3 次（同神谕）；道具类的由这里发 */
-	void DrawRewards(FXWWorld& World, FExploreSite& Site, const FErrand& E, FCivilizationHandle Civ, TArray<FItemHandle>& OutItems, TArray<FString>& OutText)
-	{
 		const FExploreTemplateDef* Tpl = XWExploreContent::FindTemplate(Site.Template);
-		if (!Tpl || Tpl->RewardTag.IsNone()) { return; }
-		const TArray<FName> Tags = { Tpl->RewardTag };
-		const int32 Grade = (int32)E.Grade;
-		int32 Draws = Grade >= (int32)EErrandGrade::Perfect ? 3 : Grade >= (int32)EErrandGrade::High ? 2 : 1;
-		static const int32 GradeShift[(int32)EErrandGrade::Num] = { -1, 0, 1, 2 };
-		FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
-		if (const float Pct = XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("TrialRewardPct")).Percent; Pct > 0.0f)   // 国策 · 讨魔护境：探索多抽，零头按几率（原神迹闯关的奖励加成）
+		const FRewardPoolRow* Got = Tpl && !Tpl->RewardTag.IsNone()
+			? XWErrands::DrawReward(World, { Tpl->RewardTag }, E.Grade, [](const FRewardPoolRow&) { return true; }) : nullptr;
+		if (Got && Got->Item == TEXT("Blueprint"))
 		{
-			const float Want = Draws * (1.0f + Pct / 100.0f);
-			Draws = FMath::FloorToInt(Want) + (Stream.FRand() < Want - FMath::FloorToFloat(Want) ? 1 : 0);
-		}
-		FCivilization* C = World.GetEntities().FindCivilization(Civ);
-		for (int32 D = 0; D < Draws; ++D)
-		{
-			const FRewardPoolRow* Got = XWErrands::DrawReward(World, Tags, E.Grade, [](const FRewardPoolRow&) { return true; });
-			if (!Got) { return; }
 			XWErrands::AddReward(World, E.Id, Got->Id);
-			if (Got->Item.IsNone())   // 金币、神性、信仰：Amount × 难度进国库
+			ESkillGrade Grade = ESkillGrade::A;
+			XWData::FindEnumByName(Got->Grade.ToString(), &GetSkillGradeId, Grade);
+			const int32 Count = FMath::Max(1, FMath::RoundToInt(Got->Amount));
+			if (GiveBlueprints(World, Site, E, Civ, Grade, Count, OutText) == 0 && Grade == ESkillGrade::S)
 			{
-				const float Amount = Got->Amount * Site.Difficulty;
-				XWHoldings::Earn(World, FHolder::Treasury(Civ), Got->Yield, Amount, TEXT("Explored"));
-				OutText.Add(XWText::Fmt(TEXT("Explore.Reward.Yield"), TEXT("Amount"), XWText::Int(FMath::RoundToInt(Amount)), TEXT("Yield"), FText::FromString(GetYieldName(Got->Yield))));
-			}
-			else if (Got->Item == TEXT("Appeasement"))   // 品级行 = 难度 + 评价修正，种类看那一格
-			{
-				const int32 Row = FMath::Clamp(Site.Difficulty + GradeShift[Grade], 1, 4);
-				const FItemHandle Item = GiveAppeasement(World, Civ, Site.Tile, XWAppeasement::RollTier(Row, Stream));
-				OutItems.Add(Item);
-				OutText.Add(XWItems::Describe(World, Item));
-			}
-			else if (Got->Item == TEXT("Blueprint") && C)   // 构筑图纸：难度 1 ~ 2 给 D 级，3 起给 C 级（本国还没有的）
-			{
-				TArray<const FNeutralSkillDef*> Skills;
-				XWNeutralSkills::GetConverted(Site.Difficulty <= 2 ? ESkillGrade::D : ESkillGrade::C, Skills);
-				Skills.RemoveAll([C](const FNeutralSkillDef* S) { return XWSkillResearch::Knows(*C, S->Id) || XWSkillResearch::HasBlueprint(*C, S->Id); });
-				if (Skills.Num() == 0) { continue; }
-				const FNeutralSkillDef* S = Skills[Stream.RandRange(0, Skills.Num() - 1)];
-				XWSkillResearch::AddBlueprint(*C, S->Id);
-				OutText.Add(XWText::Fmt(TEXT("Explore.Reward.Blueprint"), TEXT("Name"), FText::FromString(S->Name)));
-			}
-			else if (Got->Item == TEXT("LeafMap"))   // 一卷秘藏神启：首都附近的落叶之地
-			{
-				const FItemHandle Map = XWExploration::CreateMap(World, World.GetCities().GetCapitalOf(Civ));
-				if (Map.IsSet()) { OutItems.Add(Map); OutText.Add(XWItems::Describe(World, Map)); }
-			}
-			else if (Got->Item == TEXT("Clue"))   // 一条线索（差事记下，L8a 读）
-			{
-				XWErrands::AddClue(World, E.Id, Got->Id);
+				GiveBlueprints(World, Site, E, Civ, ESkillGrade::A, Count * 2, OutText);
 			}
 		}
+		FChronicleEntry Entry;   // 编年史：神迹探完（原「神迹通关」）
+		Entry.Kind = EChronicleKind::LandmarkCleared;
+		Entry.Civ = Civ;
+		Entry.Id = Site.Landmark;
+		Entry.Tile = Site.Tile;
+		if (const FLandmarkDef* L = XWLandmarks::Find(Site.Landmark)) { Entry.OtherName = L->DisplayName; }
+		XWChronicle::Note(World, MoveTemp(Entry));
 	}
 
-	/** 最后一章突破：差事办成（评价照骨架）、按评价抽奖、私吞、结羁绊 */
+	void EndRun(FXWWorld& World, FExploreSite& Site)
+	{
+		Site.Errand = INDEX_NONE;
+		Site.FightSince = INDEX_NONE;
+		Site.Fought.Reset();
+		Site.Team.Reset();
+	}
+
+	/** 打赢：差事办成（评价照差事骨架）、发收获、结羁绊 */
 	void Complete(FXWWorld& World, FExploreSite& Site)
 	{
-		const FExplorationParams& P = XWExploration::GetParams();
 		const int32 ErrandId = Site.Errand;
 		const FPersonHandle Leader = LeaderOf(World, Site);
 		const FCivilizationHandle Civ = CivOfRun(World, Site);
@@ -626,53 +537,20 @@ namespace
 		Site.bDone = true;
 		Site.DoneBy = Civ;
 		TArray<FString> Text;
-		TArray<FItemHandle> Items;
-		if (E && Civ.IsSet())
-		{
-			GiveSiteRewards(World, Site, *E, Civ, Text);
-			DrawRewards(World, Site, *E, Civ, Items, Text);
-		}
-		// 私吞（L4 截留与贪）：队长按贪率把抽到的一件道具留给自己（个人持有），禀报里不写
+		if (E && Civ.IsSet()) { GiveSiteRewards(World, Site, *E, Civ, Text); }
 		const FPerson* L = World.GetEntities().FindPerson(Leader);
-		if (L && Items.Num() > 0 && !L->bProtagonist)
-		{
-			const float Rate = FMath::Clamp(XWErrands::GetSkimRate(World, Leader) * P.EmbezzleScale, 0.0f, 1.0f);
-			if (Rate > 0.0f && World.GetRandom(EXWRandom::Exploration).FRand() < Rate)
-			{
-				const FItemHandle Kept = Items[0];
-				if (XWItems::MoveTo(World, Kept, FItemLocation::HeldBy(Leader)))
-				{
-					UE_LOG(LogTemp, Log, TEXT("[XW] %s kept %s from the exploration for himself (graft rate %.2f)"), *L->Name, *XWItems::Describe(World, Kept), Rate);
-				}
-			}
-		}
-		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d (%s) done by %s, grade %s: %s"),
+		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d (%s) won by %s, grade %s: %s"),
 			Site.Id, *Site.Template.ToString(), L ? *L->Name : TEXT("?"), E ? GetErrandGradeId(E->Grade) : TEXT("?"), *FString::Join(Text, TEXT(" ")));
-		NoteChapter(World, Site, Leader, 2, FString::Join(Text, TEXT(" ")));
+		NoteTrial(World, Site, Leader, 2, FString::Join(Text, TEXT(" ")));
 		SettleBonds(World, Site, Leader);
 		EndRun(World, Site);
 	}
 
-	/** 突破这一章：进度 +1、线索清零；最后一章就办成 */
-	void Breakthrough(FXWWorld& World, FExploreSite& Site)
-	{
-		const FCivilizationHandle Civ = CivOfRun(World, Site);
-		FExploreProgress& Prog = Site.Progress.FindOrAdd(Civ);
-		++Prog.Chapter;
-		Prog.Clues = 0;
-		Site.bChapterRead = false;
-		Site.ChapterTurns = 0;
-		Site.FightSince = INDEX_NONE;
-		if (Prog.Chapter >= XWExploration::GetChapterCount(Site)) { Complete(World, Site); return; }
-		XWErrands::AddProgress(World, Site.Errand, 99.0f / FMath::Max(1, XWExploration::GetChapterCount(Site)));   // 差事的进度跟着章走（到不了 100：最后一章由办成结算），奏章的「差事禀报」照阶段报
-		NoteChapter(World, Site, LeaderOf(World, Site), 1, FString());
-	}
-
-	/** 刷守卫：在这一处旁边，档 = 难度，只数 ⌈难度 ÷ 2⌉ */
+	/** 刷守卫：在这一处旁边刷一位（模板写的物种里挑档 = 难度的，没有就用写的；模板没写挑「守卫」那一档的）；上次打输了还在就不刷 */
 	void SpawnGuardians(FXWWorld& World, FExploreSite& Site)
 	{
 		Site.Guardians.RemoveAll([&World](FPersonHandle H) { const FPerson* G = World.GetEntities().FindPerson(H); return !G || !G->IsStanding(); });
-		if (Site.Guardians.Num() > 0) { return; }   // 上次打输了：守卫还在，接着打
+		if (Site.Guardians.Num() > 0) { return; }
 		const FExploreTemplateDef* Tpl = XWExploreContent::FindTemplate(Site.Template);
 		TArray<FName> Pool;
 		if (Tpl)
@@ -685,173 +563,44 @@ namespace
 			for (const FMonsterDef& D : XWMonsters::GetAll()) { if (D.Habitat == EMonsterHabitat::Guardian && D.Tier == Site.Difficulty) { Pool.Add(D.Id); } }
 		}
 		if (Pool.Num() == 0) { return; }
-		const int32 Count = FMath::Max(1, (Site.Difficulty + 1) / 2);
 		TArray<int32> Ring;
 		World.GetGrid().GetRing(Site.Tile, 1, Ring);
 		FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
 		for (int32 T : Ring)
 		{
-			if (Site.Guardians.Num() >= Count) { break; }
 			if (T == INDEX_NONE || World.GetMap().GetTile(T).IsWater() != World.GetMap().GetTile(Site.Tile).IsWater()) { continue; }
 			const FPersonHandle G = XWMonsters::Spawn(World, Pool[Stream.RandRange(0, Pool.Num() - 1)], T);
-			if (G.IsSet()) { Site.Guardians.Add(G); }
+			if (G.IsSet()) { Site.Guardians.Add(G); break; }
 		}
 	}
 
-	/** 按这一项结算这一章 */
-	void Resolve(FXWWorld& World, FExploreSite& Site, FName ChoiceId)
+	/** 打输：差事失败，守卫带着伤留着，羁绊照结 */
+	void Lose(FXWWorld& World, FExploreSite& Site)
 	{
-		Site.bAwaitPlayer = false;
-		Site.Memorial = INDEX_NONE;
-		Site.WaitSince = INDEX_NONE;
-		const FExploreChoiceDef* C = XWExploreContent::FindChoice(ChoiceId);
-		if (!C) { return; }
-		const FExplorationParams& P = XWExploration::GetParams();
-		TArray<FPersonHandle> Present;
-		GetPresent(World, Site, Present);
 		const FPersonHandle Leader = LeaderOf(World, Site);
-		const FCivilizationHandle Civ = CivOfRun(World, Site);
-
-		if (C->bCombat)   // 打：刷守卫，打赢算突破（每回合看）
-		{
-			SpawnGuardians(World, Site);
-			if (Site.Guardians.Num() == 0) { Breakthrough(World, Site); return; }   // 刷不出守卫（四周站不下）：当作没人拦
-			Site.FightSince = World.GetCurrentTurn();
-			for (FPersonHandle H : Present) { Site.Fought.AddUnique(H); }
-			UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d: %d guardians appeared (choice %s)"), Site.Id, Site.Guardians.Num(), *ChoiceId.ToString());
-			return;
-		}
-
-		FExploreProgress& Prog = Site.Progress.FindOrAdd(Civ);
-		int32 Die = RollDie(World);
-		if (XWErrands::ConsumeNudge(World, Site.Errand)) { Die += XWParams::Get<FErrandParams>().NudgeDie; }   // 拨动命运：这一掷往好的一边推一档（L5f）
-		const float Value = Die + CheckBase(World, Site, *C, Present, Prog.Clues);
-		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d chapter %d choice %s: die %d, total %.1f (clues %d, difficulty %d)"),
-			Site.Id, Prog.Chapter + 1, *ChoiceId.ToString(), Die, Value, Prog.Clues, Site.Difficulty);
-		if (Value >= P.BreakLine) { Breakthrough(World, Site); return; }
-		if (Value >= P.ClueLine)
-		{
-			++Prog.Clues;
-			Site.ChapterTurns = 0;
-			NoteChapter(World, Site, Leader, 1, FString());
-			return;
-		}
-		// 没进展：掷得低出坏事——每人掉神性进伤兵池（最少留 1，不倒下）
-		Site.ChapterTurns = 0;
-		const int32 BadMax = P.BadDieMax;
-		if (Die <= BadMax)
-		{
-			for (FPersonHandle H : Present)
-			{
-				FPerson* X = World.GetEntities().FindPerson(H);
-				if (!X) { continue; }
-				const float Lost = FMath::Min(P.BadDivinityPerDifficulty * Site.Difficulty, FMath::Max(0.0f, X->GetHeldDivinity() - 1.0f));
-				X->BoundReason -= Lost;
-				X->WoundedTroops += Lost;
-			}
-			UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d: bad luck, the team got hurt"), Site.Id);
-		}
-		NoteChapter(World, Site, Leader, 0, FString());
+		UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d: the team lost to the guardian"), Site.Id);
+		NoteTrial(World, Site, Leader, 0, FString());
+		XWErrands::Finish(World, Site.Errand, false);
+		SettleBonds(World, Site, Leader);
+		EndRun(World, Site);
 	}
 
-	/** 读到这一章：可怕的章给全队加恐惧（心气跟着降）；心气到底的判一次，逃离的自己回首都（L7b） */
-	void ReadChapter(FXWWorld& World, FExploreSite& Site)
-	{
-		Site.bChapterRead = true;
-		Site.ChapterTurns = 0;
-		const FExploreProgress Prog = XWExploration::GetProgress(Site, CivOfRun(World, Site));
-		const FExploreChapterDef* Ch = XWExploreContent::FindChapter(Site.Template, Prog.Chapter + 1);
-		if (!Ch || Ch->Dread <= 0) { return; }
-		TArray<FPersonHandle> Present;
-		GetPresent(World, Site, Present);
-		for (FPersonHandle H : Present)
-		{
-			XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), Ch->Dread * XWExploration::GetParams().DreadTerror, TEXT("ExploreDread"));
-			if (XWMorale::CheckBottom(World, H, /*bInBattle*/ false) != EMoraleBreak::Flee) { continue; }   // 心气到底（L7b）：逃离的人这一章不算他，自己回首都
-			const FCity* Home = World.GetCities().Find(World.GetCities().GetCapitalOf(CivOfRun(World, Site)));
-			if (Home) { XWMoveOrders::GoTo(World, H, Home->CenterTile); }
-		}
-	}
-
-	/** 到了挑选择的时候：主角在队里等玩家选；关键处递请示；否则队长挑 */
-	void Decide(FXWWorld& World, FExploreSite& Site)
-	{
-		const FName Pick = XWExploration::PickByLeader(World, Site);
-		if (Pick.IsNone()) { return; }
-		Site.Suggested = Pick;
-		const FCivilizationHandle Civ = CivOfRun(World, Site);
-		const bool bPlayer = World.IsPlayerControlled(Civ);
-		TArray<FPersonHandle> Team;
-		GetTeam(World, Site, Team);
-		const FPersonHandle Hero = World.GetProtagonist();
-		if (bPlayer && Hero.IsSet() && (Team.Contains(Hero) || XWYogAbilities::IsPresentAt(World, Site.Tile)))   // 主角在队里，或亲临那一片（L5f）：玩家亲自选
-		{
-			Site.bAwaitPlayer = true;
-			Site.WaitSince = World.GetCurrentTurn();
-			return;
-		}
-		const FExploreProgress Prog = XWExploration::GetProgress(Site, Civ);
-		const FExploreChapterDef* Ch = XWExploreContent::FindChapter(Site.Template, Prog.Chapter + 1);
-		const FErrand* E = XWErrands::Find(World, Site.Errand);
-		if (bPlayer && Ch && Ch->bKey && E && E->Issuer == FNetNode::Of(World.GetRulerOf(Civ)))   // 关键处：队长递请示（奏章听这个事件）
-		{
-			TArray<FExploreChoiceView> Views;
-			XWExploration::GetChoices(World, Site, Views);
-			FName Other;
-			for (const FExploreChoiceView& V : Views) { if (V.Id != Pick) { Other = V.Id; break; } }
-			Site.WaitSince = World.GetCurrentTurn();
-			Site.Memorial = 0;
-			FWorldEvent Ev;
-			Ev.Kind = EWorldEventKind::ExploreAsk;
-			Ev.Person = E->Leader;
-			Ev.Civ = Civ;
-			Ev.Id = Pick;
-			Ev.Count = Site.Id;
-			Ev.Tile = Site.Tile;
-			Ev.SubjectName = XWExploration::Describe(World, Site);
-			Ev.OtherName = Other.ToString();
-			XWEvents::Note(World, MoveTemp(Ev));
-			return;
-		}
-		Resolve(World, Site, Pick);
-	}
-
-	/** 打的章：守卫都倒了 = 突破；队里没人站着在场、或打满回合 = 输（这一章没进展，守卫留着） */
+	/** 和守卫打：守卫都倒了 = 打赢；在场没人站着、或打满 `FightTurnsMax` 年 = 打输 */
 	void TickFight(FXWWorld& World, FExploreSite& Site)
 	{
 		Site.Guardians.RemoveAll([&World](FPersonHandle H) { const FPerson* G = World.GetEntities().FindPerson(H); return !G || !G->IsStanding(); });
-		if (Site.Guardians.Num() == 0) { Breakthrough(World, Site); return; }
+		if (Site.Guardians.Num() == 0) { Complete(World, Site); return; }
 		TArray<FPersonHandle> Present;
 		GetPresent(World, Site, Present);
 		for (FPersonHandle H : Present) { Site.Fought.AddUnique(H); }
-		if (Present.Num() == 0 || World.GetCurrentTurn() - Site.FightSince >= XWExploration::GetParams().FightTurnsMax)
-		{
-			Site.FightSince = INDEX_NONE;
-			Site.ChapterTurns = 0;
-			UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d: the team lost the fight"), Site.Id);
-			NoteChapter(World, Site, LeaderOf(World, Site), 0, FString());
-		}
+		if (Present.Num() == 0 || World.GetCurrentTurn() - Site.FightSince >= XWExploration::GetParams().FightTurnsMax) { Lose(World, Site); }
 	}
 
-	void EndRun(FXWWorld& World, FExploreSite& Site)
-	{
-		Site.Errand = INDEX_NONE;
-		Site.ChapterTurns = 0;
-		Site.bChapterRead = false;
-		Site.Memorial = INDEX_NONE;
-		Site.bAwaitPlayer = false;
-		Site.WaitSince = INDEX_NONE;
-		Site.Suggested = NAME_None;
-		Site.FightSince = INDEX_NONE;
-		Site.Fought.Reset();
-		Site.Team.Reset();
-	}
-
-	/** 一队这一回合：差事结束了就收尾；人没到就接着走；到了按章推进 */
+	/** 一队这一回合：差事结束了就收尾；人没到就接着走；到了就和守卫打（2.0 落地 B2-6，不再分章） */
 	void TickRun(FXWWorld& World, FExploreSite& Site)
 	{
 		const FErrand* E = XWErrands::Find(World, Site.Errand);
-		if (!E || E->Status != EErrandStatus::Active)   // 到期、放弃、全队没了：进度留着，羁绊照结
+		if (!E || E->Status != EErrandStatus::Active)   // 到期、放弃、全队没了：守卫留着，羁绊照结
 		{
 			SettleBonds(World, Site, E ? E->Leader : FPersonHandle());
 			EndRun(World, Site);
@@ -873,15 +622,14 @@ namespace
 			}
 			return;
 		}
-		if (Site.FightSince != INDEX_NONE) { TickFight(World, Site); return; }
-		if (Site.bAwaitPlayer || Site.Memorial != INDEX_NONE)   // 等玩家、等朱批：过了期限照队长的
+		if (Site.FightSince == INDEX_NONE)   // 刚到：守卫现身，开打
 		{
-			if (World.GetCurrentTurn() - Site.WaitSince >= XWExploration::GetParams().KeyWaitTurns) { Resolve(World, Site, Site.Suggested); }
-			return;
+			SpawnGuardians(World, Site);
+			if (Site.Guardians.Num() == 0) { Complete(World, Site); return; }   // 刷不出守卫（四周站不下）：当作没人拦
+			Site.FightSince = World.GetCurrentTurn();
+			UE_LOG(LogTemp, Log, TEXT("[XW] Exploration site %d: the guardian appeared"), Site.Id);
 		}
-		if (!Site.bChapterRead) { ReadChapter(World, Site); }
-		if (++Site.ChapterTurns < FMath::Max(1, XWExploration::GetParams().ChapterTurns)) { return; }
-		Decide(World, Site);
+		TickFight(World, Site);
 	}
 
 	// --- 开局放探索点、发现 -----------------------------------------------------
@@ -1185,15 +933,7 @@ const FExploreSite* FindWonderSite(const FXWWorld& World, FName Landmark)
 	return World.Exploration.Sites.FindByPredicate([Landmark](const FExploreSite& S) { return S.Kind == EExploreSiteKind::Wonder && S.Landmark == Landmark; });
 }
 
-int32 GetChapterCount(const FExploreSite& Site) { return FMath::Max(1, XWExploreContent::GetChapterCount(Site.Template)); }
-
 bool IsKnownBy(const FExploreSite& Site, FCivilizationHandle Civ) { return Civ.IsSet() && Site.KnownBy.Contains(Civ); }
-
-FExploreProgress GetProgress(const FExploreSite& Site, FCivilizationHandle Civ)
-{
-	const FExploreProgress* P = Site.Progress.Find(Civ);
-	return P ? *P : FExploreProgress();
-}
 
 bool IsAt(const FXWWorld& World, const FExploreSite& Site, int32 Tile)
 {
@@ -1215,7 +955,7 @@ FString Describe(const FXWWorld& World, const FExploreSite& Site)
 	return XWText::Fmt(TEXT("Explore.SiteName"), TEXT("Kind"), FText::FromString(GetExploreSiteKindName(Site.Kind)), TEXT("Template"), FText::FromString(Tpl ? Tpl->DisplayName : Site.Template.ToString()));
 }
 
-int32 AddSite(FXWWorld& World, EExploreSiteKind Kind, int32 Tile, FName Template, int32 Difficulty, FNetNode Target, FCivilizationHandle DiscoveredBy)
+int32 AddSite(FXWWorld& World, EExploreSiteKind Kind, int32 Tile, FName Template, int32 Difficulty, FCivilizationHandle DiscoveredBy)
 {
 	const FExploreTemplateDef* Tpl = Template.IsNone() ? XWExploreContent::PickTemplate(Kind, NAME_None, NAME_None, World.Exploration.NextId) : XWExploreContent::FindTemplate(Template);
 	if (!Tpl || !World.GetGrid().IsValidIndex(Tile)) { return INDEX_NONE; }
@@ -1224,8 +964,7 @@ int32 AddSite(FXWWorld& World, EExploreSiteKind Kind, int32 Tile, FName Template
 	S.Kind = Kind;
 	S.Template = Tpl->Id;
 	S.Tile = Tile;
-	S.Difficulty = Difficulty > 0 ? FMath::Clamp(Difficulty, 1, 4) : Tpl->Difficulty;
-	S.Target = Target;
+	S.Difficulty = Difficulty > 0 ? FMath::Clamp(Difficulty, 1, 5) : Tpl->Difficulty;
 	const int32 Id = S.Id;
 	World.Exploration.Sites.Add(MoveTemp(S));
 	if (DiscoveredBy.IsSet()) { Reveal(World, Id, DiscoveredBy); }
@@ -1274,31 +1013,27 @@ int32 Start(FXWWorld& World, int32 SiteId, FPersonHandle Leader, const TArray<FP
 	if (CanStart(World, SiteId, Leader, Members) != EExploreSiteResult::Ok) { return INDEX_NONE; }
 	FExploreSite* S = FindSiteMutable(World, SiteId);
 	const FPerson* L = World.GetEntities().FindPerson(Leader);
-	const FExploreProgress Prog = GetProgress(*S, L->Civilization);
 	FErrandOrder Order;
 	Order.Kind = ExploreErrandKind;
 	Order.Issuer = Issuer.IsSet() ? Issuer : FNetNode::Of(Leader);
 	Order.Leader = Leader;
 	Order.Members = Members;
 	Order.TargetTile = S->Tile;
-	Order.Target = S->Target;
 	Order.Goal = S->Template;
-	Order.Turns = FMath::Max(1, GetChapterCount(*S) - Prog.Chapter) * FMath::Max(1, GetParams().DeadlinePerChapter);
+	Order.Turns = FMath::Max(1, GetParams().Deadline);
 	const int32 ErrandId = XWErrands::Start(World, Order);
 	if (ErrandId == INDEX_NONE) { return INDEX_NONE; }
 	S = FindSiteMutable(World, SiteId);
 	S->Errand = ErrandId;
 	S->Team = { Leader };
 	S->Team.Append(Members);
-	S->ChapterTurns = 0;
-	S->bChapterRead = false;
 	for (FPersonHandle H : S->Team)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (P && !IsAt(World, *S, P->TileIndex)) { const int32 Goal = ApproachTile(World, *S, H); if (Goal != INDEX_NONE) { XWMoveOrders::GoTo(World, H, Goal); } }
 	}
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s leads %d people to explore %s (site %d, difficulty %d, chapter %d / %d)"),
-		*L->Name, Members.Num() + 1, *Describe(World, *S), SiteId, S->Difficulty, Prog.Chapter + 1, GetChapterCount(*S));
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s leads %d people to explore %s (site %d, difficulty %d)"),
+		*L->Name, Members.Num() + 1, *Describe(World, *S), SiteId, S->Difficulty);
 	return ErrandId;
 }
 
@@ -1310,14 +1045,10 @@ void BindErrand(FXWWorld& World, int32 ErrandId)
 	const FExploreSite* Found = FindSiteAt(World, E->TargetTile);
 	FExploreSite* S = Found ? FindSiteMutable(World, Found->Id) : nullptr;
 	if (!S || S->bDone || S->Errand != INDEX_NONE) { XWErrands::Finish(World, ErrandId, false); return; }
-	const FPerson* L = World.GetEntities().FindPerson(E->Leader);
-	const FExploreProgress Prog = GetProgress(*S, L ? L->Civilization : FCivilizationHandle());
-	XWErrands::SetDeadline(World, ErrandId, E->StartTurn + FMath::Max(1, GetChapterCount(*S) - Prog.Chapter) * FMath::Max(1, GetParams().DeadlinePerChapter));
+	XWErrands::SetDeadline(World, ErrandId, E->StartTurn + FMath::Max(1, GetParams().Deadline));
 	S->Errand = ErrandId;
 	S->Team = { E->Leader };
 	S->Team.Append(E->Members);
-	S->ChapterTurns = 0;
-	S->bChapterRead = false;
 }
 
 bool Withdraw(FXWWorld& World, int32 SiteId)
@@ -1331,73 +1062,34 @@ bool Withdraw(FXWWorld& World, int32 SiteId)
 	return true;
 }
 
+float GetGuardianBlood(const FXWWorld& World, const FExploreSite& Site)
+{
+	float Blood = 0.0f;
+	bool bAny = false;
+	for (FPersonHandle H : Site.Guardians)
+	{
+		if (const FPerson* G = World.GetEntities().FindPerson(H); G && G->IsStanding()) { Blood += FMath::Max(0.0f, G->GetHeldDivinity()); bAny = true; }
+	}
+	if (bAny) { return Blood; }
+	// 还没刷出来：模板守卫里档 = 难度的那种的满血（没有就第一种）
+	const FExploreTemplateDef* Tpl = XWExploreContent::FindTemplate(Site.Template);
+	const FMonsterDef* Pick = nullptr;
+	for (FName Id : Tpl ? Tpl->Guardians : TArray<FName>())
+	{
+		const FMonsterDef* D = XWMonsters::Find(Id);
+		if (D && (!Pick || D->Tier == Site.Difficulty)) { Pick = D; }
+	}
+	return Pick ? Pick->Blood : 0.0f;
+}
+
 float EstimateChance(const FXWWorld& World, int32 SiteId, const TArray<FPersonHandle>& Team)
 {
 	const FExploreSite* S = FindSite(World, SiteId);
 	if (!S || Team.Num() == 0) { return 0.0f; }
-	const FExplorationParams& P = GetParams();
-	const FPerson* First = World.GetEntities().FindPerson(Team[0]);
-	FExploreChoiceDef Any;
-	Any.Attributes = { EAttribute::Strength, EAttribute::Endurance, EAttribute::Intelligence, EAttribute::Agility };
-	const float Base = CheckBase(World, *S, Any, Team, GetProgress(*S, First ? First->Civilization : FCivilizationHandle()).Clues);
-	const int32 Sides = FMath::Max(2, P.DieSides);
-	const float Need = P.ClueLine - Base;   // 骰子要掷到几
-	return FMath::Clamp((Sides + 1 - FMath::CeilToFloat(Need)) / (float)Sides, 0.0f, 1.0f);
-}
-
-void GetChoices(const FXWWorld& World, const FExploreSite& Site, TArray<FExploreChoiceView>& Out)
-{
-	Out.Reset();
-	const FCivilizationHandle Civ = CivOfRun(World, Site);
-	const FExploreProgress Prog = GetProgress(Site, Civ);
-	TArray<const FExploreChoiceDef*> Defs;
-	XWExploreContent::GetChoices(Site.Template, Prog.Chapter + 1, Defs);
-	TArray<FPersonHandle> Team, Present;
-	GetTeam(World, Site, Team);
-	GetPresent(World, Site, Present);
-	const float AvgDie = (1.0f + FMath::Max(2, GetParams().DieSides)) / 2.0f;
-	for (const FExploreChoiceDef* D : Defs)
-	{
-		if (!MeetsCondition(World, Site, *D, Team)) { continue; }
-		FExploreChoiceView V;
-		V.Id = D->Id;
-		V.Text = D->Text;
-		V.bCombat = D->bCombat;
-		V.bSpecial = D->Condition != EExploreCondition::None;
-		V.Expected = D->bCombat ? 0.0f : AvgDie + CheckBase(World, Site, *D, Present.Num() > 0 ? Present : Team, Prog.Clues);
-		Out.Add(MoveTemp(V));
-	}
-}
-
-FName PickByLeader(const FXWWorld& World, const FExploreSite& Site)
-{
-	TArray<FExploreChoiceView> Views;
-	GetChoices(World, Site, Views);
-	const FPerson* L = World.GetEntities().FindPerson(LeaderOf(World, Site));
-	FName Best;
-	float BestScore = -MAX_flt;
-	for (const FExploreChoiceView& V : Views)   // 表序：同分取先写的
-	{
-		const FExploreChoiceDef* D = XWExploreContent::FindChoice(V.Id);
-		float Score = V.bSpecial ? 1.0f : 0.0f;   // 特殊选项通常更好走，队长认得出来
-		if (L && D) { for (const FExploreLean& Lean : D->Leans) { Score += Lean.Weight * LeanValue(*L, Lean.Key); } }
-		if (Score > BestScore) { BestScore = Score; Best = V.Id; }
-	}
-	return Best;
-}
-
-bool Choose(FXWWorld& World, int32 SiteId, FName Choice, FString* OutWhy)
-{
-	FExploreSite* S = FindSiteMutable(World, SiteId);
-	auto Fail = [OutWhy](const TCHAR* Why) { if (OutWhy) { *OutWhy = Why; } return false; };
-	if (!S || S->Errand == INDEX_NONE) { return Fail(TEXT("NoRun")); }
-	if (Choice == WithdrawChoice) { return Withdraw(World, SiteId); }
-	if (!S->bAwaitPlayer && S->Memorial == INDEX_NONE) { return Fail(TEXT("NotWaiting")); }
-	TArray<FExploreChoiceView> Views;
-	GetChoices(World, *S, Views);
-	if (!Views.ContainsByPredicate([Choice](const FExploreChoiceView& V) { return V.Id == Choice; })) { return Fail(TEXT("NoSuchChoice")); }
-	Resolve(World, *S, Choice);
-	return true;
+	float Ours = 0.0f;
+	for (FPersonHandle H : Team) { if (const FPerson* P = World.GetEntities().FindPerson(H)) { Ours += FMath::Max(0.0f, P->GetHeldDivinity()); } }
+	const float Theirs = GetGuardianBlood(World, *S);
+	return Ours + Theirs > 0.0f ? Ours / (Ours + Theirs) : 0.0f;
 }
 
 bool IsGuardian(const FXWWorld& World, FPersonHandle Person)

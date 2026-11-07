@@ -1955,7 +1955,7 @@ namespace XWScenario
 		}
 		if (Do == TEXT("ExploreSite"))
 		{
-			// 放一处探索点（L5d）：{"Do":"ExploreSite","Id":"点1","Kind":"Wonder","Tile":[列,行],"Template":"Wonder.Bounty","Difficulty":1,"Landmark":"NW.StillSea","Reveal":0}
+			// 放一处探索点（L5d）：{"Do":"ExploreSite","Id":"点1","Kind":"Wonder","Tile":[列,行],"Template":"Wonder.Fallen","Difficulty":1,"Landmark":"NW.StillSea","Reveal":0}
 			EExploreSiteKind Kind = EExploreSiteKind::Wonder;
 			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetExploreSiteKindId, Kind)) { Run.Fail(Index, TEXT("unknown exploration site kind")); return true; }
 			FString Template, Landmark;
@@ -1964,7 +1964,7 @@ namespace XWScenario
 			double Difficulty = 0.0, Reveal = -1.0;
 			S.TryGetNumberField(TEXT("Difficulty"), Difficulty);
 			S.TryGetNumberField(TEXT("Reveal"), Reveal);
-			const int32 Id = XWExploration::AddSite(Run.World, Kind, TileAt(Run, S, TEXT("Tile")), Template.IsEmpty() ? FName() : FName(*Template), (int32)Difficulty, FNetNode(),
+			const int32 Id = XWExploration::AddSite(Run.World, Kind, TileAt(Run, S, TEXT("Tile")), Template.IsEmpty() ? FName() : FName(*Template), (int32)Difficulty,
 				Run.CivList.IsValidIndex((int32)Reveal) ? Run.CivList[(int32)Reveal] : FCivilizationHandle());
 			if (Id == INDEX_NONE) { Run.Fail(Index, TEXT("exploration site cannot be placed")); return true; }
 			if (!Landmark.IsEmpty()) { Run.World.Exploration.Sites.Last().Landmark = FName(*Landmark); }
@@ -1994,7 +1994,7 @@ namespace XWScenario
 		}
 		if (Do == TEXT("ExploreChoose"))
 		{
-			// 定这一章选哪一项（玩家的指令，等主角亲自选、等朱批时才行；Withdraw = 撤回）：{"Do":"ExploreChoose","Site":"点1","Choice":"Choice.Id","Expect":"Ok"}
+			// 撤回（玩家的指令；2.0 落地 B2-6 起不分章，只剩 Withdraw）：{"Do":"ExploreChoose","Site":"点1","Choice":"Withdraw","Expect":"Ok"}
 			const int32* Site = Run.Sites.Find(S.GetStringField(TEXT("Site")));
 			const FExploreSite* Def = Site ? XWExploration::FindSite(Run.World, *Site) : nullptr;
 			const FErrand* E = Def ? XWErrands::Find(Run.World, Def->Errand) : nullptr;
@@ -2067,43 +2067,24 @@ namespace XWScenario
 		}
 		if (Check == TEXT("Explore"))
 		{
-			// 一处探索点（L5d）：Site；可写 Civ + Chapter / Clues / Known，Done（探完了没）、Running（有队在探）、Waiting（等玩家或朱批）、Suggested（队长挑的）、Guardians（活着的守卫数）
+			// 一处探索点（L5d；2.0 落地 B2-6 起不分章）：Site；可写 Civ + Known，Done（打赢了没）、Running（有队在打）、Fighting（守卫现身、开打了）、Guardians（活着的守卫数）
 			const int32* Site = Run.Sites.Find(S.GetStringField(TEXT("Site")));
 			const FExploreSite* Def = Site ? XWExploration::FindSite(Run.World, *Site) : nullptr;
 			if (!Def) { Run.Fail(Index, TEXT("no such exploration site")); return true; }
 			double C = -1.0, V = 0.0;
 			S.TryGetNumberField(TEXT("Civ"), C);
 			const FCivilizationHandle CivH = Run.CivList.IsValidIndex((int32)C) ? Run.CivList[(int32)C] : FCivilizationHandle();
-			const FExploreProgress Prog = XWExploration::GetProgress(*Def, CivH);
 			bool B = false;
-			FString Str;
-			if (S.TryGetNumberField(TEXT("Chapter"), V) && Prog.Chapter != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("explore chapter expected %d, got %d"), (int32)V, Prog.Chapter)); }
-			if (S.TryGetNumberField(TEXT("Clues"), V) && Prog.Clues != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("explore clues expected %d, got %d"), (int32)V, Prog.Clues)); }
 			if (S.TryGetBoolField(TEXT("Known"), B) && XWExploration::IsKnownBy(*Def, CivH) != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("known") : TEXT("unknown"))); }
 			if (S.TryGetBoolField(TEXT("Done"), B) && Def->bDone != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("done") : TEXT("not done"))); }
 			if (S.TryGetBoolField(TEXT("Running"), B) && (Def->Errand != INDEX_NONE) != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("a team on it") : TEXT("no team"))); }
-			if (S.TryGetBoolField(TEXT("Waiting"), B) && (Def->bAwaitPlayer || Def->Memorial != INDEX_NONE) != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("waiting for a choice") : TEXT("not waiting"))); }
-			if (S.TryGetStringField(TEXT("Suggested"), Str) && Def->Suggested.ToString() != Str) { Run.Fail(Index, FString::Printf(TEXT("explore suggested expected %s, got %s"), *Str, *Def->Suggested.ToString())); }
+			if (S.TryGetBoolField(TEXT("Fighting"), B) && (Def->FightSince != INDEX_NONE) != B) { Run.Fail(Index, FString::Printf(TEXT("explore site expected %s"), B ? TEXT("fighting the guardian") : TEXT("no fight"))); }
 			if (S.TryGetNumberField(TEXT("Guardians"), V))
 			{
 				int32 Alive = 0;
 				for (FPersonHandle H : Def->Guardians) { if (const FPerson* G = Run.World.GetEntities().FindPerson(H); G && G->IsStanding()) { ++Alive; } }
 				if (Alive != (int32)V) { Run.Fail(Index, FString::Printf(TEXT("explore guardians expected %d, got %d"), (int32)V, Alive)); }
 			}
-			return true;
-		}
-		if (Check == TEXT("ExploreChoices"))
-		{
-			// 这一章列出来的选择（条件不满足的特殊选项不列）：Site、Has（这几项都在）、Lacks（这几项都不在）
-			const int32* Site = Run.Sites.Find(S.GetStringField(TEXT("Site")));
-			const FExploreSite* Def = Site ? XWExploration::FindSite(Run.World, *Site) : nullptr;
-			if (!Def) { Run.Fail(Index, TEXT("no such exploration site")); return true; }
-			TArray<FExploreChoiceView> Views;
-			XWExploration::GetChoices(Run.World, *Def, Views);
-			auto Has = [&Views](const FString& Id) { return Views.ContainsByPredicate([&Id](const FExploreChoiceView& V) { return V.Id.ToString() == Id; }); };
-			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
-			if (S.TryGetArrayField(TEXT("Has"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { if (!Has(V->AsString())) { Run.Fail(Index, TEXT("explore choice missing: ") + V->AsString()); } } }
-			if (S.TryGetArrayField(TEXT("Lacks"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { if (Has(V->AsString())) { Run.Fail(Index, TEXT("explore choice should not be listed: ") + V->AsString()); } } }
 			return true;
 		}
 		if (Check == TEXT("SkillKnown"))

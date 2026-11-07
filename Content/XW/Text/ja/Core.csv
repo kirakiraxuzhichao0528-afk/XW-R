@@ -409,7 +409,7 @@ Rule.Why.Serve,昇格に足りないのは奉仕だけ、聖地の専門家に�
 Rule.Why.Cultivate,主教候補、修行して神性を凝らす
 Rule.Why.ScoutUnknown,自国にまだ探れる場所がない、未踏の地を見に行く
 Rule.Why.Oracle,神託を果たしに行く
-Rule.Why.ExploreSite,「{Site}」を探索しに行く：{Team} 人の隊、この章で手がかりを得る見込み {Chance}%、手がかり {Clues} 件
+Rule.Why.ExploreSite,「{Site}」の守護者を討ちに行く：{Team} 人の隊、勝てる見込み {Chance}%
 Rule.Why.BuildingValue,{Building}：産出と住居の価値 {Value}
 Rule.Why.BuyTile,マスの価値 {Value}、金貨 {Cost} を払い、残り {Left}
 Rule.Why.BuyUnderThreat,近くに敵がいるので金貨で{Item}を買う
@@ -509,8 +509,8 @@ Rule.Why.Specialist,{District}で{Specialist}になる：{Why}
 Rule.Why.SpecialistBetter,専門家としての価値 {Value}、耕しているマスや空いている最良のマス（{Best}）より高い
 Rule.Why.SpecialistNoTile,専門家としての価値 {Value}、割り当てられたマスがない（空いている最良のマス {Best}）
 Rule.Why.TileBetter,空いているマス（{Free}）の方が専門家（{Value}）より高い
-Rule.Why.TrialGo,神跡「{Landmark}」を探索しに行く（難度 {Tier}、第 {Stage} 章）：{Team} 人の隊、この章で手がかりを得る見込み {Chance}%
-Rule.Why.TrialHere,神跡「{Landmark}」第 {Stage} 章を探索する、{Team} 人
+Rule.Why.TrialGo,神跡「{Landmark}」の守護者を討ちに行く（{Tier} 段）：{Team} 人の隊、勝てる見込み {Chance}%
+Rule.Why.TrialHere,神跡「{Landmark}」の守護者を討つ、{Team} 人
 Rule.Why.TrialWalk,"[{Col}, {Row}] の神跡を探索しに行く"
 Rule.Why.Unrest,新しい神を信じる者 {Converted} / {Population} 人、{Choice}
 Rule.Why.WalkToFallen,倒れた敵のマスまで歩く

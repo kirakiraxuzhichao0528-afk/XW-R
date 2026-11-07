@@ -420,7 +420,7 @@ Rule.Why.Serve,晋升只差侍奉，前往圣地担任专家
 Rule.Why.Cultivate,主教候选，前来修行、凝聚神性
 Rule.Why.ScoutUnknown,本国尚未发现可探索的地点，前往未知区域侦察
 Rule.Why.Oracle,前往执行神谕
-Rule.Why.ExploreSite,前往探索「{Site}」：{Team} 人一队，本章预计获得线索的概率 {Chance}%，已有线索 {Clues} 条
+Rule.Why.ExploreSite,前往讨伐「{Site}」的守卫：{Team} 人一队，估计打赢的概率 {Chance}%
 Rule.Why.BuildingValue,{Building}：产出与住房值 {Value}
 Rule.Why.BuyTile,地块价值 {Value}，花费 {Cost} 金币，剩余 {Left}
 Rule.Why.BuyUnderThreat,附近有敌人，用金币购买{Item}
@@ -520,8 +520,8 @@ Rule.Why.Specialist,前往{District}担任{Specialist}：{Why}
 Rule.Why.SpecialistBetter,担任专家价值 {Value}，高于正在劳作的地块与最好的空闲地块（{Best}）
 Rule.Why.SpecialistNoTile,担任专家价值 {Value}，未分到地块（最好的空闲地块 {Best}）
 Rule.Why.TileBetter,空闲地块（{Free}）优于担任专家（{Value}）
-Rule.Why.TrialGo,前往讨伐神迹「{Landmark}」（难度 {Tier}，第 {Stage} 章）：{Team} 人一队，本章预计获得线索的概率 {Chance}%
-Rule.Why.TrialHere,讨伐神迹「{Landmark}」第 {Stage} 章，{Team} 人
+Rule.Why.TrialGo,前往讨伐神迹「{Landmark}」的守卫（{Tier} 档）：{Team} 人一队，估计打赢的概率 {Chance}%
+Rule.Why.TrialHere,讨伐神迹「{Landmark}」的守卫，{Team} 人
 Rule.Why.TrialWalk,"去 [{Col}, {Row}] 探索神迹"
 Rule.Why.Unrest,改信新神者 {Converted} / {Population} 人，{Choice}
 Rule.Why.WalkToFallen,前往濒死敌人所在的地块

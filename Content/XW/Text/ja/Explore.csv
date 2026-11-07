@@ -13,7 +13,6 @@ Enum.EExploreSiteResult.Unreachable,人を送っても行き着けない
 Enum.ECommandVerb.ExploreSite,探索
 Enum.ECommandVerb.ExploreChoose,探索のこの章を決める
 Enum.EWorldEventKind.ExploreFound,探索地を見つけた
-Enum.EWorldEventKind.ExploreAsk,探索の隊長が伺いを立てる
 Enum.EMonsterHabitat.Guardian,探索地の番人
 Explore.SiteName,{Kind}・{Template}
 Explore.Reward.Skill,構築術式「{Skill}」の図面を得た（研究すれば使える）
@@ -36,26 +35,18 @@ FallenLeafKinds.Leaf.Cliff.Name,崖巣の落ち葉
 FallenLeafKinds.Leaf.Grass.Name,草の海の葉輪
 Command.ExploreCannotStart,送り出せない
 Command.ExploreNoRun,自国の隊はこの場所を探索していない
-Command.ExploreNotWaiting,この章はあなたの決定を待っていない
 Command.ExploreNoSuchChoice,この章にその選択肢はない
 Obedience.Reason.Feud,あの者とは一緒に行かない
-Memo.ExploreChoice.Said,{Speaker}の伺い：{Site}の探索が肝心な所に来ました。臣は{Pick}つもりです。お許しがなければ{Other}。
-Memo.ExploreChoice.Inner.True,ここを誤れば隊は誰も戻れない。
 ErrandKinds.Explore.Name,探索
 Edicts.Explore.Name,探索隊の派遣
 ModifierEffects.ForeignTradeRouteGold.Name,他国への交易路の金
-Monsters.Monster.BloomWarden.Name,繁花の番人
-Monsters.Monster.EmberWisp.Name,余燼の幽光
-Monsters.Monster.ShellKeeper.Name,石殻の守り手
-Monsters.Monster.EyeSentinel.Name,千眼の哨兵
-Monsters.Monster.RuinColossus.Name,災厄の巨像
-Monsters.Monster.WhisperShade.Name,囁きの影
-Monsters.Monster.DreamLeech.Name,夢喰い蛭
-Monsters.Monster.FallenHerald.Name,堕ちた神の使徒
-ExplorePanel.Title,探索：{Landmark}・難度 {Difficulty}・第 {Chapter} / {Chapters} 章
-ExplorePanel.Stage,隊を送る：一章ごとに現地で {Turns} ターン、隊長が選んだ選択肢で判定する（ここでは判定から先に {Minus} 引く）。戦う選択肢では番人が現れて実際に戦う
+ExplorePanel.Title,討伐：{Landmark}・守護者 {Difficulty} 段
+ExplorePanel.Stage,{Danger}守護者の血はあと {Blood}。
 ExplorePanel.Member,{Name}{Self}・四能力の平均 {Value}・神性 {Divinity}
-ExplorePanel.Chance,この章で手がかり以上を得る見込み約 {Percent}%（{Count} 人）
-ExplorePanel.Fail,低く出ると悪いことが起きる：その場の各人が神性を {Amount} 失い負傷兵へ（最低 1 残る）。途中で引き返せ、進み具合は残る
-ExplorePanel.Reward,{Gifts}、さらに評価に応じて探索の報酬から引く
+ExplorePanel.Chance,勝てる見込み約 {Percent}%（{Count} 人）
+ExplorePanel.Fail,着いたら守護者と戦う。{Years} 年戦って勝てないか、その場の者が皆倒れたら負け。守護者は傷を負ったまま残る。途中で引き返せる
+ExplorePanel.Reward,勝てば：A 級構築術式の図面二枚か S 級一枚（研究すれば解ける）
 Demo.ExploreSent,送り出した：{Count} 人が{Name}の探索へ
+ExploreTemplates.Wonder.Fallen.Name,堕天使
+Monsters.Monster.FallenAngel.Name,堕天使
+Explore.Wonder.Danger,中には堕天使が守っている。天使が司教を何人も連れて行かなければ勝てず、行った者は皆死ぬかもしれない。

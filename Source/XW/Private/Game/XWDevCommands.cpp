@@ -1550,18 +1550,17 @@ namespace
 		const EExploreSiteResult Check = XWExploration::CanStart(World, Site, Leader, Members);
 		if (Check != EExploreSiteResult::Ok) { XW_DEV_LOG(TEXT("Explore: %s"), GetExploreSiteResultId(Check)); return; }
 		const int32 Errand = XWExploration::Start(World, Site, Leader, Members, FNetNode::Of(Leader));
-		XW_DEV_LOG(TEXT("Explore: errand %d started (a chapter takes %d turns on site; use XW.Turn.Step)"), Errand, XWExploration::GetParams().ChapterTurns);
+		XW_DEV_LOG(TEXT("Explore: errand %d started (the guardian fight starts when the team arrives; use XW.Turn.Step)"), Errand);
 		Mode->RefreshViewForDev();
 	}
 
-	void ExploreChooseCmd(const TArray<FString>& Args)
+	void ExploreWithdrawCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Explore.Choose <site> <choice Id | Withdraw> (the chapter waiting for the player)")); return; }
+		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Explore.Withdraw <site> (call the team back; the guardian stays)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
-		FString Why;
-		const bool bOk = XWExploration::Choose(World, ParseSite(World, Args[0]), FName(*Args[1]), &Why);
-		XW_DEV_LOG(TEXT("Explore choose: %s %s"), bOk ? TEXT("ok") : TEXT("failed"), *Why);
+		const bool bOk = XWExploration::Withdraw(World, ParseSite(World, Args[0]));
+		XW_DEV_LOG(TEXT("Explore withdraw: %s"), bOk ? TEXT("ok") : TEXT("no team there"));
 		Mode->RefreshViewForDev();
 	}
 
@@ -1596,15 +1595,10 @@ namespace
 			for (FCivilizationHandle H : S.KnownBy)
 			{
 				const FCivilization* C = World.GetEntities().FindCivilization(H);
-				Known += FString::Printf(TEXT(" %s %d/%d"), C ? *C->Name : TEXT("?"), XWExploration::GetProgress(S, H).Chapter, XWExploration::GetChapterCount(S));
+				Known += FString::Printf(TEXT(" %s"), C ? *C->Name : TEXT("?"));
 			}
-			TArray<FExploreChoiceView> Choices;
-			XWExploration::GetChoices(World, S, Choices);
-			FString Waiting;
-			if (S.bAwaitPlayer || S.Memorial != INDEX_NONE) { for (const FExploreChoiceView& V : Choices) { Waiting += TEXT(" ") + V.Id.ToString(); } }
-			XW_DEV_LOG(TEXT("  #%d %s %s, difficulty %d, tile (%d, %d)%s%s%s%s"), S.Id, GetExploreSiteKindId(S.Kind), *S.Template.ToString(), S.Difficulty, At.Col, At.Row,
-				S.bDone ? TEXT(", done") : TEXT(""), S.Errand != INDEX_NONE ? *FString::Printf(TEXT(", errand %d"), S.Errand) : TEXT(""),
-				Waiting.IsEmpty() ? TEXT("") : *(TEXT(", waiting for:") + Waiting), *Known);
+			XW_DEV_LOG(TEXT("  #%d %s %s, difficulty %d, tile (%d, %d), guardian blood %.0f%s%s, known by:%s"), S.Id, GetExploreSiteKindId(S.Kind), *S.Template.ToString(), S.Difficulty, At.Col, At.Row,
+				XWExploration::GetGuardianBlood(World, S), S.bDone ? TEXT(", done") : TEXT(""), S.Errand != INDEX_NONE ? *FString::Printf(TEXT(", errand %d"), S.Errand) : TEXT(""), *Known);
 		}
 	}
 
@@ -1613,27 +1607,21 @@ namespace
 		AXWDemoGameMode* Mode = GetMode();
 		if (!Mode) { return; }
 		const FXWWorld& World = *Mode->GetSimWorldForDev();
-		XW_DEV_LOG(TEXT("%d landmarks on this map (exploration difficulty / chapters; progress per civ):"), World.GetGenResult().Landmarks.Num());
+		XW_DEV_LOG(TEXT("%d landmarks on this map (guardian tier and blood):"), World.GetGenResult().Landmarks.Num());
 		for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
 		{
 			const FLandmarkDef* Def = XWLandmarks::Find(Inst.DefId);
 			const FExploreSite* Site = XWExploration::FindWonderSite(World, Inst.DefId);
 			const int32 Tier = Site ? Site->Difficulty : 0;
-			const int32 Chapters = Site ? XWExploration::GetChapterCount(*Site) : 0;
 			FString Progress;
-			World.GetEntities().ForEachCivilization([&](FCivilizationHandle H, const FCivilization& Civ)
-			{
-				const int32 N = Site ? XWExploration::GetProgress(*Site, H).Chapter : 0;
-				if (N > 0) { Progress += FString::Printf(TEXT(" %s %d/%d"), *Civ.Name, N, Chapters); }
-			});
 			if (Site && Site->bDone)   // 先探完的拿走术式，之后关闭
 			{
 				const FCivilization* Winner = World.GetEntities().FindCivilization(Site->DoneBy);
 				Progress += FString::Printf(TEXT(", taken by %s and closed"), Winner ? *Winner->Name : TEXT("a fallen civilization"));
 			}
 			const FHexOffset At = Inst.Tiles.Num() > 0 ? World.GetGrid().ToOffset(Inst.Tiles[0]) : FHexOffset();
-			XW_DEV_LOG(TEXT("  %s %s %s, difficulty %d, %d chapters, tile (%d, %d)%s"), *Inst.DefId.ToString(), Def ? *Def->DisplayName : TEXT("?"),
-				Def ? GetLandmarkClassName(Def->Class) : TEXT("?"), Tier, Chapters, At.Col, At.Row, *Progress);
+			XW_DEV_LOG(TEXT("  %s %s %s, difficulty %d, guardian blood %.0f, tile (%d, %d)%s"), *Inst.DefId.ToString(), Def ? *Def->DisplayName : TEXT("?"),
+				Def ? GetLandmarkClassName(Def->Class) : TEXT("?"), Tier, Site ? XWExploration::GetGuardianBlood(World, *Site) : 0.0f, At.Col, At.Row, *Progress);
 		}
 	}
 
@@ -3885,7 +3873,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "Lists the capital vault (with #index). Usage: XW.Vault [civ]", VaultShow)
 	XW_DEV_COMMAND(GXWDevPromote, "XW.Promote", "Promotes by consuming appeasements (mortal to initiate for now; one tier higher gives a perfect promotion) and chooses a god skill. Usage: XW.Promote <person> <city> <god skill> <#appeasement...>", PromoteCmd)
 	XW_DEV_COMMAND(GXWDevExploreStart, "XW.Explore.Start", "Sends a team to explore a site (L5d). Usage: XW.Explore.Start <site> <leader> [members...]", ExploreStartCmd)
-	XW_DEV_COMMAND(GXWDevExploreChoose, "XW.Explore.Choose", "Picks the choice of the chapter waiting for the player. Usage: XW.Explore.Choose <site> <choice | Withdraw>", ExploreChooseCmd)
+	XW_DEV_COMMAND(GXWDevExploreWithdraw, "XW.Explore.Withdraw", "Calls the exploring team back (the guardian stays). Usage: XW.Explore.Withdraw <site>", ExploreWithdrawCmd)
 	XW_DEV_COMMAND(GXWDevExploreReveal, "XW.Explore.Reveal", "Lets a civ find exploration sites. Usage: XW.Explore.Reveal <civ index> [site]", ExploreRevealCmd)
 	XW_DEV_COMMAND(GXWDevExploreList, "XW.Explore.List", "Lists exploration sites. Usage: XW.Explore.List", ExploreListCmd)
 	XW_DEV_COMMAND(GXWDevLandmarkList, "XW.Landmark.List", "Lists landmarks on this map (tier, stages, trial progress per civ)", LandmarkListCmd)

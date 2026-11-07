@@ -105,10 +105,8 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 	const FExploreSite* Site = XWExploration::FindWonderSite(World, State.Landmark);
 	if (!P || !Def || !Site) { return; }
 	Out.bValid = true;
-	const int32 Chapters = XWExploration::GetChapterCount(*Site);
-	const int32 Chapter = FMath::Min(XWExploration::GetProgress(*Site, P->Civilization).Chapter, Chapters - 1);
-	Out.Title = XWText::Fmt(TEXT("ExplorePanel.Title"), TEXT("Landmark"), FText::FromString(Def->DisplayName), TEXT("Difficulty"), XWText::Int(Site->Difficulty), TEXT("Chapter"), XWText::Int(Chapter + 1), TEXT("Chapters"), XWText::Int(Chapters));
-	Out.Stage = XWText::Fmt(TEXT("ExplorePanel.Stage"), TEXT("Turns"), XWText::Int(XWExploration::GetParams().ChapterTurns), TEXT("Minus"), XWText::Num(XWExploration::GetParams().DifficultyStep * Site->Difficulty));
+	Out.Title = XWText::Fmt(TEXT("ExplorePanel.Title"), TEXT("Landmark"), FText::FromString(Def->DisplayName), TEXT("Difficulty"), XWText::Int(Site->Difficulty));
+	Out.Stage = XWText::Fmt(TEXT("ExplorePanel.Stage"), TEXT("Danger"), XWText::Get(TEXT("Explore.Wonder.Danger")), TEXT("Blood"), XWText::Num(XWExploration::GetGuardianBlood(World, *Site)));
 
 	auto Row = [&World](FPersonHandle H, bool bLeader, bool bSelected)
 	{
@@ -130,19 +128,8 @@ void XWTrialPanel::Build(const FXWWorld& World, const FXWTrialState& State, FXWT
 	Team.Append(State.Companions);
 	Out.Chance = XWExploration::EstimateChance(World, Site->Id, Team);
 	Out.ChanceText = XWText::Fmt(TEXT("ExplorePanel.Chance"), TEXT("Percent"), XWText::Num(Out.Chance * 100.0f), TEXT("Count"), XWText::Int(Team.Num()));
-	Out.Fail = XWText::Fmt(TEXT("ExplorePanel.Fail"), TEXT("Amount"), XWText::Num(XWExploration::GetParams().BadDivinityPerDifficulty * Site->Difficulty));
-	TArray<FString> Gifts;
-	for (const FLandmarkInstance& Inst : World.GetGenResult().Landmarks)
-	{
-		if (Inst.DefId != State.Landmark) { continue; }
-		for (FName Skill : Inst.RewardSkills)
-		{
-			const FNeutralSkillDef* SkillDef = XWNeutralSkills::Find(Skill);
-			Gifts.Add(XWText::Fmt(TEXT("TrialPanel.RewardSkill"), TEXT("Grade"), FText::FromString(SkillDef ? GetSkillGradeName(SkillDef->Grade) : TEXT("?")), TEXT("Skill"), FText::FromString(SkillDef ? SkillDef->Name : Skill.ToString())));
-		}
-		break;
-	}
-	Out.Reward = XWText::Fmt(TEXT("ExplorePanel.Reward"), TEXT("Gifts"), FText::FromString(Gifts.Num() > 0 ? FString::Join(Gifts, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("TrialPanel.NoReward"))));
+	Out.Fail = XWText::Fmt(TEXT("ExplorePanel.Fail"), TEXT("Years"), XWText::Int(XWExploration::GetParams().FightTurnsMax));
+	Out.Reward = XWText::Str(TEXT("ExplorePanel.Reward"));
 
 	const EExploreSiteResult R = XWExploration::CanStart(World, Site->Id, State.Person, State.Companions);
 	Out.bCanTry = R == EExploreSiteResult::Ok;

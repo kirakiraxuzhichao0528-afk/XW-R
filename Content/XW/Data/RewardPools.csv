@@ -1,14 +1,12 @@
 ﻿# 奖池（第一版落地 L1b，骨架「差事」）：差事、神谕、探索办成后按评价抽奖，一行一个条目。Tags：带哪些标签（用 | 分开），使用方按标签要；Yield：给哪种（Gold / Divinity / Faith，道具类的条目 L5b、L5d 加）；Amount：给多少；Weight*：普通 / 中等 / 上等 / 完美四档评价各自的权重（0 = 这一档抽不到）
 # Item（第一版落地 L5b）：道具类的条目填 Appeasement 安抚物 / Equipment 装备 / Research 研究（Yield 空着），由使用方按自己的规则发（神谕：安抚物与装备的品级 = 档位 + 评价修正，研究按档位推进在研的星）；神谕抽到 Divinity 时给 档位 × Oracle.DivinityPerTier、从下令的神身上扣，别的 Yield 给 Amount × 档位
 # 现在只有占位行，内容在 L5b 神谕、L5d 探索时填
-Id,Tags,Yield,Amount,Item,WeightCommon,WeightMedium,WeightHigh,WeightPerfect
-InspectSmall,Inspect,Gold,105,,4,3,2,1
-InspectLarge,Inspect,Gold,315,,1,2,3,4
-WatchSmall,Watch,Divinity,10,,4,3,2,1
-WatchLarge,Watch,Divinity,30,,1,2,3,4
+Id,Tags,Yield,Amount,Item,WeightCommon,WeightMedium,WeightHigh,WeightPerfect,Grade
+InspectSmall,Inspect,Gold,105,,4,3,2,1,
+InspectLarge,Inspect,Gold,315,,1,2,3,4,
+WatchSmall,Watch,Divinity,10,,4,3,2,1,
+WatchLarge,Watch,Divinity,30,,1,2,3,4,
 # 神谕（第一版落地 L5b，数是占位）：普通、中等多给研究与神性，上等、完美多给安抚物与装备
-# 探索（第一版落地 L5d，数是占位）：标签 Explore.<种类>，按探索点的模板抽；Item 多了 Blueprint 构筑图纸（难度 1 ~ 2 给 D 级，3 起给 C 级）、LeafMap 一卷秘藏神启（首都附近的落叶之地）、Clue 一条线索（差事记下，L8a 读）；安抚物的品级行 = 难度 + 评价修正；Yield 的条目给 Amount × 难度。各处的固定收获（神迹的 A 级构筑术式、异象之地的神性与注视、海渊的回声）不在这里
-ExploreWonderAppeasement,Explore.Wonder,,0,Appeasement,8,8,8,8
-ExploreWonderBlueprint,Explore.Wonder,,0,Blueprint,2,2,3,3
-ExploreWonderClue,Explore.Wonder,,0,Clue,2,2,1,1
-ExploreWonderDivinity,Explore.Wonder,Divinity,20,,2,2,2,1
+# 探索（2.0 落地 B2-8，数是占位）：标签 Explore.<种类>，按探索点的模板抽一次；神迹只发构筑图纸：两条 A 级或一条 S 级（同一档，世界构造第 2 层优化），不发安抚物、宝图、线索、神性。Grade：构筑图纸给哪一品级（只有 Item 是 Blueprint 的行写）；S 级池子空了（第一版没开 S）换成两条 A
+ExploreWonderBlueprintA,Explore.Wonder,,2,Blueprint,2,2,2,2,A
+ExploreWonderBlueprintS,Explore.Wonder,,1,Blueprint,1,1,1,1,S

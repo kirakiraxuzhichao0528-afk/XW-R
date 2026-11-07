@@ -256,20 +256,11 @@ Landmark,DefensePercentPerPoint,3,神迹「在此防御 ±N」每 1 点少受多
 Landmark,VisitRecoveryPerTurn,40,到过回春泉的人在任何文明的城的领土里每回合回多少神性（2.0 落地 B0：一回合一年，原 10，×4）
 Landmark,AdjacentDistrictProductionPercent,50,神迹相邻格上建区域，投入的生产力多几 %
 Exploration,CondensePieces,1,圣地项目「凝固理性」一次交几件安抚物（底子；L9c 增强挂星 2026-10-31 用户定：本国点亮星「天穹之眼」再 +1，效果 CondensePieces；原 G11 谁都 2 件）
-Exploration,ChapterTurns,1,探索：一章在探索点上待几回合（第一版落地 L5d，数是占位）（2.0 落地 B0：一回合一年，原 2，÷4）
-Exploration,DeadlinePerChapter,2,探索：差事的期限 = 剩下的章数 × 这么多回合（一章最少 2 回合，判定常要两三次）（2.0 落地 B0：一回合一年，原 6，÷4）
+Exploration,Deadline,6,探索：差事的期限（年），走过去加和守卫打完（2.0 落地 B2-6 不再分章；原 3 章 × 2 年）
 Exploration,MaxTeam,4,探索：一队最多几人
-Exploration,DieSides,10,探索判定的骰子几面（照 Stellaris 考古：骰子 + 四维平均 ÷ 除数 + 线索 + 选择的加减 − 难度 × 步长）
-Exploration,AttributeDivisor,5,探索判定：队里在场的人那几项四维的平均除以几
-Exploration,DifficultyStep,3,探索判定：每一级难度扣几
-Exploration,ClueLine,8,探索判定：到这个数拿到一条线索（之后这一章每次 +1）
-Exploration,BreakLine,14,探索判定：到这个数突破下一章（线索清零）
-Exploration,BadDieMax,2,探索：没进展时骰子掷到这个数以下出坏事（异象之地再 +2）
-Exploration,BadDivinityPerDifficulty,10,探索的坏事：在场每人掉 难度 × 这么多神性（进伤兵池，最少留 1）
-Exploration,DreadTerror,10,探索：读到可怕的章，在场每人恐惧 + 可怕程度 × 这么多（心气跟着降；崩溃、振奋随 L7b）
-Exploration,KeyWaitTurns,2,探索：关键处的请示、等主角亲自选，几回合没定就照队长的（2.0 落地 B0：一回合一年，原 6，÷4）
-Exploration,FightTurnsMax,2,探索：打的选择开打满这么多回合还没打赢算输（这一章没进展，守卫留着）（2.0 落地 B0：一回合一年，原 6，÷4）
-Exploration,SeeRadius,2,探索：本国的人走到几格内自己看见探索点（神迹、海渊、异象之地）
+Exploration,BadDivinityPerDifficulty,10,落叶之地没过的坏事：掉 难度 × 这么多神性（进伤兵池，最少留 1；FallenLeafKinds.csv 的 HurtChance）
+Exploration,FightTurnsMax,2,探索：和守卫开打满这么多年还没打赢算输（差事失败，守卫带着伤留着；2.0 落地 B2-6。一年只打一轮，神迹战一回合打几轮等 B8）
+Exploration,SeeRadius,2,探索：本国的人走到几格内自己看见探索点（神迹）
 Exploration,DreamReveal,2,探索：星「藏宝之梦」点亮时揭开离首都最近的几处
 Exploration,LeafPerYear,6,探索：理性之树每年落几处落叶之地（2.0 落地 B2-5，占位，同 model_world.py 的 LEAF_SITES）；挑格按 LeafRings.csv 离树几格的圈权重，难度也照圈
 Exploration,LeafFirstYear,1,探索：从第几年起每年落（第 0 年开局不落）

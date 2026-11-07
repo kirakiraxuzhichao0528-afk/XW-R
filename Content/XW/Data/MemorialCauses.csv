@@ -35,6 +35,5 @@ Disaster,Report,No,0,30,Routine,Yes,No
 ReliefRequest,Request,No,2,0,Routine,No,Yes
 DisasterOmen,Report,No,0,0,Divine,Yes,No
 SacrificePlea,Request,Yes,1,0,Divine,No,Yes
-ExploreChoice,Request,No,2,0,Errand,No,Yes
 AllyCall,Request,Yes,1,0,Foreign,No,No
 ForeignAlliance,Request,No,2,0,Foreign,No,No

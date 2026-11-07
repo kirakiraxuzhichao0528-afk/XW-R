@@ -276,7 +276,6 @@ MapLabel.Mark.Flood,洪
 MapLabel.Mark.Drought,旱
 MapLabel.Work,{Item} · 在建 {Stage} / 3
 MapLabel.Site.Difficulty,难度 {Level}
-MapLabel.Site.Chapter,第 {Chapter} / {Total} 章
 MapLabel.Site.Team,{Name}探索中
 MapLabel.Site.OtherTeam,他国人物在探索
 MapLabel.Site.Idle,无人探索
