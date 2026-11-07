@@ -44,7 +44,6 @@
 #include "World/Equipping.h"
 #include "World/Wonders.h"
 #include "World/TradeRoutes.h"
-#include "World/Camps.h"
 #include "World/Regime.h"
 #include "World/Offices.h"
 #include "World/Policies.h"
@@ -595,8 +594,8 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		God.Pathway = Pathway.Id;
 		God.State = EGodState::Outer;   // ⏳ 开局都还是旧日
 
-		// ⭐⭐ 一律从场外起步 —— ⚠️ 下面绑定时才会有几位被拉上天。
-		God.Presence = EGodPresence::Beyond;
+			// 真开局：六位旧日开局就在天上（两层屏障之间，2.0 落地 B1-11，世界构造第五节）；直开局一律从场外起步，下面绑定时才把几位拉上天
+		God.Presence = bBindToCivilizations ? EGodPresence::Beyond : EGodPresence::Star;
 
 		// ⚠️⚠️ 神的理性**必须从池子里取**（M6.2-3 起神进了守恒账本）。
 		//    ⭐ 早先这里是直接写 `= InitialGodReason` —— 凭空造理性。
@@ -2161,11 +2160,12 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			return true;
 		};
 
-		// 排队的人（2c 起排在夫妻生孩子之后；第一版落地 L5c 起队列在关系网络「排队入城」）：队首取一个还有效的人
-		auto TakeImmigrant = [this, CityHandle](FPersonHandle& Out) -> bool
+		// 亚当生一个人（2.0 落地 B1-12）：没有能生的夫妻、亚当还在生时；出生池先用
+		bool bAdamFromPool = false;
+		FAppearance AdamAppearance;
+		auto AdamBear = [this, &bAdamFromPool, &AdamAppearance](FPerson& Out) -> bool
 		{
-			Out = XWCamps::PopImmigrant(*this, CityHandle);
-			return Out.IsSet();
+			return XWAdam::BearForCity(*this, Out, bAdamFromPool, AdamAppearance);
 		};
 
 		// ⭐ 外部的增长修正 = **安宁度 × 忠诚度**
@@ -2177,14 +2177,14 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			ExternalGrowth *= GetSerenityEffect(XWSerenity::ComputeCityMorale(CityHandle, *this).Level).GrowthMultiplier;   // 民心分档（1e-1）
 		}
 
-		bool bImmigrant = false;
+		bool bAdamBorn = false;
 		const int32 PopBefore = Cities.Find(CityHandle) ? Cities.Find(CityHandle)->GetPopulation() : 0;
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams, ReasonParams,
 			ExternalGrowth,
 			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）、教义 · 新生（5c）
 			0.0f,   // 长人后留粮（蛇巢粮仓 2026-11-08 随神的特色删，D3-1）
-			BearChild, TakeImmigrant, Newborn, bBorn, bImmigrant);
+			BearChild, AdamBear, Newborn, bBorn, bAdamBorn);
 		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
 		{
 			const FPersonHandle Victim = XWCityGrowth::PickStarveVictim(*this, CityHandle);
@@ -2206,24 +2206,24 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XW_TICK(XWEvents::Note(*this, MoveTemp(Pop)));
 		}
 
-		if (bImmigrant && Newborn.IsSet())
+		if (bAdamBorn && Newborn.IsSet())   // 亚当生的（B1-12）：记亚当为父、对王信任忠诚小 +；出生池里的人带作者版外观
 		{
+			if (bAdamFromPool) { Appearances.Add(Newborn, AdamAppearance); }
+			XW_TICK(XWAdam::OnBornForCity(*this, Newborn, CityHandle));
 			const FPerson* Joined = Entities.FindPerson(Newborn);
-			const FCity* JoinedCity = Cities.Find(CityHandle);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s entered the city after queueing and became a citizen of %s."),
-				Joined ? *Joined->Name : TEXT("?"),
-				JoinedCity ? *JoinedCity->Name : TEXT("?"));
+			UE_LOG(LogTemp, Log, TEXT("[XW] Adam bore %s into %s"), Joined ? *Joined->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
 		}
 
 		// 孩子落地（2c）：记父母、继承信仰度、混外观
 		if (bBorn && Newborn.IsSet())
 		{
 			XW_TICK(XWFamily::OnChildBorn(*this, Newborn, BirthFather, BirthMother, GetRandom(EXWRandom::Birth)));
+			XWAdam::OnFirstChild(*this, Newborn);   // 全世界第一个孩子：亚当停下（B1-12）
 			const FPerson* Kid = Entities.FindPerson(Newborn);
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
 		}
 
-		if (!bImmigrant && Newborn.IsSet()) { XWEvents::Signal(*this, TEXT("Born"), Newborn); }   // 碎片剧情（A-3f1）；在记父母之后发（神注视读父母，3c-2a）
+		if (Newborn.IsSet()) { XWEvents::Signal(*this, TEXT("Born"), Newborn); }   // 碎片剧情（A-3f1）；在记父母之后发（神注视读父母，3c-2a）
 	}
 
 	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的每回合结算（守军上位、城墙修复）随 `CityDefense` 删除。
@@ -2256,14 +2256,12 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWOuterGods::TickApproach(*this));
 
 	// 族群与营地（第一版落地 L5c，取代游荡）：队散了的放回地图、开国者走向城址、信徒与认同够了的人排进入城队列、营地吃饭
-	XW_TICK(XWCamps::TickCamps(*this));
 
 	// ⭐⭐ 呓语（XY-5）—— ⚠️ 放在逼近**之后**：
 	//    ⭐ 这一回合刚降临、刚投影的神，当回合就开始发呓语。
 	//    ⚠️ 放在前面的话，每位神都会白白少影响一回合 ——
 	//       ⭐⭐ 而那点差别**看不出来**，只会让"满 10 回合"变成 11。
 	//    ⚠️ 也在文明诞生**之前**：满 10 回合的人这一回合就该能去建城（XY-7）。
-	XW_TICK(XWOuterGods::TickWhisper(*this));
 
 	// ⭐⭐ 文明的生与灭（M6.6-4，L1-0）——
 	//    ⚠️ 放在外神逼近**之后**：这一回合刚降临的神有可能立刻被信奉。

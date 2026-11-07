@@ -197,7 +197,6 @@
 | `XWCore:World/Bonds` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `XWCore:World/BuildingModifiers` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/BuildingPosts` | [LAND.Districts](ECON/建筑.md) |
-| `XWCore:World/Camps` | [YOG.CivBirth](GODS/开局与建国.md) |
 | `XWCore:World/Captives` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `XWCore:World/CityBorders` | [LAND.City](ECON/城市.md) |

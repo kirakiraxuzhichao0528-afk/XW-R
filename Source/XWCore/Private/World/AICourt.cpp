@@ -23,7 +23,6 @@
 #include "World/Aging.h"
 #include "World/Authority.h"
 #include "World/Bonds.h"
-#include "World/Camps.h"
 #include "World/Captives.h"
 #include "World/CityPlans.h"
 #include "World/Commands.h"
@@ -101,7 +100,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		/** 别国的王与二级以上职位（密谕、联姻的对象） */
 		TArray<FPersonHandle> Foreign;
 		/** 本国关着的别国人、被别国关着的本国人、营地里的族人 */
-		TArray<FPersonHandle> Held, OursHeld, Campers;
+		TArray<FPersonHandle> Held, OursHeld;
 		float Gold = 0.0f, Divinity = 0.0f, Legitimacy = 50.0f, Unrest = 0.0f;
 		bool bThreatened = false;
 		bool bMilitary = false;
@@ -262,11 +261,9 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				if (Captor == Civ && P.Civilization != Civ) { Out.Held.Add(H); }
 				else if (P.Civilization == Civ && Captor.IsSet() && Captor != Civ) { Out.OursHeld.Add(H); }
 			}
-			else if (!P.Civilization.IsSet() && XWCamps::GetClan(World, H).IsSet() && XWLifeStage::IsAdult(P)) { Out.Campers.Add(H); }
 		});
 		Out.Held.Sort();
 		Out.OursHeld.Sort();
-		Out.Campers.Sort();
 	}
 
 	// --- 外交态度 --------------------------------------------------------------------
@@ -995,17 +992,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 	}
 
-	void FillShelter(const FXWWorld& World, const FCourt& C, const FEdictDef& Def, TArray<FAICandidate>& Out)
-	{
-		for (FPersonHandle H : C.Campers)
-		{
-			FXWCommand Cmd = EdictCommand(C, Def);
-			Cmd.Target = H;
-			Add(Out, FNetNode::Of(H), Cmd, 1.0f, TMap<FName, float>());
-			if (Out.Num() >= 3) { return; }   // 一回合看前几个就够
-		}
-	}
-
 	// 神谕
 
 	bool EdictOpen(const FXWWorld& World, const FCourt& C, const FEdictDef& Def);
@@ -1302,7 +1288,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{ TEXT("Training"), &FillTraining }, { TEXT("Watch"), &FillWatch },
 			{ TEXT("Bribe"), &FillForeignPerson }, { TEXT("SowDiscord"), &FillForeignPerson }, { TEXT("Proxy"), &FillForeignPerson }, { TEXT("Honeytrap"), &FillForeignPerson },
 			{ TEXT("Assassinate"), &FillForeignPerson }, { TEXT("Scandal"), &FillForeignPerson }, { TEXT("Hostage"), &FillForeignPerson },
-			{ TEXT("Rumor"), &FillForeignCiv }, { TEXT("Incite"), &FillForeignCiv }, { TEXT("ReleaseHostage"), &FillReleaseHostage }, { TEXT("Shelter"), &FillShelter },
+			{ TEXT("Rumor"), &FillForeignCiv }, { TEXT("Incite"), &FillForeignCiv }, { TEXT("ReleaseHostage"), &FillReleaseHostage },
 			{ TEXT("DeclareWar"), &FillWar }, { TEXT("SurpriseWar"), &FillWar }, { TEXT("HolyWar"), &FillWar }, { TEXT("MakePeace"), &FillPeace },
 			{ TEXT("Guard"), &FillForeign }, { TEXT("LiftGuard"), &FillForeign }, { TEXT("Alliance"), &FillForeign }, { TEXT("BreakAlliance"), &FillForeign },
 			{ TEXT("MarketTrade"), &FillForeign }, { TEXT("Teach"), &FillForeign }, { TEXT("Aid"), &FillForeign }, { TEXT("Loan"), &FillForeign },

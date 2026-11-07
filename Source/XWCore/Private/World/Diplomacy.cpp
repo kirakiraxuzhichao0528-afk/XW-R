@@ -592,7 +592,8 @@ EDiploOrderResult CanIssue(const FXWWorld& World, FCivilizationHandle By, FCivil
 	const EDiplomaticState State = XWRelations::GetState(Entities, By, Target);
 	const FDiplomaticTie* Tie = XWRelations::FindTie(Entities, By, Target);
 	const bool bWarOrder = Order == EDiploOrder::FormalWar || Order == EDiploOrder::SurpriseWar || Order == EDiploOrder::HolyWar;
-	if (bWarOrder && !World.IsPlayerControlled(By) && World.IsPlayerControlled(Target) && World.GetCurrentTurn() < World.YogStartParams.GraceTurns)
+	// 宽限（2.0 落地 B1-13，汇总第 17 条甲：6 国各一两个人）：护犹格照旧；真开局（亚当生人的开局）别国之间也护；玩家自己宣战不拦
+	if (bWarOrder && !World.IsPlayerControlled(By) && (World.IsPlayerControlled(Target) || World.CivBirthParams.bHumanEmergence) && World.GetCurrentTurn() < World.YogStartParams.GraceTurns)
 	{
 		return EDiploOrderResult::InTruce;   // 开局宽限（第一版落地 L8a，用户定乙）：前几回合别国不对犹格文明宣战，按停战算
 	}

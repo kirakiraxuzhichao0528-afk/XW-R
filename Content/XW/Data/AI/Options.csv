@@ -77,7 +77,6 @@ King.Edict,Rumor,0,0.8,E.Hostile | K.Sly,Turn,No,Yes,敕令：散布谣言抹黑
 King.Edict,Incite,0,0.6,E.Hostile | K.Sly | K.Bold,Turn,No,Yes,敕令：煽动敌对之国的分城
 King.Edict,ReleaseHostage,0,0.4,K.Kind,Turn,No,Yes,敕令：放了人质
 King.Edict,Mediate,0,0.8,K.Kind | K.Warm,Turn,No,Yes,敕令：调解（L8c5t）：本国两个互相有仇怨的人（神谕「节制」要的）
-King.Edict,Shelter,0,0.8,K.Kind | K.Ambitious,Turn,No,Yes,敕令：收留营地里的族人
 King.Edict,DeclareWar,0,2,K.Bold | K.Honest,Turn,No,Yes,敕令：宣战：敌对、实力比 ≥ WarPowerRatio、再有一条理由（方针军事 / 王记对方王的仇 / 神谕要打击它，用户定 3 甲；神谕要打击的进志向档）
 King.Edict,SurpriseWar,0,1.5,K.Bold | K.Sly,Turn,No,Yes,敕令：偷袭：同宣战
 King.Edict,HolyWar,0,1.5,K.Bold | K.Devout,Turn,No,Yes,敕令：圣战：同宣战，对方主神不同

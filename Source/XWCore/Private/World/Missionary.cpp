@@ -3,7 +3,6 @@
 #include "World/Missionary.h"
 #include "World/Errands.h"
 #include "World/Bonds.h"
-#include "World/Camps.h"
 #include "World/Network.h"
 #include "World/Governor.h"
 #include "World/Serenity.h"
@@ -362,7 +361,7 @@ int32 TickKinFaith(FXWWorld& World)
 		const FPerson* Person = World.GetEntities().FindPerson(H);
 		if (!Person || Person->IsMonster() || H == World.Adam) { continue; }
 		const FCityHandle City = World.GetCities().GetCityOf(H);
-		const FNetNode Group = City.IsSet() ? FNetNode::Of(City) : (!Person->Civilization.IsSet() ? XWCamps::GetClan(World, H) : FNetNode());
+		const FNetNode Group = City.IsSet() ? FNetNode::Of(City) : FNetNode();   // 只算同城（营地与族群 2.0 落地 B1-11 删了）
 		if (Group.IsSet()) { Groups.FindOrAdd(Group).Add(H); }
 	}
 	struct FPush { FPersonHandle Who; FGodHandle God; float Amount; };
@@ -379,7 +378,6 @@ int32 TickKinFaith(FXWWorld& World)
 				const FPerson* Other = World.GetEntities().FindPerson(O);
 				if (O == H || !Other || !Other->MainGod.IsSet()) { continue; }
 				float Care = XWBonds::GetCare(World, H, O);
-				if (G.Key.Kind == ENetNodeKind::Organization) { Care = FMath::Max(Care, P.ClanCare); }   // 同一族群 = 一个家
 				if (Care <= 0.0f) { continue; }
 				const bool bLover = XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("Lover"), FNetNode::Of(O)) || XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("Soulmate"), FNetNode::Of(O)) || XWNetwork::HasLabel(World, FNetNode::Of(H), TEXT("Spouse"), FNetNode::Of(O));
 				Sum.FindOrAdd(Other->MainGod) += Care / 100.0f * P.KinFaithPerYear * (bLover ? P.KinLoverMultiplier : 1.0f);

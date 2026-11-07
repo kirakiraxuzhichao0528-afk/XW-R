@@ -209,18 +209,6 @@ namespace
 			if (bOwn) { Lines.Add(XWLens::DescribeCityFaith(World, H)); }   // 本国的城才给人数（别国等外交情报，用户 10-11 定）
 			if (City->UnrestGod.IsSet()) { if (const FGod* U = World.GetGods().Find(City->UnrestGod)) { Lines.Add(XWText::Fmt(TEXT("Lens.Unrest"), TEXT("God"), FText::FromString(U->Name))); } }
 		}
-		// 外神的呓语圈（犹格没有）
-		const int32 Radius = XWOuterGods::GetWhisperRadius(World);
-		World.GetGods().ForEachGod([&](FGodHandle H, const FGod& G)
-		{
-			if (G.bIsPlayerGod || !G.HasProjection() || !G.IsAlive()) { return; }
-			FXWLensRing& Ring = Out.Rings.AddDefaulted_GetRef();
-			Ring.Id = FName(*FString::Printf(TEXT("Lens.Murmur.%d"), H.Index));
-			World.GetGrid().GetSpiral(G.ProjectionTile, Radius, Ring.Tiles);
-			Ring.Color = XWLens::GodColor(H, 0.8f);
-			TArray<FString>& Lines = Out.Hover.FindOrAdd(G.ProjectionTile);
-			Lines.Add(XWText::Fmt(TEXT("Lens.MurmurRing"), TEXT("God"), FText::FromString(G.Name), TEXT("Radius"), XWText::Int(Radius)));
-		});
 	}
 }
 

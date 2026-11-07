@@ -96,10 +96,6 @@
 				},
 				{
 					"type": "Edict",
-					"id": "Shelter"
-				},
-				{
-					"type": "Edict",
 					"id": "EnactPolicy"
 				},
 				{

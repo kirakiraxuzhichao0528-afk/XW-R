@@ -31,7 +31,9 @@
 #include "Movement/HexPathfinder.h"
 #include "World/WorldEvents.h"
 #include "Core/XWText.h"
-#include "World/Camps.h"
+#include "World/Adam.h"
+#include "World/Kin.h"
+#include "Core/XWParams.h"
 
 const TCHAR* GetCivBirthSeedName(ECivBirthSeed Seed)
 {
@@ -585,23 +587,22 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 	const FPerson* Founder = World.GetEntities().FindPerson(FounderHandle);
 	if (!Founder || !Founder->IsOnMap()) { return INDEX_NONE; }
 
-	const FGod* God = World.GetGods().Find(Founder->MainGod);
-	if (!God || !God->HasProjection()) { return INDEX_NONE; }
-
 	const FHexGrid& Grid = World.GetGrid();
-	const int32 Range = XWOuterGods::GetWhisperRadius(World)
-		+ FMath::Max(0, World.CivBirthParams.FounderSearchExtraRings);
+	const int32 Range = FMath::Max(1, World.CivBirthParams.FounderSearchRadius);   // 以他自己为中心（2.0 落地 B1-11）
 
 	struct FCandidate { int32 Tile = INDEX_NONE; float Score = 0.0f; int32 Distance = 0; };
 	TArray<FCandidate> Candidates;
 
+	// 近处没有合法城址（海边、小岛）就把圈放大一倍再找，最多两次（2.0 落地 B1-11：始祖不再落在投影附近，落脚处可能偏）
 	TArray<int32> Disk;
-	Grid.GetSpiral(God->ProjectionTile, Range, Disk);
+	for (int32 Grow = 0; Grow < 3 && Candidates.Num() == 0; ++Grow)
+	{
+	Grid.GetSpiral(Founder->TileIndex, Range << Grow, Disk);
 	for (int32 Cell : Disk)
 	{
 		// ⭐⭐ 与建城**同一个**合法判定 —— ⚠️ 选址与建城各判一套的话，
 		//    会出现「城址选得出来、走到了却建不成」（旧代码里专门有一条 Error 防这个）。
-		if (!World.GetCities().IsValidCitySite(Cell, World.GetMap(), Grid, World.CityParams))
+		if (!World.GetCities().IsValidCitySite(Cell, World.GetMap(), Grid, World.CityParams) || World.GetGenResult().TreeRootTiles.Contains(Cell))   // 树根不建城（2.0 落地 B1-11；B2 做成浮空地块）
 		{
 			continue;
 		}
@@ -609,6 +610,7 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 		if (bSkipOccupied && Cell != Founder->TileIndex && !World.CanStandAt(FounderHandle, Cell)) { continue; }
 		Candidates.Add({ Cell, ScoreCitySite(Cell, World),
 			Grid.GetDistance(Founder->TileIndex, Cell) });
+	}
 	}
 
 	Candidates.Sort([](const FCandidate& A, const FCandidate& B)
@@ -620,7 +622,7 @@ int32 ChooseFounderSite(FPersonHandle FounderHandle, FXWWorld& World, bool bSkip
 
 	// ⚠️ 从高分往下试，取第一个**走得到**的 —— ⭐ 另一块岛上的高分城址对他没用。
 	//    ⚠️ 只试前 10 个：每试一个就是一次全图寻路，而 217 个候选全试一遍不值得。
-	for (int32 Index = 0; Index < FMath::Min(10, Candidates.Num()); ++Index)
+	for (int32 Index = 0; Index < FMath::Min(40, Candidates.Num()); ++Index)   // 2.0 落地 B1-11：始祖偏爱海边，前十个常隔着水，多试几个
 	{
 		const int32 Tile = Candidates[Index].Tile;
 		if (Tile == Founder->TileIndex) { return Tile; }
@@ -650,6 +652,12 @@ static bool FoundCivilizationAt(FPersonHandle FounderHandle, FXWWorld& World)
 	const FString CivName = World.GetEntities().FindCivilization(Civ)->Name;
 
 	World.GetEntities().ReassignPerson(FounderHandle, Civ);
+	{
+		// 这位神别的没入籍的信徒跟着入籍（灭国后的幸存者回到重建的国，2.0 落地 B1-14）
+		TArray<FPersonHandle> Followers;
+		World.GetEntities().ForEachPerson([&Followers, GodHandle](FPersonHandle H, const FPerson& P) { if (!P.IsMonster() && !P.Civilization.IsSet() && P.MainGod == GodHandle) { Followers.Add(H); } });
+		for (FPersonHandle H : Followers) { World.GetEntities().ReassignPerson(H, Civ); }
+	}
 
 	// ⭐ 用户定：**首都与文明同名**（拉莱耶文明的首都就叫拉莱耶）
 	// ⭐⭐ 开国者本人就是这座城的第一任城主（Q-064）
@@ -768,6 +776,119 @@ static bool ClearFounderSite(FPersonHandle FounderHandle, FXWWorld& World)
 	return false;
 }
 
+// ---------------------------------------------------------------------------
+// 始祖（2.0 落地 B1-11、B1-14）
+// ---------------------------------------------------------------------------
+
+namespace
+{
+	/** 挡在这一格上的人让一步（只有信同一位神、没入籍、站着的人让；外人不让） */
+	bool FounderMakeWay(FXWWorld& World, FPersonHandle Walker, int32 Tile)
+	{
+		const FPerson* W = World.GetEntities().FindPerson(Walker);
+		if (!W) { return false; }
+		const TArray<FPersonHandle> Blockers(World.GetOccupancy().GetPeopleAt(Tile));
+		for (FPersonHandle Other : Blockers)
+		{
+			if (Other == Walker) { continue; }
+			const FPerson* O = World.GetEntities().FindPerson(Other);
+			if (!O || O->Civilization.IsSet() || !O->IsStanding() || !W->MainGod.IsSet() || O->MainGod != W->MainGod) { return false; }
+			TArray<int32> Around;
+			World.GetGrid().GetNeighbors(Tile, Around);
+			const FMovementCostParams Cost = World.GetMovementParamsFor(Other);
+			bool bStepped = false;
+			for (int32 T : Around)   // 网格邻格序 —— 确定性
+			{
+				if (T == W->TileIndex || !XWMovement::IsStandable(World.GetMap(), T, Cost) || !World.CanStandAt(Other, T)) { continue; }
+				if (World.PlacePersonAt(Other, T)) { bStepped = true; break; }
+			}
+			if (!bStepped) { return false; }
+		}
+		return true;
+	}
+
+	/** 朝这一格走（一格一格走，占位、移动力、视野都在 `MovePersonTo` 里） */
+	bool FounderWalkToward(FPersonHandle Handle, int32 GoalTile, FXWWorld& World)
+	{
+		FPathResult Path = World.PlanPath(Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ true);
+		const bool bAround = Path.bSuccess && Path.GetStepCount() > 0;
+		if (!bAround) { Path = World.PlanPath(Handle, GoalTile, /*bRespectMovementBudget*/ false, /*bAvoidBlocked*/ false); }
+		if (!Path.bSuccess || Path.GetStepCount() == 0) { return false; }
+		bool bMoved = false;
+		for (int32 Step = 1; Step < Path.Tiles.Num(); ++Step)
+		{
+			const FPerson* Person = World.GetEntities().FindPerson(Handle);
+			if (!Person || Person->MovementLeft <= 0.0f) { break; }
+			if (!World.MovePersonTo(Handle, Path.Tiles[Step]))
+			{
+				if (bAround || !FounderMakeWay(World, Handle, Path.Tiles[Step]) || !World.MovePersonTo(Handle, Path.Tiles[Step])) { break; }
+			}
+			bMoved = true;
+		}
+		return bMoved;
+	}
+
+	/** 开国者朝城址走（城址有人站着：走到旁边等，让路与等待在 `ClearFounderSite`） */
+	bool WalkFounder(FPersonHandle Handle, FXWWorld& World)
+	{
+		const FPerson* Person = World.GetEntities().FindPerson(Handle);
+		if (!Person || Person->FounderSite == INDEX_NONE || !Person->IsOnMap()) { return false; }
+		int32 Goal = Person->FounderSite;
+		if (Person->TileIndex != Goal && !World.CanStandAt(Handle, Goal))
+		{
+			const FHexGrid& G = World.GetGrid();
+			if (G.GetDistance(Person->TileIndex, Goal) <= 1) { return false; }
+			TArray<int32> Around;
+			G.GetNeighbors(Goal, Around);
+			const FMovementCostParams Cost = World.GetMovementParamsFor(Handle);
+			int32 Best = INDEX_NONE, BestDistance = MAX_int32;
+			for (int32 Tile : Around)
+			{
+				if (!XWMovement::IsStandable(World.GetMap(), Tile, Cost) || !World.CanStandAt(Handle, Tile)) { continue; }
+				const int32 D = G.GetDistance(Person->TileIndex, Tile);
+				if (D < BestDistance) { BestDistance = D; Best = Tile; }
+			}
+			if (Best == INDEX_NONE) { return false; }
+			Goal = Best;
+		}
+		return Person->TileIndex != Goal && FounderWalkToward(Handle, Goal, World);
+	}
+
+	/** 这一格是不是这位神偏爱的地形（地形或地貌的 Id 在 `FounderTerrain` 里） */
+	bool IsFavoredTile(const FXWWorld& World, int32 Tile, const TArray<FName>& Favored)
+	{
+		if (Favored.Num() == 0 || !World.GetGrid().IsValidIndex(Tile)) { return false; }
+		const FTile& T = World.GetMap().GetTile(Tile);
+		return Favored.Contains(FName(GetTerrainId(T.Terrain))) || (T.Feature != EFeatureType::None && Favored.Contains(FName(GetFeatureId(T.Feature))));
+	}
+
+	/** 始祖落在哪：离已有的城、始祖、树根越远越好（到 `FounderSpreadCap` 为止），周围两圈偏爱的地形越多越好；平手取格号小的 */
+	int32 PickFounderSpawn(const FXWWorld& World, const TArray<FName>& Favored, const TArray<int32>& Anchors)
+	{
+		const FCivBirthParams& P = World.CivBirthParams;
+		const FHexGrid& Grid = World.GetGrid();
+		int32 Best = INDEX_NONE;
+		float BestScore = -BIG_NUMBER;
+		TArray<int32> Ring;
+		for (int32 Tile = 0; Tile < Grid.GetTileCount(); ++Tile)
+		{
+			if (World.GetOccupancy().IsOccupied(Tile) || World.IsCityCenter(Tile) || !XWMovement::IsStandable(World.GetMap(), Tile, World.MovementParams)) { continue; }
+			if (World.GetGenResult().TreeRootTiles.Contains(Tile) || !World.GetCities().IsValidCitySite(Tile, World.GetMap(), Grid, World.CityParams)) { continue; }   // 落脚处本身就能建城（最差就地建）；树根不算
+			int32 Near = FMath::Max(1, P.FounderSpreadCap);
+			for (int32 A : Anchors) { Near = FMath::Min(Near, Grid.GetDistance(A, Tile)); }
+			float Score = (float)Near;
+			if (Score + 19.0f * P.FounderTerrainBonus <= BestScore) { continue; }   // 地形分最多 19 格，追不上就不数了
+			if (Favored.Num() > 0)
+			{
+				Grid.GetSpiral(Tile, 2, Ring);
+				for (int32 T : Ring) { if (IsFavoredTile(World, T, Favored)) { Score += P.FounderTerrainBonus; } }
+			}
+			if (Score > BestScore) { BestScore = Score; Best = Tile; }
+		}
+		return Best;
+	}
+}
+
 int32 TickFounders(FXWWorld& World)
 {
 	const FHexGrid& Grid = World.GetGrid();
@@ -833,6 +954,10 @@ int32 TickFounders(FXWWorld& World)
 
 		GodsWithFounder.Add(Person->MainGod);
 
+		WalkFounder(Handle, World);   // 朝城址走一段（营地 2.0 落地 B1-11 删了，走路挪到这里）
+		Person = World.GetEntities().FindPerson(Handle);
+		if (!Person) { continue; }
+
 		// 城址有人站着：同一边的让路，外人就等（等久了重选）
 		ClearFounderSite(Handle, World);
 		Person = World.GetEntities().FindPerson(Handle);
@@ -857,18 +982,13 @@ int32 TickFounders(FXWWorld& World)
 			Believers.Add(Handle);
 		});
 
-	// 第一版落地 L5c：这位神还没入籍的信徒够 `FoundBelievers`（3，先知在内）才建国；开国者是先知，没有先知就信仰度最高的
-	TMap<FGodHandle, int32> BelieverCount;
-	for (FPersonHandle H : Believers) { if (const FPerson* B = World.GetEntities().FindPerson(H)) { ++BelieverCount.FindOrAdd(B->MainGod); } }
+	// 灭国重建（2.0 落地 B1-14）：这位神没入籍的信徒里，信仰度最高的带头（一样高按句柄）；不再要凑够几个人、没有先知
 	TMap<FGodHandle, FPersonHandle> Pick;
 	for (FPersonHandle H : Believers)
 	{
 		const FPerson* B = World.GetEntities().FindPerson(H);
-		if (!B || BelieverCount.FindRef(B->MainGod) < World.CivBirthParams.FoundBelievers) { continue; }
-		const FPersonHandle Prophet = XWCamps::GetProphet(World, B->MainGod);
+		if (!B) { continue; }
 		FPersonHandle& Chosen = Pick.FindOrAdd(B->MainGod);
-		if (H == Prophet) { Chosen = H; continue; }
-		if (Chosen == Prophet && Prophet.IsSet() && Believers.Contains(Prophet)) { continue; }
 		if (!Chosen.IsSet() || XWStances::GetFaith(World, H, B->MainGod) > XWStances::GetFaith(World, Chosen, B->MainGod)) { Chosen = H; }
 	}
 	Believers.Reset();
@@ -884,7 +1004,7 @@ int32 TickFounders(FXWWorld& World)
 		if (GodsWithFounder.Contains(GodHandle)) { continue; }
 
 		const FGod* God = World.GetGods().Find(GodHandle);
-		if (!God || !CanBeBelieved(God) || !God->HasProjection()) { continue; }
+		if (!God || !CanBeBelieved(God)) { continue; }
 
 		const int32 Site = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false);
 		Person = World.GetEntities().FindPerson(Handle);
@@ -894,7 +1014,7 @@ int32 TickFounders(FXWWorld& World)
 		{
 			// ⚠️ 用 Verbose：⭐ 他下回合还会再试，Log 级会刷屏
 			UE_LOG(LogTemp, Verbose,
-				TEXT("[XW] %s now believes in %s, but no valid site near the murmur circle; wandering, retry next turn."),
+				TEXT("[XW] %s now believes in %s, but no valid site nearby; wandering, retry next turn."),
 				*Person->Name, *God->Name);
 			continue;
 		}
@@ -912,47 +1032,65 @@ int32 TickFounders(FXWWorld& World)
 	return Born;
 }
 
-// ---------------------------------------------------------------------------
-// ⭐⭐ 亚当生人
-// ---------------------------------------------------------------------------
-
 int32 TickHumanEmergence(FXWWorld& World)
 {
 	const FCivBirthParams& Params = World.CivBirthParams;
 	if (!Params.bHumanEmergence) { return 0; }
+	if (!World.GetEntities().FindPerson(World.Adam)) { return 0; }   // 亚当不在（直开局、他死了）：没人生始祖
 
-	const FPerson* Adam = World.GetEntities().FindPerson(World.Adam);
-	if (!Adam || Adam->TileIndex == INDEX_NONE)
+	// 哪些神已经有人在：活着、没入籍的信徒（灭国后的幸存者由开国者那一步挑头重建）
+	TSet<FGodHandle> HasBeliever;
+	TArray<int32> Anchors;   // 撒开要躲的：城、始祖、树根
+	World.GetEntities().ForEachPerson([&HasBeliever, &Anchors](FPersonHandle, const FPerson& P)
 	{
-		// ⚠️ 亚当不在了 —— ⭐ 人类就没有来源了。
-		//    ⏳ 「亚当死了会怎样」是个大问题，🔗 留给 M9 / 剧情。
-		return 0;
+		if (P.IsMonster() || P.Civilization.IsSet() || !P.MainGod.IsSet()) { return; }
+		HasBeliever.Add(P.MainGod);
+		if (P.IsOnMap()) { Anchors.Add(P.TileIndex); }
+	});
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetAllCities(Cities);
+		for (FCityHandle H : Cities) { if (const FCity* C = World.GetCities().Find(H)) { Anchors.Add(C->CenterTile); } }
+		const int32 Root = XWAdam::FindTreeRootTile(World);
+		if (Root != INDEX_NONE) { Anchors.Add(Root); }
 	}
 
-	// --- ⭐⭐ **只投一次**（用户 2026-09-20 定）---
-	//
-	//   > 「亚当第一回合会投放进世界 20 个角色……然后剩下所有的角色
-	//   >  都是通过**城市的人口增长**投放的」
-	//
-	//   ⚠️⚠️ 这条把人口模型整个换了：⭐ 亚当不再是持续的人口来源，
-	//      他只点一次火。⭐⭐ 之后人口**全部来自城市增长**。
-	//
-	//   ⚠️ 原来那个「无归属者上限 40」的保护**连同参数一起删了** ——
-	//      ⭐ 它防的是"亚当一直生下去把理性池抽干"，
-	//      而亚当现在根本不会一直生。
-	if (World.bAdamSeeded) { return 0; }
-
-	const int32 Wanted = FMath::Max(0, FMath::RoundToInt(Params.FirstTurnHumanCount * XWWorldMap::GetMapScale(World)));   // 大地图按陆地面积放大（2026-10-07）
-	if (Wanted <= 0)
+	TArray<FGodHandle> Gods;
+	World.GetGods().GetAllGods(Gods);   // 槽位序 —— 确定性
+	int32 Born = 0;
+	FRandomStream& Rand = World.GetRandom(EXWRandom::Birth);
+	const FAdamParams& AP = XWParams::Get<FAdamParams>();
+	for (FGodHandle GodHandle : Gods)
 	{
-		// ⚠️ 配成 0 也算"投过了" —— ⭐ 否则每回合都会白跑一遍这个函数
-		World.bAdamSeeded = true;
-		return 0;
-	}
+		const FGod* God = World.GetGods().Find(GodHandle);
+		if (!CanBeBelieved(God) || God->bIsPlayerGod || !God->IsAlive() || HasBeliever.Contains(GodHandle)) { continue; }   // 有文明的、陨落的、犹格都不在这里（B1-14：神陨落了不重建）
+		const FPathwayDef* Path = XWPantheonContent::FindPathway(God->Pathway);
+		const int32 Spawn = PickFounderSpawn(World, Path ? Path->FounderTerrain : TArray<FName>(), Anchors);
+		if (Spawn == INDEX_NONE) { UE_LOG(LogTemp, Warning, TEXT("[XW] Adam cannot bear a founder for %s: no free land"), *God->Name); continue; }
 
-	// 第一版落地 L5c：按族群投（每群 3 ~ 12 人站在一片格上，就是营地），投完给每位外神挑先知（`XWCamps`）
-	const int32 Born = XWCamps::SeedClans(World, Wanted);
-	World.bAdamSeeded = true;   // 无论投够没投够都置位：只投一次
+		FPerson Person;
+		FAppearance Authored;
+		const bool bFromPool = World.TakeFromBirthPool(Person, Authored);   // 出生池先用（照它的顺序），用完了随机
+		if (!bFromPool) { Person = XWPersonTemplates::RollDefault(Rand); }
+		if (Person.Age < AP.BornMinAge) { Person.Age = Rand.RandRange(AP.BornMinAge, FMath::Max(AP.BornMinAge, AP.BornMaxAge)); }
+		Person.State = EPersonState::OnMap;
+		Person.TileIndex = Spawn;
+		Person.MovementLeft = Person.MaxMovement;
+		const FPersonHandle Handle = World.GetEntities().AddUnaffiliatedPerson(MoveTemp(Person));
+		if (!Handle.IsSet()) { continue; }
+		World.PlacePersonAt(Handle, Spawn);
+		if (bFromPool) { World.Appearances.Add(Handle, Authored); }
+		if (FPerson* Spawned = World.GetEntities().FindPerson(Handle)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }   // 理性从池子里取（守恒）
+		XWKin::SetAdamAsParent(World, Handle);
+		XWStances::SetBelief(World, Handle, GodHandle, TEXT("Founder"));   // 信这位旧日
+		XWEvents::Signal(World, TEXT("Born"), Handle);
+		if (FPerson* F = World.GetEntities().FindPerson(Handle)) { F->FounderSite = ChooseFounderSite(Handle, World, /*bSkipOccupied*/ false); }
+		Anchors.Add(Spawn);
+		HasBeliever.Add(GodHandle);
+		++Born;
+		const FPerson* F = World.GetEntities().FindPerson(Handle);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Adam bore %s, founder for %s, at tile %d (site %d)"), F ? *F->Name : TEXT("?"), *God->Name, Spawn, F ? F->FounderSite : INDEX_NONE);
+	}
 	return Born;
 }
 
@@ -1079,7 +1217,7 @@ int32 TickCivilizationBirth(FXWWorld& World)
 	// --- ⭐ ③ 占领：有人走进无主之城 ---
 	TickOccupation(World);
 
-	// --- ⭐⭐ ④ 亚当生人 ---
+	// --- ⭐⭐ ④ 亚当生始祖（没文明、没信徒的旧日；2.0 落地 B1-11、B1-14）---
 	TickHumanEmergence(World);
 
 	// --- ⭐⭐⭐ ⑤ 诞生新文明：**只有**开国者这一条路（XY-7，2026-09-21）---

@@ -869,20 +869,9 @@ namespace
 
 	constexpr int32 MergeAlways = 1 << 20;
 
-	/** 他的族群（开局亚当投放时的组织，第一版落地 L5c；直接读关系网络，不调文明诞生） */
-	FNetNode ClanOf(const FXWWorld& World, FPersonHandle P)
-	{
-		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(P)))
-		{
-			for (const FRelationTie& T : Book->Ties) { if (T.Target.Kind == ENetNodeKind::Organization && T.HasLabel(TEXT("ClanMember"))) { return T.Target; } }
-		}
-		return FNetNode();
-	}
-
-	/** 同一个家：配偶、父母子女、兄弟姐妹（2026-10-19 用户定，相处的场合之一）；开局同一个族群的人也算（L5c） */
+	/** 同一个家：配偶、父母子女、兄弟姐妹（2026-10-19 用户定，相处的场合之一） */
 	bool SameHome(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 	{
-		if (const FNetNode Clan = ClanOf(World, A); Clan.IsSet() && Clan == ClanOf(World, B)) { return true; }
 		if (XWKin::GetSpouse(World, A) == B || XWKin::GetFather(World, A) == B || XWKin::GetMother(World, A) == B
 			|| XWKin::GetFather(World, B) == A || XWKin::GetMother(World, B) == A) { return true; }
 		TArray<FPersonHandle> Siblings;
@@ -902,21 +891,6 @@ namespace
 		// 城里的人按城；还在营地的人按族群（营地里一起过日子，第一版落地 L5c）
 		TArray<TPair<FCityHandle, TArray<FPersonHandle>>> Groups;
 		for (FCityHandle CityHandle : Cities) { if (const FCity* City = World.GetCities().Find(CityHandle)) { Groups.Emplace(CityHandle, City->Citizens); } }
-		{
-			TMap<FNetNode, int32> CampIndex;
-			TArray<FPersonHandle> All;
-			World.GetEntities().GetAllPeople(All);   // 注册表序：确定
-			for (FPersonHandle H : All)
-			{
-				const FPerson* Who = World.GetEntities().FindPerson(H);
-				if (!Who || Who->Civilization.IsSet() || !Who->IsOnMap()) { continue; }
-				const FNetNode Clan = ClanOf(World, H);
-				if (!Clan.IsSet()) { continue; }
-				const int32* I = CampIndex.Find(Clan);
-				if (!I) { I = &CampIndex.Add(Clan, Groups.Emplace(FCityHandle(), TArray<FPersonHandle>())); }
-				Groups[*I].Value.Add(H);
-			}
-		}
 		for (const TPair<FCityHandle, TArray<FPersonHandle>>& Group : Groups)
 		{
 			const FCityHandle CityHandle = Group.Key;
@@ -985,6 +959,7 @@ namespace
 					|| XWBonds::GetEffective(World, T.AsPerson(), TEXT("Affection"), S.AsPerson()) < P.LoveNeedAffection) { continue; }
 				if (XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type) < P.LoveNeedAffinity) { continue; }
 					if (!XWBonds::IsAttracted(World, S.AsPerson(), T.AsPerson())) { continue; }   // 性向：只朝被吸引的性别涨（L6）
+				if (!XWLifeStage::IsRomanceAge(*PA) || !XWLifeStage::IsRomanceAge(*PB)) { continue; }   // 爱慕 18 岁起（2.0 落地 B1-12）
 				XWNetwork::Add(World, S, TEXT("Love"), T, P.LovePerYear, Options);
 			}
 		}

@@ -216,7 +216,7 @@ namespace
 		for (FPersonHandle H : People)
 		{
 			const FPerson* P = RomAlive(World, H);
-			if (!P || P->bProtagonist || !XWLifeStage::IsAdult(*P) || !P->Civilization.IsSet()) { continue; }
+			if (!P || P->bProtagonist || !XWLifeStage::IsRomanceAge(*P) || !P->Civilization.IsSet()) { continue; }   // 爱慕 18 岁起（B1-12）
 			TArray<FPersonHandle, TInlineAllocator<2>> Highs;
 			Highs.Add(World.GetRulerOf(P->Civilization));
 			if (const FCityHandle City = World.GetCities().GetCityOf(H); City.IsSet()) { Highs.AddUnique(XWGovernor::GetGovernor(World, City)); }
@@ -274,11 +274,11 @@ namespace
 			for (FPersonHandle A : People)
 			{
 				const FPerson* PA = RomAlive(World, A);
-				if (!PA || PA->bProtagonist || !XWLifeStage::IsAdult(*PA)) { continue; }
+				if (!PA || PA->bProtagonist || !XWLifeStage::IsRomanceAge(*PA)) { continue; }   // 情欲 18 岁起（B1-12）
 				for (FPersonHandle B : People)
 				{
 					const FPerson* PB = RomAlive(World, B);
-					if (A == B || !PB || !XWLifeStage::IsAdult(*PB) || !XWBonds::IsAttracted(World, A, B)) { continue; }
+					if (A == B || !PB || !XWLifeStage::IsRomanceAge(*PB) || !XWBonds::IsAttracted(World, A, B)) { continue; }
 					if (XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type) < Pa.LustNeedAffinity) { continue; }
 					XWNetwork::Add(World, FNetNode::Of(A), TEXT("Lust"), FNetNode::Of(B), Pa.LustPerYear * XWPersonality::GetTrait(PA->Personality, EPersonalityTrait::Greed), Options);
 				}

@@ -128,13 +128,8 @@ namespace XWCityGrowth
 	 */
 	using FBearChild = TFunctionRef<bool(FPerson&)>;
 
-	/**
-	 * ⭐⭐ 从这座城的**排队名单**里取一个已经存在的人（XY-9）。
-	 *
-	 * 2c 起：夫妻生孩子优先，没有能生的夫妻才轮到排队的信徒，再没有就随机生成一个成年外来者（出生池只给亚当投放与亚当之子）。
-	 * ⚠️ 返回 true 时 `Out` 是一个**已经存在**的人 —— 入城是转移，不是出生。
-	 */
-	using FTakeImmigrant = TFunctionRef<bool(FPersonHandle& Out)>;
+	/** 亚当生一个人给这座城（2.0 落地 B1-12：没有能生的夫妻时；亚当停了返回 false）。填好要加的人 */
+	using FAdamBear = TFunctionRef<bool(FPerson& Out)>;
 
 	XWCORE_API bool TickCityGrowth(FCityHandle City, const FYields& CityYields,
 		FCityRegistry& Cities, FEntityRegistry& Entities, FReasonPool& ReasonPool,
@@ -150,9 +145,9 @@ namespace XWCityGrowth
 		float ExternalGrowthMultiplier,
 		float GrowthFoodPercent,   // 人口增长所需食物 ±%（信条 · 新生，ER-6-11f b1）
 		float GrowthFoodKeepPercent,   // 长一口人后存粮留下所需食物的百分之几（效果 GrowthFoodKeepPct：蛇巢粮仓，3d-7；0 = 清掉）
-		FBearChild BearChild, FTakeImmigrant TakeImmigrant,
+		FBearChild BearChild, FAdamBear AdamBear,
 		FPersonHandle& OutNewborn, bool& bOutBorn,
-		bool& bOutImmigrant);
+		bool& bOutAdam);
 
 	/** 这个人能不能饿死：是这座城的市民、不是王（玩家介入 B-d） */
 	XWCORE_API bool CanStarve(const FXWWorld& World, FCityHandle City, FPersonHandle Person);

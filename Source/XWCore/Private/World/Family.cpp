@@ -137,8 +137,9 @@ namespace XWFamily
 
 bool IsAdult(const FXWWorld& World, FPersonHandle Person)
 {
+	// 婚配读它：情爱与生育 18 岁起（2.0 落地 B1-12）
 	const FPerson* P = World.GetEntities().FindPerson(Person);
-	return P && XWLifeStage::IsAdult(*P);
+	return P && XWLifeStage::IsRomanceAge(*P);
 }
 
 bool CanMarry(const FXWWorld& World, FPersonHandle A, FPersonHandle B, FName* OutWhy, bool bIgnoreCustom)
@@ -272,19 +273,20 @@ bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& O
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return false; }
 	const FFamilyParams& P = FamParams();
-	const int32 Adult = XWLifeStage::GetAdultAge();
+	const int32 Adult = XWLifeStage::GetRomanceAge();   // 生孩子 18 岁起（2.0 落地 B1-12）
 	int32 BestKids = MAX_int32;
 	TArray<FPersonHandle> Kids;
 	for (FPersonHandle H : City->Citizens)   // 市民数组序 —— 确定性；母亲那头起
 	{
 		const FPerson* Mother = World.GetEntities().FindPerson(H);
 		if (!Mother || Mother->IsMonster() || Mother->Gender != EGender::Female || Mother->Age < Adult || Mother->Age > P.FertileMotherMax) { continue; }
-		// 父亲：配偶或恋人里她爱慕最深的（2026-10-19 用户定，不结婚也能生）；一样深配偶先、再按句柄
+		// 父亲：配偶、恋人，或彼此情欲都到 `Romance.ChildLustLine` 的人里她爱慕最深的（2026-10-19 用户定不结婚也能生；2.0 落地 B1-12 放宽到情欲）；一样深配偶先、再按句柄
 		auto CanFather = [&World, City, &P, Adult](FPersonHandle F)
 		{
 			const FPerson* Father = World.GetEntities().FindPerson(F);
 			return Father && !Father->IsMonster() && Father->Gender == EGender::Male && Father->Age >= Adult && Father->Age <= P.FertileFatherMax && City->Citizens.Contains(F);
 		};
+		const float LustLine = XWParams::Get<FRomanceParams>().ChildLustLine;
 		const FPersonHandle Spouse = XWKin::GetSpouse(World, H);
 		FPersonHandle Father;
 		float FatherLove = -1.0f;
@@ -294,7 +296,8 @@ bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& O
 			for (const FRelationTie& Tie : Book->Ties)
 			{
 				const FPersonHandle L = Tie.Target.AsPerson();
-				if (!L.IsSet() || L == Spouse || !Tie.HasLabel(TEXT("Lover")) || !CanFather(L)) { continue; }
+				const bool bLust = Tie.Get(TEXT("Lust")) >= LustLine && XWNetwork::Get(World, Tie.Target, TEXT("Lust"), FNetNode::Of(H)) >= LustLine;
+				if (!L.IsSet() || L == Spouse || !(Tie.HasLabel(TEXT("Lover")) || bLust) || !CanFather(L)) { continue; }
 				const float Love = Tie.Get(TEXT("Love"));
 				if (Love > FatherLove || (Love == FatherLove && Father != Spouse && L.Index < Father.Index)) { Father = L; FatherLove = Love; }
 			}

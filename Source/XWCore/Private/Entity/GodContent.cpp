@@ -4,6 +4,7 @@
 
 #include "Core/XWData.h"
 #include "Core/XWText.h"
+#include "World/TileTypes.h"
 
 // 神与途径的内容（2026-10-23 从代码搬进数据表）：
 //   `Pathways.csv`          途径 Id、四维份额、主属性个数、开局神性
@@ -47,7 +48,7 @@ namespace
 
 	void LoadPathways(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"), TEXT("PrimaryCount"), TEXT("Divinity"), TEXT("NoGod") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"), TEXT("PrimaryCount"), TEXT("Divinity"), TEXT("NoGod"), TEXT("FounderTerrain") };
 		static const EAttribute ShareOrder[] = { EAttribute::Strength, EAttribute::Endurance, EAttribute::Intelligence, EAttribute::Agility };
 		static const TCHAR* ShareColumns[] = { TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility") };
 
@@ -83,6 +84,17 @@ namespace
 			const FString NoGod = Cell(Row, TEXT("NoGod"));
 			if (!NoGod.IsEmpty() && NoGod != TEXT("Yes")) { OutErrors.Add(T.Where(Row, TEXT("NoGod")) + TEXT(" must be empty or Yes")); }
 			D.bNoGod = NoGod == TEXT("Yes");
+			TArray<FString> Favored;
+			Cell(Row, TEXT("FounderTerrain")).ParseIntoArray(Favored, TEXT("|"));
+			for (FString& F : Favored)
+			{
+				F.TrimStartAndEndInline();
+				bool bKnown = false;
+				for (int32 I = 0; I < (int32)ETerrainType::Num; ++I) { if (F == GetTerrainId((ETerrainType)I)) { bKnown = true; } }
+				for (int32 I = 0; I < (int32)EFeatureType::Num; ++I) { if (F == GetFeatureId((EFeatureType)I)) { bKnown = true; } }
+				if (!bKnown) { OutErrors.Add(T.Where(Row, TEXT("FounderTerrain")) + TEXT(" unknown terrain or feature: ") + F); continue; }
+				D.FounderTerrain.Add(FName(*F));
+			}
 
 			FillTexts(D, &OutErrors);
 			if (OutErrors.Num() == Before)

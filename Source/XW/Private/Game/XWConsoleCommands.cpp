@@ -4,7 +4,6 @@
 #include "Game/XWNewGameConfigIO.h"
 #include "Misc/FileHelper.h"
 #include "World/BuildingPosts.h"
-#include "World/Camps.h"
 #include "World/Gaze.h"
 #include "World/Replay.h"
 #include "Entity/AppearanceTypes.h"
@@ -537,9 +536,7 @@ void RunSimulation(const TArray<FString>& Args)
 					if (Person.IsMonster()) { ++Monsters; return; }   // 怪物不是人（d4-a）
 					++Wandering;
 					if (Person.FounderSite != INDEX_NONE) { ++Founders; }
-					if (XWCamps::GetQueuedCity(World, Handle).IsSet()) { ++Queued; }   // 第一版落地 L5c：队列在关系网络；「正朝城走」没有了（Heading 恒 0）
 					if (Person.MainGod.IsSet()) { ++Believers; }
-					else if (XWCamps::GetClan(World, Handle).IsSet()) { ++Whispered; }   // 还在营地、没转过来的族人
 				});
 
 			UE_LOG(LogTemp, Display,

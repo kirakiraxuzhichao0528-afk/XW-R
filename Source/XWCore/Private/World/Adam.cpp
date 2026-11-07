@@ -10,6 +10,10 @@
 #include "Entity/SequenceTable.h"
 #include "Movement/MovementRules.h"
 #include "World/Holdings.h"
+#include "World/Kin.h"
+#include "World/Network.h"
+#include "Entity/CityRegistry.h"
+#include "Entity/AppearanceTypes.h"
 #include "World/Nyarlathotep.h"
 #include "World/ReasonPool.h"
 #include "World/XWWorld.h"
@@ -118,6 +122,40 @@ bool Free(FXWWorld& World, FCivilizationHandle Civ)
 	XWNyarlathotep::Hide(World, ENyarHidden::AdamFreed, World.Adam);   // 犹格不知道
 	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: Adam was freed and joined civ %d"), World.GetCurrentTurn(), Civ.Index);
 	return true;
+}
+
+bool BearForCity(FXWWorld& World, FPerson& OutPerson, bool& bOutFromPool, FAppearance& OutAppearance)
+{
+	if (!World.AdamState.bBearing || !World.GetEntities().FindPerson(World.Adam)) { return false; }
+	FRandomStream& Rand = World.GetRandom(EXWRandom::Birth);
+	bOutFromPool = World.TakeFromBirthPool(OutPerson, OutAppearance);
+	if (!bOutFromPool)
+	{
+		OutPerson = XWPersonTemplates::RollDefault(Rand);
+		OutPerson.Gender = World.AdamState.Births % 2 == 0 ? EGender::Male : EGender::Female;   // 男女轮流
+	}
+	OutPerson.Age = Rand.RandRange(Params().BornMinAge, FMath::Max(Params().BornMinAge, Params().BornMaxAge));   // 成年（18 ~ 24）
+	++World.AdamState.Births;
+	return true;
+}
+
+void OnBornForCity(FXWWorld& World, FPersonHandle Person, FCityHandle City)
+{
+	XWKin::SetAdamAsParent(World, Person);
+	const FCity* C = World.GetCities().Find(City);
+	const FPersonHandle King = C ? World.GetKingOf(C->Civilization) : FPersonHandle();
+	if (King.IsSet() && King != Person)
+	{
+		if (Params().BornTrust > 0.0f) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Trust"), FNetNode::Of(King), Params().BornTrust, TEXT("AdamBorn")); }
+		if (Params().BornLoyalty > 0.0f) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Loyalty"), FNetNode::Of(King), Params().BornLoyalty, TEXT("AdamBorn")); }
+	}
+}
+
+void OnFirstChild(FXWWorld& World, FPersonHandle Child)
+{
+	if (!World.AdamState.bBearing) { return; }
+	World.AdamState.bBearing = false;
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: the first child of the world was born; Adam stops bearing"), World.GetCurrentTurn());
 }
 
 void TickYear(FXWWorld& World)

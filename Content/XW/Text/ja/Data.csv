@@ -1309,7 +1309,6 @@ Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,第三国の抱き込み
 Edicts.PressureYield.Name,譲歩
 Edicts.PressureCounter.Name,逆要求
-Edicts.Shelter.Name,受け入れ
 RelationKinds.ClanMember.Name,族人
 RelationKinds.Immigrant.Name,入城待ち
 Edicts.ReleaseCaptive.Name,釈放
@@ -1393,7 +1392,6 @@ Edicts.Remission.Desc,街の今年の上納を減免する。
 Edicts.AdoptPlan.Desc,城主が出した建設計画を採用する。
 Edicts.Construct.Desc,街に造営を命じる。
 Edicts.Sacrifice.Desc,人や物を神に捧げる。
-Edicts.Shelter.Desc,身を寄せてきた者を受け入れる。
 Edicts.Assassinate.Desc,人を送り密かに暗殺する。
 Edicts.MarketTrade.Desc,この国と通商を開く。
 Edicts.Alliance.Desc,この国と同盟を結ぶ。

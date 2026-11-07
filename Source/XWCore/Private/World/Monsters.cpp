@@ -510,7 +510,7 @@ namespace
 			{
 				const FCity* City = World.GetCities().Find(H);
 				if (!City) { continue; }
-				if (World.GetCurrentTurn() < World.YogStartParams.GraceTurns && World.IsPlayerControlled(City->Civilization)) { continue; }   // 开局宽限（L8a，用户定乙）：前几回合不盯犹格的城
+				if (World.GetCurrentTurn() < World.YogStartParams.GraceTurns && (World.IsPlayerControlled(City->Civilization) || World.CivBirthParams.bHumanEmergence)) { continue; }   // 宽限：护犹格；真开局护所有文明（2.0 落地 B1-13）   // 开局宽限（L8a，用户定乙）：前几回合不盯犹格的城
 				const int32 D = Grid.GetDistance(Here(), City->CenterTile);
 				if (D <= Params.ScoutSight && D < BestDist) { BestDist = D; Nest.SeenCity = H; }
 			}

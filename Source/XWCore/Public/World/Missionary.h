@@ -57,14 +57,9 @@ struct FFaithParams
 
 	/** 被动传播只推到这么多为止（背景压力推不过 50，改信要靠人传人或传教，第一版落地 L5c） */
 	float PassiveFaithCap = 40.0f;
-	/** 呓语：圈里无归属的凡人每回合对这位外神信仰度 +，封顶（不改信、不引人走） */
-	float WhisperFaithPerTurn = 0.5f;
-	float WhisperFaithCap = 30.0f;
-	/** 人传人（每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个）；爱人、配偶再 × `KinLoverMultiplier`；只算同城或同族群 */
+	/** 人传人（每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个）；爱人、配偶再 × `KinLoverMultiplier`；只算同城 */
 	float KinFaithPerYear = 8.0f;
 	float KinLoverMultiplier = 2.0f;
-	/** 同一族群的人彼此没有更高的在乎度时，按这个算（族群 = 一个家） */
-	float ClanCare = 60.0f;
 	/** 自己的神挡一挡：推别的神的那份 × (1 − 对主信的神的信仰度 ÷ 这个) */
 	float OwnFaithShield = 200.0f;
 	/** 传教的做法（L9c 派遣树 P6，用户定）：公开布道布道 +%、信别的神的人对传教的人厌恶 +；结交熟人只劝对他喜爱或信任到线的人、布道 +%；施舍布道 +%，城里过得苦（心气不安及以下）再 +% */
@@ -168,7 +163,7 @@ namespace XWMissionary
 
 	/**
 	 * 人传人（第一版落地 L5c，每年年头、立场的年度结算之前）：每个人对每位神，信仰度 + Σ（同城或同族群里他在乎的、主信这位神的人：
-	 * 在乎度 ÷ 100 × `KinFaithPerYear`；爱人、配偶 × `KinLoverMultiplier`；同族群的在乎度至少 `ClanCare`）；
+	 * 在乎度 ÷ 100 × `KinFaithPerYear`；爱人、配偶 × `KinLoverMultiplier`）；
 	 * 推的是别的神时 ×（1 − 他对主信的神的信仰度 ÷ `OwnFaithShield`）。先算完再一起加（不受先后影响），到 50 而且最高由立场改信。返回转了几个人
 	 */
 	XWCORE_API int32 TickKinFaith(FXWWorld& World);

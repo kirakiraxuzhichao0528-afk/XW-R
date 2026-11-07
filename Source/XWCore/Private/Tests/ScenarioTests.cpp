@@ -94,7 +94,6 @@
 #include "World/CityPlans.h"
 #include "World/Gaze.h"
 #include "World/Oracles.h"
-#include "World/Camps.h"
 #include "World/DivineState.h"
 #include "World/Missionary.h"
 #include "World/OuterGods.h"
@@ -1833,24 +1832,12 @@ namespace XWScenario
 	/** 族群、营地、人传人、古神（第一版落地 L5c） */
 	bool RunCampStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
-		static const TSet<FString> Dos = { TEXT("Clan"), TEXT("LoyalAll"), TEXT("Protagonist"), TEXT("KinFaith"), TEXT("Camps"), TEXT("Shelter"), TEXT("Identity"), TEXT("GodReason"), TEXT("GodStates"), TEXT("SameFront"), TEXT("Prophets"), TEXT("Faith") };
-		static const TSet<FString> Checks = { TEXT("Queued"), TEXT("GodElder"), TEXT("Clan") };
+		static const TSet<FString> Dos = { TEXT("LoyalAll"), TEXT("Protagonist"), TEXT("KinFaith"), TEXT("Identity"), TEXT("GodReason"), TEXT("GodStates"), TEXT("SameFront"), TEXT("Faith") };   // 族群、营地、先知、收留、入城队列 2.0 落地 B1-11 删了
+		static const TSet<FString> Checks = { TEXT("GodElder") };
 		if (!Dos.Contains(Do) && !Checks.Contains(Check)) { return false; }
 		const int32 C = S.HasField(TEXT("Civ")) ? (int32)S.GetNumberField(TEXT("Civ")) : 0;
 		const FCivilizationHandle Civ = Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle();
-		if (Do == TEXT("Clan"))   // 这几个人结成一个族群：{"Do":"Clan","People":["族甲","族乙"]}
-		{
-			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
-			if (!S.TryGetArrayField(TEXT("People"), List) || List->Num() == 0) { Run.Fail(Index, TEXT("Clan needs People")); return true; }
-			const FPersonHandle First = Run.Get((*List)[0]->AsString());
-			const FNetNode Clan = XWNetwork::CreateOrganization(Run.World, TEXT("Clan"), TEXT("ScenarioClan"), First);
-			for (const TSharedPtr<FJsonValue>& V : *List) { XWNetwork::SetLabel(Run.World, FNetNode::Of(Run.Get(V->AsString())), TEXT("ClanMember"), Clan, true, TEXT("Scenario")); }
-			return true;
-		}
 		if (Do == TEXT("KinFaith")) { XWMissionary::TickKinFaith(Run.World); return true; }
-		if (Do == TEXT("Camps")) { XWCamps::TickCamps(Run.World); return true; }
-		if (Do == TEXT("Prophets")) { XWCamps::PickProphets(Run.World); return true; }
-		if (Do == TEXT("Shelter")) { XWCamps::Shelter(Run.World, Civ, Run.Get(Who)); return true; }   // {"Do":"Shelter","Civ":0,"Who":"族乙"}
 		if (Do == TEXT("Identity"))   // {"Do":"Identity","Who":"族丙","Civ":0,"Value":25}
 		{
 			XWNetwork::SetValue(Run.World, FNetNode::Of(Run.Get(Who)), TEXT("Identification"), FNetNode::Of(Civ), (float)S.GetNumberField(TEXT("Value")), TEXT("Scenario"));
@@ -1900,27 +1887,12 @@ namespace XWScenario
 		}
 		if (Do == TEXT("GodStates")) { XWDivineState::TickGodStates(Run.World); return true; }
 		if (Do == TEXT("SameFront")) { XWDivineState::TickYearSameFront(Run.World); return true; }
-		if (Check == TEXT("Queued"))   // {"Check":"Queued","Who":"族甲","City":"甲城"}；City 写空串 = 没排
-		{
-			const FString Want = S.GetStringField(TEXT("City"));
-			const FCityHandle* City = Run.Cities.Find(Want);
-			const FCityHandle Got = XWCamps::GetQueuedCity(Run.World, Run.Get(Who));
-			if (Want.IsEmpty() ? Got.IsSet() : (!City || Got != *City)) { Run.Fail(Index, FString::Printf(TEXT("%s queued for the wrong city"), *Who)); }
-			return true;
-		}
 		if (Check == TEXT("GodElder"))   // {"Check":"GodElder","Civ":1,"Is":true}
 		{
 			const FGod* G = Run.World.GetGods().Find(Run.World.FindGodOf(Civ));
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Is"), bWant);
 			if (!G || (G->State == EGodState::Elder) != bWant) { Run.Fail(Index, FString::Printf(TEXT("elder expected %d"), bWant ? 1 : 0)); }
-			return true;
-		}
-		if (Check == TEXT("Clan"))   // {"Check":"Clan","Who":"族甲","With":"族乙","Same":true}
-		{
-			bool bWant = true;
-			S.TryGetBoolField(TEXT("Same"), bWant);
-			if (XWCamps::SameClan(Run.World, Run.Get(Who), Run.Get(S.GetStringField(TEXT("With")))) != bWant) { Run.Fail(Index, TEXT("clan check failed")); }
 			return true;
 		}
 		return false;

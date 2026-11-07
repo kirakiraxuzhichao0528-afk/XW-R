@@ -24,7 +24,6 @@
 #include "World/Network.h"
 #include "World/Obedience.h"
 #include "World/Oracles.h"
-#include "World/Camps.h"
 #include "World/Offices.h"
 #include "World/Policies.h"
 #include "World/Regime.h"
@@ -420,7 +419,7 @@ namespace
 			if (!XWCityPlans::IsKnown(PlanItemOf(C))) { return Fail(TEXT("BadPlanItem"), TEXT("Command.EdictBadPlanItem")); }
 		}
 		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免（L4-2）
-		if (Id == TEXT("Shelter") && (!Target || Target->Civilization.IsSet() || !XWCamps::GetClan(World, C.Target).IsSet())) { return Fail(TEXT("NotInCamp"), TEXT("Command.EdictNotInCamp")); }   // 收留（L5c）：点营地里的族人   // 欺瞒神谕（L5b）：bFlag true = 谎报完成，false = 拖着
+		// 欺瞒神谕（L5b）：bFlag true = 谎报完成，false = 拖着
 		if (Id == TEXT("Subsidize") || Id == TEXT("PrivyGrant"))   // 拨款（国库 → 本国一座分城）、拨内帑（国库 → 王的个人持有）（L4）
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
@@ -632,10 +631,6 @@ namespace
 			Officials(World, Civ, C.Target, Peers);
 			AddFrom(World, Peers, TEXT("Fear"), King, P.DemoteFear, TEXT("Demoted"));   // 同僚怕王
 			AddFrom(World, Peers, TEXT("Contempt"), C.Target, P.DisgraceContempt, TEXT("Disgraced"));   // 失宠：同僚看轻他（L3d-7）
-		}
-		else if (Id == TEXT("Shelter"))   // 收留（L5c）：族群里认同犹格文明够了的人排进首都的队列
-		{
-			Count = FMath::Max(1, XWCamps::Shelter(World, Civ, C.Target));
 		}
 		else if (Id == TEXT("Execute"))
 		{

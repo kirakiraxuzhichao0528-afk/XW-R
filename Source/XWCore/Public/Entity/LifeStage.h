@@ -15,6 +15,8 @@ struct FLifeStageParams
 {
 	/** 多少岁成年（2026-10-18 用户定 12；2 回合 1 岁，即 24 回合） */
 	int32 AdultAge = 12;
+	/** 情爱与生育多少岁起（2.0 落地 B1-12，世界构造第七节）：婚配、恋情、爱慕、情欲、生孩子一律 18 岁起，12 岁只是定型 */
+	int32 RomanceAge = 18;
 };
 
 namespace XWLifeStage
@@ -23,4 +25,8 @@ namespace XWLifeStage
 
 	/** 成年了吗（怪物一律算成年） */
 	XWCORE_API bool IsAdult(const FPerson& Person);
+
+	XWCORE_API int32 GetRomanceAge();
+	/** 到了情爱与生育的年纪（18 岁起；怪物不算） */
+	XWCORE_API bool IsRomanceAge(const FPerson& Person);
 }

@@ -660,7 +660,7 @@ FCommandResult Check(const FXWWorld& World, FName Id, const FXWCommand& C, FCivi
 	if (Id == TEXT("MarriageAlliance"))
 	{
 		const FPerson* Ours = World.GetEntities().FindPerson(C.Target);
-		if (!Ours || Ours->Civilization != Civ || Ours->bProtagonist || !XWLifeStage::IsAdult(*Ours) || XWKin::GetSpouse(World, C.Target).IsSet()) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
+		if (!Ours || Ours->Civilization != Civ || Ours->bProtagonist || !XWLifeStage::IsRomanceAge(*Ours) || XWKin::GetSpouse(World, C.Target).IsSet()) { return Fail(TEXT("NotOurs"), TEXT("Command.EdictNotOurs")); }
 		if (State == EDiplomaticState::War) { return Fail(TEXT("WrongState"), TEXT("Command.PactWrongState")); }
 		if (!PickRoyalMatch(World, C.Target, T).IsSet()) { return Fail(TEXT("NoMatch"), TEXT("Command.PactNoMatch")); }
 		return XWDiplomacy::GetOpinion(World, T, Civ) >= P.MarriageOpinionLine ? PactOk() : Refused(World, T);

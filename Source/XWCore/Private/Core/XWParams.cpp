@@ -15,7 +15,6 @@
 #include "World/CityBorders.h"
 #include "World/CityGrowth.h"
 #include "World/CivilizationBirth.h"
-#include "World/Camps.h"
 #include "World/CombatStats.h"
 #include "World/RegimeTypes.h"
 #include "World/Crafting.h"
@@ -175,22 +174,12 @@ namespace
 		V.Field(TEXT("AssignFoodSurplus"), P.AssignFoodSurplus);
 	}
 
-	void Visit(FCampParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("ClanMin"), P.ClanMin);
-		V.Field(TEXT("ClanMax"), P.ClanMax);
-		V.Field(TEXT("ClanSpacing"), P.ClanSpacing);
-		V.Field(TEXT("FoodPerPerson"), P.FoodPerPerson);
-		V.Field(TEXT("HungerDivinity"), P.HungerDivinity);
-		V.Field(TEXT("JoinIdentity"), P.JoinIdentity);
-		V.Field(TEXT("ShelterIdentity"), P.ShelterIdentity);
-		V.Field(TEXT("ProphetGaze"), P.ProphetGaze);
-	}
-
 	void Visit(FCivBirthParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("bAllowWildlandBirth"), P.bAllowWildlandBirth);
-		V.Field(TEXT("FounderSearchExtraRings"), P.FounderSearchExtraRings);
+		V.Field(TEXT("FounderSearchRadius"), P.FounderSearchRadius);
+		V.Field(TEXT("FounderSpreadCap"), P.FounderSpreadCap);
+		V.Field(TEXT("FounderTerrainBonus"), P.FounderTerrainBonus);
 		V.Field(TEXT("FounderWaitTurns"), P.FounderWaitTurns);
 		V.Field(TEXT("SiteWeights.RegionalProduction"), P.SiteWeights.RegionalProduction);
 		V.Field(TEXT("SiteWeights.RegionalFood"), P.SiteWeights.RegionalFood);
@@ -207,8 +196,6 @@ namespace
 		V.Field(TEXT("SiteWeights.Ice"), P.SiteWeights.Ice);
 		V.Field(TEXT("SiteWeights.RegionalRadius"), P.SiteWeights.RegionalRadius);
 		V.Field(TEXT("SiteWeights.InnerRadius"), P.SiteWeights.InnerRadius);
-		V.Field(TEXT("FirstTurnHumanCount"), P.FirstTurnHumanCount);
-		V.Field(TEXT("FoundBelievers"), P.FoundBelievers);
 		V.Field(TEXT("ScaleReferenceLand"), P.ScaleReferenceLand);
 		V.Field(TEXT("AdamPathway"), P.AdamPathway);
 		V.Field(TEXT("ShelterAttitude"), P.ShelterAttitude);
@@ -459,6 +446,10 @@ namespace
 		V.Field(TEXT("RescueShare"), P.RescueShare);
 		V.Field(TEXT("RescueCooldown"), P.RescueCooldown);
 		V.Field(TEXT("GuardianCount"), P.GuardianCount);
+		V.Field(TEXT("BornMinAge"), P.BornMinAge);
+		V.Field(TEXT("BornMaxAge"), P.BornMaxAge);
+		V.Field(TEXT("BornTrust"), P.BornTrust);
+		V.Field(TEXT("BornLoyalty"), P.BornLoyalty);
 	}
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
@@ -930,6 +921,7 @@ namespace
 	{
 		V.Field(TEXT("LustPerYear"), P.LustPerYear);
 		V.Field(TEXT("LustNeedAffinity"), P.LustNeedAffinity);
+		V.Field(TEXT("ChildLustLine"), P.ChildLustLine);
 		V.Field(TEXT("FlingLine"), P.FlingLine);
 		V.Field(TEXT("FlingAffection"), P.FlingAffection);
 		V.Field(TEXT("CrushLine"), P.CrushLine);
@@ -1003,6 +995,7 @@ namespace
 	void Visit(FLifeStageParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("AdultAge"), P.AdultAge);
+		V.Field(TEXT("RomanceAge"), P.RomanceAge);
 	}
 
 	void Visit(FFamilyParams& P, FXWParamVisitor& V)
@@ -1222,11 +1215,8 @@ namespace
 		V.Field(TEXT("YogUnrestYieldMultiplier"), P.YogUnrestYieldMultiplier);
 		V.Field(TEXT("YogUnrestIdentityPerYear"), P.YogUnrestIdentityPerYear);
 		V.Field(TEXT("PassiveFaithCap"), P.PassiveFaithCap);
-		V.Field(TEXT("WhisperFaithPerTurn"), P.WhisperFaithPerTurn);
-		V.Field(TEXT("WhisperFaithCap"), P.WhisperFaithCap);
 		V.Field(TEXT("KinFaithPerYear"), P.KinFaithPerYear);
 		V.Field(TEXT("KinLoverMultiplier"), P.KinLoverMultiplier);
-		V.Field(TEXT("ClanCare"), P.ClanCare);
 		V.Field(TEXT("OwnFaithShield"), P.OwnFaithShield);
 		V.Field(TEXT("OracleDoneFaith"), P.OracleDoneFaith);
 		V.Field(TEXT("OracleDoneDread"), P.OracleDoneDread);
@@ -1288,7 +1278,6 @@ namespace
 			MakeEntry<FBorderParams>(TEXT("Border")),
 			MakeEntry<FCityGrowthParams>(TEXT("CityGrowth")),
 			MakeEntry<FCivBirthParams>(TEXT("CivBirth")),
-			MakeEntry<FCampParams>(TEXT("Camps")),
 			MakeEntry<FCombatParams>(TEXT("Combat")),
 			MakeEntry<FLoyaltyParams>(TEXT("Loyalty")),
 			MakeEntry<FSerenityParams>(TEXT("Serenity")),
@@ -1497,7 +1486,6 @@ XW_DEFINE_PARAMS(FVisionParams)
 XW_DEFINE_PARAMS(FBorderParams)
 XW_DEFINE_PARAMS(FCityGrowthParams)
 XW_DEFINE_PARAMS(FCivBirthParams)
-XW_DEFINE_PARAMS(FCampParams)
 XW_DEFINE_PARAMS(FCombatParams)
 XW_DEFINE_PARAMS(FLoyaltyParams)
 XW_DEFINE_PARAMS(FSerenityParams)

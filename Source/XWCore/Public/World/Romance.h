@@ -28,6 +28,8 @@ struct FRomanceParams
 {
 	/** 情欲：同城、被吸引、合拍度到 LustNeedAffinity 的人之间每年涨 LustPerYear × 性格「贪」；到 FlingLine 有一次露水情缘 */
 	float LustPerYear = 15.0f;
+	/** 生孩子：父亲除了配偶、恋人，也可以是彼此情欲都到这里的人（2.0 落地 B1-12） */
+	float ChildLustLine = 30.0f;
 	float LustNeedAffinity = 0.2f;
 	float FlingLine = 60.0f;
 	/** 露水情缘：两人好感 + */

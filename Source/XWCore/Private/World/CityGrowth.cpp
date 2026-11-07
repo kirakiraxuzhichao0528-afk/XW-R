@@ -65,13 +65,13 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	float ExternalGrowthMultiplier,
 	float GrowthFoodPercent,
 	float GrowthFoodKeepPercent,
-	FBearChild BearChild, FTakeImmigrant TakeImmigrant,
+	FBearChild BearChild, FAdamBear AdamBear,
 	FPersonHandle& OutNewborn, bool& bOutBorn,
-	bool& bOutImmigrant)
+	bool& bOutAdam)
 {
 	OutNewborn = FPersonHandle();
 	bOutBorn = false;
-	bOutImmigrant = false;
+	bOutAdam = false;
 
 	FCity* City = Cities.Find(CityHandle);
 	if (!City)
@@ -125,29 +125,17 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 		return false;
 	}
 
-	City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);   // 留一部分（3d-7）
-
 	// --- 先看城里能生的夫妻（重做落地 2c）：生下一个 0 岁的孩子 ---
-	// --- 没有就看**排队名单**（XY-9）：入城是**转移**，不是出生 —— 不 `AddPerson`、不划理性（他出生时划过）、不耗出生池 ---
-	// --- 再没有就随机生成一个成年外来者（2c 用户定乙，保留原来的兜底；出生池只给亚当投放与亚当之子）---
+	// --- 没有就看亚当（2.0 落地 B1-12）：全世界第一个孩子出生前，亚当生一个成年人进城；之后没有能生的人的城不长人 ---
+	// 入城队列、随机外来者兜底 B1-12 删了（营地没有了）
 	FPerson Newborn;
 	bOutBorn = BearChild(Newborn);
 	if (!bOutBorn)
 	{
-		FPersonHandle Immigrant;
-		if (TakeImmigrant(Immigrant))
-		{
-			if (FPerson* Person = Entities.FindPerson(Immigrant))
-			{
-				Entities.ReassignPerson(Immigrant, City->Civilization);
-				Cities.AddCitizen(CityHandle, Immigrant, Entities);
-				OutNewborn = Immigrant;
-				bOutImmigrant = true;
-				return true;
-			}
-		}
-		Newborn = XWPersonTemplates::RollDefault(Stream);
+		bOutAdam = AdamBear(Newborn);
+		if (!bOutAdam) { return false; }   // 粮食留着，等能生的人
 	}
+	City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);   // 留一部分（3d-7）
 	Newborn.State = EPersonState::InCity;
 	Newborn.TileIndex = INDEX_NONE;
 

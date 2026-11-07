@@ -1360,7 +1360,6 @@ Edicts.Aid.Name,援助
 Edicts.PressureRecruit.Name,拉拢他国
 Edicts.PressureYield.Name,退让
 Edicts.PressureCounter.Name,反提要求
-Edicts.Shelter.Name,收留
 RelationKinds.ClanMember.Name,族人
 RelationKinds.Immigrant.Name,排队入城
 Edicts.ReleaseCaptive.Name,释放囚徒
@@ -1444,7 +1443,6 @@ Edicts.Remission.Desc,减免一座城今年要上交的。
 Edicts.AdoptPlan.Desc,采纳城主递上来的建城规划。
 Edicts.Construct.Desc,下令在一座城营建。
 Edicts.Sacrifice.Desc,把人或物献给神。
-Edicts.Shelter.Desc,收留投奔来的人。
 Edicts.Assassinate.Desc,派人暗中刺杀他。
 Edicts.MarketTrade.Desc,与该国开展通商。
 Edicts.Alliance.Desc,和该国结盟。

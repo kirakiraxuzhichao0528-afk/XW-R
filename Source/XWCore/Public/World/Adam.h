@@ -5,6 +5,9 @@
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
 
+struct FPerson;
+struct FAppearance;
+
 class FXWWorld;
 
 /**
@@ -33,6 +36,12 @@ struct FAdamParams
 	int32 RescueCooldown = 10;
 	/** 看护者几位 */
 	int32 GuardianCount = 2;
+	/** 亚当生的人（始祖、按粮食生进城的人）多大 */
+	int32 BornMinAge = 18;
+	int32 BornMaxAge = 24;
+	/** 按粮食生进城的人对王信任、忠诚 +（B1-12，占位） */
+	float BornTrust = 10.0f;
+	float BornLoyalty = 10.0f;
 };
 
 /** 亚当的状态（存档一段 `AdamState`） */
@@ -47,10 +56,12 @@ struct FWorldAdam
 	TArray<FPersonHandle> Guardians;
 	/** 救主角：从哪一回合起能再救 */
 	int32 RescueReadyTurn = 0;
+	/** 按粮食生进城的人数（随机生的男女轮流读它） */
+	int32 Births = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldAdam& S)
 	{
-		Ar << S.bFreed << S.FreedTurn << S.bBearing << S.Guardians << S.RescueReadyTurn;
+		Ar << S.bFreed << S.FreedTurn << S.bBearing << S.Guardians << S.RescueReadyTurn << S.Births;
 		return Ar;
 	}
 };
@@ -75,6 +86,13 @@ namespace XWAdam
 
 	/** 救出亚当（B2 打赢看护者回调这里）：入籍这个文明、移动力恢复，记进奈亚藏的事。@return 这一次真的救出来了 */
 	XWCORE_API bool Free(FXWWorld& World, FCivilizationHandle Civ);
+
+	/** 城里粮食攒够、又没有能生的夫妻：亚当还在生就生一个人给这座城（B1-12）。出生池先用，用完随机、男女轮流；无信仰。@return 生了 */
+	XWCORE_API bool BearForCity(FXWWorld& World, FPerson& OutPerson, bool& bOutFromPool, FAppearance& OutAppearance);
+	/** 亚当生的人进了城以后：记亚当为父、对王信任与忠诚小 + */
+	XWCORE_API void OnBornForCity(FXWWorld& World, FPersonHandle Person, FCityHandle City);
+	/** 全世界第一个孩子出生（城里夫妻生的）：亚当停下 */
+	XWCORE_API void OnFirstChild(FXWWorld& World, FPersonHandle Child);
 
 	/** 每年：在囚就往主角个人账透神性 */
 	XWCORE_API void TickYear(FXWWorld& World);

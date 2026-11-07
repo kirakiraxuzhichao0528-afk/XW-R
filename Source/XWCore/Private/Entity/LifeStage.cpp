@@ -18,4 +18,14 @@ bool IsAdult(const FPerson& Person)
 	return Person.IsMonster() || Person.Age >= GetAdultAge();
 }
 
+int32 GetRomanceAge()
+{
+	return FMath::Max(GetAdultAge(), XWParams::Get<FLifeStageParams>().RomanceAge);
+}
+
+bool IsRomanceAge(const FPerson& Person)
+{
+	return !Person.IsMonster() && Person.Age >= GetRomanceAge();
+}
+
 } // namespace XWLifeStage
