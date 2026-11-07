@@ -17,7 +17,7 @@ struct FTile;
  * 探索（第一版落地 L5d，卡 `DevDocs/2-Systems/GROWTH/探索.md`）：合并了原来的挖宝与神迹闯关。
  *
  * ```
- * 探索点（神迹 · 海渊 · 异象之地 · 文明与组织 · 寻人）一开始谁都看不见
+ * 探索点（神迹；海渊、异象之地、文明与组织、寻人 2026-11-08 删，2.0 落地 D4-7）一开始谁都看不见
  *   → 发现：神谕指一处、星「藏宝之梦」揭开离首都最近的两处、本国的人走到 2 格内
  *   → 派一队人（敕令「差遣·探索」或个人指令「探索」，一桩差事），走到那里
  *   → 一章花 2 回合：读到这一章（可怕的章全队恐惧 +），挑一个选择（队长按性格挑 / 关键处递请示 / 主角在队里玩家选）
@@ -30,11 +30,7 @@ struct FTile;
 /** 探索点的种类（落叶之地另算，见 `FLeafSite`） */
 enum class EExploreSiteKind : uint8
 {
-	Wonder = 0,   // 神迹：神陨落的地方，给 A 级构筑术式
-	Abyss,        // 海渊：亚当被囚禁的海底（第一版只到「海底的回声」）
-	Vision,       // 异象之地：有神在低语，给神性、被神注视，最危险
-	Intel,        // 文明与组织：潜入别国、查一个教派
-	Search,       // 寻人
+	Wonder = 0,   // 神迹：神陨落的地方，给 A 级构筑术式（海渊、异象之地、文明与组织、寻人 2026-11-08 删，D4-7）
 
 	Num
 };
@@ -200,22 +196,17 @@ struct FExplorationParams
 	int32 KeyWaitTurns = 6;
 	/** 打的选择：守卫刷几只（难度 ÷ 2 向上取整，最少 1）；开打满这么多回合还没赢算输 */
 	int32 FightTurnsMax = 6;
-	/** 本国的人走到几格内自己看见（神迹、海渊、异象之地） */
+	/** 本国的人走到几格内自己看见（神迹） */
 	int32 SeeRadius = 2;
 	/** 星「藏宝之梦」点亮时揭开离首都最近的几处 */
 	int32 DreamReveal = 2;
-	/** 地图上放几处：异象之地、落叶之地各 × 地图放大倍数 */
-	float VisionPerScale = 3.0f;
+	/** 地图上放几处落叶之地 × 地图放大倍数 */
 	float LeafPerScale = 6.0f;
-	/** 异象之地离起始点、城至少几格；两处落叶之地之间至少几格 */
-	int32 VisionMinDistance = 7;
+	/** 两处落叶之地之间至少几格 */
 	int32 LeafMinSpacing = 4;
 	/** 落叶之地探完以后几年在附近（几格内）再落一处 */
 	int32 LeafRegrowYears = 5;
 	int32 LeafRegrowRadius = 3;
-	/** 异象之地办成：神性进国库 难度 × 这么多；队员被那位神注视 + 难度 × 这么多 */
-	float VisionDivinityPerDifficulty = 40.0f;
-	float VisionGazePerDifficulty = 10.0f;
 	/** 全程同队活着回来的两两好感、信任 +；一起打过仗的再 +；有人死了在乎他的队员（好感 ≥ CareAffection）对队长怨恨 + */
 	float BondAffection = 5.0f;
 	float BondTrust = 5.0f;

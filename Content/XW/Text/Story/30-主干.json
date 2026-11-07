@@ -16,7 +16,7 @@
         {"Speaker": "Messenger", "Text": "他说：东海之外有一道大壑，底下没有底，万川的水都流进去，却从来不满。他就在那下面。他说他听见了回声——从更深的地方传上来的回声，像是有人在叫他的名字。"},
         {"Speaker": "Messenger", "Text": "他求你替他听清那回声。去探那些古老的地方，把线索带回来。海渊你的人现在还下不去，可是线索不只在海里。",
          "Options": [
-          {"Text": "告诉他，我会去听。", "Effects": ["World.RevealSite Abyss", "Hero.SetTag Main.AbyssEcho"]}
+          {"Text": "告诉他，我会去听。", "Effects": ["Hero.SetTag Main.AbyssEcho"]}
          ]}
       ] },
     { "Id": "Main.AdamPrison", "Kind": "Dialog", "Layer": "Main", "Trigger": "TurnStart", "After": ["Main.AbyssEcho"],

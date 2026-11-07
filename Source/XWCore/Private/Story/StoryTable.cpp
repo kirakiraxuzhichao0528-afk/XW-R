@@ -878,7 +878,7 @@ namespace
 		else if (E.Name == TEXT("RevealSite"))
 		{
 			EExploreSiteKind Kind;
-			if (A.Num() != 1 || !XWData::FindEnumByName(A[0], &GetExploreSiteKindId, Kind)) { Bad(TEXT("write World.RevealSite <explore site kind: Wonder / Abyss / Vision / Intel / Search>")); }
+			if (A.Num() != 1 || !XWData::FindEnumByName(A[0], &GetExploreSiteKindId, Kind)) { Bad(TEXT("write World.RevealSite <explore site kind: Wonder>")); }
 		}
 	}
 

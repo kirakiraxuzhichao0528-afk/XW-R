@@ -617,7 +617,7 @@ void FContentGuaranteePass::Execute(FMapGenContext& Context)
 		const int32 Min = Def.Class == EResourceClass::Luxury ? Params.GuaranteeLuxuryMin
 			: Def.Class == EResourceClass::Strategic ? Params.GuaranteeStrategicMin
 			: Def.Class == EResourceClass::Bonus ? Params.GuaranteeBonusMin : 0;   // 安抚物不上地图
-		if (Count[DefIndex] >= Min) { continue; }
+		if (Count[DefIndex] >= Min || Def.Weight <= 0.0f) { continue; }   // 权重 0 = 退役（石油、铝、铀，2.0 落地 D4-5），不保底补
 
 		// 先在合条件的空格上补（水陆分流同资源投放）
 		Candidates.Reset();

@@ -12,12 +12,3 @@ ExploreWonderAppeasement,Explore.Wonder,,0,Appeasement,8,8,8,8
 ExploreWonderBlueprint,Explore.Wonder,,0,Blueprint,2,2,3,3
 ExploreWonderClue,Explore.Wonder,,0,Clue,2,2,1,1
 ExploreWonderDivinity,Explore.Wonder,Divinity,20,,2,2,2,1
-ExploreVisionAppeasement,Explore.Vision,,0,Appeasement,6,6,8,8
-ExploreVisionClue,Explore.Vision,,0,Clue,2,2,2,2
-ExploreVisionDivinity,Explore.Vision,Divinity,20,,3,3,2,2
-ExploreAbyssClue,Explore.Abyss,,0,Clue,1,1,1,1
-ExploreIntelGold,Explore.Intel,Gold,158,,3,3,2,2
-ExploreIntelClue,Explore.Intel,,0,Clue,2,2,3,3
-ExploreIntelMap,Explore.Intel,,0,LeafMap,1,1,2,2
-ExploreSearchGold,Explore.Search,Gold,105,,2,2,2,2
-ExploreSearchMap,Explore.Search,,0,LeafMap,1,1,2,2

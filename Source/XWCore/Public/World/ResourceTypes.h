@@ -144,18 +144,6 @@ struct FResourceDefinition
 	 */
 	float Serenity = 0.0f;
 
-	/**
-	 * ⭐⭐ 只对安抚物采集点有意义：这里掷出高品级的**倍率**。
-	 *
-	 * 1.0 = 基准。⭐ 越危险、越偏远的点位给得越高 ——
-	 * 这就是"挖宝"成立的地方：跑三十格去山里那块静默矿，
-	 * 图的就是它掷传说的概率是家门口那块灰盐的好几倍。
-	 *
-	 * ⚠️ 它乘的是**普通以上**各档的权重，不动普通档 ——
-	 *    所以富矿不是"必出好货"，只是"好货的概率高得多"。
-	 */
-	float AppeasementRarityBoost = 1.0f;
-
 	/** ⭐ 放置条目，照 civilopedia。非空时下面三个 Allowed* 不起作用 */
 	TArray<FResourcePlacement> Placements;
 

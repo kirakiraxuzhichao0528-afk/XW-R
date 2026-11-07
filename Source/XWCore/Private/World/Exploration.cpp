@@ -45,10 +45,6 @@ const TCHAR* GetExploreSiteKindId(EExploreSiteKind Kind)
 	switch (Kind)
 	{
 	case EExploreSiteKind::Wonder: return TEXT("Wonder");
-	case EExploreSiteKind::Abyss:  return TEXT("Abyss");
-	case EExploreSiteKind::Vision: return TEXT("Vision");
-	case EExploreSiteKind::Intel:  return TEXT("Intel");
-	case EExploreSiteKind::Search: return TEXT("Search");
 	default:                       return TEXT("?");
 	}
 }
@@ -522,28 +518,6 @@ namespace
 				XWChronicle::Note(World, MoveTemp(Entry));
 			}
 			break;
-		case EExploreSiteKind::Vision:   // 神性进国库；队员被在这里低语的神注视
-		{
-			const float Divinity = P.VisionDivinityPerDifficulty * Site.Difficulty;
-			XWHoldings::Earn(World, FHolder::Treasury(Civ), EYieldType::Divinity, Divinity, TEXT("Explored"));
-			OutText.Add(XWText::Fmt(TEXT("Explore.Reward.Divinity"), TEXT("Amount"), XWText::Int(FMath::RoundToInt(Divinity))));
-			if (Site.God.IsSet())
-			{
-				for (FPersonHandle H : Site.Team)
-				{
-					if (World.GetEntities().FindPerson(H)) { XWNetwork::Add(World, FNetNode::Of(Site.God), TEXT("Gaze"), FNetNode::Of(H), P.VisionGazePerDifficulty * Site.Difficulty, TEXT("Explored")); }
-				}
-			}
-			break;
-		}
-		case EExploreSiteKind::Abyss:    // 第一版只到「海底的回声」：一条线索 + 亚当的第一句话（L8a 接）
-			XWErrands::AddClue(World, E.Id, TEXT("Clue.AbyssEcho"));
-			OutText.Add(XWText::Str(TEXT("Explore.Reward.AbyssEcho")));
-			break;
-		case EExploreSiteKind::Intel:
-		case EExploreSiteKind::Search:
-			XWErrands::AddClue(World, E.Id, FName(*FString::Printf(TEXT("Clue.%s.%s"), GetExploreSiteKindId(Site.Kind), *Site.Template.ToString())));
-			break;
 		default: break;
 		}
 	}
@@ -726,9 +700,9 @@ namespace
 			NoteChapter(World, Site, Leader, 1, FString());
 			return;
 		}
-		// 没进展：掷得低出坏事——每人掉神性进伤兵池（最少留 1，不倒下）；异象之地更容易出事
+		// 没进展：掷得低出坏事——每人掉神性进伤兵池（最少留 1，不倒下）
 		Site.ChapterTurns = 0;
-		const int32 BadMax = P.BadDieMax + (Site.Kind == EExploreSiteKind::Vision ? 2 : 0);
+		const int32 BadMax = P.BadDieMax;
 		if (Die <= BadMax)
 		{
 			for (FPersonHandle H : Present)
@@ -899,46 +873,6 @@ namespace
 			if (FExploreSite* S = FindSiteMutable(World, Id)) { S->Landmark = Inst.DefId; }
 		}
 
-		// 海渊：离各起始点最远的大洋格
-		{
-			int32 Best = INDEX_NONE, BestD = -1;
-			for (int32 T = 0; T < Map.GetTileCount(); ++T)
-			{
-				if (Map.GetTile(T).Terrain != ETerrainType::Ocean) { continue; }
-				const int32 D = NearestDistance(World, T, Settled);
-				if (D != MAX_int32 && D > BestD) { BestD = D; Best = T; }
-			}
-			if (Best != INDEX_NONE) { XWExploration::AddSite(World, EExploreSiteKind::Abyss, Best); }
-		}
-
-		// 异象之地：离起始点、城都远的陆地；每处配一位在这里低语的神
-		TArray<FGodHandle> Gods;
-		World.GetGods().GetAllGods(Gods);
-		TArray<int32> Land;
-		for (int32 T = 0; T < Map.GetTileCount(); ++T)
-		{
-			const FTile& Tile = Map.GetTile(T);
-			if (Tile.IsWater() || Tile.Elevation == EElevationType::Mountains || Tile.Landmark.IsValid()) { continue; }
-			if (NearestDistance(World, T, Settled) < P.VisionMinDistance) { continue; }
-			Land.Add(T);
-		}
-		const int32 VisionCount = FMath::Max(1, FMath::RoundToInt(P.VisionPerScale * Scale));
-		TArray<int32> Placed;
-		for (int32 N = 0; N < VisionCount && Land.Num() > 0; ++N)
-		{
-			for (int32 Try = 0; Try < 20 && Land.Num() > 0; ++Try)
-			{
-				const int32 T = Land[Stream.RandRange(0, Land.Num() - 1)];
-				Land.Remove(T);
-				if (NearestDistance(World, T, Placed) < P.VisionMinDistance) { continue; }
-				const FExploreTemplateDef* Tpl = XWExploreContent::PickTemplate(EExploreSiteKind::Vision, NAME_None, NAME_None, N);
-				const int32 Id = XWExploration::AddSite(World, EExploreSiteKind::Vision, T, Tpl ? Tpl->Id : FName());
-				if (FExploreSite* S = FindSiteMutable(World, Id); S && Gods.Num() > 0) { S->God = Gods[Stream.RandRange(0, Gods.Num() - 1)]; }
-				Placed.Add(T);
-				break;
-			}
-		}
-
 		// 落叶之地：对得上一种的格，离起始点 3 格外，彼此隔开
 		TArray<int32> LeafTiles;
 		for (int32 T = 0; T < Map.GetTileCount(); ++T)
@@ -981,7 +915,7 @@ namespace
 				if (!Who || !Who->IsOnMap()) { continue; }
 				for (const FExploreSite& S : World.Exploration.Sites)
 				{
-					if (S.Kind == EExploreSiteKind::Intel || S.Kind == EExploreSiteKind::Search || XWExploration::IsKnownBy(S, CivH)) { continue; }
+					if (XWExploration::IsKnownBy(S, CivH)) { continue; }
 					if (World.GetGrid().GetDistance(Who->TileIndex, S.Tile) <= P.SeeRadius) { XWExploration::Reveal(World, S.Id, CivH); }
 				}
 			}
@@ -994,7 +928,7 @@ namespace
 				TArray<TPair<int32, int32>> Near;   // 距离, 探索点 Id
 				for (const FExploreSite& S : World.Exploration.Sites)
 				{
-					if (S.bDone || XWExploration::IsKnownBy(S, CivH) || S.Kind == EExploreSiteKind::Intel || S.Kind == EExploreSiteKind::Search) { continue; }
+					if (S.bDone || XWExploration::IsKnownBy(S, CivH)) { continue; }
 					Near.Add({ World.GetGrid().GetDistance(City->CenterTile, S.Tile), S.Id });
 				}
 				Near.Sort([](const TPair<int32, int32>& A, const TPair<int32, int32>& B) { return A.Key != B.Key ? A.Key < B.Key : A.Value < B.Value; });
@@ -1249,7 +1183,6 @@ EExploreSiteResult CanStart(const FXWWorld& World, int32 SiteId, FPersonHandle L
 	if (!S) { return EExploreSiteResult::NoSite; }
 	if (S->bDone) { return EExploreSiteResult::Done; }
 	if (S->Errand != INDEX_NONE) { return EExploreSiteResult::Busy; }
-	if (S->Kind == EExploreSiteKind::Abyss) { return EExploreSiteResult::Unreachable; }   // 海底：第一版靠神谕的小队与剧情（L8a），派人走不到
 	if (Members.Num() + 1 > FMath::Max(1, GetParams().MaxTeam)) { return EExploreSiteResult::NoPeople; }
 	const FPerson* L = World.GetEntities().FindPerson(Leader);
 	auto Placed = [&World](FPersonHandle H, const FPerson& P) { return P.IsOnMap() || World.GetCities().GetCityOf(H).IsSet(); };   // 地图上或城里（L8c6-4：从城里派，探索带着出城）
@@ -1555,16 +1488,8 @@ EAppeasementTier PickLeafTier(const FXWWorld& World, int32 Tile, FName Kind, int
 {
 	const FFallenLeafKindDef* Def = FindLeafKind(Kind);
 	const int32 Row = FMath::Clamp(Difficulty + (Def ? Def->TierShift : 0), 1, 4);
-	// 富矿倍率：这一格及旁边资源里最高的那个（资源卡 6b：落叶落在稀有的奇珍旁更容易是高档的）
-	float Boost = 1.0f;
-	TArray<int32> Disk;
-	World.GetGrid().GetSpiral(Tile, 1, Disk);
-	for (int32 T : Disk)
-	{
-		if (T == INDEX_NONE) { continue; }
-		if (const FResourceDefinition* R = XWResources::Find(World.GetMap().GetTile(T).Resource)) { Boost = FMath::Max(Boost, R->AppeasementRarityBoost); }
-	}
-	return XWAppeasement::PickTier(Row, Fraction, Boost);
+	// 富矿倍率 2026-11-08 删（2.0 落地 D4-6）：品级先只按难度掷，B2 改成按离树多远
+	return XWAppeasement::PickTier(Row, Fraction);
 }
 
 // --- 每回合 ---------------------------------------------------------------------

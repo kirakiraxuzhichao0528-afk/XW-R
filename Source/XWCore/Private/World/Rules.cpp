@@ -4716,7 +4716,7 @@ namespace
 		float BestScore = -1.0f, BestChance = 0.0f;
 		for (const FExploreSite& S : World.Exploration.Sites)
 		{
-			if (S.Kind == EExploreSiteKind::Wonder || S.Kind == EExploreSiteKind::Abyss || S.bDone || S.Errand != INDEX_NONE || !XWExploration::IsKnownBy(S, CivHandle)) { continue; }
+			if (S.Kind == EExploreSiteKind::Wonder || S.bDone || S.Errand != INDEX_NONE || !XWExploration::IsKnownBy(S, CivHandle)) { continue; }
 			bAnySite = true;
 			if (!bEdict || Running >= (int32)XWAIRules::GetThreshold(TEXT("MaxExploreTeams"), Civ)) { continue; }
 			const FCity* From = nullptr;

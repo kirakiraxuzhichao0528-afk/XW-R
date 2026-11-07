@@ -73,7 +73,7 @@ namespace
 	void LoadResources(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Class"), TEXT("Weight"), TEXT("Yields"),
-			TEXT("StockpilePerTurn"), TEXT("RevealedBy"), TEXT("Serenity"), TEXT("AppeasementRarityBoost"),
+			TEXT("StockpilePerTurn"), TEXT("RevealedBy"), TEXT("Serenity"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("Placements") };
 		TArray<FString> Classes;
 		for (int32 Index = 0; Index < (int32)EResourceClass::Num; ++Index) { Classes.Add(GetResourceClassId((EResourceClass)Index)); }
@@ -100,7 +100,6 @@ namespace
 			const FString& Reveal = T.Get(Row, C(TEXT("RevealedBy")));
 			D.RevealedBy = Reveal.IsEmpty() ? FName(NAME_None) : FName(*Reveal);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Serenity")), D.Serenity, OutErrors);
-			XWData::ParseFloat(T, Row, C(TEXT("AppeasementRarityBoost")), D.AppeasementRarityBoost, OutErrors);
 
 			TArray<FString> List;
 			XWData::SplitList(T.Get(Row, C(TEXT("Terrains"))), List);

@@ -285,14 +285,10 @@ Exploration,KeyWaitTurns,6,探索：关键处的请示、等主角亲自选，�
 Exploration,FightTurnsMax,6,探索：打的选择开打满这么多回合还没打赢算输（这一章没进展，守卫留着）
 Exploration,SeeRadius,2,探索：本国的人走到几格内自己看见探索点（神迹、海渊、异象之地）
 Exploration,DreamReveal,2,探索：星「藏宝之梦」点亮时揭开离首都最近的几处
-Exploration,VisionPerScale,3,探索：开局放几处异象之地（× 地图放大倍数）
 Exploration,LeafPerScale,6,探索：开局放几处落叶之地（× 地图放大倍数）
-Exploration,VisionMinDistance,7,探索：异象之地离起始点、城、别的异象之地至少几格
 Exploration,LeafMinSpacing,4,探索：开局的落叶之地之间至少几格
 Exploration,LeafRegrowYears,5,探索：落叶之地探完以后几年在附近再落一处（理性之树一直在落叶）
 Exploration,LeafRegrowRadius,3,探索：再落的那一处在原处几格内
-Exploration,VisionDivinityPerDifficulty,40,探索：异象之地办成，国库进 难度 × 这么多神性
-Exploration,VisionGazePerDifficulty,10,探索：异象之地办成，活着的队员被在那里低语的神注视 + 难度 × 这么多
 Exploration,BondAffection,5,探索的羁绊：办成、撤回或到期时，全程同队活着回来的两两好感 +
 Exploration,BondTrust,5,探索的羁绊：同上，信任 +
 Exploration,BondFought,5,探索的羁绊：一起打过守卫的两人好感再 +
