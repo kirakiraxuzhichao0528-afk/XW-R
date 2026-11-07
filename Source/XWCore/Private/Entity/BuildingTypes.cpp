@@ -43,7 +43,7 @@ namespace
 	void LoadBuildings(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"), TEXT("Effects"),
-			TEXT("SpecialistSlots"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
+			TEXT("SpecialistSlots"), TEXT("WorkerYields"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
 			TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor"),
 			};
 
@@ -74,6 +74,7 @@ namespace
 
 
 			XWData::ParseIntOrZero(T, Row, C(TEXT("SpecialistSlots")), D.SpecialistSlots, OutErrors);
+			XWData::ParseYieldsCell(T, Row, C(TEXT("WorkerYields")), D.WorkerYields, OutErrors);   // 在楼里工作的人每人加（D3-4）
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("GoldMaintenance")), D.GoldMaintenance, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("NoGoldPurchase")), D.bNoGoldPurchase, OutErrors);

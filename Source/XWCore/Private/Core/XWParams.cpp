@@ -109,8 +109,6 @@ namespace
 
 	void Visit(FSpecialistParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("FaithPerSpecialist"), P.FaithPerSpecialist);
-		V.Field(TEXT("SlotsPerBuilding"), P.SlotsPerBuilding);
 		V.Field(TEXT("MaxPerDistrict"), P.MaxPerDistrict);
 	}
 
@@ -143,7 +141,6 @@ namespace
 		V.Field(TEXT("BoostDiscount"), P.BoostDiscount);
 		V.Field(TEXT("OfferSize"), P.OfferSize);
 		V.Field(TEXT("NotChosenWeight"), P.NotChosenWeight);
-		V.Field(TEXT("ScholarWeight"), P.ScholarWeight);
 		V.Field(TEXT("SpreadOpinionLine"), P.SpreadOpinionLine);
 		V.Field(TEXT("SpreadDiscountPerCiv"), P.SpreadDiscountPerCiv);
 		V.Field(TEXT("SpreadDiscountMax"), P.SpreadDiscountMax);
@@ -553,7 +550,6 @@ namespace
 		V.Field(TEXT("SalaryOfficial"), P.SalaryOfficial);
 		V.Field(TEXT("SalaryRetainer"), P.SalaryRetainer);
 		V.Field(TEXT("CitizenWage"), P.CitizenWage);   // L9c 交易第二轮
-		V.Field(TEXT("SpecialistWage"), P.SpecialistWage);
 		V.Field(TEXT("ErrandWage"), P.ErrandWage);
 		V.Field(TEXT("GoldYieldScale"), P.GoldYieldScale);
 		V.Field(TEXT("ArrearsResentment"), P.ArrearsResentment);

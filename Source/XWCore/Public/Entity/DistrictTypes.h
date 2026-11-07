@@ -376,8 +376,6 @@ namespace XWDistrict
 	XWCORE_API FYields GetSpecialistYields(EDistrictType Type);
 	/** 区域自带的基础产出（`Districts.csv` 的 BaseYields；全局的 GetBaseYields 读它） */
 	XWCORE_API FYields GetTableBaseYields(EDistrictType Type);
-	/** 这种区域的专家对应的星座（学者专长：本国有这种专家，那个星座的星抽进手牌的权重 × `Progress.ScholarWeight`；空 = 不对应。2026-10-26） */
-	XWCORE_API FName GetConstellation(EDistrictType Type);
 
 	/** 某种区域的放置规则 —— 照文明6 */
 	XWCORE_API const FDistrictPlacementRule& GetPlacementRule(EDistrictType Type);

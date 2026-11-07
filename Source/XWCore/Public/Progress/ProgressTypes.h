@@ -225,8 +225,6 @@ struct FProgressParams
 	int32 OfferSize;
 	/** 上一手出现过、没被选的，下一手抽到它的权重乘这个（Stellaris 减半） */
 	float NotChosenWeight;
-	/** 学者专长：本国有哪种区域的专家，那个区域对应星座（区域表的 Constellation 列）的星抽到的权重乘这个（2026-10-26） */
-	float ScholarWeight;
 	/** 传播：已经认识、关系值到这个数的国家算「关系好」 */
 	float SpreadOpinionLine;
 	/** 传播：关系好的国家每有一个点亮了这颗星，花费减几个百分点；最多减多少 */

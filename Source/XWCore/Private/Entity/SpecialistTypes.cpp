@@ -69,10 +69,7 @@ FYields GetCityYields(const FDistrictRegistry& Districts, FCityHandle City,
 
 		for (int32 Index = 0; Index < Working; ++Index)
 		{
-			Total += Each;
-
-			// ⭐ 本作独有：每个专家额外给信仰 —— 顶替伟人点数的位置（用户定）
-			Total.Add(EYieldType::Faith, Params.FaithPerSpecialist);
+			Total += Each;   // 每人 +1 信仰 2026-11-08 并进楼表的 WorkerYields（D3-4）
 		}
 	}
 

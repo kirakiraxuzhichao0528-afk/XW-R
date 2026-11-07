@@ -271,10 +271,8 @@ namespace
 	{
 		TArray<FName> Tags;
 		float GoldMaintenance = 0.0f;
-		FYields SpecialistYields;
 		/** 区域自带的基础产出（L9c-E1） */
 		FYields BaseYields;
-		FName Constellation;   // 学者专长（2026-10-26）
 	};
 
 	TArray<FDistrictRow>& DistrictTagRows() { static TArray<FDistrictRow> Rows; return Rows; }
@@ -282,7 +280,7 @@ namespace
 
 	void LoadDistrictTable(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("GoldMaintenance"), TEXT("SpecialistYields"), TEXT("BaseYields") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Tags"), TEXT("GoldMaintenance"), TEXT("BaseYields") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Districts.csv"), Required, T, OutErrors);
 		TArray<FDistrictRow> Out;
@@ -299,9 +297,7 @@ namespace
 			Seen[Index] = true;
 			XWData::ParseIdList(T, Row, TEXT("Tags"), Out[Index].Tags);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("GoldMaintenance")), Out[Index].GoldMaintenance, OutErrors);
-			XWData::ParseYieldsCell(T, Row, T.FindColumn(TEXT("SpecialistYields")), Out[Index].SpecialistYields, OutErrors);
 			XWData::ParseYieldsCell(T, Row, T.FindColumn(TEXT("BaseYields")), Out[Index].BaseYields, OutErrors);
-			Out[Index].Constellation = XWData::ParseIdCell(T, Row, TEXT("Constellation"));
 		}
 		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
 		{
@@ -344,20 +340,16 @@ float GetGoldMaintenance(EDistrictType Type)
 
 FYields GetSpecialistYields(EDistrictType Type)
 {
-	const FDistrictRow* Row = DistrictRowOf(Type);
-	return Row ? Row->SpecialistYields : FYields();
+	// 在楼里工作的人每人加的产出（2.0 落地 D3-4）：这种区域的楼表 `WorkerYields` 合起来（一条线只有第一栋写了）
+	FYields Out;
+	for (const FBuildingDef& B : XWBuilding::GetAll()) { if (B.RequiredDistrict == Type) { Out += B.WorkerYields; } }
+	return Out;
 }
 
 FYields GetTableBaseYields(EDistrictType Type)
 {
 	const FDistrictRow* Row = DistrictRowOf(Type);
 	return Row ? Row->BaseYields : FYields();
-}
-
-FName GetConstellation(EDistrictType Type)
-{
-	const FDistrictRow* Row = DistrictRowOf(Type);
-	return Row ? Row->Constellation : FName();
 }
 
 } // namespace XWDistrict

@@ -3940,11 +3940,10 @@ namespace
 		return XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), Tile, &Civ.Progress), &Civ);
 	}
 
-	/** 一个专家在这种区域值多少：专家产出 + 每个专家额外的信仰（按产出权重） */
+	/** 一个在楼里工作的人在这种区域值多少：楼表 WorkerYields（含原每人 +1 信仰，D3-4），按产出权重 */
 	float SpecialistValue(const FXWWorld& World, EDistrictType Type, const FCivilization& Civ)
 	{
-		FYields Y = XWSpecialist::GetYieldPerSpecialist(Type);
-		Y.Add(EYieldType::Faith, World.SpecialistParams.FaithPerSpecialist);
+		const FYields Y = XWSpecialist::GetYieldPerSpecialist(Type);
 		return XWAIRules::WeightedYield(Y, &Civ);
 	}
 

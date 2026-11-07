@@ -70,6 +70,8 @@ struct FBuildingDef
 
 	/** 提供的专家槽位数（岗位，按区域算，所以留作列） */
 	int32 SpecialistSlots = 0;
+	/** 在这栋楼里工作的人每人加的产出（2.0 落地 D3-4：原区域表的专家产出照搬到这条线第一栋） */
+	FYields WorkerYields;
 
 	/** 岗位练的技艺（兴趣清单的技艺 Id，如 Craft.Guard；空 = 这栋楼不定技艺；校验与规则在建筑岗位，3d-4） */
 	FName Craft;

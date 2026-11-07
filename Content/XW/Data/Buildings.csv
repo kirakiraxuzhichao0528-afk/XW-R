@@ -1,30 +1,31 @@
 ﻿# 建筑（一栋一行）。规则见 DevDocs/2-Systems/LAND/区域与建筑.md；District 填区域英文 Id（HolySite）；Effects 写这栋楼给所在城的加成，写法与效果目录见效果骨架（ModifierEffects.csv、XWModifiers::ParseEntries：效果 数值 [| 条件 …]，多条用 ; 隔开），读表后由 World/BuildingModifiers 解析、交给效果骨架（3d-3）；专家槽按区域算，留作列（专家槽就是岗位）；Craft 写岗位练的技艺（兴趣清单的技艺 Id，建筑岗位卡，3d-4）；水磨 3d-3b 删了（临河产出给了麦田），临河列随之删；开关填 Yes 或留空，数值留空 = 0；Slot / SlotFor 写专属格（Religion 宗教格 / Polity 政体格 / Domain 领地格，对应哪个体制；宗教体制、政体落地前不能建，3d-6）；UniqueTo / Replaces 写神的特色（只给主神是这条途径的文明，替换同区域的通用楼，3d-7）；Tags 写功能标签与解锁标签（Unlock.<星>：星位图里解锁这个标签的星点亮了才能建；神的特色写被替换那栋的；第一版落地 L2a 起取代级别标签 Tier.*）；术式研究品级 L2a 起由星给
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；NeighborYields 是低语林的楼给相邻没有改良、有人在耕的格的产出（L2a-5a：魅力删了，原来按魅力两档，现在一档）
 # Nudge（第 5 步 5j 教义场所）：每年年头给这座城里信国教主神的人加的关系网络数值（引导他们往这种教义倾向走），写法见 World/DoctrineSites：Stance:<立场> 对主神 · Mood:<心境> · Faith 信仰度 · Gaze 被主神注视度 · Craft:<技艺> 熟练，数值带正负，多条用 ; 隔开
-Id,District,Prerequisite,Effects,SpecialistSlots,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,Tags,Slot,SlotFor
-Palace,CityCenter,,Yield.Food 8 ; Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 3 ; Housing 9 ; Serenity 1 ; StorageSlots 80,,,,,,Capital | Government | Unlock.First,,
-Monument,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 4 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided,,,60,,,Faith | Worship | Unlock.First,,
-Granary,CityCenter,,Yield.Food 2 ; Housing 4 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,65,,,Growth | Unlock.FirstFurrow,,
-AncientWalls,CityCenter,,WallReduction 20,2,Craft.Guard,80,,Yes,Defense | Wall | Unlock.StoneWall,,
-Shrine,HolySite,,Yield.Faith 2 ; Yield.Divinity 2,1,Craft.Rite,70,1,,Faith | Worship | Serve | Unlock.Stargazer,,
-Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,2,Craft.Scholarship,90,1,,Research | Unlock.ClayAndReed,,
-Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 20,1,Craft.Drill,120,1,,Military | Recovery | Unlock.WarriorsHall,,
-Smithy,Workshop,,Yield.Production 1 ; Craft 1 ; StrategicCapacity 10,1,Craft.Smithing,120,1,,Craft | Unlock.BronzeFire,,
-Grove,Preserve,,,2,Craft.Contemplation,150,,,Nature | Unlock.GroveWhisper,,
-ClassicalWalls,CityCenter,AncientWalls,WallReduction 25,2,Craft.Guard,220,,Yes,Defense | Wall | Unlock.TitanWall,,
-GrandTemple,HolySite,Shrine,Yield.Faith 4 ; Yield.Divinity 3,2,Craft.Rite,120,2,,Faith | Worship | Serve | Cultivate | Unlock.TempleFire,,
-SageAcademy,Campus,Library,Yield.Science 4 ; SkillResearchPoints 1 ; Housing 1,1,Craft.Scholarship,250,2,,Research | Unlock.SagesTower,,
-KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 40 ; FirstBattleDamagePct 10,1,Craft.Drill,195,2,,Military | Recovery | Unlock.ThousandOath,,
-Forgeworks,Workshop,Smithy,Yield.Production 2 ; Craft 1 ; CraftBonus 1,1,Craft.Smithing,195,2,,Craft | Unlock.BlackIronForge,,
-TourneyGround,Arena,,Yield.Culture 1,,,150,1,,Contest | Unlock.FeastAndGames,,
-GuildHall,Commercial,Market,Yield.Gold 3 ; TradeRouteCapacity 1,1,Craft.Trade,120,1,,Trade | Unlock.GoldScale,,
-Dockyard,Harbor,,Yield.Food 2,1,Craft.Seafaring,120,1,,Water | WaterWork | Unlock.StarCompass,,
-LordsCastle,CityCenter,,WallReductionBonus +5 | >Territory ; Yield.Production +1 | >Territory,,,120,,,Domain | Unlock.LordsOath,Domain,Polity.Feudal
-NobleManor,CityCenter,,IdentityPerYear +2 | >Territory ; Yield.Gold +1 | >Territory,,,120,,,Domain | Unlock.Heraldry,Domain,Polity.Nobility
+# WorkerYields（2026-11-08，2.0 落地 D3-4）：在这栋楼里工作的人每人加的产出（原区域表的专家产出 + 每个专家 +1 信仰照搬到这条线第一栋）；专家这个身份删了，在楼里工作的人照样侍奉、打造、守城
+Id,District,Prerequisite,Effects,SpecialistSlots,WorkerYields,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,Tags,Slot,SlotFor
+Palace,CityCenter,,Yield.Food 8 ; Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 3 ; Housing 9 ; Serenity 1 ; StorageSlots 80,,,,,,,Capital | Government | Unlock.First,,
+Monument,CityCenter,,Yield.Culture 1 ; Yield.Faith 4 ; Yield.Divinity 4 ; IdentityPerYear 2 ; Yield.Culture 1 | Undivided,,,,60,,,Faith | Worship | Unlock.First,,
+Granary,CityCenter,,Yield.Food 2 ; Housing 4 ; GrowthFoodPct -10 ; Housing 2 | EraAtLeast:Classical,,,,65,,,Growth | Unlock.FirstFurrow,,
+AncientWalls,CityCenter,,WallReduction 20,2,,Craft.Guard,80,,Yes,Defense | Wall | Unlock.StoneWall,,
+Shrine,HolySite,,Yield.Faith 2 ; Yield.Divinity 2,1,Faith 3,Craft.Rite,70,1,,Faith | Worship | Serve | Unlock.Stargazer,,
+Library,Campus,,Yield.Science 2 ; SkillResearchPoints 1,2,Science 2 · Faith 1,Craft.Scholarship,90,1,,Research | Unlock.ClayAndReed,,
+Barracks,Encampment,,Yield.Production 1 ; Housing 1 ; DivinityRecovery 20,1,Production 1 · Gold 2 · Faith 1,Craft.Drill,120,1,,Military | Recovery | Unlock.WarriorsHall,,
+Smithy,Workshop,,Yield.Production 1 ; Craft 1 ; StrategicCapacity 10,1,Production 2 · Faith 1,Craft.Smithing,120,1,,Craft | Unlock.BronzeFire,,
+Grove,Preserve,,,2,Faith 2 · Divinity 1,Craft.Contemplation,150,,,Nature | Unlock.GroveWhisper,,
+ClassicalWalls,CityCenter,AncientWalls,WallReduction 25,2,,Craft.Guard,220,,Yes,Defense | Wall | Unlock.TitanWall,,
+GrandTemple,HolySite,Shrine,Yield.Faith 4 ; Yield.Divinity 3,2,,Craft.Rite,120,2,,Faith | Worship | Serve | Cultivate | Unlock.TempleFire,,
+SageAcademy,Campus,Library,Yield.Science 4 ; SkillResearchPoints 1 ; Housing 1,1,,Craft.Scholarship,250,2,,Research | Unlock.SagesTower,,
+KnightsHall,Encampment,Barracks,Yield.Production 3 ; DivinityRecovery 40 ; FirstBattleDamagePct 10,1,,Craft.Drill,195,2,,Military | Recovery | Unlock.ThousandOath,,
+Forgeworks,Workshop,Smithy,Yield.Production 2 ; Craft 1 ; CraftBonus 1,1,,Craft.Smithing,195,2,,Craft | Unlock.BlackIronForge,,
+TourneyGround,Arena,,Yield.Culture 1,,,,150,1,,Contest | Unlock.FeastAndGames,,
+GuildHall,Commercial,Market,Yield.Gold 3 ; TradeRouteCapacity 1,1,,Craft.Trade,120,1,,Trade | Unlock.GoldScale,,
+Dockyard,Harbor,,Yield.Food 2,1,Food 3 · Faith 1,Craft.Seafaring,120,1,,Water | WaterWork | Unlock.StarCompass,,
+LordsCastle,CityCenter,,WallReductionBonus +5 | >Territory ; Yield.Production +1 | >Territory,,,,120,,,Domain | Unlock.LordsOath,Domain,Polity.Feudal
+NobleManor,CityCenter,,IdentityPerYear +2 | >Territory ; Yield.Gold +1 | >Territory,,,,120,,,Domain | Unlock.Heraldry,Domain,Polity.Nobility
 # 教义的特色建筑（第 5 步 5j，用户定）：圣地的宗教格，一座城只有一栋，只能建国教现在教义的那一种（SlotFor = 教义）；主教派换了，2 回合改建成新教义的那一种（不花金币）
 # 第一版落地 L2a-5d（用户定）：市集（商会区远古，商旅之路；行会大厅以它为前置）、沙地斗场（角斗场古典，宴与竞技；心气要到 L7b，先只给安宁），数值占位
-Market,Commercial,,Yield.Gold 2 ; TradeRouteCapacity 1,1,Craft.Trade,80,1,,Trade | Unlock.TradeRoad,,
-SandArena,Arena,,Serenity 2 ; Yield.Culture 1,1,,150,1,,Contest | Unlock.FeastAndGames,,
-BardStage,BardPlaza,,Yield.Culture 2,1,,150,1,,Culture | Unlock.EpicAndSong,,
-Embassy,EnvoyQuarter,,Yield.Gold 1 ; EnvoyErrandPct 20,1,,150,1,,Diplomacy | Unlock.EnvoyStaff,,
-ForestRetreat,Preserve,Grove,,2,Craft.Contemplation,120,2,,Nature | Cultivate | Unlock.SkyEye,,
+Market,Commercial,,Yield.Gold 2 ; TradeRouteCapacity 1,1,Gold 2 · Faith 1,Craft.Trade,80,1,,Trade | Unlock.TradeRoad,,
+SandArena,Arena,,Serenity 2 ; Yield.Culture 1,1,Culture 2 · Faith 1,,150,1,,Contest | Unlock.FeastAndGames,,
+BardStage,BardPlaza,,Yield.Culture 2,1,Culture 2 · Faith 1,,150,1,,Culture | Unlock.EpicAndSong,,
+Embassy,EnvoyQuarter,,Yield.Gold 1 ; EnvoyErrandPct 20,1,Gold 1 · Faith 1,,150,1,,Diplomacy | Unlock.EnvoyStaff,,
+ForestRetreat,Preserve,Grove,,2,,Craft.Contemplation,120,2,,Nature | Cultivate | Unlock.SkyEye,,

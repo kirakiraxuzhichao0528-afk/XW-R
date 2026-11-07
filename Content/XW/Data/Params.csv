@@ -18,8 +18,6 @@ District,ImprovementGoldTier1,40,派人修一档（远古）改良开工时付�
 District,ImprovementGoldTier2,60,派人修二档（古典）改良开工时付的金币
 District,ImprovementGoldTier3,90,派人修三档（蒸汽）改良开工时付的金币
 District,TileWorkDeadlineFactor,2,地块经营的期限 = 差事种类的默认回合 × 这个数
-Specialist,FaithPerSpecialist,1,每个专家额外产出多少信仰（占位；顶替伟人点数）
-Specialist,SlotsPerBuilding,1,每栋建筑给几个专家位（文明6：1）
 Specialist,MaxPerDistrict,3,每种专家最多几个（真文明6 规则：3，已核实）
 Movement,FlatCost,1,平地的通行消耗
 Movement,HillsCost,2,丘陵的通行消耗
@@ -40,7 +38,6 @@ Regime,LostCityKingContempt,5,王亲自守的城丢了：本国二级职位的�
 Progress,BoostDiscount,0.6,达成尤里卡/鼓舞后花费打几折
 Progress,OfferSize,3,星位图每片星河一手抽几颗（第一版落地 L2a-4，用户定 3）
 Progress,NotChosenWeight,0.5,上一手出现过、没被选的星，下一手抽到的权重乘这个（Stellaris 减半）
-Progress,ScholarWeight,1.5,学者专长（2026-10-26）：本国有哪种区域的专家，那个区域对应星座（Districts.csv 的 Constellation 列）的星抽到的权重乘这个；几种专家对同一个星座只乘一次
 Progress,SpreadOpinionLine,10,传播：已经认识、关系值到这个数的国家算关系好（和平时代表团 5 + 商路最多 6 能到；用户定）
 Progress,SpreadDiscountPerCiv,10,传播：关系好的国家每有一个点亮了这颗星，花费减几个百分点（文明4 量级）
 Progress,SpreadDiscountMax,30,传播：花费最多减几个百分点
@@ -677,7 +674,6 @@ Revenue,GraftDependents,0.1,每养一个人（配偶、未成年子女、情人�
 Revenue,SalaryOfficial,0.25,俸禄（每回合，L4-5，按实测定）：二级职位、城主、近臣、监察（L9c 增强挂星 2026-10-31 用户定：底子回 0.25，翻倍交给国策「养廉」的俸禄 +100%；模型 model.py --money）
 Revenue,SalaryRetainer,0.2,俸禄：三级职位（L9c 增强挂星：底子回 0.2，翻倍交给国策「养廉」）
 Revenue,CitizenWage,0.37,市民工钱（L9c 交易第二轮，用户定 5 乙）：城里每个成年市民每回合拿这么多金币，凭空进个人持有（新钱）；模型算 400 回合约 +0.83 万，0.05 / 0.1 时约 +0.6 / +1.2 万（L9c 金币三头用户定丙：个人 × 1.5）（L9c 货物流通收拢 G10 用户定全面提收入：0.105 × 3.5）
-Revenue,SpecialistWage,1.05,专家工钱（用户定 5 丁）：在岗专家每回合另拿这么多（新钱；模型按每人产出折 2 金 × 一成）（L9c 金币三头用户定丙：个人 × 1.5）（G10：0.3 × 3.5）
 Revenue,ErrandWage,1.05,差事工钱（L9c 货物流通收拢 G10 用户定：各种让人去做的事都发工资）：在外办差事、外派工作的人每回合拿这么多（新钱，事由 ErrandWage；同专家工钱）
 Revenue,GoldYieldScale,2.016,城的金币产出 × 这个（用户定 5：保住国库）；模型算俸禄翻倍与商路分成让国库少收约 1.5 万，× 1.12 补回约 1.46 万（L9c 金币三头用户定丙：1.12 × 1.8）
 Revenue,ArrearsResentment,1,欠饷：每回合对城主（首都是王）怨恨 +
