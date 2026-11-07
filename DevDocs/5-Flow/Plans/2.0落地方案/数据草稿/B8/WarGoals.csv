@@ -1,0 +1,13 @@
+# B8-7、B8-8 草稿（2026-11-08）：新表 Content/XW/Data/WarGoals.csv（名占位）。战争目标一种一行；施压的要求（割城、金币、称臣）并进来，施压 = 先提目标、不给再打
+# 依据：世界构造第十二节第 4 条；参考 EU4 开发日志 25（宣战定目标、按战果议和）
+# Target：目标要填什么 —— City 对方一座城 · Gold 一笔钱（对方国库的几成，Amount）· Person 对方的一个人 · Site 一处落叶之地或神迹（在对方领土里或两国之间）· Vassal 对方做附庸
+# Amount：Gold 填国库的几成；别的空
+# Score：拿到这个目标要多少战果（0~100）；战果 = 占的城 + 杀伤 + 目标是否到手（算法在 Params.csv 的 War 段）；议和时没到线的按「战果 ÷ Score」折价（城不能折：没到线就换成同等估价的金币）
+# AIValue：规则兜底的王估这个目标值多少（和外交估价同一把尺：Diplomacy.DealCityBase 那一套）
+# 删掉的施压要求：Policy 撤国策（国策 B7 重做）· OpenBorders 开边界 · NoPreach 不传教（都不值得打一仗）· Throne 王位（联姻血脉删）
+Id,Target,Amount,Score,AIValue
+City,City,,50,400
+Gold,Gold,0.3,30,
+Person,Person,,40,150
+Site,Site,,40,250
+Vassal,Vassal,,80,600

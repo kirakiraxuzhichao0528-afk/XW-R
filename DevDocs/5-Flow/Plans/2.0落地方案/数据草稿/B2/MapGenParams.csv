@@ -1,0 +1,11 @@
+# B2 草稿（2026-11-08）：地图生成参数。现在不在数据表里，是 FMapGenParams 的默认值（Source/XWCore/Public/MapGen/MapGenTypes.h）加编辑器参数面板（MapGenParamTable.cpp 的分组、范围）；这里照面板那一行的样子写：Key、默认值、范围
+# Op：Change 改默认值 · Add 新字段
+# ⚠️ Source/XW/Public/Render/XWMapRenderer.h 也有一份 TargetLandRatio = 0.30 的默认值（渲染器开局时抄给 GenParams），两处都要改，不然地图照旧三成陆地
+Op,Key,Value,Min,Max,Note
+Change,LandRatio,0.50,0.10,0.70,B2-1 陆地约一半（用户 11-07）；地图尺寸 80 × 52 不变
+Add,TreeRootRadius,1,0,2,B2-3 树根占几圈：1 = 中心加一圈共 7 格
+Add,TreeRootLift,2,1,4,B2-3 树根比全图最高层再高几层（四周断崖都在两层以上：走不上去，只有会飞的天使能上）
+Add,TreeRootSearchRadius,6,0,12,B2-3 正中那一格是海时，往外几格内找最近的一块陆地当树根中心；找不到就把正中那几格填成陆地
+Add,ArenaBandRows,9,0,20,B2-7 地图南边多生成几行看不见的格子（神迹那一层、神战星空那一层都在这里）
+Add,ArenaRadius,3,2,4,B2-7 每片战场的半径：3 = 37 格平地（大于战斗区域半径 Combat.ZoneRadius 3，打得开）
+Add,ArenaGap,2,1,4,B2-7 两片战场之间隔几格深渊（走不过去）

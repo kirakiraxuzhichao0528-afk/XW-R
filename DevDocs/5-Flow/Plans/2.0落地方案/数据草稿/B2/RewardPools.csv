@@ -1,0 +1,8 @@
+# B2-8 草稿（2026-11-08）：改 Content/XW/Data/RewardPools.csv 带 Explore.Wonder 标签的 4 行。列格式照现表，末尾加一列 Grade
+# 删：ExploreWonderAppeasement（神迹不给安抚物，世界构造第十节第 6 条）、ExploreWonderClue（宝图改由探查所和路过看见，B6）、ExploreWonderDivinity
+# 改：ExploreWonderBlueprint 拆成两行：两条 A 级、或一条 S 级（世界构造第 2 层优化：两条 A 和一条 S 是同一奖励等级）。具体哪几条术式从哪个池子抽归 B6
+# Grade 是新列：Item Blueprint 时给哪一品级（D / C / B / A / S）；现在 Blueprint 的品级怎么定没核，加列要改读表（见 README）
+# 神迹战是打赢才发，没有评价档：四档权重写成一样；两行 2 : 1（占位：S 稀一些）
+Id,Tags,Yield,Amount,Item,WeightCommon,WeightMedium,WeightHigh,WeightPerfect,Grade
+ExploreWonderBlueprintA,Explore.Wonder,,2,Blueprint,2,2,2,2,A
+ExploreWonderBlueprintS,Explore.Wonder,,1,Blueprint,1,1,1,1,S

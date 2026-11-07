@@ -1,0 +1,5 @@
+# B9-1 草稿（2026-11-08）：改 Content/XW/Data/Sequences.csv 准神那一行。列格式照现表；只改 OpensEra 一格，别的列照 B0、B1、B6 改后的值
+# 众神时代不再按「累计 3 人升到准神」开，改按「同时活着 3 位准神」（主角禁制解开后算、亚当救出后算：汇总第一节）；人数在 Params.csv 的 Era.GodsQuasiCount
+# 读表检查 GEraOpensCheck（World/Era.cpp）要求「远古以外每个时代正好一阶开」：众神时代开例外（没有阶开它）
+Rank,DivinityThreshold,Upkeep,GarrisonWeight,Lifespan,Quota,Flying,PromoteNeed,ConstructSlots,OpensEra,CondenseCeiling
+QuasiGod,2100,60,3,,1,Yes,,2,,2520

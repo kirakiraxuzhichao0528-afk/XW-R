@@ -1,0 +1,55 @@
+# B8 草稿（2026-11-08）：改 Content/XW/Data/Params.csv（System,Field,Value,Note；Op 列只在草稿里有）
+# 回合 → 年的字段改名若 B0 已统一做了，以 B0 的名为准；数按「一回合一年」写
+Op,System,Field,Value,Note
+Change,Diplomacy,GuardYearsBeforeWar,1,B8-8 原 GuardTurnsBeforeWar 5 回合；戒备 1 年可宣战（世界构造第十二节 4）
+Change,Diplomacy,PeaceMinYears,1,B8-8 原 PeaceMinTurns 8 回合；至少打 1 年才能和
+Change,Diplomacy,TruceYears,5,B8-8 原 TruceTurns 20 回合（= 5 年）；停战 5 年（占位）
+Change,Diplomacy,PeaceOfferYears,1,原 PeaceOfferTurns 5 回合；议和提议当年没人答就作废
+Change,Diplomacy,WearinessDespairPerWarYear,4,原 WearinessDespairPerWarTurn 1；统一乘 4（汇总第 8 条）
+Delete,Diplomacy,FrictionPerBeliever,0.1,B8-2：信仰摩擦改现算，不再每回合累积
+Delete,Diplomacy,FrictionPerPreacher,1,同上
+Delete,Diplomacy,FrictionPerUnrestCity,3,同上（信仰动荡 B6 删）
+Delete,Diplomacy,FrictionRetain,0.95,同上
+Add,Diplomacy,FrictionShareWeight,200,B8-2 现算：本国人里信对方主神的占几成 × 这个数（一成 → 20，正好到戒备线）
+Add,Diplomacy,FrictionPerPreacher,10,B8-2 现算：对方现在正在本国传教的人每个 +（原来一个传教的人稳定下来是 20）
+Add,Diplomacy,FrictionGodFeud,15,B8-2 现算：两国主神在神谱上刻意拉远（PantheonRelations.csv Near 0）+
+Change,Diplomacy,FrictionGuardLine,20,不变：过了和平自动转戒备
+Change,Diplomacy,FrictionHolyWarLine,50,不变：过了能宣圣战；新算法下要约 2.5 成人信对方的神或 5 个传教的人（我算的，没进模型）
+Change,Diplomacy,OpinionEnvoy,5,B8-5 原 OpinionDelegation：对方有使节驻在我首都，我对它的现状项 +
+Delete,Diplomacy,DelegationGold,10,B8-5：代表团删
+Add,Diplomacy,GrievanceEnvoyHeld,20,B8-5 我方使节被对方扣下：我对它记怨
+Add,Diplomacy,GrievanceEnvoyKilled,40,B8-5 我方使节被对方杀掉：我对它记怨
+Add,Diplomacy,EnvoySeizeChance,30,B8-5 开战那一年对方扣下我方使节的几率（百分数；没扣就放回，走回本国）
+Add,Diplomacy,EnvoyKillChance,5,B8-5 扣下的使节当年被杀的几率（百分数；没杀的照囚处理）
+Add,Diplomacy,EnvoySightRadius,2,B8-5 使节所在给本国的视野半径（视野卡的额外视野）
+Add,Diplomacy,TradeGoodwillCap,10,B8-3 商路（行会会馆 Posts.GuildHallGoodwill）记进恩的部分一对国最多累到这么多（b50s 里 9 对邻国靠这个顶成朋友；占位）
+Add,Diplomacy,SeekNeighborDistance,20,B8-4 外交与宗教部每年派人找还没认识的国：只找这么多格以内有城的（占位）
+Add,War,BattleRoundsPerYear,3,B8-9 两军在战斗区域距离内当年连打几轮（占位）
+Add,War,PursuitSteps,1,B8-9 打完弱的一方撤、强的一方追几步
+Add,War,SiegeRoundsPerYear,3,B8-10 围城的人在城下当年打几轮；守军打空就占，没打空下一年再判
+Add,War,ScorePerCity,25,B8-8 战果：每占对方一座城 +（首都 × 2）
+Add,War,ScorePerDeathPct,1,B8-8 战果：对方本国成年人每死 1% +
+Add,War,ScoreGoalTaken,50,B8-8 战果：目标到手（城占了、人抓到、那一处在手里）+
+Add,War,ScoreMax,100,B8-8 战果封顶
+Add,Pacts,MarriageDeathGoodwillLoss,10,B8-1 联姻的一方死了：两国恩各减这么多（原来是联姻那笔账减半）
+Add,Pacts,VassalFollowWar,1,B8-13 宗主宣战时附庸跟着打（1 = 是；原来只有被宣战时互保）
+Change,Pacts,TributeShare,0.15,不变：附庸每年交上一年国库进账的这个比例
+Delete,Pacts,BloodlineOpinion,30,B8-1：联姻血脉继位删
+Delete,Pacts,PressureProposeTurns,2,B8-7：施压三段并进宣战目标
+Delete,Pacts,PressureGatherTurns,4,同上
+Delete,Pacts,PressureCountdownTurns,2,同上
+Delete,Pacts,PressureBackDownLegitimacy,3,同上
+Delete,Pacts,PressureYieldRatio,0.8,同上（让步改成「对方看到目标就照给」：实力比低于 Pacts.GoalYieldRatio 就不打直接给）
+Delete,Pacts,PressureSideMargin,10,同上
+Delete,Pacts,PressureCounterGoldShare,0.2,同上
+Delete,Pacts,PressureCounterMinGold,10,同上
+Delete,Pacts,ArrearsYieldBonus,0.2,同上
+Add,Pacts,GoalYieldRatio,0.5,B8-7 被宣战的一方实力不到宣战方的这么多：看到目标就照给、不打（施压的「照办」并进来）
+Add,Nyar,FirstYear,50,B8-12 第几年起奈亚开始附身（同 model_world.py：nyar_next 首次 = 50 + 间隔）
+Add,Nyar,GapMinYears,15,B8-12 两次附身之间至少几年（同模型 NYAR_GAP）
+Add,Nyar,GapMaxYears,30,B8-12 两次附身之间最多几年
+Add,Nyar,StayMinYears,3,B8-12 附身最短几年
+Add,Nyar,StayMaxYears,5,B8-12 附身最长几年
+Add,Nyar,HatredAdd,60,B8-12 附身时写进被附身的人对目标（一国的王或一位天使）的恨
+Add,Nyar,AngelShare,50,B8-12 每次附身有几成挑「快成准神的天使身边的人」（模型约一半）；其余挑关系紧张的王、将领、大臣
+Add,Nyar,TenseGrievance,40,B8-12 「关系紧张」：两国之间怨 ≥ 这么多才算

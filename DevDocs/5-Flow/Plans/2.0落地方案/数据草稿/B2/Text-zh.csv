@@ -1,0 +1,17 @@
+Monsters.Monster.FallenAngel.Name,堕天使
+ExploreTemplates.Wonder.Fallen.Name,{Wonder}的堕天使
+Explore.Wonder.Danger,里面守着一位堕天使：要天使带着几位主教才可能打赢，去的人可能全死在里面。
+Explore.Wonder.Won,{Team}打败了{Wonder}的堕天使，从残骸里挖出了术式。
+Explore.Wonder.Lost,{Team}没能打败{Wonder}的堕天使。
+HomeLook.Stilt.Name,高脚屋与浮台
+HomeLook.Monolith.Name,海中巨石
+HomeLook.IceHall.Name,冰上殿堂
+HomeLook.Forge.Name,熔岩锻炉
+HomeLook.Canopy.Name,林中树屋
+HomeLook.Spire.Name,山巅高塔
+Pathways.Path.Deep.HomeText,在近海和湖上走路不减速、种地多一份粮食、洪水的损失减半；能在浅水上建高脚屋和浮台。
+Pathways.Path.Slumber.HomeText,在挨着本国海岸的深海上走路不减速、工作多一份文化、洪水的损失减半；能在深海上立起巨石建筑。
+Pathways.Path.Wind.HomeText,在雪原、冻土和冰上走路不减速、工作多一份生产力；能在冰上建房。
+Pathways.Path.Ember.HomeText,在火山、火山土和沙漠走路不减速、工作多一份生产力、火山的损失减半；能在火山旁建锻炉城。
+Pathways.Path.Scale.HomeText,在雨林和沼泽走路不减速、种地多一份粮食、火灾的损失减半；建房不砍树。
+Pathways.Path.Yellow.HomeText,在山上走路不减速、工作多一份科技、地震的损失减半；能在山顶建高塔。

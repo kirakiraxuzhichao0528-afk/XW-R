@@ -1,0 +1,18 @@
+# B2-14 草稿（2026-11-08）：新表 Content/XW/Data/HomeBuildSites.csv（名占位）。各神的人能在别人建不了的地形上建楼、修改良；规则跟 B5 的楼一格一栋一起做，B2 只放数据
+# 依据：世界构造第十四节第二轮「能建在哪、画面」；参考 civilopedia 荷兰圩田（独有改良建在海岸、湖上）、印加梯田（能在山上工作）
+# Path：途径 Id；Kind：Terrain / Feature / Elevation；Site：那一种的英文 Id
+# Buildings：能建哪些楼。All = 一格一栋的楼都能建（B5 的楼表）；写楼线 Id 就只许这几条（| 分开）；空 = 不许建楼
+# Improvements：能修哪些改良（Improvements.csv 的 Id；B5 改良并成 9 种后对 Id）；空 = 不许修
+# KeepFeature：Yes = 建楼和修改良不砍掉地貌（伊格不砍树）；空 = 照现有规则先清地貌
+# Workable：Yes = 这一格本来不可工作或不可通行（山脉）对这位神的人放开；空 = 不改
+# Look：画面用哪一套模型（美术卡记需求；键 HomeLook.<Look>.Name 在文字表）
+Path,Kind,Site,Buildings,Improvements,KeepFeature,Workable,Look
+Path.Deep,Terrain,Coast,All,FishingBoats,,,Stilt
+Path.Deep,Terrain,Lake,All,FishingBoats,,,Stilt
+Path.Slumber,Terrain,Ocean,All,,,,Monolith
+Path.Wind,Feature,Ice,All,,,Yes,IceHall
+Path.Wind,Terrain,Snow,All,Mine | Pasture,,,IceHall
+Path.Ember,Feature,Volcano,All,Mine,,Yes,Forge
+Path.Scale,Feature,Rainforest,All,Farm | Plantation | LumberMill,Yes,,Canopy
+Path.Scale,Feature,Marsh,All,Farm | Plantation,Yes,,Canopy
+Path.Yellow,Elevation,Mountains,All,Mine,,Yes,Spire

@@ -1,0 +1,32 @@
+# B8-1 草稿（2026-11-08）：旧的 24 种国际关系账怎么并进恩、怨。给改代码的人对照用，不进游戏数据
+# Old：旧种类 Id（RelationKinds.csv）；To：Goodwill 恩 / Grievance 怨 / Gone 不再记；Source：记账时写进来源的英文 Id（外交面板「为什么」那一栏读它）；Param：记多少读哪个参数（Params.csv 现有的照用；按年折算由 B0 定）
+Old,To,Source,Param
+WarOnUs,Grievance,WarOnUs,Diplomacy.OpinionWarOnUsFormal（取绝对值；突袭、圣战照现有三行）
+WarOnOthers,Grievance,WarOnOthers,Diplomacy.OpinionWarOnOthersFormal（取绝对值）
+TookOurCities,Grievance,TookCity,Diplomacy.OpinionCityTaken（取绝对值）
+MadePeace,Goodwill,MadePeace,Diplomacy.OpinionPeaceMade
+TradedWithUs,Goodwill,Traded,Diplomacy.OpinionTraded
+BrokeDeal,Grievance,BrokeDeal,Diplomacy.OpinionBrokeDeal（取绝对值）
+DemandedFromUs,Grievance,Demanded,Diplomacy.OpinionDemanded（取绝对值）
+RejectedDemand,Grievance,Rejected,Diplomacy.OpinionDemandRejected（取绝对值）
+LiberatedOurCity,Goodwill,Liberated,Diplomacy.OpinionCityLiberated
+StoryGood,Goodwill,Story,剧情给的（剧情先关；留接口）
+StoryBad,Grievance,Story,同上
+FaithFriction,Gone,,改成现算（B8-2）；不进恩怨，戒备线、圣战线直接读现算值
+GiftedUs,Goodwill,Gift,现有送礼的数
+Slandered,Grievance,Slander,现有谣言的数
+PlotExposed,Grievance,Plot,现有暗害败露的数
+Delegation,Gone,,驻使在场是现状项（Diplomacy.OpinionEnvoy），不记账
+Claim,Gone,,宣称删（世界构造第十二节「不再问的」）
+BetrayedAlliance,Grievance,Betrayed,现有背盟的数
+MarriageTie,Goodwill,Marriage,Pacts.MarriageOpinion；原「一方死了减半」改成死时恩减 Pacts.MarriageDeathGoodwillLoss（定额）
+Aided,Goodwill,Aid,Pacts.AidDivisor、Pacts.AidMax
+Taught,Goodwill,Taught,Pacts.TeachOpinion
+Embargoed,Grievance,Embargo,现有禁运的数
+LoanUnpaid,Grievance,LoanUnpaid,现有欠债的数
+Bloodline,Gone,,联姻血脉继位删（B7 四种继承）
+HeldCaptives,Grievance,Captives,现有扣人的数
+Pillaged,Grievance,Pillaged,现有劫掠的数
+Massacred,Grievance,Massacred,现有屠城的数
+Ultimate,Grievance,Ultimate,B8-14 新来源：准神放大招后全世界每国对放的那一国记一笔（数在 B9 草稿 Params.csv 的 Ultimate.WorldGrievance）
+EnvoyHeld,Grievance,EnvoyHeld,B8-5 新来源：我方使节被对方扣下或杀掉（Diplomacy.GrievanceEnvoyHeld、GrievanceEnvoyKilled）

@@ -1,0 +1,5 @@
+# B2-6 草稿（2026-11-08）：改 Content/XW/Data/ExploreTemplates.csv 神迹那几行。列格式照现表（Id,Kind,Match,Difficulty,Guardians,RewardTag）
+# 删：Wonder.Bounty、Wonder.Afterglow、Wonder.Sanctuary、Wonder.Revelation、Wonder.Calamity 五类模板，和 Wonder.TearLake、Wonder.LoneEye、Wonder.HornPeak、Wonder.SpringOfReturn、Wonder.MawAbyss 五座专属模板（共 10 行）；它们挂的章节（ExploreChapters.csv）和选择（ExploreChoices.csv）里神迹那几行一起删
+# 加：一行通用。Match Any = 所有天然神迹都用它；不分章，进去就是一场守卫战（B2-7 单独一层）；Difficulty 5 只给入口提示「很危险」用（见 Text-zh.csv 的 Explore.Wonder.Danger）
+Id,Kind,Match,Difficulty,Guardians,RewardTag
+Wonder.Fallen,Wonder,Any,5,Monster.FallenAngel,Explore.Wonder

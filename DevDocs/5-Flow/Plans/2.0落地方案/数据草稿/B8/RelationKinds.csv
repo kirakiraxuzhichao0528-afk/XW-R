@@ -1,0 +1,46 @@
+# B8-1、B8-5、B8-6 草稿（2026-11-08）：改 Content/XW/Data/RelationKinds.csv 里国与国（Module Nation）那一段。列格式照现表；Op 列只在草稿里有（Add 新加 · Change 改 · Delete 删）
+# ⚠️ P2（合卡）或 B4（关系网络九类）若已把国际关系并成恩、怨，以那边为准，这里只核差了什么；九类里这一段属「国与国」一类
+# 恩 Goodwill、怨 Grievance：国对国的数值（0~100），来由写在关系网络的来源（Source）里，不再一种来由一行；回落照现在的「关系值记账每回合留 0.97」按年折算：0.97 的 4 次方 ≈ 0.885 → 每年回落约 12%（交战时照旧不回落，代码里判）
+# 态度 Approach：五种身份并成一个数，值是第几档（0 中立 · 1 友好 · 2 戒备 · 3 敌对 · 4 畏惧），不是 0~100 的程度
+# 驻使 Envoy：人 → 国的身份（这个人是本国派驻对方首都的使节）；取代代表团 Delegation（国 → 国的标签）
+# 扩张 AimConquest：王的目标之一（人 → 国，排他），开战理由「王的目标」读它；复仇照用现有 AimRevenge（对方国里的某个人），好战读性格倾向「胆量」，不另存
+Op,Id,Module,Group,Label,Target,Exclusive,Symmetric,KeepOnDeath,DecayPerYear,DecaySlowedBy,Subject
+Add,Goodwill,Nation,Goodwill,,Civilization,,,Yes,12,,Civilization
+Add,Grievance,Nation,Grievance,,Civilization,,,Yes,12,,Civilization
+Add,Approach,Nation,Approach,,Civilization,,,Yes,,,Civilization
+Add,Envoy,Stance,Envoy,Yes,Civilization,Yes,,,,,Person
+Add,AimConquest,Aim,Aim,Yes,Civilization,Yes,,Yes,,,Person
+Delete,WarOnUs,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,WarOnOthers,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,TookOurCities,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,MadePeace,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,TradedWithUs,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,BrokeDeal,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,DemandedFromUs,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,RejectedDemand,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,LiberatedOurCity,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,StoryGood,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,StoryBad,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,FaithFriction,Nation,Friction,,Civilization,,,Yes,,,Civilization
+Delete,GiftedUs,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,Slandered,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,PlotExposed,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,Delegation,Nation,Contact,Yes,Civilization,,,Yes,,,Civilization
+Delete,Claim,Nation,Claim,Yes,Civilization,,,Yes,,,Civilization
+Delete,BetrayedAlliance,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,MarriageTie,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,Aided,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,Taught,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,Embargoed,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,LoanUnpaid,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,Bloodline,Nation,Goodwill,,Civilization,,,Yes,,,Civilization
+Delete,HeldCaptives,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,Pillaged,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,Massacred,Nation,Grievance,,Civilization,,,Yes,,,Civilization
+Delete,MarriedFrom,Stance,Origin,Yes,Civilization,,,Yes,,,Person
+Delete,BloodOf,Stance,Origin,Yes,Civilization,,,Yes,,,Person
+Delete,ApproachNeutral,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization
+Delete,ApproachFriendly,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization
+Delete,ApproachGuarded,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization
+Delete,ApproachHostile,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization
+Delete,ApproachAfraid,Nation,Approach,Yes,Civilization,,,Yes,,,Civilization

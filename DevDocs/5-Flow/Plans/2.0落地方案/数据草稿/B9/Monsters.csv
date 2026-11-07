@@ -1,0 +1,15 @@
+# B9-5、B9-7、B9-9 草稿（2026-11-08）：扩展 Content/XW/Data/Monsters.csv。列格式照现表（Id,Tier,Range,Strength,Endurance,Intelligence,Agility,Blood,Skill,LuxurySet,Habitat）
+# 外神 6 位 + 莎布：神战星空那一层里的战斗单位（地上的外神是 FGod，不是这行；这行只在星空层生出来打）。Habitat Star 是新值：只在星空层生，巢穴刷不出、不走动
+# Tier 6 是新档（B2 的堕天使是 5）：读表检查放到 6
+# Blood：Strength × 天使血量约 2000（天使门槛 1500、凝聚天花板 2520 取中）；四维照堕天使（B2 草稿）往上抬一档，都是拍的，进模型校准
+# 「6 位来完从头再来、强度上浮」（汇总第 38 条）：第二轮起 Blood 和四维乘 Params.csv 的 OuterGods.RoundStrengthPct，不另写行
+# 蛇人：众蛇之父的大招「蛇化」把范围里的人变成它（Habitat Anywhere：变成后就是普通的怪，会游荡）；数照二档怪
+Id,Tier,Range,Strength,Endurance,Intelligence,Agility,Blood,Skill,LuxurySet,Habitat
+Monster.Outer.Ghroth,6,3,60,60,70,50,9000,Skill.200199,,Star
+Monster.Outer.Tulzscha,6,2,70,60,60,55,10000,Skill.200100,,Star
+Monster.Outer.Tsathoggua,6,1,65,80,50,40,10000,Skill.200192,,Star
+Monster.Outer.Daoloth,6,3,55,55,80,60,10000,Skill.200108,,Star
+Monster.Outer.UbboSathla,6,1,70,85,50,40,11000,Skill.200134,,Star
+Monster.Outer.Abhoth,6,2,75,80,55,45,11000,Skill.200212,,Star
+Monster.Outer.Shub,6,3,90,95,85,70,20000,Skill.200134,,Star
+Monster.Serpentfolk,2,1,14,12,6,14,110,Skill.200212,Camp,Anywhere

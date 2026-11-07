@@ -1,0 +1,5 @@
+# B8-5 草稿（2026-11-08）：使节作为官职（汇总第 34 条：官职，外交与宗教部任命、领俸、占一格）。B7 的官职表 OfficeRanks.csv（名占位）格式还没定，这里按 B7-1 写的几样（属哪个机构、品级、名额、俸）列；B7 定格式后对齐
+# Institution：机构 Id（外交与宗教部；没立时由王任免，名词矫正 H 批）；Grade：品级（1 最高，9 最低；B7 定）；Quota：Known = 每个已认识、没在打仗的国一位；PayGold、PayDivinity：每年俸（占位，取 D7-2b 官俸表的平均：金 4、神性 1.6）
+# Functions：职能（照现在 RegimeOffices.csv 的 Envoy 职能）；Seat：Foreign = 人住进对方首都、不算对方市民
+Institution,Office,Grade,Quota,PayGold,PayDivinity,Functions,Seat
+ForeignReligion,Envoy,5,Known,4,1.6,Envoy,Foreign

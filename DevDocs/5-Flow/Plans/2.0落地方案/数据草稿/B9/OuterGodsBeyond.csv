@@ -1,0 +1,13 @@
+# B9-3、B9-4 草稿（2026-11-08）：新表 Content/XW/Data/OuterGodsBeyond.csv（名占位）。外层外的外神一位一行；它们是神（FGod，在场 Beyond），不进 Pathways.csv、没有信徒、没有途径、不参与理性池
+# 依据：世界构造第十三节第 2、3 条、第十四节第 5 条（撒托古亚、格赫罗斯回来，加图尔兹查、道罗斯、乌波-萨斯拉、阿布霍斯；祸害各不同）；名词矫正 J 批（称号）
+# Order：来的先后（1 最先）。世界构造写「按星空谱远近」，可星空谱坐标每局随机（PantheonRelations.csv 注释）：这一列是「坐标没定时」的兜底顺序，分叉见 README 第 1 条
+# Harm：在地上每年怎么祸害 —— Disaster 唤醒灾害（XWDisasters::Strike）· Burn 绿焰烧城（毁楼、死人）· Spawn 不断生怪物（XWMonsters::Spawn）· Madness 看见真相发疯（城的民心落到疯乱）
+# Radius：祸害几格以内；PerYear：每年祸害几座城（Spawn 是生几只）；SpawnSpecies：生什么怪（Monsters.csv）；Strength：神战里的强度，单位「一位天使」（model_world.py 的 OUTER_STRENGTH 5）；Unit：神战星空那一层里它是哪一行怪物（Monsters.csv）
+# OmenYears：落地前几年开始有征兆（天上的光痕变；观天台读「还有几年到」）
+Id,Order,Harm,Radius,PerYear,SpawnSpecies,Strength,OmenYears,Unit
+Outer.Ghroth,1,Disaster,4,2,,4.5,10,Monster.Outer.Ghroth
+Outer.Tulzscha,2,Burn,4,2,,5,10,Monster.Outer.Tulzscha
+Outer.Tsathoggua,3,Spawn,4,2,Monster.RootPython,5,10,Monster.Outer.Tsathoggua
+Outer.Daoloth,4,Madness,4,2,,5,10,Monster.Outer.Daoloth
+Outer.UbboSathla,5,Spawn,4,3,Monster.BroodMother,5.5,10,Monster.Outer.UbboSathla
+Outer.Abhoth,6,Spawn,4,3,Monster.MossBear,5.5,10,Monster.Outer.Abhoth

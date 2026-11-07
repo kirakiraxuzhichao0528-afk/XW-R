@@ -1,0 +1,10 @@
+# B8-6 草稿（2026-11-08）：新表 Content/XW/Data/WarReasons.csv（名占位）。开战理由一种一行；取代方针、神谕、进攻倾向（都已删）
+# 依据：世界构造第十二节第 3 条（恨、王的目标、争东西、奈亚附身）；参考 EU4 开战理由（理由限定能要什么）
+# Trigger：怎么算有这条理由（代码按 Id 认，表只给线）—— Grievance 我对它的怨 ≥ Line · KingAim 王的目标指向它（AimConquest 对这国，或 AimRevenge 对这国的人），或王的「胆量」倾向 ≥ Line 且它比我弱 · Prize 它占着值得争的东西（离树 Line 格以内的落叶之地、它领土里的神迹、我没有的奇珍），我离得够近 · Nyar 王或掌兵的人被奈亚附身，附身写进去的恨指向它
+# Goals：这条理由能定哪几种战争目标（WarGoals.csv 的 Id，| 分开）；宣战时从里面挑一个
+# WearinessScale：宣战那一下和每年的厌战按正式宣战的几成（圣战原来是 0.5）；OthersGrievance：其余各国对宣战方记多少怨（按正式宣战的几成）
+Id,Trigger,Line,Goals,WearinessScale,OthersGrievance
+Hatred,Grievance,60,City | Gold | Person | Vassal,1,1
+KingAim,KingAim,70,City | Vassal | Gold,1,1
+Prize,Prize,12,Site | City,1,0.5
+Nyar,Nyar,0,City | Gold | Person | Site | Vassal,1,1

@@ -1,0 +1,27 @@
+# B9 草稿（2026-11-08）：改 Content/XW/Data/Params.csv（System,Field,Value,Note；Op 列只在草稿里有）
+# 屏障两层（Barrier.InnerLiftYear 1000、Barrier.WakeCount 4）是 B0 加的，这里只读不改
+Op,System,Field,Value,Note
+Change,Era,EntryCount,3,不变：远古、古典、蒸汽照旧「世界上 3 人升到那一阶」（累计、死了也算；主角、亚当不发晋升事件，本来就不算）
+Add,Era,GodsQuasiCount,3,B9-1 世界上同时活着几位准神就进众神时代（主角禁制解开后算、亚当救出后算）
+Add,OuterGods,ArriveEveryYears,25,B9-4 外层开口后每隔几年来一位（同 model_world.py 的 OUTER_GAP；第一位在开口当年 + 这个数）
+Add,OuterGods,OmenYearsDefault,10,B9-4 表里没写 OmenYears 时用这个
+Add,OuterGods,LandMinCapitalDistance,8,B9-4 落点：随机一块陆地、离所有首都至少几格（汇总第 35 条；走世界随机流）
+Add,OuterGods,LandMinTreeDistance,8,B9-4 落点离树根至少几格（树根上住着亚当和看守，别落在那）
+Add,OuterGods,RoundStrengthPct,120,B9-4 6 位来完、莎布还在就从头再来一批（汇总第 38 条）：每多一轮强度乘这么多百分点（第二轮 120%、第三轮 144%……）
+Add,OuterGods,BurnBuildingsPerYear,1,B9-4 图尔兹查绿焰：范围里每座被烧的城每年毁几栋楼
+Add,OuterGods,BurnDeathPct,10,B9-4 图尔兹查绿焰：被烧的城每年死几成人（百分数）
+Add,OuterGods,DisasterLevel,2,B9-4 格赫罗斯歌声唤醒的灾害按第几档（XWDisasters::Strike 的 Level；2 = 重）
+Add,OuterGods,CorpseBecomesWonder,1,B9-5 打死的外神坠落成一座新的天然神迹（汇总第 37 条；1 = 是）
+Add,OldOnes,DescendNearCapital,3,B9-2 没被缠住的旧日降临：落在它文明首都几格内（首都没了落在信徒最多的城旁）
+Add,StarBattle,MaxRounds,12,B9-5 神战星空那一层一回合里最多打几轮；打满没分出胜负，上去的人撤回地上（同 B2 神迹那一层 Wonder.ArenaMaxRounds）
+Add,StarBattle,MaxTeam,6,B9-5 一支编队最多几人（只能选准神和天使）
+Add,StarBattle,AIJoinRadius,12,B9-5 别国会自己组队打外神（汇总第 36 条）：外神落在离本国城几格以内、或已经毁过本国城的国才派
+Add,StarBattle,AIPowerRatio,1.2,B9-5 规则兜底凑够「编队战力 ≥ 外神强度 × 这个数」才上去
+Add,Ultimate,CautiousCapitalOnly,1,B9-8 谨慎的准神只在亡国关头用：本国只剩首都且首都被围（1 = 照这个判据）
+Add,Ultimate,AmbitionLine,70,B9-8 八维里野心到这么多（或心境疯乱）的准神会主动对敌国用
+Add,Ultimate,ChecksPerYear,1,B9-8 每位准神每年最多判一次要不要用
+Add,Ultimate,WorldGrievance,60,B8-14 / B9-7 默认：用完全世界每一国对这一国记的怨（Ultimates.csv 每行可覆盖）
+Add,Expedition,ShubCost,4000,B9-9 远征莎布花主角个人账多少神性（占位，比一次大招多一倍）
+Add,Expedition,ShubStrength,10,B9-9 莎布的强度（单位：一位天使；外神是 5）
+Add,Expedition,MaxTeam,8,B9-9 穿门的编队最多几人
+Add,Expedition,AdamProposeYears,5,B9-9 条件够了以后亚当每隔几年在奏章里提一次（C1 接）

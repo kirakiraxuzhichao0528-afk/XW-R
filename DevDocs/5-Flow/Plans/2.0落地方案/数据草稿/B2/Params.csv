@@ -1,0 +1,19 @@
+# B2 草稿（2026-11-08）：改 Content/XW/Data/Params.csv。格式照现表（System,Field,Value,Note）；Op 列只在草稿里有：Add 新加 · Change 改值或改名 · Delete 删（Delete 行的 Value 写现值）；落地时去掉 Op 列
+# Field 改名的（回合 → 年）同时要改 XWParams 里的字段名；B0 若已统一改名，以 B0 的名为准
+Op,System,Field,Value,Note
+Delete,Exploration,LeafPerScale,6,B2-5：开局不再撒落叶之地
+Delete,Exploration,LeafRegrowYears,5,B2-5：「探完几年后附近再落」并进每年固定落
+Delete,Exploration,LeafRegrowRadius,3,同上
+Add,Exploration,LeafPerYear,6,B2-5 每年落几处落叶之地（占位；同 model_world.py 的 LEAF_SITES）；挑格按 LeafRings.csv 的圈权重
+Add,Exploration,LeafFirstYear,1,B2-5 从第几年起落（第 0 年开局不落；占位）
+Add,Exploration,LeafMaxOnMap,36,B2-5 地图上没被挖开的落叶之地最多几处（约 6 年的量）；满了先撤最早落的那处（占位；要不要设上限见 README 分叉 3）
+Change,Exploration,LeafMinSpacing,4,不变：两处落叶之地至少隔几格（原注释「开局的」改成「同时在地图上的」）
+Delete,FallenLeaf,DifficultyPerTiles,6,B2-5：难度改按离树几格（LeafRings.csv）
+Change,Monster,FirstNestYear,15,B2-9 原 FirstNestTurn 20 回合（四回合一年 = 5 年）；拉长到第 15 年（占位）
+Change,Monster,NestIntervalYears,8,B2-9 原 NestInterval 10 回合（2.5 年）；之后每 8 年补一个（占位）
+Change,Monster,RaidSpawnIntervalYears,1,B2-9 原 RaidSpawnInterval 5 回合；一回合一年后最短就是每年一只
+Change,Monster,MaxNests,8,不变（陆地翻倍但「更稀」：上限不跟着涨）
+Add,Pathway,HomeYieldBonus,1,B2-11 在偏爱的地形工作时 Pathways.csv 的 YieldBonus 那种产出加多少
+Add,Pathway,HomeDisasterDamagePct,-50,B2-13 偏爱地形上 DisasterHalf 那种灾害的伤害改多少（百分点；-50 = 减半）
+Add,Wonder,ArenaMaxRounds,12,B2-7 神迹那一层一回合里最多打几轮；打满还没分出胜负就撤回（占位）
+Add,Wonder,ArenaReturnRadius,2,B2-7 打完活着的人回到神迹几格内的空格

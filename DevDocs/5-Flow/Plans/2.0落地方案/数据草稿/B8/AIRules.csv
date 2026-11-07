@@ -1,0 +1,14 @@
+# B8 草稿（2026-11-08）：改 Content/XW/Data/AIRules.csv（格式 Kind,Key,Value,Note；Op 列只在草稿里有）
+Op,Kind,Key,Value,Note
+Delete,Threshold,WarKingGrudge,50,B8-6：换成 WarReasons.csv 的 Hatred（读国对国的怨，不再读王对王的记仇）
+Delete,Threshold,AggressionWarReason,1.3,B8-6：进攻倾向不再单独算一条理由（方针、政体删了以后它只剩性格那一项）；并进 KingAim 的「胆量」
+Delete,Threshold,DelegationGoldReserve,30,B8-5：代表团删了；使节是官，俸照官职表
+Delete,Threshold,VassalAskRatio,0.5,B8-7：册封并进战争目标 Vassal（打赢了要），不再单独提
+Delete,Threshold,PressureCounterRatio,0.8,B8-7：施压并进宣战（先提目标、不给再打）；反要求删
+Delete,Threshold,PressureGoldShare,0.3,同上；金额在 WarGoals.csv 的 Gold 行
+Change,Threshold,WarPowerRatio,1.3,不变：实力比到这么多才宣战；Nyar 理由不看（被附身的人是真心想打）
+Change,Threshold,PeaceWarWeariness,12,不变：厌战到线就提议和、同意议和
+Add,Threshold,PeaceGoalTaken,1,B8-8：目标到手就提议和（1 = 是）
+Add,Threshold,WarScoreYield,60,B8-8：被打的一方战果对方到这么多（0~100）就接受按战果的条件
+Add,Threshold,EnvoyPickTrust,40,B8-5：规则兜底挑使节要王对他的信任到这么多（外交与宗教部没立时王自己挑）
+Add,Threshold,VassalFollowOpinion,0,B8-13：宗主宣战时附庸对宗主的恩减怨到这么多就跟着打，不到就背盟（记怨）

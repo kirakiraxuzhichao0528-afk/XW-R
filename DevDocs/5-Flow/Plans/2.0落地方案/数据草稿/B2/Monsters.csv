@@ -1,0 +1,9 @@
+# B2-6 草稿（2026-11-08）：改 Content/XW/Data/Monsters.csv。列格式照现表（Id,Tier,Range,Strength,Endurance,Intelligence,Agility,Blood,Skill,LuxurySet,Habitat）
+# 删：守卫 8 行（BloomWarden、EmberWisp、ShellKeeper、EyeSentinel、RuinColossus、WhisperShade、DreamLeech、FallenHerald）；D4 已删异象的话那 3 行不用再管
+# 加：堕天使一行。每座神迹一位、同一种（神迹奖励同一档：两条 A 或一条 S）；外观要不要按神迹分见 README 分叉 2
+# Tier 5 是新档（巢穴只刷 1~3，守卫原来到 4）：读表检查的档位上限要放到 5
+# 数（占位）：目标是「一位天使带三位主教大概能赢、一位天使单打必输」（世界构造第 2 层优化）。Blood 5400 ≈ 天使门槛 1500 + 三位主教各约 1300（Sequences.csv 门槛与凝聚天花板之间取中）；四维按天使量级拍的，人在天使阶的四维实际多大没核，要进模型校准
+# Habitat 用现有的 Guardian（守卫：巢穴刷不出、不走动），不加新值
+# LuxurySet 空：堕天使不掉奇珍（神迹只给术式）；现表这一列是否允许空没核，不许的话读表那里放开
+Id,Tier,Range,Strength,Endurance,Intelligence,Agility,Blood,Skill,LuxurySet,Habitat
+Monster.FallenAngel,5,2,48,52,44,40,5400,Skill.200134,,Guardian

@@ -1,0 +1,19 @@
+# B9-6、B9-7 草稿（2026-11-08）：新表 Content/XW/Data/Ultimates.csv（名占位）。准神的大招一位一行（相当于文明 6 的核弹；日常权能只给主角和亚当，别的准神只有大招）
+# 依据：世界构造第十四节「神的差异第二轮」称号与大招表（半径 3、花一大笔神性、永久改地图；不能挡；用完全世界对这一国记一笔大怨）；总纲「万门归一」；第 1 层收尾（千子归巢：神性回补、扣神性、沃土）
+# Path：途径 Id（犹格 = 主角、黑山羊 Path.Shub = 亚当，B1 加行）；称号在文字表 God.<途径>.Trait
+# Ops：原子操作，按顺序做，| 分开（B9-6 新模块 XWUltimates 认这些 Id）：
+#   People:Sleep 范围里的人永远睡去（成无主、不再行动）· People:Madden 人疯掉（四散或自相残杀）· People:Freeze 冻死 · People:Burn 烧死 · People:Serpent 变成蛇人（Monsters.csv Monster.Serpentfolk）
+#   City:Orphan 城停摆成无主之城 · City:Burn 城里的楼全毁 · Terrain:Ocean 陆地变水格（城、改良、资源照 README 分叉 4）· Terrain:Snow 变雪原 · Feature:VolcanicSoil 变火山土（焦土）· Terrain:Grassland 变草原（沃土）
+#   Move:Region 把这一片（格、城、人、改良、河）整块换到目标处，覆盖目标同范围（万门归一）· Divinity:Drain 范围里的敌方人扣神性 · Divinity:Restore 范围里本国的人回满神性
+# Cost：花用的人个人账上多少神性（占位；准神凝聚天花板 2520，一大笔 = 2000）；Radius：半径（格）
+# Grievance：用完全世界每一国对用的那一国记多少怨（亚当和主角的也记：世界不认识玩家）
+# Mythic：Yes = 要先开神话形态（PersonTypes.h bMythicFormActive，现在没人写 true；B9-7 接上）
+Id,Path,Radius,Cost,Ops,Grievance,Mythic
+Ultimate.EternalSleep,Path.Slumber,3,2000,People:Sleep | City:Orphan,60,Yes
+Ultimate.YellowSign,Path.Yellow,3,2000,People:Madden,60,Yes
+Ultimate.Abyss,Path.Deep,3,2000,Terrain:Ocean,60,Yes
+Ultimate.IceWind,Path.Wind,3,2000,Terrain:Snow | People:Freeze,60,Yes
+Ultimate.Consume,Path.Ember,3,2000,People:Burn | City:Burn | Feature:VolcanicSoil,60,Yes
+Ultimate.Serpent,Path.Scale,3,2000,People:Serpent,60,Yes
+Ultimate.AllDoors,Path.Yog,3,2000,Move:Region,60,Yes
+Ultimate.ThousandYoung,Path.Shub,3,2000,Divinity:Restore | Divinity:Drain | Terrain:Grassland,60,Yes
