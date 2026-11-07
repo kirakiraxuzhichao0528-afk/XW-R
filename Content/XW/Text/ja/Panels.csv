@@ -130,7 +130,7 @@ CityPanel.Work,{Name} ——耕す…
 CityPanel.Working,"[{Col}, {Row}] を耕作中"
 CraftPanel.Appeasements,鎮め物
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,この都市は今は鍛造できない（鋳炉区に鍛冶屋などが必要、かつ鍛造中でないこと）
+CraftPanel.CannotCraft,この都市は今は鍛造できない（鍛冶街に鍛冶屋などが必要、かつ鍛造中でないこと）
 CraftPanel.CardDetail,基礎値（主・副）{Bonus} · 鎮め物 {Appeasements} 個（{Kinds}）· 珍品 {Luxury} 個 · 戦略資源 {Strategic} 個 · 金貨 {Gold}
 CraftPanel.EmptyPick,（空）首都の蔵にもう一つと同じ段の「{Kind}」がない
 CraftPanel.LeadAttr,第一属性が{Attr}の鎮め物
@@ -162,7 +162,7 @@ CraftPanel.PatronHead,出資者
 CraftPanel.PatronCity,城の蔵
 CraftPanel.PatronRow,{Name}（{Gold} 金）
 CraftPanel.PatronCost,個人出資：材料を首都の市場で {Buy} 金 + 打造 {Gold} 金 = {Total} 金；手持ち {Have} 金
-CraftPanel.Title,鍛造 · 「{City}」の鋳炉区 · {Turns} ターン
+CraftPanel.Title,鍛造 · 「{City}」の鍛冶街 · {Turns} ターン
 DealTable.CannotPropose,この内容では提案できない：{Reason}
 DealTable.DemandUnlikely,要求はおそらく受け入れられない
 DealTable.GoldHave,金貨（{Amount} 所持）
@@ -371,7 +371,7 @@ StarChart.UnlockEquipment,装備図面：「{Name}」を鍛造できる
 StarChart.UnlockImprovement,改良：自国の領土に人を送って建てる。産出 {Yields}
 StarChart.UnlockProject,区域プロジェクト：都市で継続して行う
 StarChart.UnlockSkillGradeName,術式研究 {Grade} 級
-StarChart.UnlockSkillGrade,学士の塔の「術式研究」でこの級の構築術式の図面を引ける
+StarChart.UnlockSkillGrade,学院の「術式研究」でこの級の構築術式の図面を引ける
 StarChart.EffectsName,星の効果
 StarChart.EffectsSep,；
 StarChart.Unlocks,解放：{Items}

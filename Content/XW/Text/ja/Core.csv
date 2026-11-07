@@ -642,7 +642,7 @@ Oracle.Stage.Pioneer,——まず【開拓】：都市を築ける空き地を�
 Oracle.Stage.Gift,——まず【献礼の備え】：首都の蔵に{Goal}等級以上の品を
 Oracle.Stage.Victim,——まず【生贄の備え】：囚人・倒れた敵・進んで身を捧げる信徒
 Command.EdictNoFeud,この二人の間に調停すべき恨みはない
-Command.OfferNeedHolySite,自国の者は聖堂区のある自国の都市でなければ捧げられない
+Command.OfferNeedHolySite,自国の者は聖堂のある自国の都市でなければ捧げられない
 Command.OfferNoGod,その神はいないか、すでに隕落している
 Command.OfferNobodyBeside,そばに自国の者がいない
 Command.OfferNotDowned,捧げられるのは倒れた他国の者か怪物だけ

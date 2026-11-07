@@ -488,6 +488,7 @@ void AXWDemoPlayerController::BuildGameHud()
 			return Result;
 		};
 		Hooks.Action = [WeakThis](const FString& Name, const FString& Arg) { if (WeakThis.IsValid()) { WeakThis->HandleWebAction(Name, Arg); } };
+		Hooks.GetStamp = [WeakThis]() -> uint32 { return WeakThis.IsValid() ? WeakThis->GetPanelStamp() : 0; };   // 面板只在世界变了时重算（2026-11-02）
 		WebUI = MakeShared<FXWWebUI>(MoveTemp(Hooks));
 		WebUI->SetLocalTopic(TEXT("hud"), [WeakThis]() -> TSharedPtr<FJsonObject> { return WeakThis.IsValid() ? WeakThis->BuildWebHud() : nullptr; });
 		WebUI->SetLocalTopic(TEXT("person"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 人物卡与人物页（L9a-6）
@@ -651,6 +652,12 @@ void AXWDemoPlayerController::BuildGameHud()
 			return Off;
 		});
 		RegisterShellWebTopics();   // 晋升、打造、选首都、选人卡（L9a-15）
+		// 常驻话题：跟着时间（提示条、等大模型）或控制器的临时状态走、算起来便宜的，每次都算；其余的面板看世界戳（2026-11-02）
+		for (const TCHAR* Live : { TEXT("hud"), TEXT("advisor"), TEXT("notice"), TEXT("place"), TEXT("bargain"), TEXT("story"), TEXT("trial"), TEXT("ending"),
+			TEXT("shell"), TEXT("prefs"), TEXT("promote"), TEXT("craft"), TEXT("capital"), TEXT("child") })
+		{
+			WebUI->MarkLive(FName(Live));
+		}
 		WebUI->Start(ZOrderWebLayer);
 	}
 
@@ -1260,11 +1267,35 @@ void AXWDemoPlayerController::SelectPerson(FPersonHandle Person)
 // 人物面板（玩家介入 A-7a）
 // ---------------------------------------------------------------------------
 
+uint32 AXWDemoPlayerController::GetPanelStamp() const
+{
+	// 世界只经指令层改（C0-08）：回合 + 指令条数就能看出世界变没变；大模型答回来补跑规则时看「在不在答」
+	const AXWDemoGameMode* Mode = GetDemoMode();
+	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
+	uint32 H = World ? HashCombine(GetTypeHash(World->GetCurrentTurn()), GetTypeHash(World->CommandLog.Num())) : 0;
+	H = HashCombine(H, GetTypeHash(Mode && Mode->IsModelThinking()));
+	// 界面这一头：选中的、开着的
+	H = HashCombine(H, GetTypeHash(SelectedPerson));
+	H = HashCombine(H, GetTypeHash(ViewedPerson));
+	H = HashCombine(H, GetTypeHash(MapLabels.IsValid() ? MapLabels->SelectedCity : FCityHandle()));
+	H = HashCombine(H, GetTypeHash(WebPage));
+	H = HashCombine(H, GetTypeHash(LookTile));
+	H = HashCombine(H, GetTypeHash(DiploCiv));
+	H = HashCombine(H, GetTypeHash(MarketBuyer));
+	H = HashCombine(H, GetTypeHash(CityLibraryOpen));
+	H = HashCombine(H, GetTypeHash(CityTabSerial));
+	H = HashCombine(H, GetTypeHash((uint8)Lens));
+	H = HashCombine(H, GetTypeHash((bStarChartOpen ? 1 : 0) | (bOracleOpen ? 2 : 0) | (bPolicyOpen ? 4 : 0) | (bDiploOpen ? 8 : 0) | (bDealOpen ? 16 : 0)));
+	return H;
+}
+
 void AXWDemoPlayerController::RefreshPersonPanel(bool bForce)
 {
 	const double Now = FPlatformTime::Seconds();
-	if (!bForce && PersonPanelAt >= 0.0 && Now - PersonPanelAt < 0.25) { return; }   // 每 0.25 秒按世界重算一次
+	const uint32 Stamp = GetPanelStamp();
+	if (!bForce && PersonPanelAt >= 0.0 && PersonPanelStamp == Stamp) { return; }   // 世界戳没变就不重算（2026-11-02；原每 0.25 秒一次）
 	PersonPanelAt = Now;
+	PersonPanelStamp = Stamp;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FPersonHandle Who = GetWebPerson();   // 没选人时是网页上看的别国的人（L9a-6）
@@ -2236,8 +2267,10 @@ void AXWDemoPlayerController::SelectCity(FCityHandle City)
 void AXWDemoPlayerController::RefreshCityPanel(bool bForce)
 {
 	const double Now = FPlatformTime::Seconds();
-	if (!bForce && CityPanelAt >= 0.0 && Now - CityPanelAt < 1.0) { return; }   // 城主观察层要试遍可建的东西，平时每秒一次
+	const uint32 Stamp = GetPanelStamp();
+	if (!bForce && CityPanelAt >= 0.0 && CityPanelStamp == Stamp) { return; }   // 城主观察层要试遍可建的东西：世界戳没变就不重算（2026-11-02；原每秒一次）
 	CityPanelAt = Now;
+	CityPanelStamp = Stamp;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCityHandle City = MapLabels.IsValid() ? MapLabels->SelectedCity : FCityHandle();
@@ -2532,8 +2565,10 @@ void AXWDemoPlayerController::CloseStarChart()
 void AXWDemoPlayerController::RefreshStarChart(bool bForce)
 {
 	const double Now = FPlatformTime::Seconds();
-	if (!bForce && StarChartAt >= 0.0 && Now - StarChartAt < 0.5) { return; }
+	const uint32 Stamp = GetPanelStamp();
+	if (!bForce && StarChartAt >= 0.0 && StarChartStamp == Stamp) { return; }
 	StarChartAt = Now;
+	StarChartStamp = Stamp;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
@@ -2579,8 +2614,10 @@ void AXWDemoPlayerController::SetLens(EXWLens InLens)
 void AXWDemoPlayerController::RefreshLens(bool bForce)
 {
 	const double Now = FPlatformTime::Seconds();
-	if (!bForce && LensAt >= 0.0 && Now - LensAt < 0.5) { return; }
+	const uint32 Stamp = GetPanelStamp();
+	if (!bForce && LensAt >= 0.0 && LensStamp == Stamp) { return; }
 	LensAt = Now;
+	LensStamp = Stamp;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
@@ -2646,8 +2683,10 @@ void AXWDemoPlayerController::CloseOraclePanel()
 void AXWDemoPlayerController::RefreshOraclePanel(bool bForce)
 {
 	const double Now = FPlatformTime::Seconds();
-	if (!bForce && OracleAt >= 0.0 && Now - OracleAt < 0.5) { return; }
+	const uint32 Stamp = GetPanelStamp();
+	if (!bForce && OracleAt >= 0.0 && OracleStamp == Stamp) { return; }
 	OracleAt = Now;
+	OracleStamp = Stamp;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
@@ -2748,8 +2787,10 @@ void AXWDemoPlayerController::ClosePolicyPanel()
 void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
 {
 	const double Now = FPlatformTime::Seconds();
-	if (!bForce && PolicyAt >= 0.0 && Now - PolicyAt < 0.5) { return; }
+	const uint32 Stamp = GetPanelStamp();
+	if (!bForce && PolicyAt >= 0.0 && PolicyStamp == Stamp) { return; }
 	PolicyAt = Now;
+	PolicyStamp = Stamp;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
@@ -2893,8 +2934,10 @@ void AXWDemoPlayerController::CloseDiploPanel()
 void AXWDemoPlayerController::RefreshDiploPanel(bool bForce)
 {
 	const double Now = FPlatformTime::Seconds();
-	if (!bForce && DiploAt >= 0.0 && Now - DiploAt < 0.5) { return; }
+	const uint32 Stamp = GetPanelStamp();
+	if (!bForce && DiploAt >= 0.0 && DiploStamp == Stamp) { return; }
 	DiploAt = Now;
+	DiploStamp = Stamp;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Civ = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
@@ -3047,8 +3090,10 @@ void AXWDemoPlayerController::CloseDealTable()
 void AXWDemoPlayerController::RefreshDealTable(bool bForce)
 {
 	const double Now = FPlatformTime::Seconds();
-	if (!bForce && DealAt >= 0.0 && Now - DealAt < 0.5) { return; }
+	const uint32 Stamp = GetPanelStamp();
+	if (!bForce && DealAt >= 0.0 && DealStamp == Stamp) { return; }
 	DealAt = Now;
+	DealStamp = Stamp;
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	const FCivilizationHandle Yog = World ? XWYogStart::FindYogCivilization(*World) : FCivilizationHandle();
@@ -4444,6 +4489,22 @@ void AXWDemoPlayerController::ShowAwaitingStories()
 	const AXWDemoGameMode* Mode = GetDemoMode();
 	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
 	if (!World) { return; }
+	// 顾问的提示不挡回合，回合推进时世界已替玩家收起：排着的顾问卡也撤掉（2026-11-02 用户定）
+	const FString FrontBefore = AdvisorQueue.Num() > 0 ? AdvisorQueue[0].Id : FString();
+	AdvisorQueue.RemoveAll([this, World](const FStorySession& S)
+	{
+		if (!S.bWorldChoice) { return false; }
+		const FStoryRecord* Record = XWStoryEngine::FindRecord(*World, S.Id);
+		if (Record && Record->bAwaitingPlayer) { return false; }
+		QueuedWorldStories.Remove(S.Id);
+		return true;
+	});
+	if (!FrontBefore.IsEmpty() && (AdvisorQueue.Num() == 0 || AdvisorQueue[0].Id != FrontBefore))   // 正显示的那张撤了
+	{
+		WebAdvisor.Reset();
+		if (AdvisorQueue.Num() > 0) { ShowStoryPage(true); }
+		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
+	}
 	TArray<FString> Ids;
 	for (const FStoryRecord& Record : World->StoryState.Records)
 	{

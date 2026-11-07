@@ -121,14 +121,14 @@ const CSS = `
 .notice-layer .nfoot small { color: var(--bone-dim); font-size: 12px; }
 .notice-layer .ok { min-width: 148px; height: 32px; margin: 0 auto; border: 0; background: var(--red, #d42a3e); color: #fff; font-size: 14px; cursor: pointer; }
 body[data-page] .advisor-card { display: none; }   /* 整页开着时收起（原 Slate 顾问卡在整页之下） */
-.advisor-card { position: absolute; right: 24px; bottom: 130px; width: 380px; max-width: calc(100% - 32px); padding: 12px 16px; box-sizing: border-box; z-index: 30; font-size: 13px; }
+.advisor-card { position: absolute; left: 50%; bottom: 140px; transform: translateX(-50%); width: 520px; max-width: calc(100% - 32px); padding: 16px 22px; box-sizing: border-box; z-index: 30; font-size: 15px; }   /* 2026-11-02 用户定：右下太小，放大挪到底部居中 */
 .advisor-card .x { position: absolute; right: 8px; top: 8px; width: 24px; height: 24px; background: transparent; border: 1px solid rgba(239,228,204,.25); color: var(--bone-dim); cursor: pointer; font-size: 12px; }
 .advisor-card .ah { display: flex; align-items: center; gap: 8px; margin-right: 28px; }
-.advisor-card .ah img { width: 36px; height: 36px; object-fit: cover; border: 1px solid rgba(233,185,73,.5); }
-.advisor-card .ah b { font-family: var(--f-display); font-size: 15px; color: var(--gold); }
+.advisor-card .ah img { width: 48px; height: 48px; object-fit: cover; border: 1px solid rgba(233,185,73,.5); }
+.advisor-card .ah b { font-family: var(--f-display); font-size: 18px; color: var(--gold); }
 .advisor-card .ah small { margin-left: auto; color: var(--bone-dim); }
-.advisor-card p { margin: 8px 0 10px; line-height: 1.6; color: var(--bone); }
+.advisor-card p { margin: 10px 0 14px; line-height: 1.7; color: var(--bone); }
 .advisor-card .opts { display: flex; flex-direction: column; gap: 4px; }
-.advisor-card .opt { min-height: 28px; padding: 4px 10px; background: transparent; border: 1px solid rgba(239,228,204,.3); color: var(--bone); text-align: left; cursor: pointer; font-size: 13px; }
+.advisor-card .opt { min-height: 34px; padding: 6px 12px; background: transparent; border: 1px solid rgba(239,228,204,.3); color: var(--bone); text-align: left; cursor: pointer; font-size: 15px; }
 .advisor-card .opt:hover { border-color: var(--gold); color: var(--gold); }
 `;

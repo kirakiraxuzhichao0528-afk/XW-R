@@ -124,7 +124,7 @@ Buildings.Shrine.Name,祈祷殿
 Buildings.Library.Name,藏书室
 Buildings.Barracks.Name,兵营
 Buildings.Smithy.Name,铁匠铺
-Buildings.Grove.Name,长老之树
+Buildings.Grove.Name,心树
 Buildings.ClassicalWalls.Name,巨石城墙
 Buildings.GrandTemple.Name,大圣堂
 Buildings.ForestRetreat.Name,隐修院
@@ -178,7 +178,7 @@ TypeRelationKinds.Supervisor.Name,监督（我督）
 
 # NaturalWonders.csv
 NaturalWonders.NW.BoneReef.Name,白骸礁
-NaturalWonders.NW.BoneReef.EffectText,学士塔大量相邻加成
+NaturalWonders.NW.BoneReef.EffectText,学院大量相邻加成
 NaturalWonders.NW.RotMarsh.Name,腐沃沼泽
 NaturalWonders.NW.RotMarsh.EffectText,移动 +1 · 防御 −2；淡水
 NaturalWonders.NW.SaltBone.Name,盐骨荒原
@@ -228,7 +228,7 @@ NaturalWonders.NW.HiddenBay.EffectText,在此防御 +15
 NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
 NaturalWonders.NW.SleepEyeLake.EffectText,淡水；相邻单位休整一年满血
 NaturalWonders.NW.WhiteTerrace.Name,白阶泉
-NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 学士塔 / 商业中心大量相邻加成
+NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 学院 / 商业中心大量相邻加成
 NaturalWonders.NW.SpringOfReturn.Name,回春泉
 NaturalWonders.NW.SpringOfReturn.EffectText,淡水；到过的人在任意领土 +10 回复
 NaturalWonders.NW.DormantBasin.Name,蛰伏盆地
@@ -407,7 +407,7 @@ UnlockTexts.Missionary.Text,可以派人到他国城市附近传教，让城中�
 UnlockTexts.BorderControl.Name,加固边境
 UnlockTexts.BorderControl.Text,和平时期他国人物不能随意进入本国领土，除非本国向其开放边界；可与他国签订开放边界
 UnlockTexts.ConvertFaithless.Name,皈依
-UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣堂区的祈祷祭坛当专家，6 年后改信本国的神
+UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣堂的祷石当专家，6 年后改信本国的神
 UnlockTexts.PantheonTier1.Name,信条第一层
 UnlockTexts.PantheonTier1.Text,可以给本国的神选第一层信条（国库信仰要有 20）
 UnlockTexts.GiftedSkillChoice.Name,神赐术式
@@ -1017,21 +1017,21 @@ Improvements.Outpost.Name,哨塔
 Wonders.IshtarGate.Name,迎宾之门
 Wonders.IshtarGate.Placement,与市中心相邻
 Wonders.GreatLibrary.Name,群星书库
-Wonders.GreatLibrary.Placement,平地、挨着学士塔
+Wonders.GreatLibrary.Placement,平地、挨着学院
 Wonders.BigBen.Name,时之钟塔
-Wonders.BigBen.Placement,临河、挨着商会区
+Wonders.BigBen.Placement,临河、挨着商业区
 Wonders.GreatBath.Name,潮汐浴池
 Wonders.GreatBath.Placement,河滩
 Wonders.GreatLighthouse.Name,深渊灯塔
-Wonders.GreatLighthouse.Placement,近海、挨着灯塔港
+Wonders.GreatLighthouse.Placement,近海、挨着港口
 Wonders.StatueOfLiberty.Name,海父巨像
-Wonders.StatueOfLiberty.Placement,近海、挨着灯塔港
+Wonders.StatueOfLiberty.Placement,近海、挨着港口
 Wonders.Etemenanki.Name,烽火高台
 Wonders.Etemenanki.Placement,河滩或沼泽
 Wonders.TerracottaArmy.Name,焰卫陶兵
-Wonders.TerracottaArmy.Placement,平地草原或平原、挨着战魂营
+Wonders.TerracottaArmy.Placement,平地草原或平原、挨着军营
 Wonders.RuhrValley.Name,熔炉之谷
-Wonders.RuhrValley.Placement,临河、挨着铸炉区
+Wonders.RuhrValley.Placement,临河、挨着铁匠街
 Wonders.HangingGardens.Name,蛇藤花园
 Wonders.HangingGardens.Placement,临河
 Wonders.ChichenItza.Name,羽蛇神殿
@@ -1041,7 +1041,7 @@ Wonders.PanamaCanal.Placement,平地、临海或临湖
 Wonders.Pyramids.Name,沉眠石冢
 Wonders.Pyramids.Placement,沙漠（含河滩）、不是丘陵
 Wonders.MausoleumHalicarnassus.Name,梦者陵寝
-Wonders.MausoleumHalicarnassus.Placement,挨着灯塔港
+Wonders.MausoleumHalicarnassus.Placement,挨着港口
 Wonders.Hermitage.Name,沉城藏珍馆
 Wonders.Hermitage.Placement,临河
 Wonders.TempleOfArtemis.Name,风语神庙

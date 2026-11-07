@@ -19,7 +19,7 @@ Enum.EAdjacencySource.AnyDistrict,区域
 Enum.EAdjacencySource.CityCenterDistrict,市中心
 Enum.EAdjacencySource.Default,未知
 Enum.EAdjacencySource.GeothermalFissure,地热裂缝
-Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
+Enum.EAdjacencySource.GovernmentPlazaDistrict,议政厅
 Enum.EAdjacencySource.HarborDistrict,港口
 Enum.EAdjacencySource.MineOrQuarry,矿井/采石场
 Enum.EAdjacencySource.ArenaDistrict,角斗场
@@ -149,7 +149,7 @@ Enum.EBreakthroughResult.WrongAppeasementCount,理性之叶件数不符
 Enum.EBreakthroughResult.WrongAppeasementKind,理性之叶的首项属性不是本途径的主属性，或种类重复
 Enum.EBreakthroughResult.WrongAppeasementTier,理性之叶品级不符
 Enum.EBreakthroughResult.WrongGodSkill,未选择神赐术式，或不属于本途径
-Enum.EBreakthroughResult.NotServed,侍奉不足：需在圣堂区担任专家累计满 10 年
+Enum.EBreakthroughResult.NotServed,侍奉不足：需在圣堂担任专家累计满 10 年
 Enum.EBreakthroughResult.NotGazed,尚未被主信仰的神注视
 Enum.EBreakthroughResult.GazerNotBelieved,曾被其他神注视，但主信仰不是那位：需先改信
 
@@ -310,7 +310,7 @@ Enum.ECraftCheck.Default,未知原因
 Enum.ECraftCheck.NoCraftBuilding,该区域没有可打造的建筑
 Enum.ECraftCheck.NotEnoughLuxury,奇珍不够
 Enum.ECraftCheck.NotEnoughStrategic,战略资源不够
-Enum.ECraftCheck.NoSmith,铸炉区的铁匠岗位无人，打造需有铁匠在岗
+Enum.ECraftCheck.NoSmith,铁匠街的铁匠岗位无人，打造需有铁匠在岗
 Enum.ECraftCheck.NotUnlocked,星位图尚未解锁这张图纸
 Enum.ECraftCheck.Ok,可以
 Enum.ECraftCheck.UnknownEquipment,装备表里没有这件
@@ -375,12 +375,12 @@ Enum.EDistrictPlacementResult.TileHasWonder,该地块是构筑神迹
 Enum.EDistrictPlacementResult.TileIsCityCenter,不能建在市中心上
 Enum.EDistrictPlacementResult.TooFarFromCenter,离市中心太远
 
-Enum.EDistrictType.Campus,学士塔
-Enum.EDistrictType.Commercial,商会区
-Enum.EDistrictType.Harbor,灯塔港
-Enum.EDistrictType.Workshop,铸炉区
+Enum.EDistrictType.Campus,学院
+Enum.EDistrictType.Commercial,商业区
+Enum.EDistrictType.Harbor,港口
+Enum.EDistrictType.Workshop,铁匠街
 Enum.EDistrictType.Arena,角斗场
-Enum.EDistrictType.BardPlaza,吟游者广场
+Enum.EDistrictType.BardPlaza,诗人广场
 Enum.EDistrictType.EnvoyQuarter,使节区
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水手
@@ -391,10 +391,10 @@ Enum.Specialist.EnvoyQuarter,使节
 Enum.EBuildingPlacementResult.NeedsSystem,暂未开放
 Enum.EDistrictType.CityCenter,市中心
 Enum.EDistrictType.Default,未知区域
-Enum.EDistrictType.Encampment,战魂营
-Enum.EDistrictType.GovernmentPlaza,王庭
-Enum.EDistrictType.HolySite,圣堂区
-Enum.EDistrictType.Preserve,低语林
+Enum.EDistrictType.Encampment,军营
+Enum.EDistrictType.GovernmentPlaza,议政厅
+Enum.EDistrictType.HolySite,圣堂
+Enum.EDistrictType.Preserve,神木林
 
 Enum.EEffectVerb.AddTrigger,挂触发器
 Enum.EEffectVerb.AllyAttack,让友方出手
@@ -525,7 +525,7 @@ Enum.ELandmarkClass.Sanctuary,庇护
 
 Enum.ELandmarkEffect.AdjacentDistrictProduction,相邻区域建造加速
 Enum.ELandmarkEffect.AtomicEraBonus,原子能时代加成
-Enum.ELandmarkEffect.CampusAdjacency,学士塔相邻加成
+Enum.ELandmarkEffect.CampusAdjacency,学院相邻加成
 Enum.ELandmarkEffect.CommercialAdjacency,商业中心相邻加成
 Enum.ELandmarkEffect.DefenseMinus2,防御减二
 Enum.ELandmarkEffect.DefensePlus15,在此防御 +15

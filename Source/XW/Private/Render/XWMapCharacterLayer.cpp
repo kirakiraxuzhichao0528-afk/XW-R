@@ -61,6 +61,7 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 	TSet<FPersonHandle> Seen;
 	Seen.Reserve(ActiveByPerson.Num());
 
+	int32 Walking = 0;      // 这一轮开始走路的人数（动作日志用）
 	int32 OnMapCount = 0;   // 地图上的人**总数**（含超过上限没画的）
 	int32 PlacedCount = 0;
 	bool bAcquireFailed = false;
@@ -141,6 +142,7 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 					Shown->Acts.Reset();   // 上一段没播完的不要了：新的一段从走开始
 					Shown->bActStarted = false;
 					Play(*Shown, Steps > RunAboveTiles ? RunClip : WalkClip);
+					++Walking;
 					FaceToward(*Shown, Shown->Path.Last() - Shown->Path[0]);
 				}
 				Shown->Tile = Person.TileIndex;
@@ -165,6 +167,8 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 		QueueEvents(InWorld, bQuick);
 	}
 
+	const int32 DyingBefore = Dying.Num();
+
 	// --- ⭐ 这一轮没看见的人：进城了、死了、或者被上限挤掉了 —— 收回池子；死了的先在原地播死亡 ---
 	for (auto It = ActiveByPerson.CreateIterator(); It; ++It)
 	{
@@ -182,6 +186,15 @@ bool AXWMapCharacterLayer::RefreshFromWorld(FXWWorld& InWorld, const AXWMapRende
 			Release(Gone.Actor);
 		}
 		It.RemoveCurrent();
+	}
+
+	// 这一轮排了什么动作（有动静才出声；进游戏核对动画用，2026-11-02）
+	int32 Queued = 0;
+	for (const auto& Pair : ActiveByPerson) { Queued += Pair.Value.Acts.Num(); }
+	if (Walking > 0 || Queued > 0 || Dying.Num() > DyingBefore)
+	{
+		UE_LOG(LogTemp, Log, TEXT("[XWMapCharacterLayer] animate: %d walking, %d actions queued, %d dying%s"),
+			Walking, Queued, Dying.Num() - DyingBefore, bQuick ? TEXT(" (quick animations)") : TEXT(""));
 	}
 
 	// ⚠️ 上限撞上了要出声 —— ⭐ 否则"有些人没有脸"看起来像 bug

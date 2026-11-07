@@ -4,6 +4,7 @@
 #include "World/Memorials.h"
 #include "World/Oracles.h"
 #include "World/BattleState.h"
+#include "World/Morale.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -11,6 +12,7 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTypes.h"
 #include "Story/StoryEngine.h"
+#include "Story/StoryTable.h"
 #include "World/BattleZones.h"
 #include "World/Regime.h"
 #include "World/Observation.h"
@@ -152,6 +154,7 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	{
 		FPlayerEvent E = Make(TEXT("Story"), R->Summary);
 		E.StoryId = R->Id;
+		if (const FStoryDef* Def = XWStory::FindStory(R->Id); Def && Def->Kind == EStoryKind::Advisor) { E.bBlocking = false; }   // 顾问的提示只提醒、不挡回合，回合推进时自动收起（2026-11-02 用户定）
 		if (R->Roles.Num() > 0) { E.Person = R->Roles[0].Person; E.Tile = TileOfPerson(World, E.Person); }
 		Out.Add(MoveTemp(E));
 	}
@@ -175,11 +178,13 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		}
 	}
 
-	// 有人没命令（A-7c）：普通人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合还没被下过移动 / 攻击；商人走商路，不算
+	// 有人没命令（A-7c）：主角与神授的人站在地图上、还有移动力，没在前往、没待命、不在交战、这回合还没被下过移动 / 攻击；商人走商路，不算
+	// 没神授的人玩家下不了个人指令、照他自己的 AI 做事，不算（L9c 神授）
 	for (FPersonHandle H : CivData->People)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || !P->IsOnMap() || !P->IsStanding()) { continue; }
+		if (!XWMorale::IsPlayerDirected(World, H)) { continue; }
 		if (P->MovementLeft <= 0.0f || P->MoveGoal != INDEX_NONE || P->bStandby || World.PersonJobs.Contains(H)) { continue; }   // 托管中（A-7d）也不算
 		if (XWBattleState::FindZoneOf(World, H) != INDEX_NONE) { continue; }
 		if (World.TradeRoutes.ContainsByPredicate([H](const FTradeRoute& R) { return R.Merchant == H; })) { continue; }

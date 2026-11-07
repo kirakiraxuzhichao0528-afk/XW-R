@@ -20,7 +20,7 @@ struct FCommandResult;
  *
  * | 方向 | 规则 |
  * | --- | --- |
- * | 游戏 → 网页 | 按「话题」推 JSON 快照（`RegisterTopic`）：网页订阅了哪个话题，每隔 `RefreshSeconds` 算一次，和上次推的不一样才推；不每帧推 |
+ * | 游戏 → 网页 | 按「话题」推 JSON 快照（`RegisterTopic`）：网页订阅了哪个话题，每隔 `RefreshSeconds` 看一次，世界戳变了（或 `RefreshSoon`）才重算，和上次推的不一样才推；常驻话题每次都算 |
  * | 网页 → 游戏 | 只有指令（照 `XW.Cmd` 的 JSON，走指令层，和 Slate 按钮一样进指令日志、重放一致）；结果推回去 |
  * | 文字 | 网页报它要的文字键，这里按当前语言查文字表推回去；界面上不写死字 |
  * | 可点区域、模糊 | 网页报矩形，交给 `SXWWebLayer` 同步判断穿透、垫模糊 |
@@ -40,6 +40,11 @@ struct FXWWebUIHooks
 	TFunction<FCommandResult(const FXWCommand&)> Issue;
 	/** 只改界面的动作（开 Slate 面板、点通知、结束回合按钮……，L9a-2 起） */
 	TFunction<void(const FString& Name, const FString& Arg)> Action;
+	/**
+	 * 世界戳（2026-11-02 用户定：面板只在世界变了时重算）：回合、指令条数、选中的东西等拼成一个数。
+	 * 戳没变、也没人叫 `RefreshSoon`，除了常驻话题（`MarkLive`）别的话题不重算；不给就照旧每次都算
+	 */
+	TFunction<uint32()> GetStamp;
 };
 
 class XW_API FXWWebUI : public TSharedFromThis<FXWWebUI>
@@ -70,8 +75,10 @@ public:
 	/** 调网页里的 `window.__xw.<Fn>(…)`；Args 原样拼进去（JSON 或带引号的字符串） */
 	void Call(const FString& Fn, const FString& Args);
 	void Reload();
-	/** 下一帧就重算全部订阅的话题（下了指令、切了回合） */
-	void RefreshSoon() { Countdown = 0.0f; }
+	/** 下一帧就重算全部订阅的话题（下了指令、切了回合、界面上点了什么） */
+	void RefreshSoon() { Countdown = 0.0f; ++Nonce; }
+	/** 常驻话题：数据跟着时间或控制器的临时状态走（顶栏、提示条、布告卡……），每次都算，不看世界戳 */
+	void MarkLive(FName Name) { LiveTopics.Add(Name); }
 
 	TSharedPtr<SXWWebLayer> GetLayer() const { return Layer; }
 	const TSet<FName>& GetSubscribed() const { return Subscribed; }
@@ -93,6 +100,10 @@ private:
 	TMap<FName, FString> LastSent;
 	TMap<FName, TFunction<TSharedPtr<FJsonObject>()>> LocalTopics;
 	TSet<FName> AlwaysTopics;
+	TSet<FName> LiveTopics;
+	/** 每个话题上次是按哪个戳算的 */
+	TMap<FName, uint32> BuiltStamp;
+	uint32 Nonce = 0;
 	TMap<FName, FString> Params;
 	float Countdown = 0.0f;
 };

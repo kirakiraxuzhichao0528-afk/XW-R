@@ -16,7 +16,7 @@ Enum.EAdjacencySource.AnyDistrict,区域
 Enum.EAdjacencySource.CityCenterDistrict,都市中心
 Enum.EAdjacencySource.Default,不明
 Enum.EAdjacencySource.GeothermalFissure,地熱の裂け目
-Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
+Enum.EAdjacencySource.GovernmentPlazaDistrict,議政庁
 Enum.EAdjacencySource.HarborDistrict,港
 Enum.EAdjacencySource.MineOrQuarry,鉱山／採石場
 Enum.EAdjacencySource.ArenaDistrict,闘技場
@@ -137,7 +137,7 @@ Enum.EBreakthroughResult.WrongAppeasementCount,鎮め物の数が違う
 Enum.EBreakthroughResult.WrongAppeasementKind,鎮め物の第一属性がこの途の主属性ではない、または種類が重複している
 Enum.EBreakthroughResult.WrongAppeasementTier,鎮め物の品級が違う
 Enum.EBreakthroughResult.WrongGodSkill,神賜術式を選んでいないか、この途径のものではない
-Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖堂区で専門家を通算 10 ターン務める必要がある
+Enum.EBreakthroughResult.NotServed,奉仕が足りない：聖堂で専門家を通算 10 ターン務める必要がある
 Enum.EBreakthroughResult.NotGazed,主に信じる神に注視されたことがない
 Enum.EBreakthroughResult.GazerNotBelieved,別の神に注視されたが、その神を主に信じていない：先に改宗が必要
 Enum.EBuildingPlacementResult.AlreadyBuilt,すでに建てた
@@ -289,7 +289,7 @@ Enum.ECraftCheck.Default,不明な理由
 Enum.ECraftCheck.NoCraftBuilding,この区域に鍛造できる建物がない
 Enum.ECraftCheck.NotEnoughLuxury,珍品が足りない
 Enum.ECraftCheck.NotEnoughStrategic,戦略資源が足りない
-Enum.ECraftCheck.NoSmith,鋳炉区の鍛冶の持ち場に誰もいない。鍛造には鍛冶が要る
+Enum.ECraftCheck.NoSmith,鍛冶街の鍛冶の持ち場に誰もいない。鍛造には鍛冶が要る
 Enum.ECraftCheck.NotUnlocked,星位図でこの図面がまだ解放されていない
 Enum.ECraftCheck.Ok,可能
 Enum.ECraftCheck.UnknownEquipment,装備表にその品はない
@@ -345,12 +345,12 @@ Enum.EDistrictPlacementResult.TileAlreadyHasDistrict,このマスにはすでに
 Enum.EDistrictPlacementResult.TileHasWonder,このマスは構築神跡
 Enum.EDistrictPlacementResult.TileIsCityCenter,都市中心には建てられない
 Enum.EDistrictPlacementResult.TooFarFromCenter,都市中心から遠すぎる
-Enum.EDistrictType.Campus,学士の塔
-Enum.EDistrictType.Commercial,商会区
-Enum.EDistrictType.Harbor,灯台港
-Enum.EDistrictType.Workshop,鋳炉区
+Enum.EDistrictType.Campus,学院
+Enum.EDistrictType.Commercial,商業区
+Enum.EDistrictType.Harbor,港
+Enum.EDistrictType.Workshop,鍛冶街
 Enum.EDistrictType.Arena,闘技場
-Enum.EDistrictType.BardPlaza,吟遊詩人の広場
+Enum.EDistrictType.BardPlaza,詩人の広場
 Enum.EDistrictType.EnvoyQuarter,使節区
 Enum.Specialist.Commercial,商人
 Enum.Specialist.Harbor,水夫
@@ -361,10 +361,10 @@ Enum.Specialist.EnvoyQuarter,使節
 Enum.EBuildingPlacementResult.NeedsSystem,宗教体制 / 政体の実装待ち
 Enum.EDistrictType.CityCenter,都市中心
 Enum.EDistrictType.Default,不明な区域
-Enum.EDistrictType.Encampment,戦魂の陣
-Enum.EDistrictType.GovernmentPlaza,王庭
-Enum.EDistrictType.HolySite,聖堂区
-Enum.EDistrictType.Preserve,囁きの森
+Enum.EDistrictType.Encampment,兵営
+Enum.EDistrictType.GovernmentPlaza,議政庁
+Enum.EDistrictType.HolySite,聖堂
+Enum.EDistrictType.Preserve,神木の森
 Enum.EEffectVerb.AddTrigger,トリガーを付ける
 Enum.EEffectVerb.AllyAttack,味方に攻撃させる
 Enum.EEffectVerb.ApplyStatus,状態を付与
@@ -482,7 +482,7 @@ Enum.ELandmarkClass.Revelation,啓示
 Enum.ELandmarkClass.Sanctuary,庇護
 Enum.ELandmarkEffect.AdjacentDistrictProduction,隣接する区域の建設が速まる
 Enum.ELandmarkEffect.AtomicEraBonus,原子力時代のボーナス
-Enum.ELandmarkEffect.CampusAdjacency,学士の塔の隣接ボーナス
+Enum.ELandmarkEffect.CampusAdjacency,学院の隣接ボーナス
 Enum.ELandmarkEffect.CommercialAdjacency,商業ハブの隣接ボーナス
 Enum.ELandmarkEffect.DefenseMinus2,防御 −2
 Enum.ELandmarkEffect.DefensePlus15,ここでの防御 +15

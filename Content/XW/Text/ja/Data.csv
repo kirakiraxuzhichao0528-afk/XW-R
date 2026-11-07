@@ -116,23 +116,23 @@ Resources.Lux.Cloves.Name,クローブ
 Buildings.Palace.Name,玉座
 Buildings.Monument.Name,祖霊の石碑
 Buildings.Granary.Name,穀物庫
-Buildings.AncientWalls.Name,石塁
-Buildings.Shrine.Name,祈りの祭壇
-Buildings.Library.Name,書庫
-Buildings.Barracks.Name,戦士の長広間
+Buildings.AncientWalls.Name,城壁
+Buildings.Shrine.Name,祈りの石
+Buildings.Library.Name,蔵書室
+Buildings.Barracks.Name,長広間
 Buildings.Smithy.Name,鍛冶屋
-Buildings.Grove.Name,長老の樹
-Buildings.ClassicalWalls.Name,高壁
+Buildings.Grove.Name,心の木
+Buildings.ClassicalWalls.Name,古典の城壁
 Buildings.GrandTemple.Name,大聖堂
-Buildings.ForestRetreat.Name,森の隠れ庵
-Buildings.SageAcademy.Name,賢者の学会
-Buildings.KnightsHall.Name,騎士団の駐屯地
-Buildings.Forgeworks.Name,大鍛冶炉
+Buildings.ForestRetreat.Name,森の隠修院
+Buildings.SageAcademy.Name,図書館
+Buildings.KnightsHall.Name,騎士団の要塞
+Buildings.Forgeworks.Name,大鍛冶工房
 Buildings.TourneyGround.Name,武闘場
-Buildings.GuildHall.Name,ギルドの大広間
+Buildings.GuildHall.Name,商会の大広間
 Buildings.Market.Name,市場
 Buildings.SandArena.Name,砂の闘技場
-Buildings.BardStage.Name,吟遊の舞台
+Buildings.BardStage.Name,歌い手の舞台
 Buildings.Dockyard.Name,造船所
 Buildings.LordsCastle.Name,領主の城
 Buildings.NobleManor.Name,貴族の館
@@ -167,7 +167,7 @@ TypeRelationKinds.SuperEgo.Name,超自我
 TypeRelationKinds.Supervisee.Name,監督（される側）
 TypeRelationKinds.Supervisor.Name,監督（する側）
 NaturalWonders.NW.BoneReef.Name,白骸礁
-NaturalWonders.NW.BoneReef.EffectText,学士の塔に大きな隣接ボーナス
+NaturalWonders.NW.BoneReef.EffectText,学院に大きな隣接ボーナス
 NaturalWonders.NW.RotMarsh.Name,腐沃沢
 NaturalWonders.NW.RotMarsh.EffectText,移動 +1 · 防御 −2。淡水
 NaturalWonders.NW.SaltBone.Name,塩骨原
@@ -217,7 +217,7 @@ NaturalWonders.NW.HiddenBay.EffectText,ここでの防御 +15
 NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
 NaturalWonders.NW.SleepEyeLake.EffectText,淡水。隣接する者は 1 ターン休めば全快
 NaturalWonders.NW.WhiteTerrace.Name,白階泉
-NaturalWonders.NW.WhiteTerrace.EffectText,淡水。安寧度 +1、娯楽区域に隣接でさらに +1。劇場広場 / 学士の塔 / 商業ハブに大きな隣接ボーナス
+NaturalWonders.NW.WhiteTerrace.EffectText,淡水。安寧度 +1、娯楽区域に隣接でさらに +1。劇場広場 / 学院 / 商業ハブに大きな隣接ボーナス
 NaturalWonders.NW.SpringOfReturn.Name,回春泉
 NaturalWonders.NW.SpringOfReturn.EffectText,淡水。訪れた者はどの領土でも回復 +10
 NaturalWonders.NW.DormantBasin.Name,蟄盆
@@ -375,7 +375,7 @@ UnlockTexts.Missionary.Text,他国の都市のそばへ人を送って布教し�
 UnlockTexts.BorderControl.Name,国境の固め
 UnlockTexts.BorderControl.Text,平時、他国の人は自国が国境開放を与えない限り勝手に領土へ入れない。他国と国境開放を結べる
 UnlockTexts.ConvertFaithless.Name,帰依
-UnlockTexts.ConvertFaithless.Text,都市の信仰のない人が聖堂区の祈りの祭壇で専門家になると、6 ターン後に自国の神へ改宗する
+UnlockTexts.ConvertFaithless.Text,都市の信仰のない人が聖堂の祈りの石で専門家になると、6 ターン後に自国の神へ改宗する
 UnlockTexts.PantheonTier1.Name,信条の第一段
 UnlockTexts.PantheonTier1.Text,自国の神に第一段の信条を選べる（国庫の信仰 20 が必要）
 UnlockTexts.GiftedSkillChoice.Name,神賜術式
@@ -966,21 +966,21 @@ Improvements.Outpost.Name,見張り砦
 Wonders.IshtarGate.Name,イシュタル門
 Wonders.IshtarGate.Placement,都市中心に隣接
 Wonders.GreatLibrary.Name,アレクサンドリア図書館
-Wonders.GreatLibrary.Placement,平地、学士の塔に隣接
+Wonders.GreatLibrary.Placement,平地、学院に隣接
 Wonders.BigBen.Name,ビッグ・ベン
-Wonders.BigBen.Placement,川沿い、商会区に隣接
+Wonders.BigBen.Placement,川沿い、商業区に隣接
 Wonders.GreatBath.Name,大浴場
 Wonders.GreatBath.Placement,氾濫原
 Wonders.GreatLighthouse.Name,アレクサンドリアの大灯台
-Wonders.GreatLighthouse.Placement,海岸、灯台港に隣接
+Wonders.GreatLighthouse.Placement,海岸、港に隣接
 Wonders.StatueOfLiberty.Name,自由の女神像
-Wonders.StatueOfLiberty.Placement,海岸、灯台港に隣接
+Wonders.StatueOfLiberty.Placement,海岸、港に隣接
 Wonders.Etemenanki.Name,エテメナンキ
 Wonders.Etemenanki.Placement,氾濫原か湿地
 Wonders.TerracottaArmy.Name,兵馬俑
-Wonders.TerracottaArmy.Placement,平地の草原か平原、戦魂の陣に隣接
+Wonders.TerracottaArmy.Placement,平地の草原か平原、兵営に隣接
 Wonders.RuhrValley.Name,ルール工業地帯
-Wonders.RuhrValley.Placement,川沿い、鋳炉区に隣接
+Wonders.RuhrValley.Placement,川沿い、鍛冶街に隣接
 Wonders.HangingGardens.Name,空中庭園
 Wonders.HangingGardens.Placement,川沿い
 Wonders.ChichenItza.Name,チチェン・イッツァ
@@ -990,7 +990,7 @@ Wonders.PanamaCanal.Placement,平地、海か湖に面する
 Wonders.Pyramids.Name,ピラミッド
 Wonders.Pyramids.Placement,砂漠（氾濫原を含む）、丘陵でない
 Wonders.MausoleumHalicarnassus.Name,マウソロス霊廟
-Wonders.MausoleumHalicarnassus.Placement,灯台港に隣接
+Wonders.MausoleumHalicarnassus.Placement,港に隣接
 Wonders.Hermitage.Name,エルミタージュ美術館
 Wonders.Hermitage.Placement,川沿い
 Wonders.TempleOfArtemis.Name,アルテミス神殿

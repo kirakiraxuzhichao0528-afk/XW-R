@@ -132,7 +132,7 @@ CityPanel.Working,"劳作 [{Col}, {Row}]"
 
 CraftPanel.Appeasements,理性之叶
 CraftPanel.Cancel,取消（Esc）
-CraftPanel.CannotCraft,这座城现在挂不了打造（要铸炉区上有铁匠铺一类、没在打造）
+CraftPanel.CannotCraft,这座城现在挂不了打造（要铁匠街上有铁匠铺一类、没在打造）
 CraftPanel.CardDetail,底值（一主一副）{Bonus} · 要理性之叶 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
 CraftPanel.EmptyPick,（空）首都库里没有和另一件同档的「{Kind}」
 CraftPanel.LeadAttr,首项属性为{Attr}的理性之叶
@@ -164,7 +164,7 @@ CraftPanel.PatronHead,出资方
 CraftPanel.PatronCity,城库
 CraftPanel.PatronRow,{Name}（{Gold} 金币）
 CraftPanel.PatronCost,个人出资：材料按首都集市价 {Buy} 金币 + 打造 {Gold} 金币 = {Total} 金币；持有 {Have} 金币
-CraftPanel.Title,打造 · 「{City}」的铸炉区 · {Turns} 年
+CraftPanel.Title,打造 · 「{City}」的铁匠街 · {Turns} 年
 
 DealTable.CannotPropose,该提案无法提出：{Reason}
 DealTable.DemandUnlikely,他们多半不会答应索要
@@ -380,7 +380,7 @@ StarChart.UnlockEquipment,装备图纸：可以打造「{Name}」
 StarChart.UnlockImprovement,改良：本国领土里派人去建，产出 {Yields}
 StarChart.UnlockProject,区域项目：在城市中持续进行
 StarChart.UnlockSkillGradeName,术式研究 {Grade} 级
-StarChart.UnlockSkillGrade,学士塔的「术式研究」能抽到该级的构筑术式图纸
+StarChart.UnlockSkillGrade,学院的「术式研究」能抽到该级的构筑术式图纸
 StarChart.EffectsName,星的效果
 StarChart.EffectsSep,；
 StarChart.Unlocks,解锁：{Items}

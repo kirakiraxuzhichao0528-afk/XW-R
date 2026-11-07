@@ -551,6 +551,7 @@ private:
 	EXWLens Lens = EXWLens::None;
 	FXWLensData LensData;
 	double LensAt = -1.0;
+	uint32 LensStamp = 0;
 	TArray<FName> LensRingIds;
 	void RefreshLens(bool bForce);
 	/** 把透镜画到地图高亮上（放置模式、选首都时不画，它们自己占着） */
@@ -558,6 +559,7 @@ private:
 	void ClearLensDrawing();
 	bool bStarChartOpen = false;
 	double StarChartAt = -1.0;
+	uint32 StarChartStamp = 0;
 	void RefreshStarChart(bool bForce);
 	void CloseStarChart();
 
@@ -566,6 +568,7 @@ private:
 	FXWOraclePanelData OracleData;
 	bool bOracleOpen = false;
 	double OracleAt = -1.0;
+	uint32 OracleStamp = 0;
 	/** 玩家在面板上选的主持者、勾的奇珍（D-6c） */
 	FXWOracleSelection OracleSel;
 	void RefreshOraclePanel(bool bForce);
@@ -581,6 +584,7 @@ private:
 	FXWDiploPanelData DiploData;
 	bool bDiploOpen = false;
 	double DiploAt = -1.0;
+	uint32 DiploStamp = 0;
 	FCivilizationHandle DiploCiv;
 	/** 纸娃娃头像的摄影棚（第一次要头像时放进场景） */
 	UPROPERTY(Transient)
@@ -640,6 +644,7 @@ private:
 	FXWDealTableData DealData;
 	bool bDealOpen = false;
 	double DealAt = -1.0;
+	uint32 DealStamp = 0;
 	void ShowDealTable();
 	void CloseDealTable();
 	void RefreshDealTable(bool bForce);
@@ -654,6 +659,7 @@ private:
 	FXWPolicyPanelData PolicyData;
 	bool bPolicyOpen = false;
 	double PolicyAt = -1.0;
+	uint32 PolicyStamp = 0;
 	FXWPolicySelection PolicySel;
 	void RefreshPolicyPanel(bool bForce);
 	void ClosePolicyPanel();
@@ -691,6 +697,7 @@ private:
 	TSharedPtr<SWidget> CityPanelRoot;
 	FXWCityPanelData CityPanelData;
 	double CityPanelAt = -1.0;
+	uint32 CityPanelStamp = 0;
 	/** 按世界重算城市面板（城主观察层，较重：选城、点了之后立刻算，平时每秒一次） */
 	void RefreshCityPanel(bool bForce);
 	void OnCityPanelEntry(int32 Index);
@@ -712,6 +719,12 @@ private:
 	TSharedPtr<SWidget> PersonPanelRoot;
 	FXWPersonPanelData PersonPanelData;
 	double PersonPanelAt = -1.0;
+	uint32 PersonPanelStamp = 0;
+	/**
+	 * 面板的世界戳（2026-11-02 用户定：面板只在世界变了时重算）：回合、指令条数、大模型在不在答、选中的人与城、开着的页与透镜……拼成一个数。
+	 * 各面板的 Refresh*(false) 戳没变就不重算，网页数据桥也用它
+	 */
+	uint32 GetPanelStamp() const;
 	/** 按世界重算面板；bForce = 不管上次什么时候算的（选人、下令之后） */
 	void RefreshPersonPanel(bool bForce);
 	void OnPersonPanelAction(int32 Index);

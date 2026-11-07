@@ -118,6 +118,59 @@ new MutationObserver(reportRects).observe(document.documentElement, { subtree: t
 document.addEventListener('transitionend', reportRects);
 document.addEventListener('animationend', reportRects);
 
+/* ---------- 下拉框（2026-11-02）：网页里一律用这个，不用原生 <select> ----------
+   原生 <select> 的弹窗在 CEF 显卡加速下关掉时引擎崩溃（SWebBrowserView::GetPopupRenderTransform 读失效的弹窗指针）。
+   dropHtml(属性串, [{v, label}], 当前值) 拼一个；bindDrops(根, (元素, 值) => …) 绑上，选了才回调；元素的 dataset.value 是当前值 */
+const escDrop = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export function dropHtml(attrs, options, value) {
+  const cur = options.find(o => String(o.v) === String(value)) || options[0] || { v: '', label: '' };
+  return `<span class="xdrop" ${attrs} data-value="${escDrop(cur.v)}"><button type="button" class="xd-btn"><span class="xd-cur">${escDrop(cur.label)}</span><i class="xd-caret"></i></button>`
+    + `<span class="xd-list" data-hit hidden>${options.map(o => `<button type="button" class="xd-opt" data-v="${escDrop(o.v)}" aria-selected="${String(o.v) === String(cur.v)}">${escDrop(o.label)}</button>`).join('')}</span></span>`;
+}
+let dropOpen = null, dropList = null;   // 开着的那个下拉框与它的列表（开着时列表挪到 body 下，免得被面板的 overflow、clip-path 裁掉）
+const inDrop = t => !!dropOpen && (dropOpen.contains(t) || dropList.contains(t));
+function closeDrop() {
+  if (!dropOpen) return;
+  dropList.hidden = true;
+  dropOpen.appendChild(dropList);
+  dropOpen.classList.remove('open');
+  dropOpen = dropList = null;
+  reportRects();
+}
+export function bindDrops(root, onChange) {
+  root.querySelectorAll('.xdrop').forEach(d => {
+    const list = d.querySelector('.xd-list');
+    d.querySelector('.xd-btn').onclick = e => {
+      e.stopPropagation();
+      if (dropOpen === d) { closeDrop(); return; }
+      closeDrop();
+      const r = d.getBoundingClientRect();
+      document.body.appendChild(list);
+      list.hidden = false;   // 下面放不下就往上开
+      const h = list.offsetHeight, below = innerHeight - r.bottom;
+      list.style.left = Math.max(4, Math.min(r.left, innerWidth - list.offsetWidth - 4)) + 'px';
+      list.style.top = (below < h + 8 && r.top > below ? r.top - h - 2 : r.bottom + 2) + 'px';
+      list.style.minWidth = r.width + 'px';
+      d.classList.add('open');
+      dropOpen = d; dropList = list;
+      reportRects();
+    };
+    list.querySelectorAll('.xd-opt').forEach(o => o.onclick = e => {
+      e.stopPropagation();
+      closeDrop();
+      if (o.dataset.v === d.dataset.value) return;
+      d.dataset.value = o.dataset.v;
+      d.querySelector('.xd-cur').textContent = o.textContent;
+      list.querySelectorAll('.xd-opt').forEach(x => x.setAttribute('aria-selected', String(x === o)));
+      onChange(d, o.dataset.v);
+    });
+  });
+}
+document.addEventListener('pointerdown', e => { if (dropOpen && !inDrop(e.target)) closeDrop(); }, true);
+addEventListener('keydown', e => { if (dropOpen && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeDrop(); } }, true);   // 先关列表，别让面板的 Esc 连页关掉
+addEventListener('resize', closeDrop);
+document.addEventListener('scroll', e => { if (dropOpen && !inDrop(e.target)) closeDrop(); }, true);   // 面板滚了，fixed 的列表会错位
+
 /* ---------- 连上游戏；连不上就进预览 ---------- */
 export const ready = new Promise(res => {
   const t0 = performance.now();

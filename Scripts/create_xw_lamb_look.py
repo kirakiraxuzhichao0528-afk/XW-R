@@ -112,7 +112,17 @@ if (!bSky && lb > 0.015 && ToonOn > 0.5)
     }
 }
 // 墨线：深度（1/z 的拉普拉斯，相对值）+ 法线差；远处变细、淡出
-if (!bSky && InkOn > 0.5)
+// 写自定义深度的（理性之树，还有深渊边的崖壁）本像素或上下左右有一个是它，就不描：树变淡时是抖动镂空，
+// 这一步在抗锯齿之前，不跳过会给每个镂空的小孔描一圈黑边，混出一层乱麻麻的颗粒（用户 2026-11-02 指出）
+float wc = Width * lerp(1.0, 0.6, smoothstep(FadeNear * 0.3, FadeNear, max(depth, 1.0)));
+float2 cx = float2(tx.x * wc, 0.0), cy = float2(0.0, tx.y * wc);
+bool bCustom = false;   // 同迷雾后处理的判法：自定义深度 ≤ 场景深度 + 1 = 那一点画的就是它
+for (int k = 0; k < 5; k++)
+{
+    float2 o = k == 0 ? float2(0.0, 0.0) : k == 1 ? -cx : k == 2 ? cx : k == 3 ? -cy : cy;
+    if (SceneTextureLookup(uv + o, PPI_CustomDepth, false).r <= SceneTextureLookup(uv + o, PPI_SceneDepth, false).r + 1.0) { bCustom = true; }
+}
+if (!bSky && !bCustom && InkOn > 0.5)
 {
     float z0 = max(depth, 1.0);
     float w = Width * lerp(1.0, 0.6, smoothstep(FadeNear * 0.3, FadeNear, z0));
@@ -143,9 +153,9 @@ pp.set_editor_property('blendable_priority', -10)   # 排在迷雾后处理（M_
 SCALARS = [('ToonOn', 1.0), ('LightRef', 3.0), ('T1', 0.42), ('T2', 0.78), ('Soft', 0.04), ('Low', 0.45), ('Mid', 0.75), ('EmissiveCut', 3.0),
            ('InkOn', 1.0), ('Width', 1.4), ('DepthLo', 0.015), ('DepthHi', 0.05), ('NormLo', 0.35), ('NormHi', 0.6), ('FadeNear', 9000.0), ('FadeFar', 22000.0), ('InkBright', 0.04)]
 VECTORS = [('Ink', unreal.LinearColor(0.012, 0.006, 0.009, 1))]
-c = custom(pp, TOON_HLSL, ['ColorTex', 'DepthTex', 'BaseTex', 'NormalTex'] + [n for n, _ in SCALARS] + [n for n, _ in VECTORS])
+c = custom(pp, TOON_HLSL, ['ColorTex', 'DepthTex', 'BaseTex', 'NormalTex', 'CustomDepthTex'] + [n for n, _ in SCALARS] + [n for n, _ in VECTORS])
 y = params(pp, c, SCALARS, VECTORS)
-for n, tid in [('ColorTex', 'PPI_POST_PROCESS_INPUT0'), ('DepthTex', 'PPI_SCENE_DEPTH'), ('BaseTex', 'PPI_BASE_COLOR'), ('NormalTex', 'PPI_WORLD_NORMAL')]:
+for n, tid in [('ColorTex', 'PPI_POST_PROCESS_INPUT0'), ('DepthTex', 'PPI_SCENE_DEPTH'), ('BaseTex', 'PPI_BASE_COLOR'), ('NormalTex', 'PPI_WORLD_NORMAL'), ('CustomDepthTex', 'PPI_CUSTOM_DEPTH')]:
     t = mel.create_material_expression(pp, unreal.MaterialExpressionSceneTexture, -900, y)
     t.set_editor_property('scene_texture_id', getattr(unreal.SceneTextureId, tid))
     mel.connect_material_expressions(t, 'Color', c, n)

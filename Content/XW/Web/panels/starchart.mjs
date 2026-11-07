@@ -11,7 +11,7 @@ import { OutputPass } from '../vendor/addons/postprocessing/OutputPass.js';
 import { LineSegments2 } from '../vendor/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from '../vendor/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from '../vendor/addons/lines/LineMaterial.js';
-import { t, needText, subscribe, action, ico, onOpen, reportRects } from '../xw.mjs';
+import { t, needText, subscribe, action, ico, onOpen, reportRects, dropHtml, bindDrops } from '../xw.mjs';
 
 const GALS = ['T', 'C', 'E'];
 const GHEX = { T: '#7cc8ff', C: '#f3c35c', E: '#ff5470', F: '#fff1d6' };
@@ -154,6 +154,8 @@ void main(){
       composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
       composer.addPass(new RenderPass(scene, camera));
       bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .85, .45, .82);
+      const bloomSize = bloom.setSize.bind(bloom);
+      bloom.setSize = (w, h) => bloomSize(w / 2, h / 2);   // 辉光降到半分辨率（2026-11-02 用户定：开着星位图太卡）
       composer.addPass(bloom);
       composer.addPass(new OutputPass());
     }
@@ -267,7 +269,7 @@ void main(){
     }
   }
 
-  // ---------- 只在有东西动的时候画；停稳后这一手慢闪每秒 8 帧 ----------
+  // ---------- 只在有东西动的时候画；停稳后不再画（2026-11-02 用户定：原来这一手每秒慢闪 8 帧，开着就一直在画） ----------
   let running = false, last = 0, idleTimer = 0;
   function resize() {
     if (!gl) return;
@@ -277,7 +279,7 @@ void main(){
     gl.bgU.uAspect.value = W / Math.max(1, H);
     const dpr = gl.renderer.getPixelRatio();
     for (const ln of Object.values(gl.lines)) ln.material.resolution.set(W * dpr, H * dpr);
-    if (gl.composer) { gl.composer.setPixelRatio(dpr); gl.composer.setSize(W, H); gl.bloom.resolution.set(W / 2, H / 2); }
+    if (gl.composer) { gl.composer.setPixelRatio(dpr); gl.composer.setSize(W, H); }
   }
   function draw() { applyCam(); if (gl.composer) gl.composer.render(); else gl.renderer.render(gl.scene, gl.camera); placeLabels(); }
   function kick() { if (!gl || page.hidden) return; clearTimeout(idleTimer); if (running) return; running = true; last = performance.now(); requestAnimationFrame(tick); }
@@ -293,8 +295,6 @@ void main(){
   }
   function idle() {
     clearTimeout(idleTimer);
-    if (reduce || page.hidden || !stars.some(s => s.look === 2)) return;
-    idleTimer = setTimeout(() => { if (running || page.hidden) return; gl.U.uTime.value += 1 / 8; draw(); idle(); }, 125);
   }
 
   let dragging = false, drag = null;
@@ -377,7 +377,7 @@ void main(){
       const G = (data.gal || {})[g] || { offer: [] };
       const cards = (G.offer || []).map(id => idx[id]).filter(i => i != null).map(i => { const s = stars[i]; const c = cons.find(x => x.id === s.c);
         return `<button class="oc ${G.res === s.id ? 'cur' : ''}" data-pick="${esc(s.id)}" data-i="${i}" style="--c:${GHEX[g]}"><b>${esc(s.n)}</b><small>${esc(c ? c.n : '')} · ${esc(s.cost)}${s.turns ? ' · ' + esc(s.turns) : ''}</small>${s.boostDone ? `<small class="ok">${esc(t('Web.Stars.BoostDone', { Text: '' }))}</small>` : ''}</button>`; }).join('');
-      const dir = `<select data-dir="${G.slot ?? GALS.indexOf(g)}"><option value="">${esc(t('Web.Stars.DirNone'))}</option>${cons.filter(c => c.g === g).map(c => `<option value="${esc(c.id)}" ${G.dir === c.id ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select>`;
+      const dir = dropHtml(`data-dir="${G.slot ?? GALS.indexOf(g)}"`, [{ v: '', label: t('Web.Stars.DirNone') }, ...cons.filter(c => c.g === g).map(c => ({ v: c.id, label: c.n }))], G.dir || '');   // 不用原生 <select>（xw.mjs dropHtml）
       return `<div class="og" style="--c:${GHEX[g]}"><div class="oh"><b>${esc(t('Web.Stars.Gal.' + g))}</b><small>${esc(t('Web.Stars.Out', { Out: G.out ?? 0 }))}</small><span class="grow"></span><small>${esc(t('Web.Stars.Dir'))}</small>${dir}</div><div class="ocs">${cards}</div></div>`;
     }).join('');
   }
@@ -389,7 +389,7 @@ void main(){
     page.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; renderSide(); });
     page.querySelectorAll('.sr[data-i], .lk[data-i]').forEach(b => { b.onclick = () => select(+b.dataset.i, true); b.onmouseenter = () => { hover = +b.dataset.i; highlight(); }; b.onmouseleave = () => { hover = -1; highlight(); }; });
     page.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => action('stars.pick', b.dataset.pick));   // 准这一颗（只能是这一手里的）
-    page.querySelectorAll('[data-dir]').forEach(s => s.onchange = () => action('stars.dir', `${s.dataset.dir} ${s.value}`));
+    bindDrops(page, (d, v) => action('stars.dir', `${d.dataset.dir} ${v}`));
     const cur = $('.rows .sr.cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
     reportRects();
   }
@@ -489,7 +489,7 @@ const CSS = `
 .stars-page .lks { display: flex; flex-wrap: wrap; gap: 4px; }
 .stars-page .lk { height: 24px; padding: 0 8px; background: transparent; border: 1px solid var(--c); color: var(--c); font-size: 12px; cursor: pointer; }
 .stars-page .og { margin: 8px 0; } .stars-page .oh { display: flex; align-items: center; gap: 8px; font-size: 13px; } .stars-page .oh b { color: var(--c); font-family: var(--f-display); } .stars-page .oh small { color: var(--bone-dim); font-size: 11px; } .stars-page .oh .grow { flex: 1; }
-.stars-page .oh select { height: 24px; background: rgba(11,7,9,.7); color: var(--bone); border: 1px solid rgba(239,228,204,.25); font-size: 12px; }
+.stars-page .oh .xdrop { height: 24px; font-size: 12px; }
 .stars-page .ocs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 4px; }
 .stars-page .oc { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; background: rgba(11,7,9,.5); border: 1px solid rgba(239,228,204,.2); color: var(--bone); text-align: left; cursor: pointer; font-size: 12px; }
 .stars-page .oc b { font-size: 13px; } .stars-page .oc small { color: var(--bone-dim); font-size: 11px; }

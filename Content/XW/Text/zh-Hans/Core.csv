@@ -761,7 +761,7 @@ Oracle.Stage.Pioneer,——先【开拓】：找到一处能建城的空地
 Oracle.Stage.Gift,——先【备礼】：首都库中需有{Goal}档以上的物品
 Oracle.Stage.Victim,——先【备祭】：关押的囚犯、濒死的敌人或自愿献身的信徒
 Command.EdictNoFeud,两人之间没有需要调解的仇怨
-Command.OfferNeedHolySite,本国人物需在有圣堂区的本国城市中才能献祭
+Command.OfferNeedHolySite,本国人物需在有圣堂的本国城市中才能献祭
 Command.OfferNoGod,没有这位神，或其已陨落
 Command.OfferNobodyBeside,旁边没有本国人物
 Command.OfferNotDowned,只能献祭濒死的他国人物或怪物

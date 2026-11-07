@@ -156,9 +156,16 @@ void FXWWebUI::PushTopics(bool bForce)
 	const FXWWorld* World = Hooks.GetWorld ? Hooks.GetWorld() : nullptr;
 	const FCivilizationHandle Civ = Hooks.GetCiv ? Hooks.GetCiv() : FCivilizationHandle();
 	const bool bHaveCiv = World && Civ.IsSet();
+	const bool bStamped = (bool)Hooks.GetStamp;
+	const uint32 Stamp = bStamped ? HashCombine(Hooks.GetStamp(), GetTypeHash(Nonce)) : 0;
 	for (const FName& Name : Subscribed)
 	{
 		if (!bHaveCiv && !AlwaysTopics.Contains(Name)) { continue; }   // 玩家文明建起来之前只推不等文明的（L9a-15）
+		if (bStamped && !bForce && !LiveTopics.Contains(Name) && LastSent.Contains(Name))   // 世界没变、界面也没动：不重算（2026-11-02）
+		{
+			if (const uint32* Built = BuiltStamp.Find(Name); Built && *Built == Stamp) { continue; }
+		}
+		BuiltStamp.Add(Name, Stamp);
 		const FXWWebTopic* Fn = WebTopics().Find(Name);
 		const TFunction<TSharedPtr<FJsonObject>()>* Local = LocalTopics.Find(Name);
 		const TSharedPtr<FJsonObject> Obj = Local ? (*Local)() : Fn ? (*Fn)(*World, Civ) : nullptr;

@@ -7,6 +7,8 @@
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/DistrictRegistry.h"
+#include "Entity/DistrictTypes.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
 #include "World/Aging.h"
@@ -1257,14 +1259,19 @@ void EnsureScholarProposals(FXWWorld& World, FCivilizationHandle Civ)
 			return M.Cause == TEXT("Scholar") && M.Civ == Civ && N && N->Tree == Tree && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held);
 		});
 		if (bHas) { continue; }
-		const TArray<FName>* Hand = &CivData->Progress.Offer[T];   // 这一手（L2a-4）
-		for (int32 I = 0; I < Hand->Num(); ++I)
+		// 这一手（L2a-4）：一位学者每片星河只递一本，挑他最想研的那张——他当专家的区域对应的星座优先，
+		// 没有专长就挑这一手里排最前、还没人递的；学者多了一片星河才有多本，最多这一手的张数（2026-11-02 用户定）
+		TArray<const FProgressNode*> Hand;
+		for (FName Id : CivData->Progress.Offer[T]) { if (const FProgressNode* Node = World.GetTrees().FindNode(Id)) { Hand.Add(Node); } }
+		const int32 Count = FMath::Min(Scholars.Num(), Hand.Num());
+		for (int32 I = 0; I < Count; ++I)
 		{
-			const FProgressNode* Node = World.GetTrees().FindNode((*Hand)[I]);
-			if (!Node) { continue; }
+			const int32 Pick = 0;   // 学者专长的星座 2026-11-08 删（D3-4），挑这一手里排最前的
+			const FProgressNode* Node = Hand[Pick];
+			Hand.RemoveAt(Pick);
 			FDraft D;
 			D.Cause = TEXT("Scholar");
-			D.Author = Scholars[I % Scholars.Num()];
+			D.Author = Scholars[I];
 			D.Star = Node->Id;
 			D.Proposal.Verb = ECommandVerb::SetResearch;
 			D.Proposal.Id = Node->Id;

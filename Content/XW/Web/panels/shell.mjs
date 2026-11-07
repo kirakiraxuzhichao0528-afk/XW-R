@@ -3,7 +3,7 @@
 // 数据：话题 shell（UI/XWWebShell.cpp），一直订着；局内只在暂停菜单开着时 valid。回游戏：shell.view 页 · continue / resume / new / workshop / front / quit ·
 // load 路径 · delete 路径 · save 旧档路径|名字 · look 序号 · apply 设置JSON · keep / revert（显示模式确认）· key 密钥（不进日志）。
 // 话题 prefs：减少动态（body.reduce-motion，网页不放动效）、心声气泡。
-import { t, needText, subscribe, action, ico, reportRects, ready, isGame } from '../xw.mjs';
+import { t, needText, subscribe, action, ico, reportRects, ready, isGame, dropHtml, bindDrops } from '../xw.mjs';
 
 const KEYS = [
   ...['Continue', 'ContinueHint', 'NewGame', 'Load', 'Settings', 'Workshop', 'Quit', 'QuitTitle', 'QuitMsg', 'QuitConfirm', 'GameTitle', 'Loading', 'NoSaves',
@@ -42,7 +42,7 @@ export function mountShell(root, mode) {
   const btn = (cls, icon, label, en, attrs = '') => `<button class="jb ${cls}" ${attrs}><span class="jd">${ico(icon)}</span><span class="jt"><b>${esc(label)}</b><small>${en}</small></span></button>`;
   const sec = (icon, title, en = '') => `<div class="sec">${icon ? ico(icon) : ''}<b>${esc(title)}</b>${en ? `<span class="en">${en}</span>` : ''}<span class="dots"></span></div>`;
   const seg = (name, options, value) => `<span class="seg2" data-seg="${name}">${options.map(o => `<button aria-pressed="${String(o.v) === String(value)}" data-v="${esc(o.v)}">${esc(o.label)}</button>`).join('')}</span>`;
-  const sel = (name, options, value) => `<select data-sel="${name}">${options.map(o => `<option value="${esc(o.v)}" ${String(o.v) === String(value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+  const sel = (name, options, value) => dropHtml(`data-sel="${name}"`, options, value);   // 不用原生 <select>（xw.mjs dropHtml）
   const onOff = () => [{ v: 'true', label: t('Settings.On') }, { v: 'false', label: t('Settings.Off') }];
 
   function menuHtml(d) {
@@ -154,7 +154,7 @@ export function mountShell(root, mode) {
     const name = page.querySelector('[data-name]');
     if (name) { name.oninput = () => { saveName = name.value; }; name.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); doSave(); } }; }
     page.querySelectorAll('[data-seg]').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => setPending(g.dataset.seg, b.dataset.v)));
-    page.querySelectorAll('[data-sel]').forEach(s => s.onchange = () => setPending(s.dataset.sel, s.value));
+    bindDrops(page, (d, v) => setPending(d.dataset.sel, v));
     page.querySelectorAll('[data-text]').forEach(i => i.oninput = () => { pending[i.dataset.text] = i.value; const a = page.querySelector('[data-a="apply"]'); if (a) a.disabled = JSON.stringify(pending) === JSON.stringify(data.settings.cur); });
     page.querySelectorAll('[data-look]').forEach(b => b.onclick = () => action('shell.look', b.dataset.look));
     page.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
@@ -262,8 +262,10 @@ const CSS = `
 .shell-page .save .num { text-align: right; font-size: 12px; }
 .shell-page .form { display: grid; grid-template-columns: 150px minmax(0,1fr); gap: 10px 16px; align-items: center; font-size: 14px; }
 .shell-page .form label { color: var(--bone-dim); }
-.shell-page .form input, .shell-page .form select { height: 34px; padding: 0 10px; background: rgba(11,7,9,.6); border: 1px solid var(--bone-faint); color: var(--bone); font: inherit; font-size: 13px; user-select: text; min-width: 0; }
-.shell-page .form input:focus, .shell-page .form select:focus { outline: none; border-color: var(--gold); }
+.shell-page .form input { height: 34px; padding: 0 10px; background: rgba(11,7,9,.6); border: 1px solid var(--bone-faint); color: var(--bone); font: inherit; font-size: 13px; user-select: text; min-width: 0; }
+.shell-page .form input:focus { outline: none; border-color: var(--gold); }
+.shell-page .form .xdrop { height: 34px; font-size: 13px; min-width: 0; }
+.shell-page .form .xd-btn { padding: 0 10px; background: rgba(11,7,9,.6); border-color: var(--bone-faint); }
 .shell-page .seg2 { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--bone-faint); justify-self: start; }
 .shell-page .seg2 button { height: 32px; padding: 0 14px; border: 0; background: transparent; cursor: pointer; font-size: 13px; color: var(--bone); }
 .shell-page .seg2 button[aria-pressed="true"] { background: rgba(233,185,73,.15); color: var(--gold); }
