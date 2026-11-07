@@ -2292,14 +2292,12 @@ namespace XWScenario
 		auto KindAt = [&S](EDisasterKind& Out) { return XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetDisasterKindId, Out); };
 		if (Do == TEXT("Disaster"))
 		{
-			// 这座城遭一次：{"Do":"Disaster","City":"甲城","Kind":"Plague","Level":2,"Expect":true}（Expect = 成不成，默认成）
+			// 这座城遭一次：{"Do":"Disaster","City":"甲城","Kind":"Flood","Expect":true}（Expect = 成不成，默认成）
 			EDisasterKind Kind = EDisasterKind::Num;
 			if (!KindAt(Kind)) { Run.Fail(Index, TEXT("unknown disaster kind")); return true; }
-			int32 Level = 0;
-			S.TryGetNumberField(TEXT("Level"), Level);
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Expect"), bWant);
-			if (XWDisasters::Strike(Run.World, CityAt(), Kind, Level) != bWant) { Run.Fail(Index, FString::Printf(TEXT("disaster %s expected %s"), GetDisasterKindId(Kind), bWant ? TEXT("to strike") : TEXT("not to strike"))); }
+			if (XWDisasters::Strike(Run.World, CityAt(), Kind) != bWant) { Run.Fail(Index, FString::Printf(TEXT("disaster %s expected %s"), GetDisasterKindId(Kind), bWant ? TEXT("to strike") : TEXT("not to strike"))); }
 			return true;
 		}
 		if (Do == TEXT("DisasterRoll"))
@@ -2317,18 +2315,14 @@ namespace XWScenario
 			for (int32 D = 0; D < (int32)EHexDirection::Num; ++D) { Run.World.GetMapMutable().SetRiverOnEdge(T, (EHexDirection)D, bHas); }
 			return true;
 		}
-		if (Do == TEXT("DisasterTurn")) { XWDisasters::TickTurn(Run.World); return true; }   // 只跑灾害这一步（到期、传、判新的、压上限）
-		if (Do == TEXT("Infect")) { XWDisasters::Infect(Run.World, Run.Get(Who)); return true; }
-		if (Do == TEXT("Quarantine")) { bool bClosed = true; S.TryGetBoolField(TEXT("Closed"), bClosed); XWDisasters::SetQuarantine(Run.World, CityAt(), bClosed); return true; }   // 不走敕令直接闭 / 开：{"Do":"Quarantine","City":"乙城","Closed":true}
+		if (Do == TEXT("DisasterTurn")) { XWDisasters::TickTurn(Run.World); return true; }   // 只跑灾害这一步（到期、判新的）
 		if (Check == TEXT("Disaster"))
 		{
-			// {"Check":"Disaster","City":"甲城","Plague":2,"Drought":true,"Quarantined":false,"Fertile":3,"Eligible":["Flood"],"NotEligible":["Drought"]}
+			// {"Check":"Disaster","City":"甲城","Drought":true,"Fertile":3,"Food":10,"Eligible":["Flood"],"NotEligible":["Drought"]}
 			const FCityHandle City = CityAt();
 			int32 Want = 0;
 			bool bWant = false;
-			if (S.TryGetNumberField(TEXT("Plague"), Want) && XWDisasters::GetPlagueLevel(Run.World, City) != Want) { Run.Fail(Index, FString::Printf(TEXT("plague level expected %d, got %d"), Want, XWDisasters::GetPlagueLevel(Run.World, City))); }
 			if (S.TryGetBoolField(TEXT("Drought"), bWant) && XWDisasters::IsDrought(Run.World, City) != bWant) { Run.Fail(Index, FString::Printf(TEXT("drought expected %d"), bWant ? 1 : 0)); }
-			if (S.TryGetBoolField(TEXT("Quarantined"), bWant) && XWDisasters::IsQuarantined(Run.World, City) != bWant) { Run.Fail(Index, FString::Printf(TEXT("quarantine expected %d"), bWant ? 1 : 0)); }
 			const FCityDisaster* D = XWDisasters::Find(Run.World, City);
 			const int32 Fertile = D && D->FertileUntil > Run.World.GetCurrentTurn() ? D->FertileTiles.Num() : 0;
 			if (S.TryGetNumberField(TEXT("Fertile"), Want) && Fertile != Want) { Run.Fail(Index, FString::Printf(TEXT("fertile tiles expected %d, got %d"), Want, Fertile)); }
@@ -2345,20 +2339,6 @@ namespace XWScenario
 					if (!XWData::FindEnumByName(V->AsString(), &GetDisasterKindId, Kind)) { Run.Fail(Index, TEXT("unknown disaster kind")); continue; }
 					if (XWDisasters::IsEligible(Run.World, City, Kind) != (Side == 0)) { Run.Fail(Index, FString::Printf(TEXT("%s eligible expected %d"), GetDisasterKindId(Kind), Side == 0 ? 1 : 0)); }
 				}
-			}
-			return true;
-		}
-		if (Check == TEXT("Infected"))
-		{
-			// {"Check":"Infected","Who":"商人","Is":true,"CapFactor":0.9}
-			bool bWant = true;
-			S.TryGetBoolField(TEXT("Is"), bWant);
-			const FPersonHandle H = Run.Get(Who);
-			if (S.HasField(TEXT("Is")) && XWDisasters::IsInfected(Run.World, H) != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s infected expected %d"), *Who, bWant ? 1 : 0)); }
-			double Factor = 0.0;
-			if (S.TryGetNumberField(TEXT("CapFactor"), Factor) && !FMath::IsNearlyEqual(XWDisasters::GetDivinityCapFactor(Run.World, H), (float)Factor, 0.001f))
-			{
-				Run.Fail(Index, FString::Printf(TEXT("%s divinity cap factor expected %.3f, got %.3f"), *Who, Factor, XWDisasters::GetDivinityCapFactor(Run.World, H)));
 			}
 			return true;
 		}

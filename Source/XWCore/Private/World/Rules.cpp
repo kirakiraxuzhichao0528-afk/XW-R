@@ -4728,7 +4728,7 @@ namespace
 				const int32 D = C ? World.GetGrid().GetDistance(C->CenterTile, S.Tile) : MAX_int32;
 				if (D < Dist) { Dist = D; From = C; FromHandle = H; }
 			}
-			if (!From || Dist > Range || XWDisasters::IsQuarantined(World, FromHandle)) { continue; }
+			if (!From || Dist > Range) { continue; }
 			TArray<FPersonHandle> Team;
 			PickExploreTeam(World, FromHandle, *From, King, S.Difficulty, Team);
 			if (Team.Num() == 0) { continue; }

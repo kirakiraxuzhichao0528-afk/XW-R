@@ -501,9 +501,8 @@ namespace
 		const FCity* City = World.GetCities().Find(Event.City);
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		if (!City || City->Civilization != Civ) { return; }
-		int32 Level = 0;
-		const EDisasterKind Kind = XWDisasters::KindOfChronicle(Event.Count, Level);
-		const FString KindId = Kind == EDisasterKind::Plague && Level >= 2 ? TEXT("PlagueHeavy") : GetDisasterKindId(Kind);
+		const EDisasterKind Kind = XWDisasters::KindOfChronicle(Event.Count);
+		const FString KindId = GetDisasterKindId(Kind);
 		const FString Name = XWText::Str(*(TEXT("Memo.Disaster.Kind.") + KindId));
 		FPersonHandle Governor = GovernorOf(World, Event.City);
 		if (!Alive(World, Governor) || Governor == King) { Governor = Minister(World, Civ); }
@@ -519,7 +518,7 @@ namespace
 			D.Args.Add(RawArg(TEXT("Loss"), XWText::Str(*(TEXT("Memo.Disaster.Loss.") + KindId))));
 			TrySubmit(World, MoveTemp(D));
 		}
-		// 请示：洪水、旱灾请拨赈济金（估的数），瘟疫请减免上交；首都的库就是国库，不请
+		// 请示：请拨赈济金（估的数），估不出数的请减免上交；首都的库就是国库，不请
 		if (!City->bIsCapital && Governor.IsSet() && GovernorOf(World, Event.City) == Governor)
 		{
 			FDraft D;
@@ -530,7 +529,7 @@ namespace
 			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
 			D.Args.Add(RawArg(TEXT("Disaster"), Name));
 			const float Relief = FMath::RoundToFloat(Event.Amount);
-			if (Kind != EDisasterKind::Plague && Relief > 0.0f)
+			if (Relief > 0.0f)
 			{
 				D.Amount = Relief;
 				D.Proposal = EdictProposal(TEXT("Subsidize"), FPersonHandle());

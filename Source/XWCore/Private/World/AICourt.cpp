@@ -866,16 +866,12 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			const FCity* City = World.GetCities().Find(H);
 			if (!City) { continue; }
 			const float CityGold = XWHoldings::Get(World, FHolder::OfCity(H), EYieldType::Gold);
-			const int32 Plague = XWDisasters::GetPlagueLevel(World, H);
-			const bool bClosed = XWDisasters::IsQuarantined(World, H);
 			int32 Rank = INDEX_NONE;
 			FXWCommand Cmd = EdictCommand(C, Def);
 			Cmd.TargetCity = H;
 			if (Id == TEXT("Subsidize")) { if (City->bIsCapital || CityGold >= 0.0f) { continue; } Cmd.Amount = FMath::RoundToFloat(FMath::Min(C.Gold - Threshold(TEXT("SubsidyReserve")), -CityGold)); if (Cmd.Amount < 1.0f) { continue; } }   // 补平，国库留够底
 			else if (Id == TEXT("Remission")) { if (!XWRevenue::CanGrantRemission(World, C.Civ, H) || CityGold >= 0.0f) { continue; } }
 			else if (Id == TEXT("AdoptPlan")) { if (!XWCityPlans::FindProposed(World, H)) { continue; } }
-			else if (Id == TEXT("Quarantine")) { if (Plague <= 0 || bClosed) { continue; } Rank = 2; }
-			else if (Id == TEXT("Reopen")) { if (Plague > 0 || !bClosed) { continue; } Rank = 1; }
 			else if (Id == TEXT("Inspect"))
 			{
 				const FCourtPerson* Gov = FindPerson(C, XWGovernor::GetGovernor(World, *City));
@@ -1302,7 +1298,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			{ TEXT("Recover"), &FillRecover }, { TEXT("GrantSecretMemorial"), &FillSecretMemorial }, { TEXT("ArrangeMarriage"), &FillArrangeMarriage },
 			{ TEXT("Appoint"), &FillAppoint }, { TEXT("AppointOffice"), &FillAppointOffice }, { TEXT("Enfeoff"), &FillEnfeoff },
 			{ TEXT("Amnesty"), &FillNone }, { TEXT("ChangeEra"), &FillNone }, { TEXT("PrivyGrant"), &FillNone }, { TEXT("EnactPolicy"), &FillEnactPolicy },
-			{ TEXT("Subsidize"), &FillCity }, { TEXT("Remission"), &FillCity }, { TEXT("AdoptPlan"), &FillCity }, { TEXT("Quarantine"), &FillCity }, { TEXT("Reopen"), &FillCity }, { TEXT("Inspect"), &FillCity },
+			{ TEXT("Subsidize"), &FillCity }, { TEXT("Remission"), &FillCity }, { TEXT("AdoptPlan"), &FillCity }, { TEXT("Inspect"), &FillCity },
 			{ TEXT("Training"), &FillTraining }, { TEXT("Watch"), &FillWatch },
 			{ TEXT("Bribe"), &FillForeignPerson }, { TEXT("SowDiscord"), &FillForeignPerson }, { TEXT("Proxy"), &FillForeignPerson }, { TEXT("Honeytrap"), &FillForeignPerson },
 			{ TEXT("Assassinate"), &FillForeignPerson }, { TEXT("Scandal"), &FillForeignPerson }, { TEXT("Hostage"), &FillForeignPerson },

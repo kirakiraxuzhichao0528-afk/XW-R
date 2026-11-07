@@ -270,7 +270,6 @@ namespace XWWebPersonTopic
 		O->SetStringField(TEXT("status"), D.Status);
 		O->SetBoolField(TEXT("inCity"), D.bInCity);
 		O->SetBoolField(TEXT("onMap"), P->IsOnMap());
-		O->SetBoolField(TEXT("sick"), XWDisasters::IsInfected(World, Who));
 		O->SetStringField(TEXT("model"), P->Rank >= ESequenceRank::Bishop ? TEXT("Wizard") : P->Gender == EGender::Female ? TEXT("Cleric") : TEXT("Warrior"));   // 闪卡立绘（先用三张低模，美术升级时换分层立绘）
 
 		if (!bOwn && !bSee)

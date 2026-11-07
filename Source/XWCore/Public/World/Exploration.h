@@ -265,8 +265,8 @@ struct FFallenLeafKindDef
 	float FailDivinity = 0.0f;
 	/** 迷路：每次探查有这么多几率（百分数）多站一回合 */
 	float LostChance = 0.0f;
-	/** 没过：这么多几率（百分数）染上瘟疫（灾害，L7c） */
-	float PlagueChance = 0.0f;
+	/** 没过：这么多几率（百分数）再掉 难度 × `Exploration.BadDivinityPerDifficulty` 神性（进伤兵池，最少留 1；原来染瘟疫，2026-11-08 改，D4-4） */
+	float HurtChance = 0.0f;
 	/** 在水里（要点亮近海涉水才去得了） */
 	bool bWater = false;
 };

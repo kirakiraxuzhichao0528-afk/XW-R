@@ -1,6 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
-// 灾害：洪水、旱灾、瘟疫（第一版落地 L7c；规则见 Disasters.h）
+// 灾害：洪水、旱灾（第一版落地 L7c；规则见 Disasters.h；瘟疫、闭城 2026-11-08 删，2.0 落地 D4-1、D4-2）
 
 #include "World/Disasters.h"
 #include "Core/XWDiag.h"
@@ -11,17 +11,12 @@
 #include "Core/XWText.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
-#include "Entity/LifeStage.h"
-#include "Entity/SequenceTable.h"
 #include "World/Authority.h"
 #include "World/Chronicle.h"
-#include "World/Commands.h"
 #include "World/Holdings.h"
 #include "World/Improving.h"
 #include "World/Modifiers.h"
-#include "World/Network.h"
 #include "World/Revenue.h"
-#include "World/TradeRoutes.h"
 #include "World/YieldTypes.h"
 #include "World/XWWorld.h"
 
@@ -31,7 +26,6 @@ const TCHAR* GetDisasterKindId(EDisasterKind Kind)
 	{
 	case EDisasterKind::Flood:   return TEXT("Flood");
 	case EDisasterKind::Drought: return TEXT("Drought");
-	case EDisasterKind::Plague:  return TEXT("Plague");
 	default:                     return TEXT("?");
 	}
 }
@@ -43,7 +37,6 @@ namespace
 	const FDisasterParams& Params() { return XWParams::Get<FDisasterParams>(); }
 	int32 TurnsPerYear(const FXWWorld& World) { return FMath::Max(1, World.AgingParams.TurnsPerYear); }
 	const FName SourceKind(TEXT("Disaster"));
-	const FName CapEffect(TEXT("DivinityCapPct"));
 
 	// --- 灾害表 -------------------------------------------------------------------
 
@@ -52,7 +45,7 @@ namespace
 
 	void LoadDefs(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Chance"), TEXT("RouteChance"), TEXT("MinPopulation"), TEXT("MinTurns"), TEXT("MaxTurns"), TEXT("HeavyShare"), TEXT("Omen"), TEXT("HeavyOmen") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Chance"), TEXT("MinPopulation"), TEXT("MinTurns"), TEXT("MaxTurns"), TEXT("Omen") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("Disasters.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -64,13 +57,10 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("Id"), &GetDisasterKindId, D.Kind, OutErrors);
 			if (Out.ContainsByPredicate([&D](const FDisasterDef& X) { return X.Kind == D.Kind; })) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate")); }
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Chance")), D.Chance, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("RouteChance")), D.RouteChance, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("MinPopulation")), D.MinPopulation, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("MinTurns")), D.MinTurns, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("MaxTurns")), D.MaxTurns, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("HeavyShare")), D.HeavyShare, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Omen")), D.Omen, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("HeavyOmen")), D.HeavyOmen, OutErrors);
 			if (D.MaxTurns < D.MinTurns) { OutErrors.Add(T.Where(Row, TEXT("MaxTurns")) + TEXT(" below MinTurns")); }
 			if (OutErrors.Num() == Before) { Out.Add(D); }
 		}
@@ -108,44 +98,14 @@ namespace
 		return N;
 	}
 
-	int32 RoutesTouching(const FXWWorld& World, FCityHandle City)
-	{
-		int32 N = 0;
-		for (const FTradeRoute& R : World.TradeRoutes) { if (R.HomeCity == City || R.TargetCity == City) { ++N; } }
-		return N;
-	}
-
-	/** 城里的人神性上限掉几成（百分数，正数） */
-	float CityCapLoss(const FXWWorld& World, FCityHandle City)
-	{
-		const int32 Level = GetPlagueLevel(World, City);
-		if (Level <= 0) { return 0.0f; }
-		const FDisasterParams& P = Params();
-		const float Loss = Level >= 2 ? P.PlagueCapHeavy : P.PlagueCapLight;
-		return Loss;   // 医馆的防疫 2026-11-08 随医院删（D3-2）
-	}
-
-	/** 染病的人此刻在哪座城（在城里，或站在城中心那格） */
-	FCityHandle CityHere(const FXWWorld& World, FPersonHandle H, const FPerson& P)
-	{
-		if (const FCityHandle In = World.GetCities().GetCityOf(H); In.IsSet()) { return In; }
-		if (!P.IsOnMap()) { return FCityHandle(); }
-		const FCityHandle Owner = World.GetCities().GetTileOwner(P.TileIndex);
-		const FCity* C = World.GetCities().Find(Owner);
-		return C && C->CenterTile == P.TileIndex ? Owner : FCityHandle();
-	}
-
 	/** 一掷（场景可以固定成 `DebugDisasterRoll`） */
 	float Draw(FXWWorld& World) { return World.DebugDisasterRoll >= 0.0f ? World.DebugDisasterRoll : World.GetRandom(EXWRandom::Disaster).FRand(); }
 	bool Roll(FXWWorld& World, float Chance) { return Chance > 0.0f && Draw(World) < Chance; }
 
 	// --- 受灾以后 -------------------------------------------------------------------
 
-	/** 编年史「天灾」的 Count：0 洪水 · 1 旱灾 · 2 轻疫 · 3 重疫（文字表按它分句；奏章听它） */
-	int32 ChronicleCount(EDisasterKind Kind, int32 Level) { return Kind == EDisasterKind::Plague ? (Level >= 2 ? 3 : 2) : (int32)Kind; }
-
 	/** 凶兆：本国一座城受灾，王名分降；同一年同一种只算一次 */
-	void Omen(FXWWorld& World, FCivilizationHandle Civ, EDisasterKind Kind, int32 Level)
+	void Omen(FXWWorld& World, FCivilizationHandle Civ, EDisasterKind Kind)
 	{
 		const FDisasterDef* Def = FindDef(Kind);
 		if (!Civ.IsSet() || !Def) { return; }
@@ -153,24 +113,23 @@ namespace
 		int32& Last = World.Disasters.Omens.FindOrAdd(Civ).Year[(int32)Kind];
 		if (Last == Year) { return; }
 		Last = Year;
-		const float Amount = Level >= 2 ? Def->HeavyOmen : Def->Omen;
-		XWAuthority::AddLegitimacy(World, Civ, -Amount, TEXT("Disaster"));
+		XWAuthority::AddLegitimacy(World, Civ, -Def->Omen, TEXT("Disaster"));
 	}
 
-	void Struck(FXWWorld& World, FCityHandle City, EDisasterKind Kind, int32 Level, float Relief)
+	void Struck(FXWWorld& World, FCityHandle City, EDisasterKind Kind, float Relief)
 	{
 		const FCity* C = World.GetCities().Find(City);
 		if (!C) { return; }
-		Omen(World, C->Civilization, Kind, Level);
+		Omen(World, C->Civilization, Kind);
 		FChronicleEntry Entry;   // 奏章听这一条递报灾、请示、异象
 		Entry.Kind = EChronicleKind::Disaster;
 		Entry.City = City;
 		Entry.Civ = C->Civilization;
-		Entry.Count = ChronicleCount(Kind, Level);
+		Entry.Count = (int32)Kind;   // 0 洪水 · 1 旱灾（文字表按它分句；奏章听它）
 		Entry.Amount = Relief;
 		Entry.Tile = C->CenterTile;
 		XWChronicle::Note(World, MoveTemp(Entry));
-		UE_LOG(LogTemp, Log, TEXT("[XW] Disaster %s (level %d) struck %s, relief %.1f"), GetDisasterKindId(Kind), Level, C ? *C->Name : TEXT("?"), Relief);
+		UE_LOG(LogTemp, Log, TEXT("[XW] Disaster %s struck %s, relief %.1f"), GetDisasterKindId(Kind), C ? *C->Name : TEXT("?"), Relief);
 		XWDiag::Count(TEXT("Disaster"), FName(GetDisasterKindId(Kind)), C ? C->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表（L8c1-4）
 	}
 
@@ -186,7 +145,7 @@ namespace
 		Hit.Entry.Value = Value;
 	}
 
-	/** 提供方：读城时旱灾减、沃土加的食物；读人时瘟疫压的神性上限 */
+	/** 提供方：读城时旱灾减、沃土加的食物（瘟疫压神性上限 2026-11-08 删，D4-3） */
 	void ProvideDisasters(const FXWWorld& World, const FModifierTarget& Target, const FModifierQuery& Query, TArray<FModifierHit>& Out)
 	{
 		XW_DIAG_SCOPE("Mod: Disasters");   // 性能取样（L9c 加成提速）
@@ -206,36 +165,11 @@ namespace
 			{
 				if (const int32 N = CountWorked(World, *City, &D->FertileTiles, false)) { AddHit(Query, Out, EDisasterKind::Flood, TEXT("Yield.Food"), P.FertileFood * N); }
 			}
-			return;
 		}
-		if (Target.Scope != EModifierScope::Person || !Query.Wants(CapEffect)) { return; }
-		const FPerson* Person = World.GetEntities().FindPerson(Target.Person);
-		if (!Person || Person->IsMonster()) { return; }
-		float Loss = 0.0f;
-		if (const FCityHandle In = World.GetCities().GetCityOf(Target.Person); In.IsSet()) { Loss = CityCapLoss(World, In); }
-		if (IsInfected(World, Target.Person)) { Loss = FMath::Max(Loss, P.InfectedCap); }   // 在路上染的病和城里的疫不叠，取重的
-		if (Loss > 0.0f) { AddHit(Query, Out, EDisasterKind::Plague, CapEffect, -Loss); }
 	}
 
 	FXWModifierProviderRegistrar GDisasterProvider(&ProvideDisasters);
 
-	// --- 闭城：不出人、商路停 ----------------------------------------------------------
-
-	bool GateQuarantine(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
-	{
-		FCityHandle Closed;
-		if (C.Verb == ECommandVerb::LeaveCity) { Closed = World.GetCities().GetCityOf(C.Actor.IsSet() ? C.Actor : C.Issuer); }
-		else if (C.Verb == ECommandVerb::OpenTradeRoute) { Closed = IsQuarantined(World, C.City) ? C.City : C.TargetCity; }
-		if (!Closed.IsSet() || !IsQuarantined(World, Closed)) { return true; }
-		OutFail.bOk = false;
-		OutFail.Code = TEXT("Quarantined");
-		OutFail.Text = XWText::Str(TEXT("Command.CityQuarantined"));
-		return false;
-	}
-
-	FXWCommandGateRegistrar GQuarantineGate(&GateQuarantine, nullptr);
-
-	struct FTradeHook { FTradeHook() { XWTrade::SetRouteBlock(&IsQuarantined); } } GTradeHook;   // 商路两头有一头闭着就停（不往外传、也不被传）
 }
 
 const FDisasterDef* FindDef(EDisasterKind Kind)
@@ -249,28 +183,10 @@ const FCityDisaster* Find(const FXWWorld& World, FCityHandle City)
 	return World.Disasters.Cities.Find(City);
 }
 
-int32 GetPlagueLevel(const FXWWorld& World, FCityHandle City)
-{
-	const FCityDisaster* D = Find(World, City);
-	return D && D->PlagueUntil > World.GetCurrentTurn() ? D->PlagueLevel : 0;
-}
-
 bool IsDrought(const FXWWorld& World, FCityHandle City)
 {
 	const FCityDisaster* D = Find(World, City);
 	return D && D->DroughtUntil > World.GetCurrentTurn();
-}
-
-bool IsQuarantined(const FXWWorld& World, FCityHandle City)
-{
-	const FCityDisaster* D = Find(World, City);
-	return D && D->bQuarantined;
-}
-
-bool IsInfected(const FXWWorld& World, FPersonHandle Person)
-{
-	const int32* Until = World.Disasters.Infected.Find(Person);
-	return Until && *Until > World.GetCurrentTurn();
 }
 
 bool IsEligible(const FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
@@ -302,30 +218,21 @@ bool IsEligible(const FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kin
 		for (int32 N : Near) { const FTile& T = Map.GetTile(N); if (T.Terrain == ETerrainType::Lake || T.Feature == EFeatureType::Oasis) { return false; } }
 		return true;
 	}
-	case EDisasterKind::Plague:
-		return true;   // 人口门槛在表里
 	default:
 		return false;
 	}
 }
 
-float GetDivinityCapFactor(const FXWWorld& World, FPersonHandle Person)
+EDisasterKind KindOfChronicle(int32 Count)
 {
-	return FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Person), CapEffect).Percent / 100.0f);
+	return Count == 1 ? EDisasterKind::Drought : EDisasterKind::Flood;
 }
 
-EDisasterKind KindOfChronicle(int32 Count, int32& OutLevel)
-{
-	OutLevel = Count >= 3 ? 2 : (Count == 2 ? 1 : 0);
-	return Count >= 2 ? EDisasterKind::Plague : (Count == 1 ? EDisasterKind::Drought : EDisasterKind::Flood);
-}
-
-bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind, int32 Level)
+bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
 	const FDisasterDef* Def = FindDef(Kind);
-	const bool bSpread = Kind == EDisasterKind::Plague && Level > 0;   // 传来的瘟疫（或指定了档的）不看人口门槛
-	if (!City || !Def || (!bSpread && !IsEligible(World, CityHandle, Kind))) { return false; }
+	if (!City || !Def || !IsEligible(World, CityHandle, Kind)) { return false; }
 	const FDisasterParams& P = Params();
 	const int32 Turn = World.GetCurrentTurn();
 	FRandomStream& Rng = World.GetRandom(EXWRandom::Disaster);
@@ -366,115 +273,29 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind, int32 L
 		Relief = CountWorked(World, *City, nullptr, true) * P.DroughtFood * Turns * P.ReliefDroughtGold;
 		break;
 	}
-	case EDisasterKind::Plague:
-	{
-		const FCityDisaster* Old = Find(World, CityHandle);
-		if (GetPlagueLevel(World, CityHandle) > 0 || (Old && Old->ImmuneUntil > Turn)) { return false; }
-		if (Level <= 0) { Level = Draw(World) < Def->HeavyShare ? 2 : 1; }
-		Level = FMath::Clamp(Level, 1, 2);
-		FCityDisaster& D = StateOf(World, CityHandle);
-		D.PlagueLevel = (uint8)Level;
-		D.PlagueUntil = Turn + FMath::Max(1, Rng.RandRange(Def->MinTurns, Def->MaxTurns));
-		const TArray<FPersonHandle> People = City->Citizens;   // 先拷一份：死人会改名单
-		for (FPersonHandle H : People) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Terror"), FNetNode::MakeSelf(), P.PlagueTerror, TEXT("Plague")); }
-		if (Level >= 2)   // 重疫：凡人里老人、孩子各几成死（医馆的防疫 2026-11-08 删，D3-2）
-		{
-			for (FPersonHandle H : People)
-			{
-				const FPerson* Person = World.GetEntities().FindPerson(H);
-				if (!Person || Person->Rank != ESequenceRank::Mortal || (Person->Age < P.ElderAge && XWLifeStage::IsAdult(*Person))) { continue; }
-				if (Draw(World) < P.PlagueDeathChance) { World.KillPerson(H, FPersonHandle(), TEXT("Plague")); }
-			}
-		}
-		break;
-	}
 	default:
 		return false;
 	}
-	Struck(World, CityHandle, Kind, Kind == EDisasterKind::Plague ? Level : 0, Relief);
+	Struck(World, CityHandle, Kind, Relief);
 	return true;
-}
-
-void Infect(FXWWorld& World, FPersonHandle Person)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	const FDisasterDef* Def = FindDef(EDisasterKind::Plague);
-	if (!P || P->IsMonster() || !Def) { return; }
-	World.Disasters.Infected.Add(Person, World.GetCurrentTurn() + FMath::Max(1, Def->MaxTurns));
-}
-
-void SetQuarantine(FXWWorld& World, FCityHandle CityHandle, bool bClosed)
-{
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City || IsQuarantined(World, CityHandle) == bClosed) { return; }
-	StateOf(World, CityHandle).bQuarantined = bClosed;
-	if (!bClosed) { return; }
-	for (FPersonHandle H : City->Citizens) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Anger"), FNetNode::MakeSelf(), Params().QuarantineAnger, TEXT("Quarantine")); }
 }
 
 void TickTurn(FXWWorld& World)
 {
-	const FDisasterParams& P = Params();
 	const int32 Turn = World.GetCurrentTurn();
 
-	// ① 到期的结束：瘟疫过了免疫一阵；没了的城、死了的人删掉
+	// ① 到期的结束；没了的城删掉
 	for (auto It = World.Disasters.Cities.CreateIterator(); It; ++It)
 	{
 		if (!World.GetCities().Find(It.Key())) { It.RemoveCurrent(); continue; }
 		FCityDisaster& D = It.Value();
-		if (D.PlagueLevel > 0 && D.PlagueUntil <= Turn) { D.PlagueLevel = 0; D.PlagueUntil = INDEX_NONE; D.ImmuneUntil = Turn + P.ImmuneTurns; }
 		if (D.DroughtUntil != INDEX_NONE && D.DroughtUntil <= Turn) { D.DroughtUntil = INDEX_NONE; }
 		if (D.FertileUntil != INDEX_NONE && D.FertileUntil <= Turn) { D.FertileUntil = INDEX_NONE; D.FertileTiles.Reset(); }
-	}
-	for (auto It = World.Disasters.Infected.CreateIterator(); It; ++It)
-	{
-		if (It.Value() <= Turn || !World.GetEntities().FindPerson(It.Key())) { It.RemoveCurrent(); }
 	}
 
 	TArray<FCityHandle> All;
 	World.GetCities().GetAllCities(All);   // 注册表序：确定
-	TSet<FCityHandle> Sick;   // 这回合开头就在闹的（传出去的只从它们算）
-	for (FCityHandle C : All) { if (GetPlagueLevel(World, C) > 0) { Sick.Add(C); } }
-
-	// ② 瘟疫传：商路两头、从疫城出发的人、染病的人进城、战斗区域
-	if (Sick.Num() > 0 || World.Disasters.Infected.Num() > 0)
-	{
-		for (int32 I = 0; I < World.TradeRoutes.Num(); ++I)
-		{
-			const FTradeRoute Route = World.TradeRoutes[I];
-			if (IsQuarantined(World, Route.HomeCity) || IsQuarantined(World, Route.TargetCity)) { continue; }
-			for (int32 Side = 0; Side < 2; ++Side)
-			{
-				const FCityHandle From = Side == 0 ? Route.HomeCity : Route.TargetCity;
-				const FCityHandle To = Side == 0 ? Route.TargetCity : Route.HomeCity;
-				if (!Sick.Contains(From) || GetPlagueLevel(World, To) > 0) { continue; }
-				const int32 Level = GetPlagueLevel(World, From);
-				if (Roll(World, Level >= 2 ? P.RouteSpreadHeavy : P.RouteSpread)) { Strike(World, To, EDisasterKind::Plague, Level); }
-			}
-		}
-		TArray<FPersonHandle> Travelers;
-		World.GetEntities().ForEachPerson([&Travelers](FPersonHandle H, const FPerson& Person) { if (!Person.IsMonster()) { Travelers.Add(H); } });
-		for (FPersonHandle H : Travelers)
-		{
-			const FPerson* Person = World.GetEntities().FindPerson(H);
-			if (!Person) { continue; }
-			if (Person->IsOnMap() && Sick.Contains(Person->FromCity) && !IsInfected(World, H) && Roll(World, P.TravelerInfect)) { Infect(World, H); continue; }
-			if (!IsInfected(World, H)) { continue; }
-			const FCityHandle Here = CityHere(World, H, *Person);
-			if (Here.IsSet() && !Sick.Contains(Here) && GetPlagueLevel(World, Here) == 0 && !IsQuarantined(World, Here) && Roll(World, P.TravelerSpread)) { Strike(World, Here, EDisasterKind::Plague, 1); }
-		}
-		for (const FBattleZone& Zone : TArray<FBattleZone>(World.BattleZones))
-		{
-			if (!Zone.Order.ContainsByPredicate([&World](FPersonHandle H) { return IsInfected(World, H); })) { continue; }
-			for (FPersonHandle H : Zone.Order)
-			{
-				const FPerson* Person = World.GetEntities().FindPerson(H);
-				if (Person && !Person->IsMonster() && !IsInfected(World, H) && Roll(World, P.BattleSpread)) { Infect(World, H); }
-			}
-		}
-	}
-
-	// ③ 新的：每座城每种掷一次（条件不符、已经在闹的不掷）
+	// ② 新的：每座城每种掷一次（条件不符、已经在闹的不掷）
 	for (FCityHandle C : All)
 	{
 		for (int32 K = 0; K < (int32)EDisasterKind::Num; ++K)
@@ -483,9 +304,7 @@ void TickTurn(FXWWorld& World)
 			const FDisasterDef* Def = FindDef(Kind);
 			if (!Def || !World.GetCities().Find(C) || !IsEligible(World, C, Kind)) { continue; }
 			if (Kind == EDisasterKind::Drought && IsDrought(World, C)) { continue; }
-			if (Kind == EDisasterKind::Plague && (GetPlagueLevel(World, C) > 0 || (Find(World, C) && Find(World, C)->ImmuneUntil > Turn))) { continue; }
-			const float Chance = Def->Chance + (Kind == EDisasterKind::Plague ? Def->RouteChance * RoutesTouching(World, C) : 0.0f);
-			if (Roll(World, Chance)) { Strike(World, C, Kind); }
+			if (Roll(World, Def->Chance)) { Strike(World, C, Kind); }
 		}
 	}
 }

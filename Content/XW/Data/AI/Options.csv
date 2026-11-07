@@ -63,8 +63,6 @@ King.Edict,EnactPolicy,0,1.5,,Turn,No,Yes,敕令：立国策：权 = AIWeight ×
 King.Edict,Subsidize,0,1,E.Poor | K.Generous,Turn,No,Yes,敕令：拨款：城库亏空的分城
 King.Edict,Remission,0,1,E.Poor | K.Kind,Turn,No,Yes,敕令：减免
 King.Edict,AdoptPlan,0,1.5,K.Rational,Turn,No,Yes,敕令：采纳营建献策
-King.Edict,Quarantine,0,2,K.Rational,Turn,No,Yes,敕令：闭城：有瘟疫（紧急档）
-King.Edict,Reopen,0,2,,Turn,No,Yes,敕令：开城：瘟疫过去（志向档）
 King.Edict,Inspect,0,0.8,K.Rational,Turn,No,Yes,敕令：巡查：王不信或恨王的城主那座城
 King.Edict,Training,0,0.6,E.Divinity | K.Ambitious,Turn,No,Yes,敕令：历练
 King.Edict,Watch,0,0.6,E.Distrust | K.Rational,Turn,No,Yes,敕令：监视：王不信的官

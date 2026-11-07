@@ -168,7 +168,7 @@ namespace XWCombat
 	XWCORE_API void EnsureHealth(FPerson& Person, const FCombatParams& Params);
 
 	/**
-	 * 在世界里的数值：先照 `XWCombatStats::GetStatsFor`，人的血量上限再乘效果「神性上限」`DivinityCapPct`（瘟疫降、医馆减半，第一版落地 L7c），
+	 * 在世界里的数值：先照 `XWCombatStats::GetStatsFor`，人的血量上限再乘效果「神性上限」`DivinityCapPct`（第一版落地 L7c；原来的写方瘟疫 2026-11-08 删，现在没人写，读法留着），
 	 * 兵力跟着夹到新上限。回血、征兵、交手都读这一个
 	 */
 	XWCORE_API FCombatStats GetStatsIn(const FXWWorld& World, FPersonHandle Handle, const FPerson& Person);

@@ -421,12 +421,6 @@ namespace
 		}
 		if (Id == TEXT("Remission") && !XWRevenue::CanGrantRemission(World, Civ, C.TargetCity)) { return Fail(TEXT("CannotRemit"), TEXT("Command.EdictCannotRemit")); }   // 减免（L4-2）
 		if (Id == TEXT("Shelter") && (!Target || Target->Civilization.IsSet() || !XWCamps::GetClan(World, C.Target).IsSet())) { return Fail(TEXT("NotInCamp"), TEXT("Command.EdictNotInCamp")); }   // 收留（L5c）：点营地里的族人   // 欺瞒神谕（L5b）：bFlag true = 谎报完成，false = 拖着
-		if (Id == TEXT("Quarantine") || Id == TEXT("Reopen"))   // 闭城、开城（灾害，L7c）：本国的城；闭着的不能再闭、开着的不能再开
-		{
-			const FCity* City = World.GetCities().Find(C.TargetCity);
-			if (!City || City->Civilization != Civ) { return Fail(TEXT("NoTarget"), TEXT("Command.EdictNoTarget")); }
-			if (XWDisasters::IsQuarantined(World, C.TargetCity) == (Id == TEXT("Quarantine"))) { return Fail(TEXT("QuarantineUnchanged"), Id == TEXT("Quarantine") ? TEXT("Command.EdictAlreadyQuarantined") : TEXT("Command.EdictNotQuarantined")); }
-		}
 		if (Id == TEXT("Subsidize") || Id == TEXT("PrivyGrant"))   // 拨款（国库 → 本国一座分城）、拨内帑（国库 → 王的个人持有）（L4）
 		{
 			const FCity* City = World.GetCities().Find(C.TargetCity);
@@ -581,10 +575,6 @@ namespace
 		else if (Id == TEXT("Remission"))   // 减免：这座城上交降一档几年（准了请示少交）
 		{
 			XWRevenue::GrantRemission(World, Civ, C.TargetCity);
-		}
-		else if (Id == TEXT("Quarantine") || Id == TEXT("Reopen"))   // 闭城：不出人、商路停、瘟疫不进不出，城里的人愤怒；开城：照常
-		{
-			XWDisasters::SetQuarantine(World, C.TargetCity, Id == TEXT("Quarantine"));
 		}
 		else if (Id == TEXT("PrivyGrant"))   // 拨内帑：国库 → 王的个人持有
 		{

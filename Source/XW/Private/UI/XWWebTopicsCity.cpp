@@ -135,13 +135,9 @@ TSharedPtr<FJsonObject> XWWebCityTopic::Build(const FXWWorld& World, FCivilizati
 	if (const FCityDisaster* D = XWDisasters::Find(World, Data.City))
 	{
 		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-		E->SetNumberField(TEXT("plague"), D->PlagueLevel);
-		E->SetNumberField(TEXT("plagueLeft"), D->PlagueLevel > 0 ? FMath::Max(0, D->PlagueUntil - Turn) : 0);
 		E->SetNumberField(TEXT("droughtLeft"), D->DroughtUntil != INDEX_NONE ? FMath::Max(0, D->DroughtUntil - Turn) : 0);
-		E->SetNumberField(TEXT("immuneLeft"), D->ImmuneUntil != INDEX_NONE ? FMath::Max(0, D->ImmuneUntil - Turn) : 0);
 		E->SetNumberField(TEXT("fertileLeft"), D->FertileUntil != INDEX_NONE ? FMath::Max(0, D->FertileUntil - Turn) : 0);
 		E->SetNumberField(TEXT("fertileTiles"), D->FertileTiles.Num());
-		E->SetBoolField(TEXT("quarantined"), D->bQuarantined);
 		O->SetObjectField(TEXT("disaster"), E);
 	}
 

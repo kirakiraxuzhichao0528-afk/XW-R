@@ -131,14 +131,6 @@
 					"id": "RevokePolicy"
 				},
 				{
-					"type": "Edict",
-					"id": "Quarantine"
-				},
-				{
-					"type": "Edict",
-					"id": "Reopen"
-				},
-				{
 					"type": "Project",
 					"id": "Sacrifice"
 				},

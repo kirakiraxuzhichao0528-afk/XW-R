@@ -1,8 +1,8 @@
 ﻿# 落叶之地的类型（第一版落地 L5d，2026-10-25 用户定：原来五种藏宝点删了，换成这几种；数是占位）。一种一行；名字在文字表，键 FallenLeafKinds.<Id>.Name
 # 落在哪：Terrains / Features / Elevations 写英文 Id（用 | 分开），写了才限、空 = 不限；Water：Yes = 在水里（要点亮近海涉水才去得了）；表序就是认的先后（一格对得上几种取先写的）。山脉、大洋、湖泊不落
 # Attributes：判定看哪几项四维的平均（成功率 = (平均 − 8 − 门槛) ÷ 10，夹在 10%~95%，门槛 = FallenLeaf.ThresholdPerDifficulty × (难度 − 1)）；TierShift：掷品级查 AppeasementTiers.csv 的「难度 + 这个数」那一行
-# 危险：FailDivinity 没过掉多少神性（进伤兵池）；LostChance 每次探查迷路多站一回合的几率（百分数）；PlagueChance 没过染上瘟疫的几率（百分数，灾害 L7c）
-Id,Terrains,Features,Elevations,Attributes,TierShift,FailDivinity,LostChance,PlagueChance,Water
+# 危险：FailDivinity 没过掉多少神性（进伤兵池）；LostChance 每次探查迷路多站一回合的几率（百分数）；HurtChance 没过时再掉 难度 × Exploration.BadDivinityPerDifficulty 神性的几率（百分数；原来染瘟疫，2026-11-08 改）
+Id,Terrains,Features,Elevations,Attributes,TierShift,FailDivinity,LostChance,HurtChance,Water
 Leaf.Ash,,VolcanicSoil,,Strength,1,0,0,0,
 Leaf.Mire,,Marsh | Rainforest,,Endurance,0,0,0,30,
 Leaf.Wood,,Forest,,Agility,0,0,0,0,

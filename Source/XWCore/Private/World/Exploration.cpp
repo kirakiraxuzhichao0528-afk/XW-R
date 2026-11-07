@@ -123,7 +123,7 @@ namespace
 	void LoadLeafKinds(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("Attributes"),
-			TEXT("TierShift"), TEXT("FailDivinity"), TEXT("LostChance"), TEXT("PlagueChance"), TEXT("Water") };
+			TEXT("TierShift"), TEXT("FailDivinity"), TEXT("LostChance"), TEXT("HurtChance"), TEXT("Water") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("FallenLeafKinds.csv"), Required, T, OutErrors);
 		TArray<FLeafKindRow> Out;
@@ -142,7 +142,7 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("TierShift")), R.Def.TierShift, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("FailDivinity")), R.Def.FailDivinity, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("LostChance")), R.Def.LostChance, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("PlagueChance")), R.Def.PlagueChance, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("HurtChance")), R.Def.HurtChance, OutErrors);
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Water")), R.Def.bWater, OutErrors);
 			if (R.Def.Attributes.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" needs at least one attribute")); }
 			if (OutErrors.Num() == Before) { Ids.Add(R.Def.Id); Out.Add(MoveTemp(R)); }
@@ -855,10 +855,7 @@ namespace
 		{
 			for (FPersonHandle H : Team)
 			{
-				if (const FCityHandle In = World.GetCities().GetCityOf(H); In.IsSet())   // 还在城里：出城（闭着的城不出人，L8c6-2）
-				{
-					if (XWDisasters::IsQuarantined(World, In) || World.LeaveCity(H) != ECityPassResult::Ok) { continue; }
-				}
+				if (World.GetCities().GetCityOf(H).IsSet() && World.LeaveCity(H) != ECityPassResult::Ok) { continue; }   // 还在城里：出城
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P || !P->IsOnMap() || !P->IsStanding() || P->MoveGoal != INDEX_NONE || XWExploration::IsAt(World, Site, P->TileIndex)) { continue; }
 				const int32 Goal = ApproachTile(World, Site, H);
@@ -1035,7 +1032,7 @@ namespace
 
 		if (!bGot)
 		{
-			// 没过：什么都没拿到；有的类型还要掉神性（冰隙、崖巢）、染病（沼泽）
+			// 没过：什么都没拿到；有的类型还要掉神性（冰隙、崖巢；沼泽按几率掉 难度 × 坏事那份）
 			if (Kind->FailDivinity > 0.0f)
 			{
 				const float Lost = FMath::Min(Kind->FailDivinity, FMath::Max(0.0f, Person->GetHeldDivinity()));
@@ -1044,10 +1041,12 @@ namespace
 				if (Person->GetHeldDivinity() <= 0.0f) { Person->bIncapacitated = true; }
 				Detail += XWText::Fmt(TEXT("Explore.Leaf.Lost"), TEXT("Amount"), XWText::Num(Lost));
 			}
-			if (Kind->PlagueChance > 0.0f && World.GetRandom(EXWRandom::Exploration).FRandRange(0.0f, 100.0f) < Kind->PlagueChance)
+			if (Kind->HurtChance > 0.0f && World.GetRandom(EXWRandom::Exploration).FRandRange(0.0f, 100.0f) < Kind->HurtChance)   // 沼泽：原来染瘟疫，2026-11-08 改成探索的坏事（D4-4）
 			{
-				XWDisasters::Infect(World, Site.Explorer);
-				Detail += XWText::Str(TEXT("Explore.Leaf.Plague"));
+				const float Lost = FMath::Min(XWExploration::GetParams().BadDivinityPerDifficulty * Site.Difficulty, FMath::Max(0.0f, Person->GetHeldDivinity() - 1.0f));
+				Person->BoundReason -= Lost;
+				Person->WoundedTroops += Lost;
+				Detail += XWText::Fmt(TEXT("Explore.Leaf.Lost"), TEXT("Amount"), XWText::Num(Lost));
 			}
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s searched a fallen leaf place (%s): found nothing. %s"), *Person->Name, *Site.Kind.ToString(), *Detail);
 			NoteLeaf(World, Site.Explorer, Site.Tile, 0, FString());

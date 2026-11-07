@@ -379,7 +379,6 @@ FCommandResult CheckBuy(const FXWWorld& World, FPersonHandle Buyer, FItemHandle 
 			return Result(false, TEXT("Closed"), TEXT("Command.MarketHostile"));
 		}
 	}
-	if (XWDisasters::IsQuarantined(World, City) && World.GetCities().GetCityOf(Buyer) != City) { return Result(false, TEXT("Quarantined"), TEXT("Command.MarketQuarantined")); }   // 闭着的城只卖城里的人
 	const float Price = GetPrice(World, City, Item, Buyer);
 	if (Price < 0.0f) { return Result(false, TEXT("NoValue"), TEXT("Command.MarketNoValue")); }
 	FHolder Payer;

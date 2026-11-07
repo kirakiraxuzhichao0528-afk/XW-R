@@ -1,6 +1,6 @@
 {
- "Name": "l7c-1 灾害（第一版落地 L7c）：条件——草原城不旱不涝，泛滥平原的城会涝，四面沙漠、不挨水的城会旱，人口不到 6 不起疫。洪水：泛滥平原上的麦田被毁、存粮减半、那格成沃土；凶兆降甲王名分 2，同一年再涝不再降；甲二城城主递报灾、请赈济，甲王准了拨款（第一版落地 L8c5 起别国和犹格文明一样走奏章）。旱灾：有人耕的平原格食物 −1（乙城是首都，L9c-M3 起王座粮 +8，2026-11-08 起政体固定一套、王的职位粮 +1 × 耐力缩放，乙王耐力定 12 = ×1：城的粮加成没旱 9、旱了 8），旱着不再旱。重疫：老人、孩子死，城里的人上限 ×0.75、恐惧 +15，名分再降 5；疫沿商路传到甲二城（重的还是重），出城的人染病，染病的人进了乙二城把乙二城染上（轻）；（医馆让上限只掉一半 2026-11-08 随医院删，D3-2）。闭城：城里的人愤怒 +10，闭着的城不被商路传、不能出城，开了以后商路把重疫传进去。犹格打下乙二城：洪水后乙臣（司祭）递报灾、请赈济、异象，准了拨款进城库；闭城、开城的敕令。存读档后灾害状态还在",
- "Systems": ["LAND.Disasters", "LAND.Tile", "COURT.Authority", "DRIVE.PlayerEvents", "COURT.Edicts", "LAND.Trade", "LAND.Districts"],
+ "Name": "l7c-1 灾害（第一版落地 L7c）：条件——草原城不旱不涝，泛滥平原的城会涝，四面沙漠、不挨水的城会旱。洪水：泛滥平原上的麦田被毁、存粮减半、那格成沃土；凶兆降甲王名分 2，同一年再涝不再降；甲二城城主递报灾、请赈济，甲王准了拨款（第一版落地 L8c5 起别国和犹格文明一样走奏章）。旱灾：有人耕的平原格食物 −1（乙城是首都，L9c-M3 起王座粮 +8，2026-11-08 起政体固定一套、王的职位粮 +1 × 耐力缩放，乙王耐力定 12 = ×1：城的粮加成没旱 9、旱了 8），旱着不再旱（瘟疫、闭城 2026-11-08 删，2.0 落地 D4-1、D4-2）。犹格打下乙二城：洪水后乙臣（司祭）递报灾、请赈济、异象，准了拨款进城库。存读档后灾害状态还在",
+ "Systems": ["LAND.Disasters", "LAND.Tile", "COURT.Authority", "DRIVE.PlayerEvents", "LAND.Districts"],
  "Civs": 2,
  "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] }, { "Civ": 1, "Unlock": [ "Star.TribalLaw" ] } ],
  "Peace": true,
@@ -31,8 +31,8 @@
   { "Do": "DisasterRoll", "Value": 1 },
   { "Do": "NetWrite", "From": "甲王", "Kind": "Legitimacy", "To": "Civ:0", "Value": 50 },
 
-  { "Check": "Disaster", "City": "甲城", "Eligible": [ "Plague" ], "NotEligible": [ "Flood", "Drought" ] },
-  { "Check": "Disaster", "City": "甲二城", "NotEligible": [ "Flood", "Drought", "Plague" ] },
+  { "Check": "Disaster", "City": "甲城", "NotEligible": [ "Flood", "Drought" ] },
+  { "Check": "Disaster", "City": "甲二城", "NotEligible": [ "Flood", "Drought" ] },
   { "Do": "Disaster", "City": "甲二城", "Kind": "Flood", "Expect": false },
 
   { "Do": "Terrain", "Tile": [ 10, 17 ], "Terrain": "Grassland", "Feature": "Floodplains" },
@@ -80,46 +80,12 @@
   { "Check": "Modifier", "City": "乙城", "Effect": "Yield.Food", "Flat": 8 },
   { "Do": "Disaster", "City": "乙城", "Kind": "Drought", "Expect": false },
 
-  { "Do": "Disaster", "City": "甲城", "Kind": "Plague", "Level": 2 },
-  { "Check": "Disaster", "City": "甲城", "Plague": 2 },
-  { "Check": "Dead", "Who": "甲老" },
-  { "Check": "Dead", "Who": "甲童" },
-  { "Check": "Dead", "Who": "甲民", "Is": false },
-  { "Check": "Infected", "Who": "甲民", "Is": false, "CapFactor": 0.75 },
-  { "Check": "Infected", "Who": "甲臣", "CapFactor": 1 },
-  { "Check": "Net", "From": "甲民", "Kind": "Terror", "To": "Self", "AtLeast": 15 },
-  { "Check": "Net", "From": "甲王", "Kind": "Legitimacy", "To": "Civ:0", "AtLeast": 42.99, "AtMost": 43.01 },
-  { "Do": "Disaster", "City": "甲城", "Kind": "Plague", "Level": 1, "Expect": false },
-
-  { "Do": "Route", "Who": "商人", "From": "甲城", "To": "甲二城" },
-  { "Do": "Route", "Who": "商人", "From": "甲城", "To": "乙城" },
-  { "Do": "Quarantine", "City": "乙城", "Closed": true },
-  { "Check": "Disaster", "City": "乙城", "Quarantined": true },
-  { "Check": "Net", "From": "乙王", "Kind": "Anger", "To": "Self", "AtLeast": 10 },
-  { "Do": "Cmd", "Who": "乙王", "Verb": "LeaveCity", "Expect": "Quarantined" },
-  { "Do": "Leave", "Who": "甲行", "Tile": [ 6, 5 ] },
-  { "Do": "Infect", "Who": "病客" },
-  { "Do": "DisasterRoll", "Value": 0.04 },
-  { "Do": "DisasterTurn" },
-  { "Check": "Disaster", "City": "甲二城", "Plague": 2 },
-  { "Check": "Disaster", "City": "乙城", "Plague": 0 },
-  { "Check": "Disaster", "City": "乙二城", "Plague": 1 },
-  { "Check": "Infected", "Who": "甲行", "Is": true, "CapFactor": 0.9 },
-  { "Check": "Infected", "Who": "甲臣", "CapFactor": 0.75 },
-  { "Do": "Quarantine", "City": "乙城", "Closed": false },
-  { "Do": "DisasterTurn" },
-  { "Check": "Disaster", "City": "乙城", "Plague": 2 },
-  { "Check": "Infected", "Who": "乙王", "CapFactor": 0.75 },
-  { "Check": "Infected", "Who": "乙臣", "CapFactor": 0.9 },
-
   { "Do": "District", "City": "甲二城", "Type": "HolySite", "Tile": [ 10, 15 ] },
   { "Do": "Building", "City": "甲二城", "Building": "Shrine" },
 
   { "Do": "SaveLoad" },
-  { "Check": "Disaster", "City": "甲城", "Plague": 2 },
-  { "Check": "Disaster", "City": "乙城", "Drought": true, "Plague": 2 },
+  { "Check": "Disaster", "City": "乙城", "Drought": true },
   { "Check": "Disaster", "City": "甲二城", "Fertile": 1 },
-  { "Check": "Infected", "Who": "甲行", "Is": true },
 
   { "Do": "DisasterRoll", "Value": 1 },
   { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
@@ -142,13 +108,6 @@
   { "Check": "Hold", "Holder": "City:乙二城", "IsAtLeast": 5 },
   { "Check": "Hold", "Holder": "Civ:2", "IsAtMost": 95 },
 
-  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Quarantine", "TargetCity": "甲城", "Expect": "NoTarget" },
-  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reopen", "TargetCity": "乙二城", "Expect": "QuarantineUnchanged" },
-  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Quarantine", "TargetCity": "乙二城", "Expect": "Ok" },
-  { "Check": "Disaster", "City": "乙二城", "Quarantined": true },
-  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Quarantine", "TargetCity": "乙二城", "Expect": "QuarantineUnchanged" },
-  { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reopen", "TargetCity": "乙二城", "Expect": "Ok" },
-  { "Check": "Disaster", "City": "乙二城", "Quarantined": false },
   { "Check": "LedgerAudit" }
  ]
 }

@@ -73,8 +73,6 @@ PrivyGrant,Policy,Quick,Instant,,None,No,0,0,0,0,,,,,Two,,,,
 Remission,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,Three,,,,
 AdoptPlan,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,Four,,,,
 Construct,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,Five,,,,
-Quarantine,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,Six,,,,
-Reopen,Policy,Quick,Instant,,City,No,0,0,0,0,,,,,Two,,,,
 # 神谕（第一版落地 L5b）：献祭包指令「献祭」（献上，当场完成；献给犹格就是原来的「祭祀犹格」）；办神谕派一队人去办手上犹格的主线（暗中的差事，评价照差事骨架）；欺瞒神谕 bFlag true = 谎报完成、false = 拖着
 Sacrifice,Rite,Quick,Instant,Sacrifice,None,No,0,0,0,0,,,,,King,,,,
 # 收留（第一版落地 L5c）：点营地里一个族人，族群里认同犹格文明够了的人排进首都的入城队列

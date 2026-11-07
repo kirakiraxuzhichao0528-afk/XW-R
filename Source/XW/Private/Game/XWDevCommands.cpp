@@ -3596,35 +3596,23 @@ namespace
 	}
 
 	/**
-	 * 只改灾害状态、不走规则（看地图小标用，L9a-14）：XW.Disaster <city index> <flood | drought | plague | plague2 | close | clear>；
-	 * XW.Disaster infect <person>
+	 * 只改灾害状态、不走规则（看地图小标用，L9a-14）：XW.Disaster <city index> <flood | drought | clear>
 	 */
 	void DisasterCmd(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Disaster <city index> <flood | drought | plague | plague2 | close | clear> | XW.Disaster infect <person>")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Disaster <city index> <flood | drought | clear>")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 		const int32 Turn = World.GetCurrentTurn();
-		if (Args[0] == TEXT("infect"))
-		{
-			const FPersonHandle Who = ParsePerson(World, Args, 1);
-			if (!Who.IsSet()) { return; }
-			World.Disasters.Infected.Add(Who, Turn + 6);
-			XW_DEV_LOG(TEXT("Infected %s"), *XWFamily::GetDisplayName(World, Who));
-			return;
-		}
 		const FCityHandle City = ParseCity(World, Args, 0);
 		if (!City.IsSet()) { return; }
 		FCityDisaster& D = World.Disasters.Cities.FindOrAdd(City);
 		const FString& What = Args[1];
 		if (What == TEXT("flood")) { D.LastFlood = Turn; }
 		else if (What == TEXT("drought")) { D.DroughtUntil = Turn + 6; }
-		else if (What == TEXT("plague") || What == TEXT("plague2")) { D.PlagueLevel = What == TEXT("plague2") ? 2 : 1; D.PlagueUntil = Turn + 6; }
-		else if (What == TEXT("close")) { D.bQuarantined = true; }
 		else if (What == TEXT("clear")) { D = FCityDisaster(); }
 		else { XW_DEV_LOG(TEXT("Unknown: %s"), *What); return; }
-		XW_DEV_LOG(TEXT("City %s: plague %d, drought %s, flood %s, closed %s"), *Args[0], XWDisasters::GetPlagueLevel(World, City),
-			XWDisasters::IsDrought(World, City) ? TEXT("yes") : TEXT("no"), D.LastFlood == Turn ? TEXT("yes") : TEXT("no"), XWDisasters::IsQuarantined(World, City) ? TEXT("yes") : TEXT("no"));
+		XW_DEV_LOG(TEXT("City %s: drought %s, flood %s"), *Args[0], XWDisasters::IsDrought(World, City) ? TEXT("yes") : TEXT("no"), D.LastFlood == Turn ? TEXT("yes") : TEXT("no"));
 	}
 
 	/** 过几秒再执行一条控制台命令（看界面、截图用：-ExecCmds 里的命令是同一帧一起跑的） */
@@ -3969,7 +3957,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevLookFind, "XW.Look.Find", "Moves the map camera to a tile of a feature / terrain / elevation, clusters first (for screenshots). Usage: XW.Look.Find <Id...> [#n] [distance] | NW (list wonders) | NW.<Id> [distance] | City [#n] [distance] | D (list districts) | D.<district Id> [#n] [distance]", LookFind)
 	XW_DEV_COMMAND(GXWDevMapMenu, "XW.Map.Menu", "Opens the map right-click menu on a tile (L9a-14); pick = as if the first item (Presence) was clicked; lit = only sets the presence tile (state only). Any other last word clicks that item: Look, Send, Send.<edict> (prints the listed items). Usage: XW.Map.Menu <col> <row> [pick | lit] | XW.Map.Menu #<tile> [pick | lit]", MapMenuCmd)
 	XW_DEV_COMMAND(GXWDevMapImprove, "XW.Map.Improve", "Builds an improvement under a person's feet through the player command (to look at the work site mark, L9a-14). Usage: XW.Map.Improve <person> <improvement Id>", MapImproveCmd)
-	XW_DEV_COMMAND(GXWDevDisaster, "XW.Disaster", "Sets disaster state only, no rules (to look at map marks, L9a-14). Usage: XW.Disaster <city index> <flood | drought | plague | plague2 | close | clear> | XW.Disaster infect <person>", DisasterCmd)
+	XW_DEV_COMMAND(GXWDevDisaster, "XW.Disaster", "Sets disaster state only, no rules (to look at map marks, L9a-14). Usage: XW.Disaster <city index> <flood | drought | clear>", DisasterCmd)
 	XW_DEV_COMMAND(GXWDevLater, "XW.Dev.Later", "Runs a console command after some seconds (for screenshots). Usage: XW.Dev.Later <seconds> <command...>", DevLater)
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "Turns logging on hover tile change on / off, and prints the tiles under the mouse and selected. Usage: XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "Protagonist (Key of the Gate): who, rank, divinity, quasi-god slots used. Usage: XW.Protagonist", ProtagonistShow)

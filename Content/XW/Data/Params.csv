@@ -712,19 +712,6 @@ Disaster,FloodFoodKeep,0.5,洪水：城的存粮剩几成
 Disaster,FertileYears,2,洪水过后这些格当沃土几年
 Disaster,FertileFood,1,沃土：有人耕的那格食物 +
 Disaster,DroughtFood,1,旱灾：有人耕、食物至少 1 的陆地格食物 −
-Disaster,PlagueCapLight,10,瘟疫（轻）：城里的人神性上限 −%
-Disaster,PlagueCapHeavy,25,瘟疫（重）：城里的人神性上限 −%
-Disaster,InfectedCap,10,在路上染病的人：他自己神性上限 −%（和城里的疫不叠，取重的）
-Disaster,PlagueDeathChance,0.1,重疫：城里凡人中的老人、孩子每人几成死（死因 Plague；有医馆的城不死人）
-Disaster,ElderAge,60,多少岁算老人
-Disaster,PlagueTerror,15,瘟疫爆发：城里的人心境「恐惧」+
-Disaster,ImmuneTurns,8,瘟疫过后这座城几回合不再染上
-Disaster,RouteSpread,0.1,疫城的每条商路：另一头的城每回合几成染上（轻）
-Disaster,RouteSpreadHeavy,0.2,同上（重）
-Disaster,TravelerInfect,0.05,从疫城出发、在地图上的人每回合几成染病
-Disaster,TravelerSpread,0.2,染病的人进了别的城（在城里或站在城中心）：那座城每回合几成染上（轻疫）
-Disaster,BattleSpread,0.05,战斗区域里有染病的人：同区域的人每人每回合几成染上
-Disaster,QuarantineAnger,10,闭城：城里的人心境「愤怒」+
 Disaster,ReliefRepairGold,1,估赈济：洪水毁的改良每件按修理费 × 它折金
 Disaster,ReliefFoodGold,1,估赈济：洪水冲掉的存粮每点折金
 Disaster,ReliefDroughtGold,2,估赈济：旱灾每格每回合缺的粮折金

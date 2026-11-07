@@ -77,10 +77,7 @@ namespace
 	constexpr float MarkSize = 20.0f;
 	const FLinearColor MarkFlood    = FLinearColor::FromSRGBColor(FColor(0x2F, 0x6F, 0xA8));
 	const FLinearColor MarkDrought  = FLinearColor::FromSRGBColor(FColor(0xB0, 0x82, 0x2F));
-	const FLinearColor MarkPlague   = FLinearColor::FromSRGBColor(FColor(0x5F, 0x8A, 0x3A));
-	const FLinearColor MarkPlague2  = FLinearColor::FromSRGBColor(FColor(0x3F, 0x6A, 0x1A));
 	const FLinearColor MarkPlagueRing = FLinearColor::FromSRGBColor(FColor(0xA0, 0xD0, 0x60));
-	const FLinearColor MarkClosed   = FLinearColor::FromSRGBColor(FColor(0x5A, 0x4A, 0x52));
 	/** 亲临、右键菜单的淡紫（样张 #c9b8ff） */
 	const FLinearColor MenuViolet   = FLinearColor::FromSRGBColor(FColor(0xC9, 0xB8, 0xFF));
 
@@ -251,8 +248,6 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			const FCityDisaster* D = XWDisasters::Find(*World, H);
 			if (D && D->LastFlood != INDEX_NONE && World->GetCurrentTurn() - D->LastFlood <= 1) { Mark(MarkFlood, TEXT("MapLabel.Mark.Flood"), false); }   // 洪水当回合结算：这一回合与上一回合泡过的都挂
 			if (XWDisasters::IsDrought(*World, H)) { Mark(MarkDrought, TEXT("MapLabel.Mark.Drought"), false); }
-			if (const int32 Plague = XWDisasters::GetPlagueLevel(*World, H); Plague > 0) { Mark(Plague >= 2 ? MarkPlague2 : MarkPlague, TEXT("MapLabel.Mark.Plague"), Plague >= 2); }
-			if (XWDisasters::IsQuarantined(*World, H)) { Mark(MarkClosed, TEXT("MapLabel.Mark.Closed"), false); }
 		}
 	}
 
@@ -273,19 +268,6 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 			LabelBox(OutDrawElements, BoxLayer, AllottedGeometry, At - FVector2f(Size.X * 0.5f + 6.0f, Size.Y + 4.0f), FVector2f(Size.X + 12.0f, Size.Y + 4.0f), XWColors::InkPanel);
 			LabelText(OutDrawElements, TextLayer, AllottedGeometry, At - FVector2f(Size.X * 0.5f, Size.Y + 2.0f), S, SmallFont, XWColors::CinnabarHi);
 		});
-	}
-
-	// --- 染病（L9a-14）：看得见的格上、在城外的染病的人，头顶右边一个「病」 ---
-	if (Knowledge)
-	{
-		for (const TPair<FPersonHandle, int32>& I : World->Disasters.Infected)
-		{
-			const FPerson* Person = World->GetEntities().FindPerson(I.Key);
-			if (!Person || !Person->IsOnMap() || !Knowledge->IsVisible(Person->TileIndex) || !XWDisasters::IsInfected(*World, I.Key)) { continue; }
-			FVector2f At;
-			if (!P.Project(Renderer->GetTileIconAnchor(Person->TileIndex) + FVector(0.0f, 0.0f, LabelWorldZ), At)) { continue; }
-			LabelMark(OutDrawElements, BoxLayer, AllottedGeometry, At + FVector2f(14.0f, -MarkSize - 6.0f), MarkPlague, TEXT("MapLabel.Mark.Sick"), false);
-		}
 	}
 
 	// --- 工地（L9a-14）：看得见的格上正在修改良的（`TileWork1~3`），虚线框 + 「改良名 · 在建 n / 3」 ---

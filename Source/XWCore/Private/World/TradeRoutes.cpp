@@ -38,11 +38,9 @@ const TCHAR* GetTradeResultName(ETradeResult Result)
 namespace XWTrade
 {
 
-static FRouteBlock GRouteBlock = nullptr;
 static FRoutePairGold GRoutePairGold = nullptr;
 static FRoutePairBlock GRoutePairBlock = nullptr;
 
-void SetRouteBlock(FRouteBlock Block) { GRouteBlock = Block; }
 void SetRoutePairHooks(FRoutePairGold Gold, FRoutePairBlock Block) { GRoutePairGold = Gold; GRoutePairBlock = Block; }
 
 /** 禁运（L7a）：两国之间开不了、在跑的断 */
@@ -51,12 +49,6 @@ static bool IsPairBlocked(const FXWWorld& World, FCityHandle A, FCityHandle B)
 	const FCity* CA = World.GetCities().Find(A);
 	const FCity* CB = World.GetCities().Find(B);
 	return GRoutePairBlock && CA && CB && GRoutePairBlock(World, CA->Civilization, CB->Civilization);
-}
-
-/** 闭城（L7c）：两头有一头停 */
-static bool IsBlocked(const FXWWorld& World, FCityHandle A, FCityHandle B)
-{
-	return GRouteBlock && (GRouteBlock(World, A) || GRouteBlock(World, B));
 }
 
 /** 这座城此刻发出去了几条路线 */
@@ -93,11 +85,6 @@ ETradeResult CanEstablish(FCityHandle From, FCityHandle To, const FXWWorld& Worl
 	if (From == To)
 	{
 		return ETradeResult::SameCity;
-	}
-
-	if (IsBlocked(World, From, To))
-	{
-		return ETradeResult::Closed;
 	}
 
 	if (IsPairBlocked(World, From, To))
@@ -346,11 +333,6 @@ int32 TickTradeRoutes(FXWWorld& World)
 		{
 			Dead.Add(Index);   // 城没了
 			continue;
-		}
-
-		if (IsBlocked(World, Route.HomeCity, Route.TargetCity))
-		{
-			continue;   // 闭城（L7c）：商人原地等，不算走了几回合
 		}
 
 		if (IsPairBlocked(World, Route.HomeCity, Route.TargetCity))

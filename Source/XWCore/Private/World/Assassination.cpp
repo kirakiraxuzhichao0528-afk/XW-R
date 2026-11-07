@@ -164,11 +164,7 @@ void TickTurn(FXWWorld& World)
 		const int32 Goal = TargetTile(World, E->Target.AsPerson());
 		if (Goal == INDEX_NONE) { XWErrands::Finish(World, Id, false); continue; }   // 目标死了或不见了
 		const FPersonHandle Leader = E->Leader;
-		if (const FCityHandle In = World.GetCities().GetCityOf(Leader); In.IsSet())   // 闭着的城不出人（L8c6-2，L7c 待审 f11）：等开城
-		{
-			if (XWDisasters::IsQuarantined(World, In)) { continue; }
-			World.LeaveCity(Leader);
-		}
+		if (World.GetCities().GetCityOf(Leader).IsSet()) { World.LeaveCity(Leader); }
 		const FPerson* L = World.GetEntities().FindPerson(Leader);
 		if (!L || !L->IsOnMap() || !L->IsStanding() || XWCaptives::IsCaptive(World, Leader)) { continue; }
 		if (World.GetGrid().GetDistance(L->TileIndex, Goal) <= 1) { Strike(World, Id); continue; }
