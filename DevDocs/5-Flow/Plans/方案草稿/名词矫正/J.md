@@ -110,10 +110,10 @@
 
 来源：[Outer Gods：Abhoth](https://yogwiki.cthulhueternal.com/wiki/Abhoth)、[Daoloth](https://yogwiki.cthulhueternal.com/wiki/Daoloth)、[Brood of Ubbo-Sathla](https://yogwiki.cthulhueternal.com/wiki/Brood_of_Ubbo-Sathla)、[Ghroth the Harbinger](https://annex.fandom.com/wiki/Ghroth_the_Harbinger)、[Hyperborean cycle](https://en.wikipedia.org/wiki/Hyperborean_cycle)（都只读了搜索摘要）。
 
-## 六、有分歧的
+## 六、用户已定（2026-11-07，名词矫正第七节）
 
-| # | 问题 | 甲（推荐） | 乙 |
-| --- | --- | --- | --- |
-| 1 | 构筑神迹 21 座的名字现在定，还是等 D7 审效果时一起定 | 现在定名字，效果审时名字不合再改 | 等 D7 审效果时一起起 |
-| 2 | 撒托古亚的称号没查到出处 | 用「恩凯的沉睡者」，以后查到再换 | 先不给称号 |
-| 3 | 天然神迹「两字缩写补全」的改法 | 补成「意象 + 地形」，保留原来的意象 | 整个重起 |
+| 问题 | 定了什么 |
+| --- | --- |
+| 构筑神迹 21 座什么时候定名 | 照推荐：现在定，效果审时名字不合再改 |
+| 撒托古亚的称号 | 照推荐：先用「恩凯的沉睡者」，以后查到出处再换 |
+| 天然神迹两字缩写怎么补 | 照推荐：补成「意象 + 地形」 |
