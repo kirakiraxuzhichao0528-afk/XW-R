@@ -1,0 +1,49 @@
+{
+ "Name": "b1-1 亚当与禁制（2.0 落地 B1-4 ~ B1-10，用户批的新场景，汇总第 18 条）：主角开局是准神、术式被封、装不上；亚当囚在树根、两位看护者守着、都不动；在囚时每年往主角个人账透 20 神性，奈亚藏下；主角被打到要倒下，亚当从自己身上灌回主角神性上限的一半（1050）救他一次；救出亚当（B2 那一仗的回调）：入籍犹格之国、能动了，奈亚藏下，不再借权能；只救出亚当、没有别国准神不解封；别国出了一位准神，那一年解封，神赐槽里有一条犹格的神赐，编年史记一条「禁制解开」",
+ "Systems": ["YOG.CivBirth", "AGENT.Sequence", "OUTER.Skills", "COURT.Authority", "YOG.OuterGods"],
+ "Civs": 2,
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 40, 25 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
+  { "Check": "Rank", "Who": "主角", "Rank": "QuasiGod" },
+  { "Check": "Sealed", "Who": "主角", "Is": true, "GodSkill": false },
+  { "Do": "Cmd", "Who": "主角", "Verb": "SlotSkill", "Slot": 0, "Id": "Skill.200097", "Expect": "Sealed" },
+  { "Do": "SpawnAdam", "As": "亚当" },
+  { "Check": "Adam", "Caged": true, "Freed": false, "Guardians": 2, "Tile": "TreeRoot", "Immobile": true },
+  { "Check": "Rank", "Who": "亚当#1", "Rank": "Angel" },
+  { "Check": "Hold", "Holder": "Account:主角", "Yield": "Divinity", "Is": 300 },
+  { "Check": "NyarHidden", "Kind": "AdamLink", "Is": false },
+  { "Do": "EndTurn" },
+  { "Check": "Hold", "Holder": "Account:主角", "Yield": "Divinity", "Is": 320 },
+  { "Check": "NyarHidden", "Kind": "AdamLink", "Is": true },
+  { "Check": "Adam", "Caged": true, "Immobile": true },
+  { "Do": "Hurt", "Who": "主角", "Amount": 100000 },
+  { "Check": "Downed", "Who": "主角", "Is": false },
+  { "Check": "Divinity", "Who": "主角", "Above": 1049.9, "Below": 1050.1 },
+  { "Check": "Divinity", "Who": "亚当", "Above": 1049.9, "Below": 1050.1 },
+  { "Do": "FreeAdam", "Civ": 2 },
+  { "Check": "Adam", "Caged": false, "Freed": true },
+  { "Check": "NyarHidden", "Kind": "AdamFreed", "Is": true },
+  { "Do": "FreeAdam", "Civ": 2, "Expect": false },
+  { "Do": "Cmd", "Who": "主角", "Verb": "YogPanel", "Target": "乙王", "Expect": "YogNotLent" },
+  { "Do": "EndTurn" },
+  { "Check": "Adam", "Immobile": false },
+  { "Check": "Hold", "Holder": "Account:主角", "Yield": "Divinity", "Is": 320 },
+  { "Check": "Sealed", "Who": "主角", "Is": true },
+  { "Do": "Promoted", "Who": "乙王", "Rank": "QuasiGod" },
+  { "Do": "EndTurn" },
+  { "Check": "Sealed", "Who": "主角", "Is": false, "GodSkill": true },
+  { "Check": "Chronicle", "Kind": "Unsealed", "Count": 1 },
+  { "Check": "Conservation" }
+ ]
+}

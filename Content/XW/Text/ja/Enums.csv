@@ -981,6 +981,7 @@ Enum.EChronicleKind.Cherished,衆人の哀悼
 Enum.EChronicleKind.Auction,競売会
 Enum.EChronicleKind.YogMadness,ヨグの狂気
 Enum.EChronicleKind.AzathothWakes,アザトースの目覚め
+Enum.EChronicleKind.Unsealed,封印解除
 Enum.EWorldEventKind.MoraleBroke,士気崩壊
 Enum.EWorldEventKind.MoraleInspired,奮起
 Enum.EWorldEventKind.Captured,捕虜になる
@@ -1003,6 +1004,7 @@ Enum.EWorldEventKind.ItemBought,市場で買い物
 Enum.EWorldEventKind.ItemSold,都市への売却
 Enum.EWorldEventKind.ItemAuctioned,競売の落札
 Enum.EWorldEventKind.Born,誕生
+Enum.EWorldEventKind.Unsealed,封印解除
 Enum.ECaptureResult.Ok,可能
 Enum.ECaptureResult.NoPerson,その人物はいない
 Enum.ECaptureResult.NotStanding,実行者は地図上で立っている必要がある

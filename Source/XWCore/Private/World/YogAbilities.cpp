@@ -6,31 +6,50 @@
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "Core/XWText.h"
+#include "Entity/CityRegistry.h"
 #include "Entity/EntityRegistry.h"
+#include "Entity/GodRegistry.h"
+#include "Movement/MovementRules.h"
+#include "World/Adam.h"
 #include "World/Bonds.h"
+#include "World/Chronicle.h"
 #include "World/Commands.h"
 #include "World/Errands.h"
-#include "World/Oracles.h"
+#include "World/Nyarlathotep.h"
+#include "World/BattleState.h"
+#include "World/Sequence.h"
 #include "World/Spatial.h"
 #include "World/Stances.h"
+#include "World/WorldEvents.h"
 #include "World/XWWorld.h"
 
 const TCHAR* GetYogAbilityId(EYogAbility Ability)
 {
 	switch (Ability)
 	{
-	case EYogAbility::InnerVoice: return TEXT("InnerVoice");
-	case EYogAbility::Panel:      return TEXT("Panel");
-	case EYogAbility::Presence:   return TEXT("Presence");
-	case EYogAbility::Fate:       return TEXT("Fate");
-	case EYogAbility::Door:       return TEXT("Door");
-	default:                      return TEXT("?");
+	case EYogAbility::Omniscience:  return TEXT("Omniscience");
+	case EYogAbility::Omnipresence: return TEXT("Omnipresence");
+	case EYogAbility::AllGates:     return TEXT("AllGates");
+	case EYogAbility::KinSense:     return TEXT("KinSense");
+	case EYogAbility::BloodPull:    return TEXT("BloodPull");
+	case EYogAbility::ThousandHome: return TEXT("ThousandHome");
+	default:                        return TEXT("?");
 	}
 }
 
 const TCHAR* GetYogAbilityName(EYogAbility Ability)
 {
 	return XWText::Ptr(*FString::Printf(TEXT("Enum.EYogAbility.%s"), GetYogAbilityId(Ability)));
+}
+
+const TCHAR* GetYogAbilityOwnerId(EYogAbilityOwner Owner)
+{
+	switch (Owner)
+	{
+	case EYogAbilityOwner::Hero: return TEXT("Hero");
+	case EYogAbilityOwner::Adam: return TEXT("Adam");
+	default:                     return TEXT("?");
+	}
 }
 
 namespace XWYogAbilities
@@ -46,7 +65,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Rank"), TEXT("Cooldown"), TEXT("Terror"), TEXT("Divinity"), TEXT("Later") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Owner"), TEXT("Cooldown"), TEXT("Terror"), TEXT("Divinity"), TEXT("Later") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("YogAbilities.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -57,7 +76,7 @@ namespace
 			const int32 Before = OutErrors.Num();
 			FYogAbilityDef D;
 			XWData::ParseEnumCell(T, Row, TEXT("Id"), &GetYogAbilityId, D.Ability, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetSequenceRankId, D.Rank, OutErrors);
+			XWData::ParseEnumCell(T, Row, TEXT("Owner"), &GetYogAbilityOwnerId, D.Owner, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("Cooldown")), D.Cooldown, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Terror")), D.Terror, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Divinity")), D.Divinity, OutErrors);
@@ -102,20 +121,20 @@ namespace
 	FCommandResult Fail(const TCHAR* Code, const TCHAR* Key) { return Make(false, Code, XWText::Str(Key)); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
 
-	/** 指令 → 能力 */
+	/** 指令 → 权能（`SetInnerVoice` 2.0 落地 B1-6 起不是权能了：心声并进无所不知、万子同感） */
 	EYogAbility AbilityOf(ECommandVerb Verb)
 	{
 		switch (Verb)
 		{
-		case ECommandVerb::SetInnerVoice: return EYogAbility::InnerVoice;
-		case ECommandVerb::YogPanel:      return EYogAbility::Panel;
-		case ECommandVerb::YogPresence:   return EYogAbility::Presence;
-		case ECommandVerb::YogFate:       return EYogAbility::Fate;
-		default:                          return EYogAbility::Num;
+		case ECommandVerb::YogPresence:     return EYogAbility::Omniscience;
+		case ECommandVerb::YogOmnipresence: return EYogAbility::Omnipresence;
+		case ECommandVerb::YogPanel:        return EYogAbility::KinSense;
+		case ECommandVerb::YogFate:         return EYogAbility::BloodPull;
+		default:                            return EYogAbility::Num;
 		}
 	}
 
-	/** 这一格离亲临的那一格多远（没有亲临 = 很远） */
+	/** 这一格在无所不知的那一片里 */
 	bool WithinPresence(const FXWWorld& World, int32 Tile)
 	{
 		const int32 Center = World.YogAbilities.PresenceTile;
@@ -133,12 +152,27 @@ namespace
 		return City ? City->CenterTile : INDEX_NONE;
 	}
 
-	/** 主角受损：心境恐惧（心气现算，跟着恐惧降；`C0-01` 不碰理性；劳累、折寿 2026-11-07 删，D1-4） */
+	/** 本国在这一格的城（没有返回空） */
+	FCityHandle OwnCityAt(const FXWWorld& World, int32 Tile)
+	{
+		const FCivilizationHandle Civ = HeroCiv(World);
+		TArray<FCityHandle> Own;
+		World.GetCities().GetCitiesOf(Civ, Own);
+		for (FCityHandle H : Own)
+		{
+			const FCity* C = World.GetCities().Find(H);
+			if (C && C->CenterTile == Tile) { return H; }
+		}
+		return FCityHandle();
+	}
+
+	/** 主角受损：心境恐惧（心气现算，跟着恐惧降；`C0-01` 不碰理性） */
 	void Harm(FXWWorld& World, const FYogAbilityDef& D)
 	{
-		FPerson* P = World.GetEntities().FindPerson(World.GetProtagonist());
-		if (!P) { return; }
-		if (D.Terror > 0.0f) { XWNetwork::Add(World, FNetNode::Of(World.GetProtagonist()), TEXT("Terror"), FNetNode::MakeSelf(), D.Terror, TEXT("YogAbility")); }
+		if (D.Terror > 0.0f && World.GetEntities().FindPerson(World.GetProtagonist()))
+		{
+			XWNetwork::Add(World, FNetNode::Of(World.GetProtagonist()), TEXT("Terror"), FNetNode::MakeSelf(), D.Terror, TEXT("YogAbility"));
+		}
 	}
 
 	void StartCooldown(FXWWorld& World, const FYogAbilityDef& D)
@@ -149,8 +183,8 @@ namespace
 		Ready[(int32)D.Ability] = World.GetCurrentTurn() + D.Cooldown;
 	}
 
-	/** 亲临：那一片主流信仰的神（城按城里多数信的、地图上的人按各自主信的，一人一票；本国的神不算） */
-	FGodHandle PresenceGod(const FXWWorld& World, int32 Center)
+	/** 那一片主流信仰的神（城按城里多数信的、地图上的人按各自主信的，一人一票；本国的神不算） */
+	FGodHandle LocalGod(const FXWWorld& World, int32 Center)
 	{
 		const int32 Radius = FMath::Max(0, Params().PresenceRadius);
 		TMap<FGodHandle, int32> Votes;
@@ -180,7 +214,20 @@ namespace
 		return Best;
 	}
 
-	/** 拨动命运能拨这一桩吗：主角的文明的人在办、还有能判的（自己涨进度的、暗中的、探索） */
+	/** 无处不在：真身落在哪一格（这一格站得住就这一格，不然挨着的、站得住的格里格号最小的；城的市中心落在城边、再进城） */
+	int32 LandingTile(const FXWWorld& World, FPersonHandle HeroHandle, int32 Tile)
+	{
+		const FMovementCostParams Move = World.GetMovementParamsFor(HeroHandle);
+		auto Good = [&](int32 T) { return World.GetGrid().IsValidIndex(T) && !World.IsCityCenter(T) && XWMovement::IsStandable(World.GetMap(), T, Move) && World.CanStandAt(HeroHandle, T); };
+		if (Good(Tile)) { return Tile; }
+		TArray<int32> Neighbors;
+		World.GetGrid().GetNeighbors(Tile, Neighbors);
+		Neighbors.Sort();
+		for (int32 T : Neighbors) { if (Good(T)) { return T; } }
+		return INDEX_NONE;
+	}
+
+	/** 血脉牵引能拨这一桩吗：主角的文明的人在办、还有能判的（自己涨进度的、暗中的、探索） */
 	bool CanFate(const FXWWorld& World, int32 ErrandId, FString& OutWhyKey)
 	{
 		const FErrand* E = XWErrands::Find(World, ErrandId);
@@ -205,14 +252,29 @@ const FYogAbilityDef* Find(EYogAbility Ability)
 bool IsUnlocked(const FXWWorld& World, EYogAbility Ability)
 {
 	const FYogAbilityDef* D = Find(Ability);
-	const FPerson* P = Hero(World);
-	return D && P && !D->bLater && P->Rank >= D->Rank;
+	if (!D || D->bLater || !Hero(World)) { return false; }
+	return D->Owner == EYogAbilityOwner::Hero || XWAdam::IsCaged(World);   // 亚当的：在囚时借给主角（B1-7）
 }
 
 int32 GetCooldownLeft(const FXWWorld& World, EYogAbility Ability)
 {
 	const TArray<int32>& Ready = World.YogAbilities.ReadyTurn;
 	return Ready.IsValidIndex((int32)Ability) ? FMath::Max(0, Ready[(int32)Ability] - World.GetCurrentTurn()) : 0;
+}
+
+bool HasSubjectAt(const FXWWorld& World, int32 Tile)
+{
+	const FCivilizationHandle Civ = HeroCiv(World);
+	if (!Civ.IsSet() || !World.GetGrid().IsValidIndex(Tile)) { return false; }
+	if (OwnCityAt(World, Tile).IsSet()) { return true; }
+	TArray<FSpatialPersonHit> People;
+	XWSpatial::GetPeopleWithin(World, Tile, 0, ESpatialDistance::Hex, People);
+	for (const FSpatialPersonHit& H : People)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(H.Person);
+		if (P && P->Civilization == Civ && !P->bProtagonist) { return true; }
+	}
+	return false;
 }
 
 
@@ -223,30 +285,41 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 	const EYogAbility A = AbilityOf(C.Verb);
 	if (A == EYogAbility::Num) { return Fail(TEXT("BadVerb"), TEXT("Command.BadVerb")); }
 	if (!C.Issuer.IsSet() || C.Issuer != World.GetProtagonist()) { return Fail(TEXT("NotProtagonist"), TEXT("Command.NotProtagonist")); }
+	const FYogAbilityDef* D = Find(A);
 	if (!IsUnlocked(World, A))
 	{
-		const FYogAbilityDef* D = Find(A);
-		return Make(false, TEXT("YogLocked"), XWText::Fmt(TEXT("Yog.Locked"), TEXT("Rank"), FText::FromString(D ? GetSequenceRankName(D->Rank) : TEXT("?"))));
+		return D && D->Owner == EYogAbilityOwner::Adam && !D->bLater ? Fail(TEXT("YogNotLent"), TEXT("Yog.NotLent")) : Fail(TEXT("YogLocked"), TEXT("Yog.Later"));
 	}
 	if (const int32 Left = GetCooldownLeft(World, A); Left > 0) { return Make(false, TEXT("YogCooldown"), XWText::Fmt(TEXT("Yog.Cooldown"), TEXT("Turns"), XWText::Int(Left))); }
-	if (const FYogAbilityDef* Cost = Find(A); Cost && Cost->Divinity > 0.0f && XWHoldings::Get(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity) < Cost->Divinity)   // 花主角个人账的神性（B0-8）
+	if (D && D->Divinity > 0.0f && XWHoldings::Get(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity) < D->Divinity)   // 花主角个人账的神性（B0-8）
 	{
-		return Make(false, TEXT("YogNoDivinity"), XWText::Fmt(TEXT("Yog.NoDivinity"), TEXT("Need"), XWText::Num(Cost->Divinity)));
+		return Make(false, TEXT("YogNoDivinity"), XWText::Fmt(TEXT("Yog.NoDivinity"), TEXT("Need"), XWText::Num(D->Divinity)));
 	}
 	const FWorldYogAbilities& S = World.YogAbilities;
 	switch (A)
 	{
-	case EYogAbility::InnerVoice: return Ok();
-	case EYogAbility::Panel:
+	case EYogAbility::Omniscience:
+		if (C.Tile < 0 || C.Tile >= World.GetMap().GetTileCount()) { return Fail(TEXT("BadTile"), TEXT("Yog.BadTile")); }
+		if (!HasSubjectAt(World, C.Tile)) { return Fail(TEXT("NoSubject"), TEXT("Yog.NoSubject")); }
+		return S.PresenceTile != INDEX_NONE ? Fail(TEXT("AlreadyPresent"), TEXT("Yog.AlreadyPresent")) : Ok();
+	case EYogAbility::Omnipresence:
+	{
+		if (C.Tile < 0 || C.Tile >= World.GetMap().GetTileCount()) { return Fail(TEXT("BadTile"), TEXT("Yog.BadTile")); }
+		if (!HasSubjectAt(World, C.Tile)) { return Fail(TEXT("NoSubject"), TEXT("Yog.NoSubject")); }
+		const FPerson* P = Hero(World);
+		if (P && P->IsOnMap() && World.GetGrid().GetDistance(P->TileIndex, C.Tile) <= 1) { return Fail(TEXT("AlreadyThere"), TEXT("Yog.AlreadyThere")); }
+		if (P && !P->IsOnMap() && World.GetCities().GetCityOf(C.Issuer) == OwnCityAt(World, C.Tile) && OwnCityAt(World, C.Tile).IsSet()) { return Fail(TEXT("AlreadyThere"), TEXT("Yog.AlreadyThere")); }
+		if (XWBattleState::FindZoneOf(World, C.Issuer) != INDEX_NONE) { return Fail(TEXT("InBattle"), TEXT("Yog.InBattle")); }
+		if (P && !P->IsOnMap() && World.CanLeaveCity(C.Issuer) != ECityPassResult::Ok) { return Fail(TEXT("NoLanding"), TEXT("Yog.NoLanding")); }
+		return LandingTile(World, C.Issuer, C.Tile) != INDEX_NONE ? Ok() : Fail(TEXT("NoLanding"), TEXT("Yog.NoLanding"));
+	}
+	case EYogAbility::KinSense:
 	{
 		const FPerson* P = World.GetEntities().FindPerson(C.Target);
 		if (!P) { return Fail(TEXT("NoPerson"), TEXT("Yog.NoPerson")); }
 		return S.Panels.Contains(C.Target) ? Fail(TEXT("AlreadyOpen"), TEXT("Yog.PanelAlreadyOpen")) : Ok();
 	}
-	case EYogAbility::Presence:
-		if (C.Tile < 0 || C.Tile >= World.GetMap().GetTileCount()) { return Fail(TEXT("BadTile"), TEXT("Yog.BadTile")); }
-		return S.PresenceTile != INDEX_NONE ? Fail(TEXT("AlreadyPresent"), TEXT("Yog.AlreadyPresent")) : Ok();
-	case EYogAbility::Fate:
+	case EYogAbility::BloodPull:
 	{
 		FString WhyKey;
 		return CanFate(World, C.Slot, WhyKey) ? Ok() : Fail(TEXT("CannotNudge"), *WhyKey);
@@ -265,25 +338,32 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	if (D->Divinity > 0.0f) { XWHoldings::Spend(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity, D->Divinity, TEXT("YogAbility")); }   // 花主角个人账的神性（B0-8）
 	switch (A)
 	{
-	case EYogAbility::InnerVoice:
-		S.bInnerVoice = C.bFlag;
-		break;
-	case EYogAbility::Panel:
-		S.Panels.AddUnique(C.Target);
-		break;
-	case EYogAbility::Presence:
-	{
+	case EYogAbility::Omniscience:   // 只是视角，不动世界：这一年那一片全开、那里的人看得到心声
 		S.PresenceTile = C.Tile;
-		const FGodHandle God = PresenceGod(World, C.Tile);   // 被别的神注视（到线由神注视每回合判）
+		World.RefreshKnowledge(HeroCiv(World));
+		break;
+	case EYogAbility::Omnipresence:   // 真身瞬移过去：有人看见，那一片主流信仰的神注视他
+	{
+		const int32 Land = LandingTile(World, C.Issuer, C.Tile);
+		const FPerson* P = Hero(World);
+		if (P && !P->IsOnMap()) { World.LeaveCity(C.Issuer); }   // 先出城（站到城边），再瞬移
+		World.PlacePersonAt(C.Issuer, Land);
+		if (OwnCityAt(World, C.Tile).IsSet()) { World.EnterCity(C.Issuer); }   // 落在自己的城：进城
+		if (FPerson* Moved = World.GetEntities().FindPerson(C.Issuer)) { Moved->MovementLeft = 0.0f; }
+		const FGodHandle God = LocalGod(World, C.Tile);
 		if (God.IsSet() && Params().PresenceGaze > 0.0f)
 		{
-			XWNetwork::Add(World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(World.GetProtagonist()), Params().PresenceGaze, TEXT("YogPresence"));
+			XWNetwork::Add(World, FNetNode::Of(God), TEXT("Gaze"), FNetNode::Of(World.GetProtagonist()), Params().PresenceGaze, TEXT("YogOmnipresence"));
 		}
-		World.RefreshKnowledge(HeroCiv(World));   // 这一片当场全开
 		break;
 	}
-	case EYogAbility::Fate:
+	case EYogAbility::KinSense:
+		S.Panels.AddUnique(C.Target);
+		XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, C.Issuer);   // 借的是亚当的权能：奈亚替他藏着
+		break;
+	case EYogAbility::BloodPull:
 		XWErrands::Nudge(World, C.Slot);
+		XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, C.Issuer);
 		break;
 	default:
 		return Fail(TEXT("YogLocked"), TEXT("Yog.Later"));
@@ -296,12 +376,12 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 
 // --- 心声 ---------------------------------------------------------------------
 
-bool IsInnerVoiceOn(const FXWWorld& World) { return World.YogAbilities.bInnerVoice; }
+bool IsInnerVoiceOn(const FXWWorld& World) { return World.YogAbilities.PresenceTile != INDEX_NONE || World.YogAbilities.Panels.Num() > 0; }
 
 bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)
 {
 	Out = FInnerView();
-	if (!IsInnerVoiceOn(World) || !World.GetEntities().FindPerson(Person)) { return false; }
+	if (!World.GetEntities().FindPerson(Person) || !IsRevealed(World, Person)) { return false; }
 	const FPersonHandle King = World.GetProtagonist();
 	if (King.IsSet() && King != Person)
 	{
@@ -334,7 +414,7 @@ bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out)
 	return true;
 }
 
-// --- 看面板、亲临 ---------------------------------------------------------------
+// --- 看到的 -------------------------------------------------------------------
 
 bool IsPanelOpen(const FXWWorld& World, FPersonHandle Person) { return World.YogAbilities.Panels.Contains(Person); }
 
@@ -343,7 +423,12 @@ bool IsRevealed(const FXWWorld& World, FPersonHandle Person)
 	return IsPanelOpen(World, Person) || WithinPresence(World, TileOf(World, Person));
 }
 
-bool IsPresentAt(const FXWWorld& World, int32 Tile) { return WithinPresence(World, Tile); }
+bool IsPresentAt(const FXWWorld& World, int32 Tile)
+{
+	const FPersonHandle H = World.GetProtagonist();
+	const int32 At = TileOf(World, H);
+	return At != INDEX_NONE && Tile != INDEX_NONE && World.GetGrid().GetDistance(At, Tile) <= 1;
+}
 
 void AddPresenceSight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& InOutTiles)
 {
@@ -354,7 +439,48 @@ void AddPresenceSight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32
 	for (const FSpatialTileHit& H : Tiles) { InOutTiles.Add(H.Tile); }
 }
 
-// --- 回合 ---------------------------------------------------------------------
+// --- 解封 ---------------------------------------------------------------------
+
+bool TickUnseal(FXWWorld& World)
+{
+	const FPersonHandle HeroHandle = World.GetProtagonist();
+	FPerson* P = World.GetEntities().FindPerson(HeroHandle);
+	if (!P || !P->bSkillsSealed || !XWAdam::IsFreed(World)) { return false; }
+	bool bOtherQuasi = false;   // 别的文明一位活着的准神（世界构造第五节「两位准神解除」）
+	World.GetEntities().ForEachPerson([&bOtherQuasi, P](FPersonHandle, const FPerson& X)
+	{
+		if (X.Rank == ESequenceRank::QuasiGod && X.Civilization.IsSet() && X.Civilization != P->Civilization) { bOtherQuasi = true; }
+	});
+	if (!bOtherQuasi) { return false; }
+	P->bSkillsSealed = false;
+	// 解开就马上有（汇总第 14 条甲）：从犹格的神赐里挑一条放进神赐槽（构筑槽之后那一格，同主教晋升）
+	const FName Pathway = World.GetPathwayOf(HeroHandle);
+	const FName GodSkill = XWSequence::PickGodSkillFor(World, HeroHandle, Pathway);
+	P = World.GetEntities().FindPerson(HeroHandle);
+	if (P && !GodSkill.IsNone())
+	{
+		const int32 GodSlot = FMath::Clamp(GetSequenceConstructSlots(P->Rank), 0, FPerson::SkillSlotCount - 1);
+		P->SkillSlots[GodSlot] = GodSkill;
+	}
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::Unsealed;   // 众神时代（B9）读它
+		E.Person = HeroHandle;
+		E.Id = GodSkill;
+		XWEvents::Note(World, MoveTemp(E));
+	}
+	{
+		FChronicleEntry Entry;   // 犹格这时才知道亚当被救了（剧情关着，只留这一条）
+		Entry.Kind = EChronicleKind::Unsealed;
+		Entry.Person = HeroHandle;
+		Entry.SubjectName = P ? P->Name : FString();
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: the protagonist's seal broke (god skill %s)"), World.GetCurrentTurn(), *GodSkill.ToString());
+	return true;
+}
+
+// --- 年末 ---------------------------------------------------------------------
 
 void TickTurn(FXWWorld& World)
 {

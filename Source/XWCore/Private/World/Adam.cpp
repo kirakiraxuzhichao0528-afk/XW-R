@@ -1,0 +1,132 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/Adam.h"
+
+#include "Core/XWParams.h"
+#include "Core/XWText.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/PersonTemplate.h"
+#include "Entity/PersonTypes.h"
+#include "Entity/SequenceTable.h"
+#include "Movement/MovementRules.h"
+#include "World/Holdings.h"
+#include "World/Nyarlathotep.h"
+#include "World/ReasonPool.h"
+#include "World/XWWorld.h"
+
+namespace XWAdam
+{
+namespace
+{
+	const FAdamParams& Params() { return XWParams::Get<FAdamParams>(); }
+
+	FPerson* AdamOf(FXWWorld& World) { return World.GetEntities().FindPerson(World.Adam); }
+	const FPerson* AdamOf(const FXWWorld& World) { return World.GetEntities().FindPerson(World.Adam); }
+}
+
+int32 FindTreeRootTile(const FXWWorld& World)
+{
+	const int32 Center = World.GetGenResult().TreeCenterTile;
+	if (World.GetGrid().IsValidIndex(Center)) { return Center; }
+	// 没有树根（场景的小地图、旧生成结果）：地图正中，水上就找最近的站得住的地
+	const int32 W = World.GetGrid().GetWidth(), H = World.GetGrid().GetHeight();
+	const int32 Mid = (H / 2) * W + W / 2;
+	TArray<int32> Disk;
+	World.GetGrid().GetSpiral(Mid, FMath::Max(W, H), Disk);
+	FMovementCostParams Move = World.MovementParams;
+	for (int32 T : Disk)
+	{
+		if (World.GetGrid().IsValidIndex(T) && XWMovement::IsStandable(World.GetMap(), T, Move)) { return T; }
+	}
+	return World.GetGrid().IsValidIndex(Mid) ? Mid : INDEX_NONE;
+}
+
+void SeedGuardians(FXWWorld& World)
+{
+	const FPerson* Adam = AdamOf(World);
+	if (!Adam || !Adam->IsOnMap()) { return; }
+	const int32 Cage = Adam->TileIndex;
+	// 守在囚笼边：树根那一圈（`TreeRootTiles`）里挨着囚笼、站得住的格，按格号挑 —— 确定性；没有就挤在囚笼那一格
+	TArray<int32> Spots;
+	TArray<int32> Neighbors;
+	World.GetGrid().GetNeighbors(Cage, Neighbors);
+	Neighbors.Sort();
+	for (int32 T : Neighbors)
+	{
+		if (World.GetGrid().IsValidIndex(T) && XWMovement::IsStandable(World.GetMap(), T, World.MovementParams)) { Spots.Add(T); }
+	}
+	const FName Pathway = Adam->AssignedPathway;
+	for (int32 I = 0; I < FMath::Max(0, Params().GuardianCount); ++I)
+	{
+		FPerson P = XWPersonTemplates::RollDefault(World.GetRandom(EXWRandom::Birth));
+		P.Name = XWText::Fmt(TEXT("Name.AdamGuardian"), TEXT("Index"), XWText::Int(I + 1));
+		P.Rank = ESequenceRank::Angel;   // 两位真的天使（世界构造第 1 层收尾）；天使寿命 2000 年，一局守得住
+		P.AssignedPathway = Pathway;
+		P.BoundReason = GetDivinityThreshold(ESequenceRank::Angel);
+		P.DivinityCap = P.BoundReason;
+		P.State = EPersonState::OnMap;
+		const int32 Spot = Spots.IsValidIndex(I) ? Spots[I] : Cage;
+		P.TileIndex = Spot;
+		P.MaxMovement = 0.0f;   // 守在那里，不离开
+		P.MovementLeft = 0.0f;
+		const FPersonHandle H = World.GetEntities().AddUnaffiliatedPerson(MoveTemp(P));
+		if (!H.IsSet()) { continue; }
+		if (!World.PlacePersonAt(H, Spot) && Spot != Cage) { World.PlacePersonAt(H, Cage); }
+		if (FPerson* Spawned = World.GetEntities().FindPerson(H)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }   // 理性从池里划（`C0-01`）
+		World.AdamState.Guardians.Add(H);
+	}
+	UE_LOG(LogTemp, Display, TEXT("[XW] Adam's prison at tile %d, %d guardians"), Cage, World.AdamState.Guardians.Num());
+}
+
+bool IsFreed(const FXWWorld& World) { return World.AdamState.bFreed; }
+
+bool IsCaged(const FXWWorld& World) { return AdamOf(World) != nullptr && !World.AdamState.bFreed; }
+
+bool IsGuardian(const FXWWorld& World, FPersonHandle Person) { return Person.IsSet() && World.AdamState.Guardians.Contains(Person); }
+
+bool IsImmobile(const FXWWorld& World, FPersonHandle Person)
+{
+	return (Person == World.Adam && Person.IsSet() && !World.AdamState.bFreed) || IsGuardian(World, Person);
+}
+
+bool TryRescueHero(FXWWorld& World, FPersonHandle Victim)
+{
+	if (!Victim.IsSet() || Victim != World.GetProtagonist() || !IsCaged(World)) { return false; }
+	if (World.GetCurrentTurn() < World.AdamState.RescueReadyTurn) { return false; }
+	FPerson* Hero = World.GetEntities().FindPerson(Victim);
+	FPerson* Adam = AdamOf(World);
+	if (!Hero || !Adam) { return false; }
+	const float Give = FMath::Min(Hero->DivinityCap * FMath::Clamp(Params().RescueShare, 0.0f, 1.0f), Adam->BoundReason);
+	if (Give <= 0.0f) { return false; }
+	Adam->BoundReason -= Give;   // 亚当把自己的神性灌给他（神性不绑理性，两边一减一加）
+	Hero->BoundReason = Give;
+	Hero->bIncapacitated = false;
+	Hero->DownedTurn = INDEX_NONE;
+	World.AdamState.RescueReadyTurn = World.GetCurrentTurn() + FMath::Max(1, Params().RescueCooldown);
+	XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, Victim);
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: Adam poured %.0f divinity into the protagonist (hidden by Nyarlathotep)"), World.GetCurrentTurn(), Give);
+	return true;
+}
+
+bool Free(FXWWorld& World, FCivilizationHandle Civ)
+{
+	if (!IsCaged(World) || !Civ.IsSet() || !World.GetEntities().FindCivilization(Civ)) { return false; }
+	World.AdamState.bFreed = true;
+	World.AdamState.FreedTurn = World.GetCurrentTurn();
+	World.GetEntities().ReassignPerson(World.Adam, Civ);   // 入籍：他是自由行动的臣子，不用神授（世界构造第 1 层第二轮）
+	if (FPerson* Adam = AdamOf(World)) { Adam->MaxMovement = World.ComputeMaxMovement(*Adam); Adam->MovementLeft = Adam->MaxMovement; }
+	XWNyarlathotep::Hide(World, ENyarHidden::AdamFreed, World.Adam);   // 犹格不知道
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: Adam was freed and joined civ %d"), World.GetCurrentTurn(), Civ.Index);
+	return true;
+}
+
+void TickYear(FXWWorld& World)
+{
+	if (!IsCaged(World) || Params().LeakDivinity <= 0.0f) { return; }
+	const FPersonHandle Hero = World.GetProtagonist();
+	if (!World.GetEntities().FindPerson(Hero)) { return; }
+	XWHoldings::Earn(World, FHolder::AccountOf(Hero), EYieldType::Divinity, Params().LeakDivinity, TEXT("AdamLeak"));
+	XWNyarlathotep::Hide(World, ENyarHidden::AdamLink, Hero);
+}
+
+}

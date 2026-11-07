@@ -142,7 +142,7 @@ namespace
 		const FPersonHandle Hero = World.GetProtagonist();
 		const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
 		if (!CivData) { return; }
-		if (bYear)   // 看面板：王最不信的二级官
+		if (bYear)   // 万子同感（亚当借的）：王最不信的二级官
 		{
 			FPersonHandle Pick;
 			float Lowest = BIG_NUMBER;
@@ -158,7 +158,7 @@ namespace
 			C.Target = Pick;
 			if (Pick.IsSet() && Unlocked(World, C, TEXT("YogPanel"))) { Issue(World, C, TEXT("YogPanel")); }
 		}
-		// 亲临：本国在探索的队伍（一个差事一次）；拨动命运：本国最险的差事（败露几率最高）
+		// 无所不知：本国在探索的队伍（一个差事一次）；血脉牵引（亚当借的）：本国最险的差事（败露几率最高）
 		const FErrand* Riskiest = nullptr;
 		float Risk = -1.0f;
 		for (const FErrand& E : World.Errands.List)
@@ -304,10 +304,6 @@ bool Begin(FXWWorld& World)
 	const EYogStartResult Found = XWYogStart::Found(World, Sites[0], XWYogStart::SuggestCityName(World));
 	if (Found != EYogStartResult::Ok) { UE_LOG(LogTemp, Error, TEXT("[XW.Auto] cannot found the Yog capital: %s"), GetYogStartResultId(Found)); return false; }
 	World.bAutopilot = true;
-	FXWCommand C;
-	C.Verb = ECommandVerb::SetInnerVoice;
-	C.bFlag = true;
-	Issue(World, C, TEXT("SetInnerVoice"));
 	UE_LOG(LogTemp, Display, TEXT("[XW.Auto] Yog capital founded at tile %d; autopilot on"), Sites[0]);
 	return true;
 }

@@ -104,6 +104,7 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::ItemSold:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.ItemSold"));
 	case EWorldEventKind::ItemAuctioned:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.ItemAuctioned"));
 	case EWorldEventKind::Born:                return XWText::Ptr(TEXT("Enum.EWorldEventKind.Born"));
+	case EWorldEventKind::Unsealed:            return XWText::Ptr(TEXT("Enum.EWorldEventKind.Unsealed"));
 	case EWorldEventKind::BecameLovers:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.BecameLovers"));
 	case EWorldEventKind::CivMet:              return XWText::Ptr(TEXT("Enum.EWorldEventKind.CivMet"));
 	case EWorldEventKind::Married:             return XWText::Ptr(TEXT("Enum.EWorldEventKind.Married"));
@@ -211,6 +212,7 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::ItemSold: return TEXT("ItemSold");
 	case EWorldEventKind::ItemAuctioned: return TEXT("ItemAuctioned");
 	case EWorldEventKind::Born: return TEXT("Born");
+	case EWorldEventKind::Unsealed: return TEXT("Unsealed");
 	case EWorldEventKind::BecameLovers: return TEXT("BecameLovers");
 	case EWorldEventKind::CivMet: return TEXT("CivMet");
 	case EWorldEventKind::Married: return TEXT("Married");

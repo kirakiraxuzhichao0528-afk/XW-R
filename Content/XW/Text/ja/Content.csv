@@ -17,6 +17,10 @@ God.Scale.AncientCiv,ヴァルーシア
 God.Scale.God,イグ
 God.Scale.Name,イグ
 God.Scale.Trait,捨身不死・蛻尽還生
+God.Shub.AncientCiv,千子の森
+God.Shub.God,シュブ＝ニグラス
+God.Shub.Name,黒山羊
+God.Shub.Trait,黒山羊・千の仔の母
 God.Slumber.AncientCiv,ルルイエ
 God.Slumber.God,クトゥルフ
 God.Slumber.Name,クトゥルフ
@@ -43,6 +47,7 @@ Item.TreasureMap,秘蔵の神啓
 Item.BlueprintCopy,図面の写し
 Item.BlueprintCopy.Of,図面の写し・{Grade} 級「{Name}」
 Name.Adam,アダム
+Name.AdamGuardian,看守の天使{Index}
 Name.CityNew,{Civ}新都市
 Name.CityNumbered,{Civ}第{Number}都市
 Name.DefaultCapital,門扉

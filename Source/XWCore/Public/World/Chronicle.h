@@ -88,6 +88,7 @@ enum class EChronicleKind : uint8
 	Auction,           // 拍卖会开拍（第一版落地 L9c T5）：主角名 = 拍卖会的名字、Count = 成交几件、Amount = 成交总价、对方名 = 最贵的那一件（谁、多少钱）
 	YogMadness,        // 犹格失智，世界归于虚无（2.0 落地 B0-5）：主角名 = 犹格
 	AzathothWakes,     // 阿撒托斯苏醒（B0-7）
+	Unsealed,          // 主角的禁制解开（2.0 落地 B1-5）：Person、主角名
 
 	Num
 };

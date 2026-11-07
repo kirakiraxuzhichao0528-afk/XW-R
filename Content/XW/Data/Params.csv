@@ -625,9 +625,13 @@ Oracle,OfferBelieverRespect,3,献上一个人：信这位神的本国人对王�
 Oracle,OfferOtherResentment,5,献上一个人：信别的神的本国人对王怨恨 +
 Oracle,OfferWillingResentment,10,献上心甘情愿的人：在乎他的人对王怨恨 +（不心甘情愿的照关系事件表「献祭」）
 Oracle,CareLine,40,神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（L9c-E1 从代码挪来，数不变）
+Adam,LeakDivinity,20,亚当在囚时每年往主角个人账透多少神性（2.0 落地 B1-8，占位）
+Adam,RescueShare,0.5,主角神性掉到 0 时亚当灌回主角神性上限的几成（从亚当自己的神性里出；B1-8，占位）
+Adam,RescueCooldown,10,亚当救过主角一次以后过几年才能再救（B1-8，占位）
+Adam,GuardianCount,2,看守亚当囚笼的天使几位（世界构造第 1 层收尾：两位真的天使）
 YogAbilities,StartDivinity,300,开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；权能花它；占位）
-YogAbilities,PresenceRadius,3,犹格·索托斯的能力：亲临那一片的半径（格；第一版落地 L5f，占位）
-YogAbilities,PresenceGaze,10,犹格·索托斯的能力：亲临时那一片主流信仰的神（不是本国的神）对主角的注视度 +（占位）
+YogAbilities,PresenceRadius,3,权能「无所不知」那一片的半径（格；2.0 落地 B1-6，占位）
+YogAbilities,PresenceGaze,10,权能「无处不在」真身落地那一片主流信仰的神（不是本国的神）对主角的注视度 +（2.0 落地 B1-6：有人看见；占位）
 Factions,HateLine,20,派系（第一版落地 L3d-5）：每年年头本国二级职位与城主里，对王的恨到这个、或意愿低于下一项的人入派系
 Factions,WillLine,-10,见上
 Factions,GlueHate,10,黏合剂：和某个成员是结义、配偶、恋人、挚友的，恨到这个就入

@@ -20,6 +20,10 @@ God.Scale.God,伊格
 God.Scale.Name,伊格
 God.Scale.Trait,舍身不死·蜕尽还生
 
+God.Shub.AncientCiv,千子之林
+God.Shub.God,莎布·尼古拉斯
+God.Shub.Name,黑山羊
+God.Shub.Trait,黑山羊·千子之母
 God.Slumber.AncientCiv,拉莱耶
 God.Slumber.God,克苏鲁
 God.Slumber.Name,克苏鲁
@@ -55,6 +59,7 @@ Item.BlueprintCopy,图纸抄本
 Item.BlueprintCopy.Of,图纸抄本·{Grade} 级「{Name}」
 
 Name.Adam,亚当
+Name.AdamGuardian,看守天使{Index}
 
 Name.CityNew,{Civ}新城
 

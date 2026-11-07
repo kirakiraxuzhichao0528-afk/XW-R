@@ -55,6 +55,7 @@ ChronicleText.WonderBuilt,第 {Turn} 年，「{Civ}」在「{Subject}」建成�
 ChronicleText.BarrierLifted,第 {Turn} 年，犹格撤去了屏障（{Subject}），外神从此可以降临。
 ChronicleText.YogMadness,第 {Turn} 年，{Subject}的理性跌破了理智线：两层屏障一齐撤去，世界归于虚无。
 ChronicleText.AzathothWakes,第 {Turn} 年，四位外神同时立在大地上，阿撒托斯醒了。
+ChronicleText.Unsealed,第 {Turn} 年，{Subject}身上的禁制解开了：别国出了一位准神，被救出的亚当也在世上。
 ChronicleText.OracleDealt,第 {Turn} 年，{Subject}向「{Civ}」降下神谕{Other}。
 ChronicleText.OracleFulfilled,第 {Turn} 年，「{Civ}」完成了{Subject}的神谕{Other}。
 ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。

@@ -210,6 +210,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::YogFate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.YogFate"));
 	case ECommandVerb::Grant:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Grant"));
 	case ECommandVerb::LockPost:            return XWText::Ptr(TEXT("Enum.ECommandVerb.LockPost"));
+	case ECommandVerb::YogOmnipresence:     return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmnipresence"));
 	default:                                return TEXT("?");
 	}
 }
@@ -306,6 +307,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::YogFate: return TEXT("YogFate");
 	case ECommandVerb::Grant: return TEXT("Grant");
 	case ECommandVerb::LockPost: return TEXT("LockPost");
+	case ECommandVerb::YogOmnipresence: return TEXT("YogOmnipresence");
 	default: return TEXT("?");
 	}
 }
@@ -741,7 +743,7 @@ namespace
 			if (XWBattleState::FindZoneOf(World, A) == INDEX_NONE) { return Fail(TEXT("NotInBattle"), XWText::Str(TEXT("Command.NotInBattle"))); }
 			return XWBattle::IsTurnOf(World, A) ? Ok() : FromAttack(EAttackResult::NotYourTurn);
 		case ECommandVerb::Sacrifice: return XWOracles::CheckOffer(World, C);   // 献上（第一版落地 L5b：王下，当场完成）
-		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
+		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence:
 			return XWYogAbilities::Check(World, C);
 		case ECommandVerb::Grant: case ECommandVerb::LockPost:   // 神授、锁岗（L9c）：主角对本国成年人
 		{
@@ -1001,7 +1003,7 @@ namespace
 			if (FPerson* P = World.GetEntities().FindPerson(A)) { P->bStandby = true; }
 			return Ok();
 		case ECommandVerb::Sacrifice: return XWOracles::Offer(World, C);
-		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate:
+		case ECommandVerb::SetInnerVoice: case ECommandVerb::YogPanel: case ECommandVerb::YogPresence: case ECommandVerb::YogFate: case ECommandVerb::YogOmnipresence:
 			return XWYogAbilities::Execute(World, C);
 		case ECommandVerb::Grant: case ECommandVerb::LockPost:
 		{

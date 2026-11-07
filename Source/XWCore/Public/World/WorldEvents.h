@@ -122,6 +122,7 @@ enum class EWorldEventKind : uint8
 	ItemSold,           // 卖给城：Person 卖的人，City，Id，Amount（L8c6b）
 	ItemAuctioned,      // 拍卖会成交：Person 买方，Other 卖方，Civ 买方的国，Id 道具种类（奇珍、原件写资源、术式 Id），Amount 成交价（第一版落地 L9c T5）
 	Born,               // 生了孩子：Person 孩子，Other 母亲，City 生在哪座城（神的专属区域「深潮圣所」听它，神的专属区域）
+	Unsealed,           // 主角的禁制解开：Person 主角，Id 给的那条神赐（2.0 落地 B1-5；众神时代 B9 读）
 	Num
 };
 

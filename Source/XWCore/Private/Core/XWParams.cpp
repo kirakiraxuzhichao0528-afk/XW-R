@@ -58,6 +58,7 @@
 #include "World/DivinityFlow.h"
 #include "World/ReasonPool.h"
 #include "World/Errands.h"
+#include "World/Adam.h"
 #include "World/Documents.h"
 #include "Entity/Personality.h"
 #include "World/Network.h"
@@ -450,6 +451,14 @@ namespace
 		V.Field(TEXT("StartDivinity"), P.StartDivinity);
 		V.Field(TEXT("PresenceRadius"), P.PresenceRadius);
 		V.Field(TEXT("PresenceGaze"), P.PresenceGaze);
+	}
+
+	void Visit(FAdamParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("LeakDivinity"), P.LeakDivinity);
+		V.Field(TEXT("RescueShare"), P.RescueShare);
+		V.Field(TEXT("RescueCooldown"), P.RescueCooldown);
+		V.Field(TEXT("GuardianCount"), P.GuardianCount);
 	}
 
 	void Visit(FOracleParams& P, FXWParamVisitor& V)
@@ -1336,6 +1345,7 @@ namespace
 			MakeEntry<FStoryParams>(TEXT("Story")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
 			MakeEntry<FYogAbilityParams>(TEXT("YogAbilities")),
+			MakeEntry<FAdamParams>(TEXT("Adam")),
 			MakeEntry<FDossierParams>(TEXT("Dossier")),
 		};
 		return List;
@@ -1544,4 +1554,5 @@ XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FStoryParams)
 XW_DEFINE_PARAMS(FOracleParams)
 XW_DEFINE_PARAMS(FYogAbilityParams)
+XW_DEFINE_PARAMS(FAdamParams)
 XW_DEFINE_PARAMS(FDossierParams)

@@ -14,76 +14,86 @@ struct FCommandResult;
 
 /**
  * ============================================================================
- * 主角的犹格·索托斯的能力（第一版落地 L5f，卡 `DevDocs/2-Systems/COURT/王的精力与威望.md`「主角的特殊能力」）
+ * 主角的权能（2.0 落地 B1-6、B1-7；总纲「门之钥途径的权能」，卡 `DevDocs/2-Systems/COURT/王的威望与权能.md`）
  * ============================================================================
  *
- * 能力只换来「知道」，不体现在战斗力上；按主角的序列开放，代价写在能力表 `YogAbilities.csv`（序列表骨架登记的小表）：
- *   开局   心声（全局开关，免费）；存档读档是普通的存档读档，不算能力（回溯、回望、预兆 2026-10-26 用户定删了）
- *   信徒   看面板（这一回合那个人的面板全开）
- *   司祭   亲临（这一回合一片地方全开视野）
- *   主教   拨动命运（一桩差事、神谕、探索的下一次判定往好的一边推一档）
- *   天使   开门（第一版不做）
- * 花神事精力走指令层的关卡（`XWAuthority` 的花费查询）；冷却、主角受损由这里写。
+ * 主角开局就是门之钥准神，权能开局全有，用一次花主角个人账的神性（`YogAbilities.csv` 的 `Divinity`，B0-8）：
+ *   无所不知  看有本国臣子的那一格：这一年那一片全开视野，那里的人面板全开、看得到心声（只是视角，不动世界）
+ *   无处不在  真身瞬移到有本国臣子的那一格：有人看见（那一片主流信仰的神注视他），能被刺杀；小空间开会 C2 做
+ *   万门归一  终极权能：要开神话形态，改地图 B9 做（表里一行，`Later`）
+ * 亚当在囚时借给主角两项（`Owner` = Adam，`XWAdam::IsCaged`；救出后不借，汇总第 15 条甲）：
+ *   万子同感  看一个人：这一年他的面板全开、看得到心声
+ *   血脉牵引  一桩本国正在办的差事、神谕、探索，下一次判定往好的一边推一档
+ * 千子归巢是亚当自己的大招（`Later`，改地块 B9 做）。
+ * 解封（B1-5）：别国有一位活着的准神、亚当已救出，那一年主角的术式解封，从犹格的神赐里挑一条放进神赐槽。
  * ============================================================================
  */
 
-/** 能力（表里写英文 Id；⚠️ 存档里冷却按下标存：只往后加） */
+/** 权能（表里写英文 Id；⚠️ 存档里冷却按下标存：只往后加） */
 enum class EYogAbility : uint8
 {
-	InnerVoice = 0,   // 心声
-	Panel,            // 看面板
-	Presence,         // 亲临
-	Fate,             // 拨动命运
-	Door,             // 开门（第一版不做）
+	Omniscience = 0,   // 无所不知
+	Omnipresence,      // 无处不在
+	AllGates,          // 万门归一（B9）
+	KinSense,          // 万子同感（亚当的，在囚时借给主角）
+	BloodPull,         // 血脉牵引（亚当的，在囚时借给主角）
+	ThousandHome,      // 千子归巢（亚当的大招，B9）
+	Num
+};
+
+/** 权能是谁的 */
+enum class EYogAbilityOwner : uint8
+{
+	Hero = 0,
+	Adam,
 	Num
 };
 
 XWCORE_API const TCHAR* GetYogAbilityId(EYogAbility Ability);
 XWCORE_API const TCHAR* GetYogAbilityName(EYogAbility Ability);
+XWCORE_API const TCHAR* GetYogAbilityOwnerId(EYogAbilityOwner Owner);
 
-/** 能力表的一行（`YogAbilities.csv`） */
+/** 权能表的一行（`YogAbilities.csv`） */
 struct FYogAbilityDef
 {
 	EYogAbility Ability = EYogAbility::Num;
-	/** 主角到这一阶才开放 */
-	ESequenceRank Rank = ESequenceRank::Mortal;
-	/** 冷却（回合；0 = 没有） */
+	/** 主角的，还是亚当的（亚当在囚时借给主角） */
+	EYogAbilityOwner Owner = EYogAbilityOwner::Hero;
+	/** 冷却（年；0 = 没有） */
 	int32 Cooldown = 0;
 	/** 主角受损：心境「恐惧」+ */
 	float Terror = 0.0f;
 	/** 用一次花多少神性，从主角的个人账扣（2.0 落地 B0-8，世界构造第四节第三轮；占位） */
 	float Divinity = 0.0f;
-	/** 第一版不做（开门） */
+	/** 以后做（万门归一、千子归巢：B9） */
 	bool bLater = false;
 	FString DisplayName;
 };
 
-/** 参数（`Params.csv` 的 YogAbilities 段；第一版落地 L5f，占位） */
+/** 参数（`Params.csv` 的 YogAbilities 段；占位） */
 struct FYogAbilityParams
 {
 	/** 开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；占位） */
 	float StartDivinity = 300.0f;
-	/** 亲临：那一片的半径（格） */
+	/** 无所不知：那一片的半径（格） */
 	int32 PresenceRadius = 3;
-	/** 亲临：那一片主流信仰的神（不是本国的神）对主角的注视度 + */
+	/** 无处不在：真身落地那一片主流信仰的神（不是本国的神）对主角的注视度 + */
 	float PresenceGaze = 10.0f;
 };
 
 /** 状态（存档一段 `YogAbilities`） */
 struct FWorldYogAbilities
 {
-	/** 心声开着（顶栏开关 / 快捷键 V；指令 `SetInnerVoice`，进指令日志） */
-	bool bInnerVoice = false;
-	/** 冷却：每种能力从哪一回合起能再用（下标 = `EYogAbility`） */
+	/** 冷却：每种权能从哪一回合起能再用（下标 = `EYogAbility`） */
 	TArray<int32> ReadyTurn;
-	/** 这一回合开了面板的人（回合结束清） */
+	/** 这一年用万子同感看过的人（年末清） */
 	TArray<FPersonHandle> Panels;
-	/** 这一回合亲临的那一格（INDEX_NONE = 没有；回合结束清） */
+	/** 这一年无所不知看的那一格（INDEX_NONE = 没有；年末清） */
 	int32 PresenceTile = INDEX_NONE;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldYogAbilities& S)
 	{
-		Ar << S.bInnerVoice << S.ReadyTurn << S.Panels << S.PresenceTile;
+		Ar << S.ReadyTurn << S.Panels << S.PresenceTile;
 		return Ar;
 	}
 };
@@ -114,29 +124,36 @@ namespace XWYogAbilities
 	XWCORE_API const FYogAbilityDef* Find(EYogAbility Ability);
 
 	// --- 开放与冷却 ---
-	/** 主角的序列到了这一阶（开门第一版永远不开） */
+	/** 主角现在能用：主角的权能开局就有；亚当的要亚当在囚；以后做的永远不开 */
 	XWCORE_API bool IsUnlocked(const FXWWorld& World, EYogAbility Ability);
 	/** 还要等几回合（0 = 能用） */
 	XWCORE_API int32 GetCooldownLeft(const FXWWorld& World, EYogAbility Ability);
 
-	// --- 指令（`SetInnerVoice`、`YogPanel`、`YogPresence`、`YogFate`，只有主角下）---
+	// --- 指令（`YogPresence` 无所不知、`YogOmnipresence` 无处不在、`YogPanel` 万子同感、`YogFate` 血脉牵引，只有主角下）---
 	XWCORE_API FCommandResult Check(const FXWWorld& World, const FXWCommand& Command);
 	XWCORE_API FCommandResult Execute(FXWWorld& World, const FXWCommand& Command);
 
-	// --- 心声 ---
+	// --- 心声：只看得到这一年无所不知、万子同感看过的人（总纲：心声不是免费的全局开关） ---
+	/** 这一年用过能看心声的权能（界面判断要不要画心声） */
 	XWCORE_API bool IsInnerVoiceOn(const FXWWorld& World);
-	/** 他心里（人物面板「他心里」一栏）：心声关着返回 false */
+	/** 他心里（人物面板「他心里」一栏）：这一年没看过他返回 false */
 	XWCORE_API bool GetInnerView(const FXWWorld& World, FPersonHandle Person, FInnerView& Out);
 
-	// --- 看面板、亲临：不受情报层限制 ---
+	// --- 看到的：不受情报层限制 ---
 	XWCORE_API bool IsPanelOpen(const FXWWorld& World, FPersonHandle Person);
-	/** 这一回合这个人的一切玩家都看得到（开了面板，或在亲临的那一片里） */
+	/** 这一年这个人的一切玩家都看得到（万子同感看过，或在无所不知的那一片里） */
 	XWCORE_API bool IsRevealed(const FXWWorld& World, FPersonHandle Person);
-	/** 这一格在亲临的那一片里 */
+	/** 主角真身在这一格旁边（无处不在落地后就在那里；探索时由玩家亲自选读它） */
 	XWCORE_API bool IsPresentAt(const FXWWorld& World, int32 Tile);
-	/** 亲临给这个文明加的视野（视野刷新时并进去；不是主角的文明不加） */
+	/** 无所不知给这个文明加的视野（视野刷新时并进去；不是主角的文明不加） */
 	XWCORE_API void AddPresenceSight(const FXWWorld& World, FCivilizationHandle Civ, TSet<int32>& InOutTiles);
 
-	/** 回合结束：清这一回合的面板、亲临 */
+	/** 这一格有没有本国臣子（本国的城、或站着本国的人）：无所不知、无处不在只能对这样的格用 */
+	XWCORE_API bool HasSubjectAt(const FXWWorld& World, int32 Tile);
+
+	/** 解封（B1-5）：主角的术式还封着、亚当已救出、别国有一位活着的准神 → 解封并给一条犹格的神赐。@return 这一次解封了 */
+	XWCORE_API bool TickUnseal(FXWWorld& World);
+
+	/** 年末：清这一年的看过的人、无所不知的那一格 */
 	XWCORE_API void TickTurn(FXWWorld& World);
 }

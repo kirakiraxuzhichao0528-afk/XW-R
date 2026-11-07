@@ -3,6 +3,7 @@
 // 出手（ER-6-11d d2-d，规格 07「出手」）：主动术式 → 普攻 → 追击，挨打的一方当场援护 / 反击，普攻完成派发触发器；
 // 伤害统一走 ComputeHit / ApplyHit（术式伤害也一样），持续效果每回合跳一次。
 
+#include "World/Adam.h"
 #include "World/Aptitude.h"
 #include "World/Combat.h"
 #include "World/EffectHost.h"
@@ -564,7 +565,8 @@ bool ApplyHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Damage, b
 	if (OutDealt) { *OutDealt = Damage; }
 	const FPerson* Attacker = World.GetEntities().FindPerson(A);
 	const bool bByYog = Attacker && Attacker->Civilization.IsSet() && World.IsPlayerControlled(Attacker->Civilization);   // 开国者的注视保护不算（B-a）
-	const bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams, bByYog);
+	bool bDowned = ApplyDamage(*Victim, Damage, World.CombatParams, bByYog);
+	if (bDowned && XWAdam::TryRescueHero(World, B)) { bDowned = false; }   // 主角要倒下：在囚的亚当把神性灌给他，救一次（2.0 落地 B1-8）
 	if (Damage > 0.0f)
 	{
 		// 最近发生的事（AI b5）：在城里挨打的是守军 = 城防挨打

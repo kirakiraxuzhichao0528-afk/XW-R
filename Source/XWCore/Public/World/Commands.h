@@ -127,10 +127,10 @@ enum class ECommandVerb : uint8
 	RevokePolicy,    // 撤国策：Id（立满最短年限；在推的就是不推了）（文明的指令，王下；L3d-2）
 	NameHeir,        // 立储：Target（本国成年人；一国一位）（文明的指令，王下；派系联名上书的要求，L3d-5）
 	ExploreChoose,   // 探索这一章选哪一项：Amount（探索点 Id）· Id（选择；Withdraw = 撤回）（文明的指令；主角在队里亲自选、关键处朱批照办，第一版落地 L5d）
-	SetInnerVoice,   // 心声开关：bFlag（true = 开）；免费，只有主角下（文明的指令；第一版落地 L5f，走指令层是为了进指令日志、重放一致）
-	YogPanel,        // 看面板：Target（这一回合他的面板全开，不受情报层限制）（犹格·索托斯的能力，只有主角下；L5f）
-	YogPresence,     // 亲临：Tile（这一回合那一片全开视野与情报，正在那里探索的队伍由玩家亲自选）（L5f）
-	YogFate,         // 拨动命运：Slot（差事 Id；神谕、探索的差事也是）——下一次判定往好的一边推一档（L5f）
+	SetInnerVoice,   // 保留：C3 界面重做时删。2.0 落地 B1-6 起心声并进无所不知、万子同感，这条指令一律 BadVerb
+	YogPanel,        // 万子同感（亚当在囚时借给主角）：Target（这一年他的面板全开、看得到心声，不受情报层限制）（只有主角下；2.0 落地 B1-7）
+	YogPresence,     // 无所不知：Tile（有本国臣子的那一格；这一年那一片全开视野，那里的人面板、心声全开）（权能；2.0 落地 B1-6）
+	YogFate,         // 血脉牵引（亚当在囚时借给主角）：Slot（差事 Id；神谕、探索的差事也是）——下一次判定往好的一边推一档（2.0 落地 B1-7）
 	CaptureFallen,   // 俘获：Target（同一格倒下的敌人、身边投降的敌人或本国的逃犯）；押进本国离那一格最近的城，成了囚（个人的指令；第一版落地 L7b）
 	MarketBuy,       // 在集市买：Item（挂在集市上的：城库里的、寄卖的；L9c 交易第二轮起本国、同盟、开放边界的集市不用走过去）；或 Id（奇珍、战略资源）+ City + Amount（份数）；用自己的金币，Slot = 1 用他管的那座城的库（只有王与城主，买到的进国库；L9c 货物流通收拢 G4）（个人的指令；第一版落地 L8c6b，`XWMarket`）
 	MarketSell,      // 卖给城：Item（身上带着的）；卖给本国他所在或身边那座城，城库出钱（个人的指令；L8c6b）
@@ -141,6 +141,7 @@ enum class ECommandVerb : uint8
 	AuctionBid,      // 出价（拍卖会，L9c T5）：Slot（拍品 Id）· Amount（出价，0 = 撤回）· Tile（拿什么付：0 自己的钱 · 1 他管的那座城的库）· Target（拍到了送给谁，可空，只能用自己的钱）；开拍时第二高价成交（个人的指令）
 	Grant,           // 神授（L9c，只有主角下）：Target（本国成年人）· bFlag（true 神授 / false 撤回，撤回连锁岗一起解）
 	LockPost,        // 锁岗（L9c，神授的一种，只有主角下）：Target（本国城里有地块或专家岗的人）· bFlag（true 锁 / false 解）
+	YogOmnipresence, // 无处不在：Tile（有本国臣子的那一格）——主角真身瞬移过去（权能，只有主角下；2.0 落地 B1-6）
 
 	Num
 };

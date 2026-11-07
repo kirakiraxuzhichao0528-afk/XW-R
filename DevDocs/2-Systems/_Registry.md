@@ -75,12 +75,12 @@
 
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| [YOG.CivBirth](GODS/开局与建国.md) | 开局与建国 | L3 |  | XWCore: World/CivilizationBirth<br>XWCore: World/Camps<br>XWCore: World/YogStart | Params.csv#CivBirth<br>Params.csv#Camps<br>Params.csv#YogStart<br>Protagonist.json | 重做 | 在跑 |
+| [YOG.CivBirth](GODS/开局与建国.md) | 开局与建国 | L3 |  | XWCore: World/CivilizationBirth<br>XWCore: World/Camps<br>XWCore: World/YogStart<br>XWCore: World/Adam | Params.csv#CivBirth<br>Params.csv#Camps<br>Params.csv#YogStart<br>Params.csv#Adam<br>Protagonist.json | 重做 | 在跑 |
 | [YOG.Faith](GODS/信仰.md) | 信仰 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 部分 |
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
 | [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow | Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow | 重做 | 在跑 |
 | [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Params.csv#Oracle | 重做 | 在跑 |
-| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods |  | 重做 | 在跑 |
+| [YOG.OuterGods](GODS/外神.md) | 外神 | L3 |  | XWCore: World/OuterGods<br>XWCore: World/Nyarlathotep |  | 重做 | 在跑 |
 
 ## DRIVE · 驱动（6）
 

@@ -1,24 +1,30 @@
 ﻿# 主角的犹格·索托斯的能力（第一版落地 L5f）的文字：能力名、指令名、拦下的原因、神谕旁的心声。能力名都是占位（王的精力与威望卡）
 Key,Text
-Enum.EYogAbility.InnerVoice,心声
-Enum.EYogAbility.Panel,洞察
-Enum.EYogAbility.Presence,亲临
-Enum.EYogAbility.Fate,拨动命运
-Enum.EYogAbility.Door,开门
-Enum.ECommandVerb.SetInnerVoice,心声开关
-Enum.ECommandVerb.YogPanel,洞察
-Enum.ECommandVerb.YogPresence,亲临
-Enum.ECommandVerb.YogFate,拨动命运
+Enum.ECommandVerb.SetInnerVoice,心声开关（已停用）
+Enum.ECommandVerb.YogPanel,万子同感
+Enum.ECommandVerb.YogPresence,无所不知
+Enum.ECommandVerb.YogFate,血脉牵引
 Enum.ECommandVerb.Grant,神授
 Enum.ECommandVerb.LockPost,锁定岗位
-Yog.Locked,主角到{Rank}才有这个能力
+Enum.EYogAbility.Omniscience,无所不知
+Enum.EYogAbility.Omnipresence,无处不在
+Enum.EYogAbility.AllGates,万门归一
+Enum.EYogAbility.KinSense,万子同感
+Enum.EYogAbility.BloodPull,血脉牵引
+Enum.EYogAbility.ThousandHome,千子归巢
+Enum.ECommandVerb.YogOmnipresence,无处不在
+Yog.NotLent,亚当已不在囚笼里，这项权能不再借给你
+Yog.NoSubject,那里没有本国的臣子
+Yog.AlreadyThere,你已经在那里了
+Yog.InBattle,交战中不能离开
+Yog.NoLanding,那里没有落脚的地方
 Yog.Cooldown,冷却剩余 {Turns} 年
 Yog.NoDivinity,个人账上的神性不够（要 {Need}）
 Yog.Later,暂未开放
 Yog.NoPerson,没有该人物
-Yog.PanelAlreadyOpen,今年已对此人使用过洞察
+Yog.PanelAlreadyOpen,今年已对此人用过万子同感
 Yog.BadTile,地图上没有该地块
-Yog.AlreadyPresent,今年已亲临过一处
+Yog.AlreadyPresent,今年已用过无所不知
 Yog.NoErrand,这不是本国正在办的差事
 Yog.NothingToNudge,这桩差事办没办成看走没走到，没有能拨的判定
 Yog.AlreadyNudged,该事的命运已拨动过，尚未揭晓

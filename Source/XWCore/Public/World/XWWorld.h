@@ -57,6 +57,8 @@
 #include "World/Era.h"
 #include "World/Authority.h"
 #include "World/YogAbilities.h"
+#include "World/Adam.h"
+#include "World/Nyarlathotep.h"
 #include "World/Edicts.h"
 #include "World/Memorials.h"
 #include "World/Factions.h"
@@ -324,16 +326,10 @@ public:
 	 * ⚠️ 要在文明都建好之后调 —— 神与文明的绑定是双向的。
 	 */
 	/**
-	 * {E}{E} 亚当的囚笼 —— **深海海底的一格**（用户 2026-09-19 定）。
-	 *
-	 * 世界观：他被囚禁在某个深海的海底，为的是让他一直生孩子。
-	 *
-	 * {W} 挑法：从地图中心螺旋往外，优先取**四周全是水**的大洋格 ——
-	 *    {E} 贴着岸的那种不叫深海；找不到就退回任意一块大洋。
-	 *
-	 * @return 地块下标；{W} 整张图没有大洋时返回 `INDEX_NONE`
+	 * 造亚当（2.0 落地 B1-8）：黑山羊途径的准神，囚在理性之树投影正中那一格（`XWAdam::FindTreeRootTile`），移动力 0；
+	 * 两位看护者守在边上（`XWAdam::SeedGuardians`）。真开局调一次；场景用 `{"Do":"SpawnAdam"}`。已经有亚当就不再造
 	 */
-	int32 FindAdamCageTile() const;
+	void SpawnAdam();
 
 	// -----------------------------------------------------------------
 	// ⭐⭐ 出生池 —— 亚当先把工坊里做好的那批人生出来（S5，2026-09-20）
@@ -839,6 +835,10 @@ public:
 	FWorldEra Era;
 	/** 主角的犹格·索托斯的能力：心声开关、冷却、这一回合开的面板、看过的预兆、亲临的那一格、回望过的事（第一版落地 L5f；读写走 `XWYogAbilities`） */
 	FWorldYogAbilities YogAbilities;
+	/** 亚当：救出没有、还在不在生、看护者、救主角的冷却（2.0 落地 B1-8；读写走 `XWAdam`） */
+	FWorldAdam AdamState;
+	/** 奈亚：藏了什么、附身记录（2.0 落地 B1-10；读写走 `XWNyarlathotep`） */
+	FNyarlathotepState Nyarlathotep;
 	/** 敕令：各国每道敕令上次下的回合、年号、谋划、过审许诺（第一版落地 L3b；读写走 `XWEdicts`） */
 	FWorldEdicts Edicts;
 	/** 奏章：奏章记录、代批的分工、年终奏报比的去年（第一版落地 L3c；读写走 `XWMemorials`） */

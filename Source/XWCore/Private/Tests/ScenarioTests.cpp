@@ -6,6 +6,8 @@
 
 #include "Core/XWText.h"
 #include "Misc/AutomationTest.h"
+#include "World/Adam.h"
+#include "World/Nyarlathotep.h"
 #include "World/Governor.h"
 #include "World/CityYields.h"
 #include "World/Interests.h"
@@ -2223,11 +2225,12 @@ namespace XWScenario
 	/** 三级持有（第一版落地 L4：城库、上交、俸禄、截留与贪、建城规划）的几步 */
 	bool RunRevenueStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
-		// 持有者："City:城名"、"Civ:0"（国库）、人 Id
+		// 持有者："City:城名"、"Civ:0"（国库）、"Account:人"（个人账）、人 Id
 		auto HolderOf = [&Run](const FString& Text)
 		{
 			if (Text.StartsWith(TEXT("City:"))) { const FCityHandle* H = Run.Cities.Find(Text.RightChop(5)); return H ? FHolder::OfCity(*H) : FHolder(); }
 			if (Text.StartsWith(TEXT("Civ:"))) { const int32 C = FCString::Atoi(*Text.RightChop(4)); return Run.CivList.IsValidIndex(C) ? FHolder::Treasury(Run.CivList[C]) : FHolder(); }
+			if (Text.StartsWith(TEXT("Account:"))) { return FHolder::AccountOf(Run.Get(Text.RightChop(8))); }   // 人的个人账（B0-8）
 			return FHolder::OfPerson(Run.Get(Text));
 		};
 		auto YieldOf = [&S]()
@@ -2764,7 +2767,8 @@ namespace XWScenario
 	/** 犹格·索托斯的能力的场景步骤（第一版落地 L5f）：放在独立函数里，RunStep 的 else-if 链太长 MSVC 会报嵌套过深。指令本身走 "Cmd" */
 	bool RunAbilityStep(FRun& Run, int32 Index, const FJsonObject& S, const FString& Do, const FString& Check, const FString& Who)
 	{
-		if (!Do.StartsWith(TEXT("Ability")) && !Check.StartsWith(TEXT("Ability"))) { return false; }
+		const bool bAdamStep = Do == TEXT("SpawnAdam") || Do == TEXT("FreeAdam") || Check == TEXT("Adam") || Check == TEXT("Sealed") || Check == TEXT("NyarHidden");   // 亚当、禁制、奈亚（2.0 落地 B1）
+		if (!Do.StartsWith(TEXT("Ability")) && !Check.StartsWith(TEXT("Ability")) && !bAdamStep) { return false; }
 		auto ErrandId = [&Run, &S]() { const float* Id = Run.Marks.Find(TEXT("#Errand") + S.GetStringField(TEXT("Errand"))); return Id ? (int32)*Id : INDEX_NONE; };
 		if (Do == TEXT("AbilitySecretErrand"))   // 暗中差事对着一个人：{"Do":"AbilitySecretErrand","Name":"监视","Kind":"Watch","Leader":"甲臣","Target":"乙王"}
 		{
@@ -2776,6 +2780,64 @@ namespace XWScenario
 			const int32 Id = XWErrands::Start(Run.World, O, &Why);
 			if (Id == INDEX_NONE) { Run.Fail(Index, TEXT("secret errand failed: ") + Why); return true; }
 			Run.Marks.Add(TEXT("#Errand") + S.GetStringField(TEXT("Name")), (float)Id);
+			return true;
+		}
+		if (Do == TEXT("SpawnAdam"))   // 造亚当（囚在树根，两位看护者；2.0 落地 B1-8）：{"Do":"SpawnAdam","As":"亚当"}
+		{
+			Run.World.SpawnAdam();
+			if (!Run.World.GetEntities().FindPerson(Run.World.Adam)) { Run.Fail(Index, TEXT("Adam was not spawned")); return true; }
+			FString As;
+			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Run.World.Adam); }
+			for (int32 I = 0; I < Run.World.AdamState.Guardians.Num(); ++I) { Run.People.Add(FString::Printf(TEXT("%s#%d"), *(As.IsEmpty() ? FString(TEXT("Adam")) : As), I + 1), Run.World.AdamState.Guardians[I]); }
+			return true;
+		}
+		if (Do == TEXT("FreeAdam"))   // 救出亚当、入籍这一国（B2 的那一仗回调的入口）：{"Do":"FreeAdam","Civ":2,"Expect":true}
+		{
+			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Expect"), bWant);
+			const bool bGot = XWAdam::Free(Run.World, Run.CivList.IsValidIndex(C) ? Run.CivList[C] : FCivilizationHandle());
+			if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("FreeAdam expected %d, got %d"), bWant ? 1 : 0, bGot ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("Adam"))   // {"Check":"Adam","Caged":true,"Freed":false,"Guardians":2,"Tile":"TreeRoot"}
+		{
+			bool bWant = false;
+			if (S.TryGetBoolField(TEXT("Caged"), bWant) && XWAdam::IsCaged(Run.World) != bWant) { Run.Fail(Index, FString::Printf(TEXT("Adam caged expected %d"), bWant ? 1 : 0)); }
+			if (S.TryGetBoolField(TEXT("Freed"), bWant) && XWAdam::IsFreed(Run.World) != bWant) { Run.Fail(Index, FString::Printf(TEXT("Adam freed expected %d"), bWant ? 1 : 0)); }
+			double N = 0.0;
+			if (S.TryGetNumberField(TEXT("Guardians"), N) && Run.World.AdamState.Guardians.Num() != (int32)N) { Run.Fail(Index, FString::Printf(TEXT("guardians expected %d, got %d"), (int32)N, Run.World.AdamState.Guardians.Num())); }
+			FString Where;
+			const FPerson* A = Run.World.GetEntities().FindPerson(Run.World.Adam);
+			if (S.TryGetStringField(TEXT("Tile"), Where) && Where == TEXT("TreeRoot") && (!A || !A->IsOnMap() || A->TileIndex != XWAdam::FindTreeRootTile(Run.World))) { Run.Fail(Index, TEXT("Adam is not at the tree root")); }
+			bool bImmobile = false;
+			if (S.TryGetBoolField(TEXT("Immobile"), bImmobile) && (A ? (A->MaxMovement <= 0.0f) : false) != bImmobile) { Run.Fail(Index, FString::Printf(TEXT("Adam immobile expected %d"), bImmobile ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("Sealed"))   // {"Check":"Sealed","Who":"主角","Is":true,"GodSkill":true}：术式被封；解封后神赐槽里有没有一条
+		{
+			const FPerson* P = Run.Person(Who);
+			if (!P) { Run.Fail(Index, Who + TEXT(" is gone")); return true; }
+			bool bWant = true;
+			if (S.TryGetBoolField(TEXT("Is"), bWant) && P->bSkillsSealed != bWant) { Run.Fail(Index, FString::Printf(TEXT("%s sealed expected %d"), *Who, bWant ? 1 : 0)); }
+			bool bGod = false;
+			if (S.TryGetBoolField(TEXT("GodSkill"), bGod))
+			{
+				bool bHas = false;
+				for (int32 Slot = 0; Slot < FPerson::SkillSlotCount; ++Slot) { if (!XWSignatureSkills::GetGodSkillPathway(P->SkillSlots[Slot]).IsNone()) { bHas = true; } }
+				if (bHas != bGod) { Run.Fail(Index, FString::Printf(TEXT("%s god skill expected %d"), *Who, bGod ? 1 : 0)); }
+			}
+			return true;
+		}
+		if (Check == TEXT("NyarHidden"))   // {"Check":"NyarHidden","Kind":"AdamLink","Is":true}：奈亚藏了这件事没有
+		{
+			const FString Kind = S.GetStringField(TEXT("Kind"));
+			int32 K = INDEX_NONE;
+			for (int32 I = 0; I < (int32)ENyarHidden::Num; ++I) { if (Kind == GetNyarHiddenId((ENyarHidden)I)) { K = I; } }
+			if (K == INDEX_NONE) { Run.Fail(Index, TEXT("unknown hidden kind ") + Kind); return true; }
+			bool bWant = true;
+			S.TryGetBoolField(TEXT("Is"), bWant);
+			if (XWNyarlathotep::IsHidden(Run.World, (ENyarHidden)K) != bWant) { Run.Fail(Index, FString::Printf(TEXT("hidden %s expected %d"), *Kind, bWant ? 1 : 0)); }
 			return true;
 		}
 		if (Do == TEXT("AbilityFate"))   // 拨那一桩：{"Do":"AbilityFate","Who":"主角","Errand":"巡查","Expect":"Ok"}
@@ -3053,7 +3115,7 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("Hurt"))
 		{
-			XWCombat::ApplyDamage(*Run.Person(Who), (float)S.GetNumberField(TEXT("Amount")), Run.World.CombatParams);
+			if (XWCombat::ApplyDamage(*Run.Person(Who), (float)S.GetNumberField(TEXT("Amount")), Run.World.CombatParams)) { XWAdam::TryRescueHero(Run.World, Run.Get(Who)); }   // 同交战里打倒的那一处：主角要倒下时亚当救一次（B1-8）
 			XWMonsters::ResolveDeaths(Run.World);   // 怪物扣空当场死（没有击杀者，不掉；d4-b）
 		}
 		else if (Do == TEXT("Cast"))

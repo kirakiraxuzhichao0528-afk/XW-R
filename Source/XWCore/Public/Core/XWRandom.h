@@ -72,6 +72,8 @@ enum class EXWRandom : uint8
 	Disaster,
 	/** 神谕：支线间隔、三条的抽取、反噬挑人、欺瞒的败露（第一版落地 L5b） */
 	Oracle,
+	/** 奈亚自己的随机流（2.0 落地 B1-10，`C0-04`；附身、挑战争 B8 才用） */
+	Nyarlathotep,
 	Num
 };
 

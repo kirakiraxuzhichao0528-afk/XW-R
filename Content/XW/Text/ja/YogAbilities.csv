@@ -1,24 +1,30 @@
 ﻿# 主人公のヨグ＝ソトースの力（第一版落地 L5f）の文字。能力名はすべて仮置き
 Key,Text
-Enum.EYogAbility.InnerVoice,心の声
-Enum.EYogAbility.Panel,洞察
-Enum.EYogAbility.Presence,臨在
-Enum.EYogAbility.Fate,運命を動かす
-Enum.EYogAbility.Door,門を開く
-Enum.ECommandVerb.SetInnerVoice,心の声の切り替え
-Enum.ECommandVerb.YogPanel,洞察
-Enum.ECommandVerb.YogPresence,臨在
-Enum.ECommandVerb.YogFate,運命を動かす
+Enum.ECommandVerb.SetInnerVoice,心の声の切替（停止中）
+Enum.ECommandVerb.YogPanel,万子同感
+Enum.ECommandVerb.YogPresence,全知
+Enum.ECommandVerb.YogFate,血脈牽引
 Enum.ECommandVerb.Grant,神授
 Enum.ECommandVerb.LockPost,持ち場固定
-Yog.Locked,主人公が{Rank}になるまでこの力は使えない
+Enum.EYogAbility.Omniscience,全知
+Enum.EYogAbility.Omnipresence,遍在
+Enum.EYogAbility.AllGates,万門帰一
+Enum.EYogAbility.KinSense,万子同感
+Enum.EYogAbility.BloodPull,血脈牽引
+Enum.EYogAbility.ThousandHome,千子帰巣
+Enum.ECommandVerb.YogOmnipresence,遍在
+Yog.NotLent,アダムはもう檻の中にいない。この力はもう貸してもらえない
+Yog.NoSubject,そこに自国の臣下はいない
+Yog.AlreadyThere,すでにそこにいる
+Yog.InBattle,交戦中は離れられない
+Yog.NoLanding,そこには降り立つ場所がない
 Yog.Cooldown,あと {Turns} ターン待つ
 Yog.NoDivinity,個人の帳簿の神性が足りない（{Need} 必要）
 Yog.Later,未開放
 Yog.NoPerson,その人物はいない
-Yog.PanelAlreadyOpen,このターンはすでに彼の素性を見た
+Yog.PanelAlreadyOpen,今年はすでにこの人に万子同感を使った
 Yog.BadTile,地図にそのマスはない
-Yog.AlreadyPresent,このターンはすでに一か所に臨在した
+Yog.AlreadyPresent,今年はすでに全知を使った
 Yog.NoErrand,自国で進行中の任務ではない
 Yog.NothingToNudge,この任務の成否はたどり着けたかで決まり、動かせる判定がない
 Yog.AlreadyNudged,この任務の運命はすでに動かした。まだ判定が来ていない

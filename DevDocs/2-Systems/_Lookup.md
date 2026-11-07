@@ -181,6 +181,7 @@
 | `XWCore:World/AIDecisions` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `XWCore:World/AIRules` | [BASE.Weights](DRIVE/规则AI权重表.md) |
 | `XWCore:World/AIUtility` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
+| `XWCore:World/Adam` | [YOG.CivBirth](GODS/开局与建国.md) |
 | `XWCore:World/Aging` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:World/AppeasementKinds` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
 | `XWCore:World/AppeasementRoll` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
@@ -262,6 +263,7 @@
 | `XWCore:World/Mutations` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `XWCore:World/Network` | [BASE.Network](SOCIETY/关系网络.md) |
 | `XWCore:World/NeutralSkillPool` | [OUTER.Skills](GROWTH/术式.md) |
+| `XWCore:World/Nyarlathotep` | [YOG.OuterGods](GODS/外神.md) |
 | `XWCore:World/Obedience` | [AGENT.Obedience](COURT/听令.md) |
 | `XWCore:World/Observation` | [DRIVE.Commands](DRIVE/指令与观察.md) |
 | `XWCore:World/Offices` | [LAND.Governor](COURT/官爵与朋党.md) |

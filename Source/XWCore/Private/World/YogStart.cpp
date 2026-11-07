@@ -281,6 +281,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	}
 	if (FPerson* Spawned = World.GetEntities().FindPerson(Hero)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
 	XWHoldings::Earn(World, FHolder::AccountOf(Hero), EYieldType::Divinity, XWParams::Get<FYogAbilityParams>().StartDivinity, TEXT("Start"));   // 主角个人账开局一笔神性（2.0 落地 B0-8）
+	XWNetwork::SetLabel(World, FNetNode::Of(Hero), FName(TEXT("Ordained")), FNetNode::Of(World.GetGods().FindPlayerGod()), true, TEXT("Start"));   // 受封于犹格（2.0 落地 B1-4）：开局就是准神，下一行设信仰时不算「主教以上改信」掉回司祭
 	XWStances::SetBelief(World, Hero, World.GetGods().FindPlayerGod(), TEXT("Start"));   // 主角信犹格：登记之后走立场入口（重做落地 1c）
 
 	// 主角建城入城：犹格文明不等律令，他当场就是城主（首都城主 = 王；`FoundCityAt` 里的例外）

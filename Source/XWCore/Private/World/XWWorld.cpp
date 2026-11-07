@@ -1,6 +1,7 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+#include "Entity/SequenceTable.h"
 
 #include "Core/XWDiag.h"
 #include "World/Errands.h"
@@ -112,6 +113,8 @@ void FXWWorld::Reset()
 	Gods.Reset();
 	YogBarrier.Reset();   // ⭐ 屏障重新立起来（M6.6-R）
 	Adam = FPersonHandle();   // ⭐ 亚当只在真开局才有（M6.6-R）
+	AdamState = FWorldAdam();   // 2.0 落地 B1-8
+	Nyarlathotep = FNyarlathotepState();   // 2.0 落地 B1-10
 	LastCityFoundedTurn = -1000;   // ⭐ AI 建城的冷却（M6.8）
 	BattleZones.Reset();
 	bAdvancingBattleZones = false;
@@ -305,104 +308,8 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	// 犹格不投呓语圈（玩家介入 A-2b，2026-10-08 用户定）：犹格文明只能由玩家操控，只从开局玩家选首都来（A-4），
 	// 世界里不会有人因为听犹格的呓语去建犹格文明；无头长跑里因此没有犹格文明。犹格这位神照旧在（清醒度、理性池、响动）
 
-	// --- ⭐⭐ 亚当 ---
-	//
-	//   世界观文档 四：犹格介入造物主与黑山羊的交合，促成了
-	//   **准神·亚当（黑山羊特质）**的降生；⭐ 人类是亚当分化理性生的。
-	//
-	//   ⚠️ 他**不属于任何文明** —— 开局根本没有文明。
-	//   ⏳ 途径用占位 `Path.Shub`（用户定：莎布本体之后再设计）。
-	{
-		// ⭐⭐ **深海海底的囚笼**（用户 2026-09-19 定）——
-		//    ⚠️ 不再是「第一块站得住的地」。
-		const int32 Site = FindAdamCageTile();
-		if (Site == INDEX_NONE)
-		{
-			// ⚠️ 用 Error：⭐ 一张没有深海的地图是生成器出了问题，
-			//    而"亚当没落地"的症状是**一局里永远不会有人类**。
-			UE_LOG(LogTemp, Error,
-				TEXT("[XW] World start: no deep ocean on the map; Adam has no prison and was not born."));
-		}
-		else
-		{
-			// --- ⭐⭐ 有作者版就用作者版（用户 2026-09-20 定）---
-			//
-			//   ⚠️ 工坊里捏的那条「亚当」是**特意配过的**，
-			//      ⭐ 不用它的话那份配置就只是个摆设。
-			//   ⚠️⚠️ 仍然要走 `RollDefault` 打底再覆盖 ——
-			//      ⭐ `ToPerson` 只填出生参数，⚠️ 而 `FPerson` 上还有一堆
-			//      运行时字段（状态、神性、污染…），⭐⭐ 少填一个的后果
-			//      是"亚当身上某个数是 0"，而那不报错。
-			FPerson AdamPerson = XWPersonTemplates::RollDefault(GetRandom(EXWRandom::Birth));
-
-			if (AuthoredAdam.IsSet())
-			{
-				const FPersonTemplate& Template = XWPersonTemplates::GetDefault();
-				const FPerson Authored = AuthoredAdam->ToPerson(
-					Template.AttributeBase, Template.MortalMovement);
-
-				AdamPerson.Gender = Authored.Gender;
-				AdamPerson.Age = Authored.Age;
-				AdamPerson.Height = Authored.Height;
-				AdamPerson.Weight = Authored.Weight;
-				AdamPerson.Personality = Authored.Personality;
-				AdamPerson.Attributes = Authored.Attributes;
-
-				// ⚠️⚠️ 容量只是**申请额** —— ⭐ 下面 `DrawCapacityFromPool`
-				//    会按池子实付回写，守恒不破。
-				AdamPerson.ReasonCapacity = Authored.ReasonCapacity;
-
-				UE_LOG(LogTemp, Display,
-					TEXT("[XW] Adam uses the authored entry: reason capacity %.0f | growth %.2f/%.2f/%.2f/%.2f"),
-					AdamPerson.ReasonCapacity,
-					AdamPerson.Attributes.Growth[0], AdamPerson.Attributes.Growth[1],
-					AdamPerson.Attributes.Growth[2], AdamPerson.Attributes.Growth[3]);
-			}
-
-			AdamPerson.Name = XWText::Str(AdamNameKey);
-			AdamPerson.Rank = ESequenceRank::QuasiGod;
-			AdamPerson.AssignedPathway = CivBirthParams.AdamPathway;
-			AdamPerson.State = EPersonState::OnMap;
-			AdamPerson.TileIndex = Site;
-
-			// --- ⭐⭐ 囚笼 = **移动力 0** ---
-			//
-			//   ⚠️ 用户定：他被囚禁在那里，一直生孩子。
-			//   ⭐ 不新造「囚禁」状态 —— ⚠️ 新造一个状态意味着每一处
-			//      判断「这个人能不能动」的地方都要多认识一种情况，
-			//      ⭐⭐ 而移动力 0 是**现有系统本来就懂**的表达。
-			//   ⏳ 真要做「打破囚笼」那种剧情时再回来换。
-			AdamPerson.MaxMovement = 0.0f;
-			AdamPerson.MovementLeft = 0.0f;
-
-			// ⭐ 无归属 —— ⚠️ 名额也不查：名额是按文明算的，他没有文明
-			Adam = Entities.AddUnaffiliatedPerson(MoveTemp(AdamPerson));
-
-			if (Adam.IsSet())
-			{
-				PlacePersonAt(Adam, Site);
-
-				if (FPerson* Spawned = Entities.FindPerson(Adam))
-				{
-					XWReason::DrawCapacityFromPool(*Spawned, ReasonPool);
-				}
-
-				// ⭐⭐ 外观也用作者版 —— ⚠️ 不写进去的话
-				//    `GetOrRollAppearance` 会给他另滚一张脸。
-				if (AuthoredAdam.IsSet())
-				{
-					Appearances.Add(Adam, AuthoredAdam->Appearance);
-				}
-
-				// ⚠️⚠️ 亚当在水面**之下** —— ⭐ 画面上很可能根本看不见他。
-				//    ⭐⭐ 一个永远看不见的东西和不存在长得一样，
-				//    所以**把坐标打出来**：验证"他到底在不在"只能靠这一行。
-				UE_LOG(LogTemp, Display,
-					TEXT("[XW] Adam born in the deep-sea prison: tile %d (%d, %d), movement 0."),
-					Site, Site % GetGrid().GetWidth(), Site / GetGrid().GetWidth());
-			}
-		}
-	}
+	// --- 亚当：囚在树根，两位看护者（2.0 落地 B1-8，`SpawnAdam`）---
+	SpawnAdam();
 
 	// ⭐ 亚当开始生人 —— ⚠️ 直开局里这个开关是关着的
 	CivBirthParams.bHumanEmergence = true;
@@ -527,58 +434,111 @@ bool FXWWorld::TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance)
 }
 
 
-int32 FXWWorld::FindAdamCageTile() const
+/** 造亚当（2.0 落地 B1-8；原来写在 `InitializeNewGame` 里，挪出来给场景也能调） */
+void FXWWorld::SpawnAdam()
 {
-	const FHexGrid& Grid = GetGrid();
-	const int32 TileCount = Grid.GetWidth() * Grid.GetHeight();
-	if (TileCount <= 0) { return INDEX_NONE; }
-
-	// ⚠️ 从地图中心往外找 —— ⭐ 与找陆地那条用同一个起点。
-	//    ⚠️⚠️ 同样**不能写 `TileCount / 2`**：那个值落在左边缘上。
-	const int32 Center = (Grid.GetHeight() / 2) * Grid.GetWidth() + Grid.GetWidth() / 2;
-
-	TArray<int32> Spiral;
-	Grid.GetSpiral(Center, FMath::Max(Grid.GetWidth(), Grid.GetHeight()), Spiral);
-
-	int32 AnyOcean = INDEX_NONE;
-	TArray<int32> Neighbors;
-
-	for (int32 TileIndex : Spiral)   // ⚠️ 螺旋顺序固定 —— 确定性
+	if (Entities.FindPerson(Adam)) { return; }
+	// --- ⭐⭐ 亚当 ---
+	//
+	//   世界观文档 四：犹格介入造物主与黑山羊的交合，促成了
+	//   **准神·亚当（黑山羊特质）**的降生；⭐ 人类是亚当分化理性生的。
+	//
+	//   ⚠️ 他**不属于任何文明** —— 开局根本没有文明。
+	//   ⏳ 途径用占位 `Path.Shub`（用户定：莎布本体之后再设计）。
 	{
-		if (TileIndex < 0 || TileIndex >= TileCount) { continue; }
-		if (GetMap().GetTile(TileIndex).Terrain != ETerrainType::Ocean) { continue; }
-
-		// ⭐ 记下第一块大洋作为兜底
-		if (AnyOcean == INDEX_NONE) { AnyOcean = TileIndex; }
-
-		// ⭐⭐ 优先要**四周全是水**的 —— ⚠️ 贴着岸的那种不叫深海，
-		//    而且亚当坐在沙滩边上和"深海囚笼"完全不是一回事。
-		Grid.GetNeighbors(TileIndex, Neighbors);
-
-		bool bSurroundedByWater = true;
-		for (int32 Neighbor : Neighbors)
+		// 囚笼 = 理性之树投影正中那一格（2.0 落地 B1-8；原深海海底，用户 2026-09-19 定的那版换掉了）
+		const int32 Site = XWAdam::FindTreeRootTile(*this);
+		if (Site == INDEX_NONE)
 		{
-			if (Neighbor < 0 || Neighbor >= TileCount) { continue; }
-			if (!GetMap().GetTile(Neighbor).IsWater())
+			// ⚠️ 用 Error：⭐ 一张没有深海的地图是生成器出了问题，
+			//    而"亚当没落地"的症状是**一局里永远不会有人类**。
+			UE_LOG(LogTemp, Error,
+				TEXT("[XW] World start: no tree root tile; Adam has no prison and was not born."));
+		}
+		else
+		{
+			// --- ⭐⭐ 有作者版就用作者版（用户 2026-09-20 定）---
+			//
+			//   ⚠️ 工坊里捏的那条「亚当」是**特意配过的**，
+			//      ⭐ 不用它的话那份配置就只是个摆设。
+			//   ⚠️⚠️ 仍然要走 `RollDefault` 打底再覆盖 ——
+			//      ⭐ `ToPerson` 只填出生参数，⚠️ 而 `FPerson` 上还有一堆
+			//      运行时字段（状态、神性、污染…），⭐⭐ 少填一个的后果
+			//      是"亚当身上某个数是 0"，而那不报错。
+			FPerson AdamPerson = XWPersonTemplates::RollDefault(GetRandom(EXWRandom::Birth));
+
+			if (AuthoredAdam.IsSet())
 			{
-				bSurroundedByWater = false;
-				break;
+				const FPersonTemplate& Template = XWPersonTemplates::GetDefault();
+				const FPerson Authored = AuthoredAdam->ToPerson(
+					Template.AttributeBase, Template.MortalMovement);
+
+				AdamPerson.Gender = Authored.Gender;
+				AdamPerson.Age = Authored.Age;
+				AdamPerson.Height = Authored.Height;
+				AdamPerson.Weight = Authored.Weight;
+				AdamPerson.Personality = Authored.Personality;
+				AdamPerson.Attributes = Authored.Attributes;
+
+				// ⚠️⚠️ 容量只是**申请额** —— ⭐ 下面 `DrawCapacityFromPool`
+				//    会按池子实付回写，守恒不破。
+				AdamPerson.ReasonCapacity = Authored.ReasonCapacity;
+
+				UE_LOG(LogTemp, Display,
+					TEXT("[XW] Adam uses the authored entry: reason capacity %.0f | growth %.2f/%.2f/%.2f/%.2f"),
+					AdamPerson.ReasonCapacity,
+					AdamPerson.Attributes.Growth[0], AdamPerson.Attributes.Growth[1],
+					AdamPerson.Attributes.Growth[2], AdamPerson.Attributes.Growth[3]);
+			}
+
+			AdamPerson.Name = XWText::Str(AdamNameKey);
+			AdamPerson.Rank = ESequenceRank::QuasiGod;
+			AdamPerson.BoundReason = GetDivinityThreshold(ESequenceRank::QuasiGod);   // 准神的神性（救主角时从这里出，B1-8）
+			AdamPerson.DivinityCap = AdamPerson.BoundReason;
+			AdamPerson.AssignedPathway = CivBirthParams.AdamPathway;
+			AdamPerson.State = EPersonState::OnMap;
+			AdamPerson.TileIndex = Site;
+
+			// --- ⭐⭐ 囚笼 = **移动力 0** ---
+			//
+			//   ⚠️ 用户定：他被囚禁在那里，一直生孩子。
+			//   ⭐ 不新造「囚禁」状态 —— ⚠️ 新造一个状态意味着每一处
+			//      判断「这个人能不能动」的地方都要多认识一种情况，
+			//      ⭐⭐ 而移动力 0 是**现有系统本来就懂**的表达。
+			//   ⏳ 真要做「打破囚笼」那种剧情时再回来换。
+			AdamPerson.MaxMovement = 0.0f;
+			AdamPerson.MovementLeft = 0.0f;
+
+			// ⭐ 无归属 —— ⚠️ 名额也不查：名额是按文明算的，他没有文明
+			Adam = Entities.AddUnaffiliatedPerson(MoveTemp(AdamPerson));
+
+			if (Adam.IsSet())
+			{
+				PlacePersonAt(Adam, Site);
+
+				if (FPerson* Spawned = Entities.FindPerson(Adam))
+				{
+					XWReason::DrawCapacityFromPool(*Spawned, ReasonPool);
+				}
+
+				// ⭐⭐ 外观也用作者版 —— ⚠️ 不写进去的话
+				//    `GetOrRollAppearance` 会给他另滚一张脸。
+				if (AuthoredAdam.IsSet())
+				{
+					Appearances.Add(Adam, AuthoredAdam->Appearance);
+				}
+
+				// 把坐标打出来：验证「他到底在不在」靠这一行
+				UE_LOG(LogTemp, Display,
+					TEXT("[XW] Adam born in the prison at the tree root: tile %d (%d, %d), movement 0."),
+					Site, Site % GetGrid().GetWidth(), Site / GetGrid().GetWidth());
 			}
 		}
-
-		if (bSurroundedByWater) { return TileIndex; }
 	}
 
-	// ⚠️ 整张图没有一块"四周全水"的大洋 —— ⭐ 退回任意一块大洋。
-	//    ⏳ 小地图 / 高陆地占比时会走到这里。
-	if (AnyOcean != INDEX_NONE)
-	{
-		UE_LOG(LogTemp, Warning,
-			TEXT("[XW] No deep ocean surrounded by water; Adam's prison falls back to tile %d (near shore)."),
-			AnyOcean);
-	}
-	return AnyOcean;
+	XWAdam::SeedGuardians(*this);
 }
+
 
 /**
  * ⭐⭐ 开局造出这一局的神谱（M6.1）。
@@ -2416,6 +2376,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⭐ 措辞是**撤去**不是破碎 —— 犹格的主动决策，堵不如疏。
 	XW_TICK(XWOuterGods::TickBarrier(*this));
 	XW_TICK(XWOuterGods::TickEndings(*this));   // 世界尽头：犹格失智、阿撒托斯苏醒（2.0 落地 B0-5、B0-7）
+	XW_TICK(XWAdam::TickYear(*this));   // 亚当在囚：往主角个人账透神性（2.0 落地 B1-8）
+	XW_TICK(XWYogAbilities::TickUnseal(*this));   // 主角的禁制：别国出了准神、亚当已救出就解开（2.0 落地 B1-5）
 
 	// ⑥ 国库累积与维护费 —— ⚠️ 金币/信仰/科技/文化/神性是文明级的，
 	//    食物与生产力是城市级的，不进国库。
@@ -2505,7 +2467,7 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 		[this, &FlatlandDashCivs](FPersonHandle Handle, FPerson& Person)
 		{
 			// 移动力上限按序列与有效敏捷重算（2026-10-03）；怪物、亚当（不能动）保持原样
-			if (!Person.IsMonster() && Handle != Adam) { Person.MaxMovement = ComputeMaxMovement(Person); }
+			if (!Person.IsMonster() && !XWAdam::IsImmobile(*this, Handle)) { Person.MaxMovement = ComputeMaxMovement(Person); }   // 在囚的亚当、看护者不动（2.0 落地 B1-8）
 
 			// 效果骨架 `Movement`：猎风营（3d-7，从本城出发的人 +1）、教义 · 风的路径（5c，本文明的人 +1，水上也加）
 			const float BonusMove = Person.IsMonster() ? 0.0f : XWModifiers::Get(*this, FModifierTarget::OfPerson(Handle), TEXT("Movement")).Apply(0.0f);

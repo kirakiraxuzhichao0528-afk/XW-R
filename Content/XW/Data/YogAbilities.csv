@@ -1,10 +1,11 @@
-﻿# 犹格·索托斯的能力表（第一版落地 L5f，序列表骨架登记的小表；卡 COURT/王的精力与威望「主角的特殊能力」）。一种能力一行；显示名在文字表 YogAbilities.csv，键 Enum.EYogAbility.<Id>；Divinity：用一次花多少神性，从主角个人账扣（2.0 落地 B0-8，占位；B1 换成三个新权能）
-# Rank：主角到这一阶才开放（序列英文 Id）；Cooldown：冷却（回合，0 = 没有；一年 4 回合）
-# 主角受损：Terror 心境「恐惧」+（心气现算，跟着降）；亲临的「被别的神注视」在 Params.csv 的 YogAbilities 段；Later：Yes = 第一版不做
-# 2026-10-25 用户定：心声免费；窥命不要了（整个删）；拨动命运只拨差事、神谕、探索的判定。2026-10-26 用户定：回溯（存档读档就是普通的存档读档）、回望、预兆删了。数是占位
-Id,Rank,Cooldown,Terror,Divinity,Later
-InnerVoice,Mortal,0,0,5,
-Panel,Believer,0,0,5,
-Presence,Priest,0,0,20,
-Fate,Bishop,3,20,30,
-Door,Angel,0,0,0,Yes
+﻿# 主角的权能（2.0 落地 B1-6、B1-7；总纲「门之钥途径的权能」，卡 COURT/王的威望与权能）。一种一行；显示名在文字表 YogAbilities.csv，键 Enum.EYogAbility.<Id>
+# Owner：Hero 主角的（开局全有）· Adam 亚当的（亚当在囚时借给主角，救出后不借）；Cooldown：冷却（年，0 = 没有）；Terror：主角受损，心境「恐惧」+
+# Divinity：用一次花多少神性，从主角个人账扣（2.0 落地 B0-8；数是占位，B10 校准）；Later：Yes = 以后做（万门归一、千子归巢改地图 B9）
+# 万门归一要开神话形态；千子归巢是亚当自己的大招（半径 3 内己方回神性、敌方扣神性、地块变沃土），不借
+Id,Owner,Cooldown,Terror,Divinity,Later
+Omniscience,Hero,0,0,5,
+Omnipresence,Hero,0,0,20,
+AllGates,Hero,0,0,500,Yes
+KinSense,Adam,0,0,5,
+BloodPull,Adam,3,20,30,
+ThousandHome,Adam,0,0,0,Yes

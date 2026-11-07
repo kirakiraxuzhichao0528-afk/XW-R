@@ -170,6 +170,10 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << YogBarrier;
 	Mark(TEXT("Adam"));
 	Ar << Adam;
+	Mark(TEXT("AdamState"));   // 亚当的状态（2.0 落地 B1-8）
+	Ar << AdamState;
+	Mark(TEXT("Nyarlathotep"));   // 奈亚藏了什么（2.0 落地 B1-10）
+	Ar << Nyarlathotep;
 
 	Mark(TEXT("Appearances"));   // ⭐ 外观旁表（2026-09-19）
 	XWArchive::SerializeSorted(Ar, Appearances);
