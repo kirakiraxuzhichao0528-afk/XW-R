@@ -1,6 +1,6 @@
 {
  "Name": "b-2 能做的事（b2 普通人的候选）：交战的两国，甲A 挨着乙A——移动列近处的格、攻击列乙A那格；不在交战不列空过、没在传教不列中止；城里的甲王列出城、不列移动；甲B 看不见敌人就不列攻击；领土外没律令，建城列为做不了（NotUnlocked）；乙A 倒下、甲A 走到他那格，处决列他、救助不列",
- "Systems": ["DRIVE.Observation"],
+ "Systems": ["DRIVE.Commands"],
  "Civs": 2,
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 3, 3 ] },

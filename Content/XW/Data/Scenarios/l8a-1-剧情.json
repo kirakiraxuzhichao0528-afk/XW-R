@@ -1,6 +1,6 @@
 {
  "Name": "l8a-1 剧情（第一版落地 L8a 收尾，用户授权）：犹格文明开局主角建城记一段经历「建过城」（经历并进人际事件表后读数不变）；亚当之子出生，序幕「第一次听见人心」演给玩家，玩家走第 1、1 项，主角贴上标签 Lean.Curious 与 FirstWord.Answered；讲故事者开局要加压，同时来了婚外情（张力 +2）与结婚（张力 −1）两段碎片的触发，只挑了张力为正的那一段；同一回合再来一段（晋升，张力 0）不演（一回合最多 1 段）；下一回合同一类（情爱）的露水情缘不演（冷却）；每回合不超过 1 段；选角读关系网络：乙在乎甲不到 50 时演不了管鲍之交的朋友，写高好感后能演；前 20 回合别国对犹格文明宣战被挡（开局宽限）；主角透支累死，本朝史拼好、演结局「累死在案前」",
- "Systems": ["BASE.Story", "BASE.Chronicle", "BASE.Experience", "BASE.Bonds", "YOG.YogStart", "LAND.Diplomacy"],
+ "Systems": ["BASE.Story", "BASE.Chronicle", "BASE.Experience", "BASE.Bonds", "YOG.CivBirth", "LAND.Diplomacy"],
  "Civs": 2,
  "Peace": true,
  "Stories": true,

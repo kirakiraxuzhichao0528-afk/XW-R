@@ -1,6 +1,6 @@
 {
  "Name": "l5d-2 探索点（第一版落地 L5d）：一处启示类神迹没人在探时只列没有条件的选择，被神注视才有的那一项不列；主角带丙一去探一处丰饶神迹（难度 1），到了要挑选择时等玩家，玩家选「打」就在旁边刷出 1 只守卫，守卫死了这一章突破；之后撤回，进度留着（原来甲甲、甲乙探寻人那一段 2026-11-08 随寻人删，2.0 落地 D4-7）",
- "Systems": ["AGENT.Exploration", "BONE.Errands", "LAND.Monsters", "YOG.YogStart"],
+ "Systems": ["AGENT.Exploration", "BASE.Errands", "LAND.Monsters", "YOG.CivBirth"],
  "Civs": 2,
  "Peace": true,
  "Cities": [

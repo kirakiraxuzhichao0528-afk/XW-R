@@ -1,19 +1,6 @@
 ﻿Key,Text
 # Panels.csv の日本語訳（日本語版 T-9）。キーは zh-Hans/Panels.csv と同じ。用語は docs/基地/4-参照/日语术语表.md に従う
 
-AdamChildPicker.Confirm,この子にする
-AdamChildPicker.GenderAge,{Gender} · {Age} 歳
-AdamChildPicker.GrowthTitle,四能力の成長
-AdamChildPicker.Hint,一人選ぶ。その子はあなたの都市の外に立ち、指示を待つ。
-AdamChildPicker.Later,あとで
-AdamChildPicker.NameHint,名前をつける
-AdamChildPicker.NameLabel,名前
-AdamChildPicker.NeedName,先に名前をつける
-AdamChildPicker.PctHigh,{Percent}% の人より上 · 珍しい
-AdamChildPicker.PctMid,{Percent}% の人より上
-AdamChildPicker.PctTop,{Percent}% の人より上 · 百人に一人
-AdamChildPicker.Reason,理性容量 {Reason}
-AdamChildPicker.Title,アダムが産む子
 CapitalPicker.BannerHint,緑が濃いほど良い土地。数字 1 ~ 5 はおすすめの都市候補地。建てられる土地を選ぶ。
 CapitalPicker.BannerTitle,首都を築く土地を選ぶ
 CapitalPicker.Build,都市を築く
@@ -258,13 +245,11 @@ DiploPanel.WhyNoOffer,相手からの提案はない（または期限切れ）
 DiploPanel.WhyNotExplored,まだ相手の首都を見つけていない
 DiploPanel.WhyNotUnlocked,正式に宣戦するには先に「境界石」を灯す必要がある
 DiploPanel.WhyWrongState,今の関係ではそれはできない
-OraclePanel.Defiance,背いた回数 {Count}
 OraclePanel.Header,神託と献上 · 国庫神性 {Divinity}（毎ターン {PerTurn}）
 OraclePanel.ItemTier,{Name}（{Tier}）
 OraclePanel.NoOracle,神託なし：次の本線は早くて第 {Turn} ターン
 OraclePanel.NoVictim,選べる神託も捧げられるものもない：倒れた者や怪物のそばに自国の者が必要
 OraclePanel.TopOracle,神託
-OraclePanel.TopOracleCard,神託：{Card} · 残り {Turns} ターン
 PersonPanel.Attack,攻撃
 PersonPanel.AttackHint,朱色の範囲内の敵か敵の都市を左クリック（右クリックか Esc で取消）。ボタンを押さずに敵を右クリックしても直接攻撃できる
 PersonPanel.CancelDelegate,委任を取り消す
@@ -305,7 +290,6 @@ PersonPanel.PreachReset,（進捗は消える）。
 PersonPanel.PreachTo,布教：{City}…
 PersonPanel.Preaching,布教中：「{City}」へ {Done} / {Turns} ターン済み
 PersonPanel.Promote,昇格…
-PersonPanel.Acclaim,頌える（{Cost} 点）
 PersonPanel.SentenceEnd,。
 PersonPanel.SkillGrade,{Skill}（{Grade}）
 PersonPanel.SkillSlot,枠 {Slot} {Skill}
@@ -557,9 +541,6 @@ PersonPanel.GiftOption,{Name} · {Tag} · 好意 {Affection}
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完璧ならここから一つ引く：{Pool}
 CraftPanel.AffixPool3,神話ならさらにここから一つ引く：{Pool}
-OraclePanel.Choose,受ける
-OraclePanel.Offer,捧げる
-OraclePanel.TopChoices,神託：選択待ち
 DiploPanel.Pacts,盟約：{Items}
 DiploPanel.PactAlly,同盟
 DiploPanel.PactOurVassal,我が従属国

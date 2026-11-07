@@ -1,6 +1,6 @@
 {
  "Name": "l5f-1 主角的犹格·索托斯的能力（第一版落地 L5f）：心声免费、开着才看得到「他心里」与假神谕旁的心声；能力按序列开放（凡人看不了面板）；看面板花 1 点神事、同一人一回合只开一次；亲临花 3 点，那一片全开视野、城里的人全看得到，那一片主流信仰的神对主角注视 +10；拨动命运花 3 点、冷却 12 回合，主角恐惧、劳累 +20、折寿 0.5 年，被拨的差事那一回合进度是平常的 1.5 倍",
- "Systems": ["COURT.Authority", "BASE.Errands", "BASE.Documents", "YOG.Oracles", "YOG.Gaze", "YOG.YogStart"],
+ "Systems": ["COURT.Authority", "BASE.Errands", "BASE.Documents", "YOG.Oracles", "YOG.Gaze", "YOG.CivBirth"],
  "Civs": 2,
  "Peace": true,
  "Cities": [

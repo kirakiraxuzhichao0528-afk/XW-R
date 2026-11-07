@@ -665,18 +665,6 @@ void RefreshBoons(FXWWorld& World)
 	for (FPersonHandle H : People) { RefreshBoonsFor(World, H); }
 }
 
-void AddFor(FXWWorld& World, FGodHandle God, FPersonHandle Person, float Amount)
-{
-	const FPerson* P = World.GetEntities().FindPerson(Person);
-	const FGod* GodData = World.GetGods().Find(God);
-	if (!P || P->IsMonster() || !GodData || !GodData->IsAlive() || Amount <= 0.0f) { return; }
-	int32 Interest = INDEX_NONE;   // 事由记这位神所爱的第一种变化（编年史「因……引来」）
-	TArray<FGodDesires> All;
-	CollectDesires(World, All);
-	for (const FGodDesires& G : All) { if (G.God == God && G.Desires.Num() > 0) { Interest = G.Desires[0].Interest; } }
-	if (Interest != INDEX_NONE) { AddGaze(World, God, Person, Interest, Amount); }
-}
-
 bool ForceGaze(FXWWorld& World, FGodHandle God, FPersonHandle Person)
 {
 	if (!World.GetGods().Find(God) || !World.GetEntities().FindPerson(Person) || IsGazedBy(World, God, Person)) { return false; }

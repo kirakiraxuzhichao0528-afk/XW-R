@@ -1,18 +1,5 @@
 ﻿Key,Text
 # 各面板与弹窗（日语版 T-3 从 LOCTEXT 迁来）
-AdamChildPicker.Confirm,确定
-AdamChildPicker.GenderAge,{Gender} · {Age} 岁
-AdamChildPicker.GrowthTitle,四维成长
-AdamChildPicker.Hint,选一个。他会站在你的城外，等你吩咐。
-AdamChildPicker.Later,稍后
-AdamChildPicker.NameHint,为其命名
-AdamChildPicker.NameLabel,名字
-AdamChildPicker.NeedName,请先命名
-AdamChildPicker.PctHigh,高于 {Percent}% 的人 · 少见
-AdamChildPicker.PctMid,高于 {Percent}% 的人
-AdamChildPicker.PctTop,高于 {Percent}% 的人 · 百里挑一
-AdamChildPicker.Reason,理性容量 {Reason}
-AdamChildPicker.Title,亚当孕育的孩子
 
 CapitalPicker.BannerHint,颜色越绿土地越好，数字 1 ~ 5 是推荐的城址。点一块能建的土地。
 CapitalPicker.BannerTitle,选择首都位置
@@ -263,13 +250,11 @@ DiploPanel.WhyNotExplored,尚未发现其首都
 DiploPanel.WhyNotUnlocked,要先点亮「边界石」才能正式宣战
 DiploPanel.WhyWrongState,现在的关系下不能这样做
 
-OraclePanel.Defiance,背离 {Count} 次
 OraclePanel.Header,神谕与献上 · 国库神性 {Divinity}（每回合 {PerTurn}）
 OraclePanel.ItemTier,{Name}（{Tier}）
 OraclePanel.NoOracle,没有神谕：下一条主线最早第 {Turn} 回合
 OraclePanel.NoVictim,没有待选的神谕，也没有可献祭的对象：濒死的人物或怪物旁边需有本国人物
 OraclePanel.TopOracle,神谕
-OraclePanel.TopOracleCard,神谕：{Card} · 还剩 {Turns} 回合
 
 PersonPanel.Attack,攻击
 PersonPanel.AttackHint,左键点朱砂范围里的敌人或敌城（右键或 Esc 取消）；不按按钮时右键点敌人直接打
@@ -311,7 +296,6 @@ PersonPanel.PreachReset,（进度清零）。
 PersonPanel.PreachTo,传教：{City}…
 PersonPanel.Preaching,传教中：对「{City}」 已 {Done} / {Turns} 回合
 PersonPanel.Promote,晋升…
-PersonPanel.Acclaim,传颂（{Cost} 点）
 PersonPanel.SentenceEnd,。
 PersonPanel.SkillGrade,{Skill}（{Grade}）
 PersonPanel.SkillSlot,槽 {Slot} {Skill}
@@ -567,9 +551,6 @@ PersonPanel.GiftOption,{Name} · {Tag} · 好感 {Affection}
 PersonPanel.WonderAt,「{Wonder}」（{City}）
 CraftPanel.AffixPool2,完美会从这些里抽一条：{Pool}
 CraftPanel.AffixPool3,神话再从这些里抽一条：{Pool}
-OraclePanel.Choose,领受
-OraclePanel.Offer,献祭
-OraclePanel.TopChoices,神谕：待选
 DiploPanel.Pacts,盟约：{Items}
 DiploPanel.PactAlly,同盟
 DiploPanel.PactOurVassal,我们的附庸

@@ -1,6 +1,6 @@
 {
  "Name": "l3-1 朝堂（第一版落地 L3 收尾，用户 2026-10-25 同意加场景）：主角在推荐城址建门扉，甲臣、甲恋搬进门扉；主角下敕令「赏赐」小赏甲臣——国库 → 他、他感恩王（性格会把 +5 打点折）、内政精力花 1 点；甲臣递一本谢恩的表，王阅了（内政再花 1 点）；派甲臣监视甲恋：主角城里的人也照常判听令（L9c 派遣树删了「主角城里的人只判危险的大事」），他不信本国的神，推脱；两人成了恋人以后，监视是对他在乎的人的坏事，抗旨，理由是「那是我在乎的人」（场景下的指令来源是场景，不走听令，听令只读着判）",
- "Systems": ["COURT.Authority", "COURT.Edicts", "DRIVE.PlayerEvents", "AGENT.Obedience", "YOG.YogStart"],
+ "Systems": ["COURT.Authority", "COURT.Edicts", "DRIVE.PlayerEvents", "AGENT.Obedience", "YOG.CivBirth"],
  "Civs": 2,
  "Peace": true,
  "Cities": [

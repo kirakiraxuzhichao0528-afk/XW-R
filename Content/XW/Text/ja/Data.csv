@@ -134,32 +134,8 @@ Buildings.Market.Name,市場
 Buildings.SandArena.Name,砂の闘技場
 Buildings.BardStage.Name,吟遊の舞台
 Buildings.Dockyard.Name,造船所
-Buildings.ElderHall.Name,長老会堂
-Buildings.KingsTent.Name,王者の大天幕
-Buildings.FealtyHall.Name,忠誠の大広間
-Buildings.DivineThrone.Name,神授の玉座
-Buildings.Senate.Name,元老院
-Buildings.HouseOfNobles.Name,貴族院
 Buildings.LordsCastle.Name,領主の城
 Buildings.NobleManor.Name,貴族の館
-Buildings.GateWalls.Name,万門の城壁
-Buildings.TideBaths.Name,ダゴンの浴場
-Buildings.EmberForge.Name,焚炉
-Buildings.StoneEye.Name,グロースの像
-Buildings.SerpentGranary.Name,蛇巣の穀倉
-Buildings.DreamHall.Name,夢殿
-Buildings.SlumberGrove.Name,静眠の林
-Buildings.WindLodge.Name,狩風の営舎
-Buildings.YellowLibrary.Name,ハスターの書閣
-GodDistricts.GateSanctum.Name,門扉の聖所
-GodDistricts.DeepSanctum.Name,深潮の聖所
-GodDistricts.EmberHall.Name,余燼の英霊殿
-GodDistricts.StoneEyeAcademy.Name,石眼の学院
-GodDistricts.SerpentGrove.Name,毒蛇の森
-GodDistricts.DreamBay.Name,沈夢の湾
-GodDistricts.HibernationVault.Name,冬眠の地窟
-GodDistricts.WindHunt.Name,風の狩場
-GodDistricts.YellowTheater.Name,黄衣の劇場
 Improvements.Farm.Name,麦畑
 Improvements.Mine.Name,鉱山
 Improvements.Quarry.Name,採石場
@@ -169,16 +145,6 @@ Improvements.Plantation.Name,果樹園
 Improvements.LumberMill.Name,伐採場
 Improvements.FishingBoats.Name,漁村
 Improvements.OilWell.Name,油井
-Improvements.NomadTents.Name,遊牧の天幕
-Improvements.TideFishery.Name,祭潮の漁場
-Improvements.BurnField.Name,焼畑
-Improvements.WatchQuarry.Name,哨石場
-Improvements.SerpentDen.Name,蛇窟
-Improvements.DreamGarden.Name,夢の花園
-Improvements.FrostMine.Name,凍土鉱
-Improvements.HunterCamp.Name,狩猟営
-Improvements.YellowFlowerField.Name,黄花畑
-Projects.Sacrifice.Name,祭祀
 Projects.HiddenOracle.Name,秘蔵の神啓
 Projects.CondenseReason.Name,理性の凝固
 Projects.SkillResearch.Name,術式研究
@@ -329,42 +295,6 @@ Policies.Policy.Integrity.Name,養廉
 Policies.Policy.Integrity.Description,官吏の俸給が倍になり、城主の着服の割合が半分になる
 Policies.Policy.Feudal.Grace.Name,均分相続
 Policies.Policy.Feudal.Grace.Description,従属領主が死ぬと、長子以外の成年した子がそれぞれ従属領の都市を一つずつ分けられ、別の従属領を立てる。領地はどんどん細かくなり、分けられた者も長子も王に恩を感じる
-RegimeMethods.Precept.Slumber.Ancient.Name,石の都を夢見た職人
-RegimeMethods.Precept.Slumber.Ancient.Description,専門家ごとに文化 +1；代償：都市の生産力 −5%
-RegimeMethods.Precept.Slumber.Classical.Name,星辰の正しく揃う時
-RegimeMethods.Precept.Slumber.Classical.Description,自国の誰かが昇格すると、全都市で信仰 +5；代償：昇格した人に絶望 +10
-RegimeMethods.Precept.Yellow.Ancient.Name,黄の印
-RegimeMethods.Precept.Yellow.Ancient.Description,自国の人の君主への忠誠の目標 +10；代償：各都市の人の帰属意識 毎年 −1
-RegimeMethods.Precept.Yellow.Classical.Name,上演禁止の第二幕
-RegimeMethods.Precept.Yellow.Classical.Description,各都市の文化 +15%；代償：安寧度 −1
-RegimeMethods.Precept.Deep.Ancient.Name,深きものの金細工
-RegimeMethods.Precept.Deep.Ancient.Description,漁船 +1 ゴールド；代償：交易路の収入 −10%
-RegimeMethods.Precept.Deep.Classical.Name,ダゴン秘密教団
-RegimeMethods.Precept.Deep.Classical.Description,水辺の都市の人口増加に必要な食料 −15%；代償：水辺の都市の安寧度 −1
-RegimeMethods.Precept.Wind.Ancient.Name,氷原の供物
-RegimeMethods.Precept.Wind.Ancient.Description,ツンドラ・雪原のマス +1 食料；代償：各都市のゴールド −1
-RegimeMethods.Precept.Wind.Classical.Name,風に乗り境を越える狩人
-RegimeMethods.Precept.Wind.Classical.Description,自国の人が国境の外にいるとき初戦の与ダメージ +15%；代償：人口増加に必要な食料 +10%
-RegimeMethods.Precept.Ember.Ancient.Name,火を喚ぶ三度の呪文
-RegimeMethods.Precept.Ember.Ancient.Description,自国の人の初戦の与ダメージ +10%；代償：改良の修復に必要な生産力 +25%
-RegimeMethods.Precept.Ember.Classical.Name,フォーマルハウト昇る夜
-RegimeMethods.Precept.Ember.Classical.Description,各都市の生産力 +10%、聖地のある都市はさらに信仰 +2；代償：安寧度 −1
-RegimeMethods.Precept.Gaze.Ancient.Name,閉じた赤い眼
-RegimeMethods.Precept.Gaze.Ancient.Description,異神への抵抗 +25%；代償：布教 −20%
-RegimeMethods.Precept.Gaze.Classical.Name,天球の音楽
-RegimeMethods.Precept.Gaze.Classical.Description,自国の人が主神に注視される進み +25%；代償：安寧度 −1
-RegimeMethods.Precept.Scale.Ancient.Name,秋の収穫の供え
-RegimeMethods.Precept.Scale.Ancient.Description,農場 +1 食料（焼畑も含む）；代償：都市の生産力 −5%
-RegimeMethods.Precept.Scale.Classical.Name,蛇の父の呪い
-RegimeMethods.Precept.Scale.Classical.Description,外国の者が自国の人を殺すと、死者のいた都市の自国の人がその者への憎悪 +20；代償：各都市のゴールド −1
-RegimeMethods.Precept.Torpor.Ancient.Name,ンカイの秘法
-RegimeMethods.Precept.Torpor.Ancient.Description,聖地のある都市の術式研究ポイント +1；代償：それらの都市の生産力 −1
-RegimeMethods.Precept.Torpor.Classical.Name,神殿を守る無形の落とし子
-RegimeMethods.Precept.Torpor.Classical.Description,聖地のある都市の城壁の被害軽減 +10；代償：それらの都市の住宅 −1
-RegimeMethods.Precept.Yog.Ancient.Name,ウェイトリー家の古書
-RegimeMethods.Precept.Yog.Ancient.Description,図書館のある都市 +1 科学、+1 信仰；代償：それらの都市の人の帰属意識 毎年 −1
-RegimeMethods.Precept.Yog.Classical.Name,過去も未来も一つ
-RegimeMethods.Precept.Yog.Classical.Description,各都市の科学・文化 +10%；代償：都市境界の拡張に必要な文化 +20%
 Experiences.Downed.Name,倒れたことがある
 Experiences.Felled.Name,人を倒したことがある
 Experiences.SlewMonster.Name,怪物を仕留めたことがある
@@ -380,18 +310,6 @@ Experiences.TrialFailed.Name,探索で一章進めなかったことがある
 Experiences.FoundedCity.Name,都市を築いたことがある
 Experiences.Deported.Name,追放されたことがある
 Experiences.LostHome.Name,故郷を失ったことがある
-Policies.Direction.Food.Name,食料増産
-Policies.Direction.Science.Name,研究重視
-Policies.Direction.Faith.Name,信仰重視
-Policies.Direction.Gold.Name,蓄財
-Policies.Direction.Military.Name,軍備増強
-Policies.Direction.Culture.Name,文化重視
-Policies.Direction.Food.Description,人口がよく増え、都市を多く築く
-Policies.Direction.Science.Description,科学をよく産み、学院を多く建てる
-Policies.Direction.Faith.Description,信仰と神性をよく産み、聖地を多く建て、布教者を多く送る
-Policies.Direction.Gold.Description,ゴールドをよく産み、土地を買うとき多めに残す
-Policies.Direction.Military.Description,生産力をよく産み、英霊場を多く建て、装備を多く打ち、遠征隊を多く出し、脅威があれば城壁を建てたがる
-Policies.Direction.Culture.Description,文化をよく産み、保護区と政府広場を多く建て、研究は体制に傾く
 PlayerEvents.YogCapital.Name,首都を選ぶ
 PlayerEvents.YogCapital.Text,首都を築く土地を選ぶ
 PlayerEvents.AdamChild.Name,アダムの子
@@ -406,8 +324,6 @@ PlayerEvents.BattleTurnCity.Name,都市の手番が来た
 PlayerEvents.BattleTurnCity.Text,交戦中、都市「{Subject}」の手番が来た
 PlayerEvents.Research.Name,研究を選ぶ
 PlayerEvents.Research.Text,{Subject}は研究していない
-PlayerEvents.Oracle.Name,神託の選択
-PlayerEvents.Oracle.Text,ヨグが三つの神託を下した。一つを受けよ（神託画面）
 PlayerEvents.Memorials.Name,急ぎの上奏
 PlayerEvents.Memorials.Text,急ぎの上申が {Subject} 通、御裁可を待っている（政令画面の「上申」頁、または留め置く）
 PlayerEvents.Production.Name,生産を選ぶ
@@ -802,7 +718,6 @@ RelationKinds.Elder.Name,長老
 RelationKinds.Steward.Name,執事
 RelationKinds.Warlord.Name,武将
 RelationKinds.Counselor.Name,謀臣
-RelationKinds.Guard.Name,近衛
 RelationKinds.Vassal.Name,従属領主
 RelationKinds.Treasurer.Name,財務官
 RelationKinds.Aedile.Name,造営官
@@ -886,14 +801,12 @@ ModifierEffects.Yield.Production.Name,都市の生産力
 ModifierEffects.Yield.Gold.Name,都市の金貨
 ModifierEffects.Yield.Science.Name,都市の科学
 ModifierEffects.Yield.Culture.Name,都市の文化
-ModifierEffects.Yield.Faith.Name,都市の信仰
 ModifierEffects.Yield.Divinity.Name,都市の神性
 ModifierEffects.YieldPct.Food.Name,都市の食料（割合）
 ModifierEffects.YieldPct.Production.Name,都市の生産力（割合）
 ModifierEffects.YieldPct.Gold.Name,都市の金貨（割合）
 ModifierEffects.YieldPct.Science.Name,都市の科学（割合）
 ModifierEffects.YieldPct.Culture.Name,都市の文化（割合）
-ModifierEffects.YieldPct.Faith.Name,都市の信仰（割合）
 ModifierEffects.YieldPct.Divinity.Name,都市の神性（割合）
 ModifierEffects.YieldMult.Food.Name,都市の食料（独立乗算）
 ModifierEffects.YieldMult.Production.Name,都市の生産力（独立乗算）
@@ -907,21 +820,17 @@ ModifierEffects.TileYield.Production.Name,タイルの生産力（働いてい�
 ModifierEffects.TileYield.Gold.Name,タイルの金貨（働いている時）
 ModifierEffects.TileYield.Science.Name,タイルの科学（働いている時）
 ModifierEffects.TileYield.Culture.Name,タイルの文化（働いている時）
-ModifierEffects.TileYield.Faith.Name,タイルの信仰（働いている時）
 ModifierEffects.TileYield.Divinity.Name,タイルの神性（働いている時）
 ModifierEffects.SpecialistYield.Food.Name,専門家ごとの食料
 ModifierEffects.SpecialistYield.Production.Name,専門家ごとの生産力
 ModifierEffects.SpecialistYield.Gold.Name,専門家ごとの金貨
 ModifierEffects.SpecialistYield.Science.Name,専門家ごとの科学
 ModifierEffects.SpecialistYield.Culture.Name,専門家ごとの文化
-ModifierEffects.SpecialistYield.Faith.Name,専門家ごとの信仰
 ModifierEffects.SpecialistYield.Divinity.Name,専門家ごとの神性
 ModifierEffects.Housing.Name,住宅
 ModifierEffects.Serenity.Name,安寧度
 ModifierEffects.IdentityPerYear.Name,都市の人の帰属意識（毎年）
-ModifierEffects.Acclaim.Name,称揚点
 ModifierEffects.GrowthFoodPct.Name,人口増加に必要な食料
-ModifierEffects.GrowthFoodKeepPct.Name,人口増加後に残る食料
 ModifierEffects.BorderCulturePct.Name,都市境界の拡張に必要な文化
 ModifierEffects.BuildingCostPct.Name,建物に必要な生産力
 ModifierEffects.BuyCostPct.Name,購入に必要な金貨
@@ -956,16 +865,12 @@ ModifierEffects.FirstBattleDamagePct.Name,初戦の与ダメージ
 ModifierEffects.DivinityCondense.Name,凝集（毎ターン神性上限 +）
 ModifierEffects.ExperiencePct.Name,経歴の増加
 ModifierEffects.PersonVision.Name,人の視界半径
-ModifierEffects.PromotionFaith.Name,自国の誰かが昇格したときの各都市の信仰
-ModifierEffects.PromotionDespair.Name,昇格した人に加わる絶望
-ModifierEffects.SlayerHatred.Name,同じ都市の人を殺した外国の者への憎悪
 ModifierEffects.LoyaltyTarget.Name,君主への忠誠の目標
 ModifierEffects.OwnGodGazePct.Name,自国の主神に注視される進み
 ModifierEffects.Attr.Strength.Name,筋力の加算
 ModifierEffects.Attr.Endurance.Name,耐久の加算
 ModifierEffects.Attr.Intelligence.Name,知力の加算
 ModifierEffects.Attr.Agility.Name,敏捷の加算
-ModifierEffects.AdjacencyPct.Name,区域の隣接ボーナス
 ModifierEffects.WonderProductionPct.Name,構築神跡への生産力
 ModifierEffects.OracleRewardPct.Name,神託の報酬（+100% ごとに抽選 1 回追加）
 ModifierEffects.TrialRewardPct.Name,探索の報酬
@@ -1025,18 +930,8 @@ Statuses.Lifesteal.Name,吸血
 Statuses.Cleanse.Name,浄化
 Statuses.Dispel.Name,解呪
 # Regimes.csv / RegimeOffices.csv（第 5 步 5b：政体と宗教体制）
-Regimes.Polity.Elders.Name,長老評議制
-Regimes.Polity.Elders.Summary,各都市の城主はみな長老で、選挙で選ばれる。建国者が最初の長老。現在：首席長老は首都 +1 生産力、各都市の長老はその都市の人々の自国への帰属意識 毎年 +2（いずれも筋力による）
 Regimes.Polity.Abdication.Name,禅譲制
 Regimes.Polity.Abdication.Summary,首都の城主が君王で、君王が後継者に位を譲る。現在：君王は首都 +1 生産力、城主はその都市の人々の自国への帰属意識 毎年 +2（いずれも筋力による）
-Regimes.Polity.Feudal.Name,世襲封建君主制
-Regimes.Polity.Feudal.Summary,君王は世襲で、従属領を封じる。従属領主は自分の領地で加算を得る
-Regimes.Polity.DivineRight.Name,神授君主制
-Regimes.Polity.DivineRight.Summary,中央集権・祭政一致・王権神授。王は王都から全国に加算を及ぼす
-Regimes.Polity.Assembly.Name,選挙議会制
-Regimes.Polity.Assembly.Summary,元老院が執政官を推挙し、各分都市が元老を一人選んで城主を兼ねさせる
-Regimes.Polity.Nobility.Name,世襲貴族制
-Regimes.Polity.Nobility.Summary,貴族が自分の都市と配下の都市を世襲し、加算は自分の領地でだけ働く
 Offices.ChiefElder.Name,首席長老
 Offices.Elder.Name,長老
 Offices.Steward.Name,執事
@@ -1062,36 +957,10 @@ Regime.OrganizationName,{Civ}の{Organization}
 Regime.FiefName,{City}従属領
 RelationKinds.OrganOf.Name,所属
 # 教会と教派（第 5 步 5j）
-Churches.Path.Slumber.Name,深き都に眠る者の教会
-Churches.Path.Yellow.Name,名状しがたき王の教会
-Churches.Path.Deep.Name,深淵の父の教会
-Churches.Path.Wind.Name,風に乗りて歩む者の教会
-Churches.Path.Ember.Name,生ける炎の教会
-Churches.Path.Gaze.Name,隻眼の星の教会
-Churches.Path.Scale.Name,蛇の父の教会
-Churches.Path.Torpor.Name,深き洞の主の教会
-Churches.Path.Yog.Name,全なる門の教会
-Doctrines.Watch.Name,守眠
-Doctrines.Stargazing.Name,窺星
-Doctrines.Return.Name,迎帰
-Doctrines.Metamorphosis.Name,変容
 Church.SectName,{Church}・{Doctrine}派
-RelationKinds.ChurchMember.Name,教会員
-RelationKinds.SectMember.Name,教派員
-RelationKinds.SectHead.Name,教派の長
-RelationKinds.SectAide.Name,教派の側近
-RelationKinds.StateChurchOf.Name,国教
 RelationKinds.Fondness.Name,好み
 RelationKinds.Aversion.Name,嫌悪
 # 教义场所（第 5 步 5j）
-Buildings.QuietChapel.Name,静寂の礼拝堂
-Buildings.StarTower.Name,星見の塔
-Buildings.WelcomingAltar.Name,迎神の祭壇
-Buildings.MoltingPool.Name,脱皮の池
-Improvements.SlumberStones.Name,鎮眠の環状列石
-Improvements.StarPlatform.Name,星見の石壇
-Improvements.SacrificeStone.Name,生贄の石壇
-Improvements.MoltingNest.Name,脱殻の巣
 Improvements.Outpost.Name,見張り砦
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,イシュタル門
@@ -1176,7 +1045,6 @@ RelationKinds.Favorite.Name,寵臣
 RelationKinds.Leverage.Name,弱み
 RelationKinds.Chosen.Name,神選
 RelationKinds.Displeasure.Name,神の不興
-RelationKinds.DispleasureCiv.Name,国への神の不興
 RelationKinds.Ally.Name,同盟
 RelationKinds.ApproachNeutral.Name,態度：中立
 RelationKinds.ApproachFriendly.Name,態度：友好
@@ -1251,8 +1119,6 @@ Edicts.Pressure.Name,圧力
 Edicts.Honeytrap.Name,色仕掛け
 Edicts.Hostage.Name,情を人質に
 Edicts.Assassinate.Name,暗殺
-Edicts.DeceiveOracle.Name,神託を欺く
-Edicts.SettleOracle.Name,代償を捧げて神託を果たす
 ErrandKinds.Preach.Name,布教
 ErrandKinds.Expedition.Name,出征
 ErrandKinds.Training.Name,修行
@@ -1288,12 +1154,7 @@ RelationKinds.Eyes.Name,耳目
 RelationCounters.FlatteryPaid.Name,王が甘言を賞するのを見た
 Disasters.Flood.Name,洪水
 Disasters.Drought.Name,干ばつ
-Disasters.Plague.Name,疫病
-Edicts.Quarantine.Name,都市封鎖
-Edicts.Reopen.Name,封鎖解除
 ModifierEffects.DivinityCapPct.Name,神性の上限
-ModifierEffects.PlagueWard.Name,防疫（疫病による神性上限の低下が半分、死者が出ない）
-Buildings.Infirmary.Name,施療院
 RelationKinds.Lust.Name,情欲
 RelationKinds.Soulmate.Name,最愛
 RelationKinds.MarriageBanned.Name,婚姻禁止
@@ -1353,38 +1214,9 @@ RelationReason.ReleaseHostage,王が人質を放した
 RelationReason.OathBroken,義兄弟の誓いを破った
 RelationReason.SwornOath,義兄弟の契りを結んだ
 Experiences.LostSoulmate.Name,最愛の人を失ったことがある
-ModifierEffects.OpenGates.Name,開かれた城門（自国の者は2マス以内に出られ、2マス以内から入城できる）
-ModifierEffects.TransgressionGazePct.Name,越境時に自国の主神から注視される進み
-ModifierEffects.FlingGaze.Name,都市で一夜の恋があると自国の主神の注視度が増える
-ModifierEffects.UnwedTogetherPct.Name,都市の未婚者どうしが共に暮らすと好感が早く上がる
-ModifierEffects.MoodSwingPct.Name,心境が士気に与える影響の拡大
-ModifierEffects.ClearYieldPct.Name,伐採の一時産出
-ModifierEffects.NeighborFireChance.Name,毎ターン区域の隣の改良を一つ焼く確率（%）
-ModifierEffects.SightTerror.Name,敵が都市の視界に入ると恐怖が増える（年に一度）
-ModifierEffects.YearlyTerror.Name,毎年の恐怖の増加
-ModifierEffects.LeaverFaith.Name,誰かが移り住むか追放されると本都市の信仰が増える
-ModifierEffects.LeaverIdentityLoss.Name,移り住んだ者の自国への帰属意識が毎年さらに減る
-ModifierEffects.ServeRatePct.Name,奉仕の時間
-ModifierEffects.ServeDespair.Name,奉仕する者の毎年の絶望の増加
-ModifierEffects.StillRecoveryPct.Name,近くで動かなかった自国の者が毎ターン余分に回復する神性（上限の%）
-ModifierEffects.SpecialistFaith.Name,ここで専門家を務める者の主神への信仰度が毎年増える
-ModifierEffects.WorkerTerror.Name,このマスで働く者の毎年の恐怖の増加
-ModifierEffects.BattleFaith.Name,近くで自国の者が交戦したターンに所属都市の信仰が増える
-ModifierEffects.KillGaze.Name,近くで怪物を倒した者の注視度の増加
-ModifierEffects.TileVision.Name,このマスの視界
-ModifierEffects.EnemyAlert.Name,敵が何歩以内に入ると自国が知る
-ModifierEffects.NeighborYield.Food.Name,隣接する改良の食料
-ModifierEffects.NeighborYield.Production.Name,隣接する改良の生産力
 ModifierEffects.NeighborYield.Gold.Name,隣接する改良の金貨
-ModifierEffects.CitySerenity.Name,所属都市の安寧
-ModifierEffects.Unclaimed.Name,国境外の無主の土地にも建てられる
-ModifierEffects.SlashAndBurn.Name,焼畑（森林・熱帯雨林の上に建て、隣接する1マスも焼く）
 RelationCounters.StoneEyeSeen.Name,グロースの像に怯えた
 RelationCounters.LeftSerpentNest.Name,蛇巣の穀倉の都市から移り住んだ
-Tarot.Suit.Wands,杖
-Tarot.Suit.Cups,聖杯
-Tarot.Suit.Swords,剣
-Tarot.Suit.Pentacles,金貨
 # 保留：小アルカナの数の表示名、L9a の勅令パネルと神託パネルで使う（第一版落地 L8c5t）
 Edicts.Mediate.Name,調停
 # 勅令の段取り網（第一版落地 L8b-3）：やり方の名前
@@ -1458,8 +1290,6 @@ Edicts.AssignTile.Name,耕作
 Edicts.AssignSpecialist.Name,専門職
 Edicts.SendExplore.Name,探索
 Edicts.Sacrifice.Name,生贄を捧げる
-Edicts.PursueOracle.Name,神託を果たす
-ErrandKinds.Oracle.Name,神託
 RelationKinds.Delegation.Name,代表団
 RelationKinds.Embargo.Name,禁輸
 RelationKinds.Claim.Name,継承権の主張
@@ -1576,13 +1406,8 @@ Edicts.PrivyGrant.Desc,国庫から王室私庫へ資金を移す。
 Edicts.Remission.Desc,街の今年の上納を減免する。
 Edicts.AdoptPlan.Desc,城主が出した建設計画を採用する。
 Edicts.Construct.Desc,街に造営を命じる。
-Edicts.Quarantine.Desc,疫病を防ぐため街を閉ざす。
-Edicts.Reopen.Desc,閉ざした街を再び開く。
 Edicts.Sacrifice.Desc,人や物を神に捧げる。
-Edicts.PursueOracle.Desc,手元の本筋の神託を果たすため一隊を送る。
 Edicts.Shelter.Desc,身を寄せてきた者を受け入れる。
-Edicts.DeceiveOracle.Desc,神託を引き延ばす、あるいは果たしたと偽る。
-Edicts.SettleOracle.Desc,首都の蔵の位階以上の品か国庫の神性を捧げ、手元の神託を並の評価で果たす。
 Edicts.Assassinate.Desc,人を送り密かに暗殺する。
 Edicts.MarketTrade.Desc,この国と通商を開く。
 Edicts.Alliance.Desc,この国と同盟を結ぶ。
@@ -1610,11 +1435,3 @@ Edicts.Massacre.Desc,街を皆殺しにする。人は死に、天下が震え�
 ModifierEffects.CondenseTurns.Name,理性の凝固にかかるターン
 ModifierEffects.CondensePieces.Name,理性の凝固で一度に増える個数
 ModifierEffects.FallenLeafPieces.Name,落ち葉の地で増える鎮め物
-ModifierEffects.GateLink.Name,門扉の相互通行（自国の数か所の間を一歩で行き来できる）
-ModifierEffects.BondFaith.Name,城内の結婚・出産時の信仰の増加
-ModifierEffects.GriefPct.Name,肉親を失った悲しみ
-ModifierEffects.SpecialistTerror.Name,ここの専門家の毎年の恐怖の増加
-ModifierEffects.VenomAura.Name,蛇毒（徒歩2歩以内の敵の神性が毎ターン減る・上限に対する割合）
-ModifierEffects.RulerRespectPerYear.Name,本都市の者の君主への毎年の敬意の増加
-ModifierEffects.NoNeighborYields.Name,心樹が隣接マスに産出を与えない
-ModifierEffects.DistrictVision.Name,区域マスの視界の増加

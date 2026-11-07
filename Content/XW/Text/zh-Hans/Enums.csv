@@ -170,7 +170,6 @@ Enum.EChronicleKind.CityHeld,守住了城
 Enum.EChronicleKind.CityFounded,建城
 Enum.EChronicleKind.CityRazed,摧毁城
 Enum.EChronicleKind.CivilizationFell,文明覆灭
-Enum.EChronicleKind.DirectionChanged,改方针
 Enum.EChronicleKind.EraChanged,时代更替
 Enum.EChronicleKind.KingChanged,王更替
 Enum.EChronicleKind.LandmarkCleared,神迹通关
@@ -212,8 +211,6 @@ Enum.ECommandSource.Scenario,场景
 Enum.ECommandVerb.AcceptPeace,同意议和
 Enum.ECommandVerb.AnswerDeal,答复外交
 Enum.ECommandVerb.Attack,攻击
-Enum.ECommandVerb.BuyTile,买地
-Enum.ECommandVerb.ChooseMethod,选方略或圣训
 Enum.ECommandVerb.ChooseStory,剧情选择
 Enum.ECommandVerb.CityAttack,城出手
 Enum.ECommandVerb.CityPass,城空过
@@ -254,10 +251,7 @@ Enum.ECommandVerb.RejectPeace,拒绝议和
 Enum.ECommandVerb.RescueFallen,救助
 Enum.ECommandVerb.Sacrifice,献上
 Enum.ECommandVerb.SendDelegation,派代表团
-Enum.ECommandVerb.SetDirection,定方针
 Enum.ECommandVerb.SetResearch,选研究
-Enum.ECommandVerb.SetStarDirection,定志向
-Enum.ECommandVerb.Acclaim,传颂
 Enum.ECommandVerb.IssueEdict,下敕令
 Enum.ECommandVerb.OpenScheme,开谋划
 Enum.ECommandVerb.CloseScheme,放弃谋划
@@ -636,7 +630,6 @@ Enum.EPersonJobKind.Preach,传教
 Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,侦察
 Enum.EPersonJobKind.Garrison,驻守
-Enum.EPersonJobKind.Oracle,办神谕
 Enum.EPersonJobKind.Return,回城
 Enum.EPersonJobKind.Trial,探索神迹
 
@@ -656,7 +649,6 @@ Enum.ECognitiveFunction.Fe,外倾情感
 
 
 Enum.EPreachResult.AlreadyActed,本回合已经行动过
-Enum.EPreachResult.DoctrineForbids,所在教派的教义不允许此人传教
 Enum.EPreachResult.Default,未知原因
 Enum.EPreachResult.Incapacitated,濒死
 Enum.EPreachResult.NoCity,没有这座城
@@ -959,7 +951,6 @@ Enum.EWorldEventKind.CityPlanEmptied,规划排空
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,未知
 Enum.EYieldType.Divinity,神性
-Enum.EYieldType.Faith,信仰
 Enum.EYieldType.Food,食物
 Enum.EYieldType.Gold,金币
 Enum.EYieldType.Production,生产力
@@ -992,7 +983,6 @@ Enum.ERegimeChangeResult.Same,已是该政体
 Enum.ERegimeChangeResult.Cooldown,上次更换政体尚未满冷却
 Enum.ERegimeChangeResult.NeedEntry,转入另一支需先更换为该支的入门政体
 Enum.EUnlockType.Regime,体制
-Enum.ECommandVerb.SetRegime,更换政体
 # 第 5 步 5c：方略与教义
 Enum.ERegimeMethodResult.Ok,可以
 Enum.ERegimeMethodResult.Unknown,没有该条
@@ -1004,11 +994,9 @@ Enum.ERegimeMethodResult.Chosen,本时代该组已选过（下一时代才能更
 Enum.ERegimeMethodResult.NoChurch,尚未确立国教（圣训需先确立国教）
 Enum.EMethodKind.Policy,方略
 Enum.EMethodKind.Precept,圣训
-Enum.EImproveResult.WrongDoctrine,国教当前的教义不符
 Enum.EImproveResult.BadPlacement,位置不符合该改良的要求
 Enum.EImproveResult.Busy,此人正在执行其他差事
 Enum.EImproveResult.TileBeingWorked,该地块已有人在修建
-Enum.ECommandVerb.ConvertSite,改建教义建筑
 Enum.ECommandVerb.Gift,送礼
 Enum.EGiftResult.Ok,送到了
 Enum.EGiftResult.NoGiver,赠礼人无法赠送（不在、濒死或不属于任何国家）

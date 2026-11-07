@@ -122,9 +122,4 @@ namespace XWCrafting
 	/** 挂着的这件打造现在料还齐不齐（结算前看；不齐就撤，L9c 货物流通收拢 G7） */
 	XWCORE_API bool CanSettle(const FXWWorld& World, FCityHandle City, const FActiveProject& Project);
 
-	/**
-	 * 神谕的奖励（第一版落地 L5b）：不打造，直接从本国已解锁的图纸里抽一件，按「两件这一档安抚物」造出来（加值照打造算、没有铁匠加成，
-	 * 词条照打造抽），凝固的理性从犹格池划两件安抚物的量（守恒）。没有解锁的图纸返回空
-	 */
-	XWCORE_API FItemHandle MakeGift(FXWWorld& World, FCivilizationHandle Civ, EAppeasementTier Tier, const FItemLocation& Where);
 }

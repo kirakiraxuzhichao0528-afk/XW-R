@@ -116,7 +116,5 @@ namespace XWBuilding
 	/** 这栋楼是不是这一种：Id 相同，或它是替换这一种的神的特色（3d-7；前置、区域项目、岗位按这个认） */
 	XWCORE_API bool IsKind(FName Id, FName Kind);
 
-	/** 这条途径的神有没有替换这一种的楼（神的特色 `UniqueTo` / `Replaces`）：有就返回它，没有原样返回（2026-10-26 拆环，从神的特色挪来） */
-	XWCORE_API FName ResolveFor(FName Pathway, FName BuildingId);
 
 }

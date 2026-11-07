@@ -225,7 +225,6 @@ TopBar.ResearchTurns,{Tree}：{Node} · {Turns} ターン
 TopBar.Privy,王室私庫 {Gold} 金
 TopBar.Treasury,金貨 {Gold}（{GoldPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科学 {Science} · 文化 {Culture}
 TopBar.Prestige,正統性 {Legitimacy} · 恩 {Grace}／威 {Dread}／恨 {Hate}
-TopBar.AcclaimKing,王を頌える
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,この一票を王に。後で褒美がある。
 TopBar.TurnEra,第 {Turn} ターン · {Era}
@@ -242,9 +241,7 @@ TopBar.LegitValue,{Value} / 100
 TopBar.Grace,恩 {N}
 TopBar.Dread,威 {N}
 TopBar.Hate,恨 {N}
-TopBar.AcclaimPoints,称揚点 {N}
 TopBar.Gold,金貨 {N}
-TopBar.Faith,信仰 {N}
 TopBar.Divinity,神性 {N}
 TopBar.PrivyShort,王室私庫 {N}
 TopBar.SciCul,科学 {Science} · 文化 {Culture}
@@ -268,9 +265,6 @@ BattleBar.Auto,{Name}（自動）
 MapLabel.Capture,捕らえる
 MapLabel.Mark.Flood,洪
 MapLabel.Mark.Drought,旱
-MapLabel.Mark.Plague,疫
-MapLabel.Mark.Closed,閉
-MapLabel.Mark.Sick,病
 MapLabel.Work,{Item} · 建設中 {Stage} / 3
 MapLabel.Site.Difficulty,難度 {Level}
 MapLabel.Site.Chapter,第 {Chapter} / {Total} 章

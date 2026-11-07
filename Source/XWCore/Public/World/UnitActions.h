@@ -179,6 +179,4 @@ namespace XWUnitAction
 	XWCORE_API FUnitActionOutcome Perform(FPersonHandle Person, EUnitAction Action,
 		FXWWorld& World);
 
-	/** 这一格的森林 / 雨林 / 沼泽当场砍掉，照砍伐给这一格所属的本国城一次性产出（火耕田建在树林上，L9b）；没有这些地貌什么都不做 */
-	XWCORE_API FUnitActionOutcome ClearFeatureAt(FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex);
 }

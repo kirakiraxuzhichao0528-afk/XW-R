@@ -144,9 +144,4 @@ const FBuildingDef* Find(FName Id)
 	return nullptr;
 }
 
-FName ResolveFor(FName Pathway, FName BuildingId)
-{
-	return BuildingId;   // 神的特色替换 2026-11-08 删（D3-1）
-}
-
 } // namespace XWBuilding

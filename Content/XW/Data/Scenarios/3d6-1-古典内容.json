@@ -1,6 +1,6 @@
 {
  "Name": "3d6-1 古典内容（重做落地 3d-6；第一版落地 L2a 改成由星解锁）：没点亮对应的星时古典的楼、区域排不了（未解锁）；点亮圣殿之火、贤者之塔、千兵之誓、宴与竞技、巨城之墙、商旅之路、星辰罗盘后能排；古典城墙、骑士团驻所和远古那级取最高不叠（打造品级第 4 步 4d-1 起搬到工匠区，英灵殿不再给）；比武场 L2a-5d 挪到角斗场，战魂营上排不了；行会大厅要先有市集（L2a-5d），市集、行会大厅各商路容量 +1；有船坞的城能耕水格",
- "Systems": ["LAND.Districts", "LAND.Posts", "LAND.Progress", "DRIVE.Commands"],
+ "Systems": ["LAND.Districts", "LAND.Progress", "DRIVE.Commands"],
  "Civs": 1,
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] }

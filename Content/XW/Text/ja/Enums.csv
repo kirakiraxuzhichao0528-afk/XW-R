@@ -155,7 +155,6 @@ Enum.EChronicleKind.CityHeld,都市の防衛
 Enum.EChronicleKind.CityFounded,都市の建設
 Enum.EChronicleKind.CityRazed,都市の破壊
 Enum.EChronicleKind.CivilizationFell,文明の滅亡
-Enum.EChronicleKind.DirectionChanged,方針の変更
 Enum.EChronicleKind.EraChanged,時代の移り変わり
 Enum.EChronicleKind.KingChanged,王の交代
 Enum.EChronicleKind.LandmarkCleared,神跡の踏破
@@ -192,8 +191,6 @@ Enum.ECommandSource.Scenario,シナリオ
 Enum.ECommandVerb.AcceptPeace,和平を受け入れる
 Enum.ECommandVerb.AnswerDeal,外交に返答
 Enum.ECommandVerb.Attack,攻撃
-Enum.ECommandVerb.BuyTile,マスを買う
-Enum.ECommandVerb.ChooseMethod,方略か聖訓を選ぶ
 Enum.ECommandVerb.ChooseStory,物語の選択
 Enum.ECommandVerb.CityAttack,都市攻撃
 Enum.ECommandVerb.CityPass,都市のパス
@@ -234,10 +231,7 @@ Enum.ECommandVerb.RejectPeace,和平を断る
 Enum.ECommandVerb.RescueFallen,救助
 Enum.ECommandVerb.Sacrifice,献上
 Enum.ECommandVerb.SendDelegation,使節団を送る
-Enum.ECommandVerb.SetDirection,方針を定める
 Enum.ECommandVerb.SetResearch,研究を選ぶ
-Enum.ECommandVerb.SetStarDirection,志向を定める
-Enum.ECommandVerb.Acclaim,頌える
 Enum.ECommandVerb.IssueEdict,勅令を下す
 Enum.ECommandVerb.OpenScheme,謀を立てる
 Enum.ECommandVerb.CloseScheme,謀を捨てる
@@ -580,7 +574,6 @@ Enum.EPersonJobKind.Preach,布教
 Enum.EPersonJobKind.Rescue,救助
 Enum.EPersonJobKind.Scout,偵察
 Enum.EPersonJobKind.Garrison,駐留
-Enum.EPersonJobKind.Oracle,神託の遂行
 Enum.EPersonJobKind.Return,帰城
 Enum.EPersonJobKind.Trial,神跡の探索
 Enum.EPersonalityAxis.Default,不明
@@ -593,7 +586,6 @@ Enum.ECognitiveFunction.Te,外向的思考
 Enum.ECognitiveFunction.Fi,内向的感情
 Enum.ECognitiveFunction.Fe,外向的感情
 Enum.EPreachResult.AlreadyActed,このターンはすでに行動した
-Enum.EPreachResult.DoctrineForbids,所属教派の教義が布教を許さない
 Enum.EPreachResult.Default,不明な理由
 Enum.EPreachResult.Incapacitated,倒れている
 Enum.EPreachResult.NoCity,その都市はない
@@ -861,7 +853,6 @@ Enum.EWorldEventKind.CityPlanEmptied,計画の消化
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,不明
 Enum.EYieldType.Divinity,神性
-Enum.EYieldType.Faith,信仰
 Enum.EYieldType.Food,食料
 Enum.EYieldType.Gold,金貨
 Enum.EYieldType.Production,生産力
@@ -891,7 +882,6 @@ Enum.ERegimeChangeResult.Same,すでにその体制
 Enum.ERegimeChangeResult.Cooldown,前回の政体変更から冷却が明けていない
 Enum.ERegimeChangeResult.NeedEntry,別の系統に移るには、まずその系統の入口の体制に替える
 Enum.EUnlockType.Regime,体制
-Enum.ECommandVerb.SetRegime,政体を替える
 # 第 5 步 5c：方略と教義
 Enum.ERegimeMethodResult.Ok,可
 Enum.ERegimeMethodResult.Unknown,その項目はない
@@ -903,11 +893,9 @@ Enum.ERegimeMethodResult.Chosen,この時代のこの組はもう選んだ（次
 Enum.ERegimeMethodResult.NoChurch,まだ国教を立てていない（聖訓はまず国教が必要）
 Enum.EMethodKind.Policy,方略
 Enum.EMethodKind.Precept,聖訓
-Enum.EImproveResult.WrongDoctrine,国教の今の教義がこれではない
 Enum.EImproveResult.BadPlacement,この改良の立地条件に合わない
 Enum.EImproveResult.Busy,この人は別の用務の最中だ
 Enum.EImproveResult.TileBeingWorked,この土地はもう誰かが手がけている
-Enum.ECommandVerb.ConvertSite,教義建築の改築
 Enum.ECommandVerb.Gift,贈り物
 Enum.EGiftResult.Ok,贈った
 Enum.EGiftResult.NoGiver,贈り手が贈れない（不在、倒れている、文明がない）

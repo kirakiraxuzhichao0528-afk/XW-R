@@ -99,30 +99,6 @@
 					"id": "Shelter"
 				},
 				{
-					"type": "Policy",
-					"id": "Direction.Food"
-				},
-				{
-					"type": "Policy",
-					"id": "Direction.Science"
-				},
-				{
-					"type": "Policy",
-					"id": "Direction.Faith"
-				},
-				{
-					"type": "Policy",
-					"id": "Direction.Gold"
-				},
-				{
-					"type": "Policy",
-					"id": "Direction.Military"
-				},
-				{
-					"type": "Policy",
-					"id": "Direction.Culture"
-				},
-				{
 					"type": "Edict",
 					"id": "EnactPolicy"
 				},

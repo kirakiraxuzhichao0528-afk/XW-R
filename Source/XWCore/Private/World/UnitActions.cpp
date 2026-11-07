@@ -370,18 +370,6 @@ static FUnitActionOutcome ApplyAt(FCivilizationHandle CivHandle, int32 TileIndex
 	return Outcome;
 }
 
-FUnitActionOutcome ClearFeatureAt(FXWWorld& World, FCivilizationHandle Civ, int32 TileIndex)
-{
-	if (!World.GetGrid().IsValidIndex(TileIndex)) { return FUnitActionOutcome(); }
-	switch (World.GetMap().GetTile(TileIndex).Feature)
-	{
-	case EFeatureType::Forest:     return ApplyAt(Civ, TileIndex, EUnitAction::ClearWoods, World);
-	case EFeatureType::Rainforest: return ApplyAt(Civ, TileIndex, EUnitAction::ClearRainforest, World);
-	case EFeatureType::Marsh:      return ApplyAt(Civ, TileIndex, EUnitAction::DrainMarsh, World);
-	default:                       return FUnitActionOutcome();
-	}
-}
-
 } // namespace XWUnitAction
 
 namespace

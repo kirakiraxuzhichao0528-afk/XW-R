@@ -349,28 +349,4 @@ bool Settle(FXWWorld& World, FCityHandle CityHandle, const FActiveProject& Proje
 	return true;
 }
 
-FItemHandle MakeGift(FXWWorld& World, FCivilizationHandle CivHandle, EAppeasementTier Tier, const FItemLocation& Where)
-{
-	const FCivilization* Civ = World.GetEntities().FindCivilization(CivHandle);
-	if (!Civ) { return FItemHandle(); }
-	TArray<const FEquipmentDef*> Unlocked;
-	for (const FEquipmentDef& Def : XWEquipment::GetAll())
-	{
-		if (XWProgress::IsUnlocked(EUnlockType::Equipment, Def.Id, Civ->Progress, World.GetTrees())) { Unlocked.Add(&Def); }
-	}
-	if (Unlocked.Num() == 0) { return FItemHandle(); }
-	FRandomStream& Stream = World.GetRandom(EXWRandom::Crafting);
-	const FEquipmentDef* Def = Unlocked[Stream.RandRange(0, Unlocked.Num() - 1)];
-	const EGearTier Gear = GetGearTierOf(Tier);
-	const float Mult = World.EquipmentParams.TierMultiplier[FMath::Clamp((int32)Tier, 0, (int32)UE_ARRAY_COUNT(World.EquipmentParams.TierMultiplier) - 1)];
-	FItemInstance Made;
-	Made.DefId = Def->Id;
-	Made.Tier = (uint8)Gear;
-	Made.StoredReason = World.GetReasonPool().Withdraw(2.0f * XWAppeasement::GetTierStoredReason(Tier));
-	for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Made.EquipmentBonus[A] = FMath::RoundToFloat(Def->Bonus[A] * Mult * 10.0f) / 10.0f; }
-	if (Gear >= EGearTier::Perfect && Def->AffixPool2.Num() > 0) { Made.Affixes.Add(Def->AffixPool2[Stream.RandRange(0, Def->AffixPool2.Num() - 1)]); }
-	if (Gear >= EGearTier::Mythic && Def->AffixPool3.Num() > 0) { Made.Affixes.Add(Def->AffixPool3[Stream.RandRange(0, Def->AffixPool3.Num() - 1)]); }
-	return XWItems::PlaceInstance(World, MoveTemp(Made), Where);
-}
-
 } // namespace XWCrafting

@@ -1,10 +1,6 @@
 ﻿# 探索（第一版落地 L5d）の文字。章・選択肢・テンプレート名は中国語の仮置きのまま（定稿後にまとめて翻訳）
 Key,Text
 Enum.EExploreSiteKind.Wonder,神跡
-Enum.EExploreSiteKind.Abyss,海淵
-Enum.EExploreSiteKind.Vision,異象の地
-Enum.EExploreSiteKind.Intel,文明と組織
-Enum.EExploreSiteKind.Search,人探し
 Enum.EExploreSiteResult.Ok,可
 Enum.EExploreSiteResult.NoSite,ここに探索地はない
 Enum.EExploreSiteResult.Unknown,自国はまだこの場所を見つけていない

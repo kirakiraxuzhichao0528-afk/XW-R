@@ -137,32 +137,8 @@ Buildings.Market.Name,市集
 Buildings.SandArena.Name,沙地斗场
 Buildings.BardStage.Name,吟游诗台
 Buildings.Dockyard.Name,造船坞
-Buildings.ElderHall.Name,长老会堂
-Buildings.KingsTent.Name,王者大帐
-Buildings.FealtyHall.Name,效忠大厅
-Buildings.DivineThrone.Name,神授王座
-Buildings.Senate.Name,元老院
-Buildings.HouseOfNobles.Name,贵族院
 Buildings.LordsCastle.Name,领主城堡
 Buildings.NobleManor.Name,贵族宅邸
-Buildings.GateWalls.Name,万门城墙
-Buildings.TideBaths.Name,达贡浴场
-Buildings.EmberForge.Name,焚炉
-Buildings.StoneEye.Name,格赫罗斯像
-Buildings.SerpentGranary.Name,蛇巢粮仓
-Buildings.DreamHall.Name,梦殿
-Buildings.SlumberGrove.Name,静眠林
-Buildings.WindLodge.Name,猎风营
-Buildings.YellowLibrary.Name,哈斯塔书阁
-GodDistricts.GateSanctum.Name,门扉圣所
-GodDistricts.DeepSanctum.Name,深潮圣所
-GodDistricts.EmberHall.Name,余烬英灵殿
-GodDistricts.StoneEyeAcademy.Name,石眼学院
-GodDistricts.SerpentGrove.Name,毒蛇林
-GodDistricts.DreamBay.Name,沉梦海湾
-GodDistricts.HibernationVault.Name,冬眠地窟
-GodDistricts.WindHunt.Name,风猎场
-GodDistricts.YellowTheater.Name,黄衣剧场
 
 # Improvements.csv
 Improvements.Farm.Name,麦田
@@ -174,18 +150,8 @@ Improvements.Plantation.Name,果园
 Improvements.LumberMill.Name,伐木场
 Improvements.FishingBoats.Name,渔村
 Improvements.OilWell.Name,油井
-Improvements.NomadTents.Name,游牧帐
-Improvements.TideFishery.Name,祭潮渔场
-Improvements.BurnField.Name,火耕田
-Improvements.WatchQuarry.Name,哨石场
-Improvements.SerpentDen.Name,蛇窟
-Improvements.DreamGarden.Name,梦花园
-Improvements.FrostMine.Name,冻土矿
-Improvements.HunterCamp.Name,猎营
-Improvements.YellowFlowerField.Name,黄花田
 
 # Projects.csv
-Projects.Sacrifice.Name,祭祀
 Projects.HiddenOracle.Name,秘藏神启
 Projects.CondenseReason.Name,凝固理性
 Projects.SkillResearch.Name,术式研究
@@ -352,42 +318,6 @@ Policies.Policy.Integrity.Name,养廉
 Policies.Policy.Integrity.Description,官员薪俸翻倍，城主贪污的份额减半
 Policies.Policy.Feudal.Grace.Name,均分继承
 Policies.Policy.Feudal.Grace.Description,附庸领主死时，长子之外的成年子女各分到附庸领地里的一座城，各自另立附庸领地，领地越分越碎；分到的人与长子都对王感恩
-RegimeMethods.Precept.Slumber.Ancient.Name,梦见石城的匠人
-RegimeMethods.Precept.Slumber.Ancient.Description,每个专家 +1 文化；代价：城市生产 −5%
-RegimeMethods.Precept.Slumber.Classical.Name,群星归位之时
-RegimeMethods.Precept.Slumber.Classical.Description,本国有人晋升时，全国每座城 +5 信仰；代价：晋升的人添 10 绝望
-RegimeMethods.Precept.Yellow.Ancient.Name,黄色印记
-RegimeMethods.Precept.Yellow.Ancient.Description,本国人对君主的忠诚目标 +10；代价：每座城的人对本国认同每年 −1
-RegimeMethods.Precept.Yellow.Classical.Name,禁演的第二幕
-RegimeMethods.Precept.Yellow.Classical.Description,每座城文化 +15%；代价：安宁度 −1
-RegimeMethods.Precept.Deep.Ancient.Name,深潜者的金饰
-RegimeMethods.Precept.Deep.Ancient.Description,渔船 +1 金币；代价：商路收入 −10%
-RegimeMethods.Precept.Deep.Classical.Name,达贡秘密教团
-RegimeMethods.Precept.Deep.Classical.Description,临水的城人口增长所需食物 −15%；代价：临水的城安宁度 −1
-RegimeMethods.Precept.Wind.Ancient.Name,冰原上的供品
-RegimeMethods.Precept.Wind.Ancient.Description,苔原、雪地格 +1 粮食；代价：每座城金币 −1
-RegimeMethods.Precept.Wind.Classical.Name,随风越界的猎手
-RegimeMethods.Precept.Wind.Classical.Description,本国人在国境外，第一场战斗造成伤害 +15%；代价：人口增长所需食物 +10%
-RegimeMethods.Precept.Ember.Ancient.Name,三遍召火的咒文
-RegimeMethods.Precept.Ember.Ancient.Description,本国人第一场战斗造成伤害 +10%；代价：修复改良所需生产力 +25%
-RegimeMethods.Precept.Ember.Classical.Name,北落师门升起之夜
-RegimeMethods.Precept.Ember.Classical.Description,每座城生产 +10%，有圣地的城再 +2 信仰；代价：安宁度 −1
-RegimeMethods.Precept.Gaze.Ancient.Name,合上的红眼
-RegimeMethods.Precept.Gaze.Ancient.Description,抵御外神 +25%；代价：布道 −20%
-RegimeMethods.Precept.Gaze.Classical.Name,天球之乐
-RegimeMethods.Precept.Gaze.Classical.Description,本国人被主神注视的进度 +25%；代价：安宁度 −1
-RegimeMethods.Precept.Scale.Ancient.Name,秋收供奉
-RegimeMethods.Precept.Scale.Ancient.Description,农场 +1 粮食（火耕田也算）；代价：城市生产 −5%
-RegimeMethods.Precept.Scale.Classical.Name,蛇父之咒
-RegimeMethods.Precept.Scale.Classical.Description,外国人杀了本国人，死者所在城的本国人对凶手添 20 仇恨；代价：每座城金币 −1
-RegimeMethods.Precept.Torpor.Ancient.Name,恩凯的秘法
-RegimeMethods.Precept.Torpor.Ancient.Description,有圣地的城术式研究点数 +1；代价：这些城生产 −1
-RegimeMethods.Precept.Torpor.Classical.Name,守殿的无形之子
-RegimeMethods.Precept.Torpor.Classical.Description,有圣地的城城墙减伤 +10；代价：这些城住房 −1
-RegimeMethods.Precept.Yog.Ancient.Name,惠特利家的旧书
-RegimeMethods.Precept.Yog.Ancient.Description,有图书馆的城 +1 科技、+1 信仰；代价：这些城的人对本国认同每年 −1
-RegimeMethods.Precept.Yog.Classical.Name,过去与未来皆为一
-RegimeMethods.Precept.Yog.Classical.Description,每座城科技、文化 +10%；代价：城界扩张所需文化 +20%
 
 # Experiences.csv
 Experiences.Downed.Name,曾濒死
@@ -408,18 +338,6 @@ Experiences.LostHome.Name,失去过家园
 
 
 # Policies.csv 的方针（原 AI/Directions.csv）
-Policies.Direction.Food.Name,多产粮食
-Policies.Direction.Science.Name,重视研究
-Policies.Direction.Faith.Name,重视信仰
-Policies.Direction.Gold.Name,多攒金币
-Policies.Direction.Military.Name,加强武备
-Policies.Direction.Culture.Name,重视文化
-Policies.Direction.Food.Description,人口长得快、多建城
-Policies.Direction.Science.Description,多出科技、多建学院
-Policies.Direction.Faith.Description,多出信仰和神性、多建圣地、多派人传教
-Policies.Direction.Gold.Description,多出金币、买地时多留钱
-Policies.Direction.Military.Description,多出生产力、多建英灵场、多打装备、多派出征队、受威胁时更想建城墙
-Policies.Direction.Culture.Description,多出文化、多建保护区和政府广场、研究偏向体制
 
 # PlayerEvents.csv
 PlayerEvents.YogCapital.Name,选首都
@@ -436,8 +354,6 @@ PlayerEvents.BattleTurnCity.Name,城轮到出手
 PlayerEvents.BattleTurnCity.Text,交战中轮到城「{Subject}」出手
 PlayerEvents.Research.Name,选研究
 PlayerEvents.Research.Text,{Subject}没在研究
-PlayerEvents.Oracle.Name,神谕待选
-PlayerEvents.Oracle.Text,犹格降下三条神谕，领受一条（神谕面板）
 PlayerEvents.Memorials.Name,急奏
 PlayerEvents.Memorials.Text,有 {Subject} 份急报待你御批（政令面板「呈报」页，或留中）
 PlayerEvents.Production.Name,选生产
@@ -853,7 +769,6 @@ RelationKinds.Elder.Name,长老
 RelationKinds.Steward.Name,执事
 RelationKinds.Warlord.Name,武将
 RelationKinds.Counselor.Name,谋臣
-RelationKinds.Guard.Name,侍卫
 RelationKinds.Vassal.Name,附庸领主
 RelationKinds.Treasurer.Name,财务官
 RelationKinds.Aedile.Name,营造官
@@ -937,14 +852,12 @@ ModifierEffects.Yield.Production.Name,城市生产力
 ModifierEffects.Yield.Gold.Name,城市金币
 ModifierEffects.Yield.Science.Name,城市科技
 ModifierEffects.Yield.Culture.Name,城市文化
-ModifierEffects.Yield.Faith.Name,城市信仰
 ModifierEffects.Yield.Divinity.Name,城市神性
 ModifierEffects.YieldPct.Food.Name,城市食物（百分比）
 ModifierEffects.YieldPct.Production.Name,城市生产力（百分比）
 ModifierEffects.YieldPct.Gold.Name,城市金币（百分比）
 ModifierEffects.YieldPct.Science.Name,城市科技（百分比）
 ModifierEffects.YieldPct.Culture.Name,城市文化（百分比）
-ModifierEffects.YieldPct.Faith.Name,城市信仰（百分比）
 ModifierEffects.YieldPct.Divinity.Name,城市神性（百分比）
 ModifierEffects.YieldMult.Food.Name,城市食物（独立乘区）
 ModifierEffects.YieldMult.Production.Name,城市生产力（独立乘区）
@@ -958,21 +871,17 @@ ModifierEffects.TileYield.Production.Name,地块生产力（有人劳作）
 ModifierEffects.TileYield.Gold.Name,地块金币（有人劳作）
 ModifierEffects.TileYield.Science.Name,地块科技（有人劳作）
 ModifierEffects.TileYield.Culture.Name,地块文化（有人劳作）
-ModifierEffects.TileYield.Faith.Name,地块信仰（有人劳作）
 ModifierEffects.TileYield.Divinity.Name,地块神性（有人劳作）
 ModifierEffects.SpecialistYield.Food.Name,每个专家的食物
 ModifierEffects.SpecialistYield.Production.Name,每个专家的生产力
 ModifierEffects.SpecialistYield.Gold.Name,每个专家的金币
 ModifierEffects.SpecialistYield.Science.Name,每个专家的科技
 ModifierEffects.SpecialistYield.Culture.Name,每个专家的文化
-ModifierEffects.SpecialistYield.Faith.Name,每个专家的信仰
 ModifierEffects.SpecialistYield.Divinity.Name,每个专家的神性
 ModifierEffects.Housing.Name,住房
 ModifierEffects.Serenity.Name,安宁度
 ModifierEffects.IdentityPerYear.Name,城里的人对本国认同每年
-ModifierEffects.Acclaim.Name,传颂点数
 ModifierEffects.GrowthFoodPct.Name,人口增长所需食物
-ModifierEffects.GrowthFoodKeepPct.Name,长人后保留的食物
 ModifierEffects.BorderCulturePct.Name,城界扩张所需文化
 ModifierEffects.BuildingCostPct.Name,建筑所需生产力
 ModifierEffects.BuyCostPct.Name,购买所需金币
@@ -1007,16 +916,12 @@ ModifierEffects.FirstBattleDamagePct.Name,第一场战斗造成伤害
 ModifierEffects.DivinityCondense.Name,凝聚（每回合神性上限 +）
 ModifierEffects.ExperiencePct.Name,经历增长
 ModifierEffects.PersonVision.Name,人的视野半径
-ModifierEffects.PromotionFaith.Name,本国有人晋升时每座城的信仰
-ModifierEffects.PromotionDespair.Name,晋升的人添的绝望
-ModifierEffects.SlayerHatred.Name,本国人对杀害同城人的外国人添的仇恨
 ModifierEffects.LoyaltyTarget.Name,对君主的忠诚目标
 ModifierEffects.OwnGodGazePct.Name,被本国主神注视的进度
 ModifierEffects.Attr.Strength.Name,力量加值
 ModifierEffects.Attr.Endurance.Name,耐力加值
 ModifierEffects.Attr.Intelligence.Name,智力加值
 ModifierEffects.Attr.Agility.Name,敏捷加值
-ModifierEffects.AdjacencyPct.Name,区域相邻加成
 ModifierEffects.WonderProductionPct.Name,构筑神迹的生产
 ModifierEffects.OracleRewardPct.Name,神谕的奖励（每 +100% 多抽一次）
 ModifierEffects.TrialRewardPct.Name,探索的奖励
@@ -1076,18 +981,8 @@ Statuses.Lifesteal.Name,吸血
 Statuses.Cleanse.Name,净化
 Statuses.Dispel.Name,驱散
 # Regimes.csv / RegimeOffices.csv（第 5 步 5b：政体与宗教体制）
-Regimes.Polity.Elders.Name,长老议事制
-Regimes.Polity.Elders.Summary,每座城的城主都是长老，由选举产生，开国者是第一位长老。现在：首席长老让首都 +1 生产力，各城长老让本城的人对本国认同每年 +2（都按力量）
 Regimes.Polity.Abdication.Name,禅让制
 Regimes.Polity.Abdication.Summary,首都城主是君王，由君王禅让给继任者。现在：君王让首都 +1 生产力，城主让本城的人对本国认同每年 +2（都按力量）
-Regimes.Polity.Feudal.Name,世袭封建君主制
-Regimes.Polity.Feudal.Summary,君王世袭，分封附庸领地，附庸领主在自己的领地里有加成
-Regimes.Polity.DivineRight.Name,神授君主制
-Regimes.Polity.DivineRight.Summary,中央集权、政教合一、君权神授，王在王都对全国辐射加成
-Regimes.Polity.Assembly.Name,选举议会制
-Regimes.Polity.Assembly.Summary,元老院推举执政官，每座分城选出一位元老兼任城主
-Regimes.Polity.Nobility.Name,世袭贵族制
-Regimes.Polity.Nobility.Summary,贵族世袭自己的城与下属城，加成只在自己的领地生效
 Offices.ChiefElder.Name,首席长老
 Offices.Elder.Name,长老
 Offices.Steward.Name,执事
@@ -1113,36 +1008,10 @@ Regime.OrganizationName,{Civ}{Organization}
 Regime.FiefName,{City}领
 RelationKinds.OrganOf.Name,隶属
 # 教会与教派（第 5 步 5j）
-Churches.Path.Slumber.Name,深城长眠者教会
-Churches.Path.Yellow.Name,不可言说之王教会
-Churches.Path.Deep.Name,深渊之父教会
-Churches.Path.Wind.Name,踏风者教会
-Churches.Path.Ember.Name,活焰教会
-Churches.Path.Gaze.Name,独眼星辰教会
-Churches.Path.Scale.Name,蛇父教会
-Churches.Path.Torpor.Name,深穴之主教会
-Churches.Path.Yog.Name,全一之门教会
-Doctrines.Watch.Name,守眠
-Doctrines.Stargazing.Name,窥星
-Doctrines.Return.Name,迎归
-Doctrines.Metamorphosis.Name,蜕变
 Church.SectName,{Church} · {Doctrine}派
-RelationKinds.ChurchMember.Name,教会成员
-RelationKinds.SectMember.Name,教派成员
-RelationKinds.SectHead.Name,教派一级
-RelationKinds.SectAide.Name,教派二级
-RelationKinds.StateChurchOf.Name,国教
 RelationKinds.Fondness.Name,喜爱
 RelationKinds.Aversion.Name,嫌恶
 # 教义场所（第 5 步 5j）
-Buildings.QuietChapel.Name,静默礼拜堂
-Buildings.StarTower.Name,观星塔
-Buildings.WelcomingAltar.Name,迎神祭坛
-Buildings.MoltingPool.Name,蜕皮之池
-Improvements.SlumberStones.Name,镇眠石圈
-Improvements.StarPlatform.Name,观星石台
-Improvements.SacrificeStone.Name,献祭石台
-Improvements.MoltingNest.Name,蜕壳巢
 Improvements.Outpost.Name,哨堡
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,伊什塔尔城门
@@ -1227,7 +1096,6 @@ RelationKinds.Favorite.Name,宠臣
 RelationKinds.Leverage.Name,把柄
 RelationKinds.Chosen.Name,神选
 RelationKinds.Displeasure.Name,神的不满
-RelationKinds.DispleasureCiv.Name,神对国的不满
 RelationKinds.Ally.Name,同盟
 RelationKinds.ApproachNeutral.Name,态度：中立
 RelationKinds.ApproachFriendly.Name,态度：友好
@@ -1302,8 +1170,6 @@ Edicts.Pressure.Name,施压
 Edicts.Honeytrap.Name,色诱
 Edicts.Hostage.Name,以情为质
 Edicts.Assassinate.Name,刺杀
-Edicts.DeceiveOracle.Name,欺瞒神谕
-Edicts.SettleOracle.Name,献祭了结神谕
 ErrandKinds.Preach.Name,传教
 ErrandKinds.Expedition.Name,出征
 ErrandKinds.Training.Name,历练
@@ -1339,12 +1205,7 @@ RelationKinds.Eyes.Name,耳目
 RelationCounters.FlatteryPaid.Name,见王赏好话
 Disasters.Flood.Name,洪水
 Disasters.Drought.Name,旱灾
-Disasters.Plague.Name,瘟疫
-Edicts.Quarantine.Name,封城
-Edicts.Reopen.Name,解除封城
 ModifierEffects.DivinityCapPct.Name,神性上限
-ModifierEffects.PlagueWard.Name,防疫（瘟疫让神性上限掉得少一半、不死人）
-Buildings.Infirmary.Name,医馆
 RelationKinds.Lust.Name,情欲
 RelationKinds.Soulmate.Name,挚爱
 RelationKinds.MarriageBanned.Name,禁婚
@@ -1404,38 +1265,9 @@ RelationReason.ReleaseHostage,王放了人质
 RelationReason.OathBroken,背弃了结义之誓
 RelationReason.SwornOath,结为兄弟
 Experiences.LostSoulmate.Name,失去过挚爱
-ModifierEffects.OpenGates.Name,城门大开（本国人离城能落在两格内、在两格内就能进城）
-ModifierEffects.TransgressionGazePct.Name,越界时被本国主神注视的进度
-ModifierEffects.FlingGaze.Name,城里有露水情缘时本国主神注视度加
-ModifierEffects.UnwedTogetherPct.Name,城里未婚的人相处时好感涨得快
-ModifierEffects.MoodSwingPct.Name,心境对心气的影响放大
-ModifierEffects.ClearYieldPct.Name,砍伐的一次性产出
-ModifierEffects.NeighborFireChance.Name,每回合烧掉区域旁一处改良的几率（%）
-ModifierEffects.SightTerror.Name,敌人进入城的视野时恐惧加（一年一次）
-ModifierEffects.YearlyTerror.Name,每年恐惧加
-ModifierEffects.LeaverFaith.Name,有人迁走或被逐出时本城信仰加
-ModifierEffects.LeaverIdentityLoss.Name,迁走的人每年对本国的认同再减
-ModifierEffects.ServeRatePct.Name,侍奉的时间
-ModifierEffects.ServeDespair.Name,侍奉的人每年绝望加
-ModifierEffects.StillRecoveryPct.Name,附近没动的本国人每回合多回神性（上限的 %）
-ModifierEffects.SpecialistFaith.Name,在这里当专家的人每年对主神的信仰度加
-ModifierEffects.WorkerTerror.Name,在该地块劳作的人每年恐惧增加
-ModifierEffects.BattleFaith.Name,附近有本国人交战的回合所属城信仰加
-ModifierEffects.KillGaze.Name,附近击杀怪物的人注视度加
-ModifierEffects.TileVision.Name,该地块的视野
-ModifierEffects.EnemyAlert.Name,敌人走进几步内本国知道
-ModifierEffects.NeighborYield.Food.Name,相邻改良的食物
-ModifierEffects.NeighborYield.Production.Name,相邻改良的生产力
 ModifierEffects.NeighborYield.Gold.Name,相邻改良的金币
-ModifierEffects.CitySerenity.Name,所属城的安宁
-ModifierEffects.Unclaimed.Name,可以建在国境外的无主地块
-ModifierEffects.SlashAndBurn.Name,刀耕火种（建在森林、雨林上，并烧掉相邻一格）
 RelationCounters.StoneEyeSeen.Name,被格赫罗斯像吓过
 RelationCounters.LeftSerpentNest.Name,从蛇巢粮仓的城迁走
-Tarot.Suit.Wands,权杖
-Tarot.Suit.Cups,圣杯
-Tarot.Suit.Swords,宝剑
-Tarot.Suit.Pentacles,星币
 # 保留：小阿卡纳点数的显示名，L9a 敕令面板与神谕面板用（第一版落地 L8c5t）
 Edicts.Mediate.Name,调解
 # 办敕令的规划网（第一版落地 L8b-3，ErrandPlans.json）：做法的名字
@@ -1509,8 +1341,6 @@ Edicts.AssignTile.Name,指派劳作
 Edicts.AssignSpecialist.Name,指派专家
 Edicts.SendExplore.Name,探索
 Edicts.Sacrifice.Name,献祭
-Edicts.PursueOracle.Name,执行神谕
-ErrandKinds.Oracle.Name,神谕
 RelationKinds.Delegation.Name,代表团
 RelationKinds.Embargo.Name,禁运
 RelationKinds.Claim.Name,宣称
@@ -1627,13 +1457,8 @@ Edicts.PrivyGrant.Desc,从国库拨钱进王室私库。
 Edicts.Remission.Desc,减免一座城今年要上交的。
 Edicts.AdoptPlan.Desc,采纳城主递上来的建城规划。
 Edicts.Construct.Desc,下令在一座城营建。
-Edicts.Quarantine.Desc,闭城防疫，进出断绝。
-Edicts.Reopen.Desc,重新开城。
 Edicts.Sacrifice.Desc,把人或物献给神。
-Edicts.PursueOracle.Desc,派一队人去办手上的主线神谕。
 Edicts.Shelter.Desc,收留投奔来的人。
-Edicts.DeceiveOracle.Desc,拖着神谕，或谎报已经办成。
-Edicts.SettleOracle.Desc,献上首都库里一件档位以上的物、或国库的神性，按普通评价办成手上的神谕。
 Edicts.Assassinate.Desc,派人暗中刺杀他。
 Edicts.MarketTrade.Desc,与该国开展通商。
 Edicts.Alliance.Desc,和该国结盟。
@@ -1661,11 +1486,3 @@ Edicts.Massacre.Desc,屠城。人死城空，天下震恐。
 ModifierEffects.CondenseTurns.Name,凝固理性的回合
 ModifierEffects.CondensePieces.Name,凝固理性一次多凝的件数
 ModifierEffects.FallenLeafPieces.Name,落叶之地多开的安抚物
-ModifierEffects.GateLink.Name,门扉互通（本国几座之间一步就到）
-ModifierEffects.BondFaith.Name,城里成婚、生子时信仰加
-ModifierEffects.GriefPct.Name,丧亲悲痛
-ModifierEffects.SpecialistTerror.Name,这里的专家每年恐惧加
-ModifierEffects.VenomAura.Name,蛇毒（步行两步内的敌人每回合神性减少，按上限的百分比）
-ModifierEffects.RulerRespectPerYear.Name,本城的人每年对君王的敬加
-ModifierEffects.NoNeighborYields.Name,心树不给相邻格产出
-ModifierEffects.DistrictVision.Name,区域格视野加
