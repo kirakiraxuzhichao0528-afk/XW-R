@@ -343,6 +343,8 @@ struct FPerson
 	bool bGranted = false;
 	/** 锁岗（L9c，神授的一种）：城里自动排岗不动他，一直在现在这块地或这个专家岗上 */
 	bool bPostLocked = false;
+	/** 术式被封（2.0 落地 B1-4，世界构造第五节「主角的禁制」）：装不上术式、不选神赐；主角开局打上，B1-5 解封时清掉 */
+	bool bSkillsSealed = false;
 
 	/**
 	 * 劳累 0~100（第一版落地 L3a-1）：主角透支精力攒的，没透支的回合慢慢退；到档就疲惫、病、可能累死（`World/Authority.h`）。
@@ -769,6 +771,7 @@ struct FPerson
 		Ar << Person.DivinityCap;        // 神性上限（第一版落地 L5a-3）—— 147 → 148
 		Ar << Person.bGranted;           // 神授（L9c）—— 175 → 176
 		Ar << Person.bPostLocked;
+		Ar << Person.bSkillsSealed;     // 术式被封（2.0 落地 B1-4）
 		return Ar;
 	}
 };

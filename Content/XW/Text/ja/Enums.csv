@@ -689,6 +689,7 @@ Enum.ESkillSlotResult.BadSlot,枠番号は 1 ~ 4
 Enum.ESkillSlotResult.Default,不明な理由
 Enum.ESkillSlotResult.EmptySlot,この枠に術式は入っていない
 Enum.ESkillSlotResult.DomainNeedsBishop,構築領域は主教以上でないと装備できない
+Enum.ESkillSlotResult.Sealed,術式が封じられていて装備できない
 Enum.ESkillSlotResult.NoCivilization,この人には文明がない
 Enum.ESkillSlotResult.NoPerson,その人はいない
 Enum.ESkillSlotResult.NotMortal,この枠は神賜術式で、替えられない

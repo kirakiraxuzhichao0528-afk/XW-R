@@ -424,7 +424,7 @@ namespace
 	const TCHAR* const PreachCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
 	const TCHAR* const PromoteCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NoPathway"), TEXT("AtMaxRank"), TEXT("NotEnoughDivinity"), TEXT("NotEnoughReason"), TEXT("TrialNotPassed"), TEXT("QuotaFull"), TEXT("NeedsTrait"), TEXT("NoTraitAvailable"), TEXT("NotOpenYet"), TEXT("NoFaith"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind"), TEXT("PromotionFailed"), TEXT("WrongGodSkill"), TEXT("NotServed"), TEXT("NotGazed"), TEXT("GazerNotBelieved"), TEXT("GodSkillTaken"), TEXT("NoWonder") };
 	const TCHAR* const EquipCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("NotInOwnCity"), TEXT("NoItem"), TEXT("NotEquipment"), TEXT("NotInVault") };
-	const TCHAR* const SkillSlotCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("BadSlot"), TEXT("SlotClosed"), TEXT("NotMortal"), TEXT("UnknownSkill"), TEXT("NotUnlocked"), TEXT("EmptySlot"), TEXT("DomainNeedsBishop") };
+	const TCHAR* const SkillSlotCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("BadSlot"), TEXT("SlotClosed"), TEXT("NotMortal"), TEXT("UnknownSkill"), TEXT("NotUnlocked"), TEXT("EmptySlot"), TEXT("DomainNeedsBishop"), TEXT("Sealed") };
 
 	FCommandResult FromCityPass(ECityPassResult R) { return FromEnum(R, CityPassCodes, GetCityPassResultName(R)); }
 	FCommandResult FromAttack(EAttackResult R) { return FromEnum(R, AttackCodes, XWCombat::GetAttackResultName(R)); }

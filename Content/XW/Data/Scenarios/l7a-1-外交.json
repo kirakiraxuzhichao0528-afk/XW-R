@@ -28,6 +28,8 @@
   {"Do": "Governor", "City": "丙城", "Who": "丙王"},
   {"Do": "Governor", "City": "丁城", "Who": "丁王"},
   {"Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角"},
+  {"Do": "SetDivinity", "Who": "主角", "Value": 10, "Note": "2.0 落地 B1-4 起主角开局是准神（神性 2100），施压的对象一看打不过就照办；这里压回凡人的数，好走完施压的各阶段"},
+  {"Do": "SetCap", "Who": "主角", "Value": 10},
   {"Do": "JoinCiv", "Who": "甲强", "Civ": 4, "City": "门扉"},
   {"Do": "JoinCiv", "Who": "情甲", "Civ": 4, "City": "门扉"},
   {"Do": "JoinCiv", "Who": "血子", "Civ": 4, "City": "门扉"},

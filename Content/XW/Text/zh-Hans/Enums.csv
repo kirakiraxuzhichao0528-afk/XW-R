@@ -769,6 +769,7 @@ Enum.ESkillSlotResult.BadSlot,槽位编号需在 1 ~ 4 之间
 Enum.ESkillSlotResult.Default,未知原因
 Enum.ESkillSlotResult.EmptySlot,该槽位没有装备术式
 Enum.ESkillSlotResult.DomainNeedsBishop,构筑领域需主教及以上才能装备
+Enum.ESkillSlotResult.Sealed,术式被封，装不上
 Enum.ESkillSlotResult.NoCivilization,此人不属于任何国家
 Enum.ESkillSlotResult.NoPerson,没有这个人
 Enum.ESkillSlotResult.NotMortal,该槽位是神赐术式，不能更换

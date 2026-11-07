@@ -38,6 +38,7 @@ enum class ESkillSlotResult : uint8
 	NotUnlocked,      // 本文明还没解开这张图纸
 	EmptySlot,        // 卸术式：这个槽本来就空（AI b2）
 	DomainNeedsBishop,   // 构筑领域只有主教及以上能装（第 4 步 4f-3）
+	Sealed,              // 术式被封（2.0 落地 B1-4：主角的禁制）
 
 	Num
 };

@@ -35,6 +35,7 @@ const TCHAR* GetResultId(ESkillSlotResult Result)
 	case ESkillSlotResult::NotUnlocked:    return TEXT("NotUnlocked");
 	case ESkillSlotResult::EmptySlot:      return TEXT("EmptySlot");
 	case ESkillSlotResult::DomainNeedsBishop: return TEXT("DomainNeedsBishop");
+	case ESkillSlotResult::Sealed:         return TEXT("Sealed");
 	default:                               return TEXT("Unknown");
 	}
 }
@@ -53,6 +54,7 @@ const TCHAR* GetResultName(ESkillSlotResult Result)
 	case ESkillSlotResult::NotUnlocked:    return XWText::Ptr(TEXT("Enum.ESkillSlotResult.NotUnlocked"));
 	case ESkillSlotResult::EmptySlot:      return XWText::Ptr(TEXT("Enum.ESkillSlotResult.EmptySlot"));
 	case ESkillSlotResult::DomainNeedsBishop: return XWText::Ptr(TEXT("Enum.ESkillSlotResult.DomainNeedsBishop"));
+	case ESkillSlotResult::Sealed:         return XWText::Ptr(TEXT("Enum.ESkillSlotResult.Sealed"));
 	default:                               return XWText::Ptr(TEXT("Enum.ESkillSlotResult.Default"));
 	}
 }
@@ -62,6 +64,7 @@ ESkillSlotResult CanEquip(const FXWWorld& World, FPersonHandle PersonHandle, int
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	if (!Person) { return ESkillSlotResult::NoPerson; }
 	if (Slot < 0 || Slot >= FPerson::SkillSlotCount) { return ESkillSlotResult::BadSlot; }
+	if (Person->bSkillsSealed) { return ESkillSlotResult::Sealed; }   // 主角的禁制（2.0 落地 B1-4）：解封前一条都装不上
 	if (Slot >= GetSequenceConstructSlots(Person->Rank)) { return ESkillSlotResult::SlotClosed; }   // 凡人没有槽；信徒 1 · 司祭 2（重做落地 3c，序列表）
 	if (!XWSignatureSkills::GetGodSkillPathway(Person->SkillSlots[Slot]).IsNone()) { return ESkillSlotResult::NotMortal; }   // 这一格是神赐术式，不能换
 

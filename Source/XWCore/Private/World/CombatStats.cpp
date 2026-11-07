@@ -68,6 +68,7 @@ FCombatStats GetStatsFor(const FPerson& Person, const FCombatParams& Params)
 
 float GetUpkeepFor(const FPerson& Person, const FCombatParams& Params)
 {
+	if (Person.bProtagonist) { return 0.0f; }   // 主角开局就是准神（2.0 落地 B1-4）：他不吃城里的金币，神性靠亚当透进个人账
 	return GetSequenceUpkeep(Person.Rank);
 }
 

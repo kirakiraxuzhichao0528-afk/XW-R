@@ -14,6 +14,7 @@
 #include "Entity/GodTypes.h"
 #include "Entity/PersonTemplate.h"
 #include "Entity/PersonTypes.h"
+#include "Entity/SequenceTable.h"
 #include "Movement/MovementRules.h"
 #include "World/CivilizationBirth.h"
 #include "World/ReasonPool.h"
@@ -254,6 +255,11 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 	const float Base = XWPersonTemplates::GetDefault().AttributeBase;
 	Person.Name = Def.Name;
 	Person.bProtagonist = true;   // 犹格·索托斯（C-1a）
+	// 开局就是门之钥准神、不老（准神没有寿命），术式被封（2.0 落地 B1-4，世界构造第五节「主角」）；神性给到准神门槛
+	Person.Rank = ESequenceRank::QuasiGod;
+	Person.bSkillsSealed = true;
+	Person.BoundReason = GetDivinityThreshold(ESequenceRank::QuasiGod);
+	Person.DivinityCap = Person.BoundReason;
 	Person.Gender = Def.Gender;
 	Person.Age = Def.Age;
 	Person.ReasonCapacity = Def.ReasonCapacity;   // 申请额：下面按池子实付回写
