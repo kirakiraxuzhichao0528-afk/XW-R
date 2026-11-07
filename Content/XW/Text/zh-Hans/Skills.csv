@@ -1164,7 +1164,7 @@ NeutralSkills.Skill.200672.Target,敌单体
 NeutralSkills.Skill.200672.Chance,45%
 NeutralSkills.Skill.200672.Effect,策略攻击 165%
 NeutralSkills.Skill.200672.Scaling,智力
-NeutralSkills.Skill.200695.Name,举盾
+NeutralSkills.Skill.200695.Name,立盾
 NeutralSkills.Skill.200695.Target,自身
 NeutralSkills.Skill.200695.Chance,35%
 NeutralSkills.Skill.200695.Effect,受到的伤害 −15%，2 回合
