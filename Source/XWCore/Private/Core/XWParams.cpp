@@ -447,6 +447,7 @@ namespace
 
 	void Visit(FYogAbilityParams& P, FXWParamVisitor& V)
 	{
+		V.Field(TEXT("StartDivinity"), P.StartDivinity);
 		V.Field(TEXT("PresenceRadius"), P.PresenceRadius);
 		V.Field(TEXT("PresenceGaze"), P.PresenceGaze);
 	}
@@ -498,6 +499,8 @@ namespace
 		V.Field(TEXT("Total"), P.Total);
 		V.Field(TEXT("SoulToGodShare"), P.SoulToGodShare);
 		V.Field(TEXT("SanityLine"), P.SanityLine);
+		V.Field(TEXT("InnerBarrierLiftYear"), P.InnerBarrierLiftYear);
+		V.Field(TEXT("WakeCount"), P.WakeCount);
 	}
 
 	void Visit(FDivinityFlowParams& P, FXWParamVisitor& V)

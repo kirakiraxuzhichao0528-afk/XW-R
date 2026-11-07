@@ -91,20 +91,28 @@ class FXWWorld;
  */
 struct FYogBarrier
 {
-	/** ⭐ 屏障还立着吗 */
+	/** 内层还立着吗（2.0 落地 B0-6：两层屏障；内层挡着外神落地，到 `Reason.InnerBarrierLiftYear` 年撤去） */
 	bool bActive = true;
 
-	/** ⚠️ 已经撤过了 —— ⭐ 撤了就不会再立起来 */
+	/** 内层撤过了（撤了就不会再立） */
 	bool bLifted = false;
 
-	/** ⏳ 哪一回合撤的（-1 = 还没撤） */
+	/** 内层哪一回合撤的（-1 = 还没撤） */
 	int32 LiftedTurn = -1;
+
+	/** 外层：开了一道口（内层撤的那一刻同时开；外神一个个从这里进来，B9） */
+	bool bOuterOpen = false;
+
+	/** 外层整个撤了（只有犹格失智才会） */
+	bool bOuterLifted = false;
 
 	void Reset()
 	{
 		bActive = true;
 		bLifted = false;
 		LiftedTurn = -1;
+		bOuterOpen = false;
+		bOuterLifted = false;
 	}
 
 	friend FArchive& operator<<(FArchive& Ar, FYogBarrier& Barrier)
@@ -112,6 +120,8 @@ struct FYogBarrier
 		Ar << Barrier.bActive;
 		Ar << Barrier.bLifted;
 		Ar << Barrier.LiftedTurn;
+		Ar << Barrier.bOuterOpen;
+		Ar << Barrier.bOuterLifted;
 
 		return Ar;
 	}
@@ -123,8 +133,11 @@ enum class EBarrierLiftReason : uint8
 	/** 还没撤 */
 	None = 0,
 
-	/** 首位准神诞生（第一版落地 L5a-10，用户定；没有兜底） */
-	FirstQuasiGod,
+	/** 到时间：第 `Reason.InnerBarrierLiftYear` 年内层撤去、外层开口（2.0 落地 B0-6；原「首位准神诞生」删了：主角开局就是准神） */
+	Time,
+
+	/** 犹格失智：两层一起撤（B0-5） */
+	YogMadness,
 
 	Num
 };
@@ -292,8 +305,17 @@ namespace XWOuterGods
 	/** 让一位场外的神降临：挂到天上（`Star`）并投影；交涉 2026-11-07 删（D1-3）。@return 这一回合是否真的到了 */
 	XWCORE_API bool Arrive(FGodHandle God, FXWWorld& World);
 
-	/** ⭐ 现在挡着吗 —— ⚠️ 挡着的时候到达的外神一律进 `Star`，不走交涉 */
+	/** 内层还挡着吗 —— 挡着的时候到达的外神一律进 `Star`（落不了地） */
 	XWCORE_API bool IsBarrierUp(const FXWWorld& World);
+
+	/** 撤屏障：内层撤去、外层开口；bBoth = 两层一起撤（犹格失智）。编年史「屏障撤去」 */
+	XWCORE_API void LiftBarriers(FXWWorld& World, EBarrierLiftReason Reason, bool bBoth);
+
+	/** 世界尽头（2.0 落地 B0-5、B0-7）：犹格的理性低于理智线 → 失智，两层屏障一起撤、结局 `YogMadness`；同时活在地上的外神到 `Reason.WakeCount` 位 → 结局 `AzathothWakes`。每回合在同步犹格理性之后 */
+	XWCORE_API void TickEndings(FXWWorld& World);
+
+	/** 同时活在地上的外神有几位（在地上、没陨落、不是古神） */
+	XWCORE_API int32 CountAwakeOnEarth(const FXWWorld& World);
 
 
 

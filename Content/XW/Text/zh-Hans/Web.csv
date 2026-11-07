@@ -27,13 +27,13 @@ Web.Stars.NoRes,未在研究
 Web.Stars.Offers,学者献策（本轮）
 Web.Stars.Dir,研究方向
 Web.Stars.DirNone,未定
-Web.Stars.Out,每回合 +{Out}
+Web.Stars.Out,每年 +{Out}
 Web.Stars.Unlocks,解锁
 Web.Stars.Effects,效果
 Web.Stars.Cost,花费
 Web.Stars.CostLine,{Cost}（原价 {Base}）
 Web.Stars.Progress,进度 {Inv} / {Cost}
-Web.Stars.Turns,剩余 {Turns} 回合
+Web.Stars.Turns,剩余 {Turns} 年
 Web.Stars.Boost,灵感：{Text}（达成后花费 −40%）
 Web.Stars.BoostDone,灵感已达成 {Text}
 Web.Stars.Spread,友好国家中 {Count} 国已点亮（花费降低）
@@ -86,7 +86,7 @@ Web.Market.Submit,送拍
 Web.Market.OnAuction,拍卖中
 Web.Market.Venue,拍卖会
 Web.Market.NoVenue,拍卖会（尚未举办）
-Web.Market.Left,{Left} 回合后开拍（第 {Turn} 回合）
+Web.Market.Left,{Left} 年后开拍（第 {Turn} 年）
 Web.Market.Lots,拍品
 Web.Market.NoLots,尚无拍品
 Web.Market.Value,估价 {Gold} 金币
@@ -125,7 +125,7 @@ Web.Memo.VoiceIdle,开启心声，查看上呈者的真实想法（免费）
 Web.Memo.True,如实
 Web.Memo.False,不实
 Web.Memo.King,王
-Web.Memo.Deadline,期限 · 第 {Turn} 回合
+Web.Memo.Deadline,期限 · 第 {Turn} 年
 Web.Memo.Close,返回
 Web.Btn.RejectEn,REJECT
 Web.Btn.HoldEn,HOLD
@@ -144,14 +144,14 @@ Web.Edict.Review,需审议
 Web.Edict.Yes,赞成
 Web.Edict.No,反对
 Web.Edict.Locked,未解锁（需点亮对应的星）
-Web.Edict.Cooldown,冷却 · 还剩 {Turns} 回合
+Web.Edict.Cooldown,冷却 · 还剩 {Turns} 年
 Web.Edict.Schemes,谋划 {Active} / {Limit}
 Web.Edict.Fate,拨动命运 · 神务 3
 Web.Edict.Nudged,命运已拨动
 Web.Edict.NoErrand,暂无进行中的差事
 Web.Edict.Pick,选择敕令
 Web.Edict.Will,意愿 {Will}
-Web.Edict.Deadline,期限 · 第 {Turn} 回合
+Web.Edict.Deadline,期限 · 第 {Turn} 年
 Web.Edict.Exposed,败露 {Count} 次
 Web.Edict.NoTarget,暂无可选对象
 Web.Edict.Gold,金币 {Gold}
@@ -184,11 +184,11 @@ Web.Tarot.Rank.Knight,骑士
 Web.Tarot.Rank.Queen,王后
 Web.Tarot.Rank.King,国王
 Web.Oracle.En,ORACLE · ESC TO RETURN
-Web.Oracle.MustChoose,主线 · 必须选择一项 · 剩余 {Turns} 回合
-Web.Oracle.SideChoose,支线 · 可放弃 · 剩余 {Turns} 回合
+Web.Oracle.MustChoose,主线 · 必须选择一项 · 剩余 {Turns} 年
+Web.Oracle.SideChoose,支线 · 可放弃 · 剩余 {Turns} 年
 Web.Oracle.Skip,全部放弃
 Web.Oracle.Chosen,已领受「{Name}」
-Web.Oracle.None,暂无待选神谕 · 下一条主线约在第 {Turn} 回合
+Web.Oracle.None,暂无待选神谕 · 下一条主线约在第 {Turn} 年
 Web.Oracle.Main,主线
 Web.Oracle.Side,支线
 Web.Oracle.MainEn,MAIN
@@ -198,7 +198,7 @@ Web.Oracle.Due,期限
 Web.Oracle.Goal,目标
 Web.Oracle.Suits,对应花色
 Web.Oracle.TierN,{Tier} 档
-Web.Oracle.DueTurns,剩余 {Turns} 回合
+Web.Oracle.DueTurns,剩余 {Turns} 年
 Web.Oracle.Progress,进度 {Pct}%
 Web.Oracle.Pips,花色 {Pips} / {Need} 点
 Web.Oracle.Pursue,派人执行神谕
@@ -212,8 +212,8 @@ Web.Oracle.Drag,拖延
 Web.Oracle.Lie,谎报完成
 Web.Oracle.Dragging,拖延中（期限已延长）
 Web.Oracle.Lied,已谎报
-Web.Oracle.DeceitNote,拖延：期限延长一半。谎报：立即按普通结果结算，此后数回合犹格会留意；一旦败露，收回奖励且神的不满大幅上升。
-Web.Oracle.LieMark,谎报了「{Name}」· 犹格留意至第 {Turn} 回合
+Web.Oracle.DeceitNote,拖延：期限延长一半。谎报：立即按普通结果结算，此后数年犹格会留意；一旦败露，收回奖励且神的不满大幅上升。
+Web.Oracle.LieMark,谎报了「{Name}」· 犹格留意至第 {Turn} 年
 Web.Oracle.Offer,献祭
 Web.Oracle.OfferEn,OFFER
 Web.Oracle.OfferNone,暂无可献祭的对象（城中人物在城市面板中献祭）
@@ -231,7 +231,7 @@ Web.Diplo.Edicts,对该国下令…
 Web.City.Edicts,对该城下令…
 Web.City.HousingLine,人口 {Pop} / 住房 {Housing}（基础 {Base} · 建筑 {Buildings} · 区域 {Districts} · 改良 {Improvements}）
 Web.City.FoodLine,粮食：产出 {Produce} − 消耗 {Eat} = {Net}；储备 {Stock} / 人口增长需 {Need}
-Web.City.Condense,凝固理性：{Turns} 回合 · 消耗 {Faith} 信仰 · 产出 {Pieces} 件理性之叶
+Web.City.Condense,凝固理性：{Turns} 年 · 消耗 {Faith} 信仰 · 产出 {Pieces} 件理性之叶
 Web.City.Copy,抄录图纸
 Web.City.CopyLack,{Count} 国尚无
 Web.City.CopyNone,没有可抄录的图纸（需本国已解锁且城中有图书馆）
@@ -299,10 +299,10 @@ Web.City.Captives,俘虏
 Web.City.Defense,城防
 Web.City.NoCaptive,暂无俘虏
 Web.City.NoDisaster,暂无灾害
-Web.City.Plague,瘟疫（{Level} 级）· 剩余 {Turns} 回合
-Web.City.Drought,旱灾 · 剩余 {Turns} 回合
-Web.City.Immune,疫后免疫 · 剩余 {Turns} 回合
-Web.City.Fertile,洪水留下的沃土 {Count} 格 · 剩余 {Turns} 回合
+Web.City.Plague,瘟疫（{Level} 级）· 剩余 {Turns} 年
+Web.City.Drought,旱灾 · 剩余 {Turns} 年
+Web.City.Immune,疫后免疫 · 剩余 {Turns} 年
+Web.City.Fertile,洪水留下的沃土 {Count} 格 · 剩余 {Turns} 年
 Web.City.Quarantined,封城中（禁止出入）
 Web.City.PlanHead,建城规划
 Web.City.NoPlan,未制定规划（由城主自行决定）
@@ -374,8 +374,8 @@ Web.Person.Chosen,神选
 Web.Person.NotChosen,非神选
 Web.Person.Doing,当前差事与技艺
 Web.Person.DoingEn,DOING · CRAFTS
-Web.Person.Errand,{Kind} · 进度 {Pct}% · 约 {Eta} 回合 · 期限第 {Turn} 回合
-Web.Person.ErrandNoEta,{Kind} · 进度 {Pct}% · 期限第 {Turn} 回合
+Web.Person.Errand,{Kind} · 进度 {Pct}% · 约 {Eta} 年 · 期限第 {Turn} 年
+Web.Person.ErrandNoEta,{Kind} · 进度 {Pct}% · 期限第 {Turn} 年
 Web.Person.ErrandTarget,对象：{Target}
 Web.Person.LeaveWarn,离开此地块将放弃差事，已花费的金币不退还；离开前会再次确认
 Web.Person.NoErrand,暂无进行中的差事
@@ -422,16 +422,16 @@ Web.Person.VoiceLock,开启心声，查看此人的真实想法
 Web.Person.VoiceLockNote,心声免费，按 V 或右下角的圆形按钮开启。开启后此处显示其对王的真实好感、恩威恨、暗恋与嫉妒、信仰坚定度。
 Web.Person.VoiceOn,开启心声
 Web.Person.ForeignLock,他国人物 · 情报不可见
-Web.Person.ForeignLockNote,「{Name}」是{Civ}的人物。关系、人生、家族、装备只对本国人物可见；使用犹格的能力「洞察」，本回合可查看其全部信息。
+Web.Person.ForeignLockNote,「{Name}」是{Civ}的人物。关系、人生、家族、装备只对本国人物可见；使用犹格的能力「洞察」，今年可查看其全部信息。
 Web.Person.Reveal,洞察 · 神务 1
-Web.Person.Revealed,本回合已使用过洞察
+Web.Person.Revealed,今年已使用过洞察
 Web.Person.LifeExp,经历
 Web.Person.LifeChr,编年史
 Web.Person.LifeTimes,{Count} 次
-Web.Person.LifeRange,第 {From} ~ {To} 回合
+Web.Person.LifeRange,第 {From} ~ {To} 年
 Web.Person.LifeWith,与「{Name}」
 Web.Person.NoLife,尚无记录
-Web.Person.LifeNote,按回合排列，新的在上：经历是此人经过的事（种类、对方、次数），编年史是史书中提到此人的条目。
+Web.Person.LifeNote,按年排列，新的在上：经历是此人经过的事（种类、对方、次数），编年史是史书中提到此人的条目。
 Web.Person.Adam,亚当之子
 Web.Person.AdamNote,由亚当孕育
 Web.Person.AdamSibs,同为亚当之子
@@ -495,7 +495,7 @@ Web.Regime.Factions,派系
 Web.Regime.NoFaction,暂无派系
 Web.Regime.Power,实力 {Power}（门槛 {Line}）
 Web.Regime.Discontent,不满 {Value}
-Web.Regime.Backlash,反扑 · 剩余 {Turns} 回合
+Web.Regime.Backlash,反扑 · 剩余 {Turns} 年
 Web.Regime.Petition,联名请愿待批
 Web.Regime.Methods,方略与圣训
 Web.Regime.Church,教会
@@ -545,7 +545,7 @@ Web.Explore.Withdraw,撤回
 Web.Explore.Key,关键节点
 Web.Explore.Fighting,正在与守卫交战
 Web.Explore.Suggested,队长倾向
-Web.Explore.Turns,本章已用 {Now} / {All} 回合
+Web.Explore.Turns,本章已用 {Now} / {All} 年
 Web.Talk.Title,召见
 Web.Talk.En,AUDIENCE · ESC TO RETURN
 Web.Talk.Present,在场人物
@@ -562,10 +562,10 @@ Web.Talk.Closed,本场召见已结束
 Web.Talk.VoiceHint,心声已开启
 Web.Sack.Title,攻陷{City}
 Web.Sack.En,CITY FALLEN
-Web.Sack.Hint,请在本回合内决定如何处置
+Web.Sack.Hint,请在今年内决定如何处置
 Web.Sack.Pop,人口 {Pop}
 Web.Sack.Occupy,占领
-Web.Sack.OccupyNote,城归你。刚攻下的城民心低、倒戈的票多；有几回合能下令怀柔、镇压或教化
+Web.Sack.OccupyNote,城归你。刚攻下的城民心低、倒戈的票多；有几年能下令怀柔、镇压或教化
 Web.Sack.Pillage,劫掠
 Web.Sack.PillageNote,抢走城库与城里人的钱。城里的人愤怒，原主人恨你
 Web.Sack.Massacre,屠城
@@ -591,7 +591,7 @@ Web.Story.Skip,跳过
 Web.Story.Narrator,旁白
 Web.Story.Page,{Now} / {All}
 Web.Era.En,A NEW AGE
-Web.Era.Turn,第 {Turn} 回合
+Web.Era.Turn,第 {Turn} 年
 Web.Era.Heralds,世界进入新时代：最先晋升为{Rank}的人物
 Web.Era.Continue,继续
 Web.Promote.En,PROMOTION
@@ -615,7 +615,7 @@ Web.Ending.Prev,上一页
 Web.Ending.Next,下一页
 Web.Ending.CloseBook,合上
 Web.Ending.Skip,跳至末页
-Web.Ending.GameOver,GAME OVER · 第 {Turn} 回合
+Web.Ending.GameOver,GAME OVER · 第 {Turn} 年
 Web.Ending.Again,重新阅读
 Web.Ending.Cause.OldAge,寿终正寝
 Web.Ending.Cause.Sacrifice,献身于神

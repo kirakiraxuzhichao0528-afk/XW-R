@@ -32,6 +32,8 @@ void XWGameOver::Build(const FXWWorld& World, FCivilizationHandle Viewer, bool b
 			: Cause == TEXT("OldAge") ? XWText::Fmt(TEXT("GameOver.CauseOldAge"), TEXT("Who"), FText::FromString(World.EndingWho))
 			: Cause == TEXT("Sacrifice") ? XWText::Fmt(TEXT("GameOver.CauseSacrifice"), TEXT("Who"), FText::FromString(World.EndingWho))
 			: Cause == TEXT("Overwork") ? XWText::Fmt(TEXT("GameOver.CauseOverwork"), TEXT("Who"), FText::FromString(World.EndingWho))   // 透支累死（L3a-1）
+			: Cause == TEXT("YogMadness") ? XWText::Fmt(TEXT("GameOver.CauseYogMadness"), TEXT("Who"), FText::FromString(World.EndingWho))
+			: Cause == TEXT("AzathothWakes") ? XWText::Str(TEXT("GameOver.CauseAzathothWakes"))
 			: XWText::Fmt(TEXT("GameOver.CauseOther"), TEXT("Who"), FText::FromString(World.EndingWho));
 		Out.Message = Out.Message.IsEmpty() ? Line : Line + TEXT("\n") + Out.Message;
 	}

@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/YogAbilities.h"
+#include "World/Holdings.h"
 
 #include "Core/XWData.h"
 #include "Core/XWParams.h"
@@ -45,7 +46,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Rank"), TEXT("Cooldown"), TEXT("Terror"), TEXT("Later") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Rank"), TEXT("Cooldown"), TEXT("Terror"), TEXT("Divinity"), TEXT("Later") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("YogAbilities.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -59,6 +60,7 @@ namespace
 			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetSequenceRankId, D.Rank, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("Cooldown")), D.Cooldown, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Terror")), D.Terror, OutErrors);
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("Divinity")), D.Divinity, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Later")), D.bLater, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen.Contains(D.Ability)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate")); continue; }
@@ -227,6 +229,10 @@ FCommandResult Check(const FXWWorld& World, const FXWCommand& C)
 		return Make(false, TEXT("YogLocked"), XWText::Fmt(TEXT("Yog.Locked"), TEXT("Rank"), FText::FromString(D ? GetSequenceRankName(D->Rank) : TEXT("?"))));
 	}
 	if (const int32 Left = GetCooldownLeft(World, A); Left > 0) { return Make(false, TEXT("YogCooldown"), XWText::Fmt(TEXT("Yog.Cooldown"), TEXT("Turns"), XWText::Int(Left))); }
+	if (const FYogAbilityDef* Cost = Find(A); Cost && Cost->Divinity > 0.0f && XWHoldings::Get(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity) < Cost->Divinity)   // 花主角个人账的神性（B0-8）
+	{
+		return Make(false, TEXT("YogNoDivinity"), XWText::Fmt(TEXT("Yog.NoDivinity"), TEXT("Need"), XWText::Num(Cost->Divinity)));
+	}
 	const FWorldYogAbilities& S = World.YogAbilities;
 	switch (A)
 	{
@@ -256,6 +262,7 @@ FCommandResult Execute(FXWWorld& World, const FXWCommand& C)
 	if (!D) { return Fail(TEXT("BadVerb"), TEXT("Command.BadVerb")); }
 	FWorldYogAbilities& S = World.YogAbilities;
 	FCommandResult R = Ok();
+	if (D->Divinity > 0.0f) { XWHoldings::Spend(World, FHolder::AccountOf(C.Issuer), EYieldType::Divinity, D->Divinity, TEXT("YogAbility")); }   // 花主角个人账的神性（B0-8）
 	switch (A)
 	{
 	case EYogAbility::InnerVoice:

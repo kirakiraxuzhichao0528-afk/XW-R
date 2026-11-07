@@ -3,7 +3,7 @@
 Settings.ApiKey,密钥
 Settings.Apply,应用
 Settings.Autosave,自动存档
-Settings.AutosaveFmt,每 {Turns} 回合
+Settings.AutosaveFmt,每 {Turns} 年
 Settings.AutosaveNote,保留最近 5 个自动存档。
 Settings.AutosaveOff,关闭
 Settings.Back,返回
@@ -26,7 +26,7 @@ Settings.KeyN,下一个待命人物
 Settings.KeyNameMove,W A S D / 方向键
 Settings.KeyNameSpace,空格
 Settings.KeyNewline,密钥不能包含换行
-Settings.KeyNext,下一个事件（同右下角回合按钮）
+Settings.KeyNext,下一个事件（同右下角「结束这一年」按钮）
 Settings.KeyNone,密钥：未配置
 Settings.KeyP,政令
 Settings.KeyR,信条

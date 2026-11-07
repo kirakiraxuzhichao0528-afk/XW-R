@@ -51,6 +51,8 @@ struct FYogAbilityDef
 	int32 Cooldown = 0;
 	/** 主角受损：心境「恐惧」+ */
 	float Terror = 0.0f;
+	/** 用一次花多少神性，从主角的个人账扣（2.0 落地 B0-8，世界构造第四节第三轮；占位） */
+	float Divinity = 0.0f;
 	/** 第一版不做（开门） */
 	bool bLater = false;
 	FString DisplayName;
@@ -59,6 +61,8 @@ struct FYogAbilityDef
 /** 参数（`Params.csv` 的 YogAbilities 段；第一版落地 L5f，占位） */
 struct FYogAbilityParams
 {
+	/** 开局主角个人账给多少神性（2.0 落地 B0-8，汇总第 9 条：开局给一笔，之后靠亚当透神性 B1；占位） */
+	float StartDivinity = 300.0f;
 	/** 亲临：那一片的半径（格） */
 	int32 PresenceRadius = 3;
 	/** 亲临：那一片主流信仰的神（不是本国的神）对主角的注视度 + */

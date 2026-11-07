@@ -152,6 +152,10 @@ struct FReasonPoolParams
 	float SoulToGodShare = 0.3f;
 	/** 理智线：神的理性到这里就有理智（旧日成古神；犹格低于它就失智），所有神一样（2026-11-07 用户定，暂定 1 万） */
 	float SanityLine = 10000.0f;
+	/** 内层屏障第几年撤去、外层开一道口（2.0 落地 B0-6，世界构造第四节第二轮；回合 = 年，占位 1000） */
+	int32 InnerBarrierLiftYear = 1000;
+	/** 同时活在地上的外神（不算古神、陨落的）到这么多位，阿撒托斯苏醒，一局结束（B0-7） */
+	int32 WakeCount = 4;
 };
 
 /**

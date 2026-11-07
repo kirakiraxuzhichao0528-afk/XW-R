@@ -74,13 +74,13 @@ Enum.EGearTier.Common,精制
 Enum.EGearTier.Mythic,神铸
 Enum.EGearTier.Perfect,秘纹
 
-Enum.EAttackResult.CityCannotShoot,本城当前不能出手（没有城墙 / 没有可出手的守军 / 本回合已攻击）
+Enum.EAttackResult.CityCannotShoot,本城当前不能出手（没有城墙 / 没有可出手的守军 / 今年已攻击）
 Enum.EAttackResult.CityDefenseEmpty,本城城防已被打空
 Enum.EAttackResult.CliffBlocked,近战无法攻击断崖上下（高度差两层及以上）
 Enum.EAttackResult.Default,未知原因
 Enum.EAttackResult.Incapacitated,攻方濒死
 Enum.EAttackResult.NoAttacker,没有这个人
-Enum.EAttackResult.NoAttacksLeft,本回合攻击次数已用完
+Enum.EAttackResult.NoAttacksLeft,今年攻击次数已用完
 Enum.EAttackResult.NoTarget,该地块没有可攻击的人物（濒死者需执行处决）
 Enum.EAttackResult.NotHostile,是友方
 Enum.EAttackResult.NotOnMap,攻击方需位于地图上
@@ -96,7 +96,9 @@ Enum.EAttribute.Intelligence,智力
 Enum.EAttribute.Strength,力量
 
 Enum.EBarrierLiftReason.Default,未知原因
+Enum.EBarrierLiftReason.Time,到了时候
 Enum.EBarrierLiftReason.FirstQuasiGod,首位准神诞生
+Enum.EBarrierLiftReason.YogMadness,犹格失智
 Enum.EBarrierLiftReason.None,还立着
 
 Enum.EBattleEvent.ActiveSkillFired,主动术式发动后
@@ -147,7 +149,7 @@ Enum.EBreakthroughResult.WrongAppeasementCount,理性之叶件数不符
 Enum.EBreakthroughResult.WrongAppeasementKind,理性之叶的首项属性不是本途径的主属性，或种类重复
 Enum.EBreakthroughResult.WrongAppeasementTier,理性之叶品级不符
 Enum.EBreakthroughResult.WrongGodSkill,未选择神赐术式，或不属于本途径
-Enum.EBreakthroughResult.NotServed,侍奉不足：需在圣堂区担任专家累计满 10 回合
+Enum.EBreakthroughResult.NotServed,侍奉不足：需在圣堂区担任专家累计满 10 年
 Enum.EBreakthroughResult.NotGazed,尚未被主信仰的神注视
 Enum.EBreakthroughResult.GazerNotBelieved,曾被其他神注视，但主信仰不是那位：需先改信
 
@@ -330,7 +332,7 @@ Enum.EDamageFilter.Strategy,策略
 Enum.EDealItemKind.Blueprint,图纸
 Enum.EDealItemKind.City,城市
 Enum.EDealItemKind.Gold,金币
-Enum.EDealItemKind.GoldPerTurn,每回合金币
+Enum.EDealItemKind.GoldPerTurn,每年金币
 Enum.EDealItemKind.Item,物品
 Enum.EDealItemKind.NoPreachPromise,承诺不传教
 Enum.EDealItemKind.OpenBorders,开放边界
@@ -467,7 +469,7 @@ Enum.EExploreResult.Ok,可以
 Enum.EFallenActionResult.ActorDown,执行者自身濒死
 Enum.EFallenActionResult.Default,未知原因
 Enum.EFallenActionResult.NoActor,没有动手的人
-Enum.EFallenActionResult.NoAttacksLeft,本回合行动次数已用完
+Enum.EFallenActionResult.NoAttacksLeft,今年行动次数已用完
 Enum.EFallenActionResult.NoCity,没有可送回的城市（不属于任何国家，所信的神也没有国家）
 Enum.EFallenActionResult.NoFallen,没有这个人
 Enum.EFallenActionResult.NotDowned,此人未濒死
@@ -565,7 +567,7 @@ Enum.ELandmarkSite.WaterfrontLand,挨水的陆地
 Enum.ELiberateResult.Default,未知原因
 Enum.ELiberateResult.NoCity,没有这座城
 Enum.ELiberateResult.NoOriginalOwner,建城的国家已不存在，或正是此次被攻打的一方
-Enum.ELiberateResult.NotJustCaptured,只有攻下的当回合能解放
+Enum.ELiberateResult.NotJustCaptured,只有攻下的当年能解放
 Enum.ELiberateResult.Ok,可以
 
 
@@ -648,7 +650,7 @@ Enum.ECognitiveFunction.Fe,外倾情感
 
 
 
-Enum.EPreachResult.AlreadyActed,本回合已经行动过
+Enum.EPreachResult.AlreadyActed,今年已经行动过
 Enum.EPreachResult.Default,未知原因
 Enum.EPreachResult.Incapacitated,濒死
 Enum.EPreachResult.NoCity,没有这座城
@@ -712,7 +714,7 @@ Enum.EPurchaseResult.TooFar,超出购买半径
 Enum.ERazeResult.Capital,首都不能摧毁
 Enum.ERazeResult.Default,未知原因
 Enum.ERazeResult.NoCity,没有这座城
-Enum.ERazeResult.NotJustCaptured,只有攻下的当回合能摧毁
+Enum.ERazeResult.NotJustCaptured,只有攻下的当年能摧毁
 Enum.ERazeResult.Ok,可以
 
 Enum.ERepairResult.AlreadyQueued,该地块已在修复队列中
@@ -832,7 +834,7 @@ Enum.EUnitAction.HarvestStone,收获石料
 
 Enum.EUnitActionResult.Default,未知原因
 Enum.EUnitActionResult.InvalidPerson,没有这个人
-Enum.EUnitActionResult.NoMovementLeft,本回合移动力已用完
+Enum.EUnitActionResult.NoMovementLeft,今年移动力已用完
 Enum.EUnitActionResult.Busy,此人正在执行其他差事
 Enum.EUnitActionResult.TileBeingWorked,该地块已有人在作业
 Enum.EUnitActionResult.NotInTerritory,不在本国领土内
@@ -1077,6 +1079,8 @@ Enum.EChronicleKind.Offered,献人
 Enum.EChronicleKind.ElderAscended,旧日支配者变古神
 Enum.EChronicleKind.Cherished,众人哀悼
 Enum.EChronicleKind.Auction,拍卖会
+Enum.EChronicleKind.YogMadness,犹格失智
+Enum.EChronicleKind.AzathothWakes,阿撒托斯苏醒
 Enum.EWorldEventKind.MoraleBroke,心气崩溃
 Enum.EWorldEventKind.MoraleInspired,振奋
 Enum.EWorldEventKind.Captured,成了囚
@@ -1106,6 +1110,6 @@ Enum.ECaptureResult.NotCapturable,此人未濒死、未投降，也不是本国�
 Enum.ECaptureResult.TooFar,濒死者需在同一地块，投降者与逃犯需在身边
 Enum.ECaptureResult.NotHostile,只能俘获敌人（本国逃犯除外）
 Enum.ECaptureResult.NoCity,本国没有可关押的城市
-Enum.ECaptureResult.NoAttacks,本回合已行动过
+Enum.ECaptureResult.NoAttacks,今年已行动过
 Enum.EEffectVerb.AddTerror,恐惧
 Enum.EWorldEventKind.BecameLovers,成了恋人

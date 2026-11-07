@@ -47,7 +47,7 @@
 | [BASE.Tastes](SOCIETY/爱好与需求.md) |  | 读 |  |  |  | 读写 |  |  | 读写 |
 | [BASE.Vision](NATIONS/视野与认知.md) |  |  |  |  |  |  | 例外 |  |  |
 | [BASE.World](WORLD/世界与回合.md) | 读 | 写 |  | 读 | 旧 | 读 | 例外 |  | 读写 |
-| [COURT.Authority](COURT/王的威望与权能.md) | 读 | 读 | 读 | 读 | 读写 | 读写 | 读·旧 | 读写 |  |
+| [COURT.Authority](COURT/王的威望与权能.md) | 读 | 读 | 读 | 读 | 读写 | 读写 | 读·旧 | 读写 | ⚠️读写 |
 | [COURT.CourtDay](COURT/御前日与召见.md) |  |  | 读写 |  |  | 读写 |  | 读写 |  |
 | [COURT.Edicts](COURT/敕令.md) |  | 读写 | 写 | 读写 | 读写·旧 | 读写 | 旧 | 读写 | 读写 |
 | [DRIVE.Commands](DRIVE/指令与观察.md) |  | 读写 |  | 读 | 读·旧 | 旧 | 旧 | 本身·⚠️读写 | 读写 |

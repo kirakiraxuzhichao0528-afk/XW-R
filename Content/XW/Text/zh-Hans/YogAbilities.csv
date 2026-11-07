@@ -12,12 +12,13 @@ Enum.ECommandVerb.YogFate,拨动命运
 Enum.ECommandVerb.Grant,神授
 Enum.ECommandVerb.LockPost,锁定岗位
 Yog.Locked,主角到{Rank}才有这个能力
-Yog.Cooldown,冷却剩余 {Turns} 回合
+Yog.Cooldown,冷却剩余 {Turns} 年
+Yog.NoDivinity,个人账上的神性不够（要 {Need}）
 Yog.Later,暂未开放
 Yog.NoPerson,没有该人物
-Yog.PanelAlreadyOpen,本回合已对此人使用过洞察
+Yog.PanelAlreadyOpen,今年已对此人使用过洞察
 Yog.BadTile,地图上没有该地块
-Yog.AlreadyPresent,本回合已亲临过一处
+Yog.AlreadyPresent,今年已亲临过一处
 Yog.NoErrand,这不是本国正在办的差事
 Yog.NothingToNudge,这桩差事办没办成看走没走到，没有能拨的判定
 Yog.AlreadyNudged,该事的命运已拨动过，尚未揭晓

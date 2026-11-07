@@ -108,6 +108,9 @@ enum class EGodPresence : uint8
 	 */
 	Star,
 
+	/** 在地上（2.0 落地 B0-6 加回，原 `Walking` 2026-09-19 删）：内层屏障撤了以后，外神从天上落地（降临 B9 做）；同时到四位阿撒托斯苏醒（B0-7） */
+	Earth,
+
 	Num
 };
 

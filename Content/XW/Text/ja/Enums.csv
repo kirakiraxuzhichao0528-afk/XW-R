@@ -87,7 +87,9 @@ Enum.EAttribute.Endurance,耐久
 Enum.EAttribute.Intelligence,知力
 Enum.EAttribute.Strength,筋力
 Enum.EBarrierLiftReason.Default,不明な理由
+Enum.EBarrierLiftReason.Time,時が来た
 Enum.EBarrierLiftReason.FirstQuasiGod,最初の準神が誕生した
+Enum.EBarrierLiftReason.YogMadness,ヨグの狂気
 Enum.EBarrierLiftReason.None,まだ立っている
 Enum.EBattleEvent.ActiveSkillFired,能動術式の発動後
 Enum.EBattleEvent.ActiveSkillRolled,能動術式の判定
@@ -976,6 +978,8 @@ Enum.EChronicleKind.Offered,献上
 Enum.EChronicleKind.ElderAscended,旧神への昇格
 Enum.EChronicleKind.Cherished,衆人の哀悼
 Enum.EChronicleKind.Auction,競売会
+Enum.EChronicleKind.YogMadness,ヨグの狂気
+Enum.EChronicleKind.AzathothWakes,アザトースの目覚め
 Enum.EWorldEventKind.MoraleBroke,士気崩壊
 Enum.EWorldEventKind.MoraleInspired,奮起
 Enum.EWorldEventKind.Captured,捕虜になる

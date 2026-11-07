@@ -1,0 +1,85 @@
+{
+ "Name": "l2d-3 阿撒托斯苏醒（2.0 落地 B0-7，用户批的新检查）：三位外神落到地上还不算；第四位也落地，判一次世界尽头：一局结束，结局「阿撒托斯苏醒」",
+ "Systems": [
+  "YOG.OuterGods",
+  "YOG.Gods",
+  "BASE.Shell"
+ ],
+ "Civs": 2,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "YogStart",
+   "Tile": "Recommended",
+   "Name": "门扉",
+   "As": "主角"
+  },
+  {
+   "Do": "GodsOnEarth",
+   "Count": 3
+  },
+  {
+   "Do": "Endings"
+  },
+  {
+   "Check": "GameOver",
+   "Is": false
+  },
+  {
+   "Do": "GodsOnEarth",
+   "Count": 1
+  },
+  {
+   "Do": "Endings"
+  },
+  {
+   "Check": "GameOver",
+   "Is": true,
+   "Cause": "AzathothWakes"
+  },
+  {
+   "Check": "Chronicle",
+   "Kind": "AzathothWakes",
+   "Count": 1
+  }
+ ]
+}

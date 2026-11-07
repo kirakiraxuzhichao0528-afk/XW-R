@@ -36,6 +36,8 @@ const TCHAR* GetChronicleKindName(EChronicleKind Kind)
 	case EChronicleKind::ElderAscended:    return XWText::Ptr(TEXT("Enum.EChronicleKind.ElderAscended"));
 	case EChronicleKind::Cherished:        return XWText::Ptr(TEXT("Enum.EChronicleKind.Cherished"));
 	case EChronicleKind::Auction:          return XWText::Ptr(TEXT("Enum.EChronicleKind.Auction"));
+	case EChronicleKind::YogMadness:       return XWText::Ptr(TEXT("Enum.EChronicleKind.YogMadness"));
+	case EChronicleKind::AzathothWakes:    return XWText::Ptr(TEXT("Enum.EChronicleKind.AzathothWakes"));
 	case EChronicleKind::CityRazed:        return XWText::Ptr(TEXT("Enum.EChronicleKind.CityRazed"));
 	case EChronicleKind::CivilizationFell: return XWText::Ptr(TEXT("Enum.EChronicleKind.CivilizationFell"));
 	case EChronicleKind::WarDeclared:      return XWText::Ptr(TEXT("Enum.EChronicleKind.WarDeclared"));
@@ -80,6 +82,8 @@ const TCHAR* GetChronicleKindId(EChronicleKind Value)
 	case EChronicleKind::ElderAscended: return TEXT("ElderAscended");
 	case EChronicleKind::Cherished: return TEXT("Cherished");
 	case EChronicleKind::Auction: return TEXT("Auction");
+	case EChronicleKind::YogMadness: return TEXT("YogMadness");
+	case EChronicleKind::AzathothWakes: return TEXT("AzathothWakes");
 	case EChronicleKind::CityRazed: return TEXT("CityRazed");
 	case EChronicleKind::CivilizationFell: return TEXT("CivilizationFell");
 	case EChronicleKind::WarDeclared: return TEXT("WarDeclared");

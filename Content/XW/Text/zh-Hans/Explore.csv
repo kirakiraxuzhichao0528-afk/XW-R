@@ -53,7 +53,7 @@ Monsters.Monster.WhisperShade.Name,低语之影
 Monsters.Monster.DreamLeech.Name,噬梦蛭
 Monsters.Monster.FallenHerald.Name,陨神使徒
 ExplorePanel.Title,探索：{Landmark} · 难度 {Difficulty} · 第 {Chapter} / {Chapters} 章
-ExplorePanel.Stage,派遣队伍：每章停留 {Turns} 回合，按队长的选择进行检定（此处检定 −{Minus}）；选择战斗会出现守卫并进入交战
+ExplorePanel.Stage,派遣队伍：每章停留 {Turns} 年，按队长的选择进行检定（此处检定 −{Minus}）；选择战斗会出现守卫并进入交战
 ExplorePanel.Member,{Name}{Self} · 四维平均 {Value} · 神性 {Divinity}
 ExplorePanel.Chance,本章获得线索及以上的概率约 {Percent}%（{Count} 人）
 ExplorePanel.Fail,检定失败会出现不利事件：在场每人失去 {Amount} 神性转为伤兵（至少保留 1）；可以中途撤回，进度保留

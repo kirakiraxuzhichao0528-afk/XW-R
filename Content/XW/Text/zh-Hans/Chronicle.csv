@@ -30,53 +30,55 @@ Chronicle.Id.Kept,，进度保留
 
 # 编年史每一类的句子（日语版 T-6b，原 Text/Chronicle.json）：键 ChronicleText.<种类 Id>；按记录的 Count 分句的写 ChronicleText.<种类 Id>.<Count>（负数写 Neg1），取不到用不带次数的那句。
 # 占位符：{Turn} 回合、{Civ} 文明名、{Subject} 主角名、{Other} 对方名、{Count} 个数、{Id} 哪一个、{Rank} 序列（Count 当序列）、{Era} 新时代、{OldEra} 旧时代、{Killer} 有凶手时「，死于 某某」
-ChronicleText.CityFounded,第 {Turn} 回合，「{Civ}」建起新城「{Subject}」，开国者是{Other}。
-ChronicleText.CityCaptured,第 {Turn} 回合，「{Civ}」占下了「{Other}」的城「{Subject}」。
-ChronicleText.CityHeld,第 {Turn} 回合，「{Civ}」的城「{Subject}」击退了来犯者。
-ChronicleText.CityHeld.1,第 {Turn} 回合，「{Civ}」的城「{Subject}」击退了「{Other}」的进攻。
-ChronicleText.CityDefected,第 {Turn} 回合，「{Other}」的城「{Subject}」倒向了「{Civ}」。
-ChronicleText.CityDisbanded,第 {Turn} 回合，「{Civ}」的城「{Subject}」人心散尽，脱离了国家，成了无信仰之城。
-ChronicleText.GodGazed,第 {Turn} 回合，「{Civ}」的{Subject}因{Id}引来了{Other}的注视。
-ChronicleText.Defrocked,第 {Turn} 回合，「{Civ}」的{Subject}改信，失去了{Other}的眷顾，从{Rank}跌回司祭。
-ChronicleText.CityRazed,第 {Turn} 回合，「{Civ}」把城「{Subject}」夷为平地。
-ChronicleText.CivilizationFell,第 {Turn} 回合，「{Subject}」覆灭了。
-ChronicleText.WarDeclared.0,第 {Turn} 回合，「{Subject}」向「{Other}」正式宣战。
-ChronicleText.WarDeclared.1,第 {Turn} 回合，「{Subject}」突袭「{Other}」，不宣而战。
-ChronicleText.WarDeclared.2,第 {Turn} 回合，「{Subject}」向「{Other}」发动圣战。
-ChronicleText.WarDeclared,第 {Turn} 回合，「{Subject}」向「{Other}」宣战。
-ChronicleText.PeaceMade,第 {Turn} 回合，「{Subject}」与「{Other}」议和。
-ChronicleText.KingChanged,第 {Turn} 回合，{Subject}成为「{Civ}」的王。
-ChronicleText.DirectionChanged,第 {Turn} 回合，「{Civ}」的王把方针定为：{Other}。
-ChronicleText.EraChanged,第 {Turn} 回合，「{Civ}」的{Subject}晋升，晋升到该阶的人数达到门槛，世界从{OldEra}进入{Era}。
-ChronicleText.NotableDied,第 {Turn} 回合，「{Civ}」的{Id}{Subject}（{Rank}）死去{Killer}。
-ChronicleText.Promoted,第 {Turn} 回合，「{Civ}」的{Subject}晋升为{Rank}。
-ChronicleText.LandmarkCleared,第 {Turn} 回合，「{Civ}」闯过了神迹「{Other}」的全部试炼。
-ChronicleText.WonderBuilt,第 {Turn} 回合，「{Civ}」在「{Subject}」建成了神迹「{Other}」。
-ChronicleText.BarrierLifted,第 {Turn} 回合，犹格撤去了屏障（{Subject}），外神从此可以降临。
-ChronicleText.OracleDealt,第 {Turn} 回合，{Subject}向「{Civ}」降下神谕{Other}。
-ChronicleText.OracleFulfilled,第 {Turn} 回合，「{Civ}」完成了{Subject}的神谕{Other}。
-ChronicleText.OracleExpired,第 {Turn} 回合，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。
-ChronicleText.OracleBacklash.0,第 {Turn} 回合，{Subject}对「{Civ}」发出警告{Other}。
-ChronicleText.OracleBacklash,第 {Turn} 回合，{Subject}对「{Civ}」降下第 {Count} 级反噬{Other}。
-ChronicleText.Preached.Neg1,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」的传教被打断（{Id}）。
-ChronicleText.Preached.0,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」传教，没能转过一个人。
-ChronicleText.Preached,第 {Turn} 回合，「{Civ}」的{Subject}对城「{Other}」传教，转过来 {Count} 人。
-ChronicleText.Disaster,第 {Turn} 回合，「{Civ}」的城「{Subject}」遭了天灾。
-ChronicleText.Disaster.0,第 {Turn} 回合，「{Civ}」的城「{Subject}」发了洪水。
-ChronicleText.Disaster.1,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了旱灾。
-ChronicleText.Disaster.2,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了瘟疫。
-ChronicleText.Disaster.3,第 {Turn} 回合，「{Civ}」的城「{Subject}」闹了大瘟疫。
-ChronicleText.Married,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}结为夫妻。
-ChronicleText.Married.1,第 {Turn} 回合，「{Civ}」的{Subject}奉王命与{Other}成婚。
-ChronicleText.Divorced,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}离异。
-ChronicleText.SwornOath,第 {Turn} 回合，「{Civ}」的{Subject}与{Other}结义。
-ChronicleText.Born,第 {Turn} 回合，「{Civ}」的{Other}得了孩子{Subject}。
-ChronicleText.Favorite,第 {Turn} 回合，「{Civ}」的{Subject}得了王的宠信。
-ChronicleText.Scandal,第 {Turn} 回合，「{Civ}」的{Subject}的丑事被揭了出来。
-ChronicleText.Chosen,第 {Turn} 回合，{Other}选中了「{Civ}」的{Subject}。
-ChronicleText.Offered,第 {Turn} 回合，「{Civ}」的{Subject}被献给了神。
-ChronicleText.ElderAscended,第 {Turn} 回合，旧日支配者{Subject}成了古神。
-ChronicleText.Cherished,第 {Turn} 回合，「{Civ}」的{Subject}死了，{Count} 个人为之伤心。
-ChronicleText.Auction,第 {Turn} 回合，「{Subject}」拍卖会开拍，成交 {Count} 件；{Other}
-ChronicleText.Auction.0,第 {Turn} 回合，「{Subject}」拍卖会开拍，一件也没有成交。
+ChronicleText.CityFounded,第 {Turn} 年，「{Civ}」建起新城「{Subject}」，开国者是{Other}。
+ChronicleText.CityCaptured,第 {Turn} 年，「{Civ}」占下了「{Other}」的城「{Subject}」。
+ChronicleText.CityHeld,第 {Turn} 年，「{Civ}」的城「{Subject}」击退了来犯者。
+ChronicleText.CityHeld.1,第 {Turn} 年，「{Civ}」的城「{Subject}」击退了「{Other}」的进攻。
+ChronicleText.CityDefected,第 {Turn} 年，「{Other}」的城「{Subject}」倒向了「{Civ}」。
+ChronicleText.CityDisbanded,第 {Turn} 年，「{Civ}」的城「{Subject}」人心散尽，脱离了国家，成了无信仰之城。
+ChronicleText.GodGazed,第 {Turn} 年，「{Civ}」的{Subject}因{Id}引来了{Other}的注视。
+ChronicleText.Defrocked,第 {Turn} 年，「{Civ}」的{Subject}改信，失去了{Other}的眷顾，从{Rank}跌回司祭。
+ChronicleText.CityRazed,第 {Turn} 年，「{Civ}」把城「{Subject}」夷为平地。
+ChronicleText.CivilizationFell,第 {Turn} 年，「{Subject}」覆灭了。
+ChronicleText.WarDeclared.0,第 {Turn} 年，「{Subject}」向「{Other}」正式宣战。
+ChronicleText.WarDeclared.1,第 {Turn} 年，「{Subject}」突袭「{Other}」，不宣而战。
+ChronicleText.WarDeclared.2,第 {Turn} 年，「{Subject}」向「{Other}」发动圣战。
+ChronicleText.WarDeclared,第 {Turn} 年，「{Subject}」向「{Other}」宣战。
+ChronicleText.PeaceMade,第 {Turn} 年，「{Subject}」与「{Other}」议和。
+ChronicleText.KingChanged,第 {Turn} 年，{Subject}成为「{Civ}」的王。
+ChronicleText.DirectionChanged,第 {Turn} 年，「{Civ}」的王把方针定为：{Other}。
+ChronicleText.EraChanged,第 {Turn} 年，「{Civ}」的{Subject}晋升，晋升到该阶的人数达到门槛，世界从{OldEra}进入{Era}。
+ChronicleText.NotableDied,第 {Turn} 年，「{Civ}」的{Id}{Subject}（{Rank}）死去{Killer}。
+ChronicleText.Promoted,第 {Turn} 年，「{Civ}」的{Subject}晋升为{Rank}。
+ChronicleText.LandmarkCleared,第 {Turn} 年，「{Civ}」闯过了神迹「{Other}」的全部试炼。
+ChronicleText.WonderBuilt,第 {Turn} 年，「{Civ}」在「{Subject}」建成了神迹「{Other}」。
+ChronicleText.BarrierLifted,第 {Turn} 年，犹格撤去了屏障（{Subject}），外神从此可以降临。
+ChronicleText.YogMadness,第 {Turn} 年，{Subject}的理性跌破了理智线：两层屏障一齐撤去，世界归于虚无。
+ChronicleText.AzathothWakes,第 {Turn} 年，四位外神同时立在大地上，阿撒托斯醒了。
+ChronicleText.OracleDealt,第 {Turn} 年，{Subject}向「{Civ}」降下神谕{Other}。
+ChronicleText.OracleFulfilled,第 {Turn} 年，「{Civ}」完成了{Subject}的神谕{Other}。
+ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。
+ChronicleText.OracleBacklash.0,第 {Turn} 年，{Subject}对「{Civ}」发出警告{Other}。
+ChronicleText.OracleBacklash,第 {Turn} 年，{Subject}对「{Civ}」降下第 {Count} 级反噬{Other}。
+ChronicleText.Preached.Neg1,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」的传教被打断（{Id}）。
+ChronicleText.Preached.0,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，没能转过一个人。
+ChronicleText.Preached,第 {Turn} 年，「{Civ}」的{Subject}对城「{Other}」传教，转过来 {Count} 人。
+ChronicleText.Disaster,第 {Turn} 年，「{Civ}」的城「{Subject}」遭了天灾。
+ChronicleText.Disaster.0,第 {Turn} 年，「{Civ}」的城「{Subject}」发了洪水。
+ChronicleText.Disaster.1,第 {Turn} 年，「{Civ}」的城「{Subject}」闹了旱灾。
+ChronicleText.Disaster.2,第 {Turn} 年，「{Civ}」的城「{Subject}」闹了瘟疫。
+ChronicleText.Disaster.3,第 {Turn} 年，「{Civ}」的城「{Subject}」闹了大瘟疫。
+ChronicleText.Married,第 {Turn} 年，「{Civ}」的{Subject}与{Other}结为夫妻。
+ChronicleText.Married.1,第 {Turn} 年，「{Civ}」的{Subject}奉王命与{Other}成婚。
+ChronicleText.Divorced,第 {Turn} 年，「{Civ}」的{Subject}与{Other}离异。
+ChronicleText.SwornOath,第 {Turn} 年，「{Civ}」的{Subject}与{Other}结义。
+ChronicleText.Born,第 {Turn} 年，「{Civ}」的{Other}得了孩子{Subject}。
+ChronicleText.Favorite,第 {Turn} 年，「{Civ}」的{Subject}得了王的宠信。
+ChronicleText.Scandal,第 {Turn} 年，「{Civ}」的{Subject}的丑事被揭了出来。
+ChronicleText.Chosen,第 {Turn} 年，{Other}选中了「{Civ}」的{Subject}。
+ChronicleText.Offered,第 {Turn} 年，「{Civ}」的{Subject}被献给了神。
+ChronicleText.ElderAscended,第 {Turn} 年，旧日支配者{Subject}成了古神。
+ChronicleText.Cherished,第 {Turn} 年，「{Civ}」的{Subject}死了，{Count} 个人为之伤心。
+ChronicleText.Auction,第 {Turn} 年，「{Subject}」拍卖会开拍，成交 {Count} 件；{Other}
+ChronicleText.Auction.0,第 {Turn} 年，「{Subject}」拍卖会开拍，一件也没有成交。
 Chronicle.AuctionTop,最贵的是「{Item}」，{Buyer}以 {Gold} 金币买下。

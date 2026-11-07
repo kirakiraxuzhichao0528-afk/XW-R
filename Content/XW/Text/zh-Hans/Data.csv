@@ -222,11 +222,11 @@ NaturalWonders.NW.PaintedRidge.EffectText,—（原效果伟人点数本作已�
 NaturalWonders.NW.TideScar.Name,潮刻峡
 NaturalWonders.NW.TideScar.EffectText,—
 NaturalWonders.NW.StillSea.Name,静止之海
-NaturalWonders.NW.StillSea.EffectText,不提供淡水；相邻单位休整一回合满血
+NaturalWonders.NW.StillSea.EffectText,不提供淡水；相邻单位休整一年满血
 NaturalWonders.NW.HiddenBay.Name,藏舟湾
 NaturalWonders.NW.HiddenBay.EffectText,在此防御 +15
 NaturalWonders.NW.SleepEyeLake.Name,眠眼湖
-NaturalWonders.NW.SleepEyeLake.EffectText,淡水；相邻单位休整一回合满血
+NaturalWonders.NW.SleepEyeLake.EffectText,淡水；相邻单位休整一年满血
 NaturalWonders.NW.WhiteTerrace.Name,白阶泉
 NaturalWonders.NW.WhiteTerrace.EffectText,淡水；安宁度 +1、邻娱乐区再 +1；剧院广场 / 学士塔 / 商业中心大量相邻加成
 NaturalWonders.NW.SpringOfReturn.Name,回春泉
@@ -365,7 +365,7 @@ PlayerEvents.Starving.Text,「{Subject}」存粮见底：选一个人饿死
 PlayerEvents.Downed.Name,本国人物濒死
 PlayerEvents.Downed.Text,「{Subject}」濒死：{Count} 回合内无人救援就会死亡
 PlayerEvents.Preached.Name,他国来传教
-PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 回合
+PlayerEvents.Preached.Text,{Subject}传教，已经 {Count} 年
 PlayerEvents.Promote.Name,能晋升
 PlayerEvents.Promote.Text,「{Subject}」能晋升了
 PlayerEvents.AdamOffer.Name,亚当能再孕育
@@ -373,7 +373,7 @@ PlayerEvents.AdamOffer.Text,亚当能再为你孕育一个人（还有 {Count} �
 
 # UnlockTexts.csv
 UnlockTexts.ClearWoods.Name,砍伐树林
-UnlockTexts.ClearWoods.Text,本国领土内，站在树林地块上的人物可以砍伐树林，换取一定量生产力，计入该地块所属城市的在建项目。每次砍伐消耗本回合全部移动力
+UnlockTexts.ClearWoods.Text,本国领土内，站在树林地块上的人物可以砍伐树林，换取一定量生产力，计入该地块所属城市的在建项目。每次砍伐消耗今年全部移动力
 UnlockTexts.Office.Intimate.Name,御前重臣
 UnlockTexts.Office.Intimate.Text,王可以从首都任命一位御前重臣（二级职位）；呈报只能交给御前重臣代批
 UnlockTexts.Office.Censor.Name,监察
@@ -391,9 +391,9 @@ UnlockTexts.HarvestFarmBonus.Text,小麦、稻米收掉换粮食，玉米收掉�
 UnlockTexts.CoastalWading.Name,近海涉水
 UnlockTexts.CoastalWading.Text,离陆地 3 格以内的水格也能走，水上每格花 1 点移动力
 UnlockTexts.Cliffclimb.Name,攀岩
-UnlockTexts.Cliffclimb.Text,可以攀上一层无坡道的断崖：跨越时消耗本回合剩余的全部移动力；高差两层及以上或孤台仍无法攀登
+UnlockTexts.Cliffclimb.Text,可以攀上一层无坡道的断崖：跨越时消耗今年剩余的全部移动力；高差两层及以上或孤台仍无法攀登
 UnlockTexts.FlatlandDash.Name,平地疾行
-UnlockTexts.FlatlandDash.Text,回合开始时站在没有树林、雨林的平地上（不是丘陵），本回合移动力 +1
+UnlockTexts.FlatlandDash.Text,年初站在没有树林、雨林的平地上（不是丘陵），今年移动力 +1
 UnlockTexts.Siege.Name,攻城
 UnlockTexts.Siege.Text,打城时无视城墙减伤的 20 个百分点
 UnlockTexts.CityLords.Name,设立城主
@@ -407,7 +407,7 @@ UnlockTexts.Missionary.Text,可以派人到他国城市附近传教，让城中�
 UnlockTexts.BorderControl.Name,加固边境
 UnlockTexts.BorderControl.Text,和平时期他国人物不能随意进入本国领土，除非本国向其开放边界；可与他国签订开放边界
 UnlockTexts.ConvertFaithless.Name,皈依
-UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣堂区的祈祷祭坛当专家，6 回合后改信本国的神
+UnlockTexts.ConvertFaithless.Text,城里没有信仰的人到圣堂区的祈祷祭坛当专家，6 年后改信本国的神
 UnlockTexts.PantheonTier1.Name,信条第一层
 UnlockTexts.PantheonTier1.Text,可以给本国的神选第一层信条（国库信仰要有 20）
 UnlockTexts.GiftedSkillChoice.Name,神赐术式
@@ -890,7 +890,7 @@ ModifierEffects.TilePurchasePct.Name,买地所需金币
 ModifierEffects.WallReduction.Name,城墙减伤（百分点）
 ModifierEffects.WallReductionBonus.Name,城墙减伤加成（百分点）
 ModifierEffects.EngagedRecovery.Name,交战期间城的恢复上限
-ModifierEffects.DivinityRecovery.Name,神性回补（每回合回上限的百分之几）
+ModifierEffects.DivinityRecovery.Name,神性回补（每年回上限的百分之几）
 ModifierEffects.TradeRouteCapacity.Name,商路容量
 ModifierEffects.TradeRouteGold.Name,每条商路金币
 ModifierEffects.TradeRoutePct.Name,商路收入
@@ -905,7 +905,7 @@ ModifierEffects.OutputWastePct.Name,产出损耗
 ModifierEffects.UpkeepPct.Name,维护费
 ModifierEffects.UpkeepFree.Name,免维护的额度
 ModifierEffects.PreachPct.Name,布道
-ModifierEffects.MissionTurns.Name,传教回合
+ModifierEffects.MissionTurns.Name,传教年数
 ModifierEffects.PassiveWeight.Name,被动传播权重
 ModifierEffects.PassiveRadius.Name,被动传播半径
 ModifierEffects.FaithResistPct.Name,抵御外神
@@ -913,7 +913,7 @@ ModifierEffects.OwnGodPassivePct.Name,本国神的被动传播
 ModifierEffects.PreachKeepProgress.Name,传教被打断不清零
 ModifierEffects.Movement.Name,移动力
 ModifierEffects.FirstBattleDamagePct.Name,第一场战斗造成伤害
-ModifierEffects.DivinityCondense.Name,凝聚（每回合神性上限 +）
+ModifierEffects.DivinityCondense.Name,凝聚（每年神性上限 +）
 ModifierEffects.ExperiencePct.Name,经历增长
 ModifierEffects.PersonVision.Name,人的视野半径
 ModifierEffects.LoyaltyTarget.Name,对王的忠诚目标
@@ -1114,7 +1114,7 @@ RelationCounters.Arrears.Name,欠饷
 RelationCounters.Remission.Name,减免
 RelationCounters.PromiseRest.Name,许下的承诺
 RelationCounters.RestPromised.Name,许他事后回城休养
-RelationCounters.RestLeft.Name,休养还剩几回合
+RelationCounters.RestLeft.Name,休养还剩几年
 RelationCounters.AffairFound.Name,发现的私情
 RelationCounters.Served.Name,侍奉
 RelationCounters.GiftedAppeasement.Name,送过理性之叶
@@ -1353,13 +1353,13 @@ RelationKinds.LoanUnpaid.Name,欠债不还
 RelationKinds.Bloodline.Name,联姻的血脉
 RelationKinds.MarriedFrom.Name,嫁自
 RelationKinds.BloodOf.Name,血脉
-RelationCounters.PactGold.Name,每回合金币协议到期
-RelationCounters.PactGoldAmount.Name,每回合金币数额
+RelationCounters.PactGold.Name,每年金币协议到期
+RelationCounters.PactGoldAmount.Name,每年金币数额
 RelationCounters.PactNoPreach.Name,不传教承诺到期
 RelationCounters.PactOpenBorders.Name,开放边界到期
 RelationCounters.PactMarket.Name,通商到期
 RelationCounters.PactAllianceOffer.Name,请结盟的来书到期
-RelationCounters.HeardFrom.Name,从第几回合起听说过该国
+RelationCounters.HeardFrom.Name,从第几年起听说过该国
 RelationCounters.LoanPrincipal.Name,借款本金
 RelationCounters.LoanOwed.Name,还欠多少
 RelationCounters.LoanArrears.Name,欠了几年
@@ -1421,7 +1421,7 @@ Edicts.SurpriseWar.Desc,不打招呼就开战，名声受损。
 Edicts.HolyWar.Desc,以神的名义开战，信徒更肯出力。
 Edicts.MakePeace.Desc,向交战国提出议和。
 Edicts.Envoy.Desc,派遣使节前往该国，改善关系。
-Edicts.Trade.Desc,与该国谈判：金币、每回合金币、城市、不传教、开放边界（货物走集市）。
+Edicts.Trade.Desc,与该国谈判：金币、每年金币、城市、不传教、开放边界（货物走集市）。
 Edicts.Guard.Desc,对该国起戒备，边境加防。
 Edicts.LiftGuard.Desc,解除对该国的戒备。
 Edicts.Preach.Desc,派人去一座城传教。
@@ -1483,6 +1483,6 @@ Edicts.ExecuteCaptive.Desc,处死这个囚犯。
 Edicts.Imprison.Desc,把他下狱。
 Edicts.Pillage.Desc,劫掠攻下的城，抢走财物。
 Edicts.Massacre.Desc,屠城。人死城空，天下震恐。
-ModifierEffects.CondenseTurns.Name,凝固理性的回合
+ModifierEffects.CondenseTurns.Name,凝固理性的年数
 ModifierEffects.CondensePieces.Name,凝固理性一次多凝的件数
 ModifierEffects.FallenLeafPieces.Name,落叶之地多开的理性之叶

@@ -2414,6 +2414,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⚠️ 紧跟在神的状态推进**之后**：首位古神就是在上一行诞生的。
 	//    ⭐ 措辞是**撤去**不是破碎 —— 犹格的主动决策，堵不如疏。
 	XW_TICK(XWOuterGods::TickBarrier(*this));
+	XW_TICK(XWOuterGods::TickEndings(*this));   // 世界尽头：犹格失智、阿撒托斯苏醒（2.0 落地 B0-5、B0-7）
 
 	// ⑥ 国库累积与维护费 —— ⚠️ 金币/信仰/科技/文化/神性是文明级的，
 	//    食物与生产力是城市级的，不进国库。

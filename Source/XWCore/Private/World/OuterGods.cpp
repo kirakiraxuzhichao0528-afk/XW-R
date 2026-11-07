@@ -1,6 +1,8 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/OuterGods.h"
+#include "Core/XWParams.h"
+#include "World/ReasonPool.h"
 #include "World/Era.h"
 #include "World/Serenity.h"
 #include "World/Stances.h"
@@ -24,7 +26,8 @@ const TCHAR* GetBarrierLiftReasonId(EBarrierLiftReason Reason)
 	switch (Reason)
 	{
 	case EBarrierLiftReason::None:          return TEXT("None");
-	case EBarrierLiftReason::FirstQuasiGod: return TEXT("FirstQuasiGod");
+	case EBarrierLiftReason::Time:          return TEXT("Time");
+	case EBarrierLiftReason::YogMadness:    return TEXT("YogMadness");
 	default:                                return TEXT("Unknown");
 	}
 }
@@ -34,7 +37,8 @@ const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason)
 	switch (Reason)
 	{
 	case EBarrierLiftReason::None:          return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.None"));
-	case EBarrierLiftReason::FirstQuasiGod: return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.FirstQuasiGod"));
+	case EBarrierLiftReason::Time:          return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.Time"));
+	case EBarrierLiftReason::YogMadness:    return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.YogMadness"));
 	default:                                return XWText::Ptr(TEXT("Enum.EBarrierLiftReason.Default"));
 	}
 }
@@ -134,44 +138,85 @@ bool IsBarrierUp(const FXWWorld& World)
 	return World.YogBarrier.bActive;
 }
 
-bool TickBarrier(FXWWorld& World)
+void LiftBarriers(FXWWorld& World, EBarrierLiftReason Reason, bool bBoth)
 {
 	FYogBarrier& Barrier = World.YogBarrier;
-	if (!Barrier.bActive) { return false; }
-
-	EBarrierLiftReason Reason = EBarrierLiftReason::None;
-
-	// 首位准神诞生才撤，没有兜底（第一版落地 L5a-10，用户定）：古神约到蒸汽时代才出现，有了它分化出的特质才能晋升准神、进众神时代。
-	// 第一版只到古典，准神不开放，所以屏障一直立着
-	World.GetEntities().ForEachPerson([&Reason](FPersonHandle, const FPerson& Person)
+	const bool bInnerNow = Barrier.bActive;
+	const bool bOuterNow = bBoth && !Barrier.bOuterLifted;
+	if (!bInnerNow && !bOuterNow) { return; }
+	const int32 Turn = World.GetTurnManager().GetCurrentTurn();
+	if (bInnerNow)
 	{
-		if (Reason == EBarrierLiftReason::None && !Person.IsMonster() && Person.Rank >= ESequenceRank::QuasiGod) { Reason = EBarrierLiftReason::FirstQuasiGod; }
-	});
-
-	if (Reason == EBarrierLiftReason::None) { return false; }
-
-	Barrier.bActive = false;
-	Barrier.bLifted = true;
-	Barrier.LiftedTurn = World.GetTurnManager().GetCurrentTurn();
-
-	// ⚠️⚠️ 措辞是**撤去**，不是破碎（用户定）——
-	//    ⭐ 这是犹格的一次主动决策：**堵不如疏**。
-	//       ⭐ 它正好把世界观里那句「犹格**默许**极少数外神降临地球」落到了实处。
-	UE_LOG(LogTemp, Log,
-		TEXT("[XW] Turn %d: Yog lifted the barrier (%s)."),
-		Barrier.LiftedTurn, GetBarrierLiftReasonId(Reason));
-
-	// ⭐⭐ M8.5：进编年史 —— ⚠️ 这是全局节奏的分界点
-	{
-		FChronicleEntry Entry;
-		Entry.Kind = EChronicleKind::BarrierLifted;
-		Entry.SubjectName = GetBarrierLiftReasonName(Reason);
-		XWChronicle::Note(World, MoveTemp(Entry));
+		Barrier.bActive = false;
+		Barrier.bLifted = true;
+		Barrier.LiftedTurn = Turn;
+		Barrier.bOuterOpen = true;   // 内层撤去的那一刻外层开一道口
 	}
+	if (bOuterNow) { Barrier.bOuterLifted = true; }
+	// 措辞是撤去，不是破碎：犹格的主动决策（失智那一次除外，日志照样写撤去）
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: Yog lifted the %s barrier (%s)."), Turn, bOuterNow ? TEXT("inner and outer") : TEXT("inner"), GetBarrierLiftReasonId(Reason));
+	FChronicleEntry Entry;
+	Entry.Kind = EChronicleKind::BarrierLifted;
+	Entry.SubjectName = GetBarrierLiftReasonName(Reason);
+	Entry.Count = bOuterNow ? 2 : 1;   // 撤了几层
+	XWChronicle::Note(World, MoveTemp(Entry));
+}
 
+bool TickBarrier(FXWWorld& World)
+{
+	// 两层屏障（2.0 落地 B0-6）：到第 InnerBarrierLiftYear 年（一回合一年）内层撤去、外层开一道口；原「首位准神诞生就撤」删了（主角开局就是准神）
+	if (!World.YogBarrier.bActive) { return false; }
+	if (World.GetTurnManager().GetCurrentTurn() < XWParams::Get<FReasonPoolParams>().InnerBarrierLiftYear) { return false; }
+	LiftBarriers(World, EBarrierLiftReason::Time, false);
 	return true;
 }
 
+int32 CountAwakeOnEarth(const FXWWorld& World)
+{
+	TArray<FGodHandle> Gods;
+	World.GetGods().GetAllGods(Gods);
+	int32 N = 0;
+	for (FGodHandle H : Gods)
+	{
+		const FGod* God = World.GetGods().Find(H);
+		if (God && !God->bIsPlayerGod && God->Presence == EGodPresence::Earth && God->State == EGodState::Outer) { ++N; }
+	}
+	return N;
+}
+
+void TickEndings(FXWWorld& World)
+{
+	if (World.bGameOver) { return; }
+	const FReasonPoolParams& P = XWParams::Get<FReasonPoolParams>();
+	auto End = [&World](FName Cause, EChronicleKind Kind, const FString& Who)
+	{
+		World.bGameOver = true;
+		World.EndingCause = Cause;
+		World.EndingWho = Who;
+		World.EndingSlayer.Reset();
+		FChronicleEntry Entry;
+		Entry.Kind = Kind;
+		Entry.SubjectName = Who;
+		XWChronicle::Note(World, MoveTemp(Entry));
+		UE_LOG(LogTemp, Display, TEXT("[XW] World's end: %s; game over"), *Cause.ToString());
+	};
+	// B0-5 犹格失智：理性（就是池子余额，`SyncPlayerGodReason` 刚同步过）低于理智线；不显示犹格理性的数（用户定）
+	TArray<FGodHandle> Gods;
+	World.GetGods().GetAllGods(Gods);
+	for (FGodHandle H : Gods)
+	{
+		const FGod* God = World.GetGods().Find(H);
+		if (!God || !God->bIsPlayerGod || God->IsLucid(P.SanityLine)) { continue; }
+		LiftBarriers(World, EBarrierLiftReason::YogMadness, true);
+		End(TEXT("YogMadness"), EChronicleKind::YogMadness, God->Name);
+		return;
+	}
+	// B0-7 阿撒托斯苏醒：同时活在地上的外神到 WakeCount 位（消灭的、古神不算）
+	if (P.WakeCount > 0 && CountAwakeOnEarth(World) >= P.WakeCount)
+	{
+		End(TEXT("AzathothWakes"), EChronicleKind::AzathothWakes, FString());
+	}
+}
 // ---------------------------------------------------------------------------
 // ⭐⭐ 呓语（XY-4 / XY-5，2026-09-21）
 // ---------------------------------------------------------------------------

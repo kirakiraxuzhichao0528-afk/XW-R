@@ -13,6 +13,7 @@ Enum.ECommandVerb.Grant,神授
 Enum.ECommandVerb.LockPost,持ち場固定
 Yog.Locked,主人公が{Rank}になるまでこの力は使えない
 Yog.Cooldown,あと {Turns} ターン待つ
+Yog.NoDivinity,個人の帳簿の神性が足りない（{Need} 必要）
 Yog.Later,未開放
 Yog.NoPerson,その人物はいない
 Yog.PanelAlreadyOpen,このターンはすでに彼の素性を見た

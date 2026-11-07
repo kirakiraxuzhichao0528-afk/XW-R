@@ -6,14 +6,14 @@ Front.LoadingSave,正在读取……
 LoadPage.Back,返回
 LoadPage.Delete,删除
 LoadPage.DeleteConfirm,删除
-LoadPage.DeleteMsg,删除「{Name} · 第 {Turn} 回合」？删除后无法恢复。
+LoadPage.DeleteMsg,删除「{Name} · 第 {Turn} 年」？删除后无法恢复。
 LoadPage.DeleteTitle,删除存档
 LoadPage.Empty,尚无存档
 LoadPage.Load,读取
 LoadPage.MapInfo,{Width}×{Height} · 种子 {Seed}
 LoadPage.Title,读取存档
-LoadPage.TurnInfo,第 {Turn} 回合 · {Civs} 个文明
-LoadPage.TurnInfoIncompatible,第 {Turn} 回合 · {Compat}
+LoadPage.TurnInfo,第 {Turn} 年 · {Civs} 个文明
+LoadPage.TurnInfoIncompatible,第 {Turn} 年 · {Compat}
 
 Look.DayBackLit,白昼 · 逆光
 Look.DaySoft,白昼 · 柔光
@@ -27,7 +27,7 @@ Look.NightDark,夜 · 暗
 
 
 MainMenu.Continue,继续游戏
-MainMenu.ContinueHint,{Name} · 第 {Turn} 回合 · {Time}
+MainMenu.ContinueHint,{Name} · 第 {Turn} 年 · {Time}
 MainMenu.DataErrorsBack,返回
 MainMenu.DataErrorsHint,共 {Count} 处。改好 Content/XW/Data 里的表后再开局（编辑器里也可以先用 XW.Data.Reload 看）
 MainMenu.DataErrorsTitle,数据表有错，不能开局
@@ -70,7 +70,7 @@ SaveFile.StateVersion,存档格式已变
 SavePage.Back,返回
 SavePage.ConfirmOk,确定
 SavePage.ConfirmTitle,确认
-SavePage.DefaultName,第 {Turn} 回合
+SavePage.DefaultName,第 {Turn} 年
 SavePage.Delete,删除
 SavePage.DeleteMsg,删除「{Target}」？删除后无法恢复。
 SavePage.NameLabel,存档名
@@ -79,7 +79,7 @@ SavePage.Overwrite,覆盖
 SavePage.OverwriteMsg,用当前进度覆盖「{Target}」？
 SavePage.Save,保存
 SavePage.SaveFailed,保存失败
-SavePage.Target,{Name} · 第 {Turn} 回合
+SavePage.Target,{Name} · 第 {Turn} 年
 SavePage.Title,保存游戏
 
 Workshop.Back,返回

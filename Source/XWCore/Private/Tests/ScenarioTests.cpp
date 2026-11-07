@@ -2191,11 +2191,30 @@ namespace XWScenario
 			if (S.TryGetBoolField(TEXT("Fallen"), bWant) && (G->State == EGodState::Fallen) != bWant) { Run.Fail(Index, FString::Printf(TEXT("fallen expected %d"), bWant ? 1 : 0)); }
 			return true;
 		}
+		if (Do == TEXT("Endings")) { XWOuterGods::TickEndings(Run.World); return true; }   // 世界尽头判一次（2.0 落地 B0-5、B0-7）
+		if (Do == TEXT("LiftBarrierByTime")) { XWOuterGods::LiftBarriers(Run.World, EBarrierLiftReason::Time, false); return true; }   // 不等到第 1000 年，直接按「到时间」撤内层
+		if (Do == TEXT("GodsOnEarth"))   // 前 Count 位（注册表序）活着、不是犹格、不是古神的外神落到地上：{"Do":"GodsOnEarth","Count":4}
+		{
+			int32 Want = (int32)S.GetNumberField(TEXT("Count"));
+			TArray<FGodHandle> All;
+			Run.World.GetGods().GetAllGods(All);
+			for (FGodHandle H : All)
+			{
+				FGod* G = Run.World.GetGods().Find(H);
+				if (Want <= 0 || !G || G->bIsPlayerGod || G->State != EGodState::Outer || G->Presence == EGodPresence::Earth) { continue; }
+				G->Presence = EGodPresence::Earth;
+				--Want;
+			}
+			if (Want > 0) { Run.Fail(Index, TEXT("not enough outer gods to put on earth")); }
+			return true;
+		}
 		if (Check == TEXT("Barrier"))
 		{
 			bool bWant = true;
 			S.TryGetBoolField(TEXT("Up"), bWant);
 			if (XWOuterGods::IsBarrierUp(Run.World) != bWant) { Run.Fail(Index, FString::Printf(TEXT("barrier up expected %d"), bWant ? 1 : 0)); }
+			if (S.TryGetBoolField(TEXT("OuterOpen"), bWant) && Run.World.YogBarrier.bOuterOpen != bWant) { Run.Fail(Index, FString::Printf(TEXT("outer barrier open expected %d"), bWant ? 1 : 0)); }
+			if (S.TryGetBoolField(TEXT("OuterLifted"), bWant) && Run.World.YogBarrier.bOuterLifted != bWant) { Run.Fail(Index, FString::Printf(TEXT("outer barrier lifted expected %d"), bWant ? 1 : 0)); }
 			return true;
 		}
 		return false;

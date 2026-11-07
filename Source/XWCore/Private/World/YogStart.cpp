@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/YogStart.h"
+#include "Core/XWParams.h"
+#include "World/YogAbilities.h"
 #include "World/Kin.h"
 #include "World/Stances.h"
 
@@ -272,6 +274,7 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 		return EYogStartResult::BadSite;
 	}
 	if (FPerson* Spawned = World.GetEntities().FindPerson(Hero)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
+	XWHoldings::Earn(World, FHolder::AccountOf(Hero), EYieldType::Divinity, XWParams::Get<FYogAbilityParams>().StartDivinity, TEXT("Start"));   // 主角个人账开局一笔神性（2.0 落地 B0-8）
 	XWStances::SetBelief(World, Hero, World.GetGods().FindPlayerGod(), TEXT("Start"));   // 主角信犹格：登记之后走立场入口（重做落地 1c）
 
 	// 主角建城入城：犹格文明不等律令，他当场就是城主（首都城主 = 王；`FoundCityAt` 里的例外）

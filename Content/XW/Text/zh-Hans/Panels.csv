@@ -62,8 +62,8 @@ CityPanel.Group.Vault.Map,宝图
 CityPanel.Group.Vault.Other,其他
 CityPanel.Group.Vault.Trait,特质
 CityPanel.Group.Wonder,构筑神迹
-CityPanel.Growth,粮食 {Food} / {Needed} · 每回合 {Surplus}
-CityPanel.GrowthTurns,约 {Turns} 回合人口 +1
+CityPanel.Growth,粮食 {Food} / {Needed} · 每年 {Surplus}
+CityPanel.GrowthTurns,约 {Turns} 年人口 +1
 CityPanel.HandTo,移交…
 CityPanel.HandToRow,→ {Name} · 离那处 {Distance} 格
 CityPanel.Housing,住房 {Housing} · 人口 {Population}
@@ -84,7 +84,7 @@ CityPanel.NoWorkTile,没有可劳作的地块
 CityPanel.NoneOnMap,地图上没有本国的人（要先出城）
 CityPanel.NotEngaged,未在交战
 CityPanel.NothingBuilding,暂无在建项目
-CityPanel.PassLabel,空过（本回合不行动）
+CityPanel.PassLabel,空过（今年不行动）
 CityPanel.Pathway,替换{Pathway}
 CityPanel.PlaceableTiles,可放置 {Count} 个地块
 CityPanel.PostSpecialist,{Name} ——担任专家：{District}
@@ -92,9 +92,9 @@ CityPanel.PurgeConfirm,杀光信新神的人。死掉的人回不来，确定？
 CityPanel.MigrateLabel,迁徙（信旧神的非凡者迁去本国别的城，城归新神的文明）
 CityPanel.MigrateConfirm,这座城会交给新神的文明，信旧神的非凡者迁走。确定？
 CityPanel.PurgeLabel,杀光（杀掉信新神的人，城不易主）
-CityPanel.PutOffLabel,先拖着（不挡回合，拖着受罚）
+CityPanel.PutOffLabel,先拖着（不挡着结束这一年，拖着受罚）
 CityPanel.QueueBuilding,排入：{Building} · {Cost} · {Turns}{Saved}
-CityPanel.RecoverEngaged,恢复：交战期间城里的人每回合各回自己上限的 {Amount}%（伤兵先回）
+CityPanel.RecoverEngaged,恢复：交战期间城里的人每年各回自己上限的 {Amount}%（伤兵先回）
 CityPanel.RecoverNormal,恢复：没在交战，照常恢复
 CityPanel.RecoverSurrounded,恢复：被围，城里的人不回
 CityPanel.Repair,"修 [{Col}, {Row}] 的改良 · {Cost} · {Turns}"
@@ -109,12 +109,12 @@ CityPanel.SpecialistNames,：{Names}
 CityPanel.Specialists,专家 {Count} / {Slots} 位{Names}
 CityPanel.SpecialistsNone,专家：无专家岗位
 CityPanel.StartContinuous,开始：{Project}（持续）
-CityPanel.StartTimed,开始：{Project}{More}（{Turns} 回合）
+CityPanel.StartTimed,开始：{Project}{More}（{Turns} 年）
 CityPanel.StarveConfirm,「{Name}」会饿死，理性回到犹格，人回不来。确定？
 CityPanel.StarveRow,{Name} · {Rank} · 神性 {Divinity}（饿死）
 CityPanel.Starving,存粮减少中
-CityPanel.StopContinuous,停：{Project}（每回合 {CostYield} −{Cost} → {GainYield} +{Gain}）
-CityPanel.StopTimed,停：{Project}{Target}（第 {Done} / {Turns} 回合）
+CityPanel.StopContinuous,停：{Project}（每年 {CostYield} −{Cost} → {GainYield} +{Gain}）
+CityPanel.StopTimed,停：{Project}{Target}（第 {Done} / {Turns} 年）
 CityPanel.Surrounded,被围
 CityPanel.TagAdamChild,（亚当之子）
 CityPanel.TagNextHit,（下一个受击）
@@ -122,8 +122,8 @@ CityPanel.TagProtagonist,（犹格·索托斯）
 CityPanel.TagShooting,（攻击中）
 CityPanel.Treasury,国库：金币 {Gold} · 神性 {Divinity}
 CityPanel.CityPurse,城库：金币 {Gold} · 神性 {Divinity}
-CityPanel.Turns,{Turns} 回合
-CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 回合；拖着不到期，但全部产出 × {Multiplier}、本城的人对本国认同每年 −{Identity}
+CityPanel.Turns,{Turns} 年
+CityPanel.Unrest,信仰动荡：城里改信了「{God}」· 第 {Turn} 年；拖着不到期，但全部产出 × {Multiplier}、本城的人对本国认同每年 −{Identity}
 CityPanel.VaultEmpty,库中暂无物品
 CityPanel.Walls,城墙：有 · 减伤 {Percent}%
 CityPanel.Work,{Name} ——劳作…
@@ -163,13 +163,13 @@ CraftPanel.PatronHead,出资方
 CraftPanel.PatronCity,城库
 CraftPanel.PatronRow,{Name}（{Gold} 金币）
 CraftPanel.PatronCost,个人出资：材料按首都集市价 {Buy} 金币 + 打造 {Gold} 金币 = {Total} 金币；持有 {Have} 金币
-CraftPanel.Title,打造 · 「{City}」的铸炉区 · {Turns} 回合
+CraftPanel.Title,打造 · 「{City}」的铸炉区 · {Turns} 年
 
 DealTable.CannotPropose,该提案无法提出：{Reason}
 DealTable.DemandUnlikely,他们多半不会答应索要
 DealTable.GoldHave,金币（持有 {Amount}）
-DealTable.GoldPerTurnHave,每回合金币（每回合进账 {Amount}）
-DealTable.GoldPerTurnUnknown,每回合金币（数量不知道）
+DealTable.GoldPerTurnHave,每年金币（每年进账 {Amount}）
+DealTable.GoldPerTurnUnknown,每年金币（数量不知道）
 DealTable.GoldUnknown,金币（数量不知道）
 DealTable.NoCounterOnDemand,索要不还价
 DealTable.ResourceHave,{Name}（持有 {Amount}）
@@ -215,12 +215,12 @@ DiploPanel.NoGod,（没有主神）
 DiploPanel.NoItems,（无）
 DiploPanel.NoRoute,两国之间没有商路，谈不了外交
 DiploPanel.NotSent,未派遣
-DiploPanel.OfferDeal,它提了一份外交提议（第 {Turn} 回合提的）
-DiploPanel.OfferDemand,它向我们索要（第 {Turn} 回合提的）
+DiploPanel.OfferDeal,它提了一份外交提议（第 {Turn} 年提的）
+DiploPanel.OfferDemand,它向我们索要（第 {Turn} 年提的）
 DiploPanel.OpinionLine,{Who} {Total}（{Level}）{Parts}
 DiploPanel.PendingOffer,有提议等你答复
 DiploPanel.ProposePeace,提议议和
-DiploPanel.RecentEvent,第 {Turn} 回合 · {Event}
+DiploPanel.RecentEvent,第 {Turn} 年 · {Event}
 DiploPanel.RejectPeace,拒绝议和
 DiploPanel.SendDelegation,派遣使节
 DiploPanel.Sent,已派遣
@@ -230,18 +230,18 @@ DiploPanel.TheyGive,对方给出：{Items}
 DiploPanel.TheyToUs,对方态度
 DiploPanel.TheyWant,对方要求：{Items}
 DiploPanel.Tooltip,{Civ} · {King} · {State} · 关系值 {Opinion}（{Level}）{Pending}
-DiploPanel.Truce,停战剩余 {Turns} 回合
+DiploPanel.Truce,停战剩余 {Turns} 年
 DiploPanel.UsToThem,我方态度
 DiploPanel.Vacant,空缺
 DiploPanel.ValueGain,按估价：我们收到值 {Received}、给出值 {Given}，赚 {Diff}
 DiploPanel.ValueLoss,按估价：我们收到值 {Received}、给出值 {Given}，亏 {Diff}
 DiploPanel.ViewDeal,查看交易提议
-DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国的人绝望 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，绝望压低心气与民心）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、使节撤回。
+DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国的人绝望 +{Weariness}（之后这场仗每打一年 +{PerTurn}，绝望压低心气与民心）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、使节撤回。
 DiploPanel.WhyAlreadySent,已经派过使节
 DiploPanel.WhyDemand,我们对它的关系值 {Opinion}，到 {Line}（敌视）才能索要
 DiploPanel.WhyFaithConflict,两国的信仰摩擦还在 {Line} 以上，解不了戒备
 DiploPanel.WhyFaithTooLow,我们对它的信仰摩擦 {Friction}，到 {Line} 才能宣圣战
-DiploPanel.WhyGuardShort,要先戒备满 {Turns} 回合才能正式宣战
+DiploPanel.WhyGuardShort,要先戒备满 {Turns} 年才能正式宣战
 DiploPanel.WhyInTruce,停战期间不能宣战
 DiploPanel.WhyNoGold,国库金币不够（要 {Gold}）
 DiploPanel.WhyNoKing,首都没有城主，没有王下令
@@ -250,9 +250,9 @@ DiploPanel.WhyNotExplored,尚未发现其首都
 DiploPanel.WhyNotUnlocked,要先点亮「边界石」才能正式宣战
 DiploPanel.WhyWrongState,现在的关系下不能这样做
 
-OraclePanel.Header,神谕与献上 · 国库神性 {Divinity}（每回合 {PerTurn}）
+OraclePanel.Header,神谕与献上 · 国库神性 {Divinity}（每年 {PerTurn}）
 OraclePanel.ItemTier,{Name}（{Tier}）
-OraclePanel.NoOracle,没有神谕：下一条主线最早第 {Turn} 回合
+OraclePanel.NoOracle,没有神谕：下一条主线最早第 {Turn} 年
 OraclePanel.NoVictim,没有待选的神谕，也没有可献祭的对象：濒死的人物或怪物旁边需有本国人物
 OraclePanel.TopOracle,神谕
 
@@ -270,16 +270,16 @@ PersonPanel.DomainFixed,神赐领域，不可更换
 PersonPanel.DomainDeployed,神赐领域，展开中
 PersonPanel.ConstructDomainDeployed,构筑领域，展开中
 PersonPanel.GoingBlocked,前往第 {Tile} 格 · {Reason}
-PersonPanel.GoingTurns,前往第 {Tile} 格 · 还要 {Turns} 回合
+PersonPanel.GoingTurns,前往第 {Tile} 格 · 还要 {Turns} 年
 PersonPanel.Improve,建{Improvement}
 PersonPanel.InCity,在「{City}」中 · {Doing}
 PersonPanel.IsDowned,濒死
 PersonPanel.LeaveCity,出城
 PersonPanel.Move,移动
-PersonPanel.MoveHint,左键点一格：走过去，一回合到不了就记成目的地（右键或 Esc 取消）；不按按钮时右键点格直接走
-PersonPanel.NoAttackLeft,本回合攻击次数已用完
+PersonPanel.MoveHint,左键点一格：走过去，一年到不了就记成目的地（右键或 Esc 取消）；不按按钮时右键点格直接走
+PersonPanel.NoAttackLeft,今年攻击次数已用完
 PersonPanel.NoGearForSlot,（没有这个槽能用的）
-PersonPanel.NoMoveLeft,本回合移动力已用完
+PersonPanel.NoMoveLeft,今年移动力已用完
 PersonPanel.NoOtherSkill,（暂无其他可装备的术式）
 PersonPanel.NotOnMap,不在地图上
 PersonPanel.Pass,空过
@@ -288,13 +288,13 @@ PersonPanel.Crafts,技艺：{List}
 PersonPanel.Adept,熟练
 PersonPanel.Mentor,师父 {Name}
 PersonPanel.PreachAllBelieve,城里的人都已信你的神，转不了人。
-PersonPanel.PreachCard,「{Name}」对「{City}」（{Owner}）传教。\n布道 {Preach} · 要 {Turns} 回合，到期按那时的布道判定。\n
+PersonPanel.PreachCard,「{Name}」对「{City}」（{Owner}）传教。\n布道 {Preach} · 要 {Turns} 年，到期按那时的布道判定。\n
 PersonPanel.PreachEstimate,预计转 {Converted} 人（城里不信的共 {Unbelievers} 人）
-PersonPanel.PreachInterrupt,开始后本回合行动结束。离开城市附近、濒死或进入战斗都会中断
+PersonPanel.PreachInterrupt,开始后今年行动结束。离开城市附近、濒死或进入战斗都会中断
 PersonPanel.PreachNextGap,；再多转一个，布道还差 {Gap}。
 PersonPanel.PreachReset,（进度清零）。
 PersonPanel.PreachTo,传教：{City}…
-PersonPanel.Preaching,传教中：对「{City}」 已 {Done} / {Turns} 回合
+PersonPanel.Preaching,传教中：对「{City}」 已 {Done} / {Turns} 年
 PersonPanel.Promote,晋升…
 PersonPanel.SentenceEnd,。
 PersonPanel.SkillGrade,{Skill}（{Grade}）
@@ -366,7 +366,7 @@ StarChart.ButtonCurrent,正在研究
 StarChart.ButtonDone,已研究
 StarChart.ButtonResearch,研究
 StarChart.CostLine,造价 {Cost} · 已投 {Invested} · {Turns}
-StarChart.Header,星位图 · 每回合 科技 {Science} · 文化 {Culture} · 神性 {Divinity}
+StarChart.Header,星位图 · 每年 科技 {Science} · 文化 {Culture} · 神性 {Divinity}
 StarChart.Missing,尚缺：{Nodes}
 StarChart.NoProgress,暂无进度
 StarChart.NoUnlocks,（没有直接解锁的内容）
@@ -438,8 +438,8 @@ PersonPanel.RelFaith,信仰「{God}」{Value}{Main}
 PersonPanel.RelMainGod,（主信仰）
 PersonPanel.RelDead,（已故）
 PersonPanel.RelBy,（{Name}）
-PersonPanel.RelWhyOne,第 {Turn} 回合 · {Reason} · {What}{By}
-PersonPanel.RelWhyRange,第 {From}~{To} 回合 · {Reason} · {What}{By}
+PersonPanel.RelWhyOne,第 {Turn} 年 · {Reason} · {What}{By}
+PersonPanel.RelWhyRange,第 {From}~{To} 年 · {Reason} · {What}{By}
 PersonPanel.RelLabelOn,成为{Kind}
 PersonPanel.RelLabelOff,不再是{Kind}
 # 城市面板「民心」页（重做落地 1f-2）
@@ -469,8 +469,8 @@ PolicyPanel.TopRegime,政体
 PolicyPanel.TopRegimeAvailable,政体：可选
 PolicyPanel.RegimeHeader,{Kind}：{Name}
 PolicyPanel.NoRegime,尚无
-PolicyPanel.RegimeRule,更换政体后冷却 {Turns} 回合：期间不能再更换，该政体的加成暂停（首次采用不计）
-PolicyPanel.RegimeCooling,更换政体的冷却剩余 {Turns} 回合，期间加成暂停
+PolicyPanel.RegimeRule,更换政体后冷却 {Turns} 年：期间不能再更换，该政体的加成暂停（首次采用不计）
+PolicyPanel.RegimeCooling,更换政体的冷却剩余 {Turns} 年，期间加成暂停
 PolicyPanel.FirstPolityNotice,点亮「部族之法」后就能采用第一个政体
 PolicyPanel.RegimeTitle,{Name}（{Era}）
 PolicyPanel.RegimeOrganization,组织：{Name}
@@ -488,8 +488,8 @@ CityPanel.MoralePollTerritory,领地里 {Cities} 座城合起来投、一起倒�
 Pacify.Conciliate,怀柔
 Pacify.Suppress,镇压
 Pacify.Edify,教化
-CityPanel.MoralePacifyOpen,刚攻下：还有 {Turns} 回合能下令怀柔、镇压或教化
-CityPanel.MoralePacifyActive,攻下后下的令：{Kind}，还管 {Turns} 回合
+CityPanel.MoralePacifyOpen,刚攻下：还有 {Turns} 年能下令怀柔、镇压或教化
+CityPanel.MoralePacifyActive,攻下后下的令：{Kind}，还管 {Turns} 年
 CityPanel.MoralePacifyDone,攻占后的处置：{Kind}
 PolicyPanel.MemoApprove,批准
 PolicyPanel.MemoReject,驳回
@@ -530,8 +530,8 @@ CityPanel.PacifyConciliate,怀柔：3 年内产出 −25%，城里的人对新�
 CityPanel.PacifySuppress,镇压：处死最心向他国的 2 人，其余人恐惧；死者的亲友记仇
 CityPanel.PacifyEdify,教化：3 年内城里的人对本国主神信仰度每年 +10
 CityPanel.PacifyConfirm,三选一，这次攻下只能下一次。确定？
-CityPanel.ConvertSite,改建成国教现在教义的那一栋（不花金币，2 回合）
-CityPanel.ConvertingSite,改建中：还要 {Turns} 回合
+CityPanel.ConvertSite,改建成国教现在教义的那一栋（不花金币，2 年）
+CityPanel.ConvertingSite,改建中：还要 {Turns} 年
 CityPanel.WonderBuiltAt,已建在「{City}」
 CityPanel.WonderNoSite,这座城周围没有合适的格（{Placement}）
 CityPanel.WonderInfo,作用：{Effects}{Angel}

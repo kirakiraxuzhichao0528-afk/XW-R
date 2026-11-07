@@ -24,6 +24,8 @@ enum class EHolderKind : uint8
 	Treasury,
 	City,
 	Person,
+	/** 人的个人账（2.0 落地 B0-8）：人那一格的神性读写的是他身上的神性，账上的神性另记在这里（权能、官俸、送礼花它；不算兵力，D7-2b） */
+	PersonAccount,
 };
 
 struct FHolder
@@ -36,11 +38,14 @@ struct FHolder
 	static FHolder Treasury(FCivilizationHandle H) { return H.IsSet() ? FHolder{ EHolderKind::Treasury, H.Index, H.Generation } : FHolder(); }
 	static FHolder OfCity(FCityHandle H) { return H.IsSet() ? FHolder{ EHolderKind::City, H.Index, H.Generation } : FHolder(); }
 	static FHolder OfPerson(FPersonHandle H) { return H.IsSet() ? FHolder{ EHolderKind::Person, H.Index, H.Generation } : FHolder(); }
+	/** 人的个人账（账上的神性，2.0 落地 B0-8；人那一格的神性是身上的） */
+	static FHolder AccountOf(FPersonHandle H) { return H.IsSet() ? FHolder{ EHolderKind::PersonAccount, H.Index, H.Generation } : FHolder(); }
 
 	bool IsSet() const { return Kind != EHolderKind::None; }
 	FCivilizationHandle AsCivilization() const { return Kind == EHolderKind::Treasury ? FCivilizationHandle(Index, Generation) : FCivilizationHandle(); }
 	FCityHandle AsCity() const { return Kind == EHolderKind::City ? FCityHandle(Index, Generation) : FCityHandle(); }
 	FPersonHandle AsPerson() const { return Kind == EHolderKind::Person ? FPersonHandle(Index, Generation) : FPersonHandle(); }
+	FPersonHandle AsAccountOwner() const { return Kind == EHolderKind::PersonAccount ? FPersonHandle(Index, Generation) : FPersonHandle(); }
 
 	friend bool operator==(const FHolder& A, const FHolder& B) { return A.Kind == B.Kind && A.Index == B.Index && A.Generation == B.Generation; }
 	friend bool operator!=(const FHolder& A, const FHolder& B) { return !(A == B); }

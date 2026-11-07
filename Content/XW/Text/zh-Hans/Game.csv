@@ -12,7 +12,7 @@ Demo.AimCancelled,已取消选目标
 Demo.AimNeedEnemy,要点朱砂范围里的敌人或敌城（右键或 Esc 取消）
 Demo.AttackPreview,普攻预计 {Damage}
 Demo.AutosaveFailed,自动存档失败
-Demo.Autosaved,已自动存档（第 {Turn} 回合）
+Demo.Autosaved,已自动存档（第 {Turn} 年）
 Demo.BornIn,「{Name}」在「{City}」诞生
 Demo.CanPlaceHere,可放置于此
 Demo.CannotAttack,无法攻击：{Reason}
@@ -36,7 +36,7 @@ Demo.DefaultCapitalName,犹格之城
 Demo.DefenseEmpty,城防已空
 Demo.DemandRejected,对方拒绝了索要
 Demo.Done,{Action}：已完成
-Demo.EndTurn,结束回合
+Demo.EndTurn,结束这一年
 Demo.Eureka,尤里卡：「{Node}」的研究进度大涨
 Demo.FloatDowned,濒死
 Demo.FloatEvaded,闪避
@@ -105,7 +105,7 @@ Demo.QuickLoaded,已快速读档
 Demo.QuickSaveFailed,快速存档失败
 Demo.QuickSaved,已快速存档（F9 读取）
 Demo.ReplayDiff,重放结束：第 {Index} 条指令起结果不一致，详见日志 [XW.Replay]
-Demo.ReplayOk,重放完：到第 {Turn} 回合，指令逐条一致（{Count} 条）
+Demo.ReplayOk,重放完：到第 {Turn} 年，指令逐条一致（{Count} 条）
 Demo.ResearchDone,研究完成：「{Node}」
 Demo.Researching,研究：{Node}
 Demo.RewindNoGame,当前没有进行中的对局
@@ -141,6 +141,8 @@ GameOver.CauseOldAge,{Who}寿终。
 GameOver.CauseSacrifice,{Who}被献祭了。
 GameOver.CauseOther,{Who}已死亡。
 GameOver.CauseOverwork,{Who}积劳成疾，累死了。
+GameOver.CauseYogMadness,{Who}失去了理智：世界归于虚无。
+GameOver.CauseAzathothWakes,四位外神同时立在大地上，阿撒托斯醒了。
 GameOver.Counts,晋升 {Promoted} 次 · 神迹通关 {Landmarks} 个 · 构筑神迹建成 {Wonders} 座
 GameOver.LastEvents,最后的大事
 GameOver.Load,读档
@@ -149,8 +151,8 @@ GameOver.NoEvents,暂无大事记录
 GameOver.Stay,留在地图
 GameOver.TitleAwakening,阿撒托斯苏醒
 GameOver.TitleDemise,灭亡结局
-GameOver.TurnLine,第 {Turn} 回合
-GameOver.TurnLineFounded,从第 {Founded} 回合建起「{City}」，到第 {Turn} 回合
+GameOver.TurnLine,第 {Turn} 年
+GameOver.TurnLineFounded,从第 {Founded} 年建起「{City}」，到第 {Turn} 年
 
 GameUI.Back,返回
 GameUI.Load,读取存档
@@ -187,7 +189,7 @@ Lens.Resource,资源：{Name}
 Lens.TileReserved,该地块已预留给在建的区域或构筑神迹
 Lens.Unrest,信仰动荡中：{God}
 
-MapLabel.Building,{Item} · {Turns} 回合
+MapLabel.Building,{Item} · {Turns} 年
 MapLabel.Downed,濒死 · 剩余 {Turns} 回合
 MapLabel.NothingBuilding,暂无在建项目
 
@@ -211,7 +213,7 @@ NoticeLog.StoryYog,犹格之国
 NoticeLog.TabChronicle,编年史
 NoticeLog.TabNotice,布告
 NoticeLog.TabStory,剧情
-NoticeLog.TurnLabel,第 {Turn} 回合
+NoticeLog.TurnLabel,第 {Turn} 年
 
 NotifyBar.Dismiss,忽略
 NotifyBar.PutOff,暂缓
@@ -223,13 +225,13 @@ TileYield.Many,多
 TopBar.Luxuries,奇珍 {Count} 种
 TopBar.ResearchNone,{Tree}：未在研究
 TopBar.ResearchStalled,{Tree}：{Node} · 暂无进度
-TopBar.ResearchTurns,{Tree}：{Node} · {Turns} 回合
+TopBar.ResearchTurns,{Tree}：{Node} · {Turns} 年
 TopBar.Privy,王室私库 {Gold} 金币
 TopBar.Treasury,金币 {Gold}（{GoldPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科技 {Science} · 文化 {Culture}
 TopBar.Prestige,正统性 {Legitimacy} · 恩 {Grace} / 威 {Dread} / 恨 {Hate}
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,这一票投给王，事后有赏。
-TopBar.TurnEra,第 {Turn} 回合 · {Era}
+TopBar.TurnEra,第 {Turn} 年 · {Era}
 
 
 Widgets.Cancel,取消
@@ -238,11 +240,11 @@ Widgets.VersionFmt,虚无之前  v{Version}
 # 换体制（第 5 步 5b）
 Demo.RegimeSwapWhat,更换为「{Name}」
 Demo.RegimeSwapTitle,更换政体
-Demo.RegimeSwapConfirm,更换为「{Name}」？之后 {Turns} 回合内不能再更换，期间该政体的加成暂停。
+Demo.RegimeSwapConfirm,更换为「{Name}」？之后 {Turns} 年内不能再更换，期间该政体的加成暂停。
 Demo.RegimeSwapOk,更换
 Demo.ReplaceWhat,任命 {Name}
 TopBar.TurnEn,TURN
-TopBar.EraSub,{Era} · 第 {Turn} 回合
+TopBar.EraSub,{Era} · 第 {Turn} 年
 TopBar.LegitLabel,正统性
 TopBar.LegitValue,{Value} / 100
 TopBar.Grace,恩 {N}
@@ -282,7 +284,7 @@ MapLabel.Site.Done,已探索
 MapLabel.Site.Leaf,落叶之地
 MapMenu.Title,这一格
 MapMenu.Presence,亲临
-MapMenu.PresenceHint,亲临：该区域本回合被照亮、清晰可见；但会被在此低语的神注视
+MapMenu.PresenceHint,亲临：该区域今年被照亮、清晰可见；但会被在此低语的神注视
 Demo.WatchAlert,哨石场：{Name}走近了（{Steps} 步）
 MapMenu.Look,查看这一格
 MapMenu.Send,派人前往

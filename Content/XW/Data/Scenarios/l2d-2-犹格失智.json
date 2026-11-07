@@ -1,0 +1,106 @@
+{
+ "Name": "l2d-2 犹格失智（2.0 落地 B0-5、B0-6，用户批的新检查）：开局两层屏障都立着；先按「到时间」撤一次：内层撤去、外层开一道口，游戏没结束；再把犹格的理性压到理智线（1 万）以下判一次世界尽头：外层也撤了，一局结束，结局「犹格失智」",
+ "Systems": [
+  "YOG.OuterGods",
+  "YOG.Reason",
+  "BASE.Shell"
+ ],
+ "Civs": 2,
+ "Cities": [
+  {
+   "Name": "甲城",
+   "Civ": 0,
+   "Tile": [
+    10,
+    10
+   ]
+  },
+  {
+   "Name": "乙城",
+   "Civ": 1,
+   "Tile": [
+    40,
+    25
+   ]
+  }
+ ],
+ "People": [
+  {
+   "Id": "甲王",
+   "Civ": 0,
+   "InCity": "甲城"
+  },
+  {
+   "Id": "乙王",
+   "Civ": 1,
+   "InCity": "乙城"
+  }
+ ],
+ "Steps": [
+  {
+   "Do": "Governor",
+   "City": "甲城",
+   "Who": "甲王"
+  },
+  {
+   "Do": "Governor",
+   "City": "乙城",
+   "Who": "乙王"
+  },
+  {
+   "Do": "YogStart",
+   "Tile": "Recommended",
+   "Name": "门扉",
+   "As": "主角"
+  },
+  {
+   "Check": "Barrier",
+   "Up": true,
+   "OuterOpen": false,
+   "OuterLifted": false
+  },
+  {
+   "Do": "Endings"
+  },
+  {
+   "Check": "GameOver",
+   "Is": false
+  },
+  {
+   "Do": "LiftBarrierByTime"
+  },
+  {
+   "Check": "Barrier",
+   "Up": false,
+   "OuterOpen": true,
+   "OuterLifted": false
+  },
+  {
+   "Check": "GameOver",
+   "Is": false
+  },
+  {
+   "Do": "GodReason",
+   "Civ": 2,
+   "Reason": 9999
+  },
+  {
+   "Do": "Endings"
+  },
+  {
+   "Check": "Barrier",
+   "Up": false,
+   "OuterLifted": true
+  },
+  {
+   "Check": "GameOver",
+   "Is": true,
+   "Cause": "YogMadness"
+  },
+  {
+   "Check": "Chronicle",
+   "Kind": "YogMadness",
+   "Count": 1
+  }
+ ]
+}
