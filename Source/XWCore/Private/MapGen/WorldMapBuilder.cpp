@@ -20,6 +20,9 @@ void Build(const FMapGenContext& Context, FWorldGenResult& OutResult)
 	//    就挂好了监听（渲染层、缓存层都会这么做），会被静默丢掉。
 	//    FWorldMap::Initialize 只重置地块数据，不动委托，正是为此。
 	OutResult.StartPositions.Reset();
+	OutResult.TreeRootTiles.Reset();
+	OutResult.TreeCenterTile = Context.TreeCenterTile;
+	for (int32 I = 0; I < Context.HexTreeRoot.Num(); ++I) { if (Context.HexTreeRoot[I]) { OutResult.TreeRootTiles.Add(I); } }
 	OutResult.LandmarkTiles.Reset();
 	OutResult.SemanticTags.Reset();
 	OutResult.ContinentIds.Reset();

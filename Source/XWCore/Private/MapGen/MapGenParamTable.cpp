@@ -204,6 +204,9 @@ namespace
 			XW_INT(G, "TerraceSlopeSpacing", TerraceSlopeSpacing, 0.0f, 6.0f);
 			XW_INT(G, "TerraceStranded", TerraceStrandedMaxSize, 0.0f, 100.0f);
 			XW_INT(G, "TerraceRiverValley", TerraceRiverValley, 0.0f, 1.0f);
+			XW_INT(G, "TreeRootRadius", TreeRootRadius, 0.0f, 2.0f);
+			XW_INT(G, "TreeRootLift", TreeRootLift, 2.0f, 4.0f);
+			XW_INT(G, "TreeRootSearch", TreeRootSearchRadius, 0.0f, 12.0f);
 		}
 	
 		{

@@ -152,9 +152,9 @@ void FResourcePass::Execute(FMapGenContext& Context)
 			Candidates.Reset();
 			for (int32 Index = 0; Index < HexCount; ++Index)
 			{
-				if (Context.HexResource[Index] != INDEX_NONE)
+				if (Context.HexResource[Index] != INDEX_NONE || Context.IsTreeRoot(Index))
 				{
-					continue;   // 已被别的资源占了
+					continue;   // 已被别的资源占了；树根上不放（B2-3）
 				}
 				// ⚠️ 2026-09-24（ER-1-3）：冰、火山、火山土、地热裂缝上不放资源。
 				//    civilopedia 这四个地貌页都没有「有效资源」栏；原先冰上会长鱼、珍珠、鲸鱼。
@@ -348,6 +348,7 @@ void FLandmarkPass::Execute(FMapGenContext& Context)
 
 	TArray<bool> Used;
 	Used.Init(false, HexCount);
+	for (int32 I = 0; I < HexCount; ++I) { if (Context.IsTreeRoot(I)) { Used[I] = true; } }   // 树根上不放神迹（B2-3）
 	TArray<bool> ContinentCovered;
 	ContinentCovered.Init(false, Context.ContinentSizes.Num());
 
@@ -602,7 +603,7 @@ void FContentGuaranteePass::Execute(FMapGenContext& Context)
 	auto Blocked = [&Context](int32 I)
 	{
 		const EFeatureType F = Context.HexFeature[I];   // 同资源投放：冰、火山、火山土、地热裂缝上不放
-		return F == EFeatureType::Ice || F == EFeatureType::Volcano || F == EFeatureType::VolcanicSoil || F == EFeatureType::GeothermalFissure;
+		return F == EFeatureType::Ice || F == EFeatureType::Volcano || F == EFeatureType::VolcanicSoil || F == EFeatureType::GeothermalFissure || Context.IsTreeRoot(I);   // 树根也不放（B2-3）
 	};
 	auto Free = [&](int32 I) { return Context.HexResource[I] == INDEX_NONE && !Landmark[I] && !Blocked(I); };
 

@@ -60,6 +60,10 @@ struct FWorldGenResult
 
 	// 没分给神迹的术式（原归挖宝的 TreasureSkills）第一版落地 L5d 删了：没分给神迹的 A 级构筑术式就在学院的研究池里
 
+	/** 树根（2.0 落地 B2-3、B2-4）：那几格、中心格（理性之树投影正中：亚当的囚笼、落叶按离它多远） */
+	TArray<int32> TreeRootTiles;
+	int32 TreeCenterTile = INDEX_NONE;
+
 	/** 语义地标，供剧情事件引用"地方"而非坐标 */
 	FSemanticTagTable SemanticTags;
 

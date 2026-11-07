@@ -627,9 +627,10 @@ void AXWMapRenderer::BuildFromWorld(const FWorldGenResult& Result, const FMapGen
 		RebuildLandmarkOverlay(Result);
 		if (ReasonTreeComponent && TileTopZCache.Num() == LastMapWidth * LastMapHeight)
 		{
-			// 树不占格：底座在地图几何中心，树根顺着地块顶面走
-			const float CX = GetMapWorldWidth(LastMapWidth) * 0.5f;
-			const float CY = LastMapHeight * 1.5f * HexRadius * 0.5f;
+			// 树立在树根中心格上（2.0 落地 B2-4，地图生成记的那一格）；没有树根的旧图照旧放在地图几何中心
+			float CX = GetMapWorldWidth(LastMapWidth) * 0.5f;
+			float CY = LastMapHeight * 1.5f * HexRadius * 0.5f;
+			if (Result.TreeCenterTile != INDEX_NONE) { const FVector C = GetTileWorldLocation(Result.TreeCenterTile, LastMapWidth, LastMapHeight); CX = C.X; CY = C.Y; }
 			auto GroundAt = [this](float X, float Y)
 			{
 				const int32 T = LocalPointToTile(X, Y);

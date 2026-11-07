@@ -478,6 +478,12 @@ struct FMapGenParams
 	/** 河谷（2026-11-01 用户定，DevDocs/5-Flow/Plans/河流.md）：1 = 河边高的一格、隔河的邻格全都比它低时削到那些邻格里最高的一层（只削一遍，不往上游传）；0 = 关 */
 	int32 TerraceRiverValley = 1;
 
+	/** 树根（2.0 落地 B2-3，世界构造第六节）：占几圈（1 = 中心加一圈共 7 格）、比全图最高层再高几层（至少 2：四周都是走不上去的断崖）、
+	 *  正中是水时往外几格内找陆地当中心 */
+	int32 TreeRootRadius = 1;
+	int32 TreeRootLift = 2;
+	int32 TreeRootSearchRadius = 6;
+
 	// --- Pass 10 资源 -------------------------------------------------
 	/** 各类资源占陆地格的比例（安抚物不上地图，ER-6-11g pre-1） */
 	float BonusResourceDensity = 0.11f;

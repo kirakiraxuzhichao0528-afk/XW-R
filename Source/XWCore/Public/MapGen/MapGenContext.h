@@ -152,6 +152,11 @@ public:
 	/** Pass 15 顺手记的：这一格是不是本块陆地「走得通的主体」那一片（1 = 是）；出生点评分用（2026-10-03） */
 	TArray<uint8> HexWalkMainPiece;
 
+	/** Pass 17 树根（2.0 落地 B2-3）：这一格是不是树根（1 = 是）；树根中心格（理性之树投影正中） */
+	TArray<uint8> HexTreeRoot;
+	int32 TreeCenterTile = INDEX_NONE;
+	FORCEINLINE bool IsTreeRoot(int32 HexIndex) const { return HexTreeRoot.IsValidIndex(HexIndex) && HexTreeRoot[HexIndex] != 0; }
+
 	/** 每个大陆的格数，下标即大陆编号 */
 	TArray<int32> ContinentSizes;
 
