@@ -502,7 +502,7 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "XW|生成参数",
 		meta = (DisplayName = "陆地占比"))
-	float TargetLandRatio = 0.30f;
+	float TargetLandRatio = 0.50f;   // 2.0 B2-1：同 FMapGenParams 默认值（开局抄给 GenParams）
 
 	/** 最后一次构建所用的地图尺寸。相机靠它算环绕与限位 */
 	int32 GetLastMapWidth() const { return LastMapWidth; }
