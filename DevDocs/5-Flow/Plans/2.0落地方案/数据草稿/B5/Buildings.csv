@@ -1,0 +1,56 @@
+Id,Line,Level,MinPop,Effects,WorkerSlots,WorkerYields,Craft,ProductionCost,GoldMaintenance,NoGoldPurchase,Placement,Only,Tags
+# 楼（B5 数据草稿，2026-11-08）：取代 Content/XW/Data/Buildings.csv 整张表。一行一级：Line 是功能线 Id，Level 是这条线的第几级；同一条线在一座城里只占一格，原地升级（Level 1 → 2 → 3），升级时整行换成下一级那一行（每一行写的是到了这一级的全部效果，不和低级相加）
+# MinPop：城里至少几个人才能建或升到这一级（二级 10、三级 20，占位，世界构造第九节）；现算不存
+# WorkerSlots：这一格最多几个人在楼里工作；WorkerYields：每个在楼里工作的人加的产出（写法同 D3-4 的 WorkerYields，多种用 · 隔开）
+# Only：Capital 只在首都 · FiefSeat 只在封地主城 · 空 = 每座城都能建；Placement 写法同改良表（XWPlacement）：Sea 挨海 · Lake 挨湖 · WithinFeature:<地貌> 在几格内有这种地貌（新条件，半径读 Params 的 Placement.WithinFeatureRadius）
+# 产出里的神性 = 原来的信仰 + 神性按 1:1 相加（D4-9），原区域的基础产出加到这条线第一级；都是占位，B10 用模型核（C0-20）
+# 王座（Palace）不占格：是首都城心本身，Line Throne；不算在 34 栋里。衙门（每机构一栋）归 B7，不在这张表
+Palace,Throne,1,0,Yield.Food 8 ; Yield.Production 2 ; Yield.Gold 5 ; Yield.Science 2 ; Yield.Culture 1 ; Yield.Divinity 3 ; Housing 9 ; Serenity 1,,,,,,,,Capital,Capital | Government | Unlock.First
+# 祭祀线：先祖石碑 → 祈祷殿 → 大圣堂；修行只在大圣堂（Cultivate 标签）
+Monument,Worship,1,0,Yield.Culture 1 ; Yield.Culture 1 | Undivided ; Yield.Divinity 9 ; IdentityPerYear 2,,,,60,,,,,Worship | Unlock.First
+Shrine,Worship,2,10,Yield.Culture 1 ; Yield.Culture 1 | Undivided ; Yield.Divinity 13 ; IdentityPerYear 2,1,Divinity 3,Craft.Rite,70,1,,,,Worship | Serve | Unlock.Stargazer
+GrandTemple,Worship,3,20,Yield.Culture 1 ; Yield.Culture 1 | Undivided ; Yield.Divinity 20 ; IdentityPerYear 2,3,Divinity 3,Craft.Rite,120,2,,,,Worship | Serve | Cultivate | Unlock.TempleFire
+# 粮仓线：粮仓 → 储粮塔（蒸汽）；减灾两个新效果词见 ModifierEffects-add.csv
+Granary,Granary,1,0,Yield.Food 2 ; Housing 4 ; GrowthFoodPct -10 ; FloodFoodLossPct -75,,,,65,,,,,Growth | Unlock.FirstFurrow
+GrainTower,Granary,2,10,Yield.Food 4 ; Housing 8 ; GrowthFoodPct -15 ; FloodFoodLossPct -75 ; DroughtFoodLossPct -25,,,,300,2,,,,Growth | Unlock.TBD
+# 城墙线：城墙 → 巨石城墙 → 炮台（科 8 火药）；WallReduction 是取最高
+AncientWalls,Wall,1,0,WallReduction 20,2,,Craft.Guard,80,,Yes,,,Defense | Wall | Unlock.StoneWall
+ClassicalWalls,Wall,2,10,WallReduction 25,2,,Craft.Guard,220,,Yes,,,Defense | Wall | Unlock.TitanWall
+Bastion,Wall,3,20,WallReduction 35,3,,Craft.Guard,350,1,Yes,,,Defense | Wall | Unlock.Gunpowder
+# 军营线：兵营 → 骑士团要塞 → 火枪营（科 8 火药）；兵营去住房 1；DivinityRecovery 是取最高
+Barracks,Military,1,0,Yield.Production 2 ; DivinityRecovery 20,1,Production 1 · Gold 2 · Divinity 1,Craft.Drill,120,1,,,,Military | Recovery | Unlock.WarriorsHall
+KnightsHall,Military,2,10,Yield.Production 5 ; DivinityRecovery 40 ; FirstBattleDamagePct 10,2,Production 1 · Gold 2 · Divinity 1,Craft.Drill,195,2,,,,Military | Recovery | Unlock.ThousandOath
+MusketHall,Military,3,20,Yield.Production 7 ; DivinityRecovery 60 ; FirstBattleDamagePct 20,3,Production 1 · Gold 2 · Divinity 1,Craft.Drill,350,3,,,,Military | Recovery | Unlock.Gunpowder
+# 锻造线：铁匠铺 → 大锻造坊 → 蒸汽锻炉（科 10 煤与蒸汽）；去 StrategicCapacity；MythicCraft = 能打神话装备（还要点了禁 2 神铸，打造那边读）
+Smithy,Smithing,1,0,Yield.Production 2 ; Craft 1,1,Production 2 · Divinity 1,Craft.Smithing,120,1,,,,Craft | Unlock.BronzeFire
+Forgeworks,Smithing,2,10,Yield.Production 4 ; Craft 1 ; CraftBonus 1,2,Production 2 · Divinity 1,Craft.Smithing,195,2,,,,Craft | Unlock.BlackIronForge
+SteamForge,Smithing,3,20,Yield.Production 6 ; Craft 1 ; CraftBonus 2 ; MythicCraft 1,3,Production 2 · Divinity 1,Craft.Smithing,350,3,,,,Craft | Unlock.CoalAndSteam
+# 学问线：藏书室 → 图书馆 → 印刷馆（科 9 印刷）；图书馆去住房 1；研究哪一级术式仍由星给（A 级科 9、S 级禁 1）
+Library,Learning,1,0,Yield.Science 3 ; SkillResearchPoints 1,2,Science 2 · Divinity 1,Craft.Scholarship,90,1,,,,Research | Unlock.ClayAndReed
+SageAcademy,Learning,2,10,Yield.Science 7 ; SkillResearchPoints 2,3,Science 2 · Divinity 1,Craft.Scholarship,250,2,,,,Research | Unlock.SagesTower
+PrintingHouse,Learning,3,20,Yield.Science 10 ; SkillResearchPoints 3,4,Science 2 · Divinity 1,Craft.Scholarship,350,3,,,,Research | Unlock.Printing
+# 理性之叶线：寻叶所 → 招叶坛 → 隐修院；心树删；规则（感应落叶、招叶）在 B6，这里只占位效果
+LeafSeeker,Leaf,1,0,FallenLeafPieces 1,1,Divinity 1,Craft.Contemplation,90,1,,,,Nature | Unlock.LeafSeeking
+LeafAltar,Leaf,2,10,FallenLeafPieces 1,3,Divinity 2,Craft.Contemplation,150,2,,,,Nature | Unlock.SummonLeaf
+ForestRetreat,Leaf,3,20,FallenLeafPieces 1 ; CondensePieces 1,4,Divinity 2,Craft.Contemplation,200,2,,,,Nature | Cultivate | Unlock.SkyEye
+# 商路线：集市 → 商会大厅 → 交易所（科 12）
+Market,Trade,1,0,Yield.Gold 2 ; TradeRouteCapacity 1,1,Gold 2 · Divinity 1,Craft.Trade,80,1,,,,Trade | Unlock.TradeRoad
+GuildHall,Trade,2,10,Yield.Gold 5 ; TradeRouteCapacity 2,2,Gold 2 · Divinity 1,Craft.Trade,120,1,,,,Trade | Unlock.GoldScale
+Exchange,Trade,3,20,Yield.Gold 8 ; TradeRouteCapacity 3,3,Gold 2 · Divinity 1,Craft.Trade,350,3,,,,Trade | Unlock.Exchange
+# 船坞线：船坞 → 蒸汽船坞；格要挨海或湖
+Dockyard,Dock,1,0,Yield.Food 2,1,Food 3 · Divinity 1,Craft.Seafaring,120,1,,Sea | Lake,,Water | WaterWork | Unlock.StarCompass
+SteamDock,Dock,2,10,Yield.Food 4 ; Yield.Gold 2 ; TradeRouteCapacity 1,2,Food 3 · Divinity 1,Craft.Seafaring,300,2,,Sea | Lake,,Water | WaterWork | Unlock.TBD
+# 斗场线：竞技场（沙地斗场并比武场）→ 大竞技场；Id 沿用 SandArena，TourneyGround 删
+SandArena,Arena,1,0,Serenity 2 ; Yield.Culture 2,1,Culture 2 · Divinity 1,,150,1,,,,Contest | Unlock.FeastAndGames
+GrandArena,Arena,2,10,Serenity 4 ; Yield.Culture 3,2,Culture 2 · Divinity 1,,300,2,,,,Contest | Unlock.TBD
+# 舞台线：歌者舞台 → 大剧院；传颂删，改成每年让本城人对王尊敬涨一点（KingRespectPerYear，B7 读）
+BardStage,Stage,1,0,Yield.Culture 2 ; KingRespectPerYear 1,1,Culture 2 · Divinity 1,,150,1,,,,Culture | Unlock.EpicAndSong
+GrandTheater,Stage,2,10,Yield.Culture 4 ; KingRespectPerYear 2,2,Culture 2 · Divinity 1,,300,2,,,,Culture | Unlock.TBD
+# 减灾：测震塔（科 3 城墙）、火山瞭望塔（火山 3 格内）；各自一条一级的线；效果等地震、火山两种灾害有了才有读者
+QuakeTower,QuakeTower,1,0,QuakeWarningTurns 1 ; QuakeDeathPct -50,,,,80,1,,,,Disaster | Unlock.StoneWall
+VolcanoWatch,VolcanoWatch,1,0,VolcanoWarningTurns 1 ; VolcanoDeathPct -50,,,,80,1,,WithinFeature:Volcano,,Disaster | Unlock.TBD
+# 只在首都：使馆（对外差事加成给全国：EnvoyErrandPct 的 Scope 改 Civ）、观星塔（禁 4 观天）
+Embassy,Embassy,1,0,Yield.Gold 1 ; EnvoyErrandPct 20,1,Gold 1 · Divinity 1,,150,1,,,Capital,Diplomacy | Unlock.EnvoyStaff
+SkyTower,SkyTower,1,0,OuterGodOmenYears 5,,,,400,3,,,Capital,Omen | Unlock.ForbiddenSky
+# 只在封地主城：领主城堡（领主城堡并贵族宅邸；Slot · SlotFor 两列随政体删）；>Territory 是整个封地
+LordsCastle,Domain,1,0,WallReductionBonus +5 | >Territory ; Yield.Production +1 | >Territory ; IdentityPerYear +2 | >Territory ; Yield.Gold +1 | >Territory,,,,120,,,,FiefSeat,Domain | Unlock.LordsOath

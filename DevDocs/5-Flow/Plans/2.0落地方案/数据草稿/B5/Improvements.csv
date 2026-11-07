@@ -1,0 +1,17 @@
+# 改良（B5 数据草稿，2026-11-08）：取代 Content/XW/Data/Improvements.csv 整张表。9 种；改良 id 是表序，行序重排了，存档版本 +1（B5-4）
+# 合并：矿场 = 矿井 + 采石场（Quarry 删）；牧猎场 = 牧场 + 猎人营地（Camp 删）；林场 = 伐木场并护林所的防火，改到驯兽解锁；新加堤坝、水渠；哨堡改名哨塔（Id 不变）；油井 D4 已删
+# 资源对得上就不看地形（照现状 XWImprove::CanBuildAt），所以矿场写丘陵 + 全部矿和石的资源就等于「丘陵或有矿、石」
+# Tier 列删：修改良三档并一个价（Params 的 District.ImprovementGold）；修好要一年（差事 TileWork）
+# Mitigation（新列）：减灾效果，效果骨架写法，只能用 Tile 范围的词（新词见 ModifierEffects-add.csv）；Effects 照旧只放 TileYield.*
+# NoWorker（新列）：Yes = 不要人工作、不出产，但占住这一格（堤坝、水渠）；派工不把它当候选
+# PowerOutput · RequiresWater · MountainPass 三列现在都没有行在用，照现状留着，删不删见 README
+Id,Yields,Housing,Terrains,Features,Elevations,TerrainOverrideFeatures,RequiresResource,ImprovedResources,PowerOutput,RequiresWater,DamageTakenPct,MountainPass,Effects,Mitigation,NoWorker,Tags,Placement,HaltsEnemies
+Farm,Food 2,0.5,Grassland | Plains,None | Floodplains | VolcanicSoil,Flat,Floodplains,,Wheat | Rice | Maize | Lux.Cotton | Lux.Olives | Lux.Sugar | Lux.Tea | Lux.Wine | Lux.Flax,,,,,TileYield.Production 1 | River,,,Food | Unlock.First,,
+FishingBoats,Food 2,0.5,Coast | Lake,,,,Yes,Fish | Crabs | Lux.Pearls | Lux.Turtles | Lux.Whales,,,,,,,,Food | Water | Unlock.ShallowsSailor,,
+Mine,Production 1,,,None | VolcanicSoil,Hills,,,Copper | Iron | Niter | Coal | Stone | Lux.Diamonds | Lux.Jade | Lux.Mercury | Lux.Salt | Lux.Silver | Lux.Gypsum | Lux.Marble,,,,,,,,Production | Extractive | Unlock.Stonebreaker,,
+Pasture,Production 1 · Gold 1,0.5,,,,,Yes,Cattle | Sheep | Horses | Deer | Lux.Furs | Lux.Honey | Lux.Ivory | Lux.Truffles | Lux.Musk | Lux.Cloves,,,,,,,,Production | Herding | Hunting | Unlock.BeastTamer,,
+LumberMill,Production 1,,,Forest,,,,Lux.Dyes | Lux.Silk | Lux.Tobacco | Lux.Amber | Lux.Sandalwood | Lux.Cinnamon,,,,,,FireSpreadBlock 2 ; FireChancePct -50,,Production | Forestry | Unlock.BeastTamer,,
+Plantation,Gold 2,0.5,,,,,Yes,Bananas | Lux.Citrus | Lux.Cocoa | Lux.Coffee | Lux.Incense | Lux.Spices | Lux.Perfume,,,,,,,,Gold | Unlock.Aqueduct,,
+Levee,,,,None | Floodplains,Flat,,,,,,,,,FloodGuard 1,Yes,Disaster | Unlock.Aqueduct,River,
+Canal,,,,None | Floodplains,Flat,,,,,,,,,DroughtGuard 2,Yes,Disaster | Unlock.Aqueduct,River | Lake,
+Outpost,,,Grassland | Plains | Desert | Tundra | Snow,None,Flat | Hills,,,,,,-15,,,,,Defense | Unlock.TitanWall,,Yes

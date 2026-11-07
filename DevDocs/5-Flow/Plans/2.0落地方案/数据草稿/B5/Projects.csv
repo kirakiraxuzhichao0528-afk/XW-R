@@ -1,0 +1,9 @@
+# 项目（B5 数据草稿，2026-11-08）：取代 Content/XW/Data/Projects.csv 的两列：District + RequiredBuilding 换成 Line + Level（这条线到了这一级或更高才能挂）
+# 行的内容 B6 还要改（祭祀删；秘藏神启挪到理性之叶线一级；凝固理性改成招叶、在二级）；这里只换列；CostYield 已按 D4-9 写神性；Turns 照现状，B0-2 换年
+Id,Line,Level,Kind,Turns,CostYield,CostAmount,GainYield,GainAmount,ResultId,PostCraft
+Sacrifice,Worship,1,Continuous,,Divinity,4,Divinity,2,,
+HiddenOracle,Worship,2,Timed,5,Divinity,30,,,TreasureMap,Craft.Rite
+CondenseReason,Worship,2,Timed,6,Divinity,40,,,Appeasement,Craft.Rite
+SkillResearch,Learning,1,Timed,5,Gold,30,,,SkillBlueprint,Craft.Scholarship
+CopyBlueprint,Learning,1,Timed,4,Gold,30,,,BlueprintCopy,Craft.Scholarship
+Craft,Smithing,1,Timed,1,Gold,,,,Equipment,Craft.Smithing

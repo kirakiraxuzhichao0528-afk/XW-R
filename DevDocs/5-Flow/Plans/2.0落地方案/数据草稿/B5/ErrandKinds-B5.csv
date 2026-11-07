@@ -1,0 +1,10 @@
+# 差事种类要改的行（B5 数据草稿，2026-11-08）：照 Content/XW/Data/ErrandKinds.csv 的列；一人一事：差事账是唯一来源（汇总第 27 条）
+# DefaultTurns 已按一回合一年写（B0 之后）；当官（B7）、出征（B8）不在这里
+Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks,Occupies,Ongoing
+# 加
+TileWork,No,1,Strength | Endurance,0,,,,
+Trade,No,1,Intelligence | Agility,0,,Yes,,Yes
+Relocate,No,1,Endurance | Agility,0,,Yes,,
+# 改：Specialist 改叫「在楼里工作」，Id 不变（存档里有）；Farm 不变
+Specialist,No,1,Intelligence | Agility,0,,,,Yes
+# 删：TileWork1 · TileWork2 · TileWork3 三行并成 TileWork；修复改良也走 TileWork（Goal 写修复）

@@ -1,0 +1,17 @@
+# 效果目录要加的词（B5 数据草稿，2026-11-08）：追加到 Content/XW/Data/ModifierEffects.csv 末尾；名字进文字表 ModifierEffects.<Id>.Name（见 Text-zh.csv）
+# 读者：洪水、旱灾两种在 World/Disasters 读（B5-10）；火灾、地震、火山三种灾害还没有，这几个词先登记、读者等灾害建好再接（README 第四节）
+# 另改一行：EnvoyErrandPct 的 Scope 由 City 改 Civ（使馆只在首都，加成给全国）
+Id,Scope,Stack
+FloodFoodLossPct,City,Percent
+DroughtFoodLossPct,City,Percent
+FloodGuard,Tile,Flag
+DroughtGuard,Tile,Max
+FireSpreadBlock,Tile,Max
+FireChancePct,Tile,Percent
+QuakeWarningTurns,City,Max
+QuakeDeathPct,City,Percent
+VolcanoWarningTurns,City,Max
+VolcanoDeathPct,City,Percent
+MythicCraft,City,Flag
+KingRespectPerYear,City,Flat
+OuterGodOmenYears,Civ,Max

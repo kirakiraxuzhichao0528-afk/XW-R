@@ -1,0 +1,15 @@
+# 规则参数要改的行（B5 数据草稿，2026-11-08）：照 Content/XW/Data/Params.csv 的列；按「加」「删」分段，数都是占位
+System,Field,Value,Note
+# 加
+District,ImprovementGold,50,修改良一个价：开工时付的金币（B5-4 三档并一个价；原来 40 · 60 · 90）
+CityCenter,BaseYields,Gold 2,每座城城心的基础产出（原区域表 CityCenter 一行；区域表删了搬到这里）
+Placement,WithinFeatureRadius,3,位置条件 WithinFeature 的半径（火山瞭望塔要在火山 3 格内）
+PersonMovement,YearlyBase,4,平时一年能走的格数：敏捷最低的人（B5-6；按通行消耗算，地形照旧）
+PersonMovement,YearlyAgilityThresholds,8 | 20 | 30 | 42 | 55 | 70 | 85 | 95,有效敏捷每到一个数一年多走 YearlyStep 格；八档走满是 20 格
+PersonMovement,YearlyStep,2,见上
+Relocation,MaxPerCityPerYear,2,每座城每年最多搬走几人（B5-7 世界构造第九节第 3 问）
+Relocation,SearchRadius,0,找新城的范围：0 = 本国所有城，挑走得最近的
+# 删
+District,ImprovementGoldTier1,,三档并一个价
+District,ImprovementGoldTier2,,同上
+District,ImprovementGoldTier3,,同上

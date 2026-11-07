@@ -1,0 +1,9 @@
+# 民心五档（B5 数据草稿，2026-11-08）：取代 Content/XW/Data/MoraleTiers.csv 整张表；七档并五档（世界构造第九节第 5 问）
+# 分界：太平 ≥ 65 · 平静 ≥ 50 · 不安 ≥ 35 · 骚动 ≥ 20 · 疯乱以下（占位，B5 方案 B5-9）；倍率是两档合一取中间
+# 安宁 Serene 并进太平；惶惑 Fearful 并进不安；枚举 ESerenityLevel 跟着删两项（读档名的地方见 B5 改动图）
+Level,MinMorale,AllYield,NonFood,Growth,IdentityPerYear,Resist
+Peace,65,1.08,1,1.08,0.75,1.25
+Calm,50,1,1,1,0,1
+Uneasy,35,1,0.92,0.85,-0.25,0.9
+Turmoil,20,1,0.8,0.5,-1,0.6
+Frenzy,0,1,0.7,0,-2,0.5
