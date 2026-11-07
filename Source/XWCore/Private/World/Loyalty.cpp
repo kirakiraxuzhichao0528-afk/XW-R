@@ -10,7 +10,6 @@
 #include "World/Offices.h"
 #include "World/Regime.h"
 #include "World/Aging.h"
-#include "World/Church.h"
 #include "World/Kin.h"
 #include "World/Stances.h"
 #include "Entity/Personality.h"
@@ -627,7 +626,11 @@ EPacifyResult CanPacify(const FXWWorld& World, FCityHandle CityHandle, FName Kin
 	if (Kind != ConciliateKind && Kind != SuppressKind && Kind != EdifyKind) { return EPacifyResult::BadKind; }
 	if (!City->PacifyKind.IsNone()) { return EPacifyResult::AlreadyChosen; }
 	if (GetPacifyTurnsLeft(World, CityHandle) <= 0) { return EPacifyResult::NotCaptured; }
-	if (Kind == EdifyKind && !XWChurch::AllowsEdify(World, City->Civilization)) { return EPacifyResult::EdifyForbidden; }
+	if (Kind == EdifyKind)   // 教化要本国有主神（守眠教义不传那一条随教会 2026-11-08 删，D2-6）
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
+		if (!Civ || !Civ->PrimaryGod.IsSet()) { return EPacifyResult::EdifyForbidden; }
+	}
 	return EPacifyResult::Ok;
 }
 

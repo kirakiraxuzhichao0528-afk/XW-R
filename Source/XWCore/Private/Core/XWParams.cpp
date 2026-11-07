@@ -70,7 +70,6 @@
 #include "World/YogStart.h"
 #include "Story/StoryEngine.h"
 #include "World/Oracles.h"
-#include "World/Church.h"
 #include "World/Dossier.h"
 #include "World/Factions.h"
 #include "World/YogAbilities.h"
@@ -467,17 +466,6 @@ namespace
 		V.Field(TEXT("DefaultImportance"), P.DefaultImportance);
 	}
 
-	void Visit(FChurchParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("FoundFaith"), P.FoundFaith);
-		V.Field(TEXT("AffinityThreshold"), P.AffinityThreshold);
-		V.Field(TEXT("SwitchMargin"), P.SwitchMargin);
-		V.Field(TEXT("SectMinMembers"), P.SectMinMembers);
-		V.Field(TEXT("Tier2IntelligenceLine"), P.Tier2IntelligenceLine);
-		V.Field(TEXT("Tier2ReadingLine"), P.Tier2ReadingLine);
-		V.Field(TEXT("SiteConvertTurns"), P.SiteConvertTurns);
-	}
-
 	void Visit(FYogAbilityParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("PresenceRadius"), P.PresenceRadius);
@@ -736,7 +724,6 @@ namespace
 		V.Field(TEXT("WillArrears"), P.WillArrears);
 		V.Field(TEXT("WillArrearsMax"), P.WillArrearsMax);
 		V.Field(TEXT("WillHostage"), P.WillHostage);   // L6
-		V.Field(TEXT("WillChurch"), P.WillChurch);   // L8c6-9
 	}
 
 	void Visit(FEraParams& P, FXWParamVisitor& V)
@@ -1383,7 +1370,6 @@ namespace
 			MakeEntry<FStoryParams>(TEXT("Story")),
 			MakeEntry<FOracleParams>(TEXT("Oracle")),
 			MakeEntry<FYogAbilityParams>(TEXT("YogAbilities")),
-			MakeEntry<FChurchParams>(TEXT("Church")),
 			MakeEntry<FDossierParams>(TEXT("Dossier")),
 		};
 		return List;
@@ -1592,5 +1578,4 @@ XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FStoryParams)
 XW_DEFINE_PARAMS(FOracleParams)
 XW_DEFINE_PARAMS(FYogAbilityParams)
-XW_DEFINE_PARAMS(FChurchParams)
 XW_DEFINE_PARAMS(FDossierParams)

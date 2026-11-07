@@ -198,7 +198,6 @@
 | `XWCore:World/Camps` | [YOG.CivBirth](GODS/开局与建国.md) |
 | `XWCore:World/Captives` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
-| `XWCore:World/Church` | [YOG.Faith](GODS/信仰.md) |
 | `XWCore:World/CityBorders` | [LAND.City](ECON/城市.md) |
 | `XWCore:World/CityDefense` | [BASE.CityDefense](NATIONS/城市攻防.md) |
 | `XWCore:World/CityGrowth` | [LAND.City](ECON/城市.md) |
@@ -218,7 +217,6 @@
 | `XWCore:World/DistrictAdjacency` | [LAND.Districts](ECON/建筑.md) |
 | `XWCore:World/DivineState` | [YOG.Gods](GODS/神.md) |
 | `XWCore:World/DivinityFlow` | [YOG.Gods](GODS/神.md) |
-| `XWCore:World/DoctrineSites` | [YOG.Faith](GODS/信仰.md) |
 | `XWCore:World/Documents` | [BASE.Documents](WORLD/文书与案.md) |
 | `XWCore:World/Domains` | [OUTER.Skills](GROWTH/术式.md) |
 | `XWCore:World/Dossier` | [BASE.Experience](SOCIETY/经历.md) |
@@ -330,7 +328,6 @@
 | `Data/AI/Considerations.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/Coverage.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/Dispatch.json` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
-| `Data/AI/DoctrineLeans.csv` | [YOG.Faith](GODS/信仰.md) |
 | `Data/AI/EdictBundles.csv` | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) |
 | `Data/AI/Governor.json` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/King.json` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
@@ -350,8 +347,6 @@
 | `Data/Disasters.csv` | [LAND.Disasters](WORLD/灾害.md) |
 | `Data/DistrictAdjacency.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/Districts.csv` | [LAND.Districts](ECON/建筑.md) |
-| `Data/DoctrineAffinity.csv` | [YOG.Faith](GODS/信仰.md) |
-| `Data/Doctrines.csv` | [YOG.Faith](GODS/信仰.md) |
 | `Data/DossierEvents.csv` | [BASE.Experience](SOCIETY/经历.md) |
 | `Data/Edicts.csv` | [COURT.Edicts](COURT/敕令.md) |
 | `Data/Equipment.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
@@ -421,7 +416,6 @@
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/UnlockTexts.csv` | [LAND.Progress](GROWTH/星位图.md) |
-| `Data/WonderDoctrineEffects.csv` | [LAND.Wonders](ECON/构筑神迹.md) |
 | `Data/WonderLook.csv` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/Wonders.csv` | [LAND.Wonders](ECON/构筑神迹.md) |
 | `Data/YogAbilities.csv` | [COURT.Authority](COURT/王的威望与权能.md) |

@@ -48,7 +48,6 @@ enum class EImproveResult : uint8
 	TileReserved,       // 这块地排给了在建的区域或构筑神迹（在建占格，2026-10-07）
 
 	NotEnoughGold,      // 国库金币不够（按改良的档，`District.ImprovementGoldTier<档>`）
-	WrongDoctrine,      // 教义场所：国教现在的教义不是这一种（第 5 步 5j）
 	BadPlacement,       // 位置条件不合（`Placement` 列，5j）
 	Busy,               // 这个人正在办别的差事（L2a-5b）
 	TileBeingWorked,    // 这一格已经有人在修（L2a-5b）
@@ -87,8 +86,6 @@ namespace XWImprove
 	/** 这一格合不合这种改良的位置条件（`Placement` 列；不看地形、领土、解锁） */
 	XWCORE_API bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 TileIndex);
 
-	/** 在这一格建这种改良算不算改建（教义场所换成国教现在那种，不花金币，5j） */
-	XWCORE_API bool IsDoctrineConversion(const FXWWorld& World, int32 TileIndex, FName ImprovementId);
 
 	/** 派人修这种改良开工时付多少金币（按档，`District.ImprovementGoldTier<档>`；改建教义场所另算不花钱） */
 	XWCORE_API float GetGoldCost(const FXWWorld& World, FName ImprovementId);

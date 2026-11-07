@@ -30,8 +30,6 @@
 #include "UI/XWNoticeText.h"
 #include "World/CivilizationBirth.h"
 #include "World/ResourceTypes.h"
-#include "World/DoctrineSites.h"
-#include "World/Church.h"
 #include "World/Regime.h"
 #include "World/Governor.h"
 #include "World/Diplomacy.h"
@@ -511,26 +509,13 @@ void RunSimulation(const TArray<FString>& Args)
 			// ⭐ 体制读数（5b：没有政体 = 律令前，还不能建第二座城）
 			const FRegimeDef* Polity = XWRegime::GetCurrent(World, CivHandle, ERegimeKind::Polity);
 
-			// 国教读数（5m）：教义（最强那一派）、各派「教义 人数」
-			FString ChurchText = TEXT("none");
-			if (const int32 Church = XWChurch::GetStateChurch(World, CivHandle); Church != INDEX_NONE)
-			{
-				TArray<FSectView> Sects;
-				XWChurch::GetSects(World, Church, Sects);
-				TArray<FString> Parts;
-				for (const FSectView& S : Sects) { Parts.Add(FString::Printf(TEXT("%s %d"), *S.Doctrine.ToString(), S.Members.Num())); }
-				const FName Doctrine = XWChurch::GetStateDoctrine(World, CivHandle);
-				ChurchText = FString::Printf(TEXT("doctrine %s, members %d, sects [%s]"), Doctrine.IsNone() ? TEXT("none") : *Doctrine.ToString(), XWChurch::CountMembers(World, Church), *FString::Join(Parts, TEXT(", ")));
-			}
-
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] Civilization %s | believes %s%s | polity %s%s | church %s | people %d (in cities %d / on map %d) | cities: %s"),
+				TEXT("[XW.Sim] Civilization %s | believes %s%s | polity %s%s | people %d (in cities %d / on map %d) | cities: %s"),
 				*Civ->Name,
 				God ? *God->Name : TEXT("NO GOD"),
 				(God && God->bIsPlayerGod) ? TEXT(" (player god)") : TEXT(""),
 				Polity ? *Polity->Id.ToString() : TEXT("none"),
 				Polity ? TEXT("") : TEXT(" (before Code of Laws, no second city)"),
-				*ChurchText,
 				OnMapCount + InCityCount, InCityCount, OnMapCount,
 				CityText.IsEmpty() ? TEXT("none") : *CityText);
 		}
@@ -663,12 +648,6 @@ void RunSimulation(const TArray<FString>& Args)
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Oracles: dealt %d, fulfilled %d, expired %d, backlash %d"), World.GetChronicle().CountOf(EChronicleKind::OracleDealt),   // 玩家介入 D-3b / D-3c
 			World.GetChronicle().CountOf(EChronicleKind::OracleFulfilled), World.GetChronicle().CountOf(EChronicleKind::OracleExpired), World.GetChronicle().CountOf(EChronicleKind::OracleBacklash));
-		{   // 教会与教义场所的诊断（5m 调表用；前缀不是 [XW.Sim]，不进长跑比对）
-			TArray<FString> Lines;
-			XWChurch::DescribeAffinity(World, Lines);
-			XWDoctrineSites::DescribePlaceStats(World, Lines);
-			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Church] %s"), *Line); }
-		}
 		XWSimStats::PrintSummary(World);   // 放在「商路」那行之前：长跑脚本看到那行就收（L8c1）
 		XWAutopilot::Report(World);   // 主角托管长跑（L8c5b）：[XW.Auto] 一段
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Trade routes %d"), World.TradeRoutes.Num());

@@ -217,9 +217,6 @@ struct FCity
 	FName PacifyKind;
 	int32 PacifyUntil = 0;
 
-	/** 教义建筑改建（第 5 步 5j）：改成哪一栋、哪一回合改好；空 = 没在改建（`XWDoctrineSites`） */
-	FName SiteConvertTo;
-	int32 SiteConvertTurn = 0;
 
 	/** 建这座城的文明（玩家介入 A-1：解放 = 还给它） */
 	FCivilizationHandle FoundingCivilization;
@@ -265,7 +262,6 @@ struct FCity
 		Ar << City.LastShotTurn;  // ER-6-11d d3-b —— SaveStateVersion 40 → 41
 		Ar << City.CapturedTurn;  // ER-6-11d d3-d —— SaveStateVersion 41 → 42
 		Ar << City.Methods;       // 第 5 步 5i —— 121 → 122
-		Ar << City.SiteConvertTo << City.SiteConvertTurn;   // 第 5 步 5j 教义场所改建 —— 123 → 124
 		Ar << City.PacifyKind << City.PacifyUntil;          // 第 5 步 5k 怀柔 / 镇压 / 教化 —— 124 → 125
 		Ar << City.UnrestGod;     // ER-6-11e d —— SaveStateVersion 46 → 47
 		Ar << City.UnrestTurn;

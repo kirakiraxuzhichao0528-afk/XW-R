@@ -33,7 +33,7 @@ namespace
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
 			TEXT("ImprovedResources"), TEXT("PowerOutput"), TEXT("RequiresWater"),
 			TEXT("DamageTakenPct"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
-			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Doctrine"), TEXT("Placement"), TEXT("Nudge"),
+			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Placement"),
 			TEXT("Tier"), TEXT("SameNeighborYields"), TEXT("HaltsEnemies"), TEXT("Specials") };
 
 		TArray<FImprovementDef> Out;
@@ -78,8 +78,6 @@ namespace
 			}
 
 			// 教义场所（5j）：教义、位置条件、引导
-			D.Doctrine = XWData::ParseIdCell(T, Row, TEXT("Doctrine"));
-			D.Nudge = T.Get(Row, C(TEXT("Nudge"))).TrimStartAndEnd();
 			{
 				FString PlaceError;
 				if (!XWPlacement::Parse(T.Get(Row, C(TEXT("Placement"))), D.Placement, PlaceError, { TEXT("Spaced") })) { OutErrors.Add(T.Where(Row, TEXT("Placement")) + TEXT(" ") + PlaceError); }

@@ -33,7 +33,7 @@
 | [LAND.Production](ECON/生产.md) | 生产 | L3 | LAND.City | XWCore: World/ProductionQueue<br>XWCore: World/ProductionItem<br>XWCore: World/ProductionLedger<br>XWCore: World/Projects<br>XWCore: World/ProjectTypes<br>XWCore: World/CityPlans | Projects.csv | 重做 | 在跑 |
 | [LAND.Resources](ECON/资源.md) | 资源 | L1 |  | XWCore: World/ResourceTypes<br>XWCore: World/ResourceContent | Resources.csv | 保留 | 在跑 |
 | [LAND.Trade](ECON/商路与集市.md) | 商路与集市 | L3 | LAND.Diplomacy | XWCore: World/TradeRoutes<br>XWCore: World/Market<br>XWCore: World/Commerce | Params.csv#Trade<br>Params.csv#Market<br>Params.csv#Commerce | 重做 | 在跑 |
-| [LAND.Wonders](ECON/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>WonderDoctrineEffects.csv<br>Params.csv#Wonder | 重做 | 在跑 |
+| [LAND.Wonders](ECON/构筑神迹.md) | 构筑神迹 | L3 |  | XWCore: World/Wonders | Wonders.csv<br>Params.csv#Wonder | 重做 | 在跑 |
 | [LAND.Yields](ECON/产出.md) | 产出 | L3 |  | XWCore: World/YieldTypes<br>XWCore: World/CityYields<br>XWCore: World/Revenue | Params.csv#Revenue<br>TerrainYields.csv | 重做 | 在跑 |
 
 ## GROWTH · 支撑 · 成长（6）
@@ -76,7 +76,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [YOG.CivBirth](GODS/开局与建国.md) | 开局与建国 | L3 |  | XWCore: World/CivilizationBirth<br>XWCore: World/Camps<br>XWCore: World/YogStart | Params.csv#CivBirth<br>Params.csv#Camps<br>Params.csv#YogStart<br>Protagonist.json | 重做 | 在跑 |
-| [YOG.Faith](GODS/信仰.md) | 信仰 | L3 |  | XWCore: World/Missionary<br>XWCore: World/Church<br>XWCore: World/DoctrineSites | Params.csv#Faith<br>Doctrines.csv<br>DoctrineAffinity.csv<br>AI/DoctrineLeans.csv<br>Params.csv#Church | 保留 | 部分 |
+| [YOG.Faith](GODS/信仰.md) | 信仰 | L3 |  | XWCore: World/Missionary | Params.csv#Faith | 保留 | 部分 |
 | [YOG.Gaze](GODS/神注视.md) | 神注视 | L3 |  | XWCore: World/Gaze | GodInterests.csv<br>GazeBoons.csv<br>Params.csv#Gaze | 重做 | 部分 |
 | [YOG.Gods](GODS/神.md) | 神 | L3 |  | XWCore: Entity/GodTypes<br>XWCore: Entity/GodRegistry<br>XWCore: World/DivineState<br>XWCore: Entity/GodContent<br>XWCore: World/Pantheon<br>XWCore: World/DivinityFlow | Pathways.csv<br>PantheonRelations.csv<br>Params.csv#DivinityFlow | 重做 | 在跑 |
 | [YOG.Oracles](GODS/神谕.md) | 神谕 | L3 |  | XWCore: World/Oracles | Params.csv#Oracle | 重做 | 在跑 |

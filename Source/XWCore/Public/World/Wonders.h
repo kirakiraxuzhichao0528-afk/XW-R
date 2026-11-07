@@ -46,8 +46,6 @@ struct FWonderDef
 	FPlacementGroups Placement;
 	/** 基本作用（效果骨架条目） */
 	TArray<FModifierEntry> Effects;
-	/** 按国教教义的作用（`WonderDoctrineEffects.csv`：教义 → 条目） */
-	TMap<FName, TArray<FModifierEntry>> DoctrineEffects;
 	/** 放置要求（给人看的一句话，文字表 `Wonders.<Id>.Placement`） */
 	FString PlacementText;
 };

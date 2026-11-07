@@ -2,7 +2,6 @@
 
 #include "UI/SXWPolicyPanel.h"
 #include "World/Governor.h"
-#include "World/Church.h"
 #include "World/Offices.h"
 #include "Entity/LifeStage.h"
 
@@ -48,8 +47,6 @@ FString FXWPolicyPanelData::Signature() const
 	Add(Officers);
 	S += ReplaceTitle;
 	Add(Candidates);
-	S += FString::Join(ChurchLines, TEXT("/"));
-	for (const FXWChurchSectView& V : Sects) { S += V.Title + FString::Join(V.Lines, TEXT("/")); }
 	for (const FXWMemorialView& M : Memorials) { S += FString::FromInt(M.Id) + M.Title + M.Said + M.Inner + (M.bCanApprove ? TEXT("1") : TEXT("0")); }
 	return S;
 }
@@ -142,45 +139,6 @@ namespace
 			const FCommandResult R = XWCommand::Check(World, XWPolicyPanel::MakeReplaceCommand(World, CivHandle, Sel.ReplaceHolder, H));
 			if (R.bOk) { C.bEnabled = true; } else { C.Why = R.Text; }
 			Out.Candidates.Add(MoveTemp(C));
-		}
-	}
-
-	/** 教会页（5l）：国教、教会首领、成员，各派的人数、信仰度、两级 */
-	void BuildChurch(const FXWWorld& World, FCivilizationHandle CivHandle, const FCivilization& Civ, FXWPolicyPanelData& Out)
-	{
-		const int32 Church = XWChurch::GetStateChurch(World, CivHandle);
-		if (Church == INDEX_NONE)
-		{
-			Out.Header = XWText::Str(TEXT("PolicyPanel.ChurchNone"));
-			Out.Notice = XWText::Fmt(TEXT("PolicyPanel.ChurchHow"), TEXT("Faith"), XWText::Num(XWParams::Get<FChurchParams>().FoundFaith));
-			return;
-		}
-		const FName Doctrine = XWChurch::GetStateDoctrine(World, CivHandle);
-		Out.Header = XWText::Fmt(TEXT("PolicyPanel.ChurchHeader"), TEXT("Name"), FText::FromString(XWChurch::GetChurchName(World, Church)),
-			TEXT("Doctrine"), FText::FromString(Doctrine.IsNone() ? XWText::Str(TEXT("PolicyPanel.ChurchNoSect")) : XWChurch::GetDoctrineName(Doctrine)));
-		const FString Head = NameOf(World, XWChurch::GetChurchHead(World, Church));
-		Out.ChurchLines.Add(XWText::Fmt(TEXT("PolicyPanel.ChurchHead"), TEXT("Name"), FText::FromString(Head.IsEmpty() ? XWText::Str(TEXT("PolicyPanel.Vacant")) : Head)));
-		int32 Others = 0;
-		for (FPersonHandle H : Civ.People)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && !P->IsMonster() && P->MainGod.IsSet() && P->MainGod != Civ.PrimaryGod) { ++Others; }
-		}
-		Out.ChurchLines.Add(XWText::Fmt(TEXT("PolicyPanel.ChurchMembers"), TEXT("Members"), XWText::Int(XWChurch::CountMembers(World, Church)), TEXT("Others"), XWText::Int(Others)));
-		TArray<FSectView> Sects;
-		XWChurch::GetSects(World, Church, Sects);
-		if (Sects.Num() == 0) { Out.ChurchLines.Add(XWText::Str(TEXT("PolicyPanel.ChurchNoSectYet"))); }
-		for (const FSectView& S : Sects)
-		{
-			FXWChurchSectView& V = Out.Sects.AddDefaulted_GetRef();
-			V.bStrongest = S.bStrongest;
-			V.Title = XWText::Fmt(S.bStrongest ? TEXT("PolicyPanel.SectTitleStrongest") : TEXT("PolicyPanel.SectTitle"), TEXT("Name"), FText::FromString(S.Name),
-				TEXT("Members"), XWText::Int(S.Members.Num()), TEXT("Faith"), XWText::Num(S.FaithSum));
-			const FString SectHead = NameOf(World, S.Head);
-			V.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.SectHead"), TEXT("Name"), FText::FromString(SectHead.IsEmpty() ? XWText::Str(TEXT("PolicyPanel.Vacant")) : SectHead)));
-			TArray<FString> Aides;
-			for (FPersonHandle A : S.Aides) { Aides.Add(NameOf(World, A)); }
-			V.Lines.Add(XWText::Fmt(TEXT("PolicyPanel.SectAides"), TEXT("Names"), FText::FromString(Aides.Num() > 0 ? FString::Join(Aides, *XWText::Str(TEXT("Common.ListSep"))) : XWText::Str(TEXT("PolicyPanel.Vacant")))));
 		}
 	}
 
@@ -294,8 +252,6 @@ void XWPolicyPanel::Build(const FXWWorld& World, FCivilizationHandle CivHandle, 
 		if (Now) { BuildOfficers(World, CivHandle, *Now, Sel, Out); }   // 本国的职位与手动任命（5l）
 	}
 
-	// --- 教会页（5l）---
-	if (Out.Page == 2) { BuildChurch(World, CivHandle, *Civ, Out); }
 	if (Out.Page == 3)   // 奏章页（第一版落地 L3c）：急奏在前，再按递上的先后
 	{
 		TArray<const FMemorial*> List;

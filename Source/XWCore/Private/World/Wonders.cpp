@@ -10,7 +10,6 @@
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
-#include "World/Church.h"
 #include "World/Modifiers.h"
 #include "World/Spatial.h"
 #include "World/ProductionItem.h"
@@ -29,7 +28,6 @@ namespace
 	TArray<FWonderDef>& WonderStorage() { static TArray<FWonderDef> T; return T; }
 	bool& WonderLoaded() { static bool b = false; return b; }
 
-	const TCHAR* DoctrineFile = TEXT("WonderDoctrineEffects.csv");
 
 	bool ParseEffects(const FXWCsvTable& T, int32 Row, const TCHAR* Column, TArray<FModifierEntry>& Out, TArray<FString>& OutErrors)
 	{
@@ -74,20 +72,6 @@ namespace
 			ParseEffects(T, Row, TEXT("Effects"), D.Effects, OutErrors);
 			D.PlacementText = XWData::Text(TEXT("Wonders"), D.Id.ToString(), TEXT("Placement"));
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
-		}
-
-		// 按国教教义的作用（用户定甲：每座 × 每种教义一条）；教义 Id 的跨表校验在下面的 RegisterCheck（不回头调教会）
-		static const TArray<FString> DocRequired = { TEXT("Wonder"), TEXT("Doctrine"), TEXT("Effects") };
-		FXWCsvTable DT;
-		XWData::LoadCsv(DoctrineFile, DocRequired, DT, OutErrors);
-		for (int32 Row = 0; Row < DT.Rows.Num(); ++Row)
-		{
-			const FName Wonder = XWData::ParseIdCell(DT, Row, TEXT("Wonder"));
-			const FName Doctrine = XWData::ParseIdCell(DT, Row, TEXT("Doctrine"));
-			FWonderDef* Def = Out.FindByPredicate([Wonder](const FWonderDef& D) { return D.Id == Wonder; });
-			if (!Def) { OutErrors.Add(DT.Where(Row, TEXT("Wonder")) + TEXT(" not in ") + WonderFile); continue; }
-			if (Doctrine.IsNone() || Def->DoctrineEffects.Contains(Doctrine)) { OutErrors.Add(DT.Where(Row, TEXT("Doctrine")) + TEXT(" empty or duplicate for this wonder")); continue; }
-			ParseEffects(DT, Row, TEXT("Effects"), Def->DoctrineEffects.Add(Doctrine), OutErrors);
 		}
 
 		WonderStorage() = MoveTemp(Out);
@@ -364,7 +348,6 @@ namespace
 		}
 		if (City.IsSet()) { if (const FCity* C = World.GetCities().Find(City)) { Civ = C->Civilization; } }
 		if (!Civ.IsSet() || World.GetMap().GetConstructedWonders().Num() == 0) { return; }
-		const FName Doctrine = XWChurch::GetStateDoctrine(World, Civ);
 		for (const TPair<int32, FName>& Pair : World.GetMap().GetConstructedWonders())
 		{
 			const FCityHandle Owner = World.GetCities().GetTileOwner(Pair.Key);
@@ -389,29 +372,10 @@ namespace
 				}
 			};
 			Emit(Def->Effects);
-			if (const TArray<FModifierEntry>* ByDoctrine = Doctrine.IsNone() ? nullptr : Def->DoctrineEffects.Find(Doctrine)) { Emit(*ByDoctrine); }
 		}
 	}
 	FXWModifierProviderRegistrar GWonderProvider(&ProvideWonders);
 
-	/** 按教义那张表里的教义要在教义表里（读完全部表后查） */
-	struct FWonderDoctrineCheck
-	{
-		FWonderDoctrineCheck()
-		{
-			XWData::RegisterCheck(TEXT("Wonder doctrine effects"), [](TArray<FString>& OutErrors)
-			{
-				for (const FWonderDef& Def : GetAll())
-				{
-					for (const TPair<FName, TArray<FModifierEntry>>& Pair : Def.DoctrineEffects)
-					{
-						if (!XWChurch::IsDoctrine(Pair.Key)) { OutErrors.Add(FString::Printf(TEXT("WonderDoctrineEffects.csv %s: %s is not in Doctrines.csv"), *Def.Id.ToString(), *Pair.Key.ToString())); }
-					}
-				}
-			});
-		}
-	};
-	FWonderDoctrineCheck GWonderDoctrineCheck;
 }
 
 } // namespace XWWonder

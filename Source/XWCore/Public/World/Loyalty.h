@@ -129,7 +129,7 @@ enum class EPacifyResult : uint8
 	NotCaptured,     // 不是攻下的城，或已过了能下令的年数
 	AlreadyChosen,   // 这次攻下已经下过令了
 	BadKind,         // 不是 Conciliate / Suppress / Edify
-	EdifyForbidden,  // 国教的教义不传教（守眠），或本国没有主神
+	EdifyForbidden,  // 本国没有主神
 	Num
 };
 

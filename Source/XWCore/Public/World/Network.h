@@ -307,12 +307,10 @@ struct FNetOrganization
 	bool bEnded = false;
 	/** 教会、教派（5j）：哪位神的途径 */
 	FName Pathway;
-	/** 教派：教义；教会：最强那一派的教义（每年年头重算） */
-	FName Doctrine;
 
 	friend FArchive& operator<<(FArchive& Ar, FNetOrganization& O)
 	{
-		Ar << O.Id << O.Kind << O.Name << O.Founder << O.FoundedTurn << O.bEnded << O.Pathway << O.Doctrine;
+		Ar << O.Id << O.Kind << O.Name << O.Founder << O.FoundedTurn << O.bEnded << O.Pathway;   // 教派的教义 2026-11-08 删（D2-6）
 		return Ar;
 	}
 };

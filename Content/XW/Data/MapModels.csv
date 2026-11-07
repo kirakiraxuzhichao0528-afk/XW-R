@@ -141,15 +141,7 @@ Building,HouseOfNobles,-,1,,,180,,2,,,
 Building,HouseOfNobles,Prim/Meshes/Lamb_Polity_HouseOfNobles,1,,,180,,,1,,
 Building,HouseOfNobles,Prim/Meshes/Lamb_Polity_HouseOfNobles,1,,,180,,,2,,
 Building,Infirmary,Prim/Meshes/Lamb_HolySite_T1_Infirmary,1,,,180,,,1,,医院
-Building,QuietChapel,Prim/Meshes/Lamb_HolySite_T1_QuietChapel,1,,,180,,,1,,宗教格
-Building,StarTower,Prim/Meshes/Lamb_HolySite_T1_StarTower,1,,,180,,,1,,宗教格
-Building,WelcomingAltar,Prim/Meshes/Lamb_HolySite_T1_WelcomingAltar,1,,,180,,,1,,宗教格
-Building,MoltingPool,Prim/Meshes/Lamb_HolySite_T1_MoltingPool,1,,,180,,,1,,宗教格
 Building,Infirmary,Prim/Meshes/Lamb_HolySite_T2_Infirmary,1,,,180,,,2,,医院
-Building,QuietChapel,Prim/Meshes/Lamb_HolySite_T2_QuietChapel,1,,,180,,,2,,宗教格
-Building,StarTower,Prim/Meshes/Lamb_HolySite_T2_StarTower,1,,,180,,,2,,宗教格
-Building,WelcomingAltar,Prim/Meshes/Lamb_HolySite_T2_WelcomingAltar,1,,,180,,,2,,宗教格
-Building,MoltingPool,Prim/Meshes/Lamb_HolySite_T2_MoltingPool,1,,,180,,,2,,宗教格
 Improvement,Farm,Prim/Meshes/Lamb_Imp_Farm,1,,,,,,,,
 Improvement,Mine,Prim/Meshes/Lamb_Imp_Mine,1,,,,,,,,
 Improvement,Quarry,Prim/Meshes/Lamb_Imp_Quarry,1,,,,,,,,
@@ -168,10 +160,6 @@ Improvement,DreamGarden,Prim/Meshes/Lamb_Imp_DreamGarden,1,,,,,,,,
 Improvement,FrostMine,Prim/Meshes/Lamb_Imp_FrostMine,1,,,,,,,,
 Improvement,HunterCamp,Prim/Meshes/Lamb_Imp_HunterCamp,1,,,,,,,,
 Improvement,YellowFlowerField,Prim/Meshes/Lamb_Imp_YellowFlowerField,1,,,,,,,,
-Improvement,SlumberStones,Prim/Meshes/Lamb_Imp_SlumberStones,1,,,,,,,,
-Improvement,StarPlatform,Prim/Meshes/Lamb_Imp_StarPlatform,1,,,,,,,,
-Improvement,SacrificeStone,Prim/Meshes/Lamb_Imp_SacrificeStone,1,,,,,,,,
-Improvement,MoltingNest,Prim/Meshes/Lamb_Imp_MoltingNest,1,,,,,,,,
 Improvement,Outpost,Prim/Meshes/Lamb_Imp_Outpost,1,,,,,,,,
 State,Pillaged,Prim/Meshes/Lamb_State_Pillaged,1,,,,,,,,
 State,Building1,Prim/Meshes/Lamb_State_Building1,1,,,,,,,,

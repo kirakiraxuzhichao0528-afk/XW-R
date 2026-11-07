@@ -29,14 +29,6 @@ struct FXWPolicyChoice
 	FPersonHandle Person;
 };
 
-/** 教会页的一派（5l） */
-struct FXWChurchSectView
-{
-	FString Title;
-	TArray<FString> Lines;
-	bool bStrongest = false;
-};
-
 
 /** 奏章页的一本（第一版落地 L3c，最小列表，L9a 重做） */
 struct FXWMemorialView
@@ -56,7 +48,7 @@ struct FXWMemorialView
 /** 玩家在面板上的选择（存在 PlayerController 上） */
 struct FXWPolicySelection
 {
-	/** 0 政体 · 1 空（圣训 2026-11-08 删，D2-1）· 2 教会（5l）· 3 奏章（第一版落地 L3c） */
+	/** 0 政体 · 3 奏章（第一版落地 L3c）；1 圣训、2 教会 2026-11-08 删（D2-1、D2-6） */
 	int32 Page = 0;
 	/** 政体页正在给谁换人（5l 手动任命）；空 = 没在换 */
 	FPersonHandle ReplaceHolder;
@@ -79,9 +71,6 @@ struct FXWPolicyPanelData
 	/** 政体页正在换人时：「给 武将 张三 换人」与候选（按钮「任命」） */
 	FString ReplaceTitle;
 	TArray<FXWPolicyChoice> Candidates;
-	/** 教会页（5l）：几行概况、各派 */
-	TArray<FString> ChurchLines;
-	TArray<FXWChurchSectView> Sects;
 	/** 奏章页（L3c）：王手里没批完的，急奏在前 */
 	TArray<FXWMemorialView> Memorials;
 

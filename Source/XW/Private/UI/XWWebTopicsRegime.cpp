@@ -69,15 +69,12 @@ TSharedPtr<FJsonObject> XWWebRegimeTopic::Build(const FXWWorld& World, FCiviliza
 {
 	using namespace XWWebRegimeTopicImpl;
 	const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-	FXWPolicySelection S0 = Sel, S2 = Sel;
+	FXWPolicySelection S0 = Sel;
 	S0.Page = 0;
-	S2.Page = 2;
-	S2.ReplaceHolder = FPersonHandle();
-	FXWPolicyPanelData P0, P2;
+	FXWPolicyPanelData P0;
 	XWPolicyPanel::Build(World, Civ, S0, P0);
 	O->SetBoolField(TEXT("valid"), P0.bValid);
 	if (!P0.bValid) { return O; }
-	XWPolicyPanel::Build(World, Civ, S2, P2);
 	const int32 Turn = World.GetCurrentTurn();
 
 	// 政体与职位（第 0 页）
@@ -88,22 +85,6 @@ TSharedPtr<FJsonObject> XWWebRegimeTopic::Build(const FXWWorld& World, FCiviliza
 	O->SetArrayField(TEXT("officers"), Choices(P0.Officers));
 	O->SetStringField(TEXT("replaceTitle"), P0.ReplaceTitle);
 	O->SetArrayField(TEXT("candidates"), Choices(P0.Candidates));
-	// 教会（第 2 页）
-	const TSharedRef<FJsonObject> Church = MakeShared<FJsonObject>();
-	Church->SetStringField(TEXT("notice"), P2.Notice);
-	Church->SetArrayField(TEXT("lines"), Strings(P2.ChurchLines));
-	Church->SetArrayField(TEXT("regimes"), Choices(P2.Regimes));
-	TArray<TSharedPtr<FJsonValue>> Sects;
-	for (const FXWChurchSectView& V : P2.Sects)
-	{
-		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-		E->SetStringField(TEXT("title"), V.Title);
-		E->SetArrayField(TEXT("lines"), Strings(V.Lines));
-		E->SetBoolField(TEXT("strongest"), V.bStrongest);
-		Sects.Add(MakeShared<FJsonValueObject>(E));
-	}
-	Church->SetArrayField(TEXT("sects"), Sects);
-	O->SetObjectField(TEXT("church"), Church);
 
 	// 国策：槽、立着的、在推的、能立的（立、撤走指令 EnactPolicy / RevokePolicy）
 	const TSharedRef<FJsonObject> Pol = MakeShared<FJsonObject>();

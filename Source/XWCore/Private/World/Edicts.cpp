@@ -11,7 +11,6 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
 #include "World/Authority.h"
-#include "World/Church.h"
 #include "World/Errands.h"
 #include "World/Modifiers.h"
 #include "World/Network.h"
@@ -191,19 +190,7 @@ namespace
 	{
 		Out.Reset();
 		const FPersonHandle King = World.GetRulerOf(Civ);
-		if (Kind == ERegimeReview::ChurchVeto)
-		{
-			const int32 Church = XWChurch::GetStateChurch(World, Civ);
-			if (Church == INDEX_NONE) { return; }
-			TArray<FSectView> Sects;
-			XWChurch::GetSects(World, Church, Sects);
-			for (const FSectView& S : Sects)
-			{
-				const FPerson* P = World.GetEntities().FindPerson(S.Head);
-				if (P && S.Head != King && P->Civilization == Civ) { Out.AddUnique(S.Head); }
-			}
-			return;
-		}
+		if (Kind == ERegimeReview::ChurchVeto) { return; }   // 教会 2026-11-08 删（D2-6）：没有审的人
 		const FRegimeDef* Regime = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
 		if (!Regime) { return; }
 		TArray<const FRegimeOfficeDef*> Offices;

@@ -2791,7 +2791,7 @@ void AXWDemoPlayerController::RefreshPolicyPanel(bool bForce)
 FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 {
 	RefreshPolicyPanel(true);
-	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : TEXT("church"));
+	FString S = PolicyData.Header + FString::Printf(TEXT(" | page %s"), PolicyData.Page == 0 ? TEXT("polity") : TEXT("memorials"));
 	if (!PolicyData.PriceLine.IsEmpty()) { S += TEXT("\n") + PolicyData.PriceLine; }
 	if (!PolicyData.Notice.IsEmpty()) { S += TEXT("\n") + PolicyData.Notice; }
 	auto Print = [&S](const TArray<FXWPolicyChoice>& List)
@@ -2806,11 +2806,6 @@ FString AXWDemoPlayerController::DescribePolicyPanelForDev()
 		if (!PolicyData.ReplaceTitle.IsEmpty()) { S += TEXT("\n") + PolicyData.ReplaceTitle; Print(PolicyData.Candidates); }
 		S += TEXT("\n-- officers"); Print(PolicyData.Officers);
 		S += TEXT("\n-- regimes"); Print(PolicyData.Regimes);
-	}
-	else
-	{
-		for (const FString& L : PolicyData.ChurchLines) { S += TEXT("\n") + L; }
-		for (const FXWChurchSectView& V : PolicyData.Sects) { S += TEXT("\n") + V.Title + TEXT(" | ") + FString::Join(V.Lines, TEXT(" / ")); }
 	}
 	return S;
 }

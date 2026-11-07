@@ -60,7 +60,6 @@
 #include "World/Offices.h"
 #include "World/Aging.h"
 #include "World/Tastes.h"
-#include "World/Church.h"
 #include "World/Monsters.h"
 #include "World/Equipping.h"
 #include "World/ResourceTypes.h"
@@ -2176,10 +2175,6 @@ namespace
 				{
 					Score += XWAIRules::GetThreshold(Res->Class == EResourceClass::Strategic ? TEXT("ImproveStrategicBonus") : TEXT("ImproveLuxuryBonus"));
 				}
-				if (!Def.Doctrine.IsNone())   // 教义的特色改良（5j）：产出之外还引导全城；改建别种教义的另加
-				{
-					Score += XWAIRules::GetThreshold(XWImprove::IsDoctrineConversion(World, Tile, Def.Id) ? TEXT("DoctrineConvertBonus") : TEXT("DoctrineSiteBonus"));
-				}
 				Candidates.Add({ Tile, Def.Id, Score, Gain, bWorked });
 			}
 		}
@@ -2222,10 +2217,10 @@ namespace
 		return P->ReasonCapacity + Stored >= Thr && P->GetHeldDivinity() < Thr;
 	}
 
-	/** 这个人做这类工作的倾向倍数（所在教派的教义，按信仰与忠诚加权；5j） */
+	/** 这个人做这类工作的倾向倍数（个人目标；教派的教义倾向 2026-11-08 删，D2-6） */
 	float JobLean(const FXWWorld& World, FPersonHandle H, EPersonJobKind Kind)
 	{
-		float Lean = XWChurch::GetJobLean(World, H, GetPersonJobKindId(Kind));
+		float Lean = 1.0f;
 		const FName Goal = XWAIDecisions::GetGoal(World, H);   // 个人目标（L8c6-7，题 3 甲）：求知的先去探索、闯神迹，敬神的先去传教
 		if ((Goal == TEXT("AimKnowledge") && (Kind == EPersonJobKind::Explore || Kind == EPersonJobKind::Trial)) || (Goal == TEXT("AimFaith") && Kind == EPersonJobKind::Preach))
 		{
@@ -2465,8 +2460,7 @@ namespace
 
 			const FImproveTarget Target = FindImproveTarget(World, CivHandle, *City, TakenTargets(World, FPersonHandle()));
 			if (Target.Tile == INDEX_NONE || Target.Score < MinGain) { continue; }
-			if (!XWImprove::IsDoctrineConversion(World, Target.Tile, Target.Id)
-				&& XWHoldings::Get(World, FHolder::OfCity(Target.Tile != INDEX_NONE ? World.GetCities().GetTileOwner(Target.Tile) : CityHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World, Target.Id)) { continue; }   // 那一格所属的城的库不够修这一档就不派（L2a-5b 按档，L4-1 改城库）
+			if (XWHoldings::Get(World, FHolder::OfCity(Target.Tile != INDEX_NONE ? World.GetCities().GetTileOwner(Target.Tile) : CityHandle), EYieldType::Gold) < XWImprove::GetGoldCost(World, Target.Id)) { continue; }   // 那一格所属的城的库不够修这一档就不派（L2a-5b 按档，L4-1 改城库）
 
 			const FPersonHandle Pick = PickWorker(World, *City, *Civ, King, EPersonJobKind::Improve);
 			if (!Pick.IsSet()) { continue; }
@@ -2711,11 +2705,11 @@ namespace
 		int32 Distance = 0;
 	};
 
-	/** 这个人能不能去传（信本文明主神、有布道、所在教派的教义许他传；5c 起一次传教只给信仰度加点，不再看能不能当场转人） */
+	/** 这个人能不能去传（信本文明主神、有布道、信徒以上——D2-6 起不看教派；5c 起一次传教只给信仰度加点，不再看能不能当场转人） */
 	bool CanPreachFor(const FXWWorld& World, FPersonHandle H, const FPerson& P, const FCivilization& Civ)
 	{
 		return Civ.PrimaryGod.IsSet() && P.MainGod == Civ.PrimaryGod
-			&& XWMissionary::GetPreach(World, H) > 0.0f && XWChurch::MayPreach(World, H);
+			&& XWMissionary::GetPreach(World, H) > 0.0f && P.Rank >= ESequenceRank::Believer;
 	}
 
 	/**
@@ -4384,7 +4378,7 @@ namespace
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		bool bOffice = King.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), Me);
 		bool bPeer = false;
-		static const FName OfficeGroup(TEXT("Office")), SectHead(TEXT("SectHead")), SectAide(TEXT("SectAide"));
+		static const FName OfficeGroup(TEXT("Office"));
 		static const TArray<FName> Peers = { FName(TEXT("Friend")), FName(TEXT("BestFriend")), FName(TEXT("Comrade")), FName(TEXT("SwornSibling")), FName(TEXT("Mentor")) };
 		if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))
 		{
@@ -4392,7 +4386,7 @@ namespace
 			{
 				for (FName L : T.Labels)
 				{
-					if (!bOffice && L != SectHead && L != SectAide)
+					if (!bOffice)
 					{
 						const FRelationKindDef* K = XWNetwork::FindKind(L);
 						bOffice = K && K->Group == OfficeGroup;

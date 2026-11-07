@@ -1410,10 +1410,6 @@
 					"id": "PantheonTier1"
 				},
 				{
-					"type": "Tag",
-					"id": "Unlock.BloodCovenant"
-				},
-				{
 					"type": "Wonder",
 					"id": "Etemenanki"
 				},

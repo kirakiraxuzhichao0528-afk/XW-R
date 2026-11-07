@@ -19,7 +19,6 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
 #include "World/AIRules.h"
-#include "World/Church.h"
 #include "World/AIUtility.h"
 #include "World/Aging.h"
 #include "World/Authority.h"
@@ -293,8 +292,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				const FString Kind = T.Get(Row, T.FindColumn(TEXT("Kind")));
 				const FName Id(*T.Get(Row, T.FindColumn(TEXT("Id"))));
 				if (Kind == TEXT("Polity")) { if (!XWRegime::Find(Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown polity: ") + Id.ToString()); continue; } }
-				else if (Kind == TEXT("Doctrine")) { if (!XWChurch::IsDoctrine(Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown doctrine: ") + Id.ToString()); continue; } }
-				else { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be Polity or Doctrine: ") + Kind); continue; }
+				else { OutErrors.Add(T.Where(Row, TEXT("Kind")) + TEXT(" must be Polity: ") + Kind); continue; }   // 教义 2026-11-08 删（D2-5）
 				float Lean = 0.0f;
 				XWData::ParseFloat(T, Row, T.FindColumn(TEXT("Lean")), Lean, OutErrors);
 				Out.Add(Id, Lean);
@@ -311,8 +309,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		if (!AttackLeansLoaded()) { TArray<FString> Errors; LoadAttackLeans(Errors); XWData::LogErrors(TEXT("AIAttackLeans"), Errors); }
 		float V = 1.0f;
 		if (const FRegimeDef* Polity = XWRegime::GetActive(World, Civ, ERegimeKind::Polity)) { V += AttackLeans().FindRef(Polity->Id); }
-		const FName Doctrine = XWChurch::GetStateDoctrine(World, Civ);
-		if (!Doctrine.IsNone()) { V += AttackLeans().FindRef(Doctrine); }
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		if (King.IsSet())   // 胆量、记仇、野心往上，理智、慈悲往下；都是 50 时为 0
 		{

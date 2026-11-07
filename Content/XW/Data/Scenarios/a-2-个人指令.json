@@ -80,7 +80,7 @@
    }
   },
   {
-   "Id": "甲信",
+   "Id": "甲信", "Rank": "Believer",
    "Civ": 0,
    "Tile": [
     11,
@@ -261,11 +261,6 @@
     5
    ],
    "Expect": "NoDistrict"
-  },
-  {
-   "Do": "JoinSect",
-   "Who": "甲信",
-   "Doctrine": "Return"
   },
   {
    "Do": "Cmd",

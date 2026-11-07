@@ -91,8 +91,6 @@
 #include "World/Relations.h"
 #include "World/Rules.h"
 #include "World/LandmarkTypes.h"
-#include "World/Church.h"
-#include "World/DoctrineSites.h"
 #include "World/XWWorld.h"
 #include "World/WorldMap.h"
 #include "Hex/HexGrid.h"
@@ -642,30 +640,6 @@ namespace
 		if (!CityHandle.IsSet()) { return; }
 		XW_DEV_LOG(TEXT("Pacify: %s"), GetPacifyResultName(XWLoyalty::Pacify(World, CityHandle, FName(*Args[1]))));
 		Mode->RefreshViewForDev();
-	}
-
-	// --- XW.Church.Affinity（第 5 步 5m）------------------------------------------------
-
-	void ChurchAffinityCmd(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		const FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
-		if (!World) { return; }
-		TArray<FString> Lines;
-		XWChurch::DescribeAffinity(*World, Lines);
-		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("[XW.Church.Affinity] %s"), *Line); }
-	}
-
-	// --- XW.Church.PlaceStats（第 5 步 5j 教义场所）---------------------------------------
-
-	void ChurchPlaceStatsCmd(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		const FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
-		if (!World) { return; }
-		TArray<FString> Lines;
-		XWDoctrineSites::DescribePlaceStats(*World, Lines);
-		for (const FString& Line : Lines) { XW_DEV_LOG(TEXT("[XW.Church.PlaceStats] %s"), *Line); }
 	}
 
 	// --- XW.Gaze（重做落地 3c-2a）------------------------------------------------------
@@ -4017,8 +3991,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevCityTab, "XW.City.Tab", "Switches the city panel tab (for screenshots). Usage: XW.City.Tab <0 yields | 4 districts | 1 purchase | 2 people | 5 vault | 3 defense | 6 morale>", CityTab)
 	XW_DEV_COMMAND(GXWDevEra, "XW.Era", "Shows the world era (redo 3a); with an era Id, enters it (only forward). Usage: XW.Era [Ancient | Classical | Steam | Gods]", EraCmd)
 	XW_DEV_COMMAND(GXWDevCityPacify, "XW.City.Pacify", "Orders a captured city (step 5k): Conciliate / Suppress / Edify, once, within the window after capture. Usage: XW.City.Pacify <city> <kind>", CityPacify)
-	XW_DEV_COMMAND(GXWDevChurchAffinity, "XW.Church.Affinity", "Church doctrine leanings (step 5m): per church, each doctrine's average score, how many are over the line and how many have it as their top; last line averages each reading. Usage: XW.Church.Affinity", ChurchAffinityCmd)
-	XW_DEV_COMMAND(GXWDevChurchPlaceStats, "XW.Church.PlaceStats", "Doctrine sites (step 5j): per city, how many owned tiles fit each doctrine improvement (terrain and placement) and how many fit when kept apart; last line averages. Usage: XW.Church.PlaceStats", ChurchPlaceStatsCmd)
 	XW_DEV_COMMAND(GXWDevPosts, "XW.Posts", "Lists building posts (3d-4): who holds each post, proficiency, adepts, mentors; last line totals. Usage: XW.Posts", PostsCmd)
 	XW_DEV_COMMAND(GXWDevGaze, "XW.Gaze", "Shows each god's gaze on a person and his primal-desire readings (redo 3c-2a). Usage: XW.Gaze <person>", GazeCmd)
 	XW_DEV_COMMAND(GXWDevMod, "XW.Mod", "Final value of a modifier effect on a tile / city / civ / person / the world, with every source and condition (skeleton effects). Usage: XW.Mod <tile|city|civ|person|world> [target] <effect>", ModCmd)

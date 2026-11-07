@@ -38,7 +38,7 @@
    "Rank": "Priest"
   },
   {
-   "Id": "甲",
+   "Id": "甲", "Rank": "Believer",
    "Civ": 0,
    "Tile": [
     11,
@@ -53,7 +53,7 @@
    }
   },
   {
-   "Id": "丙",
+   "Id": "丙", "Rank": "Believer",
    "Civ": 0,
    "Tile": [
     9,
@@ -68,7 +68,7 @@
    }
   },
   {
-   "Id": "戊",
+   "Id": "戊", "Rank": "Believer",
    "Civ": 0,
    "Tile": [
     10,
@@ -98,7 +98,7 @@
    }
   },
   {
-   "Id": "丁",
+   "Id": "丁", "Rank": "Believer",
    "Civ": 0,
    "Tile": [
     21,
@@ -117,26 +117,6 @@
   }
  ],
  "Steps": [
-  {
-   "Do": "JoinSect",
-   "Who": "丁",
-   "Doctrine": "Return"
-  },
-  {
-   "Do": "JoinSect",
-   "Who": "甲",
-   "Doctrine": "Return"
-  },
-  {
-   "Do": "JoinSect",
-   "Who": "丙",
-   "Doctrine": "Return"
-  },
-  {
-   "Do": "JoinSect",
-   "Who": "戊",
-   "Doctrine": "Return"
-  },
   {
    "Do": "Governor",
    "City": "乙城",

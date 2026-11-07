@@ -32,7 +32,6 @@
 #include "Progress/CivilizationProgress.h"
 #include "Progress/StarDraw.h"
 #include "World/Regime.h"
-#include "World/DoctrineSites.h"
 #include "World/Offices.h"
 #include "World/SkillResearch.h"
 #include "World/Commerce.h"
@@ -196,7 +195,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::ArrangeMarriage:     return XWText::Ptr(TEXT("Enum.ECommandVerb.ArrangeMarriage"));
 	case ECommandVerb::ReplaceOfficer:      return XWText::Ptr(TEXT("Enum.ECommandVerb.ReplaceOfficer"));
 	case ECommandVerb::PacifyCity:          return XWText::Ptr(TEXT("Enum.ECommandVerb.PacifyCity"));
-	case ECommandVerb::ConvertSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ConvertSite"));
 	case ECommandVerb::Gift:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Gift"));
 	case ECommandVerb::IssueEdict:          return XWText::Ptr(TEXT("Enum.ECommandVerb.IssueEdict"));
 	case ECommandVerb::OpenScheme:          return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenScheme"));
@@ -295,7 +293,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::ArrangeMarriage: return TEXT("ArrangeMarriage");
 	case ECommandVerb::ReplaceOfficer: return TEXT("ReplaceOfficer");
 	case ECommandVerb::PacifyCity: return TEXT("PacifyCity");
-	case ECommandVerb::ConvertSite: return TEXT("ConvertSite");
 	case ECommandVerb::Gift: return TEXT("Gift");
 	case ECommandVerb::IssueEdict: return TEXT("IssueEdict");
 	case ECommandVerb::OpenScheme: return TEXT("OpenScheme");
@@ -323,7 +320,7 @@ ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
 		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell
 		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
-	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::ConvertSite || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）、改建教义建筑（5j）排在最后，也是城的
+	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）排在最后，也是城的
 	return ECommandRole::Civilization;
 }
 
@@ -425,11 +422,11 @@ namespace
 	const TCHAR* const CityPassCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("Incapacitated"), TEXT("NotInCity"), TEXT("NotOnMap"), TEXT("NotAtOwnCity"), TEXT("CenterFull"), TEXT("BadTile") };
 	const TCHAR* const AttackCodes[] = { TEXT("Ok"), TEXT("NoAttacker"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NoAttacksLeft"), TEXT("NoTarget"), TEXT("NotHostile"), TEXT("OutOfRange"), TEXT("CliffBlocked"), TEXT("NotYourTurn"), TEXT("NothingToDo"), TEXT("CityDefenseEmpty"), TEXT("CityCannotShoot") };
 	const TCHAR* const FallenCodes[] = { TEXT("Ok"), TEXT("NoActor"), TEXT("NotOnMap"), TEXT("ActorDown"), TEXT("NoAttacksLeft"), TEXT("NoFallen"), TEXT("NotDowned"), TEXT("NotSameTile"), TEXT("NotHostile"), TEXT("NotFriendly"), TEXT("NoCity"), TEXT("NotYourTurn") };
-	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict"), TEXT("TileReserved"), TEXT("NotEnoughGold"), TEXT("WrongDoctrine"), TEXT("BadPlacement"), TEXT("Busy"), TEXT("TileBeingWorked") };
+	const TCHAR* const ImproveCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("OutsideTerritory"), TEXT("UnknownImprovement"), TEXT("NotUnlocked"), TEXT("WrongTerrain"), TEXT("AlreadyImproved"), TEXT("OccupiedByDistrict"), TEXT("TileReserved"), TEXT("NotEnoughGold"), TEXT("BadPlacement"), TEXT("Busy"), TEXT("TileBeingWorked") };
 	const TCHAR* const UnitActionCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("NotUnlocked"), TEXT("WrongTileHere"), TEXT("NotInTerritory"), TEXT("NoMovementLeft"), TEXT("Busy"), TEXT("TileBeingWorked") };
 	const TCHAR* const ExploreCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring") };
 	const TCHAR* const ExploreSiteCodes[] = { TEXT("Ok"), TEXT("NoSite"), TEXT("Unknown"), TEXT("Done"), TEXT("Busy"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("Unreachable") };
-	const TCHAR* const PreachCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed"), TEXT("DoctrineForbids") };
+	const TCHAR* const PreachCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
 	const TCHAR* const PromoteCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NoPathway"), TEXT("AtMaxRank"), TEXT("NotEnoughDivinity"), TEXT("NotEnoughReason"), TEXT("TrialNotPassed"), TEXT("QuotaFull"), TEXT("NeedsTrait"), TEXT("NoTraitAvailable"), TEXT("NotOpenYet"), TEXT("NoFaith"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind"), TEXT("PromotionFailed"), TEXT("WrongGodSkill"), TEXT("NotServed"), TEXT("NotGazed"), TEXT("GazerNotBelieved"), TEXT("GodSkillTaken"), TEXT("NoWonder") };
 	const TCHAR* const EquipCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("NotInOwnCity"), TEXT("NoItem"), TEXT("NotEquipment"), TEXT("NotInVault") };
 	const TCHAR* const SkillSlotCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("BadSlot"), TEXT("SlotClosed"), TEXT("NotMortal"), TEXT("UnknownSkill"), TEXT("NotUnlocked"), TEXT("EmptySlot"), TEXT("DomainNeedsBishop") };
@@ -442,8 +439,6 @@ namespace
 	const TCHAR* const CaptureCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotStanding"), TEXT("NotCapturable"), TEXT("TooFar"), TEXT("NotHostile"), TEXT("NoCity"), TEXT("NoAttacks") };
 	FCommandResult FromCapture(ECaptureResult R) { return FromEnum(R, CaptureCodes, GetCaptureResultName(R)); }   // 俘获（第一版落地 L7b）
 	FCommandResult FromImprove(EImproveResult R) { return FromEnum(R, ImproveCodes, GetImproveResultName(R)); }
-	const TCHAR* const ConvertSiteCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NoChurch"), TEXT("NothingToConvert"), TEXT("AlreadyConverting") };
-	FCommandResult FromConvertSite(EConvertSiteResult R) { return FromEnum(R, ConvertSiteCodes, GetConvertSiteResultName(R)); }
 	const TCHAR* const PacifyCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotCaptured"), TEXT("AlreadyChosen"), TEXT("BadKind"), TEXT("EdifyForbidden") };
 	FCommandResult FromPacify(EPacifyResult R) { return FromEnum(R, PacifyCodes, GetPacifyResultName(R)); }
 	const TCHAR* const ReplaceOfficerCodes[] = { TEXT("Ok"), TEXT("NoOffice"), TEXT("BadPerson"), TEXT("NotInCity") };
@@ -822,7 +817,6 @@ namespace
 			if (!FromJson(World, B->Command, Original, Error)) { return Fail(TEXT("NoBargain"), XWText::Str(TEXT("Command.NoBargain"))); }
 			return CheckVerb(World, Original);
 		}
-		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::CanConvert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::CanPacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::CanReplace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
 		case ECommandVerb::Rescript:   // 朱批（L3c）：奏章在王手里没批完；准、改的提议本身要过得了检查
@@ -1080,7 +1074,6 @@ namespace
 		case ECommandVerb::PutOff:
 			XWPlayerEvents::PutOff(World, CivOf(World, C), C.Id.ToString());
 			return Ok();
-		case ECommandVerb::ConvertSite: return FromConvertSite(XWDoctrineSites::Convert(World, C.City));   // 改建教义建筑（5j）
 		case ECommandVerb::PacifyCity: return FromPacify(XWLoyalty::Pacify(World, C.City, C.Id));   // 怀柔 / 镇压 / 教化（5k）
 		case ECommandVerb::ReplaceOfficer: return FromReplaceOfficer(XWOffices::Replace(World, C.People.Num() > 0 ? C.People[0] : FPersonHandle(), C.Target));   // 手动任命（5l）
 		case ECommandVerb::Rescript:   // 朱批（L3c）：准 / 改 / 驳（外交来书驳了也要答复）先下附带的那道令，再记朱批

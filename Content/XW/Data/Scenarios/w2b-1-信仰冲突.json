@@ -83,7 +83,7 @@
    "Faith": 1
   },
   {
-   "Id": "乙传",
+   "Id": "乙传", "Rank": "Believer",
    "Civ": 1,
    "Tile": [
     6,
@@ -99,11 +99,6 @@
   }
  ],
  "Steps": [
-  {
-   "Do": "JoinSect",
-   "Who": "乙传",
-   "Doctrine": "Return"
-  },
   {
    "Do": "Governor",
    "City": "甲城",

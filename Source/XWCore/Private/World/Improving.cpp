@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Improving.h"
-#include "World/Church.h"
 #include "World/Modifiers.h"
 #include "Entity/CityTypes.h"
 #include "World/ProductionItem.h"
@@ -36,7 +35,6 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 	case EImproveResult::OccupiedByDistrict: return XWText::Ptr(TEXT("Enum.EImproveResult.OccupiedByDistrict"));
 	case EImproveResult::TileReserved: return XWText::Ptr(TEXT("Enum.EImproveResult.TileReserved"));
 	case EImproveResult::NotEnoughGold:      return XWText::Ptr(TEXT("Enum.EImproveResult.NotEnoughGold"));
-	case EImproveResult::WrongDoctrine:      return XWText::Ptr(TEXT("Enum.EImproveResult.WrongDoctrine"));
 	case EImproveResult::BadPlacement:       return XWText::Ptr(TEXT("Enum.EImproveResult.BadPlacement"));
 	case EImproveResult::Busy:               return XWText::Ptr(TEXT("Enum.EImproveResult.Busy"));
 	case EImproveResult::TileBeingWorked:    return XWText::Ptr(TEXT("Enum.EImproveResult.TileBeingWorked"));
@@ -173,14 +171,10 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	{
 		return EImproveResult::NotUnlocked;
 	}
-	if (!Def->Doctrine.IsNone() && XWChurch::GetStateDoctrine(World, CivHandle) != Def->Doctrine)   // 教义场所（5j）：只建国教现在教义的那一种
-	{
-		return EImproveResult::WrongDoctrine;
-	}
 
 	const FTile& Tile = World.GetMap().GetTile(TileIndex);
 
-	if (Tile.Improvement.IsValid() && !IsDoctrineConversion(World, TileIndex, ImprovementId))   // 别种教义的场所可以直接改建（5j）
+	if (Tile.Improvement.IsValid())
 	{
 		return EImproveResult::AlreadyImproved;
 	}
@@ -236,13 +230,6 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	return EImproveResult::Ok;
 }
 
-bool IsDoctrineConversion(const FXWWorld& World, int32 TileIndex, FName ImprovementId)
-{
-	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
-	const FImprovementDef* Old = World.GetGrid().IsValidIndex(TileIndex) ? XWImprovements::Find(World.GetMap().GetTile(TileIndex).Improvement) : nullptr;
-	return Def && Old && !Def->Doctrine.IsNone() && !Old->Doctrine.IsNone() && Old->Doctrine != Def->Doctrine;
-}
-
 bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 TileIndex)
 {
 	return XWPlacement::Check(World, Def.Placement, TileIndex, [&World, &Def, TileIndex](const FPlacementCond& P, bool& bResult)
@@ -289,8 +276,7 @@ EImproveResult CanStart(FPersonHandle PersonHandle, FName ImprovementId,
 	}
 	// 开工时付这一档的金币（L2a-5b），全部文明一样
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
-	const bool bFree = IsDoctrineConversion(World, Person->TileIndex, ImprovementId);   // 改建教义场所不花金币（5j 用户定）
-	if (!Civ || (!bFree && XWHoldings::Get(World, PayerOf(World, *Person), EYieldType::Gold) < GetGoldCost(World, ImprovementId)))
+	if (!Civ || XWHoldings::Get(World, PayerOf(World, *Person), EYieldType::Gold) < GetGoldCost(World, ImprovementId))
 	{
 		return EImproveResult::NotEnoughGold;
 	}
@@ -353,7 +339,6 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	// 第一版落地 L2a-5b：不再当场建好 —— 付钱、开一桩差事，这个人一直待在这一格，差事办成时建好（`ImproveOnErrandEnded`）
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	const FCivilizationHandle CivHandle = Person->Civilization;
-	const bool bFree = IsDoctrineConversion(World, Person->TileIndex, ImprovementId);
 	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
 	if (!StartTileWork(World, PersonHandle, GetTileWorkKind(Def->Tier), ImprovementId))
 	{
@@ -363,7 +348,7 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	{
 		Doer->MovementLeft = 0.0f;
 	}
-	if (!bFree && World.GetEntities().FindCivilization(CivHandle))   // 开工就付钱；改建教义场所不付（5j）
+	if (World.GetEntities().FindCivilization(CivHandle))   // 开工就付钱
 	{
 		XWHoldings::Spend(World, PayerOf(World, *Person), EYieldType::Gold, GetGoldCost(World, ImprovementId), TEXT("Improve"));
 	}

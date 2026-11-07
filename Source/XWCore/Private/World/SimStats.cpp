@@ -7,7 +7,6 @@
 #include "Core/XWDiag.h"
 #include "Entity/SequenceTable.h"
 #include "World/Chronicle.h"
-#include "World/Church.h"
 #include "World/Commands.h"
 #include "World/Commerce.h"
 #include "World/Rules.h"
@@ -822,8 +821,8 @@ namespace
 			}
 			int32 Total = 0;
 			for (const TCHAR* Cat : Categories) { if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(Cat)) { for (const TPair<FName, XWDiag::FCount>& P : *Got) { Total += P.Value.ByCiv.FindRef(Civ.Index); } } }
-			UE_LOG(LogTemp, Display, TEXT("[XW.Branch] %s: %s | doctrine %s | policies %s | %d kinds of things done, %d times"),
-				*C->Name, *Regimes, *XWChurch::GetStateDoctrine(World, Civ).ToString(), Policies.IsEmpty() ? TEXT("none") : *Policies, V.Num(), Total);
+			UE_LOG(LogTemp, Display, TEXT("[XW.Branch] %s: %s | policies %s | %d kinds of things done, %d times"),
+				*C->Name, *Regimes, Policies.IsEmpty() ? TEXT("none") : *Policies, V.Num(), Total);
 			Vectors.Add(MoveTemp(V));
 			Names.Add(C->Name);
 		}

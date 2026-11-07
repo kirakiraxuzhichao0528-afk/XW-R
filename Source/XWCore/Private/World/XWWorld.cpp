@@ -58,8 +58,6 @@
 #include "World/Captives.h"
 #include "World/Assassination.h"
 #include "World/CityPlans.h"
-#include "World/Church.h"
-#include "World/DoctrineSites.h"
 #include "Entity/BuildingTypes.h"
 #include "World/ResourceTypes.h"
 #include "Progress/ProgressTree.h"
@@ -2475,10 +2473,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XW_TICK(XWBonds::TickYearBonds(*this));   // 人际：身份线
 		XW_TICK(XWFamily::TickYear(*this));   // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
 		XW_TICK(XWBuildingPosts::TickYear(*this));   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
-		XW_TICK(XWChurch::TickYear(*this));   // 教会：立国教、入会、教派与两级、最强的派（5j；职位之前：神授选王读各派一级）
 		XW_TICK(XWOffices::TickYear(*this));   // 政体职位：储君与禅让、三级补满（5g）
 		XW_TICK(XWFactions::TickYear(*this));   // 派系：谁入、头领、空了的散（L3d-5；职位之后）
-		XW_TICK(XWDoctrineSites::TickYear(*this));   // 教义场所：建筑、改良引导城里信国教主神的人（5j）
 		XW_TICK(XWGodSpecials::TickYear(*this));   // 神的特色：恐惧、绝望、信仰度、迁走的人的认同（第一版落地 L9b）
 		XW_TICK(XWLoyalty::TickYearPacify(*this));   // 攻下的城：怀柔、教化在管的结算（5k）
 		XW_TICK(XWRevenue::TickYear(*this));   // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
@@ -2520,7 +2516,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    城主死了就一直空着）。⚠️ 放在忠诚度之前：忠诚度要读城主。
 	XW_TICK(XWGovernor::TickSuccession(*this));
 	XW_TICK(XWOffices::TickTurn(*this));   // 城主的职位对上（5g：长老补职位、禅让制君王派武将谋臣）
-	XW_TICK(XWDoctrineSites::TickTurn(*this));   // 教义建筑改建到点换好，AI 的城自动改建（5j）
 	XW_TICK(XWLoyalty::TickTurnPacify(*this));   // 攻下的城：AI 按城主性格下令怀柔 / 镇压 / 教化（5k）
 
 	// ⭐ 区域项目与皈依（2026-09-26，ER-6-6）：祭祀换神性、有结果型项目走一回合；

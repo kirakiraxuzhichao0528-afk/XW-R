@@ -12,7 +12,6 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/Personality.h"
 #include "Entity/PersonTypes.h"
-#include "World/Church.h"
 #include "World/Interests.h"
 #include "World/Items.h"
 #include "World/Kin.h"
@@ -59,7 +58,7 @@ namespace
 		{
 			FTasteSeed S;
 			const FString Source = T.Get(Row, T.FindColumn(TEXT("Source"))).TrimStartAndEnd();
-			if (!IsFunctionSource(Source) && !Source.StartsWith(TEXT("Doctrine."))) { OutErrors.Add(T.Where(Row, TEXT("Source")) + TEXT(" must be Function.<Se..Fi> or Doctrine.<Id>: ") + Source); continue; }
+			if (!IsFunctionSource(Source)) { OutErrors.Add(T.Where(Row, TEXT("Source")) + TEXT(" must be Function.<Se..Fi>: ") + Source); continue; }
 			S.Source = FName(*Source);
 			const FString Interest = T.Get(Row, T.FindColumn(TEXT("Interest"))).TrimStartAndEnd();
 			S.Interest = XWInterests::Find(FName(*Interest));
@@ -81,24 +80,6 @@ namespace
 
 	FXWDataTableRegistrar GSeedTable(TEXT("TasteSeeds"), [](TArray<FString>& OutErrors) { SeedLoad(OutErrors); });
 
-	/** 跨表：Doctrine.* 要是教义表里的教义 */
-	struct FSeedCheck
-	{
-		FSeedCheck()
-		{
-			XWData::RegisterCheck(TEXT("Taste seeds"), [](TArray<FString>& OutErrors)
-			{
-				for (const FTasteSeed& S : GetSeeds())
-				{
-					FString Source = S.Source.ToString();
-					if (Source.RemoveFromStart(TEXT("Doctrine.")) && !XWChurch::IsDoctrine(FName(*Source)))
-					{
-						OutErrors.Add(FString::Printf(TEXT("TasteSeeds.csv source \"%s\" is not a doctrine in Doctrines.csv"), *S.Source.ToString()));
-					}
-				}
-			});
-		}
-	} GSeedCheck;
 
 	const uint32 TasteSalt = 0x7A57E5u;   // 爱好初值的随机种子（世界种子 + 这个 + 人的句柄现算，不占随机流）
 
@@ -206,11 +187,6 @@ void SeedTastes(FXWWorld& World, FPersonHandle Person)
 			const float Love = XWNetwork::Get(World, FNetNode::Of(P->MainGod), TEXT("Desire"), FNetNode::OfInterest(Index));
 			if (Love > 0.0f) { Values.FindOrAdd(Index) += Params.GodLove * Love / 100.0f; }
 		}
-	}
-	if (P->Civilization.IsSet())
-	{
-		const FName Doctrine = XWChurch::GetStateDoctrine(World, P->Civilization);
-		if (!Doctrine.IsNone()) { AddFromSource(Values, FName(*(TEXT("Doctrine.") + Doctrine.ToString())), 1.0f); }
 	}
 
 	// 随机：按世界种子与人现算

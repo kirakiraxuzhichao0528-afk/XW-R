@@ -211,7 +211,6 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 			{ TEXT("Illegitimate"), Parts.Legitimacy },
 			{ TEXT("Disloyal"), Parts.Loyalty },
 			{ TEXT("NoFaith"), Parts.Faith },
-			{ TEXT("ChurchForbids"), Parts.Church },   // 教会不许（L8c6-9）
 			{ TEXT("Unpaid"), -Parts.Arrears } };
 		V.Reason = TEXT("Ungrateful");   // 都不拖后腿：王给他的恩不够
 		float Worst = 0.0f;

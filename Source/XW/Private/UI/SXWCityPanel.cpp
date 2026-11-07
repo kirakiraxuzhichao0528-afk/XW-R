@@ -30,7 +30,6 @@
 #include "Entity/GodRegistry.h"
 #include "World/Diplomacy.h"
 #include "World/Loyalty.h"
-#include "World/DoctrineSites.h"
 #include "World/Serenity.h"
 #include "World/NeutralSkillPool.h"
 #include "World/ProjectTypes.h"
@@ -41,7 +40,6 @@
 #include "World/Observation.h"
 #include "World/ProductionQueue.h"
 #include "World/Wonders.h"
-#include "World/Church.h"
 #include "World/Sequence.h"
 #include "World/Modifiers.h"
 #include "World/XWWorld.h"
@@ -736,9 +734,8 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			const FHexOffset O = World.GetGrid().ToOffset(Tile);
 			GroupId = TEXT("Wonder");
 			Look(XWText::Str(TEXT("CityPanel.Group.Wonder")), FString::Printf(TEXT("%s · [%d, %d]"), *W.DisplayName, O.Col, O.Row), Tile);
-			// 作用（基本 + 按国教现在教义的那一份）与绑着它的天使（第 6 步 6e）
-			TArray<FModifierEntry> Effects = W.Effects;
-			if (const TArray<FModifierEntry>* ByDoctrine = W.DoctrineEffects.Find(XWChurch::GetStateDoctrine(World, City->Civilization))) { Effects.Append(*ByDoctrine); }
+			// 作用与绑着它的天使（第 6 步 6e；按国教教义的那一份 2026-11-08 删，D2-5）
+			const TArray<FModifierEntry>& Effects = W.Effects;
 			const FPerson* Angel = World.GetEntities().FindPerson(XWSequence::GetWonderAngel(World, W.Id));
 			Info(XWText::Str(TEXT("CityPanel.Group.Wonder")), XWText::Fmt(TEXT("CityPanel.WonderInfo"), TEXT("Effects"), FText::FromString(XWModifiers::DescribeEntries(Effects, XWText::Str(TEXT("Common.ListSep")))),
 				TEXT("Angel"), FText::FromString(Angel ? XWText::Fmt(TEXT("CityPanel.WonderAngel"), TEXT("Name"), FText::FromString(Angel->Name)) : XWText::Str(TEXT("CityPanel.WonderNoAngel")))));
@@ -921,26 +918,6 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				E.Reason = Check.bOk ? FString() : Check.Text;
 			}
 		}
-		// 教义建筑改建（5j，5l 加按钮）：城里那栋是别种教义的才列；改建中写还要几回合
-		if (!MCity->SiteConvertTo.IsNone())
-		{
-			Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.ConvertingSite"), TEXT("Turns"), XWText::Int(FMath::Max(0, MCity->SiteConvertTurn - World.GetCurrentTurn()))));
-		}
-		else if (XWDoctrineSites::CanConvert(World, Handle) == EConvertSiteResult::Ok)
-		{
-			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-			E.Page = 6;
-			SetGroup(E, TEXT("DoctrineSite"));
-			E.Label = XWText::Str(TEXT("CityPanel.ConvertSite"));
-			E.bHasCommand = true;
-			E.Command.Verb = ECommandVerb::ConvertSite;
-			E.Command.Issuer = Obs.Issuer;
-			E.Command.City = Handle;
-			const FCommandResult Check = XWCommand::Check(World, E.Command);
-			E.bEnabled = Check.bOk;
-			E.Reason = Check.bOk ? FString() : Check.Text;
-		}
-
 		// 心气最低的 5 人（同分按市民名单顺序）：点名字打开人物面板
 		TArray<TPair<float, FPersonHandle>> Low;
 		for (FPersonHandle H : MCity->Citizens)

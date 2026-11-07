@@ -649,13 +649,6 @@ Oracle,OfferWillingResentment,10,献上心甘情愿的人：在乎他的人对�
 Oracle,CareLine,40,神谕「绝望」「献上心甘情愿的人」：在乎到这么多才算在乎的人（L9c-E1 从代码挪来，数不变）
 YogAbilities,PresenceRadius,3,犹格·索托斯的能力：亲临那一片的半径（格；第一版落地 L5f，占位）
 YogAbilities,PresenceGaze,10,犹格·索托斯的能力：亲临时那一片主流信仰的神（不是本国的神）对主角的注视度 +（占位）
-Church,FoundFaith,50,立教会：研完盟约、本国人对主神的信仰度合计至少这么多（5j 用户定）
-Church,AffinityThreshold,30,教义倾向分过这条线才算倾向（5j 用户定）
-Church,SwitchMargin,15,已在派里的人，别的教义的倾向高出这么多才改投（5j 用户定）
-Church,SectMinMembers,3,同一教会倾向同一教义的满几人才成派，不足就散（5j 用户定）
-Church,Tier2IntelligenceLine,30,窥星派的二级：智力到这条线
-Church,Tier2ReadingLine,50,迎归派的二级：绝望或愤怒的读数到这条线
-Church,SiteConvertTurns,2,教义建筑改建成国教现在教义的那一种要几回合（不花金币，5j 用户定）
 Factions,HateLine,20,派系（第一版落地 L3d-5）：每年年头本国二级职位与城主里，对王的恨到这个、或意愿低于下一项的人入派系
 Factions,WillLine,-10,见上
 Factions,GlueHate,10,黏合剂：和某个成员是结义、配偶、恋人、挚友的，恨到这个就入
@@ -793,7 +786,6 @@ Romance,BattleFuryPct,30.0,战场：爱的人（恋人、挚爱）在身边倒�
 Family,DowryOfficial,50,聘礼与嫁妆（第一版落地 L6，用户定 5 乙）：两人里身份高的那一档 —— 二级职位以上；自配的由两家族长各给自家的新人（出不起出到 0），赐婚由国库给两人各一份
 Family,DowryRoyal,200,聘礼与嫁妆：王族（王、王的子女、兄弟姐妹）
 Family,ChildFaithMin,0.5,孩子从父母那里继承的信仰度不到这么多就不记（L9c-E1 从代码挪来，数不变）
-Authority,WillChurch,0.2,教会（第一版落地 L8c6-9，Q-103）：意愿加一项 = 这个 × 他所在教派首领对王的（恩 − 恨）；他信首领胜过信王时 × 2；过审投票同一套
 Authority,WillHostage,30,以情为质（第一版落地 L6）：王扣着他最在乎的人（人质），他的意愿 +
 Romance,HostageFear,20,以情为质：被扣住在乎的人，他对王畏惧 +（放了退回去；事件表 EdictHostageFear 同一个数）
 Pacts,AllianceOpinion,40.0,外交的盟约（第一版落地 L7a，数是占位）：结盟要对方对我关系值到这个；对方的王估价 = 关系值 − 这个 + 共同的敌人 × AllianceCommonEnemy + (我实力 ÷ 它 − 1) × AlliancePowerWeight，≥ 0 答应

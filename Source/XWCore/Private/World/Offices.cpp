@@ -9,7 +9,6 @@
 #include "Entity/EntityRegistry.h"
 #include "World/Authority.h"
 #include "Progress/CivilizationProgress.h"
-#include "World/Church.h"
 #include "World/CombatStats.h"
 #include "World/Governor.h"
 #include "World/Modifiers.h"
@@ -727,25 +726,7 @@ namespace
 			return ElectInCity(World, CityHandle, Civ);
 		case EOfficePick::Abdication:   // 君王死了没有储君：照旧规则挑
 			break;
-		case EOfficePick::Church:       // 神授：国教在本国的各派一级投票，候选人是先王的成年子女和二级（武将、谋臣）；没有国教照世袭（5j）
-		{
-			TArray<FPersonHandle> Cands;
-			TArray<FPersonHandle> Kids;
-			if (Old.IsSet()) { XWKin::GetChildren(World, Old, Kids); }
-			for (FPersonHandle K : Kids) { const FPerson* P = World.GetEntities().FindPerson(K); if (IsAdultMortal(P) && P->Civilization == Civ) { Cands.AddUnique(K); } }
-			TArray<const FRegimeOfficeDef*> Offices;
-			XWRegime::GetOffices(One.Regime, Offices);
-			for (const FRegimeOfficeDef* Def : Offices)
-			{
-				if (Def->Tier != 2) { continue; }
-				TArray<FPersonHandle> Holders;
-				GetHolders(World, Civ, Def->Office, Holders);
-				for (FPersonHandle H : Holders) { if (IsAdultMortal(World.GetEntities().FindPerson(H))) { Cands.AddUnique(H); } }
-			}
-			New = XWChurch::ElectKing(World, Civ, Old, Cands);
-			if (!New.IsSet() && Old.IsSet()) { New = EldestChild(World, Old, Civ); }
-			break;
-		}
+		case EOfficePick::Church:       // 神授：教会选王随教会 2026-11-08 删（D2-6），照世袭；政体整个 D2-7 删
 		case EOfficePick::Hereditary:   // 世袭：最年长的成年子女
 			New = Old.IsSet() ? EldestChild(World, Old, Civ) : FPersonHandle();
 			break;
@@ -809,15 +790,6 @@ void SetForeignHeirPicker(FForeignHeirPicker Picker) { ForeignHeirPicker() = Pic
 
 namespace
 {
-
-	/** 神授君主制（一级由教会选）：登记给教会，国教首领是君王、听令两头按满算（5j） */
-	bool IsTheocracy(const FXWWorld& World, FCivilizationHandle Civ)
-	{
-		const FRegimeDef* Polity = XWRegime::GetCurrent(World, Civ, ERegimeKind::Polity);
-		const FRegimeOfficeDef* One = Polity ? TierOne(Polity->Id) : nullptr;
-		return One && One->Pick == EOfficePick::Church;
-	}
-	struct FTheocracyRegistrar { FTheocracyRegistrar() { XWChurch::SetTheocracyCheck(&IsTheocracy); } } GTheocracy;
 
 	/** 禅让制：定储君（君王最看重的武将、谋臣、侍卫，没有就从首都挑），储君当满几年、君王到岁数就让位 */
 	void TickHeir(FXWWorld& World, FCivilizationHandle Civ, const FRegimeDef& Polity)
@@ -1180,22 +1152,6 @@ bool AllowsSlotBuilding(const FXWWorld& World, FCityHandle CityHandle, const FBu
 {
 	if (Def.Slot.IsNone()) { return true; }
 	const FCity* City = World.GetCities().Find(CityHandle);
-	if (City && Def.Slot == TEXT("Religion"))   // 宗教格（5j）：国教现在教义的那一种，一座城只有一栋（换教义靠改建 XWDoctrineSites）
-	{
-		if (XWChurch::GetStateDoctrine(World, City->Civilization) != Def.SlotFor) { return false; }
-		TArray<FDistrictHandle> Ds;
-		World.GetDistricts().GetDistrictsOf(CityHandle, Ds);
-		for (FDistrictHandle H : Ds)
-		{
-			const FDistrict* Di = World.GetDistricts().Find(H);
-			for (const FDistrictBuilding& B : Di ? Di->Buildings : TArray<FDistrictBuilding>())
-			{
-				const FBuildingDef* Other = XWBuilding::Find(B.Id);
-				if (Other && Other->Slot == TEXT("Religion")) { return false; }
-			}
-		}
-		return true;
-	}
 	const FRegimeDef* Polity = City ? XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity) : nullptr;
 	if (!Polity || Polity->Id != Def.SlotFor) { return false; }
 	if (Def.Slot == TEXT("Polity")) { return true; }

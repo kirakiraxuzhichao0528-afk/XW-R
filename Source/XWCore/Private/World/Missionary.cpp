@@ -2,7 +2,6 @@
 
 #include "World/Missionary.h"
 #include "World/Errands.h"
-#include "World/Church.h"
 #include "World/Bonds.h"
 #include "World/Camps.h"
 #include "World/Network.h"
@@ -45,7 +44,6 @@ const TCHAR* GetPreachResultName(EPreachResult Result)
 	case EPreachResult::OwnCity:       return XWText::Ptr(TEXT("Enum.EPreachResult.OwnCity"));
 	case EPreachResult::NotAdjacent:   return XWText::Ptr(TEXT("Enum.EPreachResult.NotAdjacent"));
 	case EPreachResult::AlreadyActed:  return XWText::Ptr(TEXT("Enum.EPreachResult.AlreadyActed"));
-	case EPreachResult::DoctrineForbids: return XWText::Ptr(TEXT("Enum.EPreachResult.DoctrineForbids"));
 	default:                           return XWText::Ptr(TEXT("Enum.EPreachResult.Default"));
 	}
 }
@@ -185,7 +183,7 @@ EPreachResult CanStart(const FXWWorld& World, FPersonHandle Handle, FCityHandle 
 	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
 	if (Person->IsMonster() || !Civ || !Person->MainGod.IsSet()) { return EPreachResult::NotEligible; }
 	if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Missionary"), Civ->Progress, World.GetTrees())) { return EPreachResult::NotUnlocked; }
-	if (!XWChurch::MayPreach(World, Handle)) { return EPreachResult::DoctrineForbids; }
+	if (Person->Rank < ESequenceRank::Believer) { return EPreachResult::NotEligible; }   // 信徒以上才能传（D2-6，世界构造第十节第 1 条；原「所在教派的教义许他传」随教会删）
 	const FCity* City = World.GetCities().Find(CityHandle);
 	if (!City) { return EPreachResult::NoCity; }
 	if (City->Civilization == Person->Civilization) { return EPreachResult::OwnCity; }
