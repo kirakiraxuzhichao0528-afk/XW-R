@@ -19,4 +19,7 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
+  class BASE_Combat redo
+  class BASE_Vision redo
+  class LAND_Diplomacy redo
 ```

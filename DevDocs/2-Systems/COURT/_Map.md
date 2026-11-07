@@ -9,6 +9,7 @@ flowchart LR
   AGENT_Obedience["听令<br/>AGENT.Obedience"]
   BASE_Weights["权重与方针表<br/>BASE.Weights"]
   COURT_Authority["王的精力与威望<br/>COURT.Authority"]
+  COURT_CourtDay["御前日<br/>COURT.CourtDay"]
   COURT_Dialogue["对话<br/>COURT.Dialogue"]
   COURT_Edicts["敕令<br/>COURT.Edicts"]
   DRIVE_PlayerEvents["玩家事件<br/>DRIVE.PlayerEvents"]
@@ -27,4 +28,12 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
+  class AGENT_Obedience redo
+  class COURT_Authority redo
+  class COURT_CourtDay redo
+  class COURT_Dialogue redo
+  class COURT_Edicts redo
+  class DRIVE_PlayerEvents redo
+  class LAND_Government redo
+  class LAND_Governor redo
 ```

@@ -30,4 +30,13 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
+  class BASE_Documents redo
+  class BASE_Effects redo
+  class BASE_Errands redo
+  class BASE_Movement redo
+  class BASE_Turn redo
+  class BASE_World redo
+  class LAND_Disasters redo
+  class LAND_MapGen redo
+  class LAND_Tile redo
 ```

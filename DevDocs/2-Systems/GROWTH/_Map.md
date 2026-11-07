@@ -21,4 +21,9 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
+  class AGENT_Exploration redo
+  class AGENT_Sequence redo
+  class BASE_Era redo
+  class LAND_Progress redo
+  class OUTER_Pathways redo
 ```

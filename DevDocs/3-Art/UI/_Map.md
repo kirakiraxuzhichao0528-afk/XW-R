@@ -50,37 +50,24 @@ flowchart LR
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
   class UI_AdamChildPicker tbd
-  class UI_BattleBar tbd
-  class UI_CapitalPicker tbd
-  class UI_CharacterMaker tbd
-  class UI_CityPanel tbd
+  class UI_BattleBar redo
+  class UI_CityPanel redo
   class UI_CraftPanel tbd
   class UI_DealTable tbd
-  class UI_Dialogue tbd
-  class UI_DiploPanel tbd
-  class UI_GameOver tbd
-  class UI_GameUI tbd
-  class UI_Lens tbd
-  class UI_LoadPage tbd
-  class UI_LogPanel tbd
-  class UI_MainMenu tbd
-  class UI_MapOverlay tbd
-  class UI_NewGameWizard tbd
-  class UI_NoticeCard tbd
-  class UI_NotifyBar tbd
-  class UI_OraclePanel tbd
-  class UI_PersonPanel tbd
-  class UI_PolicyPanel tbd
+  class UI_Dialogue redo
+  class UI_DiploPanel redo
+  class UI_GameOver redo
+  class UI_GameUI redo
+  class UI_Market redo
+  class UI_NotifyBar redo
+  class UI_OraclePanel redo
+  class UI_PersonPanel redo
+  class UI_PolicyPanel redo
   class UI_PromotePanel tbd
-  class UI_RewardShatter tbd
+  class UI_RewardShatter redo
   class UI_SackChoice tbd
-  class UI_SavePage tbd
-  class UI_Settings tbd
-  class UI_StarChart tbd
-  class UI_StoryView tbd
-  class UI_Style tbd
-  class UI_TopBar tbd
+  class UI_StarChart redo
+  class UI_StoryView redo
+  class UI_TopBar redo
   class UI_TrialPanel tbd
-  class UI_WebLayer tbd
-  class UI_Workshop tbd
 ```
