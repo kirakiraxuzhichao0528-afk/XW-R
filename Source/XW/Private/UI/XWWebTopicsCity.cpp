@@ -48,7 +48,7 @@ namespace XWWebCityTopicImpl
 		if (E.bInfo) { return TEXT("info"); }
 		if (E.bPlace) { return TEXT("map"); }
 		if (E.FocusTile != INDEX_NONE) { return TEXT("map"); }
-		if (E.bCraft || E.bAdamPicker || E.ViewPerson.IsSet() || !E.Confirm.IsEmpty()) { return TEXT("popup"); }
+		if (E.bCraft || E.ViewPerson.IsSet() || !E.Confirm.IsEmpty()) { return TEXT("popup"); }
 		if (E.LibraryToggle.IsSet()) { return TEXT("toggle"); }
 		return E.bHasCommand ? TEXT("cmd") : TEXT("hint");
 	}

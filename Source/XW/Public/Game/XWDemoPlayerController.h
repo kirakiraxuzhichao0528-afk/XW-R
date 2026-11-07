@@ -24,7 +24,6 @@
 #include "UI/SXWPromotePanel.h"
 #include "UI/SXWTrialPanel.h"
 #include "UI/SXWCraftPanel.h"
-#include "UI/SXWAdamChildPicker.h"
 #include "UI/SXWGameOverPanel.h"
 #include "UI/XWLens.h"
 #include "UI/SXWNotifyBar.h"
@@ -136,8 +135,6 @@ public:
 	// --- 亚当孕育第一人（玩家介入 A-4d）---------------------------------------
 
 	/** 选人卡开着时当作选了第几个 / 点了「就是他了」（开发命令验证用）；返回卡开没开着 */
-	bool PickChildForDev(int32 Index);
-	bool ConfirmChildForDev(const FString& Name);
 
 	/** ⭐ 布告日志面板（NB.2）—— ⚠️ 入口只有 **L 键**，暂停菜单不动 */
 	void ToggleNoticeLog();
@@ -383,9 +380,6 @@ private:
 	/** 外壳与弹窗的网页话题与动作（L9a-15，`XWDemoPlayerControllerShell.cpp`）：晋升、打造、选首都、选人卡 */
 	void RegisterShellWebTopics();
 	bool HandleShellWebAction(const FString& Name, const FString& Arg);
-	/** 网页选人卡的候选（Slate 选人卡自己存一份）与开发命令挑的第几个 */
-	TArray<FXWChildCandidate> WebChildCandidates;
-	int32 WebChildPick = -1;
 	/** 网页选首都的确认卡摆在哪（点那一下鼠标的位置，视口比例） */
 	FVector2D WebCapitalAt = FVector2D(0.5, 0.5);
 	/** 选首都悬停卡在哪（视口比例，换格时的鼠标位置；L9a-16 起悬停卡是网页画的） */
@@ -738,19 +732,6 @@ private:
 	mutable TArray<struct FPlayerEvent> CachedEvents;
 	mutable double CachedEventsAt = -1.0;
 
-	// 亚当孕育第一人（A-4d）
-	bool bAdamSpoke = false;
-	bool bChildPickOpen = false;
-	/** 选人卡是开局之后的孕育机会打开的（能「以后再说」，开局流程不收它；C-4） */
-	bool bLaterChildPick = false;
-	/** 看孕育机会有没有变多（变多了亚当说一句，C-4） */
-	int32 LastAdamOffers = 0;
-	const class FXWWorld* LastAdamWorld = nullptr;
-	TSharedPtr<SWidget> ChildPickerRoot;
-	void TickChildPick();
-	void OpenChildPicker(bool bLater = false);
-	void CloseChildPicker();
-	void OnChildConfirmed(int32 Index, const FString& Name);
 	/** 鼠标在地图上（不在界面面板上） */
 	bool IsCursorOverMap() const;
 	/** 屏幕上一点（桌面绝对坐标）在地图上，不在界面面板上 */

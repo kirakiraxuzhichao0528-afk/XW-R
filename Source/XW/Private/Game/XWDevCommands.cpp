@@ -2989,30 +2989,6 @@ namespace
 		XW_DEV_LOG(TEXT("Found capital at tile %d, %s: %s"), Tile, *Name, GetYogStartResultName(Result));
 	}
 
-	void YogChildren(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode) { return; }
-		TArray<FPerson> Candidates;
-		XWYogStart::RollChildren(*Mode->GetSimWorldForDev(), Candidates);
-		XW_DEV_LOG(TEXT("%d Adam child candidates:"), Candidates.Num());
-		for (int32 I = 0; I < Candidates.Num(); ++I)
-		{
-			const FPerson& P = Candidates[I];
-			TArray<FString> Growth;
-			for (int32 A = 0; A < (int32)EAttribute::Num; ++A) { Growth.Add(FString::Printf(TEXT("%s %.2f"), GetAttributeName((EAttribute)A), P.Attributes.Growth[A])); }
-			XW_DEV_LOG(TEXT("  %d: %s, %s, age %d, reason capacity %.0f, growth %s"), I, *P.Name, GetGenderName(P.Gender), P.Age, P.ReasonCapacity, *FString::Join(Growth, TEXT(", ")));
-		}
-	}
-
-	void YogChild(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Yog.Child <index from 0> [name] (Adam bears the first person, who stands next to the capital)")); return; }
-		const int32 Index = FCString::Atoi(*Args[0]);
-		const EYogStartResult Result = Mode->BirthAdamChild(Index, Args.Num() >= 2 ? Args[1] : FString());
-		XW_DEV_LOG(TEXT("Bore candidate %d: %s"), Index, GetYogStartResultName(Result));
-	}
 
 	// --- 鼠标选格与地图高亮（玩家介入 A-4b） ---
 
@@ -3440,21 +3416,6 @@ namespace
 		if (PC) { PC->FocusNextCapitalSite(); }
 	}
 
-	// --- 亚当孕育第一人（玩家介入 A-4d）：截图验证用 ---
-
-	void ChildPick(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.Child.Pick <n> (picks candidate n from 0 while the picker is open)")); return; }
-		XW_DEV_LOG(TEXT("%s"), PC->PickChildForDev(FCString::Atoi(*Args[0])) ? TEXT("picked") : TEXT("the picker is not open"));
-	}
-
-	void ChildConfirm(const TArray<FString>& Args)
-	{
-		AXWDemoPlayerController* PC = GetPC(GetMode());
-		if (!PC) { return; }
-		XW_DEV_LOG(TEXT("%s"), PC->ConfirmChildForDev(Args.Num() >= 1 ? Args[0] : FString()) ? TEXT("clicked Confirm") : TEXT("the picker is not open"));
-	}
 
 	// --- 事件队列（玩家介入 A-5） ---
 
@@ -4151,12 +4112,8 @@ namespace
 	XW_DEV_COMMAND(GXWDevUnitPass, "XW.Unit.Pass", "The selected person passes (like Space). Usage: XW.Unit.Pass", UnitPass)
 	XW_DEV_COMMAND(GXWDevEvents, "XW.Events", "Lists current Yog events: kind, blocking or not, summary, UI ready or not. Usage: XW.Events", EventsList)
 	XW_DEV_COMMAND(GXWDevTurnPress, "XW.Turn.Press", "Presses the turn bar button (jumps to a blocking event if any, otherwise ends the turn; XW.Turn.Step forces the end). Usage: XW.Turn.Press", TurnPress)
-	XW_DEV_COMMAND(GXWDevChildPick, "XW.Child.Pick", "While the Child of Adam picker is open, picks candidate n (from 0). Usage: XW.Child.Pick <n>", ChildPick)
-	XW_DEV_COMMAND(GXWDevChildConfirm, "XW.Child.Confirm", "While the Child of Adam picker is open, clicks Confirm. Usage: XW.Child.Confirm [name]", ChildConfirm)
 	XW_DEV_COMMAND(GXWDevYogSites, "XW.Yog.Sites", "Lists recommended capital sites (highest site scores). Usage: XW.Yog.Sites", YogSites)
 	XW_DEV_COMMAND(GXWDevYogFound, "XW.Yog.Found", "Chooses the capital at start: the Yog civ is born and the protagonist founds and enters it (only in a new game before choosing). Usage: XW.Yog.Found <tile | recommended> [city name]", YogFound)
-	XW_DEV_COMMAND(GXWDevYogChildren, "XW.Yog.Children", "Lists Child of Adam candidates. Usage: XW.Yog.Children", YogChildren)
-	XW_DEV_COMMAND(GXWDevYogChild, "XW.Yog.Child", "Adam bears the first person: candidate n (from 0), optionally renamed. Usage: XW.Yog.Child <n> [name]", YogChild)
 	XW_DEV_COMMAND(GXWDevStoryCheck, "XW.Story.Check", "Lists which story roles a person can play now. Usage: XW.Story.Check <person>", StoryCheck)
 
 	#undef XW_DEV_COMMAND

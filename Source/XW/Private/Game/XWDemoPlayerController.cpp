@@ -45,7 +45,6 @@
 #include "UI/SXWTileResourceLayer.h"
 #include "UI/SXWTileHighlightLayer.h"
 #include "UI/SXWCapitalPicker.h"
-#include "UI/SXWAdamChildPicker.h"
 #include "UI/XWWebTopicsOpening.h"
 #include "World/PlayerEvents.h"
 #include "World/MoveOrders.h"
@@ -107,7 +106,6 @@ namespace
 	constexpr int32 ZOrderMapBanner = 3;        // 城市横幅压在地图高亮之下：邻格的路径回合数、倒计时、飘字不被它盖住（A-6 验收）
 	constexpr int32 ZOrderCapitalBanner = 20;   // 选首都（A-4c）：横幅、悬停卡片在 HUD 之上，确认卡在布告之下
 	constexpr int32 ZOrderCapitalConfirm = 130;
-	constexpr int32 ZOrderChildPicker = 130;   // 亚当之子选人卡（A-4d），同确认卡一层
 	constexpr int32 ZOrderHud = 10;
 	constexpr int32 ZOrderWebLayer = 60;
 	constexpr int32 ZOrderVoiceBubbles = 8;     // 地图心声气泡（L9a-2）：城市横幅、产出图标之上，Slate 界面之下        // 网页界面层（L9a-1）：Slate 界面、顾问之上，暂停菜单、布告之下
@@ -180,7 +178,6 @@ void AXWDemoPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	RemoveWidget(CapitalBannerRoot);
 	RemoveWidget(CapitalCardRoot);
 	RemoveWidget(CapitalConfirmRoot);
-	RemoveWidget(ChildPickerRoot);
 	RemoveWidget(BattleQueueRoot);
 	RemoveWidget(BattleNoteRoot);
 	RemoveWidget(PersonPanelRoot);
@@ -826,8 +823,8 @@ int32 AXWDemoPlayerController::SimulatePointer(const FVector2D& ScreenPx, bool b
 
 FString AXWDemoPlayerController::DescribePointerAt(const FVector2D* ViewportPx) const
 {
-	FString Out = FString::Printf(TEXT("Pick-blocking switches: notice %d / story %d / menu %d / capital card %d / picker %d / right button held %d / mouse shown %d | choosing capital %d"),
-		bNoticeOpen, bStoryOpen, bPauseMenuOpen, bCapitalConfirmOpen, bChildPickOpen, IsInputKeyDown(EKeys::RightMouseButton), (bool)bShowMouseCursor, bCapitalPicking);
+	FString Out = FString::Printf(TEXT("Pick-blocking switches: notice %d / story %d / menu %d / capital card %d / right button held %d / mouse shown %d | choosing capital %d"),
+		bNoticeOpen, bStoryOpen, bPauseMenuOpen, bCapitalConfirmOpen, IsInputKeyDown(EKeys::RightMouseButton), (bool)bShowMouseCursor, bCapitalPicking);
 	if (!FSlateApplication::IsInitialized()) { return Out; }
 	FSlateApplication& App = FSlateApplication::Get();
 	FVector2D Abs = App.GetCursorPos();
@@ -859,7 +856,7 @@ void AXWDemoPlayerController::UpdateMapPointer()
 		if (FVector2D(NowX, NowY).Equals(SimulatedFromMouse, 1.0)) { return; }
 		bSimulatedPointer = false;
 	}
-	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bChildPickOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bBargainOpen || bPromoteOpen || bTrialOpen || bCraftOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
+	const bool bBlocked = bNoticeOpen || bStoryOpen || bPauseMenuOpen || bCapitalConfirmOpen || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bBargainOpen || bPromoteOpen || bTrialOpen || bCraftOpen || IsInputKeyDown(EKeys::RightMouseButton) || !bShowMouseCursor;
 	if (bBlocked || !GetMousePosition(MouseX, MouseY) || !IsCursorOverMap())
 	{
 		MapHighlights->Hover = INDEX_NONE;
@@ -1085,125 +1082,6 @@ void AXWDemoPlayerController::TickCapitalPick()
 	if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 }
 
-// ---------------------------------------------------------------------------
-// 亚当孕育第一人（玩家介入 A-4d）
-// ---------------------------------------------------------------------------
-
-void AXWDemoPlayerController::TickChildPick()
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	if (const FXWWorld* AdamWorld = Mode ? Mode->GetSimWorld() : nullptr)   // 孕育机会变多了：亚当说一句（C-4）
-	{
-		if (AdamWorld == LastAdamWorld && AdamWorld->AdamOffers > LastAdamOffers && AdamWorld->AdamChildrenBorn > 0) { PlayStory(TEXT("Adam.NewEra")); }
-		LastAdamOffers = AdamWorld->AdamOffers;
-		LastAdamWorld = AdamWorld;
-	}
-	const bool bNeed = Mode && Mode->GetYogStartStage() == AXWDemoGameMode::EYogStartStage::Child;
-	if (!bNeed)
-	{
-		if (bChildPickOpen && !bLaterChildPick) { CloseChildPicker(); }   // 开发命令生过了 / 读档（开局之后的孕育不收，C-4）
-		bAdamSpoke = false;
-		return;
-	}
-	if (bChildPickOpen || bStoryOpen || bNoticeOpen || StoryQueue.Num() > 0) { return; }   // 等布告、亚当的话播完
-	if (!bAdamSpoke)
-	{
-		bAdamSpoke = true;
-		PlayStory(TEXT("Adam.FirstPerson"));   // 亚当说一段（剧情表）；播完下一帧再弹选人卡
-		return;
-	}
-	OpenChildPicker();
-}
-
-void AXWDemoPlayerController::OpenChildPicker(bool bLater)
-{
-	const AXWDemoGameMode* Mode = GetDemoMode();
-	const FXWWorld* World = Mode ? Mode->GetSimWorld() : nullptr;
-	if (!World || !GEngine || !GEngine->GameViewport || bChildPickOpen) { return; }
-	if (bLater && World->AdamOffers <= 0) { ShowToast(XWText::Get(TEXT("Demo.NoAdamOffer")), true); return; }
-
-	// 候选（按地图种子定，永远是这几个）；百分位和普通人比（Default 模板）
-	TArray<FPerson> People;
-	XWYogStart::RollChildren(*World, People);
-	const FPersonTemplate& Ordinary = XWPersonTemplates::GetDefault();
-	TArray<FXWChildCandidate> Candidates;
-	for (const FPerson& P : People)
-	{
-		FXWChildCandidate& C = Candidates.AddDefaulted_GetRef();
-		C.Name = P.Name;
-		C.Gender = GetGenderName(P.Gender);
-		C.Age = P.Age;
-		C.ReasonCapacity = P.ReasonCapacity;
-		C.ReasonPercentile = Ordinary.ReasonCapacity.GetPercentile(P.ReasonCapacity);
-		for (int32 A = 0; A < (int32)EAttribute::Num; ++A)
-		{
-			C.AttributeNames.Add(GetAttributeName((EAttribute)A));
-			C.Growth.Add(P.Attributes.Growth[A]);
-			C.GrowthPercentile.Add(Ordinary.AttributeGrowth.GetPercentile(P.Attributes.Growth[A]));
-		}
-	}
-	if (Candidates.Num() == 0) { return; }
-
-	TWeakObjectPtr<AXWDemoPlayerController> WeakThis(this);
-	bLaterChildPick = bLater;
-	if (WebUI.IsValid())   // 网页选人卡（L9a-15）：候选给话题 child，选了回 child.confirm
-	{
-		WebChildCandidates = MoveTemp(Candidates);
-		WebChildPick = -1;
-		bChildPickOpen = true;
-		SetCameraLocked(true);
-		WebUI->RefreshSoon();
-		return;
-	}
-}
-
-void AXWDemoPlayerController::CloseChildPicker()
-{
-	if (!bChildPickOpen) { return; }
-	bChildPickOpen = false;
-	bLaterChildPick = false;
-	RemoveWidget(ChildPickerRoot);
-	RestoreInputAfterNotice();
-}
-
-void AXWDemoPlayerController::OnChildConfirmed(int32 Index, const FString& Name)
-{
-	AXWDemoGameMode* Mode = GetDemoMode();
-	if (!Mode) { return; }
-	FPersonHandle Born;
-	const EYogStartResult Result = Mode->BirthAdamChild(Index, Name, &Born);
-	if (Result != EYogStartResult::Ok)
-	{
-		ShowToast(FText::FromString(GetYogStartResultName(Result)), true);
-		return;
-	}
-	CloseChildPicker();
-	// 镜头对到刚生下的那个人（进了城就对城）
-	if (const FXWWorld* World = Mode->GetSimWorld())
-	{
-		const FPerson* P = World->GetEntities().FindPerson(Born);
-		if (P && P->IsOnMap()) { FocusCameraOnTile(P->TileIndex); }
-		else if (const FCity* City = World->GetCities().Find(World->GetCities().GetCityOf(Born))) { FocusCameraOnTile(City->CenterTile); }
-	}
-}
-
-bool AXWDemoPlayerController::PickChildForDev(int32 Index)
-{
-	if (bChildPickOpen && WebUI.IsValid() && WebChildCandidates.IsValidIndex(Index)) { WebChildPick = Index; WebUI->RefreshSoon(); return true; }   // 网页选人卡跟着换（L9a-15）
-	return false;
-}
-
-bool AXWDemoPlayerController::ConfirmChildForDev(const FString& Name)
-{
-	if (bChildPickOpen && WebUI.IsValid())   // 网页选人卡（L9a-15）：没挑过就是第一个，没给名字就用他自己的
-	{
-		const int32 Index = WebChildCandidates.IsValidIndex(WebChildPick) ? WebChildPick : 0;
-		if (!WebChildCandidates.IsValidIndex(Index)) { return false; }
-		OnChildConfirmed(Index, Name.IsEmpty() ? WebChildCandidates[Index].Name : Name.Left(XWWebOpeningTopic::MaxChildName));
-		return true;
-	}
-	return false;
-}
 
 // ---------------------------------------------------------------------------
 // 事件队列（玩家介入 A-5）
@@ -1217,7 +1095,6 @@ void AXWDemoPlayerController::CollectPlayerEvents(TArray<FPlayerEvent>& Out) con
 	if (!World) { return; }
 	// 开局两步在表现层
 	if (Mode->GetYogStartStage() == AXWDemoGameMode::EYogStartStage::Capital) { Out.Add(XWPlayerEvents::Make(TEXT("YogCapital"), FString())); }
-	if (Mode->GetYogStartStage() == AXWDemoGameMode::EYogStartStage::Child) { Out.Add(XWPlayerEvents::Make(TEXT("AdamChild"), FString())); }
 	const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(*World);
 	if (Yog.IsSet())
 	{
@@ -1251,7 +1128,6 @@ void AXWDemoPlayerController::GoToEvent(const FPlayerEvent& Event)
 	if (Event.Tile != INDEX_NONE) { FocusCameraOnTile(Event.Tile); }
 	if (Event.Kind == TEXT("Story")) { ShowAwaitingStories(); }                         // 剧情：再弹出来
 	else if ((Event.Kind == TEXT("BattleTurn") || Event.Kind == TEXT("Idle") || Event.Kind == TEXT("Downed")) && Event.Person.IsSet()) { SelectPerson(Event.Person); }   // 轮到出手（A-6b）、有人没命令（A-7c）、自己人倒下（B-d）：选中他
-	else if (Event.Kind == TEXT("AdamOffer")) { OpenChildPicker(true); }   // 亚当还能孕育：弹选人卡（C-4）
 	else if (Event.Kind == TEXT("Starving") && Event.City.IsSet()) { CityTabRequest = 2; ++CityTabSerial; SelectCity(Event.City); }   // 饿肚子：打开「人」页选谁（B-d）
 	else if (Event.Kind == TEXT("Oracle")) { OpenOraclePanel(); }   // 神谕待挑：打开神谕页（L9a-16 核对 Ready 时补的，原来只弹一句）
 	else if (Event.Kind == TEXT("Research")) { OpenStarChart(3); }   // 研究空了：打开星位图（A-9b）
@@ -2384,7 +2260,6 @@ void AXWDemoPlayerController::OnCityPanelEntry(int32 Index)
 	if (Entry.bCraft) { OpenCraft(CityPanelData.City); return; }   // 挂打造：打开打造弹窗（E-7f）
 	if (Entry.LibraryToggle.IsSet()) { CityLibraryOpen = CityLibraryOpen == Entry.LibraryToggle ? FItemHandle() : Entry.LibraryToggle; RefreshCityPanel(true); return; }   // 库页展开 / 收起（E-7c）
 	if (Entry.FocusTile != INDEX_NONE) { FocusCameraOnTile(Entry.FocusTile); return; }   // 区域页「看位置」（E-7a）
-	if (Entry.bAdamPicker) { OpenChildPicker(true); return; }   // 请亚当孕育（C-4）
 	if (Entry.ViewPerson.IsSet()) { SelectPerson(Entry.ViewPerson); return; }   // 城里的人：选中、看人物面板（E-6a）
 	if (Entry.bPlace) { BeginPlacement(Entry); return; }   // 区域、构筑神迹（A-8b）、出城（A-8d）、城出手瞄准（A-8e）：进入选格模式
 	if (!Entry.Confirm.IsEmpty())   // 杀光 / 迁徙：先确认（A-8e，用户定甲）
@@ -4008,7 +3883,6 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 
 	UpdateMapPointer();   // 鼠标选格（A-4b）：弹窗、菜单开着时它自己清掉悬停
 	TickCapitalPick();    // 选首都（A-4c）：开场播完自动进入，建好首都退出
-	TickChildPick();      // 亚当孕育第一人（A-4d）：布告关掉后亚当说话，再弹选人卡
 	TickUnitControl(DeltaTime);   // 选人与移动（A-6a）：右键单击下令、路径预览
 	TickMapLabels();              // 飘字（A-6c）
 	RefreshPersonPanel(false);    // 人物面板（A-7a）
@@ -4118,7 +3992,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 bool AXWDemoPlayerController::IsHotkeyBlocked() const
 {
 	return !WebPage.IsEmpty() || bStarChartOpen || bOracleOpen || bPolicyOpen || bDiploOpen || bDealOpen || bPromoteOpen || bTrialOpen || bCraftOpen || bNoticeLogOpen || bGameOverOpen
-		|| bCapitalPicking || bChildPickOpen || bCapitalConfirmOpen || bPlacing || PendingConfirm != nullptr;
+		|| bCapitalPicking || bCapitalConfirmOpen || bPlacing || PendingConfirm != nullptr;
 }
 
 FString AXWDemoPlayerController::HandleHotkey(FName Key, bool& bOutOk)

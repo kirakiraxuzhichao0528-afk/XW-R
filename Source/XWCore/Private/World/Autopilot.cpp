@@ -315,13 +315,6 @@ bool Begin(FXWWorld& World)
 	if (Sites.Num() == 0) { UE_LOG(LogTemp, Error, TEXT("[XW.Auto] no recommended site for the Yog capital")); return false; }
 	const EYogStartResult Found = XWYogStart::Found(World, Sites[0], XWYogStart::SuggestCityName(World));
 	if (Found != EYogStartResult::Ok) { UE_LOG(LogTemp, Error, TEXT("[XW.Auto] cannot found the Yog capital: %s"), GetYogStartResultId(Found)); return false; }
-	TArray<FPerson> Children;
-	XWYogStart::RollChildren(World, Children);
-	if (Children.Num() > 0)
-	{
-		const EYogStartResult Born = XWYogStart::BirthChild(World, 0, Children[0].Name);   // 开局一律第一项（用户定 1 乙）
-		if (Born != EYogStartResult::Ok) { UE_LOG(LogTemp, Warning, TEXT("[XW.Auto] Adam child not born: %s"), GetYogStartResultId(Born)); }
-	}
 	World.bAutopilot = true;
 	FXWCommand C;
 	C.Verb = ECommandVerb::SetInnerVoice;

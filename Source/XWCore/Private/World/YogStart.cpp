@@ -31,8 +31,6 @@ const TCHAR* GetYogStartResultId(EYogStartResult Result)
 	case EYogStartResult::BadSite:        return TEXT("BadSite");
 	case EYogStartResult::EmptyName:      return TEXT("EmptyName");
 	case EYogStartResult::NoCivilization: return TEXT("NoCivilization");
-	case EYogStartResult::ChildBorn:      return TEXT("ChildBorn");
-	case EYogStartResult::BadIndex:       return TEXT("BadIndex");
 	case EYogStartResult::NoRoom:         return TEXT("NoRoom");
 	default:                              return TEXT("?");
 	}
@@ -48,8 +46,6 @@ const TCHAR* GetYogStartResultName(EYogStartResult Result)
 	case EYogStartResult::BadSite:        return XWText::Ptr(TEXT("Enum.EYogStartResult.BadSite"));
 	case EYogStartResult::EmptyName:      return XWText::Ptr(TEXT("Enum.EYogStartResult.EmptyName"));
 	case EYogStartResult::NoCivilization: return XWText::Ptr(TEXT("Enum.EYogStartResult.NoCivilization"));
-	case EYogStartResult::ChildBorn:      return XWText::Ptr(TEXT("Enum.EYogStartResult.ChildBorn"));
-	case EYogStartResult::BadIndex:       return XWText::Ptr(TEXT("Enum.EYogStartResult.BadIndex"));
 	case EYogStartResult::NoRoom:         return XWText::Ptr(TEXT("Enum.EYogStartResult.NoRoom"));
 	default:                              return TEXT("?");
 	}
@@ -197,6 +193,42 @@ EYogStartResult CheckFound(const FXWWorld& World, int32 Tile, const FString& Cit
 	return EYogStartResult::Ok;
 }
 
+/** 亚当给首都生下第一人（`AdamChild` 模板，种子固定；2026-11-07 起开局自动生，原来三选一，D1-5） */
+static EYogStartResult BirthFirstPerson(FXWWorld& World, FCivilizationHandle Civ)
+{
+	const FPersonTemplate* Template = XWPersonTemplates::Find(FName(ChildTemplate));
+	if (!Template) { return EYogStartResult::NoCivilization; }
+	FRandomStream Stream = StartStream(World, 2);   // 同原来开局那一批的第一个
+	const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
+	if (!Capital) { return EYogStartResult::NoCivilization; }
+	const int32 Tile = FindChildTile(World, Capital->CenterTile);   // 城外没地方就进城（C-4）
+
+	FPerson Person = XWPersonTemplates::Roll(*Template, Stream);
+	Person.State = Tile != INDEX_NONE ? EPersonState::OnMap : EPersonState::InCity;
+	Person.TileIndex = INDEX_NONE;
+	Person.MovementLeft = Person.MaxMovement;
+	Person.bAdamChild = true;   // 人页、人物面板标出来（A-8f）
+	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
+	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口（重做落地 1c）
+	XWKin::SetAdamAsParent(World, Child);   // 亲属记亚当为父母、推算时跳过（第一版落地 L5c）
+	const bool bPlaced = Child.IsSet() && (Tile != INDEX_NONE
+		? World.PlacePersonAt(Child, Tile)
+		: World.GetCities().AddCitizen(World.GetCities().GetCapitalOf(Civ), Child, World.GetEntities()));
+	if (!bPlaced)
+	{
+		if (Child.IsSet()) { World.GetEntities().RemovePerson(Child); }
+		return EYogStartResult::NoRoom;
+	}
+	if (FPerson* Spawned = World.GetEntities().FindPerson(Child)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
+	XWEvents::Signal(World, TEXT("Born"), Child);   // 碎片剧情（同亚当生人）
+	World.RefreshAllKnowledge();
+	if (const FPerson* P = World.GetEntities().FindPerson(Child))
+	{
+		UE_LOG(LogTemp, Display, TEXT("[XW] Adam bore %s (reason capacity %.0f), standing at tile %d"), *P->Name, P->ReasonCapacity, Tile);
+	}
+	return EYogStartResult::Ok;
+}
+
 EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FCivilizationHandle* OutCiv)
 {
 	const FString CityName = InCityName.TrimStartAndEnd();
@@ -253,10 +285,11 @@ EYogStartResult Found(FXWWorld& World, int32 Tile, const FString& InCityName, FC
 		return EYogStartResult::BadSite;
 	}
 	World.RefreshAllKnowledge();
-	World.AdamOffers = 0;
-	World.AdamOfferEras.Reset();
-	World.AdamChildrenBorn = 0;
-	if (World.GetEntities().FindCivilization(Civ)) { OfferAdamChild(World, (int32)XWEra::GetEra(World)); }   // 开局那一个算这个时代的（C-4）
+	// 亚当当场给首都生下第一人（2026-11-07 起不再三选一、不再每个时代孕育，D1-5；B1 换成亚当按粮食生人）
+	if (const EYogStartResult Born = BirthFirstPerson(World, Civ); Born != EYogStartResult::Ok)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[XW] Adam could not bear the first person: %s"), GetYogStartResultId(Born));
+	}
 	UE_LOG(LogTemp, Display, TEXT("[XW] Yog civilization %s born: %s founded the capital at tile %d"), *CityName, *Def.Name, Tile);
 	if (OutCiv) { *OutCiv = Civ; }
 	return EYogStartResult::Ok;
@@ -281,74 +314,10 @@ void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles)
 	}
 }
 
-void RollChildren(const FXWWorld& World, TArray<FPerson>& Out)
-{
-	Out.Reset();
-	const FPersonTemplate* Template = XWPersonTemplates::Find(FName(ChildTemplate));
-	if (!Template) { return; }
-	FRandomStream Stream = StartStream(World, 2 + 1000 * World.AdamChildrenBorn);   // 第几次换一批（开局那一次同以前，C-4）
-	for (int32 I = 0; I < FMath::Max(1, World.YogStartParams.ChildCandidates); ++I) { Out.Add(XWPersonTemplates::Roll(*Template, Stream)); }
-}
 
-bool OfferAdamChild(FXWWorld& World, int32 Era)
-{
-	if (World.AdamOfferEras.Contains(Era)) { return false; }
-	World.AdamOfferEras.Add(Era);
-	++World.AdamOffers;
-	UE_LOG(LogTemp, Display, TEXT("[XW] Adam can bear another person (era %d, %d stored)"), Era, World.AdamOffers);
-	return true;
-}
-
-EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FPersonHandle* OutPerson)
-{
-	const FCivilizationHandle Civ = FindYogCivilization(World);
-	if (!Civ.IsSet()) { return EYogStartResult::NoCivilization; }
-	if (World.AdamOffers <= 0) { return EYogStartResult::ChildBorn; }   // 没有孕育机会了（C-4）
-	TArray<FPerson> Candidates;
-	RollChildren(World, Candidates);
-	if (!Candidates.IsValidIndex(Index)) { return EYogStartResult::BadIndex; }
-	const FCity* Capital = World.GetCities().Find(World.GetCities().GetCapitalOf(Civ));
-	if (!Capital) { return EYogStartResult::NoCivilization; }
-	const int32 Tile = FindChildTile(World, Capital->CenterTile);   // 城外没地方就进城（C-4）
-
-	FPerson Person = Candidates[Index];
-	if (!Name.TrimStartAndEnd().IsEmpty()) { Person.Name = Name.TrimStartAndEnd(); }
-	Person.State = Tile != INDEX_NONE ? EPersonState::OnMap : EPersonState::InCity;
-	Person.TileIndex = INDEX_NONE;
-	Person.MovementLeft = Person.MaxMovement;
-	Person.bAdamChild = true;   // 人页、人物面板标出来（A-8f）
-	const FPersonHandle Child = World.GetEntities().AddPerson(Civ, MoveTemp(Person));
-	if (Child.IsSet()) { XWStances::SetBelief(World, Child, World.GetGods().FindPlayerGod(), TEXT("Start")); }   // 亚当之子信犹格：登记之后走立场入口（重做落地 1c）
-	XWKin::SetAdamAsParent(World, Child);   // 亲属记亚当为父母、推算时跳过（第一版落地 L5c）
-	const bool bPlaced = Child.IsSet() && (Tile != INDEX_NONE
-		? World.PlacePersonAt(Child, Tile)
-		: World.GetCities().AddCitizen(World.GetCities().GetCapitalOf(Civ), Child, World.GetEntities()));
-	if (!bPlaced)
-	{
-		if (Child.IsSet()) { World.GetEntities().RemovePerson(Child); }
-		return EYogStartResult::NoRoom;
-	}
-	--World.AdamOffers;
-	++World.AdamChildrenBorn;
-	if (FPerson* Spawned = World.GetEntities().FindPerson(Child)) { XWReason::DrawCapacityFromPool(*Spawned, World.GetReasonPool()); }
-	XWEvents::Signal(World, TEXT("Born"), Child);   // 碎片剧情（同亚当生人）
-	World.RefreshAllKnowledge();
-	if (const FPerson* P = World.GetEntities().FindPerson(Child))
-	{
-		UE_LOG(LogTemp, Display, TEXT("[XW] Adam bore %s (reason capacity %.0f), standing at tile %d"), *P->Name, P->ReasonCapacity, Tile);
-	}
-	if (OutPerson) { *OutPerson = Child; }
-	return EYogStartResult::Ok;
-}
 
 namespace
 {
-	/** 世界进入新时代：犹格文明已经在了就让亚当孕育一人（C-4；重做落地 3a 起按全世界的时代，听世界事件） */
-	void YogOnEvent(FXWWorld& World, const FWorldEvent& Event)
-	{
-		if (Event.Kind == EWorldEventKind::EraChanged && FindYogCivilization(World).IsSet()) { OfferAdamChild(World, Event.Count); }
-	}
-
 	/** 主角死了：灭亡结局（第一版落地 L2d，用户定；城丢光、人散了都不算）。死因细分与本朝史在 L8a */
 	void YogOnDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
 	{
@@ -363,7 +332,7 @@ namespace
 			Killer ? TEXT(", by ") : TEXT(""), Killer ? *Killer->Name : TEXT(""));
 	}
 
-	FXWEventListenerRegistrar GYogListener(&YogOnEvent, nullptr, &YogOnDeath);
+	FXWEventListenerRegistrar GYogListener(nullptr, nullptr, &YogOnDeath);
 }
 
 } // namespace XWYogStart

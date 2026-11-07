@@ -6,7 +6,6 @@
 
 ```mermaid
 flowchart LR
-  UI_AdamChildPicker["亚当之子选人卡<br/>UI.AdamChildPicker"]
   UI_BargainCard["讨价还价卡<br/>UI.BargainCard"]
   UI_BattleBar["出手顺序条<br/>UI.BattleBar"]
   UI_CapitalPicker["选首都<br/>UI.CapitalPicker"]
@@ -49,7 +48,6 @@ flowchart LR
   classDef redo fill:#fde2c8,stroke:#d9822b
   classDef drop fill:#eeeeee,stroke:#999999,stroke-dasharray:4 3,color:#777777
   classDef tbd stroke-dasharray:4 3
-  class UI_AdamChildPicker tbd
   class UI_BattleBar redo
   class UI_CityPanel redo
   class UI_CraftPanel tbd

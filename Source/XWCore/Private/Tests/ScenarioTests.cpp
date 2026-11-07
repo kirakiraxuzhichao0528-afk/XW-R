@@ -3621,18 +3621,13 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("YogChild"))
 		{
-			// 亚当孕育第一人（A-4a）：{"Do":"YogChild","Index":0,"Name":"名字（可省）","As":"Id","Expect":"可以"}
-			int32 Pick = 0;
-			S.TryGetNumberField(TEXT("Index"), Pick);
-			FString Name;
-			S.TryGetStringField(TEXT("Name"), Name);
+			// 亚当在建首都时生下的第一人（2026-11-07 起自动生，D1-5）：{"Do":"YogChild","As":"Id"}
+			const FCivilizationHandle Yog = XWYogStart::FindYogCivilization(Run.World);
 			FPersonHandle Child;
-			const EYogStartResult Got = XWYogStart::BirthChild(Run.World, Pick, Name, &Child);
-			FString Expect = GetYogStartResultId(EYogStartResult::Ok);
-			S.TryGetStringField(TEXT("Expect"), Expect);
-			if (Expect != GetYogStartResultId(Got)) { Run.Fail(Index, FString::Printf(TEXT("spawn Child of Adam expected '%s', got '%s'"), *Expect, GetYogStartResultName(Got))); return; }
+			Run.World.GetEntities().ForEachPerson([&Child, Yog](FPersonHandle H, const FPerson& P) { if (!Child.IsSet() && P.bAdamChild && P.Civilization == Yog) { Child = H; } });
+			if (!Child.IsSet()) { Run.Fail(Index, TEXT("Adam bore nobody when the capital was founded")); return; }
 			FString As;
-			if (Got == EYogStartResult::Ok && S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Child); }
+			if (S.TryGetStringField(TEXT("As"), As)) { Run.People.Add(As, Child); }
 		}
 		else if (Do == TEXT("Nest"))
 		{

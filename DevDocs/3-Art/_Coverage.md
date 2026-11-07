@@ -44,7 +44,7 @@
 | [BASE.Vision](../2-Systems/NATIONS/视野与认知.md) | NATIONS | 在跑 | 重做 | — | [ART.MapRenderer](Visual/地图渲染器.md) | 没有界面展示 |
 | [LAND.Diplomacy](../2-Systems/NATIONS/外交.md) | NATIONS | 在跑 | 重做 | [UI.DealTable](UI/谈判桌.md)、[UI.DiploPanel](UI/外交面板.md) | — |  |
 | [LAND.Monsters](../2-Systems/NATIONS/怪物.md) | NATIONS | 在跑 | 保留 | — | — | 没有界面展示 |
-| [YOG.CivBirth](../2-Systems/GODS/开局与建国.md) | GODS | 在跑 | 重做 | [UI.AdamChildPicker](UI/亚当之子选人卡.md)、[UI.CapitalPicker](UI/选首都.md) | — |  |
+| [YOG.CivBirth](../2-Systems/GODS/开局与建国.md) | GODS | 在跑 | 重做 | [UI.CapitalPicker](UI/选首都.md) | — |  |
 | [YOG.Faith](../2-Systems/GODS/信仰.md) | GODS | 部分 | 保留 | [UI.PolicyPanel](UI/政令面板.md) | — |  |
 | [YOG.Gaze](../2-Systems/GODS/神注视.md) | GODS | 部分 | 重做 | — | — |  |
 | [YOG.Gods](../2-Systems/GODS/神.md) | GODS | 在跑 | 重做 | — | — | 没有界面展示 |

@@ -103,7 +103,6 @@ Demo.LeftCity,{Name}：都市を出た
 Demo.ModelThinking,モデル思考中…
 Demo.ModelThinkingStart,モデル思考中…
 Demo.NextEvent,次のイベント（{Count}）
-Demo.NoAdamOffer,アダムは今はもう産めない（新しい時代に入るたびにもう一度頼める）
 Demo.NoIncomingDeal,この提案はもう取り下げられている
 Demo.NoSelection,誰も選択していない
 Demo.NoWorld,世界がない
@@ -163,7 +162,6 @@ Demo.WonderBuilt,「{City}」が構築神跡「{Wonder}」を完成させた
 Demo.WorkStarted,{Name}：耕作を始めた
 Demo.WorkThis,このマスを耕す：{Yields}
 Demo.YogStartCapital,まず首都を選ぶ
-Demo.YogStartChild,まずアダムに最初の一人を産ませる
 GameOver.CauseSlain,{Who}は{Slayer}の手にかかって死んだ。
 GameOver.CauseOldAge,{Who}は天寿を全うした。
 GameOver.CauseSacrifice,{Who}は生贄に捧げられた。

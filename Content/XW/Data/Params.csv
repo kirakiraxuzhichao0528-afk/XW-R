@@ -644,7 +644,6 @@ Gaze,LustInside,0.5,神注视（3c-2b，用户定）：色欲婚内（对配偶�
 Gaze,WorshipInside,0.5,神注视：被膜拜里本国人的敬重与怀念按这个比例算，外国人算满
 Gaze,BoonLine,40,神注视：被注视过、且现在的注视度 ≥ 这个，四维恩赐生效（≥ Line 再加特色）；不喂约 3 年掉下去
 Gaze,FaithOnGaze,20,神注视：被注视那一刻，对这位神的信仰度加几（代价：被拉向这位神）
-YogStart,ChildCandidates,3,开局亚当孕育第一人时给玩家几个候选（玩家介入 A-4a，2026-10-09 用户定 3）
 YogStart,RecommendedSites,5,选首都时标几个推荐城址（城址分最高的几格；2026-10-09 用户定 5）
 YogStart,GraceTurns,20,开局宽限：前几回合别国不对犹格文明宣战、巢穴的斥候不盯犹格的城（第一版落地 L8a，用户定乙）
 Oracle,FirstTurn,10,神谕：第一条主线最早哪一回合来（第一版落地 L5b，占位）

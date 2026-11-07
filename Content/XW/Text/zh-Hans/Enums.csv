@@ -966,9 +966,7 @@ Enum.EYieldType.Production,生产力
 Enum.EYieldType.Science,科技
 
 Enum.EYogStartResult.AlreadyFounded,犹格文明已存在
-Enum.EYogStartResult.BadIndex,没有这个候选
 Enum.EYogStartResult.BadSite,该地块不能建城
-Enum.EYogStartResult.ChildBorn,亚当之子已诞生
 Enum.EYogStartResult.EmptyName,城名是空的
 Enum.EYogStartResult.NoCivilization,尚无犹格文明，请先选择首都
 Enum.EYogStartResult.NoPlayerGod,神谱里没有犹格

@@ -46,7 +46,6 @@
 | `XW:Render/XWReasonTree` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWRenderParamTable` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `XW:Render/XWWonderLook` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
-| `XW:UI/SXWAdamChildPicker` | [UI.AdamChildPicker](../3-Art/UI/亚当之子选人卡.md) |
 | `XW:UI/SXWBargainCard` | [UI.BargainCard](../3-Art/UI/讨价还价卡.md) |
 | `XW:UI/SXWBattleBar` | [UI.BattleBar](../3-Art/UI/出手顺序条.md) |
 | `XW:UI/SXWCapitalPicker` | [UI.CapitalPicker](../3-Art/UI/选首都.md) |
@@ -90,7 +89,7 @@
 | `XW:UI/XWWebTopicsExplore` | [UI.TrialPanel](../3-Art/UI/闯关弹窗.md) |
 | `XW:UI/XWWebTopicsLog` | [UI.LogPanel](../3-Art/UI/日志面板.md) |
 | `XW:UI/XWWebTopicsMarket` | [UI.Market](../3-Art/UI/集市.md) |
-| `XW:UI/XWWebTopicsOpening` | [UI.AdamChildPicker](../3-Art/UI/亚当之子选人卡.md)、[UI.CapitalPicker](../3-Art/UI/选首都.md) |
+| `XW:UI/XWWebTopicsOpening` | [UI.CapitalPicker](../3-Art/UI/选首都.md) |
 | `XW:UI/XWWebTopicsOracle` | [UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md) |
 | `XW:UI/XWWebTopicsPerson` | [UI.PersonPanel](../3-Art/UI/人物面板.md) |
 | `XW:UI/XWWebTopicsPromote` | [UI.CraftPanel](../3-Art/UI/打造弹窗.md)、[UI.PromotePanel](../3-Art/UI/晋升弹窗.md) |
@@ -450,14 +449,14 @@
 | `Text/zh-Hans/MapGenParams.csv` | [LAND.MapGen](WORLD/地图生成.md) |
 | `Text/zh-Hans/Menu.csv` | [BASE.Shell](META/游戏流程.md)、[UI.LoadPage](../3-Art/UI/读档页.md)、[UI.MainMenu](../3-Art/UI/主菜单.md)、[UI.NewGameWizard](../3-Art/UI/开局向导.md)、[UI.SavePage](../3-Art/UI/存档页.md) |
 | `Text/zh-Hans/Names.csv` | [BASE.Person](SOCIETY/人.md) |
-| `Text/zh-Hans/Panels.csv` | [UI.AdamChildPicker](../3-Art/UI/亚当之子选人卡.md)、[UI.BargainCard](../3-Art/UI/讨价还价卡.md)、[UI.CapitalPicker](../3-Art/UI/选首都.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.CraftPanel](../3-Art/UI/打造弹窗.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PromotePanel](../3-Art/UI/晋升弹窗.md) |
+| `Text/zh-Hans/Panels.csv` | [UI.BargainCard](../3-Art/UI/讨价还价卡.md)、[UI.CapitalPicker](../3-Art/UI/选首都.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.CraftPanel](../3-Art/UI/打造弹窗.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PromotePanel](../3-Art/UI/晋升弹窗.md) |
 | `Text/zh-Hans/Prompt.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Text/zh-Hans/RenderParams.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Text/zh-Hans/Settings.csv` | [BASE.Shell](META/游戏流程.md)、[UI.Settings](../3-Art/UI/设置.md) |
 | `Text/zh-Hans/Skills.csv` | [OUTER.Skills](GROWTH/术式.md) |
 | `Text/zh-Hans/Story.csv` | [BASE.Story](STORY/剧情引擎.md) |
 | `Text/zh-Hans/Voice.csv` | [UI.MapOverlay](../3-Art/UI/地图叠加层.md) |
-| `Text/zh-Hans/Web.csv` | [UI.AdamChildPicker](../3-Art/UI/亚当之子选人卡.md)、[UI.CapitalPicker](../3-Art/UI/选首都.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.CraftPanel](../3-Art/UI/打造弹窗.md)、[UI.DealTable](../3-Art/UI/谈判桌.md)、[UI.Dialogue](../3-Art/UI/召见对话框.md)、[UI.DiploPanel](../3-Art/UI/外交面板.md)、[UI.GameOver](../3-Art/UI/失败画面.md)、[UI.LogPanel](../3-Art/UI/日志面板.md)、[UI.MainMenu](../3-Art/UI/主菜单.md)、[UI.MapOverlay](../3-Art/UI/地图叠加层.md)、[UI.Market](../3-Art/UI/集市.md)、[UI.NewGameWizard](../3-Art/UI/开局向导.md)、[UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PolicyPanel](../3-Art/UI/政令面板.md)、[UI.PromotePanel](../3-Art/UI/晋升弹窗.md)、[UI.SackChoice](../3-Art/UI/城破处置.md)、[UI.Settings](../3-Art/UI/设置.md)、[UI.StarChart](../3-Art/UI/星位图.md)、[UI.StoryView](../3-Art/UI/剧情界面.md)、[UI.TrialPanel](../3-Art/UI/闯关弹窗.md)、[UI.WebLayer](../3-Art/UI/网页界面层.md) |
+| `Text/zh-Hans/Web.csv` | [UI.CapitalPicker](../3-Art/UI/选首都.md)、[UI.CityPanel](../3-Art/UI/城市面板.md)、[UI.CraftPanel](../3-Art/UI/打造弹窗.md)、[UI.DealTable](../3-Art/UI/谈判桌.md)、[UI.Dialogue](../3-Art/UI/召见对话框.md)、[UI.DiploPanel](../3-Art/UI/外交面板.md)、[UI.GameOver](../3-Art/UI/失败画面.md)、[UI.LogPanel](../3-Art/UI/日志面板.md)、[UI.MainMenu](../3-Art/UI/主菜单.md)、[UI.MapOverlay](../3-Art/UI/地图叠加层.md)、[UI.Market](../3-Art/UI/集市.md)、[UI.NewGameWizard](../3-Art/UI/开局向导.md)、[UI.OraclePanel](../3-Art/UI/献祭与神谕面板.md)、[UI.PersonPanel](../3-Art/UI/人物面板.md)、[UI.PolicyPanel](../3-Art/UI/政令面板.md)、[UI.PromotePanel](../3-Art/UI/晋升弹窗.md)、[UI.SackChoice](../3-Art/UI/城破处置.md)、[UI.Settings](../3-Art/UI/设置.md)、[UI.StarChart](../3-Art/UI/星位图.md)、[UI.StoryView](../3-Art/UI/剧情界面.md)、[UI.TrialPanel](../3-Art/UI/闯关弹窗.md)、[UI.WebLayer](../3-Art/UI/网页界面层.md) |
 | `Text/zh-Hans/YogAbilities.csv` | [COURT.Authority](COURT/王的威望与权能.md) |
 
 ## 资产目录

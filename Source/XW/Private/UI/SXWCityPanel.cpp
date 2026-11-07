@@ -360,17 +360,6 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		}
 	}
 
-	// 请亚当孕育（C-4）：首都才有，开局那一个生过之后
-	if (City->bIsCapital && World.AdamChildrenBorn > 0)
-	{
-		FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-		E.Page = 2;
-		SetGroup(E, TEXT("Adam"));
-		E.Label = XWText::Fmt(TEXT("CityPanel.AdamOffer"), TEXT("Count"), XWText::Int(World.AdamOffers));
-		E.bAdamPicker = true;
-		E.bEnabled = World.AdamOffers > 0;
-		E.Reason = E.bEnabled ? FString() : XWText::Str(TEXT("CityPanel.AdamUnavailable"));
-	}
 
 	// 人（A-8d）：城里每人一行；「出城」选一格出去（这一步只做出城，用户定甲）
 	{

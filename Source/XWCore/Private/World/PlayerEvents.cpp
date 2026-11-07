@@ -267,7 +267,6 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 	}
 
 	// 亚当还能孕育（C-4）：开局那一个生过之后的机会，只提醒、攒着不过期
-	if (World.AdamChildrenBorn > 0 && World.AdamOffers > 0) { Out.Add(Make(TEXT("AdamOffer"), FString(), World.AdamOffers)); }
 
 	// 先不管的、已派人去救的：降成提醒（B-d）
 	for (FPlayerEvent& E : Out)

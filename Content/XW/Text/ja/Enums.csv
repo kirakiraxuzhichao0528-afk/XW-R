@@ -867,9 +867,7 @@ Enum.EYieldType.Gold,金貨
 Enum.EYieldType.Production,生産力
 Enum.EYieldType.Science,科学
 Enum.EYogStartResult.AlreadyFounded,ヨグの文明はすでにある
-Enum.EYogStartResult.BadIndex,その候補はない
 Enum.EYogStartResult.BadSite,このマスには都市を築けない
-Enum.EYogStartResult.ChildBorn,アダムの子はすでに生まれた
 Enum.EYogStartResult.EmptyName,都市名が空
 Enum.EYogStartResult.NoCivilization,まだヨグの文明がない。先に首都を選ぶ
 Enum.EYogStartResult.NoPlayerGod,神々の系譜にヨグがいない

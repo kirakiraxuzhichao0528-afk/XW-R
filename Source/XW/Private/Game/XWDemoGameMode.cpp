@@ -367,11 +367,11 @@ void AXWDemoGameMode::StepTurn()
 		}
 		return;
 	}
-	if (IsYogStartPending())   // 开局还没选首都 / 亚当之子还没生（A-4a）：先做完
+	if (IsYogStartPending())   // 开局还没选首都（A-4a）：先做完
 	{
 		if (AXWDemoPlayerController* PC = Cast<AXWDemoPlayerController>(GetWorld()->GetFirstPlayerController()))
 		{
-			PC->ShowToast(YogStartStage == EYogStartStage::Capital ? XWText::Get(TEXT("Demo.YogStartCapital")) : XWText::Get(TEXT("Demo.YogStartChild")), true);
+			PC->ShowToast(XWText::Get(TEXT("Demo.YogStartCapital")), true);
 		}
 		QueuedTurns = 0;
 		return;
@@ -441,9 +441,9 @@ EYogStartResult AXWDemoGameMode::FoundYogCapital(int32 Tile, const FString& City
 	if (YogStartStage != EYogStartStage::Capital) { return EYogStartResult::AlreadyFounded; }
 	const EYogStartResult Result = XWYogStart::Found(*World, Tile, CityName);
 	if (Result != EYogStartResult::Ok) { return Result; }
-	YogStartStage = EYogStartStage::Child;
+	YogStartStage = EYogStartStage::None;   // 亚当之子建首都时自动生（2026-11-07，D1-5），开局完了
 	RefreshView();
-	// 镜头对到首都（之后亚当之子也站在这一带）
+	// 镜头对到首都（亚当之子也站在这一带）
 	APlayerController* FirstPC = GetWorld()->GetFirstPlayerController();
 	if (AXWMapCameraPawn* Pawn = FirstPC ? Cast<AXWMapCameraPawn>(FirstPC->GetPawn()) : nullptr; Pawn && Renderer)
 	{
@@ -458,16 +458,6 @@ EYogStartResult AXWDemoGameMode::FoundYogCapital(int32 Tile, const FString& City
 	return Result;
 }
 
-EYogStartResult AXWDemoGameMode::BirthAdamChild(int32 Index, const FString& Name, FPersonHandle* OutPerson)
-{
-	if (!World.IsValid()) { return EYogStartResult::NoCivilization; }
-	if (YogStartStage == EYogStartStage::Capital) { return EYogStartResult::NoCivilization; }
-	const EYogStartResult Result = XWYogStart::BirthChild(*World, Index, Name, OutPerson);
-	if (Result != EYogStartResult::Ok) { return Result; }
-	YogStartStage = EYogStartStage::None;
-	RefreshView();
-	return Result;
-}
 
 void AXWDemoGameMode::PumpTurns()
 {

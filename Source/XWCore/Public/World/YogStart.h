@@ -22,8 +22,6 @@ struct FProtagonistDef
 /** 开局的数值（`Params.csv` 的 YogStart 段） */
 struct FYogStartParams
 {
-	/** 亚当孕育第一人时给几个候选（用户 2026-10-09 定 3） */
-	int32 ChildCandidates = 3;
 	/** 选首都时标几个推荐城址（用户 2026-10-09 定 5） */
 	int32 RecommendedSites = 5;
 	/** 开局宽限（第一版落地 L8a，用户定乙）：前几回合别国不对犹格文明宣战、巢穴的斥候不盯犹格的城 */
@@ -44,10 +42,6 @@ enum class EYogStartResult : uint8
 	EmptyName,
 	/** 还没有犹格文明（先选首都） */
 	NoCivilization,
-	/** 亚当之子已经生过了 */
-	ChildBorn,
-	/** 没有这个候选 */
-	BadIndex,
 	/** 首都旁边找不到能站的空格 */
 	NoRoom,
 	Num
@@ -92,13 +86,7 @@ namespace XWYogStart
 	 */
 	XWCORE_API void RecommendSites(const FXWWorld& World, int32 Count, TArray<int32>& OutTiles);
 
-	/** 亚当之子的候选（还没进世界、没划理性），个数见 `FYogStartParams::ChildCandidates` */
-	XWCORE_API void RollChildren(const FXWWorld& World, TArray<FPerson>& Out);
-
-	/** 生下第 Index 个候选（从 0 数）：Name 不空就改名；放到首都旁边的空格，属于犹格文明 */
-	XWCORE_API EYogStartResult BirthChild(FXWWorld& World, int32 Index, const FString& Name, FPersonHandle* OutPerson = nullptr);
 
 
-	/** 亚当给一次孕育机会（这个时代给过就不再给；C-4）。返回给没给 */
-	XWCORE_API bool OfferAdamChild(FXWWorld& World, int32 Era);
+
 }

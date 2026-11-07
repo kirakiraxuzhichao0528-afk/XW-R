@@ -30,8 +30,6 @@ CapitalPicker.ScoreRank,{Score}（おすすめ {Rank} 位）
 CapitalPicker.Terrain,地形
 CapitalPicker.Water,水
 CapitalPicker.Yields,産出
-CityPanel.AdamOffer,アダムに一人産んでもらう（残り {Count} 回）
-CityPanel.AdamUnavailable,アダムは今はもう産めない（新しい時代に入るたびにもう一度頼める）
 CityPanel.Adjacency,隣接ボーナス：{Bonus}
 CityPanel.AdjacencyNone,隣接ボーナス：なし
 CityPanel.AimLabel,攻撃（射程内の敵を選ぶ）

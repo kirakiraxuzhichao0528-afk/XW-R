@@ -99,15 +99,13 @@ public:
 	 * 开局还差哪一步（玩家介入 A-4a）：真开局从「选首都」开始，建好首都是「亚当之子」，生下来就完了。
 	 * 差着的时候不让结束回合、不让存档。不进存档：读档进来就是完了的
 	 */
-	enum class EYogStartStage : uint8 { None, Capital, Child };
+	enum class EYogStartStage : uint8 { None, Capital };
 	EYogStartStage GetYogStartStage() const { return YogStartStage; }
 	bool IsYogStartPending() const { return YogStartStage != EYogStartStage::None; }
 
-	/** 选首都：犹格文明诞生（`XWYogStart::Found`），弹布告「犹格文明诞生」，进入「亚当之子」 */
+	/** 选首都：犹格文明诞生（`XWYogStart::Found`，亚当当场生下第一人），弹布告「犹格文明诞生」，开局完了 */
 	EYogStartResult FoundYogCapital(int32 Tile, const FString& CityName);
 
-	/** 亚当孕育第一人：生下第 Index 个候选（`XWYogStart::BirthChild`），开局完了 */
-	EYogStartResult BirthAdamChild(int32 Index, const FString& Name, FPersonHandle* OutPerson = nullptr);
 
 	// --- ⭐⭐ 布告日志（NB.2）------------------------------------------
 	//

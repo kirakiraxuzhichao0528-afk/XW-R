@@ -70,7 +70,6 @@ Demo.Loaded,已读取存档
 Demo.ModelThinking,大模型思考中…
 Demo.ModelThinkingStart,大模型思考中…
 Demo.NextEvent,下一个事件（{Count}）
-Demo.NoAdamOffer,亚当现在没法再孕育了（每进一个新时代能再请一次）
 Demo.NoIncomingDeal,这份提议已经不在了
 Demo.NoSelection,未选中人物
 Demo.NoWorld,世界未加载
@@ -136,7 +135,6 @@ Demo.WonderBuilt,「{City}」建成了构筑神迹「{Wonder}」
 Demo.WorkStarted,{Name}：开始劳作
 Demo.WorkThis,在此劳作：{Yields}
 Demo.YogStartCapital,先选首都
-Demo.YogStartChild,先让亚当孕育第一人
 
 GameOver.CauseSlain,{Who}死于{Slayer}之手。
 GameOver.CauseOldAge,{Who}寿终。

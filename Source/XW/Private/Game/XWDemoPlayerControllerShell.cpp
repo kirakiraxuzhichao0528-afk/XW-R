@@ -1,7 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 // 外壳与弹窗的网页话题与动作（第一版落地 L9a-15）：晋升、打造、选首都、选人卡、暂停菜单（存读档、设置、光照与天空）。
-// 状态照旧在控制器手里（`PromoteState`、`CraftState`、`bCapitalPicking`、`bChildPickOpen`……），这里只把它们登记成本局话题、
+// 状态照旧在控制器手里（`PromoteState`、`CraftState`、`bCapitalPicking`……），这里只把它们登记成本局话题、
 // 把网页点了的回到原来的处理；网页层关着时这几块还是 Slate（L9a-16 再删）。
 
 #include "Game/XWDemoPlayerController.h"
@@ -103,11 +103,6 @@ void AXWDemoPlayerController::RegisterShellWebTopics()
 		const FString Name = Self.bCapitalConfirmOpen && Mode && Mode->GetSimWorld() ? XWYogStart::SuggestCityName(*Mode->GetSimWorld()) : FString();
 		return XWWebOpeningTopic::BuildCapital(Self.bCapitalPicking, Next, Self.bCapitalConfirmOpen, Self.ConfirmInfo, Name, Self.WebCapitalAt, Self.HoverInfo, Self.WebCapitalHoverAt);
 	}, true);   // 犹格文明建起来之前就要推
-	WebUI->SetLocalTopic(TEXT("child"), [WeakThis]() -> TSharedPtr<FJsonObject>   // 亚当之子选人卡（O3）
-	{
-		if (!WeakThis.IsValid()) { return nullptr; }
-		return XWWebOpeningTopic::BuildChild(WeakThis->bChildPickOpen, WeakThis->bLaterChildPick, WeakThis->WebChildCandidates, WeakThis->WebChildPick);
-	}, true);
 }
 
 bool AXWDemoPlayerController::HandleShellWebAction(const FString& Name, const FString& Arg)
@@ -133,13 +128,6 @@ bool AXWDemoPlayerController::HandleShellWebAction(const FString& Name, const FS
 		const EYogStartResult Result = Mode ? Mode->FoundYogCapital(At, CityName) : EYogStartResult::NoCivilization;
 		if (Result != EYogStartResult::Ok) { ShowToast(FText::FromString(GetYogStartResultName(Result)), true); }
 	}
-	else if (Name == TEXT("child.confirm"))   // 「序号|名字」
-	{
-		if (!bChildPickOpen || !Arg.Split(TEXT("|"), &A, &B)) { return true; }
-		const FString ChildName = B.TrimStartAndEnd().Left(XWWebOpeningTopic::MaxChildName);
-		if (!ChildName.IsEmpty()) { OnChildConfirmed(FCString::Atoi(*A), ChildName); }
-	}
-	else if (Name == TEXT("child.cancel")) { if (bLaterChildPick) { CloseChildPicker(); } }   // 开局那一次不能不选（C-4）
 	else if (Name.StartsWith(TEXT("shell.")))   // 暂停菜单：存读档、设置、光照与天空
 	{
 		if (!WebShell.IsValid() || !WebShell->HandleAction(Name, Arg)) { return false; }

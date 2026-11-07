@@ -964,12 +964,6 @@ public:
 	/** 装备适性：神赐定型了的人（L9c 装备适性 G2，`World/Aptitude`） */
 	FWorldAptitudes Aptitudes;
 
-	/** 亚当还能孕育几次（玩家介入 C-4）：犹格文明每进一个新时代 +1（开局那一次算远古的），攒着不过期 */
-	int32 AdamOffers = 0;
-	/** 给过孕育机会的时代（时代可逆，同一个时代只给一次） */
-	TArray<int32> AdamOfferEras;
-	/** 亚当已经孕育了几个（候选按它换一批） */
-	int32 AdamChildrenBorn = 0;
 
 
 	/** 宣战与议和的数值（外交 w2） */

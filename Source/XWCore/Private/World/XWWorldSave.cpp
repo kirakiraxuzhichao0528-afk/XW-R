@@ -225,10 +225,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Mark(TEXT("bAdamSeeded"));
 	Ar << bAdamSeeded;
 
-	Mark(TEXT("AdamOffers"));   // 玩家介入 C-4
-	Ar << AdamOffers;
-	Ar << AdamOfferEras;
-	Ar << AdamChildrenBorn;
 	Mark(TEXT("GroundLoot"));   // 玩家介入 D-2a
 	Ar << GroundLoot;
 	Mark(TEXT("Oracles"));   // 第一版落地 L5b；L8c5t 神谕记小阿卡纳的点数 —— 161 → 162

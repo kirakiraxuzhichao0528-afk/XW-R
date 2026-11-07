@@ -560,7 +560,6 @@ namespace
 	void Visit(FYogStartParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("GraceTurns"), P.GraceTurns);
-		V.Field(TEXT("ChildCandidates"), P.ChildCandidates);
 		V.Field(TEXT("RecommendedSites"), P.RecommendedSites);
 	}
 

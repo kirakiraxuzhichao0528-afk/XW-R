@@ -51,7 +51,6 @@ struct FXWCityPanelEntry
 	/** 不空 = 点了先弹确认框，这是框里的话（杀光 / 迁徙，A-8e） */
 	FString Confirm;
 	/** 请亚当孕育（C-4）：点了弹选人卡 */
-	bool bAdamPicker = false;
 	/** 点了选中这个人、打开人物面板（城里的人，玩家介入 E-6a） */
 	FPersonHandle ViewPerson;
 };
