@@ -156,6 +156,7 @@
 | `XWCore:MapGen/Passes/HydrologyPass` | [LAND.MapGen](WORLD/地图生成.md) |
 | `XWCore:MapGen/Passes/PlateTectonicsPass` | [LAND.MapGen](WORLD/地图生成.md) |
 | `XWCore:MapGen/Passes/TerracePass` | [LAND.MapGen](WORLD/地图生成.md) |
+| `XWCore:MapGen/Passes/TreeRootPass` | [LAND.MapGen](WORLD/地图生成.md) |
 | `XWCore:MapGen/Passes/WorldContentPasses` | [LAND.MapGen](WORLD/地图生成.md) |
 | `XWCore:MapGen/SemanticTags` | [LAND.MapGen](WORLD/地图生成.md) |
 | `XWCore:MapGen/WorldMapBuilder` | [LAND.MapGen](WORLD/地图生成.md) |
