@@ -4,7 +4,7 @@
 # BaseYields（第一版落地 L9c-E1，2026-10-30 从 DistrictTypes.cpp 挪来，数不变）：区域自带的基础产出，写法同 SpecialistYields。城市中心的 2 金币偏离文明6（文明6 城市中心不产金币）：内陆城原来零收入、建筑维护费让各国稳定欠债，先给一个税基把账面拉平，真算经济模型时再回来（原代码注释）
 Id,Tags,BaseYields
 CityCenter,Center | Unlock.First,Gold 2
-HolySite,Faith | Unlock.Stargazer,Faith 1
+HolySite,Faith | Unlock.Stargazer,Divinity 1
 Campus,Research | Unlock.ClayAndReed,Science 1
 Encampment,Military | Unlock.WarriorsHall,Production 1
 Preserve,Nature | Unlock.GroveWhisper,

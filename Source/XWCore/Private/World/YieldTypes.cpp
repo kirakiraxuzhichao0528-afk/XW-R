@@ -21,7 +21,6 @@ const TCHAR* GetYieldName(EYieldType Yield)
 	case EYieldType::Gold:       return XWText::Ptr(TEXT("Enum.EYieldType.Gold"));
 	case EYieldType::Science:    return XWText::Ptr(TEXT("Enum.EYieldType.Science"));
 	case EYieldType::Culture:    return XWText::Ptr(TEXT("Enum.EYieldType.Culture"));
-	case EYieldType::Faith:      return XWText::Ptr(TEXT("Enum.EYieldType.Faith"));
 	case EYieldType::Divinity:   return XWText::Ptr(TEXT("Enum.EYieldType.Divinity"));
 	default:                     return XWText::Ptr(TEXT("Enum.EYieldType.Default"));
 	}
@@ -37,7 +36,6 @@ const TCHAR* GetYieldId(EYieldType Value)
 	case EYieldType::Gold: return TEXT("Gold");
 	case EYieldType::Science: return TEXT("Science");
 	case EYieldType::Culture: return TEXT("Culture");
-	case EYieldType::Faith: return TEXT("Faith");
 	case EYieldType::Divinity: return TEXT("Divinity");
 	default: return TEXT("?");
 	}

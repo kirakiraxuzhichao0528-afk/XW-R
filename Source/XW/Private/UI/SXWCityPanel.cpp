@@ -210,7 +210,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 	// 别的原因（已建、缺前置）不列。价格同指令层：建筑按整项，排着的构筑神迹按剩余
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(City->Civilization);
-		Out.Treasury = Civ ? XWText::Fmt(City->bIsCapital ? TEXT("CityPanel.Treasury") : TEXT("CityPanel.CityPurse"), TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::OfCity(Handle), EYieldType::Gold)), TEXT("Faith"), XWText::Num(XWHoldings::Get(World, FHolder::OfCity(Handle), EYieldType::Faith))) : FString();   // 首都是国库，别的城是城库（L4-1）
+		Out.Treasury = Civ ? XWText::Fmt(City->bIsCapital ? TEXT("CityPanel.Treasury") : TEXT("CityPanel.CityPurse"), TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::OfCity(Handle), EYieldType::Gold)), TEXT("Divinity"), XWText::Num(XWHoldings::Get(World, FHolder::OfCity(Handle), EYieldType::Divinity))) : FString();   // 首都是国库，别的城是城库（L4-1）
 		struct FBuyRef { FName Id; int32 Tile; FProductionItem Item; FString Name; };
 		TArray<FBuyRef> Refs;
 		TArray<FDistrictHandle> Districts;

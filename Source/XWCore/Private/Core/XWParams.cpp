@@ -195,12 +195,10 @@ namespace
 		V.Field(TEXT("SiteWeights.RegionalFood"), P.SiteWeights.RegionalFood);
 		V.Field(TEXT("SiteWeights.RegionalScience"), P.SiteWeights.RegionalScience);
 		V.Field(TEXT("SiteWeights.RegionalCulture"), P.SiteWeights.RegionalCulture);
-		V.Field(TEXT("SiteWeights.RegionalFaith"), P.SiteWeights.RegionalFaith);
 		V.Field(TEXT("SiteWeights.InnerFood"), P.SiteWeights.InnerFood);
 		V.Field(TEXT("SiteWeights.InnerProduction"), P.SiteWeights.InnerProduction);
 		V.Field(TEXT("SiteWeights.InnerScience"), P.SiteWeights.InnerScience);
 		V.Field(TEXT("SiteWeights.InnerCulture"), P.SiteWeights.InnerCulture);
-		V.Field(TEXT("SiteWeights.InnerFaith"), P.SiteWeights.InnerFaith);
 		V.Field(TEXT("SiteWeights.FreshWater"), P.SiteWeights.FreshWater);
 		V.Field(TEXT("SiteWeights.Coastal"), P.SiteWeights.Coastal);
 		V.Field(TEXT("SiteWeights.NewResource"), P.SiteWeights.NewResource);

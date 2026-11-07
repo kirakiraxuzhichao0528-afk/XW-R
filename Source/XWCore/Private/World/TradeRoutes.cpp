@@ -391,10 +391,10 @@ int32 TickTradeRoutes(FXWWorld& World)
 				const float ToMerchant = World.GetEntities().FindPerson(Route.Merchant) ? Gold * FMath::Clamp(World.TradeParams.MerchantShare, 0.0f, 1.0f) : 0.0f;   // 跑商路的人分一份（L9c 交易第二轮）
 				XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Gold, Gold - ToMerchant, TEXT("TradeRoute"));   // 进出发的那座城（L4-1）
 				if (ToMerchant > 0.0f) { XWHoldings::Earn(World, FHolder::OfPerson(Route.Merchant), EYieldType::Gold, ToMerchant, TEXT("MerchantShare")); }
-				XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Faith, Faith, TEXT("TradeRoute"));
+				XWHoldings::Earn(World, FHolder::OfCity(Route.HomeCity), EYieldType::Divinity, Faith, TEXT("TradeRoute"));   // 原来出信仰，2026-11-08 并进神性（D4-9）
 
 				Route.TotalYielded.Values[(int32)EYieldType::Gold] += Gold;
-				Route.TotalYielded.Values[(int32)EYieldType::Faith] += Faith;
+				Route.TotalYielded.Values[(int32)EYieldType::Divinity] += Faith;
 			}
 
 			// ⭐⭐ 信仰渗透 —— ⚠️ **只有出发前就定了要做的才做**。

@@ -115,14 +115,12 @@ struct FCivBirthParams
 		float RegionalFood;
 		float RegionalScience;
 		float RegionalCulture;
-		float RegionalFaith;
 
 		// Inner Ring Yield —— 食物 2、生产 2，其余 1
 		float InnerFood;
 		float InnerProduction;
 		float InnerScience;
 		float InnerCulture;
-		float InnerFaith;
 
 		float FreshWater;
 		float Coastal;

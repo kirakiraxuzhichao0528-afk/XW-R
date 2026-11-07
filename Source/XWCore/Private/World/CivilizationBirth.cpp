@@ -491,7 +491,7 @@ static bool CanBeBelieved(const FGod* God)
 
 /** ⭐ 半径内逐格基础产出按权重求和 */
 static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World,
-	float Food, float Production, float Science, float Culture, float Faith,
+	float Food, float Production, float Science, float Culture,
 	const FCivilizationKnowledge* Knowledge = nullptr, const FCivilizationProgress* Progress = nullptr)
 {
 	const FHexGrid& Grid = World.GetGrid();
@@ -513,8 +513,7 @@ static float SumWeightedYields(int32 Center, int32 Radius, const FXWWorld& World
 		Sum += Food * Y.Get(EYieldType::Food)
 			+ Production * Y.Get(EYieldType::Production)
 			+ Science * Y.Get(EYieldType::Science)
-			+ Culture * Y.Get(EYieldType::Culture)
-			+ Faith * Y.Get(EYieldType::Faith);
+			+ Culture * Y.Get(EYieldType::Culture);   // 信仰那一项 2026-11-08 随信仰产出删（D4-9）
 	}
 	return Sum;
 }
@@ -533,10 +532,10 @@ namespace
 
 	Score += SumWeightedYields(Site, W.RegionalRadius, World,
 		W.RegionalFood, W.RegionalProduction, W.RegionalScience,
-		W.RegionalCulture, W.RegionalFaith, Knowledge, Progress);
+		W.RegionalCulture, Knowledge, Progress);
 	Score += SumWeightedYields(Site, W.InnerRadius, World,
 		W.InnerFood, W.InnerProduction, W.InnerScience,
-		W.InnerCulture, W.InnerFaith, Knowledge, Progress);
+		W.InnerCulture, Knowledge, Progress);
 
 	if (FCityRegistry::HasFreshWaterAt(Site, Map, Grid)) { Score += W.FreshWater; }
 	if (FCityRegistry::IsCoastalAt(Site, Map, Grid))     { Score += W.Coastal; }

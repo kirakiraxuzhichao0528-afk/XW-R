@@ -36,7 +36,7 @@ namespace
 	const FName RemissionCounter(TEXT("Remission"));
 	const FName LightPolicy(TEXT("Policy.Tax.Light"));
 	const FName HeavyPolicy(TEXT("Policy.Tax.Heavy"));
-	const EYieldType TaxYields[] = { EYieldType::Gold, EYieldType::Faith, EYieldType::Divinity };
+	const EYieldType TaxYields[] = { EYieldType::Gold, EYieldType::Divinity };
 
 	/** 这个人住哪座城（在城里 = 那座城，在地图上 = 出发的城） */
 	FCityHandle HomeOf(const FXWWorld& World, FPersonHandle H)
@@ -152,13 +152,12 @@ namespace
 			}
 		};
 		const float Before = Conqueror ? XWHoldings::Get(World, ToPerson, EYieldType::Gold) : 0.0f;
-		const float FaithBefore = Conqueror ? XWHoldings::Get(World, ToPerson, EYieldType::Faith) : 0.0f;
 		Split(FHolder::OfCity(Event.City), 1.0f);
 		if (Event.Id == TEXT("Capital") && Event.OtherCiv.IsSet()) { Split(FHolder::Treasury(Event.OtherCiv), P.CapitalLootShare); }
 		const FPersonHandle King = World.GetRulerOf(Event.Civ);
 		if (!Conqueror || ToPerson == ToTreasury || !King.IsSet() || King == Event.Person) { return; }
 		const float Will = XWAuthority::GetWill(World, Event.Person, Event.Civ);
-		for (const TPair<EYieldType, float>& Got : { TPair<EYieldType, float>(EYieldType::Gold, XWHoldings::Get(World, ToPerson, EYieldType::Gold) - Before), TPair<EYieldType, float>(EYieldType::Faith, XWHoldings::Get(World, ToPerson, EYieldType::Faith) - FaithBefore) })
+		for (const TPair<EYieldType, float>& Got : { TPair<EYieldType, float>(EYieldType::Gold, XWHoldings::Get(World, ToPerson, EYieldType::Gold) - Before) })
 		{
 			if (Got.Value <= 0.0f) { continue; }
 			if (Will >= 0.0f) { XWHoldings::Transfer(World, ToPerson, FHolder::OfPerson(King), Got.Key, Got.Value * P.LootGiftShare, TEXT("LootGift"), Event.Person); }
@@ -170,7 +169,7 @@ namespace
 		}
 	}
 
-	/** 人死了：个人持有的金币、信仰由家人继承——配偶一半、其余成年子女平分；都没有归他住的城（L4-3） */
+	/** 人死了：个人持有的金币由家人继承——配偶一半、其余成年子女平分；都没有归他住的城（L4-3） */
 	void OnRevenueDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle, FName)
 	{
 		const FPerson* D = World.GetEntities().FindPerson(Dead);
@@ -184,7 +183,7 @@ namespace
 		const FCityHandle Home = HomeOf(World, Dead);
 		const FCity* HomeCity = World.GetCities().Find(Home);
 		const FHolder Fallback = HomeCity ? FHolder::OfCity(Home) : (D->Civilization.IsSet() ? FHolder::Treasury(D->Civilization) : FHolder::OfWorld());
-		for (EYieldType Y : { EYieldType::Gold, EYieldType::Faith })
+		for (EYieldType Y : { EYieldType::Gold })
 		{
 			const float Have = XWHoldings::Get(World, From, Y);
 			if (Have <= 0.0f) { continue; }

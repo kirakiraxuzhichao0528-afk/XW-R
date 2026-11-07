@@ -21,7 +21,6 @@ YieldWeight,Production,1.5,同上
 YieldWeight,Gold,0.8,同上
 YieldWeight,Science,1,同上
 YieldWeight,Culture,1,同上
-YieldWeight,Faith,1,同上
 YieldWeight,Divinity,1.2,同上
 DistrictPriority,HolySite,4,城主：区域的基础分（÷ 生产力花费）
 DistrictPriority,Campus,4,同上

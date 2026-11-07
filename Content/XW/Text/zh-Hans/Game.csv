@@ -225,7 +225,7 @@ TopBar.ResearchNone,{Tree}：未在研究
 TopBar.ResearchStalled,{Tree}：{Node} · 暂无进度
 TopBar.ResearchTurns,{Tree}：{Node} · {Turns} 回合
 TopBar.Privy,王室私库 {Gold} 金币
-TopBar.Treasury,金币 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科技 {Science} · 文化 {Culture}
+TopBar.Treasury,金币 {Gold}（{GoldPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科技 {Science} · 文化 {Culture}
 TopBar.Prestige,正统性 {Legitimacy} · 恩 {Grace} / 威 {Dread} / 恨 {Hate}
 TopBar.AcclaimKing,传颂王
 Edicts.ReignYear,{Reign}{Year}年

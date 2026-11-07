@@ -61,7 +61,6 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	const FYields PerTurn = World.ComputeCivilizationYields(CivHandle);
 	Out.Treasury = XWText::Fmt(TEXT("TopBar.Treasury"),
 		TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold)), TEXT("GoldPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Gold)),
-		TEXT("Faith"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Faith)), TEXT("FaithPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Faith)),
 		TEXT("Divinity"), XWText::Num(XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Divinity)), TEXT("DivinityPerTurn"), XWText::Signed(PerTurn.Get(EYieldType::Divinity)),
 		TEXT("Science"), XWText::Signed(PerTurn.Get(EYieldType::Science)), TEXT("Culture"), XWText::Signed(PerTurn.Get(EYieldType::Culture)));
 	if (const FPersonHandle King = World.GetRulerOf(CivHandle); King.IsSet())   // 王的内帑：他的个人持有（第一版落地 L4-3）
@@ -139,8 +138,6 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	Out.Hate = FMath::RoundToInt(Regard.Hate);
 	Out.Gold = XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Gold);
 	Out.GoldPerTurn = PerTurn.Get(EYieldType::Gold);
-	Out.Faith = XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Faith);
-	Out.FaithPerTurn = PerTurn.Get(EYieldType::Faith);
 	Out.Divinity = XWHoldings::Get(World, FHolder::Treasury(CivHandle), EYieldType::Divinity);
 	Out.DivinityPerTurn = PerTurn.Get(EYieldType::Divinity);
 	if (const FPersonHandle King = World.GetRulerOf(CivHandle); King.IsSet())
@@ -302,8 +299,6 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 							SNew(SHorizontalBox)
 							+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 14.0f, 0.0f)
 							[ Treasury([](const FXWTopBarData& D) { return XWText::Fmt(TEXT("TopBar.Gold"), TEXT("N"), XWText::Num(D.Gold)); }, [](const FXWTopBarData& D) { return D.GoldPerTurn; }, XWColors::Gold) ]
-							+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 14.0f, 0.0f)
-							[ Treasury([](const FXWTopBarData& D) { return XWText::Fmt(TEXT("TopBar.Faith"), TEXT("N"), XWText::Num(D.Faith)); }, [](const FXWTopBarData& D) { return D.FaithPerTurn; }, XWColors::Paper) ]
 							+ SHorizontalBox::Slot().AutoWidth().Padding(0.0f, 0.0f, 14.0f, 0.0f)
 							[ Treasury([](const FXWTopBarData& D) { return XWText::Fmt(TEXT("TopBar.Divinity"), TEXT("N"), XWText::Num(D.Divinity)); }, [](const FXWTopBarData& D) { return D.DivinityPerTurn; }, XWColors::Violet) ]
 							+ SHorizontalBox::Slot().AutoWidth()

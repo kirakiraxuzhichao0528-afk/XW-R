@@ -30,9 +30,7 @@
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueWonder", "City": "甲城", "Id": "Wonder.Bogus", "Tile": [ 6, 4 ], "Expect": "UnknownWonder" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueRepair", "City": "甲城", "Tile": [ 4, 5 ], "Expect": "NotPillaged" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "StartProject", "City": "甲城", "Id": "Sacrifice", "Expect": "MissingBuilding" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "StartProject", "City": "甲城", "Id": "Bogus", "Expect": "UnknownProject" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "StopProject", "City": "甲城", "Id": "Sacrifice", "Expect": "NotRunning" },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "CityAttack", "City": "甲城", "Tile": [ 6, 6 ], "ExpectFail": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "Raze", "City": "甲城", "Expect": "Capital" },

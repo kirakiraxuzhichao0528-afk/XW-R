@@ -1958,7 +1958,7 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { Yields->SetNumberField(GetYieldName((EYieldType)Y), Round1(Obs.Yields.Get((EYieldType)Y))); }
 	Me->SetObjectField(TEXT("yields"), Yields);
 	TSharedRef<FJsonObject> Treasury = MakeShared<FJsonObject>();
-	for (EYieldType Y : { EYieldType::Gold, EYieldType::Faith, EYieldType::Divinity }) { Treasury->SetNumberField(GetYieldName(Y), Round1(Obs.Treasury.Get(Y))); }
+	for (EYieldType Y : { EYieldType::Gold, EYieldType::Divinity }) { Treasury->SetNumberField(GetYieldName(Y), Round1(Obs.Treasury.Get(Y))); }
 	Me->SetObjectField(TEXT("treasury"), Treasury);
 	TArray<TSharedPtr<FJsonValue>> Queue;
 	for (const FProductionItem& Item : Obs.Queue)
@@ -2141,7 +2141,7 @@ namespace
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		if (bTreasuryOnly)
 		{
-			for (EYieldType T : { EYieldType::Gold, EYieldType::Faith, EYieldType::Divinity }) { O->SetNumberField(GetYieldName(T), Round1(Y.Get(T))); }
+			for (EYieldType T : { EYieldType::Gold, EYieldType::Divinity }) { O->SetNumberField(GetYieldName(T), Round1(Y.Get(T))); }
 		}
 		else
 		{

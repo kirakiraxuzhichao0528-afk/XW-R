@@ -131,10 +131,6 @@
 					"id": "RevokePolicy"
 				},
 				{
-					"type": "Project",
-					"id": "Sacrifice"
-				},
-				{
 					"type": "Tag",
 					"id": "Unlock.First"
 				},

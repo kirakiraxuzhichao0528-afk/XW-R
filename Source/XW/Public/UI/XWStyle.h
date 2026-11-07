@@ -98,7 +98,7 @@ public:
 	//      否则打包版本上图标全是空的（PIE 与编辑器不受影响）。
 
 	/** 产出图标一共几张。⚠️ 与 XWCore 的 `EYieldType::Num` 在 .cpp 里有 static_assert 对齐 */
-	static constexpr int32 YieldIconCount = 7;
+	static constexpr int32 YieldIconCount = 6;
 
 	/**
 	 * 取第 Index 个产出的图标笔刷，⭐ 下标就是 `EYieldType`。

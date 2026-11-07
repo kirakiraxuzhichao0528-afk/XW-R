@@ -2574,7 +2574,7 @@ void FXWWorld::TickTreasuries()
 	// ⭐ 信仰是唯一**又存又烧**的：进国库，而神学研究从国库支取 ——
 	//    于是**推神学树与买神迹建筑抢的是同一笔钱**。
 	static const EYieldType TreasuryYields[] = {
-		EYieldType::Gold, EYieldType::Faith, EYieldType::Divinity };
+		EYieldType::Gold, EYieldType::Divinity };
 
 	TArray<FCivilizationHandle> Civs;
 	Entities.GetAllCivilizations(Civs);

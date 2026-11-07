@@ -64,12 +64,10 @@ CivBirth,SiteWeights.RegionalProduction,2,城址评分：区域内（半径 Regi
 CivBirth,SiteWeights.RegionalFood,1,城址评分：区域内食物的权重
 CivBirth,SiteWeights.RegionalScience,1,城址评分：区域内科技的权重
 CivBirth,SiteWeights.RegionalCulture,1,城址评分：区域内文化的权重
-CivBirth,SiteWeights.RegionalFaith,1,城址评分：区域内信仰的权重
 CivBirth,SiteWeights.InnerFood,2,城址评分：内环（半径 InnerRadius）食物的权重
 CivBirth,SiteWeights.InnerProduction,2,城址评分：内环生产力的权重
 CivBirth,SiteWeights.InnerScience,1,城址评分：内环科技的权重
 CivBirth,SiteWeights.InnerCulture,1,城址评分：内环文化的权重
-CivBirth,SiteWeights.InnerFaith,1,城址评分：内环信仰的权重
 CivBirth,SiteWeights.FreshWater,20,城址评分：临淡水加分
 CivBirth,SiteWeights.Coastal,12,城址评分：临海加分
 CivBirth,SiteWeights.NewResource,4,城址评分：每种新资源加分

@@ -23,14 +23,14 @@ Lux.Citrus,Luxury,1,Food 2,1,,1,,,,Plains+Flat | Grassland+Flat
 Lux.Cocoa,Luxury,1,Gold 3,1,,1,,,,Rainforest
 Lux.Coffee,Luxury,1,Culture 1,1,,1,,,,Grassland+Flat | Rainforest
 Lux.Cotton,Luxury,1,Gold 3,1,,1,,,,Plains+Flat | Plains+Floodplains | Desert+Floodplains | Grassland+Flat | Grassland+Floodplains
-Lux.Dyes,Luxury,1,Faith 1,1,,1,,,,Forest | Rainforest
-Lux.Incense,Luxury,1,Faith 1,1,,1,,,,Plains+Flat | Desert+Flat
+Lux.Dyes,Luxury,1,Divinity 1,1,,1,,,,Forest | Rainforest
+Lux.Incense,Luxury,1,Divinity 1,1,,1,,,,Plains+Flat | Desert+Flat
 Lux.Olives,Luxury,1,Production 1 · Gold 1,1,,1,,,,Grassland+Flat
 Lux.Silk,Luxury,1,Culture 1,1,,1,,,,Forest
 Lux.Spices,Luxury,1,Food 2,1,,1,,,,Forest | Rainforest
 Lux.Sugar,Luxury,1,Food 2,1,,1,,,,Plains+Floodplains | Desert+Floodplains | Marsh | Grassland+Floodplains
 Lux.Tea,Luxury,1,Science 1,1,,1,,,,Grassland+Flat | Grassland+Hills
-Lux.Tobacco,Luxury,1,Faith 1,1,,1,,,,Plains+Flat | Forest | Grassland+Flat | Rainforest
+Lux.Tobacco,Luxury,1,Divinity 1,1,,1,,,,Plains+Flat | Forest | Grassland+Flat | Rainforest
 Lux.Wine,Luxury,1,Food 1 · Gold 1,1,,1,,,,Plains+Flat | Forest | Grassland+Flat
 Lux.Amber,Luxury,1,Culture 1,1,,1,,,,Forest | Coast | Rainforest
 Lux.Diamonds,Luxury,1,Gold 3,1,,1,,,,Tundra+Hills | Plains+Hills | Desert+Hills | Grassland+Hills | Rainforest
@@ -44,12 +44,12 @@ Lux.Ivory,Luxury,1,Production 1 · Gold 1,1,,1,,,,Plains+Flat | Plains+Hills | F
 Lux.Truffles,Luxury,1,Gold 3,1,,1,,,,Forest | Marsh | Rainforest
 Lux.Gypsum,Luxury,1,Production 1 · Gold 1,1,,1,,,,Tundra+Hills | Plains+Flat | Plains+Hills | Desert+Hills
 Lux.Marble,Luxury,1,Culture 1,1,,1,,,,Plains+Hills | Grassland+Flat | Grassland+Hills
-Lux.Pearls,Luxury,1,Faith 1,1,,1,,,,Coast
+Lux.Pearls,Luxury,1,Divinity 1,1,,1,,,,Coast
 Lux.Turtles,Luxury,1,Science 1,1,,1,,,,Reef
 Lux.Whales,Luxury,1,Production 1 · Gold 1,1,,1,,,,Coast
 Lux.Musk,Luxury,1,Gold 3,1,,1,Grassland | Plains,,,
 Lux.Flax,Luxury,1,Production 1 · Gold 1,1,,1,Grassland | Plains,,,
-Lux.Sandalwood,Luxury,1,Faith 1,1,,1,,Forest,,
+Lux.Sandalwood,Luxury,1,Divinity 1,1,,1,,Forest,,
 Lux.Perfume,Luxury,1,Culture 1,1,,2,Grassland | Plains,,,
 Lux.Cinnamon,Luxury,1,Food 2,1,,2,,Rainforest,,
 Lux.Cloves,Luxury,1,Science 1,1,,2,,Rainforest,,

@@ -2234,9 +2234,9 @@ namespace XWScenario
 		}
 		if (Do == TEXT("Settle"))
 		{
-			// 这座城结一次账（发俸、上交、截留、贪），Gold / Faith / Divinity = 这回合的产出：{"Do":"Settle","City":"甲二城","Gold":10}
+			// 这座城结一次账（发俸、上交、截留、贪），Gold / Divinity = 这回合的产出：{"Do":"Settle","City":"甲二城","Gold":10}
 			FYields Earned;
-			for (EYieldType Y : { EYieldType::Gold, EYieldType::Faith, EYieldType::Divinity }) { double V = 0.0; if (S.TryGetNumberField(GetYieldId(Y), V)) { Earned.Set(Y, (float)V); } }
+			for (EYieldType Y : { EYieldType::Gold, EYieldType::Divinity }) { double V = 0.0; if (S.TryGetNumberField(GetYieldId(Y), V)) { Earned.Set(Y, (float)V); } }
 			XWRevenue::SettleCity(Run.World, CityAt(), Earned);
 			return true;
 		}

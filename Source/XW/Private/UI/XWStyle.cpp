@@ -46,7 +46,7 @@ namespace
 	const TCHAR* const YieldKeys[] =
 	{
 		TEXT("Food"), TEXT("Production"), TEXT("Gold"), TEXT("Science"),
-		TEXT("Culture"), TEXT("Faith"), TEXT("Divinity"),
+		TEXT("Culture"), TEXT("Divinity"),
 	};
 	static_assert(UE_ARRAY_COUNT(YieldKeys) == FXWStyle::YieldIconCount, "");
 

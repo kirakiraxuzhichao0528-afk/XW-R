@@ -1,5 +1,5 @@
 {
- "Name": "l5a-1 理性之树与神性（第一版落地 L5a）：凝聚——有主信的人每回合神性上限 +0.75、圣堂区侍奉 +3、带修行标签的大圣堂 +6（取高），城里的市民另加 本城神性产出 ÷ 市民数 × 0.5（这里 5 人：只有祈祷祭坛时产出 5 → +0.5，加了大圣堂 8 → +0.8；L9c 第三轮），每涨 1 点花国库 1 点神性，国库空了不涨，到凝聚天花板（凡人 120）为止；征兵按上限的比例回（城里底数 10%）、不花国库神性；野外征兵每回合 5%、固定花 1 金；有主信的人死了理性 30% 进那位神、其余回树（Q-131，`Reason.SoulToGodShare`；容量至少 300，所以神至少 90），没有主信的回树；神每回合自己恢复、神性 0 陨落，陨落收尾时理性回树；屏障一直立着",
+ "Name": "l5a-1 理性之树与神性（第一版落地 L5a）：凝聚——有主信的人每回合神性上限 +0.75、圣堂区侍奉 +3、带修行标签的大圣堂 +6（取高），城里的市民另加 本城神性产出 ÷ 市民数 × 0.5（这里 5 人：只有祈祷祭坛时产出 5 → +0.5，加了大圣堂 8 → +0.8；L9c 第三轮），（2026-11-08 起信仰产出 1:1 并进神性，祷石、大圣堂原来出的信仰也算进神性产出，上限的数跟着涨，2.0 落地 D4-9）；每涨 1 点花国库 1 点神性，国库空了不涨，到凝聚天花板（凡人 120）为止；征兵按上限的比例回（城里底数 10%）、不花国库神性；野外征兵每回合 5%、固定花 1 金；有主信的人死了理性 30% 进那位神、其余回树（Q-131，`Reason.SoulToGodShare`；容量至少 300，所以神至少 90），没有主信的回树；神每回合自己恢复、神性 0 陨落，陨落收尾时理性回树；屏障一直立着",
  "Systems": ["YOG.Reason", "YOG.Gods", "YOG.Divinity", "AGENT.Sequence", "BASE.Combat"],
  "Civs": 2,
  "Cities": [
@@ -24,8 +24,8 @@
 
   { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 100 },
   { "Do": "Condense" },
-  { "Check": "Cap", "Who": "甲侍", "Is": 54.25 },
-  { "Check": "Cap", "Who": "甲修", "Is": 51.25 },
+  { "Check": "Cap", "Who": "甲侍", "Is": 54.75 },
+  { "Check": "Cap", "Who": "甲修", "Is": 51.75 },
   { "Check": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "IsAtMost": 97 },
 
   { "Do": "SetCap", "Who": "甲修", "Value": 119.9 },
@@ -34,12 +34,12 @@
 
   { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 0 },
   { "Do": "Condense" },
-  { "Check": "Cap", "Who": "甲侍", "Is": 58.5 },
+  { "Check": "Cap", "Who": "甲侍", "Is": 59.5 },
 
   { "Do": "Building", "City": "甲城", "Building": "GrandTemple" },
   { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 100 },
   { "Do": "Condense" },
-  { "Check": "Cap", "Who": "甲侍", "Is": 66.05 },
+  { "Check": "Cap", "Who": "甲侍", "Is": 67.25 },
 
   { "Do": "SetDivinity", "Who": "甲修", "Value": 60 },
   { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 7 },
@@ -51,7 +51,7 @@
   { "Do": "SetDivinity", "Who": "甲野", "Value": 10 },
   { "Do": "Hold", "Holder": "Civ:0", "Yield": "Gold", "Value": 50 },
   { "Do": "Recover" },
-  { "Check": "Divinity", "Who": "甲野", "Above": 14.9, "Below": 15.1 },
+  { "Check": "Divinity", "Who": "甲野", "Above": 15.05, "Below": 15.25 },
   { "Check": "Hold", "Holder": "Civ:0", "Yield": "Gold", "Is": 49 },
 
   { "Check": "God", "Civ": 1, "Reason": 0 },

@@ -44,8 +44,6 @@ struct FXWTopBarData
 	int32 Hate = 0;
 	float Gold = 0.0f;
 	float GoldPerTurn = 0.0f;
-	float Faith = 0.0f;
-	float FaithPerTurn = 0.0f;
 	float Divinity = 0.0f;
 	float DivinityPerTurn = 0.0f;
 	bool bHasPrivy = false;

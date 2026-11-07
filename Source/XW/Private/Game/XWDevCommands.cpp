@@ -243,7 +243,7 @@ namespace
 	bool ParseYield(const FString& Arg, EYieldType& Out)
 	{
 		static const TCHAR* Ids[] = { TEXT("Food"), TEXT("Production"), TEXT("Gold"), TEXT("Science"),
-			TEXT("Culture"), TEXT("Faith"), TEXT("Divinity") };
+			TEXT("Culture"), TEXT("Divinity") };
 		static_assert(UE_ARRAY_COUNT(Ids) == (int32)EYieldType::Num, "sync this when EYieldType changes");
 		for (int32 Index = 0; Index < (int32)EYieldType::Num; ++Index)
 		{
