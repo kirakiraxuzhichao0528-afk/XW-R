@@ -226,6 +226,8 @@ public:
 	FString DescribeDiploPanelForDev();
 	/** 透镜（玩家介入 E-1）：切到哪一种（关 = None）；开发命令 `XW.Lens` 也用 */
 	void SetLens(EXWLens InLens);
+	/** 开发用：格子上的产出、资源图标两层一起切显隐（玩家没有入口，2026-11-07 用户定）；返回切完是否显示 */
+	bool ToggleTileIcons();
 	EXWLens GetLens() const { return Lens; }
 	/** 透镜现在画了什么（开发命令打印） */
 	FString DescribeLensForDev();

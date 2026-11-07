@@ -110,7 +110,7 @@ private:
 	TFunction<int32()> TurnGetter;
 	TFunction<FCivilizationHandle()> ViewpointGetter;
 
-	bool bShowing = true;
+	bool bShowing = false;   // 2026-11-07 用户定：格子上默认不铺图标，看产出走地图右键「看这一格」；开发命令 XW.TileIcons 能打开
 
 	// --- 缓存（⚠️ OnPaint 是 const）---------------------------------------
 	mutable const FXWWorld* CachedWorld = nullptr;

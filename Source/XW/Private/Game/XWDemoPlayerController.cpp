@@ -2721,6 +2721,13 @@ void AXWDemoPlayerController::OnStarPick(FName NodeId)
 // 透镜（玩家介入 E-1）
 // ---------------------------------------------------------------------------
 
+bool AXWDemoPlayerController::ToggleTileIcons()
+{
+	if (YieldLayer.IsValid()) { YieldLayer->ToggleShowing(); }
+	if (ResourceLayer.IsValid()) { ResourceLayer->ToggleShowing(); }
+	return YieldLayer.IsValid() && YieldLayer->IsShowing();
+}
+
 void AXWDemoPlayerController::SetLens(EXWLens InLens)
 {
 	Lens = InLens;
@@ -4092,19 +4099,7 @@ void AXWDemoPlayerController::PlayerTick(float DeltaTime)
 		return;
 	}
 
-	// ⭐ Y：地块产出图标显隐（对应文明6 那个产出图标开关）
-	if (WasInputKeyJustPressed(EKeys::Y))
-	{
-		if (YieldLayer.IsValid())
-		{
-			YieldLayer->ToggleShowing();
-		}
-		if (ResourceLayer.IsValid())
-		{
-			ResourceLayer->ToggleShowing();
-		}
-		return;
-	}
+	// 格子上的产出、资源图标：2026-11-07 用户定玩家不再能开（原 Y 键删了），只留开发命令 XW.TileIcons（ToggleTileIcons）
 
 	// V：心声开关（L5f 规则、L9a-2 接上；免费）。有面板或选格模式开着时不触发
 	if (WasInputKeyJustPressed(EKeys::V))
@@ -4819,8 +4814,7 @@ void AXWDemoPlayerController::HandleWebAction(const FString& Name, const FString
 	// 左下小地图的透镜（L9c）：地图 / 改良 / 信仰 / 岗位换透镜；产出、资源两层开关
 	else if (Name == TEXT("lens"))
 	{
-		if (Arg == TEXT("Yield") || Arg == TEXT("Resource")) { if (YieldLayer.IsValid()) { YieldLayer->ToggleShowing(); } if (ResourceLayer.IsValid()) { ResourceLayer->ToggleShowing(); } }
-		else { SetLens(Arg == TEXT("Improve") ? EXWLens::Improve : Arg == TEXT("Faith") ? EXWLens::Faith : Arg == TEXT("Posts") ? EXWLens::Posts : EXWLens::None); }
+		{ SetLens(Arg == TEXT("Improve") ? EXWLens::Improve : Arg == TEXT("Faith") ? EXWLens::Faith : Arg == TEXT("Posts") ? EXWLens::Posts : EXWLens::None); }
 		if (WebUI.IsValid()) { WebUI->RefreshSoon(); }
 	}
 	else if (Name == TEXT("minimap"))   // 点小地图：镜头飞过去（参数「列 行」）

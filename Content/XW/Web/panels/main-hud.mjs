@@ -4,7 +4,7 @@
 import { t, needText, subscribe, action, ico, reportRects } from '../xw.mjs';
 
 // 左下小地图与透镜（2026-11-01 用户提）：地形一格一点、本国疆域描金、视野框；透镜都收在小地图上面一排
-const LENSES = [['None', 'compass'], ['Yield', 'wheat'], ['Improve', 'hammer_drop'], ['Faith', 'sunpriest'], ['Posts', 'idcard']];   // 产出与资源是同一个开关（Y 键）；岗位透镜点格子挑人锁岗
+const LENSES = [['None', 'compass'], ['Improve', 'hammer_drop'], ['Faith', 'sunpriest'], ['Posts', 'idcard']];   // 岗位透镜点格子挑人锁岗；产出与资源图标 2026-11-07 起玩家不能开（看右键「看这一格」）
 const KEYS = ['CourtNav.Memorials', 'CourtNav.MemorialsEn', 'CourtNav.Policy', 'CourtNav.PolicyEn', 'CourtNav.Oracle', 'CourtNav.OracleEn',
   'CourtNav.StarChart', 'CourtNav.StarChartEn', 'Web.Nav.Edicts', 'Web.Nav.EdictsEn', 'Web.Nav.Diplo', 'Web.Nav.DiploEn', 'Web.Nav.People', 'Web.Nav.PeopleEn',
   'Web.Feed.Title', 'Web.Feed.En', 'Web.Feed.Todo', 'Web.Feed.News', 'NotifyBar.Dismiss', 'NotifyBar.PutOff', 'NotifyBar.PutOffTip',

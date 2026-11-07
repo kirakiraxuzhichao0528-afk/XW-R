@@ -62,7 +62,7 @@ private:
 	TFunction<int32()> TurnGetter;
 	TFunction<FCivilizationHandle()> ViewpointGetter;
 
-	bool bShowing = true;
+	bool bShowing = false;   // 2026-11-07 用户定：同产出层，默认关
 
 	struct FMarker
 	{

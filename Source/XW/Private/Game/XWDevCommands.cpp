@@ -3051,6 +3051,15 @@ namespace
 		XW_DEV_LOG(TEXT("%s"), *PC->DescribeLensForDev());
 	}
 
+	/** 格子上的产出、资源图标（2026-11-07 用户定玩家不再能开，只留这条开发命令） */
+	void TileIcons(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		AXWDemoPlayerController* PC = Mode ? GetPC(Mode) : nullptr;
+		if (!PC) { return; }
+		XW_DEV_LOG(TEXT("Tile yield and resource icons: %s"), PC->ToggleTileIcons() ? TEXT("shown") : TEXT("hidden"));
+	}
+
 	/** 战争迷雾（玩家介入 E-5）：开 / 关；不给参数打出犹格文明三档各几格 */
 	void FogCmd(const TArray<FString>& Args)
 	{
@@ -4094,6 +4103,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevTileHover, "XW.Tile.Hover", "Turns logging on hover tile change on / off, and prints the tiles under the mouse and selected. Usage: XW.Tile.Hover [0 | 1]", TileHover)
 	XW_DEV_COMMAND(GXWDevProtagonist, "XW.Protagonist", "Protagonist (Key of the Gate): who, rank, divinity, quasi-god slots used. Usage: XW.Protagonist", ProtagonistShow)
 	XW_DEV_COMMAND(GXWDevLens, "XW.Lens", "Lens (E-1): without args prints what the current lens draws; None / Improve / Faith switches to it. Usage: XW.Lens [None | Improve | Faith]", Lens)
+	XW_DEV_COMMAND(GXWDevTileIcons, "XW.TileIcons", "Toggles the yield and resource icons on map tiles (players cannot; they read a tile through the right-click menu). Usage: XW.TileIcons", TileIcons)
 	XW_DEV_COMMAND(GXWDevFog, "XW.Fog", "Fog of war (E-5): on / off (off shows the whole map); without args prints Yog unexplored / explored-not-visible / visible tile counts. Usage: XW.Fog [on | off]", FogCmd)
 	XW_DEV_COMMAND(GXWDevDealTable, "XW.Diplo.Table", "Deal table (E-4d): without args prints the table; open <civ> [demand] / view <civ> (an incoming offer) / give, want n (add row n of what can be placed) / takegive, takewant n / submit / fair / clear / accept / reject / edit. Usage: XW.Diplo.Table [open civ [demand] | view civ | give n | want n | takegive n | takewant n | submit | fair | clear | accept | reject | edit]", DealTableCmd)
 	XW_DEV_COMMAND(GXWDevDiploPanel, "XW.Diplo.Panel", "Diplomacy panel (E-4c): without args prints the leader bar, portraits and panel; open <civ index> = open that civ's panel; click n = click button n (0.. orders, 100.. peace answers, 200.. deal answers); confirm = click the open confirm dialog. Usage: XW.Diplo.Panel [open civ | click n | confirm]", DiploPanelCmd)
