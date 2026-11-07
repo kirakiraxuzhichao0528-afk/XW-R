@@ -6,7 +6,7 @@ Id,Template,Chapter,Attributes,Modifier,Combat,Condition,Leans
 Wonder.Bounty.1.Gather,Wonder.Bounty,1,Intelligence | Agility,,,,SensingIntuition 1 | JudgingPerceiving -0.5
 Wonder.Bounty.1.Dig,Wonder.Bounty,1,Strength | Endurance,,,,ExtraversionIntroversion 1 | ThinkingFeeling -0.5
 Wonder.Bounty.1.Fight,Wonder.Bounty,1,,,Yes,,ExtraversionIntroversion 1 | Greed 0.5
-Wonder.Bounty.1.Harvest,Wonder.Bounty,1,Intelligence,3,,Faith:Path.Torpor,
+Wonder.Bounty.1.Harvest,Wonder.Bounty,1,Intelligence,3,,Faith:Path.Scale,
 Wonder.Bounty.2.Slip,Wonder.Bounty,2,Agility,,,,SensingIntuition 1 | JudgingPerceiving -0.5
 Wonder.Bounty.2.Cut,Wonder.Bounty,2,Strength | Endurance,,,,ExtraversionIntroversion 1 | ThinkingFeeling -0.5
 Wonder.Bounty.2.Fight,Wonder.Bounty,2,,,Yes,,ExtraversionIntroversion 1 | Greed 0.5
@@ -62,7 +62,7 @@ Wonder.LoneEye.1.Climb,Wonder.LoneEye,1,Agility | Strength,,,,ExtraversionIntrov
 Wonder.LoneEye.1.Wait,Wonder.LoneEye,1,Intelligence | Endurance,,,,SensingIntuition 1 | JudgingPerceiving -0.5
 Wonder.LoneEye.2.Read,Wonder.LoneEye,2,Intelligence,,,,SensingIntuition 1 | JudgingPerceiving -0.5
 Wonder.LoneEye.2.Descend,Wonder.LoneEye,2,Agility | Endurance,,,,ExtraversionIntroversion 1 | ThinkingFeeling -0.5
-Wonder.LoneEye.2.Gaze,Wonder.LoneEye,2,Intelligence,3,,Pathway:Path.Gaze,
+Wonder.LoneEye.2.Gaze,Wonder.LoneEye,2,Intelligence,3,,Pathway:Path.Slumber,
 Wonder.LoneEye.3.Close,Wonder.LoneEye,3,Strength | Endurance,,,,ExtraversionIntroversion 1 | ThinkingFeeling -0.5
 Wonder.LoneEye.3.Fight,Wonder.LoneEye,3,,,Yes,,ExtraversionIntroversion 1 | Greed 0.5
 Wonder.LoneEye.3.Look,Wonder.LoneEye,3,Intelligence,,,,SensingIntuition 1 | JudgingPerceiving -0.5

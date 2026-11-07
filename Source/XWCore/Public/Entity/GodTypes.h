@@ -572,6 +572,9 @@ struct FPathwayDef
 	/** ⭐ 主属性个数 —— ⚠️ 途径自己**声明**，不从份额反推 */
 	int32 PrimaryAttributeCount = 1;
 
+	/** 不生成神（`Pathways.csv` 的 `NoGod`，2.0 落地 B1-1）：途径照样能查（术式、打法、序列），但开局不造这位神、不出特质 */
+	bool bNoGod = false;
+
 	// 特色区域（替换哪种、名字、造价）不在这里：在 `GodDistricts.csv`（`World/GodDistricts`，神的专属区域 2026-11-01）
 
 

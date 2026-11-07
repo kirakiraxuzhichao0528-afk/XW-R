@@ -1032,12 +1032,6 @@ Wonders.TerracottaArmy.Name,焰卫陶兵
 Wonders.TerracottaArmy.Placement,平地草原或平原、挨着战魂营
 Wonders.RuhrValley.Name,熔炉之谷
 Wonders.RuhrValley.Placement,临河、挨着铸炉区
-Wonders.Stonehenge.Name,巨石阵
-Wonders.Stonehenge.Placement,平地、挨着石料
-Wonders.UlughBegObservatory.Name,兀鲁伯天文台
-Wonders.UlughBegObservatory.Placement,高处
-Wonders.EiffelTower.Name,埃菲尔铁塔
-Wonders.EiffelTower.Placement,平地、与市中心相邻
 Wonders.HangingGardens.Name,蛇藤花园
 Wonders.HangingGardens.Placement,临河
 Wonders.ChichenItza.Name,羽蛇神殿
@@ -1050,12 +1044,6 @@ Wonders.MausoleumHalicarnassus.Name,梦者陵寝
 Wonders.MausoleumHalicarnassus.Placement,挨着灯塔港
 Wonders.Hermitage.Name,沉城藏珍馆
 Wonders.Hermitage.Placement,临河
-Wonders.LascauxCave.Name,拉斯科洞窟
-Wonders.LascauxCave.Placement,丘陵
-Wonders.Petra.Name,佩特拉
-Wonders.Petra.Placement,沙漠（含河滩）、不是丘陵
-Wonders.OxfordUniversity.Name,牛津大学
-Wonders.OxfordUniversity.Placement,草原或平原、挨着学士塔
 Wonders.TempleOfArtemis.Name,风语神庙
 Wonders.TempleOfArtemis.Placement,挨着猎人营地
 Wonders.MachuPicchu.Name,云巅之城
@@ -1073,9 +1061,7 @@ Mutations.Path.Yellow.Name,复诵之口
 Mutations.Path.Deep.Name,鳃与蹼
 Mutations.Path.Wind.Name,无踵之足
 Mutations.Path.Ember.Name,焦骨
-Mutations.Path.Gaze.Name,重瞳
 Mutations.Path.Scale.Name,新鳞
-Mutations.Path.Torpor.Name,霜壳
 Mutations.Path.Yog.Name,黄金瞳
 ErrandKinds.Inspect.Name,巡察
 ErrandKinds.Watch.Name,监视大臣

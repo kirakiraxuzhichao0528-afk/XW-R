@@ -981,12 +981,6 @@ Wonders.TerracottaArmy.Name,兵馬俑
 Wonders.TerracottaArmy.Placement,平地の草原か平原、戦魂の陣に隣接
 Wonders.RuhrValley.Name,ルール工業地帯
 Wonders.RuhrValley.Placement,川沿い、鋳炉区に隣接
-Wonders.Stonehenge.Name,ストーンヘンジ
-Wonders.Stonehenge.Placement,平地、石材に隣接
-Wonders.UlughBegObservatory.Name,ウルグ・ベク天文台
-Wonders.UlughBegObservatory.Placement,高所
-Wonders.EiffelTower.Name,エッフェル塔
-Wonders.EiffelTower.Placement,平地、都市中心に隣接
 Wonders.HangingGardens.Name,空中庭園
 Wonders.HangingGardens.Placement,川沿い
 Wonders.ChichenItza.Name,チチェン・イッツァ
@@ -999,12 +993,6 @@ Wonders.MausoleumHalicarnassus.Name,マウソロス霊廟
 Wonders.MausoleumHalicarnassus.Placement,灯台港に隣接
 Wonders.Hermitage.Name,エルミタージュ美術館
 Wonders.Hermitage.Placement,川沿い
-Wonders.LascauxCave.Name,ラスコー洞窟
-Wonders.LascauxCave.Placement,丘陵
-Wonders.Petra.Name,ペトラ
-Wonders.Petra.Placement,砂漠（氾濫原を含む）、丘陵でない
-Wonders.OxfordUniversity.Name,オックスフォード大学
-Wonders.OxfordUniversity.Placement,草原か平原、学士の塔に隣接
 Wonders.TempleOfArtemis.Name,アルテミス神殿
 Wonders.TempleOfArtemis.Placement,狩人の野営地に隣接
 Wonders.MachuPicchu.Name,マチュ・ピチュ
@@ -1022,9 +1010,7 @@ Mutations.Path.Yellow.Name,復誦の口
 Mutations.Path.Deep.Name,鰓と水掻き
 Mutations.Path.Wind.Name,踵なき足
 Mutations.Path.Ember.Name,焦骨
-Mutations.Path.Gaze.Name,重瞳
 Mutations.Path.Scale.Name,新鱗
-Mutations.Path.Torpor.Name,霜殻
 Mutations.Path.Yog.Name,黄金瞳
 ErrandKinds.Inspect.Name,巡察
 ErrandKinds.Watch.Name,大臣の監視

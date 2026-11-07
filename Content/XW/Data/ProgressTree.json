@@ -582,10 +582,6 @@
 				{
 					"type": "SkillGrade",
 					"id": "D"
-				},
-				{
-					"type": "Wonder",
-					"id": "LascauxCave"
 				}
 			]
 		},
@@ -1017,10 +1013,6 @@
 				{
 					"type": "Tag",
 					"id": "Unlock.GoldScale"
-				},
-				{
-					"type": "Wonder",
-					"id": "Petra"
 				}
 			]
 		},
@@ -1417,10 +1409,6 @@
 				{
 					"type": "Tag",
 					"id": "Unlock.Stargazer"
-				},
-				{
-					"type": "Wonder",
-					"id": "Stonehenge"
 				}
 			],
 			"effects": "FallenLeafPieces 3"
@@ -1516,10 +1504,6 @@
 				{
 					"type": "Tag",
 					"id": "Unlock.SkyEye"
-				},
-				{
-					"type": "Wonder",
-					"id": "UlughBegObservatory"
 				}
 			],
 			"effects": "CondensePieces 1"

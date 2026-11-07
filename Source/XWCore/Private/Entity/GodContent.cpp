@@ -47,7 +47,7 @@ namespace
 
 	void LoadPathways(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"), TEXT("PrimaryCount"), TEXT("Divinity") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility"), TEXT("PrimaryCount"), TEXT("Divinity"), TEXT("NoGod") };
 		static const EAttribute ShareOrder[] = { EAttribute::Strength, EAttribute::Endurance, EAttribute::Intelligence, EAttribute::Agility };
 		static const TCHAR* ShareColumns[] = { TEXT("Strength"), TEXT("Endurance"), TEXT("Intelligence"), TEXT("Agility") };
 
@@ -79,6 +79,10 @@ namespace
 
 			const FString Divinity = Cell(Row, TEXT("Divinity"));
 			if (!Divinity.IsEmpty() && (!Divinity.IsNumeric() || FCString::Atof(*Divinity) <= 0.0f)) { OutErrors.Add(T.Where(Row, TEXT("Divinity")) + TEXT(" must be empty or a number > 0")); }
+
+			const FString NoGod = Cell(Row, TEXT("NoGod"));
+			if (!NoGod.IsEmpty() && NoGod != TEXT("Yes")) { OutErrors.Add(T.Where(Row, TEXT("NoGod")) + TEXT(" must be empty or Yes")); }
+			D.bNoGod = NoGod == TEXT("Yes");
 
 			FillTexts(D, &OutErrors);
 			if (OutErrors.Num() == Before)

@@ -6,7 +6,5 @@ Path.Yellow,Attr.Strength 9.9 ; Attr.Intelligence 7.9,Affix.ActivePursuit,Affix.
 Path.Deep,Attr.Endurance 9.9 ; Attr.Strength 7.9,Affix.TakenAll,Affix.Vigor
 Path.Wind,Attr.Agility 9.9 ; Attr.Strength 7.9,Affix.EarlyBasic,Affix.AttackRange
 Path.Ember,Attr.Intelligence 9.9 ; Attr.Strength 7.9,Affix.Dot,Affix.DotHeal
-Path.Gaze,Attr.Intelligence 9.9 ; Attr.Agility 7.9,Affix.TakenStrategy,Affix.EarlyStrategy
 Path.Scale,Attr.Endurance 9.9 ; Attr.Agility 7.9,Affix.TakenActive,Affix.FirstDodge
-Path.Torpor,Attr.Endurance 9.9 ; Attr.Intelligence 7.9,Affix.TakenBasic,Affix.LongControl
 Path.Yog,Attr.Intelligence 9.9 ; Attr.Strength 7.9,Affix.Strategy,Affix.FirstHitGuard

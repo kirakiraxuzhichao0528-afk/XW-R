@@ -628,6 +628,7 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		{
 			continue;
 		}
+		if (Pathway.bNoGod) { continue; }   // 表里标了不生成神的途径（2.0 落地 B1-1）
 
 		FGod God;
 		God.Name = Pathway.GodName;

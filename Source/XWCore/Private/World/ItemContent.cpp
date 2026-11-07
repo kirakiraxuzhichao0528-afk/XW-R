@@ -63,6 +63,7 @@ namespace
 		//   ⚠️ 特质是**唯一且稀缺**的，⭐ 而且它是唯一能被「容纳」的东西。
 		for (const FPathwayDef& Pathway : XWPantheonContent::GetPathways())
 		{
+			if (Pathway.bNoGod) { continue; }   // 不生成神的途径没有特质（2.0 落地 B1-1）
 			for (int32 Index = 0; Index < GTraitDefsPerPathway; ++Index)
 			{
 				FItemDef& Def = Out.AddDefaulted_GetRef();
