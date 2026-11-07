@@ -192,7 +192,7 @@ float GetGodDivinity(FName Pathway)
 	// 表里空着的是三柱神档：值引用神的神性上限，9000 只有一处真值
 	if (S.Index.Contains(Pathway)) { return GetGodDivinityCeiling(); }
 
-	// ⚠️ 表外的途径退回外神中档，而不是 0 —— 神性为 0 会让 `GetLucidity()` 判它完全清醒（当场就是古神），而且不报错
+	// ⚠️ 表外的途径退回外神中档，而不是 0 —— 神性为 0 的神打不了仗
 	return 6300.0f;
 }
 

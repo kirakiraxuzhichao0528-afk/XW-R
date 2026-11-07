@@ -696,11 +696,10 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		//
 		//   > 用户：「尤格的理性要**远超神性**要不他很容易就疯了」
 		//
-		//   ⚠️⚠️ 在发神性之前，犹格能当古神纯粹是靠 `GetLucidity()` 里
-		//      「神性为 0 按完全清醒算」那条**兜底** —— ⭐ 一给他发 9000 神性，
-		//      兜底就失效，`GetLucidityTier()` 当场掉到档 0（嘶吼）。
+		//   ⚠️⚠️ 犹格有没有理智看他的理性到没到理智线（`IsLucid`，2026-11-07 起），
+		//      所以这一栏必须真的等于池子，不能留在 0。
 		//
-		//   ⭐⭐ 改法不是特判清醒度，是让这一栏**真的等于池子** ——
+		//   ⭐⭐ 做法是让这一栏**真的等于池子** ——
 		//      `SyncPlayerGodReason()` 每回合同步。
 		//      ⚠️ 不会双重记账：`FReasonPool::Audit` 本来就跳过犹格。
 		Yog.bIsPlayerGod = true;

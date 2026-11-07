@@ -19,6 +19,8 @@
 #include "Render/XWMapRenderer.h"
 #include "World/OuterGods.h"
 #include "World/XWWorld.h"
+#include "World/ReasonPool.h"
+#include "Core/XWParams.h"
 
 namespace
 {
@@ -245,12 +247,16 @@ void UXWReasonTreeComponent::RefreshState(const FXWWorld& World)
 	if (!bBuilt) { return; }
 	BarrierStrength = XWOuterGods::IsBarrierUp(World) ? 1.0f : 0.0f;
 
-	// 犹格清醒度 = 理性池余额 ÷ 神性（理性池卡）；屏障外的外神一位一颗星
+	// 犹格离失智线多远：(理性池余额 − 理智线) ÷ (总量 − 理智线)，满池 1、到线 0（2026-11-07 起，原读清醒度）；屏障外的外神一位一颗星
 	static const FName YogPathway(TEXT("Path.Yog"));
 	TArray<FName> Stars;
 	World.GetGods().ForEachGod([this, &Stars](FGodHandle, const FGod& God)
 	{
-		if (God.Pathway == YogPathway) { Sanity = FMath::Clamp(God.GetLucidity(), 0.0f, 1.0f); }
+		if (God.Pathway == YogPathway)
+		{
+			const FReasonPoolParams& RP = XWParams::Get<FReasonPoolParams>();
+			Sanity = FMath::Clamp((God.Reason - RP.SanityLine) / FMath::Max(1.0f, RP.Total - RP.SanityLine), 0.0f, 1.0f);
+		}
 		else if (God.Presence == EGodPresence::Star) { Stars.Add(God.Pathway); }
 	});
 	if (StarLayer)

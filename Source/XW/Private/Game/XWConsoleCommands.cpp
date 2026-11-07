@@ -52,6 +52,8 @@
 #include "World/Stances.h"
 #include "World/Network.h"
 #include "World/SimStats.h"
+#include "World/ReasonPool.h"
+#include "Core/XWParams.h"
 
 /**
  * ============================================================================
@@ -415,10 +417,10 @@ void RunSimulation(const TArray<FString>& Args)
 			if (!God || !God->bIsPlayerGod) { continue; }
 
 			UE_LOG(LogTemp, Display,
-				TEXT("[XW.Sim] Yog: reason %.0f (= pool balance) | divinity %.0f | lucidity %.2f%s"),
-				God->Reason, God->Divinity, God->GetLucidity(),
-				God->GetLucidity() < 1.0f
-					? TEXT("  FELL OUT OF ELDER GOD: the pool is drained")
+				TEXT("[XW.Sim] Yog: reason %.0f (= pool balance) | divinity %.0f | above sanity line %.0f%s"),
+				God->Reason, God->Divinity, God->Reason - XWParams::Get<FReasonPoolParams>().SanityLine,
+				!God->IsLucid(XWParams::Get<FReasonPoolParams>().SanityLine)
+					? TEXT("  BELOW THE SANITY LINE: Yog has lost his mind")
 					: TEXT(""));
 		}
 	}

@@ -591,6 +591,7 @@ namespace
 	{
 		V.Field(TEXT("Total"), P.Total);
 		V.Field(TEXT("SoulToGodShare"), P.SoulToGodShare);
+		V.Field(TEXT("SanityLine"), P.SanityLine);
 	}
 
 	void Visit(FDivinityFlowParams& P, FXWParamVisitor& V)

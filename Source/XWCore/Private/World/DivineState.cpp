@@ -10,6 +10,8 @@
 #include "Math/RandomStream.h"
 #include "World/Items.h"
 #include "World/XWWorld.h"
+#include "World/ReasonPool.h"
+#include "Core/XWParams.h"
 
 namespace XWDivineState
 {
@@ -44,7 +46,6 @@ int32 AscendToElder(FGodHandle GodHandle, FXWWorld& World)
 	// ⚠️⚠️ 这里原本把 `Presence` 推到 `Walking` 并造出化身 ——
 	//    ⭐ 2026-09-19 用户定「神没有化身了」，整段删除。
 	//    ⚠️ 于是**晋升古神不再改变它在哪儿**：它仍旧挂在天上（`Star`）。
-	//       ⭐ 清醒度与位置本来就是两条正交的尺子，现在只是位置那条不动了。
 
 	const FDivineStateParams& Params = World.DivineStateParams;
 
@@ -144,14 +145,14 @@ int32 TickGodStates(FXWWorld& World)
 		//   ⚠️ 现在状态机里没有陨落的来源（古神跌回旧日也不会，2026-10-11 用户定）。
 		//      ⏳ 陨落条件等 M6.7「神格更替」再加。
 
-		// 状态只看清醒度（理性 ÷ 神性）：≥ 1.0 成为古神并分化特质；第一版落地 L5c 起不再跌回旧日
-		const EGodState After = Read->GetLucidity() >= 1.0f ? EGodState::Elder : EGodState::Outer;
+		// 状态只看理性到没到理智线（2026-11-07 起，D1-2）：到了成为古神并分化特质；第一版落地 L5c 起不再跌回旧日
+		const EGodState After = Read->IsLucid(XWParams::Get<FReasonPoolParams>().SanityLine) ? EGodState::Elder : EGodState::Outer;
 
 		if (After == Before) { continue; }
 
 		if (After == EGodState::Elder)
 		{
-			// ⭐⭐ 清醒度到 1.0 成为古神，**特质在那一刻分化出来**（只补差额）
+			// ⭐⭐ 理性到理智线成为古神，**特质在那一刻分化出来**（只补差额）
 			AscendToElder(Handle, World);
 		}
 		else

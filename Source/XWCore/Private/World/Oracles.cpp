@@ -713,7 +713,7 @@ namespace
 			G.Goal = 1;
 			return true;
 		}
-		case EOracleKind::Support:   // 扶持某神：清醒度最高、还不是古神、信它的国对本国关系最好的那位（犹格要盟友，L5c）
+		case EOracleKind::Support:   // 扶持某神：离理智线最近、还不是古神、信它的国对本国关系最好的那位（犹格要盟友，L5c）
 		{
 			FGodHandle Pick;
 			float Best = -1.0f;
@@ -721,7 +721,7 @@ namespace
 			{
 				if (H == God || Gd.bIsPlayerGod || !Gd.IsAlive() || Gd.State == EGodState::Elder) { return; }
 				const float Opinion = Gd.PrimaryBeliever.IsSet() ? XWDiplomacy::GetOpinion(World, Gd.PrimaryBeliever, CivH) : 0.0f;
-				const float Score = Gd.GetLucidity() * 100.0f + Opinion;
+				const float Score = FMath::Min(1.0f, Gd.Reason / FMath::Max(1.0f, XWParams::Get<FReasonPoolParams>().SanityLine)) * 100.0f + Opinion;
 				if (Score > Best) { Best = Score; Pick = H; }
 			});
 			const FGod* Target = World.GetGods().Find(Pick);
