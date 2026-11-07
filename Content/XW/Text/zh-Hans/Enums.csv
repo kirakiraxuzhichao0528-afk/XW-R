@@ -23,13 +23,13 @@ Enum.EAdjacencySource.GovernmentPlazaDistrict,王庭
 Enum.EAdjacencySource.HarborDistrict,港口
 Enum.EAdjacencySource.MineOrQuarry,矿井/采石场
 Enum.EAdjacencySource.ArenaDistrict,角斗场
-Enum.EAdjacencySource.Water,水域（海岸、湖）
+Enum.EAdjacencySource.Water,水域（近海、湖）
 Enum.EAdjacencySource.Marsh,沼泽
-Enum.EAdjacencySource.OpenPlains,没有改良的平原、苔原
+Enum.EAdjacencySource.OpenPlains,没有改良的平原、冻土
 Enum.EAdjacencySource.Mountain,山脉
 Enum.EAdjacencySource.NaturalWonder,自然奇观
 Enum.EAdjacencySource.Rainforest,雨林
-Enum.EAdjacencySource.Reef,礁石
+Enum.EAdjacencySource.Reef,暗礁
 Enum.EAdjacencySource.River,河流
 Enum.EAdjacencySource.SeaResource,海洋资源
 Enum.EAdjacencySource.SpecificLandmark,指定神迹
@@ -70,9 +70,9 @@ Enum.EAppeasementTier.Flawless,无暇
 Enum.EAppeasementTier.Legendary,传说
 Enum.EAppeasementTier.Mythic,神话
 Enum.EAppeasementTier.Perfect,完美
-Enum.EGearTier.Common,凡品
-Enum.EGearTier.Mythic,神话
-Enum.EGearTier.Perfect,完美
+Enum.EGearTier.Common,精制
+Enum.EGearTier.Mythic,神铸
+Enum.EGearTier.Perfect,秘纹
 
 Enum.EAttackResult.CityCannotShoot,本城当前不能出手（没有城墙 / 没有可出手的守军 / 本回合已攻击）
 Enum.EAttackResult.CityDefenseEmpty,本城城防已被打空
@@ -128,7 +128,7 @@ Enum.EBoostConditionType.None,无
 Enum.EBoostConditionType.FirstEvent,本国首次发生
 
 Enum.EBreakthroughResult.AtMaxRank,已经到顶了
-Enum.EBreakthroughResult.BadAppeasement,不是本国首都库中的安抚物，或有重复
+Enum.EBreakthroughResult.BadAppeasement,不是本国首都库中的理性之叶，或有重复
 Enum.EBreakthroughResult.Default,未知原因
 Enum.EBreakthroughResult.InvalidPerson,没有这个人
 Enum.EBreakthroughResult.NeedsTrait,准神必须容纳一份特质
@@ -140,12 +140,12 @@ Enum.EBreakthroughResult.NotEnoughDivinity,体内神性不够
 Enum.EBreakthroughResult.NotEnoughReason,理性不够
 Enum.EBreakthroughResult.NotOpenYet,该阶的晋升尚未开放
 Enum.EBreakthroughResult.Ok,突破成功
-Enum.EBreakthroughResult.PromotionFailed,完美晋升失败：安抚物已消耗，神性照常扣除
+Enum.EBreakthroughResult.PromotionFailed,完美晋升失败：理性之叶已消耗，神性照常扣除
 Enum.EBreakthroughResult.QuotaFull,本途径该阶名额已满
 Enum.EBreakthroughResult.TrialNotPassed,尚未通过对应的试炼
-Enum.EBreakthroughResult.WrongAppeasementCount,安抚物件数不符
-Enum.EBreakthroughResult.WrongAppeasementKind,安抚物的首项属性不是本途径的主属性，或种类重复
-Enum.EBreakthroughResult.WrongAppeasementTier,安抚物品级不符
+Enum.EBreakthroughResult.WrongAppeasementCount,理性之叶件数不符
+Enum.EBreakthroughResult.WrongAppeasementKind,理性之叶的首项属性不是本途径的主属性，或种类重复
+Enum.EBreakthroughResult.WrongAppeasementTier,理性之叶品级不符
 Enum.EBreakthroughResult.WrongGodSkill,未选择神赐术式，或不属于本途径
 Enum.EBreakthroughResult.NotServed,侍奉不足：需在圣堂区担任专家累计满 10 回合
 Enum.EBreakthroughResult.NotGazed,尚未被主信仰的神注视
@@ -164,7 +164,7 @@ Enum.EChronicleKind.BarrierLifted,屏障撤去
 Enum.EChronicleKind.CityCaptured,城易主
 Enum.EChronicleKind.CityDefected,城倒戈
 Enum.EChronicleKind.CityDisbanded,城散伙
-Enum.EChronicleKind.GodGazed,神注视
+Enum.EChronicleKind.GodGazed,注视
 Enum.EChronicleKind.Defrocked,失去神眷
 Enum.EChronicleKind.CityHeld,守住了城
 Enum.EChronicleKind.CityFounded,建城
@@ -250,7 +250,7 @@ Enum.ECommandVerb.Raze,摧毁城
 Enum.ECommandVerb.RejectPeace,拒绝议和
 Enum.ECommandVerb.RescueFallen,救助
 Enum.ECommandVerb.Sacrifice,献上
-Enum.ECommandVerb.SendDelegation,派代表团
+Enum.ECommandVerb.SendDelegation,派使节
 Enum.ECommandVerb.SetResearch,选研究
 Enum.ECommandVerb.IssueEdict,下敕令
 Enum.ECommandVerb.OpenScheme,开谋划
@@ -292,7 +292,7 @@ Enum.ECommandVerb.StartProject,挂项目
 Enum.ECommandVerb.Starve,饿死
 Enum.ECommandVerb.StopPreach,中止传教
 Enum.ECommandVerb.StopProject,停项目
-Enum.ECommandVerb.SurpriseWar,突袭宣战
+Enum.ECommandVerb.SurpriseWar,突袭
 Enum.ECommandVerb.TileAction,地块动作
 Enum.ECommandVerb.Unequip,脱装备
 Enum.ECommandVerb.UnslotSkill,卸术式
@@ -300,10 +300,10 @@ Enum.ECommandVerb.WorkTile,在该地块劳作
 Enum.ECommandVerb.AnswerBargain,答复条件
 Enum.ECommandVerb.ArrangeMarriage,赐婚
 
-Enum.ECraftCheck.BadAppeasement,安抚物需来自本国首都库，且不能重复
+Enum.ECraftCheck.BadAppeasement,理性之叶需来自本国首都库，且不能重复
 Enum.ECraftCheck.BadLuxury,不是奇珍
 Enum.ECraftCheck.BadStrategic,指定的不是战略资源
-Enum.ECraftCheck.MixedTiers,安抚物需同档：普通 / 优秀打造凡品，无暇 / 完美打造完美品，传说 / 神话打造神话品
+Enum.ECraftCheck.MixedTiers,理性之叶需同档：普通 / 优秀打造凡品，无暇 / 完美打造完美品，传说 / 神话打造神话品
 Enum.ECraftCheck.Default,未知原因
 Enum.ECraftCheck.NoCraftBuilding,该区域没有可打造的建筑
 Enum.ECraftCheck.NotEnoughLuxury,奇珍不够
@@ -312,8 +312,8 @@ Enum.ECraftCheck.NoSmith,铸炉区的铁匠岗位无人，打造需有铁匠在�
 Enum.ECraftCheck.NotUnlocked,星位图尚未解锁这张图纸
 Enum.ECraftCheck.Ok,可以
 Enum.ECraftCheck.UnknownEquipment,装备表里没有这件
-Enum.ECraftCheck.WrongAppeasementCount,安抚物件数不符
-Enum.ECraftCheck.WrongAppeasementKind,安抚物的首项属性与装备的属性标签不符
+Enum.ECraftCheck.WrongAppeasementCount,理性之叶件数不符
+Enum.ECraftCheck.WrongAppeasementKind,理性之叶的首项属性与装备的属性标签不符
 
 
 
@@ -344,8 +344,8 @@ Enum.EDiploOrder.HolyWar,圣战
 Enum.EDiploOrder.LiftGuard,解除戒备
 Enum.EDiploOrder.ProposePeace,提议议和
 Enum.EDiploOrder.RejectPeace,拒绝议和
-Enum.EDiploOrder.SendDelegation,派代表团
-Enum.EDiploOrder.SurpriseWar,突袭宣战
+Enum.EDiploOrder.SendDelegation,派使节
+Enum.EDiploOrder.SurpriseWar,突袭
 
 Enum.EDiplomaticState.Guarded,戒备
 Enum.EDiplomaticState.Peace,和平
@@ -360,10 +360,10 @@ Enum.EDistrictPlacementResult.InvalidTile,地块无效
 Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,必须邻接市中心
 Enum.EDistrictPlacementResult.NeedsAdjacentLand,必须邻接陆地
 Enum.EDistrictPlacementResult.NeedsFlatTerrain,必须建在平地上
-Enum.EDistrictPlacementResult.NeedsFloodplains,必须建在泛滥平原上
-Enum.EDistrictPlacementResult.NeedsOpenWater,必须邻接海岸或湖泊
+Enum.EDistrictPlacementResult.NeedsFloodplains,必须建在河滩上
+Enum.EDistrictPlacementResult.NeedsOpenWater,必须邻接近海或湖
 Enum.EDistrictPlacementResult.NeedsWater,必须建在水上
-Enum.EDistrictPlacementResult.NeedsWaterSource,必须邻接河流/湖泊/绿洲/山脉
+Enum.EDistrictPlacementResult.NeedsWaterSource,必须邻接河流/湖/绿洲/山脉
 Enum.EDistrictPlacementResult.NotOwnedByCity,不是本城的领土
 Enum.EDistrictPlacementResult.Ok,可以建造
 Enum.EDistrictPlacementResult.PopulationTooLow,人口不足，区域名额已满
@@ -429,7 +429,7 @@ Enum.EEffectVerb.RemoveStatus,移除效果
 
 Enum.EElevationType.Flat,平地
 Enum.EElevationType.Hills,丘陵
-Enum.EElevationType.Mountains,山脉
+Enum.EElevationType.Mountains,山
 
 Enum.EEquipResult.Default,未知原因
 Enum.EEquipResult.NoCivilization,此人不属于任何国家
@@ -478,15 +478,15 @@ Enum.EFallenActionResult.NotSameTile,要站在同一格
 Enum.EFallenActionResult.NotYourTurn,交战中，尚未轮到此人
 Enum.EFallenActionResult.Ok,可以
 
-Enum.EFeatureType.Floodplains,泛滥平原
+Enum.EFeatureType.Floodplains,河滩
 Enum.EFeatureType.Forest,森林
-Enum.EFeatureType.GeothermalFissure,地热裂缝
-Enum.EFeatureType.Ice,冰
+Enum.EFeatureType.GeothermalFissure,地热裂隙
+Enum.EFeatureType.Ice,浮冰
 Enum.EFeatureType.Marsh,沼泽
-Enum.EFeatureType.None,无
+Enum.EFeatureType.None,空地
 Enum.EFeatureType.Oasis,绿洲
 Enum.EFeatureType.Rainforest,雨林
-Enum.EFeatureType.Reef,礁石
+Enum.EFeatureType.Reef,暗礁
 Enum.EFeatureType.VolcanicSoil,火山土
 Enum.EFeatureType.Volcano,火山
 
@@ -543,7 +543,7 @@ Enum.ELandmarkReward.DoubleS,两个S
 Enum.ELandmarkReward.SPlusTwoA,一个S两个A
 
 Enum.ELandmarkSite.AnyLand,陆地
-Enum.ELandmarkSite.Coast,海岸
+Enum.ELandmarkSite.Coast,近海
 Enum.ELandmarkSite.CoastalLand,挨海的陆地
 Enum.ELandmarkSite.Desert,沙漠
 Enum.ELandmarkSite.Flat,平地
@@ -551,7 +551,7 @@ Enum.ELandmarkSite.FlatDesert,平地沙漠
 Enum.ELandmarkSite.FlatDesertOrPlains,平地沙漠或平原
 Enum.ELandmarkSite.FlatGrassland,平地草原
 Enum.ELandmarkSite.Hills,丘陵
-Enum.ELandmarkSite.Lake,湖泊
+Enum.ELandmarkSite.Lake,湖
 Enum.ELandmarkSite.Mountains,山脉
 Enum.ELandmarkSite.NearForest,挨森林的陆地
 Enum.ELandmarkSite.NearMountain,挨山脉的陆地
@@ -602,7 +602,7 @@ Enum.EOpTarget.TriggerTarget,被伤害者
 
 Enum.EOpinionSource.AtWar,正在交战
 Enum.EOpinionSource.BrokeDeal,对我违约
-Enum.EOpinionSource.Delegation,代表团
+Enum.EOpinionSource.Delegation,使节
 Enum.EOpinionSource.DemandedFromUs,向我索要
 Enum.EOpinionSource.FaithFriction,信仰摩擦
 Enum.EOpinionSource.Covenant,盟约
@@ -722,10 +722,10 @@ Enum.ERepairResult.NotOwnedByCity,该地块不是本城的领地
 Enum.ERepairResult.NotPillaged,该地块没有已破坏的改良
 Enum.ERepairResult.Ok,排进了
 
-Enum.EResourceClass.Appeasement,安抚物
-Enum.EResourceClass.Bonus,奖励
+Enum.EResourceClass.Appeasement,理性之叶
+Enum.EResourceClass.Bonus,加成资源
 Enum.EResourceClass.Luxury,奇珍
-Enum.EResourceClass.Strategic,战略
+Enum.EResourceClass.Strategic,战略资源
 
 
 
@@ -800,14 +800,14 @@ Enum.EStoryRoleSource.Trigger,触发
 Enum.EStoryRoleSource.TriggerOther,触发.对方
 
 
-Enum.ETerrainType.Coast,海岸
+Enum.ETerrainType.Coast,近海
 Enum.ETerrainType.Desert,沙漠
 Enum.ETerrainType.Grassland,草原
-Enum.ETerrainType.Lake,湖泊
-Enum.ETerrainType.Ocean,大洋
+Enum.ETerrainType.Lake,湖
+Enum.ETerrainType.Ocean,深海
 Enum.ETerrainType.Plains,平原
 Enum.ETerrainType.Snow,雪原
-Enum.ETerrainType.Tundra,苔原
+Enum.ETerrainType.Tundra,冻土
 
 Enum.ETradeResult.AlreadyHasRoute,两城之间已有商路
 Enum.ETradeResult.Default,未知原因
@@ -827,8 +827,8 @@ Enum.EUnitAction.ClearWoods,砍伐森林
 Enum.EUnitAction.Default,未知动作
 Enum.EUnitAction.DrainMarsh,排干沼泽
 Enum.EUnitAction.HarvestCopper,收获铜
-Enum.EUnitAction.HarvestFarmBonus,收获麦田加成资源
-Enum.EUnitAction.HarvestStone,收获石材
+Enum.EUnitAction.HarvestFarmBonus,收获农田加成资源
+Enum.EUnitAction.HarvestStone,收获石料
 
 Enum.EUnitActionResult.Default,未知原因
 Enum.EUnitActionResult.InvalidPerson,没有这个人
@@ -882,7 +882,7 @@ Enum.EWorldEventKind.CityFounded,建城
 Enum.EWorldEventKind.DealAccepted,外交谈成
 Enum.EWorldEventKind.DealBroken,违约
 Enum.EWorldEventKind.DealOffered,外交提议
-Enum.EWorldEventKind.DelegationArrived,代表团到达
+Enum.EWorldEventKind.DelegationArrived,使节到达
 Enum.EWorldEventKind.Deported,被送出境
 Enum.EWorldEventKind.Downed,濒死
 Enum.EWorldEventKind.EnteredBattle,进入交战
@@ -943,7 +943,7 @@ Enum.EWorldEventKind.PolicyBlocked,国策受阻
 Enum.EWorldEventKind.FactionFormed,结成派系
 Enum.EWorldEventKind.FactionPetition,联名请愿
 Enum.EWorldEventKind.FactionEnded,派系解散
-Enum.EWorldEventKind.InspectFound,巡查查明
+Enum.EWorldEventKind.InspectFound,巡察查明
 Enum.EWorldEventKind.RemissionRequested,请示少交
 Enum.EWorldEventKind.TaxYear,年账
 Enum.EWorldEventKind.CityPlanEmptied,规划排空
@@ -951,15 +951,15 @@ Enum.EWorldEventKind.CityPlanEmptied,规划排空
 Enum.EYieldType.Culture,文化
 Enum.EYieldType.Default,未知
 Enum.EYieldType.Divinity,神性
-Enum.EYieldType.Food,食物
+Enum.EYieldType.Food,粮食
 Enum.EYieldType.Gold,金币
 Enum.EYieldType.Production,生产力
 Enum.EYieldType.Science,科技
 
-Enum.EYogStartResult.AlreadyFounded,犹格文明已存在
+Enum.EYogStartResult.AlreadyFounded,犹格之国已存在
 Enum.EYogStartResult.BadSite,该地块不能建城
 Enum.EYogStartResult.EmptyName,城名是空的
-Enum.EYogStartResult.NoCivilization,尚无犹格文明，请先选择首都
+Enum.EYogStartResult.NoCivilization,尚无犹格之国，请先选择首都
 Enum.EYogStartResult.NoPlayerGod,神谱里没有犹格
 Enum.EYogStartResult.NoRoom,首都旁找不到可站立的空地块
 Enum.EYogStartResult.Ok,可以
@@ -1005,7 +1005,7 @@ Enum.EGiftResult.SamePerson,不能送给自己
 Enum.EGiftResult.NotMet,尚未接触对方国家
 Enum.EGiftResult.NoLuxury,国库里没有这种奇珍
 Enum.EGiftResult.NotInVault,该物品不在随身物品中，也不在首都国库中
-Enum.EGiftResult.NotGiftable,只能赠送奇珍、安抚物、装备
+Enum.EGiftResult.NotGiftable,只能赠送奇珍、理性之叶、装备
 Enum.EGiftResult.NotRuler,国库物品只有王能赠送
 Enum.EGiftResult.Nothing,没选要送什么
 Enum.EGiftResult.Default,?
@@ -1027,7 +1027,7 @@ Enum.EPacifyResult.Default,未知原因
 Enum.ECommandVerb.ReplaceOfficer,换人当职位
 Enum.EReplaceOfficerResult.Ok,已任命
 Enum.EReplaceOfficerResult.NoOffice,被替换者没有二级或三级职位
-Enum.EReplaceOfficerResult.BadPerson,只能替换为本国成年凡人，不能是君主或其本人
+Enum.EReplaceOfficerResult.BadPerson,只能替换为本国成年凡人，不能是王或其本人
 Enum.EReplaceOfficerResult.NotInCity,三级职位只能从上级所在城市中选择
 Enum.EReplaceOfficerResult.Default,未知原因
 Enum.EWonderResult.WrongPathway,不是本国主神途径的构筑神迹
@@ -1074,7 +1074,7 @@ Enum.EChronicleKind.Favorite,得宠
 Enum.EChronicleKind.Scandal,丑闻
 Enum.EChronicleKind.Chosen,神选
 Enum.EChronicleKind.Offered,献人
-Enum.EChronicleKind.ElderAscended,旧日变古神
+Enum.EChronicleKind.ElderAscended,旧日支配者变古神
 Enum.EChronicleKind.Cherished,众人哀悼
 Enum.EChronicleKind.Auction,拍卖会
 Enum.EWorldEventKind.MoraleBroke,心气崩溃

@@ -1,7 +1,7 @@
 ﻿Key,Text
 # 地图生成参数的分组名、参数名、调试视图名（日语版 T-3 从 LOCTEXT 迁来）
 MapGenDebug.BaseRain,陆地基础降雨
-MapGenDebug.BonusDensity,奖励资源密度
+MapGenDebug.BonusDensity,加成资源密度
 MapGenDebug.BoundaryFalloff,边界影响衰减
 MapGenDebug.BoundaryJitter,边界抖动
 MapGenDebug.ContHeight,大陆板块基础高度
@@ -9,10 +9,10 @@ MapGenDebug.ContinentalRatio,大陆板块占比
 MapGenDebug.Convective,对流降雨
 MapGenDebug.DownsampleBias,降采样偏最大值
 MapGenDebug.Evaporation,水面蒸发率
-MapGenDebug.Floodplain,泛滥平原概率
+MapGenDebug.Floodplain,河滩概率
 MapGenDebug.GroupBasic,基本
 MapGenDebug.GroupBiome,生物群系 · 分档阈值
-MapGenDebug.GroupCoast,海岸与地貌
+MapGenDebug.GroupCoast,近海与地貌
 MapGenDebug.GroupHydro,水文
 MapGenDebug.GroupLand,海陆与板块
 MapGenDebug.GroupLandmark,神迹（内容待设计）
@@ -61,7 +61,7 @@ MapGenDebug.RainHumid,湿润上限（以上多雨）
 MapGenDebug.RainNorm,降水归一化分位
 MapGenDebug.RainSemi,半干上限
 MapGenDebug.Recycling,陆地蒸腾回收
-MapGenDebug.Reef,礁石概率
+MapGenDebug.Reef,暗礁概率
 MapGenDebug.ResSpacing,同类资源最小间距
 MapGenDebug.Resolution,栅格倍率
 MapGenDebug.RiverPercentile,河流密度（分位）
@@ -101,7 +101,7 @@ MapGenDebug.ViewRainfall,降水
 MapGenDebug.ViewTemperature,气温
 MapGenDebug.ViewTerrain,海陆高度
 MapGenDebug.ViewWind,风向
-MapGenDebug.WFood,评分权重 · 食物
+MapGenDebug.WFood,评分权重 · 粮食
 MapGenDebug.WProd,评分权重 · 生产力
 MapGenDebug.WRes,评分权重 · 资源
 MapGenDebug.WSeparate,走不出去的高地评分乘

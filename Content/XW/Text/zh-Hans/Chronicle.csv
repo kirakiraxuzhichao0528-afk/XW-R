@@ -1,6 +1,6 @@
 ﻿Key,Text
 # 编年史（日语版 T-1b）：分组标签。编年史种类表 Group 列写 Id（Civ / Person / World / God），这里给显示名
-Chronicle.Group.Civ,文明
+Chronicle.Group.Civ,国
 Chronicle.Group.Person,人物
 Chronicle.Group.World,世界
 Chronicle.Group.God,神
@@ -75,7 +75,7 @@ ChronicleText.Favorite,第 {Turn} 回合，「{Civ}」的{Subject}得了王的�
 ChronicleText.Scandal,第 {Turn} 回合，「{Civ}」的{Subject}的丑事被揭了出来。
 ChronicleText.Chosen,第 {Turn} 回合，{Other}选中了「{Civ}」的{Subject}。
 ChronicleText.Offered,第 {Turn} 回合，「{Civ}」的{Subject}被献给了神。
-ChronicleText.ElderAscended,第 {Turn} 回合，旧日{Subject}成了古神。
+ChronicleText.ElderAscended,第 {Turn} 回合，旧日支配者{Subject}成了古神。
 ChronicleText.Cherished,第 {Turn} 回合，「{Civ}」的{Subject}死了，{Count} 个人为之伤心。
 ChronicleText.Auction,第 {Turn} 回合，「{Subject}」拍卖会开拍，成交 {Count} 件；{Other}
 ChronicleText.Auction.0,第 {Turn} 回合，「{Subject}」拍卖会开拍，一件也没有成交。

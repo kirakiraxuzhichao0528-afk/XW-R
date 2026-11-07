@@ -60,7 +60,7 @@ Demo.HotkeyPolicyBlocked,政令面板现在打不开
 Demo.HotkeyStar,打开星位图
 Demo.HotkeyStarBlocked,星位图暂不可用
 Demo.HotkeyUnknown,不是快捷键（T / P / R / K / C / N）
-Demo.JoinedYog,「{Name}」加入了犹格文明
+Demo.JoinedYog,「{Name}」加入了犹格之国
 Demo.LeaveHere,从此地块出城
 Demo.LeaveNeedsCity,先在城市面板里选中他所在的城
 Demo.LeftCity,{Name}：已出城
@@ -92,8 +92,8 @@ Demo.PreachDone,{Who}对「{City}」传教完成：转过来 {Count} 人
 Demo.PreachInterrupted,{Who}对「{City}」的传教被打断（{Reason}）
 Demo.PreachOk,开始传教
 Demo.PreachedOnUs,{Who}对我们的城「{City}」传教：转走 {Count} 人
-Demo.PromoteFailed,{Name}晋升失败：安抚物没了，神性照扣
-Demo.PromoteRisk,用了高一档的安抚物，成功率 {Percent}%。\n失败的话：这几件安抚物没了（理性还给犹格），神性照扣，人不升。
+Demo.PromoteFailed,{Name}晋升失败：理性之叶没了，神性照扣
+Demo.PromoteRisk,用了高一档的理性之叶，成功率 {Percent}%。\n失败的话：这几件理性之叶没了（理性还给犹格），神性照扣，人不升。
 Demo.PromoteRiskOk,晋升
 Demo.PromoteRiskTitle,完美晋升？
 Demo.Promoted,{Name} 已晋升
@@ -207,7 +207,7 @@ NoticeLog.StoryChoseModel,（大模型）已选择：{Choices}
 NoticeLog.StoryChoseModelWhy,（大模型）选了：{Choices}\n理由：{Reason}
 NoticeLog.StoryChoseYou,你选择了：{Choices}
 NoticeLog.StoryOthers,他国
-NoticeLog.StoryYog,犹格文明
+NoticeLog.StoryYog,犹格之国
 NoticeLog.TabChronicle,编年史
 NoticeLog.TabNotice,布告
 NoticeLog.TabStory,剧情
@@ -280,13 +280,13 @@ MapLabel.Site.OtherTeam,他国人物在探索
 MapLabel.Site.Idle,无人探索
 MapLabel.Site.Done,已探索
 MapLabel.Site.Leaf,落叶之地
-MapMenu.Title,地块
+MapMenu.Title,这一格
 MapMenu.Presence,亲临
 MapMenu.PresenceHint,亲临：该区域本回合被照亮、清晰可见；但会被在此低语的神注视
 Demo.WatchAlert,哨石场：{Name}走近了（{Steps} 步）
-MapMenu.Look,查看地块
+MapMenu.Look,查看这一格
 MapMenu.Send,派人前往
-MapMenu.SendNote,派遣
+MapMenu.SendNote,差事
 MapMenu.SendHint,派遣敕令：点击后在敕令页选择承办人与队员
 MapMenu.TileName,第 {Col} 列 第 {Row} 行
 MapMenu.SendExploreSite,前往探索

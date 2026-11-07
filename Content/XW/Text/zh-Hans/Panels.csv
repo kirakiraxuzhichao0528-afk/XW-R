@@ -55,14 +55,14 @@ CityPanel.Group.Repair,修复
 CityPanel.Group.Starve,饿肚子：选一个人饿死
 CityPanel.Group.Strike,城市攻击
 CityPanel.Group.Unrest,信仰动荡
-CityPanel.Group.Vault.Appeasement,安抚物
+CityPanel.Group.Vault.Appeasement,理性之叶
 CityPanel.Group.Vault.Empty,库存
 CityPanel.Group.Vault.Equipment,装备
 CityPanel.Group.Vault.Map,宝图
 CityPanel.Group.Vault.Other,其他
 CityPanel.Group.Vault.Trait,特质
 CityPanel.Group.Wonder,构筑神迹
-CityPanel.Growth,食物 {Food} / {Needed} · 每回合 {Surplus}
+CityPanel.Growth,粮食 {Food} / {Needed} · 每回合 {Surplus}
 CityPanel.GrowthTurns,约 {Turns} 回合人口 +1
 CityPanel.HandTo,移交…
 CityPanel.HandToRow,→ {Name} · 离那处 {Distance} 格
@@ -129,12 +129,12 @@ CityPanel.Walls,城墙：有 · 减伤 {Percent}%
 CityPanel.Work,{Name} ——劳作…
 CityPanel.Working,"劳作 [{Col}, {Row}]"
 
-CraftPanel.Appeasements,安抚物
+CraftPanel.Appeasements,理性之叶
 CraftPanel.Cancel,取消（Esc）
 CraftPanel.CannotCraft,这座城现在挂不了打造（要铸炉区上有铁匠铺一类、没在打造）
-CraftPanel.CardDetail,底值（一主一副）{Bonus} · 要安抚物 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
+CraftPanel.CardDetail,底值（一主一副）{Bonus} · 要理性之叶 {Appeasements} 件（{Kinds}）· 奇珍 {Luxury} 份 · 战略资源 {Strategic} 份 · 金币 {Gold}
 CraftPanel.EmptyPick,（空）首都库里没有和另一件同档的「{Kind}」
-CraftPanel.LeadAttr,首项属性为{Attr}的安抚物
+CraftPanel.LeadAttr,首项属性为{Attr}的理性之叶
 CraftPanel.Equipment,装备
 CraftPanel.Luxury,奇珍
 CraftPanel.LuxuryRow,{Resource} · 存量 {Stock}
@@ -149,7 +149,7 @@ CraftPanel.Pick,选择
 CraftPanel.PickEquipment,选择装备
 CraftPanel.PickRow,{Kind}（{Tier}，打{Gear}）{Count}
 CraftPanel.Picked,已选
-CraftPanel.PicksIncomplete,安抚物尚未选齐
+CraftPanel.PicksIncomplete,理性之叶尚未选齐
 CraftPanel.Preview,预计
 CraftPanel.PreviewLine,品级「{Tier}」· 四维 {Bonus}（主属性含铁匠加成 +{Smith}）· 结算时扣金币 {Gold}（不够就等着）
 CraftPanel.Quoted,「{Name}」
@@ -198,7 +198,7 @@ DealTable.WillAccept,对方会接受
 DiploPanel.AcceptPeace,同意议和
 DiploPanel.Deal,外交
 DiploPanel.DeclareHolyWar,宣布圣战
-DiploPanel.Delegations,代表团：我们{Sent} · 它{Received} · 商路：{Route}
+DiploPanel.Delegations,使节：我们{Sent} · 它{Received} · 商路：{Route}
 DiploPanel.Demand,索要
 DiploPanel.FallbackKing,王
 DiploPanel.FallbackUs,你们
@@ -222,10 +222,10 @@ DiploPanel.PendingOffer,有提议等你答复
 DiploPanel.ProposePeace,提议议和
 DiploPanel.RecentEvent,第 {Turn} 回合 · {Event}
 DiploPanel.RejectPeace,拒绝议和
-DiploPanel.SendDelegation,派遣代表团
+DiploPanel.SendDelegation,派遣使节
 DiploPanel.Sent,已派遣
 DiploPanel.Subtitle,王 {King} · 信{God} · {State}{Truce}
-DiploPanel.SurpriseWar,突袭宣战
+DiploPanel.SurpriseWar,突袭
 DiploPanel.TheyGive,对方给出：{Items}
 DiploPanel.TheyToUs,对方态度
 DiploPanel.TheyWant,对方要求：{Items}
@@ -236,8 +236,8 @@ DiploPanel.Vacant,空缺
 DiploPanel.ValueGain,按估价：我们收到值 {Received}、给出值 {Given}，赚 {Diff}
 DiploPanel.ValueLoss,按估价：我们收到值 {Received}、给出值 {Given}，亏 {Diff}
 DiploPanel.ViewDeal,查看交易提议
-DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国的人绝望 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，绝望压低心气与民心）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、代表团撤回。
-DiploPanel.WhyAlreadySent,已经派过代表团
+DiploPanel.WarConfirm,对「{Civ}」{Kind}？\n本国的人绝望 +{Weariness}（之后这场仗每打一回合 +{PerTurn}，绝望压低心气与民心）；「{Civ}」对我们关系值 {OnUs}，其余文明对我们 {OnOthers}；两国之间的交易协议全部作废、使节撤回。
+DiploPanel.WhyAlreadySent,已经派过使节
 DiploPanel.WhyDemand,我们对它的关系值 {Opinion}，到 {Line}（敌视）才能索要
 DiploPanel.WhyFaithConflict,两国的信仰摩擦还在 {Line} 以上，解不了戒备
 DiploPanel.WhyFaithTooLow,我们对它的信仰摩擦 {Friction}，到 {Line} 才能宣圣战
@@ -320,14 +320,14 @@ PolicyPanel.TopMethod,方略与圣训
 PolicyPanel.TopMethodAvailable,方略与圣训：可选
 PolicyPanel.Unlocked,已解锁
 
-PromotePanel.Appeasements,安抚物
-PromotePanel.BonusLater,（选好安抚物后显示）
+PromotePanel.Appeasements,理性之叶
+PromotePanel.BonusLater,（选好理性之叶后显示）
 PromotePanel.Cancel,取消（Esc）
-PromotePanel.EmptyPick,（空）首都库里没有合适的「{Tier}」安抚物（{Kind}）
+PromotePanel.EmptyPick,（空）首都库里没有合适的「{Tier}」理性之叶（{Kind}）
 PromotePanel.GateDivinity,持有神性：{Have}，门槛 {Threshold}（晋升会扣掉一半）{Lack}
 PromotePanel.GateDivinityLack,——不足：需继续积累
 PromotePanel.GateReason,理性容量：现有 {Have} + 吸收的 {Stored} = {Total}，门槛 {Threshold}{Lack}
-PromotePanel.GateReasonLack,——不足：除非吸收凝固理性更多的安抚物，否则此生无法晋升
+PromotePanel.GateReasonLack,——不足：除非吸收凝固理性更多的理性之叶，否则此生无法晋升
 PromotePanel.Gates,晋升条件
 PromotePanel.GodSkill,神赐（9 选 1：术式或领域，选定不能换）
 PromotePanel.InCity," · 在「{City}」"
@@ -425,14 +425,14 @@ PersonPanel.RelNoTastes,爱好：没有特别喜欢或讨厌的
 PersonPanel.RelNeeds,需求：{List}
 PersonPanel.RelNoNeeds,需求：暂无
 PersonPanel.NeedLuxury,渴望 {Names}
-PersonPanel.NeedPromotion,晋升还差 {Count} 件{Tier}起的安抚物（首项{Attr}）
-PersonPanel.NeedGear,{Slot}升{Gear}还差 {Count} 件{Tier}起的安抚物（首项{Attr}）
+PersonPanel.NeedPromotion,晋升还差 {Count} 件{Tier}起的理性之叶（首项{Attr}）
+PersonPanel.NeedGear,{Slot}升{Gear}还差 {Count} 件{Tier}起的理性之叶（首项{Attr}）
 PersonPanel.NeedGaze,渴望被{God}注视
 PersonPanel.NeedAnyAttr,不限
 PersonPanel.RelIdentity,认同「{Civ}」{Value}{Citizen}
 PersonPanel.RelCitizen,（国民）
 PersonPanel.RelLoyalty,忠于{Role}「{Name}」{Value}
-PersonPanel.RoleRuler,君主
+PersonPanel.RoleRuler,王
 PersonPanel.RoleGovernor,城主
 PersonPanel.RelFaith,信仰「{God}」{Value}{Main}
 PersonPanel.RelMainGod,（主信仰）
@@ -445,7 +445,7 @@ PersonPanel.RelLabelOff,不再是{Kind}
 # 城市面板「民心」页（重做落地 1f-2）
 CityPanel.Group.LowestMorale,心气最低者
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立场 {Stances} · 心境 {Moods}
-CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非食物产出 ×{NonFood} · 人口增长 ×{Growth} · 认同每年 {Identity}
+CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非粮食产出 ×{NonFood} · 人口增长 ×{Growth} · 认同每年 {Identity}
 CityPanel.MoraleAmenitiesHead,设施来源（每年给市民喜悦）
 CityPanel.MoraleAmenities,奇珍 {Luxuries} · 建筑与教义 {Buildings} · 投射 {Ranged} · 神迹 {Landmarks}
 CityPanel.MoraleJoy,合计 {Total} ÷ 需要 {Required} → 每年每人喜悦 +{Joy}

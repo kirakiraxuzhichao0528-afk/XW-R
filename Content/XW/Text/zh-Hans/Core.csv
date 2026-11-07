@@ -7,13 +7,13 @@ AITree.Battle.Fight,射程内有敌人就打，否则走到能打的地方再打
 AITree.Battle.Pass,这回合没出过手、还轮到他就空过，免得出手队列卡住
 AITree.Battle.Retreat,看得见站着的敌人、又不是出征的：往最近的本国城撤（挨着就进城）。战术「进攻」不撤，「撤退」出征的也撤（g6a）
 AITree.Dispatch.Equip,首都库里的装备发给城里的人（e5）
-AITree.Dispatch.Trade,交易：集市买自己晋升用得上的安抚物；年头交拍品；开拍那回合出价（L9c）
+AITree.Dispatch.Trade,交易：集市买自己晋升用得上的理性之叶；年头交拍品；开拍那回合出价（L9c）
 AITree.Dispatch.Expedition,派一队迎击城边的怪、进了领土的敌人（f4、f5）
 AITree.Dispatch.Explore,派人探查落叶之地（d5）
 AITree.Dispatch.FoundCity,派人出城建新城（d3）
 AITree.Dispatch.Improve,每座城派人建改良（d2）
 AITree.Dispatch.Preach,派人去别国城传教（d6）
-AITree.Dispatch.ReturnAppeasement,年头：身上用不上的安抚物交回首都库（L9c 第三轮 3-2）
+AITree.Dispatch.ReturnAppeasement,年头：身上用不上的理性之叶交回首都库（L9c 第三轮 3-2）
 AITree.Dispatch.Promote,有神坛的城里挑一个人晋升（e2）
 AITree.Dispatch.Rescue,派人救倒下的本国人（f2；人命要紧，默认最先）
 AITree.Dispatch.Oracle,办神谕的小队与神选出门
@@ -30,7 +30,7 @@ AITree.Governor.Purchase,用金币 / 信仰买（c3）
 AITree.Governor.TradeRoute,开商路（c3、H-159）
 AITree.Governor.UnrestOrders,信仰动荡时杀光 / 迁徙（c3）
 AITree.King.Methods,按方略表的 AIWeight 选方略与圣训（5c，取代信条）
-AITree.King.Diplomacy,议和、代表团、答复外交（c2）
+AITree.King.Diplomacy,议和、使节、答复外交（c2）
 AITree.King.Sacrifice,手上的主线神谕要献上时，献倒下的敌人、怪物或首都库里的东西（第一版落地 L5b）
 AITree.King.Gift,每年给对王忠诚最低（低于 40）的城主或有职位的人送一件礼（补完 C3b-1）
 AITree.Person.CaptureCity,挨着交战国城防空了的城就进城占（f5）
@@ -134,7 +134,7 @@ Command.EdictCooldown,这道敕令冷却中（剩余 {Turns} 回合）
 Command.EdictNoGold,国库金币不足
 Command.EdictNoPrivyGold,王室私库金币不足
 Command.EdictNoSalary,此人没有可扣减的薪俸（无职位、不是城主，或正在被扣减薪俸）
-Command.EdictNothingExposed,巡查未查出此人的贪污，或已全部追缴
+Command.EdictNothingExposed,巡察未查出此人的贪污，或已全部追缴
 Command.EdictNeedAmount,需填写拨款金额
 Command.EdictCannotRemit,本城不能减免（为首都，或正在减免）
 Command.EdictNoPlanProposal,本城没有待采纳的营建提案
@@ -143,7 +143,7 @@ Command.EdictNoDivinity,国库神性不足
 Command.EdictRejected,审议未通过：赞成 {Yes}，反对 {No}（{Against}）；可以许诺换票、施压，或强行颁布
 Command.EdictNoTarget,对象无效
 Command.EdictNotOurs,只能对本国人物下达（不能是主角或王本人）
-Command.EdictNoAppeasement,首都国库中没有该安抚物
+Command.EdictNoAppeasement,首都国库中没有该理性之叶
 Command.EdictAlreadyFavorite,此人已是宠臣
 Command.EdictFavoriteFull,宠臣已满，需先撤去一位
 Command.EdictNotFavorite,此人不是宠臣
@@ -169,7 +169,7 @@ Command.MarketCannotStore,城库已满
 Command.MarketNotConsigned,该物品未寄卖，或不是你寄卖的
 Command.AuctionNotJoiner,只有王与城主能参加拍卖会；动用城库需由该城城主出面
 Command.AuctionTooManyLots,本场你送拍的拍品已达上限
-Command.AuctionBadLot,该物品不能送拍（仅限安抚物、装备、图纸抄本、宝图、奇珍、A 级及以上的图纸原件）
+Command.AuctionBadLot,该物品不能送拍（仅限理性之叶、装备、图纸抄本、宝图、奇珍、A 级及以上的图纸原件）
 Command.AuctionAlreadyListed,该物品已在拍卖会上
 Command.AuctionKingOnly,奇珍与图纸原件只有王能从国库取出送拍
 Command.AuctionCopyInstead,该级图纸不能送拍原件：请抄录一份抄本送拍
@@ -495,7 +495,7 @@ Rule.Why.PreachScore,，布道 {Preach}
 Rule.Why.PreachWalk,前往「{City}」传教
 Rule.Why.Project,{Project}：{Yield} {Have} ≥ 花费 {Cost} × {Times}
 Rule.Why.CopyBlueprint,抄录图纸「{Skill}」（{Cost} 金币；他国尚无此图纸，抄本可出售）
-Rule.Why.Promote,王最想先晋升此人（{Wish}，候选中最高），在「{City}」吸收 {Items} 件安抚物
+Rule.Why.Promote,王最想先晋升此人（{Wish}，候选中最高），在「{City}」吸收 {Items} 件理性之叶
 Rule.Why.Gift,此人对王的忠诚只有 {Loyalty}，赠礼拉拢
 Rule.Why.Purge,未过半，清洗以保城
 Rule.Why.RepairFirst,改良已被破坏，优先修复
@@ -520,8 +520,8 @@ Rule.Why.Specialist,前往{District}担任{Specialist}：{Why}
 Rule.Why.SpecialistBetter,担任专家价值 {Value}，高于正在劳作的地块与最好的空闲地块（{Best}）
 Rule.Why.SpecialistNoTile,担任专家价值 {Value}，未分到地块（最好的空闲地块 {Best}）
 Rule.Why.TileBetter,空闲地块（{Free}）优于担任专家（{Value}）
-Rule.Why.TrialGo,前往挑战神迹「{Landmark}」（难度 {Tier}，第 {Stage} 章）：{Team} 人一队，本章预计获得线索的概率 {Chance}%
-Rule.Why.TrialHere,挑战神迹「{Landmark}」第 {Stage} 章，{Team} 人
+Rule.Why.TrialGo,前往讨伐神迹「{Landmark}」（难度 {Tier}，第 {Stage} 章）：{Team} 人一队，本章预计获得线索的概率 {Chance}%
+Rule.Why.TrialHere,讨伐神迹「{Landmark}」第 {Stage} 章，{Team} 人
 Rule.Why.TrialWalk,"去 [{Col}, {Row}] 探索神迹"
 Rule.Why.Unrest,改信新神者 {Converted} / {Population} 人，{Choice}
 Rule.Why.WalkToFallen,前往濒死敌人所在的地块
@@ -557,7 +557,7 @@ WorldGen.NoDeepSea,地图上没有深海，亚当的囚笼无处安放（海洋�
 WorldGen.NoLand,地图上没有一块能站人的地，亚当的孩子无处降生（陆地占比是不是调成了 0？）
 WorldGen.NoMap,地图本体没有成形
 WorldGen.SharedStart,有两个文明被分到了同一格
-WorldGen.Stats,生成耗时 {Ms} ms   |   共 {Tiles} 格，陆地 {Land} ({LandPct}%)   丘陵 {Hills}%  山脉 {Mountains}%\n临河陆地 {River}%   湖泊 {Lakes} 格   资源 {Resources} 格\n大陆 {Continents} 块   神迹 {Landmarks} 处（重试 {Retries} 次）   起始点 {Starts} 个   语义标签 {Tags} 条
+WorldGen.Stats,生成耗时 {Ms} ms   |   共 {Tiles} 格，陆地 {Land} ({LandPct}%)   丘陵 {Hills}%  山脉 {Mountains}%\n临河陆地 {River}%   湖 {Lakes} 格   资源 {Resources} 格\n大陆 {Continents} 块   神迹 {Landmarks} 处（重试 {Retries} 次）   起始点 {Starts} 个   语义标签 {Tags} 条
 WorldGen.StatsGuarantee,神迹 {Wonders} / {WonderTarget} 座（就地改出 {Carved} 座）   资源兜底：{Short} 种不够下限（补放 {TopUps} 处）
 WorldGen.TooFewStarts,起始点不足：需要 {Need} 个，只分到 {Got} 个。多半是文明数超过了这张图能放下的数量。
 
@@ -694,7 +694,7 @@ Memo.RemissionRequest.Inner.True,再这样下去城里的人要散了。
 Memo.BuildPlan.Said,{Speaker}献上{City}的营建规划，按先后：{Plan}。
 Memo.BuildPlan.Inner.True,照我看，这样排最划算。
 Memo.BuildPlan.Join,、
-Memo.InspectReport.Said,巡查{City}：一年内递上来的奏章里，有 {Count} 本与实情不符。
+Memo.InspectReport.Said,巡察{City}：一年内递上来的奏章里，有 {Count} 本与实情不符。
 Memo.Marriage.Said,{Speaker}请示：想与{Target}成婚，求王成全。
 Memo.Marriage.Inner.True,我是真心的。
 Memo.AllWell.Said,{Speaker}禀报：一切如常。
@@ -736,13 +736,13 @@ Obedience.Reason.Vengeance,血仇未报，我什么都不想做
 Obedience.Reason.Seduced,我的心已经给了那个人
 Oracle.Displeasure,神的不满
 Oracle.BacklashSelf,此人自身失去 {Amount} 神性
-Oracle.Blight,首都一年内食物、生产力各减少 {Percent}%
+Oracle.Blight,首都一年内粮食、生产力各减少 {Percent}%
 Oracle.BlightSource,神谕反噬
 Oracle.HandMain,主线：{Text}
 Oracle.HandSide,支线：{Text}
 Oracle.HandChoice,待选 {Slot}：{Text}
 Oracle.NoSeat,没有神谕
-Oracle.RewardAppeasement,一件{Tier}安抚物
+Oracle.RewardAppeasement,一件{Tier}理性之叶
 Oracle.RewardEquipment,装备「{Name}」
 Oracle.RewardYield,{Yield} +{Amount}
 Oracle.Task,{Opener}{Text}（{Tier} 档，到第 {Turn} 回合）
@@ -756,7 +756,7 @@ Oracle.Stage.Engage,——先【出战】：与{Foe}的人交战{Goal}次
 Oracle.Stage.Hunt,——先【剿怪】：与怪物交战{Goal}次
 Oracle.Stage.Renown,——先【显赫】：建成神迹、攻下城市或完成其他神谕（神选：晋升或探索突破）合计{Goal}次
 Oracle.Stage.Intimidate,——先【立威】：处决、献祭或扣下人质合计{Goal}次
-Oracle.Stage.Parts,——先【备件】：给{Target}凑齐晋升要的安抚物
+Oracle.Stage.Parts,——先【备件】：给{Target}凑齐晋升要的理性之叶
 Oracle.Stage.Pioneer,——先【开拓】：找到一处能建城的空地
 Oracle.Stage.Gift,——先【备礼】：首都库中需有{Goal}档以上的物品
 Oracle.Stage.Victim,——先【备祭】：关押的囚犯、濒死的敌人或自愿献身的信徒
@@ -766,7 +766,7 @@ Command.OfferNoGod,没有这位神，或其已陨落
 Command.OfferNobodyBeside,旁边没有本国人物
 Command.OfferNotDowned,只能献祭濒死的他国人物或怪物
 Command.OfferNotInCapital,只能献祭首都库中的物品
-Command.OfferNotOfferable,只能献祭安抚物或装备
+Command.OfferNotOfferable,只能献祭理性之叶或装备
 Command.OfferNotThisOne,不能献祭主角或王本人
 Command.OfferNoOracle,手中没有需要献祭的神谕：献祭只在完成神谕时进行
 Command.OfferBadHost,主持献祭者需为本国主信仰这位神的司祭或以上
