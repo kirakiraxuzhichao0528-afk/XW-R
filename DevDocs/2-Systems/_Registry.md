@@ -8,7 +8,7 @@
 | Id | 名称 | 层 | 父 | 代码 | 数据 | 重构 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [AGENT.Obedience](COURT/听令.md) | 听令 | L3 |  | XWCore: World/Obedience | Obedience.csv<br>BargainTerms.csv<br>Params.csv#Obedience | 重做 | 在跑 |
-| [COURT.Authority](COURT/王的威望与权能.md) | 王的威望与权能 | L3 |  | XWCore: World/Authority<br>XWCore: World/YogAbilities | EnergyKinds.csv<br>EnergyCosts.csv<br>Params.csv#Authority<br>Sequences.csv<br>YogAbilities.csv<br>Params.csv#YogAbilities<br>zh-Hans/YogAbilities.csv | 重做 | 部分 |
+| [COURT.Authority](COURT/王的威望与权能.md) | 王的威望与权能 | L3 |  | XWCore: World/Authority<br>XWCore: World/YogAbilities | Params.csv#Authority<br>Sequences.csv<br>YogAbilities.csv<br>Params.csv#YogAbilities<br>zh-Hans/YogAbilities.csv | 重做 | 部分 |
 | [COURT.CourtDay](COURT/御前日与召见.md) | 御前日与召见 | L5 |  | XWCore: World/CourtDay<br>XWCore: World/Dialogue | Params.csv#Aging<br>DialogueIntents.csv<br>Params.csv#Dialogue | 重做 | 部分 |
 | [COURT.Edicts](COURT/敕令.md) | 敕令 | L3 |  | XWCore: World/Edicts<br>XWCore: World/EdictActions<br>XWCore: World/EdictsShared<br>XWCore: World/Tarot | Edicts.csv<br>SchemeGoals.csv<br>MemorialCauses.csv#SchemeAdvice<br>ReignNames.csv<br>Params.csv#Edicts | 重做 | 部分 |
 | [DRIVE.PlayerEvents](COURT/呈报.md) | 呈报 | L5 |  | XWCore: World/PlayerEvents<br>XWCore: World/Memorials | PlayerEvents.csv<br>MemorialCauses.csv<br>Params.csv#Memorials | 重做 | 部分 |

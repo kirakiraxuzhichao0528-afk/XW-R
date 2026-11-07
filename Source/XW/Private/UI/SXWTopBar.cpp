@@ -36,8 +36,6 @@
 
 namespace
 {
-	/** 精力菱形格最多画几个（上限再高也只画这么多） */
-	constexpr int32 MaxEnergyPips = 6;
 
 	/** 这棵树吃哪种产出（知识 科技 · 社会 文化 · 非凡 神性） */
 	EYieldType TopBarTreeFuel(EProgressTree Tree)
@@ -105,17 +103,6 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 	Out.Policy = XWPolicyPanel::TopBarText(World, CivHandle);   // 玩家介入 E-3b
 	Out.Method = XWPolicyPanel::MethodTopBarText(World, CivHandle);   // 玩家介入 E-3c
 
-	// 王的精力与威望（第一版落地 L3a）
-	if (const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist()))
-	{
-		static const TCHAR* TierKeys[] = { nullptr, TEXT("TopBar.StrainTier1"), TEXT("TopBar.StrainTier2"), TEXT("TopBar.StrainTier3") };   // 疲惫、病、累死档
-		const int32 Tier = FMath::Clamp(XWAuthority::GetStrainTier(*Hero), 0, 3);
-		Out.Energy = XWText::Fmt(TEXT("TopBar.Energy"),
-			TEXT("Admin"), XWText::Int(XWAuthority::GetLeft(World, EEnergyKind::Admin)), TEXT("Diplomacy"), XWText::Int(XWAuthority::GetLeft(World, EEnergyKind::Diplomacy)),
-			TEXT("Military"), XWText::Int(XWAuthority::GetLeft(World, EEnergyKind::Military)), TEXT("Divine"), XWText::Int(XWAuthority::GetLeft(World, EEnergyKind::Divine)),
-			TEXT("Strain"), XWText::Int(FMath::RoundToInt(Hero->Strain)), TEXT("Tier"), FText::FromString(Tier > 0 ? XWText::Str(TierKeys[Tier]) : FString()));
-	}
-	Out.bAllowOverdraft = World.Authority.bAllowOverdraft;
 	const FKingRegard Regard = XWAuthority::GetAverageRegard(World, CivHandle);
 	Out.Prestige = XWText::Fmt(TEXT("TopBar.Prestige"), TEXT("Legitimacy"), XWText::Int(FMath::RoundToInt(XWAuthority::GetLegitimacy(World, CivHandle))),
 		TEXT("Grace"), XWText::Int(FMath::RoundToInt(Regard.Grace)), TEXT("Dread"), XWText::Int(FMath::RoundToInt(Regard.Dread)), TEXT("Hate"), XWText::Int(FMath::RoundToInt(Regard.Hate)),
@@ -156,20 +143,6 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 			TEXT("WorldUp"), XWText::Int(WorldUp), TEXT("WorldAll"), XWText::Int(WorldAll), TEXT("WorldPct"), XWText::Int(WorldAll > 0 ? FMath::RoundToInt(100.0f * WorldUp / WorldAll) : 0));
 		Out.EraNext = Out.EraNext.IsEmpty() ? Share : Out.EraNext + TEXT("\n") + Share;
 	}
-	for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K)
-	{
-		Out.EnergyLeft[K] = XWAuthority::GetLeft(World, (EEnergyKind)K);
-		Out.EnergyMax[K] = XWAuthority::GetMax(World, (EEnergyKind)K);
-	}
-	if (const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist()))
-	{
-		static const TCHAR* TierKeys[] = { nullptr, TEXT("TopBar.StrainTier1"), TEXT("TopBar.StrainTier2"), TEXT("TopBar.StrainTier3") };
-		const int32 Tier = FMath::Clamp(XWAuthority::GetStrainTier(*Hero), 0, 3);
-		const int32 Strain = FMath::RoundToInt(Hero->Strain);
-		Out.StrainText = Strain > 0 || Tier > 0
-			? XWText::Fmt(TEXT("TopBar.Strain"), TEXT("Strain"), XWText::Int(Strain), TEXT("Tier"), FText::FromString(Tier > 0 ? XWText::Str(TierKeys[Tier]) : FString()))
-			: FString();
-	}
 	Out.Legitimacy = XWAuthority::GetLegitimacy(World, CivHandle);
 	Out.Grace = FMath::RoundToInt(Regard.Grace);
 	Out.Dread = FMath::RoundToInt(Regard.Dread);
@@ -200,7 +173,6 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 {
 	DataGetter = InArgs._DataGetter;
 	OnOpenStarChart = InArgs._OnOpenStarChart;
-	OnToggleOverdraft = InArgs._OnToggleOverdraft;
 	OnAcclaimKing = InArgs._OnAcclaimKing;
 	TFunction<const FXWTopBarData*()> Get = DataGetter;
 	auto Text = [Get](TFunction<FString(const FXWTopBarData&)> F)
@@ -216,37 +188,6 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 		return SNew(SBox).WidthOverride(1.0f)[ SNew(SImage).Image(FXWStyle::Get().GetBrush(FXWStyle::BrushWhite)).ColorAndOpacity(XWColors::PaperFaint) ];
 	};
 
-	// --- 精力：四类各一组「内政 2/3」+ 菱形格（亮 = 还剩，原型 .pip） ------------------------
-	TSharedRef<SHorizontalBox> Energy = SNew(SHorizontalBox);
-	for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K)
-	{
-		TSharedRef<SHorizontalBox> Pips = SNew(SHorizontalBox);
-		for (int32 P = 0; P < MaxEnergyPips; ++P)
-		{
-			Pips->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 3.0f, 0.0f)
-			[
-				SNew(SBox).WidthOverride(12.0f).HeightOverride(12.0f)
-				.Visibility_Lambda([Get, K, P]() { const FXWTopBarData* D = Get ? Get() : nullptr; return D && P < FMath::Max(D->EnergyMax[K], D->EnergyLeft[K]) ? EVisibility::HitTestInvisible : EVisibility::Collapsed; })
-				[
-					SNew(SXWShape)
-					.Shape(EXWShape::Diamond)
-					.Fill_Lambda([Get, K, P]() { const FXWTopBarData* D = Get ? Get() : nullptr; return D && P < D->EnergyLeft[K] ? XWColors::Cinnabar : FLinearColor::Transparent; })
-					.Outline_Lambda([Get, K, P]() { const FXWTopBarData* D = Get ? Get() : nullptr; return D && P < D->EnergyLeft[K] ? XWColors::Cinnabar : FLinearColor::FromSRGBColor(FColor(0xEF, 0xE4, 0xCC, 0x73)); })
-				]
-			];
-		}
-		const FText KindName = XWText::Get(*FString::Printf(TEXT("Enum.EEnergyKind.%s"), GetEnergyKindId((EEnergyKind)K)));
-		Energy->AddSlot().AutoWidth().Padding(0.0f, 0.0f, 12.0f, 0.0f)
-		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				Label(Text([K, KindName](const FXWTopBarData& D) { return XWText::Fmt(TEXT("TopBar.EnergyKind"), TEXT("Kind"), KindName, TEXT("Left"), XWText::Int(D.EnergyLeft[K]), TEXT("Max"), XWText::Int(D.EnergyMax[K])); }),
-					EXWFontSize::Caption, false, XWColors::Paper)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(1.0f, 4.0f, 0.0f, 0.0f) [ Pips ]
-		];
-	}
 
 	// --- 国库读数：「金币 248 +9」（每回合正数用薄荷绿，原型 .delta） ------------------------
 	auto Treasury = [Text, Label](TFunction<FString(const FXWTopBarData&)> Value, TFunction<float(const FXWTopBarData&)> PerTurn, const FLinearColor& Accent) -> TSharedRef<SWidget>
@@ -311,23 +252,6 @@ void SXWTopBar::Construct(const FArguments& InArgs)
 						.ToolTipText_Lambda([Get]() { const FXWTopBarData* D = Get ? Get() : nullptr; return D ? FText::FromString(D->EraNext) : FText::GetEmpty(); })
 						+ SVerticalBox::Slot().AutoHeight() [ Label(Text([](const FXWTopBarData& D) { return D.EraTitle; }), EXWFontSize::Title, true, XWColors::Paper) ]
 						+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f) [ Label(Text([](const FXWTopBarData& D) { return D.EraSub; }), EXWFontSize::Caption, false, XWColors::PaperDim) ]
-					]
-					+ SHorizontalBox::Slot().AutoWidth() [ Sep() ]
-					// 精力 + 透支 + 劳累（L3a-1）
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(16.0f, 0.0f, 0.0f, 0.0f)
-					[
-						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight() [ Label(XWText::Get(TEXT("TopBar.EnergyLabel")), EXWFontSize::Caption, false, XWColors::PaperDim) ]
-						+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 2.0f, 0.0f, 0.0f) [ Label(Text([](const FXWTopBarData& D) { return D.StrainText; }), EXWFontSize::Caption, false, XWColors::Rose) ]
-					]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(12.0f, 0.0f, 0.0f, 0.0f) [ Energy ]
-					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 16.0f, 0.0f)
-					[
-						SNew(SXWButton)
-						.Kind(EXWButtonKind::Secondary)
-						.FontSize(EXWFontSize::Caption)
-						.Text(Text([](const FXWTopBarData& D) { return XWText::Str(D.bAllowOverdraft ? TEXT("TopBar.OverdraftOn") : TEXT("TopBar.OverdraftOff")); }))
-						.OnClicked_Lambda([this]() { OnToggleOverdraft.ExecuteIfBound(); })
 					]
 					+ SHorizontalBox::Slot().AutoWidth() [ Sep() ]
 					// 名分条 + 恩 / 威 / 恨 + 传颂（L3a-2、L3a-3）

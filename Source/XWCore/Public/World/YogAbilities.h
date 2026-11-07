@@ -49,15 +49,10 @@ struct FYogAbilityDef
 	EYogAbility Ability = EYogAbility::Num;
 	/** 主角到这一阶才开放 */
 	ESequenceRank Rank = ESequenceRank::Mortal;
-	/** 花哪一类精力、几点（0 = 不花） */
-	EEnergyKind Kind = EEnergyKind::Divine;
-	int32 Energy = 0;
 	/** 冷却（回合；0 = 没有） */
 	int32 Cooldown = 0;
-	/** 主角受损：心境「恐惧」+、劳累 +、折寿（年） */
+	/** 主角受损：心境「恐惧」+ */
 	float Terror = 0.0f;
-	float Strain = 0.0f;
-	float Lifespan = 0.0f;
 	/** 第一版不做（开门） */
 	bool bLater = false;
 	FString DisplayName;
@@ -123,8 +118,6 @@ namespace XWYogAbilities
 	XWCORE_API bool IsUnlocked(const FXWWorld& World, EYogAbility Ability);
 	/** 还要等几回合（0 = 能用） */
 	XWCORE_API int32 GetCooldownLeft(const FXWWorld& World, EYogAbility Ability);
-	/** 能力指令花哪一类、几点（王的精力的花费查询登记它；不是能力指令、不花的返回 false） */
-	XWCORE_API bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount);
 
 	// --- 指令（`SetInnerVoice`、`YogPanel`、`YogPresence`、`YogFate`，只有主角下）---
 	XWCORE_API FCommandResult Check(const FXWWorld& World, const FXWCommand& Command);

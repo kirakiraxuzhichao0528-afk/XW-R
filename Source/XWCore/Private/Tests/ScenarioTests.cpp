@@ -2318,7 +2318,6 @@ namespace XWScenario
 		if (Do == TEXT("RevenueTurn")) { XWRevenue::TickTurn(Run.World); return true; }   // 减免倒数、规则兜底的王拨款
 		if (Do == TEXT("RevenueYear")) { XWRevenue::TickYear(Run.World); return true; }   // 年账翻页、发「年账」
 		if (Do == TEXT("PlanTick")) { XWCityPlans::TickTurn(Run.World); return true; }   // 规划：拿掉建好的、排空发事件
-		if (Do == TEXT("EnergyRefill")) { XWAuthority::TickTurn(Run.World); return true; }   // 王的精力补满（同一回合下好几道敕令；不结束回合）
 		if (Check == TEXT("Revenue"))
 		{
 			// 这座城今年的账与比例：{"Check":"Revenue","City":"甲二城","Rate":0.2,"CutOff":false,"Due":2,"PaidAtMost":1.9,"GraftAtLeast":0.01}
@@ -2754,17 +2753,6 @@ namespace XWScenario
 			if (R.Code != Want) { Run.Fail(Index, FString::Printf(TEXT("rescript expected %s, got %s (%s)"), *Want, *R.Code, *R.Text)); }
 			return true;
 		}
-		if (Check == TEXT("Energy"))
-		{
-			// 主角这回合某一类还剩几点 / 花了几点：{"Check":"Energy","Kind":"Admin","Left":2} 或 {"Check":"Energy","Kind":"Admin","Spent":1}
-			EEnergyKind Kind = EEnergyKind::Num;
-			if (!XWData::FindEnumByName(S.GetStringField(TEXT("Kind")), &GetEnergyKindId, Kind)) { Run.Fail(Index, TEXT("bad energy Kind")); return true; }
-			const bool bSpent = S.HasField(TEXT("Spent"));
-			const int32 Want = (int32)S.GetNumberField(bSpent ? TEXT("Spent") : TEXT("Left"));
-			const int32 Got = bSpent ? XWAuthority::GetMax(Run.World, Kind) - XWAuthority::GetLeft(Run.World, Kind) : XWAuthority::GetLeft(Run.World, Kind);
-			if (Got != Want) { Run.Fail(Index, FString::Printf(TEXT("energy %s left expected %d, got %d (max %d)"), GetEnergyKindId(Kind), Want, Got, XWAuthority::GetMax(Run.World, Kind))); }
-			return true;
-		}
 		if (Check == TEXT("Policy"))
 		{
 			// 国策：{"Check":"Policy","Civ":0,"Id":"…","Enacted":true,"Slots":2,"Used":1,"Pushing":"…","Stage":1}
@@ -2915,15 +2903,6 @@ namespace XWScenario
 			FString Text;
 			if (S.TryGetStringField(TEXT("Love"), Text) && View.Love != Run.Get(Text)) { Run.Fail(Index, TEXT("hidden love expected ") + Text); }
 			if (S.TryGetStringField(TEXT("Grudge"), Text) && View.Grudge != Run.Get(Text)) { Run.Fail(Index, TEXT("grudge expected ") + Text); }
-			return true;
-		}
-		if (Check == TEXT("AbilityHero"))   // {"Check":"AbilityHero","Who":"主角","StrainAtLeast":20,"LifespanLost":0.5}：主角受的损
-		{
-			const FPerson* P = Run.World.GetEntities().FindPerson(Run.Get(Who));
-			if (!P) { Run.Fail(Index, TEXT("no hero")); return true; }
-			double V = 0.0;
-			if (S.TryGetNumberField(TEXT("StrainAtLeast"), V) && P->Strain < (float)V) { Run.Fail(Index, FString::Printf(TEXT("strain expected at least %.1f, got %.1f"), V, P->Strain)); }
-			if (S.TryGetNumberField(TEXT("LifespanLost"), V) && !FMath::IsNearlyEqual(P->LifespanLost, (float)V, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("lifespan lost expected %.2f, got %.2f"), V, P->LifespanLost)); }
 			return true;
 		}
 		return false;

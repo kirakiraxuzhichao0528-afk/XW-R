@@ -21,39 +21,15 @@ enum class ECommandVerb : uint8;
  * - 传颂（L3a-3）：吟游诗台攒传颂点数（效果 `Acclaim`），王下「传颂」换名分或某人的声望（大家对他的尊敬）
  */
 
-/** 精力的四类（数据表、存档里写英文 Id；显示名在文字表 Enum.EEnergyKind.*） */
-enum class EEnergyKind : uint8
-{
-	Admin = 0,   // 内政
-	Diplomacy,   // 外交
-	Military,    // 军事
-	Divine,      // 神事
-	Num
-};
-XWCORE_API const TCHAR* GetEnergyKindId(EEnergyKind Kind);
-XWCORE_API const TCHAR* GetEnergyKindName(EEnergyKind Kind);
-
-/** 王的状态（存档一段）：主角这回合每类花了多少、透支开关；别国的王这回合花了多少（L8c5）；各国攒的传颂点数 */
+/** 王的状态（存档一段）：各国攒的传颂点数（精力、透支 2026-11-07 删，D1-4） */
 struct FWorldAuthority
 {
-	/** 这回合每类已经花了几点（剩下 = 上限 − 它，可以到负的透支上限）；回合结束清零 */
-	int32 Spent[(int32)EEnergyKind::Num] = {};
-	/** 这回合透支过（没透支的回合劳累才退） */
-	bool bOverdrewThisTurn = false;
-	/** 允许透支（顶栏的开关，玩家的选择；默认关） */
-	bool bAllowOverdraft = false;
 	/** 各国攒的传颂点数（L3a-3） */
 	TMap<FCivilizationHandle, float> Acclaim;
-	/** 别国的王这回合每类已经花了几点（第一版落地 L8c5：别国的王照主角的算法有精力，不透支）；回合结束清空 */
-	TMap<FPersonHandle, TArray<int32>> KingSpent;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldAuthority& A)
 	{
-		for (int32& S : A.Spent) { Ar << S; }
-		Ar << A.bOverdrewThisTurn;
-		Ar << A.bAllowOverdraft;
 		XWArchive::SerializeSorted(Ar, A.Acclaim);   // 按键排好再写：存档确定
-		XWArchive::SerializeSorted(Ar, A.KingSpent);
 		return Ar;
 	}
 };
@@ -61,31 +37,6 @@ struct FWorldAuthority
 /** 参数（`Params.csv` 的 Authority 段） */
 struct FAuthorityParams
 {
-	// --- 精力（L3a-1）---
-	/** 四维每这么多点给那一类 +1 */
-	float AttributeStep = 25.0f;
-	/** 四维、神性给的加成最多几点 */
-	int32 AttributeBonusMax = 2;
-	/** 神事看持有的神性：到上限的这个比例 +1，满了 +2 */
-	float DivinityHalf = 0.5f;
-	/** 主导功能所在那一类 +几 */
-	int32 DominantBonus = 1;
-	/** 每类最多透支几点 */
-	int32 OverdraftMax = 2;
-	/** 每透支 1 点劳累 + */
-	float StrainPerOverdraft = 10.0f;
-	/** 每透支 1 点折寿几年 */
-	float LifePerOverdraft = 0.25f;
-	/** 没透支的回合劳累 − */
-	float StrainRecover = 5.0f;
-	/** 劳累三档的线：疲惫（每类上限 −1）、病（每回合折寿）、累死档（每回合有几率累死） */
-	float TiredStrain = 30.0f;
-	float SickStrain = 60.0f;
-	float DeadlyStrain = 90.0f;
-	/** 病档每回合折寿几年 */
-	float SickLifePerTurn = 0.25f;
-	/** 累死档每回合累死的几率 */
-	float OverworkDeathChance = 0.1f;
 
 	// --- 威望与名分（L3a-2）---
 	/** 恩 = 尊敬、好感、感恩按这几个权重加起来，和爱慕取大 */
@@ -155,37 +106,7 @@ struct FWillParts
 namespace XWAuthority
 {
 	// --- 精力（L3a-1）---
-	/** 主角这一类这回合的上限：序列底数 + 四维（神事看神性）+ 主导功能 − 疲惫；没有主角返回 0 */
-	XWCORE_API int32 GetMax(const FXWWorld& World, EEnergyKind Kind);
-	/** 这回合还剩几点（透支了是负数） */
-	XWCORE_API int32 GetLeft(const FXWWorld& World, EEnergyKind Kind);
-	/** 同上，任何一位王（第一版落地 L8c5：别国的王照主角的算法；主角就是 `GetMax` / `GetLeft`） */
-	XWCORE_API int32 GetMaxOf(const FXWWorld& World, FPersonHandle King, EEnergyKind Kind);
-	XWCORE_API int32 GetLeftOf(const FXWWorld& World, FPersonHandle King, EEnergyKind Kind);
-
-	/** 长跑诊断（L9c 派遣树 P5，精力模型用）：一国的王上一次取数以来四类精力各用了几点、几回合用满、过了几回合；取一次清零 */
-	struct FEnergyDiag
-	{
-		int32 Spent[(int32)EEnergyKind::Num] = {};
-		int32 Full[(int32)EEnergyKind::Num] = {};
-		int32 Turns = 0;
-	};
-	XWCORE_API FEnergyDiag TakeEnergyDiag(FCivilizationHandle Civ);
-	/** 这条指令谁的精力来付：主角（来源玩家或场景）、别国的王（来源规则兜底或大模型、下令的就是本国的王）；不付返回空 */
-	XWCORE_API FPersonHandle GetPayer(const FXWWorld& World, const FXWCommand& Command);
-	/** 这条指令花哪一类、几点（`EnergyCosts.csv`）；不花返回 false */
-	XWCORE_API bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount);
-	/** 别的系统登记「这条指令花哪一类」（朱批按奏章的事由，第一版落地 L3c）：返回 true 就用 OutKind；精力不回头调它们 */
-	using FEnergyKindLookup = bool (*)(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind);
-	XWCORE_API void AddEnergyKindLookup(FEnergyKindLookup Lookup);
-	/** 别的系统登记「这条指令花哪一类、几点」（不在 `EnergyCosts.csv` 里的：犹格·索托斯的能力按能力表花，第一版落地 L5f）；返回 true 就用它 */
-	using FEnergyCostLookup = bool (*)(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount);
-	XWCORE_API void AddEnergyCostLookup(FEnergyCostLookup Lookup);
-	/** 劳累的档：0 没事 · 1 疲惫 · 2 病 · 3 累死档 */
-	XWCORE_API int32 GetStrainTier(const FPerson& Person);
-	/** 顶栏的「允许透支」 */
-	XWCORE_API void SetAllowOverdraft(FXWWorld& World, bool bAllow);
-	/** 回合结束：退劳累、病档折寿、累死判定、精力补满；名分补初值；传颂点数入账、AI 传颂 */
+	/** 回合结束：名分补初值；传颂点数入账、AI 传颂（精力、劳累 2026-11-07 删，D1-4） */
 	XWCORE_API void TickTurn(FXWWorld& World);
 
 	// --- 威望与名分（L3a-2）---
@@ -215,15 +136,3 @@ namespace XWAuthority
 	XWCORE_API bool CanAcclaim(const FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Target, FString* OutWhy = nullptr);
 	XWCORE_API bool Acclaim(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Target);
 }
-
-/** 在 .cpp 里用：`static FXWEnergyKindRegistrar GReg(&Lookup);` */
-struct XWCORE_API FXWEnergyKindRegistrar
-{
-	explicit FXWEnergyKindRegistrar(XWAuthority::FEnergyKindLookup Lookup) { XWAuthority::AddEnergyKindLookup(Lookup); }
-};
-
-/** 在 .cpp 里用：`static FXWEnergyCostRegistrar GReg(&Lookup);` */
-struct XWCORE_API FXWEnergyCostRegistrar
-{
-	explicit FXWEnergyCostRegistrar(XWAuthority::FEnergyCostLookup Lookup) { XWAuthority::AddEnergyCostLookup(Lookup); }
-};

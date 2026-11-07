@@ -20,7 +20,6 @@ namespace
 		int32 PromoteServeTurns = 0;
 		int32 ConstructSlots = 0;
 		FName OpensEra;
-		int32 Energy = 0;
 	};
 
 	const TCHAR* SeqFile = TEXT("Sequences.csv");
@@ -30,7 +29,7 @@ namespace
 	void SeqLoad(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Rank"), TEXT("DivinityThreshold"), TEXT("Upkeep"), TEXT("GarrisonWeight"),
-			TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteNeed"), TEXT("ConstructSlots"), TEXT("OpensEra"), TEXT("Energy"), TEXT("CondenseCeiling") };
+			TEXT("Lifespan"), TEXT("Quota"), TEXT("Flying"), TEXT("PromoteNeed"), TEXT("ConstructSlots"), TEXT("OpensEra"), TEXT("CondenseCeiling") };
 		FXWCsvTable T;
 		XWData::LoadCsv(SeqFile, Required, T, OutErrors);
 		TArray<FSeqRow> Out;
@@ -64,8 +63,6 @@ namespace
 			else { OutErrors.Add(T.Where(Row, TEXT("PromoteNeed")) + TEXT(" must be empty, Faith, Serve:<turns>, Gazed or Wonder")); }
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("ConstructSlots")), R.ConstructSlots, OutErrors);
 			R.OpensEra = XWData::ParseIdCell(T, Row, TEXT("OpensEra"));   // 时代 Id 的校验在时代那边（Era.cpp，序列表不回头调时代）
-			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("Energy")), R.Energy, OutErrors);
-			if (R.Energy < 0) { OutErrors.Add(T.Where(Row, TEXT("Energy")) + TEXT(" must not be negative")); }
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen[(int32)Rank]) { OutErrors.Add(T.Where(Row, TEXT("Rank")) + TEXT(" duplicated")); continue; }
 			Seen[(int32)Rank] = true;
@@ -102,7 +99,6 @@ ESequencePromoteNeed GetSequencePromoteNeed(ESequenceRank Rank) { return SeqRow(
 int32 GetSequencePromoteServeTurns(ESequenceRank Rank) { return SeqRow(Rank).PromoteServeTurns; }
 int32 GetSequenceConstructSlots(ESequenceRank Rank) { return SeqRow(Rank).ConstructSlots; }
 FName GetSequenceOpensEra(ESequenceRank Rank) { return SeqRow(Rank).OpensEra; }
-int32 GetSequenceEnergy(ESequenceRank Rank) { return SeqRow(Rank).Energy; }
 int32 GetSequenceQuota(ESequenceRank Rank) { return SeqRow(Rank).Quota; }
 bool IsSequenceQuotaLimited(ESequenceRank Rank) { return GetSequenceQuota(Rank) > 0; }
 float GetDivinityThreshold(ESequenceRank Rank) { return SeqRow(Rank).DivinityThreshold; }

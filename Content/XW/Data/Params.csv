@@ -417,19 +417,6 @@ Story,CherishedCareLine,40,被很多人在乎：在乎度到这条线算一个�
 Story,CherishedCount,3,被很多人在乎：在乎他的人数到几，死了进编年史
 Story,CountCareLine,40,剧情条件「在乎的人数」：在乎到这么多才数（L9c-E1 从代码挪来，数不变）
 Story,CountGrudgeLine,40,剧情条件「记恨的人数」：记恨到这么多才数（L9c-E1 从代码挪来，数不变）
-Authority,AttributeStep,20,精力：那一类看的四维每这么多点 +1（内政智力、外交敏捷、军事力量；第一版落地 L3a-1 用户定；L9c 派遣树 25 → 20，精力模型 model_energy.py）
-Authority,AttributeBonusMax,4,精力：四维、神性给的加成最多几点（L9c 派遣树 2 → 4：四维好的王处理得更多，用户定）
-Authority,DivinityHalf,0.5,精力：神事看持有的神性，到上限的这个比例 +1、满了 +2（用户定乙）
-Authority,DominantBonus,1,精力：主导功能所在那一类 +几（对应见 EnergyKinds.csv）
-Authority,OverdraftMax,2,精力：每类最多透支几点（顶栏打开「允许透支」才能透支）
-Authority,StrainPerOverdraft,10,透支：每透支 1 点劳累 +
-Authority,LifePerOverdraft,0.25,透支：每透支 1 点折寿几年
-Authority,StrainRecover,5,劳累：没透支的回合 −
-Authority,TiredStrain,30,劳累到这一档疲惫：每类精力上限 −1
-Authority,SickStrain,60,劳累到这一档病：每回合折寿 SickLifePerTurn 年
-Authority,DeadlyStrain,90,劳累到这一档：每回合有 OverworkDeathChance 的几率累死（灭亡结局，死因 Overwork）
-Authority,SickLifePerTurn,0.25,劳累病档：每回合折寿几年
-Authority,OverworkDeathChance,0.1,劳累累死档：每回合累死的几率
 Authority,GraceRespect,0.4,威望：恩 = 尊敬、好感、感恩按这三个权重加起来，和爱慕取大（L3a-2）
 Authority,GraceAffection,0.3,威望：恩里好感的权重
 Authority,GraceGratitude,0.3,威望：恩里感恩的权重

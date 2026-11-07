@@ -348,7 +348,6 @@ struct FPerson
 	 * 劳累 0~100（第一版落地 L3a-1）：主角透支精力攒的，没透支的回合慢慢退；到档就疲惫、病、可能累死（`World/Authority.h`）。
 	 * 记在人身上：以后犹格·索托斯的能力的代价（健康变差）也写这里
 	 */
-	float Strain = 0.0f;
 
 	/** 折寿（年，L3a-1）：透支、病档永久减掉的寿命，`XWAging::GetLifespan` 减它 */
 	float LifespanLost = 0.0f;
@@ -766,8 +765,7 @@ struct FPerson
 		Ar << Person.BoundWonder;        // 天使绑的构筑神迹（第 6 步 6c）—— 126 → 127
 		Ar << Person.Mutation;           // 天使的异化（第 6 步 6d）—— 129 → 130
 		Ar << Person.MutationAffixes;
-		Ar << Person.Strain;             // 劳累、折寿（第一版落地 L3a-1）—— 142 → 143
-		Ar << Person.LifespanLost;
+		Ar << Person.LifespanLost;   // 折寿（第一版落地 L3a-1；劳累 2026-11-07 删，D1-4）
 		Ar << Person.DivinityCap;        // 神性上限（第一版落地 L5a-3）—— 147 → 148
 		Ar << Person.bGranted;           // 神授（L9c）—— 175 → 176
 		Ar << Person.bPostLocked;

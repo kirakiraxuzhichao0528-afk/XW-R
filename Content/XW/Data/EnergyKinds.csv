@@ -1,8 +1,0 @@
-﻿# 精力的四类各看什么（第一版落地 L3a-1，2026-10-25 用户定；卡 DevDocs/2-Systems/COURT/王的精力与威望.md）。只有主角有精力。
-# 每类每回合的上限 = 序列表 Energy（底数）+ Reads 那一项四维 ÷ Authority.AttributeStep（最多 Authority.AttributeBonusMax）+ 主导功能在 Functions 里就 +Authority.DominantBonus − 疲惫 1
-# Reads：四维的英文 Id（Strength / Endurance / Intelligence / Agility），或 Divinity（持有的神性到上限一半 +1、满了 +2）；Functions：荣格八维里归这一类的功能（每个功能只能归一类）
-Kind,Reads,Functions
-Admin,Intelligence,Te | Si
-Diplomacy,Agility,Fe | Ne
-Military,Strength,Se | Ti
-Divine,Divinity,Ni | Fi

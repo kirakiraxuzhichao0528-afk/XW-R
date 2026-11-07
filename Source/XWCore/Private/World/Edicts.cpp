@@ -249,24 +249,9 @@ const FEdictDef* FindByVerb(ECommandVerb Verb)
 
 ETarotSuit GetSuit(const FXWWorld& World, const FEdictDef& Def)
 {
-	FXWCommand Probe;
-	Probe.Verb = Def.Verb != ECommandVerb::Num ? Def.Verb : ECommandVerb::IssueEdict;
-	Probe.Id = Def.Verb == ECommandVerb::Num ? Def.Id : NAME_None;
-	if (Def.Verb == ECommandVerb::Gift) { Probe.Id = TEXT("Suit"); }   // 送礼：王从国库拿才花精力，这里只问类
-	EEnergyKind Kind;
-	int32 Amount = 0;
-	if (XWAuthority::GetCost(World, Probe, Kind, Amount))
-	{
-		switch (Kind)
-		{
-		case EEnergyKind::Diplomacy: return ETarotSuit::Swords;
-		case EEnergyKind::Military:  return ETarotSuit::Wands;
-		case EEnergyKind::Divine:    return ETarotSuit::Cups;
-		default:                    return ETarotSuit::Pentacles;
-		}
-	}
+	(void)World;
 	if (Def.bSecret) { return ETarotSuit::Swords; }   // 暗中的（原密谕）
-	switch (Def.Class)   // 不花精力的按类
+	switch (Def.Class)   // 按类（精力 2026-11-07 删，D1-4：原来先看花哪类精力）
 	{
 	case EEdictClass::Foreign: return ETarotSuit::Swords;
 	case EEdictClass::Rite:   return ETarotSuit::Cups;

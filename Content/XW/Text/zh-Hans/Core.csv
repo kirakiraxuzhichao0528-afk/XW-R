@@ -123,8 +123,6 @@ Command.UnknownNode,没有这个节点
 Command.NotOffered,这颗星不在本轮献策中
 Command.BadGalaxy,没有这片星河
 Command.BadConstellation,这片星河里没有这个星座
-Command.NoEnergy,{Kind}精力不足（剩余 {Left}，需要 {Need}）；可在顶栏开启「透支」
-Command.OverdraftLimit,{Kind}精力已透支至上限（每类最多透支 {Max} 点）
 Command.NotProtagonist,只有主角能下达此令
 Command.AcclaimNotOurs,只能传颂本国人物
 Command.AcclaimNotEnough,传颂点数不足（现有 {Have}，需要 {Need}）

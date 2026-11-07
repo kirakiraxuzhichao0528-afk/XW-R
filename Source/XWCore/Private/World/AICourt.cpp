@@ -580,9 +580,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 			}
 			FXWCommand Proposal;
 			const bool bWorks = !XWMemorials::GetProposal(World, Id, EMemorialVerdict::Approve, Proposal) || XWCommand::Check(World, Proposal).bOk;
-			const EEnergyKind Kind = XWMemorials::GetEnergyKind(World, Id);
-			const bool bOverdraw = C.bAsPlayer && M->bUrgent && XWAuthority::GetLeftOf(World, C.King, Kind) - 1 >= -XWParams::Get<FAuthorityParams>().OverdraftMax;   // 玩家的急奏：精力不够就透支（用户定 2 乙）
-			if (XWAuthority::GetLeftOf(World, C.King, Kind) >= 1 || bOverdraw)   // 精力够：王自己批
+			// 王自己批（精力 2026-11-07 删，D1-4：不再因精力不够交近臣代批）
 			{
 				FRescriptCtx X{ M, bWorks };
 				RescriptCtx() = &X;
@@ -591,22 +589,11 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 				RescriptCtx() = nullptr;
 				if (bOk && Picked.Candidate.Commands.Num() > 0)
 				{
-					const bool bWasAllowed = World.Authority.bAllowOverdraft;
-					if (bOverdraw) { World.Authority.bAllowOverdraft = true; }
 					XWCommand::Issue(World, Picked.Candidate.Commands[0]);
-					World.Authority.bAllowOverdraft = bWasAllowed;
 				}
 				if (bOk) { XWDiag::Count(TEXT("AIRescript"), FName(*(M->Cause.ToString() + TEXT(".") + Picked.Candidate.Option.ToString())), C.Civ.Index); }   // 长跑诊断：事由.朱批
 				continue;
 			}
-			if (C.bAsPlayer) { continue; }   // 玩家：精力不够的留着（代批要先交，见 XWAutopilot）
-			const FPersonHandle Delegate = PickIntimate(World, C);   // 精力不够：交最信任的近臣代批（他照自己的心思批）
-			if (!Delegate.IsSet() || M->Status != EMemorialStatus::Pending) { continue; }
-			const EMemorialVerdict V = XWMemorials::DecideDelegated(World, *M, Delegate, bWorks);
-			XWDiag::Count(TEXT("AIRescript"), FName(*(M->Cause.ToString() + TEXT(".Delegated.") + GetMemorialVerdictId(V))), C.Civ.Index);
-			FXWCommand P;
-			if ((V == EMemorialVerdict::Approve || V == EMemorialVerdict::Reject) && XWMemorials::GetProposal(World, Id, V, P)) { XWCommand::Issue(World, P); }
-			XWMemorials::Rescript(World, Id, V, Delegate, bWorks);
 		}
 	}
 
@@ -1620,19 +1607,6 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		}
 	}
 
-	/** 这条令付得起精力吗（别国的王不透支） */
-	/** 这条令付得起精力吗（别国的王不透支；玩家的紧急档可以透支到上限，用户定 2 乙） */
-	bool Affordable(const FXWWorld& World, FPersonHandle King, const FAICandidate& Cand, bool bMayOverdraw = false)
-	{
-		const int32 Floor = bMayOverdraw ? -XWParams::Get<FAuthorityParams>().OverdraftMax : 0;
-		for (const FXWCommand& Cmd : Cand.Commands)
-		{
-			EEnergyKind Kind;
-			int32 Amount = 0;
-			if (XWAuthority::GetCost(World, Cmd, Kind, Amount) && XWAuthority::GetLeftOf(World, King, Kind) - Amount < Floor) { return false; }
-		}
-		return true;
-	}
 
 	/** 这一回合的敕令候选：每道开着的敕令出一遍、打好分，去掉「不下了」和付不起精力的（一回合只出一遍，L9c 敕令组合） */
 	void BuildEdictPool(const FXWWorld& World, const FCourt& C, TArray<FAIScored>& Out)
@@ -1642,7 +1616,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		const XWModifiers::FGetCacheScope ModifierCache;   // 出候选只读世界
 		const XWTastes::FNeedCacheScope NeedCache;
 		XWAIUtility::Score(World, C.King, EdictDecision, Out);
-		Out.RemoveAll([&](const FAIScored& S) { return S.Candidate.Option == NothingOption || S.Candidate.Commands.Num() == 0 || !Affordable(World, C.King, S.Candidate, C.bAsPlayer && S.Rank >= 2); });
+		Out.RemoveAll([&](const FAIScored& S) { return S.Candidate.Option == NothingOption || S.Candidate.Commands.Num() == 0; });
 	}
 
 	/** 一个组合一条候选：档 = 组里最好那条的档，权 = 组里各道最好那条的权相加；命令按先后列上（给大模型看、给记录用，真正下的照 SelectBundle 再挑一遍） */
@@ -1700,10 +1674,7 @@ namespace XWAICourtImpl   // 有名字（不用匿名）：合并编译时和别
 		for (const FAIScored* S : ToIssue)
 		{
 			if (Issued >= MaxEdicts) { break; }
-			const bool bWasAllowed = World.Authority.bAllowOverdraft;
-			if (C.bAsPlayer && S->Rank >= 2) { World.Authority.bAllowOverdraft = true; }   // 玩家的紧急档：精力不够就透支（2 乙）
 			const FCommandResult R = XWAIDecisions::IssueAsKing(World, S->Candidate.Commands[0]);
-			World.Authority.bAllowOverdraft = bWasAllowed;
 			if (C.bAsPlayer && R.Code == TEXT("Bargain")) { XWAIDecisions::AnswerBargainsAsPlayer(World); }   // 玩家这边讨价还价进「待答复」：当场答
 			if (!R.bOk) { XWDiag::Count(TEXT("AIEdictFailed"), FName(*(S->Candidate.Option.ToString() + TEXT(".") + R.Code)), C.Civ.Index); continue; }   // 长跑诊断：挑中了没下成（前一道改了局面，后一道多半在这里跳过）
 			++Issued;

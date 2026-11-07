@@ -23,17 +23,13 @@
   { "Do": "Light", "Civ": 2, "Stars": [ "Star.TribalLaw" ] },
   { "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 100 },
 
-  { "Check": "Energy", "Kind": "Admin", "Spent": 0 },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "Ok" },
-  { "Check": "Energy", "Kind": "Admin", "Spent": 1 },
   { "Check": "Net", "From": "甲臣", "Kind": "Gratitude", "To": "主角", "AtLeast": 3 },
   { "Check": "Memorials", "Civ": 2, "Cause": "Thanks", "Count": 1 },
   { "Do": "RescriptFirst", "Civ": 2, "Cause": "Thanks", "Verdict": "Read", "Expect": "Ok" },
   { "Check": "Memorials", "Civ": 2, "Cause": "Thanks", "Count": 0 },
-  { "Check": "Energy", "Kind": "Admin", "Spent": 2 },
 
   { "Do": "EndTurn" },
-  { "Check": "Energy", "Kind": "Admin", "Spent": 0 },
   { "Do": "Light", "Civ": 2, "Stars": [ "Star.Whisperer" ] },
   { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Delay" },
   { "Do": "NetWrite", "From": "甲臣", "Kind": "Respect", "To": "主角", "Value": 75 },

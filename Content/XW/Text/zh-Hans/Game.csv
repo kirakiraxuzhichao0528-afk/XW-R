@@ -228,13 +228,7 @@ TopBar.ResearchStalled,{Tree}：{Node} · 暂无进度
 TopBar.ResearchTurns,{Tree}：{Node} · {Turns} 回合
 TopBar.Privy,王室私库 {Gold} 金币
 TopBar.Treasury,金币 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科技 {Science} · 文化 {Culture}
-TopBar.Energy,精力 内 {Admin} · 外 {Diplomacy} · 军 {Military} · 神 {Divine} · 劳累 {Strain}{Tier}
-TopBar.StrainTier1,（疲惫）
-TopBar.StrainTier2,（病倒）
-TopBar.StrainTier3,（命悬一线）
 TopBar.Prestige,正统性 {Legitimacy} · 恩 {Grace} / 威 {Dread} / 恨 {Hate} · 传颂点数 {Acclaim}
-TopBar.OverdraftOn,透支：开启
-TopBar.OverdraftOff,透支：关闭
 TopBar.AcclaimKing,传颂王
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,这一票投给王，事后有赏。
@@ -252,9 +246,6 @@ Demo.RegimeSwapOk,更换
 Demo.ReplaceWhat,任命 {Name}
 TopBar.TurnEn,TURN
 TopBar.EraSub,{Era} · 第 {Turn} 回合
-TopBar.EnergyLabel,精力
-TopBar.EnergyKind,{Kind} {Left}/{Max}
-TopBar.Strain,劳累 {Strain}{Tier}
 TopBar.LegitLabel,正统性
 TopBar.LegitValue,{Value} / 100
 TopBar.Grace,恩 {N}
@@ -299,14 +290,12 @@ MapLabel.Site.Done,已探索
 MapLabel.Site.Leaf,落叶之地
 MapMenu.Title,地块
 MapMenu.Presence,亲临
-MapMenu.Cost,{Kind} {Amount}
 MapMenu.PresenceHint,亲临：该区域本回合被照亮、清晰可见；但会被在此低语的神注视
 Demo.WatchAlert,哨石场：{Name}走近了（{Steps} 步）
 MapMenu.Look,查看地块
 MapMenu.Send,派人前往
 MapMenu.SendNote,派遣
 MapMenu.SendHint,派遣敕令：点击后在敕令页选择承办人与队员
-MapMenu.SendNoEnergy,{Kind}不足（需要 {Amount}）
 MapMenu.TileName,第 {Col} 列 第 {Row} 行
 MapMenu.SendExploreSite,前往探索
 MapMenu.SendEnemy,此处的敌人

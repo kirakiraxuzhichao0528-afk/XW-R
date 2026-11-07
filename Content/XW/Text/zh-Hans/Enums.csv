@@ -258,7 +258,6 @@ Enum.ECommandVerb.SetDirection,定方针
 Enum.ECommandVerb.SetResearch,选研究
 Enum.ECommandVerb.SetStarDirection,定志向
 Enum.ECommandVerb.Acclaim,传颂
-Enum.ECommandVerb.SetOverdraft,允许透支
 Enum.ECommandVerb.IssueEdict,下敕令
 Enum.ECommandVerb.OpenScheme,开谋划
 Enum.ECommandVerb.CloseScheme,放弃谋划
@@ -292,10 +291,6 @@ Enum.EPolicyResult.SlotsFull,国策槽满了
 Enum.EPolicyResult.Pushing,已在推行另一条
 Enum.EPolicyResult.NotEnacted,未颁行该条
 Enum.EPolicyResult.TooSoon,尚未满最短年限
-Enum.EEnergyKind.Admin,内政
-Enum.EEnergyKind.Diplomacy,外交
-Enum.EEnergyKind.Military,军事
-Enum.EEnergyKind.Divine,神务
 Enum.ECommandVerb.SlotSkill,装术式
 Enum.ECommandVerb.Specialist,当专家
 Enum.ECommandVerb.Standby,待命

@@ -100,13 +100,11 @@
   { "Do": "Settle", "City": "乙二城", "Gold": 0 },
   { "Check": "Count", "From": "乙臣", "To": "City:乙二城", "Counter": "Arrears", "Is": 0 },
 
-  { "Do": "EnergyRefill" },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "DockPay", "Target": "乙臣", "Expect": "Ok" },
   { "Check": "Rates", "Who": "乙臣", "Salary": 0 },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "DockPay", "Target": "乙臣", "Expect": "NoSalary" },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Recover", "Target": "乙臣", "Expect": "NothingExposed" },
 
-  { "Do": "EnergyRefill" },
   { "Do": "Hold", "Holder": "Civ:2", "Value": 100 },
   { "Do": "Hold", "Holder": "主角", "Value": 0 },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "PrivyGrant", "Amount": 0, "Expect": "NeedAmount" },
@@ -119,14 +117,12 @@
   { "Check": "Hold", "Holder": "Civ:2", "Is": 70 },
   { "Check": "Hold", "Holder": "乙臣", "Is": 20 },
 
-  { "Do": "EnergyRefill" },
   { "Do": "Hold", "Holder": "City:乙二城", "Value": 0 },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Subsidize", "TargetCity": "门扉", "Amount": 10, "Expect": "NoTarget" },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Subsidize", "TargetCity": "乙二城", "Amount": 10, "Expect": "Ok" },
   { "Check": "Hold", "Holder": "City:乙二城", "Is": 10 },
   { "Check": "Hold", "Holder": "Civ:2", "Is": 60 },
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "AdoptPlan", "TargetCity": "乙二城", "Expect": "NoProposal" },
-  { "Do": "EnergyRefill" },
   { "Do": "PlanTick" },
   { "Check": "Plan", "City": "乙二城", "Proposed": true },
   { "Check": "Memorials", "Civ": 2, "Cause": "BuildPlan", "Count": 1 },

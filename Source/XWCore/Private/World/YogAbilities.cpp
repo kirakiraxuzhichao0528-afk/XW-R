@@ -45,7 +45,7 @@ namespace
 
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Rank"), TEXT("Kind"), TEXT("Energy"), TEXT("Cooldown"), TEXT("Terror"), TEXT("Strain"), TEXT("Lifespan"), TEXT("Later") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Rank"), TEXT("Cooldown"), TEXT("Terror"), TEXT("Later") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("YogAbilities.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -57,16 +57,12 @@ namespace
 			FYogAbilityDef D;
 			XWData::ParseEnumCell(T, Row, TEXT("Id"), &GetYogAbilityId, D.Ability, OutErrors);
 			XWData::ParseEnumCell(T, Row, TEXT("Rank"), &GetSequenceRankId, D.Rank, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetEnergyKindId, D.Kind, OutErrors);
-			XWData::ParseIntOrZero(T, Row, C(TEXT("Energy")), D.Energy, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("Cooldown")), D.Cooldown, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Terror")), D.Terror, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("Strain")), D.Strain, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, C(TEXT("Lifespan")), D.Lifespan, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("Later")), D.bLater, OutErrors);
 			if (OutErrors.Num() != Before) { continue; }
 			if (Seen.Contains(D.Ability)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" duplicate")); continue; }
-			if (D.Energy < 0 || D.Cooldown < 0) { OutErrors.Add(T.Where(Row, TEXT("Energy")) + TEXT(" Energy and Cooldown must not be negative")); continue; }
+			if (D.Cooldown < 0) { OutErrors.Add(T.Where(Row, TEXT("Cooldown")) + TEXT(" Cooldown must not be negative")); continue; }
 			D.DisplayName = GetYogAbilityName(D.Ability);
 			Seen.Add(D.Ability);
 			Out.Add(MoveTemp(D));
@@ -135,14 +131,12 @@ namespace
 		return City ? City->CenterTile : INDEX_NONE;
 	}
 
-	/** 主角受损：心境恐惧、劳累、折寿（心气现算，跟着恐惧降；`C0-01` 不碰理性） */
+	/** 主角受损：心境恐惧（心气现算，跟着恐惧降；`C0-01` 不碰理性；劳累、折寿 2026-11-07 删，D1-4） */
 	void Harm(FXWWorld& World, const FYogAbilityDef& D)
 	{
 		FPerson* P = World.GetEntities().FindPerson(World.GetProtagonist());
 		if (!P) { return; }
 		if (D.Terror > 0.0f) { XWNetwork::Add(World, FNetNode::Of(World.GetProtagonist()), TEXT("Terror"), FNetNode::MakeSelf(), D.Terror, TEXT("YogAbility")); }
-		if (D.Strain > 0.0f) { P->Strain = FMath::Clamp(P->Strain + D.Strain, 0.0f, 100.0f); }
-		if (D.Lifespan > 0.0f) { P->LifespanLost += D.Lifespan; }
 	}
 
 	void StartCooldown(FXWWorld& World, const FYogAbilityDef& D)
@@ -219,18 +213,6 @@ int32 GetCooldownLeft(const FXWWorld& World, EYogAbility Ability)
 	return Ready.IsValidIndex((int32)Ability) ? FMath::Max(0, Ready[(int32)Ability] - World.GetCurrentTurn()) : 0;
 }
 
-bool GetCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount)
-{
-	const EYogAbility A = AbilityOf(Command.Verb);
-	const FYogAbilityDef* D = A != EYogAbility::Num ? Find(A) : nullptr;
-	if (!D || D->Energy <= 0) { return false; }
-	OutKind = D->Kind;
-	OutAmount = D->Energy;
-	return true;
-}
-
-// 王的精力：能力指令按能力表花（精力不回头调这里）
-static FXWEnergyCostRegistrar GCost(&GetCost);
 
 // --- 指令 ---------------------------------------------------------------------
 

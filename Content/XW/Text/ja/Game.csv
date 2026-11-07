@@ -226,13 +226,7 @@ TopBar.ResearchStalled,{Tree}：{Node} · 進展なし
 TopBar.ResearchTurns,{Tree}：{Node} · {Turns} ターン
 TopBar.Privy,王室私庫 {Gold} 金
 TopBar.Treasury,金貨 {Gold}（{GoldPerTurn}）· 信仰 {Faith}（{FaithPerTurn}）· 神性 {Divinity}（{DivinityPerTurn}）· 科学 {Science} · 文化 {Culture}
-TopBar.Energy,気力 内 {Admin} · 外 {Diplomacy} · 軍 {Military} · 神 {Divine} · 疲労 {Strain}{Tier}
-TopBar.StrainTier1,（疲弊）
-TopBar.StrainTier2,（病）
-TopBar.StrainTier3,（危篤）
 TopBar.Prestige,正統性 {Legitimacy} · 恩 {Grace}／威 {Dread}／恨 {Hate} · 称揚点 {Acclaim}
-TopBar.OverdraftOn,無理：可
-TopBar.OverdraftOff,無理：不可
 TopBar.AcclaimKing,王を頌える
 Edicts.ReignYear,{Reign}{Year}年
 Edicts.PromiseSaid,この一票を王に。後で褒美がある。
@@ -245,9 +239,6 @@ Demo.RegimeSwapOk,替える
 Demo.ReplaceWhat,{Name} を任命
 TopBar.TurnEn,TURN
 TopBar.EraSub,{Era} · 第 {Turn} ターン
-TopBar.EnergyLabel,気力
-TopBar.EnergyKind,{Kind} {Left}/{Max}
-TopBar.Strain,疲労 {Strain}{Tier}
 TopBar.LegitLabel,正統性
 TopBar.LegitValue,{Value} / 100
 TopBar.Grace,恩 {N}
@@ -292,14 +283,12 @@ MapLabel.Site.Done,探索済み
 MapLabel.Site.Leaf,落ち葉の地
 MapMenu.Title,このマス
 MapMenu.Presence,臨在
-MapMenu.Cost,{Kind} {Amount}
 MapMenu.PresenceHint,臨在：この一帯がこのターン明るくなり、よく見える。ここで囁く神に見つめられる
 Demo.WatchAlert,哨石場：{Name}が近づいた（{Steps} 歩）
 MapMenu.Look,この地を見る
 MapMenu.Send,人を遣わす
 MapMenu.SendNote,差遣
 MapMenu.SendHint,差遣の勅令：選ぶと勅令の頁で率いる者と同行者を選ぶ
-MapMenu.SendNoEnergy,{Kind}が足りない（{Amount} 要る）
 MapMenu.TileName,{Col} 列 {Row} 行
 MapMenu.SendExploreSite,この地を探索しに行く
 MapMenu.SendEnemy,ここにいる敵

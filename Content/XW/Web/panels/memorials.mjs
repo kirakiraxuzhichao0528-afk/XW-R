@@ -62,7 +62,7 @@ export function mountMemorials(root) {
       <header class="phead glass"><button class="back" aria-label="${esc(t('Web.Memo.Close'))}">${ico('hand')}</button>
         <span class="hico">${ico('scroll')}</span><span><h1>${esc(t('CourtNav.Memorials'))}</h1><span class="en">${esc(t('Web.Memo.En'))}</span></span>
         <span class="ghost">MEMORIALS</span><span class="grow"></span>
-        ${m ? `<span class="cost">${esc(t('Web.Memo.Cost', { Energy: m.energy }))}</span>` : ''}</header>
+        </header>
       <aside class="mlist glass cut-br"><div class="sec"><b>${esc(t('Web.Memo.Pending'))}</b><span class="en">${data.list.length} PENDING</span><span class="dots"></span></div>${list}</aside>
       <article class="paper">${paper}</article>
       <aside class="inner">

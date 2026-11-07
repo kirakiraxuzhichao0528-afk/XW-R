@@ -120,8 +120,6 @@ Command.UnknownNode,その節点はない
 Command.NotOffered,この星は今回の献策に入っていない
 Command.BadGalaxy,その星河はない
 Command.BadConstellation,この星河にその星座はない
-Command.NoEnergy,{Kind}の気力が足りない（残り {Left}、必要 {Need}）。上部バーで「無理」を入れれば押し通せる
-Command.OverdraftLimit,{Kind}の気力はもう限界まで無理をした（各種最大 {Max}）
 Command.NotProtagonist,これは主人公だけが下せる
 Command.AcclaimNotOurs,頌えられるのは自国の者だけ
 Command.AcclaimNotEnough,称揚点が足りない（{Have}／必要 {Need}）

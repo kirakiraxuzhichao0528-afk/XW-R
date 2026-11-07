@@ -29,10 +29,7 @@ struct FXWTopBarData
 	FString Policy;
 	/** 「信条」按钮上的字（玩家介入 E-3c）：有能选的写「信条：可选」 */
 	FString Method;
-	/** 主角的精力：四类各剩几点、劳累（第一版落地 L3a-1） */
-	FString Energy;
 	/** 透支开关现在开没开 */
-	bool bAllowOverdraft = false;
 	/** 名分、本国人心里的王（恩 / 威 / 恨的平均）、传颂点数（L3a-2、L3a-3） */
 	FString Prestige;
 	/** 「传颂王」现在能不能点、不能的原因 */
@@ -46,10 +43,6 @@ struct FXWTopBarData
 	FString EraSub;
 	/** 悬停时代：「下一个时代：古典 · 还差 2 人升到司祭（1 / 3）」；已是最后一个时代写空（L9a-2，补完 C8） */
 	FString EraNext;
-	int32 EnergyLeft[(int32)EEnergyKind::Num] = {};
-	int32 EnergyMax[(int32)EEnergyKind::Num] = {};
-	/** 「劳累 12（疲惫）」；没劳累写空 */
-	FString StrainText;
 	float Legitimacy = 0.0f;
 	int32 Grace = 0;
 	int32 Dread = 0;
@@ -100,7 +93,6 @@ public:
 		SLATE_ARGUMENT(TFunction<const FXWTopBarData*()>, DataGetter)
 		SLATE_EVENT(FOnXWOpenStarChart, OnOpenStarChart)
 		/** 「透支」开关（L3a-1） */
-		SLATE_EVENT(FSimpleDelegate, OnToggleOverdraft)
 		/** 「传颂王」（L3a-3） */
 		SLATE_EVENT(FSimpleDelegate, OnAcclaimKing)
 		/** 「报纸」按钮（E-10）：打开最新一期 */
@@ -112,6 +104,5 @@ private:
 	TSharedRef<SWidget> ResearchLine(int32 Tree);
 	TFunction<const FXWTopBarData*()> DataGetter;
 	FOnXWOpenStarChart OnOpenStarChart;
-	FSimpleDelegate OnToggleOverdraft;
 	FSimpleDelegate OnAcclaimKing;
 };

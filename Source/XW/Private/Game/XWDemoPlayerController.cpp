@@ -368,7 +368,6 @@ void AXWDemoPlayerController::BuildGameHud()
 			SNew(SXWTopBar)
 			.DataGetter([WeakThis]() -> const FXWTopBarData* { return WeakThis.IsValid() ? &WeakThis->TopBarData : nullptr; })
 			.OnOpenStarChart_Lambda([WeakThis](int32 Tree) { if (WeakThis.IsValid()) { WeakThis->OpenStarChart(Tree); } })
-			.OnToggleOverdraft_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->IssueKingCommand(ECommandVerb::SetOverdraft, !WeakThis->TopBarData.bAllowOverdraft); } })
 			.OnAcclaimKing_Lambda([WeakThis]() { if (WeakThis.IsValid()) { WeakThis->IssueKingCommand(ECommandVerb::Acclaim, false); } })
 		];
 	GEngine->GameViewport->AddViewportWidgetContent(TopBarRoot.ToSharedRef(), ZOrderHud);
@@ -3643,9 +3642,6 @@ bool AXWDemoPlayerController::OpenMapMenu(int32 Tile, const FVector2f* At, bool 
 	FXWMapMenuItem Item;
 	Item.Id = TEXT("Presence");
 	Item.Label = XWText::Str(TEXT("MapMenu.Presence"));
-	EEnergyKind Kind = EEnergyKind::Num;
-	int32 Amount = 0;
-	if (XWYogAbilities::GetCost(*World, C, Kind, Amount)) { Item.Note = XWText::Fmt(TEXT("MapMenu.Cost"), TEXT("Kind"), FText::FromString(GetEnergyKindName(Kind)), TEXT("Amount"), XWText::Int(Amount)); }
 	const FCommandResult Check = XWCommand::Check(*World, C);
 	Item.bEnabled = Check.bOk;
 	Item.Why = Check.bOk ? FString() : Check.Text;
@@ -3767,15 +3763,9 @@ void AXWDemoPlayerController::BuildSendMenu(const FXWWorld& World, int32 Tile, T
 		Probe.Verb = ECommandVerb::IssueEdict;
 		Probe.Id = Def->Id;
 		Probe.Issuer = King;
-		EEnergyKind Kind = EEnergyKind::Num;
-		int32 Cost = 0;
 		const int32 Cooldown = XWEdicts::GetCooldownLeft(World, Civ, *Def);
 		if (!XWEdicts::IsUnlocked(World, Civ, *Def)) { Item.Why = XWText::Str(TEXT("Web.Edict.Locked")); }
 		else if (Cooldown > 0) { Item.Why = XWText::Fmt(TEXT("Web.Edict.Cooldown"), TEXT("Turns"), XWText::Int(Cooldown)); }
-		else if (XWAuthority::GetCost(World, Probe, Kind, Cost) && Kind != EEnergyKind::Num && XWAuthority::GetLeft(World, Kind) < Cost)
-		{
-			Item.Why = XWText::Fmt(TEXT("MapMenu.SendNoEnergy"), TEXT("Kind"), FText::FromString(GetEnergyKindName(Kind)), TEXT("Amount"), XWText::Int(Cost));
-		}
 		Item.bEnabled = Item.Why.IsEmpty();
 		MapMenuDispatch.Add(Item.Id, FString::Printf(TEXT("\"edicts\",{\"id\":\"%s\",\"where\":\"%s\",\"fixed\":{%s}}"), EdictId, *JsonText(What + TEXT(" · ") + TileName), *Fixed));
 		OutItems.Add(Item);

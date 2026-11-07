@@ -357,8 +357,6 @@
 | `Data/Doctrines.csv` | [YOG.Faith](GODS/信仰.md) |
 | `Data/DossierEvents.csv` | [BASE.Experience](SOCIETY/经历.md) |
 | `Data/Edicts.csv` | [COURT.Edicts](COURT/敕令.md) |
-| `Data/EnergyCosts.csv` | [COURT.Authority](COURT/王的威望与权能.md) |
-| `Data/EnergyKinds.csv` | [COURT.Authority](COURT/王的威望与权能.md) |
 | `Data/Equipment.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
 | `Data/ErrandKinds.csv` | [BASE.Errands](WORLD/差事.md)、[LAND.Improvements](ECON/改良.md) |
 | `Data/ErrandPlans.json` | [BASE.Errands](WORLD/差事.md) |

@@ -25,41 +25,33 @@
 
   { "Check": "AbilityInner", "Who": "甲臣", "Has": false },
   { "Do": "Cmd", "Who": "主角", "Verb": "SetInnerVoice", "Flag": true },
-  { "Check": "Energy", "Kind": "Divine", "Spent": 0 },
   { "Do": "NetWrite", "From": "甲臣", "Kind": "Love", "To": "甲恋", "Value": 30 },
   { "Check": "AbilityInner", "Who": "甲臣", "Has": true, "Love": "甲恋" },
 
   { "Do": "Cmd", "Who": "主角", "Verb": "YogPanel", "Target": "乙王", "Expect": "YogLocked" },
   { "Do": "Promoted", "Who": "主角", "Rank": "Believer" },
   { "Do": "Cmd", "Who": "主角", "Verb": "YogPanel", "Target": "乙王" },
-  { "Check": "Energy", "Kind": "Divine", "Spent": 1 },
   { "Check": "AbilityRevealed", "Who": "乙王", "Is": true },
   { "Check": "AbilityRevealed", "Who": "乙民", "Is": false },
   { "Do": "Cmd", "Who": "主角", "Verb": "YogPanel", "Target": "乙王", "Expect": "AlreadyOpen" },
 
   { "Do": "Promoted", "Who": "主角", "Rank": "Priest" },
-  { "Do": "EnergyRefill" },
   { "Do": "AbilitySecretErrand", "Name": "监视", "Kind": "Watch", "Leader": "甲臣", "Target": "乙王" },
 
-  { "Do": "EnergyRefill" },
   { "Do": "SetFaith", "Who": "乙王", "Civ": 1 },
   { "Do": "SetFaith", "Who": "乙民", "Civ": 1 },
   { "Check": "AbilitySees", "Civ": 2, "Tile": [ 40, 25 ], "Is": false },
   { "Do": "Cmd", "Who": "主角", "Verb": "YogPresence", "Tile": [ 40, 25 ] },
-  { "Check": "Energy", "Kind": "Divine", "Spent": 3 },
   { "Check": "AbilitySees", "Civ": 2, "Tile": [ 40, 25 ], "Is": true },
   { "Check": "AbilityRevealed", "Who": "乙民", "Is": true },
   { "Check": "Net", "From": "God:1", "Kind": "Gaze", "To": "主角", "AtLeast": 10 },
   { "Do": "Cmd", "Who": "主角", "Verb": "YogPresence", "Tile": [ 40, 25 ], "Expect": "AlreadyPresent" },
 
   { "Do": "Promoted", "Who": "主角", "Rank": "Bishop" },
-  { "Do": "EnergyRefill" },
   { "Do": "AbandonErrand", "Name": "监视" },
   { "Do": "StartErrand", "Name": "巡查", "Kind": "Inspect", "Leader": "甲臣" },
   { "Do": "AbilityFate", "Who": "主角", "Errand": "巡查" },
-  { "Check": "Energy", "Kind": "Divine", "Spent": 3 },
   { "Check": "Net", "From": "主角", "Kind": "Terror", "To": "Self", "AtLeast": 10 },
-  { "Check": "AbilityHero", "Who": "主角", "StrainAtLeast": 20, "LifespanLost": 0.5 },
   { "Do": "AbilityFate", "Who": "主角", "Errand": "巡查", "Expect": "YogCooldown" },
   { "Do": "AbilityFateRatio", "Errand": "巡查", "Ratio": 1.5 }
  ]

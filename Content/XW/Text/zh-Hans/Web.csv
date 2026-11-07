@@ -119,7 +119,6 @@ Web.Voice.Label,心声 V
 Web.Voice.Hint,心声已开启：显示视野内城外人物的想法（城内与执行差事中的人物除外）
 Web.Memo.En,MEMORIALS · ESC TO RETURN
 Web.Memo.Pending,待批
-Web.Memo.Cost,批阅一份 · 消耗{Energy} 1 点
 Web.Memo.VoiceOn,心声已开启
 Web.Memo.VoiceOff,开启心声
 Web.Memo.VoiceIdle,开启心声，查看上呈者的真实想法（免费）

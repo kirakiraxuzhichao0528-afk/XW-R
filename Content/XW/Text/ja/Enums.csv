@@ -238,7 +238,6 @@ Enum.ECommandVerb.SetDirection,方針を定める
 Enum.ECommandVerb.SetResearch,研究を選ぶ
 Enum.ECommandVerb.SetStarDirection,志向を定める
 Enum.ECommandVerb.Acclaim,頌える
-Enum.ECommandVerb.SetOverdraft,無理を許す
 Enum.ECommandVerb.IssueEdict,勅令を下す
 Enum.ECommandVerb.OpenScheme,謀を立てる
 Enum.ECommandVerb.CloseScheme,謀を捨てる
@@ -272,10 +271,6 @@ Enum.EPolicyResult.SlotsFull,国策枠が埋まっている
 Enum.EPolicyResult.Pushing,すでに別の国策を推し進めている
 Enum.EPolicyResult.NotEnacted,この国策は定めていない
 Enum.EPolicyResult.TooSoon,最短年数に達していない
-Enum.EEnergyKind.Admin,内政
-Enum.EEnergyKind.Diplomacy,外交
-Enum.EEnergyKind.Military,軍事
-Enum.EEnergyKind.Divine,神事
 Enum.ECommandVerb.SlotSkill,術式を装着
 Enum.ECommandVerb.Specialist,専門家になる
 Enum.ECommandVerb.Standby,待機

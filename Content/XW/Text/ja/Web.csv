@@ -119,7 +119,6 @@ Web.Voice.Label,心の声 V
 Web.Voice.Hint,心の声オン · 画面内の外にいる人の本音が聞こえる；城内の人・用事中の人は聞こえない
 Web.Memo.En,MEMORIALS · ESC TO RETURN
 Web.Memo.Pending,未裁可
-Web.Memo.Cost,一件の裁可 · {Energy} 1
 Web.Memo.VoiceOn,心の声オン
 Web.Memo.VoiceOff,心の声を聞く
 Web.Memo.VoiceIdle,心の声で上申した者の本音を見る（無料）

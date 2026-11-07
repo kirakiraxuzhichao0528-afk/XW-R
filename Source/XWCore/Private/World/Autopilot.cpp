@@ -37,8 +37,6 @@ namespace
 	struct FAutopilotStats
 	{
 		int32 Turns = 0;
-		int32 Spent[(int32)EEnergyKind::Num] = {};
-		int32 MaxStrainTier = 0;
 		TSet<int32> PresenceErrands;
 	};
 	FAutopilotStats& Stats() { static FAutopilotStats S; return S; }
@@ -348,11 +346,9 @@ void RunTurn(FXWWorld& World, bool bInGame)
 	if (!bInGame) { UseAbilities(World, Civ, bYear); }
 	XWAIDecisions::AnswerBargainsAsPlayer(World);
 	ResolveEvents(World, Civ);
-	// 读数：这回合花的精力、劳累
+	// 读数（精力、劳累 2026-11-07 删，D1-4）
 	FAutopilotStats& S = Stats();
 	++S.Turns;
-	for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K) { S.Spent[K] += World.Authority.Spent[K]; }
-	if (const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist())) { S.MaxStrainTier = FMath::Max(S.MaxStrainTier, XWAuthority::GetStrainTier(*Hero)); }
 }
 
 void Report(const FXWWorld& World)
@@ -360,10 +356,8 @@ void Report(const FXWWorld& World)
 	if (!World.bAutopilot) { return; }
 	const FAutopilotStats& S = Stats();
 	const FPerson* Hero = World.GetEntities().FindPerson(World.GetProtagonist());
-	FString Energy;
-	for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K) { Energy += FString::Printf(TEXT("%s%s %.2f"), K ? TEXT(", ") : TEXT(""), GetEnergyKindId((EEnergyKind)K), S.Turns ? (float)S.Spent[K] / S.Turns : 0.0f); }
-	UE_LOG(LogTemp, Display, TEXT("[XW.Auto] turns %d | protagonist %s | energy spent per turn: %s | worst strain tier %d | game over %s"),
-		S.Turns, Hero ? *FString::Printf(TEXT("alive, rank %s, strain %.0f"), GetSequenceRankId(Hero->Rank), Hero->Strain) : TEXT("dead"), *Energy, S.MaxStrainTier, World.bGameOver ? TEXT("yes") : TEXT("no"));
+	UE_LOG(LogTemp, Display, TEXT("[XW.Auto] turns %d | protagonist %s | game over %s"),
+		S.Turns, Hero ? *FString::Printf(TEXT("alive, rank %s"), GetSequenceRankId(Hero->Rank)) : TEXT("dead"), World.bGameOver ? TEXT("yes") : TEXT("no"));
 	if (const TMap<FName, XWDiag::FCount>* Got = XWDiag::GetCounts().Find(AutoCategory))
 	{
 		TArray<FName> Keys;

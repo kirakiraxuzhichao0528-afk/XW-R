@@ -45,8 +45,6 @@ struct FMemorialCauseDef
 	int32 Turns = 0;
 	/** 坏消息有多坏（0 ~ 60，瞒意用） */
 	float Badness = 0.0f;
-	/** 读批花哪类精力 */
-	EEnergyKind Energy = EEnergyKind::Admin;
 	/** 代批时归哪一组 */
 	FName Group;
 	/** 只阅不批（表、例行禀报、谢恩） */
@@ -245,8 +243,6 @@ namespace XWMemorials
 	XWCORE_API void Rescript(FXWWorld& World, int32 Id, EMemorialVerdict Verdict, FPersonHandle By, bool bProposalWorks);
 	/** 读心声（L3c 不花精力，L5f 再定）：读到不实的发「看穿」 */
 	XWCORE_API bool ReadInner(FXWWorld& World, int32 Id);
-	/** 精力花哪类（读批一本 1 点） */
-	XWCORE_API EEnergyKind GetEnergyKind(const FXWWorld& World, int32 Id);
 
 	/** 代批：一组交给一个人（空 = 收回）；能交的人 */
 	XWCORE_API bool CanDelegate(const FXWWorld& World, FCivilizationHandle Civ, FName Group, FPersonHandle Person, FString* OutWhy = nullptr);

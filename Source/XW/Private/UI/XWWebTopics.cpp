@@ -98,7 +98,6 @@ namespace
 			V->SetStringField(TEXT("formId"), GetMemorialFormId(M->Form));
 			V->SetNumberField(TEXT("turn"), M->Turn);
 			V->SetNumberField(TEXT("deadline"), M->Deadline);
-			V->SetStringField(TEXT("energy"), GetEnergyKindName(XWMemorials::GetEnergyKind(World, M->Id)));
 			TArray<TSharedPtr<FJsonValue>> Chain;
 			{
 				TArray<FString> Names;
@@ -174,17 +173,6 @@ namespace
 	{
 		const FPersonHandle King = World.GetRulerOf(Civ);
 		const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		// 各类精力还剩几点
-		TArray<TSharedPtr<FJsonValue>> Energy;
-		for (int32 K = 0; K < (int32)EEnergyKind::Num; ++K)
-		{
-			const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-			E->SetStringField(TEXT("kind"), GetEnergyKindName((EEnergyKind)K));
-			E->SetNumberField(TEXT("left"), XWAuthority::GetLeft(World, (EEnergyKind)K));
-			E->SetNumberField(TEXT("max"), XWAuthority::GetMax(World, (EEnergyKind)K));
-			Energy.Add(MakeShared<FJsonValueObject>(E));
-		}
-		O->SetArrayField(TEXT("energy"), Energy);
 		TArray<TSharedPtr<FJsonValue>> List;
 		for (const FEdictDef& D : XWEdicts::GetAll())
 		{
@@ -225,9 +213,6 @@ namespace
 			Probe.Verb = D.Verb != ECommandVerb::Num ? D.Verb : ECommandVerb::IssueEdict;
 			Probe.Id = D.Verb != ECommandVerb::Num ? FName() : D.Id;
 			Probe.Issuer = King;
-			EEnergyKind Kind = EEnergyKind::Num;
-			int32 Cost = 0;
-			if (XWAuthority::GetCost(World, Probe, Kind, Cost) && Kind != EEnergyKind::Num) { V->SetStringField(TEXT("energy"), GetEnergyKindName(Kind)); V->SetNumberField(TEXT("cost"), Cost); }
 			List.Add(MakeShared<FJsonValueObject>(V));
 		}
 		O->SetArrayField(TEXT("list"), List);

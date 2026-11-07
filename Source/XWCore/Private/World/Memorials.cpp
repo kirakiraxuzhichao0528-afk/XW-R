@@ -90,7 +90,7 @@ namespace
 
 	void LoadCauses(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Form"), TEXT("Urgent"), TEXT("Turns"), TEXT("Badness"), TEXT("Energy"), TEXT("Group"), TEXT("ReadOnly"), TEXT("AI") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Form"), TEXT("Urgent"), TEXT("Turns"), TEXT("Badness"), TEXT("Group"), TEXT("ReadOnly"), TEXT("AI") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("MemorialCauses.csv"), Required, T, OutErrors);
 		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
@@ -105,7 +105,6 @@ namespace
 			XWData::ParseBoolCell(T, Row, C(TEXT("Urgent")), D.bUrgent, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("Turns")), D.Turns, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("Badness")), D.Badness, OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("Energy"), &GetEnergyKindId, D.Energy, OutErrors);
 			D.Group = XWData::ParseIdCell(T, Row, TEXT("Group"));
 			XWData::ParseBoolCell(T, Row, C(TEXT("ReadOnly")), D.bReadOnly, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("AI")), D.bAI, OutErrors);
@@ -854,15 +853,6 @@ namespace
 
 	FXWCommandGateRegistrar GPaid(nullptr, &OnCommandPaid);
 
-	/** 朱批花哪类精力：看事由（精力不回头调奏章） */
-	bool RescriptEnergyKind(const FXWWorld& World, const FXWCommand& C, EEnergyKind& OutKind)
-	{
-		if (C.Verb != ECommandVerb::Rescript) { return false; }
-		OutKind = GetEnergyKind(World, C.Slot);
-		return true;
-	}
-
-	FXWEnergyKindRegistrar GEnergyKind(&RescriptEnergyKind);
 
 	/** 失望：留中太久、过期 */
 	void Disappoint(FXWWorld& World, const FMemorial& M, float Affection, float Respect, FName Reason)
@@ -1189,12 +1179,6 @@ bool ReadInner(FXWWorld& World, int32 Id)
 	return true;
 }
 
-EEnergyKind GetEnergyKind(const FXWWorld& World, int32 Id)
-{
-	const FMemorial* M = Find(World, Id);
-	const FMemorialCauseDef* Cause = M ? FindCause(M->Cause) : nullptr;
-	return Cause ? Cause->Energy : EEnergyKind::Admin;
-}
 
 // --- 代批 -------------------------------------------------------------------------
 

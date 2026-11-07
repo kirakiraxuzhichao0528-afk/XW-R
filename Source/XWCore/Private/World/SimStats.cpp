@@ -589,23 +589,6 @@ namespace
 						GetDiplomaticStateName(XWRelations::GetState(World.GetEntities(), A, B)));
 				}
 			}
-			// 王的精力（L9c 派遣树 P5，精力模型 Scripts/econ/model_energy.py 读）：序列、四维、四类上限，这 50 回合每回合平均用了几点、几回合用满
-			for (FCivilizationHandle A : AllCivs)
-			{
-				const FCivilization* CA = World.GetEntities().FindCivilization(A);
-				const FPersonHandle King = World.IsPlayerControlled(A) ? World.GetProtagonist() : World.GetRulerOf(A);
-				const FPerson* KP = World.GetEntities().FindPerson(King);
-				const XWAuthority::FEnergyDiag D = XWAuthority::TakeEnergyDiag(A);
-				if (!CA || !KP || D.Turns <= 0) { continue; }
-				auto Cap = [&](EEnergyKind K) { return XWAuthority::GetMaxOf(World, King, K); };
-				auto Avg = [&](EEnergyKind K) { return (float)D.Spent[(int32)K] / D.Turns; };
-				auto Full = [&](EEnergyKind K) { return D.Full[(int32)K]; };
-				UE_LOG(LogTemp, Display, TEXT("[XW.Energy] turn %d %s king rank %s | str %.0f end %.0f int %.0f agi %.0f | cap %d %d %d %d | used %.2f %.2f %.2f %.2f | full %d %d %d %d of %d"),
-					Turn, *CA->Name, GetSequenceRankId(KP->Rank), KP->GetEffectiveAttribute(EAttribute::Strength), KP->GetEffectiveAttribute(EAttribute::Endurance), KP->GetEffectiveAttribute(EAttribute::Intelligence), KP->GetEffectiveAttribute(EAttribute::Agility),
-					Cap(EEnergyKind::Admin), Cap(EEnergyKind::Diplomacy), Cap(EEnergyKind::Military), Cap(EEnergyKind::Divine),
-					Avg(EEnergyKind::Admin), Avg(EEnergyKind::Diplomacy), Avg(EEnergyKind::Military), Avg(EEnergyKind::Divine),
-					Full(EEnergyKind::Admin), Full(EEnergyKind::Diplomacy), Full(EEnergyKind::Military), Full(EEnergyKind::Divine), D.Turns);
-			}
 			// 厌战底数与对王的人数（L9c 相遇与打仗）：厌战 = 本国活着的人悲痛 + 绝望的平均；对王尊敬 / 恐惧 / 信任到线的有几个人（神谕「被膜拜」「恐惧」读的就是这个）
 			const FOracleParams& OP = XWParams::Get<FOracleParams>();
 			for (FCivilizationHandle A : AllCivs)

@@ -202,7 +202,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Gift:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Gift"));
 	case ECommandVerb::SetStarDirection:    return XWText::Ptr(TEXT("Enum.ECommandVerb.SetStarDirection"));
 	case ECommandVerb::Acclaim:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Acclaim"));
-	case ECommandVerb::SetOverdraft:        return XWText::Ptr(TEXT("Enum.ECommandVerb.SetOverdraft"));
 	case ECommandVerb::IssueEdict:          return XWText::Ptr(TEXT("Enum.ECommandVerb.IssueEdict"));
 	case ECommandVerb::OpenScheme:          return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenScheme"));
 	case ECommandVerb::CloseScheme:         return XWText::Ptr(TEXT("Enum.ECommandVerb.CloseScheme"));
@@ -307,7 +306,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Gift: return TEXT("Gift");
 	case ECommandVerb::SetStarDirection: return TEXT("SetStarDirection");
 	case ECommandVerb::Acclaim: return TEXT("Acclaim");
-	case ECommandVerb::SetOverdraft: return TEXT("SetOverdraft");
 	case ECommandVerb::IssueEdict: return TEXT("IssueEdict");
 	case ECommandVerb::OpenScheme: return TEXT("OpenScheme");
 	case ECommandVerb::CloseScheme: return TEXT("CloseScheme");
@@ -863,8 +861,6 @@ namespace
 			const FScheme* S = World.Edicts.Schemes.FindByPredicate([&](const FScheme& X) { return X.Id == C.Slot; });
 			return S && S->Status == ESchemeStatus::Active && S->Civ == CivOf(World, C) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
 		}
-		case ECommandVerb::SetOverdraft:   // 允许透支（L3a-1）：只有主角
-			return C.Issuer == World.GetProtagonist() ? Ok() : Fail(TEXT("NotProtagonist"), XWText::Str(TEXT("Command.NotProtagonist")));
 		case ECommandVerb::Acclaim:   // 传颂（L3a-3）：点数够、传颂的是本国的人
 		{
 			FString Why;
@@ -1143,9 +1139,6 @@ namespace
 		case ECommandVerb::IssueEdict: return XWEdicts::Execute(World, C);   // 下敕令（L3b）
 		case ECommandVerb::OpenScheme: return XWEdicts::OpenScheme(World, C) != INDEX_NONE ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
 		case ECommandVerb::CloseScheme: return XWEdicts::CloseScheme(World, CivOf(World, C), C.Slot) ? Ok() : Fail(TEXT("NoScheme"), XWText::Str(TEXT("Command.NoScheme")));
-		case ECommandVerb::SetOverdraft:   // 允许透支（L3a-1）
-			XWAuthority::SetAllowOverdraft(World, C.bFlag);
-			return Ok();
 		case ECommandVerb::Acclaim:   // 传颂（L3a-3）
 			return XWAuthority::Acclaim(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("CannotAcclaim"), XWText::Str(TEXT("Command.AcclaimNotOurs")));
 		case ECommandVerb::SetStarDirection:   // 定志向（L2a-4）
@@ -1659,15 +1652,6 @@ bool IsGranted(const FXWWorld& World, FPersonHandle Person)
 
 namespace
 {
-	/** 神授的人一个人的事花 0 点精力（L9c 神授，用户定）：登记在王的精力那边的钩子，排在敕令表之前 */
-	bool GrantedSoloCost(const FXWWorld& World, const FXWCommand& Command, EEnergyKind& OutKind, int32& OutAmount)
-	{
-		if (!IsGrantedSolo(World, Command)) { return false; }
-		OutKind = EEnergyKind::Admin;
-		OutAmount = 0;
-		return true;
-	}
-	FXWEnergyCostRegistrar GGrantedSoloCost(&GrantedSoloCost);
 }
 
 FString ToJson(const FXWWorld& World, const FXWCommand& C)

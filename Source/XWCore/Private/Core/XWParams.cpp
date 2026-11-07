@@ -775,19 +775,6 @@ namespace
 
 	void Visit(FAuthorityParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("AttributeStep"), P.AttributeStep);
-		V.Field(TEXT("AttributeBonusMax"), P.AttributeBonusMax);
-		V.Field(TEXT("DivinityHalf"), P.DivinityHalf);
-		V.Field(TEXT("DominantBonus"), P.DominantBonus);
-		V.Field(TEXT("OverdraftMax"), P.OverdraftMax);
-		V.Field(TEXT("StrainPerOverdraft"), P.StrainPerOverdraft);
-		V.Field(TEXT("LifePerOverdraft"), P.LifePerOverdraft);
-		V.Field(TEXT("StrainRecover"), P.StrainRecover);
-		V.Field(TEXT("TiredStrain"), P.TiredStrain);
-		V.Field(TEXT("SickStrain"), P.SickStrain);
-		V.Field(TEXT("DeadlyStrain"), P.DeadlyStrain);
-		V.Field(TEXT("SickLifePerTurn"), P.SickLifePerTurn);
-		V.Field(TEXT("OverworkDeathChance"), P.OverworkDeathChance);
 		V.Field(TEXT("GraceRespect"), P.GraceRespect);
 		V.Field(TEXT("GraceAffection"), P.GraceAffection);
 		V.Field(TEXT("GraceGratitude"), P.GraceGratitude);
