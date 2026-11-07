@@ -16,7 +16,6 @@ Add,Clique,MinMembers,3,少于这么多人的党散掉
 Add,Clique,AppointBias,1.5,内政部补缺、考绩时本党的人权重 ×
 Add,Clique,ImpeachBias,1.5,审计院挑巡察、弹劾对象时对头党的人权重 ×
 Change,Factions,HateLine,20,原派系的线照留，System 改名 Clique（Factions 段整段改名，下同）
-Add,Legitimacy,BardStageRespect,1,歌者舞台每年让本城人对王尊敬 +（B5 草稿写成效果 KingRespectPerYear，二选一，见 README 分叉 B7-问 6）
 Delete,Authority,LegitimacyFounding,60,正统性现算以后没有即位初值
 Delete,Authority,LegitimacyKin,55,同上
 Delete,Authority,LegitimacyOther,35,同上

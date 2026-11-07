@@ -1,74 +1,74 @@
 # C1-2、C1-3 草稿（2026-11-08）：扩展 Content/XW/Data/MemorialCauses.csv（现 34 行 + D7-3 新事由 34 条）。一行一种事由，递上来进案（同国、同案类、同主题两次临世之间并一卷）。措辞模板照旧在 Core.csv 的 Memo.<Id>.Said（新事由的文字循环做完后重写，用户定）
 # 依据：D7-3 第三 ~ 五节；汇总第 31 条（要办的事只在临世出现）、第 43 条（新事由第一版先做 10 条）；C1-3
 # 新列：CaseKind 案类（CaseKinds.csv；FromErrand = 随差事或谋划归回原案）· Asks 诉求（CaseAsks.csv，| 隔开）· Subject 主题（并卷用：Person · City · Civ · Errand · Scheme · Institution · Clique · None）· Route 两条路：Duty 题（公事、经负责人和宫务大臣）· Private 奏（个人名义、有密函之权的人绕过宫务大臣）· Observed 没人递、王看见的
-# Expires：几年内不处理就按诉求走默认走向（0 = 等到临世；时效性的事等不了五年，见 README 分叉 C1-问 2）；Batch：Keep 现有 · First 新、第一版先做（10 条）· Later 新、内容审核时排 · Delete 删
+# Sudden：Yes = 突发：两次临世之间就弹出、可以当时处理，还能召见几位臣子来商量（用户 11-08 定；哪些算突发是推荐的那一种，C1 方案第九节，留给用户定）；空 = 例行，等临世；Batch：Keep 现有 · First 新、第一版先做（10 条）· Later 新、内容审核时排 · Delete 删
 # 改的列：Urgent 不再挡回合，改成「进年报的急报栏」（C2）；ReadOnly 改成「只有知悉诉求」，只阅的不进案卷册（并进年报、年账）。删的列：Turns（期限改成 Expires）· Group（代批组删，交办按案类）。AI 照旧（别国没有案，AI 简化时删）
-Id,CaseKind,Asks,Subject,Route,Form,Urgent,Badness,ReadOnly,AI,Expires,Batch,Note
-ErrandProgress,FromErrand,Ask.Inform,Errand,Duty,Report,No,0,Yes,No,0,Keep,随差事归回原案
-ErrandDone,FromErrand,Ask.Credit,Errand,Duty,Report,No,0,,No,0,Keep,
-ErrandFailed,FromErrand,Ask.SelfGuard,Errand,Duty,Confession,No,30,,No,0,Keep,
-ErrandExposed,FromErrand,Ask.SelfGuard,Errand,Duty,Confession,No,40,,No,0,Keep,
-SchemeEnded,Case.Court,Ask.Inform,Scheme,Duty,Report,No,0,Yes,No,0,Keep,随谋划归回原案
-SchemeAdvice,Case.Court,Ask.Decide,Scheme,Duty,Proposal,No,0,,No,0,Keep,准了占一次、这组敕令一次全下
-CityAttacked,Case.Military,Ask.Inform | Ask.Resources,City,Duty,Report,Yes,30,,No,0,Keep,边警
-CityLost,Case.Military,Ask.Inform | Ask.SelfGuard,City,Duty,Report,Yes,50,,No,0,Keep,失城
-CityHeld,Case.Military,Ask.Credit,City,Duty,Memo,No,0,,No,0,Keep,守住城
-WarDeclared,Case.Military,Ask.Inform,Civ,Duty,Report,Yes,40,Yes,No,0,Keep,被宣战：使节递
-CityDefected,Case.Local,Ask.Inform,City,Duty,Report,Yes,50,Yes,No,0,Keep,倒戈
-Unrest,Case.People,Ask.Inform,City,Duty,Report,Yes,40,Yes,No,0,Keep,动乱
-Omen,Case.Rites,Ask.Inform,None,Duty,Report,No,0,Yes,No,0,Keep,异象
-Thanks,Case.Personnel,Ask.Inform | Ask.Probe,Person,Private,Memo,No,0,,No,0,Keep,表章并成一卷
-Promoted,Case.Personnel,Ask.Inform,Person,Private,Memo,No,0,Yes,No,0,Keep,表章并成一卷
-ForeignDeal,Case.Foreign,Ask.Decide,Civ,Duty,Request,Yes,0,,No,1,Keep,交易来书：御批答复交涉
-ForeignPeace,Case.Foreign,Ask.Decide,Civ,Duty,Request,Yes,0,,No,1,Keep,议和来书
-Scholar,,,,,Proposal,No,0,,No,0,Delete,学者献策：用户 11-06 定删
-YearReport,Case.Finance,Ask.Inform,None,Duty,Report,No,20,Yes,No,0,Keep,并进年账一卷
-Greeting,Case.Personnel,Ask.Probe,Person,Private,Memo,No,0,,No,0,Keep,表章并成一卷
-Impeach,Case.Audit,Ask.Accuse,Person,Duty,Impeach,No,0,,Yes,0,Keep,弹劾：审计院或政敌
-Petition,Case.People,Ask.Plead,City,Private,Petition,No,20,,Yes,0,Keep,请愿
-Marriage,Case.Household,Ask.Decide,Person,Private,Request,No,0,,Yes,0,Keep,求赐婚：御批准许婚事
-FactionPetition,Case.Court,Ask.Decide | Ask.Probe,Clique,Private,Petition,Yes,40,,Yes,0,Keep,朋党联名上书：准或反扑
-TaxReport,Case.Finance,Ask.Inform,None,Duty,Report,No,30,Yes,No,0,Keep,年账
-RemissionRequest,Case.Finance,Ask.Resources,City,Duty,Request,No,10,,Yes,0,Keep,请示少交：御批减免上交
-BuildPlan,Case.Works,Ask.Decide,City,Duty,Proposal,No,0,,Yes,0,Keep,营建献策：御批采纳营建方案
-Disaster,Case.Disaster,Ask.Inform,City,Duty,Report,No,30,Yes,No,0,Keep,报灾
-ReliefRequest,Case.Disaster,Ask.Resources,City,Duty,Request,No,0,,Yes,0,Keep,请赈济
-DisasterOmen,Case.Disaster,Ask.Inform,City,Duty,Report,No,0,Yes,No,0,Keep,灾异的异象
-SacrificePlea,Case.Rites,Ask.Plead,Person,Private,Request,Yes,0,,Yes,0,Keep,求情免献：献祭前他求情
-ExploreChoice,FromErrand,Ask.Decide,Errand,Duty,Request,No,0,,Yes,1,Keep,探索请示：归回原案
-AllyCall,Case.Military,Ask.Decide,Civ,Duty,Request,Yes,0,,No,1,Keep,盟友召集：御批拒绝援盟或出征
-ForeignAlliance,Case.Foreign,Ask.Decide,Civ,Duty,Request,No,0,,No,1,Keep,结盟来书
-RequestWar,Case.Military,Ask.Decide,Civ,Private,Request,,0,,No,0,Later,请战：将领对敌国的仇
-CitySacked,Case.Military,Ask.Decide,City,Duty,Request,,0,,No,1,First,城破请示：御批怀柔、镇压、摧毁、解放（攻下后一年内 Loyalty.PacifyWindowYears）
-CaptiveDisposal,Case.Military,Ask.Decide,Person,Duty,Request,,0,,No,1,First,俘虏处置：御批释放、赎回、招降、处死囚徒、释放人质
-FundRequest,Case.Finance,Ask.Resources,City,Duty,Request,,0,,No,0,First,请拨款：各部、城主、将领；御批或自己定数
-TreasuryCrisis,Case.Finance,Ask.Decide,None,Duty,Request,,30,,No,0,Later,国库告急
-UnpaidSalary,Case.Finance,Ask.SelfGuard | Ask.Resources,Person,Private,Request,,20,,No,0,First,欠俸：读现有欠饷 Arrears
-Recommend,Case.Personnel,Ask.Decide,Person,Duty,Request,,0,,No,0,First,荐人：三品以上和城主的空缺（汇总第 31 条：只在临世办）
-InstitutionHead,Case.Personnel,Ask.Decide,Institution,Duty,Request,,0,,No,0,First,机构主事：新立的机构谁主事、给多大权（D7-1 人选就是玩法）
-AppointmentDispute,Case.Personnel,Ask.Decide | Ask.Accuse,Person,Private,Request,,0,,No,0,Later,人选之争：官职空缺 + 两党
-Retire,Case.Personnel,Ask.Plead,Person,Private,Petition,,0,,No,0,First,告老：御批准或挽留；准了可赏、可封
-RequestFief,Case.Personnel,Ask.Decide,Person,Duty,Request,,0,,No,0,Later,请封：新建或打下的城
-PeerSuccession,Case.Personnel,Ask.Decide,Person,Private,Request,,0,,No,0,Later,袭爵：准不占、改立占一次
-Funeral,Case.Personnel,Ask.Decide,Person,Duty,Request,,0,,No,0,Later,丧仪：有爵或官的人死了
-EvaluateResult,Case.Personnel,Ask.Decide,Person,Duty,Request,,0,,No,0,Later,考绩结果（原京察结果）：三品以上的升黜
-DraftVerdict,Case.Justice,Ask.Decide,Person,Duty,Request,,0,,No,0,Later,拟罪：司法部拟、王准（B7 草稿分叉 B7-问 4）
-MurderCase,Case.Justice,Ask.Accuse,Person,Duty,Impeach,,20,,No,0,Later,暗害案：现有私下暗害
-Grievance,Case.Justice,Ask.Plead | Ask.Accuse,Person,Private,Petition,,0,,No,0,Later,喊冤：下狱、判罪的家人
-GraftLead,Case.Audit,Ask.Accuse,Person,Duty,Impeach,,20,,No,0,First,贪腐线索：现有 Exposed、Graft
-Skim,Case.Audit,Ask.Accuse,Person,Duty,Impeach,,20,,No,0,Later,多抽：爵的分成 + 现有贪的公式
-PressureFollowup,Case.Foreign,Ask.Decide,Civ,Duty,Request,,0,,No,1,First,施压的后续：御批拉拢他国、退让、反提要求
-EnvoyAudience,Case.Foreign,Ask.Probe,Civ,Duty,Request,,0,,No,0,Later,来使求见：召见
-MarriageProposal,Case.Foreign,Ask.Decide,Civ,Duty,Request,,0,,No,1,Later,和亲请求：盟约的联姻
-FaithUnrest,,,,,,,0,,No,0,Delete,信仰动荡：B6 删被动传播时一起删（汇总第 29 条按推荐）
-PromotionDispute,Case.Rites,Ask.Accuse,Person,Private,Impeach,,0,,No,0,Later,晋升之争：外交与宗教部管晋升
-WonderOpen,Case.Learning,Ask.Decide,None,Duty,Request,,0,,No,0,First,神迹可闯：敕令讨伐神迹（选编队）
-GovernorRising,Case.Local,Ask.Decide,Person,Observed,Request,,0,,No,0,Later,城主坐大：王看见的（不是谁递的）
-HeirPlea,Case.Local,Ask.Plead,Person,Private,Petition,,0,,No,0,Later,替子孙求路：老封君
-Shelter,Case.Local,Ask.Decide,Person,Duty,Request,,0,,No,0,Later,收留：只剩灭国的人；御批
-ConcealedDisaster,Case.Disaster,Ask.Accuse,Person,Duty,Impeach,,30,,No,0,Later,瞒灾追责
-OuterCultUnrest,Case.People,Ask.Inform,City,Duty,Report,,20,Yes,No,0,Later,外神教门滋事：⚠ 旧外神的信仰已删、外神改成降临（B9），条件待重写
-InstitutionPower,Case.Court,Ask.Decide,Institution,Observed,Request,,0,,No,0,Later,机构揽权：机构权势过线
-CliqueFeud,Case.Court,Ask.Accuse,Clique,Private,Impeach,,0,,No,0,Later,两派互斗：朋党
-RomanceRival,Case.Household,Ask.Accuse,Person,Private,Impeach,,0,,No,0,Later,情敌
-AdmirerPlea,Case.Household,Ask.Plead,Person,Private,Petition,,0,,No,0,Later,爱慕者陈情：召见
+Id,CaseKind,Asks,Subject,Route,Form,Urgent,Badness,ReadOnly,AI,Sudden,Batch,Note
+ErrandProgress,FromErrand,Ask.Inform,Errand,Duty,Report,No,0,Yes,No,,Keep,随差事归回原案
+ErrandDone,FromErrand,Ask.Credit,Errand,Duty,Report,No,0,,No,,Keep,
+ErrandFailed,FromErrand,Ask.SelfGuard,Errand,Duty,Confession,No,30,,No,,Keep,
+ErrandExposed,FromErrand,Ask.SelfGuard,Errand,Duty,Confession,No,40,,No,,Keep,
+SchemeEnded,Case.Court,Ask.Inform,Scheme,Duty,Report,No,0,Yes,No,,Keep,随谋划归回原案
+SchemeAdvice,Case.Court,Ask.Decide,Scheme,Duty,Proposal,No,0,,No,,Keep,准了占一次、这组敕令一次全下
+CityAttacked,Case.Military,Ask.Inform | Ask.Resources,City,Duty,Report,Yes,30,,No,,Keep,边警
+CityLost,Case.Military,Ask.Inform | Ask.SelfGuard,City,Duty,Report,Yes,50,,No,,Keep,失城
+CityHeld,Case.Military,Ask.Credit,City,Duty,Memo,No,0,,No,,Keep,守住城
+WarDeclared,Case.Military,Ask.Inform,Civ,Duty,Report,Yes,40,Yes,No,,Keep,被宣战：使节递
+CityDefected,Case.Local,Ask.Inform,City,Duty,Report,Yes,50,Yes,No,,Keep,倒戈
+Unrest,Case.People,Ask.Inform,City,Duty,Report,Yes,40,Yes,No,,Keep,动乱
+Omen,Case.Rites,Ask.Inform,None,Duty,Report,No,0,Yes,No,,Keep,异象
+Thanks,Case.Personnel,Ask.Inform | Ask.Probe,Person,Private,Memo,No,0,,No,,Keep,表章并成一卷
+Promoted,Case.Personnel,Ask.Inform,Person,Private,Memo,No,0,Yes,No,,Keep,表章并成一卷
+ForeignDeal,Case.Foreign,Ask.Decide,Civ,Duty,Request,Yes,0,,No,Yes,Keep,交易来书：御批答复交涉
+ForeignPeace,Case.Foreign,Ask.Decide,Civ,Duty,Request,Yes,0,,No,Yes,Keep,议和来书
+Scholar,,,,,Proposal,No,0,,No,,Delete,学者献策：用户 11-06 定删
+YearReport,Case.Finance,Ask.Inform,None,Duty,Report,No,20,Yes,No,,Keep,并进年账一卷
+Greeting,Case.Personnel,Ask.Probe,Person,Private,Memo,No,0,,No,,Keep,表章并成一卷
+Impeach,Case.Audit,Ask.Accuse,Person,Duty,Impeach,No,0,,Yes,,Keep,弹劾：审计院或政敌
+Petition,Case.People,Ask.Plead,City,Private,Petition,No,20,,Yes,,Keep,请愿
+Marriage,Case.Household,Ask.Decide,Person,Private,Request,No,0,,Yes,,Keep,求赐婚：御批准许婚事
+FactionPetition,Case.Court,Ask.Decide | Ask.Probe,Clique,Private,Petition,Yes,40,,Yes,,Keep,朋党联名上书：准或反扑
+TaxReport,Case.Finance,Ask.Inform,None,Duty,Report,No,30,Yes,No,,Keep,年账
+RemissionRequest,Case.Finance,Ask.Resources,City,Duty,Request,No,10,,Yes,,Keep,请示少交：御批减免上交
+BuildPlan,Case.Works,Ask.Decide,City,Duty,Proposal,No,0,,Yes,,Keep,营建献策：御批采纳营建方案
+Disaster,Case.Disaster,Ask.Inform,City,Duty,Report,No,30,Yes,No,,Keep,报灾
+ReliefRequest,Case.Disaster,Ask.Resources,City,Duty,Request,No,0,,Yes,,Keep,请赈济
+DisasterOmen,Case.Disaster,Ask.Inform,City,Duty,Report,No,0,Yes,No,,Keep,灾异的异象
+SacrificePlea,Case.Rites,Ask.Plead,Person,Private,Request,Yes,0,,Yes,,Keep,求情免献：献祭前他求情
+ExploreChoice,FromErrand,Ask.Decide,Errand,Duty,Request,No,0,,Yes,Yes,Keep,探索请示：归回原案
+AllyCall,Case.Military,Ask.Decide,Civ,Duty,Request,Yes,0,,No,Yes,Keep,盟友召集：御批拒绝援盟或出征
+ForeignAlliance,Case.Foreign,Ask.Decide,Civ,Duty,Request,No,0,,No,Yes,Keep,结盟来书
+RequestWar,Case.Military,Ask.Decide,Civ,Private,Request,,0,,No,,Later,请战：将领对敌国的仇
+CitySacked,Case.Military,Ask.Decide,City,Duty,Request,,0,,No,Yes,First,城破请示：御批怀柔、镇压、摧毁、解放（攻下后一年内 Loyalty.PacifyWindowYears）
+CaptiveDisposal,Case.Military,Ask.Decide,Person,Duty,Request,,0,,No,Yes,First,俘虏处置：御批释放、赎回、招降、处死囚徒、释放人质
+FundRequest,Case.Finance,Ask.Resources,City,Duty,Request,,0,,No,,First,请拨款：各部、城主、将领；御批或自己定数
+TreasuryCrisis,Case.Finance,Ask.Decide,None,Duty,Request,,30,,No,,Later,国库告急
+UnpaidSalary,Case.Finance,Ask.SelfGuard | Ask.Resources,Person,Private,Request,,20,,No,,First,欠俸：读现有欠饷 Arrears
+Recommend,Case.Personnel,Ask.Decide,Person,Duty,Request,,0,,No,,First,荐人：三品以上和城主的空缺（汇总第 31 条：只在临世办）
+InstitutionHead,Case.Personnel,Ask.Decide,Institution,Duty,Request,,0,,No,,First,机构主事：新立的机构谁主事、给多大权（D7-1 人选就是玩法）
+AppointmentDispute,Case.Personnel,Ask.Decide | Ask.Accuse,Person,Private,Request,,0,,No,,Later,人选之争：官职空缺 + 两党
+Retire,Case.Personnel,Ask.Plead,Person,Private,Petition,,0,,No,,First,告老：御批准或挽留；准了可赏、可封
+RequestFief,Case.Personnel,Ask.Decide,Person,Duty,Request,,0,,No,,Later,请封：新建或打下的城
+PeerSuccession,Case.Personnel,Ask.Decide,Person,Private,Request,,0,,No,,Later,袭爵：准不占、改立占一次
+Funeral,Case.Personnel,Ask.Decide,Person,Duty,Request,,0,,No,,Later,丧仪：有爵或官的人死了
+EvaluateResult,Case.Personnel,Ask.Decide,Person,Duty,Request,,0,,No,,Later,考绩结果（原京察结果）：三品以上的升黜
+DraftVerdict,Case.Justice,Ask.Decide,Person,Duty,Request,,0,,No,,Later,拟罪：司法部拟、王准（B7 草稿分叉 B7-问 4）
+MurderCase,Case.Justice,Ask.Accuse,Person,Duty,Impeach,,20,,No,,Later,暗害案：现有私下暗害
+Grievance,Case.Justice,Ask.Plead | Ask.Accuse,Person,Private,Petition,,0,,No,,Later,喊冤：下狱、判罪的家人
+GraftLead,Case.Audit,Ask.Accuse,Person,Duty,Impeach,,20,,No,,First,贪腐线索：现有 Exposed、Graft
+Skim,Case.Audit,Ask.Accuse,Person,Duty,Impeach,,20,,No,,Later,多抽：爵的分成 + 现有贪的公式
+PressureFollowup,Case.Foreign,Ask.Decide,Civ,Duty,Request,,0,,No,Yes,First,施压的后续：御批拉拢他国、退让、反提要求
+EnvoyAudience,Case.Foreign,Ask.Probe,Civ,Duty,Request,,0,,No,,Later,来使求见：召见
+MarriageProposal,Case.Foreign,Ask.Decide,Civ,Duty,Request,,0,,No,Yes,Later,和亲请求：盟约的联姻
+FaithUnrest,,,,,,,0,,No,,Delete,信仰动荡：B6 删被动传播时一起删（汇总第 29 条按推荐）
+PromotionDispute,Case.Rites,Ask.Accuse,Person,Private,Impeach,,0,,No,,Later,晋升之争：外交与宗教部管晋升
+WonderOpen,Case.Learning,Ask.Decide,None,Duty,Request,,0,,No,,First,神迹可闯：敕令讨伐神迹（选编队）
+GovernorRising,Case.Local,Ask.Decide,Person,Observed,Request,,0,,No,,Later,城主坐大：王看见的（不是谁递的）
+HeirPlea,Case.Local,Ask.Plead,Person,Private,Petition,,0,,No,,Later,替子孙求路：老封君
+Shelter,Case.Local,Ask.Decide,Person,Duty,Request,,0,,No,,Later,收留：只剩灭国的人；御批
+ConcealedDisaster,Case.Disaster,Ask.Accuse,Person,Duty,Impeach,,30,,No,,Later,瞒灾追责
+OuterCultUnrest,Case.People,Ask.Inform,City,Duty,Report,,20,Yes,No,,Later,外神教门滋事：条件改成「外神降临处附近的城人心惶惶」，读 B9 的外神（主会话 11-08 定）
+InstitutionPower,Case.Court,Ask.Decide,Institution,Observed,Request,,0,,No,,Later,机构揽权：机构权势过线
+CliqueFeud,Case.Court,Ask.Accuse,Clique,Private,Impeach,,0,,No,,Later,两派互斗：朋党
+RomanceRival,Case.Household,Ask.Accuse,Person,Private,Impeach,,0,,No,,Later,情敌
+AdmirerPlea,Case.Household,Ask.Plead,Person,Private,Petition,,0,,No,,Later,爱慕者陈情：召见

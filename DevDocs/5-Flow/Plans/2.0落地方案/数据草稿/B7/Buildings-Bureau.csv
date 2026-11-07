@@ -3,7 +3,7 @@ Id,Line,Level,MinPop,Effects,WorkerSlots,WorkerYields,Craft,ProductionCost,GoldM
 # 依据：世界构造第九节楼表（衙门：首都，每机构一栋）；D7-1 第四节（星亮了在首都造衙门，造好才立机构；新旧交替时旧衙门原地改建）
 # 一个机构一栋，Line 照 Institutions.csv：王室账房 → 财政部、王室礼拜堂 → 外交与宗教部、元老院 → 枢密院是同一条线的两级（原地改建，Level 1 → 2）；枢密院建成时大法官府那一栋拆掉（Institutions.csv 的 Replaces）
 # 衙门不出产、不要人在楼里工作（当官就是他今年的工作，记在一人一事那一格）；Effects 空：机构的效果是它每年办的事（InstitutionDuties.csv）和临世多的段
-# 建成那一刻立机构（B7-2）。ProductionCost 占位，按阶涨、相邻 ≤ 1.5 倍（C2-03）；维护费 GoldMaintenance 占位；衙门占不占首都的格见 README 分叉 B7-问 2
+# 建成那一刻立机构（B7-2）。ProductionCost 占位，按阶涨、相邻 ≤ 1.5 倍（C2-03）；维护费 GoldMaintenance 占位；衙门不占首都的格，像王座一样不算格（用户 11-08 定）
 Bureau.Chamberlain,Bureau.Chamber,1,0,,,,,60,1,,,Capital,Bureau | Unlock.Civic01
 Bureau.CountingHouse,Bureau.Finance,1,0,,,,,70,1,,,Capital,Bureau | Unlock.Civic02
 Bureau.ChapelRoyal,Bureau.Rites,1,0,,,,,80,1,,,Capital,Bureau | Unlock.Civic03

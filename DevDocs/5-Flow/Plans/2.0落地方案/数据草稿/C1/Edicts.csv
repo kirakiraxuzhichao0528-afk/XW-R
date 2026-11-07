@@ -58,7 +58,7 @@ Execute,Kind.Sentence,Edict,,Person,Yes,Instant,HighOffice,10,0,0,0,,Yes,,,,
 Sacrifice,Kind.Sentence,Edict,Sacrifice,None,,Instant,No,0,0,0,0,,,,,,献祭：死因献祭、理性全额回犹格（D7-5：神事删后变成判罪的手法）
 DockPay,Kind.Sentence,Edict,,Person,Yes,Instant,No,0,0,0,0,,Yes,,,,
 Recover,Kind.Sentence,Edict,,Person,Yes,Instant,No,0,0,0,0,,Yes,,,,
-Dismiss,Kind.Sentence,Edict,,Person,Yes,Instant,HighOffice,10,0,0,0,,Yes,,,,罢官：撤官，位子空出来（D7-2 第五节放在判罪；G 批写在任官一栏，按 D7-2）
+Dismiss,Kind.Sentence,Edict,,Person,Yes,Instant,HighOffice,10,0,0,0,,Yes,,,,罢官：撤官，位子空出来；归判罪（用户 11-08 定）
 Strip,Kind.Sentence,Edict,,Person,Yes,Instant,Yes,10,0,0,0,,Yes,,,,削爵：降一等或除爵；超过新爵上限的封地收回；全家族记恨
 Amnesty,Kind.Pardon,Edict,,None,,Instant,Yes,0,0,0,5,,,,,Inst.ChapelRoyal,大赦：一城到全国；王室礼拜堂（第 3 阶）后才能下
 Release,Kind.Pardon,Edict,,Person,Yes,Instant,No,0,0,0,0,,,,,,释放：放出本国下狱的人

@@ -13,11 +13,11 @@
 | `CaseKinds.csv` | **新表**（十四案类） | 负责人的找法；取代 `Memorials.cpp` 里按旧职能找负责人（`Minister`、`HasFunction`） |
 | `CaseAsks.csv` | **新表**（诉求八种） | 默认走向；只有知悉的不进案卷册 |
 | `CaseActions.csv` | **新表**（9 种处理） | 取代 `EMemorialVerdict` 的几种和代批 `DelegateRescript` |
-| `MemorialCauses.csv` | **扩展** `MemorialCauses.csv`（34 行 + 新 34 条 = 68 行；学者献策、信仰动荡标 Delete） | 加 `CaseKind`、`Asks`、`Subject`、`Route`、`Expires`、`Batch`、`Note`；删 `Turns`、`Group`；`Urgent`、`ReadOnly` 改义（表头注释）。新事由的检测要在 `Memorials.cpp` 里写，第一版只做 `Batch = First` 的 10 条 |
+| `MemorialCauses.csv` | **扩展** `MemorialCauses.csv`（34 行 + 新 34 条 = 68 行；学者献策、信仰动荡标 Delete） | 加 `CaseKind`、`Asks`、`Subject`、`Route`、`Sudden`（突发，C1 方案第九节）、`Batch`、`Note`；删 `Turns`、`Group`；`Urgent`、`ReadOnly` 改义（表头注释）。新事由的检测要在 `Memorials.cpp` 里写，第一版只做 `Batch = First` 的 10 条 |
 | `OracleArcana.csv` | **重建**（D1 删了旧表）22 张 | 只剩 `Id`、`Number`；`Suits`、`Upright`、`Reversed` 不要 |
 | `OracleItems.csv` | **新表**（88 项） | `Done` 的写法见表头；消卡听「签发了哪道敕令」「怎么处理了哪卷案」「用了哪个权能」「世界里发生了什么」四种事件 |
-| `RewardPools-Oracle.csv` | **改** `RewardPools.csv` 的 Oracle 行，列照 B2 草稿加 `Grade` | `Item` 新加 `Skill`、`Rewrite`、`StableLeaf`、`GrowthDraught` 四种，要改奖池的发放和道具类型 |
-| `Params.csv` | **改** `Params.csv`（Op 列照 B2 草稿） | 新段 `Court`、`Oracle`、`Case`、`Edict`；`Aging.TurnsPerCourt` 换成 `Court.EveryYears` |
+| `RewardPools-Oracle.csv` | **改** `RewardPools.csv` 的 Oracle 行，列照 B2 草稿加 `Grade` | `Item` 新加 `Skill`、`Rewrite`、`StableSeal`、`GrowthDraught` 四种，要改奖池的发放和道具类型 |
+| `Params.csv` | **改** `Params.csv`（Op 列照 B2 草稿） | 新段 `Court`、`Oracle`、`Sudden`、`Case`、`Edict`；`Aging.TurnsPerCourt` 换成 `Court.EveryYears` |
 | `Text-zh.csv` | 并进 `zh-Hans/Data.csv`、`Panels.csv` | 改了名的旧键（如 `Edicts.Inspect.Name` 巡查 → 巡察一城）给的是新值，落地时覆盖 |
 
 文件是不带 BOM 的 UTF-8；搬进 `Content/` 时照现有表加 BOM。
@@ -45,15 +45,15 @@
 | 小手法并进相近的项 | 赐奇珍并进「赏赐」、关进密卫地牢并进「下狱」、拨给城和拨入私库并进「拨款赈济」（D7-5「入内库等小手法并进相近的项」）；赐密函之权没有对应的项 |
 | 敕令以外的 | 案的处理 5 项（设机构定主事、城破后怀柔、驳回、搁置、准一卷案）、段 3 项（密令、密室小议、议事会裁决）、权能 3 项（看心声、现身、万门归一，C2 发事件）、世界 4 项 |
 
-## 四、没定的分叉（大的不自己定，列在这里）
+## 四、分叉的答复（2026-11-08，[汇总-数据草稿](../../汇总-数据草稿.md)第一、三节）
 
-| # | 分叉 | 甲（我推荐） | 乙 | 为什么要问 |
+| # | 分叉 | 定了什么 | 谁定 | 草稿里改了哪 |
 | --- | --- | --- | --- | --- |
-| 1 | 第一次临世（教学）怎么走 | 照常发第一张神谕牌、按段走一遍，每段先放犹格的一段教学话（`CourtSegments.csv` 的 `Tutorial`）；不发任命的案；敕令照常三次 | 第一次临世只有教学、不发牌、不能下敕令 | 汇总第 16 条只说「用犹格的口吻把基本常识教完」；D7-5 写过「第一张牌来自第一次御前日」 |
-| 2 | 时效性的事等不了五年 | 盟友召集、三种来书、城破请示、俘虏处置、施压的后续、和亲请求、探索请示一年没批就按默认走向（负责人照国策倾向办），`Expires` = 1 | 一律等临世，过期的事照现有规则自己作废 | 汇总第 31 条「要办的事只在临世出现」；乙会让盟友召集、城破请示（攻下后一年内才能怀柔）基本只能走默认 |
-| 3 | 罢官放哪一种 | 判罪（D7-2 第五节「定罪：……削爵位、罢免官职」） | 任免（G 批把「罢官」写在任官一栏） | 两份写的不一样；影响敕令页的分页 |
-| 4 | 掌玺大臣府封还的判据 | 手法的 `Stake` + 掌玺大臣对王的不满超过 `Edict.SealStakeLine` 就封还；王强行签发伤尊敬 | 只封还 `Seal = Yes` 的手法，封不封看掌玺大臣的性格 | 过审投票删了（汇总第 44 条），封还怎么判没人定过 |
-| 5 | 外神教门滋事 | 条件改成「外神降临处附近的城人心惶惶」，读 B9 的外神 | 删 | 旧外神的信仰（呓语）已删，原条件读不到了 |
-| 6 | 三种新道具的名字 | 占位：重塑卷轴、恒定之叶、成长药剂，交名词矫正 | — | 名词矫正 A ~ J 批都没起过这三个名字 |
+| 1 | 第一次临世（教学）怎么走 | 照常发第一张神谕牌、按段走，每段先放犹格的教学话；不发任命的案；敕令照常三次 | 用户（照甲） | 原样（`CourtSegments.csv`、`Params.csv` 的 `Court.FirstCourtTutorial`） |
+| 2 | 时效性的事等不了五年 | **用户改了：突发的事可以在两次临世之间处理，还能召见几个臣子来处理**。汇总第 31 条放宽成「例行的事等临世，突发的事随时可办」。哪些算突发、怎么弹出、召见几位、花不花神性写成小方案，见 [C1 方案](../../C1.md)第九节，**还要用户定** | 用户 | `MemorialCauses.csv` 的 `Expires` 换成 `Sudden`（先按推荐标了 9 种）；`Params.csv` 加 `Sudden` 段 |
+| 3 | 罢官放哪一种 | 判罪 | 用户（照甲） | `Edicts.csv` 罢官一行的说明 |
+| 4 | 掌玺大臣府封还的判据 | 看手法的分量（`Stake`）和掌玺大臣对王的不满；王强行签发伤尊敬 | 用户（照甲） | 原样 |
+| 5 | 外神教门滋事 | 条件改成「外神降临处附近的城人心惶惶」，读 B9 的外神 | 主会话 | `MemorialCauses.csv` 那一行的说明 |
+| 6 | 三种新道具的名字 | 暂名重塑卷轴、恒定之印、成长药剂（「恒定之叶」改「之印」，免得和理性之叶混） | 用户（照甲） | `RewardPools-Oracle.csv`（`StableLeaf` 改 `StableSeal`）、`Text-zh.csv` |
 
 不进这份草稿的：案的戏码 3 条（袭爵之争、尾大不掉、欠俸成怨）归 C4 打标签；犹格的教学话、神谕牌的话、新事由的措辞是剧情文字，循环做完后重写。

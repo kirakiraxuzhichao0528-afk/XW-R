@@ -127,9 +127,9 @@ Policies.Policy.Land.Laissez.Description,封地分成多两成；城更不安；
 Policies.Policy.Trade.Agrarian.Name,重农抑商
 Policies.Policy.Trade.Agrarian.Description,麦田多产粮；商路少金币；商人收入减半。农人和外交与宗教部得利，商人和财政部记恨。
 Policies.Policy.Trade.OpenSea.Name,开海通商
-Policies.Policy.Trade.OpenSea.Description,挨水的城商路多金币、多一条商路；渔场多产金币。商人和财政部得利，外交与宗教部记恨。
+Policies.Policy.Trade.OpenSea.Description,挨水的城商路多金币、多一条商路；渔场多产金币；对外商路多一条。商人和财政部得利，外交与宗教部记恨。
 Policies.Policy.Trade.SeaBan.Name,海禁
-Policies.Policy.Trade.SeaBan.Description,挨水的城更安宁；对外商路少金币。王室礼拜堂和外交与宗教部得利，商人和海边的城主记恨。
+Policies.Policy.Trade.SeaBan.Description,挨水的城更安宁、城墙更坚固；对外商路少金币。王室礼拜堂和外交与宗教部得利，商人和海边的城主记恨。
 Policies.Policy.Trade.Monopoly.Name,盐铁专卖
 Policies.Policy.Trade.Monopoly.Description,矿场和铁匠铺多产金币；城更不安；私下买卖装备变贵。财政部得利，商人和铁匠记恨。
 Policies.Policy.Army.Militia.Name,府兵

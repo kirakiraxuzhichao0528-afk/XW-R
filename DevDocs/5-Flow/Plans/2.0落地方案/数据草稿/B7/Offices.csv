@@ -1,8 +1,8 @@
 # B7-1 草稿（2026-11-08）：新表 Content/XW/Data/Offices.csv，取代 RegimeOffices.csv（37 行退场）。一行一个官职；名字在文字表 Offices.<Id>.Name
 # 依据：D7-2b 第三节（官职与品级，来自《明史》）；名词矫正 H 批第三节（官名）；世界构造第十一节第 4 条（当官占一人一事那一格，兼官仍一格、领几份俸）；汇总第 34 条（使节是官职）
 # Institution：属哪个机构（Institutions.csv）；空 = 不挂机构、开局就有（武官、总督、使节）；机构被接替时这一机构的官转到接替者的同级官（README 第三节对照）
-# Grade：品（1 ~ 9；10 = 未入流）；Junior：Yes = 从品（俸照正品，只排朝班）；Head：Yes = 这一机构的主事（案的负责人、机构办事的人；一个机构一个主事官）
-# Seats：最多几人；City = 每座非首都、非封地的城一人；Civ = 每个认识了的国一人；0 = 有官名、不开位子（README 分叉 B7-问 1）
+# Grade：品，照中国传统一品最高、数字越小越高（1 ~ 9；10 = 未入流；用户 11-08 定）；Junior：Yes = 从品（俸照正品，只排朝班）；Head：Yes = 这一机构的主事（案的负责人、机构办事的人；一个机构一个主事官）
+# Seats：最多几人；City = 每座非首都、非封地的城一人；Civ = 每个认识了、没在打仗的国一人；0 = 有官名、不开位子（副司长不开，用户 11-08 定）
 # Line：Civil 文 · Military 武 · Governor 总督（管城）· Envoy 使节（驻对方首都）；谁任命不写在表里：Grade ≤ Params 的 Offices.KingGradeLine 由王（临世），其余由内政部（没立就是王）
 Id,Institution,Grade,Junior,Seats,Head,Line
 Office.LordChamberlain,Inst.Chamberlain,4,,1,Yes,Civil
@@ -52,7 +52,7 @@ Office.Inspector,Inst.Audit,7,,2,,Civil
 Office.GuardCommander,Inst.SecretGuard,3,,1,Yes,Civil
 Office.GuardVice,Inst.SecretGuard,3,Yes,1,,Civil
 Office.GuardCaptain,Inst.SecretGuard,4,,1,,Civil
-Office.ChiefMinister,Inst.PrivyCouncil,5,,1,Yes,Civil
+Office.ChiefMinister,Inst.PrivyCouncil,1,,1,Yes,Civil
 Office.PrivyCounsellor,Inst.PrivyCouncil,5,,2,,Civil
 Office.GrandMarshal,,1,,1,,Military
 Office.Marshal,,1,Yes,1,,Military

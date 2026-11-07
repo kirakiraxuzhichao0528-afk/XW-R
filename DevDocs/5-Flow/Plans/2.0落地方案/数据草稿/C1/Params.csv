@@ -11,6 +11,9 @@ Add,Oracle,SwapsPerCourt,1,一次临世能换一次牌：放回去重抽、期�
 Add,Oracle,SuitCountWeights,4 | 3 | 2 | 1,一张牌带 1、2、3、4 个花色的权重
 Add,Oracle,RespectDone,3,消卡：本国人对王尊敬 +（取代 Authority.LegitimacyOraclePerTier 的「办成」）
 Add,Oracle,RespectExpired,4,到期：本国人对王尊敬 −；背离、警告、反噬照现有
+Add,Sudden,SummonsPerYear,2,两次临世之间每年能为突发的事召见几位臣子（和临世那天的 Court.SummonsPerCourt 分开算；C1 方案第九节推荐的那一种）
+Add,Sudden,DivinityPerSummon,0,为突发的事召见臣子花多少神性（推荐不花；另一种见 C1 方案第九节）
+Add,Sudden,DefaultAfterYears,1,突发的事弹出后几年没处理就按诉求走默认走向
 Add,Case,MergeCourts,1,同国、同案类、同主题在几次临世之间并一卷
 Add,Case,OwnerSuggestFollow,0.7,负责人建议去向时照国策倾向的权重（其余看他自己的性格和目标）
 Add,Case,IgnoreGraceDown,5,不理求情：他对王恩 −

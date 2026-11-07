@@ -225,7 +225,7 @@ Oracle.Deadline,还剩 {N} 次临世
 Oracle.Swap,换一张
 Oracle.Done,牌已消：{Item}
 ItemTypes.Rewrite.Name,重塑卷轴
-ItemTypes.StableLeaf.Name,恒定之叶
+ItemTypes.StableSeal.Name,恒定之印
 ItemTypes.GrowthDraught.Name,成长药剂
 OracleArcana.Fool.Name,愚者
 OracleArcana.Fool.Theme,冒险

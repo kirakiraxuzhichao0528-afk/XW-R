@@ -4,7 +4,7 @@
 # Group：同组互斥（空 = 不互斥）；AIWeight：别国的王按它填槽（≤ 0 不立）；MinYears：立满几年才能撤（占位 5 = 一次临世）；Effects：效果骨架条目，带 ★ 的效果或条件是新的（README 第四节）
 # Leans：下面的人照国策的倾向办事（接替删掉的方针），写法同 AIRules.csv，只用现在就有的 YieldWeight 与 Threshold；Note 只给人看
 # 上交比例：Policy.Tax.Light 15%、Policy.Tax.Heavy 30% 照旧由 XWRevenue 按 Id 读 Params 的 Revenue.TaxLight / TaxHeavy；赋组其余两条沿用 TaxMedium 20%
-# ⚠ 开海通商、海禁的「外神渗透」「抵御外神」读的是旧外神（呓语已删、外神改成 B9 的降临）：这两格换什么内容待定
+# 开海通商、海禁原来的「外神渗透」「抵御外神」读旧外神（已删）：主会话 11-08 定换成「对外商路多一条」「挨水的城城墙减伤 +3」
 Id,Group,AIWeight,MinYears,Effects,Leans,Gainers,Losers,Note
 Policy.Tax.Light,Tax,0,5,Serenity +1 ; TileYield.Food +1 | Improvement:Farm,YieldWeight Food ×1.1,Governor | People,Inst.Treasury,轻徭薄赋
 Policy.Tax.Heavy,Tax,0,5,Serenity -1 ; ★WorkerYield.Production -0.5 | HasBuilding:Smithy,YieldWeight Gold ×1.1,Inst.Treasury | King,Governor | People,重敛
@@ -13,8 +13,8 @@ Policy.Tax.LandPoll,Tax,1,5,GrowthFoodPct -10 ; ★SkimExposePct +25,YieldWeight
 Policy.Land.Equal,Land,1,5,TileYield.Food +1 | Improvement:Farm ; Housing +1 ; ★SkimPct -50,YieldWeight Food ×1.2,People,Peer,均田：封君多抽减半
 Policy.Land.Laissez,Land,1,5,★FiefSharePct +2 ; Serenity -1 ; ★SkimPct +50,YieldWeight Gold ×1.1,Peer,People | Inst.Audit,听任兼并
 Policy.Trade.Agrarian,Trade,1,5,TileYield.Food +1 | Improvement:Farm ; TradeRouteGold -1 ; ★MerchantIncomePct -50,YieldWeight Food ×1.2,Farmer | Inst.ForeignFaith,Merchant | Inst.Treasury,重农抑商
-Policy.Trade.OpenSea,Trade,1,5,TradeRouteGold +2 | Water ; TradeRouteCapacity +1 | Water ; TileYield.Gold +1 | Improvement:FishingBoats,YieldWeight Gold ×1.2,Merchant | Inst.Treasury,Inst.ForeignFaith | Inst.ChapelRoyal,开海通商（并进商旅不绝）；⚠ 外神渗透一格待定
-Policy.Trade.SeaBan,Trade,1,5,Serenity +1 | Water ; ForeignTradeRouteGold -2,,Inst.ChapelRoyal | Inst.ForeignFaith,Merchant | ★CoastGovernor,海禁；⚠ 抵御外神一格待定
+Policy.Trade.OpenSea,Trade,1,5,TradeRouteGold +2 | Water ; TradeRouteCapacity +1 | Water ; TileYield.Gold +1 | Improvement:FishingBoats ; ★ForeignTradeRouteCapacity +1,YieldWeight Gold ×1.2,Merchant | Inst.Treasury,Inst.ForeignFaith | Inst.ChapelRoyal,开海通商（并进商旅不绝）
+Policy.Trade.SeaBan,Trade,1,5,Serenity +1 | Water ; ForeignTradeRouteGold -2 ; WallReductionBonus +3 | Water,,Inst.ChapelRoyal | Inst.ForeignFaith,Merchant | ★CoastGovernor,海禁
 Policy.Trade.Monopoly,Trade,1,5,TileYield.Gold +1 | Improvement:Mine ; Yield.Gold +1 | HasBuilding:Smithy ; Serenity -1 ; ★EquipmentPricePct +20,YieldWeight Gold ×1.15,Inst.Treasury,Merchant | Smith,盐铁专卖
 Policy.Army.Militia,Army,1,5,Yield.Food +1 | HasBuilding:Barracks ; ★UpkeepPct -25 | HasBuilding:Barracks ; ★MarchFoodLoss 1,YieldWeight Food ×1.1,Inst.Treasury,General,府兵：出征的人离岗时农场减产
 Policy.Army.Hired,Army,1,5,FirstBattleDamagePct +10 ; Yield.Gold -1 | HasBuilding:Barracks ; CraftBonus +1,Threshold MaxExpeditions +1,General,Inst.Treasury,募兵

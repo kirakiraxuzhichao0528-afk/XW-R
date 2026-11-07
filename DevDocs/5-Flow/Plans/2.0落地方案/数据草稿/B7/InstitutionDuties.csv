@@ -3,6 +3,7 @@
 # Institution：哪个机构办；Assignee = 还没立机构时由「指派专人」办（敕令任免的手法），没指派就没人办；同一件事立了机构就归机构，指派自动结束
 # Duty：事的 Id（同一件事几个机构都能办时 Id 相同，按 Institutions.csv 的接替关系只认最新那个）；Count：每年办几件（几个人、几座城），占位
 # Calls：调现有的哪段结算，不另造（函数名照 2026-11-08 的代码，D3 ~ D5 后可能改名）；Output：办完写什么（Chronicle 编年史 · Case 进案卷等临世 · Network 关系网络 · Errand 起差事 · None 只改状态）
+# 主事空缺（三品以上的空缺等临世，最多五年）时，同机构品最高的属官照办例行事务：不算任命、不领主事的俸、不当案的负责人（用户 11-08 定）
 # Pick：主事挑对象时偏什么（English 记号，规则 AI 权重表读）：Faction 偏本党 · Need 照缺口 · Near 照远近 · Grudge 照恨 · Greed 照贪心；Note 只给人看
 Institution,Duty,Count,Calls,Output,Pick,Note
 Assignee,Duty.CapitalLabor,0,PersonJobs 首都派工,None,Need,首都派工：把首都的人排进楼和地块（一人一事那一格，B5）；Count 0 = 不限
@@ -28,7 +29,7 @@ Inst.War,Duty.Garrison,0,Rules 派人树 SendGarrison,Errand,Need,驻守：照�
 Inst.War,Duty.Drill,0,CityDefense 练兵,None,Need,练兵：军营的教练照常
 Inst.War,Duty.RecommendGenerals,1,XWOffices 荐将,Case,Faction,荐将：将军以上是王的事，进案卷等临世
 Inst.Works,Duty.CapitalBuild,1,XWCityPlans 首都排产,None,Need,接替指派专人；每年挑一项（楼或改良）排进首都
-Inst.Justice,Duty.Trials,0,XWCaptives 审下狱的人,Case,Grudge,审下狱的人：拟罪进案卷；见 README 分叉 B7-问 4
+Inst.Justice,Duty.Trials,0,XWCaptives 审下狱的人,Case,Grudge,审下狱的人：三品以下、罚俸罢官以下自己判；死刑和三品以上拟罪进案卷等临世（用户 11-08 定）
 Inst.Audit,Duty.Inspect,2,Memorials Inspect 巡察结算,Case,Grudge,每年巡察几城：查账查贪；查出的记 Exposed
 Inst.Audit,Duty.Impeach,0,Memorials 弹劾,Case,Faction,查出的贪、多抽写成弹劾进案卷；偏打对头的党
 Inst.SecretGuard,Duty.Watch,3,Errands Watch,Errand,Grudge,监视几个人：对王恨高、朋党核心
