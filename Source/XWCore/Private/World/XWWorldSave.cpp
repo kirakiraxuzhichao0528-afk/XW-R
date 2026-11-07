@@ -224,11 +224,6 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << BirthPool;
 	Ar << BirthPoolCursor;
 
-	// ⚠️⚠️ 亚当投放过没有 —— ⭐ 不存的话读档后他会**再投一批 20 个**，
-	//    ⭐⭐ 而那不报错，只表现为"读了个档怎么突然多出一堆人"。
-	Mark(TEXT("bAdamSeeded"));
-	Ar << bAdamSeeded;
-
 	Mark(TEXT("GroundLoot"));   // 玩家介入 D-2a
 	Ar << GroundLoot;
 	Mark(TEXT("Oracles"));   // 第一版落地 L5b；L8c5t 神谕记小阿卡纳的点数 —— 161 → 162

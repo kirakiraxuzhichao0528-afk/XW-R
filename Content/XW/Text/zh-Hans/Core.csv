@@ -812,8 +812,6 @@ Memo.AllyCall.Said,{Speaker}禀报：{Enemy}对盟友{Civ}宣战，{Civ}召集�
 Memo.AllyCall.Inner.True,盟约是盟约，可这一仗要死人。
 Memo.ForeignAlliance.Said,{Speaker}禀报：{Civ}遣使来请结盟，请王示下。
 Memo.ForeignAlliance.Inner.True,他们是怕了谁，才想拉上我们。
-Command.EdictNotInCamp,需选择营地中的族人
-Clan.Name,{Name}一族
 Command.SackNotJustCaptured,这座城不是本国今年刚攻下的，或已经处置过了
 Command.CaptiveNoCity,本国没有首都，无法关押
 Command.CaptiveNotHeld,此人不是本国关押的囚犯

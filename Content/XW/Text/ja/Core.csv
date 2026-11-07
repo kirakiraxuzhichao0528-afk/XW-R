@@ -691,8 +691,6 @@ Deal.OfferSaid,外交を提案する。
 Deal.DemandSaid,物を要求する。
 Memo.AllyCall.Said,{Speaker}が奏上：{Enemy}が同盟国{Civ}に宣戦し、{Civ}が我らに出兵を求めております。ご裁可を。
 Memo.AllyCall.Inner.True,盟約は盟約だが、この戦では人が死ぬ。
-Command.EdictNotInCamp,野営地の族人を選ぶ必要がある
-Clan.Name,{Name}の一族
 Command.SackNotJustCaptured,この都市は自国がこのターンに攻略したものではないか、すでに処置済み
 Command.CaptiveNoCity,自国に首都がなく、投獄できない
 Command.CaptiveNotHeld,自国が捕らえている捕虜ではない
