@@ -78,7 +78,6 @@
 #include "World/WorldEvents.h"
 #include "World/TradeRoutes.h"
 #include "World/Wonders.h"
-#include "World/GodSpecials.h"
 #include "World/YieldTypes.h"
 #include "World/Pacts.h"
 #include "World/Morale.h"

@@ -66,9 +66,6 @@ struct FBuildingDef
 	FName Slot;
 	FName SlotFor;
 
-	/** 神的特色（3d-7）：只给主神是这条途径的文明（途径 Id，如 Path.Deep；空 = 通用），替换同区域的通用楼 Replaces（那个文明就不能再建被替换的那种） */
-	FName UniqueTo;
-	FName Replaces;
 
 
 	/** 提供的专家槽位数（岗位，按区域算，所以留作列） */

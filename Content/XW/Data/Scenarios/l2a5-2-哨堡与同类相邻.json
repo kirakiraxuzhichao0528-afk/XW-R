@@ -46,8 +46,6 @@
   { "Check": "TileYield", "Tile": [ 20, 5 ], "Yield": "Food", "Is": 6 },
   { "Do": "Pillage", "Tile": [ 22, 5 ] },
   { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 6 },
-  { "Do": "Improve", "Tile": [ 22, 5 ], "Improvement": "BurnField" },
-  { "Check": "TileYield", "Tile": [ 21, 5 ], "Yield": "Food", "Is": 7 },
   { "Check": "Conservation" }
  ]
 }

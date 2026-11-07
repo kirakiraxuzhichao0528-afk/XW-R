@@ -33,8 +33,8 @@ namespace
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
 			TEXT("ImprovedResources"), TEXT("PowerOutput"), TEXT("RequiresWater"),
 			TEXT("DamageTakenPct"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
-			TEXT("UniqueTo"), TEXT("Replaces"), TEXT("Placement"),
-			TEXT("Tier"), TEXT("SameNeighborYields"), TEXT("HaltsEnemies"), TEXT("Specials") };
+			TEXT("Placement"),
+			TEXT("Tier"), TEXT("SameNeighborYields"), TEXT("HaltsEnemies") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -70,12 +70,6 @@ namespace
 			XWData::ParseBoolCell(T, Row, C(TEXT("HaltsEnemies")), D.bHaltsEnemies, OutErrors);
 
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
-			D.UniqueTo = XWData::ParseIdCell(T, Row, TEXT("UniqueTo"));
-			D.Replaces = XWData::ParseIdCell(T, Row, TEXT("Replaces"));
-			if (D.UniqueTo.IsNone() != D.Replaces.IsNone())
-			{
-				OutErrors.Add(T.Where(Row, TEXT("Replaces")) + TEXT(" UniqueTo and Replaces must be filled together"));
-			}
 
 			// 教义场所（5j）：教义、位置条件、引导
 			{
@@ -91,39 +85,7 @@ namespace
 				OutErrors.Add(FString::Printf(TEXT("%s %s"), *T.Where(Row, TEXT("Effects")), *EffectError));
 			}
 
-			// 神的特色（L9b）：只能用 Tile 范围的词；`NeighborYield.*` 的条件只能写「改良」（在相邻那一格上判断）
-			const FString SpecialText = T.Get(Row, C(TEXT("Specials"))).TrimStartAndEnd();
-			if (!SpecialText.IsEmpty())
-			{
-				FString SpecialError;
-				if (!XWModifiers::ParseEntries(SpecialText, D.Specials, SpecialError)) { OutErrors.Add(FString::Printf(TEXT("%s %s"), *T.Where(Row, TEXT("Specials")), *SpecialError)); }
-				for (const FModifierEntry& E : D.Specials)
-				{
-					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
-					if (Effect && Effect->Scope != EModifierScope::Tile) { OutErrors.Add(FString::Printf(TEXT("%s %s is not a Tile effect"), *T.Where(Row, TEXT("Specials")), *E.Effect.ToString())); }
-					for (const FModifierCondition& Cond : E.Conditions)
-					{
-						if (Cond.Kind != TEXT("Improvement") || !E.Effect.ToString().StartsWith(TEXT("NeighborYield."))) { OutErrors.Add(FString::Printf(TEXT("%s %s: only NeighborYield.* may have a condition, and only Improvement"), *T.Where(Row, TEXT("Specials")), *E.Effect.ToString())); }
-					}
-				}
-			}
-
 			if (OutErrors.Num() == Before) { Ids.Add(D.Id); Out.Add(MoveTemp(D)); }
-		}
-
-		// 神的特色替换的要是通用改良，一条途径同一种只替换一次（3d-7）
-		TSet<FString> Replaced;
-		for (const FImprovementDef& D : Out)
-		{
-			if (D.Replaces.IsNone()) { continue; }
-			const FImprovementDef* Base = Out.FindByPredicate([&D](const FImprovementDef& B) { return B.Id == D.Replaces; });
-			if (!Base || !Base->UniqueTo.IsNone())
-			{
-				OutErrors.Add(FString::Printf(TEXT("%s improvement \"%s\" replaces \"%s\" which is not a generic improvement"), ImprovementFile, *D.Id.ToString(), *D.Replaces.ToString()));
-			}
-			bool bAlready = false;
-			Replaced.Add(D.UniqueTo.ToString() + TEXT("/") + D.Replaces.ToString(), &bAlready);
-			if (bAlready) { OutErrors.Add(FString::Printf(TEXT("%s pathway \"%s\" replaces \"%s\" twice"), ImprovementFile, *D.UniqueTo.ToString(), *D.Replaces.ToString())); }
 		}
 
 		ImprovementStorage() = MoveTemp(Out);
@@ -134,14 +96,6 @@ namespace
 	const TArray<FName>* ImprovementUnlockTags(FName Id) { const FImprovementDef* D = XWImprovements::Find(Id); return D ? &D->Tags : nullptr; }
 	void ImprovementListIds(TArray<FName>& Out) { for (const FImprovementDef& D : XWImprovements::GetAll()) { Out.Add(D.Id); } }
 	FXWUnlockTagRegistrar GImprovementUnlockTags(EUnlockType::Improvement, &ImprovementUnlockTags, &ImprovementListIds);
-
-	/** 神的特色跟着被替换的那种解锁（3d-7） */
-	FName GetImprovementReplaced(FName Id)
-	{
-		for (const FImprovementDef& D : ImprovementStorage()) { if (D.Id == Id) { return D.Replaces; } }
-		return FName();
-	}
-	FXWReplacedRegistrar GImprovementReplaced(EUnlockType::Improvement, &GetImprovementReplaced);
 
 	FXWDataTableRegistrar GImprovementTable(TEXT("Improvements"), [](TArray<FString>& OutErrors) { LoadImprovements(OutErrors); });
 	FXWTextRefreshRegistrar GImprovementText([]() { for (FImprovementDef& D : ImprovementStorage()) { D.DisplayName = XWData::Text(TEXT("Improvements"), D.Id.ToString(), TEXT("Name")); } });   // 切语言时重填显示文字（日语版 T-7）
@@ -155,10 +109,6 @@ namespace
 			{
 				for (const FImprovementDef& D : ImprovementStorage())
 				{
-					if (!D.UniqueTo.IsNone() && !XWPantheonContent::FindPathway(D.UniqueTo))   // 神的特色：UniqueTo 要是途径（3d-7）
-					{
-						OutErrors.Add(FString::Printf(TEXT("%s improvement \"%s\" UniqueTo \"%s\" is not a pathway"), ImprovementFile, *D.Id.ToString(), *D.UniqueTo.ToString()));
-					}
 					for (FName Resource : D.ImprovedResources)
 					{
 						if (!XWResources::Find(Resource))
@@ -214,25 +164,12 @@ FImprovementId FindId(FName Name)
 
 bool IsKind(const FImprovementDef* Def, FName Kind)
 {
-	return Def && (Def->Id == Kind || (!Kind.IsNone() && Def->Replaces == Kind));
+	return Def && Def->Id == Kind;   // 神的特色替换 2026-11-08 删（D3-1）
 }
 
 bool IsKind(FImprovementId Id, FName Kind)
 {
 	return Id.IsValid() && IsKind(Find(Id), Kind);
-}
-
-bool IsAvailableTo(FName ImprovementId, FName Pathway)
-{
-	const FImprovementDef* Def = Find(ImprovementId);
-	if (!Def) { return true; }
-	if (!Def->UniqueTo.IsNone()) { return Def->UniqueTo == Pathway; }
-	if (Pathway.IsNone()) { return true; }
-	for (const FImprovementDef& Other : GetAll())
-	{
-		if (Other.UniqueTo == Pathway && Other.Replaces == ImprovementId) { return false; }
-	}
-	return true;
 }
 
 FName FindImprovementForResource(FName ResourceName)
@@ -241,7 +178,7 @@ FName FindImprovementForResource(FName ResourceName)
 	//    ⭐ 一种资源配一种通用改良，所以先遇到的就是答案（神的特色不算，3d-7）。
 	for (const FImprovementDef& Def : GetAll())
 	{
-		if (Def.Improves(ResourceName) && Def.Replaces.IsNone())
+		if (Def.Improves(ResourceName))
 		{
 			return Def.Id;
 		}

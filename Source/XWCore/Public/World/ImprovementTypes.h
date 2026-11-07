@@ -61,26 +61,8 @@ struct FImprovementDef
 	/** 给自己这一格的加成（`Effects` 列，效果骨架写法；只能 `TileYield.*`、只能用只看这一格的条件，在格产出里读；3d-3b） */
 	TArray<FModifierEntry> Effects;
 
-	/**
-	 * 神的特色（`Specials` 列，效果骨架写法，L9b）：作用在这一格、规则在 `World/GodSpecials` 里读的那些词
-	 * （干活的人每年恐惧、附近交战加信仰、附近击杀怪物加注视、格的视野、敌人走近报信、给相邻改良的产出、给所属城的安宁、建在国境外、刀耕火种）
-	 */
-	TArray<FModifierEntry> Specials;
-
-	/** `Specials` 里某个词的点数合计（不看条件；没有 = 0） */
-	float GetSpecial(FName Effect) const
-	{
-		float Sum = 0.0f;
-		for (const FModifierEntry& E : Specials) { if (E.Effect == Effect) { Sum += E.Value; } }
-		return Sum;
-	}
-
 	/** 标签：功能标签与级别标签（Tier.I ~ Tier.IV，时代表开放，开了才能建；3d-5） */
 	TArray<FName> Tags;
-
-	/** 神的特色（3d-7）：只给主神是这条途径的文明（途径 Id；空 = 通用），替换通用改良 Replaces（那个文明就不能再建被替换的那种） */
-	FName UniqueTo;
-	FName Replaces;
 
 	/** 建它要几回合。⏳ 占位数值 */
 
@@ -172,7 +154,7 @@ struct FImprovementDef
 	}
 
 	/** 算「同类」时认哪一种：神的特色算它替换的那种 */
-	FName GetBaseKind() const { return Replaces.IsNone() ? Id : Replaces; }
+	FName GetBaseKind() const { return Id; }   // 神的特色替换 2026-11-08 删（D3-1）
 
 	bool Improves(FName ResourceName) const
 	{

@@ -8,8 +8,6 @@
 #include "World/Domains.h"
 #include "World/Family.h"
 #include "World/Gaze.h"
-#include "World/GodDistricts.h"
-#include "World/GodSpecials.h"
 #include "World/Stances.h"
 #include "World/CombatStats.h"
 #include "World/BattleState.h"
@@ -859,7 +857,6 @@ FPathResult FXWWorld::PlanPath(FPersonHandle PersonHandle, int32 GoalTile,
 	Request.GoalTile = GoalTile;
 	// ⭐ 按**这个人**取参数 —— ⚠️ 天使会飞（M6.5）
 	Request.CostParams = GetMovementParamsFor(PersonHandle);
-	XWGodSpecials::GetGateLinks(*this, Person->Civilization, Request.LinkedTiles);   // 门扉互通（门扉圣所，神的专属区域）：本国几座之间一步就到
 
 	if (bRespectMovementBudget)
 	{
@@ -1121,37 +1118,20 @@ FGodHandle FXWWorld::FindGodOf(FCivilizationHandle Civilization) const
 	return Result;
 }
 
-/** 这个文明的主神途径的专属区域（`GodDistricts.csv`，神的专属区域） */
-static const FGodDistrictDef* FindGodDistrictOf(const FXWWorld& World, FCivilizationHandle Civilization)
-{
-	const FCivilization* Civ = World.GetEntities().FindCivilization(Civilization);
-	return Civ ? XWGodDistricts::FindByPathway(Civ->Pathway) : nullptr;
-}
-
-EDistrictType FXWWorld::GetUniqueDistrictTypeOf(FCivilizationHandle Civilization) const
-{
-	// ⚠️ 没神 / 没配特色区域 —— 都是合法状态
-	const FGodDistrictDef* Def = FindGodDistrictOf(*this, Civilization);
-	return Def ? Def->Replaces : EDistrictType::Num;
-}
-
 FString FXWWorld::GetDistrictNameFor(FCivilizationHandle Civilization,
 	EDistrictType Type) const
 {
-	const FGodDistrictDef* Def = FindGodDistrictOf(*this, Civilization);
-	return Def && Def->Replaces == Type ? Def->DisplayName : FString(GetDistrictTypeName(Type));
+	return FString(GetDistrictTypeName(Type));   // 神的专属区域 2026-11-08 删（D3-1）
 }
 
 FString FXWWorld::GetDistrictName(const FDistrict& District) const
 {
-	const FGodDistrictDef* Def = XWGodDistricts::FindFor(District);
-	return Def ? Def->DisplayName : FString(GetDistrictTypeName(District.Type));
+	return FString(GetDistrictTypeName(District.Type));
 }
 
 FName FXWWorld::GetDistrictPathwayFor(FCivilizationHandle Civilization, EDistrictType Type) const
 {
-	const FGodDistrictDef* Def = FindGodDistrictOf(*this, Civilization);
-	return Def && Def->Replaces == Type ? Def->Pathway : FName();
+	return FName();   // 神的专属区域 2026-11-08 删（D3-1）
 }
 
 FString FXWWorld::DescribeProduction(FCityHandle City, const FProductionItem& Item) const
@@ -1168,41 +1148,7 @@ float FXWWorld::GetDistrictCostFor(FCivilizationHandle Civilization,
 	//    ⏳ 文明6 的区域成本随时代与已建区域数增长，那一层还没做。
 	float Cost = XWProduction::MakeDistrictItem(Type, INDEX_NONE).ProductionCost;
 
-	// ⭐⭐ **特色区域半价** —— 真文明6 规则（拉夫拉 27 vs 圣地 54），百分比在 `GodDistricts.csv` 的 CostPct
-	const FGodDistrictDef* Def = FindGodDistrictOf(*this, Civilization);
-	if (Def && Def->Replaces == Type) { Cost *= Def->CostPct / 100.0f; }
-
 	return Cost;
-}
-
-int32 FXWWorld::StampUniqueDistricts()
-{
-	int32 Stamped = 0;
-
-	TArray<FDistrictHandle> Handles;
-	Districts.GetAllDistricts(Handles);
-
-	for (FDistrictHandle Handle : Handles)   // ⚠️ 按槽位顺序 —— 确定性
-	{
-		FDistrict* District = Districts.Find(Handle);
-		if (!District || District->IsUniqueDistrict()) { continue; }
-
-		const FCity* City = Cities.Find(District->City);
-		if (!City) { continue; }
-
-		if (GetUniqueDistrictTypeOf(City->Civilization) != District->Type) { continue; }
-
-		const FCivilization* Civ = Entities.FindCivilization(City->Civilization);
-		if (!Civ) { continue; }
-
-		// ⭐ 盖上途径（和神的特色楼一样按文明的途径）—— 从此 `IsUniqueDistrict()` 为真，
-		//    名字、多出来的相邻加成与效果按途径读（神的专属区域）；相邻加成要重算
-		District->Pathway = Civ->Pathway;
-		District->bAdjacencyDirty = true;
-		++Stamped;
-	}
-
-	return Stamped;
 }
 
 FName FXWWorld::GetPathwayOf(FPersonHandle PersonHandle) const
@@ -1503,7 +1449,7 @@ ECityPassResult FXWWorld::CanLeaveCity(FPersonHandle PersonHandle, int32 Preferr
 	// 出城站到城周围一格（ER-6-11d d3-0：市中心格不站人）；能站、地形能站的才行
 	const int32 Center = City->CenterTile;
 	const FMovementCostParams Move = GetMovementParamsFor(PersonHandle);
-	const int32 Reach = XWGodSpecials::GetGateReach(*this, CityHandle, Person->Civilization);   // 万门城墙：指定的格可以在两格内（L9b）
+	const int32 Reach = 1;   // 城周围一格（万门城墙「两格内」2026-11-08 随神的特色删，D3-1）
 	auto CanUse = [this, Center, PersonHandle, &Move, Reach](int32 Tile)
 	{
 		const int32 Distance = GetGrid().IsValidIndex(Tile) ? GetGrid().GetDistance(Center, Tile) : 0;
@@ -1585,7 +1531,7 @@ ECityPassResult FXWWorld::CanEnterCity(FPersonHandle PersonHandle, FCityHandle* 
 		for (FCityHandle H : Own)   // 注册表序：挨着好几座就进先登记的
 		{
 			const FCity* C = Cities.Find(H);
-			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= XWGodSpecials::GetGateReach(*this, H, Person->Civilization)) { CityHandle = H; break; }   // 万门城墙：两格内就能进（L9b）
+			if (C && GetGrid().GetDistance(C->CenterTile, Tile) <= 1) { CityHandle = H; break; }
 		}
 		// 挨着的是别人的城、城防已空：进城就是占城（ER-6-11d d3-d；商人、失控者不能占）
 		if (!CityHandle.IsSet() && Person->Civilization.IsSet() && !XWBattleState::IsNonCombatant(*this, PersonHandle))
@@ -1625,7 +1571,6 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 	const FCityHandle From = Entities.FindPerson(PersonHandle)->FromCity;
 	TakePersonOffMap(PersonHandle);
 	Cities.AddCitizen(CityHandle, PersonHandle, Entities);
-	if (!bCapture && From.IsSet() && From != CityHandle) { XWGodSpecials::OnLeftCity(*this, PersonHandle, From); }   // 在别的城落了户：蛇巢粮仓（L9b）
 	Effects.Remove([PersonHandle](const FEffectInstance& E) { return E.Owner == PersonHandle && E.Tags.Contains(FName(TEXT("Mark.FirstBattle"))); });   // 回城：第一场战斗标记去掉（4d-2）
 	RefreshKnowledge(Civ);
 	return ECityPassResult::Ok;
@@ -1651,7 +1596,6 @@ void FXWWorld::GetVisibleTiles(FCivilizationHandle Civ, TSet<int32>& OutTiles) c
 	FKnowledgeSystem::ComputeVisibleTiles(
 		Civ, Entities, GetMap(), GetGrid(), VisionParams, OutTiles, &Cities, &Sight);
 	XWYogAbilities::AddPresenceSight(*this, Civ, OutTiles);   // 亲临：这一回合那一片全开（L5f）
-	XWGodSpecials::AddDistrictSight(*this, Civ, OutTiles);    // 石眼学院：区域格多看几格（神的专属区域）
 }
 
 /** 亲临（L5f）：主角的文明这一回合多看一片，照常刷一遍后再把那一片并进去 */
@@ -1659,7 +1603,6 @@ static void RefreshPresenceSight(const FXWWorld& World, FKnowledgeSystem& Knowle
 {
 	TSet<int32> Extra;
 	XWYogAbilities::AddPresenceSight(World, Civ, Extra);
-	XWGodSpecials::AddDistrictSight(World, Civ, Extra);   // 石眼学院（神的专属区域）同一个补法
 	FCivilizationKnowledge* K = Extra.Num() > 0 ? Knowledge.Find(Civ) : nullptr;
 	if (!K) { return; }
 	TSet<int32> Tiles;
@@ -1682,16 +1625,6 @@ void FXWWorld::RefreshAllKnowledge()
 		VisionParams, TurnManager.GetCurrentTurn(), &Cities, &Sight);
 	const FPerson* Hero = Entities.FindPerson(GetProtagonist());
 	if (Hero) { RefreshPresenceSight(*this, Knowledge, Occupancy, Hero->Civilization, TurnManager.GetCurrentTurn()); }
-	TArray<FCivilizationHandle> SightCivs, Checked;   // 有石眼学院的文明（神的专属区域）：按城的顺序，每国查一次
-	Cities.ForEachCity([this, &SightCivs, &Checked](FCityHandle, const FCity& City)
-	{
-		if (!City.Civilization.IsSet() || Checked.Contains(City.Civilization)) { return; }
-		Checked.Add(City.Civilization);
-		const FGodDistrictDef* Def = FindGodDistrictOf(*this, City.Civilization);
-		TSet<int32> Probe;
-		if (Def && XWGodSpecials::AddDistrictSight(*this, City.Civilization, Probe)) { SightCivs.Add(City.Civilization); }
-	});
-	for (FCivilizationHandle Civ : SightCivs) { if (!Hero || Civ != Hero->Civilization) { RefreshPresenceSight(*this, Knowledge, Occupancy, Civ, TurnManager.GetCurrentTurn()); } }
 }
 
 // ---------------------------------------------------------------------------
@@ -1876,7 +1809,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			{
 				const FDistrict* Preserve = Districts.Find(Districts.GetDistrictAt(Near));
 				if (!Preserve || Preserve->Type != EDistrictType::Preserve) { continue; }
-				if (XWGodDistricts::GetOwnValue(*Preserve, TEXT("NoNeighborYields")) > 0.0f) { continue; }   // 风猎场：心树不给相邻格（神的专属区域 的代价）
 
 				for (const FDistrictBuilding& Building : Preserve->Buildings)
 				{
@@ -1910,7 +1842,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			if (!District) { continue; }
 			const int32 Here = FMath::Min(District->Specialists.Num(), Districts.GetSpecialistSlots(D));
 			Working += Here;
-			if (const FGodDistrictDef* God = XWGodDistricts::FindFor(*District)) { Total += God->SpecialistYields * (float)Here; }   // 神的专属区域的专家多产的（神的专属区域，石眼学院）
 		}
 		for (int32 Y = 0; Working > 0 && Y < (int32)EYieldType::Num; ++Y)   // 效果骨架：每个专家的产出（教义 · 梦见石城的匠人，5c）
 		{
@@ -2211,7 +2142,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
 	XW_TICK(XWErrands::GetOccupied(*this, Away));
-	StampUniqueDistricts();   // 特色区域先盖途径（神的专属区域）：上回合建成的这回合起算专属区域
 	for (FCityHandle CityHandle : AllCities)
 	{
 		XW_DIAG_SCOPE("Cities: each city");   // 长跑的分阶段计时（L8c1-3）
@@ -2335,7 +2265,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams, ReasonParams,
 			ExternalGrowth,
 			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）、教义 · 新生（5c）
-			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodKeepPct")).Percent,   // 效果骨架：蛇巢粮仓留一半（3d-7）
+			0.0f,   // 长人后留粮（蛇巢粮仓 2026-11-08 随神的特色删，D3-1）
 			BearChild, TakeImmigrant, Newborn, bBorn, bImmigrant);
 		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
 		{
@@ -2401,7 +2331,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 
 	XW_TICK(XWSequence::TickMythicForms(*this));   // 准神神话形态烧理性（响动 2026-11-07 删，D1-1）
 	XW_TICK(XWDisasters::TickTurn(*this));   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
-	XW_TICK(XWGodSpecials::TickTurn(*this));   // 神的特色：焚炉烧改良、祭潮渔场交战加信仰、静眠林静养、格赫罗斯像吓敌人（第一版落地 L9b）
 
 	// ⭐⭐ 外神逼近（M6.6）——
 	//    ⚠️ 放在响动结算**之后**：逼近速度读的就是这一回合的水位。
@@ -2448,7 +2377,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XW_TICK(XWBuildingPosts::TickYear(*this));   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
 		XW_TICK(XWOffices::TickYear(*this));   // 政体职位：储君与禅让、三级补满（5g）
 		XW_TICK(XWFactions::TickYear(*this));   // 派系：谁入、头领、空了的散（L3d-5；职位之后）
-		XW_TICK(XWGodSpecials::TickYear(*this));   // 神的特色：恐惧、绝望、信仰度、迁走的人的认同（第一版落地 L9b）
 		XW_TICK(XWLoyalty::TickYearPacify(*this));   // 攻下的城：怀柔、教化在管的结算（5k）
 		XW_TICK(XWRevenue::TickYear(*this));   // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）
 		XW_TICK(XWMemorials::TickYear(*this));   // 奏章：年终奏报、请安、弹劾、告老、请愿、情爱（L3c；年头别的结算之后）

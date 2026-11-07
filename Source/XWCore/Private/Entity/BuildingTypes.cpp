@@ -45,7 +45,7 @@ namespace
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"), TEXT("Effects"),
 			TEXT("SpecialistSlots"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
 			TEXT("NeighborYields"), TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor"),
-			TEXT("UniqueTo"), TEXT("Replaces") };
+			};
 
 		TArray<FString> Districts;
 		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index) { Districts.Add(GetDistrictTypeId((EDistrictType)Index)); }
@@ -85,12 +85,6 @@ namespace
 			{
 				OutErrors.Add(T.Where(Row, TEXT("Slot")) + TEXT(" must be Religion / Polity / Domain"));
 			}
-			D.UniqueTo = IdCell(Row, C(TEXT("UniqueTo")));
-			D.Replaces = IdCell(Row, C(TEXT("Replaces")));
-			if (D.UniqueTo.IsNone() != D.Replaces.IsNone())
-			{
-				OutErrors.Add(T.Where(Row, TEXT("Replaces")) + TEXT(" UniqueTo and Replaces must be filled together"));
-			}
 
 			if (OutErrors.Num() == ErrorsBefore)
 			{
@@ -99,21 +93,9 @@ namespace
 			}
 		}
 
-		// 表内引用：前置建筑要在表里；神的特色替换的要是同区域的通用楼，一条途径同一种只替换一次
-		TSet<FString> Replaced;
+		// 表内引用：前置建筑要在表里
 		for (const FBuildingDef& D : Out)
 		{
-			if (!D.Replaces.IsNone())
-			{
-				const FBuildingDef* Base = Out.FindByPredicate([&D](const FBuildingDef& B) { return B.Id == D.Replaces; });
-				if (!Base || !Base->UniqueTo.IsNone() || Base->RequiredDistrict != D.RequiredDistrict)
-				{
-					OutErrors.Add(FString::Printf(TEXT("%s building \"%s\" replaces \"%s\" which is not a generic building of the same district"), BuildingFile, *D.Id.ToString(), *D.Replaces.ToString()));
-				}
-				bool bAlready = false;
-				Replaced.Add(D.UniqueTo.ToString() + TEXT("/") + D.Replaces.ToString(), &bAlready);
-				if (bAlready) { OutErrors.Add(FString::Printf(TEXT("%s pathway \"%s\" replaces \"%s\" twice"), BuildingFile, *D.UniqueTo.ToString(), *D.Replaces.ToString())); }
-			}
 			if (!D.Prerequisite.IsNone() && !Ids.Contains(D.Prerequisite))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s building \"%s\" prerequisite \"%s\" is not in the table"), BuildingFile, *D.Id.ToString(), *D.Prerequisite.ToString()));
@@ -142,10 +124,7 @@ const TArray<FBuildingDef>& GetAll()
 
 bool IsKind(FName Id, FName Kind)
 {
-	if (Id == Kind) { return true; }
-	if (Id.IsNone() || Kind.IsNone()) { return false; }
-	const FBuildingDef* Def = Find(Id);
-	return Def && Def->Replaces == Kind;
+	return Id == Kind;   // 神的特色替换 2026-11-08 删（D3-1），只认自己
 }
 
 const FBuildingDef* Find(FName Id)
@@ -167,12 +146,7 @@ const FBuildingDef* Find(FName Id)
 
 FName ResolveFor(FName Pathway, FName BuildingId)
 {
-	if (BuildingId.IsNone() || Pathway.IsNone()) { return BuildingId; }
-	for (const FBuildingDef& Other : GetAll())
-	{
-		if (Other.UniqueTo == Pathway && Other.Replaces == BuildingId) { return Other.Id; }
-	}
-	return BuildingId;
+	return BuildingId;   // 神的特色替换 2026-11-08 删（D3-1）
 }
 
 } // namespace XWBuilding

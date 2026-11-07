@@ -18,7 +18,6 @@
 #include "World/Aging.h"
 #include "World/Commands.h"
 #include "World/Edicts.h"
-#include "World/GodSpecials.h"
 #include "World/ImprovementTypes.h"
 #include "World/Interests.h"
 #include "World/Monsters.h"
@@ -47,13 +46,11 @@ namespace
 
 	float StarScore(const FXWWorld& World, FCivilizationHandle CivHandle, const FCivilization& Civ, const FProgressNode& Node, FString* OutWhy = nullptr, float* OutCost = nullptr)
 	{
-		// 解锁标签展开成带这个标签的区域、建筑、改良，各按自己的种类估分；别的神的特色、别的途径的构筑神迹本国用不上，不算（L2a）
+		// 解锁标签展开成带这个标签的区域、建筑、改良，各按自己的种类估分；别的途径的构筑神迹本国用不上，不算（L2a）
 		auto ForThisCiv = [&World, CivHandle, &Civ](const FProgressUnlock& U)
 		{
 			switch (U.Type)
 			{
-			case EUnlockType::Building:    return XWGodSpecials::IsBuildingAvailable(World, CivHandle, U.Id);
-			case EUnlockType::Improvement: return XWImprovements::IsAvailableTo(U.Id, Civ.Pathway);
 			case EUnlockType::Wonder:      { const FWonderDef* W = XWWonder::Find(U.Id); return W && W->Pathway == Civ.Pathway; }
 			default:                       return true;
 			}

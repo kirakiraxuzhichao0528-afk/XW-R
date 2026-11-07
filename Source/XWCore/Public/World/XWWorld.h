@@ -1019,13 +1019,6 @@ public:
 
 
 	/**
-	 * ⭐⭐ 这个文明的**特色区域**替换的是哪个标准区域（M6.3-2b）。
-	 *
-	 * ⚠️ 没有神 / 没配特色区域时返回 `EDistrictType::Num`。
-	 */
-	EDistrictType GetUniqueDistrictTypeOf(FCivilizationHandle Civilization) const;
-
-	/**
 	 * ⭐ 这个文明看到的这种区域**叫什么**。
 	 *
 	 * ⭐⭐ 关键设计：**特色区域不是新的区域类型**，它就是那个标准区域 ——
@@ -1053,21 +1046,6 @@ public:
 	 * ⚠️ 拉夫拉 27 vs 圣地 54。
 	 */
 	float GetDistrictCostFor(FCivilizationHandle Civilization, EDistrictType Type) const;
-
-	/**
-	 * ⭐⭐ 给**特色区域**盖上它承载的途径（M6.3-2b）。
-	 *
-	 * ⚠️⚠️ `FDistrict::Pathway` 与 `IsUniqueDistrict()` 从 M3.1 就在了，
-	 *    面板也一直在读它 —— ⭐ 但**从来没有人给它赋过值**，
-	 *    于是「特色区域」这个标记恒为假。这是休眠字段的第八例。
-	 *
-	 * ⭐ 为什么这里**存**、而人的途径是**推**：
-	 *    ⚠️ 建好的克苏鲁庭**不会**因为文明改信而变成达贡阶 ——
-	 *    ⭐ 它是**历史事实**，不是派生数据。人的途径会跟着改，砖头不会。
-	 *
-	 * @return 这一次盖上了几个
-	 */
-	int32 StampUniqueDistricts();
 
 	/**
 	 * ⚠️⚠️ 占位：文明开局的金币储备。

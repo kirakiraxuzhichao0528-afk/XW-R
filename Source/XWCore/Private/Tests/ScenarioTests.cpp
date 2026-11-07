@@ -6,8 +6,6 @@
 
 #include "Core/XWText.h"
 #include "Misc/AutomationTest.h"
-#include "World/GodSpecials.h"
-#include "World/GodDistricts.h"
 #include "World/Governor.h"
 #include "World/CityYields.h"
 #include "World/Interests.h"
@@ -3218,11 +3216,6 @@ namespace XWScenario
 			Run.World.GetMapMutable().SetTerrace(TT, Terrace);
 			Run.World.GetDistricts().InvalidateAllAdjacency();
 		}
-		else if (Do == TEXT("GodSpecialsTurn") || Do == TEXT("GodSpecialsYear"))
-		{
-			// 只跑神的特色的每回合 / 每年结算（神的专属区域：蛇毒、专属区域的专家），不推进整个回合：{"Do":"GodSpecialsTurn"}
-			if (Do == TEXT("GodSpecialsTurn")) { XWGodSpecials::TickTurn(Run.World); } else { XWGodSpecials::TickYear(Run.World); }
-		}
 		else if (Do == TEXT("Kill"))
 		{
 			// 直接让一个人死（ER-6-11g d）：{"Do":"Kill","Who":"甲"}
@@ -3397,7 +3390,6 @@ namespace XWScenario
 			const EDistrictPlacementResult Why = Run.World.GetDistricts().CanPlaceDistrict(*City, DT, Type, Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams);
 			const FDistrictHandle H = Run.World.GetDistricts().PlaceDistrict(*City, DT, Type, Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams);
 			if (!H.IsSet()) { Run.Fail(Index, FString(TEXT("district cannot be placed: ")) + GetPlacementResultName(Why)); }
-			Run.World.StampUniqueDistricts();   // 神的专属区域当场盖上途径（游戏里是下一回合开头，神的专属区域）
 		}
 		else if (Do == TEXT("Terrain"))
 		{
@@ -4426,15 +4418,6 @@ namespace XWScenario
 			const float Want = (float)S.GetNumberField(TEXT("Ratio"));
 			const float Got = (C && C->ProductionQueue.Num() > 0 && Marked && *Marked > 0.0f) ? C->ProductionQueue[0].AccumulatedProduction / *Marked : -1.0f;
 			if (!FMath::IsNearlyEqual(Got, Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("'%s' queue head input / production expected x%.3f, got x%.3f"), *CityName, Want, Got)); }
-		}
-		else if (Check == TEXT("GodDistrict"))
-		{
-			// 一格上的区域是哪种神的专属区域：{"Check":"GodDistrict","Tile":[列,行],"Id":"DeepSanctum"}；Id 写空串 = 不是专属区域
-			const FDistrict* D = Run.World.GetDistricts().Find(Run.World.GetDistricts().GetDistrictAt(TileAt(Run, S, TEXT("Tile"))));
-			if (!D) { Run.Fail(Index, TEXT("no district on this tile")); return; }
-			const FGodDistrictDef* Def = XWGodDistricts::FindFor(*D);
-			const FString Got = Def ? Def->Id.ToString() : FString();
-			if (Got != S.GetStringField(TEXT("Id"))) { Run.Fail(Index, FString::Printf(TEXT("god district expected \"%s\", got \"%s\""), *S.GetStringField(TEXT("Id")), *Got)); }
 		}
 		else if (Check == TEXT("QueueCost"))
 		{

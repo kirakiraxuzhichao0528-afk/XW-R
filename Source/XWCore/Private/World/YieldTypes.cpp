@@ -159,33 +159,6 @@ FYields FYieldTable::ComputeTileYields(const FWorldMap& Map, int32 TileIndex,
 		}
 	}
 
-	// ⭐ 相邻改良给的产出（神的特色 L9b，改良表 `Specials` 的 `NeighborYield.*`：梦花园附近改良生产 −1、黄花田相邻麦田食物 −1）——
-	//    只给有改良（没被破坏）的格；条件「改良」在这一格上判断；每个相邻的那种改良各算一次；扣完不为负
-	const FImprovementId Mine = Tile.GetWorkingImprovement();
-	if (Mine.IsValid())
-	{
-		static const FString NeighborPrefix(TEXT("NeighborYield."));
-		bool bTouched = false;
-		for (int32 Near : Neighbors)
-		{
-			const FImprovementDef* NearDef = Near != INDEX_NONE ? XWImprovements::Find(Map.GetTile(Near).GetWorkingImprovement()) : nullptr;
-			if (!NearDef) { continue; }
-			for (const FModifierEntry& E : NearDef->Specials)
-			{
-				const FString Id = E.Effect.ToString();
-				EYieldType Type = EYieldType::Food;
-				if (!Id.StartsWith(NeighborPrefix) || !XWData::FindEnumByName(Id.RightChop(NeighborPrefix.Len()), &GetYieldId, Type)) { continue; }
-				bool bAll = true;
-				for (const FModifierCondition& C : E.Conditions)
-				{
-					const bool bHolds = C.Kind == TEXT("Improvement") && XWImprovements::IsKind(Mine, C.Name);
-					bAll &= C.bNegate ? !bHolds : bHolds;
-				}
-				if (bAll) { Result.Values[(int32)Type] += E.Value; bTouched = true; }
-			}
-		}
-		if (bTouched) { for (float& Value : Result.Values) { Value = FMath::Max(0.0f, Value); } }
-	}
 	return Result;
 }
 

@@ -236,8 +236,7 @@ float GetCitizenMorale(const FXWWorld& World, FPersonHandle Person, FCivilizatio
 		- P.MoraleGrief * XWNetwork::Get(World, Me, TEXT("Grief"), Self)
 		- P.MoraleAnger * XWNetwork::Get(World, Me, TEXT("Anger"), Self)
 		- P.MoraleTerror * XWNetwork::Get(World, Me, TEXT("Terror"), Self)
-		- P.MoraleDespair * XWNetwork::Get(World, Me, TEXT("Despair"), Self))
-		* (1.0f + XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("MoodSwingPct")).Percent / 100.0f);   // 心境起伏放大（达贡浴场，L9b）
+		- P.MoraleDespair * XWNetwork::Get(World, Me, TEXT("Despair"), Self));
 	if (OutStances) { *OutStances = Stances; }
 	if (OutMoods) { *OutMoods = Moods; }
 	return FMath::Clamp(P.MoraleBase + Stances + Moods, 0.0f, 100.0f);

@@ -430,7 +430,6 @@ namespace
 		if (Civ && Civ->PrimaryGod == God)   // 被本国主神注视（效果骨架：教义 · 天球之乐，5c）
 		{
 			float Pct = XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("OwnGodGazePct")).Percent;
-			if (bForeign) { Pct += XWModifiers::Get(World, FModifierTarget::OfPerson(Person), TEXT("TransgressionGazePct")).Percent; }   // 万门城墙：从这城出发的人在外国人那边造成的变化（L9b；L9c 起原始欲望「越界」退出注视）
 			Delta *= 1.0f + Pct / 100.0f;
 		}
 		FRelationWriteOptions Options;

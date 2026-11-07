@@ -237,8 +237,6 @@
 | `XWCore:World/Factions` | [LAND.Governor](COURT/官爵与朋党.md) |
 | `XWCore:World/Family` | [LAND.Family](SOCIETY/情爱与家族.md) |
 | `XWCore:World/Gaze` | [YOG.Gaze](GODS/神注视.md) |
-| `XWCore:World/GodDistricts` | [LAND.Districts](ECON/建筑.md) |
-| `XWCore:World/GodSpecials` | [LAND.Districts](ECON/建筑.md) |
 | `XWCore:World/Governor` | [LAND.Governor](COURT/官爵与朋党.md) |
 | `XWCore:World/Holdings` | [YOG.Reason](WORLD/账.md) |
 | `XWCore:World/ImprovementContent` | [LAND.Improvements](ECON/改良.md) |
@@ -357,9 +355,8 @@
 | `Data/FallenLeafKinds.csv` | [AGENT.Exploration](GROWTH/探索.md) |
 | `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Data/GazeBoons.csv` | [YOG.Gaze](GODS/神注视.md) |
-| `Data/GodDistricts.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/GodInterests.csv` | [YOG.Gaze](GODS/神注视.md) |
-| `Data/Improvements.csv` | [LAND.Districts](ECON/建筑.md)、[LAND.Improvements](ECON/改良.md) |
+| `Data/Improvements.csv` | [LAND.Improvements](ECON/改良.md) |
 | `Data/Interests.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/LLM.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
 | `Data/LeaderLines.csv` | [LAND.Diplomacy](NATIONS/外交.md) |

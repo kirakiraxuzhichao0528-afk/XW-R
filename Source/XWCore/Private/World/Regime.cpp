@@ -15,7 +15,6 @@
 #include "World/Network.h"
 #include "World/WorldEvents.h"
 #include "Entity/BuildingTypes.h"
-#include "World/GodSpecials.h"
 #include "World/Territory.h"
 #include "World/XWWorld.h"
 

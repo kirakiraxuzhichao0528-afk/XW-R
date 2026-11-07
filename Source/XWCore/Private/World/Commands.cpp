@@ -5,7 +5,6 @@
 #include "World/Authority.h"
 #include "World/Tastes.h"
 #include "World/Modifiers.h"
-#include "World/GodSpecials.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
 #include "World/Family.h"
@@ -561,13 +560,12 @@ namespace
 		return Order;
 	}
 
-	/** 神的特色只给对应途径，被本国特色替换的通用楼不能排（3d-7）；星解锁了没有由排产查（L2a 起时代不再开放内容） */
+	/** 专属格的楼只有那一种体制能排；星解锁了没有由排产查（神的特色 2026-11-08 删，D3-1） */
 	bool IsBuildingOpen(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
 	{
 		if (Item.Type != EProductionItemType::Building) { return true; }
 		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
 		const FCity* Owner = World.GetCities().Find(City);
-		if (Def && !XWGodSpecials::IsBuildingAvailable(World, Owner ? Owner->Civilization : FCivilizationHandle(), Def->Id)) { return false; }
 		if (Def && !XWOffices::AllowsSlotBuilding(World, City, *Def)) { return false; }   // 专属格（5h、5i）
 		return true;
 	}

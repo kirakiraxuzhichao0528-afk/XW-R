@@ -9,7 +9,6 @@
 #include "World/Chronicle.h"
 #include "World/Exploration.h"
 #include "World/Authority.h"
-#include "World/GodSpecials.h"
 #include "World/LandmarkTypes.h"
 #include "World/XWWorld.h"
 #include "UI/XWPortraitStudio.h"
@@ -3311,24 +3310,6 @@ void AXWDemoPlayerController::TickNotifications()
 			Hp.Tile = C.Tile;
 			AddHappening(MoveTemp(Hp));
 		}
-	}
-	// 哨石场报信（神的特色 · 格赫罗斯，L9a-14）：本国哨石场几步内新出现的敌人发一条，点了镜头移过去；一直在范围里不重复
-	{
-		TArray<XWGodSpecials::FWatchAlert> Alerts;
-		XWGodSpecials::GetWatchAlerts(*World, CivHandle, Alerts);
-		TSet<FPersonHandle> Near;
-		for (const XWGodSpecials::FWatchAlert& A : Alerts)
-		{
-			Near.Add(A.Enemy);
-			if (bNewWorld || NotifyWatchedEnemies.Contains(A.Enemy)) { continue; }
-			FXWHappening Hp;
-			Hp.Key = FString::Printf(TEXT("S|%s|%d"), *A.Enemy.ToString(), Turn);
-			Hp.Text = XWText::Fmt(TEXT("Demo.WatchAlert"), TEXT("Name"), FText::FromString(XWFamily::GetDisplayName(*World, A.Enemy)), TEXT("Steps"), XWText::Int(A.Steps));
-			Hp.Turn = Turn;
-			if (const FPerson* Enemy = World->GetEntities().FindPerson(A.Enemy)) { Hp.Tile = Enemy->TileIndex; }
-			AddHappening(MoveTemp(Hp));
-		}
-		NotifyWatchedEnemies = MoveTemp(Near);
 	}
 	Happenings.RemoveAll([Turn](const FXWHappening& H) { return H.Turn < Turn - 2; });   // 3 回合后自动消失
 

@@ -675,7 +675,6 @@ namespace
 			return;
 		}
 		float Amount = Row.Amount * EventFactor(*FromPerson, Row.Kind);
-		if (Row.Kind == TEXT("Grief")) { Amount = XWModifiers::Get(World, FModifierTarget::OfPerson(From), TEXT("GriefPct")).Apply(Amount); }   // 深潮圣所：本城的人悲痛更深（神的专属区域）
 		XWNetwork::Add(World, A, Row.Kind, B, Amount, Options);
 		if (To.IsSet()) { SpreadToClose(World, From, To, Row.Kind, XWNetwork::Get(World, A, Row.Kind, B) - Before); }
 	}
@@ -944,10 +943,7 @@ namespace
 					const FDistrictHandle* WB = WorkAt.Find(B);
 					const bool bWork = WA && WB && *WA == *WB;
 					const bool bHome = SameHome(World, A, B);
-					// 达贡浴场（L9b）：城里两个都没结婚的人，好感涨得快
-					const bool bUnwed = Affinity > 0.0f && !XWKin::GetSpouse(World, A).IsSet() && !XWKin::GetSpouse(World, B).IsSet();
-					const float Unwed = bUnwed ? XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("UnwedTogetherPct")).Percent / 100.0f : 0.0f;
-					const float Times = 1.0f + (bWork ? P.TogetherWorkBonus : 0.0f) + (bHome ? P.TogetherHomeBonus : 0.0f) + Unwed;
+					const float Times = 1.0f + (bWork ? P.TogetherWorkBonus : 0.0f) + (bHome ? P.TogetherHomeBonus : 0.0f);   // 达贡浴场的「没结婚的人好感涨得快」2026-11-08 删（D3-1）
 					const float Cap = bWork || bHome ? P.TogetherCloseCap : P.TogetherCap;
 					const float Social = FMath::Abs(Affinity) * XWPersonality::GetTrait(PA->Personality, EPersonalityTrait::Sociability) * Times;
 					const float Now = XWNetwork::Get(World, FNetNode::Of(A), Kind, FNetNode::Of(B));

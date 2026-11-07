@@ -328,7 +328,7 @@ void TickServe(FXWWorld& World)
 	// 侍奉的时间按百分比加快（梦殿 1.5 倍，L9b）：按回合摊开，第 N 回合累计到 N × (1 + %)，计数是整数
 	auto ServeStep = [&World](FCityHandle CityHandle)
 	{
-		const float Rate = 1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("ServeRatePct")).Percent / 100.0f;
+		const float Rate = 1.0f;   // 梦殿的侍奉加速 2026-11-08 随神的特色删（D3-1）
 		const int32 Turn = World.GetCurrentTurn();
 		return FMath::Max(1, FMath::FloorToInt(Turn * Rate + 1e-4f) - FMath::FloorToInt((Turn - 1) * Rate + 1e-4f));
 	};
