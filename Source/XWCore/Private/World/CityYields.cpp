@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/CityYields.h"
+#include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
 #include "World/AIRules.h"
 
@@ -171,7 +172,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	FCityRegistry& Cities, const FEntityRegistry& Entities,
 	const FWorldMap& Map, const FHexGrid& Grid,
 	const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
-	const FCityGrowthParams& GrowthParams, const FDistrictRegistry* Districts, const TSet<FPersonHandle>* Away)
+	const FCityGrowthParams& GrowthParams, FDistrictRegistry* Districts, const TSet<FPersonHandle>* Away)
 {
 	FCity* City = Cities.Find(CityHandle);
 	if (!City)
@@ -221,6 +222,8 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		float Score;
 		float Food;
 		bool bTaken = false;
+		/** 楼的一个空工作位（2.0 落地 B5）：派到这里 = 进楼工作，不占地 */
+		FDistrictHandle Post;
 	};
 
 	TArray<FCandidate> Candidates;
@@ -254,6 +257,27 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		Candidates.Add({ TileIndex, Score, Yields.Get(EYieldType::Food), false });
 	}
 
+	// 楼的空工作位（2.0 落地 B5：派工一个入口）：每个空位一个候选，分 = 这一级楼的「每个工作的人加」按产出权重折算；
+	// 没有每人产出的楼（城墙守卫、隐修）不在这里派，留给规则兜底按岗位看
+	if (Districts)
+	{
+		TArray<FDistrictHandle> Posts;
+		Districts->GetDistrictsOf(CityHandle, Posts);
+		for (FDistrictHandle DH : Posts)
+		{
+			const FDistrict* D = Districts->Find(DH);
+			const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
+			if (!Def || Def->WorkerYields.IsZero()) { continue; }
+			const float Score = XWAIRules::WeightedYield(Def->WorkerYields, Civ);
+			for (int32 Free = Districts->GetFreeSpecialistSlots(DH); Free > 0; --Free)
+			{
+				FCandidate Slot{ D->TileIndex, Score, Def->WorkerYields.Get(EYieldType::Food), false };
+				Slot.Post = DH;
+				Candidates.Add(Slot);
+			}
+		}
+	}
+
 	if (Candidates.Num() == 0)
 	{
 		return;
@@ -283,6 +307,17 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 			{
 				FoodBalance += Table.ComputeTileYields(
 					Map, Assignment.Value, Viewer).Get(EYieldType::Food);
+			}
+		}
+		if (Districts)   // 已在楼里工作的人的每人产出（船坞的粮）
+		{
+			TArray<FDistrictHandle> Posts;
+			Districts->GetDistrictsOf(CityHandle, Posts);
+			for (FDistrictHandle DH : Posts)
+			{
+				const FDistrict* D = Districts->Find(DH);
+				const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
+				if (Def) { FoodBalance += FMath::Min(D->Workers.Num(), Def->WorkerSlots) * Def->WorkerYields.Get(EYieldType::Food); }
 			}
 		}
 
@@ -342,7 +377,14 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 
 		Candidates[BestIndex].bTaken = true;
 		FoodBalance += Candidates[BestIndex].Food;
-		City->WorkAssignments.Add(Citizen, Candidates[BestIndex].TileIndex);
+		if (Candidates[BestIndex].Post.IsSet())
+		{
+			Districts->AssignSpecialist(Candidates[BestIndex].Post, Citizen);
+		}
+		else
+		{
+			City->WorkAssignments.Add(Citizen, Candidates[BestIndex].TileIndex);
+		}
 	}
 }
 

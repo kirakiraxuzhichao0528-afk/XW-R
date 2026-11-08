@@ -22,7 +22,7 @@
   { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Earthcore", "Tier": "Fine", "Id": "土优" },
 
   { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "NoSmith" },
-  { "Do": "Cmd", "Who": "甲匠", "Verb": "Specialist", "City": "甲城", "Tile": [ 12, 10 ] },
+  { "Do": "Cmd", "Who": "甲匠", "Verb": "WorkTile", "City": "甲城", "Tile": [ 12, 10 ] },
   { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "SmithBonus": 0 },
   { "Do": "Proficiency", "Who": "甲匠", "Craft": "Craft.Smithing", "Add": 10 },
   { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "SmithBonus": 1 },
@@ -35,7 +35,7 @@
   { "Do": "Enter", "Who": "甲兵" },
   { "Check": "Status", "Who": "甲兵", "Tag": "Mark.FirstBattle", "Is": false },
 
-  { "Do": "Cmd", "Who": "甲教", "Verb": "Specialist", "City": "甲城", "Tile": [ 8, 10 ] },
+  { "Do": "Cmd", "Who": "甲教", "Verb": "WorkTile", "City": "甲城", "Tile": [ 8, 10 ] },
   { "Do": "Proficiency", "Who": "甲教", "Craft": "Craft.Drill", "Add": 10 },
   { "Do": "Leave", "Who": "甲兵", "Tile": [ 10, 11 ] },
   { "Check": "Effect", "Who": "甲兵", "Effect": "FirstBattleDamagePct", "Value": 20 },

@@ -98,7 +98,8 @@ public:
 	int32 GetFreeSpecialistSlots(FDistrictHandle District) const;
 
 	/** 让一个人进这格楼工作（从别处撤下来） */
-	bool AssignSpecialist(FDistrictHandle District, FPersonHandle Person, FEntityRegistry& Entities);
+	bool AssignSpecialist(FDistrictHandle District, FPersonHandle Person, FEntityRegistry& Entities) { return AssignSpecialist(District, Person); }
+	bool AssignSpecialist(FDistrictHandle District, FPersonHandle Person);
 	EAssignSpecialistResult CanAssignSpecialist(FDistrictHandle District, FPersonHandle Person) const;
 	bool RemoveSpecialist(FDistrictHandle District, FPersonHandle Person, FEntityRegistry& Entities);
 

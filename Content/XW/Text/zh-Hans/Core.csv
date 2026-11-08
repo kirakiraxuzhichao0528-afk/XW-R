@@ -65,7 +65,6 @@ Command.InBattle,交战中不能待命，轮到此人时请选择空过
 Command.InBattle2,交战中不能托管
 Command.InTerritory,不能在城市领土内建城（本国领土也不行）
 Command.Incapacitated,濒死
-Command.IsSpecialist,正在担任专家，需先离岗
 Command.OccupiedByErrand,此人正在外出历练，无法抽身
 Command.King,王不会饿死
 Command.MapOnlyForExplore,只有探查落叶之地时能指定宝图
@@ -95,7 +94,6 @@ Command.NotPreaching,未在传教
 Command.NotPurchasable,无法购买该地块（已有归属、距离过远或不与本城领土相邻）
 Command.NotQueued,构筑神迹需先加入队列并选好地块才能购买
 Command.NotRunning,本城未在进行该项目
-Command.NotSpecialist,未担任专家
 Command.NotStarving,本城未处于饥荒
 Command.NotUnlocked,本国已有城市，需先点亮「部族之法」才能再建城
 Command.PolityNoNewCity,当前政体除开国首都外不能新建城市，只能攻占

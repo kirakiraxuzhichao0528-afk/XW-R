@@ -86,7 +86,7 @@ namespace XWCityYields
 		const FWorldMap& Map, const FHexGrid& Grid,
 		const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
 		const FCityGrowthParams& GrowthParams,
-		const FDistrictRegistry* Districts = nullptr,   // 给了就跳过专家、收回专家手上的地（当专家不耕地，AI d4 补）
+		FDistrictRegistry* Districts = nullptr,   // 给了就跳过在楼里工作的人、收回他们手上的地，并把楼的空工作位和地一起挑（2.0 落地 B5：派工一个入口）
 		const TSet<FPersonHandle>* Away = nullptr);   // 在办「占人手」差事（历练）的人：不耕地（2026-10-26 用户定：人不能分身）
 
 	/**

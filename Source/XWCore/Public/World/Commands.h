@@ -61,7 +61,6 @@ enum class ECommandVerb : uint8
 	TileAction,      // 地块动作：Id（砍伐森林 / 收获…）
 	Explore,         // 探查落叶之地：Item（秘藏神启）（第一版落地 L5d：挖宝并进落叶之地）
 	ExploreSite,     // 探索：Tile（探索点；神迹可以写 Id = 神迹）· People（同伴）；开一桩「探索」差事，全队走过去（L5d，原神迹闯关）
-	Specialist,      // 当专家：City · Tile（区域所在格）
 	Preach,          // 传教：City
 	StopPreach,      // 中止传教
 	Promote,         // 晋升：City · Items（安抚物）· Id（神赐术式）
@@ -70,7 +69,6 @@ enum class ECommandVerb : uint8
 	SlotSkill,       // 装术式：Slot · Id
 	UnslotSkill,     // 卸术式：Slot
 	FoundCity,       // 建城（脚下这一格）
-	LeaveSpecialist, // 离岗：不当专家了，回去当普通市民（AI d4 加）
 
 	// --- 城（City 必填）---
 	EnqueueBuilding, // 排楼：Id（楼）· Tile（空格 = 新建第一级，这条线那一格 = 原地升一级；2.0 落地 B5）
@@ -109,7 +107,7 @@ enum class ECommandVerb : uint8
 	Starve,          // 饿肚子选谁死：City · Target（城里的人，不能是王）（城的指令，玩家介入 B-d；只有玩家下）
 	PutOff,          // 先不管：Id（事件的 PutOffKey）——这件事从挡回合降成提醒（文明的指令，玩家介入 B-d；只有玩家下）
 	Sacrifice,       // 献上（献祭）：Target（本国有圣堂区的城里的人，或倒下的敌人、怪物，本国的人在旁边）或 Item（首都库里的安抚物、装备）· Id（献给哪位神：途径 Id，空 = 本国的神）· bFlag（求情驳回了，不再求情）；当场完成（文明的指令，王下；第一版落地 L5b，`XWOracles::Offer`）
-	WorkTile,        // 耕这一格：Tile（城里的人；那一格有人在耕就两人对调，他原来闲着则那人当场重新自动派地）（个人的指令，玩家介入 E-7e；只有玩家下）
+	WorkTile,        // 在这一格工作：Tile（城里的人；格是本城的楼 = 进楼工作（2.0 落地 B5：并进了原「当专家」），地 = 耕地；换到别处工作就离开原来那处）
 	AnswerBargain,   // 答复条件：Target（开条件的人）· bFlag（true = 答应：付出或记下条件、照原指令执行；false = 不答应，按拒绝算）（文明的指令，重做落地 1e-3b；只有玩家下）
 	ArrangeMarriage, // 赐婚：Target 与 People[0] 两个本国的人结婚（算政治联姻；文明的指令，王下；玩家下时走听令，按 Actor = 被赐婚的第一个人判；第 2 步 2b）
 	ReplaceOfficer,  // 换人当职位：Target（换上的人）· People[0]（被换下的二、三级职位的人）（文明的指令，王下；第 5 步 5l）

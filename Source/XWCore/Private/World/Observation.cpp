@@ -489,7 +489,7 @@ namespace
 				Close(ECommandVerb::LeaveCity, T, TEXT(""), TEXT(""));
 			}
 
-			// 当专家：这座城的区域，每个一条
+			// 进楼工作（2.0 落地 B5：原「当专家」并进 WorkTile）：这座城的每格楼一条
 			{
 				FTry T;
 				TArray<FDistrictHandle> Districts;
@@ -498,20 +498,11 @@ namespace
 				{
 					const FDistrict* D = World.GetDistricts().Find(DH);
 					if (!D) { continue; }
-					FXWCommand C = Make(ECommandVerb::Specialist);
+					FXWCommand C = Make(ECommandVerb::WorkTile);
 					C.City = CityHandle;
 					C.Tile = D->TileIndex;
 					Try(C, T);
 				}
-				Close(ECommandVerb::Specialist, T, TEXT("NoDistrict"), XWText::Str(TEXT("Obs.NoDistrict")));
-			}
-
-			// 离岗：在当专家才相关
-			if (World.GetDistricts().GetSpecialistDistrict(Issuer).IsSet())
-			{
-				FTry T;
-				Try(Make(ECommandVerb::LeaveSpecialist), T);
-				Close(ECommandVerb::LeaveSpecialist, T, TEXT(""), TEXT(""));
 			}
 		}
 

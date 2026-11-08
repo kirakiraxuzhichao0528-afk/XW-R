@@ -90,7 +90,7 @@
   {
    "Do": "Cmd",
    "Who": "沉匠",
-   "Verb": "Specialist",
+   "Verb": "WorkTile",
    "City": "沉城",
    "Tile": [
     3,

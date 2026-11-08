@@ -225,7 +225,6 @@ Enum.ECommandVerb.Guard,宣布戒备
 Enum.ECommandVerb.HolyWar,圣战
 Enum.ECommandVerb.Improve,建改良
 Enum.ECommandVerb.LeaveCity,出城
-Enum.ECommandVerb.LeaveSpecialist,离岗
 Enum.ECommandVerb.Liberate,解放
 Enum.ECommandVerb.LiftGuard,解除戒备
 Enum.ECommandVerb.Migrate,迁徙
@@ -280,7 +279,6 @@ Enum.EPolicyResult.Pushing,已在推行另一条
 Enum.EPolicyResult.NotEnacted,未颁行该条
 Enum.EPolicyResult.TooSoon,尚未满最短年限
 Enum.ECommandVerb.SlotSkill,装术式
-Enum.ECommandVerb.Specialist,当专家
 Enum.ECommandVerb.Standby,待命
 Enum.ECommandVerb.StartProject,挂项目
 Enum.ECommandVerb.Starve,饿死

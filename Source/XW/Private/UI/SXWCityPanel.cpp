@@ -426,18 +426,11 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 				const FDistrict* D = World.GetDistricts().Find(DH);
 				if (!D || DH == Cz.SpecialistAt) { continue; }
 				FXWCommand C;
-				C.Verb = ECommandVerb::Specialist;
+				C.Verb = ECommandVerb::WorkTile;   // 进楼工作（2.0 落地 B5：当专家并进 WorkTile）
 				C.Issuer = Cz.Handle;
 				C.City = Handle;
 				C.Tile = D->TileIndex;
 				AddPost(XWText::Fmt(TEXT("CityPanel.PostSpecialist"), TEXT("Name"), FText::FromString(Cz.Name), TEXT("District"), FText::FromString(World.GetDistrictName(*D))), C);
-			}
-			if (Cz.SpecialistAt.IsSet())
-			{
-				FXWCommand C;
-				C.Verb = ECommandVerb::LeaveSpecialist;
-				C.Issuer = Cz.Handle;
-				AddPost(XWText::Fmt(TEXT("CityPanel.LeavePost"), TEXT("Name"), FText::FromString(Cz.Name)), C);
 			}
 
 			// 耕…（E-7e）：进选格模式，能耕的格（指令层检查过的，有人在耕的也算——两人对调）亮起

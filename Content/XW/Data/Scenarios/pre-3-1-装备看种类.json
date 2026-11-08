@@ -36,7 +36,7 @@
    "City": "甲城",
    "Building": "Smithy", "Tile": [12, 10]
   },
-  { "Do": "Cmd", "Who": "甲", "Verb": "Specialist", "City": "甲城", "Tile": [ 12, 10 ] },
+  { "Do": "Cmd", "Who": "甲", "Verb": "WorkTile", "City": "甲城", "Tile": [ 12, 10 ] },
   {
    "Do": "GiveAppeasement",
    "Civ": 0,

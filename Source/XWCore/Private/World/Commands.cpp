@@ -143,7 +143,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::TileAction:          return XWText::Ptr(TEXT("Enum.ECommandVerb.TileAction"));
 	case ECommandVerb::Explore:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Explore"));
 	case ECommandVerb::ExploreSite:         return XWText::Ptr(TEXT("Enum.ECommandVerb.ExploreSite"));
-	case ECommandVerb::Specialist:          return XWText::Ptr(TEXT("Enum.ECommandVerb.Specialist"));
 	case ECommandVerb::Preach:              return XWText::Ptr(TEXT("Enum.ECommandVerb.Preach"));
 	case ECommandVerb::StopPreach:          return XWText::Ptr(TEXT("Enum.ECommandVerb.StopPreach"));
 	case ECommandVerb::Promote:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Promote"));
@@ -152,7 +151,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::SlotSkill:           return XWText::Ptr(TEXT("Enum.ECommandVerb.SlotSkill"));
 	case ECommandVerb::UnslotSkill:         return XWText::Ptr(TEXT("Enum.ECommandVerb.UnslotSkill"));
 	case ECommandVerb::FoundCity:           return XWText::Ptr(TEXT("Enum.ECommandVerb.FoundCity"));
-	case ECommandVerb::LeaveSpecialist:     return XWText::Ptr(TEXT("Enum.ECommandVerb.LeaveSpecialist"));
 	case ECommandVerb::EnqueueBuilding:     return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueBuilding"));
 	case ECommandVerb::EnqueueWonder:       return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueWonder"));
 	case ECommandVerb::EnqueueRepair:       return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueRepair"));
@@ -239,7 +237,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::TileAction: return TEXT("TileAction");
 	case ECommandVerb::Explore: return TEXT("Explore");
 	case ECommandVerb::ExploreSite: return TEXT("ExploreSite");
-	case ECommandVerb::Specialist: return TEXT("Specialist");
 	case ECommandVerb::Preach: return TEXT("Preach");
 	case ECommandVerb::StopPreach: return TEXT("StopPreach");
 	case ECommandVerb::Promote: return TEXT("Promote");
@@ -248,7 +245,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::SlotSkill: return TEXT("SlotSkill");
 	case ECommandVerb::UnslotSkill: return TEXT("UnslotSkill");
 	case ECommandVerb::FoundCity: return TEXT("FoundCity");
-	case ECommandVerb::LeaveSpecialist: return TEXT("LeaveSpecialist");
 	case ECommandVerb::EnqueueBuilding: return TEXT("EnqueueBuilding");
 	case ECommandVerb::EnqueueWonder: return TEXT("EnqueueWonder");
 	case ECommandVerb::EnqueueRepair: return TEXT("EnqueueRepair");
@@ -313,7 +309,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 
 ECommandRole GetCommandVerbRole(ECommandVerb Verb)
 {
-	if (Verb <= ECommandVerb::LeaveSpecialist || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
+	if (Verb <= ECommandVerb::FoundCity || Verb == ECommandVerb::GoTo || Verb == ECommandVerb::Standby || Verb == ECommandVerb::Delegate || Verb == ECommandVerb::WorkTile || Verb == ECommandVerb::Gift || Verb == ECommandVerb::CaptureFallen
 		|| Verb == ECommandVerb::MarketBuy || Verb == ECommandVerb::MarketSell
 		|| Verb == ECommandVerb::AuctionSubmit || Verb == ECommandVerb::AuctionBid || Verb == ECommandVerb::MarketConsign) { return ECommandRole::Person; }   // 买卖（L8c6b）、拍卖会（L9c T5）   // 前往（A-6a）、待命（A-7c）、托管（A-7d）、耕这一格（E-7e）排在最后，也是个人的
 	if (Verb <= ECommandVerb::OpenTradeRoute || Verb == ECommandVerb::Dequeue || Verb == ECommandVerb::CityPass || Verb == ECommandVerb::Starve || Verb == ECommandVerb::PacifyCity) { return ECommandRole::City; }   // 撤下（A-8a）、城空过（A-8e）、饿死（B-d）排在最后，也是城的
@@ -746,12 +742,16 @@ namespace
 			if (XWBattleState::FindZoneOf(World, A) != INDEX_NONE) { return Fail(TEXT("InBattle"), XWText::Str(TEXT("Command.InBattle"))); }
 			return P.bStandby ? Fail(TEXT("AlreadyStandby"), XWText::Str(TEXT("Command.AlreadyStandby"))) : Ok();
 		}
-		case ECommandVerb::WorkTile:   // 耕这一格（E-7e）：城里的人、没在当专家；格的条件同自动分配
+		case ECommandVerb::WorkTile:   // 在这一格工作（E-7e；2.0 落地 B5 并进当专家）：城里的人；格是本城的楼 = 进楼，地 = 耕地（条件同自动分配）
 		{
 			const FCityHandle Home = World.GetCities().GetCityOf(A);
 			if (P.IsOnMap() || !Home.IsSet()) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
-			if (World.GetDistricts().GetSpecialistDistrict(A).IsSet()) { return Fail(TEXT("IsSpecialist"), XWText::Str(TEXT("Command.IsSpecialist"))); }
 			if (XWErrands::IsOccupied(World, A)) { return Fail(TEXT("OnErrand"), XWText::Str(TEXT("Command.OccupiedByErrand"))); }   // 在办历练（2026-10-26）
+			if (const FDistrictHandle Post = World.GetDistricts().GetDistrictAt(C.Tile); Post.IsSet())
+			{
+				if (World.GetCities().GetTileOwner(C.Tile) != Home) { return Fail(TEXT("NoDistrict"), XWText::Str(TEXT("Command.NoDistrict"))); }
+				return FromSpecialist(World.GetDistricts().CanAssignSpecialist(Post, A));
+			}
 			const FCity* City = World.GetCities().Find(Home);
 			if (const int32* Now = City ? City->WorkAssignments.Find(A) : nullptr; Now && *Now == C.Tile) { return Fail(TEXT("AlreadyHere"), XWText::Str(TEXT("Command.AlreadyHere2"))); }
 			const FString Why = XWCityYields::CheckWorkTile(Home, C.Tile, World.GetCities(), World.GetMap(), World.GetGrid(), World.CityParams, World.GetDistricts());
@@ -854,17 +854,6 @@ namespace
 		}
 		case ECommandVerb::Explore:     return FromExplore(XWExploration::CanStartLeaf(World, A, C.Item));
 		case ECommandVerb::ExploreSite: return FromExploreSite(XWExploration::CanStart(World, ExploreSiteOf(World, C), A, C.People));
-		case ECommandVerb::Specialist:
-		{
-			const FDistrictHandle District = World.GetDistricts().GetDistrictAt(C.Tile);
-			const FCity* City = World.GetCities().Find(C.City);
-			if (!City || !District.IsSet() || World.GetCities().GetTileOwner(C.Tile) != C.City) { return Fail(TEXT("NoDistrict"), XWText::Str(TEXT("Command.NoDistrict"))); }
-			if (!City->Citizens.Contains(A)) { return Fail(TEXT("NotCitizen"), XWText::Str(TEXT("Command.NotCitizen"))); }
-			if (XWErrands::IsOccupied(World, A)) { return Fail(TEXT("OnErrand"), XWText::Str(TEXT("Command.OccupiedByErrand"))); }   // 在办历练（2026-10-26）
-			return FromSpecialist(World.GetDistricts().CanAssignSpecialist(District, A));
-		}
-		case ECommandVerb::LeaveSpecialist:
-			return World.GetDistricts().GetSpecialistDistrict(A).IsSet() ? Ok() : Fail(TEXT("NotSpecialist"), XWText::Str(TEXT("Command.NotSpecialist")));
 		case ECommandVerb::Preach:     return FromPreach(XWMissionary::CanStart(World, A, C.City));
 		case ECommandVerb::StopPreach: return P.PreachCity.IsSet() ? Ok() : Fail(TEXT("NotPreaching"), XWText::Str(TEXT("Command.NotPreaching")));
 		case ECommandVerb::Promote:    return FromPromote(XWSequence::CanPromote(World, A, C.City, C.Id, C.Items));
@@ -991,6 +980,16 @@ namespace
 			const FCityHandle Home = World.GetCities().GetCityOf(A);
 			FCity* City = World.GetCities().Find(Home);
 			if (!City) { return Fail(TEXT("NotInCity"), XWText::Str(TEXT("Command.NotInCity"))); }
+			// 一人一处：进楼就不耕地，耕地就离开楼（2.0 落地 B5：当专家并进来）
+			const FDistrictHandle Was = World.GetDistricts().GetSpecialistDistrict(A);
+			if (const FDistrictHandle Post = World.GetDistricts().GetDistrictAt(C.Tile); Post.IsSet())
+			{
+				if (!World.GetDistricts().AssignSpecialist(Post, A, World.GetEntities())) { return FromSpecialist(World.GetDistricts().CanAssignSpecialist(Post, A)); }
+				XWCityYields::UnassignCitizen(Home, A, World.GetCities());
+				World.ReassignCitizensNow(Home);
+				return Ok();
+			}
+			if (Was.IsSet()) { World.GetDistricts().RemoveSpecialist(Was, A, World.GetEntities()); }
 			const int32* Old = City->WorkAssignments.Find(A);
 			const int32 OldTile = Old ? *Old : INDEX_NONE;
 			FPersonHandle Other;
@@ -1103,22 +1102,6 @@ namespace
 			const FCommandResult R = FromExploreSite(XWExploration::CanStart(World, Site, A, C.People));
 			if (!R.bOk) { return R; }
 			return XWExploration::Start(World, Site, A, C.People, FNetNode::Of(A)) != INDEX_NONE ? Ok() : Fail(TEXT("CannotStart"), XWText::Str(TEXT("Command.ExploreCannotStart")));
-		}
-		case ECommandVerb::Specialist:
-		{
-			const FDistrictHandle District = World.GetDistricts().GetDistrictAt(C.Tile);
-			const EAssignSpecialistResult Check = World.GetDistricts().CanAssignSpecialist(District, A);
-			if (Check != EAssignSpecialistResult::Ok) { return FromSpecialist(Check); }
-			World.GetDistricts().AssignSpecialist(District, A, World.GetEntities());
-			XWCityYields::UnassignCitizen(World.GetCities().GetCityOf(A), A, World.GetCities());   // 当专家就不耕地（AI d4 补）
-			return Ok();
-		}
-		case ECommandVerb::LeaveSpecialist:
-		{
-			const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(A);
-			if (!Post.IsSet()) { return Fail(TEXT("NotSpecialist"), XWText::Str(TEXT("Command.NotSpecialist"))); }
-			World.GetDistricts().RemoveSpecialist(Post, A, World.GetEntities());   // 下回合市民分配给他派地
-			return Ok();
 		}
 		case ECommandVerb::Preach:     return FromPreach(XWMissionary::Start(World, A, C.City));
 		case ECommandVerb::StopPreach:

@@ -1778,12 +1778,9 @@ namespace
 	{
 		if (const FErrand* E = XWErrands::FindOngoingOf(World, Who)) { XWErrands::Finish(World, E->Id, true); }   // 一直做的那一桩差事收尾
 		if (const FPersonJob* Job = World.PersonJobs.Find(Who); Job && IsOngoingJob(Job->Kind)) { World.PersonJobs.Remove(Who); }
-		if (World.GetDistricts().GetSpecialistDistrict(Who).IsSet())
+		if (const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(Who); Post.IsSet())   // 在楼里工作的先出来（2.0 落地 B5：离岗指令删了）
 		{
-			FXWCommand Leave;
-			Leave.Verb = ECommandVerb::LeaveSpecialist;
-			Leave.Issuer = Who;
-			IssueOne(World, Stats, Leave);
+			World.GetDistricts().RemoveSpecialist(Post, Who, World.GetEntities());
 		}
 	}
 
@@ -1912,7 +1909,7 @@ namespace
 	FXWCommand PostOrderOf(const FXWCommand& C)
 	{
 		FXWCommand O;
-		O.Verb = C.Id == TEXT("AssignSpecialist") ? ECommandVerb::Specialist : ECommandVerb::WorkTile;
+		O.Verb = ECommandVerb::WorkTile;   // 进楼、耕地都是「在这一格工作」（2.0 落地 B5）
 		O.Issuer = C.Actor;
 		O.Source = ECommandSource::Rule;
 		O.Tile = C.Tiles.Num() > 0 ? C.Tiles[0] : C.Tile;
@@ -1924,7 +1921,7 @@ namespace
 	bool CheckPostEdict(const FXWWorld& World, const FXWCommand& C, FCommandResult& OutFail)
 	{
 		const FCommandResult R = XWCommand::Check(World, PostOrderOf(C));
-		if (!R.bOk && R.Code != TEXT("IsSpecialist")) { OutFail = R; return false; }   // 当着专家去耕地：执行时先离岗（L9c 派遣树）
+		if (!R.bOk) { OutFail = R; return false; }
 		return true;
 	}
 
@@ -3940,7 +3937,7 @@ namespace
 	}
 
 	/** 本城领土里能耕、没人耕的格里最好的一格值多少（口径同市民分配；没有就 0） */
-	float BestFreeTileValue(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, const FCivilization& Civ)
+	float BestFreeTileValue(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, const FCivilization& Civ, int32* OutTile = nullptr)
 	{
 		TArray<int32> Workable;
 		World.GetCities().GetWorkableTiles(CityHandle, World.GetGrid(), World.CityParams, Workable);
@@ -3952,7 +3949,8 @@ namespace
 			if (Tile == City.CenterTile || Worked.Contains(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle) { continue; }
 			if (!XWCityYields::IsTileWorkable(World.GetMap().GetTile(Tile), World.GetDistricts().CityHasBuildingTag(CityHandle, TEXT("WaterWork"))) || World.GetMap().HasConstructedWonder(Tile)
 				|| World.GetDistricts().HasDistrictAt(Tile) || World.GetCities().IsTileReserved(Tile)) { continue; }   // 区域格、在建占着的格不能耕（2026-10-07）
-			Best = FMath::Max(Best, TileValue(World, Tile, Civ));
+			const float V = TileValue(World, Tile, Civ);
+			if (V > Best) { Best = V; if (OutTile) { *OutTile = Tile; } }
 		}
 		return Best;
 	}
@@ -4154,7 +4152,8 @@ namespace
 					if (bServe && NeedsService(World, H) && H != YieldToFaithless) { continue; }   // 侍奉还没满：不离岗（L8c6-5），留给没主信的那一位除外
 					if ((bServe || IsCultivatePost(World, DH)) && IsBishopCandidate(World, H)) { continue; }   // 主教候选在修行岗、圣地凝聚，不离岗（L9c 神性与理性排岗）
 					FString Why;
-					const float Free = BestFreeTileValue(World, CityHandle, *City, *Civ);
+					int32 FreeTile = INDEX_NONE;
+					const float Free = BestFreeTileValue(World, CityHandle, *City, *Civ, &FreeTile);
 					if (Free - Value >= MinGain)
 					{
 						Why = XWText::Fmt(TEXT("Rule.Why.TileBetter"), TEXT("Free"), XWText::Num(Free, 1), TEXT("Value"), XWText::Num(Value, 1));
@@ -4167,11 +4166,22 @@ namespace
 						if (FindStaff(World, CityHandle, *City, *Civ, King, Value, true, Skip, Unused).IsSet()) { Why = XWText::Str(TEXT("Rule.Why.LetUnbelieverConvert")); }
 					}
 					if (Why.IsEmpty()) { continue; }
-					FXWCommand C;
-					C.Verb = ECommandVerb::LeaveSpecialist;
-					C.Issuer = H;
-					C.Reason = Why;
-					if (IssueOne(World, Stats, C)) { LeftThisTurn.Add(H); }
+					bool bLeft = false;
+					if (FreeTile != INDEX_NONE)   // 离开楼 = 去耕那格最好的空地（2.0 落地 B5：离岗指令删了，换一处工作就离开原来那处）
+					{
+						FXWCommand C;
+						C.Verb = ECommandVerb::WorkTile;
+						C.Issuer = H;
+						C.City = CityHandle;
+						C.Tile = FreeTile;
+						C.Reason = Why;
+						bLeft = IssueOne(World, Stats, C);
+					}
+					else if (const FDistrictHandle Post = World.GetDistricts().GetSpecialistDistrict(H); Post.IsSet())
+					{
+						bLeft = World.GetDistricts().RemoveSpecialist(Post, H, World.GetEntities());
+					}
+					if (bLeft) { LeftThisTurn.Add(H); }
 				}
 
 				// 当专家：空位从高到低填，没人合适就停
@@ -4187,7 +4197,7 @@ namespace
 					if (!Pick.IsSet()) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, false, LeftThisTurn, Why); }
 					if (!Pick.IsSet()) { break; }
 					FXWCommand C;
-					C.Verb = ECommandVerb::Specialist;
+					C.Verb = ECommandVerb::WorkTile;   // 进楼工作（2.0 落地 B5）
 					C.Issuer = Pick;
 					C.City = CityHandle;
 					C.Tile = World.GetDistricts().Find(DH)->TileIndex;

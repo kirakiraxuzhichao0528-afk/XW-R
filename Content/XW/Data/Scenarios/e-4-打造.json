@@ -30,7 +30,7 @@
   { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Fine", "Id": "风优" },
   { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Earthcore", "Tier": "Common", "Id": "土普" },
   { "Do": "EndTurn" },
-  { "Check": "LogHas", "Verb": "Specialist", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Verb": "WorkTile", "Source": "Rule", "Ok": true },
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Who": "甲王", "Verb": "StartProject", "Source": "Rule", "Id": "Craft", "Ok": true },
   { "Do": "EndTurn" },

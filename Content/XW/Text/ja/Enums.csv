@@ -205,7 +205,6 @@ Enum.ECommandVerb.Guard,警戒を宣言
 Enum.ECommandVerb.HolyWar,聖戦
 Enum.ECommandVerb.Improve,改良を建てる
 Enum.ECommandVerb.LeaveCity,都市を出る
-Enum.ECommandVerb.LeaveSpecialist,持ち場を離れる
 Enum.ECommandVerb.Liberate,解放
 Enum.ECommandVerb.LiftGuard,警戒を解く
 Enum.ECommandVerb.Migrate,移住
@@ -260,7 +259,6 @@ Enum.EPolicyResult.Pushing,すでに別の国策を推し進めている
 Enum.EPolicyResult.NotEnacted,この国策は定めていない
 Enum.EPolicyResult.TooSoon,最短年数に達していない
 Enum.ECommandVerb.SlotSkill,術式を装着
-Enum.ECommandVerb.Specialist,専門家になる
 Enum.ECommandVerb.Standby,待機
 Enum.ECommandVerb.StartProject,プロジェクト開始
 Enum.ECommandVerb.Starve,餓死

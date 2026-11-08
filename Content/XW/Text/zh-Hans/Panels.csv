@@ -70,7 +70,6 @@ CityPanel.HandToRow,→ {Name} · 离那处 {Distance} 格
 CityPanel.Housing,住房 {Housing} · 人口 {Population}
 CityPanel.Idle,空闲
 CityPanel.Leave,{Name} ——出城
-CityPanel.LeavePost,{Name} ——离岗
 CityPanel.Locate,定位
 CityPanel.NoCitizens,城中无居民
 CityPanel.NoDefenders,挨打的守军：没有（城防空了）

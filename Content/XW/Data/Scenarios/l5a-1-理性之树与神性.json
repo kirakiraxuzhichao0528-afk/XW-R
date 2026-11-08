@@ -19,7 +19,7 @@
   { "Do": "Building", "City": "甲城", "Building": "Shrine", "Tile": [5, 6] },
   { "Do": "SetFaith", "Who": "甲侍", "Civ": 0 },
   { "Do": "SetFaith", "Who": "甲修", "Civ": 0 },
-  { "Do": "Cmd", "Who": "甲侍", "Verb": "Specialist", "City": "甲城", "Tile": [ 5, 6 ] },
+  { "Do": "Cmd", "Who": "甲侍", "Verb": "WorkTile", "City": "甲城", "Tile": [ 5, 6 ] },
 
   { "Do": "Hold", "Holder": "Civ:0", "Yield": "Divinity", "Value": 100 },
   { "Do": "Condense" },

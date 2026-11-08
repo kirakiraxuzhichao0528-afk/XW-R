@@ -69,7 +69,6 @@ CityPanel.HandToRow,→ {Name} · そこまで {Distance} マス
 CityPanel.Housing,住居 {Housing} · 人口 {Population}
 CityPanel.Idle,手すき
 CityPanel.Leave,{Name} ——都市を出る
-CityPanel.LeavePost,{Name} ——持ち場を離れる
 CityPanel.Locate,位置を見る
 CityPanel.NoCitizens,都市に人がいない
 CityPanel.NoDefenders,攻撃を受ける守備隊：なし（守りは空）

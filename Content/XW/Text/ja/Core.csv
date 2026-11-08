@@ -63,7 +63,6 @@ Command.InBattle2,交戦中は委任できない
 Command.InTerritory,都市の領土内には都市を築けない（自国のものでも不可）
 Command.Incapacitated,倒れている
 Command.OccupiedByErrand,修行に出ていて手が離せない
-Command.IsSpecialist,専門家をしているので、先に持ち場を離れる
 Command.King,王は餓死しない
 Command.MapOnlyForExplore,宝の地図を指定できるのは落ち葉の地の探索だけ
 Command.MissingPrerequisite,前提がまだ研究されていない
@@ -92,7 +91,6 @@ Command.NotPreaching,布教していない
 Command.NotPurchasable,このマスは買えない（持ち主がいる、遠すぎる、またはこの都市の領土に接していない）
 Command.NotQueued,構築神跡は先に予約してマスを選んでから買う
 Command.NotRunning,この都市はこのプロジェクトをしていない
-Command.NotSpecialist,専門家をしていない
 Command.NotStarving,この都市は飢えていない
 Command.NotUnlocked,自文明にはすでに都市があり、新たに築くには先に「部族の掟」を灯す必要がある
 Command.PolityNoNewCity,今の政体では建国時の首都のほかに新しい都市を築けない（攻め取るしかない）

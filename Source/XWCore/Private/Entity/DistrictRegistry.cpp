@@ -299,8 +299,7 @@ EAssignSpecialistResult FDistrictRegistry::CanAssignSpecialist(FDistrictHandle H
 	return EAssignSpecialistResult::Ok;
 }
 
-bool FDistrictRegistry::AssignSpecialist(FDistrictHandle Handle, FPersonHandle Person,
-	FEntityRegistry& Entities)
+bool FDistrictRegistry::AssignSpecialist(FDistrictHandle Handle, FPersonHandle Person)
 {
 	if (CanAssignSpecialist(Handle, Person) != EAssignSpecialistResult::Ok)
 	{
@@ -311,7 +310,7 @@ bool FDistrictRegistry::AssignSpecialist(FDistrictHandle Handle, FPersonHandle P
 	const FDistrictHandle Existing = GetSpecialistDistrict(Person);
 	if (Existing.IsSet())
 	{
-		RemoveSpecialist(Existing, Person, Entities);
+		if (FDistrict* Old = Districts.Find(Existing)) { Old->Workers.Remove(Person); }
 	}
 	if (FDistrict* District = Districts.Find(Handle))
 	{
