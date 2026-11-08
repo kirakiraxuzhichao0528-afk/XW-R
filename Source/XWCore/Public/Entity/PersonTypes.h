@@ -328,6 +328,9 @@ struct FPerson
 	/** 出发城：最后一次出的那座城（`FXWWorld::LeaveCity` 记，玩家介入 D-2c）。献祭归这座城的城主定（不是本国的城了就归王） */
 	FCityHandle FromCity;
 
+	/** 出生的城（2.0 落地 B3-6，世界构造第七节「入门」）：城里生下、亚当在城里生的记那座城；建城的人没有出生的城就记他建的那座；同乡 = 出生的城相同（`XWEntry::AreTownsfolk`，现算） */
+	FCityHandle BirthCity;
+
 	/** 跨回合目的地（「前往」令，玩家介入 A-6a）：每回合开头接着走，到了 / 走不了 / 看见敌人 / 进了交战就清掉；INDEX_NONE = 没有 */
 	int32 MoveGoal = INDEX_NONE;
 
@@ -772,6 +775,7 @@ struct FPerson
 		Ar << Person.bGranted;           // 神授（L9c）—— 175 → 176
 		Ar << Person.bPostLocked;
 		Ar << Person.bSkillsSealed;     // 术式被封（2.0 落地 B1-4）
+		Ar << Person.BirthCity;         // 出生的城（2.0 落地 B3-6）—— 179 → 180
 		return Ar;
 	}
 };

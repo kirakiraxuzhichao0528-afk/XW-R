@@ -80,6 +80,18 @@ FPersonHandle GetMentor(const FXWWorld& World, FPersonHandle Person)
 	return FPersonHandle();
 }
 
+bool AreTownsfolk(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
+{
+	const FPerson* PA = World.GetEntities().FindPerson(A);
+	const FPerson* PB = World.GetEntities().FindPerson(B);
+	return A != B && PA && PB && PA->BirthCity.IsSet() && PA->BirthCity == PB->BirthCity;
+}
+
+bool AreCohort(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
+{
+	return false;   // 官职的「第一次任职年份」在 B7；接上以前没有同期
+}
+
 void TickYear(FXWWorld& World)
 {
 	if (!XWAging::IsNewYear(World)) { return; }

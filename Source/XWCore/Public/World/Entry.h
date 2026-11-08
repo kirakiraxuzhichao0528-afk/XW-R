@@ -20,6 +20,12 @@ namespace XWEntry
 	/** 这个人的师父（没有返回空） */
 	XWCORE_API FPersonHandle GetMentor(const FXWWorld& World, FPersonHandle Person);
 
+	/** 同乡：出生的城相同（都有出生的城才算；B3-6） */
+	XWCORE_API bool AreTownsfolk(const FXWWorld& World, FPersonHandle A, FPersonHandle B);   // 保留：B7 朋党读它
+
+	/** 同期：同一年第一次当官（B3-7 只留读口；官职在 B7，接上以前一律 false） */
+	XWCORE_API bool AreCohort(const FXWWorld& World, FPersonHandle A, FPersonHandle B);   // 保留：B7 官职接上
+
 	/** 年头调（在长岁之前：去年满 12 岁、今年刚开始工作的人这一年拜师） */
 	XWCORE_API void TickYear(FXWWorld& World);
 }

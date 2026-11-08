@@ -266,6 +266,7 @@ namespace XWWebPersonTopic
 		O->SetBoolField(TEXT("monster"), P->IsMonster());
 		O->SetStringField(TEXT("sex"), GetGenderName(P->Gender));
 		O->SetNumberField(TEXT("age"), P->Age);
+		if (const FCity* Birth = World.GetCities().Find(P->BirthCity)) { O->SetStringField(TEXT("birthCity"), Birth->Name); }   // 出生的城（2.0 落地 B3-6；界面 C3 再画）
 		O->SetStringField(TEXT("god"), GodName(World, P->MainGod));
 		O->SetStringField(TEXT("status"), D.Status);
 		O->SetBoolField(TEXT("inCity"), D.bInCity);

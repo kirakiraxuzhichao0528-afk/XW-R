@@ -1939,6 +1939,7 @@ FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 				// 建城的人当场就是城主（2.0 落地 D2-7：政体固定一套，没有「律令前没有城主」了）
 				XWGovernor::SetGovernor(*this, City, Founder, TEXT("Founded"));
 			}
+			if (FPerson* F = Entities.FindPerson(Founder); F && !F->BirthCity.IsSet()) { F->BirthCity = City; }   // 建城的人没有出生的城就记这座（2.0 落地 B3-6）
 		}
 
 		// ⚠️ 2026-10-01（ER-6-11g pre-1）：新城不再自带安抚物（原来那 6 件只是测试用，用户定）
@@ -2190,6 +2191,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）、教义 · 新生（5c）
 			0.0f,   // 长人后留粮（蛇巢粮仓 2026-11-08 随神的特色删，D3-1）
 			BearChild, AdamBear, Newborn, bBorn, bAdamBorn);
+		if (FPerson* Born = Entities.FindPerson(Newborn); Born && (bBorn || bAdamBorn)) { Born->BirthCity = CityHandle; }   // 出生的城（2.0 落地 B3-6）
 		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
 		{
 			const FPersonHandle Victim = XWCityGrowth::PickStarveVictim(*this, CityHandle);
