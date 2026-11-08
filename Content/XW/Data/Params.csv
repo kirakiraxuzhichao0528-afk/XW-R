@@ -876,3 +876,8 @@ Dossier,ImportanceWeight,2,挑的分：重要（DossierEvents.csv）的权重
 Dossier,RecencyWeight,0.5,挑的分：最近的权重
 Dossier,RecencyDecay,0.9606,最近每过一回合乘多少（2.0 落地 B0：一回合一年，原 0.99，4 次方）
 Dossier,DefaultImportance,0.4,表里没写的经历多重要
+PersonaTags,WeightCommon,2.25,角色词条（2.0 落地 B3-9）：普通档抽的权重（三档相邻 1.5 倍；占位）
+PersonaTags,WeightUncommon,1.5,角色词条：少见档抽的权重
+PersonaTags,WeightRare,1,角色词条：稀有档抽的权重
+PersonaTags,RandomCount,2,角色词条：12 岁那年抽几条随机词条（出身另抽 1 条）
+PersonaTags,RichGold,300,角色词条：出身「商人之家」要父或母私囊里的金币过这条线（占位）

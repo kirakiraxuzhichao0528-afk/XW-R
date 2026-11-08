@@ -18,7 +18,7 @@
 - [BASE.Movement](WORLD/移动.md) 移动 · 在跑 · 等 未排期
 - [BASE.Network](SOCIETY/关系网络.md) 关系网络 · 部分 · 等 未排期
 - [BASE.Person](SOCIETY/人.md) 人 · 部分 · 等 未排期
-- [BASE.PersonaTags](SOCIETY/角色词条.md) 角色词条 · 未做 · 等 未排期
+- [BASE.PersonaTags](SOCIETY/角色词条.md) 角色词条 · 部分 · 等 未排期
 - [BASE.Save](META/存档.md) 存档 · 在跑 · 等 未排期
 - [BASE.Shell](META/游戏流程.md) 游戏流程 · 在跑 · 等 未排期
 - [BASE.Story](STORY/剧情引擎.md) 剧情引擎 · 部分 · 等 未排期

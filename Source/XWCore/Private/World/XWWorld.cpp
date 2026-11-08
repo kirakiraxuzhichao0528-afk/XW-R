@@ -6,6 +6,7 @@
 #include "Core/XWDiag.h"
 #include "World/Errands.h"
 #include "World/Entry.h"
+#include "World/PersonaTags.h"
 #include "World/Interests.h"
 #include "World/Domains.h"
 #include "World/Family.h"
@@ -2280,6 +2281,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// 年龄与寿命（玩家介入 A-3h）：长岁、老死。放在文明的生与灭之前：老死空了的文明这回合就解散
 	XW_TICK(XWEntry::TickYear(*this));   // 入门：去年满 12 岁、今年刚开始工作的人拜师（2.0 落地 B3-5；在长岁之前）
 	XW_TICK(XWAging::Tick(*this));
+	XW_TICK(XWPersonaTags::TickYear(*this));   // 角色词条：满 12 岁的抽出身与随机、后天的到了就得（2.0 落地 B3-9；长岁之后）
 	if (XWAging::IsNewYear(*this))   // 每年结算的唯一入口（关系网络卡「模块分工」）；放在衰老之后，老死的人已经送走
 	{
 		XW_TICK(XWBonds::TickYearTogether(*this));   // 人际：相处、爱慕

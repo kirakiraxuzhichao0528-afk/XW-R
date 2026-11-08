@@ -331,6 +331,11 @@ struct FPerson
 	/** 出生的城（2.0 落地 B3-6，世界构造第七节「入门」）：城里生下、亚当在城里生的记那座城；建城的人没有出生的城就记他建的那座；同乡 = 出生的城相同（`XWEntry::AreTownsfolk`，现算） */
 	FCityHandle BirthCity;
 
+	/** 角色词条（2.0 落地 B3-9）：写入型的 Id（`PersonaTags.csv`），出身、随机 12 岁那年抽，后天到了就加；现算型（恩赐、熟手、异化）不存这里 */
+	TArray<FName> PersonaTags;
+	/** 抽过出身和随机了没有（开局就成年的人第一个年头抽） */
+	bool bPersonaRolled = false;
+
 	/** 跨回合目的地（「前往」令，玩家介入 A-6a）：每回合开头接着走，到了 / 走不了 / 看见敌人 / 进了交战就清掉；INDEX_NONE = 没有 */
 	int32 MoveGoal = INDEX_NONE;
 
@@ -776,6 +781,8 @@ struct FPerson
 		Ar << Person.bPostLocked;
 		Ar << Person.bSkillsSealed;     // 术式被封（2.0 落地 B1-4）
 		Ar << Person.BirthCity;         // 出生的城（2.0 落地 B3-6）—— 179 → 180
+		Ar << Person.PersonaTags;       // 角色词条（2.0 落地 B3-9，同在 180）
+		Ar << Person.bPersonaRolled;
 		return Ar;
 	}
 };

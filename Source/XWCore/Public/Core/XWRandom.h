@@ -74,6 +74,8 @@ enum class EXWRandom : uint8
 	Oracle,
 	/** 奈亚自己的随机流（2.0 落地 B1-10，`C0-04`；附身、挑战争 B8 才用） */
 	Nyarlathotep,
+	/** 角色词条：12 岁那年抽出身与随机（2.0 落地 B3-9，`C0-04`：加在最后） */
+	PersonaTags,
 	Num
 };
 

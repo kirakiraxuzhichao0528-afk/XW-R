@@ -329,6 +329,10 @@ namespace XWScenario
 			bool bOldAge = false;
 			Json.TryGetBoolField(TEXT("OldAge"), bOldAge);
 			Run.World.bDebugNoOldAge = !bOldAge;
+			// 角色词条（2.0 落地 B3-9）：场景默认不抽，写 "PersonaTags": true 才抽——词条带四维、忠诚等效果
+			bool bPersonaTags = false;
+			Json.TryGetBoolField(TEXT("PersonaTags"), bPersonaTags);
+			Run.World.bDebugNoPersonaTags = !bPersonaTags;
 			// 碎片剧情（玩家介入 A-3g2）：场景默认关，写 "Stories": true 才开——剧情表是游戏内容，会改场景里的人
 			bool bStories = false;
 			Json.TryGetBoolField(TEXT("Stories"), bStories);

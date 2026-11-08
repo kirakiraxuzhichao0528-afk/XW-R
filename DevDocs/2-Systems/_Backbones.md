@@ -16,7 +16,7 @@
 | [关系网络](SOCIETY/关系网络.md) | `C0-13` | 部分 | — | 38 | 8 | — |
 | [空间查询](WORLD/空间查询.md)（工具） | `C0-15` | 部分 | — | 9 | 28 | 7 |
 | [指令与观察](DRIVE/指令与观察.md) | `C0-08、C1-05` | 在跑 | — | 11 | 0 | — |
-| [账](WORLD/账.md) | `C1-06` | 在跑 | — | 35 | 0 | — |
+| [账](WORLD/账.md) | `C1-06` | 在跑 | — | 36 | 0 | — |
 
 ## 交叉表
 
@@ -39,7 +39,7 @@
 | [BASE.Movement](WORLD/移动.md) |  |  |  | 读 |  |  | 例外 |  |  |
 | [BASE.Network](SOCIETY/关系网络.md) |  |  |  |  |  | 本身·⚠️读写 |  |  |  |
 | [BASE.Person](SOCIETY/人.md) | 读 |  |  |  |  |  |  |  |  |
-| [BASE.PersonaTags](SOCIETY/角色词条.md) |  |  |  | 读 |  | 读 |  |  |  |
+| [BASE.PersonaTags](SOCIETY/角色词条.md) |  |  |  | 读写 |  | 读 |  |  | 读 |
 | [BASE.Save](META/存档.md) |  |  |  |  | 旧 |  |  |  |  |
 | [BASE.Shell](META/游戏流程.md) |  | 读 |  |  |  |  |  | 写 |  |
 | [BASE.Spatial](WORLD/空间查询.md) |  |  |  | 写 |  |  | 本身·例外 |  |  |

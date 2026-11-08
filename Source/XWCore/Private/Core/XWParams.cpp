@@ -2,6 +2,7 @@
 
 #include "Core/XWParams.h"
 #include "Entity/LifeStage.h"
+#include "World/PersonaTags.h"
 
 #include "Core/XWData.h"
 #include "Entity/AppearanceTypes.h"
@@ -1008,6 +1009,15 @@ namespace
 		V.Field(TEXT("ChildFaithMin"), P.ChildFaithMin);
 	}
 
+	void Visit(FPersonaTagParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("WeightCommon"), P.WeightCommon);
+		V.Field(TEXT("WeightUncommon"), P.WeightUncommon);
+		V.Field(TEXT("WeightRare"), P.WeightRare);
+		V.Field(TEXT("RandomCount"), P.RandomCount);
+		V.Field(TEXT("RichGold"), P.RichGold);
+	}
+
 	void Visit(FPostsParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("GuardAdeptWallBonus"), P.GuardAdeptWallBonus);
@@ -1323,6 +1333,7 @@ namespace
 			MakeEntry<FFamilyParams>(TEXT("Family")),
 			MakeEntry<FGazeParams>(TEXT("Gaze")),
 			MakeEntry<FPostsParams>(TEXT("Posts")),
+			MakeEntry<FPersonaTagParams>(TEXT("PersonaTags")),
 			MakeEntry<FLifeStageParams>(TEXT("LifeStage")),
 			MakeEntry<FYogStartParams>(TEXT("YogStart")),
 			MakeEntry<FStoryParams>(TEXT("Story")),
@@ -1532,6 +1543,7 @@ XW_DEFINE_PARAMS(FStancesParams)
 XW_DEFINE_PARAMS(FFamilyParams)
 XW_DEFINE_PARAMS(FGazeParams)
 XW_DEFINE_PARAMS(FPostsParams)
+XW_DEFINE_PARAMS(FPersonaTagParams)
 XW_DEFINE_PARAMS(FLifeStageParams)
 XW_DEFINE_PARAMS(FYogStartParams)
 XW_DEFINE_PARAMS(FStoryParams)

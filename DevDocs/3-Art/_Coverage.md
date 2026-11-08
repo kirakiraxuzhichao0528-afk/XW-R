@@ -34,7 +34,7 @@
 | [BASE.Experience](../2-Systems/SOCIETY/经历.md) | SOCIETY | 在跑 | 重做 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Network](../2-Systems/SOCIETY/关系网络.md) | SOCIETY | 部分 | 重做 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Person](../2-Systems/SOCIETY/人.md) | SOCIETY | 部分 | 重做 | [UI.PersonPanel](UI/人物面板.md)、[UI.Workshop](UI/工坊.md) | [ART.PaperDoll](Visual/角色纸娃娃.md) |  |
-| [BASE.PersonaTags](../2-Systems/SOCIETY/角色词条.md) | SOCIETY | 未做 | 重做 | — | — |  |
+| [BASE.PersonaTags](../2-Systems/SOCIETY/角色词条.md) | SOCIETY | 部分 | 重做 | — | — |  |
 | [BASE.Tastes](../2-Systems/SOCIETY/爱好与需求.md) | SOCIETY | 部分 | 保留 | — | — |  |
 | [LAND.Family](../2-Systems/SOCIETY/情爱与家族.md) | SOCIETY | 部分 | 重做 | [UI.CityPanel](UI/城市面板.md)、[UI.PersonPanel](UI/人物面板.md) | — |  |
 | [LAND.Loyalty](../2-Systems/SOCIETY/倒戈.md) | SOCIETY | 部分 | 保留 | [UI.CityPanel](UI/城市面板.md) | — |  |
