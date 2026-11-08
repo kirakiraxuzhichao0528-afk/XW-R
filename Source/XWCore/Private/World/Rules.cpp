@@ -4246,7 +4246,7 @@ namespace
 		if (!King.IsSet()) { return 0.0f; }
 		if (H == King) { return XWSerenity::GetCitizenMorale(World, King, Civ, King, FPersonHandle()); }
 		const float Plus = (XWBonds::GetEffective(World, King, TEXT("Trust"), H) + XWBonds::GetEffective(World, King, TEXT("Respect"), H) + XWBonds::GetCare(World, King, H)) / 3.0f;
-		const float Minus = FMath::Max3(XWBonds::GetEffective(World, King, TEXT("Suspicion"), H), XWBonds::GetEffective(World, King, TEXT("Rivalry"), H), XWBonds::GetGrudge(World, King, H));
+		const float Minus = FMath::Max3(FMath::Max(0.0f, -XWBonds::GetEffective(World, King, TEXT("Trust"), H)), XWBonds::GetEffective(World, King, TEXT("Rivalry"), H), XWBonds::GetGrudge(World, King, H));
 		return Plus - Minus;
 	}
 

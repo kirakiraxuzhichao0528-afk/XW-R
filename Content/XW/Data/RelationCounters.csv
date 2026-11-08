@@ -42,3 +42,5 @@ StoneEyeSeen,Person,City
 LeftSerpentNest,Person,Civilization
 GiftedAppeasement,Person,Person
 Offered,Person,God
+Widowed,Person,Person
+Political,Person,Person

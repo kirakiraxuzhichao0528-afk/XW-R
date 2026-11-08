@@ -359,12 +359,13 @@ namespace
 			{
 				TArray<FNetNode> Subjects;
 				XWNetwork::GetSubjects(World, Subjects);
+				const bool bDeadMe = Me.Kind == ENetNodeKind::Person && !World.GetEntities().FindPerson(Me.AsPerson());   // 怀念并进好感（2.0 落地 B4-6）：对死者的好感就是怀念
 				for (const FNetNode& S : Subjects)
 				{
 					const FPerson* From = S.Kind == ENetNodeKind::Person ? World.GetEntities().FindPerson(S.AsPerson()) : nullptr;
 					if (!From) { continue; }
 					Local.Fear += XWNetwork::Get(World, S, TEXT("Fear"), Me);
-					Local.Esteem += 0.5f * (XWNetwork::Get(World, S, TEXT("Respect"), Me) + XWNetwork::Get(World, S, TEXT("Remembrance"), Me)) * EsteemShare(World, *From, Person);
+					Local.Esteem += 0.5f * (XWNetwork::Get(World, S, TEXT("Respect"), Me) + (bDeadMe ? XWNetwork::Get(World, S, TEXT("Affection"), Me) : 0.0f)) * EsteemShare(World, *From, Person);
 				}
 				Toward = &Local;
 			}

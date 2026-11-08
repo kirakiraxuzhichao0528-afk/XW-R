@@ -412,6 +412,7 @@ int32 GetCount(const FXWWorld& World, FNetNode Subject, FNetNode Target, FName C
 
 void TickFade(FXWWorld& World)
 {
+	static const FName AffectionKindForFade(TEXT("Affection"));
 	FRelationWriteOptions Options;
 	Options.Reason = TEXT("Fade");
 	Options.MergeTurns = 1 << 20;
@@ -432,6 +433,7 @@ void TickFade(FXWWorld& World)
 			{
 				const FRelationKindDef* Def = FindKind(V.Kind);
 				if (!Def || Def->DecayPerYear <= 0.0f || V.Value <= 0.0f) { continue; }
+				if (V.Kind == AffectionKindForFade && Tie.Target.Kind == ENetNodeKind::Person && !World.GetEntities().FindPerson(Tie.Target.AsPerson())) { continue; }   // 怀念并进好感（2.0 落地 B4-6）：对死者的好感不再淡
 				float Rate = Def->DecayPerYear;
 				if (Def->DecaySlowedBy >= 0 && Person) { Rate /= XWPersonality::GetTrait(Person->Personality, (ETendency)Def->DecaySlowedBy); }
 				const float Delta = -V.Value * Rate;
@@ -505,7 +507,7 @@ void TrimAcquaintances(FXWWorld& World)
 
 void PruneDead(FXWWorld& World, FNetNode Subject)
 {
-	static const FName Keep[] = { FName(TEXT("Father")), FName(TEXT("Mother")), FName(TEXT("Adoptive")), FName(TEXT("Spouse")), FName(TEXT("ExSpouse")), FName(TEXT("LateSpouse")) };
+	static const FName Keep[] = { FName(TEXT("Father")), FName(TEXT("Mother")), FName(TEXT("Adoptive")), FName(TEXT("Spouse")), FName(TEXT("ExSpouse")) };
 	FRelationNetwork& Net = World.Network;
 	FRelationBook* Book = Net.Books.Find(Subject);
 	if (Book)
@@ -529,6 +531,7 @@ void PruneDead(FXWWorld& World, FNetNode Subject)
 			Slim.FirstTurn = Tie.FirstTurn;
 			Slim.LastTurn = Tie.LastTurn;
 			Slim.Labels = MoveTemp(KeepLabels);
+			Slim.Counters = Tie.Counters;   // 亡配偶、政治联姻的来由记在计数上（2.0 落地 B4-6）
 			Kept.Add(MoveTemp(Slim));
 		}
 		Book->Ties = MoveTemp(Kept);

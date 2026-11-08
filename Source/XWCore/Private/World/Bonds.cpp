@@ -345,7 +345,7 @@ namespace
 			const FRelationTie* Tie = XWNetwork::FindTie(World, S, DeadNode);
 			if (!Tie) { continue; }
 			if (Tie->Get(TEXT("Affection")) >= BondParams().MournAffection || Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Friend")) || Tie->HasLabel(TEXT("SwornSibling"))
-				|| Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("LateSpouse")) || (Dead != World.Adam && (Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")))))   // 配偶、子女（第 2 步 2b）；亚当的孩子不算他的子女（L5c）
+				|| Tie->HasLabel(TEXT("Spouse")) || (Tie->HasLabel(TEXT("ExSpouse")) && Tie->GetCount(TEXT("Widowed")) > 0) || (Dead != World.Adam && (Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")))))   // 配偶、子女（第 2 步 2b）；亚当的孩子不算他的子女（L5c）
 			{
 				Out.Add(H);
 			}
@@ -579,7 +579,7 @@ namespace
 		case EBondCondition::Cherished:
 		{
 			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(From), FNetNode::Of(Ctx.Subject));
-			if (Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("LateSpouse"))
+			if (Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Spouse")) || (Tie->HasLabel(TEXT("ExSpouse")) && Tie->GetCount(TEXT("Widowed")) > 0)
 				|| Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother")) || Tie->HasLabel(TEXT("Adoptive"))
 				|| Tie->HasLabel(TEXT("SwornSibling")) || Tie->HasLabel(TEXT("Soulmate")))) { return true; }   // 配偶、父母（第 2 步 2b）；结义、挚爱、养父母（L6）
 			TArray<FPersonHandle> Adoptive;

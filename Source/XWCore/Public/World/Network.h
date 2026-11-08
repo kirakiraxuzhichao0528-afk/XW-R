@@ -427,7 +427,7 @@ namespace XWNetwork
 	 */
 	XWCORE_API void TickFade(FXWWorld& World);
 
-	/** 人死了（2.0 落地 B3-12，世界构造第七节「死人」）：清掉他自己的关系簿，只留家谱那几种身份（父、母、养父母、配偶、前配偶、亡配偶）；
+	/** 人死了（2.0 落地 B3-12，世界构造第七节「死人」）：清掉他自己的关系簿，只留家谱那几种身份（父、母、养父母、配偶、前配偶；亡配偶 2.0 落地 B4-6 并进前配偶）；
 	 *  活人对他的关系照旧留着，等那个活人也死了才跟着清；名字照旧记着。他的旧账一起删 */
 	XWCORE_API void PruneDead(FXWWorld& World, FNetNode Subject);
 

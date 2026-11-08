@@ -35,8 +35,6 @@ RelationKinds.Father.Name,父
 RelationKinds.Mother.Name,母
 RelationKinds.Spouse.Name,配偶者
 RelationKinds.ExSpouse.Name,元配偶者
-RelationKinds.LateSpouse.Name,亡き配偶者
-RelationKinds.PoliticalMarriage.Name,政略結婚
 RelationKinds.FamilyMember.Name,一族の者
 RelationKinds.FamilyHead.Name,族長
 Family.Name,{Founder}家
@@ -50,11 +48,9 @@ RelationKinds.Joy.Name,喜び
 RelationKinds.Love.Name,恋慕
 RelationKinds.Lover.Name,恋人
 RelationKinds.Loyalty.Name,忠誠
-RelationKinds.Remembrance.Name,追憶
 RelationKinds.Respect.Name,尊敬
 RelationKinds.Mentor.Name,師匠
 RelationKinds.Rivalry.Name,対抗心
-RelationKinds.Suspicion.Name,猜疑
 RelationKinds.Terror.Name,恐怖
 RelationKinds.Trust.Name,信頼
 Resources.Wheat.Name,小麦
@@ -1041,6 +1037,8 @@ RelationKinds.FactionMember.Name,派閥の一員
 RelationKinds.FactionHead.Name,派閥の頭目
 RelationCounters.Rescues.Name,救った回数
 RelationCounters.Battles.Name,共に戦った回数
+RelationCounters.Widowed.Name,死別
+RelationCounters.Political.Name,政略結婚
 RelationCounters.WentTogether.Name,同行した回数
 RelationCounters.FavorOwed.Name,借り
 RelationCounters.Arrears.Name,未払いの俸給

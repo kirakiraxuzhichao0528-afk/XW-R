@@ -14,8 +14,8 @@ namespace
 	const FName KinMotherKind(TEXT("Mother"));
 	const FName KinSpouseKind(TEXT("Spouse"));
 	const FName KinExSpouseKind(TEXT("ExSpouse"));
-	const FName KinLateSpouseKind(TEXT("LateSpouse"));
-	const FName KinPoliticalKind(TEXT("PoliticalMarriage"));
+	const FName KinWidowedCounter(TEXT("Widowed"));      // 前配偶里丧偶的那几位（2.0 落地 B4-6：亡配偶并进前配偶，离还是丧记在计数上）
+	const FName KinPoliticalCounter(TEXT("Political"));  // 政治联姻（B4-6：不另存身份，记成这段婚姻的来由）
 	const FName KinAdoptiveKind(TEXT("Adoptive"));
 
 	/** 他对谁有这个标签（第一个；排他的种类最多一个）。亚当跳过：亚当之子的父母只算名分（第一版落地 L5c，亲属卡「亚当之子」） */
@@ -65,15 +65,15 @@ namespace
 		}
 	}
 
-	/** 丧偶（听死亡事件）：活着的一方把配偶改成亡配偶，政治联姻的标记撤掉 */
+	/** 丧偶（听死亡事件）：活着的一方把配偶改成前配偶，记一笔「丧偶」（2.0 落地 B4-6） */
 	void OnKinDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle /*Slayer*/, FName /*Cause*/)
 	{
 		const FPersonHandle Spouse = XWKin::GetSpouse(World, Dead);
 		if (!Spouse.IsSet()) { return; }
 		const FNetNode Survivor = FNetNode::Of(Spouse), Late = FNetNode::Of(Dead);
 		XWNetwork::SetLabel(World, Survivor, KinSpouseKind, Late, false, TEXT("Widowed"));   // 对称：两边一起撤
-		XWNetwork::SetLabel(World, Survivor, KinPoliticalKind, Late, false, TEXT("Widowed"));
-		XWNetwork::SetLabel(World, Survivor, KinLateSpouseKind, Late, true, TEXT("Widowed"));
+		XWNetwork::SetLabel(World, Survivor, KinExSpouseKind, Late, true, TEXT("Widowed"));
+		XWNetwork::AddCount(World, Survivor, Late, KinWidowedCounter);
 	}
 
 	FXWEventListenerRegistrar GKinListener(nullptr, nullptr, &OnKinDeath);
@@ -163,12 +163,21 @@ void GetAdoptiveParents(const FXWWorld& World, FPersonHandle Person, TArray<FPer
 	for (FPersonHandle H : Found) { KinAddUnique(InOut, H); }
 }
 
-void GetExSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out) { KinAllLabeled(World, Person, KinExSpouseKind, Out); }
-void GetLateSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out) { KinAllLabeled(World, Person, KinLateSpouseKind, Out); }
+void GetExSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out)
+{
+	KinAllLabeled(World, Person, KinExSpouseKind, Out);
+	Out.RemoveAll([&World, Person](FPersonHandle X) { return XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::Of(X), KinWidowedCounter) > 0; });   // 离了的
+}
+
+void GetLateSpouses(const FXWWorld& World, FPersonHandle Person, TArray<FPersonHandle>& Out)
+{
+	KinAllLabeled(World, Person, KinExSpouseKind, Out);
+	Out.RemoveAll([&World, Person](FPersonHandle X) { return XWNetwork::GetCount(World, FNetNode::Of(Person), FNetNode::Of(X), KinWidowedCounter) <= 0; });   // 丧了的
+}
 
 bool IsPoliticalMarriage(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
 {
-	return XWNetwork::HasLabel(World, FNetNode::Of(A), KinPoliticalKind, FNetNode::Of(B));
+	return XWNetwork::HasLabel(World, FNetNode::Of(A), KinSpouseKind, FNetNode::Of(B)) && XWNetwork::GetCount(World, FNetNode::Of(A), FNetNode::Of(B), KinPoliticalCounter) > 0;   // 这段婚姻的来由（2.0 落地 B4-6）
 }
 
 bool IsCloseKin(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
@@ -197,7 +206,7 @@ bool Marry(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bPolitical, F
 	if (!A.IsSet() || !B.IsSet() || A == B || GetSpouse(World, A).IsSet() || GetSpouse(World, B).IsSet()) { return false; }
 	if (!World.GetEntities().FindPerson(A) || !World.GetEntities().FindPerson(B)) { return false; }
 	if (!XWNetwork::SetLabel(World, FNetNode::Of(A), KinSpouseKind, FNetNode::Of(B), true, Reason)) { return false; }   // 对称：两边一起写
-	if (bPolitical) { XWNetwork::SetLabel(World, FNetNode::Of(A), KinPoliticalKind, FNetNode::Of(B), true, Reason); }
+	if (bPolitical) { XWNetwork::AddCount(World, FNetNode::Of(A), FNetNode::Of(B), KinPoliticalCounter); XWNetwork::AddCount(World, FNetNode::Of(B), FNetNode::Of(A), KinPoliticalCounter); }   // 政治联姻记成来由（B4-6）
 	return true;
 }
 
@@ -207,7 +216,6 @@ bool Divorce(FXWWorld& World, FPersonHandle Person, FName Reason)
 	if (!Spouse.IsSet()) { return false; }
 	const FNetNode Me = FNetNode::Of(Person), Other = FNetNode::Of(Spouse);
 	XWNetwork::SetLabel(World, Me, KinSpouseKind, Other, false, Reason);
-	XWNetwork::SetLabel(World, Me, KinPoliticalKind, Other, false, Reason);
 	XWNetwork::SetLabel(World, Me, KinExSpouseKind, Other, true, Reason);
 	return true;
 }

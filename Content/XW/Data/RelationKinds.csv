@@ -9,7 +9,6 @@ Id,Module,Group,Label,Target,Exclusive,Symmetric,KeepOnDeath,DecayPerYear,DecayS
 Affection,Emotion,Closeness,,Person,,,Yes,10,,Person
 Dislike,Emotion,Closeness,,Person,,,Yes,15,,Person
 Trust,Emotion,Trust,,Person,,,Yes,5,,Person
-Suspicion,Emotion,Trust,,Person,,,Yes,15,,Person
 Respect,Emotion,Status,,Person,,,Yes,3,,Person
 Contempt,Emotion,Status,,Person,,,Yes,10,,Person
 Fear,Emotion,Status,,Person,,,Yes,10,,Person
@@ -17,7 +16,6 @@ Gratitude,Emotion,Debt,,Person,,,Yes,5,,Person
 Hatred,Emotion,Debt,,Person,,,Yes,2,Vengeance,Person
 Love,Emotion,Romance,,Person,,,Yes,5,,Person
 Rivalry,Emotion,Comparison,,Person,,,Yes,10,,Person
-Remembrance,Emotion,Memory,,Person,,,Yes,0,,Person
 BestFriend,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
 Lover,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
 Friend,Bond,Equal,Yes,Person,,Yes,Yes,,,Person
@@ -52,8 +50,6 @@ Father,Kin,Kin,Yes,Person,Yes,,Yes,,,Person
 Mother,Kin,Kin,Yes,Person,Yes,,Yes,,,Person
 Spouse,Marriage,Marriage,Yes,Person,Yes,Yes,Yes,,,Person
 ExSpouse,Marriage,Marriage,Yes,Person,,Yes,Yes,,,Person
-LateSpouse,Marriage,Marriage,Yes,Person,,,Yes,,,Person
-PoliticalMarriage,Marriage,Marriage,Yes,Person,,Yes,Yes,,,Person
 # 组织关系（2d）：家族成员（排他：一个人只在一个家族）、族长（排他）；第 5 步政体的职位另加种类
 FamilyMember,Organization,Family,Yes,Organization,Yes,,Yes,,,Person
 FamilyHead,Organization,Family,Yes,Organization,Yes,,Yes,,,Person

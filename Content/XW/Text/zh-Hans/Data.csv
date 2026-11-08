@@ -36,8 +36,6 @@ RelationKinds.Father.Name,父亲
 RelationKinds.Mother.Name,母亲
 RelationKinds.Spouse.Name,配偶
 RelationKinds.ExSpouse.Name,前配偶
-RelationKinds.LateSpouse.Name,亡配偶
-RelationKinds.PoliticalMarriage.Name,政治联姻
 RelationKinds.FamilyMember.Name,成员
 RelationKinds.FamilyHead.Name,首领
 Family.Name,{Founder}家
@@ -51,11 +49,9 @@ RelationKinds.Joy.Name,喜悦
 RelationKinds.Love.Name,爱慕
 RelationKinds.Lover.Name,恋人
 RelationKinds.Loyalty.Name,忠诚
-RelationKinds.Remembrance.Name,怀念
 RelationKinds.Respect.Name,尊敬
 RelationKinds.Mentor.Name,师父
 RelationKinds.Rivalry.Name,竞争
-RelationKinds.Suspicion.Name,猜疑
 RelationKinds.Terror.Name,惊惧
 RelationKinds.Trust.Name,信任
 Resources.Wheat.Name,小麦
@@ -1092,6 +1088,8 @@ RelationKinds.FactionMember.Name,派系成员
 RelationKinds.FactionHead.Name,派系头领
 RelationCounters.Rescues.Name,救过几次
 RelationCounters.Battles.Name,一起打过几仗
+RelationCounters.Widowed.Name,丧偶
+RelationCounters.Political.Name,政治联姻
 RelationCounters.WentTogether.Name,同行几次
 RelationCounters.FavorOwed.Name,欠的人情
 RelationCounters.Arrears.Name,欠饷
