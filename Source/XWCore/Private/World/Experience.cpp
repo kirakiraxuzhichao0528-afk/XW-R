@@ -4,7 +4,6 @@
 #include "World/Aging.h"
 #include "Entity/SequenceTable.h"
 #include "World/Network.h"
-#include "World/Offices.h"
 #include "World/Chronicle.h"
 
 #include "Core/XWData.h"
@@ -178,13 +177,17 @@ bool IsNotable(const FXWWorld& World, FPersonHandle Person)
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || P->IsMonster()) { return false; }
 	if (P->Rank >= ESequenceRank::Bishop) { return true; }
-	if (P->Civilization.IsSet())
+	if (P->Civilization.IsSet() && World.GetKingOf(P->Civilization) == Person) { return true; }
+	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))   // 职守类身份：城主、官职（都记在关系网络里，不调官职模块）
 	{
-		if (World.GetKingOf(P->Civilization) == Person) { return true; }
-		TArray<FCityHandle> Cities;
-		World.GetCities().GetCitiesOf(P->Civilization, Cities);
-		for (FCityHandle C : Cities) { if (XWNetwork::HasLabel(World, FNetNode::Of(Person), TEXT("Governs"), FNetNode::Of(C))) { return true; } }
-		if (XWOffices::GetOffice(World, Person)) { return true; }
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			for (const FName& Label : Tie.Labels)
+			{
+				const FRelationKindDef* Def = XWNetwork::FindKind(Label);
+				if (Def && Def->Module == ERelationModule::Office) { return true; }
+			}
+		}
 	}
 	for (const FChronicleEntry& E : World.GetChronicle().GetEntries()) { if (E.Person == Person) { return true; } }
 	return false;

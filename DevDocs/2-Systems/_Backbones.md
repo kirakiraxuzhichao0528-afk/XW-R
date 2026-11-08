@@ -13,7 +13,7 @@
 | [文书与案](WORLD/文书与案.md) | `C0-17` | 部分 | — | 7 | 0 | — |
 | [效果](WORLD/效果.md) | `C0-14` | 在跑 | — | 37 | 1 | — |
 | [差事](WORLD/差事.md) | `C0-17` | 部分 | — | 13 | 7 | — |
-| [关系网络](SOCIETY/关系网络.md) | `C0-13` | 部分 | — | 38 | 8 | — |
+| [关系网络](SOCIETY/关系网络.md) | `C0-13` | 部分 | — | 39 | 8 | — |
 | [空间查询](WORLD/空间查询.md)（工具） | `C0-15` | 部分 | — | 9 | 28 | 7 |
 | [指令与观察](DRIVE/指令与观察.md) | `C0-08、C1-05` | 在跑 | — | 11 | 0 | — |
 | [账](WORLD/账.md) | `C1-06` | 在跑 | — | 36 | 0 | — |
@@ -35,7 +35,7 @@
 | [BASE.Effects](WORLD/效果.md) |  |  |  | 本身·⚠️读写 |  | 写 | 读·旧 |  |  |
 | [BASE.Entity](WORLD/实体表.md) | 读 |  |  |  |  | 旧 |  |  |  |
 | [BASE.Errands](WORLD/差事.md) |  | 写 |  | 读 | 本身·⚠️读 | 读写 |  |  | 读写 |
-| [BASE.Experience](SOCIETY/经历.md) |  | 读 |  |  |  | ⚠️读 |  |  |  |
+| [BASE.Experience](SOCIETY/经历.md) |  | 读 |  |  |  | 读写 |  |  |  |
 | [BASE.Movement](WORLD/移动.md) |  |  |  | 读 |  |  | 例外 |  |  |
 | [BASE.Network](SOCIETY/关系网络.md) |  |  |  |  |  | 本身·⚠️读写 |  |  |  |
 | [BASE.Person](SOCIETY/人.md) | 读 |  |  |  |  |  |  |  |  |
