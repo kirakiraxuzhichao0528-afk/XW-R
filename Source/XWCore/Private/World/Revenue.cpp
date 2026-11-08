@@ -313,7 +313,7 @@ void SettleCity(FXWWorld& World, FCityHandle CityHandle, const FYields& Earned)
 			const FPersonHandle Blame = City->bIsCapital || H == Governor || !Governor.IsSet() ? King : Governor;
 			if (Blame.IsSet() && Blame != H && XWNetwork::GetCount(World, Me, FNetNode::Of(CityHandle), ArrearsCounter) <= P.ArrearsResentmentTurns)
 			{
-				XWNetwork::Add(World, Me, TEXT("Resentment"), FNetNode::Of(Blame), P.ArrearsResentment, TEXT("Arrears"));
+				XWNetwork::Add(World, Me, TEXT("Hatred"), FNetNode::Of(Blame), P.ArrearsResentment, TEXT("Arrears"));
 			}
 		}
 	}
@@ -442,7 +442,7 @@ float Recover(FXWWorld& World, FPersonHandle Person)
 	if (Take <= 0.0f) { return 0.0f; }
 	XWHoldings::Transfer(World, FHolder::OfPerson(Person), FHolder::Treasury(P->Civilization), EYieldType::Gold, Take, TEXT("Recover"));
 	World.Revenue.Exposed.FindOrAdd(Person) -= Take;
-	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Resentment"), FNetNode::Of(King), Params().RecoverResentment, TEXT("Recover")); }
+	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Hatred"), FNetNode::Of(King), Params().RecoverResentment, TEXT("Recover")); }
 	return Take;
 }
 
@@ -451,7 +451,7 @@ void DockPay(FXWWorld& World, FPersonHandle Person)
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || !P->Civilization.IsSet()) { return; }
 	World.Revenue.DockedUntil.Add(Person, World.GetCurrentTurn() + FMath::CeilToInt(Params().DockPayYears * TurnsPerYear(World)));
-	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Resentment"), FNetNode::Of(King), Params().DockPayResentment, TEXT("DockPay")); }
+	if (const FPersonHandle King = World.GetRulerOf(P->Civilization); King.IsSet()) { XWNetwork::Add(World, FNetNode::Of(Person), TEXT("Hatred"), FNetNode::Of(King), Params().DockPayResentment, TEXT("DockPay")); }
 }
 
 } // namespace XWRevenue

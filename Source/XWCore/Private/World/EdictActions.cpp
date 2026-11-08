@@ -167,9 +167,9 @@ namespace
 				if (C.Review == (uint8)EEdictReviewMode::Pressure)   // 施压：所有审的人对王的恩都降
 				{
 					XWNetwork::Add(World, Who, TEXT("Respect"), FNetNode::Of(King), -P.PressureRespect, TEXT("EdictPressure"));
-					XWNetwork::Add(World, Who, TEXT("Resentment"), FNetNode::Of(King), P.PressureResentment, TEXT("EdictPressure"));
+					XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.PressureResentment, TEXT("EdictPressure"));
 				}
-				if (!R.bPassed && !V.bYes) { XWNetwork::Add(World, Who, TEXT("Resentment"), FNetNode::Of(King), P.ForceResentment, TEXT("EdictForced")); }
+				if (!R.bPassed && !V.bYes) { XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.ForceResentment, TEXT("EdictForced")); }
 				if (C.Promises.Contains(V.Person))   // 许诺换票：记承诺、写一份文书
 				{
 					XWNetwork::AddCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest"));
@@ -280,7 +280,7 @@ namespace
 			const FNetNode Who = FNetNode::Of(Promise.Person);
 			XWNetwork::AddCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest"), -XWNetwork::GetCount(World, Who, FNetNode::Of(King), TEXT("PromiseRest")));
 			XWNetwork::Add(World, Who, TEXT("Trust"), FNetNode::Of(King), -P.BrokenTrust, Reason);
-			XWNetwork::Add(World, Who, TEXT("Resentment"), FNetNode::Of(King), P.BrokenResentment, Reason);
+			XWNetwork::Add(World, Who, TEXT("Hatred"), FNetNode::Of(King), P.BrokenResentment, Reason);
 			XWAuthority::AddLegitimacy(World, Promise.Civ, -P.BrokenLegitimacy, Reason);
 		}
 		if (Promise.Document != INDEX_NONE) { XWDocs::SetPinned(World, Promise.Document, false); }
@@ -443,7 +443,7 @@ namespace
 		{
 			const FPerson* Member = OwnPerson(World, Civ, M);
 			if (!Member || Member->bProtagonist || M == C.Actor || XWErrands::IsBusy(World, M)) { return Fail(TEXT("BadMember"), TEXT("Command.EdictBadMember")); }
-			if (XWNetwork::Get(World, FNetNode::Of(M), TEXT("Resentment"), FNetNode::Of(C.Actor)) >= XWParams::Get<FEdictParams>().TeamRefuseLine || XWNetwork::Get(World, FNetNode::Of(M), TEXT("Hatred"), FNetNode::Of(C.Actor)) >= XWParams::Get<FEdictParams>().TeamRefuseLine)
+			if (XWNetwork::Get(World, FNetNode::Of(M), TEXT("Hatred"), FNetNode::Of(C.Actor)) >= XWParams::Get<FEdictParams>().TeamRefuseLine)
 			{
 				return Fail(TEXT("WontJoin"), TEXT("Command.EdictWontJoin"));
 			}
@@ -519,7 +519,7 @@ namespace
 			XWHoldings::Transfer(World, PayerOf(World, Civ, C), FHolder::OfPerson(C.Target), EYieldType::Gold, bLarge ? P.RewardLarge : P.RewardSmall, TEXT("Reward"), King);
 			Count = bLarge ? 2 : 1;
 			KeepPromise(World, Civ, C.Target);
-			if (bLarge) { TArray<FPersonHandle> Peers; Officials(World, Civ, C.Target, Peers); AddFrom(World, Peers, TEXT("Resentment"), C.Target, P.RewardEnvy, TEXT("RewardEnvy")); }   // 同僚嫉妒
+			if (bLarge) { TArray<FPersonHandle> Peers; Officials(World, Civ, C.Target, Peers); AddFrom(World, Peers, TEXT("Hatred"), C.Target, P.RewardEnvy, TEXT("RewardEnvy")); }   // 同僚嫉妒
 		}
 		else if (Id == TEXT("GrantAppeasement"))   // 赐安抚物：首都国库 → 带在他身上
 		{
@@ -530,7 +530,7 @@ namespace
 			XWNetwork::SetLabel(World, FNetNode::Of(King), TEXT("Favorite"), FNetNode::Of(C.Target), true, TEXT("Favor"));
 			TArray<FPersonHandle> Peers;
 			Officials(World, Civ, C.Target, Peers);
-			AddFrom(World, Peers, TEXT("Resentment"), C.Target, P.FavorEnvy, TEXT("FavorEnvy"));   // 同僚嫉妒宠臣
+			AddFrom(World, Peers, TEXT("Hatred"), C.Target, P.FavorEnvy, TEXT("FavorEnvy"));   // 同僚嫉妒宠臣
 		}
 		else if (Id == TEXT("Mediate"))   // 调解（L8c5t）：双方对对方仇恨、怨恨各 −MediateRelief，对王感恩 +MediateGratitude
 		{
@@ -538,7 +538,7 @@ namespace
 			for (const TPair<FPersonHandle, FPersonHandle>& Pair : { TPair<FPersonHandle, FPersonHandle>(C.Target, B), TPair<FPersonHandle, FPersonHandle>(B, C.Target) })
 			{
 				const FNetNode From = FNetNode::Of(Pair.Key), To = FNetNode::Of(Pair.Value);
-				for (const TCHAR* Kind : { TEXT("Hatred"), TEXT("Resentment") })
+				for (const TCHAR* Kind : { TEXT("Hatred") })   // 怨恨并进恨（2.0 落地 B4-4）
 				{
 					const float Now = XWNetwork::Get(World, From, Kind, To);
 					if (Now > 0.0f) { XWNetwork::Add(World, From, Kind, To, -FMath::Min(Now, P.MediateRelief), TEXT("Mediated")); }
@@ -881,7 +881,7 @@ namespace
 			{
 				XWNetwork::AddCount(World, Who, To, TEXT("RestLeft"), -Left);
 				XWNetwork::Add(World, Who, TEXT("Trust"), To, -P.BrokenTrust, TEXT("RestBroken"));
-				XWNetwork::Add(World, Who, TEXT("Resentment"), To, P.BrokenResentment, TEXT("RestBroken"));
+				XWNetwork::Add(World, Who, TEXT("Hatred"), To, P.BrokenResentment, TEXT("RestBroken"));
 			}
 		}
 	}

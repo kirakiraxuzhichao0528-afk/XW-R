@@ -1,7 +1,7 @@
 ﻿# 对话的意图（第一版落地 L8b-5，Q-075；规则见 Source/XWCore/Public/World/Dialogue.h）。Tendency：这一项倾向越高（Sign 1）或越低（Sign -1）越肯；Good / Neutral / Bad：三档各写进关系网络什么（他 → 王，「种类 加减」用 ; 隔开；FavorOwed 是王欠他的人情笔数）。数是占位，L9c 调
 Id,Tendency,Sign,Good,Neutral,Bad
-Persuade,Deference,1,Trust +6 ; Respect +3,Trust +2,Resentment +3
+Persuade,Deference,1,Trust +6 ; Respect +3,Trust +2,Hatred +1.5
 Promise,Greed,1,Gratitude +6 ; FavorOwed 1,Trust +2 ; FavorOwed 1,Trust -3
-Threaten,Boldness,-1,Fear +8,Fear +4 ; Resentment +3,Resentment +8 ; Trust -4
+Threaten,Boldness,-1,Fear +8,Fear +4 ; Hatred +1.5,Hatred +4 ; Trust -4
 Probe,Extraversion,1,Trust +3,Trust +1,Trust -2
-Soothe,Warmth,1,Resentment -6 ; Affection +3,Resentment -3,Affection -2
+Soothe,Warmth,1,Hatred -3 ; Affection +3,Hatred -1.5,Affection -2

@@ -38,8 +38,6 @@ struct FBondsParams
 	float CareCloseBonus = 30.0f;
 	/** …朋友 / 同伴加这么多；× 念旧情 */
 	float CareFriendBonus = 15.0f;
-	/** 恨他多少（L9c 关系网络 D 组，用户定甲）：仇恨与怨恨 × 这个取大 */
-	float HateResentment = 0.5f;
 	/** 仇恨度：恨他多少 + 宿敌 / 血仇加这么多；× 记仇 */
 	float GrudgeFeudBonus = 40.0f;
 	/** 宿敌不另存（2.0 落地 B4-3）：恨到这条线就按宿敌算（记仇加 GrudgeFeudBonus、复仇优先） */

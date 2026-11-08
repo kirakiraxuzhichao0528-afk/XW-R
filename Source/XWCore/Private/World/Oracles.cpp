@@ -28,7 +28,7 @@ namespace
 	const FName FaithKind(TEXT("Faith"));
 	const FName RespectKind(TEXT("Respect"));
 	const FName FearKind(TEXT("Fear"));
-	const FName ResentmentKind(TEXT("Resentment"));
+	const FName ResentmentKind(TEXT("Hatred"));   // 怨恨并进恨（2.0 落地 B4-4）
 	const FName DispleasureKind(TEXT("Displeasure"));
 	const FName BlightSource(TEXT("Oracle"));
 

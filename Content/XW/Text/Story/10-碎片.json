@@ -63,7 +63,7 @@
         {"Text": "有人说，从前有个女子夜里跟着弹琴的人跑了，后来当垆卖酒，日子过得比谁都硬气。也有人说，那是坏了规矩的下场。",
          "Options": [
           {"Text": "王说：随他们去吧", "Effects": ["Hero.AddRelation Gratitude Protagonist +20", "Other.AddRelation Gratitude Protagonist +20"]},
-          {"Text": "王说：规矩就是规矩", "Effects": ["Hero.AddRelation Resentment Protagonist +15", "Hero.AddRelation Despair Self +15"]}
+          {"Text": "王说：规矩就是规矩", "Effects": ["Hero.AddRelation Hatred Protagonist +7.5", "Hero.AddRelation Despair Self +15"]}
          ]}
       ] },
     { "Id": "Frag.Qiuhu", "Kind": "Dialog", "Trigger": "Event.Cheated", "Category": "Love", "Tension": 2,
@@ -77,8 +77,8 @@
         {"Text": "{Hero.Name}想起一个旧故事：有人离家五年，回乡路上调戏采桑的妇人，到家才认出那是自己的妻子。妻子投了河。"},
         {"Text": "故事里错的是丈夫。可现在，错的是{Spouse.Name}。",
          "Options": [
-          {"Text": "{Hero.Name}忍下了", "Effects": ["Hero.AddRelation Despair Self +15", "Hero.AddRelation Resentment Spouse +10"]},
-          {"Text": "{Hero.Name}当众闹开", "Effects": ["Hero.AddRelation Anger Self +20", "Hero.AddRelation Hatred Spouse +15", "Spouse.AddRelation Resentment Hero +10"]}
+          {"Text": "{Hero.Name}忍下了", "Effects": ["Hero.AddRelation Despair Self +15", "Hero.AddRelation Hatred Spouse +5"]},
+          {"Text": "{Hero.Name}当众闹开", "Effects": ["Hero.AddRelation Anger Self +20", "Hero.AddRelation Hatred Spouse +15", "Spouse.AddRelation Hatred Hero +5"]}
          ]}
       ] },
     { "Id": "Frag.PeachGarden", "Kind": "Dialog", "Trigger": "Event.SwornOath", "Category": "Friend", "Tension": -1,
@@ -265,7 +265,7 @@
         {"Text": "你听见了{Liar.Name}写奏章时的心声，和纸上写的完全是两回事。"},
         {"Text": "从前有人牵一头鹿上殿，说是马，满朝的人有的说马，有的不说话，说鹿的后来都死了。你得让他们知道，在你这里，鹿就是鹿。",
          "Options": [
-          {"Text": "当廷戳穿{Liar.Name}", "Effects": ["Liar.AddRelation Fear Protagonist +20", "Liar.AddRelation Resentment Protagonist +10"]},
+          {"Text": "当廷戳穿{Liar.Name}", "Effects": ["Liar.AddRelation Fear Protagonist +20", "Liar.AddRelation Hatred Protagonist +5"]},
           {"Text": "私下敲打", "Effects": ["Liar.AddRelation Fear Protagonist +10", "Liar.AddRelation Gratitude Protagonist +5"]}
          ]}
       ] },

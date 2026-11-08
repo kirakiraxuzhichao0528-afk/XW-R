@@ -56,7 +56,7 @@ namespace XWWebDialogueTopic
 			E->SetStringField(TEXT("h"), WebHandle(G.Index, G.Generation));
 			E->SetStringField(TEXT("name"), XWFamily::GetDisplayName(World, G));
 			E->SetNumberField(TEXT("respect"), XWNetwork::Get(World, FNetNode::Of(G), TEXT("Respect"), FNetNode::Of(Hero)));
-			E->SetNumberField(TEXT("resentment"), XWNetwork::Get(World, FNetNode::Of(G), TEXT("Resentment"), FNetNode::Of(Hero)));
+			E->SetNumberField(TEXT("resentment"), XWNetwork::Get(World, FNetNode::Of(G), TEXT("Hatred"), FNetNode::Of(Hero)));   // 怨恨并进恨（2.0 落地 B4-4）；键名照旧，界面 C3 再改
 			Guests.Add(MakeShared<FJsonValueObject>(E));
 		}
 		O->SetArrayField(TEXT("guests"), Guests);

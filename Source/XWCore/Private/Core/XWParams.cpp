@@ -973,7 +973,6 @@ namespace
 		V.Field(TEXT("TogetherPerYear"), P.TogetherPerYear);
 		V.Field(TEXT("CareCloseBonus"), P.CareCloseBonus);
 		V.Field(TEXT("CareFriendBonus"), P.CareFriendBonus);
-		V.Field(TEXT("HateResentment"), P.HateResentment);
 		V.Field(TEXT("GrudgeFeudBonus"), P.GrudgeFeudBonus);
 		V.Field(TEXT("NemesisHatred"), P.NemesisHatred);
 		V.Field(TEXT("TogetherTrustPerYear"), P.TogetherTrustPerYear);
@@ -1073,7 +1072,6 @@ namespace
 		V.Field(TEXT("LoyaltyAffection"), P.LoyaltyAffection);
 		V.Field(TEXT("LoyaltyTrust"), P.LoyaltyTrust);
 		V.Field(TEXT("LoyaltyFear"), P.LoyaltyFear);
-		V.Field(TEXT("LoyaltyResentment"), P.LoyaltyResentment);
 		V.Field(TEXT("LoyaltyHatred"), P.LoyaltyHatred);
 		V.Field(TEXT("LoyaltyApproach"), P.LoyaltyApproach);
 		V.Field(TEXT("FaithLine"), P.FaithLine);

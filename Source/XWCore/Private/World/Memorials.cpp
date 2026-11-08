@@ -328,7 +328,7 @@ namespace
 			const float Leak = FMath::Max(0, Eyes - 1) * P.EyesLeakPct;
 			const uint32 Hash = HashCombine(GetTypeHash(D.Author), ::GetTypeHash(M.Id * 2654435761u));
 			const FPersonHandle Up = NextUp(World, Civ, D.Author);
-			if (Leak > 0.0f && Up != King && (Hash % 10000u) / 100.0f < Leak) { XWNetwork::Add(World, FNetNode::Of(Up), TEXT("Resentment"), FNetNode::Of(D.Author), P.EyesLeakResentment, TEXT("SecretMemorialLeaked")); }
+			if (Leak > 0.0f && Up != King && (Hash % 10000u) / 100.0f < Leak) { XWNetwork::Add(World, FNetNode::Of(Up), TEXT("Hatred"), FNetNode::Of(D.Author), P.EyesLeakResentment, TEXT("SecretMemorialLeaked")); }
 		}
 		else
 		{
@@ -1375,7 +1375,7 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 		for (FPersonHandle B : Officials)   // 弹劾：恨同僚，或握着他的把柄，或嫉妒情敌（第一版落地 L6）
 		{
 			if (A == B) { continue; }
-			const float Grudge = FMath::Max(XWNetwork::Get(World, FNetNode::Of(A), TEXT("Resentment"), FNetNode::Of(B)), XWNetwork::Get(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B)));
+			const float Grudge = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Hatred"), FNetNode::Of(B));   // 怨恨并进恨（2.0 落地 B4-4）
 			const float Line = P.ImpeachGrudge - (XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("AimRevenge"), FNetNode::Of(B)) ? P.GoalRevengeImpeach : 0.0f);   // 复仇对着他：线降一截（L8c6-7）
 			if (Grudge < Line && !XWNetwork::HasLabel(World, FNetNode::Of(A), TEXT("Leverage"), FNetNode::Of(B)) && !XWRomance::IsJealousEnough(World, A, B)) { continue; }
 			if (HasOpen(World, TEXT("Impeach"), A, B)) { continue; }

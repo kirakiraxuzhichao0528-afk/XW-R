@@ -46,7 +46,6 @@ struct FStancesParams
 	float LoyaltyAffection = 0.2f;
 	float LoyaltyTrust = 0.2f;
 	float LoyaltyFear = 0.2f;
-	float LoyaltyResentment = -0.4f;
 	float LoyaltyHatred = -0.6f;
 	/** 每年往目标靠近多少（0~1） */
 	float LoyaltyApproach = 0.2f;

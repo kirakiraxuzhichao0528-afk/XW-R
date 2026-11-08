@@ -4682,7 +4682,7 @@ namespace
 		for (const TPair<FPersonHandle, float>& X : Pool)
 		{
 			if (Out.Num() >= Size) { break; }
-			if (Out.Num() > 0 && (XWNetwork::Get(World, FNetNode::Of(X.Key), TEXT("Resentment"), FNetNode::Of(Out[0])) >= XWParams::Get<FEdictParams>().TeamRefuseLine || XWNetwork::Get(World, FNetNode::Of(X.Key), TEXT("Hatred"), FNetNode::Of(Out[0])) >= XWParams::Get<FEdictParams>().TeamRefuseLine)) { continue; }   // 不肯跟他去（同敕令的关卡）
+			if (Out.Num() > 0 && (XWNetwork::Get(World, FNetNode::Of(X.Key), TEXT("Hatred"), FNetNode::Of(Out[0])) >= XWParams::Get<FEdictParams>().TeamRefuseLine)) { continue; }   // 不肯跟他去（同敕令的关卡）
 			Out.Add(X.Key);
 		}
 	}

@@ -37,7 +37,7 @@
         {"Text": "这是你第一次听见有人跟王讲条件。底下的人都在看你怎么答。",
          "Options": [
           {"Text": "准了。带上{Lover.Name}，把事办好。", "Effects": ["Envoy.AddRelation Gratitude Protagonist +15", "Lover.AddRelation Gratitude Protagonist +10", "Lover.JoinErrandOf Envoy"]},
-          {"Text": "差事就是差事，一个人去。", "Effects": ["Envoy.AddRelation Resentment Protagonist +10", "Envoy.AddRelation Respect Protagonist +5"]}
+          {"Text": "差事就是差事，一个人去。", "Effects": ["Envoy.AddRelation Hatred Protagonist +5", "Envoy.AddRelation Respect Protagonist +5"]}
          ]}
       ] },
     { "Id": "Tutorial.CivMet", "Kind": "Advisor", "Trigger": "CivMet", "Tutorial": true, "Condition": "World.TriggerCiv == YogCiv",

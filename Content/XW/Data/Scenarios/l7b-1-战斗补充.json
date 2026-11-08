@@ -61,7 +61,7 @@
 		{ "Do": "MoraleCheck", "Who": "犹兵甲", "Expect": "Flee" },
 		{ "Check": "Break", "Who": "犹兵甲", "Is": "Flee" },
 		{ "Check": "Net", "From": "犹兵丙", "Kind": "Terror", "To": "Self", "AtLeast": 10 },
-		{ "Check": "Net", "From": "犹兵丙", "Kind": "Resentment", "To": "犹兵甲", "AtLeast": 5 },
+		{ "Check": "Net", "From": "犹兵丙", "Kind": "Hatred", "To": "犹兵甲", "AtLeast": 2.5 },
 		{ "Do": "MoraleCheck", "Who": "犹兵甲", "Expect": "None" },
 		{ "Do": "Down", "Who": "犹兵甲", "By": "乙兵乙" },
 		{ "Check": "Leader", "Who": "犹兵丙", "Is": "犹兵丙" },
@@ -143,6 +143,6 @@
 		{ "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Separate", "Target": "犹远", "People": ["犹兵丁"], "Slot": 0, "Expect": "Ok" },
 		{ "Check": "InCity", "Who": "犹远", "City": "乙城" },
 		{ "Check": "NetLabel", "From": "犹远", "Kind": "Lover", "To": "犹兵丁", "Has": true },
-		{ "Check": "Net", "From": "犹兵丁", "Kind": "Resentment", "To": "主角", "AtLeast": 20 }
+		{ "Check": "Net", "From": "犹兵丁", "Kind": "Hatred", "To": "主角", "AtLeast": 10 }
 	]
 }

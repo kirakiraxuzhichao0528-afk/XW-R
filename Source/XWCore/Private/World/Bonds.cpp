@@ -601,7 +601,7 @@ namespace
 	/** 按性格放大：怨恨、仇恨、愤怒按记仇，感恩、好感、悲痛按念旧情 */
 	float EventFactor(const FPerson& From, FName Kind)
 	{
-		if (Kind == TEXT("Resentment") || Kind == TEXT("Hatred")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }
+		if (Kind == TEXT("Hatred")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }
 		if (Kind == TEXT("Gratitude") || Kind == TEXT("Affection")) { return XWPersonality::GetTrait(From.Personality, ETendency::Warmth); }
 		if (Kind == TEXT("Anger")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }   // 心境（1d）：记仇的人更容易愤怒
 		if (Kind == TEXT("Grief")) { return XWPersonality::GetTrait(From.Personality, ETendency::Warmth); }   // 念旧情的人更悲痛
@@ -612,7 +612,7 @@ namespace
 	void SpreadToClose(FXWWorld& World, FPersonHandle From, FPersonHandle To, FName Kind, float Delta)
 	{
 		FName Echo;
-		if (Kind == TEXT("Resentment") || Kind == TEXT("Hatred")) { Echo = TEXT("Dislike"); }
+		if (Kind == TEXT("Hatred")) { Echo = TEXT("Dislike"); }
 		else if (Kind == TEXT("Gratitude")) { Echo = TEXT("Affection"); }
 		if (Echo.IsNone() || Delta <= 0.0f) { return; }
 		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(From));
@@ -852,7 +852,7 @@ namespace
 		for (const TPair<FNetNode, FNetNode>& Pair : { TPair<FNetNode, FNetNode>(A, B), TPair<FNetNode, FNetNode>(B, A) })
 		{
 			Options.By = Pair.Value;
-			XWNetwork::Add(World, Pair.Key, TEXT("Resentment"), Pair.Value, Pa.FallOutResentment, Options);
+			XWNetwork::Add(World, Pair.Key, TEXT("Hatred"), Pair.Value, Pa.FallOutResentment, Options);
 			const float Rivalry = XWNetwork::Get(World, Pair.Key, TEXT("Rivalry"), Pair.Value);
 			if (Rivalry < Pa.FallOutRivalry) { XWNetwork::Add(World, Pair.Key, TEXT("Rivalry"), Pair.Value, Pa.FallOutRivalry - Rivalry, Options); }
 		}
@@ -1082,7 +1082,7 @@ float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target
 
 float GetHate(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)
 {
-	return FMath::Max(GetEffective(World, Subject, TEXT("Hatred"), Target), XWParams::Get<FBondsParams>().HateResentment * GetEffective(World, Subject, TEXT("Resentment"), Target));
+	return GetEffective(World, Subject, TEXT("Hatred"), Target);   // 怨恨并进恨（2.0 落地 B4-4）：只有一种恨
 }
 
 float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)

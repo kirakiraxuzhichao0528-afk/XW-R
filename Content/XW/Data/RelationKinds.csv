@@ -14,7 +14,6 @@ Respect,Emotion,Status,,Person,,,Yes,3,,Person
 Contempt,Emotion,Status,,Person,,,Yes,10,,Person
 Fear,Emotion,Status,,Person,,,Yes,10,,Person
 Gratitude,Emotion,Debt,,Person,,,Yes,5,,Person
-Resentment,Emotion,Debt,,Person,,,Yes,5,Vengeance,Person
 Hatred,Emotion,Debt,,Person,,,Yes,2,Vengeance,Person
 Love,Emotion,Romance,,Person,,,Yes,5,,Person
 Rivalry,Emotion,Comparison,,Person,,,Yes,10,,Person

@@ -429,7 +429,7 @@ namespace
 			for (FPersonHandle H : Alive)
 			{
 				if (H == Leader || XWNetwork::Get(World, FNetNode::Of(H), TEXT("Affection"), FNetNode::Of(Gone)) < P.CareAffection) { continue; }
-				XWNetwork::Add(World, FNetNode::Of(H), TEXT("Resentment"), FNetNode::Of(Leader), P.DeathResentment, TEXT("ExploreDeath"));
+				XWNetwork::Add(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(Leader), P.DeathResentment, TEXT("ExploreDeath"));
 			}
 		}
 	}

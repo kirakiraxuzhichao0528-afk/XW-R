@@ -65,7 +65,7 @@
   { "Check": "Revenue", "City": "乙二城", "Rate": 0.2, "CutOff": false },
   { "Check": "Revenue", "City": "门扉", "CutOff": false },
 
-  { "Do": "NetWrite", "From": "乙臣", "Kind": "Resentment", "To": "主角", "Value": 60 },
+  { "Do": "NetWrite", "From": "乙臣", "Kind": "Hatred", "To": "主角", "Value": 60 },
   { "Check": "Rates", "Who": "乙臣", "WithholdAtLeast": 0.05, "GraftAtLeast": 0.01, "Salary": 1 },
   { "Check": "Rates", "Who": "主角", "Withhold": 0, "Graft": 0, "Salary": 0 },
   { "Do": "Hold", "Holder": "City:乙二城", "Value": 50 },
@@ -76,7 +76,7 @@
   { "Check": "Hold", "Holder": "乙臣", "IsAtLeast": 0.26 },
   { "Check": "Hold", "Holder": "Civ:2", "IsAtMost": 101.9 },
 
-  { "Do": "NetWrite", "From": "乙臣", "Kind": "Resentment", "To": "主角", "Value": 0 },
+  { "Do": "NetWrite", "From": "乙臣", "Kind": "Hatred", "To": "主角", "Value": 0 },
   { "Do": "NetWrite", "From": "乙臣", "Kind": "Respect", "To": "主角", "Value": 100 },
   { "Do": "NetWrite", "From": "乙臣", "Kind": "Affection", "To": "主角", "Value": 100 },
   { "Do": "NetWrite", "From": "乙臣", "Kind": "Gratitude", "To": "主角", "Value": 100 },

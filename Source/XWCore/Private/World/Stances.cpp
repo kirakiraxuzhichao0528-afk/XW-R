@@ -318,7 +318,7 @@ float GetLoyaltyTarget(const FXWWorld& World, FPersonHandle Person, FPersonHandl
 	const float Target = P.LoyaltyBase
 		+ P.LoyaltyRespect * Feel(TEXT("Respect")) + P.LoyaltyAffection * Feel(TEXT("Affection"))
 		+ P.LoyaltyTrust * Feel(TEXT("Trust")) + P.LoyaltyFear * Feel(TEXT("Fear"))
-		+ P.LoyaltyResentment * Feel(TEXT("Resentment")) + P.LoyaltyHatred * Feel(TEXT("Hatred"));
+		+ P.LoyaltyHatred * Feel(TEXT("Hatred"));   // 怨恨并进恨（2.0 落地 B4-4）
 	const FPerson* Me = World.GetEntities().FindPerson(Person);
 	const float Bonus = Me && Me->Civilization.IsSet() && World.GetRulerOf(Me->Civilization) == Ruler
 		? XWModifiers::Apply(World, FModifierTarget::OfPerson(Person), TEXT("LoyaltyTarget"), 0.0f) : 0.0f;   // 只加对本国君主的（效果骨架：教义 · 黄色印记，5c）

@@ -112,7 +112,7 @@ namespace
 		for (FPersonHandle H : Civ->People)
 		{
 			if (H == Victim || H == King) { continue; }
-			if (XWNetwork::Cares(World, H, Victim, CP().CherishedLine)) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Resentment"), FNetNode::Of(King), Amount, Reason); }
+			if (XWNetwork::Cares(World, H, Victim, CP().CherishedLine)) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Hatred"), FNetNode::Of(King), Amount, Reason); }
 		}
 	}
 
@@ -388,7 +388,7 @@ int32 Execute(FXWWorld& World, FName Id, const FXWCommand& C, FCivilizationHandl
 	if (Id == TEXT("ReleaseCaptive"))
 	{
 		const bool bOwn = T->Civilization == Civ;
-		if (bOwn) { XWNetwork::Add(World, FNetNode::Of(C.Target), TEXT("Resentment"), FNetNode::Of(King), P.ImprisonReleaseResentment, TEXT("Imprisoned")); }   // 放出来还记着这一回
+		if (bOwn) { XWNetwork::Add(World, FNetNode::Of(C.Target), TEXT("Hatred"), FNetNode::Of(King), P.ImprisonReleaseResentment, TEXT("Imprisoned")); }   // 放出来还记着这一回
 		else { XWNetwork::Add(World, FNetNode::Of(C.Target), TEXT("Gratitude"), FNetNode::Of(King), P.ReleaseGratitude, TEXT("Released")); }
 		Free(World, C.Target, TEXT("Released"), bOwn ? GetPrison(World, C.Target) : FCityHandle());
 		return 1;
