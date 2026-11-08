@@ -28,69 +28,7 @@
 
 namespace
 {
-	/** `TasteSeeds.csv` 的一行：来源（Function.<八维> / Doctrine.<教义>）给哪一项兴趣加多少 */
-	struct FTasteSeed
-	{
-		FName Source;
-		int32 Interest = INDEX_NONE;
-		float Value = 0.0f;
-	};
-
-	TArray<FTasteSeed>& SeedRows() { static TArray<FTasteSeed> Rows; return Rows; }
-	bool& SeedLoaded() { static bool b = false; return b; }
-
-	bool IsFunctionSource(const FString& Source)
-	{
-		for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F)
-		{
-			if (Source == FString(TEXT("Function.")) + GetCognitiveFunctionId((ECognitiveFunction)F)) { return true; }
-		}
-		return false;
-	}
-
-	void SeedLoad(TArray<FString>& OutErrors)
-	{
-		static const TArray<FString> Required = { TEXT("Source"), TEXT("Interest"), TEXT("Value") };
-		FXWCsvTable T;
-		XWData::LoadCsv(TEXT("TasteSeeds.csv"), Required, T, OutErrors);
-		TArray<FTasteSeed> Out;
-		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-		{
-			FTasteSeed S;
-			const FString Source = T.Get(Row, T.FindColumn(TEXT("Source"))).TrimStartAndEnd();
-			if (!IsFunctionSource(Source)) { OutErrors.Add(T.Where(Row, TEXT("Source")) + TEXT(" must be Function.<Se..Fi>: ") + Source); continue; }
-			S.Source = FName(*Source);
-			const FString Interest = T.Get(Row, T.FindColumn(TEXT("Interest"))).TrimStartAndEnd();
-			S.Interest = XWInterests::Find(FName(*Interest));
-			if (S.Interest == INDEX_NONE) { OutErrors.Add(T.Where(Row, TEXT("Interest")) + TEXT(" not in Interests.csv: ") + Interest); continue; }
-			const FString Value = T.Get(Row, T.FindColumn(TEXT("Value"))).TrimStartAndEnd();
-			if (!Value.IsNumeric()) { OutErrors.Add(T.Where(Row, TEXT("Value")) + TEXT(" must be a number")); continue; }
-			S.Value = FCString::Atof(*Value);
-			Out.Add(S);
-		}
-		SeedRows() = MoveTemp(Out);
-		SeedLoaded() = true;
-	}
-
-	const TArray<FTasteSeed>& GetSeeds()
-	{
-		if (!SeedLoaded()) { TArray<FString> Errors; SeedLoad(Errors); XWData::LogErrors(TEXT("TasteSeeds"), Errors); }
-		return SeedRows();
-	}
-
-	FXWDataTableRegistrar GSeedTable(TEXT("TasteSeeds"), [](TArray<FString>& OutErrors) { SeedLoad(OutErrors); });
-
-
 	const uint32 TasteSalt = 0x7A57E5u;   // 爱好初值的随机种子（世界种子 + 这个 + 人的句柄现算，不占随机流）
-
-	void AddFromSource(TMap<int32, float>& Values, FName Source, float Scale)
-	{
-		if (Scale == 0.0f) { return; }
-		for (const FTasteSeed& S : GetSeeds())
-		{
-			if (S.Source == Source) { Values.FindOrAdd(S.Interest) += S.Value * Scale; }
-		}
-	}
 
 	void OnTasteSignal(FXWWorld& World, const FString& Signal, FPersonHandle Subject)
 	{
@@ -152,17 +90,7 @@ void SeedTastes(FXWWorld& World, FPersonHandle Person)
 	const FTasteParams& Params = XWParams::Get<FTasteParams>();
 	TMap<int32, float> Values;
 
-	// 性格：功能栈排位乘系数
-	if (const FPersonalityTypeDef* Type = XWPersonality::FindType(P->Personality.Type))
-	{
-		const float Weights[4] = { Params.DominantWeight, Params.AuxiliaryWeight, Params.TertiaryWeight, Params.InferiorWeight };
-		for (int32 I = 0; I < 4; ++I)
-		{
-			AddFromSource(Values, FName(*(FString(TEXT("Function.")) + GetCognitiveFunctionId(Type->Stack[I]))), Weights[I]);
-		}
-	}
-
-	// 父母：好恶的平均 × ParentShare（只有一位就按那一位）
+	// 父母：奇珍好恶的平均 × ParentShare（只有一位就按那一位）；好恶只留奇珍（2.0 落地 B3-8，世界构造第七节「想要」）
 	TArray<FPersonHandle> Parents;
 	for (FPersonHandle Parent : { XWKin::GetFather(World, Person), XWKin::GetMother(World, Person) })
 	{
@@ -172,20 +100,10 @@ void SeedTastes(FXWWorld& World, FPersonHandle Person)
 	{
 		for (int32 Index = 0; Index < All.Num(); ++Index)
 		{
+			if (All[Index].Category != EInterestCategory::Luxury) { continue; }
 			float Sum = 0.0f;
 			for (FPersonHandle Parent : Parents) { Sum += XWInterests::GetTaste(World, Parent, Index); }
 			if (Sum != 0.0f) { Values.FindOrAdd(Index) += Sum / Parents.Num() * Params.ParentShare; }
-		}
-	}
-
-	// 文明风气：主信的神所爱（关系网络「神 → 兴趣：所爱」，数值 = 权重 × 100）+ 国教教义
-	if (P->MainGod.IsSet())
-	{
-		for (int32 Index = 0; Index < All.Num(); ++Index)
-		{
-			if (All[Index].Category == EInterestCategory::Change) { continue; }   // 神所爱的关系变化不是人的好恶（L9c；原始欲望神不再爱，这一项现在不起作用）
-			const float Love = XWNetwork::Get(World, FNetNode::Of(P->MainGod), TEXT("Desire"), FNetNode::OfInterest(Index));
-			if (Love > 0.0f) { Values.FindOrAdd(Index) += Params.GodLove * Love / 100.0f; }
 		}
 	}
 
@@ -196,10 +114,6 @@ void SeedTastes(FXWWorld& World, FPersonHandle Person)
 	{
 		const EInterestCategory Category = All[Index].Category;
 		if (Category == EInterestCategory::Luxury) { Luxuries.Add(Index); }
-		else if ((Category == EInterestCategory::Activity || Category == EInterestCategory::Matter) && Params.Noise > 0.0f)
-		{
-			Values.FindOrAdd(Index) += Stream.FRandRange(-Params.Noise, Params.Noise);
-		}
 	}
 	auto PickLuxury = [&Stream, &Luxuries]() { return Luxuries.Num() > 0 ? Luxuries[Stream.RandRange(0, Luxuries.Num() - 1)] : INDEX_NONE; };
 	for (int32 N = 0; N < Params.LuxuryLikeCount && Luxuries.Num() > 0; ++N)

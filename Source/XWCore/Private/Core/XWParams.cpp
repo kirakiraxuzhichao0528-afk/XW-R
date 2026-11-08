@@ -726,17 +726,11 @@ namespace
 
 	void Visit(FTasteParams& P, FXWParamVisitor& V)
 	{
-		V.Field(TEXT("DominantWeight"), P.DominantWeight);
-		V.Field(TEXT("AuxiliaryWeight"), P.AuxiliaryWeight);
-		V.Field(TEXT("TertiaryWeight"), P.TertiaryWeight);
-		V.Field(TEXT("InferiorWeight"), P.InferiorWeight);
 		V.Field(TEXT("ParentShare"), P.ParentShare);
-		V.Field(TEXT("GodLove"), P.GodLove);
 		V.Field(TEXT("LuxuryLike"), P.LuxuryLike);
 		V.Field(TEXT("LuxuryLikeCount"), P.LuxuryLikeCount);
 		V.Field(TEXT("LuxuryDislike"), P.LuxuryDislike);
 		V.Field(TEXT("LuxuryDislikeCount"), P.LuxuryDislikeCount);
-		V.Field(TEXT("Noise"), P.Noise);
 		V.Field(TEXT("LoveLine"), P.LoveLine);
 		V.Field(TEXT("LikeLine"), P.LikeLine);
 		V.Field(TEXT("NeedLuxuryMax"), P.NeedLuxuryMax);

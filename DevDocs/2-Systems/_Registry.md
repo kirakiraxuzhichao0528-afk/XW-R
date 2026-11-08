@@ -56,7 +56,7 @@
 | [BASE.Network](SOCIETY/关系网络.md) | 关系网络 | L2 |  | XWCore: World/Network<br>XWCore: World/Interests<br>XWCore: World/Territory | RelationKinds.csv<br>RelationCounters.csv<br>Interests.csv<br>Params.csv#Network | 重做 | 部分 |
 | [BASE.Person](SOCIETY/人.md) | 人 | L1 |  | XWCore: Entity/PersonTypes<br>XWCore: Entity/PersonFactory<br>XWCore: Entity/PersonTemplate<br>XWCore: Entity/AttributeTypes<br>XWCore: Entity/NameTable<br>XWCore: Entity/NameContent<br>XWCore: Entity/AppearanceTypes<br>XWCore: Entity/AppearanceContent<br>XWCore: Entity/AppearanceRoll<br>XWCore: Entity/AuthoredCharacter<br>XWCore: Entity/RollDistribution<br>XWCore: Entity/LifeStage<br>XWCore: World/Aging<br>XWCore: Entity/Personality | Params.csv#LifeStage<br>PersonTemplates.json<br>Names.csv<br>Palettes.csv<br>Params.csv#Aging<br>AI/Tendencies.csv<br>Params.csv#Appearance<br>zh-Hans/Names.csv<br>PersonalityQuestions.csv<br>PersonalityTypes.csv<br>Licenses/TypeJung-LICENSE.txt<br>Params.csv#Personality | 重做 | 部分 |
 | [BASE.PersonaTags](SOCIETY/角色词条.md) | 角色词条 | L3 |  |  |  | 重做 | 未做 |
-| [BASE.Tastes](SOCIETY/爱好与需求.md) | 爱好与需求 | L3 |  | XWCore: World/Tastes | TasteSeeds.csv<br>Params.csv#Tastes | 保留 | 部分 |
+| [BASE.Tastes](SOCIETY/爱好与需求.md) | 爱好与需求 | L3 |  | XWCore: World/Tastes | Params.csv#Tastes | 保留 | 部分 |
 | [LAND.Family](SOCIETY/情爱与家族.md) | 情爱与家族 | L3 |  | XWCore: World/Family<br>XWCore: World/Romance<br>XWCore: World/Kin | Params.csv#Family | 重做 | 部分 |
 | [LAND.Loyalty](SOCIETY/倒戈.md) | 倒戈 | L3 | LAND.City | XWCore: World/Loyalty | Params.csv#Loyalty | 保留 | 部分 |
 

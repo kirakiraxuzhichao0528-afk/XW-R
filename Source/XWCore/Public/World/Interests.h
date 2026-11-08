@@ -43,23 +43,14 @@ XWCORE_API const TCHAR* GetTasteTierId(ETasteTier Tier);
 /** 爱好的可调参数（`Params.csv` 的 Tastes 段；补完 C3a，数值占位） */
 struct FTasteParams
 {
-	/** 性格映射按功能栈排位乘的系数：主导 / 辅助 / 第三 / 劣势 */
-	float DominantWeight = 1.0f;
-	float AuxiliaryWeight = 0.6f;
-	float TertiaryWeight = 0.3f;
-	float InferiorWeight = 0.0f;
-	/** 每一项加父母好恶平均值的这么多倍 */
+	/** 每一种奇珍加父母好恶平均值的这么多倍（好恶只留奇珍，2.0 落地 B3-8） */
 	float ParentShare = 0.5f;
-	/** 主信的神所爱的原始欲望各加 这个 × 神的权重 */
-	float GodLove = 20.0f;
 	/** 随机喜爱的奇珍：几种、各加多少 */
 	int32 LuxuryLikeCount = 2;
 	float LuxuryLike = 40.0f;
 	/** 随机嫌恶的奇珍：几种、各加多少 */
 	int32 LuxuryDislikeCount = 1;
 	float LuxuryDislike = 30.0f;
-	/** 活动与事情各加 −Noise ~ +Noise 的随机 */
-	float Noise = 10.0f;
 	/** ≥ LoveLine 最爱、≥ LikeLine 喜欢；负的对称是憎恶、讨厌 */
 	float LoveLine = 60.0f;
 	float LikeLine = 25.0f;

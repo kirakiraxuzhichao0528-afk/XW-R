@@ -408,7 +408,6 @@
 | `Data/SkillEffects.json` | [OUTER.Skills](GROWTH/术式.md) |
 | `Data/SocialRules.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/Statuses.csv` | [BASE.Effects](WORLD/效果.md) |
-| `Data/TasteSeeds.csv` | [BASE.Tastes](SOCIETY/爱好与需求.md) |
 | `Data/TerrainYields.csv` | [LAND.Yields](ECON/产出.md) |
 | `Data/TypeRelationKinds.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `Data/TypeRelations.csv` | [BASE.Bonds](SOCIETY/关系规则.md) |
