@@ -105,8 +105,6 @@ namespace XWRomance
 	XWCORE_API bool IsAdmirer(const FXWWorld& World, FPersonHandle Who, FPersonHandle King);
 	/** 王族：王、王的子女、王的兄弟姐妹（聘礼嫁妆、联姻读） */
 	XWCORE_API bool IsRoyal(const FXWWorld& World, FPersonHandle Person);
-	/** 这个人的身份配多少聘礼嫁妆（用户定 5 乙）：王族 `Family.DowryRoyal`、二级职位以上 `Family.DowryOfficial`、别人 0 */
-	XWCORE_API float GetDowryOf(const FXWWorld& World, FPersonHandle Person);
 	/** 他有藏着的私情吗（丑闻、监视读）：已婚又有恋人、有过露水情缘、禁忌之恋 */
 	XWCORE_API bool HasSecretRomance(const FXWWorld& World, FPersonHandle Person);
 	/** 揭发他的私情（丑闻「揭发」）：配偶知道；禁忌之恋败露。没东西可揭返回 false */

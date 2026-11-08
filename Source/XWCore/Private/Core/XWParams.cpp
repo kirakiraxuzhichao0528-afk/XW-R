@@ -1001,8 +1001,6 @@ namespace
 		V.Field(TEXT("DivorceAffectionBelow"), P.DivorceAffectionBelow);
 		V.Field(TEXT("DivorceDislikeLine"), P.DivorceDislikeLine);
 		V.Field(TEXT("DivorceHatredLine"), P.DivorceHatredLine);
-		V.Field(TEXT("DowryOfficial"), P.DowryOfficial);   // L6
-		V.Field(TEXT("DowryRoyal"), P.DowryRoyal);
 		V.Field(TEXT("ChildFaithMin"), P.ChildFaithMin);
 	}
 

@@ -667,13 +667,6 @@ bool IsRoyal(const FXWWorld& World, FPersonHandle Person)
 	return Kin.Contains(Person);
 }
 
-float GetDowryOf(const FXWWorld& World, FPersonHandle Person)
-{
-	if (IsRoyal(World, Person)) { return XWParams::Get<FFamilyParams>().DowryRoyal; }
-	const FRegimeOfficeDef* Office = XWOffices::GetOffice(World, Person);
-	return Office && Office->Tier <= 2 ? XWParams::Get<FFamilyParams>().DowryOfficial : 0.0f;
-}
-
 bool HasSecretRomance(const FXWWorld& World, FPersonHandle Person)
 {
 	const FPersonHandle Spouse = XWKin::GetSpouse(World, Person);

@@ -117,7 +117,6 @@ XWCore/Private/World/Factions.cpp,XWNetwork::Add,Gratitude,FactionGranted
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,FactionEnded,FactionEnded
 XWCore/Private/World/Factions.cpp,XWNetwork::SetLabel,FactionHead,FactionHead
-XWCore/Private/World/Family.cpp,XWHoldings::Transfer,Dowry,Dowry
 XWCore/Private/World/Family.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Family.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Family.cpp,XWNetwork::SetLabel,Born,Born
@@ -137,6 +136,7 @@ XWCore/Private/World/Improving.cpp,XWHoldings::Spend,Improve,Improve
 XWCore/Private/World/Interests.cpp,XWNetwork::Add,?,
 XWCore/Private/World/Interests.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Interests.cpp,XWNetwork::SetValue,?,
+XWCore/Private/World/Kin.cpp,XWNetwork::AddCount,?,
 XWCore/Private/World/Kin.cpp,XWNetwork::SetLabel,?,
 XWCore/Private/World/Kin.cpp,XWNetwork::SetLabel,AdamChild,AdamChild
 XWCore/Private/World/Kin.cpp,XWNetwork::SetLabel,Widowed,Widowed
@@ -255,7 +255,6 @@ XWCore/Private/World/Romance.cpp,XWNetwork::AddCount,Bereaved,Bereaved
 XWCore/Private/World/Romance.cpp,XWNetwork::AddCount,Fling,Fling
 XWCore/Private/World/Romance.cpp,XWNetwork::AddCount,ForbiddenFound,ForbiddenFound
 XWCore/Private/World/Romance.cpp,XWNetwork::AddCount,Neglected,Neglected
-XWCore/Private/World/Romance.cpp,XWNetwork::AddCount,SawFall,SawFall
 XWCore/Private/World/Romance.cpp,XWNetwork::AddCount,Seduced,Seduced
 XWCore/Private/World/Romance.cpp,XWNetwork::AddCount,Vengeance,Vengeance
 XWCore/Private/World/Romance.cpp,XWNetwork::SetLabel,SwornSibling,OathBroken

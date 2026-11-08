@@ -92,30 +92,6 @@ namespace
 	const FName FamAffairCounter(TEXT("AffairFound"));
 
 	/**
-	 * 聘礼与嫁妆（第一版落地 L6）：两人里身份高的那一档；自配的由各自家族的族长从个人持有里给自家的新人（出不起出到 0），
-	 * 赐婚由 A 那国的国库给两人各一份（国库不够给到 0）
-	 */
-	void FamPayDowry(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bArranged)
-	{
-		const float Amount = FMath::Max(XWRomance::GetDowryOf(World, A), XWRomance::GetDowryOf(World, B));
-		if (Amount <= 0.0f) { return; }
-		const FPerson* PA = World.GetEntities().FindPerson(A);
-		for (FPersonHandle X : { A, B })
-		{
-			FHolder Payer;
-			if (bArranged) { if (PA && PA->Civilization.IsSet()) { Payer = FHolder::Treasury(PA->Civilization); } }
-			else
-			{
-				const FPersonHandle Head = XWFamily::GetFamilyHead(World, XWFamily::GetFamily(World, X));
-				if (Head.IsSet() && Head != X && Head != A && Head != B) { Payer = FHolder::OfPerson(Head); }
-			}
-			if (!Payer.IsSet()) { continue; }
-			const float Pay = FMath::Min(Amount, FMath::Max(0.0f, XWHoldings::Get(World, Payer, EYieldType::Gold)));
-			if (Pay > 0.0f) { XWHoldings::Transfer(World, Payer, FHolder::OfPerson(X), EYieldType::Gold, Pay, TEXT("Dowry")); }
-		}
-	}
-
-	/**
 	 * 配偶发现婚外情（2026-10-19 用户定）：Betrayed 发现配偶 Cheater 和 Rival 有了关系。
 	 * Count 1 = 有了恋人、2 = 婚外生了孩子；反应写在人际事件表（Cheated、RivalFound），计数记在 Betrayed → Rival 上
 	 */
@@ -160,7 +136,6 @@ bool Wed(FXWWorld& World, FPersonHandle A, FPersonHandle B, bool bArranged, FNam
 {
 	if (!XWKin::Marry(World, A, B, bArranged, Reason)) { return false; }
 	FamNote(World, EWorldEventKind::Married, A, B, bArranged ? 1 : 0);
-	FamPayDowry(World, A, B, bArranged);
 	const FPerson* PA = World.GetEntities().FindPerson(A);
 	const FPerson* PB = World.GetEntities().FindPerson(B);
 	UE_LOG(LogTemp, Log, TEXT("[XW] %s and %s married%s"), *PA->Name, *PB->Name, bArranged ? TEXT(" (arranged)") : TEXT(""));
