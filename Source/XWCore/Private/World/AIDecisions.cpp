@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/AIDecisions.h"
+#include "Core/XWParams.h"
+#include "World/Bonds.h"
 #include "Entity/SequenceTable.h"
 #include "World/Items.h"
 #include "World/Gaze.h"
@@ -161,7 +163,7 @@ namespace
 		for (const FRelationTie& T : Book->Ties)
 		{
 			if (T.Target.Kind != ENetNodeKind::Person || !World.GetEntities().FindPerson(T.Target.AsPerson())) { continue; }
-			const float V = FMath::Max(T.Get(TEXT("Hatred")), T.HasLabel(TEXT("Nemesis")) || T.HasLabel(TEXT("BloodFeud")) ? 100.0f : 0.0f);
+			const float V = FMath::Max(T.Get(TEXT("Hatred")), T.Get(TEXT("Hatred")) >= XWParams::Get<FBondsParams>().NemesisHatred || T.HasLabel(TEXT("BloodFeud")) ? 100.0f : 0.0f);   // 宿敌不另存，读恨到线（2.0 落地 B4-3）
 			if (V <= 0.0f) { continue; }
 			FAICandidate C;
 			C.Target = T.Target;

@@ -551,6 +551,7 @@ Bonds,CareCloseBonus,30,在乎度（重做落地 1e-4，各系统共用 XWBonds:
 Bonds,CareFriendBonus,15,见上
 Bonds,HateResentment,0.5,恨他多少（XWBonds::GetHate，L9c 关系网络 D 组用户定甲）：仇恨与 怨恨 × 这个取大；王的恩恨、仇恨度、调解、处置对头都读它
 Bonds,GrudgeFeudBonus,40,见上
+Bonds,NemesisHatred,70,宿敌不另存（2.0 落地 B4-3）：恨到这条线就按宿敌算（记仇加 GrudgeFeudBonus、复仇优先）
 Stances,FaithOnConvert,60,立场：改信时新神的信仰升到至少这么多；别的神里不低于它的压到它减 10（重做落地 1c，2026-10-17 用户定）
 Stances,FaithDevotionPerYear,2,正信的那位每年 + 这么多
 Stances,FaithMax,100,信仰度上限
@@ -691,7 +692,7 @@ Bonds,OrientAllowed,1.3,长大的国允许同性婚姻：双性、同性 × 这�
 Bonds,OrientForbidden,0.7,长大的国禁止同性婚姻：双性、同性 × 这个
 Bonds,OrientSameSexParents,1.2,父母（养父母）是同性伴侣：双性、同性再 × 这个
 Bonds,FallOutResentment,20,挚友反目（第一版落地 L6）：挚友之间好感跌到 20 以下撤掉挚友，互相怨恨 + 这个
-Bonds,FallOutRivalry,60,挚友反目：互相的竞争补到这个、设上对头
+Bonds,FallOutRivalry,60,挚友反目：互相的竞争补到这个（对头不另存，2.0 落地 B4-3）
 Disaster,FloodPillageChance,0.5,灾害（第一版落地 L7c，2026-10-25 用户定；几率、持续、凶兆在 Disasters.csv）：洪水泡过的格（临河、泛滥平原），上面的改良各几成被毁（要修）
 Disaster,FloodFoodKeep,0.5,洪水：城的存粮剩几成
 Disaster,FertileYears,2,洪水过后这些格当沃土几年

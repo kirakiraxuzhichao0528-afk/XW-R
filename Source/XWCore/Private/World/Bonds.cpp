@@ -843,7 +843,7 @@ namespace
 		}
 	}
 
-	/** 挚友反目（第一版落地 L6）：挚友撤掉的那一刻（好感跌到 20 以下）互相怨恨、成对头 */
+	/** 挚友反目（第一版落地 L6）：挚友撤掉的那一刻（好感跌到 20 以下）互相怨恨、竞争补到线（对头不另存，2.0 落地 B4-3） */
 	void FallOut(FXWWorld& World, FNetNode A, FNetNode B)
 	{
 		const FBondsParams& Pa = BondParams();
@@ -855,7 +855,6 @@ namespace
 			XWNetwork::Add(World, Pair.Key, TEXT("Resentment"), Pair.Value, Pa.FallOutResentment, Options);
 			const float Rivalry = XWNetwork::Get(World, Pair.Key, TEXT("Rivalry"), Pair.Value);
 			if (Rivalry < Pa.FallOutRivalry) { XWNetwork::Add(World, Pair.Key, TEXT("Rivalry"), Pair.Value, Pa.FallOutRivalry - Rivalry, Options); }
-			XWNetwork::SetLabel(World, Pair.Key, TEXT("Rival"), Pair.Value, true, TEXT("FellOut"));
 		}
 		FWorldEvent E;
 		E.Kind = EWorldEventKind::FellOut;
@@ -1093,7 +1092,7 @@ float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Targ
 	if (!Tie) { return 0.0f; }
 	const FBondsParams& Pa = XWParams::Get<FBondsParams>();
 	float Grudge = GetHate(World, Subject, Target);
-	if (Tie->HasLabel(TEXT("Nemesis")) || Tie->HasLabel(TEXT("BloodFeud"))) { Grudge += Pa.GrudgeFeudBonus; }
+	if (Tie->Get(TEXT("Hatred")) >= Pa.NemesisHatred || Tie->HasLabel(TEXT("BloodFeud"))) { Grudge += Pa.GrudgeFeudBonus; }   // 宿敌不另存，读恨到线（2.0 落地 B4-3）
 	return Grudge * XWPersonality::GetTrait(P->Personality, ETendency::Vengeance);
 }
 

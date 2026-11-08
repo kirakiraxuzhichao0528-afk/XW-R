@@ -23,8 +23,6 @@ BestFriend,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
 Lover,Bond,Communal,Yes,Person,,Yes,Yes,,,Person
 Friend,Bond,Equal,Yes,Person,,Yes,Yes,,,Person
 Comrade,Bond,Equal,Yes,Person,,Yes,Yes,,,Person
-Rival,Bond,Equal,Yes,Person,,,Yes,,,Person
-Nemesis,Bond,Equal,Yes,Person,,,Yes,,,Person
 BloodFeud,Bond,Equal,Yes,Person,,,Yes,,,Person
 Identification,Stance,Nation,,Civilization,,,Yes,,,Person
 Citizen,Stance,Nation,Yes,Civilization,Yes,,Yes,,,Person

@@ -42,6 +42,8 @@ struct FBondsParams
 	float HateResentment = 0.5f;
 	/** 仇恨度：恨他多少 + 宿敌 / 血仇加这么多；× 记仇 */
 	float GrudgeFeudBonus = 40.0f;
+	/** 宿敌不另存（2.0 落地 B4-3）：恨到这条线就按宿敌算（记仇加 GrudgeFeudBonus、复仇优先） */
+	float NemesisHatred = 70.0f;
 	float TogetherPerYear = 6.0f;
 	/** 合拍度为正时，相处每年再加的信任（× 合拍度 × 合群系数） */
 	float TogetherTrustPerYear = 2.0f;
