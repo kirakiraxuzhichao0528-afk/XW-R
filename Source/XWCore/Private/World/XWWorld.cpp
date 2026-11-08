@@ -2416,6 +2416,8 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 			}
 		});
 
+	XW_TICK(XWExploration::HoldLost(*this));   // 落叶之地迷了路的：这一年回不了城（2.0 落地 B6-11）
+
 	// 重置之后分战斗区域、排出手队列：玩家在「回合开始」之后、结算之前行动（`RunTurns` 停在下一回合的回合开始）；
 	// 队首的失控者与自由的失控者这时就动手（ER-6-11d d2-a）
 	XW_TICK(XWDomains::BeginRound(*this));   // 领域：到回合数的收起、常驻效果按站位重算（第 4 步 4e-2a）

@@ -295,7 +295,8 @@ namespace
 	void Visit(FFallenLeafParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("SearchRadius"), P.SearchRadius);
-		V.Field(TEXT("ExploreTurnsNeeded"), P.ExploreTurnsNeeded);
+		V.Field(TEXT("OmenRadius"), P.OmenRadius);
+		V.Field(TEXT("OmenSeeShare"), P.OmenSeeShare);
 		V.Field(TEXT("ThresholdPerDifficulty"), P.ThresholdPerDifficulty);
 		V.Field(TEXT("AppeasementsPerSite"), P.AppeasementsPerSite);
 	}
@@ -371,6 +372,8 @@ namespace
 	void Visit(FExplorationParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("CondensePieces"), P.CondensePieces);
+		V.Field(TEXT("LeafCallBonusSites"), P.LeafCallBonusSites);
+		V.Field(TEXT("LeafCallBonusTier"), P.LeafCallBonusTier);
 		V.Field(TEXT("Deadline"), P.Deadline);
 		V.Field(TEXT("MaxTeam"), P.MaxTeam);
 		V.Field(TEXT("BadDivinityPerDifficulty"), P.BadDivinityPerDifficulty);

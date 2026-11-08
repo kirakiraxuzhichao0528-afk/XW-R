@@ -87,15 +87,15 @@ struct FLeafSite
 	int32 Difficulty = 1;
 	/** 指向它的那卷秘藏神启；还没人拿到图 = 空 */
 	FItemHandle Map;
-	/** 正在探查的人 */
+	/** 正在探查的人（站到这一格的那一年就判，2.0 落地 B6-11） */
 	FPersonHandle Explorer;
-	int32 ExploreTurns = 0;
-	/** 沙海迷路：这一次要多站几回合 */
-	int32 ExtraTurns = 0;
+	/** 招叶招来的（2.0 落地 B6-12）：挖出来多几件（隐修院）、品级高几档（禁 3）；每年落的都是 0 */
+	int32 BonusPieces = 0;
+	int32 BonusTier = 0;
 
 	friend FArchive& operator<<(FArchive& Ar, FLeafSite& S)
 	{
-		Ar << S.Tile << S.Kind << S.Difficulty << S.Map << S.Explorer << S.ExploreTurns << S.ExtraTurns;
+		Ar << S.Tile << S.Kind << S.Difficulty << S.Map << S.Explorer << S.BonusPieces << S.BonusTier;
 		return Ar;
 	}
 };
@@ -113,10 +113,12 @@ struct FWorldExploration
 	bool bSeeded = false;
 	/** 星「藏宝之梦」已经揭开过两处的文明 */
 	TArray<FCivilizationHandle> Dreamed;
+	/** 找入口没过、迷了路的人：下一年开头移动力清零（这一年回不了城，2.0 落地 B6-11） */
+	TArray<FPersonHandle> Lost;
 
 	friend FArchive& operator<<(FArchive& Ar, FWorldExploration& W)
 	{
-		Ar << W.Sites << W.Leaves << W.NextId << W.LastLeafYear << W.bSeeded << W.Dreamed;
+		Ar << W.Sites << W.Leaves << W.NextId << W.LastLeafYear << W.bSeeded << W.Dreamed << W.Lost;
 		return Ar;
 	}
 };
@@ -126,11 +128,14 @@ struct FExplorationParams
 {
 	/** 圣地项目「凝固理性」一次交几件安抚物（L9c 货物流通收拢 G11，用户定：更快加凝两件；以后挂到星、政体、教义的加成上） */
 	int32 CondensePieces = 2;
+	/** 招叶（2.0 落地 B6-12）：点了禁 3「唤叶之仪」多落几处、品级高几档 */
+	int32 LeafCallBonusSites = 1;
+	int32 LeafCallBonusTier = 1;
 	/** 差事的期限（年）：走过去加打完 */
 	int32 Deadline = 6;
 	/** 一队最多几人 */
 	int32 MaxTeam = 4;
-	/** 落叶之地没过的坏事：掉 难度 × 这么多神性（进伤兵池，最少留 1；`FallenLeafKinds.csv` 的 HurtChance） */
+	/** 规则兜底估闯神迹的险：难度 × 这么多神性（原落叶之地没过的坏事，那一项 2.0 落地 B6-11 换成各类型的 FailDivinity） */
 	float BadDivinityPerDifficulty = 10.0f;
 	/** 和守卫开打满这么多年还没打赢算输（差事失败，守卫留着） */
 	int32 FightTurnsMax = 6;
@@ -172,9 +177,10 @@ struct FFallenLeafParams
 {
 	/** 秘藏神启找不到现成的落叶之地时，在挂项目那座城几格内落一处 */
 	int32 SearchRadius = 12;
-	/** 探查要站满几回合 */
-	int32 ExploreTurnsNeeded = 2;
 	/** 每高一级难度，判定时属性先扣几 */
+	/** 征兆（2.0 落地 B6-10）：新落的叶子几格内的人按智力掷；看见的几率 = 判定成功率 × `OmenSeeShare` */
+	int32 OmenRadius = 6;
+	float OmenSeeShare = 0.3f;
 	float ThresholdPerDifficulty = 4.0f;
 	/** 探查成功开几件安抚物（第二件起换一种：首都库里最少的那种；L9c 信徒过半） */
 	int32 AppeasementsPerSite = 2;
@@ -193,8 +199,6 @@ struct FFallenLeafKindDef
 	float FailDivinity = 0.0f;
 	/** 迷路：每次探查有这么多几率（百分数）多站一回合 */
 	float LostChance = 0.0f;
-	/** 没过：这么多几率（百分数）再掉 难度 × `Exploration.BadDivinityPerDifficulty` 神性（进伤兵池，最少留 1；原来染瘟疫，2026-11-08 改，D4-4） */
-	float HurtChance = 0.0f;
 	/** 在水里（要点亮近海涉水才去得了） */
 	bool bWater = false;
 };
@@ -289,9 +293,16 @@ namespace XWExploration
 	/** 秘藏神启的道具 Id */
 	XWCORE_API FName GetMapDefId();
 	/** 区域项目「凝固理性」的结果 Id（L9c 信徒过半） */
-	XWCORE_API FName GetAppeasementResultId();
-	/** 凝固理性交一件：品级照 `AppeasementTiers.csv` 第 1 行掷，种类挑首都库里最少的（同样少按表序），凝固的理性从犹格池划，进首都库；首都库放不下返回空（下回合再交） */
-	XWCORE_API FItemHandle CondenseAppeasement(FXWWorld& World, FCityHandle City);
+	XWCORE_API FName GetLeafCallResultId();
+	/**
+	 * 招叶（2.0 落地 B6-12，世界构造第十节第 5 条）：主教主持，树在本国领土落 `CondensePieces` 处（点了禁 3 再多 `LeafCallBonusSites` 处、
+	 * 挖出的品级高 `LeafCallBonusTier` 档），按离树几格的圈权重挑格（同每年落叶，B2）；这座城的「招叶多一件」`CondensePieces`（隐修院）记在那几处上；
+	 * 每处直接给一张宝图（进本国首都库）。理性照旧在挖出来时从犹格池扣。返回落了几处
+	 */
+	XWCORE_API int32 CallLeaves(FXWWorld& World, FCityHandle City, FPersonHandle Host);
+
+	/** 迷了路的人：回合开头（移动力恢复之后）清零移动力，名单清空（2.0 落地 B6-11） */
+	XWCORE_API void HoldLost(FXWWorld& World);
 	/** 判定成功率 = (属性 − 8 − 门槛) ÷ 10，夹在 10%~95% */
 	XWCORE_API float GetCheckChance(float Attribute);
 	XWCORE_API const FFallenLeafKindDef* FindLeafKind(FName Id);

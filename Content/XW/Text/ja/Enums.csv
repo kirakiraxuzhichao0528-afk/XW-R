@@ -583,6 +583,7 @@ Enum.EProjectKind.Continuous,継続
 Enum.EProjectKind.Timed,成果あり
 Enum.EProjectResult.BadCraftOrder,鍛造の注文が正しくない
 Enum.EProjectResult.BadCopyOrder,図面の写しの注文が正しくない：どの図面か未指定、または写せない（未解読、A 級以上は写せない）
+Enum.EProjectResult.NoHost,この建物で働く主教がおらず、葉招きを主宰できない
 Enum.EProjectResult.Default,不明な理由
 Enum.EProjectResult.DistrictBusy,この区域ではすでに別のプロジェクトが進行中
 Enum.EProjectResult.InvalidCity,都市が無効

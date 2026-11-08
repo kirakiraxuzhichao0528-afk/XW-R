@@ -84,9 +84,9 @@ SalaryPct,Civ,Percent
 GraftPct,Civ,Percent
 DivinityCapPct,Person,Percent
 NeighborYield.Gold,Tile,Flat
-CondenseTurns,Civ,Flat
-CondensePieces,Civ,Flat
-FallenLeafPieces,Civ,Flat
+CondenseTurns,City,Flat
+CondensePieces,City,Flat
+FallenLeafPieces,Person,Flat
 FloodFoodLossPct,City,Percent
 DroughtFoodLossPct,City,Percent
 QuakeWarningTurns,City,Max

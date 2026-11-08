@@ -447,7 +447,7 @@ namespace
 
 	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented"), TEXT("TileReserved") };
 	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("WrongPathway"), TEXT("NotUnlocked"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
-	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder"), TEXT("BadCopyOrder") };
+	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder"), TEXT("BadCopyOrder"), TEXT("NoHost") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
 	const TCHAR* const StoryChoiceCodes[] = { TEXT("Ok"), TEXT("NoStory"), TEXT("NotAwaiting"), TEXT("NotYourStory"), TEXT("BadPath") };
 	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NoOriginalOwner") };

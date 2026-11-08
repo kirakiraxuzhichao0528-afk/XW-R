@@ -108,7 +108,7 @@ namespace
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s project %s required building \"%s\" is not in the building table"), ProjectFile, *D.Id.ToString(), *D.RequiredBuilding.ToString()));
 					}
-					if (!D.ResultId.IsNone() && D.ResultId != XWExploration::GetMapDefId() && D.ResultId != XWExploration::GetAppeasementResultId() && D.ResultId != XWSkillResearch::BlueprintResultId
+					if (!D.ResultId.IsNone() && D.ResultId != XWExploration::GetMapDefId() && D.ResultId != XWExploration::GetLeafCallResultId() && D.ResultId != XWSkillResearch::BlueprintResultId
 						&& D.ResultId != XWCrafting::EquipmentResultId && D.ResultId != XWSkillResearch::CopyResultId)
 					{
 						OutErrors.Add(FString::Printf(TEXT("%s project %s result \"%s\" is not handled by any system"), ProjectFile, *D.Id.ToString(), *D.ResultId.ToString()));
@@ -153,6 +153,7 @@ const TCHAR* GetResultName(EProjectResult Result)
 	case EProjectResult::PoolExhausted:   return XWText::Ptr(TEXT("Enum.EProjectResult.PoolExhausted"));
 	case EProjectResult::BadCraftOrder:   return XWText::Ptr(TEXT("Enum.EProjectResult.BadCraftOrder"));
 	case EProjectResult::BadCopyOrder:    return XWText::Ptr(TEXT("Enum.EProjectResult.BadCopyOrder"));
+	case EProjectResult::NoHost:          return XWText::Ptr(TEXT("Enum.EProjectResult.NoHost"));
 	default:                              return XWText::Ptr(TEXT("Enum.EProjectResult.Default"));
 	}
 }
@@ -182,6 +183,19 @@ namespace
 		return District && District->HasBuilding(Def.RequiredBuilding);
 	}
 
+	/** 招叶的主持（2.0 落地 B6-12）：这格楼里在工作的主教及以上（名单序第一个） */
+	FPersonHandle FindLeafHost(const FXWWorld& World, FDistrictHandle District)
+	{
+		const FDistrict* D = World.GetDistricts().Find(District);
+		if (!D) { return FPersonHandle(); }
+		for (FPersonHandle H : D->Workers)
+		{
+			const FPerson* P = World.GetEntities().FindPerson(H);
+			if (P && !P->IsMonster() && P->Rank >= ESequenceRank::Bishop && P->Rank < ESequenceRank::God) { return H; }
+		}
+		return FPersonHandle();
+	}
+
 	/**
 	 * 有结果型结算出的东西交给对应系统。
 	 * @return 交出去了没有；没交出去（例如首都库满了）这一回合不扣钱，下回合再试
@@ -192,13 +206,10 @@ namespace
 		{
 			return XWExploration::CreateMap(World, City).IsSet();
 		}
-		if (Def.ResultId == XWExploration::GetAppeasementResultId())   // 凝固理性（L9c 信徒过半）：安抚物进首都库，一次 GetCondensePieces 件（底子 1，星「天穹之眼」+1）；第一件放不下就等着，后面的放不下就少交
+		if (Def.ResultId == XWExploration::GetLeafCallResultId())   // 招叶（2.0 落地 B6-12）：主教主持，树在本国领土落几处、各给一张宝图；没有主持的人等着
 		{
-			if (!XWExploration::CondenseAppeasement(World, City).IsSet()) { return false; }
-			const FCity* CityData = World.GetCities().Find(City);
-			const int32 Pieces = CityData ? GetCondensePieces(World, CityData->Civilization) : 1;
-			for (int32 I = 1; I < Pieces; ++I) { XWExploration::CondenseAppeasement(World, City); }
-			return true;
+			const FPersonHandle Host = FindLeafHost(World, District);
+			return Host.IsSet() && XWExploration::CallLeaves(World, City, Host) > 0;
 		}
 		if (Def.ResultId == XWCrafting::EquipmentResultId)
 		{
@@ -242,6 +253,8 @@ EProjectResult CanStart(const FXWWorld& World, FCityHandle CityHandle, FName Pro
 	if (!StillValid(World, *Def, Handle)) { return EProjectResult::MissingBuilding; }
 
 	if (!HasSomethingToDraw(World, City->Civilization, *Def, Handle)) { return EProjectResult::PoolExhausted; }
+
+	if (Def->ResultId == XWExploration::GetLeafCallResultId() && !FindLeafHost(World, Handle).IsSet()) { return EProjectResult::NoHost; }   // 招叶要主教主持（B6-12）
 
 	for (const FActiveProject& Active : City->Projects)
 	{
@@ -388,12 +401,11 @@ void TickProjects(FXWWorld& World)
 
 int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def)
 {
-	// 凝固理性：星「林中秘语」少挂几回合（CondenseTurns，L9c 增强挂星），最少 1 回合
+	// 招叶：这座城的楼少挂几年（`CondenseTurns`：招叶坛、隐修院，2.0 落地 B6-12；原来是星），最少 1 年
 	int32 Base = Def.Turns;
-	if (Def.ResultId == XWExploration::GetAppeasementResultId())
+	if (Def.ResultId == XWExploration::GetLeafCallResultId())
 	{
-		const FCity* CityData = World.GetCities().Find(City);
-		if (CityData) { Base = FMath::Max(1, Base + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCiv(CityData->Civilization), TEXT("CondenseTurns")).Flat)); }
+		Base = FMath::Max(1, Base + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCity(City), TEXT("CondenseTurns")).Flat));
 	}
 	if (Def.Kind != EProjectKind::Timed || Def.PostCraft.IsNone()) { return Base; }
 	TArray<FPersonHandle> Holders;
@@ -407,14 +419,15 @@ int32 GetTurns(const FXWWorld& World, FCityHandle City, const FProjectDef& Def)
 
 float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def)
 {
-	// 凝固理性按件数付：表里的价是一件的（L9c 增强挂星）
-	if (Def.ResultId == XWExploration::GetAppeasementResultId()) { return Def.CostAmount * GetCondensePieces(World, Civ); }
-	return Def.CostAmount;
+	return Def.CostAmount;   // 招叶一次一个价（原凝固理性按件数付，2.0 落地 B6-12 删）
 }
 
 int32 GetCondensePieces(const FXWWorld& World, FCivilizationHandle Civ)
 {
-	return FMath::Max(1, XWParams::Get<FExplorationParams>().CondensePieces + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("CondensePieces")).Flat));
+	const FCivilization* C = World.GetEntities().FindCivilization(Civ);
+	const FExplorationParams& P = XWParams::Get<FExplorationParams>();
+	const bool bPlus = C && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("LeafCallingPlus"), C->Progress, World.GetTrees());
+	return FMath::Max(1, P.CondensePieces) + (bPlus ? P.LeafCallBonusSites : 0);
 }
 
 EProjectResult CheckCopy(const FXWWorld& World, FCityHandle CityHandle, FName Skill)

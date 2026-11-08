@@ -24,7 +24,10 @@ Explore.Leaf.Check,{Kind}：判定 {Value}、成功率 {Percent}%、{Result}
 Explore.Leaf.Passed,手に入れた
 Explore.Leaf.Failed,何も得られなかった
 Explore.Leaf.Lost,、神性を {Amount} 失った
-Explore.Leaf.Plague,、疫病にかかった
+Explore.Leaf.Entrance,入口探し：知力 {Value}、成功率 {Percent}%、{Result}
+Explore.Leaf.Found,見つけた；
+Explore.Leaf.NotFound,見つからず、地図は来年に持ち越し
+Explore.Leaf.Strayed,、道に迷い、この一年は都市に戻れない
 FallenLeafKinds.Leaf.Ash.Name,火山灰の谷
 FallenLeafKinds.Leaf.Mire.Name,沼の沈み葉
 FallenLeafKinds.Leaf.Wood.Name,林間の葉塚

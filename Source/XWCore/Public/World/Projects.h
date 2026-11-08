@@ -38,7 +38,7 @@ namespace XWProject
 	/** 这个文明挂这个项目实际要付多少（2026-09-26，ER-6-9 · 用户定） */
 	XWCORE_API float GetCostAmount(const FXWWorld& World, FCivilizationHandle Civ, const FProjectDef& Def);
 
-	/** 凝固理性一次交几件：`Exploration.CondensePieces`（底子 1）+ 本国的 `CondensePieces`（星「天穹之眼」，L9c 增强挂星），最少 1 */
+	/** 招叶一次落几处：`Exploration.CondensePieces`（底子 1）+ 点了禁 3「唤叶之仪」的 `LeafCallBonusSites`（2.0 落地 B6-12；原凝固理性一次几件） */
 	XWCORE_API int32 GetCondensePieces(const FXWWorld& World, FCivilizationHandle Civ);
 
 	/** 抄录图纸（L9c T1）：这座城能不能抄这一张（本国解开了、不是全局唯一那几级）；挂上与结算都查 */

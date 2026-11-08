@@ -568,7 +568,7 @@ namespace
 	/** 后果（A-3g；改神性等 D-1 理性账本改完再加） */
 	const TArray<FString>& Effects()
 	{
-		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("GiveAppeasement"), TEXT("ModifyOpinion"), TEXT("ScheduleStory"),
+		static const TArray<FString> List = { TEXT("AddExperience"), TEXT("ModifyAttribute"), TEXT("GiveGold"), TEXT("GiveResource"), TEXT("ModifyOpinion"), TEXT("ScheduleStory"),
 			TEXT("SetTag"), TEXT("AddRelation"), TEXT("RevealSite"), TEXT("JoinErrandOf") };   // SetTag ~ RevealSite L8a；JoinErrandOf 2026-10-26
 		return List;
 	}
@@ -847,11 +847,6 @@ namespace
 			bool bRes = false;
 			for (const FResourceDefinition& R : XWResources::GetAll()) { if (A.Num() == 2 && R.Name.ToString() == A[0]) { bRes = true; } }
 			if (!bRes || !IsSignedNumber(A[1])) { Bad(TEXT("write <role>.GiveResource <resource Id> <units>")); }
-		}
-		else if (E.Name == TEXT("GiveAppeasement"))
-		{
-			EAppeasementTier Tier;
-			if (A.Num() < 1 || A.Num() > 2 || (A[0] != TEXT("Roll") && !XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier))) { Bad(TEXT("write <role>.GiveAppeasement <tier> [kind Id], tier Roll (rolled by the difficulty 1 row of AppeasementTiers.csv, L5d) / Common / Fine / Flawless / Perfect / Legendary / Mythic")); }
 		}
 		else if (E.Name == TEXT("ModifyOpinion"))
 		{

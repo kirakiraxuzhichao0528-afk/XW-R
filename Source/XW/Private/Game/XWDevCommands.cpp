@@ -2371,9 +2371,9 @@ namespace
 			const FItemInstance* Map = World.Items.Find(Site.Map);
 			const FCity* Holder = Map && Map->Where.Place == EItemPlace::City ? World.GetCities().Find(Map->Where.City) : nullptr;
 			const FPerson* Explorer = World.GetEntities().FindPerson(Site.Explorer);
-			XW_DEV_LOG(TEXT("  #%d tile %d %s difficulty %d | map %s | explorer %s %d / %d"), Index, Site.Tile, *Site.Kind.ToString(), Site.Difficulty,
+			XW_DEV_LOG(TEXT("  #%d tile %d %s difficulty %d | map %s | explorer %s | bonus pieces %d tier %d"), Index, Site.Tile, *Site.Kind.ToString(), Site.Difficulty,
 				!Site.Map.IsSet() ? TEXT("none yet") : Holder ? *Holder->Name : TEXT("outside"),
-				Explorer ? *Explorer->Name : TEXT("nobody"), Site.ExploreTurns, XWParams::Get<FFallenLeafParams>().ExploreTurnsNeeded + Site.ExtraTurns);
+				Explorer ? *Explorer->Name : TEXT("nobody"), Site.BonusPieces, Site.BonusTier);
 		}
 	}
 
@@ -2396,7 +2396,7 @@ namespace
 		}
 		const EExploreResult Result = XWExploration::StartLeaf(World, Who, Site.Map);
 		Mode->RefreshViewForDev();
-		XW_DEV_LOG(TEXT("Start searching: %s (resolves after %d turns; use XW.Turn.Step)"), GetExploreResultId(Result), XWParams::Get<FFallenLeafParams>().ExploreTurnsNeeded);
+		XW_DEV_LOG(TEXT("Start searching: %s (resolves this year: entrance by intelligence, then dig; use XW.Turn.Step)"), GetExploreResultId(Result));
 	}
 
 	// --- XW.Unit.Actions / Act（ER-6-8 6-c）------------------------------------------

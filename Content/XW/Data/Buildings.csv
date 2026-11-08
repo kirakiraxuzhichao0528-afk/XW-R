@@ -28,9 +28,9 @@ Library,Learning,1,0,Yield.Science 12 ; SkillResearchPoints 4,2,Science 8 · Div
 SageAcademy,Learning,2,10,Yield.Science 28 ; SkillResearchPoints 8,3,Science 8 · Divinity 4,Craft.Scholarship,250,8,,,,Research | Unlock.SagesTower
 PrintingHouse,Learning,3,20,Yield.Science 40 ; SkillResearchPoints 12,4,Science 8 · Divinity 4,Craft.Scholarship,350,12,,,,Research | Unlock.PrintHouse
 # 理性之叶线：寻叶所 → 招叶坛 → 隐修院；效果与项目由 B6 定
-LeafSeeker,Leaf,1,0,,1,Divinity 4,Craft.Contemplation,90,4,,,,Nature | Unlock.Stargazer
-LeafAltar,Leaf,2,10,,3,Divinity 8,Craft.Contemplation,150,8,,,,Nature | Unlock.LeafAltar
-ForestRetreat,Leaf,3,20,,4,Divinity 8,Craft.Contemplation,200,8,,,,Nature | Cultivate | Unlock.SkyEye
+LeafSeeker,Leaf,1,0,FallenLeafPieces 3,1,Divinity 4,Craft.Contemplation,90,4,,,,Nature | Unlock.Stargazer
+LeafAltar,Leaf,2,10,CondenseTurns -1,3,Divinity 8,Craft.Contemplation,150,8,,,,Nature | Unlock.LeafAltar
+ForestRetreat,Leaf,3,20,CondenseTurns -1 ; CondensePieces 1,4,Divinity 8,Craft.Contemplation,200,8,,,,Nature | Cultivate | Unlock.SkyEye
 # 商路线：集市 → 商会大厅 → 交易所
 Market,Trade,1,0,Yield.Gold 8 ; TradeRouteCapacity 1,1,Gold 8 · Divinity 4,Craft.Trade,80,4,,,,Trade | Unlock.TradeRoad
 GuildHall,Trade,2,10,Yield.Gold 20 ; TradeRouteCapacity 2,2,Gold 8 · Divinity 4,Craft.Trade,120,4,,,,Trade | Unlock.GoldScale

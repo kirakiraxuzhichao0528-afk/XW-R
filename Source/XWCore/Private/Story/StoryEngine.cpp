@@ -201,21 +201,6 @@ namespace
 				if (Civ && R.Name.ToString() == A[0]) { float& Have = Civ->ResourceStockpile.FindOrAdd(R.Name); Have = FMath::Max(0.0f, Have + ParseSigned(A[1])); }
 			}
 		}
-		else if (E.Name == TEXT("GiveAppeasement"))
-		{
-			EAppeasementTier Tier = EAppeasementTier::Common;
-			const FCityHandle Capital = World.GetCities().GetCapitalOf(P->Civilization);
-			const FAppeasementKindDef* Kind = A.IsValidIndex(1) ? XWAppeasementKinds::Find(FName(*A[1])) : nullptr;
-			if (!Kind && XWAppeasementKinds::GetAll().Num() > 0) { Kind = &XWAppeasementKinds::GetAll()[0]; }
-			const bool bRoll = A[0] == TEXT("Roll");   // 按难度 1 那一行的权重投（第一版落地 L5d；原按当前时代）
-			if (bRoll) { Tier = XWAppeasement::RollTier(1, World.GetRandom(EXWRandom::Exploration)); }
-			if (Capital.IsSet() && Kind && (bRoll || XWData::FindEnumByName(A[0], &GetAppeasementTierId, Tier)))
-			{
-				FItemInstance Item = XWAppeasement::MakeAtTier(Kind->Id, Tier);
-				Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);   // 理性从犹格池划（同开发命令发放）
-				XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
-			}
-		}
 		else if (E.Name == TEXT("ModifyOpinion"))
 		{
 			const FPerson* Other = World.GetEntities().FindPerson(Binding.Roles.FindRef(A[0]));

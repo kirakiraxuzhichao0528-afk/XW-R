@@ -651,6 +651,7 @@ Enum.EProjectKind.Timed,有结果
 
 Enum.EProjectResult.BadCraftOrder,打造订单无效
 Enum.EProjectResult.BadCopyOrder,抄录订单无效：未指定图纸，或该图纸不能抄录（未解锁，或为 A 级及以上）
+Enum.EProjectResult.NoHost,这格楼里没有主教在工作，主持不了招叶
 Enum.EProjectResult.Default,未知原因
 Enum.EProjectResult.DistrictBusy,该区域已有其他项目在进行
 Enum.EProjectResult.InvalidCity,城市无效

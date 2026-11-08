@@ -120,7 +120,7 @@ namespace
 	void LoadLeafKinds(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("Attributes"),
-			TEXT("TierShift"), TEXT("FailDivinity"), TEXT("LostChance"), TEXT("HurtChance"), TEXT("Water") };
+			TEXT("TierShift"), TEXT("FailDivinity"), TEXT("LostChance"), TEXT("Water") };
 		FXWCsvTable T;
 		XWData::LoadCsv(TEXT("FallenLeafKinds.csv"), Required, T, OutErrors);
 		TArray<FLeafKindRow> Out;
@@ -139,7 +139,6 @@ namespace
 			XWData::ParseIntOrZero(T, Row, T.FindColumn(TEXT("TierShift")), R.Def.TierShift, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("FailDivinity")), R.Def.FailDivinity, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("LostChance")), R.Def.LostChance, OutErrors);
-			XWData::ParseFloatOrZero(T, Row, T.FindColumn(TEXT("HurtChance")), R.Def.HurtChance, OutErrors);
 			XWData::ParseBoolCell(T, Row, T.FindColumn(TEXT("Water")), R.Def.bWater, OutErrors);
 			if (R.Def.Attributes.Num() == 0) { OutErrors.Add(T.Where(Row, TEXT("Attributes")) + TEXT(" needs at least one attribute")); }
 			if (OutErrors.Num() == Before) { Ids.Add(R.Def.Id); Out.Add(MoveTemp(R)); }
@@ -698,7 +697,11 @@ namespace
 
 	// --- 落叶之地：探查（原挖宝） -----------------------------------------------
 
-	/** 探查满了：判定、开安抚物、图用掉，这一处没了，几年后在附近再落一处 */
+	/**
+	 * 一年两判（2.0 落地 B6-11，世界构造第十节第 4 条）：站到这一格的那一年，先按智力找入口，过了再按类型的四维挖。
+	 * 找入口没过：图留着、这一处还在，明年再来；会迷路的类型按几率迷路（这一年回不了城：下一年开头移动力清零）。
+	 * 挖没过：图用掉、这一处没了，有的类型还要掉神性。挖到了：开几件理性之叶进首都库，图用掉、这一处没了
+	 */
 	void ResolveLeaf(FXWWorld& World, int32 Index)
 	{
 		const FLeafSite Site = World.Exploration.Leaves[Index];
@@ -706,10 +709,32 @@ namespace
 		const FFallenLeafKindDef* Kind = XWExploration::FindLeafKind(Site.Kind);
 		if (!Person || !Kind) { return; }
 		const FFallenLeafParams& LP = LeafParams();
+		const float Gate = LP.ThresholdPerDifficulty * (Site.Difficulty - 1);
+
+		// ① 找入口：智力
+		const float Wit = Person->GetEffectiveAttribute(EAttribute::Intelligence);
+		const float FindChance = XWExploration::GetCheckChance(Wit - Gate);
+		const bool bFound = RollFraction(World) < FindChance;
+		FString Detail = XWText::Fmt(TEXT("Explore.Leaf.Entrance"), TEXT("Value"), XWText::Num(Wit, 1), TEXT("Percent"), XWText::Num(FindChance * 100.0f),
+			TEXT("Result"), XWText::Get(bFound ? TEXT("Explore.Leaf.Found") : TEXT("Explore.Leaf.NotFound")));
+		if (!bFound)
+		{
+			World.Exploration.Leaves[Index].Explorer = FPersonHandle();   // 图留着，明年再来
+			if (Kind->LostChance > 0.0f && World.GetRandom(EXWRandom::Exploration).FRandRange(0.0f, 100.0f) < Kind->LostChance)
+			{
+				World.Exploration.Lost.AddUnique(Site.Explorer);   // 迷路（汇总-数据草稿 B6-7）
+				Detail += XWText::Str(TEXT("Explore.Leaf.Strayed"));
+			}
+			UE_LOG(LogTemp, Log, TEXT("[XW] %s could not find the way into a fallen leaf place (%s). %s"), *Person->Name, *Site.Kind.ToString(), *Detail);
+			NoteLeaf(World, Site.Explorer, Site.Tile, 0, FString());
+			return;
+		}
+
+		// ② 挖：类型的四维
 		const float Attr = AttributeAverage(*Person, Kind->Attributes);
-		const float Chance = XWExploration::GetCheckChance(Attr - LP.ThresholdPerDifficulty * (Site.Difficulty - 1));
+		const float Chance = XWExploration::GetCheckChance(Attr - Gate);
 		const bool bGot = RollFraction(World) < Chance;
-		FString Detail = XWText::Fmt(TEXT("Explore.Leaf.Check"), TEXT("Kind"), FText::FromString(Kind->DisplayName), TEXT("Value"), XWText::Num(Attr, 1),
+		Detail += XWText::Fmt(TEXT("Explore.Leaf.Check"), TEXT("Kind"), FText::FromString(Kind->DisplayName), TEXT("Value"), XWText::Num(Attr, 1),
 			TEXT("Percent"), XWText::Num(Chance * 100.0f), TEXT("Result"), XWText::Get(bGot ? TEXT("Explore.Leaf.Passed") : TEXT("Explore.Leaf.Failed")));
 
 		auto Finish = [&World, &Site, Index]()
@@ -720,7 +745,7 @@ namespace
 
 		if (!bGot)
 		{
-			// 没过：什么都没拿到；有的类型还要掉神性（冰隙、崖巢；沼泽按几率掉 难度 × 坏事那份）
+			// 没挖到：有的类型掉神性（冰隙、崖巢、沼泽；沼泽原来染瘟疫 / 坏事，B6-11 换成掉神性）
 			if (Kind->FailDivinity > 0.0f)
 			{
 				const float Lost = FMath::Min(Kind->FailDivinity, FMath::Max(0.0f, Person->GetHeldDivinity()));
@@ -729,21 +754,15 @@ namespace
 				if (Person->GetHeldDivinity() <= 0.0f) { Person->bIncapacitated = true; }
 				Detail += XWText::Fmt(TEXT("Explore.Leaf.Lost"), TEXT("Amount"), XWText::Num(Lost));
 			}
-			if (Kind->HurtChance > 0.0f && World.GetRandom(EXWRandom::Exploration).FRandRange(0.0f, 100.0f) < Kind->HurtChance)   // 沼泽：原来染瘟疫，2026-11-08 改成探索的坏事（D4-4）
-			{
-				const float Lost = FMath::Min(XWExploration::GetParams().BadDivinityPerDifficulty * Site.Difficulty, FMath::Max(0.0f, Person->GetHeldDivinity() - 1.0f));
-				Person->BoundReason -= Lost;
-				Person->WoundedTroops += Lost;
-				Detail += XWText::Fmt(TEXT("Explore.Leaf.Lost"), TEXT("Amount"), XWText::Num(Lost));
-			}
 			UE_LOG(LogTemp, Log, TEXT("[XW] %s searched a fallen leaf place (%s): found nothing. %s"), *Person->Name, *Site.Kind.ToString(), *Detail);
 			NoteLeaf(World, Site.Explorer, Site.Tile, 0, FString());
 			Finish();
 			return;
 		}
 
-		// 开几件（L9c 信徒过半）：第一件看那一格的地形，第二件起换一种（首都库里最少的那种），各掷各的品级；星「观星者」多开几件（FallenLeafPieces，L9c 增强挂星）
-		const int32 Pieces = FMath::Max(1, LP.AppeasementsPerSite + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCiv(Person->Civilization), TEXT("FallenLeafPieces")).Flat));
+		// 开几件：底子 + 他出发那座城的探查所多开的（人的效果 FallenLeafPieces，原星「寻叶之术」B6-15 挪到楼）+ 招叶时隐修院多的；
+		// 第一件看那一格的地形，第二件起换一种（首都库里最少的那种），各掷各的品级（招叶时点了禁 3 的高几档）
+		const int32 Pieces = FMath::Max(1, LP.AppeasementsPerSite + FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfPerson(Site.Explorer), TEXT("FallenLeafPieces")).Flat) + Site.BonusPieces);
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(Person->Civilization);
 		TArray<FName> Kinds;
 		TArray<FString> Found;
@@ -754,7 +773,8 @@ namespace
 			if (Piece.IsNone()) { Piece = XWAppeasementKinds::FindForTile(World.GetMap().GetTile(Site.Tile)); }
 			if (Piece.IsNone()) { Piece = FName(TEXT("Appeasement.Generic")); }
 			Kinds.Add(Piece);
-			const EAppeasementTier Tier = XWExploration::PickLeafTier(World, Site.Tile, Site.Kind, Site.Difficulty, RollFraction(World));
+			const EAppeasementTier Rolled = XWExploration::PickLeafTier(World, Site.Tile, Site.Kind, Site.Difficulty, RollFraction(World));
+			const EAppeasementTier Tier = (EAppeasementTier)FMath::Clamp((int32)Rolled + Site.BonusTier, 0, (int32)EAppeasementTier::Num - 1);
 			Found.Add(XWItems::Describe(World, GiveAppeasement(World, Person->Civilization, Site.Tile, Tier, Piece)));
 		}
 		const FString What = FString::Join(Found, TEXT(", "));
@@ -765,24 +785,65 @@ namespace
 
 	void TickLeaves(FXWWorld& World)
 	{
-		// ⚠️ 按生成顺序 —— 确定性。结算会删掉当前这一处，所以删了就不前进
+		// ⚠️ 按生成顺序 —— 确定性。挖完会删掉当前这一处，所以删了就不前进
 		for (int32 Index = 0; Index < World.Exploration.Leaves.Num(); )
 		{
 			FLeafSite& Site = World.Exploration.Leaves[Index];
-			if (Site.Map.IsSet() && !World.Items.Find(Site.Map)) { Site.Map = FItemHandle(); Site.Explorer = FPersonHandle(); Site.ExploreTurns = 0; }   // 图没了（城被毁、道具被销毁）：等下一卷图
+			if (Site.Map.IsSet() && !World.Items.Find(Site.Map)) { Site.Map = FItemHandle(); Site.Explorer = FPersonHandle(); }   // 图没了（城被毁、道具被销毁）：等下一卷图
 			if (!Site.Explorer.IsSet()) { ++Index; continue; }
 			const FPerson* Person = World.GetEntities().FindPerson(Site.Explorer);
 			if (!Person || Person->IsIncapacitated() || !Person->IsOnMap() || Person->TileIndex != Site.Tile)
 			{
 				Site.Explorer = FPersonHandle();   // 人走开或倒下：这次探查作废
-				Site.ExploreTurns = 0;
 				++Index;
 				continue;
 			}
-			if (++Site.ExploreTurns < LeafParams().ExploreTurnsNeeded + Site.ExtraTurns) { ++Index; continue; }
-			ResolveLeaf(World, Index);
+			const int32 Before = World.Exploration.Leaves.Num();
+			ResolveLeaf(World, Index);   // 站到这一格的那一年就判（B6-11：原来要站满两回合）
+			if (World.Exploration.Leaves.Num() == Before) { ++Index; }   // 没找到入口：这一处还在
 		}
+	}
 
+	/**
+	 * 征兆（2.0 落地 B6-10，世界构造第十节「安抚物怎么得到」第 3 条）：每处新落的叶子，`OmenRadius` 格内的城里住着的人、
+	 * 地图上路过的人按智力各掷一次（判定成功率 × `OmenSeeShare`）；第一个看见的人，他那国拿到这一处的宝图（进首都库）。
+	 * 一年一次：每处新叶子 × 附近的人，可以不计
+	 */
+	void TickOmens(FXWWorld& World, int32 FirstNew)
+	{
+		const FFallenLeafParams& LP = LeafParams();
+		const FHexGrid& Grid = World.GetGrid();
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetAllCities(Cities);   // 登记序：确定
+		for (int32 I = FMath::Max(0, FirstNew); I < World.Exploration.Leaves.Num(); ++I)
+		{
+			if (World.Exploration.Leaves[I].Map.IsSet()) { continue; }
+			const int32 Tile = World.Exploration.Leaves[I].Tile;
+			TArray<FPersonHandle> Seers;
+			for (FCityHandle C : Cities)
+			{
+				const FCity* City = World.GetCities().Find(C);
+				if (City && Grid.GetDistance(City->CenterTile, Tile) <= LP.OmenRadius) { Seers.Append(City->Citizens); }
+			}
+			World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)
+			{
+				if (P.IsOnMap() && !P.IsMonster() && P.Civilization.IsSet() && Grid.GetDistance(P.TileIndex, Tile) <= LP.OmenRadius) { Seers.AddUnique(H); }
+			});
+			for (FPersonHandle H : Seers)
+			{
+				const FPerson* P = World.GetEntities().FindPerson(H);
+				if (!P || P->IsMonster() || !P->Civilization.IsSet()) { continue; }
+				const float See = XWExploration::GetCheckChance(P->GetEffectiveAttribute(EAttribute::Intelligence)) * LP.OmenSeeShare;
+				if (World.GetRandom(EXWRandom::Exploration).FRand() >= See) { continue; }
+				const FCityHandle Capital = World.GetCities().GetCapitalOf(P->Civilization);
+				if (!Capital.IsSet() || !HasRoom(World, Capital)) { continue; }
+				if (XWExploration::CreateMapAt(World, Capital, Tile).IsSet())
+				{
+					UE_LOG(LogTemp, Log, TEXT("[XW] %s saw an omen of a fallen leaf at tile %d; a treasure map goes to the capital"), *P->Name, Tile);
+					break;
+				}
+			}
+		}
 	}
 
 	/**
@@ -798,6 +859,7 @@ namespace
 		if (Year < P.LeafFirstYear || Year <= World.Exploration.LastLeafYear) { return; }
 		World.Exploration.LastLeafYear = Year;
 		const int32 Placed = XWExploration::DropLeaves(World);
+		TickOmens(World, World.Exploration.Leaves.Num() - Placed);   // 新落的几处在表尾（满了先撤的是表头）
 		UE_LOG(LogTemp, Log, TEXT("[XW] Year %d: %d fallen leaf places dropped, %d on the map"), Year, Placed, World.Exploration.Leaves.Num());
 	}
 }
@@ -1119,18 +1181,70 @@ float GetFeudDanger(const FXWWorld& World, FPersonHandle Leader, const TArray<FP
 
 FName GetMapDefId() { return FName(TEXT("TreasureMap")); }
 
-FName GetAppeasementResultId() { return FName(TEXT("Appeasement")); }
+FName GetLeafCallResultId() { return FName(TEXT("LeafCall")); }
 
-FItemHandle CondenseAppeasement(FXWWorld& World, FCityHandle CityHandle)
+int32 CallLeaves(FXWWorld& World, FCityHandle CityHandle, FPersonHandle Host)
 {
 	const FCity* City = World.GetCities().Find(CityHandle);
-	const FCityHandle Capital = City ? World.GetCities().GetCapitalOf(City->Civilization) : FCityHandle();
-	if (!HasRoom(World, Capital)) { return FItemHandle(); }
-	FName Kind = PickScarceKind(World, Capital, {});
-	if (Kind.IsNone()) { Kind = FName(TEXT("Appeasement.Generic")); }
-	FItemInstance Item = XWAppeasement::MakeAtTier(Kind, XWAppeasement::RollTier(1, World.GetRandom(EXWRandom::Exploration)));
-	Item.StoredReason = World.GetReasonPool().Withdraw(Item.StoredReason);   // 守恒：从犹格池划
-	return XWItems::PlaceInstance(World, MoveTemp(Item), FItemLocation::InCity(Capital));
+	const FCivilization* Civ = City ? World.GetEntities().FindCivilization(City->Civilization) : nullptr;
+	if (!City || !Civ) { return 0; }
+	const FExplorationParams& P = GetParams();
+	const bool bPlus = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("LeafCallingPlus"), Civ->Progress, World.GetTrees());   // 禁 3「唤叶之仪」
+	const int32 Count = FMath::Max(1, P.CondensePieces) + (bPlus ? P.LeafCallBonusSites : 0);
+	const int32 BonusPieces = FMath::Max(0, FMath::RoundToInt(XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("CondensePieces")).Flat));   // 隐修院
+	const FCivilizationHandle CivHandle = City->Civilization;
+	const FWorldMap& Map = World.GetMap();
+	const TArray<int32>& Root = World.GetGenResult().TreeRootTiles;
+	TArray<int32> Tiles;
+	TArray<float> Weights;
+	for (int32 T = 0; T < Map.GetTileCount(); ++T)   // 格号序 —— 确定；本国领土里、对得上一种落叶、没被占的格
+	{
+		const FCity* Owner = World.GetCities().Find(World.GetCities().GetTileOwner(T));
+		if (!Owner || Owner->Civilization != CivHandle || Owner->CenterTile == T) { continue; }
+		if (Root.Contains(T) || Map.GetTile(T).Landmark.IsValid() || LeafTaken(World, T) || GetLeafKindAt(World, T).IsNone()) { continue; }
+		const FLeafRing* Ring = RingAt(TreeDistance(World, T));
+		if (!Ring || Ring->TileWeight <= 0.0f) { continue; }
+		Tiles.Add(T);
+		Weights.Add(Ring->TileWeight);
+	}
+	FRandomStream& Stream = World.GetRandom(EXWRandom::Exploration);
+	int32 Placed = 0;
+	for (int32 N = 0; N < Count && Tiles.Num() > 0; ++N)
+	{
+		while (Tiles.Num() > 0)
+		{
+			float Total = 0.0f;
+			for (float W : Weights) { Total += W; }
+			float Roll = Stream.FRand() * Total;
+			int32 Pick = Tiles.Num() - 1;
+			for (int32 I = 0; I < Tiles.Num(); ++I) { Roll -= Weights[I]; if (Roll < 0.0f) { Pick = I; break; } }
+			const int32 T = Tiles[Pick];
+			Tiles.RemoveAt(Pick);
+			Weights.RemoveAt(Pick);
+			bool bNear = false;
+			for (const FLeafSite& S : World.Exploration.Leaves) { if (World.GetGrid().GetDistance(T, S.Tile) < P.LeafMinSpacing) { bNear = true; break; } }
+			if (bNear) { continue; }
+			const int32 Index = PlaceLeaf(World, T, NAME_None, 0);
+			if (Index == INDEX_NONE) { continue; }
+			World.Exploration.Leaves[Index].BonusPieces = BonusPieces;
+			World.Exploration.Leaves[Index].BonusTier = bPlus ? P.LeafCallBonusTier : 0;
+			CreateMapAt(World, CityHandle, T);   // 直接给主持的人一张宝图（进本国首都库）
+			++Placed;
+			break;
+		}
+	}
+	const FPerson* H = World.GetEntities().FindPerson(Host);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s called the tree at %s: %d fallen leaf places in its land"), H ? *H->Name : TEXT("?"), *City->Name, Placed);
+	return Placed;
+}
+
+void HoldLost(FXWWorld& World)
+{
+	for (FPersonHandle H : World.Exploration.Lost)
+	{
+		if (FPerson* P = World.GetEntities().FindPerson(H)) { P->MovementLeft = 0.0f; }
+	}
+	World.Exploration.Lost.Reset();
 }
 
 float GetCheckChance(float Attribute) { const FExplorationParams& P = XWParams::Get<FExplorationParams>(); return FMath::Clamp((Attribute - P.CheckAttrBase) / P.CheckAttrSpan, P.CheckChanceMin, P.CheckChanceMax); }
@@ -1197,16 +1311,10 @@ FItemHandle CreateMap(FXWWorld& World, FCityHandle CityHandle)
 		const int32 D = World.GetGrid().GetDistance(City->CenterTile, S.Tile);
 		if (D < BestD) { BestD = D; Best = S.Tile; }
 	}
-	if (Best == INDEX_NONE)   // 没有就照原来挖宝的规则，在城附近落一处新的
+	if (Best == INDEX_NONE)   // 感应不到：附近没有还没人知道的落叶（2.0 落地 B6-10：不再凭空在城附近落一处，落叶只从树上落）
 	{
-		TArray<int32> Candidates;
-		CollectCandidates(World, CityHandle, /*bTaken*/ false, Candidates);
-		if (Candidates.Num() == 0)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("[XW] %s has no reachable fallen leaf place within %d tiles; hidden oracle cannot be issued"), *City->Name, LeafParams().SearchRadius);
-			return FItemHandle();
-		}
-		Best = Candidates[World.GetRandom(EXWRandom::Exploration).RandRange(0, Candidates.Num() - 1)];
+		UE_LOG(LogTemp, Log, TEXT("[XW] %s sensed no unknown fallen leaf place within %d tiles"), *City->Name, LeafParams().SearchRadius);
+		return FItemHandle();
 	}
 	const FItemHandle Map = CreateMapAt(World, CityHandle, Best);
 	if (Map.IsSet()) { UE_LOG(LogTemp, Log, TEXT("[XW] %s obtained a hidden oracle pointing to tile %d"), *City->Name, Best); }
@@ -1237,13 +1345,7 @@ EExploreResult StartLeaf(FXWWorld& World, FPersonHandle PersonHandle, FItemHandl
 {
 	if (const EExploreResult Check = CanStartLeaf(World, PersonHandle, Map); Check != EExploreResult::Ok) { return Check; }
 	FLeafSite& Site = *World.Exploration.Leaves.FindByPredicate([Map](const FLeafSite& S) { return S.Map == Map; });
-	if (Site.Explorer != PersonHandle)
-	{
-		Site.Explorer = PersonHandle;
-		Site.ExploreTurns = 0;
-		const FFallenLeafKindDef* Kind = FindLeafKind(Site.Kind);   // 沙海：可能迷路，多站一回合
-		Site.ExtraTurns = Kind && Kind->LostChance > 0.0f && World.GetRandom(EXWRandom::Exploration).FRandRange(0.0f, 100.0f) < Kind->LostChance ? 1 : 0;
-	}
+	Site.Explorer = PersonHandle;   // 这一年就判（B6-11）；迷路改在找入口没过时掷
 	return EExploreResult::Ok;
 }
 
