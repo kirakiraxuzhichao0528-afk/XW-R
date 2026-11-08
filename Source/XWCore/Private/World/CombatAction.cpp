@@ -418,7 +418,6 @@ float ComputeHit(FXWWorld& World, FPersonHandle A, FPersonHandle B, float Rate, 
 			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); })   // 装备词条（6g-2）
 		* XWSkillEffects::GetPassiveDamageMultiplier(PA->MutationAffixes.GetData(), PA->MutationAffixes.Num(), /*bDealt*/ true, Kind, Source,
 			[&World, A, PB](const FOpCondition& C) { return PassiveCondHolds(World, A, *PB, C); });   // 天使的异化（6d）
-	Damage *= XWRomance::GetDamageDealtFactor(World, A, B) * XWRomance::GetDamageTakenFactor(World, B);   // 战场上的感情（第一版落地 L6）：为爱人出气、狂怒；朋友结义挡伤
 	Damage *= XWMorale::GetDamageFactor(World, A);   // 振奋（第一版落地 L7b）：身边有人振奋，加伤几回合
 	Damage *= XWAptitude::GetSynergyDealt(World, A, Source == EDamageFilter::PursuitSkill, Source == EDamageFilter::ActiveSkill)   // 武器 × 术式类别（L9c 配装）
 		* XWAptitude::GetSynergyTaken(World, B);

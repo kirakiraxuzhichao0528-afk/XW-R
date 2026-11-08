@@ -124,7 +124,6 @@ KinSlayerDespair,Death,Other,Self,Despair,60,KinSlayer,,Other
 DeathHatredCherished,Death,Mourners,Other,Hatred,20,Cherished,
 ExecutedHatredCherished,Executed,Mourners,Other,Hatred,20,Cherished,
 SacrificeResentSoulmate,Sacrifice,Mourners,King,Hatred,10,Soulmate,
-StruckCount,Attacked,Subject,Other,Count.Struck,1,,0
 EdictSummonAffection,EdictDone.Summon,Subject,CivKing,Affection,5,,
 EdictSummonAttended,EdictDone.Summon,Subject,CivKing,Count.Attended,1,,
 EdictRewardAttended,EdictDone.Reward,Subject,CivKing,Count.Attended,1,,

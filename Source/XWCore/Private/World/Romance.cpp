@@ -556,30 +556,9 @@ namespace
 		}
 	}
 
-	/** 倒下：在场的恋人、挚爱记「眼看着倒下」（这一回合狂怒）；王更替：规则兜底的新王清算前朝宠臣 */
+	/** 王更替：规则兜底的新王清算前朝宠臣（战场情爱的「眼看着倒下」2.0 落地 B4-7 删） */
 	void OnRomanceEvent(FXWWorld& World, const FWorldEvent& Event)
 	{
-		if (Event.Kind == EWorldEventKind::Downed)
-		{
-			const FPerson* Fallen = RomAlive(World, Event.Person);
-			if (!Fallen || !Fallen->IsOnMap()) { return; }
-			const int32 Radius = XWParams::Get<FBondsParams>().ComradeRadius;
-			TArray<FNetNode> Who;
-			for (const TCHAR* Kind : { TEXT("Lover"), TEXT("Soulmate") })
-			{
-				TArray<FNetNode> Found;
-				XWNetwork::FindSubjectsToward(World, FNetNode::Of(Event.Person), Kind, Found);
-				for (const FNetNode& N : Found) { Who.AddUnique(N); }
-			}
-			Who.Sort();
-			for (const FNetNode& N : Who)
-			{
-				const FPerson* P = RomAlive(World, N.AsPerson());
-				if (!P || !P->IsOnMap() || P->IsIncapacitated() || World.GetGrid().GetDistance(P->TileIndex, Fallen->TileIndex) > Radius) { continue; }
-				XWNetwork::AddCount(World, N, FNetNode::Of(Event.Person), TEXT("SawFall"));
-			}
-			return;
-		}
 		if (Event.Kind == EWorldEventKind::Chronicle && (EChronicleKind)Event.ChronicleKind == EChronicleKind::KingChanged && Event.Civ.IsSet() && !World.IsPlayerControlled(Event.Civ))
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(Event.Civ);
@@ -764,46 +743,6 @@ void BreakOath(FXWWorld& World, FPersonHandle Breaker, FPersonHandle Other)
 	XWNetwork::SetLabel(World, FNetNode::Of(Breaker), TEXT("SwornSibling"), FNetNode::Of(Other), false, TEXT("OathBroken"));
 	XWNetwork::Add(World, FNetNode::Of(Other), TEXT("Hatred"), FNetNode::Of(Breaker), RP().OathBrokenResentment, TEXT("OathBroken"), FNetNode::Of(Breaker));
 	RomNote(World, EWorldEventKind::OathBroken, Breaker, Other);
-}
-
-float GetDamageDealtFactor(const FXWWorld& World, FPersonHandle A, FPersonHandle B)
-{
-	const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(A));
-	if (!Book) { return 1.0f; }
-	const int32 Turn = World.GetCurrentTurn();
-	const int32 Keep = FMath::Max(1, World.CombatParams.DisengageTurns);
-	float Pct = 0.0f;
-	for (const FRelationTie& Tie : Book->Ties)
-	{
-		const FPersonHandle L = Tie.Target.AsPerson();
-		if (!L.IsSet()) { continue; }
-		const FRelationCounter* Saw = Tie.Counters.FindByPredicate([](const FRelationCounter& X) { return X.Id == TEXT("SawFall"); });
-		if (Saw && Saw->Count > 0 && Saw->LastTurn == Turn) { Pct = FMath::Max(Pct, RP().BattleFuryPct); }   // 爱的人在面前倒下：狂怒
-		if (!Tie.HasLabel(TEXT("Lover")) && !Tie.HasLabel(TEXT("Soulmate"))) { continue; }
-		const int32 Struck = RomCounterTurn(World, L, B, TEXT("Struck"));
-		if (Struck != INDEX_NONE && Turn - Struck < Keep) { Pct = FMath::Max(Pct, Tie.HasLabel(TEXT("Soulmate")) ? RP().BattleSoulmatePct : RP().BattleLoverPct); }
-	}
-	return 1.0f + Pct / 100.0f;
-}
-
-float GetDamageTakenFactor(const FXWWorld& World, FPersonHandle B)
-{
-	const FPerson* PB = RomAlive(World, B);
-	const FRelationBook* Book = PB && PB->IsOnMap() ? XWNetwork::FindBook(World, FNetNode::Of(B)) : nullptr;
-	if (!Book) { return 1.0f; }
-	const int32 Turn = World.GetCurrentTurn();
-	const int32 Keep = FMath::Max(1, World.CombatParams.DisengageTurns);
-	float Pct = 0.0f;
-	for (const FRelationTie& Tie : Book->Ties)
-	{
-		const bool bSworn = Tie.HasLabel(TEXT("SwornSibling"));
-		if (!bSworn && !Tie.HasLabel(TEXT("Friend")) && !Tie.HasLabel(TEXT("BestFriend"))) { continue; }
-		const FPerson* G = RomAlive(World, Tie.Target.AsPerson());
-		if (!G || !G->IsOnMap() || G->IsIncapacitated() || G->Civilization != PB->Civilization || G->LastEngagedTurn == INDEX_NONE || Turn - G->LastEngagedTurn >= Keep) { continue; }
-		if (World.GetGrid().GetDistance(G->TileIndex, PB->TileIndex) > 1) { continue; }
-		Pct = FMath::Max(Pct, bSworn ? RP().BattleSwornGuardPct : RP().BattleFriendGuardPct);
-	}
-	return FMath::Max(0.0f, 1.0f - Pct / 100.0f);
 }
 
 void TickYear(FXWWorld& World)

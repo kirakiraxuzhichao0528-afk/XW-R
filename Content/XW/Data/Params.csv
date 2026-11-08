@@ -733,11 +733,6 @@ Romance,HoneytrapLove,40.0,美人计办成：对象对派去的人爱慕 +
 Romance,SeducedChance,0.1855,美人计弄假成真（用户定 6 甲）：每回合派去的人爱慕对象 + SeducedLove 的几率（2.0 落地 B0：一回合一年，原 0.05，几率按年）
 Romance,SeducedLove,10.0,见上
 Romance,SeducedDefectLine,60.0,弄假成真：爱到这个倒向对方（一律不听令）
-Romance,BattleLoverPct,10.0,战场：同一场仗里打了恋人的敌人（那人打过他的恋人），伤害 +%
-Romance,BattleSoulmatePct,20.0,战场：打了挚爱的敌人，伤害 +%
-Romance,BattleFriendGuardPct,5.0,战场：朋友 / 挚友在身边（相邻、也在交战），受到的伤害 −%
-Romance,BattleSwornGuardPct,10.0,战场：结义兄弟在身边，受到的伤害 −%
-Romance,BattleFuryPct,30.0,战场：爱的人（恋人、挚爱）在身边倒下，这一回合伤害 +%
 Family,DowryOfficial,50,聘礼与嫁妆（第一版落地 L6，用户定 5 乙）：两人里身份高的那一档 —— 二级职位以上；自配的由两家族长各给自家的新人（出不起出到 0），赐婚由国库给两人各一份
 Family,DowryRoyal,200,聘礼与嫁妆：王族（王、王的子女、兄弟姐妹）
 Family,ChildFaithMin,0.5,孩子从父母那里继承的信仰度不到这么多就不记（L9c-E1 从代码挪来，数不变）

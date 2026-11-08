@@ -1202,8 +1202,6 @@ RelationCounters.Attended.Name,受王垂青
 RelationCounters.Neglected.Name,被冷落的年数
 RelationCounters.Bereaved.Name,丧失挚爱或兄弟
 RelationCounters.Vengeance.Name,血仇未报
-RelationCounters.Struck.Name,打过
-RelationCounters.SawFall.Name,目睹濒死
 RelationCounters.Seduced.Name,弄假成真
 Interests.Attract.Male.Name,男性
 Interests.Attract.Female.Name,女性

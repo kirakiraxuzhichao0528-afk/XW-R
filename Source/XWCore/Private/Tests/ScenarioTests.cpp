@@ -2411,13 +2411,6 @@ namespace XWScenario
 			if (S.TryGetStringField(TEXT("Cherished"), Cherished) && XWRomance::GetMostCherished(Run.World, A) != Run.Get(Cherished)) { Run.Fail(Index, Who + TEXT(" most cherished is not ") + Cherished); }
 			return true;
 		}
-		if (Check == TEXT("Damage"))   // {"Check":"Damage","Who":"打人的","Target":"挨打的","Dealt":1.1,"Taken":0.95}
-		{
-			double Want = 0.0;
-			if (S.TryGetNumberField(TEXT("Dealt"), Want) && !FMath::IsNearlyEqual(XWRomance::GetDamageDealtFactor(Run.World, Run.Get(Who), Other()), (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("dealt factor expected %.3f, got %.3f"), Want, XWRomance::GetDamageDealtFactor(Run.World, Run.Get(Who), Other()))); }
-			if (S.TryGetNumberField(TEXT("Taken"), Want) && !FMath::IsNearlyEqual(XWRomance::GetDamageTakenFactor(Run.World, Other()), (float)Want, 0.001f)) { Run.Fail(Index, FString::Printf(TEXT("taken factor expected %.3f, got %.3f"), Want, XWRomance::GetDamageTakenFactor(Run.World, Other()))); }
-			return true;
-		}
 		if (Check == TEXT("Adoptive"))   // {"Check":"Adoptive","Who":"孩子","Target":"养父母","Is":true}
 		{
 			TArray<FPersonHandle> Parents;

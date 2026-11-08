@@ -1151,8 +1151,6 @@ RelationCounters.Attended.Name,王の目に留まる
 RelationCounters.Neglected.Name,冷遇された年数
 RelationCounters.Bereaved.Name,最愛か兄弟を失う
 RelationCounters.Vengeance.Name,晴らせぬ血の仇
-RelationCounters.Struck.Name,打ちかかった
-RelationCounters.SawFall.Name,倒れるのを目の当たりに
 RelationCounters.Seduced.Name,ミイラ取りがミイラに
 Interests.Attract.Male.Name,男性
 Interests.Attract.Female.Name,女性

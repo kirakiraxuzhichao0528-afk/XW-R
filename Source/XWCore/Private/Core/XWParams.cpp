@@ -950,11 +950,6 @@ namespace
 		V.Field(TEXT("SeducedLove"), P.SeducedLove);
 		V.Field(TEXT("SeducedDefectLine"), P.SeducedDefectLine);
 		V.Field(TEXT("HostageFear"), P.HostageFear);
-		V.Field(TEXT("BattleLoverPct"), P.BattleLoverPct);
-		V.Field(TEXT("BattleSoulmatePct"), P.BattleSoulmatePct);
-		V.Field(TEXT("BattleFriendGuardPct"), P.BattleFriendGuardPct);
-		V.Field(TEXT("BattleSwornGuardPct"), P.BattleSwornGuardPct);
-		V.Field(TEXT("BattleFuryPct"), P.BattleFuryPct);
 	}
 
 	void Visit(FBondsParams& P, FXWParamVisitor& V)

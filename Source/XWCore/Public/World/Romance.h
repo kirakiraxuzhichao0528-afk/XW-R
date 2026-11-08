@@ -80,12 +80,6 @@ struct FRomanceParams
 	float SeducedDefectLine = 60.0f;
 	/** 以情为质：被扣住在乎的人，他对王畏惧 +（放了退回去；事件表 EdictHostageFear 是同一个数） */
 	float HostageFear = 20.0f;
-	/** 战场：打了他爱的人的敌人，伤害 +%（恋人 / 挚爱）；朋友 / 结义相邻挡伤 −%；爱的人在面前倒下，这一回合伤害 +% */
-	float BattleLoverPct = 10.0f;
-	float BattleSoulmatePct = 20.0f;
-	float BattleFriendGuardPct = 5.0f;
-	float BattleSwornGuardPct = 10.0f;
-	float BattleFuryPct = 30.0f;
 };
 
 namespace XWRomance
@@ -124,10 +118,6 @@ namespace XWRomance
 
 	// --- 战场（L6-6）---
 
-	/** A 打 B 的伤害倍数：B 打过 A 爱的人（恋人 / 挚爱）、A 刚看着爱的人倒下 */
-	XWCORE_API float GetDamageDealtFactor(const FXWWorld& World, FPersonHandle A, FPersonHandle B);
-	/** B 挨打的倍数：朋友 / 结义在身边挡着 */
-	XWCORE_API float GetDamageTakenFactor(const FXWWorld& World, FPersonHandle B);
 
 	// --- 结算 ---
 
