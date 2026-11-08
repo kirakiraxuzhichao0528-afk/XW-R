@@ -938,7 +938,7 @@ static void ListNeutralSkills(const TArray<FString>& Args)
 			continue;
 		}
 		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s | %s, range %s, %s, %s | %s | %s"),
-			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, *Def.Id.ToString(), GetSkillKindName(Def.Kind),
+			GetSkillGradeName(Def.Grade), *Def.Name, *Def.School.ToString(), *Def.Id.ToString(), GetSkillKindName(Def.Kind),
 			Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling);
 	}
@@ -957,7 +957,7 @@ static void ListSignatureSkills(const TArray<FString>& Args)
 		if (Args.Num() > 0 && Args[0] != GetSkillGradeId(Def.Grade)) { continue; }
 		++Shown;
 		UE_LOG(LogTemp, Display, TEXT("[XW.Skill] %s %s (%s) | %s%s, range %s, %s, %s | %s | %s%s"),
-			GetSkillGradeName(Def.Grade), *Def.Name, *Def.SourceName, GetSkillKindName(Def.Kind),
+			GetSkillGradeName(Def.Grade), *Def.Name, *Def.School.ToString(), GetSkillKindName(Def.Kind),
 			Def.Duration == INDEX_NONE ? TEXT("") : *FString::Printf(TEXT(" (%d turns)"), Def.Duration),
 			Def.Range == INDEX_NONE ? TEXT("—") : *FString::FromInt(Def.Range),
 			*Def.Target, *Def.Chance, *Def.Effect, *Def.Scaling,

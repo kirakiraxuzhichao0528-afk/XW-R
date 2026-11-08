@@ -75,12 +75,12 @@ namespace
 	TArray<FName>& GodPlaystyles() { static TArray<FName> Table; return Table; }
 
 	/** 神赐打法（`Playstyles.csv`，第 4 步 4e-3）：行序 = 晋升弹窗里的顺序 */
-	struct FPlaystyleRow { FName Id; FName Pathway; };
+	struct FPlaystyleRow { FName Id; FName Pathway; FName School; };   // 流派 2.0 落地 B6-18
 	TArray<FPlaystyleRow>& Playstyles() { static TArray<FPlaystyleRow> Table; return Table; }
 
 	void LoadPlaystyles(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("Pathway") };
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Pathway"), TEXT("School") };
 		TArray<FPlaystyleRow> Out;
 		FXWCsvTable Table;
 		XWData::LoadCsv(TEXT("Playstyles.csv"), Required, Table, OutErrors);
@@ -90,13 +90,14 @@ namespace
 			FPlaystyleRow R;
 			R.Id = FName(*Table.Get(Row, CId));
 			R.Pathway = FName(*Table.Get(Row, CPathway));
+			R.School = FName(*Table.Get(Row, Table.FindColumn(TEXT("School"))));
+			if (!XWNeutralSkills::IsSchoolId(R.School)) { OutErrors.Add(FString::Printf(TEXT("%s unknown school \"%s\""), *Table.Where(Row, TEXT("School")), *R.School.ToString())); continue; }
 			if (R.Id.IsNone() || Out.ContainsByPredicate([&R](const FPlaystyleRow& O) { return O.Id == R.Id; }))
 			{
 				OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate playstyle"), *Table.Where(Row, TEXT("Id"))));
 				continue;
 			}
 			if (!XWPantheonContent::FindPathway(R.Pathway)) { OutErrors.Add(FString::Printf(TEXT("%s no pathway \"%s\""), *Table.Where(Row, TEXT("Pathway")), *R.Pathway.ToString())); continue; }
-			XWData::Text(TEXT("Playstyles"), R.Id.ToString(), TEXT("Name"), &OutErrors);
 			Out.Add(R);
 		}
 		Playstyles() = MoveTemp(Out);
@@ -145,7 +146,8 @@ namespace
 			FNeutralSkillDef N;
 			N.Id = Def.Id;
 			N.Name = Def.Name;
-			N.SourceName = Def.SourceName;
+			N.School = Def.School;
+			N.Link = Def.Link;
 			N.Grade = Def.Grade;
 			N.Kind = Def.Kind;
 			N.Range = Def.Range;
@@ -163,9 +165,9 @@ namespace
 	/** 读表 + 校验；出错的行不收（硬失败不回退：不拿代码里的东西顶上） */
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("SourceName"), TEXT("Grade"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Grade"),
 			TEXT("Kind"), TEXT("Range"), TEXT("Duration"),
-			TEXT("Pathway"), TEXT("Playstyle"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 SignatureSkills.<Id>.*（日语版 T-7b）
+			TEXT("Pathway"), TEXT("Playstyle"), TEXT("School"), TEXT("Link"), TEXT("Notes") };   // SourceName 2.0 落地 B6-18 删   // 名字、目标、发动率、效果、吃什么属性在文字表 SignatureSkills.<Id>.*（日语版 T-7b）
 		// 格子里写英文 Id（日语版 T-1a）
 		TArray<FString> Grades, Kinds;
 		for (int32 I = 0; I < (int32)ESkillGrade::Num; ++I) { Grades.Add(GetSkillGradeId((ESkillGrade)I)); }
@@ -177,7 +179,7 @@ namespace
 		XWData::LoadCsv(GetFileName(), Required, Table, OutErrors);
 
 		const int32 CId = Table.FindColumn(TEXT("Id"));
-		const int32 CSource = Table.FindColumn(TEXT("SourceName")), CGrade = Table.FindColumn(TEXT("Grade"));
+		const int32 CGrade = Table.FindColumn(TEXT("Grade"));
 		const int32 CKind = Table.FindColumn(TEXT("Kind"));
 		const int32 CRange = Table.FindColumn(TEXT("Range"));
 		const int32 CDuration = Table.FindColumn(TEXT("Duration"));
@@ -242,7 +244,11 @@ namespace
 			}
 			else if (!Pathway.IsEmpty()) { OutErrors.Add(FString::Printf(TEXT("%s god skills need a playstyle"), *Table.Where(Row, TEXT("Playstyle")))); }
 
-			Def.SourceName = Table.Get(Row, CSource);
+			Def.School = FName(*Table.Get(Row, Table.FindColumn(TEXT("School"))));   // 空 = 跟打法（B6-18）
+			if (Def.School.IsNone() && !Def.Playstyle.IsNone() && PlaystyleIndex(Def.Playstyle) != INDEX_NONE) { Def.School = Playstyles()[PlaystyleIndex(Def.Playstyle)].School; }
+			if (!Def.School.IsNone() && !XWNeutralSkills::IsSchoolId(Def.School)) { OutErrors.Add(FString::Printf(TEXT("%s unknown school \"%s\""), *Table.Where(Row, TEXT("School")), *Def.School.ToString())); }
+			Def.Link = FName(*Table.Get(Row, Table.FindColumn(TEXT("Link"))));
+			if (!Def.Link.IsNone() && !XWNeutralSkills::IsLinkId(Def.Link)) { OutErrors.Add(FString::Printf(TEXT("%s unknown link \"%s\""), *Table.Where(Row, TEXT("Link")), *Def.Link.ToString())); }
 			Def.Target = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Target"));
 			Def.Chance = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Chance"));
 			Def.Effect = XWData::Text(TEXT("SignatureSkills"), Def.Id.ToString(), TEXT("Effect"));

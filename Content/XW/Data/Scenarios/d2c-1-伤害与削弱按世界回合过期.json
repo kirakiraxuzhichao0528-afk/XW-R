@@ -1,6 +1,9 @@
 {
- "Name": "d2c-1 流矢：伤害 + 力量 −1.5 挂 2 回合，按世界回合过期",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "d2c-1 心智崩解：伤害 + 力量、智力 −4.5 挂 2 回合，按世界回合过期（2.0 落地 B6-18 流矢不再削力量，换成心智崩解）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "People": [
   {
@@ -38,14 +41,14 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "Skill.200100",
+   "Skill": "Skill.200683",
    "Targets": [
     "乙"
    ]
   },
   {
    "Check": "Report",
-   "Executed": 2,
+   "Executed": 3,
    "NotWired": 0
   },
   {

@@ -30,8 +30,8 @@ namespace
 	/** 读表 + 校验；出错的行不收 */
 	void Load(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("SourceName"), TEXT("Grade"),
-			TEXT("Kind"), TEXT("Range"), TEXT("Notes") };   // 名字、目标、发动率、效果、吃什么属性在文字表 NeutralSkills.<Id>.*（日语版 T-7b）
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Grade"),
+			TEXT("Kind"), TEXT("Range"), TEXT("School"), TEXT("Link"), TEXT("Notes") };   // 率土原名 SourceName 2.0 落地 B6-18 删（用户定不留）；Origin 只是来历，不读   // 名字、目标、发动率、效果、吃什么属性在文字表 NeutralSkills.<Id>.*（日语版 T-7b）
 
 		TArray<FNeutralSkillDef> Out;
 		FXWCsvTable Table;
@@ -70,7 +70,10 @@ namespace
 				XWData::ParseInt(Table, Row, CRange, Def.Range, OutErrors);
 			}
 
-			Def.SourceName = Table.Get(Row, Table.FindColumn(TEXT("SourceName")));
+			Def.School = FName(*Table.Get(Row, Table.FindColumn(TEXT("School"))));
+			if (!XWNeutralSkills::IsSchoolId(Def.School)) { OutErrors.Add(FString::Printf(TEXT("%s must be Assault / Bulwark / Swift / Stratagem / General, got \"%s\""), *Table.Where(Row, TEXT("School")), *Def.School.ToString())); }
+			Def.Link = FName(*Table.Get(Row, Table.FindColumn(TEXT("Link"))));
+			if (!Def.Link.IsNone() && !XWNeutralSkills::IsLinkId(Def.Link)) { OutErrors.Add(FString::Printf(TEXT("%s unknown link \"%s\""), *Table.Where(Row, TEXT("Link")), *Def.Link.ToString())); }
 			Def.Target = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Target"));
 			Def.Chance = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Chance"));
 			Def.Effect = XWData::Text(TEXT("NeutralSkills"), Def.Id.ToString(), TEXT("Effect"));
@@ -102,6 +105,20 @@ namespace
 
 	FXWDataTableRegistrar GRegistrar(TEXT("NeutralSkills"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
 	FXWTextRefreshRegistrar GText([]() { for (FNeutralSkillDef& D : Storage()) { D.Name = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Name")); D.Target = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Target")); D.Chance = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Chance")); D.Effect = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Effect")); D.Scaling = XWData::Text(TEXT("NeutralSkills"), D.Id.ToString(), TEXT("Scaling")); } });   // 切语言时重填显示文字（日语版 T-7）
+}
+
+bool IsSchoolId(FName School)
+{
+	static const FName Ids[] = { FName(TEXT("Assault")), FName(TEXT("Bulwark")), FName(TEXT("Swift")), FName(TEXT("Stratagem")), FName(TEXT("General")) };
+	for (FName Id : Ids) { if (Id == School) { return true; } }
+	return false;
+}
+
+bool IsLinkId(FName Link)
+{
+	static const FName Ids[] = { FName(TEXT("ApplyBleed")), FName(TEXT("ApplyBurn")), FName(TEXT("ApplyControl")), FName(TEXT("ReadBleed")), FName(TEXT("ReadBurn")), FName(TEXT("ReadControl")), FName(TEXT("Stack")) };
+	for (FName Id : Ids) { if (Id == Link) { return true; } }
+	return false;
 }
 
 const TArray<FNeutralSkillDef>& GetAll()

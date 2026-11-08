@@ -1,6 +1,10 @@
 {
  "Name": "d2c-3 术式状态存档读回",
- "Systems": ["OUTER.Skills", "BASE.Effects", "BASE.Save"],
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects",
+  "BASE.Save"
+ ],
  "Civs": 2,
  "People": [
   {
@@ -38,7 +42,7 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "Skill.200100",
+   "Skill": "Skill.200683",
    "Targets": [
     "乙"
    ]

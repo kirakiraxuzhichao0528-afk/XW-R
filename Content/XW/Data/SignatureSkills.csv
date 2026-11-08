@@ -1,161 +1,66 @@
-﻿# 武将自带池（率土「自带」S / A）换算成本作术式。规则见 docs/基地/1-规格/附表/自带术式.md；Pathway 填了的是该途径的神赐术式 / 神赐领域（领域第 4 步 4e-2a 起），不进神迹 / 挖宝奖励；Playstyle 是它属于哪种打法（Playstyles.csv 的 Id，第 4 步 4e-3），只给填了 Pathway 的填；Grade / Kind 写英文 Id（D…S / Active、Passive、Pursuit、Domain；兵种列第 4 步 4c 删了，术式不看武器）；Duration 只给 Domain 填，空 = 一直到收起
-# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Skills.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
-Id,SourceName,Grade,Kind,Range,Duration,Pathway,Playstyle,Notes
-Skill.200003,金吾飞将,S,Active,3,,,,
-Skill.200010,天下无双,S,Passive,,,,,
-Skill.200012,辕门射戟,S,Active,3,,,,删「无视兵种相克」；「大幅度」占位 −50%
-Skill.200013,血溅黄砂,S,Passive,,,,,
-Skill.200021,银龙冲阵,S,Active,3,,Path.Deep,Deep.Onslaught,
-Skill.200024,驱虎吞狼,S,Active,3,,,,
-Skill.200030,九锡黄龙,S,Active,2,,Path.Scale,Scale.Rebirth,几率随投射档
-Skill.200070,巾帼战阵,S,Active,2,,Path.Deep,Deep.Onslaught,原几率 120% 当必发
-Skill.200251,烈火焚舟,S,Pursuit,,,Path.Ember,Ember.Detonate,删士气；原几率 120% 当必发
-Skill.200268,忠克猛烈,S,Active,3,,Path.Gaze,Gaze.Execution,删「无视兵种相克」；武将名 → 自己
-Skill.200283,自擅江表,S,Active,3,,Path.Yog,Yog.Court,
-Skill.200288,勇挚刚毅,S,Passive,,,Path.Scale,Scale.Unyielding,「初始兵力」→ 神性上限
-Skill.200292,万军取首,S,Pursuit,,,Path.Wind,Wind.Hunt,删「大营」那一段
-Skill.200692,奇佐鬼谋,S,Active,3,,Path.Slumber,Slumber.Chaos,百分比属性保留百分比
-Skill.200693,密谋定蜀,S,Active,3,,Path.Gaze,Gaze.Petrify,
-Skill.200694,火势风威,S,Active,3,,Path.Ember,Ember.Wildfire,
-Skill.200769,樊渊泅囚,S,Active,3,,,,
-Skill.200772,夔吼象踏,S,Passive,2,,,,
-Skill.200805,迟智难酬,S,Active,3,,Path.Slumber,Slumber.Sleepless,「大幅度」占位 −50%
-Skill.200884,巧音唤蝶,S,Active,3,,,,「初始兵力」→ 神性上限
-Skill.200898,京观垒冢,S,Passive,,,,,
-Skill.200899,断首何怒,S,Passive,,,Path.Torpor,Torpor.Immovable,
-Skill.200955,动如雷震,S,Active,2,,Path.Wind,Wind.Thunder,几率随投射档
-Skill.200957,五兵之烈,S,Active,3,,,,宝物 → 主手武器；武器要求从突袭改成全
-Skill.200984,怀德畏威,S,Active,3,,Path.Yellow,Yellow.Echo,
-Skill.200986,盛气横凌,S,Pursuit,,,Path.Yellow,Yellow.Awe,士气 → 神性是否高于上限一半
-Skill.200987,三军夺帅,S,Passive,3,,Path.Yog,Yog.Barrage,
-Skill.200993,舍身卫主,S,Passive,1,,Path.Torpor,Torpor.Guardian,删「位于前锋或中军」；武将名 → 自己
-Skill.201006,同仇敌忾,S,Passive,2,,,,
-Skill.200014,酒池肉林,S,Domain,2,,,,「大幅度」占位 −50%
-Skill.200015,洛水佳人,S,Domain,2,,Path.Deep,Deep.IronHull,
-Skill.200016,皇裔流离,S,Domain,2,,Path.Scale,Scale.Rebirth,
-Skill.200023,魏武之世,S,Domain,3,,Path.Yog,Yog.Court,两版描述取后一版
-Skill.200027,其疾如风,S,Domain,2,3,Path.Wind,Wind.Thunder,
-Skill.200246,缓师徐持,S,Domain,3,,Path.Gaze,Gaze.Execution,武将名 → 自己
-Skill.200254,衔命建功,S,Domain,3,,Path.Ember,Ember.Wildfire,武将名 → 自己
-Skill.200255,伏波扬砂,S,Domain,3,,Path.Deep,Deep.Waves,武将名 → 自己
-Skill.200257,审时定计,S,Domain,3,,Path.Yellow,Yellow.Awe,武将名 → 自己
-Skill.200262,僭号天子,S,Domain,2,,,,玉玺 → 伪玺；武将名 → 自己
-Skill.200264,疲兵沮意,S,Domain,3,,Path.Ember,Ember.Embers,避锐 → 卸力
-Skill.200269,举贤决机,S,Domain,3,,,,
-Skill.200270,天子诏令,S,Domain,3,,Path.Ember,Ember.Detonate,两版描述取后一版
-Skill.200272,当敌制决,S,Domain,3,,Path.Torpor,Torpor.Immovable,
-Skill.200282,其徐如林,S,Domain,3,,Path.Yellow,Yellow.Echo,
-Skill.200294,徽言龙凤,S,Domain,3,,,,删士气
-Skill.200295,锦车持节,S,Domain,3,,,,「大幅度」占位 −50%
-Skill.200296,敛微穷极,S,Domain,3,,,,
-Skill.200603,白楼独舞,S,Domain,3,5,Path.Slumber,Slumber.Nightmare,
-Skill.200648,白衣渡江,S,Domain,3,3,Path.Torpor,Torpor.Frost,
-Skill.200737,明其虚实,S,Domain,3,,Path.Slumber,Slumber.Sleepless,两版描述取后一版
-Skill.200773,金匮要略,S,Domain,2,3,,,
-Skill.200824,西陵克晋,S,Domain,2,,,,
-Skill.200828,难知如阴,S,Domain,1,,,,两版描述取后一版
-Skill.200882,谋谟帷幄,S,Domain,3,,,,「初始兵力」→ 神性上限
-Skill.200915,统军畏慎,S,Domain,1,,,,两版描述取后一版
-Skill.200930,奇兵拒北,S,Domain,3,,Path.Wind,Wind.Hunt,删「大营 / 中军」；弓兵 / 步兵 → 全
-Skill.200942,暴戾恣睢,S,Domain,3,,,,
-Skill.200952,抚民励德,S,Domain,2,,,,
-Skill.200961,奋疾先登,S,Domain,3,,Path.Wind,Wind.Bloodlust,「所有武将」→ 范围内所有人（敌我）
-Skill.200966,尽言直谏,S,Domain,2,,Path.Yog,Yog.Barrage,
-Skill.200983,运筹决胜,S,Domain,3,,Path.Slumber,Slumber.Chaos,
-Skill.200985,谋议宏图,S,Domain,3,,,,删士气
-Skill.200991,潜谋远计,S,Domain,3,,Path.Scale,Scale.Unyielding,删「位于前锋或中军」
-Skill.200002,乱政,A,Active,3,,Path.Slumber,Slumber.Sleepless,原几率 120% 当必发
-Skill.200008,黄天当立,A,Active,3,,Path.Scale,Scale.Venom,武将名 → 自己
-Skill.200011,算无遗策,A,Active,3,,,,两版描述取后一版
-Skill.200017,诸葛锦囊,A,Active,1,,,,两版描述取后一版
-Skill.200019,红颜铁骑,A,Passive,,,Path.Wind,Wind.Thunder,
-Skill.200022,长坂之吼,A,Active,2,,,,两版描述取后一版；删「无视兵种相克」
-Skill.200028,世仇,A,Pursuit,,,,,
-Skill.200029,强势,A,Active,3,,Path.Gaze,Gaze.Petrify,
-Skill.200031,玄武洰流,A,Active,3,,Path.Torpor,Torpor.Frost,
-Skill.200034,侵掠如火,A,Passive,,,,,
-Skill.200059,方天余烈,A,Active,2,,,,原几率 120% 当必发
-Skill.200065,沙场破阵,A,Pursuit,,,Path.Deep,Deep.Waves,原几率 120% 当必发
-Skill.200072,列营守险,A,Active,2,,,,删士气；弓兵 / 步兵 → 全；两版描述取后一版
-Skill.200076,鬼谋,A,Active,3,,,,
-Skill.200080,破凰,A,Active,3,,,,两版描述取后一版
-Skill.200083,八门金锁,A,Active,2,,Path.Gaze,Gaze.Lockdown,几率随投射档
-Skill.200088,方阵突击,A,Pursuit,,,,,
-Skill.200090,奇计迭出,A,Active,3,,Path.Ember,Ember.Embers,
-Skill.200092,蝶舞红莲,A,Active,2,,Path.Ember,Ember.Embers,
-Skill.200247,计焚乌巢,A,Active,2,,Path.Ember,Ember.Detonate,
-Skill.200258,雪奋短兵,A,Passive,3,,Path.Torpor,Torpor.Frost,
-Skill.200273,率尔方雅,A,Active,3,,Path.Yellow,Yellow.Echo,
-Skill.200279,奇门遁甲,A,Active,3,,Path.Yog,Yog.Borrow,几率随投射档
-Skill.200287,举义诛暴,A,Active,3,,Path.Yellow,Yellow.Banner,
-Skill.200290,九伐中原,A,Passive,3,,Path.Yog,Yog.Barrage,
-Skill.200297,蛮王御众,A,Passive,3,,Path.Deep,Deep.IronHull,删「蛮兵 / 藤甲兵 / 象兵」那一段
-Skill.200610,逆反毒杀,A,Active,2,,Path.Scale,Scale.Venom,
-Skill.200623,锦马慑敌,A,Active,1,,Path.Yellow,Yellow.Awe,
-Skill.200633,黄须虎子,A,Active,1,,,,
-Skill.200652,双艳,A,Active,3,,Path.Slumber,Slumber.Chaos,几率随投射档
-Skill.200677,险途暗渡,A,Active,2,,,,删士气
-Skill.200680,定军扬威,A,Active,2,,Path.Yellow,Yellow.Banner,两版描述取后一版（距离 3 → 4）；原几率 120% 当必发
-Skill.200685,黄天余音,A,Active,2,,Path.Gaze,Gaze.Execution,原几率 120% 当必发
-Skill.200689,不动如山,A,Passive,,,Path.Torpor,Torpor.Immovable,两版描述取后一版；⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
-Skill.200704,银龙孤胆,A,Active,3,,,,
-Skill.200706,方阵掩杀,A,Pursuit,,,,,「大幅度」占位 −50%
-Skill.200708,幽兰洛神,A,Active,2,,,,原几率 120% 当必发
-Skill.200712,智取仁守,A,Active,3,,Path.Gaze,Gaze.Lockdown,
-Skill.200730,火兽冲锋,A,Passive,2,,,,
-Skill.200764,落首箭,A,Active,3,,,,删「大营」那一段
-Skill.200771,霸王渡江,A,Passive,3,,,,两版描述取后一版
-Skill.200785,破阵强袭,A,Pursuit,,,,,原几率 120% 当必发
-Skill.200836,平壑拒吴,A,Active,2,,,,
-Skill.200843,疮痍累身,A,Passive,,,Path.Deep,Deep.IronHull,删「位于前锋及中军时援护」
-Skill.200846,剑关叛立,A,Active,3,,,,
-Skill.200849,兵行巧变,A,Active,2,,,,两版描述取后一版；⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
-Skill.200857,计谕废立,A,Active,3,,Path.Ember,Ember.Wildfire,
-Skill.200865,奉令护蜀,A,Passive,1,,,,武将名 → 自己；两版描述取后一版
-Skill.200885,宣威再战,A,Pursuit,,,Path.Wind,Wind.Hunt,原几率 120% 当必发
-Skill.200891,熊兵火刃,A,Active,2,,,,
-Skill.200910,月偃蛮平,A,Active,2,,,,回合随投射档
-Skill.200927,将出关西,A,Active,2,,Path.Wind,Wind.Bloodlust,两版描述取后一版
-Skill.200933,将门有将,A,Passive,,,,,
-Skill.200939,登锋陷阵,A,Passive,,,Path.Scale,Scale.Unyielding,「初始兵力」→ 神性上限；两版描述取后一版
-Skill.200943,赍粮藉寇,A,Active,3,,,,原几率 120% 当必发
-Skill.200944,鸷击狼噬,A,Active,2,,Path.Wind,Wind.Bloodlust,「初始兵力」→ 神性上限
-Skill.200947,威震河朔,A,Active,3,,,,两版描述取后一版
-Skill.200948,怒浪伐敌,A,Pursuit,,,Path.Deep,Deep.Waves,
-Skill.200951,虎步陷阵,A,Active,2,,,,原几率 120% 当必发
-Skill.200965,持刀从武,A,Passive,3,,,,「友军大营打过的目标」→ 上回合被距离内力量最高的友方打过的敌人（用户定乙）
-Skill.200968,连环计,A,Active,2,,Path.Yog,Yog.Borrow,〔心智崩解 · 狂乱迷宫 · 裁决之雷〕是中立构筑池的术式（L5e 起名）；几率随投射档
-Skill.200973,游议定益,A,Active,3,,Path.Slumber,Slumber.Nightmare,
-Skill.200974,登坛相仪,A,Active,2,,Path.Slumber,Slumber.Nightmare,
-Skill.200975,忧勤王事,A,Passive,1,,Path.Torpor,Torpor.Guardian,删「位于前锋时援护」
-Skill.200990,赏顺伐逆,A,Passive,3,,,,
-Skill.200997,广陵绝唱,A,Active,1,,Path.Scale,Scale.Rebirth,删士气
-Skill.200999,青白分明,A,Active,3,,Path.Yog,Yog.Court,
-Skill.200020,匠心不竭,A,Domain,3,,Path.Scale,Scale.Venom,
-Skill.200037,母仪浮梦,A,Domain,3,,,,
-Skill.200074,素衣伶姬,A,Domain,2,4,,,
-Skill.200242,举抑臧否,A,Domain,3,,,,
-Skill.200256,持玺兴兵,A,Domain,1,,,,「初始兵力」→ 神性上限
-Skill.200265,雅虑适时,A,Domain,3,,,,
-Skill.200275,心战为上,A,Domain,3,,,,删士气
-Skill.200277,守静却敌,A,Domain,3,,,,
-Skill.200278,佐命晋武,A,Domain,3,,,,删士气那一段
-Skill.200286,知人待士,A,Domain,3,,,,
-Skill.200607,帝临回光,A,Domain,3,,,,
-Skill.200624,轻侠妄为,A,Domain,1,3,,,
-Skill.200739,虎豹督军,A,Domain,2,,Path.Deep,Deep.Onslaught,
-Skill.200770,盲侯奋勇,A,Domain,2,,,,删「无视兵种相克」
-Skill.200790,青丘媚祸,A,Domain,2,,,,
-Skill.200791,西乡武功,A,Domain,1,2,,,「大幅度」占位 −50%
-Skill.200837,令明负榇,A,Domain,2,,,,骑兵及步兵 → 突袭与阵战武器
-Skill.200852,俭仪蹈和,A,Domain,3,3,Path.Gaze,Gaze.Lockdown,⚠️ 数值偏大（÷10 后仍大），等 H-58 平衡时统一压
-Skill.200864,国士无双,A,Domain,3,3,,,
-Skill.200950,七步释嫌,A,Domain,3,,,,武将名 → 自己
-Skill.200958,鏖兵卫主,A,Domain,2,,Path.Torpor,Torpor.Guardian,「大营兵力」→ 范围内任一友方的神性（用户定乙）；删「位于中军及前锋」；「大幅度」占位 −50%
-Skill.200960,鸾凤和鸣,A,Domain,2,,,,
-Skill.200962,赐剑长驱,A,Domain,2,,Path.Yog,Yog.Borrow,
-Skill.200963,绮阁飘香,A,Domain,2,,,,「大幅度」占位 −50%
-Skill.200972,三让徐州,A,Domain,2,,,,
-Skill.200989,持节镇西,A,Domain,3,,Path.Yellow,Yellow.Banner,
-Skill.200998,幕天席地,A,Domain,3,,Path.Gaze,Gaze.Petrify,
-Skill.201007,辞后定朝,A,Domain,2,,,,弓兵 / 步兵 → 全
+﻿# 自带池（2.0 落地 B6-18 换表）：只出神赐：7 位神 × 3 种打法 × 3 条 = 63 条（每种 2 条术式 + 1 个领域），照 内容-术式重排.md 第五节；撒托古亚、格赫罗斯 18 条与不挂途径的 77 条删
+# 列：Pathway 途径；Playstyle 打法（Playstyles.csv，只给规则用、界面不显示，用户定）；Duration 只给 Domain 填，空 = 一直到收起；School、Link 同 NeutralSkills.csv
+Id,Grade,Kind,Range,Duration,Pathway,Playstyle,School,Link,Notes
+Skill.200279,A,Active,3,,Path.Yog,Yog.Borrow,Stratagem,,只改名
+Skill.200968,A,Active,2,,Path.Yog,Yog.Borrow,Stratagem,ReadControl,只改名
+Skill.200962,A,Domain,2,,Path.Yog,Yog.Borrow,Stratagem,,只给谋略加成
+Skill.200987,S,Passive,3,,Path.Yog,Yog.Barrage,Assault,,二选一的策略那一支去掉
+Skill.200290,A,Passive,3,,Path.Yog,Yog.Barrage,Assault,Stack,策略那一下去掉
+Skill.200966,S,Domain,2,,Path.Yog,Yog.Barrage,Assault,,只给猛攻加成（挑攻击类）
+Skill.200283,S,Active,3,,Path.Yog,Yog.Court,Stratagem,Stack,只改名
+Skill.200999,A,Active,3,,Path.Yog,Yog.Court,Stratagem,,175% 改 170%
+Skill.200023,S,Domain,3,,Path.Yog,Yog.Court,Stratagem,,原来四维都削，改成只削智力
+Skill.200692,S,Active,3,,Path.Slumber,Slumber.Chaos,Stratagem,ApplyControl,数微调
+Skill.200652,A,Active,3,,Path.Slumber,Slumber.Chaos,Stratagem,ApplyControl,只改名
+Skill.200983,S,Domain,3,,Path.Slumber,Slumber.Chaos,Stratagem,ReadControl,220% 改 200%
+Skill.200973,A,Active,3,,Path.Slumber,Slumber.Nightmare,Stratagem,ApplyBurn,诅咒并进燃烧
+Skill.200974,A,Active,2,,Path.Slumber,Slumber.Nightmare,Stratagem,ReadBurn,诅咒并进燃烧
+Skill.200603,S,Domain,3,5,Path.Slumber,Slumber.Nightmare,Stratagem,,数微调
+Skill.200805,S,Active,3,,Path.Slumber,Slumber.Sleepless,Stratagem,,240% 改 230%
+Skill.200002,A,Active,3,,Path.Slumber,Slumber.Sleepless,Stratagem,ApplyControl,诅咒并进燃烧，9 种变 8 种
+Skill.200737,S,Domain,3,,Path.Slumber,Slumber.Sleepless,Stratagem,Stack,只改名
+Skill.200984,S,Active,3,,Path.Yellow,Yellow.Echo,Assault,,策略那一下改攻击
+Skill.200273,A,Active,3,,Path.Yellow,Yellow.Echo,Assault,,只按力量攻击
+Skill.200282,S,Domain,3,,Path.Yellow,Yellow.Echo,Assault,,策略伤害改成攻击伤害
+Skill.200986,S,Pursuit,,,Path.Yellow,Yellow.Awe,Swift,,260% 改 250%
+Skill.200623,A,Active,1,,Path.Yellow,Yellow.Awe,Swift,ApplyBleed,只改名
+Skill.200257,S,Domain,3,,Path.Yellow,Yellow.Awe,Swift,ReadControl,去掉恢复
+Skill.200287,A,Active,3,,Path.Yellow,Yellow.Banner,Assault,,只改名
+Skill.200680,A,Active,2,,Path.Yellow,Yellow.Banner,Assault,ApplyControl,只改名
+Skill.200989,A,Domain,3,,Path.Yellow,Yellow.Banner,Assault,Stack,去掉智力那一支
+Skill.200021,S,Active,3,,Path.Deep,Deep.Onslaught,Assault,,只改名
+Skill.200070,S,Active,2,,Path.Deep,Deep.Onslaught,Assault,,只改名
+Skill.200739,A,Domain,2,,Path.Deep,Deep.Onslaught,Assault,,只改名
+Skill.200065,A,Pursuit,,,Path.Deep,Deep.Waves,Assault,ApplyControl,策略改攻击
+Skill.200948,A,Pursuit,,,Path.Deep,Deep.Waves,Assault,Stack,240% 改 230%
+Skill.200255,S,Domain,3,,Path.Deep,Deep.Waves,Assault,Stack,只改名
+Skill.200297,A,Passive,3,,Path.Deep,Deep.IronHull,Bulwark,,「受 5 次伤后友方反打」去掉
+Skill.200843,A,Passive,,,Path.Deep,Deep.IronHull,Bulwark,Stack,84% 改 80%
+Skill.200015,S,Domain,2,,Path.Deep,Deep.IronHull,Bulwark,,只改名
+Skill.200292,S,Pursuit,,,Path.Wind,Wind.Hunt,Swift,,只改名
+Skill.200885,A,Pursuit,,,Path.Wind,Wind.Hunt,Swift,,只改名
+Skill.200930,S,Domain,3,,Path.Wind,Wind.Hunt,Swift,Stack,只改名
+Skill.200955,S,Active,2,,Path.Wind,Wind.Thunder,Swift,,只改名
+Skill.200019,A,Passive,,,Path.Wind,Wind.Thunder,Swift,,力量改敏捷
+Skill.200027,S,Domain,2,3,Path.Wind,Wind.Thunder,Swift,,只改名
+Skill.200927,A,Active,2,,Path.Wind,Wind.Bloodlust,Swift,,250% 改 240%
+Skill.200944,A,Active,2,,Path.Wind,Wind.Bloodlust,Swift,,160% 改 155%
+Skill.200961,S,Domain,3,,Path.Wind,Wind.Bloodlust,Swift,Stack,只改名
+Skill.200694,S,Active,3,,Path.Ember,Ember.Wildfire,Stratagem,ApplyBurn,只改名
+Skill.200857,A,Active,3,,Path.Ember,Ember.Wildfire,Stratagem,ApplyBurn,诅咒并进燃烧
+Skill.200254,S,Domain,3,,Path.Ember,Ember.Wildfire,Stratagem,ReadBurn,只改名
+Skill.200251,S,Pursuit,,,Path.Ember,Ember.Detonate,Swift,ReadBurn,270% 改 260%
+Skill.200247,A,Active,2,,Path.Ember,Ember.Detonate,Swift,ApplyBurn,只改名
+Skill.200270,S,Domain,3,,Path.Ember,Ember.Detonate,Swift,ReadControl,只改名
+Skill.200090,A,Active,3,,Path.Ember,Ember.Embers,Stratagem,ApplyBurn,只改名
+Skill.200092,A,Active,2,,Path.Ember,Ember.Embers,Stratagem,,数微调
+Skill.200264,S,Domain,3,,Path.Ember,Ember.Embers,Stratagem,ReadBurn,只改名
+Skill.200030,S,Active,2,,Path.Scale,Scale.Rebirth,Bulwark,,只改名
+Skill.200997,A,Active,1,,Path.Scale,Scale.Rebirth,Bulwark,,172% 改 165%
+Skill.200016,S,Domain,2,,Path.Scale,Scale.Rebirth,Bulwark,Stack,只改名
+Skill.200288,S,Passive,,,Path.Scale,Scale.Unyielding,Bulwark,,打法原名「百战不屈」改成带蛇的意思
+Skill.200939,A,Passive,,,Path.Scale,Scale.Unyielding,Bulwark,,去掉发动率那句
+Skill.200991,S,Domain,3,,Path.Scale,Scale.Unyielding,Bulwark,,只改名
+Skill.200008,A,Active,3,,Path.Scale,Scale.Venom,Stratagem,ApplyBurn,诅咒并进燃烧
+Skill.200610,A,Active,2,,Path.Scale,Scale.Venom,Stratagem,ApplyControl,诅咒并进燃烧
+Skill.200020,A,Domain,3,,Path.Scale,Scale.Venom,Stratagem,,诅咒、燃烧两段并成一种

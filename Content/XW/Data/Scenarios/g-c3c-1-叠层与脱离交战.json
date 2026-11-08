@@ -146,7 +146,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "Curse",
+   "Tag": "Burn",
    "Magnitude": 1.43,
    "Turns": 2
   },
@@ -163,7 +163,7 @@
   {
    "Check": "Status",
    "Who": "敌A",
-   "Tag": "Curse",
+   "Tag": "Burn",
    "From": "石甲",
    "Magnitude": 1.33,
    "Turns": 1

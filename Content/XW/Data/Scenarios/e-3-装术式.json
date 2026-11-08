@@ -62,7 +62,7 @@
   {
    "Do": "GiveBlueprint",
    "Civ": 0,
-   "Skill": "Skill.200097"
+   "Skill": "Skill.200638"
   },
   {
    "Do": "GiveBlueprint",
@@ -89,7 +89,7 @@
    "Who": "甲空",
    "Verb": "SlotSkill",
    "Source": "Rule",
-   "Id": "Skill.200097",
+   "Id": "Skill.200638",
    "Ok": true
   },
   {

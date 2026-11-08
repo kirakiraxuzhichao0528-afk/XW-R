@@ -1,6 +1,9 @@
 {
- "Name": "d2d-1 出手：主动（猛击）→ 普攻 → 追击（裂创挂削弱）",
- "Systems": ["OUTER.Skills", "BASE.Combat"],
+ "Name": "d2d-1 出手：主动（猛击）→ 普攻 → 追击（碎甲斩挂削弱；2.0 落地 B6-18 裂创不再削力量）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Combat"
+ ],
  "Civs": 2,
  "AlwaysFire": true,
  "People": [
@@ -20,7 +23,7 @@
    },
    "Skills": [
     "Skill.200638",
-    "Skill.200108"
+    "Skill.200109"
    ]
   },
   {
@@ -49,14 +52,14 @@
    "Check": "LastAct",
    "Fired": [
     "Skill.200638",
-    "Skill.200108"
+    "Skill.200109"
    ],
    "Target": "乙"
   },
   {
    "Check": "Status",
    "Who": "乙",
-   "Tag": "Strength",
+   "Tag": "Endurance",
    "Turns": 2
   },
   {

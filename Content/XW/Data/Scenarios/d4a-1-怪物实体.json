@@ -1,6 +1,8 @@
 {
- "Name": "d4a-1 怪物：物种四维与战法（被动进有效四维）、距离按物种、怪物之间不打、怪物打人、人打怪物；交战期间不回血，脱战原地休整每回合 20%；存档读回",
- "Systems": ["LAND.Monsters"],
+ "Name": "d4a-1 怪物：物种四维与战法（被动进有效四维）、距离按物种、怪物之间不打、怪物打人、人打怪物；交战期间不回血，脱战原地休整每回合 20%；存档读回（2.0 落地 B6-18：腐狼的疾锋换成补刀，不再加四维）",
+ "Systems": [
+  "LAND.Monsters"
+ ],
  "Civs": 2,
  "FixedRoll": 0.35,
  "People": [
@@ -66,13 +68,13 @@
    "Check": "Attr",
    "Who": "狼",
    "Attr": "Strength",
-   "Value": 12.4
+   "Value": 10.0
   },
   {
    "Check": "Attr",
    "Who": "狼",
    "Attr": "Agility",
-   "Value": 16.4
+   "Value": 14.0
   },
   {
    "Check": "Divinity",
@@ -130,7 +132,8 @@
   {
    "Check": "Divinity",
    "Who": "猪",
-   "Above": 119.99, "Below": 120.01
+   "Above": 119.99,
+   "Below": 120.01
   },
   {
    "Do": "SaveLoad"
@@ -139,7 +142,7 @@
    "Check": "Attr",
    "Who": "狼",
    "Attr": "Strength",
-   "Value": 12.4
+   "Value": 10.0
   },
   {
    "Do": "EndTurn",

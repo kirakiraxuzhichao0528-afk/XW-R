@@ -1,7 +1,7 @@
 ﻿# 中立怪物（一种一行，数值占位，2026-09-26 定）。规则见 docs/基地/1-规格/07-战斗.md「中立怪物」，设计见 附表/中立怪物.md；Tier 档 1~5（4 档 L5d 起是探索点的守卫，5 档 2.0 落地 B2-6 起是神迹的堕天使）；Range 攻击距离（格）；Blood 血 = 神性上限；Skill 战法填 NeutralSkills.csv 的 Id（装进凡人槽 1）；LuxurySet 掉哪一套的奇珍，填 Improvements.csv 的改良 Id；Habitat 出没：Woods 林沼（森林 / 雨林 / 沼泽）· Plains 原野（平原 / 草原且附近有马）· Hills 丘陵 · Anywhere 各处 · Barrow 古冢（只在古冢旁出现，巢穴刷不出）
 # 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Data.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
 Id,Tier,Range,Strength,Endurance,Intelligence,Agility,Blood,Skill,LuxurySet,Habitat
-Monster.RotWolf,1,1,10,8,5,14,50,Skill.200179,Pasture,Plains
+Monster.RotWolf,1,1,10,8,5,14,50,Skill.200108,Pasture,Plains
 Monster.WartToad,1,1,9,12,5,6,60,Skill.200110,LumberMill,Woods
 Monster.QuillCrow,1,2,8,6,6,12,40,Skill.200100,Mine,Anywhere
 Monster.RiftBoar,2,1,14,14,5,8,120,Skill.200638,Pasture,Hills

@@ -1,6 +1,9 @@
 {
- "Name": "d2c-2 群体按敌我筛；看破清增益、镇静清减益",
- "Systems": ["OUTER.Skills", "BASE.Effects"],
+ "Name": "d2c-2 群体按敌我筛；看破清增益、镇静清减益（2.0 落地 B6-18：反击换成反击姿态、看破换成索敌清增益；顽抗清减益那一段随术式删了）",
+ "Systems": [
+  "OUTER.Skills",
+  "BASE.Effects"
+ ],
  "Civs": 2,
  "People": [
   {
@@ -93,7 +96,7 @@
   {
    "Do": "Cast",
    "Who": "乙",
-   "Skill": "Skill.200221"
+   "Skill": "Skill.200632"
   },
   {
    "Check": "Status",
@@ -103,7 +106,7 @@
   {
    "Do": "Cast",
    "Who": "甲",
-   "Skill": "Skill.200218",
+   "Skill": "Skill.200735",
    "Targets": [
     "乙"
    ]
@@ -113,31 +116,6 @@
    "Who": "乙",
    "Tag": "Counter",
    "Is": false
-  },
-  {
-   "Check": "Status",
-   "Who": "乙",
-   "Tag": "Endurance",
-   "Turns": 1
-  },
-  {
-   "Do": "Cast",
-   "Who": "乙",
-   "Skill": "Skill.200729",
-   "Targets": [
-    "甲"
-   ]
-  },
-  {
-   "Check": "Status",
-   "Who": "乙",
-   "Tag": "Endurance",
-   "Is": false
-  },
-  {
-   "Check": "Divinity",
-   "Who": "甲",
-   "Below": 60
   },
   {
    "Do": "Cast",

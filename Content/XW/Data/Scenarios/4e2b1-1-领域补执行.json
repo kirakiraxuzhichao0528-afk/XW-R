@@ -44,8 +44,7 @@
   { "Check": "Status", "Who": "敌梦", "Tag": "Dealt", "From": "梦", "Magnitude": -0.26 },
   { "Check": "Status", "Who": "敌强", "Tag": "Strength", "From": "动" },
   { "Check": "Status", "Who": "敌弱", "Tag": "Strength", "From": "动", "Is": false },
-  { "Check": "Status", "Who": "敌毒", "Tag": "Curse", "From": "毒", "Magnitude": 0.34 },
-  { "Check": "Status", "Who": "敌毒", "Tag": "Burn", "From": "毒", "Is": false },
+  { "Check": "Status", "Who": "敌毒", "Tag": "Burn", "From": "毒", "Magnitude": 0.34 },
   { "Do": "EndTurn" },
   { "Check": "Status", "Who": "潮友", "Tag": "Dealt", "From": "潮", "Magnitude": 0.4375 },
   { "Do": "Attack", "Who": "潮", "Target": "敌潮" },
@@ -63,7 +62,7 @@
   { "Check": "Status", "Who": "敌强", "Tag": "Strength", "From": "动", "Is": false },
   { "Do": "EndTurn" },
   { "Check": "Status", "Who": "敌毒", "Tag": "Burn", "From": "毒" },
-  { "Check": "Status", "Who": "敌毒", "Tag": "Curse", "From": "毒", "Magnitude": 0.44 },
+  { "Check": "Status", "Who": "敌毒", "Tag": "Burn", "From": "毒", "Magnitude": 0.44 },
   { "Check": "Conservation" }
  ]
 }

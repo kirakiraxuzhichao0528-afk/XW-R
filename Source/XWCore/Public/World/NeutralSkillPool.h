@@ -26,8 +26,10 @@ struct FNeutralSkillDef
 	/** `Skill.<率土编号>`；几条合并的取最小编号 */
 	FName Id;
 	FString Name;
-	/** 率土原名（对照用；合并的写多个） */
-	FString SourceName;
+	/** 流派（2.0 落地 B6-18）：Assault 猛攻 · Bulwark 坚守 · Swift 迅击 · Stratagem 谋略 · General 通用；配装时和武器的流派比（B6-20） */
+	FName School;
+	/** 联动（B6-18）：ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack；空 = 没有。现在只给面板和规则兜底挑术式用，执行仍看 Ops */
+	FName Link;
 	ESkillGrade Grade = ESkillGrade::D;
 	/** Num = 还没换算 */
 	ESkillKind Kind = ESkillKind::Num;
@@ -44,6 +46,10 @@ struct FNeutralSkillDef
 
 namespace XWNeutralSkills
 {
+	/** 流派、联动的 Id 对不对（2.0 落地 B6-18；两张术式表、打法表、装备表共用） */
+	XWCORE_API bool IsSchoolId(FName School);
+	XWCORE_API bool IsLinkId(FName Link);
+
 	/** 全部（CSV 顺序）；第一次调用时读表 */
 	XWCORE_API const TArray<FNeutralSkillDef>& GetAll();
 

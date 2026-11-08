@@ -869,7 +869,6 @@ Statuses.Berserk.Name,混乱
 Statuses.Taunt.Name,挑発
 Statuses.HealBlock.Name,回復封じ
 Statuses.Bleed.Name,出血
-Statuses.Curse.Name,呪い
 Statuses.Burn.Name,燃焼
 Statuses.Initiative.Name,先手
 Statuses.Combo.Name,連撃

@@ -18,7 +18,7 @@
   {"Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Coraltear", "Tier": "Flawless", "Id": "珊"},
   {"Do": "Promote", "Who": "沉甲", "City": "沉城", "GodSkill": "Skill.200737", "Appeasements": ["梦", "珊"], "Expect": "NotGazed"},
   {"Do": "Gazed", "Who": "沉甲", "Civ": 0},
-  {"Do": "Promote", "Who": "沉甲", "City": "沉城", "GodSkill": "Skill.200246", "Appeasements": ["梦", "珊"], "Expect": "WrongGodSkill"},
+  {"Do": "Promote", "Who": "沉甲", "City": "沉城", "GodSkill": "Skill.200279", "Appeasements": ["梦", "珊"], "Expect": "WrongGodSkill"},
   {"Do": "Promote", "Who": "沉甲", "City": "沉城", "GodSkill": "Skill.200737", "Appeasements": ["梦", "珊"], "Expect": "Ok"},
   {"Check": "Rank", "Who": "沉甲", "Rank": "Bishop"},
   {"Check": "SlotSkill", "Who": "沉甲", "Slot": 3, "Skill": "Skill.200737"},

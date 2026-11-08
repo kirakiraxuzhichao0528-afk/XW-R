@@ -31,8 +31,10 @@ struct FSignatureSkillDef
 	/** `Skill.<率土战法编号>` —— 只用来追溯来源 */
 	FName Id;
 	FString Name;
-	/** 率土原名（对照用） */
-	FString SourceName;
+	/** 流派（2.0 落地 B6-18）：Assault 猛攻 · Bulwark 坚守 · Swift 迅击 · Stratagem 谋略 · General 通用；配装时和武器的流派比（B6-20） */
+	FName School;
+	/** 联动（B6-18）：ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack；空 = 没有。现在只给面板和规则兜底挑术式用，执行仍看 Ops */
+	FName Link;
 	ESkillGrade Grade = ESkillGrade::A;
 	ESkillKind Kind = ESkillKind::Active;
 	/** 六边形格距；主动 = 施放距离，领域 = 半径；追击 / 自身被动没有（INDEX_NONE） */

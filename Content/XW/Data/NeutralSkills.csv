@@ -1,237 +1,128 @@
-﻿# 中立构筑池（率土非自带战法 + D 级 4 条自带）。规则见 docs/基地/1-规格/05-途径与术式.md，D 级清单与换算见 附表/构筑术式-D级.md；C 级 44 条第 4 步 4f-1、B 级普通术式 42 条 4f-2、B 级构筑领域 11 条 4f-3 换算（领域只收 B 级以上、要写距离）（规则见 DevDocs/2-Systems/OUTER/术式-附表-构筑C级B级.md；D 级怯阵 4f-1 删了）；A 级第一版落地 L5e 换算 57 条、剔除 17 条（规则见 DevDocs/2-Systems/GROWTH/术式-附表-构筑A级.md），读士气的 4 条 L7b 按心气换算；S 还没换算（Q-046），Name 暂用率土原名、其余栏空；Grade / Kind 写英文 Id；兵种列第 4 步 4c 删了（术式不看武器）；效果只是文字，执行等 H-58
-# 日语版 T-7 起，名字、说明等给人看的列已搬进文字表 Content/XW/Text/<语言>/Skills.csv（键 <表>.<Id>.<字段>），这里只留 Id 和数值；上面提到那些列的话，指的是文字表里的那一条
-Id,SourceName,Grade,Kind,Range,Notes
-Skill.200097,突进,D,Active,1,
-Skill.200100,飞虹,D,Active,2,
-Skill.200103,强攻,D,Active,1,
-Skill.200104,乱击,D,Active,2,
-Skill.200108,重伤,D,Pursuit,,
-Skill.200110,浴血,D,Pursuit,,
-Skill.200131,驱逐,D,Pursuit,,
-Skill.200133,收拢,D,Active,2,
-Skill.200134,休整,D,Active,2,
-Skill.200137,急救,D,Active,2,
-Skill.200178,坚守突击,D,Passive,1,
-Skill.200179,疾风突击,D,Passive,1,
-Skill.200180,速战坚守,D,Passive,1,
-Skill.200181,运筹帷幄,D,Passive,1,
-Skill.200182,文韬武略,D,Passive,1,
-Skill.200183,成竹在胸,D,Passive,1,
-Skill.200187,冲车 | 毁墙 | 投石轰击 | 云梯,D,Passive,1,攻城 4 条合并
-Skill.200191,坚守,D,Active,1,
-Skill.200192,铁壁,D,Passive,1,
-Skill.200193,固阵,D,Active,1,
-Skill.200195,奋起,D,Active,1,
-Skill.200197,犒劳,D,Active,1,
-Skill.200199,威压,D,Active,2,
-Skill.200200,乱阵,D,Active,2,
-Skill.200202,假途,D,Active,2,
-Skill.200203,劫粮,D,Active,2,
-Skill.200212,诱敌,D,Active,1,
-Skill.200218,看破,D,Active,2,
-Skill.200221,反击,D,Active,1,
-Skill.200225,横扫,D,Active,1,
-Skill.200229,奇袭,D,Pursuit,,
-Skill.200231,先驱,D,Passive,1,
-Skill.200238,援护,D,Active,1,
-Skill.200638,突击,D,Active,2,率土自带
-Skill.200639,谋攻,D,Active,2,率土自带
-Skill.200670,谨言,D,Active,2,
-Skill.200729,顽抗,D,Active,1,
-Skill.200735,索敌,D,Active,2,
-Skill.200098,凿穿,C,Active,1,
-Skill.200101,齐射,C,Active,2,
-Skill.200111,冲锋,C,Active,2,
-Skill.200112,死士突击,C,Active,2,「一定兵力」= 现有神性的 5%（没查到出处，用户定）
-Skill.200113,窃兵,C,Active,2,「少量兵力」= 恢复率 70%、不受属性影响（玩家实测表）
-Skill.200114,伏兵,C,Active,2,
-Skill.200115,夹攻,C,Active,2,
-Skill.200117,火箭,C,Active,2,
-Skill.200118,火辎,C,Active,2,
-Skill.200121,溃堤,C,Active,2,
-Skill.200123,落石,C,Active,1,
-Skill.200124,绝道,C,Active,1,
-Skill.200128,狼烟,C,Active,2,恐慌 = 诅咒（策略持续伤害）
-Skill.200129,毒泉,C,Active,3,恐慌 = 诅咒（策略持续伤害）
-Skill.200138,包扎,C,Active,2,
-Skill.200190,远攻强化,C,Passive,1,
-Skill.200196,激昂,C,Passive,1,
-Skill.200205,洞察,C,Active,1,原几率 25%-35% 取上限
-Skill.200206,追击,C,Pursuit,,原几率 25%-50% 取上限
-Skill.200207,攻其要害,C,Pursuit,,原几率 20%-35% 取上限
-Skill.200213,反计,C,Active,2,犹豫 = 沉默；原几率 25%-35% 取上限
-Skill.200214,规避,C,Active,1,原几率 30%-42% 取上限
-Skill.200219,了如指掌,C,Active,2,原几率 25%-35% 取上限
-Skill.200227,佯攻,C,Active,2,怯战 = 缴械；原几率 25%-35% 取上限
-Skill.200234,陷阱,C,Active,1,率土混乱（无法行动）= 本作眩晕；原几率 25%-35% 取上限
-Skill.200236,疑兵,C,Active,1,率土暴走（无差别攻击）= 本作混乱；原几率 25%-35% 取上限
-Skill.200239,移花接木,C,Active,1,「友军全体」= 距离内友方最多 3 个；原几率 30%-40% 取上限
-Skill.200619,强攻兵法,C,Passive,1,
-Skill.200620,坚守兵法,C,Passive,1,
-Skill.200621,速战兵法,C,Passive,1,
-Skill.200635,奔袭,C,Active,2,
-Skill.200636,远攻奇略,C,Passive,1,
-Skill.200665,抢攻,C,Active,1,
-Skill.200666,游击,C,Active,2,动摇 = 流血（攻击持续伤害）
-Skill.200671,设伏,C,Active,2,
-Skill.200672,雀伏,C,Active,2,
-Skill.200695,拒盾,C,Active,1,
-Skill.200696,迫近,C,Active,2,
-Skill.200697,退避,C,Active,1,
-Skill.200698,截断,C,Active,2,
-Skill.200728,临危,C,Active,2,「一定兵力」= 现有神性的 5%（没查到出处，用户定）
-Skill.200747,近攻,C,Active,2,
-Skill.200748,远射,C,Active,2,
-Skill.200759,觑隙,C,Active,2,
-Skill.200099,车悬,B,Active,2,超过 300%（4g 核对）
-Skill.200102,箭岚,B,Active,2,
-Skill.200105,枪阵,B,Active,2,
-Skill.200106,斩铁,B,Active,2,率土混乱（无法行动）= 本作眩晕
-Skill.200107,破魂,B,Active,2,率土暴走（无差别攻击）= 本作混乱
-Skill.200109,破甲,B,Pursuit,,
-Skill.200116,声东击西,B,Active,3,
-Skill.200122,水淹七军,B,Active,2,
-Skill.200125,危崖困军,B,Active,1,
-Skill.200132,攻心,B,Pursuit,,「一定兵力」= 恢复率 70%，受智力影响（玩家实测表）
-Skill.200135,养精蓄锐,B,Active,2,「友军全体」= 最多 3 个
-Skill.200136,青囊秘要,B,Passive,1,恢复率不受属性影响（玩家实测表）
-Skill.200139,增援,B,Active,2,
-Skill.200184,百战精兵,B,Passive,1,
-Skill.200217,安抚军心,B,Active,2,原几率 25%-35% 取上限
-Skill.200223,连战,B,Active,1,原几率 25%-35% 取上限
-Skill.200632,回马,B,Passive,1,
-Skill.200688,合流,B,Active,2,
-Skill.200690,闪击,B,Active,2,「大幅度降低」= 10 级实测 −300%（知乎 十面埋伏）
-Skill.200722,火积,B,Pursuit,,燃烧伤害当场结算一次（官网技能库）
-Skill.200758,连环,B,Active,2,
-Skill.200767,谋定后动,B,Passive,1,「我军群体」= 友方 2 个
-Skill.200786,掠敌之利,B,Pursuit,,
-Skill.200787,分险,B,Passive,1,
-Skill.200788,枭雄,B,Passive,1,不要曹操追加（用户定）
-Skill.200810,训练有素,B,Passive,1,不扣统率（用户定）
-Skill.200815,奇正之势,B,Active,2,
-Skill.200819,疾战,B,Active,1,怯战 = 缴械；原几率 30%-40% 取上限
-Skill.200821,励军,B,Active,2,
-Skill.200822,合众,B,Passive,1,恢复率不受属性影响（玩家实测表）
-Skill.200823,武锋,B,Active,2,
-Skill.200827,并进,B,Active,1,分兵 = 普攻后打攻击目标相邻的敌人；怯战 = 缴械
-Skill.200833,铁戟金戈,B,Active,2,距离内有 3 个以上敌人打 3 个 225%，否则打 2 个 330%（用户定）；超过 300%（4g 核对）
-Skill.200854,投殳驱前,B,Active,1,两种状态 80% 都得、否则二选一；原几率 25%-40% 取上限
-Skill.200913,叫阵,B,Active,2,原几率 20%-40% 取上限
-Skill.200914,文伐,B,Pursuit,,原几率 20%-40% 取上限
-Skill.200931,挟主行令,B,Active,1,原几率 25%-40% 取上限
-Skill.200932,坐山观虎,B,Active,3,
-Skill.200976,扬威,B,Pursuit,,
-Skill.200978,破胆,B,Active,2,
-Skill.200995,蓄盈待竭,B,Active,2,「士气比自己低」改成「神性比例比自己低」（用户定）
-Skill.200996,亡命一搏,B,Active,2,「初始兵力」按神性上限算；超过 300%（4g 核对）
-Skill.200186,援军秘策,B,Domain,2,
-Skill.200210,远攻秘策,B,Domain,2,「友军全体」不含自己
-Skill.200215,空城,B,Domain,1,
-Skill.200222,反击之策,B,Domain,2,
-Skill.200224,穷追猛打,B,Domain,2,
-Skill.200226,长兵方阵,B,Domain,2,分兵 = 普攻后打攻击目标相邻的敌人
-Skill.200230,措手不及,B,Domain,2,怯战 = 缴械
-Skill.200646,疾风迅雷,B,Domain,1,率土混乱（无法行动）= 本作眩晕
-Skill.200754,胜兵求战,B,Domain,1,
-Skill.200820,文启,B,Domain,1,「有效距离 3 以内」折成 2
-Skill.200935,以直报怨,B,Domain,3,「持续到战斗结束」= 叠到收起
-Skill.200194,避其锋芒,S,,,
-Skill.200198,大赏三军,S,,,
-Skill.200201,无心恋战,S,,,
-Skill.200204,神兵天降,S,,,
-Skill.200220,反计之策,S,,,
-Skill.200228,战必断金,S,,,
-Skill.200235,浑水摸鱼,S,,,
-Skill.200237,妖术,S,,,
-Skill.200244,正始之变,S,,,
-Skill.200252,百战无怯,S,,,
-Skill.200263,火烧连营,S,,,
-Skill.200276,除恶务尽,S,,,
-Skill.200291,避锐治气,S,,,
-Skill.200293,定军山,S,,,
-Skill.200298,七擒七纵,S,,,
-Skill.200622,不攻,S,,,
-Skill.200647,一骑当千,S,,,
-Skill.200687,始计,S,,,
-Skill.200715,十面埋伏,S,,,
-Skill.200755,攻其不备,S,,,
-Skill.200757,重整旗鼓,S,,,
-Skill.200784,桃园结义,S,,,
-Skill.200800,众谋不懈,S,,,
-Skill.200801,利兵谋胜,S,,,
-Skill.200847,河内世泽,S,,,
-Skill.200863,击势,S,,,
-Skill.200886,三军之众,S,,,
-Skill.200888,当阳桥,S,,,
-Skill.200900,垒实迎击,S,,,
-Skill.200938,三术奇谋,S,,,
-Skill.200979,及锋而试,S,,,
-Skill.200980,乘胜追击,S,,,
-Skill.300205,寒风摧胆,S,,,
-Skill.300206,流风回雪,S,,,
-Skill.300207,雪啸风摧,S,,,
-Skill.300208,寒霜铁甲,S,,,
-Skill.300209,霜甲成锋,S,,,
-Skill.300210,凛锋共济,S,,,
-Skill.200119,焰焚箕轸,A,Active,2,
-Skill.200126,落雷,A,Active,2,ER-6-11g c6 为三环连计先换算；L5e 起名
-Skill.200127,迷阵,A,Active,2,ER-6-11g c6 为三环连计先换算；L5e 起名
-Skill.200130,楚歌四起,A,Active,3,恐慌 = 诅咒
-Skill.200208,温酒斩将,A,Pursuit,,原几率 20%-35% 取上限
-Skill.200233,先驱突击,A,Domain,1,
-Skill.200241,悬权而动,A,Passive,3,L7b 心气换算：士气 0~120 折成心气 0~100；「提升士气」= 恐惧 −10；「士气最高单体」= 身边心气最高的友军
-Skill.200243,九变之利,A,Active,2,怯战 = 缴械、动摇 = 流血；三支按目标现状各自判
-Skill.200249,知己知彼,A,Domain,3,「到收起为止」
-Skill.200253,兵者诡道,A,Passive,3,三选一
-Skill.200259,乘间击隙,A,Domain,2,「敌军群体」按领域规则 = 范围内全部
-Skill.200261,胜敌益强,A,Passive,1,恢复率受防御 → 耐力
-Skill.200267,敛众定气,A,Active,2,围困 = 禁疗；「我军群体」3 个
-Skill.200271,袭屯夺气,A,Active,2,「敌军群体」不写人数 = 2 个；「每种属性单独计算」= 一次降几项算几次
-Skill.200274,以诱待来,A,Passive,3,挑衅 = 嘲讽；恢复率原文没写受属性影响
-Skill.200280,令无空悬,A,Passive,1,
-Skill.200289,先声夺人,A,Passive,3,三种效果各自掷
-Skill.200299,恃强淬锋,A,Passive,3,原文两处都受攻击属性影响
-Skill.200643,愈战愈勇,A,Passive,1,每回合开始再叠一层，最多 8 层（用户定）
-Skill.200644,步步为营,A,Passive,1,每回合开始再叠一层，最多 8 层（用户定）
-Skill.200645,深谋远虑,A,Passive,1,每回合开始再叠一层，最多 8 层（用户定）
-Skill.200658,钝兵挫锐,A,Pursuit,,原几率 25%-30% 取上限；无法普攻 = 缴械
-Skill.200659,怯心夺志,A,Pursuit,,原几率 25%-30% 取上限；无法发动主动战法 = 沉默
-Skill.200673,掎角之势,A,Active,2,两下各自随机挑目标
-Skill.200674,一夫当关,A,Domain,2,「仅前锋生效」去掉（用户定）；援护 = 护卫
-Skill.200676,雄兵破敌,A,Active,2,
-Skill.200683,伐谋,A,Active,2,ER-6-11g c6 为三环连计先换算；L5e 起名
-Skill.200684,道行险阻,A,Active,2,「在目标下一次行动前」= 他下一次行动开始时
-Skill.200714,万箭齐发,A,Active,3,
-Skill.200721,折戟强攻,A,Active,2,
-Skill.200724,健卒不殆,A,Passive,1,
-Skill.200734,擅兵不寡,A,Passive,1,恢复率不受属性影响（玩家实测表）
-Skill.200766,兵无常势,A,Passive,1,三选二 = 掷一种不给
-Skill.200789,凤仪亭,A,Active,2,追加（兵种相同）去掉
-Skill.200814,汜水关,A,Active,3,动摇 = 流血；追加（关羽）去掉
-Skill.200816,磐阵善守,A,Domain,1,「大幅度降低」= 90%（18183 实测）
-Skill.200817,极火佐攻,A,Active,2,
-Skill.200818,反间,A,Domain,2,「本场战斗」= 到收起
-Skill.200826,绝水遏敌,A,Active,2,无法恢复兵力 = 禁疗
-Skill.200829,兼弱攻昧,A,Active,2,
-Skill.200839,疾击其后,A,Pursuit,,
-Skill.200840,猎敌之锋,A,Active,3,两下各自随机挑目标
-Skill.200841,陷敌之谋,A,Active,2,
-Skill.200844,鼎足江东,A,Active,1,休整 = 再生；追加（兵种相同）去掉；恢复率受智力（玩家实测表）
-Skill.200850,风声鹤唳,A,Active,3,恐慌 = 诅咒
-Skill.200862,单骑救主,A,Domain,3,追加（赵云）去掉
-Skill.200883,鸟云山兵,A,Domain,1,两种分开掷；几率每回合 +10%
-Skill.200917,翕处还张,A,Active,3,「1-2 目标」在术式距离内随机挑
-Skill.200922,龙飞,A,Domain,3,
-Skill.200926,威震逍遥,A,Active,2,逃兵 = 流血；追加（张辽）去掉；都不能被清除
-Skill.200941,甚陷不惧,A,Passive,1,「初始兵力」= 神性上限；「主战法」= 主动术式
-Skill.200949,势无虚动,A,Passive,1,
-Skill.200953,筹策绝道,A,Active,2,
-Skill.200956,三军齐出,A,Passive,1,
-Skill.200959,久战熟谋,A,Domain,2,
-Skill.200977,奇术折冲,A,Active,2,妖术 = 诅咒
-Skill.200981,胜负先征,A,Passive,,L7b：士气高昂（≥ 100 / 120）= 心气 ≥ 83
-Skill.200982,望风而降,A,Active,5,L7b：恐慌 = 诅咒（照 A 级换算，2026-10-26 用户定）
-Skill.200992,激水之疾,A,Active,4,L7b：谋略 −20 照 A 级换算成智力 −2.0
-Skill.200994,共饮避世,A,Domain,1,「每造成一次伤害少 1/7」= 每下挂一层 +4% 受伤（叠 7）
-Skill.201008,诱敌深入,A,Domain,3,
+﻿# 中立池（2.0 落地 B6-18 换表）： 125 条：D 15 · C 18 · B 22 · A 50 · S 20，照 方案草稿/世界模拟/内容-术式重排.md 第四节；名字照 名词矫正/F.md，在同目录 Text-zh.csv
+# 列：Grade D~S；Kind Active / Passive / Pursuit / Domain；Range 照现表（参照补来的取率土「有效距离」，占位）；School 流派 Assault 猛攻 · Bulwark 坚守 · Swift 迅击 · Stratagem 谋略 · General 通用；Link 联动 ApplyBleed / ApplyBurn / ApplyControl / ReadBleed / ReadBurn / ReadControl / Stack，空 = 没有（新列，「先控再打」记 ReadControl）；Origin 从哪来：Neutral 现中立池 · SignaturePool 现自带池 · Reference 率土参照补来（Id 沿用参照 Id，新开）；Notes 改了什么
+Id,Grade,Kind,Range,School,Link,Origin,Notes
+Skill.200638,D,Active,2,Assault,,Neutral,只改名
+Skill.200110,D,Pursuit,,Assault,ApplyBleed,Neutral,「每回合损失神性」写成流血
+Skill.200225,D,Active,1,Assault,,Neutral,只改名
+Skill.200192,D,Passive,1,Bulwark,,Neutral,−18% 改 −15%
+Skill.200212,D,Active,1,Bulwark,ApplyControl,Neutral,削敌人力量改成加自己耐力
+Skill.200134,D,Active,2,Bulwark,,Neutral,87% 改 85%
+Skill.200199,D,Active,2,Bulwark,,Neutral,只改名
+Skill.200100,D,Active,2,Swift,,Neutral,削力量改成先攻加伤
+Skill.200108,D,Pursuit,,Swift,,Neutral,去掉削力量
+Skill.200231,D,Passive,1,Swift,,Neutral,只改名
+Skill.200639,D,Active,2,Stratagem,,Neutral,87% 改 90%
+Skill.200117,D,Active,2,Stratagem,ApplyBurn,Neutral,原 C 级火焰箭降到 D，去掉准备、只打一人
+Skill.200200,D,Active,2,Stratagem,,Neutral,只改名
+Skill.200735,D,Active,2,General,,Neutral,75% 改 70%
+Skill.200113,D,Active,2,General,,Neutral,原 C 级吸血斩降到 D，数减
+Skill.200635,C,Active,2,Assault,,Neutral,225% 改 200%
+Skill.200698,C,Active,2,Assault,,Neutral,13% 改 15%
+Skill.200227,C,Active,2,Assault,ApplyControl,Neutral,只改名
+Skill.200666,C,Active,2,Assault,ApplyBleed,Neutral,125% 改 120%
+Skill.200697,C,Active,1,Bulwark,,Neutral,只改名
+Skill.200239,C,Active,1,Bulwark,,Neutral,去掉清减益
+Skill.200205,C,Active,1,Bulwark,,Neutral,只改名
+Skill.200138,C,Active,2,Bulwark,,Neutral,98% 改 100%
+Skill.200759,C,Active,2,Swift,,Neutral,去掉准备，伤害调低
+Skill.200214,C,Active,1,Swift,,Neutral,42% 改 40%
+Skill.200207,C,Pursuit,,Swift,,Neutral,125% 改 120%
+Skill.200665,C,Active,1,Swift,,Neutral,19% 改 15%
+Skill.200672,C,Active,2,Stratagem,,Neutral,165% 改 160%
+Skill.200118,C,Active,2,Stratagem,ApplyBurn,Neutral,数微调
+Skill.200213,C,Active,2,Stratagem,ApplyControl,Neutral,只改名
+Skill.200236,C,Active,1,Stratagem,ApplyControl,Neutral,只改名
+Skill.200234,C,Active,1,General,ApplyControl,Neutral,只改名
+Skill.200219,C,Active,2,General,,Neutral,只改名
+Skill.200099,B,Active,2,Assault,,Neutral,超过 300% 照原数（用户定）
+Skill.200106,B,Active,2,Assault,ReadControl,Neutral,附带眩晕改成打被控制的加伤
+Skill.200833,B,Active,2,Assault,,Neutral,照原数（用户定）
+Skill.200978,B,Active,2,Assault,ReadBleed,Neutral,削力量改成读流血
+Skill.200226,B,Domain,2,Assault,,Neutral,只给猛攻加成
+Skill.200139,B,Active,2,Bulwark,,Neutral,198% 改 190%
+Skill.200632,B,Passive,1,Bulwark,Stack,Neutral,加叠层
+Skill.200913,B,Active,2,Bulwark,ApplyControl,Neutral,去掉智力加成
+Skill.200787,B,Passive,1,Bulwark,,Neutral,去掉加距离
+Skill.200222,B,Domain,2,Bulwark,,Neutral,只给坚守加成
+Skill.200819,B,Active,1,Swift,Stack,Neutral,免缴械改成叠层
+Skill.200931,B,Active,1,Swift,,Neutral,只改名
+Skill.200109,B,Pursuit,,Swift,,Neutral,165% 改 160%
+Skill.200976,B,Pursuit,,Swift,Stack,Neutral,下一击加伤改成叠层
+Skill.200224,B,Domain,2,Swift,,Neutral,回合前移一回合
+Skill.200116,B,Active,3,Stratagem,,Neutral,只改名
+Skill.200758,B,Active,2,Stratagem,,Neutral,数微调
+Skill.200722,B,Pursuit,,Stratagem,ReadBurn,Neutral,改成读燃烧
+Skill.200107,B,Active,2,Stratagem,ApplyControl,Neutral,攻击改策略
+Skill.200754,B,Domain,1,Stratagem,,Neutral,只给谋略加成，去掉自身叠伤
+Skill.200217,B,Active,2,General,,Neutral,108% 改 100%
+Skill.200132,B,Pursuit,,General,,Neutral,106% 改 100%
+Skill.200676,A,Active,2,Assault,,Neutral,数微调
+Skill.200658,A,Pursuit,,Assault,ApplyControl,Neutral,200% 改 190%
+Skill.200814,A,Active,3,Assault,ReadBleed,Neutral,只改名
+Skill.200643,A,Passive,1,Assault,Stack,Neutral,10% 改 8%
+Skill.200721,A,Active,2,Assault,,Neutral,数微调
+Skill.200926,A,Active,2,Assault,ApplyBleed,Neutral,数微调，不能清除那句去掉
+Skill.200289,A,Passive,3,Assault,,Neutral,去掉连击（归迅击）
+Skill.200834,A,Active,5,Assault,ReadControl,Reference,率土参照补来；兵种效果换成缴械
+Skill.200731,A,Active,4,Assault,,Reference,率土参照补来；去掉兵种
+Skill.200922,A,Domain,3,Assault,Stack,Neutral,只给猛攻加成
+Skill.200259,A,Domain,2,Assault,Stack,Neutral,改成全队叠层
+Skill.200644,A,Passive,1,Bulwark,Stack,Neutral,11% 改 9%
+Skill.200274,A,Passive,3,Bulwark,ApplyControl,Neutral,数微调
+Skill.200734,A,Passive,1,Bulwark,,Neutral,数微调
+Skill.200267,A,Active,2,Bulwark,,Neutral,清减益（归通用）去掉
+Skill.200724,A,Passive,1,Bulwark,,Neutral,数微调
+Skill.200261,A,Passive,1,Bulwark,Stack,Neutral,数微调
+Skill.200844,A,Active,1,Bulwark,,Neutral,加伤改成减伤
+Skill.200941,A,Passive,1,Bulwark,,Neutral,加发动率改成减伤
+Skill.200918,A,Passive,2,Bulwark,,Reference,率土参照补来；去掉中军
+Skill.200674,A,Domain,2,Bulwark,,Neutral,只改名
+Skill.200816,A,Domain,1,Bulwark,,Neutral,去掉规避（归迅击）
+Skill.200839,A,Pursuit,,Swift,,Neutral,只改名
+Skill.200949,A,Passive,1,Swift,Stack,Neutral,40% 改 35%
+Skill.200673,A,Active,2,Swift,,Neutral,策略那一下改成攻击
+Skill.200714,A,Active,3,Swift,,Neutral,数微调
+Skill.200920,A,Passive,3,Swift,,Reference,率土参照补来；去掉站位
+Skill.200923,A,Passive,2,Swift,,Reference,率土参照补来；去掉站位
+Skill.200789,A,Active,2,Swift,,Neutral,叠加改成规避
+Skill.200829,A,Active,2,Swift,,Neutral,策略改攻击
+Skill.200208,A,Pursuit,,Swift,,Neutral,加先攻条件
+Skill.200233,A,Domain,1,Swift,,Neutral,原来只管自己，改成全队
+Skill.200883,A,Domain,1,Swift,,Neutral,减伤改规避
+Skill.200953,A,Active,2,Stratagem,,Neutral,250% 改 240%
+Skill.200826,A,Active,2,Stratagem,,Neutral,禁疗（归通用）去掉
+Skill.200683,A,Active,2,Stratagem,,Neutral,不改（神赐「三环」调它）
+Skill.200127,A,Active,2,Stratagem,ApplyControl,Neutral,不改（神赐「三环」调它）
+Skill.200119,A,Active,2,Stratagem,ApplyBurn,Neutral,数微调
+Skill.200850,A,Active,3,Stratagem,ApplyBurn,Neutral,诅咒并进燃烧
+Skill.200977,A,Active,2,Stratagem,ApplyBurn,Neutral,诅咒并进燃烧
+Skill.200280,A,Passive,1,Stratagem,Stack,Neutral,30% 改 25%，去掉发动率那句
+Skill.200645,A,Passive,1,Stratagem,Stack,Neutral,11% 改 9%
+Skill.200959,A,Domain,2,Stratagem,Stack,Neutral,只改名
+Skill.200249,A,Domain,3,Stratagem,Stack,Neutral,去掉攻击那一半
+Skill.200126,A,Active,2,General,ApplyControl,Neutral,不改（神赐「三环」调它）
+Skill.200243,A,Active,2,General,ReadControl,Neutral,诅咒并进燃烧
+Skill.200982,A,Active,5,General,,Neutral,数微调
+Skill.200241,A,Passive,3,General,,Neutral,30% 改 25%
+Skill.200253,A,Passive,3,General,,Neutral,只改名
+Skill.200881,A,Active,5,General,,Reference,率土参照补来；去掉阵营
+Skill.200647,S,Active,5,Assault,,Reference,280% 改 260%
+Skill.200863,S,Passive,1,Assault,,Reference,数微调
+Skill.300209,S,Passive,5,Assault,,Reference,只改名
+Skill.200198,S,Domain,3,Assault,,Reference,原来两类伤害都加，改成只加攻击
+Skill.200900,S,Passive,1,Bulwark,,Reference,去掉站位
+Skill.200886,S,Active,3,Bulwark,,Reference,数微调
+Skill.200757,S,Passive,3,Bulwark,,Reference,只改名
+Skill.300208,S,Domain,2,Bulwark,,Reference,40% 改 35%
+Skill.200980,S,Pursuit,,Swift,Stack,Reference,只改名
+Skill.300206,S,Pursuit,,Swift,,Reference,策略改攻击
+Skill.200298,S,Passive,5,Swift,,Reference,去掉阵营追加
+Skill.200276,S,Domain,5,Swift,,Reference,去掉怯战减伤
+Skill.300205,S,Active,5,Stratagem,,Reference,300% 改 260%
+Skill.200800,S,Passive,5,Stratagem,,Reference,194% 改 180%
+Skill.200263,S,Active,5,Stratagem,ApplyBurn,Reference,围困去掉
+Skill.200244,S,Domain,5,Stratagem,,Reference,只给谋略加成
+Skill.200888,S,Active,4,General,ApplyControl,Reference,去掉人物专属追加
+Skill.200801,S,Active,3,General,,Reference,数微调
+Skill.200784,S,Passive,3,General,,Reference,只改名
+Skill.200204,S,Passive,4,General,,Reference,30% 改 25%

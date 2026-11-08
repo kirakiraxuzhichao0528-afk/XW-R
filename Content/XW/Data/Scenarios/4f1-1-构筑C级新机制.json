@@ -1,5 +1,5 @@
 {
- "Name": "4f1-1 构筑 C 级新机制：舍身击付出自己现有神性的 5%（1000 → 950）再打敌人；吸血斩打敌人并从自己的伤兵池捞回；贴身斩只打距离内最近的敌人；狙击只打最远的",
+ "Name": "4f1-1 构筑 C 级新机制：吸血斩打敌人并从自己的伤势捞回（舍身击、贴身斩、狙击 2.0 落地 B6-18 随中立池删了：先让他受伤 50 再测吸血斩）；「只打距离内最近的敌人」改用新加的 Skill.200731 测",
  "Systems": [ "OUTER.Skills", "BASE.Effects" ],
  "Civs": 2,
  "AlwaysFire": true,
@@ -15,21 +15,15 @@
   {"Id": "敌远", "Civ": 1, "Attr": {"Strength": 12, "Endurance": 12, "Intelligence": 12, "Agility": 10}, "Rank": "Bishop", "Divinity": 1000, "Capacity": 2000, "Tile": [12, 20]}
  ],
  "Steps": [
-  {"Do": "Cast", "Who": "舍", "Skill": "Skill.200112", "Targets": ["敌舍"]},
-  {"Check": "Divinity", "Who": "舍", "Above": 949.9, "Below": 950.1},
-  {"Check": "Divinity", "Who": "敌舍", "Below": 1000},
+  {"Do": "Hurt", "Who": "舍", "Amount": 50},
   {"Do": "Mark"},
   {"Do": "Cast", "Who": "舍", "Skill": "Skill.200113", "Targets": ["敌舍"]},
   {"Check": "Divinity", "Who": "舍", "AboveMark": true},
   {"Check": "Divinity", "Who": "敌舍", "BelowMark": true},
   {"Do": "Mark"},
-  {"Do": "Cast", "Who": "近", "Skill": "Skill.200747"},
+  {"Do": "Cast", "Who": "近", "Skill": "Skill.200731"},
   {"Check": "Divinity", "Who": "敌近", "BelowMark": true},
   {"Check": "Divinity", "Who": "敌远", "AtMark": true},
-  {"Do": "Mark"},
-  {"Do": "Cast", "Who": "近", "Skill": "Skill.200748"},
-  {"Check": "Divinity", "Who": "敌远", "BelowMark": true},
-  {"Check": "Divinity", "Who": "敌近", "AtMark": true},
   {"Check": "Conservation"}
  ]
 }

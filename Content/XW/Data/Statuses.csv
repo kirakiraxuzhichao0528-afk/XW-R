@@ -11,7 +11,6 @@ Berserk,Control,NoOwnTarget,,Yes,Yes,,,,,attacks indiscriminately and may hit al
 Taunt,Control,NoOwnTarget,,Yes,Yes,,,,,forces the target to attack the applier,basic attack target override
 HealBlock,Control,NoHealing,,,Yes,,,,,cannot recover troops,recovery eligibility check
 Bleed,DamageState,,Physical,,Yes,,,,,loses troops over time (attack against endurance),status damage
-Curse,DamageState,,Strategy,,Yes,,,Yes,,loses troops over time (strategy); panic and hex merged,status damage
 Burn,DamageState,,Strategy,,Yes,,,Yes,,fire damage over time,status damage
 Initiative,ActionOutput,,,,Yes,Yes,,,,acts first,action order tag
 Combo,ActionOutput,,,,Yes,Yes,,,,extra basic attacks,extra basic attack chance
@@ -34,7 +33,7 @@ ControlGroup.Any,Group,,,,Yes,,,Yes,Silence | Disarm | Stun | Berserk | Taunt | 
 ControlGroup.StunBerserkDisarmSilence,Group,,,,Yes,,,Yes,Stun | Berserk | Disarm | Silence,applies one of these four at random,drawn at random when applied (Slumber signature)
 ControlGroup.SilenceDisarm,Group,,,,Yes,,,Yes,Silence | Disarm,applies silence or disarm at random,drawn at random when applied (Bound Still domain; 4e-2b1)
 ControlGroup.StunBerserk,Group,,,,Yes,,,Yes,Stun | Berserk,stunned or berserk,condition check (Tangled Dreams domain; 4e-2b1)
-NegativeGroup.Nine,Group,,,,Yes,,,Yes,Bleed | Curse | Burn | Stun | Silence | Berserk | Disarm | Taunt | HealBlock,applies one of these nine at random,drawn at random when applied (Hundred Woes)
+NegativeGroup.Nine,Group,,,,Yes,,,Yes,Bleed | Burn | Stun | Silence | Berserk | Disarm | Taunt | HealBlock,applies one of these eight at random (curse merged into burn in 2.0 B6-17),drawn at random when applied (Hundred Woes)
 Mark.Sand,Marker,,,,,Yes,,Yes,,Sand stacks from allies' basic attacks (every 4 buy an extra basic attack),extra basic attack counter (Wave After Wave domain; 4e-2b2)
 Mark.SandGrain,Marker,,,,,Yes,,Yes,,half a Sand stack (2 ally basic attacks make 1 Sand),internal counter (Wave After Wave domain; 4e-2b2)
 Mark.Ignite,Marker,,,,,,,Yes,,the applier's side ignores dodge and range on each one's first hit on it this round,damage rule marker (Set Ablaze domain; 4e-2b2)
@@ -47,7 +46,7 @@ Mark.Overlord,Marker,NoActive,,,,Yes,,Yes,,cannot cast active skills while contr
 Mark.SplashOn,Marker,,,,,Yes,,Yes,,this round's splash branch was taken,branch marker (Fury Slashes; 4f-2)
 Mark.Swift,Marker,,,,,Yes,,Yes,,tag on the stacked attack damage bonus (cleared at 40%),damage modifier tag (Swift Go First domain; 4e-2b2)
 Immune.HealBlock,ActionOutput,,,,Yes,Yes,,Yes,,immune to HealBlock only,status immunity filter (Holy Light Aegis; L5e)
-DotGroup.Any,Group,,,,Yes,,,Yes,Bleed | Curse | Burn,any damage over time,condition check (Thousand Guises; L5e)
+DotGroup.Any,Group,,,,Yes,,,Yes,Bleed | Burn,any damage over time,condition check (Thousand Guises; L5e)
 Mark.VariedPlain,Marker,,,,,,,Yes,,internal: the target was neither controlled nor under damage over time,branch marker (Thousand Guises; L5e)
 Mark.VariedPick,Marker,,,,,,,Yes,,internal: disarm was rolled instead of bleed,branch marker (Thousand Guises; L5e)
 Mark.Guile,Marker,,,,,Yes,,Yes,,counts active and pursuit attempts (every 3 trigger a random effect),internal counter (Master of Guile; L5e)

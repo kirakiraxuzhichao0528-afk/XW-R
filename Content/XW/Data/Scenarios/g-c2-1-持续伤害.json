@@ -457,7 +457,7 @@
   {
    "Check": "Status",
    "Who": "敌己",
-   "Tag": "Curse",
+   "Tag": "Burn",
    "Magnitude": 0.83,
    "Turns": 2
   },
@@ -546,7 +546,7 @@
    "Who": "敌甲",
    "Tag": "Burn",
    "From": "余甲",
-   "Magnitude": 2.7,
+   "Magnitude": 2.6,
    "Turns": 1
   },
   {
@@ -554,7 +554,7 @@
    "Who": "敌乙",
    "Tag": "Burn",
    "From": "余甲",
-   "Magnitude": 2.7,
+   "Magnitude": 2.6,
    "Turns": 1
   },
   {
@@ -593,15 +593,15 @@
   {
    "Check": "Status",
    "Who": "敌丁",
-   "Tag": "Curse",
-   "Magnitude": 1.8,
+   "Tag": "Burn",
+   "Magnitude": 1.7,
    "Turns": 2
   },
   {
    "Check": "Status",
    "Who": "敌戊",
-   "Tag": "Curse",
-   "Magnitude": 1.8,
+   "Tag": "Burn",
+   "Magnitude": 1.7,
    "Turns": 2
   },
   {

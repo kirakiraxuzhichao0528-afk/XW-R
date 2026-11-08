@@ -1,335 +1,10 @@
 {
  "#说明": "术式「做什么」（ER-6-11d d2-b）。名字、类型、距离、目标、几率在 NeutralSkills.csv；这里只写指令。键与取值都写英文（日语版 T-1a / T-1d / T-1e）：Ops（指令列表）· Prepare（掷中后几回合才打出）· TargetCount（N 或 [最少,最多]）· Pending（还没接执行）· SiegeIgnore（打城多忽视几个百分点的城墙减伤）· NoBasicAttack · Note。每条指令：Verb、Target、Value、Turns、Status / Attribute / Range、DamageType、If（条件）、Then（触发后）……中文对照见 docs/基地/5-日志/2026-10-13.md「T-1e」",
- "Skill.200097": {
-  "Note": "迫近",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemySingle",
-    "Value": 1.15
-   }
-  ]
- },
- "Skill.200100": {
-  "Note": "流矢",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemySingle",
-    "Value": 1.1
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemySingle",
-    "Attribute": "Strength",
-    "Value": -1.5,
-    "Turns": 2,
-    "Scaling": "Strength",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200103": {
-  "Note": "破势",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemySingle",
-    "Value": 1.05
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemySingle",
-    "Attribute": "Endurance",
-    "Value": -1.5,
-    "Turns": 2,
-    "Scaling": "Strength",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200104": {
-  "Note": "乱击：掷中那次不打，下一次出手直接打出",
-  "Prepare": 1,
-  "TargetCount": [
-   1,
-   2
-  ],
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemyGroup",
-    "Value": 1.2
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemyGroup",
-    "Attribute": "Endurance",
-    "Value": -1.5,
-    "Turns": 2,
-    "Scaling": "Strength",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200108": {
-  "Note": "裂创",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "AttackTarget",
-    "Value": 1.15
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "AttackTarget",
-    "Attribute": "Strength",
-    "Value": -1.5,
-    "Turns": 2,
-    "Scaling": "Agility",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200110": {
-  "Note": "浴血：动摇 = 每回合掉神性（进伤兵池），数值是伤害率",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AttackTarget",
-    "Status": "Bleed",
-    "Value": 0.75,
-    "Turns": 2,
-    "Scaling": "Agility"
-   }
-  ]
- },
- "Skill.200131": {
-  "Note": "驱逐：看破 = 清增益",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "AttackTarget",
-    "Value": 1.1,
-    "Strategy": true
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AttackTarget",
-    "Status": "Dispel"
-   }
-  ]
- },
- "Skill.200133": {
-  "Note": "收拢：休整 = 每回合从伤兵池捞回，数值是恢复率",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AllySingle",
-    "Status": "Regen",
-    "Value": 0.82,
-    "Turns": 2,
-    "Scaling": "Intelligence"
-   }
-  ]
- },
- "Skill.200134": {
-  "Note": "休整",
-  "TargetCount": [
-   1,
-   2
-  ],
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AllyGroup",
-    "Status": "Regen",
-    "Value": 0.87,
-    "Turns": 2,
-    "Scaling": "Intelligence"
-   }
-  ]
- },
- "Skill.200137": {
-  "Note": "急救：从伤兵池捞回",
-  "Ops": [
-   {
-    "Verb": "Heal",
-    "Target": "AllySingle",
-    "Value": 1.08,
-    "Scaling": "Intelligence"
-   }
-  ]
- },
- "Skill.200178": {
-  "Note": "执锐",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Strength",
-    "Value": 2.4
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Endurance",
-    "Value": 2.4
-   }
-  ]
- },
- "Skill.200179": {
-  "Note": "疾锋",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Strength",
-    "Value": 2.4
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Agility",
-    "Value": 2.4
-   }
-  ]
- },
- "Skill.200180": {
-  "Note": "守捷",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Endurance",
-    "Value": 2.4
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Agility",
-    "Value": 2.4
-   }
-  ]
- },
- "Skill.200181": {
-  "Note": "明察",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Intelligence",
-    "Value": 2.4
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Agility",
-    "Value": 2.4
-   }
-  ]
- },
- "Skill.200182": {
-  "Note": "兼修",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Strength",
-    "Value": 2.4
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Intelligence",
-    "Value": 2.4
-   }
-  ]
- },
- "Skill.200183": {
-  "Note": "定神",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Endurance",
-    "Value": 2.4
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Intelligence",
-    "Value": 2.4
-   }
-  ]
- },
- "Skill.200187": {
-  "Note": "破垣：打城时额外忽视城墙减伤 5 个百分点",
-  "SiegeIgnore": 5
- },
- "Skill.200191": {
-  "Note": "固守",
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "Self",
-    "Value": -0.35,
-    "DamageType": "Physical",
-    "Turns": 2,
-    "Scaling": "Endurance"
-   }
-  ]
- },
- "Skill.200192": {
-  "Note": "坚壁",
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "Self",
-    "Value": -0.18,
-    "DamageType": "All"
-   }
-  ]
- },
- "Skill.200193": {
-  "Note": "凝神",
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "Self",
-    "Value": -0.35,
-    "DamageType": "Strategy",
-    "Turns": 2,
-    "Scaling": "Intelligence"
-   }
-  ]
- },
- "Skill.200195": {
-  "Note": "昂扬",
-  "Ops": [
-   {
-    "Verb": "ModifyDamageDealt",
-    "Target": "Self",
-    "Value": 0.35,
-    "DamageType": "Physical",
-    "Turns": 2,
-    "Scaling": "Strength"
-   }
-  ]
- },
- "Skill.200197": {
-  "Note": "聚念",
-  "Ops": [
-   {
-    "Verb": "ModifyDamageDealt",
-    "Target": "Self",
-    "Value": 0.35,
-    "DamageType": "Strategy",
-    "Turns": 2,
-    "Scaling": "Intelligence"
-   }
-  ]
- },
+	"Skill.200100": {"Note": "流矢（B6-18）：攻击 110%，自身先攻时 130%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.1, "If": {"StacksOf": "Initiative", "AtLeast": 1, "OnSelf": true, "Not": true}}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.3, "If": {"StacksOf": "Initiative", "AtLeast": 1, "OnSelf": true}}]},
+	"Skill.200108": {"Note": "裂创（B6-18）：普攻后再攻击 110%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.1}]},
+	"Skill.200110": {"Note": "放血（2.0 落地 B6-18）：流血 70%，2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Bleed", "Value": 0.7, "Turns": 2, "Scaling": "Agility"}]},
+	"Skill.200134": {"Note": "休整", "TargetCount": [1, 2], "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Regen", "Value": 0.85, "Turns": 2, "Scaling": "Intelligence"}]},
+	"Skill.200192": {"Note": "坚壁", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.15, "DamageType": "All"}]},
  "Skill.200199": {
   "Note": "慑服",
   "TargetCount": [
@@ -366,96 +41,7 @@
    }
   ]
  },
- "Skill.200202": {
-  "Note": "露隙",
-  "TargetCount": [
-   1,
-   2
-  ],
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "EnemyGroup",
-    "Value": 0.13,
-    "DamageType": "Physical",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200203": {
-  "Note": "惑心",
-  "TargetCount": [
-   1,
-   2
-  ],
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "EnemyGroup",
-    "Value": 0.13,
-    "DamageType": "Strategy",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200212": {
-  "Note": "诱敌：挑衅 = 施法者在他射程里就只能打施法者",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemySingle",
-    "Status": "Taunt",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemySingle",
-    "Attribute": "Strength",
-    "Value": -3.9,
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200218": {
-  "Note": "看破（术式）：清增益 + 耐力 −1",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemySingle",
-    "Status": "Dispel"
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemySingle",
-    "Attribute": "Endurance",
-    "Value": -1,
-    "Turns": 1,
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200221": {
-  "Note": "反击：挨普攻时反击，数值是伤害率",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "Self",
-    "Status": "Counter",
-    "Value": 0.75,
-    "Turns": 2,
-    "Scaling": "Endurance"
-   }
-  ]
- },
+	"Skill.200212": {"Note": "诱敌（B6-18）：嘲讽 2 回合，自身耐力 +2", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Taunt", "Turns": 2, "Scaling": "Intelligence", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 2.0, "Turns": 2}]},
  "Skill.200225": {
   "Note": "横扫：本回合普攻后打攻击目标相邻的所有敌人（不含攻击目标本人）",
   "Ops": [
@@ -474,17 +60,6 @@
    }
   ]
  },
- "Skill.200229": {
-  "Note": "暗袭",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "AttackTarget",
-    "Value": 1.21,
-    "Strategy": true
-   }
-  ]
- },
  "Skill.200231": {
   "Note": "先驱：先手 = 排序时按数值的几率进先攻组",
   "Ops": [
@@ -498,18 +73,6 @@
    }
   ]
  },
- "Skill.200238": {
-  "Note": "援护：替 2 格内的一个友军挡普攻",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AllySingle",
-    "Status": "Guard",
-    "Turns": 2,
-    "Scaling": "Endurance"
-   }
-  ]
- },
  "Skill.200638": {
   "Note": "猛击",
   "Ops": [
@@ -520,134 +83,11 @@
    }
   ]
  },
- "Skill.200639": {
-  "Note": "心击",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemySingle",
-    "Value": 0.87,
-    "Strategy": true
-   }
-  ]
- },
- "Skill.200670": {
-  "Note": "守心",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "AllyGroup",
-    "Value": -0.16,
-    "DamageType": "Strategy",
-    "Turns": 2,
-    "Scaling": "Intelligence"
-   }
-  ]
- },
- "Skill.200729": {
-  "Note": "顽抗：镇静 = 清减益",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "Self",
-    "Status": "Cleanse"
-   },
-   {
-    "Verb": "Damage",
-    "Target": "EnemySingle",
-    "Value": 0.8
-   }
-  ]
- },
- "Skill.200735": {
-  "Note": "索敌",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Dispel"
-   },
-   {
-    "Verb": "Damage",
-    "Target": "EnemyGroup",
-    "Value": 0.75
-   }
-  ]
- },
- "Skill.200002": {
-  "Note": "乱世百厄（神赐 · 克苏鲁）：距离内随机挑敌人 3 次，每次从十种负面里随机挂一种 2 回合；持续伤害 100%（用户定）",
-  "Ops": [
-   {
-    "Verb": "PickRandom",
-    "Target": "EnemyGroup",
-    "Uses": 3,
-    "OnPicked": [
-     {
-      "Verb": "ApplyStatus",
-      "Target": "TriggerTarget",
-      "Status": "NegativeGroup.Nine",
-      "Value": 1.0,
-      "Turns": 2
-     }
-    ]
-   }
-  ]
- },
- "Skill.200008": {
-  "Note": "天罚咒蚀（神赐 · 伊格）：诅咒 = 妖术；每跳一次施加者从伤兵池捞回 60%",
-  "Prepare": 1,
-  "TargetCount": 99,
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Curse",
-    "Value": 1.8,
-    "Turns": 2,
-    "OnTick": [
-     {
-      "Verb": "Heal",
-      "Target": "Self",
-      "Value": 0.6,
-      "Scaling": "Intelligence"
-     }
-    ]
-   }
-  ]
- },
- "Skill.200019": {
-  "Note": "红颜连斩（神赐 · 伊塔库亚，被动）：常驻力量 +5；交战期间连击；主动术式发动后攻击伤害 +40% 1 回合",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Strength",
-    "Value": 5
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "Self",
-    "Status": "Combo",
-    "UntilDisengaged": true
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "ActiveSkillFired",
-    "Then": [
-     {
-      "Verb": "ModifyDamageDealt",
-      "Target": "Self",
-      "Value": 0.4,
-      "DamageType": "Physical",
-      "Turns": 1
-     }
-    ]
-   }
-  ]
- },
+	"Skill.200639": {"Note": "心击", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 0.9, "Strategy": true}]},
+	"Skill.200735": {"Note": "索敌", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Dispel"}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.7}]},
+	"Skill.200002": {"Note": "乱世百厄（神赐 · 克苏鲁；B6-18 诅咒并进燃烧，九种变八种）：随机挑敌人 3 次，每次从八种负面（流血、燃烧、眩晕、沉默、混乱、缴械、嘲讽、禁疗）里随机挂一种 2 回合；持续伤害 100%", "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 3, "OnPicked": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "NegativeGroup.Nine", "Value": 1.0, "Turns": 2}]}]},
+	"Skill.200008": {"Note": "天罚咒蚀（神赐 · 伊格；B6-18 诅咒并进燃烧）：准备 1 回合，距离内所有敌人燃烧 170% 2 回合；每跳一次施加者恢复 60%", "Prepare": 1, "TargetCount": 99, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 1.7, "Turns": 2, "OnTick": [{"Verb": "Heal", "Target": "Self", "Value": 0.6, "Scaling": "Intelligence"}]}]},
+	"Skill.200019": {"Note": "红颜连斩（神赐 · 伊塔库亚，被动；B6-18 力量改敏捷）：常驻敏捷 +5；交战期间连击；主动术式发动后攻击伤害 +40% 1 回合", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Agility", "Value": 5}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillFired", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.4, "DamageType": "Physical", "Turns": 1}]}]},
  "Skill.200021": {
   "Note": "银鳞苍龙破阵（神赐 · 达贡）：随机挑敌人 2 次各打 150%；第 1 下的人受到伤害 +20%，维持到脱离交战，最多 3 层",
   "Ops": [
@@ -678,29 +118,6 @@
    }
   ]
  },
- "Skill.200029": {
-  "Note": "威压断念（神赐 · 格赫罗斯）",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "ModifyDamageDealt",
-    "Target": "EnemyGroup",
-    "Value": -0.48,
-    "DamageType": "Physical",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Silence",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
  "Skill.200030": {
   "Note": "九霄龙诏·涤尘（神赐 · 伊格）：清除有害效果 + 规避 2 次（原文没写持续，用完为止、最多 2 回合）",
   "TargetCount": 3,
@@ -719,45 +136,7 @@
    }
   ]
  },
- "Skill.200031": {
-  "Note": "玄水寒流（神赐 · 撒托古亚）",
-  "Prepare": 1,
-  "TargetCount": 3,
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemyGroup",
-    "Value": 1.5,
-    "Strategy": true
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Disarm",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200065": {
-  "Note": "破阵狂澜（神赐 · 达贡，追击）",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "AttackTarget",
-    "Value": 1.19,
-    "Strategy": true
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AttackTarget",
-    "Status": "Berserk",
-    "Turns": 1,
-    "Chance": 0.4
-   }
-  ]
- },
+	"Skill.200065": {"Note": "破阵狂澜（神赐 · 达贡，追击；B6-18 策略改攻击）：普攻后再攻击 119%，40% 混乱 1 回合", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.19}, {"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Berserk", "Turns": 1, "Chance": 0.4}]},
  "Skill.200070": {
   "Note": "千刃红莲阵（神赐 · 达贡，必发）：装着就不能普攻；每次发动自身攻击伤害 +40% 1 回合，再打 2 个敌人 120%",
   "NoBasicAttack": true,
@@ -774,20 +153,6 @@
     "Verb": "Damage",
     "Target": "EnemyGroup",
     "Value": 1.2
-   }
-  ]
- },
- "Skill.200083": {
-  "Note": "八门锁兵（神赐 · 格赫罗斯）",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Disarm",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
    }
   ]
  },
@@ -821,24 +186,7 @@
    }
   ]
  },
- "Skill.200092": {
-  "Note": "绯蝶愈焰（神赐 · 克图格亚）：所有友方 = 距离内所有友方",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemyGroup",
-    "Value": 1.19,
-    "Strategy": true
-   },
-   {
-    "Verb": "Heal",
-    "Target": "AllyGroup",
-    "Value": 1.09,
-    "Scaling": "Intelligence"
-   }
-  ]
- },
+	"Skill.200092": {"Note": "绯蝶愈焰（神赐 · 克图格亚）：策略攻击 115%；距离内所有友方恢复 105%", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.15, "Strategy": true}, {"Verb": "Heal", "Target": "AllyGroup", "Value": 1.05, "Scaling": "Intelligence"}]},
  "Skill.200247": {
   "Note": "焚仓火计（神赐 · 克图格亚）：准备 1 回合；策略 160%；距离内最远的敌人受到的主动术式伤害 +15%、50% 燃烧 120%，2 回合",
   "Prepare": 1,
@@ -868,194 +216,8 @@
    }
   ]
  },
- "Skill.200251": {
-  "Note": "焚天业火·归墟（神赐 · 克图格亚）：目标身上有本术式的燃烧就引爆剩余，再给他和相邻敌人挂 270% 燃烧 1 回合；没有就挂 150% 燃烧 2 回合",
-  "Ops": [
-   {
-    "Verb": "DetonateStatus",
-    "Target": "AttackTarget",
-    "Status": "Burn",
-    "If": {
-     "Status": "Burn",
-     "SameSkill": true
-    },
-    "OnSuccess": [
-     {
-      "Verb": "ApplyStatus",
-      "Target": "TriggerTarget",
-      "Status": "Burn",
-      "Value": 2.7,
-      "Turns": 1
-     },
-     {
-      "Verb": "ApplyStatus",
-      "Target": "Adjacent",
-      "Status": "Burn",
-      "Value": 2.7,
-      "Turns": 1
-     }
-    ]
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AttackTarget",
-    "Status": "Burn",
-    "Value": 1.5,
-    "Turns": 2,
-    "If": {
-     "Status": "Burn",
-     "SameSkill": true,
-     "Not": true
-    }
-   }
-  ]
- },
- "Skill.200258": {
-  "Note": "雪刃近身（神赐 · 撒托古亚，被动）：攻击距离大于 1 时每下伤害 50% 免掉；每回合结束攻击距离 −1 到 1 为止；到 1 后每次行动前打攻击距离内最近一个敌人 2 下 60%，70% 让攻击距离外 5 格内最近两个敌人动摇 180% 1 回合",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "Self",
-    "Status": "Dodge",
-    "HitChance": 0.5,
-    "Unlimited": true,
-    "MinAttackRange": 1,
-    "UntilDisengaged": true
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "RoundEnd",
-    "Then": [
-     {
-      "Verb": "ModifyRange",
-      "Target": "Self",
-      "Range": "AttackRange",
-      "Value": -1,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "AttackRangeAbove": 1
-      }
-     }
-    ]
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "ActorTurnBegin",
-    "Then": [
-     {
-      "Verb": "Damage",
-      "Target": "EnemySingle",
-      "Value": 0.6,
-      "Turns": 2,
-      "If": {
-       "AttackRangeAbove": 1,
-       "Not": true
-      }
-     },
-     {
-      "Verb": "ApplyStatus",
-      "Target": "BeyondAttackRange",
-      "Status": "Bleed",
-      "Value": 1.8,
-      "Turns": 1,
-      "Chance": 0.7,
-      "PickRange": 3,
-      "If": {
-       "AttackRangeAbove": 1,
-       "Not": true
-      }
-     }
-    ]
-   }
-  ]
- },
- "Skill.200268": {
-  "Note": "断钢无念一闪（神赐 · 格赫罗斯）：到施法者下次行动前，目标每挨一次攻击伤害就追打 120%，最多 2 次",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemySingle",
-    "Value": 3.0,
-    "IgnoreDefense": true
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemySingle",
-    "Status": "Silence",
-    "Turns": 1,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "EnemySingle",
-    "Turns": 2,
-    "Uses": 2,
-    "UntilCasterNextTurn": true,
-    "Listen": "AfterDamage",
-    "Then": [
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 1.2,
-      "If": {
-       "Damage": "Physical"
-      }
-     }
-    ]
-   }
-  ]
- },
- "Skill.200273": {
-  "Note": "随心搅局（神赐 · 哈斯塔）：随机挑自己以外 3 人各打 10%；友方：造成伤害 +22% 1 回合并按力 / 智较高打一群敌人 180%；敌人：随机控制之一 1 回合",
-  "Ops": [
-   {
-    "Verb": "PickRandom",
-    "Target": "AnyOther",
-    "Uses": 3,
-    "OnPicked": [
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 0.1
-     },
-     {
-      "Verb": "ModifyDamageDealt",
-      "Target": "TriggerTarget",
-      "Value": 0.22,
-      "DamageType": "All",
-      "Turns": 1,
-      "If": {
-       "TargetSide": "Ally"
-      }
-     },
-     {
-      "Verb": "AllyAttack",
-      "ActorIsVictim": true,
-      "ByHigherStrInt": true,
-      "Value": 1.8,
-      "If": {
-       "TargetSide": "Ally"
-      }
-     },
-     {
-      "Verb": "ApplyStatus",
-      "Target": "TriggerTarget",
-      "Status": "ControlGroup.StunBerserkDisarmSilence",
-      "Turns": 1,
-      "If": {
-       "TargetSide": "Enemy"
-      },
-      "Scaling": "Intelligence",
-      "Contested": true
-     }
-    ]
-   }
-  ]
- },
+	"Skill.200251": {"Note": "焚天业火·归墟（神赐 · 克图格亚）：目标身上有本术式的燃烧就引爆剩余，再给他和相邻敌人挂 260% 燃烧 1 回合；没有就挂 150% 燃烧 2 回合", "Ops": [{"Verb": "DetonateStatus", "Target": "AttackTarget", "Status": "Burn", "If": {"Status": "Burn", "SameSkill": true}, "OnSuccess": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Burn", "Value": 2.6, "Turns": 1}, {"Verb": "ApplyStatus", "Target": "Adjacent", "Status": "Burn", "Value": 2.6, "Turns": 1}]}, {"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Burn", "Value": 1.5, "Turns": 2, "If": {"Status": "Burn", "SameSkill": true, "Not": true}}]},
+	"Skill.200273": {"Note": "随心搅局（神赐 · 哈斯塔；B6-18 只按力量攻击）：随机挑自己以外 3 人：友方造成伤害 +22% 1 回合并按力量打一群敌人 170%；敌人随机控制之一 1 回合", "Ops": [{"Verb": "PickRandom", "Target": "AnyOther", "Uses": 3, "OnPicked": [{"Verb": "ModifyDamageDealt", "Target": "TriggerTarget", "Value": 0.22, "DamageType": "All", "Turns": 1, "If": {"TargetSide": "Ally"}}, {"Verb": "AllyAttack", "ActorIsVictim": true, "Attribute": "Strength", "Value": 1.7, "If": {"TargetSide": "Ally"}}, {"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "ControlGroup.StunBerserkDisarmSilence", "Turns": 1, "If": {"TargetSide": "Enemy"}, "Scaling": "Intelligence", "Contested": true}]}]},
  "Skill.200279": {
   "Note": "奇门借术（神赐 · 犹格·索托斯）：随机发动 5 格内自己以外所有人（敌我）身上一条已接好的主动术式（不含同名），跳过准备",
   "Ops": [
@@ -1223,45 +385,7 @@
    }
   ]
  },
- "Skill.200290": {
-  "Note": "九征不休（神赐 · 犹格·索托斯，被动）：每发动一次主动术式，对一群敌人攻击 90% + 策略 90%，每场交战最多 9 次；每次行动前造成的伤害 +5%，叠层，维持到脱离交战",
-  "Ops": [
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "ActiveSkillFired",
-    "Uses": 9,
-    "Then": [
-     {
-      "Verb": "Damage",
-      "Target": "EnemyGroup",
-      "Value": 0.9
-     },
-     {
-      "Verb": "Damage",
-      "Target": "EnemyGroup",
-      "Value": 0.9,
-      "Strategy": true
-     }
-    ]
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "ActorTurnBegin",
-    "Then": [
-     {
-      "Verb": "ModifyDamageDealt",
-      "Target": "Self",
-      "Value": 0.05,
-      "DamageType": "All",
-      "Stacks": true,
-      "UntilDisengaged": true
-     }
-    ]
-   }
-  ]
- },
+	"Skill.200290": {"Note": "九征不休（神赐 · 犹格·索托斯，被动；B6-18 策略那一下去掉）：每发动一次主动术式，对一群敌人攻击 90%，每场交战最多 9 次；每次行动前造成的伤害 +5%，叠到脱离交战", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillFired", "Uses": 9, "Then": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.9}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.05, "DamageType": "All", "Stacks": true, "UntilDisengaged": true}]}]},
  "Skill.200292": {
   "Note": "万军取首·天诛（神赐 · 伊塔库亚，追击）：普攻后再打目标 160%；交战第 4 回合起，再随机挑距离 5 内一个敌人打 100%",
   "Ops": [
@@ -1288,41 +412,7 @@
    }
   ]
  },
- "Skill.200297": {
-  "Note": "蛮王铁躯（神赐 · 达贡，被动）：常驻受到的伤害 −30%；进入交战后 2 回合援护距离 5 内友方；每受 5 次伤害 60% 让距离 5 内力量最高的友方（不含自己）打一群敌人 120%",
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "Self",
-    "Value": -0.3,
-    "DamageType": "All"
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AllyGroup",
-    "Status": "Guard",
-    "Turns": 2
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "AfterDamage",
-    "CountMisses": true,
-    "Then": [
-     {
-      "Verb": "AllyAttack",
-      "Attribute": "Strength",
-      "Value": 1.2,
-      "PickRange": 3,
-      "Chance": 0.6,
-      "If": {
-       "EveryNth": 5
-      }
-     }
-    ]
-   }
-  ]
- },
+	"Skill.200297": {"Note": "蛮王铁躯（神赐 · 达贡，被动；B6-18 去掉「受 5 次伤后友方反打」）：受到的伤害 −30%；进入交战后 2 回合护卫距离内友方", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.3, "DamageType": "All"}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Guard", "Turns": 2}]},
  "Skill.200610": {
   "Note": "逆毒慑心（神赐 · 伊格）",
   "TargetCount": [
@@ -1333,7 +423,7 @@
    {
     "Verb": "ApplyStatus",
     "Target": "EnemyGroup",
-    "Status": "Curse",
+    "Status": "Burn",
     "Value": 0.83,
     "Turns": 2
    },
@@ -1427,219 +517,7 @@
    }
   ]
  },
- "Skill.200685": {
-  "Note": "夺元余音（神赐 · 格赫罗斯，必发）：敌单体四维各 −2.6，自己和最近一个友方四维各 +2.6，1 回合",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemySingle",
-    "Attribute": "Strength",
-    "Value": -2.6,
-    "Turns": 1,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemySingle",
-    "Attribute": "Endurance",
-    "Value": -2.6,
-    "Turns": 1,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemySingle",
-    "Attribute": "Intelligence",
-    "Value": -2.6,
-    "Turns": 1,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "EnemySingle",
-    "Attribute": "Agility",
-    "Value": -2.6,
-    "Turns": 1,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Strength",
-    "Value": 2.6,
-    "Turns": 1
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Endurance",
-    "Value": 2.6,
-    "Turns": 1
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Intelligence",
-    "Value": 2.6,
-    "Turns": 1
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Agility",
-    "Value": 2.6,
-    "Turns": 1
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "AllySingle",
-    "Attribute": "Strength",
-    "Value": 2.6,
-    "Turns": 1
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "AllySingle",
-    "Attribute": "Endurance",
-    "Value": 2.6,
-    "Turns": 1
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "AllySingle",
-    "Attribute": "Intelligence",
-    "Value": 2.6,
-    "Turns": 1
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "AllySingle",
-    "Attribute": "Agility",
-    "Value": 2.6,
-    "Turns": 1
-   }
-  ]
- },
- "Skill.200689": {
-  "Note": "岿然如山（神赐 · 撒托古亚，被动）：常驻四维各 +10；每次行动前清除自己身上的减益",
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Strength",
-    "Value": 10
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Endurance",
-    "Value": 10
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Intelligence",
-    "Value": 10
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Agility",
-    "Value": 10
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "ActorTurnBegin",
-    "Then": [
-     {
-      "Verb": "ApplyStatus",
-      "Target": "Self",
-      "Status": "Cleanse"
-     }
-    ]
-   }
-  ]
- },
- "Skill.200692": {
-  "Note": "鬼算千机（神赐 · 克苏鲁）：自身与最近一名友方智力 +22%（原文没写回合，取 2）；2 个敌人各自随机混乱 / 暴走 / 缴械 / 封技之一",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "Self",
-    "Attribute": "Intelligence",
-    "Value": 0.22,
-    "Percent": true,
-    "Turns": 2
-   },
-   {
-    "Verb": "ModifyAttribute",
-    "Target": "AllySingle",
-    "Attribute": "Intelligence",
-    "Value": 0.22,
-    "Percent": true,
-    "Turns": 2
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "ControlGroup.StunBerserkDisarmSilence",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200693": {
-  "Note": "玄谋定鼎·锁国（神赐 · 格赫罗斯）：诅咒 = 妖术，「额外受诅咒」按挂 1 回合；自身策略增伤每发动一次叠一层，维持到脱离交战",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "ModifyDamageDealt",
-    "Target": "EnemyGroup",
-    "Value": -0.3,
-    "DamageType": "All",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Curse",
-    "Value": 1.43,
-    "Turns": 2
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "EnemyGroup",
-    "Turns": 2,
-    "Listen": "PursuitAttempted",
-    "Then": [
-     {
-      "Verb": "ApplyStatus",
-      "Target": "TriggerSource",
-      "Status": "Curse",
-      "Value": 1.33,
-      "Turns": 1
-     }
-    ]
-   },
-   {
-    "Verb": "ModifyDamageDealt",
-    "Target": "Self",
-    "Value": 0.05,
-    "DamageType": "Strategy",
-    "Stacks": true,
-    "UntilDisengaged": true
-   }
-  ]
- },
+	"Skill.200692": {"Note": "鬼算千机（神赐 · 克苏鲁）：自身与最近一名友方智力 +20%，2 回合；2 个敌人各自随机眩晕 / 混乱 / 缴械 / 沉默之一，2 回合", "TargetCount": 2, "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 0.2, "Percent": true, "Turns": 2}, {"Verb": "ModifyAttribute", "Target": "AllySingle", "Attribute": "Intelligence", "Value": 0.2, "Percent": true, "Turns": 2}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "ControlGroup.StunBerserkDisarmSilence", "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
  "Skill.200694": {
   "Note": "风卷业火燎原（神赐 · 克图格亚）：他下一次受伤时挂燃烧 221%（只一次；原文没写回合，取 1）",
   "Prepare": 1,
@@ -1669,190 +547,9 @@
    }
   ]
  },
- "Skill.200712": {
-  "Note": "智锁追锋（神赐 · 格赫罗斯）：只减追击术式造成的伤害",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "ModifyDamageDealt",
-    "Target": "EnemyGroup",
-    "Value": -0.33,
-    "DamageType": "PursuitSkill",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Silence",
-    "Turns": 2,
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200805": {
-  "Note": "未酬之智·天问（神赐 · 克苏鲁）：一群友方 = 距离内所有友方；「1~2 次」每人各掷一次骰（用户定）",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemyGroup",
-    "Value": 2.4,
-    "Strategy": true
-   },
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "AllyGroup",
-    "Value": -0.5,
-    "DamageType": "Strategy",
-    "Turns": 2,
-    "Uses": [
-     1,
-     2
-    ]
-   }
-  ]
- },
- "Skill.200843": {
-  "Note": "千疮铁骨（神赐 · 达贡，被动）：受到的攻击 / 策略伤害各 −84%，各自只在挨同类时退 1/12；每受一次 50% 力 / 耐 / 智各 +2 叠层，第一次必触发且加两层；都维持到脱离交战",
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "Self",
-    "Value": -0.84,
-    "DamageType": "Physical",
-    "DecayPerHit": 0.0833,
-    "UntilDisengaged": true
-   },
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "Self",
-    "Value": -0.84,
-    "DamageType": "Strategy",
-    "DecayPerHit": 0.0833,
-    "UntilDisengaged": true
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "AfterDamage",
-    "Then": [
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Strength",
-      "Value": 2,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "NotYetTriggered": true
-      },
-      "AddStacks": 2
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Endurance",
-      "Value": 2,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "NotYetTriggered": true
-      },
-      "AddStacks": 2
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Intelligence",
-      "Value": 2,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "NotYetTriggered": true
-      },
-      "AddStacks": 2
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Strength",
-      "Value": 2,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "NotYetTriggered": false
-      },
-      "Chance": 0.5
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Endurance",
-      "Value": 2,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "NotYetTriggered": false
-      },
-      "Chance": 0.5
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Intelligence",
-      "Value": 2,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "NotYetTriggered": false
-      },
-      "Chance": 0.5
-     }
-    ]
-   }
-  ]
- },
- "Skill.200857": {
-  "Note": "废立双咒（神赐 · 克图格亚）：随机挑敌人 2 次各打策略 140%；第 1 下的人挂恐慌、第 2 下的人挂燃烧 156%",
-  "Ops": [
-   {
-    "Verb": "PickRandom",
-    "Target": "EnemyGroup",
-    "Uses": 2,
-    "OnPicked": [
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 1.4,
-      "Strategy": true
-     },
-     {
-      "Verb": "ApplyStatus",
-      "Target": "TriggerTarget",
-      "Status": "Curse",
-      "Value": 1.56,
-      "Turns": 2,
-      "If": {
-       "RepeatIs": 1
-      }
-     },
-     {
-      "Verb": "ApplyStatus",
-      "Target": "TriggerTarget",
-      "Status": "Burn",
-      "Value": 1.56,
-      "Turns": 2,
-      "If": {
-       "RepeatIs": 2
-      }
-     }
-    ]
-   }
-  ]
- },
+	"Skill.200805": {"Note": "未酬之智·天问（神赐 · 克苏鲁）：策略攻击 230%；一群友方接下来 1 ~ 2 次受到的策略伤害 −50%", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.3, "Strategy": true}, {"Verb": "ModifyDamageTaken", "Target": "AllyGroup", "Value": -0.5, "DamageType": "Strategy", "Turns": 2, "Uses": [1, 2]}]},
+	"Skill.200843": {"Note": "千疮铁骨（神赐 · 达贡，被动）：受到的攻击 / 策略伤害各 −80%，各自只在挨同类时退 1/12；每受一次 50% 力量、耐力各 +2 叠层，第一次必触发且加两层；都维持到脱离交战（B6-18 去掉智力）", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.8, "DamageType": "Physical", "DecayPerHit": 0.0833, "UntilDisengaged": true}, {"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.8, "DamageType": "Strategy", "DecayPerHit": 0.0833, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 2, "Stacks": true, "UntilDisengaged": true, "If": {"NotYetTriggered": true}, "AddStacks": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 2, "Stacks": true, "UntilDisengaged": true, "If": {"NotYetTriggered": true}, "AddStacks": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 2, "Stacks": true, "UntilDisengaged": true, "If": {"NotYetTriggered": false}, "Chance": 0.5}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 2, "Stacks": true, "UntilDisengaged": true, "If": {"NotYetTriggered": false}, "Chance": 0.5}]}]},
+	"Skill.200857": {"Note": "废立双咒（神赐 · 克图格亚；B6-18 诅咒并进燃烧）：随机挑敌人 2 次各打策略 140%，各挂燃烧 150% 2 回合", "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 2, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.4, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Burn", "Value": 1.5, "Turns": 2}]}]},
  "Skill.200885": {
   "Note": "宣威连斩（神赐 · 伊塔库亚，追击）：交战前 3 回合打目标 150%；第 4 回合起改成随机挑敌人 1~3 次各 150%（挑人距离取 5）",
   "Ops": [
@@ -1885,188 +582,10 @@
    }
   ]
  },
- "Skill.200899": {
-  "Note": "断首之怒·不动明王（神赐 · 撒托古亚，被动）：受伤后 60% 让伤害来源下一次伤害 −42%；每回合行动时自身受到的伤害 −80%，每受一次少 1/5",
-  "Ops": [
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "AfterDamage",
-    "Then": [
-     {
-      "Verb": "ModifyDamageDealt",
-      "Target": "TriggerSource",
-      "Value": -0.42,
-      "DamageType": "All",
-      "Uses": 1,
-      "Turns": 2,
-      "Chance": 0.6
-     }
-    ]
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "ActorTurnBegin",
-    "Then": [
-     {
-      "Verb": "ModifyDamageTaken",
-      "Target": "Self",
-      "Value": -0.8,
-      "DamageType": "All",
-      "Turns": 2,
-      "UntilCasterNextTurn": true,
-      "DecayPerHit": 0.2
-     }
-    ]
-   }
-  ]
- },
- "Skill.200927": {
-  "Note": "关西连锋（神赐 · 伊塔库亚）：随机挑敌人 2~5 次（掷骰），250% 起每下少 40 个百分点（用户定）；第 1 下无视免伤；被打中的禁疗 2 回合",
-  "Ops": [
-   {
-    "Verb": "PickRandom",
-    "Target": "EnemyGroup",
-    "Uses": [
-     2,
-     5
-    ],
-    "OnPicked": [
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 2.5,
-      "If": {
-       "RepeatIs": 1
-      },
-      "IgnoreEvasion": true
-     },
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 2.1,
-      "If": {
-       "RepeatIs": 2
-      }
-     },
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 1.7,
-      "If": {
-       "RepeatIs": 3
-      }
-     },
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 1.3,
-      "If": {
-       "RepeatIs": 4
-      }
-     },
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 0.9,
-      "If": {
-       "RepeatIs": 5
-      }
-     },
-     {
-      "Verb": "ApplyStatus",
-      "Target": "TriggerTarget",
-      "Status": "HealBlock",
-      "Turns": 2
-     }
-    ]
-   }
-  ]
- },
- "Skill.200939": {
-  "Note": "陷阵不屈（神赐 · 伊格，被动）：交战期间免控（洞察）；神性首次跌破 90/70/50/30% 时规避 1 次，并让下一次带伤害的主动术式发动率 +120%（用一次就没）",
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "Self",
-    "Status": "ControlImmune",
-    "UntilDisengaged": true
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "AfterDamage",
-    "HpLine": [
-     0.9,
-     0.7,
-     0.5,
-     0.3
-    ],
-    "Then": [
-     {
-      "Verb": "ApplyStatus",
-      "Target": "Self",
-      "Status": "Dodge",
-      "Uses": 1,
-      "UntilDisengaged": true
-     },
-     {
-      "Verb": "ModifySkillChance",
-      "Target": "Self",
-      "Value": 1.2,
-      "DamageType": "ActiveSkill",
-      "DamageSkillsOnly": true,
-      "Uses": 1,
-      "UntilDisengaged": true
-     }
-    ]
-   }
-  ]
- },
- "Skill.200944": {
-  "Note": "鸷狼噬击（神赐 · 伊塔库亚）：攻击 2 次各 160% + 禁疗 2 回合；打完他神性仍不低于 60% 再打一次 160%",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemySingle",
-    "Value": 1.6,
-    "Turns": 2
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemySingle",
-    "Status": "HealBlock",
-    "Turns": 2
-   },
-   {
-    "Verb": "Damage",
-    "Target": "EnemySingle",
-    "Value": 1.6,
-    "If": {
-     "TargetDivinityAtLeast": 0.6
-    }
-   }
-  ]
- },
- "Skill.200948": {
-  "Note": "怒涛袭矢（神赐 · 达贡，追击）：每发动一次本术式发动率 +10%，叠层不封顶，维持到脱离交战",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "AttackTarget",
-    "Value": 2.4
-   },
-   {
-    "Verb": "ModifySkillChance",
-    "Target": "Self",
-    "Value": 0.1,
-    "SameSkillOnly": true,
-    "Stacks": true,
-    "UntilDisengaged": true
-   }
-  ]
- },
+	"Skill.200927": {"Note": "关西连锋（神赐 · 伊塔库亚）：随机挑敌人 2 ~ 5 次，240% 起每下少 40 个百分点；第 1 下无视免伤；被打中的禁疗 2 回合", "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": [2, 5], "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 2.4, "If": {"RepeatIs": 1}, "IgnoreEvasion": true}, {"Verb": "Damage", "Target": "TriggerTarget", "Value": 2.0, "If": {"RepeatIs": 2}}, {"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.6, "If": {"RepeatIs": 3}}, {"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.2, "If": {"RepeatIs": 4}}, {"Verb": "Damage", "Target": "TriggerTarget", "Value": 0.8, "If": {"RepeatIs": 5}}, {"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "HealBlock", "Turns": 2}]}]},
+	"Skill.200939": {"Note": "陷阵不屈（神赐 · 伊格，被动；B6-18 去掉发动率那句）：交战期间免控；神性首次跌破 90 / 70 / 50 / 30% 时规避 1 次", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "ControlImmune", "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "HpLine": [0.9, 0.7, 0.5, 0.3], "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true}]}]},
+	"Skill.200944": {"Note": "鸷狼噬击（神赐 · 伊塔库亚）：攻击 2 次各 155% + 禁疗 2 回合；他神性仍不低于 60% 再打一次 155%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.55, "Turns": 2}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "HealBlock", "Turns": 2}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.55, "If": {"TargetDivinityAtLeast": 0.6}}]},
+	"Skill.200948": {"Note": "怒涛袭矢（神赐 · 达贡，追击）：再攻击 230%；每发动一次本术式发动率 +10%，叠到脱离交战", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 2.3}, {"Verb": "ModifySkillChance", "Target": "Self", "Value": 0.1, "SameSkillOnly": true, "Stacks": true, "UntilDisengaged": true}]},
  "Skill.200955": {
   "Note": "疾雷破空·万钧（神赐 · 伊塔库亚）：2~3 个友方追击发动率 +100%、追击伤害 +40%，1 回合",
   "TargetCount": [
@@ -2130,395 +649,13 @@
    }
   ]
  },
- "Skill.200973": {
-  "Note": "惊魇游说（神赐 · 克苏鲁）：他每普攻一次，施法者对他打 112% 策略",
-  "Prepare": 1,
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Curse",
-    "Value": 0.98,
-    "Turns": 2
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "EnemyGroup",
-    "Turns": 2,
-    "Listen": "BasicAttackCompleted",
-    "Then": [
-     {
-      "Verb": "Damage",
-      "Target": "TriggerSource",
-      "Value": 1.12,
-      "Strategy": true
-     }
-    ]
-   }
-  ]
- },
- "Skill.200974": {
-  "Note": "登坛惊魂（神赐 · 克苏鲁）：1 回合内他每挨一次普攻就挂恐慌 43%（挨策略不挂）",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "EnemyGroup",
-    "Value": 1.2,
-    "Strategy": true
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "EnemyGroup",
-    "Turns": 1,
-    "Listen": "AfterDamage",
-    "Then": [
-     {
-      "Verb": "ApplyStatus",
-      "Target": "TriggerTarget",
-      "Status": "Curse",
-      "Value": 0.43,
-      "Turns": 1,
-      "If": {
-       "Damage": "BasicAttack"
-      }
-     }
-    ]
-   }
-  ]
- },
- "Skill.200975": {
-  "Note": "勤王守心（神赐 · 撒托古亚，被动）：受到的普攻、追击伤害各 −15%，每次行动前各加一层，最多 3 层，维持到脱离交战",
-  "Ops": [
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "Self",
-    "Value": -0.15,
-    "DamageType": "BasicAttack",
-    "StackCap": 3,
-    "UntilDisengaged": true
-   },
-   {
-    "Verb": "ModifyDamageTaken",
-    "Target": "Self",
-    "Value": -0.15,
-    "DamageType": "PursuitSkill",
-    "StackCap": 3,
-    "UntilDisengaged": true
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "ActorTurnBegin",
-    "Then": [
-     {
-      "Verb": "ModifyDamageTaken",
-      "Target": "Self",
-      "Value": -0.15,
-      "DamageType": "BasicAttack",
-      "StackCap": 3,
-      "UntilDisengaged": true
-     },
-     {
-      "Verb": "ModifyDamageTaken",
-      "Target": "Self",
-      "Value": -0.15,
-      "DamageType": "PursuitSkill",
-      "StackCap": 3,
-      "UntilDisengaged": true
-     }
-    ]
-   }
-  ]
- },
- "Skill.200984": {
-  "Note": "恩威并施·天下归心（神赐 · 哈斯塔）：距离内智力最低的另一个友方打他攻击距离内随机一个敌人 160%；自己对 2 个敌人策略 160%；这次发动中被打中 2 次的混乱 1 回合",
-  "TargetCount": 2,
-  "Ops": [
-   {
-    "Verb": "AllyAttack",
-    "Attribute": "Intelligence",
-    "PickLowest": true,
-    "RandomEnemy": true,
-    "HitCount": 1,
-    "Value": 1.6,
-    "PickRange": 3
-   },
-   {
-    "Verb": "Damage",
-    "Target": "EnemyGroup",
-    "Value": 1.6,
-    "Strategy": true
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "EnemyGroup",
-    "Status": "Stun",
-    "Turns": 1,
-    "If": {
-     "HitThisCastAtLeast": 2
-    },
-    "Scaling": "Intelligence",
-    "Contested": true
-   }
-  ]
- },
- "Skill.200986": {
-  "Note": "凌霄盛怒斩（神赐 · 哈斯塔，追击）：再打 260%；目标神性不低于一半混乱 1 回合，否则再打 80%~160%",
-  "Ops": [
-   {
-    "Verb": "Damage",
-    "Target": "AttackTarget",
-    "Value": 2.6
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AttackTarget",
-    "Status": "Stun",
-    "Turns": 1,
-    "If": {
-     "TargetDivinityAtLeast": 0.5
-    }
-   },
-   {
-    "Verb": "Damage",
-    "Target": "AttackTarget",
-    "Value": [
-     0.8,
-     1.6
-    ],
-    "If": {
-     "TargetDivinityBelow": 0.5
-    }
-   }
-  ]
- },
- "Skill.200987": {
-  "Note": "千军夺帅·天罚之矢（神赐 · 犹格·索托斯，被动）：每次普攻、主动 / 追击发动后二选一（各 50%）：打 5 格内最近一个敌人 180% 并自身力量 +1；或策略打 5 格内两个敌人 100% 并让他们智力 −0.5；属性变化叠到脱离交战",
-  "Ops": [
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "BasicAttackCompleted",
-    "TwoBranches": true,
-    "Then": [
-     {
-      "Verb": "Damage",
-      "Target": "EnemySingle",
-      "Value": 1.8,
-      "PickRange": 3,
-      "If": {
-       "Branch": 1
-      }
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Strength",
-      "Value": 1.0,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "Branch": 1
-      }
-     },
-     {
-      "Verb": "Damage",
-      "Target": "EnemyGroup",
-      "Value": 1.0,
-      "Strategy": true,
-      "PickRange": 3,
-      "If": {
-       "Branch": 2
-      }
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "EnemyGroup",
-      "Attribute": "Intelligence",
-      "Value": -0.5,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "PickRange": 3,
-      "If": {
-       "Branch": 2
-      }
-     }
-    ]
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "ActiveSkillFired",
-    "TwoBranches": true,
-    "Then": [
-     {
-      "Verb": "Damage",
-      "Target": "EnemySingle",
-      "Value": 1.8,
-      "PickRange": 3,
-      "If": {
-       "Branch": 1
-      }
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Strength",
-      "Value": 1.0,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "Branch": 1
-      }
-     },
-     {
-      "Verb": "Damage",
-      "Target": "EnemyGroup",
-      "Value": 1.0,
-      "Strategy": true,
-      "PickRange": 3,
-      "If": {
-       "Branch": 2
-      }
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "EnemyGroup",
-      "Attribute": "Intelligence",
-      "Value": -0.5,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "PickRange": 3,
-      "If": {
-       "Branch": 2
-      }
-     }
-    ]
-   },
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "PursuitFired",
-    "TwoBranches": true,
-    "Then": [
-     {
-      "Verb": "Damage",
-      "Target": "EnemySingle",
-      "Value": 1.8,
-      "PickRange": 3,
-      "If": {
-       "Branch": 1
-      }
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "Self",
-      "Attribute": "Strength",
-      "Value": 1.0,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "If": {
-       "Branch": 1
-      }
-     },
-     {
-      "Verb": "Damage",
-      "Target": "EnemyGroup",
-      "Value": 1.0,
-      "Strategy": true,
-      "PickRange": 3,
-      "If": {
-       "Branch": 2
-      }
-     },
-     {
-      "Verb": "ModifyAttribute",
-      "Target": "EnemyGroup",
-      "Attribute": "Intelligence",
-      "Value": -0.5,
-      "Stacks": true,
-      "UntilDisengaged": true,
-      "PickRange": 3,
-      "If": {
-       "Branch": 2
-      }
-     }
-    ]
-   }
-  ]
- },
- "Skill.200993": {
-  "Note": "舍身护主·不坏金身（神赐 · 撒托古亚，被动）：受到距离 2 内敌人的伤害时 60% 反击 120%；进入交战后 3 回合援护距离 2 内友方",
-  "Ops": [
-   {
-    "Verb": "AddTrigger",
-    "Target": "Self",
-    "Listen": "AfterDamage",
-    "Then": [
-     {
-      "Verb": "Counter",
-      "Target": "TriggerSource",
-      "Value": 1.2,
-      "Chance": 0.6,
-      "If": {
-       "SourceWithin": 1
-      }
-     }
-    ]
-   },
-   {
-    "Verb": "ApplyStatus",
-    "Target": "AllyGroup",
-    "Status": "Guard",
-    "Turns": 3
-   }
-  ]
- },
- "Skill.200997": {
-  "Note": "绝唱回春（神赐 · 伊格）：所有友方 = 距离内全部",
-  "TargetCount": 99,
-  "Ops": [
-   {
-    "Verb": "Heal",
-    "Target": "AllyGroup",
-    "Value": 1.72,
-    "Scaling": "Intelligence"
-   }
-  ]
- },
- "Skill.200999": {
-  "Note": "清浊分明（神赐 · 犹格·索托斯）：准备 1 回合；距离内随机挑自己以外的人 3 次，敌人策略 175%，友方捞回 175%",
-  "Prepare": 1,
-  "Ops": [
-   {
-    "Verb": "PickRandom",
-    "Target": "AnyOther",
-    "Uses": 3,
-    "OnPicked": [
-     {
-      "Verb": "Damage",
-      "Target": "TriggerTarget",
-      "Value": 1.75,
-      "Strategy": true,
-      "If": {
-       "TargetSide": "Enemy"
-      }
-     },
-     {
-      "Verb": "Heal",
-      "Target": "TriggerTarget",
-      "Value": 1.75,
-      "Scaling": "Intelligence",
-      "If": {
-       "TargetSide": "Ally"
-      }
-     }
-    ]
-   }
-  ]
- },
+	"Skill.200973": {"Note": "惊魇游说（神赐 · 克苏鲁；B6-18 诅咒并进燃烧）：准备 1 回合；燃烧 95% 2 回合，期间他每普攻一次再受策略 110%", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.95, "Turns": 2}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Turns": 2, "Listen": "BasicAttackCompleted", "Then": [{"Verb": "Damage", "Target": "TriggerSource", "Value": 1.1, "Strategy": true}]}]},
+	"Skill.200974": {"Note": "登坛惊魂（神赐 · 克苏鲁；B6-18 诅咒并进燃烧）：策略攻击 120%；1 回合内他每挨一次普攻再燃烧一跳 45%", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.2, "Strategy": true}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Turns": 1, "Listen": "AfterDamage", "Then": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Burn", "Value": 0.45, "Turns": 1, "If": {"Damage": "BasicAttack"}}]}]},
+	"Skill.200984": {"Note": "恩威并施（神赐 · 哈斯塔；B6-18 策略那一下改攻击）：智力最低的友方攻击一个随机敌人 160%；自己攻击 2 个敌人 160%；这次发动中被打中 2 次的眩晕 1 回合", "TargetCount": 2, "Ops": [{"Verb": "AllyAttack", "Attribute": "Intelligence", "PickLowest": true, "RandomEnemy": true, "HitCount": 1, "Value": 1.6, "PickRange": 3}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.6}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Stun", "Turns": 1, "If": {"HitThisCastAtLeast": 2}, "Scaling": "Intelligence", "Contested": true}]},
+	"Skill.200986": {"Note": "凌霄盛怒斩（神赐 · 哈斯塔，追击）：再打 250%；目标神性不低于一半眩晕 1 回合，否则再打 80% ~ 160%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 2.5}, {"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Stun", "Turns": 1, "If": {"TargetDivinityAtLeast": 0.5}}, {"Verb": "Damage", "Target": "AttackTarget", "Value": [0.8, 1.6], "If": {"TargetDivinityBelow": 0.5}}]},
+	"Skill.200987": {"Note": "千军夺帅（神赐 · 犹格·索托斯，被动；B6-18 去掉策略那一支）：每次普攻、主动 / 追击发动后打 3 格内一个敌人 170% 并自身力量 +1，叠到脱离交战", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "BasicAttackCompleted", "Then": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7, "PickRange": 3}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 1.0, "Stacks": true, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillFired", "Then": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7, "PickRange": 3}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 1.0, "Stacks": true, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "PursuitFired", "Then": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7, "PickRange": 3}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 1.0, "Stacks": true, "UntilDisengaged": true}]}]},
+	"Skill.200997": {"Note": "绝唱回春（神赐 · 伊格）：距离内所有友方恢复 165%", "TargetCount": 99, "Ops": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 1.65, "Scaling": "Intelligence"}]},
+	"Skill.200999": {"Note": "清浊分明（神赐 · 犹格·索托斯）：准备 1 回合；随机挑 3 次，敌人策略 170%，友方恢复 170%", "Prepare": 1, "Ops": [{"Verb": "PickRandom", "Target": "AnyOther", "Uses": 3, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.7, "Strategy": true, "If": {"TargetSide": "Enemy"}}, {"Verb": "Heal", "Target": "TriggerTarget", "Value": 1.7, "Scaling": "Intelligence", "If": {"TargetSide": "Ally"}}]}]},
  "Skill.200683": {
   "Note": "心智崩解（构筑 A 级，为三环连计先换算；L5e 起名）",
   "Ops": [
@@ -2602,128 +739,67 @@
 	"Boon.Gaze.Path.Scale.Mark": {"Note": "神注视特色（3c-2b）：注视度 ≥ Line 时，进战再生 3 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Regen", "Value": 0.4, "Turns": 3}]},
 	"Skill.200015": {"Note": "不沉渊之城（神赐领域 · 达贡，4e-2a）：每回合开始时范围内每个友方 80% 捞回 90%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 0.9, "Chance": 0.8, "Scaling": "Intelligence"}]}]},
 	"Skill.200016": {"Note": "万蜕重生宫（神赐领域 · 伊格）：范围内友方受伤时 50% 捞回 68%；每人每生效 3 次几率 +5%", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "AfterDamage", "Then": [{"Verb": "Heal", "Target": "TriggerTarget", "Value": 0.68, "Chance": 0.5, "ChanceGrowEvery": 3, "ChanceGrow": 0.05, "Scaling": "Intelligence"}]}]},
-	"Skill.200023": {"Note": "门钥支配庭（神赐领域 · 犹格·索托斯）：范围内敌人四维各 −15%（对抗智力）；范围内友方主动术式距离 +1", "Ops": [{"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Strength", "Value": -0.15, "Percent": true, "Scaling": "Intelligence", "Contested": true, "DomainAura": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Endurance", "Value": -0.15, "Percent": true, "Scaling": "Intelligence", "Contested": true, "DomainAura": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -0.15, "Percent": true, "Scaling": "Intelligence", "Contested": true, "DomainAura": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Agility", "Value": -0.15, "Percent": true, "Scaling": "Intelligence", "Contested": true, "DomainAura": true}, {"Verb": "ModifyRange", "Target": "AllyGroup", "Range": "SkillRange", "Value": 1, "DomainAura": true}]},
+	"Skill.200023": {"Note": "门钥支配庭（神赐领域 · 犹格·索托斯；B6-18 只削智力）：范围内敌人智力 −15%（对抗智力）；范围内友方主动术式距离 +1", "Ops": [{"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -0.15, "Percent": true, "Scaling": "Intelligence", "Contested": true, "DomainAura": true}, {"Verb": "ModifyRange", "Target": "AllyGroup", "Range": "SkillRange", "Value": 1, "DomainAura": true}]},
 	"Skill.200027": {"Note": "疾雷无阻境（神赐领域 · 伊塔库亚，展开 3 回合）：范围内友方敏捷 +4.1；每回合各 70% 连击（展开那一回合也掷）", "Ops": [{"Verb": "ModifyAttribute", "Target": "AllyGroup", "Attribute": "Agility", "Value": 4.1, "DomainAura": true}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Combo", "Turns": 1, "Chance": 0.7}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Combo", "Turns": 1, "Chance": 0.7}]}]},
-	"Skill.200246": {"Note": "凝视寂灭野（神赐领域 · 格赫罗斯）：范围内已经行动过的敌人受伤后，判两次各 50% 四维 −2，叠到收起", "Ops": [{"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AfterDamage", "Then": [{"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "AllAttributes", "Value": -2, "Chance": 0.5, "If": {"TargetHasActed": true}, "Stacks": true, "UntilDisengaged": true}, {"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "AllAttributes", "Value": -2, "Chance": 0.5, "If": {"TargetHasActed": true}, "Stacks": true, "UntilDisengaged": true}]}]},
 	"Skill.200264": {"Note": "不熄薪火堂（神赐领域 · 克图格亚）：展开时与每回合开始范围内友方各叠 2 层卸力（受伤前耗 1 层、这一下 −10%）；卸力生效后 50% 让范围内敌人燃烧 150% 1 回合，被这一领域烧着的人之后受到这一领域的燃烧伤害 +80%，叠到收起（4e-2b1 起只认同源）", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Block", "Value": 0.1, "Stacks": true, "AddStacks": 2, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Block", "Value": 0.1, "Stacks": true, "AddStacks": 2, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "StatusConsumed", "Then": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 1.5, "Turns": 1, "Chance": 0.5, "Scaling": "Intelligence"}, {"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.8, "DamageType": "DamageOverTime", "If": {"Status": "Burn", "SameSkill": true}, "Stacks": true, "UntilDisengaged": true, "SameSkillOnly": true}]}]},
-	"Skill.200282": {"Note": "黄衣回音剧场（神赐领域 · 哈斯塔）：范围内友方的策略伤害落下后，对目标相邻格的敌人再打这一下的 15%，每回合 +5%", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "Then": [{"Verb": "Damage", "Target": "Adjacent", "Value": 0.15, "OfTriggerDamage": true, "GrowPerRound": 0.05, "If": {"Damage": "Strategy"}}]}]},
-	"Skill.200648": {"Note": "万籁冻寂原（神赐领域 · 撒托古亚，展开 3 回合）：展开时范围内敌人缴械 2 回合；第 3 回合开始对范围内敌人策略攻击 215%，无视免伤", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Disarm", "Turns": 2, "Scaling": "Intelligence", "Contested": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Uses": 1, "Then": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.15, "Strategy": true, "IgnoreEvasion": true, "If": {"FromBattleRound": 3}}]}]},
+	"Skill.200282": {"Note": "黄衣回音剧场（神赐领域 · 哈斯塔；B6-18 策略改攻击）：范围内友方的攻击伤害落下后，对目标相邻格的敌人再打这一下的 15%，每回合 +5%", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "Then": [{"Verb": "Damage", "Target": "Adjacent", "Value": 0.15, "OfTriggerDamage": true, "GrowPerRound": 0.05, "If": {"Damage": "Physical"}}]}]},
 	"Skill.200737": {"Note": "长眠无醒殿（神赐领域 · 克苏鲁）：范围内敌人智力 −6%，每回合开始再叠一层，叠到收起；展开时范围内敌人沉默 3 回合", "Ops": [{"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -0.06, "Percent": true, "Stacks": true, "UntilDisengaged": true, "DomainAura": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -0.06, "Percent": true, "Stacks": true, "UntilDisengaged": true}]}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Silence", "Turns": 3, "Scaling": "Intelligence", "Contested": true}]},
 	"Skill.200739": {"Note": "怒潮倒灌渊（神赐领域 · 达贡，4e-2b1）：范围内友方攻击伤害 +50%，每回合少 1/8（第 9 回合起没有）", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "AllyGroup", "Value": 0.5, "DamageType": "Physical", "GrowPerRound": -0.0625, "DomainAura": true}]},
 	"Skill.200991": {"Note": "千创不朽庭（神赐领域 · 伊格）：前 4 回合受伤 60% 捞回 100%，成了再加智力、耐力各 1.5 叠到收起；第 5 回合起每回合行动时 60% 对范围内智力比自己低的敌人策略攻击 140%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.0, "Chance": 0.6, "UntilRound": 4, "Scaling": "Intelligence", "OnSuccess": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 1.5, "Stacks": true, "UntilDisengaged": true}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 1.5, "Stacks": true, "UntilDisengaged": true}]}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "TriggerChance": 0.6, "Then": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.4, "Strategy": true, "FromRound": 5, "If": {"TargetIntLower": true}}]}]},
-	"Skill.200020": {"Note": "蚀心毒沼狱（神赐领域 · 伊格）：范围内敌人第 1~4 回合诅咒 34%、第 3 回合起燃烧 41%、第 5 回合起诅咒 44%（换掉 34%），走出范围就没了，每跳无视免伤", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Curse", "Value": 0.34, "UntilDisengaged": true, "IgnoreEvasion": true, "UntilRound": 4, "DomainAura": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.41, "UntilDisengaged": true, "IgnoreEvasion": true, "FromRound": 3, "DomainAura": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Curse", "Value": 0.44, "UntilDisengaged": true, "IgnoreEvasion": true, "FromRound": 5, "DomainAura": true}]},
-	"Skill.200998": {"Note": "千钧石缚庭（神赐领域 · 格赫罗斯）：自己每回合行动时，范围内神性最高的敌人下一次伤害 −30%，神性最低的友方下一次受伤 −30%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "HighestTroops", "Value": -0.3, "DamageType": "All", "Uses": 1, "UntilDisengaged": true}, {"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.3, "DamageType": "All", "Uses": 1, "UntilDisengaged": true}]}]},
-	"Skill.200852": {"Note": "万目囚石笼（神赐领域 · 格赫罗斯，展开 3 回合）：范围内力量最高的敌人力量 −10、智力最高的敌人智力 −10（换人跟着换）；范围内敌人普攻或放出主动术式后 50% 随机沉默或缴械到下回合", "Ops": [{"Verb": "ModifyAttribute", "Target": "HighestAttribute", "Attribute": "Strength", "Value": -10, "DomainAura": true}, {"Verb": "ModifyAttribute", "Target": "HighestAttribute", "Attribute": "Intelligence", "Value": -10, "DomainAura": true}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "BasicAttackCompleted", "Then": [{"Verb": "ApplyStatus", "Target": "TriggerSource", "Status": "ControlGroup.SilenceDisarm", "Turns": 2, "Chance": 0.5}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "ActiveSkillFired", "Then": [{"Verb": "ApplyStatus", "Target": "TriggerSource", "Status": "ControlGroup.SilenceDisarm", "Turns": 2, "Chance": 0.5}]}]},
+	"Skill.200020": {"Note": "蚀心毒沼狱（神赐领域 · 伊格；B6-18 两段并成一种燃烧）：范围内敌人第 1 ~ 4 回合燃烧 34%，第 5 回合起 44%，走出范围就没了，每跳无视免伤", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.34, "UntilDisengaged": true, "IgnoreEvasion": true, "UntilRound": 4, "DomainAura": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.44, "UntilDisengaged": true, "IgnoreEvasion": true, "FromRound": 5, "DomainAura": true}]},
 	"Skill.200930": {"Note": "御风逐猎场（神赐领域 · 伊塔库亚）：自己每回合行动时 30%（没触发的回合 +5%、触发后清零）：打范围内敌人 180%，敏捷最高的友方也打他们各 120%~180%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "TriggerChance": 0.3, "MissGrow": 0.05, "Then": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.8}, {"Verb": "AllyAttack", "Attribute": "Agility", "Value": [1.2, 1.8], "HitCount": 99}]}]},
-	"Skill.200983": {"Note": "乱梦迷魂宫（神赐领域 · 克苏鲁）：自己每次想放主动术式时，范围内敌人各 30% 混乱 1 回合；各 50%：眩晕或混乱中的受策略攻击 220%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillRolled", "Then": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Berserk", "Turns": 1, "Chance": 0.3}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.2, "Strategy": true, "Chance": 0.5, "If": {"Status": "ControlGroup.StunBerserk"}}]}]},
-	"Skill.200603": {"Note": "梦魇降临夜（神赐领域 · 克苏鲁，展开 5 回合）：前 3 回合范围内敌人造成的伤害 −26%；第 4、5 回合开始时范围内敌人混乱 1 回合", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "EnemyGroup", "Value": -0.26, "DamageType": "All", "UntilRound": 3, "DomainAura": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Berserk", "Turns": 1, "FromRound": 4}]}]},
-	"Skill.200272": {"Note": "万古玄冰棺（神赐领域 · 撒托古亚）：自己受到的伤害 −50%；每受一次伤，打他的人受到的伤害 +8%，叠到收起", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.5, "DamageType": "All", "DomainAura": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerSource", "Value": 0.08, "DamageType": "All", "Stacks": true, "UntilDisengaged": true}]}]},
-	"Skill.200958": {"Note": "冰壁护王庭（神赐领域 · 撒托古亚）：展开时与每回合开始，范围内友方各 45% 耐力 +5（1 回合）；范围内友方神性首次跌破 90 / 70 / 50% 时，自己护卫范围内友方 1 回合，自己之后 2 次受伤 −50%", "Ops": [{"Verb": "ModifyAttribute", "Target": "AllyGroup", "Attribute": "Endurance", "Value": 5, "Turns": 1, "Chance": 0.45}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyAttribute", "Target": "AllyGroup", "Attribute": "Endurance", "Value": 5, "Turns": 1, "Chance": 0.45}]}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "AfterDamage", "HpLine": [0.9, 0.7, 0.5], "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Guard", "Turns": 1}, {"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.5, "DamageType": "All", "Uses": 2, "UntilDisengaged": true}]}]},
+	"Skill.200983": {"Note": "乱梦迷魂宫（神赐领域 · 克苏鲁）：自己每次想放主动术式时，范围内敌人各 30% 混乱 1 回合；各 50%：眩晕或混乱中的受策略攻击 200%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillRolled", "Then": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Berserk", "Turns": 1, "Chance": 0.3}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.0, "Strategy": true, "Chance": 0.5, "If": {"Status": "ControlGroup.StunBerserk"}}]}]},
+	"Skill.200603": {"Note": "梦魇降临夜（神赐领域 · 克苏鲁，展开 5 回合）：前 3 回合范围内敌人造成的伤害 −25%；第 4、5 回合开始时混乱 1 回合", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "EnemyGroup", "Value": -0.25, "DamageType": "All", "UntilRound": 3, "DomainAura": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Berserk", "Turns": 1, "FromRound": 4}]}]},
 	"Skill.200255": {"Note": "千叠浪回廊（神赐领域 · 达贡）：范围内友方普攻伤害 +25%；友方每普攻 2 次自己得 1 层扬沙（最多 20 层）；自己普攻后每有 4 层就花 4 层再普攻一次，层数够就一直连（最多 5 次）", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "AllyGroup", "Value": 0.25, "DamageType": "BasicAttack", "DomainAura": true}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "BasicAttackCompleted", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.SandGrain", "StackCap": 2, "UntilDisengaged": true}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.Sand", "StackCap": 20, "UntilDisengaged": true, "If": {"StacksOf": "Mark.SandGrain", "AtLeast": 2}}, {"Verb": "ConsumeStatus", "Target": "Self", "Status": "Mark.SandGrain", "Times": 2, "If": {"StacksOf": "Mark.SandGrain", "AtLeast": 2}}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "BasicAttackCompleted", "Then": [{"Verb": "BasicAttack", "Target": "AttackTarget", "Times": 5, "If": {"StacksOf": "Mark.Sand", "AtLeast": 4, "OnSelf": true}, "OnSuccess": [{"Verb": "ConsumeStatus", "Target": "Self", "Status": "Mark.Sand", "Times": 4}]}]}]},
 	"Skill.200254": {"Note": "劫火燎原野（神赐领域 · 克图格亚）：范围内敌人每回合第一次受到持续伤害时自己 50% 对他策略攻击 140%（没掷中也算这回合用掉）；展开第 3 回合起范围内敌人一挂上持续伤害就当场多跳一次", "Ops": [{"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AfterDamage", "DamageType": "DamageOverTime", "OncePerRound": true, "TriggerChance": 0.5, "Then": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.4, "Strategy": true}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "StatusApplied", "Then": [{"Verb": "TickStatus", "Target": "TriggerTarget", "FromRound": 3}]}]},
 	"Skill.200270": {"Note": "烙罪祭火坛（神赐领域 · 克图格亚）：每回合开始在范围内随机点一个敌人，他受到的伤害 +16%（叠到收起），这一回合友方主动术式或普攻打他的第一下不吃规避、领域范围内无视距离；回合结束时他这一回合受伤 2 次以上，增伤再叠一层、四维各 −1.2（叠到收起）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "PickRandom", "Target": "EnemySingle", "OnPicked": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": 0.16, "DamageType": "All", "Stacks": true, "UntilDisengaged": true}, {"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Mark.Ignite", "Turns": 1}]}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AfterDamage", "Then": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Mark.IgniteHit", "Turns": 1, "Stacks": true, "If": {"Status": "Mark.Ignite", "SameSkill": true}}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "RoundEnd", "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": 0.16, "DamageType": "All", "Stacks": true, "UntilDisengaged": true, "If": {"StacksOf": "Mark.IgniteHit", "AtLeast": 2}}, {"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "AllAttributes", "Value": -1.2, "Stacks": true, "UntilDisengaged": true, "If": {"StacksOf": "Mark.IgniteHit", "AtLeast": 2}}]}]},
 	"Skill.200962": {"Note": "回响万门廊（神赐领域 · 犹格·索托斯）：展开期间自己不能普攻、不能发动主动术式；范围内友方每回合第一次成功发动主动术式后 40% 当场再发动一次（跳过准备），数值为原来的 50%", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.DoorFocus", "DomainAura": true}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "ActiveSkillFired", "OncePerRound": true, "TriggerChance": 0.4, "Then": [{"Verb": "RecastFired", "Target": "TriggerSource", "Value": 0.5}]}]},
 	"Skill.200966": {"Note": "千门洞开处（神赐领域 · 犹格·索托斯）：自己每回合行动时从范围内友方（含自己）装着的主动术式里随机挑 2 条，持有人下一次行动时这条发动率 +10%、伤害 +30%；挑中的有一条发动了，下一次改挑 3 条", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "PickAllySkills", "Target": "AllyGroup", "Uses": 2, "OnPicked": [{"Verb": "ModifySkillChance", "Target": "TriggerTarget", "Value": 0.1, "Turns": 2}, {"Verb": "ModifyDamageDealt", "Target": "TriggerTarget", "Value": 0.3, "DamageType": "All", "Turns": 2}]}]}]},
 	"Skill.200961": {"Note": "迅者噬血场（神赐领域 · 伊塔库亚）：自己每回合行动时攻击伤害 +8%；范围内除自己以外每个人（敌我都算）敏捷比自己低的 70%、不低的 30% 再 +8%；叠到 40%（5 层）就对距离 2 内所有敌人攻击 190%，增伤清零，被打中的敏捷 −2.0（叠到收起）；超过 5 层的作废", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Status": "Mark.Swift", "Value": 0.08, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true}, {"Verb": "ForEachInRange", "Target": "Self", "OnPicked": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Status": "Mark.Swift", "Value": 0.08, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true, "Chance": 0.7, "If": {"OtherAgiLower": true}}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Status": "Mark.Swift", "Value": 0.08, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true, "Chance": 0.3, "If": {"OtherAgiLower": false}}]}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.9, "PickRange": 2, "If": {"StacksOf": "Mark.Swift", "AtLeast": 5, "OnSelf": true}, "OnSuccess": [{"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "Agility", "Value": -2.0, "Stacks": true, "UntilDisengaged": true}]}, {"Verb": "RemoveStatus", "Target": "Self", "Status": "Mark.Swift", "If": {"StacksOf": "Mark.Swift", "AtLeast": 5}}]}]},
-	"Skill.200257": {"Note": "定命审判庭（神赐领域 · 哈斯塔）：范围内敌人被挂控制之前自己 50% 让他这一回合受到的伤害 +30%，并让范围内神性比例最低的友方捞回（恢复率 65%）；范围内友方被挂控制（含嘲讽、禁疗）之前 50% 挡掉", "Ops": [{"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "ControlAboutToApply", "TriggerChance": 0.5, "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": 0.3, "DamageType": "All", "Turns": 1}, {"Verb": "Heal", "Target": "LowestTroopsRatio", "Value": 0.65, "Scaling": "Intelligence"}]}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "ControlAboutToApply", "TriggerChance": 0.5, "Then": [{"Verb": "BlockStatus", "Target": "TriggerTarget"}]}]},
-	"Skill.200989": {"Note": "王旗不倒之城（神赐领域 · 哈斯塔）：范围内友方每次造成攻击伤害之前力量 +2.2、造成策略伤害之前智力 +2.2、受到伤害之前耐力 +2.2，各叠 4 层，1 回合", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "BeforeDealDamage", "DamageType": "Physical", "Then": [{"Verb": "ModifyAttribute", "Target": "TriggerSource", "Attribute": "Strength", "Value": 2.2, "Turns": 1, "StackCap": 4}]}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "BeforeDealDamage", "DamageType": "Strategy", "Then": [{"Verb": "ModifyAttribute", "Target": "TriggerSource", "Attribute": "Intelligence", "Value": 2.2, "Turns": 1, "StackCap": 4}]}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "BeforeDamage", "Then": [{"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "Endurance", "Value": 2.2, "Turns": 1, "StackCap": 4}]}]},
-	"Skill.200098": {"Note": "穿刺（构筑 C 级，4f-1）：攻击 135%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.35}]},
-	"Skill.200101": {"Note": "箭雨（构筑 C 级，4f-1）：攻击 90%；力量 −1.6，2 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.9}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Strength", "Value": -1.6, "Turns": 2, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200111": {"Note": "猛冲（构筑 C 级，4f-1）：自己这 1 回合攻击伤害 +30%，再攻击 180%", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.3, "DamageType": "Physical", "Turns": 1}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.8}]},
-	"Skill.200112": {"Note": "舍身击（构筑 C 级，4f-1）：付出自己现有神性的 5%（进伤兵池），攻击 255%", "Ops": [{"Verb": "PayTroops", "Target": "Self", "Value": 0.05}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 2.55}]},
-	"Skill.200113": {"Note": "吸血斩（构筑 C 级，4f-1）：攻击 170%；自己从伤兵池捞回（恢复率 70%，不吃属性）", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7}, {"Verb": "Heal", "Target": "Self", "Value": 0.7}]},
-	"Skill.200114": {"Note": "暗影箭（构筑 C 级，4f-1）：策略攻击 105%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.052, "Strategy": true}]},
-	"Skill.200115": {"Note": "魔力弹（构筑 C 级，4f-1）：策略攻击 90%", "TargetCount": [1, 2], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.896, "Strategy": true}]},
-	"Skill.200117": {"Note": "火焰箭（构筑 C 级，4f-1）：准备 1 回合，策略攻击 69%；燃烧（伤害率 69%），1 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.69, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.69, "Turns": 1, "Scaling": "Intelligence"}]},
-	"Skill.200118": {"Note": "火油罐（构筑 C 级，4f-1）：准备 1 回合，策略攻击 75%；燃烧（伤害率 75%），1 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.75, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.75, "Turns": 1, "Scaling": "Intelligence"}]},
-	"Skill.200121": {"Note": "洪流术（构筑 C 级，4f-1）：策略攻击 80%；力量 −1.0，2 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.798, "Strategy": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Strength", "Value": -1.0, "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200123": {"Note": "落石术（构筑 C 级，4f-1）：策略攻击 92%；耐力 −0.5，1 回合", "TargetCount": [1, 2], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.922, "Strategy": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Endurance", "Value": -0.52, "Turns": 1, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200124": {"Note": "地裂术（构筑 C 级，4f-1）：策略攻击 105%；耐力 −0.6，2 回合", "TargetCount": [1, 2], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.05, "Strategy": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Endurance", "Value": -0.6, "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200128": {"Note": "恐惧术（构筑 C 级，4f-1）：诅咒：每回合掉神性（伤害率 48%），2 回合", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Curse", "Value": 0.476, "Turns": 2, "Scaling": "Intelligence"}]},
-	"Skill.200129": {"Note": "毒雾（构筑 C 级，4f-1）：准备 1 回合，诅咒：每回合掉神性（伤害率 85%），2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Curse", "Value": 0.85, "Turns": 2, "Scaling": "Intelligence"}]},
-	"Skill.200138": {"Note": "治疗术（构筑 C 级，4f-1）：从伤兵池捞回（恢复率 98%）", "TargetCount": [1, 2], "Ops": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 0.98, "Scaling": "Intelligence"}]},
-	"Skill.200190": {"Note": "远射专精（构筑 C 级，4f-1）：交战期间攻击距离 +1；力量 +1.5", "Ops": [{"Verb": "ModifyRange", "Target": "Self", "Range": "AttackRange", "Value": 1, "UntilDisengaged": true}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 1.5}]},
-	"Skill.200196": {"Note": "战意（构筑 C 级，4f-1）：交战中每回合开始 30% 让自己这 1 回合攻击与策略伤害 +60%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "TriggerChance": 0.3, "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.6, "DamageType": "All", "Turns": 1}]}]},
+	"Skill.200257": {"Note": "定命审判庭（神赐领域 · 哈斯塔；B6-18 去掉恢复）：范围内敌人被挂控制之前 50% 让他这一回合受到的伤害 +30%；范围内友方被挂控制之前 50% 挡掉", "Ops": [{"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "ControlAboutToApply", "TriggerChance": 0.5, "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": 0.3, "DamageType": "All", "Turns": 1}]}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "ControlAboutToApply", "TriggerChance": 0.5, "Then": [{"Verb": "BlockStatus", "Target": "TriggerTarget"}]}]},
+	"Skill.200989": {"Note": "王旗不倒之城（神赐领域 · 哈斯塔；B6-18 去掉智力那一支）：范围内友方每次攻击前力量 +2、受伤前耐力 +2，各叠 4 层，1 回合", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "BeforeDealDamage", "DamageType": "Physical", "Then": [{"Verb": "ModifyAttribute", "Target": "TriggerSource", "Attribute": "Strength", "Value": 2.0, "Turns": 1, "StackCap": 4}]}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "BeforeDamage", "Then": [{"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "Endurance", "Value": 2.0, "Turns": 1, "StackCap": 4}]}]},
+	"Skill.200113": {"Note": "吸血斩（B6-18 降到 D）：攻击 110%，自身恢复 40%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.1}, {"Verb": "Heal", "Target": "Self", "Value": 0.4}]},
+	"Skill.200117": {"Note": "火焰箭（B6-18 降到 D）：策略攻击 60%，燃烧 60%，1 回合", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 0.6, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Burn", "Value": 0.6, "Turns": 1, "Scaling": "Intelligence"}]},
+	"Skill.200118": {"Note": "火油罐：准备 1 回合，策略攻击 70%，燃烧 80%，1 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.7, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.8, "Turns": 1, "Scaling": "Intelligence"}]},
+	"Skill.200138": {"Note": "治疗术：恢复 100%", "TargetCount": [1, 2], "Ops": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 1.0, "Scaling": "Intelligence"}]},
 	"Skill.200205": {"Note": "坚定意志（构筑 C 级，4f-1）：免控，2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "ControlImmune", "Turns": 2}]},
-	"Skill.200206": {"Note": "追斩（构筑 C 级，4f-1）：普攻后再攻击 80%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 0.8}]},
-	"Skill.200207": {"Note": "致命一击（构筑 C 级，4f-1）：普攻后再攻击 125%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.25}]},
+	"Skill.200207": {"Note": "致命一击：普攻后再攻击 120%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.2}]},
 	"Skill.200213": {"Note": "禁言术（构筑 C 级，4f-1）：沉默（不能放主动术式），2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Silence", "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200214": {"Note": "闪身（构筑 C 级，4f-1）：闪避下一次受到的伤害（到脱离交战为止）", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true}]},
+	"Skill.200214": {"Note": "闪身：规避下一次受到的伤害", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true}]},
 	"Skill.200219": {"Note": "驱散术（构筑 C 级，4f-1）：清增益；禁疗，1 回合", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Dispel"}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "HealBlock", "Turns": 1}]},
 	"Skill.200227": {"Note": "虚招（构筑 C 级，4f-1）：缴械（不能普攻），2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Disarm", "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
 	"Skill.200234": {"Note": "绊索陷阱（构筑 C 级，4f-1）：眩晕（不能行动），1 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Stun", "Turns": 1, "Scaling": "Intelligence", "Contested": true}]},
 	"Skill.200236": {"Note": "幻象（构筑 C 级，4f-1）：混乱（敌我不分地出手），1 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Berserk", "Turns": 1, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200239": {"Note": "守护誓言（构筑 C 级，4f-1）：清自己减益；自己耐力 +5，2 回合；护卫这几个友方（替其挡普攻），2 回合", "TargetCount": [1, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Cleanse"}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 5.0, "Turns": 2}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Guard", "Turns": 2, "Scaling": "Endurance"}]},
-	"Skill.200619": {"Note": "蛮力（构筑 C 级，4f-1）：力量 +2.8", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 2.8}]},
-	"Skill.200620": {"Note": "坚韧（构筑 C 级，4f-1）：耐力 +2.8", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 2.8}]},
-	"Skill.200621": {"Note": "轻灵（构筑 C 级，4f-1）：敏捷 +2.8", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Agility", "Value": 2.8}]},
-	"Skill.200635": {"Note": "疾驰（构筑 C 级，4f-1）：攻击 225%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 2.25}]},
-	"Skill.200636": {"Note": "远程施法（构筑 C 级，4f-1）：交战期间攻击距离 +1；策略伤害 +15%", "Ops": [{"Verb": "ModifyRange", "Target": "Self", "Range": "AttackRange", "Value": 1, "UntilDisengaged": true}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.15, "DamageType": "Strategy"}]},
-	"Skill.200665": {"Note": "抢先（构筑 C 级，4f-1）：攻击伤害 +19%，先手，2 回合", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.192, "DamageType": "Physical", "Turns": 2, "Scaling": "Agility"}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Initiative", "Value": 1.0, "Turns": 2}]},
-	"Skill.200666": {"Note": "扰袭（构筑 C 级，4f-1）：流血：每回合掉神性（伤害率 125%），2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Bleed", "Value": 1.25, "Turns": 2}]},
-	"Skill.200671": {"Note": "伏击（构筑 C 级，4f-1）：攻击 145%", "TargetCount": [1, 2], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.45}]},
-	"Skill.200672": {"Note": "闪电术（构筑 C 级，4f-1）：策略攻击 165%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.65, "Strategy": true}]},
-	"Skill.200695": {"Note": "举盾（构筑 C 级，4f-1）：受到的伤害 −15%，2 回合", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.15, "DamageType": "All", "Turns": 2, "Scaling": "Endurance"}]},
-	"Skill.200696": {"Note": "战吼（构筑 C 级，4f-1）：攻击伤害 −15%，2 回合", "TargetCount": 2, "Ops": [{"Verb": "ModifyDamageDealt", "Target": "EnemyGroup", "Value": -0.15, "DamageType": "Physical", "Turns": 2, "Scaling": "Endurance", "Contested": true}]},
+	"Skill.200239": {"Note": "守护誓言（B6-18 去掉清减益）：护卫 1 ~ 3 个友方 2 回合，自身耐力 +4", "TargetCount": [1, 3], "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 4.0, "Turns": 2}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Guard", "Turns": 2, "Scaling": "Endurance"}]},
+	"Skill.200635": {"Note": "疾驰：攻击 200%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 2.0}]},
+	"Skill.200665": {"Note": "抢先：攻击伤害 +15%，先攻，2 回合", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.15, "DamageType": "Physical", "Turns": 2, "Scaling": "Agility"}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Initiative", "Value": 1.0, "Turns": 2}]},
+	"Skill.200666": {"Note": "扰袭：流血 120%，2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Bleed", "Value": 1.2, "Turns": 2}]},
+	"Skill.200672": {"Note": "闪电术：策略攻击 160%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.6, "Strategy": true}]},
 	"Skill.200697": {"Note": "后撤（构筑 C 级，4f-1）：受到的伤害 −18%，2 回合", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.18, "DamageType": "All", "Turns": 2, "Scaling": "Agility"}]},
-	"Skill.200698": {"Note": "破甲（构筑 C 级，4f-1）：受攻击伤害 +13%，2 回合", "TargetCount": 2, "Ops": [{"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.13, "DamageType": "Physical", "Turns": 2, "Scaling": "Agility", "Contested": true}]},
-	"Skill.200728": {"Note": "血战（构筑 C 级，4f-1）：付出自己现有神性的 5%（进伤兵池）；自己这 1 回合受到的伤害 −25%；攻击 135%", "TargetCount": 2, "Ops": [{"Verb": "PayTroops", "Target": "Self", "Value": 0.05}, {"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.25, "DamageType": "All", "Turns": 1}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.35}]},
-	"Skill.200747": {"Note": "贴身斩（构筑 C 级，4f-1）：攻击 200%", "Ops": [{"Verb": "Damage", "Target": "NearestEnemy", "Value": 2.0}]},
-	"Skill.200748": {"Note": "狙击（构筑 C 级，4f-1）：准备 1 回合，攻击 255%", "Prepare": 1, "Ops": [{"Verb": "Damage", "Target": "FarthestEnemy", "Value": 2.55}]},
-	"Skill.200759": {"Note": "连环射（构筑 C 级，4f-1）：准备 1 回合，攻击 140%；再 50% 攻击一个随机敌人 150%", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.4}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "Chance": 0.5, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.5}]}]},
-	"Skill.200099": {"Note": "铁蹄践踏（构筑 B 级，4f-2）：准备 1 回合，攻击 355%", "Prepare": 1, "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 3.55}]},
-	"Skill.200102": {"Note": "暴风箭雨（构筑 B 级，4f-2）：准备 1 回合，攻击 170%；力量 −4.5，2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.7}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Strength", "Value": -4.5, "Turns": 2, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200105": {"Note": "长枪方阵（构筑 B 级，4f-2）：准备 1 回合，攻击 175%；耐力 −3.0，2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.75}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Endurance", "Value": -3.0, "Turns": 2, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200106": {"Note": "断钢斩（构筑 B 级，4f-2）：攻击 170%；眩晕（不能行动），1 回合", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Stun", "Turns": 1, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200107": {"Note": "碎魂击（构筑 B 级，4f-2）：攻击 180%；混乱（敌我不分地出手），1 回合", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.8}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Berserk", "Turns": 1, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200109": {"Note": "碎甲斩（构筑 B 级，4f-2）：普攻后再攻击 165%；耐力 −2.5，2 回合", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.65}, {"Verb": "ModifyAttribute", "Target": "AttackTarget", "Attribute": "Endurance", "Value": -2.5, "Turns": 2, "Scaling": "Agility", "Contested": true}]},
+	"Skill.200698": {"Note": "破甲：受攻击伤害 +15%，2 回合", "TargetCount": 2, "Ops": [{"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.15, "DamageType": "Physical", "Turns": 2, "Scaling": "Agility", "Contested": true}]},
+	"Skill.200759": {"Note": "连环射（B6-18 去掉准备）：攻击 2 个 90%，再 50% 攻击一个随机敌人 90%", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.9}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "Chance": 0.5, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 0.9}]}]},
+	"Skill.200099": {"Note": "铁蹄践踏：准备 1 回合，攻击 355%", "Prepare": 1, "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 3.55}]},
+	"Skill.200106": {"Note": "断钢斩（B6-18）：攻击 170%，目标在控制中 240%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.7, "If": {"Status": "ControlGroup.Any", "Not": true}}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 2.4, "If": {"Status": "ControlGroup.Any"}}]},
+	"Skill.200107": {"Note": "碎魂击（B6-18 攻击改策略）：策略攻击 160%，混乱 1 回合", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.6, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Berserk", "Turns": 1, "Scaling": "Strength", "Contested": true}]},
+	"Skill.200109": {"Note": "碎甲斩：普攻后再攻击 160%；耐力 −2.5，2 回合", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.6}, {"Verb": "ModifyAttribute", "Target": "AttackTarget", "Attribute": "Endurance", "Value": -2.5, "Turns": 2, "Scaling": "Agility", "Contested": true}]},
 	"Skill.200116": {"Note": "奥术风暴（构筑 B 级，4f-2）：准备 1 回合，策略攻击 231%", "Prepare": 1, "TargetCount": [1, 2], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.31, "Strategy": true}]},
-	"Skill.200122": {"Note": "怒涛洪水（构筑 B 级，4f-2）：准备 1 回合，策略攻击 205%；力量 −1.0，2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.05, "Strategy": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Strength", "Value": -1.0, "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200125": {"Note": "山崩术（构筑 B 级，4f-2）：准备 1 回合，策略攻击 210%；耐力 −0.7，2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.1, "Strategy": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Endurance", "Value": -0.72, "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200132": {"Note": "灵魂汲取（构筑 B 级，4f-2）：普攻后再策略攻击 106%；自己从伤兵池捞回（恢复率 70%）", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.06, "Strategy": true}, {"Verb": "Heal", "Target": "Self", "Value": 0.7, "Scaling": "Intelligence"}]},
-	"Skill.200135": {"Note": "圣愈祷言（构筑 B 级，4f-2）：准备 1 回合，每回合从伤兵池捞回（恢复率 122%），2 回合", "Prepare": 1, "TargetCount": [1, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Regen", "Value": 1.22, "Turns": 2, "Scaling": "Intelligence"}]},
-	"Skill.200136": {"Note": "再生之体（构筑 B 级，4f-2）：交战中每回合开始从伤兵池捞回（恢复率 150%）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.5}]}]},
-	"Skill.200139": {"Note": "群体治愈（构筑 B 级，4f-2）：准备 1 回合，从伤兵池捞回（恢复率 198%）", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 1.98, "Scaling": "Intelligence"}]},
-	"Skill.200184": {"Note": "百战之躯（构筑 B 级，4f-2）：力量、耐力、智力、敏捷 +3.2", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 3.2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 3.2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 3.2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Agility", "Value": 3.2}]},
-	"Skill.200217": {"Note": "净化之光（构筑 B 级，4f-2）：清减益，从伤兵池捞回（恢复率 108%）", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Cleanse"}, {"Verb": "Heal", "Target": "AllyGroup", "Value": 1.08, "Scaling": "Intelligence"}]},
-	"Skill.200223": {"Note": "双重打击（构筑 B 级，4f-2）：这 1 回合普攻两次", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "Turns": 1}]},
-	"Skill.200632": {"Note": "反击姿态（构筑 B 级，4f-2）：交战中受到普攻时反击（伤害率 60%）", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Counter", "Value": 0.6, "UntilDisengaged": true}]},
-	"Skill.200688": {"Note": "生命链接（构筑 B 级，4f-2）：自己和一个友方各从伤兵池捞回（恢复率 131%）", "Ops": [{"Verb": "Heal", "Target": "Self", "Value": 1.31, "Scaling": "Intelligence"}, {"Verb": "Heal", "Target": "AllySingle", "Value": 1.31, "Scaling": "Intelligence"}]},
-	"Skill.200690": {"Note": "震荡冲击（构筑 B 级，4f-2）：攻击 50%；其中一人下一次攻击伤害 −300%", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 0.5}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "ModifyDamageDealt", "Target": "TriggerTarget", "Value": -3.0, "DamageType": "Physical", "Uses": 1, "UntilDisengaged": true}]}]},
-	"Skill.200722": {"Note": "烈焰爆裂（构筑 B 级，4f-2）：普攻后让目标当场受一次燃烧伤害（伤害率 192%），清增益", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.92, "Strategy": true, "DamageType": "DamageOverTime"}, {"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Dispel"}]},
-	"Skill.200758": {"Note": "连锁闪电（构筑 B 级，4f-2）：准备 1 回合，策略攻击 132%；再策略攻击一个随机敌人 198%", "Prepare": 1, "Ops": [{"Verb": "Damage", "Target": "FarthestEnemy", "Value": 1.32, "Strategy": true}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.98, "Strategy": true}]}]},
-	"Skill.200767": {"Note": "战术大师（构筑 B 级，4f-2）：发动要准备的主动术式时免控 2 回合；发动主动术式后让 2 个友方力量、耐力、智力 +5.5，2 回合", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillFired", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "ControlImmune", "Turns": 2, "If": {"TriggerSkillPrepared": true}}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillFired", "Then": [{"Verb": "PickRandom", "Target": "AllyGroup", "Uses": 2, "OnPicked": [{"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "Strength", "Value": 5.5, "Turns": 2}, {"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "Endurance", "Value": 5.5, "Turns": 2}, {"Verb": "ModifyAttribute", "Target": "TriggerTarget", "Attribute": "Intelligence", "Value": 5.5, "Turns": 2}]}]}]},
-	"Skill.200786": {"Note": "力量窃取（构筑 B 级，4f-2）：普攻后再攻击 170%；吸走目标力量 3.6 加到自己身上，2 回合", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.7}, {"Verb": "ModifyAttribute", "Target": "AttackTarget", "Attribute": "Strength", "Value": -3.6, "Turns": 2, "Scaling": "Agility", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 3.6, "Turns": 2}]},
-	"Skill.200787": {"Note": "幸运护符（构筑 B 级，4f-2）：交战期间攻击距离 +1；每次受到伤害 50% 让这一下 −32%", "Ops": [{"Verb": "ModifyRange", "Target": "Self", "Range": "AttackRange", "Value": 1, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "BeforeDamage", "Then": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.32, "DamageType": "All", "Uses": 1, "UntilDisengaged": true}], "TriggerChance": 0.5}]},
-	"Skill.200788": {"Note": "霸主意志（构筑 B 级，4f-2）：交战前 4 回合每回合开始 90% 免控 1 回合，期间不能放主动术式", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "ControlImmune", "Turns": 1, "UntilRound": 4}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.Overlord", "Turns": 1, "UntilRound": 4}], "TriggerChance": 0.9}]},
-	"Skill.200810": {"Note": "精锐训练（构筑 B 级，4f-2）：力量、耐力、智力、敏捷 +1.6", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 1.6}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 1.6}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 1.6}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Agility", "Value": 1.6}]},
-	"Skill.200815": {"Note": "统帅号令（构筑 B 级，4f-2）：攻击 240%；力量最高的另一个友方这 1 回合第一次想发动主动术式时，攻击无视目标 30% 耐力，并对距离 2 内一个敌人攻击 220%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 2.4}, {"Verb": "AddTrigger", "Target": "AllyHighestAttribute", "Attribute": "Strength", "Turns": 1, "Listen": "ActiveSkillRolled", "OncePerRound": true, "Then": [{"Verb": "IgnoreAttribute", "Target": "TriggerTarget", "Attribute": "Endurance", "Value": 0.3, "DamageType": "Physical", "Turns": 1}, {"Verb": "AllyAttack", "ActorIsVictim": true, "Value": 2.2, "Uses": 1, "PickRange": 2}]}]},
-	"Skill.200819": {"Note": "狂战之怒（构筑 B 级，4f-2）：这 1 回合普攻两次，免疫缴械", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "Turns": 1}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Immune.Disarm", "Turns": 1}]},
-	"Skill.200821": {"Note": "鼓舞之击（构筑 B 级，4f-2）：攻击 180%；自己下一次主动术式伤害 +35%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.8}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.35, "DamageType": "ActiveSkill", "Uses": 1, "UntilDisengaged": true}]},
-	"Skill.200822": {"Note": "生命之泉（构筑 B 级，4f-2）：交战中先手；每 2 回合从伤兵池捞回（恢复率 260%）", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Initiative", "Value": 1.0, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 2.6, "If": {"EveryNth": 2}}]}]},
-	"Skill.200823": {"Note": "疾风枪（构筑 B 级，4f-2）：攻击 209%；力量、智力 −5.6，2 回合", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 2.09}, {"Verb": "ModifyAttribute", "Target": "EnemySingle", "Attribute": "Strength", "Value": -5.6, "Turns": 2, "Scaling": "Agility", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "EnemySingle", "Attribute": "Intelligence", "Value": -5.6, "Turns": 2, "Scaling": "Agility", "Contested": true}]},
-	"Skill.200827": {"Note": "旋风斩（构筑 B 级，4f-2）：这 1 回合普攻后打攻击目标相邻的所有敌人（100%），免疫缴械", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Immune.Disarm", "Turns": 1}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "BasicAttackCompleted", "Then": [{"Verb": "Damage", "Target": "Adjacent", "Value": 1.0}], "Turns": 1}]},
-	"Skill.200833": {"Note": "战戟风暴（构筑 B 级，4f-2）：准备 1 回合；距离内有 3 个以上敌人就攻击 3 个 225%，否则攻击 2 个 330%", "Prepare": 1, "TargetCount": 3, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 3.3, "If": {"ChosenAtLeast": 3, "Not": true}}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.25, "If": {"ChosenAtLeast": 3}}]},
-	"Skill.200854": {"Note": "怒涛连斩（构筑 B 级，4f-2）：这 1 回合：80% 同时得到「普攻后打攻击目标相邻的敌人（65%）」和「普攻两次」，否则随机得到其中一种", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.SplashOn", "Turns": 1, "Chance": 0.9}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "BasicAttackCompleted", "Then": [{"Verb": "Damage", "Target": "Adjacent", "Value": 0.65}], "Turns": 1, "If": {"Status": "Mark.SplashOn"}}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "Turns": 1, "If": {"Status": "Mark.SplashOn", "Not": true}}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "Turns": 1, "If": {"Status": "Mark.SplashOn"}, "Chance": 0.8889}]},
-	"Skill.200913": {"Note": "挑战怒吼（构筑 B 级，4f-2）：嘲讽使其攻击自己，2 回合；自己耐力 +8、智力 +4，2 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Taunt", "Turns": 2, "Scaling": "Intelligence", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 8.0, "Turns": 2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 4.0, "Turns": 2}]},
-	"Skill.200914": {"Note": "心灵冲击（构筑 B 级，4f-2）：普攻后再策略攻击 228%；目标下一次受到的策略伤害 +20%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 2.28, "Strategy": true}, {"Verb": "ModifyDamageTaken", "Target": "AttackTarget", "Value": 0.2, "DamageType": "Strategy", "Uses": 1, "UntilDisengaged": true}]},
+	"Skill.200132": {"Note": "灵魂汲取：普攻后再策略攻击 100%；自己恢复 70%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.0, "Strategy": true}, {"Verb": "Heal", "Target": "Self", "Value": 0.7, "Scaling": "Intelligence"}]},
+	"Skill.200139": {"Note": "群体治愈：准备 1 回合，恢复 190%", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 1.9, "Scaling": "Intelligence"}]},
+	"Skill.200217": {"Note": "净化之光：清减益，恢复 100%", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Cleanse"}, {"Verb": "Heal", "Target": "AllyGroup", "Value": 1.0, "Scaling": "Intelligence"}]},
+	"Skill.200632": {"Note": "反击姿态（B6-18 加叠层）：受到普攻时反击 60%；每挨一次普攻（就反击一次）本次交战伤害 +10%，最多 5 层", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Counter", "Value": 0.6, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "DamageType": "BasicAttack", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.1, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true}]}]},
+	"Skill.200722": {"Note": "烈焰爆裂（B6-18 读燃烧）：普攻后，目标在燃烧中就当场引爆剩下的燃烧（190%），并清一种增益", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.9, "Strategy": true, "DamageType": "DamageOverTime", "If": {"Status": "Burn"}}, {"Verb": "RemoveStatus", "Target": "AttackTarget", "Status": "Burn", "If": {"Status": "Burn"}}, {"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Dispel"}]},
+	"Skill.200758": {"Note": "连锁闪电：准备 1 回合，最远的敌人策略攻击 130%；再随机一个 190%", "Prepare": 1, "Ops": [{"Verb": "Damage", "Target": "FarthestEnemy", "Value": 1.3, "Strategy": true}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.9, "Strategy": true}]}]},
+	"Skill.200787": {"Note": "幸运护符（B6-18 去掉加距离）：每次受到伤害 50% 让这一下 −30%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "BeforeDamage", "Then": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.3, "DamageType": "All", "Uses": 1, "UntilDisengaged": true}], "TriggerChance": 0.5}]},
+	"Skill.200819": {"Note": "狂战之怒（B6-18 免缴械改叠层）：这回合普攻两次；每发动一次本次交战攻击伤害 +5%，最多 5 层", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "Turns": 1}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.05, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true}]},
+	"Skill.200833": {"Note": "战戟风暴：准备 1 回合；距离内 3 个以上敌人各 225%，否则 2 个各 330%", "Prepare": 1, "TargetCount": 3, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 3.3, "If": {"ChosenAtLeast": 3, "Not": true}}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.25, "If": {"ChosenAtLeast": 3}}]},
+	"Skill.200913": {"Note": "挑战怒吼（B6-18 去掉智力）：嘲讽 2 回合，自身耐力 +8", "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Taunt", "Turns": 2, "Scaling": "Intelligence", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 8.0, "Turns": 2}]},
 	"Skill.200931": {"Note": "隐身术（构筑 B 级，4f-2）：这 1 回合别人的普攻、主动术式、追击术式都选不中自己", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Untargetable", "Turns": 1}]},
-	"Skill.200932": {"Note": "纷争诅咒（构筑 B 级，4f-2）：准备 1 回合；距离内神性最多的敌人攻击神性最少的（100%），后者再策略攻击前者（100%）", "Prepare": 1, "Ops": [{"Verb": "EnemyDuel", "Target": "Self", "Value": 1.0}]},
-	"Skill.200976": {"Note": "趁胜追斩（构筑 B 级，4f-2）：普攻后再攻击 160%；自己下一次攻击伤害 +20%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.6}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.2, "DamageType": "Physical", "Uses": 1, "UntilDisengaged": true}]},
-	"Skill.200978": {"Note": "恐吓重击（构筑 B 级，4f-2）：攻击 214%；力量 −30%，2 回合", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 2.14}, {"Verb": "ModifyAttribute", "Target": "EnemySingle", "Attribute": "Strength", "Value": -0.3, "Percent": true, "Turns": 2, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200995": {"Note": "伺机猎杀（构筑 B 级，4f-2）：随机挑一个敌人：他的神性比例比自己低就攻击 200%，否则自己力量、耐力、智力 +6，2 回合", "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 2.0, "If": {"OtherRatioLower": true}}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 6.0, "Turns": 2, "If": {"OtherRatioLower": false}}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 6.0, "Turns": 2, "If": {"OtherRatioLower": false}}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 6.0, "Turns": 2, "If": {"OtherRatioLower": false}}]}]},
-	"Skill.200996": {"Note": "绝境反扑（构筑 B 级，4f-2）：攻击 160%；自己的神性低于上限 25% 时改为 460%", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.6, "If": {"SelfDivinityBelow": 0.25, "Not": true}}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 4.6, "If": {"SelfDivinityBelow": 0.25}}]},
-	"Skill.200186": {"Note": "援军营地（构筑领域 B 级，4f-3）：交战第 5 回合起，每回合开始范围内友方从伤兵池捞回（恢复率 103%）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 1.03, "Scaling": "Intelligence", "FromRound": 5}]}]},
-	"Skill.200210": {"Note": "远射高塔（构筑领域 B 级，4f-3）：自己力量、智力 +2.0，攻击距离 +1；交战前 3 回合范围内其他友方也一样", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 2.0, "DomainAura": true}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 2.0, "DomainAura": true}, {"Verb": "ModifyRange", "Target": "Self", "Range": "AttackRange", "Value": 1, "DomainAura": true}, {"Verb": "ModifyAttribute", "Target": "AllyGroup", "Attribute": "Strength", "Value": 2.0, "UntilRound": 3, "If": {"NotSelf": true}, "DomainAura": true}, {"Verb": "ModifyAttribute", "Target": "AllyGroup", "Attribute": "Intelligence", "Value": 2.0, "UntilRound": 3, "If": {"NotSelf": true}, "DomainAura": true}, {"Verb": "ModifyRange", "Target": "AllyGroup", "Range": "AttackRange", "Value": 1, "UntilRound": 3, "If": {"NotSelf": true}, "DomainAura": true}]},
-	"Skill.200215": {"Note": "空城幻影（构筑领域 B 级，4f-3）：交战前 2 回合，自己受到伤害时 70% 闪避这一下", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "BeforeDamage", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 1, "Turns": 1, "UntilRound": 2}], "TriggerChance": 0.7}]},
-	"Skill.200222": {"Note": "荆棘庭院（构筑领域 B 级，4f-3）：交战前 3 回合，范围内友方每回合 75% 获得反击（受到普攻时反击 100%）", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Counter", "Value": 1.0, "Turns": 1, "Chance": 0.75}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Counter", "Value": 1.0, "Turns": 1, "Chance": 0.75, "UntilRound": 3}]}]},
-	"Skill.200224": {"Note": "穷追猎场（构筑领域 B 级，4f-3）：交战第 4 ~ 7 回合，范围内友方每回合 60% 普攻两次", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Combo", "Turns": 1, "Chance": 0.6, "FromRound": 4, "UntilRound": 7}]}]},
-	"Skill.200226": {"Note": "长枪林阵（构筑领域 B 级，4f-3）：交战前 3 回合，范围内友方每回合 75% 获得分兵（普攻后打攻击目标相邻的敌人 60%）", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Splash", "Value": 0.6, "Turns": 1, "Chance": 0.75}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Splash", "Value": 0.6, "Turns": 1, "Chance": 0.75, "UntilRound": 3}]}]},
-	"Skill.200230": {"Note": "惊惶雾谷（构筑领域 B 级，4f-3）：交战第 4 回合起，每回合范围内敌人各 80% 被缴械（不能普攻），3 回合", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Disarm", "Turns": 3, "Chance": 0.8, "FromRound": 4, "Scaling": "Intelligence", "Contested": true}]}]},
-	"Skill.200646": {"Note": "雷鸣原野（构筑领域 B 级，4f-3）：自己先手；交战第 3 回合起，自己普攻打中后 40% 让目标眩晕 1 回合", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Initiative", "Value": 1.0, "DomainAura": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "BasicAttackCompleted", "Then": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Stun", "Turns": 1, "Chance": 0.4, "FromRound": 3, "Scaling": "Strength", "Contested": true}]}]},
-	"Skill.200754": {"Note": "凯歌战场（构筑领域 B 级，4f-3）：自己要准备的主动术式 80% 跳过准备；范围内友方每发动一次主动术式，自己下一次主动术式伤害 +15%，最多 3 层", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "SkipPrepare", "Value": 0.8, "DomainAura": true}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "ActiveSkillFired", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.15, "DamageType": "ActiveSkill", "Uses": 1, "StackCap": 3, "UntilDisengaged": true}]}]},
-	"Skill.200820": {"Note": "贤者书斋（构筑领域 B 级，4f-3）：自己先手；受到攻击伤害时 50% 对距离 2 内一个敌人策略攻击 60%", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Initiative", "Value": 1.0, "DomainAura": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "PickRange": 2, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 0.6, "Strategy": true}]}], "DamageType": "Physical", "TriggerChance": 0.5}]},
-	"Skill.200935": {"Note": "血债天平（构筑领域 B 级，4f-3）：自己每回合第一次造成伤害后，那个目标造成的伤害 −10%；每回合第一次受到伤害后，范围内随机一个友方受到的伤害 −10%；各叠 6 层，到收起为止", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "DamageApplied", "Then": [{"Verb": "ModifyDamageDealt", "Target": "TriggerTarget", "Value": -0.1, "DamageType": "All", "StackCap": 6, "UntilDisengaged": true}], "OncePerRound": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "PickRandom", "Target": "AllyGroup", "Uses": 1, "OnPicked": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": -0.1, "DamageType": "All", "StackCap": 6, "UntilDisengaged": true}]}], "OncePerRound": true}]},
+	"Skill.200976": {"Note": "趁胜追斩（B6-18 改叠层）：普攻后再攻击 140%；每发动一次本次交战追击伤害 +10%，最多 5 层", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.4}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.1, "DamageType": "PursuitSkill", "StackCap": 5, "UntilDisengaged": true}]},
+	"Skill.200978": {"Note": "恐吓重击（B6-18）：攻击 180%，目标在流血中 250%", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.8, "If": {"Status": "Bleed", "Not": true}}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 2.5, "If": {"Status": "Bleed"}}]},
+	"Skill.200222": {"Note": "荆棘庭院（B6-18 只给坚守）：交战前 3 回合，范围内友方每回合 75% 获得反击 100%", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Counter", "Value": 1.0, "Turns": 1, "Chance": 0.75}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Counter", "Value": 1.0, "Turns": 1, "Chance": 0.75, "UntilRound": 3}]}]},
+	"Skill.200224": {"Note": "穷追猎场（B6-18 前移一回合）：交战第 3 ~ 6 回合，范围内友方每回合 60% 普攻两次", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Combo", "Turns": 1, "Chance": 0.6, "FromRound": 3, "UntilRound": 6}]}]},
+	"Skill.200226": {"Note": "长枪林阵（B6-18 只给猛攻）：交战前 3 回合，范围内友方每回合 75% 普攻溅射相邻敌人 60%", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Splash", "Value": 0.6, "Turns": 1, "Chance": 0.75}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Splash", "Value": 0.6, "Turns": 1, "Chance": 0.75, "UntilRound": 3}]}]},
+	"Skill.200754": {"Note": "凯歌战场（B6-18 只给谋略、去掉自身叠伤）：范围内友方要准备的主动术式 60% 跳过准备", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "SkipPrepare", "Value": 0.6, "DomainAura": true}]},
 	"Affix.TakenAll": {"Note": "装备二级词条（6g-2）：受到的所有伤害 −6%", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.06, "DamageType": "All"}]},
 	"Affix.TakenActive": {"Note": "装备二级词条（6g-2）：受到的主动术式伤害 −8%", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.08, "DamageType": "ActiveSkill"}]},
 	"Affix.TakenBasic": {"Note": "装备二级词条（6g-2）：受到的普攻伤害 −8%", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.08, "DamageType": "BasicAttack"}]},
@@ -2747,62 +823,71 @@
 	"Affix.Vigor": {"Note": "装备三级词条（6g-2）：受到的恢复效果 +25%（交战期间；率土「抖擞」，用户定替换原「我方每发动 2 次主动术式回神性」）", "Ops": [{"Verb": "ModifyHealingTaken", "Target": "Self", "Value": 0.25, "UntilDisengaged": true}]},
 	"Affix.PierceIntelligence": {"Note": "装备三级词条（6g-2）：策略伤害无视目标 10% 的智力（交战期间）", "Ops": [{"Verb": "IgnoreAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 0.1, "DamageType": "Strategy", "UntilDisengaged": true}]},
 	"Affix.DotHeal": {"Note": "装备三级词条（6g-2）：自己的持续伤害每回合第一次造成伤害后回神性（恢复率 120%；用户定甲：原「燃烧」）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "DamageApplied", "DamageType": "DamageOverTime", "OncePerRound": true, "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.2}]}]},
-	"Skill.200119": {"Note": "陨火天降（构筑 A 级，L5e）：准备 1 回合，策略攻击 119%；燃烧（伤害率 119%），1 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.19, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 1.19, "Turns": 1, "Scaling": "Intelligence"}]},
-	"Skill.200241": {"Note": "鼓舞号角（构筑 A 级，L7b 心气换算，原悬权而动）：前 2 回合两个友军每造成一次伤害恐惧 −10（心气升，满了就不再升）；第 3 回合起每次自己行动时，身边心气最高的那个友军造成的伤害 +30%，到脱离交战", "TargetCount": 2, "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "Then": [{"Verb": "AddTerror", "Target": "TriggerSource", "Value": -10, "UntilRound": 2}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "AllyGroup", "Value": 0.3, "DamageType": "All", "UntilDisengaged": true, "FromRound": 3, "If": {"MoraleHighestAlly": true}}]}]},
-	"Skill.200981": {"Note": "乘胜之势（构筑 A 级，L7b 心气换算，原胜负先征）：每次自己行动时，心气 ≥ 83（率土士气高昂 100 / 120）则主动与追击术式伤害 +40% 1 回合；心气低于 83 时受到伤害从伤兵池捞回（恢复率 75%）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.4, "DamageType": "ActiveSkill", "Turns": 1, "If": {"SelfMoraleAtLeast": 83}}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.4, "DamageType": "PursuitSkill", "Turns": 1, "If": {"SelfMoraleAtLeast": 83}}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 0.75, "If": {"SelfMoraleAtLeast": 83, "Not": true}}]}]},
-	"Skill.200982": {"Note": "恐惧凝视（构筑 A 级，L7b 心气换算，原望风而降）：对一个敌人策略攻击 2 下 108%；50% 让他恐慌（恐慌 = 诅咒：每回合掉神性，伤害率 98%，1 回合；照 A 级换算，2026-10-26 用户定），目标心气比自己低则一定", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.08, "Strategy": true, "Scaling": "Intelligence"}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.08, "Strategy": true, "Scaling": "Intelligence"}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Curse", "Value": 0.98, "Turns": 1, "Scaling": "Intelligence", "Chance": 0.5, "If": {"TargetMoraleLower": false}}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Curse", "Value": 0.98, "Turns": 1, "Scaling": "Intelligence", "If": {"TargetMoraleLower": true}}]},
-	"Skill.200992": {"Note": "怒涛冲击（构筑 A 级，L7b 心气换算，原激水之疾）：对两个敌人策略攻击 180%；目标心气比自己低则智力 −2.0，1 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.8, "Strategy": true, "Scaling": "Intelligence"}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -2.0, "Turns": 1, "If": {"TargetMoraleLower": true}}]},
-	"Skill.200130": {"Note": "亡者悲歌（构筑 A 级，L5e）：准备 1 回合，诅咒：每回合掉神性（伤害率 127%），2 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Curse", "Value": 1.27, "Turns": 2, "Scaling": "Intelligence"}]},
+	"Skill.200119": {"Note": "陨火天降：准备 1 回合，策略攻击 110%；燃烧 110%，1 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.1, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 1.1, "Turns": 1, "Scaling": "Intelligence"}]},
+	"Skill.200241": {"Note": "鼓舞号角：前 2 回合两个友军每造成一次伤害恐惧 −10；第 3 回合起心气最高的友军伤害 +25%", "TargetCount": 2, "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "Then": [{"Verb": "AddTerror", "Target": "TriggerSource", "Value": -10, "UntilRound": 2}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "AllyGroup", "Value": 0.25, "DamageType": "All", "UntilDisengaged": true, "FromRound": 3, "If": {"MoraleHighestAlly": true}}]}]},
+	"Skill.200982": {"Note": "恐惧凝视：策略攻击 2 下 105%；50% 恐慌（燃烧 98%，1 回合），目标心气比自己低则一定", "Ops": [{"Verb": "Damage", "Target": "EnemySingle", "Value": 1.05, "Strategy": true, "Scaling": "Intelligence"}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.05, "Strategy": true, "Scaling": "Intelligence"}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Burn", "Value": 0.98, "Turns": 1, "Scaling": "Intelligence", "Chance": 0.5, "If": {"TargetMoraleLower": false}}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Burn", "Value": 0.98, "Turns": 1, "Scaling": "Intelligence", "If": {"TargetMoraleLower": true}}]},
 	"Skill.200243": {"Note": "千变诡术（构筑 A 级，L5e）：准备 1 回合；每个目标：在控制中 → 耐力、智力 −3.5，2 回合；在持续伤害中 → 受到的伤害 +40%，2 回合；都不是 → 随机缴械或流血（伤害率 90%），2 回合；然后攻击 180%", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Mark.VariedPlain", "Turns": 1, "If": {"Status": "ControlGroup.Any", "Not": true}}, {"Verb": "RemoveStatus", "Target": "EnemyGroup", "Status": "Mark.VariedPlain", "If": {"Status": "DotGroup.Any"}}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Endurance", "Value": -3.5, "Turns": 2, "Scaling": "Strength", "Contested": true, "If": {"Status": "ControlGroup.Any"}}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -3.5, "Turns": 2, "Scaling": "Strength", "Contested": true, "If": {"Status": "ControlGroup.Any"}}, {"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.4, "DamageType": "All", "Turns": 2, "If": {"Status": "DotGroup.Any"}}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Mark.VariedPick", "Turns": 1, "Chance": 0.5, "If": {"Status": "Mark.VariedPlain"}}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Disarm", "Turns": 2, "Scaling": "Strength", "Contested": true, "If": {"Status": "Mark.VariedPick"}}, {"Verb": "RemoveStatus", "Target": "EnemyGroup", "Status": "Mark.VariedPlain", "If": {"Status": "Mark.VariedPick"}}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Bleed", "Value": 0.9, "Turns": 2, "If": {"Status": "Mark.VariedPlain"}}, {"Verb": "RemoveStatus", "Target": "EnemyGroup", "Status": "Mark.VariedPlain"}, {"Verb": "RemoveStatus", "Target": "EnemyGroup", "Status": "Mark.VariedPick"}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.8}]},
-	"Skill.200267": {"Note": "圣光庇佑（构筑 A 级，L5e）：清减益，从伤兵池捞回（恢复率 85%）；50% 免禁疗，2 回合", "TargetCount": [1, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Cleanse"}, {"Verb": "Heal", "Target": "AllyGroup", "Value": 0.85, "Scaling": "Intelligence"}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Immune.HealBlock", "Turns": 2, "Chance": 0.5}]},
-	"Skill.200271": {"Note": "蚀骨恐惧（构筑 A 级，L5e）：策略攻击 160%；之后他每被挂上一次属性下降（每种属性各算一次）就掉神性（伤害率 87%），最多 4 次，到脱离交战", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.6, "Strategy": true}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AttributeLowered", "Uses": 4, "UntilDisengaged": true, "Then": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 0.87, "Strategy": true, "DamageType": "DamageOverTime"}]}]},
-	"Skill.200673": {"Note": "魔剑双袭（构筑 A 级，L5e）：攻击 180%，再策略攻击 143%，两下各自随机挑目标", "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.8}]}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.43, "Strategy": true}]}]},
-	"Skill.200676": {"Note": "破城重锤（构筑 A 级，L5e）：准备 1 回合，攻击 210%；耐力、智力各 −6.5，2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.1}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Endurance", "Value": -6.5, "Turns": 2, "Scaling": "Strength", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -6.5, "Turns": 2, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200684": {"Note": "预知伏杀（构筑 A 级，L5e）：耐力 −5.0、智力 −5.0，1 回合；在他下一次行动前对他策略攻击 150%、攻击 150%", "Ops": [{"Verb": "ModifyAttribute", "Target": "EnemySingle", "Attribute": "Endurance", "Value": -5.0, "Turns": 1, "Scaling": "Strength", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "EnemySingle", "Attribute": "Intelligence", "Value": -5.0, "Turns": 1, "Scaling": "Intelligence", "Contested": true}, {"Verb": "AddTrigger", "Target": "EnemySingle", "Listen": "ActorTurnBegin", "Uses": 1, "UntilDisengaged": true, "Then": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.5, "Strategy": true}, {"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.5}]}]},
-	"Skill.200714": {"Note": "万箭蔽日（构筑 A 级，L5e）：攻击 150%；造成的策略伤害 −50%，1 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.5}, {"Verb": "ModifyDamageDealt", "Target": "EnemyGroup", "Value": -0.5, "DamageType": "Strategy", "Turns": 1, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200721": {"Note": "断刃狂袭（构筑 A 级，L5e）：攻击 225%；之后自己力量 −50%，1 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.25}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": -0.5, "Percent": true, "Turns": 1}]},
-	"Skill.200789": {"Note": "复仇之舞（构筑 A 级，L5e）：自己攻击伤害 +20%，受到伤害后再叠（最多再叠 3 次），2 回合；下一回合行动前对距离 2 内随机一个敌人攻击 288%", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.2, "DamageType": "Physical", "Turns": 2, "StackCap": 4}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Turns": 2, "Uses": 3, "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.2, "DamageType": "Physical", "Turns": 2, "StackCap": 4}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Turns": 2, "Uses": 1, "Then": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "PickRange": 2, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 2.88}]}]}]},
+	"Skill.200267": {"Note": "圣光庇佑（B6-18 去掉清减益）：恢复 90%；50% 免禁疗 2 回合", "TargetCount": [1, 3], "Ops": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 0.9, "Scaling": "Intelligence"}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Immune.HealBlock", "Turns": 2, "Chance": 0.5}]},
+	"Skill.200673": {"Note": "魔剑双袭（B6-18 两下都是攻击）：攻击两次各 170%，各自随机挑目标", "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.7}]}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.7}]}]},
+	"Skill.200676": {"Note": "破城重锤：准备 1 回合，攻击 210%；耐力、智力各 −6，2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.1}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Endurance", "Value": -6.0, "Turns": 2, "Scaling": "Strength", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -6.0, "Turns": 2, "Scaling": "Strength", "Contested": true}]},
+	"Skill.200714": {"Note": "万箭蔽日：攻击 150%；造成的策略伤害 −40%，1 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.5}, {"Verb": "ModifyDamageDealt", "Target": "EnemyGroup", "Value": -0.4, "DamageType": "Strategy", "Turns": 1, "Scaling": "Strength", "Contested": true}]},
+	"Skill.200721": {"Note": "断刃狂袭：攻击 220%；之后自己力量 −40%，1 回合", "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.2}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": -0.4, "Percent": true, "Turns": 1}]},
+	"Skill.200789": {"Note": "复仇之舞（B6-18 叠加改规避）：规避下一次伤害；下一回合行动前对距离 2 内随机一个敌人攻击 250%", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Turns": 2, "Uses": 1, "Then": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "PickRange": 2, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 2.5}]}]}]},
 	"Skill.200814": {"Note": "血河裂伤（构筑 A 级，L5e）：目标身上有这条术式挂的流血就先当场跳一次；再攻击 180%；流血：每回合掉神性（伤害率 130%），3 回合", "Ops": [{"Verb": "TickStatus", "Target": "EnemySingle", "Status": "Bleed", "If": {"Status": "Bleed", "SameSkill": true}}, {"Verb": "Damage", "Target": "EnemySingle", "Value": 1.8}, {"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Bleed", "Value": 1.3, "Turns": 3}]},
-	"Skill.200817": {"Note": "烈焰烙印（构筑 A 级，L5e）：准备 1 回合，燃烧（伤害率 200%），1 回合；受到的下一次主动术式伤害 +26%", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 2.0, "Turns": 1, "Scaling": "Intelligence"}, {"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.26, "DamageType": "ActiveSkill", "Uses": 1, "UntilDisengaged": true, "Scaling": "Intelligence"}]},
-	"Skill.200826": {"Note": "枯萎洪流（构筑 A 级，L5e）：准备 1 回合，策略攻击 230%；禁疗，1 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.3, "Strategy": true}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "HealBlock", "Turns": 1}]},
-	"Skill.200829": {"Note": "弱点猎杀（构筑 A 级，L5e）：对耐力最低的敌人攻击 200%；对智力最低的敌人策略攻击 159%", "Ops": [{"Verb": "Damage", "Target": "LowestAttribute", "Value": 2.0, "Attribute": "Endurance"}, {"Verb": "Damage", "Target": "LowestAttribute", "Value": 1.59, "Strategy": true, "Attribute": "Intelligence"}]},
-	"Skill.200840": {"Note": "双星陨落（构筑 A 级，L5e）：准备 1 回合，策略攻击 198% 两次，各自随机挑目标", "Prepare": 1, "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 2, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.98, "Strategy": true}]}]},
-	"Skill.200841": {"Note": "碎心重击（构筑 A 级，L5e）：准备 1 回合，攻击 198%；智力 −50%，1 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.98}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -0.5, "Percent": true, "Turns": 1, "Scaling": "Strength", "Contested": true}]},
-	"Skill.200844": {"Note": "生命圣歌（构筑 A 级，L5e）：从伤兵池捞回（恢复率 75%）；再生：每回合捞回（恢复率 75%），1 回合；造成的伤害 +17%，2 回合", "TargetCount": 2, "Ops": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 0.75, "Scaling": "Intelligence"}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Regen", "Value": 0.75, "Turns": 1, "Scaling": "Intelligence"}, {"Verb": "ModifyDamageDealt", "Target": "AllyGroup", "Value": 0.17, "DamageType": "All", "Turns": 2, "Scaling": "Intelligence"}]},
-	"Skill.200850": {"Note": "梦魇低语（构筑 A 级，L5e）：准备 1 回合，诅咒：每回合掉神性（伤害率 130%），2 回合；受到的策略伤害 +12%，2 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Curse", "Value": 1.3, "Turns": 2, "Scaling": "Intelligence"}, {"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.12, "DamageType": "Strategy", "Turns": 2, "Scaling": "Intelligence"}]},
-	"Skill.200917": {"Note": "反噬咒印（构筑 A 级，L5e）：准备 1 回合，策略攻击 132%；随机 1~2 个敌人下一次造成伤害后，自己再受策略伤害（伤害率 165%）", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.32, "Strategy": true}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": [1, 2], "OnPicked": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Mark.Backlash", "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "DamageApplied", "Uses": 1, "UntilDisengaged": true, "If": {"Status": "Mark.Backlash"}, "Then": [{"Verb": "Damage", "Target": "TriggerSource", "Value": 1.65, "Strategy": true}, {"Verb": "RemoveStatus", "Target": "TriggerSource", "Status": "Mark.Backlash"}]}]},
-	"Skill.200926": {"Note": "威压咆哮（构筑 A 级，L5e）：流血：发动或受到普攻后掉神性（伤害率 125%），最多 2 次，2 回合；受到的攻击伤害 +24%，2 回合；这些都不能被清除", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Mark.Shaken", "Turns": 2, "StackCap": 2, "AddStacks": 2, "Undispellable": true}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "BasicAttackCompleted", "Turns": 2, "Undispellable": true, "Then": [{"Verb": "Damage", "Target": "TriggerSource", "Value": 1.25, "DamageType": "DamageOverTime", "If": {"StacksOf": "Mark.Shaken", "AtLeast": 1}}, {"Verb": "ConsumeStatus", "Target": "TriggerSource", "Status": "Mark.Shaken", "Times": 1}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AfterDamage", "DamageType": "BasicAttack", "Turns": 2, "Undispellable": true, "Then": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.25, "DamageType": "DamageOverTime", "If": {"StacksOf": "Mark.Shaken", "AtLeast": 1}}, {"Verb": "ConsumeStatus", "Target": "TriggerTarget", "Status": "Mark.Shaken", "Times": 1}]}, {"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.24, "DamageType": "Physical", "Turns": 2, "Scaling": "Agility", "Undispellable": true}]},
-	"Skill.200953": {"Note": "星辰禁锢（构筑 A 级，L5e）：准备 1 回合，策略攻击 250%；智力、敏捷各 −2.5，2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.5, "Strategy": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -2.5, "Turns": 2, "Scaling": "Intelligence", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Agility", "Value": -2.5, "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200977": {"Note": "衰弱妖咒（构筑 A 级，L5e）：准备 1 回合，诅咒：每回合掉神性（伤害率 116%），2 回合；普攻伤害 −20%，2 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Curse", "Value": 1.16, "Turns": 2, "Scaling": "Intelligence"}, {"Verb": "ModifyDamageDealt", "Target": "EnemyGroup", "Value": -0.2, "DamageType": "BasicAttack", "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
-	"Skill.200208": {"Note": "斩首一击（构筑 A 级，L5e）：普攻后再攻击 200%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 2.0}]},
-	"Skill.200658": {"Note": "碎刃重斩（构筑 A 级，L5e）：普攻后再攻击 200%；缴械（不能普攻），1 回合", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 2.0}, {"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Disarm", "Turns": 1, "Scaling": "Agility", "Contested": true}]},
-	"Skill.200659": {"Note": "封咒重斩（构筑 A 级，L5e）：普攻后再攻击 200%；沉默（不能放主动术式），1 回合", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 2.0}, {"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Silence", "Turns": 1, "Scaling": "Agility", "Contested": true}]},
+	"Skill.200826": {"Note": "枯萎洪流（B6-18 禁疗去掉）：准备 1 回合，策略攻击 220%", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.2, "Strategy": true}]},
+	"Skill.200829": {"Note": "弱点猎杀（B6-18 策略改攻击）：耐力最低的敌人攻击 200%；智力最低的敌人攻击 150%", "Ops": [{"Verb": "Damage", "Target": "LowestAttribute", "Value": 2.0, "Attribute": "Endurance"}, {"Verb": "Damage", "Target": "LowestAttribute", "Value": 1.5, "Attribute": "Intelligence"}]},
+	"Skill.200844": {"Note": "生命圣歌（B6-18 加伤改减伤）：恢复 75%；再生 75%，1 回合；受到的伤害 −15%，2 回合", "TargetCount": 2, "Ops": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 0.75, "Scaling": "Intelligence"}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Regen", "Value": 0.75, "Turns": 1, "Scaling": "Intelligence"}, {"Verb": "ModifyDamageTaken", "Target": "AllyGroup", "Value": -0.15, "DamageType": "All", "Turns": 2, "Scaling": "Intelligence"}]},
+	"Skill.200850": {"Note": "梦魇低语（B6-18 诅咒并进燃烧）：准备 1 回合，燃烧 125%，2 回合；受到的策略伤害 +12%，2 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 1.25, "Turns": 2, "Scaling": "Intelligence"}, {"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.12, "DamageType": "Strategy", "Turns": 2, "Scaling": "Intelligence"}]},
+	"Skill.200926": {"Note": "威压咆哮（B6-18 去掉不能清除）：流血（发动或受到普攻后掉神性 120%，最多 2 次），2 回合；受到的攻击伤害 +20%，2 回合", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Mark.Shaken", "Turns": 2, "StackCap": 2, "AddStacks": 2}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "BasicAttackCompleted", "Turns": 2, "Then": [{"Verb": "Damage", "Target": "TriggerSource", "Value": 1.2, "DamageType": "DamageOverTime", "If": {"StacksOf": "Mark.Shaken", "AtLeast": 1}}, {"Verb": "ConsumeStatus", "Target": "TriggerSource", "Status": "Mark.Shaken", "Times": 1}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AfterDamage", "DamageType": "BasicAttack", "Turns": 2, "Then": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.2, "DamageType": "DamageOverTime", "If": {"StacksOf": "Mark.Shaken", "AtLeast": 1}}, {"Verb": "ConsumeStatus", "Target": "TriggerTarget", "Status": "Mark.Shaken", "Times": 1}]}, {"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.2, "DamageType": "Physical", "Turns": 2, "Scaling": "Agility"}]},
+	"Skill.200953": {"Note": "星辰禁锢：准备 1 回合，策略攻击 240%；智力、敏捷各 −2.5，2 回合", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.4, "Strategy": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Intelligence", "Value": -2.5, "Turns": 2, "Scaling": "Intelligence", "Contested": true}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "Agility", "Value": -2.5, "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
+	"Skill.200977": {"Note": "衰弱妖咒（B6-18 诅咒并进燃烧）：准备 1 回合，燃烧 110%，2 回合；普攻伤害 −20%，2 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 1.1, "Turns": 2, "Scaling": "Intelligence"}, {"Verb": "ModifyDamageDealt", "Target": "EnemyGroup", "Value": -0.2, "DamageType": "BasicAttack", "Turns": 2, "Scaling": "Intelligence", "Contested": true}]},
+	"Skill.200208": {"Note": "斩首一击（B6-18 加先攻条件）：普攻后再攻击 180%；自身这回合先攻时 240%", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.8, "If": {"StacksOf": "Initiative", "AtLeast": 1, "OnSelf": true, "Not": true}}, {"Verb": "Damage", "Target": "AttackTarget", "Value": 2.4, "If": {"StacksOf": "Initiative", "AtLeast": 1, "OnSelf": true}}]},
+	"Skill.200658": {"Note": "碎刃重斩：普攻后再攻击 190%；缴械 1 回合", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.9}, {"Verb": "ApplyStatus", "Target": "AttackTarget", "Status": "Disarm", "Turns": 1, "Scaling": "Agility", "Contested": true}]},
 	"Skill.200839": {"Note": "影袭连斩（构筑 A 级，L5e）：普攻后再随机打敌人 2 次（每次伤害率 80%~140% 随机），各自挑目标", "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 2, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": [0.8, 1.4]}]}]},
 	"Skill.200253": {"Note": "诡术大师（构筑 A 级，L5e）：每试图发动 3 次主动或追击术式，随机得到一种：对一个敌人策略攻击 170%；自己闪避接下来 2 次伤害；自己和一个友方各从伤兵池捞回（恢复率 150%）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillRolled", "Branches": 3, "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.Guile", "StackCap": 3, "UntilDisengaged": true}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "If": [{"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}, {"Branch": 1}], "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.7, "Strategy": true}]}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 2, "UntilDisengaged": true, "If": [{"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}, {"Branch": 2}]}, {"Verb": "Heal", "Target": "Self", "Value": 1.5, "Scaling": "Intelligence", "If": [{"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}, {"Branch": 3}]}, {"Verb": "PickRandom", "Target": "AllyGroup", "Uses": 1, "If": [{"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}, {"Branch": 3}], "OnPicked": [{"Verb": "Heal", "Target": "TriggerTarget", "Value": 1.5, "Scaling": "Intelligence"}]}, {"Verb": "ConsumeStatus", "Target": "Self", "Status": "Mark.Guile", "Times": 3, "If": {"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "PursuitAttempted", "Branches": 3, "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.Guile", "StackCap": 3, "UntilDisengaged": true}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "If": [{"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}, {"Branch": 1}], "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.7, "Strategy": true}]}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 2, "UntilDisengaged": true, "If": [{"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}, {"Branch": 2}]}, {"Verb": "Heal", "Target": "Self", "Value": 1.5, "Scaling": "Intelligence", "If": [{"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}, {"Branch": 3}]}, {"Verb": "PickRandom", "Target": "AllyGroup", "Uses": 1, "If": [{"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}, {"Branch": 3}], "OnPicked": [{"Verb": "Heal", "Target": "TriggerTarget", "Value": 1.5, "Scaling": "Intelligence"}]}, {"Verb": "ConsumeStatus", "Target": "Self", "Status": "Mark.Guile", "Times": 3, "If": {"StacksOf": "Mark.Guile", "AtLeast": 3, "OnSelf": true}}]}]},
-	"Skill.200261": {"Note": "不灭战魂（构筑 A 级，L5e）：每回合行动时从伤兵池捞回（恢复率 120%）；交战第 2 / 4 / 6 回合起每次行动捞回 2 / 3 / 4 次", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.2, "Scaling": "Endurance"}, {"Verb": "Heal", "Target": "Self", "Value": 1.2, "Scaling": "Endurance", "FromRound": 2}, {"Verb": "Heal", "Target": "Self", "Value": 1.2, "Scaling": "Endurance", "FromRound": 4}, {"Verb": "Heal", "Target": "Self", "Value": 1.2, "Scaling": "Endurance", "FromRound": 6}]}]},
-	"Skill.200274": {"Note": "挑衅之盾（构筑 A 级，L5e）：受到伤害后 50% 嘲讽伤害来源（他下次行动普攻自己），1 回合；每次受到嘲讽中的人的伤害，从伤兵池捞回（恢复率 150%）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.5, "If": {"SourceHasStatus": "Taunt"}}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "TriggerChance": 0.5, "Then": [{"Verb": "ApplyStatus", "Target": "TriggerSource", "Status": "Taunt", "Turns": 1}]}]},
-	"Skill.200280": {"Note": "咒文蓄能（构筑 A 级，L5e）：每次试图发动主动术式，主动术式的下一次伤害 +30%（最多叠 4 层）；交战第 1 / 3 / 5 / 7 回合行动时，这回合带伤害的主动术式发动率 +10%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillRolled", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.3, "DamageType": "ActiveSkill", "Uses": 1, "StackCap": 4, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ModifySkillChance", "Target": "Self", "Value": 0.1, "DamageType": "ActiveSkill", "DamageSkillsOnly": true, "Turns": 1, "FromRound": 1, "UntilRound": 1}, {"Verb": "ModifySkillChance", "Target": "Self", "Value": 0.1, "DamageType": "ActiveSkill", "DamageSkillsOnly": true, "Turns": 1, "FromRound": 3, "UntilRound": 3}, {"Verb": "ModifySkillChance", "Target": "Self", "Value": 0.1, "DamageType": "ActiveSkill", "DamageSkillsOnly": true, "Turns": 1, "FromRound": 5, "UntilRound": 5}, {"Verb": "ModifySkillChance", "Target": "Self", "Value": 0.1, "DamageType": "ActiveSkill", "DamageSkillsOnly": true, "Turns": 1, "FromRound": 7, "UntilRound": 7}]}]},
-	"Skill.200289": {"Note": "先锋怒涛（构筑 A 级，L5e）：交战前 3 回合每回合行动时各自 60%：这回合普攻两次；这回合分兵（普攻后打攻击目标相邻的敌人 70%）；对距离 3 内一个敌人攻击 110%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "Turns": 1, "Chance": 0.6, "UntilRound": 3}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Splash", "Value": 0.7, "Turns": 1, "Chance": 0.6, "UntilRound": 3}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "PickRange": 3, "Chance": 0.6, "UntilRound": 3, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.1}]}]}]},
-	"Skill.200299": {"Note": "淬火之躯（构筑 A 级，L5e）：受到的策略伤害 −30%，每受一次策略伤害少 1/5；每回合开始或每造成一次攻击伤害，攻击伤害 +3.4%（最多叠 12 层），到脱离交战", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.3, "DamageType": "Strategy", "Scaling": "Strength", "DecayPerHit": 0.2, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.034, "DamageType": "Physical", "Scaling": "Strength", "StackCap": 12, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "DamageApplied", "DamageType": "Physical", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.034, "DamageType": "Physical", "Scaling": "Strength", "StackCap": 12, "UntilDisengaged": true}]}]},
-	"Skill.200643": {"Note": "狂战之血（构筑 A 级，L5e）：攻击伤害 +10%，交战中每回合开始再叠一层，最多 8 层", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.1, "DamageType": "Physical", "StackCap": 8, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.1, "DamageType": "Physical", "StackCap": 8, "UntilDisengaged": true}]}]},
-	"Skill.200644": {"Note": "钢铁壁垒（构筑 A 级，L5e）：受到的伤害 −11%，交战中每回合开始再叠一层，最多 8 层", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.11, "DamageType": "All", "StackCap": 8, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.11, "DamageType": "All", "StackCap": 8, "UntilDisengaged": true}]}]},
-	"Skill.200645": {"Note": "秘法冥思（构筑 A 级，L5e）：策略伤害 +11%，交战中每回合开始再叠一层，最多 8 层", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.11, "DamageType": "Strategy", "StackCap": 8, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.11, "DamageType": "Strategy", "StackCap": 8, "UntilDisengaged": true}]}]},
-	"Skill.200724": {"Note": "铁卫之躯（构筑 A 级，L5e）：交战中受到普攻时反击（伤害率 40%）；每次受到伤害 50% 让这一下 −50%", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Counter", "Value": 0.4, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "BeforeDamage", "TriggerChance": 0.5, "Then": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.5, "DamageType": "All", "Uses": 1, "UntilDisengaged": true}]}]},
-	"Skill.200734": {"Note": "不竭圣泉（构筑 A 级，L5e）：交战中每回合开始从伤兵池捞回（恢复率 180%），再 30% 捞回（恢复率 300%）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.8}, {"Verb": "Heal", "Target": "Self", "Value": 3.0, "Chance": 0.3}]}]},
-	"Skill.200766": {"Note": "混沌加护（构筑 A 级，L5e）：每回合行动时随机得到两种：从伤兵池捞回（恢复率 250%）；力量、耐力、智力 +5.0，1 回合；受到的伤害 −40%，1 回合", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Branches": 3, "Then": [{"Verb": "Heal", "Target": "Self", "Value": 2.5, "If": {"Branch": 1, "Not": true}}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 5.0, "Turns": 1, "If": {"Branch": 2, "Not": true}}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 5.0, "Turns": 1, "If": {"Branch": 2, "Not": true}}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Intelligence", "Value": 5.0, "Turns": 1, "If": {"Branch": 2, "Not": true}}, {"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.4, "DamageType": "All", "Turns": 1, "If": {"Branch": 3, "Not": true}}]}]},
-	"Skill.200941": {"Note": "背水战意（构筑 A 级，L5e）：神性首次跌破上限的 90% / 70% / 50% / 30% 时，下次行动带伤害的主动术式发动率 +50%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "HpLine": [0.9, 0.7, 0.5, 0.3], "Then": [{"Verb": "ModifySkillChance", "Target": "Self", "Value": 0.5, "DamageType": "ActiveSkill", "DamageSkillsOnly": true, "Uses": 1, "UntilDisengaged": true}]}]},
-	"Skill.200949": {"Note": "必中追猎（构筑 A 级，L5e）：每次试图发动追击术式：自己下一次伤害无视闪避；下一次追击术式伤害 +40%（最多叠 3 层）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "PursuitAttempted", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.NextIgnoreDodge", "UntilDisengaged": true}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.4, "DamageType": "PursuitSkill", "Uses": 1, "StackCap": 3, "UntilDisengaged": true}]}]},
-	"Skill.200956": {"Note": "狂风横扫（构筑 A 级，L5e）：每回合行动时 90% 分兵（普攻后打攻击目标相邻的敌人 70%），1 回合", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Splash", "Value": 0.7, "Turns": 1, "Chance": 0.9}]}]},
-	"Skill.200233": {"Note": "疾驰冲锋道（构筑 A 级，L5e）：交战前 3 回合，自己先手、普攻两次、力量 +3.0", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Initiative", "Value": 1.0, "UntilRound": 3, "DomainAura": true}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "UntilRound": 3, "DomainAura": true}, {"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Strength", "Value": 3.0, "UntilRound": 3, "DomainAura": true}]},
-	"Skill.200249": {"Note": "洞悉镜厅（构筑 A 级，L5e）：范围内友方每造成一次攻击 / 策略伤害后 60% 让他造成的那类伤害 +8%（最多 5 层）；范围内敌人每受到一次攻击 / 策略伤害后 60% 让他受到的那类伤害 +8%（最多 5 层）；到收起为止", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "DamageType": "Physical", "TriggerChance": 0.6, "Then": [{"Verb": "ModifyDamageDealt", "Target": "TriggerSource", "Value": 0.08, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "DamageType": "Strategy", "TriggerChance": 0.6, "Then": [{"Verb": "ModifyDamageDealt", "Target": "TriggerSource", "Value": 0.08, "DamageType": "Strategy", "StackCap": 5, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AfterDamage", "DamageType": "Physical", "TriggerChance": 0.6, "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": 0.08, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AfterDamage", "DamageType": "Strategy", "TriggerChance": 0.6, "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": 0.08, "DamageType": "Strategy", "StackCap": 5, "UntilDisengaged": true}]}]},
-	"Skill.200259": {"Note": "蓄锋演武场（构筑 A 级，L5e）：自己每发动一次主动术式，攻击伤害 +15%（最多 3 层）；叠满 3 层就对范围内敌人攻击 240%，加成清掉", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillFired", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.15, "DamageType": "Physical", "Status": "Mark.Edge", "StackCap": 3, "UntilDisengaged": true}, {"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.4, "If": {"StacksOf": "Mark.Edge", "AtLeast": 3, "OnSelf": true}}, {"Verb": "RemoveStatus", "Target": "Self", "Status": "Mark.Edge", "If": {"StacksOf": "Mark.Edge", "AtLeast": 3, "OnSelf": true}}]}]},
+	"Skill.200261": {"Note": "不灭战魂：每回合行动时恢复 110%；第 2 / 4 / 6 回合起恢复 2 / 3 / 4 次", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.1, "Scaling": "Endurance"}, {"Verb": "Heal", "Target": "Self", "Value": 1.1, "Scaling": "Endurance", "FromRound": 2}, {"Verb": "Heal", "Target": "Self", "Value": 1.1, "Scaling": "Endurance", "FromRound": 4}, {"Verb": "Heal", "Target": "Self", "Value": 1.1, "Scaling": "Endurance", "FromRound": 6}]}]},
+	"Skill.200274": {"Note": "挑衅之盾：受到伤害后 50% 嘲讽伤害来源 1 回合；受到被嘲讽者的伤害时恢复 140%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.4, "If": {"SourceHasStatus": "Taunt"}}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "TriggerChance": 0.5, "Then": [{"Verb": "ApplyStatus", "Target": "TriggerSource", "Status": "Taunt", "Turns": 1}]}]},
+	"Skill.200280": {"Note": "咒文蓄能（B6-18 去掉发动率那句）：每次试图发动主动术式，下一次主动伤害 +25%（最多 4 层）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillRolled", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.25, "DamageType": "ActiveSkill", "Uses": 1, "StackCap": 4, "UntilDisengaged": true}]}]},
+	"Skill.200289": {"Note": "先锋怒涛（B6-18 去掉连击）：交战前 3 回合每回合行动时各自 60%：这回合普攻溅射相邻敌人 70%；对距离 3 内一个敌人攻击 110%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Splash", "Value": 0.7, "Turns": 1, "Chance": 0.6, "UntilRound": 3}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "PickRange": 3, "Chance": 0.6, "UntilRound": 3, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.1}]}]}]},
+	"Skill.200643": {"Note": "狂战之血：攻击伤害 +8%，交战中每回合开始再叠一层，最多 8 层", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.08, "DamageType": "Physical", "StackCap": 8, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.08, "DamageType": "Physical", "StackCap": 8, "UntilDisengaged": true}]}]},
+	"Skill.200644": {"Note": "钢铁壁垒：受到的伤害 −9%，交战中每回合开始再叠一层，最多 8 层", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.09, "DamageType": "All", "StackCap": 8, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.09, "DamageType": "All", "StackCap": 8, "UntilDisengaged": true}]}]},
+	"Skill.200645": {"Note": "秘法冥思：策略伤害 +9%，交战中每回合开始再叠一层，最多 8 层", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.09, "DamageType": "Strategy", "StackCap": 8, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.09, "DamageType": "Strategy", "StackCap": 8, "UntilDisengaged": true}]}]},
+	"Skill.200724": {"Note": "铁卫之躯：受到普攻时反击 40%；每次受伤 50% 让这一下 −45%", "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Counter", "Value": 0.4, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "BeforeDamage", "TriggerChance": 0.5, "Then": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.45, "DamageType": "All", "Uses": 1, "UntilDisengaged": true}]}]},
+	"Skill.200734": {"Note": "不竭圣泉：每回合开始恢复 170%，再 30% 恢复 280%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 1.7}, {"Verb": "Heal", "Target": "Self", "Value": 2.8, "Chance": 0.3}]}]},
+	"Skill.200941": {"Note": "背水战意（B6-18 改减伤）：神性首次跌破 90 / 70 / 50 / 30% 时受到的伤害 −12%，可叠加", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "HpLine": [0.9, 0.7, 0.5, 0.3], "Then": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.12, "DamageType": "All", "StackCap": 4, "UntilDisengaged": true}]}]},
+	"Skill.200949": {"Note": "必中追猎：每次试图发动追击：下一次伤害无视规避；下一次追击伤害 +35%（最多 3 层）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "PursuitAttempted", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Mark.NextIgnoreDodge", "UntilDisengaged": true}, {"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.35, "DamageType": "PursuitSkill", "Uses": 1, "StackCap": 3, "UntilDisengaged": true}]}]},
+	"Skill.200233": {"Note": "疾驰冲锋道（B6-18 改成全队）：交战前 3 回合，范围内友方先攻，每回合 60% 普攻两次", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Initiative", "Value": 1.0, "UntilRound": 3, "DomainAura": true}, {"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Combo", "Turns": 1, "Chance": 0.6}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Combo", "Turns": 1, "Chance": 0.6, "UntilRound": 3}]}]},
+	"Skill.200249": {"Note": "洞悉镜厅（B6-18 去掉攻击那一半）：范围内敌人每受到一次策略伤害，60% 让他受到的策略伤害 +8%（最多 5 层）", "Ops": [{"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "AfterDamage", "DamageType": "Strategy", "TriggerChance": 0.6, "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": 0.08, "DamageType": "Strategy", "StackCap": 5, "UntilDisengaged": true}]}]},
+	"Skill.200259": {"Note": "蓄锋演武场（B6-18 改成全队叠层）：范围内友方每次造成攻击伤害后攻击伤害 +5%，最多 5 层", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "DamageType": "Physical", "Then": [{"Verb": "ModifyDamageDealt", "Target": "TriggerSource", "Value": 0.05, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true}]}]},
 	"Skill.200674": {"Note": "孤守城门（构筑 A 级，L5e）：交战前 2 回合，护卫范围内所有友方（替他们挨普攻）；自己受到的攻击伤害 −50%", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Guard", "UntilRound": 2, "If": {"NotSelf": true}, "DomainAura": true}, {"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -0.5, "DamageType": "Physical", "UntilRound": 2, "Scaling": "Endurance", "DomainAura": true}]},
-	"Skill.200816": {"Note": "磐石要塞（构筑 A 级，L5e）：交战前 4 回合每回合：范围内神性最低的友方这回合第一次受到攻击伤害、第一次受到策略伤害各 −90%；范围内随机一个友方闪避下一次伤害", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.9, "DamageType": "Physical", "Uses": 1, "Turns": 1}, {"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.9, "DamageType": "Strategy", "Uses": 1, "Turns": 1}, {"Verb": "PickRandom", "Target": "AllyGroup", "Uses": 1, "OnPicked": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.9, "DamageType": "Physical", "Uses": 1, "Turns": 1, "UntilRound": 4}, {"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.9, "DamageType": "Strategy", "Uses": 1, "Turns": 1, "UntilRound": 4}, {"Verb": "PickRandom", "Target": "AllyGroup", "Uses": 1, "UntilRound": 4, "OnPicked": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true}]}]}]},
-	"Skill.200818": {"Note": "离间宫廷（构筑 A 级，L5e）：范围内敌人每造成一次攻击 / 策略伤害，70% 让他造成的那类伤害 −8%（最多 5 层），到收起为止", "Ops": [{"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "DamageApplied", "DamageType": "Physical", "TriggerChance": 0.7, "Then": [{"Verb": "ModifyDamageDealt", "Target": "TriggerSource", "Value": -0.08, "DamageType": "Physical", "StackCap": 5, "UntilDisengaged": true}]}, {"Verb": "AddTrigger", "Target": "EnemyGroup", "Listen": "DamageApplied", "DamageType": "Strategy", "TriggerChance": 0.7, "Then": [{"Verb": "ModifyDamageDealt", "Target": "TriggerSource", "Value": -0.08, "DamageType": "Strategy", "StackCap": 5, "UntilDisengaged": true}]}]},
-	"Skill.200862": {"Note": "守护者回廊（构筑 A 级，L5e）：自己每次受到伤害后：范围内随机一个友方闪避下一次伤害，随机一个敌人造成的伤害 −25%，1 回合；最多 7 次", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "Uses": 7, "Then": [{"Verb": "PickRandom", "Target": "AllyGroup", "Uses": 1, "OnPicked": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true}]}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "ModifyDamageDealt", "Target": "TriggerTarget", "Value": -0.25, "DamageType": "All", "Turns": 1, "Scaling": "Endurance"}]}]}]},
-	"Skill.200883": {"Note": "云雾山岭（构筑 A 级，L5e）：范围内友方每回合行动时各掷两次 30%：受到的攻击伤害 −60%、受到的策略伤害 −60%，1 回合；几率每回合 +10%", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "ActorTurnBegin", "CountMisses": true, "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": -0.6, "DamageType": "Physical", "Turns": 1, "Chance": 0.3, "ChanceGrowEvery": 1, "ChanceGrow": 0.1}, {"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": -0.6, "DamageType": "Strategy", "Turns": 1, "Chance": 0.3, "ChanceGrowEvery": 1, "ChanceGrow": 0.1}]}]},
+	"Skill.200816": {"Note": "磐石要塞（B6-18 去掉规避）：交战前 4 回合，范围内神性最低的友方每回合第一次受到的攻击、策略伤害各 −80%", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.8, "DamageType": "Physical", "Uses": 1, "Turns": 1}, {"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.8, "DamageType": "Strategy", "Uses": 1, "Turns": 1}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.8, "DamageType": "Physical", "Uses": 1, "Turns": 1, "UntilRound": 4}, {"Verb": "ModifyDamageTaken", "Target": "LowestTroops", "Value": -0.8, "DamageType": "Strategy", "Uses": 1, "Turns": 1, "UntilRound": 4}]}]},
+	"Skill.200883": {"Note": "云雾山岭（B6-18 减伤改规避）：范围内友方每回合行动时 30% 规避下一次伤害，几率每回合 +10%", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "ActorTurnBegin", "CountMisses": true, "Then": [{"Verb": "ApplyStatus", "Target": "TriggerTarget", "Status": "Dodge", "Uses": 1, "Turns": 1, "Chance": 0.3, "ChanceGrowEvery": 1, "ChanceGrow": 0.1}]}]},
 	"Skill.200922": {"Note": "猎龙竞技场（构筑 A 级，L5e）：范围内友方普攻后，攻击目标受到的普攻伤害 +10%（最多 8 层），到收起为止", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "BasicAttackCompleted", "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerTarget", "Value": 0.1, "DamageType": "BasicAttack", "StackCap": 8, "UntilDisengaged": true}]}]},
 	"Skill.200959": {"Note": "秘法修练塔（构筑 A 级，L5e）：范围内友方每造成一次策略伤害，策略伤害 +5%（最多 5 层）", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "DamageType": "Strategy", "Then": [{"Verb": "ModifyDamageDealt", "Target": "TriggerSource", "Value": 0.05, "DamageType": "Strategy", "StackCap": 5, "Scaling": "Intelligence", "UntilDisengaged": true}]}]},
-	"Skill.200994": {"Note": "隐者酒馆（构筑 A 级，L5e）：展开时范围内友方受到的伤害 −28%，他每造成一次伤害这一减免少 1/7，到收起为止", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "AllyGroup", "Value": -0.28, "DamageType": "All", "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "DamageApplied", "Then": [{"Verb": "ModifyDamageTaken", "Target": "TriggerSource", "Value": 0.04, "DamageType": "All", "StackCap": 7, "UntilDisengaged": true}]}]},
-	"Skill.201008": {"Note": "陷阱回廊（构筑 A 级，L5e）：交战第 3 回合起，范围内友方每回合第一次受到伤害后 50% 对伤害来源策略攻击 136%", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "AfterDamage", "OncePerRound": true, "TriggerChance": 0.5, "Then": [{"Verb": "Damage", "Target": "TriggerSource", "Value": 1.36, "Strategy": true, "FromRound": 3}]}]}
+	"Skill.200834": {"Note": "裂阵冲锋（B6-18 新加，率土参照；兵种效果换成缴械）：准备 1 回合，2 ~ 3 个敌人攻击 200%，缴械 1 回合", "Prepare": 1, "TargetCount": [2, 3], "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.0}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Disarm", "Turns": 1, "Scaling": "Strength", "Contested": true}]},
+	"Skill.200731": {"Note": "B6-18 新加（率土参照，去掉兵种）：对一个敌人攻击 145%；2 个友方接下来 2 次攻击伤害 +25%", "Ops": [{"Verb": "Damage", "Target": "NearestEnemy", "Value": 1.45}, {"Verb": "ModifyDamageDealt", "Target": "AllyGroup", "Value": 0.25, "DamageType": "Physical", "Uses": 2, "UntilDisengaged": true}], "TargetCount": 2},
+	"Skill.200918": {"Note": "B6-18 新加（率土参照，去掉中军）：自身耐力 +12%；每回合恢复神性最低的友方 160%", "Ops": [{"Verb": "ModifyAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 0.12, "Percent": true, "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "LowestTroops", "Value": 1.6, "Scaling": "Endurance"}]}]},
+	"Skill.200920": {"Note": "B6-18 新加（率土参照，去掉站位）：每回合行动时 50% 连击 1 回合", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "Combo", "Turns": 1, "Chance": 0.5}]}]},
+	"Skill.200923": {"Note": "B6-18 新加（率土参照，去掉站位）：交战前 4 回合友方先攻，力量、敏捷 +4", "Ops": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Initiative", "Value": 1.0, "UntilRound": 4}, {"Verb": "ModifyAttribute", "Target": "AllyGroup", "Attribute": "Strength", "Value": 4.0, "UntilRound": 4}, {"Verb": "ModifyAttribute", "Target": "AllyGroup", "Attribute": "Agility", "Value": 4.0, "UntilRound": 4}]},
+	"Skill.200881": {"Note": "B6-18 新加（率土参照，去掉阵营）：自身和 2 个敌人禁疗 2 回合，敌人四维 −10%", "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "Self", "Status": "HealBlock", "Turns": 2}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "HealBlock", "Turns": 2}, {"Verb": "ModifyAttribute", "Target": "EnemyGroup", "Attribute": "AllAttributes", "Value": -0.1, "Percent": true, "Turns": 2}]},
+	"Skill.200647": {"Note": "B6-18 新加：准备 1 回合，对 3 个敌人攻击 260%", "Prepare": 1, "TargetCount": 3, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.6}]},
+	"Skill.200863": {"Note": "B6-18 新加：每回合行动时各 60%：攻击伤害 +45%、攻击无视目标 50% 耐力，1 回合", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.45, "DamageType": "Physical", "Turns": 1, "Chance": 0.6}, {"Verb": "IgnoreAttribute", "Target": "Self", "Attribute": "Endurance", "Value": 0.5, "DamageType": "Physical", "Turns": 1, "Chance": 0.6}]}]},
+	"Skill.300209": {"Note": "B6-18 新加：不能普攻；攻击伤害 +30%，每回合对距离 5 内一个敌人攻击 120%", "NoBasicAttack": true, "Ops": [{"Verb": "ModifyDamageDealt", "Target": "Self", "Value": 0.3, "DamageType": "Physical", "UntilDisengaged": true}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Then": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "PickRange": 5, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.2}]}]}]},
+	"Skill.200198": {"Note": "B6-18 新加（只加攻击）：交战前 3 回合，范围内友方攻击伤害 +30%", "Ops": [{"Verb": "ModifyDamageDealt", "Target": "AllyGroup", "Value": 0.3, "DamageType": "Physical", "UntilRound": 3, "DomainAura": true}]},
+	"Skill.200900": {"Note": "B6-18 新加（去掉站位）：受到普攻时各 50%：恢复 200%、清减益、免疫下一次伤害", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "AfterDamage", "DamageType": "BasicAttack", "Then": [{"Verb": "Heal", "Target": "Self", "Value": 2.0, "Scaling": "Endurance", "Chance": 0.5}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Cleanse", "Chance": 0.5}, {"Verb": "ApplyStatus", "Target": "Self", "Status": "Dodge", "Uses": 1, "UntilDisengaged": true, "Chance": 0.5}]}]},
+	"Skill.200886": {"Note": "B6-18 新加：准备 1 回合，友方恢复 4 次（各 145%），每次随机", "Prepare": 1, "Ops": [{"Verb": "PickRandom", "Target": "AllyGroup", "Uses": 4, "OnPicked": [{"Verb": "Heal", "Target": "TriggerTarget", "Value": 1.45, "Scaling": "Endurance"}]}]},
+	"Skill.200757": {"Note": "B6-18 新加：交战第 5 回合起，每回合 2 个友方恢复 140%", "TargetCount": 2, "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "AllyGroup", "Value": 1.4, "Scaling": "Endurance", "FromRound": 5}]}]},
+	"Skill.300208": {"Note": "B6-18 新加：交战前 3 回合，范围内友方受到的攻击与策略伤害 −35%", "Ops": [{"Verb": "ModifyDamageTaken", "Target": "AllyGroup", "Value": -0.35, "DamageType": "All", "UntilRound": 3, "DomainAura": true}]},
+	"Skill.200980": {"Note": "B6-18 新加：普攻后攻击 150%；之后 60% 再攻击 100%，每次几率 −20%（几率按连乘算成三下各自掷）", "Ops": [{"Verb": "Damage", "Target": "AttackTarget", "Value": 1.5}, {"Verb": "Damage", "Target": "AttackTarget", "Value": 1.0, "Chance": 0.6}, {"Verb": "Damage", "Target": "AttackTarget", "Value": 1.0, "Chance": 0.24}, {"Verb": "Damage", "Target": "AttackTarget", "Value": 1.0, "Chance": 0.048}]},
+	"Skill.300206": {"Note": "B6-18 新加（策略改攻击）：普攻后随机对敌人再攻击 2 次（120% ~ 190%）", "Ops": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 2, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": [1.2, 1.9]}]}]},
+	"Skill.200298": {"Note": "B6-18 新加（去掉阵营追加）：交战中前 7 次受到伤害各 50% 规避（7 次之后那一句——伤害最多的敌人下回合伤害 −50%——没有对应的选人，先不做）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "BeforeDamage", "Uses": 7, "TriggerChance": 0.5, "Then": [{"Verb": "ModifyDamageTaken", "Target": "Self", "Value": -1.0, "DamageType": "All", "Uses": 1, "UntilDisengaged": true}]}]},
+	"Skill.200276": {"Note": "B6-18 新加（去掉怯战减伤）：交战第 4 回合起，范围内友方每回合 70% 普攻两次", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "ApplyStatus", "Target": "AllyGroup", "Status": "Combo", "Turns": 1, "Chance": 0.7, "FromRound": 4}]}]},
+	"Skill.300205": {"Note": "B6-18 新加：准备 1 回合，对敌人全体策略攻击 260%", "Prepare": 1, "TargetCount": 99, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 2.6, "Strategy": true}]},
+	"Skill.200800": {"Note": "B6-18 新加：每次试图发动主动或追击前 40% 对距离 5 内一个敌人策略攻击 180%", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "ActiveSkillRolled", "TriggerChance": 0.4, "Then": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "PickRange": 5, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.8, "Strategy": true}]}]}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "PursuitAttempted", "TriggerChance": 0.4, "Then": [{"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "PickRange": 5, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 1.8, "Strategy": true}]}]}]},
+	"Skill.200263": {"Note": "B6-18 新加（围困去掉）：准备 1 回合，敌人全体燃烧 80% 2 回合，再对一个敌人策略攻击 3 次各 50%", "Prepare": 1, "TargetCount": 99, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Burn", "Value": 0.8, "Turns": 2, "Scaling": "Intelligence"}, {"Verb": "PickRandom", "Target": "EnemyGroup", "Uses": 1, "OnPicked": [{"Verb": "Damage", "Target": "TriggerTarget", "Value": 0.5, "Strategy": true}, {"Verb": "Damage", "Target": "TriggerTarget", "Value": 0.5, "Strategy": true}, {"Verb": "Damage", "Target": "TriggerTarget", "Value": 0.5, "Strategy": true}]}]},
+	"Skill.200244": {"Note": "B6-18 新加（只给谋略）：范围内敌人累计受伤约 15 次后（按交战第 4 回合起算），友方每回合第一次成功发动主动术式后再发动一次", "Ops": [{"Verb": "AddTrigger", "Target": "AllyGroup", "Listen": "ActiveSkillFired", "OncePerRound": true, "Then": [{"Verb": "RecastFired", "Target": "TriggerSource", "Value": 1.0, "FromRound": 4}]}]},
+	"Skill.200888": {"Note": "B6-18 新加（去掉人物专属追加）：准备 1 回合，一个敌人混乱 1 回合；下一回合敌人群体沉默、缴械各 1 回合（原文 1 回合后沉默、2 回合后缴械，先合在下一回合）", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "ApplyStatus", "Target": "EnemySingle", "Status": "Berserk", "Turns": 1}, {"Verb": "AddTrigger", "Target": "Self", "Listen": "ActorTurnBegin", "Turns": 2, "Uses": 1, "Then": [{"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Silence", "Turns": 1}, {"Verb": "ApplyStatus", "Target": "EnemyGroup", "Status": "Disarm", "Turns": 1}]}]},
+	"Skill.200801": {"Note": "B6-18 新加：准备 1 回合，2 个敌人策略攻击 190%，自身和一友方恢复 140%", "Prepare": 1, "TargetCount": 2, "Ops": [{"Verb": "Damage", "Target": "EnemyGroup", "Value": 1.9, "Strategy": true}, {"Verb": "Heal", "Target": "Self", "Value": 1.4}, {"Verb": "Heal", "Target": "AllySingle", "Value": 1.4}]},
+	"Skill.200784": {"Note": "B6-18 新加：前 4 回合每回合恢复神性最低的友方 150%；第 5 回合起每回合策略攻击一个敌人 120%（「神性最低的敌人」先用最近的敌人）", "Ops": [{"Verb": "AddTrigger", "Target": "Self", "Listen": "RoundBegin", "Then": [{"Verb": "Heal", "Target": "LowestTroops", "Value": 1.5, "UntilRound": 4}, {"Verb": "Damage", "Target": "NearestEnemy", "Value": 1.2, "Strategy": true, "FromRound": 5}]}]},
+	"Skill.200204": {"Note": "B6-18 新加：交战前 3 回合，2 个敌人受到的攻击与策略伤害 +25%", "TargetCount": 2, "Ops": [{"Verb": "ModifyDamageTaken", "Target": "EnemyGroup", "Value": 0.25, "DamageType": "All", "UntilRound": 3}]}
 }

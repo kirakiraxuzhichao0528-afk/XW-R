@@ -402,7 +402,7 @@
   {
    "Check": "Status",
    "Who": "敌D",
-   "Tag": "Curse",
+   "Tag": "Burn",
    "Magnitude": 0.43,
    "Turns": 1
   },
@@ -414,7 +414,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "Curse",
+   "Tag": "Burn",
    "Is": false
   },
   {
@@ -433,7 +433,7 @@
   {
    "Check": "Status",
    "Who": "敌E",
-   "Tag": "Curse",
+   "Tag": "Burn",
    "Is": false
   },
   {
@@ -509,7 +509,7 @@
   {
    "Check": "Status",
    "Who": "敌C",
-   "Tag": "Curse",
+   "Tag": "Burn",
    "Magnitude": 0.98,
    "Turns": 2
   },
