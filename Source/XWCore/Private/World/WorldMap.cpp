@@ -325,19 +325,3 @@ FArchive& operator<<(FArchive& Ar, FWorldMap& Map)
 	return Ar;
 }
 
-namespace XWWorldMap
-{
-
-float GetMapScale(const FXWWorld& World)
-{
-	if (World.CachedMapScale >= 0.0f) { return World.CachedMapScale; }
-	const float Reference = World.CivBirthParams.ScaleReferenceLand;
-	int32 Land = 0;
-	const int32 Count = World.GetGrid().GetTileCount();
-	for (int32 T = 0; T < Count; ++T) { if (!World.GetMap().GetTile(T).IsWater()) { ++Land; } }
-	World.CachedMapScale = Reference > 0.0f ? FMath::Max(1.0f, Land / Reference) : 1.0f;   // 只放大不缩小（用户 2026-10-07 定甲）
-	UE_LOG(LogTemp, Log, TEXT("[XW] Map scale %.2f: land %d tiles / base %.0f (Adam drops x scale, murmur radius x sqrt scale)"), World.CachedMapScale, Land, Reference);
-	return World.CachedMapScale;
-}
-
-} // namespace XWWorldMap

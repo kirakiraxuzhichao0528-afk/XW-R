@@ -31,8 +31,12 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 		}
 	}
 
+	// 结冰的水格谁都走不了（会飞的除外，上面已经放过）
+	const bool bFrozen = Tile.IsWater() && Tile.Feature == EFeatureType::Ice;
 	// 地形特色（2.0 落地 B2-12）：克苏鲁的海岸与深海、哈斯塔的山对他放开（领土限制在 `GetMapStepCost`、`IsStandable` 里判，这里只看一格）
-	const bool bWalkOn = Params.IsWalkOnTile(Tile);
+	const bool bWalkOn = Params.IsWalkOnTile(Tile) && !bFrozen;
+	// 航海（2.0 落地 B2）：所有没结冰的水格都能走
+	const bool bSail = Params.bCoastalWading && Tile.IsWater() && !bFrozen;
 
 	if (Tile.Elevation == EElevationType::Mountains && !bWalkOn)
 	{
@@ -40,7 +44,7 @@ float GetEnterCost(const FTile& Tile, const FMovementCostParams& Params)
 	}
 
 	// 水域：M1 只有陆上活动
-	if (Tile.IsWater() && !Params.bWaterPassable && !bWalkOn)
+	if (Tile.IsWater() && !Params.bWaterPassable && !bWalkOn && !bSail)
 	{
 		return XW_ImpassableCost;
 	}
@@ -177,8 +181,8 @@ bool CanCrossTerrace(const FWorldMap& Map, int32 From, int32 To, const FMovement
 
 bool IsWadeable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params)
 {
-	return Params.bCoastalWading && Map.GetTile(Tile).IsWater()
-		&& Map.GetTerrace(Tile).LandDistance <= Params.WadingMaxLandDistance;
+	const FTile& T = Map.GetTile(Tile);
+	return Params.bCoastalWading && T.IsWater() && T.Feature != EFeatureType::Ice;
 }
 
 /** 地形特色放开的格，领土限制过不过（2.0 落地 B2-12） */
@@ -198,7 +202,7 @@ bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Pa
 
 bool StopsOnEnter(const FTile& Tile, const FMovementCostParams& Params)
 {
-	return Tile.IsWater() && !Params.bFlying && !Params.IsWalkOnTile(Tile);
+	return Tile.IsWater() && !Params.bFlying && !Params.bCoastalWading && !Params.IsWalkOnTile(Tile);
 }
 
 float GetMapStepCost(const FWorldMap& Map, int32 From, int32 To,
@@ -210,7 +214,7 @@ float GetMapStepCost(const FWorldMap& Map, int32 From, int32 To,
 	float Cost = GetStepCost(FromTile, ToTile, Direction, Params);
 	if (Cost > 0.0f && !PassesWalkScope(ToTile, To, Params)) { Cost = XW_ImpassableCost; }   // 地形特色放开的格只许在本国领土里（2.0 落地 B2-12）
 
-	// 近海涉水：浅水按平地消耗进（「耗尽剩余移动力」由寻路把水格当作本回合的终点来实现）
+	// 航海：水格按平地消耗进（GetEnterCost 已放行，这里兜底）
 	if (Cost <= 0.0f && IsWadeable(Map, To, Params))
 	{
 		Cost = Params.FlatCost;

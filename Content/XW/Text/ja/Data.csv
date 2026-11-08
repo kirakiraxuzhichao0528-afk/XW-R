@@ -357,7 +357,7 @@ UnlockTexts.HarvestStone.Text,石材を取り尽くし、生産力を建設中�
 UnlockTexts.HarvestFarmBonus.Name,麦畑資源の収穫
 UnlockTexts.HarvestFarmBonus.Text,小麦と米は食料に、トウモロコシは金貨に換える。資源はなくなる
 UnlockTexts.CoastalWading.Name,近海の渡渉
-UnlockTexts.CoastalWading.Text,陸地から 3 マス以内の水のマスも歩ける。水上は 1 マスにつき移動力 1
+UnlockTexts.CoastalWading.Text,すべての水のマス（近海・深海・湖）を歩ける。1 マスにつき平地と同じく移動力 1。凍った水のマスは歩けない
 UnlockTexts.Cliffclimb.Name,岩登り
 UnlockTexts.Cliffclimb.Text,坂のない一段の崖を登り降りできる：その一歩で残りの移動力を使い切る。二段以上の差や孤立した台地には登れない
 UnlockTexts.FlatlandDash.Name,平地の疾走

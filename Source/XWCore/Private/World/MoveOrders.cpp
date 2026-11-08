@@ -69,7 +69,7 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 		Out.TurnOf[I] = Turn;
 		Left = Cost > Left ? 0.0f : Left - Cost;   // 一步比剩下的还贵：整回合只走这一步
 		bMovedThisTurn = true;
-		const bool bWater = World.GetMap().GetTile(To).IsWater() && !Move.bFlying;
+		const bool bWater = XWMovement::StopsOnEnter(World.GetMap().GetTile(To), Move);   // 航海不停（2.0 落地 B2）
 		const bool bZoc = bZocApplies && IsInHostileZoneOfControl(World, To, *P);   // 含登记的来源（哨堡，L2a-5b）
 		if (bZoc && Out.ZocStop == INDEX_NONE) { Out.ZocStop = I; }
 		if (bWater || bZoc) { Left = 0.0f; }

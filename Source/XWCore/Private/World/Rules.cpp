@@ -2060,7 +2060,7 @@ namespace
 		return Pathfinder.FindPath(Request).bSuccess;
 	}
 
-	/** 本文明的人一般怎么走：世界通用参数 + 解没解开近海涉水 */
+	/** 本文明的人一般怎么走：世界通用参数 + 点没点亮航海、攀岩，各神的地形特色 */
 	FMovementCostParams CivWalkParams(const FXWWorld& World, FCivilizationHandle CivHandle)
 	{
 		FMovementCostParams Walk = World.MovementParams;
@@ -2115,7 +2115,7 @@ namespace
 		const int32 SafeDistance = (int32)XWAIRules::GetThreshold(TEXT("RetreatEnemyDistance")) + 1;
 		const TArray<int32> Threats = VisibleThreatTiles(World, CivHandle);
 		TArray<FImproveTarget> Candidates;
-		// 人得站得上去才建得了（渔船在海岸、湖泊：没解开近海涉水就到不了）
+		// 人得站得上去才建得了（渔船在海岸、湖泊：没点亮航海就到不了）
 		const FMovementCostParams Walk = CivWalkParams(World, CivHandle);
 		// 出城是直接站到城周围一格，再从那里走：所以「走得到」= 从城周围某一格走得到（城中心不能穿过，周围的格可能在别的台子上）
 		TArray<int32> Ring;

@@ -2556,7 +2556,7 @@ namespace
 			R.HasSlope() ? DirNames[R.SlopeDir % 6] : TEXT("none"), R.bStranded ? TEXT("yes") : TEXT("no"), R.LandDistance);
 
 		FMovementCostParams Params = World.MovementParams;
-		Params.bCoastalWading = true;   // 按「会近海涉水」看
+		Params.bCoastalWading = true;   // 按「会航海」看
 		for (int32 D = 0; D < HexDirectionCount; ++D)
 		{
 			const int32 Nb = World.GetGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));

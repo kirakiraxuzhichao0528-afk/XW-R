@@ -294,8 +294,8 @@ void FHexPathfinder::FindReachable(int32 StartTile, float MaxCost,
 
 			const bool bToInZoC = IsInEnemyZoC.IsBound()
 				&& IsInEnemyZoC.Execute(NeighborIndex);
-			// ⭐ 2026-09-26（6-d）：进了水格就耗尽本回合移动力
-			const bool bWadeStop = (Map.GetTile(NeighborIndex).IsWater() && !CostParams.bFlying)
+			// 进水会停的只剩 `bWaterPassable` 那种（航海、克苏鲁在海上不停，2.0 落地 B2）
+			const bool bWadeStop = XWMovement::StopsOnEnter(Map.GetTile(NeighborIndex), CostParams)
 				|| XWMovement::IsClimbStep(Map, Current.TileIndex, NeighborIndex, Direction, CostParams);   // 攀岩同样用光移动力（L2a-3）
 			bTerminal[NeighborIndex] = bToInZoC || bWadeStop;   // 走进控制区就停（ER-6-11d d1-c）
 

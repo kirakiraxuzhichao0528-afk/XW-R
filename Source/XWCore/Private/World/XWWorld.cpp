@@ -1043,14 +1043,14 @@ FMovementCostParams FXWWorld::GetMovementParamsFor(FPersonHandle PersonHandle) c
 			Out.RoadCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT("RoadCost"), MovementParams.RoadCost));
 			Out.RoadRiverCrossingCost = FMath::Max(0.1f, XWModifiers::Apply(*this, OfCiv, TEXT("RoadRiverCrossingCost"), MovementParams.RoadRiverCrossingCost));
 
-			// ⭐ 近海涉水（2026-09-26，ER-6-8 6-d · 星「浅滩水手」）
+			// ⭐ 航海（星「航海」，能力 CoastalWading；2.0 落地 B2 起所有没结冰的水格都能走）
 			Out.bCoastalWading = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("CoastalWading"),
 				Civ->Progress, GetTrees());
 			// 攀岩（L2a-3 · 星「攀崖者」）
 			Out.bClimbing = XWProgress::IsUnlocked(EUnlockType::Other, TEXT("Cliffclimb"), Civ->Progress, GetTrees());
 		}
 
-		// 学会下水（3d-6）：在船坞熟练到熟手的人能近海涉水；从有船坞的城出发跑商路的商人也能
+		// 学会下水（3d-6）：在船坞熟练到熟手的人没点亮也按航海走；从有船坞的城出发跑商路的商人也能
 		if (!Out.bCoastalWading)
 		{
 			Out.bCoastalWading = XWInterests::IsAdept(*this, PersonHandle, TEXT("Craft.Seafaring"))
@@ -2479,13 +2479,8 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 
 			if (!Person.IsOnMap() || Person.Rank >= ESequenceRank::Angel) { return; }   // 城里的人、飞行的不管
 			const FTile& Tile = GetMap().GetTile(Person.TileIndex);
-
-			// ⭐ 2026-09-26（6-d）：回合开始人在水上，移动力只有 1
-			if (Tile.IsWater())
-			{
-				Person.MovementLeft = FMath::Min(Person.MaxMovement, 1.0f) + BonusMove;
-				return;
-			}
+			// 回合开始人在水上移动力只有 1 的规则 2.0 落地 B2 删了（航海：在海上畅行无阻）
+			if (Tile.IsWater()) { return; }
 
 			// ⭐ 2026-09-26（6-e）：站在平地（起伏分类，不看真实坡度）、脚下没有树林 / 雨林 → 本回合 +1。
 			//    沼泽算平地（规则原文只排除树林、雨林、丘陵）

@@ -25,9 +25,8 @@ struct FErrandParams
 	int32 ExposureLimit = 3;
 	/** 剩下的期限占总期限至少这么多，评价才加这一档 */
 	float EvalTurnsLeftShare = 0.3f;
-	/** 拨动命运（第一版落地 L5f）：下一次判定往好的一边推一档——进度 × 它一回合；探索的骰子 + NudgeDie；这一回合不判败露 */
+	/** 拨动命运（第一版落地 L5f）：下一次判定往好的一边推一档——进度 × 它一回合；这一回合不判败露 */
 	float NudgeProgress = 1.5f;
-	int32 NudgeDie = 4;
 	/** 差事：每过这么多进度进下一个子目标（规划网）（第一版落地 L9c-E1 从代码挪来） */
 	float StageProgress = 25.0f;
 };
@@ -194,8 +193,6 @@ namespace XWErrands
 
 	/** 使用方推进度（种类以外的来源：一场仗打赢、找到线索……）；到 100 当场办成 */
 	XWCORE_API void AddProgress(FXWWorld& World, int32 Id, float Delta);
-	/** 记一条线索（使用方定的 Id；办完了也能记：探索办成时给的） */
-	XWCORE_API void AddClue(FXWWorld& World, int32 Id, FName Clue);
 	/** 记一条抽到的奖励（道具类由使用方发，L5d 探索） */
 	XWCORE_API void AddReward(FXWWorld& World, int32 Id, FName Reward);
 	/** 改期限（探索按剩下的章数定，敕令派的差事接到探索点时改，L5d） */
@@ -230,14 +227,12 @@ namespace XWErrands
 
 	/**
 	 * 拨动命运（第一版落地 L5f）：这一桩的下一次判定往好的一边推一档——自己涨进度的这一回合进度 × `NudgeProgress`、
-	 * 暗中的这一回合不判败露（差事每回合推进时用掉）；探索的下一掷骰子 + `NudgeDie`（探索掷骰时用掉）
+	 * 暗中的这一回合不判败露（差事每回合推进时用掉）
 	 */
 	/** 有没有能拨的判定（还在办、自己涨进度或暗中或探索） */
 	XWCORE_API bool CanNudge(const FXWWorld& World, int32 Id);
 	XWCORE_API void Nudge(FXWWorld& World, int32 Id);
 	XWCORE_API bool IsNudged(const FXWWorld& World, int32 Id);
-	/** 用掉（返回刚才是不是拨过） */
-	XWCORE_API bool ConsumeNudge(FXWWorld& World, int32 Id);
 
 	XWCORE_API void Serialize(FArchive& Ar, FXWErrands& Errands);
 
@@ -247,6 +242,4 @@ namespace XWErrands
 	/** 队长退回授权时扣下几成（私吞，第一版落地 L4-4）：由上交那边登记（`XWRevenue` 按贪率），没登记 = 0 */
 	using FSkimRate = float (*)(const FXWWorld& World, FPersonHandle Leader);
 	XWCORE_API void SetSkimRate(FSkimRate Rate);
-	/** 这个队长的贪率（0 ~ 1，没登记 = 0）：探索私吞一件道具也按它（L5d） */
-	XWCORE_API float GetSkimRate(const FXWWorld& World, FPersonHandle Leader);
 }

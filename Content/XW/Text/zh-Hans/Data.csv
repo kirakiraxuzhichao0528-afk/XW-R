@@ -388,8 +388,8 @@ UnlockTexts.HarvestStone.Name,收获石料
 UnlockTexts.HarvestStone.Text,把石料收掉，换一笔生产力算进在建项目；石料随之消失
 UnlockTexts.HarvestFarmBonus.Name,收获农田资源
 UnlockTexts.HarvestFarmBonus.Text,小麦、稻米收掉换粮食，玉米收掉换金币；资源随之消失
-UnlockTexts.CoastalWading.Name,近海涉水
-UnlockTexts.CoastalWading.Text,离陆地 3 格以内的水格也能走，水上每格花 1 点移动力
+UnlockTexts.CoastalWading.Name,航海
+UnlockTexts.CoastalWading.Text,所有水格（近海、深海、湖）都能走，每格和平地一样花 1 点移动力；结冰的水格走不了
 UnlockTexts.Cliffclimb.Name,攀岩
 UnlockTexts.Cliffclimb.Text,可以攀上一层无坡道的断崖：跨越时消耗今年剩余的全部移动力；高差两层及以上或孤台仍无法攀登
 UnlockTexts.FlatlandDash.Name,平地疾行
@@ -614,7 +614,7 @@ ProgressTree.Star.WheelAndRein.Name,车马
 ProgressTree.Star.HarvestRing.Name,精耕细作
 ProgressTree.Star.RidersWay.Name,骑手之道
 ProgressTree.Star.WoodlandLord.Name,林地之主
-ProgressTree.Star.ShallowsSailor.Name,近海航行
+ProgressTree.Star.ShallowsSailor.Name,航海
 ProgressTree.Star.Cliffclimber.Name,攀崖
 ProgressTree.Star.StarCompass.Name,星辰罗盘
 ProgressTree.Star.CloudRoad.Name,云巅之路

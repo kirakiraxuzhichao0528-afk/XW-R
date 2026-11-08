@@ -205,11 +205,3 @@ private:
 
 class FXWWorld;
 
-namespace XWWorldMap
-{
-	/**
-	 * 地图放大倍数 k（≥ 1；第一次用时数一遍陆地格、缓存在世界上，读档后重算出同一个数）。
-	 * 基准陆地格数是 `CivBirthParams.ScaleReferenceLand`；文明诞生（亚当掉人数）和外神（低语半径）都用它（解耦 J8 从文明诞生搬来）
-	 */
-	XWCORE_API float GetMapScale(const FXWWorld& World);
-}

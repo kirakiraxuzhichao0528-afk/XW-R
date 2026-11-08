@@ -388,9 +388,7 @@ StarChart.Unlocks,解锁：{Items}
 TrialPanel.Cancel,取消（Esc）
 TrialPanel.Leader,队长
 TrialPanel.LeaderFixed,打开的人固定在队里
-TrialPanel.NoReward,本时代无奖励
 TrialPanel.Odds,预计
-TrialPanel.RewardSkill,{Grade} 级术式「{Skill}」
 TrialPanel.Self,（本人）
 TrialPanel.Team,队伍（最多 4 人，需为站在该处或相邻地块的本国人物）
 TrialPanel.Try,派遣

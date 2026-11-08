@@ -123,10 +123,10 @@ struct FMovementCostParams
 	bool bFlying = false;
 
 	/**
-	 * 近海涉水（2026-09-26，ER-6-8 6-d · 星位图「航海」）：离最近陆地 ≤ WadingMaxLandDistance 格的水格能走。
-	 * 进水格那一步耗尽本回合剩余移动力；回合开始时人在水上，移动力只有 1 —— 等于水上每回合一格。
-	 * ⚠️ 由 `FXWWorld::GetMovementParamsFor` 按文明解锁填；`MovementParams`（商人、无主之人用）恒为 false
-	 *    —— 商人从有船坞的城出发时下水（3d-6）。
+	 * 航海（星「航海」`Star.ShallowsSailor` 的能力 `CoastalWading`；2.0 落地 B2，用户 11-08 定：「开了近海航行应该是可以在海域畅行无阻的」）：
+	 * 所有水格（近海、深海、湖）都能走，每格和平地一样；结冰的水格（地貌冰）照旧走不了。
+	 * 原来的「离陆地 3 格内」「进水那步用光移动力」「回合开始在水上只有 1」都删了。
+	 * ⚠️ 由 `FXWWorld::GetMovementParamsFor` 按文明解锁填（船坞熟手、跑商路的商人没点亮也算）；`MovementParams`（无主之人用）恒为 false
 	 */
 	bool bCoastalWading = false;
 
@@ -136,7 +136,6 @@ struct FMovementCostParams
 	 * ⚠️ 由 `FXWWorld::GetMovementParamsFor` 等按文明解锁填；`MovementParams` 恒为 false
 	 */
 	bool bClimbing = false;
-	int32 WadingMaxLandDistance;
 
 	// --- 各神的地形特色（2.0 落地 B2-12；`XWHomeTerrain::FillMovement` 按人的国主信的神填，`MovementParams` 恒为空）---
 
@@ -208,12 +207,12 @@ namespace XWMovement
 	/** 这一格站不站得上：地形能走（含近海涉水的浅水）、而且不是孤台。挑落脚点（放人、游荡、选址）都用它 */
 	XWCORE_API bool IsStandable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params);
 
-	/** 近海涉水能不能下这一格水 */
+	/** 航海能不能下这一格水（会航海、是水、没结冰） */
 	XWCORE_API bool IsWadeable(const FWorldMap& Map, int32 Tile, const FMovementCostParams& Params);
 
 	/**
-	 * 进了这一格要不要停（用光本回合剩下的移动力）：不会飞的人进水格就停（近海涉水）；
-	 * 地形特色放开的水格（克苏鲁的人在海上）不停（2.0 落地 B2-12）
+	 * 进了这一格要不要停（用光本回合剩下的移动力）：航海、地形特色放开的水格（克苏鲁的人）、会飞的都不停（2.0 落地 B2）；
+	 * 只剩「水本来就能走」（`bWaterPassable`）那种进水会停
 	 */
 	XWCORE_API bool StopsOnEnter(const FTile& Tile, const FMovementCostParams& Params);
 

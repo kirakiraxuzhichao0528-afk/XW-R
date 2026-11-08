@@ -378,9 +378,7 @@ StarChart.Unlocks,解放：{Items}
 TrialPanel.Cancel,取消（Esc）
 TrialPanel.Leader,隊長
 TrialPanel.LeaderFixed,開いた人は隊から外せない
-TrialPanel.NoReward,本時代の報酬なし
 TrialPanel.Odds,見込み
-TrialPanel.RewardSkill,{Grade} 級術式「{Skill}」
 TrialPanel.Self,（本人）
 TrialPanel.Team,隊（最大 4 人。この場所か隣接する自国の人）
 TrialPanel.Try,送り出す

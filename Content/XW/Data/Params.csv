@@ -24,7 +24,6 @@ Movement,MarshCost,2,沼泽的通行消耗
 Movement,RiverCrossingExtraCost,2,渡河的额外消耗（2026-09-11 定，文明6 真值）
 Movement,RoadCost,1,有道路的格子的通行消耗（M5.3）
 Movement,RoadRiverCrossingCost,3,沿路渡河的总消耗 —— 桥（2026-09-11，文明6 真数据）
-Movement,WadingMaxLandDistance,3,近海涉水：离陆地最多几格（航海解锁后）
 Regime,AbdicateAge,60,禅让：君王到这个岁数、而且储君当满下一项的年数，就在年头让位给储君（5g 用户定）
 Regime,AbdicateHeirYears,3,禅让：储君要当满几年才接位（尧考察舜三年，5g 用户定）
 Regime,ConsulTermYears,5,选举议会制：执政官每几年由元老院改选一次（可以连任；5i 用户定）；主角的文明改成信任投票（第一版落地 L3d-1）
@@ -77,7 +76,6 @@ CivBirth,SiteWeights.StrategicResource,2,城址评分：战略资源加分
 CivBirth,SiteWeights.Ice,-3,城址评分：每格冰扣分
 CivBirth,SiteWeights.RegionalRadius,3,城址评分的「区域」半径（3 = 城市工作范围 37 格）
 CivBirth,SiteWeights.InnerRadius,1,城址评分的「内环」半径（1 = 7 格）
-CivBirth,ScaleReferenceLand,5270,地图放大的基准陆地格数（2026-10-07 用户定）：k = 本局陆地格数 ÷ 这个数，只放大不缩小；亚当投放人数 × k、呓语圈半径 × √k（放大到快和别的神的圈重叠为止）。这个数是默认地图 168 × 108 量出来的陆地格数；0 = 不放大
 CivBirth,AdamPathway,Path.Shub,亚当那条占位途径 —— 莎布本体之后再设计（用户定）
 CivBirth,ShelterAttitude,20,占领无信仰之城（重做落地 1e-2c-2，用户定乙）：城里的人对来者的态度 =（对来者那国认同 + 对来者好感）÷ 2 的平均，到这个才接纳；不够就得打下来
 CivBirth,ShelterIdentity,30,接纳后城里的人入籍（身份「国民」），对新国的认同至少这么多
@@ -477,7 +475,6 @@ Errands,ExposurePerMember,0.5,差事：每多一个知情的队员，败露几�
 Errands,ExposureLimit,3,差事：败露满这么多次就失败（照 CK3 密谋败露累计失败，占位）
 Errands,EvalTurnsLeftShare,0.3,差事：剩下的期限占总期限至少这么多，评价才加这一档（占位）
 Errands,NudgeProgress,1.5,差事：拨动命运（第一版落地 L5f）——自己涨进度的差事下一回合进度 × 这个数（推一档，占位）
-Errands,NudgeDie,4,差事：拨动命运——探索的下一掷骰子 + 这个数（推一档，占位）
 Errands,StageProgress,25,差事：每过这么多进度进下一个子目标（规划网）（L9c-E1 从代码挪来，数不变）
 Documents,KeepYears,5,文书：留几年，更早的删掉；钉住的（挂在进行中的奏章、对话上的）留着（第一版落地 L1c，2026-10-24 用户定，占位）
 Personality,DominantBase,80,随机造人时主导功能的基准分（0~100，重做落地 0a，2026-10-17）

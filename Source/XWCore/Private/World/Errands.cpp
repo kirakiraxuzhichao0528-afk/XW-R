@@ -282,11 +282,6 @@ namespace XWErrands
 {
 void SetSkimRate(FSkimRate Rate) { SkimRate() = Rate; }
 
-float GetSkimRate(const FXWWorld& World, FPersonHandle Leader)
-{
-	return SkimRate() ? FMath::Clamp(SkimRate()(World, Leader), 0.0f, 1.0f) : 0.0f;
-}
-
 const FErrandKindDef* FindKind(FName Id)
 {
 	return ErrandKinds().FindByPredicate([Id](const FErrandKindDef& D) { return D.Id == Id; });
@@ -373,12 +368,6 @@ void AddProgress(FXWWorld& World, int32 Id, float Delta)
 	if (!E || E->Status != EErrandStatus::Active) { return; }
 	E->Progress = FMath::Max(0.0f, E->Progress + Delta);
 	ErrandCheckDone(World, *E);
-}
-
-void AddClue(FXWWorld& World, int32 Id, FName Clue)
-{
-	FErrand* E = ErrandFindMutable(World, Id);
-	if (E && !Clue.IsNone()) { E->Clues.AddUnique(Clue); }   // 结束了也记（探索办成时给的线索，L5d）
 }
 
 void AddReward(FXWWorld& World, int32 Id, FName Reward)
@@ -581,11 +570,6 @@ void Nudge(FXWWorld& World, int32 Id)
 bool IsNudged(const FXWWorld& World, int32 Id)
 {
 	return World.Errands.Nudged.Contains(Id);
-}
-
-bool ConsumeNudge(FXWWorld& World, int32 Id)
-{
-	return World.Errands.Nudged.Remove(Id) > 0;
 }
 
 const FRewardPoolRow* DrawReward(FXWWorld& World, const TArray<FName>& Tags, EErrandGrade Grade, TFunctionRef<bool(const FRewardPoolRow&)> Filter)

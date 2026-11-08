@@ -120,7 +120,6 @@ namespace
 		V.Field(TEXT("RiverCrossingExtraCost"), P.RiverCrossingExtraCost);
 		V.Field(TEXT("RoadCost"), P.RoadCost);
 		V.Field(TEXT("RoadRiverCrossingCost"), P.RoadRiverCrossingCost);
-		V.Field(TEXT("WadingMaxLandDistance"), P.WadingMaxLandDistance);
 	}
 
 	void Visit(FRegimeParams& P, FXWParamVisitor& V)
@@ -197,7 +196,6 @@ namespace
 		V.Field(TEXT("SiteWeights.Ice"), P.SiteWeights.Ice);
 		V.Field(TEXT("SiteWeights.RegionalRadius"), P.SiteWeights.RegionalRadius);
 		V.Field(TEXT("SiteWeights.InnerRadius"), P.SiteWeights.InnerRadius);
-		V.Field(TEXT("ScaleReferenceLand"), P.ScaleReferenceLand);
 		V.Field(TEXT("AdamPathway"), P.AdamPathway);
 		V.Field(TEXT("ShelterAttitude"), P.ShelterAttitude);
 		V.Field(TEXT("ShelterIdentity"), P.ShelterIdentity);
@@ -484,7 +482,6 @@ namespace
 		V.Field(TEXT("ExposureLimit"), P.ExposureLimit);
 		V.Field(TEXT("EvalTurnsLeftShare"), P.EvalTurnsLeftShare);
 		V.Field(TEXT("NudgeProgress"), P.NudgeProgress);
-		V.Field(TEXT("NudgeDie"), P.NudgeDie);
 		V.Field(TEXT("StageProgress"), P.StageProgress);
 	}
 

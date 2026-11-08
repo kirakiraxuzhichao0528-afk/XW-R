@@ -143,11 +143,6 @@ struct FCivBirthParams
 	bool bHumanEmergence = false;
 
 
-	/**
-	 * 地图放大的基准陆地格数（2026-10-07 用户定乙）：放大倍数 k = 本局陆地（非水）格数 ÷ 这个数，只放大不缩小（k ≥ 1）。
-	 * 0 = 不放大
-	 */
-	float ScaleReferenceLand;
 
 	/** ⏳ 亚当那条占位途径 —— ⚠️ 莎布本体之后再设计（用户定） */
 	FName AdamPathway;
@@ -193,7 +188,6 @@ struct FCivBirthResult
 
 namespace XWCivBirth
 {
-	// 地图放大倍数在地块：`XWWorldMap::GetMapScale`（解耦 J8）
 
 	// --- ⚠️ 灭 -----------------------------------------------------------
 
