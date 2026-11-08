@@ -5,6 +5,7 @@
   "AGENT.Appeasement"
  ],
  "Civs": 1,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship" ] } ],
  "CivGods": {
   "0": "Path.Slumber"
  },

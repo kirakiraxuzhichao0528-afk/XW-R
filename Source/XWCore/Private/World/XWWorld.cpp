@@ -1905,19 +1905,7 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 
 	Effects.RemoveAllOn(PersonHandle);   // 身上的术式状态跟着人一起没（ER-6-11d d2-c）
 
-	// --- ⭐⭐⭐ 他身上的**特质**有去处（M7.5，2026-09-07 用户定）---
-	//
-	//   ⚠️⚠️ 这一段在 M7.5 之前**完全不存在** —— ⭐ 于是杀掉一位准神，
-	//      他的特质**永远锁在一个死人的句柄上**，`IsAvailable()` 恒为 false，
-	//      ⚠️ 那份特质从世界上**消失了**。
-	//   ⭐⭐ 而 M6.5 的注释白纸黑字写着「杀掉对方的准神来抢特质，
-	//      准神因此变成全场最高价值的目标」——
-	//      ⚠️⚠️ **那句话到 M7.5 之前一直是假的**（第 ⑱ 次不报错地关着，
-	//      ⭐ 而这一次它关掉的是 **M7 整场战争的动机**）。
-	//
-	//   ⭐ 有杀死者 → 转进他的**道具栏**（⚠️ 拿到 ≠ 容纳）；没有 → 回到可抢。
-	//   ⚠️ 必须在移除实体**之前** —— ⭐ 人没了就找不到他持有的东西了。
-	XWSequence::TransferTraitsTo(PersonHandle, Slayer, *this);
+	// 特质道具转给杀死者 2.0 落地 B6-7 删：准神靠神挑与容纳仪式，特质只是称号（世界构造第五节「死去的神没有留下特质」）
 
 	// --- ⭐⭐⭐ 他身上的**道具**有去处（M7.6）---
 	//
@@ -2171,6 +2159,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWSequence::TickCondense(*this));   // 凝聚：人的神性上限慢慢往上提，花他那座城的库里的神性（第一版落地 L5a-3）
 	XW_TICK(XWDivinityFlow::TickGods(*this));   // 神自己恢复神性、信徒供奉；神性 0 的陨落（第一版落地 L5a-2）
 	XW_TICK(XWGaze::TickTurn(*this));   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
+	XW_TICK(XWSequence::TickGodPick(*this));   // 神挑：旧日挑本途径注视最深的天使，被挑中的结了果实、带够叶子就容纳成准神（2.0 落地 B6-7）
 	XW_TICK(XWMissionary::TickPreaching(*this));   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
 	XW_TICK(XWCityDefense::TickSieges(*this));   // 城里的人脱战了、城还在手里 → 守住了城（补完 C3c）
 

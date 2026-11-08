@@ -152,6 +152,8 @@ Enum.EBreakthroughResult.WrongGodSkill,未选择神赐术式，或不属于本�
 Enum.EBreakthroughResult.NotServed,侍奉不足：需在圣堂担任专家累计满 10 年
 Enum.EBreakthroughResult.NotGazed,尚未被主信仰的神注视
 Enum.EBreakthroughResult.GazerNotBelieved,曾被其他神注视，但主信仰不是那位：需先改信
+Enum.EBreakthroughResult.NotChosen,没被本途径的神挑中
+Enum.EBreakthroughResult.RiteNotOpen,本国还没结这一阶的果实，晋升仪式没开放
 
 
 

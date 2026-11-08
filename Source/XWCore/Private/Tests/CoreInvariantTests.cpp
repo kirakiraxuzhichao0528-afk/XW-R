@@ -607,9 +607,9 @@ bool FXWCoreNewbornIsBlankTest::RunTest(const FString& Parameters)
 		}
 		// ⚠️ 2026-09-21：原本还查 `PathwayProgress > 0` —— 那个字段随养成废除已删。
 		// ⚠️ 2026-09-27（ER-6-11a d）：`Skills` 集合作废，这里原本的「不该带技能」一并去掉
-		if (Person.PathwayHistory.Num() > 0 || Person.PassedTrials.Num() > 0)
+		if (Person.PathwayHistory.Num() > 0)
 		{
-			AddError(TEXT("new characters are blank: no history or trials"));
+			AddError(TEXT("new characters are blank: no pathway history"));
 			break;
 		}
 		if (Person.Name.IsEmpty())

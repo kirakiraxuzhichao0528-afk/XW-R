@@ -4,6 +4,7 @@
   "AGENT.Sequence"
  ],
  "Civs": 3,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship" ] }, { "Civ": 1, "Unlock": [ "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship" ] }, { "Civ": 2, "Unlock": [ "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship" ] } ],
  "CivGods": {
   "0": "Path.Slumber",
   "1": "Path.Yellow",

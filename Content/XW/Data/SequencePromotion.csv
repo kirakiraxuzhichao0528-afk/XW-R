@@ -1,8 +1,8 @@
-﻿# 序列晋升到下一阶要吃的安抚物（占位数值，2026-09-27）。规则见 docs/基地/1-规格/08-装备与安抚物.md「晋升消耗」；From 填序列英文 Id（Mortal / Believer / Priest / Bishop / Angel；重做落地 3b 换新档，3c 按标签重做），Tier 填安抚物品级（Common / Fine / Flawless / Perfect / Legendary / Mythic，更高品级也能顶），Count 填件数。现在只用于救回倒下的失控者：扣一半（向上取整）；准神没有下一阶，按天使那一行算；第 4 步 4d-3（2026-10-20 用户定）天使升准神从神话改传说，每阶高一档
+﻿# 序列晋升到下一阶要吃的安抚物（占位数值，2026-09-27）。规则见 docs/基地/1-规格/08-装备与安抚物.md「晋升消耗」；From 填序列英文 Id（Mortal / Believer / Priest / Bishop / Angel；重做落地 3b 换新档，3c 按标签重做），Tier 填安抚物品级（Common / Fine / Flawless / Perfect / Legendary / Mythic，更高品级也能顶），Count 填件数。现在只用于救回倒下的失控者：扣一半（向上取整）；准神没有下一阶，按天使那一行算；第 4 步 4d-3（2026-10-20 用户定）天使升准神从神话改传说，每阶高一档；2.0 落地 B6-7 天使那行改回神话 2 件：准神走神挑与容纳仪式（`XWSequence::CanContain`）
 # AnyAttribute（第一版落地 L9c-1d，2026-10-29 用户定）：Yes = 不看首项属性（任何种类都行，还要各不相同）；品级不低于 Tier 的都能顶（L9c-1c），高于的算完美晋升的一件
 From,Tier,Count,AnyAttribute
 Mortal,Common,2,Yes
 Believer,Fine,2,
 Priest,Flawless,2,
 Bishop,Perfect,2,
-Angel,Legendary,2,
+Angel,Mythic,2,

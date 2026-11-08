@@ -653,6 +653,7 @@ RelationReason.Whisper,外なる神の囁き
 RelationReason.Dev,開発コマンド
 RelationKinds.Gaze.Name,注視度
 RelationKinds.Gazed.Name,注視された
+RelationKinds.Chosen.Name,神に選ばれた
 RelationKinds.AimLove.Name,目標：求愛
 RelationKinds.AimRevenge.Name,目標：復讐
 RelationKinds.AimRise.Name,目標：出世
@@ -986,7 +987,6 @@ RelationKinds.ErrandLeader.Name,任務の隊長
 RelationKinds.SwornSibling.Name,義兄弟
 RelationKinds.Favorite.Name,寵臣
 RelationKinds.Leverage.Name,弱み
-RelationKinds.Chosen.Name,神選
 RelationKinds.Displeasure.Name,神の不興
 RelationKinds.Ally.Name,同盟
 RelationKinds.ApproachNeutral.Name,態度：中立

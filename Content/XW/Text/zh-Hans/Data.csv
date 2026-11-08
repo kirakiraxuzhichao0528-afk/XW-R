@@ -744,6 +744,7 @@ RelationReason.Whisper,外神低语
 RelationReason.Dev,开发命令
 RelationKinds.Gaze.Name,注视度
 RelationKinds.Gazed.Name,被注视
+RelationKinds.Chosen.Name,被神挑中
 RelationKinds.AimLove.Name,求爱
 RelationKinds.AimRevenge.Name,复仇
 RelationKinds.AimRise.Name,求晋身
@@ -1077,7 +1078,6 @@ RelationKinds.ErrandLeader.Name,差事队长
 RelationKinds.SwornSibling.Name,结义
 RelationKinds.Favorite.Name,宠臣
 RelationKinds.Leverage.Name,把柄
-RelationKinds.Chosen.Name,神选
 RelationKinds.Displeasure.Name,神怒
 RelationKinds.Ally.Name,同盟
 RelationKinds.ApproachNeutral.Name,态度：中立

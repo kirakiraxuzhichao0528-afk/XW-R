@@ -302,6 +302,12 @@ void GetDisplayed(const FXWWorld& World, FPersonHandle Person, bool bShowHidden,
 		const FMutationDef* M = XWMutation::Find(P->Mutation);
 		Out.Add({ FName(TEXT("Mutation")), XWText::Fmt(TEXT("PersonaTags.Computed.Mutation"), TEXT("Name"), FText::FromString(M ? M->Name : P->Mutation.ToString())), FName(TEXT("Good")), false });
 	}
+	// 准神的称号：途径的特质名（2.0 落地 B6-7，世界构造第十五节第 4 条）
+	if (P->Rank == ESequenceRank::QuasiGod)
+	{
+		const FString Title = GetTraitNameFor(World.GetPathwayOf(Person), 0);
+		if (!Title.IsEmpty()) { Out.Add({ FName(TEXT("Title")), Title, FName(TEXT("Good")), false }); }
+	}
 	if (!bShowHidden) { return; }
 	// 藏着的：被某神注视、某神的恩赐（注视度到线时现算）
 	World.GetGods().ForEachGod([&](FGodHandle G, const FGod& God)

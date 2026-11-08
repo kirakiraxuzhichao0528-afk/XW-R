@@ -30,23 +30,8 @@
 #include "World/Network.h"
 #include "World/NeutralSkillPool.h"
 #include "World/XWWorld.h"
+#include "Progress/CivilizationProgress.h"
 #include "Core/XWText.h"
-
-ETrial GetRequiredTrial(ESequenceRank Rank)
-{
-	// ⭐ 只有高序列需要试炼（L5-1）——
-	//    ⚠️ 而试炼**就是神谕任务的一种**（用户 2026-09-04 定）：
-	//       ⏳ 任务本体在 M11，难度由**神的态度**决定（M10 的 LLM）。
-	//    ⭐ 呼应 M6.2 的任务性质三档：同一个试炼，
-	//       跟旧日走是"去杀"，跟古神走是权衡过的 —— **难度完全不同**。
-	switch (Rank)
-	{
-	case ESequenceRank::Bishop:    return ETrial::Num;   // 主教看神注视，不再要试炼（重做落地 3c-2c）
-	case ESequenceRank::Angel:     return ETrial::Num;   // 天使看构筑神迹，不要试炼（新设计；6c 漏改，6d 场景测出来：试炼从没做过，谁也升不了天使）
-	case ESequenceRank::QuasiGod: return ETrial::QuasiGod;
-	default:                       return ETrial::Num;
-	}
-}
 
 const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 {
@@ -58,10 +43,7 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::AtMaxRank:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.AtMaxRank"));
 	case EBreakthroughResult::NotEnoughDivinity: return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotEnoughDivinity"));
 	case EBreakthroughResult::NotEnoughReason:   return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotEnoughReason"));
-	case EBreakthroughResult::TrialNotPassed:    return XWText::Ptr(TEXT("Enum.EBreakthroughResult.TrialNotPassed"));
 	case EBreakthroughResult::QuotaFull:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.QuotaFull"));
-	case EBreakthroughResult::NeedsTrait:        return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NeedsTrait"));
-	case EBreakthroughResult::NoTraitAvailable:  return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoTraitAvailable"));
 	case EBreakthroughResult::NotOpenYet:        return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotOpenYet"));
 	case EBreakthroughResult::NoFaith:           return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NoFaith"));
 	case EBreakthroughResult::NotAtShrine:       return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotAtShrine"));
@@ -76,6 +58,8 @@ const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result)
 	case EBreakthroughResult::NotServed:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotServed"));
 	case EBreakthroughResult::NotGazed:          return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotGazed"));
 	case EBreakthroughResult::GazerNotBelieved:  return XWText::Ptr(TEXT("Enum.EBreakthroughResult.GazerNotBelieved"));
+	case EBreakthroughResult::RiteNotOpen:       return XWText::Ptr(TEXT("Enum.EBreakthroughResult.RiteNotOpen"));
+	case EBreakthroughResult::NotChosen:         return XWText::Ptr(TEXT("Enum.EBreakthroughResult.NotChosen"));
 	default:                                     return XWText::Ptr(TEXT("Enum.EBreakthroughResult.Default"));
 	}
 }
@@ -118,86 +102,6 @@ bool HasQuotaOnPathway(const FXWWorld& World, FName Pathway, ESequenceRank Rank)
 static ESequenceRank NextRank(ESequenceRank Rank)
 {
 	return (ESequenceRank)((int32)Rank + 1);
-}
-
-EBreakthroughResult CanBreakThrough(FPersonHandle Handle, const FXWWorld& World)
-{
-	const FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person) { return EBreakthroughResult::InvalidPerson; }
-
-	const FName Pathway = World.GetPathwayOf(Handle);
-	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
-
-	// ⚠️ 准神已经是这条路的顶了（再上去是"神"，那不由此路晋升）
-	if (Person->Rank >= ESequenceRank::QuasiGod)
-	{
-		return EBreakthroughResult::AtMaxRank;
-	}
-
-	// ⭐⭐ 2026-09-21：这里原本有一道门 —— 「必须先在特色区域**沐浴神恩**」。
-	//    ⚠️ 养成整套废除后它没了，⭐ 晋升现在只剩下面两条硬判据。
-	//    ⏳ 用户定「现在先不做阻塞」，新条件（收集素材 → 调配药品 → 服下）待设计。
-
-	const ESequenceRank Target = NextRank(Person->Rank);
-
-	// --- ⭐⭐ 门槛 = 上一级的持有上限（2026-09-19 阶段 1）---
-	//
-	//   ⭐ 晋升门槛与「持有上限」**是同一个数**：
-	//      ⭐⭐ 「装满了才换得起更大的盒子」。
-	const float Threshold = GetDivinityThreshold(Target);
-
-	// ⚠️⚠️ **两条判据的性质完全不同，所以顺序改了**（原来神性在前）：
-	//
-	//   ```
-	//   容量不够  →  ⭐⭐ **终身判决** —— 他这辈子都升不上去
-	//   神性不够  →  ⭐   暂时的 —— 再喂一阵就够了
-	//   ```
-	//
-	//   ⭐ 先报终身那条：⚠️ 否则 AI 会年复一年地给一个**永远够不着**的人
-	//      喂神性，⚠️⚠️ 而症状只是"这个文明的圣徒一直没出来"，**不报错**。
-	//
-	//   ⭐ 容量 2100 才当得上准神，而天生够的只有 1% ——
-	//      ⚠️ 差的那一截要靠安抚物补（🔗 挂起 旧 H-6，那条链目前断着）。
-	if (Person->ReasonCapacity < Threshold)
-	{
-		return EBreakthroughResult::NotEnoughReason;
-	}
-	if (Person->GetHeldDivinity() < Threshold)
-	{
-		return EBreakthroughResult::NotEnoughDivinity;
-	}
-
-	// ⏳ 试炼 —— ⚠️ 它是神谕任务的一种，任务本体在 M11
-	const ETrial Trial = GetRequiredTrial(Target);
-	if (Trial != ETrial::Num && !Person->PassedTrials.Contains((uint8)Trial))
-	{
-		return EBreakthroughResult::TrialNotPassed;
-	}
-
-	// ⚠️ 名额 —— ⭐ 按**途径**数
-	if (!HasQuotaOnPathway(World, Pathway, Target))
-	{
-		return EBreakthroughResult::QuotaFull;
-	}
-
-	// ⭐⭐ 准神必须容纳一份特质 —— ⚠️ 而特质只在旧日→古神那一刻分化。
-	//    ⭐ 于是「没有古神就没有准神」是**机制上成立的**，不是一句设定。
-	if (Target == ESequenceRank::QuasiGod)
-	{
-		// ⭐⭐ M7.5：问的不再是「世上有没有一份没人要的」，
-		//    ⚠️ 而是「**这个人够不够得着**」—— 在他手上，或在他文明的城里。
-		//    ⭐ 否则特质是个全局公共池，⚠️ 「抢它」没有任何意义。
-		if (!FindReachableTrait(Handle, World).IsSet())
-		{
-			return EBreakthroughResult::NoTraitAvailable;
-		}
-
-		// ⚠️ 走 `BreakThrough` 不指定特质的话，在这里挡住 ——
-		//    ⭐ 准神必须**明确**容纳哪一份（那决定了他的形状）
-		return EBreakthroughResult::NeedsTrait;
-	}
-
-	return EBreakthroughResult::Ok;
 }
 
 /** 晋升要花掉的神性：目标门槛 × `PromotionDivinityCostRatio`（完美晋升失败也照扣；ER-6-11g b 拆出来） */
@@ -269,16 +173,6 @@ static void ApplyBreakthrough(FPersonHandle Handle, ESequenceRank Target,
 
 	// ⚠️ 2026-09-21：这里原本要把「沐浴神恩」那道门用掉（下一级重新沐浴）。
 	//    ⭐ 门已随养成废除，此处无事可做。
-}
-
-EBreakthroughResult BreakThrough(FPersonHandle Handle, FXWWorld& World)
-{
-	const EBreakthroughResult Why = CanBreakThrough(Handle, World);
-	if (Why != EBreakthroughResult::Ok) { return Why; }
-
-	const FPerson* Person = World.GetEntities().FindPerson(Handle);
-	ApplyBreakthrough(Handle, NextRank(Person->Rank), World);
-	return EBreakthroughResult::Ok;
 }
 
 void GetPathwayPrimaryAttributes(FName Pathway, TArray<EAttribute>& Out)
@@ -560,9 +454,15 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
 	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
 	const ESequenceRank Target = NextRank(Person->Rank);
-	if (Target > ESequenceRank::Angel) { return EBreakthroughResult::NotOpenYet; }   // 准神还没开放（天使第 6 步 6c 开放）
+	if (Target > ESequenceRank::Angel) { return EBreakthroughResult::NotOpenYet; }   // 准神不走吃叶子晋升，走神挑与容纳仪式（`CanContain`，2.0 落地 B6-7）
 	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(Person->Rank);
 	if (!Cost) { return EBreakthroughResult::NotOpenYet; }
+
+	// --- 果实：本国结了这一阶的果实，晋升仪式才开放（2.0 落地 B6-5，D7-6；读星位图的果实，`IsUnlocked(SequenceRank)`） ---
+	{
+		const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+		if (!Civ || !XWProgress::IsUnlocked(EUnlockType::SequenceRank, FName(GetSequenceRankId(Target)), Civ->Progress, World.GetTrees())) { return EBreakthroughResult::RiteNotOpen; }
+	}
 
 	// --- 在哪：这个人是这座城的市民，城里有序列表写的那栋楼 / 那个区域的一级建筑（重做落地 3c） ---
 	const FCity* City = World.GetCities().Find(CityHandle);
@@ -626,8 +526,6 @@ EBreakthroughResult CanPromote(const FXWWorld& World, FPersonHandle Handle, FCit
 	const float Threshold = GetDivinityThreshold(Target);
 	if (Person->ReasonCapacity + Stored < Threshold) { return EBreakthroughResult::NotEnoughReason; }
 	if (Person->GetHeldDivinity() < Threshold) { return EBreakthroughResult::NotEnoughDivinity; }
-	const ETrial Trial = GetRequiredTrial(Target);
-	if (Trial != ETrial::Num && !Person->PassedTrials.Contains((uint8)Trial)) { return EBreakthroughResult::TrialNotPassed; }
 	if (!HasQuotaOnPathway(World, Pathway, Target)) { return EBreakthroughResult::QuotaFull; }
 	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && XWSignatureSkills::GetGodSkillPathway(GodSkill) != Pathway) { return EBreakthroughResult::WrongGodSkill; }   // 主教时选本途径的（3c-2c）；别的阶传了也不看
 	if (Target == ESequenceRank::Bishop && !GodSkill.IsNone() && GetGodSkillHolder(World, GodSkill).IsSet()) { return EBreakthroughResult::GodSkillTaken; }   // 一人一条（5j）
@@ -764,63 +662,6 @@ EBreakthroughResult Promote(FXWWorld& World, FPersonHandle Handle, FCityHandle C
 	return EBreakthroughResult::Ok;
 }
 
-EBreakthroughResult BreakThroughToQuasiGod(FPersonHandle Handle, FItemHandle Trait,
-	FXWWorld& World)
-{
-	const EBreakthroughResult Why = CanBreakThrough(Handle, World);
-
-	// ⚠️ `NeedsTrait` 正是这条路要解决的，其余原因照样拦
-	if (Why != EBreakthroughResult::Ok && Why != EBreakthroughResult::NeedsTrait)
-	{
-		return Why;
-	}
-
-	const FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person || NextRank(Person->Rank) != ESequenceRank::QuasiGod)
-	{
-		return EBreakthroughResult::InvalidPerson;
-	}
-
-	// --- ⭐⭐ 前置收紧：**这份特质得够得着**（M7.5）---
-	//
-	//   ⚠️⚠️ M7.5 之前这里只查 `IsAvailable()` —— ⭐ 那等于
-	//      「世上有一份没人要的就行」，⚠️ 特质是个**全局公共池**，
-	//      ⭐⭐ 于是「抢特质」这条设计**没有任何意义**。
-	//
-	//   ⭐ 道具化之后（用户 2026-09-07 定）：**在你手上、
-	//      或在你文明的城里**，才容纳得了。
-	if (!XWSequence::CanReachTrait(Handle, Trait, World))
-	{
-		return EBreakthroughResult::NoTraitAvailable;
-	}
-
-	// --- ⭐⭐ 容纳特质 ---
-	// ⭐⭐ 容纳 = 把它搬到 `Contained` —— ⚠️ 那自动把它从仓库/道具栏里取走
-	if (!XWItems::MoveTo(World, Trait, FItemLocation::ContainedBy(Handle)))
-	{
-		return EBreakthroughResult::NoTraitAvailable;
-	}
-
-	// ⚠️ 跨得**远**的途径会半疯 —— ⭐ **相邻的不会**（用户 2026-09-04 澄清）。
-	//    ⭐ 复用 M6.3-4 的判定，⚠️ 没有第二套距离。
-	{
-		FItemInstance* Item = World.Items.Find(Trait);
-		const FGod* Origin = Item
-			? World.GetGods().Find(Item->SourceGod) : nullptr;
-
-		if (Origin)
-		{
-			Item->bBearerMaddened =
-				XWPathway::ContainFrom(Handle, Origin->Pathway, World);
-		}
-	}
-
-	ApplyBreakthrough(Handle, ESequenceRank::QuasiGod, World);
-
-	// 准神进编年史并进「晋升」（2026-10-06 编年史重构 C1）：`ApplyBreakthrough` 里统一记
-	return EBreakthroughResult::Ok;
-}
-
 void TickMythicForms(FXWWorld& World)
 {
 	const FSequenceParams& Params = World.SequenceParams;
@@ -842,116 +683,115 @@ void TickMythicForms(FXWWorld& World)
 		});
 }
 
-int32 ReleaseTraitsOf(FPersonHandle Handle, FXWWorld& World)
+namespace
 {
-	// ⭐⭐ 他容纳的特质**回到"可抢"**（2026-09-04 用户定）。
-	//
-	//   ⭐ 于是「**杀掉对方的准神来抢特质**」成立了 ——
-	//      ⚠️ 准神因此变成全场最高价值的目标。
-	//
-	// ⭐ M7.6：特质是**道具** —— ⚠️ 「放下」就是把位置置空，
-	//    ⭐ 不必再手工清三个字段。
-	TArray<FItemHandle> Mine;
-	XWItems::GetTraitsOf(World, Handle, Mine);
+	const FName SeqChosenKind(TEXT("Chosen"));
+	const FName SeqGazeKind(TEXT("Gaze"));
+}
 
-	int32 Released = 0;
-	for (FItemHandle Each : Mine)
+FPersonHandle GetChosenOf(const FXWWorld& World, FGodHandle God)
+{
+	if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(God)))
 	{
-		if (FItemInstance* Item = World.Items.Find(Each))
+		for (const FRelationTie& Tie : Book->Ties)
 		{
-			Item->bBearerMaddened = false;
+			if (Tie.Target.Kind == ENetNodeKind::Person && Tie.HasLabel(SeqChosenKind) && World.GetEntities().FindPerson(Tie.Target.AsPerson())) { return Tie.Target.AsPerson(); }
 		}
-
-		if (XWItems::MoveTo(World, Each, FItemLocation())) { ++Released; }
 	}
-	return Released;
+	return FPersonHandle();
 }
 
-
-int32 TransferTraitsTo(FPersonHandle From, FPersonHandle To, FXWWorld& World)
+void TickGodPick(FXWWorld& World)
 {
-	// ⚠️ 拿不到东西的杀死者（比如被拦截在地球外的神）—— ⭐ 那就回到可抢
-	if (!To.IsSet() || !World.GetEntities().FindPerson(To))
+	TArray<FGodHandle> Gods;
+	World.GetGods().GetAllGods(Gods);   // 登记序：确定
+	for (FGodHandle G : Gods)
 	{
-		return ReleaseTraitsOf(From, World);
-	}
-
-	TArray<FItemHandle> Mine;
-	XWItems::GetTraitsOf(World, From, Mine);
-
-	int32 Moved = 0;
-	for (FItemHandle Each : Mine)
-	{
-		if (FItemInstance* Item = World.Items.Find(Each))
+		const FGod* God = World.GetGods().Find(G);
+		if (!God || God->bIsPlayerGod || God->State == EGodState::Fallen || God->Pathway.IsNone()) { continue; }   // 犹格：门之钥的准神只有主角
+		if (!HasQuotaOnPathway(World, God->Pathway, ESequenceRank::QuasiGod)) { continue; }
+		FPersonHandle Best;
+		float BestGaze = 0.0f;
+		World.GetEntities().ForEachPerson([&](FPersonHandle H, const FPerson& P)   // 登记序：同样深取先登记的
 		{
-			Item->bBearerMaddened = false;
-		}
-
-		// --- ⭐⭐ 转给杀死者（2026-09-07 用户定：乙）---
-		//
-		//   ⚠️⚠️ 落到**他文明的库**（首都国库），不是 `Contained`（容纳）——
-		//      ⭐ 杀死者不必是准神，⭐⭐ 他只要拿得走那件东西。
-		//   ⚠️ 2026-09-22 背包删了，⭐ 落点从他的道具栏改成文明库。
-		//   ⚠️⚠️ 拿不进去（没有文明 / 一座城都没有）→ **回到可抢**，
-		//      ⭐ 与上面那个「拿不到东西的杀死者」是同一条规矩。
-		const FPerson* Taker = World.GetEntities().FindPerson(To);
-		const FCityHandle Vault = (Taker && Taker->Civilization.IsSet())
-			? World.GetCities().GetCapitalOf(Taker->Civilization)
-			: FCityHandle();
-
-		const bool bTaken = Vault.IsSet()
-			&& XWItems::MoveTo(World, Each, FItemLocation::InCity(Vault));
-
-		if (bTaken) { ++Moved; }
-		else { XWItems::MoveTo(World, Each, FItemLocation()); }
-	}
-
-	if (Moved > 0)
-	{
-		const FPerson* Taker = World.GetEntities().FindPerson(To);
-		UE_LOG(LogTemp, Log,
-			TEXT("[XW] %s took %d traits from the corpse; holding them is not containing them."),
-			Taker ? *Taker->Name : TEXT("?"), Moved);
-	}
-
-	return Moved;
-}
-
-bool CanReachTrait(FPersonHandle Handle, FItemHandle Trait, const FXWWorld& World)
-{
-	const FItemInstance* Item = World.Items.Find(Trait);
-	if (!Item || !XWItems::IsTrait(World, Trait)) { return false; }
-
-	// ⚠️ 已经有人容纳着 —— ⭐ 想要就去杀他
-	if (Item->Where.Place == EItemPlace::Contained) { return false; }
-
-	// ⚠️ 2026-09-22：背包已删 —— ⭐ 「在他自己手上」这一路没有了
-	const FPerson* Person = World.GetEntities().FindPerson(Handle);
-	if (!Person) { return false; }
-
-	// ⭐ 在他文明的某座城里
-	if (Item->Where.Place == EItemPlace::City)
-	{
-		const FCity* City = World.GetCities().Find(Item->Where.City);
-		return City && Person->Civilization.IsSet()
-			&& City->Civilization == Person->Civilization;
-	}
-
-	// ⭐ 完全无主 / 掉在地上 —— ⏳ 够得着（「捡起来」的动作还没有，🔗 M8）
-	return true;
-}
-
-FItemHandle FindReachableTrait(FPersonHandle Handle, const FXWWorld& World)
-{
-	// ⚠️ 按注册表槽位序 —— ⭐ 确定性
-	FItemHandle Found;
-	World.Items.ForEach(
-		[&](FItemHandle Each, const FItemInstance&)
-		{
-			if (Found.IsSet()) { return; }
-			if (CanReachTrait(Handle, Each, World)) { Found = Each; }
+			if (P.IsMonster() || P.Rank != ESequenceRank::Angel || World.GetPathwayOf(H) != God->Pathway) { return; }
+			const float Gaze = XWNetwork::Get(World, FNetNode::Of(G), SeqGazeKind, FNetNode::Of(H));
+			if (Gaze > BestGaze) { BestGaze = Gaze; Best = H; }
 		});
-	return Found;
+		const FPersonHandle Was = GetChosenOf(World, G);
+		if (Best.IsSet() && Best != Was)
+		{
+			if (Was.IsSet()) { XWNetwork::SetLabel(World, FNetNode::Of(G), SeqChosenKind, FNetNode::Of(Was), false, TEXT("GodPick")); }
+			XWNetwork::SetLabel(World, FNetNode::Of(G), SeqChosenKind, FNetNode::Of(Best), true, TEXT("GodPick"));
+			if (const FPerson* P = World.GetEntities().FindPerson(Best)) { UE_LOG(LogTemp, Log, TEXT("[XW] %s chose %s (gaze %.0f) to contain its trait"), *God->Name, *P->Name, BestGaze); }
+		}
+		const FPersonHandle Chosen = GetChosenOf(World, G);
+		if (Chosen.IsSet()) { TryContain(World, Chosen); }
+	}
+}
+
+EBreakthroughResult CanContain(const FXWWorld& World, FPersonHandle Handle, TArray<FItemHandle>* OutLeaves)
+{
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	if (!Person || Person->IsMonster()) { return EBreakthroughResult::InvalidPerson; }
+	if (Person->Rank >= ESequenceRank::QuasiGod) { return EBreakthroughResult::AtMaxRank; }
+	if (Person->Rank != ESequenceRank::Angel) { return EBreakthroughResult::NotOpenYet; }
+	const FName Pathway = World.GetPathwayOf(Handle);
+	if (Pathway.IsNone()) { return EBreakthroughResult::NoPathway; }
+	bool bChosen = false;
+	World.GetGods().ForEachGod([&](FGodHandle G, const FGod& God) { bChosen |= God.Pathway == Pathway && XWNetwork::HasLabel(World, FNetNode::Of(G), SeqChosenKind, FNetNode::Of(Handle)); });
+	if (!bChosen) { return EBreakthroughResult::NotChosen; }
+	const FCivilization* Civ = World.GetEntities().FindCivilization(Person->Civilization);
+	if (!Civ || !XWProgress::IsUnlocked(EUnlockType::SequenceRank, FName(GetSequenceRankId(ESequenceRank::QuasiGod)), Civ->Progress, World.GetTrees())) { return EBreakthroughResult::RiteNotOpen; }
+	if (!HasQuotaOnPathway(World, Pathway, ESequenceRank::QuasiGod)) { return EBreakthroughResult::QuotaFull; }
+	const FSequencePromotionDef* Cost = XWSequencePromotion::FindFor(ESequenceRank::Angel);
+	if (!Cost) { return EBreakthroughResult::NotOpenYet; }
+	// 吃什么：身上带的或首都国库的，品级不低于表里写的，种类各不相同（不看首项属性的照表）；按道具登记序挑够件数
+	TArray<FItemHandle> Leaves;
+	TSet<FName> Kinds;
+	World.Items.ForEach([&](FItemHandle H, const FItemInstance& It)
+	{
+		if (Leaves.Num() >= Cost->Count) { return; }
+		const FItemDef* Def = XWItems::FindDef(It.DefId);
+		if (!Def || Def->Category != XWItems::GetAppeasementCategory() || (int32)It.Tier < (int32)Cost->Tier || Kinds.Contains(It.DefId)) { return; }
+		if ((!Cost->bAnyAttribute && !FitsPathway(Pathway, It.DefId)) || !XWItems::IsAvailableTo(World, H, Handle)) { return; }
+		Leaves.Add(H);
+		Kinds.Add(It.DefId);
+	});
+	if (Leaves.Num() < Cost->Count) { return EBreakthroughResult::WrongAppeasementCount; }
+	if (OutLeaves) { *OutLeaves = Leaves; }
+	return EBreakthroughResult::Ok;
+}
+
+EBreakthroughResult TryContain(FXWWorld& World, FPersonHandle Handle)
+{
+	TArray<FItemHandle> Leaves;
+	const EBreakthroughResult Why = CanContain(World, Handle, &Leaves);
+	if (Why != EBreakthroughResult::Ok) { return Why; }
+	{
+		FPerson* Person = World.GetEntities().FindPerson(Handle);
+		for (FItemHandle H : Leaves)
+		{
+			if (FItemInstance* It = World.Items.Find(H))
+			{
+				World.GetReasonPool().MoveIntoField(Person->ReasonCapacity, It->StoredReason);   // 舍入差额退回池子（守恒）
+				It->StoredReason = 0.0f;
+				XWItems::Destroy(World, H);
+			}
+		}
+	}
+	ApplyBreakthrough(Handle, ESequenceRank::QuasiGod, World);
+	const FPerson* Person = World.GetEntities().FindPerson(Handle);
+	UE_LOG(LogTemp, Log, TEXT("[XW] %s contained the trait and became a quasi-god (%d leaves eaten)"), Person ? *Person->Name : TEXT("?"), Leaves.Num());
+	{
+		FWorldEvent E;
+		E.Kind = EWorldEventKind::Promoted;
+		E.Person = Handle;
+		E.City = World.GetCities().GetCityOf(Handle);
+		E.Count = (int32)ESequenceRank::QuasiGod;
+		XWEvents::Note(World, MoveTemp(E));
+	}
+	return EBreakthroughResult::Ok;
 }
 
 namespace

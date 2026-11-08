@@ -10,7 +10,7 @@
   "0": "Path.Slumber",
   "1": "Path.Yellow"
  },
- "CivSetup": [
+ "CivSetup": [ { "Civ": 1, "Unlock": [ "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship", "Star.TreasureDream", "Star.TempleFire", "Star.Revelation", "Star.Cultivation", "Star.SkyEye", "Star.WonderCraft", "Star.WonderCraftClassical", "Star.EpicAndSong", "Star.LordsOath", "Star.Heraldry" ] },
   {
    "Civ": 0,
    "Unlock": [
@@ -18,8 +18,7 @@
     "Star.Inst.Treasury", "Star.Tax",
     "Star.PolearmAndPlate",
     "Star.WarriorsHall",
-    "Star.StoneWall"
-   ]
+    "Star.StoneWall", "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship", "Star.TreasureDream", "Star.TempleFire", "Star.Revelation", "Star.Cultivation", "Star.SkyEye", "Star.WonderCraft", "Star.WonderCraftClassical", "Star.EpicAndSong", "Star.LordsOath", "Star.Heraldry" ]
   }
  ],
  "Cities": [

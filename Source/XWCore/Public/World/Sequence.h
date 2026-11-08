@@ -51,21 +51,6 @@ struct FItemInstance;
  * ============================================================================
  */
 
-/** ⭐ 三种试炼 —— ⚠️ 它们是**神谕任务的一种**（用户 2026-09-04 定） */
-enum class ETrial : uint8
-{
-	Saint = 0,      // 圣徒试炼
-	Angel,          // 天使试炼
-	QuasiGod,      // 准神试炼
-
-	Num
-};
-
-
-/** ⚠️ 升到这一级要先过哪个试炼。⭐ 低序列不需要 —— 返回 `ETrial::Num` */
-XWCORE_API ETrial GetRequiredTrial(ESequenceRank Rank);
-
-
 /** 突破失败的原因 —— ⭐ 每一条都要说得出人话 */
 enum class EBreakthroughResult : uint8
 {
@@ -75,10 +60,7 @@ enum class EBreakthroughResult : uint8
 	AtMaxRank,
 	NotEnoughDivinity,  // ⚠️ 体内神性不够
 	NotEnoughReason,    // ⚠️ 理性不够
-	TrialNotPassed,     // ⏳ 高序列要先过试炼
 	QuotaFull,          // ⚠️ 这条途径的这一级名额满了
-	NeedsTrait,         // ⭐⭐ 准神必须容纳一份特质
-	NoTraitAvailable,   // ⚠️ 一份可抢的特质都没有（没有古神就没有特质）
 	NotOpenYet,         // 这一阶的晋升还没开放（配方表里没有；远古只有凡人 → 初阶）
 	NoFaith,            // 没有主信的神（晋升信徒要有信仰；重做落地 3c-2c）
 	NotAtShrine,        // 人不是这座城的市民，也不在祭坛所在区域的格上
@@ -93,12 +75,13 @@ enum class EBreakthroughResult : uint8
 	GazerNotBelieved,   // 被别的神注视过，但主信的不是那位：要先改信（主教，3c-2c）
 	GodSkillTaken,      // 这条神赐已经有人持有（同途径的主教及以上一人一条，第 5 步 5j 用户定）
 	NoWonder,           // 这座城没有本途径、没人绑的构筑神迹（天使，第 6 步 6c）
+	RiteNotOpen,        // 本国还没结这一阶的果实，晋升仪式没开放（2.0 落地 B6-5）
+	NotChosen,          // 准神：没被本途径的神挑中（2.0 落地 B6-7）
 
 	Num
 };
 
 XWCORE_API const TCHAR* GetBreakthroughResultName(EBreakthroughResult Result);
-
 
 /** 序列晋升的可调参数。⏳ 全是占位数值 */
 struct FSequenceParams
@@ -143,7 +126,6 @@ struct FSequenceParams
 	float MythicFormReasonPerTurn = 4.0f;
 };
 
-
 /** 晋升吃安抚物给的四维（ER-6-11g a，数值在 `Params.csv` 的 Promotion 段；规则见资源表 §三） */
 struct FPromotionParams
 {
@@ -168,7 +150,6 @@ struct FPromotionParams
 	int32 OvertierMaxPieces;
 };
 
-
 namespace XWSequence
 {
 	/** ⭐ 这条途径上有几个这一级的人 —— ⚠️ **按途径数，不是按文明**（用户定） */
@@ -179,24 +160,9 @@ namespace XWSequence
 	XWCORE_API bool HasQuotaOnPathway(const FXWWorld& World, FName Pathway,
 		ESequenceRank Rank);
 
-	/**
-	 * ⭐⭐ 能不能突破到下一级 —— ⚠️ 返回**具体原因**。
-	 *
-	 * ⭐ 「升不上去」和「准神已经有一个了」对玩家是完全不同的两句话。
-	 */
-	XWCORE_API EBreakthroughResult CanBreakThrough(FPersonHandle Person,
-		const FXWWorld& World);
+	
 
-	/**
-	 * ⭐⭐ **突破** —— 把 M6.3-3 铺到门口的那条路推开。
-	 *
-	 * ```
-	 * 消耗神性 → 改 Rank → ⭐ 授予该级三个途径技能
-	 * ```
-	 *
-	 * ⚠️ 准神还要**容纳一份特质** —— 见 `BreakThroughToQuasiGod`。
-	 */
-	XWCORE_API EBreakthroughResult BreakThrough(FPersonHandle Person, FXWWorld& World);
+	
 
 	/** 途径的主属性：占比最高的 PrimaryAttributeCount 个（一样高按属性序） */
 	XWCORE_API void GetPathwayPrimaryAttributes(FName Pathway, TArray<EAttribute>& Out);
@@ -270,68 +236,35 @@ namespace XWSequence
 		FName GodSkill, const TArray<FItemHandle>& Appeasements);
 
 	/**
-	 * ⭐⭐ 突破成准神，并**容纳指定的那份特质**。
-	 *
-	 * ⚠️ 跨得**远**的途径会半疯（⭐ 相邻的不会）—— 复用 M6.3-4 的 `ContainFrom`。
-	 * ⭐ 犹格万能兼容，不受限。
-	 *
-	 * @param Trait ⭐ 要容纳的那一份（⚠️ M7.6 起是**道具句柄**，不是下标）
+	 * 神挑（2.0 落地 B6-7，世界构造第十节第 6 条、第十五节第 6 条）：每年每位旧日（不含犹格：门之钥的准神只有主角）在本途径的天使里
+	 * 挑被它注视最深的那位（关系网络里「注视度」最高，同样高按登记序），写进关系网络「被挑中」（神 → 人，一位神一个）；
+	 * 这条途径的准神名额满了就不挑。挑完试一次容纳仪式（`TryContain`）
 	 */
-	XWCORE_API EBreakthroughResult BreakThroughToQuasiGod(FPersonHandle Person,
-		FItemHandle Trait, FXWWorld& World);
+	XWCORE_API void TickGodPick(FXWWorld& World);
 
+	/** 这位神现在挑中的人（没有 → 空） */
+	XWCORE_API FPersonHandle GetChosenOf(const FXWWorld& World, FGodHandle God);
 
+	/**
+	 * 容纳仪式能不能办（2.0 落地 B6-7）：他是天使、被本途径的神挑中、本国结了准神的果实、名额没满、
+	 * 身上带的或首都国库里有晋升表天使那一行要的安抚物（神话 2 件，种类不同）。OutLeaves 填要吃的那几件（按道具登记序挑）
+	 */
+	XWCORE_API EBreakthroughResult CanContain(const FXWWorld& World, FPersonHandle Person, TArray<FItemHandle>* OutLeaves = nullptr);
+
+	/** 办容纳仪式：吃掉那几件（凝固的理性转进理性容量，守恒）、升准神；称号是途径的特质名（人物词条现算显示） */
+	XWCORE_API EBreakthroughResult TryContain(FXWWorld& World, FPersonHandle Person);
+
+	
 
 	/** ⭐ 每回合结算神话形态的代价 */
 	XWCORE_API void TickMythicForms(FXWWorld& World);
 
-	/**
-	 * ⚠️⚠️ 一个人死了 —— ⭐ 他容纳的特质**回到"可抢"**（用户 2026-09-04 定）。
-	 *
-	 * ⭐⭐ 于是「**杀掉对方的准神来抢特质**」成立了 ——
-	 *    准神因此变成全场最高价值的目标。
-	 */
-	XWCORE_API int32 ReleaseTraitsOf(FPersonHandle Person, FXWWorld& World);
+	
 
-	/**
-	 * ⭐⭐ 一个人**被杀**了 —— 他身上的特质**转给杀死者**（M7.5，用户定：乙）。
-	 *
-	 * > 用户原话：「**杀死者直接获得** —— 不会接不住，因为特质不用立即使用，
-	 * >   可以作为道具，像安抚物一样进道具栏和首都国库」
-	 *
-	 * ⭐⭐ **拿到 ≠ 容纳**：转过去的是 `Carrier`（道具栏），不是 `Holder`（容纳）——
-	 *    ⚠️ 所以杀死者**不必是准神**，⭐ 他只要拿得走那件东西。
-	 *
-	 * ⭐ 于是「杀掉对方的准神」第一次变成**任何人都做得到**的事：
-	 *    ⚠️ 它值钱不是因为难杀，是因为**他身上有东西**。
-	 *
-	 * @return 转走了几份
-	 */
-	XWCORE_API int32 TransferTraitsTo(FPersonHandle From, FPersonHandle To,
-		FXWWorld& World);
+	
 
+	
 
-	/**
-	 * ⭐⭐ 这个人**够得着**这份特质吗（M7.5）——
-	 * ⚠️ 「容纳」的前置从此不再是"世上有一份没人要的"。
-	 *
-	 * ```
-	 * 在他手上（Carrier）              ⭐ 够得着
-	 * 在他文明的城里（StoredIn）       ⭐ 够得着
-	 * 完全无主（谁都没拿）             ⭐ 够得着 —— ⏳ 捡起来这个动作还没有（🔗 M7.6）
-	 * 在别人手上 / 别人城里            ⚠️ 够不着 —— ⭐ **想要就去抢**
-	 * ```
-	 */
-	XWCORE_API bool CanReachTrait(FPersonHandle Person, FItemHandle Trait,
-		const FXWWorld& World);
-
-	/**
-	 * ⭐⭐ 找一份这个人**够得着**的特质（M7.6）。
-	 *
-	 * ⚠️ 按注册表槽位序取第一份 —— ⭐ 确定性。
-	 * ⭐ AI 突破成准神时用它；⚠️ 找不到就说明这个文明还没有特质可用。
-	 */
-	XWCORE_API FItemHandle FindReachableTrait(FPersonHandle Person,
-		const FXWWorld& World);
+	
 
 }

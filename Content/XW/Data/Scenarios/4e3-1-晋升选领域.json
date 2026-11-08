@@ -2,6 +2,7 @@
  "Name": "4e3-1 晋升选领域：司祭被主信的神注视过才能升主教；选别的途径的领域报 WrongGodSkill，选本途径的领域（长眠无醒殿）进神赐槽（第 3 格）；进入交战展开（敌人智力降、每回合开始的触发器装上）；交战中改信掉回司祭、神赐槽清空，下一回合领域挂出去的效果和自己的触发器都收掉",
  "Systems": [ "OUTER.Skills", "AGENT.Sequence" ],
  "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship", "Star.TreasureDream", "Star.TempleFire", "Star.Revelation", "Star.Cultivation" ] }, { "Civ": 1, "Unlock": [ "Star.Stargazer", "Star.Preaching", "Star.PrayerWay", "Star.GroveWhisper", "Star.Apprenticeship", "Star.TreasureDream", "Star.TempleFire", "Star.Revelation", "Star.Cultivation" ] } ],
  "CivGods": { "0": "Path.Slumber", "1": "Path.Yellow" },
  "AlwaysFire": true,
  "FixedRoll": 0.345,

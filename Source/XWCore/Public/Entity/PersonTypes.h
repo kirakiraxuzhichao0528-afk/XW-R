@@ -564,14 +564,6 @@ struct FPerson
 	 */
 	FName MaddenedBy;
 
-	/**
-	 * ⏳ 已通过的试炼（`ETrial` 的整数值，M6.5）。
-	 *
-	 * ⚠️ 试炼**是神谕任务的一种**（用户 2026-09-04 定）——
-	 *    ⭐ 任务本体在 M11，难度由**神的态度**决定（M10 的 LLM）。
-	 *    ⏳ 这里只存"过没过"这个标记。
-	 */
-	TSet<uint8> PassedTrials;
 
 	/**
 	 * ⭐⭐ 准神的**神话生物形态**展开着（M6.5，用户定：可切换 + 有代价）。
@@ -750,7 +742,6 @@ struct FPerson
 		Ar << Person.QueueReturnTile;
 		Ar << Person.bMaddened;
 		Ar << Person.MaddenedBy;
-		XWArchive::SerializeSorted(Ar, Person.PassedTrials);
 		Ar << Person.bMythicFormActive;
 		Ar << Person.WoundedTroops;   // ⭐ 伤兵池（2026-09-19 阶段 5）
 		Ar << Person.AttacksLeft;     // ⭐ 2026-09-27（ER-6-11d d1-b）—— 35 → 36

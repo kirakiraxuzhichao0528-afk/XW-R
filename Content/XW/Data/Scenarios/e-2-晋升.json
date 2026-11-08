@@ -5,6 +5,7 @@
   "AGENT.Sequence"
  ],
  "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.Preaching" ] }, { "Civ": 1, "Unlock": [ "Star.Stargazer", "Star.Preaching" ] } ],
  "RuleAI": true,
  "CivGods": {
   "0": "Path.Slumber"
