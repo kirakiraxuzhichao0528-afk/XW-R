@@ -2,6 +2,7 @@
 
 #include "Render/XWMapRenderer.h"
 #include "Algo/Reverse.h"
+#include "World/BuildingTiles.h"
 #include "World/LandmarkTypes.h"
 
 #include "Hex/HexGrid.h"
@@ -1149,11 +1150,54 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			}
 			return nullptr;
 		};
-		static const FName BaseToken(TEXT("Base"));
 		const FXWMapModelRow* PathRow = XWMapModels::Find(TEXT("Path"), FName(TEXT("Default")));
 
-		// 区域（BV-6；画风重做 G-5 起一格一座主体：建了哪一档的楼，整座换成那一档；医院、教义、政体这类挂件长在主体上，
-		// 建模时已摆在主体的位置上，格心摆、不另给偏移）
+		// 一格一栋（2.0 落地 B5；画风重做 G-5 起一格一座主体）：城心画内城主体（人口档）+ 平台基 + 首都的王座；每格楼按它这条线、这一级挑主体
+		auto PlacePaths = [&](int32 Tile, FCivilizationHandle Civ, const TCHAR* Prefix, bool bVisible)
+		{
+			// 楼格之间的小路（画风重做，用户 2026-11-02 定）：挨着的那格也是楼（城心算），朝它铺半截碎石路，两边的半截在格边中点对上。
+			// 模型沿 three.js 的 +Z 铺（导进来是 UE 的 +Y），转到朝邻格的方向：把 +Y 转到 (dx, dy) 的 Yaw = atan2(-dx, dy)
+			if (!PathRow) { return; }
+			for (int32 D = 0; D < 6; ++D)
+			{
+				const int32 Nb = MapRef.GetGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));
+				if (Nb == INDEX_NONE || (!InWorld.GetDistricts().HasDistrictAt(Nb) && !InWorld.IsCityCenter(Nb))) { continue; }
+				const FVector2D Dir = DirOf(D);
+				PlaceMesh(PathRow->Model, Tile, FVector2D::ZeroVector, FMath::RadiansToDegrees(FMath::Atan2(-Dir.X, Dir.Y)), PathRow->Scale, Civ, Prefix, bVisible);
+			}
+		};
+		{
+			TArray<FCityHandle> AllCities;
+			InWorld.GetCities().GetAllCities(AllCities);
+			for (FCityHandle CityHandle : AllCities)   // 槽位序：确定
+			{
+				const FCity* OwnerCity = InWorld.GetCities().Find(CityHandle);
+				if (!OwnerCity || OwnerCity->CenterTile == INDEX_NONE) { continue; }
+				const int32 Tile = OwnerCity->CenterTile;
+				HideDecorOnTile(Tile);   // 内城格不留地貌装饰
+				int32 PopTier = 1;
+				for (int32 I = 0; I < CityTierPopulation.Num(); ++I)
+				{
+					if (OwnerCity->GetPopulation() >= CityTierPopulation[I]) { PopTier = I + 1; }
+				}
+				if (const FXWMapModelRow* Body = CityBodyFor(Tile, PopTier))
+				{
+					PlaceMesh(Body->Model, Tile, FVector2D::ZeroVector, Body->Yaw, Body->Scale, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
+				}
+				if (const FXWMapModelRow* BaseRow = XWMapModels::Find(TEXT("Base"), FName(TEXT("CityCenter"))))
+				{
+					PlaceMesh(BaseRow->Model, Tile, FVector2D::ZeroVector, BaseRow->Yaw, BaseRow->Scale, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
+				}
+				if (OwnerCity->bIsCapital)   // 王座是首都本身（不占格）：照人口档挑那一行
+				{
+					if (const FXWMapModelRow* Row = XWMapModels::FindBuilding(XWBuildingTiles::GetPalaceId(), PopTier); Row && Row->Models.Num() > 0)
+					{
+						PlaceMesh(Row->Model, Tile, FVector2D(Row->OffsetX, Row->OffsetY), Row->Yaw, Row->Scale, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
+					}
+				}
+				PlacePaths(Tile, OwnerCity->Civilization, TEXT("City_"), bCityMarkersVisible);
+			}
+		}
 		TArray<FDistrictHandle> Districts;
 		InWorld.GetDistricts().GetAllDistricts(Districts);
 		for (FDistrictHandle Handle : Districts)
@@ -1161,83 +1205,19 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			const FDistrict* District = InWorld.GetDistricts().Find(Handle);
 			if (!District || District->TileIndex == INDEX_NONE) { continue; }
 			const int32 Tile = District->TileIndex;
-			HideDecorOnTile(Tile);   // 区域格、内城格不留地貌装饰
+			HideDecorOnTile(Tile);   // 楼格不留地貌装饰
 			const FCity* OwnerCity = InWorld.GetCities().Find(District->City);
 			const FCivilizationHandle Civ = OwnerCity ? OwnerCity->Civilization : FCivilizationHandle();
-			const bool bCenter = District->Type == EDistrictType::CityCenter;
-			const bool bVisible = bCenter ? bCityMarkersVisible : bDistrictMarkersVisible;
-			const TCHAR* Prefix = bCenter ? TEXT("City_") : TEXT("District_");
-			const FName TypeId(GetDistrictTypeId(District->Type));
-
-			// 档：建了的楼里 Tier 最高的那栋（神的特色楼可以带自己的主体）；内城的档是人口档（王座在人口 3 档起换高屋顶那件）
-			int32 Tier = 0;
-			const FXWMapModelRow* TierRow = nullptr;
-			TSet<FName> Hidden;
-			for (const FDistrictBuilding& B : District->Buildings)
+			// 主体：这一栋自己有模型就用它；没有就按这条线（`MapModels.csv` 的 District 行，Id 是线）和这一档找，没有这一档往低档找
+			const FXWMapModelRow* Own = XWMapModels::FindBuilding(District->Building);
+			const FXWMapModelRow* Body = Own && Own->Models.Num() > 0 ? Own
+				: XWMapModels::FindDistrict(District->GetLine(), Own && Own->Tier > 0 ? Own->Tier : District->GetLevel(), FName());
+			if (!Body) { WarnOnce(District->Building.ToString(), TEXT("no body in the table")); }
+			if (!Body || !PlaceMesh(Body->Model, Tile, FVector2D::ZeroVector, Body->Yaw, Body->Scale, Civ, TEXT("District_"), bDistrictMarkersVisible))
 			{
-				const FXWMapModelRow* Row = XWMapModels::FindBuilding(B.Id);
-				if (!Row) { WarnOnce(B.Id.ToString(), TEXT("not in the table")); continue; }
-				if (Row->Tier > Tier) { Tier = Row->Tier; TierRow = Row; }
+				Put(DistrictMarkers, Tile, Ground(Tile), 0.5f);
 			}
-			if (bCenter)
-			{
-				Tier = 1;
-				TierRow = nullptr;
-				for (int32 I = 0; I < CityTierPopulation.Num(); ++I)
-				{
-					if (OwnerCity && OwnerCity->GetPopulation() >= CityTierPopulation[I]) { Tier = I + 1; }
-				}
-			}
-			for (const FDistrictBuilding& B : District->Buildings)
-			{
-				if (const FXWMapModelRow* Row = XWMapModels::FindBuilding(B.Id, Tier)) { Hidden.Append(Row->Hides); }
-			}
-
-			// 主体：内城按人口档与地形；别的区域按档与神的途径
-			const FXWMapModelRow* Body = nullptr;
-			if (bCenter)
-			{
-				Body = CityBodyFor(Tile, Tier);
-			}
-			else
-			{
-				Body = TierRow && TierRow->Models.Num() > 0 ? TierRow : XWMapModels::FindDistrict(TypeId, Tier, District->Pathway);
-			}
-			if (!Body) { WarnOnce(TypeId.ToString(), TEXT("no body in the table")); }
-			if (!Body || !PlaceMesh(Body->Model, Tile, FVector2D::ZeroVector, Body->Yaw, Body->Scale, Civ, Prefix, bVisible))
-			{
-				if (!bCenter) { Put(DistrictMarkers, Tile, Ground(Tile), 0.5f); }
-			}
-
-			// 区域的底（内城的平台基）：建了 Hides 写 Base 的楼（城墙）就换成那栋自己的
-			if (!Hidden.Contains(BaseToken))
-			{
-				if (const FXWMapModelRow* BaseRow = XWMapModels::Find(TEXT("Base"), TypeId))
-				{
-					PlaceMesh(BaseRow->Model, Tile, FVector2D::ZeroVector, BaseRow->Yaw, BaseRow->Scale, Civ, Prefix, bVisible);
-				}
-			}
-
-			// 挂件：建了的楼里有模型、不是这一档主体的；按区域现在的档挑行
-			for (const FDistrictBuilding& B : District->Buildings)
-			{
-				const FXWMapModelRow* Row = XWMapModels::FindBuilding(B.Id, Tier);
-				if (!Row || Row == Body || Row->Models.Num() == 0 || Row->Tier >= 0 || Hidden.Contains(Row->Id)) { continue; }
-				PlaceMesh(Row->Model, Tile, FVector2D(Row->OffsetX, Row->OffsetY), Row->Yaw, Row->Scale, Civ, Prefix, bVisible);
-			}
-
-			// 区域之间的小路（画风重做，用户 2026-11-02 定）：挨着的那格也是区域（内城算），朝它铺半截碎石路，两边的半截在格边中点对上。
-			// 模型沿 three.js 的 +Z 铺（导进来是 UE 的 +Y），转到朝邻格的方向：把 +Y 转到 (dx, dy) 的 Yaw = atan2(-dx, dy)
-			if (PathRow)
-			{
-				for (int32 D = 0; D < 6; ++D)
-				{
-					const int32 Nb = MapRef.GetGrid().GetNeighbor(Tile, static_cast<EHexDirection>(D));
-					if (Nb == INDEX_NONE || !InWorld.GetDistricts().Find(InWorld.GetDistricts().GetDistrictAt(Nb))) { continue; }
-					const FVector2D Dir = DirOf(D);
-					PlaceMesh(PathRow->Model, Tile, FVector2D::ZeroVector, FMath::RadiansToDegrees(FMath::Atan2(-Dir.X, Dir.Y)), PathRow->Scale, Civ, Prefix, bVisible);
-				}
-			}
+			PlacePaths(Tile, Civ, TEXT("District_"), bDistrictMarkersVisible);
 		}
 
 		UpdateTerrainDistrictsAndSeason(InWorld);   // 区域格的土、地表四季（画风重做）
@@ -1292,7 +1272,8 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 				if (!City) { continue; }
 				for (const FProductionItem& Item : City->ProductionQueue)
 				{
-					if (Item.Type != EProductionItemType::District && Item.Type != EProductionItemType::Wonder) { continue; }
+					if (Item.Type != EProductionItemType::Building && Item.Type != EProductionItemType::Wonder) { continue; }
+					if (Item.Type == EProductionItemType::Building && InWorld.GetDistricts().HasDistrictAt(Item.TargetTile)) { continue; }   // 原地升级的不画工地
 					if (Item.TargetTile == INDEX_NONE || Placed.Contains(Item.TargetTile)) { continue; }
 					Placed.Add(Item.TargetTile);
 					const float Progress = Item.ProductionCost > 0.0f ? FMath::Clamp(Item.AccumulatedProduction / Item.ProductionCost, 0.0f, 1.0f) : 0.0f;
@@ -3685,6 +3666,15 @@ void AXWMapRenderer::UpdateTerrainDistrictsAndSeason(const FXWWorld& InWorld)
 	{
 		const FDistrict* D = InWorld.GetDistricts().Find(Handle);
 		if (D && Pixels.IsValidIndex(D->TileIndex)) { Pixels[D->TileIndex].R = 255; }
+	}
+	{
+		TArray<FCityHandle> CenterCities;   // 城心不再记楼格（2.0 落地 B5），照样铺土
+		InWorld.GetCities().GetAllCities(CenterCities);
+		for (FCityHandle Handle : CenterCities)
+		{
+			const FCity* C = InWorld.GetCities().Find(Handle);
+			if (C && Pixels.IsValidIndex(C->CenterTile)) { Pixels[C->CenterTile].R = 255; }
+		}
 	}
 	// 领土边界（画风重做「甲 · 染边」）：G = 归哪个文明的配色 + 1，B = 六条边里哪几条是边界（位序 EHexDirection，同格子信息图的临水边）。
 	// 边界 = 邻格是图边、无主或别的文明（同文明的城之间不画，同原来的色条）

@@ -5,7 +5,6 @@
 #include "Core/XWData.h"
 #include "Entity/CivilizationTypes.h"
 #include "Misc/DefaultValueHelper.h"
-#include "Entity/DistrictTypes.h"
 #include "Progress/ProgressTypes.h"
 #include "World/YieldTypes.h"
 #include "Core/XWText.h"
@@ -21,7 +20,7 @@ namespace
 	TMap<FString, TMap<FName, float>>& Storage() { static TMap<FString, TMap<FName, float>> Table; return Table; }
 	bool& Loaded() { static bool b = false; return b; }
 
-	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("ResearchEffect"), TEXT("YieldWeight"), TEXT("DistrictPriority"), TEXT("Threshold") };
+	const TCHAR* const Kinds[] = { TEXT("ResearchUnlock"), TEXT("ResearchBonus"), TEXT("ResearchEffect"), TEXT("YieldWeight"), TEXT("LinePriority"), TEXT("Threshold") };
 	const TCHAR* const Thresholds[] = { TEXT("BargainGiftCost"), TEXT("BargainPromiseCost"), TEXT("BargainOtherCost"), TEXT("RescriptDistrustWeight"), TEXT("RescriptJealousLine"), TEXT("RescriptMarriageBase"), TEXT("RescriptMarriageWarmth"), TEXT("ReliefRichShare"), TEXT("ReliefPoorWill"), TEXT("RescriptPlanBase"), TEXT("RescriptPlanRationality"), TEXT("RescriptForeignNoWill"), TEXT("SchemeConvertShare"), TEXT("RescriptDefaultWill"), TEXT("DefiedBadness"), TEXT("RewardFondLine"), TEXT("RewardLargeFondLine"), TEXT("WorthyOfficialValue"), TEXT("WorthyColdGraceLine"), TEXT("WorthyColdValue"), TEXT("FavorFondLine"), TEXT("UnfavorGrudgeLine"), TEXT("UnfavorDistrustLine"), TEXT("SummonFondLine"), TEXT("SummonDesireLine"), TEXT("DemoteHateLine"), TEXT("DemoteGrudgeLine"), TEXT("ExecuteGrudgeLine"), TEXT("ExecuteDefiedGrudgeLine"), TEXT("ImprisonGrudgeLine"), TEXT("DockPayHateLine"), TEXT("SecretMemorialGraceLine"), TEXT("PermitJealousLine"), TEXT("ForbidGrudgeLine"), TEXT("ForbidJealousLine"), TEXT("SeparateJealousLine"), TEXT("ArrangeAffectionLine"), TEXT("ReplaceHateLine"), TEXT("ReplaceGrudgeLine"), TEXT("EnfeoffFondLine"), TEXT("PrivyGrantShare"), TEXT("InspectDistrustLine"), TEXT("InspectHateLine"), TEXT("TrainingDivinityShare"), TEXT("TrainingDivinityMax"), TEXT("WatchDistrustLine"), TEXT("BribeGoldMargin"), TEXT("DeceiveHonorLine"), TEXT("LoanGoldShare"), TEXT("AidGoldShare"), TEXT("ForeignGoldMin"), TEXT("PressureGoldShare"), TEXT("MarriageAllianceDesireLine"), TEXT("RansomGoldMargin"), TEXT("PeaceWarWeariness"), TEXT("DelegationGoldReserve"), TEXT("RepairScore"), TEXT("WonderScore"), TEXT("HousingTightWeight"), TEXT("UnrestSerenityWeight"), TEXT("ExploreSiteMaxDistance"), TEXT("ExploreSiteMinChance"), TEXT("MaxExploreTeams"), TEXT("PromoteNeedExtraExplorers"), TEXT("PromoteNeedExtraMaps"), TEXT("NestClearCityDistance"), TEXT("GoalJobLean"), TEXT("GoalRisePromoteWish"), TEXT("PromotePairLook"), TEXT("EquipmentStockFloor"), TEXT("ImproveStrategicBonus"), TEXT("ImproveLuxuryBonus"), TEXT("GearEmptySlotReserve"), TEXT("CherishedStayDistance"), TEXT("ModelCandidatesShown"), TEXT("ModelPeoplePerAsk"),
 		TEXT("HousingLooseWeight"), TEXT("WallBonus"), TEXT("ProjectReserveMultiple"), TEXT("ResourceBonus"), TEXT("PurgeMaxRatio"),
 		TEXT("OutworkPopulationRatio"), TEXT("MinStayInCity"), TEXT("RetreatEnemyDistance"), TEXT("ImproveMinGain"), TEXT("WorkedTileBonus"), TEXT("BuildersPerCity"), TEXT("JobMaxWait"),
@@ -68,12 +67,6 @@ namespace
 				bool bYield = false;
 				for (int32 Y = 0; Y < (int32)EYieldType::Num; ++Y) { if (Key == GetYieldId((EYieldType)Y)) { bYield = true; } }
 				if (!bYield) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not a yield Id: ") + Key); continue; }
-			}
-			if (Kind == TEXT("DistrictPriority"))
-			{
-				bool bDistrict = false;
-				for (int32 D = 0; D < (int32)EDistrictType::Num; ++D) { if (Key == GetDistrictTypeId((EDistrictType)D)) { bDistrict = true; } }
-				if (!bDistrict) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is not a district Id: ") + Key); continue; }
 			}
 			if (Key.IsEmpty()) { OutErrors.Add(T.Where(Row, TEXT("Key")) + TEXT(" is empty")); continue; }
 			TMap<FName, float>& Section = Out.FindOrAdd(Kind);

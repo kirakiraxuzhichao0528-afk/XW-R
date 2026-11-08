@@ -62,7 +62,7 @@ namespace
 	{
 		const FDistrict* D = World.GetDistricts().Find(District);
 		const FName Smithing(TEXT("Craft.Smithing"));
-		return D && D->Specialists.ContainsByPredicate([&World, Smithing](FPersonHandle H) { return XWInterests::IsAdept(World, H, Smithing); });
+		return D && D->Workers.ContainsByPredicate([&World, Smithing](FPersonHandle H) { return XWInterests::IsAdept(World, H, Smithing); });
 	}
 }
 
@@ -134,7 +134,7 @@ ECraftCheck Check(const FXWWorld& World, FCityHandle CityHandle, FDistrictHandle
 	if (!CanCraftAt(World, District)) { return ECraftCheck::NoCraftBuilding; }
 
 	// 打造要有铁匠在岗（第 4 步 4d-2，用户定乙）：挂项目、做满结算都查，中途走了就等有人回来再结算
-	if (const FDistrict* D = World.GetDistricts().Find(District); !D || D->Specialists.Num() == 0) { return ECraftCheck::NoSmith; }
+	if (const FDistrict* D = World.GetDistricts().Find(District); !D || D->Workers.Num() == 0) { return ECraftCheck::NoSmith; }
 
 	// --- 安抚物：本文明首都库里的、不重复、同在一档（装备重核 6g-1，不能跨档）；个人出钱的：自己身上带的，或首都集市上挂着的（当场买，L9c 交易第二轮） ---
 	const FCraftRecipe R = GetRecipe(World, *Def, Order.Appeasements.Num() > 0 ? GetGearTier(World, Order) : EGearTier::Num);   // 凡品减料（G8）；凡品给装备表那么多件也认

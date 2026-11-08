@@ -110,6 +110,9 @@ struct FProductionTickResult
 	/** ⚠️ 完成时目标已失效（地被占了、区域被拆了）而作废的项 */
 	int32 InvalidatedCount = 0;
 
+	/** 完成的楼：世界层落地（`XWBuildingTiles::Build`，2.0 落地 B5） */
+	TArray<FProductionItem> FinishedBuildings;
+
 	/** 投满了的构筑神迹 —— 生产队列拿不到世界，交回世界层落地（2026-09-26） */
 	TArray<FProductionItem> FinishedWonders;
 
@@ -146,12 +149,9 @@ struct FProductionTickResult
 
 namespace XWProduction
 {
-	/** 造一个「建区域」的队列项，成本从表里查 */
-	XWCORE_API FProductionItem MakeDistrictItem(EDistrictType Type, int32 TargetTile);
 
-	/** 造一个「盖建筑」的队列项，成本从表里查 */
-	XWCORE_API FProductionItem MakeBuildingItem(FName BuildingId,
-		FDistrictHandle TargetDistrict);
+	/** 造一个「建楼 / 升级」的队列项（哪一格），成本从表里查 */
+	XWCORE_API FProductionItem MakeBuildingItem(FName BuildingId, int32 TargetTile);
 
 	/** 是不是同一项（种类、建筑 / 神迹 / 改良 Id、区域种类、目标格、目标区域都一样；进度、下单回合不算） */
 	XWCORE_API bool IsSameShelfItem(const FProductionItem& A, const FProductionItem& B);

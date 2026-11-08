@@ -1,6 +1,8 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/XWWorld.h"
+
+#include "World/BuildingTiles.h"
 #include "Entity/SequenceTable.h"
 
 #include "Core/XWDiag.h"
@@ -92,7 +94,6 @@ FXWWorld::FXWWorld()
 	YogStartParams = XWParams::Get<FYogStartParams>();
 	LoyaltyParams = XWParams::Get<FLoyaltyParams>();
 	SerenityParams = XWParams::Get<FSerenityParams>();
-	SpecialistParams = XWParams::Get<FSpecialistParams>();
 	CivBirthParams = XWParams::Get<FCivBirthParams>();
 	CombatParams = XWParams::Get<FCombatParams>();
 	MonsterParams = XWParams::Get<FMonsterParams>();
@@ -1084,37 +1085,15 @@ FGodHandle FXWWorld::FindGodOf(FCivilizationHandle Civilization) const
 	return Result;
 }
 
-FString FXWWorld::GetDistrictNameFor(FCivilizationHandle Civilization,
-	EDistrictType Type) const
-{
-	return FString(GetDistrictTypeName(Type));   // 神的专属区域 2026-11-08 删（D3-1）
-}
-
 FString FXWWorld::GetDistrictName(const FDistrict& District) const
 {
-	return FString(GetDistrictTypeName(District.Type));
-}
-
-FName FXWWorld::GetDistrictPathwayFor(FCivilizationHandle Civilization, EDistrictType Type) const
-{
-	return FName();   // 神的专属区域 2026-11-08 删（D3-1）
+	const FBuildingDef* Def = XWBuilding::Find(District.Building);
+	return Def ? Def->DisplayName : District.Building.ToString();
 }
 
 FString FXWWorld::DescribeProduction(FCityHandle City, const FProductionItem& Item) const
 {
-	const FCity* C = Cities.Find(City);
-	if (Item.Type != EProductionItemType::District || !C) { return Item.Describe(); }
-	return XWText::Fmt(TEXT("Production.AtTile"), TEXT("Name"), FText::FromString(GetDistrictNameFor(C->Civilization, Item.DistrictType)), TEXT("Tile"), XWText::Int(Item.TargetTile));
-}
-
-float FXWWorld::GetDistrictCostFor(FCivilizationHandle Civilization,
-	EDistrictType Type) const
-{
-	// ⚠️⚠️ 占位基准成本 —— 与 `XWProduction::MakeDistrictItem` 保持一致。
-	//    ⏳ 文明6 的区域成本随时代与已建区域数增长，那一层还没做。
-	float Cost = XWProduction::MakeDistrictItem(Type, INDEX_NONE).ProductionCost;
-
-	return Cost;
+	return Item.Describe();
 }
 
 FName FXWWorld::GetPathwayOf(FPersonHandle PersonHandle) const
@@ -1685,7 +1664,6 @@ float FXWWorld::ComputeCityHousing(FCityHandle CityHandle) const
 	// ⚠️ 宫殿的住房也在建筑那一份里 —— 别再单独加一次
 	float Housing = CityData->BaseHousing
 		+ XWModifiers::Apply(*this, FModifierTarget::OfCity(CityHandle), TEXT("Housing"), 0.0f)   // 建筑（3d-3 起走效果骨架）
-		+ Districts.GetCityDistrictHousing(CityHandle, GetMap())
 		+ GetCityImprovementHousing(CityHandle);   // 构筑神迹的住房 6a 起走效果骨架（上面那一项）
 
 	return Housing;
@@ -1733,38 +1711,24 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 	FYields Total = XWCityYields::ComputeCityYields(
 		City, Cities, GetMap(), FYieldTable::GetPlaceholder(), GrowthParams, Viewer);
 
-	// --- 区域：基础产出（相邻加成 2026-11-08 删，D3-3）---
-	{
-		TArray<FDistrictHandle> Handles;
-		Districts.GetDistrictsOf(City, Handles);
-		for (FDistrictHandle Handle : Handles)
-		{
-			if (const FDistrict* District = Districts.Find(Handle))
-			{
-				Total += XWDistrict::GetBaseYields(District->Type);
-			}
-		}
-	}
+	// --- 城心：每座城的基础金币（2.0 落地 B5：原区域表 CityCenter 一行；楼的基础产出写在楼表 Effects 里）---
+	Total.Values[(int32)EYieldType::Gold] += DistrictParams.CityCenterGold;
 
 	// --- 建筑（3d-3 起走效果骨架：`Buildings.csv` 的 Effects，含旧日方尖碑「全城不分心 +1 文化」）---
 	Total += XWModifiers::GetYields(*this, FModifierTarget::OfCity(City));
 
-	// --- ⭐⭐ 专家（M6.3-2a 补债）---
-	//
-	//   ⚠️⚠️ 在这一行之前，专家岗**从来没有产出过** ——
-	//      `SpecialistSlots` / `Specialists` / `AssignSpecialist` 从 M3.3 就都在，
-	//      ⭐ 但产出结算里一次都没提到它，上岗是**纯亏**。
-	//      ⚠️ 而这种错**不报错**：只是"派人上岗好像没什么用"。
-	Total += XWSpecialist::GetCityYields(Districts, City, SpecialistParams);
+	// --- 在楼里工作的人：每人加这一级楼的 `WorkerYields`（2.0 落地 B5-3、B5-11）---
 	{
-		int32 Working = 0;   // 在岗专家（与上面同口径：不超过槽位）
+		int32 Working = 0;   // 在楼里工作的人（不超过工作位）
 		TArray<FDistrictHandle> Ds;
 		Districts.GetDistrictsOf(City, Ds);
 		for (FDistrictHandle D : Ds)
 		{
 			const FDistrict* District = Districts.Find(D);
-			if (!District) { continue; }
-			const int32 Here = FMath::Min(District->Specialists.Num(), Districts.GetSpecialistSlots(D));
+			const FBuildingDef* Def = District ? XWBuilding::Find(District->Building) : nullptr;
+			if (!Def) { continue; }
+			const int32 Here = FMath::Min(District->Workers.Num(), Def->WorkerSlots);
+			for (int32 I = 0; I < Here; ++I) { Total += Def->WorkerYields; }
 			Working += Here;
 		}
 		for (int32 Y = 0; Working > 0 && Y < (int32)EYieldType::Num; ++Y)   // 效果骨架：每个专家的产出（教义 · 梦见石城的匠人，5c）
@@ -1855,36 +1819,6 @@ FYields FXWWorld::ComputeCivilizationYields(FCivilizationHandle Civ) const
 // ---------------------------------------------------------------------------
 // 区域
 // ---------------------------------------------------------------------------
-
-EDistrictPlacementResult FXWWorld::CanPlaceDistrict(FCityHandle City, int32 TileIndex,
-	EDistrictType Type) const
-{
-	return Districts.CanPlaceDistrict(City, TileIndex, Type,
-		Cities, GetMap(), GetGrid(), DistrictParams);
-}
-
-FDistrictHandle FXWWorld::PlaceDistrict(FCityHandle City, int32 TileIndex,
-	EDistrictType Type)
-{
-	const FDistrictHandle Placed = Districts.PlaceDistrict(City, TileIndex, Type,
-		Cities, GetMap(), GetGrid(), DistrictParams);
-	if (Placed.IsSet()) { ClearFeaturesUnderDistricts(); }
-	return Placed;
-}
-
-void FXWWorld::ClearFeaturesUnderDistricts()
-{
-	TArray<FDistrictHandle> All;
-	Districts.GetAllDistricts(All);
-	for (const FDistrictHandle Handle : All)
-	{
-		const FDistrict* District = Districts.Find(Handle);
-		if (District && GetMap().GetTile(District->TileIndex).Feature != EFeatureType::None)
-		{
-			GetMapMutable().SetFeature(District->TileIndex, EFeatureType::None);
-		}
-	}
-}
 
 FCityHandle FXWWorld::FoundCityAt(int32 TileIndex, FCivilizationHandle Civ,
 	const FString& CityName, FPersonHandle Founder)
@@ -2109,7 +2043,13 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 				Cities, Districts, GetMap(), GetGrid(), DistrictParams,
 				XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("WonderProductionPct")).Percent);
 
-		if (BuildResult.CompletedCount > 0) { ClearFeaturesUnderDistricts(); }   // 造好的区域清掉原来的地貌
+		for (const FProductionItem& Built : BuildResult.FinishedBuildings)   // 楼：新建或原地升级（2.0 落地 B5）
+		{
+			if (XWBuildingTiles::CanBuild(*this, CityHandle, Built.TargetTile, Built.BuildingId) == EDistrictPlacementResult::Ok)
+			{
+				XWBuildingTiles::Build(*this, CityHandle, Built.TargetTile, Built.BuildingId);
+			}
+		}
 
 		// ⭐ 构筑神迹投满了：交回世界层落地（全世界唯一、撤别城在建的、扩边）—— 2026-09-26，ER-6-9
 		for (const FProductionItem& Wonder : BuildResult.FinishedWonders)
@@ -2711,34 +2651,12 @@ void FXWWorld::TickTreasuries()
 
 void FXWWorld::GrantCityCenterAndPalace(FCityHandle City)
 {
+	// 城心不再记一格楼（2.0 落地 B5）：王座是首都本身（`XWBuildingTiles::CityHasBuilding`、`BuildingModifiers` 认首都），
+	// 这里只把城心原来的地貌清掉（用户 2026-10-23 定）
 	const FCity* CityData = Cities.Find(City);
-	if (!CityData)
+	if (CityData && GetMap().GetTile(CityData->CenterTile).Feature != EFeatureType::None && GetMap().GetTile(CityData->CenterTile).Feature != EFeatureType::Volcano)
 	{
-		return;
-	}
-
-	// ⚠️ 城市中心此前是**隐式**的：产出直接算在城市头上，
-	//    地图上并没有一个 FDistrict。但建筑必须挂在区域上，
-	//    宫殿又是一栋真实的建筑，所以城市中心得成为一个真的区域。
-	//
-	// ⚠️ 它不占人口名额（IsSpecialtyDistrict 里就没有它）。
-	FDistrict Center;
-	Center.Type = EDistrictType::CityCenter;
-	Center.TileIndex = CityData->CenterTile;
-	Center.City = City;
-
-	const FDistrictHandle CenterHandle = Districts.AddPrebuiltDistrict(MoveTemp(Center));
-	if (!CenterHandle.IsSet())
-	{
-		return;
-	}
-	ClearFeaturesUnderDistricts();   // 内城格清掉原来的地貌
-
-	// ⭐⭐ 首都自动获得宫殿（2026-08-31 用户定：「建城应该也直接有一个首都的宫殿」）。
-	//    宫殿带安抚物格子 —— 放进去的安抚物直接提供神性载量。
-	if (CityData->bIsCapital)
-	{
-		Districts.AddBuilding(CenterHandle, TEXT("Palace"));
+		GetMapMutable().SetFeature(CityData->CenterTile, EFeatureType::None);
 	}
 }
 
@@ -2822,11 +2740,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 /** 地块变了 → 周围的区域相邻加成标脏（魅力 L2a-5a 删了，这里只剩相邻加成） */
 void FXWWorld::OnTileChangedForAdjacency(int32 TileIndex, ETileChangeFlags Changes)
 {
-	// 区域相邻加成的缓存（2026-10-02 补：原来只在放区域时刷新，砍树、改地形、放神迹都不会重算）
-	if (EnumHasAnyFlags(Changes, ETileChangeFlags::AffectsAdjacency))
-	{
-		Districts.InvalidateAdjacencyNear(TileIndex, GetGrid(), 1);
-	}
+	// 区域相邻加成删了（D3-3），楼格没有相邻缓存（2.0 落地 B5）
 }
 
 const FAppearance& FXWWorld::GetOrRollAppearance(FPersonHandle Person)

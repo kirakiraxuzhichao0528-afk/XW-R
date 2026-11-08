@@ -15,7 +15,8 @@ class FXWWorld;
  * | --- | --- |
  * | `MinCenter:N` / `MaxCenter:N` | 离所在城的市中心至少 / 至多 N 格 |
  * | `NearCenter` | 挨着所在城的市中心 |
- * | `NearDistrict:<区域>+<区域>` | 挨着这几种区域之一 |
+ * | `NearBuilding:<楼线>+<楼线>` | 挨着这几条楼线之一（2.0 落地 B5：原 NearDistrict） |
+ * | `WithinFeature:<地貌>` | `District.WithinFeatureRadius` 格内有这种地貌（火山瞭望塔） |
  * | `NearResource:<资源>+<资源>` | 挨着这几种资源之一 |
  * | `NearImprovement:<改良>+<改良>` | 挨着这几种改良之一（被破坏的不算） |
  * | `River` | 这一格边上有河 |
@@ -28,7 +29,7 @@ class FXWWorld;
 struct FPlacementCond
 {
 	FName Kind;
-	/** 区域、资源、改良的 Id（`Near*`，几种用 + 连） */
+	/** 楼线、资源、改良、地貌的 Id（`Near*`、`WithinFeature`，几种用 + 连） */
 	TArray<FName> Names;
 	/** 格数（`MinCenter` / `MaxCenter`） */
 	int32 Number = 0;

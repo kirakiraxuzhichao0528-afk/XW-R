@@ -341,9 +341,10 @@ void TickServe(FXWWorld& World)
 		for (FDistrictHandle DH : Districts)
 		{
 			const FDistrict* D = World.GetDistricts().Find(DH);
-			if (!D || D->Type != EDistrictType::HolySite) { continue; }
+			const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
+			if (!Def || !Def->Tags.Contains(TEXT("Serve"))) { continue; }   // 侍奉：在带「侍奉」的楼里工作（祈祷殿、大圣堂；2.0 落地 B5：原圣地区域）
 			const int32 Step = ServeStep(CityHandle);
-			for (FPersonHandle H : D->Specialists)
+			for (FPersonHandle H : D->Workers)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (P && P->MainGod.IsSet()) { XWNetwork::AddCount(World, FNetNode::Of(H), FNetNode::Of(P->MainGod), SeqServedCounter, Step); Served.Add(H); }
@@ -359,10 +360,7 @@ void TickServe(FXWWorld& World)
 		const FCityHandle Capital = World.GetCities().GetCapitalOf(Civ);
 		const FPerson* P = World.GetEntities().FindPerson(King);
 		if (!P || !P->MainGod.IsSet() || !Capital.IsSet() || Served.Contains(King)) { continue; }
-		TArray<FDistrictHandle> Districts;
-		World.GetDistricts().GetDistrictsOf(Capital, Districts);
-		const bool bHolySite = Districts.ContainsByPredicate([&World](FDistrictHandle DH) { const FDistrict* D = World.GetDistricts().Find(DH); return D && D->Type == EDistrictType::HolySite; });
-		if (bHolySite) { XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(P->MainGod), SeqServedCounter, ServeStep(Capital)); }
+		if (World.GetDistricts().CityHasBuildingTag(Capital, TEXT("Serve"))) { XWNetwork::AddCount(World, FNetNode::Of(King), FNetNode::Of(P->MainGod), SeqServedCounter, ServeStep(Capital)); }
 	}
 }
 
@@ -381,13 +379,10 @@ namespace
 		for (FDistrictHandle DH : Districts)
 		{
 			const FDistrict* D = World.GetDistricts().Find(DH);
-			if (!D || !D->Specialists.Contains(Person)) { continue; }
-			if (D->Type == EDistrictType::HolySite) { Best = FMath::Max(Best, P.ServeCondense); }
-			for (const FDistrictBuilding& B : D->Buildings)
-			{
-				const FBuildingDef* Def = XWBuilding::Find(B.Id);
-				if (Def && Def->Tags.Contains(Cultivate)) { Best = FMath::Max(Best, P.CultivateCondense); }
-			}
+			if (!D || !D->Workers.Contains(Person)) { continue; }
+			const FBuildingDef* Def = XWBuilding::Find(D->Building);
+			if (Def && Def->Tags.Contains(TEXT("Serve"))) { Best = FMath::Max(Best, P.ServeCondense); }
+			if (Def && Def->Tags.Contains(Cultivate)) { Best = FMath::Max(Best, P.CultivateCondense); }
 		}
 		return Best;
 	}

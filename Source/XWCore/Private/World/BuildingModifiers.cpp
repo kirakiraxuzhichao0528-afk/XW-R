@@ -2,6 +2,8 @@
 
 #include "World/BuildingModifiers.h"
 
+#include "World/BuildingTiles.h"
+
 #include "Core/XWData.h"
 #include "Entity/PersonTypes.h"
 #include "Entity/EntityRegistry.h"
@@ -78,29 +80,32 @@ namespace
 		const FCityHandle City = bPerson ? CityForPerson(World, Target.Person) : (Target.Scope == EModifierScope::City ? Target.City : FCityHandle());
 		if (!City.IsSet()) { return; }
 		const EModifierScope Want = bPerson ? EModifierScope::Person : EModifierScope::City;
+		// 每格只算现在这一级（升级整行换，不和低级相加）；王座给首都（2.0 落地 B5：王座不占格）
+		TArray<FName, TInlineAllocator<24>> Ids;
+		const FCity* CityData = World.GetCities().Find(City);
+		if (CityData && CityData->bIsCapital) { Ids.Add(XWBuildingTiles::GetPalaceId()); }
 		const FDistrictRegistry& Districts = World.GetDistricts();
 		TArray<FDistrictHandle> Handles;
 		Districts.GetDistrictsOf(City, Handles);
 		for (FDistrictHandle Handle : Handles)
 		{
-			const FDistrict* District = Districts.Find(Handle);
-			if (!District) { continue; }
-			for (const FDistrictBuilding& Building : District->Buildings)
+			if (const FDistrict* District = Districts.Find(Handle)) { Ids.Add(District->Building); }
+		}
+		for (FName Id : Ids)
+		{
+			const TArray<FModifierEntry>* List = Entries().Find(Id);
+			if (!List) { continue; }
+			const FBuildingDef* Def = XWBuilding::Find(Id);
+			for (const FModifierEntry& E : *List)
 			{
-				const TArray<FModifierEntry>* List = Entries().Find(Building.Id);
-				if (!List) { continue; }
-				const FBuildingDef* Def = XWBuilding::Find(Building.Id);
-				for (const FModifierEntry& E : *List)
-				{
-					if (!Query.Wants(E.Effect)) { continue; }
-					const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
-					if (Effect && Effect->Scope != Want) { continue; }
-					FModifierHit& Hit = Out.AddDefaulted_GetRef();
-					Hit.SourceKind = BuildingSourceKind;
-					Hit.SourceId = Building.Id;
-					if (Query.bNames && Def) { Hit.SourceName = Def->DisplayName; }
-					Hit.Entry = E;
-				}
+				if (!Query.Wants(E.Effect)) { continue; }
+				const FModifierEffectDef* Effect = XWModifiers::FindEffect(E.Effect);
+				if (Effect && Effect->Scope != Want) { continue; }
+				FModifierHit& Hit = Out.AddDefaulted_GetRef();
+				Hit.SourceKind = BuildingSourceKind;
+				Hit.SourceId = Id;
+				if (Query.bNames && Def) { Hit.SourceName = Def->DisplayName; }
+				Hit.Entry = E;
 			}
 		}
 	}

@@ -28,7 +28,6 @@
 #include "Entity/BuildingTypes.h"
 #include "World/BuildingModifiers.h"
 #include "Entity/DistrictRegistry.h"
-#include "Entity/SpecialistTypes.h"
 #include "World/CityYields.h"
 #include "Algo/BinarySearch.h"
 #include "Algo/StableSort.h"
@@ -344,6 +343,8 @@ namespace
 	/** 产出按本国的产出权重折算（定了方针就按方针调，g5d） */
 	float YieldValue(const FYields& Y, const FCivilization* Civ) { return XWAIRules::WeightedYield(Y, Civ); }
 
+	float TileValue(const FXWWorld& World, int32 Tile, const FCivilization& Civ);
+
 	/** 排产：队列空了才排一项（用户定甲）。修复固定高分；建筑、区域、神迹按价值 ÷ 生产力花费 */
 	/** 排产的候选与估分（城主排产、营建献策共用，L4-8 从排产里拆出来）：按先后交给 Consider */
 	void ForEachProductionOption(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TFunctionRef<void(const FXWCommand&, float, const FString&)> Consider)
@@ -358,55 +359,62 @@ namespace
 		const bool bHousingTight = Obs.Population >= Obs.Housing - 1.0f;
 		const float HousingWeight = XWAIRules::GetThreshold(bHousingTight ? TEXT("HousingTightWeight") : TEXT("HousingLooseWeight"));
 		const FCityMorale Morale = XWSerenity::ComputeCityMorale(Obs.City, World);
-		const bool bUneasy = Morale.Level >= ESerenityLevel::Uneasy;   // 城不安（缺安宁）：安宁、娱乐类的建筑加分（第一版落地 L8c6-3，B8）
+		const bool bUneasy = Morale.Level >= ESerenityLevel::Uneasy;   // 城不安（缺安宁）：安宁、娱乐类的楼加分（第一版落地 L8c6-3，B8）
+		// 一栋楼值多少：自己的产出（按产出权重）+ 住房 + 这条线的基础分（`LinePriority`）+ 急需时城墙、安宁另加（2.0 落地 B5：楼一格一栋）
+		auto Score = [&](const FBuildingDef& Def, FString& Why) -> float
+		{
+			const float Line = XWAIRules::GetWeight(TEXT("LinePriority"), Def.Line, 0.0f, Civ);
+			float Value = YieldValue(XWBuildingModifiers::GetOwnYields(Def.Id), Civ) + XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("Housing")) * HousingWeight + Line;
+			Why = XWText::Fmt(TEXT("Rule.Why.BuildingValue"), TEXT("Building"), FText::FromString(Def.DisplayName), TEXT("Value"), XWText::Num(Value, 1));
+			if (bThreat && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("WallReduction")) > 0.0f)
+			{
+				Value += XWAIRules::GetThreshold(TEXT("WallBonus"), Civ);
+				Why += XWText::Str(TEXT("Rule.Why.NeedWalls"));
+			}
+			if (bHousingTight && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("Housing")) > 0.0f) { Why += XWText::Fmt(TEXT("Rule.Why.HousingTight"), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Housing"), XWText::Num(Obs.Housing)); }
+			if (const float Calm = XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("Serenity")); bUneasy && Calm > 0.0f)
+			{
+				Value += Calm * XWAIRules::GetThreshold(TEXT("UnrestSerenityWeight"), Civ);
+				Why += XWText::Fmt(TEXT("Rule.Why.CityUneasy"), TEXT("Level"), FText::FromString(GetSerenityLevelName(Morale.Level)));
+			}
+			return Value;
+		};
+
+		// 升级：本城每格楼的下一级（观察层已经试过能排）
 		for (const FXWCommand& C : Obs.Actions)
 		{
 			if (C.Verb != ECommandVerb::EnqueueBuilding) { continue; }
 			const FBuildingDef* Def = XWBuilding::Find(C.Id);
 			if (!Def || Def->ProductionCost <= 0.0f) { continue; }
-			float Value = YieldValue(XWBuildingModifiers::GetOwnYields(Def->Id), Civ) + XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("Housing")) * HousingWeight;
-			FString Why = XWText::Fmt(TEXT("Rule.Why.BuildingValue"), TEXT("Building"), FText::FromString(Def->DisplayName), TEXT("Value"), XWText::Num(Value, 1));
-			if (bThreat && XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("WallReduction")) > 0.0f)
-			{
-				Value += XWAIRules::GetThreshold(TEXT("WallBonus"), Civ);
-				Why += XWText::Str(TEXT("Rule.Why.NeedWalls"));
-			}
-			if (bHousingTight && XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("Housing")) > 0.0f) { Why += XWText::Fmt(TEXT("Rule.Why.HousingTight"), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Housing"), XWText::Num(Obs.Housing)); }
-			if (const float Calm = XWBuildingModifiers::GetOwnValue(Def->Id, TEXT("Serenity")); bUneasy && Calm > 0.0f)
-			{
-				Value += Calm * XWAIRules::GetThreshold(TEXT("UnrestSerenityWeight"), Civ);
-				Why += XWText::Fmt(TEXT("Rule.Why.CityUneasy"), TEXT("Level"), FText::FromString(GetSerenityLevelName(Morale.Level)));
-			}
-			Consider(C, Value / Def->ProductionCost, Why);
+			FString Why;
+			const float Value = Score(*Def, Why);
+			if (Value > 0.0f) { Consider(C, Value / Def->ProductionCost, Why); }
 		}
 
+		// 新楼：这座城还没有的线，格挑放弃得最少的（那一格原来的产出按产出权重最低），同分取格号小的
 		for (const FPlacementParts& Parts : Obs.DistrictSites)
 		{
-			const float DistrictCost = World.GetDistrictCostFor(City.Civilization, Parts.DistrictType);   // 神的专属区域半价（神的专属区域）
-			const FName Id(GetDistrictTypeId(Parts.DistrictType));
-			const float Base = XWAIRules::GetWeight(TEXT("DistrictPriority"), Id, 0.0f, Civ);
-			if (Base <= 0.0f || Parts.Tiles.Num() == 0) { continue; }
-			// 格子挑相邻加成最高的（按产出权重折算），同分取格号小的
-			int32 BestTile = INDEX_NONE;
-			float BestAdj = -1.0f;
+			const FBuildingDef* Def = XWBuilding::Find(Parts.Building);
+			if (!Def || Def->ProductionCost <= 0.0f || Parts.Tiles.Num() == 0 || !Civ) { continue; }
+			FString Why;
+			const float Value = Score(*Def, Why);
+			if (Value <= 0.0f) { continue; }
 			TArray<int32> Tiles = Parts.Tiles;
 			Tiles.Sort();
+			int32 BestTile = INDEX_NONE;
+			float BestLoss = TNumericLimits<float>::Max();
 			for (int32 Tile : Tiles)
 			{
-				FDistrict Probe;
-				Probe.Type = Parts.DistrictType;
-				Probe.TileIndex = Tile;
-				Probe.City = Obs.City;
-				const float Adj = 0.0f;   // 相邻加成 2026-11-08 删（D3-3）：取格号最小的那格
-				if (Adj > BestAdj) { BestAdj = Adj; BestTile = Tile; }
+				const float Loss = TileValue(World, Tile, *Civ);
+				if (Loss < BestLoss) { BestLoss = Loss; BestTile = Tile; }
 			}
 			FXWCommand C;
-			C.Verb = ECommandVerb::EnqueueDistrict;
+			C.Verb = ECommandVerb::EnqueueBuilding;
 			C.Issuer = Obs.Issuer;
 			C.City = Obs.City;
-			C.Id = Id;
+			C.Id = Def->Id;
 			C.Tile = BestTile;
-			Consider(C, Base / FMath::Max(1.0f, DistrictCost), XWText::Fmt(TEXT("Rule.Why.District"), TEXT("District"), FText::FromString(World.GetDistrictNameFor(City.Civilization, Parts.DistrictType)), TEXT("Base"), XWText::Num(Base), TEXT("Adjacency"), XWText::Num(BestAdj, 1)));
+			Consider(C, Value / Def->ProductionCost, Why);
 		}
 
 		const float WonderBase = XWAIRules::GetThreshold(TEXT("WonderScore"), Civ);
@@ -457,10 +465,10 @@ namespace
 				const FXWCommand* A = Obs.Actions.FindByPredicate([&I](const FXWCommand& X) { return X.Verb == ECommandVerb::EnqueueBuilding && X.Id == I.Id; });
 				if (A) { C = *A; bCan = true; }
 			}
-			else if (I.Kind == ECityPlanKind::District)
+			else if (I.Kind == ECityPlanKind::District)   // 规划里写了格的新楼（2.0 落地 B5：原「区域」）
 			{
-				C.Verb = ECommandVerb::EnqueueDistrict;
-				bCan = Obs.DistrictSites.ContainsByPredicate([&I](const FPlacementParts& P) { return FName(GetDistrictTypeId(P.DistrictType)) == I.Id && P.Tiles.Contains(I.Tile); });
+				C.Verb = ECommandVerb::EnqueueBuilding;
+				bCan = Obs.DistrictSites.ContainsByPredicate([&I](const FPlacementParts& P) { return P.Building == I.Id && P.Tiles.Contains(I.Tile); });
 			}
 			else if (I.Kind == ECityPlanKind::Wonder)
 			{
@@ -502,8 +510,12 @@ namespace
 			FCityPlanItem I;
 			I.Id = C.Id;
 			I.Tile = C.Tile;
-			if (C.Verb == ECommandVerb::EnqueueBuilding) { I.Kind = ECityPlanKind::Building; I.Tile = INDEX_NONE; }
-			else if (C.Verb == ECommandVerb::EnqueueDistrict) { I.Kind = ECityPlanKind::District; }
+			if (C.Verb == ECommandVerb::EnqueueBuilding)   // 有格的是新楼（规划写格），升级只写哪一栋
+			{
+				const FBuildingDef* Def = XWBuilding::Find(C.Id);
+				if (Def && Def->Level == 1) { I.Kind = ECityPlanKind::District; }
+				else { I.Kind = ECityPlanKind::Building; I.Tile = INDEX_NONE; }
+			}
 			else if (C.Verb == ECommandVerb::EnqueueWonder) { I.Kind = ECityPlanKind::Wonder; }
 			else { return; }   // 修复不进规划
 			All.Add({ I, Score });
@@ -3913,11 +3925,18 @@ namespace
 		return XWAIRules::WeightedYield(FYieldTable::GetPlaceholder().ComputeTileYields(World.GetMap(), Tile, &Civ.Progress), &Civ);
 	}
 
-	/** 一个在楼里工作的人在这种区域值多少：楼表 WorkerYields（含原每人 +1 信仰，D3-4），按产出权重 */
-	float SpecialistValue(const FXWWorld& World, EDistrictType Type, const FCivilization& Civ)
+	/** 一个在这栋楼里工作的人值多少：楼表 WorkerYields，按产出权重（2.0 落地 B5） */
+	float SpecialistValue(const FXWWorld& World, const FBuildingDef& Def, const FCivilization& Civ)
 	{
-		const FYields Y = XWSpecialist::GetYieldPerSpecialist(Type);
-		return XWAIRules::WeightedYield(Y, &Civ);
+		return XWAIRules::WeightedYield(Def.WorkerYields, &Civ);
+	}
+
+	/** 这格楼是不是侍奉的地方（带「侍奉」的楼：祈祷殿、大圣堂；2.0 落地 B5：原圣地区域） */
+	bool IsServePost(const FXWWorld& World, FDistrictHandle DH)
+	{
+		const FDistrict* D = World.GetDistricts().Find(DH);
+		const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
+		return Def && Def->Tags.Contains(TEXT("Serve"));
 	}
 
 	/** 本城领土里能耕、没人耕的格里最好的一格值多少（口径同市民分配；没有就 0） */
@@ -4022,9 +4041,10 @@ namespace
 		const FDistrict* D = World.GetDistricts().Find(DH);
 		if (!D) { return 0.0f; }
 		const FName Craft = XWBuildingPosts::GetPostCraft(World, DH);
-		if (XWSpecialist::AcceptsSpecialists(D->Type))
+		const FBuildingDef* Def = XWBuilding::Find(D->Building);
+		if (Def && !Def->WorkerYields.IsZero())
 		{
-			const float Value = SpecialistValue(World, D->Type, Civ);
+			const float Value = SpecialistValue(World, *Def, Civ);
 			// 铁匠（4d-2）：打造要有铁匠在岗——首都库里有安抚物时，工匠区岗位至少值 SmithPostValue
 			if (Craft == TEXT("Craft.Smithing") && CapitalHasAppeasement(World, CityHandle)) { return FMath::Max(Value, XWAIRules::GetThreshold(TEXT("SmithPostValue"))); }
 			return Value;
@@ -4062,13 +4082,8 @@ namespace
 	{
 		static const FName Cultivate(TEXT("Cultivate"));
 		const FDistrict* D = World.GetDistricts().Find(DH);
-		if (!D) { return false; }
-		for (const FDistrictBuilding& B : D->Buildings)
-		{
-			const FBuildingDef* Def = XWBuilding::Find(B.Id);
-			if (Def && Def->Tags.Contains(Cultivate)) { return true; }
-		}
-		return false;
+		const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
+		return Def && Def->Tags.Contains(Cultivate);
 	}
 
 	/** 修行与侍奉（L9c 神性与理性）：这座城里还没当专家的主教候选；圣地再看求注视、主神爱侍奉的司祭（市民名单序） */
@@ -4106,19 +4121,20 @@ namespace
 			TSet<FPersonHandle> LeftThisTurn;
 			for (FDistrictHandle DH : Posts)
 			{
-				const EDistrictType Type = World.GetDistricts().Find(DH)->Type;
+				const bool bServe = IsServePost(World, DH);
+				const FBuildingDef* PostDef = XWBuilding::Find(World.GetDistricts().Find(DH)->Building);
 				const float Value = PostValues[DH];
-				const bool bConvertHere = bConvert && Type == EDistrictType::HolySite;   // 皈依神启：圣地先给没有信仰的人
+				const bool bConvertHere = bConvert && bServe;   // 皈依神启：祈祷殿先给没有信仰的人
 
 				// 每个圣地留 1 个位给没主信的人（L9c 第三轮 3-3 乙）：专家里没有没主信的、位子全被等侍奉的人占着、城里又有没主信的人能来，最后一个等侍奉的让出来
 				auto HasFaithlessStaff = [&World](FDistrictHandle D)
 				{
-					return World.GetDistricts().Find(D)->Specialists.ContainsByPredicate([&World](FPersonHandle S) { const FPerson* X = World.GetEntities().FindPerson(S); return X && !X->MainGod.IsSet(); });
+					return World.GetDistricts().Find(D)->Workers.ContainsByPredicate([&World](FPersonHandle S) { const FPerson* X = World.GetEntities().FindPerson(S); return X && !X->MainGod.IsSet(); });
 				};
 				FPersonHandle YieldToFaithless;
 				if (bConvertHere && !HasFaithlessStaff(DH) && World.GetDistricts().GetFreeSpecialistSlots(DH) == 0)
 				{
-					const TArray<FPersonHandle>& Now = World.GetDistricts().Find(DH)->Specialists;
+					const TArray<FPersonHandle>& Now = World.GetDistricts().Find(DH)->Workers;
 					const FCity* City = World.GetCities().Find(CityHandle);
 					FString Unused;
 					if (City && Now.Num() > 0 && !Now.ContainsByPredicate([&World](FPersonHandle S) { return !NeedsService(World, S); })
@@ -4129,14 +4145,14 @@ namespace
 				}
 
 				// 离岗：空着的好地比当专家强；或圣地的专家已经有信仰、又有没信仰的人能接替
-				const TArray<FPersonHandle> Staff = World.GetDistricts().Find(DH)->Specialists;
+				const TArray<FPersonHandle> Staff = World.GetDistricts().Find(DH)->Workers;
 				for (FPersonHandle H : Staff)
 				{
 					const FCity* City = World.GetCities().Find(CityHandle);
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (!City || !P || P->bPostLocked) { continue; }   // 锁了岗的不离岗（L9c 神授）
-					if (Type == EDistrictType::HolySite && NeedsService(World, H) && H != YieldToFaithless) { continue; }   // 侍奉还没满：不离岗（L8c6-5），留给没主信的那一位除外
-					if ((Type == EDistrictType::HolySite || IsCultivatePost(World, DH)) && IsBishopCandidate(World, H)) { continue; }   // 主教候选在修行岗、圣地凝聚，不离岗（L9c 神性与理性排岗）
+					if (bServe && NeedsService(World, H) && H != YieldToFaithless) { continue; }   // 侍奉还没满：不离岗（L8c6-5），留给没主信的那一位除外
+					if ((bServe || IsCultivatePost(World, DH)) && IsBishopCandidate(World, H)) { continue; }   // 主教候选在修行岗、圣地凝聚，不离岗（L9c 神性与理性排岗）
 					FString Why;
 					const float Free = BestFreeTileValue(World, CityHandle, *City, *Civ);
 					if (Free - Value >= MinGain)
@@ -4165,8 +4181,8 @@ namespace
 					if (!City) { break; }
 					FString Why;
 					FPersonHandle Pick = bConvertHere && !HasFaithlessStaff(DH) ? FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why) : FPersonHandle();   // 留给没主信的那一位先（L9c 第三轮 3-3 乙）
-					if (!Pick.IsSet() && (Type == EDistrictType::HolySite || IsCultivatePost(World, DH))) { Pick = FindCultivator(World, *City, King, LeftThisTurn, Type == EDistrictType::HolySite); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Cultivate")); } }   // 主教候选先进修行岗、圣地；求注视、主神爱侍奉的先进圣地（L9c 神性与理性）
-					if (!Pick.IsSet() && Type == EDistrictType::HolySite) { Pick = FindServant(World, *City, King, LeftThisTurn); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Serve")); } }   // 只差侍奉的人先（L8c6-5）
+					if (!Pick.IsSet() && (bServe || IsCultivatePost(World, DH))) { Pick = FindCultivator(World, *City, King, LeftThisTurn, bServe); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Cultivate")); } }   // 主教候选先进修行岗、圣地；求注视、主神爱侍奉的先进圣地（L9c 神性与理性）
+					if (!Pick.IsSet() && bServe) { Pick = FindServant(World, *City, King, LeftThisTurn); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Serve")); } }   // 只差侍奉的人先（L8c6-5）
 					if (!Pick.IsSet() && bConvertHere) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why); }
 					if (!Pick.IsSet()) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, false, LeftThisTurn, Why); }
 					if (!Pick.IsSet()) { break; }
@@ -4175,7 +4191,8 @@ namespace
 					C.Issuer = Pick;
 					C.City = CityHandle;
 					C.Tile = World.GetDistricts().Find(DH)->TileIndex;
-					C.Reason = XWText::Fmt(TEXT("Rule.Why.Specialist"), TEXT("District"), FText::FromString(GetDistrictTypeName(Type)), TEXT("Specialist"), FText::FromString(XWSpecialist::GetSpecialistName(Type)), TEXT("Why"), FText::FromString(Why));
+					const FString PostName = PostDef ? PostDef->DisplayName : FString();
+					C.Reason = XWText::Fmt(TEXT("Rule.Why.Specialist"), TEXT("District"), FText::FromString(PostName), TEXT("Specialist"), FText::FromString(PostName), TEXT("Why"), FText::FromString(Why));
 					if (!IssueOne(World, Stats, C)) { LeftThisTurn.Add(Pick); }   // 被拒：这回合跳过他、试下一个，不再整个区域停下（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
 				}
 			}

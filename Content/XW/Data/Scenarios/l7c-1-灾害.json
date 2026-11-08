@@ -81,8 +81,7 @@
   { "Check": "Modifier", "City": "乙城", "Effect": "Yield.Food", "Flat": 32 },
   { "Do": "Disaster", "City": "乙城", "Kind": "Drought", "Expect": false },
 
-  { "Do": "District", "City": "甲二城", "Type": "HolySite", "Tile": [ 10, 15 ] },
-  { "Do": "Building", "City": "甲二城", "Building": "Shrine" },
+  { "Do": "Building", "City": "甲二城", "Building": "Shrine", "Tile": [10, 15] },
 
   { "Do": "SaveLoad" },
   { "Check": "Disaster", "City": "乙城", "Drought": true },

@@ -52,7 +52,6 @@ namespace XWParams
 
 XW_DECLARE_PARAMS(FCityFoundingParams)
 XW_DECLARE_PARAMS(FDistrictParams)
-XW_DECLARE_PARAMS(FSpecialistParams)
 XW_DECLARE_PARAMS(FMovementCostParams)
 XW_DECLARE_PARAMS(FRegimeParams)
 XW_DECLARE_PARAMS(FProgressParams)

@@ -26,9 +26,8 @@ struct FXWCityPanelEntry
 	bool bHasCommand = false;
 	FXWCommand Command;
 	FString Hint;
-	/** 区域、构筑神迹（A-8b）：点了进入放置模式；Command 填好动词、城、下令人、Id，格到时候再填 */
+	/** 新楼、构筑神迹（A-8b）：点了进入放置模式；Command 填好动词、城、下令人、Id，格到时候再填 */
 	bool bPlace = false;
-	EDistrictType PlaceDistrict = EDistrictType::CityCenter;
 	FName PlaceWonder;
 	/** 能放的格（观察层算好的） */
 	TArray<int32> PlaceTiles;

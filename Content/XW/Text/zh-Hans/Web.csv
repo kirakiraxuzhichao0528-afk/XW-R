@@ -229,7 +229,7 @@ Web.Edict.Tab.Foreign,外务
 Web.Edict.Tab.City,城务
 Web.Diplo.Edicts,对该国下令…
 Web.City.Edicts,对该城下令…
-Web.City.HousingLine,人口 {Pop} / 住房 {Housing}（基础 {Base} · 建筑 {Buildings} · 区域 {Districts} · 改良 {Improvements}）
+Web.City.HousingLine,人口 {Pop} / 住房 {Housing}（基础 {Base} · 建筑 {Buildings} · 改良 {Improvements}）
 Web.City.FoodLine,粮食：产出 {Produce} − 消耗 {Eat} = {Net}；储备 {Stock} / 人口增长需 {Need}
 Web.City.Condense,凝固理性：{Turns} 年 · 消耗 {Faith} 信仰 · 产出 {Pieces} 件理性之叶
 Web.City.Copy,抄录图纸

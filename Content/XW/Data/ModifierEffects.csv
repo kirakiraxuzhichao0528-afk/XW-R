@@ -84,3 +84,12 @@ NeighborYield.Gold,Tile,Flat
 CondenseTurns,Civ,Flat
 CondensePieces,Civ,Flat
 FallenLeafPieces,Civ,Flat
+FloodFoodLossPct,City,Percent
+DroughtFoodLossPct,City,Percent
+QuakeWarningTurns,City,Max
+QuakeDeathPct,City,Percent
+VolcanoWarningTurns,City,Max
+VolcanoDeathPct,City,Percent
+MythicCraft,City,Flag
+KingRespectPerYear,City,Flat
+OuterGodOmenYears,Civ,Max

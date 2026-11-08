@@ -101,10 +101,6 @@ namespace
 		Out.Name = FString::Printf(TEXT("%s %s"), GetUnlockTypeName(U.Type), *U.Id.ToString());
 		switch (U.Type)
 		{
-		case EUnlockType::District:
-			for (int32 T = 0; T < (int32)EDistrictType::Num; ++T) { if (U.Id == FName(GetDistrictTypeId((EDistrictType)T))) { Out.Name = GetDistrictTypeName((EDistrictType)T); } }
-			Out.Text = XWText::Str(TEXT("StarChart.UnlockDistrict"));
-			break;
 		case EUnlockType::Building:
 			if (const FBuildingDef* D = XWBuilding::Find(U.Id)) { Out.Name = D->DisplayName; Out.Text = XWText::Fmt(TEXT("StarChart.UnlockBuilding"), TEXT("Yields"), FText::FromString(XWData::FormatYields(XWBuildingModifiers::GetOwnYields(D->Id)))); }
 			break;

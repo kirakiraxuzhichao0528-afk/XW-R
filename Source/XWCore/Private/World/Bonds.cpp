@@ -932,7 +932,7 @@ namespace
 			if (CityHandle.IsSet()) { World.GetDistricts().GetDistrictsOf(CityHandle, Districts); }
 			for (FDistrictHandle DH : Districts)
 			{
-				if (const FDistrict* D = World.GetDistricts().Find(DH)) { for (FPersonHandle S : D->Specialists) { WorkAt.Add(S, DH); } }
+				if (const FDistrict* D = World.GetDistricts().Find(DH)) { for (FPersonHandle S : D->Workers) { WorkAt.Add(S, DH); } }
 			}
 			for (FPersonHandle A : People)
 			{

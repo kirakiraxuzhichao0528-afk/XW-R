@@ -11,18 +11,7 @@
     10,
     10
    ],
-   "Districts": [
-    {
-     "Type": "Encampment",
-     "Tile": [
-      10,
-      12
-     ]
-    }
-   ],
-   "Buildings": [
-    "Barracks"
-   ]
+   "Buildings": [ { "Building": "Barracks", "Tile": [ 10, 12 ] } ]
   },
   {
    "Name": "城丙",
@@ -31,18 +20,7 @@
     20,
     10
    ],
-   "Districts": [
-    {
-     "Type": "Encampment",
-     "Tile": [
-      20,
-      12
-     ]
-    }
-   ],
-   "Buildings": [
-    "Barracks"
-   ]
+   "Buildings": [ { "Building": "Barracks", "Tile": [ 20, 12 ] } ]
   },
   {
    "Name": "城丁",
@@ -51,18 +29,7 @@
     30,
     10
    ],
-   "Districts": [
-    {
-     "Type": "Encampment",
-     "Tile": [
-      30,
-      12
-     ]
-    }
-   ],
-   "Buildings": [
-    "Barracks"
-   ]
+   "Buildings": [ { "Building": "Barracks", "Tile": [ 30, 12 ] } ]
   }
  ],
  "People": [

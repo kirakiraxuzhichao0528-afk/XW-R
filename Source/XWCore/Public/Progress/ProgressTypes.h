@@ -69,8 +69,7 @@ XWCORE_API EYieldType GetTreeFuel(EProgressTree Tree);
  */
 enum class EUnlockType : uint8
 {
-	District = 0,      // 区域
-	Building,          // 建筑
+	Building = 0,      // 楼（2.0 落地 B5：区域删了）
 	Improvement,       // 改良设施（⏳ M5.2）
 	Unit,              // 单位（⏳ M7）
 	Regime,            // 体制（政体或宗教体制，第 5 步 5b）

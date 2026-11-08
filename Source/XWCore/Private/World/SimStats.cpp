@@ -33,6 +33,7 @@
 #include "World/Stances.h"
 #include "Entity/GodRegistry.h"
 #include "Entity/DistrictTypes.h"
+#include "Entity/BuildingTypes.h"
 #include "World/RegimeTypes.h"
 #include "World/WorldEvents.h"
 #include "World/XWWorld.h"
@@ -172,7 +173,7 @@ namespace
 						++NoFaith.Best[!BG ? 3 : Best == C->PrimaryGod ? 0 : BG->PrimaryBeliever.IsSet() ? 1 : 2];
 						TArray<FDistrictHandle> D;
 						World.GetDistricts().GetDistrictsOf(H, D);
-						NoFaith.HolySite += D.ContainsByPredicate([&World, P](FDistrictHandle DH) { const FDistrict* X = World.GetDistricts().Find(DH); return X && X->Type == EDistrictType::HolySite && X->Specialists.Contains(P); }) ? 1 : 0;
+						NoFaith.HolySite += D.ContainsByPredicate([&World, P](FDistrictHandle DH) { const FDistrict* X = World.GetDistricts().Find(DH); const FBuildingDef* Def = X ? XWBuilding::Find(X->Building) : nullptr; return Def && Def->Tags.Contains(TEXT("Serve")) && X->Workers.Contains(P); }) ? 1 : 0;
 					}
 				}
 			}
@@ -258,7 +259,7 @@ namespace
 				{
 					TArray<FDistrictHandle> Ds;
 					World.GetDistricts().GetDistrictsOf(C, Ds);
-					for (FDistrictHandle D : Ds) { if (const FDistrict* Dist = World.GetDistricts().Find(D)) { Specialists += Dist->Specialists.Num(); } }
+					for (FDistrictHandle D : Ds) { if (const FDistrict* Dist = World.GetDistricts().Find(D)) { Specialists += Dist->Workers.Num(); } }
 				}
 			}
 			int32 OwnLux = 0;
@@ -379,8 +380,9 @@ namespace
 					for (FDistrictHandle DH : Ds)
 					{
 						const FDistrict* D = World.GetDistricts().Find(DH);
-						if (!D || D->Type != EDistrictType::HolySite) { continue; }
-						for (FPersonHandle S : D->Specialists)
+						const FBuildingDef* Def = D ? XWBuilding::Find(D->Building) : nullptr;
+						if (!Def || !Def->Tags.Contains(TEXT("Serve"))) { continue; }   // 祈祷殿、大圣堂（2.0 落地 B5：原圣地区域）
+						for (FPersonHandle S : D->Workers)
 						{
 							const FPerson* P = World.GetEntities().FindPerson(S);
 							++(P && P->Rank == ESequenceRank::Believer ? SlotBelievers : SlotOthers);

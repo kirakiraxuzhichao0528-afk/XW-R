@@ -42,10 +42,7 @@ struct FProjectDef
 	FName Id;
 	FString DisplayName;
 
-	/** 挂在哪种区域上 */
-	EDistrictType District = EDistrictType::CityCenter;
-
-	/** 这个区域上要先有哪栋楼（祭祀：旧日方尖碑） */
+	/** 挂在哪栋楼上：那条线到了这一级或更高（2.0 落地 B5：原「区域 + 前置楼」两列并成这一列） */
 	FName RequiredBuilding;
 
 	EProjectKind Kind = EProjectKind::Continuous;
@@ -106,9 +103,9 @@ enum class EProjectResult : uint8
 	InvalidCity,
 	UnknownProject,
 	NotUnlocked,       // 星位图还没解锁
-	NoDistrict,        // 城里没有那种区域
-	MissingBuilding,   // 区域上缺前置建筑
-	DistrictBusy,      // 这个区域已经挂着别的项目
+	NoDistrict,        // 城里没有这条线的楼
+	MissingBuilding,   // 这条线还没到那一级
+	DistrictBusy,      // 这格楼已经挂着别的项目
 	PoolExhausted,     // 术式研究：这个学院能抽的都抽过了（ER-6-11a）
 	BadCraftOrder,     // 打造：单子不对（原因见 `XWCrafting::Check`；ER-6-11c）
 	BadCopyOrder,      // 抄录图纸：没说抄哪张，或这张不能抄（没解开、A 级起全局唯一；L9c T1）

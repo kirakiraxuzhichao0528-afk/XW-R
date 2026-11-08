@@ -1,5 +1,5 @@
 {
- "Name": "a-3 城指令（a3）：13 个城的动词都走统一入口——排区域（成功 / 没这种区域）、排建筑（成功 / 那格没区域）、购买（货币写错 / 区域不能用金币买）、排构筑神迹（没这个神迹）、排修复（没被破坏）、挂项目（缺建筑 / 没这个项目）、停项目（没在做）、买地（成功 / 买不了）、城出手（失败）、摧毁城（首都不行）、杀光 / 迁徙（不在动荡）、开商路（成功 / 没解开通商）",
+ "Name": "a-3 城指令（a3）：13 个城的动词都走统一入口——排新楼（成功 / 没这栋楼）、原地升级（成功 / 那格没有这条线）、购买（货币写错 / 城墙不能用金币买）（2.0 落地 B5：一格一栋）、排构筑神迹（没这个神迹）、排修复（没被破坏）、挂项目（缺建筑 / 没这个项目）、停项目（没在做）、买地（成功 / 买不了）、城出手（失败）、摧毁城（首都不行）、杀光 / 迁徙（不在动荡）、开商路（成功 / 没解开通商）",
  "Systems": ["DRIVE.Commands", "LAND.Production"],
  "Civs": 2,
  "CivGods": { "0": "Path.Deep" },
@@ -13,6 +13,13 @@
   { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
   { "Id": "甲民1", "Civ": 0, "InCity": "甲城" },
   { "Id": "甲民2", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民3", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民4", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民5", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民6", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民7", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民8", "Civ": 0, "InCity": "甲城" },
+  { "Id": "甲民9", "Civ": 0, "InCity": "甲城" },
   { "Id": "乙王", "Civ": 1, "InCity": "乙城" }
  ],
  "Steps": [
@@ -20,13 +27,14 @@
   { "Do": "Governor", "City": "乙城", "Who": "乙王" },
   { "Do": "Treasury", "Civ": 0, "Yield": "Gold", "Value": 500 },
 
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueDistrict", "City": "甲城", "Id": "HolySite", "Tile": [ 6, 5 ] },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueDistrict", "City": "甲城", "Id": "Bogus", "Tile": [ 6, 5 ], "Expect": "UnknownDistrict" },
-  { "Do": "District", "City": "甲城", "Type": "HolySite", "Tile": [ 5, 6 ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Library", "Tile": [ 6, 5 ], "Expect": "NotUnlocked" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Market", "Tile": [ 6, 5 ] },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Bogus", "Tile": [ 6, 5 ], "Expect": "UnknownBuilding" },
+  { "Do": "Building", "City": "甲城", "Building": "Monument", "Tile": [5, 6] },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Shrine", "Tile": [ 5, 6 ] },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Shrine", "Tile": [ 4, 4 ], "Expect": "NoDistrict" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueBuilding", "City": "甲城", "Id": "Shrine", "Tile": [ 4, 4 ], "Expect": "ItemNotBuildable" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "Purchase", "City": "甲城", "Id": "Shrine", "Tile": [ 5, 6 ], "Slot": 9, "Expect": "BadCurrency" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "Purchase", "City": "甲城", "Id": "Campus", "Tile": [ 4, 5 ], "Slot": 0, "Expect": "WrongCurrency" },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "Purchase", "City": "甲城", "Id": "AncientWalls", "Tile": [ 6, 4 ], "Slot": 0, "Expect": "WrongCurrency" },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueWonder", "City": "甲城", "Id": "Wonder.Bogus", "Tile": [ 6, 4 ], "Expect": "UnknownWonder" },
   { "Do": "Cmd", "Who": "甲王", "Verb": "EnqueueRepair", "City": "甲城", "Tile": [ 4, 5 ], "Expect": "NotPillaged" },

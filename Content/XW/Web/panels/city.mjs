@@ -56,7 +56,7 @@ export function mountCity(root) {
   function growthHtml() {
     const g = data.growthInfo;
     if (!g) return '';
-    return `<div class="lines gi"><p>${esc(t('Web.City.HousingLine', { Pop: g.pop, Housing: num(g.housing), Base: num(g.base), Buildings: num(g.buildings), Districts: num(g.districts), Improvements: num(g.improvements) }))}</p>
+    return `<div class="lines gi"><p>${esc(t('Web.City.HousingLine', { Pop: g.pop, Housing: num(g.housing), Base: num(g.base), Buildings: num(g.buildings), Improvements: num(g.improvements) }))}</p>
       <p>${esc(t('Web.City.FoodLine', { Produce: num(g.produce), Eat: num(g.eat), Net: (g.produce - g.eat >= 0 ? '+' : '') + num(g.produce - g.eat), Stock: num(g.stock), Need: num(g.need) }))}</p></div>`;
   }
 

@@ -160,7 +160,6 @@ namespace
 	void Complete(FXWWorld& World, FCityHandle CityHandle, FName Id, int32 Tile)
 	{
 		World.GetMapMutable().SetConstructedWonder(Tile, Id);
-		World.GetDistricts().InvalidateAdjacencyNear(Tile, World.GetGrid(), 1);   // 挨着神迹的区域（吟游者广场，L3a-3）重算相邻加成
 		const FWonderDef* Def = Find(Id);
 		if (const FCity* Builder = World.GetCities().Find(CityHandle))
 		{

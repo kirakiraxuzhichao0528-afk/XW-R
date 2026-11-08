@@ -8,7 +8,6 @@
 #include "Entity/AppearanceTypes.h"
 #include "Entity/CityTypes.h"
 #include "Entity/DistrictTypes.h"
-#include "Entity/SpecialistTypes.h"
 #include "Movement/MovementRules.h"
 #include "Progress/ProgressTypes.h"
 #include "Vision/VisionTypes.h"
@@ -104,11 +103,8 @@ namespace
 		V.Field(TEXT("ImprovementGoldTier3"), P.ImprovementGoldTier3);
 		V.Field(TEXT("TileWorkDeadlineFactor"), P.TileWorkDeadlineFactor);
 		V.Field(TEXT("PurchaseGoldPerProduction"), P.PurchaseGoldPerProduction);
-	}
-
-	void Visit(FSpecialistParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("MaxPerDistrict"), P.MaxPerDistrict);
+		V.Field(TEXT("CityCenterGold"), P.CityCenterGold);
+		V.Field(TEXT("WithinFeatureRadius"), P.WithinFeatureRadius);
 	}
 
 	void Visit(FMovementCostParams& P, FXWParamVisitor& V)
@@ -1271,8 +1267,7 @@ namespace
 		{
 			MakeEntry<FCityFoundingParams>(TEXT("CityFounding")),
 			MakeEntry<FDistrictParams>(TEXT("District")),
-			MakeEntry<FSpecialistParams>(TEXT("Specialist")),
-			MakeEntry<FMovementCostParams>(TEXT("Movement")),
+				MakeEntry<FMovementCostParams>(TEXT("Movement")),
 			MakeEntry<FRegimeParams>(TEXT("Regime")),
 			MakeEntry<FProgressParams>(TEXT("Progress")),
 			MakeEntry<FVisionParams>(TEXT("Vision")),
@@ -1481,7 +1476,6 @@ namespace
 
 XW_DEFINE_PARAMS(FCityFoundingParams)
 XW_DEFINE_PARAMS(FDistrictParams)
-XW_DEFINE_PARAMS(FSpecialistParams)
 XW_DEFINE_PARAMS(FMovementCostParams)
 XW_DEFINE_PARAMS(FRegimeParams)
 XW_DEFINE_PARAMS(FProgressParams)

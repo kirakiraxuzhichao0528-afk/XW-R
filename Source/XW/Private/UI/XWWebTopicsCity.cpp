@@ -200,7 +200,6 @@ TSharedPtr<FJsonObject> XWWebCityTopic::Build(const FXWWorld& World, FCivilizati
 		G->SetNumberField(TEXT("housing"), World.ComputeCityHousing(Data.City));   // 现算（存的那份每回合末才重算，开局第一回合还没算王座的）
 		G->SetNumberField(TEXT("base"), City->BaseHousing);
 		G->SetNumberField(TEXT("buildings"), XWModifiers::Apply(World, FModifierTarget::OfCity(Data.City), TEXT("Housing"), 0.0f));
-		G->SetNumberField(TEXT("districts"), World.GetDistricts().GetCityDistrictHousing(Data.City, World.GetMap()));
 		G->SetNumberField(TEXT("improvements"), World.GetCityImprovementHousing(Data.City));
 		G->SetNumberField(TEXT("produce"), Y.Get(EYieldType::Food));
 		G->SetNumberField(TEXT("eat"), City->Citizens.Num() * World.GrowthParams.FoodPerCitizen);

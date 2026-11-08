@@ -127,7 +127,7 @@ namespace
 		for (FDistrictHandle DH : Districts)
 		{
 			const FDistrict* D = World.GetDistricts().Find(DH);
-			if (D && D->Specialists.Contains(H) && XWBuildingPosts::GetPostCraft(World, DH) == Craft) { return true; }
+			if (D && D->Workers.Contains(H) && XWBuildingPosts::GetPostCraft(World, DH) == Craft) { return true; }
 		}
 		return false;
 	}

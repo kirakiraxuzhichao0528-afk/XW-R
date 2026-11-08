@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/World.h"
+#include "World/BuildingTiles.h"
 #include "World/PersonaTags.h"
 #include "World/BuildingPosts.h"
 #include "World/Dossier.h"
@@ -230,17 +231,6 @@ namespace
 		if (Capital.IsSet()) { XWItems::GetStoredIn(World, Capital, Out); }
 	}
 
-	bool ParseDistrictType(const FString& Arg, EDistrictType& Out)
-	{
-		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index)
-		{
-			const EDistrictType Type = (EDistrictType)Index;
-			if (Arg == GetDistrictTypeId(Type) || Arg == GetDistrictTypeName(Type)) { Out = Type; return true; }
-		}
-		XW_DEV_LOG(TEXT("No district: %s"), *Arg);
-		return false;
-	}
-
 	bool ParseYield(const FString& Arg, EYieldType& Out)
 	{
 		static const TCHAR* Ids[] = { TEXT("Food"), TEXT("Production"), TEXT("Gold"), TEXT("Science"),
@@ -254,17 +244,13 @@ namespace
 		return false;
 	}
 
-	/** 城里这种区域的那一个 */
-	FDistrictHandle FindDistrictOf(const FXWWorld& World, FCityHandle City, EDistrictType Type)
+	/** 城里这条楼线那一格（Arg 写线 Id，或这条线上任一栋楼的 Id；2.0 落地 B5） */
+	FDistrictHandle FindDistrictOf(const FXWWorld& World, FCityHandle City, const FString& Arg)
 	{
-		TArray<FDistrictHandle> Handles;
-		World.GetDistricts().GetDistrictsOf(City, Handles);
-		for (FDistrictHandle Handle : Handles)
-		{
-			const FDistrict* District = World.GetDistricts().Find(Handle);
-			if (District && District->Type == Type) { return Handle; }
-		}
-		return FDistrictHandle();
+		const FBuildingDef* Def = XWBuilding::Find(FName(*Arg));
+		const FDistrictHandle H = World.GetDistricts().FindLine(City, Def ? Def->Line : FName(*Arg));
+		if (!H.IsSet()) { XW_DEV_LOG(TEXT("No building line here: %s"), *Arg); }
+		return H;
 	}
 
 	FString DescribeTreasury(const FYields& Yields)
@@ -361,14 +347,9 @@ namespace
 			{
 				const FDistrict* District = World.GetDistricts().Find(Handle);
 				if (!District) { continue; }
-				FString Buildings;
-				for (const FDistrictBuilding& B : District->Buildings)
-				{
-					const FBuildingDef* Def = XWBuilding::Find(B.Id);
-					Buildings += Def ? Def->DisplayName + TEXT(" ") : B.Id.ToString() + TEXT(" ");
-				}
-				XW_DEV_LOG(TEXT("    %s (tile %d) specialists %d: %s"), GetDistrictTypeName(District->Type),
-					District->TileIndex, District->Specialists.Num(), *Buildings);
+				const FBuildingDef* Def = XWBuilding::Find(District->Building);
+				XW_DEV_LOG(TEXT("    %s L%d (tile %d) workers %d"), Def ? *Def->DisplayName : *District->Building.ToString(),
+					Def ? Def->Level : 0, District->TileIndex, District->Workers.Num());
 			}
 			for (const FActiveProject& Project : City->Projects)
 			{
@@ -854,44 +835,12 @@ namespace
 		XW_DEV_LOG(TEXT("people:%s | cities:%s"), PL.IsEmpty() ? TEXT(" -") : *PL, CL.IsEmpty() ? TEXT(" -") : *CL);
 	}
 
-	// --- XW.District / XW.Build --------------------------------------------------
-
-	void PlaceDistrict(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.District <city> <district> [tile] (without a tile, the first valid tile in the territory)")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-
-		const FCityHandle CityHandle = ParseCity(World, Args, 0);
-		const FCity* City = World.GetCities().Find(CityHandle);
-		EDistrictType Type;
-		if (!City || !ParseDistrictType(Args[1], Type)) { return; }
-
-		int32 Tile = Args.Num() > 2 ? FCString::Atoi(*Args[2]) : INDEX_NONE;
-		if (Tile == INDEX_NONE)
-		{
-			for (int32 Candidate : City->OwnedTiles)
-			{
-				if (World.CanPlaceDistrict(CityHandle, Candidate, Type) == EDistrictPlacementResult::Ok) { Tile = Candidate; break; }
-			}
-			if (Tile == INDEX_NONE) { XW_DEV_LOG(TEXT("%s has no tile in its territory for %s"), *City->Name, GetDistrictTypeName(Type)); return; }
-		}
-
-		const EDistrictPlacementResult Result = World.CanPlaceDistrict(CityHandle, Tile, Type);
-		if (Result != EDistrictPlacementResult::Ok)
-		{
-			XW_DEV_LOG(TEXT("Tile %d cannot take %s: %s"), Tile, GetDistrictTypeName(Type), GetPlacementResultName(Result));
-			return;
-		}
-		World.PlaceDistrict(CityHandle, Tile, Type);
-		Mode->RefreshViewForDev();
-		XW_DEV_LOG(TEXT("%s built at tile %d: %s"), *City->Name, Tile, GetDistrictTypeName(Type));
-	}
+	// --- XW.Build --------------------------------------------------------------
 
 	void Build(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Build <city> <building Id> (built at once, free)")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Build <city> <building Id> [tile] (built at once, free; a new line takes the first valid tile, an upgrade stays on its tile)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 
 		const FCityHandle CityHandle = ParseCity(World, Args, 0);
@@ -900,21 +849,28 @@ namespace
 		if (!City) { return; }
 		if (!Def) { XW_DEV_LOG(TEXT("No building: %s"), *Args[1]); return; }
 
-		const FDistrictHandle District = FindDistrictOf(World, CityHandle, Def->RequiredDistrict);
-		if (!District.IsSet())
+		int32 Tile = Args.Num() > 2 ? FCString::Atoi(*Args[2]) : INDEX_NONE;
+		if (Tile == INDEX_NONE)
 		{
-			XW_DEV_LOG(TEXT("%s has no %s; use XW.District first"), *City->Name, GetDistrictTypeName(Def->RequiredDistrict));
+			if (const FDistrict* Line = World.GetDistricts().Find(World.GetDistricts().FindLine(CityHandle, Def->Line))) { Tile = Line->TileIndex; }
+			else
+			{
+				for (int32 Candidate : City->OwnedTiles)
+				{
+					if (XWBuildingTiles::CanBuild(World, CityHandle, Candidate, Def->Id) == EDistrictPlacementResult::Ok) { Tile = Candidate; break; }
+				}
+			}
+			if (Tile == INDEX_NONE) { XW_DEV_LOG(TEXT("%s has no tile in its territory for %s"), *City->Name, *Def->DisplayName); return; }
+		}
+		const EDistrictPlacementResult Result = XWBuildingTiles::CanBuild(World, CityHandle, Tile, Def->Id);
+		if (Result != EDistrictPlacementResult::Ok)
+		{
+			XW_DEV_LOG(TEXT("Tile %d cannot take %s: %s"), Tile, *Def->DisplayName, GetPlacementResultName(Result));
 			return;
 		}
-		const EBuildingPlacementResult Result = World.GetDistricts().CanAddBuilding(District, Def->Id);
-		if (Result != EBuildingPlacementResult::Ok)
-		{
-			XW_DEV_LOG(TEXT("Cannot build %s: %s"), *Def->DisplayName, GetBuildingResultName(Result));
-			return;
-		}
-		World.GetDistricts().AddBuilding(District, Def->Id);
+		XWBuildingTiles::Build(World, CityHandle, Tile, Def->Id);
 		Mode->RefreshViewForDev();
-		XW_DEV_LOG(TEXT("%s built %s"), *City->Name, *Def->DisplayName);
+		XW_DEV_LOG(TEXT("%s built %s at tile %d"), *City->Name, *Def->DisplayName, Tile);
 	}
 
 	// --- XW.Project.Start / Stop -------------------------------------------------
@@ -2074,16 +2030,14 @@ namespace
 	void Specialist(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Specialist <city> <district> [person] (without a person, picks a citizen who is not yet a specialist)")); return; }
+		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.Specialist <city> <building line or building> [person] (without a person, picks a citizen who does not work in a building yet)")); return; }
 		FXWWorld& World = *Mode->GetSimWorldForDev();
 
 		const FCityHandle CityHandle = ParseCity(World, Args, 0);
 		const FCity* City = World.GetCities().Find(CityHandle);
-		EDistrictType Type;
-		if (!City || !ParseDistrictType(Args[1], Type)) { return; }
-
-		const FDistrictHandle District = FindDistrictOf(World, CityHandle, Type);
-		if (!District.IsSet()) { XW_DEV_LOG(TEXT("%s has no %s"), *City->Name, GetDistrictTypeName(Type)); return; }
+		if (!City) { return; }
+		const FDistrictHandle District = FindDistrictOf(World, CityHandle, Args[1]);
+		if (!District.IsSet()) { return; }
 
 		FPersonHandle Who;
 		if (Args.Num() > 2)
@@ -2103,8 +2057,8 @@ namespace
 		const bool bOk = World.GetDistricts().AssignSpecialist(District, Who, World.GetEntities());
 		if (bOk) { XWCityYields::UnassignCitizen(CityHandle, Who, World.GetCities()); }   // 当专家就不耕地（AI d4）
 		const FPerson* Person = World.GetEntities().FindPerson(Who);
-		XW_DEV_LOG(TEXT("%s becomes a specialist at %s: %s (%d free slots left)"), Person ? *Person->Name : TEXT("?"),
-			GetDistrictTypeName(Type), bOk ? TEXT("done") : TEXT("failed (slots full?)"),
+		XW_DEV_LOG(TEXT("%s works at %s: %s (%d free slots left)"), Person ? *Person->Name : TEXT("?"),
+			*Args[1], bOk ? TEXT("done") : TEXT("failed (slots full?)"),
 			World.GetDistricts().GetFreeSpecialistSlots(District));
 	}
 
@@ -3480,7 +3434,7 @@ namespace
 				{
 					const FDistrict* Dist = World.GetDistricts().Find(H);
 					if (!Dist) { continue; }
-					const FString Id = GetDistrictTypeId(Dist->Type);
+					const FString Id = Dist->GetLine().ToString();   // 楼线（2.0 落地 B5）
 					Counts.FindOrAdd(Id)++;
 					if (Target == INDEX_NONE && Id == Want && Nth-- == 0) { Target = Dist->TileIndex; }
 				}
@@ -3858,8 +3812,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "Adds yield to the treasury. Usage: XW.Yield.Add <yield> <amount> [civ]", YieldAdd)
 	XW_DEV_COMMAND(GXWDevProgressShow, "XW.Progress.Show", "Shows researched / available / locked nodes of the three star chart trees. Usage: XW.Progress.Show [civ]", ProgressShow)
 	XW_DEV_COMMAND(GXWDevProgressGrant, "XW.Progress.Grant", "Grants nodes at once (with prerequisites). Usage: XW.Progress.Grant <node Id | all> [civ]", ProgressGrant)
-	XW_DEV_COMMAND(GXWDevDistrict, "XW.District", "Builds a district at once. Usage: XW.District <city> <district> [tile]", PlaceDistrict)
-	XW_DEV_COMMAND(GXWDevBuild, "XW.Build", "Builds a building at once. Usage: XW.Build <city> <building Id>", Build)
+	XW_DEV_COMMAND(GXWDevBuild, "XW.Build", "Builds or upgrades a building at once. Usage: XW.Build <city> <building Id> [tile]", Build)
 	XW_DEV_COMMAND(GXWDevProjectStart, "XW.Project.Start", "Starts a district project. Usage: XW.Project.Start <city> <project Id>", ProjectStart)
 	XW_DEV_COMMAND(GXWDevProjectStop, "XW.Project.Stop", "Stops a district project. Usage: XW.Project.Stop <city> <project Id>", ProjectStop)
 	XW_DEV_COMMAND(GXWDevSkillGive, "XW.Skill.Give", "Gives a skill blueprint. Usage: XW.Skill.Give <skill> [civ] [unlock]", SkillGive)
@@ -3909,7 +3862,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevEquipmentGive, "XW.Equipment.Give", "Puts a Common equipment into the capital vault (for walkthroughs). Usage: XW.Equipment.Give <equipment Id> [civ]", EquipmentGive)
 	XW_DEV_COMMAND(GXWDevAppeasementGive, "XW.Appeasement.Give", "Puts an appeasement into the capital vault. Usage: XW.Appeasement.Give <tier> [civ] [kind]", AppeasementGive)
 	XW_DEV_COMMAND(GXWDevStockAdd, "XW.Stock.Add", "Adds resource stock. Usage: XW.Stock.Add <resource> <units> [civ]", StockAdd)
-	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "Assigns a citizen as a specialist. Usage: XW.Specialist <city> <district> [person]", Specialist)
+	XW_DEV_COMMAND(GXWDevSpecialist, "XW.Specialist", "Puts a citizen to work in a building. Usage: XW.Specialist <city> <building line or building> [person]", Specialist)
 	XW_DEV_COMMAND(GXWDevPersonList, "XW.Person.List", "Lists a civ's people (index, position, divinity, attributes). Usage: XW.Person.List [civ]", PersonList)
 	XW_DEV_COMMAND(GXWDevPersonKill, "XW.Person.Kill", "Kills a person through KillPerson (chronicle, death notice, traits to the slayer as usual). Usage: XW.Person.Kill <person> [slayer person | -] [cause, e.g. Sacrifice]", PersonKill)
 	XW_DEV_COMMAND(GXWDevObeyOrder, "XW.Obey.Order", "Orders a person to GoTo a tile as the player (goes through obedience, 1e-3b). Usage: XW.Obey.Order <person> <tile>", ObeyOrder)

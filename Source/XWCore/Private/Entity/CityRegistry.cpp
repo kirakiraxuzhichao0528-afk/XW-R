@@ -176,7 +176,7 @@ bool FCityRegistry::IsTileReserved(int32 TileIndex) const
 		if (!City) { continue; }
 		for (const FProductionItem& Item : City->ProductionQueue)
 		{
-			if ((Item.Type == EProductionItemType::District || Item.Type == EProductionItemType::Wonder) && Item.TargetTile == TileIndex)
+			if ((Item.Type == EProductionItemType::Building || Item.Type == EProductionItemType::Wonder) && Item.TargetTile == TileIndex)
 			{
 				return true;
 			}

@@ -55,8 +55,29 @@ FDistrictHandle FDistrictRegistry::GetDistrictAt(int32 TileIndex) const
 	return FDistrictHandle();
 }
 
+FDistrictHandle FDistrictRegistry::FindLine(FCityHandle City, FName Line) const
+{
+	if (Line.IsNone()) { return FDistrictHandle(); }
+	TArray<FDistrictHandle> Handles;
+	GetDistrictsOf(City, Handles);
+	for (FDistrictHandle Handle : Handles)
+	{
+		const FDistrict* District = Districts.Find(Handle);
+		if (District && District->GetLine() == Line) { return Handle; }
+	}
+	return FDistrictHandle();
+}
+
+bool FDistrictRegistry::CityHasBuilding(FCityHandle City, FName BuildingId) const
+{
+	const FBuildingDef* Def = XWBuilding::Find(BuildingId);
+	if (!Def) { return false; }
+	const FDistrict* District = Districts.Find(FindLine(City, Def->Line));
+	return District && District->HasBuilding(BuildingId);
+}
+
 EDistrictPlacementResult FDistrictRegistry::CanPlaceDistrict(FCityHandle CityHandle,
-	int32 TileIndex, EDistrictType Type,
+	int32 TileIndex, FName BuildingId,
 	const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
 	const FDistrictParams& Params) const
 {
@@ -65,130 +86,79 @@ EDistrictPlacementResult FDistrictRegistry::CanPlaceDistrict(FCityHandle CityHan
 	{
 		return EDistrictPlacementResult::InvalidCity;
 	}
-
 	if (!Grid.IsValidIndex(TileIndex))
 	{
 		return EDistrictPlacementResult::InvalidTile;
 	}
-
-	// --- 位置 -----------------------------------------------------------
+	const FBuildingDef* Def = XWBuilding::Find(BuildingId);
+	if (!Def)
+	{
+		return EDistrictPlacementResult::UnknownBuilding;
+	}
+	if (Def->Level != 1)
+	{
+		return EDistrictPlacementResult::WrongLevel;   // 新建只能建第一级；升级在原来那格
+	}
 	if (TileIndex == City->CenterTile)
 	{
 		return EDistrictPlacementResult::TileIsCityCenter;
 	}
-
 	if (Grid.GetDistance(City->CenterTile, TileIndex) > Params.MaxDistanceFromCenter)
 	{
 		return EDistrictPlacementResult::TooFarFromCenter;
 	}
-
 	if (Cities.GetTileOwner(TileIndex) != CityHandle)
 	{
 		return EDistrictPlacementResult::NotOwnedByCity;
 	}
-
 	if (HasDistrictAt(TileIndex))
 	{
 		return EDistrictPlacementResult::TileAlreadyHasDistrict;
 	}
-
 	if (Map.HasConstructedWonder(TileIndex))
 	{
 		return EDistrictPlacementResult::TileHasWonder;
 	}
-
-	// --- ⭐ 每座城每种区域只能有一个（文明6 的专业区域规则）-------------
-	//
-	// ⚠️ 漏了这条的话，玩家可以摊一城学院把科技堆到爆 ——
-	//    而"要哪几个区域"正是单城玩家最痛的取舍，那条取舍就没了。
-	if (XWDistrict::GetPlacementRule(Type).bOnePerCity
-		&& HasDistrictTypeInCity(CityHandle, Type))
+	// 一条线一座城一格（世界构造第九节：一种功能只在一处）
+	if (FindLine(CityHandle, Def->Line).IsSet())
 	{
 		return EDistrictPlacementResult::CityAlreadyHasThisDistrict;
 	}
-
-	// --- 地形与邻居条件 -------------------------------------------------
-	{
-		// 邻居信息一次算好传进去，免得规则函数反复扫邻居
-		FDistrictNeighborInfo Neighbors;
-		TArray<int32> Ring;
-		Grid.GetRing(TileIndex, 1, Ring);
-
-		for (int32 Near : Ring)
-		{
-			const FTile& NearTile = Map.GetTile(Near);
-
-			if (!NearTile.IsWater())
-			{
-				Neighbors.bAdjacentToLand = true;
-			}
-			if (Near == City->CenterTile)
-			{
-				Neighbors.bAdjacentToCityCenter = true;
-			}
-
-			// 文明6 水渠的水源：河流 / 湖泊 / 绿洲 / 山脉
-			if (NearTile.Terrain == ETerrainType::Lake
-				|| NearTile.Feature == EFeatureType::Oasis
-				|| NearTile.Elevation == EElevationType::Mountains)
-			{
-				Neighbors.bAdjacentToWaterSource = true;
-			}
-
-			// ⭐ 运河要的是**船走得了的水** —— 只有海岸与湖泊算
-			if (NearTile.Terrain == ETerrainType::Coast
-				|| NearTile.Terrain == ETerrainType::Lake)
-			{
-				Neighbors.bAdjacentToOpenWater = true;
-			}
-		}
-
-		if (Map.GetTile(TileIndex).IsAdjacentToRiver())
-		{
-			Neighbors.bAdjacentToWaterSource = true;
-		}
-
-		const EDistrictPlacementResult TerrainResult =
-			XWDistrict::CheckTerrain(Type, Map.GetTile(TileIndex), Neighbors);
-		if (TerrainResult != EDistrictPlacementResult::Ok)
-		{
-			return TerrainResult;
-		}
-	}
-
 	return EDistrictPlacementResult::Ok;
 }
 
 FDistrictHandle FDistrictRegistry::PlaceDistrict(FCityHandle CityHandle, int32 TileIndex,
-	EDistrictType Type,
+	FName BuildingId,
 	const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
 	const FDistrictParams& Params)
 {
-	if (CanPlaceDistrict(CityHandle, TileIndex, Type, Cities, Map, Grid, Params)
+	if (CanPlaceDistrict(CityHandle, TileIndex, BuildingId, Cities, Map, Grid, Params)
 		!= EDistrictPlacementResult::Ok)
 	{
 		return FDistrictHandle();
 	}
 
 	FDistrict District;
-	District.Type = Type;
 	District.TileIndex = TileIndex;
 	District.City = CityHandle;
+	District.Building = BuildingId;
+	return AddPrebuiltDistrict(MoveTemp(District));
+}
+
+FDistrictHandle FDistrictRegistry::AddPrebuiltDistrict(FDistrict&& District)
+{
+	const int32 TileIndex = District.TileIndex;
+	if (TileIndex == INDEX_NONE || HasDistrictAt(TileIndex))
+	{
+		return FDistrictHandle();
+	}
 
 	const FDistrictHandle Handle = Districts.Add(MoveTemp(District));
 	if (!Handle.IsSet())
 	{
 		return FDistrictHandle();
 	}
-
 	TileToDistrict.Add(TileIndex, Handle);
-
-	// ⭐ 新区域本身就是别人的相邻源（区域相邻区域），
-	//    所以周围已有的区域缓存全部失效。
-	//    漏了这一句，先建的区域永远看不到后建的邻居 ——
-	//    症状是"相邻加成的数字比手算的小"，而且只在特定建造顺序下出现。
-	InvalidateAdjacencyNear(TileIndex, Grid, /*Radius*/ 1);
-
 	return Handle;
 }
 
@@ -203,72 +173,23 @@ bool FDistrictRegistry::RemoveDistrict(FDistrictHandle Handle)
 	const int32 TileIndex = District->TileIndex;
 	Districts.Remove(Handle);
 	TileToDistrict.Remove(TileIndex);
-
-	// ⚠️ 拆掉之后周围区域的相邻加成也变了 —— 与建造时同理。
-	//    但这里拿不到 Grid，所以退而求其次全部标脏。
-	//    区域数量是几十的量级，代价可以接受；正确性优先。
-	InvalidateAllAdjacency();
 	return true;
 }
 
-bool FDistrictRegistry::HasDistrictOfType(FCivilizationHandle Civilization,
-	EDistrictType Type, const FCityRegistry& Cities) const
+bool FDistrictRegistry::Upgrade(FDistrictHandle Handle)
 {
-	// ⚠️ 按注册表槽位遍历，不按哈希 —— 保证可复现
-	TArray<FDistrictHandle> All;
-	Districts.GetAllHandles(All);
-
-	for (FDistrictHandle Handle : All)
+	FDistrict* District = Districts.Find(Handle);
+	const FBuildingDef* Next = District ? XWBuilding::FindNext(District->Building) : nullptr;
+	if (!Next)
 	{
-		const FDistrict* District = Districts.Find(Handle);
-		if (!District || District->Type != Type)
-		{
-			continue;
-		}
-
-		const FCity* City = Cities.Find(District->City);
-		if (City && City->Civilization == Civilization)
-		{
-			return true;
-		}
+		return false;
 	}
-	return false;
-}
-
-void FDistrictRegistry::InvalidateAdjacencyNear(int32 TileIndex, const FHexGrid& Grid,
-	int32 Radius)
-{
-	if (!Grid.IsValidIndex(TileIndex))
+	District->Building = Next->Id;
+	while (District->Workers.Num() > Next->WorkerSlots)
 	{
-		return;
+		District->Workers.Pop();
 	}
-
-	// ⭐ 局部失效：只有**可能**受这一格影响的区域才标脏。
-	//    注意范围要覆盖"以邻居为中心的相邻判定"，所以不能只看这一格自己。
-	TArray<int32> Spiral;
-	Grid.GetSpiral(TileIndex, FMath::Max(1, Radius), Spiral);
-
-	for (int32 Near : Spiral)
-	{
-		if (const FDistrictHandle* Handle = TileToDistrict.Find(Near))
-		{
-			if (FDistrict* District = Districts.Find(*Handle))
-			{
-			}
-		}
-	}
-}
-
-void FDistrictRegistry::InvalidateAllAdjacency()
-{
-	TArray<FDistrictHandle> All;
-	Districts.GetAllHandles(All);
-	for (FDistrictHandle Handle : All)
-	{
-		if (FDistrict* District = Districts.Find(Handle))
-		{
-		}
-	}
+	return true;
 }
 
 void FDistrictRegistry::RebuildTileIndex()
@@ -290,120 +211,15 @@ FArchive& operator<<(FArchive& Ar, FDistrictRegistry& Registry)
 {
 	Ar << Registry.Districts;
 
-	// ⚠️ TileToDistrict 是派生索引，不进存档 —— 读档后重建。
-	//    存两份可能不一致的数据是自找麻烦（与 FMapOccupancy 同理）。
+	// ⚠️ TileToDistrict 是派生索引，不进存档 —— 读档后重建
 	if (Ar.IsLoading())
 	{
 		Registry.RebuildTileIndex();
-		Registry.InvalidateAllAdjacency();
 	}
-
 	return Ar;
 }
 
-// ---------------------------------------------------------------------------
-// 建筑
-// ---------------------------------------------------------------------------
-
-EBuildingPlacementResult FDistrictRegistry::CanAddBuilding(FDistrictHandle Handle,
-	FName BuildingId) const
-{
-	const FDistrict* District = Districts.Find(Handle);
-	if (!District)
-	{
-		return EBuildingPlacementResult::InvalidDistrict;
-	}
-
-	const FBuildingDef* Def = XWBuilding::Find(BuildingId);
-	if (!Def)
-	{
-		return EBuildingPlacementResult::UnknownBuilding;
-	}
-
-	if (Def->RequiredDistrict != District->Type)
-	{
-		return EBuildingPlacementResult::WrongDistrictType;
-	}
-
-	// ⚠️ 建筑的轨道必须与所在区域一致 ——
-	//    神迹建筑盖在普通区域上是没有意义的，反之亦然。
-	if (District->HasBuilding(BuildingId))
-	{
-		return EBuildingPlacementResult::AlreadyBuilt;
-	}
-
-	// ⚠️ 前置必须在**同一个区域**上 —— 别的城的图书馆不算数
-	if (!Def->Prerequisite.IsNone()
-		&& !District->HasBuilding(Def->Prerequisite))
-	{
-		return EBuildingPlacementResult::MissingPrerequisite;
-	}
-
-	return EBuildingPlacementResult::Ok;
-}
-
-bool FDistrictRegistry::AddBuilding(FDistrictHandle Handle, FName BuildingId)
-{
-	if (CanAddBuilding(Handle, BuildingId) != EBuildingPlacementResult::Ok)
-	{
-		return false;
-	}
-
-	FDistrict* District = Districts.Find(Handle);
-	District->Buildings.Add(FDistrictBuilding(BuildingId));
-	return true;
-}
-
-bool FDistrictRegistry::RemoveBuilding(FDistrictHandle Handle, FName BuildingId)
-{
-	FDistrict* District = Districts.Find(Handle);
-	if (!District || !District->FindBuilding(BuildingId))
-	{
-		return false;
-	}
-
-	District->Buildings.RemoveAll(
-		[BuildingId](const FDistrictBuilding& B) { return B.Id == BuildingId; });
-
-	// ⭐ 连带拆掉以它为前置的楼。
-	//
-	// ⚠️ 不这么做就会留下"大学还在，图书馆没了"这种非法状态 ——
-	//    它不会报错，只会让前置链在下次检查时给出莫名其妙的结果。
-	//    维护费还不起被迫拆楼时（L3-2）就会撞上这条。
-	bool bRemovedAny = true;
-	while (bRemovedAny)
-	{
-		bRemovedAny = false;
-		for (int32 Index = District->Buildings.Num() - 1; Index >= 0; --Index)
-		{
-			const FBuildingDef* Def = XWBuilding::Find(District->Buildings[Index].Id);
-			if (Def && !Def->Prerequisite.IsNone()
-				&& !District->HasBuilding(Def->Prerequisite))
-			{
-				District->Buildings.RemoveAt(Index);
-				bRemovedAny = true;
-			}
-		}
-	}
-
-	// 专家槽位可能因此减少 —— 把超编的专家撤下来
-	const int32 Slots = GetSpecialistSlots(Handle);
-	while (District->Specialists.Num() > Slots)
-	{
-		District->Specialists.Pop();
-	}
-
-	return true;
-}
-
-/**
- * 把这座城每个区域的每栋建筑喂给 Fn。
- *
- * ⭐ 2026-09-20（BD-1-0）起**没有第三个参数**了 ——
- *    ⚠️⚠️ 原先它是「这栋楼还活着没有」，因为失效的楼「不产出却照收维护费」，
- *    每个调用方都得自己决定要不要跳过。⭐⭐ 失效整个删除之后，
- *    **建在这儿的楼一律算数**，这个不对称连同它带来的一整类错一起没了。
- */
+/** 把这座城每格楼（现在这一级）喂给 Fn */
 template <typename TFunc>
 static void ForEachBuildingOf(const FDistrictRegistry& Registry, FCityHandle City,
 	TFunc&& Fn)
@@ -415,13 +231,9 @@ static void ForEachBuildingOf(const FDistrictRegistry& Registry, FCityHandle Cit
 	{
 		const FDistrict* District = Registry.Find(Handle);
 		if (!District) { continue; }
-
-		for (const FDistrictBuilding& Building : District->Buildings)
+		if (const FBuildingDef* Def = XWBuilding::Find(District->Building))
 		{
-			if (const FBuildingDef* Def = XWBuilding::Find(Building.Id))
-			{
-				Fn(*District, *Def);
-			}
+			Fn(*District, *Def);
 		}
 	}
 }
@@ -429,86 +241,35 @@ static void ForEachBuildingOf(const FDistrictRegistry& Registry, FCityHandle Cit
 int32 FDistrictRegistry::GetCitySpecialistCount(FCityHandle City) const
 {
 	int32 Total = 0;
-
 	TArray<FDistrictHandle> Handles;
 	GetDistrictsOf(City, Handles);
 	for (FDistrictHandle Handle : Handles)
 	{
 		if (const FDistrict* District = Find(Handle))
 		{
-			Total += FMath::Min(District->Specialists.Num(), GetSpecialistSlots(Handle));
+			Total += FMath::Min(District->Workers.Num(), GetSpecialistSlots(Handle));
 		}
 	}
 	return Total;
 }
-
-float FDistrictRegistry::GetCityDistrictHousing(FCityHandle City,
-	const FWorldMap& Map) const
-{
-	float Total = 0.0f;
-
-	TArray<FDistrictHandle> Handles;
-	GetDistrictsOf(City, Handles);
-
-	for (FDistrictHandle Handle : Handles)
-	{
-		const FDistrict* District = Districts.Find(Handle);
-		if (!District || District->TileIndex == INDEX_NONE)
-		{
-			continue;
-		}
-		Total += XWDistrict::GetDistrictHousing(District->Type,
-			Map.GetTile(District->TileIndex));
-	}
-
-	return Total;
-}
-
 
 float FDistrictRegistry::GetCityGoldMaintenance(FCityHandle City) const
 {
 	float Total = 0.0f;
-	// 区域本身的维护费 2026-11-08 删（D3-5），只剩楼的
 	ForEachBuildingOf(*this, City,
-		[&Total](const FDistrict&, const FBuildingDef& Def)
-		{
-			// ⭐ 建在这儿的楼一律收维护费（BD-1-0 之后不再有例外）。
-			Total += Def.GoldMaintenance;
-		});
+		[&Total](const FDistrict&, const FBuildingDef& Def) { Total += Def.GoldMaintenance; });
 	return Total;
 }
 
 // ---------------------------------------------------------------------------
-// 专家岗
+// 工作位
 // ---------------------------------------------------------------------------
 
 int32 FDistrictRegistry::GetSpecialistSlots(FDistrictHandle Handle) const
 {
 	const FDistrict* District = Districts.Find(Handle);
-	if (!District)
-	{
-		return 0;
-	}
-
-	int32 Slots = 0;
-	for (const FDistrictBuilding& Building : District->Buildings)
-	{
-		if (const FBuildingDef* Def = XWBuilding::Find(Building.Id))
-		{
-			Slots += Def->SpecialistSlots;
-		}
-	}
-
-	// ⚠️⚠️ **文明6 的上限：每种专家最多 3 个**（M6.3-2a，已核实）。
-	//
-	//   规则来源：每栋建筑给 1 个专家位，一个区域最多 3 栋建筑，
-	//   而一座城每种区域只能有一个 —— ⭐ 于是每种专家天然封顶 3。
-	//
-	// ⚠️ 内容表里有一栋楼配了 2 个位（神迹圣所）——
-	//    ⭐ 那是本作独有的神迹建筑，不算破例；但**总数仍要封在 3**，
-	//       否则堆神迹建筑就能无限加专家，把文明6 的这条平衡抄漏了。
-	// 注册表里拿不到世界，直接读表（`Params.csv` 的 Specialist 段）
-	return FMath::Min(Slots, XWParams::Get<FSpecialistParams>().MaxPerDistrict);
+	const FBuildingDef* Def = District ? XWBuilding::Find(District->Building) : nullptr;
+	return Def ? Def->WorkerSlots : 0;
 }
 
 int32 FDistrictRegistry::GetFreeSpecialistSlots(FDistrictHandle Handle) const
@@ -518,7 +279,7 @@ int32 FDistrictRegistry::GetFreeSpecialistSlots(FDistrictHandle Handle) const
 	{
 		return 0;
 	}
-	return FMath::Max(0, GetSpecialistSlots(Handle) - District->Specialists.Num());
+	return FMath::Max(0, GetSpecialistSlots(Handle) - District->Workers.Num());
 }
 
 EAssignSpecialistResult FDistrictRegistry::CanAssignSpecialist(FDistrictHandle Handle, FPersonHandle Person) const
@@ -527,13 +288,13 @@ EAssignSpecialistResult FDistrictRegistry::CanAssignSpecialist(FDistrictHandle H
 	{
 		return EAssignSpecialistResult::NoDistrict;
 	}
-	if (GetFreeSpecialistSlots(Handle) <= 0)
-	{
-		return EAssignSpecialistResult::NoSlot;
-	}
 	if (GetSpecialistDistrict(Person) == Handle)
 	{
 		return EAssignSpecialistResult::AlreadyHere;
+	}
+	if (GetFreeSpecialistSlots(Handle) <= 0)
+	{
+		return EAssignSpecialistResult::NoSlot;
 	}
 	return EAssignSpecialistResult::Ok;
 }
@@ -545,39 +306,26 @@ bool FDistrictRegistry::AssignSpecialist(FDistrictHandle Handle, FPersonHandle P
 	{
 		return false;
 	}
-	FDistrict* District = Districts.Find(Handle);
 
-	// ⚠️ 一个人只能在一个地方当专家 —— 先把他从别处撤下来
+	// 一个人只在一处工作 —— 先把他从别处撤下来
 	const FDistrictHandle Existing = GetSpecialistDistrict(Person);
 	if (Existing.IsSet())
 	{
 		RemoveSpecialist(Existing, Person, Entities);
-		District = Districts.Find(Handle);   // RemoveSpecialist 可能动过表
 	}
-
-	District->Specialists.Add(Person);
-
-	// ⭐⭐ 2026-09-21：这里原本给特色区域的专家挂 `TrainingPathway`。
-	//    ⚠️⚠️ 那个字段已删 —— ⭐ 而且它在 XY-2 就已经**被架空**了：
-	//       `GetPathwayOf` 改成「跟他自己信的那位神走」，与他站在哪儿无关。
-	//    ⭐ 专家上岗现在只是上岗，不影响他修哪条途径。
-
-	return true;
+	if (FDistrict* District = Districts.Find(Handle))
+	{
+		District->Workers.Add(Person);
+		return true;
+	}
+	return false;
 }
 
 bool FDistrictRegistry::RemoveSpecialist(FDistrictHandle Handle, FPersonHandle Person,
 	FEntityRegistry& Entities)
 {
 	FDistrict* District = Districts.Find(Handle);
-	if (!District || District->Specialists.Remove(Person) == 0)
-	{
-		return false;
-	}
-
-	// ⚠️ 2026-09-21：这里原本在离岗时清 `TrainingPathway`（停止积累）。
-	//    ⭐ 养成已废，字段已删 —— ⚠️ 但**已经写进履历的段落不会消失**，那是历史。
-
-	return true;
+	return District && District->Workers.Remove(Person) > 0;
 }
 
 FDistrictHandle FDistrictRegistry::GetSpecialistDistrict(FPersonHandle Person) const
@@ -589,7 +337,7 @@ FDistrictHandle FDistrictRegistry::GetSpecialistDistrict(FPersonHandle Person) c
 	for (FDistrictHandle Handle : All)
 	{
 		const FDistrict* District = Districts.Find(Handle);
-		if (District && District->Specialists.Contains(Person))
+		if (District && District->Workers.Contains(Person))
 		{
 			return Handle;
 		}
@@ -597,48 +345,9 @@ FDistrictHandle FDistrictRegistry::GetSpecialistDistrict(FPersonHandle Person) c
 	return FDistrictHandle();
 }
 
-FDistrictHandle FDistrictRegistry::AddPrebuiltDistrict(FDistrict&& District)
-{
-	const int32 TileIndex = District.TileIndex;
-	if (TileIndex == INDEX_NONE || HasDistrictAt(TileIndex))
-	{
-		return FDistrictHandle();
-	}
-
-
-	const FDistrictHandle Handle = Districts.Add(MoveTemp(District));
-	if (!Handle.IsSet())
-	{
-		return FDistrictHandle();
-	}
-
-	TileToDistrict.Add(TileIndex, Handle);
-
-	// ⚠️ 城市中心也是相邻源（「每 2 个邻接区域 +1」把它算在内），
-	//    所以周围的缓存照样要失效。
-	InvalidateAllAdjacency();
-	return Handle;
-}
-
 bool FDistrictRegistry::CityHasBuildingTag(FCityHandle City, FName Tag) const
 {
 	bool bFound = false;
 	ForEachBuildingOf(*this, City, [&bFound, Tag](const FDistrict&, const FBuildingDef& Def) { bFound |= Def.Tags.Contains(Tag); });
 	return bFound;
-}
-
-bool FDistrictRegistry::HasDistrictTypeInCity(FCityHandle City, EDistrictType Type) const
-{
-	TArray<FDistrictHandle> Handles;
-	GetDistrictsOf(City, Handles);
-
-	for (FDistrictHandle Handle : Handles)
-	{
-		const FDistrict* District = Districts.Find(Handle);
-		if (District && District->Type == Type)
-		{
-			return true;
-		}
-	}
-	return false;
 }

@@ -193,15 +193,15 @@ struct FObservedCitizen
 	float Divinity = 0.0f;
 	/** 在种哪一格；INDEX_NONE = 没种地 */
 	int32 WorkTile = INDEX_NONE;
-	/** 在哪个区域当专家；无效 = 不是专家 */
+	/** 在哪格楼里工作；无效 = 不在楼里 */
 	FDistrictHandle SpecialistAt;
 };
 
 /** 排区域 / 排构筑神迹的部件：这一种能放在哪些格 */
 struct FPlacementParts
 {
-	/** 排区域用 */
-	EDistrictType DistrictType = EDistrictType::CityCenter;
+	/** 排新楼用：一条这座城还没有的线的第一级（2.0 落地 B5） */
+	FName Building;
 	/** 排构筑神迹用 */
 	FName Wonder;
 	TArray<int32> Tiles;

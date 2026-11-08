@@ -229,7 +229,7 @@ Web.Edict.Tab.Foreign,対外
 Web.Edict.Tab.City,城務
 Web.Diplo.Edicts,この国へ令を下す…
 Web.City.Edicts,この城へ令を下す…
-Web.City.HousingLine,人口 {Pop} / 住居 {Housing}（城自体 {Base} · 建物 {Buildings} · 区域 {Districts} · 改良 {Improvements}）
+Web.City.HousingLine,人口 {Pop} / 住居 {Housing}（城自体 {Base} · 建物 {Buildings} · 改良 {Improvements}）
 Web.City.FoodLine,食料：産出 {Produce} − 消費 {Eat} = {Net}；蓄え {Stock} / 次の一人まで {Need}
 Web.City.Condense,理性凝固：{Turns} ターン · 信仰 {Faith} · 鎮めの品 {Pieces} 点
 Web.City.Copy,図面の写本

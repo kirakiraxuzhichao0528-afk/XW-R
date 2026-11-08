@@ -5,21 +5,6 @@
 #include "Core/XWData.h"
 #include "Core/XWText.h"
 
-const TCHAR* GetBuildingResultName(EBuildingPlacementResult Result)
-{
-	switch (Result)
-	{
-	case EBuildingPlacementResult::Ok:                  return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.Ok"));
-	case EBuildingPlacementResult::UnknownBuilding:     return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.UnknownBuilding"));
-	case EBuildingPlacementResult::InvalidDistrict:     return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.InvalidDistrict"));
-	case EBuildingPlacementResult::WrongDistrictType:   return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.WrongDistrictType"));
-	case EBuildingPlacementResult::AlreadyBuilt:        return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.AlreadyBuilt"));
-	case EBuildingPlacementResult::MissingPrerequisite: return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.MissingPrerequisite"));
-	case EBuildingPlacementResult::NeedsSystem:         return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.NeedsSystem"));
-	default:                                            return XWText::Ptr(TEXT("Enum.EBuildingPlacementResult.Default"));
-	}
-}
-
 namespace XWBuilding
 {
 
@@ -42,13 +27,10 @@ namespace
 	/** 读 `Buildings.csv`（2026-09-26 起数据驱动，ER-6-10D D-2；原来写死在这个文件里，靠 Git 兜底） */
 	void LoadBuildings(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("Prerequisite"), TEXT("Effects"),
-			TEXT("SpecialistSlots"), TEXT("WorkerYields"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
-			TEXT("Tags"), TEXT("Slot"), TEXT("SlotFor"),
-			};
-
-		TArray<FString> Districts;
-		for (int32 Index = 0; Index < (int32)EDistrictType::Num; ++Index) { Districts.Add(GetDistrictTypeId((EDistrictType)Index)); }
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Line"), TEXT("Level"), TEXT("MinPop"), TEXT("Effects"),
+			TEXT("WorkerSlots"), TEXT("WorkerYields"), TEXT("Craft"), TEXT("ProductionCost"), TEXT("GoldMaintenance"), TEXT("NoGoldPurchase"),
+			TEXT("Placement"), TEXT("Only"), TEXT("Tags") };
+		static const TArray<FString> Onlys = { TEXT("Capital"), TEXT("FiefSeat") };
 
 		TArray<FBuildingDef> Out;
 		FXWCsvTable T;
@@ -66,25 +48,22 @@ namespace
 			else if (Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = XWData::Text(TEXT("Buildings"), D.Id.ToString(), TEXT("Name"), &OutErrors);
 
-			int32 District = 0;
-			if (XWData::ParseChoice(T, Row, C(TEXT("District")), Districts, District, OutErrors)) { D.RequiredDistrict = (EDistrictType)District; }
-			D.Prerequisite = IdCell(Row, C(TEXT("Prerequisite")));
+			D.Line = IdCell(Row, C(TEXT("Line")));
+			if (D.Line.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("Line")) + TEXT(" is empty")); }
+			XWData::ParseIntOrZero(T, Row, C(TEXT("Level")), D.Level, OutErrors);
+			if (D.Level < 1) { OutErrors.Add(T.Where(Row, TEXT("Level")) + TEXT(" must be 1 or more")); }
+			XWData::ParseIntOrZero(T, Row, C(TEXT("MinPop")), D.MinPop, OutErrors);
 			D.Effects = T.Get(Row, C(TEXT("Effects"))).TrimStartAndEnd();
 			D.Craft = IdCell(Row, C(TEXT("Craft")));
-
-
-			XWData::ParseIntOrZero(T, Row, C(TEXT("SpecialistSlots")), D.SpecialistSlots, OutErrors);
-			XWData::ParseYieldsCell(T, Row, C(TEXT("WorkerYields")), D.WorkerYields, OutErrors);   // 在楼里工作的人每人加（D3-4）
+			XWData::ParseIntOrZero(T, Row, C(TEXT("WorkerSlots")), D.WorkerSlots, OutErrors);
+			XWData::ParseYieldsCell(T, Row, C(TEXT("WorkerYields")), D.WorkerYields, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("ProductionCost")), D.ProductionCost, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("GoldMaintenance")), D.GoldMaintenance, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("NoGoldPurchase")), D.bNoGoldPurchase, OutErrors);
+			D.Placement = T.Get(Row, C(TEXT("Placement"))).TrimStartAndEnd();
+			D.Only = IdCell(Row, C(TEXT("Only")));
+			if (!D.Only.IsNone() && !Onlys.Contains(D.Only.ToString())) { OutErrors.Add(T.Where(Row, TEXT("Only")) + TEXT(" must be Capital or FiefSeat")); }
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
-			D.Slot = IdCell(Row, C(TEXT("Slot")));
-			D.SlotFor = IdCell(Row, C(TEXT("SlotFor")));
-			if (!D.Slot.IsNone() && D.Slot != TEXT("Domain"))
-			{
-				OutErrors.Add(T.Where(Row, TEXT("Slot")) + TEXT(" must be Domain"));
-			}
 
 			if (OutErrors.Num() == ErrorsBefore)
 			{
@@ -93,12 +72,15 @@ namespace
 			}
 		}
 
-		// 表内引用：前置建筑要在表里
-		for (const FBuildingDef& D : Out)
+		// 一条线的级要从 1 连着往上，不重号
+		TMap<FName, TArray<int32>> Levels;
+		for (const FBuildingDef& D : Out) { Levels.FindOrAdd(D.Line).Add(D.Level); }
+		for (TPair<FName, TArray<int32>>& L : Levels)
 		{
-			if (!D.Prerequisite.IsNone() && !Ids.Contains(D.Prerequisite))
+			L.Value.Sort();
+			for (int32 I = 0; I < L.Value.Num(); ++I)
 			{
-				OutErrors.Add(FString::Printf(TEXT("%s building \"%s\" prerequisite \"%s\" is not in the table"), BuildingFile, *D.Id.ToString(), *D.Prerequisite.ToString()));
+				if (L.Value[I] != I + 1) { OutErrors.Add(FString::Printf(TEXT("%s line \"%s\" levels must be 1, 2, 3 without gaps or repeats"), BuildingFile, *L.Key.ToString())); break; }
 			}
 		}
 
@@ -142,6 +124,22 @@ const FBuildingDef* Find(FName Id)
 		}
 	}
 	return nullptr;
+}
+
+const FBuildingDef* FindLevel(FName Line, int32 Level)
+{
+	if (Line.IsNone()) { return nullptr; }
+	for (const FBuildingDef& Def : GetAll())
+	{
+		if (Def.Line == Line && Def.Level == Level) { return &Def; }
+	}
+	return nullptr;
+}
+
+const FBuildingDef* FindNext(FName Id)
+{
+	const FBuildingDef* Def = Find(Id);
+	return Def ? FindLevel(Def->Line, Def->Level + 1) : nullptr;
 }
 
 } // namespace XWBuilding

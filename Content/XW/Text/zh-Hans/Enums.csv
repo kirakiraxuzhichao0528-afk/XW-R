@@ -154,13 +154,6 @@ Enum.EBreakthroughResult.NotGazed,尚未被主信仰的神注视
 Enum.EBreakthroughResult.GazerNotBelieved,曾被其他神注视，但主信仰不是那位：需先改信
 
 
-Enum.EBuildingPlacementResult.AlreadyBuilt,已经建过了
-Enum.EBuildingPlacementResult.Default,未知原因
-Enum.EBuildingPlacementResult.InvalidDistrict,区域无效
-Enum.EBuildingPlacementResult.MissingPrerequisite,缺少前置建筑
-Enum.EBuildingPlacementResult.Ok,可以建造
-Enum.EBuildingPlacementResult.UnknownBuilding,没有这种建筑
-Enum.EBuildingPlacementResult.WrongDistrictType,不能建在这种区域上
 
 Enum.EChronicleKind.BarrierLifted,屏障撤去
 Enum.EChronicleKind.CityCaptured,城易主
@@ -219,7 +212,6 @@ Enum.ECommandVerb.CityPass,城空过
 Enum.ECommandVerb.Delegate,托管
 Enum.ECommandVerb.Dequeue,撤下
 Enum.ECommandVerb.EnqueueBuilding,排建筑
-Enum.ECommandVerb.EnqueueDistrict,排区域
 Enum.ECommandVerb.EnqueueRepair,排修复
 Enum.ECommandVerb.EnqueueWonder,排构筑神迹
 Enum.ECommandVerb.EnterCity,进城
@@ -353,48 +345,19 @@ Enum.EDiplomaticState.Guarded,戒备
 Enum.EDiplomaticState.Peace,和平
 Enum.EDiplomaticState.War,交战
 
-Enum.EDistrictPlacementResult.AlreadyHasOnePerCivilization,每个国家只能有一个
-Enum.EDistrictPlacementResult.CityAlreadyHasThisDistrict,本城已有这种区域
+Enum.EDistrictPlacementResult.CityAlreadyHasThisDistrict,本城已有这条线的楼（升级要在原来那格）
 Enum.EDistrictPlacementResult.Default,未知原因
-Enum.EDistrictPlacementResult.ForbiddenNextToCityCenter,不能紧挨市中心
 Enum.EDistrictPlacementResult.InvalidCity,城市无效
 Enum.EDistrictPlacementResult.InvalidTile,地块无效
-Enum.EDistrictPlacementResult.NeedsAdjacentCityCenter,必须邻接市中心
-Enum.EDistrictPlacementResult.NeedsAdjacentLand,必须邻接陆地
-Enum.EDistrictPlacementResult.NeedsFlatTerrain,必须建在平地上
-Enum.EDistrictPlacementResult.NeedsFloodplains,必须建在河滩上
-Enum.EDistrictPlacementResult.NeedsOpenWater,必须邻接近海或湖
-Enum.EDistrictPlacementResult.NeedsWater,必须建在水上
-Enum.EDistrictPlacementResult.NeedsWaterSource,必须邻接河流/湖/绿洲/山脉
 Enum.EDistrictPlacementResult.NotOwnedByCity,不是本城的领土
 Enum.EDistrictPlacementResult.Ok,可以建造
-Enum.EDistrictPlacementResult.PopulationTooLow,人口不足，区域名额已满
+Enum.EDistrictPlacementResult.PopulationTooLow,城里人数不够这一级
 Enum.EDistrictPlacementResult.TerrainNotAllowed,地形不允许
-Enum.EDistrictPlacementResult.TileAlreadyHasDistrict,该地块已有区域
+Enum.EDistrictPlacementResult.TileAlreadyHasDistrict,该地块已有楼
 Enum.EDistrictPlacementResult.TileHasWonder,该地块是构筑神迹
 Enum.EDistrictPlacementResult.TileIsCityCenter,不能建在市中心上
 Enum.EDistrictPlacementResult.TooFarFromCenter,离市中心太远
 
-Enum.EDistrictType.Campus,学院
-Enum.EDistrictType.Commercial,商业区
-Enum.EDistrictType.Harbor,港口
-Enum.EDistrictType.Workshop,铁匠街
-Enum.EDistrictType.Arena,角斗场
-Enum.EDistrictType.BardPlaza,诗人广场
-Enum.EDistrictType.EnvoyQuarter,使节区
-Enum.Specialist.Commercial,商人
-Enum.Specialist.Harbor,水手
-Enum.Specialist.Workshop,工匠
-Enum.Specialist.Arena,角斗士
-Enum.Specialist.BardPlaza,吟游诗人
-Enum.Specialist.EnvoyQuarter,使节
-Enum.EBuildingPlacementResult.NeedsSystem,暂未开放
-Enum.EDistrictType.CityCenter,市中心
-Enum.EDistrictType.Default,未知区域
-Enum.EDistrictType.Encampment,军营
-Enum.EDistrictType.GovernmentPlaza,议政厅
-Enum.EDistrictType.HolySite,圣堂
-Enum.EDistrictType.Preserve,神木林
 
 Enum.EEffectVerb.AddTrigger,挂触发器
 Enum.EEffectVerb.AllyAttack,让友方出手
@@ -664,7 +627,6 @@ Enum.EPreachResult.OwnCity,只能对他国城市传教
 
 Enum.EProductionItemType.Building,建筑
 Enum.EProductionItemType.Default,未知
-Enum.EProductionItemType.District,区域
 Enum.EProductionItemType.Project,工程
 Enum.EProductionItemType.Repair,修复改良
 Enum.EProductionItemType.Unit,单位
@@ -846,7 +808,6 @@ Enum.EUnitActionResult.WrongTileHere,脚下的地块没有可作业的对象
 
 Enum.EUnlockType.Building,建筑
 Enum.EUnlockType.Default,其他
-Enum.EUnlockType.District,区域
 Enum.EUnlockType.Equipment,装备图纸
 Enum.EUnlockType.Tag,解锁标签
 Enum.EUnlockType.SkillGrade,术式研究品级
@@ -971,12 +932,6 @@ Enum.OpinionLevel.Friendly,友好
 Enum.OpinionLevel.Hostile,敌视
 Enum.OpinionLevel.Neutral,中立
 
-Enum.Specialist.Campus,科学家
-Enum.Specialist.CityCenter,守卫
-Enum.Specialist.Preserve,隐士
-Enum.Specialist.Default,（不收专家）
-Enum.Specialist.Encampment,教官
-Enum.Specialist.HolySite,祭司
 # 第 5 步 5b：体制
 Enum.ERegimeKind.Polity,政体
 Enum.ERegimeChangeResult.Ok,可以
@@ -1116,3 +1071,8 @@ Enum.ECaptureResult.NoCity,本国没有可关押的城市
 Enum.ECaptureResult.NoAttacks,今年已行动过
 Enum.EEffectVerb.AddTerror,恐惧
 Enum.EWorldEventKind.BecameLovers,成了恋人
+Enum.EDistrictPlacementResult.UnknownBuilding,没有这栋楼
+Enum.EDistrictPlacementResult.WrongLevel,新建只能建第一级，升级只能升到下一级
+Enum.EDistrictPlacementResult.BadPlacement,位置条件不合
+Enum.EDistrictPlacementResult.CapitalOnly,只能建在首都
+Enum.EDistrictPlacementResult.FiefSeatOnly,只能建在封地主城

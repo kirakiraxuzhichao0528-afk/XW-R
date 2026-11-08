@@ -23,11 +23,8 @@
 /** 队列里能造什么 */
 enum class EProductionItemType : uint8
 {
-	/** 区域 —— 需要指定放在哪一格 */
-	District = 0,
-
-	/** 建筑 —— 需要指定盖在哪个区域上 */
-	Building,
+	/** 楼 —— `BuildingId` 放楼、`TargetTile` 放格：格上没有这条线 = 新建第一级，有 = 原地升一级（2.0 落地 B5；原「区域」一项删了） */
+	Building = 0,
 
 	/** ⏳ 单位：招募 = 把市民派出去，等 M7 */
 	Unit,
@@ -61,12 +58,8 @@ struct XWCORE_API FProductionItem
 	/** 建筑 id（Type == Building 时有效） */
 	FName BuildingId;
 
-	/** 区域类型与目标格（Type == District 时有效） */
-	EDistrictType DistrictType = EDistrictType::CityCenter;
 	int32 TargetTile = INDEX_NONE;
 
-	/** 目标区域（Type == Building 时有效） */
-	FDistrictHandle TargetDistrict;
 
 
 	/** 总共要多少生产力 */
@@ -101,9 +94,7 @@ struct XWCORE_API FProductionItem
 		//    ⚠️ 这里却还是 `GetDistrictTypeName`（中文），⭐⭐ 于是总账里
 		//       同一样东西裂成两行：「Encampment 想过 4588 完成 0」+
 		//       「军营 想过 0 完成 2」—— ⚠️ 而那种行**看起来像一条真发现**。
-		return (Type == EProductionItemType::District)
-			? FName(GetDistrictTypeId(DistrictType))
-			: BuildingId;
+		return BuildingId;
 	}
 
 	float GetRemaining() const
@@ -123,12 +114,8 @@ struct XWCORE_API FProductionItem
 
 		Ar << Item.BuildingId;
 
-		uint8 DistrictRaw = (uint8)Item.DistrictType;
-		Ar << DistrictRaw;
-		if (Ar.IsLoading()) { Item.DistrictType = (EDistrictType)DistrictRaw; }
 
 		Ar << Item.TargetTile;
-		Ar << Item.TargetDistrict;
 
 		// ⚠️ 2026-09-22：`Track` / `FaithCost` 随神迹轨删除。
 

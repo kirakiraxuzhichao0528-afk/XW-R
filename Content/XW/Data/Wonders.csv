@@ -1,21 +1,21 @@
 ﻿# 构筑神迹（第 6 步，2026-10-22 用户定；规则见 DevDocs/2-Systems/LAND/构筑神迹.md）：每条途径 3 座，远古、古典、蒸汽各一座；以现实的世界遗产为原型、用真名，照文明6 人造奇观（6b 用户逐批核定）
-# Pathway：途径 Id；由哪颗星解锁写在星位图（ProgressTree.json 的 Wonder 解锁，第一版落地 L2a；原 Era 列按世界时代开放）；SiteRange：离市中心多远能放（Ranges.csv 的 Id）；Terrains / Features / Elevations：地形、地貌、起伏要求（空 = 不限，写法同改良表）；Placement：位置条件（XWPlacement：NearCenter、NearDistrict:<区域>、NearResource:<资源>、NearImprovement:<改良>、River、Sea、Lake、High……）
+# Pathway：途径 Id；由哪颗星解锁写在星位图（ProgressTree.json 的 Wonder 解锁，第一版落地 L2a；原 Era 列按世界时代开放）；SiteRange：离市中心多远能放（Ranges.csv 的 Id）；Terrains / Features / Elevations：地形、地貌、起伏要求（空 = 不限，写法同改良表）；Placement：位置条件（XWPlacement：NearCenter、NearBuilding:<楼线>、NearResource:<资源>、NearImprovement:<改良>、River、Sea、Lake、High……）
 # Effects：基本作用，效果骨架写法（XWModifiers::ParseEntries，C0-14）——城的条目给所在城（带 >Civ 的给本国每座城），文明的给全国，人的给本国人，格的给所在城的格；按国教教义的那份在 WonderDoctrineEffects.csv。数值占位
 Id,Pathway,ProductionCost,SiteRange,Terrains,Features,Elevations,Placement,Effects
 IshtarGate,Path.Yog,180,Hex3,,,,NearCenter,Yield.Science 8 ; Yield.Culture 4 ; Movement 1
-GreatLibrary,Path.Yog,300,Hex3,,,Flat,NearDistrict:Campus,Yield.Science 12 ; SkillResearchPoints 8
-BigBen,Path.Yog,450,Hex3,,,,River ; NearDistrict:Commercial,Yield.Gold 24 ; OfficeEffectPct 15
+GreatLibrary,Path.Yog,300,Hex3,,,Flat,NearBuilding:Learning,Yield.Science 12 ; SkillResearchPoints 8
+BigBen,Path.Yog,450,Hex3,,,,River ; NearBuilding:Trade,Yield.Gold 24 ; OfficeEffectPct 15
 GreatBath,Path.Deep,180,Hex3,,Floodplains,,,Housing 3 ; Serenity 1 ; TileYield.Divinity 4 | Feature:Floodplains
-GreatLighthouse,Path.Deep,300,Hex3,,,,Sea ; NearDistrict:Harbor,Yield.Gold 16 ; TradeRouteCapacity 1
-StatueOfLiberty,Path.Deep,450,Hex3,,,,Sea ; NearDistrict:Harbor,IdentityPerYear 2 | >Civ ; LoyaltyTarget 10
+GreatLighthouse,Path.Deep,300,Hex3,,,,Sea ; NearBuilding:Dock,Yield.Gold 16 ; TradeRouteCapacity 1
+StatueOfLiberty,Path.Deep,450,Hex3,,,,Sea ; NearBuilding:Dock,IdentityPerYear 2 | >Civ ; LoyaltyTarget 10
 Etemenanki,Path.Ember,180,Hex3,,Floodplains | Marsh,,,TileYield.Production 4 | Feature:Marsh ; TileYield.Science 4 | Feature:Marsh ; TileYield.Production 4 | Feature:Floodplains ; TileYield.Science 4 | Feature:Floodplains
-TerracottaArmy,Path.Ember,300,Hex3,Grassland | Plains,,Flat,NearDistrict:Encampment,FirstBattleDamagePct 10 ; Yield.Production 8
-RuhrValley,Path.Ember,450,Hex3,,,,River ; NearDistrict:Workshop,YieldPct.Production 20 ; TileYield.Production 4 | Improvement:Mine ; TileYield.Production 4 | Improvement:Quarry
+TerracottaArmy,Path.Ember,300,Hex3,Grassland | Plains,,Flat,NearBuilding:Military,FirstBattleDamagePct 10 ; Yield.Production 8
+RuhrValley,Path.Ember,450,Hex3,,,,River ; NearBuilding:Smithing,YieldPct.Production 20 ; TileYield.Production 4 | Improvement:Mine ; TileYield.Production 4 | Improvement:Quarry
 HangingGardens,Path.Scale,180,Hex3,,,,River,Housing 2 ; GrowthFoodPct -10 | >Civ
 ChichenItza,Path.Scale,300,Hex3,,Rainforest,,,TileYield.Culture 8 | Feature:Rainforest ; TileYield.Production 4 | Feature:Rainforest
 PanamaCanal,Path.Scale,450,Hex3,,,Flat,Sea | Lake,Yield.Gold 32 ; TradeRouteCapacity 1 ; TradeRoutePct 20
 Pyramids,Path.Slumber,180,Hex3,Desert,,Flat,,Yield.Culture 8 ; Yield.Production 4 ; Serenity 1
-MausoleumHalicarnassus,Path.Slumber,300,Hex3,,,,NearDistrict:Harbor,TileYield.Science 4 | Terrain:Coast ; TileYield.Divinity 4 | Terrain:Coast ; TileYield.Culture 4 | Terrain:Coast
+MausoleumHalicarnassus,Path.Slumber,300,Hex3,,,,NearBuilding:Dock,TileYield.Science 4 | Terrain:Coast ; TileYield.Divinity 4 | Terrain:Coast ; TileYield.Culture 4 | Terrain:Coast
 Hermitage,Path.Slumber,450,Hex3,,,,River,Yield.Culture 24 ; YieldPct.Culture 10 | >Civ
 TempleOfArtemis,Path.Wind,180,Hex3,,,,NearImprovement:Camp,Yield.Food 12 ; Housing 2 ; TileYield.Gold 4 | Improvement:Camp ; TileYield.Gold 4 | Improvement:Pasture
 MachuPicchu,Path.Wind,300,Hex3,,,,High,Yield.Gold 16

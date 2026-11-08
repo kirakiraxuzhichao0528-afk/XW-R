@@ -10,6 +10,8 @@
 #include "Entity/CivilizationTypes.h"
 #include "Entity/DistrictRegistry.h"
 #include "Entity/DistrictTypes.h"
+#include "Entity/BuildingTypes.h"
+#include "World/BuildingTiles.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/GodRegistry.h"
 #include "Entity/SequenceTable.h"
@@ -177,36 +179,14 @@ namespace
 		return C && World.GetCities().GetCapitalOf(C->Civilization) == S.City;
 	}
 
-	bool CondHasDistrict(const FXWWorld& World, const FModifierTarget& S, FName Name)
-	{
-		TArray<FCityHandle> Cs;
-		CitiesOf(World, S, Cs);
-		for (FCityHandle C : Cs)
-		{
-			TArray<FDistrictHandle> Ds;
-			World.GetDistricts().GetDistrictsOf(C, Ds);
-			for (FDistrictHandle DH : Ds)
-			{
-				const FDistrict* D = World.GetDistricts().Find(DH);
-				if (D && FName(GetDistrictTypeId(D->Type)) == Name) { return true; }
-			}
-		}
-		return false;
-	}
-
 	bool CondHasBuilding(const FXWWorld& World, const FModifierTarget& S, FName Name)
 	{
+		// 城里有没有到这一栋：同一条线到了这一级或更高（2.0 落地 B5：楼一格一栋、原地升级）；王座 = 首都
 		TArray<FCityHandle> Cs;
 		CitiesOf(World, S, Cs);
 		for (FCityHandle C : Cs)
 		{
-			TArray<FDistrictHandle> Ds;
-			World.GetDistricts().GetDistrictsOf(C, Ds);
-			for (FDistrictHandle DH : Ds)
-			{
-				const FDistrict* D = World.GetDistricts().Find(DH);
-				if (D && D->HasBuilding(Name)) { return true; }
-			}
+			if (XWBuildingTiles::CityHasBuilding(World, C, Name)) { return true; }
 		}
 		return false;
 	}
@@ -275,15 +255,14 @@ namespace
 	}
 	bool CheckElevationName(FName Name) { EElevationType E; return XWData::FindEnumByName(Name.ToString(), &GetElevationId, E); }
 
-	bool CheckDistrictName(FName Name) { EDistrictType T; return XWData::FindEnumByName(Name.ToString(), &GetDistrictTypeId, T); }
+	bool CheckBuildingName(FName Name) { return XWBuilding::Find(Name) != nullptr; }
 	bool CheckEraName(FName Name) { EEra E; return XWData::FindEnumByName(Name.ToString(), &GetEraId, E); }
 	bool CheckRankName(FName Name) { ESequenceRank R; return XWData::FindEnumByName(Name.ToString(), &GetSequenceRankId, R); }
 	bool CheckTerrainName(FName Name) { ETerrainType T; return XWData::FindEnumByName(Name.ToString(), &GetTerrainId, T); }
 	bool CheckFeatureName(FName Name) { EFeatureType F; return XWData::FindEnumByName(Name.ToString(), &GetFeatureId, F); }
 
 	FXWModifierConditionRegistrar GCapital(TEXT("Capital"), &CondCapital, RCity, false);
-	FXWModifierConditionRegistrar GHasDistrict(TEXT("HasDistrict"), &CondHasDistrict, RCity | RCiv, true, &CheckDistrictName);
-	FXWModifierConditionRegistrar GHasBuilding(TEXT("HasBuilding"), &CondHasBuilding, RCity | RCiv, true);
+	FXWModifierConditionRegistrar GHasBuilding(TEXT("HasBuilding"), &CondHasBuilding, RCity | RCiv, true, &CheckBuildingName);
 	FXWModifierConditionRegistrar GWater(TEXT("Water"), &CondWater, RCity, false);
 	FXWModifierConditionRegistrar GEra(TEXT("EraAtLeast"), &CondEraAtLeast, RWorld, true, &CheckEraName);
 	FXWModifierConditionRegistrar GFaith(TEXT("Faith"), &CondFaith, RPerson | RCity | RCiv, true);

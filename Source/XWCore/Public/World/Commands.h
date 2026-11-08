@@ -73,8 +73,7 @@ enum class ECommandVerb : uint8
 	LeaveSpecialist, // 离岗：不当专家了，回去当普通市民（AI d4 加）
 
 	// --- 城（City 必填）---
-	EnqueueDistrict, // 排区域：Id（区域种类，HolySite 或「圣地」）· Tile
-	EnqueueBuilding, // 排建筑：Id（建筑）· Tile（区域所在格）
+	EnqueueBuilding, // 排楼：Id（楼）· Tile（空格 = 新建第一级，这条线那一格 = 原地升一级；2.0 落地 B5）
 	EnqueueWonder,   // 排构筑神迹：Id · Tile
 	EnqueueRepair,   // 排修复：Tile
 	Purchase,        // 直接买：Id（建筑或区域种类）· Tile（建筑写区域所在格，区域写目标格）· Slot（0 金币 / 1 信仰 / 2 神性）

@@ -1149,18 +1149,12 @@ void OnCityLost(FXWWorld& World, FCityHandle CityHandle)
 	if (World.GetCities().GetCityOf(Gov) == CityHandle) { World.GetCities().AddCitizen(Capital, Gov, World.GetEntities()); }   // 回首都，不跟着城走
 }
 
-bool AllowsSlotBuilding(const FXWWorld& World, FCityHandle CityHandle, const FBuildingDef& Def)
+bool IsFiefSeat(const FXWWorld& World, FCityHandle CityHandle)
 {
-	if (Def.Slot.IsNone()) { return true; }
+	// 封地主城：城主是分封或世袭来的（领主城堡只建在这里；2.0 落地 B5 由「专属格」改来，政体 D2 已删）
 	const FCity* City = World.GetCities().Find(CityHandle);
-	const FRegimeDef* Polity = City ? XWRegime::GetCurrent(World, City->Civilization, ERegimeKind::Polity) : nullptr;
-	if (!Polity || Polity->Id != Def.SlotFor) { return false; }
-	if (Def.Slot == TEXT("Domain"))   // 领地格：城主是诸侯王或贵族家主（一、二级里会世袭或分封的那几种）
-	{
-		const FRegimeOfficeDef* O = GetOffice(World, XWGovernor::GetGovernor(World, *City));
-		return O && (O->Pick == EOfficePick::Enfeoff || O->Pick == EOfficePick::Lineage);
-	}
-	return false;
+	const FRegimeOfficeDef* O = City ? GetOffice(World, XWGovernor::GetGovernor(World, *City)) : nullptr;
+	return O && (O->Pick == EOfficePick::Enfeoff || O->Pick == EOfficePick::Lineage);
 }
 
 FPersonHandle PickSettler(const FXWWorld& World, FCityHandle From)

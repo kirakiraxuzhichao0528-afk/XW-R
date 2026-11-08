@@ -197,18 +197,9 @@
    "Civ": 1
   },
   {
-   "Do": "District",
-   "City": "沉城",
-   "Type": "HolySite",
-   "Tile": [
-    6,
-    5
-   ]
-  },
-  {
    "Do": "Building",
    "City": "沉城",
-   "Building": "Shrine"
+   "Building": "Shrine", "Tile": [6, 5]
   },
   {
    "Do": "GiveAppeasement",
@@ -407,18 +398,9 @@
    "Rank": "Mortal"
   },
   {
-   "Do": "District",
-   "City": "黄城",
-   "Type": "HolySite",
-   "Tile": [
-    16,
-    5
-   ]
-  },
-  {
    "Do": "Building",
    "City": "黄城",
-   "Building": "Shrine"
+   "Building": "Shrine", "Tile": [16, 5]
   },
   {
    "Do": "GiveAppeasement",
@@ -470,18 +452,9 @@
    "Value": 12
   },
   {
-   "Do": "District",
-   "City": "门城",
-   "Type": "HolySite",
-   "Tile": [
-    26,
-    5
-   ]
-  },
-  {
    "Do": "Building",
    "City": "门城",
-   "Building": "Shrine"
+   "Building": "Shrine", "Tile": [26, 5]
   },
   {
    "Do": "GiveAppeasement",

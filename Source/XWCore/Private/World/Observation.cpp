@@ -20,6 +20,7 @@
 #include "Serialization/JsonWriter.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictRegistry.h"
+#include "World/BuildingTiles.h"
 #include "Entity/GodTypes.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Policies.h"
@@ -692,45 +693,43 @@ namespace
 
 		void ListDistricts()
 		{
-			// 部件：每种区域能放的格（区域只能放在工作范围里）
+			// 部件：这座城还没有的每条线，第一级能放的格（2.0 落地 B5：一格一栋）
 			FTry T;
 			const TArray<int32> Owned = OwnedSorted();
-			for (int32 Type = 0; Type < (int32)EDistrictType::Num; ++Type)
+			for (const FBuildingDef& Def : XWBuilding::GetAll())
 			{
-				if ((EDistrictType)Type == EDistrictType::CityCenter) { continue; }
+				if (Def.Level != 1 || Def.Id == XWBuildingTiles::GetPalaceId()) { continue; }
+				if (World.GetDistricts().FindLine(Out.City, Def.Line).IsSet()) { continue; }
 				FPlacementParts Parts;
-				Parts.DistrictType = (EDistrictType)Type;
+				Parts.Building = Def.Id;
 				for (int32 Tile : Owned)
 				{
 					if (Distance(City.CenterTile, Tile) > World.DistrictParams.MaxDistanceFromCenter) { continue; }
-					FXWCommand C = MakeCity(ECommandVerb::EnqueueDistrict);
-					C.Id = FName(GetDistrictTypeId((EDistrictType)Type));
+					FXWCommand C = MakeCity(ECommandVerb::EnqueueBuilding);
+					C.Id = Def.Id;
 					C.Tile = Tile;
 					if (Try(C, T, false)) { Parts.Tiles.Add(Tile); }
 				}
 				if (Parts.Tiles.Num() > 0) { Out.DistrictSites.Add(MoveTemp(Parts)); }
 			}
-			CloseMostCommon(ECommandVerb::EnqueueDistrict, T, TEXT("NothingToPlace"), XWText::Str(TEXT("Obs.NothingToPlace")));
+			CloseMostCommon(ECommandVerb::EnqueueBuilding, T, TEXT("NothingToPlace"), XWText::Str(TEXT("Obs.NothingToPlace")));
 		}
 
 		void ListBuildings()
 		{
-			// 本城每个区域 × 属于这种区域的建筑，每样一条
+			// 本城每格楼的下一级（原地升级），每样一条
 			FTry T;
 			TArray<FDistrictHandle> Districts;
 			World.GetDistricts().GetDistrictsOf(Out.City, Districts);
 			for (FDistrictHandle DH : Districts)
 			{
 				const FDistrict* D = World.GetDistricts().Find(DH);
-				if (!D) { continue; }
-				for (const FBuildingDef& Def : XWBuilding::GetAll())
-				{
-					if (Def.RequiredDistrict != D->Type) { continue; }
-					FXWCommand C = MakeCity(ECommandVerb::EnqueueBuilding);
-					C.Id = Def.Id;
-					C.Tile = D->TileIndex;
-					if (Try(C, T)) { Buildable.Add({ Def.Id, D->TileIndex }); }
-				}
+				const FBuildingDef* Next = D ? XWBuilding::FindNext(D->Building) : nullptr;
+				if (!Next) { continue; }
+				FXWCommand C = MakeCity(ECommandVerb::EnqueueBuilding);
+				C.Id = Next->Id;
+				C.Tile = D->TileIndex;
+				if (Try(C, T)) { Buildable.Add({ Next->Id, D->TileIndex }); }
 			}
 			CloseMostCommon(ECommandVerb::EnqueueBuilding, T, TEXT("NothingToBuild"), XWText::Str(TEXT("Obs.NothingToBuild2")));
 		}
@@ -779,21 +778,16 @@ namespace
 			TArray<FItemRef> Items;
 			for (const FProductionItem& Q : City.ProductionQueue)
 			{
-				if (Q.Type == EProductionItemType::District)
+				if (Q.Type == EProductionItemType::Building)
 				{
-					Items.Add({ FName(GetDistrictTypeId(Q.DistrictType)), Q.TargetTile, XWProduction::MakeDistrictItem(Q.DistrictType, Q.TargetTile) });
-				}
-				else if (Q.Type == EProductionItemType::Building)
-				{
-					const FDistrict* D = World.GetDistricts().Find(Q.TargetDistrict);
-					if (D) { Items.Add({ Q.BuildingId, D->TileIndex, XWProduction::MakeBuildingItem(Q.BuildingId, Q.TargetDistrict) }); }
+					Items.Add({ Q.BuildingId, Q.TargetTile, XWProduction::MakeBuildingItem(Q.BuildingId, Q.TargetTile) });
 				}
 				else if (Q.Type == EProductionItemType::Wonder)   // 排着的构筑神迹也能买（A-8c）：按剩余生产力算价
 				{
 					Items.Add({ Q.BuildingId, Q.TargetTile, Q });
 				}
 			}
-			// 玩家的城（A-8c，用户定甲）：一次只排一项挡住了「这回合能排的建筑」，买东西不该被它挡——本城每个区域上的建筑都试一遍
+			// 玩家的城（A-8c，用户定甲）：一次只排一项挡住了「这回合能排的楼」，买东西不该被它挡——本城每格楼的下一级都试一遍
 			if (World.IsPlayerControlled(City.Civilization))
 			{
 				TArray<FDistrictHandle> Districts;
@@ -801,18 +795,15 @@ namespace
 				for (FDistrictHandle DH : Districts)
 				{
 					const FDistrict* D = World.GetDistricts().Find(DH);
-					if (!D) { continue; }
-					for (const FBuildingDef& Def : XWBuilding::GetAll())
-					{
-						if (Def.RequiredDistrict != D->Type || Buildable.Contains(TPair<FName, int32>(Def.Id, D->TileIndex))) { continue; }
-						Buildable.Add({ Def.Id, D->TileIndex });
-					}
+					const FBuildingDef* Next = D ? XWBuilding::FindNext(D->Building) : nullptr;
+					if (!Next || Buildable.Contains(TPair<FName, int32>(Next->Id, D->TileIndex))) { continue; }
+					Buildable.Add({ Next->Id, D->TileIndex });
 				}
 			}
 			for (const TPair<FName, int32>& B : Buildable)
 			{
 				if (Items.ContainsByPredicate([&B](const FItemRef& X) { return X.Id == B.Key && X.Tile == B.Value; })) { continue; }
-				Items.Add({ B.Key, B.Value, XWProduction::MakeBuildingItem(B.Key, World.GetDistricts().GetDistrictAt(B.Value)) });
+				Items.Add({ B.Key, B.Value, XWProduction::MakeBuildingItem(B.Key, B.Value) });
 			}
 			FTry T;
 			for (const FItemRef& Ref : Items)
@@ -1596,13 +1587,6 @@ namespace
 	{
 		if (C.Verb == ECommandVerb::Improve) { if (const FImprovementDef* D = XWImprovements::Find(Id)) { return D->DisplayName; } }
 		if (C.Verb == ECommandVerb::ExploreSite) { if (const FLandmarkDef* D = XWLandmarks::Find(Id)) { return D->DisplayName; } }
-		if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::Purchase)
-		{
-			for (int32 T = 0; T < (int32)EDistrictType::Num; ++T)
-			{
-				if (Id == FName(GetDistrictTypeId((EDistrictType)T))) { return GetDistrictTypeName((EDistrictType)T); }
-			}
-		}
 		if (C.Verb == ECommandVerb::SlotSkill || C.Verb == ECommandVerb::PrioritizeBlueprint)
 		{
 			const FString Skill = SkillName(Id);
@@ -1989,15 +1973,9 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 		O->SetStringField(TEXT("district"), World.GetDistrictName(*D));
 		O->SetField(TEXT("tile"), TileValue(World, D->TileIndex));
+		if (const FBuildingDef* Def = XWBuilding::Find(D->Building)) { O->SetStringField(TEXT("building"), NameAndId(Def->DisplayName, D->Building)); O->SetNumberField(TEXT("level"), Def->Level); }
 		TArray<TSharedPtr<FJsonValue>> A;
-		for (const FDistrictBuilding& B : D->Buildings)
-		{
-			const FBuildingDef* Def = XWBuilding::Find(B.Id);
-			A.Add(MakeShared<FJsonValueString>(Def ? NameAndId(Def->DisplayName, B.Id) : B.Id.ToString()));
-		}
-		O->SetArrayField(TEXT("buildings"), A);
-		A.Reset();
-		for (FPersonHandle H : D->Specialists) { A.Add(MakeShared<FJsonValueString>(PersonName(World, H))); }
+		for (FPersonHandle H : D->Workers) { A.Add(MakeShared<FJsonValueString>(PersonName(World, H))); }
 		if (A.Num() > 0) { O->SetArrayField(TEXT("specialists"), A); }
 		Districts.Add(MakeShared<FJsonValueObject>(O));
 	}
@@ -2060,7 +2038,8 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	for (const FPlacementParts& Parts : Obs.DistrictSites)
 	{
 		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		O->SetStringField(TEXT("district"), NameAndId(GetDistrictTypeName(Parts.DistrictType), FName(GetDistrictTypeId(Parts.DistrictType))));
+		const FBuildingDef* Def = XWBuilding::Find(Parts.Building);
+		O->SetStringField(TEXT("building"), NameAndId(Def ? Def->DisplayName : Parts.Building.ToString(), Parts.Building));
 		O->SetArrayField(TEXT("tiles"), TileList(World, Parts.Tiles));
 		Sites.Add(MakeShared<FJsonValueObject>(O));
 	}

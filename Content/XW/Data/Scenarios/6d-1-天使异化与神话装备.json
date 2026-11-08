@@ -83,18 +83,9 @@
    "Who": "乙王"
   },
   {
-   "Do": "District",
-   "City": "沉城",
-   "Type": "Workshop",
-   "Tile": [
-    3,
-    5
-   ]
-  },
-  {
    "Do": "Building",
    "City": "沉城",
-   "Building": "Smithy"
+   "Building": "Smithy", "Tile": [3, 5]
   },
   {
    "Do": "Cmd",

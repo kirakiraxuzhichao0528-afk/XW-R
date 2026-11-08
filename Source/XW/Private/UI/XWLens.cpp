@@ -177,10 +177,10 @@ namespace
 				const FDistrict* Dist = World.GetDistricts().Find(D);
 				if (!Dist || World.GetDistricts().GetSpecialistSlots(D) <= 0) { continue; }
 				FString Names;
-				for (FPersonHandle S : Dist->Specialists) { if (const FPerson* P = World.GetEntities().FindPerson(S)) { Names += (Names.IsEmpty() ? FString() : FString(TEXT(" "))) + (P->bPostLocked ? XWText::Fmt(TEXT("Lens.PostLocked"), TEXT("Name"), FText::FromString(P->Name)) : P->Name); } }
+				for (FPersonHandle S : Dist->Workers) { if (const FPerson* P = World.GetEntities().FindPerson(S)) { Names += (Names.IsEmpty() ? FString() : FString(TEXT(" "))) + (P->bPostLocked ? XWText::Fmt(TEXT("Lens.PostLocked"), TEXT("Name"), FText::FromString(P->Name)) : P->Name); } }
 				FXWHighlightMarker& M = Out.Markers.AddDefaulted_GetRef();
 				M.Tile = Dist->TileIndex;
-				M.Label = XWText::Fmt(TEXT("Lens.PostSpecialists"), TEXT("Count"), XWText::Int(Dist->Specialists.Num()), TEXT("Slots"), XWText::Int(World.GetDistricts().GetSpecialistSlots(D)), TEXT("Names"), FText::FromString(Names));
+				M.Label = XWText::Fmt(TEXT("Lens.PostSpecialists"), TEXT("Count"), XWText::Int(Dist->Workers.Num()), TEXT("Slots"), XWText::Int(World.GetDistricts().GetSpecialistSlots(D)), TEXT("Names"), FText::FromString(Names));
 				M.Color = XWColors::Paper;
 			}
 		}

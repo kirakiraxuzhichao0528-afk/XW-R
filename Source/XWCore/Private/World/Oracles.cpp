@@ -161,17 +161,17 @@ FCommandResult CheckOffer(const FXWWorld& World, const FXWCommand& C)
 	const FPerson* V = World.GetEntities().FindPerson(C.Target);
 	if (!V) { return Make(false, TEXT("NoTarget"), TEXT("Command.NoTarget")); }
 	if (V->bProtagonist || C.Target == C.Issuer) { return Make(false, TEXT("NotThisOne"), TEXT("Command.OfferNotThisOne")); }
-	if (const FCityHandle Jail = XWCaptives::GetPrison(World, C.Target); Jail.IsSet())   // 囚（L7b）：关在本国有圣堂区的城里
+	if (const FCityHandle Jail = XWCaptives::GetPrison(World, C.Target); Jail.IsSet())   // 囚（L7b）：关在本国有祈祷殿（带「侍奉」的楼）的城里
 	{
 		const FCity* J = World.GetCities().Find(Jail);
-		if (!J || J->Civilization != Civ || !World.GetDistricts().HasDistrictTypeInCity(Jail, EDistrictType::HolySite)) { return Make(false, TEXT("NeedHolySite"), TEXT("Command.OfferNeedHolySite")); }
+		if (!J || J->Civilization != Civ || !World.GetDistricts().CityHasBuildingTag(Jail, TEXT("Serve"))) { return Make(false, TEXT("NeedHolySite"), TEXT("Command.OfferNeedHolySite")); }
 		return Make(true, TEXT("Ok"), TEXT("Command.Ok"));
 	}
-	if (V->Civilization == Civ && !V->IsMonster())   // 本国的人：在有圣堂区的本国城里
+	if (V->Civilization == Civ && !V->IsMonster())   // 本国的人：在有祈祷殿（带「侍奉」的楼）的本国城里
 	{
 		const FCityHandle In = World.GetCities().GetCityOf(C.Target);
 		const FCity* City = World.GetCities().Find(In);
-		if (!City || City->Civilization != Civ || !World.GetDistricts().HasDistrictTypeInCity(In, EDistrictType::HolySite)) { return Make(false, TEXT("NeedHolySite"), TEXT("Command.OfferNeedHolySite")); }
+		if (!City || City->Civilization != Civ || !World.GetDistricts().CityHasBuildingTag(In, TEXT("Serve"))) { return Make(false, TEXT("NeedHolySite"), TEXT("Command.OfferNeedHolySite")); }
 		return Make(true, TEXT("Ok"), TEXT("Command.Ok"));
 	}
 	if (!V->IsOnMap() || !V->IsIncapacitated()) { return Make(false, TEXT("NotDowned"), TEXT("Command.OfferNotDowned")); }   // 别国的人、怪物：倒下的，本国的人在旁边

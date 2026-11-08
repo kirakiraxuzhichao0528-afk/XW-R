@@ -58,7 +58,7 @@ namespace
 	/** 读 `Projects.csv`（2026-09-27 起数据驱动，ER-6-10D D-5；原来写死在这个文件里，靠 Git 兜底） */
 	void LoadProjects(TArray<FString>& OutErrors)
 	{
-		static const TArray<FString> Required = { TEXT("Id"), TEXT("District"), TEXT("RequiredBuilding"),
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("RequiredBuilding"),
 			TEXT("Kind"), TEXT("Turns"), TEXT("CostYield"), TEXT("CostAmount"), TEXT("GainYield"), TEXT("GainAmount"), TEXT("ResultId"), TEXT("PostCraft") };
 
 		TArray<FProjectDef> Out;
@@ -74,7 +74,6 @@ namespace
 			D.Id = XWData::ParseIdCell(T, Row, TEXT("Id"));
 			if (D.Id.IsNone() || Ids.Contains(D.Id)) { OutErrors.Add(FString::Printf(TEXT("%s empty or duplicate \"%s\""), *T.Where(Row, TEXT("Id")), *D.Id.ToString())); }
 			D.DisplayName = XWData::Text(TEXT("Projects"), D.Id.ToString(), TEXT("Name"), &OutErrors);
-			XWData::ParseEnumCell(T, Row, TEXT("District"), &GetDistrictTypeId, D.District, OutErrors);
 			D.RequiredBuilding = XWData::ParseIdCell(T, Row, TEXT("RequiredBuilding"));
 			XWData::ParseEnumCell(T, Row, TEXT("Kind"), &GetProjectKindId, D.Kind, OutErrors);
 			XWData::ParseIntOrZero(T, Row, C(TEXT("Turns")), D.Turns, OutErrors);
@@ -160,17 +159,11 @@ const TCHAR* GetResultName(EProjectResult Result)
 
 namespace
 {
-	/** 城里这种区域的那一个（每城一个） */
-	FDistrictHandle FindDistrictOf(const FXWWorld& World, FCityHandle City, EDistrictType Type)
+	/** 城里这个项目挂的那格楼：`RequiredBuilding` 那条线（每城一格） */
+	FDistrictHandle FindDistrictOf(const FXWWorld& World, FCityHandle City, const FProjectDef& Def)
 	{
-		TArray<FDistrictHandle> Handles;
-		World.GetDistricts().GetDistrictsOf(City, Handles);
-		for (FDistrictHandle Handle : Handles)
-		{
-			const FDistrict* District = World.GetDistricts().Find(Handle);
-			if (District && District->Type == Type) { return Handle; }
-		}
-		return FDistrictHandle();
+		const FBuildingDef* Need = XWBuilding::Find(Def.RequiredBuilding);
+		return Need ? World.GetDistricts().FindLine(City, Need->Line) : FDistrictHandle();
 	}
 
 	/** 术式研究：这个学院还有没有能抽的（别的项目一律算有） */
@@ -186,8 +179,7 @@ namespace
 	bool StillValid(const FXWWorld& World, const FProjectDef& Def, FDistrictHandle Handle)
 	{
 		const FDistrict* District = World.GetDistricts().Find(Handle);
-		if (!District || District->Type != Def.District) { return false; }
-		return Def.RequiredBuilding.IsNone() || District->HasBuilding(Def.RequiredBuilding);
+		return District && District->HasBuilding(Def.RequiredBuilding);
 	}
 
 	/**
@@ -244,7 +236,7 @@ EProjectResult CanStart(const FXWWorld& World, FCityHandle CityHandle, FName Pro
 		return EProjectResult::NotUnlocked;
 	}
 
-	const FDistrictHandle Handle = FindDistrictOf(World, CityHandle, Def->District);
+	const FDistrictHandle Handle = FindDistrictOf(World, CityHandle, *Def);
 	if (!Handle.IsSet()) { return EProjectResult::NoDistrict; }
 
 	if (!StillValid(World, *Def, Handle)) { return EProjectResult::MissingBuilding; }

@@ -3,16 +3,16 @@
 # AIWeight：规则兜底按它填满槽（高的先，同分按表序；≤ 0 不立）；MinYears：立了几年后才能撤；Effects：效果骨架条目（`C0-14`）；Leans：调规则兜底的权重与阈值（「种类 键 ×倍数」或「Threshold 键 +数」，| 隔开，写法同 AIRules.csv）；Note：给大模型看的一句（方针）
 # 名字、说明在文字表 Data.csv，键 Policies.<Id>.Name / Description。数值都是占位
 Id,Group,Territory,AIWeight,MinYears,Effects,Leans,Note
-Policy.Elders.Pilgrimage,,,1,2,Yield.Divinity +8 | Within:Hex3/Landmark ; Housing +1 | Within:Hex3/Landmark,DistrictPriority HolySite ×1.2 | Threshold MaxTrialTeams +1 | Threshold TrialMaxDistance ×1.3,
-Policy.Elders.Synoecism,,,1,2,,YieldWeight Science ×1.15 | YieldWeight Culture ×1.15 | DistrictPriority Campus ×1.2 | Threshold MaxSettlers -1,
-Policy.Elders.Rites,,,1,2,OracleRewardPct +25 ; Yield.Divinity +4 | Capital ; Yield.Gold +4 | Capital,YieldWeight Divinity ×1.3 | DistrictPriority HolySite ×1.2,
-Policy.Abdication.Siege,,,1,2,CityAttackDamagePct +15,YieldWeight Production ×1.2 | DistrictPriority Encampment ×1.3 | Threshold MaxExpeditions +1 | ResearchUnlock Equipment ×1.2,
+Policy.Elders.Pilgrimage,,,1,2,Yield.Divinity +8 | Within:Hex3/Landmark ; Housing +1 | Within:Hex3/Landmark,LinePriority Worship ×1.2 | Threshold MaxTrialTeams +1 | Threshold TrialMaxDistance ×1.3,
+Policy.Elders.Synoecism,,,1,2,,YieldWeight Science ×1.15 | YieldWeight Culture ×1.15 | LinePriority Learning ×1.2 | Threshold MaxSettlers -1,
+Policy.Elders.Rites,,,1,2,OracleRewardPct +25 ; Yield.Divinity +4 | Capital ; Yield.Gold +4 | Capital,YieldWeight Divinity ×1.3 | LinePriority Worship ×1.2,
+Policy.Abdication.Siege,,,1,2,CityAttackDamagePct +15,YieldWeight Production ×1.2 | LinePriority Military ×1.3 | Threshold MaxExpeditions +1 | ResearchUnlock Equipment ×1.2,
 Policy.Abdication.Hunt,,,1,2,MonsterDamagePct +25 ; TrialRewardPct +25,Threshold MaxExpeditions +1 | Threshold MaxTrialTeams +1 | Threshold TrialMaxDistance ×1.3,
 Policy.Abdication.Wonders,,,1,2,WonderProductionPct +15,Threshold WonderScore ×1.5 | YieldWeight Production ×1.15,
 Policy.Feudal.Grace,,,1,2,FiefPartition 1,Threshold MaxExpeditions -1,
 Policy.Classical.Civilize,Common,Yes,1,2,PreachPct +25 ; IdentityPerYear +1,Threshold MaxPreachers +1,
 Policy.Classical.Covenant,Common,,1,2,OpinionOfUs +10 ; DelegationCostPct -50,YieldWeight Gold ×1.1,
-Policy.Classical.Learning,Common,Yes,1,2,YieldPct.Science +10 ; SkillResearchPoints +4 | HasDistrict:Campus,YieldWeight Science ×1.3 | DistrictPriority Campus ×1.3 | ResearchUnlock District ×1.15,
+Policy.Classical.Learning,Common,Yes,1,2,YieldPct.Science +10 ; SkillResearchPoints +4 | HasBuilding:Library,YieldWeight Science ×1.3 | LinePriority Learning ×1.3 | ResearchUnlock Building ×1.15,
 Policy.Classical.Trade,Common,Yes,1,2,TradeRouteGold +2 ; TradeRouteCapacity +1 | Capital,YieldWeight Gold ×1.3,
 Policy.Classical.KnightPath,Extraordinary,Yes,1,2,PromotionBonusPct +15,ResearchUnlock SequenceRank ×1.3 | ResearchUnlock Equipment ×1.15,
 Policy.Tax.Light,Tax,,0,1,,,

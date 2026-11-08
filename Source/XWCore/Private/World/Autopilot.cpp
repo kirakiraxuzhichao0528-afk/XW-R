@@ -257,7 +257,7 @@ namespace
 			bool bOk = false;
 			for (FXWCommand& O : Orders)
 			{
-				if (O.Verb != ECommandVerb::EnqueueBuilding && O.Verb != ECommandVerb::EnqueueDistrict && O.Verb != ECommandVerb::EnqueueWonder && O.Verb != ECommandVerb::EnqueueRepair) { continue; }
+				if (O.Verb != ECommandVerb::EnqueueBuilding && O.Verb != ECommandVerb::EnqueueWonder && O.Verb != ECommandVerb::EnqueueRepair) { continue; }
 				O.Issuer = World.GetProtagonist();
 				bOk |= Issue(World, O, TEXT("Enqueue")).bOk;
 			}

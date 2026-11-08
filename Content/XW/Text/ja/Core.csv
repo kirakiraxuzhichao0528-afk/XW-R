@@ -114,7 +114,6 @@ Command.SameTile,すでにそのマスに立っている
 Command.TooClose,「{City}」から {Distance} マス未満
 Command.TooMany,方針は最大 {Max} 個
 Command.UnknownAction,そのマスの行動はない（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
-Command.UnknownDistrict,その区域はない（HolySite / Campus / Encampment / Preserve / GovernmentPlaza、または表示名）
 Command.UnknownJob,その仕事はない
 Command.UnknownNode,その節点はない
 Command.NotOffered,この星は今回の献策に入っていない
@@ -699,6 +698,7 @@ Command.RecruitRefused,投降しない（自国への帰属意識が足りず、
 Command.AssassinTooMany,暗殺に連れて行けるのは隊員一人まで
 Command.OfferFled,捧げられることを拒み、逃げ出した
 Command.EdictNoExileCity,流刑先の都市がない（相手から離れた別の自国都市が要る）
+Command.UnknownBuilding,その建物はない
 # 対話（第一版落地 L8b-5）：主人公の言葉と返事の定型句
 Dialogue.Ask.Persuade,本心を聞かせてくれ。この件、引き受けてくれるか。
 Dialogue.Reply.Persuade.0.Said,……力及ばぬかと存じます。

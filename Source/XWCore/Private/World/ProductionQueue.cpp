@@ -18,7 +18,6 @@ const TCHAR* GetProductionItemTypeName(EProductionItemType Type)
 {
 	switch (Type)
 	{
-	case EProductionItemType::District: return XWText::Ptr(TEXT("Enum.EProductionItemType.District"));
 	case EProductionItemType::Building: return XWText::Ptr(TEXT("Enum.EProductionItemType.Building"));
 	case EProductionItemType::Unit:     return XWText::Ptr(TEXT("Enum.EProductionItemType.Unit"));
 	case EProductionItemType::Project:  return XWText::Ptr(TEXT("Enum.EProductionItemType.Project"));
@@ -75,14 +74,10 @@ FString FProductionItem::Describe() const
 {
 	switch (Type)
 	{
-	case EProductionItemType::District:
-		return XWText::Fmt(TEXT("Production.AtTile"),
-			TEXT("Name"), FText::FromString(GetDistrictTypeName(DistrictType)), TEXT("Tile"), XWText::Int(TargetTile));
-
 	case EProductionItemType::Building:
 	{
 		const FBuildingDef* Def = XWBuilding::Find(BuildingId);
-		return Def ? Def->DisplayName : BuildingId.ToString();
+		return XWText::Fmt(TEXT("Production.AtTile"), TEXT("Name"), FText::FromString(Def ? Def->DisplayName : BuildingId.ToString()), TEXT("Tile"), XWText::Int(TargetTile));
 	}
 
 	// 神迹名由构筑神迹登记、修复的改良名由改良登记（解耦 J6）
@@ -99,26 +94,12 @@ FString FProductionItem::Describe() const
 namespace XWProduction
 {
 
-FProductionItem MakeDistrictItem(EDistrictType Type, int32 TargetTile)
-{
-	FProductionItem Item;
-	Item.Type = EProductionItemType::District;
-	Item.DistrictType = Type;
-	Item.TargetTile = TargetTile;
-
-	// ⚠️⚠️ 占位成本。文明6 的区域成本随时代与已建区域数增长，
-	//    我们还没有时代系统（M4），先用固定值。
-	Item.ProductionCost = 60.0f;
-
-	return Item;
-}
-
-FProductionItem MakeBuildingItem(FName BuildingId, FDistrictHandle TargetDistrict)
+FProductionItem MakeBuildingItem(FName BuildingId, int32 TargetTile)
 {
 	FProductionItem Item;
 	Item.Type = EProductionItemType::Building;
 	Item.BuildingId = BuildingId;
-	Item.TargetDistrict = TargetDistrict;
+	Item.TargetTile = TargetTile;
 
 	if (const FBuildingDef* Def = XWBuilding::Find(BuildingId))
 	{
@@ -138,13 +119,9 @@ static bool IsSameItem(const FProductionItem& A, const FProductionItem& B)
 
 	switch (A.Type)
 	{
-	case EProductionItemType::District:
-		// ⚠️ 同一格上排两个区域是没意义的，哪怕类型不同 ——
-		//    先建的那个会把地占掉，后一个必然作废。
-		return A.TargetTile == B.TargetTile;
-
 	case EProductionItemType::Building:
-		return A.BuildingId == B.BuildingId && A.TargetDistrict == B.TargetDistrict;
+		// 同一格上排两项是没意义的：先建的把地占掉（或升了级），后一项必然作废
+		return A.TargetTile == B.TargetTile;
 
 	case EProductionItemType::Wonder:
 		return A.BuildingId == B.BuildingId;
@@ -168,7 +145,7 @@ void GetReservedTiles(const FCityRegistry& Cities, TSet<int32>& Out)
 		if (!City) { continue; }
 		for (const FProductionItem& Item : City->ProductionQueue)
 		{
-			if ((Item.Type == EProductionItemType::District || Item.Type == EProductionItemType::Wonder) && Item.TargetTile != INDEX_NONE)
+			if ((Item.Type == EProductionItemType::Building || Item.Type == EProductionItemType::Wonder) && Item.TargetTile != INDEX_NONE)
 			{
 				Out.Add(Item.TargetTile);
 			}
@@ -206,13 +183,6 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 
 		// ⚠️ 2026-09-22：原本这里查「神迹轨解锁了没有」—— 轨道已整个删除。
 
-		if (Item.Type == EProductionItemType::District
-			&& !XWProgress::IsUnlocked(EUnlockType::District,
-				FName(GetDistrictTypeId(Item.DistrictType)), Progress, Trees))
-		{
-			return EProductionResult::NotUnlocked;
-		}
-
 		if (Item.Type == EProductionItemType::Building
 			&& !XWProgress::IsUnlocked(EUnlockType::Building, Item.BuildingId,
 				Progress, Trees))
@@ -225,23 +195,20 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 	//    而且会在几十回合后才以"完成时作废"的形式暴露出来。
 	switch (Item.Type)
 	{
-	case EProductionItemType::District:
-	{
-		const EDistrictPlacementResult Placement = Districts.CanPlaceDistrict(
-			CityHandle, Item.TargetTile, Item.DistrictType,
-			Cities, Map, Grid, Params);
-		if (Placement != EDistrictPlacementResult::Ok)
-		{
-			return EProductionResult::ItemNotBuildable;
-		}
-		break;
-	}
-
 	case EProductionItemType::Building:
 	{
-		const EBuildingPlacementResult Placement =
-			Districts.CanAddBuilding(Item.TargetDistrict, Item.BuildingId);
-		if (Placement != EBuildingPlacementResult::Ok)
+		// 不看世界就能判的这里判；地形、位置条件、首都与封地、人数由下令的一侧先问 `XWBuildingTiles::CanBuild`
+		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
+		if (!Def) { return EProductionResult::ItemNotBuildable; }
+		const FDistrict* Here = Districts.Find(Districts.GetDistrictAt(Item.TargetTile));
+		if (Here)
+		{
+			if (Here->City != CityHandle || Here->GetLine() != Def->Line || Here->GetLevel() != Def->Level - 1)
+			{
+				return EProductionResult::ItemNotBuildable;
+			}
+		}
+		else if (Districts.CanPlaceDistrict(CityHandle, Item.TargetTile, Item.BuildingId, Cities, Map, Grid, Params) != EDistrictPlacementResult::Ok)
 		{
 			return EProductionResult::ItemNotBuildable;
 		}
@@ -261,8 +228,8 @@ EProductionResult CanEnqueue(FCityHandle CityHandle, const FProductionItem& Item
 		}
 	}
 
-	// 在建占格（2026-10-07）：别的区域、构筑神迹已经排了这一格（哪座城排的都算）
-	if (Item.Type == EProductionItemType::District && Cities.IsTileReserved(Item.TargetTile))
+	// 在建占格（2026-10-07）：别的楼、构筑神迹已经排了这一格（哪座城排的都算）
+	if (Item.Type == EProductionItemType::Building && Cities.IsTileReserved(Item.TargetTile))
 	{
 		return EProductionResult::TileReserved;
 	}
@@ -302,16 +269,10 @@ static bool Realize(FCityHandle CityHandle, const FProductionItem& Item,
 {
 	switch (Item.Type)
 	{
-	case EProductionItemType::District:
-		return Districts.PlaceDistrict(CityHandle, Item.TargetTile, Item.DistrictType,
-			Cities, Map, Grid, Params).IsSet();
-
 	case EProductionItemType::Building:
-		return Districts.AddBuilding(Item.TargetDistrict, Item.BuildingId);
-
 	case EProductionItemType::Wonder:
 	case EProductionItemType::Repair:
-		return true;   // 世界层落地（见 FProductionTickResult::FinishedWonders / FinishedRepairs）
+		return true;   // 世界层落地（见 FProductionTickResult::FinishedBuildings / FinishedWonders / FinishedRepairs）
 
 	default:
 		return false;
@@ -342,8 +303,8 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		// ⭐ 生产力只投给**队首** —— 单队列的含义就在这里
 		FProductionItem& Head = City->ProductionQueue[0];
 
-		// 神迹 · 相邻建区域加速（ER-4-5c）：区域建在神迹相邻格上，投入的生产力按比例放大
-		const float Multiplier = (Head.Type == EProductionItemType::District
+		// 神迹 · 相邻建楼加速（ER-4-5c）：新楼建在神迹相邻格上，投入的生产力按比例放大
+		const float Multiplier = (Head.Type == EProductionItemType::Building
 			&& XWLandmarks::IsNextTo(Map, Grid, Head.TargetTile, ELandmarkEffect::AdjacentDistrictProduction, /*bIncludeSelf*/ false))
 			? 1.0f + XWParams::Get<FLandmarkParams>().AdjacentDistrictProductionPercent / 100.0f
 			: Head.Type == EProductionItemType::Wonder ? FMath::Max(0.01f, 1.0f + WonderProductionPercent / 100.0f) : 1.0f;   // 构筑神迹：方略 · 举国筑奇观（5h）
@@ -376,7 +337,11 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 
 		City->ProductionQueue.RemoveAt(0);
 
-		if (Finished.Type == EProductionItemType::Wonder)
+		if (Finished.Type == EProductionItemType::Building)
+		{
+			Result.FinishedBuildings.Add(Finished);   // 世界层落地（XWBuildingTiles::Build，2.0 落地 B5）
+		}
+		else if (Finished.Type == EProductionItemType::Wonder)
 		{
 			Result.FinishedWonders.Add(Finished);   // 世界层落地
 		}
@@ -434,8 +399,7 @@ bool IsPurchasableWith(const FProductionItem& Item, EPurchaseCurrency Currency)
 
 bool IsSameShelfItem(const FProductionItem& A, const FProductionItem& B)
 {
-	return A.Type == B.Type && A.BuildingId == B.BuildingId && A.DistrictType == B.DistrictType
-		&& A.TargetTile == B.TargetTile && A.TargetDistrict == B.TargetDistrict;
+	return A.Type == B.Type && A.BuildingId == B.BuildingId && A.TargetTile == B.TargetTile;
 }
 
 bool Shelve(FCity& City, int32 Index)

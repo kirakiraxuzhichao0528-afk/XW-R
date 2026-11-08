@@ -68,18 +68,9 @@
    "Who": "乙王"
   },
   {
-   "Do": "District",
-   "City": "甲城",
-   "Type": "HolySite",
-   "Tile": [
-    6,
-    5
-   ]
-  },
-  {
    "Do": "Building",
    "City": "甲城",
-   "Building": "Shrine"
+   "Building": "Shrine", "Tile": [6, 5]
   },
   {
    "Do": "GiveAppeasement",

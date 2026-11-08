@@ -17,8 +17,7 @@
  ],
  "Steps": [
   { "Do": "Governor", "City": "甲城", "Who": "甲王" },
-  { "Do": "District", "City": "甲城", "Type": "Workshop", "Tile": [ 12, 10 ] },
-  { "Do": "Building", "City": "甲城", "Building": "Smithy" },
+  { "Do": "Building", "City": "甲城", "Building": "Smithy", "Tile": [12, 10] },
   { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Windfluff", "Tier": "Fine", "Id": "风优" },
   { "Do": "GiveAppeasement", "Civ": 0, "Kind": "Balm.Earthcore", "Tier": "Fine", "Id": "土优" },
 
@@ -28,8 +27,7 @@
   { "Do": "Proficiency", "Who": "甲匠", "Craft": "Craft.Smithing", "Add": 10 },
   { "Do": "CraftCheck", "City": "甲城", "Equipment": "Dagger", "Appeasements": [ "风优", "土优" ], "Expect": "BadLuxury", "SmithBonus": 1 },
 
-  { "Do": "District", "City": "甲城", "Type": "Encampment", "Tile": [ 8, 10 ] },
-  { "Do": "Building", "City": "甲城", "Building": "Barracks" },
+  { "Do": "Building", "City": "甲城", "Building": "Barracks", "Tile": [8, 10] },
   { "Do": "Building", "City": "甲城", "Building": "KnightsHall" },
   { "Do": "Leave", "Who": "甲兵", "Tile": [ 10, 11 ] },
   { "Check": "Status", "Who": "甲兵", "Tag": "Mark.FirstBattle" },

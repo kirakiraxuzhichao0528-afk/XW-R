@@ -96,7 +96,7 @@ void SXWTileYieldLayer::RebuildCache(const FXWWorld& World, FCivilizationHandle 
 		for (FDistrictHandle Handle : Handles)
 		{
 			const FDistrict* District = World.GetDistricts().Find(Handle);
-			if (!District || District->Type == EDistrictType::CityCenter)
+			if (!District)
 			{
 				continue;
 			}

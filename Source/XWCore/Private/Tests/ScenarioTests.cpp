@@ -37,6 +37,7 @@
 #include "World/Observation.h"
 #include "World/CivilizationBirth.h"
 #include "Entity/DistrictRegistry.h"
+#include "World/BuildingTiles.h"
 #include "World/MoveOrders.h"
 #include "World/Projects.h"
 #include "Progress/CivilizationProgress.h"
@@ -224,6 +225,40 @@ namespace XWScenario
 		const TArray<TSharedPtr<FJsonValue>>* T = nullptr;
 		if (!S.TryGetArrayField(Field, T) || T->Num() != 2) { return INDEX_NONE; }
 		return Run.World.GetGrid().ToIndex(FHexOffset((int32)(*T)[0]->AsNumber(), (int32)(*T)[1]->AsNumber()));
+	}
+
+	/** 城里第一格能放楼的空地（本城领土按格号、不是城心、没有楼和神迹、是陆地不是山、没排着在建的）；没有返回 INDEX_NONE（2.0 落地 B5） */
+	int32 FreeBuildingTile(FRun& Run, FCityHandle CityHandle)
+	{
+		const FCity* City = Run.World.GetCities().Find(CityHandle);
+		if (!City) { return INDEX_NONE; }
+		TArray<int32> Owned = City->OwnedTiles;
+		Owned.Sort();
+		for (int32 T : Owned)
+		{
+			const FTile& Tile = Run.World.GetMap().GetTile(T);
+			if (T == City->CenterTile || Run.World.GetDistricts().HasDistrictAt(T) || Run.World.GetMap().HasConstructedWonder(T) || Run.World.GetCities().IsTileReserved(T)) { continue; }
+			if (Tile.IsWater() || Tile.Elevation == EElevationType::Mountains || Tile.Landmark.IsValid()) { continue; }
+			return T;
+		}
+		return INDEX_NONE;
+	}
+
+	/** 场景摆楼（不查放置规则）：这条线已有就原地换成这一级；没有就放在 At（INDEX_NONE = 自己挑一格空地）。王座不占格（首都就有） */
+	bool PutBuilding(FRun& Run, FCityHandle City, FName Id, int32 At)
+	{
+		const FBuildingDef* Def = XWBuilding::Find(Id);
+		if (!Def) { return false; }
+		if (Id == XWBuildingTiles::GetPalaceId()) { return true; }   // 王座就是首都
+		FDistrictRegistry& Districts = Run.World.GetDistricts();
+		const FDistrictHandle Line = Districts.FindLine(City, Def->Line);
+		if (FDistrict* D = Districts.Find(Line)) { D->Building = Id; return true; }
+		FDistrict New;
+		New.TileIndex = At != INDEX_NONE ? At : FreeBuildingTile(Run, City);
+		New.City = City;
+		New.Building = Id;
+		if (New.TileIndex != INDEX_NONE) { Run.World.GetCities().ClaimTile(City, New.TileIndex); }
+		return Districts.AddPrebuiltDistrict(MoveTemp(New)).IsSet();
 	}
 
 	/** 场景直接给城挂的加成条目（骨架-领地 5-0 起，`CityModifier` 步骤）：一个场景一份，开场清空 */
@@ -578,39 +613,22 @@ namespace XWScenario
 				if (XWGovernor::GetGovernor(Run.World, City) == Founder) { XWGovernor::SetGovernor(Run.World, City, FPersonHandle(), TEXT("Scenario")); }   // 占位的开国者建完就死：2.0 落地 D2-7 起建城的人当场是城主，这里撤掉，城主由场景的 Governor 步骤指定
 				Run.World.KillPerson(Founder);
 				Run.Cities.Add(CityName, City);
-				// 区域：{"Districts":[{"Type":"Encampment","Tile":[列,行]}]}——测试摆环境，直接塞（跳过放置规则）
-				const TArray<TSharedPtr<FJsonValue>>* DistrictsJson = nullptr;
-				if (O.TryGetArrayField(TEXT("Districts"), DistrictsJson))
-				{
-					for (const TSharedPtr<FJsonValue>& DV : *DistrictsJson)
-					{
-						const FJsonObject& DO = *DV->AsObject();
-						EDistrictType Type = EDistrictType::Num;
-						for (int32 K = 0; K < (int32)EDistrictType::Num; ++K) { if (DO.GetStringField(TEXT("Type")) == GetDistrictTypeId((EDistrictType)K)) { Type = (EDistrictType)K; } }
-						if (Type == EDistrictType::Num) { Run.Errors.Add(Run.Name + TEXT(": bad district type")); return false; }
-						FDistrict NewDistrict;
-						NewDistrict.Type = Type;
-						NewDistrict.TileIndex = TileAt(Run, DO, TEXT("Tile"));
-						NewDistrict.City = City;
-						Run.World.GetDistricts().AddPrebuiltDistrict(MoveTemp(NewDistrict));
-					}
-				}
-				// 城里的建筑：{"Buildings":["AncientWalls"]}，直接建在它要的区域上
+				// 城里的楼（2.0 落地 B5：一格一栋）：{"Buildings":["AncientWalls",{"Building":"Shrine","Tile":[列,行]}]}——测试摆环境，直接放（跳过放置规则）；
+				// 只写 Id 的自己挑一格（本城领土里第一格空地），这条线已经有了就原地换成这一级
 				const TArray<TSharedPtr<FJsonValue>>* Buildings = nullptr;
 				if (O.TryGetArrayField(TEXT("Buildings"), Buildings))
 				{
 					for (const TSharedPtr<FJsonValue>& BV : *Buildings)
 					{
-						const FBuildingDef* Def = XWBuilding::Find(FName(*BV->AsString()));
-						TArray<FDistrictHandle> Ds;
-						Run.World.GetDistricts().GetDistrictsOf(City, Ds);
-						bool bBuilt = false;
-						for (FDistrictHandle DH : Ds)
+						FString Id = BV->Type == EJson::String ? BV->AsString() : FString();
+						int32 At = INDEX_NONE;
+						if (BV->Type == EJson::Object)
 						{
-							const FDistrict* D = Run.World.GetDistricts().Find(DH);
-							if (Def && D && D->Type == Def->RequiredDistrict) { bBuilt = Run.World.GetDistricts().AddBuilding(DH, Def->Id); break; }
+							const FJsonObject& BO = *BV->AsObject();
+							Id = BO.GetStringField(TEXT("Building"));
+							if (BO.HasField(TEXT("Tile"))) { At = TileAt(Run, BO, TEXT("Tile")); }
 						}
-						if (!bBuilt) { Run.Errors.Add(Run.Name + TEXT(": cannot build ") + BV->AsString()); return false; }
+						if (!PutBuilding(Run, City, FName(*Id), At)) { Run.Errors.Add(Run.Name + TEXT(": cannot build ") + Id); return false; }
 					}
 				}
 			}
@@ -829,11 +847,11 @@ namespace XWScenario
 				S.TryGetBoolField(TEXT("Seen"), bWant);
 				if (bGot != bWant) { Run.Fail(Index, FString::Printf(TEXT("'%s' expected %sto see %s"), *CityName, bWant ? TEXT("") : TEXT("not "), *Text)); }
 			}
-			if (S.TryGetStringField(TEXT("DistrictSite"), Text))
+			if (S.TryGetStringField(TEXT("DistrictSite"), Text))   // 新楼的部件（2.0 落地 B5：写那条线第一级的楼 Id）
 			{
 				const bool bGot = Obs.DistrictSites.ContainsByPredicate([&Text](const FPlacementParts& P)
 				{
-					return Text == GetDistrictTypeId(P.DistrictType);
+					return P.Building == FName(*Text);
 				});
 				bool bWant = true;
 				S.TryGetBoolField(TEXT("Has"), bWant);
@@ -3161,43 +3179,30 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("Building"))
 		{
-			// 直接在城里建一栋楼（建在它要的区域上；ER-6-11g pre-3）：{"Do":"Building","City":"甲城","Building":"Barracks"}
+			// 直接在城里摆一栋楼（2.0 落地 B5：一格一栋；不查放置规则，查规则用指令 EnqueueBuilding 的 DryRun）：{"Do":"Building","City":"甲城","Building":"Barracks"}
+			// 写了 "Tile":[列,行] 的放在那格（划给这座城）；没写的自己挑一格空地；这条线已经有了就原地换成这一级
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			const FBuildingDef* Def = XWBuilding::Find(FName(*S.GetStringField(TEXT("Building"))));
-			bool bBuilt = false;
-			if (City && Def)
-			{
-				TArray<FDistrictHandle> Ds;
-				Run.World.GetDistricts().GetDistrictsOf(*City, Ds);
-				for (FDistrictHandle DH : Ds)
-				{
-					const FDistrict* D = Run.World.GetDistricts().Find(DH);
-					if (D && D->Type == Def->RequiredDistrict) { bBuilt = Run.World.GetDistricts().AddBuilding(DH, Def->Id); break; }
-				}
-			}
-			if (!bBuilt) { Run.Fail(Index, TEXT("building cannot be built")); }
+			const FName Id(*S.GetStringField(TEXT("Building")));
+			const int32 BT = S.HasField(TEXT("Tile")) ? TileAt(Run, S, TEXT("Tile")) : INDEX_NONE;
+			if (!City || !PutBuilding(Run, *City, Id, BT)) { Run.Fail(Index, TEXT("building cannot be built")); }
 		}
 		else if (Do == TEXT("Enqueue"))
 		{
-			// 把一栋楼排进城的生产队列（走 `XWProduction::Enqueue`；ER-6-11g d 炉城）：{"Do":"Enqueue","City":"甲城","Building":"Shrine"}
+			// 把一栋楼排进城的生产队列（走 `XWProduction::Enqueue`）：{"Do":"Enqueue","City":"甲城","Building":"Shrine"}
+			// 格：写了 "Tile" 用它（划给这座城）；没写、这条线已有就是那格（升级）；都没有就自己挑一格空地（2.0 落地 B5）
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			const FBuildingDef* Def = XWBuilding::Find(FName(*S.GetStringField(TEXT("Building"))));
 			EProductionResult Got = EProductionResult::InvalidCity;
 			if (City && Def)
 			{
-				TArray<FDistrictHandle> Ds;
-				Run.World.GetDistricts().GetDistrictsOf(*City, Ds);
-				for (FDistrictHandle DH : Ds)
-				{
-					const FDistrict* D = Run.World.GetDistricts().Find(DH);
-					if (D && D->Type == Def->RequiredDistrict)
-					{
-						Got = XWProduction::Enqueue(*City, XWProduction::MakeBuildingItem(Def->Id, DH), Run.World.GetCities(), Run.World.GetDistricts(),
-							Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees(),
-							XWModifiers::Get(Run.World, FModifierTarget::OfCity(*City), TEXT("BuildingCostPct")).Percent);
-						break;
-					}
-				}
+				int32 ET = INDEX_NONE;
+				if (S.HasField(TEXT("Tile"))) { ET = TileAt(Run, S, TEXT("Tile")); Run.World.GetCities().ClaimTile(*City, ET); }
+				else if (const FDistrict* D = Run.World.GetDistricts().Find(Run.World.GetDistricts().FindLine(*City, Def->Line))) { ET = D->TileIndex; }
+				else { ET = FreeBuildingTile(Run, *City); }
+				Got = XWProduction::Enqueue(*City, XWProduction::MakeBuildingItem(Def->Id, ET), Run.World.GetCities(), Run.World.GetDistricts(),
+					Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees(),
+					XWModifiers::Get(Run.World, FModifierTarget::OfCity(*City), TEXT("BuildingCostPct")).Percent);
+				if (Got == EProductionResult::Ok) { Run.World.ReassignCitizensNow(*City); }   // 同指令层：在建占格，耕着这一格的人当场收回、改派
 			}
 			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("cannot enqueue (result %d)"), (int32)Got)); }
 		}
@@ -3220,19 +3225,6 @@ namespace XWScenario
 				for (const TSharedPtr<FJsonValue>& V : *SkillList) { Inst->RewardSkills.Add(FName(*V->AsString())); }
 			}
 		}
-		else if (Do == TEXT("EnqueueDistrict"))
-		{
-			// 把一个区域排进生产队列（走 `XWProduction::Enqueue`；R3 相邻建区域加速）：{"Do":"EnqueueDistrict","City":"甲城","Type":"HolySite","Tile":[列,行]}
-			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			EDistrictType Type = EDistrictType::CityCenter;
-			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Type")), &GetDistrictTypeId, Type)) { Run.Fail(Index, TEXT("bad city or type in EnqueueDistrict")); return; }
-			const int32 DT = TileAt(Run, S, TEXT("Tile"));
-			Run.World.GetCities().ClaimTile(*City, DT);
-			const EProductionResult Got = XWProduction::Enqueue(*City, XWProduction::MakeDistrictItem(Type, DT), Run.World.GetCities(), Run.World.GetDistricts(),
-				Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams, Run.World.GetEntities(), Run.World.GetTrees());
-			if (Got != EProductionResult::Ok) { Run.Fail(Index, FString::Printf(TEXT("district cannot enqueue (result %d)"), (int32)Got)); }
-			else { Run.World.ReassignCitizensNow(*City); }   // 同指令层：在建占格，耕着这一格的人当场收回、改派（2026-10-07）
-		}
 		else if (Do == TEXT("Tier"))
 		{
 			// 改一格的高度层（相邻加成的断崖判定）：{"Do":"Tier","Tile":[列,行],"Tier":3}；改完全部区域的相邻加成重算
@@ -3240,7 +3232,6 @@ namespace XWScenario
 			FTileTerrace Terrace = Run.World.GetMap().GetTerrace(TT);
 			Terrace.Tier = (int8)S.GetNumberField(TEXT("Tier"));
 			Run.World.GetMapMutable().SetTerrace(TT, Terrace);
-			Run.World.GetDistricts().InvalidateAllAdjacency();
 		}
 		else if (Do == TEXT("Kill"))
 		{
@@ -3249,19 +3240,12 @@ namespace XWScenario
 		}
 		else if (Do == TEXT("CraftCheck"))
 		{
-			// 打造单检查（ER-6-11g pre-3）：{"Do":"CraftCheck","City":"甲城","District":"Workshop","Equipment":"Dagger","Appeasements":["甲件"],"Luxury":"Lux.Furs","Expect":"Ok"}
+			// 打造单检查（ER-6-11g pre-3）：{"Do":"CraftCheck","City":"甲城","Line":"Smithing","Equipment":"Dagger","Appeasements":["甲件"],"Luxury":"Lux.Furs","Expect":"Ok"}
 			// 可选 "Chance": 0.875 —— 同时查这张单子的成功率（第 4 步 4d-2：熟手铁匠），±0.001
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			EDistrictType Type = EDistrictType::Workshop;   // 打造在工匠区（第 4 步 4d-1）
-			FString TypeText;
-			if (S.TryGetStringField(TEXT("District"), TypeText)) { XWData::FindEnumByName(TypeText, &GetDistrictTypeId, Type); }
-			FDistrictHandle District;
-			if (City)
-			{
-				TArray<FDistrictHandle> Ds;
-				Run.World.GetDistricts().GetDistrictsOf(*City, Ds);
-				for (FDistrictHandle DH : Ds) { const FDistrict* D = Run.World.GetDistricts().Find(DH); if (D && D->Type == Type) { District = DH; } }
-			}
+			FString LineText = TEXT("Smithing");   // 打造在锻造线（2.0 落地 B5：原工匠区）
+			S.TryGetStringField(TEXT("Line"), LineText);
+			const FDistrictHandle District = City ? Run.World.GetDistricts().FindLine(*City, FName(*LineText)) : FDistrictHandle();
 			FCraftOrder Order;
 			Order.Equipment = FName(*S.GetStringField(TEXT("Equipment")));
 			const TArray<TSharedPtr<FJsonValue>>* Pieces = nullptr;
@@ -3404,18 +3388,6 @@ namespace XWScenario
 		else if (Do == TEXT("PromotionRoll"))
 		{
 			Run.World.DebugPromotionRoll = (float)S.GetNumberField(TEXT("Value"));   // 完美晋升那一掷（ER-6-11g b）
-		}
-		else if (Do == TEXT("District"))
-		{
-			// 直接放区域（ER-6-11f b1）：{"Do":"District","City":"甲城","Type":"HolySite","Tile":[列,行]}
-			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			EDistrictType Type = EDistrictType::CityCenter;
-			if (!City || !XWData::FindEnumByName(S.GetStringField(TEXT("Type")), &GetDistrictTypeId, Type)) { Run.Fail(Index, TEXT("bad city or type in District")); return; }
-			const int32 DT = TileAt(Run, S, TEXT("Tile"));
-			Run.World.GetCities().ClaimTile(*City, DT);   // 场景直接把那一格划给这座城（ER-6-11g pre-3）
-			const EDistrictPlacementResult Why = Run.World.GetDistricts().CanPlaceDistrict(*City, DT, Type, Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams);
-			const FDistrictHandle H = Run.World.GetDistricts().PlaceDistrict(*City, DT, Type, Run.World.GetCities(), Run.World.GetMap(), Run.World.GetGrid(), Run.World.DistrictParams);
-			if (!H.IsSet()) { Run.Fail(Index, FString(TEXT("district cannot be placed: ")) + GetPlacementResultName(Why)); }
 		}
 		else if (Do == TEXT("Terrain"))
 		{

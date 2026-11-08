@@ -41,7 +41,6 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 {
 	switch (Type)
 	{
-	case EUnlockType::District:     return XWText::Ptr(TEXT("Enum.EUnlockType.District"));
 	case EUnlockType::Building:     return XWText::Ptr(TEXT("Enum.EUnlockType.Building"));
 	case EUnlockType::Improvement:  return XWText::Ptr(TEXT("Enum.EUnlockType.Improvement"));
 	case EUnlockType::Unit:         return XWText::Ptr(TEXT("Enum.EUnlockType.Unit"));
@@ -64,7 +63,6 @@ const TCHAR* GetUnlockTypeId(EUnlockType Value)
 {
 	switch (Value)
 	{
-	case EUnlockType::District: return TEXT("District");
 	case EUnlockType::Building: return TEXT("Building");
 	case EUnlockType::Improvement: return TEXT("Improvement");
 	case EUnlockType::Unit: return TEXT("Unit");

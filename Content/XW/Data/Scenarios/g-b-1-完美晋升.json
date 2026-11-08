@@ -122,18 +122,9 @@
  ],
  "Steps": [
   {
-   "Do": "District",
-   "City": "沉城",
-   "Type": "HolySite",
-   "Tile": [
-    6,
-    5
-   ]
-  },
-  {
    "Do": "Building",
    "City": "沉城",
-   "Building": "Shrine"
+   "Building": "Shrine", "Tile": [6, 5]
   },
   {
    "Do": "GiveAppeasement",

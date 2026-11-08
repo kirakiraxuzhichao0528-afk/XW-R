@@ -2,6 +2,9 @@
 
 #include "World/BuildingPosts.h"
 
+#include "World/BuildingTiles.h"
+#include "World/AIRules.h"
+
 #include "World/Governor.h"
 #include "Entity/SequenceTable.h"
 #include "Entity/GodRegistry.h"
@@ -40,7 +43,7 @@ namespace
 	const FName AudienceBuilding(TEXT("Palace"));
 	const FName WorshipBuilding(TEXT("Monument"));
 	// 古典（3d-6）
-	const FName ArenaBuilding(TEXT("TourneyGround"));
+	const FName ArenaBuilding(TEXT("SandArena"));   // 竞技场（2.0 落地 B5：比武场并进来）
 	const FName SageBuilding(TEXT("SageAcademy"));
 	const FName GuildBuilding(TEXT("GuildHall"));
 	// 第 4 步 4d-2：骑士团驻所的教官
@@ -75,20 +78,30 @@ namespace
 		}
 	} GPostCraftCheck;
 
-	// 区域、建筑按解锁标签挂星（第一版落地 L2a）：星位图问这两张表「这个 id 带哪些标签」「全部 id」
+	/** 读表检查：规则兜底权重表 `LinePriority` 的键要是楼表里的一条线（2.0 落地 B5；放在楼这一侧，权重表不往上调楼表） */
+	struct FLinePriorityCheck
+	{
+		FLinePriorityCheck()
+		{
+			XWData::RegisterCheck(TEXT("AIRules line priorities"), [](TArray<FString>& OutErrors)
+			{
+				TArray<FName> Keys;
+				XWAIRules::GetKeys(TEXT("LinePriority"), Keys);
+				for (FName Key : Keys)
+				{
+					if (!XWBuilding::GetAll().ContainsByPredicate([Key](const FBuildingDef& D) { return D.Line == Key; }))
+					{
+						OutErrors.Add(FString::Printf(TEXT("AIRules.csv LinePriority \"%s\" is not a building line in Buildings.csv"), *Key.ToString()));
+					}
+				}
+			});
+		}
+	} GLinePriorityCheck;
+
+	// 楼按解锁标签挂星（第一版落地 L2a）：星位图问楼表「这个 id 带哪些标签」「全部 id」
 	const TArray<FName>* PostBuildingUnlockTags(FName Id) { const FBuildingDef* Def = XWBuilding::Find(Id); return Def ? &Def->Tags : nullptr; }
 	void PostListBuildings(TArray<FName>& Out) { for (const FBuildingDef& Def : XWBuilding::GetAll()) { Out.Add(Def.Id); } }
-	const TArray<FName>* PostDistrictUnlockTags(FName Id)
-	{
-		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I)
-		{
-			if (Id == FName(GetDistrictTypeId((EDistrictType)I))) { return &XWDistrict::GetTags((EDistrictType)I); }
-		}
-		return nullptr;
-	}
-	void PostListDistricts(TArray<FName>& Out) { for (int32 I = 0; I < (int32)EDistrictType::Num; ++I) { Out.Add(FName(GetDistrictTypeId((EDistrictType)I))); } }
 	FXWUnlockTagRegistrar GBuildingUnlockTags(EUnlockType::Building, &PostBuildingUnlockTags, &PostListBuildings);
-	FXWUnlockTagRegistrar GDistrictUnlockTags(EUnlockType::District, &PostDistrictUnlockTags, &PostListDistricts);
 
 	/** 这个人拜的师父（关系「师父」，排他；拜师在入门 `XWEntry`，这里只读关系网络） */
 	FPersonHandle FindMentor(const FXWWorld& World, FPersonHandle Person)
@@ -105,13 +118,7 @@ namespace
 
 	bool CityHasBuilding(const FXWWorld& World, FCityHandle City, FName BuildingId)
 	{
-		TArray<FDistrictHandle> Handles;
-		World.GetDistricts().GetDistrictsOf(City, Handles);
-		for (FDistrictHandle H : Handles)
-		{
-			if (const FDistrict* D = World.GetDistricts().Find(H); D && D->HasBuilding(BuildingId)) { return true; }
-		}
-		return false;
+		return XWBuildingTiles::CityHasBuilding(World, City, BuildingId);   // 王座 = 首都；别的看这条线到没到（2.0 落地 B5）
 	}
 
 	/** 读人时算哪座城（同建筑那一路）：在城里 = 所在的城；在地图上 = 出发城；那座城要还是本国的 */
@@ -220,11 +227,8 @@ FName GetPostCraft(const FXWWorld& World, FDistrictHandle District)
 {
 	const FDistrict* D = World.GetDistricts().Find(District);
 	if (!D) { return NAME_None; }
-	for (const FDistrictBuilding& B : D->Buildings)
-	{
-		if (const FBuildingDef* Def = XWBuilding::Find(B.Id); Def && !Def->Craft.IsNone()) { return Def->Craft; }
-	}
-	return NAME_None;
+	const FBuildingDef* Def = XWBuilding::Find(D->Building);
+	return Def ? Def->Craft : NAME_None;
 }
 
 void GetPostHolders(const FXWWorld& World, FCityHandle City, FName Craft, TArray<FPersonHandle>& Out)
@@ -234,7 +238,7 @@ void GetPostHolders(const FXWWorld& World, FCityHandle City, FName Craft, TArray
 	for (FDistrictHandle H : Handles)
 	{
 		if (GetPostCraft(World, H) != Craft) { continue; }
-		if (const FDistrict* D = World.GetDistricts().Find(H)) { Out.Append(D->Specialists); }
+		if (const FDistrict* D = World.GetDistricts().Find(H)) { Out.Append(D->Workers); }
 	}
 }
 
@@ -247,8 +251,8 @@ void TickTurn(FXWWorld& World)
 	{
 		const FName Craft = GetPostCraft(World, DH);
 		const FDistrict* District = World.GetDistricts().Find(DH);
-		if (Craft.IsNone() || !District || District->Specialists.Num() == 0) { continue; }
-		const TArray<FPersonHandle> Staff = District->Specialists;
+		if (Craft.IsNone() || !District || District->Workers.Num() == 0) { continue; }
+		const TArray<FPersonHandle> Staff = District->Workers;
 
 		// 熟练：在岗 +1；学徒的师父也在这个岗位上时 +ApprenticeRate（拜师在入门，`XWEntry`，2.0 落地 B3-5）
 		for (FPersonHandle H : Staff)
@@ -359,7 +363,7 @@ void Describe(const FXWWorld& World, TArray<FString>& OutLines)
 			int32 CraftIndex = CraftOrder.IndexOfByKey(Craft);
 			if (CraftIndex == INDEX_NONE) { CraftIndex = CraftOrder.Add(Craft); CraftCount.Add(0); }
 			FString Line;
-			for (FPersonHandle H : D->Specialists)
+			for (FPersonHandle H : D->Workers)
 			{
 				const FPerson* P = World.GetEntities().FindPerson(H);
 				if (!P) { continue; }
@@ -372,7 +376,7 @@ void Describe(const FXWWorld& World, TArray<FString>& OutLines)
 				Line += FString::Printf(TEXT(" %s(%d%s%s)"), *P->Name, XWInterests::GetProficiency(World, H, Craft), bAdept ? TEXT(", adept") : TEXT(""),
 					M ? *FString::Printf(TEXT(", mentor %s"), *M->Name) : TEXT(""));
 			}
-			OutLines.Add(FString::Printf(TEXT("%s %s: %d/%d%s"), *City->Name, *Craft.ToString(), D->Specialists.Num(), World.GetDistricts().GetSpecialistSlots(DH), *Line));
+			OutLines.Add(FString::Printf(TEXT("%s %s: %d/%d%s"), *City->Name, *Craft.ToString(), D->Workers.Num(), World.GetDistricts().GetSpecialistSlots(DH), *Line));
 		}
 	}
 	FString Crafts;

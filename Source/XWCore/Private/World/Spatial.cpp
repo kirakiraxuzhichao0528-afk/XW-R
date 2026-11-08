@@ -342,7 +342,6 @@ bool IsKnownTileFilter(const FString& Filter)
 	if (!Filter.Split(TEXT("."), &Kind, &Name)) { return false; }
 	if (Kind == TEXT("Terrain")) { ETerrainType T; return XWData::FindEnumByName(Name, &GetTerrainId, T); }
 	if (Kind == TEXT("Feature")) { EFeatureType F; return XWData::FindEnumByName(Name, &GetFeatureId, F); }
-	if (Kind == TEXT("District")) { EDistrictType D; return XWData::FindEnumByName(Name, &GetDistrictTypeId, D); }
 	return false;
 }
 
@@ -360,11 +359,6 @@ bool MatchesTileFilter(const FXWWorld& World, int32 Tile, const FString& Filter)
 	if (!Filter.Split(TEXT("."), &Kind, &Name)) { return false; }
 	if (Kind == TEXT("Terrain")) { return Name == GetTerrainId(T.Terrain); }
 	if (Kind == TEXT("Feature")) { return Name == GetFeatureId(T.Feature); }
-	if (Kind == TEXT("District"))
-	{
-		const FDistrict* D = World.GetDistricts().Find(World.GetDistricts().GetDistrictAt(Tile));
-		return D && Name == GetDistrictTypeId(D->Type);
-	}
 	return false;
 }
 

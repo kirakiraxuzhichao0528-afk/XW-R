@@ -380,10 +380,9 @@ namespace
 					bOk = IsUnlockTag(U.Id) && Tagged.Num() > 0;   // 解锁标签要以 Unlock. 开头、至少有一行内容带它
 					break;
 				}
-				case EUnlockType::District:
 				case EUnlockType::Building:
 				case EUnlockType::Improvement:
-					// L2a 起区域、建筑、改良只按解锁标签：星上直接点名的不算数
+					// L2a 起楼、改良只按解锁标签：星上直接点名的不算数
 					OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" names %s \"%s\" directly; unlock a Tag (Unlock.*) and put that tag on the row"),
 						ProgressFile, *Node.Id.ToString(), GetUnlockTypeId(U.Type), *U.Id.ToString()));
 					continue;

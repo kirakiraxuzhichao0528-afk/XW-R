@@ -302,13 +302,7 @@ float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To)
 	if (!City || !GetMajorityGod(World, From).IsSet()) { return 0.0f; }
 	const FFaithParams& P = World.FaithParams;
 	float Weight = P.PassiveWeightMajority;
-	TArray<FDistrictHandle> Districts;
-	World.GetDistricts().GetDistrictsOf(From, Districts);
-	for (FDistrictHandle D : Districts)
-	{
-		const FDistrict* District = World.GetDistricts().Find(D);
-		if (District && District->Type == EDistrictType::HolySite) { Weight = FMath::Max(Weight, P.PassiveWeightHolySite); break; }
-	}
+	if (World.GetDistricts().CityHasBuildingTag(From, TEXT("Serve"))) { Weight = FMath::Max(Weight, P.PassiveWeightHolySite); }   // 有祈祷殿（2.0 落地 B5：原圣地区域）
 	if (City->bIsCapital) { Weight = FMath::Max(Weight, P.PassiveWeightHolyCity); }   // 圣城 = 首都
 	for (const FTradeRoute& Route : World.TradeRoutes)
 	{
@@ -487,18 +481,19 @@ int32 TickConversion(FXWWorld& World)
 		if (!Civ || !Civ->PrimaryGod.IsSet()) { continue; }
 		if (!XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"), Civ->Progress, World.GetTrees())) { continue; }
 
-		const FDistrict* HolySite = nullptr;
+		const FDistrict* HolySite = nullptr;   // 带「侍奉」的楼（祈祷殿、大圣堂；2.0 落地 B5：原圣地区域）
 		TArray<FDistrictHandle> Districts;
 		World.GetDistricts().GetDistrictsOf(CityHandle, Districts);
 		for (FDistrictHandle D : Districts)
 		{
 			const FDistrict* District = World.GetDistricts().Find(D);
-			if (District && District->Type == EDistrictType::HolySite) { HolySite = District; break; }
+			const FBuildingDef* Def = District ? XWBuilding::Find(District->Building) : nullptr;
+			if (Def && Def->Tags.Contains(TEXT("Serve"))) { HolySite = District; break; }
 		}
 		if (!HolySite) { continue; }
 
 		const float PerTurn = World.FaithParams.ConversionFaithPerYear / MissionTurnsPerYear(World);
-		const TArray<FPersonHandle> Specialists = HolySite->Specialists;   // 名单序 —— 确定性
+		const TArray<FPersonHandle> Specialists = HolySite->Workers;   // 名单序 —— 确定性
 		for (FPersonHandle Specialist : Specialists)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(Specialist);

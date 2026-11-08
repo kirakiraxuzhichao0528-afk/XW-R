@@ -117,7 +117,6 @@ Command.SameTile,已在该地块
 Command.TooClose,与「{City}」的距离不足 {Distance} 格
 Command.TooMany,方针最多 {Max} 条
 Command.UnknownAction,没有这个地块动作（ClearWoods / ClearRainforest / DrainMarsh / HarvestCopper / HarvestStone / HarvestFarmBonus）
-Command.UnknownDistrict,没有这种区域（HolySite / Campus / Encampment / Preserve / GovernmentPlaza 或中文名）
 Command.UnknownJob,没有这种工作
 Command.UnknownNode,没有这个节点
 Command.NotOffered,这颗星不在本轮献策中
@@ -820,6 +819,7 @@ Command.RecruitRefused,此人不肯归降（对本国认同不足，对原来的
 Command.AssassinTooMany,刺杀只能带一名队员
 Command.OfferFled,此人不肯被献祭，逃走了
 Command.EdictNoExileCity,本国没有可流放的城市（需为远离另一方的另一座城）
+Command.UnknownBuilding,没有这栋楼
 # 对话（第一版落地 L8b-5）：主角的话（没补自己的话时）与回答的模板句（0 坏 · 1 中 · 2 好；开着大模型时由模型照他的口吻写）
 Dialogue.Ask.Persuade,我想听你一句真心话：这件事你肯不肯替我办？
 Dialogue.Reply.Persuade.0.Said,臣……恐怕力有不逮。

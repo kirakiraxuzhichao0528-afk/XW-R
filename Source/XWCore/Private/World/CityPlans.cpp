@@ -31,7 +31,6 @@ namespace
 {
 	XWCityPlans::FPlanSuggester& Suggester() { static XWCityPlans::FPlanSuggester S = nullptr; return S; }
 
-	bool DistrictTypeOf(FName Id, EDistrictType& Out) { return XWData::FindEnumByName(Id.ToString(), &GetDistrictTypeId, Out); }
 }
 
 const FCityPlan* Find(const FXWWorld& World, FCityHandle City)
@@ -81,22 +80,14 @@ bool IsDone(const FXWWorld& World, FCityHandle City, const FCityPlanItem& Item)
 	{
 	case ECityPlanKind::District:
 	{
-		EDistrictType Type;
-		if (!DistrictTypeOf(Item.Id, Type)) { return true; }   // 表里没了：当作做完
-		if (Item.Tile != INDEX_NONE)
-		{
-			const FDistrict* D = Districts.Find(Districts.GetDistrictAt(Item.Tile));
-			return D && D->Type == Type;
-		}
-		return Districts.HasDistrictTypeInCity(City, Type);
+		const FBuildingDef* Def = XWBuilding::Find(Item.Id);
+		if (!Def) { return true; }   // 表里没了：当作做完
+		return Districts.FindLine(City, Def->Line).IsSet();   // 这条线建了就算（不管建在哪格）
 	}
 	case ECityPlanKind::Building:
 	{
 		if (!XWBuilding::Find(Item.Id)) { return true; }
-		TArray<FDistrictHandle> Mine;
-		Districts.GetDistrictsOf(City, Mine);
-		for (FDistrictHandle H : Mine) { const FDistrict* D = Districts.Find(H); if (D && D->HasBuilding(Item.Id)) { return true; } }
-		return false;
+		return Districts.CityHasBuilding(City, Item.Id);
 	}
 	case ECityPlanKind::Wonder:
 	{
@@ -110,10 +101,9 @@ bool IsDone(const FXWWorld& World, FCityHandle City, const FCityPlanItem& Item)
 
 bool IsKnown(const FCityPlanItem& Item)
 {
-	EDistrictType Type;
 	switch (Item.Kind)
 	{
-	case ECityPlanKind::District: return DistrictTypeOf(Item.Id, Type) && Item.Tile != INDEX_NONE;
+	case ECityPlanKind::District: { const FBuildingDef* Def = XWBuilding::Find(Item.Id); return Def && Def->Level == 1 && Item.Tile != INDEX_NONE; }
 	case ECityPlanKind::Building: return XWBuilding::Find(Item.Id) != nullptr;
 	case ECityPlanKind::Wonder: return XWWonder::Find(Item.Id) != nullptr && Item.Tile != INDEX_NONE;
 	default: return false;
@@ -123,9 +113,7 @@ bool IsKnown(const FCityPlanItem& Item)
 FString Describe(const FCityPlanItem& Item)
 {
 	FString Name = Item.Id.ToString();
-	EDistrictType Type;
-	if (Item.Kind == ECityPlanKind::District && DistrictTypeOf(Item.Id, Type)) { Name = GetDistrictTypeName(Type); }
-	if (Item.Kind == ECityPlanKind::Building) { if (const FBuildingDef* D = XWBuilding::Find(Item.Id)) { Name = D->DisplayName; } }
+	if (Item.Kind == ECityPlanKind::District || Item.Kind == ECityPlanKind::Building) { if (const FBuildingDef* D = XWBuilding::Find(Item.Id)) { Name = D->DisplayName; } }
 	if (Item.Kind == ECityPlanKind::Wonder) { if (const FWonderDef* D = XWWonder::Find(Item.Id)) { Name = D->DisplayName; } }
 	return Item.Tile != INDEX_NONE ? FString::Printf(TEXT("%s (%d)"), *Name, Item.Tile) : Name;
 }

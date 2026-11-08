@@ -14,7 +14,7 @@ namespace XWPlacement
 bool Parse(const FString& Text, FPlacementGroups& Out, FString& OutError, const TArray<FString>& ExtraKinds)
 {
 	static const TArray<FString> Plain = { TEXT("NearCenter"), TEXT("River"), TEXT("Lake"), TEXT("Sea"), TEXT("High"), TEXT("Low"), TEXT("Wet") };
-	static const TArray<FString> Named = { TEXT("NearDistrict"), TEXT("NearResource"), TEXT("NearImprovement") };
+	static const TArray<FString> Named = { TEXT("NearBuilding"), TEXT("NearResource"), TEXT("NearImprovement"), TEXT("WithinFeature") };
 	TArray<FString> Groups;
 	Text.ParseIntoArray(Groups, TEXT(";"));
 	for (const FString& G : Groups)
@@ -40,7 +40,7 @@ bool Parse(const FString& Text, FPlacementGroups& Out, FString& OutError, const 
 				TArray<FString> Names;
 				Arg.ParseIntoArray(Names, TEXT("+"));
 				for (const FString& N : Names) { P.Names.Add(FName(*N.TrimStartAndEnd())); }
-				if (P.Names.Num() == 0) { OutError = A + TEXT(": name the district / resource / improvement"); return false; }
+				if (P.Names.Num() == 0) { OutError = A + TEXT(": name the building line / resource / improvement / feature"); return false; }
 			}
 			else if (!Plain.Contains(Kind) && !ExtraKinds.Contains(Kind)) { OutError = A + TEXT(": unknown placement condition"); return false; }
 			Group.Add(P);
@@ -74,13 +74,19 @@ bool Check(const FXWWorld& World, const FPlacementGroups& Groups, int32 Tile, TF
 			return K == TEXT("MinCenter") ? D >= P.Number : D <= P.Number;
 		}
 		if (K == TEXT("NearCenter")) { return City && Around.Contains(City->CenterTile); }
-		if (K == TEXT("NearDistrict"))
+		if (K == TEXT("NearBuilding"))   // 挨着这几条楼线之一（2.0 落地 B5：原 NearDistrict）
 		{
 			return AnyAround([&](int32 T)
 			{
 				const FDistrict* Di = World.GetDistricts().Find(World.GetDistricts().GetDistrictAt(T));
-				return Di && P.Names.Contains(FName(GetDistrictTypeId(Di->Type)));
+				return Di && P.Names.Contains(Di->GetLine());
 			});
+		}
+		if (K == TEXT("WithinFeature"))   // 几格内有这种地貌（火山瞭望塔；半径读 District.WithinFeatureRadius）
+		{
+			TArray<int32> Near;
+			World.GetGrid().GetSpiral(Tile, FMath::Max(1, World.DistrictParams.WithinFeatureRadius), Near);
+			return Near.ContainsByPredicate([&](int32 T) { return World.GetGrid().IsValidIndex(T) && P.Names.Contains(FName(GetFeatureId(World.GetMap().GetTile(T).Feature))); });
 		}
 		if (K == TEXT("NearResource"))
 		{

@@ -40,9 +40,9 @@ namespace
 		for (FDistrictHandle DH : Districts)
 		{
 			const FDistrict* D = World.GetDistricts().Find(DH);
-			if (!D || !D->Specialists.Contains(Handle)) { continue; }
+			if (!D || !D->Workers.Contains(Handle)) { continue; }
 			OutCraft = XWBuildingPosts::GetPostCraft(World, DH);
-			Out = D->Specialists;
+			Out = D->Workers;
 			Out.Remove(Handle);
 			return;
 		}

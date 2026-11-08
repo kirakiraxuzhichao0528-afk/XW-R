@@ -35,6 +35,7 @@
 #include "World/SkillResearch.h"
 #include "World/Commerce.h"
 #include "Entity/DistrictTypes.h"
+#include "World/BuildingTiles.h"
 #include "World/BattleZones.h"
 #include "World/CityBorders.h"
 #include "World/CityDefense.h"
@@ -152,7 +153,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::UnslotSkill:         return XWText::Ptr(TEXT("Enum.ECommandVerb.UnslotSkill"));
 	case ECommandVerb::FoundCity:           return XWText::Ptr(TEXT("Enum.ECommandVerb.FoundCity"));
 	case ECommandVerb::LeaveSpecialist:     return XWText::Ptr(TEXT("Enum.ECommandVerb.LeaveSpecialist"));
-	case ECommandVerb::EnqueueDistrict:     return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueDistrict"));
 	case ECommandVerb::EnqueueBuilding:     return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueBuilding"));
 	case ECommandVerb::EnqueueWonder:       return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueWonder"));
 	case ECommandVerb::EnqueueRepair:       return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueRepair"));
@@ -249,7 +249,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::UnslotSkill: return TEXT("UnslotSkill");
 	case ECommandVerb::FoundCity: return TEXT("FoundCity");
 	case ECommandVerb::LeaveSpecialist: return TEXT("LeaveSpecialist");
-	case ECommandVerb::EnqueueDistrict: return TEXT("EnqueueDistrict");
 	case ECommandVerb::EnqueueBuilding: return TEXT("EnqueueBuilding");
 	case ECommandVerb::EnqueueWonder: return TEXT("EnqueueWonder");
 	case ECommandVerb::EnqueueRepair: return TEXT("EnqueueRepair");
@@ -521,24 +520,11 @@ namespace
 		return P ? P->Civilization : FCivilizationHandle();
 	}
 
-	/** 区域种类：英文 Id（HolySite） */
-	bool ParseDistrictType(FName Id, EDistrictType& Out)
-	{
-		return XWData::FindEnumByName(Id.ToString(), &GetDistrictTypeId, Out);
-	}
-
-	/** 排区域 / 排建筑 / 购买共用：Id 是区域种类就是区域（目标格 = Tile），否则是建筑（所在区域 = Tile 上的区域） */
-	FProductionItem MakeProductionItem(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile, bool bDistrict)
+	/** 排楼 / 买楼共用：Id 是楼，Tile 是那一格（空格 = 新建第一级，有这条线 = 原地升一级；2.0 落地 B5） */
+	FProductionItem MakeProductionItem(const FXWWorld& World, FCityHandle City, FName Id, int32 Tile)
 	{
 		// 用生产队列自己的构造：成本从表里来（2026-10-04 修：原先自己拼、成本是 0，排进去下回合就完工、买也不花钱）
-		EDistrictType Type;
-		if (bDistrict && ParseDistrictType(Id, Type))
-		{
-			FProductionItem Item = XWProduction::MakeDistrictItem(Type, Tile);
-			if (const FCity* C = World.GetCities().Find(City)) { Item.ProductionCost = World.GetDistrictCostFor(C->Civilization, Type); }   // 神的专属区域半价（神的专属区域）
-			return Item;
-		}
-		return XWProduction::MakeBuildingItem(Id, World.GetDistricts().GetDistrictAt(Tile));
+		return XWProduction::MakeBuildingItem(Id, Tile);
 	}
 
 	FCraftOrder MakeCraftOrder(const FXWCommand& C)
@@ -552,21 +538,17 @@ namespace
 		return Order;
 	}
 
-	/** 专属格的楼只有那一种体制能排；星解锁了没有由排产查（神的特色 2026-11-08 删，D3-1） */
-	bool IsBuildingOpen(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
-	{
-		if (Item.Type != EProductionItemType::Building) { return true; }
-		const FBuildingDef* Def = XWBuilding::Find(Item.BuildingId);
-		const FCity* Owner = World.GetCities().Find(City);
-		if (Def && !XWOffices::AllowsSlotBuilding(World, City, *Def)) { return false; }   // 专属格（5h、5i）
-		return true;
-	}
-
+	/** 先问排产（解锁、同格重复、在建占格），再问楼格要看世界的条件（地形、位置条件、首都与封地、人数；2.0 落地 B5） */
 	FCommandResult CheckCanEnqueue(const FXWWorld& World, FCityHandle City, const FProductionItem& Item)
 	{
-		if (!IsBuildingOpen(World, City, Item)) { return FromProduction(EProductionResult::NotUnlocked); }
-		return FromProduction(XWProduction::CanEnqueue(City, Item, World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(),
+		const FCommandResult R = FromProduction(XWProduction::CanEnqueue(City, Item, World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(),
 			World.DistrictParams, World.GetEntities(), World.GetTrees()));
+		if (Item.Type == EProductionItemType::Building && (R.bOk || R.Code == TEXT("ItemNotBuildable")))
+		{
+			const EDistrictPlacementResult Place = XWBuildingTiles::CanBuild(World, City, Item.TargetTile, Item.BuildingId);
+			if (Place != EDistrictPlacementResult::Ok) { return Fail(TEXT("ItemNotBuildable"), GetPlacementResultName(Place)); }
+		}
+		return R;
 	}
 
 	/** 城队列里排着的这座构筑神迹（A-8c）；Tile 不写 = 任意格 */
@@ -597,10 +579,10 @@ namespace
 			if (!Civ || XWHoldings::Get(World, FHolder::OfCity(C.City), Yield) < Price) { return Fail(TEXT("NotEnoughCurrency"), XWText::Fmt(TEXT("Command.NotEnoughCurrency"), TEXT("Yield"), FText::FromString(GetYieldName(Yield)), TEXT("Price"), XWText::Num(Price), TEXT("Have"), XWText::Num(Civ ? XWHoldings::Get(World, FHolder::Treasury(City->Civilization), Yield) : 0.0f))); }
 			return Ok();
 		}
-		if (!IsBuildingOpen(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, true))) { return FromProduction(EProductionResult::NotUnlocked); }
+		if (const EDistrictPlacementResult Place = XWBuildingTiles::CanBuild(World, C.City, C.Tile, C.Id); Place != EDistrictPlacementResult::Ok) { return Fail(TEXT("ItemNotBuildable"), GetPlacementResultName(Place)); }   // 楼格要看世界的条件（2.0 落地 B5）
 		const FCity* Buyer = World.GetCities().Find(C.City);
 		const EYieldType Funds = EYieldType::Gold;
-		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, true), Currency,
+		return FromProduction(XWProduction::CanPurchase(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile), Currency,
 			World.GetCities(), World.GetDistricts(), World.GetEntities(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetTrees(),
 			Buyer ? XWHoldings::Get(World, FHolder::OfCity(C.City), Funds) : 0.0f));
 	}
@@ -724,7 +706,7 @@ namespace
 		const FPersonHandle A = ActorOf(C);
 		const FPerson& P = *World.GetEntities().FindPerson(A);
 		// 玩家的首都一次只排一项，造完再选（玩家介入 A-8a，用户定甲）；别的城（城主排）、AI 的城照旧能排多项
-		if (C.Verb == ECommandVerb::EnqueueDistrict || C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder || C.Verb == ECommandVerb::EnqueueRepair)
+		if (C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder || C.Verb == ECommandVerb::EnqueueRepair)
 		{
 			const FCity* City = World.GetCities().Find(C.City);
 			if (City && City->bIsCapital && World.IsPlayerControlled(City->Civilization) && City->ProductionQueue.Num() > 0) { return Fail(TEXT("OneAtATime"), XWText::Str(TEXT("Command.OneAtATime"))); }
@@ -895,21 +877,9 @@ namespace
 		case ECommandVerb::FoundCity:  return CheckFoundCity(World, P);
 
 		// --- 城（城存在、权限已在 CheckPermission 查过）---
-		case ECommandVerb::EnqueueDistrict:
-		{
-			EDistrictType Type;
-			if (!ParseDistrictType(C.Id, Type)) { return Fail(TEXT("UnknownDistrict"), XWText::Str(TEXT("Command.UnknownDistrict"))); }
-			const FCommandResult R = CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, true));
-			if (R.Code == TEXT("ItemNotBuildable"))   // 放不下：换成区域放置检查的具体原因（玩家介入 A-8f；代码不变，AI 只看成没成）
-			{
-				const EDistrictPlacementResult Place = World.CanPlaceDistrict(C.City, C.Tile, Type);
-				if (Place != EDistrictPlacementResult::Ok) { return Fail(TEXT("ItemNotBuildable"), GetPlacementResultName(Place)); }
-			}
-			return R;
-		}
 		case ECommandVerb::EnqueueBuilding:
-			if (!World.GetDistricts().GetDistrictAt(C.Tile).IsSet()) { return Fail(TEXT("NoDistrict"), XWText::Str(TEXT("Command.NoDistrict2"))); }
-			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, false));
+			if (!XWBuilding::Find(C.Id)) { return Fail(TEXT("UnknownBuilding"), XWText::Str(TEXT("Command.UnknownBuilding"))); }
+			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile));
 		case ECommandVerb::EnqueueWonder:  return FromWonder(XWWonder::CanEnqueue(World, C.City, C.Id, C.Tile));
 		case ECommandVerb::EnqueueRepair:  return FromRepair(XWImprove::CanEnqueueRepair(World, C.City, C.Tile));
 		case ECommandVerb::Purchase:     return CheckPurchase(World, C);
@@ -1167,20 +1137,20 @@ namespace
 		}
 
 		// --- 城 ---
-		case ECommandVerb::EnqueueDistrict:
 		case ECommandVerb::EnqueueBuilding:
 		{
-			const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile, C.Verb == ECommandVerb::EnqueueDistrict),
+			const bool bNew = !World.GetDistricts().HasDistrictAt(C.Tile);
+			const EProductionResult R = XWProduction::Enqueue(C.City, MakeProductionItem(World, C.City, C.Id, C.Tile),
 				World.GetCities(), World.GetDistricts(), World.GetMap(), World.GetGrid(), World.DistrictParams, World.GetEntities(), World.GetTrees(),
 				XWModifiers::Get(World, FModifierTarget::OfCity(C.City), TEXT("BuildingCostPct")).Percent);
-			// 在建占格（2026-10-07 用户定丙）：区域一排进去，目标格上原有的改良当场拆掉（撤掉排队也不回来）
-			if (R == EProductionResult::Ok && C.Verb == ECommandVerb::EnqueueDistrict && World.GetGrid().IsValidIndex(C.Tile)
+			// 在建占格（2026-10-07 用户定丙）：新楼一排进去，目标格上原有的改良当场拆掉（撤掉排队也不回来）
+			if (R == EProductionResult::Ok && bNew && World.GetGrid().IsValidIndex(C.Tile)
 				&& World.GetMap().GetTile(C.Tile).Improvement.IsValid())
 			{
 				World.GetMapMutable().SetImprovement(C.Tile, FImprovementId());
 			}
 			// 产出从排的那一刻就停：耕着这一格的人当场收回、改派（用户定甲）
-			if (R == EProductionResult::Ok && C.Verb == ECommandVerb::EnqueueDistrict) { World.ReassignCitizensNow(C.City); }
+			if (R == EProductionResult::Ok && bNew) { World.ReassignCitizensNow(C.City); }
 			return FromProduction(R);
 		}
 		case ECommandVerb::EnqueueWonder:
@@ -1207,7 +1177,7 @@ namespace
 				return Ok();
 			}
 			{
-				const FProductionItem Item = MakeProductionItem(World, C.City, C.Id, C.Tile, true);
+				const FProductionItem Item = MakeProductionItem(World, C.City, C.Id, C.Tile);
 				const EPurchaseCurrency Currency = (EPurchaseCurrency)C.Slot;
 				const EYieldType Yield = EYieldType::Gold;
 				const float Price = XWProduction::GetPurchasePrice(Item, Currency, World.DistrictParams);
@@ -1219,7 +1189,7 @@ namespace
 				if (Bought == EProductionResult::Ok)   // 扣钱放在成功之后：失败了不能白扣
 				{
 					XWHoldings::Spend(World, FHolder::OfCity(C.City), Yield, Price, TEXT("Purchase"));
-					World.ClearFeaturesUnderDistricts();   // 买下的区域清掉原来的地貌
+					XWBuildingTiles::Build(World, C.City, C.Tile, C.Id);   // 买下的楼当场建成（新建或原地升级）
 				}
 				return FromProduction(Bought);
 			}
@@ -1506,7 +1476,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	if (Result.bOk) { Result = Execute(World, Command); }
 	if (Result.bOk) { for (const FCommandGate& G : Gates()) { if (G.Paid) { G.Paid(World, Command); } } }   // 关卡记账：扣王的精力（L3a-1）
 	// 排进去的那一项以前撤下过：接着它的进度造（玩家介入 A-8a；AI 不撤下，存档表是空的）
-	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueDistrict || Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder || Command.Verb == ECommandVerb::EnqueueRepair))
+	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder || Command.Verb == ECommandVerb::EnqueueRepair))
 	{
 		if (FCity* City = World.GetCities().Find(Command.City)) { XWProduction::RestoreShelved(*City); }
 	}

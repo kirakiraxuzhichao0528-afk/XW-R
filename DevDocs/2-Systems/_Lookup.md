@@ -134,7 +134,6 @@
 | `XWCore:Entity/RollDistribution` | [BASE.Person](SOCIETY/人.md) |
 | `XWCore:Entity/SequenceTable` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `XWCore:Entity/SkillOps` | [BASE.Effects](WORLD/效果.md) |
-| `XWCore:Entity/SpecialistTypes` | [LAND.City](ECON/城市.md) |
 | `XWCore:Entity/StatusTable` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:Entity/UnitQuery` | [BASE.Entity](WORLD/实体表.md) |
 | `XWCore:Entity/XWHandle` | [BASE.Entity](WORLD/实体表.md) |
@@ -197,6 +196,7 @@
 | `XWCore:World/Bonds` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `XWCore:World/BuildingModifiers` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/BuildingPosts` | [LAND.Districts](ECON/建筑.md) |
+| `XWCore:World/BuildingTiles` | [LAND.Districts](ECON/建筑.md) |
 | `XWCore:World/Captives` | [BASE.Combat](NATIONS/战斗.md) |
 | `XWCore:World/Chronicle` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `XWCore:World/CityBorders` | [LAND.City](ECON/城市.md) |
@@ -346,7 +346,6 @@
 | `Data/ChronicleKinds.csv` | [BASE.Chronicle](STORY/编年史与世界事件.md) |
 | `Data/DialogueIntents.csv` | [COURT.CourtDay](COURT/御前日与召见.md) |
 | `Data/Disasters.csv` | [LAND.Disasters](WORLD/灾害.md) |
-| `Data/Districts.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/DossierEvents.csv` | [BASE.Experience](SOCIETY/经历.md) |
 | `Data/Edicts.csv` | [COURT.Edicts](COURT/敕令.md) |
 | `Data/Equipment.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
@@ -357,6 +356,7 @@
 | `Data/Fog.csv` | [ART.MapRenderer](../3-Art/Visual/地图渲染器.md) |
 | `Data/GazeBoons.csv` | [YOG.Gaze](GODS/神注视.md) |
 | `Data/GodInterests.csv` | [YOG.Gaze](GODS/神注视.md) |
+| `Data/HomeBuildSites.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/Improvements.csv` | [LAND.Improvements](ECON/改良.md) |
 | `Data/Interests.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/LLM.csv` | [DRIVE.LLM](DRIVE/大模型.md) |

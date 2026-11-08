@@ -15,7 +15,8 @@ District,ImprovementGoldTier1,40,派人修一档（远古）改良开工时付�
 District,ImprovementGoldTier2,60,派人修二档（古典）改良开工时付的金币
 District,ImprovementGoldTier3,90,派人修三档（蒸汽）改良开工时付的金币
 District,TileWorkDeadlineFactor,2,地块经营的期限 = 差事种类的默认回合 × 这个数
-Specialist,MaxPerDistrict,3,每种专家最多几个（真文明6 规则：3，已核实）
+District,CityCenterGold,8,每座城城心的基础金币（2.0 落地 B5：原区域表 CityCenter 一行；区域表删了搬到这里）
+District,WithinFeatureRadius,3,楼的位置条件 WithinFeature 的半径（火山瞭望塔要在火山 3 格内；2.0 落地 B5）
 Movement,FlatCost,1,平地的通行消耗
 Movement,HillsCost,2,丘陵的通行消耗
 Movement,ForestCost,2,森林的通行消耗

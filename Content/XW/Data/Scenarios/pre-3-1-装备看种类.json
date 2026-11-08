@@ -32,18 +32,9 @@
  ],
  "Steps": [
   {
-   "Do": "District",
-   "City": "甲城",
-   "Type": "Workshop",
-   "Tile": [
-    12,
-    10
-   ]
-  },
-  {
    "Do": "Building",
    "City": "甲城",
-   "Building": "Smithy"
+   "Building": "Smithy", "Tile": [12, 10]
   },
   { "Do": "Cmd", "Who": "甲", "Verb": "Specialist", "City": "甲城", "Tile": [ 12, 10 ] },
   {

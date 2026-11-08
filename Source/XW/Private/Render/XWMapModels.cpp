@@ -51,8 +51,9 @@ namespace
 			return true;
 		};
 
-		TSet<FString> DistrictIds;
-		for (int32 I = 0; I < (int32)EDistrictType::Num; ++I) { DistrictIds.Add(GetDistrictTypeId((EDistrictType)I)); }
+		TSet<FString> DistrictIds;   // District 行的 Id 是楼线（2.0 落地 B5），Base 行另认城心 CityCenter
+		for (const FBuildingDef& Def : XWBuilding::GetAll()) { DistrictIds.Add(Def.Line.ToString()); }
+		DistrictIds.Add(TEXT("CityCenter"));
 		TSet<FString> GroundIds;   // CityBody 的 Id：地形或地貌
 		for (int32 K = 0; K < (int32)ETerrainType::Num; ++K) { GroundIds.Add(GetTerrainId((ETerrainType)K)); }
 		for (int32 F = 1; F < (int32)EFeatureType::Num; ++F) { GroundIds.Add(GetFeatureId((EFeatureType)F)); }

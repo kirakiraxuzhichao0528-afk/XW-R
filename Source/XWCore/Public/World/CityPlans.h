@@ -25,8 +25,8 @@ class FXWWorld;
 /** 规划里一项是什么 */
 enum class ECityPlanKind : uint8
 {
-	District = 0,
-	Building,
+	District = 0,   // 新楼：一条线的第一级，写格（2.0 落地 B5：原「区域」；Id 是楼）
+	Building,       // 升到这一栋（原地升级，不写格）
 	Wonder,
 	Num
 };

@@ -828,9 +828,9 @@ namespace
 		if ((E->Goal == TEXT("Inspect") || E->Goal == TEXT("Watch")) && XWOffices::HasFunction(World, Target.Person, TEXT("Censor"))) { Add(TEXT("Office"), TEXT("Censor"), Pa.CensorProgressPct); }   // 监察办巡查、监视（L3d-3）
 		if (E->GrantDivinity > 0.0f && Pa.TrainingDivinityStep > 0.0f) { Add(TEXT("Grant"), TEXT("Divinity"), 10.0f * E->GrantDivinity / Pa.TrainingDivinityStep); }   // 历练：授权的神性加快
 		const FEdictDef* Def = Find(E->Goal.ToString().StartsWith(TEXT("Scandal.")) ? FName(TEXT("Scandal")) : E->Goal);
-		if (Def && (Def->Class == EEdictClass::Foreign || Def->bSecret))   // 使馆：从有使馆的城出发的人对外、密谕推得更远
+		if (Def && (Def->Class == EEdictClass::Foreign || Def->bSecret))   // 使馆：只在首都，本国所有人对外、密谕推得更远（2.0 落地 B5：原从有使馆的城出发的人）
 		{
-			const FCityHandle Home = P->FromCity.IsSet() ? P->FromCity : World.GetCities().GetCapitalOf(P->Civilization);
+			const FCityHandle Home = World.GetCities().GetCapitalOf(P->Civilization);
 			const float Embassy = XWModifiers::Apply(World, FModifierTarget::OfCity(Home), TEXT("EnvoyErrandPct"), 0.0f);
 			if (Embassy > 0.0f) { Add(TEXT("Building"), TEXT("Embassy"), Embassy); }
 		}
