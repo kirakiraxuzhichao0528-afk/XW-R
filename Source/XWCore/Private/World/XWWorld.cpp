@@ -6,6 +6,7 @@
 #include "Core/XWDiag.h"
 #include "World/Errands.h"
 #include "World/Entry.h"
+#include "World/Experience.h"
 #include "World/PersonaTags.h"
 #include "World/Interests.h"
 #include "World/Domains.h"
@@ -1980,6 +1981,7 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 		return false;
 	}
 
+	XWExperience::OnDying(*this, PersonHandle, Cause);   // 故人：重要的人的一生记录永久留（2.0 落地 B3-12；在编年史记这次死之前判「上过编年史」）
 	XWChronicle::NotePersonDied(*this, PersonHandle, Slayer);   // 编年史：王、城主、初阶及以上（C1），要在移除之前记
 	XWEvents::NoteDeath(*this, PersonHandle, Slayer, Cause);     // 死亡通知（人际听：怀念、仇恨、血仇；重做落地 1b），也在移除之前
 
@@ -2039,6 +2041,7 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 	{
 		RefreshKnowledge(Civ);
 	}
+	XWNetwork::PruneDead(*this, FNetNode::Of(PersonHandle));   // 死人的关系簿只留家谱（2.0 落地 B3-12；放在最后：继承、悼念、隔代恩怨都读完了）
 	return bRemoved;
 }
 

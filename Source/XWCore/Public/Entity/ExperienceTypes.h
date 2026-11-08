@@ -84,3 +84,21 @@ struct FExperienceLog
 		return Ar;
 	}
 };
+
+/** 一位故人（2.0 落地 B3-12，世界构造第七节「死人」）：重要的人死后，名字、死时的序列与国、生死的回合和一生记录永久留在世界里 */
+struct FDeceasedRecord
+{
+	FString Name;
+	uint8 Rank = 0;
+	FCivilizationHandle Civ;
+	int32 BornTurn = 0;
+	int32 DiedTurn = 0;
+	FName Cause;
+	FExperienceLog Life;
+
+	friend FArchive& operator<<(FArchive& Ar, FDeceasedRecord& R)
+	{
+		Ar << R.Name << R.Rank << R.Civ << R.BornTurn << R.DiedTurn << R.Cause << R.Life;
+		return Ar;
+	}
+};

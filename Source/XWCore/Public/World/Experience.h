@@ -41,6 +41,15 @@ namespace XWExperience
 	/** 一个人的账本写成几行人话（`XW.Person.Exp`） */
 	XWCORE_API void Describe(const FXWWorld& World, FPersonHandle Person, TArray<FString>& OutLines);
 
+	/** 这个人算不算「重要的人」（汇总第 20 条甲）：是王、是城主、有官职、主教以上、在编年史里出现过（爵位等 B7 接上再加） */
+	XWCORE_API bool IsNotable(const FXWWorld& World, FPersonHandle Person);
+
+	/** 人死之前调（`KillPerson` 最前面）：重要的人把一生记录存进世界的故人一段 */
+	XWCORE_API void OnDying(FXWWorld& World, FPersonHandle Person, FName Cause);
+
+	/** 故人（死了的重要的人）的记录；没有返回 nullptr */
+	XWCORE_API const FDeceasedRecord* FindDeceased(const FXWWorld& World, FPersonHandle Person);   // 保留：C3 人物面板翻故人
+
 	/** 全世界活着的人按种类合计：总次数、总段数、有过的人数（无头长跑看分布用） */
 	XWCORE_API void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines);
 }

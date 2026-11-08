@@ -442,6 +442,43 @@ void TickFade(FXWWorld& World)
 	}
 }
 
+void PruneDead(FXWWorld& World, FNetNode Subject)
+{
+	static const FName Keep[] = { FName(TEXT("Father")), FName(TEXT("Mother")), FName(TEXT("Adoptive")), FName(TEXT("Spouse")), FName(TEXT("ExSpouse")), FName(TEXT("LateSpouse")) };
+	FRelationNetwork& Net = World.Network;
+	FRelationBook* Book = Net.Books.Find(Subject);
+	if (Book)
+	{
+		TArray<FRelationTie> Kept;
+		for (FRelationTie& Tie : Book->Ties)
+		{
+			TArray<FName> KeepLabels;
+			for (const FName& Label : Tie.Labels)
+			{
+				bool bKeep = false;
+				for (const FName& K : Keep) { bKeep |= Label == K; }
+				if (bKeep) { KeepLabels.Add(Label); continue; }
+				if (TMap<FNetNode, TArray<FNetNode>>* ByTarget = Net.LabelIn.Find(Label)) { if (TArray<FNetNode>* L = ByTarget->Find(Tie.Target)) { L->Remove(Subject); } }
+				if (TMap<FNetNode, FNetNode>* H = Net.Holders.Find(Label)) { if (const FNetNode* Now = H->Find(Tie.Target); Now && *Now == Subject) { H->Remove(Tie.Target); } }
+			}
+			if (KeepLabels.Num() == 0)
+			{
+				if (TArray<FNetNode>* In = Net.Inbound.Find(Tie.Target)) { In->Remove(Subject); }
+				continue;
+			}
+			FRelationTie Slim;   // 只留家谱的身份：数值、计数、来源都不要了
+			Slim.Target = Tie.Target;
+			Slim.FirstTurn = Tie.FirstTurn;
+			Slim.LastTurn = Tie.LastTurn;
+			Slim.Labels = MoveTemp(KeepLabels);
+			Kept.Add(MoveTemp(Slim));
+		}
+		Book->Ties = MoveTemp(Kept);
+		if (Book->Ties.Num() == 0) { Net.Books.Remove(Subject); }
+	}
+	Net.Archive.Remove(Subject);
+}
+
 void GetSubjects(const FXWWorld& World, TArray<FNetNode>& Out)
 {
 	World.Network.Books.GetKeys(Out);

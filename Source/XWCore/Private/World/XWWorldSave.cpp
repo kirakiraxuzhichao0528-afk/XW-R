@@ -239,6 +239,8 @@ bool FXWWorld::SerializeState(FArchive& Ar, TArray<TPair<FString, int64>>* OutSe
 	Ar << Dialogues.List << Dialogues.NextId;
 	Mark(TEXT("Commerce"));   // 供需涨落与拍卖会（第一版落地 L9c）
 	Ar << Commerce;
+	Mark(TEXT("Deceased"));   // 故人（2.0 落地 B3-12）
+	XWArchive::SerializeSorted(Ar, Deceased);
 	Mark(TEXT("Aptitudes"));   // 装备适性（L9c）
 	Ar << Aptitudes;
 

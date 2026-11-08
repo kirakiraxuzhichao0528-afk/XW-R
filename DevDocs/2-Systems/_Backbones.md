@@ -35,7 +35,7 @@
 | [BASE.Effects](WORLD/效果.md) |  |  |  | 本身·⚠️读写 |  | 写 | 读·旧 |  |  |
 | [BASE.Entity](WORLD/实体表.md) | 读 |  |  |  |  | 旧 |  |  |  |
 | [BASE.Errands](WORLD/差事.md) |  | 写 |  | 读 | 本身·⚠️读 | 读写 |  |  | 读写 |
-| [BASE.Experience](SOCIETY/经历.md) |  | 读 |  |  |  |  |  |  |  |
+| [BASE.Experience](SOCIETY/经历.md) |  | 读 |  |  |  | ⚠️读 |  |  |  |
 | [BASE.Movement](WORLD/移动.md) |  |  |  | 读 |  |  | 例外 |  |  |
 | [BASE.Network](SOCIETY/关系网络.md) |  |  |  |  |  | 本身·⚠️读写 |  |  |  |
 | [BASE.Person](SOCIETY/人.md) | 读 |  |  |  |  |  |  |  |  |

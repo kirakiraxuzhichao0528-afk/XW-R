@@ -1,6 +1,11 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Experience.h"
+#include "World/Aging.h"
+#include "Entity/SequenceTable.h"
+#include "World/Network.h"
+#include "World/Offices.h"
+#include "World/Chronicle.h"
 
 #include "Core/XWData.h"
 #include "Entity/CityRegistry.h"
@@ -166,6 +171,42 @@ void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines)
 		});
 		OutLines.Add(FString::Printf(TEXT("experience %s: %d living people had it, %d times, %d segments (at most %d segments kept per person)"), *Def.Name, People, Count, Segments, MaxSegments));
 	}
+}
+
+bool IsNotable(const FXWWorld& World, FPersonHandle Person)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || P->IsMonster()) { return false; }
+	if (P->Rank >= ESequenceRank::Bishop) { return true; }
+	if (P->Civilization.IsSet())
+	{
+		if (World.GetKingOf(P->Civilization) == Person) { return true; }
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(P->Civilization, Cities);
+		for (FCityHandle C : Cities) { if (XWNetwork::HasLabel(World, FNetNode::Of(Person), TEXT("Governs"), FNetNode::Of(C))) { return true; } }
+		if (XWOffices::GetOffice(World, Person)) { return true; }
+	}
+	for (const FChronicleEntry& E : World.GetChronicle().GetEntries()) { if (E.Person == Person) { return true; } }
+	return false;
+}
+
+void OnDying(FXWWorld& World, FPersonHandle Person, FName Cause)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P || !IsNotable(World, Person)) { return; }
+	FDeceasedRecord& R = World.Deceased.FindOrAdd(Person);
+	R.Name = P->Name;
+	R.Rank = (uint8)P->Rank;
+	R.Civ = P->Civilization;
+	R.BornTurn = World.GetCurrentTurn() - P->Age * FMath::Max(1, World.AgingParams.TurnsPerYear);
+	R.DiedTurn = World.GetCurrentTurn();
+	R.Cause = Cause;
+	R.Life = P->Experiences;
+}
+
+const FDeceasedRecord* FindDeceased(const FXWWorld& World, FPersonHandle Person)
+{
+	return World.Deceased.Find(Person);
 }
 
 } // namespace XWExperience
