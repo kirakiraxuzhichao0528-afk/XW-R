@@ -286,6 +286,7 @@ PersonPanel.NotOnMap,不在地图上
 PersonPanel.Pass,空过
 PersonPanel.Personality,性格 {Type} 型 · 主导 {Dominant}
 PersonPanel.Crafts,技艺：{List}
+PersonPanel.Tags,词条：{List}
 PersonPanel.Adept,熟练
 PersonPanel.Mentor,师父 {Name}
 PersonPanel.PreachAllBelieve,城里的人都已信你的神，转不了人。

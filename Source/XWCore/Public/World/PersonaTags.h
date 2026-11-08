@@ -57,6 +57,21 @@ namespace XWPersonaTags
 	/** 年头调（在长岁之后）：该抽的抽、后天的判 */
 	XWCORE_API void TickYear(FXWWorld& World);
 
+	/** 面板上的一条词条（写入型 + 现算型） */
+	struct FDisplayedTag
+	{
+		FName Id;            // 写入型的 Id；现算型写 Adept / Mutation / Boon / Gazed
+		FString Name;
+		FName Polarity;      // Good / Bad / Mixed
+		bool bHidden = false;   // 藏着的（恩赐、被注视）：只有无所不知看得见
+	};
+
+	/** 一个人要显示的词条（B3-10）：写入型，加上现算的熟手（某行熟手）、异化、恩赐、被某神注视；`bShowHidden` 关着时不给藏着的 */
+	XWCORE_API void GetDisplayed(const FXWWorld& World, FPersonHandle Person, bool bShowHidden, TArray<FDisplayedTag>& Out);
+
+	/** 开发命令用：全世界各条写入型词条有几个人 */
+	XWCORE_API void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines);
+
 	/** 给一个人加一条写入型词条（已经有就不加）；寿命效果当场写进折寿。返回加没加 */
 	XWCORE_API bool Grant(FXWWorld& World, FPersonHandle Person, FName Tag);
 }

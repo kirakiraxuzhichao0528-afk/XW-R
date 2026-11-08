@@ -280,6 +280,7 @@ PersonPanel.NotOnMap,地図上にいない
 PersonPanel.Pass,パス
 PersonPanel.Personality,性格 {Type} 型 · 主機能 {Dominant}
 PersonPanel.Crafts,技芸：{List}
+PersonPanel.Tags,特徴：{List}
 PersonPanel.Adept,熟練
 PersonPanel.Mentor,師匠 {Name}
 PersonPanel.PreachAllBelieve,都市の人はみな既にあなたの神を信じており、改宗させる相手がいない。

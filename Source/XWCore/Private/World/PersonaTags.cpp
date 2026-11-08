@@ -12,11 +12,17 @@
 #include "Entity/LifeStage.h"
 #include "Entity/PersonTypes.h"
 #include "Entity/SequenceTable.h"
+#include "World/Adam.h"
 #include "World/Aging.h"
 #include "World/BuildingPosts.h"
+#include "World/Gaze.h"
 #include "World/Governor.h"
 #include "World/Holdings.h"
+#include "World/Interests.h"
 #include "World/Kin.h"
+#include "World/Mutations.h"
+#include "Entity/GodRegistry.h"
+#include "Core/XWText.h"
 #include "World/XWWorld.h"
 
 namespace XWPersonaTags
@@ -175,9 +181,11 @@ namespace
 			return City && City->CenterTile != INDEX_NONE && FCityRegistry::IsCoastalAt(City->CenterTile, World.GetMap(), World.GetGrid());
 		}
 		if (C == TEXT("ParentExperience")) { return AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.Experiences.GetCount(D.ConditionArg) > 0; }); }
-		if (C == TEXT("Founder")) { return XWKin::IsAdamChild(World, H) && Person.FounderSite != INDEX_NONE; }
-		if (C == TEXT("AdamBorn")) { return XWKin::IsAdamChild(World, H) && Person.FounderSite == INDEX_NONE; }
-		if (C == TEXT("NoCivilization")) { return !Person.Civilization.IsSet(); }
+		// 始祖：亚当生、还在找城址或已经建过城（建城后 FounderSite 会清掉，所以也认「建过城」）
+		const bool bFounder = XWKin::IsAdamChild(World, H) && (Person.FounderSite != INDEX_NONE || Person.Experiences.GetCount(TEXT("FoundedCity")) > 0);
+		if (C == TEXT("Founder")) { return bFounder; }
+		if (C == TEXT("AdamBorn")) { return XWKin::IsAdamChild(World, H) && !bFounder; }
+		if (C == TEXT("NoCivilization")) { return !Person.Civilization.IsSet() && !XWKin::IsAdamChild(World, H) && !XWAdam::IsGuardian(World, H); }   // 亚当生的始祖建城前、树根的看护者本来就没有国，不算遗民
 		if (C == TEXT("ParentForeign")) { return Person.Civilization.IsSet() && AnyParent([&](FPersonHandle, const FPerson& PP) { return PP.Civilization.IsSet() && PP.Civilization != Person.Civilization; }); }
 		if (C == TEXT("Orphan")) { return !XWKin::IsAdamChild(World, H) && Father.IsSet() && Mother.IsSet() && Parents.Num() == 0; }
 		if (C == TEXT("Bastard")) { return Father.IsSet() && Mother.IsSet() && XWKin::GetSpouse(World, Father) != Mother; }
@@ -270,6 +278,61 @@ const TArray<FPersonaTagDef>& GetAll()
 const FPersonaTagDef* Find(FName Id)
 {
 	return GetAll().FindByPredicate([Id](const FPersonaTagDef& D) { return D.Id == Id; });
+}
+
+void GetDisplayed(const FXWWorld& World, FPersonHandle Person, bool bShowHidden, TArray<FDisplayedTag>& Out)
+{
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	if (!P) { return; }
+	for (FName Tag : P->PersonaTags)
+	{
+		if (const FPersonaTagDef* D = Find(Tag)) { Out.Add({ D->Id, D->Name, D->Polarity, false }); }
+	}
+	// 熟手：某门技艺到线（现算，B3-10）
+	for (const FInterestDef& I : XWInterests::GetAll())
+	{
+		if (I.Category == EInterestCategory::Craft && XWInterests::IsAdept(World, Person, I.Id))
+		{
+			Out.Add({ FName(TEXT("Adept")), XWText::Fmt(TEXT("PersonaTags.Computed.Adept"), TEXT("Craft"), FText::FromString(I.Name)), FName(TEXT("Good")), false });
+		}
+	}
+	// 异化：晋升天使时定的
+	if (!P->Mutation.IsNone())
+	{
+		const FMutationDef* M = XWMutation::Find(P->Mutation);
+		Out.Add({ FName(TEXT("Mutation")), XWText::Fmt(TEXT("PersonaTags.Computed.Mutation"), TEXT("Name"), FText::FromString(M ? M->Name : P->Mutation.ToString())), FName(TEXT("Good")), false });
+	}
+	if (!bShowHidden) { return; }
+	// 藏着的：被某神注视、某神的恩赐（注视度到线时现算）
+	World.GetGods().ForEachGod([&](FGodHandle G, const FGod& God)
+	{
+		if (XWGaze::IsGazedBy(World, G, Person))
+		{
+			Out.Add({ FName(TEXT("Gazed")), XWText::Fmt(TEXT("PersonaTags.Computed.Gazed"), TEXT("God"), FText::FromString(God.Name)), FName(TEXT("Good")), true });
+		}
+		if (P->Boons.Contains(FName(*(FString(TEXT("Boon.Gaze.")) + God.Pathway.ToString()))))
+		{
+			Out.Add({ FName(TEXT("Boon")), XWText::Fmt(TEXT("PersonaTags.Computed.Boon"), TEXT("God"), FText::FromString(God.Name)), FName(TEXT("Good")), true });
+		}
+	});
+}
+
+void DescribeWorld(const FXWWorld& World, TArray<FString>& OutLines)
+{
+	TMap<FName, int32> Count;
+	int32 People = 0, Rolled = 0;
+	World.GetEntities().ForEachPerson([&](FPersonHandle, const FPerson& P)
+	{
+		if (P.IsMonster()) { return; }
+		++People;
+		if (P.bPersonaRolled) { ++Rolled; }
+		for (FName T : P.PersonaTags) { ++Count.FindOrAdd(T); }
+	});
+	OutLines.Add(FString::Printf(TEXT("PersonaTags: %d people, %d rolled"), People, Rolled));
+	for (const FPersonaTagDef& D : GetAll())
+	{
+		if (const int32* N = Count.Find(D.Id)) { OutLines.Add(FString::Printf(TEXT("  %s %s %d"), GetKindId(D.Kind), *D.Id.ToString(), *N)); }
+	}
 }
 
 bool Grant(FXWWorld& World, FPersonHandle Person, FName Tag)

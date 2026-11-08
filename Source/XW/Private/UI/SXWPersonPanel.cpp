@@ -2,6 +2,8 @@
 
 #include "UI/SXWPersonPanel.h"
 #include "World/Network.h"
+#include "Entity/LifeStage.h"
+#include "World/PersonaTags.h"
 #include "World/Domains.h"
 #include "World/Interests.h"
 #include "World/BattleState.h"
@@ -198,6 +200,14 @@ void XWPersonPanel::Build(const FXWWorld& World, FPersonHandle Handle, FXWPerson
 			}
 		}
 		if (!Crafts.IsEmpty()) { Out.Attributes += FString(TEXT("\n")) + XWText::Fmt(TEXT("PersonPanel.Crafts"), TEXT("List"), FText::FromString(Crafts)); }
+		if (XWLifeStage::IsAdult(*P))   // 角色词条（2.0 落地 B3-9、B3-10）：成年后才显示；藏着的（恩赐、被注视）不给
+		{
+			TArray<XWPersonaTags::FDisplayedTag> Tags;
+			XWPersonaTags::GetDisplayed(World, Handle, false, Tags);
+			FString List;
+			for (const XWPersonaTags::FDisplayedTag& T : Tags) { List += (List.IsEmpty() ? FString() : FString(TEXT(" · "))) + T.Name; }
+			if (!List.IsEmpty()) { Out.Attributes += FString(TEXT("\n")) + XWText::Fmt(TEXT("PersonPanel.Tags"), TEXT("List"), FText::FromString(List)); }
+		}
 	}
 	if (const FPersonalityTypeDef* Type = XWPersonality::FindType(P->Personality.Type))   // 性格（重做落地 0d）
 	{

@@ -1564,3 +1564,7 @@ PersonaTags.Acquired.Missionary.Name,传教士
 PersonaTags.Acquired.TreasureHunter.Name,宝藏猎人
 PersonaTags.Acquired.WonderVictor.Name,神迹征服者
 PersonaTags.Acquired.WonderFallen.Name,败于神迹
+PersonaTags.Computed.Adept,{Craft}熟手
+PersonaTags.Computed.Mutation,异化：{Name}
+PersonaTags.Computed.Gazed,被{God}注视
+PersonaTags.Computed.Boon,{God}的恩赐

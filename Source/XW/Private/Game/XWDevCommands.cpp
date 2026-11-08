@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "Engine/World.h"
+#include "World/PersonaTags.h"
 #include "World/BuildingPosts.h"
 #include "World/Dossier.h"
 #include "World/Disasters.h"
@@ -476,6 +477,16 @@ namespace
 
 	// --- XW.Ledger（持有的账，第一版落地 L1a）---------------------------------------
 	/** 不带参数 = 对账（人、城、国库的余额之和对不对得上和外面的进出）；[civ] = 再打那国国库的余额与最近 20 笔流水 */
+	void PersonaTagsCmd(const TArray<FString>& Args)
+	{
+		AXWDemoGameMode* Mode = GetMode();
+		const FXWWorld* World = Mode ? Mode->GetSimWorldForDev() : nullptr;
+		if (!World) { return; }
+		TArray<FString> Lines;
+		XWPersonaTags::DescribeWorld(*World, Lines);
+		for (const FString& L : Lines) { XW_DEV_LOG(TEXT("%s"), *L); }
+	}
+
 	void Ledger(const TArray<FString>& Args)
 	{
 		AXWDemoGameMode* Mode = GetMode();
@@ -3841,6 +3852,7 @@ namespace
 	XW_DEV_COMMAND(GXWDevCivShow, "XW.Civ.Show", "Lists civilizations; with an index, shows its treasury, government, research, point pools, skill blueprints, cities, districts and projects. Usage: XW.Civ.Show [civ]", CivShow)
 	XW_DEV_COMMAND(GXWDevDoc, "XW.Doc", "Documents (L1c): no args = last 10; demo <person> <true> <stated> [True|Concealed|Deceived]; alter <id> <editor> <value>", Doc)
 	XW_DEV_COMMAND(GXWDevErrand, "XW.Errand", "Errands (L1b): no args = list; start <kind> <leader> [members...]; progress <id> <delta>; abandon <id>", Errand)
+	XW_DEV_COMMAND(GXWDevPersonaTags, "XW.PersonaTags", "Persona tags (2.0 B3-9): how many people carry each written tag. Usage: XW.PersonaTags", PersonaTagsCmd)
 	XW_DEV_COMMAND(GXWDevLedger, "XW.Ledger", "Holdings ledger (L1a): no args = audit; [civ] = that treasury and its last 20 entries; cities [year] = every city's gold in / out by reason for a year (L4)", Ledger)
 	XW_DEV_COMMAND(GXWDevYieldAdd, "XW.Yield.Add", "Adds yield to the treasury. Usage: XW.Yield.Add <yield> <amount> [civ]", YieldAdd)
 	XW_DEV_COMMAND(GXWDevProgressShow, "XW.Progress.Show", "Shows researched / available / locked nodes of the three star chart trees. Usage: XW.Progress.Show [civ]", ProgressShow)

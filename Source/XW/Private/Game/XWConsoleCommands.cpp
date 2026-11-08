@@ -3,6 +3,7 @@
 #include "CharacterMaker2D/XWAuthoredCharacterIO.h"
 #include "Game/XWNewGameConfigIO.h"
 #include "Misc/FileHelper.h"
+#include "World/PersonaTags.h"
 #include "World/BuildingPosts.h"
 #include "World/Gaze.h"
 #include "World/Replay.h"
@@ -645,6 +646,11 @@ void RunSimulation(const TArray<FString>& Args)
 		// ⭐ 2026-09-26：商路系统本身不打日志，长跑里一度被误判成「一条没开」—— 这里补一行读数
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Oracles: dealt %d, fulfilled %d, expired %d, backlash %d"), World.GetChronicle().CountOf(EChronicleKind::OracleDealt),   // 玩家介入 D-3b / D-3c
 			World.GetChronicle().CountOf(EChronicleKind::OracleFulfilled), World.GetChronicle().CountOf(EChronicleKind::OracleExpired), World.GetChronicle().CountOf(EChronicleKind::OracleBacklash));
+		{   // 角色词条分布（2.0 落地 B3-9）：单独一个前缀，不进 [XW.Sim] 的逐行比对
+			TArray<FString> Lines;
+			XWPersonaTags::DescribeWorld(World, Lines);
+			for (const FString& Line : Lines) { UE_LOG(LogTemp, Display, TEXT("[XW.Persona] %s"), *Line); }
+		}
 		XWSimStats::PrintSummary(World);   // 放在「商路」那行之前：长跑脚本看到那行就收（L8c1）
 		XWAutopilot::Report(World);   // 主角托管长跑（L8c5b）：[XW.Auto] 一段
 		UE_LOG(LogTemp, Display, TEXT("[XW.Sim] Trade routes %d"), World.TradeRoutes.Num());

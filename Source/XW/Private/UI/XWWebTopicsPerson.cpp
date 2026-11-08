@@ -17,6 +17,7 @@
 #include "World/Holdings.h"
 #include "World/EquipmentTypes.h"
 #include "World/Aptitude.h"
+#include "World/PersonaTags.h"
 #include "Entity/LifeStage.h"
 #include "Core/XWText.h"
 #include "Entity/AttributeTypes.h"
@@ -267,6 +268,20 @@ namespace XWWebPersonTopic
 		O->SetStringField(TEXT("sex"), GetGenderName(P->Gender));
 		O->SetNumberField(TEXT("age"), P->Age);
 		if (const FCity* Birth = World.GetCities().Find(P->BirthCity)) { O->SetStringField(TEXT("birthCity"), Birth->Name); }   // 出生的城（2.0 落地 B3-6；界面 C3 再画）
+		if (XWLifeStage::IsAdult(*P))   // 角色词条（2.0 落地 B3-9、B3-10；藏着的不给；界面 C3 再画）
+		{
+			TArray<XWPersonaTags::FDisplayedTag> Tags;
+			XWPersonaTags::GetDisplayed(World, Who, false, Tags);
+			TArray<TSharedPtr<FJsonValue>> TagJson;
+			for (const XWPersonaTags::FDisplayedTag& T : Tags)
+			{
+				const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
+				E->SetStringField(TEXT("name"), T.Name);
+				E->SetStringField(TEXT("polarity"), T.Polarity.ToString());
+				TagJson.Add(MakeShared<FJsonValueObject>(E));
+			}
+			O->SetArrayField(TEXT("tags"), TagJson);
+		}
 		O->SetStringField(TEXT("god"), GodName(World, P->MainGod));
 		O->SetStringField(TEXT("status"), D.Status);
 		O->SetBoolField(TEXT("inCity"), D.bInCity);
