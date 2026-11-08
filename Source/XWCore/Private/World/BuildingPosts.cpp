@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/BuildingPosts.h"
+
 #include "World/Governor.h"
 #include "Entity/SequenceTable.h"
 #include "Entity/GodRegistry.h"
@@ -49,7 +50,6 @@ namespace
 	const FName RivalryKind(TEXT("Rivalry"));
 	const FName RespectKind(TEXT("Respect"));
 
-	const FName MentorKind(TEXT("Mentor"));
 	const FName AffectionKind(TEXT("Affection"));
 	const FName LoyaltyKind(TEXT("Loyalty"));
 	const FName JoyKind(TEXT("Joy"));
@@ -90,14 +90,14 @@ namespace
 	FXWUnlockTagRegistrar GBuildingUnlockTags(EUnlockType::Building, &PostBuildingUnlockTags, &PostListBuildings);
 	FXWUnlockTagRegistrar GDistrictUnlockTags(EUnlockType::District, &PostDistrictUnlockTags, &PostListDistricts);
 
-	/** 这个人拜的师父（关系「师父」，排他；没有返回空） */
+	/** 这个人拜的师父（关系「师父」，排他；拜师在入门 `XWEntry`，这里只读关系网络） */
 	FPersonHandle FindMentor(const FXWWorld& World, FPersonHandle Person)
 	{
 		if (const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Person)))
 		{
 			for (const FRelationTie& Tie : Book->Ties)
 			{
-				if (Tie.Target.Kind == ENetNodeKind::Person && Tie.HasLabel(MentorKind)) { return Tie.Target.AsPerson(); }
+				if (Tie.Target.Kind == ENetNodeKind::Person && Tie.HasLabel(TEXT("Mentor"))) { return Tie.Target.AsPerson(); }
 			}
 		}
 		return FPersonHandle();
@@ -250,28 +250,13 @@ void TickTurn(FXWWorld& World)
 		if (Craft.IsNone() || !District || District->Specialists.Num() == 0) { continue; }
 		const TArray<FPersonHandle> Staff = District->Specialists;
 
-		// 熟练：在岗 +1；学徒的师父也在这个岗位上时 +ApprenticeRate
+		// 熟练：在岗 +1；学徒的师父也在这个岗位上时 +ApprenticeRate（拜师在入门，`XWEntry`，2.0 落地 B3-5）
 		for (FPersonHandle H : Staff)
 		{
 			int32 Rate = 1;
 			const FPersonHandle Mentor = FindMentor(World, H);
 			if (Mentor.IsSet() && Staff.Contains(Mentor) && !XWInterests::IsAdept(World, H, Craft)) { Rate = FMath::Max(1, P.ApprenticeRate); }
 			XWInterests::AddProficiency(World, H, Craft, Rate);
-		}
-
-		// 拜师：同一个岗位上有熟手、也有没出师又还没有师父的人
-		TArray<FPersonHandle> Adepts;
-		for (FPersonHandle H : Staff) { if (XWInterests::IsAdept(World, H, Craft)) { Adepts.Add(H); } }
-		if (Adepts.Num() > 0)
-		{
-			for (FPersonHandle H : Staff)
-			{
-				if (Adepts.Contains(H) || FindMentor(World, H).IsSet()) { continue; }
-				const FPersonHandle Mentor = Adepts[0];
-				XWNetwork::SetLabel(World, FNetNode::Of(H), MentorKind, FNetNode::Of(Mentor), true, TEXT("Apprentice"));
-				XWNetwork::Add(World, FNetNode::Of(H), AffectionKind, FNetNode::Of(Mentor), P.MentorAffectionApprentice, TEXT("Apprentice"));
-				XWNetwork::Add(World, FNetNode::Of(Mentor), AffectionKind, FNetNode::Of(H), P.MentorAffectionMentor, TEXT("Apprentice"));
-			}
 		}
 
 		// 古树林静修：信仰度、喜悦

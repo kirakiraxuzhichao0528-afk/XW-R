@@ -5,6 +5,7 @@
 
 #include "Core/XWDiag.h"
 #include "World/Errands.h"
+#include "World/Entry.h"
 #include "World/Interests.h"
 #include "World/Domains.h"
 #include "World/Family.h"
@@ -2241,7 +2242,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(Effects.TickRounds());   // 术式状态过一个世界回合（ER-6-11d d2-c）
 	XW_TICK(XWMonsters::TickNests(*this));   // 巢穴：开局 / 定期刷、补斥候、袭击放怪（ER-6-11d d4-d）
 	XW_TICK(XWSequence::TickServe(*this));   // 侍奉：圣地的专家对主信的神 +1（司祭的晋升条件，3c-2c）
-	XW_TICK(XWBuildingPosts::TickTurn(*this));   // 建筑岗位：在岗的人加熟练、拜师、静修（3d-4）
+	XW_TICK(XWBuildingPosts::TickTurn(*this));   // 建筑岗位：在岗的人加熟练、静修（3d-4；拜师挪到入门 B3-5）
 	XW_TICK(XWSequence::TickCondense(*this));   // 凝聚：人的神性上限慢慢往上提，花他那座城的库里的神性（第一版落地 L5a-3）
 	XW_TICK(XWDivinityFlow::TickGods(*this));   // 神自己恢复神性、信徒供奉；神性 0 的陨落（第一版落地 L5a-2）
 	XW_TICK(XWGaze::TickTurn(*this));   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
@@ -2275,6 +2276,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//    ⚠️ 在此之前 `AddCivilization` 只在世界初始化时被调过，
 	//       那条循环一直是断的，⭐ 而断得**不报错**。
 	// 年龄与寿命（玩家介入 A-3h）：长岁、老死。放在文明的生与灭之前：老死空了的文明这回合就解散
+	XW_TICK(XWEntry::TickYear(*this));   // 入门：去年满 12 岁、今年刚开始工作的人拜师（2.0 落地 B3-5；在长岁之前）
 	XW_TICK(XWAging::Tick(*this));
 	if (XWAging::IsNewYear(*this))   // 每年结算的唯一入口（关系网络卡「模块分工」）；放在衰老之后，老死的人已经送走
 	{

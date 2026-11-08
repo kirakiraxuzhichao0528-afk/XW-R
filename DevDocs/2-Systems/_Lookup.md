@@ -226,6 +226,7 @@
 | `XWCore:World/EffectExecutor` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/EffectHost` | [BASE.Effects](WORLD/效果.md) |
 | `XWCore:World/EffectRules` | [BASE.Effects](WORLD/效果.md) |
+| `XWCore:World/Entry` | [BASE.Bonds](SOCIETY/关系规则.md) |
 | `XWCore:World/EquipmentTypes` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
 | `XWCore:World/Equipping` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
 | `XWCore:World/Era` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
