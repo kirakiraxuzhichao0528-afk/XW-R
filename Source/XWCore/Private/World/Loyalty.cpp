@@ -659,8 +659,8 @@ void TickTurnPacify(FXWWorld& World)
 		const float Faith = Civ ? XWStances::GetFaith(World, XWGovernor::GetGovernor(World, *City), Civ->PrimaryGod) : 0.0f;
 		// 性格系数 0.8 ~ 1.25；信仰度 0 ~ 100 换到同一个范围比
 		const TPair<FName, float> Options[] = {
-			{ ConciliateKind, XWPersonality::GetTrait(Gov->Personality, EPersonalityTrait::Warmth) },
-			{ SuppressKind, XWPersonality::GetTrait(Gov->Personality, EPersonalityTrait::Grudge) },
+			{ ConciliateKind, XWPersonality::GetTrait(Gov->Personality, ETendency::Warmth) },
+			{ SuppressKind, XWPersonality::GetTrait(Gov->Personality, ETendency::Vengeance) },
 			{ EdifyKind, World.LoyaltyParams.EdifyPickBase + World.LoyaltyParams.EdifyPickFaith * Faith / 100.0f } };
 		FName Pick;
 		float Best = -1.0f;

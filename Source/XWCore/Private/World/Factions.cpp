@@ -61,7 +61,7 @@ namespace
 		if (!P) { return false; }
 		const FFactionParams& Pa = Params();
 		const FKingRegard R = XWAuthority::GetRegard(World, H, King);
-		const float Courage = Pa.CourageBase * (2.0f - XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Deference));
+		const float Courage = Pa.CourageBase * (2.0f - XWPersonality::GetTrait(P->Personality, ETendency::Deference));
 		if (R.Dread >= Courage) { return false; }
 		return R.Hate >= HateLine || XWAuthority::GetWill(World, H, Civ) < Pa.WillLine;
 	}

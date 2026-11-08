@@ -36,32 +36,33 @@ struct FPersonalityParams
 	float ShadowBase = 25.0f;
 	/** 每个功能在基准分上下浮动多少 */
 	float Noise = 10.0f;
-	/** 性格系数（记仇、合群、念旧情……）的下限与从下限往上最多加多少：0.8 ~ 1.25（同类梯度平缓） */
+	/** 性格系数（倾向换成的乘数）的下限与从下限往上最多加多少：0.8 ~ 1.25（同类梯度平缓） */
 	float TraitBase = 0.8f;
 	float TraitSpan = 0.45f;
 };
 
 /**
- * 性格系数（重做落地 1b 起；1c 从人际挪到这里，人际、立场、关系网络的淡忘共用）：
- * 从八维算出来，0.8 ~ 1.25，乘在「同一件事在他心里激起多大波澜」上
+ * 倾向（「爱做哪一类事」；不是人格种类）。2.0 落地 B3-4（世界构造第七节「一张倾向表」）起和原来的 5 个性格系数并成这一张：
+ * 权重在 `AI/Tendencies.csv`，读表与算法都在性格模块，规则兜底（`XWAIUtility::GetTendency`，带劣势失控）和人际、关系网络、听令（`XWPersonality::GetTrait`）都往下读这里
  */
-enum class EPersonalityTrait : uint8
+enum class ETendency : uint8
 {
-	/** 记仇：Fi。怨恨、仇恨涨得多、淡忘得慢 */
-	Grudge = 0,
-	/** 合群：外倾四维平均比内倾四维平均高多少。相处变化得快 */
-	Sociability,
-	/** 念旧情：Fe。感恩、好感从事件里涨得多 */
-	Warmth,
-	/** 顺从：Si（守规矩、重传统）。听令的服从度乘它（重做落地 1e-3） */
-	Deference,
-	/** 贪：Se 高、Fe 低（顾眼前、不顾别人怎么看）。城主贪多少乘它（第一版落地 L4-4） */
-	Greed,
+	Extraversion = 0,   // 外向：人际的事想得勤、联姻、结盟、宴请；原「合群」：相处变化得快
+	Boldness,           // 胆量
+	Compassion,         // 慈悲
+	Greed,              // 贪：城主贪多少、情欲涨多快
+	Honor,              // 守信
+	Rationality,        // 理智
+	Vengeance,          // 记仇：恨、愤怒涨得多、淡忘得慢
+	Curiosity,          // 好奇
+	Ambition,           // 野心
+	Deference,          // 顺从：听令的服从度
+	Warmth,             // 念旧情：感恩、好感涨得多，关系淡忘得慢
 
 	Num
 };
 
-XWCORE_API const TCHAR* GetPersonalityTraitId(EPersonalityTrait Trait);
+XWCORE_API const TCHAR* GetTendencyId(ETendency Tendency);
 
 /** 题库的三档 */
 enum class EPersonalityTier : uint8
@@ -146,7 +147,11 @@ namespace XWPersonality
 	XWCORE_API FString DescribeDominant(const FPersonality& Personality, bool bStress);
 
 	/** 性格系数（0.8 ~ 1.25） */
-	XWCORE_API float GetTrait(const FPersonality& Personality, EPersonalityTrait Trait);
+	/** 倾向的读数 0 ~ 100：50 + Σ 权重 × (功能分 − 50) + 类型字母；`Gripped` 是这时失控的劣势功能（分临时加 `GripBoost`），不失控传 Num */
+	XWCORE_API float GetTendencyScore(const FPersonality& Personality, ETendency Tendency, ECognitiveFunction Gripped = ECognitiveFunction::Num, float GripBoost = 0.0f, bool bLetters = true);
+
+	/** 性格系数：倾向换成 `TraitBase` ~ `TraitBase + TraitSpan`（0.8 ~ 1.25）的乘数，乘在「同一件事在他心里激起多大波澜」上；不带劣势失控（读口在实体层，没有心境）、不加类型字母（只看八维，和原来的 5 个系数一样） */
+	XWCORE_API float GetTrait(const FPersonality& Personality, ETendency Tendency);
 
 	/** 用八维挑最像的一型（打分用；`AttitudeLean` > 0 偏外向，只在打平时用） */
 	XWCORE_API FName MatchType(const float (&Functions)[(int32)ECognitiveFunction::Num], float AttitudeLean = 0.0f);

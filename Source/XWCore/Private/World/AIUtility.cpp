@@ -13,24 +13,6 @@
 #include "World/Tastes.h"
 #include "World/XWWorld.h"
 
-const TCHAR* GetTendencyId(ETendency Tendency)
-{
-	switch (Tendency)
-	{
-	case ETendency::Extraversion: return TEXT("Extraversion");
-	case ETendency::Boldness:     return TEXT("Boldness");
-	case ETendency::Compassion:   return TEXT("Compassion");
-	case ETendency::Greed:        return TEXT("Greed");
-	case ETendency::Honor:        return TEXT("Honor");
-	case ETendency::Rationality:  return TEXT("Rationality");
-	case ETendency::Vengeance:    return TEXT("Vengeance");
-	case ETendency::Curiosity:    return TEXT("Curiosity");
-	case ETendency::Ambition:     return TEXT("Ambition");
-	case ETendency::Deference:    return TEXT("Deference");
-	case ETendency::Warmth:       return TEXT("Warmth");
-	default: return TEXT("?");
-	}
-}
 
 const TCHAR* GetAICurveId(EAICurve Curve)
 {
@@ -77,14 +59,6 @@ namespace
 {
 	// --- 表 -----------------------------------------------------------------
 
-	struct FTendencyRow
-	{
-		float Weights[(int32)ECognitiveFunction::Num] = {};
-		/** 类型字母是 E / I 时加减（只有外向那一行写） */
-		float LetterE = 0.0f;
-		float LetterI = 0.0f;
-	};
-
 	struct FConsiderationDef
 	{
 		FName Id;
@@ -112,7 +86,6 @@ namespace
 
 	struct FTables
 	{
-		FTendencyRow Tendencies[(int32)ETendency::Num];
 		TMap<FName, FConsiderationDef> Considerations;
 		/** 决策点 → 做法（表序） */
 		TMap<FName, TArray<FOptionDef>> Decisions;
@@ -122,26 +95,6 @@ namespace
 	FTables& Tables() { static FTables T; return T; }
 
 	TMap<FName, TMap<FName, FAIOptionGenerator>>& Generators() { static TMap<FName, TMap<FName, FAIOptionGenerator>> M; return M; }
-
-	void LoadTendencies(FTables& Out, TArray<FString>& OutErrors)
-	{
-		TArray<FString> Required = { TEXT("Id"), TEXT("LetterE"), TEXT("LetterI") };
-		for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F) { Required.Add(GetCognitiveFunctionId((ECognitiveFunction)F)); }
-		FXWCsvTable T;
-		if (!XWData::LoadCsv(TEXT("AI/Tendencies.csv"), Required, T, OutErrors)) { return; }
-		TSet<int32> Seen;
-		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
-		{
-			ETendency Kind = ETendency::Num;
-			if (!XWData::ParseEnumCell(T, Row, TEXT("Id"), &GetTendencyId, Kind, OutErrors)) { continue; }
-			FTendencyRow& R = Out.Tendencies[(int32)Kind];
-			Seen.Add((int32)Kind);
-			for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F) { XWData::ParseFloat(T, Row, T.FindColumn(GetCognitiveFunctionId((ECognitiveFunction)F)), R.Weights[F], OutErrors); }
-			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("LetterE")), R.LetterE, OutErrors);
-			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("LetterI")), R.LetterI, OutErrors);
-		}
-		for (int32 K = 0; K < (int32)ETendency::Num; ++K) { if (!Seen.Contains(K)) { OutErrors.Add(FString::Printf(TEXT("AI/Tendencies.csv missing %s"), GetTendencyId((ETendency)K))); } }
-	}
 
 	bool ValidInput(const FString& Input)
 	{
@@ -221,7 +174,6 @@ namespace
 	void LoadAll(TArray<FString>& OutErrors)
 	{
 		FTables Out;
-		LoadTendencies(Out, OutErrors);
 		LoadConsiderations(Out, OutErrors);
 		LoadOptions(Out, OutErrors);
 		Out.bLoaded = true;
@@ -394,19 +346,8 @@ float GetTendency(const FXWWorld& World, FPersonHandle Person, ETendency Tendenc
 {
 	const FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || Tendency == ETendency::Num) { return 50.0f; }
-	const FTendencyRow& Row = Get().Tendencies[(int32)Tendency];
 	const ECognitiveFunction Inferior = IsInGrip(World, Person) ? InferiorOf(*P) : ECognitiveFunction::Num;   // 劣势功能失控
-	float V = 50.0f;
-	for (int32 F = 0; F < (int32)ECognitiveFunction::Num; ++F)
-	{
-		float Score = P->Personality.Functions[F];
-		if (F == (int32)Inferior) { Score = FMath::Min(100.0f, Score + Threshold(TEXT("GripBoost"))); }
-		V += Row.Weights[F] * (Score - 50.0f);
-	}
-	const FString Letters = P->Personality.GetLetters();
-	if (Letters.StartsWith(TEXT("E"))) { V += Row.LetterE; }
-	else if (Letters.StartsWith(TEXT("I"))) { V += Row.LetterI; }
-	return FMath::Clamp(V, 0.0f, 100.0f);
+	return XWPersonality::GetTendencyScore(P->Personality, Tendency, Inferior, Threshold(TEXT("GripBoost")));   // 表与算法在性格模块（2.0 落地 B3-4）
 }
 
 float GetTendencyFactor(const FXWWorld& World, FPersonHandle Person, ETendency Tendency)

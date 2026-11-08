@@ -91,8 +91,8 @@ namespace
 			const FString SlowedBy = T.Get(Row, T.FindColumn(TEXT("DecaySlowedBy"))).TrimStartAndEnd();
 			if (!SlowedBy.IsEmpty())
 			{
-				EPersonalityTrait Trait = EPersonalityTrait::Num;
-				if (!XWData::FindEnumByName(SlowedBy, &GetPersonalityTraitId, Trait)) { OutErrors.Add(T.Where(Row, TEXT("DecaySlowedBy")) + TEXT(" unknown personality trait ") + SlowedBy); continue; }
+				ETendency Trait = ETendency::Num;
+				if (!XWData::FindEnumByName(SlowedBy, &GetTendencyId, Trait)) { OutErrors.Add(T.Where(Row, TEXT("DecaySlowedBy")) + TEXT(" unknown personality trait ") + SlowedBy); continue; }
 				Def.DecaySlowedBy = (int8)Trait;
 			}
 
@@ -433,7 +433,7 @@ void TickFade(FXWWorld& World)
 				const FRelationKindDef* Def = FindKind(V.Kind);
 				if (!Def || Def->DecayPerYear <= 0.0f || V.Value <= 0.0f) { continue; }
 				float Rate = Def->DecayPerYear;
-				if (Def->DecaySlowedBy >= 0 && Person) { Rate /= XWPersonality::GetTrait(Person->Personality, (EPersonalityTrait)Def->DecaySlowedBy); }
+				if (Def->DecaySlowedBy >= 0 && Person) { Rate /= XWPersonality::GetTrait(Person->Personality, (ETendency)Def->DecaySlowedBy); }
 				const float Delta = -V.Value * Rate;
 				if (Delta <= -0.01f) { Fades.Add({ Tie.Target, V.Kind, Delta }); }
 			}

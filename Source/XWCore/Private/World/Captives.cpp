@@ -541,8 +541,8 @@ void TickTurn(FXWWorld& World)
 		const FPersonHandle By = World.Captives.Entrants.FindRef(H);
 		const FGodHandle God = World.FindGodOf(Civ);
 		const float Agg = CaptiveAggressionReader ? FMath::Max(0.1f, CaptiveAggressionReader(World, Civ)) : 1.0f;   // 好战的国门槛低（L8c8-3）
-		if (XWPersonality::GetTrait(King->Personality, EPersonalityTrait::Grudge) >= CP().AIMassacreGrudge / Agg && God.IsSet() && LovesSlaughter(World, God)) { Massacre(World, H, By); }
-		else if (XWPersonality::GetTrait(King->Personality, EPersonalityTrait::Greed) >= CP().AIPillageGreed / Agg) { Pillage(World, H, By); }
+		if (XWPersonality::GetTrait(King->Personality, ETendency::Vengeance) >= CP().AIMassacreGrudge / Agg && God.IsSet() && LovesSlaughter(World, God)) { Massacre(World, H, By); }
+		else if (XWPersonality::GetTrait(King->Personality, ETendency::Greed) >= CP().AIPillageGreed / Agg) { Pillage(World, H, By); }
 	}
 	// 逃犯：出了本国国境就脱籍；不然接着往外走
 	TArray<FPersonHandle> Runners;

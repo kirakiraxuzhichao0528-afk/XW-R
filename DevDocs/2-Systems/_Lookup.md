@@ -334,7 +334,7 @@
 | `Data/AI/Person.json` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AI/PolicyFlavors.csv` | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) |
 | `Data/AI/SchemeAdvice.csv` | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) |
-| `Data/AI/Tendencies.csv` | [DRIVE.RuleAI](DRIVE/规则AI.md) |
+| `Data/AI/Tendencies.csv` | [BASE.Person](SOCIETY/人.md)、[DRIVE.RuleAI](DRIVE/规则AI.md) |
 | `Data/AIRules.csv` | [BASE.Weights](DRIVE/规则AI权重表.md) |
 | `Data/AppeasementKinds.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md) |
 | `Data/AppeasementTiers.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md)、[AGENT.Exploration](GROWTH/探索.md) |

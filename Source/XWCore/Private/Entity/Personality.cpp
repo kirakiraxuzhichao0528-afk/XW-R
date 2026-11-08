@@ -29,6 +29,17 @@ namespace
 	TArray<FPersonalityTypeDef>& Types() { static TArray<FPersonalityTypeDef> T; return T; }
 	TArray<FPersonalityQuestion>& Questions() { static TArray<FPersonalityQuestion> T; return T; }
 	bool& TypesLoaded() { static bool b = false; return b; }
+
+	/** 倾向表的一行（`AI/Tendencies.csv`；2.0 落地 B3-4 从规则兜底挪来） */
+	struct FTendencyRow
+	{
+		float Weights[NumFunctions] = {};
+		/** 类型字母是 E / I 时加减（只有外向那一行写） */
+		float LetterE = 0.0f;
+		float LetterI = 0.0f;
+	};
+	FTendencyRow (&Tendencies())[(int32)ETendency::Num] { static FTendencyRow T[(int32)ETendency::Num]; return T; }
+	bool& TendenciesLoaded() { static bool b = false; return b; }
 	bool& QuestionsLoaded() { static bool b = false; return b; }
 
 	void LoadTypes(TArray<FString>& OutErrors)
@@ -112,6 +123,37 @@ namespace
 		Questions() = MoveTemp(Out);
 	}
 
+	void LoadTendencies(TArray<FString>& OutErrors)
+	{
+		TendenciesLoaded() = true;
+		TArray<FString> Required = { TEXT("Id"), TEXT("LetterE"), TEXT("LetterI") };
+		for (int32 F = 0; F < NumFunctions; ++F) { Required.Add(FunctionIds[F]); }
+		FXWCsvTable T;
+		FTendencyRow Out[(int32)ETendency::Num];
+		if (!XWData::LoadCsv(TEXT("AI/Tendencies.csv"), Required, T, OutErrors)) { return; }
+		TSet<int32> Seen;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			ETendency Kind = ETendency::Num;
+			if (!XWData::ParseEnumCell(T, Row, TEXT("Id"), &GetTendencyId, Kind, OutErrors)) { continue; }
+			FTendencyRow& R = Out[(int32)Kind];
+			Seen.Add((int32)Kind);
+			for (int32 F = 0; F < NumFunctions; ++F) { XWData::ParseFloat(T, Row, T.FindColumn(FunctionIds[F]), R.Weights[F], OutErrors); }
+			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("LetterE")), R.LetterE, OutErrors);
+			XWData::ParseFloat(T, Row, T.FindColumn(TEXT("LetterI")), R.LetterI, OutErrors);
+		}
+		for (int32 K = 0; K < (int32)ETendency::Num; ++K) { if (!Seen.Contains(K)) { OutErrors.Add(FString::Printf(TEXT("AI/Tendencies.csv missing %s"), GetTendencyId((ETendency)K))); } }
+		for (int32 K = 0; K < (int32)ETendency::Num; ++K) { Tendencies()[K] = Out[K]; }
+	}
+
+	void EnsureTendencies()
+	{
+		if (TendenciesLoaded()) { return; }
+		TArray<FString> Errors;
+		LoadTendencies(Errors);
+		XWData::LogErrors(TEXT("Tendencies"), Errors);
+	}
+
 	void EnsureTypes()
 	{
 		if (TypesLoaded()) { return; }
@@ -129,6 +171,7 @@ namespace
 	}
 
 	FXWDataTableRegistrar GPersonalityTypes(TEXT("PersonalityTypes"), [](TArray<FString>& OutErrors) { LoadTypes(OutErrors); });
+	FXWDataTableRegistrar GTendencies(TEXT("Tendencies"), [](TArray<FString>& OutErrors) { LoadTendencies(OutErrors); });
 	FXWDataTableRegistrar GPersonalityQuestions(TEXT("PersonalityQuestions"), [](TArray<FString>& OutErrors) { LoadQuestions(OutErrors); });
 	FXWTextRefreshRegistrar GPersonalityText([]()   // 切语言时重填题目文字
 	{
@@ -164,10 +207,11 @@ const TCHAR* GetCognitiveFunctionName(ECognitiveFunction Function)
 	return XWText::Ptr(*(FString(TEXT("Enum.ECognitiveFunction.")) + FunctionIds[(int32)Function]));
 }
 
-const TCHAR* GetPersonalityTraitId(EPersonalityTrait Trait)
+const TCHAR* GetTendencyId(ETendency Tendency)
 {
-	static const TCHAR* Ids[(int32)EPersonalityTrait::Num] = { TEXT("Grudge"), TEXT("Sociability"), TEXT("Warmth"), TEXT("Deference"), TEXT("Greed") };
-	return (int32)Trait < (int32)EPersonalityTrait::Num ? Ids[(int32)Trait] : TEXT("None");
+	static const TCHAR* Ids[(int32)ETendency::Num] = { TEXT("Extraversion"), TEXT("Boldness"), TEXT("Compassion"), TEXT("Greed"), TEXT("Honor"),
+		TEXT("Rationality"), TEXT("Vengeance"), TEXT("Curiosity"), TEXT("Ambition"), TEXT("Deference"), TEXT("Warmth") };
+	return (int32)Tendency < (int32)ETendency::Num ? Ids[(int32)Tendency] : TEXT("None");
 }
 
 const TCHAR* GetPersonalityTierId(EPersonalityTier Tier)
@@ -225,26 +269,31 @@ void GetQuestions(EPersonalityTier Tier, TArray<const FPersonalityQuestion*>& Ou
 	}
 }
 
-float GetTrait(const FPersonality& P, EPersonalityTrait Trait)
+float GetTendencyScore(const FPersonality& P, ETendency Tendency, ECognitiveFunction Gripped, float GripBoost, bool bLetters)
 {
-	float Score = 0.5f;
-	switch (Trait)
+	if (Tendency == ETendency::Num) { return 50.0f; }
+	EnsureTendencies();
+	const FTendencyRow& Row = Tendencies()[(int32)Tendency];
+	float V = 50.0f;
+	for (int32 F = 0; F < NumFunctions; ++F)
 	{
-	case EPersonalityTrait::Grudge: Score = P.GetFunction(ECognitiveFunction::Fi) / 100.0f; break;
-	case EPersonalityTrait::Warmth: Score = P.GetFunction(ECognitiveFunction::Fe) / 100.0f; break;
-	case EPersonalityTrait::Deference: Score = P.GetFunction(ECognitiveFunction::Si) / 100.0f; break;
-	case EPersonalityTrait::Greed: Score = (P.GetFunction(ECognitiveFunction::Se) + 100.0f - P.GetFunction(ECognitiveFunction::Fe)) / 200.0f; break;
-	case EPersonalityTrait::Sociability:
+		float Score = P.Functions[F];
+		if (F == (int32)Gripped) { Score = FMath::Min(100.0f, Score + GripBoost); }
+		V += Row.Weights[F] * (Score - 50.0f);
+	}
+	if (bLetters)
 	{
-		const float Outward = (P.GetFunction(ECognitiveFunction::Ne) + P.GetFunction(ECognitiveFunction::Se) + P.GetFunction(ECognitiveFunction::Te) + P.GetFunction(ECognitiveFunction::Fe)) / 4.0f;
-		const float Inward = (P.GetFunction(ECognitiveFunction::Ni) + P.GetFunction(ECognitiveFunction::Si) + P.GetFunction(ECognitiveFunction::Ti) + P.GetFunction(ECognitiveFunction::Fi)) / 4.0f;
-		Score = (Outward - Inward + 100.0f) / 200.0f;
-		break;
+		const FString Letters = P.GetLetters();
+		if (Letters.StartsWith(TEXT("E"))) { V += Row.LetterE; }
+		else if (Letters.StartsWith(TEXT("I"))) { V += Row.LetterI; }
 	}
-	default: break;
-	}
+	return FMath::Clamp(V, 0.0f, 100.0f);
+}
+
+float GetTrait(const FPersonality& P, ETendency Tendency)
+{
 	const FPersonalityParams& Params = XWParams::Get<FPersonalityParams>();
-	return Params.TraitBase + Params.TraitSpan * FMath::Clamp(Score, 0.0f, 1.0f);
+	return Params.TraitBase + Params.TraitSpan * GetTendencyScore(P, Tendency, ECognitiveFunction::Num, 0.0f, false) / 100.0f;
 }
 
 FString DescribeStack(const FPersonality& Personality)

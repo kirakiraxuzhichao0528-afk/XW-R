@@ -250,7 +250,7 @@ float GetGraftRate(const FXWWorld& World, FPersonHandle Governor)
 	}
 	const bool bLeverage = King.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Leverage"), FNetNode::Of(Governor));
 	const float Grace = King.IsSet() ? XWAuthority::GetRegard(World, Governor, King).Grace : 0.0f;
-	const float Greed = XWPersonality::GetTrait(G->Personality, EPersonalityTrait::Greed) * FMath::Max(0.0f, 1.0f - Grace / 100.0f)
+	const float Greed = XWPersonality::GetTrait(G->Personality, ETendency::Greed) * FMath::Max(0.0f, 1.0f - Grace / 100.0f)
 		* (XWNetwork::HasLabelAny(World, FNetNode::Of(Governor), TEXT("AimWealth")) ? 1.0f + P.GoalWealthGreed : 1.0f)   // 敛财（L8c6-7）
 		* (1.0f - (bCensor ? P.GraftCensor : 0.0f)) * (1.0f - (bLeverage ? P.GraftLeverage : 0.0f)) * (1.0f + P.GraftDependents * Dependents(World, Governor));
 	const float Pct = XWModifiers::Get(World, FModifierTarget::OfCiv(Civ), TEXT("GraftPct")).Percent;   // 养廉 −50%

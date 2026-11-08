@@ -3,7 +3,7 @@
 # Group：组（规则按组读）；Label：Yes = 身份（有或没有），空 = 数值 0~100；Target：Person / Civilization / God / Self / Organization / Interest / City（Asset 组织的资产：组织对城的标签，骨架-领地 5-0；组织对文明的「隶属」，体制的组织属于哪国，5b）；Office 职守：人对城 / 文明的标签，一个对象只有一位（城主、君主，5a）；Subject：主体（Person / Civilization / God；3c-2a 起写进数据）
 # Exclusive：同一时间只能对一个对象有；Symmetric：写一边两边都有（只给人对人的身份）；KeepOnDeath：对象死后保留（第一版全部保留，「记住所有」）
 # DecayPerYear：每年往 0 回落百分之几（1b 淡忘；空 = 不回落）
-# DecaySlowedBy：回落按哪个性格系数放慢（Grudge 记仇 / Sociability 合群 / Warmth 念旧情；空 = 不放慢）
+# DecaySlowedBy：回落按哪项倾向的性格系数放慢（倾向表 AI/Tendencies.csv 的 Id：Vengeance 记仇 / Warmth 念旧情……；2.0 落地 B3-4 起；空 = 不放慢）
 # 对君主、城主的信任与畏惧就是人对人的 Trust / Fear（用户定），立场只单列 Loyalty 与 Identification
 Id,Module,Group,Label,Target,Exclusive,Symmetric,KeepOnDeath,DecayPerYear,DecaySlowedBy,Subject
 Affection,Emotion,Closeness,,Person,,,Yes,10,,Person
@@ -14,8 +14,8 @@ Respect,Emotion,Status,,Person,,,Yes,3,,Person
 Contempt,Emotion,Status,,Person,,,Yes,10,,Person
 Fear,Emotion,Status,,Person,,,Yes,10,,Person
 Gratitude,Emotion,Debt,,Person,,,Yes,5,,Person
-Resentment,Emotion,Debt,,Person,,,Yes,5,Grudge,Person
-Hatred,Emotion,Debt,,Person,,,Yes,2,Grudge,Person
+Resentment,Emotion,Debt,,Person,,,Yes,5,Vengeance,Person
+Hatred,Emotion,Debt,,Person,,,Yes,2,Vengeance,Person
 Love,Emotion,Romance,,Person,,,Yes,5,,Person
 Rivalry,Emotion,Comparison,,Person,,,Yes,10,,Person
 Remembrance,Emotion,Memory,,Person,,,Yes,0,,Person
@@ -33,7 +33,7 @@ Faith,Stance,God,,God,,,Yes,,,Person
 Dread,Stance,God,,God,,,Yes,,,Person
 Ordained,Stance,Ordained,Yes,God,Yes,,Yes,,,Person
 Grief,Mood,Mood,,Self,,,Yes,25,Warmth,Person
-Anger,Mood,Mood,,Self,,,Yes,40,Grudge,Person
+Anger,Mood,Mood,,Self,,,Yes,40,Vengeance,Person
 Terror,Mood,Mood,,Self,,,Yes,40,,Person
 Joy,Mood,Mood,,Self,,,Yes,40,,Person
 Despair,Mood,Mood,,Self,,,Yes,20,,Person

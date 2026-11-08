@@ -240,7 +240,7 @@ namespace
 		auto Love = [&World, God](const TCHAR* Id) { const int32 I = XWInterests::Find(Id); return I == INDEX_NONE ? 0.0f : XWNetwork::Get(World, FNetNode::Of(God), TEXT("Desire"), FNetNode::OfInterest(I)); };
 		const float WGrief = Love(TEXT("Change.Grief")), WForeign = Love(TEXT("Change.GriefForeign")), WRival = Love(TEXT("Change.RivalHatred")), WDespair = Love(TEXT("Change.OwnDespair"));
 		if (WGrief <= 0.0f && WForeign <= 0.0f && WRival <= 0.0f && WDespair <= 0.0f) { return FPersonHandle(); }
-		const float CareCost = XWAIRules::GetThreshold(TEXT("GazeCareCost")) * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Warmth);
+		const float CareCost = XWAIRules::GetThreshold(TEXT("GazeCareCost")) * XWPersonality::GetTrait(P->Personality, ETendency::Warmth);
 		// 候选（便宜的先筛，规则兜底的性能第 3 条）：他那座城的市民、他在乎的人、身在本国领土上的外国人
 		TArray<FPersonHandle> Pool;
 		if (const FCity* Home = World.GetCities().Find(World.GetCities().GetCityOf(H))) { Pool.Append(Home->Citizens); }

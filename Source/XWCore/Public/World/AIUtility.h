@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Entity/EntityHandles.h"
+#include "Entity/Personality.h"
 #include "World/Commands.h"
 #include "World/Network.h"
 
@@ -29,25 +30,7 @@ class FXWWorld;
  * ============================================================================
  */
 
-/** 倾向（「爱做哪一类事」；不是人格种类。权重在 `AI/Tendencies.csv`） */
-enum class ETendency : uint8
-{
-	Extraversion = 0,   // 外向：人际的事想得勤、联姻、结盟、宴请
-	Boldness,           // 胆量
-	Compassion,         // 慈悲
-	Greed,              // 贪
-	Honor,              // 守信
-	Rationality,        // 理智
-	Vengeance,          // 记仇
-	Curiosity,          // 好奇
-	Ambition,           // 野心
-	Deference,          // 顺从
-	Warmth,             // 念旧情
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetTendencyId(ETendency Tendency);
+/** 倾向 `ETendency` 与倾向表在性格模块（`Entity/Personality.h`，2.0 落地 B3-4） */
 
 /** 考量用的曲线 */
 enum class EAICurve : uint8

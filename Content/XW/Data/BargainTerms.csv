@@ -1,9 +1,9 @@
-﻿# 讨价还价的条件（重做落地 1e-3b，2026-10-18 用户定四种）：他按性格开口，Trait 那个性格系数（Personality：Grudge 记仇 / Sociability 合群 / Warmth 念旧情 / Deference 顺从）高的先要；同分按表序。各补几点、要多少在 Params.csv 的 Obedience 段
+﻿# 讨价还价的条件（重做落地 1e-3b，2026-10-18 用户定四种）：他按性格开口，Trait 那项倾向的性格系数（倾向表 AI/Tendencies.csv 的 Id：Vengeance 记仇 / Extraversion 外向 / Warmth 念旧情 / Deference 顺从……；2.0 落地 B3-4 起）高的先要；同分按表序。各补几点、要多少在 Params.csv 的 Obedience 段
 # Id：Reward 报酬（神性）· Companion 同伴（在乎的人一起去）· Favor 人情（代行者欠他一次）· Promise 承诺（事后回城休养）· Gift 要一件东西（王送他喜欢的奇珍或补上需求的安抚物、装备，补完 C3b-2）· Spare 保他（敕令的对象是他在乎的人才开，第一版落地 L3d-4）
 Id,Trait
-Reward,Grudge
+Reward,Vengeance
 Companion,Warmth
 Favor,Warmth
-Promise,Sociability
-Gift,Grudge
+Promise,Extraversion
+Gift,Vengeance
 Spare,Warmth

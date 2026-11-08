@@ -280,7 +280,7 @@ namespace
 					const FPerson* PB = RomAlive(World, B);
 					if (A == B || !PB || !XWLifeStage::IsRomanceAge(*PB) || !XWBonds::IsAttracted(World, A, B)) { continue; }
 					if (XWBonds::GetTypeAffinity(PA->Personality.Type, PB->Personality.Type) < Pa.LustNeedAffinity) { continue; }
-					XWNetwork::Add(World, FNetNode::Of(A), TEXT("Lust"), FNetNode::Of(B), Pa.LustPerYear * XWPersonality::GetTrait(PA->Personality, EPersonalityTrait::Greed), Options);
+					XWNetwork::Add(World, FNetNode::Of(A), TEXT("Lust"), FNetNode::Of(B), Pa.LustPerYear * XWPersonality::GetTrait(PA->Personality, ETendency::Greed), Options);
 				}
 			}
 			struct FPair { FPersonHandle A, B; float Lust; };
@@ -421,7 +421,7 @@ namespace
 			{
 				const FRelationCounter* C = Tie.Counters.FindByPredicate([](const FRelationCounter& X) { return X.Id == TEXT("Bereaved"); });
 				if (!C || C->Count <= 0 || Turn - C->LastTurn > RomTurnsPerYear(World)) { continue; }
-				const float Chance = RP().GriefDeathChance * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Warmth);
+				const float Chance = RP().GriefDeathChance * XWPersonality::GetTrait(P->Personality, ETendency::Warmth);
 				if (RomHash(H, Turn * 7 + Tie.Target.Index) < Chance) { Dying.Add(H); break; }
 			}
 		}

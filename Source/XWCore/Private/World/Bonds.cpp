@@ -600,10 +600,10 @@ namespace
 	/** 按性格放大：怨恨、仇恨、愤怒按记仇，感恩、好感、悲痛按念旧情 */
 	float EventFactor(const FPerson& From, FName Kind)
 	{
-		if (Kind == TEXT("Resentment") || Kind == TEXT("Hatred")) { return XWPersonality::GetTrait(From.Personality, EPersonalityTrait::Grudge); }
-		if (Kind == TEXT("Gratitude") || Kind == TEXT("Affection")) { return XWPersonality::GetTrait(From.Personality, EPersonalityTrait::Warmth); }
-		if (Kind == TEXT("Anger")) { return XWPersonality::GetTrait(From.Personality, EPersonalityTrait::Grudge); }   // 心境（1d）：记仇的人更容易愤怒
-		if (Kind == TEXT("Grief")) { return XWPersonality::GetTrait(From.Personality, EPersonalityTrait::Warmth); }   // 念旧情的人更悲痛
+		if (Kind == TEXT("Resentment") || Kind == TEXT("Hatred")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }
+		if (Kind == TEXT("Gratitude") || Kind == TEXT("Affection")) { return XWPersonality::GetTrait(From.Personality, ETendency::Warmth); }
+		if (Kind == TEXT("Anger")) { return XWPersonality::GetTrait(From.Personality, ETendency::Vengeance); }   // 心境（1d）：记仇的人更容易愤怒
+		if (Kind == TEXT("Grief")) { return XWPersonality::GetTrait(From.Personality, ETendency::Warmth); }   // 念旧情的人更悲痛
 		return 1.0f;
 	}
 
@@ -919,7 +919,7 @@ namespace
 					const bool bHome = SameHome(World, A, B);
 					const float Times = 1.0f + (bWork ? P.TogetherWorkBonus : 0.0f) + (bHome ? P.TogetherHomeBonus : 0.0f);   // 达贡浴场的「没结婚的人好感涨得快」2026-11-08 删（D3-1）
 					const float Cap = bWork || bHome ? P.TogetherCloseCap : P.TogetherCap;
-					const float Social = FMath::Abs(Affinity) * XWPersonality::GetTrait(PA->Personality, EPersonalityTrait::Sociability) * Times;
+					const float Social = FMath::Abs(Affinity) * XWPersonality::GetTrait(PA->Personality, ETendency::Extraversion) * Times;
 					const float Now = XWNetwork::Get(World, FNetNode::Of(A), Kind, FNetNode::Of(B));
 					const float Gain = FMath::Min(P.TogetherPerYear * Social, Cap - Now);
 					if (Gain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), Kind, FNetNode::Of(B), Gain, Options); }
@@ -1077,7 +1077,7 @@ float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target
 	if (bMyChild || (Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother"))
 		|| Tie->HasLabel(TEXT("Adoptive")) || Tie->HasLabel(TEXT("SwornSibling")) || Tie->HasLabel(TEXT("Soulmate"))))) { Care += Pa.CareCloseBonus; }   // 配偶、父母子女算至亲（2b）；结义、挚爱、养父母（L6）
 	else if (Tie->HasLabel(TEXT("Friend")) || Tie->HasLabel(TEXT("Comrade"))) { Care += Pa.CareFriendBonus; }
-	return Care * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Warmth);
+	return Care * XWPersonality::GetTrait(P->Personality, ETendency::Warmth);
 }
 
 float GetHate(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target)
@@ -1093,7 +1093,7 @@ float GetGrudge(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Targ
 	const FBondsParams& Pa = XWParams::Get<FBondsParams>();
 	float Grudge = GetHate(World, Subject, Target);
 	if (Tie->HasLabel(TEXT("Nemesis")) || Tie->HasLabel(TEXT("BloodFeud"))) { Grudge += Pa.GrudgeFeudBonus; }
-	return Grudge * XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Grudge);
+	return Grudge * XWPersonality::GetTrait(P->Personality, ETendency::Vengeance);
 }
 
 float GetEffective(const FXWWorld& World, FPersonHandle Subject, FName Kind, FPersonHandle Target)
@@ -1122,8 +1122,8 @@ void DescribePair(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Ta
 	OutLines.Add(FString::Printf(TEXT("%s (%s) -> %s (%s): type relation %s (%s), affinity %+.1f | grudge %.2f, sociability %.2f, warmth %.2f"),
 		*S->Name, *S->Personality.GetLetters(), *T->Name, *T->Personality.GetLetters(), *Rel.ToString(),
 		Rel.IsNone() ? TEXT("-") : *XWData::Text(TEXT("TypeRelationKinds"), Rel.ToString(), TEXT("Name")),
-		GetTypeAffinity(S->Personality.Type, T->Personality.Type), XWPersonality::GetTrait(S->Personality, EPersonalityTrait::Grudge),
-		XWPersonality::GetTrait(S->Personality, EPersonalityTrait::Sociability), XWPersonality::GetTrait(S->Personality, EPersonalityTrait::Warmth)));
+		GetTypeAffinity(S->Personality.Type, T->Personality.Type), XWPersonality::GetTrait(S->Personality, ETendency::Vengeance),
+		XWPersonality::GetTrait(S->Personality, ETendency::Extraversion), XWPersonality::GetTrait(S->Personality, ETendency::Warmth)));
 	for (const FSocialRuleRow& Rule : BondSocialRows())
 	{
 		if (SocialConditionHolds(World, Rule.Condition, *S, *T))

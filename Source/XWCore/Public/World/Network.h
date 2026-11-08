@@ -145,7 +145,7 @@ struct FRelationKindDef
 	bool bKeepOnDeath = true;
 	/** 每年往 0 回落的比例（0~1；表里写百分数，淡忘用）；身份不用 */
 	float DecayPerYear = 0.0f;
-	/** 回落按哪个性格系数放慢（`EPersonalityTrait` 的下标；-1 = 不放慢）：回落比例除以主体的这个系数 */
+	/** 回落按哪个性格系数放慢（`ETendency` 的下标；-1 = 不放慢）：回落比例除以主体的这个系数 */
 	int8 DecaySlowedBy = -1;
 	/** 显示名（文字表 `RelationKinds.<Id>.Name`） */
 	FString Name;

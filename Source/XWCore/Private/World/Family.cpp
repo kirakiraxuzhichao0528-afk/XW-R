@@ -43,7 +43,7 @@ namespace
 	float FamPersonalLine(const FXWWorld& World, FPersonHandle H, float Base)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
-		const float Deference = P ? XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Deference) : 1.0f;
+		const float Deference = P ? XWPersonality::GetTrait(P->Personality, ETendency::Deference) : 1.0f;
 		return Base / FMath::Max(Deference, 0.01f);
 	}
 

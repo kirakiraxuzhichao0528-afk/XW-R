@@ -67,9 +67,9 @@ namespace
 	FXWDataTableRegistrar GObedienceTable(TEXT("Obedience"), [](TArray<FString>& OutErrors) { Load(OutErrors); });
 
 	/** 讨价还价条件的偏好：每种条件看哪个性格系数（`BargainTerms.csv`，表序是同分时的先后） */
-	TArray<TPair<EBargainTerm, EPersonalityTrait>>& TermTable()
+	TArray<TPair<EBargainTerm, ETendency>>& TermTable()
 	{
-		static TArray<TPair<EBargainTerm, EPersonalityTrait>> List;
+		static TArray<TPair<EBargainTerm, ETendency>> List;
 		return List;
 	}
 
@@ -77,15 +77,15 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Trait") };
 		FXWCsvTable T;
-		TArray<TPair<EBargainTerm, EPersonalityTrait>> Out;
+		TArray<TPair<EBargainTerm, ETendency>> Out;
 		if (!XWData::LoadCsv(TEXT("BargainTerms.csv"), Required, T, OutErrors)) { TermTable().Reset(); return; }
 		const int32 IdCol = T.FindColumn(TEXT("Id")), TraitCol = T.FindColumn(TEXT("Trait"));
 		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
 		{
 			EBargainTerm Term;
-			EPersonalityTrait Trait;
+			ETendency Trait;
 			if (!XWData::FindEnumByName(T.Get(Row, IdCol).TrimStartAndEnd(), &GetBargainTermId, Term)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" unknown bargain term")); continue; }
-			if (!XWData::FindEnumByName(T.Get(Row, TraitCol).TrimStartAndEnd(), &GetPersonalityTraitId, Trait)) { OutErrors.Add(T.Where(Row, TEXT("Trait")) + TEXT(" unknown personality trait")); continue; }
+			if (!XWData::FindEnumByName(T.Get(Row, TraitCol).TrimStartAndEnd(), &GetTendencyId, Trait)) { OutErrors.Add(T.Where(Row, TEXT("Trait")) + TEXT(" unknown personality trait")); continue; }
 			Out.Add({ Term, Trait });
 		}
 		TermTable() = MoveTemp(Out);
@@ -186,7 +186,7 @@ FObedienceVerdict Judge(const FXWWorld& World, FPersonHandle Actor, ECommandVerb
 	}
 	const FWillParts Parts = XWAuthority::GetWillParts(World, Actor, Civ);
 	float Base = Parts.Sum();
-	if (Base > 0.0f) { Base *= XWPersonality::GetTrait(P->Personality, EPersonalityTrait::Deference); }   // 顺从只乘正的部分
+	if (Base > 0.0f) { Base *= XWPersonality::GetTrait(P->Personality, ETendency::Deference); }   // 顺从只乘正的部分
 	if (const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(Actor)); City && XWGovernor::GetGovernor(World, *City) == Actor)
 	{
 		Base += Pa.CentralizationWill * (XWRegime::GetCentralization(World, Civ) - 0.5f);   // 城主：集权高更肯听
@@ -284,7 +284,7 @@ bool MakeBargain(const FXWWorld& World, FPersonHandle Actor, const FObedienceVer
 
 	// 按性格排：系数高的先开口（同分按表序）
 	TArray<TPair<EBargainTerm, float>> Order;
-	for (const TPair<EBargainTerm, EPersonalityTrait>& Row : TermTable()) { Order.Add({ Row.Key, XWPersonality::GetTrait(P->Personality, Row.Value) }); }
+	for (const TPair<EBargainTerm, ETendency>& Row : TermTable()) { Order.Add({ Row.Key, XWPersonality::GetTrait(P->Personality, Row.Value) }); }
 	Algo::StableSortBy(Order, [](const TPair<EBargainTerm, float>& X) { return -X.Value; });
 
 	TArray<FText> Parts;
