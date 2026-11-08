@@ -356,6 +356,8 @@ namespace
 		const float HousingWeight = XWAIRules::GetThreshold(bHousingTight ? TEXT("HousingTightWeight") : TEXT("HousingLooseWeight"));
 		const FCityMorale Morale = XWSerenity::ComputeCityMorale(Obs.City, World);
 		const bool bUneasy = Morale.Level >= ESerenityLevel::Uneasy;   // 城不安（缺安宁）：安宁、娱乐类的楼加分（第一版落地 L8c6-3，B8）
+		const bool bFloodRisk = XWDisasters::IsEligible(World, Obs.City, EDisasterKind::Flood);   // 这城会闹洪水 / 旱灾：减灾的楼加分（2.0 落地 B5-10）
+		const bool bDroughtRisk = XWDisasters::IsEligible(World, Obs.City, EDisasterKind::Drought);
 		// 一栋楼值多少：自己的产出（按产出权重）+ 住房 + 这条线的基础分（`LinePriority`）+ 急需时城墙、安宁另加（2.0 落地 B5：楼一格一栋）
 		auto Score = [&](const FBuildingDef& Def, FString& Why) -> float
 		{
@@ -368,6 +370,11 @@ namespace
 				Why += XWText::Str(TEXT("Rule.Why.NeedWalls"));
 			}
 			if (bHousingTight && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("Housing")) > 0.0f) { Why += XWText::Fmt(TEXT("Rule.Why.HousingTight"), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Housing"), XWText::Num(Obs.Housing)); }
+			if ((bFloodRisk && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("FloodFoodLossPct")) < 0.0f) || (bDroughtRisk && XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("DroughtFoodLossPct")) < 0.0f))
+			{
+				Value += XWAIRules::GetThreshold(TEXT("MitigationBonus"), Civ);   // 减灾（2.0 落地 B5-10）：这城会闹洪水 / 旱灾，粮仓线另加
+				Why += XWText::Str(TEXT("Rule.Why.DisasterRisk"));
+			}
 			if (const float Calm = XWBuildingModifiers::GetOwnValue(Def.Id, TEXT("Serenity")); bUneasy && Calm > 0.0f)
 			{
 				Value += Calm * XWAIRules::GetThreshold(TEXT("UnrestSerenityWeight"), Civ);
@@ -2126,6 +2133,9 @@ namespace
 		TArray<int32> Ring;
 		World.GetGrid().GetNeighbors(City.CenterTile, Ring);
 		Ring.RemoveAll([&World, &Walk](int32 T) { return !XWMovement::IsStandable(World.GetMap(), T, Walk); });
+		const FCityHandle CityHandle = World.GetCities().GetTileOwner(City.CenterTile);
+		const bool bFloodRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Flood);   // 减灾的改良估分（2.0 落地 B5-10）
+		const bool bDroughtRisk = XWDisasters::IsEligible(World, CityHandle, EDisasterKind::Drought);
 		TArray<int32> Tiles = City.OwnedTiles;
 		Tiles.Sort();   // 同分取格号小的：确定
 		for (int32 Tile : Tiles)
@@ -2150,6 +2160,11 @@ namespace
 					Res && (Res->Class == EResourceClass::Strategic || Res->Class == EResourceClass::Luxury) && Def.Improves(Res->Name) && XWResources::IsVisibleTo(*Res, &Civ->Progress))
 				{
 					Score += XWAIRules::GetThreshold(Res->Class == EResourceClass::Strategic ? TEXT("ImproveStrategicBonus") : TEXT("ImproveLuxuryBonus"));
+				}
+				for (const FModifierEntry& M : Def.Mitigation)   // 减灾的改良（堤坝、水渠，2.0 落地 B5-10）：这城会闹这种灾、这一格还没被护着才加分
+				{
+					const bool bRisk = M.Effect == TEXT("FloodGuard") ? bFloodRisk : M.Effect == TEXT("DroughtGuard") ? bDroughtRisk : false;
+					if (bRisk && !XWDisasters::IsGuarded(World, Tile, M.Effect)) { Score += XWAIRules::GetThreshold(TEXT("MitigationBonus"), Civ); break; }
 				}
 				Candidates.Add({ Tile, Def.Id, Score, Gain, bWorked });
 			}

@@ -3479,6 +3479,15 @@ namespace XWScenario
 			if (!C) { Run.Fail(Index, TEXT("no such city")); return; }
 			C->FoodStockpile = (float)S.GetNumberField(TEXT("Value"));
 		}
+		else if (Do == TEXT("BaseHousing"))
+		{
+			// 直接写城心自带的住房（2.0 落地 B5-7 搬家：让一座城住满）：{"Do":"BaseHousing","City":"甲城","Value":4}；住房下一回合重算
+			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
+			FCity* C = City ? Run.World.GetCities().Find(*City) : nullptr;
+			if (!C) { Run.Fail(Index, TEXT("no such city")); return; }
+			C->BaseHousing = (float)S.GetNumberField(TEXT("Value"));
+			C->Housing = Run.World.ComputeCityHousing(*City);
+		}
 		else if (Do == TEXT("Governor"))
 		{
 			// 指定城主（ER-6-11e a）：{"Do":"Governor","City":"甲城","Who":"乙"}
@@ -3782,6 +3791,8 @@ namespace XWScenario
 			if (S.TryGetBoolField(TEXT("Capital"), bWant) && City->bIsCapital != bWant) { Run.Fail(Index, FString::Printf(TEXT("city expected %s the capital"), bWant ? TEXT("to be") : TEXT("not to be"))); }
 			if (S.TryGetBoolField(TEXT("Unclaimed"), bWant) && City->bUnclaimed != bWant) { Run.Fail(Index, FString::Printf(TEXT("city expected %s ownerless"), bWant ? TEXT("to be") : TEXT("not to be"))); }   // R8
 			if (S.TryGetBoolField(TEXT("Faithless"), bWant) && City->bFaithless != bWant) { Run.Fail(Index, FString::Printf(TEXT("city expected %s faithless"), bWant ? TEXT("to be") : TEXT("not to be"))); }
+			int32 Pop = 0;   // 人口（2.0 落地 B5-7、B5-8）
+			if (S.TryGetNumberField(TEXT("Population"), Pop) && City->GetPopulation() != Pop) { Run.Fail(Index, FString::Printf(TEXT("city population expected %d, got %d"), Pop, City->GetPopulation())); }
 		}
 		else if (Check == TEXT("Civ"))
 		{

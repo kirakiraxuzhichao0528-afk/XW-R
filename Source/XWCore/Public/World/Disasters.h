@@ -116,6 +116,12 @@ namespace XWDisasters
 	XWCORE_API bool IsDrought(const FXWWorld& World, FCityHandle City);
 	/** 这座城会不会遇到（地形、人口条件） */
 	XWCORE_API bool IsEligible(const FXWWorld& World, FCityHandle City, EDisasterKind Kind);
+
+	/**
+	 * 这一格有没有被减灾的改良护着（2.0 落地 B5-10）：几格内有没被毁的改良、`Mitigation` 列写了 Effect，
+	 * 它写的数就是护几格（堤坝 `FloodGuard 1`：自己和挨着的河边格；水渠 `DroughtGuard 2`：两格内）
+	 */
+	XWCORE_API bool IsGuarded(const FXWWorld& World, int32 Tile, FName Effect);
 	/** 编年史「天灾」的 Count 拆回种类（奏章听编年史用）：0 洪水 · 1 旱灾 */
 	XWCORE_API EDisasterKind KindOfChronicle(int32 Count);
 

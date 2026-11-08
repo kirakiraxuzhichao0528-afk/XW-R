@@ -1,0 +1,41 @@
+{
+ "Name": "b5-7 搬家（2.0 落地 B5-7，汇总第 26、28 条）：甲城住房写成 4、住着城主和四个百姓（5 人，住满了）；甲京是首都、只有王，住房和空活都多。过一年：甲城能搬的人里新来的先走，甲丁、甲丙开「搬家」差事出城，甲城剩 3 人、城主不搬；真走过去，几年内两人的搬家差事都办成，甲丁进了甲京（之后有没有空活、王把人调去哪要看地图与任官，不查）",
+ "Systems": [ "LAND.City", "BASE.Errands", "BASE.Movement" ],
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] } ],
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲京", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "甲城", "Civ": 0, "Tile": [ 5, 12 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 40, 25 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲京", "Age": 30 },
+  { "Id": "甲主", "Civ": 0, "InCity": "甲城", "Age": 30 },
+  { "Id": "甲甲", "Civ": 0, "InCity": "甲城", "Age": 25 },
+  { "Id": "甲乙", "Civ": 0, "InCity": "甲城", "Age": 25 },
+  { "Id": "甲丙", "Civ": 0, "InCity": "甲城", "Age": 25 },
+  { "Id": "甲丁", "Civ": 0, "InCity": "甲城", "Age": 25 },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城", "Age": 30 }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲京", "Who": "甲王" },
+  { "Do": "Governor", "City": "甲城", "Who": "甲主" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Food", "City": "甲京", "Value": 0 },
+  { "Do": "Food", "City": "甲城", "Value": 0 },
+  { "Do": "BaseHousing", "City": "甲城", "Value": 4 },
+  { "Check": "City", "City": "甲城", "Population": 5 },
+  { "Do": "EndTurn" },
+  { "Check": "City", "City": "甲城", "Population": 3 },
+  { "Check": "Errand", "Leader": "甲丁", "Kind": "Relocate" },
+  { "Check": "Errand", "Leader": "甲丙", "Kind": "Relocate" },
+  { "Check": "InCity", "Who": "甲主", "City": "甲城" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "Errand", "Leader": "甲丁", "Kind": "Relocate", "Status": "Succeeded" },
+  { "Check": "Errand", "Leader": "甲丙", "Kind": "Relocate", "Status": "Succeeded" },
+  { "Check": "InCity", "Who": "甲丁", "City": "甲京" }
+ ]
+}

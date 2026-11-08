@@ -513,6 +513,7 @@ Rule.Why.WarWeary,厭戦 {Weariness} が一線を越えた
 Rule.Why.Wonder,構築神跡{Wonder}
 Rule.Why.Plan,築城計画どおり：{Item}
 Rule.Why.Worked,（耕作中）
+Rule.Why.DisasterRisk,；この都市は洪水か旱魃が起きやすく、減災を加点
 Story.Value.Empty,（空）
 Story.Value.FallenCiv,（滅びた文明）
 Story.Value.No,いいえ

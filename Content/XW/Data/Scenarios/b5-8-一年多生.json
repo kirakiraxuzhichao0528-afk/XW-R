@@ -1,0 +1,37 @@
+{
+ "Name": "b5-8 一年多生（2.0 落地 B5-8，汇总第 28 条）：甲京两对夫妻（都 25 岁）、存粮 999。过一年存粮够生好几个，但每位母亲一年最多一个：甲京从 5 人长到 7 人；再过一年又各生一个，长到 9 人",
+ "Systems": [ "LAND.City", "LAND.Family" ],
+ "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] } ],
+ "Peace": true,
+ "Cities": [
+  { "Name": "甲京", "Civ": 0, "Tile": [ 5, 5 ] },
+  { "Name": "乙城", "Civ": 1, "Tile": [ 40, 25 ] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲京", "Age": 60 },
+  { "Id": "甲夫", "Civ": 0, "InCity": "甲京", "Age": 25 },
+  { "Id": "甲妻", "Civ": 0, "InCity": "甲京", "Age": 25 },
+  { "Id": "乙夫", "Civ": 0, "InCity": "甲京", "Age": 25 },
+  { "Id": "乙妻", "Civ": 0, "InCity": "甲京", "Age": 25 },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城", "Age": 30 }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲京", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Gender", "Who": "甲王", "Gender": "Male" },
+  { "Do": "Gender", "Who": "甲夫", "Gender": "Male" },
+  { "Do": "Gender", "Who": "甲妻", "Gender": "Female" },
+  { "Do": "Gender", "Who": "乙夫", "Gender": "Male" },
+  { "Do": "Gender", "Who": "乙妻", "Gender": "Female" },
+  { "Do": "Wed", "Who": "甲夫", "Target": "甲妻" },
+  { "Do": "Wed", "Who": "乙夫", "Target": "乙妻" },
+  { "Do": "Food", "City": "甲京", "Value": 999 },
+  { "Do": "Food", "City": "乙城", "Value": 0 },
+  { "Check": "City", "City": "甲京", "Population": 5 },
+  { "Do": "EndTurn" },
+  { "Check": "City", "City": "甲京", "Population": 7 },
+  { "Do": "EndTurn" },
+  { "Check": "City", "City": "甲京", "Population": 9 }
+ ]
+}

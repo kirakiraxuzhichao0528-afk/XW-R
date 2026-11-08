@@ -111,6 +111,7 @@ Threshold,EquipmentStockSurplus,0.2,城主：首都库里没人穿的装备到�
 Threshold,EquipmentStockFloor,4,城主：上面那条算出来再少，首都库没人穿的装备也能存到这么多件（还没信徒的时候也打，凡人打仗也穿）
 Threshold,ImproveStrategicBonus,6,城主派人建改良：这一格有看得见的战略资源、这种改良正好开它，分数另加这么多（进的是存量不是产出；L9c 货物流通收拢：领土里的战略资源格大多没开）
 Threshold,ImproveLuxuryBonus,3,城主派人建改良：这一格有看得见的奇珍、这种改良正好开它，分数另加这么多
+Threshold,MitigationBonus,8,城主（2.0 落地 B5-10）：这城会闹洪水 / 旱灾时，减灾的楼（粮仓线）与改良（堤坝、水渠，那一格还没被护着）另加的价值（占位）
 Threshold,GearEmptySlotReserve,1,普通人：这一格还没穿装备时，在集市买装备只要金币 ≥ 价钱 × 这个（穿着了想换更好的照项目留钱倍数）
 Threshold,ExpeditionSizeTier1,2,普通人：打一档敌人（一档怪、凡人）要几个本国人；一群敌人按每个的档加总（见「敌群范围」）；外派的人遇敌时附近本国人够数就不撤（f1），出征队按它配人（f4）
 Threshold,ExpeditionSizeTier2,4,同上，二档怪

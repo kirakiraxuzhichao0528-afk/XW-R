@@ -22,26 +22,31 @@ namespace
 
 	const FRelocationParams& RelP() { return XWParams::Get<FRelocationParams>(); }
 
-	/** 没事做的成年人：不耕地、不在楼里工作、不是王 / 城主 / 官 / 主角、没神授、没在办差事、没被规则兜底派着工作 */
-	bool IsIdleAdult(const FXWWorld& World, const FCity& City, FPersonHandle King, FPersonHandle Governor, FPersonHandle H)
+	/** 能搬的成年人（方案：「没事做」= 不是官、没在办差）：不是王 / 城主 / 官 / 主角、没神授、不在楼里工作、没在办差事、没被规则兜底派着工作；耕地的可以搬 */
+	bool IsMovable(const FXWWorld& World, FPersonHandle King, FPersonHandle Governor, FPersonHandle H)
 	{
 		const FPerson* P = World.GetEntities().FindPerson(H);
 		if (!P || P->IsMonster() || P->bProtagonist || P->IsIncapacitated() || !XWLifeStage::IsAdult(*P)) { return false; }
-		if (H == King || H == Governor || City.WorkAssignments.Contains(H)) { return false; }
+		if (H == King || H == Governor) { return false; }
 		if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || XWOffices::GetOffice(World, H)) { return false; }
 		const bool bGranted = P->bGranted && !World.bAutopilot && World.IsPlayerControlled(P->Civilization);   // 神授的人归玩家（同 XWCommand::IsGranted；城市层不往上调指令层）
 		return !bGranted && !XWErrands::IsBusy(World, H) && !World.PersonJobs.Contains(H);
 	}
 
-	void GetIdleAdults(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, TArray<FPersonHandle>& Out)
+	/** 能搬的人，先没分到活的（市民数组序），再耕地的（新来的先走：市民数组从后往前）；OutIdle = 没分到活的有几个 */
+	void GetMovable(const FXWWorld& World, const FCity& City, TArray<FPersonHandle>& Out, int32& OutIdle)
 	{
 		Out.Reset();
 		const FPersonHandle King = World.GetKingOf(City.Civilization);
 		const FPersonHandle Governor = XWGovernor::GetGovernor(World, City);
+		TArray<FPersonHandle> Working;
 		for (FPersonHandle H : City.Citizens)   // 市民数组序：确定
 		{
-			if (IsIdleAdult(World, City, King, Governor, H)) { Out.Add(H); }
+			if (!IsMovable(World, King, Governor, H)) { continue; }
+			if (City.WorkAssignments.Contains(H)) { Working.Insert(H, 0); } else { Out.Add(H); }
 		}
+		OutIdle = Out.Num();
+		Out.Append(Working);
 	}
 
 	/** 空活：能耕、没人耕的格 + 楼里空的工作位（和自动派工同一套条件，`CheckWorkTile`） */
@@ -75,10 +80,11 @@ namespace
 	{
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City) { return 0; }
-		TArray<FPersonHandle> Idle;
-		GetIdleAdults(World, CityHandle, *City, Idle);
+		TArray<FPersonHandle> Movable;
+		int32 Idle = 0;
+		GetMovable(World, *City, Movable, Idle);
 		const int32 Housing = FMath::FloorToInt(City->Housing) - City->GetPopulation() - Incoming;
-		const int32 Work = CountFreeWork(World, CityHandle, *City, Reserved) - Idle.Num() - Incoming;
+		const int32 Work = CountFreeWork(World, CityHandle, *City, Reserved) - Idle - Incoming;
 		return FMath::Min(Housing, Work);
 	}
 
@@ -156,16 +162,18 @@ namespace
 			if (int32* Found = RoomCache.Find(C)) { return *Found; }
 			return RoomCache.Add(C, RoomOf(World, C, Incoming.FindRef(C), Reserved));
 		};
-		TArray<FPersonHandle> Idle;
+		TArray<FPersonHandle> Movable;
 		for (FCityHandle FromHandle : All)
 		{
 			const FCity* From = World.GetCities().Find(FromHandle);
 			if (!From || !From->Civilization.IsSet()) { continue; }
-			GetIdleAdults(World, FromHandle, *From, Idle);
-			if (Idle.Num() == 0) { continue; }
+			int32 Idle = 0;
+			GetMovable(World, *From, Movable, Idle);
+			if (Movable.Num() == 0) { continue; }
+			// 住房满了：能搬的都可以走（先没活的）；住房没满：只搬空活不够的那几个没活的
 			const bool bCrowded = From->GetPopulation() >= FMath::FloorToInt(From->Housing);
-			const int32 JobShort = Idle.Num() - CountFreeWork(World, FromHandle, *From, Reserved);
-			const int32 Want = FMath::Min(Params.MaxPerCityPerYear, bCrowded ? Idle.Num() : JobShort);
+			const int32 JobShort = Idle - CountFreeWork(World, FromHandle, *From, Reserved);
+			const int32 Want = FMath::Min(Params.MaxPerCityPerYear, bCrowded ? Movable.Num() : JobShort);
 			if (Want <= 0) { continue; }
 
 			// 本国别的城，按离这座城的格数排（一样近按注册表序）
@@ -185,7 +193,7 @@ namespace
 			});
 
 			int32 Sent = 0;
-			const TArray<FPersonHandle> Candidates = Idle;
+			const TArray<FPersonHandle> Candidates = Movable;
 			for (FPersonHandle H : Candidates)
 			{
 				if (Sent >= Want) { break; }

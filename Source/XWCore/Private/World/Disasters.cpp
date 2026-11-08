@@ -3,6 +3,7 @@
 // 灾害：洪水、旱灾（第一版落地 L7c；规则见 Disasters.h；瘟疫、闭城 2026-11-08 删，2.0 落地 D4-1、D4-2）
 
 #include "World/Disasters.h"
+#include "World/ImprovementTypes.h"
 #include "Core/XWDiag.h"
 
 #include "Core/XWData.h"
@@ -82,8 +83,11 @@ namespace
 
 	bool IsFloodTile(const FTile& T) { return !T.IsWater() && (T.IsAdjacentToRiver() || T.Feature == EFeatureType::Floodplains); }
 
-	/** 有人耕、食物 ≥ 1 的陆地格（旱灾减它）；Only 不空时只数在里面的（沃土） */
-	int32 CountWorked(const FXWWorld& World, const FCity& City, const TArray<int32>* Only, bool bNeedFood)
+	/** 减灾的改良最多护几格（水渠 2）：找护着的改良时只看这么远 */
+	constexpr int32 MaxGuardRadius = 3;
+
+	/** 有人耕、食物 ≥ 1 的陆地格（旱灾减它）；Only 不空时只数在里面的（沃土）；Guard 不空时跳过被这种减灾护着的格（水渠，2.0 落地 B5-10） */
+	int32 CountWorked(const FXWWorld& World, const FCity& City, const TArray<int32>* Only, bool bNeedFood, FName Guard = NAME_None)
 	{
 		const FYieldTable& Table = FYieldTable::GetPlaceholder();
 		int32 N = 0;
@@ -93,6 +97,7 @@ namespace
 			const FTile& T = World.GetMap().GetTile(W.Value);
 			if (T.IsWater() || (Only && !Only->Contains(W.Value))) { continue; }
 			if (bNeedFood && Table.ComputeTileYields(World.GetMap(), W.Value).Get(EYieldType::Food) < 1.0f) { continue; }
+			if (!Guard.IsNone() && XWDisasters::IsGuarded(World, W.Value, Guard)) { continue; }
 			++N;
 		}
 		return N;
@@ -133,6 +138,15 @@ namespace
 		XWDiag::Count(TEXT("Disaster"), FName(GetDisasterKindId(Kind)), C ? C->Civilization.Index : INDEX_NONE);   // 长跑的覆盖表（L8c1-4）
 	}
 
+	// --- 减灾（2.0 落地 B5-10） -----------------------------------------------------
+
+	/** 存粮、减粮按城的减灾百分数少丢多少（粮仓线：洪水 FloodFoodLossPct −75、旱灾 DroughtFoodLossPct −25） */
+	float LossFactor(const FXWWorld& World, FCityHandle City, const TCHAR* Effect)
+	{
+		return FMath::Max(0.0f, 1.0f + XWModifiers::Get(World, FModifierTarget::OfCity(City), Effect).Percent / 100.0f);
+	}
+	float DroughtLossFactor(const FXWWorld& World, FCityHandle City) { return LossFactor(World, City, TEXT("DroughtFoodLossPct")); }
+
 	// --- 效果骨架 -------------------------------------------------------------------
 
 	void AddHit(const FModifierQuery& Query, TArray<FModifierHit>& Out, EDisasterKind Kind, FName Effect, float Value)
@@ -159,7 +173,10 @@ namespace
 			if (!City) { return; }
 			if (D->DroughtUntil > Turn)
 			{
-				if (const int32 N = CountWorked(World, *City, nullptr, true)) { AddHit(Query, Out, EDisasterKind::Drought, TEXT("Yield.Food"), -P.DroughtFood * N); }
+				if (const int32 N = CountWorked(World, *City, nullptr, true, TEXT("DroughtGuard")))   // 水渠两格内有人耕的不减（2.0 落地 B5-10）
+				{
+					AddHit(Query, Out, EDisasterKind::Drought, TEXT("Yield.Food"), -P.DroughtFood * N * DroughtLossFactor(World, Target.City));
+				}
 			}
 			if (D->FertileUntil > Turn && D->FertileTiles.Num() > 0)
 			{
@@ -223,6 +240,25 @@ bool IsEligible(const FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kin
 	}
 }
 
+bool IsGuarded(const FXWWorld& World, int32 TileIndex, FName Effect)
+{
+	if (!World.GetGrid().IsValidIndex(TileIndex)) { return false; }
+	TArray<int32> Disk;
+	World.GetGrid().GetSpiral(TileIndex, MaxGuardRadius, Disk);   // 由近到远：确定
+	for (int32 T : Disk)
+	{
+		if (!World.GetGrid().IsValidIndex(T)) { continue; }
+		const FImprovementId Id = World.GetMap().GetTile(T).GetWorkingImprovement();   // 被毁的不护
+		const FImprovementDef* Def = Id.IsValid() ? XWImprovements::Find(Id) : nullptr;
+		if (!Def) { continue; }
+		for (const FModifierEntry& M : Def->Mitigation)
+		{
+			if (M.Effect == Effect && World.GetGrid().GetDistance(T, TileIndex) <= FMath::RoundToInt(M.Value)) { return true; }
+		}
+	}
+	return false;
+}
+
 EDisasterKind KindOfChronicle(int32 Count)
 {
 	return Count == 1 ? EDisasterKind::Drought : EDisasterKind::Flood;
@@ -243,22 +279,25 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
 	{
 		// 河边、泛滥平原上的改良各几成被毁、存粮减半；这些格之后几年是沃土
 		// 损失按城的 `DisasterDamagePct.Flood` 改（达贡、克苏鲁的国减半，各神的地形特色，2.0 落地 B2-13）：毁改良的几率、丢的存粮一起乘
+		// 减灾（2.0 落地 B5-10）：堤坝护着的受淹格不被毁、不算进大水（丢的存粮按没护着的受淹格占几成）；粮仓线再按 FloodFoodLossPct 少丢
 		const float Harm = FMath::Max(0.0f, XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("DisasterDamagePct.Flood"), 1.0f));
 		TArray<int32> Wet;
-		int32 Ruined = 0;
+		int32 Ruined = 0, Guarded = 0;
 		for (int32 T : City->OwnedTiles)   // 领土的顺序：确定
 		{
 			const FTile& Tile = World.GetMap().GetTile(T);
 			if (!IsFloodTile(Tile)) { continue; }
 			Wet.Add(T);
+			if (IsGuarded(World, T, TEXT("FloodGuard"))) { ++Guarded; continue; }
 			if (Tile.GetWorkingImprovement().IsValid() && Draw(World) < P.FloodPillageChance * Harm)
 			{
 				World.GetMapMutable().SetImprovementPillaged(T, true);
 				++Ruined;
 			}
 		}
+		const float Open = Wet.Num() > 0 ? (float)(Wet.Num() - Guarded) / Wet.Num() : 0.0f;   // 大水降小：没护着的受淹格占几成
 		FCity* Mut = World.GetCities().Find(CityHandle);
-		const float Lost = Mut ? Mut->FoodStockpile * (1.0f - P.FloodFoodKeep) * Harm : 0.0f;
+		const float Lost = Mut ? Mut->FoodStockpile * (1.0f - P.FloodFoodKeep) * Harm * Open * LossFactor(World, CityHandle, TEXT("FloodFoodLossPct")) : 0.0f;
 		if (Mut) { Mut->FoodStockpile -= Lost; }
 		FCityDisaster& D = StateOf(World, CityHandle);
 		D.FertileTiles = MoveTemp(Wet);
@@ -272,7 +311,7 @@ bool Strike(FXWWorld& World, FCityHandle CityHandle, EDisasterKind Kind)
 		if (IsDrought(World, CityHandle)) { return false; }
 		const int32 Turns = FMath::Max(1, Rng.RandRange(Def->MinTurns, Def->MaxTurns));
 		StateOf(World, CityHandle).DroughtUntil = Turn + Turns;
-		Relief = CountWorked(World, *City, nullptr, true) * P.DroughtFood * Turns * P.ReliefDroughtGold;
+		Relief = CountWorked(World, *City, nullptr, true, TEXT("DroughtGuard")) * P.DroughtFood * DroughtLossFactor(World, CityHandle) * Turns * P.ReliefDroughtGold;
 		break;
 	}
 	default:
