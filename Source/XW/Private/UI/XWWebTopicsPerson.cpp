@@ -200,6 +200,15 @@ namespace XWWebPersonTopic
 			O->SetStringField(TEXT("oh"), S.Other.IsSet() && World.GetEntities().FindPerson(S.Other) ? WebHandle(S.Other) : FString());
 			Entries.Add({ S.FirstTurn, I, O });
 		}
+		for (int32 I = 0; I < P.Experiences.Notes.Num(); ++I)   // 一生记录里的句子（原角色档案，2.0 落地 B3-11）
+		{
+			const FDossierEntry& N = P.Experiences.Notes[I];
+			const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
+			O->SetStringField(TEXT("kind"), TEXT("note"));
+			O->SetNumberField(TEXT("turn"), N.Turn);
+			O->SetStringField(TEXT("text"), N.Text);
+			Entries.Add({ N.Turn, 50000 + I, O });
+		}
 		const TArray<FChronicleEntry>& Chronicle = World.GetChronicle().GetEntries();
 		for (int32 I = 0; I < Chronicle.Num(); ++I)
 		{

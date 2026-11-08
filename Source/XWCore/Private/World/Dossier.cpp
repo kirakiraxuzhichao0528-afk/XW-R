@@ -93,9 +93,9 @@ namespace XWDossier
 
 void Add(FXWWorld& World, FPersonHandle Person, FName Kind, const FString& Text, float Importance)
 {
-	const FPerson* P = World.GetEntities().FindPerson(Person);
+	FPerson* P = World.GetEntities().FindPerson(Person);
 	if (!P || P->IsMonster() || Text.IsEmpty()) { return; }
-	TArray<FDossierEntry>& List = World.Dossiers.ByPerson.FindOrAdd(Person);
+	TArray<FDossierEntry>& List = P->Experiences.Notes;   // 一生记录（2.0 落地 B3-11）
 	FDossierEntry& E = List.AddDefaulted_GetRef();
 	E.Turn = World.GetCurrentTurn();
 	E.Kind = Kind;
@@ -127,7 +127,8 @@ void OnExperience(FXWWorld& World, FPersonHandle Person, const FExperienceDef& D
 void Select(const FXWWorld& World, FPersonHandle Person, TArray<const FDossierEntry*>& Out)
 {
 	Out.Reset();
-	const TArray<FDossierEntry>* List = World.Dossiers.ByPerson.Find(Person);
+	const FPerson* P = World.GetEntities().FindPerson(Person);
+	const TArray<FDossierEntry>* List = P ? &P->Experiences.Notes : nullptr;
 	if (!List) { return; }
 	TArray<TPair<float, const FDossierEntry*>> Scored;
 	for (const FDossierEntry& E : *List)
@@ -143,12 +144,13 @@ FString ExportJson(const FXWWorld& World)
 {
 	const TSharedRef<FJsonObject> Root = MakeShared<FJsonObject>();
 	TArray<FPersonHandle> People;
-	World.Dossiers.ByPerson.GetKeys(People);
-	People.Sort();
+	World.GetEntities().GetAllPeople(People);   // 注册表序
 	for (FPersonHandle H : People)
 	{
+		const FPerson* P = World.GetEntities().FindPerson(H);
+		if (!P || P->Experiences.Notes.Num() == 0) { continue; }
 		TArray<TSharedPtr<FJsonValue>> Entries;
-		for (const FDossierEntry& E : World.Dossiers.ByPerson[H])
+		for (const FDossierEntry& E : P->Experiences.Notes)
 		{
 			const TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
 			O->SetNumberField(TEXT("turn"), E.Turn);

@@ -47,12 +47,25 @@ struct FExperienceTotal
 	}
 };
 
+/** 一生记录里的一句话（原角色档案的一条，2.0 落地 B3-11 并进经历账本）：经历的新一段、`DossierEvents.csv` 列的世界事件都写一句 */
+struct FDossierEntry
+{
+	int32 Turn = 0;
+	FName Kind;
+	FString Text;
+	float Importance = 0.0f;
+	friend FArchive& operator<<(FArchive& Ar, FDossierEntry& E) { Ar << E.Turn << E.Kind << E.Text << E.Importance; return Ar; }
+};
+
+/** 一个人的一生记录（2.0 落地 B3-11：经历的段与次数 + 原角色档案的句子，一份） */
 struct FExperienceLog
 {
 	/** 按第一次记的先后 */
 	TArray<FExperienceTotal> Totals;
 	/** 按开段的先后 */
 	TArray<FExperienceSegment> Segments;
+	/** 一句句的大事（原角色档案；满了丢 重要 × 最近 最低的，`Dossier.MaxEntries`） */
+	TArray<FDossierEntry> Notes;
 
 	const FExperienceTotal* FindTotal(FName Kind) const { return Totals.FindByPredicate([Kind](const FExperienceTotal& T) { return T.Kind == Kind; }); }
 	int32 GetCount(FName Kind) const { const FExperienceTotal* T = FindTotal(Kind); return T ? T->Count : 0; }
@@ -67,7 +80,7 @@ struct FExperienceLog
 
 	friend FArchive& operator<<(FArchive& Ar, FExperienceLog& Log)
 	{
-		Ar << Log.Totals << Log.Segments;
+		Ar << Log.Totals << Log.Segments << Log.Notes;   // Notes：2.0 落地 B3-11（存档 180）
 		return Ar;
 	}
 };

@@ -2742,7 +2742,8 @@ namespace
 		}
 		const FPersonHandle Person = ParsePerson(World, Args, 0);
 		if (!Person.IsSet()) { return; }
-		const TArray<FDossierEntry>* List = World.Dossiers.ByPerson.Find(Person);
+		const FPerson* PersonData = World.GetEntities().FindPerson(Person);
+		const TArray<FDossierEntry>* List = PersonData ? &PersonData->Experiences.Notes : nullptr;   // 一生记录（2.0 落地 B3-11）
 		XW_DEV_LOG(TEXT("%d entries"), List ? List->Num() : 0);
 		for (const FDossierEntry& E : List ? *List : TArray<FDossierEntry>())
 		{
