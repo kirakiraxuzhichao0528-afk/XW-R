@@ -149,7 +149,7 @@ Serenity,MoraleGrief,0.3,− 悲痛 × 这个
 Serenity,MoraleAnger,0.3,− 愤怒 × 这个
 Serenity,MoraleTerror,0.3,− 恐惧 × 这个
 Serenity,MoraleDespair,0.5,− 绝望 × 这个
-Serenity,JoyPerAmenityShare,10,设施来源（奇珍、建筑、神迹、信条、祈愿）每年给市民的喜悦：每人 + 这个 × 份额，份额 = 来源合计 ÷ ⌈人口 ÷ 2⌉（用户定乙）
+Serenity,JoyPerAmenityShare,10,设施来源（建筑、神迹等）每年给市民的喜悦：每人 + 这个 × 份额，份额 = 来源合计 ÷ ⌈人口 ÷ 2⌉（用户定乙）；奇珍 2.0 落地 B5-9 起按人另算（Tastes.LuxuryJoy*）
 Trade,TradeUnlock,TradeRoute,「对外贸易」的解锁 id（市政树）
 Trade,MaxRoutesPerCity,1,每座城最多同时有几条发出去的路线
 Trade,MinPopulationToSend,6,人口低于这个数就不派商人 —— 与派工人同一个理由
@@ -512,9 +512,10 @@ Tastes,GiftTasteGain,5,赠礼：收到一份奇珍，对它的喜爱加多少
 Tastes,GiftOpinionScale,1,赠礼：送外国的头，那国对送礼的文明关系值加 好感 × 这个（关系值来源「送过礼」）
 Tastes,AiGiftLoyaltyBelow,40,规则 AI：每年王给对他忠诚低于这个的城主、有职位的人里最低的那个送一件
 Tastes,AiGiftLuxuryKeep,2,规则 AI：只送国库里至少有这么多份的奇珍
-Tastes,LuxuryJoyLike,2,民心（补完 C3b-2）：每年发喜悦时，本国有一种他喜欢的奇珍加多少
-Tastes,LuxuryJoyLove,4,民心：本国有一种他最爱的奇珍加多少
-Tastes,LuxuryJoyMax,10,民心：喜爱的奇珍这一项每年最多加多少
+Tastes,LuxuryJoyBase,1,民心（2.0 落地 B5-9：设施、本国有的奇珍、身上的奇珍三处喜悦并一条）：每年本国有的或身上有的奇珍，每种加多少喜悦（同一种只算一次）
+Tastes,LuxuryJoyLike,2,民心：其中他喜欢的那种再加多少
+Tastes,LuxuryJoyLove,4,民心：其中他最爱的那种再加多少
+Tastes,LuxuryJoyMax,10,民心：奇珍这一项每年最多加多少
 Tastes,DealTasteSpan,0.5,外交估价（补完 C3b-2）：奇珍的价值 ×（1 + 估价那国的王对它的好恶 / 100 × 这个），好恶 ±100 时 0.5 ~ 1.5 倍
 Posts,GuardAdeptWallBonus,5,建筑岗位：有熟手守卫在岗时城墙减伤 + 这么多个百分点（3d-4，占位）
 Posts,ScholarIntelligenceDivisor,50,每个在岗学者给研究点「智力 ÷ 这个数」
@@ -843,10 +844,6 @@ Commerce,AuctionSellerShare,0.9,拍卖会：卖方拿成交价的这么多，其
 Commerce,AuctionReserve,0.5,拍卖会：起拍价 = 估价 × 这个；只有一个人出价付起拍价（占位）
 Commerce,AuctionStep,0.05,拍卖会：第二高价再加一档，一档 = 估价 × 这个，至少 1 金币（占位）
 Commerce,AuctionLotsPerSeller,3,拍卖会：每个人一场最多交几件拍品（占位）
-Commerce,HeldLuxuryJoy,1,个人身上的奇珍（L9c 交易第二轮，用户定 B：不算国里有，给个人额外加）：年头每种给他喜悦 + 这么多
-Commerce,HeldLuxuryJoyLike,2,个人身上的奇珍：他喜欢的那种再 + 这么多
-Commerce,HeldLuxuryJoyLove,4,个人身上的奇珍：他最爱的那种再 + 这么多
-Commerce,HeldLuxuryJoyMax,6,个人身上的奇珍：这一项每年最多 + 这么多（对照：本国有他喜爱的奇珍那一项最多 +10）
 Aptitude,TagLead,0.6,装备适性（L9c，2026-10-30 用户定五问全甲）：底分 = Σ 这一类的属性标签权重 × 他这一维的成长 ÷ 四维成长的平均；第一个标签的权重（第二个 = 1 − 它）
 Aptitude,SkillBonus,0.05,装备适性：神赐之前，装着的每条构筑术式给对上的武器类加这么多（追击 → 刀剑、弓弩；主动 → 法器、长兵；被动 → 盾、重甲；领域 → 法器、中甲）
 Aptitude,GodBonus,0.25,装备适性：升到主教有了神赐，神赐术式对上的那一类加这么多，然后定型（模型：38% 的人最合身的那类升到 S）

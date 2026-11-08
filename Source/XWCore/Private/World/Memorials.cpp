@@ -1336,8 +1336,8 @@ void TickYearFor(FXWWorld& World, FCivilizationHandle Civ)
 		}
 		World.Memorials.LastYear.Add(CH, Now);
 
-		// 请愿：民心跌到惶惑以下，城里推一个人出来
-		if (Now.Morale >= (uint8)ESerenityLevel::Fearful)
+		// 请愿：民心跌到不安以下，城里推一个人出来（2.0 落地 B5：惶惑并进不安）
+		if (Now.Morale >= (uint8)ESerenityLevel::Uneasy)
 		{
 			for (FPersonHandle H : City->Citizens)
 			{

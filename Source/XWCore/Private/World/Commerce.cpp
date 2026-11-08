@@ -118,30 +118,6 @@ namespace
 		}
 	}
 
-	/** 年头：个人身上的奇珍给他自己的喜悦（用户定 B：不算国里有，给个人额外加）——每种 + HeldLuxuryJoy，喜欢的 + Like、最爱的 + Love，合计最多 Max */
-	void HeldLuxuryJoy(FXWWorld& World)
-	{
-		const FCommerceParams& P = CommerceP();
-		FRelationWriteOptions Options;
-		Options.Reason = TEXT("HeldLuxury");
-		Options.MergeTurns = 1 << 20;
-		TMap<FPersonHandle, float> Joy;
-		TArray<FPersonHandle> Order;
-		for (const FPersonalLuxury& L : XWHoldings::GetAllOwnLuxuries(World))   // 登记序：确定
-		{
-			if (L.Units <= 0 || !World.GetEntities().FindPerson(L.Person)) { continue; }
-			const ETasteTier Tier = XWInterests::GetTasteTier(XWInterests::GetTaste(World, L.Person, XWInterests::Find(L.Resource)));
-			float& J = Joy.FindOrAdd(L.Person);
-			if (J == 0.0f) { Order.Add(L.Person); }
-			J += P.HeldLuxuryJoy + (Tier == ETasteTier::Love ? P.HeldLuxuryJoyLove : Tier == ETasteTier::Like ? P.HeldLuxuryJoyLike : 0.0f);
-		}
-		for (FPersonHandle H : Order)
-		{
-			const float J = FMath::Min(Joy.FindRef(H), P.HeldLuxuryJoyMax);
-			if (J > 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), J, Options); }
-		}
-	}
-
 	/** 人死了：身上的奇珍照金币那样继承——配偶一半（向下取整）、其余成年子女轮流分；都没有进他那一国的国库（没国就没了） */
 	void OnCommerceDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle, FName)
 	{
@@ -527,7 +503,7 @@ void TickTurn(FXWWorld& World)
 		for (const FConsignment& C : World.Commerce.Consignments) { if (!XWMarket::IsConsigned(World, C.Item)) { Gone.Add(C.Item); } }
 		World.Commerce.Consignments.RemoveAll([&Gone](const FConsignment& C) { return Gone.Contains(C.Item); });
 	}
-	if (XWAging::IsNewYear(World)) { ReturnFactors(World); HeldLuxuryJoy(World); }
+	if (XWAging::IsNewYear(World)) { ReturnFactors(World); }   // 身上奇珍的喜悦 2.0 落地 B5-9 并进民心（XWSerenity::TickYear）
 	FWorldCommerce& C = World.Commerce;
 	const int32 Turn = World.GetCurrentTurn();
 	const int32 Every = FMath::Max(1, CommerceP().AuctionYears) * FMath::Max(1, XWParams::Get<FAgingParams>().TurnsPerYear);

@@ -4,6 +4,7 @@
 #include "Core/XWParams.h"
 #include "World/Governor.h"
 #include "World/Interests.h"
+#include "World/Holdings.h"
 #include "World/Modifiers.h"
 #include "Entity/LifeStage.h"
 #include "World/Network.h"
@@ -29,10 +30,8 @@ const TCHAR* GetSerenityLevelId(ESerenityLevel Level)
 	switch (Level)
 	{
 	case ESerenityLevel::Peace:   return TEXT("Peace");
-	case ESerenityLevel::Serene:  return TEXT("Serene");
 	case ESerenityLevel::Calm:    return TEXT("Calm");
 	case ESerenityLevel::Uneasy:  return TEXT("Uneasy");
-	case ESerenityLevel::Fearful: return TEXT("Fearful");
 	case ESerenityLevel::Turmoil: return TEXT("Turmoil");
 	case ESerenityLevel::Frenzy:  return TEXT("Frenzy");
 	default:                      return TEXT("Unknown");
@@ -44,10 +43,8 @@ const TCHAR* GetSerenityLevelName(ESerenityLevel Level)
 	switch (Level)
 	{
 	case ESerenityLevel::Peace:   return XWText::Ptr(TEXT("Enum.ESerenityLevel.Peace"));
-	case ESerenityLevel::Serene:  return XWText::Ptr(TEXT("Enum.ESerenityLevel.Serene"));
 	case ESerenityLevel::Calm:    return XWText::Ptr(TEXT("Enum.ESerenityLevel.Calm"));
 	case ESerenityLevel::Uneasy:  return XWText::Ptr(TEXT("Enum.ESerenityLevel.Uneasy"));
-	case ESerenityLevel::Fearful: return XWText::Ptr(TEXT("Enum.ESerenityLevel.Fearful"));
 	case ESerenityLevel::Turmoil: return XWText::Ptr(TEXT("Enum.ESerenityLevel.Turmoil"));
 	case ESerenityLevel::Frenzy:  return XWText::Ptr(TEXT("Enum.ESerenityLevel.Frenzy"));
 	default:                      return XWText::Ptr(TEXT("Enum.ESerenityLevel.Default"));
@@ -67,7 +64,7 @@ namespace
 	TArray<FMoraleTierRow>& MoraleTiers() { static TArray<FMoraleTierRow> T; return T; }
 	bool& MoraleTiersLoaded() { static bool b = false; return b; }
 
-	/** 读 `MoraleTiers.csv`（重做落地 1e-1）：七档都要有，分界线从高档到低档递减 */
+	/** 读 `MoraleTiers.csv`（重做落地 1e-1；2.0 落地 B5 五档）：五档都要有，分界线从高档到低档递减 */
 	void LoadMoraleTiers(TArray<FString>& OutErrors)
 	{
 		static const TArray<FString> Required = { TEXT("Level"), TEXT("MinMorale"), TEXT("AllYield"), TEXT("NonFood"), TEXT("Growth"), TEXT("IdentityPerYear"), TEXT("Resist") };
@@ -174,18 +171,6 @@ void GetCivilizationLuxuries(FCivilizationHandle Civ, const FXWWorld& World, TSe
 
 }
 
-float GetCivilizationLuxurySerenity(FCivilizationHandle Civ, const FXWWorld& World)
-{
-	TSet<FName> Seen;
-	GetCivilizationLuxuries(Civ, World, Seen);
-	float Total = 0.0f;
-	for (const FName& Id : Seen)
-	{
-		if (const FResourceDefinition* Res = XWResources::Find(Id)) { Total += Res->Serenity; }
-	}
-	return Total;
-}
-
 FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 {
 	FCitySerenity Out;
@@ -195,8 +180,7 @@ FCitySerenity ComputeCitySerenity(FCityHandle CityHandle, const FXWWorld& World)
 
 	Out.Required = GetRequiredSerenity(City->GetPopulation());
 
-	// ⭐ 奢侈资源那一份是**全文明共享**的（用户定：直接覆盖全文明）
-	Out.FromLuxuries = GetCivilizationLuxurySerenity(City->Civilization, World);
+	// 奇珍不在这里：2.0 落地 B5 起按人算（本国有的 ∪ 身上有的，每种一次，见 TickYear）
 
 	// 本城建筑
 	Out.FromBuildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("Serenity"), 0.0f);   // 效果骨架：建筑（3d-3）、教义（5c）
@@ -289,40 +273,48 @@ float GetResist(const FXWWorld& World, FPersonHandle Person)
 
 void TickYear(FXWWorld& World)
 {
+	// 设施与奇珍的喜悦并成一条（2.0 落地 B5-9）：原「设施」「本国有喜爱的奇珍」「身上的奇珍」三处 → 一条事由 Amenities
+	//   设施：JoyPerAmenityShare × 份额（建筑等来源 ÷ ⌈人口 ÷ 2⌉）
+	//   奇珍：本国有的 ∪ 自己身上有的，每种算一次：+ LuxuryJoyBase，喜欢的再 + Like、最爱的再 + Love，奇珍这一项最多 LuxuryJoyMax
 	FRelationWriteOptions Options;
 	Options.Reason = TEXT("Amenities");
 	Options.MergeTurns = 1 << 20;
 	FRelationWriteOptions IdentityOptions;   // 民心档对认同的额外加减（1e-1）
 	IdentityOptions.Reason = TEXT("CityMood");
 	IdentityOptions.MergeTurns = 1 << 20;
-	FRelationWriteOptions TasteOptions;   // 本国有他喜爱的奇珍（补完 C3b-2）
-	TasteOptions.Reason = TEXT("LovedLuxury");
-	TasteOptions.MergeTurns = 1 << 20;
 	const FTasteParams& Tp = XWParams::Get<FTasteParams>();
+	auto LuxuryIndex = [](FName Id)
+	{
+		const int32 Index = XWInterests::Find(Id);
+		const FInterestDef* Def = XWInterests::Get(Index);
+		return Def && Def->Category == EInterestCategory::Luxury ? Index : INDEX_NONE;
+	};
+	TMap<FPersonHandle, TArray<int32>> Held;   // 个人身上的奇珍（兴趣行号；一年一次，登记序）
+	for (const FPersonalLuxury& L : XWHoldings::GetAllOwnLuxuries(World))
+	{
+		const int32 Index = L.Units > 0 ? LuxuryIndex(L.Resource) : INDEX_NONE;
+		if (Index != INDEX_NONE) { Held.FindOrAdd(L.Person).AddUnique(Index); }
+	}
 	TMap<FCivilizationHandle, TArray<int32>> OwnedByCiv;   // 本国有的奇珍（兴趣行号）：领土里改良好的，或国库里至少一份
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetAllCities(Cities);
+	TArray<int32> Kinds;
 	for (FCityHandle CityHandle : Cities)
 	{
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || City->Citizens.Num() == 0) { continue; }
-		const float Joy = World.SerenityParams.JoyPerAmenityShare * ComputeCitySerenity(CityHandle, World).GetShare();
+		const float AmenityJoy = World.SerenityParams.JoyPerAmenityShare * ComputeCitySerenity(CityHandle, World).GetShare();
 		const float Identity = GetSerenityEffect(ComputeCityMorale(CityHandle, World).Level).IdentityPerYear;   // 先按年初的民心定档，再发喜悦
 		const FNetNode Civ = FNetNode::Of(City->Civilization);
 		if (!OwnedByCiv.Contains(City->Civilization))
 		{
 			TSet<FName> Have;
 			GetCivilizationLuxuries(City->Civilization, World, Have);
-			if (const FCivilization* C = World.GetEntities().FindCivilization(City->Civilization))
-			{
-				for (const TPair<FName, float>& S : C->ResourceStockpile) { if (S.Value >= 1.0f) { Have.Add(S.Key); } }
-			}
 			TArray<int32>& Owned = OwnedByCiv.Add(City->Civilization);
 			for (const FName& Id : Have)
 			{
-				const int32 Index = XWInterests::Find(Id);
-				const FInterestDef* Def = XWInterests::Get(Index);
-				if (Def && Def->Category == EInterestCategory::Luxury) { Owned.Add(Index); }
+				const int32 Index = LuxuryIndex(Id);
+				if (Index != INDEX_NONE) { Owned.Add(Index); }
 			}
 			Owned.Sort();   // 确定性
 		}
@@ -332,15 +324,16 @@ void TickYear(FXWWorld& World)
 		{
 			const FPerson* Person = World.GetEntities().FindPerson(H);
 			if (!Person || Person->IsMonster()) { continue; }
-			if (Joy > 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), Joy, Options); }
-			float Loved = 0.0f;
-			for (int32 Index : Owned)
+			Kinds = Owned;
+			if (const TArray<int32>* Mine = Held.Find(H)) { for (int32 Index : *Mine) { Kinds.AddUnique(Index); } }
+			float Luxury = 0.0f;
+			for (int32 Index : Kinds)
 			{
 				const ETasteTier Tier = XWInterests::GetTasteTier(XWInterests::GetTaste(World, H, Index));
-				Loved += Tier == ETasteTier::Love ? Tp.LuxuryJoyLove : Tier == ETasteTier::Like ? Tp.LuxuryJoyLike : 0.0f;
+				Luxury += Tp.LuxuryJoyBase + (Tier == ETasteTier::Love ? Tp.LuxuryJoyLove : Tier == ETasteTier::Like ? Tp.LuxuryJoyLike : 0.0f);
 			}
-			Loved = FMath::Min(Loved, Tp.LuxuryJoyMax);
-			if (Loved > 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), Loved, TasteOptions); }
+			const float Joy = FMath::Max(0.0f, AmenityJoy) + FMath::Min(Luxury, Tp.LuxuryJoyMax);
+			if (Joy > 0.0f) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Joy"), FNetNode::MakeSelf(), Joy, Options); }
 			if (Identity != 0.0f && City->Civilization.IsSet()) { XWNetwork::Add(World, FNetNode::Of(H), TEXT("Identification"), Civ, Identity, IdentityOptions); }
 		}
 	}

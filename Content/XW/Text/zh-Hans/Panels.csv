@@ -445,7 +445,7 @@ CityPanel.Group.LowestMorale,心气最低者
 CityPanel.MoraleHead,民心 {Morale}（{Level}）· 立场 {Stances} · 心境 {Moods}
 CityPanel.MoraleEffect,这一档：全部产出 ×{All} · 非粮食产出 ×{NonFood} · 人口增长 ×{Growth} · 认同每年 {Identity}
 CityPanel.MoraleAmenitiesHead,设施来源（每年给市民喜悦）
-CityPanel.MoraleAmenities,奇珍 {Luxuries} · 建筑与教义 {Buildings} · 投射 {Ranged} · 神迹 {Landmarks}
+CityPanel.MoraleAmenities,建筑与教义 {Buildings} · 投射 {Ranged} · 神迹 {Landmarks}（奇珍按人另算）
 CityPanel.MoraleJoy,合计 {Total} ÷ 需要 {Required} → 每年每人喜悦 +{Joy}
 CityPanel.MoraleCare,本国的照料（每年认同）{Total}：建筑与教义 {Buildings} · 政体 {Governance} · 信仰动荡 {Unrest}
 CityPanel.MoralePoll,倒戈：现在投票倒向「{Civ}」{Share}%（过 {Line}% 就倒戈）

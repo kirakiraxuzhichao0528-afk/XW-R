@@ -740,6 +740,7 @@ namespace
 		V.Field(TEXT("GiftOpinionScale"), P.GiftOpinionScale);
 		V.Field(TEXT("AiGiftLoyaltyBelow"), P.AiGiftLoyaltyBelow);
 		V.Field(TEXT("AiGiftLuxuryKeep"), P.AiGiftLuxuryKeep);
+		V.Field(TEXT("LuxuryJoyBase"), P.LuxuryJoyBase);
 		V.Field(TEXT("LuxuryJoyLike"), P.LuxuryJoyLike);
 		V.Field(TEXT("LuxuryJoyLove"), P.LuxuryJoyLove);
 		V.Field(TEXT("LuxuryJoyMax"), P.LuxuryJoyMax);
@@ -851,10 +852,6 @@ namespace
 		V.Field(TEXT("AuctionReserve"), P.AuctionReserve);
 		V.Field(TEXT("AuctionStep"), P.AuctionStep);
 		V.Field(TEXT("AuctionLotsPerSeller"), P.AuctionLotsPerSeller);
-		V.Field(TEXT("HeldLuxuryJoy"), P.HeldLuxuryJoy);   // L9c 交易第二轮
-		V.Field(TEXT("HeldLuxuryJoyLike"), P.HeldLuxuryJoyLike);
-		V.Field(TEXT("HeldLuxuryJoyLove"), P.HeldLuxuryJoyLove);
-		V.Field(TEXT("HeldLuxuryJoyMax"), P.HeldLuxuryJoyMax);
 	}
 
 	void Visit(FAssassinParams& P, FXWParamVisitor& V)   // 刺杀（L7b）

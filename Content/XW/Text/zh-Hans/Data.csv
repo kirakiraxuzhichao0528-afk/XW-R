@@ -703,8 +703,7 @@ RelationReason.CapturedAnger,城被攻占
 RelationReason.YogBornTrust,生在犹格
 RelationReason.YogBornLoyalty,生在犹格
 RelationReason.FoundedJoy,建起新城
-RelationReason.Amenities,城里的设施
-RelationReason.LovedLuxury,本国有喜爱的奇珍
+RelationReason.Amenities,城里的设施与奇珍
 RelationReason.Gift,收到礼物
 RelationReason.Attraction,彼此吸引
 RelationReason.Belong,加入本国

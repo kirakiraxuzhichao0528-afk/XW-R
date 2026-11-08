@@ -74,7 +74,8 @@ struct FTasteParams
 	float AiGiftLoyaltyBelow = 40.0f;
 	/** 规则 AI 只送国库里至少有这么多份的奇珍 */
 	int32 AiGiftLuxuryKeep = 2;
-	/** 民心（C3b-2）：每年本国有一种他喜欢 / 最爱的奇珍加多少喜悦，这一项最多加多少 */
+	/** 民心（2.0 落地 B5-9 并一条）：每年本国有的或身上有的奇珍，每种加 Base，他喜欢的再加 Like、最爱的再加 Love，这一项最多加 Max */
+	float LuxuryJoyBase = 1.0f;
 	float LuxuryJoyLike = 2.0f;
 	float LuxuryJoyLove = 4.0f;
 	float LuxuryJoyMax = 10.0f;

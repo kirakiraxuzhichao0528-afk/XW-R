@@ -627,10 +627,8 @@ Enum.ESequenceRank.Priest,司祭
 Enum.ESequenceRank.QuasiGod,準神
 Enum.ESerenityLevel.Calm,平穏
 Enum.ESerenityLevel.Default,不明
-Enum.ESerenityLevel.Fearful,恐々
 Enum.ESerenityLevel.Frenzy,狂乱
 Enum.ESerenityLevel.Peace,太平
-Enum.ESerenityLevel.Serene,安寧
 Enum.ESerenityLevel.Turmoil,騒乱
 Enum.ESerenityLevel.Uneasy,不安
 Enum.ESkillKind.Active,能動

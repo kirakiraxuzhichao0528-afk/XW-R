@@ -705,10 +705,8 @@ Enum.ESequenceRank.QuasiGod,准神
 
 Enum.ESerenityLevel.Calm,平静
 Enum.ESerenityLevel.Default,未知
-Enum.ESerenityLevel.Fearful,惶惑
 Enum.ESerenityLevel.Frenzy,疯乱
 Enum.ESerenityLevel.Peace,太平
-Enum.ESerenityLevel.Serene,安宁
 Enum.ESerenityLevel.Turmoil,骚动
 Enum.ESerenityLevel.Uneasy,不安
 

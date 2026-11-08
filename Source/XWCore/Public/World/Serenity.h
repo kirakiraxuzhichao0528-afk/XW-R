@@ -84,24 +84,22 @@ struct FSerenityParams
 	float MoraleAnger = 0.3f;
 	float MoraleTerror = 0.3f;
 	float MoraleDespair = 0.5f;
-	/** 设施来源改成每年给市民的喜悦（用户定乙）：每人 + 这个数 × 份额，份额 = 来源合计 ÷ ⌈人口 ÷ 2⌉ */
+	/** 设施来源改成每年给市民的喜悦（用户定乙）：每人 + 这个数 × 份额，份额 = 建筑等来源合计 ÷ ⌈人口 ÷ 2⌉（奇珍不在份额里，按人另算，见 TickYear） */
 	float JoyPerAmenityShare = 10.0f;
 };
 
 
 /**
- * ⭐ 民心的七档（原安宁度）。⚠️ 命名由用户 2026-09-21 定，别改。
- * 1e-1 起按城的民心（0~100）分档，分界线与每档的效果在 `MoraleTiers.csv`（下面注释里的盈余是旧口径）
+ * ⭐ 民心的五档（原安宁度）。⚠️ 命名由用户 2026-09-21 定，别改。
+ * 按城的民心（0~100）分档，分界线与每档的效果在 `MoraleTiers.csv`（2.0 落地 B5：七档并五档，安宁并进太平、惶惑并进不安）
  */
 enum class ESerenityLevel : uint8
 {
-	Peace = 0,   // 太平 —— 盈余 ≥5
-	Serene,      // 安宁 —— 盈余 3~4
-	Calm,        // 平静 —— 盈余 0~2
-	Uneasy,      // 不安 —— 缺 1~2
-	Fearful,     // 惶惑 —— 缺 3~4
-	Turmoil,     // 骚动 —— 缺 5~6
-	Frenzy,      // 疯乱 —— 缺 ≥7
+	Peace = 0,   // 太平
+	Calm,        // 平静
+	Uneasy,      // 不安
+	Turmoil,     // 骚动
+	Frenzy,      // 疯乱
 
 	Num
 };
@@ -154,9 +152,6 @@ struct FCityMorale
 /** ⭐ 一座城的设施来源账（原安宁度；1e-1 起不再直接定档，每年按份额给市民喜悦）—— 逐项可见，给面板与调试 */
 struct FCitySerenity
 {
-	/** ⭐ 文明的奢侈资源给的（⚠️ 全文明共享同一份） */
-	float FromLuxuries = 0.0f;
-
 	/** 本城建筑给的 */
 	float FromBuildings = 0.0f;
 
@@ -171,7 +166,7 @@ struct FCitySerenity
 	/** 领土里的神迹给的（白阶泉，ER-4-5c） */
 	float FromLandmarks = 0.0f;
 
-	float GetTotal() const { return FromLuxuries + FromBuildings + FromRanged + FromLandmarks; }
+	float GetTotal() const { return FromBuildings + FromRanged + FromLandmarks; }
 
 	/** 份额：来源合计 ÷ 需要的量（1 = 刚好够；1e-1 起只用来算每年给市民的喜悦） */
 	float GetShare() const { return Required > 0.0f ? GetTotal() / Required : 0.0f; }
@@ -181,16 +176,7 @@ struct FCitySerenity
 
 namespace XWSerenity
 {
-	/**
-	 * ⭐⭐ 这个文明靠奇珍拿到多少安宁度。
-	 *
-	 * ⚠️ 按**种类**去重 —— ⭐ 同一种资源有八块也只算一次（文明6 同规则）。
-	 * 算哪些：**城市领土内**、**已改良**、看得见的地块（`FCity::OwnedTiles`），加上国库里至少一份的（第一版落地 L9c：买来的也算）。
-	 */
-	XWCORE_API float GetCivilizationLuxurySerenity(FCivilizationHandle Civ,
-		const FXWWorld& World);
-
-	/** 这个文明领土内已改良、看得见的奇珍种类（按种类去重；同上一条的读法，爱好的需求也读它，补完 C3a） */
+	/** 这个文明有的奇珍种类：领土内已改良、看得见的，加国库里至少一份的（按种类去重；民心的喜悦、爱好的需求读它） */
 	XWCORE_API void GetCivilizationLuxuries(FCivilizationHandle Civ, const FXWWorld& World, TSet<FName>& Out);
 
 	/** ⭐ 算一座城这一回合的安宁度账 */

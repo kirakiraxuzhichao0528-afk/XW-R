@@ -37,11 +37,6 @@ struct FCommandResult;
 
 struct FCommerceParams
 {
-	/** 个人身上的奇珍给他自己的喜悦（L9c 交易第二轮，用户定 B：不算国里有，给个人额外加）：每年每种 + 这么多，喜欢的那种 + Like、最爱的 + Love，合计最多 Max */
-	float HeldLuxuryJoy = 1.0f;
-	float HeldLuxuryJoyLike = 2.0f;
-	float HeldLuxuryJoyLove = 4.0f;
-	float HeldLuxuryJoyMax = 6.0f;
 	float BuyFactor = 1.1f;
 	float SellFactor = 0.9f;
 	float YearlyReturn = 0.5f;
