@@ -87,14 +87,15 @@ namespace XWCityYields
 		const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
 		const FCityGrowthParams& GrowthParams,
 		FDistrictRegistry* Districts = nullptr,   // 给了就跳过在楼里工作的人、收回他们手上的地，并把楼的空工作位和地一起挑（2.0 落地 B5：派工一个入口）
-		const TSet<FPersonHandle>* Away = nullptr);   // 在办「占人手」差事（历练）的人：不耕地（2026-10-26 用户定：人不能分身）
+		const TSet<FPersonHandle>* Away = nullptr,   // 在办「占人手」差事（历练）的人：不耕地（2026-10-26 用户定：人不能分身）
+		const TSet<int32>* HomeWorkable = nullptr);   // 本来不能耕、对这位神的人放开的格（哈斯塔的山，`HomeBuildSites.csv` 的 Workable；2.0 落地 B5 接 B2-14）
 
 	/**
 	 * 这座城的市民能不能被指定去耕这一格（玩家介入 E-7e，指令「耕这一格」）：与自动分配同一套条件——
 	 * 在工作范围里、本城领土、不是市中心、地形能耕、不是构筑神迹格 / 区域格 / 在建占着的格。@return 不能的原因；空 = 能
 	 */
 	XWCORE_API FString CheckWorkTile(FCityHandle City, int32 Tile, const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
-		const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts);
+		const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts, const TSet<int32>* HomeWorkable = nullptr);
 
 	/** 这一格能不能被市民工作（山脉与水域不能） */
 	XWCORE_API bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater = false);   // bCityWorksWater：城里有带 WaterWork 标签的楼（船坞，3d-6）

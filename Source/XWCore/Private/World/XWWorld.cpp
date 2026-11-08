@@ -1689,8 +1689,10 @@ void FXWWorld::ReassignCitizensNow(FCityHandle City)
 {
 	TSet<FPersonHandle> Away;   // 在办历练的人不耕地（2026-10-26）
 	XWErrands::GetOccupied(*this, Away);
+	TSet<int32> HomeWorkable;   // 哈斯塔的人能耕本国的山（2.0 落地 B5 接 B2-14）
+	XWBuildingTiles::GetHomeWorkable(*this, City, HomeWorkable);
 	XWCityYields::AutoAssignCitizens(City, Cities, Entities, GetMap(), GetGrid(), CityParams,
-		FYieldTable::GetPlaceholder(), GrowthParams, &Districts, &Away);
+		FYieldTable::GetPlaceholder(), GrowthParams, &Districts, &Away, &HomeWorkable);
 }
 
 FYields FXWWorld::ComputeCityYields(FCityHandle City) const
@@ -2008,8 +2010,10 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	{
 		XW_DIAG_SCOPE("Cities: each city");   // 长跑的分阶段计时（L8c1-3）
 		// ① 先给闲置市民派工，否则新长出来的人白站着
+		TSet<int32> HomeWorkable;   // 哈斯塔的人能耕本国的山（2.0 落地 B5 接 B2-14）
+		XWBuildingTiles::GetHomeWorkable(*this, CityHandle, HomeWorkable);
 		XWCityYields::AutoAssignCitizens(CityHandle, Cities, Entities, GetMap(),
-			GetGrid(), CityParams, Table, GrowthParams, &Districts, &Away);
+			GetGrid(), CityParams, Table, GrowthParams, &Districts, &Away, &HomeWorkable);
 
 		// ② 住房：城市中心的基底 + 建筑 + ⭐ 区域 + ⭐ 改良设施。
 		//    ⚠️ 每回合重算而不是增量累加 —— 建筑会被拆（维护费还不起时），

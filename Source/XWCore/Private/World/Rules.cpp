@@ -28,6 +28,7 @@
 #include "Progress/StarDraw.h"
 #include "Entity/BuildingTypes.h"
 #include "World/BuildingModifiers.h"
+#include "World/BuildingTiles.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/CityYields.h"
 #include "Algo/BinarySearch.h"
@@ -3959,7 +3960,7 @@ namespace
 		for (int32 Tile : Workable)
 		{
 			if (Tile == City.CenterTile || Worked.Contains(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle) { continue; }
-			if (!XWCityYields::IsTileWorkable(World.GetMap().GetTile(Tile), World.GetDistricts().CityHasBuildingTag(CityHandle, TEXT("WaterWork"))) || World.GetMap().HasConstructedWonder(Tile)
+			if ((!XWCityYields::IsTileWorkable(World.GetMap().GetTile(Tile), World.GetDistricts().CityHasBuildingTag(CityHandle, TEXT("WaterWork"))) && !XWBuildingTiles::IsHomeWorkable(World, CityHandle, Tile)) || World.GetMap().HasConstructedWonder(Tile)
 				|| World.GetDistricts().HasDistrictAt(Tile) || World.GetCities().IsTileReserved(Tile)) { continue; }   // 区域格、在建占着的格不能耕（2026-10-07）
 			const float V = TileValue(World, Tile, Civ);
 			if (V > Best) { Best = V; if (OutTile) { *OutTile = Tile; } }

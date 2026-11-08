@@ -8,6 +8,7 @@
 #include "Entity/EntityRegistry.h"
 #include "Entity/LifeStage.h"
 #include "World/Aging.h"
+#include "World/BuildingTiles.h"
 #include "World/CityYields.h"
 #include "World/Errands.h"
 #include "World/Governor.h"
@@ -62,7 +63,7 @@ namespace
 		for (int32 Tile : Workable)
 		{
 			if (Tile == City.CenterTile || Worked.Contains(Tile) || Reserved.Contains(Tile)) { continue; }
-			if (World.GetCities().GetTileOwner(Tile) != CityHandle || !XWCityYields::IsTileWorkable(World.GetMap().GetTile(Tile), bWater)) { continue; }
+			if (World.GetCities().GetTileOwner(Tile) != CityHandle || (!XWCityYields::IsTileWorkable(World.GetMap().GetTile(Tile), bWater) && !XWBuildingTiles::IsHomeWorkable(World, CityHandle, Tile))) { continue; }
 			if (World.GetMap().HasConstructedWonder(Tile) || Districts.HasDistrictAt(Tile)) { continue; }
 			++Free;
 		}

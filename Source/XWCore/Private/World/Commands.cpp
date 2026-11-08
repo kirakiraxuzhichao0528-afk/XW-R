@@ -750,7 +750,9 @@ namespace
 			}
 			const FCity* City = World.GetCities().Find(Home);
 			if (const int32* Now = City ? City->WorkAssignments.Find(A) : nullptr; Now && *Now == C.Tile) { return Fail(TEXT("AlreadyHere"), XWText::Str(TEXT("Command.AlreadyHere2"))); }
-			const FString Why = XWCityYields::CheckWorkTile(Home, C.Tile, World.GetCities(), World.GetMap(), World.GetGrid(), World.CityParams, World.GetDistricts());
+			TSet<int32> HomeWorkable;   // 哈斯塔的人能耕本国的山（2.0 落地 B5 接 B2-14）
+			XWBuildingTiles::GetHomeWorkable(World, Home, HomeWorkable);
+			const FString Why = XWCityYields::CheckWorkTile(Home, C.Tile, World.GetCities(), World.GetMap(), World.GetGrid(), World.CityParams, World.GetDistricts(), &HomeWorkable);
 			return Why.IsEmpty() ? Ok() : Fail(TEXT("CannotWork"), Why);
 		}
 		case ECommandVerb::CityPass:   // 城空过（A-8e）：正轮到这座城出手

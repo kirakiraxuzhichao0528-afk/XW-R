@@ -156,7 +156,7 @@ void UnassignCitizen(FCityHandle CityHandle, FPersonHandle Citizen, FCityRegistr
 }
 
 FString CheckWorkTile(FCityHandle CityHandle, int32 TileIndex, const FCityRegistry& Cities, const FWorldMap& Map, const FHexGrid& Grid,
-	const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts)
+	const FCityFoundingParams& FoundingParams, const FDistrictRegistry& Districts, const TSet<int32>* HomeWorkable)
 {
 	const FCity* City = Cities.Find(CityHandle);
 	if (!City) { return XWText::Str(TEXT("Work.NoCity")); }
@@ -166,7 +166,7 @@ FString CheckWorkTile(FCityHandle CityHandle, int32 TileIndex, const FCityRegist
 	Cities.GetWorkableTiles(CityHandle, Grid, FoundingParams, Workable);
 	if (!Workable.Contains(TileIndex)) { return XWText::Str(TEXT("Work.OutOfRange")); }
 	if (Cities.GetTileOwner(TileIndex) != CityHandle) { return XWText::Str(TEXT("Work.NotOwned")); }
-	if (!IsTileWorkable(Map.GetTile(TileIndex), Districts.CityHasBuildingTag(CityHandle, TEXT("WaterWork")))) { return XWText::Str(TEXT("Work.Unworkable")); }
+	if (!IsTileWorkable(Map.GetTile(TileIndex), Districts.CityHasBuildingTag(CityHandle, TEXT("WaterWork"))) && !(HomeWorkable && HomeWorkable->Contains(TileIndex))) { return XWText::Str(TEXT("Work.Unworkable")); }
 	if (Map.HasConstructedWonder(TileIndex)) { return XWText::Str(TEXT("Work.Wonder")); }
 	if (Districts.HasDistrictAt(TileIndex)) { return XWText::Str(TEXT("Work.District")); }
 	TSet<int32> Reserved;
@@ -179,7 +179,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 	FCityRegistry& Cities, const FEntityRegistry& Entities,
 	const FWorldMap& Map, const FHexGrid& Grid,
 	const FCityFoundingParams& FoundingParams, const FYieldTable& Table,
-	const FCityGrowthParams& GrowthParams, FDistrictRegistry* Districts, const TSet<FPersonHandle>* Away)
+	const FCityGrowthParams& GrowthParams, FDistrictRegistry* Districts, const TSet<FPersonHandle>* Away, const TSet<int32>* HomeWorkable)
 {
 	FCity* City = Cities.Find(CityHandle);
 	if (!City)
@@ -250,7 +250,7 @@ void AutoAssignCitizens(FCityHandle CityHandle,
 		}
 
 		const FTile& Tile = Map.GetTile(TileIndex);
-		if (!IsTileWorkable(Tile, bWorksWater) || Map.HasConstructedWonder(TileIndex) || IsBlocked(TileIndex))   // 构筑神迹格、区域格、在建占着的格不能工作
+		if ((!IsTileWorkable(Tile, bWorksWater) && !(HomeWorkable && HomeWorkable->Contains(TileIndex))) || Map.HasConstructedWonder(TileIndex) || IsBlocked(TileIndex))   // 构筑神迹格、区域格、在建占着的格不能工作；本国放开的格能（哈斯塔的山）
 		{
 			continue;
 		}

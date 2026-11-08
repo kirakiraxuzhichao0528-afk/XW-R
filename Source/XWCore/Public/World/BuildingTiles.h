@@ -60,6 +60,12 @@ namespace XWBuildingTiles
 	/** 这一格对这个文明（按主信的神）有没有 `HomeBuildSites.csv` 的一行；没有返回 nullptr */
 	XWCORE_API const FHomeBuildSite* FindHomeSite(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile);
 
+	/** 这座城领土里对这位神的人放开耕作的格（`HomeBuildSites.csv` 的 Workable：哈斯塔的山；B2-14 数据，2.0 落地 B5 接规则）。派工时和本来能耕的格合起来 */
+	XWCORE_API void GetHomeWorkable(const FXWWorld& World, FCityHandle City, TSet<int32>& Out);
+
+	/** 这一格是这座城的、对这位神的人放开耕作（Workable）；能不能耕还要和 `XWCityYields::IsTileWorkable` 合起来看 */
+	XWCORE_API bool IsHomeWorkable(const FXWWorld& World, FCityHandle City, int32 Tile);
+
 	/** 这一栋能不能建在这一格（新建）或升到这一级（升级）；Ok 以外是原因。不查解锁和国库（生产查） */
 	XWCORE_API EDistrictPlacementResult CanBuild(const FXWWorld& World, FCityHandle City, int32 Tile, FName BuildingId);
 

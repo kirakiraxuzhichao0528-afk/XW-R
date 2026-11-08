@@ -119,6 +119,26 @@ FDistrictHandle FindLine(const FXWWorld& World, FCityHandle City, FName Line)
 	return World.GetDistricts().FindLine(City, Line);
 }
 
+void GetHomeWorkable(const FXWWorld& World, FCityHandle CityHandle, TSet<int32>& Out)
+{
+	Out.Reset();
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || !City->Civilization.IsSet() || !XWHomeTerrain::GetPathwayOf(World, City->Civilization)) { return; }
+	for (int32 Tile : City->OwnedTiles)   // 本国领土：这座城的
+	{
+		const FHomeBuildSite* S = FindHomeSite(World, City->Civilization, Tile);
+		if (S && S->bWorkable) { Out.Add(Tile); }
+	}
+}
+
+bool IsHomeWorkable(const FXWWorld& World, FCityHandle CityHandle, int32 Tile)
+{
+	const FCity* City = World.GetCities().Find(CityHandle);
+	if (!City || World.GetCities().GetTileOwner(Tile) != CityHandle) { return false; }
+	const FHomeBuildSite* S = FindHomeSite(World, City->Civilization, Tile);
+	return S && S->bWorkable;
+}
+
 const FHomeBuildSite* FindHomeSite(const FXWWorld& World, FCivilizationHandle Civ, int32 Tile)
 {
 	if (!World.GetGrid().IsValidIndex(Tile)) { return nullptr; }
