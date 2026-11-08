@@ -4346,7 +4346,7 @@ namespace
 		bool bOffice = King.IsSet() && XWNetwork::HasLabel(World, FNetNode::Of(King), TEXT("Favorite"), Me);
 		bool bPeer = false;
 		static const FName OfficeGroup(TEXT("Office"));
-		static const TArray<FName> Peers = { FName(TEXT("Friend")), FName(TEXT("BestFriend")), FName(TEXT("Comrade")), FName(TEXT("SwornSibling")), FName(TEXT("Mentor")) };
+		static const TArray<FName> Peers = { FName(TEXT("Friend")), FName(TEXT("BestFriend")), FName(TEXT("SwornSibling")), FName(TEXT("Mentor")) };
 		if (const FRelationBook* Book = XWNetwork::FindBook(World, Me))
 		{
 			for (const FRelationTie& T : Book->Ties)

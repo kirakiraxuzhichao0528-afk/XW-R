@@ -929,6 +929,7 @@ namespace
 		V.Field(TEXT("NeglectLove"), P.NeglectLove);
 		V.Field(TEXT("NeglectResentment"), P.NeglectResentment);
 		V.Field(TEXT("SwornComradeYears"), P.SwornComradeYears);
+		V.Field(TEXT("SwornBattles"), P.SwornBattles);
 		V.Field(TEXT("SwornTrust"), P.SwornTrust);
 		V.Field(TEXT("OathBrokenResentment"), P.OathBrokenResentment);
 		V.Field(TEXT("GriefDeathChance"), P.GriefDeathChance);

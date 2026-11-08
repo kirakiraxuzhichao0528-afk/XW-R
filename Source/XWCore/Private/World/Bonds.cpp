@@ -1076,7 +1076,7 @@ float GetCare(const FXWWorld& World, FPersonHandle Subject, FPersonHandle Target
 	float Care = Tie ? Tie->Get(TEXT("Affection")) : 0.0f;
 	if (bMyChild || (Tie && (Tie->HasLabel(TEXT("Lover")) || Tie->HasLabel(TEXT("BestFriend")) || Tie->HasLabel(TEXT("Spouse")) || Tie->HasLabel(TEXT("Father")) || Tie->HasLabel(TEXT("Mother"))
 		|| Tie->HasLabel(TEXT("Adoptive")) || Tie->HasLabel(TEXT("SwornSibling")) || Tie->HasLabel(TEXT("Soulmate"))))) { Care += Pa.CareCloseBonus; }   // 配偶、父母子女算至亲（2b）；结义、挚爱、养父母（L6）
-	else if (Tie->HasLabel(TEXT("Friend")) || Tie->HasLabel(TEXT("Comrade"))) { Care += Pa.CareFriendBonus; }
+	else if (Tie->HasLabel(TEXT("Friend"))) { Care += Pa.CareFriendBonus; }   // 战友那一档删（2.0 落地 B4-5）
 	return Care * XWPersonality::GetTrait(P->Personality, ETendency::Warmth);
 }
 

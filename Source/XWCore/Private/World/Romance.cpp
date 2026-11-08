@@ -199,7 +199,7 @@ namespace
 			for (const FRelationTie* T : Ties)
 			{
 				if (T->HasLabel(TEXT("Lover"))) { Adds.Emplace(T->Target.AsPerson(), TEXT("LoverYears")); }
-				if (T->HasLabel(TEXT("Comrade"))) { Adds.Emplace(T->Target.AsPerson(), TEXT("ComradeYears")); }
+				if (T->GetCount(TEXT("Battles")) >= RP().SwornBattles) { Adds.Emplace(T->Target.AsPerson(), TEXT("ComradeYears")); }   // 同伴：一起打过几仗（战友不另存，2.0 落地 B4-5）
 			}
 			for (const TPair<FPersonHandle, FName>& A : Adds) { XWNetwork::AddCount(World, S, FNetNode::Of(A.Key), A.Value); }
 		}
@@ -325,7 +325,7 @@ namespace
 			{
 				const FPersonHandle B = T->Target.AsPerson();
 				const FPerson* PB = RomAlive(World, B);
-				if (!PB || !(S < T->Target) || !T->HasLabel(TEXT("Comrade")) || T->HasLabel(TEXT("SwornSibling"))) { continue; }
+				if (!PB || !(S < T->Target) || T->GetCount(TEXT("Battles")) < Pa.SwornBattles || T->HasLabel(TEXT("SwornSibling"))) { continue; }   // 战友不另存，读一起打过几仗（2.0 落地 B4-5）
 				if (T->GetCount(TEXT("ComradeYears")) < Pa.SwornComradeYears || XWNetwork::GetCount(World, T->Target, S, TEXT("ComradeYears")) < Pa.SwornComradeYears) { continue; }
 				if (T->Get(TEXT("Trust")) < Pa.SwornTrust || RomGet(World, B, TEXT("Trust"), A) < Pa.SwornTrust) { continue; }
 				const bool bSameGender = PA->Gender == PB->Gender;

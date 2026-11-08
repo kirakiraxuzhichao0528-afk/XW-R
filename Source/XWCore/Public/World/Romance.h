@@ -48,6 +48,8 @@ struct FRomanceParams
 	float NeglectResentment = 10.0f;
 	/** 结义：同伴满几年、彼此信任到多少；背誓对方怨恨 + */
 	int32 SwornComradeYears = 3;
+	/** 同伴（战友不另存，2.0 落地 B4-5）：一起打过几仗算同伴（关系计数 Battles） */
+	int32 SwornBattles = 2;
 	float SwornTrust = 70.0f;
 	float OathBrokenResentment = 30.0f;
 	/** 殉情：挚爱、结义的人死了，下一个年头跟着去的几率（× 念旧情） */

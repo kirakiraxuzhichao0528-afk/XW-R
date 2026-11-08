@@ -713,6 +713,7 @@ Romance,NeglectYears,2,被冷落：仰慕者连着几年没被召见、赏赐、
 Romance,NeglectLove,10.0,被冷落：爱慕 −（爱而不得转成恨）
 Romance,NeglectResentment,5,被冷落：对王恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Romance,SwornComradeYears,3,结义（用户定 2 丙：只有自结）：同伴满几年
+Romance,SwornBattles,2,结义：一起打过这么多仗算同伴（战友不另存，2.0 落地 B4-5；原来战友身份的条件是一起打过 2 仗）
 Romance,SwornTrust,70.0,结义：彼此信任到这个；还要同性别或互不吸引
 Romance,OathBrokenResentment,15,背誓（结义的人当了对另一方下坏事敕令的承办人）：对方恨 +（2.0 落地 B4-4：怨恨并进恨，量减半占位）
 Romance,GriefDeathChance,0.1,殉情：挚爱、结义的人死了，下一个年头跟着去的几率（× 念旧情）
