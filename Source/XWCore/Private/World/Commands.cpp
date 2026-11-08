@@ -159,8 +159,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::CityAttack:          return XWText::Ptr(TEXT("Enum.ECommandVerb.CityAttack"));
 	case ECommandVerb::Raze:                return XWText::Ptr(TEXT("Enum.ECommandVerb.Raze"));
 	case ECommandVerb::Liberate:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Liberate"));
-	case ECommandVerb::Purge:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Purge"));
-	case ECommandVerb::Migrate:             return XWText::Ptr(TEXT("Enum.ECommandVerb.Migrate"));
 	case ECommandVerb::OpenTradeRoute:      return XWText::Ptr(TEXT("Enum.ECommandVerb.OpenTradeRoute"));
 	case ECommandVerb::SetResearch:         return XWText::Ptr(TEXT("Enum.ECommandVerb.SetResearch"));
 	case ECommandVerb::PrioritizeBlueprint: return XWText::Ptr(TEXT("Enum.ECommandVerb.PrioritizeBlueprint"));
@@ -252,8 +250,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::CityAttack: return TEXT("CityAttack");
 	case ECommandVerb::Raze: return TEXT("Raze");
 	case ECommandVerb::Liberate: return TEXT("Liberate");
-	case ECommandVerb::Purge: return TEXT("Purge");
-	case ECommandVerb::Migrate: return TEXT("Migrate");
 	case ECommandVerb::OpenTradeRoute: return TEXT("OpenTradeRoute");
 	case ECommandVerb::SetResearch: return TEXT("SetResearch");
 	case ECommandVerb::PrioritizeBlueprint: return TEXT("PrioritizeBlueprint");
@@ -416,7 +412,7 @@ namespace
 	const TCHAR* const UnitActionCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NotOnMap"), TEXT("NotUnlocked"), TEXT("WrongTileHere"), TEXT("NotInTerritory"), TEXT("NoMovementLeft"), TEXT("Busy"), TEXT("TileBeingWorked") };
 	const TCHAR* const ExploreCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotAMap"), TEXT("NotYourMap"), TEXT("NotOnSite"), TEXT("AlreadyExploring") };
 	const TCHAR* const ExploreSiteCodes[] = { TEXT("Ok"), TEXT("NoSite"), TEXT("Unknown"), TEXT("Done"), TEXT("Busy"), TEXT("NoPeople"), TEXT("InvalidPerson"), TEXT("NotSameCivilization"), TEXT("Unreachable") };
-	const TCHAR* const PreachCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
+	const TCHAR* const PreachCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
 	const TCHAR* const PromoteCodes[] = { TEXT("Ok"), TEXT("InvalidPerson"), TEXT("NoPathway"), TEXT("AtMaxRank"), TEXT("NotEnoughDivinity"), TEXT("NotEnoughReason"), TEXT("TrialNotPassed"), TEXT("QuotaFull"), TEXT("NeedsTrait"), TEXT("NoTraitAvailable"), TEXT("NotOpenYet"), TEXT("NoFaith"), TEXT("NotAtShrine"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("WrongAppeasementTier"), TEXT("WrongAppeasementKind"), TEXT("PromotionFailed"), TEXT("WrongGodSkill"), TEXT("NotServed"), TEXT("NotGazed"), TEXT("GazerNotBelieved"), TEXT("GodSkillTaken"), TEXT("NoWonder") };
 	const TCHAR* const EquipCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("NotInOwnCity"), TEXT("NoItem"), TEXT("NotEquipment"), TEXT("NotInVault") };
 	const TCHAR* const SkillSlotCodes[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NoCivilization"), TEXT("BadSlot"), TEXT("SlotClosed"), TEXT("NotMortal"), TEXT("UnknownSkill"), TEXT("NotUnlocked"), TEXT("EmptySlot"), TEXT("DomainNeedsBishop"), TEXT("Sealed") };
@@ -456,7 +452,6 @@ namespace
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
 	const TCHAR* const StoryChoiceCodes[] = { TEXT("Ok"), TEXT("NoStory"), TEXT("NotAwaiting"), TEXT("NotYourStory"), TEXT("BadPath") };
 	const TCHAR* const LiberateCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotJustCaptured"), TEXT("NoOriginalOwner") };
-	const TCHAR* const UnrestCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotInUnrest") };
 	const TCHAR* const TradeCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("NotUnlocked"), TEXT("SameCity"), TEXT("AlreadyHasRoute"), TEXT("TooManyRoutes"), TEXT("NoCitizenToSend"), TEXT("Unreachable"), TEXT("Guarded"), TEXT("Closed"), TEXT("Embargoed") };
 	const TCHAR* const CraftCodes[] = { TEXT("Ok"), TEXT("UnknownEquipment"), TEXT("NotUnlocked"), TEXT("NoCraftBuilding"), TEXT("WrongAppeasementCount"), TEXT("BadAppeasement"), TEXT("MixedTiers"), TEXT("WrongAppeasementKind"), TEXT("BadLuxury"), TEXT("NotEnoughLuxury"), TEXT("BadStrategic"), TEXT("NotEnoughStrategic"), TEXT("NoSmith") };
 
@@ -474,7 +469,6 @@ namespace
 		return Path;
 	}
 	FCommandResult FromLiberate(XWCityDefense::ELiberateResult R) { return FromEnum(R, LiberateCodes, XWCityDefense::GetLiberateResultName(R)); }
-	FCommandResult FromUnrest(EUnrestOrderResult R) { return FromEnum(R, UnrestCodes, GetUnrestOrderResultName(R)); }
 	FCommandResult FromTrade(ETradeResult R) { return FromEnum(R, TradeCodes, GetTradeResultName(R)); }
 	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
 	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite"), TEXT("NotOffered") };
@@ -885,17 +879,6 @@ namespace
 		}
 		case ECommandVerb::Raze:         return FromRaze(XWCityDefense::CanRaze(World, C.City));
 		case ECommandVerb::Liberate:     return FromLiberate(XWCityDefense::CanLiberate(World, C.City));
-		case ECommandVerb::Purge:
-		case ECommandVerb::Migrate:
-		{
-			const FCity* City = World.GetCities().Find(C.City);
-			if (!City || !City->UnrestGod.IsSet()) { return FromUnrest(EUnrestOrderResult::NotInUnrest); }
-			if (C.Verb == ECommandVerb::Migrate && City->bIsCapital && World.IsPlayerControlled(City->Civilization))   // 主角坐镇的首都不能迁徙（B-b；别的城照常）
-			{
-				return Fail(TEXT("CapitalNoMigrate"), XWText::Str(TEXT("Command.CapitalNoMigrate")));
-			}
-			return Ok();
-		}
 		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::CanEstablish(C.City, C.TargetCity, World));
 
 		// --- 文明（王已在 CheckPermission 查过）---
@@ -1182,8 +1165,6 @@ namespace
 		case ECommandVerb::CityAttack:     return FromAttack(XWCombat::Act(World, XWCityDefense::GetShooter(World, C.City), MakeCityActOrder(C)));
 		case ECommandVerb::Raze:           return FromRaze(XWCityDefense::Raze(World, C.City));
 		case ECommandVerb::Liberate:       return FromLiberate(XWCityDefense::Liberate(World, C.City));
-		case ECommandVerb::Purge:          return FromUnrest(XWMissionary::Purge(World, C.City));
-		case ECommandVerb::Migrate:        return FromUnrest(XWMissionary::Migrate(World, C.City));
 		case ECommandVerb::OpenTradeRoute: return FromTrade(XWTrade::Establish(C.City, C.TargetCity, C.bFlag, World));
 
 		// --- 文明 ---

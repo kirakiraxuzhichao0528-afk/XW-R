@@ -33,8 +33,6 @@ const TCHAR* GetWorldEventKindName(EWorldEventKind Kind)
 	case EWorldEventKind::BorderGrew:          return XWText::Ptr(TEXT("Enum.EWorldEventKind.BorderGrew"));
 	case EWorldEventKind::CityAttacked:        return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityAttacked"));
 	case EWorldEventKind::ImprovementPillaged: return XWText::Ptr(TEXT("Enum.EWorldEventKind.ImprovementPillaged"));
-	case EWorldEventKind::UnrestStarted:       return XWText::Ptr(TEXT("Enum.EWorldEventKind.UnrestStarted"));
-	case EWorldEventKind::UnrestEnded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.UnrestEnded"));
 	case EWorldEventKind::TradeRouteOpened:    return XWText::Ptr(TEXT("Enum.EWorldEventKind.TradeRouteOpened"));
 	case EWorldEventKind::TradeRouteEnded:     return XWText::Ptr(TEXT("Enum.EWorldEventKind.TradeRouteEnded"));
 	case EWorldEventKind::CityFounded:         return XWText::Ptr(TEXT("Enum.EWorldEventKind.CityFounded"));
@@ -140,8 +138,6 @@ const TCHAR* GetWorldEventKindId(EWorldEventKind Value)
 	case EWorldEventKind::BorderGrew: return TEXT("BorderGrew");
 	case EWorldEventKind::CityAttacked: return TEXT("CityAttacked");
 	case EWorldEventKind::ImprovementPillaged: return TEXT("ImprovementPillaged");
-	case EWorldEventKind::UnrestStarted: return TEXT("UnrestStarted");
-	case EWorldEventKind::UnrestEnded: return TEXT("UnrestEnded");
 	case EWorldEventKind::TradeRouteOpened: return TEXT("TradeRouteOpened");
 	case EWorldEventKind::TradeRouteEnded: return TEXT("TradeRouteEnded");
 	case EWorldEventKind::CityFounded: return TEXT("CityFounded");

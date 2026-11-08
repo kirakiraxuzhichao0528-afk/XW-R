@@ -100,9 +100,8 @@ struct FCityCare
 {
 	float Buildings = 0.0f;      // 建筑（`Buildings.csv` 的 IdentityPerYear）
 	float Governance = 0.0f;     // 政体与政令（CityIdentity、GarrisonIdentity，按城主缩放）
-	float FaithUnrest = 0.0f;    // 犹格的城信仰动荡
 
-	float GetTotal() const { return Buildings + Governance + FaithUnrest; }
+	float GetTotal() const { return Buildings + Governance; }
 };
 
 /** 一座城的驻军与抵抗（1e-2c，全由关系网络推出） */

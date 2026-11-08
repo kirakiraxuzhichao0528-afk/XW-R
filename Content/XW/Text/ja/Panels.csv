@@ -437,7 +437,7 @@ CityPanel.MoraleEffect,この段階：全産出 ×{All} · 食料以外 ×{NonFo
 CityPanel.MoraleAmenitiesHead,設備（毎年、住民に喜び）
 CityPanel.MoraleAmenities,建物と教義 {Buildings} · 投射 {Ranged} · 神跡 {Landmarks}（珍品は人ごとに別計算）
 CityPanel.MoraleJoy,合計 {Total} ÷ 必要 {Required} → 毎年ひとりあたり喜び +{Joy}
-CityPanel.MoraleCare,自国の配慮（毎年の帰属意識）{Total}：建物と教義 {Buildings} · 政体 {Governance} · 信仰の動揺 {Unrest}
+CityPanel.MoraleCare,自国の配慮（毎年の帰属意識）{Total}：建物と教義 {Buildings} · 政体 {Governance}
 CityPanel.MoralePoll,離反：いま投票すれば「{Civ}」へ {Share}%（{Line}% を超えると離反）
 CityPanel.MoraleNoPoll,離反：他国に傾く者はいない
 CityPanel.MoraleGarrison,駐屯と抵抗：自国の人 {People} · 他国に傾く者 {Leaning} · 抵抗者 {Resisters} · 駐屯の強さ {Strength} · 産出 {Yield}%

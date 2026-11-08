@@ -1317,7 +1317,6 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-
 	/** XW.Policies（第一版落地 L3d-2，用户定问题 8 乙：国策不写界面；`XW.Policy` 已是体制面板）：不带参数列主角国家的国策（立着的、在推的、能立的和为什么不能）；enact <Id> / revoke <Id> 以玩家下 */
 	void Policy(const TArray<FString>& Args)
 	{
@@ -1926,30 +1925,6 @@ namespace
 				*XWSignatureSkills::GetGodSkillPlaystyle(S->Id).ToString(), GetSkillGradeName(S->Grade), GetSkillKindName(S->Kind),
 				*S->Chance, *Wired, *S->Effect);
 		}
-	}
-
-	// --- XW.City.Purge / Migrate（ER-6-11e d）------------------------------------------
-
-	void CityPurge(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.Purge <city> (during faith unrest: kill the believers of the new god; the city keeps its owner)")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FCityHandle CityHandle = ParseCity(World, Args, 0);
-		if (!CityHandle.IsSet()) { return; }
-		XW_DEV_LOG(TEXT("Purge: %s"), GetUnrestOrderResultName(XWMissionary::Purge(World, CityHandle)));
-		Mode->RefreshViewForDev();
-	}
-
-	void CityMigrate(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 1) { XW_DEV_LOG(TEXT("Usage: XW.City.Migrate <city> (during faith unrest: the extraordinary leave, the city changes hands)")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FCityHandle CityHandle = ParseCity(World, Args, 0);
-		if (!CityHandle.IsSet()) { return; }
-		XW_DEV_LOG(TEXT("Migrate: %s"), GetUnrestOrderResultName(XWMissionary::Migrate(World, CityHandle)));
-		Mode->RefreshViewForDev();
 	}
 
 	// --- XW.Monster.Spawn / List（ER-6-11d d4-a）--------------------------------------
@@ -2872,7 +2847,6 @@ namespace
 		XW_DEV_LOG(TEXT("Found capital at tile %d, %s: %s"), Tile, *Name, GetYogStartResultName(Result));
 	}
 
-
 	// --- 鼠标选格与地图高亮（玩家介入 A-4b） ---
 
 	AXWDemoPlayerController* GetPC(AXWDemoGameMode* Mode) { return Mode ? Cast<AXWDemoPlayerController>(Mode->GetWorld()->GetFirstPlayerController()) : nullptr; }
@@ -3267,7 +3241,6 @@ namespace
 		AXWDemoPlayerController* PC = GetPC(GetMode());
 		if (PC) { PC->FocusNextCapitalSite(); }
 	}
-
 
 	// --- 事件队列（玩家介入 A-5） ---
 
@@ -3817,8 +3790,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevFaction, "XW.Faction", "Factions (L3d-5): no args = every civ's factions (head, members, power, discontent, claimant, backlash); fill <org Id> sets discontent to 100", Faction)
 	XW_DEV_COMMAND(GXWDevPolicies, "XW.Policies", "Policies (L3d-2; XW.Policy is the regime panel): no args = the player's policies (enacted, pushing, or why not); enact <Id> / revoke <Id> issues it as the player (staged review when someone reviews)", Policy)
 	XW_DEV_COMMAND(GXWDevPreach, "XW.Preach", "Preaches to another civ's city. Usage: XW.Preach <person> <city>", PreachCmd)
-	XW_DEV_COMMAND(GXWDevCityPurge, "XW.City.Purge", "During faith unrest, kills the believers of the new god (the city keeps its owner). Usage: XW.City.Purge <city>", CityPurge)
-	XW_DEV_COMMAND(GXWDevCityMigrate, "XW.City.Migrate", "During faith unrest, the extraordinary leave and the city changes hands. Usage: XW.City.Migrate <city>", CityMigrate)
 	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "Spawns a monster on a tile. Usage: XW.Monster.Spawn <species (name or Id)> <tile | near:person> [downed]", MonsterSpawn)
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "Lists monsters on the map (blood, battle state)", MonsterList)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "Lists the capital vault (with #index). Usage: XW.Vault [civ]", VaultShow)

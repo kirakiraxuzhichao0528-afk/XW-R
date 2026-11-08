@@ -216,12 +216,6 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 			if (!HasSomethingToEnqueue(World, H)) { E.bBlocking = false; }   // 一样都排不了：只提醒，不挡回合
 			Out.Add(MoveTemp(E));
 		}
-		if (City->UnrestTurn != INDEX_NONE)
-		{
-			FPlayerEvent E = ForCity(World, TEXT("FaithUnrest"), H);
-			E.PutOffKey = FString::Printf(TEXT("FaithUnrest|%s|%d"), *H.ToString(), City->UnrestTurn);   // 先拖着（B-b / B-d）
-			Out.Add(MoveTemp(E));
-		}
 		if (City->bStarving) { Out.Add(ForCity(World, TEXT("Starving"), H)); }   // 饿肚子选谁死（B-d），不能先不管
 	}
 

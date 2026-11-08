@@ -814,8 +814,8 @@ void TickDiplomacy(FXWWorld& World)
 		const FCivilization* Civ = Entities.FindCivilization(H);
 		if (Civ && Civ->PrimaryGod.IsSet() && !CivOfGod.Contains(Civ->PrimaryGod)) { CivOfGod.Add(Civ->PrimaryGod, H); }
 	}
-	// 按（被侵入方, 侵入方）记这回合涨多少，分事由（信徒 / 传教 / 动荡），记进关系网络时各是一条来源
-	enum { GainBelievers = 0, GainPreachers, GainUnrest, GainNum };
+	// 按（被侵入方, 侵入方）记这回合涨多少，分事由（信徒 / 传教），记进关系网络时各是一条来源
+	enum { GainBelievers = 0, GainPreachers, GainNum };   // 信仰动荡 2.0 落地 B6-1 删
 	TMap<TPair<FCivilizationHandle, FCivilizationHandle>, TStaticArray<float, GainNum>> Gain;
 	auto AddGain = [&Gain](FCivilizationHandle Victim, FCivilizationHandle Source, float Value, int32 Why)
 	{
@@ -836,10 +836,6 @@ void TickDiplomacy(FXWWorld& World)
 			const FCivilizationHandle* Source = Person && Person->MainGod.IsSet() ? CivOfGod.Find(Person->MainGod) : nullptr;
 			if (Source) { AddGain(City->Civilization, *Source, P.FrictionPerBeliever, GainBelievers); }
 		}
-		if (const FCivilizationHandle* Source = City->UnrestGod.IsSet() ? CivOfGod.Find(City->UnrestGod) : nullptr)
-		{
-			AddGain(City->Civilization, *Source, P.FrictionPerUnrestCity, GainUnrest);
-		}
 	}
 	for (FCivilizationHandle H : Civs)
 	{
@@ -854,7 +850,7 @@ void TickDiplomacy(FXWWorld& World)
 	}
 
 	// 先按比例回落再加这回合的（关系网络的国际关系「信仰摩擦」，重做落地 1g）；过第一道线的和平关系自动转戒备
-	static const FName GainReasons[GainNum] = { TEXT("Believers"), TEXT("Preachers"), TEXT("Unrest") };
+	static const FName GainReasons[GainNum] = { TEXT("Believers"), TEXT("Preachers") };
 	for (FCivilizationHandle Victim : Civs)
 	{
 		for (FCivilizationHandle Source : Civs)

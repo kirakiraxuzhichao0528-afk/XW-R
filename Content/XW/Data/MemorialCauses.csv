@@ -15,7 +15,6 @@ CityLost,Report,Yes,1,50,Military,Yes,No
 CityHeld,Memo,No,0,0,Memo,Yes,No
 WarDeclared,Report,Yes,1,40,Foreign,Yes,No
 CityDefected,Report,Yes,1,50,Routine,Yes,No
-Unrest,Report,Yes,1,40,Routine,Yes,No
 Omen,Report,No,0,0,Divine,Yes,No
 Thanks,Memo,No,0,0,Memo,Yes,No
 Promoted,Memo,No,0,0,Memo,Yes,No

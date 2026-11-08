@@ -43,7 +43,6 @@ XWCore/Private/World/Commands.cpp,XWHoldings::Spend,Purchase,Purchase
 XWCore/Private/World/Commerce.cpp,XWHoldings::Spend,AuctionFee,AuctionFee
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,Auction,Auction
 XWCore/Private/World/Commerce.cpp,XWHoldings::Transfer,AuctionFee,AuctionFee
-XWCore/Private/World/Commerce.cpp,XWNetwork::Add,Joy,Joy
 XWCore/Private/World/Dialogue.cpp,XWNetwork::Add,Dialogue,Dialogue
 XWCore/Private/World/Dialogue.cpp,XWNetwork::AddCount,FavorOwed,FavorOwed
 XWCore/Private/World/Diplomacy.cpp,XWHoldings::Transfer,Deal,Deal
@@ -164,9 +163,7 @@ XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Respect,Respect
 XWCore/Private/World/Memorials.cpp,XWNetwork::AddCount,FlatteryPaid,FlatteryPaid
 XWCore/Private/World/Memorials.cpp,XWNetwork::SetLabel,Leverage,GraftExposed
 XWCore/Private/World/Missionary.cpp,XWNetwork::Add,Dislike,PreachedOpenly
-XWCore/Private/World/Missionary.cpp,XWStances::AddFaith,Converted,Converted
 XWCore/Private/World/Missionary.cpp,XWStances::AddFaith,Kin,Kin
-XWCore/Private/World/Missionary.cpp,XWStances::AddFaith,PassiveSpread,PassiveSpread
 XWCore/Private/World/Missionary.cpp,XWStances::AddFaith,Preached,Preached
 XWCore/Private/World/Morale.cpp,XWNetwork::Add,?,
 XWCore/Private/World/Morale.cpp,XWNetwork::Add,BattleOver,BattleOver

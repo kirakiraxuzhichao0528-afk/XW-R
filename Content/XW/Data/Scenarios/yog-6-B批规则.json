@@ -46,19 +46,6 @@
   { "Check": "Downed", "Who": "开乙", "Is": false },
   { "Check": "Divinity", "Who": "开乙", "Above": 0.9, "Below": 1.1 },
 
-  { "Do": "SetFaith", "Who": "甲民1", "Civ": 1 },
-  { "Do": "SetFaith", "Who": "甲民2", "Civ": 1 },
-  { "Do": "SetFaith", "Who": "甲民3", "Civ": 1 },
-  { "Do": "EndTurn" },
-  { "Check": "Unrest", "City": "甲城", "Civ": 1 },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "Migrate", "City": "甲城", "Expect": "CapitalNoMigrate" },
-  { "Do": "EndTurn" },
-  { "Do": "EndTurn" },
-  { "Do": "EndTurn" },
-  { "Check": "Unrest", "City": "甲城", "Civ": 1 },
-  { "Check": "City", "City": "甲城", "Civ": 0 },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "Purge", "City": "甲城", "Expect": "Ok" },
-  { "Check": "Unrest", "City": "甲城", "Is": false },
   { "Check": "Conservation" }
  ]
 }

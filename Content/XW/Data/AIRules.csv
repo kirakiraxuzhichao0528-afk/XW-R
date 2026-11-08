@@ -41,7 +41,6 @@ Threshold,HousingLooseWeight,2,城主：住房不紧张时，每点住房值多�
 Threshold,WallBonus,80,城主：6 格内看得见敌人时，城墙类建筑另加的价值（2.0 落地 B0：产出 × 4 后同一把尺子，原 20，×4）
 Threshold,ProjectReserveMultiple,2,城主：项目要花的那种货币 ≥ 花费 × 这个倍数才挂
 Threshold,ResourceBonus,8,城主：买地时认得出的资源另加的价值（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）
-Threshold,PurgeMaxRatio,0.5,城主：信仰动荡时信新神的人占人口不超过这个比例就杀光，否则迁徙
 Threshold,OutworkPopulationRatio,4,普通人：每城同时在外面工作的人最多 ⌊人口 ÷ 这个数⌋
 Threshold,MinStayInCity,2,普通人：派工作时城里至少留几个市民
 Threshold,GarrisonStrengthPerLeaning,0.3,驻守（重做落地 1e-2c-2）：城里心向别国的人每人要 0.3 的驻军强度（畏惧每年淡忘 10%，稳态畏惧约 100 × 强度 ÷ 人数，到压服线 30 要 0.3）；不够时城边的本国人进城补，也不派驻守要留的人出城

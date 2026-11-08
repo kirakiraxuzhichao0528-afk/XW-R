@@ -224,12 +224,6 @@ struct FCity
 	/** 最近一次被打下时是从谁手里打下的（解放不能还给被打的那一方） */
 	FCivilizationHandle CapturedFrom;
 
-	/** 信仰动荡（ER-6-11e d）：主流变成了哪位神；空 = 没在动荡 */
-	FGodHandle UnrestGod;
-
-	/** 信仰动荡从哪一回合开始（满 `Faith.UnrestTurns` 没下令就按迁徙） */
-	int32 UnrestTurn = INDEX_NONE;
-
 	/** 这次攻城从哪一回合开始（城里的人第一次被敌对的人打；补完 C3c）；没在被攻 = INDEX_NONE。守住了、易主都清掉 */
 	int32 SiegeStartTurn = INDEX_NONE;
 
@@ -263,8 +257,6 @@ struct FCity
 		Ar << City.CapturedTurn;  // ER-6-11d d3-d —— SaveStateVersion 41 → 42
 		Ar << City.Methods;       // 第 5 步 5i —— 121 → 122
 		Ar << City.PacifyKind << City.PacifyUntil;          // 第 5 步 5k 怀柔 / 镇压 / 教化 —— 124 → 125
-		Ar << City.UnrestGod;     // ER-6-11e d —— SaveStateVersion 46 → 47
-		Ar << City.UnrestTurn;
 		Ar << City.FoundingCivilization;   // 玩家介入 A-1 —— SaveStateVersion 69 → 70
 		Ar << City.CapturedFrom;
 		Ar << City.ShelvedProduction;      // 玩家介入 A-8a —— SaveStateVersion 78 → 79

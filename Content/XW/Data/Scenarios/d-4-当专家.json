@@ -1,5 +1,5 @@
 {
- "Name": "d-4 当专家（d4）：甲城有祈祷殿（1 个工作位）、8 个市民；城周围两圈改成沙漠平地（耕地值 0）、甲金币清零（城主买不了地），总有人分不到地。先手动让甲民1 进祈祷殿工作（指令 WorkTile 写楼那一格，让出耕的地；2.0 落地 B5 当专家并进 WorkTile、离岗指令删了），他已经有信仰；甲解开皈依神启，其余市民没有信仰。打开规则兜底过一回合：甲民1 出来（让没有信仰的人来皈依），换一个没有信仰的人进楼；在楼里工作的不耕地",
+ "Name": "d-4 当专家（d4）：甲城有祈祷殿（1 个工作位）、8 个市民；城周围两圈改成沙漠平地（耕地值 0）、甲金币清零（城主买不了地），总有人分不到地。先手动让甲民1 进祈祷殿工作（指令 WorkTile 写楼那一格，让出耕的地；2.0 落地 B5 当专家并进 WorkTile、离岗指令删了），他已经有信仰，其余市民没有信仰。打开规则兜底过两回合：楼里一直有一个人在工作、在楼里工作的不耕地（皈依神启 2.0 落地 B6-2 删了：原来甲民1 要让位给没信仰的人）",
  "Systems": ["DRIVE.RuleAI", "LAND.Districts"],
  "Civs": 2,
  "FreshKnowledge": true,
@@ -54,7 +54,6 @@
   {"Do": "Cmd", "Who": "甲民1", "Verb": "WorkTile", "City": "甲城", "Tile": [5, 6]},
   {"Check": "ObsCity", "City": "甲城", "Specialists": 1, "SpecialistsWork": false},
   {"Do": "EndTurn"},
-  {"Check": "LogHas", "Verb": "WorkTile", "Source": "Rule", "Ok": true},
   {"Check": "ObsCity", "City": "甲城", "Specialists": 1, "SpecialistsWork": false},
   {"Check": "Faith", "Who": "甲民1", "Civ": 0},
   {"Do": "EndTurn"},

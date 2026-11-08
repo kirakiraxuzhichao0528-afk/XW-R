@@ -617,18 +617,6 @@ namespace
 			TrySubmit(World, MoveTemp(D));
 			break;
 		}
-		case EWorldEventKind::UnrestStarted:
-		{
-			if (!CityOfCiv(Event.City)) { break; }
-			FDraft D;
-			D.Cause = TEXT("Unrest");
-			D.Author = GovernorOf(World, Event.City);
-			D.Subject = D.Author;
-			D.Amount = 1.0f;
-			D.Args.Add(NodeArg(TEXT("City"), FNetNode::Of(Event.City)));
-			TrySubmit(World, MoveTemp(D));
-			break;
-		}
 		case EWorldEventKind::TaxYear:   // 年账（L4-4）：城主报这座城今年该交、交了多少；贪了的一定瞒（报的「该交」就是交了的数），只截留的按瞒意
 		{
 			if (Event.Civ != Civ || !PersonOfCiv(Event.Person) || Event.Person == King) { break; }

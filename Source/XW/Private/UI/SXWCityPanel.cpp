@@ -551,53 +551,6 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			Pass.bEnabled = Check.bOk;
 			Pass.Reason = Check.bOk ? FString() : Check.Text;
 		}
-
-		if (City->UnrestTurn != INDEX_NONE)
-		{
-			const FGod* God = World.GetGods().Find(City->UnrestGod);
-			Out.Defense.Add(XWText::Fmt(TEXT("CityPanel.Unrest"),
-				TEXT("God"), FText::FromString(God ? God->Name : FString(TEXT("?"))), TEXT("Turn"), XWText::Int(World.GetCurrentTurn() - City->UnrestTurn + 1), TEXT("Multiplier"), XWText::Num(World.FaithParams.YogUnrestYieldMultiplier, 1), TEXT("Identity"), XWText::Num(World.FaithParams.YogUnrestIdentityPerYear)));
-			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-			E.Page = 3;
-			SetGroup(E, TEXT("Unrest"));
-			E.Label = XWText::Str(TEXT("CityPanel.PurgeLabel"));
-			E.bHasCommand = true;
-			E.Command.Verb = ECommandVerb::Purge;
-			E.Command.Issuer = Obs.Issuer;
-			E.Command.City = Handle;
-			E.Confirm = XWText::Str(TEXT("CityPanel.PurgeConfirm"));
-			const FCommandResult Check = XWCommand::Check(World, E.Command);
-			E.bEnabled = Check.bOk;
-			E.Reason = Check.bOk ? FString() : Check.Text;
-
-			if (!City->bIsCapital)   // 首都不能迁徙（主角坐镇，B-b）；别的城可以
-			{
-				FXWCityPanelEntry& Go = Out.Entries.AddDefaulted_GetRef();
-				Go.Page = 3;
-				SetGroup(Go, TEXT("Unrest"));
-				Go.Label = XWText::Str(TEXT("CityPanel.MigrateLabel"));
-				Go.bHasCommand = true;
-				Go.Command.Verb = ECommandVerb::Migrate;
-				Go.Command.Issuer = Obs.Issuer;
-				Go.Command.City = Handle;
-				Go.Confirm = XWText::Str(TEXT("CityPanel.MigrateConfirm"));
-				const FCommandResult GoCheck = XWCommand::Check(World, Go.Command);
-				Go.bEnabled = GoCheck.bOk;
-				Go.Reason = GoCheck.bOk ? FString() : GoCheck.Text;
-			}
-
-			FXWCityPanelEntry& Wait = Out.Entries.AddDefaulted_GetRef();   // 先拖着 = 先不管（B-d）
-			Wait.Page = 3;
-			SetGroup(Wait, TEXT("Unrest"));
-			Wait.Label = XWText::Str(TEXT("CityPanel.PutOffLabel"));
-			Wait.bHasCommand = true;
-			Wait.Command.Verb = ECommandVerb::PutOff;
-			Wait.Command.Issuer = Obs.Issuer;
-			Wait.Command.Id = FName(*FString::Printf(TEXT("FaithUnrest|%s|%d"), *Handle.ToString(), City->UnrestTurn));
-			const FCommandResult WaitCheck = XWCommand::Check(World, Wait.Command);
-			Wait.bEnabled = WaitCheck.bOk;
-			Wait.Reason = WaitCheck.bOk ? FString() : XWText::Str(TEXT("CityPanel.AlreadyPutOff"));
-		}
 	}
 
 	// 区域页（E-7a）：每个区域一块（市中心在前）——格与「看位置」、相邻加成与明细、建筑（已建 / 在建 / 能排）、专家位；本城的构筑神迹另列
@@ -825,8 +778,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 		Out.Morale.Add(TEXT("  ") + XWText::Fmt(TEXT("CityPanel.MoraleJoy"), TEXT("Total"), XWText::Num(Am.GetTotal(), 1), TEXT("Required"), XWText::Num(Am.Required, 1),
 			TEXT("Joy"), XWText::Num(Am.GetShare() * World.SerenityParams.JoyPerAmenityShare, 1)));
 		const FCityCare Care = XWLoyalty::GetCityCare(Handle, World);
-		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleCare"), TEXT("Total"), XWText::Signed(Care.GetTotal(), 1), TEXT("Buildings"), XWText::Signed(Care.Buildings, 1), TEXT("Governance"), XWText::Signed(Care.Governance, 1),
-			TEXT("Unrest"), XWText::Signed(Care.FaithUnrest, 1)));
+		Out.Morale.Add(XWText::Fmt(TEXT("CityPanel.MoraleCare"), TEXT("Total"), XWText::Signed(Care.GetTotal(), 1), TEXT("Buildings"), XWText::Signed(Care.Buildings, 1), TEXT("Governance"), XWText::Signed(Care.Governance, 1)));
 		const FDefectionPoll Poll = XWLoyalty::Poll(Handle, World);
 		const FCivilization* LeanTo = World.GetEntities().FindCivilization(Poll.LeaningTo);
 		Out.Morale.Add(LeanTo

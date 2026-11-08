@@ -203,7 +203,6 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 		Civ.Name = XWText::Fmt(TEXT("Name.DefaultCiv"), TEXT("Index"), XWText::Int(CivIndex + 1));
 		Civ.StartTile = StartTile;
 
-
 		const FCivilizationHandle CivHandle = Entities.AddCivilization(MoveTemp(Civ));
 		XWHoldings::Set(*this, FHolder::Treasury(CivHandle), EYieldType::Gold, InitialTreasuryGold, TEXT("Start"));
 		Knowledge.InitializeCivilization(CivHandle, Width, Height);
@@ -264,7 +263,6 @@ void FXWWorld::InitializeFromGeneration(const FMapGenContext& Context,
 	// ⚠️ 必须在文明都建好之后 —— 绑定是双向的。
 	CreatePantheon(/*bBindToCivilizations*/ true);
 
-
 	RefreshAllKnowledge();
 }
 
@@ -308,7 +306,6 @@ void FXWWorld::InitializeNewGame(const FMapGenContext& Context)
 	// ⭐⭐ 造神谱 —— ⚠️ **不绑任何文明**（开局本来就没有文明）。
 	//    ⭐ 于是所有神都在场外，只有犹格在场。
 	CreatePantheon(/*bBindToCivilizations*/ false);
-
 
 	// 犹格不投呓语圈（玩家介入 A-2b，2026-10-08 用户定）：犹格文明只能由玩家操控，只从开局玩家选首都来（A-4），
 	// 世界里不会有人因为听犹格的呓语去建犹格文明；无头长跑里因此没有犹格文明。犹格这位神照旧在（清醒度、理性池、响动）
@@ -401,7 +398,6 @@ void FXWWorld::SetBirthPool(TArray<FAuthoredCharacter>&& Characters)
 	}
 }
 
-
 bool FXWWorld::TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance)
 {
 	if (BirthPoolCursor >= BirthPool.Num())
@@ -437,7 +433,6 @@ bool FXWWorld::TakeFromBirthPool(FPerson& OutPerson, FAppearance& OutAppearance)
 
 	return true;
 }
-
 
 /** 造亚当（2.0 落地 B1-8；原来写在 `InitializeNewGame` 里，挪出来给场景也能调） */
 void FXWWorld::SpawnAdam()
@@ -543,7 +538,6 @@ void FXWWorld::SpawnAdam()
 
 	XWAdam::SeedGuardians(*this);
 }
-
 
 /**
  * ⭐⭐ 开局造出这一局的神谱（M6.1）。
@@ -798,7 +792,6 @@ void FXWWorld::SyncPlayerGodReason()
 		God->Reason = ReasonPool.GetAvailable();
 	}
 }
-
 
 // ---------------------------------------------------------------------------
 // 移动
@@ -1172,8 +1165,6 @@ float FXWWorld::ReturnDivinityToGod(FPersonHandle PersonHandle, FGodHandle GodHa
 	return Returned;
 }
 
-
-
 bool FXWWorld::CanStandAt(FPersonHandle PersonHandle, int32 TileIndex) const
 {
 	const FPerson* Person = Entities.FindPerson(PersonHandle);
@@ -1522,7 +1513,6 @@ ECityPassResult FXWWorld::EnterCity(FPersonHandle PersonHandle)
 	return ECityPassResult::Ok;
 }
 
-
 /** 各城的视野加成（效果骨架 `VisionRadius`：格赫罗斯像，3d-7）；只记不为 0 的；Civ 不空时只算这个文明的城 */
 static TMap<FCityHandle, int32> GatherCitySight(const FXWWorld& World, FCivilizationHandle Civ = FCivilizationHandle())
 {
@@ -1740,7 +1730,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 		}
 	}
 
-
 	// --- 有人干活的格从效果骨架拿的格产出（5c：本神教义「海岸、湖泊格 +食物」这类，提供方是体制的方略与教义）---
 	//   地块自己的产出（地形、改良、改良表的 Effects）在 `FYieldTable::ComputeTileYields` 里已经算了；这里只加提供方给格的条目
 	if (const FCity* WorkedCity = Cities.Find(City))
@@ -1794,11 +1783,6 @@ FYields FXWWorld::ComputeCityYields(FCityHandle City) const
 			for (float& Value : Total.Values) { Value *= FMath::Max(0.0f, 1.0f - LoyaltyParams.ResistYieldPenalty * Resist); }
 		}
 
-		// 犹格文明的城信仰动荡拖着：全部产出受罚（玩家介入 B-b）
-		if (LoyaltyCity->UnrestGod.IsSet() && IsPlayerControlled(LoyaltyCity->Civilization))
-		{
-			for (float& Value : Total.Values) { Value *= FaithParams.YogUnrestYieldMultiplier; }
-		}
 	}
 
 	return Total;
@@ -1817,7 +1801,6 @@ FYields FXWWorld::ComputeCivilizationYields(FCivilizationHandle Civ) const
 
 	return Total;
 }
-
 
 // ---------------------------------------------------------------------------
 // 区域
@@ -1948,7 +1931,6 @@ bool FXWWorld::KillPerson(FPersonHandle PersonHandle, FPersonHandle Slayer, FNam
 	//      能被容纳的（特质）→ 转给杀死者；其余 → **掉在他死的那一格**；
 	//      ⚠️ 不在地图上就销毁，⭐ 而销毁会把理性还给犹格。
 	XWItems::DropAllOnDeath(*this, PersonHandle, Slayer);
-
 
 	// 理性之树（第一版落地 L5a-1，世界观总纲第五节）：有主信的神，灵魂走得到那位神的所在，理性按 `Reason.SoulToGodShare`（0.3）被它吸收、其余回到树上；
 	// 主信是犹格（犹格的理性就是池子）、没有主信、那位神已陨落的，理性回到树上。体内的神性消散（不散落，归于阿撒托斯）。
@@ -2192,10 +2174,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWDivinityFlow::TickGods(*this));   // 神自己恢复神性、信徒供奉；神性 0 的陨落（第一版落地 L5a-2）
 	XW_TICK(XWGaze::TickTurn(*this));   // 神注视：按神所爱的原始欲望积累注视度、到线就注视（重做落地 3c-2a）
 	XW_TICK(XWMissionary::TickPreaching(*this));   // 传教进度 +1、满了判定（ER-6-11e b；在战斗之后，这回合进入战斗的会被打断）
-	XW_TICK(XWMissionary::TickPassiveSpread(*this));   // 被动传播：10 格内的城按主流信仰施压（ER-6-11e c）
-	XW_TICK(XWMissionary::TickUnrest(*this));   // 主流信仰变了 → 信仰动荡 → 杀光 / 迁徙 / 到期易主（ER-6-11e d）
 	XW_TICK(XWCityDefense::TickSieges(*this));   // 城里的人脱战了、城还在手里 → 守住了城（补完 C3c）
-
 
 	XW_TICK(XWSequence::TickMythicForms(*this));   // 准神神话形态烧理性（响动 2026-11-07 删，D1-1）
 	XW_TICK(XWDisasters::TickTurn(*this));   // 灾害：洪水、旱灾、瘟疫的判定与传（回合 ② 全体结算，第一版落地 L7c）
@@ -2293,7 +2272,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	XW_TICK(XWProject::TickProjects(*this));
 	XW_TICK(XWSkillResearch::TickCopies(*this));   // 图纸抄本：进了没有这张图纸的国就用掉（第一版落地 L9c T1；项目之后：这回合抄出来的、上一回合买进来的都算）
 	XW_TICK(XWCommerce::TickTurn(*this));   // 供需系数年头回落；到了回合开拍卖会（L9c T2、T5；规则兜底这回合开头出的价算数）
-	XW_TICK(XWMissionary::TickConversion(*this));
 
 	// 术式槽（ER-6-11a d）：升了初阶、换了文明、表里删了的术式统一卸下
 	XW_TICK(XWSkillSlots::TickValidate(*this));
@@ -2357,7 +2335,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	//         ⚠️ 池子干了的时候，**后来出生的人盒子就真的小**
 	//         （见 `XWReason::DrawCapacityFromPool`）。
 }
-
 
 float FXWWorld::ComputeMaxMovement(const FPerson& Person) const
 {
@@ -2443,7 +2420,6 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 			// 平时一年 4 ~ 20 格、交战里按战斗移动力（2.0 落地 B5）；都加效果骨架 `Movement`
 			Person.MovementLeft = GetTurnMovement(Handle);
 			Person.AttacksLeft = CombatParams.AttacksPerTurn;   // ER-6-11d d1-b
-
 
 			if (!Person.IsOnMap() || Person.Rank >= ESequenceRank::Angel) { return; }   // 城里的人、飞行的不管
 			const FTile& Tile = GetMap().GetTile(Person.TileIndex);

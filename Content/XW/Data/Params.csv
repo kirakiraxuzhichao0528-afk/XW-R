@@ -203,24 +203,12 @@ Faith,PreachFriendsLine,20,结交熟人：喜爱或信任到这个才劝得动
 Faith,PreachAlmsPct,20,传教的做法「施舍」（规划网里一次花 30 金币）：布道 +百分之几
 Faith,PreachAlmsPoorPct,50,施舍：城里心气不安及以下再 +百分之几
 Faith,MissionYears,1.5,传教要几年（按一年几回合换成回合、向上取整：一年 4 回合 = 6 回合；期间移动、出手、进入战斗都打断，进度清零；第一版落地 L2a-7 由「3 回合」改成按年写，用户定）
-Faith,PassiveRadius,10,被动传播：几格内（市中心之间）的其他城受压（本国的城也施压；照文明6）
-Faith,PassiveWeightMajority,1,被动传播权重：有主流信仰的城（三档取最高、不叠加）
-Faith,PassiveWeightHolySite,2,被动传播权重：有圣地的城
-Faith,PassiveWeightHolyCity,4,被动传播权重：圣城（= 首都）
-Faith,PassiveWeightPerTradeRoute,0.5,被动传播：两城之间每条商路再加多少
-Faith,PassiveFaithPerYear,0.5,被动传播（本国的城也施压，首都拉回本国神）：每年每点压力给城里不信这位神的人加多少信仰度，按回合摊（第一版落地 L5c 由 2 降到 0.5，用户定：城的压力只当背景）
-Faith,PassiveFaithCap,30,被动传播只推到这么多为止（L9c 第三轮 3-3 由 40 降：要低于信仰线 Stances.FaithLine；L5c：背景压力推不过信仰线，改信靠人传人或传教，Q-100）
 Faith,KinFaithPerYear,12,人传人（L5c，每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个），只算同城或同族群
 Faith,KinLoverMultiplier,2,人传人：爱人（恋人、挚爱）、配偶那一份再 × 这个
 Faith,OwnFaithShield,200,人传人：已经主信别的神的，推的那份 ×（1 − 对主信的神的信仰度 ÷ 这个）
 Faith,OracleDoneFaith,3,神谕办成（L5c）：那座城的人对这位神信仰度 +
 Faith,OracleDoneDread,5,神谕办成：那座城的人对这位神畏惧 +（敬畏 L9c 关系网络 D 组并进畏惧）
 Faith,OfferDread,5,目睹献上：同城的人对受献的神恐惧 +
-Faith,PassiveIdentityPull,0.5,被动传播的认同牵引：加的信仰度 ×（1 + 这个 × 对那位神所在文明的认同 ÷ 100）（重做落地 1h，5c 改成乘在加的点数上）
-Faith,ConversionFaithPerYear,24,皈依神启：没信仰的圣地专家每年对本国主神的信仰度加多少，按回合摊，到信仰线改信（L9c 第三轮 3-3 由 18 改，约 1.7 年；L2a-7 由「每回合 9」改成按年写）
-Faith,UnrestYears,1.5,信仰动荡几年没下令就按迁徙（主流信仰变成别的神之后；按一年几回合换成回合、向上取整，一年 4 回合 = 6 回合；L2a-7 由「3 回合」改成按年写）；犹格文明的城不到期
-Faith,YogUnrestYieldMultiplier,0.5,犹格文明的城信仰动荡期间全部产出乘多少（拖着受罚；玩家介入 B-b，占位）
-Faith,YogUnrestIdentityPerYear,10,犹格文明的城信仰动荡期间，本城的人对本国认同每年再扣多少（B-b；重做落地 1e-2b 由每回合忠诚度 5 改来）
 Promotion,TierCoverage,1 | 2 | 3 | 4 | 4 | 4,吃一件安抚物给它四维排序的前几项：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（资源表 §三）
 Promotion,TierStoredReason,10 | 20 | 40 | 80 | 160 | 320,安抚物各品级凝固的理性：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话（掷出来时从犹格池划，吃掉全额进理性容量；L9c-E1 从代码挪来；L9c 神性与理性用户定各档 × 2）
 Promotion,TierHeadBonus,20 | 20 | 20 | 20 | 24 | 28,吃一件安抚物给首项多少（原始值，× 成长）：普通 | 优秀 | 无暇 | 完美 | 传说 | 神话
@@ -284,7 +272,6 @@ Diplomacy,WearinessDespairSurpriseWar,15,突袭宣战：宣战方本国的人绝
 Diplomacy,WearinessDespairPerWarTurn,4,自己宣的仗每打一回合，本国的人绝望加多少（几场仗叠加；回落靠心境的淡忘）（2.0 落地 B0：一回合一年，原 1，×4）
 Diplomacy,FrictionPerBeliever,0.4,信仰摩擦：本国城里每有 1 个信对方神的人，每回合涨多少（外交 w2b）（2.0 落地 B0：一回合一年，原 0.1，×4）
 Diplomacy,FrictionPerPreacher,4,信仰摩擦：对方每有 1 个人正在本国城传教，每回合涨多少（2.0 落地 B0：一回合一年，原 1，×4）
-Diplomacy,FrictionPerUnrestCity,12,信仰摩擦：本国每有 1 座城因对方的神在信仰动荡，每回合涨多少（2.0 落地 B0：一回合一年，原 3，×4）
 Diplomacy,FrictionRetain,0.8145,信仰摩擦每回合留下几成（先乘再加这回合涨的；来源一直在就停在 涨的 ÷ (1 − 这个数)）（2.0 落地 B0：一回合一年，原 0.95，4 次方）
 Diplomacy,FrictionGuardLine,20,信仰摩擦第一道线：过了和平自动转戒备；任一方向在线上都解不了戒备
 Diplomacy,FrictionHolyWarLine,50,信仰摩擦第二道线：过了本国的王能宣圣战（不用戒备满几回合、不用拓疆）

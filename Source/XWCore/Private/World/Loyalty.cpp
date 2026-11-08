@@ -278,10 +278,6 @@ FCityCare GetCityCare(FCityHandle CityHandle, const FXWWorld& World)
 	if (!City) { return Care; }
 	Care.Governance = XWOffices::GetSeatEffect(CityHandle, TEXT("IdentityPerYear"), World);   // 职位给的「本城认同」，按任职者缩放（5f 起在职位表，也在骨架里，这里只拆出来显示）
 	Care.Buildings = XWModifiers::Apply(World, FModifierTarget::OfCity(CityHandle), TEXT("IdentityPerYear"), 0.0f) - Care.Governance;   // 效果骨架的其余来源：旧日方尖碑（3d-3）、教义（5c）、体制整体效果（5d-1）
-	if (World.IsPlayerControlled(City->Civilization) && City->UnrestGod.IsSet())   // 犹格的城信仰动荡拖着（B-b）
-	{
-		Care.FaithUnrest = -World.FaithParams.YogUnrestIdentityPerYear;
-	}
 	return Care;
 }
 
@@ -443,8 +439,7 @@ void TickYearJudge(FXWWorld& World)
 		// 本国的照料（每年）
 		const FCityCare Care = GetCityCare(CityHandle, World);
 		const TPair<const TCHAR*, float> Cares[] = {
-			{ TEXT("Buildings"), Care.Buildings }, { TEXT("Governance"), Care.Governance },
-			{ TEXT("FaithUnrest"), Care.FaithUnrest } };
+			{ TEXT("Buildings"), Care.Buildings }, { TEXT("Governance"), Care.Governance } };
 
 		const TArray<FPersonHandle> People = City->Citizens;
 		for (FPersonHandle H : People)

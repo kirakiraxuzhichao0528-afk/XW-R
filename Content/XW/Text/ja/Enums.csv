@@ -557,7 +557,6 @@ Enum.EPreachResult.NotEligible,怪物、文明や信仰のない人は布教で�
 Enum.EPreachResult.NotOnMap,地図上に立つ必要がある
 Enum.EPreachResult.NotUnlocked,文明はまだ布教できない
 Enum.EPreachResult.Ok,布教を始める
-Enum.EPreachResult.OwnCity,布教できるのは他の文明の都市だけ
 Enum.EProductionItemType.Building,建物
 Enum.EProductionItemType.Default,不明
 Enum.EProductionItemType.Project,プロジェクト

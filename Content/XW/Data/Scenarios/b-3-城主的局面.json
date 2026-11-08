@@ -34,7 +34,6 @@
   { "Check": "ObsCity", "City": "甲城", "Person": "乙兵", "Seen": true },
   { "Check": "ObsCity", "City": "甲城", "DistrictSite": "Monument" },
   { "Check": "ObsCity", "City": "甲城", "Unavailable": "Raze", "Has": false },
-  { "Check": "ObsCity", "City": "甲城", "Unavailable": "Purge", "Has": false },
   { "Check": "ObsCity", "City": "甲城", "Unavailable": "StopProject", "Has": false },
   { "Check": "ObsCity", "City": "甲城", "Unavailable": "CityAttack", "Code": "CityCannotShoot" },
   { "Check": "ObsCity", "City": "甲城", "Craft": false },

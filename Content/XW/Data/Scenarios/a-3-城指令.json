@@ -41,8 +41,6 @@
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "CityAttack", "City": "甲城", "Tile": [ 6, 6 ], "ExpectFail": true },
   { "Do": "Cmd", "Who": "甲王", "Verb": "Raze", "City": "甲城", "Expect": "Capital" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "Purge", "City": "甲城", "Expect": "NotInUnrest" },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "Migrate", "City": "甲城", "Expect": "NotInUnrest" },
 
   { "Do": "Cmd", "Who": "甲王", "Verb": "OpenTradeRoute", "City": "甲城", "TargetCity": "乙城" },
   { "Check": "CmdLog", "Who": "甲王", "Verb": "OpenTradeRoute", "Code": "Ok", "Role": "City" },

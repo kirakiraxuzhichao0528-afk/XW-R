@@ -254,8 +254,6 @@ struct FCityObservation
 	FPersonHandle Defender;
 	FPersonHandle Shooter;
 	bool bCanShoot = false;
-	FGodHandle UnrestGod;
-	int32 UnrestTurn = INDEX_NONE;
 	TArray<FItemHandle> Vault;
 	TArray<FObservedCitizen> Citizens;
 
@@ -289,7 +287,6 @@ struct FCitySummary
 	FString LeaningTo;
 	float DefectShare = 0.0f;
 	FString SerenityLevel;
-	bool bUnrest = false;
 	bool bEngaged = false;
 	/** 队列第一项的说明；空 = 队列是空的 */
 	FString QueueHead;

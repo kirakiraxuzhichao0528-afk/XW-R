@@ -281,8 +281,6 @@ namespace
 		Out.Add(C);
 	}
 
-
-
 	/**
 	 * 外交第一版（用户 2026-10-04 定）：不宣战、不戒备；交战中厌战过线就提议和；
 	 * 对方提议和：不是自己宣的仗就同意，自己宣的厌战过线才同意，否则拒绝；
@@ -681,25 +679,6 @@ namespace
 			if (Def->CostYield != EYieldType::Num && Have < Cost * Times) { continue; }
 			Order(Out, C, XWText::Fmt(TEXT("Rule.Why.Project"), TEXT("Project"), FText::FromString(Def->DisplayName),
 				TEXT("Yield"), FText::FromString(Def->CostYield == EYieldType::Num ? XWText::Str(TEXT("Rule.Why.Free")) : FString(GetYieldName(Def->CostYield))), TEXT("Have"), XWText::Num(Have), TEXT("Cost"), XWText::Num(Cost), TEXT("Times"), XWText::Num(Times)));
-		}
-	}
-
-	/** 信仰动荡：信新神的人不超过人口的一定比例就杀光（保住城），否则迁徙（用户定甲） */
-	void DecideUnrest(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, TArray<FXWCommand>& Out)
-	{
-		if (!Obs.UnrestGod.IsSet() || Obs.Population <= 0) { return; }
-		int32 Converted = 0;
-		for (FPersonHandle H : City.Citizens)
-		{
-			const FPerson* P = World.GetEntities().FindPerson(H);
-			if (P && P->MainGod == Obs.UnrestGod) { ++Converted; }
-		}
-		const float Ratio = (float)Converted / Obs.Population;
-		const bool bPurge = Ratio <= XWAIRules::GetThreshold(TEXT("PurgeMaxRatio"));
-		const FXWCommand* C = Obs.Actions.FindByPredicate([bPurge](const FXWCommand& X) { return X.Verb == (bPurge ? ECommandVerb::Purge : ECommandVerb::Migrate); });
-		if (C)
-		{
-			Order(Out, *C, XWText::Fmt(TEXT("Rule.Why.Unrest"), TEXT("Converted"), XWText::Int(Converted), TEXT("Population"), XWText::Int(Obs.Population), TEXT("Choice"), FText::FromString(bPurge ? XWText::Str(TEXT("Rule.Why.Purge")) : XWText::Str(TEXT("Rule.Why.Migrate")))));
 		}
 	}
 
@@ -1266,7 +1245,6 @@ namespace
 			Add(TEXT("Production"), [](FGovernorTreeContext& X) { DecideProduction(X.World, X.Obs, X.City, X.HasThreat(), X.Out); }, TEXT("AITree.Governor.Production"));
 			Add(TEXT("Purchase"), [](FGovernorTreeContext& X) { DecidePurchase(X.Obs, X.HasThreat(), X.Out); }, TEXT("AITree.Governor.Purchase"));
 			Add(TEXT("Projects"), [](FGovernorTreeContext& X) { DecideProjects(X.World, X.Obs, X.Civ, X.Out); }, TEXT("AITree.Governor.Projects"));
-			Add(TEXT("UnrestOrders"), [](FGovernorTreeContext& X) { DecideUnrest(X.World, X.Obs, X.City, X.Out); }, TEXT("AITree.Governor.UnrestOrders"));
 			Add(TEXT("TradeRoute"), [](FGovernorTreeContext& X) { DecideTradeRoute(X.World, X.Obs, X.City, X.Rand, X.Out); }, TEXT("AITree.Governor.TradeRoute"));
 			Add(TEXT("Craft"), [](FGovernorTreeContext& X) { DecideCraft(X.World, X.Obs, X.City, X.Civ, X.Out); }, TEXT("AITree.Governor.Craft"));
 			Add(TEXT("CityAttack"), [](FGovernorTreeContext& X)
@@ -1288,7 +1266,6 @@ void DecideGovernor(const FXWWorld& World, const FCityObservation& Obs, FRandomS
 	FGovernorTreeContext Context{ World, Obs, *City, *Civ, Rand, OutOrders, Skip, {} };
 	XWAITree::Run(EAITreeKind::Governor, &Context);
 }
-
 
 // ---------------- 普通人（第 d 步） ----------------
 
@@ -2739,7 +2716,7 @@ namespace
 	}
 
 	/**
-	 * 离 Origin「传教最远距离」格内、能去传的别国城，从近到远取第一个有落脚格的：这个文明见过那座城；不跳过的话，
+	 * 离 Origin「传教最远距离」格内、能去传的城（本国城里还有不信本国主神的人也算，2.0 落地 B6-3），从近到远取第一个有落脚格的：别国的城要这个文明见过；不跳过的话，
 	 * 正在交战的国家（第 f 步）、本文明承诺过不对它传教的国家都不去。落脚格 = 城周围一格里见过的、站得上去的、没别人站着的、
 	 * 离看得见的敌人「遇敌回撤距离」+ 1 格以外的、带上本人从 Starts 走得到的（不让进的领土走不进去）
 	 */
@@ -2759,11 +2736,17 @@ namespace
 		for (FCityHandle H : All)   // 注册表序：同距离取先登记的
 		{
 			const FCity* City = World.GetCities().Find(H);
-			if (!City || H == Except || !City->Civilization.IsSet() || City->Civilization == CivHandle) { continue; }
-			if (!Knowledge->IsExplored(City->CenterTile)) { continue; }
-			if (XWRelations::IsAtWar(World.GetEntities(), CivHandle, City->Civilization)) { continue; }   // 打仗归第 f 步
-			const FCivilizationHandle Owner = City->Civilization;
-			if (XWDiplomacy::HasAgreement(World, CivHandle, Owner, EDealItemKind::NoPreachPromise)) { continue; }   // 承诺过不传：去了就违约
+			if (!City || H == Except || !City->Civilization.IsSet()) { continue; }
+			if (City->Civilization == CivHandle)   // 本国的城也传（2.0 落地 B6-3）：城里还有不信本国主神的人才去
+			{
+				if (!City->Citizens.ContainsByPredicate([&World, Civ](FPersonHandle C) { const FPerson* Q = World.GetEntities().FindPerson(C); return Q && !Q->IsMonster() && Q->MainGod != Civ->PrimaryGod; })) { continue; }
+			}
+			else
+			{
+				if (!Knowledge->IsExplored(City->CenterTile)) { continue; }
+				if (XWRelations::IsAtWar(World.GetEntities(), CivHandle, City->Civilization)) { continue; }   // 打仗归第 f 步
+				if (XWDiplomacy::HasAgreement(World, CivHandle, City->Civilization, EDealItemKind::NoPreachPromise)) { continue; }   // 承诺过不传：去了就违约
+			}
 			const int32 Distance = World.GetGrid().GetDistance(Origin, City->CenterTile);
 			if (Distance > Range) { continue; }
 			Candidates.Add({ H, INDEX_NONE, Distance });
@@ -2876,7 +2859,7 @@ namespace
 		}
 		const FCity* Target = World.GetCities().Find(Job.TargetCity);
 		const FCivilizationHandle Owner = Target ? Target->Civilization : FCivilizationHandle();
-		const bool bInvalid = !Target || !Owner.IsSet() || Owner == P.Civilization || XWRelations::IsAtWar(World.GetEntities(), P.Civilization, Owner)
+		const bool bInvalid = !Target || !Owner.IsSet() || (Owner != P.Civilization && XWRelations::IsAtWar(World.GetEntities(), P.Civilization, Owner))   // 本国的城也能传（2.0 落地 B6-3）
 			|| XWDiplomacy::HasAgreement(World, P.Civilization, Owner, EDealItemKind::NoPreachPromise);
 		if (bSwitch || bInvalid)
 		{
@@ -4019,7 +4002,7 @@ namespace
 	 * 净收益 = 专家值 −「机会」（他耕的那格与空着的最好一格取高）≥「当专家最低净收益」，从地里抽人还要抽完净食物 ≥ 0。没人合适返回空
 	 */
 	FPersonHandle FindStaff(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, const FCivilization& Civ, FPersonHandle King,
-		float Value, bool bFaithlessOnly, const TSet<FPersonHandle>& Skip, FString& OutWhy)
+		float Value, const TSet<FPersonHandle>& Skip, FString& OutWhy)
 	{
 		FPersonHandle Pick;
 		float PickTile = TNumericLimits<float>::Max();
@@ -4029,7 +4012,7 @@ namespace
 			const FPerson* P = World.GetEntities().FindPerson(H);
 			if (!P || H == XWGovernor::GetGovernor(World, City) || H == King || P->IsIncapacitated() || Skip.Contains(H) || P->bPostLocked) { continue; }   // 锁了岗的不挪（L9c 神授）
 			if (!XWLifeStage::IsAdult(*P) || XWErrands::IsOccupied(World, H)) { continue; }   // 未成年、在办历练的不接这条令（L9c 年龄链条，2026-10-30 用户定：替 AI 挑人下个人指令的地方一律跳过未成年）
-			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || (bFaithlessOnly && P->MainGod.IsSet())) { continue; }
+			if (World.GetDistricts().GetSpecialistDistrict(H).IsSet()) { continue; }
 			const int32* Work = City.WorkAssignments.Find(H);
 			const float V = Work ? TileValue(World, *Work, Civ) : -1.0f;
 			if (V < PickTile) { Pick = H; PickTile = V; PickWork = Work ? *Work : INDEX_NONE; }
@@ -4152,7 +4135,6 @@ namespace
 		if (!Civ) { return; }
 		const float MinGain = XWAIRules::GetThreshold(TEXT("SpecialistMinNetGain"));
 		const FPersonHandle King = World.GetKingOf(CivHandle);
-		const bool bConvert = Civ->PrimaryGod.IsSet() && XWProgress::IsUnlocked(EUnlockType::Other, TEXT("ConvertFaithless"), Civ->Progress, World.GetTrees());
 		TArray<FCityHandle> Cities;
 		World.GetCities().GetCitiesOf(CivHandle, Cities);
 		for (FCityHandle CityHandle : Cities)   // 注册表序：确定
@@ -4169,34 +4151,15 @@ namespace
 				const bool bServe = IsServePost(World, DH);
 				const FBuildingDef* PostDef = XWBuilding::Find(World.GetDistricts().Find(DH)->Building);
 				const float Value = PostValues[DH];
-				const bool bConvertHere = bConvert && bServe;   // 皈依神启：祈祷殿先给没有信仰的人
 
-				// 每个圣地留 1 个位给没主信的人（L9c 第三轮 3-3 乙）：专家里没有没主信的、位子全被等侍奉的人占着、城里又有没主信的人能来，最后一个等侍奉的让出来
-				auto HasFaithlessStaff = [&World](FDistrictHandle D)
-				{
-					return World.GetDistricts().Find(D)->Workers.ContainsByPredicate([&World](FPersonHandle S) { const FPerson* X = World.GetEntities().FindPerson(S); return X && !X->MainGod.IsSet(); });
-				};
-				FPersonHandle YieldToFaithless;
-				if (bConvertHere && !HasFaithlessStaff(DH) && World.GetDistricts().GetFreeSpecialistSlots(DH) == 0)
-				{
-					const TArray<FPersonHandle>& Now = World.GetDistricts().Find(DH)->Workers;
-					const FCity* City = World.GetCities().Find(CityHandle);
-					FString Unused;
-					if (City && Now.Num() > 0 && !Now.ContainsByPredicate([&World](FPersonHandle S) { return !NeedsService(World, S); })
-						&& FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Unused).IsSet())
-					{
-						YieldToFaithless = Now.Last();
-					}
-				}
-
-				// 离岗：空着的好地比当专家强；或圣地的专家已经有信仰、又有没信仰的人能接替
+				// 离岗：空着的好地比当专家强（皈依神启 2.0 落地 B6-2 删）
 				const TArray<FPersonHandle> Staff = World.GetDistricts().Find(DH)->Workers;
 				for (FPersonHandle H : Staff)
 				{
 					const FCity* City = World.GetCities().Find(CityHandle);
 					const FPerson* P = World.GetEntities().FindPerson(H);
 					if (!City || !P || P->bPostLocked) { continue; }   // 锁了岗的不离岗（L9c 神授）
-					if (bServe && NeedsService(World, H) && H != YieldToFaithless) { continue; }   // 侍奉还没满：不离岗（L8c6-5），留给没主信的那一位除外
+					if (bServe && NeedsService(World, H)) { continue; }   // 侍奉还没满：不离岗（L8c6-5）
 					if ((bServe || IsCultivatePost(World, DH)) && IsBishopCandidate(World, H)) { continue; }   // 主教候选在修行岗、圣地凝聚，不离岗（L9c 神性与理性排岗）
 					FString Why;
 					int32 FreeTile = INDEX_NONE;
@@ -4204,13 +4167,6 @@ namespace
 					if (Free - Value >= MinGain)
 					{
 						Why = XWText::Fmt(TEXT("Rule.Why.TileBetter"), TEXT("Free"), XWText::Num(Free, 1), TEXT("Value"), XWText::Num(Value, 1));
-					}
-					else if (bConvertHere && P->MainGod.IsSet())
-					{
-						FString Unused;
-						TSet<FPersonHandle> Skip = LeftThisTurn;
-						Skip.Add(H);
-						if (FindStaff(World, CityHandle, *City, *Civ, King, Value, true, Skip, Unused).IsSet()) { Why = XWText::Str(TEXT("Rule.Why.LetUnbelieverConvert")); }
 					}
 					if (Why.IsEmpty()) { continue; }
 					bool bLeft = false;
@@ -4237,11 +4193,10 @@ namespace
 					const FCity* City = World.GetCities().Find(CityHandle);
 					if (!City) { break; }
 					FString Why;
-					FPersonHandle Pick = bConvertHere && !HasFaithlessStaff(DH) ? FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why) : FPersonHandle();   // 留给没主信的那一位先（L9c 第三轮 3-3 乙）
+					FPersonHandle Pick;
 					if (!Pick.IsSet() && (bServe || IsCultivatePost(World, DH))) { Pick = FindCultivator(World, *City, King, LeftThisTurn, bServe); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Cultivate")); } }   // 主教候选先进修行岗、圣地；求注视、主神爱侍奉的先进圣地（L9c 神性与理性）
 					if (!Pick.IsSet() && bServe) { Pick = FindServant(World, *City, King, LeftThisTurn); if (Pick.IsSet()) { Why = XWText::Str(TEXT("Rule.Why.Serve")); } }   // 只差侍奉的人先（L8c6-5）
-					if (!Pick.IsSet() && bConvertHere) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, true, LeftThisTurn, Why); }
-					if (!Pick.IsSet()) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, false, LeftThisTurn, Why); }
+					if (!Pick.IsSet()) { Pick = FindStaff(World, CityHandle, *City, *Civ, King, Value, LeftThisTurn, Why); }
 					if (!Pick.IsSet()) { break; }
 					FXWCommand C;
 					C.Verb = ECommandVerb::WorkTile;   // 进楼工作（2.0 落地 B5）
@@ -5345,11 +5300,6 @@ namespace
 	}
 
 	// ---- 办神谕（L9c 神谕过期，2026-10-30 用户定乙：小队按种类去办；神选自己办）----
-
-
-
-
-
 
 	/** 派人树的叶子：原来的函数原样调用；「做成」= 这一步下了至少一条令（g6b 的「精英照大模型的答案派」2026-10-29 删了） */
 	struct FDispatchLeaves

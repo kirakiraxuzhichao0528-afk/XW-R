@@ -27,36 +27,8 @@ struct FFaithParams
 	/** 传教要几年（换成回合按 `Aging.TurnsPerYear`，向上取整；第一版落地 L2a-7 由「3 回合」改成按年写，用户定） */
 	float MissionYears;
 
-	// --- 被动传播（e-c）---
-
-	/** 几格内（市中心之间）的别文明的城受压 */
-	int32 PassiveRadius;
-	/** 施压城的权重（三档取最高、不叠加）：有主流 / 有圣地 / 圣城（首都） */
-	float PassiveWeightMajority;
-	float PassiveWeightHolySite;
-	float PassiveWeightHolyCity;
-	/** 两城之间每条商路再加多少 */
-	float PassiveWeightPerTradeRoute;
-	/** 每年每点压力给城里不信这位神的人加多少信仰度（每回合 = 这个 ÷ `Aging.TurnsPerYear`；L2a-7 由「每回合 1」改成按年写） */
-	float PassiveFaithPerYear;
-	/** 认同牵引（1h，5c 改成乘在加的点数上）：×（1 + 这个 × 对那位神所在文明的认同 ÷ 100） */
-	float PassiveIdentityPull;
-
-	/** 皈依神启（1h）：没信仰的圣地专家每年对本国主神的信仰度加多少（每回合 = 这个 ÷ `Aging.TurnsPerYear`；L2a-7 按年写） */
-	float ConversionFaithPerYear;
-
-	/** 信仰动荡几年没下令就按迁徙（e-d；换成回合向上取整，L2a-7 按年写）；犹格文明的城不设到期（玩家介入 B-b） */
-	float UnrestYears;
-
-	/** 犹格文明的城信仰动荡期间：全部产出乘这个数（B-b，占位） */
-	float YogUnrestYieldMultiplier;
-	/** 同上，本城的人对本国认同每年再扣多少（B-b；重做落地 1e-2b 由每回合忠诚度改来） */
-	float YogUnrestIdentityPerYear;
-
 	// --- 第一版落地 L5c：四条路的分量 ---
 
-	/** 被动传播只推到这么多为止（背景压力推不过 50，改信要靠人传人或传教，第一版落地 L5c） */
-	float PassiveFaithCap = 40.0f;
 	/** 人传人（每年年头）：信仰度 + Σ（他在乎的人里主信这位神的：在乎度 ÷ 100 × 这个）；爱人、配偶再 × `KinLoverMultiplier`；只算同城 */
 	float KinFaithPerYear = 8.0f;
 	float KinLoverMultiplier = 2.0f;
@@ -77,11 +49,6 @@ struct FFaithParams
 	float OfferDread = 5.0f;
 };
 
-/** 对信仰动荡下令的结果（e-d） */
-enum class EUnrestOrderResult : uint8 { Ok = 0, NoCity, NotInUnrest, Num };
-
-XWCORE_API const TCHAR* GetUnrestOrderResultName(EUnrestOrderResult Result);
-
 /** 开始传教失败的原因（e-b） */
 enum class EPreachResult : uint8
 {
@@ -92,7 +59,6 @@ enum class EPreachResult : uint8
 	NotEligible,     // 怪物、失控者、没文明或没信仰
 	NotUnlocked,     // 文明还没解开「秘传」（规则 Missionary）
 	NoCity,
-	OwnCity,         // 只能对别的文明的城
 	NotAdjacent,     // 要站在城周围一格
 	AlreadyActed,    // 这回合已经行动过（攻击次数不满）
 
@@ -151,54 +117,14 @@ namespace XWMissionary
 	/** 城的主流信仰（e-c；1h 起按信仰度）：每位神的分 = 主信它的人对它的信仰度之和，最高的那位；并列第一或没人信 → 空 */
 	XWCORE_API FGodHandle GetMajorityGod(const FXWWorld& World, FCityHandle City);
 
-	/** 一座城向别的城施压的权重（e-c）：主流 1 / 有圣地 2 / 圣城 4 取最高，再加效果骨架「被动传播权重」、两城之间每条商路 0.5；没有主流 → 0 */
-	XWCORE_API float GetPassiveWeight(const FXWWorld& World, FCityHandle From, FCityHandle To);
-
 	/**
-	 * 被动传播（e-c，每回合结算、接在传教之后；5c 改成不掷骰、加信仰度）：每座城把 `PassiveRadius` 格内其他城（本国的也算）的压力按主流神合计；
-	 * 每位有压力的神，给城里不信它的每个人加 `GetPassiveGain` ×（1 + `PassiveIdentityPull` × 对那位神所在文明的认同 ÷ 100）÷ 抵御 点信仰度，
-	 * 到 50 而且最高的就改信（借 Unciv：压力累积，谁压力大谁涨得快）。主流信仰先对所有城取好快照。@return 这回合转了几个人
-	 */
-	XWCORE_API int32 TickPassiveSpread(FXWWorld& World);
-
-	/**
-	 * 人传人（第一版落地 L5c，每年年头、立场的年度结算之前）：每个人对每位神，信仰度 + Σ（同城或同族群里他在乎的、主信这位神的人：
+	 * 人传人（第一版落地 L5c，每年年头、立场的年度结算之前）：每个人对每位神，信仰度 + Σ（同城里他在乎的、主信这位神的人（族群 B1-11 删，2.0 落地 B6-4 核过）：
 	 * 在乎度 ÷ 100 × `KinFaithPerYear`；爱人、配偶 × `KinLoverMultiplier`）；
 	 * 推的是别的神时 ×（1 − 他对主信的神的信仰度 ÷ `OwnFaithShield`）。先算完再一起加（不受先后影响），到 50 而且最高由立场改信。返回转了几个人
 	 */
 	XWCORE_API int32 TickKinFaith(FXWWorld& World);
 
-	/**
-	 * 皈依神启（2026-09-26；1h 从区域项目挪来、改成信仰度累积）：研出「ConvertFaithless」的文明，城里**没有信仰**的人在圣地当专家，
-	 * 每回合对本国主神的信仰度 + `ConversionFaithPerYear` ÷ 一年几回合，
-	 * 到 50 且是最高的那位就改信（立场 `XWStances::AddFaith`）。@return 这一回合皈依了几个人
-	 */
-	XWCORE_API int32 TickConversion(FXWWorld& World);
-
-	/** 这座城被动传播的半径：`PassiveRadius` + 效果骨架「被动传播半径」（教义 · 捎信、涨潮） */
-	XWCORE_API int32 GetPassiveRadius(const FXWWorld& World, FCityHandle From);
-
-	/** 受压城里一位神每回合给每人加的信仰度（还没乘认同牵引、除抵御）：权重 × `PassiveFaithPerYear` ÷ 一年几回合；本国神再 ×（1 + 效果骨架「本国神的被动传播」%）（5c） */
-	XWCORE_API float GetPassiveGain(const FXWWorld& World, FCityHandle Target, FGodHandle God, float Weight);
-
 	/** 这个人传教要几回合：`MissionYears` 换成回合（向上取整）+ 效果骨架「传教回合」（教义 · 火种），至少 1 */
 	XWCORE_API int32 GetMissionTurns(const FXWWorld& World, FPersonHandle Person);
 
-	/** 信仰动荡几回合没下令就按迁徙：`UnrestYears` 换成回合（向上取整），至少 1 */
-	XWCORE_API int32 GetUnrestTurns(const FXWWorld& World);
-
-	/**
-	 * 信仰动荡（e-d，每回合结算、接在被动传播之后）：主流变成别的神、且那位神有文明 → 进入动荡（记神与回合）；
-	 * 动荡中主流变回本国神 → 结束；主流又换成第三位神 → 改记那位、重新计时；满 `GetUnrestTurns` 回合没下令 → 按迁徙（犹格文明的城不到期，拖着受罚，B-b）。
-	 */
-	XWCORE_API void TickUnrest(FXWWorld& World);
-
-	/** 杀光（e-d）：城里信动荡那位神的人全部处死，动荡结束，城不易主 */
-	XWCORE_API EUnrestOrderResult Purge(FXWWorld& World, FCityHandle City);
-
-	/**
-	 * 迁徙（e-d）：城里没被转化的非凡者迁到本文明最近的、主流仍是本国神的城；没有这样的城就出城变成无文明的人
-	 * （站到附近空格，往外最多 5 圈，找不到算死亡）。然后城易主给动荡那位神的文明（同占城，但不能摧毁）。
-	 */
-	XWCORE_API EUnrestOrderResult Migrate(FXWWorld& World, FCityHandle City);
 }

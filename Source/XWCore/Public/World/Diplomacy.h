@@ -181,7 +181,6 @@ struct FDiplomacyParams
 	/** 信仰摩擦每回合涨多少：本国城里每个信对方神的人 / 对方每个正在本国城传教的人 / 本国每座因对方的神动荡的城 */
 	float FrictionPerBeliever = 0.1f;
 	float FrictionPerPreacher = 1.0f;
-	float FrictionPerUnrestCity = 3.0f;
 	/** 信仰摩擦每回合留下几成（先乘这个再加这回合涨的） */
 	float FrictionRetain = 0.95f;
 	/** 第一道线：自动戒备、解不了戒备 */

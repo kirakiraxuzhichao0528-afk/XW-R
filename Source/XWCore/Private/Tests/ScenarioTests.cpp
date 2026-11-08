@@ -158,8 +158,7 @@ namespace XWScenario
 	/** 城的几项数（ER-6-11f b2）：与世界结算走同一个函数 */
 	const TArray<const TCHAR*>& CityStatNames()
 	{
-		static const TArray<const TCHAR*> Names = { TEXT("Serenity"), TEXT("Identity"), TEXT("Housing"), TEXT("BorderCulture"), TEXT("EngagedRecovery"), TEXT("Repair"), TEXT("WallReduction"),
-			TEXT("PassiveWeight"), TEXT("PassiveRadius"), TEXT("OwnGodPassive") };
+		static const TArray<const TCHAR*> Names = { TEXT("Serenity"), TEXT("Identity"), TEXT("Housing"), TEXT("BorderCulture"), TEXT("EngagedRecovery"), TEXT("Repair"), TEXT("WallReduction") };
 		return Names;
 	}
 
@@ -190,14 +189,6 @@ namespace XWScenario
 		if (Stat == TEXT("EngagedRecovery")) { return XWCombat::GetCityEngagedRecoveryPct(Run.World, City); }
 		if (Stat == TEXT("Repair")) { return XWImprove::GetRepairCost(Run.World, City); }
 		if (Stat == TEXT("WallReduction")) { return XWCityDefense::GetWallReduction(Run.World, City) * 100.0f; }
-		if (Stat == TEXT("PassiveWeight")) { return XWMissionary::GetPassiveWeight(Run.World, City, City); }   // 对任意城（这里取自己，商路 0）
-		if (Stat == TEXT("PassiveRadius")) { return (float)XWMissionary::GetPassiveRadius(Run.World, City); }
-		if (Stat == TEXT("OwnGodPassive"))   // 本国神每点压力每回合加的信仰度（5c，教义 · 蜕）
-		{
-			const FCity* C = Run.World.GetCities().Find(City);
-			const FCivilization* Civ = C ? Run.World.GetEntities().FindCivilization(C->Civilization) : nullptr;
-			return Civ ? XWMissionary::GetPassiveGain(Run.World, City, Civ->PrimaryGod, 1.0f) : 0.0f;
-		}
 		return 0.0f;
 	}
 
@@ -1303,13 +1294,12 @@ namespace XWScenario
 		}
 		else if (Check == TEXT("CityCare"))
 		{
-			// 本国对一座城的照料某一项（每年的认同，1e-2b 起取代忠诚度压力）：City、Source（Buildings / Governance / FaithUnrest；厌战 1g-2 起不再扣认同）、Above / Below
+			// 本国对一座城的照料某一项（每年的认同，1e-2b 起取代忠诚度压力）：City、Source（Buildings / Governance；信仰动荡 2.0 落地 B6-1 删；厌战 1g-2 起不再扣认同）、Above / Below
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			if (!City) { Run.Fail(Index, TEXT("bad city in CityCare")); return true; }
 			const FCityCare Care = XWLoyalty::GetCityCare(*City, Run.World);
 			const FString Source = S.GetStringField(TEXT("Source"));
-			const float* Got = Source == TEXT("Buildings") ? &Care.Buildings : Source == TEXT("Governance") ? &Care.Governance
-				: Source == TEXT("FaithUnrest") ? &Care.FaithUnrest : nullptr;
+			const float* Got = Source == TEXT("Buildings") ? &Care.Buildings : Source == TEXT("Governance") ? &Care.Governance : nullptr;
 			if (!Got) { Run.Fail(Index, FString::Printf(TEXT("bad source %s in CityCare"), *Source)); return true; }
 			double Below = TNumericLimits<double>::Max(), Above = -TNumericLimits<double>::Max();
 			S.TryGetNumberField(TEXT("Below"), Below);
@@ -3448,25 +3438,13 @@ namespace XWScenario
 			}
 			XWStances::SetBelief(Run.World, Run.Get(Who), FC ? FC->PrimaryGod : FGodHandle(), TEXT("Scenario"));   // 走立场入口（重做落地 1h）
 		}
-		else if (Do == TEXT("Purge") || Do == TEXT("Migrate"))
-		{
-			// 信仰动荡下令（ER-6-11e d）：{"Do":"Purge","City":"乙城","Expect":"Ok"}
-			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			FString Want = TEXT("Ok");
-			S.TryGetStringField(TEXT("Expect"), Want);
-			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotInUnrest") };
-			static_assert(UE_ARRAY_COUNT(Names) == (int32)EUnrestOrderResult::Num, "EUnrestOrderResult name table must change together with the enum");
-			const FCityHandle H = City ? *City : FCityHandle();
-			const EUnrestOrderResult Got = Do == TEXT("Purge") ? XWMissionary::Purge(Run.World, H) : XWMissionary::Migrate(Run.World, H);
-			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("%s: expected %s, got %s"), *Do, *Want, Names[(int32)Got])); }
-		}
 		else if (Do == TEXT("Preach"))
 		{
 			// 开始传教（ER-6-11e b）：{"Do":"Preach","Who":"甲","City":"乙城","Expect":"Ok"}
 			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
 			FString Want = TEXT("Ok");
 			S.TryGetStringField(TEXT("Expect"), Want);
-			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("OwnCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
+			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoPerson"), TEXT("NotOnMap"), TEXT("Incapacitated"), TEXT("NotEligible"), TEXT("NotUnlocked"), TEXT("NoCity"), TEXT("NotAdjacent"), TEXT("AlreadyActed") };
 			static_assert(UE_ARRAY_COUNT(Names) == (int32)EPreachResult::Num, "EPreachResult name table must change together with the enum");
 			const EPreachResult Got = XWMissionary::Start(Run.World, Run.Get(Who), City ? *City : FCityHandle());
 			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("preach: expected %s, got %s"), *Want, Names[(int32)Got])); }
@@ -3999,22 +3977,6 @@ namespace XWScenario
 			const float Gain = XWTrade::GetRouteGold(Run.World, *A, *Bc) - *Marked;
 			const float Want = (float)S.GetNumberField(TEXT("Gain"));
 			if (!FMath::IsNearlyEqual(Gain, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("trade route %s->%s gold expected +%.2f, got +%.2f"), *From, *To, Want, Gain)); }
-		}
-		else if (Check == TEXT("Unrest"))
-		{
-			// 信仰动荡（ER-6-11e d）：City、Is；Civ = 动荡的是哪个文明的神
-			const FCityHandle* CityH = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			const FCity* City = CityH ? Run.World.GetCities().Find(*CityH) : nullptr;
-			if (!City) { Run.Fail(Index, TEXT("no such city")); return; }
-			bool bWant = true;
-			S.TryGetBoolField(TEXT("Is"), bWant);
-			if (City->UnrestGod.IsSet() != bWant) { Run.Fail(Index, FString::Printf(TEXT("city expected %s faith unrest"), bWant ? TEXT("to be in") : TEXT("not to be in"))); return; }
-			int32 CivIndex = -1;
-			if (S.TryGetNumberField(TEXT("Civ"), CivIndex))
-			{
-				const FCivilization* FC = Run.CivList.IsValidIndex(CivIndex) ? Run.World.GetEntities().FindCivilization(Run.CivList[CivIndex]) : nullptr;
-				if (!FC || City->UnrestGod != FC->PrimaryGod) { Run.Fail(Index, FString::Printf(TEXT("unrest expected to be civ %d's god"), CivIndex)); }
-			}
 		}
 		else if (Check == TEXT("Events"))
 		{

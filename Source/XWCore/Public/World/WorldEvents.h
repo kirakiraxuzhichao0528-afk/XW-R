@@ -39,8 +39,6 @@ enum class EWorldEventKind : uint8
 	BorderGrew,          // City 扩边
 	CityAttacked,        // City 的守军 Person 挨打：Other 打的人，Amount（同一回合同一对人合并）
 	ImprovementPillaged, // Tile 的改良 Id 被 Other 破坏；City = 那一格的城
-	UnrestStarted,       // City 进入信仰动荡（God）
-	UnrestEnded,         // City 信仰动荡结束
 	TradeRouteOpened,    // City 开往 OtherCity 的商路建立（Person 商人）
 	TradeRouteEnded,     // City 开往 OtherCity 的商路结束
 	CityFounded,         // Civ 建了 City（Person 建城的人；编年史的「建城」没人写，这里另记）

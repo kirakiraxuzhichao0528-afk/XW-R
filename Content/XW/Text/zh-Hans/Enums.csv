@@ -620,7 +620,6 @@ Enum.EPreachResult.NotEligible,怪物、不属于任何国家或没有信仰的�
 Enum.EPreachResult.NotOnMap,要站在地图上
 Enum.EPreachResult.NotUnlocked,本国尚不能传教
 Enum.EPreachResult.Ok,开始传教
-Enum.EPreachResult.OwnCity,只能对他国城市传教
 
 Enum.EProductionItemType.Building,建筑
 Enum.EProductionItemType.Default,未知

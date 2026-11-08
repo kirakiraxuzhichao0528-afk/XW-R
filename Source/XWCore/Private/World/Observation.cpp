@@ -656,7 +656,6 @@ namespace
 			ListCityAttack();
 			ListRaze();
 			ListPacify();
-			ListUnrest();
 			ListTradeRoutes();
 			ListSacrifice(City.Civilization, Out.City);
 		}
@@ -902,18 +901,6 @@ namespace
 			Close(ECommandVerb::PacifyCity, T, TEXT(""), TEXT(""));
 		}
 
-		void ListUnrest()
-		{
-			// 只在信仰动荡时相关
-			if (!City.UnrestGod.IsSet()) { return; }
-			for (ECommandVerb Verb : { ECommandVerb::Purge, ECommandVerb::Migrate })
-			{
-				FTry T;
-				Try(MakeCity(Verb), T);
-				Close(Verb, T, TEXT(""), TEXT(""));
-			}
-		}
-
 		void ListTradeRoutes()
 		{
 			// 本文明见过城中心的别的城 × 要不要渗透（只对别国的城）
@@ -938,7 +925,6 @@ namespace
 			if (T.bFailed) { CloseMostCommon(ECommandVerb::OpenTradeRoute, T, TEXT(""), TEXT("")); }
 		}
 	};
-
 
 	// --- 最近发生的事：按身份过滤（AI b5，用户 2026-10-04 定） ---
 
@@ -1009,8 +995,6 @@ namespace
 				bShow = E.Civ == Me || E.OtherCiv == Me;
 				break;
 			case EWorldEventKind::Built:
-			case EWorldEventKind::UnrestStarted:
-			case EWorldEventKind::UnrestEnded:
 			{
 				const FCity* City = World.GetCities().Find(E.City);
 				bShow = City && City->Civilization == Me;
@@ -1088,7 +1072,6 @@ namespace
 			CloseMostCommon(ECommandVerb::SetResearch, T, TEXT("NothingToResearch"), XWText::Str(TEXT("Obs.NothingToResearch")));
 		}
 
-
 		/** 国策（L3d-2）：表里每条一个候选（规则兜底按 AIWeight 填槽） */
 		void ListPolicies()
 		{
@@ -1101,7 +1084,6 @@ namespace
 			}
 			CloseMostCommon(ECommandVerb::EnactPolicy, T, TEXT("NothingToChoose"), XWText::Str(TEXT("Obs.NothingToChoose")));
 		}
-
 
 		void ListBlueprints()
 		{
@@ -1317,8 +1299,6 @@ FCityObservation ObserveCity(const FXWWorld& World, FCityHandle CityHandle)
 	Out.Defender = XWCityDefense::GetDefender(World, CityHandle);
 	Out.Shooter = XWCityDefense::GetShooter(World, CityHandle);
 	Out.bCanShoot = XWCityDefense::CanShoot(World, CityHandle);
-	Out.UnrestGod = City->UnrestGod;
-	Out.UnrestTurn = City->UnrestTurn;
 	XWItems::GetStoredIn(World, CityHandle, Out.Vault);
 	for (FPersonHandle H : City->Citizens)
 	{
@@ -1412,7 +1392,6 @@ FCivObservation ObserveCivilization(const FXWWorld& World, FCivilizationHandle C
 			S.DefectShare = Poll.Share;
 		}
 		S.SerenityLevel = GetSerenityLevelName(XWSerenity::ComputeCityMorale(H, World).Level);
-		S.bUnrest = City->UnrestGod.IsSet();
 		S.bEngaged = XWCityDefense::IsEngaged(World, H);
 		if (City->ProductionQueue.Num() > 0) { S.QueueHead = City->ProductionQueue[0].Describe(); }
 		Out.Cities.Add(S);
@@ -1959,14 +1938,6 @@ FString ToJson(const FXWWorld& World, const FCityObservation& Obs, bool bPretty)
 	Defense->SetStringField(TEXT("shooter"), PersonName(World, Obs.Shooter));
 	Defense->SetBoolField(TEXT("canShoot"), Obs.bCanShoot);
 	Me->SetObjectField(TEXT("defense"), Defense);
-	if (Obs.UnrestGod.IsSet())
-	{
-		TSharedRef<FJsonObject> O = MakeShared<FJsonObject>();
-		const FGod* God = World.GetGods().Find(Obs.UnrestGod);
-		O->SetStringField(TEXT("god"), God ? God->Name : FString());
-		O->SetNumberField(TEXT("since"), Obs.UnrestTurn);
-		Me->SetObjectField(TEXT("unrest"), O);
-	}
 	TArray<TSharedPtr<FJsonValue>> Vault;
 	for (FItemHandle H : Obs.Vault) { Vault.Add(MakeShared<FJsonValueString>(ObsParen(*XWItems::Describe(World, H), *HandleText(H.Index, H.Generation)))); }
 	Me->SetArrayField(TEXT("vault"), Vault);
@@ -2229,7 +2200,6 @@ FString ToJson(const FXWWorld& World, const FCivObservation& Obs, bool bPretty)
 			O->SetNumberField(TEXT("defectShare"), Round1(S.DefectShare * 100.0f));
 		}
 		O->SetStringField(TEXT("moraleLevel"), S.SerenityLevel);
-		if (S.bUnrest) { O->SetBoolField(TEXT("unrest"), true); }
 		if (S.bEngaged) { O->SetBoolField(TEXT("engaged"), true); }
 		if (!S.QueueHead.IsEmpty()) { O->SetStringField(TEXT("building"), S.QueueHead); }
 		Cities.Add(MakeShared<FJsonValueObject>(O));

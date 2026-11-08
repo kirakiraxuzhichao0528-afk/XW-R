@@ -1130,7 +1130,6 @@ namespace
 		V.Field(TEXT("WearinessDespairPerWarTurn"), P.WearinessDespairPerWarTurn);
 		V.Field(TEXT("FrictionPerBeliever"), P.FrictionPerBeliever);
 		V.Field(TEXT("FrictionPerPreacher"), P.FrictionPerPreacher);
-		V.Field(TEXT("FrictionPerUnrestCity"), P.FrictionPerUnrestCity);
 		V.Field(TEXT("FrictionRetain"), P.FrictionRetain);
 		V.Field(TEXT("FrictionGuardLine"), P.FrictionGuardLine);
 		V.Field(TEXT("FrictionHolyWarLine"), P.FrictionHolyWarLine);
@@ -1204,18 +1203,6 @@ namespace
 		V.Field(TEXT("PreachAlmsPct"), P.PreachAlmsPct);
 		V.Field(TEXT("PreachAlmsPoorPct"), P.PreachAlmsPoorPct);
 		V.Field(TEXT("MissionYears"), P.MissionYears);
-		V.Field(TEXT("PassiveRadius"), P.PassiveRadius);
-		V.Field(TEXT("PassiveWeightMajority"), P.PassiveWeightMajority);
-		V.Field(TEXT("PassiveWeightHolySite"), P.PassiveWeightHolySite);
-		V.Field(TEXT("PassiveWeightHolyCity"), P.PassiveWeightHolyCity);
-		V.Field(TEXT("PassiveWeightPerTradeRoute"), P.PassiveWeightPerTradeRoute);
-		V.Field(TEXT("PassiveFaithPerYear"), P.PassiveFaithPerYear);
-		V.Field(TEXT("PassiveIdentityPull"), P.PassiveIdentityPull);
-		V.Field(TEXT("ConversionFaithPerYear"), P.ConversionFaithPerYear);
-		V.Field(TEXT("UnrestYears"), P.UnrestYears);
-		V.Field(TEXT("YogUnrestYieldMultiplier"), P.YogUnrestYieldMultiplier);
-		V.Field(TEXT("YogUnrestIdentityPerYear"), P.YogUnrestIdentityPerYear);
-		V.Field(TEXT("PassiveFaithCap"), P.PassiveFaithCap);
 		V.Field(TEXT("KinFaithPerYear"), P.KinFaithPerYear);
 		V.Field(TEXT("KinLoverMultiplier"), P.KinLoverMultiplier);
 		V.Field(TEXT("OwnFaithShield"), P.OwnFaithShield);

@@ -207,7 +207,6 @@ namespace
 			TArray<FString>& Lines = Out.Hover.FindOrAdd(City->CenterTile);
 			Lines.Add(XWText::Fmt(TEXT("Lens.CityFaith"), TEXT("City"), FText::FromString(City->Name), TEXT("Faith"), FText::FromString(God ? XWText::Fmt(TEXT("Lens.MajorityFaith"), TEXT("God"), FText::FromString(God->Name)) : XWText::Str(TEXT("Lens.NoMajorityFaith")))));
 			if (bOwn) { Lines.Add(XWLens::DescribeCityFaith(World, H)); }   // 本国的城才给人数（别国等外交情报，用户 10-11 定）
-			if (City->UnrestGod.IsSet()) { if (const FGod* U = World.GetGods().Find(City->UnrestGod)) { Lines.Add(XWText::Fmt(TEXT("Lens.Unrest"), TEXT("God"), FText::FromString(U->Name))); } }
 		}
 	}
 }
