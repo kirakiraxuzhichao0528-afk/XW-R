@@ -22,7 +22,6 @@ const TCHAR* GetProductionItemTypeName(EProductionItemType Type)
 	case EProductionItemType::Unit:     return XWText::Ptr(TEXT("Enum.EProductionItemType.Unit"));
 	case EProductionItemType::Project:  return XWText::Ptr(TEXT("Enum.EProductionItemType.Project"));
 	case EProductionItemType::Wonder:   return XWText::Ptr(TEXT("Enum.EProductionItemType.Wonder"));
-	case EProductionItemType::Repair:   return XWText::Ptr(TEXT("Enum.EProductionItemType.Repair"));
 	default:                            return XWText::Ptr(TEXT("Enum.EProductionItemType.Default"));
 	}
 }
@@ -84,8 +83,6 @@ FString FProductionItem::Describe() const
 	case EProductionItemType::Wonder:
 		return XWText::Fmt(TEXT("Production.Wonder"), TEXT("Name"), FText::FromString(FindProductionItemName(Type, BuildingId)), TEXT("Tile"), XWText::Int(TargetTile));
 
-	case EProductionItemType::Repair:
-		return XWText::Fmt(TEXT("Production.Repair"), TEXT("Name"), FText::FromString(FindProductionItemName(Type, BuildingId)), TEXT("Tile"), XWText::Int(TargetTile));
 	default:
 		return XWText::Fmt(TEXT("Production.NotImplemented"), TEXT("Name"), FText::FromString(GetProductionItemTypeName(Type)));
 	}
@@ -126,8 +123,6 @@ static bool IsSameItem(const FProductionItem& A, const FProductionItem& B)
 	case EProductionItemType::Wonder:
 		return A.BuildingId == B.BuildingId;
 
-	case EProductionItemType::Repair:
-		return A.TargetTile == B.TargetTile;
 
 	default:
 		return false;
@@ -271,8 +266,7 @@ static bool Realize(FCityHandle CityHandle, const FProductionItem& Item,
 	{
 	case EProductionItemType::Building:
 	case EProductionItemType::Wonder:
-	case EProductionItemType::Repair:
-		return true;   // 世界层落地（见 FProductionTickResult::FinishedBuildings / FinishedWonders / FinishedRepairs）
+		return true;   // 世界层落地（见 FProductionTickResult::FinishedBuildings / FinishedWonders）
 
 	default:
 		return false;
@@ -344,10 +338,6 @@ FProductionTickResult TickProduction(FCityHandle CityHandle, float Production,
 		else if (Finished.Type == EProductionItemType::Wonder)
 		{
 			Result.FinishedWonders.Add(Finished);   // 世界层落地
-		}
-		else if (Finished.Type == EProductionItemType::Repair)
-		{
-			Result.FinishedRepairs.Add(Finished);   // 世界层落地（d4-c2）
 		}
 		else if (Realize(CityHandle, Finished, Cities, Districts, Map, Grid, Params))
 		{

@@ -9,11 +9,8 @@ CityFounding,FreshWaterHousingBonus,6,临淡水（河流/湖泊）的额外住�
 CityFounding,CoastalHousingBonus,4,临海的额外住房（L9c-M3 由 1 改）
 CityFounding,BaseCityStorage,20,每座城的基础储物格（2026-09-22 用户定）
 District,MaxDistanceFromCenter,3,区域必须在城市的这个环数之内。与 WorkRadius 一致
-District,ImprovementRepairCost,20,生产队列修复一块已破坏的改良要多少生产力（所有改良一样）
 District,PurchaseGoldPerProduction,4,买东西：剩余生产力 × 这个数 = 金币价（civilopedia：建造者 50 → 200、神社 70 → 280、寺庙 120 → 480）
-District,ImprovementGoldTier1,40,派人修一档（远古）改良开工时付的金币（第一版落地 L2a-5b 用户定，占位；原来一律 67 当场建好）
-District,ImprovementGoldTier2,60,派人修二档（古典）改良开工时付的金币
-District,ImprovementGoldTier3,90,派人修三档（蒸汽）改良开工时付的金币
+District,ImprovementGold,50,派人修改良（新修或修复被毁的）开工时付的金币，一个价（2.0 落地 B5：三档并一个价，原 40 · 60 · 90；占位）
 District,TileWorkDeadlineFactor,2,地块经营的期限 = 差事种类的默认回合 × 这个数
 District,CityCenterGold,8,每座城城心的基础金币（2.0 落地 B5：原区域表 CityCenter 一行；区域表删了搬到这里）
 District,WithinFeatureRadius,3,楼的位置条件 WithinFeature 的半径（火山瞭望塔要在火山 3 格内；2.0 落地 B5）

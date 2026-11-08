@@ -3544,17 +3544,6 @@ namespace XWScenario
 			// 直接把一格的改良标成已破坏（d4-c2）
 			if (!XWImprove::Pillage(Run.World, TileAt(Run, S, TEXT("Tile")))) { Run.Fail(Index, TEXT("this tile has no intact improvement to pillage")); }
 		}
-		else if (Do == TEXT("Repair"))
-		{
-			// 排修复（d4-c2）：{"Do":"Repair","City":"乙城","Tile":[列,行],"Expect":"Ok"}
-			const FCityHandle* City = Run.Cities.Find(S.GetStringField(TEXT("City")));
-			FString Want = TEXT("Ok");
-			S.TryGetStringField(TEXT("Expect"), Want);
-			static const TCHAR* Names[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
-			static_assert(UE_ARRAY_COUNT(Names) == (int32)ERepairResult::Num, "ERepairResult name table must change together with the enum");
-			const ERepairResult Got = City ? XWImprove::EnqueueRepair(Run.World, *City, TileAt(Run, S, TEXT("Tile"))) : ERepairResult::NoCity;
-			if (Want != Names[(int32)Got]) { Run.Fail(Index, FString::Printf(TEXT("repair: expected %s, got %s"), *Want, Names[(int32)Got])); }
-		}
 		else if (Do == TEXT("Mark"))
 		{
 			// 记下所有人此刻的神性，之后 Divinity 检查可以写 BelowMark / AboveMark

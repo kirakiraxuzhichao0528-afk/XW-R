@@ -93,3 +93,7 @@ VolcanoDeathPct,City,Percent
 MythicCraft,City,Flag
 KingRespectPerYear,City,Flat
 OuterGodOmenYears,Civ,Max
+FloodGuard,Tile,Flag
+DroughtGuard,Tile,Max
+FireSpreadBlock,Tile,Max
+FireChancePct,Tile,Percent

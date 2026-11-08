@@ -1,5 +1,5 @@
 {
- "Name": "c-3 城主的规则（c3）：打开规则兜底，过一回合——乙兵在甲城视野里（城中心 2 格）：城墙加分最高，排进队列；城墙不能用金币买（NoGoldPurchase），所以不买，钱够也买一格地；甲二城的农场被破坏：先排修复，没有敌人不买东西",
+ "Name": "c-3 城主的规则（c3）：打开规则兜底，过一回合——乙兵在甲城视野里（城中心 2 格）：城墙加分最高，排进队列；城墙不能用金币买（NoGoldPurchase），所以不买，钱够也买一格地；甲二城的农场被破坏（2.0 落地 B5 起修复不走排产，是派人去修的工作，这里不再查），没有敌人不买东西",
  "Systems": ["DRIVE.RuleAI", "LAND.Production"],
  "Civs": 2,
  "FreshKnowledge": true,
@@ -28,7 +28,6 @@
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Who": "甲王", "Verb": "EnqueueBuilding", "Id": "AncientWalls", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "Purchase", "Has": false },
-  { "Check": "LogHas", "Who": "甲二民", "Verb": "EnqueueRepair", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲二民", "Verb": "Purchase", "Has": false },
   { "Check": "Conservation" }
  ]

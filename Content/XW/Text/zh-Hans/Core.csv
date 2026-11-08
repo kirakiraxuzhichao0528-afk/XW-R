@@ -321,7 +321,6 @@ Personality.Trait,平时：{Text}
 Personality.TypeName,{Type} 型
 Production.AtTile,{Name}（地块 {Tile}）
 Production.NotImplemented,{Name}（暂未开放）
-Production.Repair,修复{Name}（地块 {Tile}）
 Production.Wonder,构筑神迹·{Name}（地块 {Tile}）
 
 Prompt.Personality,性格：{Type}型（功能栈从主导到劣势：{Stack}）。平时：{Trait}压力大时：{Stress}
@@ -495,7 +494,6 @@ Rule.Why.CopyBlueprint,抄录图纸「{Skill}」（{Cost} 金币；他国尚无�
 Rule.Why.Promote,王最想先晋升此人（{Wish}，候选中最高），在「{City}」吸收 {Items} 件理性之叶
 Rule.Why.Gift,此人对王的忠诚只有 {Loyalty}，赠礼拉拢
 Rule.Why.Purge,未过半，清洗以保城
-Rule.Why.RepairFirst,改良已被破坏，优先修复
 Rule.Why.RescueGo,"去 [{Col}, {Row}] 救濒死的「{Name}」"
 Rule.Why.RescueHere,救起濒死的本国人物，送回城市
 Rule.Why.RescueWalk,"去 [{Col}, {Row}] 救人"

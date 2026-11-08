@@ -8,10 +8,8 @@ Id,Secret,DefaultTurns,Attributes,Secrecy,RewardTags,Walks,Occupies,Ongoing
 Inspect,No,2,Intelligence | Agility,0,Inspect,,
 Watch,Yes,2,Intelligence | Agility,50,Watch,,
 Proxy,Yes,2,Intelligence | Agility,50,,,
-# 地块经营（第一版落地 L2a-5b）：派人修改良按改良的档（TileWork1~3），砍伐、清沼泽、收获用 TileWorkQuick；期限是这里的回合 × District.TileWorkDeadlineFactor；人离开那一格就放弃
-TileWork1,No,1,Strength | Endurance,0,,,
-TileWork2,No,1,Strength | Endurance,0,,,
-TileWork3,No,1,Strength | Endurance,0,,,
+# 地块经营（第一版落地 L2a-5b）：派人修改良（新修与修复被毁的，2.0 落地 B5 起一种 TileWork、一年完工），砍伐、清沼泽、收获用 TileWorkQuick；期限是这里的回合 × District.TileWorkDeadlineFactor；人离开那一格就放弃
+TileWork,No,1,Strength | Endurance,0,,,
 TileWorkQuick,No,1,Strength | Endurance,0,,,
 # 敕令的差事（第一版落地 L3b-6，数是占位）：传教、出征要走路；历练、收买、离间、散布谣言、煽动民变、丑闻是抽象的（这几回合人被占着）
 Preach,No,4,Intelligence | Agility,0,,Yes,

@@ -4,6 +4,7 @@
 #include "Entity/BuildingTypes.h"
 #include "Entity/LifeStage.h"
 #include "World/AIRules.h"
+#include "World/ImprovementTypes.h"
 
 #include "World/LandmarkTypes.h"
 #include "Entity/CityRegistry.h"
@@ -37,6 +38,12 @@ bool IsTileWorkable(const FTile& Tile, bool bCityWorksWater)
 
 	// 水域：城里有船坞（带 WaterWork 标签的楼）才能工作（3d-6）
 	if (Tile.IsWater() && !bCityWorksWater)
+	{
+		return false;
+	}
+
+	// 堤坝、水渠（2.0 落地 B5）：不要人、不出产，占着这一格
+	if (const FImprovementDef* Imp = XWImprovements::Find(Tile.Improvement); Imp && Imp->bNoWorker)
 	{
 		return false;
 	}

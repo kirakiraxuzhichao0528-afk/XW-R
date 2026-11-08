@@ -1952,20 +1952,6 @@ namespace
 		Mode->RefreshViewForDev();
 	}
 
-	// --- XW.City.Repair（ER-6-11d d4-c2）----------------------------------------------
-
-	void CityRepair(const TArray<FString>& Args)
-	{
-		AXWDemoGameMode* Mode = GetMode();
-		if (!Mode || Args.Num() < 2) { XW_DEV_LOG(TEXT("Usage: XW.City.Repair <city> <tile> (queues repair of a pillaged improvement)")); return; }
-		FXWWorld& World = *Mode->GetSimWorldForDev();
-		const FCityHandle CityHandle = ParseCity(World, Args, 0);
-		if (!CityHandle.IsSet()) { return; }
-		const ERepairResult Result = XWImprove::EnqueueRepair(World, CityHandle, FCString::Atoi(*Args[1]));
-		XW_DEV_LOG(TEXT("Repair tile %s: %s (needs %.0f production)"), *Args[1], GetRepairResultName(Result), World.DistrictParams.ImprovementRepairCost);
-		Mode->RefreshViewForDev();
-	}
-
 	// --- XW.Monster.Spawn / List（ER-6-11d d4-a）--------------------------------------
 
 	void MonsterSpawn(const TArray<FString>& Args)
@@ -3833,7 +3819,6 @@ namespace
 	XW_DEV_COMMAND(GXWDevPreach, "XW.Preach", "Preaches to another civ's city. Usage: XW.Preach <person> <city>", PreachCmd)
 	XW_DEV_COMMAND(GXWDevCityPurge, "XW.City.Purge", "During faith unrest, kills the believers of the new god (the city keeps its owner). Usage: XW.City.Purge <city>", CityPurge)
 	XW_DEV_COMMAND(GXWDevCityMigrate, "XW.City.Migrate", "During faith unrest, the extraordinary leave and the city changes hands. Usage: XW.City.Migrate <city>", CityMigrate)
-	XW_DEV_COMMAND(GXWDevCityRepair, "XW.City.Repair", "Queues repair of a pillaged improvement in the city's production. Usage: XW.City.Repair <city> <tile>", CityRepair)
 	XW_DEV_COMMAND(GXWDevMonsterSpawn, "XW.Monster.Spawn", "Spawns a monster on a tile. Usage: XW.Monster.Spawn <species (name or Id)> <tile | near:person> [downed]", MonsterSpawn)
 	XW_DEV_COMMAND(GXWDevMonsterList, "XW.Monster.List", "Lists monsters on the map (blood, battle state)", MonsterList)
 	XW_DEV_COMMAND(GXWDevVault, "XW.Vault", "Lists the capital vault (with #index). Usage: XW.Vault [civ]", VaultShow)

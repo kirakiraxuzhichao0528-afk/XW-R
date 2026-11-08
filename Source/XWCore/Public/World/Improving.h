@@ -47,7 +47,7 @@ enum class EImproveResult : uint8
 	OccupiedByDistrict, // ⚠️ 这块地上有区域
 	TileReserved,       // 这块地排给了在建的区域或构筑神迹（在建占格，2026-10-07）
 
-	NotEnoughGold,      // 国库金币不够（按改良的档，`District.ImprovementGoldTier<档>`）
+	NotEnoughGold,      // 国库金币不够（一个价，`District.ImprovementGold`）
 	BadPlacement,       // 位置条件不合（`Placement` 列，5j）
 	Busy,               // 这个人正在办别的差事（L2a-5b）
 	TileBeingWorked,    // 这一格已经有人在修（L2a-5b）
@@ -56,20 +56,6 @@ enum class EImproveResult : uint8
 };
 
 XWCORE_API const TCHAR* GetImproveResultName(EImproveResult Result);
-
-/** 修复排不进队列的原因（d4-c2） */
-enum class ERepairResult : uint8
-{
-	Ok = 0,
-	NoCity,
-	NotOwnedByCity,   // 这一格不是这座城的领地
-	NotPillaged,      // 这一格没有已破坏的改良
-	AlreadyQueued,    // 已经排着修这一格
-
-	Num
-};
-
-XWCORE_API const TCHAR* GetRepairResultName(ERepairResult Result);
 
 struct FProductionItem;
 
@@ -87,14 +73,14 @@ namespace XWImprove
 	XWCORE_API bool CheckPlacement(const FXWWorld& World, const FImprovementDef& Def, int32 TileIndex);
 
 
-	/** 派人修这种改良开工时付多少金币（按档，`District.ImprovementGoldTier<档>`；改建教义场所另算不花钱） */
+	/** 派人修这种改良开工时付多少金币（新修、修复被毁的都是一个价 `District.ImprovementGold`，2.0 落地 B5） */
 	XWCORE_API float GetGoldCost(const FXWWorld& World, FName ImprovementId);
 
 	/** 这一格有没有人正在修（地块经营的差事还没结束） */
 	XWCORE_API bool IsTileBeingWorked(const FXWWorld& World, int32 TileIndex);
 
-	/** 地块经营的差事种类：改良按档 `TileWork1~3`，砍伐、清沼泽、收获 `TileWorkQuick` */
-	XWCORE_API FName GetTileWorkKind(int32 Tier);
+	/** 地块经营的差事种类：修改良（新修或修复）`TileWork`，砍伐、清沼泽、收获 `TileWorkQuick`（2.0 落地 B5：三档并一种） */
+	XWCORE_API FName GetTileWorkKind();
 	XWCORE_API FName GetQuickWorkKind();
 	XWCORE_API bool IsTileWorkKind(FName Kind);
 
@@ -123,20 +109,8 @@ namespace XWImprove
 
 	
 
-	/**
-	 * 把修复一块已破坏的改良排进城的生产队列（ER-6-11d d4-c2）：只能修本城领地里的，同一格不能重复排；
-	 * 花 `District.ImprovementRepairCost` 生产力（一律 20，占位）。
-	 */
-	XWCORE_API ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle City, int32 Tile);
-
-	/** 排修复的检查（不改世界；`EnqueueRepair` 先调它，AI 第 b3 步抽出来） */
-	XWCORE_API ERepairResult CanEnqueueRepair(const FXWWorld& World, FCityHandle City, int32 Tile);
-
-	/** 这座城修一块改良要多少生产力：`District.ImprovementRepairCost` × (1 + 信条 · 换皮 %)（ER-6-11f b2） */
+	/** 这座城修复一块被毁的改良要多少金币：`District.ImprovementGold` × (1 + 修复花费 %)（灾害估赈济也读；2.0 落地 B5：修复改成派人修，不再走排产） */
 	XWCORE_API float GetRepairCost(const FXWWorld& World, FCityHandle City);
-
-	/** 修复投满：这一格还归本城、改良还是已破坏就恢复；否则作废（生产力不退）。@return 修好了没有 */
-	XWCORE_API bool OnRepairFinished(FXWWorld& World, FCityHandle City, const FProductionItem& Item);
 
 	/**
 	 * 别的模块挂进来的两处（神的特色 L9b 登记，改良不回头调它）：改良刚建成（`SetImprovement` 之后）；

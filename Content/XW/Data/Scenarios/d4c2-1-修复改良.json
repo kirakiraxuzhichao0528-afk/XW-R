@@ -1,6 +1,8 @@
 {
- "Name": "d4c2-1 修复：排进城的生产队列（20 生产力），投满后恢复、产出回来；同一格不能重复排、别城的格和没破坏的格排不进；L9c-M3 起草原 4、麦田 +2：破坏后 4、修好 6",
- "Systems": ["LAND.Improvements"],
+ "Name": "d4c2-1 修复（2.0 落地 B5 起不走排产）：被毁的改良派人站上去修，和新修一样一个价、一年完工，修好产出回来；没被毁的修不了、正在修的不能再开一桩；L9c-M3 起草原 4、麦田 +2：破坏后 4、修好 6",
+ "Systems": [
+  "LAND.Improvements"
+ ],
  "Civs": 2,
  "Cities": [
   {
@@ -39,13 +41,25 @@
    "Improvement": "Farm"
   },
   {
-   "Do": "Repair",
-   "City": "甲城",
+   "Do": "Treasury",
+   "Civ": 0,
+   "Yield": "Gold",
+   "Value": 500
+  },
+  {
+   "Do": "Place",
+   "Who": "民",
    "Tile": [
     11,
     10
-   ],
-   "Expect": "NotPillaged"
+   ]
+  },
+  {
+   "Do": "Cmd",
+   "Who": "民",
+   "Verb": "Improve",
+   "Id": "Farm",
+   "Expect": "AlreadyImproved"
   },
   {
    "Do": "Pillage",
@@ -64,30 +78,17 @@
    "Is": 16
   },
   {
-   "Do": "Repair",
-   "City": "甲城",
-   "Tile": [
-    20,
-    10
-   ],
-   "Expect": "NotOwnedByCity"
+   "Do": "Cmd",
+   "Who": "民",
+   "Verb": "Improve",
+   "Id": "Farm"
   },
   {
-   "Do": "Repair",
-   "City": "甲城",
-   "Tile": [
-    11,
-    10
-   ]
-  },
-  {
-   "Do": "Repair",
-   "City": "甲城",
-   "Tile": [
-    11,
-    10
-   ],
-   "Expect": "AlreadyQueued"
+   "Do": "Cmd",
+   "Who": "民",
+   "Verb": "Improve",
+   "Id": "Farm",
+   "Expect": "Busy"
   },
   {
    "Check": "Pillaged",
@@ -98,7 +99,7 @@
   },
   {
    "Do": "EndTurn",
-   "Times": 30
+   "Times": 3
   },
   {
    "Check": "Pillaged",

@@ -105,13 +105,7 @@ struct FImprovementDef
 	// 同建筑那边：只加字段、不填值、不接消费者，行为零变化。
 
 
-	/** 自己发多少电（太阳能 2 / 风力 2 / 离岸风力 2 / 地热 4）。消费者：BD-9-1 */
-	int32 PowerOutput = 0;
-
 	// 随科技追涨的产出（原 TechBonuses，没人读）第一版落地 L2a-3 删：改成星的效果（`TileYield.* | Improvement:<改良>`）
-
-	/** 要建在水域（渔船 / 渔场 / 海洋家园 / 海上钻机 / 离岸风力）。消费者：BD-9-3 + 航海点数那条链 */
-	bool bRequiresWater = false;
 
 	/** 站在上面的人受到的伤害改多少百分比（哨堡 −15，第一版落地 L2a-5b；战斗算伤害时读） */
 	float DamageTakenPct = 0.0f;
@@ -119,12 +113,11 @@ struct FImprovementDef
 	/** 敌人走进这一格或相邻的格，当回合移动结束（哨堡；接在控制区上，寻路与移动都照这一条） */
 	bool bHaltsEnemies = false;
 
-	/** 档（远古 1、古典 2、蒸汽 3）：派人修要花的金币（`District.ImprovementGoldTier<档>`）与工期（差事 `TileWork<档>`） */
-	int32 Tier = 1;
+	/** 减灾（`Mitigation` 列，效果骨架写法，只用 Tile 范围的词；灾害那边按词读，2.0 落地 B5） */
+	TArray<FModifierEntry> Mitigation;
 
-
-	/** 山脉通道（穿山隧道）。消费者：移动系统（现成） */
-	bool bMountainPass = false;
+	/** 不要人工作、不出产，但占住这一格（堤坝、水渠；2.0 落地 B5） */
+	bool bNoWorker = false;
 
 	/** 位置条件（`XWPlacement` 写法；教义改良另有 `Spaced` 不挨着同一种） */
 	FPlacementGroups Placement;

@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Improving.h"
+
+#include "World/BuildingTiles.h"
 #include "World/Modifiers.h"
 #include "Entity/CityTypes.h"
 #include "World/ProductionItem.h"
@@ -42,19 +44,6 @@ const TCHAR* GetImproveResultName(EImproveResult Result)
 	}
 }
 
-const TCHAR* GetRepairResultName(ERepairResult Result)
-{
-	switch (Result)
-	{
-	case ERepairResult::Ok:             return XWText::Ptr(TEXT("Enum.ERepairResult.Ok"));
-	case ERepairResult::NoCity:         return XWText::Ptr(TEXT("Enum.ERepairResult.NoCity"));
-	case ERepairResult::NotOwnedByCity: return XWText::Ptr(TEXT("Enum.ERepairResult.NotOwnedByCity"));
-	case ERepairResult::NotPillaged:    return XWText::Ptr(TEXT("Enum.ERepairResult.NotPillaged"));
-	case ERepairResult::AlreadyQueued:  return XWText::Ptr(TEXT("Enum.ERepairResult.AlreadyQueued"));
-	default:                            return XWText::Ptr(TEXT("Enum.ERepairResult.Default"));
-	}
-}
-
 namespace
 {
 	XWImprove::FBuiltHook GBuiltHook = nullptr;
@@ -71,6 +60,7 @@ namespace
 		const FName ImprovementId = E->Goal;
 		if (XWImprove::CanBuildAt(World, Event.Civ, Tile, ImprovementId) != EImproveResult::Ok) { return; }
 		World.GetMapMutable().SetImprovement(Tile, XWImprovements::FindId(ImprovementId));
+		World.GetMapMutable().SetImprovementPillaged(Tile, false);   // 修复被毁的（2.0 落地 B5）：同一种改良，去掉被毁的标记
 		if (GBuiltHook) { GBuiltHook(World, Event.Civ, Tile, ImprovementId); }   // 登记的钩子：神的特色火耕田刀耕火种（L9b）
 	}
 
@@ -170,8 +160,10 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 
 	const FTile& Tile = World.GetMap().GetTile(TileIndex);
 
+	// 修复（2.0 落地 B5：不再走排产，和新修一样派人去修）：这一格就是这种改良、被毁了
 	if (Tile.Improvement.IsValid())
 	{
+		if (Tile.bImprovementPillaged && Tile.Improvement == XWImprovements::FindId(ImprovementId)) { return EImproveResult::Ok; }
 		return EImproveResult::AlreadyImproved;
 	}
 
@@ -215,7 +207,9 @@ EImproveResult CanBuildAt(const FXWWorld& World, FCivilizationHandle CivHandle, 
 	if (!bResourceMatches
 		&& !Def->MatchesTerrain(Tile.Terrain, Tile.Feature, Tile.Elevation))
 	{
-		return EImproveResult::WrongTerrain;
+		// 各神的人能在别人修不了的地形上修（`HomeBuildSites.csv` 的 Improvements 列，B2-14 数据，2.0 落地 B5 接规则）
+		const FHomeBuildSite* Home = XWBuildingTiles::FindHomeSite(World, CivHandle, TileIndex);
+		if (!Home || !Home->Improvements.Contains(ImprovementId)) { return EImproveResult::WrongTerrain; }
 	}
 
 	if (!CheckPlacement(World, *Def, TileIndex))   // 位置条件（5j）
@@ -283,14 +277,13 @@ float GetGoldCost(const FXWWorld& World, FName ImprovementId)
 {
 	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
 	const FDistrictParams& P = World.DistrictParams;
-	const float Cost = !Def ? 0.0f : Def->Tier >= 3 ? P.ImprovementGoldTier3 : Def->Tier == 2 ? P.ImprovementGoldTier2 : P.ImprovementGoldTier1;
-	return FMath::Max(0.0f, Cost);
+	return FMath::Max(0.0f, Def ? P.ImprovementGold : 0.0f);   // 一个价（2.0 落地 B5：三档并一个）
 }
 
-FName GetTileWorkKind(int32 Tier)
+FName GetTileWorkKind()
 {
-	static const FName Kinds[] = { FName(TEXT("TileWork1")), FName(TEXT("TileWork2")), FName(TEXT("TileWork3")) };
-	return Kinds[FMath::Clamp(Tier, 1, 3) - 1];
+	static const FName Kind(TEXT("TileWork"));
+	return Kind;
 }
 
 FName GetQuickWorkKind()
@@ -301,7 +294,7 @@ FName GetQuickWorkKind()
 
 bool IsTileWorkKind(FName Kind)
 {
-	return Kind == GetQuickWorkKind() || Kind == GetTileWorkKind(1) || Kind == GetTileWorkKind(2) || Kind == GetTileWorkKind(3);
+	return Kind == GetQuickWorkKind() || Kind == GetTileWorkKind();
 }
 
 bool IsTileBeingWorked(const FXWWorld& World, int32 TileIndex)
@@ -336,7 +329,7 @@ EImproveResult Start(FPersonHandle PersonHandle, FName ImprovementId, FXWWorld& 
 	const FPerson* Person = World.GetEntities().FindPerson(PersonHandle);
 	const FCivilizationHandle CivHandle = Person->Civilization;
 	const FImprovementDef* Def = XWImprovements::Find(ImprovementId);
-	if (!StartTileWork(World, PersonHandle, GetTileWorkKind(Def->Tier), ImprovementId))
+	if (!StartTileWork(World, PersonHandle, GetTileWorkKind(), ImprovementId))
 	{
 		return EImproveResult::Busy;
 	}
@@ -418,52 +411,7 @@ FName SuggestImprovement(int32 TileIndex, const FXWWorld& World,
 float GetRepairCost(const FXWWorld& World, FCityHandle CityHandle)
 {
 	const float Percent = World.GetCities().Find(CityHandle) ? XWModifiers::Get(World, FModifierTarget::OfCity(CityHandle), TEXT("RepairCostPct")).Percent : 0.0f;   // 效果骨架：教义（5c）
-	return FMath::Max(0.0f, World.DistrictParams.ImprovementRepairCost * (1.0f + Percent / 100.0f));
-}
-
-ERepairResult CanEnqueueRepair(const FXWWorld& World, FCityHandle CityHandle, int32 Tile)
-{
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City) { return ERepairResult::NoCity; }
-	if (!World.GetGrid().IsValidIndex(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle) { return ERepairResult::NotOwnedByCity; }
-	const FTile& T = World.GetMap().GetTile(Tile);
-	if (!T.Improvement.IsValid() || !T.bImprovementPillaged) { return ERepairResult::NotPillaged; }
-	for (const FProductionItem& Queued : City->ProductionQueue)
-	{
-		if (Queued.Type == EProductionItemType::Repair && Queued.TargetTile == Tile) { return ERepairResult::AlreadyQueued; }
-	}
-	return ERepairResult::Ok;
-}
-
-ERepairResult EnqueueRepair(FXWWorld& World, FCityHandle CityHandle, int32 Tile)
-{
-	if (const ERepairResult Check = CanEnqueueRepair(World, CityHandle, Tile); Check != ERepairResult::Ok) { return Check; }
-	FCity* City = World.GetCities().Find(CityHandle);
-	const FTile& T = World.GetMap().GetTile(Tile);
-
-	const FImprovementDef* Def = XWImprovements::Find(T.Improvement);
-	FProductionItem Item;
-	Item.Type = EProductionItemType::Repair;
-	Item.BuildingId = Def ? Def->Id : NAME_None;
-	Item.TargetTile = Tile;
-	Item.ProductionCost = GetRepairCost(World, CityHandle);
-	Item.EnqueuedTurn = World.GetCurrentTurn();
-	City->ProductionQueue.Add(Item);
-	return ERepairResult::Ok;
-}
-
-bool OnRepairFinished(FXWWorld& World, FCityHandle CityHandle, const FProductionItem& Item)
-{
-	const int32 Tile = Item.TargetTile;
-	if (!World.GetGrid().IsValidIndex(Tile) || World.GetCities().GetTileOwner(Tile) != CityHandle
-		|| !World.GetMap().GetTile(Tile).bImprovementPillaged)
-	{
-		UE_LOG(LogTemp, Log, TEXT("[XW] Repair of tile %d dropped (no longer this city or no longer pillaged)"), Tile);
-		return false;
-	}
-	World.GetMapMutable().SetImprovementPillaged(Tile, false);
-	UE_LOG(LogTemp, Log, TEXT("[XW] %s repaired"), *Item.Describe());
-	return true;
+	return FMath::Max(0.0f, World.DistrictParams.ImprovementGold * (1.0f + Percent / 100.0f));
 }
 
 bool Pillage(FXWWorld& World, int32 Tile, FPersonHandle By)

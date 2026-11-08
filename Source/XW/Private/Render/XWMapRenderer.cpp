@@ -2,6 +2,7 @@
 
 #include "Render/XWMapRenderer.h"
 #include "Algo/Reverse.h"
+#include "World/ResourceTypes.h"
 #include "World/BuildingTiles.h"
 #include "World/LandmarkTypes.h"
 
@@ -1231,7 +1232,10 @@ void AXWMapRenderer::RefreshMarkers(const FXWWorld& InWorld)
 			if (!Tile.Improvement.IsValid()) { continue; }
 			const FImprovementDef* Def = XWImprovements::Find(Tile.Improvement);
 			if (!Def) { continue; }
-			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : XWMapModels::Find(TEXT("Improvement"), Def->Id);
+			// 合并的改良按资源显示原来的样子（2.0 落地 B5：矿场建在石料上画采石场、牧猎场建在鹿上画猎人营地）：先找「改良+资源」那一行
+			const FResourceDefinition* Res = Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
+			const FXWMapModelRow* ByResource = Res ? XWMapModels::Find(TEXT("Improvement"), FName(*(Def->Id.ToString() + TEXT("+") + Res->Name.ToString()))) : nullptr;
+			const FXWMapModelRow* Row = Tile.bImprovementPillaged && PillagedRow ? PillagedRow : ByResource ? ByResource : XWMapModels::Find(TEXT("Improvement"), Def->Id);
 			if (!Row) { WarnOnce(Def->Id.ToString(), TEXT("not in the table")); continue; }
 			const FCity* OwnerCity = InWorld.GetCities().Find(InWorld.GetCities().GetTileOwner(TileIndex));
 			PlaceRow(*Row, TileIndex, OwnerCity ? OwnerCity->Civilization : FCivilizationHandle(), TEXT("Improvement_"), bDistrictMarkersVisible);

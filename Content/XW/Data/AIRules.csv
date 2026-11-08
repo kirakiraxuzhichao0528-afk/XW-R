@@ -34,7 +34,6 @@ LinePriority,Embassy,1,同上（使节区，第一版落地 L3b-8；AI 还不下
 LinePriority,Granary,1,同上（粮仓线；产出与住房另算）
 LinePriority,Wall,1,同上（城墙线；看得见敌人时另加 WallBonus）
 Threshold,PlanSuggestItems,6,营建献策：城主一份规划排几项（第一版落地 L4-8）
-Threshold,RepairScore,40,城主：被破坏的改良排修复的分（不除花费，比别的都高）（2.0 落地 B0：产出 × 4 后同一把尺子，原 10，×4）
 Threshold,WonderScore,1,城主：构筑神迹的基础分（÷ 生产力花费）
 Threshold,UnrestSerenityWeight,16,城主：城不安（民心缺安宁）时，建筑每点安宁值多少（L8c6-3）（2.0 落地 B0：产出 × 4 后同一把尺子，原 4，×4）
 Threshold,HousingTightWeight,8,城主：人口 ≥ 住房 − 1 时，每点住房值多少（2.0 落地 B0：产出 × 4 后同一把尺子，原 2，×4）

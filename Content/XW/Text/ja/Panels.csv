@@ -96,7 +96,6 @@ CityPanel.QueueBuilding,予約：{Building} · {Cost} · {Turns}{Saved}
 CityPanel.RecoverEngaged,回復：交戦中は都市の人々がそれぞれ毎ターン上限の {Amount}% 回復（負傷兵から先に）
 CityPanel.RecoverNormal,回復：交戦していないので通常どおり
 CityPanel.RecoverSurrounded,回復：包囲されているので都市の人々は回復しない
-CityPanel.Repair,"[{Col}, {Row}] の改良を修復 · {Cost} · {Turns}"
 CityPanel.Saved,（{Saved} 保存済み）
 CityPanel.SentTo,（{Name}に託した）
 CityPanel.ShooterRow,{Name} · 筋力+知力 {Value} · 射程 {Range}{Tag}

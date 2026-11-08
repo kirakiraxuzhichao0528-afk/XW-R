@@ -192,7 +192,6 @@ Enum.ECommandVerb.CityPass,都市のパス
 Enum.ECommandVerb.Delegate,委任
 Enum.ECommandVerb.Dequeue,取り下げ
 Enum.ECommandVerb.EnqueueBuilding,建物を予約
-Enum.ECommandVerb.EnqueueRepair,修復を予約
 Enum.ECommandVerb.EnqueueWonder,構築神跡を予約
 Enum.ECommandVerb.EnterCity,都市に入る
 Enum.ECommandVerb.Equip,装備する
@@ -562,7 +561,6 @@ Enum.EPreachResult.OwnCity,布教できるのは他の文明の都市だけ
 Enum.EProductionItemType.Building,建物
 Enum.EProductionItemType.Default,不明
 Enum.EProductionItemType.Project,プロジェクト
-Enum.EProductionItemType.Repair,改良の修復
 Enum.EProductionItemType.Unit,ユニット
 Enum.EProductionItemType.Wonder,構築神跡
 Enum.EProductionResult.AlreadyQueued,すでに予約にある
@@ -606,12 +604,6 @@ Enum.ERazeResult.Default,不明な理由
 Enum.ERazeResult.NoCity,その都市はない
 Enum.ERazeResult.NotJustCaptured,破壊できるのは奪ったそのターンだけ
 Enum.ERazeResult.Ok,可能
-Enum.ERepairResult.AlreadyQueued,このマスの修復はすでに予約済み
-Enum.ERepairResult.Default,不明な理由
-Enum.ERepairResult.NoCity,その都市はない
-Enum.ERepairResult.NotOwnedByCity,このマスはこの都市の領地ではない
-Enum.ERepairResult.NotPillaged,このマスに破壊された改良はない
-Enum.ERepairResult.Ok,予約した
 Enum.EResourceClass.Appeasement,鎮め物
 Enum.EResourceClass.Bonus,ボーナス
 Enum.EResourceClass.Luxury,珍品

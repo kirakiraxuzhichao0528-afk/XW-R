@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictTypes.h"
+#include "World/ResourceTypes.h"
 #include "World/ImprovementTypes.h"
 #include "World/TileTypes.h"
 
@@ -104,7 +105,10 @@ namespace
 			}
 			else if (R.Kind == TEXT("Improvement"))
 			{
-				if (!XWImprovements::Find(R.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such improvement: ") + R.Id.ToString()); continue; }
+				FString ImpId = R.Id.ToString(), ResId;   // 「改良+资源」：这种改良建在这种资源上时的样子（2.0 落地 B5）
+				ImpId.Split(TEXT("+"), &ImpId, &ResId);
+				if (!XWImprovements::Find(FName(*ImpId))) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such improvement: ") + R.Id.ToString()); continue; }
+				if (!ResId.IsEmpty() && !XWResources::Find(FName(*ResId))) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" no such resource: ") + ResId); continue; }
 			}
 			else if (R.Kind != TEXT("State") && R.Kind != TEXT("Path"))
 			{

@@ -67,13 +67,8 @@ struct FDistrictParams
 	/** 楼必须在城市的这个环数之内。与 WorkRadius 一致 */
 	int32 MaxDistanceFromCenter;
 
-	/** 生产队列修复一块已破坏的改良要多少生产力（ER-6-11d d4-c2，用户定一律 20，占位） */
-	float ImprovementRepairCost;
-
-	/** 派人修改良开工时付的金币，按改良的档（第一版落地 L2a-5b：40 / 60 / 90，占位） */
-	float ImprovementGoldTier1;
-	float ImprovementGoldTier2;
-	float ImprovementGoldTier3;
+	/** 派人修改良（新修或修复被毁的）开工时付的金币，一个价（2.0 落地 B5：原三档 40 / 60 / 90，占位） */
+	float ImprovementGold;
 
 	/** 地块经营的期限 = 差事种类的默认回合 × 这个数 */
 	int32 TileWorkDeadlineFactor;

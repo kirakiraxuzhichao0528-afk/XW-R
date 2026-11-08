@@ -31,10 +31,9 @@ namespace
 	{
 		static const TArray<FString> Required = { TEXT("Id"), TEXT("Yields"), TEXT("Housing"),
 			TEXT("Terrains"), TEXT("Features"), TEXT("Elevations"), TEXT("TerrainOverrideFeatures"), TEXT("RequiresResource"),
-			TEXT("ImprovedResources"), TEXT("PowerOutput"), TEXT("RequiresWater"),
-			TEXT("DamageTakenPct"), TEXT("MountainPass"), TEXT("Effects"), TEXT("Tags"),
-			TEXT("Placement"),
-			TEXT("Tier"), TEXT("HaltsEnemies") };
+			TEXT("ImprovedResources"),
+			TEXT("DamageTakenPct"), TEXT("Effects"), TEXT("Mitigation"), TEXT("NoWorker"), TEXT("Tags"),
+			TEXT("Placement"), TEXT("HaltsEnemies") };
 
 		TArray<FImprovementDef> Out;
 		FXWCsvTable T;
@@ -57,16 +56,14 @@ namespace
 			XWData::ParseEnumList(T, Row, TEXT("TerrainOverrideFeatures"), &GetFeatureId, D.TerrainOverrideFeatures, OutErrors);
 			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresResource")), D.bRequiresResource, OutErrors);
 			XWData::ParseIdList(T, Row, TEXT("ImprovedResources"), D.ImprovedResources);
-			XWData::ParseIntOrZero(T, Row, C(TEXT("PowerOutput")), D.PowerOutput, OutErrors);
-
-			XWData::ParseBoolCell(T, Row, C(TEXT("RequiresWater")), D.bRequiresWater, OutErrors);
 			XWData::ParseFloatOrZero(T, Row, C(TEXT("DamageTakenPct")), D.DamageTakenPct, OutErrors);
-			XWData::ParseBoolCell(T, Row, C(TEXT("MountainPass")), D.bMountainPass, OutErrors);
-
-			// 地块经营（第一版落地 L2a-5b）：档、同类相邻、哨堡挡人
-			XWData::ParseIntOrZero(T, Row, C(TEXT("Tier")), D.Tier, OutErrors);
-			if (D.Tier < 1 || D.Tier > 3) { OutErrors.Add(T.Where(Row, TEXT("Tier")) + TEXT(" must be 1, 2 or 3")); }
-			XWData::ParseBoolCell(T, Row, C(TEXT("HaltsEnemies")), D.bHaltsEnemies, OutErrors);
+			XWData::ParseBoolCell(T, Row, C(TEXT("HaltsEnemies")), D.bHaltsEnemies, OutErrors);   // 哨塔挡人（L2a-5b）
+			XWData::ParseBoolCell(T, Row, C(TEXT("NoWorker")), D.bNoWorker, OutErrors);   // 堤坝、水渠不要人（2.0 落地 B5）
+			{
+				FString MitigationError;   // 减灾（2.0 落地 B5）：效果骨架写法，灾害那边按词读
+				const FString Text = T.Get(Row, C(TEXT("Mitigation"))).TrimStartAndEnd();
+				if (!Text.IsEmpty() && !XWModifiers::ParseEntries(Text, D.Mitigation, MitigationError)) { OutErrors.Add(T.Where(Row, TEXT("Mitigation")) + TEXT(" ") + MitigationError); }
+			}
 
 			XWData::ParseIdList(T, Row, TEXT("Tags"), D.Tags);
 
@@ -194,20 +191,6 @@ namespace
 	bool ImprovementExistsForProgress(FName Id) { return XWImprovements::Find(Id) != nullptr; }
 
 	FXWUnlockTargetRegistrar GImprovementUnlockTarget(EUnlockType::Improvement, &ImprovementExistsForProgress);
-}
-
-// 登记给生产项的显示名（解耦 J6）：修复哪种改良，生产不回头调改良
-namespace
-{
-	bool FindImprovementNameForProduction(FName Id, FString& OutName)
-	{
-		const FImprovementDef* Def = XWImprovements::Find(Id);
-		if (!Def) { return false; }
-		OutName = Def->DisplayName;
-		return true;
-	}
-
-	FXWProductionNameRegistrar GRepairProductionName(EProductionItemType::Repair, &FindImprovementNameForProduction);
 }
 
 namespace

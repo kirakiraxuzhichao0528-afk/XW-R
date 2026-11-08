@@ -98,7 +98,7 @@ namespace
 	{
 		const FCityObservation Obs = XWObserve::ObserveCity(World, City);
 		if (Obs.DistrictSites.Num() > 0 || Obs.WonderSites.Num() > 0) { return true; }
-		return Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueRepair; });
+		return Obs.Actions.ContainsByPredicate([](const FXWCommand& C) { return C.Verb == ECommandVerb::EnqueueBuilding; });
 	}
 
 	/** 这回合给他下过、而且成了的移动 / 前往 / 攻击（A-7c）：玩家下的才算（场景测试、开发命令同玩家），规则替托管的人下的不算 */

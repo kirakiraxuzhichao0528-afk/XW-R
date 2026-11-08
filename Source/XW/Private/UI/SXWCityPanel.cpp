@@ -160,17 +160,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 			E.bHasCommand = true;
 			E.Command = C;
 		}
-		else if (C.Verb == ECommandVerb::EnqueueRepair)
-		{
-			const float Cost = XWImprove::GetRepairCost(World, Handle);
-			const FHexOffset O = World.GetGrid().ToOffset(C.Tile);
-			FXWCityPanelEntry& E = Out.Entries.AddDefaulted_GetRef();
-			SetGroup(E, TEXT("Repair"));
-			E.Label = XWText::Fmt(TEXT("CityPanel.Repair"), TEXT("Col"), XWText::Int(O.Col), TEXT("Row"), XWText::Int(O.Row), TEXT("Cost"), XWText::Num(Cost), TEXT("Turns"), FText::FromString(TurnsText(Cost)));
-			E.bEnabled = true;
-			E.bHasCommand = true;
-			E.Command = C;
-		}
+
 	}
 	// 构筑神迹（放置在 A-8b）
 	for (const FPlacementParts& Parts : Obs.WonderSites)
@@ -902,7 +892,7 @@ void XWCityPanel::Build(const FXWWorld& World, FCityHandle Handle, FCivilization
 	// 排不了的原因（比如「一次只排一项」）
 	for (const FObservedUnavailable& U : Obs.Unavailable)
 	{
-		if (U.Verb == ECommandVerb::EnqueueBuilding || U.Verb == ECommandVerb::EnqueueWonder || U.Verb == ECommandVerb::EnqueueRepair)
+		if (U.Verb == ECommandVerb::EnqueueBuilding || U.Verb == ECommandVerb::EnqueueWonder)
 		{
 			Out.Notes.AddUnique(U.Text);
 		}

@@ -10,14 +10,14 @@ GreatLighthouse,Path.Deep,300,Hex3,,,,Sea ; NearBuilding:Dock,Yield.Gold 16 ; Tr
 StatueOfLiberty,Path.Deep,450,Hex3,,,,Sea ; NearBuilding:Dock,IdentityPerYear 2 | >Civ ; LoyaltyTarget 10
 Etemenanki,Path.Ember,180,Hex3,,Floodplains | Marsh,,,TileYield.Production 4 | Feature:Marsh ; TileYield.Science 4 | Feature:Marsh ; TileYield.Production 4 | Feature:Floodplains ; TileYield.Science 4 | Feature:Floodplains
 TerracottaArmy,Path.Ember,300,Hex3,Grassland | Plains,,Flat,NearBuilding:Military,FirstBattleDamagePct 10 ; Yield.Production 8
-RuhrValley,Path.Ember,450,Hex3,,,,River ; NearBuilding:Smithing,YieldPct.Production 20 ; TileYield.Production 4 | Improvement:Mine ; TileYield.Production 4 | Improvement:Quarry
+RuhrValley,Path.Ember,450,Hex3,,,,River ; NearBuilding:Smithing,YieldPct.Production 20 ; TileYield.Production 4 | Improvement:Mine
 HangingGardens,Path.Scale,180,Hex3,,,,River,Housing 2 ; GrowthFoodPct -10 | >Civ
 ChichenItza,Path.Scale,300,Hex3,,Rainforest,,,TileYield.Culture 8 | Feature:Rainforest ; TileYield.Production 4 | Feature:Rainforest
 PanamaCanal,Path.Scale,450,Hex3,,,Flat,Sea | Lake,Yield.Gold 32 ; TradeRouteCapacity 1 ; TradeRoutePct 20
 Pyramids,Path.Slumber,180,Hex3,Desert,,Flat,,Yield.Culture 8 ; Yield.Production 4 ; Serenity 1
 MausoleumHalicarnassus,Path.Slumber,300,Hex3,,,,NearBuilding:Dock,TileYield.Science 4 | Terrain:Coast ; TileYield.Divinity 4 | Terrain:Coast ; TileYield.Culture 4 | Terrain:Coast
 Hermitage,Path.Slumber,450,Hex3,,,,River,Yield.Culture 24 ; YieldPct.Culture 10 | >Civ
-TempleOfArtemis,Path.Wind,180,Hex3,,,,NearImprovement:Camp,Yield.Food 12 ; Housing 2 ; TileYield.Gold 4 | Improvement:Camp ; TileYield.Gold 4 | Improvement:Pasture
+TempleOfArtemis,Path.Wind,180,Hex3,,,,NearImprovement:Pasture,Yield.Food 12 ; Housing 2 ; TileYield.Gold 4 | Improvement:Pasture
 MachuPicchu,Path.Wind,300,Hex3,,,,High,Yield.Gold 16
 GoldenGateBridge,Path.Wind,450,Hex3,,,Flat,Sea,Serenity 3 ; TradeRoutePct 20 ; Movement 1
 OracleOfDelphi,Path.Yellow,180,Hex3,,,Hills,,Yield.Culture 4 ; Yield.Divinity 8 ; Yield.Divinity 4

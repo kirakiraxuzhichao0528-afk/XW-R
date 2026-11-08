@@ -153,7 +153,6 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::FoundCity:           return XWText::Ptr(TEXT("Enum.ECommandVerb.FoundCity"));
 	case ECommandVerb::EnqueueBuilding:     return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueBuilding"));
 	case ECommandVerb::EnqueueWonder:       return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueWonder"));
-	case ECommandVerb::EnqueueRepair:       return XWText::Ptr(TEXT("Enum.ECommandVerb.EnqueueRepair"));
 	case ECommandVerb::Purchase:            return XWText::Ptr(TEXT("Enum.ECommandVerb.Purchase"));
 	case ECommandVerb::StartProject:        return XWText::Ptr(TEXT("Enum.ECommandVerb.StartProject"));
 	case ECommandVerb::StopProject:         return XWText::Ptr(TEXT("Enum.ECommandVerb.StopProject"));
@@ -247,7 +246,6 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::FoundCity: return TEXT("FoundCity");
 	case ECommandVerb::EnqueueBuilding: return TEXT("EnqueueBuilding");
 	case ECommandVerb::EnqueueWonder: return TEXT("EnqueueWonder");
-	case ECommandVerb::EnqueueRepair: return TEXT("EnqueueRepair");
 	case ECommandVerb::Purchase: return TEXT("Purchase");
 	case ECommandVerb::StartProject: return TEXT("StartProject");
 	case ECommandVerb::StopProject: return TEXT("StopProject");
@@ -454,7 +452,6 @@ namespace
 
 	const TCHAR* const ProductionCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("InvalidItem"), TEXT("ItemNotBuildable"), TEXT("AlreadyQueued"), TEXT("WrongCurrency"), TEXT("NotEnoughCurrency"), TEXT("NotUnlocked"), TEXT("NotImplemented"), TEXT("TileReserved") };
 	const TCHAR* const WonderCodes[] = { TEXT("Ok"), TEXT("UnknownWonder"), TEXT("InvalidCity"), TEXT("WrongPathway"), TEXT("NotUnlocked"), TEXT("AlreadyBuilt"), TEXT("AlreadyQueued"), TEXT("TooFarFromCenter"), TEXT("NotOwnedByCity"), TEXT("TileOccupied"), TEXT("TerrainNotAllowed") };
-	const TCHAR* const RepairCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("NotOwnedByCity"), TEXT("NotPillaged"), TEXT("AlreadyQueued") };
 	const TCHAR* const ProjectCodes[] = { TEXT("Ok"), TEXT("InvalidCity"), TEXT("UnknownProject"), TEXT("NotUnlocked"), TEXT("NoDistrict"), TEXT("MissingBuilding"), TEXT("DistrictBusy"), TEXT("PoolExhausted"), TEXT("BadCraftOrder"), TEXT("BadCopyOrder") };
 	const TCHAR* const RazeCodes[] = { TEXT("Ok"), TEXT("NoCity"), TEXT("Capital"), TEXT("NotJustCaptured") };
 	const TCHAR* const StoryChoiceCodes[] = { TEXT("Ok"), TEXT("NoStory"), TEXT("NotAwaiting"), TEXT("NotYourStory"), TEXT("BadPath") };
@@ -465,7 +462,6 @@ namespace
 
 	FCommandResult FromProduction(EProductionResult R) { return FromEnum(R, ProductionCodes, GetProductionResultName(R)); }
 	FCommandResult FromWonder(EWonderResult R) { return FromEnum(R, WonderCodes, XWWonder::GetResultName(R)); }
-	FCommandResult FromRepair(ERepairResult R) { return FromEnum(R, RepairCodes, GetRepairResultName(R)); }
 	FCommandResult FromProject(EProjectResult R) { return FromEnum(R, ProjectCodes, XWProject::GetResultName(R)); }
 	FCommandResult FromRaze(XWCityDefense::ERazeResult R) { return FromEnum(R, RazeCodes, XWCityDefense::GetRazeResultName(R)); }
 	FCommandResult FromStoryChoice(EStoryChoiceResult R) { return FromEnum(R, StoryChoiceCodes, GetStoryChoiceResultName(R)); }
@@ -702,7 +698,7 @@ namespace
 		const FPersonHandle A = ActorOf(C);
 		const FPerson& P = *World.GetEntities().FindPerson(A);
 		// 玩家的首都一次只排一项，造完再选（玩家介入 A-8a，用户定甲）；别的城（城主排）、AI 的城照旧能排多项
-		if (C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder || C.Verb == ECommandVerb::EnqueueRepair)
+		if (C.Verb == ECommandVerb::EnqueueBuilding || C.Verb == ECommandVerb::EnqueueWonder)
 		{
 			const FCity* City = World.GetCities().Find(C.City);
 			if (City && City->bIsCapital && World.IsPlayerControlled(City->Civilization) && City->ProductionQueue.Num() > 0) { return Fail(TEXT("OneAtATime"), XWText::Str(TEXT("Command.OneAtATime"))); }
@@ -870,7 +866,6 @@ namespace
 			if (!XWBuilding::Find(C.Id)) { return Fail(TEXT("UnknownBuilding"), XWText::Str(TEXT("Command.UnknownBuilding"))); }
 			return CheckCanEnqueue(World, C.City, MakeProductionItem(World, C.City, C.Id, C.Tile));
 		case ECommandVerb::EnqueueWonder:  return FromWonder(XWWonder::CanEnqueue(World, C.City, C.Id, C.Tile));
-		case ECommandVerb::EnqueueRepair:  return FromRepair(XWImprove::CanEnqueueRepair(World, C.City, C.Tile));
 		case ECommandVerb::Purchase:     return CheckPurchase(World, C);
 		case ECommandVerb::StartProject: return CheckStartProject(World, C);
 		case ECommandVerb::StopProject:
@@ -1142,7 +1137,6 @@ namespace
 			if (R == EWonderResult::Ok) { World.ReassignCitizensNow(C.City); }   // 在建占格：耕着这一格的人当场收回、改派（2026-10-07）
 			return FromWonder(R);
 		}
-		case ECommandVerb::EnqueueRepair:  return FromRepair(XWImprove::EnqueueRepair(World, C.City, C.Tile));
 		case ECommandVerb::Purchase:
 			if (XWWonder::Find(C.Id))   // 买构筑神迹（A-8c）：扣钱、从队列拿掉、交给神迹建成的那条路（全世界唯一、别城在建的照规则退）
 			{
@@ -1459,7 +1453,7 @@ FCommandResult Issue(FXWWorld& World, const FXWCommand& Command)
 	if (Result.bOk) { Result = Execute(World, Command); }
 	if (Result.bOk) { for (const FCommandGate& G : Gates()) { if (G.Paid) { G.Paid(World, Command); } } }   // 关卡记账：扣王的精力（L3a-1）
 	// 排进去的那一项以前撤下过：接着它的进度造（玩家介入 A-8a；AI 不撤下，存档表是空的）
-	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder || Command.Verb == ECommandVerb::EnqueueRepair))
+	if (Result.bOk && (Command.Verb == ECommandVerb::EnqueueBuilding || Command.Verb == ECommandVerb::EnqueueWonder))
 	{
 		if (FCity* City = World.GetCities().Find(Command.City)) { XWProduction::RestoreShelved(*City); }
 	}

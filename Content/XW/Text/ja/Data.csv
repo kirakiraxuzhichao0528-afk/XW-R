@@ -126,14 +126,11 @@ Buildings.BardStage.Name,歌い手の舞台
 Buildings.Dockyard.Name,造船所
 Buildings.LordsCastle.Name,領主の城
 Improvements.Farm.Name,麦畑
-Improvements.Mine.Name,鉱山
-Improvements.Quarry.Name,採石場
-Improvements.Pasture.Name,牧草地
-Improvements.Camp.Name,狩人の野営地
+Improvements.Mine.Name,採掘場
+Improvements.Pasture.Name,牧場・猟場
 Improvements.Plantation.Name,果樹園
 Improvements.LumberMill.Name,伐採場
 Improvements.FishingBoats.Name,漁村
-Improvements.OilWell.Name,油井
 Projects.HiddenOracle.Name,秘蔵の神啓
 Projects.CondenseReason.Name,理性の凝固
 Projects.SkillResearch.Name,術式研究
@@ -953,6 +950,8 @@ RelationKinds.Fondness.Name,好み
 RelationKinds.Aversion.Name,嫌悪
 # 教义场所（第 5 步 5j）
 Improvements.Outpost.Name,見張り砦
+Improvements.Levee.Name,堤防
+Improvements.Canal.Name,水路
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,イシュタル門
 Wonders.IshtarGate.Placement,都市中心に隣接
@@ -1006,9 +1005,6 @@ Mutations.Path.Yog.Name,黄金瞳
 ErrandKinds.Inspect.Name,巡察
 ErrandKinds.Watch.Name,大臣の監視
 ErrandKinds.Proxy.Name,代理人の擁立
-ErrandKinds.TileWork1.Name,改良の建設
-ErrandKinds.TileWork2.Name,改良の建設
-ErrandKinds.TileWork3.Name,改良の建設
 ErrandKinds.TileWorkQuick.Name,土地の整備
 Errand.OrgName,{Leader}の{Kind}
 ModifierEffects.ErrandProgress.Name,任務の進み
@@ -1329,7 +1325,8 @@ ErrandKinds.Rescue.Name,救助
 ErrandKinds.Garrison.Name,駐屯
 ErrandKinds.Scout.Name,偵察
 ErrandKinds.Farm.Name,耕作
-ErrandKinds.Specialist.Name,専門職
+ErrandKinds.Specialist.Name,建物で働く
+ErrandKinds.TileWork.Name,改良の建設
 RelationKinds.Captive.Name,捕虜
 RelationKinds.Fugitive.Name,逃亡者
 RelationKinds.HeldCaptives.Name,我が民を捕らえている
@@ -1433,3 +1430,7 @@ ModifierEffects.VolcanoDeathPct.Name,噴火で死ぬ人
 ModifierEffects.MythicCraft.Name,神話の装備を打てる
 ModifierEffects.KingRespectPerYear.Name,毎年この都市の人の王への敬意
 ModifierEffects.OuterGodOmenYears.Name,外なる神の兆しを何年前に見るか
+ModifierEffects.FloodGuard.Name,この区間の川で浸水したマスが壊れない
+ModifierEffects.DroughtGuard.Name,周囲数マスの耕地が干ばつで減らない
+ModifierEffects.FireSpreadBlock.Name,周囲数マスに火が広がらない
+ModifierEffects.FireChancePct.Name,火事の起こる確率

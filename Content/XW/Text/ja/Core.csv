@@ -312,7 +312,6 @@ Personality.Trait,普段：{Text}
 Personality.TypeName,{Type} 型
 Production.AtTile,{Name}（マス {Tile}）
 Production.NotImplemented,{Name}（未実装）
-Production.Repair,{Name}の修復（マス {Tile}）
 Production.Wonder,構築神跡・{Name}（マス {Tile}）
 Prompt.Personality,性格：{Type}型（機能の序列 主機能 → 劣等機能：{Stack}）。普段：{Trait}追い詰められると：{Stress}
 Ritual.BadChoice,加護は産出、成長、安寧から選ぶ
@@ -484,7 +483,6 @@ Rule.Why.CopyBlueprint,図面「{Skill}」を写す（金貨 {Cost}。他国は�
 Rule.Why.Promote,王が最も先に昇格させたい者（{Wish}、候補の中で最高）、「{City}」で鎮め物 {Items} 個を取り込む
 Rule.Why.Gift,王への忠誠が {Loyalty} しかないので、贈り物で引き寄せる
 Rule.Why.Purge,過半数に届かないので、皆殺しにして都市を守る
-Rule.Why.RepairFirst,改良が破壊されたので先に修復する
 Rule.Why.RescueGo,"[{Col}, {Row}] で倒れた「{Name}」を救いに行く"
 Rule.Why.RescueHere,倒れた自国の人を救い起こし、都市へ送り返す
 Rule.Why.RescueWalk,"[{Col}, {Row}] へ救助に行く"

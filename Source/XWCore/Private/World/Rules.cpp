@@ -350,11 +350,6 @@ namespace
 	void ForEachProductionOption(const FXWWorld& World, const FCityObservation& Obs, const FCity& City, bool bThreat, TFunctionRef<void(const FXWCommand&, float, const FString&)> Consider)
 	{
 		const FCivilization* Civ = World.GetEntities().FindCivilization(City.Civilization);
-		const float RepairScore = XWAIRules::GetThreshold(TEXT("RepairScore"));
-		for (const FXWCommand& C : Obs.Actions)
-		{
-			if (C.Verb == ECommandVerb::EnqueueRepair) { Consider(C, RepairScore, XWText::Str(TEXT("Rule.Why.RepairFirst"))); }
-		}
 
 		const bool bHousingTight = Obs.Population >= Obs.Housing - 1.0f;
 		const float HousingWeight = XWAIRules::GetThreshold(bHousingTight ? TEXT("HousingTightWeight") : TEXT("HousingLooseWeight"));

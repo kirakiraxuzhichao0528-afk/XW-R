@@ -212,7 +212,6 @@ Enum.ECommandVerb.CityPass,城空过
 Enum.ECommandVerb.Delegate,托管
 Enum.ECommandVerb.Dequeue,撤下
 Enum.ECommandVerb.EnqueueBuilding,排建筑
-Enum.ECommandVerb.EnqueueRepair,排修复
 Enum.ECommandVerb.EnqueueWonder,排构筑神迹
 Enum.ECommandVerb.EnterCity,进城
 Enum.ECommandVerb.Equip,穿装备
@@ -626,7 +625,6 @@ Enum.EPreachResult.OwnCity,只能对他国城市传教
 Enum.EProductionItemType.Building,建筑
 Enum.EProductionItemType.Default,未知
 Enum.EProductionItemType.Project,工程
-Enum.EProductionItemType.Repair,修复改良
 Enum.EProductionItemType.Unit,单位
 Enum.EProductionItemType.Wonder,构筑神迹
 
@@ -677,12 +675,6 @@ Enum.ERazeResult.NoCity,没有这座城
 Enum.ERazeResult.NotJustCaptured,只有攻下的当年能摧毁
 Enum.ERazeResult.Ok,可以
 
-Enum.ERepairResult.AlreadyQueued,该地块已在修复队列中
-Enum.ERepairResult.Default,未知原因
-Enum.ERepairResult.NoCity,没有这座城
-Enum.ERepairResult.NotOwnedByCity,该地块不是本城的领地
-Enum.ERepairResult.NotPillaged,该地块没有已破坏的改良
-Enum.ERepairResult.Ok,排进了
 
 Enum.EResourceClass.Appeasement,理性之叶
 Enum.EResourceClass.Bonus,加成资源

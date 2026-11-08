@@ -301,7 +301,7 @@
 					"id": "Unlock.TitanWall"
 				}
 			],
-			"effects": "TileYield.Production 4 | Improvement:Quarry"
+			"effects": "TileYield.Production 4 | Improvement:Mine"
 		},
 		{
 			"id": "Star.ThousandOath",
@@ -468,7 +468,7 @@
 				"Star.HuntersBow"
 			],
 			"unlocks": [],
-			"effects": "ClearYield 10 ; TileYield.Gold 4 | Improvement:Plantation ; TileYield.Gold 4 | Improvement:Camp"
+			"effects": "ClearYield 10 ; TileYield.Gold 4 | Improvement:Plantation ; TileYield.Gold 4 | Improvement:Pasture"
 		},
 		{
 			"id": "Star.ShallowsSailor",

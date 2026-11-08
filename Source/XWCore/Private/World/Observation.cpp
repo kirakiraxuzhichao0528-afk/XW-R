@@ -651,7 +651,6 @@ namespace
 			ListDistricts();
 			ListBuildings();
 			ListWonders();
-			ListRepairs();
 			ListPurchases();
 			ListProjects();
 			ListCityAttack();
@@ -743,23 +742,6 @@ namespace
 				}
 				if (Parts.Tiles.Num() > 0) { Out.WonderSites.Add(MoveTemp(Parts)); }
 			}
-		}
-
-		void ListRepairs()
-		{
-			// 本城被破坏的改良，每格一条；没有就无关
-			const FCivilizationKnowledge* Knowledge = World.GetKnowledge(City.Civilization);
-			if (!Knowledge) { return; }
-			FTry T;
-			for (int32 Tile : OwnedSorted())
-			{
-				const FTile& Seen = Knowledge->GetBelievedMap().GetTile(Tile);
-				if (!Seen.Improvement.IsValid() || !Seen.bImprovementPillaged) { continue; }
-				FXWCommand C = MakeCity(ECommandVerb::EnqueueRepair);
-				C.Tile = Tile;
-				Try(C, T);
-			}
-			if (T.bFailed) { CloseMostCommon(ECommandVerb::EnqueueRepair, T, TEXT(""), TEXT("")); }
 		}
 
 		void ListPurchases()

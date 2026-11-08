@@ -132,13 +132,10 @@ Buildings.LordsCastle.Name,领主城堡
 # Improvements.csv
 Improvements.Farm.Name,农田
 Improvements.Mine.Name,矿场
-Improvements.Quarry.Name,采石场
 Improvements.Pasture.Name,牧猎场
-Improvements.Camp.Name,猎人营地
 Improvements.Plantation.Name,果园
 Improvements.LumberMill.Name,林场
 Improvements.FishingBoats.Name,渔场
-Improvements.OilWell.Name,油井
 
 # Projects.csv
 Projects.HiddenOracle.Name,感应落叶
@@ -1004,6 +1001,8 @@ RelationKinds.Fondness.Name,喜爱
 RelationKinds.Aversion.Name,嫌恶
 # 教义场所（第 5 步 5j）
 Improvements.Outpost.Name,哨塔
+Improvements.Levee.Name,堤坝
+Improvements.Canal.Name,水渠
 # 构筑神迹（第 6 步 6b：世界遗产的真名）
 Wonders.IshtarGate.Name,迎宾之门
 Wonders.IshtarGate.Placement,与市中心相邻
@@ -1057,9 +1056,6 @@ Mutations.Path.Yog.Name,黄金瞳
 ErrandKinds.Inspect.Name,巡察
 ErrandKinds.Watch.Name,监视大臣
 ErrandKinds.Proxy.Name,扶植代理人
-ErrandKinds.TileWork1.Name,修建改良
-ErrandKinds.TileWork2.Name,修建改良
-ErrandKinds.TileWork3.Name,修建改良
 ErrandKinds.TileWorkQuick.Name,整治地块
 Errand.OrgName,{Leader}的{Kind}
 ModifierEffects.ErrandProgress.Name,差事进度
@@ -1380,7 +1376,8 @@ ErrandKinds.Rescue.Name,救人
 ErrandKinds.Garrison.Name,驻守
 ErrandKinds.Scout.Name,侦察
 ErrandKinds.Farm.Name,耕地
-ErrandKinds.Specialist.Name,专家岗
+ErrandKinds.Specialist.Name,在楼里工作
+ErrandKinds.TileWork.Name,修建改良
 RelationKinds.Captive.Name,被囚
 RelationKinds.Fugitive.Name,逃犯
 RelationKinds.HeldCaptives.Name,扣着我的人
@@ -1484,6 +1481,10 @@ ModifierEffects.VolcanoDeathPct.Name,火山喷发死的人
 ModifierEffects.MythicCraft.Name,能打神话装备
 ModifierEffects.KingRespectPerYear.Name,每年本城人对王的尊敬
 ModifierEffects.OuterGodOmenYears.Name,提前几年看见外神来的征兆
+ModifierEffects.FloodGuard.Name,这段河的受淹格不被毁
+ModifierEffects.DroughtGuard.Name,周围几格有人耕的不因旱灾减粮
+ModifierEffects.FireSpreadBlock.Name,周围几格火不蔓延
+ModifierEffects.FireChancePct.Name,起火几率
 PersonaTags.Origin.Royal.Name,王室之后
 PersonaTags.Origin.HighNoble.Name,大贵族之后
 PersonaTags.Origin.LowNoble.Name,小贵族之后

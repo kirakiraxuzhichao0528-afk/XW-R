@@ -97,10 +97,7 @@ namespace
 	void Visit(FDistrictParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("MaxDistanceFromCenter"), P.MaxDistanceFromCenter);
-		V.Field(TEXT("ImprovementRepairCost"), P.ImprovementRepairCost);
-		V.Field(TEXT("ImprovementGoldTier1"), P.ImprovementGoldTier1);
-		V.Field(TEXT("ImprovementGoldTier2"), P.ImprovementGoldTier2);
-		V.Field(TEXT("ImprovementGoldTier3"), P.ImprovementGoldTier3);
+		V.Field(TEXT("ImprovementGold"), P.ImprovementGold);
 		V.Field(TEXT("TileWorkDeadlineFactor"), P.TileWorkDeadlineFactor);
 		V.Field(TEXT("PurchaseGoldPerProduction"), P.PurchaseGoldPerProduction);
 		V.Field(TEXT("CityCenterGold"), P.CityCenterGold);

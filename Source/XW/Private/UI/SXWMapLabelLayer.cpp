@@ -270,7 +270,7 @@ int32 SXWMapLabelLayer::OnPaint(const FPaintArgs& Args, const FGeometry& Allotte
 		});
 	}
 
-	// --- 工地（L9a-14）：看得见的格上正在修改良的（`TileWork1~3`），虚线框 + 「改良名 · 在建 n / 3」 ---
+	// --- 工地（L9a-14）：看得见的格上正在修改良的（`TileWork`，2.0 落地 B5 起一种），虚线框 + 「改良名 · 在建 n / 3」 ---
 	if (bBanners && Knowledge)
 	{
 		const FName Quick = XWImprove::GetQuickWorkKind();

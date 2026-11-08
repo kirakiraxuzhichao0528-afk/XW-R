@@ -97,7 +97,6 @@ CityPanel.QueueBuilding,排入：{Building} · {Cost} · {Turns}{Saved}
 CityPanel.RecoverEngaged,恢复：交战期间城里的人每年各回自己上限的 {Amount}%（伤兵先回）
 CityPanel.RecoverNormal,恢复：没在交战，照常恢复
 CityPanel.RecoverSurrounded,恢复：被围，城里的人不回
-CityPanel.Repair,"修 [{Col}, {Row}] 的改良 · {Cost} · {Turns}"
 CityPanel.Saved,（已存 {Saved}）
 CityPanel.SentTo,（已移交{Name}）
 CityPanel.ShooterRow,{Name} · 力量+智力 {Value} · 射程 {Range}{Tag}
