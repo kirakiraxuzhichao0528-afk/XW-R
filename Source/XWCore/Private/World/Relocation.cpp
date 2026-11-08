@@ -9,7 +9,6 @@
 #include "Entity/LifeStage.h"
 #include "World/Aging.h"
 #include "World/CityYields.h"
-#include "World/Commands.h"
 #include "World/Errands.h"
 #include "World/Governor.h"
 #include "World/MoveOrders.h"
@@ -30,7 +29,8 @@ namespace
 		if (!P || P->IsMonster() || P->bProtagonist || P->IsIncapacitated() || !XWLifeStage::IsAdult(*P)) { return false; }
 		if (H == King || H == Governor || City.WorkAssignments.Contains(H)) { return false; }
 		if (World.GetDistricts().GetSpecialistDistrict(H).IsSet() || XWOffices::GetOffice(World, H)) { return false; }
-		return !XWErrands::IsBusy(World, H) && !World.PersonJobs.Contains(H) && !XWCommand::IsGranted(World, H);
+		const bool bGranted = P->bGranted && !World.bAutopilot && World.IsPlayerControlled(P->Civilization);   // 神授的人归玩家（同 XWCommand::IsGranted；城市层不往上调指令层）
+		return !bGranted && !XWErrands::IsBusy(World, H) && !World.PersonJobs.Contains(H);
 	}
 
 	void GetIdleAdults(const FXWWorld& World, FCityHandle CityHandle, const FCity& City, TArray<FPersonHandle>& Out)

@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | 互相调用（对） | 7 | 10 |
 | 最大的环（个系统） | 15 | 22 |
-| 向上层调用（条） | 4 | 3 |
-| 规则层之间的调用（条） | 424 | 460 |
+| 向上层调用（条） | 3 | 3 |
+| 规则层之间的调用（条） | 423 | 460 |
 | 驱动与呈现层发出的调用（不计） | 515 | — |
 
 指标只许降不许升：涨了 `devdocs.py` 会警告；降了之后跑 `py -3 Scripts/devdocs.py --ratchet` 记成新基线。
@@ -28,7 +28,7 @@
 | [LAND.Family](SOCIETY/情爱与家族.md) | [LAND.Governor](COURT/官爵与朋党.md) | `XWGovernor`、`XWOffices` | `XWFamily`、`XWKin` |
 | [YOG.Gods](GODS/神.md) | [YOG.Reason](WORLD/账.md) | `XWItems` | `XWPantheonContent` |
 
-## 向上层调用（4 条）
+## 向上层调用（3 条）
 
 按卡片的 `layer` 判断；层本身在第 4 步还会调整。
 
@@ -36,7 +36,6 @@
 | --- | --- | --- | --- | --- |
 | [BASE.Effects](WORLD/效果.md) | L2 | [AGENT.Sequence](GROWTH/序列与晋升.md) | L3 | `XWEra` |
 | [BASE.Effects](WORLD/效果.md) | L2 | [LAND.Districts](ECON/建筑.md) | L3 | `XWBuilding`、`XWBuildingTiles` |
-| [LAND.City](ECON/城市.md) | L3 | [DRIVE.Commands](DRIVE/指令与观察.md) | L5 | `XWCommand` |
 | [YOG.Reason](WORLD/账.md) | L2 | [YOG.Gods](GODS/神.md) | L3 | `XWPantheonContent` |
 
 ## 环（3 个）
@@ -79,13 +78,13 @@
 | [COURT.Authority](COURT/王的威望与权能.md) | AGENT.Sequence、BASE.Bonds、BASE.Chronicle、BASE.CombatState、BASE.Data、BASE.Errands、BASE.Movement、BASE.Network、BASE.Spatial、LAND.Family、YOG.CivBirth、YOG.OuterGods、YOG.Reason | AGENT.Obedience、BASE.Combat、COURT.Edicts、LAND.Diplomacy、LAND.Disasters、LAND.Finance、LAND.Governor、YOG.Oracles | 13 |
 | [COURT.CourtDay](COURT/御前日与召见.md) | — | — | — |
 | [COURT.Edicts](COURT/敕令.md) | BASE.Bonds、BASE.Chronicle、BASE.Combat、BASE.CombatState、BASE.Data、BASE.Documents、BASE.Effects、BASE.Errands、BASE.Network、BASE.Person、COURT.Authority、LAND.Diplomacy、LAND.Family、LAND.Finance、LAND.Government、LAND.Governor、LAND.Production、LAND.Progress、YOG.Reason | — | 19 |
-| [DRIVE.Commands](DRIVE/指令与观察.md) | — | LAND.City | — |
+| [DRIVE.Commands](DRIVE/指令与观察.md) | — | — | — |
 | [DRIVE.CourtAI](DRIVE/别国朝廷AI.md) | — | — | — |
 | [DRIVE.LLM](DRIVE/大模型.md) | — | — | — |
 | [DRIVE.PlayerEvents](COURT/呈报.md) | — | — | — |
 | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) | — | — | — |
 | [DRIVE.RuleAI](DRIVE/规则AI.md) | — | — | — |
-| [LAND.City](ECON/城市.md) | BASE.Bonds、BASE.Data、BASE.Effects、BASE.Errands、BASE.Movement、BASE.Network、BASE.Person、BASE.Weights、DRIVE.Commands、LAND.Governor、LAND.Improvements、LAND.Landmarks、LAND.Production、LAND.Resources、LAND.Yields、YOG.Reason | BASE.Combat、BASE.Tastes、YOG.Faith、YOG.Gaze | 16 |
+| [LAND.City](ECON/城市.md) | BASE.Bonds、BASE.Data、BASE.Effects、BASE.Errands、BASE.Movement、BASE.Network、BASE.Person、BASE.Weights、LAND.Governor、LAND.Improvements、LAND.Landmarks、LAND.Production、LAND.Resources、LAND.Yields、YOG.Reason | BASE.Combat、BASE.Tastes、YOG.Faith、YOG.Gaze | 15 |
 | [LAND.Diplomacy](NATIONS/外交.md) | AGENT.Appeasement、BASE.Chronicle、BASE.CityDefense、BASE.CombatState、BASE.Data、BASE.Documents、BASE.Effects、BASE.Movement、BASE.Network、BASE.Person、BASE.Tastes、COURT.Authority、LAND.Family、LAND.Government、LAND.Governor、LAND.Progress、LAND.Resources、OUTER.Skills、YOG.Gods、YOG.Reason | BASE.Combat、BASE.Story、COURT.Edicts、LAND.Trade | 20 |
 | [LAND.Disasters](WORLD/灾害.md) | BASE.Chronicle、BASE.Data、BASE.Effects、COURT.Authority、LAND.Improvements | — | 5 |
 | [LAND.Districts](ECON/建筑.md) | BASE.Bonds、BASE.CombatState、BASE.Data、BASE.Network、BASE.Weights、LAND.Governor、LAND.Improvements、YOG.Gods | AGENT.Sequence、BASE.Bonds、BASE.CityDefense、BASE.Effects、BASE.PersonaTags、LAND.Improvements、LAND.Production、LAND.Yields、YOG.Faith | 8 |
