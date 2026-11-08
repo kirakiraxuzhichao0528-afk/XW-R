@@ -184,7 +184,7 @@ namespace XWErrands
 	/** 派出去：建组织、记小队、转授权、发「差事开始」。失败返回 INDEX_NONE，OutWhy 写原因 */
 	XWCORE_API int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy = nullptr);
 	XWCORE_API const FErrand* Find(const FXWWorld& World, int32 Id);
-	/** 这个人在不在办一桩还没结束的差事（队长或队员）：办着的不能再派，规则兜底也不调走他 */
+	/** 这个人在不在办一桩还没结束的差事（队长或队员）：办着的不能再派，规则兜底也不调走他。城里的岗位（耕地、楼里工作）不算，派别的事时自动放下（一人一事，2.0 落地 B5-5） */
 	XWCORE_API bool IsBusy(const FXWWorld& World, FPersonHandle Person);
 	/** 这个人在办一桩「占人手」的差事（历练）：不耕地、不当专家 */
 	XWCORE_API bool IsOccupied(const FXWWorld& World, FPersonHandle Person);

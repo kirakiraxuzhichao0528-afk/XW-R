@@ -144,7 +144,17 @@ namespace
 		return World.Errands.List.FindByPredicate([Id](const FErrand& E) { return E.Id == Id; });
 	}
 
-	/** 一直做的差事（耕地、专家岗、驻守、自动探索）：不算在忙，派别的事先结束它（L9c 派遣树） */
+	/**
+	 * 城里的岗位（一直做、不走路的：耕地、楼里工作）：不算在忙，派别的事时自动放下（L9c 派遣树）。
+	 * 一人一事（2.0 落地 B5-5，主会话定乙）：别的差事都算忙——在外面一直做的（驻守、侦察、跑商）也算，开新的就拒
+	 */
+	bool ErrandIsPost(const FErrand& E)
+	{
+		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
+		return Kind && Kind->bOngoing && !Kind->bWalks;
+	}
+
+	/** 一直做的差事（耕地、楼里工作、驻守、侦察、跑商）：没有期限、没有进度；FindOngoingOf 找它，FindActiveOf 不找 */
 	bool ErrandIsOngoing(const FErrand& E)
 	{
 		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
@@ -154,7 +164,7 @@ namespace
 	bool ErrandIsBusy(const FXWWorld& World, FPersonHandle Person)
 	{
 		return World.Errands.List.ContainsByPredicate([Person](const FErrand& E)
-			{ return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)) && !ErrandIsOngoing(E); });
+			{ return E.Status == EErrandStatus::Active && (E.Leader == Person || E.Members.Contains(Person)) && !ErrandIsPost(E); });
 	}
 
 	float ErrandPersonPower(const FPerson& P, const TArray<EAttribute>& Attributes)
@@ -317,6 +327,16 @@ int32 Start(FXWWorld& World, const FErrandOrder& Order, FString* OutWhy)
 	const FHolder GrantFrom = Order.GrantFrom.IsSet() ? Order.GrantFrom : FHolder::Treasury(Leader->Civilization);
 	if (Order.GrantGold > 0.0f && XWHoldings::Get(World, GrantFrom, EYieldType::Gold) < Order.GrantGold) { return Fail(TEXT("NotEnoughGold")); }
 	if (Order.GrantDivinity > 0.0f && XWHoldings::Get(World, GrantFrom, EYieldType::Divinity) < Order.GrantDivinity) { return Fail(TEXT("NotEnoughDivinity")); }
+
+	// 一人一事（B5-5）：手上城里的岗位（耕地、楼里工作）放下，换成这一桩
+	{
+		TArray<FPersonHandle> Team = Members;
+		Team.Add(Order.Leader);
+		for (FErrand& Old : World.Errands.List)
+		{
+			if (Old.Status == EErrandStatus::Active && ErrandIsPost(Old) && (Team.Contains(Old.Leader) || Old.Members.ContainsByPredicate([&Team](FPersonHandle M) { return Team.Contains(M); }))) { ErrandFinish(World, Old, EErrandStatus::Succeeded); }
+		}
+	}
 
 	FErrand E;
 	E.Id = World.Errands.NextId++;

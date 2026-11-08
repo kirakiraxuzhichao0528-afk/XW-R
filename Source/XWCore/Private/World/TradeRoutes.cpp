@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/TradeRoutes.h"
+#include "World/Errands.h"
 #include "Entity/DistrictRegistry.h"
 #include "World/Modifiers.h"
 #include "Entity/LifeStage.h"
@@ -248,6 +249,19 @@ ETradeResult Establish(FCityHandle From, FCityHandle To, bool bPenetrate,
 		E.Other = Merchant;
 		XWEvents::Note(World, MoveTemp(E));
 	}
+	// 跑商记一桩差事（一人一事，2.0 落地 B5-5）：商路在就一直做，商路无论怎么结束都收尾；他手上原来的差事作罢（人去跑商了）
+	{
+		if (const FErrand* Old = XWErrands::FindActiveOf(World, Merchant)) { XWErrands::Abandon(World, Old->Id); }
+		if (const FErrand* Old = XWErrands::FindOngoingOf(World, Merchant)) { XWErrands::Finish(World, Old->Id, true); }
+		FErrandOrder Order;
+		Order.Kind = TEXT("Trade");
+		Order.Issuer = FNetNode::Of(Merchant);
+		Order.Leader = Merchant;
+		Order.Target = FNetNode::Of(To);
+		Order.TargetTile = ToCity->CenterTile;
+		XWErrands::Start(World, Order);
+	}
+
 	return ETradeResult::Ok;
 }
 
@@ -455,6 +469,10 @@ int32 TickTradeRoutes(FXWWorld& World)
 	for (int32 Index : Dead)
 	{
 		const FTradeRoute Route = World.TradeRoutes[Index];
+		if (const FErrand* Trade = XWErrands::FindOngoingOf(World, Route.Merchant); Trade && Trade->Kind == TEXT("Trade"))
+		{
+			XWErrands::Finish(World, Trade->Id, World.GetEntities().FindPerson(Route.Merchant) != nullptr);   // 跑商收尾（B5-5）：人还在算办完
+		}
 		FWorldEvent E;   // 最近发生的事（AI b5）
 		E.Kind = EWorldEventKind::TradeRouteEnded;
 		E.City = Route.HomeCity;

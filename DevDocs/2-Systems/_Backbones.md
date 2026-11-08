@@ -72,7 +72,7 @@
 | [LAND.Production](ECON/生产.md) |  | 写 |  | 读 |  |  |  |  | 读写 |
 | [LAND.Progress](GROWTH/星位图.md) |  | 读 |  | 写 |  |  |  |  |  |
 | [LAND.Tile](WORLD/地图.md) |  |  |  |  |  |  | 例外 |  |  |
-| [LAND.Trade](ECON/商路与集市.md) |  | 读写 |  | 读 |  | 读写 | 旧 | 读写 | 读写 |
+| [LAND.Trade](ECON/商路与集市.md) |  | 读写 |  | 读 | ⚠️读写 | 读写 | 旧 | 读写 | 读写 |
 | [LAND.Wonders](ECON/构筑神迹.md) |  | 写 |  | 写 |  |  | 读·旧 |  | 写 |
 | [LAND.Yields](ECON/产出.md) |  | 读写 |  | 读 |  | 读写 | 旧 |  | 读写 |
 | [OUTER.Skills](GROWTH/术式.md) | 读 | 读写 |  | 读写 |  |  | 读·旧 |  | 读写 |

@@ -203,7 +203,8 @@ namespace
 			const FErrand* E = XWErrands::Find(World, Id);
 			if (!E || !World.GetEntities().FindPerson(E->Leader)) { continue; }
 			FAIScored Picked;
-			if (XWAIUtility::PickAmong(World, E->Leader, MethodDecision, [](const FAICandidate&) { return true; }, (uint32)Id, Picked)) { XWErrands::SetMethod(World, Id, Picked.Candidate.Id); }
+			const uint32 SubKey = HashCombine(GetTypeHash(E->Kind), (uint32)E->StartTurn);   // 种子按「哪种差事、哪回合开的」（承办人另算），不按全局编号：别人新开的差事不会改到他的选择（2.0 落地 B5-5）
+			if (XWAIUtility::PickAmong(World, E->Leader, MethodDecision, [](const FAICandidate&) { return true; }, SubKey, Picked)) { XWErrands::SetMethod(World, Id, Picked.Candidate.Id); }
 		}
 	}
 }
@@ -1739,6 +1740,10 @@ namespace
 	{
 		const FName Kind = JobErrandKind(Job.Kind);
 		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (const FErrand* Old = XWErrands::FindOngoingOf(World, Who); Old && Old->Kind != Kind && (Old->Kind == TEXT("Garrison") || Old->Kind == TEXT("Scout")))
+		{
+			XWErrands::Finish(World, Old->Id, true);   // 换了外派工作（驻守、侦察换成别的）：旧的那桩收尾（一人一事，2.0 落地 B5-5）
+		}
 		if (Kind.IsNone() || !P || XWErrands::IsBusy(World, Who)) { return; }
 		FErrandOrder Order;
 		Order.Kind = Kind;
