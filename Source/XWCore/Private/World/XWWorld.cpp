@@ -2296,6 +2296,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XW_TICK(XWSerenity::TickYear(*this));   // 民心：设施来源给市民喜悦、民心档对认同的加减（1e-1）
 		XW_TICK(XWLoyalty::TickYearJudge(*this));   // 倒戈：邻国吸引、本国照料写进认同，再抵抗、投票、倒戈、散伙（1e-2）
 		XW_TICK(XWNetwork::TickFade(*this));   // 关系网络：淡忘（所有种类）
+		XW_TICK(XWNetwork::TrimAcquaintances(*this));   // 熟人圈：每人约 50 个活人，超出的清最淡的（2.0 落地 B4-1）
 		XW_TICK(XWGaze::RefreshBoons(*this));   // 神注视：注视度回落了的收回恩赐（3c-2b）
 		XW_TICK(XWGaze::TickGifts(*this));   // 神的恩赐：被注视的人神性上限 +（第一版落地 L5a-3）
 		XW_TICK(XWPacts::TickYear(*this));   // 盟约：朝贡、藩属的人心与独立、借贷还款、被威胁的王找盟友（第一版落地 L7a）

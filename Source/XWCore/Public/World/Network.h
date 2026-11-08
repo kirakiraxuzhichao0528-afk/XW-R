@@ -350,6 +350,8 @@ struct FNetworkParams
 	int32 RecentSources = 10;
 	/** 技艺熟练到这么多（在岗回合数）算熟手（3d-2，用户定 10，与侍奉一样） */
 	int32 AdeptTurns = 10;
+	/** 熟人圈（2.0 落地 B4-1，世界构造第八节）：每人对活人的关系最多留几个（不算带身份的）；淡忘之后超出的清掉最淡的 */
+	int32 AcquaintanceCap = 50;
 };
 
 /** 写一笔时的选项（1b） */
@@ -428,6 +430,10 @@ namespace XWNetwork
 	/** 人死了（2.0 落地 B3-12，世界构造第七节「死人」）：清掉他自己的关系簿，只留家谱那几种身份（父、母、养父母、配偶、前配偶、亡配偶）；
 	 *  活人对他的关系照旧留着，等那个活人也死了才跟着清；名字照旧记着。他的旧账一起删 */
 	XWCORE_API void PruneDead(FXWWorld& World, FNetNode Subject);
+
+	/** 熟人圈（2.0 落地 B4-1）：年头淡忘之后，每个活人对活人的关系里，没有身份的超过 `AcquaintanceCap` 就清掉多出来的——
+	 *  先清数值都淡到 0 的，再按各项数值绝对值之和（加上计数）从低到高清；带身份的（血缘、婚姻、师父、恋人、挚友、结义……）不算名额、也不清（汇总第 23 条甲） */
+	XWCORE_API void TrimAcquaintances(FXWWorld& World);
 
 	/** 有关系簿的主体，排好序（每年结算按这个顺序走：读档前后一样） */
 	XWCORE_API void GetSubjects(const FXWWorld& World, TArray<FNetNode>& Out);

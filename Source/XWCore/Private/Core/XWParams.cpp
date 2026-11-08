@@ -723,6 +723,7 @@ namespace
 	{
 		V.Field(TEXT("RecentSources"), P.RecentSources);
 		V.Field(TEXT("AdeptTurns"), P.AdeptTurns);
+		V.Field(TEXT("AcquaintanceCap"), P.AcquaintanceCap);
 	}
 
 	void Visit(FTasteParams& P, FXWParamVisitor& V)

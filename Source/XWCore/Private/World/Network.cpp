@@ -442,6 +442,67 @@ void TickFade(FXWWorld& World)
 	}
 }
 
+namespace
+{
+	/** 从反查索引里拿掉 Subject → 这条关系（关系本身由调用方删） */
+	void UnindexTie(FRelationNetwork& Net, FNetNode Subject, const FRelationTie& Tie, bool bInbound)
+	{
+		for (const FName& Label : Tie.Labels)
+		{
+			if (TMap<FNetNode, TArray<FNetNode>>* ByTarget = Net.LabelIn.Find(Label)) { if (TArray<FNetNode>* L = ByTarget->Find(Tie.Target)) { L->Remove(Subject); } }
+			if (TMap<FNetNode, FNetNode>* H = Net.Holders.Find(Label)) { if (const FNetNode* Now = H->Find(Tie.Target); Now && *Now == Subject) { H->Remove(Tie.Target); } }
+		}
+		if (bInbound) { if (TArray<FNetNode>* In = Net.Inbound.Find(Tie.Target)) { In->Remove(Subject); } }
+	}
+}
+
+void TrimAcquaintances(FXWWorld& World)
+{
+	const int32 Cap = XWParams::Get<FNetworkParams>().AcquaintanceCap;
+	if (Cap <= 0) { return; }
+	FRelationNetwork& Net = World.Network;
+	TArray<FNetNode> Subjects;
+	Net.Books.GetKeys(Subjects);
+	Subjects.Sort();   // 确定性
+	for (const FNetNode& S : Subjects)
+	{
+		if (S.Kind != ENetNodeKind::Person) { continue; }
+		const FPerson* Person = World.GetEntities().FindPerson(S.AsPerson());
+		FRelationBook* Book = Person && !Person->IsMonster() ? Net.Books.Find(S) : nullptr;
+		if (!Book) { continue; }
+		struct FCand { int32 Index; bool bZero; float Weight; };
+		TArray<FCand> Cands;
+		for (int32 I = 0; I < Book->Ties.Num(); ++I)
+		{
+			const FRelationTie& Tie = Book->Ties[I];
+			if (Tie.Target.Kind != ENetNodeKind::Person || Tie.Labels.Num() > 0 || !World.GetEntities().FindPerson(Tie.Target.AsPerson())) { continue; }   // 只数对活人、没有身份的
+			float Weight = 0.0f;
+			for (const FRelationValue& V : Tie.Values) { Weight += FMath::Abs(V.Value); }
+			int32 Counts = 0;
+			for (const FRelationCounter& C : Tie.Counters) { Counts += C.Count; }
+			Cands.Add({ I, Weight < 0.01f && Counts == 0, Weight + Counts });
+		}
+		if (Cands.Num() <= Cap) { continue; }
+		// 先清淡到 0 的，再按分量从轻到重；一样轻按对方句柄（确定）
+		Cands.Sort([Book](const FCand& A, const FCand& B)
+		{
+			if (A.bZero != B.bZero) { return A.bZero; }
+			if (A.Weight != B.Weight) { return A.Weight < B.Weight; }
+			return Book->Ties[A.Index].Target < Book->Ties[B.Index].Target;
+		});
+		TSet<int32> Drop;
+		for (int32 K = 0; K < Cands.Num() - Cap; ++K) { Drop.Add(Cands[K].Index); }
+		TArray<FRelationTie> Kept;
+		Kept.Reserve(Book->Ties.Num() - Drop.Num());
+		for (int32 I = 0; I < Book->Ties.Num(); ++I)
+		{
+			if (Drop.Contains(I)) { UnindexTie(Net, S, Book->Ties[I], true); continue; }
+			Kept.Add(MoveTemp(Book->Ties[I]));
+		}
+		Book->Ties = MoveTemp(Kept);
+	}
+}
+
 void PruneDead(FXWWorld& World, FNetNode Subject)
 {
 	static const FName Keep[] = { FName(TEXT("Father")), FName(TEXT("Mother")), FName(TEXT("Adoptive")), FName(TEXT("Spouse")), FName(TEXT("ExSpouse")), FName(TEXT("LateSpouse")) };
@@ -453,19 +514,16 @@ void PruneDead(FXWWorld& World, FNetNode Subject)
 		for (FRelationTie& Tie : Book->Ties)
 		{
 			TArray<FName> KeepLabels;
+			FRelationTie Gone;   // 要拿掉的那些身份，去索引用
+			Gone.Target = Tie.Target;
 			for (const FName& Label : Tie.Labels)
 			{
 				bool bKeep = false;
 				for (const FName& K : Keep) { bKeep |= Label == K; }
-				if (bKeep) { KeepLabels.Add(Label); continue; }
-				if (TMap<FNetNode, TArray<FNetNode>>* ByTarget = Net.LabelIn.Find(Label)) { if (TArray<FNetNode>* L = ByTarget->Find(Tie.Target)) { L->Remove(Subject); } }
-				if (TMap<FNetNode, FNetNode>* H = Net.Holders.Find(Label)) { if (const FNetNode* Now = H->Find(Tie.Target); Now && *Now == Subject) { H->Remove(Tie.Target); } }
+				(bKeep ? KeepLabels : Gone.Labels).Add(Label);
 			}
-			if (KeepLabels.Num() == 0)
-			{
-				if (TArray<FNetNode>* In = Net.Inbound.Find(Tie.Target)) { In->Remove(Subject); }
-				continue;
-			}
+			UnindexTie(Net, Subject, Gone, KeepLabels.Num() == 0);
+			if (KeepLabels.Num() == 0) { continue; }
 			FRelationTie Slim;   // 只留家谱的身份：数值、计数、来源都不要了
 			Slim.Target = Tie.Target;
 			Slim.FirstTurn = Tie.FirstTurn;

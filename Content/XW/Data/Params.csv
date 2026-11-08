@@ -491,6 +491,7 @@ Personality,TraitBase,0.8,性格系数（记仇、合群、念旧情）的下限
 Personality,TraitSpan,0.45,性格系数从下限往上最多加多少（0.8 ~ 1.25，同类梯度平缓）
 Network,RecentSources,10,关系网络：每条关系留在近期的来源笔数，更早的移进旧账（跟存档走，要时再调；重做落地 1a，2026-10-17 用户定）
 Network,AdeptTurns,3,技艺熟练到这么多（在岗回合数）算熟手（3d-2，用户定 10，与侍奉一样）（2.0 落地 B0：一回合一年，原 10，÷4）
+Network,AcquaintanceCap,50,熟人圈（2.0 落地 B4-1）：每人对活人的关系最多留几个（带身份的不算、不清）；年头淡忘之后超出的清掉最淡的（占位）
 Tastes,ParentShare,0.5,爱好初值：每一种奇珍加父母好恶平均值的这么多倍（父母只有一位就按那一位；好恶只留奇珍 2.0 落地 B3-8）
 Tastes,LuxuryLike,40,爱好初值：随机挑几种奇珍，各加这么多喜爱
 Tastes,LuxuryLikeCount,2,爱好初值：随机喜爱的奇珍几种
