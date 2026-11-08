@@ -972,6 +972,9 @@ namespace
 		V.Field(TEXT("GrudgeFeudBonus"), P.GrudgeFeudBonus);
 		V.Field(TEXT("NemesisHatred"), P.NemesisHatred);
 		V.Field(TEXT("TogetherTrustPerYear"), P.TogetherTrustPerYear);
+		V.Field(TEXT("TogetherDistrustShare"), P.TogetherDistrustShare);
+		V.Field(TEXT("InheritHateLine"), P.InheritHateLine);
+		V.Field(TEXT("InheritHateShare"), P.InheritHateShare);
 		V.Field(TEXT("TogetherCap"), P.TogetherCap);
 		V.Field(TEXT("TogetherWorkBonus"), P.TogetherWorkBonus);
 		V.Field(TEXT("TogetherHomeBonus"), P.TogetherHomeBonus);

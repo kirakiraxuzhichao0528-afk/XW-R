@@ -45,6 +45,12 @@ struct FBondsParams
 	float TogetherPerYear = 6.0f;
 	/** 合拍度为正时，相处每年再加的信任（× 合拍度 × 合群系数） */
 	float TogetherTrustPerYear = 2.0f;
+	/** 合拍度为负时，同城住一年信任降多少：涨的这么多倍（2.0 落地 B4-9，占位） */
+	float TogetherDistrustShare = 0.5f;
+	/** 隔代恩怨（2.0 落地 B4-10）：人死时对活人的恨到这条线，打折传给子女 */
+	float InheritHateLine = 60.0f;
+	/** 传给子女的恨 = 他的恨 × 这个（子女再死时同样传，每代自然减半；占位） */
+	float InheritHateShare = 0.5f;
 	float TogetherCap = 60.0f;
 	/** 相处按场合叠加（2026-10-19 用户定，借 Talk of the Town）：同一个区域当专家、同一个家（配偶、父母子女、兄弟姐妹同城）各再加这么多倍；有其一时封顶 TogetherCloseCap */
 	float TogetherWorkBonus = 1.0f;

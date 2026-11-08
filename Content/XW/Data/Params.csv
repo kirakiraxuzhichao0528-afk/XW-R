@@ -537,6 +537,9 @@ Posts,ProjectMinTurns,1,有结果型区域项目最少要挂几回合（原来�
 Posts,DrillAdeptFirstBattlePct,10,骑士团驻所：英灵殿岗位上有熟手教官时，从这座城出征的人第一场战斗造成伤害再 +%（第 4 步 4d-2）
 Bonds,TogetherPerYear,6,人际：同城住一年，好感（合拍度为正）或厌恶（为负）涨「这个数 × 合拍度 × 合群系数」（重做落地 1b；2026-10-17 用户定乙：4 → 6，对偶平衡点约 60）
 Bonds,TogetherTrustPerYear,2,合拍度为正时，同城住一年信任再涨「这个数 × 合拍度 × 合群系数」（用户定乙：合得来的人住久了能自己成朋友；对偶平衡点约 40）
+Bonds,TogetherDistrustShare,0.5,合拍度为负时同城住一年信任降「涨的这么多倍」，最低到负的上限（2.0 落地 B4-9，占位）
+Bonds,InheritHateLine,60,隔代恩怨（2.0 落地 B4-10）：人死时对活人的恨到这条线就传给子女（占位）
+Bonds,InheritHateShare,0.5,隔代恩怨：子女得到的恨 = 他的恨 × 这个（每代自然减半，占位）
 Bonds,TogetherCap,60,单靠同城相处，好感 / 厌恶最高到这里（用户定 60：成挚友要一起经历大事）
 Bonds,TogetherWorkBonus,1,相处按场合叠加（2026-10-19 用户定）：同一个区域当专家的两人，相处再加这么多倍
 Bonds,TogetherHomeBonus,1,同一个家（配偶、父母子女、兄弟姐妹同城），相处再加这么多倍

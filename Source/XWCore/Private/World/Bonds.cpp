@@ -729,6 +729,37 @@ namespace
 		ApplyEvent(World, Id, Ctx);
 	}
 
+	/** 隔代恩怨（2.0 落地 B4-10，世界构造第八节「链条」）：人死时（死人的关系簿清掉之前），他对活人的恨 ≥ `InheritHateLine`，
+	 *  按「恨 × InheritHateShare」写给他每个活着的子女对同一个人的恨，来源记「父辈的恩怨」；子女再死时同样传，所以每代自然打折 */
+	void InheritFeuds(FXWWorld& World, FPersonHandle Dead)
+	{
+		const FBondsParams& P = BondParams();
+		const FRelationBook* Book = XWNetwork::FindBook(World, FNetNode::Of(Dead));
+		if (!Book || P.InheritHateShare <= 0.0f) { return; }
+		TArray<FPersonHandle> Children;
+		XWKin::GetChildren(World, Dead, Children);
+		if (Children.Num() == 0) { return; }
+		TArray<TPair<FPersonHandle, float>> Feuds;
+		for (const FRelationTie& Tie : Book->Ties)
+		{
+			if (Tie.Target.Kind != ENetNodeKind::Person || !World.GetEntities().FindPerson(Tie.Target.AsPerson())) { continue; }
+			const float Hate = Tie.Get(TEXT("Hatred"));
+			if (Hate >= P.InheritHateLine) { Feuds.Emplace(Tie.Target.AsPerson(), Hate); }
+		}
+		FRelationWriteOptions Options;
+		Options.Reason = TEXT("InheritedFeud");
+		Options.By = FNetNode::Of(Dead);
+		for (FPersonHandle Child : Children)
+		{
+			if (!BondPerson(World, Child)) { continue; }
+			for (const TPair<FPersonHandle, float>& F : Feuds)
+			{
+				if (F.Key == Child) { continue; }
+				XWNetwork::Add(World, FNetNode::Of(Child), TEXT("Hatred"), FNetNode::Of(F.Key), F.Value * P.InheritHateShare, Options);
+			}
+		}
+	}
+
 	void OnBondDeath(FXWWorld& World, FPersonHandle Dead, FPersonHandle Slayer, FName Cause)
 	{
 		const FPerson* DeadPerson = World.GetEntities().FindPerson(Dead);
@@ -743,6 +774,7 @@ namespace
 		}
 		ApplyEvent(World, TEXT("Death"), Ctx);
 		if (Cause == TEXT("Sacrifice")) { ApplyEvent(World, TEXT("Sacrifice"), Ctx); }
+		InheritFeuds(World, Dead);
 	}
 
 	/** 信号（如出生 Born）：事件表里写 Signal.<信号名>；Civ = 当事人的文明 */
@@ -928,6 +960,12 @@ namespace
 						const float TrustNow = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B));
 						const float TrustGain = FMath::Min(P.TogetherTrustPerYear * Social, Cap - TrustNow);
 						if (TrustGain > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B), TrustGain, Options); }
+					}
+					else   // 合不来的人住久了信任往下掉（2.0 落地 B4-9，世界构造第八节「信任」）：涨的 TogetherDistrustShare 倍，最低到 −上限
+					{
+						const float TrustNow = XWNetwork::Get(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B));
+						const float TrustLoss = FMath::Min(P.TogetherTrustPerYear * P.TogetherDistrustShare * Social, TrustNow + Cap);
+						if (TrustLoss > 0.0f) { XWNetwork::Add(World, FNetNode::Of(A), TEXT("Trust"), FNetNode::Of(B), -TrustLoss, Options); }
 					}
 				}
 			}
