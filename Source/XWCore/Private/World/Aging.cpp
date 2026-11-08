@@ -3,6 +3,7 @@
 #include "World/Aging.h"
 
 #include "Entity/EntityRegistry.h"
+#include "Entity/LifeStage.h"
 #include "Entity/SequenceTable.h"
 #include "World/XWWorld.h"
 
@@ -52,6 +53,12 @@ int32 Tick(FXWWorld& World)
 		if (!Person || Person->IsMonster()) { continue; }
 		++Person->Age;
 		const float Lifespan = GetLifespan(World, H, *Person);
+		// 衰老（2.0 落地 B3-2）：过了寿命的一定比例，四维的当前值一年年往下掉，快到寿命时掉得快；不老死的人不衰老
+		if (Lifespan > 0.0f && Person->Age > FMath::Max(Lifespan * P.DeclineStartShare, (float)XWLifeStage::GetAdultAge()))
+		{
+			const float Rate = Person->Age >= Lifespan * P.DeclineLateShare ? P.DeclineLatePerYear : P.DeclinePerYear;
+			for (float& Value : Person->Attributes.Values) { Value *= FMath::Max(0.0f, 1.0f - Rate); }
+		}
 		if (Lifespan < 0.0f || Person->Age <= Lifespan || World.bDebugNoOldAge) { continue; }
 		const float Over = Person->Age - Lifespan;   // 过了寿命几年（>0）
 		const float Chance = FMath::Min(1.0f, FMath::CeilToFloat(Over) * P.DeathChancePerYear);

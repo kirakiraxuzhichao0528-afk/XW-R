@@ -467,6 +467,10 @@ Aging,TurnsPerYear,1,几回合长一岁：一回合一年（2.0 落地 B0-1，�
 Aging,TurnsPerCourt,5,几回合一朝：五年一次临世（2.0 落地 B0-1；第 1、6、11…… 回合，第一朝开局就开）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）
 Aging,DeathChancePerYear,0.1,过了寿命以后，每多活一年老死的几率多这么多（占位）
+Aging,DeclineStartShare,0.8333,衰老（2.0 落地 B3-2）：从寿命的这一比例起四维一年年往下掉；凡人寿命中值 60 乘出来 50 岁；超凡者按自己寿命的同一比例
+Aging,DeclinePerYear,0.01,衰老那几年每年四维（当前值）掉几成（占位）
+Aging,DeclineLateShare,0.9,过了寿命的这一比例以后掉得快
+Aging,DeclineLatePerYear,0.03,快到寿命那几年每年四维掉几成（占位）
 Holdings,DetailYears,5,持有的账：细账留几年，更早的按「持有者 × 产出 × 事由 × 年」并成合计（第一版落地 L1a，2026-10-24 用户定，占位）
 Errands,ReferencePower,22,差事：一个人四维（种类表那几项的平均）等于这个数时，独自去刚好用默认期限办完；约等于凡人四维的平均（第一版落地 L1b，占位）
 Errands,MemberShare,0.5,差事：队长以外的人，每人按自己四维的这么多算进小队的力量（占位）

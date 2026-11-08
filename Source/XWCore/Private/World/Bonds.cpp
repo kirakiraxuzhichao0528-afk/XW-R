@@ -829,7 +829,7 @@ namespace
 		return ESexualOrientation::Ace;
 	}
 
-	/** 成年了还没定的定下来（年头相处之前；开局 16 岁的人第一个年头定） */
+	/** 到了情爱的年纪还没定的定下来（年头相处之前；18 岁那年定，2.0 落地 B3-1） */
 	void DecideOrientations(FXWWorld& World)
 	{
 		TArray<FPersonHandle> People;
@@ -837,7 +837,7 @@ namespace
 		for (FPersonHandle H : People)
 		{
 			const FPerson* P = BondPerson(World, H);
-			if (!P || P->bProtagonist || !XWLifeStage::IsAdult(*P) || StoredOrientation(World, *P, H) != ESexualOrientation::Undecided) { continue; }
+			if (!P || P->bProtagonist || !XWLifeStage::IsRomanceAge(*P) || StoredOrientation(World, *P, H) != ESexualOrientation::Undecided) { continue; }
 			XWBonds::SetOrientation(World, H, RollOrientation(World, *P, H), TEXT("ComingOfAge"));
 		}
 	}

@@ -700,6 +700,10 @@ namespace
 		V.Field(TEXT("TurnsPerCourt"), P.TurnsPerCourt);
 		V.Field(TEXT("MortalVariance"), P.MortalVariance);
 		V.Field(TEXT("DeathChancePerYear"), P.DeathChancePerYear);
+		V.Field(TEXT("DeclineStartShare"), P.DeclineStartShare);
+		V.Field(TEXT("DeclinePerYear"), P.DeclinePerYear);
+		V.Field(TEXT("DeclineLateShare"), P.DeclineLateShare);
+		V.Field(TEXT("DeclineLatePerYear"), P.DeclineLatePerYear);
 	}
 
 	void Visit(FPersonalityParams& P, FXWParamVisitor& V)
