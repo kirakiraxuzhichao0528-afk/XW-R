@@ -4,7 +4,7 @@
  "Civs": 2,
  "FreshKnowledge": true,
  "RuleAI": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.StoneWall", "Star.Stargazer", "Star.FirstFurrow", "Star.TribalLaw" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.StoneWall", "Star.Stargazer", "Star.FirstFurrow", "Star.Inst.Treasury", "Star.Tax" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 14 ] },

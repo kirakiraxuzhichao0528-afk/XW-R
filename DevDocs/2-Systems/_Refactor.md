@@ -4,7 +4,7 @@
 
 按系统卡的 `refactor` 分组。系统重构阶段的待办从这里取。
 
-## 重做（49）
+## 重做（48）
 
 - [AGENT.Exploration](GROWTH/探索.md) 探索 · 在跑 · 等 未排期
 - [AGENT.Obedience](COURT/听令.md) 听令 · 在跑 · 等 未排期
@@ -44,7 +44,6 @@
 - [LAND.Improvements](ECON/改良.md) 地块经营 · 在跑 · 等 未排期
 - [LAND.MapGen](WORLD/地图生成.md) 地图生成 · 在跑 · 等 未排期
 - [LAND.Production](ECON/生产.md) 生产 · 在跑 · 等 未排期
-- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑 · 等 未排期
 - [LAND.Tile](WORLD/地图.md) 地图 · 在跑 · 等 未排期
 - [LAND.Trade](ECON/商路与集市.md) 商路与集市 · 在跑 · 等 未排期
 - [LAND.Wonders](ECON/构筑神迹.md) 构筑神迹 · 在跑 · 等 未排期
@@ -64,7 +63,7 @@
 
 （无）
 
-## 保留（15）
+## 保留（16）
 
 - [AGENT.Appeasement](GROWTH/安抚物与装备.md) 安抚物与装备 · 在跑
 - [BASE.Chronicle](STORY/编年史与世界事件.md) 编年史与世界事件 · 在跑
@@ -78,6 +77,7 @@
 - [LAND.Landmarks](GROWTH/神迹.md) 神迹 · 在跑
 - [LAND.Loyalty](SOCIETY/倒戈.md) 倒戈 · 部分
 - [LAND.Monsters](NATIONS/怪物.md) 怪物 · 在跑
+- [LAND.Progress](GROWTH/星位图.md) 星位图 · 在跑
 - [LAND.Resources](ECON/资源.md) 资源 · 在跑
 - [OUTER.Skills](GROWTH/术式.md) 术式 · 在跑
 - [YOG.Faith](GODS/信仰.md) 信仰 · 部分

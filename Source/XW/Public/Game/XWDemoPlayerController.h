@@ -528,7 +528,6 @@ private:
 	/** 划掉的（键 → 划掉的回合）；那一条不再出现时清掉 */
 	TMap<FString, int32> NotifyDismissed;
 	TSet<FPersonHandle> NotifyKnownPeople;
-	TSet<FName> NotifyKnownBoosts;
 	TSet<FString> NotifySeenWonders;
 	/** 哨石场报信（L9a-14）：上一次在本国哨石场几步内的敌人（新出现的才发一条） */
 	TSet<FPersonHandle> NotifyWatchedEnemies;

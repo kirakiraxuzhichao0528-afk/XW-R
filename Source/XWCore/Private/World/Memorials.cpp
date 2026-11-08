@@ -221,7 +221,6 @@ namespace
 		TArray<FDocArg> Args;
 		FMemorialProposal Proposal;
 		FMemorialProposal OnReject;
-		FName Star;
 		/** 瞒不瞒：bForceLie = 一定瞒，说出口的值是 Stated（贪了的城主报年账，L4-4）；bNoLie = 没什么可瞒 */
 		bool bForceLie = false;
 		bool bNoLie = false;
@@ -312,7 +311,6 @@ namespace
 		M.Deadline = Cause->Turns > 0 ? M.Turn + Cause->Turns : 0;
 		M.Proposal = D.Proposal;
 		M.OnReject = D.OnReject;
-		M.Star = D.Star;
 		M.Scheme = D.Scheme;
 		M.Bundle = D.Bundle;
 		M.Original = XWDocs::Write(World, MoveTemp(Doc));
@@ -795,30 +793,6 @@ namespace
 
 	FXWEventListenerRegistrar GListen(&OnEvent, nullptr);
 
-	/** 研究定了（玩家点星位图或准了献策）：这片星河的献策都收起来，被采纳的那位学者感恩 */
-	void OnCommandPaid(FXWWorld& World, const FXWCommand& C)
-	{
-		if (C.Verb != ECommandVerb::SetResearch) { return; }
-		const FPerson* Issuer = World.GetEntities().FindPerson(C.Issuer);
-		if (!Issuer || Issuer->Civilization != PlayerCiv(World)) { return; }
-		const FProgressNode* Chosen = World.GetTrees().FindNode(C.Id);
-		if (!Chosen) { return; }
-		for (FMemorial& M : World.Memorials.List)
-		{
-			if (M.Cause != TEXT("Scholar") || (M.Status != EMemorialStatus::Pending && M.Status != EMemorialStatus::Held)) { continue; }
-			const FProgressNode* Star = World.GetTrees().FindNode(M.Star);
-			if (!Star || Star->Tree != Chosen->Tree) { continue; }
-			M.Status = EMemorialStatus::Done;
-			M.DecidedTurn = World.GetCurrentTurn();
-			M.DecidedBy = C.Issuer;
-			M.Verdict = M.Star == C.Id ? EMemorialVerdict::Approve : EMemorialVerdict::Reject;
-			if (M.Star == C.Id) { XWNetwork::Add(World, FNetNode::Of(M.Author), TEXT("Gratitude"), FNetNode::Of(C.Issuer), Params().ScholarGratitude, TEXT("ScholarAdopted")); }
-		}
-	}
-
-	FXWCommandGateRegistrar GPaid(nullptr, &OnCommandPaid);
-
-
 	/** 失望：留中太久、过期 */
 	void Disappoint(FXWWorld& World, const FMemorial& M, float Affection, float Respect, FName Reason)
 	{
@@ -1192,59 +1166,6 @@ EMemorialVerdict DecideDelegated(const FXWWorld& World, const FMemorial& M, FPer
 	return bProposalWorks ? EMemorialVerdict::Approve : EMemorialVerdict::Reject;   // 其余照准（不实的也照准不驳）
 }
 
-// --- 学者献策（L3c-6）------------------------------------------------------------
-
-void EnsureScholarProposals(FXWWorld& World, FCivilizationHandle Civ)
-{
-	const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
-	if (!CivData) { return; }
-	const FPersonHandle King = World.GetRulerOf(Civ);
-	// 学者：学士塔的专家；没有就首都智力最高的人（按智力排，确定性）
-	TArray<FPersonHandle> Scholars;
-	for (FPersonHandle H : CivData->People)
-	{
-		const FPerson* P = Alive(World, H);
-		if (P && H != King && !P->bProtagonist) { Scholars.Add(H); }
-	}
-	Scholars.StableSort([&World](FPersonHandle A, FPersonHandle B)   // 谋士在前（L3d-3），再按智力
-	{
-		const bool AdvA = XWOffices::HasFunction(World, A, TEXT("Advisor")), AdvB = XWOffices::HasFunction(World, B, TEXT("Advisor"));
-		if (AdvA != AdvB) { return AdvA; }
-		return World.GetEntities().FindPerson(A)->GetEffectiveAttribute(EAttribute::Intelligence) > World.GetEntities().FindPerson(B)->GetEffectiveAttribute(EAttribute::Intelligence);
-	});
-	if (Scholars.Num() == 0) { return; }
-	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
-	{
-		const EProgressTree Tree = (EProgressTree)T;
-		if (!CivData->Progress.GetCurrentResearch(Tree).IsNone()) { continue; }
-		const bool bHas = World.Memorials.List.ContainsByPredicate([&](const FMemorial& M)
-		{
-			const FProgressNode* N = World.GetTrees().FindNode(M.Star);
-			return M.Cause == TEXT("Scholar") && M.Civ == Civ && N && N->Tree == Tree && (M.Status == EMemorialStatus::Pending || M.Status == EMemorialStatus::Held);
-		});
-		if (bHas) { continue; }
-		// 这一手（L2a-4）：一位学者每片星河只递一本，挑他最想研的那张——他当专家的区域对应的星座优先，
-		// 没有专长就挑这一手里排最前、还没人递的；学者多了一片星河才有多本，最多这一手的张数（2026-11-02 用户定）
-		TArray<const FProgressNode*> Hand;
-		for (FName Id : CivData->Progress.Offer[T]) { if (const FProgressNode* Node = World.GetTrees().FindNode(Id)) { Hand.Add(Node); } }
-		const int32 Count = FMath::Min(Scholars.Num(), Hand.Num());
-		for (int32 I = 0; I < Count; ++I)
-		{
-			const int32 Pick = 0;   // 学者专长的星座 2026-11-08 删（D3-4），挑这一手里排最前的
-			const FProgressNode* Node = Hand[Pick];
-			Hand.RemoveAt(Pick);
-			FDraft D;
-			D.Cause = TEXT("Scholar");
-			D.Author = Scholars[I];
-			D.Star = Node->Id;
-			D.Proposal.Verb = ECommandVerb::SetResearch;
-			D.Proposal.Id = Node->Id;
-			D.Args.Add(RawArg(TEXT("Star"), Node->DisplayName));
-			Submit(World, D);
-		}
-	}
-}
-
 // --- 回合结束、年头 -----------------------------------------------------------------
 
 void TickTurn(FXWWorld& World)
@@ -1269,7 +1190,6 @@ void TickTurn(FXWWorld& World)
 		const int32 Held = Turn - Since;
 		if (Held == P.HoldTurns || (Held > P.HoldTurns && (Held - P.HoldTurns) % Year == 0)) { Disappoint(World, M, P.HoldAffection, 0.0f, TEXT("MemorialHeld")); }
 	}
-	if (Civ.IsSet()) { EnsureScholarProposals(World, Civ); }
 }
 
 namespace

@@ -2,7 +2,7 @@
  "Name": "l2a5-3 区域维护费与熟手缩短项目（第一版落地 L2a-5a、5c、5d）：只收楼的维护（区域的 1 金维护 2026-11-08 删，D3-5）；竞技场能排、建了收维护，大竞技场没挂星排不了（2.0 落地 B5：一格一栋）；秘藏神启表里 5 回合，祈祷祭坛岗位上有 1 位熟手祭者少 1 回合（4），大圣堂的岗位再加 2 位熟手到 2 回合（正好碰到下限）；不是熟手的在岗不算。「最少 2 回合」这里测不到（岗位凑不出 4 位熟手）",
  "Systems": ["LAND.Districts", "LAND.Production"],
  "Civs": 2,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.TempleFire", "Star.FeastAndGames", "Star.ThroneHall" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.TempleFire", "Star.FeastAndGames", "Star.Inst.Chapel" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 10, 10 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 30, 20 ] }

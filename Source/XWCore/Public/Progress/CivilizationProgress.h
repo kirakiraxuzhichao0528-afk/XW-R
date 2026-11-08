@@ -32,20 +32,11 @@ struct FCivilizationProgress
 	/** ⭐ 三棵树各自的当前研究项（并行） */
 	FName CurrentResearch[(int32)EProgressTree::Num];
 
-	/** 这一手（第一版落地 L2a-4）：每片星河抽到的几颗星，只能在这里面挑；研完一颗清空，下一回合重抽（`XWStarDraw`） */
-	TArray<FName> Offer[(int32)EProgressTree::Num];
-	/** 上一手里没被选的（下一手抽到它的权重减半） */
-	TArray<FName> LastOffer[(int32)EProgressTree::Num];
 
 	/** 节点 id → 已经投进去多少燃料 */
 	TMap<FName, float> Invested;
 
-	/** 已经达成的尤里卡 / 鼓舞 */
-	TSet<FName> AchievedBoosts;
-
 	bool HasResearched(FName NodeId) const { return Researched.Contains(NodeId); }
-
-	bool HasBoost(FName NodeId) const { return AchievedBoosts.Contains(NodeId); }
 
 	float GetInvested(FName NodeId) const
 	{
@@ -69,9 +60,7 @@ struct FCivilizationProgress
 		{
 			Ar << Current;
 		}
-		XWArchive::SerializeSorted(Ar, P.Invested);
-		XWArchive::SerializeSorted(Ar, P.AchievedBoosts);
-		for (int32 T = 0; T < (int32)EProgressTree::Num; ++T) { Ar << P.Offer[T] << P.LastOffer[T]; }   // 这一手、上一手（志向 2026-11-08 删，D2-3）（L2a-4，原研究队列）
+		XWArchive::SerializeSorted(Ar, P.Invested);   // 灵感、这一手、上一手 2.0 落地 B6-14 删
 		return Ar;
 	}
 };
@@ -85,9 +74,6 @@ enum class EResearchResult : uint8
 	AlreadyResearched,
 	MissingPrerequisite,
 
-	/** 不在这一手里（只能从这片星河这一手抽到的星里挑，L2a-4） */
-	NotOffered,
-
 	Num
 };
 
@@ -95,23 +81,19 @@ enum class EResearchResult : uint8
 
 namespace XWProgress
 {
-	/** 一颗星的实际花费 —— 按层定，达成灵感后打折（L2a 起不随世界时代变） */
-	XWCORE_API float GetEffectiveCost(const FProgressNode& Node,
-		const FCivilizationProgress& Progress, const FProgressParams& Params);
-
-	/** 能不能开始研究这个节点（只看前置；在不在这一手由 SetResearch 查） */
+	/** 能不能开始研究这个节点（只看前置） */
 	XWCORE_API EResearchResult CanResearch(FName NodeId,
 		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
 
-	/** 把某棵树的当前研究项设成这个节点：要在这片星河这一手里（L2a-4）；这一手里的几颗之间可以换，进度按星存着 */
+	/** 把某棵树的当前研究项设成这个节点：能研的星里随便挑（2.0 落地 B6-14：抽牌删了，每条树干同时研究一颗）；换来换去进度按星存着 */
 	XWCORE_API EResearchResult SetResearch(FName NodeId,
 		FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
 
 	/**
 	 * 往当前研究项里投燃料。
 	 *
-	 * @param Cost 这颗星现在的实际花费（灵感、传播都算进去，`XWStarDraw::GetCost`）
-	 * @param OutCompleted 若研完了，写回节点 id；研完时这片星河的这一手清空（没选的记进上一手）
+	 * @param Cost 这颗星的花费（`FProgressNode::Cost`；灵感、传播 2.0 落地 B6-14 删）
+	 * @param OutCompleted 若研完了，写回节点 id
 	 * @return 实际消耗掉的燃料（研完时会有剩余不消耗）
 	 */
 	XWCORE_API float InvestFuel(EProgressTree Tree, float Fuel,
@@ -131,8 +113,14 @@ namespace XWProgress
 		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
 
 	/**
-	 * ⭐ 自动挑一个（没开规则兜底的文明用）：这一手里按抽到的顺序取第一个能研的 —— ⚠️ 确定性。
+	 * ⭐ 自动挑一个（没有王下令时用，犹格之国在临世交给王之前也是它，2.0 落地 B6-16）：这条树干上按星表的顺序取第一个能研的 —— ⚠️ 确定性。
 	 */
 	XWCORE_API FName PickNextResearch(EProgressTree Tree,
 		const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
+
+	/**
+	 * 这一阶的果实结了没有（2.0 落地 B6-15）：果实表里这一阶的树枝全点完、要求的前一颗果实也结了。
+	 * 果实表里没有这一阶 = 不用果实（凡人、神）
+	 */
+	XWCORE_API bool IsFruitRipe(FName Rank, const FCivilizationProgress& Progress, const FProgressTreeSet& Trees);
 }

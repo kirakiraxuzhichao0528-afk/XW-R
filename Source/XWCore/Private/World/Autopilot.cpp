@@ -206,21 +206,6 @@ namespace
 		if (K == TEXT("BattleTurn")) { C.Verb = ECommandVerb::Pass; C.Issuer = E.Person; return Issue(World, C, TEXT("Pass")).bOk; }
 		if (K == TEXT("BattleTurnCity")) { C.Verb = ECommandVerb::CityPass; C.City = E.City; return Issue(World, C, TEXT("CityPass")).bOk; }
 		if (K == TEXT("Idle")) { C.Verb = ECommandVerb::Standby; C.Issuer = E.Person; return Issue(World, C, TEXT("Standby")).bOk; }
-		if (K == TEXT("Research"))
-		{
-			const FCivilization* CivData = World.GetEntities().FindCivilization(Civ);
-			for (int32 T = 0; CivData && T < (int32)EProgressTree::Num; ++T)
-			{
-				if (!CivData->Progress.GetCurrentResearch((EProgressTree)T).IsNone()) { continue; }
-				const FName Next = XWProgress::PickNextResearch((EProgressTree)T, CivData->Progress, World.GetTrees());
-				if (Next.IsNone()) { continue; }
-				FXWCommand R;
-				R.Verb = ECommandVerb::SetResearch;
-				R.Id = Next;
-				Issue(World, R, TEXT("SetResearch"));
-			}
-			return true;
-		}
 		if (K == TEXT("Memorials"))   // 急奏：再批一遍（可透支）；还在就明确留中
 		{
 			XWAIDecisions::RunCourt(World, Civ, true);

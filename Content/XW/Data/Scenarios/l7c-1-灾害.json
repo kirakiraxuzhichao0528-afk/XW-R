@@ -3,7 +3,7 @@
  "Systems": ["LAND.Disasters", "LAND.Tile", "COURT.Authority", "DRIVE.PlayerEvents", "LAND.Districts", "LAND.Improvements"],
  "Civs": 2,
  "CivGods": { "0": "Path.Deep" },
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] }, { "Civ": 1, "Unlock": [ "Star.TribalLaw" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] }, { "Civ": 1, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] } ],
  "Peace": true,
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
@@ -106,7 +106,7 @@
 
   { "Do": "DisasterRoll", "Value": 1 },
   { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
-  { "Do": "Light", "Civ": 2, "Stars": [ "Star.TribalLaw" ] },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Inst.Treasury", "Star.Tax" ] },
   { "Do": "Hold", "Holder": "City:乙二城", "Value": 0 },
   { "Do": "Capture", "City": "乙二城", "Civ": 2 },
   { "Do": "Governor", "City": "乙二城", "Who": "乙臣" },

@@ -1619,25 +1619,7 @@ namespace XWScenario
 			if (!FMath::IsNearlyEqual(Have, Want, 0.01f)) { Run.Fail(Index, FString::Printf(TEXT("gold maintenance expected %.2f, got %.2f"), Want, Have)); }
 			return true;
 		}
-		if (Do == TEXT("Offer"))
-		{
-			// 设定这一手（第一版落地 L2a-4，测试不靠抽牌）：{"Do":"Offer","Civ":0,"Stars":["Star.FirstFurrow"]}；按星各自的星河放，那几片星河原来的这一手换掉
-			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));
-			FCivilization* Civ = Run.CivList.IsValidIndex(C) ? Run.World.GetEntities().FindCivilization(Run.CivList[C]) : nullptr;
-			const TArray<TSharedPtr<FJsonValue>>* Stars = nullptr;
-			if (!Civ || !S.TryGetArrayField(TEXT("Stars"), Stars)) { Run.Fail(Index, TEXT("Offer: bad civ or no Stars")); return true; }
-			bool bReset[(int32)EProgressTree::Num] = {};
-			for (const TSharedPtr<FJsonValue>& V : *Stars)
-			{
-				const FProgressNode* Node = Run.World.GetTrees().FindNode(FName(*V->AsString()));
-				if (!Node) { Run.Fail(Index, TEXT("Offer: no such star ") + V->AsString()); return true; }
-				TArray<FName>& Offer = Civ->Progress.Offer[(int32)Node->Tree];
-				if (!bReset[(int32)Node->Tree]) { Offer.Reset(); bReset[(int32)Node->Tree] = true; }
-				Offer.AddUnique(Node->Id);
-			}
-			return true;
-		}
-		else if (Do == TEXT("Light"))
+		if (Do == TEXT("Light"))
 		{
 			// 中途点亮星（连前置，第一版落地 L2a）：{"Do":"Light","Civ":0,"Stars":["Star.TempleFire"]}
 			const int32 C = (int32)S.GetNumberField(TEXT("Civ"));

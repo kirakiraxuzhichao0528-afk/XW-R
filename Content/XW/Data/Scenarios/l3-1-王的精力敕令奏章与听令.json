@@ -21,7 +21,7 @@
   { "Do": "JoinCiv", "Who": "甲臣", "Civ": 2, "City": "门扉" },
   { "Do": "JoinCiv", "Who": "甲恋", "Civ": 2, "City": "门扉" },
   { "Check": "Civ", "Who": "甲臣", "Civ": 2 },
-  { "Do": "Light", "Civ": 2, "Stars": [ "Star.TribalLaw" ] },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Inst.Treasury", "Star.Tax" ] },
   { "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 100 },
 
   { "Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Reward", "Target": "甲臣", "Slot": 0, "Expect": "Ok" },
@@ -31,7 +31,7 @@
   { "Check": "Memorials", "Civ": 2, "Cause": "Thanks", "Count": 0 },
 
   { "Do": "EndTurn" },
-  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Whisperer" ] },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Inst.Chapel" ] },
   { "Check": "Obey", "Who": "甲臣", "Verb": "IssueEdict", "Id": "Watch", "Target": "甲恋", "Answer": "Bargain" },
   { "Do": "NetWrite", "From": "甲臣", "Kind": "Respect", "To": "主角", "Value": 75 },
   { "Do": "NetWrite", "From": "甲臣", "Kind": "Lover", "To": "甲恋", "Value": 1 },

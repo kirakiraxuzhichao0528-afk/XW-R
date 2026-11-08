@@ -24,15 +24,6 @@ int32 FCivilizationProgress::CountResearched(EProgressTree Tree,
 namespace XWProgress
 {
 
-float GetEffectiveCost(const FProgressNode& Node, const FCivilizationProgress& Progress,
-	const FProgressParams& Params)
-{
-	// ⭐ 达成尤里卡/鼓舞就打折（文明6 是 −40%）；世界时代的价格修正 L2a 删了
-	return Progress.HasBoost(Node.Id)
-		? Node.Cost * FMath::Clamp(Params.BoostDiscount, 0.0f, 1.0f)
-		: Node.Cost;
-}
-
 EResearchResult CanResearch(FName NodeId, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
@@ -72,10 +63,6 @@ EResearchResult SetResearch(FName NodeId, FCivilizationProgress& Progress,
 	}
 
 	const FProgressNode* Node = Trees.FindNode(NodeId);
-	if (!Progress.Offer[(int32)Node->Tree].Contains(NodeId))
-	{
-		return EResearchResult::NotOffered;   // 只能从这一手里挑（L2a-4）
-	}
 	Progress.CurrentResearch[(int32)Node->Tree] = NodeId;
 
 	// ⚠️ 不清空已投入的燃料 —— 文明6 里换研究方向不会丢进度，
@@ -118,11 +105,6 @@ float InvestFuel(EProgressTree Tree, float Fuel, FCivilizationProgress& Progress
 		Progress.CurrentResearch[(int32)Tree] = NAME_None;
 		OutCompleted = NodeId;
 
-		// 这一手用完了：没选的记进上一手（下一手抽到它们的权重减半），下一回合重抽（L2a-4）
-		Progress.LastOffer[(int32)Tree] = Progress.Offer[(int32)Tree];
-		Progress.LastOffer[(int32)Tree].Remove(NodeId);
-		Progress.Offer[(int32)Tree].Reset();
-
 		// ⚠️ 研完之后把投入记录清掉 —— 留着只会让存档越来越大，
 		//    而"研完了"这件事已经在 Researched 里了。
 		Progress.Invested.Remove(NodeId);
@@ -156,6 +138,12 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 		return false;
 	}
 
+	// 序列：看这一阶的果实结了没有（2.0 落地 B6-15，原来挂在星上）
+	if (Type == EUnlockType::SequenceRank)
+	{
+		return IsFruitRipe(Id, Progress, Trees);
+	}
+
 	// ⚠️ 没有任何星提到它 = **锁着**（2026-09-26 反转，L2a 起开局清单也挂到第一颗星上）
 	const FName Node = Trees.FindUnlockingNode(Type, Id);
 	return !Node.IsNone() && Progress.HasResearched(Node);
@@ -164,8 +152,10 @@ bool IsUnlocked(EUnlockType Type, FName Id, const FCivilizationProgress& Progres
 FName PickNextResearch(EProgressTree Tree, const FCivilizationProgress& Progress,
 	const FProgressTreeSet& Trees)
 {
-	// 这一手里按抽到的顺序取第一个能研的 —— 确定性（L2a-4）
-	for (FName Id : Progress.Offer[(int32)Tree])
+	// 星表的顺序取第一个能研的 —— 确定性（2.0 落地 B6-14：抽牌删了）
+	TArray<FName> Ids;
+	Trees.GetNodesOf(Tree, Ids);
+	for (FName Id : Ids)
 	{
 		if (CanResearch(Id, Progress, Trees) == EResearchResult::Ok)
 		{
@@ -173,6 +163,15 @@ FName PickNextResearch(EProgressTree Tree, const FCivilizationProgress& Progress
 		}
 	}
 	return NAME_None;
+}
+
+bool IsFruitRipe(FName Rank, const FCivilizationProgress& Progress, const FProgressTreeSet& Trees)
+{
+	const FProgressFruit* Fruit = Trees.FindFruit(Rank);
+	if (!Fruit) { return true; }
+	for (FName Branch : Fruit->Branches) { if (!Progress.HasResearched(Branch)) { return false; } }
+	for (FName Before : Fruit->Requires) { if (Before != Rank && !IsFruitRipe(Before, Progress, Trees)) { return false; } }
+	return true;
 }
 
 } // namespace XWProgress

@@ -4,6 +4,7 @@
   "YOG.Faith"
  ],
  "Civs": 2,
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Preaching" ] }, { "Civ": 1, "Unlock": [ "Star.Preaching" ] } ],
  "FixedRoll": 0.35,
  "Cities": [
   {

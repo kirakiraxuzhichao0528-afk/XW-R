@@ -9,7 +9,6 @@
 #include "Entity/EntityRegistry.h"
 #include "Progress/ProgressTree.h"
 #include "Progress/ProgressTypes.h"
-#include "Progress/StarDraw.h"
 #include "World/Era.h"
 #include "World/XWWorld.h"
 #include "World/YieldTypes.h"
@@ -62,9 +61,10 @@ TSharedPtr<FJsonObject> XWWebStarsTopic::Build(const FXWWorld& World, FCivilizat
 		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
 		E->SetStringField(TEXT("id"), N.Id.ToString());
 		E->SetStringField(TEXT("n"), N.Title);
-		E->SetStringField(TEXT("g"), Node->Constellation.IsNone() && Node->Prerequisites.Num() == 0 ? TEXT("F") : TreeLetter(Node->Tree));
-		E->SetStringField(TEXT("c"), Node->Constellation.ToString());
-		E->SetNumberField(TEXT("l"), Node->Layer);
+		E->SetStringField(TEXT("g"), Node->Id == XWProgress::GetRootNodeId() ? TEXT("F") : TreeLetter(Node->Tree));
+		E->SetStringField(TEXT("c"), GetProgressNodeKindId(Node->Kind));   // 树干 / 果实 / 树叶（2.0 落地 B6-15；原来是星座）
+		E->SetStringField(TEXT("l"), Node->Era.ToString());   // 时代（原来是星座里的层）
+		E->SetStringField(TEXT("fruit"), Node->Fruit.ToString());
 		E->SetNumberField(TEXT("cost"), FMath::RoundToFloat(N.Cost));
 		E->SetNumberField(TEXT("base"), FMath::RoundToFloat(Node->Cost));
 		E->SetNumberField(TEXT("inv"), FMath::FloorToFloat(N.Invested));
@@ -95,31 +95,25 @@ TSharedPtr<FJsonObject> XWWebStarsTopic::Build(const FXWWorld& World, FCivilizat
 			E->SetStringField(TEXT("boost"), N.BoostText);
 			E->SetBoolField(TEXT("boostDone"), N.bBoostDone);
 		}
-		E->SetNumberField(TEXT("spread"), XWStarDraw::CountSpread(World, Civ, N.Id));
 		Stars.Add(MakeShared<FJsonValueObject>(E));
 	}
 	O->SetArrayField(TEXT("stars"), Stars);
 
-	// 星座
+	// 星座 2.0 落地 B6-15 删：给空表，网页照旧读得到
 	TArray<TSharedPtr<FJsonValue>> Cons;
-	for (const FProgressConstellation& K : Trees.GetConstellations())
-	{
-		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-		E->SetStringField(TEXT("id"), K.Id.ToString());
-		E->SetStringField(TEXT("g"), TreeLetter(K.Tree));
-		E->SetStringField(TEXT("n"), K.DisplayName);
-		Cons.Add(MakeShared<FJsonValueObject>(E));
-	}
 	O->SetArrayField(TEXT("cons"), Cons);
 
-	// 每片星河：这一手、在研、志向、每回合产出（科技 / 文化 / 神性）
+	// 每条树干：能研的星（原来的「这一手」，抽牌 B6-14 删）、在研、每回合产出（科技 / 文化；神性 B6-15 起不推研究）
 	const FYields Y = World.ComputeCivilizationYields(Civ);
-	const EYieldType Fuel[] = { EYieldType::Science, EYieldType::Culture, EYieldType::Divinity };
+	const EYieldType Fuel[] = { EYieldType::Science, EYieldType::Culture };
 	const TSharedRef<FJsonObject> G = MakeShared<FJsonObject>();
-	for (int32 T = 0; T < (int32)EProgressTree::Num && T < 3; ++T)
+	for (int32 T = 0; T < (int32)EProgressTree::Num && T < 2; ++T)
 	{
 		const TSharedRef<FJsonObject> E = MakeShared<FJsonObject>();
-		E->SetArrayField(TEXT("offer"), Names(C->Progress.Offer[T]));
+		TArray<FName> Open, All;
+		Trees.GetNodesOf((EProgressTree)T, All);
+		for (FName Id : All) { if (XWProgress::CanResearch(Id, C->Progress, Trees) == EResearchResult::Ok) { Open.Add(Id); } }
+		E->SetArrayField(TEXT("offer"), Names(Open));
 		E->SetStringField(TEXT("res"), C->Progress.CurrentResearch[T].IsNone() ? FString() : C->Progress.CurrentResearch[T].ToString());
 		E->SetNumberField(TEXT("out"), FMath::RoundToFloat(Y.Get(Fuel[T]) * 10.0f) / 10.0f);
 		E->SetNumberField(TEXT("slot"), T);

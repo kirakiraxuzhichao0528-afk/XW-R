@@ -4,7 +4,7 @@
  "Civs": 2,
  "CivGods": { "0": "Path.Deep" },
  "Peace": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.TradeRoad" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Stargazer", "Star.TradeRoad", "Star.PrayerWay" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "乙城", "Civ": 1, "Tile": [ 12, 5 ] }

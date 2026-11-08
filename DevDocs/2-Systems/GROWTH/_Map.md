@@ -21,5 +21,4 @@ flowchart LR
   classDef tbd stroke-dasharray:4 3
   class AGENT_Exploration redo
   class AGENT_Sequence redo
-  class LAND_Progress redo
 ```

@@ -192,17 +192,6 @@ void Collect(const FXWWorld& World, FCivilizationHandle Civ, TArray<FPlayerEvent
 		Out.Add(ForPerson(World, TEXT("Idle"), H));
 	}
 
-	// 研究空了（这棵树有能研究的才算）
-	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
-	{
-		const EProgressTree Tree = (EProgressTree)T;
-		if (CivData->Progress.GetCurrentResearch(Tree).IsNone()   // 这一手献策在等王挑（L2a-4）
-			&& !XWProgress::PickNextResearch(Tree, CivData->Progress, World.GetTrees()).IsNone())
-		{
-			Out.Add(Make(TEXT("Research"), GetProgressTreeName(Tree)));
-		}
-	}
-
 	// 生产队列空了、信仰动荡、断粮：只有主角的城（首都）；别的城城主管，动荡走奏章（第一版落地 L4-7）
 	TArray<FCityHandle> Cities;
 	World.GetCities().GetCitiesOf(Civ, Cities);

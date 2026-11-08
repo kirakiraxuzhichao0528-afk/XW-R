@@ -103,8 +103,6 @@ struct FMemorial
 	/** 附带的提议（准 = 照办）与驳了要下的（外交来书：拒绝交易 / 议和）；没设 = 没有 */
 	FMemorialProposal Proposal;
 	FMemorialProposal OnReject;
-	/** 学者献策：献的是哪颗星 */
-	FName Star;
 	EMemorialStatus Status = EMemorialStatus::Pending;
 	/** 留中从哪回合起（留满 4 回合上奏的人失望） */
 	int32 HeldSince = INDEX_NONE;
@@ -122,7 +120,7 @@ struct FMemorial
 	{
 		uint8 Form = (uint8)M.Form, Status = (uint8)M.Status, Verdict = (uint8)M.Verdict;
 		Ar << M.Id << M.Cause << Form << M.Civ << M.Author << M.Subject << M.Holder << M.Document << M.Original;
-		Ar << M.bUrgent << M.bSecret << M.Turn << M.Deadline << M.Proposal << M.OnReject << M.Star;
+		Ar << M.bUrgent << M.bSecret << M.Turn << M.Deadline << M.Proposal << M.OnReject;   // 学者献策的星 2.0 落地 B6-14 删
 		Ar << Status << M.HeldSince << M.bInnerRead << M.DecidedBy << Verdict << M.DecidedTurn;
 		Ar << M.Scheme << M.Bundle;   // 存档 175（谋划的献策）
 		M.Form = (EMemorialForm)Form;
@@ -207,8 +205,6 @@ struct FMemorialParams
 	float GoalRevengeImpeach = 20.0f;
 	/** 请安：心里的王「恩」低于这个的官员年头递表 */
 	float GreetingGraceBelow = 30.0f;
-	/** 学者献策：准了那位学者感恩 + */
-	float ScholarGratitude = 3.0f;
 	/** 他心里的王（意愿，同过审）= 恩 + 这个 × 威 − 恨 + WillLegitimacyWeight × (名分 − WillLegitimacyMid)（第一版落地 L9c-E1 从代码挪来） */
 	float WillDreadWeight = 0.5f;
 	/** 他心里的王：名分的权（第一版落地 L9c-E1 从代码挪来） */
@@ -258,9 +254,6 @@ namespace XWMemorials
 	XWCORE_API bool HasOpenAdvice(const FXWWorld& World, int32 Scheme);
 	/** 献策准了要下的那一组敕令（以王的名义；不是献策的返回 false） */
 	XWCORE_API bool GetBundle(const FXWWorld& World, int32 Id, TArray<FXWCommand>& Out);
-
-	/** 学者献策：这片星河的这一手每张牌递一本（研究空着时，回合开始前） */
-	XWCORE_API void EnsureScholarProposals(FXWWorld& World, FCivilizationHandle Civ);
 
 	/** 回合结束：外交来书、留中失望、过期、学者献策 */
 	XWCORE_API void TickTurn(FXWWorld& World);

@@ -800,6 +800,7 @@ Enum.EUnlockType.Tag,解锁标签
 Enum.EUnlockType.SkillGrade,术式研究品级
 Enum.EUnlockType.Edict,敕令
 Enum.EUnlockType.Policy,国策
+Enum.EUnlockType.Institution,机构
 Enum.EUnlockType.Improvement,改良设施
 Enum.EUnlockType.Other,规则或能力
 Enum.EUnlockType.Project,项目

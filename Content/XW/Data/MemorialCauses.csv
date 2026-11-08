@@ -20,7 +20,6 @@ Thanks,Memo,No,0,0,Memo,Yes,No
 Promoted,Memo,No,0,0,Memo,Yes,No
 ForeignDeal,Request,Yes,1,0,Foreign,No,No
 ForeignPeace,Request,Yes,1,0,Foreign,No,No
-Scholar,Proposal,No,0,0,Scholar,No,No
 YearReport,Report,No,0,20,Routine,Yes,No
 Greeting,Memo,No,0,0,Memo,Yes,No
 Impeach,Impeach,No,2,0,Impeach,No,Yes

@@ -28,7 +28,7 @@
 | [AGENT.Exploration](../2-Systems/GROWTH/探索.md) | GROWTH | 在跑 | 重做 | [UI.MapOverlay](UI/地图叠加层.md)、[UI.RewardShatter](UI/碎瓶结算.md)、[UI.TrialPanel](UI/闯关弹窗.md) | — |  |
 | [AGENT.Sequence](../2-Systems/GROWTH/序列与晋升.md) | GROWTH | 部分 | 重做 | [UI.NoticeCard](UI/布告.md)、[UI.PromotePanel](UI/晋升弹窗.md)、[UI.TopBar](UI/顶栏.md) | — |  |
 | [LAND.Landmarks](../2-Systems/GROWTH/神迹.md) | GROWTH | 在跑 | 保留 | — | — | 没有界面展示 |
-| [LAND.Progress](../2-Systems/GROWTH/星位图.md) | GROWTH | 在跑 | 重做 | [UI.StarChart](UI/星位图.md) | — |  |
+| [LAND.Progress](../2-Systems/GROWTH/星位图.md) | GROWTH | 在跑 | 保留 | [UI.StarChart](UI/星位图.md) | — |  |
 | [OUTER.Skills](../2-Systems/GROWTH/术式.md) | GROWTH | 在跑 | 保留 | [UI.PromotePanel](UI/晋升弹窗.md) | — |  |
 | [BASE.Bonds](../2-Systems/SOCIETY/关系规则.md) | SOCIETY | 部分 | 重做 | [UI.PersonPanel](UI/人物面板.md) | — |  |
 | [BASE.Experience](../2-Systems/SOCIETY/经历.md) | SOCIETY | 在跑 | 重做 | [UI.PersonPanel](UI/人物面板.md) | — |  |

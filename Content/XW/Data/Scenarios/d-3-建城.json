@@ -11,7 +11,7 @@
   {
    "Civ": 0,
    "Unlock": [
-    "Star.TribalLaw"
+    "Star.Inst.Treasury", "Star.Tax"
    ]
   }
  ],

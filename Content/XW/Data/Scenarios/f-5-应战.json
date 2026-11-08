@@ -3,7 +3,7 @@
  "Systems": ["DRIVE.RuleAI", "BASE.Combat"],
  "Civs": 2,
  "RuleAI": true,
- "CivSetup": [{"Civ": 1, "Unlock": ["Star.TribalLaw"]}],
+ "CivSetup": [{"Civ": 1, "Unlock": ["Star.Inst.Treasury", "Star.Tax"]}],
  "Cities": [
   {"Name": "甲城", "Civ": 0, "Tile": [5, 5]},
   {"Name": "乙都", "Civ": 1, "Tile": [40, 25]},

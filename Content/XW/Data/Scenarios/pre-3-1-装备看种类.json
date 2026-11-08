@@ -7,7 +7,7 @@
    "Civ": 0,
    "Unlock": [
     "Star.BronzeFire",
-    "Star.TribalLaw",
+    "Star.Inst.Treasury", "Star.Tax",
     "Star.PolearmAndPlate",
     "Star.WarriorsHall"
    ]

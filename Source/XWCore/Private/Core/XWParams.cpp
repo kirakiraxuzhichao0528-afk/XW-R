@@ -128,18 +128,6 @@ namespace
 		V.Field(TEXT("LostCityKingContempt"), P.LostCityKingContempt);
 	}
 
-	void Visit(FProgressParams& P, FXWParamVisitor& V)
-	{
-		V.Field(TEXT("BoostDiscount"), P.BoostDiscount);
-		V.Field(TEXT("OfferSize"), P.OfferSize);
-		V.Field(TEXT("NotChosenWeight"), P.NotChosenWeight);
-		V.Field(TEXT("SpreadOpinionLine"), P.SpreadOpinionLine);
-		V.Field(TEXT("SpreadDiscountPerCiv"), P.SpreadDiscountPerCiv);
-		V.Field(TEXT("SpreadDiscountMax"), P.SpreadDiscountMax);
-		V.Field(TEXT("SpreadWeightPerCiv"), P.SpreadWeightPerCiv);
-		V.Field(TEXT("SpreadWeightMax"), P.SpreadWeightMax);
-	}
-
 	void Visit(FVisionParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("BaseSightRadius"), P.BaseSightRadius);
@@ -601,7 +589,6 @@ namespace
 		V.Field(TEXT("ImpeachGrudge"), P.ImpeachGrudge);
 		V.Field(TEXT("GoalRevengeImpeach"), P.GoalRevengeImpeach);   // L8c6-7
 		V.Field(TEXT("GreetingGraceBelow"), P.GreetingGraceBelow);
-		V.Field(TEXT("ScholarGratitude"), P.ScholarGratitude);
 		V.Field(TEXT("WillDreadWeight"), P.WillDreadWeight);
 		V.Field(TEXT("WillLegitimacyWeight"), P.WillLegitimacyWeight);
 		V.Field(TEXT("WillLegitimacyMid"), P.WillLegitimacyMid);
@@ -1260,7 +1247,6 @@ namespace
 			MakeEntry<FDistrictParams>(TEXT("District")),
 				MakeEntry<FMovementCostParams>(TEXT("Movement")),
 			MakeEntry<FRegimeParams>(TEXT("Regime")),
-			MakeEntry<FProgressParams>(TEXT("Progress")),
 			MakeEntry<FVisionParams>(TEXT("Vision")),
 			MakeEntry<FBorderParams>(TEXT("Border")),
 			MakeEntry<FCityGrowthParams>(TEXT("CityGrowth")),
@@ -1470,7 +1456,6 @@ XW_DEFINE_PARAMS(FCityFoundingParams)
 XW_DEFINE_PARAMS(FDistrictParams)
 XW_DEFINE_PARAMS(FMovementCostParams)
 XW_DEFINE_PARAMS(FRegimeParams)
-XW_DEFINE_PARAMS(FProgressParams)
 XW_DEFINE_PARAMS(FVisionParams)
 XW_DEFINE_PARAMS(FBorderParams)
 XW_DEFINE_PARAMS(FCityGrowthParams)

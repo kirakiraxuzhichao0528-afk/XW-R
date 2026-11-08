@@ -5,6 +5,7 @@
 #include "Core/XWData.h"
 #include "Core/XWText.h"
 #include "World/XWWorld.h"
+#include "World/Modifiers.h"
 #include "Entity/EntityRegistry.h"
 
 const TCHAR* GetResourceClassName(EResourceClass Class)
@@ -250,3 +251,22 @@ void TickGroundLoot(FXWWorld& World)
 }
 
 } // namespace XWResources
+
+namespace
+{
+	/** 加成条件「资源」（2.0 落地 B6-15，星「深井矿冶」读）：这一格有这种资源；由资源表登记，效果骨架不回头调这里 */
+	bool ResourceTileHas(const FTile& Tile, FName Name)
+	{
+		const FResourceDefinition* Def = Tile.Resource.IsValid() ? XWResources::Find(Tile.Resource) : nullptr;
+		return Def && Def->Name == Name;
+	}
+
+	bool ResourceCondHas(const FXWWorld& World, const FModifierTarget& Subject, FName Name)
+	{
+		return Subject.Tile != INDEX_NONE && ResourceTileHas(World.GetMap().GetTile(Subject.Tile), Name);
+	}
+
+	bool ResourceNameExists(FName Name) { return XWResources::Find(Name) != nullptr; }
+
+	FXWModifierConditionRegistrar GResourceCond(TEXT("Resource"), &ResourceCondHas, ModifierRangeBit(EModifierScope::Tile), true, &ResourceNameExists, &ResourceTileHas);
+}

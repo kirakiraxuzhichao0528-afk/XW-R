@@ -2,7 +2,7 @@
  "Name": "b5-8 一年多生（2.0 落地 B5-8，汇总第 28 条）：甲京两对夫妻（都 25 岁）、存粮 999。过一年存粮够生好几个，但每位母亲一年最多一个：甲京从 5 人长到 7 人；再过一年又各生一个，长到 9 人",
  "Systems": [ "LAND.City", "LAND.Family" ],
  "Civs": 2,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] } ],
  "Peace": true,
  "Cities": [
   { "Name": "甲京", "Civ": 0, "Tile": [ 5, 5 ] },

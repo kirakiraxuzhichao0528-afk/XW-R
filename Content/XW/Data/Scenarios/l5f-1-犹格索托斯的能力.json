@@ -20,7 +20,7 @@
   { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
   { "Do": "JoinCiv", "Who": "甲臣", "Civ": 2, "City": "门扉" },
   { "Do": "JoinCiv", "Who": "甲恋", "Civ": 2, "City": "门扉" },
-  { "Do": "Light", "Civ": 2, "Stars": [ "Star.TribalLaw", "Star.Whisperer" ] },
+  { "Do": "Light", "Civ": 2, "Stars": [ "Star.Inst.Treasury", "Star.Tax", "Star.Inst.Chapel" ] },
   { "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 100 },
   { "Check": "Hold", "Holder": "Account:主角", "Yield": "Divinity", "Is": 300 },
   { "Check": "AbilityInner", "Who": "甲恋", "Has": false },

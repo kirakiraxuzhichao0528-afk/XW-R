@@ -9,9 +9,10 @@
   {
    "Civ": 0,
    "Unlock": [
-    "Star.TribalLaw",
+    "Star.Inst.Treasury", "Star.Tax",
     "Star.TradeRoad",
-    "Star.GroveWhisper"
+    "Star.GroveWhisper",
+    "Star.Preaching"
    ]
   }
  ],
@@ -217,7 +218,7 @@
    "Do": "Cmd",
    "Who": "甲开",
    "Verb": "TileAction",
-   "Id": "ClearWoods",
+   "Id": "ClearRainforest",
    "Expect": "NotUnlocked"
   },
   {

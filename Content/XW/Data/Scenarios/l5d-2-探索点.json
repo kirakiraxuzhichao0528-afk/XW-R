@@ -34,7 +34,7 @@
   { "Do": "EndTurn" },
   { "Check": "Explore", "Site": "点3", "Running": true, "Fighting": true, "Guardians": 1 },
   { "Do": "ExploreChoose", "Site": "点3", "Choice": "Wonder.Bounty.1.Fight", "Expect": "NoSuchChoice" },
-  { "Check": "Net", "From": "丙一", "Kind": "Affection", "To": "主角", "AtMost": 1 },
+  { "Check": "Net", "From": "丙一", "Kind": "Affection", "To": "主角", "AtMost": 2.2, "Note": "2.0 落地 B6-16 起犹格之国研究不停、点到移动类的星，丙一和主角一起交战，并肩作战的好感 +2 × 念旧情；选项本身不加" },
   { "Do": "ExploreGuardian", "Site": "点3", "Index": 0, "Id": "守" },
   { "Do": "Kill", "Who": "守" },
   { "Do": "EndTurn" },

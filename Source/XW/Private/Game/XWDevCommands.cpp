@@ -536,8 +536,7 @@ namespace
 				const FProgressNode* Node = Trees.FindNode(Id);
 				const bool bDone = Civ->Progress.HasResearched(Id);
 				const bool bCan = !bDone && XWProgress::CanResearch(Id, Civ->Progress, Trees) == EResearchResult::Ok;
-				const bool bOffered = Civ->Progress.Offer[Tree].Contains(Id);   // 这一手（L2a-4）
-				XW_DEV_LOG(TEXT("  %s %s (%s)"), bDone ? TEXT("[done]") : bOffered ? TEXT("[offered]") : (bCan ? TEXT("[not drawn]") : TEXT("[locked]")),
+				XW_DEV_LOG(TEXT("  %s %s (%s)"), bDone ? TEXT("[done]") : (bCan ? TEXT("[open]") : TEXT("[locked]")),
 					*Node->DisplayName, *Id.ToString());
 			}
 		}

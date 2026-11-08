@@ -34,7 +34,6 @@
 #include "Entity/PersonFactory.h"
 #include "World/AppeasementTypes.h"
 #include "MapGen/MapGenContext.h"
-#include "Progress/StarDraw.h"
 #include "World/ImprovementTypes.h"
 #include "World/Improving.h"
 #include "Entity/GodTypes.h"
@@ -78,7 +77,6 @@ FXWWorld::FXWWorld()
 	GrowthParams = XWParams::Get<FCityGrowthParams>();
 	DistrictParams = XWParams::Get<FDistrictParams>();
 	UnitActionParams = XWParams::Get<FUnitActionParams>();
-	ProgressParams = XWParams::Get<FProgressParams>();
 	RegimeParams = XWParams::Get<FRegimeParams>();
 	TradeParams = XWParams::Get<FTradeParams>();
 	WonderParams = XWParams::Get<FWonderParams>();
@@ -2392,13 +2390,6 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 
 	XW_TICK(XWEvents::Prune(*this, AIParams.EventKeepTurns));   // 最近发生的事只留几回合（AI b5）
 
-	// 星位图：空着的星河抽这一手献策（L2a-4），在王和玩家下令之前
-	{
-		TArray<FCivilizationHandle> Civs;
-		Entities.ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
-		for (FCivilizationHandle H : Civs) { XWStarDraw::EnsureOffers(*this, H); }
-	}
-
 	// ⭐ 平地疾行（2026-09-26，ER-6-8 6-e · 星位图「造车」）：哪些文明会，先查一遍
 	TSet<FCivilizationHandle> FlatlandDashCivs;
 	Entities.ForEachCivilization(
@@ -2669,23 +2660,19 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 	const FProgressTreeSet& Trees = GetTrees();
 
-	// 每片星河空着、这一手用完了就抽新的一手（L2a-4）
-	XWStarDraw::EnsureOffers(*this, CivHandle);
-	Civ = Entities.FindCivilization(CivHandle);
-
 	// ⚠️ 按枚举顺序遍历三棵树，不按哈希 —— 保证可复现
 	for (int32 TreeIndex = 0; TreeIndex < (int32)EProgressTree::Num; ++TreeIndex)
 	{
 		const EProgressTree Tree = (EProgressTree)TreeIndex;
 
-		// --- 没在研究就自动从这一手里挑一个 ---
+		// --- 没在研究就自动挑一个 ---
 		//
 		// ⏳ AI 真正的选择逻辑在 M8（效用评估）。这里只是个确定性的默认，
 		//    否则三棵树会一直空着，整个系统在长跑里等于不存在。
 		// 规则兜底开着、有王：研究由王下令（AI c2），这里不再替他挑
-		const bool bKingDecides = AIParams.bRuleAI && Entities.FindPerson(GetKingOf(CivHandle));
-		// 玩家操控的犹格文明（A-2）：研究空着就空着，等玩家挑
-		if (!bKingDecides && !IsPlayerControlled(CivHandle) && Civ->Progress.GetCurrentResearch(Tree).IsNone())
+		// 犹格之国（玩家操控）在临世交给王之前也由这里代选，研究不再空着停下（2.0 落地 B6-16，C1 再交给王）
+		const bool bKingDecides = AIParams.bRuleAI && Entities.FindPerson(GetKingOf(CivHandle)) && !IsPlayerControlled(CivHandle);
+		if (!bKingDecides && Civ->Progress.GetCurrentResearch(Tree).IsNone())
 		{
 			const FName Next = XWProgress::PickNextResearch(Tree, Civ->Progress, Trees);
 			if (!Next.IsNone())
@@ -2697,8 +2684,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 		// --- 算这一回合有多少燃料 ---
 		//
 		// ⭐ 2026-09-26：三条树都只看**每回合的产出**，不从国库支取。
-		//    ⚠️ 非凡树吃神性产出，但这份神性照样进了国库（上面的国库结算）——
-		//       非凡树是「感受」神性，不是消耗它。
+		//    神性不再推研究（秘仪星河 2.0 落地 B6-15 并掉）。
 		const float Fuel = CivYields.Get(GetTreeFuel(Tree));
 
 		if (Fuel <= 0.0f)
@@ -2708,7 +2694,7 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 
 		FName Completed;
 		const FProgressNode* Current = Trees.FindNode(Civ->Progress.GetCurrentResearch(Tree));
-		const float Cost = Current ? XWStarDraw::GetCost(*this, CivHandle, *Current) : 0.0f;   // 灵感、传播都算进去（L2a-4）
+		const float Cost = Current ? Current->Cost : 0.0f;   // 灵感、传播 2.0 落地 B6-14 删
 		XWProgress::InvestFuel(
 			Tree, Fuel, Civ->Progress, Trees, Cost, Completed);
 
@@ -2723,8 +2709,6 @@ void FXWWorld::TickResearch(FCivilizationHandle CivHandle, const FYields& CivYie
 			Civ = Entities.FindCivilization(CivHandle);
 		}
 	}
-
-	// 灵感在世界事件发生时当场判（`XWBoost`，L2a-4）；研完的星河下一回合开头抽新的一手
 
 	// --- 体制 ---（2.0 落地 D2-7：政体固定一套，不选不换；这里只补建体制的组织）
 	XWRegime::EnsureOrganization(*this, CivHandle);

@@ -14,7 +14,6 @@
 #include "Entity/LifeStage.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
-#include "Progress/StarDraw.h"
 #include "World/AIRules.h"
 #include "World/AIUtility.h"
 #include "World/Aging.h"
@@ -78,12 +77,12 @@ namespace
 			Value += W;
 			if (OutWhy && W > 0.0f) { *OutWhy += FString::Printf(TEXT(" %s"), *E.Effect.ToString()); }
 		}
-		const float Cost = FMath::Max(1.0f, XWStarDraw::GetCost(World, CivHandle, Node));
+		const float Cost = FMath::Max(1.0f, Node.Cost);   // 灵感、传播 2.0 落地 B6-14 删
 		if (OutCost) { *OutCost = Cost; }
 		return Value / Cost;
 	}
 
-	/** 「这一手」里每颗能研的星一个候选（`Slot` = 星河） */
+	/** 每颗能研的星一个候选（`Slot` = 树干；抽牌 2.0 落地 B6-14 删，分 ÷ 花费） */
 	void StarCandidate(const FXWWorld& World, FPersonHandle, FName, TArray<FAICandidate>& Out)
 	{
 		const FCivObservation* Obs = KingObs();
@@ -115,7 +114,7 @@ namespace
 		const int32 Before = Out.Num();
 		for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
 		{
-			// 这一手：这片星河没在研究才挑，双效用抽签（每片星河一个子键；星座志向 2026-11-08 删，D2-3）
+			// 这条树干没在研究才挑，双效用抽签（每条树干一个子键；星座志向 D2-3 删，抽牌 B6-14 删）
 			if (Obs.Research.IsValidIndex(Tree) && !Obs.Research[Tree].IsNone()) { continue; }
 			FAIScored Picked;
 			if (XWAIUtility::PickAmong(World, Obs.Issuer, ResearchDecision, [Tree](const FAICandidate& C) { return C.Tile == Tree; }, (uint32)Tree, Picked))

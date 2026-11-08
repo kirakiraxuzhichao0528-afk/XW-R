@@ -25,10 +25,9 @@
   { "Do": "Diplo", "A": 0, "B": 2, "State": "War", "TurnsAgo": 8 },
   { "Do": "DiploOrder", "By": 2, "Target": 0, "Order": "ProposePeace" },
 
-  { "Do": "Offer", "Civ": 0, "Stars": [ "Star.Stonebreaker", "Star.FirstFurrow", "Star.BeastTamer", "Star.HearthOath" ] },
   { "Do": "EndTurn" },
   { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Source": "Rule", "Ok": true },
-  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.HearthOath", "Source": "Rule", "Ok": true },
+  { "Check": "LogHas", "Who": "甲王", "Verb": "SetResearch", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "SendDelegation", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "AcceptPeace", "Source": "Rule", "Ok": true },
   { "Check": "LogHas", "Who": "甲王", "Verb": "Guard", "Has": false },

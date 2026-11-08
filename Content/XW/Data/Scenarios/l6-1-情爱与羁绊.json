@@ -127,7 +127,7 @@
   {"Do": "JoinCiv", "Who": "阿六", "Civ": 2, "City": "门扉"},
   {"Do": "JoinCiv", "Who": "阿女", "Civ": 2, "City": "门扉"},
   {"Check": "Obey", "Who": "阿女", "Verb": "IssueEdict", "Id": "Honeytrap", "Answer": "Refuse", "Reason": "Vengeance"},
-  {"Do": "Light", "Civ": 2, "Stars": ["Star.HearthOath", "Star.BloodBrothers", "Star.LordsOath", "Star.Nightingale"]},
+  {"Do": "Light", "Civ": 2, "Stars": ["Star.Inst.Chapel", "Star.LordsOath", "Star.Inst.Chancellery"]},
   {"Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 100},
   {"Do": "Cmd", "Who": "主角", "Verb": "IssueEdict", "Id": "Summon", "Target": "阿二", "Expect": "Ok"},
   {"Check": "Count", "From": "阿二", "To": "主角", "Counter": "Attended", "Is": 1},

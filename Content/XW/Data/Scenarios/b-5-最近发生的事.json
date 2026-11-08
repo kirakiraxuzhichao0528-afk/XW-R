@@ -3,7 +3,7 @@
  "Systems": ["DRIVE.Commands", "BASE.Chronicle"],
  "Civs": 3,
  "FreshKnowledge": true,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] } ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },
   { "Name": "甲二城", "Civ": 0, "Tile": [ 5, 14 ] },
@@ -33,8 +33,7 @@
   { "Check": "Obs", "Who": "丙远", "Event": "Attacked", "Has": false },
   { "Check": "Obs", "Who": "甲兵", "Event": "EnteredBattle" },
 
-  { "Do": "Offer", "Civ": 0, "Stars": [ "Star.FirstFurrow" ] },
-  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.FirstFurrow", "ExpectFail": false },
+  { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Star.Stonebreaker", "ExpectFail": false },
   { "Do": "Cmd", "Who": "甲王", "Verb": "SetResearch", "Id": "Tech.Bogus", "ExpectFail": true },
   { "Check": "ObsCity", "City": "甲二城", "KingOrder": "SetResearch" },
 

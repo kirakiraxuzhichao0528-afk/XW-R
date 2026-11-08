@@ -4,7 +4,7 @@
  "Civs": 2,
  "FreshKnowledge": true,
  "RuleAI": true,
- "CivSetup": [{"Civ": 0, "Unlock": ["Star.TribalLaw", "Star.ReturningLight", "Star.Stargazer"]}],
+ "CivSetup": [{"Civ": 0, "Unlock": ["Star.Inst.Treasury", "Star.Tax", "Star.Stargazer"]}],
  "Cities": [
   {"Name": "甲城", "Civ": 0, "Tile": [5, 5]},
   {"Name": "乙城", "Civ": 1, "Tile": [30, 20]}

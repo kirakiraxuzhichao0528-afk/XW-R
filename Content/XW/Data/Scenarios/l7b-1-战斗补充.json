@@ -45,7 +45,7 @@
 		{ "Do": "Leave", "Who": "犹远" },
 		{ "Do": "Place", "Who": "犹远", "Tile": [15, 25] },
 		{ "Do": "Diplo", "A": 2, "B": 0, "State": "War" },
-		{ "Do": "Light", "Civ": 2, "Stars": ["Star.StoneWall", "Star.ThroneHall", "Star.FacelessBlade", "Star.BloodBrothers"] },
+		{ "Do": "Light", "Civ": 2, "Stars": ["Star.StoneWall", "Star.Inst.Chapel", "Star.Inst.PrivySeal"] },
 		{ "Do": "Treasury", "Civ": 2, "Yield": "Gold", "Value": 500 },
 
 		{ "Check": "Directed", "Who": "主角", "Is": true },

@@ -2,14 +2,15 @@
 
 #include "Progress/ProgressTree.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/BoostDetector.h"
 
+#include "Algo/Find.h"
 #include "Core/XWData.h"
 #include "Entity/EntityRegistry.h"
 #include "Entity/BuildingTypes.h"
 #include "Entity/DistrictTypes.h"
 #include "Entity/CityRegistry.h"
 #include "Entity/PersonTypes.h"
+#include "Entity/SequenceTable.h"
 #include "World/AIRules.h"
 #include "World/Modifiers.h"
 #include "World/ResourceTypes.h"
@@ -18,18 +19,15 @@
 
 /**
  * ============================================================================
- * 星位图 · 星座版（第一版落地 L2a，2026-10-24）
+ * 星位图 · 两条树干（2.0 落地 B6-14、B6-15，2026-11-08）
  * ============================================================================
  *
- * 内容照 `DevDocs/2-Systems/GROWTH/星位图-附表-远古古典.md`：第一颗星 1 · 远古 30 · 古典 27，
- * 三片星河（贤者 / 王冠 / 秘仪 = Technology / Civic / Extraordinary）、十个星座。
- * 数据在 `Content/XW/Data/ProgressTree.json`，`XW.Data.Reload` 重读；这个文件只剩读表、校验与解锁标签的登记。
- * 旧的 23 个远古节点（矿业、律令……）整个换掉，靠 Git 兜底（`git show aa8fce9f:Content/XW/Data/ProgressTree.json`）。
+ * 科技树干（12 颗 + 禁忌之学 5 颗）、文化树干（12 阶机构 + 众神 3 颗）；树枝挂在树干上：果实树枝点完一阶，
+ * 这一阶的晋升仪式开放（`fruits`）；树叶树枝给楼、改良、装备、能力。数据在 `Content/XW/Data/ProgressTree.json`，
+ * 内容照 `DevDocs/5-Flow/Plans/2.0落地方案/数据草稿/B6/`。星座、层、灵感、抽牌、秘仪星河删了（原来的靠 Git 兜底，`8417f3a7`）。
  *
- * 【一切解锁挂星】区域、建筑、改良按解锁标签（内容表里写 `Unlock.*`），其余按 Id；没有星解锁的锁着。
- *   开局能用的挂在第一颗星上。敕令（Edict）先写进数据（pending），L3b 有了敕令再接校验。
- *
- * 【灵感】沿用旧节点上的几条挂到对应的星上，L2a-4 照附表「灵感」重做。
+ * 【一切解锁挂星】楼、改良按解锁标签（内容表里写 `Unlock.*`），其余按 Id；没有星解锁的锁着。
+ *   开局能用的挂在文化树干第 1 颗「宫务大臣府」上，它开局就亮。
  * ============================================================================
  */
 
@@ -38,7 +36,7 @@ namespace XWProgress
 
 FName GetRootNodeId()
 {
-	static const FName Root(TEXT("Star.First"));
+	static const FName Root(TEXT("Star.Inst.Chamberlain"));   // 文 1（2.0 落地 B6-15；原「第一颗星」Star.First）
 	return Root;
 }
 
@@ -190,28 +188,6 @@ namespace
 			return;
 		}
 
-		// 星座（L2a）：Id 与所在星河
-		const TArray<TSharedPtr<FJsonValue>>* Constellations = nullptr;
-		if (Root->TryGetArrayField(TEXT("constellations"), Constellations))
-		{
-			for (const TSharedPtr<FJsonValue>& V : *Constellations)
-			{
-				const TSharedPtr<FJsonObject>* CO = nullptr;
-				FString Id, Tree;
-				FProgressConstellation C;
-				if (!V->TryGetObject(CO) || !(*CO)->TryGetStringField(TEXT("id"), Id) || Id.IsEmpty() || !(*CO)->TryGetStringField(TEXT("tree"), Tree)
-					|| !ParseName<EProgressTree>(Tree, (int32)EProgressTree::Num, &GetProgressTreeId, C.Tree))
-				{
-					OutErrors.Add(FString::Printf(TEXT("%s bad constellation (id \"%s\" tree \"%s\")"), ProgressFile, *Id, *Tree));
-					continue;
-				}
-				C.Id = FName(*Id);
-				if (Set.FindConstellation(C.Id)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate constellation \"%s\""), ProgressFile, *Id)); continue; }
-				C.DisplayName = XWData::Text(TEXT("Constellations"), Id, TEXT("Name"), &OutErrors);
-				Set.AddConstellation(C);
-			}
-		}
-
 		for (int32 Index = 0; Index < Nodes->Num(); ++Index)
 		{
 			const TSharedPtr<FJsonObject>* Obj = nullptr;
@@ -238,18 +214,19 @@ namespace
 			if (!O.TryGetStringField(TEXT("tree"), Text)
 				|| !ParseName<EProgressTree>(Text, (int32)EProgressTree::Num, &GetProgressTreeId, Node.Tree))
 			{
-				OutErrors.Add(Where() + FString::Printf(TEXT(" tree must be Technology / Civic / Extraordinary, got \"%s\""), *Text));
+				OutErrors.Add(Where() + FString::Printf(TEXT(" tree must be Technology / Civic, got \"%s\""), *Text));
 			}
-			if (O.TryGetStringField(TEXT("constellation"), Text) && !Text.IsEmpty())
+			if (!O.TryGetStringField(TEXT("kind"), Text)
+				|| !ParseName<EProgressNodeKind>(Text, (int32)EProgressNodeKind::Num, &GetProgressNodeKindId, Node.Kind))
 			{
-				Node.Constellation = FName(*Text);
-				const FProgressConstellation* C = Set.FindConstellation(Node.Constellation);
-				if (!C) { OutErrors.Add(Where() + FString::Printf(TEXT(" constellation \"%s\" is not in constellations"), *Text)); }
-				else if (C->Tree != Node.Tree) { OutErrors.Add(Where() + FString::Printf(TEXT(" tree must match its constellation \"%s\" (%s)"), *Text, GetProgressTreeId(C->Tree))); }
+				OutErrors.Add(Where() + FString::Printf(TEXT(" kind must be Trunk / Fruit / Leaf, got \"%s\""), *Text));
 			}
+			static const TCHAR* const Eras[] = { TEXT("Ancient"), TEXT("Classical"), TEXT("Steam"), TEXT("Forbidden"), TEXT("Gods") };
+			if (O.TryGetStringField(TEXT("era"), Text) && Algo::Find(Eras, Text) != nullptr) { Node.Era = FName(*Text); }
+			else { OutErrors.Add(Where() + FString::Printf(TEXT(" era must be Ancient / Classical / Steam / Forbidden / Gods, got \"%s\""), *Text)); }
+			if (O.TryGetStringField(TEXT("fruit"), Text) && !Text.IsEmpty()) { Node.Fruit = FName(*Text); }
+			if ((Node.Kind == EProgressNodeKind::Fruit) != !Node.Fruit.IsNone()) { OutErrors.Add(Where() + TEXT(" fruit branches (kind Fruit) and only they name a fruit")); }
 			double Number = 0.0;
-			if (O.TryGetNumberField(TEXT("layer"), Number)) { Node.Layer = (int32)Number; }
-			else { OutErrors.Add(Where() + TEXT(" no layer")); }
 			if (O.TryGetNumberField(TEXT("cost"), Number)) { Node.Cost = (float)Number; }
 			else { OutErrors.Add(Where() + TEXT(" no cost")); }
 
@@ -289,24 +266,37 @@ namespace
 				Node.EffectsText = Text;
 			}
 
-			const TSharedPtr<FJsonObject>* Boost = nullptr;
-			if (O.TryGetObjectField(TEXT("boost"), Boost))
-			{
-				FString Type, Target;
-				(*Boost)->TryGetStringField(TEXT("type"), Type);
-				(*Boost)->TryGetStringField(TEXT("target"), Target);
-				if (!ParseName<EBoostConditionType>(Type, (int32)EBoostConditionType::Num, &GetBoostConditionId, Node.Boost.Type))
-				{
-					OutErrors.Add(Where() + FString::Printf(TEXT(" bad boost.type \"%s\""), *Type));
-				}
-				Node.Boost.TargetId = Target.IsEmpty() ? NAME_None : FName(*Target);
-				if (Node.Boost.Type == EBoostConditionType::FirstEvent && !XWBoost::IsKnownStory(Node.Boost.TargetId))
-				{
-					OutErrors.Add(Where() + FString::Printf(TEXT(" boost.target \"%s\" is not a story XWBoost knows (world event Id or Chronicle.<kind>)"), *Target));
-				}
-			}
-
 			if (OutErrors.Num() == ErrorsBefore) { Set.AddNode(Node); }
+		}
+
+		// 果实（2.0 落地 B6-15）：哪一阶、要哪颗果实先结、要哪几根树枝
+		const TArray<TSharedPtr<FJsonValue>>* Fruits = nullptr;
+		if (Root->TryGetArrayField(TEXT("fruits"), Fruits))
+		{
+			for (const TSharedPtr<FJsonValue>& V : *Fruits)
+			{
+				const TSharedPtr<FJsonObject>* FO = nullptr;
+				FString Rank;
+				ESequenceRank Parsed = ESequenceRank::Mortal;
+				if (!V->TryGetObject(FO) || !(*FO)->TryGetStringField(TEXT("rank"), Rank) || !XWData::FindEnumByName(Rank, &GetSequenceRankId, Parsed))
+				{
+					OutErrors.Add(FString::Printf(TEXT("%s bad fruit (rank \"%s\")"), ProgressFile, *Rank));
+					continue;
+				}
+				FProgressFruit F;
+				F.Rank = FName(*Rank);
+				const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+				if ((*FO)->TryGetArrayField(TEXT("requires"), List)) { for (const TSharedPtr<FJsonValue>& R : *List) { F.Requires.Add(FName(*R->AsString())); } }
+				if ((*FO)->TryGetArrayField(TEXT("branches"), List)) { for (const TSharedPtr<FJsonValue>& B : *List) { F.Branches.Add(FName(*B->AsString())); } }
+				if (Set.FindFruit(F.Rank)) { OutErrors.Add(FString::Printf(TEXT("%s duplicate fruit %s"), ProgressFile, *Rank)); continue; }
+				for (FName B : F.Branches) { if (!Set.FindNode(B)) { OutErrors.Add(FString::Printf(TEXT("%s fruit %s branch \"%s\" is not a star"), ProgressFile, *Rank, *B.ToString())); } }
+				for (FName R : F.Requires) { if (!Set.FindFruit(R)) { OutErrors.Add(FString::Printf(TEXT("%s fruit %s requires \"%s\" which is not an earlier fruit"), ProgressFile, *Rank, *R.ToString())); } }
+				Set.AddFruit(F);
+			}
+		}
+		for (const FProgressNode& N : Set.GetAllNodes())
+		{
+			if (N.Kind == EProgressNodeKind::Fruit && !Set.FindFruit(N.Fruit)) { OutErrors.Add(FString::Printf(TEXT("%s node \"%s\" fruit %s is not in fruits"), ProgressFile, *N.Id.ToString(), *N.Fruit.ToString())); }
 		}
 
 		Set.RebuildIndex();
@@ -358,10 +348,9 @@ namespace
 	FXWTextRefreshRegistrar GTreeText([]()
 	{
 		for (FProgressNode& N : TreeStorage().GetAllNodesForText()) { N.DisplayName = XWData::Text(TEXT("ProgressTree"), N.Id.ToString(), TEXT("Name")); }
-		for (FProgressConstellation& C : TreeStorage().GetConstellationsForText()) { C.DisplayName = XWData::Text(TEXT("Constellations"), C.Id.ToString(), TEXT("Name")); }
 	});   // 切语言时重填显示文字（日语版 T-7）
 
-	/** 跨表校验：解锁的东西、鼓舞的目标要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力——不查；装备图纸 2026-09-27 起查 `Equipment.csv`）。
+	/** 跨表校验：解锁的东西要在各自的表里存在（没有表的类型——单位 / 序列 / 规则或能力——不查；装备图纸 2026-09-27 起查 `Equipment.csv`）。
 	 *  区域、建筑在这里直接查；其余类型查各系统登记的判定（`FXWUnlockTargetRegistrar`，解耦 J5） */
 	void CheckTreeReferences(TArray<FString>& OutErrors)
 	{

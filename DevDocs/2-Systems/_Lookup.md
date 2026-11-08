@@ -162,12 +162,10 @@
 | `XWCore:Movement/HexPathfinder` | [BASE.Movement](WORLD/移动.md) |
 | `XWCore:Movement/MapOccupancy` | [BASE.Movement](WORLD/移动.md) |
 | `XWCore:Movement/MovementRules` | [BASE.Movement](WORLD/移动.md) |
-| `XWCore:Progress/BoostDetector` | [LAND.Progress](GROWTH/星位图.md) |
 | `XWCore:Progress/CivilizationProgress` | [LAND.Progress](GROWTH/星位图.md) |
 | `XWCore:Progress/ProgressContent` | [LAND.Progress](GROWTH/星位图.md) |
 | `XWCore:Progress/ProgressTree` | [LAND.Progress](GROWTH/星位图.md) |
 | `XWCore:Progress/ProgressTypes` | [LAND.Progress](GROWTH/星位图.md) |
-| `XWCore:Progress/StarDraw` | [LAND.Progress](GROWTH/星位图.md) |
 | `XWCore:Render/HexRaster` | [LAND.Tile](WORLD/地图.md) |
 | `XWCore:Story/StoryEngine` | [BASE.Story](STORY/剧情引擎.md) |
 | `XWCore:Story/StoryTable` | [BASE.Story](STORY/剧情引擎.md) |
@@ -381,7 +379,7 @@
 | `Data/Obedience.csv` | [AGENT.Obedience](COURT/听令.md) |
 | `Data/Palettes.csv` | [BASE.Person](SOCIETY/人.md) |
 | `Data/PantheonRelations.csv` | [YOG.Gods](GODS/神.md) |
-| `Data/Params.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md)、[AGENT.Exploration](GROWTH/探索.md)、[AGENT.Obedience](COURT/听令.md)、[AGENT.Sequence](GROWTH/序列与晋升.md)、[BASE.Bonds](SOCIETY/关系规则.md)、[BASE.Combat](NATIONS/战斗.md)、[BASE.Data](WORLD/数据与工具.md)、[BASE.Documents](WORLD/文书与案.md)、[BASE.Errands](WORLD/差事.md)、[BASE.Experience](SOCIETY/经历.md)、[BASE.Movement](WORLD/移动.md)、[BASE.Network](SOCIETY/关系网络.md)、[BASE.Person](SOCIETY/人.md)、[BASE.PersonaTags](SOCIETY/角色词条.md)、[BASE.Story](STORY/剧情引擎.md)、[BASE.Tastes](SOCIETY/爱好与需求.md)、[BASE.Vision](NATIONS/视野与认知.md)、[COURT.Authority](COURT/王的威望与权能.md)、[COURT.CourtDay](COURT/御前日与召见.md)、[COURT.Edicts](COURT/敕令.md)、[DRIVE.PlayerEvents](COURT/呈报.md)、[DRIVE.RuleAI](DRIVE/规则AI.md)、[LAND.City](ECON/城市.md)、[LAND.Diplomacy](NATIONS/外交.md)、[LAND.Disasters](WORLD/灾害.md)、[LAND.Districts](ECON/建筑.md)、[LAND.Family](SOCIETY/情爱与家族.md)、[LAND.Finance](ECON/财政.md)、[LAND.Government](COURT/制度.md)、[LAND.Governor](COURT/官爵与朋党.md)、[LAND.Improvements](ECON/改良.md)、[LAND.Landmarks](GROWTH/神迹.md)、[LAND.Loyalty](SOCIETY/倒戈.md)、[LAND.Monsters](NATIONS/怪物.md)、[LAND.Progress](GROWTH/星位图.md)、[LAND.Trade](ECON/商路与集市.md)、[LAND.Wonders](ECON/构筑神迹.md)、[LAND.Yields](ECON/产出.md)、[OUTER.Skills](GROWTH/术式.md)、[YOG.CivBirth](GODS/开局与建国.md)、[YOG.Faith](GODS/信仰.md)、[YOG.Gaze](GODS/神注视.md)、[YOG.Gods](GODS/神.md)、[YOG.Oracles](GODS/神谕.md)、[YOG.Reason](WORLD/账.md) |
+| `Data/Params.csv` | [AGENT.Appeasement](GROWTH/安抚物与装备.md)、[AGENT.Exploration](GROWTH/探索.md)、[AGENT.Obedience](COURT/听令.md)、[AGENT.Sequence](GROWTH/序列与晋升.md)、[BASE.Bonds](SOCIETY/关系规则.md)、[BASE.Combat](NATIONS/战斗.md)、[BASE.Data](WORLD/数据与工具.md)、[BASE.Documents](WORLD/文书与案.md)、[BASE.Errands](WORLD/差事.md)、[BASE.Experience](SOCIETY/经历.md)、[BASE.Movement](WORLD/移动.md)、[BASE.Network](SOCIETY/关系网络.md)、[BASE.Person](SOCIETY/人.md)、[BASE.PersonaTags](SOCIETY/角色词条.md)、[BASE.Story](STORY/剧情引擎.md)、[BASE.Tastes](SOCIETY/爱好与需求.md)、[BASE.Vision](NATIONS/视野与认知.md)、[COURT.Authority](COURT/王的威望与权能.md)、[COURT.CourtDay](COURT/御前日与召见.md)、[COURT.Edicts](COURT/敕令.md)、[DRIVE.PlayerEvents](COURT/呈报.md)、[DRIVE.RuleAI](DRIVE/规则AI.md)、[LAND.City](ECON/城市.md)、[LAND.Diplomacy](NATIONS/外交.md)、[LAND.Disasters](WORLD/灾害.md)、[LAND.Districts](ECON/建筑.md)、[LAND.Family](SOCIETY/情爱与家族.md)、[LAND.Finance](ECON/财政.md)、[LAND.Government](COURT/制度.md)、[LAND.Governor](COURT/官爵与朋党.md)、[LAND.Improvements](ECON/改良.md)、[LAND.Landmarks](GROWTH/神迹.md)、[LAND.Loyalty](SOCIETY/倒戈.md)、[LAND.Monsters](NATIONS/怪物.md)、[LAND.Trade](ECON/商路与集市.md)、[LAND.Wonders](ECON/构筑神迹.md)、[LAND.Yields](ECON/产出.md)、[OUTER.Skills](GROWTH/术式.md)、[YOG.CivBirth](GODS/开局与建国.md)、[YOG.Faith](GODS/信仰.md)、[YOG.Gaze](GODS/神注视.md)、[YOG.Gods](GODS/神.md)、[YOG.Oracles](GODS/神谕.md)、[YOG.Reason](WORLD/账.md) |
 | `Data/Pathways.csv` | [YOG.Gods](GODS/神.md) |
 | `Data/PersonTemplates.json` | [BASE.Person](SOCIETY/人.md) |
 | `Data/PersonaTags.csv` | [BASE.PersonaTags](SOCIETY/角色词条.md) |

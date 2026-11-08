@@ -11,7 +11,8 @@
    "Unlock": [
     "Star.Stargazer",
     "Star.StoneWall",
-    "Star.TribalLaw"
+    "Star.Inst.Treasury", "Star.Tax",
+    "Star.PrayerWay"
    ]
   }
  ],

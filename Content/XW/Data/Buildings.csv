@@ -6,7 +6,7 @@ Id,Line,Level,MinPop,Effects,WorkerSlots,WorkerYields,Craft,ProductionCost,GoldM
 Palace,Throne,1,0,Yield.Food 32 ; Yield.Production 8 ; Yield.Gold 20 ; Yield.Science 8 ; Yield.Culture 4 ; Yield.Divinity 12 ; Housing 9 ; Serenity 1,,,,,,,,Capital,Capital | Government | Unlock.First
 # 祭祀线：先祖石碑 → 祈祷殿 → 大圣堂；修行只在大圣堂（Cultivate）
 Monument,Worship,1,0,Yield.Culture 4 ; Yield.Culture 4 | Undivided ; Yield.Divinity 36 ; IdentityPerYear 2,,,,60,,,,,Faith | Worship | Unlock.First
-Shrine,Worship,2,10,Yield.Culture 4 ; Yield.Culture 4 | Undivided ; Yield.Divinity 52 ; IdentityPerYear 2,1,Divinity 12,Craft.Rite,70,4,,,,Faith | Worship | Serve | Unlock.Stargazer
+Shrine,Worship,2,10,Yield.Culture 4 ; Yield.Culture 4 | Undivided ; Yield.Divinity 52 ; IdentityPerYear 2,1,Divinity 12,Craft.Rite,70,4,,,,Faith | Worship | Serve | Unlock.PrayerHall
 GrandTemple,Worship,3,20,Yield.Culture 4 ; Yield.Culture 4 | Undivided ; Yield.Divinity 80 ; IdentityPerYear 2,3,Divinity 12,Craft.Rite,120,8,,,,Faith | Worship | Serve | Cultivate | Unlock.TempleFire
 # 粮仓线：粮仓 → 储粮塔
 Granary,Granary,1,0,Yield.Food 8 ; Housing 4 ; GrowthFoodPct -10 ; FloodFoodLossPct -75,,,,65,,,,,Growth | Unlock.FirstFurrow

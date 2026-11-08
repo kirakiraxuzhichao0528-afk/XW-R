@@ -71,16 +71,14 @@ public:
 	/** ⚠️ 校验：前置指向了不存在的节点、或者有环 */
 	bool Validate(TArray<FString>& OutErrors) const;
 
-	/** 星座（第一版落地 L2a）：按表里的顺序 */
-	void AddConstellation(const FProgressConstellation& Constellation) { Constellations.Add(Constellation); }
-	const FProgressConstellation* FindConstellation(FName Id) const { return Constellations.FindByPredicate([Id](const FProgressConstellation& C) { return C.Id == Id; }); }
-	const TArray<FProgressConstellation>& GetConstellations() const { return Constellations; }
-	/** 只给切语言时重填显示文字用 */
-	TArray<FProgressConstellation>& GetConstellationsForText() { return Constellations; }
+	/** 果实（2.0 落地 B6-15）：按表里的顺序（信徒 → 准神） */
+	void AddFruit(const FProgressFruit& Fruit) { Fruits.Add(Fruit); }
+	const FProgressFruit* FindFruit(FName Rank) const { return Fruits.FindByPredicate([Rank](const FProgressFruit& F) { return F.Rank == Rank; }); }
+	const TArray<FProgressFruit>& GetFruits() const { return Fruits; }
 
 private:
 	TArray<FProgressNode> Nodes;
-	TArray<FProgressConstellation> Constellations;
+	TArray<FProgressFruit> Fruits;
 
 	/** id → 在 Nodes 里的下标 */
 	TMap<FName, int32> IdToIndex;
@@ -103,7 +101,7 @@ namespace XWProgress
 	 */
 	XWCORE_API const FProgressTreeSet& GetPlaceholderTrees();
 
-	/** 第一颗星的 id —— 建文明时直接记为已研究（L2a 起开局能用的东西都挂在它上面） */
+	/** 开局就亮的那颗星（2.0 落地 B6-15 起是文化树干第 1 颗「宫务大臣府」）—— 建文明时直接记为已研究，开局能用的东西挂在它上面 */
 	XWCORE_API FName GetRootNodeId();
 
 	/**

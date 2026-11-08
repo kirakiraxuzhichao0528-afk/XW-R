@@ -1,7 +1,6 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "UI/SXWTopBar.h"
-#include "Progress/StarDraw.h"
 
 #include "UI/XWStyle.h"
 #include "UI/XWWidgets.h"
@@ -68,14 +67,14 @@ void XWTopBar::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FXWTo
 		Out.Treasury += TEXT(" · ") + XWText::Fmt(TEXT("TopBar.Privy"), TEXT("Gold"), XWText::Num(XWHoldings::Get(World, FHolder::OfPerson(King), EYieldType::Gold)));
 	}
 
-	// 三棵树：在研什么、还要几回合（剩余造价 ÷ 每回合燃料，向上取整）
+	// 两条树干：在研什么、还要几回合（剩余造价 ÷ 每回合燃料，向上取整）
 	for (int32 T = 0; T < (int32)EProgressTree::Num; ++T)
 	{
 		const EProgressTree Tree = (EProgressTree)T;
 		const FName Current = Civ->Progress.GetCurrentResearch(Tree);
 		const FProgressNode* Node = Current.IsNone() ? nullptr : World.GetTrees().FindNode(Current);
 		if (!Node) { Out.Research[T] = XWText::Fmt(TEXT("TopBar.ResearchNone"), TEXT("Tree"), FText::FromString(GetProgressTreeName(Tree))); continue; }
-		const float Cost = XWStarDraw::GetCost(World, CivHandle, *Node);
+		const float Cost = Node->Cost;
 		const float Left = FMath::Max(0.0f, Cost - Civ->Progress.GetInvested(Current));
 		const float Fuel = PerTurn.Get(TopBarTreeFuel(Tree));
 		Out.Research[T] = Fuel > 0.0f

@@ -156,7 +156,6 @@ XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Affection,MemorialAmended
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Affection,MemorialRead
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Contempt,LieExposed
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Gratitude,MemorialApproved
-XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Gratitude,ScholarAdopted
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Hatred,SecretMemorialLeaked
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Respect,DelegateRescript
 XWCore/Private/World/Memorials.cpp,XWNetwork::Add,Respect,Respect

@@ -1057,11 +1057,13 @@ namespace
 
 		void ListResearch()
 		{
-			// 只列这一手里的（L2a-4：每片星河献策抽到的几颗）
+			// 能研的星都列（抽牌 2.0 落地 B6-14 删）
 			FTry T;
 			for (int32 Tree = 0; Tree < (int32)EProgressTree::Num; ++Tree)
 			{
-				for (FName Id : Civ.Progress.Offer[Tree])
+				TArray<FName> Ids;
+				World.GetTrees().GetNodesOf((EProgressTree)Tree, Ids);
+				for (FName Id : Ids)
 				{
 					if (Civ.Progress.HasResearched(Id) || Civ.Progress.GetCurrentResearch((EProgressTree)Tree) == Id) { continue; }
 					FXWCommand C = Make(ECommandVerb::SetResearch);

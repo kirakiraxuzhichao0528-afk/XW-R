@@ -9,7 +9,6 @@ const TCHAR* GetProgressTreeName(EProgressTree Tree)
 	{
 	case EProgressTree::Technology:    return XWText::Ptr(TEXT("Enum.EProgressTree.Technology"));
 	case EProgressTree::Civic:         return XWText::Ptr(TEXT("Enum.EProgressTree.Civic"));
-	case EProgressTree::Extraordinary: return XWText::Ptr(TEXT("Enum.EProgressTree.Extraordinary"));
 	default:                           return XWText::Ptr(TEXT("Enum.EProgressTree.Default"));
 	}
 }
@@ -21,7 +20,6 @@ const TCHAR* GetProgressTreeId(EProgressTree Value)
 	{
 	case EProgressTree::Technology: return TEXT("Technology");
 	case EProgressTree::Civic: return TEXT("Civic");
-	case EProgressTree::Extraordinary: return TEXT("Extraordinary");
 	default: return TEXT("?");
 	}
 }
@@ -32,7 +30,6 @@ EYieldType GetTreeFuel(EProgressTree Tree)
 	{
 	case EProgressTree::Technology:    return EYieldType::Science;
 	case EProgressTree::Civic:         return EYieldType::Culture;
-	case EProgressTree::Extraordinary: return EYieldType::Divinity;
 	default:                           return EYieldType::Science;
 	}
 }
@@ -54,6 +51,7 @@ const TCHAR* GetUnlockTypeName(EUnlockType Type)
 	case EUnlockType::SkillGrade:   return XWText::Ptr(TEXT("Enum.EUnlockType.SkillGrade"));
 	case EUnlockType::Edict:        return XWText::Ptr(TEXT("Enum.EUnlockType.Edict"));
 	case EUnlockType::Policy:       return XWText::Ptr(TEXT("Enum.EUnlockType.Policy"));
+	case EUnlockType::Institution:  return XWText::Ptr(TEXT("Enum.EUnlockType.Institution"));
 	default:                        return XWText::Ptr(TEXT("Enum.EUnlockType.Default"));
 	}
 }
@@ -76,38 +74,19 @@ const TCHAR* GetUnlockTypeId(EUnlockType Value)
 	case EUnlockType::SkillGrade: return TEXT("SkillGrade");
 	case EUnlockType::Edict: return TEXT("Edict");
 	case EUnlockType::Policy: return TEXT("Policy");
+	case EUnlockType::Institution: return TEXT("Institution");
 	default: return TEXT("?");
 	}
 }
 
-FString FBoostTrigger::Describe() const
+/** 星的种类的英文 Id（星表 kind 列认这个，2.0 落地 B6-15） */
+const TCHAR* GetProgressNodeKindId(EProgressNodeKind Kind)
 {
-	// ⭐ 从结构化字段生成 —— ⚠️ 这段文字会被喂给 LLM 当作行为动机，所以要像人话。
-	//    故事的说法在文字表 `Boost.Event.<键>`（键里的 . 照写）
-	if (Type != EBoostConditionType::FirstEvent || TargetId.IsNone())
+	switch (Kind)
 	{
-		return FString();
-	}
-	return XWText::Str(*(FString(TEXT("Boost.Event.")) + TargetId.ToString()));
-}
-
-const TCHAR* GetBoostConditionName(EBoostConditionType Type)
-{
-	switch (Type)
-	{
-	case EBoostConditionType::None:       return XWText::Ptr(TEXT("Enum.EBoostConditionType.None"));
-	case EBoostConditionType::FirstEvent: return XWText::Ptr(TEXT("Enum.EBoostConditionType.FirstEvent"));
-	default:                              return TEXT("?");
-	}
-}
-
-/** 英文 Id（日语版 T-1a）：数据表、JSON 里认这个；显示名用 GetBoostConditionName */
-const TCHAR* GetBoostConditionId(EBoostConditionType Value)
-{
-	switch (Value)
-	{
-	case EBoostConditionType::None: return TEXT("None");
-	case EBoostConditionType::FirstEvent: return TEXT("FirstEvent");
-	default: return TEXT("?");
+	case EProgressNodeKind::Trunk: return TEXT("Trunk");
+	case EProgressNodeKind::Fruit: return TEXT("Fruit");
+	case EProgressNodeKind::Leaf:  return TEXT("Leaf");
+	default:                       return TEXT("?");
 	}
 }

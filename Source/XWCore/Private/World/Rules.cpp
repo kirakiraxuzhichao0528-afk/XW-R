@@ -25,7 +25,6 @@
 #include "HAL/PlatformTime.h"
 #include "Progress/CivilizationProgress.h"
 #include "Progress/ProgressTree.h"
-#include "Progress/StarDraw.h"
 #include "Entity/BuildingTypes.h"
 #include "World/BuildingModifiers.h"
 #include "World/BuildingTiles.h"

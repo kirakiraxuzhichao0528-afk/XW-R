@@ -3238,7 +3238,7 @@ void AXWDemoPlayerController::TickNotifications()
 	if (!World || !Civ) { return; }
 	const int32 Turn = World->GetCurrentTurn();
 
-	// 世界换了（读档、重开）：现有的人、尤里卡、神迹都当见过
+	// 世界换了（读档、重开）：现有的人、神迹都当见过（尤里卡 2.0 落地 B6-14 删）
 	const bool bNewWorld = World != LastNotifyWorld;
 	if (bNewWorld)
 	{
@@ -3246,7 +3246,6 @@ void AXWDemoPlayerController::TickNotifications()
 		Happenings.Reset();
 		NotifyDismissed.Reset();
 		NotifyKnownPeople = TSet<FPersonHandle>(Civ->People);
-		NotifyKnownBoosts = Civ->Progress.AchievedBoosts;
 		NotifySeenWonders.Reset();
 	}
 	// 有人诞生（犹格文明多了的人）
@@ -3264,25 +3263,6 @@ void AXWDemoPlayerController::TickNotifications()
 		Hp.Person = H;
 		Hp.City = World->GetCities().GetCityOf(H);
 		AddHappening(MoveTemp(Hp));
-	}
-	// 尤里卡（本文明新达成的）
-	for (const FName& Id : Civ->Progress.AchievedBoosts)
-	{
-		if (NotifyKnownBoosts.Contains(Id)) { continue; }
-		NotifyKnownBoosts.Add(Id);
-		const FProgressNode* Node = World->GetTrees().FindNode(Id);
-		FXWHappening Hp;
-		Hp.Key = TEXT("B|") + Id.ToString();
-		Hp.Text = XWText::Fmt(TEXT("Demo.Eureka"), TEXT("Node"), FText::FromString(Node ? Node->DisplayName : Id.ToString()));
-		Hp.Turn = Turn;
-		Hp.bStar = true;
-		AddHappening(MoveTemp(Hp));
-		if (bNewWorld) { continue; }
-		FXWNoticeArgs Args;   // 尤里卡弹卡（E-2）
-		Args.Subject = Node ? Node->DisplayName : Id.ToString();
-		Args.Other = Node ? Node->Boost.Describe() : FString();
-		Args.Amount = World->ProgressParams.BoostDiscount * 100.0f;
-		ShowNotice(TEXT("Notice.Eureka"), Args);
 	}
 	// 构筑神迹建成（全世界的，编年史转来的那份）
 	for (const FWorldEvent& E : World->RecentEvents)

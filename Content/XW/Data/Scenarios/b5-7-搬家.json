@@ -2,7 +2,7 @@
  "Name": "b5-7 搬家（2.0 落地 B5-7，汇总第 26、28 条）：甲城住房写成 4、住着城主和四个百姓（5 人，住满了）；甲京是首都、只有王，住房和空活都多。过一年：甲城能搬的人里新来的先走，甲丁、甲丙开「搬家」差事出城，甲城剩 3 人、城主不搬；真走过去，几年内两人的搬家差事都办成，甲丁进了甲京（之后有没有空活、王把人调去哪要看地图与任官，不查）",
  "Systems": [ "LAND.City", "BASE.Errands", "BASE.Movement" ],
  "Civs": 2,
- "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] } ],
+ "CivSetup": [ { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] } ],
  "Peace": true,
  "Cities": [
   { "Name": "甲京", "Civ": 0, "Tile": [ 5, 5 ] },

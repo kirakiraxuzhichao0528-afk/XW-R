@@ -29,7 +29,6 @@
 #include "Policies/CondensedJsonPrintPolicy.h"
 #include "Entity/DistrictRegistry.h"
 #include "Progress/CivilizationProgress.h"
-#include "Progress/StarDraw.h"
 #include "World/Regime.h"
 #include "World/Offices.h"
 #include "World/SkillResearch.h"
@@ -471,8 +470,8 @@ namespace
 	FCommandResult FromLiberate(XWCityDefense::ELiberateResult R) { return FromEnum(R, LiberateCodes, XWCityDefense::GetLiberateResultName(R)); }
 	FCommandResult FromTrade(ETradeResult R) { return FromEnum(R, TradeCodes, GetTradeResultName(R)); }
 	FCommandResult FromCraft(ECraftCheck R) { return FromEnum(R, CraftCodes, XWCrafting::GetCheckName(R)); }
-	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite"), TEXT("NotOffered") };
-	const TCHAR* const ResearchTexts[] = { TEXT("Command.Ok"), TEXT("Command.UnknownNode"), TEXT("Command.AlreadyResearched"), TEXT("Command.MissingPrerequisite"), TEXT("Command.NotOffered") };
+	const TCHAR* const ResearchCodes[] = { TEXT("Ok"), TEXT("UnknownNode"), TEXT("AlreadyResearched"), TEXT("MissingPrerequisite") };
+	const TCHAR* const ResearchTexts[] = { TEXT("Command.Ok"), TEXT("Command.UnknownNode"), TEXT("Command.AlreadyResearched"), TEXT("Command.MissingPrerequisite") };
 
 	FCommandResult FromResearch(EResearchResult R)
 	{
@@ -885,10 +884,7 @@ namespace
 		case ECommandVerb::SetResearch:
 		{
 			const FCivilization* Civ = World.GetEntities().FindCivilization(CivOf(World, C));
-			const EResearchResult R = XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees());
-			if (R != EResearchResult::Ok) { return FromResearch(R); }
-			const FProgressNode* Node = World.GetTrees().FindNode(C.Id);
-			return FromResearch(Node && Civ->Progress.Offer[(int32)Node->Tree].Contains(C.Id) ? EResearchResult::Ok : EResearchResult::NotOffered);   // 只能从这一手里挑（L2a-4）
+			return FromResearch(XWProgress::CanResearch(C.Id, Civ->Progress, World.GetTrees()));   // 能研的都能挑（抽牌 2.0 落地 B6-14 删）
 		}
 		case ECommandVerb::PrioritizeBlueprint:
 		{

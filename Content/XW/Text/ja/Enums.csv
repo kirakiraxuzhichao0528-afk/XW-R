@@ -706,6 +706,7 @@ Enum.EUnlockType.Tag,解放タグ
 Enum.EUnlockType.SkillGrade,術式研究の品級
 Enum.EUnlockType.Edict,勅令
 Enum.EUnlockType.Policy,国策
+Enum.EUnlockType.Institution,機関
 Enum.EUnlockType.Improvement,改良
 Enum.EUnlockType.Other,ルールか能力
 Enum.EUnlockType.Project,プロジェクト

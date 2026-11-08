@@ -610,7 +610,6 @@ public:
 	FUnitActionParams UnitActionParams;
 	FReasonTraitParams ReasonParams;
 
-	FProgressParams ProgressParams;
 
 	/** 体制（政体、宗教体制）的可调参数（第 5 步 5b） */
 	FRegimeParams RegimeParams;

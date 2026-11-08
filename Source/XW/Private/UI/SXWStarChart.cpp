@@ -13,9 +13,9 @@
 #include "Entity/EntityRegistry.h"
 #include "Progress/CivilizationProgress.h"
 #include "World/Era.h"
+#include "Algo/Find.h"
 #include "World/Modifiers.h"
 #include "Progress/ProgressTree.h"
-#include "Progress/StarDraw.h"
 #include "World/Policies.h"
 #include "World/Regime.h"
 #include "World/EquipmentTypes.h"
@@ -213,14 +213,12 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		S.Id = N.Id;
 		S.Tree = (int32)N.Tree;
 		S.Depth = DepthOf(N.Id, 0);
-		S.Era = N.Layer <= 0 ? 0 : (N.Layer - 1) / 3;   // 层 1~3 远古、4~6 古典（L2a；星座版的星空在 L2a-6 重画）
-		const FProgressConstellation* Constellation = Trees.FindConstellation(N.Constellation);
-		S.Constellation = Constellation ? Constellation->DisplayName : FString();
+		static const FName EraIds[] = { FName(TEXT("Ancient")), FName(TEXT("Classical")), FName(TEXT("Steam")), FName(TEXT("Forbidden")), FName(TEXT("Gods")) };
+		S.Era = FMath::Max(0, (int32)(Algo::Find(EraIds, N.Era) ? Algo::Find(EraIds, N.Era) - EraIds : 0));   // 星表的 era（2.0 落地 B6-15；原来按星座的层）
 		S.Prereqs = N.Prerequisites;
 		Out.MaxDepth = FMath::Max(Out.MaxDepth, S.Depth);
 		S.Title = N.DisplayName;
-		const bool bOffered = P.Offer[(int32)N.Tree].Contains(N.Id);   // 这一手（L2a-4）
-		S.Cost = XWStarDraw::GetCost(World, CivHandle, N);
+		S.Cost = N.Cost;   // 灵感、传播 2.0 落地 B6-14 删
 		S.Invested = P.GetInvested(N.Id);
 		const float Fuel = PerTurn.Get(StarTreeFuel(N.Tree));
 		S.Turns = Fuel > 0.0f ? XWText::Fmt(TEXT("CityPanel.Turns"), TEXT("Turns"), XWText::Int(FMath::Max(1, FMath::CeilToInt(FMath::Max(0.0f, S.Cost - S.Invested) / Fuel)))) : XWText::Str(TEXT("StarChart.NoProgress"));
@@ -228,12 +226,10 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		else if (P.GetCurrentResearch(N.Tree) == N.Id) { S.State = XWText::Str(TEXT("StarChart.StateCurrent")); S.Look = 1; S.Button = XWText::Str(TEXT("StarChart.ButtonCurrent")); S.bOnPath = true; }
 		else
 		{
-			// 只有这一手里的能点（L2a-4）；能研但这一手没抽到的标出来；三选一的献策面板在 L2a-6
+			// 能研的都能点（抽牌 2.0 落地 B6-14 删）
 			const EResearchResult R = XWProgress::CanResearch(N.Id, P, Trees);
-			if (R == EResearchResult::Ok && bOffered) { S.State = XWText::Str(TEXT("StarChart.StateOffered")); S.Look = 2; S.Button = XWText::Str(TEXT("StarChart.ButtonResearch")); S.bEnabled = true; }
-			else if (R == EResearchResult::Ok) { S.State = XWText::Str(TEXT("StarChart.StateNotDrawn")); S.Look = 3; S.Button = XWText::Str(TEXT("StarChart.ButtonCannot")); }
+			if (R == EResearchResult::Ok) { S.State = XWText::Str(TEXT("StarChart.StateOffered")); S.Look = 2; S.Button = XWText::Str(TEXT("StarChart.ButtonResearch")); S.bEnabled = true; S.bOnPath = true; }
 			else { S.State = XWText::Str(TEXT("StarChart.StateLocked")); S.Look = 4; S.Button = XWText::Str(TEXT("StarChart.ButtonCannot")); }
-			S.bOnPath = bOffered;
 		}
 		if (!P.HasResearched(N.Id)) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.CostLine"), TEXT("Cost"), XWText::Num(S.Cost), TEXT("Invested"), XWText::Num(S.Invested), TEXT("Turns"), FText::FromString(S.Turns))); }
 		for (const FName& Pre : N.Prerequisites)
@@ -245,21 +241,6 @@ void XWStarChart::Build(const FXWWorld& World, FCivilizationHandle CivHandle, FX
 		if (S.Missing.Num() > 0 && !P.HasResearched(N.Id)) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.Missing"), TEXT("Nodes"), FText::FromString(FString::Join(S.Missing, *XWText::Str(TEXT("Common.ListSep")))))); }
 		XWStarChart::GetUnlocks(World, N.Id, S.Unlocks);
 		S.Lines.Add(XWText::Fmt(TEXT("StarChart.Unlocks"), TEXT("Items"), FText::FromString(DescribeUnlocks(World, N.Id))));
-		if (N.Boost.IsSet())   // 灵感：本国第一次发生某件事（L2a-4 故事流）
-		{
-			S.bBoost = true;
-			S.bBoostDone = P.HasBoost(N.Id);
-			S.BoostCur = S.bBoostDone ? 1 : 0;
-			S.BoostReq = 1;
-			S.BoostText = XWText::Fmt(TEXT("StarChart.Boost"), TEXT("Condition"), FText::FromString(N.Boost.Describe()),
-				TEXT("State"), FText::FromString(S.bBoostDone ? XWText::Str(TEXT("StarChart.BoostDone")) : FString()));
-			S.Lines.Add(S.BoostText);
-		}
-		if (!P.HasResearched(N.Id))   // 传播（L2a-4）
-		{
-			const int32 Spread = XWStarDraw::CountSpread(World, CivHandle, N.Id);
-			if (Spread > 0) { S.Lines.Add(XWText::Fmt(TEXT("StarChart.SpreadLine"), TEXT("Count"), XWText::Int(Spread))); }
-		}
 	}
 
 	// ---- 放射状排布（E-2）：根在中心；三棵树各占一个扇区；每个节点挂在同树里圈数最大的前置下面，叶子在扇区里均分角度，父节点取孩子的中间 ----

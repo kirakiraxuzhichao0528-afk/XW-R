@@ -4,8 +4,8 @@
  "Civs": 3,
  "Peace": true,
  "CivSetup": [
-  { "Civ": 0, "Unlock": [ "Star.TribalLaw" ] },
-  { "Civ": 1, "Unlock": [ "Star.TradeRoad", "Star.GroveWhisper" ] }
+  { "Civ": 0, "Unlock": [ "Star.Inst.Treasury", "Star.Tax" ] },
+  { "Civ": 1, "Unlock": [ "Star.TradeRoad", "Star.GroveWhisper", "Star.Preaching" ] }
  ],
  "Cities": [
   { "Name": "甲城", "Civ": 0, "Tile": [ 5, 5 ] },

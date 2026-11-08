@@ -5,7 +5,7 @@
 void FProgressTreeSet::Reset()
 {
 	Nodes.Reset();
-	Constellations.Reset();
+	Fruits.Reset();
 	IdToIndex.Reset();
 	UnlockToNode.Reset();
 }
