@@ -12,7 +12,7 @@
 | [编年史与世界事件](STORY/编年史与世界事件.md) | `C1-14` | 在跑 | — | 44 | 0 | — |
 | [文书与案](WORLD/文书与案.md) | `C0-17` | 部分 | — | 7 | 0 | — |
 | [效果](WORLD/效果.md) | `C0-14` | 在跑 | — | 37 | 0 | — |
-| [差事](WORLD/差事.md) | `C0-17` | 部分 | — | 13 | 8 | — |
+| [差事](WORLD/差事.md) | `C0-17` | 部分 | — | 15 | 8 | — |
 | [关系网络](SOCIETY/关系网络.md) | `C0-13` | 部分 | — | 39 | 8 | — |
 | [空间查询](WORLD/空间查询.md)（工具） | `C0-15` | 部分 | — | 9 | 27 | 7 |
 | [指令与观察](DRIVE/指令与观察.md) | `C0-08、C1-05` | 在跑 | — | 11 | 0 | — |
@@ -56,7 +56,7 @@
 | [DRIVE.PlayerEvents](COURT/呈报.md) |  | 读写 | 读写 |  | 读·旧 | 读写·旧 |  | 读写 | 读 |
 | [DRIVE.PlayerInput](DRIVE/开发与长跑工具.md) | 读 | 读 | 读写 | 读写 | 读写 | 读写·旧 | 读·例外 | 读写 | 读写 |
 | [DRIVE.RuleAI](DRIVE/规则AI.md) | 读 | 读 |  | 读 | 读写·旧 | 读写 | 读·旧 | 读写 | 读写 |
-| [LAND.City](ECON/城市.md) |  | 写 |  | 读 | ⚠️读写·旧 | 读写 | 旧 |  | 读写 |
+| [LAND.City](ECON/城市.md) |  | 写 |  | 读 | 读写·旧 | 读写 | 旧 |  | 读写 |
 | [LAND.Diplomacy](NATIONS/外交.md) |  | 读写 | 读写 | 读 |  | 读写·旧 | 旧 |  | 读写 |
 | [LAND.Disasters](WORLD/灾害.md) |  | 写 |  | 读写 |  | 写 | 旧 |  | 读写 |
 | [LAND.Districts](ECON/建筑.md) |  | 读 |  | 读写 |  | 读写 | 读·旧 |  | 写 |
@@ -72,7 +72,7 @@
 | [LAND.Production](ECON/生产.md) |  | 写 |  | 读 |  |  |  |  | 读写 |
 | [LAND.Progress](GROWTH/星位图.md) |  | 读 |  | 写 |  |  |  |  |  |
 | [LAND.Tile](WORLD/地图.md) |  |  |  |  |  |  | 例外 |  |  |
-| [LAND.Trade](ECON/商路与集市.md) |  | 读写 |  | 读 | ⚠️读写 | 读写 | 旧 | 读写 | 读写 |
+| [LAND.Trade](ECON/商路与集市.md) |  | 读写 |  | 读 | 读写 | 读写 | 旧 | 读写 | 读写 |
 | [LAND.Wonders](ECON/构筑神迹.md) |  | 写 |  | 写 |  |  | 读·旧 |  | 写 |
 | [LAND.Yields](ECON/产出.md) |  | 读写 |  | 读 |  | 读写 | 旧 |  | 读写 |
 | [OUTER.Skills](GROWTH/术式.md) | 读 | 读写 |  | 读写 |  |  | 读·旧 |  | 读写 |

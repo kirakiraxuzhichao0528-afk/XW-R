@@ -240,13 +240,6 @@ namespace
 
 namespace XWRelocation
 {
-int32 GetRoom(const FXWWorld& World, FCityHandle City, int32 Incoming)
-{
-	TSet<int32> Reserved;
-	XWProduction::GetReservedTiles(World.GetCities(), Reserved);
-	return RoomOf(World, City, Incoming, Reserved);
-}
-
 bool CivHasRoom(const FXWWorld& World, FCivilizationHandle Civ)
 {
 	TMap<FCityHandle, int32> Incoming;
@@ -263,12 +256,6 @@ bool CivHasRoom(const FXWWorld& World, FCivilizationHandle Civ)
 		if (RoomOf(World, C, Incoming.FindRef(C), Reserved) > 0) { return true; }
 	}
 	return false;
-}
-
-bool IsRelocating(const FXWWorld& World, FPersonHandle Person)
-{
-	const FErrand* E = XWErrands::FindActiveOf(World, Person);
-	return E && E->Kind == RelocateKind;
 }
 
 void TickTurn(FXWWorld& World)

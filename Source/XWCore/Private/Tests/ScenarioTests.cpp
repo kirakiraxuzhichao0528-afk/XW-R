@@ -1697,7 +1697,7 @@ namespace XWScenario
 		else if (Check == TEXT("Errand"))
 		{
 			// 差事（第一版落地 L1b）：{"Check":"Errand","Name":"巡查","Status":"Succeeded","Grade":"Perfect","MinProgress":1,"Rewards":1,"Ended":true}
-			// 指令开的差事（地块经营，L2a-5b）用 "Leader":"人"（可加 "Kind":"TileWork1"）：取这个人当队长的最近一桩
+			// 指令开的差事（地块经营，L2a-5b）用 "Leader":"人"（可加 "Kind":"TileWork"）：取这个人当队长的最近一桩
 			const float* Id = Run.Marks.Find(TEXT("#Errand") + S.GetStringField(TEXT("Name")));
 			const FErrand* E = Id ? XWErrands::Find(Run.World, (int32)*Id) : nullptr;
 			FString LeaderName, KindName;

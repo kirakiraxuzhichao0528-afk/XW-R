@@ -216,34 +216,4 @@ FDistrictHandle Build(FXWWorld& World, FCityHandle CityHandle, int32 Tile, FName
 	return Placed;
 }
 
-void GetOptions(const FXWWorld& World, FCityHandle CityHandle, TArray<TPair<FName, int32>>& Out)
-{
-	Out.Reset();
-	const FCity* City = World.GetCities().Find(CityHandle);
-	if (!City) { return; }
-
-	const TArray<int32>& Owned = City->OwnedTiles;
-	for (const FBuildingDef& Def : XWBuilding::GetAll())
-	{
-		if (Def.Id == PalaceId) { continue; }
-		const FDistrictHandle Line = FindLine(World, CityHandle, Def.Line);
-		if (const FDistrict* D = World.GetDistricts().Find(Line))
-		{
-			if (Def.Level == D->GetLevel() + 1 && CanBuild(World, CityHandle, D->TileIndex, Def.Id) == EDistrictPlacementResult::Ok)
-			{
-				Out.Add(TPair<FName, int32>(Def.Id, D->TileIndex));
-			}
-			continue;
-		}
-		if (Def.Level != 1) { continue; }
-		for (int32 Tile : Owned)
-		{
-			if (CanBuild(World, CityHandle, Tile, Def.Id) == EDistrictPlacementResult::Ok)
-			{
-				Out.Add(TPair<FName, int32>(Def.Id, Tile));
-			}
-		}
-	}
-}
-
 } // namespace XWBuildingTiles

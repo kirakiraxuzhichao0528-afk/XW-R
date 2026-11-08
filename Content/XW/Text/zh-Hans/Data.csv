@@ -865,6 +865,9 @@ ModifierEffects.SpecialistYield.Culture.Name,每个专家的文化
 ModifierEffects.SpecialistYield.Divinity.Name,每个专家的神性
 ModifierEffects.Housing.Name,住房
 ModifierEffects.DisasterDamagePct.Flood.Name,洪水的损失
+ModifierEffects.DisasterDamagePct.Quake.Name,地震的损失
+ModifierEffects.DisasterDamagePct.Volcano.Name,火山喷发的损失
+ModifierEffects.DisasterDamagePct.Fire.Name,火灾的损失
 ModifierEffects.Serenity.Name,安宁度
 ModifierEffects.IdentityPerYear.Name,城里的人对本国认同每年
 ModifierEffects.GrowthFoodPct.Name,人口增长所需粮食

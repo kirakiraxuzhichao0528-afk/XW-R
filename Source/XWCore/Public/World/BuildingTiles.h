@@ -72,6 +72,4 @@ namespace XWBuildingTiles
 	/** 建成：新建（清掉这格的改良，地貌照 `KeepFeature`）或原地升级。不再查条件；返回那一格 */
 	XWCORE_API FDistrictHandle Build(FXWWorld& World, FCityHandle City, int32 Tile, FName BuildingId);
 
-	/** 这座城现在能建的：每条线下一步（还没有的线列出能放的格，有了的列出升级那一格）。不查解锁 */
-	XWCORE_API void GetOptions(const FXWWorld& World, FCityHandle City, TArray<TPair<FName, int32>>& Out);
 }

@@ -37,14 +37,8 @@ struct FRelocationParams
 
 namespace XWRelocation
 {
-	/** 这座城还能接几个人：住房剩的与空活剩的取小（空活 = 能耕的空格 + 楼里空的工作位 − 城里还闲着的成年人）；Incoming = 已经在路上要来的 */
-	XWCORE_API int32 GetRoom(const FXWWorld& World, FCityHandle City, int32 Incoming = 0);
-
 	/** 本国还有没有能接人的城（建城的触发：本国都满了才派人建城） */
 	XWCORE_API bool CivHasRoom(const FXWWorld& World, FCivilizationHandle Civ);
-
-	/** 他在不在搬家的路上 */
-	XWCORE_API bool IsRelocating(const FXWWorld& World, FPersonHandle Person);
 
 	/** 每回合开头（移动力重置、前往令走完之后，规则之前）：路上的人到了就进城、被挡了接着走；新的一年挑人出发 */
 	XWCORE_API void TickTurn(FXWWorld& World);
