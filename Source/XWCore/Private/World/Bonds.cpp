@@ -41,8 +41,8 @@ namespace
 	const TCHAR* GetBondWhoId(EBondWho W) { return (int32)W < (int32)EBondWho::Num ? BondWhoIds[(int32)W] : TEXT("None"); }
 
 	/** 关系事件的附加条件 */
-	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayNotHigher, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, KinSlayer, Num };
-	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayNotHigher"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
+	enum class EBondCondition : uint8 { None = 0, CountIs2, SamePathwayPeer, Cherished, ToAffection, IfNone, PlayerCiv, CountIs1, Soulmate, CountIs0, CountAtLeast1, KinSlayer, Num };
+	const TCHAR* BondConditionIds[(int32)EBondCondition::Num] = { TEXT("None"), TEXT("CountIs2"), TEXT("SamePathwayPeer"), TEXT("Cherished"), TEXT("ToAffection"), TEXT("IfNone"), TEXT("PlayerCiv"), TEXT("CountIs1"), TEXT("Soulmate"),
 		TEXT("CountIs0"), TEXT("CountAtLeast1"), TEXT("KinSlayer") };   // CountIs0、CountAtLeast1：经历并进来时带的（第一版落地 L8a）；KinSlayer：他是死者的「在乎他的人」（杀了自己的亲人，L9c）
 	const TCHAR* GetBondConditionId(EBondCondition C) { return (int32)C < (int32)EBondCondition::Num ? BondConditionIds[(int32)C] : TEXT("None"); }
 
@@ -569,11 +569,12 @@ namespace
 			const FRelationTie* Tie = XWNetwork::FindTie(World, FNetNode::Of(From), To);
 			return !Tie || !Tie->Values.ContainsByPredicate([&Row](const FRelationValue& V) { return V.Kind == Row.Kind; });
 		}
-		case EBondCondition::SamePathwayNotHigher:
+		case EBondCondition::SamePathwayPeer:
 		{
 			const FPerson* A = World.GetEntities().FindPerson(From);
 			const FPerson* B = World.GetEntities().FindPerson(To.AsPerson());
-			return A && B && !A->GetLatestPathway().IsNone() && A->GetLatestPathway() == B->GetLatestPathway() && (int32)A->Rank <= (int32)B->Rank;
+			// 同辈（2.0 落地 B4-2，世界构造第八节「竞争」）：同途径、晋升前和他同一阶的人（事件在升阶之后发，他的阶已经是新的）；原来「不比他高」的全都算，熟人人人是对头（Q-135）
+			return A && B && !A->GetLatestPathway().IsNone() && A->GetLatestPathway() == B->GetLatestPathway() && (int32)A->Rank == (int32)B->Rank - 1;
 		}
 		case EBondCondition::Cherished:
 		{
