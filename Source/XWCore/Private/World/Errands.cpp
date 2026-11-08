@@ -151,7 +151,7 @@ namespace
 	bool ErrandIsPost(const FErrand& E)
 	{
 		const FErrandKindDef* Kind = XWErrands::FindKind(E.Kind);
-		return Kind && Kind->bOngoing && !Kind->bWalks;
+		return Kind && Kind->bOngoing && (!Kind->bWalks || E.Kind == FName(TEXT("Travel")));   // 「在路上」（Travel，B5-5）也换得掉：到了地方开正式那一桩时收尾
 	}
 
 	/** 一直做的差事（耕地、楼里工作、驻守、侦察、跑商）：没有期限、没有进度；FindOngoingOf 找它，FindActiveOf 不找 */

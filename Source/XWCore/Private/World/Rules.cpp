@@ -1735,9 +1735,37 @@ namespace
 		}
 	}
 
+	/**
+	 * 「在路上」差事（2.0 落地 B5-5，主会话定）：外派工作里自己没有差事的几种——建改良、探查藏宝点、闯神迹在路上那一段，召回——
+	 * 派出时开一桩 `Travel`（Goal = 去做什么，目标 = 去哪），到了地方开正式那一桩时自动收尾（差事账里城里的岗位那一套），召回进了城收尾。
+	 * 让差事账看得到每个实际占着做事的人；`PersonJobs` 只是规则兜底的打算（整个并掉在 B8，Q-145）
+	 */
+	const FName TravelKind(TEXT("Travel"));
+
+	bool NeedsTravelErrand(EPersonJobKind Kind)
+	{
+		return Kind == EPersonJobKind::Improve || Kind == EPersonJobKind::Explore || Kind == EPersonJobKind::Trial || Kind == EPersonJobKind::Return;
+	}
+
+	void EnsureTravelErrand(FXWWorld& World, FPersonHandle Who, const FPersonJob& Job)
+	{
+		const FPerson* P = World.GetEntities().FindPerson(Who);
+		if (!P || !NeedsTravelErrand(Job.Kind) || XWErrands::FindActiveOf(World, Who) || XWErrands::FindOngoingOf(World, Who)) { return; }
+		FErrandOrder Order;
+		Order.Kind = TravelKind;
+		Order.Issuer = FNetNode::Of(World.GetRulerOf(P->Civilization));
+		Order.Beneficiary = FHolder::Treasury(P->Civilization);
+		Order.Leader = Who;
+		Order.Target = Job.TargetCity.IsSet() ? FNetNode::Of(Job.TargetCity) : Job.Kind == EPersonJobKind::Return ? FNetNode::Of(Job.Home) : FNetNode();
+		Order.TargetTile = Job.TargetTile;
+		Order.Goal = FName(GetPersonJobKindId(Job.Kind));   // 去做什么
+		XWErrands::Start(World, Order);
+	}
+
 	/** 派出去传教、出征时开一桩差事：差事记期限、进展、结果，走路还是这里的外派工作带着（L3b-6） */
 	void StartJobErrand(FXWWorld& World, FPersonHandle Who, const FPersonJob& Job)
 	{
+		EnsureTravelErrand(World, Who, Job);   // 建改良、探查、闯神迹、召回：先记「在路上」
 		const FName Kind = JobErrandKind(Job.Kind);
 		const FPerson* P = World.GetEntities().FindPerson(Who);
 		if (const FErrand* Old = XWErrands::FindOngoingOf(World, Who); Old && Old->Kind != Kind && (Old->Kind == TEXT("Garrison") || Old->Kind == TEXT("Scout")))
@@ -1983,6 +2011,7 @@ namespace
 		Job.Home = P->FromCity;
 		Job.SinceTurn = World.GetCurrentTurn();
 		World.PersonJobs.Add(C.Target, Job);
+		EnsureTravelErrand(World, C.Target, Job);   // 召回也记「在路上」，进了城收尾（B5-5）
 		return true;
 	}
 
@@ -5744,12 +5773,16 @@ void TickJobErrands(FXWWorld& World)
 		const FPerson* P = World.GetEntities().FindPerson(It.Key());
 		if (It.Value().Kind == EPersonJobKind::Return && (!P || !P->IsOnMap())) { It.RemoveCurrent(); }
 	}
+	for (const TPair<FPersonHandle, FPersonJob>& J : World.PersonJobs)   // 「在路上」补开（B5-5）：修完一格接着去下一格、到了探索点又出来的，手上没差事就补一桩
+	{
+		EnsureTravelErrand(World, J.Key, J.Value);
+	}
 	const int32 Turn = World.GetCurrentTurn();
 	TArray<int32> Ids;
 	for (const FErrand& E : World.Errands.List)
 	{
 		if (E.Status != EErrandStatus::Active) { continue; }
-		if (JobOfErrandKind(E.Kind) != EPersonJobKind::Num || E.Kind == TEXT("Farm") || E.Kind == TEXT("Specialist")) { Ids.Add(E.Id); }   // 神谕的小队（L5b）也算要走路的，但没有外派工作：人照常按自己的树走
+		if (JobOfErrandKind(E.Kind) != EPersonJobKind::Num || E.Kind == TEXT("Farm") || E.Kind == TEXT("Specialist") || E.Kind == TravelKind) { Ids.Add(E.Id); }   // 神谕的小队（L5b）也算要走路的，但没有外派工作：人照常按自己的树走
 	}
 	for (int32 Id : Ids)
 	{
@@ -5757,6 +5790,12 @@ void TickJobErrands(FXWWorld& World)
 		if (!E) { continue; }
 		const FPerson* P = World.GetEntities().FindPerson(E->Leader);
 		if (!P) { XWErrands::Finish(World, Id, false); continue; }
+		if (E->Kind == TravelKind)   // 在路上（B5-5）：外派工作放下了、换了、人进了城就收尾（到了地方开正式那一桩时已经由差事账收掉）
+		{
+			const FPersonJob* Job = World.PersonJobs.Find(E->Leader);
+			if (!Job || FName(GetPersonJobKindId(Job->Kind)) != E->Goal || !P->IsOnMap()) { XWErrands::Finish(World, Id, true); }
+			continue;
+		}
 		if (E->Kind == TEXT("Farm") || E->Kind == TEXT("Specialist"))   // 城里的岗位（L9c 派遣树）：换了地、离了岗、出了城就收尾
 		{
 			const FCity* City = World.GetCities().Find(World.GetCities().GetCityOf(E->Leader));

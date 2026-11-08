@@ -1382,6 +1382,7 @@ ErrandKinds.Specialist.Name,在楼里工作
 ErrandKinds.TileWork.Name,修建改良
 ErrandKinds.Relocate.Name,搬家
 ErrandKinds.Trade.Name,跑商
+ErrandKinds.Travel.Name,在路上
 RelationKinds.Captive.Name,被囚
 RelationKinds.Fugitive.Name,逃犯
 RelationKinds.HeldCaptives.Name,扣着我的人

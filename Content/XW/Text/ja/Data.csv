@@ -1331,6 +1331,7 @@ ErrandKinds.Specialist.Name,建物で働く
 ErrandKinds.TileWork.Name,改良の建設
 ErrandKinds.Relocate.Name,移住
 ErrandKinds.Trade.Name,行商
+ErrandKinds.Travel.Name,移動中
 RelationKinds.Captive.Name,捕虜
 RelationKinds.Fugitive.Name,逃亡者
 RelationKinds.HeldCaptives.Name,我が民を捕らえている
