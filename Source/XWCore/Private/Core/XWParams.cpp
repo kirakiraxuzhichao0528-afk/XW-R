@@ -50,6 +50,7 @@
 #include "World/Captives.h"
 #include "World/Market.h"
 #include "World/Commerce.h"
+#include "World/Relocation.h"
 #include "World/Aptitude.h"
 #include "World/Dialogue.h"
 #include "World/Assassination.h"
@@ -840,6 +841,12 @@ namespace
 		V.Field(TEXT("SynergyShieldTaken"), P.SynergyShieldTaken);
 	}
 
+	void Visit(FRelocationParams& P, FXWParamVisitor& V)   // 搬家（2.0 落地 B5-7）
+	{
+		V.Field(TEXT("MaxPerCityPerYear"), P.MaxPerCityPerYear);
+		V.Field(TEXT("SearchRadius"), P.SearchRadius);
+	}
+
 	void Visit(FCommerceParams& P, FXWParamVisitor& V)   // 供需涨落与拍卖会（L9c T2、T5）
 	{
 		V.Field(TEXT("BuyFactor"), P.BuyFactor);
@@ -1316,6 +1323,7 @@ namespace
 			MakeEntry<FAssassinParams>(TEXT("Assassins")),
 			MakeEntry<FMarketParams>(TEXT("Market")),
 			MakeEntry<FCommerceParams>(TEXT("Commerce")),
+			MakeEntry<FRelocationParams>(TEXT("Relocation")),
 			MakeEntry<FAptitudeParams>(TEXT("Aptitude")),
 			MakeEntry<FDialogueParams>(TEXT("Dialogue")),
 			MakeEntry<FStancesParams>(TEXT("Stances")),
@@ -1525,6 +1533,7 @@ XW_DEFINE_PARAMS(FCaptiveParams)
 XW_DEFINE_PARAMS(FAssassinParams)
 XW_DEFINE_PARAMS(FMarketParams)
 XW_DEFINE_PARAMS(FCommerceParams)
+XW_DEFINE_PARAMS(FRelocationParams)
 XW_DEFINE_PARAMS(FAptitudeParams)
 XW_DEFINE_PARAMS(FDialogueParams)
 XW_DEFINE_PARAMS(FStancesParams)

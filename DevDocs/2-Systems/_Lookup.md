@@ -286,6 +286,7 @@
 | `XWCore:World/Regime` | [LAND.Government](COURT/制度.md) |
 | `XWCore:World/RegimeTypes` | [LAND.Government](COURT/制度.md) |
 | `XWCore:World/Relations` | [BASE.CombatState](NATIONS/敌我与交战.md) |
+| `XWCore:World/Relocation` | [LAND.City](ECON/城市.md) |
 | `XWCore:World/Replay` | [DRIVE.Commands](DRIVE/指令与观察.md) |
 | `XWCore:World/ResourceContent` | [LAND.Resources](ECON/资源.md) |
 | `XWCore:World/ResourceTypes` | [LAND.Resources](ECON/资源.md) |

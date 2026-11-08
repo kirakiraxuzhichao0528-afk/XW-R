@@ -34,3 +34,5 @@ Garrison,No,1,Strength | Endurance,0,,Yes,,Yes
 Scout,No,1,Endurance | Agility,0,,Yes,,Yes
 Farm,No,1,Strength | Endurance,0,,,,Yes
 Specialist,No,1,Intelligence | Agility,0,,,,Yes
+# 搬家（2.0 落地 B5-7）：住不下、没活干的人自己搬去本国有空的城；真走过去，一年走不到分几年，期限按路程另给；搬家自己带着走（规则兜底不调他）
+Relocate,No,1,Endurance | Agility,0,,Yes,,

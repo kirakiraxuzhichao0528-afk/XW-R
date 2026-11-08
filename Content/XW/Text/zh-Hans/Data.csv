@@ -1377,6 +1377,7 @@ ErrandKinds.Scout.Name,侦察
 ErrandKinds.Farm.Name,耕地
 ErrandKinds.Specialist.Name,在楼里工作
 ErrandKinds.TileWork.Name,修建改良
+ErrandKinds.Relocate.Name,搬家
 RelationKinds.Captive.Name,被囚
 RelationKinds.Fugitive.Name,逃犯
 RelationKinds.HeldCaptives.Name,扣着我的人

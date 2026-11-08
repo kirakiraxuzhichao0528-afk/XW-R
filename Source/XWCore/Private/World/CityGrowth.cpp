@@ -58,25 +58,19 @@ float GetHousingGrowthMultiplier(int32 Population, float Housing,
 	return 1.0f;
 }
 
-bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
+int32 TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 	FCityRegistry& Cities, FEntityRegistry& Entities, FReasonPool& ReasonPool,
 	FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 	const FReasonTraitParams& ReasonParams,
 	float ExternalGrowthMultiplier,
 	float GrowthFoodPercent,
 	float GrowthFoodKeepPercent,
-	FBearChild BearChild, FAdamBear AdamBear,
-	FPersonHandle& OutNewborn, bool& bOutBorn,
-	bool& bOutAdam)
+	FBearChild BearChild, FAdamBear AdamBear, FOnBorn OnBorn)
 {
-	OutNewborn = FPersonHandle();
-	bOutBorn = false;
-	bOutAdam = false;
-
 	FCity* City = Cities.Find(CityHandle);
 	if (!City)
 	{
-		return false;
+		return 0;
 	}
 
 	const int32 Population = City->GetPopulation();
@@ -118,48 +112,56 @@ bool TickCityGrowth(FCityHandle CityHandle, const FYields& CityYields,
 		City->FoodStockpile = 0.0f;
 	}
 
-	// --- 人口增长 ---
-	const float Required = GetFoodRequiredForNextPop(Population, GrowthParams, GrowthFoodPercent);
-	if (City->FoodStockpile < Required)
-	{
-		return false;
-	}
-
-	// --- 先看城里能生的夫妻（重做落地 2c）：生下一个 0 岁的孩子 ---
-	// --- 没有就看亚当（2.0 落地 B1-12）：全世界第一个孩子出生前，亚当生一个成年人进城；之后没有能生的人的城不长人 ---
+	// --- 人口增长（2.0 落地 B5-8：一年多生）---
+	// 存粮够几个就生几个：每生一个照长人用粮扣一次、按长了以后的人口重算下一个要多少；
+	// 先看城里能生的夫妻（重做落地 2c，每位母亲一年最多一个，BearChild 那头记今年生过的），
+	// 没有就看亚当（2.0 落地 B1-12：全世界第一个孩子出生前，亚当生一个成年人进城）；都没有粮食留着，等能生的人
 	// 入城队列、随机外来者兜底 B1-12 删了（营地没有了）
-	FPerson Newborn;
-	bOutBorn = BearChild(Newborn);
-	if (!bOutBorn)
+	int32 Born = 0;
+	for (int32 Guard = 0; Guard < 64; ++Guard)   // 64：防长人用粮被效果减到 0 时空转（一座城一年远生不到这么多）
 	{
-		bOutAdam = AdamBear(Newborn);
-		if (!bOutAdam) { return false; }   // 粮食留着，等能生的人
+		City = Cities.Find(CityHandle);
+		if (!City) { break; }
+		const float Required = GetFoodRequiredForNextPop(City->GetPopulation(), GrowthParams, GrowthFoodPercent);
+		if (City->FoodStockpile < Required)
+		{
+			break;
+		}
+
+		FPerson Newborn;
+		bool bAdam = false;
+		if (!BearChild(Newborn))
+		{
+			bAdam = AdamBear(Newborn);
+			if (!bAdam) { break; }
+		}
+		City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);   // 留一部分（3d-7）
+		Newborn.State = EPersonState::InCity;
+		Newborn.TileIndex = INDEX_NONE;
+
+		const FPersonHandle Handle = Entities.AddPerson(City->Civilization, MoveTemp(Newborn));
+		if (!Handle.IsSet())
+		{
+			break;
+		}
+
+		Cities.AddCitizen(CityHandle, Handle, Entities);
+
+		// ⭐⭐ 从犹格的全局池里**划走他的理性容量**（2026-09-19 新模型）。
+		//
+		//   ⭐ 这就是「文明越繁盛，犹格越疯」的全部机制 ——
+		//     不需要额外的惩罚规则，活人越多、犹格残余的理性就越少。
+		//   ⚠️⚠️ 而新模型里还多一层：池子快干了的时候，
+		//     ⭐⭐ 后来出生的人**盒子就真的小** —— ⚠️ 接不住神性。
+		if (FPerson* NewbornPerson = Entities.FindPerson(Handle))
+		{
+			XWReason::DrawCapacityFromPool(*NewbornPerson, ReasonPool);
+		}
+
+		++Born;
+		OnBorn(Handle, bAdam);
 	}
-	City->FoodStockpile -= Required * (1.0f - FMath::Clamp(GrowthFoodKeepPercent, 0.0f, 100.0f) / 100.0f);   // 留一部分（3d-7）
-	Newborn.State = EPersonState::InCity;
-	Newborn.TileIndex = INDEX_NONE;
-
-	const FPersonHandle Handle = Entities.AddPerson(City->Civilization, MoveTemp(Newborn));
-	if (!Handle.IsSet())
-	{
-		return false;
-	}
-
-	Cities.AddCitizen(CityHandle, Handle, Entities);
-
-	// ⭐⭐ 从犹格的全局池里**划走他的理性容量**（2026-09-19 新模型）。
-	//
-	//   ⭐ 这就是「文明越繁盛，犹格越疯」的全部机制 ——
-	//     不需要额外的惩罚规则，活人越多、犹格残余的理性就越少。
-	//   ⚠️⚠️ 而新模型里还多一层：池子快干了的时候，
-	//     ⭐⭐ 后来出生的人**盒子就真的小** —— ⚠️ 接不住神性。
-	if (FPerson* NewbornPerson = Entities.FindPerson(Handle))
-	{
-		XWReason::DrawCapacityFromPool(*NewbornPerson, ReasonPool);
-	}
-
-	OutNewborn = Handle;
-	return true;
+	return Born;
 }
 
 

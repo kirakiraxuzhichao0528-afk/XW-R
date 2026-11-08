@@ -844,6 +844,8 @@ Commerce,AuctionSellerShare,0.9,拍卖会：卖方拿成交价的这么多，其
 Commerce,AuctionReserve,0.5,拍卖会：起拍价 = 估价 × 这个；只有一个人出价付起拍价（占位）
 Commerce,AuctionStep,0.05,拍卖会：第二高价再加一档，一档 = 估价 × 这个，至少 1 金币（占位）
 Commerce,AuctionLotsPerSeller,3,拍卖会：每个人一场最多交几件拍品（占位）
+Relocation,MaxPerCityPerYear,2,搬家（2.0 落地 B5-7，世界构造第九节第 3 问）：住房满了或没空活的城，每年最多搬走几人（占位）
+Relocation,SearchRadius,0,搬家找新城的范围（格）：0 = 本国所有城，挑离得最近、有住房也有空活的
 Aptitude,TagLead,0.6,装备适性（L9c，2026-10-30 用户定五问全甲）：底分 = Σ 这一类的属性标签权重 × 他这一维的成长 ÷ 四维成长的平均；第一个标签的权重（第二个 = 1 − 它）
 Aptitude,SkillBonus,0.05,装备适性：神赐之前，装着的每条构筑术式给对上的武器类加这么多（追击 → 刀剑、弓弩；主动 → 法器、长兵；被动 → 盾、重甲；领域 → 法器、中甲）
 Aptitude,GodBonus,0.25,装备适性：升到主教有了神赐，神赐术式对上的那一类加这么多，然后定型（模型：38% 的人最合身的那类升到 S）

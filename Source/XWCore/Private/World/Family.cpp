@@ -242,7 +242,7 @@ void TickYear(FXWWorld& World)
 	}
 }
 
-bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& OutFather, FPersonHandle& OutMother)
+bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& OutFather, FPersonHandle& OutMother, const TArray<FPersonHandle>* SkipMothers)
 {
 	OutFather = OutMother = FPersonHandle();
 	const FCity* City = World.GetCities().Find(CityHandle);
@@ -255,6 +255,7 @@ bool PickParents(const FXWWorld& World, FCityHandle CityHandle, FPersonHandle& O
 	{
 		const FPerson* Mother = World.GetEntities().FindPerson(H);
 		if (!Mother || Mother->IsMonster() || Mother->Gender != EGender::Female || Mother->Age < Adult || Mother->Age > P.FertileMotherMax) { continue; }
+		if (SkipMothers && SkipMothers->Contains(H)) { continue; }   // 今年生过了（B5-8）
 		// 父亲：配偶、恋人，或彼此情欲都到 `Romance.ChildLustLine` 的人里她爱慕最深的（2026-10-19 用户定不结婚也能生；2.0 落地 B1-12 放宽到情欲）；一样深配偶先、再按句柄
 		auto CanFather = [&World, City, &P, Adult](FPersonHandle F)
 		{

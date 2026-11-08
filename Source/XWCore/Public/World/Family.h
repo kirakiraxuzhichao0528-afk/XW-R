@@ -67,8 +67,9 @@ namespace XWFamily
 	/**
 	 * 生孩子（2c）：这座城里能生的夫妻 —— 已婚、异性、都是这城的市民、母亲成年 ~ FertileMotherMax 岁、父亲成年 ~ FertileFatherMax 岁；
 	 * 孩子最少的那对先，一样多按母亲的句柄。没有返回 false
+	 * SkipMothers：今年已经生过的母亲（2.0 落地 B5-8：一年多生，每位母亲一年最多一个）
 	 */
-	XWCORE_API bool PickParents(const FXWWorld& World, FCityHandle City, FPersonHandle& OutFather, FPersonHandle& OutMother);
+	XWCORE_API bool PickParents(const FXWWorld& World, FCityHandle City, FPersonHandle& OutFather, FPersonHandle& OutMother, const TArray<FPersonHandle>* SkipMothers = nullptr);
 
 	/** 照父母生成孩子（还没进世界）：0 岁；性别、名字、性格随机（性格不遗传，用户定甲）；四维 = 父母平均 × 随机浮动 */
 	XWCORE_API void MakeChild(const FXWWorld& World, FPersonHandle Father, FPersonHandle Mother, FRandomStream& Stream, FPerson& OutChild);

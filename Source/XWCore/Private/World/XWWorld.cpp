@@ -3,6 +3,7 @@
 #include "World/XWWorld.h"
 
 #include "World/BuildingTiles.h"
+#include "World/Relocation.h"
 #include "Entity/SequenceTable.h"
 
 #include "Core/XWDiag.h"
@@ -2095,13 +2096,13 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			XW_TICK(XWEvents::Note(*this, MoveTemp(Grew)));
 		}
 
-		// ⑥ 增长（可能诞生新的人，并从全局池取理性）：夫妻生孩子 → 排队的信徒 → 随机外来者（重做落地 2c）
-		FPersonHandle Newborn;
-		bool bBorn = false;
+		// ⑥ 增长（可能诞生新的人，并从全局池取理性）：夫妻生孩子 → 亚当（重做落地 2c、2.0 落地 B1-12）；一年多生，每位母亲一年最多一个（B5-8）
 		FPersonHandle BirthFather, BirthMother;
-		auto BearChild = [this, CityHandle, &BirthFather, &BirthMother](FPerson& OutChild) -> bool
+		TArray<FPersonHandle> MothersThisYear;
+		auto BearChild = [this, CityHandle, &BirthFather, &BirthMother, &MothersThisYear](FPerson& OutChild) -> bool
 		{
-			if (!XWFamily::PickParents(*this, CityHandle, BirthFather, BirthMother)) { return false; }
+			if (!XWFamily::PickParents(*this, CityHandle, BirthFather, BirthMother, &MothersThisYear)) { return false; }
+			MothersThisYear.Add(BirthMother);
 			XW_TICK(XWFamily::MakeChild(*this, BirthFather, BirthMother, GetRandom(EXWRandom::Birth), OutChild));
 			return true;
 		};
@@ -2123,15 +2124,32 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			ExternalGrowth *= GetSerenityEffect(XWSerenity::ComputeCityMorale(CityHandle, *this).Level).GrowthMultiplier;   // 民心分档（1e-1）
 		}
 
-		bool bAdamBorn = false;
 		const int32 PopBefore = Cities.Find(CityHandle) ? Cities.Find(CityHandle)->GetPopulation() : 0;
+		auto OnBorn = [this, CityHandle, &BirthFather, &BirthMother, &bAdamFromPool, &AdamAppearance](FPersonHandle Newborn, bool bAdamBorn)
+		{
+			if (FPerson* Born = Entities.FindPerson(Newborn)) { Born->BirthCity = CityHandle; }   // 出生的城（2.0 落地 B3-6）
+			if (bAdamBorn)   // 亚当生的（B1-12）：记亚当为父、对王信任忠诚小 +；出生池里的人带作者版外观
+			{
+				if (bAdamFromPool) { Appearances.Add(Newborn, AdamAppearance); }
+				XW_TICK(XWAdam::OnBornForCity(*this, Newborn, CityHandle));
+				const FPerson* Joined = Entities.FindPerson(Newborn);
+				UE_LOG(LogTemp, Log, TEXT("[XW] Adam bore %s into %s"), Joined ? *Joined->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
+			}
+			else   // 孩子落地（2c）：记父母、继承信仰度、混外观
+			{
+				XW_TICK(XWFamily::OnChildBorn(*this, Newborn, BirthFather, BirthMother, GetRandom(EXWRandom::Birth)));
+				XWAdam::OnFirstChild(*this, Newborn);   // 全世界第一个孩子：亚当停下（B1-12）
+				const FPerson* Kid = Entities.FindPerson(Newborn);
+				UE_LOG(LogTemp, Log, TEXT("[XW] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
+			}
+			XWEvents::Signal(*this, TEXT("Born"), Newborn);   // 碎片剧情（A-3f1）；在记父母之后发（神注视读父母，3c-2a）
+		};
 		XWCityGrowth::TickCityGrowth(CityHandle, CityYields, Cities, Entities,
 			ReasonPool, GetRandom(EXWRandom::Birth), GrowthParams, ReasonParams,
 			ExternalGrowth,
 			XWModifiers::Get(*this, FModifierTarget::OfCity(CityHandle), TEXT("GrowthFoodPct")).Percent,   // 效果骨架：家宅 −10%（3d-4）、教义 · 新生（5c）
 			0.0f,   // 长人后留粮（蛇巢粮仓 2026-11-08 随神的特色删，D3-1）
-			BearChild, AdamBear, Newborn, bBorn, bAdamBorn);
-		if (FPerson* Born = Entities.FindPerson(Newborn); Born && (bBorn || bAdamBorn)) { Born->BirthCity = CityHandle; }   // 出生的城（2.0 落地 B3-6）
+			BearChild, AdamBear, OnBorn);
 		if (FCity* Hungry = Cities.Find(CityHandle); Hungry && Hungry->bStarving)   // 饿肚子（玩家介入 B-d）
 		{
 			const FPersonHandle Victim = XWCityGrowth::PickStarveVictim(*this, CityHandle);
@@ -2152,25 +2170,6 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 			Pop.Count = Grown->GetPopulation() - PopBefore;
 			XW_TICK(XWEvents::Note(*this, MoveTemp(Pop)));
 		}
-
-		if (bAdamBorn && Newborn.IsSet())   // 亚当生的（B1-12）：记亚当为父、对王信任忠诚小 +；出生池里的人带作者版外观
-		{
-			if (bAdamFromPool) { Appearances.Add(Newborn, AdamAppearance); }
-			XW_TICK(XWAdam::OnBornForCity(*this, Newborn, CityHandle));
-			const FPerson* Joined = Entities.FindPerson(Newborn);
-			UE_LOG(LogTemp, Log, TEXT("[XW] Adam bore %s into %s"), Joined ? *Joined->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
-		}
-
-		// 孩子落地（2c）：记父母、继承信仰度、混外观
-		if (bBorn && Newborn.IsSet())
-		{
-			XW_TICK(XWFamily::OnChildBorn(*this, Newborn, BirthFather, BirthMother, GetRandom(EXWRandom::Birth)));
-			XWAdam::OnFirstChild(*this, Newborn);   // 全世界第一个孩子：亚当停下（B1-12）
-			const FPerson* Kid = Entities.FindPerson(Newborn);
-			UE_LOG(LogTemp, Log, TEXT("[XW] %s was born in %s"), Kid ? *Kid->Name : TEXT("?"), Cities.Find(CityHandle) ? *Cities.Find(CityHandle)->Name : TEXT("?"));
-		}
-
-		if (Newborn.IsSet()) { XWEvents::Signal(*this, TEXT("Born"), Newborn); }   // 碎片剧情（A-3f1）；在记父母之后发（神注视读父母，3c-2a）
 	}
 
 	// ⚠️ 2026-09-26（ER-6-5 3-b）：旧城防的每回合结算（守军上位、城墙修复）随 `CityDefense` 删除。
@@ -2470,6 +2469,7 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 
 	// 「前往」的人接着走（玩家介入 A-6a）：移动力已重置、视野已刷新，在规则之前（玩家下令的那个时间点）
 	XW_TICK(XWMoveOrders::TickGoals(*this));
+	XW_TICK(XWRelocation::TickTurn(*this));   // 搬家：路上的人到了进城；新的一年住不下、没活干的人搬去本国有空的城（2.0 落地 B5-7；同样在规则之前）
 	XW_TICK(XWMorale::FollowLeaders(*this));   // 小队的队员跟到队长身边（第一版落地 L7b）
 
 	// 规则兜底（AI 第 c 步）：和玩家行动同一个窗口——移动力重置、交战排好、视野刷新之后，结算之前。

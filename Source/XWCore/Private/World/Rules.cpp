@@ -1,6 +1,7 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Rules.h"
+#include "World/Relocation.h"
 #include "World/HomeTerrain.h"
 #include "World/AIDecisions.h"
 #include "World/Edicts.h"
@@ -1670,7 +1671,7 @@ namespace
 		if (const FErrand* E = XWErrands::FindActiveOf(World, Handle))   // 正在办差事的人不调走，办完才有新安排（L2a-5b；修改良的人离开那一格就放弃）
 		{
 			const FErrandKindDef* Kind = XWErrands::FindKind(E->Kind);
-			if (!Kind || !Kind->bWalks || E->Kind == TEXT("Assassinate")) { return; }   // 传教、出征的差事由外派工作带着走（L3b-6）；刺客由刺杀带着走（L7b）
+			if (!Kind || !Kind->bWalks || E->Kind == TEXT("Assassinate") || E->Kind == TEXT("Relocate")) { return; }   // 传教、出征的差事由外派工作带着走（L3b-6）；刺客由刺杀带着走（L7b）；搬家由搬家自己带着走（2.0 落地 B5-7）
 			if (E->Kind == TEXT("Explore")) { World.PersonJobs.Remove(Handle); return; }   // 探索的队由探索带着走、按章推进（L5d）：派他去的那份工作到此为止
 		}
 		FPersonTreeContext Context{ World, Handle, P, Stats, Out, {} };
@@ -2348,6 +2349,7 @@ namespace
 			if (P && P->Civilization == CivHandle && J.Value.Kind == EPersonJobKind::FoundCity) { ++Settlers; }
 		}
 		if (Settlers >= (int32)XWAIRules::GetThreshold(TEXT("MaxSettlers"), Civ)) { return; }
+		if (XWRelocation::CivHasRoom(World, CivHandle)) { return; }   // 本国还有城能接人：人先搬过去，都满了才建新城（2.0 落地 B5-7）
 
 		const int32 MinPop = (int32)XWAIRules::GetThreshold(TEXT("SettleMinPopulation"), Civ);
 		TArray<FCityHandle> Cities;

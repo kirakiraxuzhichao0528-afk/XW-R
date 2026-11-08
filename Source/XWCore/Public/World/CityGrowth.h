@@ -113,13 +113,14 @@ namespace XWCityGrowth
 		const FCityGrowthParams& Params);
 
 	/**
-	 * 一座城这一回合的增长结算。
+	 * 一座城这一回合（一年）的增长结算。
 	 *
 	 * 会一并处理：食物收支、食物累积、人口增长（诞生新的人）、
 	 * 新人的理性天赋与从全局池取理性。
 	 *
-	 * @param OutNewborn 若诞生了新人口，写回它的句柄
-	 * @return 是否诞生了新人口
+	 * 2.0 落地 B5-8 一年多生：存粮够几个、有几位能生的母亲就生几个（每位母亲一年最多一个，由 BearChild 那头记）；
+	 * 每生一个照长人用粮扣一次，下一个按长了以后的人口重算要多少粮。每生一个调一次 OnBorn。
+	 * @return 生了几个
 	 */
 	/**
 	 * 生孩子（重做落地第 2 步 2c，取代原来的「从出生池取」）：城里有能生的夫妻就照父母生成一个孩子（还没进世界）。
@@ -131,7 +132,10 @@ namespace XWCityGrowth
 	/** 亚当生一个人给这座城（2.0 落地 B1-12：没有能生的夫妻时；亚当停了返回 false）。填好要加的人 */
 	using FAdamBear = TFunctionRef<bool(FPerson& Out)>;
 
-	XWCORE_API bool TickCityGrowth(FCityHandle City, const FYields& CityYields,
+	/** 生下一个、已进世界编进城以后（B5-8）：bAdam = 亚当生的；调用方在这里记父母、出生的城等，下一个再挑父母 */
+	using FOnBorn = TFunctionRef<void(FPersonHandle Newborn, bool bAdam)>;
+
+	XWCORE_API int32 TickCityGrowth(FCityHandle City, const FYields& CityYields,
 		FCityRegistry& Cities, FEntityRegistry& Entities, FReasonPool& ReasonPool,
 		FRandomStream& Stream, const FCityGrowthParams& GrowthParams,
 		const FReasonTraitParams& ReasonParams,
@@ -145,9 +149,7 @@ namespace XWCityGrowth
 		float ExternalGrowthMultiplier,
 		float GrowthFoodPercent,   // 人口增长所需食物 ±%（信条 · 新生，ER-6-11f b1）
 		float GrowthFoodKeepPercent,   // 长一口人后存粮留下所需食物的百分之几（效果 GrowthFoodKeepPct：蛇巢粮仓，3d-7；0 = 清掉）
-		FBearChild BearChild, FAdamBear AdamBear,
-		FPersonHandle& OutNewborn, bool& bOutBorn,
-		bool& bOutAdam);
+		FBearChild BearChild, FAdamBear AdamBear, FOnBorn OnBorn);
 
 	/** 这个人能不能饿死：是这座城的市民、不是王（玩家介入 B-d） */
 	XWCORE_API bool CanStarve(const FXWWorld& World, FCityHandle City, FPersonHandle Person);
