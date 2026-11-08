@@ -2368,6 +2368,26 @@ float FXWWorld::ComputeMaxMovement(const FPerson& Person) const
 	return Move;
 }
 
+float FXWWorld::ComputeYearlyMovement(const FPerson& Person) const
+{
+	if (Person.IsMonster()) { return Person.MaxMovement; }
+	const FPersonMovementParams& P = PersonMovementParams;
+	const float Agility = Person.GetEffectiveAttribute(EAttribute::Agility);
+	float Move = P.YearlyBase;
+	for (float Threshold : P.YearlyAgilityThresholds) { if (Agility >= Threshold) { Move += P.YearlyStep; } }
+	return Move;   // 会飞的平时不多走（用户 2026-11-08 照甲）
+}
+
+float FXWWorld::GetTurnMovement(FPersonHandle Handle) const
+{
+	const FPerson* Person = Entities.FindPerson(Handle);
+	if (!Person) { return 0.0f; }
+	if (Person->IsMonster()) { return Person->MaxMovement; }
+	const bool bEngaged = XWBattleState::FindZoneOf(*this, Handle) != INDEX_NONE;   // 交战里一回合打几轮照旧按战斗移动力（B8 再定）
+	const float Base = bEngaged || Person->MaxMovement <= 0.0f ? Person->MaxMovement : ComputeYearlyMovement(*Person);
+	return Base + XWModifiers::Get(*this, FModifierTarget::OfPerson(Handle), TEXT("Movement")).Apply(0.0f);
+}
+
 void FXWWorld::RefreshAttributeBonuses()
 {
 	TArray<FPersonHandle> People;
@@ -2417,9 +2437,8 @@ void FXWWorld::OnTurnBegin(int32 Turn, ETurnPhase Phase)
 			// 移动力上限按序列与有效敏捷重算（2026-10-03）；怪物、亚当（不能动）保持原样
 			if (!Person.IsMonster() && !XWAdam::IsImmobile(*this, Handle)) { Person.MaxMovement = ComputeMaxMovement(Person); }   // 在囚的亚当、看护者不动（2.0 落地 B1-8）
 
-			// 效果骨架 `Movement`：猎风营（3d-7，从本城出发的人 +1）、教义 · 风的路径（5c，本文明的人 +1，水上也加）
-			const float BonusMove = Person.IsMonster() ? 0.0f : XWModifiers::Get(*this, FModifierTarget::OfPerson(Handle), TEXT("Movement")).Apply(0.0f);
-			Person.MovementLeft = Person.MaxMovement + BonusMove;
+			// 平时一年 4 ~ 20 格、交战里按战斗移动力（2.0 落地 B5）；都加效果骨架 `Movement`
+			Person.MovementLeft = GetTurnMovement(Handle);
 			Person.AttacksLeft = CombatParams.AttacksPerTurn;   // ER-6-11d d1-b
 
 

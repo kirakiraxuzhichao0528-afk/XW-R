@@ -991,6 +991,12 @@ public:
 	/** 这个人这回合的移动力上限：有效敏捷算出 1~5，夹进序列范围，会飞再加（信条等加成不在这里）。怪物返回自己现有的 */
 	float ComputeMaxMovement(const FPerson& Person) const;
 
+	/** 平时一年能走多远（2.0 落地 B5：4 ~ 20 格，按有效敏捷分档；怪物照旧用 MaxMovement） */
+	float ComputeYearlyMovement(const FPerson& Person) const;
+
+	/** 这个人这一回合满的移动力：在交战里是战斗移动力（MaxMovement），平时是一年的路程；都加效果骨架 Movement */
+	float GetTurnMovement(FPersonHandle Handle) const;
+
 
 	/** 一格楼叫什么：现在这一级的楼名（2.0 落地 B5） */
 	FString GetDistrictName(const FDistrict& District) const;

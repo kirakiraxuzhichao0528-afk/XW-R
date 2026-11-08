@@ -48,7 +48,7 @@ FMovePlan Plan(const FXWWorld& World, FPersonHandle Handle, int32 Goal)
 	if (!Path.bSuccess || Path.Tiles.Num() < 2) { Out.WhyNot = XWText::Str(TEXT("Move.NoPath")); return Out; }
 
 	// 切成一回合一回合（同 `MovePersonToInternal`：进水格、进控制区这回合就停；一步比整回合还贵时整回合只走这一步）
-	const float Full = P->MaxMovement + (P->IsMonster() ? 0.0f : XWModifiers::Get(World, FModifierTarget::OfPerson(Handle), TEXT("Movement")).Apply(0.0f));   // 同回合开始时的移动力（效果骨架 Movement，5c）
+	const float Full = World.GetTurnMovement(Handle);   // 同回合开始时的移动力（平时一年的路程、交战里战斗移动力，2.0 落地 B5）
 	const bool bZocApplies = !XWBattleState::IsNonCombatant(World, Handle);
 	float Left = P->MovementLeft;
 	int32 Turn = 1;

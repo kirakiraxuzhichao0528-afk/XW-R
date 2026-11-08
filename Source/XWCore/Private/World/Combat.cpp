@@ -651,7 +651,7 @@ static void TickLandmarkHealing(FXWWorld& World)
 				Person.WoundedTroops = FMath::Max(0.0f, Person.WoundedTroops - Amount);
 			};
 			// 相邻休整满血：这回合没动（移动力没少）也没打（攻击次数没少）
-			if (bOnMap && Person.MovementLeft >= Person.MaxMovement && Person.AttacksLeft >= Params.AttacksPerTurn
+			if (bOnMap && Person.MovementLeft >= World.GetTurnMovement(Handle) - KINDA_SMALL_NUMBER && Person.AttacksLeft >= Params.AttacksPerTurn
 				&& XWLandmarks::IsNextTo(Map, Grid, Person.TileIndex, ELandmarkEffect::FullHealAdjacent, /*bIncludeSelf*/ false))
 			{
 				Heal(Missing);

@@ -341,6 +341,9 @@ Diplomacy,DealMarginHostilePercent,50,交易接受门槛：关系敌视时的百
 Diplomacy,DealMarginHostileFlat,20,交易接受门槛：关系敌视时的定额
 PersonMovement,AgilityThresholds,8 | 30 | 55 | 85,人的地图移动力：有效敏捷到这几个数，移动力依次升到 2 / 3 / 4 / 5（再夹进序列范围；2026-10-03 用户定）
 PersonMovement,FlyingBonus,3,会飞（天使及以上）再加多少移动力
+PersonMovement,YearlyBase,4,平时一年能走的格数（按通行消耗算，地形照旧）：敏捷最低的人（2.0 落地 B5：一年 4 ~ 20 格；交战里照旧用上面的战斗移动力）
+PersonMovement,YearlyAgilityThresholds,8 | 20 | 30 | 42 | 55 | 70 | 85 | 95,有效敏捷每到一个数一年多走 YearlyStep 格；八档走满是 20 格（会飞的平时不多走）
+PersonMovement,YearlyStep,2,见上
 AI,ObsRadius,4,观察层：普通人看自己周围几格（只列见过的格；AI 第 b 步）
 AI,MaxMoveCandidates,40,观察层：「能做的事」里移动候选最多列几格（近的先列；AI 第 b2 步）
 AI,CityObsRadius,6,观察层：城主看城中心周围几格（领土最多 5 环再往外 1 圈，本城的格不管多远都列；威胁同范围；AI 第 b3 步）

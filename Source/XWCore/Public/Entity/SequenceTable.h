@@ -93,8 +93,12 @@ struct FPersonMovementParams
 {
 	/** 有效敏捷到这几个数，移动力依次升到 2 / 3 / 4 / 5 */
 	float AgilityThresholds[4] = { 8.0f, 30.0f, 55.0f, 85.0f };
-	/** 会飞再加多少 */
+	/** 会飞再加多少（只算在战斗移动力上；平时一年的路程不加，2.0 落地 B5 用户定） */
 	float FlyingBonus = 3.0f;
+	/** 平时一年能走的格数（按通行消耗算）：敏捷最低的人走 YearlyBase，有效敏捷每到一个数多 YearlyStep（2.0 落地 B5：一年 4 ~ 20 格） */
+	float YearlyBase = 4.0f;
+	float YearlyAgilityThresholds[8] = { 8.0f, 20.0f, 30.0f, 42.0f, 55.0f, 70.0f, 85.0f, 95.0f };
+	float YearlyStep = 2.0f;
 };
 
 

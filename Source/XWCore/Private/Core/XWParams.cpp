@@ -1109,6 +1109,9 @@ namespace
 	{
 		V.Field(TEXT("AgilityThresholds"), P.AgilityThresholds);
 		V.Field(TEXT("FlyingBonus"), P.FlyingBonus);
+		V.Field(TEXT("YearlyBase"), P.YearlyBase);
+		V.Field(TEXT("YearlyAgilityThresholds"), P.YearlyAgilityThresholds);
+		V.Field(TEXT("YearlyStep"), P.YearlyStep);
 	}
 
 	void Visit(FDiplomacyParams& P, FXWParamVisitor& V)
