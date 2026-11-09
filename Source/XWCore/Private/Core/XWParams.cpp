@@ -231,6 +231,8 @@ namespace
 	void Visit(FLoyaltyParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("CitizenPressureScale"), P.CitizenPressureScale);
+		V.Field(TEXT("DefectLineByMorale"), P.DefectLineByMorale);
+		V.Field(TEXT("DisbandLineByMorale"), P.DisbandLineByMorale);
 		V.Field(TEXT("CitizenPressureRange"), P.CitizenPressureRange);
 		V.Field(TEXT("PullMaxPerYear"), P.PullMaxPerYear);
 		V.Field(TEXT("GovernorShare"), P.GovernorShare);

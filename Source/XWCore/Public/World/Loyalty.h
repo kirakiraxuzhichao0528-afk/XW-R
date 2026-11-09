@@ -50,6 +50,10 @@ struct FLoyaltyParams
 	/** 倒向同一国的票超过这个比例就倒戈（用户定过半） */
 	float DefectThreshold;
 
+	/** 民心低走倒戈（2.0 落地 B7-10，世界构造第十一节第 7 条）：倒戈门槛、散伙线各乘这一档的数（太平、平静、不安、骚动、疯乱） */
+	float DefectLineByMorale[5];
+	float DisbandLineByMorale[5];
+
 	/** 对王的忠诚低于这个才可能倒向外国；达到才算忠于本国 */
 	float LeanLoyaltyBelow;
 

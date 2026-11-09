@@ -203,8 +203,18 @@ namespace
 	 * 人心散了：过半的人对谁都没有归属 —— 对本国、对任何外国的认同都低于线（按人头，只数本国的人、不数怪物）。
 	 * 心向旧主的被占者、心向旧国的迁徙者不算（他们走倒戈或留着）
 	 */
+	/** 这座城的民心档（2.0 落地 B7-10） */
+	int32 MoraleTierOf(const FXWWorld& World, const FCity& City)
+	{
+		TArray<FCityHandle> All;
+		World.GetCities().GetAllCities(All);
+		for (FCityHandle H : All) { if (World.GetCities().Find(H) == &City) { return FMath::Clamp((int32)XWSerenity::ComputeCityMorale(H, World).Level, 0, 4); } }
+		return 1;
+	}
+
 	bool IsFallingApart(const FXWWorld& World, const FCity& City)
 	{
+		const float Line = World.LoyaltyParams.DisbandIdentityBelow * World.LoyaltyParams.DisbandLineByMorale[MoraleTierOf(World, City)];   // 民心越乱散伙线越高（B7-10）
 		int32 Count = 0, Low = 0;
 		const FNetNode Civ = FNetNode::Of(City.Civilization);
 		for (FPersonHandle H : City.Citizens)
@@ -214,7 +224,6 @@ namespace
 			++Count;
 			const FNetNode Me = FNetNode::Of(H);
 			FCivilizationHandle Unused;
-			const float Line = World.LoyaltyParams.DisbandIdentityBelow;
 			if (XWNetwork::Get(World, Me, IdentityKind, Civ) < Line && GetBestForeign(World, Me, City.Civilization, Unused) < Line) { ++Low; }
 		}
 		return Count > 0 && (float)Low > World.LoyaltyParams.DisbandShare * (float)Count;
@@ -471,7 +480,7 @@ void TickYearJudge(FXWWorld& World)
 		const FCity* City = World.GetCities().Find(CityHandle);
 		if (!City || !City->Civilization.IsSet()) { continue; }
 		const FDefectionPoll Result = Poll(CityHandle, World);
-		if (Result.LeaningTo.IsSet() && Result.Share > Params.DefectThreshold)
+		if (Result.LeaningTo.IsSet() && Result.Share > Params.DefectThreshold * Params.DefectLineByMorale[MoraleTierOf(World, *City)])   // 民心越低倒戈门槛越低（B7-10）
 		{
 			Defections.Add({ CityHandle, Result.LeaningTo });
 		}
