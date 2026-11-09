@@ -81,5 +81,5 @@
 | [YOG.Gaze](GODS/神注视.md) |  | 读写 |  | 读 |  | 读写 |  |  |  |
 | [YOG.Gods](GODS/神.md) |  | 写 |  | 读写 |  | 写·旧 |  |  | 读写 |
 | [YOG.Oracles](GODS/神谕.md) |  | 写 |  | 写 |  | 读写 | 旧 |  | 读写 |
-| [YOG.OuterGods](GODS/外神.md) |  | 写 |  |  |  | 写⚠️读写 | 旧 |  | 读写 |
+| [YOG.OuterGods](GODS/外神.md) |  | 写 |  |  |  | 读写 | 旧 |  | 读写 |
 | [YOG.Reason](WORLD/账.md) |  |  |  |  |  |  |  |  | 本身·⚠️写 |

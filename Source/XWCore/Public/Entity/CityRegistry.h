@@ -138,6 +138,12 @@ public:
 	 */
 	bool ClaimTile(FCityHandle City, int32 TileIndex);
 
+	/**
+	 * 万门归一（2.0 落地 B9-6b，用户 11-10 定对调）：Moves 里的格两两对调；Moved 里的城跟着它那片地走（城心、领土、做工照映射换），
+	 * 没跟着走的城失去这一片里的格（内容已经换走了），跟着走的城留在原地、不在这一片里的格放掉；领土索引整份重建
+	 */
+	void SwapTerritory(const TMap<int32, int32>& Moves, const TSet<FCityHandle>& Moved);
+
 	/** 把一格从原来的城划给 City（城中心不划；原城在那格上的工作撤掉；2.0 落地 B8-7 战争目标让出神迹那一片） */
 	bool TransferTile(FCityHandle City, int32 TileIndex);
 

@@ -1,5 +1,5 @@
 {
- "Name": "b9-3 大招（2.0 落地 B9-6 ~ B9-8，用户 11-07 批）：甲国（达贡）的准神对乙城放「沉渊」：方圆三格陆地变大洋、乙城毁掉、站在那里的乙兵淹死；他的神性上限从 3000 扣到 1000，再放就不够；乙国对甲国记了一笔大怨。乙国（伊塔库亚）的准神放「冰风」：那一片变雪原、站着的人冻死。丙国（伊格）的准神放「蛇化」：站着的人化为蛇人，原地出一只蛇人。凡人放不了大招。万门归一还没做（B9-6b）",
+ "Name": "b9-3 大招（2.0 落地 B9-6 ~ B9-8，用户 11-07 批）：甲国（达贡）的准神对乙城放「沉渊」：方圆三格陆地变大洋、乙城毁掉、站在那里的乙兵淹死；他的神性上限从 3000 扣到 1000，再放就不够；乙国对甲国记了一笔大怨。乙国（伊塔库亚）的准神放「冰风」：那一片变雪原、站着的人冻死。丙国（伊格）的准神放「蛇化」：站着的人化为蛇人，原地出一只蛇人。凡人放不了大招。主角解封后放「万门归一」（用户 11-10 定乙：两片对调）：重叠的另一片 `BadTarget`；甲城那一片和远处一片对调，甲城的城心到了对面那片的中心、仍归甲国，站在那片里的甲凡人跟着过去",
  "Systems": ["YOG.OuterGods", "LAND.City"],
  "Civs": 3,
  "Peace": true,
@@ -47,6 +47,17 @@
   { "Do": "Cmd", "Who": "丙神", "Verb": "Ultimate", "Tile": [20, 23], "Expect": "Ok" },
   { "Check": "Dead", "Who": "甲兵" },
   { "Check": "Monster", "Tile": [20, 23], "Is": true },
-  { "Check": "Chronicle", "Kind": "UltimateCast", "Count": 3 }
+  { "Check": "Chronicle", "Kind": "UltimateCast", "Count": 3 },
+  { "Do": "YogStart", "Tile": "Recommended", "Name": "门扉", "As": "主角" },
+  { "Do": "SpawnAdam", "As": "亚当" },
+  { "Do": "FreeAdam", "Civ": 3 },
+  { "Do": "EndTurn" },
+  { "Check": "Sealed", "Who": "主角", "Is": false },
+  { "Do": "SetCap", "Who": "主角", "Value": 3000 },
+  { "Do": "Cmd", "Who": "主角", "Verb": "Ultimate", "Tile": [8, 8], "Tiles": [[10, 10]], "Expect": "BadTarget" },
+  { "Do": "Cmd", "Who": "主角", "Verb": "Ultimate", "Tile": [8, 8], "Tiles": [[20, 16]], "Expect": "Ok" },
+  { "Check": "City", "City": "甲城", "Center": [20, 16], "Civ": 0 },
+  { "Check": "OnMap", "Who": "甲凡人" },
+  { "Check": "Chronicle", "Kind": "UltimateCast", "Count": 4 }
  ]
 }

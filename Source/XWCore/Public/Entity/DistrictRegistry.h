@@ -81,6 +81,9 @@ public:
 	/** 拆掉一格楼（连同在里面工作的人） */
 	bool RemoveDistrict(FDistrictHandle Handle);
 
+	/** 万门归一（2.0 落地 B9-6b）：Moves 里的格两两对调；城在 Moved 里的楼照映射换格，城没跟着走的、或城走了楼留在原地的拆掉；格索引重建 */
+	void SwapTiles(const TMap<int32, int32>& Moves, const TSet<FCityHandle>& Moved);
+
 	/** 原地升到下一级；到顶了返回 false。工作位变少时撤下超编的人 */
 	bool Upgrade(FDistrictHandle Handle);
 

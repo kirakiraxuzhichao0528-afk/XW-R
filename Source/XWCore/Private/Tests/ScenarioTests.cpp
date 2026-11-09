@@ -3909,6 +3909,12 @@ namespace XWScenario
 			if (S.TryGetBoolField(TEXT("Capital"), bWant) && City->bIsCapital != bWant) { Run.Fail(Index, FString::Printf(TEXT("city expected %s the capital"), bWant ? TEXT("to be") : TEXT("not to be"))); }
 			if (S.TryGetBoolField(TEXT("Unclaimed"), bWant) && City->bUnclaimed != bWant) { Run.Fail(Index, FString::Printf(TEXT("city expected %s ownerless"), bWant ? TEXT("to be") : TEXT("not to be"))); }   // R8
 			if (S.TryGetBoolField(TEXT("Faithless"), bWant) && City->bFaithless != bWant) { Run.Fail(Index, FString::Printf(TEXT("city expected %s faithless"), bWant ? TEXT("to be") : TEXT("not to be"))); }
+			if (S.HasField(TEXT("Center")))   // 城心在哪一格（万门归一，2.0 落地 B9-6b）："Center":[列,行]
+			{
+				const int32 Want = TileAt(Run, S, TEXT("Center"));
+				if (City->CenterTile != Want) { Run.Fail(Index, FString::Printf(TEXT("city center expected %d, got %d"), Want, City->CenterTile)); }
+				if (Run.World.GetCities().GetTileOwner(City->CenterTile) != *Handle) { Run.Fail(Index, TEXT("city center tile is not owned by the city")); }
+			}
 			int32 Pop = 0;   // 人口（2.0 落地 B5-7、B5-8）
 			if (S.TryGetNumberField(TEXT("Population"), Pop) && City->GetPopulation() != Pop) { Run.Fail(Index, FString::Printf(TEXT("city population expected %d, got %d"), Pop, City->GetPopulation())); }
 		}

@@ -358,6 +358,32 @@ bool FCityRegistry::ClaimTile(FCityHandle CityHandle, int32 TileIndex)
 	return true;
 }
 
+void FCityRegistry::SwapTerritory(const TMap<int32, int32>& Moves, const TSet<FCityHandle>& Moved)
+{
+	Cities.ForEachMutable([&Moves, &Moved](FCityHandle H, FCity& C)
+	{
+		const bool bMoved = Moved.Contains(H);
+		TArray<int32> Owned;
+		for (int32 T : C.OwnedTiles)
+		{
+			const int32* To = Moves.Find(T);
+			if (bMoved) { if (To) { Owned.Add(*To); } }
+			else if (!To) { Owned.Add(T); }
+		}
+		if (bMoved) { if (const int32* To = Moves.Find(C.CenterTile)) { C.CenterTile = *To; } }
+		C.OwnedTiles = MoveTemp(Owned);
+		for (auto It = C.WorkAssignments.CreateIterator(); It; ++It)
+		{
+			const int32* To = Moves.Find(It.Value());
+			if (bMoved && To) { It.Value() = *To; }
+			else if (bMoved || To) { It.RemoveCurrent(); }
+		}
+	});
+	TileToCity.Reset();
+	Cities.ForEach([this](FCityHandle H, const FCity& C) { for (int32 T : C.OwnedTiles) { TileToCity.Add(T, H); } });
+	++BorderVersion;
+}
+
 bool FCityRegistry::TransferTile(FCityHandle CityHandle, int32 TileIndex)
 {
 	if (!Cities.Find(CityHandle)) { return false; }

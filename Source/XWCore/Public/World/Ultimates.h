@@ -10,7 +10,7 @@ class FXWWorld;
 /**
  * 准神的大招（2.0 落地 B9-6 ~ B9-8；系统卡 YOG.OuterGods，世界构造第十四节「神的差异第二轮」）。
  * 一位准神一招（`Ultimates.csv`，按途径）：半径 3 内按顺序做几样原子操作，永久改地图；花放的人身上的神性上限；不能挡；
- * 用完全世界每一国对放的那一国记一笔大怨。别国的准神照性格用（`TickYear`）。万门归一（整块搬地）B9-6b。
+ * 用完全世界每一国对放的那一国记一笔大怨。别国的准神照性格用（`TickYear`）。万门归一：两片地对调（用户 11-10 定乙）。
  */
 
 /** 一招（`Ultimates.csv` 一行） */
@@ -47,7 +47,7 @@ enum class EUltimateResult : uint8
 	Sealed,        // 主角的禁制还没解开
 	NoDivinity,    // 神性上限不够
 	BadTile,       // 目标格不对
-	NotYet,        // 这一招还没做（万门归一 B9-6b）
+	BadTarget,     // 万门归一：另一片不对（出了地图、在带子里、和这一片重叠）
 
 	Num
 };
@@ -66,9 +66,10 @@ namespace XWUltimates
 	XWCORE_API const TArray<FUltimateDef>& GetAll();
 	XWCORE_API const FUltimateDef* FindForPath(FName Path);
 
-	XWCORE_API EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile);
+	/** Target：万门归一要的另一片的中心（别的大招不用） */
+	XWCORE_API EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target = INDEX_NONE);
 	/** 放：扣神性上限、按顺序做原子操作、全世界记怨、编年史 */
-	XWCORE_API EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile);
+	XWCORE_API EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target = INDEX_NONE);
 
 	/** 每年：去年开的神话形态关掉；别国的准神照性格判一次要不要放（B9-8） */
 	XWCORE_API void TickYear(FXWWorld& World);

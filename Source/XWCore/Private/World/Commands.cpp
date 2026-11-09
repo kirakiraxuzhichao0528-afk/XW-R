@@ -906,7 +906,7 @@ namespace
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
 		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Check(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
-		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Check(World, ActorOf(C), C.Tile));
+		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Check(World, ActorOf(C), C.Tile, C.Tiles.Num() > 0 ? C.Tiles[0] : INDEX_NONE));
 		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::CheckExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
 		case ECommandVerb::ExploreChoose:   // 只能撤回本国那一队（2.0 落地 B2-6 起不分章，只剩 Withdraw）
 		{
@@ -1194,7 +1194,7 @@ namespace
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
 		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Start(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
-		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Cast(World, ActorOf(C), C.Tile));
+		case ECommandVerb::Ultimate: return FromUltimate(XWUltimates::Cast(World, ActorOf(C), C.Tile, C.Tiles.Num() > 0 ? C.Tiles[0] : INDEX_NONE));
 		case ECommandVerb::ShubExpedition: return C.Issuer == World.GetProtagonist() ? FromGodWar(XWGodWar::StartExpedition(World, CivOf(World, C), C.People)) : FromGodWar(EGodWarResult::NoHero);
 		case ECommandVerb::ExploreChoose:   // 撤回
 			return XWExploration::Withdraw(World, FMath::RoundToInt(C.Amount)) ? Ok() : Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun")));

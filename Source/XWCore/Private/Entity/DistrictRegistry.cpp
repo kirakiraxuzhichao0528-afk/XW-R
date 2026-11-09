@@ -176,6 +176,20 @@ bool FDistrictRegistry::RemoveDistrict(FDistrictHandle Handle)
 	return true;
 }
 
+void FDistrictRegistry::SwapTiles(const TMap<int32, int32>& Moves, const TSet<FCityHandle>& Moved)
+{
+	TArray<FDistrictHandle> Gone;
+	Districts.ForEachMutable([&](FDistrictHandle H, FDistrict& D)
+	{
+		const int32* To = Moves.Find(D.TileIndex);
+		const bool bCity = Moved.Contains(D.City);
+		if (bCity && To) { D.TileIndex = *To; }
+		else if (bCity || To) { Gone.Add(H); }
+	});
+	for (FDistrictHandle H : Gone) { Districts.Remove(H); }
+	RebuildTileIndex();
+}
+
 bool FDistrictRegistry::Upgrade(FDistrictHandle Handle)
 {
 	FDistrict* District = Districts.Find(Handle);

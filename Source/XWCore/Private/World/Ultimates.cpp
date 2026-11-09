@@ -12,7 +12,9 @@
 #include "World/BuildingTiles.h"
 #include "World/Chronicle.h"
 #include "World/CityDefense.h"
+#include "World/Exploration.h"
 #include "World/Governor.h"
+#include "World/LandmarkTypes.h"
 #include "World/Monsters.h"
 #include "World/Network.h"
 #include "World/Relations.h"
@@ -28,7 +30,7 @@ const TCHAR* GetUltimateResultId(EUltimateResult Result)
 	case EUltimateResult::Sealed:      return TEXT("Sealed");
 	case EUltimateResult::NoDivinity:  return TEXT("NoDivinity");
 	case EUltimateResult::BadTile:     return TEXT("BadTile");
-	case EUltimateResult::NotYet:      return TEXT("NotYet");
+	case EUltimateResult::BadTarget:   return TEXT("BadTarget");
 	default:                           return TEXT("Unknown");
 	}
 }
@@ -225,6 +227,66 @@ namespace
 		}
 	}
 
+	/** 万门归一（B9-6b，用户 11-10 定乙：对调）：以 A、B 为中心、半径 R 的两片地两两对调——格（地形、地貌、资源、改良、神迹、河）、
+	 *  城（城心、领土、做工、楼格）、站着的人、探索点、巢穴、在地上的神都跟着各自那片走；跨出边界的河两边都截断；
+	 *  没跟着走的城失去这一片里的格，跟着走的城留在原地的格放掉 */
+	bool SwapRegions(FXWWorld& World, int32 A, int32 B, int32 R)
+	{
+		const FHexGrid& Grid = World.GetGrid();
+		TArray<int32> SA, SB;
+		Grid.GetSpiral(A, R, SA);
+		Grid.GetSpiral(B, R, SB);
+		TMap<int32, int32> Moves;
+		for (int32 I = 0; I < SA.Num(); ++I) { Moves.Add(SA[I], SB[I]); Moves.Add(SB[I], SA[I]); }
+		// 格
+		TMap<int32, FTile> Snapshot;
+		for (const TPair<int32, int32>& M : Moves) { Snapshot.Add(M.Key, World.GetMap().GetTile(M.Key)); }
+		for (const TPair<int32, int32>& M : Moves) { World.GetMapMutable().CopyTileFrom(M.Value, Snapshot[M.Key]); }
+		for (const TPair<int32, int32>& M : Moves)   // 跨出边界的河截断（两边都清）
+		{
+			for (int32 D = 0; D < (int32)EHexDirection::Num; ++D)
+			{
+				const int32 N = Grid.GetNeighbor(M.Key, (EHexDirection)D);
+				if (N == INDEX_NONE || Moves.Contains(N)) { continue; }
+				const EHexDirection Back = (EHexDirection)((D + 3) % 6);
+				if (World.GetMap().HasRiverOnEdge(M.Key, (EHexDirection)D) || World.GetMap().HasRiverOnEdge(N, Back)) { World.GetMapMutable().SetRiverOnEdge(M.Key, (EHexDirection)D, false); }
+			}
+		}
+		// 城：城心在这两片里的城跟着走
+		TSet<FCityHandle> Moved;
+		World.GetCities().ForEachCity([&Moved, &Moves](FCityHandle H, const FCity& C) { if (Moves.Contains(C.CenterTile)) { Moved.Add(H); } });
+		World.GetCities().SwapTerritory(Moves, Moved);
+		World.GetDistricts().SwapTiles(Moves, Moved);   // 楼格：跟着城走的照映射换，没跟着城的拆掉
+		// 站着的人：先都抬起来再放下（两边互换，避免占格打架）
+		TArray<TPair<FPersonHandle, int32>> People;
+		World.GetEntities().ForEachPerson([&People, &Moves](FPersonHandle H, const FPerson& X) { if (X.IsOnMap()) { if (const int32* To = Moves.Find(X.TileIndex)) { People.Emplace(H, *To); } } });
+		for (const TPair<FPersonHandle, int32>& P : People) { FPerson* X = World.GetEntities().FindPerson(P.Key); World.GetOccupancyMutable().OnPersonMoved(P.Key, X->TileIndex, INDEX_NONE); }
+		for (const TPair<FPersonHandle, int32>& P : People)
+		{
+			FPerson* X = World.GetEntities().FindPerson(P.Key);
+			X->TileIndex = P.Value;
+			X->MoveGoal = INDEX_NONE;
+			World.GetOccupancyMutable().OnPersonMoved(P.Key, INDEX_NONE, P.Value);
+		}
+		// 探索点、神迹实例、巢穴、在地上的神
+		for (FExploreSite& Site : World.Exploration.Sites) { if (const int32* To = Moves.Find(Site.Tile)) { Site.Tile = *To; } }
+		for (FLandmarkInstance& L : World.GetGenResultMutable().Landmarks) { for (int32& T : L.Tiles) { if (const int32* To = Moves.Find(T)) { T = *To; } } }
+		for (FMonsterNest& N : World.MonsterNests) { if (const int32* To = Moves.Find(N.Tile)) { N.Tile = *To; } }
+		World.GetGods().ForEachGodMutable([&Moves](FGodHandle, FGod& G) { if (const int32* To = Moves.Find(G.EarthTile)) { G.EarthTile = *To; } });
+		// 换完核一遍：一格只属于一座城、城心不在水上
+		int32 Bad = 0;
+		World.GetCities().ForEachCity([&](FCityHandle H, const FCity& C)
+		{
+			if (C.CenterTile != INDEX_NONE && World.GetMap().GetTile(C.CenterTile).IsWater()) { ++Bad; UE_LOG(LogTemp, Warning, TEXT("[XW] AllDoors: city %s center on water"), *C.Name); }
+			for (int32 T : C.OwnedTiles) { if (World.GetCities().GetTileOwner(T) != H) { ++Bad; } }
+		});
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FCivilizationHandle C : Civs) { World.RefreshKnowledge(C); }
+		UE_LOG(LogTemp, Log, TEXT("[XW] AllDoors swapped %d tiles, %d cities, %d people, %d problems"), Moves.Num(), Moved.Num(), People.Num(), Bad);
+		return Bad == 0;
+	}
+
 	/** 亡国关头：本国只剩首都，首都 `BesiegeRadius` 格内站着开战国的人 */
 	bool IsLastStand(const FXWWorld& World, FCivilizationHandle Civ)
 	{
@@ -283,22 +345,32 @@ const FUltimateDef* FindForPath(FName Path)
 	return nullptr;
 }
 
-EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile)
+EUltimateResult Check(const FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target)
 {
 	const FPerson* X = World.GetEntities().FindPerson(Caster);
 	if (!X || X->Rank != ESequenceRank::QuasiGod) { return EUltimateResult::NotQuasiGod; }
 	const FUltimateDef* D = FindForPath(World.GetPathwayOf(Caster));
 	if (!D) { return EUltimateResult::NoUltimate; }
 	if (X->bProtagonist && X->bSkillsSealed) { return EUltimateResult::Sealed; }
-	if (D->Ops.Contains(FName(TEXT("Move:Region")))) { return EUltimateResult::NotYet; }   // 万门归一 B9-6b
 	if (!World.GetGrid().IsValidIndex(Tile) || World.GetMap().IsArenaTile(Tile)) { return EUltimateResult::BadTile; }
+	if (D->Ops.Contains(FName(TEXT("Move:Region"))))   // 万门归一：两片都要整（不出地图、不进带子），彼此不重叠；另一片可以在海上
+	{
+		auto Whole = [&World, D](int32 C)
+		{
+			TArray<int32> Disk;
+			World.GetGrid().GetSpiral(C, D->Radius, Disk);
+			return Disk.Num() == 1 + 3 * D->Radius * (D->Radius + 1) && !Disk.ContainsByPredicate([&World](int32 T) { return !World.GetGrid().IsValidIndex(T) || World.GetMap().IsArenaTile(T); });
+		};
+		if (!Whole(Tile)) { return EUltimateResult::BadTile; }
+		if (!World.GetGrid().IsValidIndex(Target) || !Whole(Target) || World.GetGrid().GetDistance(Tile, Target) <= 2 * D->Radius) { return EUltimateResult::BadTarget; }
+	}
 	if (X->DivinityCap < D->Cost) { return EUltimateResult::NoDivinity; }
 	return EUltimateResult::Ok;
 }
 
-EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile)
+EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile, int32 Target)
 {
-	const EUltimateResult R = Check(World, Caster, Tile);
+	const EUltimateResult R = Check(World, Caster, Tile, Target);
 	if (R != EUltimateResult::Ok) { return R; }
 	const FUltimateDef& D = *FindForPath(World.GetPathwayOf(Caster));
 	FPerson* X = World.GetEntities().FindPerson(Caster);
@@ -309,7 +381,11 @@ EUltimateResult Cast(FXWWorld& World, FPersonHandle Caster, int32 Tile)
 	const FString Name = X->Name;
 	FArea A;
 	Gather(World, Caster, Tile, D.Radius, A);
-	for (FName Op : D.Ops) { Apply(World, Caster, Op, A); }
+	for (FName Op : D.Ops)
+	{
+		if (Op == TEXT("Move:Region")) { SwapRegions(World, Tile, Target, D.Radius); continue; }   // 万门归一（用户 11-10 定乙：对调）
+		Apply(World, Caster, Op, A);
+	}
 	if (Civ.IsSet() && D.Grievance > 0.0f)   // 全世界每一国对这一国记一笔大怨（世界不认识玩家）
 	{
 		TArray<FCivilizationHandle> Civs;
