@@ -21,6 +21,6 @@ namespace XWCourtDay
 		bool bCourtDay = true;
 	};
 
-	XWCORE_API FCalendar GetCalendar(const FXWWorld& World);
+	// 保留：C1-1 临世日历（按 Court.EveryYears 改）
 	XWCORE_API FCalendar GetCalendarOfTurn(const FXWWorld& World, int32 Turn);
 }

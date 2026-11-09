@@ -46,37 +46,6 @@ const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason)
 namespace XWOuterGods
 {
 
-int32 CountQuasiGods(const FXWWorld& World)
-{
-	int32 Count = 0;
-	World.GetEntities().ForEachPerson(
-		[&Count](FPersonHandle, const FPerson& Person)
-		{
-			if (Person.Rank == ESequenceRank::QuasiGod) { ++Count; }
-		});
-	return Count;
-}
-
-bool IsUnlocked(EExpulsion Kind, const FXWWorld& World)
-{
-	const FOuterGodParams& Params = World.OuterGodParams;
-
-	switch (Kind)
-	{
-	case EExpulsion::Banish:
-		// ⭐⭐ 驱逐**一开始就有** —— 用户定：前期只有主角一位不完整的
-		//    准神，⚠️ 而它能做的只有驱逐。
-		//    ⭐ 所以驱逐不看准神数量，只看犹格之力还剩几次。
-		return true;
-
-	case EExpulsion::Intercept:
-		return CountQuasiGods(World) >= Params.QuasiGodsToIntercept;
-
-	default:
-		return false;
-	}
-}
-
 bool Arrive(FGodHandle GodHandle, FXWWorld& World)
 {
 	FGod* God = World.GetGods().Find(GodHandle);
@@ -224,87 +193,6 @@ int32 TickApproach(FXWWorld& World)
 
 	return Arriving.Num();
 }
-
-
-// ⚠️ 2026-09-27（ER-6-11d d1-d）：`SlayGod`（拿旧 3v3 演算器打神的临时替身）删除。打神挂起（Q-044）：
-//    以后做一张星空地图，照地面战斗的准则打，不设特别规则（用户定）。靠 Git 兜底。
-
-EExpulsionResult Expel(FGodHandle GodHandle, EExpulsion Kind, FXWWorld& World,
-	const TArray<FPersonHandle>& Attackers)
-{
-	FGod* God = World.GetGods().Find(GodHandle);
-	if (!God) { return EExpulsionResult::NoSuchGod; }
-
-	if (!IsUnlocked(Kind, World)) { return EExpulsionResult::NotUnlocked; }
-
-	const FOuterGodParams& Params = World.OuterGodParams;
-
-	switch (Kind)
-	{
-	case EExpulsion::Banish:
-	{
-		// ⚠️⚠️ **原先驱逐的是"站在地上"的神**，天上的星辰不必赶 ——
-		//    ⭐ 2026-09-19 神不再落地，"站在地上"这个条件**没有了对象**。
-		//
-		//   ⏳ 用户 2026-09-19：「驱逐这个先不管」——
-		//      ⚠️ 所以这里**没有重新设计**，只做了最小改动：把条件改判**星辰**，
-		//         也就是"它已经到了"。⭐ 否则这个分支会永远返回「位置不对」，
-		//         而它花的是「犹格之力整局九次」——⚠️⚠️ 一条主线机制
-		//         就那样**不报错地关掉**了，正是这个项目栽过很多次的坑。
-		//   ⚠️ 真正该定的是「神只能在天上时，驱逐还意味着什么」。
-		if (God->Presence != EGodPresence::Star)
-		{
-			return EExpulsionResult::WrongPresence;
-		}
-
-		// 犹格之力（整局九次）2026-10-25 删了（Q-043：犹格不再直接动手）；驱逐降临以后怎么走以后和外神降临一起重做
-
-		// ⭐⭐ 推回场外 —— ⚠️⚠️ **它会回来**（2026-09-05 用户定）。
-		//    这不是驱逐失败，是这个机制的形状：
-		//    ⭐ 前期你赶得走它一次，但赶不掉它。
-		God->Presence = EGodPresence::Beyond;
-		++God->BanishCount;
-
-		const float Distance = God->GetPantheonDistance();
-		if (Distance > KINDA_SMALL_NUMBER)
-		{
-			God->PantheonPosition *= (Params.BanishDistance / Distance);
-		}
-		else
-		{
-			// ⚠️ 正好落在原点上 —— ⭐ 给一个确定的方向，别留个零向量
-			//    （零向量会让它**永远到达**，每回合触发一次降临）
-			God->PantheonPosition = FVector(Params.BanishDistance, 0.0f, 0.0f);
-		}
-
-		return EExpulsionResult::Done;
-	}
-
-	// ⚠️⚠️ **没有「杀死一位神」这个手段** —— ⭐ 驱逐赶得走它，但赶不掉它。
-	//    ⏳ 神会死，但会是另一套设计。🔗 已关的挂起
-
-	case EExpulsion::Intercept:
-	{
-		// ⭐⭐ 拦截 = **在地球外解决** —— ⚠️ 所以它必须还在场外
-		if (God->Presence != EGodPresence::Beyond)
-		{
-			return EExpulsionResult::WrongPresence;
-		}
-
-		if (Attackers.Num() == 0) { return EExpulsionResult::NoAttackers; }
-
-		// ⚠️ 2026-09-27（ER-6-11d d1-d）：打神挂起（Q-044）—— 旧的「临时场外替身 + 3v3 演算器」随演算器退役删除；
-		//    以后做星空地图，照地面战斗的准则打（用户定）。现在拦截不开打。
-		(void)GodHandle;
-		UE_LOG(LogTemp, Log, TEXT("[XW] Intercepted %s: god fights on hold (Q-044, waiting for the star map); no fight this time"), *God->Name);
-		return EExpulsionResult::Suspended;
-	}
-
-	default:
-		return EExpulsionResult::WrongPresence;
-	}
-}
-
 
 
 } // namespace XWOuterGods

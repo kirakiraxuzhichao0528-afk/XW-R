@@ -32,7 +32,6 @@ class UMaterialInstanceDynamic;
  */
 namespace XWFisheye
 {
-	XW_API float GetStrength();
 	XW_API void SetStrength(float K);
 	XW_API FVector2D DisplayToRender(const FVector2D& Px, const FVector2D& ViewSize);
 	XW_API FVector2D RenderToDisplay(const FVector2D& Px, const FVector2D& ViewSize);

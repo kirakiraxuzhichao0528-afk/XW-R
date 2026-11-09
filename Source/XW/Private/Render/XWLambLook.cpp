@@ -55,7 +55,6 @@ namespace
 namespace XWFisheye
 {
 	static float GStrength = 0.0f;
-	float GetStrength() { return GStrength; }
 	void SetStrength(float K) { GStrength = FMath::Max(0.0f, K); }
 	FVector2D DisplayToRender(const FVector2D& Px, const FVector2D& ViewSize)
 	{

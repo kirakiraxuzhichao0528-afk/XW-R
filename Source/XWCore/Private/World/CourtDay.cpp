@@ -19,9 +19,4 @@ FCalendar GetCalendarOfTurn(const FXWWorld& World, int32 Turn)
 	return C;
 }
 
-FCalendar GetCalendar(const FXWWorld& World)
-{
-	return GetCalendarOfTurn(World, World.GetCurrentTurn());
-}
-
 } // namespace XWCourtDay

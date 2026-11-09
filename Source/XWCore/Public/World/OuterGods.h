@@ -175,64 +175,8 @@ struct FOuterGodParams
 	int32 NearBandCount = 3;
 	float NearBandMinDistance = 30.0f;
 	float NearBandMaxDistance = 70.0f;
-
-	/** ⚠️ 被驱逐后被推回到多远 —— ⭐ 它**会回来** */
-	float BanishDistance = 200.0f;
-
-
-	// --- 动手 -----------------------------------------------------------
-
-	/** ⭐⭐ 要几位准神才能在**地球外拦截**（⏳ 占位） */
-	int32 QuasiGodsToIntercept = 3;
-
 };
 
-
-
-
-/**
- * ⭐ 动手方式 —— ⚠️ 它们**不是并列的**，是随实力解锁的两档。
- *
- * ⚠️⚠️ **没有「杀死一位神」这一档** —— ⏳ 神会死，但会是另一套设计。🔗 已关的挂起
- */
-enum class EExpulsion : uint8
-{
-	/** ⭐ 驱逐：推回场外。⚠️ 要花犹格之力，⚠️⚠️ 而且它会回来 */
-	Banish = 0,
-
-	/** ⭐⭐ 拦截：还在场外时就在地球外解决 */
-	Intercept,
-
-	Num
-};
-
-
-/** ⚠️ 失败要说清楚是**哪一种**失败 —— ⭐ 一个 false 说明不了任何事 */
-enum class EExpulsionResult : uint8
-{
-	Done = 0,
-
-	/** ⚠️ 没有这位神 */
-	NoSuchGod,
-
-	/** 打神挂起（Q-044：以后做星空地图，照地面战斗准则）—— 拦截现在不开打 */
-	Suspended,
-
-	/** ⚠️ 实力不够 —— ⭐ 准神数量没到门槛 */
-	NotUnlocked,
-
-	/** ⚠️ 它现在不在能被这么处置的位置上（比如对场外的神用"消灭"） */
-	WrongPresence,
-
-	/** ⚠️ 没带人去 —— ⭐ 消灭与拦截**要真打一场**（M7.5） */
-	NoAttackers,
-
-	/** ⚠️⚠️ **打输了** —— ⭐ 神还站在那儿（M7.5） */
-	AttackFailed,
-
-
-	Num
-};
 
 
 
@@ -274,34 +218,5 @@ namespace XWOuterGods
 
 
 
-	/** ⭐ 场上现在有几位准神 —— 三档解锁看它 */
-	XWCORE_API int32 CountQuasiGods(const FXWWorld& World);
-
-	/** ⭐ 这种动手方式现在解锁了吗（⚠️ 只看实力，不看具体那位神） */
-	XWCORE_API bool IsUnlocked(EExpulsion Kind, const FXWWorld& World);
-
-	/**
-	 * ⭐⭐ 对一位外神动手。
-	 *
-	 * ⚠️ 驱逐会**花掉一次犹格之力**并**产生响动**；
-	 *    ⭐⭐ 而且它只是被推回场外 —— **它会回来**。
-	 *
-	 * ⭐⭐ **拦截要真打一场**（M7.5，2026-09-07）——
-	 *    ⚠️⚠️ 在此之前它是**假的**：直接置为陨落，⭐ 一场仗都不用打。
-	 *
-	 * ```
-	 * 拦截 Intercept  ⭐⭐ **抽象战**（用户定：甲）—— 地球外没有格子，
-	 *                    ⚠️ 所以造一个**临时的场外替身**（Phantom），打完就撤。
-	 *                    ⭐ 它不落地、不占格，打完就撤
-	 * ```
-	 *
-	 * ⭐ 打赢了 → **弑神者 = 打出最后一击的那个人**（用户认可）——
-	 *    ⚠️ 那 1/3 神性第一次真的发得出去（`ReleaseOnFall` 的 `Slayer` 参数
-	 *       从 M6.7 起就留着，⭐ 而**没有任何生产代码传过它**）。
-	 *
-	 * @param Attackers ⚠️ 消灭 / 拦截**必须**带人；⭐ 驱逐不用。
-	 */
-	XWCORE_API EExpulsionResult Expel(FGodHandle God, EExpulsion Kind, FXWWorld& World,
-		const TArray<FPersonHandle>& Attackers = TArray<FPersonHandle>());
 
 }
