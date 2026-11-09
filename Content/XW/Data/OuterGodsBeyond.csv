@@ -1,0 +1,12 @@
+# 外层外的外神（2.0 落地 B9-3；系统卡 YOG.OuterGods）。一位一行；它们是神（FGod，开局在场外 Beyond），不进 Pathways.csv、没有信徒、没有途径、不参与理性池（汇总第 37 条）
+# 来的先后：每局按星空谱的随机坐标排，离得近的先来（用户 11-08 照甲），表里不写顺序
+# Harm 在地上每年怎么祸害：Disaster 唤醒灾害 · Burn 绿焰烧城（毁楼、死人）· Spawn 不断生怪物 · Madness 看见真相发疯（城的民心落到最低一档）
+# Radius 祸害几格以内；PerYear 每年祸害几座城（Spawn 是生几只）；SpawnSpecies 生什么怪（Monsters.csv）；Strength 神战里的强度，单位「一位天使」；OmenYears 落地前几年开始有征兆（空 = OuterGods.OmenYearsDefault）；Unit 神战星空那一层里它是哪一行怪物（Monsters.csv，B9-5 加）
+# 数全是占位（数据草稿 B9，2026-11-08），B10 校准
+Id,Harm,Radius,PerYear,SpawnSpecies,Strength,OmenYears,Unit
+Outer.Ghroth,Disaster,4,2,,4.5,10,Monster.Outer.Ghroth
+Outer.Tulzscha,Burn,4,2,,5,10,Monster.Outer.Tulzscha
+Outer.Tsathoggua,Spawn,4,2,Monster.RootPython,5,10,Monster.Outer.Tsathoggua
+Outer.Daoloth,Madness,4,2,,5,10,Monster.Outer.Daoloth
+Outer.UbboSathla,Spawn,4,3,Monster.BroodMother,5.5,10,Monster.Outer.UbboSathla
+Outer.Abhoth,Spawn,4,3,Monster.MossBear,5.5,10,Monster.Outer.Abhoth

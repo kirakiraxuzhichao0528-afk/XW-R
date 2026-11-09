@@ -236,6 +236,10 @@ struct FGod
 
 	/** ⭐ 被驱逐过几次 —— ⏳ 将来可以让它一次比一次难谈 */
 	int32 BanishCount = 0;
+	/** 外层外的外神：`OuterGodsBeyond.csv` 的 Id（旧日、犹格是空的；2.0 落地 B9-3） */
+	FName OuterId;
+	/** 第几批（6 位轮完、莎布还在就从头再来一批，强度上浮；B9-4） */
+	int32 OuterRound = 0;
 
 	/**
 	 * ⚠️⚠️ 它陨落时的神性**已经释放过了**（M6.7-3）。
@@ -313,6 +317,8 @@ struct FGod
 			&& State != EGodState::Fallen;
 	}
 	bool IsAlive() const { return State != EGodState::Fallen; }
+	/** 外层外的外神（`OuterGodsBeyond.csv` 一行；2.0 落地 B9-3）：没有途径、信徒，不参与理性池 */
+	bool IsBeyondOuter() const { return !OuterId.IsNone(); }
 
 	/** 有没有理智：理性到了理智线（`Reason.SanityLine`，所有神一样，2026-11-07 用户定，世界构造第四节；取代原来的清醒度 = 理性 ÷ 神性） */
 	bool IsLucid(float SanityLine) const { return Reason >= SanityLine; }
@@ -347,6 +353,8 @@ struct FGod
 		Ar << God.bDivinityReleased;   // ⭐ 神性释放过了（M6.7）
 		Ar << God.BaseCap;             // 出生上限（第一版落地 L5a-2）—— 147 → 148
 		Ar << God.ReasonFromYog;       // 从犹格文明的人身上拿到的理性（第一版落地 L5c）—— 150 → 151
+		Ar << God.OuterId;             // 外层外的外神（2.0 落地 B9-3）—— 187 → 188
+		Ar << God.OuterRound;
 
 		// ⚠️⚠️ XY-4（2026-09-21）：呓语投影格 —— ⭐ SaveStateVersion 8 → 9
 		return Ar;

@@ -1,6 +1,8 @@
 ﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/OuterGods.h"
+
+#include "Core/XWData.h"
 #include "Core/XWParams.h"
 #include "World/ReasonPool.h"
 #include "World/Era.h"
@@ -43,13 +45,77 @@ const TCHAR* GetBarrierLiftReasonName(EBarrierLiftReason Reason)
 	}
 }
 
+const TCHAR* GetOuterHarmId(EOuterHarm Harm)
+{
+	switch (Harm)
+	{
+	case EOuterHarm::Disaster: return TEXT("Disaster");
+	case EOuterHarm::Burn:     return TEXT("Burn");
+	case EOuterHarm::Spawn:    return TEXT("Spawn");
+	case EOuterHarm::Madness:  return TEXT("Madness");
+	default:                   return TEXT("Unknown");
+	}
+}
+
+namespace
+{
+	TArray<FOuterGodDef>& BeyondStorage() { static TArray<FOuterGodDef> S; return S; }
+	bool& BeyondLoaded() { static bool b = false; return b; }
+
+	void LoadBeyond(TArray<FString>& OutErrors)
+	{
+		static const TArray<FString> Required = { TEXT("Id"), TEXT("Harm"), TEXT("Radius"), TEXT("PerYear"), TEXT("SpawnSpecies"), TEXT("Strength"), TEXT("OmenYears"), TEXT("Unit") };
+		FXWCsvTable T;
+		XWData::LoadCsv(TEXT("OuterGodsBeyond.csv"), Required, T, OutErrors);
+		auto C = [&T](const TCHAR* Name) { return T.FindColumn(Name); };
+		TArray<FOuterGodDef> Out;
+		TSet<FName> Seen;
+		for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+		{
+			const int32 Before = OutErrors.Num();
+			FOuterGodDef D;
+			D.Id = FName(*T.Get(Row, C(TEXT("Id"))));
+			XWData::ParseEnumCell(T, Row, TEXT("Harm"), &GetOuterHarmId, D.Harm, OutErrors);
+			XWData::ParseIntOrZero(T, Row, C(TEXT("Radius")), D.Radius, OutErrors);
+			XWData::ParseIntOrZero(T, Row, C(TEXT("PerYear")), D.PerYear, OutErrors);
+			D.SpawnSpecies = FName(*T.Get(Row, C(TEXT("SpawnSpecies"))));
+			XWData::ParseFloatOrZero(T, Row, C(TEXT("Strength")), D.Strength, OutErrors);
+			XWData::ParseIntOrZero(T, Row, C(TEXT("OmenYears")), D.OmenYears, OutErrors);
+			D.Unit = FName(*T.Get(Row, C(TEXT("Unit"))));
+			if (OutErrors.Num() != Before) { continue; }
+			if (D.Id.IsNone() || Seen.Contains(D.Id)) { OutErrors.Add(T.Where(Row, TEXT("Id")) + TEXT(" empty or duplicate")); continue; }
+			if (D.Strength <= 0.0f || D.Radius < 0 || D.PerYear < 0) { OutErrors.Add(T.Where(Row, TEXT("Strength")) + TEXT(" Strength must be > 0, Radius / PerYear >= 0")); continue; }
+			if (D.Harm == EOuterHarm::Spawn && D.SpawnSpecies.IsNone()) { OutErrors.Add(T.Where(Row, TEXT("SpawnSpecies")) + TEXT(" Spawn needs SpawnSpecies")); continue; }
+			Seen.Add(D.Id);
+			Out.Add(MoveTemp(D));
+		}
+		BeyondStorage() = MoveTemp(Out);
+		BeyondLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GBeyondTable(TEXT("OuterGodsBeyond"), [](TArray<FString>& OutErrors) { LoadBeyond(OutErrors); });
+}
+
 namespace XWOuterGods
 {
+
+const TArray<FOuterGodDef>& GetBeyondDefs()
+{
+	if (!BeyondLoaded()) { TArray<FString> Errors; LoadBeyond(Errors); XWData::LogErrors(TEXT("OuterGodsBeyond"), Errors); }
+	return BeyondStorage();
+}
+
+const FOuterGodDef* FindBeyondDef(FName Id)
+{
+	for (const FOuterGodDef& D : GetBeyondDefs()) { if (D.Id == Id) { return &D; } }
+	return nullptr;
+}
+
 
 bool Arrive(FGodHandle GodHandle, FXWWorld& World)
 {
 	FGod* God = World.GetGods().Find(GodHandle);
-	if (!God || God->Presence != EGodPresence::Beyond) { return false; }
+	if (!God || God->Presence != EGodPresence::Beyond || God->IsBeyondOuter()) { return false; }
 
 	// 屏障立着、撤了都只挂到天上（用户定：神不落地）；交涉 2026-11-07 删（D1-3，世界构造第十三节）
 	God->Presence = EGodPresence::Star;
@@ -164,6 +230,7 @@ int32 TickApproach(FXWWorld& World)
 		FGod* God = World.GetGods().Find(Handle);
 		if (!God || God->Presence != EGodPresence::Beyond) { continue; }
 		if (!God->IsAlive()) { continue; }
+		if (God->IsBeyondOuter()) { continue; }   // 外层外的外神不走旧的逼近（B9-4 改成外层开口后排队来）
 
 		const float Distance = God->GetPantheonDistance();
 

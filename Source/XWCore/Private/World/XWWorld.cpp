@@ -660,6 +660,24 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 		Gods.AddGod(MoveTemp(Yog));
 	}
 
+	// 外层外的外神（2.0 落地 B9-3，`OuterGodsBeyond.csv`）：开局在场外，不挂途径、不给信徒、理性不从池子取（不进池子）；
+	// 神性 = 强度 × `OuterGods.DivinityPerStrength`；外层开口后按星空谱远近排队来（B9-4）
+	TArray<FGodHandle> BeyondOuter;
+	for (const FOuterGodDef& Def : XWOuterGods::GetBeyondDefs())
+	{
+		FGod God;
+		FString Short = Def.Id.ToString();
+		Short.RemoveFromStart(TEXT("Outer."));
+		God.Name = XWText::Str(*FString::Printf(TEXT("OuterGods.%s.Name"), *Short));
+		God.State = EGodState::Outer;
+		God.Presence = EGodPresence::Beyond;
+		God.Divinity = Def.Strength * XWParams::Get<FOuterArrivalParams>().DivinityPerStrength;
+		God.BaseCap = God.Divinity;
+		God.OuterId = Def.Id;
+		God.OuterRound = 1;
+		BeyondOuter.Add(Gods.AddGod(MoveTemp(God)));
+	}
+
 	// ⏳ 直开局：把前 N 位拉到天上并绑给文明（⚠️ 只服务于测试与调试）
 	int32 OnField = 0;
 	if (bBindToCivilizations)
@@ -715,7 +733,9 @@ void FXWWorld::CreatePantheon(bool bBindToCivilizations)
 	//       按顺序的话每局最先到的都是克苏鲁，星图又退化成背景图了。
 	{
 		TArray<FGodHandle> Offstage;
-		for (FGodHandle Handle : All)
+		TArray<FGodHandle> Candidates = All;
+		Candidates.Append(BeyondOuter);   // 外层外的外神也摆到星图之外（B9-3：离得近的先来）
+		for (FGodHandle Handle : Candidates)
 		{
 			const FGod* God = Gods.Find(Handle);
 			if (God && God->Presence == EGodPresence::Beyond)

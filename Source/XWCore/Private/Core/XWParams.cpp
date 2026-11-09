@@ -39,6 +39,7 @@
 #include "World/Experience.h"
 #include "World/Aging.h"
 #include "World/Era.h"
+#include "World/OuterGods.h"
 #include "World/Authority.h"
 #include "World/Edicts.h"
 #include "World/Memorials.h"
@@ -738,6 +739,11 @@ namespace
 		V.Field(TEXT("GodsQuasiCount"), P.GodsQuasiCount);
 	}
 
+	void Visit(FOuterArrivalParams& P, FXWParamVisitor& V)
+	{
+		V.Field(TEXT("DivinityPerStrength"), P.DivinityPerStrength);
+	}
+
 	void Visit(FAgingParams& P, FXWParamVisitor& V)
 	{
 		V.Field(TEXT("TurnsPerYear"), P.TurnsPerYear);
@@ -1329,6 +1335,7 @@ namespace
 			MakeEntry<FExperienceParams>(TEXT("Experience")),
 			MakeEntry<FAgingParams>(TEXT("Aging")),
 			MakeEntry<FEraParams>(TEXT("Era")),
+			MakeEntry<FOuterArrivalParams>(TEXT("OuterGods")),
 			MakeEntry<FAuthorityParams>(TEXT("Authority")),
 			MakeEntry<FEdictParams>(TEXT("Edicts")),
 			MakeEntry<FMemorialParams>(TEXT("Memorials")),
@@ -1540,6 +1547,7 @@ XW_DEFINE_PARAMS(FAIParams)
 XW_DEFINE_PARAMS(FExperienceParams)
 XW_DEFINE_PARAMS(FAgingParams)
 XW_DEFINE_PARAMS(FEraParams)
+XW_DEFINE_PARAMS(FOuterArrivalParams)
 XW_DEFINE_PARAMS(FAuthorityParams)
 XW_DEFINE_PARAMS(FEdictParams)
 XW_DEFINE_PARAMS(FMemorialParams)

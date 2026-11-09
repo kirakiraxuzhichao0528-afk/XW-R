@@ -180,8 +180,48 @@ struct FOuterGodParams
 
 
 
+/** 外层外的外神在地上怎么祸害（`OuterGodsBeyond.csv` 的 Harm；2.0 落地 B9-3） */
+enum class EOuterHarm : uint8
+{
+	Disaster = 0,   // 唤醒灾害（格赫罗斯）
+	Burn,           // 绿焰烧城：毁楼、死人（图尔兹查）
+	Spawn,          // 不断生怪物（撒托古亚、乌波-萨斯拉、阿布霍斯）
+	Madness,        // 看见真相发疯：城的民心落到最低一档（道罗斯）
+
+	Num
+};
+
+XWCORE_API const TCHAR* GetOuterHarmId(EOuterHarm Harm);
+
+/** 外层外的外神一行（`OuterGodsBeyond.csv`；2.0 落地 B9-3） */
+struct FOuterGodDef
+{
+	FName Id;
+	EOuterHarm Harm = EOuterHarm::Spawn;
+	int32 Radius = 4;
+	int32 PerYear = 2;
+	FName SpawnSpecies;
+	/** 神战里的强度，单位「一位天使」 */
+	float Strength = 5.0f;
+	/** 落地前几年开始有征兆；0 = `OuterGods.OmenYearsDefault` */
+	int32 OmenYears = 0;
+	/** 神战星空那一层里它是哪一行怪物（B9-5） */
+	FName Unit;
+};
+
+/** 外层外的外神（`Params.csv` 的 OuterGods 段；2.0 落地 B9） */
+struct FOuterArrivalParams
+{
+	/** 造神时的神性 = 强度 × 这个数（强度 5 = 旧日中档 6300） */
+	float DivinityPerStrength = 1260.0f;
+};
+
 namespace XWOuterGods
 {
+	/** 外层外的外神表（`OuterGodsBeyond.csv`） */
+	XWCORE_API const TArray<FOuterGodDef>& GetBeyondDefs();
+	XWCORE_API const FOuterGodDef* FindBeyondDef(FName Id);
+
 	/**
 	 * ⭐⭐ 一回合的逼近结算：场外的神朝原点走，走到了就降临。
 	 *

@@ -458,6 +458,7 @@ Memorials,WillLegitimacyMid,50,他心里的王：名分以这个为中（L9c-E1 
 Memorials,DelegateCloseAffection,40,代批：近臣对上奏的人喜爱到这么多（或恋人、配偶、结义）算亲近（L9c-E1 从代码挪来，数不变）
 Era,EntryCount,3,世界上有几个人升到序列表 OpensEra 写的那一阶就进那个时代（古典、蒸汽；累计，升过的人死了也算；第一版落地 L2d 用户定，原来是第一个人）
 Era,GodsQuasiCount,3,世界上同时活着几位准神就进众神时代（主角禁制解开后算、亚当救出后算；2.0 落地 B9-1）
+OuterGods,DivinityPerStrength,1260,外层外的外神造神时的神性 = 强度 × 这个数（强度 5 = 旧日中档 6300；2.0 落地 B9-3，占位）
 Aging,TurnsPerYear,1,几回合长一岁：一回合一年（2.0 落地 B0-1，世界构造第四节第三轮；原来一回合一个月）
 Aging,TurnsPerCourt,5,几回合一朝：五年一次临世（2.0 落地 B0-1；第 1、6、11…… 回合，第一朝开局就开）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）

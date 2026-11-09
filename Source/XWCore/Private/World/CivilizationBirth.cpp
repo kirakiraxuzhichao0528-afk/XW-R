@@ -478,7 +478,7 @@ static bool CanBeBelieved(const FGod* God)
 {
 	// ⚠️ 场外的神信不了 —— ⭐ 它还没到。
 	//    ⚠️ 犹格也不算无主（它是玩家自己）—— 那条挡在 `IsUnclaimed()` 里。
-	return God && God->IsUnclaimed() && God->Presence != EGodPresence::Beyond;
+	return God && God->IsUnclaimed() && God->Presence != EGodPresence::Beyond && !God->IsBeyondOuter();   // 外层外的外神没有信徒（B9-3）
 }
 
 // ---------------------------------------------------------------------------
