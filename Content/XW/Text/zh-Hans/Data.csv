@@ -1723,3 +1723,23 @@ RelationKinds.Office.Marshal.Name,元帅
 RelationKinds.Office.General.Name,将军
 RelationKinds.Office.Governor.Name,总督
 RelationKinds.Office.Envoy.Name,使节
+# 机构每年办的事（2.0 落地 B7-4）
+InstitutionDuties.Duty.CapitalLabor.Name,首都派工
+InstitutionDuties.Duty.CapitalBuild.Name,首都营建
+InstitutionDuties.Duty.Preach.Name,传教
+InstitutionDuties.Duty.Explore.Name,探索
+InstitutionDuties.Duty.Accounts.Name,对账
+InstitutionDuties.Duty.PaySalaries.Name,发俸
+InstitutionDuties.Duty.PromotionOrder.Name,排晋升先后
+InstitutionDuties.Duty.SeekNeighbors.Name,寻访邻国
+InstitutionDuties.Duty.Envoys.Name,派驻使节
+InstitutionDuties.Duty.Evaluate.Name,考绩
+InstitutionDuties.Duty.FillVacancies.Name,补缺
+InstitutionDuties.Duty.Garrison.Name,驻守
+InstitutionDuties.Duty.Drill.Name,练兵
+InstitutionDuties.Duty.RecommendGenerals.Name,荐将
+InstitutionDuties.Duty.Trials.Name,审案
+InstitutionDuties.Duty.Inspect.Name,巡察
+InstitutionDuties.Duty.Impeach.Name,弹劾
+InstitutionDuties.Duty.Watch.Name,监视
+InstitutionDuties.Duty.TreasonReport.Name,密报

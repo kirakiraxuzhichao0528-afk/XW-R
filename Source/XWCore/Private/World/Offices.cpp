@@ -353,6 +353,7 @@ namespace
 	}
 
 	struct FPickerRegistrar { FPickerRegistrar() { XWGovernor::SetGovernorPicker(&PickGovernor); } } GPicker;
+	struct FDoerRegistrar { FDoerRegistrar() { XWInstitutions::SetDoerResolver(&GetHead); } } GDoer;   // 机构每年办事由主事办（B7-4）
 
 	/** 这个人该告老了：岁数到了寿命的 `Regime.RetireLifeShare`（超凡者按各自寿命比例） */
 	bool ShouldRetire(const FXWWorld& World, FPersonHandle H, const FPerson& P)

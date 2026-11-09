@@ -2213,7 +2213,8 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 		XW_TICK(XWBonds::TickYearBonds(*this));   // 人际：身份线
 		XW_TICK(XWFamily::TickYear(*this));   // 家族：配对、离婚（第 2 步 2b；身份线之后：今年刚成的恋人今年就能配）
 		XW_TICK(XWBuildingPosts::TickYear(*this));   // 建筑岗位：朝见、方尖碑信仰场所（3d-4）
-		XW_TICK(XWOffices::TickYear(*this));   // 政体职位：储君与禅让、三级补满（5g）
+		XW_TICK(XWOffices::TickYear(*this));   // 官职：告老、补缺（2.0 落地 B7-3）
+		XW_TICK(XWInstitutions::TickYear(*this));   // 机构每年办事：审计院巡察……（B7-4）
 		XW_TICK(XWFactions::TickYear(*this));   // 派系：谁入、头领、空了的散（L3d-5；职位之后）
 		XW_TICK(XWLoyalty::TickYearPacify(*this));   // 攻下的城：怀柔、教化在管的结算（5k）
 		XW_TICK(XWRevenue::TickYear(*this));   // 上交：档的人心、年账翻页并发「年账」（L4；奏章之前，年终奏报读它）

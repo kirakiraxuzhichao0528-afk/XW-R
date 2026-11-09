@@ -167,4 +167,60 @@ void TickTurn(FXWWorld& World)
 	}
 }
 
+namespace
+{
+	struct FDutyRow { FName Institution; FName Duty; int32 Count = 1; };
+	TArray<FDutyRow>& DutyRows() { static TArray<FDutyRow> A; return A; }
+	bool& DutiesLoaded() { static bool b = false; return b; }
+	TMap<FName, FDutyHandler>& Handlers() { static TMap<FName, FDutyHandler> M; return M; }
+	FDoerResolver& Resolver() { static FDoerResolver R = nullptr; return R; }
+
+	void LoadDuties(TArray<FString>& OutErrors)
+	{
+		TArray<FDutyRow> Out;
+		FXWCsvTable T;
+		if (XWData::LoadCsv(TEXT("InstitutionDuties.csv"), { TEXT("Institution"), TEXT("Duty"), TEXT("Count") }, T, OutErrors))
+		{
+			for (int32 Row = 0; Row < T.Rows.Num(); ++Row)
+			{
+				FDutyRow& D = Out.AddDefaulted_GetRef();
+				D.Institution = FName(T.Get(Row, T.FindColumn(TEXT("Institution"))));
+				D.Duty = FName(T.Get(Row, T.FindColumn(TEXT("Duty"))));
+				D.Count = FCString::Atoi(*T.Get(Row, T.FindColumn(TEXT("Count"))));
+				if (D.Institution != TEXT("Assignee") && !Rows().ContainsByPredicate([&D](const FInstitutionDef& X) { return X.Id == D.Institution; })) { OutErrors.Add(T.Where(Row, TEXT("Institution")) + TEXT(" unknown institution")); }
+				XWData::Text(TEXT("InstitutionDuties"), D.Duty.ToString(), TEXT("Name"), &OutErrors);
+			}
+		}
+		DutyRows() = MoveTemp(Out);
+		DutiesLoaded() = true;
+	}
+
+	FXWDataTableRegistrar GDuties(TEXT("InstitutionDuties"), [](TArray<FString>& OutErrors) { Ensure(); LoadDuties(OutErrors); });
+}
+
+void RegisterDuty(FName Duty, FDutyHandler Handler) { Handlers().Add(Duty, Handler); }
+void SetDoerResolver(FDoerResolver InResolver) { Resolver() = InResolver; }
+
+void TickYear(FXWWorld& World)
+{
+	if (!DutiesLoaded()) { TArray<FString> E; LoadDuties(E); XWData::LogErrors(TEXT("InstitutionDuties"), E); }
+	if (!Resolver()) { return; }
+	TArray<FCivilizationHandle> Civs;
+	World.GetEntities().ForEachCivilization([&Civs](FCivilizationHandle H, const FCivilization&) { Civs.Add(H); });
+	for (FCivilizationHandle Civ : Civs)
+	{
+		if (!World.GetCities().GetCapitalOf(Civ).IsSet()) { continue; }
+		TSet<FName> Done;
+		for (const FDutyRow& D : DutyRows())   // 表序：确定
+		{
+			const FDutyHandler* H = Handlers().Find(D.Duty);
+			if (!H || Done.Contains(D.Duty) || D.Institution == TEXT("Assignee") || !IsFounded(World, Civ, D.Institution)) { continue; }
+			const FPersonHandle Doer = Resolver()(World, Civ, D.Institution);
+			if (!Doer.IsSet()) { continue; }   // 机构立了没人：这件事今年没人办
+			Done.Add(D.Duty);
+			(*H)(World, Civ, Doer, D.Count);
+		}
+	}
+}
+
 } // namespace XWInstitutions

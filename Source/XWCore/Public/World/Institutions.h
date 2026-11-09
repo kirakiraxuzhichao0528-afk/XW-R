@@ -60,4 +60,16 @@ namespace XWInstitutions
 
 	/** 每回合：解锁了、没立、没被接替的机构立起来（衙门随星建成）；本国朝廷的组织补上 */
 	XWCORE_API void TickTurn(FXWWorld& World);
+
+	// --- 每年办事（B7-4，`InstitutionDuties.csv`） ---
+
+	/** 办一件事：Doer 是机构办事的人，Count 是表里一年办几件 */
+	using FDutyHandler = void (*)(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count);
+	/** 机构办事的人是谁（官职那边登记：主事，空缺时品最高的官；机构不回头调官职） */
+	using FDoerResolver = FPersonHandle (*)(const FXWWorld& World, FCivilizationHandle Civ, FName Institution);
+	XWCORE_API void RegisterDuty(FName Duty, FDutyHandler Handler);
+	XWCORE_API void SetDoerResolver(FDoerResolver Resolver);
+
+	/** 每年：各国立着的机构把表里的事办了（只办登记了办法的；没人办就不办） */
+	XWCORE_API void TickYear(FXWWorld& World);
 }

@@ -1,6 +1,8 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "World/Memorials.h"
+#include "World/Institutions.h"
+#include "Algo/StableSort.h"
 #include "World/Commands.h"
 
 #include "Core/XWData.h"
@@ -402,6 +404,21 @@ namespace
 	}
 
 	/** 这本奏章是不是这座城递上来的（上奏的人住在那座城，或说的是那座城的城主） */
+	void Inspect(FXWWorld& World, FCivilizationHandle Civ, FCityHandle City, FPersonHandle Inspector);
+
+	/** 审计院每年巡察（2.0 落地 B7-4）：首都以外的城，按去年贪得多的先查，同样多的按登记序；一年查 Count 座 */
+	void InspectDuty(FXWWorld& World, FCivilizationHandle Civ, FPersonHandle Doer, int32 Count)
+	{
+		TArray<FCityHandle> Cities;
+		World.GetCities().GetCitiesOf(Civ, Cities);
+		Cities.RemoveAll([&World](FCityHandle C) { const FCity* X = World.GetCities().Find(C); return !X || X->bIsCapital; });
+		auto GraftOf = [&World](FCityHandle C) { const FCityRevenue* L = XWRevenue::Find(World, C); return L ? L->LastGraft.Get(EYieldType::Gold) : 0.0f; };
+		Algo::StableSortBy(Cities, [&GraftOf](FCityHandle C) { return -GraftOf(C); });
+		for (int32 I = 0; I < FMath::Min(Count, Cities.Num()); ++I) { Inspect(World, Civ, Cities[I], Doer); }
+	}
+
+	struct FDutyRegistrar { FDutyRegistrar() { XWInstitutions::RegisterDuty(TEXT("Duty.Inspect"), &InspectDuty); } } GInspectDuty;
+
 	bool FromCity(const FXWWorld& World, const FMemorial& M, FCityHandle City)
 	{
 		const FPerson* A = World.GetEntities().FindPerson(M.Author);

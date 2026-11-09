@@ -1536,3 +1536,23 @@ RelationKinds.Office.Marshal.Name,元帥
 RelationKinds.Office.General.Name,将軍
 RelationKinds.Office.Governor.Name,総督
 RelationKinds.Office.Envoy.Name,使節
+# 机构每年办的事（2.0 落地 B7-4）
+InstitutionDuties.Duty.CapitalLabor.Name,首都の割り振り
+InstitutionDuties.Duty.CapitalBuild.Name,首都の造営
+InstitutionDuties.Duty.Preach.Name,布教
+InstitutionDuties.Duty.Explore.Name,探索
+InstitutionDuties.Duty.Accounts.Name,帳合わせ
+InstitutionDuties.Duty.PaySalaries.Name,俸給の支払い
+InstitutionDuties.Duty.PromotionOrder.Name,昇進の順番
+InstitutionDuties.Duty.SeekNeighbors.Name,隣国の探訪
+InstitutionDuties.Duty.Envoys.Name,使節の派遣
+InstitutionDuties.Duty.Evaluate.Name,考課
+InstitutionDuties.Duty.FillVacancies.Name,欠員補充
+InstitutionDuties.Duty.Garrison.Name,駐屯
+InstitutionDuties.Duty.Drill.Name,練兵
+InstitutionDuties.Duty.RecommendGenerals.Name,将の推挙
+InstitutionDuties.Duty.Trials.Name,審理
+InstitutionDuties.Duty.Inspect.Name,巡察
+InstitutionDuties.Duty.Impeach.Name,弾劾
+InstitutionDuties.Duty.Watch.Name,監視
+InstitutionDuties.Duty.TreasonReport.Name,密告

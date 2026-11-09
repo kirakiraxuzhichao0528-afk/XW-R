@@ -357,6 +357,7 @@
 | `Data/GodInterests.csv` | [YOG.Gaze](GODS/神注视.md) |
 | `Data/HomeBuildSites.csv` | [LAND.Districts](ECON/建筑.md) |
 | `Data/Improvements.csv` | [LAND.Improvements](ECON/改良.md) |
+| `Data/InstitutionDuties.csv` | [LAND.Government](COURT/制度.md) |
 | `Data/Institutions.csv` | [LAND.Government](COURT/制度.md) |
 | `Data/Interests.csv` | [BASE.Network](SOCIETY/关系网络.md) |
 | `Data/LLM.csv` | [DRIVE.LLM](DRIVE/大模型.md) |
