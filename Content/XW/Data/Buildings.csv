@@ -45,7 +45,7 @@ GrandArena,Arena,2,10,Serenity 4 ; Yield.Culture 12,2,Culture 8 · Divinity 4,,3
 BardStage,Stage,1,0,Yield.Culture 8 ; KingRespectPerYear 1,1,Culture 8 · Divinity 4,,150,4,,,,Culture | Unlock.EpicAndSong
 GrandTheater,Stage,2,10,Yield.Culture 16 ; KingRespectPerYear 2,2,Culture 8 · Divinity 4,,300,8,,,,Culture | Unlock.GrandTheater
 # 减灾：测震塔、火山瞭望塔（火山 3 格内）；地震、火山两种灾害有了才有读者
-QuakeTower,QuakeTower,1,0,QuakeWarningTurns 1 ; QuakeDeathPct -50,,,,80,4,,,,Disaster | Unlock.StoneWall
+QuakeTower,QuakeTower,1,0,QuakeDeathPct -50,,,,80,4,,,,Disaster | Unlock.StoneWall
 VolcanoWatch,VolcanoWatch,1,0,VolcanoWarningTurns 1 ; VolcanoDeathPct -50,,,,80,4,,WithinFeature:Volcano,,Disaster | Unlock.StoneWall
 # 只在首都：使馆（对外差事加成给全国）、观星塔
 Embassy,Embassy,1,0,Yield.Gold 4 ; EnvoyErrandPct 20,1,Gold 4 · Divinity 4,,150,4,,,Capital,Diplomacy | Unlock.EnvoyStaff

@@ -1299,7 +1299,6 @@ ModifierEffects.CondensePieces.Name,理性の凝固で一度に増える個数
 ModifierEffects.FallenLeafPieces.Name,落ち葉の地で増える鎮め物
 ModifierEffects.FloodFoodLossPct.Name,洪水での備蓄の損失
 ModifierEffects.DroughtFoodLossPct.Name,干ばつでの備蓄の損失
-ModifierEffects.QuakeWarningTurns.Name,地震を何年前に報告に載せるか
 ModifierEffects.QuakeDeathPct.Name,地震で死ぬ人
 ModifierEffects.VolcanoWarningTurns.Name,火山の活動を何年前に報告に載せるか
 ModifierEffects.VolcanoDeathPct.Name,噴火で死ぬ人

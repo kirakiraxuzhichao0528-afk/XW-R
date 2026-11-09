@@ -88,7 +88,6 @@ CondensePieces,City,Flat
 FallenLeafPieces,Person,Flat
 FloodFoodLossPct,City,Percent
 DroughtFoodLossPct,City,Percent
-QuakeWarningTurns,City,Max
 QuakeDeathPct,City,Percent
 VolcanoWarningTurns,City,Max
 VolcanoDeathPct,City,Percent

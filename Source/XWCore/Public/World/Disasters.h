@@ -170,6 +170,7 @@ namespace XWDisasters
 	/** 这座城现在旱着没有 */
 	XWCORE_API bool IsDrought(const FXWWorld& World, FCityHandle City);
 
+	// 保留：C2 年报（活跃的火山、火山瞭望塔的「先知道」）与界面读
 	/** 这座火山现在活跃没有（B8b：活跃一年起才会喷） */
 	XWCORE_API bool IsVolcanoActive(const FXWWorld& World, int32 Tile);
 	/** 这座城会不会遇到（地形、人口条件） */

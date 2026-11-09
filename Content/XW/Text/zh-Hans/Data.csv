@@ -1390,7 +1390,6 @@ ModifierEffects.CondensePieces.Name,凝固理性一次多凝的件数
 ModifierEffects.FallenLeafPieces.Name,落叶之地多开的理性之叶
 ModifierEffects.FloodFoodLossPct.Name,洪水时存粮的损失
 ModifierEffects.DroughtFoodLossPct.Name,旱灾时存粮的损失
-ModifierEffects.QuakeWarningTurns.Name,地震提前几年进报告
 ModifierEffects.QuakeDeathPct.Name,地震死的人
 ModifierEffects.VolcanoWarningTurns.Name,火山活跃提前几年进报告
 ModifierEffects.VolcanoDeathPct.Name,火山喷发死的人
