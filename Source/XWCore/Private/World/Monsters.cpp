@@ -36,6 +36,7 @@ const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat)
 	case EMonsterHabitat::Plains:   return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Plains"));
 	case EMonsterHabitat::Hills:    return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Hills"));
 	case EMonsterHabitat::Anywhere: return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Anywhere"));
+	case EMonsterHabitat::Star:     return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Star"));
 	case EMonsterHabitat::Guardian: return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Guardian"));   // 只在探索点旁当守卫，巢穴刷不出（第一版落地 L5d，原古冢）
 	default:                        return XWText::Ptr(TEXT("Enum.EMonsterHabitat.Default"));
 	}
@@ -51,6 +52,7 @@ const TCHAR* GetMonsterHabitatId(EMonsterHabitat Value)
 	case EMonsterHabitat::Hills: return TEXT("Hills");
 	case EMonsterHabitat::Anywhere: return TEXT("Anywhere");
 	case EMonsterHabitat::Guardian: return TEXT("Guardian");
+	case EMonsterHabitat::Star: return TEXT("Star");
 	default: return TEXT("?");
 	}
 }

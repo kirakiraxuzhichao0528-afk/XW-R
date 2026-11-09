@@ -1,0 +1,49 @@
+{
+ "Name": "b9-1 降临与神战（2.0 落地 B9-2 ~ B9-5，用户 11-07 批）：甲、乙两国的神理性过了理智线成了古神；内层按时间撤去那一刻，两位古神各缠住一位旧日，剩下两位旧日降临到地上（地上两位，不到四位、世界没完），外层开口。格赫罗斯落地，地上三位。凡人编不进神战的编队（不会飞）；三位天使编队飞上星空那一层打格赫罗斯，两年内把它打死（场景把它的血压到 1500，只测结算）：它陨落、不在地上了，地上只剩两位。天使打完放回大地图。规则兜底开着：星空层的仗自动打（编队里的人照规则兜底出手）；场景直接改了神的理性，不查守恒",
+ "Systems": ["YOG.OuterGods", "BASE.Combat"],
+ "Civs": 3,
+ "RuleAI": true,
+ "Cities": [
+  { "Name": "甲城", "Civ": 0, "Tile": [10, 10] },
+  { "Name": "乙城", "Civ": 1, "Tile": [40, 25] },
+  { "Name": "丙城", "Civ": 2, "Tile": [25, 40] }
+ ],
+ "People": [
+  { "Id": "甲王", "Civ": 0, "InCity": "甲城" },
+  { "Id": "乙王", "Civ": 1, "InCity": "乙城" },
+  { "Id": "丙王", "Civ": 2, "InCity": "丙城" },
+  { "Id": "甲凡人", "Civ": 0, "Tile": [12, 10] },
+  { "Id": "甲天使一", "Civ": 0, "Tile": [12, 11], "Rank": "Angel", "Divinity": 20000 },
+  { "Id": "甲天使二", "Civ": 0, "Tile": [12, 12], "Rank": "Angel", "Divinity": 20000 },
+  { "Id": "甲天使三", "Civ": 0, "Tile": [11, 12], "Rank": "Angel", "Divinity": 20000 }
+ ],
+ "Steps": [
+  { "Do": "Governor", "City": "甲城", "Who": "甲王" },
+  { "Do": "Governor", "City": "乙城", "Who": "乙王" },
+  { "Do": "Governor", "City": "丙城", "Who": "丙王" },
+  { "Do": "SetCap", "Who": "甲天使一", "Value": 20000 },
+  { "Do": "SetCap", "Who": "甲天使二", "Value": 20000 },
+  { "Do": "SetCap", "Who": "甲天使三", "Value": 20000 },
+  { "Do": "GodReason", "Civ": 0, "Reason": 20000 },
+  { "Do": "GodReason", "Civ": 1, "Reason": 20000 },
+  { "Do": "GodStates" },
+  { "Check": "GodElder", "Civ": 0, "Is": true },
+  { "Check": "GodElder", "Civ": 1, "Is": true },
+  { "Do": "LiftBarrierByTime" },
+  { "Check": "Barrier", "Up": false, "OuterOpen": true },
+  { "Check": "OldOnes", "Bound": 2, "Descended": 2 },
+  { "Do": "EndTurn" },
+  { "Check": "GameOver", "Is": false },
+  { "Do": "OuterLand", "Outer": "Outer.Ghroth" },
+  { "Check": "Outer", "Outer": "Outer.Ghroth", "Earth": true, "Fallen": false },
+  { "Do": "GodWar", "Who": "甲王", "Outer": "Outer.Ghroth", "People": ["甲凡人"], "Expect": "CannotFly" },
+  { "Do": "GodWar", "Who": "甲王", "Outer": "Outer.Ghroth", "People": ["甲天使一", "甲天使二", "甲天使三"], "Expect": "Ok" },
+  { "Do": "GodWar", "Who": "甲王", "Outer": "Outer.Ghroth", "People": ["甲天使一"], "Expect": "Busy" },
+  { "Do": "GodWarUnit", "Outer": "Outer.Ghroth", "Blood": 1500 },
+  { "Do": "EndTurn" },
+  { "Do": "EndTurn" },
+  { "Check": "Outer", "Outer": "Outer.Ghroth", "Earth": true, "Fallen": true },
+  { "Check": "OnMap", "Who": "甲天使一" },
+  { "Check": "GameOver", "Is": false }
+ ]
+}

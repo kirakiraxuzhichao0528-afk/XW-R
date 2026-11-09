@@ -1,0 +1,215 @@
+// Copyright Epic Games, Inc. All Rights Reserved.
+
+#include "World/GodWar.h"
+
+#include "Core/XWParams.h"
+#include "Entity/EntityRegistry.h"
+#include "Entity/PersonTypes.h"
+#include "World/Chronicle.h"
+#include "World/Exploration.h"
+#include "World/Monsters.h"
+#include "World/OuterGods.h"
+#include "World/XWWorld.h"
+
+const TCHAR* GetGodWarResultId(EGodWarResult Result)
+{
+	switch (Result)
+	{
+	case EGodWarResult::Ok:        return TEXT("Ok");
+	case EGodWarResult::NoGod:     return TEXT("NoGod");
+	case EGodWarResult::Busy:      return TEXT("Busy");
+	case EGodWarResult::NoTeam:    return TEXT("NoTeam");
+	case EGodWarResult::TooMany:   return TEXT("TooMany");
+	case EGodWarResult::BadMember: return TEXT("BadMember");
+	case EGodWarResult::CannotFly: return TEXT("CannotFly");
+	case EGodWarResult::Sealed:    return TEXT("Sealed");
+	case EGodWarResult::NoArena:   return TEXT("NoArena");
+	default:                       return TEXT("Unknown");
+	}
+}
+
+namespace XWGodWar
+{
+
+namespace
+{
+	const FStarBattleParams& P() { return XWParams::Get<FStarBattleParams>(); }
+
+	void Note(FXWWorld& World, EChronicleKind Kind, const FGodWar& W)
+	{
+		const FGod* G = World.GetGods().Find(W.God);
+		const FCivilization* C = World.GetEntities().FindCivilization(W.Civ);
+		FChronicleEntry Entry;
+		Entry.Kind = Kind;
+		Entry.God = W.God;
+		Entry.Civ = W.Civ;
+		Entry.SubjectName = G ? G->Name : FString();
+		Entry.OtherName = C ? C->Name : FString();
+		Entry.Count = W.Team.Num();
+		Entry.Tile = G ? G->EarthTile : INDEX_NONE;
+		XWChronicle::Note(World, MoveTemp(Entry));
+	}
+
+	/** 打完：带子里的人（倒下的也算）放回神落地那一格附近 */
+	void ReturnTeam(FXWWorld& World, const FGodWar& W)
+	{
+		const FGod* G = World.GetGods().Find(W.God);
+		const int32 Anchor = G ? G->EarthTile : INDEX_NONE;
+		if (Anchor == INDEX_NONE) { return; }
+		for (FPersonHandle H : W.Team)
+		{
+			const FPerson* X = World.GetEntities().FindPerson(H);
+			if (!X || !X->IsOnMap() || !World.GetMap().IsArenaTile(X->TileIndex)) { continue; }
+			XWExploration::ReturnFromArena(World, H, Anchor, P().ReturnRadius);
+		}
+	}
+
+	float BloodOf(const FXWWorld& World, FGodHandle God)
+	{
+		const FMonsterDef* D = XWMonsters::Find(GetUnitOf(World, God));
+		const FGod* G = World.GetGods().Find(God);
+		if (!D || !G) { return 0.0f; }
+		const float Scale = G->OuterRound > 1 ? FMath::Pow(FMath::Max(1.0f, XWParams::Get<FOuterArrivalParams>().RoundStrengthPct) / 100.0f, (float)(G->OuterRound - 1)) : 1.0f;
+		return D->Blood * Scale;
+	}
+
+	/** 别国照规则兜底组队（汇总第 36 条）：神落在离本国城 `AIJoinRadius` 以内；本国会飞、站着的人按血从多到少凑，凑到神的血 × `AIPowerRatio` 才上 */
+	void RunAI(FXWWorld& World)
+	{
+		TArray<FGodHandle> Gods;
+		World.GetGods().GetAllGods(Gods);
+		TArray<FCivilizationHandle> Civs;
+		World.GetEntities().GetAllCivilizations(Civs);
+		for (FGodHandle GH : Gods)
+		{
+			const FGod* G = World.GetGods().Find(GH);
+			if (!G || !G->IsAlive() || G->bIsPlayerGod || G->Presence != EGodPresence::Earth || G->EarthTile == INDEX_NONE) { continue; }
+			if (World.GodWars.Active.ContainsByPredicate([GH](const FGodWar& W) { return W.God == GH; })) { continue; }
+			const float Need = BloodOf(World, GH) * P().AIPowerRatio;
+			for (FCivilizationHandle CH : Civs)
+			{
+				if (World.IsPlayerControlled(CH) || World.GodWars.Active.ContainsByPredicate([CH](const FGodWar& W) { return W.Civ == CH; })) { continue; }
+				bool bNear = false;
+				TArray<FCityHandle> Cities;
+				World.GetCities().GetCitiesOf(CH, Cities);
+				for (FCityHandle C : Cities) { const FCity* City = World.GetCities().Find(C); if (City && City->CenterTile != INDEX_NONE && World.GetGrid().GetDistance(City->CenterTile, G->EarthTile) <= P().AIJoinRadius) { bNear = true; break; } }
+				if (!bNear) { continue; }
+				const FCivilization* Civ = World.GetEntities().FindCivilization(CH);
+				if (!Civ) { continue; }
+				TArray<FPersonHandle> Flyers;
+				for (FPersonHandle H : Civ->People)
+				{
+					const FPerson* X = World.GetEntities().FindPerson(H);
+					if (X && !X->IsMonster() && X->IsStanding() && !(X->bProtagonist && X->bSkillsSealed) && World.GetMovementParamsFor(H).bFlying) { Flyers.Add(H); }
+				}
+				Flyers.StableSort([&World](const FPersonHandle& A, const FPersonHandle& B) { return World.GetEntities().FindPerson(A)->BoundReason > World.GetEntities().FindPerson(B)->BoundReason; });
+				TArray<FPersonHandle> Team;
+				float Sum = 0.0f;
+				for (FPersonHandle H : Flyers)
+				{
+					if (Team.Num() >= P().MaxTeam || Sum >= Need) { break; }
+					Team.Add(H);
+					Sum += World.GetEntities().FindPerson(H)->BoundReason;
+				}
+				if (Team.Num() == 0 || Sum < Need) { continue; }
+				if (Start(World, CH, GH, Team) == EGodWarResult::Ok) { break; }
+			}
+		}
+	}
+}
+
+FName GetUnitOf(const FXWWorld& World, FGodHandle God)
+{
+	const FGod* G = World.GetGods().Find(God);
+	if (!G) { return NAME_None; }
+	if (G->IsBeyondOuter()) { const FOuterGodDef* D = XWOuterGods::FindBeyondDef(G->OuterId); return D ? D->Unit : NAME_None; }
+	return TEXT("Monster.OldOne");
+}
+
+FGodHandle FindGodAt(const FXWWorld& World, int32 Tile)
+{
+	FGodHandle Found;
+	World.GetGods().ForEachGod([&Found, Tile](FGodHandle H, const FGod& G) { if (!Found.IsSet() && G.IsAlive() && G.Presence == EGodPresence::Earth && G.EarthTile == Tile) { Found = H; } });
+	return Found;
+}
+
+EGodWarResult Check(const FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, const TArray<FPersonHandle>& Team)
+{
+	const FGod* G = World.GetGods().Find(God);
+	if (!G || !G->IsAlive() || G->bIsPlayerGod || G->Presence != EGodPresence::Earth || GetUnitOf(World, God).IsNone()) { return EGodWarResult::NoGod; }
+	if (World.GodWars.Active.ContainsByPredicate([God](const FGodWar& W) { return W.God == God; })) { return EGodWarResult::Busy; }
+	if (Team.Num() == 0) { return EGodWarResult::NoTeam; }
+	if (Team.Num() > P().MaxTeam) { return EGodWarResult::TooMany; }
+	TSet<FPersonHandle> Seen;
+	for (FPersonHandle H : Team)
+	{
+		const FPerson* X = World.GetEntities().FindPerson(H);
+		if (!X || X->IsMonster() || X->Civilization != Civ || !X->IsStanding() || Seen.Contains(H)) { return EGodWarResult::BadMember; }
+		Seen.Add(H);
+		if (X->bProtagonist && X->bSkillsSealed) { return EGodWarResult::Sealed; }   // 主角禁制解开后才能上（世界构造第十三节第 4 条）
+		if (!World.GetMovementParamsFor(H).bFlying) { return EGodWarResult::CannotFly; }
+	}
+	if (XWExploration::PickFreeArena(World) == INDEX_NONE) { return EGodWarResult::NoArena; }
+	return EGodWarResult::Ok;
+}
+
+EGodWarResult Start(FXWWorld& World, FCivilizationHandle Civ, FGodHandle God, const TArray<FPersonHandle>& Team)
+{
+	const EGodWarResult R = Check(World, Civ, God, Team);
+	if (R != EGodWarResult::Ok) { return R; }
+	FGodWar W;
+	W.God = God;
+	W.Civ = Civ;
+	W.Arena = XWExploration::PickFreeArena(World);
+	W.Since = World.GetCurrentTurn();
+	W.Unit = XWMonsters::Spawn(World, GetUnitOf(World, God), W.Arena);
+	if (!W.Unit.IsSet()) { return EGodWarResult::NoArena; }
+	const float Blood = BloodOf(World, God);
+	if (FPerson* U = World.GetEntities().FindPerson(W.Unit); U && Blood > 0.0f) { U->DivinityCap = Blood; U->BoundReason = Blood; }   // 再来的一批强度上浮（汇总第 38 条）
+	for (FPersonHandle H : Team)
+	{
+		if (World.GetCities().GetCityOf(H).IsSet() && World.LeaveCity(H) != ECityPassResult::Ok) { continue; }   // 在城里：先出城再飞上去
+		if (XWExploration::PlaceInArena(World, H, W.Arena, 1)) { W.Team.Add(H); }   // 贴着神的单位站：带子里规则兜底不走动，站开了就够不着
+	}
+	const FGod* G = World.GetGods().Find(God);
+	UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: god war against %s, %d flew up"), W.Since, G ? *G->Name : TEXT("?"), W.Team.Num());
+	World.GodWars.Active.Add(MoveTemp(W));
+	return EGodWarResult::Ok;
+}
+
+void TickYear(FXWWorld& World)
+{
+	const int32 Now = World.GetCurrentTurn();
+	for (int32 I = World.GodWars.Active.Num() - 1; I >= 0; --I)
+	{
+		FGodWar W = World.GodWars.Active[I];
+		const FPerson* U = World.GetEntities().FindPerson(W.Unit);
+		const bool bWon = !U || !U->IsStanding();
+		bool bTeamUp = false;
+		for (FPersonHandle H : W.Team)
+		{
+			const FPerson* X = World.GetEntities().FindPerson(H);
+			if (X && X->IsOnMap() && X->IsStanding() && XWExploration::IsInArena(World, W.Arena, X->TileIndex)) { bTeamUp = true; }
+		}
+		if (!bWon && bTeamUp && Now - W.Since < FMath::Max(1, P().FightYearsMax)) { continue; }   // 还在打
+		World.GodWars.Active.RemoveAt(I);
+		if (U) { World.KillPerson(W.Unit, FPersonHandle(), TEXT("GodWar")); }   // 星空单位撤掉（打死了也一并收尾）
+		ReturnTeam(World, W);
+		if (bWon)
+		{
+			if (FGod* G = World.GetGods().Find(W.God))
+			{
+				G->State = EGodState::Fallen;   // 消灭：不再算四位之一（世界构造第十三节第 3 条）；残骸坠落成神迹 B9-5b
+				UE_LOG(LogTemp, Log, TEXT("[XW] Turn %d: %s slain in the god war"), Now, *G->Name);
+			}
+			Note(World, EChronicleKind::OuterSlain, W);
+		}
+		else
+		{
+			Note(World, EChronicleKind::GodWarFailed, W);
+		}
+	}
+	RunAI(World);
+}
+
+} // namespace XWGodWar

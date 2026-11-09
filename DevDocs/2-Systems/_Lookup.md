@@ -236,6 +236,7 @@
 | `XWCore:World/Factions` | [LAND.Governor](COURT/官爵与朋党.md) |
 | `XWCore:World/Family` | [LAND.Family](SOCIETY/情爱与家族.md) |
 | `XWCore:World/Gaze` | [YOG.Gaze](GODS/神注视.md) |
+| `XWCore:World/GodWar` | [YOG.OuterGods](GODS/外神.md) |
 | `XWCore:World/Governor` | [LAND.Governor](COURT/官爵与朋党.md) |
 | `XWCore:World/Holdings` | [YOG.Reason](WORLD/账.md) |
 | `XWCore:World/HomeTerrain` | [YOG.Gods](GODS/神.md) |
@@ -371,7 +372,7 @@
 | `Data/ModelFX.json` | [ART.MapModels](../3-Art/Visual/地图模型.md) |
 | `Data/ModifierEffects.csv` | [BASE.Effects](WORLD/效果.md) |
 | `Data/MonsterDrops.csv` | [LAND.Monsters](NATIONS/怪物.md) |
-| `Data/Monsters.csv` | [LAND.Monsters](NATIONS/怪物.md) |
+| `Data/Monsters.csv` | [LAND.Monsters](NATIONS/怪物.md)、[YOG.OuterGods](GODS/外神.md) |
 | `Data/MoraleTiers.csv` | [LAND.City](ECON/城市.md) |
 | `Data/Mutations.csv` | [AGENT.Sequence](GROWTH/序列与晋升.md) |
 | `Data/Names.csv` | [BASE.Person](SOCIETY/人.md) |

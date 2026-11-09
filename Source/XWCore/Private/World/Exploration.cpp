@@ -1533,3 +1533,24 @@ void TickTurn(FXWWorld& World)
 	}
 }
 }
+
+namespace XWExploration
+{
+
+int32 PickFreeArena(const FXWWorld& World) { return PickArena(World); }
+
+bool IsInArena(const FXWWorld& World, int32 Arena, int32 Tile) { return InArena(World, Arena, Tile); }
+
+bool PlaceInArena(FXWWorld& World, FPersonHandle Person, int32 Arena, int32 MinRadius)
+{
+	return PlaceAround(World, Person, Arena, MinRadius, ArenaReach - 1, [&World, Arena](int32 T) { return InArena(World, Arena, T); });
+}
+
+bool ReturnFromArena(FXWWorld& World, FPersonHandle Person, int32 Anchor, int32 Radius)
+{
+	const FWorldMap& Map = World.GetMap();
+	auto Main = [&Map](int32 T) { return !Map.IsArenaTile(T); };
+	return PlaceAround(World, Person, Anchor, 0, Radius, Main) || PlaceAround(World, Person, Anchor, 0, Radius + 4, Main);
+}
+
+} // namespace XWExploration

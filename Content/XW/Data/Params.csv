@@ -470,6 +470,11 @@ OuterGods,MadnessTerror,100,道罗斯：被照到的城里每个人自己的「�
 OuterGods,OldOneDescendNearCapital,3,没被古神缠住的旧日降临：落在它文明首都几格内（首都没了落在它文明的城旁，没城随机落；B9-2）
 OuterGods,OldOneHarmRadius,4,降临的旧日每年唤醒灾害：几格以内（自定：旧日也有点中立，祸害比外神轻，B9 总结写明）
 OuterGods,OldOneHarmPerYear,2,降临的旧日每年唤醒灾害：几座城
+StarBattle,MaxTeam,6,神战一支编队最多几人（只能选会飞的：天使起；主角禁制解开后也能上；B9-5）
+StarBattle,FightYearsMax,2,神战打满几年没打下就撤回地上（同神迹战 Exploration.FightTurnsMax；一年几轮照 Combat.BattleRoundsPerYear）
+StarBattle,AIJoinRadius,12,别国照规则兜底组队打外神：神落在离本国城几格以内才派（汇总第 36 条）
+StarBattle,AIPowerRatio,1.2,别国照规则兜底组队：编队的血（神性）合计到神那只单位的血 × 这个数才上去
+StarBattle,ReturnRadius,3,神战打完，带子里的人放回神落地那一格几格以内
 Aging,TurnsPerYear,1,几回合长一岁：一回合一年（2.0 落地 B0-1，世界构造第四节第三轮；原来一回合一个月）
 Aging,TurnsPerCourt,5,几回合一朝：五年一次临世（2.0 落地 B0-1；第 1、6、11…… 回合，第一朝开局就开）
 Aging,MortalVariance,50,凡人寿命上下浮动多少（岁）：按句柄定、不动世界的随机流；中间多两头少（两次取平均，三角分布；2026-10-24 用户定 60 ± 50）

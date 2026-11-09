@@ -2155,6 +2155,65 @@ namespace XWScenario
 			if (S.TryGetBoolField(TEXT("Fallen"), bWant) && (G->State == EGodState::Fallen) != bWant) { Run.Fail(Index, FString::Printf(TEXT("fallen expected %d"), bWant ? 1 : 0)); }
 			return true;
 		}
+		auto OuterHandle = [&Run, &S]() -> FGodHandle   // 外层外的外神按表里的 Id 找（第一位，B9）
+		{
+			const FName Id(*S.GetStringField(TEXT("Outer")));
+			FGodHandle Found;
+			Run.World.GetGods().ForEachGod([&Found, Id](FGodHandle H, const FGod& G) { if (!Found.IsSet() && G.OuterId == Id) { Found = H; } });
+			return Found;
+		};
+		if (Do == TEXT("OuterLand"))   // {"Do":"OuterLand","Outer":"Outer.Ghroth"}：外层外的这位外神现在就落地（2.0 落地 B9-4）
+		{
+			if (XWOuterGods::Land(Run.World, OuterHandle()) == INDEX_NONE) { Run.Fail(Index, TEXT("outer god did not land")); }
+			return true;
+		}
+		if (Check == TEXT("Outer"))   // {"Check":"Outer","Outer":"Outer.Ghroth","Earth":true,"Fallen":false}
+		{
+			const FGod* G = Run.World.GetGods().Find(OuterHandle());
+			if (!G) { Run.Fail(Index, TEXT("no such outer god")); return true; }
+			bool bWant = false;
+			if (S.TryGetBoolField(TEXT("Earth"), bWant) && (G->Presence == EGodPresence::Earth) != bWant) { Run.Fail(Index, FString::Printf(TEXT("on earth expected %d"), bWant ? 1 : 0)); }
+			if (S.TryGetBoolField(TEXT("Fallen"), bWant) && (G->State == EGodState::Fallen) != bWant) { Run.Fail(Index, FString::Printf(TEXT("fallen expected %d"), bWant ? 1 : 0)); }
+			return true;
+		}
+		if (Check == TEXT("OldOnes"))   // {"Check":"OldOnes","Bound":2,"Descended":2}：几位古神缠住了旧日、几位旧日降临在地上（2.0 落地 B9-2）
+		{
+			int32 Bound = 0, Down = 0;
+			Run.World.GetGods().ForEachGod([&](FGodHandle, const FGod& G)
+			{
+				if (G.Binding.IsSet()) { ++Bound; }
+				if (G.IsAlive() && !G.bIsPlayerGod && !G.IsBeyondOuter() && G.Presence == EGodPresence::Earth) { ++Down; }
+			});
+			int32 N = 0;
+			if (S.TryGetNumberField(TEXT("Bound"), N) && Bound != N) { Run.Fail(Index, FString::Printf(TEXT("bound expected %d, got %d"), N, Bound)); }
+			if (S.TryGetNumberField(TEXT("Descended"), N) && Down != N) { Run.Fail(Index, FString::Printf(TEXT("descended expected %d, got %d"), N, Down)); }
+			return true;
+		}
+		if (Do == TEXT("GodWarUnit"))   // {"Do":"GodWarUnit","Outer":"Outer.Ghroth","Blood":1000}：把正在打的那位神的星空单位的血改掉（测结算用，B9-5）
+		{
+			const FGodHandle G = OuterHandle();
+			const FGodWar* W = Run.World.GodWars.Active.FindByPredicate([G](const FGodWar& X) { return X.God == G; });
+			FPerson* U = W ? Run.World.GetEntities().FindPerson(W->Unit) : nullptr;
+			if (!U) { Run.Fail(Index, TEXT("no god war unit")); return true; }
+			U->DivinityCap = U->BoundReason = (float)S.GetNumberField(TEXT("Blood"));
+			return true;
+		}
+		if (Do == TEXT("GodWar"))   // {"Do":"GodWar","Who":"甲王","Outer":"Outer.Ghroth","People":["甲天使"],"Expect":"Ok"}：下神战指令，Tile 指向那位神落的格（2.0 落地 B9-5）
+		{
+			const FGod* G = Run.World.GetGods().Find(OuterHandle());
+			FXWCommand C;
+			C.Verb = ECommandVerb::GodWar;
+			C.Issuer = Run.Get(Who);
+			C.Source = ECommandSource::Scenario;
+			C.Tile = G ? G->EarthTile : INDEX_NONE;
+			const TArray<TSharedPtr<FJsonValue>>* List = nullptr;
+			if (S.TryGetArrayField(TEXT("People"), List)) { for (const TSharedPtr<FJsonValue>& V : *List) { C.People.Add(Run.Get(V->AsString())); } }
+			FString Want = TEXT("Ok");
+			S.TryGetStringField(TEXT("Expect"), Want);
+			const FCommandResult Got = XWCommand::Issue(Run.World, C);
+			if (Got.Code != Want) { Run.Fail(Index, FString::Printf(TEXT("god war: expected %s, got %s"), *Want, *Got.Code)); }
+			return true;
+		}
 		if (Do == TEXT("Endings")) { XWOuterGods::TickEndings(Run.World); return true; }   // 世界尽头判一次（2.0 落地 B0-5、B0-7）
 		if (Do == TEXT("LiftBarrierByTime")) { XWOuterGods::LiftBarriers(Run.World, EBarrierLiftReason::Time, false); return true; }   // 不等到第 1000 年，直接按「到时间」撤内层
 		if (Do == TEXT("GodsOnEarth"))   // 前 Count 位（注册表序）活着、不是犹格、不是古神的外神落到地上：{"Do":"GodsOnEarth","Count":4}

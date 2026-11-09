@@ -61,6 +61,8 @@ ChronicleText.OuterOmen,第 {Turn} 年，天上的光痕变了：{Subject}还有
 ChronicleText.OuterLanded,第 {Turn} 年，外神{Subject}落到了大地上。
 ChronicleText.OldOneBound,第 {Turn} 年，古神{Subject}缠住了{Other}。
 ChronicleText.OldOneDescended,第 {Turn} 年，旧日支配者{Subject}降临到了大地上。
+ChronicleText.OuterSlain,第 {Turn} 年，{Other}的 {Count} 人飞上星空，打死了{Subject}。
+ChronicleText.GodWarFailed,第 {Turn} 年，{Other}的 {Count} 人飞上星空，没能打下{Subject}。
 ChronicleText.OracleDealt,第 {Turn} 年，{Subject}向「{Civ}」降下神谕{Other}。
 ChronicleText.OracleFulfilled,第 {Turn} 年，「{Civ}」完成了{Subject}的神谕{Other}。
 ChronicleText.OracleExpired,第 {Turn} 年，「{Civ}」没能在期限内完成{Subject}的神谕{Other}。

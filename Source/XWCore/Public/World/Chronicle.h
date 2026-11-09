@@ -93,6 +93,8 @@ enum class EChronicleKind : uint8
 	OuterLanded,       // 外神落地（B9-4）：主角名 = 外神名、Tile
 	OldOneBound,       // 古神缠住旧日（B9-2）：主角名 = 古神、对方名 = 旧日
 	OldOneDescended,   // 旧日降临（B9-2）：主角名 = 旧日、Tile
+	OuterSlain,        // 神战打死了在地上的神（B9-5）：God、Civ、主角名 = 神、对方名 = 出编队的国、Count = 几人
+	GodWarFailed,      // 神战没打下（B9-5）：同上
 	InstitutionFounded, // 立机构（2.0 落地 B7-2）：Civ、Id = 机构、对方名 = 机构名；Count 1 = 接替了旧机构，主角名 = 旧机构名
 
 	Num

@@ -237,6 +237,13 @@ Monsters.Monster.RiftBoar.Name,裂角猪
 Monsters.Monster.DuskLeopard.Name,黯斑豹
 Monsters.Monster.BoneOwl.Name,嘯骨梟
 Monsters.Monster.MossBear.Name,苔甲熊
+Monsters.Monster.Outer.Ghroth.Name,グロース
+Monsters.Monster.Outer.Tulzscha.Name,トゥールスチャ
+Monsters.Monster.Outer.Tsathoggua.Name,ツァトゥグァ
+Monsters.Monster.Outer.Daoloth.Name,ダオロス
+Monsters.Monster.Outer.UbboSathla.Name,ウボ＝サスラ
+Monsters.Monster.Outer.Abhoth.Name,アブホース
+Monsters.Monster.OldOne.Name,降臨した旧支配者
 Monsters.Monster.RootPython.Name,纏根大蛇
 Monsters.Monster.BroodMother.Name,巣母
 Experiences.Downed.Name,倒れたことがある

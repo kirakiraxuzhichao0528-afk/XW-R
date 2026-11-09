@@ -925,6 +925,10 @@ Enum.EChronicleKind.OuterOmen,外なる神の兆し
 Enum.EChronicleKind.OuterLanded,外なる神の降臨
 Enum.EChronicleKind.OldOneBound,旧神による束縛
 Enum.EChronicleKind.OldOneDescended,旧支配者の降臨
+Enum.EChronicleKind.OuterSlain,神戦の勝利
+Enum.EChronicleKind.GodWarFailed,神戦の失敗
+Enum.EMonsterHabitat.Star,星空
+Enum.ECommandVerb.GodWar,神戦
 Enum.EChronicleKind.InstitutionFounded,機関の設置
 Enum.EWorldEventKind.MoraleBroke,士気崩壊
 Enum.EWorldEventKind.MoraleInspired,奮起

@@ -59,6 +59,8 @@ ChronicleText.OuterOmen,第 {Turn} ターン、空の光の筋が変わった。
 ChronicleText.OuterLanded,第 {Turn} ターン、外なる神{Subject}が大地に降り立った。
 ChronicleText.OldOneBound,第 {Turn} ターン、旧神{Subject}が{Other}を縛りつけた。
 ChronicleText.OldOneDescended,第 {Turn} ターン、旧支配者{Subject}が大地に降臨した。
+ChronicleText.OuterSlain,第 {Turn} ターン、{Other}の {Count} 人が星空へ飛び、{Subject}を討ち取った。
+ChronicleText.GodWarFailed,第 {Turn} ターン、{Other}の {Count} 人が星空へ飛んだが、{Subject}を討てなかった。
 ChronicleText.OracleDealt,第 {Turn} ターン、{Subject}は「{Civ}」に神託{Other}を下した。
 ChronicleText.OracleFulfilled,第 {Turn} ターン、「{Civ}」は{Subject}の神託{Other}を果たした。
 ChronicleText.OracleExpired,第 {Turn} ターン、「{Civ}」は期限までに{Subject}の神託{Other}を果たせなかった。

@@ -54,6 +54,7 @@
 #include "World/Equipping.h"
 #include "World/Improving.h"
 #include "World/CityGrowth.h"
+#include "World/GodWar.h"
 #include "World/Governor.h"
 #include "World/Oracles.h"
 #include "World/PlayerEvents.h"
@@ -204,6 +205,7 @@ const TCHAR* GetCommandVerbName(ECommandVerb Verb)
 	case ECommandVerb::Grant:               return XWText::Ptr(TEXT("Enum.ECommandVerb.Grant"));
 	case ECommandVerb::LockPost:            return XWText::Ptr(TEXT("Enum.ECommandVerb.LockPost"));
 	case ECommandVerb::YogOmnipresence:     return XWText::Ptr(TEXT("Enum.ECommandVerb.YogOmnipresence"));
+	case ECommandVerb::GodWar:              return XWText::Ptr(TEXT("Enum.ECommandVerb.GodWar"));
 	default:                                return TEXT("?");
 	}
 }
@@ -294,6 +296,7 @@ const TCHAR* GetCommandVerbId(ECommandVerb Value)
 	case ECommandVerb::Grant: return TEXT("Grant");
 	case ECommandVerb::LockPost: return TEXT("LockPost");
 	case ECommandVerb::YogOmnipresence: return TEXT("YogOmnipresence");
+	case ECommandVerb::GodWar: return TEXT("GodWar");
 	default: return TEXT("?");
 	}
 }
@@ -323,6 +326,9 @@ namespace
 
 	FCommandResult Fail(const TCHAR* Code, const FString& Text) { return Make(false, Code, Text); }
 	FCommandResult Ok() { return Make(true, TEXT("Ok"), XWText::Str(TEXT("Command.Ok"))); }
+
+	/** 神战（2.0 落地 B9-5）的结果 → 指令结果（码 = 英文 Id） */
+	FCommandResult FromGodWar(EGodWarResult R) { return R == EGodWarResult::Ok ? Ok() : Fail(GetGodWarResultId(R), XWText::Str(TEXT("Command.GodWarRefused"))); }
 
 	/** 国策（L3d-2）的结果 → 指令结果（码 = 英文 Id） */
 	FCommandResult FromPolicy(EPolicyResult R) { return R == EPolicyResult::Ok ? Ok() : Fail(GetPolicyResultId(R), GetPolicyResultName(R)); }
@@ -891,6 +897,7 @@ namespace
 		case ECommandVerb::EnactPolicy: return FromPolicy(XWPolicies::CanEnact(World, CivOf(World, C), C.Id));
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::CanRevoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::CanNameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
+		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Check(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
 		case ECommandVerb::ExploreChoose:   // 只能撤回本国那一队（2.0 落地 B2-6 起不分章，只剩 Withdraw）
 		{
 			const FExploreSite* S = XWExploration::FindSite(World, FMath::RoundToInt(C.Amount));
@@ -1176,6 +1183,7 @@ namespace
 			return FromPolicy(XWPolicies::Enact(World, CivOf(World, C), C.Id, C.Issuer == World.GetProtagonist() && (C.Source == ECommandSource::Player || C.Source == ECommandSource::Scenario)));
 		case ECommandVerb::RevokePolicy: return FromPolicy(XWPolicies::Revoke(World, CivOf(World, C), C.Id));
 		case ECommandVerb::NameHeir: return XWOffices::NameHeir(World, CivOf(World, C), C.Target) ? Ok() : Fail(TEXT("BadPerson"), XWText::Str(TEXT("Command.BadHeir")));
+		case ECommandVerb::GodWar: return FromGodWar(XWGodWar::Start(World, CivOf(World, C), XWGodWar::FindGodAt(World, C.Tile), C.People));
 		case ECommandVerb::ExploreChoose:   // 撤回
 			return XWExploration::Withdraw(World, FMath::RoundToInt(C.Amount)) ? Ok() : Fail(TEXT("NoRun"), XWText::Str(TEXT("Command.ExploreNoRun")));
 		default:

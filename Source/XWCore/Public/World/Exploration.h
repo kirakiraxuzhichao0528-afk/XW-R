@@ -334,4 +334,13 @@ namespace XWExploration
 
 	/** 每回合（各文明结算那一段）：开局放探索点、走近发现、藏宝之梦、落叶之地探查与再落、各队的章节 */
 	XWCORE_API void TickTurn(FXWWorld& World);
+
+	/** 隐藏带子里一片空的战场（神迹没占着、上面没人）的中心；没有 INDEX_NONE（神战也用，2.0 落地 B9-5） */
+	XWCORE_API int32 PickFreeArena(const FXWWorld& World);
+	/** 这一格在以 Arena 为中心的那片战场里 */
+	XWCORE_API bool IsInArena(const FXWWorld& World, int32 Arena, int32 Tile);
+	/** 把一个人搬进那片战场（离中心 MinRadius 格起，站得下的第一格；神迹战 2，神战 1 = 贴着神现身的单位） */
+	XWCORE_API bool PlaceInArena(FXWWorld& World, FPersonHandle Person, int32 Arena, int32 MinRadius = 2);
+	/** 把一个人从带子里放回大地图 Anchor 附近（Radius 以内站不下再往外 4 格） */
+	XWCORE_API bool ReturnFromArena(FXWWorld& World, FPersonHandle Person, int32 Anchor, int32 Radius);
 }

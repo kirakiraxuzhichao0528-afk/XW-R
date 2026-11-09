@@ -21,7 +21,7 @@ class FXWWorld;
  */
 
 /** 出没地形（d4-d 刷巢穴时用） */
-enum class EMonsterHabitat : uint8 { Woods = 0, Plains, Hills, Anywhere, Guardian, Num };   // 林沼 · 原野 · 丘陵 · 各处 · 守卫（只在探索点旁刷，L5d 取代古冢）
+enum class EMonsterHabitat : uint8 { Woods = 0, Plains, Hills, Anywhere, Guardian, Star, Num };   // 林沼 · 原野 · 丘陵 · 各处 · 守卫（只在探索点旁刷，L5d 取代古冢）· 星空（神战里神现身的单位，只在星空层生，2.0 落地 B9-5）
 
 XWCORE_API const TCHAR* GetMonsterHabitatName(EMonsterHabitat Habitat);
 XWCORE_API const TCHAR* GetMonsterHabitatId(EMonsterHabitat Habitat);   // 英文 Id（日语版 T-1a）

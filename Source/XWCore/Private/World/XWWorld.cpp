@@ -2213,6 +2213,7 @@ void FXWWorld::OnCivilizationResolution(int32 Turn, ETurnPhase Phase)
 	// 外神（2.0 落地 B9-4）：外层开口后排队落地，在地上的（含降临的旧日）每年祸害周围的城
 	XW_TICK(XWOuterGods::TickArrivals(*this));
 	XW_TICK(XWOuterGods::TickHarm(*this));
+	XW_TICK(XWGodWar::TickYear(*this));   // 神战：结算每一场、别国照规则兜底组队（2.0 落地 B9-5）
 
 	// 族群与营地（第一版落地 L5c，取代游荡）：队散了的放回地图、开国者走向城址、信徒与认同够了的人排进入城队列、营地吃饭
 

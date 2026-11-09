@@ -1026,6 +1026,10 @@ Enum.EChronicleKind.OuterOmen,外神的征兆
 Enum.EChronicleKind.OuterLanded,外神落地
 Enum.EChronicleKind.OldOneBound,古神缠住旧日
 Enum.EChronicleKind.OldOneDescended,旧日降临
+Enum.EChronicleKind.OuterSlain,神战告捷
+Enum.EChronicleKind.GodWarFailed,神战未果
+Enum.EMonsterHabitat.Star,星空
+Enum.ECommandVerb.GodWar,神战
 Enum.EChronicleKind.InstitutionFounded,设立机构
 Enum.EWorldEventKind.MoraleBroke,心气崩溃
 Enum.EWorldEventKind.MoraleInspired,振奋
